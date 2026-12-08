@@ -44,10 +44,10 @@ using namespace paf;
 
 #define FGDL_ERROR_FAILED		0x80103A39	/* PLACEHOLDER name: what a step gives when it fails */
 #define FGDL_ERROR_NO_GRW0		0x80103A42	/* PLACEHOLDER name: grw0: is not there */
-#define FGDL_ERROR_80870006		0x80870006	/* PLACEHOLDER: another facility's error */
+#define FGDL_ERROR_80870006		0x80870006	/* another facility's error */
 #define FGDL_ERROR_CANCELLED		0x80103A3A	/* PLACEHOLDER name: the user cancelled the install */
 #define FGDL_ERROR_GRW0_GONE		0x80103A41	/* PLACEHOLDER name: the install failed, grw0: gone */
-#define FGDL_ERROR_8010111C		0x8010111C	/* PLACEHOLDER: game_plugin's error */
+#define FGDL_ERROR_8010111C		0x8010111C	/* game_plugin's error */
 #define FGDL_ERROR_DECLINED		0x80103A3D	/* PLACEHOLDER name: the user chose not to go on */
 #define FGDL_ERROR_APP_RUNNING		0x80103A3E	/* PLACEHOLDER name: the application did not close */
 
@@ -79,7 +79,7 @@ class FgdlManager;
 /* a dialog of the install (PLACEHOLDER names) */
 struct FgdlDialog {
 	int kind;			/* 1: the title's own content */
-	void *context;			/* PLACEHOLDER: the install it belongs to */
+	void *context;			/* the install it belongs to */
 	bool opened;			/* the dialog is open */
 	int dialog;			/* game_plugin's dialog, or -1 */
 	int reserved;
@@ -108,7 +108,7 @@ struct FgdlContext {
 	bool started;			/* the listener heard of the task */
 	SceInt64 state;			/* what the listener made of the task's event */
 	thread::Mutex mutex;
-	SceUInt32 id;			/* PLACEHOLDER: the task again */
+	SceUInt32 id;			/* the task again */
 };
 
 /* the install's progress dialog (PLACEHOLDER names) */
@@ -201,7 +201,7 @@ public:
 	FgdlInstallArgs m_args;
 	FgdlTitleRequest m_request;
 	FgdlTitleResult m_titleResult;
-	int m_reserved;		/* PLACEHOLDER: never read; Sony's job is 0x90 bytes */
+	int m_reserved;		/* never read; Sony's job is 0x90 bytes */
 };
 
 static ui::Scene *s_page;				/* (0x81544890) the page shown while an install runs (PLACEHOLDER name) */
@@ -247,29 +247,34 @@ public:
 	void *m_arg;
 };
 
-/* the confirm dialog's handler: the dialog let go, then its function called (PLACEHOLDER) */
+int Fgdl_8112824E(void);
+int Fgdl_811282CE(void);
+
+/* the confirm dialog's handler: the dialog let go, then its function called (0x81408F10 / 0x81417038) */
 class DownloadConfirmDialogHandler : public CommonGuiDialogHandler {
 public:
-	DownloadConfirmDialogHandler(CommonGuiDialogFunction func, void *arg) : m_func(func), m_arg(arg)
+	DownloadConfirmDialogHandler(CommonGuiDialogFunction func, void *arg)
+		: m_func(func), m_arg(arg), m_dialogId(-1)
 	{
 	}
 
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
-		SceCommonGuiDialog_BC311DC0(value);
+		SceInt32 closeId = (value == -1) ? m_dialogId : value;
+		SceCommonGuiDialog_BC311DC0(closeId);
+		m_dialogId = -1;
 		if (m_func != NULL)
 			m_func(value, button, m_arg);
+		Fgdl_811282CE();
+		Fgdl_8112824E();
 	}
 
 	CommonGuiDialogFunction m_func;
 	void *m_arg;
+	SceInt32 m_dialogId;
 };
 
-/*
- * The error dialog's handler: its function called with the button (PLACEHOLDER names). The
- * shell's copy of operator() (0x81417038) is another file's class of the same name, which also
- * keeps the dialog, so the one kept is not this one's.
- */
+/* The error dialog's handler: forwards dialog button events to its callback. */
 class DownloadDialogHandler : public CommonGuiDialogHandler {
 public:
 	DownloadDialogHandler(CommonGuiDialogFunction func, void *arg) : m_func(func), m_arg(arg)

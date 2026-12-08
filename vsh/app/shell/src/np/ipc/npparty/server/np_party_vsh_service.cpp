@@ -91,7 +91,7 @@ extern int shellNpPushRegisterService(const char *servicePrefix, int matchMode,
 
 /* New-indicator notification payload passed to SceNpPartyVSHNewIndicator thread */
 struct PartyNewIndicatorState {
-	inline __attribute__((always_inline)) PartyNewIndicatorState()
+	__attribute__((noinline)) PartyNewIndicatorState()
 		: msgType(256),
 		  msgResourceHash(0),
 		  actType(2),
@@ -147,33 +147,25 @@ struct PartyNewIndicatorState {
 	SceKernelLwCondWork cond;
 };
 
-/* Global SceNpParty VSH state (0x815C8FB8, 6288 bytes) */
-struct NpPartyVshContext {
-	SceUInt8 initialized;
-	SceUInt8 headerAlignment[3];
-	SceNpPartyInitParam gameInitParam;
-	SceUID gameAppId;
-	NpPartyGameHandlerFlags gameHandlers;
-	SceUInt16 gameClientState;
-	SceNpPartyState partyState;
-	SceUInt32 stateAlignment;
-	NpPartyAppRoomSnapshot room;
-	SceNpPartyMemberVoiceInfo voiceStates[SCE_NP_PARTY_MEMBER_NUM_MAX];
-	SceUInt8 voiceStateCount;
-	SceUInt8 voiceAlignment[3];
-	NpPartyMemberSessionSlot sessions[SCE_NP_PARTY_MEMBER_NUM_MAX];
-	SceUInt8 sessionCount;
-	SceUInt8 sessionAlignment[3];
-	SceKernelLwMutexWork mutex;
-	int voiceSuspendState;
-	SceUInt32 voiceSuspendAlignment;
-	SceKernelSysClock voiceTalkingTimestamps[SCE_NP_PARTY_MEMBER_NUM_MAX];
-	char roomSessionId[NP_PARTY_ROOM_SESSION_ID_SIZE];
-};
+/* Global SceNpParty VSH state constructor (0x8143C2BC TOOL) */
+__attribute__((noinline)) NpPartyVshContext::NpPartyVshContext()
+	: initialized(0),
+	  gameClientState(NP_PARTY_GAME_STATE_UNINITIALIZED),
+	  partyState(SCE_NP_PARTY_STATE_NOT_IN_PARTY),
+	  voiceSuspendState(0)
+{
+	sce_paf_memset(&gameInitParam, 0, sizeof(gameInitParam));
+	sce_paf_memset(&gameHandlers, 0, sizeof(gameHandlers));
+	sce_paf_memset(&room, 0, sizeof(room));
+	sce_paf_memset(voiceStates, 0, sizeof(voiceStates));
+	sce_paf_memset(sessions, 0, sizeof(sessions));
+	sce_paf_memset(&mutex, 0, sizeof(mutex));
+	sce_paf_memset(voiceTalkingTimestamps, 0, sizeof(voiceTalkingTimestamps));
+	sce_paf_memset(roomSessionId, 0, sizeof(roomSessionId));
+}
 
 static NewEventAccessor *s_partyNewEventAccessor = NULL;			/* 0x815C8E40 */
 static PartyNewIndicatorState s_partyNiState;					/* 0x815C8E48 */
-static NpPartyVshContext s_partyVshCtx;						/* 0x815C8FB8 */
 
 static SceUID s_partyNiThreadId = -1;						/* 0x81548A30 */
 static int s_partyPushHandle = 0;						/* 0x81548A34 */
@@ -564,7 +556,8 @@ private:
 };
 
 /* 0x81384E12 */
-inline __attribute__((always_inline)) PartyGetFriendsInPartyJob::PartyGetFriendsInPartyJob(int webApiLibCtx)
+/* 0x81376CC2 (TOOL) */
+__attribute__((noinline)) PartyGetFriendsInPartyJob::PartyGetFriendsInPartyJob(int webApiLibCtx)
 	: paf::job::JobItem("SceNpPartyGetFriendsInParty", NULL),
 	  m_webApiLibCtx(webApiLibCtx),
 	  m_requestId(-1),
@@ -760,7 +753,7 @@ static void onImpsMyOnlineStatusChanged(int onlineStatus, void *userArg)
 }
 
 /* 0x81385A6E */
-static inline __attribute__((always_inline)) int initPartyNewIndicatorSystem(void)
+static __attribute__((noinline)) int initPartyNewIndicatorSystem(void)
 {
 	NewEventAccessor *accessor = new NewEventAccessor();
 	if (accessor != NULL)

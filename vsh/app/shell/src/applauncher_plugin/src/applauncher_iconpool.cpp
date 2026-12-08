@@ -38,37 +38,37 @@ using namespace paf;
 #define APPLAUNCHER_ICON_MOVE_TIME	250.0f
 #define APPLAUNCHER_ICON_FREE_SCALE	0.1f
 
-/* PLACEHOLDER: the bubble's light while the views are dimmed and not, and its range */
+/* the bubble's light while the views are dimmed and not, and its range */
 #define APPLAUNCHER_ICON_DIM_LIGHT	2.0f
 #define APPLAUNCHER_ICON_LIGHT		1.0f
 #define APPLAUNCHER_ICON_LIGHT_RANGE	200.0f
 
-/* PLACEHOLDER: the textures of the views (the cursor, the icon's frame, the edit's mark) */
+/* the textures of the views (the cursor, the icon's frame, the edit's mark) */
 #define APPLAUNCHER_ICON_FOCUS_TEXTURE	0xCF115394
 #define APPLAUNCHER_ICON_FRAME_TEXTURE	0xAFDEF9D0
 #define APPLAUNCHER_ICON_EDIT_TEXTURE	0xB86FDFD9
 
-/* PLACEHOLDER: the icon types (LsdbIcon icon0Type) a view draws its frame for */
+/* the icon types (LsdbIcon icon0Type) a view draws its frame for */
 #define APPLAUNCHER_ICON_FRAME_NONE	5
 #define APPLAUNCHER_ICON_FRAME_WIDE	7
 
-/* PLACEHOLDER: the text styles of the label: its shadow, and its color */
+/* the text styles of the label: its shadow, and its color */
 #define APPLAUNCHER_LABEL_STYLE_SHADOW	((graph::TextStyleAttribute)12)
 #define APPLAUNCHER_LABEL_STYLE_COLOR	((graph::TextStyleAttribute)2)
 
-/* PLACEHOLDER: the page's label color word's shadow bit (LsdbPage reserved01) */
+/* the page's label color word's shadow bit (LsdbPage reserved01) */
 #define APPLAUNCHER_PAGE_LABEL_SHADOW	0x1000000
 
-/* PLACEHOLDER: the views free (0x81555378), those made (0x81555388), and the names given
+/* the views free (0x81555378), those made (0x81555388), and the names given
    (0x81544284) */
 vector<ApplauncherIconView *> g_applauncherIconPoolFree((allocator<ApplauncherIconView *>()));
 ApplauncherIconView *g_applauncherIconViews;
 int g_applauncherIconViewCount;
 
-/* PLACEHOLDER: the views dimmed (0x8155538C) */
+/* the views dimmed (0x8155538C) */
 static bool s_dimmed;
 
-/* PLACEHOLDER: the time a view is held for before its hold event, 1000 ms (0x81507DE8) */
+/* the time a view is held for before its hold event, 1000 ms (0x81507DE8) */
 float g_applauncherIconHoldTime = 1000.0f;
 
 static void onUpdate(ui::AppIconBase *icon, void *data);
@@ -256,10 +256,10 @@ ApplauncherIconView *applauncherIconPoolAlloc(const common::SharedPtr<Applaunche
 
 			page->GetParam(&param);
 			label->SetStyleAttribute(APPLAUNCHER_LABEL_STYLE_SHADOW, 0, 0,
-						 (param.reserved01 & APPLAUNCHER_PAGE_LABEL_SHADOW) != 0);
+						 (param.fontColor & APPLAUNCHER_PAGE_LABEL_SHADOW) != 0);
 
 			uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(
-				vdup_n_u32(param.reserved01 | 0xFF000000)));
+				vdup_n_u32(param.fontColor | 0xFF000000)));
 			math::v4 color(sce::Vectormath::Simd::Aos::Vector4(
 				vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(rgba))),
 					  vdupq_n_f32(1.0f / 255.0f))));
@@ -482,9 +482,9 @@ void applauncherIconWidgetUpdateLabel(ApplauncherIconView *view)
 
 	page->GetParam(&param);
 	label->SetStyleAttribute(APPLAUNCHER_LABEL_STYLE_SHADOW, 0, 0,
-				 (param.reserved01 & APPLAUNCHER_PAGE_LABEL_SHADOW) != 0);
+				 (param.fontColor & APPLAUNCHER_PAGE_LABEL_SHADOW) != 0);
 
-	uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(param.reserved01 | 0xFF000000)));
+	uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(param.fontColor | 0xFF000000)));
 	math::v4 color(sce::Vectormath::Simd::Aos::Vector4(
 		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(rgba))), vdupq_n_f32(1.0f / 255.0f))));
 

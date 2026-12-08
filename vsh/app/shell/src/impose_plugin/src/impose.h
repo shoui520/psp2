@@ -54,7 +54,7 @@ void imposeInterfaceRegister(paf::Plugin *plugin);
 extern ImposePluginInterface *g_imposeInterface;
 extern paf::Plugin *g_imposePlugin;
 
-/* PLACEHOLDER: an empty function the plugin's exit calls (the shell's empty function) */
+/* an empty function the plugin's exit calls (the shell's empty function) */
 void imposeExitReserved(void);
 
 /*

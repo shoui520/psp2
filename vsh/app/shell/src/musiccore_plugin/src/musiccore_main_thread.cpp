@@ -175,8 +175,61 @@ struct ExtraCbHeader {
 	SceUInt8 detailBytes[6];
 };
 
+struct MusicCoreChannelCap {
+	SceInt8 modeA;
+	SceInt8 modeB;
+	SceUInt8 flagZeroA;
+	SceUInt8 flagOneA;
+	SceUInt8 flagZeroB;
+	SceUInt8 flagOneB;
+	SceUInt8 flagOneC;
+	SceUInt8 flagOneD;
+	SceInt32 limitLow;
+	SceInt32 limitHigh;
+	SceUInt8 tailZeroA;
+	SceUInt8 tailZeroB;
+	SceUInt8 tailZeroC;
+	SceUInt8 tailPad;
+};
+
+struct MusicCoreCapState {
+	union {
+		struct {
+			SceUInt8 header[12];
+			MusicCoreChannelCap channels[3];
+		} fields;
+		SceUInt8 bytes[72];
+	} data;
+
+	__attribute__((noinline)) MusicCoreCapState()
+	{
+		for (int i = 2; i >= 0; --i) {
+			data.fields.channels[i].modeB = -1;
+			data.fields.channels[i].modeA = -1;
+		}
+		for (int i = 2; i >= 0; --i) {
+			data.fields.channels[i].tailZeroC = 0;
+			data.fields.channels[i].tailZeroB = 0;
+			data.fields.channels[i].tailZeroA = 0;
+			data.fields.channels[i].flagZeroB = 0;
+			data.fields.channels[i].flagZeroA = 0;
+		}
+		for (int i = 2; i >= 0; --i) {
+			data.fields.channels[i].flagOneD = 1;
+			data.fields.channels[i].flagOneC = 1;
+			data.fields.channels[i].flagOneB = 1;
+			data.fields.channels[i].flagOneA = 1;
+		}
+		for (int i = 0; i < 3; ++i) {
+			data.fields.channels[i].limitLow = -1;
+			data.fields.channels[i].limitHigh = -1;
+		}
+	}
+};
+
 static MusicCoreNotifyCb s_notifyCb = NULL;			/* 0x8156B938 */
-static SceUInt8 s_capData[72];					/* 0x8156B93C */
+static MusicCoreCapState s_capState;				/* 0x8156B93C */
+#define s_capData (s_capState.data.bytes)
 static MusicCoreRawSnap s_rawStatusCh0;				/* 0x8156B988 */
 static MusicCoreRawSnap s_rawStatusCh1;				/* 0x8156BA18 */
 static MusicCoreRawSnap s_rawStatusCh2;				/* 0x8156BAA8 */
@@ -233,8 +286,8 @@ MusicCoreMain::MusicCoreMain(int *outErr)
 	  m_initAlignPad(0), m_state((int)0x8FFF0002), m_stateAlignPad(0),
 	  m_mutex("SceShellMusicCorePluginMainAckWait", 0),
 	  m_cond(m_mutex, "SceShellMusicCorePluginMainAckWait", 0),
-	  m_ackVtbl(NULL), m_ackCond(&m_cond), m_ackMutex(&m_mutex),
-	  m_ackState(0), m_queue(NULL), m_initialized(0), m_stopping(0)
+	  m_ackSync(&m_cond, &m_mutex),
+	  m_queue(NULL), m_initialized(0), m_stopping(0)
 {
 	s_notifyCb = NULL;
 	*outErr = (int)0x8FFF0002;

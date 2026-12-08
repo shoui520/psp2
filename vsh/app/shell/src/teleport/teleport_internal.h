@@ -212,7 +212,6 @@ public:
 class TeleportHttpServer {
 public:
 	TeleportHttpServer() : m_thread(NULL) {}
-	~TeleportHttpServer();
 
 	static inline __attribute__((always_inline)) TeleportHttpServer *GetInstance(void)
 	{
@@ -324,7 +323,6 @@ public:
 class TeleportMulticastServer {
 public:
 	TeleportMulticastServer() : m_thread(NULL) {}
-	~TeleportMulticastServer();
 
 	static inline __attribute__((always_inline)) TeleportMulticastServer *GetInstance(void)
 	{

@@ -464,6 +464,7 @@ public:
 
 private:
 	AppEntry *FindEntry(SceInt32 appId);
+	bool IsCaptureAllowed(const AppEntry *entry, bool forceBypass);
 	void ResetPendingIpcCapture(int errorResult);
 
 	SceUID m_serverThreadId;

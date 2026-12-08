@@ -90,6 +90,21 @@ struct NpFriendImporterJobQueueOption {
 	size_t stackSize;
 };
 
+class NpFriendEventQueue {
+public:
+	NpFriendEventQueue(SceUInt32 maxEvents, const char *mutexName)
+		: m_maxEvents(maxEvents),
+		  m_queueMutex(mutexName, 0)
+	{
+	}
+	virtual ~NpFriendEventQueue();
+
+	SceUInt32 m_maxEvents;
+	paf::thread::Mutex m_queueMutex;
+	paf::list<paf::intrusive_ptr<NpFriendImporterEvent>,
+		  NpFriendImporterAllocator<paf::intrusive_ptr<NpFriendImporterEvent> > > m_eventList;
+};
+
 /* SceNpFriendImporter singleton (0x813C5464..0x813C5BE0) */
 class NpFriendImporter : public paf::thread::Thread {
 public:
@@ -119,10 +134,7 @@ private:
 	paf::thread::Mutex m_workerMutex;
 	paf::thread::Cond m_workerCond;
 	paf::memory::HeapAllocator *m_heap;
-	SceUInt32 m_maxEvents;
-	paf::thread::Mutex m_queueMutex;
-	paf::list<paf::intrusive_ptr<NpFriendImporterEvent>,
-		  NpFriendImporterAllocator<paf::intrusive_ptr<NpFriendImporterEvent> > > m_eventList;
+	NpFriendEventQueue m_eventQueue;
 	paf::job::JobQueue *m_jobQueue;
 };
 
@@ -131,7 +143,12 @@ int npFriendImportProfileJobCreate(paf::common::SharedPtr<paf::job::JobItem> *ou
 				   const SceNpId *npId, int requestDirection);
 
 /* SceNpFriendProfileImporter singleton (0x813C7938..0x813C84FB) */
-class NpFriendProfileImporter {
+class NpFriendProfileImporterBase {
+public:
+	virtual ~NpFriendProfileImporterBase() {}
+};
+
+class NpFriendProfileImporter : public NpFriendProfileImporterBase {
 public:
 	explicit NpFriendProfileImporter(NpFriendStorage *storage);
 	virtual ~NpFriendProfileImporter();

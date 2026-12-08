@@ -14,7 +14,7 @@ extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...
 /* (0x815442C4) */
 const char *AppTabIconDelMode::s_className = "AppTabIconDelMode";
 
-/* PLACEHOLDER: what the mode's delete dialog is opened with: the context menu's pointer
+/* what the mode's delete dialog is opened with: the context menu's pointer
    (0x815442C8), the icon (0x81555A40) and the value (0x81555A48) */
 static void *s_context = NULL;
 static paf::common::SharedPtr<ApplauncherIcon> s_deleteIcon;

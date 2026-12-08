@@ -23,6 +23,21 @@
 #include "shell_util_server.h"
 #include "src/power_manage_plugin/src/power_manage_internal.h"
 
+namespace paf {
+template<> inline __attribute__((always_inline))
+list<int, allocator<int> >::iterator
+list<int, allocator<int> >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+}
+
 using namespace paf;
 
 namespace {
@@ -256,7 +271,7 @@ int ShellStateWatcher::RemoveDialog(int dialogId)
 }
 
 /* 0x8124D9F4 */
-int ShellStateWatcher::CloseDialog(int dialogId)
+__attribute__((noinline)) int ShellStateWatcher::CloseDialog(int dialogId)
 {
 	if (dialogId < 0)
 		return SHELL_UTIL_ERR_INVALID_ID;
@@ -353,36 +368,46 @@ int ShellStateWatcher::OpenListDialog(const CommonGuiListDialogParam *param,
 
 } /* anonymous namespace */
 
+/* 0x8124D732 */
+static __attribute__((noinline)) ShellStateWatcher *getStateWatcher(void)
+{
+	return s_stateWatcher;
+}
+
 /* 0x8124D61C */
 int shellStateWatcherOpenDialog(CommonGuiLayoutDialogParam *param, bool playSound, int level)
 {
-	if (s_stateWatcher == NULL)
+	ShellStateWatcher *watcher = getStateWatcher();
+	if (watcher == NULL)
 		return SHELL_UTIL_ERR_NOT_INITIALIZED;
-	return s_stateWatcher->OpenLayoutDialog(param, playSound, level);
+	return watcher->OpenLayoutDialog(param, playSound, level);
 }
 
 /* 0x8124D646 */
 int shellErrorDialogOpenParam(CommonGuiMessageDialogParam *param, bool playSound, int level)
 {
-	if (s_stateWatcher == NULL)
+	ShellStateWatcher *watcher = getStateWatcher();
+	if (watcher == NULL)
 		return SHELL_UTIL_ERR_NOT_INITIALIZED;
-	return s_stateWatcher->OpenMessageDialog(param, playSound, level);
+	return watcher->OpenMessageDialog(param, playSound, level);
 }
 
 /* 0x8124D670 */
 int shellStateWatcherOpenListDialog(CommonGuiListDialogParam *param, bool playSound, int level)
 {
-	if (s_stateWatcher == NULL)
+	ShellStateWatcher *watcher = getStateWatcher();
+	if (watcher == NULL)
 		return SHELL_UTIL_ERR_NOT_INITIALIZED;
-	return s_stateWatcher->OpenListDialog(param, playSound, level);
+	return watcher->OpenListDialog(param, playSound, level);
 }
 
 /* 0x8124D69A */
 int shellStateWatcherCloseDialog(int dialogId)
 {
-	if (s_stateWatcher == NULL)
+	ShellStateWatcher *watcher = getStateWatcher();
+	if (watcher == NULL)
 		return SHELL_UTIL_ERR_NOT_INITIALIZED;
-	return s_stateWatcher->CloseDialog(dialogId);
+	return watcher->CloseDialog(dialogId);
 }
 
 /* 0x8124D6BA */

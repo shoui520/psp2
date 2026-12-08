@@ -88,6 +88,38 @@ int UserRequestList::Register(const RefPtr<UserRequest> &request)
 	return 0;
 }
 
+/* 0x813AEACC */
+__attribute__((noinline)) void UserRequestList::Unlink(UserRequest *request)
+{
+	if (request == NULL)
+		return;
+
+	for (ListNode<RefPtr<UserRequest> > *iter = m_registered.Begin();
+	     iter != m_registered.End(); iter = iter->next) {
+		if (iter->value.Get() == request) {
+			m_registered.Erase(iter);
+			break;
+		}
+	}
+	for (ListNode<RefPtr<UserRequest> > *iter = m_running.Begin();
+	     iter != m_running.End(); iter = iter->next) {
+		if (iter->value.Get() == request) {
+			m_running.Erase(iter);
+			break;
+		}
+	}
+}
+
+/* 0x813AEE04 */
+__attribute__((noinline)) void UserRequestList::Unregister(const RefPtr<UserRequest> &request)
+{
+	if (!m_initialized || request.IsNull())
+		return;
+
+	ScopedLock lock(&m_mutex);
+	Unlink(request.Get());
+}
+
 /* 0x813AEE00 */
 int UserRequestList::SetRunning(const RefPtr<UserRequest> &request)
 {
@@ -98,13 +130,7 @@ int UserRequestList::SetRunning(const RefPtr<UserRequest> &request)
 		       "core\\np_push_user_request.cpp", 183, "request != NULL");
 
 	ScopedLock lock(&m_mutex);
-	for (ListNode<RefPtr<UserRequest> > *iter = m_registered.Begin();
-	     iter != m_registered.End(); iter = iter->next) {
-		if (iter->value.Get() == request.Get()) {
-			m_registered.Erase(iter);
-			break;
-		}
-	}
+	Unlink(request.Get());
 
 	request->SetState(USER_REQUEST_STATE_RUNNING);
 	if (!m_running.PushBack(request))
@@ -118,21 +144,7 @@ int UserRequestList::SetFinishedImpl(const RefPtr<UserRequest> &request, int res
 	NP_PUSH_ASSERT(!request.IsNull(), "SetFinishedImpl",
 		       "core\\np_push_user_request.cpp", 215, "request != NULL");
 
-	for (ListNode<RefPtr<UserRequest> > *iter = m_registered.Begin();
-	     iter != m_registered.End(); iter = iter->next) {
-		if (iter->value.Get() == request.Get()) {
-			m_registered.Erase(iter);
-			break;
-		}
-	}
-
-	for (ListNode<RefPtr<UserRequest> > *iter = m_running.Begin();
-	     iter != m_running.End(); iter = iter->next) {
-		if (iter->value.Get() == request.Get()) {
-			m_running.Erase(iter);
-			break;
-		}
-	}
+	Unlink(request.Get());
 
 	request->SetResult(result);
 	request->SetState(USER_REQUEST_STATE_FINISHED);
@@ -165,6 +177,11 @@ int UserRequestList::SetFinishedAll(int result)
 	while (!m_running.Empty()) {
 		RefPtr<UserRequest> req = m_running.Begin()->value;
 		SetFinishedImpl(req, result);
+	}
+	while (!m_finished.Empty()) {
+		RefPtr<UserRequest> req = m_finished.Begin()->value;
+		Unregister(req);
+		break;
 	}
 	return 0;
 }

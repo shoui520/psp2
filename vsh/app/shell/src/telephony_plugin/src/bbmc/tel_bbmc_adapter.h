@@ -467,14 +467,7 @@ struct TelBbmcNotifyItem {
 /* Bounded single-priority FIFO queue for TelBbmcNotifyItem */
 class TelBbmcNotifyQueue {
 public:
-	inline __attribute__((always_inline)) TelBbmcNotifyQueue(const char *name, SceSize maxCount)
-		: m_maxCount(maxCount),
-		  m_active(false),
-		  m_mutex(name, 0),
-		  m_notFullCond(m_mutex, "TelNotifyNotFull", 0),
-		  m_notEmptyCond(m_mutex, "TelNotifyNotEmpty", 0)
-	{
-	}
+	TelBbmcNotifyQueue(const char *name, SceSize maxCount);
 	inline __attribute__((always_inline)) ~TelBbmcNotifyQueue()
 	{
 		Deactivate();
@@ -494,6 +487,34 @@ private:
 	paf::thread::Cond m_notEmptyCond;
 };
 
+/* Separate FIFO queue instantiation used by TelBbmcAdapterLoopbackCore */
+struct TelBbmcLoopbackItem {
+	int eventId;
+	int eventArg;
+};
+
+class TelBbmcLoopbackQueue {
+public:
+	TelBbmcLoopbackQueue(const char *name, SceSize maxCount);
+	inline __attribute__((always_inline)) ~TelBbmcLoopbackQueue()
+	{
+		Deactivate();
+	}
+
+	void Activate();
+	void Deactivate();
+	TelephonyResult Push(const TelBbmcNotifyItem &item);
+	bool Pop(TelBbmcNotifyItem *outItem);
+
+private:
+	SceSize m_maxCount;
+	bool m_active;
+	paf::vector<TelBbmcLoopbackItem> m_items;
+	paf::thread::Mutex m_mutex;
+	paf::thread::Cond m_notFullCond;
+	paf::thread::Cond m_notEmptyCond;
+};
+
 /* Typed event subclasses notified by TelBbmcAdapter (0x81540C44 / C68 / C8C) */
 class TelBbmcNetworkEvent : public TelEventInfo {
 public:
@@ -506,7 +527,10 @@ public:
 	TelBbmcNetworkEvent(const TelBbmcNetworkEvent &src);
 	virtual ~TelBbmcNetworkEvent();
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_networkInfo.IsValid(); }
 
+	virtual void SetEventData(const TelNetworkInfo &networkInfo) { m_networkInfo = networkInfo; }
+	virtual void GetEventData(TelNetworkInfo *outInfo) const { *outInfo = m_networkInfo; }
 	void SetNetworkInfo(const TelNetworkInfo &networkInfo) { m_networkInfo = networkInfo; }
 	const TelNetworkInfo &GetNetworkInfo() const { return m_networkInfo; }
 
@@ -520,7 +544,10 @@ public:
 	TelBbmcCallEndEvent(const TelBbmcCallEndEvent &src);
 	virtual ~TelBbmcCallEndEvent();
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_reason.IsValid(); }
 
+	virtual void SetEventData(const TelCallEndReasonInfo &reason) { m_reason = reason; }
+	virtual void GetEventData(TelCallEndReasonInfo *outReason) const { *outReason = m_reason; }
 	void SetCallEndReason(const TelCallEndReasonInfo &reason) { m_reason = reason; }
 	const TelCallEndReasonInfo &GetCallEndReason() const { return m_reason; }
 
@@ -534,7 +561,10 @@ public:
 	TelBbmcBearerEvent(const TelBbmcBearerEvent &src);
 	virtual ~TelBbmcBearerEvent();
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_bearer.IsValid(); }
 
+	virtual void SetEventData(const TelPacketBearerInfo &bearer) { m_bearer = bearer; }
+	virtual void GetEventData(TelPacketBearerInfo *outBearer) const { *outBearer = m_bearer; }
 	void SetBearerInfo(const TelPacketBearerInfo &bearer) { m_bearer = bearer; }
 	const TelPacketBearerInfo &GetBearerInfo() const { return m_bearer; }
 
@@ -806,9 +836,9 @@ protected:
 	void BeginSyncWait(SceUInt32 waitMask);
 	SceUInt32 WaitSync(SceUInt32 *outLastEvent, int *outStatus, int timeoutUsec);
 
-	void SetMaxRetries(int count) { m_maxRetries = count; }
+	void SetMaxRetries(int count);
 	void ResetRetryCount(int count);
-	void SetRetryDelayMs(int delayMs) { m_retryDelayMs = delayMs; }
+	void SetRetryDelayMs(int delayMs);
 	void SetTaskRetryBudget(SceUInt32 taskBit, int retries);
 	bool ScheduleTaskRetry(SceUInt32 taskBit);
 
@@ -873,10 +903,7 @@ public:
 	TelephonyResult GetNetworkScanInfo(SceBbmcNetworkScanInfo *outScan);
 	TelephonyResult SetNetworkRegistration(const SceBbmcNetworkRegistration *reg);
 	TelephonyResult RefreshNetworkInfo();
-	inline __attribute__((always_inline)) TelephonyResult SetRssiThresholds(const SceBbmcRssiThresholdList *thresholds)
-	{
-		return SetupSetValue(7, thresholds, sizeof(*thresholds));
-	}
+	TelephonyResult SetRssiThresholds(const SceBbmcRssiThresholdList *thresholds);
 	TelephonyResult GetRawNetworkInfo(SceBbmcNetworkInfo *outRaw);
 	TelephonyResult GetLastRejectCause(SceBbmcRejectCause *outCause);
 	TelephonyResult GetLatestArchiveVersion(SceUInt32 *outVersion);
@@ -1051,6 +1078,10 @@ public:
 	TelBbmcSubscriberThread(const char *name, int priority, SceSize stackSize);
 	virtual ~TelBbmcSubscriberThread();
 
+	virtual TelephonyResult StartThread(void *userArg)
+	{
+		return StartSubscriber(static_cast<TelBbmcAdapter *>(userArg));
+	}
 	virtual TelephonyResult StopThread();
 	virtual int Run(void *userArg);
 	virtual TelephonyResult StartSubscriber(TelBbmcAdapter *adapter);
@@ -1281,7 +1312,7 @@ public:
 	void MarkDeviceInfoReady();
 
 private:
-	TelBbmcNotifyQueue m_notifyQueue;
+	TelBbmcLoopbackQueue m_notifyQueue;
 	paf::thread::Mutex m_mutex;
 	TelBbmcLoopbackConfig m_config;
 	bool m_failBoot;

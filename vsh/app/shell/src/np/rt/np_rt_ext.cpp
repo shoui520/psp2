@@ -150,7 +150,7 @@ static int cloneTick(const SceRtcTick *src, SceRtcTick **outCopy, void *customAl
 }
 
 /* 0x8140762C */
-static inline __attribute__((always_inline)) int parseDelayStamp(SceRtcTick **outTick, BxceNodeId elemNode, BxceDocument *doc,
+static __attribute__((noinline)) int parseDelayStamp(SceRtcTick **outTick, BxceNodeId elemNode, BxceDocument *doc,
 			   void *customAlloc)
 {
 	const char *stampStr = ScebXCe_753D9382(doc, elemNode, "stamp");
@@ -1506,7 +1506,7 @@ static int serializeMessageMetaExt(BxceDocument *doc, const NpRtMessageMetaExt *
 }
 
 /* 0x81408582 */
-static inline __attribute__((always_inline)) int parseMessageMetaExt(NpRtMessageMetaExt **outMeta, BxceNodeId elemNode, BxceDocument *doc,
+static __attribute__((noinline)) int parseMessageMetaExt(NpRtMessageMetaExt **outMeta, BxceNodeId elemNode, BxceDocument *doc,
 			       void *customAlloc)
 {
 	NpRtMessageMetaExt *meta = reinterpret_cast<NpRtMessageMetaExt *>(
@@ -1922,7 +1922,7 @@ static int clonePresenceTitleList(const NpImpsCoreTitleNode *srcHead, NpImpsCore
  * -------------------------------------------------------------------------- */
 
 /* 0x81409034 */
-static inline __attribute__((always_inline)) int parseSessionExt(NpRtSessionExt **outSession, BxceNodeId elemNode, BxceDocument *doc,
+static __attribute__((noinline)) int parseSessionExt(NpRtSessionExt **outSession, BxceNodeId elemNode, BxceDocument *doc,
 			   void *customAlloc)
 {
 	NpRtSessionExt *session = reinterpret_cast<NpRtSessionExt *>(

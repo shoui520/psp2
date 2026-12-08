@@ -13,7 +13,7 @@
 #include "applauncher_home.h"
 
 /*
- * PLACEHOLDER: the handler bXCe's parser calls while the change information is read: each
+ * the handler bXCe's parser calls while the change information is read: each
  * <changes app_ver="1.23"> newer than the version given, its CDATA text kept in the change
  * information (0x810CAC4C-; vtable 0x8152F4E8)
  */
@@ -39,7 +39,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the entries sorted by version, newest first: a merge sort of first..last through
+ * the entries sorted by version, newest first: a merge sort of first..last through
  * the work array (0x812B046C). It is the code of the shell's other change information reader
  * (0x812B053C), not converted yet; its first argument is that reader's object, unused.
  */

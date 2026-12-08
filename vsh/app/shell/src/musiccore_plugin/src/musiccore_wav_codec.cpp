@@ -594,6 +594,11 @@ int WavParser::produceFrame(MediaFrameBuffer *outBuf)
 
 WavFactory g_wavFactory; /* 0x8156F3F8 */
 
+/* 0x811F1D14 / 0x811F1D24 (TOOL) */
+__attribute__((noinline)) WavFactory::~WavFactory()
+{
+}
+
 /* 0x811FA248 */
 int WavFactory::getBufferSizes(uint32_t *outParserBuf, uint32_t *outDecoderBuf, uint32_t *outAudioBuf)
 {

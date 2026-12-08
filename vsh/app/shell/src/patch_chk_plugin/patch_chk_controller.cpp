@@ -14,6 +14,8 @@
 #include "src/livespace_db/lsdb_keys.h"
 #include "patch_chk_internal.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(BgdlPatchPackageEntry, paf::allocator<BgdlPatchPackageEntry>)
+
 using namespace paf;
 
 /* RCO localized string hashes used by PatchChkController */

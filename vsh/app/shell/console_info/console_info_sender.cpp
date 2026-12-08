@@ -20,7 +20,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the queue's thread: its priority, its stack and one thread */
+/* the queue's thread: its priority, its stack and one thread */
 #define CONSOLE_INFO_SENDER_PRIORITY	0x1000010E
 #define CONSOLE_INFO_SENDER_STACK	0x4000
 
@@ -36,13 +36,13 @@ using namespace paf;
 #define CONSOLE_INFO_SENDER_REG		"/CONFIG/SYSTEM/CONSOLE_INFO"
 #define CONSOLE_INFO_SENDER_DEFAULT	86400000000ULL
 
-/* PLACEHOLDER: the NetCtl state of the console connected, and its event */
+/* the NetCtl state of the console connected, and its event */
 #define CONSOLE_INFO_SENDER_CONNECTED	4
 #define CONSOLE_INFO_SENDER_EVENT	4
 #define CONSOLE_INFO_SENDER_EVENT_IP	6
 #define CONSOLE_INFO_SENDER_EVENT_UP	5
 
-/* PLACEHOLDER: the network's kind kept in ur0:ci/file (flags 1 and 2) */
+/* the network's kind kept in ur0:ci/file (flags 1 and 2) */
 #define CONSOLE_INFO_SENDER_NET_KIND	1
 #define CONSOLE_INFO_SENDER_NET_LAST	2
 

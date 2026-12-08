@@ -192,23 +192,7 @@ static const DbColumnBinding kContentItemTableColumns[2] = {
 
 MediaEntryNode::~MediaEntryNode() {}
 
-class DbQueryEntryNode : public MediaEntryNode {
-public:
-    DbQueryEntryNode(const char *sqlQuery, int tableCategory, int initialIndex,
-                     int64_t anchorId, unsigned int allocSize, int headerOffset,
-                     int extraOption, int sortMode);
-    virtual ~DbQueryEntryNode();
-    virtual size_t getAllocatedSize() const;
-
-    char m_sqlQuery[2049];      /* +16..+2064 */
-    uint8_t m_padQuery[3];      /* +2065..+2067 */
-    int m_tableCategory;        /* +2068: 0=tbl_Music, 2=tbl_AVContentItem */
-    int m_initialIndex;         /* +2072 */
-    int m_padIndex;             /* +2076 */
-    int64_t m_anchorId;         /* +2080 */
-    int m_extraOption;          /* +2088 */
-    int m_sortMode;             /* +2092 */
-};
+/* DbQueryEntryNode is declared in musiccore_media_list.h */
 
 /* 0x811F1C6A */
 DbQueryEntryNode::DbQueryEntryNode(const char *sqlQuery, int tableCategory, int initialIndex,

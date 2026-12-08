@@ -29,7 +29,7 @@ public:
 	virtual XmlElementHandler *GetParentHandler() = 0;
 };
 
-inline XmlElementHandler::~XmlElementHandler() {}
+__attribute__((noinline)) XmlElementHandler::~XmlElementHandler() {}
 
 /* Dispatches bXCe SAX callbacks through a stack of XmlElementHandlers */
 class XmlSaxDispatchAdapter : public bXCe::Sax::DocumentHandler {
@@ -103,13 +103,7 @@ private:
 class XmlDomTreeBuilder : public XmlElementHandler {
 public:
 	/* 0x81389DDA */
-	XmlDomTreeBuilder(XmlElementHandler *parentHandler, NsxXmlNode *rootNode)
-		: m_parentHandler(parentHandler),
-		  m_nodeStack()
-	{
-		m_nodeStack.reserve(10);
-		m_nodeStack.push_back(rootNode);
-	}
+	XmlDomTreeBuilder(XmlElementHandler *parentHandler, NsxXmlNode *rootNode);
 
 	virtual ~XmlDomTreeBuilder() {}
 
@@ -170,27 +164,16 @@ private:
 	paf::vector<NsxXmlNode *> m_nodeStack;
 };
 
-/* Root handler owning the SAX parser, dispatch adapter, and tree builder */
-class XmlSaxParserContext : public XmlElementHandler {
+/* Root element handler owning the recursive tree builder (vtable 0x8152D26C) */
+class XmlSaxRootHandler : public XmlElementHandler {
 public:
-	/* 0x81389E24 */
-	XmlSaxParserContext(NsxXmlNode *rootNode)
-		: m_treeBuilder(this, rootNode),
-		  m_resolveEntity(false),
-		  m_dispatchAdapter(this),
-		  m_saxParser(NULL)
+	XmlSaxRootHandler(NsxXmlNode *rootNode)
+		: m_parentHandler(NULL),
+		  m_treeBuilder(this, rootNode)
 	{
 	}
 
-	/* 0x81389D74 */
-	virtual ~XmlSaxParserContext()
-	{
-		if (m_saxParser != NULL) {
-			m_saxParser->terminate();
-			delete m_saxParser;
-			m_saxParser = NULL;
-		}
-	}
+	virtual ~XmlSaxRootHandler() {}
 
 	virtual int OnStartElement(const char *name, int length,
 				   const bXCe::AttributeList *attrList)
@@ -221,8 +204,22 @@ public:
 
 	virtual XmlElementHandler *GetParentHandler()
 	{
-		return NULL;
+		return m_parentHandler;
 	}
+
+private:
+	XmlElementHandler *m_parentHandler;
+	XmlDomTreeBuilder m_treeBuilder;
+};
+
+/* Parser context owning the root handler, dispatch adapter, and bXCe SAX parser */
+class XmlSaxParserContext {
+public:
+	/* 0x81389E24 */
+	XmlSaxParserContext(NsxXmlNode *rootNode);
+
+	/* 0x81389D74 */
+	~XmlSaxParserContext();
 
 	bool Initialize(bool resolveEntity, bool resolveAttrEntity)
 	{
@@ -253,11 +250,40 @@ public:
 	}
 
 private:
-	XmlDomTreeBuilder m_treeBuilder;
+	XmlSaxRootHandler m_rootHandler;
 	bool m_resolveEntity;
 	XmlSaxDispatchAdapter m_dispatchAdapter;
 	bXCe::Sax::Parser *m_saxParser;
 };
+
+/* 0x81389DDA */
+__attribute__((noinline)) XmlDomTreeBuilder::XmlDomTreeBuilder(XmlElementHandler *parentHandler,
+							       NsxXmlNode *rootNode)
+	: m_parentHandler(parentHandler),
+	  m_nodeStack()
+{
+	m_nodeStack.reserve(10);
+	m_nodeStack.push_back(rootNode);
+}
+
+/* 0x81389E24 */
+__attribute__((noinline)) XmlSaxParserContext::XmlSaxParserContext(NsxXmlNode *rootNode)
+	: m_rootHandler(rootNode),
+	  m_resolveEntity(false),
+	  m_dispatchAdapter(&m_rootHandler),
+	  m_saxParser(NULL)
+{
+}
+
+/* 0x81389D74 */
+__attribute__((noinline)) XmlSaxParserContext::~XmlSaxParserContext()
+{
+	if (m_saxParser != NULL) {
+		m_saxParser->terminate();
+		delete m_saxParser;
+		m_saxParser = NULL;
+	}
+}
 
 /* 0x81389C1A */
 const paf::string *shellXmlNodeGetAttr(const NsxXmlNode *node, const char *attrName)
@@ -301,14 +327,12 @@ NsxXmlSaxParser *shellXmlSaxCreate(NsxXmlSaxParser *parser, NsxXmlNode *rootNode
 	return parser;
 }
 
-/* 0x81389F08 */
+/* 0x8137BDB8 */
 NsxXmlSaxParser *shellXmlSaxDestroy(NsxXmlSaxParser *parser)
 {
 	XmlSaxParserContext *context = static_cast<XmlSaxParserContext *>(parser->impl);
-	if (context != NULL) {
+	if (context != NULL)
 		delete context;
-		parser->impl = NULL;
-	}
 	return parser;
 }
 

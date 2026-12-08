@@ -44,6 +44,11 @@ public:
 	{
 	}
 
+	virtual int Cancel(int cancelError)
+	{
+		return NpJobBase::Cancel(cancelError);
+	}
+
 protected:
 	IPMI::Session *m_session;	/* +0x24 */
 	SceUInt32 m_ipcReqId;		/* +0x28 */

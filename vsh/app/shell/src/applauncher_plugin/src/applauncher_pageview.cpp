@@ -35,37 +35,37 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the templates of a folder's view and a page's, and the page's widget in them */
+/* the templates of a folder's view and a page's, and the page's widget in them */
 #define APPLAUNCHER_PAGE_VIEW_FOLDER_TEMPLATE	0xEED0F97E
 #define APPLAUNCHER_PAGE_VIEW_TEMPLATE		0x428E23B7
 #define APPLAUNCHER_PAGE_VIEW			0xAE029D8E
-/* PLACEHOLDER: the slots' frames and their image, and the widget the icons go on */
+/* the slots' frames and their image, and the widget the icons go on */
 #define APPLAUNCHER_PAGE_VIEW_SLOT_FRAMES	0xF1B811BF
 #define APPLAUNCHER_PAGE_VIEW_SLOT_TEXTURE	0xA952EF1E
 #define APPLAUNCHER_PAGE_VIEW_ROOT		0xC6063E76
-/* PLACEHOLDER: a folder's name, its frame and the frame's image */
+/* a folder's name, its frame and the frame's image */
 #define APPLAUNCHER_PAGE_VIEW_NAME		0xDB885465
 #define APPLAUNCHER_PAGE_VIEW_NAME_FRAME	0xD676E8D1
 #define APPLAUNCHER_PAGE_VIEW_NAME_TEXTURE	0xF9B2F483
-/* PLACEHOLDER: the edit's buttons */
+/* the edit's buttons */
 #define APPLAUNCHER_PAGE_VIEW_DELETE		0x8B6C584A
 #define APPLAUNCHER_PAGE_VIEW_THEME		0x6A33D160
 #define APPLAUNCHER_PAGE_VIEW_ADD		0x83A42A08
 
-/* PLACEHOLDER: a folder's page, by its type */
+/* a folder's page, by its type */
 #define APPLAUNCHER_PAGE_TYPE_FOLDER		2
-/* PLACEHOLDER: the frames' draw object animation: their color */
+/* the frames' draw object animation: their color */
 #define APPLAUNCHER_PAGE_VIEW_OBJ_COLOR		0x20300
-/* PLACEHOLDER: a folder's name's place in the edit and out of it */
+/* a folder's name's place in the edit and out of it */
 #define APPLAUNCHER_PAGE_VIEW_NAME_EDIT_Y	270.0f
 #define APPLAUNCHER_PAGE_VIEW_NAME_Y		246.0f
-/* PLACEHOLDER: how far from the root's centre a touch still hits it, at the camera's
+/* how far from the root's centre a touch still hits it, at the camera's
    distance */
 #define APPLAUNCHER_PAGE_VIEW_HIT_RADIUS	416.0f
 
-/* PLACEHOLDER: a folder's name as its edit began (0x815554B8) */
+/* a folder's name as its edit began (0x815554B8) */
 static wstring s_nameBefore;
-/* PLACEHOLDER: the views free for the home's pages (0x81555490) and for a folder's
+/* the views free for the home's pages (0x81555490) and for a folder's
    (0x815554A0), those made (0x815554B0) and the folder's (0x815554B4) */
 static vector<ApplauncherPageView *> s_freeViews((allocator<ApplauncherPageView *>()));
 static vector<ApplauncherPageView *> s_freeFolderViews((allocator<ApplauncherPageView *>()));

@@ -9,6 +9,10 @@
 #include <common/string_util.h>
 #include "../tel_common.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelCallEndReasonInfo, paf::allocator<telephony::TelCallEndReasonInfo>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorProfile, paf::allocator<telephony::TelOperatorProfile>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(TelephonyPlmn, paf::allocator<TelephonyPlmn>)
+
 namespace telephony {
 
 /* TelOperatorNetworkSetting (0x813E0C78..0x813E0D4F) */
@@ -35,6 +39,12 @@ void TelOperatorNetworkSetting::GetApnCredentials(TelephonyOperator *outOp) cons
 	outOp->SetCredentials(m_apn.GetName(), m_apn.GetUserId(), m_apn.GetPassword());
 }
 
+/* 0x813E0D46 */
+void TelOperatorNetworkSetting::SetBillingPlan(const int &billingPlan)
+{
+	m_billingPlan = billingPlan;
+}
+
 /* TelOperatorProfile (0x813E0D50..0x813E10E3) */
 TelOperatorProfile::TelOperatorProfile()
 	: m_operatorName(""), m_registrationUrl(""), m_iconPath(""),
@@ -58,6 +68,30 @@ void TelOperatorProfile::SetPlmn(const TelephonyPlmn &plmn)
 	m_plmn = plmn;
 }
 
+/* 0x813E0F20 */
+void TelOperatorProfile::SetOperatorName(const paf::string &name)
+{
+	m_operatorName = name;
+}
+
+/* 0x813E0F2A */
+void TelOperatorProfile::SetRegistrationUrl(const paf::string &url)
+{
+	m_registrationUrl = url;
+}
+
+/* 0x813E0F34 */
+void TelOperatorProfile::SetIconPath(const paf::string &iconPath)
+{
+	m_iconPath = iconPath;
+}
+
+/* 0x813E0F3E */
+void TelOperatorProfile::SetNeedSimEnable(bool needEnable)
+{
+	m_needSimEnable = needEnable;
+}
+
 /* 0x813E0F44 */
 TelephonyResult TelOperatorProfile::SetNetworkSetting(const TelOperatorNetworkSetting &setting)
 {
@@ -68,7 +102,25 @@ TelephonyResult TelOperatorProfile::SetNetworkSetting(const TelOperatorNetworkSe
 /* 0x813E0F7E */
 void TelOperatorProfile::SetCallEndReasons(const paf::vector<TelCallEndReasonInfo> &reasons)
 {
-	m_callEndReasons = reasons;
+	m_callEndReasons.GetItems() = reasons;
+}
+
+/* 0x813E0FF8 */
+const paf::vector<TelCallEndReasonInfo> &TelOperatorProfile::GetCallEndReasons() const
+{
+	return m_callEndReasons.GetItems();
+}
+
+/* 0x813E0FFC */
+void TelOperatorProfile::SetVersion(const paf::string &version)
+{
+	m_version = version;
+}
+
+/* 0x813E1006 */
+void TelOperatorProfile::GetVersion(paf::string *outVersion) const
+{
+	*outVersion = m_version;
 }
 
 /* 0x813E1018 */

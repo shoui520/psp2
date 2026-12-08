@@ -26,10 +26,10 @@ using namespace paf;
 /* how long a waiting side sleeps between looks (milliseconds) */
 #define MEDIA_INFO_WAIT_SLEEP		50
 
-/* PLACEHOLDER: the account's ID of the process (32 bytes, and four the call fills after it) */
+/* the account's ID of the process (32 bytes, and four the call fills after it) */
 extern "C" int SceLibKernel_F7027E6A(void *accountId);
 
-/* PLACEHOLDER: a title topmenu lists as running: its state (1 running, 2 suspended) and what its
+/* a title topmenu lists as running: its state (1 running, 2 suspended) and what its
    events carry (24 bytes) */
 struct MediaInfoRunningTitle {
 	char titleId[12];

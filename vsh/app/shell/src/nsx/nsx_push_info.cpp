@@ -52,11 +52,7 @@ static const int kPushInfoExecMode = 0x00120000;
 /* 0x8122CB0C..0x8122CB8A */
 class NsxPushInfoParser : public NsxXmlParserBase {
 public:
-	NsxPushInfoParser(const paf::rtc::Tick *referenceTick)
-		: NsxXmlParserBase(referenceTick),
-		  m_userAge(SceLsdb_1673AD48())
-	{
-	}
+	NsxPushInfoParser(const paf::rtc::Tick *referenceTick);
 
 	virtual ~NsxPushInfoParser()
 	{
@@ -97,6 +93,13 @@ public:
 private:
 	int m_userAge;
 };
+
+/* 0x8122CB0C (CEX) / 0x812245C4 (TOOL) */
+__attribute__((noinline)) NsxPushInfoParser::NsxPushInfoParser(const paf::rtc::Tick *referenceTick)
+	: NsxXmlParserBase(referenceTick),
+	  m_userAge(SceLsdb_1673AD48())
+{
+}
 
 /* 0x8122B1BA */
 static int setLocalFileTimestamps(const char *path, paf::rtc::Tick mtimeTick, paf::rtc::Tick ctimeTick)
@@ -204,7 +207,7 @@ NsxPushInfoSession::~NsxPushInfoSession()
 }
 
 /* 0x8122B302 */
-int NsxPushInfoSession::CommitCacheFile()
+__attribute__((noinline)) int NsxPushInfoSession::CommitCacheFile()
 {
 	if (m_httpFile.IsOpened()) {
 		SceUInt64 lastMod = nsxHttpGetLastModifiedTick(&m_httpFile);
@@ -390,7 +393,7 @@ int NsxPushInfoSession::OpenSources()
 }
 
 /* 0x8122C9EE */
-int NsxPushInfoSession::Execute()
+__attribute__((noinline)) int NsxPushInfoSession::Execute()
 {
 	paf::vector<NsxMaterialItem *> oldMaterials;
 	paf::vector<NsxMaterialItem *> newMaterials;

@@ -12,6 +12,23 @@
 #include "../../../sysupchk.h"
 #include "livearea_internal.h"
 
+struct LiveAreaSegmentOptionPair {
+	paf::IDParam first;
+	paf::IDParam second;
+};
+
+namespace paf {
+template<> __attribute__((noinline))
+vector<LiveAreaSegmentOptionPair, allocator<LiveAreaSegmentOptionPair> >::~vector()
+{
+	typedef LiveAreaSegmentOptionPair _Elem;
+	PAF_VECTOR_DESTROY_ALL
+}
+}
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(LiveAreaNewsEntry, paf::allocator<LiveAreaNewsEntry>)
+PAF_VECTOR_NOINLINE_CLEAR(LiveAreaNewsEntry, paf::allocator<LiveAreaNewsEntry>)
+
 #if !defined(FW_TYPE_CEX)
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
@@ -192,6 +209,7 @@ void LiveAreaFeed::RebuildFeed()
 				option.m_layout_type = paf::ui::ListView::LAYOUT_TYPE_LIST;
 				option.m_header = header;
 				option.m_joined = true;
+				paf::vector<LiveAreaSegmentOptionPair> optionPairs;
 				paf::intrusive_ptr<paf::ui::filelist::CellSource> emptyCell;
 				segSrc->InsertSegment(1, emptyCell, option);
 			}
@@ -221,6 +239,7 @@ void LiveAreaFeed::RebuildFeed()
 				option.m_layout_type = paf::ui::ListView::LAYOUT_TYPE_LIST;
 				option.m_header = header;
 				option.m_joined = true;
+				paf::vector<LiveAreaSegmentOptionPair> optionPairs;
 				paf::intrusive_ptr<paf::ui::filelist::CellSource> emptyCell;
 				segSrc->InsertSegment(1, emptyCell, option);
 			}

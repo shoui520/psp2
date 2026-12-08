@@ -155,7 +155,8 @@ int TelSmsLogicMediator::ResendSms(const TelSmsMessageId &messageId)
 int TelSmsLogicMediator::UpdateSmsStatus(const TelSmsMessageId &messageId, int status)
 {
 	TelSmsDbMessageIdEvent ev(TEL_SMS_EVENT_UPDATE_STATUS, status, -1, messageId);
-	OnReceiveMessage(ev);
+	ev.SetEventArg(status);
+	OnHandleEvent(ev);
 	return 0;
 }
 
@@ -163,7 +164,7 @@ int TelSmsLogicMediator::UpdateSmsStatus(const TelSmsMessageId &messageId, int s
 int TelSmsLogicMediator::DeleteSmsList(const paf::vector<TelSmsMessageId> &messageIds)
 {
 	TelSmsMessageIdListEvent ev(TEL_SMS_EVENT_DELETE_LIST, messageIds);
-	OnReceiveMessage(ev);
+	OnHandleEvent(ev);
 	return 0;
 }
 
@@ -171,14 +172,21 @@ int TelSmsLogicMediator::DeleteSmsList(const paf::vector<TelSmsMessageId> &messa
 int TelSmsLogicMediator::DeleteAllSms()
 {
 	TelSmsDbMessageIdEvent ev(TEL_SMS_EVENT_DELETE_ALL, -1, -1, TelSmsMessageId());
-	OnReceiveMessage(ev);
+	OnHandleEvent(ev);
 	return 0;
+}
+
+static __attribute__((noinline)) void validateSmsMessageBodyStub(void)
+{
+	paf::string empty("");
+	paf::string copy(empty);
 }
 
 /* 0x81251FCA */
 int TelSmsLogicMediator::IsValidMessageBody(const paf::wstring &body)
 {
 	(void)body;
+	validateSmsMessageBodyStub();
 	return 0;
 }
 
@@ -518,7 +526,7 @@ void TelSmsLogicAction::ExecuteReceive()
  * ------------------------------------------------------------------ */
 
 TelSmsLogicMediatorMini::TelSmsLogicMediatorMini()
-	: TelSmsLogicMediatorBase("SceTelSmsLogicMediatorMini")
+	: TelSmsLogicMediatorBase()
 {
 }
 

@@ -9,6 +9,7 @@
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
+#define PAF_LIST_NOINLINE_ERASE
 #include <std/list>
 #include <std/vector>
 #include <buffer/buffer.h>
@@ -68,6 +69,11 @@ static const SceUInt8 kMaskedAesIv[16] = {
 struct NsxImagePair {
 	paf::string fileName;
 	paf::string sourceUrl;
+
+	bool operator==(const NsxImagePair &rhs) const
+	{
+		return fileName == rhs.fileName;
+	}
 };
 
 struct NsxAesContext {
@@ -329,7 +335,7 @@ static int downloadImageToFile(const paf::string &destPath, const paf::string &s
 /* 0x81230BAC..0x81230C6C */
 class NsxWhatsNewParser : public NsxXmlParserBase {
 public:
-	NsxWhatsNewParser(const paf::rtc::Tick *referenceTick, int operatorId)
+	__attribute__((noinline)) NsxWhatsNewParser(const paf::rtc::Tick *referenceTick, int operatorId)
 		: NsxXmlParserBase(referenceTick),
 		  m_nextRefreshTick(0),
 		  m_horizonTick(0),
@@ -457,7 +463,7 @@ static bool processWhatsNewSpaces(paf::common::SharedPtr<paf::File> outFile,
 }
 
 /* 0x8122E91C */
-static inline __attribute__((always_inline)) bool writeWhatsNewXmlFooter(paf::common::SharedPtr<paf::File> outFile)
+static bool writeWhatsNewXmlFooter(paf::common::SharedPtr<paf::File> outFile)
 {
 	static const char kFooterText[] = "</spc></nsx>";
 	outFile->Write(kFooterText, sizeof(kFooterText) - 1);
@@ -490,6 +496,8 @@ public:
 
 	int LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
 			  paf::rtc::Tick *outNextRefreshTick);
+	int LoadMaterialsInternal(paf::vector<NsxMaterialItem *> *outMaterials,
+				  paf::rtc::Tick *outNextRefreshTick);
 	int EnqueueUpdate(bool forceRefresh);
 	int RunUpdate(bool forceRefresh);
 
@@ -614,9 +622,16 @@ int NsxWhatsNewAccessorImpl::ParseCachedXml(const paf::string &xmlPath,
 	return 0;
 }
 
-/* 0x8122D2A8 / 0x8122D65E */
-int NsxWhatsNewAccessorImpl::LoadMaterials(paf::vector<NsxMaterialItem *> *outMaterials,
-					   paf::rtc::Tick *outNextRefreshTick)
+/* 0x8122D65E */
+__attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterials(
+	paf::vector<NsxMaterialItem *> *outMaterials, paf::rtc::Tick *outNextRefreshTick)
+{
+	return LoadMaterialsInternal(outMaterials, outNextRefreshTick);
+}
+
+/* 0x8122D2A8 */
+__attribute__((noinline)) int NsxWhatsNewAccessorImpl::LoadMaterialsInternal(
+	paf::vector<NsxMaterialItem *> *outMaterials, paf::rtc::Tick *outNextRefreshTick)
 {
 	m_mutex.Lock();
 
@@ -742,16 +757,10 @@ int NsxWhatsNewAccessorImpl::SyncImagesAndCommit(const paf::string &destXmlPath,
 		     const_cast<paf::list<NsxImagePair> &>(neededImages).begin();
 	     needIter != const_cast<paf::list<NsxImagePair> &>(neededImages).end();
 	     ++needIter) {
-		paf::list<NsxImagePair>::iterator matchIter = staleFiles.begin();
-		while (matchIter != staleFiles.end()) {
-			if (matchIter->fileName == needIter->fileName)
-				break;
-			++matchIter;
-		}
-		if (matchIter == staleFiles.end())
+		size_t beforeCount = staleFiles.size();
+		staleFiles.remove(*needIter);
+		if (staleFiles.size() == beforeCount)
 			toDownload.push_back(*needIter);
-		else
-			staleFiles.erase(matchIter);
 	}
 
 	for (paf::list<NsxImagePair>::iterator dlIter = toDownload.begin();
@@ -775,7 +784,7 @@ int NsxWhatsNewAccessorImpl::SyncImagesAndCommit(const paf::string &destXmlPath,
 }
 
 /* 0x8122E982 */
-inline __attribute__((always_inline)) int NsxWhatsNewAccessorImpl::StreamFilterHttpToTemp(paf::HttpFile *httpFile,
+int NsxWhatsNewAccessorImpl::StreamFilterHttpToTemp(paf::HttpFile *httpFile,
 						    paf::common::SharedPtr<paf::File> outFile,
 						    paf::list<NsxImagePair> *outImages)
 {

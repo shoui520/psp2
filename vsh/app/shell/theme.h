@@ -32,9 +32,6 @@ public:
 	bool m_loadOption;
 };
 
-/* a file of the theme: its folder and name, or nothing for no name (0x813BC6F4) */
-void shellThemeInfoGetFilePath(const LsdbThemeInfo *info, paf::string *path, const paf::string &name);
-
 /* the shell's theme: the current one, its change, delete and icons */
 void shellThemeCheckLicense(void);			/* an ux0 theme's activation (0x810055B6) */
 int shellThemeChange(const char *path);			/* NULL: the default (0x81005F1A) */

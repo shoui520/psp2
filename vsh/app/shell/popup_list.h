@@ -37,11 +37,7 @@ struct ShellPopupListItem {
 		value = other.value;
 	}
 
-	~ShellPopupListItem()
-	{
-		if (icon != NULL)
-			icon->Release();
-	}
+	~ShellPopupListItem();
 
 	paf::wstring text;
 	paf::graph::Surface *icon;
@@ -119,13 +115,8 @@ struct ShellPopupListCalloutRule {
 
 /* Optional popup list style override (56 bytes) */
 struct ShellPopupListStyle {
-	ShellPopupListStyle() : bgColorFlags(0), bgColorRgba(0)
-	{
-		for (int i = 0; i < 4; ++i) {
-			itemTextureHash[i][0] = 0;
-			itemTextureHash[i][1] = 0;
-		}
-	}
+	ShellPopupListStyle();
+	ShellPopupListStyle &operator=(const ShellPopupListStyle &other);
 
 	SceUInt32 bgColorFlags;
 	SceUInt32 bgColorRgba;

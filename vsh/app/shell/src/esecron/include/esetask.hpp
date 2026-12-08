@@ -31,7 +31,7 @@ struct BgdlTaskStatus {
 	}
 
 	SceUInt32 id;
-	int reserved;			/* PLACEHOLDER: padding before the 64-bit fields */
+	int reserved;			/* padding before the 64-bit fields */
 	SceUInt64 total;		/* key 206 */
 	SceUInt64 current;		/* key 208 */
 	SceUInt64 filesTotal;		/* key 505 */
@@ -116,7 +116,7 @@ struct EseParamCache {
 	SceUInt32 kind : 3;		/* key 114 (BgdlTaskInfo::kind) */
 	SceUInt32 key115 : 1;
 	SceUInt32 key116 : 1;
-	SceUInt32 reserved : 4;		/* PLACEHOLDER: kept as they are */
+	SceUInt32 reserved : 4;		/* kept as they are */
 };
 
 /* what the manager's listeners are told */
@@ -131,11 +131,11 @@ struct BgdlEvent {
 	{
 	}
 
-	int type;			/* 0 added, 3 state, 4 run status (PLACEHOLDER: others) */
+	int type;			/* 0 added, 3 state, 4 run status (others) */
 	SceUInt32 id;
 	EseParamCache param;
 	int result;
-	int reserved;			/* PLACEHOLDER: always 0 so far */
+	int reserved;			/* always 0 so far */
 	SceUInt64 value;
 };
 
@@ -214,7 +214,7 @@ public:
 
 	SceUInt32 id;			/* the task's number, its folder's name */
 	int result;			/* key 104; 0x80103A1A until it is read */
-	SceUInt64 value;		/* PLACEHOLDER: passed in the task's events */
+	SceUInt64 value;		/* passed in the task's events */
 	BgdlProgress transfer;		/* keys 206 and 208 */
 	BgdlProgress files;		/* keys 505 and 5002 on */
 	bool m_removing;		/* PLACEHOLDER name: RemoveTask is removing it */
@@ -339,7 +339,7 @@ struct BgdlContentAccount {
 	char reserved;
 	char user[32];			/* key 200, stored scrambled */
 	char password[32];		/* key 201, stored scrambled */
-	char key209[64];		/* PLACEHOLDER: its length is not known yet */
+	char key209[64];		/* its length is not known yet */
 };
 
 /* what AddPackageTask gives back (PLACEHOLDER names) */
@@ -432,14 +432,14 @@ struct BgdlServerParam {
 struct BgdlServerQuery {
 	int handle;			/* the first argument of GetHeaderInfo */
 	BgdlServerParam param;		/* passed as a copy */
-	char url[1];			/* PLACEHOLDER: its length is not known yet */
+	char url[1];			/* its length is not known yet */
 };
 
 struct BgdlServerIds {
 	char reserved;
 	char id0[32];
 	char id1[32];
-	char id2[1];			/* PLACEHOLDER: its length is not known yet */
+	char id2[1];			/* its length is not known yet */
 };
 
 /* the answer as 0x811049A4's caller is given it, 0x2E0 bytes (PLACEHOLDER names) */

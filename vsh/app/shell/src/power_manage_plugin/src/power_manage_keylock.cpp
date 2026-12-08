@@ -134,7 +134,7 @@ static void setPageTurnMargin(paf::ui::PageTurn *pageTurn, const paf::math::v2 &
 	}
 }
 
-static inline __attribute__((always_inline)) void setPageTurnRendererParam(paf::ui::PageTurn *pageTurn, const paf::math::v2 &param)
+static __attribute__((noinline)) void setPageTurnRendererParam(paf::ui::PageTurn *pageTurn, const paf::math::v2 &param)
 {
 	if (pageTurn->m_turn_obj != NULL && pageTurn->m_turn_obj->m_param != NULL)
 		pageTurn->m_turn_obj->m_param->m_renderer_param = param;
@@ -379,6 +379,12 @@ public:
 	KeyLockScreen *m_screen;
 };
 
+struct KeyLockTestEvent : LsdbNewEvent {
+	__attribute__((noinline)) KeyLockTestEvent()
+	{
+	}
+};
+
 /* --- KeyLockScreen --- */
 
 KeyLockScreen::KeyLockScreen(paf::Plugin *plugin)
@@ -581,7 +587,7 @@ KeyLockScreen::KeyLockScreen(paf::Plugin *plugin)
 				"Custom Theme Test #3"
 			};
 			for (int idx = 0; idx < 3; ++idx) {
-				LsdbNewEvent testEvent;
+				KeyLockTestEvent testEvent;
 				testEvent.titleId = kTestTitles[idx];
 				testEvent.itemId = "";
 				testEvent.newFlag = true;

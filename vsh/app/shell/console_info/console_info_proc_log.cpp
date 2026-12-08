@@ -18,7 +18,7 @@ using namespace paf;
 /* the events the log holds before it wraps */
 #define CONSOLE_INFO_PROC_LOG_SIZE	0x4000
 
-/* PLACEHOLDER: ur0:ci/file's flag set when the log wrapped or was cleared */
+/* ur0:ci/file's flag set when the log wrapped or was cleared */
 #define CONSOLE_INFO_PROC_LOG_WRAPPED	3
 
 /* the requests' types: the shell started, a title ended, the shell ended (the shell's own); a

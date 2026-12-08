@@ -18,7 +18,7 @@
 #include <common/char_encoding.h>
 #if !defined(FW_TYPE_CEX)
 #include <file/localfile.h>
-extern "C" int sceFsUtilGetDevInfo(const char *path, SceUInt64 *maxSize, SceUInt64 *freeSize);
+extern int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
 #endif
 #include <vshbridge/vshbridge.h>
 #include "../../livespace_db/lsdb_keys.h"
@@ -30,7 +30,7 @@ extern "C" int sceFsUtilGetDevInfo(const char *path, SceUInt64 *maxSize, SceUInt
 
 using namespace paf;
 
-/* PLACEHOLDER: the kinds of the items of a game's information */
+/* the kinds of the items of a game's information */
 enum {
 	APPLAUNCHER_INFO_GAME_TITLE		= 0,
 	APPLAUNCHER_INFO_GAME_SAVEDATA		= 1,
@@ -54,7 +54,7 @@ enum {
 #endif
 };
 
-/* PLACEHOLDER: the items' labels */
+/* the items' labels */
 #define APPLAUNCHER_INFO_GAME_LABEL_TITLE	0x0BB94ACA
 #define APPLAUNCHER_INFO_GAME_LABEL_SAVEDATA	0xD9856323
 #define APPLAUNCHER_INFO_GAME_LABEL_PARENTAL	0x672AAF09
@@ -69,17 +69,17 @@ enum {
 #define APPLAUNCHER_INFO_GAME_LABEL_SD_SIZE	0xFCB9D3CCu
 #endif
 
-/* PLACEHOLDER: the parental level's text (its number), the remaining time of a license without
+/* the parental level's text (its number), the remaining time of a license without
    an end, and a value not known */
 #define APPLAUNCHER_INFO_GAME_MSG_PARENTAL	0x3C165504
 #define APPLAUNCHER_INFO_GAME_MSG_NO_EXPIRY	0x97546463
 #define APPLAUNCHER_INFO_GAME_MSG_NONE		0xAF471967
 
-/* PLACEHOLDER: a #_up_status: a free trial, and the full game */
+/* a #_up_status: a free trial, and the full game */
 #define APPLAUNCHER_INFO_GAME_UP_TRIAL		1
 #define APPLAUNCHER_INFO_GAME_UP_FULL		3
 
-/* PLACEHOLDER: the storage the size item of an application of another type is given */
+/* the storage the size item of an application of another type is given */
 #define APPLAUNCHER_INFO_GAME_STORAGE_OTHER	3
 
 /*
@@ -468,7 +468,7 @@ ui::ListItem *ApplauncherIconInfoGameFactory::CreateItem(int type, CreateParam &
 		LocalFileStat cardStat;
 
 		if (LocalFile::Getstat(cardPath.c_str(), &cardStat) == 0 &&
-		    sceFsUtilGetDevInfo("grw0:", &maxSize, &freeSize) == 0) {
+		    gameIoGetDeviceSpace("grw0:", &maxSize, &freeSize) == 0) {
 			wstring maxText;
 
 			shellSizeText(&text, freeSize);

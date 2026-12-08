@@ -93,6 +93,7 @@ TelGeneralLpmManager::~TelGeneralLpmManager()
 }
 
 /* 0x812696A0 */
+__attribute__((noinline))
 TelephonyResult TelGeneralLpmManager::SetBbmcLpm(bool enableLpm, bool syncCall)
 {
 	TelephonyResult res(TEL_OK);

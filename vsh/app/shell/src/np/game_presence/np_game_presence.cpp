@@ -76,7 +76,7 @@ extern int npImpsSvcClearGameTitle(void);
 
 typedef int (*GamePresenceFinishCallback)(IPMI::Session *session, int requestId);
 
-struct GamePresenceTask {
+struct GamePresenceTask : public sce::Np::Push::CalloutHandlerBase {
 	GamePresenceAction action;
 	int appId;
 	int requestId;
@@ -84,6 +84,33 @@ struct GamePresenceTask {
 	GamePresenceFinishCallback onFinish;
 	bool completed;
 	char customTitleId[16];
+
+	__attribute__((noinline)) explicit GamePresenceTask(GamePresenceAction act)
+		: action(act), appId(0), requestId(0), session(NULL), onFinish(NULL),
+		  completed(false)
+	{
+		sceClibMemset(customTitleId, 0, sizeof(customTitleId));
+	}
+
+	__attribute__((noinline)) GamePresenceTask(GamePresenceAction act, int app, int reqId,
+						   IPMI::Session *sess,
+						   GamePresenceFinishCallback cb,
+						   const char *titleId)
+		: action(act), appId(app), requestId(reqId), session(sess), onFinish(cb),
+		  completed(false)
+	{
+		sceClibMemset(customTitleId, 0, sizeof(customTitleId));
+		if (titleId != NULL)
+			sceClibMemcpy_safe(customTitleId, titleId, sizeof(customTitleId));
+	}
+
+	__attribute__((noinline)) virtual ~GamePresenceTask() {}
+
+	__attribute__((noinline)) void NotifyFinish(void)
+	{
+		if (session != NULL && requestId != 0 && onFinish != NULL)
+			onFinish(session, requestId);
+	}
 };
 
 static SceUInt32 s_presenceOnlineFlag = 0;		/* 0x815CB31C */
@@ -116,7 +143,7 @@ static int DelayMilliseconds(int msec)
 }
 
 /* 0x813BA7E0 */
-static inline __attribute__((always_inline)) int InitGamePresenceLock(void)
+static __attribute__((noinline)) int InitGamePresenceLock(void)
 {
 	if (s_presenceLockInit != 0)
 		return 0;
@@ -124,6 +151,16 @@ static inline __attribute__((always_inline)) int InitGamePresenceLock(void)
 	int ret = SceNpCommonPs4_4858EFB6(&s_presenceLock, "SceNpGamePresenceLock", 1);
 	if (ret >= 0)
 		s_presenceLockInit = 1;
+	return ret;
+}
+
+static __attribute__((noinline)) int InitGamePresenceSingleton(void)
+{
+	int ret = InitGamePresenceLock();
+	if (ret >= 0) {
+		s_presenceOnlineFlag = 0;
+		return 0;
+	}
 	return ret;
 }
 
@@ -288,7 +325,7 @@ static int PutGamePresenceTitleInfo(int appId, const char *overrideTitleId)
 }
 
 /* 0x813BA686: DELETE version 1 users/{onlineId}/presence/gameTitleInfo */
-static inline __attribute__((always_inline)) int DeleteGamePresenceTitleInfo(void)
+static __attribute__((noinline)) int DeleteGamePresenceTitleInfo(void)
 {
 	SceNpId npId;
 	sceClibMemset(&npId, 0, sizeof(npId));
@@ -333,29 +370,54 @@ static inline __attribute__((always_inline)) int DeleteGamePresenceTitleInfo(voi
 	return status;
 }
 
-/* 0x813BA110..0x813BA254: Execute queued GamePresenceTask */
-static inline __attribute__((always_inline)) int ExecuteGamePresenceTask(GamePresenceTask *task)
+static __attribute__((noinline)) int PutWithDefaultTitle(int appId)
+{
+	return PutGamePresenceTitleInfo(appId, NULL);
+}
+
+static __attribute__((noinline)) int PutWithCustomTitle(int appId, const char *customTitleId)
+{
+	return PutGamePresenceTitleInfo(appId, customTitleId);
+}
+
+static __attribute__((noinline)) int ClearPresenceOffline(void)
+{
+	MarkGamePresenceOffline();
+	return 0;
+}
+
+static __attribute__((noinline)) int RunUpdatePresence(GamePresenceTask *task)
+{
+	char emptyTitle[16];
+	sceClibMemset(emptyTitle, 0, sizeof(emptyTitle));
+	if (sceClibMemcmp(task->customTitleId, emptyTitle, sizeof(emptyTitle)) == 0)
+		return PutWithDefaultTitle(task->appId);
+	return PutWithCustomTitle(task->appId, task->customTitleId);
+}
+
+static __attribute__((noinline)) int RunDeletePresence(void)
+{
+	return DeleteGamePresenceTitleInfo();
+}
+
+static __attribute__((noinline)) int RunSignedOutPresence(void)
+{
+	return ClearPresenceOffline();
+}
+
+/* 0x813BA226: Execute queued GamePresenceTask */
+static __attribute__((noinline)) int ExecuteGamePresenceTask(GamePresenceTask *task)
 {
 	int ret = 0;
 	switch (task->action) {
-	case GAME_PRESENCE_ACTION_SET_ONLINE: {
-		char emptyTitle[16];
-		sceClibMemset(emptyTitle, 0, sizeof(emptyTitle));
-		if (sceClibMemcmp(task->customTitleId, emptyTitle, sizeof(emptyTitle)) == 0)
-			ret = PutGamePresenceTitleInfo(task->appId, NULL);
-		else
-			ret = PutGamePresenceTitleInfo(task->appId, task->customTitleId);
-		task->completed = true;
+	case GAME_PRESENCE_ACTION_SET_ONLINE:
+		ret = RunUpdatePresence(task);
 		break;
-	}
 	case GAME_PRESENCE_ACTION_SET_EXIT:
-		ret = DeleteGamePresenceTitleInfo();
-		task->completed = true;
+		ret = RunDeletePresence();
 		break;
 	case GAME_PRESENCE_ACTION_SIGNED_OUT:
-		MarkGamePresenceOffline();
-		task->completed = true;
-		ret = 0;
+		ret = RunSignedOutPresence();
 		break;
 	default:
 		return NP_GAME_PRESENCE_ERR_INVALID_ACTION;
@@ -363,32 +425,39 @@ static inline __attribute__((always_inline)) int ExecuteGamePresenceTask(GamePre
 	return ret;
 }
 
-class NpGamePresenceJobItem : public paf::job::JobItem {
+class NpGamePresenceJobBase : public sce::Np::Push::CalloutHandlerBase, public paf::job::JobItem {
+public:
+	NpGamePresenceJobBase() : paf::job::JobItem("SceNpGamePresenceJob", NULL) {}
+	__attribute__((noinline)) virtual ~NpGamePresenceJobBase() {}
+	virtual void Finish(int result) { (void)result; }
+};
+
+class NpGamePresenceJobItem : public NpGamePresenceJobBase {
 public:
 	explicit NpGamePresenceJobItem(GamePresenceTask *task)
-		: paf::job::JobItem("SceNpGamePresenceJob", NULL), m_task(task)
+		: m_task(task)
 	{
 	}
-	virtual ~NpGamePresenceJobItem()
+	__attribute__((noinline)) virtual ~NpGamePresenceJobItem()
 	{
 		if (m_task != NULL) {
-			SceNpCommonPs4_BB5282C8(m_task);
+			if (!m_task->completed)
+				m_task->NotifyFinish();
+			delete m_task;
 			m_task = NULL;
 		}
 	}
-	virtual int Run(void)
+	__attribute__((noinline)) virtual int Run(void)
 	{
-		if (m_task != NULL)
-			return ExecuteGamePresenceTask(m_task);
-		return 0;
-	}
-	virtual void Finish(int result)
-	{
-		(void)result;
-		if (m_task != NULL && m_task->session != NULL &&
-		    m_task->requestId != 0 && m_task->onFinish != NULL) {
-			m_task->onFinish(m_task->session, m_task->requestId);
+		int ret = 0;
+		if (m_task != NULL) {
+			ret = ExecuteGamePresenceTask(m_task);
+			if (!m_task->completed)
+				m_task->NotifyFinish();
+			delete m_task;
+			m_task = NULL;
 		}
+		return ret;
 	}
 
 private:
@@ -396,41 +465,65 @@ private:
 };
 
 /* 0x813B9FD0 */
-static inline __attribute__((always_inline)) int EnqueueGamePresenceTask(GamePresenceTask *task)
+static __attribute__((noinline)) int EnqueueGamePresenceTask(GamePresenceTask *task)
 {
 	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
 	void *rawJob = SceNpCommonPs4_0C922423(sizeof(NpGamePresenceJobItem), alloc);
 	if (rawJob == NULL) {
-		SceNpCommonPs4_BB5282C8(task);
+		delete task;
 		return NP_GAME_PRESENCE_ERR_ALLOC_FAILED;
 	}
 
 	NpGamePresenceJobItem *jobItem = new (rawJob) NpGamePresenceJobItem(task);
-	paf::common::SharedPtr<paf::job::JobItem> jobPtr(jobItem);
+	paf::common::SharedPtr<paf::job::JobItem> jobPtr(static_cast<paf::job::JobItem *>(jobItem));
 	paf::job::JobQueue *queue = NpFriendImporter::GetJobQueue();
 	return queue->Enqueue(jobPtr);
 }
 
-static int PostGamePresenceAction(GamePresenceAction action, int appId, int requestId,
-				  IPMI::Session *session, GamePresenceFinishCallback onFinish,
-				  const char *customTitleId)
+static __attribute__((noinline)) int PostAppOnlineTask(int appId, int requestId,
+						       IPMI::Session *session,
+						       GamePresenceFinishCallback onFinish)
 {
 	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
-	GamePresenceTask *task = static_cast<GamePresenceTask *>(
-		SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc));
-	if (task == NULL)
+	void *rawTask = SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc);
+	if (rawTask == NULL)
 		return NP_GAME_PRESENCE_ERR_OUT_OF_MEMORY;
+	GamePresenceTask *task = new (rawTask) GamePresenceTask(
+		GAME_PRESENCE_ACTION_SET_ONLINE, appId, requestId, session, onFinish, NULL);
+	return EnqueueGamePresenceTask(task);
+}
 
-	sceClibMemset(task, 0, sizeof(*task));
-	task->action = action;
-	task->appId = appId;
-	task->requestId = requestId;
-	task->session = session;
-	task->onFinish = onFinish;
-	task->completed = false;
-	if (customTitleId != NULL)
-		sceClibMemcpy_safe(task->customTitleId, customTitleId, sizeof(task->customTitleId));
+static __attribute__((noinline)) int PostAppExitTask(void)
+{
+	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
+	void *rawTask = SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc);
+	if (rawTask == NULL)
+		return NP_GAME_PRESENCE_ERR_OUT_OF_MEMORY;
+	GamePresenceTask *task = new (rawTask) GamePresenceTask(GAME_PRESENCE_ACTION_SET_EXIT);
+	return EnqueueGamePresenceTask(task);
+}
 
+static __attribute__((noinline)) int PostSignedOutTask(void)
+{
+	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
+	void *rawTask = SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc);
+	if (rawTask == NULL)
+		return NP_GAME_PRESENCE_ERR_OUT_OF_MEMORY;
+	GamePresenceTask *task = new (rawTask) GamePresenceTask(GAME_PRESENCE_ACTION_SIGNED_OUT);
+	return EnqueueGamePresenceTask(task);
+}
+
+static __attribute__((noinline)) int PostCustomTitleTask(int appId, int requestId,
+							 IPMI::Session *session,
+							 GamePresenceFinishCallback onFinish,
+							 const char *customTitleId)
+{
+	NpIpc2Allocator *alloc = SceNpCommonPs4_53484B79();
+	void *rawTask = SceNpCommonPs4_0C922423(sizeof(GamePresenceTask), alloc);
+	if (rawTask == NULL)
+		return NP_GAME_PRESENCE_ERR_OUT_OF_MEMORY;
+	GamePresenceTask *task = new (rawTask) GamePresenceTask(
+		GAME_PRESENCE_ACTION_SET_ONLINE, appId, requestId, session, onFinish, customTitleId);
 	return EnqueueGamePresenceTask(task);
 }
 
@@ -440,6 +533,31 @@ int OnGamePresenceIpcFinished(IPMI::Session *session, int requestId)
 	return npIpc2ServerFinishRequest(session, 1, requestId);
 }
 
+static __attribute__((noinline)) int HandleIpcSetOnline(IPMI::Session *session, int requestId)
+{
+	int ret = PostAppOnlineTask(session->getAppId(), requestId, session,
+				    OnGamePresenceIpcFinished);
+	if (ret < 0)
+		npIpc2ServerFinishRequest(session, 1, requestId);
+	return ret;
+}
+
+static __attribute__((noinline)) int HandleIpcSetTitleId(IPMI::Session *session, int requestId,
+							 const char *customTitleId)
+{
+	int ret = PostCustomTitleTask(session->getAppId(), requestId, session,
+				      OnGamePresenceIpcFinished, customTitleId);
+	if (ret < 0)
+		npIpc2ServerFinishRequest(session, 1, requestId);
+	return ret;
+}
+
+static __attribute__((noinline)) int HandleIpcSetTitleAsync(IPMI::Session *session,
+							    const char *customTitleId)
+{
+	return PostCustomTitleTask(session->getAppId(), 0, NULL, NULL, customTitleId);
+}
+
 /* ============================================================================
  * Public Entry Points & NpIpc2 Handlers (0x813B9D04..0x813B9E8F)
  * ============================================================================ */
@@ -447,30 +565,25 @@ int OnGamePresenceIpcFinished(IPMI::Session *session, int requestId)
 /* 0x813B9D04 */
 int npGamePresenceInit(void)
 {
-	int ret = InitGamePresenceLock();
-	if (ret >= 0) {
-		s_presenceOnlineFlag = 0;
-		return 0;
-	}
-	return ret;
+	return InitGamePresenceSingleton();
 }
 
 /* 0x813B9D0C: Declared in np_imps_util_mpstate.cpp */
 int npPushNotifyAppOnline(int appId)
 {
-	return PostGamePresenceAction(GAME_PRESENCE_ACTION_SET_ONLINE, appId, 0, NULL, NULL, NULL);
+	return PostAppOnlineTask(appId, 0, NULL, NULL);
 }
 
 /* 0x813B9D1A: Declared in np_imps_util_mpstate.cpp */
 void npPushNotifyAppExit(void)
 {
-	PostGamePresenceAction(GAME_PRESENCE_ACTION_SET_EXIT, 0, 0, NULL, NULL, NULL);
+	PostAppExitTask();
 }
 
 /* 0x813B9D22: Declared in np_imps_util_mpstate.cpp */
 int npPushNotifySignedOut(void)
 {
-	return PostGamePresenceAction(GAME_PRESENCE_ACTION_SIGNED_OUT, 0, 0, NULL, NULL, NULL);
+	return PostSignedOutTask();
 }
 
 /* 0x813B9DBC */
@@ -498,41 +611,40 @@ int npGamePresenceIpcDestroyRequest(IPMI::Session *session, int requestId)
 	return 0;
 }
 
-/* 0x813B9D2C / 0x813B9E04 */
-int npGamePresenceIpcOnSyncMethod(IPMI::Session *session, SceUInt32 methodId,
-				  const IPMI::DataInfo *inList, SceUInt32 inCount,
-				  IPMI::BufferInfo *outList, SceUInt32 outCount)
+static __attribute__((noinline)) int DispatchGamePresenceIpcSyncMethod(
+	IPMI::Session *session, SceUInt32 methodId, const IPMI::DataInfo *inList,
+	SceUInt32 inCount, IPMI::BufferInfo *outList, SceUInt32 outCount)
 {
 	(void)inCount;
 	switch (methodId) {
 	case NP_GAME_PRESENCE_IPC_SET_ONLINE: {
 		int requestId = *static_cast<const int *>(inList[0].pData);
-		int ret = PostGamePresenceAction(GAME_PRESENCE_ACTION_SET_ONLINE,
-						 session->getAppId(), requestId, session,
-						 OnGamePresenceIpcFinished, NULL);
-		if (ret < 0)
-			npIpc2ServerFinishRequest(session, 1, requestId);
+		int ret = HandleIpcSetOnline(session, requestId);
 		return session->respondToSyncMethodRequest(ret, outList, outCount);
 	}
 	case NP_GAME_PRESENCE_IPC_SET_TITLE_ID: {
 		int requestId = *static_cast<const int *>(inList[0].pData);
 		const char *customTitleId = static_cast<const char *>(inList[1].pData);
-		int ret = PostGamePresenceAction(GAME_PRESENCE_ACTION_SET_ONLINE,
-						 session->getAppId(), requestId, session,
-						 OnGamePresenceIpcFinished, customTitleId);
-		if (ret < 0)
-			npIpc2ServerFinishRequest(session, 1, requestId);
+		int ret = HandleIpcSetTitleId(session, requestId, customTitleId);
 		return session->respondToSyncMethodRequest(ret, outList, outCount);
 	}
 	case NP_GAME_PRESENCE_IPC_SET_TITLE_ASYNC: {
 		const char *customTitleId = static_cast<const char *>(inList[0].pData);
-		int ret = PostGamePresenceAction(GAME_PRESENCE_ACTION_SET_ONLINE,
-						 session->getAppId(), 0, NULL, NULL, customTitleId);
+		int ret = HandleIpcSetTitleAsync(session, customTitleId);
 		return session->respondToSyncMethodRequest(ret, outList, outCount);
 	}
 	default:
 		return NP_GAME_PRESENCE_IPMI_UNSUPPORTED;
 	}
+}
+
+/* 0x813B9D2C / 0x813B9E04 */
+int npGamePresenceIpcOnSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+				  const IPMI::DataInfo *inList, SceUInt32 inCount,
+				  IPMI::BufferInfo *outList, SceUInt32 outCount)
+{
+	return DispatchGamePresenceIpcSyncMethod(session, methodId, inList, inCount,
+						 outList, outCount);
 }
 
 /* 0x813B9D40 */

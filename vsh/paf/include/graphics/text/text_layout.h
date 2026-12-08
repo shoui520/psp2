@@ -117,6 +117,9 @@ public:
 
 class TextLayoutLineInfo {
 public:
+#ifdef PAF_TEXTLAYOUT_NOINLINE_LINEINFO_CTOR
+	__attribute__((noinline))
+#endif
 	TextLayoutLineInfo()
 		: frame(0.0f, 0.0f, 0.0f, 0.0f), descender(0.0f), ascender(0.0f), index(0), len(0)
 	{

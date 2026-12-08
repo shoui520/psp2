@@ -19,7 +19,7 @@ using namespace paf;
 
 /* (0x811825A0) */
 __attribute__((noinline))
-JobGetIconInfo::JobGetIconInfo(vector<string> *titleIds, IndicatorIconInfoCB callback, void *arg)
+JobGetIconInfo::JobGetIconInfo(vector<string> *titleIds, IndicatorIconInfoCallback callback, void *arg)
 	: job::JobItem("JobGetIconInfo", NULL), m_titleIds(*titleIds), m_callback(callback),
 	  m_arg(arg)
 {
@@ -27,7 +27,7 @@ JobGetIconInfo::JobGetIconInfo(vector<string> *titleIds, IndicatorIconInfoCB cal
 
 /* (0x81182604) */
 common::SharedPtr<job::JobItem> indicatorIconInfoJobStart(vector<string> *titleIds,
-							  IndicatorIconInfoCB callback, void *arg)
+							  IndicatorIconInfoCallback callback, void *arg)
 {
 	job::JobQueue *queue = job::JobQueue::default_queue;
 	common::SharedPtr<job::JobItem> job(new JobGetIconInfo(titleIds, callback, arg));

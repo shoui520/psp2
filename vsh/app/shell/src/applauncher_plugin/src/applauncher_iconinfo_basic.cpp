@@ -16,7 +16,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the label of the title's item */
+/* the label of the title's item */
 #define APPLAUNCHER_INFO_BASIC_LABEL	0x0BB94ACA
 
 /* (0x810DFEFC) */

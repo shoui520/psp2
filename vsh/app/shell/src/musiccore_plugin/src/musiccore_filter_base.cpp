@@ -760,5 +760,14 @@ PipelineEventListener *createDecoderPipeline(ParserFilterBase *parser,
         reinterpret_cast<AudioOutputSink *>(audioSink)));
 }
 
+/* Out-of-line interface destructors (0x811FE8A8..0x811FF92B TOOL) */
+CodecEventListener::~CodecEventListener() {}
+FilterBase::~FilterBase() {}
+PipelineEventListener::~PipelineEventListener() {}
+PipeInterface::~PipeInterface() {}
+PipeConsumerControl::~PipeConsumerControl() {}
+PipeProducerControl::~PipeProducerControl() {}
+PositionChangeListener::~PositionChangeListener() {}
+
 } /* namespace MusicCore */
 } /* namespace sce */

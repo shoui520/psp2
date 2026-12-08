@@ -9,6 +9,23 @@ namespace sce {
 namespace Np {
 namespace Push {
 
+struct ContextCalloutTarget {
+	const void *const *vtable;
+	Context *owner;
+};
+
+static void ContextCalloutTargetInvoke(ContextCalloutTarget *target)
+{
+	if (target != NULL && target->owner != NULL)
+		target->owner->OnCalloutTimer();
+}
+
+static const void *const kContextCalloutTargetVtable[] = {
+	NULL,
+	NULL,
+	reinterpret_cast<const void *>(ContextCalloutTargetInvoke)
+};
+
 /* 0x813AF20A */
 Context::Context()
 	: m_ownerCtl(NULL),
@@ -85,9 +102,9 @@ int Context::UpdateInitialSessionStatus(void)
 		if (user == NULL)
 			continue;
 		if (SceNpCommonPs4_21B2C0B7(&user->GetOnlineId(), &m_sessionOnlineId) != 0)
-			user->SetServerStatus(PRESENCE_STATUS_ACTIVE);
+			user->SetInitialServerPresenceState(PRESENCE_STATUS_ACTIVE);
 		else
-			user->SetServerStatus(PRESENCE_STATUS_OFFLINE);
+			user->SetInitialServerPresenceState(PRESENCE_STATUS_OFFLINE);
 	}
 	return 0;
 }
@@ -315,7 +332,13 @@ int Context::UpdateAllUserContexts(int activeIntervalSec, UserContext::Handler *
 	if (minDelay == 0xFFFFFFFFU) {
 		SceNpCommonPs4_7A30E24E(&m_updateTimerJob);
 	} else {
-		ret = SceNpCommonPs4_ED3D9A81(&m_updateTimerJob, minDelay, this);
+		ContextCalloutTarget *target = static_cast<ContextCalloutTarget *>(
+			SceNpCommonPs4_AA980113(GetAllocator(), sizeof(ContextCalloutTarget)));
+		if (target == NULL)
+			return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
+		target->vtable = kContextCalloutTargetVtable;
+		target->owner = this;
+		ret = SceNpCommonPs4_ED3D9A81(&m_updateTimerJob, minDelay, target);
 		if (ret < 0)
 			return ret;
 	}

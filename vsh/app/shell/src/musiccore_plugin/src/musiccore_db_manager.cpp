@@ -19,7 +19,6 @@
 #include "musiccore_media_list.h"
 #include "musiccore_state_machine.h"
 extern "C" int SceThreadmgrCoredumpTime_sceKernelExitThread(int status);
-#define SHELL_SKIP_LSDB_KEYS_INIT
 #include "src/livespace_db/livespace_db_internal.h"
 
 extern "C" {
@@ -1125,7 +1124,11 @@ int DbManager::dispatchCmd(uint16_t cmdCode, const void *inBuf, DbResultEvent *o
         return handleRefreshAllMedia(outEv);
     case 0x2105: {
         const DbQueryTracksReq *req = (const DbQueryTracksReq *)inBuf;
-        int ret = (req != NULL && req->trackCount > 0) ? 0 : -1;
+        int ret = (req != NULL)
+            ? setRejectedIdList((const int64_t *)req->trackIds,
+                                (unsigned int)req->trackCount,
+                                (unsigned int)req->trackOpt)
+            : -1;
         outEv->dbChanged = (ret == 0) ? 1 : 0;
         return ret;
     }

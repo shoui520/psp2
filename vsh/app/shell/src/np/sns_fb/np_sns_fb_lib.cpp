@@ -72,12 +72,12 @@ struct NpSnsFbTextBuffer {
 	SceSize length;						/* +0x04 */
 	char *text;						/* +0x08 */
 
-	NpSnsFbTextBuffer()
+	__attribute__((noinline)) NpSnsFbTextBuffer()
 		: capacity(NP_SNS_FB_SAX_DEFAULT_TEXT_CAP), length(0), text(NULL)
 	{
 	}
 
-	~NpSnsFbTextBuffer()
+	__attribute__((noinline)) ~NpSnsFbTextBuffer()
 	{
 		if (text != NULL) {
 			npSnsFbMemFree(text);
@@ -85,14 +85,15 @@ struct NpSnsFbTextBuffer {
 		}
 	}
 
-	void reset()
+	__attribute__((noinline)) int reset()
 	{
 		if (text != NULL)
 			sceClibMemset(text, 0, capacity);
 		length = 0;
+		return 0;
 	}
 
-	int append(const char *src, SceSize len)
+	__attribute__((noinline)) int append(const char *src, SceSize len)
 	{
 		if (text == NULL) {
 			text = static_cast<char *>(npSnsFbMemAlloc(capacity));
@@ -109,7 +110,7 @@ struct NpSnsFbTextBuffer {
 		return 0;
 	}
 
-	const char *cStr()
+	__attribute__((noinline)) const char *cStr()
 	{
 		if (text == NULL) {
 			text = static_cast<char *>(npSnsFbMemAlloc(capacity));
@@ -836,7 +837,7 @@ struct NpSnsFbAuthParseResult {
 class NpSnsFbAuthSaxHandler : public BxceSaxHandler {
 public:
 	/* 0x813F94A4 */
-	NpSnsFbAuthSaxHandler()
+	__attribute__((noinline)) NpSnsFbAuthSaxHandler()
 		: m_currentTag(FB_AUTH_TAG_NONE), m_textLen(0)
 	{
 	}

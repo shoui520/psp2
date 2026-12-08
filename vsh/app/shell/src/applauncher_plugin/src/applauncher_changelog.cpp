@@ -64,7 +64,7 @@ static const CommonGuiDialogPage s_changeLogPage = {
 	{ 0x3A918C2C, 0x438C7285, 0xB505C20A }
 };
 
-/* PLACEHOLDER: the "LoadChangeLog" job: a function run on the queue and one called when done,
+/* the "LoadChangeLog" job: a function run on the queue and one called when done,
    both with the change log */
 class ApplauncherChangeLogJob : public job::JobItem {
 public:
@@ -102,7 +102,7 @@ public:
 	void *m_arg;
 };
 
-/* PLACEHOLDER: an application's change log in its dialog */
+/* an application's change log in its dialog */
 class ApplauncherChangeLog {
 public:
 	ApplauncherChangeLog(const common::SharedPtr<ApplauncherIcon> &icon);
@@ -137,7 +137,7 @@ public:
 
 typedef char ApplauncherChangeLogSize[sizeof(ApplauncherChangeLog) == 84 ? 1 : -1];
 
-/* PLACEHOLDER: the change log open (0x8154427C; not file-local in Sony's build: its stores stay
+/* the change log open (0x8154427C; not file-local in Sony's build: its stores stay
    in order around the calls) */
 ApplauncherChangeLog *g_applauncherChangeLog;
 

@@ -12,11 +12,6 @@ namespace Ipc2 {
 
 EventFlagServer::EventFlagServer() : m_server(NULL) {}
 
-EventFlagServer::~EventFlagServer()
-{
-	m_server = NULL;
-}
-
 int EventFlagServer::Init(ServiceServer *server)
 {
 	m_server = server;

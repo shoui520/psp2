@@ -183,14 +183,14 @@ TelephonyResult TelSmsPduParser::ParseGsmDeliver(const WmsClientTsData &tsData,
 			const WmsUdhHeader &hdr = deliver.userData.headers[idx];
 			if (hdr.headerId == WMS_UDH_CONCAT_8) {
 				builder.SetConcatenated(true);
-				builder.SetReferenceNumber(hdr.u.concat8.referenceNumber);
-				builder.SetProtocolId(hdr.u.concat8.sequenceNumber);
-				builder.MarkComplete();
+				builder.SetProtocolId(hdr.u.concat8.referenceNumber);
+				builder.SetReferenceNumber(hdr.u.concat8.totalSegments);
+				builder.SetCodingScheme(hdr.u.concat8.sequenceNumber);
 			} else if (hdr.headerId == WMS_UDH_CONCAT_16) {
 				builder.SetConcatenated(true);
-				builder.SetReferenceNumber(hdr.u.concat16.referenceNumber);
-				builder.SetProtocolId(hdr.u.concat16.sequenceNumber);
-				builder.MarkComplete();
+				builder.SetProtocolId(hdr.u.concat16.referenceNumber);
+				builder.SetReferenceNumber(hdr.u.concat16.totalSegments);
+				builder.SetCodingScheme(hdr.u.concat16.sequenceNumber);
 			}
 		}
 	}

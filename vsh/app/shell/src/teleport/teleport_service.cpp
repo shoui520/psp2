@@ -111,7 +111,7 @@ int shellNoticeServiceInit(void)
 }
 
 /* 0x8139ABA0 */
-static int teleportHandleIpmiSync(IPMI::Session *session, SceUInt32 methodId,
+static __attribute__((noinline)) int teleportHandleIpmiSync(IPMI::Session *session, SceUInt32 methodId,
 				  const IPMI::DataInfo *inList, SceUInt32 inCount,
 				  IPMI::BufferInfo *outList, SceUInt32 outCount)
 {

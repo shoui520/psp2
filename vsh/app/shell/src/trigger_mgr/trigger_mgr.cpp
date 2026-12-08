@@ -673,7 +673,7 @@ static int findBuiltinService(const char *serviceId, TriggerServiceRecord **outR
 }
 
 /* Ensures all built-in service IDs exist in g_triggerDb.services (0x812A4400) */
-static inline __attribute__((always_inline)) int ensureBuiltinServicesInDb(void)
+static __attribute__((noinline)) int ensureBuiltinServicesInDb(void)
 {
 	for (int metaIdx = 0; s_builtinServices[metaIdx].serviceId != NULL; ++metaIdx) {
 		const char *serviceId = s_builtinServices[metaIdx].serviceId;
@@ -1825,9 +1825,12 @@ int triggerMgrRespondServiceInfo(IPMI::Session *session, SceUInt32 requestId,
 }
 
 /* SceShellSvc IPMI channel 0x00100000 dispatchers (0x812A581C-0x812A5840, 0x812A5F28, 0x812A5FD0) */
-int shellSvcDisp_10_Sync(IPMI::Session *session, SceUInt32 methodId,
-			 const IPMI::DataInfo *inList, SceUInt32 inCount,
-			 IPMI::BufferInfo *outList, SceUInt32 outCount)
+static __attribute__((noinline)) int triggerHandleSyncMethod(IPMI::Session *session,
+							     SceUInt32 methodId,
+							     const IPMI::DataInfo *inList,
+							     SceUInt32 inCount,
+							     IPMI::BufferInfo *outList,
+							     SceUInt32 outCount)
 {
 	(void)inCount;
 	if (methodId == TRIGGER_METHOD_SET_TITLE_FLAG) {
@@ -1853,9 +1856,11 @@ int shellSvcDisp_10_Sync(IPMI::Session *session, SceUInt32 methodId,
 	return TRIGGER_MGR_ERROR_UNSUPPORTED_METHOD;
 }
 
-int shellSvcDisp_10_Async(IPMI::Session *session, SceUInt32 requestId,
-			  SceUInt32 methodId, const IPMI::DataInfo *inList,
-			  SceUInt32 inCount)
+static __attribute__((noinline)) int triggerHandleAsyncMethod(IPMI::Session *session,
+							      SceUInt32 requestId,
+							      SceUInt32 methodId,
+							      const IPMI::DataInfo *inList,
+							      SceUInt32 inCount)
 {
 	(void)inCount;
 	switch (methodId) {
@@ -1958,6 +1963,20 @@ int shellSvcDisp_10_Async(IPMI::Session *session, SceUInt32 requestId,
 	default:
 		return TRIGGER_MGR_ERROR_UNSUPPORTED_METHOD;
 	}
+}
+
+int shellSvcDisp_10_Sync(IPMI::Session *session, SceUInt32 methodId,
+			 const IPMI::DataInfo *inList, SceUInt32 inCount,
+			 IPMI::BufferInfo *outList, SceUInt32 outCount)
+{
+	return triggerHandleSyncMethod(session, methodId, inList, inCount, outList, outCount);
+}
+
+int shellSvcDisp_10_Async(IPMI::Session *session, SceUInt32 requestId,
+			  SceUInt32 methodId, const IPMI::DataInfo *inList,
+			  SceUInt32 inCount)
+{
+	return triggerHandleAsyncMethod(session, requestId, methodId, inList, inCount);
 }
 
 void shellSvcDisp_10_Disconn(IPMI::Session *session)

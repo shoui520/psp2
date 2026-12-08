@@ -16,7 +16,7 @@ namespace telephony {
 namespace {
 
 /* 0x813EDD60: Fill WmsTimestamp with current UTC time (BCD) and fixed TZ +36 (+9h) */
-static void fillLoopbackUtcTimestamp(WmsTimestamp *outTs)
+static __attribute__((noinline)) void fillLoopbackUtcTimestamp(WmsTimestamp *outTs)
 {
 	paf::datetime::DateTime utc = paf::datetime::DateTime::UTC();
 	SceUInt8 yearTwoDigit = (SceUInt8)(utc.m_year % 100U);

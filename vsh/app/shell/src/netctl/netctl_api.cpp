@@ -10,6 +10,12 @@
 
 static int s_netCtlInitialized = 0;		/* 0x81545078 */
 
+/* 0x8120E6FC */
+__attribute__((noinline)) int netCtlIntAdhocGetInfo(int code, void *outInfo)
+{
+	return netCtlApiAdhocGetInfo(code, outInfo);
+}
+
 /* 0x8120E704 */
 int netCtlApiGetNatInfo(SceNetCtlNatInfo *outInfo)
 {
@@ -58,6 +64,49 @@ int netCtlApiGetNatDetailInfo(NetCtlNatDetailInfo *outInfo)
 		outInfo->largePacketOk = upnpInfo.largePacketOk;
 	}
 	return ret;
+}
+
+/* 0x8120E7F0 */
+__attribute__((noinline)) int netCtlIntStartScan(const char **ssids, SceUInt32 count,
+						 const NetCtlScanParam *param)
+{
+	return SceShell_449348B6(ssids, count, param);
+}
+
+/* 0x8120E7F8 */
+__attribute__((noinline)) int netCtlIntGetScanResultByIndex(SceUInt32 index,
+							    NetCtlScanInfo *outInfo)
+{
+	return netCtlApiGetScanResultByIndex(index, outInfo);
+}
+
+/* 0x8120E800 */
+__attribute__((noinline)) int netCtlIntGetBcastScanInfoByBssid(const SceNetEtherAddr *bssid,
+							       NetCtlScanInfo *outInfo,
+							       void *outIe, SceSize *ioIeSize)
+{
+	return SceShell_EC75C2F3(bssid, outInfo, outIe, ioIeSize);
+}
+
+/* 0x8120E808 */
+__attribute__((noinline)) int netCtlIntGetSingleScanInfo(NetCtlScanInfo *outInfo, void *outIe,
+							 SceSize *ioIeSize)
+{
+	return SceShell_05D6FCB0(outInfo, outIe, ioIeSize);
+}
+
+/* 0x8120E810 */
+__attribute__((noinline)) int netCtlIntGetMultiScanInfoByBssid(const SceNetEtherAddr *bssid,
+							       NetCtlScanInfo *outInfo,
+							       void *outIe, SceSize *ioIeSize)
+{
+	return SceShell_3E737FBE(bssid, outInfo, outIe, ioIeSize);
+}
+
+/* 0x8120E818 */
+__attribute__((noinline)) int netCtlIntGetIfStat(int device, SceNetCtlIfStat *outStat)
+{
+	return netCtlApiGetIfStat(device, outStat);
 }
 
 /* 0x8120E820 */
@@ -236,7 +285,7 @@ int netCtlApiGetMobileStatus(int *outStatus)
 }
 
 /* 0x8120EB14: SceShell export 0x449348B6 */
-int SceShell_449348B6(const char **ssids, SceUInt32 count, const NetCtlScanParam *param)
+__attribute__((noinline)) int SceShell_449348B6(const char **ssids, SceUInt32 count, const NetCtlScanParam *param)
 {
 	if (s_netCtlInitialized == 0)
 		return NETCTL_ERR_NOT_INITIALIZED;
@@ -254,7 +303,7 @@ int netCtlApiGetScanResultCount(void)
 }
 
 /* 0x8120EB62 */
-int netCtlApiGetScanResultByIndex(SceUInt32 index, NetCtlScanInfo *outInfo)
+__attribute__((noinline)) int netCtlApiGetScanResultByIndex(SceUInt32 index, NetCtlScanInfo *outInfo)
 {
 	if (s_netCtlInitialized == 0)
 		return NETCTL_ERR_NOT_INITIALIZED;
@@ -274,7 +323,7 @@ int SceShell_0025417F(SceNetEtherAddr *outList, SceUInt32 maxCount)
 }
 
 /* 0x8120EBB8: SceShell export 0xEC75C2F3 */
-int SceShell_EC75C2F3(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
+__attribute__((noinline)) int SceShell_EC75C2F3(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
 		      void *outIe, SceSize *ioIeSize)
 {
 	if (s_netCtlInitialized == 0)
@@ -285,7 +334,7 @@ int SceShell_EC75C2F3(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
 }
 
 /* 0x8120EBE4: SceShell export 0x05D6FCB0 */
-int SceShell_05D6FCB0(NetCtlScanInfo *outInfo, void *outIe, SceSize *ioIeSize)
+__attribute__((noinline)) int SceShell_05D6FCB0(NetCtlScanInfo *outInfo, void *outIe, SceSize *ioIeSize)
 {
 	if (s_netCtlInitialized == 0)
 		return NETCTL_ERR_NOT_INITIALIZED;
@@ -305,7 +354,7 @@ int SceShell_3059EEBC(SceNetEtherAddr *outList, SceUInt32 maxCount)
 }
 
 /* 0x8120EC3A: SceShell export 0x3E737FBE */
-int SceShell_3E737FBE(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
+__attribute__((noinline)) int SceShell_3E737FBE(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
 		      void *outIe, SceSize *ioIeSize)
 {
 	if (s_netCtlInitialized == 0)
@@ -362,7 +411,7 @@ int SceShell_FDAA5D2E(int cid)
 }
 
 /* 0x8120ED20 */
-int netCtlApiAdhocGetInfo(int code, void *outInfo)
+__attribute__((noinline)) int netCtlApiAdhocGetInfo(int code, void *outInfo)
 {
 	if (s_netCtlInitialized == 0)
 		return NETCTL_ERR_NOT_INITIALIZED;
@@ -536,7 +585,7 @@ int netCtlApiAbortExclusive(void)
 }
 
 /* 0x8120EFAA */
-int netCtlApiGetIfStat(int device, SceNetCtlIfStat *outStat)
+__attribute__((noinline)) int netCtlApiGetIfStat(int device, SceNetCtlIfStat *outStat)
 {
 	if (s_netCtlInitialized == 0)
 		return NETCTL_ERR_NOT_INITIALIZED;

@@ -11,6 +11,30 @@
 #include "src/livespace_db/lsdb_keys.h"
 #include "tel_general_internal.h"
 
+namespace paf {
+template<> inline __attribute__((always_inline))
+vector<telephony::TelGeneralListenerRegistration,
+       allocator<telephony::TelGeneralListenerRegistration> >::vector(
+	const vector<telephony::TelGeneralListenerRegistration,
+		     allocator<telephony::TelGeneralListenerRegistration> > &src)
+	: alloc(src.alloc)
+{
+	count = 0;
+	limit = 0;
+	telephony::TelGeneralListenerRegistration *data = alloc.allocate(src.limit);
+	if (data == NULL)
+		alloc.report_failure();
+	ptr = data;
+	if (data != NULL) {
+		count = src.count;
+		limit = src.limit;
+		for (size_type i = 0; i < count; ++i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], telephony::TelGeneralListenerRegistration,
+					       src.ptr[i]);
+	}
+}
+}
+
 extern "C" {
 int sceAppMgrGetStatusByAppId(SceUID appId, void *status);
 SceUInt32 vshIdStorageReadLeaf(SceSize leaf, void *buf);
@@ -183,7 +207,7 @@ void TelGeneralLogicMediator::BroadcastGeneralInfo()
 	genInfo.roaming = 0;
 	genInfo.simCondition = m_cachedSimCondition;
 	genInfo.flightMode = m_cachedFlightMode;
-	genInfo.heatCondition = m_action.HasErrorFlag(TEL_ERR_BIT_HIGH_TEMP) ? 1 : 0;
+	genInfo.heatCondition = m_action.IsLowPowerMode() ? 1 : 0;
 
 	int bearerMapped = 0;
 	m_cachedBearerInfo.GetMappedBearerType(&bearerMapped);
@@ -379,8 +403,46 @@ void TelGeneralLogicMediator::LivespaceCallback(int code, const void *eventData,
  * Observer notification and message thread dispatch (0x8125C6EC..0x8125E9B5)
  * ------------------------------------------------------------------ */
 
+static __attribute__((noinline)) TelephonyResult logGeneralMediatorNotify(
+	const TelGeneralLogicMediator *self, const TelEventInfo &event)
+{
+	(void)self;
+	TelephonyResult res;
+	unsigned int eventId = static_cast<unsigned int>(event.GetEventId());
+	if (eventId >= 0x20002U && eventId <= 0x20016U) {
+		switch (eventId) {
+		case 0x20002U:
+		case 0x20003U:
+		case 0x20004U:
+		case 0x20005U:
+		case 0x20006U:
+		case 0x20007U:
+		case 0x20008U:
+		case 0x20009U:
+		case 0x2000AU:
+		case 0x2000BU:
+		case 0x2000CU:
+		case 0x2000DU:
+		case 0x2000EU:
+		case 0x2000FU:
+		case 0x20010U:
+		case 0x20011U:
+		case 0x20012U:
+		case 0x20013U:
+		case 0x20014U:
+		case 0x20015U:
+		case 0x20016U:
+			break;
+		default:
+			break;
+		}
+	}
+	return res;
+}
+
 void TelGeneralLogicMediator::OnNotify(const TelEventInfo &event)
 {
+	logGeneralMediatorNotify(this, event);
 	int eventId = event.GetEventId();
 	if (eventId == TEL_EV_INTERNAL_POWER_TICK_EXPIRED) {
 		if (m_powerTickActive) {

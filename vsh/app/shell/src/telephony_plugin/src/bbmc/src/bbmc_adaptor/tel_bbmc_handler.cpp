@@ -39,6 +39,18 @@ TelBbmcHandler::~TelBbmcHandler()
 	TelBbmcSharedStatus::Release();
 }
 
+/* 0x813C522C (TOOL) */
+__attribute__((noinline)) void TelBbmcHandler::SetMaxRetries(int count)
+{
+	m_maxRetries = count;
+}
+
+/* 0x813C5240 (TOOL) */
+__attribute__((noinline)) void TelBbmcHandler::SetRetryDelayMs(int delayMs)
+{
+	m_retryDelayMs = delayMs;
+}
+
 /* 0x813D2FF6 */
 TelephonyResult TelBbmcHandler::Unsubscribe()
 {

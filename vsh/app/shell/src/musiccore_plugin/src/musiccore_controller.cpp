@@ -13,6 +13,7 @@
 
 #include "musiccore_audio_output.h"
 #include "musiccore_controller.h"
+#include "musiccore_media_list.h"
 #include "musiccore_player_base.h"
 #include "musiccore_db_manager.h"
 #include "musiccore_state_manager.h"
@@ -417,6 +418,8 @@ Controller::~Controller()
     m_idleTracker.callback = NULL;
     m_idleTracker.lastStatus = -1;
     m_idleTracker.pausedSinceUs = 0;
+
+    reinterpret_cast<AudioOutput *>(m_audioOutArena)->resetBasicFields();
 
     reinterpret_cast<AudioOutput *>(m_audioOutArena)->finalize();
     reinterpret_cast<AudioOutput *>(m_audioOutArena)->~AudioOutput();
@@ -1432,19 +1435,36 @@ int Controller::prepareUriWorkBuf(CmdNode *node)
         return MUSICCORE_ERR_FAILED;
 
     if (node->cmdCode == 0x3111) {
-        int *payload = (int *)node->inBuf;
+        struct SetDbQueryPayload {
+            int headerWord;
+            void *workBuf;
+            const char *sqlQuery;
+            int tableCategory;
+            int initialIndex;
+            int padAnchor;
+            int64_t anchorId;
+            int queryFlags;
+            int extraOption;
+            int sortMode;
+        };
+        SetDbQueryPayload *payload = (SetDbQueryPayload *)node->inBuf;
         if (payload == NULL)
             return MUSICCORE_ERR_INVALID_ARG;
         void *workBuf = NULL;
         int ret = m_factory->createWorkBuf(&workBuf);
         if (workBuf == NULL)
             return MUSICCORE_ERR_FAILED;
-        WorkBufferObject *wb = static_cast<WorkBufferObject *>(workBuf);
-        void *region = wb->allocRegion();
+        MediaEntryPool *pool = static_cast<MediaEntryPool *>(workBuf);
+        void *region = pool->reserveSlot(2096);
         if (region == NULL)
             return MUSICCORE_ERR_NO_MEMORY;
-        wb->setPayload(region);
-        payload[1] = (int)(uintptr_t)workBuf;
+        DbQueryEntryNode *entry = new (region) DbQueryEntryNode(
+            payload->sqlQuery, payload->tableCategory, payload->initialIndex,
+            payload->anchorId, 2096u, 2096, payload->extraOption, payload->sortMode);
+        if (entry == NULL)
+            return MUSICCORE_ERR_FAILED;
+        pool->appendNode(entry);
+        payload->workBuf = workBuf;
 
         BasePlayer *p = findPlayerByChannel(node->targetChannel, 1);
         if (p != NULL)
@@ -1467,14 +1487,16 @@ int Controller::prepareUriWorkBuf(CmdNode *node)
         int ret = m_factory->createWorkBuf(&workBuf);
         if (workBuf == NULL)
             return MUSICCORE_ERR_FAILED;
-        size_t allocSz = (sce_paf_strlen(payload->uri) & ~7u) + 88;
-        WorkBufferObject *wb = static_cast<WorkBufferObject *>(workBuf);
-        void *region = wb->allocRegion();
+        unsigned int allocSz = (unsigned int)((sce_paf_strlen(payload->uri) & ~7u) + 88u);
+        MediaEntryPool *pool = static_cast<MediaEntryPool *>(workBuf);
+        void *region = pool->reserveSlot((int)allocSz);
         if (region == NULL)
             return MUSICCORE_ERR_NO_MEMORY;
-        if (payload->uri != NULL && allocSz > 0)
-            sce_paf_memcpy(region, payload->uri, allocSz);
-        wb->setPayload(region);
+        UriEntryNode *entry = new (region) UriEntryNode(
+            payload->uri, payload->flags, allocSz, 80);
+        if (entry == NULL)
+            return MUSICCORE_ERR_FAILED;
+        pool->appendNode(entry);
         payload->workBuf = workBuf;
 
         BasePlayer *p = findPlayerByChannel(node->targetChannel, 1);
@@ -1875,17 +1897,34 @@ int Controller::onDecoderMessage(const int *msg, void *ctrlPtr, SceUInt *timeout
     return ctrl->sendCommand(makeCmdHeader(hdr->param, hi), buf, sizeof(buf), timeout, NULL);
 }
 
+unsigned int Controller::calcTotalBytes()
+{
+    return calcQueueBytes() + 7288u;
+}
+
+struct AudioFocusEvent {
+    virtual ~AudioFocusEvent() {}
+    int priority;
+    char granted;
+};
+
+struct AudioErrorEvent {
+    virtual ~AudioErrorEvent() {}
+    int errType;
+    int errVal;
+};
+
+struct DbEventMsg {
+    virtual ~DbEventMsg() {}
+    unsigned char payload[2268];
+};
+
 int Controller::onAudioFocusCb(void *ctrlPtr, int priority, char granted)
 {
     if (ctrlPtr == NULL)
         return MUSICCORE_ERR_INVALID_ARG;
 
-    struct FocusMsg {
-        void *vtable;
-        int priority;
-        char granted;
-    } msg;
-    msg.vtable = NULL;
+    AudioFocusEvent msg;
     msg.priority = priority;
     msg.granted = granted;
 
@@ -1898,12 +1937,7 @@ int Controller::onAudioErrorCb(void *ctrlPtr, int errType, int errVal)
     if (ctrlPtr == NULL)
         return MUSICCORE_ERR_INVALID_ARG;
 
-    struct ErrMsg {
-        void *vtable;
-        int errType;
-        int errVal;
-    } msg;
-    msg.vtable = NULL;
+    AudioErrorEvent msg;
     msg.errType = errType;
     msg.errVal = errVal;
 
@@ -1917,14 +1951,15 @@ int Controller::onDbEvent(const void *ev, void *ctrlPtr)
         return MUSICCORE_ERR_INVALID_ARG;
 
     Controller *ctrl = (Controller *)ctrlPtr;
+    const DbEventMsg *src = (const DbEventMsg *)ev;
     unsigned char chId = ((const unsigned char *)ev)[20];
     uint16_t cmdCode = (chId == 0xFF) ? 0x8400u : 0x3400u;
     uint32_t hi = ((uint32_t)cmdCode << 16) | 0x8000u | chId;
 
-    unsigned char buf[2272];
-    sce_paf_memset(buf, 0, sizeof(buf));
-    sce_paf_memcpy(buf, ev, sizeof(buf));
-    return ctrl->sendCommand(makeCmdHeader(0, hi), buf, sizeof(buf), NULL, NULL);
+    DbEventMsg msg;
+    sce_paf_memset(msg.payload, 0, sizeof(msg.payload));
+    sce_paf_memcpy(msg.payload, src->payload, sizeof(msg.payload));
+    return ctrl->sendCommand(makeCmdHeader(0, hi), &msg, sizeof(msg), NULL, NULL);
 }
 
 int Controller::onDbMessage(const void *msg, void *ctrlPtr)

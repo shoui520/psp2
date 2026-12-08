@@ -44,8 +44,8 @@ extern void *sce_paf_memset(void *dst, int ch, SceSize len);
 }
 
 /* External shell subsystem hooks called during sign-in and credential writes */
-extern int shellIdDatWrite(const NpIdDatUpdateInfo *info, SceUInt32 fieldMask,
-			   SceUInt8 forceWrite, int unused);			/* 0x81361F44 */
+extern int shellIdDatWrite(const ShellActivationInfo *info, SceUInt32 fieldMask,
+			   SceUInt8 forceWrite, const char *devicePrefix);			/* 0x81361F44 */
 extern void shellNotifyProfileSaved(void);					/* 0x813C542E */
 extern int npCommunityEnsureUser(const SceNpOnlineId *onlineId);		/* 0x8132A098 */
 extern int npCommunitySetUserEnv(const SceNpOnlineId *onlineId,
@@ -475,6 +475,14 @@ int npAccountGetProfileAndMeta(int reqHandle, void *profileBuf, void *metaBuf)
 	return 0;
 }
 
+static __attribute__((noinline)) int npMgrAcquireSessionWithCreds(NpAccountSession *session,
+								  int reqId,
+								  const void *loginId,
+								  const void *password)
+{
+	return npMgrAcquireSessionEx(session, reqId, NULL, NULL, 0, loginId, password);
+}
+
 /* 0x81326BDE */
 int npAccountUpdateCredentials(int reqHandle, const void *loginId, const void *password)
 {
@@ -483,8 +491,7 @@ int npAccountUpdateCredentials(int reqHandle, const void *loginId, const void *p
 	if (loginId == NULL || password == NULL)
 		return NP_MGR_ERR_INVALID_ARG;
 
-	int ret = npMgrAcquireSessionEx(&s_accountSession, reqHandle, NULL, NULL, 0,
-					loginId, password);
+	int ret = npMgrAcquireSessionWithCreds(&s_accountSession, reqHandle, loginId, password);
 	if (ret >= 0) {
 		sceClibMemcpy_safe(s_cachedLoginId, loginId, sizeof(s_cachedLoginId));
 		sceClibMemcpy_safe(s_cachedPassword, password, sizeof(s_cachedPassword));
@@ -705,10 +712,7 @@ int npAccountReadRegistryCredentials(void *loginId, void *password, SceUInt64 *a
 int npAccountWriteRegistryCredentials(const void *loginId, const void *password,
 				      const SceUInt64 *accountId)
 {
-	NpIdDatUpdateInfo idDat;
-	idDat.accountId = 0;
-	idDat.sysVersion = 0;
-	idDat.hasDigest = 0;
+	ShellActivationInfo idDat;
 
 	int ret = npMgrWriteRegistryCredsRaw(static_cast<const char *>(loginId),
 					     static_cast<const char *>(password),
@@ -725,8 +729,8 @@ int npAccountWriteRegistryCredentials(const void *loginId, const void *password,
 
 	sceAppMgrUpdateSaveDataParam("ux0:");
 	if (accountId != NULL) {
-		idDat.accountId = *accountId;
-		shellIdDatWrite(&idDat, 4U, 0, 0);
+		idDat.aid = *accountId;
+		shellIdDatWrite(&idDat, 4U, 0, NULL);
 	}
 	return 0;
 }
@@ -735,10 +739,7 @@ int npAccountWriteRegistryCredentials(const void *loginId, const void *password,
 int npAccountWriteRegistryCredentialsEx(const void *loginId, const void *password,
 					const SceUInt64 *accountId, const char *onlineId)
 {
-	NpIdDatUpdateInfo idDat;
-	idDat.accountId = 0;
-	idDat.sysVersion = 0;
-	idDat.hasDigest = 0;
+	ShellActivationInfo idDat;
 
 	int ret = npMgrWriteRegistryCredsRaw(static_cast<const char *>(loginId),
 					     static_cast<const char *>(password),
@@ -758,14 +759,14 @@ int npAccountWriteRegistryCredentialsEx(const void *loginId, const void *passwor
 	SceUInt32 fieldMask = 0;
 	if (accountId != NULL) {
 		fieldMask = 4U;
-		idDat.accountId = *accountId;
+		idDat.aid = *accountId;
 	}
 	if (onlineId != NULL) {
 		fieldMask |= 8U;
-		idDat.onlineId.assign(onlineId, sce_paf_strlen(onlineId));
+		idDat.oid.assign(onlineId, sce_paf_strlen(onlineId));
 	}
 	if (fieldMask != 0)
-		shellIdDatWrite(&idDat, fieldMask, 0, 0);
+		shellIdDatWrite(&idDat, fieldMask, 0, NULL);
 	return 0;
 }
 
@@ -1332,7 +1333,7 @@ static int npMgrCopyValidTicket(NpAccountSession *session, void *outBuf, SceSize
 }
 
 /* 0x81328104 */
-static inline __attribute__((always_inline)) bool npMgrExtractValidMiniTicket(NpAccountSession *session, void *outData,
+static __attribute__((noinline)) bool npMgrExtractValidMiniTicket(NpAccountSession *session, void *outData,
 					SceSize *ioDataSize)
 {
 	int testMode = SceNpCommon_F585C86C();
@@ -1442,7 +1443,7 @@ static int npMgrWriteRegistryCredsRaw(const char *loginId, const char *password,
 }
 
 /* 0x81328380 */
-static inline __attribute__((always_inline)) int npMgrUpdateRegistryCredsVerified(SceUInt64 accountId, const char *loginId,
+static __attribute__((noinline)) int npMgrUpdateRegistryCredsVerified(SceUInt64 accountId, const char *loginId,
 					    const char *password)
 {
 	SceUInt64 storedAccountId = 0;
@@ -1603,7 +1604,7 @@ static int npMgrSyncRegionRegistry(const NpAccountSession *session)
 /* --- Core sign-in & session state machine (0x81328748..0x81328E67) --- */
 
 /* 0x81328748 */
-static inline __attribute__((always_inline)) void npMgrClearCachedSession(NpAccountSession *session)
+static __attribute__((noinline)) void npMgrClearCachedSession(NpAccountSession *session)
 {
 	sceKernelLockMutex(session->mutexId, 1, NULL);
 	session->ticketSize = 0;

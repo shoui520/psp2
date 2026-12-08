@@ -40,7 +40,7 @@ using namespace paf;
 /* the pages read once (0x81555208) */
 static bool s_pagesLoaded;
 
-/* PLACEHOLDER: the pages laid out for the IDU (0x810C0626) */
+/* the pages laid out for the IDU (0x810C0626) */
 int applauncherIduLayout(bool reset);
 
 /* the files of a folder deleted, but for those the pages still use */
@@ -369,7 +369,7 @@ void applauncherPagesOnPageTheme(ApplauncherLsdbJob *job, void *arg)
 					(*info)->m_homeProperty.m_bgParam[i].m_waveType;
 			}
 			if ((*info)->m_status >= APPLAUNCHER_PAGES_FONT_COLOR_VER)
-				theme->m_pages[i]->reserved01 =
+				theme->m_pages[i]->fontColor =
 					(*info)->m_homeProperty.m_bgParam[i].GetFontColor();
 		}
 		page->SetParam(theme->m_pages[i].get(), false);

@@ -383,14 +383,12 @@ class Live2SyncController {
 public:
 	typedef void (*ApplyFunc)(paf::ui::filelist::CellListAccessor &accessor, void *userdata);
 
-	virtual ~Live2SyncController() = 0;
+	virtual ~Live2SyncController() {}
 
 	virtual bool IsCanceled() = 0;
 	virtual bool WaitForMainThreadApply(ApplyFunc func, void *userdata) = 0;
 	virtual int GetRefreshMode() = 0;
 };
-
-inline Live2SyncController::~Live2SyncController() {}
 
 /* Maps stable PAF FileList cell IDs to current Live2Accessor row indices and DB rowids */
 struct Live2CellMapping {
@@ -489,6 +487,11 @@ public:
 class BasicSegmentSource : public paf::ui::filelist::SegmentSource {
 public:
 	struct SegmentEntry {
+		SegmentEntry(paf::intrusive_ptr<paf::ui::filelist::CellSource> source)
+			: segmentId(ScePafCommon_AC2F3710()), cellSource(source)
+		{
+		}
+
 		SceInt64 segmentId;
 		paf::intrusive_ptr<paf::ui::filelist::CellSource> cellSource;
 	};
@@ -527,16 +530,27 @@ public:
 	paf::vector<PendingOp> m_pendingOps;
 };
 
+} /* namespace filelist */
+
+/* the queued operations are added and dropped out of line */
+PAF_VECTOR_NOINLINE_PUSH_BACK(filelist::BasicSegmentSource::PendingOp,
+			      allocator<filelist::BasicSegmentSource::PendingOp>)
+PAF_VECTOR_NOINLINE_CLEAR(filelist::BasicSegmentSource::PendingOp,
+			  allocator<filelist::BasicSegmentSource::PendingOp>)
+
+namespace filelist {
+
 /* Parameters for BasicVisualizer::SetCheckBoxState */
 struct CheckBoxStateParam {
-	CheckBoxStateParam()
-		: templateId(), animate(false), reserved(false), parentWidget(NULL)
+	CheckBoxStateParam(const paf::IDParam &id = paf::IDParam())
+		: templateId(id), animate(false), defaultTime(false), parentWidget(NULL)
 	{
 	}
 
 	paf::IDParam templateId;
 	bool animate;
-	bool reserved;
+	/* the check changes over the widget's own time (-1) instead of at once */
+	bool defaultTime;
 	paf::ui::Widget *parentWidget;
 };
 
@@ -1034,6 +1048,8 @@ class NullVisualizerFactory {
 public:
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent, int index) = 0;
+	virtual paf::math::v4 GetItemSize() = 0;
+	virtual ~NullVisualizerFactory() {}
 };
 
 class NullCellSource : public paf::ui::filelist::CellSource {

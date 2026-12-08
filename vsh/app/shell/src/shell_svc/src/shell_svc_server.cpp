@@ -17,6 +17,8 @@
 #include <kernel/threadmgr.h>
 
 #include "../../livespace_db/lsdb_keys.h"
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<paf::Buffer>, paf::allocator<paf::common::SharedPtr<paf::Buffer> >)
 #include "shell_svc_livearea_job.h"
 
 extern void *g_pafFramework;					/* 0x81488474 */
@@ -30,6 +32,8 @@ extern int sceAppMgrGetStatusByAppId(SceUID appId, void *statusBuf);
 typedef int (*ShellSvcSyncFn)(IPMI::Session *, SceUInt32, const IPMI::DataInfo *, SceUInt32, IPMI::BufferInfo *, SceUInt32);
 typedef int (*ShellSvcAsyncFn)(IPMI::Session *, SceUInt32, SceUInt32, const IPMI::DataInfo *, SceUInt32);
 typedef void (*ShellSvcDisconnFn)(IPMI::Session *);
+
+#include "shell_svc_server_internal.h"
 
 struct ShellSvcDispatchEntry {
 	SceUInt32 minId;
@@ -138,45 +142,6 @@ static const ShellSvcDispatchEntry s_shellSvcDispatchTable[] = { /* 0x81511DDC *
 	{ 0x001A0000, 0x001AFFFF, shellSvcDisp_1A_Sync, shellSvcDisp_1A_Async, shellSvcNoopDisconn },
 	{ 0, 0, NULL, NULL, NULL }
 };
-
-struct ShellSvcSessionSlot {
-	ShellSvcSessionSlot *next;				/* +0 */
-	IPMI::Session *session;					/* +4 */
-	SceUInt8 buf[640];					/* +8 */
-};
-
-class ShellSvcServer : public IPMI::Server::EventHandler {
-public:
-	ShellSvcServer() : m_server(NULL), m_activeCount(0), m_freeHead(NULL), m_state(0), m_threadId(-1), m_workBuf(NULL), m_workBufSize(0) {}
-	virtual ~ShellSvcServer() {}
-
-	int Init();
-	int Start();
-
-	virtual void onSyncMethodDispatch(IPMI::Session *session, SceUInt32 methodId,
-		const IPMI::DataInfo *inList, SceUInt32 inCount,
-		IPMI::BufferInfo *outList, SceUInt32 outCount);
-	virtual void onAsyncMethodDispatch(IPMI::Session *session, SceUInt32 reqId, SceUInt32 methodId,
-		const IPMI::DataInfo *inList, SceUInt32 inCount);
-	virtual int onNewClient(IPMI::Server *server, const IPMI::Session::Config *cfg,
-		const void *userData, SceSize userDataSize);
-	virtual void onSessionClosedByClient(IPMI::Session *session);
-	virtual void onSessionKilled(IPMI::Session *session);
-
-private:
-	static int ThreadEntry(SceSize args, void *argp);
-
-	IPMI::Server *m_server;					/* +4 */
-	ShellSvcSessionSlot m_slots[16];			/* +8 (16 * 648 = 10368 bytes) */
-	int m_activeCount;					/* +10376 */
-	ShellSvcSessionSlot *m_freeHead;			/* +10380 */
-	int m_state;						/* +10384 */
-	SceUID m_threadId;					/* +10388 */
-	void *m_workBuf;					/* +10392 */
-	SceSize m_workBufSize;					/* +10396 */
-};
-
-static ShellSvcServer g_shellSvcServer;				/* 0x81568D90 */
 
 /* 0x811B7538 */
 int shellSvcServerInit(void)

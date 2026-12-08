@@ -64,27 +64,31 @@ NpImpsCacheCore *npImpsCacheGetCore(void)
 inline __attribute__((always_inline)) NpImpsCacheEventQueue::NpImpsCacheEventQueue()
 	: m_maxCapacity(512),
 	  m_mutex("SceNpImpsCacheEventQueueMutex", 0),
-	  m_head(NULL),
-	  m_tail(NULL),
-	  m_count(0)
+	  m_queue()
 {
 }
 
-inline __attribute__((always_inline)) NpImpsCacheEventQueue::~NpImpsCacheEventQueue()
+/* 0x81430368 */
+template<>
+__attribute__((noinline)) void
+NpImpsList<NpImpsRefPtr<NpImpsCacheEvent>, NpImpsCacheAlloc>::push_back(
+	const NpImpsRefPtr<NpImpsCacheEvent> &val)
 {
-	m_mutex.Lock();
-	QueueNode *cursor = m_head;
-	while (cursor != NULL) {
-		QueueNode *nextNode = cursor->next;
-		if (cursor->event != NULL)
-			cursor->event->Release();
-		npImpsCacheFree(cursor);
-		cursor = nextNode;
+	if (head == NULL)
+		return;
+	Node *node = static_cast<Node *>(NpImpsCacheAlloc::Allocate(sizeof(Node)));
+	if (node != NULL) {
+		new (&node->value) NpImpsRefPtr<NpImpsCacheEvent>(val);
+	} else {
+		node = head;
 	}
-	m_head = NULL;
-	m_tail = NULL;
-	m_count = 0;
-	m_mutex.Unlock();
+	if (node != head) {
+		node->prev = head->prev;
+		node->next = head;
+		head->prev->next = node;
+		head->prev = node;
+		++count;
+	}
 }
 
 /* 0x81301B90 */
@@ -94,28 +98,18 @@ int NpImpsCacheEventQueue::Push(NpImpsCacheEvent **event)
 		return NP_IMPS_SVC_ERROR_INVALID_ARGUMENT;
 
 	m_mutex.Lock();
-	if (m_count >= m_maxCapacity) {
+	size_t prevCount = m_queue.size();
+	if (prevCount >= m_maxCapacity) {
 		m_mutex.Unlock();
 		return NP_IMPS_CACHE_ERROR_QUEUE_FULL;
 	}
 
-	QueueNode *node = reinterpret_cast<QueueNode *>(npImpsCacheMalloc(sizeof(QueueNode)));
-	if (node == NULL) {
+	EventRef ref(*event);
+	m_queue.push_back(ref);
+	if (m_queue.size() == prevCount) {
 		m_mutex.Unlock();
 		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	}
-
-	node->prev = m_tail;
-	node->next = NULL;
-	node->event = *event;
-	node->event->AddRef();
-
-	if (m_tail != NULL)
-		m_tail->next = node;
-	else
-		m_head = node;
-	m_tail = node;
-	++m_count;
 
 	m_mutex.Unlock();
 	return 0;
@@ -126,26 +120,16 @@ void NpImpsCacheEventQueue::DrainAll()
 {
 	for (;;) {
 		m_mutex.Lock();
-		QueueNode *front = m_head;
-		if (front == NULL) {
+		if (m_queue.size() == 0) {
 			m_mutex.Unlock();
 			return;
 		}
-		m_head = front->next;
-		if (m_head != NULL)
-			m_head->prev = NULL;
-		else
-			m_tail = NULL;
-		--m_count;
-
-		NpImpsCacheEvent *event = front->event;
-		npImpsCacheFree(front);
+		EventRef event(m_queue.front());
+		m_queue.pop_front();
 		m_mutex.Unlock();
 
-		if (event != NULL) {
+		if (event.Get() != NULL)
 			event->Execute();
-			event->Release();
-		}
 	}
 }
 
@@ -427,18 +411,33 @@ int NpImpsCacheCoreImpl::NotifyFriendsRemoved(const NpImpsCacheNpIdSet *npIds)
 	int ret = npImpsCacheAllocNpIdArray(count, &copy);
 	if (ret < 0)
 		return ret;
-	for (SceUInt32 pos = 0; pos < count; ++pos)
-		copy[pos] = *npIds->At(pos);
+	SceUInt32 pos = 0;
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		copy[pos++] = *it;
 	m_observer->OnFriendRemovedEvent(count, copy);
 	npImpsCacheFree(copy);
 	return 0;
+}
+
+static __attribute__((noinline)) void npImpsCacheDeleteObj(void *ptr)
+{
+	npImpsCacheFree(ptr);
 }
 
 int NpImpsCacheCoreImpl::NotifyFriendRequestsRemoved(const NpImpsCacheNpIdSet *npIds)
 {
 	if (m_observer == NULL || npIds == NULL || npIds->Size() == 0)
 		return 0;
-	m_observer->OnFriendRequestRemovedEvent(npIds->Size(), npIds->Data());
+	SceUInt32 count = npIds->Size();
+	SceNpId *copy = NULL;
+	int ret = npImpsCacheAllocNpIdArray(count, &copy);
+	if (ret < 0)
+		return ret;
+	SceUInt32 pos = 0;
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		copy[pos++] = *it;
+	m_observer->OnFriendRequestRemovedEvent(count, copy);
+	npImpsCacheDeleteObj(copy);
 	return 0;
 }
 
@@ -446,7 +445,16 @@ int NpImpsCacheCoreImpl::NotifyFriendContextRemoved(const NpImpsCacheNpIdSet *np
 {
 	if (m_observer == NULL || npIds == NULL || npIds->Size() == 0)
 		return 0;
-	m_observer->OnFriendRemovedEvent(npIds->Size(), npIds->Data());
+	SceUInt32 count = npIds->Size();
+	SceNpId *copy = NULL;
+	int ret = npImpsCacheAllocNpIdArray(count, &copy);
+	if (ret < 0)
+		return ret;
+	SceUInt32 pos = 0;
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		copy[pos++] = *it;
+	m_observer->OnFriendRemovedEvent(count, copy);
+	npImpsCacheFree(copy);
 	return 0;
 }
 
@@ -454,7 +462,16 @@ int NpImpsCacheCoreImpl::NotifyBlockListLoaded(const NpImpsCacheNpIdSet *npIds)
 {
 	if (m_observer == NULL || npIds == NULL)
 		return 0;
-	m_observer->OnBlockListEvent(1, npIds->Size(), npIds->Data());
+	SceUInt32 count = npIds->Size();
+	SceNpId *copy = NULL;
+	int ret = npImpsCacheAllocNpIdArray(count, &copy);
+	if (ret < 0)
+		return ret;
+	SceUInt32 pos = 0;
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		copy[pos++] = *it;
+	m_observer->OnBlockListEvent(1, count, copy);
+	npImpsCacheFree(copy);
 	return 0;
 }
 
@@ -462,7 +479,16 @@ int NpImpsCacheCoreImpl::NotifyBlockListAdded(const NpImpsCacheNpIdSet *npIds)
 {
 	if (m_observer == NULL || npIds == NULL || npIds->Size() == 0)
 		return 0;
-	m_observer->OnBlockListEvent(2, npIds->Size(), npIds->Data());
+	SceUInt32 count = npIds->Size();
+	SceNpId *copy = NULL;
+	int ret = npImpsCacheAllocNpIdArray(count, &copy);
+	if (ret < 0)
+		return ret;
+	SceUInt32 pos = 0;
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		copy[pos++] = *it;
+	m_observer->OnBlockListEvent(2, count, copy);
+	npImpsCacheFree(copy);
 	return 0;
 }
 
@@ -470,7 +496,16 @@ int NpImpsCacheCoreImpl::NotifyBlockListRemoved(const NpImpsCacheNpIdSet *npIds)
 {
 	if (m_observer == NULL || npIds == NULL || npIds->Size() == 0)
 		return 0;
-	m_observer->OnBlockListEvent(3, npIds->Size(), npIds->Data());
+	SceUInt32 count = npIds->Size();
+	SceNpId *copy = NULL;
+	int ret = npImpsCacheAllocNpIdArray(count, &copy);
+	if (ret < 0)
+		return ret;
+	SceUInt32 pos = 0;
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		copy[pos++] = *it;
+	m_observer->OnBlockListEvent(3, count, copy);
+	npImpsCacheFree(copy);
 	return 0;
 }
 

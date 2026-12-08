@@ -24,7 +24,7 @@ static void onOnlineStorageUnloaded(void *userdata)
 }
 
 /* 0x8129984C */
-static int loadOnlineStoragePlugin(const LsdbAppInfoPtr *appInfo)
+static __attribute__((noinline)) int loadOnlineStoragePlugin(const LsdbAppInfoPtr *appInfo)
 {
 	const char *titleId = sceLsdbGetName(appInfo);
 	sce_paf_strncpy(s_onlineStorageTitleId, titleId, 13);

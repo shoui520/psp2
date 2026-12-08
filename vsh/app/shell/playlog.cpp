@@ -253,7 +253,7 @@ void PlaylogManager::Reset()
 }
 
 /* 0x81233F92 */
-PlaylogManager::PlaylogManager()
+__attribute__((noinline)) PlaylogManager::PlaylogManager()
 	: m_workerThread(NULL),
 	  m_mutex("SceShellPlaylogMutex", 0)
 {
@@ -321,7 +321,7 @@ int PlaylogManager::SaveFile()
 }
 
 /* 0x8123360E */
-int PlaylogManager::GetCurrentTick(SceRtcTick *tick)
+__attribute__((noinline)) int PlaylogManager::GetCurrentTick(SceRtcTick *tick)
 {
 	int forceProcessClock = 0;
 	sceRegMgrGetKeyInt("/CONFIG/SHELL", "playlog_clock", &forceProcessClock);
@@ -800,7 +800,7 @@ void PlaylogManager::OnAppEvent(int code, const void *eventData, SceSize eventSi
 }
 
 /* 0x81233374 */
-static int playlogDispatchSync(IPMI::Session *session, SceUInt32 methodId,
+static __attribute__((noinline)) int playlogDispatchSync(IPMI::Session *session, SceUInt32 methodId,
 			       const IPMI::DataInfo *inList, SceUInt32 inCount,
 			       IPMI::BufferInfo *outList, SceUInt32 outCount)
 {
@@ -861,7 +861,7 @@ int shellSvcDisp_12_Async(IPMI::Session *session, SceUInt32 reqId, SceUInt32 met
 }
 
 /* 0x81233368 */
-int shellPlaylogInit(void)
+__attribute__((noinline)) int shellPlaylogInit(void)
 {
 	return PlaylogManager::GetInstance()->Init();
 }

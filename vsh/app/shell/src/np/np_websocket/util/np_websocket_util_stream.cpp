@@ -5,7 +5,9 @@
  * 3.650.011-CEX: 0x813FD414..0x813FE2A7, 0x814026D8..0x814029B7
  */
 #include "../np_websocket_internal.h"
-#include <libmt19937.h>
+extern "C" {
+#include <libsfmt19937.h>
+}
 
 #define NP_WS_STREAM_SOURCE_PATH \
 	NP_WS_SOURCE_PATH("util\\np_websocket_util_stream.cpp")
@@ -131,9 +133,19 @@ void WsStream::ApplyMaskKey(SceUInt8 *dst, const SceUInt8 *src, SceSize len, Sce
 		dst[idx] = src[idx] ^ keyBytes[idx & 3U];
 }
 
-inline __attribute__((always_inline)) bool WsStream::IsControlOpcode(int opcode)
+__attribute__((noinline)) bool WsStream::IsControlOpcode(int opcode)
 {
 	return (opcode & 0x8) != 0;
+}
+
+/* 0x813EFD22 (TOOL): Parse RFC 6455 FIN bit */
+__attribute__((noinline)) int WsStream::ParseFinBit(const SceUInt8 *buf, SceSize bufLen,
+						    SceSize offset, int *outFin) const
+{
+	if (offset + 1U > bufLen)
+		return 1;
+	*outFin = (static_cast<SceInt8>(buf[offset]) < 0) ? 1 : 0;
+	return 0;
 }
 
 /* 0x813FDDD8: Parse RFC 6455 reserved header bits (RSV1/RSV2/RSV3) */
@@ -147,6 +159,26 @@ int WsStream::ParseRsvBits(const SceUInt8 *buf, SceSize bufLen, SceSize offset,
 	*outRsvFirst = (headerByte & 0x40U) != 0;
 	*outRsvSecond = (headerByte & 0x20U) != 0;
 	*outRsvThird = (headerByte & 0x10U) != 0;
+	return 0;
+}
+
+/* 0x813EFE0A (TOOL): Parse RFC 6455 opcode nibble */
+__attribute__((noinline)) int WsStream::ParseOpcode(const SceUInt8 *buf, SceSize bufLen,
+						    SceSize offset, int *outOpcode) const
+{
+	if (offset + 1U > bufLen)
+		return 1;
+	*outOpcode = buf[offset] & 0x0F;
+	return 0;
+}
+
+/* 0x813EFE4C (TOOL): Parse RFC 6455 MASK bit */
+__attribute__((noinline)) int WsStream::ParseMaskBit(const SceUInt8 *buf, SceSize bufLen,
+						     SceSize offset, int *outMasked) const
+{
+	if (offset + 2U > bufLen)
+		return 1;
+	*outMasked = (static_cast<SceInt8>(buf[offset + 1]) < 0) ? 1 : 0;
 	return 0;
 }
 
@@ -209,9 +241,11 @@ int WsStream::AdvanceFrameOffset(SceSize currentOffset, SceSize *outNextOffset,
 	if (ret != 0)
 		return ret;
 
-	if (currentOffset + 2U > bufLen)
-		return 1;
-	bool masked = (buf[currentOffset + 1] & 0x80U) != 0;
+	int maskedFlag = 0;
+	ret = ParseMaskBit(buf, bufLen, currentOffset, &maskedFlag);
+	if (ret != 0)
+		return ret;
+	bool masked = (maskedFlag != 0);
 
 	SceSize headerLen = 2U;
 	if (lenCode == 126)
@@ -259,12 +293,21 @@ int WsStream::ParseFrameAtIndex(int frameIndex, const SceUInt8 *buf, SceSize buf
 	if (rsvFirst || rsvSecond || rsvThird)
 		return SCE_NP_WS_ERROR_PROTOCOL;
 
-	int fin = (buf[offset] & 0x80U) != 0 ? 1 : 0;
-	int opcode = buf[offset] & 0x0F;
+	int fin = 0;
+	ret = ParseFinBit(buf, bufLen, offset, &fin);
+	if (ret != 0)
+		return ret;
+	int opcode = 0;
+	ret = ParseOpcode(buf, bufLen, offset, &opcode);
+	if (ret != 0)
+		return ret;
 	if (IsControlOpcode(opcode) && fin == 0)
 		return SCE_NP_WS_ERROR_PROTOCOL;
 
-	int masked = (buf[offset + 1] & 0x80U) != 0 ? 1 : 0;
+	int masked = 0;
+	ret = ParseMaskBit(buf, bufLen, offset, &masked);
+	if (ret != 0)
+		return ret;
 	SceUInt64 payloadLen = 0;
 	int lenCode = 0;
 	ret = ParsePayloadLength(buf, bufLen, offset, &payloadLen, &lenCode);
@@ -433,12 +476,12 @@ int WsFrameBuilder::BuildClientFrame(SceUInt8 *outBuf, SceSize outBufSize, int o
 		remaining -= sizeof(netLen64);
 	}
 
-	SceMt19937Context mtCtx;
-	int ret = sceMt19937Init(&mtCtx, prngSeed);
+	SceSfmt19937Context sfmtCtx;
+	int ret = sceSfmt19937InitGenRand(&sfmtCtx, prngSeed);
 	if (ret < 0)
 		return ret;
 
-	SceUInt32 maskKey = sceNetHtonl(sceMt19937UInt(&mtCtx));
+	SceUInt32 maskKey = sceNetHtonl(sceSfmt19937GenRand32(&sfmtCtx));
 	sceClibMemcpy_safe(cursor, &maskKey, sizeof(maskKey));
 	cursor += sizeof(maskKey);
 	remaining -= sizeof(maskKey);

@@ -45,10 +45,10 @@ using namespace paf;
 #define APPLAUNCHER_INFO_IMAGE			0x08CBD18B
 #define APPLAUNCHER_INFO_LIST			0xAA21C75B
 
-/* PLACEHOLDER: the key the close button is pressed with */
+/* the key the close button is pressed with */
 #define APPLAUNCHER_INFO_CLOSE_KEY		32
 
-/* PLACEHOLDER: the list's event the view's widgets are shown on */
+/* the list's event the view's widgets are shown on */
 #define APPLAUNCHER_INFO_LIST_EVENT		0x100008
 
 /* the input locked while the view slides out */
@@ -58,7 +58,7 @@ using namespace paf;
 #define APPLAUNCHER_INFO_CELL_WIDTH		380.0f
 #define APPLAUNCHER_INFO_CELL_HEIGHT		40.0f
 
-/* PLACEHOLDER: the application's database value whose bit 0x400 the game's factory is told of
+/* the application's database value whose bit 0x400 the game's factory is told of
    (a gd or gp application's) */
 #define APPLAUNCHER_INFO_FLAG			0x400
 
@@ -70,7 +70,7 @@ using namespace paf;
 
 class ApplauncherIconInfo;
 
-/* PLACEHOLDER: the job reading the information (360 bytes, vtable 0x8152F634) */
+/* the job reading the information (360 bytes, vtable 0x8152F634) */
 class ApplauncherIconInfoJob : public job::JobItem {
 public:
 	ApplauncherIconInfoJob(LsdbAppInfoPtr appInfo, ApplauncherIconInfo *info);
@@ -89,7 +89,7 @@ public:
 	bool m_hasFtt;			/* the free trial's license was read */
 };
 
-/* PLACEHOLDER: an icon's information (368 bytes) */
+/* an icon's information (368 bytes) */
 class ApplauncherIconInfo {
 public:
 	ApplauncherIconInfo(const common::SharedPtr<ApplauncherIcon> &icon,
@@ -382,7 +382,7 @@ ApplauncherIconInfoJob::~ApplauncherIconInfoJob()
 {
 }
 
-/* PLACEHOLDER: the database's client, made and taken down by its exports */
+/* the database's client, made and taken down by its exports */
 struct ApplauncherIconInfoClient {
 	ApplauncherIconInfoClient()
 	{

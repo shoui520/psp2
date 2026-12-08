@@ -139,8 +139,7 @@ void NpImpsSvcSessionStateTracker::OnImpsCoreState(int coreState, SceUInt8 *outC
 NpImpsSvc::NpImpsSvc(const NpImpsSvcInitParam *param, paf::thread::RMutex *cacheStateMutex)
 	: m_cacheCore(NULL),
 	  m_listenerMutex("SceNpImpsSvcRMutex", 0),
-	  m_listenersHead(NULL),
-	  m_listenerCount(0),
+	  m_listeners(),
 	  m_nextListenerId(1),
 	  m_sessionState(cacheStateMutex),
 	  m_onlineStatus(cacheStateMutex),
@@ -153,16 +152,6 @@ NpImpsSvc::NpImpsSvc(const NpImpsSvcInitParam *param, paf::thread::RMutex *cache
 /* 0x812F8C2A */
 NpImpsSvc::~NpImpsSvc()
 {
-	m_listenerMutex.Lock();
-	ListenerNode *cur = m_listenersHead;
-	while (cur != NULL) {
-		ListenerNode *next = cur->next;
-		npImpsSvcFree(cur);
-		cur = next;
-	}
-	m_listenersHead = NULL;
-	m_listenerCount = 0;
-	m_listenerMutex.Unlock();
 }
 
 /* 0x812F8A5A */
@@ -560,25 +549,13 @@ int NpImpsSvc::RegisterListener(const NpImpsSvcListenerCallbacks *callbacks, Sce
 			ret = ReplayInitialPlatformPresence(callbacks);
 
 		if (ret >= 0) {
-			ListenerNode *node =
-				reinterpret_cast<ListenerNode *>(npImpsSvcMalloc(sizeof(ListenerNode)));
-			if (node == NULL) {
+			size_t prevCount = m_listeners.size();
+			m_listeners.insert(ListenerMap::value_type(m_nextListenerId, *callbacks));
+			if (m_listeners.size() == prevCount) {
 				ret = NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 			} else {
-				node->id = m_nextListenerId++;
-				node->callbacks = *callbacks;
-				node->next = NULL;
-
-				if (m_listenersHead == NULL) {
-					m_listenersHead = node;
-				} else {
-					ListenerNode *tail = m_listenersHead;
-					while (tail->next != NULL)
-						tail = tail->next;
-					tail->next = node;
-				}
-				m_listenerCount++;
-				*outListenerId = node->id;
+				*outListenerId = m_nextListenerId;
+				m_nextListenerId++;
 			}
 		}
 	}
@@ -605,18 +582,17 @@ int NpImpsSvc::UnregisterListener(SceUInt32 listenerId)
 	m_myPresence.Lock();
 	m_listenerMutex.Lock();
 
-	int ret = NP_IMPS_SVC_ERROR_LISTENER_NOT_FOUND;
-	ListenerNode **link = &m_listenersHead;
-	while (*link != NULL) {
-		ListenerNode *cur = *link;
-		if (cur->id == listenerId) {
-			*link = cur->next;
-			npImpsSvcFree(cur);
-			m_listenerCount--;
-			ret = 0;
-			break;
-		}
-		link = &cur->next;
+	int ret = 0;
+	ListenerMap::iterator it = m_listeners.find(listenerId);
+	if (it == m_listeners.end()) {
+		ret = NP_IMPS_SVC_ERROR_LISTENER_NOT_FOUND;
+	} else {
+		NpImpsSvcListenerCallbacks removed = it->second;
+		(void)removed;
+		size_t prevCount = m_listeners.size();
+		m_listeners.erase(listenerId);
+		if (m_listeners.size() == prevCount)
+			ret = NP_IMPS_SVC_ERROR_INTERNAL;
 	}
 
 	m_listenerMutex.Unlock();
@@ -640,9 +616,9 @@ int NpImpsSvc::IsOnline(bool *outIsOnline)
 void NpImpsSvc::DispatchServiceState(int state, int errorCode)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onServiceState != NULL)
-			cur->callbacks.onServiceState(state, errorCode, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onServiceState != NULL)
+			it->second.onServiceState(state, errorCode, it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -664,9 +640,9 @@ void NpImpsSvc::OnAccountSessionEvent(int eventType)
 void NpImpsSvc::DispatchMyOnlineStatus(int status)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onMyOnlineStatus != NULL)
-			cur->callbacks.onMyOnlineStatus(status, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onMyOnlineStatus != NULL)
+			it->second.onMyOnlineStatus(status, it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -675,9 +651,9 @@ void NpImpsSvc::DispatchMyOnlineStatus(int status)
 void NpImpsSvc::DispatchOnlineTransition(int isOnline)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onOnlineTransition != NULL)
-			cur->callbacks.onOnlineTransition(isOnline, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onOnlineTransition != NULL)
+			it->second.onOnlineTransition(isOnline, it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -689,7 +665,7 @@ void NpImpsSvc::OnImpsCoreStateEvent(int coreState, int errorCode)
 	m_sessionState.OnImpsCoreState(coreState, &changed);
 	if (changed != 0) {
 		if (m_sessionState.IsOnline()) {
-			m_myPresence.PublishCurrentPresence();
+			m_myPresence.PublishAndNotifyObserver();
 			DispatchOnlineTransition(1);
 			DispatchServiceState(NP_IMPS_SVC_STATE_ONLINE, errorCode);
 		} else {
@@ -745,10 +721,10 @@ void NpImpsSvc::DispatchFriendList(int eventType, NpImpsCacheFriendPtr *handles,
 	}
 
 	if (ready) {
-		for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-			if (cur->callbacks.onFriendList != NULL)
-				cur->callbacks.onFriendList(eventType, npIds, handlePtrs,
-							    count, cur->callbacks.userArg);
+		for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+			if (it->second.onFriendList != NULL)
+				it->second.onFriendList(eventType, npIds, handlePtrs,
+							count, it->second.userArg);
 		}
 		if (ownedRefs != NULL) {
 			for (SceSize idx = 0; idx < count; ++idx) {
@@ -793,9 +769,9 @@ void NpImpsSvc::OnFriendListEvent(int eventType, SceSize count, NpImpsCacheFrien
 void NpImpsSvc::DispatchFriendRemoved(const SceNpId *npIds, SceSize count)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onFriendRemoved != NULL)
-			cur->callbacks.onFriendRemoved(npIds, count, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onFriendRemoved != NULL)
+			it->second.onFriendRemoved(npIds, count, it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -809,9 +785,9 @@ void NpImpsSvc::OnFriendRemovedEvent(SceSize count, const SceNpId *npIds)
 void NpImpsSvc::DispatchFriendRequestRemoved(const SceNpId *npIds, SceSize count)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onFriendRequestRemoved != NULL)
-			cur->callbacks.onFriendRequestRemoved(npIds, count, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onFriendRequestRemoved != NULL)
+			it->second.onFriendRequestRemoved(npIds, count, it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -832,10 +808,10 @@ void NpImpsSvc::DispatchFriendContext(int eventType, NpImpsCacheFriendPtr *handl
 
 	SceNpId npId;
 	held->GetNpId(&npId);
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onFriendContext != NULL)
-			cur->callbacks.onFriendContext(eventType, &held, &npId,
-						       contextState, extra, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onFriendContext != NULL)
+			it->second.onFriendContext(eventType, &held, &npId,
+						   contextState, extra, it->second.userArg);
 	}
 
 	if (held != NULL)
@@ -939,11 +915,11 @@ void NpImpsSvc::DispatchFriendPresence(int eventType, NpImpsCacheFriendPtr *hand
 
 	SceNpId npId;
 	(*handle)->GetNpId(&npId);
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onFriendPresence != NULL)
-			cur->callbacks.onFriendPresence(eventType, &held, &npId,
-							&curSnap, &prevSnap, diffMask,
-							cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onFriendPresence != NULL)
+			it->second.onFriendPresence(eventType, &held, &npId,
+						    &curSnap, &prevSnap, diffMask,
+						    it->second.userArg);
 	}
 
 	if (held != NULL)
@@ -1025,11 +1001,11 @@ void NpImpsSvc::DispatchPlatformFriendPresence(int eventType, NpImpsCacheFriendP
 
 	SceNpId npId;
 	(*handle)->GetNpId(&npId);
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onPlatformFriendPresence != NULL)
-			cur->callbacks.onPlatformFriendPresence(eventType, &held, &npId,
-								&curSnap, &prevSnap, diffMask,
-								platform, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onPlatformFriendPresence != NULL)
+			it->second.onPlatformFriendPresence(eventType, &held, &npId,
+							    &curSnap, &prevSnap, diffMask,
+							    platform, it->second.userArg);
 	}
 
 	if (held != NULL)
@@ -1071,9 +1047,9 @@ void NpImpsSvc::OnPlatformFriendPresenceEvent(NpImpsCacheFriendPtr *handle,
 void NpImpsSvc::DispatchBlockList(int eventType, const SceNpId *npIds, SceSize count)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onBlockList != NULL)
-			cur->callbacks.onBlockList(eventType, npIds, count, cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onBlockList != NULL)
+			it->second.onBlockList(eventType, npIds, count, it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -1094,10 +1070,10 @@ void NpImpsSvc::DispatchInGameDataMessage(int eventType, const SceNpId *senderNp
 					  const NpImpsSvcInGameDataPayload *payload)
 {
 	m_listenerMutex.Lock();
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onInGameDataMessage != NULL)
-			cur->callbacks.onInGameDataMessage(eventType, senderNpId, payload,
-							   cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onInGameDataMessage != NULL)
+			it->second.onInGameDataMessage(eventType, senderNpId, payload,
+						       it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }
@@ -1129,10 +1105,10 @@ void NpImpsSvc::DispatchMyPresence(int eventType, NpImpsSvcPresenceData *curPres
 	FillPresenceSnapshotFromData(&curSnap, curPresence);
 	FillPresenceSnapshotFromData(&prevSnap, prevPresence);
 
-	for (ListenerNode *cur = m_listenersHead; cur != NULL; cur = cur->next) {
-		if (cur->callbacks.onMyPresence != NULL)
-			cur->callbacks.onMyPresence(eventType, &curSnap, &prevSnap,
-						    cur->callbacks.userArg);
+	for (ListenerMap::iterator it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (it->second.onMyPresence != NULL)
+			it->second.onMyPresence(eventType, &curSnap, &prevSnap,
+						it->second.userArg);
 	}
 	m_listenerMutex.Unlock();
 }

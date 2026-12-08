@@ -85,6 +85,24 @@ public:
     MediaEntryNode *m_next;
 };
 
+class DbQueryEntryNode : public MediaEntryNode {
+public:
+    DbQueryEntryNode(const char *sqlQuery, int tableCategory, int initialIndex,
+                     int64_t anchorId, unsigned int allocSize, int headerOffset,
+                     int extraOption, int sortMode);
+    virtual ~DbQueryEntryNode();
+    virtual size_t getAllocatedSize() const;
+
+    char m_sqlQuery[2049];      /* +16..+2064 */
+    uint8_t m_padQuery[3];      /* +2065..+2067 */
+    int m_tableCategory;        /* +2068: 0=tbl_Music, 2=tbl_AVContentItem */
+    int m_initialIndex;         /* +2072 */
+    int m_padIndex;             /* +2076 */
+    int64_t m_anchorId;         /* +2080 */
+    int m_extraOption;          /* +2088 */
+    int m_sortMode;             /* +2092 */
+};
+
 class UriEntryNode : public MediaEntryNode {
 public:
     UriEntryNode(const char *uriPath, int loopMode, unsigned int allocSize, int headerOffset);
@@ -276,8 +294,14 @@ public:
     virtual int loadItemAt(int navTarget, MediaItem *outItem, int unused, int64_t expectedRowId);
     virtual int saveItemChanges(MediaItem *origItem, MediaItem *updatedItem);
 
-    int resolveEntryTrackId(int index, int64_t *ioTrackId);
+    virtual int resolveEntryTrackId(int index, int64_t *ioTrackId);
 };
+
+int setRejectedIdList(const int64_t *ids, unsigned int count, unsigned int category);
+unsigned int resolvePlaybackRange(unsigned int reqStart, unsigned int reqEnd,
+                                  unsigned int reqPos, unsigned int durationMs,
+                                  int playSpeed, unsigned int *ioStart,
+                                  unsigned int *ioEnd, unsigned int *ioPos);
 
 struct DbTrackRecordData {
     void *vtablePtr;

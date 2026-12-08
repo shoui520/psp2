@@ -3,7 +3,7 @@
  * boots. Before the initial setup two texts fade in and out one after the other (later on a PS
  * TV); otherwise, and once the boot is done, the page shows the region's text, and the event that
  * text sends fades it and the page out and unloads the plugin. The file's and every
- * name here are ours (PLACEHOLDER: no record names them).
+ * name here are ours (no record names them).
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -45,7 +45,7 @@ using namespace paf;
 #define COLDBOOT_PAGE_TIME		5500.0f
 #define COLDBOOT_REGION_TEXT_TIME	3000.0f
 
-/* PLACEHOLDER: the page's state (8 bytes): the page and the texts' wait */
+/* the page's state (8 bytes): the page and the texts' wait */
 struct ColdbootState {
 	ui::Scene *page;
 	float delay;

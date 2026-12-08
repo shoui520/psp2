@@ -9,7 +9,7 @@
 #include "../../../plugins.h"
 #include "../../../../game/game_plugin/game_plugin.h"
 
-/* PLACEHOLDER: the chooser's picks under way (0x815442D4) */
+/* the chooser's picks under way (0x815442D4) */
 static int s_busyCount = 0;
 
 /* (0x815442D8) */
@@ -78,7 +78,7 @@ AppTabSetThemeMode::~AppTabSetThemeMode()
 		param.texHeight = chosen.texHeight;
 		param.imageWidth = chosen.imageWidth;
 		param.imageHeight = chosen.imageHeight;
-		param.reserved01 = chosen.reserved01;
+		param.fontColor = chosen.fontColor;
 		applauncherHomeSetPageParam(&param);
 		applauncherPagesCleanTabpaper();
 	}

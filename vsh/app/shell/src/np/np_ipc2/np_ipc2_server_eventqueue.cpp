@@ -12,11 +12,6 @@ namespace Ipc2 {
 
 EventQueueServer::EventQueueServer() : m_server(NULL) {}
 
-EventQueueServer::~EventQueueServer()
-{
-	m_server = NULL;
-}
-
 int EventQueueServer::Init(ServiceServer *server)
 {
 	m_server = server;

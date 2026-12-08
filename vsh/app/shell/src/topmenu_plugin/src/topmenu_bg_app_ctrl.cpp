@@ -208,8 +208,8 @@ TopTabAppData *topmenuProcessGetTabAppData(const TopmenuProcessBase *proc)
 	return NULL;
 }
 
-/* (0x8129A3E4 / 0x8129A46E) */
-void topmenuProcessResetAndCancel(TopmenuProcessBase *proc)
+/* (0x8129A3E4) */
+static __attribute__((noinline)) void topmenuProcessResetAndCancelImpl(TopmenuProcessBase *proc)
 {
 	if (proc->m_owner != NULL) {
 		TopTabAppData *appData = proc->m_owner->m_tabAppData;
@@ -232,6 +232,12 @@ void topmenuProcessResetAndCancel(TopmenuProcessBase *proc)
 		proc->m_spawnJob->Cancel();
 
 	topmenuProcessActivateLiveArea(proc);
+}
+
+/* (0x8129A46E) */
+void topmenuProcessResetAndCancel(TopmenuProcessBase *proc)
+{
+	topmenuProcessResetAndCancelImpl(proc);
 }
 
 /* (0x8129A476) */

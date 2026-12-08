@@ -261,6 +261,36 @@ static const CarrierSmsTemplate kCarrierSmsTemplates[6] = {
 } /* namespace */
 
 /* TelSmsMessageId (0x813E5594..0x813E55FB) */
+TelSmsMessageId::TelSmsMessageId()
+	: m_id(0)
+{
+}
+
+TelSmsMessageId::TelSmsMessageId(SceUInt64 id)
+	: m_id(id)
+{
+}
+
+TelSmsMessageId::TelSmsMessageId(const TelSmsMessageId &src)
+	: m_id(src.m_id)
+{
+}
+
+SceUInt64 TelSmsMessageId::GetValue() const
+{
+	return m_id;
+}
+
+void TelSmsMessageId::SetValue(SceUInt64 id)
+{
+	m_id = id;
+}
+
+bool TelSmsMessageId::IsValid() const
+{
+	return m_id != 0;
+}
+
 paf::common::SharedPtr<TelObject> TelSmsMessageId::Clone() const
 {
 	return paf::common::SharedPtr<TelObject>(new TelSmsMessageId(m_id));
@@ -322,12 +352,27 @@ bool TelSmsPeerInfo::IsValid() const
 	return !m_address.IsEmpty();
 }
 
+int TelSmsPeerInfo::GetStatus() const
+{
+	return m_status;
+}
+
+void TelSmsPeerInfo::SetStatus(const int &status)
+{
+	m_status = status;
+}
+
+void TelSmsPeerInfo::SetDeliveryResult(const int &result)
+{
+	m_deliveryResult = result;
+}
+
 /* TelSmsMessage (0x813E4D3C..0x813E5173) */
 TelSmsMessage::TelSmsMessage()
 	: m_messageKind(1), m_messageType(1), m_protocolId(0),
 	  m_referenceNumber(0), m_codingScheme(1), m_body(L"")
 {
-	m_peers.reserve(10);
+	m_peers.GetItems().reserve(10);
 }
 
 TelSmsMessage::TelSmsMessage(const TelSmsMessage &src)
@@ -348,7 +393,7 @@ void TelSmsMessage::SetReceivedData(const TelSmsMessageId &msgId, const TelSmsPe
 				    const paf::wstring &body, const TelDateTime &historyTime)
 {
 	m_messageId = msgId;
-	m_peers.push_back(peer);
+	m_peers.GetItems().push_back(peer);
 	m_body = body;
 	m_historyTime = historyTime;
 }
@@ -356,20 +401,32 @@ void TelSmsMessage::SetReceivedData(const TelSmsMessageId &msgId, const TelSmsPe
 /* 0x813E4F62 */
 void TelSmsMessage::SetSinglePeer(const TelSmsPeerInfo &peer)
 {
-	m_peers.clear();
-	m_peers.push_back(peer);
+	m_peers.GetItems().clear();
+	m_peers.GetItems().push_back(peer);
 }
 
 /* 0x813E4FEC */
 const TelSmsPeerInfo &TelSmsMessage::GetFirstPeer() const
 {
-	return m_peers[0];
+	return m_peers.GetItems()[0];
 }
 
 /* 0x813E4FFC */
 void TelSmsMessage::SetPeers(const paf::vector<TelSmsPeerInfo> &peers)
 {
-	m_peers = peers;
+	m_peers.GetItems() = peers;
+}
+
+/* 0x813E506A */
+const paf::vector<TelSmsPeerInfo> &TelSmsMessage::GetPeers() const
+{
+	return m_peers.GetItems();
+}
+
+/* 0x813E506E */
+void TelSmsMessage::SetBody(const paf::wstring &body)
+{
+	m_body = body;
 }
 
 /* 0x813E5078 */
@@ -380,6 +437,24 @@ paf::wstring TelSmsMessage::FormatDisplayBody() const
 	return helper.FormatCarrierMessage(m_body, &isActivation);
 }
 
+/* 0x813E50C0 */
+void TelSmsMessage::SetHistoryTime(const TelDateTime &dt)
+{
+	m_historyTime = dt;
+}
+
+/* 0x813E50DC */
+void TelSmsMessage::SetDeliverTime(const TelDateTime &dt)
+{
+	m_deliverTime = dt;
+}
+
+/* 0x813E50F6 */
+TelDateTime TelSmsMessage::GetDeliverTime() const
+{
+	return m_deliverTime;
+}
+
 /* 0x813E511C */
 bool TelSmsMessage::NeedsUcs2Encoding() const
 {
@@ -388,19 +463,40 @@ bool TelSmsMessage::NeedsUcs2Encoding() const
 	return TelSmsMessageHelper::RequiresUcs2Default(m_body);
 }
 
+/* 0x813E5130 */
+bool TelSmsMessage::IsConcatenated() const
+{
+	return m_messageType == 2;
+}
+
 /* 0x813E513C */
 bool TelSmsMessage::IsValid() const
 {
-	if (m_peers.size() == 0)
+	if (m_peers.GetItems().size() == 0)
 		return false;
-	for (SceSize idx = 0; idx < m_peers.size(); ++idx) {
-		if (!m_peers[idx].IsValid())
+	for (SceSize idx = 0; idx < m_peers.GetItems().size(); ++idx) {
+		if (!m_peers.GetItems()[idx].IsValid())
 			return false;
 	}
 	return true;
 }
 
+/* 0x813E5164 */
+void TelSmsMessage::SetConcatenated(bool concat)
+{
+	m_messageType = concat ? 2 : 1;
+}
+
 /* TelSmsMessageBuilder (0x813E5514..0x813E5593) */
+TelSmsMessageBuilder::TelSmsMessageBuilder(TelSmsMessage *target)
+	: m_target(target)
+{
+}
+
+TelSmsMessageBuilder::~TelSmsMessageBuilder()
+{
+}
+
 void TelSmsMessageBuilder::SetDirectionOutgoing(bool outgoing)
 {
 	if (m_target != NULL)
@@ -413,11 +509,32 @@ void TelSmsMessageBuilder::SetConcatenated(bool concat)
 		m_target->SetConcatenated(concat);
 }
 
+void TelSmsMessageBuilder::SetProtocolId(int protocolId)
+{
+	if (m_target != NULL)
+		m_target->SetProtocolId(protocolId);
+}
+
+void TelSmsMessageBuilder::SetReferenceNumber(int refNum)
+{
+	if (m_target != NULL)
+		m_target->SetReferenceNumber(refNum);
+}
+
+void TelSmsMessageBuilder::SetCodingScheme(int codingScheme)
+{
+	if (m_target != NULL)
+		m_target->SetCodingScheme(codingScheme);
+}
+
 void TelSmsMessageBuilder::MarkComplete()
 {
 }
 
 /* TelSmsMessageHelper (0x813E5174..0x813E5CBB) */
+TelSmsMessageHelper::~TelSmsMessageHelper()
+{
+}
 /* 0x813E5198 */
 void TelSmsMessageHelper::SplitWString(const paf::wstring &input,
 				       paf::vector<paf::wstring> *outTokens,

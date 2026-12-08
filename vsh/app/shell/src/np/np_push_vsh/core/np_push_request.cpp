@@ -10,20 +10,6 @@ namespace sce {
 namespace Np {
 namespace Push {
 
-static void RequestRefDestroy(NpPushRefCounted *base)
-{
-	Request *req = static_cast<Request *>(base);
-	req->~Request();
-	SceNpCommonPs4_6B428829(GetAllocator(), req);
-}
-
-static const void *const kRequestVtable[] = {
-	NULL,
-	NULL,
-	reinterpret_cast<const void *>(RequestRefDestroy),
-	reinterpret_cast<const void *>(RequestRefDestroy)
-};
-
 struct RequestTimeoutTarget {
 	const void *const *vtable;
 	Request *owner;
@@ -86,7 +72,6 @@ inline __attribute__((always_inline)) Request::Request(RequestType requestType, 
 	  m_userContext(userContext)
 {
 	SceNpCommonPs4_108738F2(this);
-	vtable = &kRequestVtable[2];
 	SceNpCommonPs4_4266D870(&m_mutex);
 	SceNpCommonPs4_8AA7E995(&m_mutex, "SceNpPushRequest", 1);
 	SceNpCommonPs4_1CC3A645(&m_timeoutJob, GetCalloutContext());
@@ -168,13 +153,19 @@ int Request::Start(Session *session, NpPushHandle *cancelHandle)
 	return 0;
 }
 
+/* 0x813B58F8 */
+__attribute__((noinline)) void Request::UnlinkFromSession(void)
+{
+	m_sendPacket.Reset();
+}
+
 /* 0x813B5B32 */
 void Request::AbortAndUnlink(void)
 {
 	ScopedLock lock(&m_mutex);
 	SceNpCommonPs4_7A30E24E(&m_timeoutJob);
+	UnlinkFromSession();
 	m_handler = NULL;
-	m_sendPacket.Reset();
 	m_state = REQUEST_STATE_FINISHED;
 }
 
@@ -184,10 +175,12 @@ void Request::UnlinkIfFinished(RefPtr<Request> *outSelf)
 	if (outSelf == NULL)
 		return;
 	ScopedLock lock(&m_mutex);
-	if (m_state == REQUEST_STATE_FINISHED)
+	if (m_state == REQUEST_STATE_FINISHED) {
+		UnlinkFromSession();
 		*outSelf = RefPtr<Request>(this);
-	else
+	} else {
 		outSelf->Reset();
+	}
 }
 
 /* 0x813B6032 */
@@ -300,12 +293,6 @@ int Request::SetResultError(int errorCode, SceUInt32 retryIntervalSec)
 
 	ScopedLock lock(&m_mutex);
 	return SetResultErrorImpl(errorCode, retryIntervalSec);
-}
-
-void Request::NotifyFinished(void)
-{
-	if (m_handler != NULL)
-		m_handler->OnRequestFinished(this);
 }
 
 } /* namespace Push */

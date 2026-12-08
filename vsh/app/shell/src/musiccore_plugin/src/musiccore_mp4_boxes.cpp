@@ -621,11 +621,6 @@ Mp4DecoderConfigReader::Mp4DecoderConfigReader(Mp4CachedIo *io, int streamIdx)
 {
 }
 
-/* 0x812003C4 / 0x812003E0 */
-Mp4DecoderConfigReader::~Mp4DecoderConfigReader()
-{
-}
-
 /* 0x81200400 */
 int Mp4DecoderConfigReader::read(uint32_t fileOffset, uint32_t availSize,
                                  Mp4DecoderConfigDescriptor *outDesc, uint32_t *outErr)
@@ -759,12 +754,6 @@ Mp4SampleEntryBox::Mp4SampleEntryBox(const char *fourcc)
 {
 }
 
-/* 0x81201220 / 0x8120123C */
-Mp4SampleEntryBox::~Mp4SampleEntryBox()
-{
-}
-
-
 /* 0x8120125C */
 Mp4SampleEntryReader::Mp4SampleEntryReader(Mp4CachedIo *io, int streamIdx)
     : Mp4BoxReaderBase(io, streamIdx)
@@ -888,16 +877,35 @@ int Mp4AudioSampleEntryReader::read(const Mp4BoxBase *parentBox, uint16_t occurr
 
 /* ===== Container Boxes: dinf, esds, mdia, minf, moov, stbl, trak ===== */
 
+Mp4DinfBox::Mp4DinfBox() : Mp4ContainerBox("dinf") {}
+Mp4DinfBox::~Mp4DinfBox() {}
+Mp4DinfBoxReader::Mp4DinfBoxReader(Mp4CachedIo *io, int streamIdx) : Mp4ContainerReader(io, streamIdx) {}
+Mp4DinfBoxReader::~Mp4DinfBoxReader() {}
 
-Mp4ContainerBox::~Mp4ContainerBox() {}
+Mp4MdiaBox::Mp4MdiaBox() : Mp4ContainerBox("mdia") {}
+Mp4MdiaBox::~Mp4MdiaBox() {}
+Mp4MdiaBoxReader::Mp4MdiaBoxReader(Mp4CachedIo *io, int streamIdx) : Mp4ContainerReader(io, streamIdx) {}
+Mp4MdiaBoxReader::~Mp4MdiaBoxReader() {}
 
+Mp4MinfBox::Mp4MinfBox() : Mp4ContainerBox("minf") {}
+Mp4MinfBox::~Mp4MinfBox() {}
+Mp4MinfBoxReader::Mp4MinfBoxReader(Mp4CachedIo *io, int streamIdx) : Mp4ContainerReader(io, streamIdx) {}
+Mp4MinfBoxReader::~Mp4MinfBoxReader() {}
 
-Mp4ContainerReader::Mp4ContainerReader(Mp4CachedIo *io, int streamIdx)
-    : Mp4BoxReaderBase(io, streamIdx)
-{
-}
+Mp4MoovBox::Mp4MoovBox() : Mp4ContainerBox("moov") {}
+Mp4MoovBox::~Mp4MoovBox() {}
+Mp4MoovBoxReader::Mp4MoovBoxReader(Mp4CachedIo *io, int streamIdx) : Mp4ContainerReader(io, streamIdx) {}
+Mp4MoovBoxReader::~Mp4MoovBoxReader() {}
 
-Mp4ContainerReader::~Mp4ContainerReader() {}
+Mp4StblBox::Mp4StblBox() : Mp4ContainerBox("stbl") {}
+Mp4StblBox::~Mp4StblBox() {}
+Mp4StblBoxReader::Mp4StblBoxReader(Mp4CachedIo *io, int streamIdx) : Mp4ContainerReader(io, streamIdx) {}
+Mp4StblBoxReader::~Mp4StblBoxReader() {}
+
+Mp4TrakBox::Mp4TrakBox() : Mp4ContainerBox("trak") {}
+Mp4TrakBox::~Mp4TrakBox() {}
+Mp4TrakBoxReader::Mp4TrakBoxReader(Mp4CachedIo *io, int streamIdx) : Mp4ContainerReader(io, streamIdx) {}
+Mp4TrakBoxReader::~Mp4TrakBoxReader() {}
 
 /* 0x81200654 (dinf/mdia/minf/stbl) */
 int Mp4ContainerReader::readChildContainer(const Mp4BoxBase *parentBox, Mp4ContainerBox *outBox, uint32_t *outErr)
@@ -934,7 +942,7 @@ uint16_t Mp4ContainerReader::countTracks(const Mp4BoxBase *moovBox, uint32_t *ou
         *outErr = MP4_ERR_BAD_PARENT;
         return 0;
     }
-    Mp4ContainerBox trakProto("trak");
+    Mp4TrakBox trakProto;
     return countChildBoxes(moovBox, &trakProto, outErr);
 }
 
@@ -961,9 +969,6 @@ Mp4EsdsBox::Mp4EsdsBox()
     , m_descriptorOffset(0)
 {
 }
-
-Mp4EsdsBox::~Mp4EsdsBox() {}
-
 
 Mp4EsdsBoxReader::Mp4EsdsBoxReader(Mp4CachedIo *io, int streamIdx)
     : Mp4FullBoxReader(io, streamIdx)
@@ -1247,8 +1252,17 @@ int Mp4TkhdBoxReader::read(const Mp4BoxBase *parentBox, Mp4TkhdBox *outBox, uint
 
 /* ===== stco, stsc, stsd, stsz, stts Boxes & Readers ===== */
 
+Mp4StcoBox::Mp4StcoBox() : Mp4TableBox("stco") {}
+Mp4StcoBox::~Mp4StcoBox() {}
 
-Mp4TableBox::~Mp4TableBox() {}
+Mp4StscBox::Mp4StscBox() : Mp4TableBox("stsc") {}
+Mp4StscBox::~Mp4StscBox() {}
+
+Mp4StsdBox::Mp4StsdBox() : Mp4TableBox("stsd") {}
+Mp4StsdBox::~Mp4StsdBox() {}
+
+Mp4SttsBox::Mp4SttsBox() : Mp4TableBox("stts") {}
+Mp4SttsBox::~Mp4SttsBox() {}
 
 
 Mp4StcoReader::Mp4StcoReader(Mp4CachedIo *io, int streamIdx)

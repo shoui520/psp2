@@ -1500,8 +1500,9 @@ public:
 	   0x8141A66C and 0x8141A5FC; names ours) */
 	inline void Show(uint8_t type, Timer *t, AnimCB cb_fin, float delay);
 	inline void Hide(uint8_t type, Timer *t, AnimCB cb_fin, float delay);
-	/* hidden over a timer of the time after the delay, or at once when both are 0 (out of line
-	   in Sony's callers, shell's 0x8141BF74; name ours) */
+	/* shown or hidden over a timer of the time after the delay, or at once when both are 0
+	   (out of line in Sony's callers, shell's 0x814355E0 and 0x8141BF74) */
+	inline void Show(float time, float delay);
 	inline void Hide(float time, float delay);
 
 	void SetHitBox(uint8_t mode, const math::v4 &size, const math::v4 &center)
@@ -1717,6 +1718,9 @@ public:
 	}
 
 	/* its color: the RGB of its bytes and its alpha (inline in Sony's callers; name ours) */
+#ifdef PAF_WIDGET_NOINLINE_GETCOLOR
+	__attribute__((noinline))
+#endif
 	math::v4 GetColor() const
 	{
 		uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(m_color)));
@@ -2429,6 +2433,14 @@ inline void paf::ui::Widget::Hide(uint8_t type, Timer *t, AnimCB cb_fin, float d
 	else
 		ScePafCommon_B48C9BDC(time, this, (common::transition::Type)type, false, true);
 	ScePafWidget_4588699E(this, t, 2, delay, cb_fin);
+}
+
+inline __attribute__((noinline)) void paf::ui::Widget::Show(float time, float delay)
+{
+	if (time > 0.0f || delay > 0.0f)
+		Show(0xff, new Timer(time), NULL, delay);
+	else
+		Show(0xff, NULL, NULL, 0.0f);
 }
 
 inline void paf::ui::Widget::Hide(float time, float delay)

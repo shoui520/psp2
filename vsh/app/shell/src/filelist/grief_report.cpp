@@ -57,7 +57,7 @@ int s_griefReportBytesWritten = 0;
 int s_griefReportState = GRIEF_REPORT_STATE_IDLE;
 
 /* 0x8135D95C */
-paf::string MountGriefReportWorkDir()
+__attribute__((noinline)) paf::string MountGriefReportWorkDir()
 {
 	sce_paf_memset(s_griefReportMountPoint, 0, sizeof(s_griefReportMountPoint));
 	int ret = sceAppMgrWorkDirMount(GRIEF_REPORT_WORKDIR_ID, s_griefReportMountPoint);

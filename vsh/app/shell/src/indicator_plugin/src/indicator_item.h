@@ -197,7 +197,7 @@ public:
 /*
  * The network's icon: the phone network's type, or the Wi-Fi's signal level the item polls
  * (indicator_wireless.cpp). It is told the network's events through the telephony listener's
- * callback, g_indicatorNetworkTypeCB.
+ * callback, g_indicatorNetworkTypeCallback.
  */
 class IndicatorWireless : public IndicatorItem {
 public:
@@ -262,7 +262,7 @@ struct TelephonyOperatorNames;
  */
 extern void (*g_indicatorSignalLevelCB)(int level, void *arg);
 extern void *g_indicatorSignalLevelArg;
-extern void (*g_indicatorNetworkTypeCB)(int type, void *arg);
+extern void (*g_indicatorNetworkTypeCallback)(int type, void *arg);
 extern void *g_indicatorNetworkTypeArg;
 extern void (*g_indicatorRoamingCB)(int roaming, void *arg);
 extern void *g_indicatorRoamingArg;
@@ -273,7 +273,7 @@ extern void *g_indicatorSimConditionArg;
 
 /* the telephony listener's general network type event: its value handed to the main thread
    (0x811685F8; PLACEHOLDER name) */
-void indicatorTelGeneralNetworkTypeCB(int event, int result, const int *value, int size);
+void indicatorTelGeneralNetworkTypeCallback(int event, int result, const int *value, int size);
 
 /* the plugin (indicator_interface.cpp) */
 extern paf::Plugin *g_indicatorPlugin;

@@ -14,19 +14,186 @@ extern int sceClibPrintf(const char *fmt, ...);
 }
 
 extern int shellStateWatcherOpenDialog(CommonGuiLayoutDialogParam *param, bool playSound, int level); /* 0x8124D61C */
+extern int shellStateWatcherOpenListDialog(CommonGuiListDialogParam *param, bool playSound, int level); /* 0x8124D654 */
 extern int shellStateWatcherCloseDialog(int dialogId);		/* 0x8124D69A */
+extern int mtpSwitchUsbMode(int usbMode);
+extern void mtpResetStorage(void);
 
 static int s_usbError1DlgId = -1;				/* 0x81544E20 */
 static int s_usbError2DlgId = -1;				/* 0x81544E24 */
 static int s_usbError3DlgId = -1;				/* 0x81544E28 */
 static int s_mtpBusyDlgId = -1;					/* 0x81544E2C */
 
+/* 0x81416A64 (TOOL): CMA installer CD-ROM mode dialog listener */
+class MtpUsbError3DialogListener : public CommonGuiDialogHandler {
+public:
+	explicit MtpUsbError3DialogListener(bool cdromActive) : m_cdromActive(cdromActive) {}
+	virtual ~MtpUsbError3DialogListener() {}
+	virtual void operator()(SceInt32 dialogId, SceInt32 button)
+	{
+		if (button == 0) {
+			if (m_cdromActive) {
+				mtpSwitchUsbMode(0);
+				m_cdromActive = false;
+			}
+			return;
+		}
+		if (button == 2) {
+			mtpSwitchUsbMode(0);
+			m_cdromActive = false;
+		} else {
+			sceClibPrintf("[MTP %s] Error %s(%u): Res: %d\n",
+				"DIALOG", "operator()", 60, button);
+		}
+		shellStateWatcherCloseDialog(dialogId);
+		if (s_usbError3DlgId == dialogId)
+			s_usbError3DlgId = -1;
+	}
+
+private:
+	bool m_cdromActive;
+};
+
+/* 0x81416AE4 (TOOL): USB connection troubleshooting steps listener */
+class MtpUsbError2DialogListener : public CommonGuiDialogHandler {
+public:
+	virtual ~MtpUsbError2DialogListener() {}
+	virtual void operator()(SceInt32 dialogId, SceInt32 button)
+	{
+		if (button == 0)
+			return;
+
+		if (button == 2) {
+			mtpResetStorage();
+		} else if (button == 12) {
+			paf::Framework *fw = paf::Framework::Instance();
+			if (fw != NULL) {
+				CommonGuiListDialogParam param(true);
+				param.type = 1;
+				param.items.resize(3);
+
+				const wchar_t *msg0 = fw->GetCommonString(paf::IDParam("", 0xBB8E69D5u));
+				if (msg0 != NULL)
+					param.items[0].text = msg0;
+				param.items[0].mark = false;
+
+				const wchar_t *msg1 = fw->GetCommonString(paf::IDParam("", 0x7D946C1Fu));
+				if (msg1 != NULL)
+					param.items[1].text = msg1;
+				param.items[1].mark = false;
+
+				const wchar_t *msg2 = fw->GetCommonString(paf::IDParam("", 0x306C5B4Au));
+				if (msg2 != NULL)
+					param.items[2].text = msg2;
+				param.items[2].text.append(L"\nhttp://cma.dl.playstation.net/cma/");
+				param.items[2].mark = false;
+
+				param.notifyClose = true;
+				param.handler = new MtpUsbError3DialogListener(true);
+				s_usbError3DlgId = shellStateWatcherOpenListDialog(&param, true, 1);
+				if (s_usbError3DlgId >= 0) {
+					paf::ui::Widget *btn = SceCommonGuiDialog_8947FC23(s_usbError3DlgId, 12);
+					if (btn != NULL) {
+						const wchar_t *btnLabel = fw->GetCommonString(paf::IDParam("", 0x9DCC19EBu));
+						btn->SetString(paf::wstring(btnLabel != NULL ? btnLabel : L""));
+					}
+				}
+				mtpSwitchUsbMode(1);
+			}
+		} else {
+			sceClibPrintf("[MTP %s] Error %s(%u): Res: %d\n",
+				"DIALOG", "operator()", 128, button);
+		}
+
+		shellStateWatcherCloseDialog(dialogId);
+		if (s_usbError2DlgId == dialogId)
+			s_usbError2DlgId = -1;
+	}
+};
+
+/* 0x81416EF8 (TOOL): USB error 1 dialog listener */
 class MtpUsbErrorDialogListener : public CommonGuiDialogHandler {
 public:
 	virtual ~MtpUsbErrorDialogListener() {}
 	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
-		(void)button;
+		paf::Framework *fw = paf::Framework::Instance();
+		if (fw == NULL) {
+			sceClibPrintf("[MTP %s] Error %s(%u): framework not found\n",
+				"DIALOG", "operator()", 139);
+			return;
+		}
+
+		switch (button) {
+		case 0:
+			return;
+		case 2:
+			mtpResetStorage();
+			break;
+		case 10: {
+			CommonGuiListDialogParam param(true);
+			param.type = 1;
+			param.items.resize(4);
+
+			const wchar_t *msg = fw->GetCommonString(paf::IDParam("", 0x2F0C3670u));
+			if (msg != NULL)
+				param.items[0].text = msg;
+			param.items[0].mark = false;
+
+			msg = fw->GetCommonString(paf::IDParam("", 0x54B013F8u));
+			if (msg != NULL)
+				param.items[1].text = msg;
+
+			msg = fw->GetCommonString(paf::IDParam("", 0xE027C6B3u));
+			if (msg != NULL)
+				param.items[2].text = msg;
+
+			msg = fw->GetCommonString(paf::IDParam("", 0x70B7CB99u));
+			if (msg != NULL)
+				param.items[3].text = msg;
+
+			param.notifyClose = true;
+			param.handler = new MtpUsbError2DialogListener();
+			s_usbError2DlgId = shellStateWatcherOpenListDialog(&param, true, 1);
+			break;
+		}
+		case 11: {
+			CommonGuiListDialogParam param(true);
+			param.type = 1;
+			param.items.resize(4);
+
+			const wchar_t *msg = fw->GetCommonString(paf::IDParam("", 0x2F0C3670u));
+			if (msg != NULL)
+				param.items[0].text = msg;
+			param.items[0].mark = false;
+
+			msg = fw->GetCommonString(paf::IDParam("", 0xEEE47B91u));
+			if (msg != NULL)
+				param.items[1].text = msg;
+			msg = fw->GetCommonString(paf::IDParam("", 0xE07E110Au));
+			if (msg != NULL)
+				param.items[1].buttonLabel = msg;
+			param.items[1].buttonValue = 12;
+
+			msg = fw->GetCommonString(paf::IDParam("", 0x970B3DDEu));
+			if (msg != NULL)
+				param.items[2].text = msg;
+
+			msg = fw->GetCommonString(paf::IDParam("", 0x70B7CB99u));
+			if (msg != NULL)
+				param.items[3].text = msg;
+
+			param.notifyClose = true;
+			param.handler = new MtpUsbError2DialogListener();
+			s_usbError2DlgId = shellStateWatcherOpenListDialog(&param, true, 1);
+			break;
+		}
+		default:
+			sceClibPrintf("[MTP %s] Error %s(%u): Res %x\n",
+				"DIALOG", "operator()", 182, button);
+			break;
+		}
+
 		shellStateWatcherCloseDialog(dialogId);
 		if (s_usbError1DlgId == dialogId)
 			s_usbError1DlgId = -1;

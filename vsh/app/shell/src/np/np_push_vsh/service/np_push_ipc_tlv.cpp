@@ -37,8 +37,8 @@ int WriteTlvHeader(SceUInt16 tlvType, SceUInt16 payloadLength, char *outBuffer,
 }
 
 /* 0x81403C1E: Read and validate network-order 16-bit TLV header */
-int ReadTlvHeader(SceUInt16 expectedType, SceUInt16 *outLength, const char *srcBuffer,
-		  SceSize bufferSize, SceSize *outConsumed)
+__attribute__((noinline)) int ReadTlvHeader(SceUInt16 expectedType, SceUInt16 *outLength,
+		  const char *srcBuffer, SceSize bufferSize, SceSize *outConsumed)
 {
 	if (bufferSize < NP_PUSH_IPC_TLV_HEADER_SIZE)
 		return SCE_NP_PUSH_ERROR_TLV_PARSE;

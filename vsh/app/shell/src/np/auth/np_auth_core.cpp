@@ -780,7 +780,7 @@ static int npAuthDestroyRequestInternal(int reqId, int fromWorkerThread)
 }
 
 /* 0x813252A8 */
-static inline __attribute__((always_inline)) int npAuthSetCredentialsInternal(NpAuthRequest *req, const char *loginId,
+static __attribute__((noinline)) int npAuthSetCredentialsInternal(NpAuthRequest *req, const char *loginId,
 					const char *password)
 {
 	SceSize loginLen = (loginId != NULL) ? sceClibStrnlen(loginId, 0x7FFFFFFFU) : 0;

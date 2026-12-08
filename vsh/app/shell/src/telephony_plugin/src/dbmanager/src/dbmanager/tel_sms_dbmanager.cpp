@@ -16,6 +16,8 @@
 #include <dbutil/statement.h>
 #include "../../tel_sms_dbmanager.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelSmsAddress, paf::allocator<telephony::TelSmsAddress>)
+
 namespace telephony {
 
 namespace {
@@ -1259,7 +1261,8 @@ void TelSmsDbManager::ReadMessageList(dbutil::RefPtr<dbutil::Statement> *stateme
 		(*statement)->GetValue(0, &valMsgId);
 		(*statement)->GetValue(1, &valStatus);
 
-		TelSmsMessageId msgId((SceUInt64)valMsgId.data.integer);
+		TelSmsMessageId msgId;
+		msgId.SetValue((SceUInt64)valMsgId.data.integer);
 		TelSmsPeerInfo peer(emptyAddr, (int)valStatus.data.integer, false, 0, 4);
 		paf::common::String emptyStr;
 		TelDateTime emptyTime;
@@ -1417,13 +1420,29 @@ TelephonyResult TelSmsDbManager::GetConnection(dbutil::Connection **outConnectio
 	return TelephonyResult(TEL_OK);
 }
 
+/* 0x813F7DEA */
+__attribute__((noinline)) bool TelSmsFilter::IsEmpty() const
+{
+	return !m_outgoingOnly && !m_incomingOnly && !m_addresses.IsValid();
+}
+
+/* 0x813F7E14 */
+__attribute__((noinline)) void TelSmsFilter::SetAddresses(const paf::vector<TelSmsAddress> &addresses)
+{
+	paf::vector<TelSmsAddress> copy(addresses);
+	m_addresses.GetItems().swap(copy);
+}
+
 /* 0x813EBFE2 */
 TelephonyResult TelSmsDbManager::BuildFilterQueries(const TelSmsFilter &filter,
 						    paf::string *outCountSql,
 						    paf::string *outSelectSql)
 {
 	paf::string whereClause("");
-	if (filter.IsOutgoingOnly()) {
+	if (filter.IsEmpty()) {
+		if (!filter.IsAllMessages())
+			return TelephonyResult(TEL_ERR_NOT_FOUND);
+	} else if (filter.IsOutgoingOnly()) {
 		whereClause = "WHERE SmsMessageTbl.MessageType = 1";
 	} else if (filter.IsIncomingOnly()) {
 		whereClause = "WHERE SmsMessageTbl.MessageType = 2";
@@ -1509,7 +1528,8 @@ TelephonyResult TelSmsDbManager::LoadFilterPeers(TelSmsFilter *filter)
 	} while (stmt->Step(1) == 0);
 
 	stmt->Finalize();
-	filter->SetAddresses(peerAddresses);
+	TelObjectList<TelSmsAddress> peerList(peerAddresses);
+	filter->SetAddresses(peerList.GetItems());
 	return TelephonyResult(TEL_OK);
 }
 

@@ -24,11 +24,11 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the page's template and its widget in it */
+/* the page's template and its widget in it */
 #define APPLAUNCHER_FOLDER_PAGE_TEMPLATE	0x795B9E68
 #define APPLAUNCHER_FOLDER_PAGE		0xC691233F
 
-/* PLACEHOLDER: the timer the closed page is deleted on, its time, and the time a deleted
+/* the timer the closed page is deleted on, its time, and the time a deleted
    page's widget is destroyed after */
 #define APPLAUNCHER_FOLDER_PAGE_TIMER	0x0100FF00
 #define APPLAUNCHER_FOLDER_PAGE_CLOSE_TIME	325.0f
@@ -37,7 +37,7 @@ using namespace paf;
 /* the folder's icon's size on the page: the page stands at it before it opens */
 #define APPLAUNCHER_FOLDER_PAGE_ICON_SCALE	0.16586539f
 
-/* PLACEHOLDER: the page open (0x81544280) */
+/* the page open (0x81544280) */
 ApplauncherFolderPage *g_applauncherFolderPage;
 
 /* where each slot's icon stands on the page, before the home's scale (0x81555328) */

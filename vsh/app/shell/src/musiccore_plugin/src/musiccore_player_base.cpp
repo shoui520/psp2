@@ -68,6 +68,10 @@ struct SeekCmdPayload {
 
 extern void computePlaybackRange(int repeatMode, int shuffleMode, int step, int totalTracks,
                                  int speedMode, int *outPrev, int *outNext, int *outCur);
+extern unsigned int resolvePlaybackRange(unsigned int reqStart, unsigned int reqEnd,
+                                         unsigned int reqPos, unsigned int durationMs,
+                                         int playSpeed, unsigned int *ioStart,
+                                         unsigned int *ioEnd, unsigned int *ioPos);
 extern int factoryDestroyWorkBuf(void *factory, void *workBuf);
 
 static unsigned char g_playlistDbIdBuf[1028];
@@ -736,11 +740,18 @@ int BasePlayer::applyOfflineSeek(const int *seekParams, unsigned char *flags)
 
     if (seekParams[0] == -1) {
         if (seekParams[4] != -2) {
-            computePlaybackRange(m_offlineState.seekMode, m_offlineState.speedMode,
-                                 seekParams[4], m_offlineState.durationMs,
+            unsigned int curTrack = (unsigned int)m_offlineState.currentTrackNum;
+            unsigned int totTracks = (unsigned int)m_offlineState.totalTracks;
+            unsigned int posMs = (unsigned int)m_offlineState.positionMs;
+            resolvePlaybackRange((unsigned int)m_offlineState.seekMode,
+                                 (unsigned int)m_offlineState.speedMode,
+                                 (unsigned int)seekParams[4],
+                                 (unsigned int)m_offlineState.durationMs,
                                  m_offlineState.volumeMode,
-                                 &m_offlineState.currentTrackNum, &m_offlineState.totalTracks,
-                                 &m_offlineState.positionMs);
+                                 &curTrack, &totTracks, &posMs);
+            m_offlineState.currentTrackNum = (int)curTrack;
+            m_offlineState.totalTracks = (int)totTracks;
+            m_offlineState.positionMs = (int)posMs;
         }
         *flags |= 0x10u;
         return 0;

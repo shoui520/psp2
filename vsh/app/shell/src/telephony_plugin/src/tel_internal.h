@@ -140,11 +140,27 @@ public:
 		SetCategory(4);
 	}
 	virtual ~TelSmsMessageIdListEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(new TelSmsMessageIdListEvent(*this));
+	}
+	virtual bool IsValid() const
+	{
+		return TelEventInfo::IsValid() && m_messageIds.IsValid();
+	}
+	virtual void SetData(const TelObjectList<TelSmsMessageId> &ids)
+	{
+		m_messageIds.GetItems() = ids.GetItems();
+	}
+	virtual void GetData(TelObjectList<TelSmsMessageId> *outIds) const
+	{
+		outIds->GetItems() = m_messageIds.GetItems();
+	}
 
-	const paf::vector<TelSmsMessageId> &GetMessageIds() const { return m_messageIds; }
+	const paf::vector<TelSmsMessageId> &GetMessageIds() const { return m_messageIds.GetItems(); }
 
 private:
-	paf::vector<TelSmsMessageId> m_messageIds;
+	TelObjectList<TelSmsMessageId> m_messageIds;
 };
 
 /* ------------------------------------------------------------------
@@ -438,13 +454,17 @@ private:
 };
 
 /* Base mediator contract shared by full and mini SMS mediators */
-class TelSmsLogicMediatorBase : public TelObservable,
+class TelSmsLogicMediatorBase : public TelSmsObservable,
 				public TelObserver,
 				public TelSmsLogicObserverInterface,
 				public TelSmsLogicApiInterface {
 public:
+	TelSmsLogicMediatorBase()
+		: TelSmsObservable()
+	{
+	}
 	explicit TelSmsLogicMediatorBase(const char *mutexName)
-		: TelObservable(mutexName)
+		: TelSmsObservable(mutexName)
 	{
 	}
 	virtual ~TelSmsLogicMediatorBase() = 0;

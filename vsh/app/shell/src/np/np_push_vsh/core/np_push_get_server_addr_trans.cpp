@@ -79,41 +79,73 @@ inline __attribute__((always_inline)) void ServerAddr::Clear(void)
  * Streaming JSON Observer for ServerAddr Response
  * ============================================================================ */
 
-struct ServerAddrResponseParser {
-	NpPushJsonParser parser;
-	const void *const *observerVtable;
+class ServerAddrJsonObserver {
+public:
+	virtual int OnArrayStart(void) { return 0; }
+	virtual int OnArrayEnd(void) { return 0; }
+	virtual int OnObjectStart(void) { return 0; }
+	virtual int OnObjectValue(int depth, int nodeIndex, const char *name,
+				  int valueType, const char *value) = 0;
+	virtual int OnObjectEnd(void) { return 0; }
+	virtual int OnArrayValue(void) { return 0; }
+	virtual int OnError(void) { return 0; }
+};
+
+struct ServerAddrParserBase {
+	NpPushAllocator *allocator;
+	unsigned char lexerBytes[1856];
+	char *buffer;
+	SceSize bufferSize;
+	const void *const *const *handler;
+
+	virtual ~ServerAddrParserBase() {}
+};
+
+struct ServerAddrResponseParser : public ServerAddrParserBase, public ServerAddrJsonObserver {
 	ServerAddr *outServerAddr;
 	bool hasFqdn;
 	bool hasErrorCode;
 	SceInt32 serverErrorCode;
 	bool hasRetryInterval;
 	SceUInt32 retryIntervalSec;
+
+	ServerAddrResponseParser()
+		: outServerAddr(NULL),
+		  hasFqdn(false),
+		  hasErrorCode(false),
+		  serverErrorCode(0),
+		  hasRetryInterval(false),
+		  retryIntervalSec(0)
+	{
+		allocator = NULL;
+		sceClibMemset(lexerBytes, 0, sizeof(lexerBytes));
+		buffer = NULL;
+		bufferSize = 0;
+		handler = NULL;
+	}
+
+	virtual ~ServerAddrResponseParser()
+	{
+		SceNpCommonPs4_0A3AA2EF(reinterpret_cast<NpPushJsonParser *>(this));
+	}
+
+	virtual int OnObjectValue(int depth, int nodeIndex, const char *name,
+				  int valueType, const char *value);
 };
 
-static int ServerAddrObserverNoOp(void)
+int ServerAddrResponseParser::OnObjectValue(int depth, int nodeIndex, const char *name,
+					    int valueType, const char *value)
 {
-	return 0;
-}
-
-static int ServerAddrObserverOnObjectValue(const void *const *const *observerSelf,
-					   int depth, int nodeIndex, const char *name,
-					   int valueType, const char *value)
-{
-	const SceSize observerOffset = offsetof(ServerAddrResponseParser, observerVtable);
-	const unsigned char *rawObserver = reinterpret_cast<const unsigned char *>(observerSelf);
-	ServerAddrResponseParser *self = reinterpret_cast<ServerAddrResponseParser *>(
-		const_cast<unsigned char *>(rawObserver - observerOffset));
-
 	if (depth == 1 && nodeIndex == 0) {
 		NP_PUSH_ASSERT(sceClibStrncmp(name, "fqdn", sizeof("fqdn")) == 0,
 			       "onObjectValue", "core\\np_push_get_server_addr_trans.cpp", 118,
 			       "sceClibStrncmp((name), (\"fqdn\"), (sizeof(\"fqdn\")))==0");
 		if (value == NULL || valueType != NP_PUSH_LEXER_TOKEN_STRING)
 			return SCE_NP_PUSH_ERROR_JSON_PARSE;
-		int ret = self->outServerAddr->SetFqdn(value);
+		int ret = outServerAddr->SetFqdn(value);
 		if (ret < 0)
 			return ret;
-		self->hasFqdn = true;
+		hasFqdn = true;
 		return 0;
 	}
 
@@ -126,8 +158,8 @@ static int ServerAddrObserverOnObjectValue(const void *const *const *observerSel
 		SceInt32 parsedCode = 0;
 		if (SceNpCommonPs4_3AE5ABF3(value, &parsedCode, 10, NULL) < 0)
 			return SCE_NP_PUSH_ERROR_JSON_PARSE;
-		self->serverErrorCode = parsedCode;
-		self->hasErrorCode = true;
+		serverErrorCode = parsedCode;
+		hasErrorCode = true;
 		return 0;
 	}
 
@@ -140,23 +172,13 @@ static int ServerAddrObserverOnObjectValue(const void *const *const *observerSel
 		SceUInt32 parsedInterval = 0;
 		if (SceNpCommonPs4_D5B30475(value, &parsedInterval, 10, NULL) < 0)
 			return SCE_NP_PUSH_ERROR_JSON_PARSE;
-		self->retryIntervalSec = parsedInterval;
-		self->hasRetryInterval = true;
+		retryIntervalSec = parsedInterval;
+		hasRetryInterval = true;
 		return 0;
 	}
 
 	return 0;
 }
-
-static const void *const kServerAddrObserverVtable[] = {
-	reinterpret_cast<const void *>(ServerAddrObserverNoOp),
-	reinterpret_cast<const void *>(ServerAddrObserverNoOp),
-	reinterpret_cast<const void *>(ServerAddrObserverNoOp),
-	reinterpret_cast<const void *>(ServerAddrObserverOnObjectValue),
-	reinterpret_cast<const void *>(ServerAddrObserverNoOp),
-	reinterpret_cast<const void *>(ServerAddrObserverNoOp),
-	reinterpret_cast<const void *>(ServerAddrObserverNoOp)
-};
 
 /* ============================================================================
  * GetServerAddrTrans (0x813B6310..0x813B6927)
@@ -209,23 +231,23 @@ int GetServerAddrTrans::ReceiveAndParseResponse(NpPushHandle *cancelHandle,
 		return ret;
 	}
 
-	ServerAddrResponseParser *respParser = static_cast<ServerAddrResponseParser *>(
-		SceNpCommonPs4_0C922423(sizeof(ServerAddrResponseParser), m_allocator));
-	if (respParser == NULL) {
+	void *rawParser = SceNpCommonPs4_0C922423(sizeof(ServerAddrResponseParser), m_allocator);
+	if (rawParser == NULL) {
 		if (outRetryIntervalSec != NULL)
 			*outRetryIntervalSec = NP_PUSH_DEFAULT_RETRY_INTERVAL_SEC;
 		SceNpCommonPs4_6B428829(m_allocator, chunkBuf);
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 	}
 
-	sceClibMemset(respParser, 0, sizeof(*respParser));
-	SceNpCommonPs4_4F720AFD(&respParser->parser, m_allocator);
-	respParser->observerVtable = kServerAddrObserverVtable;
+	ServerAddrResponseParser *respParser = new (rawParser) ServerAddrResponseParser();
+	NpPushJsonParser *jsonParser = reinterpret_cast<NpPushJsonParser *>(respParser);
+	SceNpCommonPs4_4F720AFD(jsonParser, m_allocator);
 	respParser->outServerAddr = outServerAddr;
 
-	ret = SceNpCommonPs4_89322005(&respParser->parser,
+	ServerAddrJsonObserver *observer = respParser;
+	ret = SceNpCommonPs4_89322005(jsonParser,
 				      const_cast<NpPushJsonLexerConfig *>(&kServerAddrParseConfig),
-				      &respParser->observerVtable);
+				      reinterpret_cast<const void *const *const *>(observer));
 
 	while (ret >= 0) {
 		SceSize received = 0;
@@ -233,7 +255,7 @@ int GetServerAddrTrans::ReceiveAndParseResponse(NpPushHandle *cancelHandle,
 					      chunkBuf, 1024, &received);
 		if (ret < 0)
 			break;
-		ret = SceNpCommonPs4_FE98E2A7(&respParser->parser, chunkBuf,
+		ret = SceNpCommonPs4_FE98E2A7(jsonParser, chunkBuf,
 					      static_cast<int>(received));
 		if (ret < 0)
 			break;
@@ -258,7 +280,7 @@ int GetServerAddrTrans::ReceiveAndParseResponse(NpPushHandle *cancelHandle,
 		}
 	}
 
-	SceNpCommonPs4_0A3AA2EF(&respParser->parser);
+	respParser->~ServerAddrResponseParser();
 	SceNpCommonPs4_6B428829(m_allocator, respParser);
 	SceNpCommonPs4_6B428829(m_allocator, chunkBuf);
 	return ret;
@@ -280,7 +302,8 @@ int GetServerAddrTrans::Execute(NpPushHandle *cancelHandle, NpPushHttpContext *h
 		return ret;
 
 	char pathBuf[64];
-	if (protoVer.majorVersion == 1 && protoVer.minorVersion == 0) {
+	ProtocolVersion ver10(0x00010000U, 0);
+	if (protoVer.Equals(ver10)) {
 		sceClibSnprintf(pathBuf, sizeof(pathBuf), "/np/serveraddr");
 	} else {
 		sceClibSnprintf(pathBuf, sizeof(pathBuf), "/np/serveraddr?version=%u.%u",
@@ -325,59 +348,7 @@ int GetServerAddrTrans::Execute(NpPushHandle *cancelHandle, NpPushHttpContext *h
 	if (ret < 0)
 		return ret;
 
-	SceInt32 statusCode = 0;
-	ret = SceNpCommonPs4_6B6E813E(&m_npTrans.httpTrans, cancelHandle, &statusCode);
-	if (ret < 0)
-		return ret;
-
-	ServerAddrResponseParser *respParser = static_cast<ServerAddrResponseParser *>(
-		SceNpCommonPs4_AA980113(m_allocator, sizeof(ServerAddrResponseParser)));
-	if (respParser == NULL)
-		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
-
-	sceClibMemset(respParser, 0, sizeof(*respParser));
-	SceNpCommonPs4_4F720AFD(&respParser->parser, m_allocator);
-	respParser->observerVtable = kServerAddrObserverVtable;
-	respParser->outServerAddr = outServerAddr;
-
-	ret = SceNpCommonPs4_89322005(&respParser->parser,
-				      const_cast<NpPushJsonLexerConfig *>(&kServerAddrParseConfig),
-				      &respParser->observerVtable);
-
-	char chunkBuf[1024];
-	while (ret >= 0) {
-		SceSize received = 0;
-		ret = SceNpCommonPs4_C80B0275(&m_npTrans.httpTrans, cancelHandle,
-					      chunkBuf, sizeof(chunkBuf), &received);
-		if (ret < 0)
-			break;
-		if (received == 0)
-			break;
-		ret = SceNpCommonPs4_FE98E2A7(&respParser->parser, chunkBuf,
-					      static_cast<int>(received));
-	}
-
-	if (ret >= 0) {
-		if (statusCode == 200) {
-			if (!respParser->hasFqdn)
-				ret = SCE_NP_COMMON_PS4_ERROR_JSON_MISSING_KEY;
-		} else {
-			if (respParser->hasRetryInterval && outRetryIntervalSec != NULL)
-				*outRetryIntervalSec = respParser->retryIntervalSec;
-			if (respParser->hasErrorCode) {
-				SceNpCommonPs4_6DA866D5(0, respParser->serverErrorCode);
-				ret = SCE_NP_PUSH_ERROR_SERVER_RESPONSE;
-			} else if (statusCode == 503) {
-				ret = SCE_NP_PUSH_ERROR_SERVICE_UNAVAILABLE;
-			} else {
-				ret = SCE_NP_PUSH_ERROR_SERVER_RESPONSE;
-			}
-		}
-	}
-
-	SceNpCommonPs4_0A3AA2EF(&respParser->parser);
-	SceNpCommonPs4_6B428829(m_allocator, respParser);
-	return ret;
+	return ReceiveAndParseResponse(cancelHandle, outServerAddr, outRetryIntervalSec);
 }
 
 } /* namespace Push */

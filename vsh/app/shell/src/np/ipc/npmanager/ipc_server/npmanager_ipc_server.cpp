@@ -35,6 +35,16 @@ extern int sceRegMgrGetKeyStr(const char *category, const char *name,
 #define UNIX_EPOCH_RTC_TICKS		62135596800000000ULL
 #define TICKS_PER_MILLISECOND		1000ULL
 
+class TrophyLwMutex {
+public:
+	TrophyLwMutex();
+	~TrophyLwMutex();
+private:
+	SceKernelLwMutexWork m_work;
+};
+
+static TrophyLwMutex s_npManagerIpcLwMutex;
+
 enum NpManagerRequestType {
 	NP_MGR_REQ_ACCOUNT	= 1,
 	NP_MGR_REQ_PROFILE	= 2,
@@ -1721,6 +1731,64 @@ static SceUInt32 desFeistelRound(SceUInt32 evenHalf, SceUInt32 oddHalf)
 	return (lowMix & 0x8E531D65u) + (highMix & 0x71ACE29Au);
 }
 
+/* 0x8143BA30 (TOOL): DES weak-key check */
+static const SceUInt32 s_desWeakKeys[8] = {
+	0x01010101u, 0x1F1F1F1Fu, 0xE0E0E0E0u, 0xFEFEFEFEu,
+	0x011F011Fu, 0x1F011F01u, 0x01E001E0u, 0xE001E001u
+};
+
+int shellDesIsWeakKey(SceUInt64 key)
+{
+	SceUInt32 lo = static_cast<SceUInt32>(key & 0xFFFFu);
+	SceUInt32 hi = static_cast<SceUInt32>((key >> 32) & 0xFFFFu);
+	SceUInt64 expected = (static_cast<SceUInt64>(hi * 65537u) << 32) +
+			     static_cast<SceUInt64>(lo * 65537u);
+	if (key != expected)
+		return 0;
+
+	SceUInt32 folded = lo + (hi << 16);
+	if (static_cast<SceInt32>(folded) < static_cast<SceInt32>(~folded))
+		folded = ~folded;
+	for (int idx = 0; idx < 8; ++idx) {
+		if (s_desWeakKeys[idx] == folded)
+			return 1;
+	}
+	return 0;
+}
+
+/* 0x8143BCEA (TOOL): DES odd-parity fixer */
+SceUInt64 shellDesSetKeyParity(SceUInt64 key)
+{
+	SceUInt32 lo = static_cast<SceUInt32>(key);
+	SceUInt32 hi = static_cast<SceUInt32>(key >> 32);
+	SceUInt32 outLo = 0;
+	SceUInt32 outHi = 0;
+	for (int byteIdx = 0; byteIdx < 4; ++byteIdx) {
+		unsigned int shift = static_cast<unsigned int>(byteIdx * 8);
+		SceUInt8 bLo = static_cast<SceUInt8>((lo >> shift) & 0xFFu);
+		SceUInt8 bHi = static_cast<SceUInt8>((hi >> shift) & 0xFFu);
+		unsigned int onesLo = 0;
+		unsigned int onesHi = 0;
+		for (int bit = 0; bit < 8; ++bit) {
+			onesLo += (bLo >> bit) & 1u;
+			onesHi += (bHi >> bit) & 1u;
+		}
+		if ((onesLo & 1u) == 0)
+			bLo ^= 1u;
+		if ((onesHi & 1u) == 0)
+			bHi ^= 1u;
+		outLo |= static_cast<SceUInt32>(bLo) << shift;
+		outHi |= static_cast<SceUInt32>(bHi) << shift;
+	}
+	return (static_cast<SceUInt64>(outHi) << 32) | outLo;
+}
+
+/* 0x8143BA7C (TOOL): DES odd-parity check */
+int shellDesCheckKeyParity(SceUInt64 key)
+{
+	return shellDesSetKeyParity(key) == key ? 1 : 0;
+}
+
 /* 0x8144A482: DES key schedule */
 int shellDesSetKey(SceUInt32 *subkeys, SceUInt32 reserved, SceUInt32 keyLo, SceUInt32 keyHi)
 {
@@ -2075,7 +2143,7 @@ int shellSvcDisp_0A_Async(IPMI::Session *session, SceUInt32 reqId, SceUInt32 met
 }
 
 /* 0x81221BF6: SceNpCommon synchronous method dispatcher */
-static inline __attribute__((always_inline)) int npCommonSyncDispatch(IPMI::Session *session, SceUInt32 methodId,
+static __attribute__((noinline)) int npCommonSyncDispatch(IPMI::Session *session, SceUInt32 methodId,
 				const IPMI::DataInfo *inBufs, SceUInt32 inCount,
 				IPMI::BufferInfo *outBufs, SceUInt32 outCount)
 {

@@ -14,8 +14,8 @@ namespace MusicCore {
 
 class Mp3Factory {
 public:
-    Mp3Factory() {}
-    virtual ~Mp3Factory() {}
+    inline __attribute__((always_inline)) Mp3Factory() {}
+    virtual ~Mp3Factory();
 
     int getBufferSizes(uint32_t *outParserBuf, uint32_t *outDecoderBuf, uint32_t *outAudioBuf);
     PipelineEventListener *createPipeline(int mode, AudioOpenCallback openCb,
@@ -44,8 +44,8 @@ public:
 
 class WavFactory {
 public:
-    WavFactory() {}
-    virtual ~WavFactory() {}
+    inline __attribute__((always_inline)) WavFactory() {}
+    virtual ~WavFactory();
 
     int getBufferSizes(uint32_t *outParserBuf, uint32_t *outDecoderBuf, uint32_t *outAudioBuf);
     PipelineEventListener *createPipeline(AudioOpenCallback openCb, AudioCloseCallback closeCb,
@@ -57,8 +57,8 @@ public:
 
 class At9Factory {
 public:
-    At9Factory() {}
-    virtual ~At9Factory() {}
+    inline __attribute__((always_inline)) At9Factory() {}
+    virtual ~At9Factory();
 
     int getBufferSizes(uint32_t *outParserBuf, uint32_t *unusedDecoderBuf, uint32_t *outAudioBuf);
     PipelineEventListener *createPipeline(int mode, AudioOpenCallback openCb,

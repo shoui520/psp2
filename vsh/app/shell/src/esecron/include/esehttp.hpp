@@ -386,7 +386,7 @@ public:
 		ret = sceVideoExportFromFile(&in, 1, m_mem, NULL, NULL, NULL, in.mode, &out);
 		if (ret != 0)
 			return ret;
-		m_contentId = (SceUInt64)(SceUInt32)out.contentIdHigh << 32 | (SceUInt32)out.contentIdLow;
+		m_contentId = out.contentId;
 		if (contentId != NULL)
 			*contentId = m_contentId;
 		return 0;
@@ -851,7 +851,7 @@ public:
 						  struct BgdlInstallPart *part);
 
 	BgdlHttpDownload *m_download;
-	bool m_reserved;		/* PLACEHOLDER: set false, not read yet */
+	bool m_reserved;		/* set false, not read yet */
 	bool m_loaded;			/* set by the plugin's load callback */
 	paf::Plugin *m_plugin;
 	GamePluginInterface *m_interface;

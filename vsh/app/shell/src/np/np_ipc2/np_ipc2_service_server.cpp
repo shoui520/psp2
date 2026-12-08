@@ -146,23 +146,25 @@ inline __attribute__((always_inline)) ServiceBinding::ServiceBinding()
 {
 }
 
-ServiceBinding::~ServiceBinding()
+__attribute__((noinline)) void ServiceBinding::Term(void)
 {
 	if (m_blSvr != NULL) {
-		m_blSvr->~BlockingSession();
-		SceNpCommonPs4_6B428829(GetAllocator(), m_blSvr);
+		delete m_blSvr;
 		m_blSvr = NULL;
 	}
 	if (m_eqSvr != NULL) {
-		m_eqSvr->~EventQueueSession();
-		SceNpCommonPs4_6B428829(GetAllocator(), m_eqSvr);
+		delete m_eqSvr;
 		m_eqSvr = NULL;
 	}
 	if (m_efSvr != NULL) {
-		m_efSvr->~EventFlagSession();
-		SceNpCommonPs4_6B428829(GetAllocator(), m_efSvr);
+		delete m_efSvr;
 		m_efSvr = NULL;
 	}
+}
+
+ServiceBinding::~ServiceBinding()
+{
+	Term();
 }
 
 int ServiceBinding::Init(ServiceEntry *entry, ServiceSession *session)
@@ -212,21 +214,7 @@ int ServiceBinding::Init(ServiceEntry *entry, ServiceSession *session)
 	}
 
 	if (ret < 0) {
-		if (m_efSvr != NULL) {
-			m_efSvr->~EventFlagSession();
-			SceNpCommonPs4_6B428829(GetAllocator(), m_efSvr);
-			m_efSvr = NULL;
-		}
-		if (m_eqSvr != NULL) {
-			m_eqSvr->~EventQueueSession();
-			SceNpCommonPs4_6B428829(GetAllocator(), m_eqSvr);
-			m_eqSvr = NULL;
-		}
-		if (m_blSvr != NULL) {
-			m_blSvr->~BlockingSession();
-			SceNpCommonPs4_6B428829(GetAllocator(), m_blSvr);
-			m_blSvr = NULL;
-		}
+		Term();
 		return ret;
 	}
 
@@ -248,12 +236,11 @@ ServiceSession::ServiceSession()
 	sceClibMemset(m_bindings, 0, sizeof(m_bindings));
 }
 
-ServiceSession::~ServiceSession()
+__attribute__((noinline)) void ServiceSession::Term(void)
 {
 	for (SceUInt32 index = 0; index < NP_IPC2_MAX_SERVICES; ++index) {
 		if (m_bindings[index] != NULL) {
-			m_bindings[index]->~ServiceBinding();
-			SceNpCommonPs4_6B428829(GetAllocator(), m_bindings[index]);
+			delete m_bindings[index];
 			m_bindings[index] = NULL;
 		}
 	}
@@ -263,15 +250,18 @@ ServiceSession::~ServiceSession()
 		m_blockingServer = NULL;
 	}
 	if (m_eventQueueServer != NULL) {
-		m_eventQueueServer->~EventQueueServer();
-		SceNpCommonPs4_6B428829(GetAllocator(), m_eventQueueServer);
+		delete m_eventQueueServer;
 		m_eventQueueServer = NULL;
 	}
 	if (m_eventFlagServer != NULL) {
-		m_eventFlagServer->~EventFlagServer();
-		SceNpCommonPs4_6B428829(GetAllocator(), m_eventFlagServer);
+		delete m_eventFlagServer;
 		m_eventFlagServer = NULL;
 	}
+}
+
+ServiceSession::~ServiceSession()
+{
+	Term();
 }
 
 int ServiceSession::Init(ServiceServer *server, const IPMI::Session::Config *sessionConfig,

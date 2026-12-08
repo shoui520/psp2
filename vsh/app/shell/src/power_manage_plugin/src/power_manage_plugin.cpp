@@ -36,6 +36,21 @@ extern "C" {
 #include "src/netctl/netctl_internal.h"
 #include "power_manage_internal.h"
 
+namespace paf {
+template<> inline __attribute__((always_inline))
+list<power_manage::PowerEventListenerEntry *, allocator<power_manage::PowerEventListenerEntry *> >::iterator
+list<power_manage::PowerEventListenerEntry *, allocator<power_manage::PowerEventListenerEntry *> >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+}
+
 extern "C" {
 extern int sceKernelCreateCallback(const char *name, SceUInt32 attr,
 				   SceKernelCallbackFunction func, void *userData);
@@ -717,6 +732,11 @@ static paf::ui::Widget *ifaceGetPage(void)
 	return g_powerManage->m_page;
 }
 
+__attribute__((noinline)) paf::ui::Widget *powerManageGetPageWidget(void)
+{
+	return g_powerManage->m_page;
+}
+
 static void ifaceSetDolceLockEnabled(bool enabled)
 {
 	if (enabled) {
@@ -1154,6 +1174,23 @@ void PowerManage::OpenStatusDialog(const CommonGuiDialogLayout &layout, SceUInt3
 	}
 }
 
+static __attribute__((noinline)) void onPluginInit(paf::Plugin *plugin)
+{
+	g_powerManagePlugin = plugin;
+	plugin->SetInterface(1, &s_powerManageInterface);
+}
+
+static __attribute__((noinline)) void onPluginStart(paf::Plugin *plugin)
+{
+	new PowerManage(plugin);
+}
+
+static __attribute__((noinline)) void onPluginStop(paf::Plugin *plugin)
+{
+	(void)plugin;
+	delete g_powerManage;
+}
+
 } /* namespace power_manage */
 
 /* --- Plugin entrypoints (declared in plugins.h) --- */
@@ -1166,22 +1203,21 @@ void powerManagePluginSetParam(paf::Plugin::InitParam2 *param)
 
 void powerManagePluginInit(paf::Plugin *plugin)
 {
-	power_manage::g_powerManagePlugin = plugin;
-	plugin->SetInterface(1, &power_manage::s_powerManageInterface);
+	power_manage::onPluginInit(plugin);
 }
 
 void powerManagePluginStart(paf::Plugin *plugin)
 {
-	new power_manage::PowerManage(plugin);
+	power_manage::onPluginStart(plugin);
 }
 
 void powerManagePluginStop(paf::Plugin *plugin)
 {
-	(void)plugin;
-	delete power_manage::g_powerManage;
+	power_manage::onPluginStop(plugin);
 }
 
 void powerManagePluginExit(paf::Plugin *plugin)
 {
 	(void)plugin;
+	power_manage::powerManageNoop();
 }

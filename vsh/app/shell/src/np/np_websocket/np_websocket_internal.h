@@ -121,14 +121,29 @@ namespace WebSocket {
  * Network & TLS Transport (np_websocket_net.cpp)
  * ============================================================================ */
 
-class WsNetImpl {
+class WsNetImplBase : public Push::CalloutHandlerBase {
+public:
+	WsNetImplBase();
+	virtual ~WsNetImplBase();
+
+	virtual int DefaultErrorOp(void) { return SCE_NP_WS_ERROR_INTERNAL; }
+	virtual int DefaultZeroOp(void) { return 0; }
+	virtual SceUInt64 Htonll(SceUInt64 value) { (void)value; return 0; }
+	virtual SceUInt32 Htonl(SceUInt32 value) { (void)value; return 0; }
+	virtual SceUInt16 Htons(SceUInt16 value) { (void)value; return 0; }
+	virtual SceUInt64 Ntohll(SceUInt64 value) = 0;
+	virtual SceUInt32 Ntohl(SceUInt32 value) = 0;
+	virtual SceUInt16 Ntohs(SceUInt16 value) = 0;
+};
+
+class WsNetImpl : public WsNetImplBase {
 public:
 	explicit WsNetImpl(NpPushAllocator *allocator);
-	~WsNetImpl();
+	virtual ~WsNetImpl();
 
 	int Init(void);
 	void Finalize(void);
-	bool IsInitialized(void) const { return m_initialized; }
+	__attribute__((noinline)) bool IsInitialized(void) const { return m_initialized; }
 
 	SceNetId CreateResolver(const char *name);
 	int ResolveName(SceNetId resolverId, const char *hostname, SceNetInAddr *outAddr,
@@ -140,7 +155,7 @@ public:
 	int InetPton(int af, const char *src, void *dst);
 
 	SceNetId CreateTcpSocket(const char *name);
-	int ShutdownSocket(SceNetId sock, int how);
+	virtual int ShutdownSocket(SceNetId sock, int how);
 	int CloseSocket(SceNetId sock);
 	int AbortSocket(SceNetId sock, int flags);
 	int SetSockOpt(SceNetId sock, int level, int optName, const void *optVal, SceSize optLen);
@@ -164,15 +179,22 @@ public:
 	int ControlEpoll(SceNetId epollId, int op, SceNetId fd, SceNetEpollEvent *event);
 	int WaitEpoll(SceNetId epollId, SceNetEpollEvent *events, int maxEvents, int timeoutUsec);
 
+	virtual SceUInt64 Htonll(SceUInt64 value) { return sceNetHtonll(value); }
+	virtual SceUInt32 Htonl(SceUInt32 value) { return sceNetHtonl(value); }
+	virtual SceUInt16 Htons(SceUInt16 value) { return sceNetHtons(value); }
+	virtual SceUInt64 Ntohll(SceUInt64 value) { return sceNetNtohll(value); }
+	virtual SceUInt32 Ntohl(SceUInt32 value) { return sceNetNtohl(value); }
+	virtual SceUInt16 Ntohs(SceUInt16 value) { return sceNetNtohs(value); }
+
 private:
 	NpPushMutex m_sslLock;
 	bool m_initialized;
 };
 
-class WsNet {
+class WsNet : public Push::CalloutHandlerBase {
 public:
 	explicit WsNet(WsNetImpl *impl);
-	~WsNet();
+	virtual ~WsNet();
 
 	int Init(int resolverParam, int sslContextParam);
 	void Finalize(void);
@@ -181,7 +203,7 @@ public:
 	void SetNonBlocking(int nonBlocking);
 	int GetSocketError(void);
 	int Abort(void);
-	void ClearAbort(void);
+	virtual void ClearAbort(void);
 	int CheckAborted(void);
 
 	int CreateResolver(void);
@@ -190,7 +212,7 @@ public:
 
 	int CreateSocket(void);
 	int Connect(const char *hostName, SceUShort16 port, int tlsMode, bool disableVerify);
-	int Shutdown(void);
+	virtual int Shutdown(void);
 	int Close(void);
 
 	int Recv(void *buf, SceSize len);
@@ -199,10 +221,17 @@ public:
 
 	SceNetId CreateEpoll(const char *name);
 	int DestroyEpoll(SceNetId epollId);
-	int ControlResolverEpoll(SceNetId epollId, SceNetEpollEvent *event, int opMode);
+	virtual int ControlResolverEpoll(SceNetId epollId, SceNetEpollEvent *event, int opMode);
 	int ControlSocketEpoll(SceNetId epollId, SceNetEpollEvent *event, int opMode);
 	int WaitEpoll(SceNetId epollId, SceNetEpollEvent *events, int maxEvents, int timeoutUsec);
 	int AbortEpoll(SceNetId epollId);
+
+	virtual SceUInt64 Htonll(SceUInt64 value) { return m_impl->Htonll(value); }
+	virtual SceUInt32 Htonl(SceUInt32 value) { return m_impl->Htonl(value); }
+	virtual SceUInt16 Htons(SceUInt16 value) { return m_impl->Htons(value); }
+	virtual SceUInt64 Ntohll(SceUInt64 value) { return m_impl->Ntohll(value); }
+	virtual SceUInt32 Ntohl(SceUInt32 value) { return m_impl->Ntohl(value); }
+	virtual SceUInt16 Ntohs(SceUInt16 value) { return m_impl->Ntohs(value); }
 
 private:
 	WsNetImpl *m_impl;
@@ -224,12 +253,13 @@ private:
  * HTTP/1.1 WebSocket Opening Handshake (np_websocket_handshake.cpp)
  * ============================================================================ */
 
-class WsHandshake {
+class WsHandshake : public Push::CalloutHandlerBase {
 public:
 	WsHandshake();
-	~WsHandshake();
+	virtual ~WsHandshake();
 
 	int GenerateKey(void);
+	int GenerateRandomKey(char *outBuf, SceSize bufSize);
 	int BuildUpgradeRequest(const char *host, const char *path, const char *origin,
 				const char *subProtocol, char *outBuf, SceSize bufSize);
 	int AppendCustomHeader(const char *name, const char *value, char *outBuf, SceSize bufSize);
@@ -246,6 +276,21 @@ public:
 	SceSize GetResponseHeaderLength(void) const { return m_responseHeaderLen; }
 	void SetResponseHeaderLength(SceSize len) { m_responseHeaderLen = len; }
 	void ResetResponse(void);
+	__attribute__((noinline)) void ClearResponseBuf(void)
+	{
+		sceClibMemset(m_responseBuf, 0, sizeof(m_responseBuf));
+	}
+	__attribute__((noinline)) SceSize GetResponseBufferInfo(char **outBuf, SceSize *outSize)
+	{
+		*outBuf = m_responseBuf;
+		*outSize = sizeof(m_responseBuf);
+		return sizeof(m_responseBuf);
+	}
+	__attribute__((noinline)) int MarkResponseReceived(void)
+	{
+		m_hasResponse = 1;
+		return 1;
+	}
 
 private:
 	int FindHeaderEndOffset(void) const;
@@ -280,16 +325,16 @@ struct WsParsedFrame {
 	SceUInt8 *end;
 };
 
-class WsStream {
+class WsStream : public Push::CalloutHandlerBase {
 public:
 	WsStream(NpPushAllocator *allocator, SceSize bufferCapacity, WsNet *net);
-	~WsStream();
+	virtual ~WsStream();
 
 	int Init(void);
 	void Finalize(void);
 
 	int AppendData(const void *srcData, SceSize dataLen);
-	bool HasUnreadData(void) const { return m_hasData != 0; }
+	__attribute__((noinline)) bool HasUnreadData(void) const { return m_hasData != 0; }
 	int GetMessage(SceSize outCapacity, char *outBuf, int *outMsgType, SceSize *outMsgLen,
 		       int *outIsControl, WsControlFrame *outCtrlFrame);
 
@@ -306,8 +351,11 @@ private:
 	int AdvanceFrameOffset(SceSize currentOffset, SceSize *outNextOffset,
 			       const SceUInt8 *buf, SceSize bufLen) const;
 	static bool IsControlOpcode(int opcode);
+	int ParseFinBit(const SceUInt8 *buf, SceSize bufLen, SceSize offset, int *outFin) const;
 	int ParseRsvBits(const SceUInt8 *buf, SceSize bufLen, SceSize offset,
 			 bool *outRsvFirst, bool *outRsvSecond, bool *outRsvThird) const;
+	int ParseOpcode(const SceUInt8 *buf, SceSize bufLen, SceSize offset, int *outOpcode) const;
+	int ParseMaskBit(const SceUInt8 *buf, SceSize bufLen, SceSize offset, int *outMasked) const;
 	static int ParsePayloadLength(const SceUInt8 *buf, SceSize bufLen, SceSize offset,
 				      SceUInt64 *outLength, int *outRawLenCode);
 	int ParseMaskKey(const SceUInt8 *buf, SceSize bufLen, SceSize offset,
@@ -358,7 +406,7 @@ public:
 	explicit WsEventBase(WsConnection *conn);
 	virtual ~WsEventBase();
 
-	WsConnection *GetConnection(void) const { return m_connection; }
+	__attribute__((noinline)) WsConnection *GetConnection(void) const { return m_connection; }
 	virtual int Accept(WsHandlerBase *handler) = 0;
 
 protected:
@@ -372,8 +420,9 @@ public:
 
 	int AllocEncodedBuffer(NpPushAllocator *allocator, SceSize size);
 	int FreeEncodedBuffer(NpPushAllocator *allocator);
-	void SetEncodedLength(SceSize len) { m_encodedLen = len; }
-	SceSize GetEncodedLength(void) const { return m_encodedLen; }
+	__attribute__((noinline)) void SetEncodedLength(SceSize len) { m_encodedLen = len; }
+	__attribute__((noinline)) SceSize GetEncodedLength(void) const { return m_encodedLen; }
+	__attribute__((noinline)) SceUInt8 *GetEncodedBufPtr(void) const { return m_encodedBuf; }
 
 	virtual int Accept(WsHandlerBase *handler);
 	virtual void GetEncodedBuffer(SceUInt8 **outBuf, SceSize *outCap) const;
@@ -445,13 +494,20 @@ public:
 
 /* --- Handler Hierarchy (Chain-of-Responsibility Visitors) --- */
 
-class WsHandlerBase {
+class WsHandlerInterface : public Push::CalloutHandlerBase {
+public:
+	WsHandlerInterface();
+	virtual ~WsHandlerInterface();
+};
+
+class WsHandlerBase : public WsHandlerInterface {
 public:
 	WsHandlerBase();
 	virtual ~WsHandlerBase();
 
-	void SetNext(WsHandlerBase *next) { m_next = next; }
+	__attribute__((noinline)) void SetNext(WsHandlerBase *next) { m_next = next; }
 	WsHandlerBase *GetNext(void) const { return m_next; }
+	__attribute__((noinline)) void SetConnection(WsConnection *conn) { m_connection = conn; }
 	int InitChain(WsConnection *conn);
 	void DestroyChain(NpPushAllocator *allocator);
 	void EnterChain(void);
@@ -552,12 +608,12 @@ private:
 
 /* --- State Hierarchy (GoF State Pattern) --- */
 
-class WsStateBase {
+class WsStateBase : public Push::CalloutHandlerBase {
 public:
 	WsStateBase();
 	virtual ~WsStateBase();
 
-	void SetAllocator(NpPushAllocator *allocator) { m_allocator = allocator; }
+	__attribute__((noinline)) void SetAllocator(NpPushAllocator *allocator) { m_allocator = allocator; }
 	WsHandlerBase *GetHandlerChain(void) const { return m_handlerChain; }
 
 	virtual int Init(WsConnection *conn) = 0;
@@ -659,6 +715,7 @@ public:
 	int EnqueuePong(const void *payload, SceSize len);
 	int EnqueueControlEvent(WsSendEventBase *event);
 	int RemoveControlEvent(WsSendEventBase *event);
+	int ClearControlEvents(void);
 
 private:
 	NpPushAllocator *m_allocator;
@@ -686,12 +743,26 @@ public:
 
 	int Connect(char *respHeaderBuf, SceSize respHeaderBufSize, SceSize *outRespHeaderSize);
 	int Disconnect(void);
+	int Abort(void);
 	int Abort(bool forceClose);
 	int SendText(const char *text, SceSize length);
 	int SendClose(void);
 	int Receive(int *outMsgType, void *outBuf, SceSize bufSize, SceSize *outReceived);
 	int GetResponseStatusCode(void);
-	int GetResponseHeader(const char *name, const char **outValue, SceSize *outValueLen);
+	inline __attribute__((always_inline)) int GetResponseHeader(const char *name,
+								    const char **outValue,
+								    SceSize *outValueLen)
+	{
+		int ret = Acquire();
+		if (ret < 0)
+			return ret;
+		if (m_stateCtx != NULL)
+			ret = m_stateCtx->GetResponseHeader(this, name, outValue, outValueLen);
+		else
+			ret = SCE_NP_WS_ERROR_INTERNAL;
+		Release();
+		return ret;
+	}
 
 	NpPushAllocator *GetAllocator(void) { return &m_allocator; }
 	WsStateContext *GetStateContext(void) const { return m_stateCtx; }
@@ -741,7 +812,7 @@ public:
 
 private:
 	WsConnection();
-	~WsConnection();
+	inline __attribute__((always_inline)) ~WsConnection() {}
 	void DestroyNow(void);
 	void CloseEpolls(void);
 

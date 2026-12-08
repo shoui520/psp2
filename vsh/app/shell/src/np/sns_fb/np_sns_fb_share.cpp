@@ -235,7 +235,7 @@ static int npSnsFbBuildPurchaseAttachment(paf::string *outAttachment, const char
 }
 
 /* 0x8133D3C4 */
-static int npSnsFbBuildActionLinks(paf::string *outActionLinks, SceInt32 *outHasLinks,
+static __attribute__((noinline)) int npSnsFbBuildActionLinks(paf::string *outActionLinks, SceInt32 *outHasLinks,
 				   SceInt32 serviceType)
 {
 	SceInt32 hasLinks = (serviceType == 1) ? 1 : 0;
@@ -329,7 +329,7 @@ static int npSnsFbBuildRatingAttachment(paf::string *outAttachment, const char *
 }
 
 /* 0x8133DAE4 */
-static int npSnsFbBuildRatingActionLinks(paf::string *outActionLinks, SceInt32 *outHasLinks,
+static __attribute__((noinline)) int npSnsFbBuildRatingActionLinks(paf::string *outActionLinks, SceInt32 *outHasLinks,
 					 SceInt32 serviceType)
 {
 	return npSnsFbBuildActionLinks(outActionLinks, outHasLinks, serviceType);
@@ -369,7 +369,7 @@ static SceInt32 npSnsFbEstimateTrophyCaptionSize(const NpSnsFbTrophyShareItem *t
 }
 
 /* 0x8133DB64 */
-static SceInt32 npSnsFbEstimateTrophyAttachmentSize(const char *titleName, const char *iconUrl,
+static __attribute__((noinline)) SceInt32 npSnsFbEstimateTrophyAttachmentSize(const char *titleName, const char *iconUrl,
 						    const NpSnsFbTrophyShareItem *trophies,
 						    SceInt32 trophyCount)
 {

@@ -47,11 +47,11 @@ using namespace paf;
 #define APPLAUNCHER_TABPAPER_DIR	"ur0:shell/tabpaper/"
 #define APPLAUNCHER_BGIMAGE_DEVICE	"photo0:"
 
-/* PLACEHOLDER: an icon's type for an application (livespace_db names only the folder's) */
+/* an icon's type for an application (livespace_db names only the folder's) */
 #define APPLAUNCHER_IDU_ICON_APP	0
 #define APPLAUNCHER_IDU_ICON0_SYSTEM	7	/* the "System" folder's icon, PLACEHOLDER name */
 
-/* PLACEHOLDER: the folder ids of folders taken off (as applauncherPagesRemoveIcons takes them) */
+/* the folder ids of folders taken off (as applauncherPagesRemoveIcons takes them) */
 #define APPLAUNCHER_IDU_REMOVED_ID_MIN	-20000000
 #define APPLAUNCHER_IDU_REMOVED_ID_END	-10000000
 

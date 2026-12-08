@@ -578,6 +578,9 @@ list<_Ty, _Ax>::insert(iterator where, const _Ty &val)
 }
 
 template<class _Ty, class _Ax>
+#ifdef PAF_LIST_NOINLINE_ERASE
+__attribute__((noinline))
+#endif
 typename list<_Ty, _Ax>::iterator
 list<_Ty, _Ax>::erase(iterator where)
 {
@@ -601,6 +604,9 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 
 	while (node != head) {
 		if (node->value == val) {
+#ifdef PAF_LIST_NOINLINE_ERASE
+			node = erase(iterator(node)).node;
+#else
 			_Node *prev = node->prev;
 			_Node *next = node->next;
 
@@ -610,6 +616,7 @@ list<_Ty, _Ax>::remove(const _Ty &val)
 			operator delete(node);
 			--count;
 			node = next;
+#endif
 		} else if (node != NULL) {
 			node = node->next;
 		}

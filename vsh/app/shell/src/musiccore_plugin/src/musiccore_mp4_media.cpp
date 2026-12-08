@@ -96,11 +96,11 @@ Mp4StreamParser::Mp4StreamParser(StreamIoInterface *io)
       stscReader(reinterpret_cast<Mp4CachedIo *>(io), 3),
       stcoReader(reinterpret_cast<Mp4CachedIo *>(io), 4),
       mdhdBox(),
-      stblBox("stbl"),
-      sttsBox("stts"),
+      stblBox(),
+      sttsBox(),
       stszBox(),
-      stscBox("stsc"),
-      stcoBox("stco"),
+      stscBox(),
+      stcoBox(),
       decoderConfigBox(),
       audioSpecConfig(),
       sampleTable(&sttsReader, &stszReader, &stscReader, &stcoReader)
@@ -157,8 +157,8 @@ int Mp4StreamParser::openStream(unsigned int *outErr)
     openStatus = openRet;
 
     Mp4CachedIo *cachedIo = reinterpret_cast<Mp4CachedIo *>(ioStream);
-    Mp4ContainerBox moovBox("moov");
-    Mp4ContainerReader moovReader(cachedIo, 1);
+    Mp4MoovBox moovBox;
+    Mp4MoovBoxReader moovReader(cachedIo, 1);
 
     int result = -1;
     bool ok = true;
@@ -175,8 +175,8 @@ int Mp4StreamParser::openStream(unsigned int *outErr)
         ok = false;
     }
 
-    Mp4ContainerBox trakBox("trak");
-    Mp4ContainerReader trakReader(cachedIo, 1);
+    Mp4TrakBox trakBox;
+    Mp4TrakBoxReader trakReader(cachedIo, 1);
     Mp4TkhdBox hdlrBox;
     Mp4TkhdBoxReader hdlrReader(cachedIo, 1);
 
@@ -213,8 +213,8 @@ int Mp4StreamParser::openStream(unsigned int *outErr)
         }
     }
 
-    Mp4ContainerBox mdiaBox("mdia");
-    Mp4ContainerReader mdiaReader(cachedIo, 1);
+    Mp4MdiaBox mdiaBox;
+    Mp4MdiaBoxReader mdiaReader(cachedIo, 1);
     if (ok && mdiaReader.readChildContainer(&trakBox, &mdiaBox, outErr) == 0) {
         normalizeBoxIoError(outErr);
         ok = false;
@@ -224,24 +224,24 @@ int Mp4StreamParser::openStream(unsigned int *outErr)
         ok = false;
     }
 
-    Mp4ContainerBox minfBox("minf");
-    Mp4ContainerReader minfReader(cachedIo, 1);
+    Mp4MinfBox minfBox;
+    Mp4MinfBoxReader minfReader(cachedIo, 1);
     if (ok && minfReader.readChildContainer(&mdiaBox, &minfBox, outErr) == 0) {
         normalizeBoxIoError(outErr);
         ok = false;
     }
 
-    Mp4ContainerBox smhdBox("smhd");
-    Mp4ContainerReader smhdReader(cachedIo, 1);
+    Mp4DinfBox dinfBox;
+    Mp4DinfBoxReader dinfReader(cachedIo, 1);
     if (ok) {
-        uint32_t smhdPayload = (smhdBox.m_boxSize >= smhdBox.m_headerSize)
-            ? (smhdBox.m_boxSize - smhdBox.m_headerSize) : 0u;
-        if (smhdReader.readChildContainer(&minfBox, &smhdBox, outErr) == 0) {
+        uint32_t dinfPayload = (dinfBox.m_boxSize >= dinfBox.m_headerSize)
+            ? (dinfBox.m_boxSize - dinfBox.m_headerSize) : 0u;
+        if (dinfReader.readChildContainer(&minfBox, &dinfBox, outErr) == 0) {
             normalizeBoxIoError(outErr);
             ok = false;
-        } else if (((smhdBox.m_boxSize >= smhdBox.m_headerSize)
-                    ? (smhdBox.m_boxSize - smhdBox.m_headerSize) : 0u) != 36u) {
-            (void)smhdPayload;
+        } else if (((dinfBox.m_boxSize >= dinfBox.m_headerSize)
+                    ? (dinfBox.m_boxSize - dinfBox.m_headerSize) : 0u) != 36u) {
+            (void)dinfPayload;
             *outErr = (unsigned int)MP4_ERR_CORRUPT;
             ok = false;
         } else if (stblReader.readChildContainer(&minfBox, &stblBox, outErr) == 0) {
@@ -250,7 +250,7 @@ int Mp4StreamParser::openStream(unsigned int *outErr)
         }
     }
 
-    Mp4TableBox stsdBox("stsd");
+    Mp4StsdBox stsdBox;
     Mp4StsdReader stsdReader(cachedIo, 1);
     if (ok) {
         if (stsdReader.read(&stblBox, &stsdBox, outErr) == 0) {

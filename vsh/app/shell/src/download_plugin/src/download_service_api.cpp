@@ -52,7 +52,7 @@ int Bgdl_81138F80(IPMI::Session *session, int kind, BgdlTaskDetail *detail, SceU
 	if (detail == NULL)
 		return BGDL_ERROR_NULL_TITLE;
 	taskId = (SceUInt32)-1;
-	/* the detail is the request's layout (PLACEHOLDER: one struct once both are named) */
+	/* the detail is the request's layout (one struct once both are named) */
 	ret = bgdlAddDownloadTask(kind, (const BgdlDownloadRequest *)detail, &taskId);
 	if (ret == 0) {
 		if (id != NULL)

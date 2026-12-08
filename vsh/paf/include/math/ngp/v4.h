@@ -113,6 +113,16 @@ public:
 		return v4(getImpl() * rhs);
 	}
 
+#ifdef PAF_V4_NOINLINE_MUL_ASSIGN
+	__attribute__((noinline)) v4 operator*=(const sce::Vectormath::Simd::floatInVec &rhs)
+#else
+	PAF_V4_OP_INLINE v4 operator*=(const sce::Vectormath::Simd::floatInVec &rhs)
+#endif
+	{
+		getImpl() = getImpl() * rhs;
+		return *this;
+	}
+
 	/* inlined wherever Sony's modules divide (no module keeps a copy) */
 	__attribute__((always_inline)) v4 operator/(float rhs) const
 	{

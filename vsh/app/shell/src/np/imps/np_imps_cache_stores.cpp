@@ -13,88 +13,29 @@
 #include "np_imps_cache.h"
 
 /* --------------------------------------------------------------------------
- * SceNpId comparison & sorted set helpers
+ * SceNpId comparison helper & out-of-line SceNpId tree erase specializations
  * -------------------------------------------------------------------------- */
 inline __attribute__((always_inline)) int npImpsCacheCompareNpId(const SceNpId *lhs, const SceNpId *rhs)
 {
 	return sceClibStrncasecmp(lhs->handle.data, rhs->handle.data, 16);
 }
 
-void NpImpsCacheNpIdSet::Clear()
+template<>
+__attribute__((noinline)) void
+NpImpsSet<SceNpId, NpImpsCacheAlloc, NpImpsCacheNpIdLess>::erase(const SceNpId &key)
 {
-	if (m_items != NULL) {
-		npImpsCacheFree(m_items);
-		m_items = NULL;
-	}
-	m_count = 0;
-	m_capacity = 0;
+	Node *node = FindNode(key);
+	if (node != NULL && !node->isnil)
+		EraseNode(node);
 }
 
-inline __attribute__((always_inline)) SceUInt32 NpImpsCacheNpIdSet::LowerBound(const SceNpId *npId) const
+template<>
+__attribute__((noinline)) void
+NpImpsMap<SceNpId, NpImpsRefPtr<NpImpsCacheFriendEntryImpl>, NpImpsCacheAlloc, NpImpsCacheNpIdLess>::erase(const SceNpId &key)
 {
-	SceUInt32 low = 0;
-	SceUInt32 high = m_count;
-	while (low < high) {
-		SceUInt32 mid = low + ((high - low) >> 1);
-		if (npImpsCacheCompareNpId(&m_items[mid], npId) < 0)
-			low = mid + 1;
-		else
-			high = mid;
-	}
-	return low;
-}
-
-bool NpImpsCacheNpIdSet::Contains(const SceNpId *npId) const
-{
-	if (npId == NULL || m_count == 0)
-		return false;
-	SceUInt32 pos = LowerBound(npId);
-	return (pos < m_count && npImpsCacheCompareNpId(&m_items[pos], npId) == 0);
-}
-
-int NpImpsCacheNpIdSet::Insert(const SceNpId *npId)
-{
-	if (npId == NULL)
-		return NP_IMPS_SVC_ERROR_INVALID_ARGUMENT;
-
-	SceUInt32 pos = LowerBound(npId);
-	if (pos < m_count && npImpsCacheCompareNpId(&m_items[pos], npId) == 0)
-		return 0;
-
-	if (m_count >= m_capacity) {
-		SceUInt32 newCap = (m_capacity == 0) ? 8 : (m_capacity * 2);
-		SceNpId *grown = reinterpret_cast<SceNpId *>(
-			npImpsCacheMalloc(sizeof(SceNpId) * newCap));
-		if (grown == NULL)
-			return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-		if (m_items != NULL) {
-			sce_paf_memcpy(grown, m_items, sizeof(SceNpId) * m_count);
-			npImpsCacheFree(m_items);
-		}
-		m_items = grown;
-		m_capacity = newCap;
-	}
-
-	for (SceUInt32 move = m_count; move > pos; --move)
-		m_items[move] = m_items[move - 1];
-	m_items[pos] = *npId;
-	++m_count;
-	return 1;
-}
-
-inline __attribute__((always_inline)) bool NpImpsCacheNpIdSet::Erase(const SceNpId *npId)
-{
-	if (npId == NULL || m_count == 0)
-		return false;
-
-	SceUInt32 pos = LowerBound(npId);
-	if (pos >= m_count || npImpsCacheCompareNpId(&m_items[pos], npId) != 0)
-		return false;
-
-	for (SceUInt32 move = pos + 1; move < m_count; ++move)
-		m_items[move - 1] = m_items[move];
-	--m_count;
-	return true;
+	Node *node = FindNode(key);
+	if (node != NULL && !node->isnil)
+		EraseNode(node);
 }
 
 /* 0x81308280 */
@@ -294,9 +235,7 @@ NpImpsCacheFriendEntryImpl::NpImpsCacheFriendEntryImpl(const SceNpId *npId,
 						       paf::thread::RMutex *dataMutex)
 	: m_mutex(dataMutex),
 	  m_rosterData(NULL),
-	  m_presences(NULL),
-	  m_presenceCount(0),
-	  m_presenceCapacity(0),
+	  m_presences(),
 	  m_isNew(0)
 {
 	m_npId = *npId;
@@ -305,17 +244,6 @@ NpImpsCacheFriendEntryImpl::NpImpsCacheFriendEntryImpl(const SceNpId *npId,
 /* 0x813064F8 */
 NpImpsCacheFriendEntryImpl::~NpImpsCacheFriendEntryImpl()
 {
-	if (m_presences != NULL) {
-		for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
-			if (m_presences[pos].presence != NULL)
-				m_presences[pos].presence->Release();
-		}
-		npImpsCacheFree(m_presences);
-		m_presences = NULL;
-	}
-	m_presenceCount = 0;
-	m_presenceCapacity = 0;
-
 	if (m_rosterData != NULL) {
 		m_rosterData->Release();
 		m_rosterData = NULL;
@@ -345,52 +273,26 @@ int NpImpsCacheFriendEntryImpl::Create(NpImpsCacheFriendEntryImpl **outEntry,
 	return 0;
 }
 
-inline __attribute__((always_inline)) NpImpsSvcPresenceData *NpImpsCacheFriendEntryImpl::FindPlatformPresenceLocked(int platform) const
+inline __attribute__((always_inline)) NpImpsSvcPresenceData *NpImpsCacheFriendEntryImpl::FindPlatformPresenceLocked(int platform)
 {
-	for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
-		if (m_presences[pos].platform == platform)
-			return m_presences[pos].presence;
-	}
+	PlatformPresenceMap::iterator it = m_presences.find(platform);
+	if (it != m_presences.end())
+		return it->second.Get();
 	return NULL;
 }
 
 inline __attribute__((always_inline)) int NpImpsCacheFriendEntryImpl::SetPlatformPresenceLocked(int platform,
 							  NpImpsSvcPresenceData *presence)
 {
-	for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
-		if (m_presences[pos].platform == platform) {
-			if (m_presences[pos].presence != presence) {
-				if (m_presences[pos].presence != NULL)
-					m_presences[pos].presence->Release();
-				m_presences[pos].presence = presence;
-				if (presence != NULL)
-					presence->AddRef();
-			}
-			return 0;
-		}
+	PlatformPresenceMap::iterator it = m_presences.find(platform);
+	if (it != m_presences.end()) {
+		it->second = PresenceRef(presence);
+		return 0;
 	}
 
-	if (m_presenceCount >= m_presenceCapacity) {
-		SceUInt32 newCap = (m_presenceCapacity == 0) ? 4 : (m_presenceCapacity * 2);
-		PlatformPresenceSlot *grown = reinterpret_cast<PlatformPresenceSlot *>(
-			npImpsCacheMalloc(sizeof(PlatformPresenceSlot) * newCap));
-		if (grown == NULL)
-			return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-		if (m_presences != NULL) {
-			sce_paf_memcpy(grown, m_presences,
-				       sizeof(PlatformPresenceSlot) * m_presenceCount);
-			npImpsCacheFree(m_presences);
-		}
-		m_presences = grown;
-		m_presenceCapacity = newCap;
-	}
-
-	m_presences[m_presenceCount].platform = platform;
-	m_presences[m_presenceCount].presence = presence;
-	if (presence != NULL)
-		presence->AddRef();
-	++m_presenceCount;
-	return 0;
+	size_t prevCount = m_presences.size();
+	m_presences.insert(PlatformPresenceMap::value_type(platform, PresenceRef(presence)));
+	return (m_presences.size() != prevCount) ? 0 : NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 }
 
 /* 0x813065AC */
@@ -402,11 +304,11 @@ bool NpImpsCacheFriendEntryImpl::IsHighestEffectiveOnlineStatus(NpImpsSvcPresenc
 		return GetFriendContext() < candidate->GetEffectiveOnlineStatus();
 
 	int candidateEff = candidate->GetEffectiveOnlineStatus();
-	for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
-		if (m_presences[pos].platform == platform)
+	for (PlatformPresenceMap::iterator it = m_presences.begin(); it != m_presences.end(); ++it) {
+		if (it->first == platform)
 			continue;
-		if (m_presences[pos].presence != NULL &&
-		    m_presences[pos].presence->GetEffectiveOnlineStatus() >= candidateEff)
+		if (it->second.Get() != NULL &&
+		    it->second->GetEffectiveOnlineStatus() >= candidateEff)
 			return false;
 	}
 	return true;
@@ -532,9 +434,9 @@ int NpImpsCacheFriendEntryImpl::GetFriendContext()
 {
 	m_mutex->Lock();
 	int bestStatus = 0;
-	for (SceUInt32 pos = 0; pos < m_presenceCount; ++pos) {
-		if (m_presences[pos].presence != NULL) {
-			int eff = m_presences[pos].presence->GetEffectiveOnlineStatus();
+	for (PlatformPresenceMap::iterator it = m_presences.begin(); it != m_presences.end(); ++it) {
+		if (it->second.Get() != NULL) {
+			int eff = it->second->GetEffectiveOnlineStatus();
 			if (bestStatus < eff)
 				bestStatus = eff;
 		}
@@ -818,21 +720,13 @@ NpImpsCacheFriendStoreImpl::NpImpsCacheFriendStoreImpl(NpImpsCacheStoreSink *sin
 						       paf::thread::RMutex *dataMutex)
 	: m_sink(sink),
 	  m_mutex(dataMutex),
-	  m_entries(NULL),
-	  m_count(0),
-	  m_capacity(0),
+	  m_entries(),
 	  m_loaded(0)
 {
 }
 
 NpImpsCacheFriendStoreImpl::~NpImpsCacheFriendStoreImpl()
 {
-	Clear();
-	if (m_entries != NULL) {
-		npImpsCacheFree(m_entries);
-		m_entries = NULL;
-	}
-	m_capacity = 0;
 }
 
 /* 0x81301CA0, 0x81301CAA */
@@ -846,82 +740,38 @@ void NpImpsCacheFriendStoreImpl::Unlock()
 	m_mutex->Unlock();
 }
 
-inline __attribute__((always_inline)) SceUInt32 NpImpsCacheFriendStoreImpl::LowerBoundLocked(const SceNpId *npId) const
+inline __attribute__((always_inline)) NpImpsCacheFriendEntryImpl *NpImpsCacheFriendStoreImpl::FindLocked(const SceNpId *npId) const
 {
-	SceUInt32 low = 0;
-	SceUInt32 high = m_count;
-	while (low < high) {
-		SceUInt32 mid = low + ((high - low) >> 1);
-		if (npImpsCacheCompareNpId(&m_entries[mid].npId, npId) < 0)
-			low = mid + 1;
-		else
-			high = mid;
-	}
-	return low;
-}
-
-NpImpsCacheFriendEntryImpl *NpImpsCacheFriendStoreImpl::FindLocked(const SceNpId *npId) const
-{
-	if (npId == NULL || m_count == 0)
+	if (npId == NULL)
 		return NULL;
-	SceUInt32 pos = LowerBoundLocked(npId);
-	if (pos < m_count && npImpsCacheCompareNpId(&m_entries[pos].npId, npId) == 0)
-		return m_entries[pos].entry;
+	FriendMap::iterator it = m_entries.find(*npId);
+	if (it != m_entries.end())
+		return it->second.Get();
 	return NULL;
 }
 
 inline __attribute__((always_inline)) int NpImpsCacheFriendStoreImpl::InsertLocked(const SceNpId *npId,
 					     NpImpsCacheFriendEntryImpl *entry)
 {
-	SceUInt32 pos = LowerBoundLocked(npId);
-	if (pos < m_count && npImpsCacheCompareNpId(&m_entries[pos].npId, npId) == 0)
-		return 0;
-
-	if (m_count >= m_capacity) {
-		SceUInt32 newCap = (m_capacity == 0) ? 16 : (m_capacity * 2);
-		FriendMapSlot *grown = reinterpret_cast<FriendMapSlot *>(
-			npImpsCacheMalloc(sizeof(FriendMapSlot) * newCap));
-		if (grown == NULL)
-			return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-		if (m_entries != NULL) {
-			sce_paf_memcpy(grown, m_entries, sizeof(FriendMapSlot) * m_count);
-			npImpsCacheFree(m_entries);
-		}
-		m_entries = grown;
-		m_capacity = newCap;
-	}
-
-	for (SceUInt32 move = m_count; move > pos; --move)
-		m_entries[move] = m_entries[move - 1];
-	m_entries[pos].npId = *npId;
-	m_entries[pos].entry = entry;
-	if (entry != NULL)
-		entry->AddRef();
-	++m_count;
-	return 1;
+	size_t prevCount = m_entries.size();
+	m_entries.insert(FriendMap::value_type(*npId, FriendEntryRef(entry)));
+	return (m_entries.size() != prevCount) ? 1 : 0;
 }
 
-bool NpImpsCacheFriendStoreImpl::EraseLocked(const SceNpId *npId)
+inline __attribute__((always_inline)) bool NpImpsCacheFriendStoreImpl::EraseLocked(const SceNpId *npId)
 {
-	if (npId == NULL || m_count == 0)
+	if (npId == NULL)
 		return false;
-	SceUInt32 pos = LowerBoundLocked(npId);
-	if (pos >= m_count || npImpsCacheCompareNpId(&m_entries[pos].npId, npId) != 0)
-		return false;
-
-	if (m_entries[pos].entry != NULL)
-		m_entries[pos].entry->Release();
-	for (SceUInt32 move = pos + 1; move < m_count; ++move)
-		m_entries[move - 1] = m_entries[move];
-	--m_count;
-	return true;
+	size_t prevCount = m_entries.size();
+	m_entries.erase(*npId);
+	return m_entries.size() != prevCount;
 }
 
 /* 0x81302FF8 */
 SceUInt32 NpImpsCacheFriendStoreImpl::GetCount()
 {
 	m_mutex->Lock();
-	SceUInt32 count = (m_loaded != 0) ? m_count : 0;
+	SceUInt32 count = (m_loaded != 0) ? static_cast<SceUInt32>(m_entries.size()) : 0;
 	m_mutex->Unlock();
 	return count;
 }
@@ -930,9 +780,9 @@ SceUInt32 NpImpsCacheFriendStoreImpl::GetCount()
 int NpImpsCacheFriendStoreImpl::CopyHandles(NpImpsCacheFriendPtr *outHandles, SceUInt32 count)
 {
 	m_mutex->Lock();
-	SceUInt32 limit = (count < m_count) ? count : m_count;
-	for (SceUInt32 pos = 0; pos < limit; ++pos) {
-		NpImpsCacheFriendEntry *entry = m_entries[pos].entry;
+	SceUInt32 pos = 0;
+	for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end() && pos < count; ++it, ++pos) {
+		NpImpsCacheFriendEntry *entry = it->second.Get();
 		if (outHandles[pos] != entry) {
 			if (outHandles[pos] != NULL)
 				outHandles[pos]->Release();
@@ -950,8 +800,8 @@ inline __attribute__((always_inline)) SceUInt32 NpImpsCacheFriendStoreImpl::Coun
 	if (m_loaded == 0)
 		return 0;
 	SceUInt32 total = 0;
-	for (SceUInt32 pos = 0; pos < m_count; ++pos) {
-		if (m_entries[pos].entry->GetRelation() == relation)
+	for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+		if (it->second->GetRelation() == relation)
 			++total;
 	}
 	return total;
@@ -964,13 +814,13 @@ void NpImpsCacheFriendStoreImpl::CopyByRelationLocked(SceUInt32 startIndex, SceN
 	SceUInt32 copied = 0;
 	if (m_loaded != 0) {
 		SceUInt32 seen = 0;
-		for (SceUInt32 pos = 0; pos < m_count; ++pos) {
-			if (m_entries[pos].entry->GetRelation() != relation)
+		for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+			if (it->second->GetRelation() != relation)
 				continue;
 			if (seen >= startIndex) {
 				if (copied >= maxCount)
 					break;
-				m_entries[pos].entry->GetNpId(&outEntries[copied]);
+				it->second->GetNpId(&outEntries[copied]);
 				++copied;
 			}
 			++seen;
@@ -1010,8 +860,8 @@ SceUInt32 NpImpsCacheFriendStoreImpl::CountByRelation(SceUInt8 *outLoaded, int r
 	m_mutex->Lock();
 	SceUInt32 total = 0;
 	if (m_loaded != 0) {
-		for (SceUInt32 pos = 0; pos < m_count; ++pos) {
-			if (m_entries[pos].entry->GetRelation() == relation)
+		for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+			if (it->second->GetRelation() == relation)
 				++total;
 		}
 	}
@@ -1061,11 +911,14 @@ int NpImpsCacheFriendStoreImpl::CopyAllNpIds(SceUInt32 startIndex, SceNpId *outE
 {
 	m_mutex->Lock();
 	*outCount = 0;
-	if (outEntries != NULL && maxCount != 0 && startIndex < m_count) {
+	if (outEntries != NULL && maxCount != 0 && startIndex < m_entries.size()) {
 		SceUInt32 copied = 0;
-		for (SceUInt32 pos = startIndex; pos < m_count && copied < maxCount; ++pos) {
-			outEntries[copied] = m_entries[pos].npId;
-			++copied;
+		SceUInt32 pos = 0;
+		for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end() && copied < maxCount; ++it, ++pos) {
+			if (pos >= startIndex) {
+				outEntries[copied] = it->first;
+				++copied;
+			}
 		}
 		*outCount = copied;
 	}
@@ -1415,11 +1268,14 @@ int NpImpsCacheFriendStoreImpl::GetGameDataSizeForPlatform(const SceNpId *npId, 
 int NpImpsCacheFriendStoreImpl::GetNpIdAt(SceUInt32 index, SceNpId *outNpId)
 {
 	m_mutex->Lock();
-	if (index >= m_count) {
+	if (index >= m_entries.size()) {
 		m_mutex->Unlock();
 		return NP_IMPS_CACHE_ERROR_INDEX_OUT_OF_RANGE;
 	}
-	m_entries[index].entry->GetNpId(outNpId);
+	FriendMap::iterator it = m_entries.begin();
+	for (SceUInt32 pos = 0; pos < index; ++pos)
+		++it;
+	it->second->GetNpId(outNpId);
 	m_mutex->Unlock();
 	return 0;
 }
@@ -1438,11 +1294,11 @@ int NpImpsCacheFriendStoreImpl::AddEntryLocked(
 		heldRoster->Release();
 
 	if (ret >= 0) {
-		if (m_count < 100u) {
-			SceUInt32 prevCount = m_count;
+		if (m_entries.size() < 100u) {
+			SceUInt32 prevCount = static_cast<SceUInt32>(m_entries.size());
 			const SceNpId *npId = (*rosterData)->GetNpId();
 			int insRet = InsertLocked(npId, created);
-			if (insRet < 0 || prevCount == m_count) {
+			if (insRet < 0 || prevCount == m_entries.size()) {
 				ret = NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 			} else {
 				created->SetIsNew(1);
@@ -1463,11 +1319,10 @@ int NpImpsCacheFriendStoreImpl::AddEntryLocked(
 
 /* 0x81301DD8 */
 int NpImpsCacheFriendStoreImpl::UpdateEntryLocked(
-	SceUInt32 slotIndex, NpImpsCacheRosterData **rosterData,
+	NpImpsCacheFriendEntryImpl *existing, NpImpsCacheRosterData **rosterData,
 	NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> *outUpdated)
 {
 	m_mutex->Lock();
-	NpImpsCacheFriendEntryImpl *existing = m_entries[slotIndex].entry;
 	SceNpId existingId;
 	existing->GetNpId(&existingId);
 	const SceNpId *incomingId = (*rosterData)->GetNpId();
@@ -1486,9 +1341,9 @@ int NpImpsCacheFriendStoreImpl::UpdateEntryLocked(
 		if (ret >= 0) {
 			replacement->SetIsNew(1);
 			EraseLocked(&existingId);
-			SceUInt32 prevCount = m_count;
+			SceUInt32 prevCount = static_cast<SceUInt32>(m_entries.size());
 			InsertLocked(incomingId, replacement);
-			if (prevCount == m_count) {
+			if (prevCount == m_entries.size()) {
 				ret = NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 			} else if (outUpdated != NULL) {
 				SceUInt32 prevOut = outUpdated->Size();
@@ -1519,21 +1374,19 @@ int NpImpsCacheFriendStoreImpl::ApplyAddedAndUpdated(
 			continue;
 		item->AddRef();
 		const SceNpId *npId = item->GetNpId();
-		SceUInt32 slotIdx = LowerBoundLocked(npId);
-		bool exists = (slotIdx < m_count &&
-			       npImpsCacheCompareNpId(&m_entries[slotIdx].npId, npId) == 0);
+		FriendMap::iterator it = m_entries.find(*npId);
+		bool exists = (it != m_entries.end());
 		item->Release();
 
 		if (exists) {
-			slotIdx = LowerBoundLocked(npId);
-			if (slotIdx >= m_count ||
-			    npImpsCacheCompareNpId(&m_entries[slotIdx].npId, npId) != 0) {
+			it = m_entries.find(*npId);
+			if (it == m_entries.end()) {
 				m_mutex->Unlock();
 				return NP_IMPS_SVC_ERROR_INTERNAL;
 			}
 			NpImpsCacheRosterData *held = item;
 			held->AddRef();
-			ret = UpdateEntryLocked(slotIdx, &held, outUpdated);
+			ret = UpdateEntryLocked(it->second.Get(), &held, outUpdated);
 			held->Release();
 			if (ret < 0)
 				break;
@@ -1558,14 +1411,14 @@ int NpImpsCacheFriendStoreImpl::CollectAndRemoveMissing(
 	NpImpsCacheNpIdSet *outRemovedPendingOrReq)
 {
 	m_mutex->Lock();
-	for (SceUInt32 pos = 0; pos < m_count; ++pos) {
-		const SceNpId *npId = &m_entries[pos].npId;
+	for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+		const SceNpId *npId = &it->first;
 		if (!npImpsCacheRosterListContains(npId, fetched)) {
 			if (outRemovedAll != NULL && outRemovedAll->Insert(npId) <= 0) {
 				m_mutex->Unlock();
 				return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 			}
-			int rel = m_entries[pos].entry->GetRelation();
+			int rel = it->second->GetRelation();
 			if (rel == NP_IMPS_CACHE_REL_ACCEPTED) {
 				if (outRemovedAccepted != NULL &&
 				    outRemovedAccepted->Insert(npId) <= 0) {
@@ -1584,8 +1437,9 @@ int NpImpsCacheFriendStoreImpl::CollectAndRemoveMissing(
 	}
 
 	if (outRemovedAll != NULL) {
-		for (SceUInt32 pos = 0; pos < outRemovedAll->Size(); ++pos)
-			EraseLocked(outRemovedAll->At(pos));
+		for (NpImpsCacheNpIdSet::iterator it = outRemovedAll->Begin();
+		     it != outRemovedAll->End(); ++it)
+			EraseLocked(&(*it));
 	}
 
 	m_mutex->Unlock();
@@ -1626,8 +1480,8 @@ int NpImpsCacheFriendStoreImpl::ApplyFullList(
 void NpImpsCacheFriendStoreImpl::CollectPendingAndRequested(const NpImpsCacheNpIdSet *npIds,
 							    NpImpsCacheNpIdSet *outSet)
 {
-	for (SceUInt32 pos = 0; pos < npIds->Size(); ++pos) {
-		const SceNpId *npId = npIds->At(pos);
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it) {
+		const SceNpId *npId = &(*it);
 		NpImpsCacheFriendEntryImpl *entry = FindLocked(npId);
 		if (entry != NULL) {
 			int rel = entry->GetRelation();
@@ -1643,8 +1497,8 @@ void NpImpsCacheFriendStoreImpl::CollectPendingAndRequested(const NpImpsCacheNpI
 void NpImpsCacheFriendStoreImpl::CollectAccepted(const NpImpsCacheNpIdSet *npIds,
 						 NpImpsCacheNpIdSet *outSet)
 {
-	for (SceUInt32 pos = 0; pos < npIds->Size(); ++pos) {
-		const SceNpId *npId = npIds->At(pos);
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it) {
+		const SceNpId *npId = &(*it);
 		NpImpsCacheFriendEntryImpl *entry = FindLocked(npId);
 		if (entry != NULL && entry->GetRelation() == NP_IMPS_CACHE_REL_ACCEPTED)
 			outSet->Insert(npId);
@@ -1665,13 +1519,11 @@ int NpImpsCacheFriendStoreImpl::AddOrUpdateList(
 		if (rosterItem == NULL)
 			continue;
 		const SceNpId *npId = rosterItem->GetNpId();
-		SceUInt32 slotIdx = LowerBoundLocked(npId);
-		bool exists = (slotIdx < m_count &&
-			       npImpsCacheCompareNpId(&m_entries[slotIdx].npId, npId) == 0);
+		FriendMap::iterator it = m_entries.find(*npId);
 		NpImpsCacheRosterData *held = rosterItem;
 		held->AddRef();
-		if (exists)
-			ret = UpdateEntryLocked(slotIdx, &held, &updated);
+		if (it != m_entries.end())
+			ret = UpdateEntryLocked(it->second.Get(), &held, &updated);
 		else
 			ret = AddEntryLocked(&held, &added);
 		held->Release();
@@ -1700,8 +1552,8 @@ int NpImpsCacheFriendStoreImpl::RemoveList(const NpImpsCacheNpIdSet *npIds)
 	CollectAccepted(npIds, &removedAccepted);
 	CollectPendingAndRequested(npIds, &removedPendingOrReq);
 
-	for (SceUInt32 pos = 0; pos < npIds->Size(); ++pos)
-		EraseLocked(npIds->At(pos));
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it)
+		EraseLocked(&(*it));
 
 	int ret = 0;
 	if (m_sink != NULL) {
@@ -1712,6 +1564,51 @@ int NpImpsCacheFriendStoreImpl::RemoveList(const NpImpsCacheNpIdSet *npIds)
 	}
 
 	m_mutex->Unlock();
+	return ret;
+}
+
+/* 0x812F48BC (TOOL): remove a single friend (caller holds store lock) */
+int NpImpsCacheFriendStoreImpl::RemoveSingle(const SceNpId *npId)
+{
+	NpImpsCacheNpIdSet removedAll;
+	NpImpsCacheNpIdSet removedAccepted;
+	NpImpsCacheNpIdSet removedPendingOrReq;
+	int relation = NP_IMPS_CACHE_REL_NONE;
+
+	int ret = GetRelation(npId, &relation);
+	if (ret >= 0) {
+		bool erased = EraseLocked(npId);
+		ret = 0;
+		if (erased) {
+			removedAll.Insert(npId);
+			if (removedAll.Size() != 0) {
+				if (m_sink != NULL)
+					ret = m_sink->NotifyFriendsRemoved(&removedAll);
+				if (ret >= 0) {
+					if (relation == NP_IMPS_CACHE_REL_ACCEPTED) {
+						removedAccepted.Insert(npId);
+						if (removedAccepted.Size() != 0) {
+							if (m_sink != NULL)
+								ret = m_sink->NotifyFriendRequestsRemoved(&removedAccepted);
+						} else {
+							ret = NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
+						}
+					} else if (relation == NP_IMPS_CACHE_REL_PENDING_OUT ||
+						   relation == NP_IMPS_CACHE_REL_REQUESTED_IN) {
+						removedPendingOrReq.Insert(npId);
+						if (removedPendingOrReq.Size() != 0) {
+							if (m_sink != NULL)
+								ret = m_sink->NotifyFriendContextRemoved(&removedPendingOrReq);
+						} else {
+							ret = NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
+						}
+					}
+				}
+			} else {
+				ret = NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
+			}
+		}
+	}
 	return ret;
 }
 
@@ -1816,8 +1713,8 @@ int NpImpsCacheFriendStoreImpl::ResetAllPresenceOffline()
 		return ret;
 	}
 
-	for (SceUInt32 pos = 0; pos < m_count; ++pos) {
-		SceNpId npId = m_entries[pos].npId;
+	for (FriendMap::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+		SceNpId npId = it->first;
 		UpdatePresence(&npId, &offlinePresence, NP_IMPS_SVC_PLATFORM_UNSPECIFIED);
 	}
 
@@ -1837,11 +1734,7 @@ int NpImpsCacheFriendStoreImpl::FetchFromRoster(
 int NpImpsCacheFriendStoreImpl::Clear()
 {
 	m_mutex->Lock();
-	for (SceUInt32 pos = 0; pos < m_count; ++pos) {
-		if (m_entries[pos].entry != NULL)
-			m_entries[pos].entry->Release();
-	}
-	m_count = 0;
+	m_entries.clear();
 	m_loaded = 0;
 	m_mutex->Unlock();
 	return 0;
@@ -1925,7 +1818,6 @@ NpImpsCacheBlockStoreImpl::NpImpsCacheBlockStoreImpl(NpImpsCacheStoreSink *sink,
 
 NpImpsCacheBlockStoreImpl::~NpImpsCacheBlockStoreImpl()
 {
-	Clear();
 }
 
 void NpImpsCacheBlockStoreImpl::Lock()
@@ -1961,10 +1853,13 @@ void NpImpsCacheBlockStoreImpl::CopyEntries(SceUInt32 startIndex, SceNpId *outEn
 		*outCount = 0;
 		if (outEntries != NULL && maxCount != 0 && startIndex < m_blockSet.Size()) {
 			SceUInt32 copied = 0;
-			for (SceUInt32 pos = startIndex;
-			     pos < m_blockSet.Size() && copied < maxCount; ++pos) {
-				outEntries[copied] = *m_blockSet.At(pos);
-				++copied;
+			SceUInt32 pos = 0;
+			for (NpImpsCacheNpIdSet::iterator it = m_blockSet.Begin();
+			     it != m_blockSet.End() && copied < maxCount; ++it, ++pos) {
+				if (pos >= startIndex) {
+					outEntries[copied] = *it;
+					++copied;
+				}
 			}
 			*outCount = copied;
 		}
@@ -1993,8 +1888,9 @@ int NpImpsCacheBlockStoreImpl::ApplyFullList(const SceNpId *entries, SceUInt32 c
 	bool wasLoaded = (m_loaded != 0);
 
 	NpImpsCacheNpIdSet toRemove;
-	for (SceUInt32 pos = 0; pos < m_blockSet.Size(); ++pos) {
-		const SceNpId *existing = m_blockSet.At(pos);
+	for (NpImpsCacheNpIdSet::iterator it = m_blockSet.Begin();
+	     it != m_blockSet.End(); ++it) {
+		const SceNpId *existing = &(*it);
 		if (!npImpsCacheArrayContains(existing, entries, count)) {
 			int ins = toRemove.Insert(existing);
 			if (ins < 0) {
@@ -2004,8 +1900,9 @@ int NpImpsCacheBlockStoreImpl::ApplyFullList(const SceNpId *entries, SceUInt32 c
 		}
 	}
 
-	for (SceUInt32 pos = 0; pos < toRemove.Size(); ++pos) {
-		const SceNpId *npId = toRemove.At(pos);
+	for (NpImpsCacheNpIdSet::iterator it = toRemove.Begin();
+	     it != toRemove.End(); ++it) {
+		const SceNpId *npId = &(*it);
 		if (!m_blockSet.Erase(npId)) {
 			m_mutex->Unlock();
 			return NP_IMPS_SVC_ERROR_INTERNAL;
@@ -2041,8 +1938,8 @@ int NpImpsCacheBlockStoreImpl::AddEntries(const NpImpsCacheNpIdSet *npIds)
 	NpImpsCacheNpIdSet added;
 	int firstError = 0;
 
-	for (SceUInt32 pos = 0; pos < npIds->Size(); ++pos) {
-		const SceNpId *npId = npIds->At(pos);
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it) {
+		const SceNpId *npId = &(*it);
 		if (!m_blockSet.Contains(npId)) {
 			int ins = m_blockSet.Insert(npId);
 			if (ins <= 0) {
@@ -2070,8 +1967,8 @@ int NpImpsCacheBlockStoreImpl::RemoveEntries(const NpImpsCacheNpIdSet *npIds)
 	m_mutex->Lock();
 	NpImpsCacheNpIdSet removed;
 
-	for (SceUInt32 pos = 0; pos < npIds->Size(); ++pos) {
-		const SceNpId *npId = npIds->At(pos);
+	for (NpImpsCacheNpIdSet::iterator it = npIds->Begin(); it != npIds->End(); ++it) {
+		const SceNpId *npId = &(*it);
 		m_blockSet.Erase(npId);
 		removed.Insert(npId);
 	}
@@ -2094,10 +1991,22 @@ int NpImpsCacheBlockStoreImpl::FetchAndApply(NpImpsCacheNpIdSet *outAdded,
 	if (ret < 0)
 		return ret;
 
+	SceUInt32 count = fetched.Size();
+	SceNpId *arr = NULL;
+	if (count > 0) {
+		ret = npImpsCacheAllocNpIdArray(count, &arr);
+		if (ret < 0)
+			return ret;
+		SceUInt32 pos = 0;
+		for (NpImpsCacheNpIdSet::iterator it = fetched.Begin(); it != fetched.End(); ++it)
+			arr[pos++] = *it;
+	}
 	Lock();
-	ret = ApplyFullList(fetched.Data(), fetched.Size(), outAdded, outRemoved, outFirstLoad);
+	ret = ApplyFullList(arr, count, outAdded, outRemoved, outFirstLoad);
 	if (ret < 0)
 		Unlock();
+	if (arr != NULL)
+		npImpsCacheFree(arr);
 	return ret;
 }
 

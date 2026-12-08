@@ -667,122 +667,21 @@ static bool builderIsStackEmpty(const XmppStanzaBuilder *builder)
 class XmppSaxParser : public BxceDocumentHandler {
 public:
 	/* 0x81314638 */
-	XmppSaxParser()
-		: m_saxParser(NULL),
-		  m_currentBuilder(NULL),
-		  m_completedQueue(NULL),
-		  m_savedSlot(-1),
-		  m_depth(0),
-		  m_lastError(0)
-	{
-	}
+	XmppSaxParser();
 
 	virtual ~XmppSaxParser() {}
 
 	/* 0x81314658 */
-	int initialize()
-	{
-		m_completedQueue = NULL;
-		m_saxParser = NULL;
-
-		m_completedQueue = reinterpret_cast<XmppBuilderQueue *>(
-			sceNpCommonMallocNpServerName(sizeof(XmppBuilderQueue)));
-		if (m_completedQueue != NULL) {
-			m_completedQueue->head = NULL;
-			m_completedQueue->tail = NULL;
-
-			m_saxParser = reinterpret_cast<BxceSaxParser *>(
-				sceNpCommonMallocNpServerName(sizeof(BxceSaxParser)));
-			if (m_saxParser != NULL) {
-				if (ScebXCe_C85586BD(m_saxParser) == 0) {
-					ScebXCe_9E06C329(m_saxParser);
-					ScebXCe_FF7CB737(&m_saxParser->parser, 1);
-					ScebXCe_A40944DD(&m_saxParser->parser, 0);
-					m_saxParser->handler = this;
-					m_saxParser->characterOffsets = 0;
-					m_savedSlot = -1;
-					m_depth = 0;
-					m_currentBuilder = NULL;
-					m_lastError = 0;
-					return 0;
-				}
-				sceNpCommonFreeNpServerName(m_saxParser);
-				m_saxParser = NULL;
-			}
-		}
-
-		terminate();
-		return NP_XMPP_ERR_NO_MEMORY;
-	}
+	int initialize();
 
 	/* 0x81314712 */
-	int terminate()
-	{
-		if (m_saxParser != NULL) {
-			ScebXCe_928189AB(m_saxParser);
-			sceNpCommonFreeNpServerName(m_saxParser);
-			m_saxParser = NULL;
-		}
-		if (m_completedQueue != NULL) {
-			XmppQueueNode *node = m_completedQueue->head;
-			while (node != NULL) {
-				m_completedQueue->head = node->next;
-				if (node->builder != NULL) {
-					builderDestroy(node->builder);
-					sceNpCommonFreeNpServerName(node->builder);
-				}
-				sceNpCommonFreeNpServerName(node);
-				node = m_completedQueue->head;
-			}
-			sceNpCommonFreeNpServerName(m_completedQueue);
-			m_completedQueue = NULL;
-		}
-		return 0;
-	}
+	int terminate();
 
 	/* 0x8131475E */
-	int feedChunk(const char *input, int size)
-	{
-		if (m_savedSlot >= 0)
-			ScebXCe_A12B0F90(m_saxParser, static_cast<SceUInt8>(m_savedSlot));
-
-		int ret = ScebXCe_4E9A7061(m_saxParser, input, size, 0);
-		switch (ret) {
-		case SCE_BXCE_ERROR_XML_PARSE_IN_PROGRESS:
-			m_savedSlot = ScebXCe_3CAF2B78(m_saxParser);
-			return 0;
-		case SCE_BXCE_ERROR_NO_MEMORY:
-			return NP_XMPP_ERR_NO_MEMORY;
-		case SCE_BXCE_ERROR_XML_PARSE_ABORTED: {
-			int err = m_lastError;
-			m_lastError = 0;
-			return err;
-		}
-		case 0:
-			return 0;
-		default:
-			sceClibPrintf("invalid format %x (%d)\n", ret, ret);
-			sceClibPrintf("bXResult_XML_InvalidDocumentElement %x (%d)\n",
-				      SCE_BXCE_ERROR_XML_INVALID_DOCUMENT_ELEMENT,
-				      SCE_BXCE_ERROR_XML_INVALID_DOCUMENT_ELEMENT);
-			return ret;
-		}
-	}
+	int feedChunk(const char *input, int size);
 
 	/* 0x813147F8 */
-	XmppStanzaBuilder *dequeueBuilder()
-	{
-		XmppQueueNode *node = m_completedQueue->head;
-		if (node == NULL)
-			return NULL;
-
-		m_completedQueue->head = node->next;
-		if (m_completedQueue->head == NULL)
-			m_completedQueue->tail = NULL;
-		XmppStanzaBuilder *builder = node->builder;
-		sceNpCommonFreeNpServerName(node);
-		return builder;
-	}
+	XmppStanzaBuilder *dequeueBuilder();
 
 	/* 0x81314816 */
 	virtual int startElement(void *userData, const char *name, int length,
@@ -958,6 +857,122 @@ private:
 	int m_lastError;			/* +0x18 */
 };
 
+/* 0x81314638 */
+__attribute__((noinline)) XmppSaxParser::XmppSaxParser()
+	: m_saxParser(NULL),
+	  m_currentBuilder(NULL),
+	  m_completedQueue(NULL),
+	  m_savedSlot(-1),
+	  m_depth(0),
+	  m_lastError(0)
+{
+}
+
+/* 0x81314658 */
+__attribute__((noinline)) int XmppSaxParser::initialize()
+{
+	m_completedQueue = NULL;
+	m_saxParser = NULL;
+
+	m_completedQueue = reinterpret_cast<XmppBuilderQueue *>(
+		sceNpCommonMallocNpServerName(sizeof(XmppBuilderQueue)));
+	if (m_completedQueue != NULL) {
+		m_completedQueue->head = NULL;
+		m_completedQueue->tail = NULL;
+
+		m_saxParser = reinterpret_cast<BxceSaxParser *>(
+			sceNpCommonMallocNpServerName(sizeof(BxceSaxParser)));
+		if (m_saxParser != NULL) {
+			if (ScebXCe_C85586BD(m_saxParser) == 0) {
+				ScebXCe_9E06C329(m_saxParser);
+				ScebXCe_FF7CB737(&m_saxParser->parser, 1);
+				ScebXCe_A40944DD(&m_saxParser->parser, 0);
+				m_saxParser->handler = this;
+				m_saxParser->characterOffsets = 0;
+				m_savedSlot = -1;
+				m_depth = 0;
+				m_currentBuilder = NULL;
+				m_lastError = 0;
+				return 0;
+			}
+			sceNpCommonFreeNpServerName(m_saxParser);
+			m_saxParser = NULL;
+		}
+	}
+
+	terminate();
+	return NP_XMPP_ERR_NO_MEMORY;
+}
+
+/* 0x81314712 */
+__attribute__((noinline)) int XmppSaxParser::terminate()
+{
+	if (m_saxParser != NULL) {
+		ScebXCe_928189AB(m_saxParser);
+		sceNpCommonFreeNpServerName(m_saxParser);
+		m_saxParser = NULL;
+	}
+	if (m_completedQueue != NULL) {
+		XmppQueueNode *node = m_completedQueue->head;
+		while (node != NULL) {
+			m_completedQueue->head = node->next;
+			if (node->builder != NULL) {
+				builderDestroy(node->builder);
+				sceNpCommonFreeNpServerName(node->builder);
+			}
+			sceNpCommonFreeNpServerName(node);
+			node = m_completedQueue->head;
+		}
+		sceNpCommonFreeNpServerName(m_completedQueue);
+		m_completedQueue = NULL;
+	}
+	return 0;
+}
+
+/* 0x8131475E */
+__attribute__((noinline)) int XmppSaxParser::feedChunk(const char *input, int size)
+{
+	if (m_savedSlot >= 0)
+		ScebXCe_A12B0F90(m_saxParser, static_cast<SceUInt8>(m_savedSlot));
+
+	int ret = ScebXCe_4E9A7061(m_saxParser, input, size, 0);
+	switch (ret) {
+	case SCE_BXCE_ERROR_XML_PARSE_IN_PROGRESS:
+		m_savedSlot = ScebXCe_3CAF2B78(m_saxParser);
+		return 0;
+	case SCE_BXCE_ERROR_NO_MEMORY:
+		return NP_XMPP_ERR_NO_MEMORY;
+	case SCE_BXCE_ERROR_XML_PARSE_ABORTED: {
+		int err = m_lastError;
+		m_lastError = 0;
+		return err;
+	}
+	case 0:
+		return 0;
+	default:
+		sceClibPrintf("invalid format %x (%d)\n", ret, ret);
+		sceClibPrintf("bXResult_XML_InvalidDocumentElement %x (%d)\n",
+			      SCE_BXCE_ERROR_XML_INVALID_DOCUMENT_ELEMENT,
+			      SCE_BXCE_ERROR_XML_INVALID_DOCUMENT_ELEMENT);
+		return ret;
+	}
+}
+
+/* 0x813147F8 */
+__attribute__((noinline)) XmppStanzaBuilder *XmppSaxParser::dequeueBuilder()
+{
+	XmppQueueNode *node = m_completedQueue->head;
+	if (node == NULL)
+		return NULL;
+
+	m_completedQueue->head = node->next;
+	if (m_completedQueue->head == NULL)
+		m_completedQueue->tail = NULL;
+	XmppStanzaBuilder *builder = node->builder;
+	sceNpCommonFreeNpServerName(node);
+	return builder;
+}
+
 namespace {
 
 /* 0x81314548 */
@@ -992,7 +1007,7 @@ static int parserDestroy(XmppSaxParser *parser)
 }
 
 /* 0x813145C2 */
-static int parserFeed(XmppSaxParser *parser, const char *buf, int len)
+static __attribute__((noinline)) int parserFeed(XmppSaxParser *parser, const char *buf, int len)
 {
 	return parser->feedChunk(buf, len);
 }
@@ -1064,7 +1079,7 @@ static int keepAliveGetWait(const NpRtKeepAlive *ka, SceUInt8 *outEnabled,
 }
 
 /* 0x81315776 */
-static inline __attribute__((always_inline)) int keepAliveTick(NpRtKeepAlive *ka, NpRtXmppClient *client, int forceSend)
+static __attribute__((noinline)) int keepAliveTick(NpRtKeepAlive *ka, NpRtXmppClient *client, int forceSend)
 {
 	if (ka->intervalUsec < 0)
 		return 0;

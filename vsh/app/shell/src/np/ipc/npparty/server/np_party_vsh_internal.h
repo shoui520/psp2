@@ -236,4 +236,32 @@ int npPartyIpcSendGameSessionReady(const SceNpPartyGameSessionUpdateReady *ready
 				   SceUInt8 memberCount);				/* 0x813CAE5C */
 int npPartyIpcSendGameLeft(const SceNpPartyRoomLeftReason *reason);			/* 0x813CAEF6 */
 
+/* Global SceNpParty VSH state (0x815C8FB8, 6288 bytes) */
+struct NpPartyVshContext {
+	NpPartyVshContext();
+
+	SceUInt8 initialized;
+	SceUInt8 headerAlignment[3];
+	SceNpPartyInitParam gameInitParam;
+	SceUID gameAppId;
+	NpPartyGameHandlerFlags gameHandlers;
+	SceUInt16 gameClientState;
+	SceNpPartyState partyState;
+	SceUInt32 stateAlignment;
+	NpPartyAppRoomSnapshot room;
+	SceNpPartyMemberVoiceInfo voiceStates[SCE_NP_PARTY_MEMBER_NUM_MAX];
+	SceUInt8 voiceStateCount;
+	SceUInt8 voiceAlignment[3];
+	NpPartyMemberSessionSlot sessions[SCE_NP_PARTY_MEMBER_NUM_MAX];
+	SceUInt8 sessionCount;
+	SceUInt8 sessionAlignment[3];
+	SceKernelLwMutexWork mutex;
+	int voiceSuspendState;
+	SceUInt32 voiceSuspendAlignment;
+	SceKernelSysClock voiceTalkingTimestamps[SCE_NP_PARTY_MEMBER_NUM_MAX];
+	char roomSessionId[NP_PARTY_ROOM_SESSION_ID_SIZE];
+};
+
+extern NpPartyVshContext s_partyVshCtx;
+
 #endif /* SHELL_NP_PARTY_VSH_INTERNAL_H */

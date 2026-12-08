@@ -519,8 +519,8 @@ void npRtDestroyBxceDocument(BxceDocument *xmlDoc)
 	}
 }
 
-/* 0x8130FA7A, 0x8130FAC8 */
-int npRtReleaseAnyStanza(NpRtAnyStanza *anyStanza)
+/* 0x8130FA7A */
+static __attribute__((noinline)) int npRtReleaseAnyStanzaImpl(NpRtAnyStanza *anyStanza)
 {
 	switch (anyStanza->kind) {
 	case NP_RT_STANZA_KIND_MESSAGE:
@@ -543,6 +543,12 @@ int npRtReleaseAnyStanza(NpRtAnyStanza *anyStanza)
 	anyStanza->kind = NP_RT_STANZA_KIND_NONE;
 	anyStanza->stanza = NULL;
 	return 0;
+}
+
+/* 0x8130FAC8 */
+int npRtReleaseAnyStanza(NpRtAnyStanza *anyStanza)
+{
+	return npRtReleaseAnyStanzaImpl(anyStanza);
 }
 
 /* --------------------------------------------------------------------------

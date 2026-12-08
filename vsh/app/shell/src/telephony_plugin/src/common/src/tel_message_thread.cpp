@@ -6,6 +6,9 @@
 #include <scetypes.h>
 #include "../tel_common.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<telephony::TelEventInfo>, paf::allocator<paf::common::SharedPtr<telephony::TelEventInfo> >)
+PAF_VECTOR_NOINLINE_CLEAR(paf::common::SharedPtr<telephony::TelEventInfo>, paf::allocator<paf::common::SharedPtr<telephony::TelEventInfo> >)
+
 namespace telephony {
 
 /* 0x81454104 */

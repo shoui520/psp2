@@ -20,6 +20,7 @@
 #include <thread/thread.h>
 
 #include "shell.h"
+#include "src/livespace_db/lsdb_keys.h"
 
 extern "C" {
 extern SceUInt64 sceKernelGetProcessTimeWide(void);
@@ -68,17 +69,33 @@ static paf::job::JobQueue *s_shutterJobQueue = NULL;
 static paf::memory::HeapAllocator *s_shutterHeap = NULL;
 static paf::memory::HeapAllocator *s_shutterAlloc = NULL;
 
+/* 0x81244564 */
+static __attribute__((noinline)) paf::memory::HeapAllocator *shutterGetAllocator(void)
+{
+	return s_shutterAlloc;
+}
+
+/* 0x81244AB0 */
+static __attribute__((noinline)) paf::memory::HeapAllocator *
+shutterSetAllocator(paf::memory::HeapAllocator *alloc)
+{
+	s_shutterAlloc = alloc;
+	return s_shutterAlloc;
+}
+
 static void *shutterAlloc(SceSize size)
 {
-	if (s_shutterAlloc != NULL)
-		return s_shutterAlloc->sce_paf_malloc(size);
+	paf::memory::HeapAllocator *alloc = shutterGetAllocator();
+	if (alloc != NULL)
+		return alloc->sce_paf_malloc(size);
 	return NULL;
 }
 
 static void shutterFree(void *ptr)
 {
-	if (s_shutterAlloc != NULL)
-		s_shutterAlloc->sce_paf_free(ptr);
+	paf::memory::HeapAllocator *alloc = shutterGetAllocator();
+	if (alloc != NULL)
+		alloc->sce_paf_free(ptr);
 }
 
 class ShutterSoundJob : public paf::common::SlotJobItem {
@@ -93,16 +110,7 @@ public:
 		shutterFree(ptr);
 	}
 
-	ShutterSoundJob(SceUInt32 *audioState, SceUInt32 soundType, int useCameraVol)
-		: paf::common::SlotJobItem("SceShutterSoundJob", NULL),
-		  m_audioState(audioState),
-		  m_soundType(soundType),
-		  m_useCameraVol(useCameraVol),
-		  m_mutex("SceShutterSoundJob", 0),
-		  m_cond(m_mutex, "SceShutterSoundJob", 0)
-	{
-		sceKernelPowerLock(SCE_KERNEL_POWER_TICK_DEFAULT);
-	}
+	ShutterSoundJob(SceUInt32 *audioState, SceUInt32 soundType, int useCameraVol);
 
 	virtual ~ShutterSoundJob()
 	{
@@ -246,8 +254,10 @@ public:
 				 void *userData)
 	{
 		(void)index;
-		(void)item;
-		(void)userData;
+		if (userData != NULL) {
+			paf::common::SharedPtr<paf::job::JobItem> hold(item);
+			(void)hold;
+		}
 	}
 
 	ShutterSoundManager(paf::memory::HeapAllocator *allocator, paf::job::JobQueue *jobQueue)
@@ -298,9 +308,22 @@ static int shutterManagerInit(const ShutterSoundInitParam *param)
 	if (param->allocator == NULL || param->jobQueue == NULL)
 		return kShutterErrInvalidParam;
 
-	s_shutterAlloc = param->allocator;
+	shutterSetAllocator(param->allocator);
 	s_shutterManager = new ShutterSoundManager(param->allocator, param->jobQueue);
 	return (s_shutterManager != NULL) ? 0 : kShutterErrNotReady;
+}
+
+/* 0x8124478C */
+__attribute__((noinline))
+ShutterSoundJob::ShutterSoundJob(SceUInt32 *audioState, SceUInt32 soundType, int useCameraVol)
+	: paf::common::SlotJobItem("SceShutterSoundJob", NULL),
+	  m_audioState(audioState),
+	  m_soundType(soundType),
+	  m_useCameraVol(useCameraVol),
+	  m_mutex("SceShutterSoundJob", 0),
+	  m_cond(m_mutex, "SceShutterSoundJob", 0)
+{
+	sceKernelPowerLock(SCE_KERNEL_POWER_TICK_DEFAULT);
 }
 
 } /* anonymous namespace */
@@ -334,18 +357,37 @@ int shellShutterSoundPlay(SceUInt32 soundType, int useCameraVol)
 
 /* SceShellSvcServer dispatch table entrypoints for 0x00140000-0x0014FFFF */
 
-/* 0x812443C0 -> 0x812444BC */
-int shellSvcDisp_14_Sync(IPMI::Session *session, SceUInt32 methodId,
-			 const IPMI::DataInfo *inList, SceUInt32 inCount,
-			 IPMI::BufferInfo *outList, SceUInt32 outCount)
+/* 0x812443B4 */
+static __attribute__((noinline)) int shutterPlayCameraSound(IPMI::Session *session,
+							    SceUInt32 soundType)
+{
+	(void)session;
+	return shellShutterSoundPlay(soundType, 1);
+}
+
+/* 0x812444BC */
+static __attribute__((noinline)) int shutterHandleSyncMethod(IPMI::Session *session,
+							     SceUInt32 methodId,
+							     const IPMI::DataInfo *inList,
+							     SceUInt32 inCount,
+							     IPMI::BufferInfo *outList,
+							     SceUInt32 outCount)
 {
 	(void)inCount;
 	if (methodId != kShutterMethodPlay)
 		return kIpmiErrUnsupported;
 
 	SceUInt32 soundType = *(const SceUInt32 *)inList[0].pData;
-	int result = shellShutterSoundPlay(soundType, 1);
+	int result = shutterPlayCameraSound(session, soundType);
 	return session->respondToSyncMethodRequest(result, outList, outCount);
+}
+
+/* 0x812443C0 -> 0x812444BC */
+int shellSvcDisp_14_Sync(IPMI::Session *session, SceUInt32 methodId,
+			 const IPMI::DataInfo *inList, SceUInt32 inCount,
+			 IPMI::BufferInfo *outList, SceUInt32 outCount)
+{
+	return shutterHandleSyncMethod(session, methodId, inList, inCount, outList, outCount);
 }
 
 /* 0x812443D4 */

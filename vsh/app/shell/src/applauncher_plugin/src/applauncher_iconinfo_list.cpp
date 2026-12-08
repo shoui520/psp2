@@ -43,26 +43,26 @@ using namespace paf;
 #define APPLAUNCHER_INFO_ITEM_LABEL		0x6254DF7B
 #define APPLAUNCHER_INFO_ITEM_VALUE		0xFF7C6472
 
-/* PLACEHOLDER: the text of a value not known */
+/* the text of a value not known */
 #define APPLAUNCHER_INFO_MSG_NONE		0xAF471967
 
-/* PLACEHOLDER: the size item's timer, adding a dot to its value until the size is counted */
+/* the size item's timer, adding a dot to its value until the size is counted */
 #define APPLAUNCHER_INFO_SIZE_TIMER		(ui::Handler::CB_INTERVAL | 0x303A)
 #define APPLAUNCHER_INFO_SIZE_TIMER_INTERVAL	50.0f
 #define APPLAUNCHER_INFO_SIZE_DOTS		10
 
-/* PLACEHOLDER: the shell events the size item listens to: its count stopped, and counted again */
+/* the shell events the size item listens to: its count stopped, and counted again */
 #define APPLAUNCHER_INFO_EVENT_STOP		2
 #define APPLAUNCHER_INFO_EVENT_RESTART		3
 
-/* PLACEHOLDER: the sizes gamePluginTitleGetSizes is asked for */
+/* the sizes gamePluginTitleGetSizes is asked for */
 #define APPLAUNCHER_INFO_SIZES_APP		1
 #define APPLAUNCHER_INFO_SIZES_PATCH		2
 #define APPLAUNCHER_INFO_SIZES_ADDCONT		4
 #define APPLAUNCHER_INFO_SIZES_DATA		8
 #define APPLAUNCHER_INFO_SIZES_ALL		15
 
-/* PLACEHOLDER: an application's _apptype of a game */
+/* an application's _apptype of a game */
 #define APPLAUNCHER_INFO_APPTYPE_GAME		1
 
 /* a field of an #appsize set to units (game_appsize.h), its top bits cleared */
@@ -185,7 +185,7 @@ ApplauncherIconInfoItem::~ApplauncherIconInfoItem()
 }
 
 /*
- * PLACEHOLDER: the job counting an application's size (72 bytes, vtable 0x8152FB18): a game's
+ * the job counting an application's size (72 bytes, vtable 0x8152FB18): a game's
  * from the fields of its #appsize not counted yet, which it then writes, another application's
  * whole.
  */
@@ -569,7 +569,7 @@ static int applauncherIconInfoSizeJobIsCanceled(void *arg)
 	return arg != NULL && ((job::JobItem *)arg)->IsCanceled();
 }
 
-/* PLACEHOLDER: the job of an item of the list: a function run on the queue and one called when
+/* the job of an item of the list: a function run on the queue and one called when
    done, both with the item (its code folds with ApplauncherChangeLogJob's) */
 class ApplauncherIconInfoItemJob : public job::JobItem {
 public:
@@ -628,11 +628,11 @@ extern void shellSizeTextKb(paf::wstring *text, SceUInt32 sizeKb);
 #define APPLAUNCHER_INFO_LABEL_SAVEDATA_SIZE	0xFCB9D3CCu
 #endif
 
-/* PLACEHOLDER: the texts of the save data's state */
+/* the texts of the save data's state */
 #define APPLAUNCHER_INFO_MSG_SAVEDATA		0x18C0105A
 #define APPLAUNCHER_INFO_MSG_SAVEDATA_ATTR	0xEABB577A
 
-/* PLACEHOLDER: what a job's Finish gets besides its own result when it stopped (value only) */
+/* what a job's Finish gets besides its own result when it stopped (value only) */
 #define APPLAUNCHER_INFO_ERROR_STOPPED		((int)0x80101108)
 
 /* the state read (0x810DE280), and shown (0x810DE3BE) */
@@ -945,6 +945,8 @@ static void applauncherIconInfoSaveDataDetailFinish(int result, void *userContex
 
 static int applauncherIconInfoSaveDataSlotRun(ApplauncherIconInfoItemJob *job, void *arg);
 static void applauncherIconInfoSaveDataSlotFinish(int result, void *arg);
+static void applauncherIconInfoSaveDataSlotOnReady(int32_t type, ui::Handler *self, ui::Event *e,
+						   void *data);
 
 ApplauncherIconInfoSaveDataSlotItem::ApplauncherIconInfoSaveDataSlotItem(const string &path,
 	const string &dir, int attr, ui::Widget *parent, ui::ListItem::CreateParam *param)
@@ -1022,7 +1024,7 @@ void ApplauncherIconInfoSaveDataSlotItem::Setup(const wstring &label, SceUInt8 *
 		HideWidget(labelText, NULL);
 		labelText->SetString(label);
 		labelText->AddEventListener(ui::Handler::CB_STATE_READY,
-			new ui::EventCBListener(applauncherIconInfoItemOnReady, this));
+			new ui::EventCBListener(applauncherIconInfoSaveDataSlotOnReady, this));
 	}
 
 	m_cache = cache;
@@ -1048,7 +1050,7 @@ void ApplauncherIconInfoSaveDataSlotItem::Setup(const wstring &label, SceUInt8 *
 	}
 }
 
-int ApplauncherIconInfoSaveDataSlotItem::ReadSlotChunk(char *buf, SceUID fd, SceUInt32 offset,
+__attribute__((noinline)) int ApplauncherIconInfoSaveDataSlotItem::ReadSlotChunk(char *buf, SceUID fd, SceUInt32 offset,
 						       int *outInChunkOffset,
 						       SceUInt32 *cachedChunk)
 {
@@ -1185,22 +1187,51 @@ static void applauncherIconInfoSaveDataSlotFinish(int result, void *arg)
 
 	item->SetValue(valueText);
 }
+
+/* (0x810DE5C8, TOOL) */
+static void applauncherIconInfoSaveDataSlotOnReady(int32_t type, ui::Handler *self, ui::Event *e,
+						   void *data)
+{
+	(void)type;
+	(void)e;
+	if (self == NULL)
+		return;
+
+	ui::ListItem *item = (ui::ListItem *)data;
+	ui::ListView *listView = item->GetListView() != NULL &&
+		item->GetListView()->IsInherit(ui::ListView::TypeName()) ? item->GetListView() : NULL;
+	ui::Widget *labelText = item->FindChild(IDParam(s_empty_name, APPLAUNCHER_INFO_ITEM_LABEL), 0);
+	ui::Widget *valueText = item->FindChild(IDParam(s_empty_name, APPLAUNCHER_INFO_ITEM_VALUE), 0);
+
+	if (listView == NULL || labelText == NULL || valueText == NULL)
+		return;
+
+	math::v4 size = *labelText->GetSize(0);
+	listView->SetCellSize(item->GetSegmentIndex(), item->GetCellIndex(), size);
+	ScePafWidget_44B22ACA(labelText, common::transition::Type_FadeinFast, 200.0f, NULL, NULL);
+
+	math::v4 pos = valueText->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+	valueText->SetPos(math::v4(pos.extract_x(),
+				   labelText->GetSize(0)->extract_y() * 0.5f, 0.0f, 0.0f));
+	valueText->SetAlign(valueText->m_align_x, 2, valueText->m_align_z, NULL);
+	ScePafWidget_44B22ACA(valueText, common::transition::Type_FadeinFast, 200.0f, NULL, NULL);
+}
 #endif /* !FW_TYPE_CEX */
 
 /* the auto-start check's item: its template, label and check box */
 #define APPLAUNCHER_INFO_CHECK_TEMPLATE		0x3947CB9E
 #define APPLAUNCHER_INFO_CHECK_LABEL		0x071E2A0C
 #define APPLAUNCHER_INFO_CHECK_BOX		0xDC729926
-#define APPLAUNCHER_INFO_CHECK_MSG		0x43EC15D9	/* PLACEHOLDER: the label's text */
+#define APPLAUNCHER_INFO_CHECK_MSG		0x43EC15D9	/* the label's text */
 
-/* PLACEHOLDER: the #appconf bit the check box shows cleared */
+/* the #appconf bit the check box shows cleared */
 #define APPLAUNCHER_INFO_APPCONF_CHECK		0x800
 
-/* PLACEHOLDER: the usage counter of the check set */
+/* the usage counter of the check set */
 #define APPLAUNCHER_INFO_COUNTER_CHECK		244
 
 /*
- * PLACEHOLDER: the "DispInfomationDialogJob": the check written to the application's #appconf,
+ * the "DispInfomationDialogJob": the check written to the application's #appconf,
  * counted when it is set (48 bytes, vtable 0x8152FCAC).
  */
 class ApplauncherIconInfoCheckJob : public job::JobItem {
@@ -1410,13 +1441,13 @@ ApplauncherIconInfoFactory::~ApplauncherIconInfoFactory()
 {
 }
 
-/* PLACEHOLDER: the application's title (0x810DF726) */
+/* the application's title (0x810DF726) */
 void ApplauncherIconInfoFactory::GetTitle(wstring *title)
 {
 	common::Utf8ToUtf16(string(sceLsdbGetTitle(m_appInfo)), title, 0);
 }
 
-/* PLACEHOLDER: a time in UTC as the local time's text (0x810DF792) */
+/* a time in UTC as the local time's text (0x810DF792) */
 int applauncherIconInfoFormatTime(const rtc::Tick *utc, wstring *text)
 {
 	rtc::Tick local;
@@ -1440,7 +1471,7 @@ int applauncherIconInfoFormatTime(const rtc::Tick *utc, wstring *text)
 	return 0;
 }
 
-/* PLACEHOLDER: an SQLite time in UTC as the local time's text (0x810DF844) */
+/* an SQLite time in UTC as the local time's text (0x810DF844) */
 int applauncherIconInfoFormatSQLiteTime(const string *sqlTime, wstring *text)
 {
 	rtc::Tick utc;
@@ -1471,7 +1502,7 @@ int applauncherIconInfoFormatSQLiteTime(const string *sqlTime, wstring *text)
 	return ret;
 }
 
-/* PLACEHOLDER: the application's APP_VER as it is shown, without its leading zero; empty for
+/* the application's APP_VER as it is shown, without its leading zero; empty for
    "0.00" and "00.00" (0x810DF90E) */
 void applauncherIconInfoGetVersion(LsdbAppInfoPtr *appInfo, wstring *version)
 {

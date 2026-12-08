@@ -3,9 +3,73 @@
  * machine for TelBbmcAdapterLoopback (3.650.011-CEX: 0x813D8478..0x813D965A).
  */
 #include <std/string.h>
+#include <common/string_util.h>
 #include "../../tel_bbmc_adapter.h"
 
 namespace telephony {
+
+/* TelBbmcLoopbackQueue (0x81444C00, 0x81444CE4, 0x81444D68) */
+TelBbmcLoopbackQueue::TelBbmcLoopbackQueue(const char *name, SceSize maxCount)
+	: m_maxCount(maxCount),
+	  m_active(false),
+	  m_mutex(name, 0),
+	  m_notFullCond(m_mutex, paf::common::FormatString("%sFull", name).c_str(), 0),
+	  m_notEmptyCond(m_mutex, paf::common::FormatString("%sEmpty", name).c_str(), 0)
+{
+	if (m_items.capacity() < m_maxCount)
+		m_items.reserve(m_maxCount);
+}
+
+void TelBbmcLoopbackQueue::Activate()
+{
+	m_mutex.Lock();
+	m_active = true;
+	m_mutex.Unlock();
+}
+
+void TelBbmcLoopbackQueue::Deactivate()
+{
+	m_mutex.Lock();
+	m_active = false;
+	m_items.clear();
+	m_notFullCond.NotifyAll();
+	m_notEmptyCond.NotifyAll();
+	m_mutex.Unlock();
+}
+
+TelephonyResult TelBbmcLoopbackQueue::Push(const TelBbmcNotifyItem &item)
+{
+	TelephonyResult res(TEL_OK);
+	m_mutex.Lock();
+	while (m_items.size() == m_maxCount && m_active)
+		m_notFullCond.Wait(0);
+	if (m_active) {
+		TelBbmcLoopbackItem entry;
+		entry.eventId = item.eventId;
+		entry.eventArg = item.eventArg;
+		m_items.push_back(entry);
+		m_notEmptyCond.Notify();
+	} else {
+		res.SetCode(TEL_ERR_NOT_INITIALIZED);
+	}
+	m_mutex.Unlock();
+	return res;
+}
+
+bool TelBbmcLoopbackQueue::Pop(TelBbmcNotifyItem *outItem)
+{
+	m_mutex.Lock();
+	if (m_items.empty()) {
+		m_mutex.Unlock();
+		return false;
+	}
+	outItem->eventId = m_items[0].eventId;
+	outItem->eventArg = m_items[0].eventArg;
+	m_items.erase(m_items.begin());
+	m_notFullCond.Notify();
+	m_mutex.Unlock();
+	return true;
+}
 
 enum TelLoopbackModemState {
 	LOOPBACK_STATE_OFF = 0,

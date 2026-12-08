@@ -44,12 +44,12 @@ using namespace paf;
 /* the power icon's label */
 #define APPLAUNCHER_ICON_MSG_POWER	0xC75A2636
 
-/* PLACEHOLDER: an icon's type for a web link, its URL started in the browser */
+/* an icon's type for a web link, its URL started in the browser */
 #define APPLAUNCHER_ICON_TYPE_WEBLINK	2
-/* PLACEHOLDER: the launch's flag for a link */
+/* the launch's flag for a link */
 #define APPLAUNCHER_ICON_LAUNCH_LINK	0x20000
 
-/* PLACEHOLDER: the error and the text of the dialog a press of an unavailable icon shows */
+/* the error and the text of the dialog a press of an unavailable icon shows */
 #define APPLAUNCHER_ICON_UNAVAILABLE_ERROR	0x8010330C
 #define APPLAUNCHER_ICON_MSG_UNAVAILABLE	0x78D452F9
 
@@ -59,7 +59,7 @@ using namespace paf;
 /* the image of an icon its parental lock keeps from starting */
 #define APPLAUNCHER_ICON_LOCKED_PATH	"vs0:data/internal/icon/parental_lock.png"
 
-/* PLACEHOLDER: the languages' codes by SCE_SYSTEM_PARAM_LANG_*, Turkish none; nothing in this
+/* the languages' codes by SCE_SYSTEM_PARAM_LANG_*, Turkish none; nothing in this
    build reads them */
 extern "C" int sceAppMgrLaunchAppByNameForShell(int flags, const char *name, const char *param);
 extern "C" int sceCesUcs2StrToUtf8Str(SceCesUcsContext *ces, const uint16_t *ucs2str,
@@ -71,7 +71,7 @@ static string s_languageCodes[20] = {
 	"ct", "cs", "fi", "sw", "dk", "no", "pl", "pb", "gb",
 };
 
-/* PLACEHOLDER: the applications of the system's that are not system icons: Welcome Park and
+/* the applications of the system's that are not system icons: Welcome Park and
    the settings */
 static string s_userTitles[2] = {
 	"NPXS10007", "NPXS10010",
@@ -80,7 +80,7 @@ static string s_userTitles[2] = {
 /*
  * The drag's pages (0x81544358-0x81544367): the page the dragged icon was last on (Sony's
  * "OldParentTab", from its messages), the page an edge turns to and the seconds it has been
- * held there (PLACEHOLDER names), and whether an edge may turn the page (PLACEHOLDER: set once
+ * held there (PLACEHOLDER names), and whether an edge may turn the page (set once
  * the icon has been away from the edges).
  */
 static ApplauncherPage *s_oldParentTab = NULL;
@@ -431,6 +431,31 @@ void ApplauncherIcon::Reload()
 {
 	Update(false);
 }
+
+#if !defined(FW_TYPE_CEX)
+/* (0x810CCF50, TOOL) */
+void ApplauncherIcon::ReloadAppHomeImage()
+{
+	if (m_icon != NULL) {
+		{
+			intrusive_ptr<cache::CacheImageInterface> none;
+
+			m_icon->m_widget->SetDrawObjMaskBit(&none, 0, 0);
+		}
+		m_icon->m_widget->SetTexture(
+			g_applauncherPlugin->GetTexture(IDParam(s_empty_name, 0xAFDEF9D0u)), 0, 0);
+	}
+	applauncherIconCacheClear(m_image);
+	m_image.clear();
+	applauncherDataCacheMakeSpace();
+
+	char path[2048];
+	sce_paf_strncpy(path, m_data->iconPath.c_str(), sizeof(path));
+	applauncherIconCacheLoad(string(path), &m_image, NULL, NULL, false);
+	if (m_icon != NULL)
+		m_icon->m_widget->SetDrawObjMaskBit(&m_image, 0, 0);
+}
+#endif
 
 /* (0x810D0566) */
 int ApplauncherIcon::Launch()

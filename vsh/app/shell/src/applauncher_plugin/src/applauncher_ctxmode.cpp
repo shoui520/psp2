@@ -15,7 +15,7 @@ extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...
 /* (0x815442B8) */
 const char *AppTabContextMenuMode::s_className = "AppTabContextMenuMode";
 
-/* PLACEHOLDER: the icon whose context menu the mode shows (0x815559F0), and whether the game
+/* the icon whose context menu the mode shows (0x815559F0), and whether the game
    plugin's dialog hold stays on when the mode ends (0x815559F8) */
 static paf::common::SharedPtr<ApplauncherIcon> s_contextMenuIcon;
 static bool s_keepHold;

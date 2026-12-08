@@ -477,6 +477,7 @@ typedef char TopmenuInstallErrorSizeCheck[sizeof(TopmenuInstallError) == 68 ? 1 
 
 /* Helper structs embedded in TopWindow */
 struct TopmenuLaunchSeq {
+	TopmenuLaunchSeq();
 	SceInt32 state;						/* +0x00 */
 	SceInt32 targetPageKey;					/* +0x04 */
 	bool autoStart;						/* +0x08 */
@@ -736,6 +737,9 @@ int topmenuShowAppError(SceInt32 errorCode, const LsdbAppInfoPtr *appInfo,
 			const wchar_t *msgArgA, const wchar_t *msgArgB,
 			const wchar_t *msgArgC, const wchar_t *msgArgD,
 			const wchar_t *msgArgE);
+int topmenuShowAppError(SceInt32 errorCode, const LsdbAppInfoPtr *appInfo,
+			CommonGuiDialogHandler *handler,
+			const wchar_t *msgArgA);
 void topmenuShowPowerHoldErrorDialog(SceInt32 errorCode);
 
 /* Batch 3-5 cross-TU hooks (real signatures verified in IDA) */
@@ -764,6 +768,9 @@ void topmenuNotifyLaunchSeqReady(SceInt32 pageKey);				/* 0x8127C7B6 */
 void topmenuNotifyForegroundReady(TopmenuAppProcess *proc);			/* 0x8127C7CE */
 SceInt32 topmenuGetPsnSignInState(void);					/* 0x81281424 */
 bool topmenuIsPowerSuspendNormal(void);						/* 0x8128138E */
+#if !defined(FW_TYPE_CEX)
+TopTab *topmenuFindAppHomeTab(TopWindow *window);				/* 0x8126DFFA (TOOL) */
+#endif
 TopTab *topmenuFindDebuggerTab(TopWindow *window);				/* 0x8127A3DA */
 TopTab *topmenuFindTabByTitleId(TopWindow *window, const char *titleId);	/* 0x8127813C */
 void topmenuTriggerLiveAreaUpdate(SceInt32 pageKey);				/* 0x812738F2 */
@@ -1014,5 +1021,24 @@ void importSavedataPluginExit(paf::Plugin *plugin);
 
 /* Storage free-space helper (0x8137E308) */
 int gameIoGetDeviceSpace(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
+
+#define TOPMENU_LIST_INLINE_ERASE(T) \
+	namespace paf { \
+	template<> inline __attribute__((always_inline)) \
+	list<T, allocator<T> >::iterator \
+	list<T, allocator<T> >::erase(iterator where) \
+	{ \
+		_Node *node = where.node; \
+		_Node *next = node->next; \
+		node->next->prev = node->prev; \
+		node->prev->next = node->next; \
+		operator delete(node); \
+		--count; \
+		return iterator(next); \
+	} \
+	}
+
+TOPMENU_LIST_INLINE_ERASE(int)
+TOPMENU_LIST_INLINE_ERASE(TopmenuAppFlagEntry)
 
 #endif

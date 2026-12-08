@@ -59,15 +59,15 @@ static int s_inetWasConnected = 0;			/* 0x8156F41C */
 static int s_adhocWasConnected = 0;			/* 0x8156F420 */
 static NetCtlIpcClient s_ipcClients[NETCTL_IPC_MAX_CLIENTS]; /* 0x8156F428 */
 
-static inline __attribute__((always_inline)) void netCtlIpcEventLogPut(int category, int eventId, int flags,
-								       const void *payload, SceSize size)
+extern "C" __attribute__((noinline)) int vshEventLogPut(int category, int eventId, int flags,
+							const void *payload, SceSize size)
 {
 	NetCtlEventLogEntry entry;
 
 	entry.payload = payload;
 	entry.size = size;
 	entry.copySize = size;
-	_vshEventLogPut(category, eventId, flags, &entry);
+	return _vshEventLogPut(category, eventId, flags, &entry);
 }
 
 static inline __attribute__((always_inline)) NetCtlIpcClient *netCtlIpcFindClient(IPMI::Session *session)
@@ -257,7 +257,7 @@ static void netCtlIpcOnNetEvent(int prevState, int newState, int eventCode,
 		sceClibStrlcpy(logReady.primary_dns, info.primary_dns, sizeof(logReady.primary_dns));
 		SceShell_7AD86CE1(SCE_NET_CTL_INFO_SECONDARY_DNS, &info);
 		sceClibStrlcpy(logReady.secondary_dns, info.secondary_dns, sizeof(logReady.secondary_dns));
-		netCtlIpcEventLogPut(NETCTL_EVENT_LOG_CATEGORY, 1, 0, &logReady, sizeof(logReady));
+		vshEventLogPut(NETCTL_EVENT_LOG_CATEGORY, 1, 0, &logReady, sizeof(logReady));
 	} else if (disconnectedAfterReady == 1) {
 		int logErr;
 
@@ -268,7 +268,7 @@ static void netCtlIpcOnNetEvent(int prevState, int newState, int eventCode,
 		else
 			logErr = errorCode;
 
-		netCtlIpcEventLogPut(NETCTL_EVENT_LOG_CATEGORY, 2, 0, &logErr, sizeof(logErr));
+		vshEventLogPut(NETCTL_EVENT_LOG_CATEGORY, 2, 0, &logErr, sizeof(logErr));
 	} else if (newState == NETCTL_RAW_STATE_IDLE && prevState != NETCTL_RAW_STATE_IDLE) {
 		NetCtlEventLogReady logFail;
 		int failErr;
@@ -282,7 +282,7 @@ static void netCtlIpcOnNetEvent(int prevState, int newState, int eventCode,
 
 		sce_paf_memset(&logFail, 0, sizeof(logFail));
 		logFail.errorCode = failErr;
-		netCtlIpcEventLogPut(NETCTL_EVENT_LOG_CATEGORY, 1, 0, &logFail, sizeof(logFail));
+		vshEventLogPut(NETCTL_EVENT_LOG_CATEGORY, 1, 0, &logFail, sizeof(logFail));
 	}
 
 	sceKernelUnlockMutex(s_netCtlIpcMutex, 1);
@@ -651,7 +651,7 @@ static int netCtlIpcAdhocGetState(int *outState)
 /* 0x8120D676 */
 static int netCtlIpcAdhocGetInfo(int code, void *outInfo)
 {
-	return netCtlApiAdhocGetInfo(code, outInfo);
+	return netCtlIntAdhocGetInfo(code, outInfo);
 }
 
 /* 0x8120D682 */
@@ -683,7 +683,7 @@ static int netCtlIpcStartScan(const char *packedSsids, SceUInt32 count,
 	if (localParam.customIeSize != 0)
 		localParam.customIeData = customIe;
 
-	return SceShell_449348B6(ssidPtrs, count, &localParam);
+	return netCtlIntStartScan(ssidPtrs, count, &localParam);
 }
 
 /* 0x8120D6FE */
@@ -695,7 +695,7 @@ static int netCtlIpcGetScanResultCount(void)
 /* 0x8120D706 */
 static int netCtlIpcGetScanResultByIndex(SceUInt32 index, NetCtlScanInfo *outInfo)
 {
-	return netCtlApiGetScanResultByIndex(index, outInfo);
+	return netCtlIntGetScanResultByIndex(index, outInfo);
 }
 
 /* 0x8120D712 */
@@ -718,7 +718,7 @@ static int netCtlIpcGetBcastScanInfoByBssid(const SceNetEtherAddr *bssid,
 	if (maxIeSize > NETCTL_IPC_MAX_IE_OUT)
 		return SCE_NET_CTL_ERROR_INVALID_SIZE;
 	*ioIeSize = maxIeSize;
-	return SceShell_EC75C2F3(bssid, outInfo, outIe, ioIeSize);
+	return netCtlIntGetBcastScanInfoByBssid(bssid, outInfo, outIe, ioIeSize);
 }
 
 /* 0x8120D752 */
@@ -728,7 +728,7 @@ static int netCtlIpcGetSingleScanInfo(NetCtlScanInfo *outInfo, void *outIe,
 	if (maxIeSize > NETCTL_IPC_MAX_IE_OUT)
 		return SCE_NET_CTL_ERROR_INVALID_SIZE;
 	*ioIeSize = maxIeSize;
-	return SceShell_05D6FCB0(outInfo, outIe, ioIeSize);
+	return netCtlIntGetSingleScanInfo(outInfo, outIe, ioIeSize);
 }
 
 /* 0x8120D772 */
@@ -751,7 +751,7 @@ static int netCtlIpcGetMultiScanInfoByBssid(const SceNetEtherAddr *bssid,
 	if (maxIeSize > NETCTL_IPC_MAX_IE_OUT)
 		return SCE_NET_CTL_ERROR_INVALID_SIZE;
 	*ioIeSize = maxIeSize;
-	return SceShell_3E737FBE(bssid, outInfo, outIe, ioIeSize);
+	return netCtlIntGetMultiScanInfoByBssid(bssid, outInfo, outIe, ioIeSize);
 }
 
 /* 0x8120D7B2 */
@@ -859,7 +859,7 @@ static int netCtlIpcGetIfStatWifi(int device, SceSize size, SceNetCtlIfStat *out
 		return SCE_NET_CTL_ERROR_INVALID_SIZE;
 	sceClibMemset(outStat, 0, sizeof(SceNetCtlIfStat));
 	outStat->size = sizeof(SceNetCtlIfStat);
-	return netCtlApiGetIfStat(device, outStat);
+	return netCtlIntGetIfStat(device, outStat);
 }
 
 /* 0x8120D890 */
@@ -869,7 +869,7 @@ static int netCtlIpcGetIfStatEth(int device, SceSize size, SceNetCtlIfStat *outS
 		return SCE_NET_CTL_ERROR_INVALID_SIZE;
 	sceClibMemset(outStat, 0, sizeof(SceNetCtlIfStat));
 	outStat->size = sizeof(SceNetCtlIfStat);
-	return netCtlApiGetIfStat(device, outStat);
+	return netCtlIntGetIfStat(device, outStat);
 }
 
 /* 0x8120D8BA */

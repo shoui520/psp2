@@ -96,7 +96,7 @@ AuthPasscodeStoreBase::AuthPasscodeStoreBase()
 {
 }
 
-inline AuthPasscodeStoreBase::~AuthPasscodeStoreBase()
+AuthPasscodeStoreBase::~AuthPasscodeStoreBase()
 {
 }
 
@@ -428,12 +428,10 @@ paf::string AuthParentalStore::GetRegistryPath() const
 
 class AuthViewListener {
 public:
-	virtual ~AuthViewListener() = 0;
+	virtual ~AuthViewListener() {}
 	virtual void OnViewInput(int eventCode, const paf::string &passcode) = 0;
 	virtual void OnViewClosed(int result) = 0;
 };
-
-inline AuthViewListener::~AuthViewListener() {}
 
 class AuthViewBase {
 public:
@@ -462,7 +460,7 @@ AuthViewBase::AuthViewBase(float timeoutMs) : m_listener(NULL), m_timeoutMs(time
 {
 }
 
-inline AuthViewBase::~AuthViewBase()
+AuthViewBase::~AuthViewBase()
 {
 }
 
@@ -698,7 +696,7 @@ void AuthDialogView::OnTimeout(int32_t eventType, paf::ui::Handler *handler, paf
 	}
 }
 
-inline __attribute__((always_inline)) void AuthDialogView::HandleStringChanged(paf::ui::Text *textWidget)
+__attribute__((noinline)) void AuthDialogView::HandleStringChanged(paf::ui::Text *textWidget)
 {
 	if (m_dialogId == -1)
 		return;
@@ -725,7 +723,7 @@ inline __attribute__((always_inline)) void AuthDialogView::HandleStringChanged(p
 	}
 }
 
-inline __attribute__((always_inline)) void AuthDialogView::HandleEditEnd(paf::ui::Text *textWidget)
+__attribute__((noinline)) void AuthDialogView::HandleEditEnd(paf::ui::Text *textWidget)
 {
 	if (m_listener == NULL)
 		return;
@@ -940,6 +938,17 @@ AuthSessionListener::~AuthSessionListener()
 {
 }
 
+class AuthActionViewInterface {
+public:
+	virtual ~AuthActionViewInterface();
+	virtual void OnViewInput(int eventCode, const paf::string &passcode) = 0;
+	virtual void OnViewClosed(int result) = 0;
+};
+
+AuthActionViewInterface::~AuthActionViewInterface()
+{
+}
+
 class AuthActionBase : public AuthViewListener {
 public:
 	class ErrorDialogHandler : public CommonGuiDialogHandler {
@@ -1083,7 +1092,7 @@ AuthVerifyAction::~AuthVerifyAction()
 {
 }
 
-inline __attribute__((always_inline)) void AuthVerifyAction::EnableLockoutEnforcement()
+__attribute__((noinline)) void AuthVerifyAction::EnableLockoutEnforcement()
 {
 	m_enforceLockout = true;
 }
@@ -1467,7 +1476,7 @@ void AuthSession::Cancel()
 		m_action->Finish(AUTH_VIEW_EVENT_ABORTED);
 }
 
-inline __attribute__((always_inline)) int AuthSession::IsPasscodeEnabled(SceInt16 storeKind, bool *outEnabled)
+__attribute__((noinline)) int AuthSession::IsPasscodeEnabled(SceInt16 storeKind, bool *outEnabled)
 {
 	AuthPasscodeStoreBase *store = ResolveStore(storeKind);
 	if (store == NULL) {
@@ -1551,7 +1560,7 @@ AuthService::~AuthService()
 {
 }
 
-inline __attribute__((always_inline)) void AuthService::EnqueueRegistryLoad()
+__attribute__((noinline)) void AuthService::EnqueueRegistryLoad()
 {
 	if (m_loadJob.get() != NULL)
 		m_loadJob->Cancel();

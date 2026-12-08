@@ -63,7 +63,8 @@ static inline __attribute__((always_inline)) void resetMediaListStatus(MediaList
     st->listFlags = -1;
 }
 
-static inline __attribute__((always_inline)) void resetSeekParams(unsigned int *seekParams)
+/* 0x811DC8FC (TOOL) */
+static __attribute__((noinline)) void resetSeekParams(unsigned int *seekParams)
 {
     seekParams[0] = 0xFFFFFFFEu;
     seekParams[1] = 1u;

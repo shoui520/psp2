@@ -116,7 +116,7 @@ static void RegisterServerInList(ServerRegistry *registry, IpmiServer *server)
 }
 
 /* 0x813B6A60 */
-static int StartAllServers(ServerRegistry *registry)
+static __attribute__((noinline)) int StartAllServers(ServerRegistry *registry)
 {
 	for (IpmiServer *cur = registry->head; cur != NULL; cur = cur->m_nextServer) {
 		int ret = cur->StartDispatch();
@@ -129,6 +129,12 @@ static int StartAllServers(ServerRegistry *registry)
 		}
 	}
 	return 0;
+}
+
+static __attribute__((noinline)) int StartAllRegisteredServers(void)
+{
+	int ret = StartAllServers(&s_serverRegistry);
+	return (ret >= 0) ? 0 : ret;
 }
 
 /* 0x813B6AC4 */
@@ -199,7 +205,7 @@ int npIpc2ServerStart(void)
 {
 	using namespace sce::Np::Ipc2;
 
-	int ret = StartAllServers(&s_serverRegistry);
+	int ret = StartAllRegisteredServers();
 	return (ret >= 0) ? 0 : ret;
 }
 

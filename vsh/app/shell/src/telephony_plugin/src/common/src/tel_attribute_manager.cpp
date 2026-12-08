@@ -15,8 +15,8 @@ static TelAttributeManager *g_attributeManager = NULL;
 } /* namespace */
 
 /* TelObservable (0x8142B3A4..0x8142B5A0) */
-TelObservable::TelObservable(const char *mutexName)
-	: m_observerMutex(mutexName, 0), m_notifying(false)
+TelObservable::TelObservable()
+	: m_observerMutex("SceTelCmnObservable", 0), m_notifying(false)
 {
 	m_observers.reserve(16);
 }
@@ -52,6 +52,7 @@ void TelObservable::NotifyObservers(const TelEventInfo &event)
 }
 
 /* 0x813DCCAE */
+__attribute__((noinline))
 TelAttributeManager::TelAttributeManager(TelAttributeFactory *factory)
 	: TelObservable("SceTelCmnAttributeManagerObsv"), m_factory(factory)
 {
@@ -63,6 +64,7 @@ TelAttributeManager::~TelAttributeManager()
 }
 
 /* 0x813DCC20 */
+__attribute__((noinline))
 TelephonyResult TelAttributeManager::InitStores()
 {
 	TelephonyResult res = m_factory->CreateStores(&m_stores);
@@ -77,6 +79,7 @@ TelephonyResult TelAttributeManager::InitStores()
 }
 
 /* 0x813DCD82 */
+__attribute__((noinline))
 TelephonyResult TelAttributeManager::TermStores()
 {
 	TelephonyResult res(TEL_OK);

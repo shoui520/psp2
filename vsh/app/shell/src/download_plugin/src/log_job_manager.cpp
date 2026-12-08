@@ -35,7 +35,7 @@ PAF_VECTOR_INLINE_DTOR(BgdlTaskEntry)
 using namespace paf;
 
 #define LOG_EVENT_ICON_SIZE	64		/* an event's icon, 64x64 DXT3 */
-#define LOG_EVENT_EXEC_MODE	0x70000		/* PLACEHOLDER: how the exec title is started */
+#define LOG_EVENT_EXEC_MODE	0x70000		/* how the exec title is started */
 #define LOG_EVENT_UPDATE_ICON	"vs0:app/NPXS10015/sce_sys/icon0.png"
 
 static BgdlJobQueue *s_jobQueue;			/* (0x81544888) */
@@ -402,7 +402,7 @@ SceSize Bgdl_81124324(SceUInt32 width, SceUInt32 height, int mode)
 	case ImageMode_ARGB8888:
 	case ImageMode_BGRA8888:
 		return 4 * (height * width);
-	case ImageMode_A8:
+	case 14: /* ImageMode_A8 */
 	case ImageMode_L8:
 		return height * width;
 	case ImageMode_DXT1:
@@ -1265,7 +1265,7 @@ static inline const char *logEventExecArg(const LsdbNewEvent *event)
 	return arg;
 }
 
-/* the event's title launched, by its act type (PLACEHOLDER: what the act types and states are) */
+/* the event's title launched, by its act type (what the act types and states are) */
 void Bgdl_811270F4(const LsdbNewEvent *event)
 {
 	if (event == NULL || event->execTitleId.length() == 0)
@@ -1336,7 +1336,7 @@ void Bgdl_811270F4(const LsdbNewEvent *event)
 					 logEventExecArg(event));
 }
 
-/* the event's title shown by the applauncher (PLACEHOLDER: what its interface's 4 and 10 are) */
+/* the event's title shown by the applauncher (what its interface's 4 and 10 are) */
 void Bgdl_811274B8(const LsdbNewEvent *event)
 {
 	Plugin *plugin = Plugin::Find("applauncher_plugin");

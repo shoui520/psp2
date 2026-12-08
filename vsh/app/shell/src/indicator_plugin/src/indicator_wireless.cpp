@@ -51,7 +51,7 @@ int g_indicatorLastNetworkType = INDICATOR_WIFI_NONE;	/* (0x815449E0) the phone 
 							   last type, given back when attached */
 static bool s_statusShown = true;			/* (0x815449E4) the status's value6 */
 static bool s_wifiLevelKnown;				/* (0x815668A8) a Wi-Fi level polled */
-static bool s_networkType102;				/* (0x815668A9) cleared by types 102 and
+static bool s_networkTypeSpecial;				/* (0x815668A9) cleared by types 102 and
 							   103; not read */
 static bool s_networkAttached;				/* (0x815668AA) */
 static bool s_flightMode;				/* (0x815668AB) the status's */
@@ -92,7 +92,7 @@ IndicatorWireless::IndicatorWireless(Plugin *plugin, ui::Widget *widget)
 					  new Timer(INDICATOR_WIRELESS_ANIM_TIME),
 					  ui::Widget::ANIM_SIZE, 0);
 			m_widget->Hide(0xff, NULL, NULL, 0.0f);
-			g_indicatorNetworkTypeCB = indicatorWirelessUpdate;
+			g_indicatorNetworkTypeCallback = indicatorWirelessUpdate;
 			g_indicatorNetworkTypeArg = this;
 			m_widget->KillTimer(INDICATOR_WIRELESS_POLL_TIMER);
 			m_widget->SetTimerListener(INDICATOR_WIRELESS_POLL_TIMER,
@@ -110,7 +110,7 @@ IndicatorWireless::~IndicatorWireless()
 		m_widget->KillTimer(INDICATOR_WIRELESS_POLL_TIMER);
 		m_widget->KillTimer(INDICATOR_WIRELESS_STATUS_TIMER);
 	}
-	g_indicatorNetworkTypeCB = NULL;
+	g_indicatorNetworkTypeCallback = NULL;
 	g_indicatorNetworkTypeArg = NULL;
 }
 
@@ -210,7 +210,7 @@ static void indicatorWirelessUpdate(int type, void *arg)
 				break;
 			case INDICATOR_NETWORK_TYPE_102:
 			case INDICATOR_NETWORK_TYPE_103:
-				s_networkType102 = false;
+				s_networkTypeSpecial = false;
 				/* fall through */
 			default:
 				indicatorWirelessHide(icon);
@@ -271,7 +271,7 @@ static void indicatorWirelessOnPoll(SceInt32 type, ui::Handler *self, ui::Event 
 		return;
 	if (state != SCE_NET_CTL_STATE_DISCONNECTED) {
 		level = INDICATOR_WIFI_CONNECTING;
-		indicatorTelGeneralNetworkTypeCB(0, 0, &level, 0);
+		indicatorTelGeneralNetworkTypeCallback(0, 0, &level, 0);
 		s_wifiLevelKnown = true;
 		return;
 	}
@@ -279,22 +279,22 @@ static void indicatorWirelessOnPoll(SceInt32 type, ui::Handler *self, ui::Event 
 	SceNetCtlInfo info;
 
 	if (SceShell_7AD86CE1(SCE_NET_CTL_INFO_DEVICE, &info) != 0) {
-		indicatorTelGeneralNetworkTypeCB(0, 0, &level, 0);
+		indicatorTelGeneralNetworkTypeCallback(0, 0, &level, 0);
 		return;
 	}
 	if (info.device == SCE_NET_CTL_DEVICE_WIRED) {
 		level = INDICATOR_WIFI_WIRED;
-		indicatorTelGeneralNetworkTypeCB(0, 0, &level, 0);
+		indicatorTelGeneralNetworkTypeCallback(0, 0, &level, 0);
 		s_wifiLevelKnown = true;
 		return;
 	}
 	if (info.device != SCE_NET_CTL_DEVICE_WIRELESS) {
-		indicatorTelGeneralNetworkTypeCB(0, 0, &level, 0);
+		indicatorTelGeneralNetworkTypeCallback(0, 0, &level, 0);
 		return;
 	}
 	s_wifiLevelKnown = true;
 	if (SceShell_7AD86CE1(SCE_NET_CTL_INFO_RSSI_PERCENTAGE, &info) != 0) {
-		indicatorTelGeneralNetworkTypeCB(0, 0, &level, 0);
+		indicatorTelGeneralNetworkTypeCallback(0, 0, &level, 0);
 		return;
 	}
 	if (info.rssi_percentage <= INDICATOR_WIFI_RSSI_1)
@@ -307,5 +307,5 @@ static void indicatorWirelessOnPoll(SceInt32 type, ui::Handler *self, ui::Event 
 		level = INDICATOR_WIFI_LEVEL_3;
 	if (info.rssi_percentage > INDICATOR_WIFI_RSSI_3)
 		level = INDICATOR_WIFI_LEVEL_4;
-	indicatorTelGeneralNetworkTypeCB(0, 0, &level, 0);
+	indicatorTelGeneralNetworkTypeCallback(0, 0, &level, 0);
 }

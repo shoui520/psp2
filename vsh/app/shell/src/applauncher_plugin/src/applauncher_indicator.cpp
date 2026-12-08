@@ -22,26 +22,26 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the indicator's template and its box of dots */
+/* the indicator's template and its box of dots */
 #define APPLAUNCHER_INDICATOR_BOX_TEMPLATE	0x72AE9F22
 #define APPLAUNCHER_INDICATOR_BOX		0x6D895C97
-/* PLACEHOLDER: a dot's template and its widget, named after its page's key */
+/* a dot's template and its widget, named after its page's key */
 #define APPLAUNCHER_INDICATOR_DOT_TEMPLATE	0x09C61366
 #define APPLAUNCHER_INDICATOR_DOT		0x90BE1658
-/* PLACEHOLDER: the dots' own images, without a theme's */
+/* the dots' own images, without a theme's */
 #define APPLAUNCHER_INDICATOR_CUR_TEXTURE	0x21AD6D05
 #define APPLAUNCHER_INDICATOR_BASE_TEXTURE	0x266627F6
-/* PLACEHOLDER: the box's timer of a refresh after a page is added or taken out, and a dot's
+/* the box's timer of a refresh after a page is added or taken out, and a dot's
    timer of its destruction */
 #define APPLAUNCHER_INDICATOR_REFRESH_TIMER	0x1002000
 #define APPLAUNCHER_INDICATOR_REMOVE_TIMER	0x1002001
 
-/* PLACEHOLDER: a ShellSnapList's events: an item put in, taken out, and the view moved */
+/* a ShellSnapList's events: an item put in, taken out, and the view moved */
 #define SHELL_SNAP_LIST_EVENT_INSERT		0
 #define SHELL_SNAP_LIST_EVENT_REMOVE		1
 #define SHELL_SNAP_LIST_EVENT_MOVE		2
 
-/* PLACEHOLDER: the handler's widget destroyed, a timer's callback (0x811614AC, in
+/* the handler's widget destroyed, a timer's callback (0x811614AC, in
    indicator_plugin's indicator_interface.cpp) */
 void shellWidgetDestroyCB(SceInt32 type, ui::Handler *self, ui::Event *e, void *data);
 

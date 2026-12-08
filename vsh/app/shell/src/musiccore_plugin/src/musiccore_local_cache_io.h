@@ -13,7 +13,12 @@
 namespace sce {
 namespace MusicCore {
 
-class LocalCacheIo {
+class CacheIoInterface {
+public:
+    virtual ~CacheIoInterface();
+};
+
+class LocalCacheIo : public CacheIoInterface {
 public:
     LocalCacheIo(const char *path, int chunkSize, int blockCount, uint8_t readAhead);
     LocalCacheIo(const char *path, int chunkSize, int blockCount, uint8_t readAhead,

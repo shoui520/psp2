@@ -534,6 +534,28 @@ void TopmenuAppProcess::OnSuspendBackground()
 		topmenuSuspendBgPartners();
 }
 
+#if !defined(FW_TYPE_CEX)
+static __attribute__((noinline)) void topmenuStartDebbugerCheckJob(
+#else
+static inline __attribute__((always_inline)) void topmenuStartDebbugerCheckJob(
+#endif
+	paf::common::SharedPtr<paf::job::JobItem> *outJob, TopmenuAppProcess *process)
+{
+	paf::common::SharedPtr<paf::job::JobItem> job(new DebbugerCheckJob(process));
+	*outJob = job;
+	g_topWindow->m_jobQueue->Enqueue(job);
+}
+
+#if !defined(FW_TYPE_CEX)
+static __attribute__((noinline)) void topmenuStartAppHomeDirCheckJob(
+	paf::common::SharedPtr<paf::job::JobItem> *outJob, TopmenuAppProcess *process)
+{
+	paf::common::SharedPtr<paf::job::JobItem> job(new AppHomeDirCheckJob(process));
+	*outJob = job;
+	g_topWindow->m_jobQueue->Enqueue(job);
+}
+#endif
+
 /* (0x812874F2) */
 void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 {
@@ -542,12 +564,18 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 		m_appInfo = syntheticInfo;
 
 		LsdbAppInfo *infoMap = m_appInfo.get();
+#if !defined(FW_TYPE_CEX)
+#define TOPMENU_DEBUG_KEY_LAREA_TYPE	LsdbKeyHash("LAREA_TYPE")
+#else
+#define TOPMENU_DEBUG_KEY_LAREA_TYPE	LSDB_KEY_LAREA_TYPE
+#endif
+
 		if (m_launchMode == 1)
-			lsdbSetInteger(infoMap, LSDB_KEY_LAREA_TYPE, 0);
+			lsdbSetInteger(infoMap, TOPMENU_DEBUG_KEY_LAREA_TYPE, 0);
 		else if (m_launchMode == 2)
-			lsdbSetInteger(infoMap, LSDB_KEY_LAREA_TYPE, 1);
+			lsdbSetInteger(infoMap, TOPMENU_DEBUG_KEY_LAREA_TYPE, 1);
 		else
-			lsdbSetInteger(infoMap, LSDB_KEY_LAREA_TYPE, 2);
+			lsdbSetInteger(infoMap, TOPMENU_DEBUG_KEY_LAREA_TYPE, 2);
 
 		lsdbSetInteger(infoMap, LSDB_KEY_APPTYPE, 3);
 		lsdbSetInteger(infoMap, LSDB_KEY_APP_MEMSIZE, 0);
@@ -575,8 +603,8 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 			m_bgLayerOpt.color = 0;
 		}
 
-		paf::common::SharedPtr<paf::job::JobItem> job(new DebbugerCheckJob(this));
-		g_topWindow->m_jobQueue->Enqueue(job);
+		paf::common::SharedPtr<paf::job::JobItem> job;
+		topmenuStartDebbugerCheckJob(&job, this);
 		m_checkJob = job;
 
 		m_launchState = 1;
@@ -591,7 +619,7 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 
 		LsdbAppInfo *infoMap = m_appInfo.get();
 		lsdbSetText(infoMap, LSDB_KEY_TITLE, "APP_HOME");
-		lsdbSetInteger(infoMap, LSDB_KEY_LAREA_TYPE, 0);
+		lsdbSetInteger(infoMap, LsdbKeyHash("LAREA_TYPE"), 0);
 		lsdbSetInteger(infoMap, LSDB_KEY_APPTYPE, 2);
 		lsdbSetText(infoMap, LSDB_KEY_CATEGORY, "gd");
 		lsdbSetInteger(infoMap, LSDB_KEY_APP_MEMSIZE, 0);
@@ -623,8 +651,8 @@ void TopmenuAppProcess::StartAppCheck(const char *debugBasePath)
 		clearFlags.flagBitNine = 0;
 		SetAttrFlags(&clearFlags);
 
-		paf::common::SharedPtr<paf::job::JobItem> job(new AppHomeDirCheckJob(this));
-		g_topWindow->m_jobQueue->Enqueue(job);
+		paf::common::SharedPtr<paf::job::JobItem> job;
+		topmenuStartAppHomeDirCheckJob(&job, this);
 		m_checkJob = job;
 		m_launchState = 1;
 		return;

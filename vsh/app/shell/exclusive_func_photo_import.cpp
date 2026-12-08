@@ -34,7 +34,7 @@ using namespace paf;
 #define EXCLUSIVE_FUNC_PHOTO_IMPORT_MODULE_OPTION	1
 #define EXCLUSIVE_FUNC_PHOTO_IMPORT_GRAPHICS_FLAG	7
 
-/* the dialog's arguments: one photo, the process type (PLACEHOLDER: its value's meaning) */
+/* the dialog's arguments: one photo, the process type (its value's meaning) */
 #define EXCLUSIVE_FUNC_PHOTO_IMPORT_SELECT_MODE		0
 #define EXCLUSIVE_FUNC_PHOTO_IMPORT_PROCESS_TYPE	0x10000
 

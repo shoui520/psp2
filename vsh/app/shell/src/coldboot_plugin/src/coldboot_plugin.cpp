@@ -2,7 +2,7 @@
  * coldboot_plugin.cpp: the cold boot plugin's set-param, init, start, stop and exit functions
  * (0x810E4BBC-0x810E4BF0), as boot.cpp loads the plugin. The plugin's page, opened while the
  * shell boots, is coldboot.cpp's. The folder's, the file's and every name here are ours
- * (PLACEHOLDER: no record names them), after the plugin's own name.
+ * (no record names them), after the plugin's own name.
  */
 #include <stddef.h>
 #include <scetypes.h>

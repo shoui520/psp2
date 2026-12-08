@@ -42,20 +42,20 @@ struct BgdlPackageStatus {
 /* the title whose storage is asked for (PLACEHOLDER names) */
 struct BgdlStorageQuery {
 	int reserved;
-	char titleId[1];		/* PLACEHOLDER: its length is not known yet */
+	char titleId[1];		/* its length is not known yet */
 };
 
 /* a title's patch to register (PLACEHOLDER names) */
 struct BgdlPatchRequest {
 	char reserved[12];
 	char titleId[14];		/* key 220 */
-	char contentId[1];		/* key 217; PLACEHOLDER: its length is not known yet */
+	char contentId[1];		/* key 217; its length is not known yet */
 };
 
 /* a task's progress as the service gives it (BgdlTaskStatus less filesBase; PLACEHOLDER) */
 struct BgdlTaskProgress {
 	SceUInt32 id;
-	int reserved;			/* PLACEHOLDER: padding before the 64-bit fields */
+	int reserved;			/* padding before the 64-bit fields */
 	SceUInt64 total;		/* key 206 */
 	SceUInt64 current;		/* key 208 */
 	SceUInt64 filesTotal;		/* key 505 */
@@ -134,7 +134,7 @@ struct DownloadServiceParam {
 	char id[52];			/* at most 48 */
 	char url[257];
 	char name[259];			/* at most 512 kept */
-	SceUInt64 value;		/* PLACEHOLDER: what it means is not known */
+	SceUInt64 value;		/* what it means is not known */
 	SceUInt64 size;
 };
 
@@ -184,16 +184,16 @@ public:
 	int Bgdl_8113B164(void);
 
 	paf::string m_id;
-	paf::string m_string1;		/* PLACEHOLDER: not set by the constructors */
+	paf::string m_string1;		/* not set by the constructors */
 	paf::string m_url;
-	paf::string m_iconUrl;		/* PLACEHOLDER: the icon downloaded when m_name is empty */
+	paf::string m_iconUrl;		/* the icon downloaded when m_name is empty */
 	paf::string m_name;		/* the icon's path, when there is one */
-	paf::string m_string5;		/* PLACEHOLDER: not set by the constructors */
+	paf::string m_string5;		/* not set by the constructors */
 	SceUInt64 m_size;
 	SceUInt64 m_value;
 	int m_kind;
-	int m_reserved;			/* PLACEHOLDER: only cleared */
-	bool m_flag;			/* PLACEHOLDER: only cleared */
+	int m_reserved;			/* only cleared */
+	bool m_flag;			/* only cleared */
 };
 
 /* the next file's (0x8113C278..; PLACEHOLDER names): the lock on the podl cache, while a
@@ -358,7 +358,7 @@ public:
 
 	IPMI::Session *m_session;
 	SceUInt32 m_requestId;
-	int m_reserved;			/* PLACEHOLDER: not read or written */
+	int m_reserved;			/* not read or written */
 
 	static paf::list<DownloadServiceJob *> s_jobs;	/* (0x81564AD0) */
 	static paf::thread::Mutex s_lock;		/* (0x81564AE0) */

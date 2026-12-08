@@ -13,7 +13,7 @@ extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...
 /* (0x815442B4) */
 const char *AppTabChangeLogMode::s_className = "AppTabChangeLogMode";
 
-/* PLACEHOLDER: the icon whose change log the mode shows (0x815559C8) */
+/* the icon whose change log the mode shows (0x815559C8) */
 static paf::common::SharedPtr<ApplauncherIcon> s_changeLogIcon;
 
 /* (0x810C88BC) */

@@ -829,6 +829,11 @@ int Mp3Parser::produceFrame(MediaFrameBuffer *outBuf)
 
 static Mp3Factory g_mp3Factory; /* 0x8156F3F0 */
 
+/* 0x811EF0DC / 0x811EF0EC (TOOL) */
+__attribute__((noinline)) Mp3Factory::~Mp3Factory()
+{
+}
+
 /* 0x811F7604 */
 Mp3Factory *getMp3Factory()
 {

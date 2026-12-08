@@ -540,7 +540,9 @@ public:
 	int start();
 
 	void enqueueStorageResetJob();
-	void enqueueStorageActivationJob(bool activate);
+	void resetStorage();
+	void enqueueStorageActivationJob();
+	void enqueueStorageDeactivationJob();
 	int switchUsbMode(int usbMode);
 	static bool isUsbCdromMode();
 	int getUsbModeState(int *outState);
@@ -577,6 +579,21 @@ public:
 	int endSendConsoleInfoData(int httpStatus);
 	int sendConsoleInfoData(const ShellMtpHttpRequest *request, int timeoutMs);
 	int cancelConsoleInfo();
+
+	int disableNotify(IPMI::Session *session);
+	int lockSession(IPMI::Session *session);
+	int unlockSession();
+	int addContext(IPMI::Session *session, SceUInt32 ticket, SceUInt32 contextId);
+	int deleteContext(IPMI::Session *session, SceUInt32 ticket);
+	int getContext(IPMI::Session *session, SceUInt32 ticket, SceUInt32 *outContextId);
+	int getSessionIndex(IPMI::Session *session, SceUInt32 *outIndex);
+	int getSessionByIndex(SceUInt32 index, IPMI::Session **outSession);
+	int checkHostReset(IPMI::Session *session, SceUInt8 *outReset);
+	int onStartHostDiscovery(IPMI::Session *session);
+	int onStopHostDiscovery(IPMI::Session *session);
+	int onStartRegister(IPMI::Session *session);
+	int onStopRegister(IPMI::Session *session);
+	int broadcastNetMtpRegisterEvent(const SceUInt32 *eventCode);
 
 	MtpServiceSessionMgr &sessionMgr() { return m_sessionMgr; }
 	MtpServiceWorker &worker() { return m_worker; }

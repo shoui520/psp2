@@ -160,6 +160,7 @@ public:
 	bool Attach(void *buffer, uint32_t capacity);
 	void Reset();
 	bool WriteRaw(const void *src, uint32_t len);
+	bool WriteSwapped(const void *src, uint32_t len);
 	bool WriteValue(const void *src, uint32_t len);
 	bool ReserveZero(uint32_t len, uint32_t *outOffset);
 	uint32_t Tell() const;
@@ -229,10 +230,37 @@ private:
 	PictureByteWriter m_stream;
 };
 
-/* Build complete EXIF APP1 header segment (0x8136752E) */
-int pictureBuildExifApp1(PictureExifApp1Writer &writer, const PictureExifData *exif,
-			 uint32_t thumbSize, const void *makerNotePtr, uint32_t makerNoteSize,
-			 void **outPtr, uint32_t *outLen);
+/* PlayStation MakerNote builder wrapper (0x81367F78 - 0x81367FCF) */
+class PictureMakerNoteBuilder {
+public:
+	PictureMakerNoteBuilder();
+	virtual ~PictureMakerNoteBuilder();
+
+	inline __attribute__((always_inline)) int Build(const PictureMakerNote *makerNote,
+							void **outPtr, uint32_t *outLen)
+	{
+		return m_writer.Build(makerNote, outPtr, outLen);
+	}
+
+private:
+	PictureMakerNoteWriter m_writer;
+};
+
+/* EXIF APP1 segment builder wrapping PictureExifApp1Writer (0x8136731C - 0x81367F77) */
+class PictureExifBuilder {
+public:
+	PictureExifBuilder();
+	virtual ~PictureExifBuilder();
+
+	uint16_t CountIfd0Tags(const PictureExifData *exif, bool hasExifIfd, bool hasGpsIfd);
+	uint16_t CountGpsTags(const PictureExifData *exif);
+	uint16_t CountExifIfdTags(const PictureExifData *exif, bool hasMakerNote, bool hasInterop);
+	int Build(const PictureExifData *exif, uint32_t thumbSize, const void *makerNotePtr,
+		  uint32_t makerNoteSize, void **outPtr, uint32_t *outLen);
+
+private:
+	PictureExifApp1Writer m_writer;
+};
 
 /* Image dimensions and cursor coordinates used by the pixel pipeline */
 struct PictureSize {

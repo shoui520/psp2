@@ -8,6 +8,7 @@
 #include <scetypes.h>
 #include <std/string.h>
 #include <std/stdio.h>
+#include <common/string_util.h>
 #include <rtc/rtc.h>
 #include "../../tel_bbmc_adapter.h"
 
@@ -50,6 +51,17 @@ int telCountSetBits(SceUInt32 mask)
 }
 
 /* TelBbmcNotifyQueue */
+TelBbmcNotifyQueue::TelBbmcNotifyQueue(const char *name, SceSize maxCount)
+	: m_maxCount(maxCount),
+	  m_active(false),
+	  m_mutex(name, 0),
+	  m_notFullCond(m_mutex, paf::common::FormatString("%sFull", name).c_str(), 0),
+	  m_notEmptyCond(m_mutex, paf::common::FormatString("%sEmpty", name).c_str(), 0)
+{
+	if (m_items.capacity() < m_maxCount)
+		m_items.reserve(m_maxCount);
+}
+
 void TelBbmcNotifyQueue::Activate()
 {
 	m_mutex.Lock();

@@ -32,21 +32,21 @@ PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<LsdbPage>,
 PAF_VECTOR_NOINLINE_PUSH_BACK(ApplauncherFolderSurface, paf::allocator<ApplauncherFolderSurface>)
 PAF_VECTOR_INLINE_DTOR(int)
 
-/* PLACEHOLDER: the page widget's timer that destroys it, and its time */
+/* the page widget's timer that destroys it, and its time */
 #define APPLAUNCHER_HOME_PAGE_TIMER		0x0100FF00
 #define APPLAUNCHER_HOME_PAGE_DESTROY_TIME	200.0f
-/* PLACEHOLDER: the page's template and its widget in it (the folder page's), and the notice
+/* the page's template and its widget in it (the folder page's), and the notice
    page's template opened in it and its text */
 #define APPLAUNCHER_HOME_PAGE_TEMPLATE		0x795B9E68
 #define APPLAUNCHER_HOME_PAGE			0xC691233F
 #define APPLAUNCHER_HOME_PAGE_NOTICE_TEMPLATE	0xBD5B6252
 #define APPLAUNCHER_HOME_PAGE_NOTICE_TEXT	0xFDB187BB
-/* PLACEHOLDER: the spacing a page gives the list */
+/* the spacing a page gives the list */
 #define APPLAUNCHER_HOME_PAGE_SPACING		20.0f
-/* PLACEHOLDER: the plugin's string a new folder is named with */
+/* the plugin's string a new folder is named with */
 #define APPLAUNCHER_HOME_PAGE_MSG_NEW_FOLDER	0xEC7F98D1
 
-/* PLACEHOLDER: how far the other icons move from an opened one, and its scale as it opens */
+/* how far the other icons move from an opened one, and its scale as it opens */
 #define APPLAUNCHER_HOME_PAGE_ASIDE_DISTANCE	500.0f
 #define APPLAUNCHER_HOME_PAGE_OPEN_SCALE	5.86956501f
 #define APPLAUNCHER_HOME_PAGE_OPEN_SCALE_Z	5.94202900f

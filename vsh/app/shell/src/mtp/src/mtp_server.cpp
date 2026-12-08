@@ -249,7 +249,7 @@ void MtpServer::onHostEvent(int eventCode)
 	switch (eventCode) {
 	case MTP_HOST_EVENT_AVAILABLE:
 		notifyMtpAvailable();
-		enqueueStorageActivationJob(true);
+		enqueueStorageActivationJob();
 		if (eventMsg.hostStatus.state == 4)
 			notifyHostReady();
 		break;
@@ -265,7 +265,7 @@ void MtpServer::onHostEvent(int eventCode)
 			notifyMtpDisconnection();
 			if (SceLibMtp_4C1B7DBB() == MTP_IF_TYPE_USB)
 				m_sessionMgr.markHostResetAll();
-			enqueueStorageActivationJob(false);
+			enqueueStorageDeactivationJob();
 			m_sessionMgr.broadcastMtpStatusEvent(&eventMsg);
 		}
 		break;
@@ -968,6 +968,93 @@ int MtpServer::serverCancelThreadEntry(SceSize args, void *argp)
 	return ret;
 }
 
+/* MtpServer -> MtpServiceSessionMgr forwarding wrappers (TOOL 0x812A9CC2..0x812A9FFC) */
+__attribute__((noinline))
+int MtpServer::addContext(IPMI::Session *session, SceUInt32 ticket, SceUInt32 contextId)
+{
+	return m_sessionMgr.addContext(session, ticket, contextId);
+}
+
+__attribute__((noinline))
+int MtpServer::deleteContext(IPMI::Session *session, SceUInt32 ticket)
+{
+	return m_sessionMgr.deleteContext(session, ticket);
+}
+
+__attribute__((noinline))
+int MtpServer::getContext(IPMI::Session *session, SceUInt32 ticket, SceUInt32 *outContextId)
+{
+	return m_sessionMgr.getContext(session, ticket, outContextId);
+}
+
+__attribute__((noinline))
+int MtpServer::getSessionIndex(IPMI::Session *session, SceUInt32 *outIndex)
+{
+	return m_sessionMgr.getSessionIndex(session, outIndex);
+}
+
+__attribute__((noinline))
+int MtpServer::getSessionByIndex(SceUInt32 index, IPMI::Session **outSession)
+{
+	return m_sessionMgr.getSessionByIndex(index, outSession);
+}
+
+__attribute__((noinline))
+int MtpServer::lockSession(IPMI::Session *session)
+{
+	return m_sessionMgr.lockSession(session);
+}
+
+__attribute__((noinline))
+int MtpServer::unlockSession()
+{
+	return m_sessionMgr.unlockSession();
+}
+
+__attribute__((noinline))
+int MtpServer::checkHostReset(IPMI::Session *session, SceUInt8 *outReset)
+{
+	return m_sessionMgr.checkHostReset(session, outReset);
+}
+
+__attribute__((noinline))
+int MtpServer::onStartHostDiscovery(IPMI::Session *session)
+{
+	m_sessionMgr.onStartHostDiscovery(session);
+	return m_sessionMgr.enableNetworkImpose(session);
+}
+
+__attribute__((noinline))
+int MtpServer::onStopHostDiscovery(IPMI::Session *session)
+{
+	m_sessionMgr.disableNetworkImpose(session);
+	return m_sessionMgr.onStopHostDiscovery(session);
+}
+
+__attribute__((noinline))
+int MtpServer::onStartRegister(IPMI::Session *session)
+{
+	return m_sessionMgr.onStartRegister(session);
+}
+
+__attribute__((noinline))
+int MtpServer::onStopRegister(IPMI::Session *session)
+{
+	return m_sessionMgr.onStopRegister(session);
+}
+
+__attribute__((noinline))
+int MtpServer::broadcastNetMtpRegisterEvent(const SceUInt32 *eventCode)
+{
+	return m_sessionMgr.broadcastNetMtpRegisterEvent(eventCode);
+}
+
+__attribute__((noinline))
+int MtpServer::disableNotify(IPMI::Session *session)
+{
+	return m_sessionMgr.disableNotify(session);
+}
+
 /* ---------------------------------------------------------------------------
  * Public Shell MTP Server Entry Points (0x812B1B64 - 0x812B1D27)
  * --------------------------------------------------------------------------- */
@@ -1050,7 +1137,7 @@ int mtpIsDialogSuppressed(void)
 /* 0x812B1C5A */
 void mtpResetStorage(void)
 {
-	g_mtpServer.enqueueStorageResetJob();
+	g_mtpServer.resetStorage();
 }
 
 /* 0x812B1C6A */

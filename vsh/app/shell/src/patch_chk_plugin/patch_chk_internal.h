@@ -254,15 +254,15 @@ public:
 
 	SceInt32 GetLastUpdateError() const { return m_lastUpdateError; }
 	const SceGameUpdateResult *GetUpdateResult() const { return &m_updateResult; }
-	const SceGameUpdateInfo *GetUpdateInfo() const { return &m_updateInfo; }
+	const SceGameUpdateInfo *GetUpdateInfo() const;
 	const char *GetLatestVersionString() const { return m_updateResult.latestVersion; }
-	SceUInt64 GetTotalPackageSize() const { return m_totalPackageSize; }
-	SceUInt64 GetRequiredFreeSpace() const { return m_requiredFreeSpace; }
+	SceUInt64 GetTotalPackageSize() const;
+	SceUInt64 GetRequiredFreeSpace() const;
 	bool HasExistingDownload() const { return m_hasExistingDownload; }
 	int CopyPackageInfo(SceUInt32 index, SceGameUpdatePackageInfo *outInfo) const;
 
-	bool IsUpdateIdle() const { return m_updateJob == NULL; }
-	bool IsDownloadIdle() const { return m_downloadJob == NULL; }
+	bool IsUpdateIdle() const;
+	bool IsDownloadIdle() const;
 
 private:
 	static void OnUpdateJobDone(int result, const SceGameUpdateResult *updateResult,
@@ -338,6 +338,12 @@ private:
 	paf::ui::BusyIndicator *m_busyIndicator;
 	paf::ui::Widget *m_overlayRoot;
 };
+
+/* Thin SceGameUpdate wrappers (0x812AFF04 - 0x812AFF1B CEX) */
+int patchChkGameUpdateTerm(SceGameUpdateContext *ctx);
+int patchChkGameUpdateAbort(SceGameUpdateContext *ctx);
+int patchChkGameUpdateGetPackageInfo(SceGameUpdateContext *ctx, SceUInt32 index,
+				     SceGameUpdatePackageInfo *outPkg);
 
 /* System update check plugin launcher (20 bytes, 0x812AFD1C) */
 class PatchChkSysUpChk {

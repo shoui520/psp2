@@ -339,18 +339,18 @@ public:
     StateStopped(StateMachine *owner, void *sharedTable);
     virtual ~StateStopped();
 
-    int onDeactivate();
-    int onSetMedia(MediaListInterface *media, int shuffleSeed, unsigned char pauseFlag);
-    int onPlay(int playParam);
-    int onPause(unsigned char resetPos);
-    int onSeek(const unsigned int *seekParams);
-    void onSetRepeat() {}
-    int onSetShuffle(int shuffleSeed);
-    int onSetVolume(int volume, int ramp);
-    int onSetAudioNormalizer(int alcMode);
-    int onSuspendForDb(unsigned char flag);
-    int onSeekAndPlay(const unsigned int *seekParams, int playParam);
-    int onSetMediaPlaying(MediaListInterface *media, int shuffleSeed);
+    virtual int onDeactivate();
+    virtual int onSetMedia(MediaListInterface *media, int shuffleSeed, unsigned char pauseFlag);
+    virtual int onPlay(int playParam);
+    virtual int onPause(unsigned char resetPos);
+    virtual int onSeek(const unsigned int *seekParams);
+    virtual void onSetRepeat() {}
+    virtual int onSetShuffle(int shuffleSeed);
+    virtual int onSetVolume(int volume, int ramp);
+    virtual int onSetAudioNormalizer(int alcMode);
+    virtual int onSuspendForDb(unsigned char flag);
+    virtual int onSeekAndPlay(const unsigned int *seekParams, int playParam);
+    virtual int onSetMediaPlaying(MediaListInterface *media, int shuffleSeed);
 
 private:
     StateMachine *m_owner;
@@ -363,6 +363,7 @@ struct StateMachine {
 
     virtual int notifyTrackInfo();
     virtual int notifyAudioError();
+    virtual int notifyAudioErrorFallback() { return -1879113726; }
     virtual int notifyBufferReady();
     virtual int notifyStreamEnd();
     virtual int notifyMediaChanged(unsigned char hasNewMedia, void *newMedia,

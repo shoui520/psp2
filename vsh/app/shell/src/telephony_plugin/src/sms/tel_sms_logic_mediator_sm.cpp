@@ -73,7 +73,7 @@ void TelSmsLogicMediatorState::SendSmsSucceeded(TelSmsLogicMediatorContext &cont
 /* Concrete state classes (0x815AC258..0x815AC288) */
 class TelSmsMediatorStateIdle : public TelSmsLogicMediatorState {
 public:
-	inline __attribute__((always_inline)) TelSmsMediatorStateIdle(const char *name, int stateId)
+	__attribute__((noinline)) TelSmsMediatorStateIdle(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void ReceiveSmsRequest(TelSmsLogicMediatorContext &context);
@@ -85,7 +85,7 @@ public:
 
 class TelSmsMediatorStateInitial : public TelSmsLogicMediatorState {
 public:
-	inline __attribute__((always_inline)) TelSmsMediatorStateInitial(const char *name, int stateId)
+	__attribute__((noinline)) TelSmsMediatorStateInitial(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void InitializeFinished(TelSmsLogicMediatorContext &context);
@@ -93,7 +93,7 @@ public:
 
 class TelSmsMediatorStateReceiving : public TelSmsLogicMediatorState {
 public:
-	inline __attribute__((always_inline)) TelSmsMediatorStateReceiving(const char *name, int stateId)
+	__attribute__((noinline)) TelSmsMediatorStateReceiving(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void Entry(TelSmsLogicMediatorContext &context);
@@ -104,7 +104,7 @@ public:
 
 class TelSmsMediatorStateResending : public TelSmsLogicMediatorState {
 public:
-	inline __attribute__((always_inline)) TelSmsMediatorStateResending(const char *name, int stateId)
+	__attribute__((noinline)) TelSmsMediatorStateResending(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void Entry(TelSmsLogicMediatorContext &context);
@@ -116,7 +116,7 @@ public:
 
 class TelSmsMediatorStateSending : public TelSmsLogicMediatorState {
 public:
-	inline __attribute__((always_inline)) TelSmsMediatorStateSending(const char *name, int stateId)
+	__attribute__((noinline)) TelSmsMediatorStateSending(const char *name, int stateId)
 		: TelSmsLogicMediatorState(name, stateId) {}
 
 	virtual void Entry(TelSmsLogicMediatorContext &context);

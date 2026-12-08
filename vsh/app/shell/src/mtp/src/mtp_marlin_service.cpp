@@ -24,6 +24,33 @@ public:
 	int initialize();
 	int start();
 
+	/* 0x812BC9F0 */
+	__attribute__((noinline)) int initializeMtp()
+	{
+		return mtpWrapperInitialize(NULL);
+	}
+
+	/* 0x812BC9FA */
+	__attribute__((noinline)) int finalizeMtp()
+	{
+		return mtpWrapperFinalize();
+	}
+
+	/* 0x812BCA02 */
+	__attribute__((noinline)) int getDeviceInfo(int handle, SceUInt32 propCode,
+						    SceUInt32 flags, void *outBuf,
+						    SceSize *outSize)
+	{
+		return SceLibMtp_C10B3D7C(handle, propCode, flags, outBuf, outSize);
+	}
+
+	/* 0x812BCA1C */
+	__attribute__((noinline)) int setDeviceInfo(int handle, SceUInt32 propCode,
+						    const void *inBuf, SceSize inSize)
+	{
+		return SceLibMtp_6211F119(handle, propCode, inBuf, inSize);
+	}
+
 	/* 0x812BC728 */
 	virtual void onSyncMethodDispatch(IPMI::Session *session, SceUInt32 methodId,
 					  const IPMI::DataInfo *inList, SceUInt32 inCount,
@@ -132,9 +159,9 @@ private:
 		return ret;
 	}
 
-	static int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
-				      const IPMI::DataInfo *inList, SceUInt32 inCount,
-				      IPMI::BufferInfo *outList, SceUInt32 outCount);
+	int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+			       const IPMI::DataInfo *inList, SceUInt32 inCount,
+			       IPMI::BufferInfo *outList, SceUInt32 outCount);
 
 	IPMI::Server *m_server;
 	IPMI::Session *m_sessions[MTP_MAX_CLIENTS];
@@ -230,25 +257,25 @@ int MtpMarlinService::dispatchSyncMethod(IPMI::Session *session, SceUInt32 metho
 	int res;
 	switch (methodId) {
 	case MTP_MARLIN_METHOD_INITIALIZE:
-		res = mtpWrapperInitialize(NULL);
+		res = initializeMtp();
 		break;
 
 	case MTP_MARLIN_METHOD_FINALIZE:
-		res = mtpWrapperFinalize();
+		res = finalizeMtp();
 		break;
 
 	case MTP_MARLIN_METHOD_GET_INFO: {
 		SceSize *outSize = (SceSize *)outList[1].pBuffer;
-		res = SceLibMtp_C10B3D7C((int)inWords[0], inWords[1], inWords[2],
-					 outList[0].pBuffer, outSize);
+		res = getDeviceInfo((int)inWords[0], inWords[1], inWords[2],
+				    outList[0].pBuffer, outSize);
 		outList[0].outSize = *outSize;
 		outList[1].outSize = sizeof(SceSize);
 		break;
 	}
 
 	case MTP_MARLIN_METHOD_SET_INFO:
-		res = SceLibMtp_6211F119((int)inWords[0], inWords[1],
-					 inList[1].pData, inWords[2]);
+		res = setDeviceInfo((int)inWords[0], inWords[1],
+				    inList[1].pData, inWords[2]);
 		break;
 
 	default:

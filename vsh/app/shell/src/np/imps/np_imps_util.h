@@ -26,6 +26,7 @@
 #include <datetime/datetime.h>
 #include <thread/thread.h>
 #include "np_imps_svc.h"
+#include "np_imps_containers.h"
 #include "../ipc/np_ipc_internal.h"
 
 /* SceNpImpsUtil error codes (0x80551600 / 0x80551700 range) */
@@ -176,12 +177,10 @@ extern void npImpsUtilFree(void *ptr);
 /* Queue overflow recovery strategy interface */
 class NpImpsQueueOverflowStrategy {
 public:
-	virtual ~NpImpsQueueOverflowStrategy() = 0;
+	virtual ~NpImpsQueueOverflowStrategy() {}
 	virtual int HandleOverflow(IPMI::Session *session, SceUInt32 queueIndex,
 				   const void *msgBuf, SceSize msgSize) = 0;
 };
-
-inline NpImpsQueueOverflowStrategy::~NpImpsQueueOverflowStrategy() {}
 
 /* Per-session event subscription and message dispatch manager (0x812F1810..0x812F3737) */
 class NpImpsUtilSessionHolder {
@@ -267,11 +266,10 @@ public:
 	void SendFriendRequestToProcess(SceUID processId, int action, const SceNpId *npId);
 
 private:
-	struct SessionMaskNode {
-		SessionMaskNode *next;
-		IPMI::Session *session;
+	struct SessionEventMask {
 		SceUInt8 mask[NP_IMPS_UTIL_EVENT_COUNT];
 	};
+	typedef NpImpsMap<IPMI::Session *, SessionEventMask, NpImpsUtilAlloc> SessionMaskMap;
 
 	void TrySendToSessionLocked(IPMI::Session *session, SceUInt32 queueIndex,
 				    SceUInt32 eventKind, const void *msgBuf, SceSize msgSize);
@@ -281,7 +279,7 @@ private:
 				 const void *msgBuf, SceSize msgSize);
 
 	paf::thread::RMutex m_mutex;
-	SessionMaskNode *m_head;
+	SessionMaskMap m_sessions;
 	NpImpsQueueOverflowStrategy *m_overflowStrategy;
 };
 
@@ -304,63 +302,29 @@ public:
 
 	int RegisterContextRelay(SceUInt32 contextId, const NpImpsAsyncRelayRecord *record);
 	int UnregisterContextRelay(SceUInt32 contextId);
-	inline __attribute__((always_inline)) int LookupContextRelay(SceUInt32 contextId,
-								     NpImpsAsyncRelayRecord *outRecord)
-	{
-		m_mutex.Lock();
-		for (ContextRelayNode *cur = m_ctxRelays; cur != NULL; cur = cur->next) {
-			if (cur->contextId == contextId) {
-				*outRecord = cur->record;
-				m_mutex.Unlock();
-				return 0;
-			}
-		}
-		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_INTERNAL;
-	}
+	int LookupContextRelay(SceUInt32 contextId, NpImpsAsyncRelayRecord *outRecord);
 
 	int RegisterProcessOpRelay(SceUID processId, SceUIntPtr opKey,
 				   const NpImpsAsyncRelayRecord *record);
 	int UnregisterProcessOpRelay(SceUID processId, SceUIntPtr opKey);
-	inline __attribute__((always_inline)) int LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
-								       NpImpsAsyncRelayRecord *outRecord)
-	{
-		m_mutex.Lock();
-		for (ProcessOpRelayNode *cur = m_procOpRelays; cur != NULL; cur = cur->next) {
-			if (cur->processId == processId && cur->opKey == opKey) {
-				*outRecord = cur->record;
-				m_mutex.Unlock();
-				return 0;
-			}
-		}
-		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_INTERNAL;
-	}
+	int LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
+				 NpImpsAsyncRelayRecord *outRecord);
 
 private:
-	struct ProcessContextNode {
-		ProcessContextNode *next;
-		SceUID processId;
-		SceUInt32 contextId;
+	struct OpKey {
+		SceUIntPtr value;
+		bool operator<(const OpKey &rhs) const { return value < rhs.value; }
 	};
-
-	struct ContextRelayNode {
-		ContextRelayNode *next;
-		SceUInt32 contextId;
-		NpImpsAsyncRelayRecord record;
-	};
-
-	struct ProcessOpRelayNode {
-		ProcessOpRelayNode *next;
-		SceUID processId;
-		SceUIntPtr opKey;
-		NpImpsAsyncRelayRecord record;
-	};
+	typedef NpImpsSet<SceUInt32, NpImpsUtilAlloc> ContextIdSet;
+	typedef NpImpsMap<SceUID, ContextIdSet, NpImpsUtilAlloc> ProcessContextMap;
+	typedef NpImpsMap<SceUInt32, NpImpsAsyncRelayRecord, NpImpsUtilAlloc> ContextRelayMap;
+	typedef NpImpsMap<OpKey, NpImpsAsyncRelayRecord, NpImpsUtilAlloc> OpRelaySubMap;
+	typedef NpImpsMap<SceUID, OpRelaySubMap, NpImpsUtilAlloc> ProcessOpRelayMap;
 
 	paf::thread::RMutex m_mutex;
-	ProcessContextNode *m_procContexts;
-	ContextRelayNode *m_ctxRelays;
-	ProcessOpRelayNode *m_procOpRelays;
+	ProcessContextMap m_procContexts;
+	ContextRelayMap m_ctxRelays;
+	ProcessOpRelayMap m_procOpRelays;
 };
 
 /* Forward declaration for MPState process tracker */
@@ -464,27 +428,10 @@ public:
 	int TakeConnectError(SceUID processId, int *outErrorCode);
 
 private:
-	struct ProcessNode {
-		ProcessNode *next;
-		SceUID processId;
-		NpImpsProcessHsm *hsm;
-	};
-
-	struct ConnectErrorNode {
-		ConnectErrorNode *next;
-		SceUID processId;
-		int errorCode;
-	};
-
 	struct EventItem {
 		int eventId;
 		SceUID processId;
 		int errorCode;
-	};
-
-	struct EventNode {
-		EventNode *next;
-		EventItem item;
 	};
 
 	NpImpsProcessHsm *FindProcessLocked(SceUID processId);
@@ -493,14 +440,12 @@ private:
 	int DispatchProcessEvent(int eventId, SceUID processId, int errorCode);
 
 	paf::thread::RMutex m_mapMutex;
-	ProcessNode *m_processes;
-	ConnectErrorNode *m_connectErrors;
+	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc> m_processes;
+	NpImpsMap<SceUID, int, NpImpsUtilAlloc> m_connectErrors;
 	paf::thread::Mutex m_condMutex;
 	paf::thread::Cond m_cond;
 	paf::thread::RMutex m_queueMutex;
-	EventNode *m_queueHead;
-	EventNode *m_queueTail;
-	SceUInt32 m_queueCount;
+	NpImpsList<EventItem, NpImpsUtilAlloc> m_eventQueue;
 };
 
 /* MPState lifecycle and IPC method handlers (implemented in np_imps_util_mpstate.cpp) */

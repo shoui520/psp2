@@ -20,6 +20,7 @@
 #include <memory/heap_allocator.h>
 #include <datetime/datetime.h>
 #include <thread/thread.h>
+#include "np_imps_containers.h"
 
 /* SceNpImpsSvc error codes (0x80551400 range) */
 #define NP_IMPS_SVC_ERROR_INTERNAL		-2141906431	/* 0x80551401 */
@@ -325,13 +326,13 @@ public:
 	bool HasGamePresence() const { return m_hasGamePresence != 0; }
 	int GetGamePresenceType() const;
 	const char *GetGameStatus() const { return m_gameStatus; }
-	SceSize GetGameDataSize() const { return m_gameDataSize; }
+	SceSize GetGameDataSize() const;
 	int CopyGameData(void *dst, SceSize maxLen) const;
 	bool HasPartyPresence() const;
 	int GetPartyPresenceType() const { return m_partyPresenceType; }
 	const char *GetPartyTitle() const { return m_partyTitle; }
 	const char *GetPartyStatus() const { return m_partyStatus; }
-	SceSize GetPartyDataSize() const { return m_partyDataSize; }
+	SceSize GetPartyDataSize() const;
 	int CopyPartyData(void *dst, SceSize maxLen) const;
 
 	int Compare(const NpImpsSvcPresenceData *other, NpImpsSvcPresenceDiffFlags *outDiff) const;
@@ -388,6 +389,7 @@ public:
 
 	int GetSnapshot(NpImpsSvcPresenceSnapshot *outSnapshot);
 	int PublishCurrentPresence();
+	int PublishAndNotifyObserver();
 	void SetActiveProcess(SceUID processId, int appId);
 	int SetGameTitle(int appId);
 	int ClearGameTitle();
@@ -460,6 +462,9 @@ public:
 	NpImpsSvcContext(SceUInt32 contextId);
 	virtual ~NpImpsSvcContext();
 
+	static void *operator new(size_t size);
+	static void operator delete(void *ptr) { npImpsSvcFree(ptr); }
+
 	virtual void NotifyComplete(int result) = 0;
 	virtual int Execute() = 0;
 
@@ -498,8 +503,16 @@ public:
 };
 
 /* Async context queue & manager thread ("SceNpImpsSvcCtxMgr", 0x812FF528..0x812FFB3B) */
+template<>
+void NpImpsList<NpImpsRefPtr<NpImpsSvcContext>, NpImpsSvcAlloc>::push_back(
+	const NpImpsRefPtr<NpImpsSvcContext> &val);
+
 class NpImpsSvcContextQueue {
 public:
+	typedef NpImpsRefPtr<NpImpsSvcContext> ContextRef;
+	typedef NpImpsList<ContextRef, NpImpsSvcAlloc> ContextList;
+	typedef NpImpsMap<SceUInt32, ContextRef, NpImpsSvcAlloc> ContextMap;
+
 	NpImpsSvcContextQueue();
 	virtual ~NpImpsSvcContextQueue();
 
@@ -509,21 +522,16 @@ public:
 	void WaitContext(SceUInt32 contextId);
 
 private:
-	struct QueueNode {
-		QueueNode *prev;
-		QueueNode *next;
-		NpImpsSvcContext *ctx;
-	};
-
 	SceUInt32 m_capacity;
 	paf::thread::RMutex m_mutex;
-	QueueNode *m_head;
-	QueueNode *m_tail;
-	SceUInt32 m_count;
+	ContextList m_list;
+	ContextMap m_map;
 };
 
 class NpImpsSvcContextManager : public paf::thread::Thread {
 public:
+	typedef NpImpsSet<SceUInt32, NpImpsSvcAlloc> ContextIdSet;
+
 	NpImpsSvcContextManager(const NpImpsSvcInitParam *param);
 	virtual ~NpImpsSvcContextManager();
 	virtual void EntryFunction();
@@ -537,23 +545,20 @@ public:
 	int EnqueueContext(NpImpsSvcContext *ctx);
 
 private:
-	bool HasContextIdLocked(SceUInt32 contextId) const;
-	bool InsertContextIdLocked(SceUInt32 contextId);
-	void EraseContextIdLocked(SceUInt32 contextId);
+	bool HasContextIdLocked(SceUInt32 contextId);
 
 	paf::thread::Mutex m_waitMutex;
 	paf::thread::Cond m_waitCond;
 	NpImpsSvcContextQueue m_queue;
 	SceUInt32 m_nextContextId;
 	paf::thread::RMutex m_setMutex;
-	SceUInt32 m_activeContextIds[16];
-	SceUInt32 m_activeCount;
+	ContextIdSet m_contextIds;
 };
 
 /* Interface for async roster operations */
 class NpImpsSvcAsyncInterface {
 public:
-	virtual ~NpImpsSvcAsyncInterface() = 0;
+	virtual ~NpImpsSvcAsyncInterface() {}
 	virtual int CreateContext(SceUInt32 *outContextId) = 0;
 	virtual int DestroyContext(SceUInt32 contextId) = 0;
 	virtual int AbortContext(SceUInt32 contextId) = 0;
@@ -571,12 +576,10 @@ public:
 	virtual int ForceRosterSync(int syncFlags) = 0;
 };
 
-inline NpImpsSvcAsyncInterface::~NpImpsSvcAsyncInterface() {}
-
 /* Cache observer interface (SceNpImpsCache -> SceNpImpsSvc) */
 class NpImpsCacheObserver {
 public:
-	virtual ~NpImpsCacheObserver() = 0;
+	virtual ~NpImpsCacheObserver() {}
 	virtual void OnAccountSessionEvent(int eventType) = 0;
 	virtual void OnImpsCoreStateEvent(int coreState, int errorCode) = 0;
 	virtual void OnFriendListEvent(int eventType, SceSize count, NpImpsCacheFriendPtr *handles) = 0;
@@ -595,8 +598,6 @@ public:
 						   const NpImpsSvcPresenceDiffFlags *diffFlags,
 						   int platform) = 0;
 };
-
-inline NpImpsCacheObserver::~NpImpsCacheObserver() {}
 
 /* Main SceNpImpsSvc class (0x812F899C..0x812FC13F) */
 class NpImpsSvc : public NpImpsCacheObserver,
@@ -725,11 +726,7 @@ public:
 	static void BuildDiffMask(SceUInt32 *outMask, const NpImpsSvcPresenceDiffFlags *diffFlags);
 
 private:
-	struct ListenerNode {
-		ListenerNode *next;
-		SceUInt32 id;
-		NpImpsSvcListenerCallbacks callbacks;
-	};
+	typedef NpImpsMap<SceUInt32, NpImpsSvcListenerCallbacks, NpImpsSvcAlloc> ListenerMap;
 
 	int ReplayInitialPlatformPresence(const NpImpsSvcListenerCallbacks *cb);
 	int ReplayInitialFriendPresence(const NpImpsSvcListenerCallbacks *cb);
@@ -759,8 +756,7 @@ private:
 
 	NpImpsCacheCore *m_cacheCore;
 	paf::thread::RMutex m_listenerMutex;
-	ListenerNode *m_listenersHead;
-	SceUInt32 m_listenerCount;
+	ListenerMap m_listeners;
 	SceUInt32 m_nextListenerId;
 	NpImpsSvcSessionStateTracker m_sessionState;
 	NpImpsSvcOnlineStatusTracker m_onlineStatus;
@@ -886,7 +882,7 @@ public:
 
 class NpImpsCacheBlockStore {
 public:
-	virtual ~NpImpsCacheBlockStore() = 0;
+	virtual ~NpImpsCacheBlockStore() {}
 	virtual void Lock() = 0;							/* +8 */
 	virtual void Unlock() = 0;							/* +12 */
 	virtual SceUInt32 GetCount(SceUInt8 *outLoaded) = 0;				/* +16 */
@@ -895,8 +891,6 @@ public:
 				 SceUInt8 *outLoaded) = 0;				/* +20 */
 	virtual bool Contains(const SceNpId *npId, SceUInt8 *outLoaded) = 0;		/* +24 */
 };
-
-inline NpImpsCacheBlockStore::~NpImpsCacheBlockStore() {}
 
 class NpImpsCacheRosterSync {
 public:
@@ -907,7 +901,7 @@ public:
 
 class NpImpsCacheCore {
 public:
-	virtual ~NpImpsCacheCore() = 0;
+	virtual ~NpImpsCacheCore() {}
 	virtual int RegisterObserver(NpImpsCacheObserver *observer) = 0;	/* +8 */
 	virtual int UnregisterObserver() = 0;					/* +12 */
 	virtual NpImpsCacheFriendStore *GetFriendStore() = 0;			/* +16 */
@@ -918,8 +912,6 @@ public:
 	virtual void Lock() = 0;						/* +36 */
 	virtual void Unlock() = 0;						/* +40 */
 };
-
-inline NpImpsCacheCore::~NpImpsCacheCore() {}
 
 /* External bridges implemented in SceNpImpsCache / SceNpRoster / SceNpImpsCore / SceNpParty */
 extern int npImpsCacheInit(int threadPriority, SceSize stackSize,

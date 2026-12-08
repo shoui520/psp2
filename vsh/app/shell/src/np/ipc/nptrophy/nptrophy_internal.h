@@ -184,11 +184,7 @@ class NpTrophyQueue;
 class NpTrophyRuntimeJob {
 	friend class NpTrophyQueue;
 public:
-	inline __attribute__((always_inline)) NpTrophyRuntimeJob(const char *name)
-		: m_requestId(-1), m_name(name), m_state(1),
-		  m_next(NULL), m_prev(NULL), m_queue(NULL), m_cancelError(0)
-	{
-	}
+	NpTrophyRuntimeJob(const char *name);
 	virtual ~NpTrophyRuntimeJob() = 0;
 	virtual int Cancel(int cancelError);
 	virtual int Run() = 0;

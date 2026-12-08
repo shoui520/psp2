@@ -26,7 +26,7 @@ using namespace paf;
 
 void (*g_indicatorSignalLevelCB)(int level, void *arg) = NULL;		/* (0x81544A10) */
 void *g_indicatorSignalLevelArg = NULL;
-void (*g_indicatorNetworkTypeCB)(int type, void *arg) = NULL;			/* (0x81544A18) */
+void (*g_indicatorNetworkTypeCallback)(int type, void *arg) = NULL;			/* (0x81544A18) */
 void *g_indicatorNetworkTypeArg = NULL;
 void (*g_indicatorRoamingCB)(int roaming, void *arg) = NULL;			/* (0x81544A20) */
 void *g_indicatorRoamingArg = NULL;
@@ -130,7 +130,7 @@ static const char s_telGeneralNetworkType[] = "TelGeneralNetworkType";
 
 /* the telephony listener's general network type event: its value handed to the main thread
    (0x811685F8) */
-void indicatorTelGeneralNetworkTypeCB(int event, int result, const int *value, int size)
+void indicatorTelGeneralNetworkTypeCallback(int event, int result, const int *value, int size)
 {
 	thread::CallQueue::main_thread_callqueue.Enqueue(s_telGeneralNetworkType,
 							 indicatorTelEventRun,
@@ -140,8 +140,8 @@ void indicatorTelGeneralNetworkTypeCB(int event, int result, const int *value, i
 /* (0x8116863C) */
 void IndicatorTelNetworkType::Run()
 {
-	if (g_indicatorNetworkTypeCB != NULL)
-		g_indicatorNetworkTypeCB(m_type, g_indicatorNetworkTypeArg);
+	if (g_indicatorNetworkTypeCallback != NULL)
+		g_indicatorNetworkTypeCallback(m_type, g_indicatorNetworkTypeArg);
 }
 
 /* (0x8116865E) */

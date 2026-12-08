@@ -128,6 +128,9 @@ public:
 		m_mapped_x = 0.0f;
 	}
 
+#ifdef PAF_TIMER_NOINLINE_CTOR
+	__attribute__((noinline))
+#endif
 	Timer(float total, int func = FUNC_LINEAR, int repeat = REPEAT_NONE, int repeat_count = -1,
 	      const float *param = NULL)
 	{

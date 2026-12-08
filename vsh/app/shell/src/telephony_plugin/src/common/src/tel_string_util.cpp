@@ -132,6 +132,23 @@ paf::common::SharedPtr<TelObject> TelObject::Clone() const
 	return paf::common::SharedPtr<TelObject>(new TelObject());
 }
 
+/* 0x812F07AC (TOOL) */
+__attribute__((noinline)) void TelEventInfo::SetEventArg(int arg)
+{
+	m_eventArg = arg;
+}
+
+/* 0x813CF600 (TOOL) */
+__attribute__((noinline)) void TelEventInfo::SetEventResult(int result)
+{
+	m_eventResult = result;
+}
+
+/* 0x813CF604 (TOOL) */
+__attribute__((noinline)) TelAttributeStore::TelAttributeStore()
+{
+}
+
 /* TelEventInfo::Clone (0x814539C0) */
 paf::common::SharedPtr<TelObject> TelEventInfo::Clone() const
 {

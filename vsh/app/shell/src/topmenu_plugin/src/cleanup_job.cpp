@@ -7,6 +7,8 @@
  */
 #include "topmenu_internal.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(CommonGuiListDialogItem, paf::allocator<CommonGuiListDialogItem>)
+
 namespace {
 
 const SceInt32 TOPMENU_ERROR_APP_CRASHED	= -2146420471; /* 0x80103909 */

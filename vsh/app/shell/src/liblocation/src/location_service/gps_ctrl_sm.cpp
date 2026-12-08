@@ -8,12 +8,12 @@
 
 extern "C" {
 SceUInt64 sceRtcGetAccumulativeTime(void);
-int _sceGpsOpen(SceUID cbId);
-int _sceGpsClose(void);
-int _sceGpsStart(int mode);
-int _sceGpsStop(void);
-int _sceGpsResumeCallback(void);
-int _sceGpsGetState(int *outStatus);
+int sceGpsOpen(SceUID cbId);
+int sceGpsClose(void);
+int sceGpsStart(int mode);
+int sceGpsStop(void);
+int sceGpsResumeCallback(void);
+int sceGpsGetState(int *outStatus);
 }
 
 extern int gpsCtrlCallbackEntry(int notifyId, int notifyCount, int notifyArg, void *common); /* 0x8141F7D4 */
@@ -151,7 +151,7 @@ int GpsCtrlStateMachine::InitState()
 int GpsCtrlEventOpen::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
-	int ret = _sceGpsOpen(m_cbId);
+	int ret = sceGpsOpen(m_cbId);
 	if (ret == 0)
 		sm->ChangeState(GPS_CTRL_STATE_OPENED);
 	return ret;
@@ -161,7 +161,7 @@ int GpsCtrlEventOpen::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 int GpsCtrlEventStart::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
-	int ret = _sceGpsStart(m_mode);
+	int ret = sceGpsStart(m_mode);
 	if (ret == 0)
 		sm->ChangeState(GPS_CTRL_STATE_START_REQ);
 	return ret;
@@ -182,7 +182,7 @@ int GpsCtrlEventStartResult::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *
 int GpsCtrlEventStop::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
-	int ret = _sceGpsStop();
+	int ret = sceGpsStop();
 	if (ret == 0)
 		sm->ChangeState(GPS_CTRL_STATE_STOP_REQ);
 	else if (ret == (int)0x80390002 || ret == (int)0x80390004)
@@ -205,7 +205,7 @@ int GpsCtrlEventStopResult::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *s
 int GpsCtrlEventClose::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm)
 {
 	(void)state;
-	int ret = _sceGpsClose();
+	int ret = sceGpsClose();
 	if (ret == 0 || ret == (int)0x80390002 || ret == (int)0x80390004)
 		sm->ChangeState(GPS_CTRL_STATE_CLOSED);
 	return ret;
@@ -216,7 +216,7 @@ int GpsCtrlEventCheckStatus::Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *
 {
 	(void)state;
 	int status = 0;
-	int ret = _sceGpsGetState(&status);
+	int ret = sceGpsGetState(&status);
 	if (ret == (int)0x80390002 || status == 1 || status == 2)
 		sm->ChangeState(GPS_CTRL_STATE_CLOSED);
 	return ret;
@@ -441,7 +441,7 @@ int GpsCtrlManager::HandleGpsEvent(int notifyId, int notifyCount, int notifyArg)
 		if (uret != 0)
 			ret = uret;
 	}
-	_sceGpsResumeCallback();
+	sceGpsResumeCallback();
 	return ret;
 }
 

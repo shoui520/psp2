@@ -226,9 +226,12 @@ struct TrophyCommId {
 	char data[12];
 
 	TrophyCommId();
+	TrophyCommId(const TrophyCommId &other);
+	TrophyCommId &operator=(const TrophyCommId &other);
 	void Clear();
 	bool Equals(const TrophyCommId &other) const;
 	bool IsEmpty() const;
+	bool IsUnset() const;
 	int ParseFromString(const char *str);
 	bool EqualsString(const char *str) const;
 	int FormatToString(char *outBuf, SceSize outSize) const;
@@ -259,6 +262,7 @@ private:
 };
 
 int npTrophyGetLocalNpId(SceNpId *outNpId);
+SceNpId *npTrophyClearNpId(SceNpId *npId);
 int npTrophyFormatNpIdJid(const SceNpId *npId, char *outBuf, SceSize outSize, bool stripOpt);
 int npTrophyCopyNonEmptyNpId(const SceNpId *src, SceNpId *dst);
 int npTrophyFormatRfc3339(char *outStr, SceSize outSize, const SceRtcTick *utc, int tzMinutes);
@@ -361,11 +365,11 @@ public:
 
 	int Init(SceSize capacity);
 	void Term();
-	bool IsEmpty() const { return m_available == 0; }
+	bool IsEmpty() const;
 	int Refill(TrophyHandle *handle, TrophyInputStream *stream);
 	int RefillBounded(TrophyHandle *handle, TrophyInputStream *stream, SceSize maxBytes,
 			  SceSize *outBytesRead);
-	uint8_t PeekByte(SceSize offset) const { return m_cursor[offset]; }
+	uint8_t PeekByte(SceSize offset) const;
 
 	const uint8_t *GetCursor() const { return m_cursor; }
 	SceSize GetAvailable() const { return m_available; }
@@ -451,6 +455,13 @@ int npTrophyParsePlatformMask(const char *str, SceSize length, uint32_t *outMask
 int npTrophyCombineGradeBitsets(const TrophyGradeBitsets *gradeBits, NpTrophyFlagArray *outAll);
 int npTrophyComputeProgressPercent(const TrophyGradeBitsets *gradeBits,
 				   const TrophyGradeCounts *unlockedCounts);
+int npTrophyCopyU32(void *dst, const void *src);
+
+struct TrophyConfCommIdField : public TrophyHeapObject {
+	TrophyCommId value;
+
+	TrophyConfCommIdField();
+};
 
 inline __attribute__((always_inline)) void *SceNpTrophyJobBase::operator new(size_t size)
 {

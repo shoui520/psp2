@@ -14,7 +14,7 @@ void applauncherHeapSet(void)
 	g_applauncherHeap = g_applauncherPlugin->m_private_heap;
 }
 
-/* PLACEHOLDER: an empty function nothing calls (0x810C9C0A) */
+/* an empty function nothing calls (0x810C9C0A) */
 void applauncherHeapReserved(void)
 {
 }

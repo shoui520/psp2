@@ -524,6 +524,27 @@ ui::ListItem *ThemeChipItemFactory::Create(CreateParam &param)
 	return item;
 }
 
+/* 0x8126E5F4 */
+static __attribute__((noinline)) void registerThemePluginInterface(Plugin *plugin)
+{
+	s_themePlugin = plugin;
+	s_themeInterfacePtr = &s_themeInterface;
+	plugin->SetInterface(1, &s_themeInterface);
+}
+
+/* 0x8126E760 */
+static __attribute__((noinline)) ThemePickerManager *createThemePickerManager(Plugin *plugin,
+									      int initialIndex)
+{
+	return new ThemePickerManager(plugin, initialIndex);
+}
+
+/* 0x8126F1DA */
+static __attribute__((noinline)) void openThemePickerManager(void)
+{
+	s_pickerManager->Open();
+}
+
 } /* anonymous namespace */
 
 /* 0x8126E4EC */
@@ -539,10 +560,8 @@ void themePluginInit(Plugin *plugin)
 	Plugin::Argument selectArg = plugin->GetArg("select_idx", &hasArg);
 	int selectIndex = hasArg ? (int)selectArg : -1;
 
-	s_themePlugin = plugin;
-	s_themeInterfacePtr = &s_themeInterface;
-	plugin->SetInterface(1, &s_themeInterface);
-	new ThemePickerManager(plugin, selectIndex);
+	registerThemePluginInterface(plugin);
+	createThemePickerManager(plugin, selectIndex);
 }
 
 /* 0x8126E568 */
@@ -550,7 +569,7 @@ void themePluginStart(Plugin *plugin)
 {
 	(void)plugin;
 	if (s_pickerManager != NULL)
-		s_pickerManager->Open();
+		openThemePickerManager();
 }
 
 /* 0x8126E570 */

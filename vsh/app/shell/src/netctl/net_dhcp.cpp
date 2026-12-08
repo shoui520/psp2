@@ -271,7 +271,7 @@ static void writeBe32(SceUInt8 *bytes, SceUInt32 value)
 	bytes[3] = (SceUInt8)value;
 }
 
-static NetDhcpBuf *dhcpBufAlloc(const void *initialBytes, SceSize size)
+static __attribute__((noinline)) NetDhcpBuf *dhcpBufAlloc(const void *initialBytes, SceSize size)
 {
 	NetDhcpBuf *buf = (NetDhcpBuf *)SceNetInternal_A2C2BC5F((int)(size + sizeof(NetDhcpBuf)), 4);
 	if (buf == NULL)
@@ -287,13 +287,13 @@ static NetDhcpBuf *dhcpBufAlloc(const void *initialBytes, SceSize size)
 	return buf;
 }
 
-static int dhcpBufFree(NetDhcpBuf *buf)
+static __attribute__((noinline)) int dhcpBufFree(NetDhcpBuf *buf)
 {
 	SceNetInternal_E62A2FAA(buf);
 	return 0;
 }
 
-static NetDhcpTimer *dhcpTimerCancel(NetDhcpTimerQueue *queue, NetDhcpTimer *timer)
+static __attribute__((noinline)) NetDhcpTimer *dhcpTimerCancel(NetDhcpTimerQueue *queue, NetDhcpTimer *timer)
 {
 	if (timer == NULL)
 		return NULL;
@@ -325,7 +325,7 @@ static NetDhcpTimer *dhcpTimerCancel(NetDhcpTimerQueue *queue, NetDhcpTimer *tim
 	return NULL;
 }
 
-static inline __attribute__((always_inline)) int dhcpTimerProcess(NetDhcpTimerQueue *queue)
+static __attribute__((noinline)) int dhcpTimerProcess(NetDhcpTimerQueue *queue)
 {
 	SceUInt64 nowUsec = 0;
 
@@ -422,7 +422,7 @@ static NetDhcpTimer *dhcpTimerAdd(NetDhcpTimerQueue *queue, NetDhcpTimerCallback
 	return timer;
 }
 
-static int dhcpGetInterfaceHwInfo(int ifId, SceNetEtherAddr *outMac, SceUInt32 *outKernelIndex)
+static __attribute__((noinline)) int dhcpGetInterfaceHwInfo(int ifId, SceNetEtherAddr *outMac, SceUInt32 *outKernelIndex)
 {
 	NetIfInfoRecord ifInfo;
 	int ret = SceNetInternal_235DE96C(ifId, &ifInfo, 1);
@@ -436,7 +436,7 @@ static int dhcpGetInterfaceHwInfo(int ifId, SceNetEtherAddr *outMac, SceUInt32 *
 	return 0;
 }
 
-static int dhcpTimerDestroyAll(NetDhcpTimerQueue *queue)
+static __attribute__((noinline)) int dhcpTimerDestroyAll(NetDhcpTimerQueue *queue)
 {
 	NetDhcpTimer *cursor = queue->activeHead;
 	while (cursor != NULL) {
@@ -477,7 +477,7 @@ static int dhcpNormalizeLeaseTimers(const NetDhcpOffer *incoming, NetDhcpOffer *
 	return 0;
 }
 
-static inline __attribute__((always_inline)) void dhcpResetClientLease(NetDhcpClient *client, int cancelArpAndLinkLocal)
+static __attribute__((noinline)) void dhcpResetClientLease(NetDhcpClient *client, int cancelArpAndLinkLocal)
 {
 	client->activeIp = 0;
 	client->activeSubnetMask = 0;
@@ -506,7 +506,7 @@ static inline __attribute__((always_inline)) void dhcpResetClientLease(NetDhcpCl
 	client->boundRebindTime = 0;
 }
 
-static SceUInt32 dhcpGenerateUniqueXid(void)
+static __attribute__((noinline)) SceUInt32 dhcpGenerateUniqueXid(void)
 {
 	unsigned int candidate = 0;
 
@@ -528,7 +528,7 @@ static SceUInt32 dhcpGenerateUniqueXid(void)
 	}
 }
 
-static void dhcpSelectLinkLocalAddress(NetDhcpClient *client, SceUInt16 hostSeed)
+static __attribute__((noinline)) void dhcpSelectLinkLocalAddress(NetDhcpClient *client, SceUInt16 hostSeed)
 {
 	unsigned int randVal = 0;
 	SceUInt16 hostPart = hostSeed;
@@ -573,7 +573,7 @@ static void dhcpScheduleLeaseTimers(NetDhcpClient *client)
 	}
 }
 
-static int dhcpSendArpProbe(int ifId, SceUInt32 senderHostIp, SceUInt32 targetHostIp)
+static __attribute__((noinline)) int dhcpSendArpProbe(int ifId, SceUInt32 senderHostIp, SceUInt32 targetHostIp)
 {
 	const char *ifName = SceNetInternal_F3917021(ifId);
 	NetArpProbeReq req;
@@ -585,7 +585,7 @@ static int dhcpSendArpProbe(int ifId, SceUInt32 senderHostIp, SceUInt32 targetHo
 	return SceNetInternal_333F9CB3(g_dhcpDaemon.arpSock, NET_SIOCAIFADDR, &req);
 }
 
-static void dhcpStartLinkLocalProbe(NetDhcpClient *client)
+static __attribute__((noinline)) void dhcpStartLinkLocalProbe(NetDhcpClient *client)
 {
 	if (client->linkLocalState != LL_STATE_PROBING)
 		return;
@@ -695,7 +695,7 @@ static void dhcpOnArpCheckDone(void *userArg)
 	dhcpScheduleLeaseTimers(client);
 }
 
-static inline __attribute__((always_inline)) void dhcpBeginLinkLocal(NetDhcpClient *client)
+static __attribute__((noinline)) void dhcpBeginLinkLocal(NetDhcpClient *client)
 {
 	client->linkLocalState = LL_STATE_PROBING;
 
@@ -818,7 +818,7 @@ static int dhcpSendSelectingRequest(NetDhcpClient *client, SceUInt32 requestedIp
 	return dhcpSendPacket(client, 0, 0xFFFFFFFFu, xid, optBuf, 25u);
 }
 
-static int dhcpSendRenewRequest(NetDhcpClient *client, SceUInt32 ciaddrHost,
+static __attribute__((noinline)) int dhcpSendRenewRequest(NetDhcpClient *client, SceUInt32 ciaddrHost,
 				SceUInt32 dstIpHost, SceUInt32 xid)
 {
 	SceUInt8 optBuf[36];

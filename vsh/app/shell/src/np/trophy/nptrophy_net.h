@@ -177,6 +177,7 @@ public:
 	int GetStatusCode(TrophyHandle *handle, int *outStatusCode);
 	int GetResponseContentLength(TrophyHandle *handle, uint64_t *outContentLength);
 	int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
+	int ReadChecked(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 
 private:
 	TrophyHttpConnPool *m_pool;
@@ -194,7 +195,7 @@ public:
 	int Open(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate, TrophyHttpConnPool *pool,
 		 const char *scheme, const char *serverName, uint16_t port, const char *path,
 		 const TrophyHttpTimeouts *timeouts);
-	bool IsOpen() const { return m_request.IsOpen(); }
+	bool IsOpen() const;
 	int Close();
 	virtual int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 
@@ -241,7 +242,7 @@ public:
 			    const TrophyCommId *commId, const char *assetName,
 			    const TrophyHttpTimeouts *timeouts, char *outUrlBuf,
 			    const char *keyVersion);
-	bool IsOpen() const { return m_httpStream.IsOpen(); }
+	bool IsOpen() const;
 	int Close();
 	virtual int Read(TrophyHandle *handle, void *outBuf, SceSize size, SceSize *outRead);
 
@@ -255,8 +256,8 @@ protected:
 /* CDN title icon fetcher with language fallback (0x812E2C70..0x812E2DFA) */
 class TrophyNetIconStream : public TrophyNetAssetStream {
 public:
-	TrophyNetIconStream() {}
-	virtual ~TrophyNetIconStream() {}
+	TrophyNetIconStream();
+	virtual ~TrophyNetIconStream();
 
 	int OpenTitleIcon(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
 			  TrophyHttpConnPool *pool, const TrophyCommId *commId, int lang,
@@ -266,7 +267,7 @@ public:
 /* CDN TROPCONF/TROP_XX.SFM fetcher with signature stripping (0x812E3080..0x812E328E) */
 class TrophyNetConfStream : public TrophyNetAssetStream {
 public:
-	TrophyNetConfStream() {}
+	TrophyNetConfStream();
 	virtual ~TrophyNetConfStream() {}
 
 	int OpenConf(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
@@ -276,7 +277,7 @@ public:
 			   const TrophyCommId *commId, int lang, bool allowDefaultFallback,
 			   const TrophyHttpTimeouts *timeouts);
 	int CloseConf();
-	TrophySfmSignatureStripper *GetStripper() { return &m_stripper; }
+	TrophySfmSignatureStripper *GetStripper();
 
 private:
 	TrophySfmSignatureStripper m_stripper;
@@ -404,6 +405,8 @@ private:
 	virtual int characters(void *userData, const char *ch, int length);
 	virtual int endElement(void *userData, const char *name, int length);
 	virtual int entityData(void *userData, int entityType, const char *name, int length);
+	virtual int skippedText(void *userData, int skippedType, const char *name, int length);
+	virtual int reserved(void *userData);
 
 	BxceSaxParser *m_saxParser;
 	int m_savedSlot;
@@ -455,6 +458,7 @@ public:
 				      const SceRtcTick *unlockUtc);
 	int AppendPlatformElement(BxceNodeId parent, int platform);
 	int AppendPlatformMaskElements(BxceNodeId parent, uint32_t platformMask);
+	int AppendPlatformMaskPtr(BxceNodeId parent, const uint32_t *platformMask);
 
 private:
 	BxceDocument *m_doc;
@@ -608,7 +612,7 @@ public:
 
 	int Init(const TrophyCommId *commId, uint32_t maxTransEntries);
 	int GetTransEntry(uint32_t index, TrophyTransBatchEntry *outEntry) const;
-	uint32_t GetTransCount() const { return m_transCount; }
+	uint32_t GetTransCount() const;
 	int AddRegisterTrans(const TrophyTransRegisterEntry *entry);
 	int AddUnlockTrans(const TrophyTransUnlockEntry *entry);
 	void Reset();
@@ -658,7 +662,7 @@ public:
 		     TrophySyncTitleRequestBase **outRequest);
 	int ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient *netClient,
 			      const SceNpId *npId);
-	void SetTimeouts(const TrophyHttpTimeouts *timeouts) { m_timeouts = *timeouts; }
+	int SetTimeouts(const TrophyHttpTimeouts *timeouts);
 
 private:
 	int FetchServerConf(TrophyHandle *handle, TrophyHttpTemplate *httpTemplate,
@@ -674,6 +678,19 @@ protected:
 	uint32_t m_reqCount;
 	uint32_t m_resCount;
 	TrophyHttpTimeouts m_timeouts;
+};
+
+class TrophyTitleSyncResult : public TrophySyncTitleResultBase {
+public:
+	TrophyTitleSyncResult();
+	virtual ~TrophyTitleSyncResult();
+};
+
+class TrophyTitleSyncSession : public TrophySyncSessionBase {
+public:
+	TrophyTitleSyncSession();
+	virtual ~TrophyTitleSyncSession() {}
+	TrophySyncTitleResultBase *FindTitleResult(const TrophyCommId *commId);
 };
 
 /* SFM RSA-1024 + HMAC-SHA1 signature verifier (0x812CC5F0..0x812CC680, 0x812E189C..0x812E1A4F) */

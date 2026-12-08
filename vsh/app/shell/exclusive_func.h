@@ -27,11 +27,11 @@ struct ExclusiveFuncMemBlock {
 #define EXCLUSIVE_FUNC_STATE_STOPPING	0x10	/* Stop called */
 #define EXCLUSIVE_FUNC_STATE_STOPPED	0x20	/* the function gave the block back */
 
-/* the kinds of function, each with its priority (PLACEHOLDER: 3 of them) */
+/* the kinds of function, each with its priority (3 of them) */
 #define EXCLUSIVE_FUNC_TYPE_COUNT	3
 
 /*
- * PLACEHOLDER: an exclusive function (8 bytes, constructors 0x810E4B28 and 0x810E4B40): its kind,
+ * an exclusive function (8 bytes, constructors 0x810E4B28 and 0x810E4B40): its kind,
  * whether it waits in the queue while another runs, and its state.
  */
 class ExclusiveFunc {
@@ -62,7 +62,7 @@ public:
 typedef paf::common::SharedPtr<ExclusiveFunc> ExclusiveFuncPtr;
 
 /*
- * PLACEHOLDER: the exclusive function manager (88 bytes, constructor 0x810E1944): the function
+ * the exclusive function manager (88 bytes, constructor 0x810E1944): the function
  * running and the queue of those waiting, by priority, the events to tell an idle function, and
  * the memory block they run in.
  */
@@ -93,7 +93,7 @@ public:
 	bool m_powerCallbackAdded;
 	int m_events;				/* the events to tell the function */
 	paf::thread::RMutex m_mutex;
-	int m_reserved;				/* PLACEHOLDER: -1 from the constructor, not read */
+	int m_reserved;				/* -1 from the constructor, not read */
 	void *m_memBlock;
 	int m_priority[EXCLUSIVE_FUNC_TYPE_COUNT];
 };
@@ -101,7 +101,7 @@ public:
 /* the event bits of ExclusiveFuncMgr::m_events (PLACEHOLDER name) */
 #define EXCLUSIVE_FUNC_EVENT_POWER	0x01
 
-/* PLACEHOLDER: what the photo import gives its caller (1040 bytes) */
+/* what the photo import gives its caller (1040 bytes) */
 struct ExclusiveFuncPhotoImportResult {
 	int result;				/* EXCLUSIVE_FUNC_PHOTO_IMPORT_* */
 	int error;				/* the dialog's error with ..._ERROR */

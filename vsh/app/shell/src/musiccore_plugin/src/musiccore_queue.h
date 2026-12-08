@@ -33,6 +33,10 @@ class CmdNode {
 public:
     CmdNode(unsigned int inCapArg, unsigned int outCapArg, int *outErr,
             unsigned int totalBytes, unsigned int headerBytes);
+    virtual unsigned int getRequiredSize() const
+    {
+        return ((outCap - 1u) & ~7u) + ((inCap - 1u) & ~7u) + 80u;
+    }
     virtual ~CmdNode();
 
     int getState() const { return state; }

@@ -12,6 +12,8 @@
 #include "shell.h"
 #include "tel_general_internal.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelPinCode, paf::allocator<telephony::TelPinCode>)
+
 extern "C" {
 int scePowerRegisterCallback(SceUID cbid);
 int scePowerUnregisterCallback(SceUID cbid);
@@ -499,8 +501,12 @@ TelephonyResult TelGeneralLogicMediator::ChangePinCode(const TelPinCode &oldPin,
 {
 	m_smcMutex.Lock();
 	m_action.SetCurrentApiId(TEL_API_CHANGE_PIN_CODE);
-	m_action.changeOldPin = oldPin;
-	m_action.changeNewPin = newPin;
+	paf::vector<TelPinCode> pins;
+	pins.push_back(oldPin);
+	pins.push_back(newPin);
+	TelChangePinEvent changePinEv(TEL_EV_INTERNAL_CHANGE_PIN_CODE, pins);
+	m_action.changeOldPin = changePinEv.GetPins()[0];
+	m_action.changeNewPin = changePinEv.GetPins()[1];
 	m_stateMachine.ChangePinCode();
 	TelephonyResult res = m_action.GetApiResult(TEL_API_CHANGE_PIN_CODE);
 	m_smcMutex.Unlock();
@@ -960,6 +966,16 @@ TelephonyResult TelGeneralLogicMediator::GetIsComExist(int *outExists)
 	TelephonyResult res = attrMgr->GetAttribute(&attr);
 	*outExists = (res.IsSuccess() && attr.intValue != 0) ? 1 : 0;
 	return res;
+}
+
+/* 0x8124D024 */
+int TelGeneralLogicMediator::IsComExist()
+{
+	int exists = 0;
+	TelephonyResult res;
+	res = GetIsComExist(&exists);
+	res.IsSuccess();
+	return exists;
 }
 
 /* 0x812595D6 */

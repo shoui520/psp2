@@ -23,7 +23,7 @@ using namespace paf;
 #define EXCLUSIVE_FUNC_WALLPAPER_PICK_MEM_SIZE		0x380000
 #define EXCLUSIVE_FUNC_WALLPAPER_PICK_SURFACE_POOL_SIZE	0x300000
 #define EXCLUSIVE_FUNC_WALLPAPER_PICK_HEAP_SIZE		0x80000
-#define EXCLUSIVE_FUNC_WALLPAPER_PICK_MEM_BLOCK_OFFSET	0x680000	/* PLACEHOLDER: past the block */
+#define EXCLUSIVE_FUNC_WALLPAPER_PICK_MEM_BLOCK_OFFSET	0x680000	/* past the block */
 
 /* the plugin's load options */
 #define EXCLUSIVE_FUNC_WALLPAPER_PICK_MODULE_INTERFACE_VERSION	1
@@ -33,7 +33,7 @@ using namespace paf;
 #define EXCLUSIVE_FUNC_WALLPAPER_PICK_NONE	(-1)
 
 /*
- * PLACEHOLDER: the wallpaper picker's exclusive function (40 bytes): the wallpaper to open on, the
+ * the wallpaper picker's exclusive function (40 bytes): the wallpaper to open on, the
  * caller's callbacks and their argument, the plugin's heap, surface pool and memory block address
  * while it is loaded, and the wallpaper picked.
  */

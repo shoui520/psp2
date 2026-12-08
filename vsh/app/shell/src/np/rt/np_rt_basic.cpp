@@ -38,7 +38,7 @@ static const NpBasicIqNamespaceEntry kBasicIqNamespaces[] = {
 };
 
 /* 0x81316C4C */
-static inline __attribute__((always_inline)) int basicMutexInit(void)
+static __attribute__((noinline)) int basicMutexInit(void)
 {
 	if (s_basicMutexInit > 0)
 		return NP_RT_CORE_ERR_ALREADY_INIT;
@@ -70,18 +70,32 @@ static void notifyPrivacyPush(const NpRtSessionIdentity *session, NpBasicPrivacy
 		s_basicCallbacks.onPrivacyPush(session, privacyList);
 }
 
-/* 0x81316EB0 / 0x81316E52 */
-static void onBasicMessageRecv(const NpRtSessionIdentity *session, NpRtMessageStanza *stanza)
+/* 0x81316EB0 */
+static __attribute__((noinline)) void notifyMessageRecv(const NpRtSessionIdentity *session,
+							NpRtMessageStanza *stanza)
 {
 	if (s_basicCallbacks.onMessageRecv != NULL)
 		s_basicCallbacks.onMessageRecv(session, stanza);
 }
 
-/* 0x81316EC2 / 0x81316E5A */
-static void onBasicPresenceRecv(const NpRtSessionIdentity *session, NpRtPresenceStanza *stanza)
+/* 0x81316E52 */
+static void onBasicMessageRecv(const NpRtSessionIdentity *session, NpRtMessageStanza *stanza)
+{
+	notifyMessageRecv(session, stanza);
+}
+
+/* 0x81316EC2 */
+static __attribute__((noinline)) void notifyPresenceRecv(const NpRtSessionIdentity *session,
+							 NpRtPresenceStanza *stanza)
 {
 	if (s_basicCallbacks.onPresenceRecv != NULL)
 		s_basicCallbacks.onPresenceRecv(session, stanza);
+}
+
+/* 0x81316E5A */
+static void onBasicPresenceRecv(const NpRtSessionIdentity *session, NpRtPresenceStanza *stanza)
+{
+	notifyPresenceRecv(session, stanza);
 }
 
 /* 0x81316ED4 */

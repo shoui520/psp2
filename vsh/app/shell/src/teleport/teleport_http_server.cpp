@@ -482,11 +482,6 @@ void TeleportHttpServerThread::EntryFunction()
 	}
 }
 
-TeleportHttpServer::~TeleportHttpServer()
-{
-	DestroyThread();
-}
-
 /* 0x813A1070 */
 SceInt32 TeleportHttpServer::Start(const TeleportHttpCallbacks &callbacks)
 {

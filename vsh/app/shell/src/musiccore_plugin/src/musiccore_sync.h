@@ -59,6 +59,7 @@ public:
 
     CacheBufferPool(uint32_t payloadSize, uint32_t blockCount, uint32_t arenaSize, uint32_t headerSize);
     virtual ~CacheBufferPool();
+    virtual uint32_t getTotalDataSize() const { return m_blockStride * m_blockCount; }
 
     BufferBlock *getBlockAt(uint32_t index);
     uint32_t getBlockPayloadSize() const;

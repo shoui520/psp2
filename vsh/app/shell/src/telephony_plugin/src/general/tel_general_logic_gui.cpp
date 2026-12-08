@@ -36,6 +36,16 @@ enum TelGeneralGuiResourceHash {
 
 static TelGeneralLogicDialogManager *s_dialogManagerInstance = NULL;
 
+struct TelSmsNotificationKey : LsdbNewEventKey {
+	__attribute__((noinline)) TelSmsNotificationKey(const char *t, const char *i)
+	{
+		titleId = t;
+		itemId = i;
+	}
+};
+
+static const TelSmsNotificationKey s_smsNotificationKey("telephony", "sms");
+
 /* Button press handler forwarding back into TelGeneralLogicDialogManager (0x8142CF70) */
 class TelGeneralDialogButtonHandler : public CommonGuiDialogHandler {
 public:

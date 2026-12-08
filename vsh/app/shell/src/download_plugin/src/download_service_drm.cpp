@@ -109,10 +109,10 @@ struct DrmRequest {
 	SceInt32 connectionId;
 	SceInt32 requestId;
 	DrmParamList params;
-	SceUInt32 flags;		/* PLACEHOLDER: only cleared */
+	SceUInt32 flags;		/* only cleared */
 	char *pBody;
 	SceSize bodySize;
-	SceUInt32 reserved[2];		/* PLACEHOLDER: only cleared */
+	SceUInt32 reserved[2];		/* only cleared */
 	int reason;
 	int refused;
 };

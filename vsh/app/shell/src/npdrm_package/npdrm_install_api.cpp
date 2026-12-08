@@ -55,6 +55,35 @@ static inline __attribute__((always_inline)) void recordPerfStep(SceUInt64 *accu
 	g_npDrmInstallPerf.lastStampUs = now;
 }
 
+static __attribute__((noinline)) SceUInt8 getHwAccelActive(void)
+{
+	return g_npDrmHwAccelActive;
+}
+
+static __attribute__((noinline)) void setHwAccelActive(SceUInt8 active)
+{
+	g_npDrmHwAccelActive = active;
+}
+
+static __attribute__((noinline)) void setPerfCounter(int counterIndex, SceUInt64 value)
+{
+	g_npDrmInstallPerf.counters[counterIndex] = value;
+}
+
+static __attribute__((noinline)) int setPipelineCallbacks(NpDrmInstallContext *ctx,
+	NpDrmPipelineCallback forkCb, NpDrmPipelineCallback joinCb, void *userData)
+{
+	ctx->pipeline.forkCb = forkCb;
+	ctx->pipeline.joinCb = joinCb;
+	ctx->pipeline.cbUserData = userData;
+	return 0;
+}
+
+static __attribute__((noinline)) int readHeadBinFromDir(const char *dirPath, void *headBuf, SceSize bufSize)
+{
+	return npDrmReadDirFile(dirPath, headBuf, bufSize, &g_npDrmHeadBinSpec);
+}
+
 static SceUInt64 getThreadRunClocks(SceUID threadId)
 {
 	if ((g_npDrmInstallPerf.enabled & 0xFFULL) == 0) {
@@ -208,10 +237,10 @@ static int destroyThreadPool(NpDrmThreadPool *pool)
 		}
 	}
 
-	g_npDrmInstallPerf.sha1Us = pool->stageClocks[0];
-	g_npDrmInstallPerf.decryptUs = pool->stageClocks[1];
-	g_npDrmInstallPerf.sha256Us = pool->stageClocks[2];
-	g_npDrmInstallPerf.fileWriteUs = pool->stageClocks[3];
+	setPerfCounter(6, pool->stageClocks[0]);
+	setPerfCounter(1, pool->stageClocks[1]);
+	setPerfCounter(5, pool->stageClocks[2]);
+	setPerfCounter(3, pool->stageClocks[3]);
 
 	if (pool->workMemBlockId > 0) {
 		err = sceKernelFreeMemBlock(pool->workMemBlockId);
@@ -309,7 +338,7 @@ static int threadedForkCb(NpDrmPipelineState *pipeline, SceUInt32 slotMask, void
 		if ((pool->modeFlags & 4U) != 0) {
 			hwAccel = 0U;
 		}
-		g_npDrmHwAccelActive = hwAccel;
+		setHwAccelActive(hwAccel);
 	}
 
 	SceUInt32 dispatchBits = 0;
@@ -324,7 +353,7 @@ static int threadedForkCb(NpDrmPipelineState *pipeline, SceUInt32 slotMask, void
 				int targetPrio = (worker->stagePhase == 3)
 					? (curPriority - 1) : (curPriority + 1);
 
-				if (g_npDrmHwAccelActive != 0) {
+				if (getHwAccelActive() != 0) {
 					targetPrio -= 2;
 				}
 				sceKernelChangeThreadPriority(worker->threadId, targetPrio);
@@ -618,7 +647,7 @@ static int closeInstallContextInternal(NpDrmInstallContext *ctx)
 	return 0;
 }
 
-static inline __attribute__((always_inline)) SceOff lseekInstallContextInternal(NpDrmInstallContext *ctx, SceOff offset, int whence)
+static __attribute__((noinline)) SceOff lseekInstallContextInternal(NpDrmInstallContext *ctx, SceOff offset, int whence)
 {
 	SceOff maxOffset = (SceOff)ctx->maxWrittenOffset;
 	SceOff targetOffset;
@@ -640,7 +669,7 @@ static inline __attribute__((always_inline)) SceOff lseekInstallContextInternal(
 	return targetOffset;
 }
 
-static inline __attribute__((always_inline)) int writeInstallContextInternal(NpDrmInstallContext *ctx, const void *buf, SceSize size)
+static __attribute__((noinline)) int writeInstallContextInternal(NpDrmInstallContext *ctx, const void *buf, SceSize size)
 {
 	if (size > 0x7FFFFFFFU) {
 		return SCE_NPDRM_PKG_ERROR_BUFFER_TOO_SMALL;
@@ -678,7 +707,7 @@ static inline __attribute__((always_inline)) int writeInstallContextInternal(NpD
 	return ret;
 }
 
-static inline __attribute__((always_inline)) int resumeInstallContextInternal(NpDrmInstallContext *ctx, void *headBuf, SceSize bufSize)
+static __attribute__((noinline)) int resumeInstallContextInternal(NpDrmInstallContext *ctx, void *headBuf, SceSize bufSize)
 {
 	NpDrmIoHandle ioHandle;
 
@@ -1152,7 +1181,7 @@ int sceNpDrmInstallGetPkgInfo(SceNpDrmPkgInfo *outInfo, const void *buf, SceSize
 int sceNpDrmInstallGetPkgInfoFromDir(SceNpDrmPkgInfo *outInfo, const char *dirPath,
 	void *headBuf, SceSize bufSize)
 {
-	int err = npDrmReadDirFile(dirPath, headBuf, bufSize, &g_npDrmHeadBinSpec);
+	int err = readHeadBinFromDir(dirPath, headBuf, bufSize);
 
 	if (err < 0) {
 		return err;
@@ -1229,9 +1258,7 @@ int sceNpDrmInstallSetThreadMode(int handle, void *workMem, SceSize workSize,
 		return err;
 	}
 
-	ctx->pipeline.forkCb = threadedForkCb;
-	ctx->pipeline.joinCb = threadedJoinCb;
-	ctx->pipeline.cbUserData = pool;
+	setPipelineCallbacks(ctx, threadedForkCb, threadedJoinCb, pool);
 
 	for (SceUInt32 idx = 0; idx < pool->workerCount; ++idx) {
 		NpDrmWorkerThreadArg arg;

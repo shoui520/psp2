@@ -201,8 +201,18 @@ static int handleOnlineCoreState(NpImpsCacheFriendStoreImpl *friendStore,
 	}
 
 	if (fetchedBlocks.Size() > 0) {
-		ret = blockStore->ApplyFullList(fetchedBlocks.Data(), fetchedBlocks.Size(),
-						&addedBlocks, &removedBlocks, &blockFirstLoad);
+		SceUInt32 blockCount = fetchedBlocks.Size();
+		SceNpId *blockArr = NULL;
+		ret = npImpsCacheAllocNpIdArray(blockCount, &blockArr);
+		if (ret >= 0) {
+			SceUInt32 pos = 0;
+			for (NpImpsCacheNpIdSet::iterator it = fetchedBlocks.Begin();
+			     it != fetchedBlocks.End(); ++it)
+				blockArr[pos++] = *it;
+			ret = blockStore->ApplyFullList(blockArr, blockCount,
+							&addedBlocks, &removedBlocks, &blockFirstLoad);
+			npImpsCacheFree(blockArr);
+		}
 		if (ret < 0 && firstError == 0)
 			firstError = ret;
 	}
@@ -326,9 +336,14 @@ inline __attribute__((always_inline)) int BlockAddEvent::AddTarget(const SceNpId
 /* 0x8130463E */
 int BlockAddEvent::Execute()
 {
+	m_friendStore->Lock();
+	for (NpImpsCacheNpIdSet::iterator it = m_targets.Begin(); it != m_targets.End(); ++it) {
+		const SceNpId *npId = &(*it);
+		if (m_friendStore->Contains(npId))
+			m_friendStore->RemoveSingle(npId);
+	}
 	int ret = m_blockStore->AddEntries(&m_targets);
-	if (ret >= 0)
-		ret = m_friendStore->RemoveList(&m_targets);
+	m_friendStore->Unlock();
 	return ret;
 }
 
@@ -743,8 +758,24 @@ int SignInSyncEvent::Execute()
 	}
 
 	if (blocksFetched) {
-		ret = m_blockStore->ApplyFullList(fetchedBlocks.Data(), fetchedBlocks.Size(),
-						  &addedBlocks, &removedBlocks, &blockFirstLoad);
+		SceUInt32 blockCount = fetchedBlocks.Size();
+		SceNpId *blockArr = NULL;
+		ret = 0;
+		if (blockCount > 0) {
+			ret = npImpsCacheAllocNpIdArray(blockCount, &blockArr);
+			if (ret >= 0) {
+				SceUInt32 pos = 0;
+				for (NpImpsCacheNpIdSet::iterator it = fetchedBlocks.Begin();
+				     it != fetchedBlocks.End(); ++it)
+					blockArr[pos++] = *it;
+			}
+		}
+		if (ret >= 0) {
+			ret = m_blockStore->ApplyFullList(blockArr, blockCount,
+							  &addedBlocks, &removedBlocks, &blockFirstLoad);
+		}
+		if (blockArr != NULL)
+			npImpsCacheFree(blockArr);
 		if (ret < 0) {
 			if (firstError == 0)
 				firstError = ret;

@@ -407,11 +407,26 @@ void MtpServer::enqueueStorageResetJob()
 		enqueueServiceJob(job);
 }
 
-/* 0x812B49D2 / 0x812B4AC8 */
-void MtpServer::enqueueStorageActivationJob(bool activate)
+/* 0x812B49CA */
+__attribute__((noinline)) void MtpServer::resetStorage()
+{
+	enqueueStorageResetJob();
+}
+
+/* 0x812B49D2 */
+void MtpServer::enqueueStorageActivationJob()
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(
-		new MtpStorageActivationJob(&m_activationMgr, m_serviceEventFlag, activate));
+		new MtpStorageActivationJob(&m_activationMgr, m_serviceEventFlag, true));
+	if (job.get() != NULL)
+		enqueueServiceJob(job);
+}
+
+/* 0x812B4AC8 */
+void MtpServer::enqueueStorageDeactivationJob()
+{
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		new MtpStorageActivationJob(&m_activationMgr, m_serviceEventFlag, false));
 	if (job.get() != NULL)
 		enqueueServiceJob(job);
 }

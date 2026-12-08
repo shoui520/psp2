@@ -2,6 +2,8 @@
  * livearea_page_inner.cpp: livearea_plugin content zone, gate & frame renderer
  * (0x811A364C-0x811ACF10, sti 0x811ACC24).
  */
+#define PAF_PLANE_NOINLINE_GETSCALEMODE
+#define PAF_TEXTLAYOUT_NOINLINE_LINEINFO_CTOR
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/algorithm>
@@ -12,6 +14,46 @@
 #include <appmgr.h>
 #include <widget/w_composite_drawer.h>
 #include "livearea_internal.h"
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(LiFunction, paf::allocator<LiFunction>)
+PAF_VECTOR_NOINLINE_ASSIGN(LiFunction)
+
+namespace paf {
+template<> inline __attribute__((noinline))
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> > &
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::assign(
+	const _Myt &src, size_type pos, size_type len)
+{
+	size_type size = 0;
+	if (pos > src.count)
+		ScePafStdc_D608246A();
+	if (pos < src.count) {
+		size_type left = src.count - pos;
+		if (left < len)
+			len = left;
+		size = len;
+	}
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+	if (size != 0) {
+		wchar_t *dst = alloc.allocate(size + 1);
+		if (dst != NULL) {
+			ptr = dst;
+			count = size;
+			char_traits<wchar_t>::copy(dst, src.ptr + pos, size);
+			ptr[size] = 0;
+		} else {
+			alloc.report_failure();
+			count = 0;
+			ptr = &empty_string;
+		}
+	} else {
+		count = 0;
+		ptr = &empty_string;
+	}
+	return *this;
+}
+}
 
 namespace filelist {
 paf::ui::filelist::SegmentSource *createBasicSegmentSource();
@@ -652,8 +694,9 @@ static __attribute__((noinline)) int liveareaLayoutElement(const LiPlacedElement
 				paf::graph::TextLayoutAttribute_AdjustX, false);
 		} else {
 			paf::graph::PlaneObj *plane = (paf::graph::PlaneObj *)drawObj;
-			plane->SetScaleMode(paf::graph::PlaneObj::SCALE_SIZE,
-					    plane->m_scale_mode[1]);
+			paf::graph::PlaneObj::ScaleMode sx, sy;
+			plane->GetScaleMode(sx, sy);
+			plane->SetScaleMode(paf::graph::PlaneObj::SCALE_SIZE, sy);
 		}
 	}
 	if (totalH > clipH) {
@@ -664,8 +707,9 @@ static __attribute__((noinline)) int liveareaLayoutElement(const LiPlacedElement
 				paf::graph::TextLayoutAttribute_AdjustY, false);
 		} else {
 			paf::graph::PlaneObj *plane = (paf::graph::PlaneObj *)drawObj;
-			plane->SetScaleMode(plane->m_scale_mode[0],
-					    paf::graph::PlaneObj::SCALE_SIZE);
+			paf::graph::PlaneObj::ScaleMode sx, sy;
+			plane->GetScaleMode(sx, sy);
+			plane->SetScaleMode(sx, paf::graph::PlaneObj::SCALE_SIZE);
 		}
 	}
 
@@ -1551,7 +1595,8 @@ int LiveAreaPageInner::SetupItemText(LiText *textDesc, paf::ui::Widget *itemWidg
 				titleLen = titleWide.size();
 				mergedStr.append(titleWide.c_str(), titleWide.size());
 			} else {
-				paf::wstring segment = origStr.substr(charOffset, run->len);
+				paf::wstring segment;
+				segment.assign(origStr, charOffset, run->len);
 				charOffset += run->len;
 				mergedStr.append(segment.c_str(), segment.size());
 			}

@@ -34,13 +34,13 @@ using namespace paf;
 /* the notice's text, with the PlayStation marks put in its %s tokens */
 #define APPLAUNCHER_IP_MSG		0x892E5852
 
-/* PLACEHOLDER: the key the close button is pressed with */
+/* the key the close button is pressed with */
 #define APPLAUNCHER_IP_CLOSE_KEY	32
 
 /* the input locked while the view slides out */
 #define APPLAUNCHER_IP_LOCK_DEVICES	127
 
-/* PLACEHOLDER: the notice (4 bytes) */
+/* the notice (4 bytes) */
 class ApplauncherIntellectualProperty {
 public:
 	ApplauncherIntellectualProperty();

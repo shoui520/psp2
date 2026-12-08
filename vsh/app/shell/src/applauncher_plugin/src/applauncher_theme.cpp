@@ -41,7 +41,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the chooser's template, its widgets, the home's widget it hides and its close
+/* the chooser's template, its widgets, the home's widget it hides and its close
    button */
 #define APPLAUNCHER_THEME_TEMPLATE		0xB283AF24
 #define APPLAUNCHER_THEME_FRAME			0xCAD4D4A8
@@ -50,7 +50,7 @@ using namespace paf;
 #define APPLAUNCHER_THEME_LIST			0xD48B78DC
 #define APPLAUNCHER_THEME_CLOSE			0xC0099932
 #define APPLAUNCHER_THEME_HOME_WIDGET		0xE1C6E5D7
-/* PLACEHOLDER: the chips' templates and their parts: the photo pick's button, the page's
+/* the chips' templates and their parts: the photo pick's button, the page's
    image, a wave's two colours, and the texture of a chip without an image */
 #define APPLAUNCHER_THEME_PHOTO_CHIP		0x562DF2F8
 #define APPLAUNCHER_THEME_PHOTO_BUTTON		0x7EA0B804
@@ -60,18 +60,18 @@ using namespace paf;
 #define APPLAUNCHER_THEME_WAVE_CHIP		0xABF77024
 #define APPLAUNCHER_THEME_WAVE_COLOR0		0x1F824A17
 #define APPLAUNCHER_THEME_WAVE_COLOR1		0x211BED7E
-/* PLACEHOLDER: the text while a photo converts, and those of the conversion's errors */
+/* the text while a photo converts, and those of the conversion's errors */
 #define APPLAUNCHER_THEME_CONVERT_TEXT		0x632B6733
 #define APPLAUNCHER_THEME_TOO_LARGE_TEXT	0xC8FAD0B6
 #define APPLAUNCHER_THEME_UNSUPPORTED_TEXT	0x37B4D36A
 
-/* PLACEHOLDER: the conversion's errors with a text of their own */
+/* the conversion's errors with a text of their own */
 #define PHOTO_EXPORT_ERROR_TOO_LARGE		((int)0x80105903)
 #define PHOTO_EXPORT_ERROR_TOO_LARGE2		((int)0x80105901)
 #define PHOTO_EXPORT_ERROR_UNSUPPORTED		((int)0x80105902)
 #define PHOTO_EXPORT_ERROR_UNSUPPORTED2		((int)0x80105904)
 
-/* PLACEHOLDER: the waves, the user's own wave's preset, and the page's size of a wallpaper */
+/* the waves, the user's own wave's preset, and the page's size of a wallpaper */
 #define APPLAUNCHER_THEME_WAVES			31
 #define APPLAUNCHER_THEME_WAVE_CUSTOM		31
 #define APPLAUNCHER_THEME_WALLPAPERS		10
@@ -81,7 +81,7 @@ using namespace paf;
 /* the folder the picked photos are converted into */
 #define APPLAUNCHER_THEME_TABPAPER_DIR		"ur0:shell/tabpaper/"
 
-/* PLACEHOLDER: a chip chosen; the chips of the photo pick, the page's image, the user's own
+/* a chip chosen; the chips of the photo pick, the page's image, the user's own
    wave and the first wave, as the chooser counted them (0x815442A0-0x815442AC) */
 static bool s_pageChosen = false;
 static bool s_pickInterrupted = false;	/* a power event during a pick */
@@ -102,7 +102,7 @@ static struct {
 	int texHeight;
 	int imageWidth;
 	int imageHeight;
-	int reserved01;
+	int fontColor;
 } s_page;
 
 /* the waves' colours by their place in the waves' order (0x81555540, 0x81555730) */
@@ -178,7 +178,7 @@ static math::v4 s_waveColors1[APPLAUNCHER_THEME_WAVES] = {
 static ApplauncherWaveColors s_waveColors = {
 	{ math::v4(0.0f, 0.0f, 0.0f, 0.0f), math::v4(0.0f, 0.0f, 0.0f, 0.0f) }
 };
-/* PLACEHOLDER: a chip's size; not read (0x81555530) */
+/* a chip's size; not read (0x81555530) */
 static math::v4 s_chipSize(160.0f, 90.0f, 0.0f, 0.0f);
 
 /* the waves' presets in the chooser's order (0x81507A38) */
@@ -225,7 +225,7 @@ static void applauncherThemeSelectorSetCursor(int chip)
 				       new Timer(150.0f, Timer::FUNC_QUAD_IN));
 }
 
-/* PLACEHOLDER: the image job: the page's image loaded (0x8152F3D4) */
+/* the image job: the page's image loaded (0x8152F3D4) */
 class LoadImageJob : public job::JobItem {
 public:
 	LoadImageJob(const char *path) : job::JobItem("LoadImageJob", NULL), m_path(path)
@@ -240,7 +240,7 @@ public:
 	intrusive_ptr<graph::Surface> m_surface;
 };
 
-/* PLACEHOLDER: the list's item factory: a chip of each kind (0x8152F380) */
+/* the list's item factory: a chip of each kind (0x8152F380) */
 class ApplauncherThemeChipFactory : public ui::listview::ItemFactory {
 public:
 	virtual ~ApplauncherThemeChipFactory()
@@ -352,7 +352,7 @@ ApplauncherThemeSelector::ApplauncherThemeSelector()
 					(*theme)->m_homeProperty.m_bgParam[i].m_imageFilePath);
 				if (page.themeFile == path && page.bgColor ==
 				    (*theme)->m_homeProperty.m_bgParam[i].m_waveType &&
-				    page.reserved01 ==
+				    page.fontColor ==
 				    (*theme)->m_homeProperty.m_bgParam[i].GetFontColor()) {
 					m_wallpaperIndex = i;
 					cursor = s_imageChip;
@@ -422,7 +422,7 @@ bool applauncherThemeSelectorGetPage(ApplauncherThemePage *page)
 	page->texHeight = s_page.texHeight;
 	page->imageWidth = s_page.imageWidth;
 	page->imageHeight = s_page.imageHeight;
-	page->reserved01 = s_page.reserved01;
+	page->fontColor = s_page.fontColor;
 	return true;
 }
 
@@ -450,13 +450,13 @@ static void onWaveChip(SceInt32 type, ui::Handler *self, ui::Event *e, void *dat
 	s_page.texHeight = 0;
 	s_page.imageWidth = 0;
 	s_page.imageHeight = 0;
-	s_page.reserved01 = LSDB_PAGE_DEFAULT_RESERVED01;
+	s_page.fontColor = LSDB_PAGE_DEFAULT_RESERVED01;
 
 	LsdbPage page;
 
 	page.themeFile = s_pageThemeFile;
 	page.bgColor = s_page.bgColor;
-	page.reserved01 = s_page.reserved01;
+	page.fontColor = s_page.fontColor;
 	page.texWidth = s_page.texWidth;
 	page.texHeight = s_page.texHeight;
 	page.imageWidth = s_page.imageWidth;
@@ -529,7 +529,7 @@ static __attribute__((noinline)) void applauncherThemeSelectorSetImage(
 	widget->SetTexture(image);
 }
 
-/* PLACEHOLDER: the conversion job: a picked photo converted into the tabpaper folder
+/* the conversion job: a picked photo converted into the tabpaper folder
    (0x8152F3B8) */
 class DxtConvertJob : public job::JobItem {
 public:
@@ -643,7 +643,7 @@ static void onWallpaperPicked(int index, void *arg)
 			shellThemeInfoGetFilePath(theme->get(), &s_pageThemeFile,
 				(*theme)->m_homeProperty.m_bgParam[index].m_imageFilePath);
 			s_page.bgColor = (*theme)->m_homeProperty.m_bgParam[index].m_waveType;
-			s_page.reserved01 = (*theme)->m_homeProperty.m_bgParam[index].GetFontColor();
+			s_page.fontColor = (*theme)->m_homeProperty.m_bgParam[index].GetFontColor();
 			s_page.texWidth = APPLAUNCHER_THEME_PAGE_WIDTH;
 			s_page.texHeight = APPLAUNCHER_THEME_PAGE_HEIGHT;
 			s_page.imageWidth = APPLAUNCHER_THEME_PAGE_WIDTH;
@@ -672,7 +672,7 @@ static ui::Widget *onCursorKeep(ui::Widget *cursor, void *arg)
 	return s_selector->m_box;
 }
 
-/* PLACEHOLDER: the conversion's error dialog's handler (0x8152F3A4) */
+/* the conversion's error dialog's handler (0x8152F3A4) */
 class ApplauncherThemeErrorHandler : public CommonGuiDialogHandler {
 public:
 	virtual void operator()(SceInt32 value, SceInt32 button);
@@ -733,7 +733,7 @@ void DxtConvertJob::Finish(int result)
 		s_page.texHeight = m_texHeight;
 		s_page.imageWidth = m_imageWidth;
 		s_page.imageHeight = m_imageHeight;
-		s_page.reserved01 = LSDB_PAGE_DEFAULT_RESERVED01;
+		s_page.fontColor = LSDB_PAGE_DEFAULT_RESERVED01;
 		g_applauncherModeManager->ChangeMode(APPLAUNCHER_MODE_EDIT);
 		return;
 	}

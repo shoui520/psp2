@@ -452,6 +452,16 @@ int topmenuShowAppError(SceInt32 errorCode, const LsdbAppInfoPtr *appInfo,
 		msgArgA, msgArgB, msgArgC, msgArgD, msgArgE);
 }
 
+/* 0x81294BB4 */
+__attribute__((noinline))
+int topmenuShowAppError(SceInt32 errorCode, const LsdbAppInfoPtr *appInfo,
+			CommonGuiDialogHandler *handler,
+			const wchar_t *msgArgA)
+{
+	return topmenuShowAppError(errorCode, appInfo, handler, msgArgA,
+				   NULL, NULL, NULL, NULL);
+}
+
 /* 0x81294754 */
 void topmenuShowPowerHoldErrorDialog(SceInt32 errorCode)
 {

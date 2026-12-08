@@ -392,6 +392,18 @@ public:
 class ShellUtilServerMgr;
 static ShellUtilServerMgr *s_utilServerMgr = NULL;
 
+/* 0x8124BB8A */
+static __attribute__((noinline)) ShellUtilServerMgr *getShellUtilServerMgr(void)
+{
+	return s_utilServerMgr;
+}
+
+/* 0x8124B3D0 */
+static __attribute__((noinline)) int shellUtilGetParentalRemainingSec(void)
+{
+	return parentalGetRemainingSec();
+}
+
 static void mainThreadExecuteTrampoline(void *requestPtr);
 static void shutdownFadeDoneTrampoline(void *requestPtr);
 static void onPowerEventCloseUriDialog(int eventCode, const void *eventBuf,
@@ -1342,7 +1354,7 @@ static inline int enqueueAsyncRequestInline(IPMI::Session *session, int requestI
 /* 0x81249A68 */
 static int submitLockRequest(IPMI::Session *session, int requestId, int lockMask)
 {
-	if (s_utilServerMgr == NULL)
+	if (getShellUtilServerMgr() == NULL)
 		return shellUtilSendAsyncResponse(session, requestId, SHELL_UTIL_ERR_NOT_READY);
 	ShellUtilLockRequest *req = new ShellUtilLockRequest();
 	if (req == NULL)
@@ -1643,7 +1655,7 @@ static int submitUsageCounterRequest(IPMI::Session *session, int requestId,
 }
 
 /* 0x8124D440 */
-static inline __attribute__((always_inline)) int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+static __attribute__((noinline)) int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
 	const IPMI::DataInfo *inList, SceUInt32 inCount,
 	IPMI::BufferInfo *outList, SceUInt32 outCount)
 {
@@ -1667,7 +1679,7 @@ static inline __attribute__((always_inline)) int dispatchSyncMethod(IPMI::Sessio
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	}
 	case SHELL_UTIL_METHOD_GET_PARENTAL_REMAINING:
-		result = parentalGetRemainingSec();
+		result = shellUtilGetParentalRemainingSec();
 		return session->respondToSyncMethodRequest(result, outList, outCount);
 	default:
 		return SHELL_UTIL_IPMI_ERR_UNSUPPORTED;

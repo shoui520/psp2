@@ -215,7 +215,7 @@ paf::string indicatorTaskGetName(SceInt64 id);
 class IndicatorEventItem;
 
 /* told what came of an item's action, with the list's close argument (PLACEHOLDER names) */
-typedef void (*IndicatorEventItemCB)(int result, int arg);
+typedef void (*IndicatorEventItemCallback)(int result, int arg);
 
 class IndicatorNewEvent : public IndicatorItem {
 public:
@@ -237,7 +237,7 @@ public:
 	void StartBlink();						/* (0x81164664) */
 	int Animate(paf::ui::AnimCB cb, bool pop, float delay);	/* (0x8116472A) */
 	int StopScale();						/* (0x811649D0) */
-	IndicatorEventItem *CreateItem(LsdbNewEventPtr event, IndicatorEventItemCB callback);
+	IndicatorEventItem *CreateItem(LsdbNewEventPtr event, IndicatorEventItemCallback callback);
 									/* (0x81164B7A) */
 	int UpdateBusy(paf::vector<LsdbNewEventPtr> &events);	/* (0x811651B2) */
 	int Burst();							/* (0x81165224) */
@@ -412,7 +412,7 @@ struct IndicatorEventItemLook {
    with the list's mode and its color (320 bytes; indicator_event_item.cpp, 0x81174D48-0x8117587C) */
 class IndicatorEventItem {
 public:
-	IndicatorEventItem(const LsdbNewEvent &event, IndicatorEventItemCB callback);
+	IndicatorEventItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback);
 	virtual ~IndicatorEventItem();
 	/* the item given its widget, the list's mode and its color (0xRRGGBBAA): told of the
 	   widget's presses and focus (0x81174FFC; PLACEHOLDER name) */
@@ -442,7 +442,7 @@ public:
 		      paf::math::v4 *pos);
 
 	LsdbNewEvent m_event;
-	IndicatorEventItemCB m_callback;
+	IndicatorEventItemCallback m_callback;
 	SceInt64 m_serial;				/* the items made before it, plus one */
 	int m_mode;					/* the list's mode (PLACEHOLDER name) */
 	paf::math::v4 m_color;
@@ -452,7 +452,7 @@ public:
 /* an icon's information by its title, as the icon information job gives it (PLACEHOLDER
    names) */
 typedef paf::map<paf::string, LsdbIconPtr> IndicatorIconInfoMap;
-typedef void (*IndicatorIconInfoCB)(IndicatorIconInfoMap *icons, int result, void *arg);
+typedef void (*IndicatorIconInfoCallback)(IndicatorIconInfoMap *icons, int result, void *arg);
 
 /* a text scrolled along while its item is focused, on the scene of the item's drawer, ticked by
    the scene's draw function: shown a while, scrolled its overflow at 100 a second, faded out and
@@ -491,7 +491,7 @@ public:
    bytes; Sony's name from its job's) */
 class JobGetIconInfo : public paf::job::JobItem {
 public:
-	JobGetIconInfo(paf::vector<paf::string> *titleIds, IndicatorIconInfoCB callback,
+	JobGetIconInfo(paf::vector<paf::string> *titleIds, IndicatorIconInfoCallback callback,
 		       void *arg);
 	virtual ~JobGetIconInfo();
 	virtual int Run();
@@ -499,7 +499,7 @@ public:
 
 	paf::vector<paf::string> m_titleIds;
 	IndicatorIconInfoMap m_icons;
-	IndicatorIconInfoCB m_callback;			/* NULL once the item is let go */
+	IndicatorIconInfoCallback m_callback;			/* NULL once the item is let go */
 	void *m_arg;
 };
 
@@ -532,7 +532,7 @@ public:
    after it; indicator_event_icon.cpp, 0x8117B780-0x8117E0BC) */
 class IndicatorEventIconItem : public IndicatorEventItem {
 public:
-	IndicatorEventIconItem(const LsdbNewEvent &event, IndicatorEventItemCB callback)
+	IndicatorEventIconItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback)
 		: IndicatorEventItem(event, callback), m_icon(NULL)
 	{
 		m_iconOption.auto_delete = true;
@@ -603,7 +603,7 @@ public:
    under its title (indicator_event_friend.cpp, 0x8117E12C-0x8117ED90; 420 bytes) */
 class IndicatorEventFriendItem : public IndicatorEventIconItem {
 public:
-	IndicatorEventFriendItem(const LsdbNewEvent &event, IndicatorEventItemCB callback)
+	IndicatorEventFriendItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback)
 		: IndicatorEventIconItem(event, callback)
 	{
 	}
@@ -625,7 +625,7 @@ public:
    420 bytes) */
 class IndicatorEventTrophyItem : public IndicatorEventFriendItem {
 public:
-	IndicatorEventTrophyItem(const LsdbNewEvent &event, IndicatorEventItemCB callback)
+	IndicatorEventTrophyItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback)
 		: IndicatorEventFriendItem(event, callback)
 	{
 	}
@@ -668,7 +668,7 @@ public:
    0x81177C44-0x8117B780; 464 bytes) */
 class IndicatorEventTaskItem : public IndicatorEventIconItem {
 public:
-	IndicatorEventTaskItem(const LsdbNewEvent &event, IndicatorEventItemCB callback)
+	IndicatorEventTaskItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback)
 		: IndicatorEventIconItem(event, callback), m_bar(NULL), m_subText(NULL), m_text(NULL),
 		  m_busy(false)
 	{
@@ -709,7 +709,7 @@ public:
    job while it runs (indicator_event_transfer.cpp, 0x8117587C-0x81177C44; 496 bytes) */
 class IndicatorEventTransferItem : public IndicatorEventTaskItem {
 public:
-	IndicatorEventTransferItem(const LsdbNewEvent &event, IndicatorEventItemCB callback)
+	IndicatorEventTransferItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback)
 		: IndicatorEventTaskItem(event, callback), m_bar(NULL), reserved(0)
 	{
 	}
@@ -764,7 +764,7 @@ public:
 	IndicatorEventItem *CreateItem(SceUInt32 index);		/* (0x81170218) */
 	void Close(int reason, int option);				/* (0x8117034A) */
 	void LoadIconInfo(const paf::vector<LsdbNewEventPtr> &events,
-			  IndicatorIconInfoCB callback);		/* (0x81170DC0) */
+			  IndicatorIconInfoCallback callback);		/* (0x81170DC0) */
 	paf::ui::Widget *MakePage(paf::ui::Widget *parent);		/* (0x81171074) */
 	void Open(paf::ui::Widget *page, const paf::vector<LsdbNewEventPtr> &events);
 									/* (0x811719BC) */
@@ -812,7 +812,7 @@ class IndicatorNotice;
 /* the icons' information of the titles read on the indicator's job queue, the callback told
    (0x81182604; PLACEHOLDER name, its file not written yet) */
 paf::common::SharedPtr<paf::job::JobItem>
-indicatorIconInfoJobStart(paf::vector<paf::string> *titleIds, IndicatorIconInfoCB callback,
+indicatorIconInfoJobStart(paf::vector<paf::string> *titleIds, IndicatorIconInfoCallback callback,
 			  void *arg);
 
 /* what the bar says of a new event (indicator_event_text.cpp, 0x81173AD0-0x81174D48;
@@ -860,7 +860,7 @@ public:
 	paf::vector<IndicatorNotice *> m_queue;	/* by their option, the lower first */
 	IndicatorNotice *m_current;		/* the one shown */
 	paf::ui::Widget *m_popup;		/* the notice's widget on the page */
-	void *m_reserved;			/* PLACEHOLDER: only cleared */
+	void *m_reserved;			/* only cleared */
 };
 
 IndicatorNoticeCache *indicatorNoticeCache(void);		/* (0x8116EAE2) */

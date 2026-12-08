@@ -71,7 +71,21 @@ static inline __attribute__((always_inline)) bool isAsciiDigit(char ch)
 	return ch >= '0' && ch <= '9';
 }
 
-/* 0x813E5E02: PIN code is 4..8 ASCII digits */
+/* 0x813E5D3C..0x813E5E3F: TelPinCode (4..8 ASCII digits) */
+TelPinCode::TelPinCode()
+	: m_code("")
+{
+}
+
+TelPinCode::TelPinCode(const paf::string &code)
+	: m_code(code)
+{
+}
+
+TelPinCode::~TelPinCode()
+{
+}
+
 bool TelPinCode::IsValid() const
 {
 	SceSize len = m_code.length();
@@ -84,7 +98,21 @@ bool TelPinCode::IsValid() const
 	return true;
 }
 
-/* 0x813E5F06: PUK code is exactly 8 ASCII digits */
+/* 0x813E5E40..0x813E5F3B: TelPukCode (exactly 8 ASCII digits) */
+TelPukCode::TelPukCode()
+	: m_code("")
+{
+}
+
+TelPukCode::TelPukCode(const paf::string &code)
+	: m_code(code)
+{
+}
+
+TelPukCode::~TelPukCode()
+{
+}
+
 bool TelPukCode::IsValid() const
 {
 	if (m_code.length() != 8U)
@@ -96,7 +124,21 @@ bool TelPukCode::IsValid() const
 	return true;
 }
 
-/* 0x813E6002: SIM control key is 6..16 ASCII digits */
+/* 0x813E5F3C..0x813E603B: TelControlKey (6..16 ASCII digits) */
+TelControlKey::TelControlKey()
+	: m_key("")
+{
+}
+
+TelControlKey::TelControlKey(const paf::string &key)
+	: m_key(key)
+{
+}
+
+TelControlKey::~TelControlKey()
+{
+}
+
 bool TelControlKey::IsValid() const
 {
 	SceSize len = m_key.length();
@@ -109,13 +151,36 @@ bool TelControlKey::IsValid() const
 	return true;
 }
 
-/* 0x813E60EC */
+/* 0x813E603C..0x813E6113: TelUnblockPinInfo */
+TelUnblockPinInfo::TelUnblockPinInfo()
+{
+}
+
+TelUnblockPinInfo::TelUnblockPinInfo(const paf::string &puk, const paf::string &newPin)
+	: m_puk(puk), m_newPin(newPin)
+{
+}
+
+TelUnblockPinInfo::~TelUnblockPinInfo()
+{
+}
+
 bool TelUnblockPinInfo::IsValid() const
 {
 	return m_puk.IsValid() && m_newPin.IsValid();
 }
 
-/* 0x813E615C / 0x813E6198 */
+/* 0x813E6114..0x813E61DB: TelCarrierLockKey */
+TelCarrierLockKey::TelCarrierLockKey()
+	: TelControlKey()
+{
+}
+
+TelCarrierLockKey::TelCarrierLockKey(const paf::string &key)
+	: TelControlKey(key)
+{
+}
+
 TelCarrierLockKey::~TelCarrierLockKey()
 {
 }

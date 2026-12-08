@@ -3,6 +3,10 @@
  * sequencing, pre-launch confirmation dialogs, shell event dispatch, and the
  * TopmenuPluginInterface table (0x8126F818-0x81281F17).
  */
+#include <std/vector>
+namespace paf { namespace ui { class Widget; } }
+typedef paf::ui::Widget *TopmenuWidgetPtr;
+PAF_VECTOR_NOINLINE_PUSH_BACK(TopmenuWidgetPtr, paf::allocator<TopmenuWidgetPtr>)
 #include "topmenu_internal.h"
 #if !defined(FW_TYPE_CEX)
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
@@ -153,6 +157,8 @@ static void onGateOpenFinish(void *userData);
 static void onGateCloseFinish(void *userData);
 static void onGateEffectDraw(const paf::ui::Scene::DrawArg &arg);
 static void onTopWindowPsButton(TopWindow *window);
+static void reloadAllLanguagesAndLiveAreas(SceInt32 eventType, paf::ui::Handler *self,
+					   paf::ui::Event *event, void *userData);
 static void onTopWindowScrollKey(SceInt32 eventType, paf::ui::Handler *self,
 				 paf::ui::Event *event, void *userData);
 static void onTopWindowFocusChange(SceInt32 eventType, paf::ui::Handler *self,
@@ -615,27 +621,46 @@ public:
 	}
 };
 
-/* 0x81539B08: Simple modal OK handler with input ownership */
-class TopmenuOwnedOkDialogHandler : public CommonGuiDialogHandler {
+/* Shared base for modal OK dialogs with input ownership */
+class TopmenuOkDialogHandlerBase : public CommonGuiDialogHandler {
 public:
-	TopmenuOwnedOkDialogHandler()
-	{
-		paf::inputdevice::GetOwnership(0x6Fu);
-	}
-
-	/* 0x814309BC / 0x814309E4 */
-	virtual ~TopmenuOwnedOkDialogHandler()
-	{
-		paf::inputdevice::ReleaseOwnership(0x6Fu);
-	}
-
-	/* 0x814308A4 */
+	/* 0x814308A4 (CEX) / 0x81421FF0 (TOOL) */
 	virtual void operator()(SceInt32 dialogId, SceInt32 button)
 	{
 		if (button != 0)
 			SceCommonGuiDialog_BC311DC0(dialogId);
 		else
 			topmenuDialogOnPowerRelease(dialogId);
+	}
+};
+
+/* 0x81539B08: Simple modal OK handler with input ownership */
+class TopmenuOwnedOkDialogHandler : public TopmenuOkDialogHandlerBase {
+public:
+	TopmenuOwnedOkDialogHandler()
+	{
+		paf::inputdevice::GetOwnership(0x6Fu);
+	}
+
+	/* 0x81430850 / 0x81430878 (CEX) / 0x81421F9C / 0x81421FC4 (TOOL) */
+	virtual ~TopmenuOwnedOkDialogHandler()
+	{
+		paf::inputdevice::ReleaseOwnership(0x6Fu);
+	}
+};
+
+/* 0x81528C60 (TOOL): Unsupported near: dialog handler with input ownership */
+class TopmenuNearUnsupportedHandler : public TopmenuOkDialogHandlerBase {
+public:
+	TopmenuNearUnsupportedHandler()
+	{
+		paf::inputdevice::GetOwnership(0x6Fu);
+	}
+
+	/* 0x814309BC / 0x814309E4 (CEX) / 0x81422108 / 0x81422130 (TOOL) */
+	virtual ~TopmenuNearUnsupportedHandler()
+	{
+		paf::inputdevice::ReleaseOwnership(0x6Fu);
 	}
 };
 
@@ -1608,19 +1633,19 @@ static void detachSystemAppProcess(TopWindow *window)
 	window->m_bgLaunchingApp = sysProc;
 }
 
-/* 0x81272EFC */
-static void resetLaunchSeq(TopmenuLaunchSeq *seq)
+/* 0x81272EFC (CEX) / 0x812669B6 (TOOL) */
+__attribute__((noinline)) TopmenuLaunchSeq::TopmenuLaunchSeq()
 {
-	seq->notifyApplauncher = false;
-	seq->immediateStart = false;
-	seq->holdBusy = false;
-	seq->openPatchChk = false;
-	seq->isWebApp = false;
-	seq->skipScroll = false;
-	seq->autoStart = false;
-	seq->state = 0;
-	seq->closePageKey = -1;
-	seq->targetPageKey = -1;
+	notifyApplauncher = false;
+	immediateStart = false;
+	holdBusy = false;
+	openPatchChk = false;
+	isWebApp = false;
+	skipScroll = false;
+	autoStart = false;
+	state = 0;
+	closePageKey = -1;
+	targetPageKey = -1;
 }
 
 /* 0x81272F1A */
@@ -2265,7 +2290,7 @@ void topmenuSelectHeaderTab(TopTab *tab)
 	g_topWindow->m_scrollView->SetTimerListener(
 		TIMER_CAROUSEL_CLOSE_ID, 350.0f,
 		new paf::ui::EventCBListener(onCarouselCloseTimer, NULL));
-	g_topWindow->UpdateTabLayout(0);
+	g_topWindow->RefreshLayoutDefault();
 
 	if ((g_topWindow->m_scrollView->m_event_enable & 0x400u) == 0)
 		g_topWindow->m_scrollView->EnableFocusEvent(true);
@@ -2480,8 +2505,8 @@ static void topmenuStartLaunchSequence(TopmenuLaunchSeq *seq,
 	topmenuScrollToTabPageKey(target != NULL ? target->m_pageKey : -1);
 }
 
-/* 0x81273BCA */
-static inline __attribute__((always_inline)) void topmenuCompleteLaunchIfReady(TopmenuLaunchSeq *seq, SceInt32 pageKey)
+/* 0x81273BCA (CEX) / 0x8126767A (TOOL) */
+static __attribute__((noinline)) void topmenuCompleteLaunchIfReady(TopmenuLaunchSeq *seq, SceInt32 pageKey)
 {
 	if (seq->state != 3 || seq->targetPageKey != pageKey)
 		return;
@@ -2697,6 +2722,25 @@ static void ifInitLiveboardSurfacePools(void);
 /* (0x812740FE..0x81279F06)                                           */
 /* ------------------------------------------------------------------ */
 
+namespace paf {
+template<>
+__attribute__((noinline))
+list<TopmenuAppFlagEntry, allocator<TopmenuAppFlagEntry> >::list(
+	const allocator<TopmenuAppFlagEntry> &al)
+	: alloc(al)
+{
+	count = 0;
+	_Node *node = (_Node *)operator new(sizeof(_Node));
+	if (node == NULL)
+		ScePafStdc_D608246A();
+	head = node;
+	if (head != NULL) {
+		head->prev = head;
+		head->next = head;
+	}
+}
+}
+
 /* 0x812740FE */
 TopWindow::TopWindow(paf::Plugin *plugin)
 	: TopWindowBase(plugin, 2, 7, 960),
@@ -2838,8 +2882,8 @@ TopWindow::TopWindow(paf::Plugin *plugin)
 
 		paf::ui::Widget *scrollScene = scrollView->m_scene;
 		scrollScene->AddEventListener(0x00800008,
-					      new paf::ui::EventCBListener(onTopWindowFocusChange,
-									   this),
+					      new paf::ui::EventCBListener(
+						      reloadAllLanguagesAndLiveAreas, this),
 					      false);
 		scrollScene->m_event_enable |= 0x2000u;
 		scrollScene->AddEventListener(0x0080000A,
@@ -3316,7 +3360,7 @@ static void openCarouselView(void)
 		}
 	}
 
-	g_topWindow->UpdateTabLayout(3);
+	g_topWindow->RefreshLayoutImmediate();
 	topmenuSwitchToProcess(g_topWindow, NULL, true);
 
 	SceInt32 homeSnapId =
@@ -3637,8 +3681,8 @@ static void onHdmiPromptDialogButton(SceInt32 dialogId, SceInt32 button,
 	topmenuDialogOnPowerRelease(dialogId);
 }
 
-/* 0x812770E0 */
-static inline __attribute__((always_inline)) void onHdmiCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
+/* 0x812770E0 (CEX) / 0x8126ABDE (TOOL) */
+static __attribute__((noinline)) void onHdmiCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
 				       bool *handled, bool *confirmed,
 				       SceInt32 pageKey, SceInt32 targetHeight)
 {
@@ -3808,8 +3852,8 @@ static void onKeypadPromptDialogButton(SceInt32 dialogId, SceInt32 button,
 	topmenuDialogOnPowerRelease(dialogId);
 }
 
-/* 0x81277746 */
-static inline __attribute__((always_inline)) void onKeypadCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
+/* 0x81277746 (CEX) / 0x8126B244 (TOOL) */
+static __attribute__((noinline)) void onKeypadCloseAllDialogButton(SceInt32 dialogId, SceInt32 button,
 					 bool *handled, bool *confirmed, SceInt32 pageKey)
 {
 	if (button != 0) {
@@ -4107,8 +4151,7 @@ TopTab *topmenuFindTabByTitleId(TopWindow *window, const char *titleId)
 	return NULL;
 }
 
-/* 0x8127819C */
-static int parseNumericVersion(const char *verStr)
+static inline __attribute__((always_inline)) int parseNumericVersion(const char *verStr)
 {
 	size_t len = sce_paf_strlen(verStr);
 	if (len > 5)
@@ -4122,7 +4165,8 @@ static int parseNumericVersion(const char *verStr)
 	return value;
 }
 
-static inline __attribute__((always_inline)) bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
+/* 0x8127819C (CEX) / 0x8126BCF0 (TOOL) */
+static __attribute__((noinline)) bool isPsgmUpdateRequired(const LsdbAppInfoPtr *appInfo, const char *uri)
 {
 	if (topmenuParsePsgmUriScheme(uri) != 1)
 		return false;
@@ -4137,6 +4181,44 @@ static inline __attribute__((always_inline)) bool isPsgmUpdateRequired(const Lsd
 
 	return parseNumericVersion(appVer) < parseNumericVersion(reqVer);
 }
+
+#if !defined(FW_TYPE_CEX)
+/* 0x8126BDB8 (TOOL) */
+static __attribute__((noinline)) bool shouldAllowInvitationMessage(const LsdbAppInfoPtr *appInfo, const char *uri)
+{
+	char typeBuf[128];
+	if (topmenuParsePsgmType(uri, typeBuf, sizeof(typeBuf)) == 0)
+		return true;
+	if (sce_paf_strcmp("INVITATION_MESSAGE", typeBuf) != 0)
+		return true;
+	if (SceLsdb_E26FC9E8(appInfo) != NULL)
+		return true;
+
+	const char *appName = sceLsdbGetName(appInfo);
+	if (appName == NULL)
+		return false;
+
+	if (paf::string(appName) != paf::string("NPXS10998"))
+		return false;
+
+	char titleIdBuf[128];
+	if (topmenuParsePsgmTitleId(uri, titleIdBuf, sizeof(titleIdBuf)) == 0)
+		return false;
+
+	return paf::string(titleIdBuf) == g_topWindow->m_appHomeNpCommId;
+}
+#else
+static inline __attribute__((always_inline)) bool shouldAllowInvitationMessage(const LsdbAppInfoPtr *appInfo, const char *uri)
+{
+	char typeBuf[128];
+	if (topmenuParsePsgmType(uri, typeBuf, sizeof(typeBuf)) != 0 &&
+	    sce_paf_strcmp("INVITATION_MESSAGE", typeBuf) == 0 &&
+	    SceLsdb_E26FC9E8(appInfo) == NULL) {
+		return false;
+	}
+	return true;
+}
+#endif
 
 /* 0x81278264 */
 static TopTab *findRunningTabByAppId(TopWindow *window, SceInt32 appId)
@@ -4197,10 +4279,7 @@ static void topmenuHandleAppLaunchByStatus(const char *titleId, const LsdbAppInf
 					return;
 				}
 			} else if (scheme == 1 && appInfo->get() != NULL) {
-				char typeBuf[128];
-				if (topmenuParsePsgmType(uriBuf, typeBuf, sizeof(typeBuf)) != 0 &&
-				    sce_paf_strcmp("INVITATION_MESSAGE", typeBuf) == 0 &&
-				    SceLsdb_E26FC9E8(appInfo) == NULL) {
+				if (!shouldAllowInvitationMessage(appInfo, uriBuf)) {
 					openPatchChk = true;
 					autoStart = false;
 				} else if (isPsgmUpdateRequired(appInfo, uriBuf)) {
@@ -4492,7 +4571,7 @@ static void topmenuDispatchAppLaunch(const paf::string *titleId, const LsdbAppIn
 			if (launchAppId != -1)
 				topmenuCancelPendingAppLaunch(launchAppId);
 			topmenuShowAppError(regRes, appInfo, new TopmenuParentalBlockedHandler(),
-					    NULL, NULL, NULL, NULL, NULL);
+					    NULL);
 			return;
 		}
 
@@ -4504,7 +4583,7 @@ static void topmenuDispatchAppLaunch(const paf::string *titleId, const LsdbAppIn
 			if (launchAppId != -1)
 				topmenuCancelPendingAppLaunch(launchAppId);
 			topmenuShowAppError(-2146430685, appInfo, new TopmenuParentalBlockedHandler(),
-					    NULL, NULL, NULL, NULL, NULL);
+					    NULL);
 			return;
 		}
 	}
@@ -4517,7 +4596,7 @@ static void topmenuDispatchAppLaunch(const paf::string *titleId, const LsdbAppIn
 			if (launchAppId != -1)
 				topmenuCancelPendingAppLaunch(launchAppId);
 			topmenuShowAppError(-2146430685, appInfo, new TopmenuParentalBlockedHandler(),
-					    NULL, NULL, NULL, NULL, NULL);
+					    NULL);
 			return;
 		}
 	}
@@ -4554,8 +4633,8 @@ static void onInvitationLaunchDialogButton(SceInt32 dialogId, SceInt32 button,
 	topmenuDialogOnPowerRelease(dialogId);
 }
 
-/* 0x8127978E */
-static inline __attribute__((always_inline)) void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
+/* 0x8127978E (CEX) / 0x8126D3AE (TOOL) */
+static __attribute__((noinline)) void snapScrollViewToTab(TopWindow *window, TopTabBase *tab)
 {
 	paf::ui::Widget *tabWidget = tab->m_widget;
 	SceInt32 snapId = window->m_scrollView->GetSnapID(tabWidget);
@@ -4569,8 +4648,8 @@ static inline __attribute__((always_inline)) void snapScrollViewToTab(TopWindow 
 	window->m_scrollView->DoSnap(snapId, timer);
 }
 
-/* 0x81279874 */
-static inline __attribute__((always_inline)) void finishOpeningLiveArea(TopWindow *window)
+/* 0x81279874 (CEX) / 0x8126D494 (TOOL) */
+static __attribute__((noinline)) void finishOpeningLiveArea(TopWindow *window)
 {
 	if (!window->m_openingLiveArea)
 		return;
@@ -4808,6 +4887,22 @@ void topmenuSetPageTurnDragging(TopWindow *window, bool dragging)
 	syncTouchDefaultRegions(window);
 }
 
+#if !defined(FW_TYPE_CEX)
+/* 0x8126DFFA (TOOL) */
+TopTab *topmenuFindAppHomeTab(TopWindow *window)
+{
+	for (paf::vector<TopTabBase *>::iterator it = window->m_tabs.begin();
+	     it != window->m_tabs.end(); ++it) {
+		TopTab *tab = reinterpret_cast<TopTab *>(*it);
+		if (tab->m_appData != NULL &&
+		    tab->m_appData->m_process.m_launchMode == 4) {
+			return tab;
+		}
+	}
+	return NULL;
+}
+#endif
+
 /* 0x8127A3DA */
 TopTab *topmenuFindDebuggerTab(TopWindow *window)
 {
@@ -4823,8 +4918,8 @@ TopTab *topmenuFindDebuggerTab(TopWindow *window)
 	return NULL;
 }
 
-/* 0x8127A418 */
-static inline __attribute__((always_inline)) int reloadLiveAreaForTitle(TopWindow *window, const LiveAreaReloadRequest *req)
+/* 0x8127A418 (CEX) / 0x8126E06E (TOOL) */
+static __attribute__((noinline)) int reloadLiveAreaForTitle(TopWindow *window, const LiveAreaReloadRequest *req)
 {
 	(void)window;
 	paf::thread::RMutex::main_thread_mutex.Lock();
@@ -5496,8 +5591,8 @@ static void onEditModeAnimTimer(SceInt32 eventType, paf::ui::Handler *self,
 	self->KillTimer(TIMER_EDIT_MODE_ANIM_ID);
 }
 
-/* 0x8127BFE6 */
-static void refreshAllTabTitles(TopWindow *window)
+/* 0x8127BFE6 (CEX) / 0x8126FC6E (TOOL) */
+static __attribute__((noinline)) void refreshAllTabTitles(TopWindow *window)
 {
 	for (size_t i = 0; i < window->m_tabs.size(); ++i) {
 		TopTab *tab = reinterpret_cast<TopTab *>(window->m_tabs[i]);
@@ -5517,12 +5612,20 @@ static void refreshAllTabTitles(TopWindow *window)
 	}
 }
 
-/* 0x8127C184 */
-static void reloadAllLanguagesAndLiveAreas(void)
+/* 0x8127C184 (CEX) / 0x8126FE0C (TOOL) */
+static void reloadAllLanguagesAndLiveAreas(SceInt32 eventType, paf::ui::Handler *self,
+					   paf::ui::Event *event, void *userData)
 {
+	(void)eventType;
+	(void)self;
+	(void)event;
+	(void)userData;
+
 	LiveAreaPluginInterface *laIf = topmenuGetLiveAreaInterface();
 	refreshAllTabTitles(g_topWindow);
+#if defined(FW_TYPE_CEX)
 	topmenuWhatsNewForceRefresh();
+#endif
 	if (laIf != NULL && laIf->reloadAllPages != NULL)
 		laIf->reloadAllPages();
 }
@@ -5990,10 +6093,7 @@ static void handleShellEventAppLaunchRequest(TopWindow *window,
 			TopmenuAppProcess *proc =
 				topmenuFindProcessByTitleId(g_topWindow, parsedTitleId);
 			if (proc != NULL) {
-				char typeBuf[128];
-				if (topmenuParsePsgmType(uriBuf, typeBuf, sizeof(typeBuf)) != 0 &&
-				    sce_paf_strcmp("INVITATION_MESSAGE", typeBuf) == 0 &&
-				    SceLsdb_E26FC9E8(&proc->m_appInfo) == NULL) {
+				if (!shouldAllowInvitationMessage(&proc->m_appInfo, uriBuf)) {
 					showInvitationLaunchDialog(parsedTitleId, &proc->m_appInfo,
 								   launchAppId);
 				} else {
@@ -6032,7 +6132,7 @@ static void handleShellEventAppLaunchRequest(TopWindow *window,
 		dlgParam.resourcePlugin = g_topmenuPlugin;
 		dlgParam.text = getTopWindowPlugin(window)->GetString(
 			paf::IDParam(TOP_MSG_BLOCKED_APP));
-		dlgParam.handler = new TopmenuOwnedOkDialogHandler();
+		dlgParam.handler = new TopmenuNearUnsupportedHandler();
 		dlgParam.soundId = TOP_SOUND_DIALOG_OPEN;
 		dlgParam.notifyClose = true;
 
@@ -6677,11 +6777,8 @@ static void onLsdbAppInfoForPsgm(void *jobPtr, void *userData)
 	}
 
 	char uriBuf[1024];
-	char typeBuf[128];
 	if (sceAppMgrPeekLaunchParamForShell(launchAppId, uriBuf, sizeof(uriBuf)) == 0 &&
-	    topmenuParsePsgmType(uriBuf, typeBuf, sizeof(typeBuf)) != 0 &&
-	    sce_paf_strcmp("INVITATION_MESSAGE", typeBuf) == 0 &&
-	    SceLsdb_E26FC9E8(&job->m_appInfo) == NULL) {
+	    !shouldAllowInvitationMessage(&job->m_appInfo, uriBuf)) {
 		showInvitationLaunchDialog(job->m_titleId.c_str(), &job->m_appInfo, launchAppId);
 	} else {
 		topmenuDispatchAppLaunch(&job->m_titleId, &job->m_appInfo, launchAppId,

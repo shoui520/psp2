@@ -155,6 +155,7 @@ public:
 
 	int Open(TrophyHandle *handle, const char *trpPath, bool verifySha1);
 	int Close();
+	int CloseChecked();
 	bool IsOpen() const;
 	const TrophyTrpHeader &GetHeader() const { return m_header; }
 	uint32_t GetEntryCount() const { return m_header.entryCount; }
@@ -267,10 +268,17 @@ public:
 	{
 		sceClibMemset(m_mountPoint, 0, sizeof(m_mountPoint));
 	}
-	virtual ~TrophyMountBase();
+	virtual ~TrophyMountBase()
+	{
+		if (m_mounted != 0 && sceAppMgrUmount(m_mountPoint) >= 0)
+			m_mounted = 0;
+	}
 	virtual int Unmount();
 
-	const char *GetMountPoint() const;
+	inline __attribute__((always_inline)) const char *GetMountPoint() const
+	{
+		return (m_mounted != 0) ? m_mountPoint : NULL;
+	}
 	bool IsMounted() const { return m_mounted != 0; }
 
 protected:
@@ -301,11 +309,20 @@ private:
 
 class TrophyMountGuard {
 public:
-	TrophyMountGuard();
+	inline __attribute__((always_inline)) TrophyMountGuard()
+		: m_client(NULL), m_mountPtr(NULL)
+	{
+	}
 	~TrophyMountGuard();
 
 	const char *GetPath() const;
-	void Attach(TrophyStorageArbiterClient *client, TrophyMountBase **mountPtr);
+	bool IsAttached() const;
+	inline __attribute__((always_inline)) void Attach(TrophyStorageArbiterClient *client,
+							  TrophyMountBase **mountPtr)
+	{
+		m_client = client;
+		m_mountPtr = mountPtr;
+	}
 
 private:
 	TrophyStorageArbiterClient *m_client;
@@ -418,36 +435,46 @@ public:
 	const SceKernelOpenPsId *GetOpenPsId() const { return &m_openPsId; }
 	int GetAccessMode() const;
 	bool IsWritable() const;
+	bool CanAutoRepair() const;
 	uint32_t GetAccessFlags() const { return m_accessFlags; }
 
-	int PurgeTitle(TrophyHandle *handle, const TrophyCommId *commId);
-	inline __attribute__((always_inline)) int RemoveAllTitles(TrophyHandle *handle)
+	inline __attribute__((always_inline)) int PurgeTitle(TrophyHandle *handle,
+							     const TrophyCommId *commId)
 	{
 		int ret = EnsureReady(handle, 2);
 		if (ret < 0)
 			return ret;
+		if (commId == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
+		int userRet = TrophyUserStorage::RemoveDirectory(m_userId, commId);
+		int confRet = TrophyConfStorage::RemoveDirectories(m_userId, commId);
+
+		bool exists = false;
+		if (m_indexStorage->HasTitle(handle, commId, &exists, NULL) >= 0 && exists) {
+			ret = m_indexStorage->RemoveTitle(handle, commId);
+			if (ret < 0)
+				return ret;
+		}
+
+		if (userRet < 0)
+			return userRet;
+		return confRet;
+	}
+	inline __attribute__((always_inline)) int RemoveAllTitles(TrophyHandle *handle)
+	{
 		TrophyPowerLock powerLock;
 		powerLock.Lock();
 
 		if (m_indexStorage != NULL)
 			m_indexStorage->Close();
 
-		int dataRet = npTrophyRemoveUr0DataRoot(m_userId);
-		int ur0ConfRet = npTrophyRemoveUr0ConfRoot(m_userId);
-		int ux0ConfRet = npTrophyRemoveUx0ConfRoot(m_userId);
-
-		if (dataRet >= 0 && ur0ConfRet >= 0 && ux0ConfRet >= 0) {
+		int ret = RemoveAllTitlesData(handle);
+		if (ret >= 0) {
 			TrophyDualTick nowTicks;
 			nowTicks.Clear();
 			npTrophyGetDualTick(&nowTicks);
 			ret = m_indexStorage->Open(handle, GetAccessMode(), &nowTicks);
-		} else if (dataRet < 0) {
-			ret = dataRet;
-		} else if (ur0ConfRet < 0) {
-			ret = ur0ConfRet;
-		} else {
-			ret = ux0ConfRet;
 		}
 
 		powerLock.Unlock();
@@ -520,21 +547,34 @@ public:
 		if (m_session == NULL)
 			return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
-		int ret = m_session->EnsureReady(handle, 2);
-		if (ret < 0)
-			return ret;
-
 		TrophyPowerLock powerLock;
 		powerLock.Lock();
 
-		ret = ScanAndRebuildUserIndex(handle);
-		if (ret >= 0)
-			ret = m_session->GetIndexStorage()->ClearNeedsRecovery(handle);
+		int ret = ScanAndRecoverAllTitles(handle);
 
 		powerLock.Unlock();
 		return ret;
 	}
-	int RecoverTitleIfExists(TrophyHandle *handle, const TrophyCommId *commId);
+	inline __attribute__((always_inline)) int RecoverTitleIfExists(TrophyHandle *handle,
+								       const TrophyCommId *commId)
+	{
+		if (m_session == NULL || commId == NULL)
+			return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+		int ret = m_session->EnsureReady(handle, 2);
+		if (ret < 0)
+			return ret;
+
+		bool exists = false;
+		TrophyTitleRecord existingRec;
+		ret = m_session->GetIndexStorage()->HasTitle(handle, commId, &exists, &existingRec);
+		if (ret < 0)
+			return ret;
+		if (!exists)
+			return 0;
+
+		return RecoverSingleTitle(handle, commId, &existingRec);
+	}
 	int RecoverTitleEntry(TrophyHandle *handle, const TrophyCommId *commId);
 	int ScanAndRecoverAllTitles(TrophyHandle *handle);
 
@@ -564,16 +604,13 @@ public:
 	uint64_t GetOptions() const { return m_options; }
 
 	bool HasCommSign() const { return m_commSign != NULL; }
-	inline __attribute__((always_inline)) int GetServerTag(const void **outTag) const
-	{
-		if (outTag == NULL)
-			return -2141907454;
-		*outTag = m_commSign;
-		return 0;
-	}
+	int GetServerTag(const void **outTag) const;
 	int GetTrialFlag(uint8_t *outIsTrial) const;
 	int GetUnlockAllowed(uint8_t *outAllowed) const;
 	int GetOfflineFlag(uint8_t *outOffline) const;
+	int GetTrialFlagChecked(uint8_t *outIsTrial) const;
+	int GetUnlockAllowedChecked(uint8_t *outAllowed) const;
+	int GetOfflineFlagChecked(uint8_t *outOffline) const;
 
 	TrophyConfHandle *GetTrpConfHandle() const { return m_trpConfHandle; }
 	TrophyConfHandle *GetStorageConfHandle() const { return m_storageConfHandle; }
@@ -730,11 +767,19 @@ protected:
 
 inline TrophyPooledObject::~TrophyPooledObject()
 {
-	if (m_slotPtr != NULL) {
-		*m_slotPtr = NULL;
-		m_slotPtr = NULL;
-	}
 }
+
+template <typename Derived>
+class TrophyPoolItemBase : public TrophyPooledObject {
+public:
+	__attribute__((noinline)) virtual ~TrophyPoolItemBase()
+	{
+		if (m_slotPtr != NULL) {
+			*m_slotPtr = NULL;
+			m_slotPtr = NULL;
+		}
+	}
+};
 
 class TrophyPoolBase {
 public:
@@ -829,7 +874,18 @@ public:
 	}
 	void RemoveAll();
 	void SuspendAll(int suspendError);
-	void ResumeAll();
+	inline __attribute__((always_inline)) void ResumeAll()
+	{
+		m_mutex->Lock();
+		for (uint32_t i = 0; i < m_capacity; ++i) {
+			TrophyPooledObject *obj = m_slots[i];
+			if (obj == NULL)
+				continue;
+			obj->m_suspendError = 0;
+			obj->m_suspendedNotified = 0;
+		}
+		m_mutex->Unlock();
+	}
 	void EvictAutoEvictable();
 	TrophyPooledObject *GetSlot(uint32_t index) const;
 	uint32_t GetCapacity() const { return m_capacity; }
@@ -876,6 +932,7 @@ public:
 	int Init(int handleType);
 
 	int GetHandleType() const { return m_handleType; }
+	bool IsSystemHandle() const;
 	TrophyHandle *GetHandle() const { return m_handle; }
 
 private:
@@ -916,7 +973,7 @@ private:
 class TrophyTitleStoragePoolObj;
 class TrophyConfSourcePoolObj;
 
-class TrophyTitleSessionPoolObj : public TrophyPooledObject {
+class TrophyTitleSessionPoolObj : public TrophyPoolItemBase<TrophyTitleSessionPoolObj> {
 public:
 	TrophyTitleSessionPoolObj();
 	virtual ~TrophyTitleSessionPoolObj();
@@ -939,7 +996,7 @@ private:
 	TrophyConfSourcePoolObj *m_boundConfSource;
 };
 
-class TrophyTitleStoragePoolObj : public TrophyPooledObject {
+class TrophyTitleStoragePoolObj : public TrophyPoolItemBase<TrophyTitleStoragePoolObj> {
 public:
 	TrophyTitleStoragePoolObj();
 	virtual ~TrophyTitleStoragePoolObj();
@@ -969,12 +1026,13 @@ private:
 	TrophyUserSession *m_ownerSession;
 };
 
-class TrophyConfSourcePoolObj : public TrophyPooledObject {
+class TrophyConfSourcePoolObj : public TrophyPoolItemBase<TrophyConfSourcePoolObj> {
 public:
 	TrophyConfSourcePoolObj();
 	virtual ~TrophyConfSourcePoolObj();
 
 	int Init(const TrophyCommId *commId);
+	int OpenSource(TrophyHandle *handle, const TrophyMount *mount, bool verifySha1);
 
 	bool IsSourceOpen() const;
 	int CloseSource();
@@ -989,7 +1047,17 @@ private:
 	TrophyCommId m_commId;
 };
 
-class TrophyStreamPoolObj : public TrophyPooledObject {
+inline __attribute__((always_inline)) void
+TrophyTitleSessionPoolObj::SetBoundConfSource(TrophyConfSourcePoolObj *source)
+{
+	if (m_boundConfSource != NULL)
+		m_boundConfSource->ReleaseRef();
+	m_boundConfSource = source;
+	if (m_boundConfSource != NULL)
+		m_boundConfSource->AddRef();
+}
+
+class TrophyStreamPoolObj : public TrophyPoolItemBase<TrophyStreamPoolObj> {
 public:
 	TrophyStreamPoolObj();
 	virtual ~TrophyStreamPoolObj();
@@ -1024,6 +1092,13 @@ public:
 				    int trophyId, SceOff *outSize);
 
 	TrophyStreamWrapper *GetStream() const { return m_stream; }
+	TrophyInputStream *GetActiveInput() const { return m_activeInput; }
+	inline __attribute__((always_inline)) void HoldRefs(TrophyTitleStoragePoolObj *heldStorage,
+							    TrophyConfSourcePoolObj *heldConfSource)
+	{
+		m_heldStorage = heldStorage;
+		m_heldConfSource = heldConfSource;
+	}
 
 private:
 	TrophyStreamWrapper *m_stream;

@@ -350,6 +350,19 @@ extern "C" int npCommerce2StartGuestSessionReq(SceUInt32 reqId, const char *coun
 	return startGuestSessionInternal(reqId, country, language, birthYear, birthMonth, birthDay);
 }
 
+/* 0x812BEFD0 */
+static __attribute__((noinline)) int npComm2SetThreadCookieWrapper(SceUID threadId,
+								   const char *cookie)
+{
+	return npComm2HttpSetThreadCookie(threadId, cookie);
+}
+
+/* 0x812BEFD8 */
+static __attribute__((noinline)) int npComm2ClearThreadCookieWrapper(void)
+{
+	return npComm2HttpClearThreadCookie();
+}
+
 /* 0x812BDA02 */
 extern "C" int npCommerce2BindThreadCookie(SceUID threadId, const char *cookie)
 {
@@ -357,7 +370,7 @@ extern "C" int npCommerce2BindThreadCookie(SceUID threadId, const char *cookie)
 		return SHELL_NP_COMM2_ERR_NOT_INITIALIZED;
 	if (cookie == NULL)
 		return SHELL_NP_COMM2_ERR_INVALID_ARG;
-	return npComm2HttpSetThreadCookie(threadId, cookie);
+	return npComm2SetThreadCookieWrapper(threadId, cookie);
 }
 
 /* 0x812BDA2E */
@@ -365,7 +378,7 @@ extern "C" int npCommerce2UnbindThreadCookie(void)
 {
 	if (s_coreInitialized == 0)
 		return SHELL_NP_COMM2_ERR_NOT_INITIALIZED;
-	return npComm2HttpClearThreadCookie();
+	return npComm2ClearThreadCookieWrapper();
 }
 
 /* 0x812BDA4A */
@@ -1524,7 +1537,7 @@ static int findTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag, SceU
 }
 
 /* 0x812BFB5A */
-static inline __attribute__((always_inline)) int findNestedTlvRecord(const char *buf, SceSize size, SceUInt16 tag, SceUInt16 *outLen,
+static __attribute__((noinline)) int findNestedTlvRecord(const char *buf, SceSize size, SceUInt16 tag, SceUInt16 *outLen,
 			       SceUInt32 *outCount, int allowPartial)
 {
 	const char *cursor = buf;
@@ -1558,7 +1571,7 @@ static inline __attribute__((always_inline)) int findNestedTlvRecord(const char 
 }
 
 /* 0x812BFC2A */
-static int findNestedTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag,
+static __attribute__((noinline)) int findNestedTlvRecordWhole(const char *buf, SceSize size, SceUInt16 tag,
 				    SceUInt16 *outLen, SceUInt32 *outCount)
 {
 	return findNestedTlvRecord(buf, size, tag, outLen, outCount, 0);

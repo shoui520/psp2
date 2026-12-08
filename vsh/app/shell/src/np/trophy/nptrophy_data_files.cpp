@@ -427,12 +427,24 @@ static inline __attribute__((always_inline)) void decodeUserIndexEntry(const Use
 	host->deferredUploadCount = sceNetNtohl(disk->deferredUploadCount);
 }
 
+/* 0x812CB598 (TOOL) */
+static __attribute__((noinline)) int parseCommIdFromText(const char *str, TrophyCommId *outCommId)
+{
+	return outCommId->ParseFromString(str);
+}
+
+/* 0x812CB5A6 (TOOL) */
+static __attribute__((noinline)) int formatCommIdToText(char *dst, const TrophyCommId *commId)
+{
+	return commId->FormatToString(dst, 16);
+}
+
 static inline __attribute__((always_inline)) int unpackUserIndexEntry(uint32_t slotIndex, const UserIndexEntryRecord *host,
 				TrophyTitleRecord *outRecord)
 {
 	outRecord->Clear();
 	outRecord->slotIndex = (int)slotIndex;
-	int ret = outRecord->commId.ParseFromString(host->commIdText);
+	int ret = parseCommIdFromText(host->commIdText, &outRecord->commId);
 	if (ret < 0)
 		return ret;
 	outRecord->titleSnapshot.confMeta.sourceType = host->confSourceType;
@@ -460,7 +472,7 @@ static inline __attribute__((always_inline)) int unpackUserIndexEntry(uint32_t s
 static inline __attribute__((always_inline)) int packUserIndexEntry(const TrophyTitleRecord *record, UserIndexEntryRecord *outHost)
 {
 	sceClibMemset(outHost, 0, sizeof(*outHost));
-	int ret = record->commId.FormatToString(outHost->commIdText, sizeof(outHost->commIdText));
+	int ret = formatCommIdToText(outHost->commIdText, &record->commId);
 	if (ret < 0)
 		return ret;
 	outHost->activeFlag = 1;
@@ -501,15 +513,27 @@ static bool isTickEarlier(const TrophyDualTick &lhs, const TrophyDualTick &rhs)
  * ========================================================================= */
 
 /* 0x812D935C */
-void TrophyJournalState::Clear()
+__attribute__((noinline)) void TrophyJournalState::Clear()
 {
 	sceClibMemset(this, 0, sizeof(*this));
 }
 
+/* 0x812DB998 */
+__attribute__((noinline)) void TrophyJournalState::Reset()
+{
+	Clear();
+}
+
 /* 0x812D9368 */
-bool TrophyJournalState::Equals(const TrophyJournalState &other) const
+__attribute__((noinline)) bool TrophyJournalState::Equals(const TrophyJournalState &other) const
 {
 	return state == other.state && flags == other.flags && sequence == other.sequence;
+}
+
+/* 0x812DB9A0 */
+__attribute__((noinline)) bool TrophyJournalState::Matches(const TrophyJournalState &other) const
+{
+	return Equals(other) != false;
 }
 
 /* 0x812D9392 */
@@ -1155,6 +1179,12 @@ int TrophyJournaledRecordFile::BindAccountIfUnbound(TrophyHandle *handle,
 	return 0;
 }
 
+/* 0x812CA908 (TOOL) */
+__attribute__((noinline)) bool TrophyJournaledRecordFile::IsOpen() const
+{
+	return m_recordFile.IsOpen();
+}
+
 /* 0x812D9154 */
 int TrophyJournaledRecordFile::GetFormatInfo(uint32_t *outVersion, uint32_t *outFlags) const
 {
@@ -1427,7 +1457,7 @@ int TrophyTransDataFile::VerifyJournal(TrophyHandle *handle,
 	int ret = GetJournalState(&actual);
 	if (ret < 0)
 		return ret;
-	return actual.Equals(*expected) ? 0 : NP_TROPHY_ERR_JOURNAL_MISMATCH;
+	return actual.Matches(*expected) ? 0 : NP_TROPHY_ERR_JOURNAL_MISMATCH;
 }
 
 inline __attribute__((always_inline)) int TrophyTransDataFile::ReadHeaderCounts(TrophyHandle *handle, uint32_t *outHeaderFields)
@@ -2012,9 +2042,9 @@ int TrophyTransDataFile::ApplySyncResults(TrophyHandle *handle,
 	return 0;
 }
 
-/* 0x812DB42A / 0x812DB556 */
-int TrophyTransDataFile::ClearDeferredForSlot(TrophyHandle *handle, uint32_t slotIndex,
-					      uint32_t expectedType, uint32_t *ioHeaderFields)
+/* 0x812DB42A */
+__attribute__((noinline)) int TrophyTransDataFile::ClearDeferredRegisterForSlot(
+	TrophyHandle *handle, uint32_t slotIndex, uint32_t *ioHeaderFields)
 {
 	TransSlotRecord disk;
 	int ret = ReadRecord(handle, m_slotsSection, slotIndex, 0, &disk, sizeof(disk));
@@ -2025,12 +2055,41 @@ int TrophyTransDataFile::ClearDeferredForSlot(TrophyHandle *handle, uint32_t slo
 	decodeTransSlot(&disk, &host);
 	if (host.slotIndex != slotIndex)
 		return NP_TROPHY_ERR_RECORD_TRUNCATED;
-	if (host.transType != expectedType)
+	if (host.transType != 1u)
 		return NP_TROPHY_ERR_TRANS_TYPE_MISMATCH;
 
-	uint32_t deferredBit = (expectedType == 1) ? host.body.reg.registerFlags
-						   : host.body.unlock.unlockFlags;
-	if ((deferredBit & 0x8000u) == 0 || (host.flags & 2u) == 0)
+	if ((host.body.reg.registerFlags & 0x8000u) == 0 || (host.flags & 2u) == 0)
+		return 0;
+	if ((host.flags & 1u) != 0)
+		return NP_TROPHY_ERR_TRANS_DEFERRED_CONFLICT;
+
+	host.flags &= ~2u;
+	encodeTransSlot(&host, &disk);
+	ret = WriteRecord(handle, m_slotsSection, slotIndex, 0, &disk, sizeof(disk));
+	if (ret < 0)
+		return ret;
+
+	ioHeaderFields[3] -= 1;
+	return 0;
+}
+
+/* 0x812DB556 */
+__attribute__((noinline)) int TrophyTransDataFile::ClearDeferredUnlockForSlot(
+	TrophyHandle *handle, uint32_t slotIndex, uint32_t *ioHeaderFields)
+{
+	TransSlotRecord disk;
+	int ret = ReadRecord(handle, m_slotsSection, slotIndex, 0, &disk, sizeof(disk));
+	if (ret < 0)
+		return ret;
+
+	TransSlotRecord host;
+	decodeTransSlot(&disk, &host);
+	if (host.slotIndex != slotIndex)
+		return NP_TROPHY_ERR_RECORD_TRUNCATED;
+	if (host.transType != 2u)
+		return NP_TROPHY_ERR_TRANS_TYPE_MISMATCH;
+
+	if ((host.body.unlock.unlockFlags & 0x8000u) == 0 || (host.flags & 2u) == 0)
 		return 0;
 	if ((host.flags & 1u) != 0)
 		return NP_TROPHY_ERR_TRANS_DEFERRED_CONFLICT;
@@ -2060,8 +2119,12 @@ int TrophyTransDataFile::ClearAllDeferred(TrophyHandle *handle)
 		ret = ReadSlotHeader(handle, slot, &hdr);
 		if (ret < 0)
 			return ret;
-		if (hdr.transType == 1 || hdr.transType == 2) {
-			ret = ClearDeferredForSlot(handle, slot, (uint32_t)hdr.transType, fields);
+		if (hdr.transType == 1) {
+			ret = ClearDeferredRegisterForSlot(handle, slot, fields);
+			if (ret < 0)
+				return ret;
+		} else if (hdr.transType == 2) {
+			ret = ClearDeferredUnlockForSlot(handle, slot, fields);
 			if (ret < 0)
 				return ret;
 		}
@@ -4233,7 +4296,7 @@ int TrophyUserIndexFile::AddTitle(TrophyHandle *handle, TrophyTitleRecord *ioRec
 {
 	if (!InTransaction())
 		return NP_TROPHY_ERR_TXN_NOT_OPEN;
-	if (ioRecord->slotIndex != -1 || ioRecord->commId.IsEmpty())
+	if (ioRecord->slotIndex != -1 || ioRecord->commId.IsUnset())
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
 	int existingSlot = -1;
@@ -4387,4 +4450,16 @@ int TrophyUserIndexFile::UpdateSyncSuccessTicks(TrophyHandle *handle,
 	if (successTick != NULL)
 		summary.lastSyncSuccessTick.localTick = *successTick;
 	return WriteSummary(handle, &summary);
+}
+
+/* 0x812D8770 (CEX) / 0x812CA914 (TOOL) */
+bool TrophyJournaledRecordFile::InTransaction() const
+{
+	return m_txnHandle != NULL;
+}
+
+/* 0x812DF770 (CEX) / 0x812D1914 (TOOL) */
+bool TrophyParamIniFile::IsOpen() const
+{
+	return m_isOpen != 0;
 }

@@ -263,7 +263,7 @@ static const NpXmlSchema kStatusXmlSchema = {
 };
 
 /* Forward declarations for internal state machine and helpers */
-static inline __attribute__((always_inline)) int pollingRunStateMachine(NpPollingSession *session);
+static __attribute__((noinline)) int pollingRunStateMachine(NpPollingSession *session);
 static int pollingConnect(NpPollingSession *session);
 static int pollingExecuteUdpPoll(NpPollingSession *session);
 static void pollingAbortConnectIo(void *arg);
@@ -1848,7 +1848,7 @@ static const NpPollingStateHandler kStateHandlers[6] = {
 };
 
 /* 0x8130E44A */
-static inline __attribute__((always_inline)) int pollingRunStateMachine(NpPollingSession *session)
+static __attribute__((noinline)) int pollingRunStateMachine(NpPollingSession *session)
 {
 	int ret = 0;
 	for (;;) {

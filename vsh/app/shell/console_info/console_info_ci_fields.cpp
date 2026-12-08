@@ -36,10 +36,10 @@ using namespace paf;
 /* SceCompat's list of the PSP titles played (sceCompatGetTitleList's user call) */
 extern "C" int SceCompatForVsh_4915DEE7(void *buf, SceSize length);
 
-/* PLACEHOLDER: an NP account signed in on the console, in *signedIn */
+/* an NP account signed in on the console, in *signedIn */
 extern "C" int SceNpManager_BF8921C8(int *signedIn);
 
-/* PLACEHOLDER: libmtp's count of the console's connections, in *count */
+/* libmtp's count of the console's connections, in *count */
 extern "C" int SceLibMtp_8E76FE4D(int *count);
 
 /* syscon's log: an entry read (0x81417CBC, placed with the code the build shares, over
@@ -50,7 +50,7 @@ extern "C" int vshSysconLogReadData(int id, void *buf, SceSize size);
    _vshSysconGetTemperatureLog) */
 extern "C" int vshSysconGetTemperatureLog(SceUInt8 *log);
 
-/* PLACEHOLDER: libnetctl's NAT information in its 0x28-byte form (netctl.c) */
+/* libnetctl's NAT information in its 0x28-byte form (netctl.c) */
 extern "C" int SceNetCtl_F30365D6(SceSize *info);
 
 
@@ -519,7 +519,7 @@ static inline void consoleInfoCiGetActivationMid(string *mid)
 	ShellActivationInfo info;
 
 	*mid = "00000000000000000000000000000000";
-	if (shellActivationRead(&info, 0) != 0)
+	if (shellActivationRead(&info, NULL) != 0)
 		return;
 	*mid = info.mid;
 }

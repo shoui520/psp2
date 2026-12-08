@@ -973,7 +973,7 @@ static int npImpsCtlClientMgrMarkDirty(NpImpsCtlClientMgr *mgr)
 }
 
 /* 0x8131D912 */
-static inline __attribute__((always_inline)) int npImpsCtlClientCancelSlotLocked(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
+static __attribute__((noinline)) int npImpsCtlClientCancelSlotLocked(NpImpsCtlClientMgr *mgr, NpImpsCtlClientSlot *slot)
 {
 	int st = slot->slotState;
 	if (st == NP_IMPS_CSLOT_QUEUED || st == NP_IMPS_CSLOT_CONNECTING ||
@@ -1706,7 +1706,7 @@ static void npImpsCtlNotifyPrivacy(const NpImpsSessionIdentity *session, int act
 }
 
 /* 0x8131E4D2 */
-static inline __attribute__((always_inline)) void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
+static __attribute__((noinline)) void npImpsCtlNotifyMessageStanza(const NpImpsSessionIdentity *session,
 					 NpRtMessageStanza *stanza)
 {
 	NpImpsCoreMessage *parsed = NULL;
@@ -1723,7 +1723,7 @@ static inline __attribute__((always_inline)) void npImpsCtlNotifyMessageStanza(c
 }
 
 /* 0x8131E540 */
-static inline __attribute__((always_inline)) void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
+static __attribute__((noinline)) void npImpsCtlNotifyPresenceStanza(const NpImpsSessionIdentity *session,
 					  NpRtPresenceStanza *stanza)
 {
 	NpImpsCorePresenceUpdate *parsed = NULL;
@@ -1739,7 +1739,7 @@ static inline __attribute__((always_inline)) void npImpsCtlNotifyPresenceStanza(
 		npRtImpsFreePresenceUpdate(parsed, NULL);
 }
 
-static inline __attribute__((always_inline)) void npImpsCtlNotifyPolling(const NpImpsSessionIdentity *session, int notifyType,
+static __attribute__((noinline)) void npImpsCtlNotifyPolling(const NpImpsSessionIdentity *session, int notifyType,
 				   const SceRtcTick *timestamp)
 {
 	for (NpImpsCtlListenerNode *cur = s_ctlListenerHead; cur != NULL; cur = cur->next) {
@@ -2310,6 +2310,19 @@ static int npImpsCtlBeginDisconnect(NpImpsCtlContext *ctx)
 	return (ret >= 0) ? 0 : ret;
 }
 
+static __attribute__((noinline)) int npImpsCtlCompleteMessageTxByMsg(NpImpsCtlContext *ctx,
+								     const NpImpsCtlMsg *msg)
+{
+	int ret = npImpsCtlTxCompleteByCoreId(&ctx->txQueue, msg->body.coreEvent.eventOrTxId,
+					      msg->body.coreEvent.errorOrResult);
+	return (ret >= 0) ? 0 : ret;
+}
+
+static __attribute__((noinline)) int npImpsCtlFailAllMessageTx(NpImpsCtlContext *ctx, int resultCode)
+{
+	return npImpsCtlTxFailAll(&ctx->txQueue, resultCode);
+}
+
 /* 0x8131EC5A */
 static int npImpsCtlHandleDisconnectingSessionEvent(NpImpsCtlContext *ctx, const NpImpsCtlMsg *msg,
 						    int *outDone)
@@ -2475,8 +2488,7 @@ static int npImpsCtlStateActiveCommon(NpImpsCtlContext *ctx, NpImpsCtlMsg *msg, 
 	}
 
 	case NP_IMPS_CTL_MSG_TX_DONE:
-		ret = npImpsCtlTxCompleteByCoreId(&ctx->txQueue, msg->body.coreEvent.eventOrTxId,
-						  msg->body.coreEvent.errorOrResult);
+		ret = npImpsCtlCompleteMessageTxByMsg(ctx, msg);
 		if (ret < 0)
 			return ret;
 		break;
@@ -2634,8 +2646,7 @@ static int npImpsCtlStateSigningOut(NpImpsCtlContext *ctx, NpImpsCtlMsg *msg, in
 	int ret = 0;
 	switch (msg->kind) {
 	case NP_IMPS_CTL_MSG_TX_DONE:
-		ret = npImpsCtlTxCompleteByCoreId(&ctx->txQueue, msg->body.coreEvent.eventOrTxId,
-						  msg->body.coreEvent.errorOrResult);
+		ret = npImpsCtlCompleteMessageTxByMsg(ctx, msg);
 		if (ret < 0)
 			return ret;
 		break;
@@ -2684,8 +2695,7 @@ static int npImpsCtlStateClosing(NpImpsCtlContext *ctx, NpImpsCtlMsg *msg, int *
 {
 	int ret = 0;
 	if (msg->kind == NP_IMPS_CTL_MSG_TX_DONE) {
-		ret = npImpsCtlTxCompleteByCoreId(&ctx->txQueue, msg->body.coreEvent.eventOrTxId,
-						  msg->body.coreEvent.errorOrResult);
+		ret = npImpsCtlCompleteMessageTxByMsg(ctx, msg);
 		if (ret < 0)
 			return ret;
 	} else if (msg->kind == NP_IMPS_CTL_MSG_CORE_SESSION_EVENT) {
@@ -2797,7 +2807,7 @@ static int npImpsCtlTransitionState(NpImpsCtlContext *ctx, int newState)
 		if (ret >= 0)
 			ret = npImpsCtlClientMgrFailAllPending(&ctx->clientMgr, err);
 		if (ret >= 0)
-			ret = npImpsCtlTxFailAll(&ctx->txQueue, err);
+			ret = npImpsCtlFailAllMessageTx(ctx, err);
 		if (ret >= 0)
 			ret = npImpsCtlFlushAllDone(ctx);
 		if (ret < 0)
@@ -3018,7 +3028,7 @@ static int npImpsCtlEnqueuePresence(NpImpsCtlContext *ctx, const NpImpsCorePrese
 }
 
 /* 0x8131C3D0 */
-static inline __attribute__((always_inline)) int npImpsCtlEnqueueMessage(NpImpsCtlContext *ctx, const SceNpId *targetNpId,
+static __attribute__((noinline)) int npImpsCtlEnqueueMessage(NpImpsCtlContext *ctx, const SceNpId *targetNpId,
 				   const NpImpsCoreMessage *message,
 				   NpImpsCoreSendMsgCallback callback, int *outTxId)
 {

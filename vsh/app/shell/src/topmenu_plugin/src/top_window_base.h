@@ -41,6 +41,21 @@ public:
 	bool m_pendingDelete;
 };
 
+namespace paf {
+template<> inline __attribute__((always_inline))
+list<TopmenuEventListener *, allocator<TopmenuEventListener *> >::iterator
+list<TopmenuEventListener *, allocator<TopmenuEventListener *> >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+}
+
 class TopmenuEventListenerList {
 public:
 	TopmenuEventListenerList() : m_dispatching(false) {}
@@ -116,11 +131,12 @@ public:
 	TopmenuEventEmitter() {}
 	virtual ~TopmenuEventEmitter()
 	{
-		for (paf::map<SceInt32, TopmenuEventListenerList *>::iterator it = m_eventMap.begin();
-		     it != m_eventMap.end(); ++it) {
+		while (m_eventMap.size() != 0) {
+			paf::map<SceInt32, TopmenuEventListenerList *>::iterator it =
+				m_eventMap.begin();
 			delete it->second;
+			m_eventMap.erase(it->first);
 		}
-		m_eventMap.clear();
 	}
 
 	void AddEventListener(SceInt32 eventType, TopmenuEventCallback cb, void *userData)
@@ -157,8 +173,62 @@ public:
 	paf::map<SceInt32, TopmenuEventListenerList *> m_eventMap;
 };
 
+struct TopTabEventLess {
+	bool operator()(const SceInt32 &lhs, const SceInt32 &rhs) const
+	{
+		return lhs < rhs;
+	}
+};
+
+class TopTabEventEmitter {
+public:
+	TopTabEventEmitter() {}
+	virtual ~TopTabEventEmitter()
+	{
+		while (m_eventMap.size() != 0) {
+			paf::map<SceInt32, TopmenuEventListenerList *, TopTabEventLess>::iterator it =
+				m_eventMap.begin();
+			delete it->second;
+			m_eventMap.erase(it->first);
+		}
+	}
+
+	void AddEventListener(SceInt32 eventType, TopmenuEventCallback cb, void *userData)
+	{
+		TopmenuEventListener *listener = new TopmenuEventListener(cb, userData);
+		paf::map<SceInt32, TopmenuEventListenerList *, TopTabEventLess>::iterator it =
+			m_eventMap.find(eventType);
+		if (it == m_eventMap.end()) {
+			TopmenuEventListenerList *list = new TopmenuEventListenerList();
+			list->AddListener(listener);
+			m_eventMap.insert(paf::pair<SceInt32, TopmenuEventListenerList *>(
+				eventType, list));
+		} else if (it->second != NULL) {
+			it->second->AddListener(listener);
+		}
+	}
+
+	void RemoveEventListener(SceInt32 eventType, TopmenuEventCallback cb, void *userData)
+	{
+		paf::map<SceInt32, TopmenuEventListenerList *, TopTabEventLess>::iterator it =
+			m_eventMap.find(eventType);
+		if (it != m_eventMap.end() && it->second != NULL)
+			it->second->RemoveListener(cb, userData);
+	}
+
+	void DispatchEvent(SceInt32 eventType, void *sender, SceInt32 eventArg)
+	{
+		paf::map<SceInt32, TopmenuEventListenerList *, TopTabEventLess>::iterator it =
+			m_eventMap.find(eventType);
+		if (it != m_eventMap.end() && it->second != NULL)
+			it->second->Dispatch(eventType, sender, eventArg);
+	}
+
+	paf::map<SceInt32, TopmenuEventListenerList *, TopTabEventLess> m_eventMap;
+};
+
 /* TopTabBase (68 bytes, 0x812845A8) */
-class TopTabBase : public TopmenuEventEmitter {
+class TopTabBase : public TopTabEventEmitter {
 public:
 	TopTabBase(paf::Plugin *plugin, TopWindowBase *window, const paf::IDParam &templateId,
 		   const paf::IDParam &rootWidgetId);

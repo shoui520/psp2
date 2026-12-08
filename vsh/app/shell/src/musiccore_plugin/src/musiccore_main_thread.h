@@ -31,6 +31,17 @@ struct MusicCoreClientReq {
 	int appId;						/* +12 */
 };
 
+class MusicCoreAckSync {
+public:
+	MusicCoreAckSync(paf::thread::Cond *cond, paf::thread::Mutex *mutex)
+		: m_cond(cond), m_mutex(mutex), m_state(0) {}
+	virtual ~MusicCoreAckSync() {}
+
+	paf::thread::Cond *m_cond;				/* +4 */
+	paf::thread::Mutex *m_mutex;				/* +8 */
+	int m_state;						/* +12 */
+};
+
 class MusicCoreMain {
 public:
 	MusicCoreMain(int *outErr);				/* 0x811CE626 */
@@ -87,10 +98,7 @@ public:
 	int m_stateAlignPad;					/* +20 */
 	paf::thread::Mutex m_mutex;				/* +24 */
 	paf::thread::Cond m_cond;				/* +56 */
-	void *m_ackVtbl;					/* +76 */
-	paf::thread::Cond *m_ackCond;				/* +80 */
-	paf::thread::Mutex *m_ackMutex;				/* +84 */
-	int m_ackState;						/* +88 */
+	MusicCoreAckSync m_ackSync;				/* +76 */
 	void *m_queue;						/* +92 */
 	SceUInt8 m_initialized;					/* +96 */
 	SceUInt8 m_stopping;					/* +97 */

@@ -23,6 +23,9 @@ namespace WebSocket {
  * Event Hierarchy (0x813FE2A8..0x813FE763)
  * ============================================================================ */
 
+WsHandlerInterface::WsHandlerInterface() {}
+WsHandlerInterface::~WsHandlerInterface() {}
+
 WsEventBase::WsEventBase(WsConnection *conn)
 	: m_connection(conn)
 {
@@ -206,7 +209,7 @@ int WsHandlerBase::InitChain(WsConnection *conn)
 {
 	WsHandlerBase *cur = this;
 	while (cur != NULL) {
-		cur->m_connection = conn;
+		cur->SetConnection(conn);
 		int ret = cur->Init();
 		if (ret < 0)
 			return ret;
@@ -834,7 +837,7 @@ void WsSendHandler::OnExit(void)
 int WsSendHandler::SendEncodedEvent(WsSendEventBase *event, int prevResult, WsConnection *conn)
 {
 	(void)prevResult;
-	SceUInt8 *encodedBuf = NULL;
+	SceUInt8 *encodedBuf = event->GetEncodedBufPtr();
 	SceSize encodedCap = 0;
 	event->GetEncodedBuffer(&encodedBuf, &encodedCap);
 	SceSize totalLen = event->GetEncodedLength();
@@ -1408,6 +1411,7 @@ WsStateContext::WsStateContext(NpPushAllocator *allocator)
 /* 0x813FBA90 / 0x813FBAD2 */
 WsStateContext::~WsStateContext()
 {
+	ClearControlEvents();
 	Finalize();
 	SceNpCommonPs4_294F0B1A(&m_mutex);
 }
@@ -1642,6 +1646,19 @@ int WsStateContext::EnqueueControlEvent(WsSendEventBase *event)
 	return 0;
 }
 
+/* 0x813FC486 */
+__attribute__((noinline)) int WsStateContext::ClearControlEvents(void)
+{
+	WsSendEventBase *cur = m_controlHead;
+	while (cur != NULL) {
+		WsSendEventBase *next = cur->m_next;
+		delete cur;
+		cur = next;
+	}
+	m_controlHead = NULL;
+	return 0;
+}
+
 /* 0x813FC3F6 */
 int WsStateContext::RemoveControlEvent(WsSendEventBase *event)
 {
@@ -1713,10 +1730,6 @@ inline __attribute__((always_inline)) WsConnection::WsConnection()
 	sceClibMemset(m_headerValues, 0, sizeof(m_headerValues));
 }
 
-WsConnection::~WsConnection()
-{
-}
-
 /* 0x813FB214 */
 int WsConnection::Acquire(void)
 {
@@ -1771,6 +1784,8 @@ int WsConnection::AddRequestHeader(const char *name, SceSize nameLen, const char
 	SceSize actualValueLen = sceClibStrnlen(value, valueLen);
 	if (actualNameLen == 0 || actualValueLen == 0)
 		return SCE_NP_WS_ERROR_INVALID_ARGUMENT;
+
+	RemoveRequestHeader(name, actualNameLen);
 
 	char *nameCopy = static_cast<char *>(
 		SceNpCommonPs4_AA980113(&m_allocator, actualNameLen + 1U));
@@ -2022,6 +2037,12 @@ int WsConnection::Destroy(WsConnection *conn)
 	return ret;
 }
 
+/* 0x813FB6D6 */
+__attribute__((noinline)) int WsConnection::Abort(void)
+{
+	return Abort(false);
+}
+
 /* 0x813FB8E8 */
 int WsConnection::Abort(bool forceClose)
 {
@@ -2184,21 +2205,6 @@ int WsConnection::GetResponseStatusCode(void)
 	return ret;
 }
 
-int WsConnection::GetResponseHeader(const char *name, const char **outValue, SceSize *outValueLen)
-{
-	int ret = Acquire();
-	if (ret < 0)
-		return ret;
-
-	if (m_stateCtx != NULL)
-		ret = m_stateCtx->GetResponseHeader(this, name, outValue, outValueLen);
-	else
-		ret = SCE_NP_WS_ERROR_INTERNAL;
-
-	Release();
-	return ret;
-}
-
 } /* namespace WebSocket */
 } /* namespace Np */
 } /* namespace sce */
@@ -2248,7 +2254,7 @@ int npWebSocketAbort(void *wsHandle)
 {
 	if (wsHandle == NULL)
 		return SCE_NP_WS_ERROR_INVALID_ARGUMENT;
-	return static_cast<sce::Np::WebSocket::WsConnection *>(wsHandle)->Abort(false);
+	return static_cast<sce::Np::WebSocket::WsConnection *>(wsHandle)->Abort();
 }
 
 /* 0x813FA99C */

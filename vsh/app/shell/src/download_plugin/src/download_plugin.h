@@ -132,7 +132,7 @@ struct FgdlTitleResult {
 };
 
 /*
- * PLACEHOLDER: what the caller of the interface's Bgdl_811239D4 passes (another plugin's
+ * what the caller of the interface's Bgdl_811239D4 passes (another plugin's
  * object, not read yet): the install's arguments, 3496 bytes in
  */
 struct FgdlCaller {

@@ -126,6 +126,21 @@ static SceUInt8 s_bgmOpened = 0;				/* 0x8156B8D8 */
 static SceUInt8 s_bgmLoaded = 0;				/* 0x8156B8D9 */
 static SceUInt8 s_exOpened = 0;					/* 0x8156B8DA */
 static SceUInt8 s_exLoaded = 0;					/* 0x8156B8DB */
+namespace paf {
+template<> inline __attribute__((always_inline))
+list<MusicCoreEventCb, allocator<MusicCoreEventCb> >::iterator
+list<MusicCoreEventCb, allocator<MusicCoreEventCb> >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+}
+
 static paf::list<MusicCoreEventCb> s_eventCallbacks;		/* 0x8156B8E0 */
 
 /* Forward declarations */

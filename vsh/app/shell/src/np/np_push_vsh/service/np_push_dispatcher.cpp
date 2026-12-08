@@ -78,6 +78,7 @@ int Dispatcher::Init(void)
 
 	m_ipcProcesses.SetAllocator(GetAllocator());
 	m_callbacks.SetAllocator(GetAllocator());
+	m_commCallbacks.SetAllocator(GetAllocator());
 
 	Ctl *ctl = Ctl::GetInstance();
 	if (ctl != NULL)
@@ -109,6 +110,7 @@ inline __attribute__((always_inline)) void Dispatcher::Finalize(void)
 		}
 		m_ipcProcesses.Clear();
 		m_callbacks.Clear();
+		m_commCallbacks.Clear();
 	}
 
 	SceNpCommonPs4_63EED478(&m_mutex);
@@ -222,7 +224,7 @@ static inline __attribute__((always_inline)) void ExtractPacketJsonEntries(const
 			     ++memberIdx) {
 				char *memberKey = NULL;
 				NpPushJsonValue *memberVal =
-					SceNpCommonPs4_24D09586(extObj, memberIdx, &memberKey);
+					packet->GetExtendedDataEntry(memberIdx, &memberKey);
 				if (memberVal != NULL && memberKey != NULL) {
 					outExtEntries[outIdx].ownerPacket = packet;
 					outExtEntries[outIdx].keyName = memberKey;
@@ -420,7 +422,7 @@ int Dispatcher::RegisterNotificationCallback(const char *dataType, FilterMatchTy
 	entry.notificationCb = callback;
 	entry.userContext = userContext;
 
-	if (!m_callbacks.PushBack(entry))
+	if (!m_callbacks.PushBackOutOfLine(entry))
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 
 	*outHandle = entry.handleId;
@@ -445,8 +447,17 @@ int Dispatcher::RegisterCommCallback(const char *dataType, FilterMatchType match
 	entry.commCb = callback;
 	entry.userContext = userContext;
 
-	if (!m_callbacks.PushBack(entry))
+	CommCallbackEntry commEntry;
+	sceClibMemset(&commEntry, 0, sizeof(commEntry));
+	commEntry.handleId = entry.handleId;
+	commEntry.matchType = matchType;
+	sceClibStrncpy(commEntry.dataType, dataType, sizeof(commEntry.dataType) - 1);
+	commEntry.commCb = callback;
+	commEntry.userContext = userContext;
+
+	if (!m_callbacks.PushBackOutOfLine(entry))
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
+	m_commCallbacks.PushBack(commEntry);
 
 	*outHandle = entry.handleId;
 	return 0;
@@ -456,14 +467,24 @@ int Dispatcher::RegisterCommCallback(const char *dataType, FilterMatchType match
 int Dispatcher::UnregisterCallback(int handleId)
 {
 	ScopedLock lock(&m_mutex);
+	bool removed = false;
 	for (ListNode<InternalCallbackEntry> *iter = m_callbacks.Begin();
 	     iter != m_callbacks.End(); iter = iter->next) {
 		if (iter->value.handleId == handleId) {
 			m_callbacks.Erase(iter);
-			return 0;
+			removed = true;
+			break;
 		}
 	}
-	return SCE_NP_PUSH_ERROR_NOT_FOUND;
+	for (ListNode<CommCallbackEntry> *iter = m_commCallbacks.Begin();
+	     iter != m_commCallbacks.End(); iter = iter->next) {
+		if (iter->value.handleId == handleId) {
+			m_commCallbacks.Erase(iter);
+			removed = true;
+			break;
+		}
+	}
+	return removed ? 0 : SCE_NP_PUSH_ERROR_NOT_FOUND;
 }
 
 /* Serialize an embedded JSON DOM subtree (body or extendedData) into a freshly allocated buffer */
@@ -509,17 +530,12 @@ void Dispatcher::OnCtlReceivedPacket(const RefPtr<Packet> &packet)
 	if (packet.IsNull())
 		return;
 
-	int method = PACKET_METHOD_NONE;
-	if (packet->GetMethod(&method) < 0)
-		return;
-
-	if (method == PACKET_METHOD_NOTIFICATION) {
+	if (packet->IsNotificationMethod()) {
 		ReceiveNotificationPacket(packet);
-	} else if (method == PACKET_METHOD_SERVICE_COMM) {
-		if (packet->HasQuery())
-			ReceiveServiceQueryRequestPacket(packet);
-		else
-			ReceiveServiceCommunicationPacket(packet);
+	} else if (packet->IsServiceQueryRequest()) {
+		ReceiveServiceQueryRequestPacket(packet);
+	} else if (packet->IsServiceCommunicationMethod()) {
+		ReceiveServiceCommunicationPacket(packet);
 	}
 }
 
@@ -531,53 +547,32 @@ void Dispatcher::OnCtlDisconnected(int reason)
 /* 0x813B3A02: ReceiveNotificationPacket */
 int Dispatcher::ReceiveNotificationPacket(const RefPtr<Packet> &packet)
 {
-	ScopedLock lock(&m_mutex);
-
 	/* Deliver to IPMI client processes */
-	for (ListNode<IpcProcessContext *> *iter = m_ipcProcesses.Begin();
-	     iter != m_ipcProcesses.End(); iter = iter->next) {
-		if (packet->HasDataType())
-			iter->value->ReceiveNotificationDataTypePacket(packet);
-		iter->value->ReceiveUserNotificationPacket(packet);
-	}
+	DispatchToIpcProcesses(0, packet);
 
 	/* Deliver to registered in-process shell notification callbacks */
 	if (!packet->HasDataType())
 		return 0;
 
-	char dataType[64];
-	sceClibMemset(dataType, 0, sizeof(dataType));
-	if (packet->GetDataType(dataType, sizeof(dataType)) < 0)
-		return 0;
-
-	NpPushOnlineIdData fromId;
 	NpPushOnlineIdData toId;
-	sceClibMemset(&fromId, 0, sizeof(fromId));
+	NpPushOnlineIdData fromId;
+	NpPushCommunicationIdData commId;
+	char dataType[NP_PUSH_IPC_DATA_TYPE_WIRE_SIZE];
+	IpcJsonEntry bodyEntry;
 	sceClibMemset(&toId, 0, sizeof(toId));
-	packet->GetFromOnlineId(&fromId);
-	packet->GetToOnlineId(&toId);
+	sceClibMemset(&fromId, 0, sizeof(fromId));
+	sceClibMemset(&commId, 0, sizeof(commId));
+	sceClibMemset(dataType, 0, sizeof(dataType));
+
+	if (ExtractNotificationPacket(packet, &toId, &fromId, &commId, dataType, &bodyEntry) < 0)
+		return 0;
 
 	char *bodyJson = NULL;
 	SceSize bodySize = 0;
-	SerializeJsonValue(packet->GetBodyData(), &bodyJson, &bodySize);
+	SerializeJsonValue(bodyEntry.jsonValue, &bodyJson, &bodySize);
 
-	for (ListNode<InternalCallbackEntry> *iter = m_callbacks.Begin();
-	     iter != m_callbacks.End(); iter = iter->next) {
-		const InternalCallbackEntry &cb = iter->value;
-		if (cb.isCommCallback || cb.notificationCb == NULL)
-			continue;
-
-		bool matched = false;
-		if (cb.matchType == FILTER_MATCH_EXACT)
-			matched = packet->MatchDataTypeExact(cb.dataType);
-		else if (cb.matchType == FILTER_MATCH_PREFIX)
-			matched = packet->MatchDataTypePrefix(cb.dataType);
-
-		if (matched) {
-			cb.notificationCb(dataType, fromId.text, toId.text,
-					  bodyJson, bodySize, cb.userContext);
-		}
-	}
+	DispatchNotificationCallbacks(toId.text, fromId.text, dataType, bodyJson,
+				      (bodySize > 0) ? (bodySize + 1) : 0);
 
 	if (bodyJson != NULL)
 		SceNpCommonPs4_6B428829(GetAllocator(), bodyJson);
@@ -590,51 +585,31 @@ int Dispatcher::ReceiveServiceCommunicationPacket(const RefPtr<Packet> &packet)
 	NP_PUSH_ASSERT(!packet.IsNull(), "ReceiveServiceCommunicationPacket",
 		       "service\\np_push_dispatcher.cpp", 464, "packet != NULL");
 
-	ScopedLock lock(&m_mutex);
 	if (!packet->HasDataType())
 		return 0;
 
-	char dataType[64];
-	sceClibMemset(dataType, 0, sizeof(dataType));
-	if (packet->GetDataType(dataType, sizeof(dataType)) < 0)
-		return 0;
-
-	NpPushOnlineIdData fromId;
 	NpPushOnlineIdData toId;
-	sceClibMemset(&fromId, 0, sizeof(fromId));
+	NpPushOnlineIdData fromId;
+	NpPushCommunicationIdData commId;
+	char dataType[NP_PUSH_IPC_DATA_TYPE_WIRE_SIZE];
+	IpcJsonEntry bodyEntry;
 	sceClibMemset(&toId, 0, sizeof(toId));
-	packet->GetFromOnlineId(&fromId);
-	packet->GetToOnlineId(&toId);
+	sceClibMemset(&fromId, 0, sizeof(fromId));
+	sceClibMemset(&commId, 0, sizeof(commId));
+	sceClibMemset(dataType, 0, sizeof(dataType));
+
+	if (ExtractNotificationPacket(packet, &toId, &fromId, &commId, dataType, &bodyEntry) < 0)
+		return 0;
 
 	char *bodyJson = NULL;
 	SceSize bodySize = 0;
-	char *extJson = NULL;
-	SceSize extSize = 0;
-	SerializeJsonValue(packet->GetBodyData(), &bodyJson, &bodySize);
-	SerializeJsonValue(packet->GetExtendedData(), &extJson, &extSize);
+	SerializeJsonValue(bodyEntry.jsonValue, &bodyJson, &bodySize);
 
-	for (ListNode<InternalCallbackEntry> *iter = m_callbacks.Begin();
-	     iter != m_callbacks.End(); iter = iter->next) {
-		const InternalCallbackEntry &cb = iter->value;
-		if (!cb.isCommCallback || cb.commCb == NULL)
-			continue;
-
-		bool matched = false;
-		if (cb.matchType == FILTER_MATCH_EXACT)
-			matched = packet->MatchDataTypeExact(cb.dataType);
-		else if (cb.matchType == FILTER_MATCH_PREFIX)
-			matched = packet->MatchDataTypePrefix(cb.dataType);
-
-		if (matched) {
-			cb.commCb(dataType, NULL, fromId.text, toId.text,
-				  bodyJson, bodySize, extJson, extSize, cb.userContext);
-		}
-	}
+	DispatchServiceCommCallbacks(0, toId.text, fromId.text, &commId, dataType, bodyJson,
+				     (bodySize > 0) ? (bodySize + 1) : 0);
 
 	if (bodyJson != NULL)
 		SceNpCommonPs4_6B428829(GetAllocator(), bodyJson);
-	if (extJson != NULL)
-		SceNpCommonPs4_6B428829(GetAllocator(), extJson);
 	return 0;
 }
 
@@ -644,50 +619,37 @@ int Dispatcher::ReceiveServiceQueryRequestPacket(const RefPtr<Packet> &packet)
 	NP_PUSH_ASSERT(!packet.IsNull(), "ReceiveServiceQueryRequestPacket",
 		       "service\\np_push_dispatcher.cpp", 542, "packet != NULL");
 
-	ScopedLock lock(&m_mutex);
-	char dataType[64];
-	char queryType[64];
-	sceClibMemset(dataType, 0, sizeof(dataType));
-	sceClibMemset(queryType, 0, sizeof(queryType));
-	packet->GetDataType(dataType, sizeof(dataType));
-	packet->GetQueryType(queryType, sizeof(queryType));
-
-	NpPushOnlineIdData fromId;
 	NpPushOnlineIdData toId;
-	sceClibMemset(&fromId, 0, sizeof(fromId));
+	NpPushOnlineIdData fromId;
+	FromAccountInfo fromAccount;
+	NpPushCommunicationIdData commId;
+	char tranId[32];
+	char dataType[NP_PUSH_IPC_DATA_TYPE_WIRE_SIZE];
+	bool hasCommId = false;
+	int queryType = 0;
+	IpcJsonEntry bodyEntry;
 	sceClibMemset(&toId, 0, sizeof(toId));
-	packet->GetFromOnlineId(&fromId);
-	packet->GetToOnlineId(&toId);
+	sceClibMemset(&fromId, 0, sizeof(fromId));
+	sceClibMemset(&fromAccount, 0, sizeof(fromAccount));
+	sceClibMemset(&commId, 0, sizeof(commId));
+	sceClibMemset(tranId, 0, sizeof(tranId));
+	sceClibMemset(dataType, 0, sizeof(dataType));
+
+	if (ExtractServiceQueryRequest(packet, &toId, &fromId, &fromAccount, &hasCommId,
+				       &commId, tranId, &queryType, dataType, &bodyEntry) < 0) {
+		return 0;
+	}
 
 	char *bodyJson = NULL;
 	SceSize bodySize = 0;
-	char *extJson = NULL;
-	SceSize extSize = 0;
-	SerializeJsonValue(packet->GetBodyData(), &bodyJson, &bodySize);
-	SerializeJsonValue(packet->GetExtendedData(), &extJson, &extSize);
+	SerializeJsonValue(bodyEntry.jsonValue, &bodyJson, &bodySize);
 
-	for (ListNode<InternalCallbackEntry> *iter = m_callbacks.Begin();
-	     iter != m_callbacks.End(); iter = iter->next) {
-		const InternalCallbackEntry &cb = iter->value;
-		if (!cb.isCommCallback || cb.commCb == NULL)
-			continue;
-
-		bool matched = false;
-		if (cb.matchType == FILTER_MATCH_EXACT)
-			matched = packet->MatchDataTypeExact(cb.dataType);
-		else if (cb.matchType == FILTER_MATCH_PREFIX)
-			matched = packet->MatchDataTypePrefix(cb.dataType);
-
-		if (matched) {
-			cb.commCb(dataType, queryType, fromId.text, toId.text,
-				  bodyJson, bodySize, extJson, extSize, cb.userContext);
-		}
-	}
+	DispatchServiceQueryCallbacks(0, toId.text, fromId.text, &fromAccount,
+				      hasCommId ? &commId : NULL, queryType, tranId,
+				      dataType, bodyJson, (bodySize > 0) ? (bodySize + 1) : 0);
 
 	if (bodyJson != NULL)
 		SceNpCommonPs4_6B428829(GetAllocator(), bodyJson);
-	if (extJson != NULL)
-		SceNpCommonPs4_6B428829(GetAllocator(), extJson);
 	return 0;
 }
 

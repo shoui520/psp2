@@ -73,6 +73,12 @@ NpImpsSvcContext::~NpImpsSvcContext()
 {
 }
 
+/* 0x812FF41E */
+__attribute__((noinline)) void *NpImpsSvcContext::operator new(size_t size)
+{
+	return npImpsSvcMalloc(size);
+}
+
 /* 0x812FF428 */
 int NpImpsSvcContext::RunIfNotAborted()
 {
@@ -116,15 +122,10 @@ void NpImpsSvcContext::SignalComplete()
 
 class NpImpsSvcSimpleRosterContext : public NpImpsSvcContext {
 public:
-	NpImpsSvcSimpleRosterContext(SceUInt32 contextId, const SceNpId *npId,
-				     NpImpsSvcRosterCallback callback)
-		: NpImpsSvcContext(contextId),
-		  m_callback(callback)
+	NpImpsSvcSimpleRosterContext(SceUInt32 contextId)
+		: NpImpsSvcContext(contextId)
 	{
-		sce_paf_memcpy(&m_targetNpId, npId, sizeof(SceNpId));
 	}
-
-	virtual ~NpImpsSvcSimpleRosterContext() {}
 
 	/* 0x812FDEE8 */
 	virtual void NotifyComplete(int result)
@@ -134,6 +135,12 @@ public:
 	}
 
 protected:
+	void InitTarget(const SceNpId *npId, NpImpsSvcRosterCallback callback)
+	{
+		sce_paf_memcpy(&m_targetNpId, npId, sizeof(SceNpId));
+		m_callback = callback;
+	}
+
 	SceNpId m_targetNpId;			/* +0x6C */
 	NpImpsSvcRosterCallback m_callback;	/* +0x90 */
 };
@@ -143,6 +150,7 @@ class NpImpsSvcDeleteFriendContext : public NpImpsSvcSimpleRosterContext {
 public:
 	NpImpsSvcDeleteFriendContext(SceUInt32 contextId, const SceNpId *npId,
 				     NpImpsSvcRosterCallback callback);
+	virtual ~NpImpsSvcDeleteFriendContext() {}
 	int DoRosterRequest();
 	virtual int Execute();
 };
@@ -151,12 +159,13 @@ public:
 NpImpsSvcDeleteFriendContext::NpImpsSvcDeleteFriendContext(SceUInt32 contextId,
 							   const SceNpId *npId,
 							   NpImpsSvcRosterCallback callback)
-	: NpImpsSvcSimpleRosterContext(contextId, npId, callback)
+	: NpImpsSvcSimpleRosterContext(contextId)
 {
+	InitTarget(npId, callback);
 }
 
 /* 0x812FDF02 */
-inline __attribute__((always_inline)) int NpImpsSvcDeleteFriendContext::DoRosterRequest()
+__attribute__((noinline)) int NpImpsSvcDeleteFriendContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -192,6 +201,7 @@ class NpImpsSvcDeleteBlockContext : public NpImpsSvcSimpleRosterContext {
 public:
 	NpImpsSvcDeleteBlockContext(SceUInt32 contextId, const SceNpId *npId,
 				    NpImpsSvcRosterCallback callback);
+	virtual ~NpImpsSvcDeleteBlockContext() {}
 	int DoRosterRequest();
 	virtual int Execute();
 };
@@ -200,12 +210,13 @@ public:
 NpImpsSvcDeleteBlockContext::NpImpsSvcDeleteBlockContext(SceUInt32 contextId,
 							 const SceNpId *npId,
 							 NpImpsSvcRosterCallback callback)
-	: NpImpsSvcSimpleRosterContext(contextId, npId, callback)
+	: NpImpsSvcSimpleRosterContext(contextId)
 {
+	InitTarget(npId, callback);
 }
 
 /* 0x812FDFD6 */
-inline __attribute__((always_inline)) int NpImpsSvcDeleteBlockContext::DoRosterRequest()
+__attribute__((noinline)) int NpImpsSvcDeleteBlockContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -244,6 +255,7 @@ class NpImpsSvcRequestFriendContext : public NpImpsSvcSimpleRosterContext {
 public:
 	NpImpsSvcRequestFriendContext(SceUInt32 contextId, const SceNpId *npId,
 				      const char *comment, NpImpsSvcRosterCallback callback);
+	virtual ~NpImpsSvcRequestFriendContext() {}
 	int DoRosterRequest();
 	virtual int Execute();
 
@@ -256,8 +268,9 @@ NpImpsSvcRequestFriendContext::NpImpsSvcRequestFriendContext(SceUInt32 contextId
 							     const SceNpId *npId,
 							     const char *comment,
 							     NpImpsSvcRosterCallback callback)
-	: NpImpsSvcSimpleRosterContext(contextId, npId, callback)
+	: NpImpsSvcSimpleRosterContext(contextId)
 {
+	InitTarget(npId, callback);
 	sce_paf_memset(m_comment, 0, sizeof(m_comment));
 	if (comment != NULL) {
 		sce_paf_strncpy(m_comment, comment, sizeof(m_comment));
@@ -266,7 +279,7 @@ NpImpsSvcRequestFriendContext::NpImpsSvcRequestFriendContext(SceUInt32 contextId
 }
 
 /* 0x812FFBBE */
-inline __attribute__((always_inline)) int NpImpsSvcRequestFriendContext::DoRosterRequest()
+__attribute__((noinline)) int NpImpsSvcRequestFriendContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -303,6 +316,7 @@ class NpImpsSvcAddBlockContext : public NpImpsSvcSimpleRosterContext {
 public:
 	NpImpsSvcAddBlockContext(SceUInt32 contextId, const SceNpId *npId,
 				 NpImpsSvcRosterCallback callback);
+	virtual ~NpImpsSvcAddBlockContext() {}
 	int DoRosterRequest();
 	virtual int Execute();
 };
@@ -310,12 +324,13 @@ public:
 /* 0x812FFC54 */
 NpImpsSvcAddBlockContext::NpImpsSvcAddBlockContext(SceUInt32 contextId, const SceNpId *npId,
 						   NpImpsSvcRosterCallback callback)
-	: NpImpsSvcSimpleRosterContext(contextId, npId, callback)
+	: NpImpsSvcSimpleRosterContext(contextId)
 {
+	InitTarget(npId, callback);
 }
 
 /* 0x812FFCA6 */
-inline __attribute__((always_inline)) int NpImpsSvcAddBlockContext::DoRosterRequest()
+__attribute__((noinline)) int NpImpsSvcAddBlockContext::DoRosterRequest()
 {
 	if (IsAborted())
 		return NP_IMPS_SVC_ERROR_ABORTED;
@@ -354,6 +369,7 @@ class NpImpsSvcAcceptFriendContext : public NpImpsSvcSimpleRosterContext {
 public:
 	NpImpsSvcAcceptFriendContext(SceUInt32 contextId, const SceNpId *npId,
 				     NpImpsSvcRosterCallback callback);
+	virtual ~NpImpsSvcAcceptFriendContext() {}
 	virtual int Execute();
 };
 
@@ -361,8 +377,9 @@ public:
 NpImpsSvcAcceptFriendContext::NpImpsSvcAcceptFriendContext(SceUInt32 contextId,
 							   const SceNpId *npId,
 							   NpImpsSvcRosterCallback callback)
-	: NpImpsSvcSimpleRosterContext(contextId, npId, callback)
+	: NpImpsSvcSimpleRosterContext(contextId)
 {
+	InitTarget(npId, callback);
 }
 
 /* 0x812FFDD4 */
@@ -417,10 +434,7 @@ int NpImpsSvcContextFactory::CreateRequestFriend(NpImpsSvcContext **outCtx, SceU
 						 const SceNpId *npId, const char *comment,
 						 NpImpsSvcRosterCallback callback)
 {
-	void *mem = npImpsSvcMalloc(sizeof(NpImpsSvcRequestFriendContext));
-	NpImpsSvcContext *created = (mem != NULL)
-		? new (mem) NpImpsSvcRequestFriendContext(ctxId, npId, comment, callback)
-		: NULL;
+	NpImpsSvcContext *created = new NpImpsSvcRequestFriendContext(ctxId, npId, comment, callback);
 	return npImpsAssignContext(outCtx, created);
 }
 
@@ -429,10 +443,7 @@ int NpImpsSvcContextFactory::CreateDeleteFriend(NpImpsSvcContext **outCtx, SceUI
 						const SceNpId *npId,
 						NpImpsSvcRosterCallback callback)
 {
-	void *mem = npImpsSvcMalloc(sizeof(NpImpsSvcDeleteFriendContext));
-	NpImpsSvcContext *created = (mem != NULL)
-		? new (mem) NpImpsSvcDeleteFriendContext(ctxId, npId, callback)
-		: NULL;
+	NpImpsSvcContext *created = new NpImpsSvcDeleteFriendContext(ctxId, npId, callback);
 	return npImpsAssignContext(outCtx, created);
 }
 
@@ -441,10 +452,7 @@ int NpImpsSvcContextFactory::CreateAcceptFriend(NpImpsSvcContext **outCtx, SceUI
 						const SceNpId *npId,
 						NpImpsSvcRosterCallback callback)
 {
-	void *mem = npImpsSvcMalloc(sizeof(NpImpsSvcAcceptFriendContext));
-	NpImpsSvcContext *created = (mem != NULL)
-		? new (mem) NpImpsSvcAcceptFriendContext(ctxId, npId, callback)
-		: NULL;
+	NpImpsSvcContext *created = new NpImpsSvcAcceptFriendContext(ctxId, npId, callback);
 	return npImpsAssignContext(outCtx, created);
 }
 
@@ -453,10 +461,7 @@ int NpImpsSvcContextFactory::CreateAddBlock(NpImpsSvcContext **outCtx, SceUInt32
 					    const SceNpId *npId,
 					    NpImpsSvcRosterCallback callback)
 {
-	void *mem = npImpsSvcMalloc(sizeof(NpImpsSvcAddBlockContext));
-	NpImpsSvcContext *created = (mem != NULL)
-		? new (mem) NpImpsSvcAddBlockContext(ctxId, npId, callback)
-		: NULL;
+	NpImpsSvcContext *created = new NpImpsSvcAddBlockContext(ctxId, npId, callback);
 	return npImpsAssignContext(outCtx, created);
 }
 
@@ -465,10 +470,7 @@ int NpImpsSvcContextFactory::CreateDeleteBlock(NpImpsSvcContext **outCtx, SceUIn
 					       const SceNpId *npId,
 					       NpImpsSvcRosterCallback callback)
 {
-	void *mem = npImpsSvcMalloc(sizeof(NpImpsSvcDeleteBlockContext));
-	NpImpsSvcContext *created = (mem != NULL)
-		? new (mem) NpImpsSvcDeleteBlockContext(ctxId, npId, callback)
-		: NULL;
+	NpImpsSvcContext *created = new NpImpsSvcDeleteBlockContext(ctxId, npId, callback);
 	return npImpsAssignContext(outCtx, created);
 }
 
@@ -479,56 +481,56 @@ int NpImpsSvcContextFactory::CreateDeleteBlock(NpImpsSvcContext **outCtx, SceUIn
 inline __attribute__((always_inline)) NpImpsSvcContextQueue::NpImpsSvcContextQueue()
 	: m_capacity(16),
 	  m_mutex("SceNpImpsSvcContextQueueRMutex", 0),
-	  m_head(NULL),
-	  m_tail(NULL),
-	  m_count(0)
+	  m_list(),
+	  m_map()
 {
 }
 
 NpImpsSvcContextQueue::~NpImpsSvcContextQueue()
 {
-	m_mutex.Lock();
-	QueueNode *cur = m_head;
-	while (cur != NULL) {
-		QueueNode *next = cur->next;
-		if (cur->ctx != NULL)
-			cur->ctx->Release();
-		npImpsSvcFree(cur);
-		cur = next;
+}
+
+/* 0x8142FCC8 */
+template<>
+__attribute__((noinline)) void
+NpImpsList<NpImpsRefPtr<NpImpsSvcContext>, NpImpsSvcAlloc>::push_back(
+	const NpImpsRefPtr<NpImpsSvcContext> &val)
+{
+	if (head == NULL)
+		return;
+	Node *node = static_cast<Node *>(NpImpsSvcAlloc::Allocate(sizeof(Node)));
+	if (node != NULL) {
+		new (&node->value) NpImpsRefPtr<NpImpsSvcContext>(val);
+	} else {
+		node = head;
 	}
-	m_head = NULL;
-	m_tail = NULL;
-	m_count = 0;
-	m_mutex.Unlock();
+	if (node != head) {
+		node->prev = head->prev;
+		node->next = head;
+		head->prev->next = node;
+		head->prev = node;
+		++count;
+	}
 }
 
 /* 0x812FF8D0 */
 int NpImpsSvcContextQueue::Enqueue(NpImpsSvcContext *ctx)
 {
 	m_mutex.Lock();
-	if (m_count >= m_capacity) {
+	size_t prevCount = m_list.size();
+	if (prevCount >= m_capacity) {
 		m_mutex.Unlock();
 		return NP_IMPS_SVC_ERROR_QUEUE_FULL;
 	}
 
-	QueueNode *node = reinterpret_cast<QueueNode *>(npImpsSvcMalloc(sizeof(QueueNode)));
-	if (node == NULL) {
+	ContextRef ref(ctx);
+	m_list.push_back(ref);
+	ContextMap::value_type entry(ctx->GetContextId(), ref);
+	m_map.insert(entry);
+	if (prevCount == m_list.size() || prevCount == m_map.size()) {
 		m_mutex.Unlock();
 		return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
 	}
-
-	node->prev = m_tail;
-	node->next = NULL;
-	node->ctx = ctx;
-	if (ctx != NULL)
-		ctx->AddRef();
-
-	if (m_tail != NULL)
-		m_tail->next = node;
-	else
-		m_head = node;
-	m_tail = node;
-	m_count++;
 
 	m_mutex.Unlock();
 	return 0;
@@ -538,31 +540,18 @@ int NpImpsSvcContextQueue::Enqueue(NpImpsSvcContext *ctx)
 void NpImpsSvcContextQueue::ProcessAll()
 {
 	m_mutex.Lock();
-	while (m_count != 0) {
-		NpImpsSvcContext *ctx = m_head->ctx;
-		if (ctx != NULL)
-			ctx->AddRef();
+	while (m_list.size() != 0) {
 		m_mutex.Unlock();
+		ContextRef ctx(m_list.front());
 
 		int result = ctx->RunIfNotAborted();
 		ctx->NotifyComplete(result);
 
 		m_mutex.Lock();
-		if (m_head != NULL) {
-			QueueNode *front = m_head;
-			m_head = front->next;
-			if (m_head != NULL)
-				m_head->prev = NULL;
-			else
-				m_tail = NULL;
-			if (front->ctx != NULL)
-				front->ctx->Release();
-			npImpsSvcFree(front);
-			m_count--;
-		}
+		if (m_list.size() != 0)
+			m_list.pop_front();
+		m_map.erase(ctx->GetContextId());
 		ctx->SignalComplete();
-		if (ctx != NULL)
-			ctx->Release();
 	}
 	m_mutex.Unlock();
 }
@@ -572,12 +561,9 @@ int NpImpsSvcContextQueue::AbortContext(SceUInt32 contextId)
 {
 	m_mutex.Lock();
 	int ret = 0;
-	for (QueueNode *cur = m_head; cur != NULL; cur = cur->next) {
-		if (cur->ctx != NULL && cur->ctx->GetContextId() == contextId) {
-			ret = cur->ctx->Abort();
-			break;
-		}
-	}
+	ContextMap::iterator it = m_map.find(contextId);
+	if (it != m_map.end())
+		ret = it->second->Abort();
 	m_mutex.Unlock();
 	return ret;
 }
@@ -586,19 +572,12 @@ int NpImpsSvcContextQueue::AbortContext(SceUInt32 contextId)
 void NpImpsSvcContextQueue::WaitContext(SceUInt32 contextId)
 {
 	m_mutex.Lock();
-	NpImpsSvcContext *target = NULL;
-	for (QueueNode *cur = m_head; cur != NULL; cur = cur->next) {
-		if (cur->ctx != NULL && cur->ctx->GetContextId() == contextId) {
-			target = cur->ctx;
-			target->AddRef();
-			break;
-		}
-	}
-	if (target != NULL) {
+	ContextMap::iterator it = m_map.find(contextId);
+	if (it != m_map.end()) {
+		ContextRef target(it->second);
 		m_mutex.Unlock();
 		target->WaitComplete();
 		m_mutex.Lock();
-		target->Release();
 	}
 	m_mutex.Unlock();
 }
@@ -612,9 +591,8 @@ NpImpsSvcContextManager::NpImpsSvcContextManager(const NpImpsSvcInitParam *param
 	  m_queue(),
 	  m_nextContextId(1),
 	  m_setMutex("SceNpImpsSvcCtxMgrRMutex4CtxSet", 0),
-	  m_activeCount(0)
+	  m_contextIds()
 {
-	sce_paf_memset(m_activeContextIds, 0, sizeof(m_activeContextIds));
 }
 
 /* 0x812FF610 */
@@ -638,53 +616,32 @@ int NpImpsSvcContextManager::StopManager()
 }
 
 /* 0x812FF6FC */
-bool NpImpsSvcContextManager::HasContextIdLocked(SceUInt32 contextId) const
+bool NpImpsSvcContextManager::HasContextIdLocked(SceUInt32 contextId)
 {
-	for (SceUInt32 idx = 0; idx < m_activeCount; ++idx) {
-		if (m_activeContextIds[idx] == contextId)
-			return true;
-	}
-	return false;
-}
-
-inline __attribute__((always_inline)) bool NpImpsSvcContextManager::InsertContextIdLocked(SceUInt32 contextId)
-{
-	if (m_activeCount >= 16)
-		return false;
-	m_activeContextIds[m_activeCount++] = contextId;
-	return true;
-}
-
-inline __attribute__((always_inline)) void NpImpsSvcContextManager::EraseContextIdLocked(SceUInt32 contextId)
-{
-	for (SceUInt32 idx = 0; idx < m_activeCount; ++idx) {
-		if (m_activeContextIds[idx] == contextId) {
-			m_activeContextIds[idx] = m_activeContextIds[m_activeCount - 1];
-			m_activeCount--;
-			return;
-		}
-	}
+	m_setMutex.Lock();
+	bool found = (m_contextIds.find(contextId) != m_contextIds.end());
+	m_setMutex.Unlock();
+	return found;
 }
 
 /* 0x812FF75E */
 int NpImpsSvcContextManager::CreateContextId(SceUInt32 *outContextId)
 {
 	m_setMutex.Lock();
-	if (m_activeCount >= 16) {
+	if (m_contextIds.size() >= 16) {
 		m_setMutex.Unlock();
 		return NP_IMPS_SVC_ERROR_CONTEXT_LIMIT;
 	}
 
-	SceUInt32 assigned = m_nextContextId;
-	*outContextId = assigned;
-	InsertContextIdLocked(assigned);
-
+	*outContextId = m_nextContextId;
+	m_setMutex.Lock();
 	do {
 		if (m_nextContextId == 0xFFFFFFFFU)
 			m_nextContextId = 1;
 		else
 			m_nextContextId++;
 	} while (HasContextIdLocked(m_nextContextId));
+	m_setMutex.Unlock();
 
 	m_setMutex.Unlock();
 	return 0;
@@ -695,7 +652,7 @@ int NpImpsSvcContextManager::DestroyContextId(SceUInt32 contextId)
 {
 	m_setMutex.Lock();
 	m_queue.AbortContext(contextId);
-	EraseContextIdLocked(contextId);
+	m_contextIds.erase(contextId);
 	m_setMutex.Unlock();
 	return 0;
 }

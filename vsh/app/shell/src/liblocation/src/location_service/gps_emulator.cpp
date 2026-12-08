@@ -305,7 +305,7 @@ static int gpsEmuCheckState(int op)
 }
 
 /* (0x8137489C) Release-build debug trace stub */
-static void gpsEmuTraceLocation(const GpsLocation *location, const GpsSatellites *satellites)
+static __attribute__((noinline)) void gpsEmuTraceLocation(const GpsLocation *location, const GpsSatellites *satellites)
 {
 	(void)location;
 	(void)satellites;
@@ -1087,7 +1087,7 @@ static int gpsEmuStartInternal(const char *nmeaPath)
 }
 
 /* (0x81373D5A) Shuts down emulator threads, timer, and file resources */
-static inline __attribute__((always_inline)) int gpsEmuStopInternal(void)
+static __attribute__((noinline)) int gpsEmuStopInternal(void)
 {
 	int ret = 0;
 	if (s_gpsEmuCtx != NULL) {

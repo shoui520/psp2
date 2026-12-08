@@ -178,44 +178,21 @@ public:
 	bool HasSession(IPMI::Session *session);
 
 private:
-	struct ChannelNode {
-		ChannelNode *next;
-		int channelId;
-		NpImpsRawMsgServerCallbacks callbacks;
-	};
-
-	struct SessionChannelNode {
-		SessionChannelNode *next;
-		IPMI::Session *session;
-		int channelId;
-	};
+	typedef NpImpsMap<int, NpImpsRawMsgServerCallbacks, NpImpsUtilAlloc> ChannelMap;
+	typedef NpImpsMap<IPMI::Session *, int, NpImpsUtilAlloc> SessionChannelMap;
 
 	paf::thread::RMutex m_mutex;
-	ChannelNode *m_channels;
-	SessionChannelNode *m_sessionChannels;
+	ChannelMap m_channels;
+	SessionChannelMap m_sessionChannels;
 };
 
-inline __attribute__((always_inline)) NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
-	: m_mutex("SceNpImpsUtilRawMsgCbMgr", 0),
-	  m_channels(NULL),
-	  m_sessionChannels(NULL)
+__attribute__((noinline)) NpImpsUtilRawMsgMgr::NpImpsUtilRawMsgMgr()
+	: m_mutex("SceNpImpsUtilRawMsgCbMgr", 0)
 {
 }
 
 inline __attribute__((always_inline)) NpImpsUtilRawMsgMgr::~NpImpsUtilRawMsgMgr()
 {
-	m_mutex.Lock();
-	while (m_channels != NULL) {
-		ChannelNode *next = m_channels->next;
-		npImpsUtilFree(m_channels);
-		m_channels = next;
-	}
-	while (m_sessionChannels != NULL) {
-		SessionChannelNode *next = m_sessionChannels->next;
-		npImpsUtilFree(m_sessionChannels);
-		m_sessionChannels = next;
-	}
-	m_mutex.Unlock();
 }
 
 /* 0x812F14A8 */
@@ -223,114 +200,81 @@ int NpImpsUtilRawMsgMgr::RegisterChannel(int channelId,
 					 const NpImpsRawMsgServerCallbacks *callbacks)
 {
 	m_mutex.Lock();
-	for (ChannelNode *cur = m_channels; cur != NULL; cur = cur->next) {
-		if (cur->channelId == channelId) {
-			m_mutex.Unlock();
-			return NP_IMPS_UTIL_ERROR_CHANNEL_REGISTERED;
-		}
+	ChannelMap::iterator it = m_channels.find(channelId);
+	if (it != m_channels.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_CHANNEL_REGISTERED;
 	}
 
-	ChannelNode *node = static_cast<ChannelNode *>(npImpsUtilMalloc(sizeof(ChannelNode)));
-	if (node == NULL) {
-		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_INTERNAL;
-	}
-	node->channelId = channelId;
-	node->callbacks = *callbacks;
-	node->next = m_channels;
-	m_channels = node;
+	paf::pair<ChannelMap::iterator, bool> res =
+		m_channels.insert(ChannelMap::value_type(channelId, *callbacks));
 	m_mutex.Unlock();
-	return 0;
+	return res.second ? 0 : NP_IMPS_UTIL_ERROR_INTERNAL;
 }
 
 /* 0x812F1552 */
 int NpImpsUtilRawMsgMgr::UnregisterChannel(int channelId)
 {
 	m_mutex.Lock();
-	ChannelNode **link = &m_channels;
-	while (*link != NULL) {
-		if ((*link)->channelId == channelId) {
-			ChannelNode *victim = *link;
-			*link = victim->next;
-			npImpsUtilFree(victim);
-			m_mutex.Unlock();
-			return 0;
-		}
-		link = &(*link)->next;
+	ChannelMap::iterator it = m_channels.find(channelId);
+	if (it == m_channels.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_CHANNEL_NOT_FOUND;
 	}
+	m_channels.erase(it);
 	m_mutex.Unlock();
-	return NP_IMPS_UTIL_ERROR_CHANNEL_NOT_FOUND;
+	return 0;
 }
 
 /* 0x812F15C2 */
 const NpImpsRawMsgServerCallbacks *NpImpsUtilRawMsgMgr::FindChannel(int channelId)
 {
 	m_mutex.Lock();
-	for (ChannelNode *cur = m_channels; cur != NULL; cur = cur->next) {
-		if (cur->channelId == channelId) {
-			const NpImpsRawMsgServerCallbacks *cb = &cur->callbacks;
-			m_mutex.Unlock();
-			return cb;
-		}
-	}
+	ChannelMap::iterator it = m_channels.find(channelId);
+	const NpImpsRawMsgServerCallbacks *cb = (it != m_channels.end()) ? &it->second : NULL;
 	m_mutex.Unlock();
-	return NULL;
+	return cb;
 }
 
 /* 0x812F1600 */
-inline __attribute__((always_inline)) int NpImpsUtilRawMsgMgr::BindSession(IPMI::Session *session, int channelId)
+__attribute__((noinline)) int NpImpsUtilRawMsgMgr::BindSession(IPMI::Session *session, int channelId)
 {
 	m_mutex.Lock();
-	for (SessionChannelNode *cur = m_sessionChannels; cur != NULL; cur = cur->next) {
-		if (cur->session == session) {
-			m_mutex.Unlock();
-			return NP_IMPS_UTIL_ERROR_INTERNAL;
-		}
+	SessionChannelMap::iterator it = m_sessionChannels.find(session);
+	if (it != m_sessionChannels.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
 	}
 
-	SessionChannelNode *node =
-		static_cast<SessionChannelNode *>(npImpsUtilMalloc(sizeof(SessionChannelNode)));
-	if (node == NULL) {
-		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
-	}
-	node->session = session;
-	node->channelId = channelId;
-	node->next = m_sessionChannels;
-	m_sessionChannels = node;
+	paf::pair<SessionChannelMap::iterator, bool> res =
+		m_sessionChannels.insert(SessionChannelMap::value_type(session, channelId));
 	m_mutex.Unlock();
-	return 0;
+	return res.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 }
 
 /* 0x812F16AE */
 int NpImpsUtilRawMsgMgr::UnbindSession(IPMI::Session *session)
 {
 	m_mutex.Lock();
-	SessionChannelNode **link = &m_sessionChannels;
-	while (*link != NULL) {
-		if ((*link)->session == session) {
-			SessionChannelNode *victim = *link;
-			*link = victim->next;
-			npImpsUtilFree(victim);
-			m_mutex.Unlock();
-			return 0;
-		}
-		link = &(*link)->next;
+	SessionChannelMap::iterator it = m_sessionChannels.find(session);
+	if (it == m_sessionChannels.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
 	}
+	m_sessionChannels.erase(it);
 	m_mutex.Unlock();
-	return NP_IMPS_UTIL_ERROR_INTERNAL;
+	return 0;
 }
 
 /* 0x812F173E */
 int NpImpsUtilRawMsgMgr::GetSessionChannel(IPMI::Session *session, int *outChannelId)
 {
 	m_mutex.Lock();
-	for (SessionChannelNode *cur = m_sessionChannels; cur != NULL; cur = cur->next) {
-		if (cur->session == session) {
-			*outChannelId = cur->channelId;
-			m_mutex.Unlock();
-			return 0;
-		}
+	SessionChannelMap::iterator it = m_sessionChannels.find(session);
+	if (it != m_sessionChannels.end()) {
+		*outChannelId = it->second;
+		m_mutex.Unlock();
+		return 0;
 	}
 	m_mutex.Unlock();
 	return NP_IMPS_UTIL_ERROR_INTERNAL;
@@ -340,13 +284,7 @@ int NpImpsUtilRawMsgMgr::GetSessionChannel(IPMI::Session *session, int *outChann
 bool NpImpsUtilRawMsgMgr::HasSession(IPMI::Session *session)
 {
 	m_mutex.Lock();
-	bool found = false;
-	for (SessionChannelNode *cur = m_sessionChannels; cur != NULL; cur = cur->next) {
-		if (cur->session == session) {
-			found = true;
-			break;
-		}
-	}
+	bool found = (m_sessionChannels.find(session) != m_sessionChannels.end());
 	m_mutex.Unlock();
 	return found;
 }
@@ -539,26 +477,12 @@ struct NpImpsWireMyPartyPresence {
 
 inline __attribute__((always_inline)) NpImpsUtilSessionHolder::NpImpsUtilSessionHolder(NpImpsQueueOverflowStrategy *strategy)
 	: m_mutex("SceNpImpsUtilSessionHolderRMtx", 0),
-	  m_head(NULL),
 	  m_overflowStrategy(strategy)
 {
 }
 
 NpImpsUtilSessionHolder::~NpImpsUtilSessionHolder()
 {
-	m_mutex.Lock();
-	while (m_head != NULL) {
-		SessionMaskNode *next = m_head->next;
-		npImpsUtilFree(m_head);
-		m_head = next;
-	}
-	m_mutex.Unlock();
-
-	if (m_overflowStrategy != NULL) {
-		m_overflowStrategy->~NpImpsQueueOverflowStrategy();
-		npImpsUtilFree(m_overflowStrategy);
-		m_overflowStrategy = NULL;
-	}
 }
 
 /* 0x812F1810 */
@@ -566,42 +490,27 @@ int NpImpsUtilSessionHolder::RegisterSession(IPMI::Session *session,
 					     const SceUInt8 mask[NP_IMPS_UTIL_EVENT_COUNT])
 {
 	m_mutex.Lock();
-	for (SessionMaskNode *cur = m_head; cur != NULL; cur = cur->next) {
-		if (cur->session == session) {
-			sce_paf_memcpy(cur->mask, mask, NP_IMPS_UTIL_EVENT_COUNT);
-			m_mutex.Unlock();
-			return 0;
-		}
-	}
-
-	SessionMaskNode *node =
-		static_cast<SessionMaskNode *>(npImpsUtilMalloc(sizeof(SessionMaskNode)));
-	if (node == NULL) {
+	SessionEventMask entry;
+	sce_paf_memcpy(entry.mask, mask, NP_IMPS_UTIL_EVENT_COUNT);
+	SessionMaskMap::iterator it = m_sessions.find(session);
+	if (it != m_sessions.end()) {
+		it->second = entry;
 		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
+		return 0;
 	}
-	node->session = session;
-	sce_paf_memcpy(node->mask, mask, NP_IMPS_UTIL_EVENT_COUNT);
-	node->next = m_head;
-	m_head = node;
+	paf::pair<SessionMaskMap::iterator, bool> res =
+		m_sessions.insert(SessionMaskMap::value_type(session, entry));
 	m_mutex.Unlock();
-	return 0;
+	return res.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 }
 
 /* 0x812F1994 */
 int NpImpsUtilSessionHolder::UnregisterSession(IPMI::Session *session)
 {
 	m_mutex.Lock();
-	SessionMaskNode **link = &m_head;
-	while (*link != NULL) {
-		if ((*link)->session == session) {
-			SessionMaskNode *victim = *link;
-			*link = victim->next;
-			npImpsUtilFree(victim);
-			break;
-		}
-		link = &(*link)->next;
-	}
+	SessionMaskMap::iterator it = m_sessions.find(session);
+	if (it != m_sessions.end())
+		m_sessions.erase(it);
 	m_mutex.Unlock();
 	return 0;
 }
@@ -610,9 +519,9 @@ int NpImpsUtilSessionHolder::UnregisterSession(IPMI::Session *session)
 int NpImpsUtilSessionHolder::ClearQueuesForProcess(SceUID processId)
 {
 	m_mutex.Lock();
-	for (SessionMaskNode *cur = m_head; cur != NULL; cur = cur->next) {
-		if (cur->session->getProcessId() == processId)
-			cur->session->emptyMsgQueue(0);
+	for (SessionMaskMap::iterator it = m_sessions.begin(); it != m_sessions.end(); ++it) {
+		if (it->first->getProcessId() == processId)
+			it->first->emptyMsgQueue(0);
 	}
 	m_mutex.Unlock();
 	return 0;
@@ -624,10 +533,9 @@ bool NpImpsUtilSessionHolder::IsSubscribed(IPMI::Session *session, SceUInt32 eve
 	if (eventKind >= NP_IMPS_UTIL_EVENT_COUNT)
 		return false;
 
-	for (SessionMaskNode *cur = m_head; cur != NULL; cur = cur->next) {
-		if (cur->session == session)
-			return cur->mask[eventKind] != 0;
-	}
+	SessionMaskMap::iterator it = m_sessions.find(session);
+	if (it != m_sessions.end())
+		return it->second.mask[eventKind] != 0;
 	return false;
 }
 
@@ -648,17 +556,17 @@ void NpImpsUtilSessionHolder::TrySendToSessionLocked(IPMI::Session *session, Sce
 void NpImpsUtilSessionHolder::BroadcastLocked(SceUInt32 queueIndex, SceUInt32 eventKind,
 					      const void *msgBuf, SceSize msgSize)
 {
-	for (SessionMaskNode *cur = m_head; cur != NULL; cur = cur->next)
-		TrySendToSessionLocked(cur->session, queueIndex, eventKind, msgBuf, msgSize);
+	for (SessionMaskMap::iterator it = m_sessions.begin(); it != m_sessions.end(); ++it)
+		TrySendToSessionLocked(it->first, queueIndex, eventKind, msgBuf, msgSize);
 }
 
 inline __attribute__((always_inline)) void NpImpsUtilSessionHolder::SendToProcessLocked(SceUID processId, SceUInt32 queueIndex,
 						  SceUInt32 eventKind, const void *msgBuf,
 						  SceSize msgSize)
 {
-	for (SessionMaskNode *cur = m_head; cur != NULL; cur = cur->next) {
-		if (cur->session->getProcessId() == processId)
-			TrySendToSessionLocked(cur->session, queueIndex, eventKind, msgBuf, msgSize);
+	for (SessionMaskMap::iterator it = m_sessions.begin(); it != m_sessions.end(); ++it) {
+		if (it->first->getProcessId() == processId)
+			TrySendToSessionLocked(it->first, queueIndex, eventKind, msgBuf, msgSize);
 	}
 }
 
@@ -1241,32 +1149,12 @@ int npImpsUtilSendDeleteBlockReply(IPMI::Session *session, SceUInt32 requestId, 
 static NpImpsUtilAsyncRelayMgr *s_asyncRelayMgr = NULL;		/* 0x815460F4 */
 
 NpImpsUtilAsyncRelayMgr::NpImpsUtilAsyncRelayMgr()
-	: m_mutex("SceNpImpsUtilAsyncCallRelayMgr", 0),
-	  m_procContexts(NULL),
-	  m_ctxRelays(NULL),
-	  m_procOpRelays(NULL)
+	: m_mutex("SceNpImpsUtilAsyncCallRelayMgr", 0)
 {
 }
 
 NpImpsUtilAsyncRelayMgr::~NpImpsUtilAsyncRelayMgr()
 {
-	m_mutex.Lock();
-	while (m_procOpRelays != NULL) {
-		ProcessOpRelayNode *next = m_procOpRelays->next;
-		npImpsUtilFree(m_procOpRelays);
-		m_procOpRelays = next;
-	}
-	while (m_ctxRelays != NULL) {
-		ContextRelayNode *next = m_ctxRelays->next;
-		npImpsUtilFree(m_ctxRelays);
-		m_ctxRelays = next;
-	}
-	while (m_procContexts != NULL) {
-		ProcessContextNode *next = m_procContexts->next;
-		npImpsUtilFree(m_procContexts);
-		m_procContexts = next;
-	}
-	m_mutex.Unlock();
 }
 
 int NpImpsUtilAsyncRelayMgr::Create()
@@ -1314,17 +1202,14 @@ void NpImpsUtilAsyncRelayMgr::Unlock()
 void NpImpsUtilAsyncRelayMgr::CleanupProcessContexts(SceUID processId)
 {
 	m_mutex.Lock();
-	ProcessContextNode **link = &m_procContexts;
-	while (*link != NULL) {
-		if ((*link)->processId == processId) {
-			ProcessContextNode *victim = *link;
-			*link = victim->next;
-			npImpsSvcAbortContext(victim->contextId);
-			npImpsSvcDestroyContext(victim->contextId);
-			npImpsUtilFree(victim);
-		} else {
-			link = &(*link)->next;
+	ProcessContextMap::iterator pit = m_procContexts.find(processId);
+	if (pit != m_procContexts.end()) {
+		for (ContextIdSet::iterator cit = pit->second.begin();
+		     cit != pit->second.end(); ++cit) {
+			npImpsSvcAbortContext(*cit);
+			npImpsSvcDestroyContext(*cit);
 		}
+		m_procContexts.erase(pit);
 	}
 	m_mutex.Unlock();
 }
@@ -1333,44 +1218,47 @@ void NpImpsUtilAsyncRelayMgr::CleanupProcessContexts(SceUID processId)
 int NpImpsUtilAsyncRelayMgr::AddProcessContext(SceUID processId, SceUInt32 contextId)
 {
 	m_mutex.Lock();
-	for (ProcessContextNode *cur = m_procContexts; cur != NULL; cur = cur->next) {
-		if (cur->processId == processId && cur->contextId == contextId) {
+	ProcessContextMap::iterator pit = m_procContexts.find(processId);
+	if (pit == m_procContexts.end()) {
+		ContextIdSet newSet;
+		paf::pair<ContextIdSet::iterator, bool> sres = newSet.insert(contextId);
+		if (!sres.second) {
 			m_mutex.Unlock();
-			return NP_IMPS_UTIL_ERROR_INTERNAL;
+			return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 		}
-	}
-
-	ProcessContextNode *node =
-		static_cast<ProcessContextNode *>(npImpsUtilMalloc(sizeof(ProcessContextNode)));
-	if (node == NULL) {
+		paf::pair<ProcessContextMap::iterator, bool> mres =
+			m_procContexts.insert(ProcessContextMap::value_type(processId, newSet));
 		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
+		return mres.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 	}
-	node->processId = processId;
-	node->contextId = contextId;
-	node->next = m_procContexts;
-	m_procContexts = node;
+	if (pit->second.find(contextId) != pit->second.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
+	paf::pair<ContextIdSet::iterator, bool> sres = pit->second.insert(contextId);
 	m_mutex.Unlock();
-	return 0;
+	return sres.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 }
 
 /* 0x812F4562 */
 int NpImpsUtilAsyncRelayMgr::RemoveProcessContext(SceUID processId, SceUInt32 contextId)
 {
 	m_mutex.Lock();
-	ProcessContextNode **link = &m_procContexts;
-	while (*link != NULL) {
-		if ((*link)->processId == processId && (*link)->contextId == contextId) {
-			ProcessContextNode *victim = *link;
-			*link = victim->next;
-			npImpsUtilFree(victim);
-			m_mutex.Unlock();
-			return 0;
-		}
-		link = &(*link)->next;
+	ProcessContextMap::iterator pit = m_procContexts.find(processId);
+	if (pit == m_procContexts.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
 	}
+	ContextIdSet::iterator cit = pit->second.find(contextId);
+	if (cit == pit->second.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
+	pit->second.EraseNode(cit.node);
+	if (pit->second.empty())
+		m_procContexts.erase(pit);
 	m_mutex.Unlock();
-	return NP_IMPS_UTIL_ERROR_INTERNAL;
+	return 0;
 }
 
 /* 0x812F4692 */
@@ -1378,34 +1266,37 @@ int NpImpsUtilAsyncRelayMgr::RegisterContextRelay(SceUInt32 contextId,
 						  const NpImpsAsyncRelayRecord *record)
 {
 	m_mutex.Lock();
-	ContextRelayNode *node =
-		static_cast<ContextRelayNode *>(npImpsUtilMalloc(sizeof(ContextRelayNode)));
-	if (node == NULL) {
-		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
-	}
-	node->contextId = contextId;
-	node->record = *record;
-	node->next = m_ctxRelays;
-	m_ctxRelays = node;
+	paf::pair<ContextRelayMap::iterator, bool> res =
+		m_ctxRelays.insert(ContextRelayMap::value_type(contextId, *record));
 	m_mutex.Unlock();
-	return 0;
+	return res.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 }
 
 /* 0x812F4706 */
 int NpImpsUtilAsyncRelayMgr::UnregisterContextRelay(SceUInt32 contextId)
 {
 	m_mutex.Lock();
-	ContextRelayNode **link = &m_ctxRelays;
-	while (*link != NULL) {
-		if ((*link)->contextId == contextId) {
-			ContextRelayNode *victim = *link;
-			*link = victim->next;
-			npImpsUtilFree(victim);
-			m_mutex.Unlock();
-			return 0;
-		}
-		link = &(*link)->next;
+	ContextRelayMap::iterator it = m_ctxRelays.find(contextId);
+	if (it == m_ctxRelays.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
+	m_ctxRelays.erase(it);
+	m_mutex.Unlock();
+	return 0;
+}
+
+/* 0x812F4790 */
+__attribute__((noinline))
+int NpImpsUtilAsyncRelayMgr::LookupContextRelay(SceUInt32 contextId,
+						NpImpsAsyncRelayRecord *outRecord)
+{
+	m_mutex.Lock();
+	ContextRelayMap::iterator it = m_ctxRelays.find(contextId);
+	if (it != m_ctxRelays.end()) {
+		*outRecord = it->second;
+		m_mutex.Unlock();
+		return 0;
 	}
 	m_mutex.Unlock();
 	return NP_IMPS_UTIL_ERROR_INTERNAL;
@@ -1416,42 +1307,71 @@ int NpImpsUtilAsyncRelayMgr::RegisterProcessOpRelay(SceUID processId, SceUIntPtr
 						    const NpImpsAsyncRelayRecord *record)
 {
 	m_mutex.Lock();
-	for (ProcessOpRelayNode *cur = m_procOpRelays; cur != NULL; cur = cur->next) {
-		if (cur->processId == processId && cur->opKey == opKey) {
+	OpKey key;
+	key.value = opKey;
+	ProcessOpRelayMap::iterator pit = m_procOpRelays.find(processId);
+	if (pit == m_procOpRelays.end()) {
+		OpRelaySubMap subMap;
+		paf::pair<OpRelaySubMap::iterator, bool> sres =
+			subMap.insert(OpRelaySubMap::value_type(key, *record));
+		if (!sres.second) {
 			m_mutex.Unlock();
-			return NP_IMPS_UTIL_ERROR_ALREADY_IN_PROGRESS;
+			return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 		}
-	}
-
-	ProcessOpRelayNode *node =
-		static_cast<ProcessOpRelayNode *>(npImpsUtilMalloc(sizeof(ProcessOpRelayNode)));
-	if (node == NULL) {
+		paf::pair<ProcessOpRelayMap::iterator, bool> mres =
+			m_procOpRelays.insert(ProcessOpRelayMap::value_type(processId, subMap));
 		m_mutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
+		return mres.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 	}
-	node->processId = processId;
-	node->opKey = opKey;
-	node->record = *record;
-	node->next = m_procOpRelays;
-	m_procOpRelays = node;
+	if (pit->second.find(key) != pit->second.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_ALREADY_IN_PROGRESS;
+	}
+	paf::pair<OpRelaySubMap::iterator, bool> sres =
+		pit->second.insert(OpRelaySubMap::value_type(key, *record));
 	m_mutex.Unlock();
-	return 0;
+	return sres.second ? 0 : NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 }
 
 /* 0x812F4A14 */
 int NpImpsUtilAsyncRelayMgr::UnregisterProcessOpRelay(SceUID processId, SceUIntPtr opKey)
 {
 	m_mutex.Lock();
-	ProcessOpRelayNode **link = &m_procOpRelays;
-	while (*link != NULL) {
-		if ((*link)->processId == processId && (*link)->opKey == opKey) {
-			ProcessOpRelayNode *victim = *link;
-			*link = victim->next;
-			npImpsUtilFree(victim);
+	OpKey key;
+	key.value = opKey;
+	ProcessOpRelayMap::iterator pit = m_procOpRelays.find(processId);
+	if (pit == m_procOpRelays.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
+	OpRelaySubMap::iterator oit = pit->second.find(key);
+	if (oit == pit->second.end()) {
+		m_mutex.Unlock();
+		return NP_IMPS_UTIL_ERROR_INTERNAL;
+	}
+	pit->second.erase(oit);
+	if (pit->second.empty())
+		m_procOpRelays.erase(pit);
+	m_mutex.Unlock();
+	return 0;
+}
+
+/* 0x812F4B0C */
+__attribute__((noinline))
+int NpImpsUtilAsyncRelayMgr::LookupProcessOpRelay(SceUID processId, SceUIntPtr opKey,
+						  NpImpsAsyncRelayRecord *outRecord)
+{
+	m_mutex.Lock();
+	ProcessOpRelayMap::iterator pit = m_procOpRelays.find(processId);
+	if (pit != m_procOpRelays.end()) {
+		OpKey key;
+		key.value = opKey;
+		OpRelaySubMap::iterator oit = pit->second.find(key);
+		if (oit != pit->second.end()) {
+			*outRecord = oit->second;
 			m_mutex.Unlock();
 			return 0;
 		}
-		link = &(*link)->next;
 	}
 	m_mutex.Unlock();
 	return NP_IMPS_UTIL_ERROR_INTERNAL;
@@ -2276,6 +2196,12 @@ int npImpsUtilGetProcessServiceState(NpImpsUtilServerContext *ctx, SceUID proces
 	int state = 0;
 	npImpsUtilMpStateGetServiceState(ctx->mpState, processId, &state, 0);
 	return state;
+}
+
+/* 0x812F10D0 */
+int npImpsUtilStartup(void)
+{
+	return npImpsUtilInit();
 }
 
 /* 0x812F10D8 */

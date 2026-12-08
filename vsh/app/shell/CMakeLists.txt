@@ -5,9 +5,161 @@ enable_language(CXX)
 # destructors, no-op callbacks, mutex/memory helpers and template instantiations to one address.
 # GNU ld 2.27 lacks --icf; use ld.lld when available.
 find_program(PSP2_LLD ld.lld)
+set(SHELL_KEEP_SYMS
+	KdcGetActInfo KdcGetRifInfo KdcGetRifKey KdcGetRifName KdcRemoveActData
+	_Z13mtpDialogNoopv _Z15mediaDetectNoopv _Z17musicCoreMainNoopv _Z17shellDesIsWeakKeyy
+	_Z18mailResidentOnExitv _Z18mailResidentOnInitv _Z19mailResidentAppNoopv _Z20musicCoreConvertNoopv
+	_Z20sceNetEthSetLinkModeii _Z21sceNetNotifyLinkStatei _Z21sceNetWlanGetCardInfoiPv
+	_Z21sceNetWlanSetWakeScaniPv _Z21shellSvcAppInfoDbNoopv _Z22sceNetWlanGetGpioInputitPj
+	_Z22sceNetWlanGetWakePeersiPv _Z22sceNetWlanReadSettingsiPv _Z22sceNetWlanSetWakeAdhociPv
+	_Z22shellDesCheckKeyParityy _Z23applauncherHeapReservedv _Z23liveareaInterfaceUnusedv
+	_Z23sceNetEthGetPromiscuousiPi _Z23sceNetEthSetPromiscuousii _Z23sceNetWlanGetWakeStatusiPv
+	_Z23sceNetWlanSetGpioOutputitj _Z23sceNetWlanWriteSettingsiPv
+	_Z23shellSvcDisp_08_DisconnPN4IPMI7SessionE _Z24applauncherInputReservedv
+	_Z24pafPrxLoaderUnloadModulejjPvjPi _Z24sceNetWlanClearWakeAdhoci
+	_Z24sceNetWlanSetWakeNetworkiPvj _Z25sceNetWlanSetManagementIeiPvj
+	_Z25sceNetWlanSetTransmitRateiPv _Z26sceNetWlanAdhocScanAndJoiniPKvPvjPS1_
+	_Z26sceNetWlanClearWakeNetworki _Z26sceNetWlanGetChannelConfigiPv
+	_Z26sceNetWlanSetChannelConfigiPv _Z28applauncherInterfaceReservedv
+	_Z28sceNetWlanReadBackgroundScaniPvjPS_Pj _Z29applauncherChangeInfoReservedv
+	_Z29applauncherIconEffectReservedv _Z29sceNetWlanStartBackgroundScaniPvj
+	_Z31sceNetWlanGetSecurityPreferenceiPv _Z31sceNetWlanSetSecurityPreferenceiPv
+	_Z32sceNetWlanDisableEnergyDetectioni _Z32sceNetWlanGetWakeDiscoveredSsidsiPv
+	_Z34sceNetWlanSetEnergyDetectionOffsetis _ZN12power_manage23AuthActionViewInterfaceD1Ev
+	_ZN12power_manage24powerManageGetPageWidgetEv _ZN13BgdlSizeAlignC1Eii
+	_ZN14HeadingManager14UpdateLocationEPKd _ZN17LiveAreaStatusDlg15OnStatusUpdatedEv
+	_ZN17XmlElementHandlerD0Ev _ZN23SystemUpdateDownloadJob10OnFinishedEi
+	_ZN24LiveAreaContentParserJob15CancelAndDetachEv _ZN24LiveAreaRequestUpdateJob9CancelJobEv
+	_ZN24ProviderGpsEventCloseRaw8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN25FlyingStartEventTimerStop8DispatchEP16FlyingStartStateP23FlyingStartStateMachine
+	_ZN26ProviderGpsEventStopSimple8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN28ProviderGpsEventStatusClosed8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN29ProviderGpsEventRestartOnStop8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN29ProviderGpsEventStatusStarted8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN30ProviderGpsEventStatusReqStart8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN31ProviderGpsEventStatusWaitStart8DispatchEP16ProviderGpsStateP23ProviderGpsStateMachine
+	_ZN3sce9MusicCore10FilterBaseD0Ev _ZN3sce9MusicCore13PipeInterfaceD0Ev
+	_ZN3sce9MusicCore18CodecEventListenerD0Ev _ZN3sce9MusicCore21PipelineEventListenerD0Ev
+	_ZN3sce9MusicCore22PositionChangeListenerD0Ev
+	_ZN45_GLOBAL__N__21_shell_util_server_cpp_0289778019ShellUtilIntRequestD0Ev
+	_ZN45_GLOBAL__N__21_shell_util_server_cpp_0289778019ShellUtilIntRequestD1Ev
+	_ZN8filelist27basicVisualizerDeleteObjectEPv
+	_ZN9telephony14TelBbmcAdapter16WriteDebugStringEPKc
+	_ZN9telephony23TelGeneralLogicMediator10IsComExistEv
+	_ZN9telephony23TelGeneralLogicMediator14GetNetworkInfoEPNS_14TelNetworkInfoE
+	_ZN9telephony23TelGeneralLogicMediator14GetRoamingInfoEPNS_14TelRoamingInfoE
+	_ZN9telephony23TelGeneralLogicMediator14GetSignalLevelEPNS_24TelAntennaLevelThresholdE
+	_ZNK3sce9MusicCore8CmdQueue13getTotalBytesEv _sceSfmt19937FillArrayCore
+	_stop getargc getargv
+	motionCalibAsinf motionCalibAtan2f motionCalibClearMagnCalib motionCalibConvertGyroRaw
+	motionCalibGetCurrentOffset motionCalibGetFitPoints motionCalibGetResidual
+	motionCalibGetRingSamples motionCalibGetStabilityLevel motionCalibLoadGyroCalib
+	motionCalibMeanFloats motionCalibResetFitWindow motionCalibResetStability
+	motionCalibSetSpreadRange motionCalibSpherePointError motionCalibVarianceFloats
+	motionCalibVec3Distance
+	sceFiosKernelOverlayAddForProcess sceFiosKernelOverlayGetInfoForProcess
+	sceFiosKernelOverlayGetList sceFiosKernelOverlayGetRecommendedScheduler
+	sceFiosKernelOverlayModifyForProcess sceFiosKernelOverlayRemoveForProcess
+	sceFiosKernelOverlayResolveWithRangeSync sceFiosKernelOverlayThreadIsDisabled
+	sceFiosKernelOverlayThreadSetDisabled sceGpsSelectDevice
+	sceNetConfigAddArp sceNetConfigDelArp sceNetConfigDelRoute
+	sceNetDhcpGetInfo sceNetDhcpGetLinkLocalInfo
+	sceNpDrmCheckActData sceNpDrmPackageInstallFinished sceNpDrmPackageInstallStarted
+	sceNpDrmPackageUninstallFinished sceNpDrmPackageUninstallStarted
+	sceNpDrmPresetRifProvisionalFlag sceNpDrmRemoveActData
+	sceNpDrmSaveDataFormatFinished sceNpDrmSaveDataFormatStarted
+	sceNpDrmSaveDataInstallFinished sceNpDrmSaveDataInstallStarted
+	sceSblUsCheckSystemIntegrity sceSblUsGetApplicableVersion sceSblUsGetUpdateMode
+	sceSblUsInformUpdateFinished sceSblUsInformUpdateOngoing sceSblUsInformUpdateStarted
+	sceSblUsPowerControl sceSblUsSetSwInfoBin sceSblUsSetSwInfoInt sceSblUsSetSwInfoStr
+	sceSblUsSetUpdateMode sceSblUsUpdateSpackage sceSblUsVerifyPup
+	sceSblUsVerifyPupAdditionalSign sceSblUsVerifyPupHeader sceSblUsVerifyPupSegment
+	sceSblUsVerifyPupSegmentById sceSblUsVerifyPupWatermark
+	sceSfmt19937FillArray32 sceSfmt19937FillArray64 sceSfmt19937InitByArray
+	shellMotionCalibPeekState vshSysconGetTemperatureLog
+	KdcGetRifNameForInstall MarlinShiftRightIntegerWords _Z13Fgdl_8112824Ev _Z13Fgdl_811282CEv
+	_Z14wmmExtrapolateP10WmmContextiiff
+	_Z18gameCategoryIsEgMeRKN3paf12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE
+	_Z18npImpsUtilShutdownv _Z20npCommunityLinkEntryPviP24NpCommunityClientContext
+	_Z20npUtilityProfileInitjPFPvjEPFvS_EjS_ _Z20shellXmlNodeGetChildPK10NsxXmlNodePKc
+	_Z21shellCloudDataGetMcIdiPv _Z21shellCloudDataSetMcIdiPKv _Z22consoleInfoFileAddTimeiy
+	_Z24shellPlaylogGetPlayStatsPKcjP12PlaylogStats _Z25activityUiGetItemCategoryPP14ActivityRecord
+	_Z25npImpsSvcParsePlatformTagPKv _Z26DbCheckGetMemoryCardStatusv _Z26applauncherHomeGetLiveareav
+	_Z28activityUiGetItemDisplayModeP20ActivityFeedItemBase
+	_Z28remoteDownloadGetNetworkTickPyPFvPvES0_ _Z29telClientGetDownloadSizeLimitiPx
+	_Z30shellSvcLiveAreaHandleSetMultiPN4IPMI7SessionEjPKNS_8DataInfoE
+	_Z31shellSoundOutExclusiveGetStatusP28ShellSoundOutExclusiveStatus
+	_Z31shellSvcAppInfoDbHandleSetMultiPN4IPMI7SessionEjPKNS_8DataInfoE
+	_Z33dbRecoveryClassifyMemoryCardStatev _Z35shellPlaylogGetMostRecentPlayedAppsjjPjPc
+	_ZN10NpJobQueueC1Ev _ZN12BgdlTaskList4FindEP7EseTask _ZN12LsdbNewEventD1Ev _ZN12PodlTempFileD1Ev
+	_ZN13ClientManager21CheckHeadingConditionEP10ClientSlotPK22SceLocationHeadingInfoi
+	_ZN13TopTabAppData18ReportLiveAreaOpenEv _ZN13TopTabAppData19ReportLiveAreaCloseEv
+	_ZN14LocationLogger4VLogEiPKcPc _ZN14MediaDetectMgr11GetInstanceEv
+	_ZN14MediaDetectMgr11UnmaskEventEi _ZN14MediaDetectMgr12IsGroMountedEv
+	_ZN14MediaDetectMgr17IsInternalStorageEv _ZN14MediaDetectMgr9MaskEventEi
+	_ZN14ShellSvcServer5StartEv
+	_ZN15LiveAreaSubItemC1EPN3paf2ui6WidgetERKNS0_6common9SharedPtrIN8filelist13Live2IteratorEEExRKNS0_13intrusive_ptrINS6_11Live2RecordEEERKNS5_IyEE
+	_ZN15MtpEventHandlerC1Ev _ZN15QualCommAdapter15StartAGpsThreadEv
+	_ZN15TeleportService11GetInstanceEv
+	_ZN16LiveAreaCacheMgr11CreateCacheERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERNS0_13intrusive_ptrINS0_5cache19CacheImageInterfaceEEEPKNSA_10CacheImage6OptionEPNS0_3job8JobQueueE
+	_ZN16PatchChkSysUpChk19StartSysUpChkPluginEv
+	_ZN17LiveAreaPageInner14SetupPlaneSizeEP15LiPlacedElementPN3paf5graph8PlaneObjE
+	_ZN17LocationLogWriter8FlushOneEv _ZN17NpImpsUtilMpState15PostGlobalEventEii
+	_ZN17NpImpsUtilMpState16PostProcessEventEii _ZN17NpImpsUtilMpState21PostProcessErrorEventEiii
+	_ZN17PictureFileStream16WaitPendingWriteEv _ZN17TopmenuBootScreen16ClearSplashImageEv
+	_ZN17TrophyClientState14SuspendStreamsEi _ZN18LocationRegWatcher4StopEv
+	_ZN18PatchChkController19StopMinDisplayTimerEv
+	_ZN19LiveAreaUpdatorImpl11RemoveEntryERK20LiveAreaUpdatorEntry
+	_ZN19TrophyXmlDocBuilder26AppendPlatformMaskElementsEjj
+	_ZN20MtpServiceSessionMgr19findSlotByProcessIdEiPj _ZN20TeleportHttpProtocol16HasPendingLaunchEv
+	_ZN20TeleportHttpProtocol16IsUpperHexStringERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEb
+	_ZN20TeleportHttpProtocol16SetPendingLaunchERK21TeleportPendingLaunch
+	_ZN20TeleportHttpProtocol20LaunchVideoStreamingEPKc _ZN22DownloadServiceRequest10GetString1Ev
+	_ZN22DownloadServiceRequest7SetKindEi _ZN24ImportSaveDataJobManagerC1Ev
+	_ZN24LocationPermissionServer4StopEv _ZN24TeleportHttpServerThread13BindAndListenEv
+	_ZN25LiveAreaContentUpdateTask15GetLastModifiedEPN3paf4FileEP10SceRtcTick
+	_ZN26ApplauncherIconInfoFactoryC1EPN3paf6PluginERKNS0_6common9SharedPtrI15ApplauncherIconEEPNS4_INS0_3mapIj9LsdbValueNS0_4lessIjEENS0_9allocatorISA_EEEEEE
+	_ZN3paf3mapIj9LsdbValueNS_4lessIjEENS_9allocatorIS1_EEED1Ev
+	_ZN3paf6common9SharedPtrINS_5graph3arl14ShaderInstanceI29ActivityLinkIconVertInterfaceNS3_16VertShaderObjectEEEEC1IS7_EEPT_
+	_ZN3paf6vectorI17GamePspPbootTitleNS_9allocatorIS1_EEE9push_backERKS1_
+	_ZN3paf6vectorI22ApplauncherRemovedIconNS_9allocatorIS1_EEEC1ERKS4_
+	_ZN3paf6vectorIN9telephony23TelSmsLegacyEventRecordENS_9allocatorIS2_EEEC1ERKS5_
+	_ZN3paf6vectorIN9telephony27TelGeneralLegacyEventRecordENS_9allocatorIS2_EEEC1ERKS5_
+	_ZN3paf6vectorINS_2ui14ResolutionDataENS_9allocatorIS2_EEEC1ERKS5_
+	_ZN3sce9MusicCore10PlayerPool8calcSizeEchi _ZN3sce9MusicCore11Id3v2Reader16probeTagPresenceEhPi
+	_ZN3sce9MusicCore12LocalCacheIo13isRegularFileEPKc
+	_ZN3sce9MusicCore15DecoderPipeline20requestQueryMetadataEPv
+	_ZN3sce9MusicCore16AudioDecoderBaseC1EiPKc _ZN3sce9MusicCore18PipelineEventQueue4pushEjitt
+	_ZN3sce9MusicCore20loadAudioCodecModuleEv _ZN3sce9MusicCore22unloadAudioCodecModuleEv
+	_ZN3sce9MusicCore8CmdQueue15enqueueDeferredEPNS0_7CmdNodeEPj
+	_ZN3sce9MusicCore9At9Parser17initFramePositionEPNS0_12At9PacketOutEiji
+	_ZN3sce9MusicCore9Mp3ParserC1EPKci _ZN8filelist26activityUiInvokeNetConnectEv
+	_ZN9telephony13TelObservableC2Ev _ZN9telephony13TelSmsMessage15SetConcatenatedEb
+	_ZN9telephony15TelTimerManagerC1Ev _ZN9telephony15telCountSetBitsEj
+	_ZN9telephony17TelSmsLogicActionC1EPNS_19TelSmsLogicMediatorEPNS_12TelSmsSenderEPNS_14TelSmsReceiverE
+	_ZN9telephony18TelGeneralLogicGui19HandleMmRejectCauseERKNS_12TelEventInfoE
+	_ZN9telephony18TelGeneralLogicGui20HandleDialogAcceptedERKNS_12TelEventInfoE
+	_ZN9telephony19TelSmsLogicMediator16HandleSendResultERKNS_12TelEventInfoE
+	_ZN9telephony19TelSmsLogicMediator18HandleResendResultERKNS_12TelEventInfoE
+	_ZN9telephony19TelSmsMessageHelper19RequiresUcs2DefaultERKN3paf12basic_stringIwNS1_11char_traitsIwEENS1_9allocatorIwEEEE
+	_ZN9telephony21TelGeneralLogicAction18LoadApnListForImsiEv
+	_ZN9telephony21TelGeneralLogicAction21HandleBbmcSimDisabledEv
+	_ZN9telephony21TelGeneralLogicAction22HandleBbmcEnterLowBattEv
+	_ZN9telephony21TelGeneralLogicAction26IsSimPermanentlyBlockedNowEv
+	_ZN9telephony23TelBbmcSubscriberThread12SubscribeAllEv _ZNK12TrophyHandle7HasRefsEv
+	_ZNK17IdDatStateManager19IsMemoryCardChangedEv _ZNK17TrophyConfStorage6IsOpenEv
+	_ZNK9telephony14TelNetScanInfo15GetOperatorNameEPN3paf12basic_stringIwNS1_11char_traitsIwEENS1_9allocatorIwEEEE
+	_ZNK9telephony14TelNetworkInfo13GetSignalRssiEPi
+	_ZNK9telephony15TelSmsPduParser18ValidateGsmDeliverERKNS_15WmsClientTsDataE
+	sceSblUsExtractSpackage vshCoredumpCreateDump
+)
 if(PSP2_LLD)
+	set(_SHELL_LLD_KEEP "")
+	foreach(_sym IN LISTS SHELL_KEEP_SYMS)
+		string(APPEND _SHELL_LLD_KEEP " --undefined=${_sym}")
+	endforeach()
 	set(CMAKE_CXX_LINK_EXECUTABLE
-		"${PSP2_LLD} -q -T ${CMAKE_SOURCE_DIR}/cmake/prx.ld --gc-sections --icf=all --ignore-data-address-equality <OBJECTS> -o <TARGET>")
+		"${PSP2_LLD} -q -T ${CMAKE_SOURCE_DIR}/cmake/prx.ld --gc-sections --icf=all --ignore-data-address-equality${_SHELL_LLD_KEEP} <OBJECTS> -o <TARGET>")
 endif()
 set(MODULE_IMPORT_NAMES vsh/paf/fw/3.650.011-CEX.exports.yml
 	vsh/app/common/src/dbutil/exports.yml
@@ -33,6 +185,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	startup.cpp
 	theme.cpp
 	trigger_mgr_start.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
@@ -128,6 +281,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	accessibility.cpp
 	src/applauncher_plugin/src/applauncher_plugin.cpp
 	src/applauncher_plugin/src/applauncher_home.cpp
+	src/applauncher_plugin/src/applauncher_lsdb_keys.cpp
 	src/applauncher_plugin/src/applauncher_pages.cpp
 	src/applauncher_plugin/src/applauncher_started.cpp
 	src/applauncher_plugin/src/applauncher_page.cpp
@@ -359,8 +513,10 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/livearea_plugin/src/livearea_update_jobs.cpp
 	src/livearea_plugin/src/livearea_content_parser_job.cpp
 	src/livearea_plugin/src/livearea_bg_view.cpp
+	src/shell_svc/src/shell_svc_server_instance.cpp
 	src/shell_svc/src/shell_svc_server.cpp
 	src/shell_svc/src/shell_svc_telephony.cpp
+	src/shell_svc/src/shell_svc_telephony_client.cpp
 	src/shell_svc/src/shell_svc_livearea.cpp
 	src/shell_svc/src/shell_svc_livearea_path.cpp
 	src/shell_svc/src/shell_svc_activity.cpp
@@ -404,6 +560,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/musiccore_plugin/src/musiccore_state_machine.cpp
 	src/musiccore_plugin/src/musiccore_audio_output.cpp
 	src/musiccore_plugin/src/musiccore_decoder_manager.cpp
+	src/musiccore_plugin/src/musiccore_worker_pool_instance.cpp
 	src/musiccore_plugin/src/musiccore_mp3_media.cpp
 	src/musiccore_plugin/src/musiccore_mp4_media.cpp
 	src/musiccore_plugin/src/musiccore_wav_at9_media.cpp
@@ -517,12 +674,14 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	playlog.cpp
 	src/power_manage_plugin/src/power_manage_plugin.cpp
 	src/power_manage_plugin/src/power_manage_menu.cpp
+	src/power_manage_plugin/src/power_manage_auth_state.cpp
 	src/power_manage_plugin/src/power_manage_auth.cpp
 	src/power_manage_plugin/src/power_manage_keylock.cpp
 	src/power_manage_plugin/src/power_manage_wallpaper.cpp
 	src/power_manage_plugin/src/power_manage_passcode_screen.cpp
 	process_event_server.cpp
 	promoter_util_server.cpp
+	promoter_util_lsdb_keys.cpp
 	shutter_sound_server.cpp
 	src/screenshot/server/screenshot_capture.cpp
 	src/screenshot/server/screenshot_ipc_server.cpp
@@ -530,6 +689,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	shell_util_server.cpp
 	shell_state_watcher.cpp
 	src/theme_plugin/src/theme_plugin.cpp
+	src/theme_plugin/src/theme_lsdb_keys.cpp
 	src/telephony_plugin/src/common/src/tel_mcc_mnc.cpp
 	src/telephony_plugin/src/common/src/tel_string_util.cpp
 	src/telephony_plugin/src/common/src/tel_ini_file_accessor.cpp
@@ -602,6 +762,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/patch_chk_plugin/patch_chk_ui.cpp
 	src/patch_chk_plugin/patch_chk_sysupchk.cpp
 	src/patch_chk_plugin/patch_chk_changeinfo.cpp
+	src/patch_chk_plugin/patch_chk_changeinfo_lsdb_keys.cpp
 	src/patch_chk_plugin/patch_chk_jobs.cpp
 	src/topmenu_plugin/src/topmenu_plugin.cpp
 	src/topmenu_plugin/src/top_window.cpp
@@ -609,6 +770,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/topmenu_plugin/src/whats_new.cpp
 	src/topmenu_plugin/src/topmenu_heap.cpp
 	src/topmenu_plugin/src/topmenu_interface.cpp
+	src/topmenu_plugin/src/topmenu_lsdb_keys.cpp
 	src/topmenu_plugin/src/topmenu_plane.cpp
 	src/topmenu_plugin/src/top_window_base.cpp
 	src/topmenu_plugin/src/app_info_search_job.cpp
@@ -623,12 +785,14 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/topmenu_plugin/src/topmenu_app_error.cpp
 	src/topmenu_plugin/src/topmenu_help.cpp
 	src/topmenu_plugin/src/import_savedata_launcher.cpp
+	src/topmenu_plugin/src/import_savedata_launcher_lsdb_keys.cpp
 	src/topmenu_plugin/src/top_tab_app_data.cpp
 	src/topmenu_plugin/src/chk_ux0_free_space_job.cpp
 	src/topmenu_plugin/src/np_comm_id_search_job.cpp
 	src/topmenu_plugin/src/online_storage_launcher.cpp
 	src/topmenu_plugin/src/topmenu_input_listener.cpp
 	src/topmenu_plugin/src/patch_chk_launcher.cpp
+	src/topmenu_plugin/src/patch_chk_launcher_lsdb_keys.cpp
 	src/topmenu_plugin/src/topmenu_bg_app_ctrl.cpp
 	src/topmenu_plugin/src/psm_update_job.cpp
 	src/topmenu_plugin/src/topmenu_gesture_listener.cpp
@@ -644,7 +808,14 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/dbsetup/dbsetup_common.cpp
 	src/dbsetup/dbrecovery_lib.cpp
 	src/dbsetup/dbrecovery_state.cpp
+	src/dbsetup/dbrecovery_state_lsdb_keys.cpp
+	src/dbsetup/dbrecovery_card_lsdb_keys.cpp
+	src/dbsetup/dbrecovery_overflow_lsdb_keys.cpp
 	src/dbsetup/id_dat_manager.cpp
+	src/dbsetup/id_dat_state_lsdb_keys.cpp
+	src/dbsetup/id_dat_storage_lsdb_keys.cpp
+	src/dbsetup/id_dat_config_lsdb_keys.cpp
+	src/dbsetup/id_dat_account_lsdb_keys.cpp
 	src/dbsetup/id_dat.cpp
 	src/shell_svc/src/shell_svc_activity_client.cpp
 	src/sysupchk_plugin/sysupchk_plugin.cpp
@@ -702,6 +873,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	exclusive_func_location.cpp
 	src/patch_chk_plugin/patch_chk_cache_enqueue.cpp
 	src/np/ipc/npparty/server/np_party_vsh_service.cpp
+	src/np/ipc/npparty/server/np_party_vsh_context.cpp
 	src/np/ipc/npparty/server/np_party_ipc_server.cpp
 	src/np/profile/np_utility_profile.cpp
 	src/nsx/nsx_xml_dom.cpp
@@ -714,6 +886,8 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/import_savedata_plugin/import_savedata_job_manager.cpp
 	src/import_savedata_plugin/import_savedata_dialog.cpp
 	src/import_savedata_plugin/import_savedata_jobs.cpp
+	src/import_savedata_plugin/import_savedata_exec_lsdb_keys.cpp
+	src/import_savedata_plugin/import_savedata_icon_lsdb_keys.cpp
 	src/teleport/teleport_service.cpp
 	src/teleport/teleport_app_helper.cpp
 	src/teleport/teleport_http_server.cpp
@@ -746,6 +920,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	src/np/np_websocket/np_websocket_net.cpp
 	src/np/np_websocket/util/np_websocket_util_stream.cpp
 	src/np/np_ipc2/np_ipc2_server.cpp
+	src/np/np_ipc2/np_ipc2_instance.cpp
 	src/np/np_ipc2/np_ipc2_service_server.cpp
 	src/np/np_ipc2/np_ipc2_ipmi_server.cpp
 	src/np/np_ipc2/np_ipc2_server_blocking.cpp
@@ -780,6 +955,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_nvs_stub.c
 	vshbridge_wrappers.c
+	fios2_kernel_wrappers.c
 )
 target_link_options(vs0_vsh_shell_shell PRIVATE -Wl,--gc-sections)
 target_compile_definitions(vs0_vsh_shell_shell PRIVATE PSP2_STRIP_UNUSED)
@@ -798,6 +974,10 @@ set_source_files_properties(boot.cpp lsdb_start.cpp net.cpp event_server.cpp app
 	exclusive_func_wallpaper_pick.cpp
 	exclusive_func_ime.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28)
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	PROPERTIES COMPILE_DEFINITIONS PAF_PRX_LOADER_KEEP_UNLOAD)
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
+	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/psmkdc")
 # IsMemoryCardChanged (0x81360c58) goes into CheckAndSyncMemoryCard, the larger members stay out of line
 set_source_files_properties(src/dbsetup/id_dat_manager.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28)
@@ -897,6 +1077,7 @@ set_source_files_properties(
 	src/np/ipc/rt_netinfo_udpp2p.cpp
 	src/np/manager/np_manager_core.cpp
 	src/np/np_ipc2/np_ipc2_server.cpp
+	src/np/np_ipc2/np_ipc2_instance.cpp
 	src/np/np_ipc2/np_ipc2_service_server.cpp
 	src/np/np_push_vsh/core/np_push_callout.cpp
 	src/np/np_push_vsh/core/np_push_connection.cpp
@@ -950,6 +1131,7 @@ set_source_files_properties(
 	src/photo_export/photo_export_convert.cpp
 	src/picture_file_creator/picture_encoder.cpp
 	src/picture_file_creator/picture_exif_writer.cpp
+	src/power_manage_plugin/src/power_manage_auth_state.cpp
 	src/power_manage_plugin/src/power_manage_auth.cpp
 	src/power_manage_plugin/src/power_manage_keylock.cpp
 	src/power_manage_plugin/src/power_manage_menu.cpp
@@ -1045,7 +1227,10 @@ set_source_files_properties(
 # Shared stubs/sources whose user-mode import names differ in SceShell
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
-	PROPERTIES COMPILE_DEFINITIONS "sceClibMemcpy=sceClibMemcpy_safe")
+	PROPERTIES COMPILE_DEFINITIONS "UPDATE_MGR_STUB_ALL_CALLS;sceClibMemcpy=sceClibMemcpy_safe")
 set_source_files_properties(
 	src/livespace_db/addcont_emu_util.cpp
 	PROPERTIES COMPILE_DEFINITIONS "sceRegMgrGetKeyIntForUser=sceRegMgrGetKeyInt")
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/game/game_plugin/psp_source.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_STRING_NOINLINE_EQ_CSTR")

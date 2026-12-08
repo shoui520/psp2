@@ -63,6 +63,7 @@ struct IdleTimerTracker {
 class Controller : public BaseObject {
 public:
     static unsigned int calcQueueBytes();
+    static unsigned int calcTotalBytes();
 
     Controller(ObjFactory *factory, int *outErr, unsigned int totalBytes);
     virtual ~Controller();

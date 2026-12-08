@@ -534,7 +534,7 @@ int BgdlHttpDownload::Complete(void)
 	sce_paf_memset(&data, 0, sizeof(data));
 
 	paf::string folder;
-	paf::string unused("");		/* PLACEHOLDER: made and never read */
+	paf::string unused("");		/* made and never read */
 
 	do {
 		BgdlTaskPath path;
@@ -1063,7 +1063,7 @@ int BgdlHttpDownload::download_content(void)
 		return BGDL_ERROR_INVALID_ARGUMENT;
 	}
 
-	string folderName(folder.m_begin);	/* PLACEHOLDER: made and never read */
+	string folderName(folder.m_begin);	/* made and never read */
 
 	if (append) {
 		if (status == 200)
@@ -2115,7 +2115,7 @@ int BgdlHttpDownload::Prepare(void)
 	SceUInt64 current = (SceUInt64)-1;	/* key 208 */
 	string path("");
 	string folderName("");
-	string reserved("");		/* PLACEHOLDER: Sony's never uses it */
+	string reserved("");		/* Sony's never uses it */
 	string user;
 	string password;
 	int kind = 7;			/* key 111 */
@@ -2494,7 +2494,7 @@ int BgdlAppFolder::UnpackFile(bool remove, const char *file, const char *titleId
 bool BgdlHttpDownload::InstallLocal(int *ret)
 {
 	string path("");
-	string reserved("");		/* PLACEHOLDER: Sony's never uses it */
+	string reserved("");		/* Sony's never uses it */
 	string name("");
 	int type = 0;
 	string mimeType("");

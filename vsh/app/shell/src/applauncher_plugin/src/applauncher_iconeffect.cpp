@@ -41,10 +41,10 @@ typedef sce::Vectormath::Simd::Aos::Vector4 Vector4;
 #define ICON_EFFECT_ROT_EPSILON		1.0e-5f
 #define ICON_EFFECT_EPSILON		1.0e-4f
 
-/* PLACEHOLDER: the order the slots' views drop in, in steps of 25 ms (0x81507DEC) */
+/* the order the slots' views drop in, in steps of 25 ms (0x81507DEC) */
 static float s_dropOrder[] = { 6.0f, 1.0f, 7.0f, 5.0f, 0.0f, 2.0f, 8.0f, 4.0f, 3.0f, 9.0f };
 
-/* PLACEHOLDER: the launch effect, while the home has one (0x81544354) */
+/* the launch effect, while the home has one (0x81544354) */
 class ApplauncherLaunchEffect;
 static ApplauncherLaunchEffect *s_launchEffect;
 
@@ -63,19 +63,19 @@ static inline math::v4 iconEffectNormalize3(math::v4 v)
 	return v;
 }
 
-/* PLACEHOLDER: the same, out of line where the wobble calls it (Sony's copy 0x81412B44) */
+/* the same, out of line where the wobble calls it (Sony's copy 0x81412B44) */
 inline __attribute__((noinline)) math::v4 iconEffectUnit3(math::v4 v)
 {
 	return iconEffectNormalize3(v);
 }
 
-/* PLACEHOLDER: the cross product of the xyz, a's w kept (Sony's copy out of line 0x81412BD8) */
+/* the cross product of the xyz, a's w kept (Sony's copy out of line 0x81412BD8) */
 inline __attribute__((noinline)) math::v4 iconEffectCross3(math::v4 a, math::v4 b)
 {
 	return math::v4(Vector4(cross(a.getImpl().getXYZ(), b.getImpl().getXYZ()).get128()));
 }
 
-/* PLACEHOLDER: the identity, out of line where the wobble asks for it (Sony's copy
+/* the identity, out of line where the wobble asks for it (Sony's copy
    0x81412AF0) */
 inline __attribute__((noinline)) math::matrix iconEffectIdentity(void)
 {
@@ -432,7 +432,7 @@ void ApplauncherIconEffect::Reset()
 }
 
 /*
- * PLACEHOLDER: the launch effect: a copy of the tapped icon's widget flies toward the viewer
+ * the launch effect: a copy of the tapped icon's widget flies toward the viewer
  * (state 1), falls back spinning (2), turns to face the LiveArea and sinks into it (3); a
  * launch cancelled sends it back to the icon's place (4) (136 bytes)
  */

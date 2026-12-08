@@ -166,10 +166,8 @@ class LocationSusListener {
 public:
 	virtual void OnResume() {}
 	virtual void OnSuspend() {}
-	virtual ~LocationSusListener() = 0;
+	virtual ~LocationSusListener() {}
 };
-
-inline LocationSusListener::~LocationSusListener() {}
 
 class LocationSusWatcher : public LocationTask {
 public:
@@ -190,6 +188,7 @@ public:
 class LocationScanModeListener {
 public:
 	virtual int OnModeChange(int prevMode, int newMode) = 0;
+	virtual ~LocationScanModeListener() {}
 };
 
 class LocationScanMode {
@@ -589,6 +588,7 @@ class GpsCtrlListener {
 public:
 	virtual void OnStateChanged(int nextState) = 0;
 	virtual void OnGpsEvent(int notifyId, int notifyCount, int notifyArg) = 0;
+	virtual ~GpsCtrlListener() {}
 };
 
 class GpsCtrlState {
@@ -600,8 +600,8 @@ public:
 
 class GpsCtrlEvent {
 public:
-	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm) = 0;
 	virtual ~GpsCtrlEvent() {}
+	virtual int Dispatch(GpsCtrlState *state, GpsCtrlStateMachine *sm) = 0;
 };
 
 class GpsCtrlStateMachine {
@@ -668,6 +668,7 @@ class ProviderGpsEvent;
 class ProviderGpsResetListener {
 public:
 	virtual void OnReset() = 0;
+	virtual ~ProviderGpsResetListener() {}
 };
 
 class ProviderGpsState {
@@ -1315,11 +1316,9 @@ struct LocationQuat {
 
 class HeadingConfigObserver {
 public:
+	virtual ~HeadingConfigObserver() {}
 	virtual void OnHeadingConfigChanged() = 0;
-	virtual ~HeadingConfigObserver() = 0;
 };
-
-inline HeadingConfigObserver::~HeadingConfigObserver() {}
 
 class HeadingPollTask : public LocationTask {
 public:

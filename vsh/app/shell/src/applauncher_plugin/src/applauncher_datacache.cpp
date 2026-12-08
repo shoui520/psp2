@@ -22,7 +22,7 @@ using namespace paf;
 #define APPLAUNCHER_DATA_CACHE_RETRY_COUNT	2
 #define APPLAUNCHER_DATA_CACHE_MAX_SIZE_KB	600
 
-/* PLACEHOLDER: what holds the manager (4 bytes) */
+/* what holds the manager (4 bytes) */
 class ApplauncherDataCache {
 public:
 	ApplauncherDataCache(Plugin *plugin);
@@ -30,7 +30,7 @@ public:
 	cache::CacheManager *m_manager;
 };
 
-/* PLACEHOLDER: the data cache (0x815552C0) */
+/* the data cache (0x815552C0) */
 ApplauncherDataCache *g_applauncherDataCache;
 
 /* (0x810BA444) */

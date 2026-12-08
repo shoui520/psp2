@@ -58,23 +58,15 @@ private:
 	TrophyGrowBuffer m_detail;
 };
 
-class TrophyConfEntry {
+class TrophyConfEntry : public TrophyHeapObject {
 public:
-	static inline __attribute__((always_inline)) void *operator new(size_t size)
-	{
-		return TrophyHeapObject::operator new(size);
-	}
-	static inline __attribute__((always_inline)) void operator delete(void *ptr)
-	{
-		TrophyHeapObject::operator delete(ptr);
-	}
 	inline __attribute__((always_inline)) TrophyConfEntry(TrophyConfData *owner, int trophyId,
 							      int orderIndex)
 		: m_owner(owner), m_trophyId(trophyId), m_grade(0), m_orderIndex(orderIndex),
 		  m_groupId(-2), m_hidden(0), m_platinumId(-1)
 	{
 	}
-	inline __attribute__((always_inline)) ~TrophyConfEntry() {}
+	virtual ~TrophyConfEntry();
 
 	int SetGrade(int grade);
 	int SetGroupId(int groupId);
@@ -110,7 +102,7 @@ public:
 	bool SupportsGroups() const { return (m_featureFlags & 1u) != 0; }
 	uint32_t GetConfVersion() const { return m_confVersion; }
 	uint32_t GetTrophySetVersion() const { return m_trophySetVersion; }
-	const TrophyCommId &GetCommId() const { return m_commId; }
+	const TrophyCommId &GetCommId() const { return m_commIdField.value; }
 	uint32_t GetPlatformMask() const { return m_platformMask; }
 
 	int SetConfVersion(uint32_t version);
@@ -133,15 +125,7 @@ public:
 	int GetGroupTrophyBitset(int groupId, NpTrophyFlagArray *outBits, uint32_t *outCount) const;
 	int CountByGrade(TrophyGradeCounts *outCounts) const;
 	int CountGroupByGrade(int groupId, TrophyGradeCounts *outCounts) const;
-	inline __attribute__((always_inline)) int BuildGradeBitsets(
-		TrophyGradeBitsets *outBitsets) const
-	{
-		GetGradeTrophyBitset(NP_TROPHY_GRADE_PLATINUM, &outBitsets->platinum, NULL);
-		GetGradeTrophyBitset(NP_TROPHY_GRADE_GOLD, &outBitsets->gold, NULL);
-		GetGradeTrophyBitset(NP_TROPHY_GRADE_SILVER, &outBitsets->silver, NULL);
-		GetGradeTrophyBitset(NP_TROPHY_GRADE_BRONZE, &outBitsets->bronze, NULL);
-		return 0;
-	}
+	int BuildGradeBitsets(TrophyGradeBitsets *outBitsets) const;
 	int ExtractTitleDetails(TrophyConfTitleDetails *outDetails) const;
 	int ExtractTrophyDetails(uint32_t trophyId, TrophyConfTrophyDetails *outDetails) const;
 
@@ -150,7 +134,7 @@ public:
 
 private:
 	uint32_t m_confVersion;
-	TrophyCommId m_commId;
+	TrophyConfCommIdField m_commIdField;
 	uint32_t m_trophySetVersion;
 	TrophyGrowBuffer m_titleName;
 	TrophyGrowBuffer m_titleDetail;
@@ -199,12 +183,7 @@ private:
 /* SAX XML parser for TROPCONF.SFM / TROP_XX.SFM (0x812ECBC2..0x812EDAA3) */
 class TrophySfmParser : public TrophyHeapObject, public bXCe::Sax::DocumentHandler {
 public:
-	inline __attribute__((always_inline)) TrophySfmParser()
-		: m_parserInitialized(0), m_savedSlot(-1), m_state(STATE_ROOT), m_lastError(0),
-		  m_trophyOrderCounter(0), m_parseOptions(0), m_confData(NULL),
-		  m_currentTrophy(NULL), m_currentGroup(NULL)
-	{
-	}
+	TrophySfmParser();
 	virtual ~TrophySfmParser();
 
 	int Init(uint32_t parseOptions);

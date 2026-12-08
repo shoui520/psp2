@@ -162,12 +162,6 @@ static void remoteDownloadLoadOrResetStatus(bool resetFile)
 	s_remoteDownloadState = state;
 }
 
-static void remoteDownloadClockRetryAdapter(void *userData)
-{
-	(void)userData;
-	shellRemoteDownloadOnEvent();
-}
-
 /* (vtable 0x8153DBF8, Run 0x81449B40) Background job for remote-download polling */
 class RemoteDownloadLibJob : public paf::job::JobItem {
 public:
@@ -201,7 +195,10 @@ public:
 		}
 
 		paf::rtc::Tick currentTick = 0;
-		if (remoteDownloadGetNetworkTick(&currentTick, remoteDownloadClockRetryAdapter, NULL) < 0) {
+		if (remoteDownloadGetNetworkTick(
+			&currentTick,
+			reinterpret_cast<void (*)(void *)>(shellRemoteDownloadOnEvent),
+			NULL) < 0) {
 			delete s_remoteDownloadState;
 			s_remoteDownloadState = NULL;
 			return 0;

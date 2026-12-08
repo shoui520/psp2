@@ -26,12 +26,6 @@ DataType::DataType(const DataType &other) : m_text(NULL)
 		Set(other.m_text);
 }
 
-DataType::DataType(const char *text) : m_text(NULL)
-{
-	if (text != NULL)
-		Set(text);
-}
-
 DataType::~DataType()
 {
 	if (m_text != NULL) {
@@ -230,14 +224,20 @@ int Connection::Connect(NpPushHandle *cancelHandle, const char *fqdn,
 		return ret;
 	}
 
-	m_recvBuffer = static_cast<char *>(
-		SceNpCommonPs4_AA980113(GetAllocator(), m_recvBufferSize));
+	m_recvBuffer = static_cast<char *>(Alloc(m_recvBufferSize));
 	if (m_recvBuffer == NULL) {
 		npWebSocketDestroy(wsHandle);
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 	}
 
 	m_wsHandle = wsHandle;
+	if (outRespInfo != NULL) {
+		NpPushOnlineIdData parsedIds[4];
+		int parsedCount = 0;
+		ParseOnlineIdHeader("X-NP-ACTIVE-USERS", parsedIds, 4, &parsedCount);
+		if (!outRespInfo->hasRetryInterval)
+			ParseRetryIntervalHeader(&outRespInfo->retryIntervalSec);
+	}
 	return 0;
 }
 
@@ -269,8 +269,7 @@ int Connection::SendPacket(const Packet *packet)
 	if (ret < 0)
 		return ret;
 
-	char *sendBuf = static_cast<char *>(
-		SceNpCommonPs4_AA980113(GetAllocator(), neededSize + 1));
+	char *sendBuf = static_cast<char *>(Alloc(neededSize + 1));
 	if (sendBuf == NULL)
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 
@@ -364,14 +363,12 @@ int Connection::ParseRetryIntervalHeader(SceUInt32 *outIntervalSec)
 /* 0x813B51C6 */
 int Connection::DisconnectWithCancelScope(NpPushHandle *cancelHandle)
 {
-	NpPushScope cancelScope;
-	SceNpCommonPs4_5BBB1ABA(&cancelScope);
-	int ret = SceNpCommonPs4_DDFD56E9(&cancelScope, cancelHandle, 0, 0, 0);
+	ScopedCancel cancelScope(m_wsHandle);
+	int ret = SceNpCommonPs4_DDFD56E9(cancelScope.Get(), cancelHandle, 0, 0, 0);
 	if (ret >= 0) {
 		int closeRet = npWebSocketSendClose(m_wsHandle);
-		ret = SceNpCommonPs4_3D0FA7C9(&cancelScope, closeRet, 0, 0, 0);
+		ret = SceNpCommonPs4_3D0FA7C9(cancelScope.Get(), closeRet, 0, 0, 0);
 	}
-	SceNpCommonPs4_101259AD(&cancelScope);
 	return (ret >= 0) ? 0 : ret;
 }
 
@@ -409,14 +406,14 @@ void RecvPacketQueue::Pop(RefPtr<Packet> *outPacket)
 		return;
 	}
 	*outPacket = m_list.Begin()->value;
-	m_list.Erase(m_list.Begin());
+	m_list.PopFront();
 }
 
 /* 0x813B56E0 */
 void RecvPacketQueue::Clear(void)
 {
 	ScopedLock lock(m_mutex);
-	m_list.Clear();
+	m_list.ClearOutOfLine();
 }
 
 /* 0x813B56FC */

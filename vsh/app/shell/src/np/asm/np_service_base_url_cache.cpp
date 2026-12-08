@@ -5,6 +5,7 @@
  * 3.650.011-CEX: 0x813B976C..0x813B9D03
  */
 #include <stddef.h>
+#include <std/new>
 #include <fw.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
@@ -62,6 +63,8 @@ extern void *SceNpCommonPs4_D154D84F(SceSize size, NpBaseUrlCacheAllocator *allo
 extern NpBaseUrlCacheAllocator *SceNpCommonPs4_31DB2D97(NpBaseUrlCacheAllocator *allocator);
 extern void *SceNpCommonPs4_AA980113(NpBaseUrlCacheAllocator *allocator, SceSize size);
 extern int SceNpCommonPs4_6B428829(NpBaseUrlCacheAllocator *allocator, void *pointer);
+extern int SceNpCommonPs4_7B512A98(void *refCount);
+extern int SceNpCommonPs4_741F88FE(void *refCount);
 extern int SceNpCommonPs4_BB5282C8(void *object);
 extern int SceNpCommonPs4_F50BD96A(int printed);
 extern NpBaseUrlCacheMutex *SceNpCommonPs4_4266D870(NpBaseUrlCacheMutex *mutex);
@@ -83,40 +86,170 @@ extern const char *SceNpCommonPs4_2CE76BE5(const NpPushStringHolder *holder);
 }
 
 namespace sce {
+namespace Np {
+namespace Push {
+class CalloutHandlerBase {
+public:
+	__attribute__((noinline)) CalloutHandlerBase() {}
+	virtual ~CalloutHandlerBase() {}
+	static void operator delete(void *ptr)
+	{
+		if (ptr != NULL)
+			SceNpCommonPs4_BB5282C8(ptr);
+	}
+};
+}
+}
+}
+
+namespace sce {
 namespace np {
 
 struct BaseUrlCacheRecord {
-	BaseUrlCacheRecord *prev;
-	BaseUrlCacheRecord *next;
 	SceUInt64 timestampUsec;
 	char titleId[13];
 	char serviceName[33];
 	char url[129];
 };
 
-class NpServiceBaseUrlCache {
+static __attribute__((noinline)) void DeallocateCacheRecord(BaseUrlCacheRecord *record,
+							    NpBaseUrlCacheAllocator *allocator)
+{
+	SceNpCommonPs4_6B428829(allocator, record);
+}
+
+struct BaseUrlCacheNode {
+	BaseUrlCacheNode *prev;
+	BaseUrlCacheNode *next;
+	BaseUrlCacheRecord *value;
+};
+
+class BaseUrlCacheList {
+public:
+	BaseUrlCacheList() : m_count(0), m_allocator(NULL)
+	{
+		m_sentinel.prev = &m_sentinel;
+		m_sentinel.next = &m_sentinel;
+		m_sentinel.value = NULL;
+	}
+
+	__attribute__((noinline)) ~BaseUrlCacheList()
+	{
+		Clear();
+	}
+
+	void SetAllocator(NpBaseUrlCacheAllocator *allocator)
+	{
+		m_allocator = allocator;
+	}
+
+	BaseUrlCacheNode *Begin(void) const { return m_sentinel.next; }
+	BaseUrlCacheNode *End(void) { return &m_sentinel; }
+	SceUInt32 Size(void) const { return m_count; }
+
+	__attribute__((noinline)) void Clear(void)
+	{
+		BaseUrlCacheNode *cur = m_sentinel.next;
+		while (cur != &m_sentinel) {
+			BaseUrlCacheNode *nextNode = cur->next;
+			if (m_allocator != NULL) {
+				if (cur->value != NULL)
+					DeallocateCacheRecord(cur->value, m_allocator);
+				SceNpCommonPs4_6B428829(m_allocator, cur);
+			}
+			cur = nextNode;
+		}
+		m_sentinel.prev = &m_sentinel;
+		m_sentinel.next = &m_sentinel;
+		m_count = 0;
+	}
+
+	__attribute__((noinline)) int PushFront(BaseUrlCacheRecord *record)
+	{
+		if (m_allocator == NULL)
+			return -1;
+		BaseUrlCacheNode *node = static_cast<BaseUrlCacheNode *>(
+			SceNpCommonPs4_AA980113(m_allocator, sizeof(BaseUrlCacheNode)));
+		if (node == NULL)
+			return -1;
+		node->value = record;
+		node->prev = &m_sentinel;
+		node->next = m_sentinel.next;
+		m_sentinel.next->prev = node;
+		m_sentinel.next = node;
+		m_count++;
+		return 0;
+	}
+
+	__attribute__((noinline)) void PopBack(void)
+	{
+		if (m_count == 0)
+			return;
+		BaseUrlCacheNode *oldest = m_sentinel.prev;
+		oldest->prev->next = &m_sentinel;
+		m_sentinel.prev = oldest->prev;
+		if (m_allocator != NULL) {
+			if (oldest->value != NULL)
+				DeallocateCacheRecord(oldest->value, m_allocator);
+			SceNpCommonPs4_6B428829(m_allocator, oldest);
+		}
+		m_count--;
+	}
+
+	__attribute__((noinline)) BaseUrlCacheNode *Erase(BaseUrlCacheNode *at)
+	{
+		if (at == &m_sentinel) {
+			SceNpCommonPs4_F50BD96A(sceClibPrintf(
+				"Assertion in %s(%s:%d): %s(%s)\n",
+				"erase",
+				"../../../../../app/common/src/np/include/np_common_ps4/npext/list.h",
+				364, "HALT_ASSERT", "at != end()"));
+		}
+		BaseUrlCacheNode *nextNode = at->next;
+		at->prev->next = nextNode;
+		nextNode->prev = at->prev;
+		if (m_allocator != NULL) {
+			if (at->value != NULL)
+				DeallocateCacheRecord(at->value, m_allocator);
+			SceNpCommonPs4_6B428829(m_allocator, at);
+		}
+		m_count--;
+		return nextNode;
+	}
+
+private:
+	BaseUrlCacheNode m_sentinel;
+	SceUInt32 m_count;
+	NpBaseUrlCacheAllocator *m_allocator;
+};
+
+class NpServiceBaseUrlCache : public sce::Np::Push::CalloutHandlerBase {
 public:
 	static int Initialize(NpBaseUrlCacheAllocator *allocator);
 	static void Terminate(void);
 	static NpServiceBaseUrlCache *GetInstance(void);
 
-	explicit NpServiceBaseUrlCache(NpBaseUrlCacheAllocator *allocator);
-	~NpServiceBaseUrlCache();
+	inline __attribute__((always_inline)) explicit NpServiceBaseUrlCache(
+		NpBaseUrlCacheAllocator *allocator)
+		: m_allocator(allocator),
+		  m_capacity(NP_BASE_URL_CACHE_CAPACITY),
+		  m_ttlUsec(NP_BASE_URL_CACHE_TTL_USEC)
+	{
+		m_list.SetAllocator(SceNpCommonPs4_31DB2D97(allocator));
+		SceNpCommonPs4_4266D870(&m_mutex);
+		SceNpCommonPs4_8AA7E995(&m_mutex, "sce::np::NpServiceBaseUrlCache", 0);
+	}
+	virtual ~NpServiceBaseUrlCache();
 
 	int Lookup(const char *titleId, const char *serviceName, NpPushStringHolder *outUrl);
 	int Store(const char *titleId, const char *serviceName, const char *url);
 
 private:
-	void MoveToFront(BaseUrlCacheRecord *record);
-	void EvictOldest(void);
-
 	NpBaseUrlCacheMutex m_mutex;
 	NpBaseUrlCacheAllocator *m_allocator;
 	SceUInt32 m_capacity;
 	SceUInt64 m_ttlUsec;
-	BaseUrlCacheRecord *m_head;
-	BaseUrlCacheRecord *m_tail;
-	SceUInt32 m_count;
+	BaseUrlCacheList m_list;
 };
 
 static NpServiceBaseUrlCache *s_cacheInstance = NULL;
@@ -130,16 +263,7 @@ int NpServiceBaseUrlCache::Initialize(NpBaseUrlCacheAllocator *allocator)
 	if (rawMem == NULL)
 		return allocator->errorCode;
 
-	NpServiceBaseUrlCache *instance = static_cast<NpServiceBaseUrlCache *>(rawMem);
-	instance->m_allocator = allocator;
-	instance->m_capacity = NP_BASE_URL_CACHE_CAPACITY;
-	instance->m_ttlUsec = NP_BASE_URL_CACHE_TTL_USEC;
-	instance->m_head = NULL;
-	instance->m_tail = NULL;
-	instance->m_count = 0;
-	SceNpCommonPs4_4266D870(&instance->m_mutex);
-	SceNpCommonPs4_8AA7E995(&instance->m_mutex, "sce::np::NpServiceBaseUrlCache", 0);
-
+	NpServiceBaseUrlCache *instance = new (rawMem) NpServiceBaseUrlCache(allocator);
 	s_cacheInstance = instance;
 	return 0;
 }
@@ -150,8 +274,7 @@ void NpServiceBaseUrlCache::Terminate(void)
 	if (s_cacheInstance == NULL)
 		return;
 
-	s_cacheInstance->~NpServiceBaseUrlCache();
-	SceNpCommonPs4_BB5282C8(s_cacheInstance);
+	delete s_cacheInstance;
 	s_cacheInstance = NULL;
 }
 
@@ -164,57 +287,9 @@ NpServiceBaseUrlCache *NpServiceBaseUrlCache::GetInstance(void)
 
 NpServiceBaseUrlCache::~NpServiceBaseUrlCache()
 {
-	NpBaseUrlCacheAllocator *pool = SceNpCommonPs4_31DB2D97(m_allocator);
-	BaseUrlCacheRecord *cur = m_head;
-	while (cur != NULL) {
-		BaseUrlCacheRecord *nextRecord = cur->next;
-		SceNpCommonPs4_6B428829(pool, cur);
-		cur = nextRecord;
-	}
-	m_head = NULL;
-	m_tail = NULL;
-	m_count = 0;
+	m_list.Clear();
 	SceNpCommonPs4_63EED478(&m_mutex);
 	SceNpCommonPs4_294F0B1A(&m_mutex);
-}
-
-inline __attribute__((always_inline)) void NpServiceBaseUrlCache::MoveToFront(BaseUrlCacheRecord *record)
-{
-	if (record == m_head)
-		return;
-
-	if (record->prev != NULL)
-		record->prev->next = record->next;
-	if (record->next != NULL)
-		record->next->prev = record->prev;
-	else
-		m_tail = record->prev;
-
-	record->prev = NULL;
-	record->next = m_head;
-	if (m_head != NULL)
-		m_head->prev = record;
-	m_head = record;
-	if (m_tail == NULL)
-		m_tail = record;
-}
-
-inline __attribute__((always_inline)) void NpServiceBaseUrlCache::EvictOldest(void)
-{
-	if (m_tail == NULL)
-		return;
-
-	BaseUrlCacheRecord *oldest = m_tail;
-	m_tail = oldest->prev;
-	if (m_tail != NULL)
-		m_tail->next = NULL;
-	else
-		m_head = NULL;
-
-	NpBaseUrlCacheAllocator *pool = SceNpCommonPs4_31DB2D97(m_allocator);
-	SceNpCommonPs4_6B428829(pool, oldest);
-	if (m_count > 0)
-		m_count--;
 }
 
 /* 0x813B998C */
@@ -229,16 +304,26 @@ int NpServiceBaseUrlCache::Lookup(const char *titleId, const char *serviceName,
 	}
 	SceUInt64 nowUsec = static_cast<SceUInt64>(nowSigned);
 
-	for (BaseUrlCacheRecord *cur = m_head; cur != NULL; cur = cur->next) {
-		if (sceClibStrncmp(cur->titleId, titleId, sizeof(cur->titleId)) == 0 &&
-		    sceClibStrncmp(cur->serviceName, serviceName, sizeof(cur->serviceName)) == 0) {
-			if (cur->timestampUsec <= nowUsec &&
-			    (nowUsec - cur->timestampUsec) <= m_ttlUsec) {
-				SceNpCommonPs4_B0F7DE6E(outUrl, cur->url);
-				MoveToFront(cur);
+	for (BaseUrlCacheNode *cur = m_list.Begin(); cur != m_list.End(); cur = cur->next) {
+		BaseUrlCacheRecord *rec = cur->value;
+		if (sceClibStrncmp(rec->titleId, titleId, sizeof(rec->titleId)) == 0 &&
+		    sceClibStrncmp(rec->serviceName, serviceName, sizeof(rec->serviceName)) == 0) {
+			if (rec->timestampUsec <= nowUsec &&
+			    (nowUsec - rec->timestampUsec) <= m_ttlUsec) {
+				SceNpCommonPs4_B0F7DE6E(outUrl, rec->url);
+				NpBaseUrlCacheAllocator *pool = SceNpCommonPs4_31DB2D97(m_allocator);
+				BaseUrlCacheRecord *copyRec = static_cast<BaseUrlCacheRecord *>(
+					SceNpCommonPs4_AA980113(pool, sizeof(BaseUrlCacheRecord)));
+				if (copyRec != NULL) {
+					sceClibMemcpy_safe(copyRec, rec, sizeof(*copyRec));
+					m_list.PushFront(copyRec);
+					m_list.Erase(cur);
+				}
 				SceNpCommonPs4_6BA5A164(&m_mutex);
 				return 1;
 			}
+			m_list.Erase(cur);
+			break;
 		}
 	}
 
@@ -257,8 +342,8 @@ int NpServiceBaseUrlCache::Store(const char *titleId, const char *serviceName, c
 		return 0;
 	}
 
-	if (m_count >= m_capacity)
-		EvictOldest();
+	if (m_list.Size() >= m_capacity)
+		m_list.PopBack();
 
 	SceInt64 nowSigned = 0;
 	int ret = SceNpCommonPs4_F56B0EAB(&nowSigned);
@@ -281,14 +366,11 @@ int NpServiceBaseUrlCache::Store(const char *titleId, const char *serviceName, c
 	sceClibStrncpy(record->serviceName, serviceName, sizeof(record->serviceName));
 	sceClibStrncpy(record->url, url, sizeof(record->url));
 
-	record->prev = NULL;
-	record->next = m_head;
-	if (m_head != NULL)
-		m_head->prev = record;
-	m_head = record;
-	if (m_tail == NULL)
-		m_tail = record;
-	m_count++;
+	if (m_list.PushFront(record) < 0) {
+		DeallocateCacheRecord(record, pool);
+		SceNpCommonPs4_6BA5A164(&m_mutex);
+		return m_allocator->errorCode;
+	}
 
 	SceNpCommonPs4_6BA5A164(&m_mutex);
 	return 0;

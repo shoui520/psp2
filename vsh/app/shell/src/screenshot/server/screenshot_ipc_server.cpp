@@ -176,7 +176,7 @@ static void onShellAppEvent(int eventCode, const void *data, SceSize size, void 
 }
 
 /* 0x81245092 */
-static inline __attribute__((always_inline)) int createManager(const InitParam *param)
+static __attribute__((noinline)) int createManager(const InitParam *param)
 {
 	if (s_manager != NULL)
 		return kScreenShotErrAlreadyInit;
@@ -192,86 +192,176 @@ static inline __attribute__((always_inline)) int createManager(const InitParam *
 
 /* IPC method handlers (0x8124868C - 0x8124884E) */
 
-static inline __attribute__((always_inline)) int ipcSetParam(IPMI::Session *session, const char *photoTitle,
+static __attribute__((noinline)) int ipcSetParam(IPMI::Session *session, const char *photoTitle,
 		       const char *gameTitle, const char *gameComment,
 		       SceUInt8 legacyLimitMode)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->SetParam(session->getAppId(), photoTitle, gameTitle,
-				   gameComment, legacyLimitMode);
+	return manager->SetParam(session->getAppId(), photoTitle, gameTitle,
+				 gameComment, legacyLimitMode);
 }
 
-static inline __attribute__((always_inline)) int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
+static __attribute__((noinline)) int ipcSendOverlayData(IPMI::Session *session, const void *chunkData,
 			      SceSize chunkSize, SceInt32 chunkIndex)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->ReceiveOverlayData(session->getAppId(), chunkData,
-					     chunkSize, chunkIndex);
+	return manager->ReceiveOverlayData(session->getAppId(), chunkData,
+					   chunkSize, chunkIndex);
 }
 
-static inline __attribute__((always_inline)) int ipcSetOverlayOffset(IPMI::Session *session, SceInt32 offsetX, SceInt32 offsetY)
+static __attribute__((noinline)) int ipcSetOverlayOffset(IPMI::Session *session, SceInt32 offsetX, SceInt32 offsetY)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->SetOverlayOffset(session->getAppId(), offsetX, offsetY);
+	return manager->SetOverlayOffset(session->getAppId(), offsetX, offsetY);
 }
 
-static inline __attribute__((always_inline)) int ipcEnable(IPMI::Session *session)
+static __attribute__((noinline)) int ipcEnable(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->EnableCapture(session->getAppId());
+	return manager->EnableCapture(session->getAppId());
 }
 
-static inline __attribute__((always_inline)) int ipcDisable(IPMI::Session *session)
+static __attribute__((noinline)) int ipcDisable(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->DisableCapture(session->getAppId());
+	return manager->DisableCapture(session->getAppId());
 }
 
-static inline __attribute__((always_inline)) int ipcEnableOverlay(IPMI::Session *session)
+static __attribute__((noinline)) int ipcEnableOverlay(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->EnableOverlay(session->getAppId());
+	return manager->EnableOverlay(session->getAppId());
 }
 
-static inline __attribute__((always_inline)) int ipcDisableOverlay(IPMI::Session *session)
+static __attribute__((noinline)) int ipcDisableOverlay(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->DisableOverlay(session->getAppId());
+	return manager->DisableOverlay(session->getAppId());
 }
 
-static inline __attribute__((always_inline)) int ipcEnableNotification(IPMI::Session *session)
+static __attribute__((noinline)) int ipcEnableNotification(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->EnableNotification(session->getAppId());
+	return manager->EnableNotification(session->getAppId());
 }
 
-static inline __attribute__((always_inline)) int ipcDisableNotification(IPMI::Session *session)
+static __attribute__((noinline)) int ipcDisableNotification(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->DisableNotification(session->getAppId());
+	return manager->DisableNotification(session->getAppId());
 }
 
-static inline __attribute__((always_inline)) int ipcStartCapture(IPMI::Session *session, SceUInt32 requestId, SceUInt32 mode)
+static __attribute__((noinline)) int ipcStartCapture(IPMI::Session *session, SceUInt32 requestId, SceUInt32 mode)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->RequestIpcCapture(session, requestId, mode);
+	return manager->RequestIpcCapture(session, requestId, mode);
 }
 
-static inline __attribute__((always_inline)) int ipcCancelCapture(IPMI::Session *session)
+static __attribute__((noinline)) int ipcCancelCapture(IPMI::Session *session)
 {
-	if (s_manager == NULL)
+	ScreenShotManager *manager = getManager();
+	if (manager == NULL)
 		return SCE_SCREENSHOT_ERROR_INTERNAL;
-	return s_manager->CancelIpcCapture(session->getAppId());
+	return manager->CancelIpcCapture(session->getAppId());
+}
+
+static __attribute__((noinline)) int dispatchSyncMethod(IPMI::Session *session, SceUInt32 methodId,
+							const IPMI::DataInfo *inList,
+							SceUInt32 inCount,
+							IPMI::BufferInfo *outList,
+							SceUInt32 outCount)
+{
+	(void)inCount;
+	int result = kIpmiErrUnsupported;
+
+	switch (methodId) {
+	case SCREENSHOT_METHOD_SET_PARAM:
+		result = ipcSetParam(
+			session,
+			static_cast<const char *>(inList[1].pData),
+			static_cast<const char *>(inList[2].pData),
+			static_cast<const char *>(inList[3].pData),
+			*static_cast<const SceUInt8 *>(inList[0].pData));
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case SCREENSHOT_METHOD_SEND_OVERLAY_DATA: {
+		const OverlayChunkHeader *hdr =
+			static_cast<const OverlayChunkHeader *>(inList[0].pData);
+		result = ipcSendOverlayData(session, inList[1].pData, hdr->size, hdr->index);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+	}
+
+	case SCREENSHOT_METHOD_SET_OVERLAY_OFFSET: {
+		const OverlayOffsetParam *offset =
+			static_cast<const OverlayOffsetParam *>(inList[0].pData);
+		result = ipcSetOverlayOffset(session, offset->offsetX, offset->offsetY);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+	}
+
+	case SCREENSHOT_METHOD_ENABLE:
+		result = ipcEnable(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case SCREENSHOT_METHOD_DISABLE:
+		result = ipcDisable(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case 0x34560005U:
+		result = ipcEnableOverlay(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case 0x34560006U:
+		result = ipcDisableOverlay(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case SCREENSHOT_METHOD_ENABLE_NOTIFICATION:
+		result = ipcEnableNotification(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case SCREENSHOT_METHOD_DISABLE_NOTIFICATION:
+		result = ipcDisableNotification(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	case SCREENSHOT_METHOD_CANCEL_CAPTURE:
+		result = ipcCancelCapture(session);
+		return session->respondToSyncMethodRequest(result, outList, outCount);
+
+	default:
+		return result;
+	}
+}
+
+static __attribute__((noinline)) int dispatchAsyncMethod(IPMI::Session *session, SceUInt32 requestId,
+							 SceUInt32 methodId,
+							 const IPMI::DataInfo *inList,
+							 SceUInt32 inCount)
+{
+	(void)inCount;
+	if (methodId == SCREENSHOT_METHOD_START_CAPTURE) {
+		SceUInt32 mode = *static_cast<const SceUInt32 *>(inList[0].pData);
+		return ipcStartCapture(session, requestId, mode);
+	}
+	return kIpmiErrUnsupported;
 }
 
 } /* anonymous namespace */
@@ -525,17 +615,7 @@ int ScreenShotManager::StartCapture(CaptureCompleteFn callback, void *userData)
 		return kScreenShotErrAlreadyInit;
 	}
 
-	bool bypassDisable = false;
-	if (m_allowAlways) {
-		int debugScreenshot = 0;
-		if (sceRegMgrGetKeyInt("/CONFIG/PHOTO", "debug_screenshot", &debugScreenshot) == 0 &&
-		    debugScreenshot == 1) {
-			bypassDisable = true;
-		}
-	}
-
-	if (!bypassDisable &&
-	    ((ipcMode == 0 && !entry->captureEnabled) || !m_shellEntry.captureEnabled)) {
+	if (!IsCaptureAllowed(entry, ipcMode != 0)) {
 		ResetPendingIpcCapture(SCE_SCREENSHOT_ERROR_SCREENSHOT_DISABLED);
 		return kScreenShotErrDisabled;
 	}
@@ -1021,79 +1101,48 @@ int ScreenShotIpcServer::SendCaptureResponse(IPMI::Session *session, SceUInt32 r
 		SCREENSHOT_METHOD_GET_CAPTURE_RESULT, requestId, result, &outInfo, 1);
 }
 
+/* 0x81245494 (TOOL: 0x81238F3C) */
+#if defined(FW_TYPE_CEX) && FW_TYPE_CEX
+inline __attribute__((always_inline))
+#else
+__attribute__((noinline))
+#endif
+bool ScreenShotManager::IsCaptureAllowed(const AppEntry *entry, bool forceBypass)
+{
+	if (m_allowAlways) {
+		int debugScreenshot = 0;
+		if (sceRegMgrGetKeyInt("/CONFIG/PHOTO", "debug_screenshot", &debugScreenshot) == 0 &&
+		    debugScreenshot == 1) {
+			return true;
+		}
+	}
+
+	if (!forceBypass && !entry->captureEnabled)
+		return false;
+
+	SceInt32 activeAppId = sceAppMgrGetAppIdByAppId(-3);
+	if (activeAppId == -1)
+		return false;
+
+	SceAppMgrAppStatus status;
+	sce_paf_memset(&status, 0, sizeof(status));
+	if (sceAppMgrGetStatusByAppId(activeAppId, &status) != 0 || status.appId == -1) {
+		if (entry->appId != activeAppId)
+			return false;
+	} else {
+		if (entry->appId != status.appId)
+			return false;
+	}
+
+	return m_shellEntry.captureEnabled;
+}
+
 /* 0x81248574 -> 0x812488B8 */
 void ScreenShotIpcServer::onSyncMethodDispatch(IPMI::Session *session, SceUInt32 methodId,
 					       const IPMI::DataInfo *inList, SceUInt32 inCount,
 					       IPMI::BufferInfo *outList, SceUInt32 outCount)
 {
-	(void)inCount;
-	int result = kIpmiErrUnsupported;
-
-	switch (methodId) {
-	case SCREENSHOT_METHOD_SET_PARAM:
-		result = ipcSetParam(
-			session,
-			static_cast<const char *>(inList[1].pData),
-			static_cast<const char *>(inList[2].pData),
-			static_cast<const char *>(inList[3].pData),
-			*static_cast<const SceUInt8 *>(inList[0].pData));
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case SCREENSHOT_METHOD_SEND_OVERLAY_DATA: {
-		const OverlayChunkHeader *hdr =
-			static_cast<const OverlayChunkHeader *>(inList[0].pData);
-		result = ipcSendOverlayData(session, inList[1].pData, hdr->size, hdr->index);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-	}
-
-	case SCREENSHOT_METHOD_SET_OVERLAY_OFFSET: {
-		const OverlayOffsetParam *offset =
-			static_cast<const OverlayOffsetParam *>(inList[0].pData);
-		result = ipcSetOverlayOffset(session, offset->offsetX, offset->offsetY);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-	}
-
-	case SCREENSHOT_METHOD_ENABLE:
-		result = ipcEnable(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case SCREENSHOT_METHOD_DISABLE:
-		result = ipcDisable(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case 0x34560005U:
-		result = ipcEnableOverlay(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case 0x34560006U:
-		result = ipcDisableOverlay(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case SCREENSHOT_METHOD_ENABLE_NOTIFICATION:
-		result = ipcEnableNotification(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case SCREENSHOT_METHOD_DISABLE_NOTIFICATION:
-		result = ipcDisableNotification(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	case SCREENSHOT_METHOD_CANCEL_CAPTURE:
-		result = ipcCancelCapture(session);
-		session->respondToSyncMethodRequest(result, outList, outCount);
-		break;
-
-	default:
-		break;
-	}
+	dispatchSyncMethod(session, methodId, inList, inCount, outList, outCount);
 }
 
 /* 0x81248592 -> 0x812489F0 */
@@ -1101,11 +1150,7 @@ void ScreenShotIpcServer::onAsyncMethodDispatch(IPMI::Session *session, SceUInt3
 						SceUInt32 methodId, const IPMI::DataInfo *inList,
 						SceUInt32 inCount)
 {
-	(void)inCount;
-	if (methodId == SCREENSHOT_METHOD_START_CAPTURE) {
-		SceUInt32 mode = *static_cast<const SceUInt32 *>(inList[0].pData);
-		ipcStartCapture(session, requestId, mode);
-	}
+	dispatchAsyncMethod(session, requestId, methodId, inList, inCount);
 }
 
 /* 0x812485AC */

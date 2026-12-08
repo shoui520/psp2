@@ -54,7 +54,7 @@ static const CommonGuiDialogPage s_aboutPage = {
 	{ 0x3A918C2C, 0x438C7285, 0x89A2810A }
 };
 
-/* PLACEHOLDER: what the module's function gives: its image (a file's bytes) and its text */
+/* what the module's function gives: its image (a file's bytes) and its text */
 struct ApplauncherGameRightInfo {
 	void *image;
 	SceSize imageSize;
@@ -62,13 +62,13 @@ struct ApplauncherGameRightInfo {
 	SceUInt32 reserved[2];
 };
 
-/* PLACEHOLDER: the module's functions, the first giving its image and text */
+/* the module's functions, the first giving its image and text */
 struct ApplauncherGameRightFuncs {
 	int (*getInfo)(ApplauncherGameRightInfo *info);
 };
 
 /*
- * PLACEHOLDER: what the module is started with (a pointer to heap..., as its argument) and
+ * what the module is started with (a pointer to heap..., as its argument) and
  * fills: the heap and its functions the module allocates with, and its own functions. The module
  * and the heap are let go of in a job once its image and text are shown.
  */
@@ -85,7 +85,7 @@ struct ApplauncherGameRight {
 
 typedef char ApplauncherGameRightSize[sizeof(ApplauncherGameRight) == 92 ? 1 : -1];
 
-/* PLACEHOLDER: an "AboutThisGame" job: a function run on the queue and one called when done,
+/* an "AboutThisGame" job: a function run on the queue and one called when done,
    both with the argument (its code folds with ApplauncherChangeLogJob's; its vtable is its own) */
 class ApplauncherAboutThisGameJob : public job::JobItem {
 public:
@@ -123,7 +123,7 @@ public:
 	void *m_arg;
 };
 
-/* PLACEHOLDER: an icon's "about this game" in its dialog */
+/* an icon's "about this game" in its dialog */
 class ApplauncherAboutThisGame {
 public:
 	ApplauncherAboutThisGame(const common::SharedPtr<ApplauncherIcon> &icon);
@@ -145,7 +145,7 @@ public:
 
 typedef char ApplauncherAboutThisGameSize[sizeof(ApplauncherAboutThisGame) == 60 ? 1 : -1];
 
-/* PLACEHOLDER: the "about this game" open (0x81544350) */
+/* the "about this game" open (0x81544350) */
 ApplauncherAboutThisGame *g_applauncherAboutThisGame;
 
 static int applauncherAboutThisGameLoad(ApplauncherAboutThisGameJob *job, void *arg);
@@ -498,7 +498,7 @@ static int applauncherAboutThisGameStartRight(ApplauncherAboutThisGameJob *job, 
 	return modid;
 }
 
-/* PLACEHOLDER: a UTF-8 string as UTF-16 (inline in its caller) */
+/* a UTF-8 string as UTF-16 (inline in its caller) */
 static inline wstring applauncherAboutThisGameToWide(const string &src)
 {
 	wstring dst;

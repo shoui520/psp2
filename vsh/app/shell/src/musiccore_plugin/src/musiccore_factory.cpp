@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "musiccore_controller.h"
+#include "musiccore_media_list.h"
 #include "musiccore_player_base.h"
 #include "musiccore_sync.h"
 
@@ -41,6 +42,10 @@ public:
     PlayerPool(void *factory, char playerKind, unsigned char count, int capacity,
                unsigned int totalBytes, unsigned int headerSize);
     virtual ~PlayerPool();
+    virtual unsigned int getRequiredSize() const
+    {
+        return calcSize(m_playerKind, m_playerCount, m_capacity) + 24u;
+    }
 
     void *getPlayer(unsigned char index);
 
@@ -132,6 +137,10 @@ public:
     ObjFactory(int numMusic, int numPlaylist, int numStream,
                unsigned int totalBytes, unsigned int headerSize);
     virtual ~ObjFactory();
+    virtual unsigned int getRequiredSize(int numMusic, int numPlaylist, int numStream) const
+    {
+        return calcPayloadSize(numMusic, numPlaylist, numStream) + 24u;
+    }
 
     int createController(void **outCtrl);
     int destroyController(BaseObject *ctrl);
@@ -149,7 +158,7 @@ private:
 
 unsigned int ObjFactory::calcPayloadSize(int numMusic, int numPlaylist, int numStream)
 {
-    unsigned int ctrlPoolSz = CacheBufferPool::calcPoolTotalSize(sizeof(Controller) + Controller::calcQueueBytes(), 1);
+    unsigned int ctrlPoolSz = CacheBufferPool::calcPoolTotalSize(Controller::calcTotalBytes(), 1);
     unsigned int musicSz = PlayerPool::calcSize(0, (unsigned char)numMusic, 1);
     unsigned int playlistSz = PlayerPool::calcSize(1, (unsigned char)numPlaylist, 10000);
     unsigned int streamSz = PlayerPool::calcSize(2, (unsigned char)numStream, 1);
@@ -180,7 +189,7 @@ ObjFactory::ObjFactory(int numMusic, int numPlaylist, int numStream,
 
     char *cursor = (char *)this + offset;
 
-    unsigned int ctrlElemSz = sizeof(Controller) + Controller::calcQueueBytes();
+    unsigned int ctrlElemSz = Controller::calcTotalBytes();
     unsigned int ctrlPoolSz = CacheBufferPool::calcPoolTotalSize(ctrlElemSz, 1);
     if (offset + ctrlPoolSz > totalBytes)
         return;
@@ -293,10 +302,10 @@ int ObjFactory::createWorkBuf(void **outBuf)
     if (slot == NULL)
         return MUSICCORE_ERR_NO_MEMORY;
 
-    (void)m_workBufPool->getBlockPayloadSize();
-    BaseObject *buf = new (slot) WorkBufferObject(4192);
-    *outBuf = buf;
-    if (buf == NULL) {
+    unsigned int payloadSize = m_workBufPool->getBlockPayloadSize();
+    MediaEntryPool *pool = new (slot) MediaEntryPool(4192, payloadSize);
+    *outBuf = pool;
+    if (pool == NULL) {
         m_workBufPool->releaseBuffer(slot);
         return MUSICCORE_ERR_FAILED;
     }

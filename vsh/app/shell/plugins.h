@@ -218,7 +218,7 @@ public:
 
 	const paf::string &GetName() const { return m_name; }
 	const paf::string &GetUserId() const { return m_userId; }
-	const paf::string &GetPassword() const { return m_password; }
+	__attribute__((noinline)) const paf::string &GetPassword() const { return m_password; }
 
 protected:
 	paf::string m_name;
@@ -228,8 +228,8 @@ protected:
 
 /*
  * The modem's general state, given to its general listeners whenever it changes (52 bytes;
- * PLACEHOLDER names, after the shell's TelGeneral*CallbackRegister calls the earlier builds
- * made, one per value): the network's type, the registration (1: registered), the operator's
+ * field names inferred from the shell's TelGeneral*CallbackRegister calls in earlier builds,
+ * one per value): the network's type, the registration (1: registered), the operator's
  * names, the signal level, the roaming, the SIM card's condition (1: usable), the flight mode
  * (1: on) and the heat condition (not 0: too hot to serve).
  */

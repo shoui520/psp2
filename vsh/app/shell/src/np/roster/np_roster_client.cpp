@@ -675,12 +675,9 @@ int npRosterTerm(void)
 	return 0;
 }
 
-/* 0x81308442 -> 0x81308C7A */
-int npRosterCreateRequest(void)
+/* 0x81308C7A (CEX) / 0x812FADF6 (TOOL) */
+static __attribute__((noinline)) int npRosterCreateRequestImpl(void)
 {
-	if (s_rosterInitialized == 0)
-		return NP_ROSTER_ERROR_NOT_INITIALIZED;
-
 	if (sceKernelLockLwMutex(&s_contextMutex, 1, NULL) < 0)
 		return NP_ROSTER_ERROR_INTERNAL_FAIL;
 
@@ -712,6 +709,14 @@ int npRosterCreateRequest(void)
 	return ret;
 }
 
+/* 0x81308442 (CEX) / 0x812FA5BE (TOOL) */
+int npRosterCreateRequest(void)
+{
+	if (s_rosterInitialized == 0)
+		return NP_ROSTER_ERROR_NOT_INITIALIZED;
+	return npRosterCreateRequestImpl();
+}
+
 /* 0x81308460 -> 0x81308D18 */
 int npRosterDestroyRequest(int reqId)
 {
@@ -730,11 +735,9 @@ int npRosterDestroyRequest(int reqId)
 	return 0;
 }
 
-/* 0x8130847E -> 0x81308DCE */
-int npRosterAbortRequest(int reqId)
+/* 0x81308DCE (CEX) / 0x812FAF4A (TOOL) */
+static __attribute__((noinline)) int npRosterAbortRequestImpl(int reqId)
 {
-	if (s_rosterInitialized == 0)
-		return NP_ROSTER_ERROR_NOT_INITIALIZED;
 	if (reqId < 0 || static_cast<SceUInt32>(reqId) >= kRosterMaxContexts)
 		return NP_ROSTER_ERROR_INVALID_ID;
 
@@ -763,6 +766,14 @@ int npRosterAbortRequest(int reqId)
 
 	releaseContextRef(ctx);
 	return ret;
+}
+
+/* 0x8130847E (CEX) / 0x812FA5FA (TOOL) */
+int npRosterAbortRequest(int reqId)
+{
+	if (s_rosterInitialized == 0)
+		return NP_ROSTER_ERROR_NOT_INITIALIZED;
+	return npRosterAbortRequestImpl(reqId);
 }
 
 /* 0x8130849C */

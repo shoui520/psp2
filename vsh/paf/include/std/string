@@ -1107,7 +1107,11 @@ inline bool operator==(const string &left, const string &right)
 	return *left.c_str() == *right.c_str() && sce_paf_strcmp(left.c_str(), right.c_str()) == 0;
 }
 
+#ifdef PAF_STRING_NOINLINE_EQ_CSTR
+inline __attribute__((noinline)) bool operator==(const string &left, const char *right)
+#else
 inline bool operator==(const string &left, const char *right)
+#endif
 {
 	return *left.c_str() == *right && sce_paf_strcmp(left.c_str(), right) == 0;
 }
@@ -1160,5 +1164,91 @@ PAF_LIST_INLINE_DTOR(string)
 #ifdef PAF_STD_VECTOR
 PAF_VECTOR_NOINLINE_ASSIGN(wstring)
 #endif
+
+/* basic_string<Elem>::assign(const _Myt &) / assign(const _Myt &, pos, len) out of line
+   for TUs where SNC inlines them but Sony emitted an out-of-line COMDAT. */
+#ifdef PAF_BUILD_2014
+#define PAF_STRING_ASSIGN_BODY(Elem) \
+			ptr = dst; \
+			count = src.count; \
+			char_traits<Elem>::copy(dst, src.ptr, src.count + 1);
+#define PAF_STRING_ASSIGN_SUBSTR_CHECK(pos, src)
+#define PAF_STRING_ASSIGN_SUBSTR_BODY(Elem) \
+			ptr = dst; \
+			count = size; \
+			char_traits<Elem>::copy(dst, src.ptr + pos, size); \
+			ptr[size] = 0;
+#else
+#define PAF_STRING_ASSIGN_BODY(Elem) \
+			if (dst != NULL) { \
+				ptr = dst; \
+				count = src.count; \
+				char_traits<Elem>::copy(dst, src.ptr, src.count + 1); \
+			} else { \
+				alloc.report_failure(); \
+				ptr = &empty_string; \
+				count = 0; \
+			}
+#define PAF_STRING_ASSIGN_SUBSTR_CHECK(pos, src) \
+		if ((pos) > (src).count) \
+			ScePafStdc_D608246A();
+#define PAF_STRING_ASSIGN_SUBSTR_BODY(Elem) \
+			if (dst != NULL) { \
+				ptr = dst; \
+				count = size; \
+				char_traits<Elem>::copy(dst, src.ptr + pos, size); \
+				ptr[size] = 0; \
+			} else { \
+				alloc.report_failure(); \
+				count = 0; \
+				ptr = &empty_string; \
+			}
+#endif
+
+#define PAF_STRING_NOINLINE_ASSIGN(Elem) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) basic_string<Elem> & \
+	basic_string<Elem>::assign(const basic_string<Elem> &src) \
+	{ \
+		if (&src != this) { \
+			if (ptr != &empty_string) \
+				alloc.deallocate(ptr, count + 1); \
+			if (src.count != 0) { \
+				Elem *dst = alloc.allocate(src.count + 1); \
+				PAF_STRING_ASSIGN_BODY(Elem) \
+			} else { \
+				ptr = &empty_string; \
+				count = 0; \
+			} \
+		} \
+		return *this; \
+	} \
+	}
+
+#define PAF_STRING_NOINLINE_ASSIGN_SUBSTR(Elem) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) basic_string<Elem> & \
+	basic_string<Elem>::assign(const basic_string<Elem> &src, size_type pos, size_type len) \
+	{ \
+		size_type size = 0; \
+		PAF_STRING_ASSIGN_SUBSTR_CHECK(pos, src) \
+		if (pos < src.count) { \
+			size_type left = src.count - pos; \
+			if (left < len) \
+				len = left; \
+			size = len; \
+		} \
+		if (ptr != &empty_string) \
+			alloc.deallocate(ptr, count + 1); \
+		if (size != 0) { \
+			Elem *dst = alloc.allocate(size + 1); \
+			PAF_STRING_ASSIGN_SUBSTR_BODY(Elem) \
+		} else { \
+			count = 0; \
+			ptr = &empty_string; \
+		} \
+		return *this; \
+	} \
+	}
 
 #endif

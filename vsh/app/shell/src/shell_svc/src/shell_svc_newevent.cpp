@@ -13,6 +13,8 @@
 
 #include "shell_svc_newevent.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(NewEventDeleteKey, paf::allocator<NewEventDeleteKey>)
+
 static paf::job::JobQueue *shellSvcNewEventJobQueue()
 {
 	return paf::job::JobQueue::default_queue;

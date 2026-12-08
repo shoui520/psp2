@@ -100,6 +100,35 @@ public:
 	virtual bool IsValid() const { return true; }
 };
 
+/* Vector-backed TelObject list container */
+template <typename T>
+class TelObjectList : public TelObject {
+public:
+	TelObjectList() : m_items() {}
+	explicit TelObjectList(const paf::vector<T> &items) : m_items(items) {}
+	virtual ~TelObjectList() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelObjectList<T>(*this)));
+	}
+	virtual bool IsValid() const
+	{
+		for (SceSize i = 0; i < m_items.size(); ++i) {
+			const T *item = &m_items[i];
+			if (!item->IsValid())
+				return false;
+		}
+		return true;
+	}
+
+	const paf::vector<T> &GetItems() const { return m_items; }
+	paf::vector<T> &GetItems() { return m_items; }
+
+private:
+	paf::vector<T> m_items;
+};
+
 /* Event payload passed through TelObservable and TelMessageThread (0x813DD648) */
 class TelEventInfo : public TelObject {
 public:
@@ -114,8 +143,9 @@ public:
 
 	int GetEventId() const { return m_eventId; }
 	int GetEventArg() const { return m_eventArg; }
+	void SetEventArg(int arg);
 	int GetEventResult() const { return m_eventResult; }
-	void SetEventResult(int result) { m_eventResult = result; }
+	void SetEventResult(int result);
 	void SetTimerHandle(SceUID timerId) { m_timerHandle = timerId; }
 	SceUID GetTimerHandle() const { return m_timerHandle; }
 	void SetCategory(int category) { m_timerHandle = (SceUID)category; }
@@ -137,10 +167,31 @@ public:
 
 inline TelObserver::~TelObserver() {}
 
-/* Thread-safe observable base class */
-class TelObservable {
+/* Pure abstract base interface for observable telephony subjects (vtable 0x81525000) */
+class TelObservableInterface {
 public:
-	TelObservable(const char *mutexName);
+	virtual ~TelObservableInterface() = 0;
+	virtual void AddObserver(TelObserver *observer) = 0;
+	virtual void RemoveObserver(TelObserver *observer) = 0;
+	virtual void NotifyObservers(const TelEventInfo &event) = 0;
+};
+
+inline TelObservableInterface::~TelObservableInterface() {}
+
+/* Thread-safe observable base class */
+#ifdef TEL_NETCTL_INLINE_OBSERVER_VEC_DTOR
+} /* namespace telephony */
+PAF_VECTOR_INLINE_DTOR(telephony::TelObserver *)
+namespace telephony {
+#endif
+class TelObservable : public TelObservableInterface {
+public:
+	TelObservable();
+	inline __attribute__((always_inline)) TelObservable(const char *mutexName)
+		: m_observerMutex(mutexName, 0), m_notifying(false)
+	{
+		m_observers.reserve(16);
+	}
 	virtual ~TelObservable() {}
 	virtual void AddObserver(TelObserver *observer);
 	virtual void RemoveObserver(TelObserver *observer);
@@ -150,6 +201,17 @@ protected:
 	paf::vector<TelObserver *> m_observers;
 	paf::thread::RMutex m_observerMutex;
 	bool m_notifying;
+};
+
+/* Thread-safe observable base for SMS mediator (vtable 0x815254E4) */
+class TelSmsObservable : public TelObservable {
+public:
+	inline TelSmsObservable() : TelObservable("SceTelCmnObservable") {}
+	__attribute__((noinline)) explicit TelSmsObservable(const char *mutexName)
+		: TelObservable(mutexName)
+	{
+	}
+	virtual ~TelSmsObservable() {}
 };
 
 /* Attribute value types and descriptor table entries */
@@ -235,6 +297,7 @@ struct TelAttributeValue {
 /* Abstract backend store for TelAttributeManager */
 class TelAttributeStore {
 public:
+	TelAttributeStore();
 	virtual ~TelAttributeStore() = 0;
 	virtual TelephonyResult Initialize() { return TelephonyResult(TEL_OK); }
 	virtual TelephonyResult Terminate() { return TelephonyResult(TEL_OK); }
@@ -579,13 +642,11 @@ private:
 /* Message-queue receiver interface for TelMessageThread */
 class TelMessageReceiver {
 public:
-	virtual ~TelMessageReceiver() = 0;
-	virtual void OnReceiveMessage(const TelEventInfo &event) = 0;
+	virtual ~TelMessageReceiver() {}
+	virtual void OnHandleEvent(const TelEventInfo &event) = 0;
 	virtual TelephonyResult PostMessage(const TelEventInfo &event) = 0;
 	virtual TelephonyResult PostUrgentMessage(const TelEventInfo &event) = 0;
 };
-
-inline TelMessageReceiver::~TelMessageReceiver() {}
 
 /* Event-driven worker thread (0x813DF9B8..0x813DFDF7) */
 class TelMessageThread : public TelThread, public TelMessageReceiver {
@@ -599,7 +660,6 @@ public:
 	virtual TelephonyResult DispatchEvent(const TelEventInfo &event);
 	virtual TelephonyResult PostMessage(const TelEventInfo &event);
 	virtual TelephonyResult PostUrgentMessage(const TelEventInfo &event);
-	virtual void OnReceiveMessage(const TelEventInfo &event) { (void)event; }
 	virtual void OnHandleEvent(const TelEventInfo &event) { (void)event; }
 	virtual void OnStart() {}
 	virtual void OnStop();
@@ -675,9 +735,7 @@ private:
 class TelCallEndReasonInfo {
 public:
 	TelCallEndReasonInfo();
-	inline __attribute__((always_inline)) TelCallEndReasonInfo(int callEndType, const paf::vector<int> &reasonCodes)
-		: m_callEndType(callEndType), m_reasonCodes(reasonCodes)
-	{}
+	TelCallEndReasonInfo(int callEndType, const paf::vector<int> &reasonCodes);
 	virtual ~TelCallEndReasonInfo();
 	virtual bool IsValid() const;
 
@@ -765,9 +823,26 @@ private:
 	bool m_autoSelectable;
 };
 
-class TelApnInfoList {
+} /* namespace telephony */
+PAF_VECTOR_INLINE_DTOR(telephony::TelOperatorApnInfo)
+namespace telephony {
+
+class TelApnInfoList : public TelObject {
 public:
 	virtual ~TelApnInfoList() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelApnInfoList(*this)));
+	}
+	virtual bool IsValid() const
+	{
+		for (SceSize i = 0; i < m_entries.size(); ++i) {
+			if (!m_entries[i].IsValid())
+				return false;
+		}
+		return true;
+	}
 
 	paf::vector<TelOperatorApnInfo> &GetEntries() { return m_entries; }
 	const paf::vector<TelOperatorApnInfo> &GetEntries() const { return m_entries; }
@@ -830,12 +905,13 @@ public:
 	TelephonyResult GetPlmn(TelephonyPlmn *outPlmn) const;
 	TelephonyResult SetOperatorNameUtf8(const paf::string &nameUtf8);
 	TelephonyResult SetOperatorName(const paf::wstring &name);
+	TelephonyResult GetOperatorName(paf::wstring *outName) const;
 	TelephonyResult SetStatus(int status);
 	TelephonyResult SetAccessTech(int accessTech);
 	TelephonyResult SetRoamingState(int roamingState);
 	TelephonyResult SetSignalQuality(int quality);
 	TelephonyResult SetRadioCapability(int capability);
-	int GetRadioCapability() const { return m_radioCapability; }
+	int GetRadioCapability() const;
 
 	void PackToRaw(TelNetScanRawRecord *outRaw) const;
 	void UnpackFromRaw(const TelNetScanRawRecord *raw);
@@ -861,12 +937,7 @@ public:
 	TelephonyResult GetMappedNetworkType(int *outType) const;
 	TelephonyResult SetRegistrationState(int regState);
 	TelephonyResult SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc);
-	inline __attribute__((always_inline)) TelephonyResult GetPlmn(TelephonyPlmn *outPlmn) const
-	{
-		outPlmn->SetMccMnc(m_mcc, m_mnc);
-		outPlmn->SetName(m_operatorName);
-		return TelephonyResult(TEL_OK);
-	}
+	TelephonyResult GetPlmn(TelephonyPlmn *outPlmn) const;
 	TelephonyResult SetSignalRssi(int rssi);
 	TelephonyResult GetSignalRssi(int *outRssi) const;
 	TelephonyResult SetSignalLevel(int level);
@@ -920,7 +991,7 @@ public:
 	void SetApnCredentials(const paf::string &apn, const paf::string &userId,
 			       const paf::string &password);
 	void GetApnCredentials(TelephonyOperator *outOp) const;
-	void SetBillingPlan(int billingPlan) { m_billingPlan = billingPlan; }
+	void SetBillingPlan(const int &billingPlan);
 	const int &GetBillingPlan() const { return m_billingPlan; }
 
 private:
@@ -937,15 +1008,15 @@ public:
 	virtual bool IsValid() const { return true; }
 
 	void SetPlmn(const TelephonyPlmn &plmn);
-	void SetOperatorName(const paf::string &name) { m_operatorName = name; }
-	void SetRegistrationUrl(const paf::string &url) { m_registrationUrl = url; }
-	void SetIconPath(const paf::string &iconPath) { m_iconPath = iconPath; }
-	void SetNeedSimEnable(bool needEnable) { m_needSimEnable = needEnable; }
+	void SetOperatorName(const paf::string &name);
+	void SetRegistrationUrl(const paf::string &url);
+	void SetIconPath(const paf::string &iconPath);
+	void SetNeedSimEnable(bool needEnable);
 	TelephonyResult SetNetworkSetting(const TelOperatorNetworkSetting &setting);
 	void SetCallEndReasons(const paf::vector<TelCallEndReasonInfo> &reasons);
-	const paf::vector<TelCallEndReasonInfo> &GetCallEndReasons() const { return m_callEndReasons; }
-	void SetVersion(const paf::string &version) { m_version = version; }
-	void GetVersion(paf::string *outVersion) const { *outVersion = m_version; }
+	const paf::vector<TelCallEndReasonInfo> &GetCallEndReasons() const;
+	void SetVersion(const paf::string &version);
+	void GetVersion(paf::string *outVersion) const;
 	void PackToRaw(TelOperatorProfileRawRecord *outRaw) const;
 
 private:
@@ -955,7 +1026,7 @@ private:
 	paf::string m_iconPath;
 	TelOperatorNetworkSetting m_networkSetting;
 	bool m_needSimEnable;
-	paf::vector<TelCallEndReasonInfo> m_callEndReasons;
+	TelObjectList<TelCallEndReasonInfo> m_callEndReasons;
 	paf::string m_version;
 };
 
@@ -997,9 +1068,9 @@ private:
 
 class TelPinCode : public TelObject {
 public:
-	TelPinCode() : m_code("") {}
-	explicit TelPinCode(const paf::string &code) : m_code(code) {}
-	virtual ~TelPinCode() {}
+	TelPinCode();
+	explicit TelPinCode(const paf::string &code);
+	virtual ~TelPinCode();
 	virtual bool IsValid() const;
 	const paf::string &GetCode() const { return m_code; }
 
@@ -1009,9 +1080,9 @@ private:
 
 class TelPukCode : public TelObject {
 public:
-	TelPukCode() : m_code("") {}
-	explicit TelPukCode(const paf::string &code) : m_code(code) {}
-	virtual ~TelPukCode() {}
+	TelPukCode();
+	explicit TelPukCode(const paf::string &code);
+	virtual ~TelPukCode();
 	virtual bool IsValid() const;
 	const paf::string &GetCode() const { return m_code; }
 
@@ -1021,9 +1092,9 @@ private:
 
 class TelControlKey : public TelObject {
 public:
-	TelControlKey() : m_key("") {}
-	explicit TelControlKey(const paf::string &key) : m_key(key) {}
-	virtual ~TelControlKey() {}
+	TelControlKey();
+	explicit TelControlKey(const paf::string &key);
+	virtual ~TelControlKey();
 	virtual bool IsValid() const;
 	const paf::string &GetKey() const { return m_key; }
 
@@ -1033,12 +1104,9 @@ private:
 
 class TelUnblockPinInfo : public TelObject {
 public:
-	TelUnblockPinInfo() {}
-	TelUnblockPinInfo(const paf::string &puk, const paf::string &newPin)
-		: m_puk(puk), m_newPin(newPin)
-	{
-	}
-	virtual ~TelUnblockPinInfo() {}
+	TelUnblockPinInfo();
+	TelUnblockPinInfo(const paf::string &puk, const paf::string &newPin);
+	virtual ~TelUnblockPinInfo();
 	virtual bool IsValid() const;
 
 	const TelPukCode &GetPuk() const { return m_puk; }
@@ -1051,23 +1119,23 @@ private:
 
 class TelCarrierLockKey : public TelControlKey {
 public:
-	TelCarrierLockKey() : TelControlKey() {}
-	explicit TelCarrierLockKey(const paf::string &key) : TelControlKey(key) {}
+	TelCarrierLockKey();
+	explicit TelCarrierLockKey(const paf::string &key);
 	virtual ~TelCarrierLockKey();
 };
 
 /* SMS data models and GSM-7 / carrier SMS helpers (0x813E4C30..0x813E5D3B) */
 class TelSmsMessageId : public TelObject {
 public:
-	TelSmsMessageId() : m_id(0) {}
-	explicit TelSmsMessageId(SceUInt64 id) : m_id(id) {}
-	TelSmsMessageId(const TelSmsMessageId &src) : m_id(src.m_id) {}
+	TelSmsMessageId();
+	explicit TelSmsMessageId(SceUInt64 id);
+	TelSmsMessageId(const TelSmsMessageId &src);
 	virtual ~TelSmsMessageId() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
-	virtual bool IsValid() const { return m_id != 0; }
+	virtual bool IsValid() const;
 
-	SceUInt64 GetValue() const { return m_id; }
-	void SetValue(SceUInt64 id) { m_id = id; }
+	SceUInt64 GetValue() const;
+	void SetValue(SceUInt64 id);
 
 private:
 	SceUInt64 m_id;
@@ -1088,7 +1156,7 @@ public:
 
 private:
 	TelPhoneNumber m_number;
-	char m_alphaLabel[33];
+	char m_alphaLabel[32];
 };
 
 class TelSmsPeerInfo : public TelObject {
@@ -1099,10 +1167,10 @@ public:
 	virtual ~TelSmsPeerInfo() {}
 	virtual bool IsValid() const;
 
-	int GetStatus() const { return m_status; }
-	void SetStatus(int status) { m_status = status; }
+	int GetStatus() const;
+	void SetStatus(const int &status);
 	int GetDeliveryResult() const { return m_deliveryResult; }
-	void SetDeliveryResult(int result) { m_deliveryResult = result; }
+	void SetDeliveryResult(const int &result);
 	const TelSmsAddress &GetAddress() const { return m_address; }
 	const TelDateTime &GetTimestamp() const { return m_timestamp; }
 
@@ -1128,22 +1196,23 @@ public:
 	void SetSinglePeer(const TelSmsPeerInfo &peer);
 	const TelSmsPeerInfo &GetFirstPeer() const;
 	void SetPeers(const paf::vector<TelSmsPeerInfo> &peers);
-	const paf::vector<TelSmsPeerInfo> &GetPeers() const { return m_peers; }
-	void SetBody(const paf::wstring &body) { m_body = body; }
+	const paf::vector<TelSmsPeerInfo> &GetPeers() const;
+	void SetBody(const paf::wstring &body);
 	const paf::wstring &GetBody() const { return m_body; }
 	paf::wstring FormatDisplayBody() const;
-	void SetHistoryTime(const TelDateTime &dt) { m_historyTime = dt; }
-	void SetDeliverTime(const TelDateTime &dt) { m_deliverTime = dt; }
-	TelDateTime GetDeliverTime() const { return m_deliverTime; }
+	void SetHistoryTime(const TelDateTime &dt);
+	void SetDeliverTime(const TelDateTime &dt);
+	TelDateTime GetDeliverTime() const;
 	const TelDateTime &GetHistoryTime() const { return m_historyTime; }
 	bool NeedsUcs2Encoding() const;
-	bool IsConcatenated() const { return m_messageType == 2; }
-	void SetConcatenated(bool concat) { m_messageType = concat ? 2 : 1; }
+	bool IsConcatenated() const;
+	void SetConcatenated(bool concat);
 	void SetMessageKind(int kind) { m_messageKind = kind; }
 	int GetMessageKind() const { return m_messageKind; }
 	int GetMessageType() const { return m_messageType; }
 	void SetProtocolId(int protocolId) { m_protocolId = protocolId; }
 	void SetReferenceNumber(int refNum) { m_referenceNumber = refNum; }
+	void SetCodingScheme(int codingScheme) { m_codingScheme = codingScheme; }
 	int GetReferenceNumber() const { return m_referenceNumber; }
 	void SetMessageId(const TelSmsMessageId &id) { m_messageId = id; }
 	const TelSmsMessageId &GetMessageId() const { return m_messageId; }
@@ -1155,7 +1224,7 @@ private:
 	int m_referenceNumber;
 	int m_codingScheme;
 	TelSmsMessageId m_messageId;
-	paf::vector<TelSmsPeerInfo> m_peers;
+	TelObjectList<TelSmsPeerInfo> m_peers;
 	paf::wstring m_body;
 	TelDateTime m_historyTime;
 	TelDateTime m_deliverTime;
@@ -1170,7 +1239,7 @@ enum TelGsm7Language {
 
 class TelSmsMessageHelper {
 public:
-	virtual ~TelSmsMessageHelper() {}
+	virtual ~TelSmsMessageHelper();
 
 	static void SplitWString(const paf::wstring &input, paf::vector<paf::wstring> *outTokens,
 				 const paf::wstring &delimiter);
@@ -1189,21 +1258,14 @@ public:
 
 class TelSmsMessageBuilder {
 public:
-	explicit TelSmsMessageBuilder(TelSmsMessage *target) : m_target(target) {}
-	virtual ~TelSmsMessageBuilder() {}
+	explicit TelSmsMessageBuilder(TelSmsMessage *target);
+	virtual ~TelSmsMessageBuilder();
 
 	void SetDirectionOutgoing(bool outgoing);
 	void SetConcatenated(bool concat);
-	inline __attribute__((always_inline)) void SetProtocolId(int protocolId)
-	{
-		if (m_target != NULL)
-			m_target->SetProtocolId(protocolId);
-	}
-	inline __attribute__((always_inline)) void SetReferenceNumber(int refNum)
-	{
-		if (m_target != NULL)
-			m_target->SetReferenceNumber(refNum);
-	}
+	void SetProtocolId(int protocolId);
+	void SetReferenceNumber(int refNum);
+	void SetCodingScheme(int codingScheme);
 	void MarkComplete();
 
 private:
@@ -1238,20 +1300,125 @@ private:
 int telFindFirstSetBit(SceUInt32 mask);
 
 /* Container for scanned operator list returned by TelBbmcAdapter::GetNetworkScanResult */
-class TelNetScanInfoList {
+template <SceSize ElemSize>
+class TelObjectListStorage : public TelObject {
 public:
-	virtual ~TelNetScanInfoList() {}
+	struct Slot {
+		TelObject header;
+		SceUInt8 payload[ElemSize - sizeof(TelObject)];
+	};
 
-	paf::vector<TelNetScanInfo> &GetEntries() { return m_entries; }
-	const paf::vector<TelNetScanInfo> &GetEntries() const { return m_entries; }
+	TelObjectListStorage() : m_ptr(NULL), m_count(0), m_limit(0), m_alloc() {}
+	TelObjectListStorage(const TelObjectListStorage &)
+		: m_ptr(NULL), m_count(0), m_limit(0), m_alloc()
+	{
+	}
+	inline virtual ~TelObjectListStorage()
+	{
+		if (m_ptr != NULL) {
+			for (int i = m_count; i != 0; --i) {
+				TelObject *elem = &m_ptr[i - 1].header;
+				elem->~TelObject();
+			}
+			m_alloc.deallocate(m_ptr, m_limit);
+		}
+		m_ptr = reinterpret_cast<Slot *>(-1);
+		m_count = -1;
+		m_limit = -1;
+	}
+	virtual bool IsValid() const
+	{
+		for (int i = 0; i < m_count; ++i) {
+			const TelObject *elem = &m_ptr[i].header;
+			if (!elem->IsValid())
+				return false;
+		}
+		return true;
+	}
 
-private:
-	paf::vector<TelNetScanInfo> m_entries;
+protected:
+	Slot *m_ptr;
+	int m_count;
+	int m_limit;
+	paf::allocator<Slot> m_alloc;
+};
+
+#define TEL_OBJECT_LIST_SPECIALIZE(T) \
+	template <> \
+	class TelObjectList<T> : public TelObjectListStorage<sizeof(T)> { \
+	public: \
+		TelObjectList() : TelObjectListStorage<sizeof(T)>() {} \
+		explicit TelObjectList(const paf::vector<T> &items) \
+			: TelObjectListStorage<sizeof(T)>() \
+		{ \
+			GetItems() = items; \
+		} \
+		TelObjectList(const TelObjectList<T> &src) \
+			: TelObjectListStorage<sizeof(T)>() \
+		{ \
+			GetItems() = src.GetItems(); \
+		} \
+		TelObjectList<T> &operator=(const TelObjectList<T> &src) \
+		{ \
+			if (this != &src) \
+				GetItems() = src.GetItems(); \
+			return *this; \
+		} \
+		virtual paf::common::SharedPtr<TelObject> Clone() const \
+		{ \
+			return paf::common::SharedPtr<TelObject>( \
+				static_cast<TelObject *>(new TelObjectList<T>(*this))); \
+		} \
+		const paf::vector<T> &GetItems() const \
+		{ \
+			return *reinterpret_cast<const paf::vector<T> *>(&m_ptr); \
+		} \
+		paf::vector<T> &GetItems() \
+		{ \
+			return *reinterpret_cast<paf::vector<T> *>(&m_ptr); \
+		} \
+	};
+
+TEL_OBJECT_LIST_SPECIALIZE(TelPinCode)
+TEL_OBJECT_LIST_SPECIALIZE(TelSmsMessageId)
+TEL_OBJECT_LIST_SPECIALIZE(TelSmsAddress)
+
+class TelNetScanInfoList : public TelObjectListStorage<sizeof(TelNetScanInfo)> {
+public:
+	TelNetScanInfoList() : TelObjectListStorage<sizeof(TelNetScanInfo)>() {}
+	TelNetScanInfoList(const TelNetScanInfoList &src)
+		: TelObjectListStorage<sizeof(TelNetScanInfo)>()
+	{
+		GetEntries() = src.GetEntries();
+	}
+	TelNetScanInfoList &operator=(const TelNetScanInfoList &src)
+	{
+		if (this != &src)
+			GetEntries() = src.GetEntries();
+		return *this;
+	}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelNetScanInfoList(*this)));
+	}
+
+	paf::vector<TelNetScanInfo> &GetEntries()
+	{
+		return *reinterpret_cast<paf::vector<TelNetScanInfo> *>(&m_ptr);
+	}
+	const paf::vector<TelNetScanInfo> &GetEntries() const
+	{
+		return *reinterpret_cast<const paf::vector<TelNetScanInfo> *>(&m_ptr);
+	}
 };
 
 /* BBMC runtime temporary attribute store singleton (0x81250584, implemented in attribute/) */
 TelAttributeStore *telGetBbmcAttributeStore(void);
 
 } /* namespace telephony */
+
+PAF_VECTOR_INLINE_DTOR(telephony::TelCallEndReasonInfo)
+PAF_VECTOR_INLINE_DTOR(telephony::TelOperatorProfile)
 
 #endif /* TELEPHONY_COMMON_H */

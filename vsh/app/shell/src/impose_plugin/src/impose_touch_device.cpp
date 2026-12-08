@@ -20,7 +20,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the application in front while the touch emulation stays off */
+/* the application in front while the touch emulation stays off */
 #define IMPOSE_TOUCH_APP_ID_OFF		0x1002
 
 /* the buttons: the sticks' (L3, R3), and the touch pad's click (PLACEHOLDER names) */
@@ -395,14 +395,14 @@ __attribute__((noinline)) void ImposeTouchDevice::UpdateState(const SceCtrlData2
 	case 1:
 	case 2:
 	case 3: {
-		SceUInt32 l3 = pressed & IMPOSE_TOUCH_BUTTON_L3;
-		SceUInt32 r3 = pressed & IMPOSE_TOUCH_BUTTON_R3;
+		SceUInt32 l3Pressed = pressed & IMPOSE_TOUCH_BUTTON_L3;
+		SceUInt32 r3Pressed = pressed & IMPOSE_TOUCH_BUTTON_R3;
 
-		if (l3 != 0)
+		if (l3Pressed != 0)
 			state = (buttons & IMPOSE_TOUCH_BUTTON_R3) ? 3 : 0;
-		if (r3 != 0)
+		if (r3Pressed != 0)
 			state = (buttons & IMPOSE_TOUCH_BUTTON_L3) ? 3 : 0;
-		if (l3 != 0 && r3 != 0)
+		if (l3Pressed != 0 && r3Pressed != 0)
 			state = 0;
 		if (m_cancelButtons & released) {
 			if (!m_cancelHeld)
@@ -415,14 +415,14 @@ __attribute__((noinline)) void ImposeTouchDevice::UpdateState(const SceCtrlData2
 		state = 0;
 		break;
 	default: {
-		SceUInt32 l3 = pressed & IMPOSE_TOUCH_BUTTON_L3;
-		SceUInt32 r3 = pressed & IMPOSE_TOUCH_BUTTON_R3;
+		SceUInt32 l3Pressed = pressed & IMPOSE_TOUCH_BUTTON_L3;
+		SceUInt32 r3Pressed = pressed & IMPOSE_TOUCH_BUTTON_R3;
 
-		if (l3 != 0 && (buttons & IMPOSE_TOUCH_BUTTON_R3) == 0)
+		if (l3Pressed != 0 && (buttons & IMPOSE_TOUCH_BUTTON_R3) == 0)
 			state = 1;
-		if (r3 != 0 && (buttons & IMPOSE_TOUCH_BUTTON_L3) == 0)
+		if (r3Pressed != 0 && (buttons & IMPOSE_TOUCH_BUTTON_L3) == 0)
 			state = 2;
-		if (l3 != 0 && r3 != 0)
+		if (l3Pressed != 0 && r3Pressed != 0)
 			state = 3;
 		break;
 	}

@@ -1328,13 +1328,5 @@ int WorkerThreadPool::workerThreadEntry(SceSize argSize, void *argData)
     return slot->taskFn(slot->taskCtx, slot->taskParam);
 }
 
-static WorkerThreadPool gWorkerThreadPool;
-
-/* 0x811E9BA0 */
-WorkerThreadPool *WorkerThreadPool::getInstance()
-{
-    return &gWorkerThreadPool;
-}
-
 } // namespace MusicCore
 } // namespace sce

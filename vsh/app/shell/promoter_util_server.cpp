@@ -1355,13 +1355,12 @@ static int handleRemoveSavedata(const char *titleId, int removeScope, int remove
 	return 0;
 }
 
-} /* anonymous namespace */
-
-/* SceShellSvcServer dispatch table entrypoints for 0x00130000-0x0013FFFF */
-
-int shellSvcDisp_13_Sync(IPMI::Session *session, SceUInt32 methodId,
-			 const IPMI::DataInfo *inList, SceUInt32 inCount,
-			 IPMI::BufferInfo *outList, SceUInt32 outCount)
+static __attribute__((noinline)) int promoterHandleSyncMethod(IPMI::Session *session,
+							      SceUInt32 methodId,
+							      const IPMI::DataInfo *inList,
+							      SceUInt32 inCount,
+							      IPMI::BufferInfo *outList,
+							      SceUInt32 outCount)
 {
 	(void)inCount;
 	int result = 0;
@@ -1491,8 +1490,10 @@ int shellSvcDisp_13_Sync(IPMI::Session *session, SceUInt32 methodId,
 	}
 }
 
-int shellSvcDisp_13_Async(IPMI::Session *session, SceUInt32 reqId, SceUInt32 methodId,
-			  const IPMI::DataInfo *inList, SceUInt32 inCount)
+static __attribute__((noinline)) int promoterHandleAsyncMethod(IPMI::Session *session,
+							       SceUInt32 reqId, SceUInt32 methodId,
+							       const IPMI::DataInfo *inList,
+							       SceUInt32 inCount)
 {
 	(void)inCount;
 
@@ -1515,6 +1516,23 @@ int shellSvcDisp_13_Async(IPMI::Session *session, SceUInt32 reqId, SceUInt32 met
 	default:
 		return kIpmiErrUnsupported;
 	}
+}
+
+} /* anonymous namespace */
+
+/* SceShellSvcServer dispatch table entrypoints for 0x00130000-0x0013FFFF */
+
+int shellSvcDisp_13_Sync(IPMI::Session *session, SceUInt32 methodId,
+			 const IPMI::DataInfo *inList, SceUInt32 inCount,
+			 IPMI::BufferInfo *outList, SceUInt32 outCount)
+{
+	return promoterHandleSyncMethod(session, methodId, inList, inCount, outList, outCount);
+}
+
+int shellSvcDisp_13_Async(IPMI::Session *session, SceUInt32 reqId, SceUInt32 methodId,
+			  const IPMI::DataInfo *inList, SceUInt32 inCount)
+{
+	return promoterHandleAsyncMethod(session, reqId, methodId, inList, inCount);
 }
 
 void shellSvcDisp_13_Disconn(IPMI::Session *session)

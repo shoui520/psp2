@@ -245,6 +245,13 @@ void ShellStartJob::Finish(int result)
 
 struct NpBaseUrlCacheAllocator;
 struct NpCommonPs4Allocator;
+struct NpPushStringHolder;
+
+struct ShellNpWebApiCacheCallbacks {
+	int (*getCache)(const char *titleId, const char *serviceName, bool *outHit,
+			char *outUrl, SceSize outUrlSize);
+	int (*putCache)(const char *titleId, const char *serviceName, const char *url);
+};
 
 extern "C" {
 int sceSblQafMgrIsAllowNpTest(void);
@@ -254,13 +261,24 @@ int SceNpCommonPs4_2D7AF34A(SceSize poolSize);
 NpBaseUrlCacheAllocator *SceNpCommonPs4_03C9ACE2(void);
 NpCommonPs4Allocator *SceNpCommonPs4_53484B79(void);
 int SceNpCommonPs4_33B5FE83(void);
+void SceNpCommonPs4_FDA863C0(NpPushStringHolder *holder, NpBaseUrlCacheAllocator *allocator);
+const char *SceNpCommonPs4_2CE76BE5(const NpPushStringHolder *holder);
+void SceNpCommonPs4_483168C0(NpPushStringHolder *holder);
 int SceNpManager_C89E0B94(int option);
 int SceNpManager_77DE17D4(const void *signInCallbacks);
 int SceNpActivityNet_348268A0(void *(*allocFn)(SceSize), void (*freeFn)(void *));
-int SceNpWebApi_E83CE7F1(const int *errorFilter);
+int SceNpWebApi_E83CE7F1(const ShellNpWebApiCacheCallbacks *callbacks);
 int SceNpWebApi_E8FBA9B8(SceSize poolSize, const char *name);
 int SceNpWebApi_4699EF17(const void *commId, const void *commPassphrase);
 }
+
+struct NpPushStringHolder {
+	void *words[3];
+};
+
+extern int npAsmServiceCacheGet(const char *titleId, const char *serviceName,
+				NpPushStringHolder *outUrl);
+extern int npAsmServiceCachePut(const char *titleId, const char *serviceName, const char *url);
 
 extern int npCommonServiceLoadAccountId(void);
 extern int npAuthCoreInit(int mode, SceSize stackSize, int priority);
@@ -269,11 +287,14 @@ extern int npTusIpcServerStart(void);
 extern int npManagerCoreInit(void);
 extern int npSnsFbServerStart(void);
 extern int npSnsFbServerSuspend(SceUID pid);
+extern int npSnsFbServerResume(SceUID pid);
+extern int npTrophyServerResume(SceUID pid);
 extern int npUpdateClockInit(void);
 
 extern int npImpsSvcInit(void *heapMem, SceSize heapSize, const NpImpsSvcInitParam *param);
 extern int npImpsSvcTerm(void);
 extern int npImpsUtilInit(void);
+extern int npImpsUtilStartup(void);
 extern int npImpsUtilTerm(void);
 extern int npImpsUtilNotifyProcessEvent(int eventType, SceUID processId, int appId);
 extern int npImpsUtilIsInitialized(void);
@@ -431,6 +452,18 @@ static void shellNpOnProcessSuspend(int event, const void *info, SceSize size, v
 	}
 }
 
+/* (0x81004512) */
+static void shellNpOnProcessResume(int event, const void *info, SceSize size, void *arg)
+{
+	(void)size;
+	(void)arg;
+	if (event == 5 && info != NULL) {
+		const SceUID *ids = (const SceUID *)info;
+		npTrophyServerResume(ids[0]);
+		npSnsFbServerResume(ids[0]);
+	}
+}
+
 /* (0x8100452C) */
 static void shellNpOnAccountEvent(int eventType, void *userArg)
 {
@@ -442,6 +475,30 @@ static void shellNpOnAccountEvent(int eventType, void *userArg)
 		s_npWasSignedIn = true;
 		nsxPushInfoEnqueueJob();
 	}
+}
+
+/* (0x81004566) */
+static int shellNpAsmServiceCacheGet(const char *titleId, const char *serviceName,
+				     bool *outHit, char *outUrl, SceSize outUrlSize)
+{
+	NpPushStringHolder holder;
+	NpBaseUrlCacheAllocator *allocator = SceNpCommonPs4_03C9ACE2();
+	SceNpCommonPs4_FDA863C0(&holder, allocator);
+	int hit = npAsmServiceCacheGet(titleId, serviceName, &holder);
+	*outHit = (hit != 0);
+	if (hit != 0) {
+		sceClibMemset(outUrl, 0, outUrlSize);
+		const char *cachedUrl = SceNpCommonPs4_2CE76BE5(&holder);
+		sceClibStrncpy(outUrl, cachedUrl, outUrlSize);
+	}
+	SceNpCommonPs4_483168C0(&holder);
+	return 0;
+}
+
+/* (0x810045E0) */
+static int shellNpAsmServiceCachePut(const char *titleId, const char *serviceName, const char *url)
+{
+	return npAsmServiceCachePut(titleId, serviceName, url);
 }
 
 /* (0x81003D3E) */
@@ -491,7 +548,7 @@ static int shellNpInitImpsAndPush(void)
 										s_npImpsUtilHeapMem, 0x8000U,
 										"SceNpImpsUtilityVsh", NULL);
 									if (s_npImpsUtilAllocator != NULL) {
-										ret = npImpsUtilInit();
+										ret = npImpsUtilStartup();
 										if (ret >= 0) {
 											ret = npImpsNotifInit();
 											if (ret >= 0) {
@@ -654,6 +711,12 @@ int shellNpStart(void)
 		SceShell_E3D3A162(3, shellNpOnProcessCreate, NULL);
 		return 0;
 	}
+	if (SceShell_83D16CA8(5, shellNpOnProcessResume, NULL) < 0) {
+		SceShell_E3D3A162(6, shellNpOnProcessSuspend, NULL);
+		SceShell_E3D3A162(0, shellNpOnProcessExit, NULL);
+		SceShell_E3D3A162(3, shellNpOnProcessCreate, NULL);
+		return 0;
+	}
 
 	if (s_npAccountCallbackId == -1) {
 		int cbId = npAccountRegisterNetCallback(shellNpOnAccountEvent, NULL);
@@ -667,8 +730,11 @@ int shellNpStart(void)
 			    npUpdateClockInit() >= 0 &&
 			    npOAuthInit() >= 0 &&
 			    npGamePresenceInit() >= 0) {
-				int errorFilter[2] = { -2130688633, -2130688511 };
-				if (SceNpWebApi_E83CE7F1(errorFilter) >= 0) {
+				ShellNpWebApiCacheCallbacks cacheCallbacks = {
+					shellNpAsmServiceCacheGet,
+					shellNpAsmServiceCachePut
+				};
+				if (SceNpWebApi_E83CE7F1(&cacheCallbacks) >= 0) {
 					int ctxId = SceNpWebApi_E8FBA9B8(0x2000, s_npWebApiPoolName);
 					if (ctxId >= 0) {
 						s_npWebApiLibCtx = ctxId;

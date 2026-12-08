@@ -18,6 +18,43 @@
 #include "../../livespace_db/lsdb_value.h"
 #include "shell_svc_activity.h"
 
+namespace paf {
+template<> inline __attribute__((noinline))
+basic_string<char, char_traits<char>, allocator<char> > &
+basic_string<char, char_traits<char>, allocator<char> >::assign(
+	const _Myt &src, size_type pos, size_type len)
+{
+	size_type size = 0;
+	if (pos > src.count)
+		ScePafStdc_D608246A();
+	if (pos < src.count) {
+		size_type left = src.count - pos;
+		if (left < len)
+			len = left;
+		size = len;
+	}
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+	if (size != 0) {
+		char *dst = alloc.allocate(size + 1);
+		if (dst != NULL) {
+			ptr = dst;
+			count = size;
+			char_traits<char>::copy(dst, src.ptr + pos, size);
+			ptr[size] = 0;
+		} else {
+			alloc.report_failure();
+			count = 0;
+			ptr = &empty_string;
+		}
+	} else {
+		count = 0;
+		ptr = &empty_string;
+	}
+	return *this;
+}
+}
+
 extern "C" {
 extern void SceLsdb_A6D8772C(void *ctx);
 extern int SceLsdb_E90B81CD(void *ctx);
@@ -67,7 +104,7 @@ void shellSvcActivityStripNewlines(paf::string &s)
 {
 	SceSize pos;
 	while ((pos = s.find("\n")) != paf::string::npos)
-		s.replace(pos, 1, " ");
+		s.replace(pos, " ", 1);
 }
 
 /* 0x811BDB86 */

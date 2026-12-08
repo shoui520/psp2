@@ -1,6 +1,6 @@
 /*
  * coldboot.h: the cold boot plugin's parts, built into the shell: its interface, and its page
- * (coldboot.cpp). Every name here is ours (PLACEHOLDER: no record names them).
+ * (coldboot.cpp). Every name here is ours (no record names them).
  */
 #ifndef _SHELL_COLDBOOT_H
 #define _SHELL_COLDBOOT_H

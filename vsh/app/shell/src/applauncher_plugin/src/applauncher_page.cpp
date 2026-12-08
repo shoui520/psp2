@@ -43,7 +43,7 @@ PAF_VECTOR_NOINLINE_PUSH_BACK(ApplauncherFolderSurface, paf::allocator<Applaunch
 #define APPLAUNCHER_PAGE_BOTTOM_LAST	9
 
 /*
- * PLACEHOLDER: an icon's move between the slots (0x81555250-0x8155527F): whether it has just
+ * an icon's move between the slots (0x81555250-0x8155527F): whether it has just
  * left a folder, just gone into one and just opened one; the icon dragged, the one moved aside
  * for it and the one it is over; the page and the slot its move began on; and the folder it
  * last left: that folder's page and slot and the index of the folder's own page.
@@ -60,7 +60,7 @@ static int s_folderPage;
 static int s_folderSlot;
 static int s_folderAppPage;
 
-/* PLACEHOLDER: the seconds the icon has been held out of its folder, and over a folder
+/* the seconds the icon has been held out of its folder, and over a folder
    (0x81544274, 0x81544278) */
 static float s_leaveTime = 0.0f;
 static float s_enterTime = 0.0f;
@@ -242,9 +242,9 @@ int ApplauncherPage::GetEmptySlot()
 	return -1;
 }
 
-/* PLACEHOLDER: the icon widget's animation of its icon's size (object 0) */
+/* the icon widget's animation of its icon's size (object 0) */
 #define APPLAUNCHER_PAGE_ANIM_ICON_SIZE	0x20200
-/* PLACEHOLDER: the icon widget's mode while it is dragged */
+/* the icon widget's mode while it is dragged */
 #define APPLAUNCHER_PAGE_ICON_MODE_DRAG	2
 
 /*
@@ -346,7 +346,7 @@ common::SharedPtr<ApplauncherIcon> ApplauncherPage::AddIcon(const LsdbIconPtr &d
 	return icon;
 }
 
-/* PLACEHOLDER: the icon taken off its page, its slot cleared and the page shown empty when
+/* the icon taken off its page, its slot cleared and the page shown empty when
    sorting is on; no folder and no focus moves (0x810B4C02) */
 void applauncherIconDetach(ApplauncherIcon *icon)
 {
@@ -398,7 +398,7 @@ void ApplauncherPage::iconMoveBegin(const common::SharedPtr<ApplauncherIcon> &ic
 }
 
 /*
- * PLACEHOLDER: the icon's widget moved to the position and faded to the colour, over a time
+ * the icon's widget moved to the position and faded to the colour, over a time
  * that grows with the fourth root of the way to go (0x810B4DA2).
  */
 static void moveIconWidget(ui::Widget *widget, const math::v4 &pos, const math::v4 &color)
@@ -418,7 +418,7 @@ static void moveIconWidget(ui::Widget *widget, const math::v4 &pos, const math::
 }
 
 /*
- * PLACEHOLDER: the icon moved aside for the dragged one changed to this one: the one before
+ * the icon moved aside for the dragged one changed to this one: the one before
  * put back in its slot on its page first, its widget moving back there. False when the icon
  * was the one moved aside already, which is then none (0x810B4F62).
  */
@@ -449,7 +449,7 @@ static bool setMovedIcon(const common::SharedPtr<ApplauncherIcon> &icon)
 }
 
 /*
- * PLACEHOLDER: the icon the dragged one is over changed to this one: the one before faded and
+ * the icon the dragged one is over changed to this one: the one before faded and
  * shrunk back, this one dimmed and grown. False when it is the same (0x810B519E).
  */
 static bool setDropTarget(const common::SharedPtr<ApplauncherIcon> &icon)
@@ -491,13 +491,13 @@ int ApplauncherPage::GetIconCount()
 	return count;
 }
 
-/* PLACEHOLDER: how far (in pixels) the icon is dragged off a folder's page before it leaves
+/* how far (in pixels) the icon is dragged off a folder's page before it leaves
    the folder, and the seconds it waits there or over a folder: longer just after it has gone
    into or out of one */
 #define APPLAUNCHER_PAGE_LEAVE_DISTANCE	450.0f
 #define APPLAUNCHER_PAGE_WAIT		0.7f
 #define APPLAUNCHER_PAGE_WAIT_AGAIN	2.0f
-/* PLACEHOLDER: the drag's phases in which the icon leaves the folder at once */
+/* the drag's phases in which the icon leaves the folder at once */
 #define APPLAUNCHER_PAGE_PHASE_LEAVE	3
 #define APPLAUNCHER_PAGE_PHASE_CANCEL	4
 
@@ -672,14 +672,14 @@ ApplauncherPage *ApplauncherPage::iconMove(const common::SharedPtr<ApplauncherIc
 	return next;
 }
 
-/* PLACEHOLDER: the ids of the icons in folders (-20000000 up to -10000000) */
+/* the ids of the icons in folders (-20000000 up to -10000000) */
 #define APPLAUNCHER_PAGE_FOLDER_ID_FIRST	-20000000
 #define APPLAUNCHER_PAGE_FOLDER_ID_END		-10000000
 #define APPLAUNCHER_PAGE_IS_FOLDER_ID(id) \
 	((id) >= APPLAUNCHER_PAGE_FOLDER_ID_FIRST && (id) < APPLAUNCHER_PAGE_FOLDER_ID_END)
 
 /*
- * PLACEHOLDER: the icons of the ids that are in folders added to the list once each, with the
+ * the icons of the ids that are in folders added to the list once each, with the
  * page and the slot each is in (0x810B6826).
  */
 static void listRemovedIcons(vector<ApplauncherRemovedIcon> *removed, const vector<int> &ids)
@@ -712,7 +712,7 @@ static void listRemovedIcons(vector<ApplauncherRemovedIcon> *removed, const vect
 	}
 }
 
-/* PLACEHOLDER: the icon's widget moved to the position over a time that grows with the
+/* the icon's widget moved to the position over a time that grows with the
    fourth root of the way to go (0x810B6980) */
 static void moveIconWidget(ui::Widget *widget, const math::v4 &pos)
 {
@@ -740,7 +740,7 @@ int ApplauncherPage::GetFreeSlot()
 }
 
 /*
- * PLACEHOLDER: the dropped icon put on a page with room: the page in view from a folder's
+ * the dropped icon put on a page with room: the page in view from a folder's
  * page, else the page or the next one; else a page added after it (the two page indexes moved
  * on past it), else the last page with a free slot. The icon's widget kept where it is on the
  * screen and moved to its slot from there (0x810B6AE6).
@@ -1206,9 +1206,9 @@ common::SharedPtr<ApplauncherIcon> ApplauncherPage::GetLastIcon()
 	return common::SharedPtr<ApplauncherIcon>();
 }
 
-/* PLACEHOLDER: the path a folder's child's icon is shown from (2048 bytes, the longest) */
+/* the path a folder's child's icon is shown from (2048 bytes, the longest) */
 #define APPLAUNCHER_PAGE_PATH_MAX	2048
-/* PLACEHOLDER: an icon image's job done (CacheImageInterface::GetJobStatus) */
+/* an icon image's job done (CacheImageInterface::GetJobStatus) */
 #define APPLAUNCHER_PAGE_IMAGE_DONE	2
 
 /*
@@ -1311,7 +1311,7 @@ ApplauncherPageBase::ApplauncherPageBase(int type)
 		m_slots[i].reset();
 }
 
-/* PLACEHOLDER: how far (the square of 64 pixels) a folder's widget is from its slot before
+/* how far (the square of 64 pixels) a folder's widget is from its slot before
    the slot's frame shows */
 #define APPLAUNCHER_PAGE_FRAME_DISTANCE2	4096.0f
 
@@ -1396,14 +1396,14 @@ void ApplauncherPage::Load(bool fast)
 	}
 }
 
-/* PLACEHOLDER: a SetPageLayoutJob run: its folders' icons taken off the pages' saved order
+/* a SetPageLayoutJob run: its folders' icons taken off the pages' saved order
    (0x810B877E) */
 static void onPageLayoutRun(ApplauncherLsdbJob *job, void *arg)
 {
 	applauncherPagesRemoveIcons(&static_cast<SetPageLayoutJob *>(job)->m_removed);
 }
 
-/* PLACEHOLDER: a SetPageLayoutJob done: its folders' icons updated (0x810B8788) */
+/* a SetPageLayoutJob done: its folders' icons updated (0x810B8788) */
 static void onPageLayoutDone(ApplauncherLsdbJob *job, void *arg)
 {
 	SetPageLayoutJob *layout = static_cast<SetPageLayoutJob *>(job);
@@ -1417,7 +1417,7 @@ static void onPageLayoutDone(ApplauncherLsdbJob *job, void *arg)
 	}
 }
 
-/* PLACEHOLDER: the applauncher's request kept, outside the IDU mode and without one
+/* the applauncher's request kept, outside the IDU mode and without one
    (0x810B8830) */
 void applauncherPagesHoldRequest(void *arg)
 {

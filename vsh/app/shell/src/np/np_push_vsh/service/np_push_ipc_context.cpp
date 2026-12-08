@@ -48,7 +48,7 @@ int IpcUserContext::DequeuePacket(RefPtr<Packet> *outPacket)
 		return SCE_NP_PUSH_ERROR_NO_DATA;
 
 	*outPacket = m_packetQueue.Begin()->value;
-	m_packetQueue.Erase(m_packetQueue.Begin());
+	m_packetQueue.PopFront();
 	return 0;
 }
 
@@ -184,7 +184,7 @@ int IpcProcessContext::AddDataTypeFilter(FilterMatchType matchType, const char *
 	sceClibMemset(&filter, 0, sizeof(filter));
 	filter.matchType = matchType;
 	sceClibStrncpy(filter.dataType, dataType, sizeof(filter.dataType) - 1);
-	if (!m_filters.PushBack(filter))
+	if (!m_filters.PushBackOutOfLine(filter))
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 	return 0;
 }
@@ -211,10 +211,10 @@ int IpcProcessContext::RemoveDataTypeFilterByName(const char *dataType)
 	if (dataType == NULL)
 		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
 
+	DataType targetType(dataType);
 	for (ListNode<DataTypeFilterEntry> *iter = m_filters.Begin();
 	     iter != m_filters.End(); iter = iter->next) {
-		if (sceClibStrncmp(iter->value.dataType, dataType,
-				   sizeof(iter->value.dataType)) == 0) {
+		if (targetType.Equals(iter->value.dataType)) {
 			m_filters.Erase(iter);
 			return 0;
 		}
@@ -369,7 +369,7 @@ int IpcProcessContext::DequeueDataTypePacket(RefPtr<Packet> *outPacket)
 		return SCE_NP_PUSH_ERROR_NO_DATA;
 
 	*outPacket = m_dataTypeQueue.Begin()->value;
-	m_dataTypeQueue.Erase(m_dataTypeQueue.Begin());
+	m_dataTypeQueue.PopFront();
 	if (!m_dataTypeQueue.Empty())
 		NotifyDataTypeEvent();
 	return 0;

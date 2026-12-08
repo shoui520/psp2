@@ -349,14 +349,14 @@ int npCommerce2SessionManagerInit(SceSize stackSize, int priority)
 }
 
 /* 0x81221F72 / 0x812236F8 */
-static int npComm2IncEpoch(void)
+static __attribute__((noinline)) int npComm2IncEpoch(void)
 {
 	s_comm2Epoch++;
 	return 0;
 }
 
 /* 0x81221F7A / 0x8122370A */
-static int npComm2GetEpoch(int *outEpoch)
+static __attribute__((noinline)) int npComm2GetEpoch(int *outEpoch)
 {
 	*outEpoch = s_comm2Epoch;
 	return 0;
@@ -403,6 +403,19 @@ static int npComm2GetSlotGeneration(NpCommerce2SessionManager *mgr, int kind, in
 	default:
 		return NP_COMM2_ERR_INVALID_OP;
 	}
+}
+
+/* 0x81221F72 */
+static __attribute__((noinline)) int npComm2IpcIncEpoch(void)
+{
+	return npComm2IncEpoch();
+}
+
+/* 0x81221F7A */
+static __attribute__((noinline)) int npComm2IpcGetEpoch(int unused, int *outEpoch)
+{
+	(void)unused;
+	return npComm2GetEpoch(outEpoch);
 }
 
 /* 0x81221F84 */
@@ -731,11 +744,11 @@ static int npComm2DispatchSync(IPMI::Session *session, SceUInt32 methodId,
 
 	switch (methodId) {
 	case NP_COMM2_IPC_INC_EPOCH: {
-		int res = npComm2IncEpoch();
+		int res = npComm2IpcIncEpoch();
 		return session->respondToSyncMethodRequest(res, outList, outCount);
 	}
 	case NP_COMM2_IPC_GET_EPOCH: {
-		int res = npComm2GetEpoch((int *)outList[0].pBuffer);
+		int res = npComm2IpcGetEpoch(0, (int *)outList[0].pBuffer);
 		outList[0].outSize = sizeof(int);
 		return session->respondToSyncMethodRequest(res, outList, outCount);
 	}

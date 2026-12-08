@@ -171,6 +171,18 @@ extern int SceNpCommonPs4_DC5607D0(NpIpc2RingBufAlloc *ringBuf, void *dst, SceSi
 
 namespace sce {
 namespace Np {
+namespace Push {
+class CalloutHandlerBase {
+public:
+	__attribute__((noinline)) CalloutHandlerBase() {}
+	virtual ~CalloutHandlerBase();
+};
+}
+}
+}
+
+namespace sce {
+namespace Np {
 namespace Ipc2 {
 
 int InitHeap(SceSize size);
@@ -209,14 +221,14 @@ struct BlockingServerConfig {
 };
 
 struct BlockingHandler {
-	virtual ~BlockingHandler() = 0;
 	virtual int CreateRequest(IPMI::Session *session, const void *optionBuf,
 				  SceSize optionSize, int *outRequestId) = 0;
 	virtual int DestroyRequest(IPMI::Session *session, int requestId) = 0;
 	virtual int AbortRequest(IPMI::Session *session, int requestId) = 0;
-};
 
-inline BlockingHandler::~BlockingHandler() {}
+protected:
+	~BlockingHandler() {}
+};
 
 struct BlockingSessionConfig {
 	SceUInt32 maxRequests;
@@ -238,10 +250,10 @@ struct BlockingRequest {
 	BlockingSession *owner;
 };
 
-class BlockingServer {
+class BlockingServer : public sce::Np::Push::CalloutHandlerBase {
 public:
 	BlockingServer();
-	~BlockingServer();
+	virtual ~BlockingServer();
 
 	int Init(ServiceServer *server, ServiceSession *session,
 		 const BlockingServerConfig *config);
@@ -254,10 +266,10 @@ private:
 	NpIpc2Mutex m_mutex;
 };
 
-class BlockingSession {
+class BlockingSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	BlockingSession(BlockingServer *server, ServiceEntry *serviceEntry);
-	~BlockingSession();
+	virtual ~BlockingSession();
 
 	int Init(const BlockingSessionConfig *config);
 	int CreateRequest(IPMI::Session *session, int *outRequestId, const void *optionBuf,
@@ -281,10 +293,10 @@ private:
 	BlockingHandler *m_handler;
 };
 
-class EventFlagServer {
+class EventFlagServer : public sce::Np::Push::CalloutHandlerBase {
 public:
 	EventFlagServer();
-	~EventFlagServer();
+	virtual ~EventFlagServer() {}
 
 	int Init(ServiceServer *server);
 
@@ -296,10 +308,10 @@ struct EventFlagSessionConfig {
 	SceUInt32 numEventFlags;
 };
 
-class EventFlagSession {
+class EventFlagSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	explicit EventFlagSession(EventFlagServer *server);
-	~EventFlagSession();
+	virtual ~EventFlagSession();
 
 	int Init(const char *serviceName, ServiceSession *session,
 		 const EventFlagSessionConfig *config);
@@ -312,10 +324,10 @@ private:
 	NpIpc2EventFlagObj **m_efList;
 };
 
-class EventQueueServer {
+class EventQueueServer : public sce::Np::Push::CalloutHandlerBase {
 public:
 	EventQueueServer();
-	~EventQueueServer();
+	virtual ~EventQueueServer() {}
 
 	int Init(ServiceServer *server);
 
@@ -340,10 +352,10 @@ struct EventQueueChannel {
 	NpIpc2RingBufAlloc ringBuf;
 };
 
-class EventQueueSession {
+class EventQueueSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	explicit EventQueueSession(EventQueueServer *server);
-	~EventQueueSession();
+	virtual ~EventQueueSession();
 
 	int Init(const char *serviceName, ServiceSession *session,
 		 const EventQueueSessionConfig *config);
@@ -392,7 +404,7 @@ struct ServiceDescriptor {
 };
 
 /* ServiceEntry wraps a registered ServiceDescriptor and exposes BlockingHandler */
-class ServiceEntry : public BlockingHandler {
+class ServiceEntry : public sce::Np::Push::CalloutHandlerBase, public BlockingHandler {
 public:
 	ServiceEntry();
 	virtual ~ServiceEntry();
@@ -429,12 +441,13 @@ private:
 };
 
 /* Per-client, per-opened-service instance */
-class ServiceBinding {
+class ServiceBinding : public sce::Np::Push::CalloutHandlerBase {
 public:
 	ServiceBinding();
-	~ServiceBinding();
+	virtual ~ServiceBinding();
 
 	int Init(ServiceEntry *entry, ServiceSession *session);
+	void Term(void);
 	bool IsInit(void) const { return m_entry != NULL; }
 	ServiceEntry *GetEntry(void) const { return m_entry; }
 	BlockingSession *GetBlockingSession(void) const { return m_blSvr; }
@@ -449,7 +462,7 @@ private:
 };
 
 /* Base IPMI per-client session */
-class IpmiSession {
+class IpmiSession : public sce::Np::Push::CalloutHandlerBase {
 public:
 	IpmiSession();
 	virtual ~IpmiSession();
@@ -513,6 +526,7 @@ public:
 
 	int Init(ServiceServer *server, const IPMI::Session::Config *sessionConfig,
 		 const BlockingServerConfig *blockingConfig);
+	void Term(void);
 	ServiceBinding *FindService(SceInt32 serviceType) const;
 	ServiceBinding *RemoveService(SceInt32 serviceType);
 	ServiceBinding *FindServiceByMethodId(SceUInt32 methodId) const;

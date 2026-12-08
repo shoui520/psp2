@@ -110,12 +110,6 @@ Mp3Decoder::~Mp3Decoder()
     m_ctrl = NULL;
 }
 
-void Mp3Decoder::configureDecoder(const void *configData, uint32_t configSize)
-{
-    (void)configData;
-    (void)configSize;
-}
-
 /* 0x81207F5E */
 int Mp3Decoder::openDecoder()
 {

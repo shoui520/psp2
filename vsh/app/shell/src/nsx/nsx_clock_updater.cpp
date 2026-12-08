@@ -71,10 +71,7 @@ private:
 /* 0x8122AFEC..0x8122B088 */
 class NsxPushInfoCheckJob : public paf::job::JobItem {
 public:
-	NsxPushInfoCheckJob()
-		: paf::job::JobItem("SceNsxPushInfoCheckJob", NULL)
-	{
-	}
+	NsxPushInfoCheckJob();
 
 	virtual ~NsxPushInfoCheckJob()
 	{
@@ -90,6 +87,12 @@ public:
 		(void)result;
 	}
 };
+
+/* 0x8122AFEC (CEX) / 0x81222AA4 (TOOL) */
+__attribute__((noinline)) NsxPushInfoCheckJob::NsxPushInfoCheckJob()
+	: paf::job::JobItem("SceNsxPushInfoCheckJob", NULL)
+{
+}
 
 /* 0x8122AE54 */
 static void nsxPushInfoCronCallback(void *userArg)

@@ -904,6 +904,12 @@ TelephonyResult TelBbmcGeneralHandler::SetNetworkRegistration(const SceBbmcNetwo
 	return SetupSetValue(6, NULL, 0);
 }
 
+static __attribute__((noinline)) void logNetworkInfoDebug(const SceBbmcNetworkInfo *info)
+{
+	char desc[68];
+	sce_paf_memcpy(desc, info->serving.description, sizeof(desc));
+}
+
 void TelBbmcGeneralHandler::PollNetworkInfoLocked()
 {
 	m_stateMutex.Lock();
@@ -914,6 +920,7 @@ void TelBbmcGeneralHandler::PollNetworkInfoLocked()
 
 	sce_paf_memcpy(&m_prevNetworkInfo, &m_curNetworkInfo, sizeof(m_curNetworkInfo));
 	sceBbmcGetNetworkInfo(&m_curNetworkInfo);
+	logNetworkInfoDebug(&m_curNetworkInfo);
 	m_validCacheMask |= 4U;
 	m_curNetworkInfo.serving.description[sizeof(m_curNetworkInfo.serving.description) - 1] = '\0';
 
@@ -970,6 +977,11 @@ TelephonyResult TelBbmcGeneralHandler::RefreshNetworkInfo()
 	TelephonyResult res(TEL_OK);
 	PollNetworkInfoLocked();
 	return res;
+}
+
+TelephonyResult TelBbmcGeneralHandler::SetRssiThresholds(const SceBbmcRssiThresholdList *thresholds)
+{
+	return SetupSetValue(7, thresholds, sizeof(*thresholds));
 }
 
 TelephonyResult TelBbmcGeneralHandler::GetRawNetworkInfo(SceBbmcNetworkInfo *outRaw)

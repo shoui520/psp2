@@ -725,6 +725,11 @@ void *At9Parser::getCodecConfig(uint32_t *outSize)
 
 static At9Factory g_at9Factory; /* 0x8156F3FC */
 
+/* 0x811F28F8 / 0x811F2906 (TOOL) */
+__attribute__((noinline)) At9Factory::~At9Factory()
+{
+}
+
 /* 0x811FAE28 */
 At9Factory *getAt9Factory()
 {

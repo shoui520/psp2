@@ -23,6 +23,8 @@ static const int kRoamingStateMap[5] = { 0, 1, 2, 2, 2 };
 /* 0x8152A1C8: packet bearer capability mapping table (10 entries) */
 static const int kPacketBearerMap[10] = { 0, 0, 0, 0, 0, 6, 3, 4, 4, 2 };
 
+static const paf::wstring kUnknownOperatorName(L"unknown");
+
 static paf::thread::Mutex g_operatorNameLookupMutex("SceTelCmnNetCodeUtilOpName", 0);
 
 } /* namespace */
@@ -75,6 +77,13 @@ TelephonyResult TelPacketBearerInfo::GetMappedBearerType(int *outMappedType) con
 /* TelCallEndReasonInfo (0x813E2360..0x813E24B3) */
 TelCallEndReasonInfo::TelCallEndReasonInfo()
 	: m_callEndType(0)
+{
+}
+
+/* 0x813D4314 (TOOL) */
+__attribute__((noinline)) TelCallEndReasonInfo::TelCallEndReasonInfo(
+	int callEndType, const paf::vector<int> &reasonCodes)
+	: m_callEndType(callEndType), m_reasonCodes(reasonCodes)
 {
 }
 
@@ -177,6 +186,13 @@ TelephonyResult TelNetScanInfo::SetOperatorName(const paf::wstring &name)
 	return TelephonyResult(TEL_OK);
 }
 
+/* 0x813D2086 (TOOL) */
+__attribute__((noinline)) TelephonyResult TelNetScanInfo::GetOperatorName(paf::wstring *outName) const
+{
+	*outName = m_operatorName;
+	return TelephonyResult(TEL_OK);
+}
+
 TelephonyResult TelNetScanInfo::SetStatus(int status)
 {
 	m_status = status;
@@ -205,6 +221,12 @@ TelephonyResult TelNetScanInfo::SetRadioCapability(int capability)
 {
 	m_radioCapability = capability;
 	return TelephonyResult(TEL_OK);
+}
+
+/* 0x813DFFDC */
+__attribute__((noinline)) int TelNetScanInfo::GetRadioCapability() const
+{
+	return m_radioCapability;
 }
 
 /* 0x813E017C */
@@ -360,6 +382,15 @@ TelephonyResult TelNetworkInfo::SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc)
 {
 	m_mcc = mcc;
 	m_mnc = mnc;
+	return TelephonyResult(TEL_OK);
+}
+
+/* 0x813E0B80 */
+__attribute__((noinline))
+TelephonyResult TelNetworkInfo::GetPlmn(TelephonyPlmn *outPlmn) const
+{
+	outPlmn->SetMccMnc(m_mcc, m_mnc);
+	outPlmn->SetName(m_operatorName);
 	return TelephonyResult(TEL_OK);
 }
 

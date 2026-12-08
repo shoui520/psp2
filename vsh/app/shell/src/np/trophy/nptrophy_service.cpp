@@ -292,6 +292,36 @@ int TrophyContext::GetOfflineFlag(uint8_t *outOffline) const
 	return 0;
 }
 
+/* 0x812CB3FA */
+__attribute__((noinline)) int TrophyContext::GetServerTag(const void **outTag) const
+{
+	if (m_commSign == NULL)
+		return -2141907447; /* 0x80551609 */
+	*outTag = m_commSign;
+	return 0;
+}
+
+/* 0x812CB492 */
+__attribute__((noinline)) int TrophyContext::GetTrialFlagChecked(uint8_t *outIsTrial) const
+{
+	int ret = GetTrialFlag(outIsTrial);
+	return (ret >= 0) ? 0 : ret;
+}
+
+/* 0x812CB4A4 */
+__attribute__((noinline)) int TrophyContext::GetUnlockAllowedChecked(uint8_t *outAllowed) const
+{
+	int ret = GetUnlockAllowed(outAllowed);
+	return (ret >= 0) ? 0 : ret;
+}
+
+/* 0x812CB4B6 */
+__attribute__((noinline)) int TrophyContext::GetOfflineFlagChecked(uint8_t *outOffline) const
+{
+	int ret = GetOfflineFlag(outOffline);
+	return (ret >= 0) ? 0 : ret;
+}
+
 int TrophyContext::SetTrpConfHandle(TrophyConfHandle **ioHandle)
 {
 	if (ioHandle == NULL || *ioHandle == NULL)
@@ -406,7 +436,8 @@ void TrophyPoolBase::RemoveAll()
 	m_mutex->Unlock();
 }
 
-inline __attribute__((always_inline)) void TrophyPoolBase::SuspendAll(int suspendError)
+/* 0x812C8A98 (CEX) / 0x812BAC3C (TOOL) */
+__attribute__((noinline)) void TrophyPoolBase::SuspendAll(int suspendError)
 {
 	m_mutex->Lock();
 	for (uint32_t i = 0; i < m_capacity; ++i) {
@@ -416,19 +447,6 @@ inline __attribute__((always_inline)) void TrophyPoolBase::SuspendAll(int suspen
 		obj->m_suspendError = suspendError;
 		obj->m_suspendedNotified = 1;
 		obj->OnSuspended(suspendError);
-	}
-	m_mutex->Unlock();
-}
-
-void TrophyPoolBase::ResumeAll()
-{
-	m_mutex->Lock();
-	for (uint32_t i = 0; i < m_capacity; ++i) {
-		TrophyPooledObject *obj = m_slots[i];
-		if (obj == NULL)
-			continue;
-		obj->m_suspendError = 0;
-		obj->m_suspendedNotified = 0;
 	}
 	m_mutex->Unlock();
 }
@@ -482,6 +500,12 @@ int TrophyHandlePoolObj::Init(int handleType)
 	}
 	m_handleType = handleType;
 	return 0;
+}
+
+/* 0x812C9FC4 (TOOL) */
+__attribute__((noinline)) bool TrophyHandlePoolObj::IsSystemHandle() const
+{
+	return m_handleType == 1;
 }
 
 TrophyContextPoolObj::TrophyContextPoolObj()
@@ -602,13 +626,7 @@ int TrophyTitleSessionPoolObj::Init(TrophyHandle *handle, TrophyStorageArbiter *
 /* 0x812CA218 */
 int TrophyTitleSessionPoolObj::OpenSession(TrophyHandle *handle, uint32_t accessFlags, int userId)
 {
-	if (m_userSession == NULL) {
-		m_userSession = new TrophyUserSession();
-		if (m_userSession == NULL)
-			return NP_TROPHY_ERR_OUT_OF_MEMORY;
-	}
-	int ret = m_userSession->Open(handle, g_trophyStorageArbiter, userId, accessFlags);
-	return (ret >= 0) ? 0 : ret;
+	return Init(handle, g_trophyStorageArbiter, userId, accessFlags);
 }
 
 /* 0x812CA24E */
@@ -649,15 +667,6 @@ void TrophyTitleSessionPoolObj::SetBoundStorage(TrophyTitleStoragePoolObj *stora
 	m_boundStorage = storage;
 	if (m_boundStorage != NULL)
 		m_boundStorage->AddRef();
-}
-
-void TrophyTitleSessionPoolObj::SetBoundConfSource(TrophyConfSourcePoolObj *source)
-{
-	if (m_boundConfSource != NULL)
-		m_boundConfSource->ReleaseRef();
-	m_boundConfSource = source;
-	if (m_boundConfSource != NULL)
-		m_boundConfSource->AddRef();
 }
 
 void TrophyTitleSessionPoolObj::OnRemoved()
@@ -756,7 +765,7 @@ int TrophyTitleStoragePoolObj::PurgeStorage(TrophyHandle *handle, TrophyUserSess
 int TrophyTitleStoragePoolObj::OpenForMode(int openMode, TrophyHandle *handle,
 					   TrophyUserSession *session)
 {
-	if (m_openMode == openMode && m_titleStorage != NULL && m_titleStorage->IsOpen())
+	if (IsOpenForMode(openMode))
 		return 0;
 
 	if (m_titleStorage != NULL) {
@@ -865,6 +874,26 @@ int TrophyConfSourcePoolObj::Init(const TrophyCommId *commId)
 }
 
 /* 0x812C8564 */
+int TrophyConfSourcePoolObj::OpenSource(TrophyHandle *handle, const TrophyMount *mount,
+					bool verifySha1)
+{
+	if (m_confSource != NULL && m_confSource->IsOpen() != 0)
+		return 0;
+	if (m_confSource != NULL) {
+		delete m_confSource;
+		m_confSource = NULL;
+	}
+	m_confSource = new TrophyTrpConfSource();
+	if (m_confSource == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	int ret = m_confSource->Open(handle, mount, &m_commId, verifySha1);
+	if (ret < 0) {
+		delete m_confSource;
+		m_confSource = NULL;
+	}
+	return ret;
+}
+
 bool TrophyConfSourcePoolObj::IsSourceOpen() const
 {
 	return (m_confSource != NULL) && (m_confSource->IsOpen() != 0);
@@ -941,6 +970,24 @@ int TrophyStreamPoolObj::OpenStorageSfmStream(TrophyHandle *handle, TrophyTitleS
 	return 0;
 }
 
+class TrophyStorageTitleIconFile : public TrophyConfIconFile {
+public:
+	TrophyStorageTitleIconFile() {}
+	virtual ~TrophyStorageTitleIconFile() {}
+};
+
+class TrophyStorageGroupIconFile : public TrophyConfIconFile {
+public:
+	TrophyStorageGroupIconFile() {}
+	virtual ~TrophyStorageGroupIconFile() {}
+};
+
+class TrophyStorageTrophyIconFile : public TrophyConfIconFile {
+public:
+	TrophyStorageTrophyIconFile() {}
+	virtual ~TrophyStorageTrophyIconFile() {}
+};
+
 /* 0x812CAA14 */
 int TrophyStreamPoolObj::OpenStorageTitleIconStream(TrophyHandle *handle,
 						    TrophyTitleStorage *storage, SceOff *outSize)
@@ -948,7 +995,7 @@ int TrophyStreamPoolObj::OpenStorageTitleIconStream(TrophyHandle *handle,
 	if (m_activeInput != NULL)
 		return NP_TROPHY_ERR_AES_ALREADY_OPEN;
 
-	TrophyConfIconFile *iconFile = new TrophyConfIconFile();
+	TrophyConfIconFile *iconFile = new TrophyStorageTitleIconFile();
 	if (iconFile == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -973,7 +1020,7 @@ int TrophyStreamPoolObj::OpenStorageGroupIconStream(TrophyHandle *handle,
 	if (m_activeInput != NULL)
 		return NP_TROPHY_ERR_AES_ALREADY_OPEN;
 
-	TrophyConfIconFile *iconFile = new TrophyConfIconFile();
+	TrophyConfIconFile *iconFile = new TrophyStorageGroupIconFile();
 	if (iconFile == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -998,7 +1045,7 @@ int TrophyStreamPoolObj::OpenStorageTrophyIconStream(TrophyHandle *handle,
 	if (m_activeInput != NULL)
 		return NP_TROPHY_ERR_AES_ALREADY_OPEN;
 
-	TrophyConfIconFile *iconFile = new TrophyConfIconFile();
+	TrophyConfIconFile *iconFile = new TrophyStorageTrophyIconFile();
 	if (iconFile == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -1071,24 +1118,23 @@ int TrophyStreamPoolObj::OpenTrpTrophyIconStream(TrophyHandle *handle,
 	if (m_activeInput != NULL)
 		return NP_TROPHY_ERR_AES_ALREADY_OPEN;
 
-	char iconName[32];
-	int ret = npTrophyFormatTrophyIconFilename(iconName, trophyId, 0);
-	if (ret < 0)
-		return ret;
+	TrophyTrpFileStream *trpFile = new TrophyTrpFileStream();
+	if (trpFile == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
-	TrophyConfSourceStream *stream = NULL;
-	ret = trpSource->OpenOwnedAssetStream(handle, iconName, &stream);
-	if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND)
+	int ret = trpSource->OpenTrophyIconStream(handle, trophyId, trpFile);
+	if (ret == NP_TROPHY_ERR_ASSET_NOT_FOUND) {
+		delete trpFile;
 		return NP_TROPHY_ERR_ICON_NOT_FOUND;
+	}
 	if (ret >= 0 && outSize != NULL)
-		*outSize = 0;
+		ret = trpFile->GetSize(outSize);
 	if (ret >= 0) {
-		m_ownedTrpStream = stream;
-		m_activeInput = stream;
+		m_ownedStorageFile = trpFile;
+		m_activeInput = trpFile;
 		return 0;
 	}
-	if (stream != NULL)
-		stream->CloseAndRelease();
+	delete trpFile;
 	return ret;
 }
 
@@ -1218,7 +1264,7 @@ void TrophyClientState::SuspendTitleSessions(int reason)
 }
 
 /* 0x812C9D48 */
-void TrophyClientState::SuspendStreams(int reason)
+__attribute__((noinline)) void TrophyClientState::SuspendStreams(int reason)
 {
 	m_streamPool.SuspendAll(reason);
 }
@@ -1256,6 +1302,12 @@ void TrophyClientState::CloseAllOpenTitleStorages()
 /* 0x812C8B9E */
 int TrophyClientState::CreateHandle(int handleType, TrophyHandlePoolObj **outObj)
 {
+	TrophyHandlePoolEntry *entry = new TrophyHandlePoolEntry();
+	if (entry != NULL) {
+		entry->InitHandle(handleType);
+		delete entry;
+	}
+
 	TrophyHandlePoolObj *obj = new TrophyHandlePoolObj();
 	if (obj == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
@@ -1433,6 +1485,11 @@ void TrophyClientState::Resume()
 	if (m_active == 0)
 		return;
 
+	TrophyHandlePoolTable table;
+	table.mutex = m_poolMutex;
+	table.capacity = 0;
+	table.ClearAllSuspended();
+
 	m_handlePool.ResumeAll();
 	for (uint32_t i = 0; i < m_handlePool.GetCapacity(); ++i) {
 		TrophyHandlePoolObj *obj =
@@ -1490,11 +1547,14 @@ int TrophyClientState::AcquireOrCreateTitleStorage(TrophyTitleSessionPoolObj *ti
 	TrophyLwMutex *mutex = g_npTrophyService->GetMutex();
 	mutex->Lock();
 
+	TrophyTitleStoragePoolObj probe;
+	probe.Init(userSession, commId);
+
 	for (uint32_t i = 0; i < m_titleStoragePool.GetCapacity(); ++i) {
 		TrophyTitleStoragePoolObj *entry =
 			static_cast<TrophyTitleStoragePoolObj *>(m_titleStoragePool.GetSlot(i));
 		if (entry != NULL && entry->IsValid() && entry->GetOwnerSession() == userSession &&
-		    entry->GetCommId().Equals(*commId)) {
+		    entry->MatchesCommId(&probe)) {
 			entry->AddRef();
 			*outObj = entry;
 			mutex->Unlock();
@@ -1541,10 +1601,13 @@ int TrophyClientState::AcquireOrCreateConfSource(const TrophyCommId *commId,
 	TrophyLwMutex *mutex = g_npTrophyService->GetMutex();
 	mutex->Lock();
 
+	TrophyConfSourcePoolObj probe;
+	probe.Init(commId);
+
 	for (uint32_t i = 0; i < m_confSourcePool.GetCapacity(); ++i) {
 		TrophyConfSourcePoolObj *entry =
 			static_cast<TrophyConfSourcePoolObj *>(m_confSourcePool.GetSlot(i));
-		if (entry != NULL && entry->IsValid() && entry->GetCommId().Equals(*commId)) {
+		if (entry != NULL && entry->IsValid() && entry->MatchesCommId(&probe)) {
 			entry->AddRef();
 			*outObj = entry;
 			mutex->Unlock();
@@ -1673,11 +1736,8 @@ int SceNpTrophyService::Term()
 	}
 	m_mutex.Unlock();
 
-	if (g_trophyStorageArbiter != NULL) {
-		g_trophyStorageArbiter->Term();
-		delete g_trophyStorageArbiter;
-		g_trophyStorageArbiter = NULL;
-	}
+	TrophyStorageArbiter::TermGlobal();
+	g_trophyStorageArbiter = NULL;
 	m_mutex.Term();
 	m_initialized = 0;
 	return 0;
@@ -1768,53 +1828,21 @@ int SceNpTrophyService::OnClientConnect(SceUID pid, IPMI::Session *session)
 		return 0;
 	}
 
-	int freeSlot = -1;
-	for (int i = 0; i < 8; ++i) {
-		if (m_clients[i] == NULL) {
-			freeSlot = i;
-			break;
-		}
-	}
-
-	if (freeSlot < 0) {
-		m_mutex.Unlock();
-		return NP_TROPHY_ERR_CLIENT_LIMIT;
-	}
-
-	TrophyClientState *client = new TrophyClientState(&m_mutex);
-	if (client == NULL) {
-		m_mutex.Unlock();
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
-	}
-
-	client->Connect(pid, session);
-	m_clients[freeSlot] = client;
-
+	int ret = RegisterClient(pid, session, NULL);
 	m_mutex.Unlock();
-	return 0;
+	return ret;
 }
 
 int SceNpTrophyService::OnClientDisconnect(SceUID pid, IPMI::Session *session, int reason)
 {
+	(void)reason;
 	if (m_initialized == 0)
 		return NP_TROPHY_ERR_NOT_INITIALIZED;
 
 	m_mutex.Lock();
-
-	for (int i = 0; i < 8; ++i) {
-		TrophyClientState *client = m_clients[i];
-		if (client != NULL && client->IsActive() && client->GetPid() == pid &&
-		    client->GetSession() == session) {
-			m_clients[i] = NULL;
-			m_mutex.Unlock();
-			client->Disconnect(reason);
-			delete client;
-			return 0;
-		}
-	}
-
+	int ret = UnregisterClient(pid, session);
 	m_mutex.Unlock();
-	return NP_TROPHY_ERR_CLIENT_NOT_FOUND;
+	return ret;
 }
 
 int SceNpTrophyService::SuspendPid(SceUID pid)
@@ -1896,22 +1924,8 @@ int SceNpTrophyService::ExecDebugOp(int op, const void *arg, SceSize argSize)
 
 		const TrophyDebugMarkBrokenArg *brokenArg =
 			static_cast<const TrophyDebugMarkBrokenArg *>(arg);
-
-		TrophyHandle tempHandle;
-		int ret = tempHandle.Init();
-		if (ret < 0)
-			return ret;
-
-		TrophyUserSession tempSession;
-		ret = tempSession.Open(&tempHandle, g_trophyStorageArbiter, 0, 0x00230002u);
-		if (ret >= 0) {
-			TrophyTitleStorage titleStorage(&tempSession, &brokenArg->commId);
-			ret = titleStorage.MarkBroken(&tempHandle, brokenArg->brokenKind);
-			titleStorage.Close();
-			tempSession.Close();
-		}
-		tempHandle.Term();
-		return ret;
+		return TrophyUserSession::DebugMarkTitleBroken(&brokenArg->commId,
+							       brokenArg->brokenKind);
 	}
 
 	return NP_TROPHY_ERR_INVALID_ARGUMENT;

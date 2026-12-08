@@ -7,6 +7,11 @@
  * are ours (no record names them).
  */
 #include <stddef.h>
+#if !defined(FW_TYPE_CEX)
+#include <stdarg.h>
+#include <std/stdio.h>
+#include <libkernel/libkernel.h>
+#endif
 #include <scetypes.h>
 #include <std/string.h>
 #include <std/string>
@@ -38,19 +43,6 @@ const char **shellThemeGetIconTitles(SceUInt32 *count)
 {
 	*count = 20;
 	return const_cast<const char **>(g_themeSystemTitleIds);
-}
-
-/* 0x813BC6F4 */
-void shellThemeInfoGetFilePath(const LsdbThemeInfo *info, paf::string *path,
-			       const paf::string &name)
-{
-	if (!name.empty()) {
-		paf::string combined = info->path;
-		combined.append(name.c_str(), name.size());
-		*path = combined;
-	} else {
-		*path = name;
-	}
 }
 
 using namespace paf;
@@ -664,6 +656,19 @@ static inline __attribute__((always_inline)) bool themeParseHexColor(const paf::
 	return true;
 }
 
+#if !defined(FW_TYPE_CEX)
+/* (0x813AEC64) TOOL-only theme.xml error logger */
+static __attribute__((noinline)) void themeLogXmlError(const char **filePath, const char *fmt, ...)
+{
+	char msg[2048];
+	va_list args;
+	va_start(args, fmt);
+	sce_paf_vsnprintf(msg, sizeof(msg), fmt, args);
+	va_end(args);
+	sceClibPrintf("[theme xml]error xml:%s %s\n", *filePath, msg);
+}
+#endif
+
 /* (0x813BD44A) */
 static bool themeParseIconParam(LsdbThemeInfo *info, NsxXmlNode &node,
 				IconParam *outIcon, bool allowFilePath)
@@ -672,8 +677,13 @@ static bool themeParseIconParam(LsdbThemeInfo *info, NsxXmlNode &node,
 	     it != node.children.end(); ++it) {
 		if (it->name == "m_iconFilePath") {
 			if (allowFilePath) {
-				if (!themeValidateFileName(it->text))
+				if (!themeValidateFileName(it->text)) {
+#if !defined(FW_TYPE_CEX)
+					const char *fileName = SHELL_THEME_FILE;
+					themeLogXmlError(&fileName, "%s", it->text.c_str());
+#endif
 					return false;
+				}
 				outIcon->m_iconFilePath = it->text;
 			}
 		} else if (it->name == "m_pagePos") {

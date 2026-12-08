@@ -27,7 +27,7 @@ using namespace paf;
 #define NP_FRIEND_STORAGE_APPDATA_ID	101
 #define NP_FRIEND_STORAGE_DATABASE	"/database/friends.db"
 
-/* PLACEHOLDER: how the database is opened (0x10000000 is not SQLite's) */
+/* how the database is opened (0x10000000 is not SQLite's) */
 #define NP_FRIEND_STORAGE_OPEN_FLAGS	(0x10000000 | SQLITE_OPEN_CREATE | SQLITE_OPEN_READWRITE)
 
 /* how long a statement waits for a locked database, in milliseconds */

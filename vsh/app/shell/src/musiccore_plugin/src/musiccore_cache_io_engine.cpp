@@ -90,10 +90,10 @@ public:
     int setCallbacks(StreamOpenCallback openCb, StreamCloseCallback closeCb,
                      StreamSeekCallback seekCb, StreamReadCallback readCb,
                      StreamStatSizeCallback statSizeCb, StreamErrorCallback errCb);
-    uint8_t isReady() const { return m_isInitialized; }
+    uint8_t isReady() const;
     int openStream(void *streamHandle);
     int closeStream();
-    bool isStreamOpen() const { return m_streamHandle != NULL; }
+    bool isStreamOpen() const;
     int getStreamSize(int64_t *outSize) const;
     int getStreamPath(const char **outPath) const;
     int setStreamPath(const char *path);
@@ -202,6 +202,18 @@ struct PrefetchWorkerArg {
     uint8_t streamId;
     uint8_t padTail[3];
 };
+
+/* 0x811FBD04 (TOOL) */
+__attribute__((noinline)) uint8_t CacheIoEngine::isReady() const
+{
+    return m_isInitialized;
+}
+
+/* 0x811FBE74 (TOOL) */
+__attribute__((noinline)) bool CacheIoEngine::isStreamOpen() const
+{
+    return m_streamHandle != NULL;
+}
 
 /* 0x81203294 */
 int CacheIoEngine::destroySyncCaches()

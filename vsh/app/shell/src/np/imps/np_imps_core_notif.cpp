@@ -89,7 +89,7 @@ static void npImpsNotifOnMessageRecv(const NpImpsSessionIdentity *session,
 }
 
 /* 0x8131F45A */
-static inline __attribute__((always_inline)) void npImpsNotifHandleSessionState(const NpImpsSessionIdentity *session, int sessionState,
+static __attribute__((noinline)) void npImpsNotifHandleSessionState(const NpImpsSessionIdentity *session, int sessionState,
 					  int errorCode)
 {
 	(void)session;

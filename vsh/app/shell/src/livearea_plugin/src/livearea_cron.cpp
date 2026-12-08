@@ -1,6 +1,6 @@
 /*
  * livearea_cron.cpp: livearea_plugin daily cron job scheduler ("SceLiveAreaDailyCronJob";
- * 0x81199DA8-0x8119A408, sti 0x81199DA8). The file and class names are ours (PLACEHOLDER).
+ * 0x81199DA8-0x8119A408, sti 0x81199DA8).
  */
 #include <stddef.h>
 #include <scetypes.h>

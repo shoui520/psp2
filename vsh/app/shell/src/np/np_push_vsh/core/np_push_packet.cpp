@@ -374,8 +374,18 @@ int Packet::CreateChangeStatusRequest(const NpPushOnlineId *onlineId, int newSta
 	return 0;
 }
 
+/* 0x813AE85C: IsServiceCommunicationMethod */
+bool Packet::IsServiceCommunicationMethod(void) const
+{
+	NP_PUSH_ASSERT(m_root != NULL, "HasQuery", "core\\np_push_packet.cpp", 412,
+		       "m_obj != 0");
+	if (SceNpCommonPs4_E8740CE6(m_root, "query") != NULL)
+		return false;
+	return SceNpCommonPs4_42CAF6ED(m_root, "returnCode") == NULL;
+}
+
 /* 0x813ADD40: GetMethod */
-int Packet::GetMethod(int *outMethod) const
+inline __attribute__((always_inline)) int Packet::GetMethod(int *outMethod) const
 {
 	if (m_root == NULL || outMethod == NULL)
 		return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
@@ -390,7 +400,7 @@ int Packet::GetMethod(int *outMethod) const
 }
 
 /* 0x813ADD98: HasTranId */
-bool Packet::HasTranId(void) const
+inline __attribute__((always_inline)) bool Packet::HasTranId(void) const
 {
 	if (m_root == NULL)
 		return false;
@@ -398,7 +408,7 @@ bool Packet::HasTranId(void) const
 }
 
 /* 0x813ADDC4: GetTranId */
-int Packet::GetTranId(char *outBuf, SceSize bufSize) const
+inline __attribute__((always_inline)) int Packet::GetTranId(char *outBuf, SceSize bufSize) const
 {
 	NP_PUSH_ASSERT(m_root != NULL, "GetTranId", "core\\np_push_packet.cpp", 442,
 		       "m_root != NULL");

@@ -645,7 +645,7 @@ static void indicatorNoticeManagerOnItemDone(int result, int option)
 /* the events' icons read by their titles, each title once, the events kept for the callback
    (0x81170DC0) */
 void IndicatorNoticeManager::LoadIconInfo(const vector<LsdbNewEventPtr> &events,
-					  IndicatorIconInfoCB callback)
+					  IndicatorIconInfoCallback callback)
 {
 	vector<string> titleIds;
 	vector<LsdbNewEventPtr> &list = const_cast<vector<LsdbNewEventPtr> &>(events);

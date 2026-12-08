@@ -4,36 +4,45 @@
  * Sony path: vsh/app/common/src/np/np_ipc_ps4/np_ipc2/server/np_ipc2_ipmi_server.cpp
  * 3.650.011-CEX: 0x813B8288..0x813B899B
  */
+#include <std/new>
 #include "np_ipc2_internal.h"
 
 namespace sce {
 namespace Np {
 namespace Ipc2 {
 
-struct DispatchThreadObj {
-	NpIpc2ThreadBase base;
+class DispatchThreadObj {
+public:
+	explicit DispatchThreadObj(IpmiServer *server) : owner(server)
+	{
+		SceNpCommonPs4_04CBEB81(AsThreadBase());
+	}
+
+	virtual ~DispatchThreadObj()
+	{
+		SceNpCommonPs4_502309F4(AsThreadBase());
+	}
+
+	virtual int Run(void)
+	{
+		if (owner != NULL)
+			return owner->DispatchLoop();
+		return 0;
+	}
+
+	static void operator delete(void *ptr)
+	{
+		if (ptr != NULL)
+			SceNpCommonPs4_BB5282C8(ptr);
+	}
+
+	NpIpc2ThreadBase *AsThreadBase(void)
+	{
+		return reinterpret_cast<NpIpc2ThreadBase *>(this);
+	}
+
+	SceUInt8 threadStorage[sizeof(NpIpc2ThreadBase) - sizeof(void *)];
 	IpmiServer *owner;
-};
-
-static int DispatchThreadEntry(DispatchThreadObj *threadObj)
-{
-	if (threadObj != NULL && threadObj->owner != NULL)
-		return threadObj->owner->DispatchLoop();
-	return 0;
-}
-
-static void DispatchThreadDestroy(DispatchThreadObj *threadObj)
-{
-	SceNpCommonPs4_502309F4(&threadObj->base);
-	SceNpCommonPs4_BB5282C8(threadObj);
-}
-
-static const void *const kDispatchThreadVtable[] = {
-	NULL,
-	NULL,
-	reinterpret_cast<const void *>(SceNpCommonPs4_502309F4),
-	reinterpret_cast<const void *>(DispatchThreadDestroy),
-	reinterpret_cast<const void *>(DispatchThreadEntry)
 };
 
 /* ============================================================================
@@ -217,11 +226,8 @@ int IpmiServer::StartDispatch(void)
 	if (rawThread == NULL)
 		return SCE_NP_IPC2_ERROR_OUT_OF_MEMORY;
 
-	DispatchThreadObj *threadObj = static_cast<DispatchThreadObj *>(rawThread);
-	SceNpCommonPs4_04CBEB81(&threadObj->base);
-	threadObj->base.vtable = &kDispatchThreadVtable[2];
-	threadObj->owner = this;
-	m_dispatchThread = &threadObj->base;
+	DispatchThreadObj *threadObj = new (rawThread) DispatchThreadObj(this);
+	m_dispatchThread = threadObj->AsThreadBase();
 
 	char threadName[32];
 	sceClibSnprintf(threadName, sizeof(threadName), "%sIpcServer", m_serverName);

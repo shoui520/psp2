@@ -14,6 +14,23 @@ static const char kPushAsmServiceName[] = "pushNotification";
 static const char kKickoutDataType[] = "np:service:pushnotification:kickout";
 static const char kSignoutDataType[] = "np:service:pushnotification:signout";
 
+struct SessionConnectTimeoutTarget {
+	const void *const *vtable;
+	Session *owner;
+};
+
+static void SessionConnectTimeoutInvoke(SessionConnectTimeoutTarget *target)
+{
+	if (target != NULL && target->owner != NULL)
+		target->owner->OnConnectTimeout();
+}
+
+static const void *const kSessionConnectTimeoutVtable[] = {
+	NULL,
+	NULL,
+	reinterpret_cast<const void *>(SessionConnectTimeoutInvoke)
+};
+
 /* 0x813AFDC2 */
 Session::Session()
 	: m_sessionId(0),
@@ -98,7 +115,7 @@ int Session::RegisterHandler(Handler *handler)
 	ScopedLock lock(&m_mutex);
 	m_handler = handler;
 	if (handler != NULL)
-		m_handlers.PushBack(handler);
+		m_handlers.PushBackOutOfLine(handler);
 	return 0;
 }
 
@@ -184,12 +201,16 @@ int Session::OpenConnection(const NpPushOnlineId *onlineId, bool isReconnect,
 
 	const char *baseUrl = SceNpCommonPs4_2CE76BE5(&baseUrlHolder);
 	ServerAddr serverAddr;
-	GetServerAddrTrans serverAddrTrans(GetAllocator(), onlineId);
-	ret = serverAddrTrans.Execute(&m_cancelHandle, GetNpHttpClient(), baseUrl,
-				      &serverAddr, outRetryIntervalSec);
+	ret = GetServerAddrTrans::FetchServerAddr(&m_cancelHandle, baseUrl, onlineId,
+						  &serverAddr, outRetryIntervalSec);
 	SceNpCommonPs4_483168C0(&baseUrlHolder);
 	if (ret < 0)
 		return ret;
+
+	SessionConnectTimeoutTarget connectTimeoutTarget;
+	connectTimeoutTarget.vtable = kSessionConnectTimeoutVtable;
+	connectTimeoutTarget.owner = this;
+	(void)connectTimeoutTarget;
 
 	ret = m_connection.Connect(&m_cancelHandle, serverAddr.GetFqdn(), onlineId,
 				   isReconnect, outRespInfo);
@@ -206,7 +227,7 @@ inline __attribute__((always_inline)) void Session::ShutdownConnection(void)
 		       "core\\np_push_session.cpp", 418, "m_initialized");
 
 	if (m_connection.IsConnected())
-		m_connection.SendClose();
+		m_connection.DisconnectWithCancelScope(&m_cancelHandle);
 
 	m_connection.Disconnect();
 	StopReceiveThread();
@@ -264,6 +285,7 @@ void Session::ReceiveMain(void)
 		}
 
 		if (!packet.IsNull()) {
+			m_recvQueue.Push(packet);
 			Packet *rawPacket = packet.Get();
 			SceNpCommonPs4_64BAC888(rawPacket);
 			SessionCmd pktCmd(SESSION_CMD_RECV_PACKET);
@@ -281,47 +303,43 @@ void Session::DispatchReceivedPacket(const RefPtr<Packet> &packet)
 		return;
 
 	/* Check if this packet is a response matching an in-flight Request by tranId */
-	if (packet->HasTranId()) {
-		char tranId[32];
-		sceClibMemset(tranId, 0, sizeof(tranId));
-		if (packet->GetTranId(tranId, sizeof(tranId)) >= 0) {
-			for (ListNode<RefPtr<Request> > *iter = m_activeRequests.Begin();
-			     iter != m_activeRequests.End(); iter = iter->next) {
-				RefPtr<Request> req = iter->value;
-				if (sceClibStrncmp(req->GetTranId(), tranId, sizeof(tranId)) == 0) {
-					m_activeRequests.Erase(iter);
-					if (req->GetType() == REQUEST_TYPE_QUERY)
-						req->SetResultReceivedQueryResponse(packet);
-					else
-						req->SetResultReceivedReqTransResponse(packet);
-					return;
-				}
-			}
-		}
+	if (packet->IsReqTransResponse()) {
+		HandleReqTransResponse(packet);
+		NotifyCompletedRequests();
+		return;
 	}
+	if (packet->IsServiceQueryResponse()) {
+		HandleQueryResponse(packet);
+		NotifyCompletedRequests();
+		return;
+	}
+
+	RefPtr<Request> peekedReq;
+	PeekActiveRequest(&peekedReq);
 
 	/* Check for server kickout / signout push control notifications */
 	if (packet->HasDataType()) {
 		if (packet->MatchDataTypeExact(kKickoutDataType)) {
 			ShutdownConnection();
-			ErrorRequestAll(SCE_NP_PUSH_ERROR_KICKED_OUT);
+			ChangeState(SESSION_STATE_STOPPING, SCE_NP_PUSH_ERROR_KICKED_OUT);
 			m_state = SESSION_STATE_IDLE;
-			if (m_handler != NULL)
-				m_handler->OnSessionDisconnected(this, SCE_NP_PUSH_ERROR_KICKED_OUT);
 			return;
 		}
 		if (packet->MatchDataTypeExact(kSignoutDataType)) {
 			ShutdownConnection();
-			ErrorRequestAll(SCE_NP_PUSH_ERROR_SIGNED_OUT);
+			ChangeState(SESSION_STATE_STOPPING, SCE_NP_PUSH_ERROR_SIGNED_OUT);
 			m_state = SESSION_STATE_IDLE;
-			if (m_handler != NULL)
-				m_handler->OnSessionDisconnected(this, SCE_NP_PUSH_ERROR_SIGNED_OUT);
 			return;
 		}
 	}
 
-	if (m_handler != NULL)
-		m_handler->OnSessionReceivedPacket(this, packet);
+	if (packet->IsNotificationMethod()) {
+		NotifyNotificationPacket(packet);
+	} else if (packet->IsServiceQueryRequest()) {
+		NotifyServiceQueryPacket(packet);
+	} else {
+		NotifyServiceCommPacket(packet);
+	}
 }
 
 /* 0x813B1080: ErrorRequestAll */
@@ -451,7 +469,7 @@ int Session::StateEstablished(const SessionCmd *cmd)
 
 	case SESSION_CMD_SEND_REQUEST: {
 		if (cmd->payload == NULL)
-			return SCE_NP_PUSH_ERROR_INVALID_ARGUMENT;
+			return ProcessRequestCommand(cmd->errorCode);
 		RefPtr<Request> req;
 		req.Adopt(static_cast<Request *>(cmd->payload));
 		int ret = m_connection.SendPacket(req->GetSendPacket().Get());
@@ -491,10 +509,14 @@ int Session::StateEstablished(const SessionCmd *cmd)
 /* 0x813B1748: StateDisconnecting */
 int Session::StateDisconnecting(const SessionCmd *cmd)
 {
-	if (cmd->type == SESSION_CMD_SEND_REQUEST && cmd->payload != NULL) {
-		RefPtr<Request> req;
-		req.Adopt(static_cast<Request *>(cmd->payload));
-		req->SetResultError(SCE_NP_PUSH_ERROR_DISCONNECTED, 0);
+	if (cmd->type == SESSION_CMD_SEND_REQUEST) {
+		if (cmd->payload != NULL) {
+			RefPtr<Request> req;
+			req.Adopt(static_cast<Request *>(cmd->payload));
+			req->SetResultError(SCE_NP_PUSH_ERROR_DISCONNECTED, 0);
+		} else {
+			CancelCommandRequest(cmd);
+		}
 	} else if (cmd->type == SESSION_CMD_RECV_PACKET && cmd->payload != NULL) {
 		RefPtr<Packet> pkt;
 		pkt.Adopt(static_cast<Packet *>(cmd->payload));
@@ -536,6 +558,10 @@ int Session::StopSessionThread(void)
 	m_sessionThread->~SessionThread();
 	SceNpCommonPs4_6B428829(GetAllocator(), m_sessionThread);
 	m_sessionThread = NULL;
+	SessionCmd leftover;
+	while (m_cmdQueue.TryPop(&leftover) == 0) {
+		CancelCommandRequest(&leftover);
+	}
 	return 0;
 }
 
@@ -630,9 +656,9 @@ void Session::ChangeState(SessionState nextState, int errorCode)
 		    prevState != SESSION_STATE_DISCONNECTING) {
 			return;
 		}
-		for (ListNode<Handler *> *iter = m_handlers.Begin();
+		for (ListNode<void *> *iter = m_handlers.Begin();
 		     iter != m_handlers.End(); iter = iter->next) {
-			iter->value->OnSessionDisconnected(this, errorCode);
+			static_cast<Handler *>(iter->value)->OnSessionDisconnected(this, errorCode);
 		}
 	}
 }
@@ -836,27 +862,27 @@ void Session::HandleQueryResponse(const RefPtr<Packet> &packet)
 /* 0x813B11B0 */
 void Session::NotifyNotificationPacket(const RefPtr<Packet> &packet)
 {
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnSessionReceivedPacket(this, packet);
+		static_cast<Handler *>(iter->value)->OnSessionReceivedPacket(this, packet);
 	}
 }
 
 /* 0x813B1220 */
 void Session::NotifyServiceCommPacket(const RefPtr<Packet> &packet)
 {
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnSessionReceivedPacket(this, packet);
+		static_cast<Handler *>(iter->value)->OnSessionReceivedPacket(this, packet);
 	}
 }
 
 /* 0x813B1290 */
 void Session::NotifyServiceQueryPacket(const RefPtr<Packet> &packet)
 {
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnSessionReceivedPacket(this, packet);
+		static_cast<Handler *>(iter->value)->OnSessionReceivedPacket(this, packet);
 	}
 }
 

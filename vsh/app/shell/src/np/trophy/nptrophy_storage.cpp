@@ -13,6 +13,8 @@
 #include "nptrophy_net.h"
 #include "nptrophy_service.h"
 
+extern int npSnsFbUtilAbortRequest(int reqId);
+
 namespace {
 
 static const char *const kActiveDirSuffix = "";
@@ -34,10 +36,20 @@ public:
 	virtual ~TrophySnsCancelToken() {}
 
 protected:
-	virtual void OnCancel(int errorCode) { (void)errorCode; }
+	virtual void OnCancel(int errorCode)
+	{
+		(void)errorCode;
+		npSnsFbUtilAbortRequest(m_snsContext);
+	}
 
 private:
 	int m_snsContext;
+};
+
+class TrophySnsTitleIconStream : public TrophyNetIconStream {
+public:
+	TrophySnsTitleIconStream() {}
+	virtual ~TrophySnsTitleIconStream() {}
 };
 
 } /* namespace */
@@ -201,7 +213,7 @@ int TrophyAssetExtractor::Begin(const char *filename, TrophyInputStream *input,
 	m_commId = *options->commId;
 	npTrophyStrlcpy(m_filename, filename, sizeof(m_filename));
 
-	int ret = npTrophyParseAssetFilename(m_filename, &m_assetDesc);
+	int ret = npTrophyParseAssetFilenameChecked(m_filename, &m_assetDesc);
 	if (ret < 0)
 		return ret;
 
@@ -296,6 +308,12 @@ int TrophyAssetExtractor::Begin(const char *filename, TrophyInputStream *input,
 		return ret;
 	}
 	return 0;
+}
+
+/* 0x812D6CB2 */
+__attribute__((noinline)) bool TrophyAssetExtractor::IsActive() const
+{
+	return m_sfmStream != NULL || m_teeStream != NULL;
 }
 
 /* 0x812D6CC6 */
@@ -643,7 +661,9 @@ int npTrophyReadDecodedSfmText(TrophyHandle *handle, TrophyFileBase *file, uint6
 		if (readBuf.IsEof())
 			return NP_TROPHY_ERR_UNEXPECTED_EOF;
 		if (readBuf.IsEmpty()) {
-			ret = readBuf.Refill(handle, file);
+			SceSize bytesRead = 0;
+			ret = readBuf.RefillBounded(handle, file, byteLength - produced,
+						    &bytesRead);
 			if (ret < 0)
 				return ret;
 			if (readBuf.IsEmpty())
@@ -884,6 +904,14 @@ int npTrophyExtractTrophyTextInfo(TrophyHandle *handle, TrophyFileBase *file,
  * TrophyHandlePoolEntry & TrophyHandlePoolTable (0x812D7D04..0x812D7EA7)
  * ========================================================================= */
 
+TrophyHandlePoolItemBase::~TrophyHandlePoolItemBase()
+{
+	if (m_backPointer != NULL) {
+		*m_backPointer = NULL;
+		m_backPointer = NULL;
+	}
+}
+
 /* 0x812D7D04 */
 TrophyHandlePoolEntry::TrophyHandlePoolEntry()
 	: m_slotId(0),
@@ -894,7 +922,6 @@ TrophyHandlePoolEntry::TrophyHandlePoolEntry()
 	  m_activeFlag(0),
 	  m_ownerData(NULL),
 	  m_extraData(NULL),
-	  m_backPointer(NULL),
 	  m_handleKind(-1),
 	  m_handle(NULL)
 {
@@ -1864,7 +1891,7 @@ int TrophyUserStorage::ReadTitleRecord(TrophyHandle *handle, TrophyTitleRecord *
 	}
 
 	if (!m_transFile.IsOpen()) {
-		outRecord->transJournal.Clear();
+		outRecord->transJournal.Reset();
 		outRecord->transCounts.Clear();
 		return 0;
 	}
@@ -1965,7 +1992,8 @@ int TrophyUserStorage::ApplySyncSession(TrophyHandle *handle, const TrophyDualTi
 		return 0;
 	}
 
-	TrophySyncTitleResultBase *result = syncSession->FindResult(m_commId);
+	TrophySyncTitleResultBase *result =
+		static_cast<TrophyTitleSyncSession *>(syncSession)->FindTitleResult(m_commId);
 	if (result == NULL) {
 		if (!m_transFile.IsOpen())
 			return 0;
@@ -2016,6 +2044,18 @@ int TrophyUserStorage::ApplySyncSession(TrophyHandle *handle, const TrophyDualTi
 		*outUnlockedPlatinumId = platDelta.trophyId;
 	}
 	return 0;
+}
+
+/* 0x812D4B78 */
+__attribute__((noinline)) int TrophyUserStorage::ApplySyncSession(
+	TrophyHandle *handle, const TrophyDualTick *ticks, TrophySyncSessionBase *syncSession)
+{
+	uint32_t syncFlags = 0;
+	NpTrophyFlagArray syncedTrophies;
+	int unlockedPlatinumId = -1;
+	int ret = ApplySyncSession(handle, ticks, syncSession, &syncFlags, &syncedTrophies,
+				   &unlockedPlatinumId);
+	return (ret >= 0) ? 0 : ret;
 }
 
 /* 0x812D4B98 */
@@ -2550,7 +2590,7 @@ int TrophyUserIndexStorage::RemoveIndexFile()
 		return ret;
 
 	char indexPath[256];
-	ret = npTrophyJoinBasePath(indexPath, guard.GetPath(), 1, "TRPUSER.DAT");
+	ret = npTrophyJoinBaseFileOne(indexPath, guard.GetPath(), "TRPUSER.DAT");
 	if (ret < 0)
 		return ret;
 
@@ -2654,7 +2694,7 @@ int TrophyUserIndexStorage::Open(TrophyHandle *handle, int accessMode,
 		return ret;
 
 	char indexPath[256];
-	ret = npTrophyJoinBasePath(indexPath, m_dirGuard.GetPath(), 1, "TRPUSER.DAT");
+	ret = npTrophyJoinBaseFileOne(indexPath, m_dirGuard.GetPath(), "TRPUSER.DAT");
 	if (ret >= 0) {
 		bool exists = false;
 		ret = npTrophyPathExists(indexPath, &exists);
@@ -3242,7 +3282,7 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 			    ret == NP_TROPHY_ERR_PARAM_INI_CORRUPT ||
 			    ret == NP_TROPHY_ERR_BROKEN_CONF) {
 				m_titleRecord->MarkBroken(0);
-				if (m_session->IsWritable())
+				if (m_session->CanAutoRepair())
 					indexStorage->UpdateTitle(handle, m_titleRecord, false);
 			}
 			DestroyComponents();
@@ -3255,7 +3295,7 @@ int TrophyTitleStorage::Open(TrophyHandle *handle, uint32_t openFlags)
 	if (ret < 0) {
 		if (IsDataCorruptionError(ret)) {
 			m_titleRecord->MarkBroken(0);
-			if (m_session->IsWritable())
+			if (m_session->CanAutoRepair())
 				indexStorage->UpdateTitle(handle, m_titleRecord, false);
 		}
 		DestroyComponents();
@@ -3377,7 +3417,7 @@ int TrophyTitleStorage::PublishUnlockedToSns(TrophyHandle *handle,
 		char iconUrl[516];
 		if (ret >= 0) {
 			TrophyNetClient *netClient = m_session->GetNetClient();
-			TrophyNetIconStream iconStream;
+			TrophySnsTitleIconStream iconStream;
 			ret = iconStream.OpenTitleIcon(handle, netClient->GetHttpTemplate(), NULL,
 						       &m_commId, sysLang, 0, true, iconUrl);
 			if (ret >= 0)
@@ -3451,7 +3491,7 @@ int TrophyTitleStorage::BuildInitialSyncSession(TrophyHandle *handle,
 	if (ret < 0 || !npTrophyIsValidNpEnvironment(env))
 		return ret < 0 ? ret : 0;
 
-	TrophySyncSessionBase *session = new TrophySyncSessionBase();
+	TrophySyncSessionBase *session = new TrophyTitleSyncSession();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3484,7 +3524,7 @@ int TrophyTitleStorage::BuildDownloadSyncSession(TrophyHandle *handle,
 	if (ret < 0 || !npTrophyIsValidNpEnvironment(env))
 		return ret < 0 ? ret : 0;
 
-	TrophySyncSessionBase *session = new TrophySyncSessionBase();
+	TrophySyncSessionBase *session = new TrophyTitleSyncSession();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3544,7 +3584,7 @@ int TrophyTitleStorage::BuildPeriodicSyncSession(TrophyHandle *handle, const Tro
 	if (!shouldSync)
 		return 0;
 
-	TrophySyncSessionBase *session = new TrophySyncSessionBase();
+	TrophySyncSessionBase *session = new TrophyTitleSyncSession();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3574,7 +3614,7 @@ int TrophyTitleStorage::BuildUploadSyncSession(TrophyHandle *handle,
 	if (ret < 0 || !npTrophyIsValidNpEnvironment(env))
 		return ret < 0 ? ret : 0;
 
-	TrophySyncSessionBase *session = new TrophySyncSessionBase();
+	TrophySyncSessionBase *session = new TrophyTitleSyncSession();
 	if (session == NULL)
 		return NP_TROPHY_ERR_OUT_OF_MEMORY;
 
@@ -3917,13 +3957,9 @@ int TrophyTitleStorage::InstallFromNetwork(TrophyHandle *handle, TrophyConfSourc
 			defaultConf = NULL;
 		}
 		if (ret >= 0) {
-			uint32_t syncFlags = 0;
-			int unlockedPlatId = -1;
 			NpTrophyFlagArray syncedTrophies;
 			sceClibMemset(&syncedTrophies, 0, sizeof(syncedTrophies));
-			ret = m_userStorage->ApplySyncSession(handle, &nowTicks, syncSession,
-							      &syncFlags, &syncedTrophies,
-							      &unlockedPlatId);
+			ret = m_userStorage->ApplySyncSession(handle, &nowTicks, syncSession);
 			if (ret >= 0) {
 				{
 					TrophyNoCancelGuard noCancel(handle);
@@ -4051,13 +4087,13 @@ int TrophyTitleStorage::BuildUnlockParams(TrophyContext *context, bool forceDebu
 	uint8_t unlockAllowed = 1;
 	uint8_t offlineFlag = 0;
 	if (!forceDebug) {
-		ret = context->GetTrialFlag(&isTrial);
+		ret = context->GetTrialFlagChecked(&isTrial);
 		if (ret < 0)
 			return ret;
-		ret = context->GetUnlockAllowed(&unlockAllowed);
+		ret = context->GetUnlockAllowedChecked(&unlockAllowed);
 		if (ret < 0)
 			return ret;
-		ret = context->GetOfflineFlag(&offlineFlag);
+		ret = context->GetOfflineFlagChecked(&offlineFlag);
 		if (ret < 0)
 			return ret;
 	}
@@ -4635,4 +4671,16 @@ int TrophyTitleStorage::OpenTrophyIcon(TrophyHandle *handle, int trophyId,
 	if (ret < 0)
 		return ret;
 	return m_confStorage->OpenTrophyIcon(handle, trophyId, iconFile);
+}
+
+/* 0x812D373C (CEX) / 0x812C58E0 (TOOL) */
+bool TrophyConfStorage::IsOpen() const
+{
+	return m_ur0ParamIni.IsOpen();
+}
+
+/* 0x812D5F60 (CEX) / 0x812C8104 (TOOL) */
+bool TrophyUserIndexStorage::IsOpen() const
+{
+	return m_isOpen != 0;
 }

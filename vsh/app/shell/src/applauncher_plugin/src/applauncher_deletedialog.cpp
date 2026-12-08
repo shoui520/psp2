@@ -90,7 +90,7 @@ extern "C" int vshCoredumpCreateDump(SceUID pid, const char *titleId, SceSize ti
 #define APPLAUNCHER_DELETE_BUTTON_OK		2
 #define APPLAUNCHER_DELETE_BUTTON_ERROR		3
 
-/* PLACEHOLDER: a PSP game's ATTRIBUTE bit for its save data, a game card application's for its
+/* a PSP game's ATTRIBUTE bit for its save data, a game card application's for its
    data */
 #define APPLAUNCHER_DELETE_ATTR_PSP_SAVEDATA	0x200000
 #define APPLAUNCHER_DELETE_ATTR_GC_DATA		1
@@ -101,7 +101,7 @@ extern "C" int vshCoredumpCreateDump(SceUID pid, const char *titleId, SceSize ti
 /* LsdbValue's integer type */
 #define APPLAUNCHER_DELETE_VALUE_INTEGER	0
 
-/* PLACEHOLDER: the "REFERER_TITLE_ID" parameter, the application this one was started from */
+/* the "REFERER_TITLE_ID" parameter, the application this one was started from */
 #define LSDB_KEY_REFERER_TITLE_ID		0x9F130D41u
 /* "INSTALL_DIR_SAVEDATA" (also game_appinfo.h's) */
 #define APPLAUNCHER_DELETE_KEY_SAVEDATA_DIR	0x10954174u
@@ -113,7 +113,7 @@ extern "C" int vshCoredumpCreateDump(SceUID pid, const char *titleId, SceSize ti
 #define APPLAUNCHER_DELETE_WAIT_INTERVAL	500
 #define APPLAUNCHER_DELETE_WAIT_COUNT		120
 
-/* PLACEHOLDER: the deletion's errors: the application deleted while the context menu's value is
+/* the deletion's errors: the application deleted while the context menu's value is
    set (0x80103300), an application still running (0x80103305, 0x80103309), the category kind
    not given (0x8010330D), and a game card's application, the card gone (0x8010330E) */
 #define APPLAUNCHER_ERROR_DELETE_VALUE		((int)0x80103300)
@@ -121,7 +121,7 @@ extern "C" int vshCoredumpCreateDump(SceUID pid, const char *titleId, SceSize ti
 #define APPLAUNCHER_ERROR_DELETE_RUNNING	((int)0x80103309)
 #define APPLAUNCHER_ERROR_DELETE_KIND		((int)0x8010330D)
 #define APPLAUNCHER_ERROR_DELETE_NO_CARD	((int)0x8010330E)
-/* PLACEHOLDER: what the game plugin gives without the game card (value only), what LocalFile
+/* what the game plugin gives without the game card (value only), what LocalFile
    gives for gro0: then (value only), and AppMgr's for save data it cannot read (value only) */
 #define APPLAUNCHER_DELETE_GC_GONE		((int)0x8032001A)
 #define APPLAUNCHER_DELETE_GRO0_GONE		((int)0x80AF5024)
@@ -132,7 +132,7 @@ static const CommonGuiDialogPage s_deletePage = {
 	{ 0x3A918C2C, 0x438C7285, 0xFEA43112 }
 };
 
-/* PLACEHOLDER: a "DeleteDialog" job: a function run on the queue and one called when done, both
+/* a "DeleteDialog" job: a function run on the queue and one called when done, both
    with the argument (its code folds with ApplauncherAboutThisGameJob's; its vtable is its own,
    0x8152F27C) */
 class ApplauncherDeleteDialogJob : public job::JobItem {
@@ -171,7 +171,7 @@ public:
 	void *m_arg;
 };
 
-/* PLACEHOLDER: an icon's deletion over the home (64 bytes) */
+/* an icon's deletion over the home (64 bytes) */
 class ApplauncherDeleteDialog {
 public:
 	ApplauncherDeleteDialog(const common::SharedPtr<ApplauncherIcon> &icon, void *context,
@@ -195,7 +195,7 @@ public:
 
 typedef char ApplauncherDeleteDialogSize[sizeof(ApplauncherDeleteDialog) == 64 ? 1 : -1];
 
-/* PLACEHOLDER: the deletion open (0x815443D0) */
+/* the deletion open (0x815443D0) */
 ApplauncherDeleteDialog *g_applauncherDeleteDialog;
 
 static void applauncherDeleteDialogOnClose(SceInt32 value, SceInt32 button, void *arg);
@@ -956,7 +956,7 @@ static void applauncherDeleteDialogShowPartialConfirm(ApplauncherDeleteDialog *d
 }
 
 /* (0x810D5816, TOOL) */
-static void applauncherDeleteDialogShowCoreConfirm(ApplauncherDeleteDialog *dialog)
+static __attribute__((noinline)) void applauncherDeleteDialogShowCoreConfirm(ApplauncherDeleteDialog *dialog)
 {
 	CommonGuiLayoutDialogParam param;
 
@@ -981,7 +981,7 @@ static void applauncherDeleteDialogShowCoreConfirm(ApplauncherDeleteDialog *dial
 }
 
 /* (0x810D5E16, TOOL) */
-static void applauncherDeleteDialogShowCoreDone(ApplauncherDeleteDialog *dialog)
+static __attribute__((noinline)) void applauncherDeleteDialogShowCoreDone(ApplauncherDeleteDialog *dialog)
 {
 	CommonGuiLayoutDialogParam param;
 

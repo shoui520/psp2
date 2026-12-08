@@ -53,31 +53,26 @@ int UserContext::RequestStart(Session *session, NpPushHandle *cancelHandle)
 	if (m_desiredStatus == m_serverStatus)
 		return 0;
 
-	RefPtr<Packet> packet;
+	int reqId = 0;
 	int ret = 0;
 	if (m_serverStatus == PRESENCE_STATUS_OFFLINE &&
 	    m_desiredStatus != PRESENCE_STATUS_OFFLINE) {
-		ret = Packet::CreateLoginRequest(&m_onlineId, m_desiredStatus, &packet);
+		ret = session->SendLoginRequest(&m_onlineId,
+						m_desiredStatus == PRESENCE_STATUS_ACTIVE,
+						true, NULL, &reqId);
 	} else if (m_serverStatus != PRESENCE_STATUS_OFFLINE &&
 		   m_desiredStatus == PRESENCE_STATUS_OFFLINE) {
-		ret = Packet::CreateLogoutRequest(&m_onlineId, &packet);
+		ret = session->SendLogoutRequest(&m_onlineId, NULL, &reqId);
 	} else {
-		ret = Packet::CreateChangeStatusRequest(&m_onlineId, m_desiredStatus, &packet);
+		SceUInt64 ts = static_cast<SceUInt64>(m_lastSyncTick);
+		ret = session->SendChangeStatusRequest(&m_onlineId, m_desiredStatus,
+						       &ts, NULL, &reqId);
 	}
 	if (ret < 0)
 		return ret;
 
-	Request *req = Request::Create(REQUEST_TYPE_TRANSACTION, &m_onlineId, packet, NULL, NULL);
-	if (req == NULL)
-		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
-
-	m_activeRequest.Adopt(req);
-	ret = m_activeRequest->Start(session, cancelHandle);
-	if (ret < 0) {
-		m_activeRequest.Reset();
-		return ret;
-	}
-
+	(void)cancelHandle;
+	m_activeRequestId = reqId;
 	return 0;
 }
 

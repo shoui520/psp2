@@ -71,7 +71,7 @@ static void indicatorEventItemOnScene(int32_t type, ui::Handler *self, ui::Event
 				      void *data);
 
 /* (0x81174D48) */
-IndicatorEventItem::IndicatorEventItem(const LsdbNewEvent &event, IndicatorEventItemCB callback)
+IndicatorEventItem::IndicatorEventItem(const LsdbNewEvent &event, IndicatorEventItemCallback callback)
 	: m_event(event), m_callback(callback), m_mode(0),
 	  m_color(0.0f, 0.0f, 0.0f, 0.0f), m_widget(NULL)
 {

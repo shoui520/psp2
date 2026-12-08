@@ -39,7 +39,7 @@ enum {
 /* the result's error when a power event aborted it (PLACEHOLDER name) */
 #define EXCLUSIVE_FUNC_NET_ERROR_ABORTED	((int)0x80102408)
 
-/* PLACEHOLDER: what impose_net_plugin gives back (12 bytes) */
+/* what impose_net_plugin gives back (12 bytes) */
 struct ExclusiveFuncNetResult {
 	int data[3];
 };
@@ -47,7 +47,7 @@ struct ExclusiveFuncNetResult {
 typedef void (*ExclusiveFuncNetCallback)(ExclusiveFuncNetResult result, int error, void *arg);
 
 /*
- * PLACEHOLDER: the network's exclusive function (48 bytes): the caller's callback, its argument
+ * the network's exclusive function (48 bytes): the caller's callback, its argument
  * and the plugin's mode, the plugin's surface pool and heap while it is loaded, and its result.
  */
 class ExclusiveFuncNet : public ExclusiveFunc {

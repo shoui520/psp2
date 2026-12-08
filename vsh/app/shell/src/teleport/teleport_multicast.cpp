@@ -184,11 +184,6 @@ void TeleportMulticastThread::EntryFunction()
 	}
 }
 
-TeleportMulticastServer::~TeleportMulticastServer()
-{
-	DestroyThread();
-}
-
 /* 0x813A625A */
 SceInt32 TeleportMulticastServer::Stop(void)
 {

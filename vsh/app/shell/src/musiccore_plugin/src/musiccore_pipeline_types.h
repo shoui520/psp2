@@ -31,14 +31,14 @@ typedef void (*AudioFlushCallback)(void *userContext);
 /* Pipeline event listener (implemented by DecoderPipeline) */
 class PipelineEventListener {
 public:
-    virtual ~PipelineEventListener() {}
+    virtual ~PipelineEventListener();
     virtual void onFilterEvent(int eventCode, void *senderFilter, int detailCode) = 0;
 };
 
 /* Playback position listener (called when integer seconds change) */
 class PositionChangeListener {
 public:
-    virtual ~PositionChangeListener() {}
+    virtual ~PositionChangeListener();
     virtual void onPositionSecondChanged(int positionMs) = 0;
 };
 
@@ -81,8 +81,6 @@ public:
     virtual int stop() = 0;
 };
 
-inline FilterBase::~FilterBase() {}
-
 /* Active thread-backed filter base (40 bytes, 0x81206E14 - 0x81207087) */
 class ActiveFilterBase : public FilterBase {
 public:
@@ -113,7 +111,7 @@ protected:
 class PipeProducerControl {
 public:
     PipeProducerControl() {}
-    virtual ~PipeProducerControl() {}
+    virtual ~PipeProducerControl();
 
     virtual int onPipeConsumed(int frameFlags) = 0;
     virtual int onPipeUnderflow() = 0;
@@ -123,7 +121,7 @@ public:
 class PipeConsumerControl {
 public:
     PipeConsumerControl() {}
-    virtual ~PipeConsumerControl() {}
+    virtual ~PipeConsumerControl();
 
     virtual int onPipeProduced() = 0;
     virtual int onPipeFull() = 0;
@@ -147,8 +145,6 @@ public:
     virtual int acquireReadSlot(MediaFrameBuffer **outBuf) = 0;
     virtual int releaseReadSlot(MediaFrameBuffer *buf) = 0;
 };
-
-inline PipeInterface::~PipeInterface() {}
 
 /* Base media info handle (musiccore_mp3_readers.cpp) */
 struct MediaInfoHandle {
@@ -247,7 +243,11 @@ public:
     virtual int onPipeConsumed(int frameFlags);
     virtual int onPipeUnderflow();
     virtual int onFrameConsumed(int frameFlags);
-    virtual void configureDecoder(const void *configData, uint32_t configSize) = 0;
+    virtual void configureDecoder(const void *configData, uint32_t configSize)
+    {
+        (void)configData;
+        (void)configSize;
+    }
 };
 
 /* Audio output filter ("SceShellMusicCoreAIF", 92 bytes: FilterBase + PipeInterface) */

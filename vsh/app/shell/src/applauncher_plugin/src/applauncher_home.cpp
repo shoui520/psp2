@@ -1,8 +1,6 @@
 /*
  * applauncher_home.cpp: the home screen (0x810A888C-0x810B297C): its pages in their scroller, the
- * page indicator, the wave behind them, and the functions the plugin's table gives topmenu. The
- * file's and every name here are ours (PLACEHOLDER): no record or string of the 3.6x shell names
- * them.
+ * page indicator, the wave behind them, and the functions the plugin's table gives topmenu.
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -43,6 +41,26 @@
 #include "applauncher.h"
 #include "applauncher_home.h"
 
+typedef paf::common::SharedPtr<ApplauncherIcon> ApplauncherIconPtr;
+PAF_VECTOR_NOINLINE_PUSH_BACK(ApplauncherIconPtr, paf::allocator<ApplauncherIconPtr>)
+
+namespace paf {
+template<> inline __attribute__((noinline))
+_Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > > &
+_Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > >::operator=(
+	const _Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > > &right)
+{
+	_Tree<_Tmap_traits<SceUInt32, LsdbValue, less<SceUInt32> > > copy(right);
+	_Node *oldHead = head;
+	size_type oldCount = count;
+	head = copy.head;
+	count = copy.count;
+	copy.head = oldHead;
+	copy.count = oldCount;
+	return *this;
+}
+}
+
 using namespace paf;
 
 #if !defined(FW_TYPE_CEX)
@@ -59,7 +77,7 @@ const char *SceLsdb_E26FC9E8(const LsdbAppInfoPtr *app);
 
 /* the home's resources, by their IDs' hashes */
 #define APPLAUNCHER_HOME_TEXTURE	0x56AEBD5F
-/* PLACEHOLDER: the background shown while a page's image cannot be read */
+/* the background shown while a page's image cannot be read */
 #define APPLAUNCHER_HOME_NO_IMAGE_TEXTURE	0xAFDEF9D0
 #define APPLAUNCHER_HOME_TEMPLATE	0xC65C4136
 #define APPLAUNCHER_HOME_FOREGROUND	0x37677DEF
@@ -130,7 +148,7 @@ void ApplauncherPage::OnIconAdded()
 }
 
 /* held while an application is installed onto the home (one at a time) */
-/* PLACEHOLDER: set when entry #0 rewrites an application's whole row, given to livearea_plugin
+/* set when entry #0 rewrites an application's whole row, given to livearea_plugin
    once */
 static bool s_newAppAdded = false;
 /* the theme read last, kept until applauncherHomeApplyTheme takes it */
@@ -527,7 +545,7 @@ ApplauncherPage *applauncherHomeAddPage(const LsdbPage *param, ApplauncherPage *
 				if (bg->m_waveType >= 0)
 					theme.bgColor = bg->m_waveType;
 				if (info->get()->m_status >= 100)
-					theme.reserved01 = bg->GetFontColor();
+					theme.fontColor = bg->GetFontColor();
 			}
 		}
 		page = new ApplauncherPage(g_applauncherHome->m_scroller.m_plugin, &theme, 0);
@@ -1521,7 +1539,7 @@ static int applauncherHomeInstallApp(const ApplauncherInstallRequest *req, bool 
 				if (bg->m_waveType >= 0)
 					param.bgColor = bg->m_waveType;
 				if (info->m_status >= 100)
-					param.reserved01 = bg->GetFontColor();
+					param.fontColor = bg->GetFontColor();
 			}
 		}
 		last = applauncherHomeGetLastPage();
@@ -1678,7 +1696,7 @@ int ApplauncherHome::RemoveApp(const string &titleId)
 	}
 	thread::RMutex::main_thread_mutex.Unlock();
 
-	int err = SceLsdb_B33FE18E(g_shellLsdbClient->client, titleId, whole, 0);
+	int err = SceLsdb_B33FE18E(g_shellLsdbClient->client, &titleId, whole, NULL);
 
 	if (err != 0)
 		return err;
@@ -1839,7 +1857,7 @@ int applauncherThemeReload(void)
 				page->texHeight = 512;
 				page->imageHeight = 512;
 				if (info->get()->m_status >= 100)
-					theme->m_pages[i]->reserved01 = bg->GetFontColor();
+					theme->m_pages[i]->fontColor = bg->GetFontColor();
 			}
 		}
 	} else {
@@ -1887,7 +1905,7 @@ int applauncherThemeReload(void)
 		LsdbIconPtr power(new LsdbIcon());
 
 		power->type = APPLAUNCHER_ICON_TYPE_POWER;
-		power->icon0Type = 8;		/* PLACEHOLDER: the power button's image kind */
+		power->icon0Type = 8;		/* the power button's image kind */
 		if (info->get() != NULL) {
 			const IconParam *param =
 				info->get()->m_homeProperty.GetIconParam("", APPLAUNCHER_ICON_TYPE_POWER);
@@ -3058,12 +3076,7 @@ typedef int (*GamePluginSfoLoadFunc)(const char *sfoPath, LsdbAppInfoPtr *outInf
 class AppHomeCheckJob : public job::JobItem {
 public:
 	/* (0x810C9164, TOOL) */
-	AppHomeCheckJob()
-		: job::JobItem("AppHomeCheckJob", NULL),
-		  m_sfoInfo(new LsdbAppInfo()),
-		  m_sfoResult(-1)
-	{
-	}
+	AppHomeCheckJob();
 
 	/* (0x810C91F6 / 0x810C9260, TOOL) */
 	virtual ~AppHomeCheckJob()
@@ -3115,6 +3128,14 @@ public:
 };
 
 typedef char AppHomeCheckJobSizeCheck[sizeof(AppHomeCheckJob) == 40 ? 1 : -1];
+
+/* 0x810C9164 (TOOL) */
+__attribute__((noinline)) AppHomeCheckJob::AppHomeCheckJob()
+	: job::JobItem("AppHomeCheckJob", NULL),
+	  m_sfoInfo(new LsdbAppInfo()),
+	  m_sfoResult(-1)
+{
+}
 
 } /* namespace */
 
@@ -3174,7 +3195,7 @@ void applauncherHomeUpdateAppHome(int appHomeSource, const char *stitle, const c
 	}
 
 	icon->m_data->type = 4;
-	icon->Reload();
+	icon->ReloadAppHomeImage();
 }
 #endif
 

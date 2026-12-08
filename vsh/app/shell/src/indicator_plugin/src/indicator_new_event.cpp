@@ -662,7 +662,7 @@ void indicatorNewEventClearNewFlags(IndicatorNewEvent *item)
  * friend's, a trophy's or any other message's; NULL for an event without a title (0x81164B7A).
  */
 IndicatorEventItem *IndicatorNewEvent::CreateItem(LsdbNewEventPtr event,
-						  IndicatorEventItemCB callback)
+						  IndicatorEventItemCallback callback)
 {
 	const LsdbNewEvent *e = event.get();
 

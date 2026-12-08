@@ -158,7 +158,7 @@ extern IdleState Idle;
  * ------------------------------------------------------------------ */
 class BbmcEventGroupState : public TelGeneralLogicStateMachineState {
 public:
-	inline __attribute__((always_inline)) BbmcEventGroupState(const char *name, int stateId)
+	__attribute__((noinline)) BbmcEventGroupState(const char *name, int stateId)
 		: TelGeneralLogicStateMachineState(name, stateId)
 	{
 	}
@@ -271,7 +271,7 @@ public:
  * ------------------------------------------------------------------ */
 class EventGroupState : public BbmcEventGroupState {
 public:
-	inline __attribute__((always_inline)) EventGroupState(const char *name, int stateId)
+	__attribute__((noinline)) EventGroupState(const char *name, int stateId)
 		: BbmcEventGroupState(name, stateId)
 	{
 	}
@@ -352,7 +352,7 @@ public:
  * ------------------------------------------------------------------ */
 class ShutdownState : public TelGeneralLogicStateMachineState {
 public:
-	inline __attribute__((always_inline)) ShutdownState(const char *name, int stateId)
+	__attribute__((noinline)) ShutdownState(const char *name, int stateId)
 		: TelGeneralLogicStateMachineState(name, stateId)
 	{
 	}
@@ -380,7 +380,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultFunctionsState : public EventGroupState {
 public:
-	inline __attribute__((always_inline)) DefaultFunctionsState(const char *name, int stateId)
+	__attribute__((noinline)) DefaultFunctionsState(const char *name, int stateId)
 		: EventGroupState(name, stateId)
 	{
 	}
@@ -459,7 +459,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForBootingState : public DefaultFunctionsState {
 public:
-	inline __attribute__((always_inline)) DefaultSetForBootingState(const char *name, int stateId)
+	__attribute__((noinline)) DefaultSetForBootingState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -470,7 +470,7 @@ public:
  * ------------------------------------------------------------------ */
 class ErrorState : public DefaultFunctionsState {
 public:
-	inline __attribute__((always_inline)) ErrorState(const char *name, int stateId)
+	__attribute__((noinline)) ErrorState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -509,7 +509,7 @@ public:
  * ------------------------------------------------------------------ */
 class FatalState : public DefaultFunctionsState {
 public:
-	inline __attribute__((always_inline)) FatalState(const char *name, int stateId)
+	__attribute__((noinline)) FatalState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -525,7 +525,7 @@ public:
  * ------------------------------------------------------------------ */
 class InitialState : public DefaultFunctionsState {
 public:
-	inline __attribute__((always_inline)) InitialState(const char *name, int stateId)
+	__attribute__((noinline)) InitialState(const char *name, int stateId)
 		: DefaultFunctionsState(name, stateId)
 	{
 	}
@@ -542,7 +542,7 @@ public:
  * ------------------------------------------------------------------ */
 class BootingState : public DefaultSetForBootingState {
 public:
-	inline __attribute__((always_inline)) BootingState(const char *name, int stateId)
+	__attribute__((noinline)) BootingState(const char *name, int stateId)
 		: DefaultSetForBootingState(name, stateId)
 	{
 	}
@@ -567,7 +567,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForBootedState : public DefaultSetForBootingState {
 public:
-	inline __attribute__((always_inline)) DefaultSetForBootedState(const char *name, int stateId)
+	__attribute__((noinline)) DefaultSetForBootedState(const char *name, int stateId)
 		: DefaultSetForBootingState(name, stateId)
 	{
 	}
@@ -603,7 +603,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForInitializingState : public DefaultSetForBootedState {
 public:
-	inline __attribute__((always_inline)) DefaultSetForInitializingState(const char *name, int stateId)
+	__attribute__((noinline)) DefaultSetForInitializingState(const char *name, int stateId)
 		: DefaultSetForBootedState(name, stateId)
 	{
 	}
@@ -699,7 +699,7 @@ public:
  * ------------------------------------------------------------------ */
 class InitializingState : public DefaultSetForInitializingState {
 public:
-	inline __attribute__((always_inline)) InitializingState(const char *name, int stateId)
+	__attribute__((noinline)) InitializingState(const char *name, int stateId)
 		: DefaultSetForInitializingState(name, stateId)
 	{
 	}
@@ -721,7 +721,7 @@ public:
  * ------------------------------------------------------------------ */
 class BootedState : public DefaultSetForBootedState {
 public:
-	inline __attribute__((always_inline)) BootedState(const char *name, int stateId)
+	__attribute__((noinline)) BootedState(const char *name, int stateId)
 		: DefaultSetForBootedState(name, stateId)
 	{
 	}
@@ -749,7 +749,7 @@ public:
  * ------------------------------------------------------------------ */
 class DefaultSetForIdleState : public DefaultSetForInitializingState {
 public:
-	inline __attribute__((always_inline)) DefaultSetForIdleState(const char *name, int stateId)
+	__attribute__((noinline)) DefaultSetForIdleState(const char *name, int stateId)
 		: DefaultSetForInitializingState(name, stateId)
 	{
 	}
@@ -769,7 +769,7 @@ public:
  * ------------------------------------------------------------------ */
 class IdleState : public DefaultSetForIdleState {
 public:
-	inline __attribute__((always_inline)) IdleState(const char *name, int stateId)
+	__attribute__((noinline)) IdleState(const char *name, int stateId)
 		: DefaultSetForIdleState(name, stateId)
 	{
 	}
@@ -863,7 +863,7 @@ void DefaultFunctionsState::OnEventBbmcEnterLowBatt(TelGeneralLogicStateMachineC
 {
 	TelGeneralLogicStateMachineState &endState = ctx.getState();
 	ctx.clearState();
-	ctx.getOwner().HandleBbmcEnterLowBatt();
+	ctx.getOwner().HandleEnterLowBattSilent();
 	ctx.setState(endState);
 	ctx.pushState(Error);
 	ctx.getState().Entry(ctx);
@@ -945,7 +945,7 @@ void DefaultFunctionsState::OnEventSimDisabled(TelGeneralLogicStateMachineContex
 {
 	TelGeneralLogicStateMachineState &endState = ctx.getState();
 	ctx.clearState();
-	ctx.getOwner().HandleBbmcSimDisabled();
+	ctx.getOwner().HandleBbmcSimDisabledAndDeactivate();
 	ctx.setState(endState);
 	ctx.pushState(Error);
 	ctx.getState().Entry(ctx);
@@ -955,7 +955,7 @@ void InitialState::TurnOn(TelGeneralLogicStateMachineContext &ctx)
 {
 	ctx.getState().Exit(ctx);
 	ctx.clearState();
-	ctx.getOwner().ActionTurnOn();
+	ctx.getOwner().ActionInitialTurnOn();
 	ctx.setState(Booting);
 	ctx.getState().Entry(ctx);
 }

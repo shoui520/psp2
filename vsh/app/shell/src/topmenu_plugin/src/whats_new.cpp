@@ -288,7 +288,7 @@ bool TopmenuWhatsNewMgr::AssignBanner(TopmenuWhatsNewBanner *banner,
 }
 
 /* 0x81282F7C */
-void TopmenuWhatsNewMgr::ClearBanners()
+__attribute__((noinline)) void TopmenuWhatsNewMgr::ClearBanners()
 {
 	for (SceUInt32 idx = 0; idx < 3; ++idx) {
 		m_banners[idx].imageCache.clear();
@@ -549,7 +549,7 @@ void TopmenuWhatsNewMgr::Hide()
 }
 
 /* 0x81283E6C */
-inline __attribute__((always_inline)) void TopmenuWhatsNewMgr::OnHideFinished()
+__attribute__((noinline)) void TopmenuWhatsNewMgr::OnHideFinished()
 {
 	if (m_panelWidget != NULL) {
 		m_panelWidget->DestroyWidget();

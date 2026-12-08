@@ -13,7 +13,7 @@ extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...
 /* (0x815442CC) */
 const char *AppTabIconInfoMode::s_className = "AppTabIconInfoMode";
 
-/* PLACEHOLDER: what the mode's information is opened with: the context menu's pointer
+/* what the mode's information is opened with: the context menu's pointer
    (0x815442D0) and the icon (0x81555A70) */
 static void *s_context = NULL;
 static paf::common::SharedPtr<ApplauncherIcon> s_infoIcon;

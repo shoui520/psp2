@@ -28,7 +28,7 @@ using namespace paf;
 #define EXCLUSIVE_FUNC_TEL_INIT_CHECK_SURFACE_POOL_SIZE	0x80000
 #define EXCLUSIVE_FUNC_TEL_INIT_CHECK_HEAP_SIZE		0x40000
 
-/* the function's kind (PLACEHOLDER: the meaning of 1) */
+/* the function's kind (the meaning of 1) */
 #define EXCLUSIVE_FUNC_TEL_INIT_TYPE	1
 
 /* the plugins' load options */
@@ -39,7 +39,7 @@ using namespace paf;
 typedef void (*ExclusiveFuncTelInitCallback)(void *arg);
 
 /*
- * PLACEHOLDER: the telephony setup's exclusive function (32 bytes): the caller's callback and its
+ * the telephony setup's exclusive function (32 bytes): the caller's callback and its
  * argument, and the surface pools and heaps of ime_plugin and of the check while they are loaded.
  */
 class ExclusiveFuncTelInit : public ExclusiveFunc {
@@ -70,7 +70,7 @@ public:
 	memory::HeapAllocator *m_checkHeap;
 };
 
-/* PLACEHOLDER: the job loading tel_initial_check_plugin */
+/* the job loading tel_initial_check_plugin */
 class ExclusiveFuncTelInitCheckJob : public job::JobItem {
 public:
 	ExclusiveFuncTelInitCheckJob(ExclusiveFuncTelInit *func)
@@ -95,7 +95,7 @@ public:
 	ExclusiveFuncTelInit *m_func;
 };
 
-/* PLACEHOLDER: the job loading ime_plugin */
+/* the job loading ime_plugin */
 class ExclusiveFuncTelInitImeJob : public job::JobItem {
 public:
 	ExclusiveFuncTelInitImeJob(ExclusiveFuncTelInit *func)

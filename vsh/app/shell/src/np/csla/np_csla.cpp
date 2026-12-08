@@ -12,9 +12,9 @@
 #include <kernel/threadmgr.h>
 extern "C" {
 #include <kernel/openpsid.h>
+#include <libsfmt19937.h>
 }
 #include <libaes.h>
-#include <libmt19937.h>
 #include <libhttp.h>
 #include "../oauth/np_oauth_internal.h"
 
@@ -224,7 +224,124 @@ static int s_cslaHttpTemplateId = 0;			/* 0x81549248 */
 static CslaContext *s_cslaContext = NULL;		/* 0x81549250 */
 static NpOAuthAllocator s_cslaAllocator;		/* 0x815CBD0C */
 static SceUInt32 s_cslaNextReqId = 0;			/* 0x815CB340 */
-static SceMt19937Context s_cslaRng;			/* 0x815CB348 */
+static SceSfmt19937Context s_cslaRng;			/* 0x815CB348 */
+
+static __attribute__((noinline)) CslaContext *CslaGetContext(void)
+{
+	return s_cslaContext;
+}
+
+static __attribute__((noinline)) NpOAuthAllocator *CslaGetAllocator(void)
+{
+	return &s_cslaAllocator;
+}
+
+static __attribute__((noinline)) int CslaContextLock(CslaContext *ctx)
+{
+	return SceNpCommonPs4_F5840D6E(&ctx->lock);
+}
+
+static __attribute__((noinline)) int CslaContextUnlock(CslaContext *ctx)
+{
+	return SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+}
+
+static __attribute__((noinline)) int CslaContextAddRequest(CslaContext *ctx, CslaRequestNode *node)
+{
+	SceNpCommonPs4_F5840D6E(&ctx->lock);
+	node->next = ctx->requestListHead;
+	ctx->requestListHead = node;
+	SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+	return 0;
+}
+
+static __attribute__((noinline)) int CslaContextRemoveRequest(CslaContext *ctx, CslaRequestNode *target)
+{
+	SceNpCommonPs4_F5840D6E(&ctx->lock);
+	CslaRequestNode *prev = NULL;
+	CslaRequestNode *cur = ctx->requestListHead;
+	while (cur != NULL) {
+		if (cur == target)
+			break;
+		prev = cur;
+		cur = cur->next;
+	}
+	if (cur != NULL) {
+		if (prev != NULL)
+			prev->next = cur->next;
+		else
+			ctx->requestListHead = cur->next;
+	}
+	SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+	return 0;
+}
+
+static __attribute__((noinline)) int CslaContextAllocRequestId(CslaContext *ctx)
+{
+	SceNpCommonPs4_F5840D6E(&ctx->lock);
+	for (;;) {
+		s_cslaNextReqId++;
+		if (s_cslaNextReqId > 0xEFFFFFFFU)
+			s_cslaNextReqId = 1;
+		bool duplicate = false;
+		for (CslaRequestNode *cur = ctx->requestListHead; cur != NULL; cur = cur->next) {
+			if (cur->requestId == static_cast<int>(s_cslaNextReqId)) {
+				duplicate = true;
+				break;
+			}
+		}
+		if (!duplicate)
+			break;
+	}
+	int assignedId = static_cast<int>(s_cslaNextReqId);
+	SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+	return assignedId;
+}
+
+static __attribute__((noinline)) int CslaTokenCacheInit(CslaTokenCache *cache)
+{
+	sceClibMemset(cache, 0, sizeof(*cache));
+	return 0;
+}
+
+static __attribute__((noinline)) SceUInt8 CslaRequestNodeIsAborted(const CslaRequestNode *node)
+{
+	return node->aborted;
+}
+
+static __attribute__((noinline)) SceUInt8 CslaRequestNodeIsInUse(const CslaRequestNode *node)
+{
+	return node->inUse;
+}
+
+static __attribute__((noinline)) void CslaRequestNodeSetInUse(CslaRequestNode *node, SceUInt8 inUse)
+{
+	node->inUse = inUse;
+}
+
+static __attribute__((noinline)) int CslaRngInit(void)
+{
+	SceUInt32 seed = 0;
+	int ret = SceNpCommonPs4_A25DA29A(&seed);
+	if (ret >= 0)
+		sceSfmt19937InitGenRand(&s_cslaRng, seed);
+	return ret;
+}
+
+static __attribute__((noinline)) int CslaFreeTicketBuffer(NpOAuthAllocator *allocator, char *ptr)
+{
+	SceNpCommonPs4_6B428829(allocator, ptr);
+	return 0;
+}
+
+static __attribute__((noinline)) void CslaFreeEncryptedOpenPsId(NpOAuthAllocator *allocator,
+								char *encId, char *iv)
+{
+	if (encId != NULL)
+		SceNpCommonPs4_6B428829(allocator, encId);
+	if (iv != NULL)
+		SceNpCommonPs4_6B428829(allocator, iv);
+}
 
 static inline __attribute__((always_inline)) int SelectCslaEnvironmentKey(SceUInt8 outKey[32])
 {
@@ -324,6 +441,50 @@ static int CslaHttpAbortHandle(CslaHttpHandle *handle)
 			ret = sceHttpAbortRequest(handle->requestId);
 	}
 	SceNpCommonPs4_4A1C1C3C(&s_cslaHttpLock);
+	return ret;
+}
+
+/* 0x813ACDC8 */
+static __attribute__((noinline)) int CslaHttpApiInit(void)
+{
+	if (s_cslaHttpApiInit != 0)
+		return NP_CSLA_HTTP_ERR_ALREADY_INITIALIZED;
+	int ret = CslaHttpLayerInit();
+	if (ret >= 0)
+		s_cslaHttpApiInit = 1;
+	return ret;
+}
+
+/* 0x813ACDF6 */
+static __attribute__((noinline)) int CslaHttpApiTerm(void)
+{
+	if (s_cslaHttpApiInit == 0)
+		return NP_CSLA_HTTP_ERR_NOT_INITIALIZED;
+	int ret = CslaHttpLayerTerm();
+	s_cslaHttpApiInit = 0;
+	return ret;
+}
+
+/* 0x813ACE22 */
+static __attribute__((noinline)) int CslaHttpApiAbort(CslaHttpHandle *handle)
+{
+	if (s_cslaHttpApiInit == 0)
+		return NP_CSLA_HTTP_ERR_NOT_INITIALIZED;
+	return CslaHttpAbortHandle(handle);
+}
+
+/* 0x813AC72A */
+static __attribute__((noinline)) int CslaRequestNodeAbort(CslaContext *ctx, CslaRequestNode *node)
+{
+	int ret = 0;
+	CslaContextLock(ctx);
+	if (node->aborted == 0) {
+		if (node->httpHandle != NULL)
+			ret = CslaHttpApiAbort(node->httpHandle);
+		if (ret >= 0)
+			node->aborted = 1;
+	}
+	CslaContextUnlock(ctx);
 	return ret;
 }
 
@@ -597,7 +758,7 @@ static int CslaBuildEncryptedOpenPsId(NpOAuthAllocator *allocator, char **outEnc
 
 	SceUInt8 iv[16];
 	for (int wordIdx = 0; wordIdx < 4; ++wordIdx) {
-		SceUInt32 randWord = sceMt19937UInt(&s_cslaRng);
+		SceUInt32 randWord = sceSfmt19937GenRand32(&s_cslaRng);
 		sceClibMemcpy_safe(iv + wordIdx * 4, &randWord, sizeof(randWord));
 	}
 
@@ -902,7 +1063,7 @@ static int CslaFetchOrReuseToken(CslaContext *ctx, CslaRequestNode *reqNode,
 	SceNpCommonPs4_4A1C1C3C(&ctx->lock);
 
 	char *tokenBuf = static_cast<char *>(
-		SceNpCommonPs4_AA980113(&s_cslaAllocator, NP_CSLA_TOKEN_BUF_SIZE));
+		SceNpCommonPs4_AA980113(CslaGetAllocator(), NP_CSLA_TOKEN_BUF_SIZE));
 	if (tokenBuf == NULL)
 		return NP_CSLA_ERR_OUT_OF_MEMORY;
 	sceClibMemset(tokenBuf, 0, NP_CSLA_TOKEN_BUF_SIZE);
@@ -915,22 +1076,22 @@ static int CslaFetchOrReuseToken(CslaContext *ctx, CslaRequestNode *reqNode,
 	char swVer[12];
 	sceClibMemset(swVer, 0, sizeof(swVer));
 
-	ret = CslaBuildBase64Ticket(&s_cslaAllocator, &ticketB64);
+	ret = CslaBuildBase64Ticket(CslaGetAllocator(), &ticketB64);
 	if (ret >= 0)
-		ret = CslaBuildEncryptedOpenPsId(&s_cslaAllocator, &encIdB64, &ivB64);
+		ret = CslaBuildEncryptedOpenPsId(CslaGetAllocator(), &encIdB64, &ivB64);
 	if (ret >= 0)
 		ret = CslaFormatSystemSwVersion(swVer);
 	if (ret >= 0)
-		ret = CslaHttpCreateHandle(&s_cslaAllocator, &httpHandle);
+		ret = CslaHttpCreateHandle(CslaGetAllocator(), &httpHandle);
 
 	if (ret >= 0) {
-		SceNpCommonPs4_F5840D6E(&ctx->lock);
-		if (reqNode->aborted == 0) {
+		CslaContextLock(ctx);
+		if (CslaRequestNodeIsAborted(reqNode) == 0) {
 			reqNode->httpHandle = httpHandle;
-			SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+			CslaContextUnlock(ctx);
 
 			SceUInt64 nowMs = (nowTick.tick - NP_CSLA_UNIX_EPOCH_RTC_TICKS) / 1000ULL;
-			ret = CslaComputeSignature(&s_cslaAllocator, &signatureB64,
+			ret = CslaComputeSignature(CslaGetAllocator(), &signatureB64,
 						   ticketB64, encIdB64, 2, nowMs);
 			if (ret >= 0) {
 				ret = CslaPostConsoleTokenRequest(
@@ -941,10 +1102,10 @@ static int CslaFetchOrReuseToken(CslaContext *ctx, CslaRequestNode *reqNode,
 			if (ret >= 0) {
 				SceRtcTick expireTick;
 				sceClibMemset(&expireTick, 0, sizeof(expireTick));
-				ret = CslaExtractJwtExpiration(&s_cslaAllocator, &expireTick,
+				ret = CslaExtractJwtExpiration(CslaGetAllocator(), &expireTick,
 							       tokenBuf);
 				if (ret >= 0) {
-					SceNpCommonPs4_F5840D6E(&ctx->lock);
+					CslaContextLock(ctx);
 					sceClibMemset(ctx->cache->cachedToken, 0,
 						      NP_CSLA_TOKEN_CACHE_COPY_SIZE);
 					sceClibStrncpy(ctx->cache->cachedToken, tokenBuf,
@@ -953,30 +1114,27 @@ static int CslaFetchOrReuseToken(CslaContext *ctx, CslaRequestNode *reqNode,
 					ctx->cache->issuedTick = nowTick;
 					sceClibMemcpy_safe(outTokenBuf, ctx->cache->cachedToken,
 							   NP_CSLA_TOKEN_CACHE_COPY_SIZE);
-					SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+					CslaContextUnlock(ctx);
 				}
 			}
 		} else {
-			SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+			CslaContextUnlock(ctx);
 			ret = NP_CSLA_ERR_ABORTED;
 		}
 	}
 
 	if (signatureB64 != NULL)
-		SceNpCommonPs4_6B428829(&s_cslaAllocator, signatureB64);
-	if (encIdB64 != NULL)
-		SceNpCommonPs4_6B428829(&s_cslaAllocator, encIdB64);
-	if (ivB64 != NULL)
-		SceNpCommonPs4_6B428829(&s_cslaAllocator, ivB64);
+		CslaFreeTicketBuffer(CslaGetAllocator(), signatureB64);
+	CslaFreeEncryptedOpenPsId(CslaGetAllocator(), encIdB64, ivB64);
 	if (ticketB64 != NULL)
-		SceNpCommonPs4_6B428829(&s_cslaAllocator, ticketB64);
+		CslaFreeTicketBuffer(CslaGetAllocator(), ticketB64);
 	if (httpHandle != NULL) {
 		CslaHttpDestroyHandle(httpHandle);
-		SceNpCommonPs4_F5840D6E(&ctx->lock);
+		CslaContextLock(ctx);
 		reqNode->httpHandle = NULL;
-		SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+		CslaContextUnlock(ctx);
 	}
-	SceNpCommonPs4_6B428829(&s_cslaAllocator, tokenBuf);
+	CslaFreeTicketBuffer(CslaGetAllocator(), tokenBuf);
 	return ret;
 }
 
@@ -1000,7 +1158,7 @@ static int CslaContextInit(NpOAuthAllocator *allocator)
 		return NP_CSLA_ERR_OUT_OF_MEMORY;
 	}
 
-	sceClibMemset(ctx->cache, 0, sizeof(*ctx->cache));
+	CslaTokenCacheInit(ctx->cache);
 	int ret = SceNpCommonPs4_4858EFB6(&ctx->lock, "SceNpCslaClientLock", 1);
 	if (ret < 0) {
 		SceNpCommonPs4_6B428829(&s_cslaAllocator, ctx->cache);
@@ -1017,48 +1175,84 @@ static CslaRequestNode *CslaRequestNodeInit(CslaRequestNode *node, NpOAuthAlloca
 					    CslaContext *ctx)
 {
 	sceClibMemset(node, 0, sizeof(*node));
-	for (;;) {
-		s_cslaNextReqId++;
-		if (s_cslaNextReqId > 0xEFFFFFFFU)
-			s_cslaNextReqId = 1;
-		bool duplicate = false;
-		for (CslaRequestNode *cur = ctx->requestListHead; cur != NULL; cur = cur->next) {
-			if (cur->requestId == static_cast<int>(s_cslaNextReqId)) {
-				duplicate = true;
-				break;
-			}
-		}
-		if (!duplicate)
-			break;
-	}
-
-	node->requestId = static_cast<int>(s_cslaNextReqId);
+	node->requestId = CslaContextAllocRequestId(ctx);
 	node->allocator = allocator;
 	return node;
+}
+
+/* 0x813AC190 */
+static __attribute__((noinline)) int CslaInitInternal(NpOAuthAllocator *allocator)
+{
+	int ret = CslaHttpApiInit();
+	if (ret < 0)
+		return ret;
+
+	ret = CslaRngInit();
+	if (ret < 0 || (ret = CslaContextInit(allocator)) < 0) {
+		CslaHttpApiTerm();
+		return ret;
+	}
+	return 0;
 }
 
 /* 0x813BA92E */
 static int CslaCreateRequestInternal(const NpCslaCreateRequestOption *option)
 {
-	CslaContext *ctx = s_cslaContext;
+	CslaContext *ctx = CslaGetContext();
 	NpOAuthAllocator *alloc = (option != NULL && option->allocator != NULL)
 					  ? option->allocator
-					  : &s_cslaAllocator;
+					  : CslaGetAllocator();
 
-	SceNpCommonPs4_F5840D6E(&ctx->lock);
+	CslaContextLock(ctx);
 	CslaRequestNode *node = static_cast<CslaRequestNode *>(
 		SceNpCommonPs4_0C922423(sizeof(CslaRequestNode), alloc));
 	if (node == NULL) {
-		SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+		CslaContextUnlock(ctx);
 		return NP_CSLA_ERR_OUT_OF_MEMORY;
 	}
 
 	CslaRequestNodeInit(node, alloc, ctx);
-	node->next = ctx->requestListHead;
-	ctx->requestListHead = node;
 	int assignedId = node->requestId;
-	SceNpCommonPs4_4A1C1C3C(&ctx->lock);
+	CslaContextUnlock(ctx);
+	CslaContextAddRequest(ctx, node);
 	return assignedId;
+}
+
+/* 0x813AC22E */
+static __attribute__((noinline)) int CslaDestroyRequestInternal(int cslaReqId)
+{
+	CslaContext *ctx = CslaGetContext();
+	CslaContextLock(ctx);
+	CslaRequestNode *cur = FindCslaRequestNode(ctx, cslaReqId);
+	if (cur == NULL) {
+		CslaContextUnlock(ctx);
+		return NP_CSLA_ERR_INVALID_REQUEST_ID;
+	}
+	CslaContextRemoveRequest(ctx, cur);
+	CslaRequestNodeAbort(ctx, cur);
+	SceNpCommonPs4_6B428829(cur->allocator, cur);
+	CslaContextUnlock(ctx);
+	return 0;
+}
+
+/* 0x813AC274 */
+static __attribute__((noinline)) int CslaAbortRequestInternal(int cslaReqId)
+{
+	CslaContext *ctx = CslaGetContext();
+	CslaRequestNode *node = FindCslaRequestNode(ctx, cslaReqId);
+	if (node == NULL)
+		return NP_CSLA_ERR_INVALID_REQUEST_ID;
+	return CslaRequestNodeAbort(ctx, node);
+}
+
+/* 0x813AC302 */
+static __attribute__((noinline)) int CslaClearCacheInternal(void)
+{
+	CslaContext *ctx = CslaGetContext();
+	CslaContextLock(ctx);
+	sceClibMemset(ctx->cache, 0, sizeof(*ctx->cache));
+	CslaContextUnlock(ctx);
+	return 0;
 }
 
 /* ============================================================================
@@ -1073,27 +1267,9 @@ int npCslaInit(NpOAuthAllocator *allocator)
 	if (allocator == NULL)
 		return NP_CSLA_ERR_INVALID_ARGUMENT;
 
-	if (s_cslaHttpApiInit != 0)
-		return NP_CSLA_HTTP_ERR_ALREADY_INITIALIZED;
-
-	int ret = CslaHttpLayerInit();
-	if (ret < 0)
-		return ret;
-	s_cslaHttpApiInit = 1;
-
-	SceUInt32 seed = 0;
-	ret = SceNpCommonPs4_A25DA29A(&seed);
-	if (ret >= 0) {
-		sceMt19937Init(&s_cslaRng, seed);
-		ret = CslaContextInit(allocator);
-		if (ret >= 0) {
-			s_cslaInitialized = 1;
-			return 0;
-		}
-	}
-
-	CslaHttpLayerTerm();
-	s_cslaHttpApiInit = 0;
+	int ret = CslaInitInternal(allocator);
+	if (ret >= 0)
+		s_cslaInitialized = 1;
 	return ret;
 }
 
@@ -1112,34 +1288,7 @@ int npCslaDestroyRequest(int cslaReqId)
 	if (s_cslaInitialized == 0 || s_cslaContext == NULL)
 		return NP_CSLA_ERR_NOT_INITIALIZED;
 
-	SceNpCommonPs4_F5840D6E(&s_cslaContext->lock);
-	CslaRequestNode *prev = NULL;
-	CslaRequestNode *cur = s_cslaContext->requestListHead;
-	while (cur != NULL) {
-		if (cur->requestId == cslaReqId)
-			break;
-		prev = cur;
-		cur = cur->next;
-	}
-
-	if (cur == NULL) {
-		SceNpCommonPs4_4A1C1C3C(&s_cslaContext->lock);
-		return NP_CSLA_ERR_INVALID_REQUEST_ID;
-	}
-
-	if (prev != NULL)
-		prev->next = cur->next;
-	else
-		s_cslaContext->requestListHead = cur->next;
-
-	if (cur->aborted == 0) {
-		cur->aborted = 1;
-		if (cur->httpHandle != NULL)
-			CslaHttpAbortHandle(cur->httpHandle);
-	}
-	SceNpCommonPs4_6B428829(cur->allocator, cur);
-	SceNpCommonPs4_4A1C1C3C(&s_cslaContext->lock);
-	return 0;
+	return CslaDestroyRequestInternal(cslaReqId);
 }
 
 /* 0x813BA894 */
@@ -1148,20 +1297,7 @@ int npCslaAbortRequest(int cslaReqId)
 	if (s_cslaInitialized == 0 || s_cslaContext == NULL)
 		return NP_CSLA_ERR_NOT_INITIALIZED;
 
-	CslaRequestNode *node = FindCslaRequestNode(s_cslaContext, cslaReqId);
-	if (node == NULL)
-		return NP_CSLA_ERR_INVALID_REQUEST_ID;
-
-	int ret = 0;
-	SceNpCommonPs4_F5840D6E(&s_cslaContext->lock);
-	if (node->aborted == 0) {
-		if (node->httpHandle != NULL)
-			ret = CslaHttpAbortHandle(node->httpHandle);
-		if (ret >= 0)
-			node->aborted = 1;
-	}
-	SceNpCommonPs4_4A1C1C3C(&s_cslaContext->lock);
-	return ret;
+	return CslaAbortRequestInternal(cslaReqId);
 }
 
 /* 0x813BA8B2 */
@@ -1172,20 +1308,21 @@ int npCslaGetConsoleToken(int cslaReqId, char *outTokenBuf, SceUInt8 forceRefres
 	if (outTokenBuf == NULL)
 		return NP_CSLA_ERR_INVALID_ARGUMENT;
 
-	CslaRequestNode *node = FindCslaRequestNode(s_cslaContext, cslaReqId);
+	CslaContext *ctx = CslaGetContext();
+	CslaRequestNode *node = FindCslaRequestNode(ctx, cslaReqId);
 	if (node == NULL)
 		return NP_CSLA_ERR_INVALID_REQUEST_ID;
 
-	SceNpCommonPs4_F5840D6E(&s_cslaContext->lock);
-	bool alreadyInUse = (node->inUse != 0);
+	CslaContextLock(ctx);
+	bool alreadyInUse = (CslaRequestNodeIsInUse(node) != 0);
 	if (!alreadyInUse)
-		node->inUse = 1;
-	SceNpCommonPs4_4A1C1C3C(&s_cslaContext->lock);
+		CslaRequestNodeSetInUse(node, 1);
+	CslaContextUnlock(ctx);
 
 	if (alreadyInUse)
 		return NP_CSLA_ERR_REQUEST_IN_USE;
 
-	return CslaFetchOrReuseToken(s_cslaContext, node, outTokenBuf, forceRefresh);
+	return CslaFetchOrReuseToken(ctx, node, outTokenBuf, forceRefresh);
 }
 
 /* 0x813BA8DE */
@@ -1194,8 +1331,5 @@ int npCslaClearCache(void)
 	if (s_cslaInitialized == 0 || s_cslaContext == NULL)
 		return NP_CSLA_ERR_NOT_INITIALIZED;
 
-	SceNpCommonPs4_F5840D6E(&s_cslaContext->lock);
-	sceClibMemset(s_cslaContext->cache, 0, sizeof(*s_cslaContext->cache));
-	SceNpCommonPs4_4A1C1C3C(&s_cslaContext->lock);
-	return 0;
+	return CslaClearCacheInternal();
 }

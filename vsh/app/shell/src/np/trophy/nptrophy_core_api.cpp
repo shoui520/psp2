@@ -59,18 +59,23 @@ static inline __attribute__((always_inline)) int openTitleStorageIfNeeded(Trophy
 	return titleStorage->Open(handle, openFlags);
 }
 
-static inline __attribute__((always_inline)) int openTrpConfSourceIfNeeded(TrophyClientState *client, TrophyHandle *handle,
-				     TrophyTrpConfSource *trpSource, const TrophyCommId *commId,
-				     bool verifySha1)
+static int checkServiceInitialized(void)
 {
-	if (trpSource->IsOpen() != 0)
+	return (g_npTrophyService != NULL) ? 0 : NP_TROPHY_ERR_NOT_INITIALIZED;
+}
+
+static inline __attribute__((always_inline)) int openTrpConfSourceIfNeeded(
+	TrophyClientState *client, TrophyHandle *handle, TrophyConfSourcePoolObj *confSourceObj,
+	bool verifySha1)
+{
+	if (confSourceObj->IsSourceOpen())
 		return 0;
 
 	int ret = client->EnsureMounted();
 	if (ret < 0)
 		return ret;
 
-	return trpSource->Open(handle, client->GetMount(), commId, verifySha1);
+	return confSourceObj->OpenSource(handle, client->GetMount(), verifySha1);
 }
 
 static inline __attribute__((always_inline)) int checkTitleStatusForGameInternal(
@@ -87,49 +92,31 @@ static inline __attribute__((always_inline)) int checkTitleStatusForGameInternal
 	const TrophyCommId &commId = context->GetCommId();
 	TrophyUserSession *userSession = sessionObj->GetUserSession();
 
-	int ret = userSession->EnsureReady(handle, 1);
+	int ret = userSession->GetTitleInstallState(handle, &commId, outStatus);
 	if (ret < 0)
 		return ret;
 
-	bool exists = false;
-	TrophyTitleRecord record;
-	ret = userSession->GetIndexStorage()->HasTitle(handle, &commId, &exists, &record);
+	ret = client->EnsureConfSourceOpen(&sessionObj, &commId);
 	if (ret < 0)
 		return ret;
 
-	if (!exists) {
-		*outStatus = 1;
-		return 0;
-	}
+	TrophyConfSourcePoolObj *boundConf = sessionObj->GetBoundConfSource();
+	if (boundConf == NULL)
+		return NP_TROPHY_ERR_CONF_SOURCE_NOT_OPEN;
 
-	if (record.IsBroken()) {
-		*outStatus = 3;
-		return 0;
-	}
-
-	PoolObjGuard<TrophyConfSourcePoolObj> confSource;
-	ret = client->AcquireOrCreateConfSource(&commId, confSource.Out());
+	ret = openTrpConfSourceIfNeeded(client, handle, boundConf, false);
 	if (ret < 0)
 		return ret;
 
-	ret = openTrpConfSourceIfNeeded(client, handle, confSource->GetConfSource(), &commId,
-					false);
+	TrophyGradeBitsets gradeBitsets;
+	ret = userSession->CheckTitleAgainstTrp(handle, &commId, boundConf->GetConfSource(),
+						outStatus, &gradeBitsets);
 	if (ret < 0)
 		return ret;
 
-	TrophyConfData *trpConf = NULL;
-	ret = confSource->GetConfSource()->ReadDefaultConf(handle, &trpConf);
-	if (ret < 0)
-		return ret;
-
-	uint32_t trpSetVer = trpConf->GetTrophySetVersion();
-	delete trpConf;
-
-	if (trpSetVer > static_cast<uint32_t>(record.titleSnapshot.summary.trophySetVersion))
-		*outStatus = 2;
-	else
-		*outStatus = 0;
-
+	context->SetGradeBitsets(&gradeBitsets);
+	NpTrophyFlagArray allMask;
+	npTrophyCombineGradeBitsets(&gradeBitsets, &allMask);
 	return 0;
 }
 
@@ -221,8 +208,9 @@ int npTrophyCoreTerm(void)
 /* 0x812C2504 */
 int npTrophyCoreOnClientConnect(SceUID pid, IPMI::Session *session)
 {
-	if (g_npTrophyService == NULL)
-		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	int ret = checkServiceInitialized();
+	if (ret < 0)
+		return ret;
 	return g_npTrophyService->OnClientConnect(pid, session);
 }
 
@@ -269,23 +257,15 @@ int npTrophyCoreCreateContext(SceUID pid, IPMI::Session *session, int *outCtxId,
 	TrophyCommId parsedCommId;
 	sceClibMemcpy_safe(parsedCommId.data, commId, sizeof(parsedCommId.data));
 
-	TrophyContextPoolObj *ctxObj = new TrophyContextPoolObj();
-	if (ctxObj == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
-
-	ret = ctxObj->Init(titleIdMode, pid, &parsedCommId, commSign, options);
+	PoolObjGuard<TrophyContextPoolObj> ctxObj;
+	ret = client->CreateContext(titleIdMode, pid, &parsedCommId, commSign, options,
+				    ctxObj.Out());
 	if (ret < 0) {
-		delete ctxObj;
-		return ret;
-	}
-
-	ret = client->GetContextPool().Add(ctxObj, outCtxId);
-	if (ret < 0) {
-		delete ctxObj;
 		if (ret == NP_TROPHY_ERR_HANDLE_LIMIT)
 			return NP_TROPHY_ERR_CONTEXT_LIMIT;
 		return ret;
 	}
+	*outCtxId = ctxObj->GetId();
 	return 0;
 }
 
@@ -347,21 +327,11 @@ int npTrophyCoreCreateHandle(SceUID pid, IPMI::Session *session, int handleType,
 	if (ret < 0)
 		return ret;
 
-	TrophyHandlePoolObj *handleObj = new TrophyHandlePoolObj();
-	if (handleObj == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
-
-	ret = handleObj->Init(handleType);
-	if (ret < 0) {
-		delete handleObj;
+	PoolObjGuard<TrophyHandlePoolObj> handleObj;
+	ret = client->CreateHandle(handleType, handleObj.Out());
+	if (ret < 0)
 		return ret;
-	}
-
-	ret = client->GetHandlePool().Add(handleObj, outHandleId);
-	if (ret < 0) {
-		delete handleObj;
-		return ret;
-	}
+	*outHandleId = handleObj->GetId();
 	return 0;
 }
 
@@ -442,25 +412,24 @@ int npTrophyCoreCreateTitleSession(SceUID pid, IPMI::Session *session, int sessi
 	if (ret < 0)
 		return ret;
 
-	TrophyTitleSessionPoolObj *sessionObj = new TrophyTitleSessionPoolObj();
-	if (sessionObj == NULL) {
+	PoolObjGuard<TrophyTitleSessionPoolObj> sessionObj;
+	ret = client->CreateTitleSession(sessionObj.Out());
+	if (ret < 0) {
 		tempHandle.Term();
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+		return ret;
 	}
 
 	uint32_t accessFlags = buildSessionAccessFlags(sessionFlags, reserved, options);
-	ret = sessionObj->Init(&tempHandle, g_trophyStorageArbiter, limit, accessFlags);
+	ret = sessionObj->OpenSession(&tempHandle, accessFlags, limit);
 	tempHandle.Term();
 	if (ret < 0) {
-		delete sessionObj;
+		int sessId = sessionObj->GetId();
+		sessionObj.Reset();
+		client->GetTitleSessionPool().RemoveById(sessId);
 		return ret;
 	}
 
-	ret = client->GetTitleSessionPool().Add(sessionObj, outTitleSession);
-	if (ret < 0) {
-		delete sessionObj;
-		return ret;
-	}
+	*outTitleSession = sessionObj->GetId();
 	return 0;
 }
 
@@ -599,38 +568,8 @@ int npTrophyCoreGetTitleForRemoval(SceUID pid, IPMI::Session *session, int handl
 		return ret;
 
 	TrophyUserSession *userSession = sessionObj->GetUserSession();
-	ret = userSession->EnsureReady(handleObj->GetHandle(), 1);
-	if (ret < 0)
-		return ret;
-
-	TrophyTitleRecord oldest;
-	ret = userSession->GetIndexStorage()->FindOldestOrBrokenTitle(handleObj->GetHandle(),
-								      &oldest);
-	if (ret < 0)
-		return ret;
-
-	if (outInfo != NULL)
-		oldest.ExportTitleInfo(outInfo);
-	if (outExtra != NULL)
-		oldest.ExportSyncInfo(outExtra);
-
-	if (outDetails != NULL) {
-		sceClibMemset(outDetails, 0, sizeof(*outDetails));
-		outDetails->size = sizeof(*outDetails);
-
-		TrophyTitleStorage titleStorage(userSession, &oldest.commId);
-		if (titleStorage.Open(handleObj->GetHandle(), 0x03u) >= 0) {
-			TrophyConfHandle *confHandle = NULL;
-			if (titleStorage.ReadConfHandle(handleObj->GetHandle(), &confHandle) >= 0 &&
-			    confHandle != NULL) {
-				titleStorage.ExtractTitleText(handleObj->GetHandle(), confHandle,
-							      outDetails);
-				delete confHandle;
-			}
-			titleStorage.Close();
-		}
-	}
-	return 0;
+	return userSession->GetOldestTitleInfo(handleObj->GetHandle(), outInfo, outExtra,
+					       outDetails);
 }
 
 /* 0x812C2A60 */
@@ -648,6 +587,8 @@ int npTrophyCoreRemoveTitle(SceUID pid, IPMI::Session *session, int handleId, in
 	ret = client->AcquireHandle(handleId, handleObj.Out());
 	if (ret < 0)
 		return ret;
+	if (!handleObj->IsSystemHandle())
+		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 	ret = client->AcquireTitleSession(ctxId, sessionObj.Out());
 	if (ret < 0)
 		return ret;
@@ -656,11 +597,13 @@ int npTrophyCoreRemoveTitle(SceUID pid, IPMI::Session *session, int handleId, in
 		return ret;
 
 	const TrophyCommId &commId = ctxObj->GetContext()->GetCommId();
+	PoolObjGuard<TrophyTitleStoragePoolObj> storageObj;
+	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
+	if (ret < 0)
+		return ret;
+	ret = storageObj->PurgeStorage(handleObj->GetHandle(), sessionObj->GetUserSession());
+	storageObj.Reset();
 	client->EvictTitleStorageForCommId(&commId);
-
-	TrophyTitleStorage titleStorage(sessionObj->GetUserSession(), &commId);
-	ret = titleStorage.Uninstall(handleObj->GetHandle());
-	titleStorage.Close();
 	return ret;
 }
 
@@ -722,7 +665,7 @@ int npTrophyCoreOpenConfStream(SceUID pid, IPMI::Session *session, int handleId,
 		if (ret < 0)
 			return ret;
 		ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-						confSourceObj->GetConfSource(), &commId, false);
+						confSourceObj.Get(), false);
 		if (ret < 0)
 			return ret;
 
@@ -750,23 +693,29 @@ int npTrophyCoreOpenConfStream(SceUID pid, IPMI::Session *session, int handleId,
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
 	if (ret < 0)
 		return ret;
-	ret = openTitleStorageIfNeeded(handleObj->GetHandle(), storageObj->GetTitleStorage(),
-				       0x03u);
+	ret = storageObj->OpenForMode(1, handleObj->GetHandle(), sessionObj->GetUserSession());
 	if (ret < 0)
 		return ret;
 
-	TrophyConfStream *confStream = new TrophyConfStream();
-	if (confStream == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	PoolObjGuard<TrophyStreamPoolObj> streamObj;
+	ret = client->CreateStream(streamObj.Out());
+	if (ret < 0)
+		return ret;
 
-	ret = storageObj->GetTitleStorage()->OpenSfmStream(handleObj->GetHandle(), confStream);
+	SceOff streamSize = 0;
+	ret = streamObj->OpenStorageSfmStream(handleObj->GetHandle(),
+					      storageObj->GetTitleStorage(), &streamSize);
 	if (ret < 0) {
-		delete confStream;
+		int sid = streamObj->GetId();
+		streamObj.Reset();
+		client->GetStreamPool().RemoveById(sid);
 		return ret;
 	}
-
-	return registerStreamObject(client, confStream, false, 0, storageObj, confSourceObj,
-				    outStreamId, outSize);
+	streamObj->HoldRefs(storageObj.ReleaseOwnership(), confSourceObj.ReleaseOwnership());
+	*outStreamId = streamObj->GetId();
+	if (outSize != NULL)
+		*outSize = static_cast<SceUInt64>(streamSize);
+	return 0;
 }
 
 /* 0x812C362E */
@@ -803,23 +752,31 @@ int npTrophyCoreOpenTitleIconStream(SceUID pid, IPMI::Session *session, int hand
 		if (ret < 0)
 			return ret;
 		ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-						confSourceObj->GetConfSource(), &commId, false);
+						confSourceObj.Get(), false);
 		if (ret < 0)
 			return ret;
 
-		TrophyTrpFileStream *trpStream = new TrophyTrpFileStream();
-		if (trpStream == NULL)
-			return NP_TROPHY_ERR_OUT_OF_MEMORY;
+		PoolObjGuard<TrophyStreamPoolObj> streamObj;
+		ret = client->CreateStream(streamObj.Out());
+		if (ret < 0)
+			return ret;
 
-		ret = confSourceObj->GetConfSource()->OpenTitleIconStream(
-			handleObj->GetHandle(), context->GetDisplayLang(), true, trpStream);
+		SceOff streamSize = 0;
+		ret = streamObj->OpenTrpTitleIconStream(handleObj->GetHandle(),
+							confSourceObj->GetConfSource(),
+							context->GetDisplayLang(), &streamSize);
 		if (ret < 0) {
-			delete trpStream;
+			int sid = streamObj->GetId();
+			streamObj.Reset();
+			client->GetStreamPool().RemoveById(sid);
 			return ret;
 		}
-
-		return registerStreamObject(client, trpStream, false, 0, storageObj, confSourceObj,
-					    outStreamId, outSize);
+		streamObj->HoldRefs(storageObj.ReleaseOwnership(),
+				    confSourceObj.ReleaseOwnership());
+		*outStreamId = streamObj->GetId();
+		if (outSize != NULL)
+			*outSize = static_cast<SceUInt64>(streamSize);
+		return 0;
 	}
 
 	PoolObjGuard<TrophyTitleSessionPoolObj> sessionObj;
@@ -829,23 +786,29 @@ int npTrophyCoreOpenTitleIconStream(SceUID pid, IPMI::Session *session, int hand
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
 	if (ret < 0)
 		return ret;
-	ret = openTitleStorageIfNeeded(handleObj->GetHandle(), storageObj->GetTitleStorage(),
-				       0x03u);
+	ret = storageObj->OpenForMode(1, handleObj->GetHandle(), sessionObj->GetUserSession());
 	if (ret < 0)
 		return ret;
 
-	TrophyConfIconFile *iconFile = new TrophyConfIconFile();
-	if (iconFile == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	PoolObjGuard<TrophyStreamPoolObj> streamObj;
+	ret = client->CreateStream(streamObj.Out());
+	if (ret < 0)
+		return ret;
 
-	ret = storageObj->GetTitleStorage()->OpenTitleIcon(handleObj->GetHandle(), iconFile);
+	SceOff streamSize = 0;
+	ret = streamObj->OpenStorageTitleIconStream(handleObj->GetHandle(),
+						    storageObj->GetTitleStorage(), &streamSize);
 	if (ret < 0) {
-		delete iconFile;
+		int sid = streamObj->GetId();
+		streamObj.Reset();
+		client->GetStreamPool().RemoveById(sid);
 		return ret;
 	}
-
-	return registerStreamObject(client, iconFile, false, 0, storageObj, confSourceObj,
-				    outStreamId, outSize);
+	streamObj->HoldRefs(storageObj.ReleaseOwnership(), confSourceObj.ReleaseOwnership());
+	*outStreamId = streamObj->GetId();
+	if (outSize != NULL)
+		*outSize = static_cast<SceUInt64>(streamSize);
+	return 0;
 }
 
 /* 0x812C3BB8 */
@@ -882,24 +845,31 @@ int npTrophyCoreOpenGroupIconStream(SceUID pid, IPMI::Session *session, int hand
 		if (ret < 0)
 			return ret;
 		ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-						confSourceObj->GetConfSource(), &commId, false);
+						confSourceObj.Get(), false);
 		if (ret < 0)
 			return ret;
 
-		TrophyTrpFileStream *trpStream = new TrophyTrpFileStream();
-		if (trpStream == NULL)
-			return NP_TROPHY_ERR_OUT_OF_MEMORY;
+		PoolObjGuard<TrophyStreamPoolObj> streamObj;
+		ret = client->CreateStream(streamObj.Out());
+		if (ret < 0)
+			return ret;
 
-		ret = confSourceObj->GetConfSource()->OpenGroupIconStream(
-			handleObj->GetHandle(), groupId, context->GetDisplayLang(), true,
-			trpStream);
+		SceOff streamSize = 0;
+		ret = streamObj->OpenTrpGroupIconStream(handleObj->GetHandle(),
+							confSourceObj->GetConfSource(), groupId,
+							context->GetDisplayLang(), &streamSize);
 		if (ret < 0) {
-			delete trpStream;
+			int sid = streamObj->GetId();
+			streamObj.Reset();
+			client->GetStreamPool().RemoveById(sid);
 			return ret;
 		}
-
-		return registerStreamObject(client, trpStream, false, 0, storageObj, confSourceObj,
-					    outStreamId, outSize);
+		streamObj->HoldRefs(storageObj.ReleaseOwnership(),
+				    confSourceObj.ReleaseOwnership());
+		*outStreamId = streamObj->GetId();
+		if (outSize != NULL)
+			*outSize = static_cast<SceUInt64>(streamSize);
+		return 0;
 	}
 
 	PoolObjGuard<TrophyTitleSessionPoolObj> sessionObj;
@@ -909,24 +879,30 @@ int npTrophyCoreOpenGroupIconStream(SceUID pid, IPMI::Session *session, int hand
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
 	if (ret < 0)
 		return ret;
-	ret = openTitleStorageIfNeeded(handleObj->GetHandle(), storageObj->GetTitleStorage(),
-				       0x03u);
+	ret = storageObj->OpenForMode(1, handleObj->GetHandle(), sessionObj->GetUserSession());
 	if (ret < 0)
 		return ret;
 
-	TrophyConfIconFile *iconFile = new TrophyConfIconFile();
-	if (iconFile == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	PoolObjGuard<TrophyStreamPoolObj> streamObj;
+	ret = client->CreateStream(streamObj.Out());
+	if (ret < 0)
+		return ret;
 
-	ret = storageObj->GetTitleStorage()->OpenGroupIcon(handleObj->GetHandle(), groupId,
-							   iconFile);
+	SceOff streamSize = 0;
+	ret = streamObj->OpenStorageGroupIconStream(handleObj->GetHandle(),
+						    storageObj->GetTitleStorage(), groupId,
+						    &streamSize);
 	if (ret < 0) {
-		delete iconFile;
+		int sid = streamObj->GetId();
+		streamObj.Reset();
+		client->GetStreamPool().RemoveById(sid);
 		return ret;
 	}
-
-	return registerStreamObject(client, iconFile, false, 0, storageObj, confSourceObj,
-				    outStreamId, outSize);
+	streamObj->HoldRefs(storageObj.ReleaseOwnership(), confSourceObj.ReleaseOwnership());
+	*outStreamId = streamObj->GetId();
+	if (outSize != NULL)
+		*outSize = static_cast<SceUInt64>(streamSize);
+	return 0;
 }
 
 /* 0x812C41A2 */
@@ -963,23 +939,31 @@ int npTrophyCoreOpenTrophyIconStream(SceUID pid, IPMI::Session *session, int han
 		if (ret < 0)
 			return ret;
 		ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-						confSourceObj->GetConfSource(), &commId, false);
+						confSourceObj.Get(), false);
 		if (ret < 0)
 			return ret;
 
-		TrophyTrpFileStream *trpStream = new TrophyTrpFileStream();
-		if (trpStream == NULL)
-			return NP_TROPHY_ERR_OUT_OF_MEMORY;
+		PoolObjGuard<TrophyStreamPoolObj> streamObj;
+		ret = client->CreateStream(streamObj.Out());
+		if (ret < 0)
+			return ret;
 
-		ret = confSourceObj->GetConfSource()->OpenTrophyIconStream(
-			handleObj->GetHandle(), trophyId, trpStream);
+		SceOff streamSize = 0;
+		ret = streamObj->OpenTrpTrophyIconStream(handleObj->GetHandle(),
+							 confSourceObj->GetConfSource(), trophyId,
+							 &streamSize);
 		if (ret < 0) {
-			delete trpStream;
+			int sid = streamObj->GetId();
+			streamObj.Reset();
+			client->GetStreamPool().RemoveById(sid);
 			return ret;
 		}
-
-		return registerStreamObject(client, trpStream, false, 0, storageObj, confSourceObj,
-					    outStreamId, outSize);
+		streamObj->HoldRefs(storageObj.ReleaseOwnership(),
+				    confSourceObj.ReleaseOwnership());
+		*outStreamId = streamObj->GetId();
+		if (outSize != NULL)
+			*outSize = static_cast<SceUInt64>(streamSize);
+		return 0;
 	}
 
 	PoolObjGuard<TrophyTitleSessionPoolObj> sessionObj;
@@ -989,24 +973,30 @@ int npTrophyCoreOpenTrophyIconStream(SceUID pid, IPMI::Session *session, int han
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
 	if (ret < 0)
 		return ret;
-	ret = openTitleStorageIfNeeded(handleObj->GetHandle(), storageObj->GetTitleStorage(),
-				       0x03u);
+	ret = storageObj->OpenForMode(1, handleObj->GetHandle(), sessionObj->GetUserSession());
 	if (ret < 0)
 		return ret;
 
-	TrophyConfIconFile *iconFile = new TrophyConfIconFile();
-	if (iconFile == NULL)
-		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	PoolObjGuard<TrophyStreamPoolObj> streamObj;
+	ret = client->CreateStream(streamObj.Out());
+	if (ret < 0)
+		return ret;
 
-	ret = storageObj->GetTitleStorage()->OpenTrophyIcon(handleObj->GetHandle(), trophyId,
-							    iconFile);
+	SceOff streamSize = 0;
+	ret = streamObj->OpenStorageTrophyIconStream(handleObj->GetHandle(),
+						     storageObj->GetTitleStorage(), trophyId,
+						     &streamSize);
 	if (ret < 0) {
-		delete iconFile;
+		int sid = streamObj->GetId();
+		streamObj.Reset();
+		client->GetStreamPool().RemoveById(sid);
 		return ret;
 	}
-
-	return registerStreamObject(client, iconFile, false, 0, storageObj, confSourceObj,
-				    outStreamId, outSize);
+	streamObj->HoldRefs(storageObj.ReleaseOwnership(), confSourceObj.ReleaseOwnership());
+	*outStreamId = streamObj->GetId();
+	if (outSize != NULL)
+		*outSize = static_cast<SceUInt64>(streamSize);
+	return 0;
 }
 
 /* 0x812C4776 */
@@ -1030,6 +1020,9 @@ int npTrophyCoreReadStream(SceUID pid, IPMI::Session *session, int handleId, int
 	if (ret < 0)
 		return ret;
 
+	if (streamObj->GetActiveInput() != NULL)
+		return streamObj->GetActiveInput()->Read(handleObj->GetHandle(), buf, bufSize,
+							 outReadSize);
 	return streamObj->GetStream()->Read(handleObj->GetHandle(), buf, bufSize, outReadSize);
 }
 
@@ -1216,13 +1209,9 @@ int npTrophyCoreGetNextTitleEntry(SceUID pid, IPMI::Session *session, int handle
 		return ret;
 
 	TrophyUserSession *userSession = sessionObj->GetUserSession();
-	ret = userSession->EnsureReady(handleObj->GetHandle(), 1);
-	if (ret < 0)
-		return ret;
-
 	uint32_t foundIndex = 0;
-	ret = userSession->GetIndexStorage()->EnumerateTitle(
-		handleObj->GetHandle(), static_cast<uint32_t>(cursor), &foundIndex, outEntry, NULL);
+	ret = userSession->EnumerateTitleInfo(handleObj->GetHandle(),
+					      static_cast<uint32_t>(cursor), &foundIndex, outEntry);
 	if (ret >= 0)
 		*outNextCursor = static_cast<int>(foundIndex + 1);
 	return ret;
@@ -1271,8 +1260,7 @@ int npTrophyCoreGetGameInfo(SceUID pid, IPMI::Session *session, int handleId, in
 			if (ret < 0)
 				return ret;
 			ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-							confSourceObj->GetConfSource(),
-							&ctxObj->GetContext()->GetCommId(), false);
+							confSourceObj.Get(), false);
 			if (ret < 0)
 				return ret;
 			ret = ctxObj->EnsureTrpConfLoaded(handleObj->GetHandle(),
@@ -1347,8 +1335,7 @@ int npTrophyCoreGetGroupInfo(SceUID pid, IPMI::Session *session, int handleId, i
 			if (ret < 0)
 				return ret;
 			ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-							confSourceObj->GetConfSource(),
-							&ctxObj->GetContext()->GetCommId(), false);
+							confSourceObj.Get(), false);
 			if (ret < 0)
 				return ret;
 			ret = ctxObj->EnsureTrpConfLoaded(handleObj->GetHandle(),
@@ -1379,6 +1366,8 @@ int npTrophyCoreGetGroupInfo(SceUID pid, IPMI::Session *session, int handleId, i
 	}
 
 	if (outData != NULL) {
+		uint32_t groupMask = 0;
+		storageObj->GetTitleStorage()->GetGroupMask(handleObj->GetHandle(), &groupMask);
 		ret = storageObj->GetTitleStorage()->GetGroupProgressInfo(handleObj->GetHandle(),
 									  groupId, outData);
 		if (ret < 0)
@@ -1441,8 +1430,7 @@ int npTrophyCoreGetTrophyInfo(SceUID pid, IPMI::Session *session, int handleId, 
 			if (ret < 0)
 				return ret;
 			ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-							confSourceObj->GetConfSource(),
-							&ctxObj->GetContext()->GetCommId(), false);
+							confSourceObj.Get(), false);
 			if (ret < 0)
 				return ret;
 			ret = ctxObj->EnsureTrpConfLoaded(handleObj->GetHandle(),
@@ -1533,7 +1521,7 @@ int npTrophyCoreInstallTitle(SceUID pid, IPMI::Session *session, int handleId, i
 	if (ret < 0)
 		return ret;
 	ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-					confSourceObj->GetConfSource(), &commId, true);
+					confSourceObj.Get(), true);
 	if (ret < 0)
 		return ret;
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
@@ -1541,9 +1529,8 @@ int npTrophyCoreInstallTitle(SceUID pid, IPMI::Session *session, int handleId, i
 		return ret;
 
 	int platinumId = -1;
-	ret = storageObj->GetTitleStorage()->InstallFromContext(
-		handleObj->GetHandle(), context, confSourceObj->GetConfSource(),
-		context->GetInstallLang(), &platinumId);
+	ret = storageObj->InstallFromTrp(1, handleObj->GetHandle(), sessionObj->GetUserSession(),
+					 context, confSourceObj->GetConfSource(), &platinumId);
 	if (ret >= 0) {
 		ctxObj->MarkRegistered();
 		ctxObj->MarkTrpLoaded();
@@ -1587,7 +1574,7 @@ int npTrophyCoreUpdateTitle(SceUID pid, IPMI::Session *session, int handleId, in
 	if (ret < 0)
 		return ret;
 	ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-					confSourceObj->GetConfSource(), &commId, true);
+					confSourceObj.Get(), true);
 	if (ret < 0)
 		return ret;
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
@@ -1595,9 +1582,8 @@ int npTrophyCoreUpdateTitle(SceUID pid, IPMI::Session *session, int handleId, in
 		return ret;
 
 	int platinumId = -1;
-	ret = storageObj->GetTitleStorage()->UpgradeFromContext(
-		handleObj->GetHandle(), context, confSourceObj->GetConfSource(),
-		context->GetInstallLang(), &platinumId);
+	ret = storageObj->UpgradeFromTrp(1, handleObj->GetHandle(), sessionObj->GetUserSession(),
+					 context, confSourceObj->GetConfSource(), &platinumId);
 	if (ret >= 0) {
 		ctxObj->MarkRegistered();
 		ctxObj->MarkTrpLoaded();
@@ -1641,7 +1627,7 @@ int npTrophyCoreSetupTitle(SceUID pid, IPMI::Session *session, int handleId, int
 	if (ret < 0)
 		return ret;
 	ret = openTrpConfSourceIfNeeded(client, handleObj->GetHandle(),
-					confSourceObj->GetConfSource(), &commId, false);
+					confSourceObj.Get(), false);
 	if (ret < 0)
 		return ret;
 	ret = client->AcquireOrCreateTitleStorage(sessionObj.Get(), &commId, storageObj.Out());
@@ -2014,9 +2000,12 @@ int npTrophyCoreGetUserTitleInfo(SceUID pid, IPMI::Session *session, int handleI
 		return ret;
 
 	TrophyUserSession *userSession = sessionObj->GetUserSession();
-	ret = userSession->EnsureReady(handleObj->GetHandle(), 1);
+	uint32_t *counts = static_cast<uint32_t *>(outInfo);
+	ret = userSession->GetTitleCount(handleObj->GetHandle(), &counts[0]);
 	if (ret < 0)
 		return ret;
-
+	ret = userSession->GetInstalledCount(handleObj->GetHandle(), &counts[1]);
+	if (ret < 0)
+		return ret;
 	return userSession->GetIndexStorage()->GetCounts(handleObj->GetHandle(), outInfo);
 }

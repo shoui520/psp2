@@ -12,6 +12,9 @@ namespace Push {
 
 static Ctl *s_ctlInstance = NULL;
 
+CalloutHandlerBase::CalloutHandlerBase() {}
+CalloutHandlerBase::~CalloutHandlerBase() {}
+
 struct CtlReconnectTarget {
 	const void *const *vtable;
 	Ctl *owner;
@@ -153,8 +156,14 @@ int Ctl::RegisterHandler(Handler *handler)
 	ScopedLock lock(&m_mutex);
 	m_handler = handler;
 	if (handler != NULL)
-		m_handlers.PushBack(handler);
+		m_handlers.PushBackOutOfLine(handler);
 	return 0;
+}
+
+/* 0x812DCB8C */
+__attribute__((noinline)) bool Ctl::IsStarted(void) const
+{
+	return m_ctlThread != NULL;
 }
 
 /* 0x813AB9E0: Start */
@@ -213,6 +222,10 @@ int Ctl::Stop(void)
 		m_ctlThread = NULL;
 	}
 	m_ctlThreadRunning = false;
+	CtlCmd leftover;
+	while (m_cmdQueue.TryPop(&leftover) == 0) {
+		FailCommandUserRequest(&leftover, SCE_NP_PUSH_ERROR_ABORTED);
+	}
 	return 0;
 }
 
@@ -348,8 +361,21 @@ void Ctl::OnSessionReceivedPacket(Session *session, const RefPtr<Packet> &packet
 /* UserContext::Handler callbacks */
 void Ctl::OnUserContextRequestFinished(UserContext *userContext, Request *request)
 {
-	if (request != NULL)
+	if (request != NULL) {
+		const RefPtr<Packet> &respPacket = request->GetRecvPacket();
+		if (request->GetType() == REQUEST_TYPE_QUERY) {
+			int sessionId = (m_context != NULL) ? m_context->GetSessionId() : 0;
+			NotifyHandlersServiceQueryResponse(sessionId, NULL, request->GetUserContext(),
+							   request->GetResult(), respPacket);
+			return;
+		}
+		int statusVal = -1;
+		if (!respPacket.IsNull() && respPacket->IsLoginMethod() &&
+		    respPacket->HasStatus() && respPacket->GetStatus(&statusVal) < 0) {
+			statusVal = -1;
+		}
 		SceNpCommonPs4_64BAC888(request);
+	}
 
 	CtlCmd cmd(CTL_CMD_REQUEST_FINISHED);
 	cmd.target = userContext;
@@ -392,6 +418,8 @@ void Ctl::DestroyContext(void)
 		       "core\\np_push_ctl.cpp", 514, "m_initialized");
 
 	if (m_context != NULL) {
+		SceUInt32 retryIntervalSec = 0;
+		m_context->TeardownSession(&retryIntervalSec);
 		m_context->Finalize();
 		m_context->~Context();
 		SceNpCommonPs4_6B428829(GetAllocator(), m_context);
@@ -444,8 +472,16 @@ int Ctl::ProcessUserRequestStartPresenceOnline(const RefPtr<UserRequest> &userRe
 		return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
 	}
 
+	bool queued = false;
+	int ret = m_context->DispatchUserRequest(userRequest, &queued);
+	if (ret < 0) {
+		m_userRequestList.SetFinished(userRequest, ret);
+		DrainFinishedUserRequests();
+		return ret;
+	}
+
 	m_userRequestList.SetRunning(userRequest);
-	int ret = m_context->StartPresenceOnlineRequest(userRequest);
+	ret = m_context->StartPresenceOnlineRequest(userRequest);
 	if (ret < 0) {
 		m_userRequestList.SetFinished(userRequest, ret);
 		DrainFinishedUserRequests();
@@ -518,13 +554,12 @@ int Ctl::StateIdle(const CtlCmd *cmd)
 {
 	switch (cmd->type) {
 	case CTL_CMD_START: {
-		void *rawCtx = SceNpCommonPs4_0C922423(sizeof(Context), GetAllocator());
-		if (rawCtx == NULL) {
+		int ret = EnsureContextInitialized();
+		if (ret < 0) {
 			m_state = CTL_STATE_ERROR;
-			return SCE_NP_PUSH_ERROR_OUT_OF_MEMORY;
+			return ret;
 		}
-		m_context = new (rawCtx) Context();
-		int ret = m_context->Init(this, this);
+		ret = m_context->Init(this, this);
 		if (ret < 0) {
 			DestroyContext();
 			m_state = CTL_STATE_ERROR;
@@ -562,13 +597,17 @@ int Ctl::StateRunning(const CtlCmd *cmd)
 	switch (cmd->type) {
 	case CTL_CMD_SIGNED_IN:
 	case CTL_CMD_RECONNECT_TIMER: {
-		if (m_context != NULL && m_isSignedIn) {
-			m_context->SetSessionOnlineId(&m_signedInOnlineId);
-			UserContext *user = m_context->GetOrCreateUserContext(
-				&m_signedInOnlineId, this);
-			if (user != NULL)
-				user->SetDesiredStatus(PRESENCE_STATUS_ACTIVE);
-			return ConnectSession(cmd->type == CTL_CMD_RECONNECT_TIMER);
+		if (m_context != NULL) {
+			m_context->SyncSignedInUsers(this);
+			m_context->UpdateAllUserContexts(0, this);
+			if (m_isSignedIn) {
+				m_context->SetSessionOnlineId(&m_signedInOnlineId);
+				UserContext *user = m_context->GetOrCreateUserContext(
+					&m_signedInOnlineId, this);
+				if (user != NULL)
+					user->SetDesiredStatus(PRESENCE_STATUS_ACTIVE);
+				return ConnectSession(cmd->type == CTL_CMD_RECONNECT_TIMER);
+			}
 		}
 		return 0;
 	}
@@ -662,8 +701,16 @@ int Ctl::StateEstablished(const CtlCmd *cmd)
 			return 0;
 		RefPtr<Packet> packet;
 		packet.Adopt(static_cast<Packet *>(cmd->payload));
-		if (m_handler != NULL)
-			m_handler->OnCtlReceivedPacket(packet);
+		int sessionId = (m_context != NULL) ? m_context->GetSessionId() : 0;
+		if (packet->IsNotificationMethod()) {
+			NotifyHandlersNotification(sessionId, packet);
+		} else if (packet->IsServiceQueryRequest()) {
+			NotifyHandlersServiceQueryRequest(sessionId, packet);
+		} else if (packet->IsServiceQueryResponse()) {
+			NotifyHandlersServiceQueryResponse(sessionId, NULL, NULL, 0, packet);
+		} else if (!packet->IsReqTransResponse()) {
+			NotifyHandlersServiceComm(sessionId, packet);
+		}
 		return 0;
 	}
 
@@ -747,8 +794,12 @@ int Ctl::StateDisconnecting(const CtlCmd *cmd)
 {
 	if (cmd->type == CTL_CMD_SESSION_DISCONNECTED) {
 		m_state = CTL_STATE_RUNNING;
-		if (m_context != NULL)
+		if (m_context != NULL) {
+			SceUInt32 retryIntervalSec = 0;
+			m_context->TeardownSession(&retryIntervalSec);
 			m_context->ClearAllUserContexts();
+		}
+		m_userRequestList.FinishAllPending(SCE_NP_PUSH_ERROR_DISCONNECTED);
 		m_userRequestList.SetFinishedAll(SCE_NP_PUSH_ERROR_DISCONNECTED);
 		DrainFinishedUserRequests();
 		if (m_handler != NULL)
@@ -760,11 +811,15 @@ int Ctl::StateDisconnecting(const CtlCmd *cmd)
 /* 0x813ACDEA: StateError */
 int Ctl::StateError(const CtlCmd *cmd)
 {
-	if (cmd->type == CTL_CMD_USER_REQUEST && cmd->payload != NULL) {
-		RefPtr<UserRequest> req;
-		req.Adopt(static_cast<UserRequest *>(cmd->payload));
-		m_userRequestList.SetFinished(req, SCE_NP_PUSH_ERROR_INTERNAL);
-		DrainFinishedUserRequests();
+	if (cmd->type == CTL_CMD_USER_REQUEST) {
+		if (cmd->payload != NULL) {
+			RefPtr<UserRequest> req;
+			req.Adopt(static_cast<UserRequest *>(cmd->payload));
+			m_userRequestList.SetFinished(req, SCE_NP_PUSH_ERROR_INTERNAL);
+			DrainFinishedUserRequests();
+		} else {
+			FailCommandUserRequest(cmd, SCE_NP_PUSH_ERROR_INTERNAL);
+		}
 	}
 	return SCE_NP_PUSH_ERROR_INTERNAL;
 }
@@ -853,27 +908,27 @@ int Ctl::PostWakeupCommand(void)
 void Ctl::NotifyHandlersNotification(int sessionId, const RefPtr<Packet> &packet)
 {
 	(void)sessionId;
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnCtlReceivedPacket(packet);
+		static_cast<Handler *>(iter->value)->OnCtlReceivedPacket(packet);
 	}
 }
 
 /* 0x813ABCCC */
 void Ctl::NotifyHandlersServiceComm(int sessionId, const RefPtr<Packet> &packet)
 {
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnCtlServiceCommPacket(sessionId, packet);
+		static_cast<Handler *>(iter->value)->OnCtlServiceCommPacket(sessionId, packet);
 	}
 }
 
 /* 0x813ABD7A */
 void Ctl::NotifyHandlersServiceQueryRequest(int sessionId, const RefPtr<Packet> &packet)
 {
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnCtlServiceQueryRequest(sessionId, packet);
+		static_cast<Handler *>(iter->value)->OnCtlServiceQueryRequest(sessionId, packet);
 	}
 }
 
@@ -881,10 +936,10 @@ void Ctl::NotifyHandlersServiceQueryRequest(int sessionId, const RefPtr<Packet> 
 void Ctl::NotifyHandlersServiceQueryResponse(int sessionId, void *callback, void *userArg,
 					     int errorCode, const RefPtr<Packet> &packet)
 {
-	for (ListNode<Handler *> *iter = m_handlers.Begin();
+	for (ListNode<void *> *iter = m_handlers.Begin();
 	     iter != m_handlers.End(); iter = iter->next) {
-		iter->value->OnCtlServiceQueryResponse(sessionId, callback, userArg,
-						       errorCode, packet);
+		static_cast<Handler *>(iter->value)->OnCtlServiceQueryResponse(
+			sessionId, callback, userArg, errorCode, packet);
 	}
 }
 
@@ -900,9 +955,7 @@ void Ctl::OnImpsStateChanged(int impsContext, int impsState)
 		ScopedLock lock(&ctl->m_mutex);
 		ctl->m_isSignedIn = (impsState == 6);
 	}
-	CtlCmd cmd(CTL_CMD_SIGNED_IN);
-	SceUInt32 mask = 0x7FU;
-	ctl->PostCommandChecked(&cmd, &mask);
+	ctl->PostWakeupCommand();
 }
 
 /* 0x813AC0D0 */

@@ -196,7 +196,7 @@ public:
 class Mp4DecoderConfigReader : public Mp4DescriptorReaderBase {
 public:
     Mp4DecoderConfigReader(Mp4CachedIo *io, int streamIdx);
-    virtual ~Mp4DecoderConfigReader();
+    virtual ~Mp4DecoderConfigReader() {}
 
     int read(uint32_t fileOffset, uint32_t availSize, Mp4DecoderConfigDescriptor *outDesc,
              uint32_t *outErr);
@@ -229,7 +229,7 @@ public:
 class Mp4SampleEntryBox : public Mp4BoxBase {
 public:
     explicit Mp4SampleEntryBox(const char *fourcc);
-    virtual ~Mp4SampleEntryBox();
+    virtual ~Mp4SampleEntryBox() {}
 
     uint16_t m_dataReferenceIndex; /* +24 */
     uint16_t m_padRef;             /* +26 */
@@ -272,15 +272,17 @@ public:
         : Mp4BoxBase(fourcc)
         , m_childrenOffset(0)
     {}
-    virtual ~Mp4ContainerBox();
+    virtual ~Mp4ContainerBox() {}
 
     uint32_t m_childrenOffset; /* +24 */
 };
 
 class Mp4ContainerReader : public Mp4BoxReaderBase {
 public:
-    Mp4ContainerReader(Mp4CachedIo *io, int streamIdx);
-    virtual ~Mp4ContainerReader();
+    inline __attribute__((always_inline)) Mp4ContainerReader(Mp4CachedIo *io, int streamIdx)
+        : Mp4BoxReaderBase(io, streamIdx)
+    {}
+    virtual ~Mp4ContainerReader() {}
 
     int readChildContainer(const Mp4BoxBase *parentBox, Mp4ContainerBox *outBox, uint32_t *outErr);
     int readTopContainer(Mp4ContainerBox *outBox, uint32_t *outErr);
@@ -289,10 +291,82 @@ public:
                     Mp4ContainerBox *outTrak, uint32_t *outErr);
 };
 
+class Mp4DinfBox : public Mp4ContainerBox {
+public:
+    Mp4DinfBox();
+    virtual ~Mp4DinfBox();
+};
+
+class Mp4DinfBoxReader : public Mp4ContainerReader {
+public:
+    Mp4DinfBoxReader(Mp4CachedIo *io, int streamIdx);
+    virtual ~Mp4DinfBoxReader();
+};
+
+class Mp4MdiaBox : public Mp4ContainerBox {
+public:
+    Mp4MdiaBox();
+    virtual ~Mp4MdiaBox();
+};
+
+class Mp4MdiaBoxReader : public Mp4ContainerReader {
+public:
+    Mp4MdiaBoxReader(Mp4CachedIo *io, int streamIdx);
+    virtual ~Mp4MdiaBoxReader();
+};
+
+class Mp4MinfBox : public Mp4ContainerBox {
+public:
+    Mp4MinfBox();
+    virtual ~Mp4MinfBox();
+};
+
+class Mp4MinfBoxReader : public Mp4ContainerReader {
+public:
+    Mp4MinfBoxReader(Mp4CachedIo *io, int streamIdx);
+    virtual ~Mp4MinfBoxReader();
+};
+
+class Mp4MoovBox : public Mp4ContainerBox {
+public:
+    Mp4MoovBox();
+    virtual ~Mp4MoovBox();
+};
+
+class Mp4MoovBoxReader : public Mp4ContainerReader {
+public:
+    Mp4MoovBoxReader(Mp4CachedIo *io, int streamIdx);
+    virtual ~Mp4MoovBoxReader();
+};
+
+class Mp4StblBox : public Mp4ContainerBox {
+public:
+    Mp4StblBox();
+    virtual ~Mp4StblBox();
+};
+
+class Mp4StblBoxReader : public Mp4ContainerReader {
+public:
+    Mp4StblBoxReader(Mp4CachedIo *io, int streamIdx);
+    virtual ~Mp4StblBoxReader();
+};
+
+class Mp4TrakBox : public Mp4ContainerBox {
+public:
+    Mp4TrakBox();
+    virtual ~Mp4TrakBox();
+};
+
+class Mp4TrakBoxReader : public Mp4ContainerReader {
+public:
+    Mp4TrakBoxReader(Mp4CachedIo *io, int streamIdx);
+    virtual ~Mp4TrakBoxReader();
+};
+
 class Mp4EsdsBox : public Mp4FullBox {
 public:
     Mp4EsdsBox();
-    virtual ~Mp4EsdsBox();
+    virtual ~Mp4EsdsBox() {}
 
     uint32_t m_descriptorOffset; /* +32 */
 };
@@ -376,10 +450,34 @@ public:
         , m_entryCount(0)
         , m_tableOffset(0)
     {}
-    virtual ~Mp4TableBox();
+    virtual ~Mp4TableBox() {}
 
     uint32_t m_entryCount;  /* +32 */
     uint32_t m_tableOffset; /* +36 */
+};
+
+class Mp4StcoBox : public Mp4TableBox {
+public:
+    Mp4StcoBox();
+    virtual ~Mp4StcoBox();
+};
+
+class Mp4StscBox : public Mp4TableBox {
+public:
+    Mp4StscBox();
+    virtual ~Mp4StscBox();
+};
+
+class Mp4StsdBox : public Mp4TableBox {
+public:
+    Mp4StsdBox();
+    virtual ~Mp4StsdBox();
+};
+
+class Mp4SttsBox : public Mp4TableBox {
+public:
+    Mp4SttsBox();
+    virtual ~Mp4SttsBox();
 };
 
 class Mp4StcoReader : public Mp4FullBoxReader {

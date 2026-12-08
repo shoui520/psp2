@@ -100,7 +100,7 @@ TelephonyResult TelGeneralLogicAction::Initialize(TelObserver *mediatorObserver,
 	if (attrMgr != NULL && mediatorObserver != NULL)
 		attrMgr->AddObserver(mediatorObserver);
 
-	telLoadSupportedOperatorPlmns(&m_supportedPlmns);
+	telLoadSupportedOperatorPlmns(&m_supportedPlmns.GetItems());
 	return TelephonyResult(TEL_OK);
 }
 
@@ -112,10 +112,10 @@ TelephonyResult TelGeneralLogicAction::Terminate()
 		telFree(m_lpmManager);
 		m_lpmManager = NULL;
 	}
-	m_operatorProfiles.clear();
+	m_operatorProfiles.GetItems().clear();
 	m_apnInfoList.GetEntries().clear();
 	m_scanInfoList.GetEntries().clear();
-	m_supportedPlmns.clear();
+	m_supportedPlmns.GetItems().clear();
 	return TelephonyResult(TEL_OK);
 }
 
@@ -164,12 +164,14 @@ void TelGeneralLogicAction::DispatchToCallbacks(const TelEventInfo &event)
 }
 
 /* 0x81261778 */
-bool TelGeneralLogicAction::HasErrorFlag(SceUInt32 mask)
+bool TelGeneralLogicAction::IsLowPowerMode()
 {
-	m_stateMutex.Lock();
-	bool isSet = (m_errorFlags & mask) != 0;
-	m_stateMutex.Unlock();
-	return isSet;
+	TelephonyResult res;
+	bool isLpm = true;
+	if (m_lpmManager != NULL)
+		res = m_lpmManager->GetCurrentLpmState(&isLpm);
+	(void)res.GetCode();
+	return isLpm;
 }
 
 inline __attribute__((always_inline)) bool TelGeneralLogicAction::HasAnyError()
@@ -342,9 +344,9 @@ TelephonyResult TelGeneralLogicAction::LoadImsiAndProfiles()
 	int targetOperator = TEL_OPERATOR_DEFAULT;
 	telGetProductTargetOperator(&targetOperator);
 
-	m_operatorProfiles.clear();
+	m_operatorProfiles.GetItems().clear();
 	TelOperatorProfileFactory profileFactory(targetOperator, m_imsiPlmn, 0);
-	profileFactory.LoadProfiles(&m_operatorProfiles);
+	profileFactory.LoadProfiles(&m_operatorProfiles.GetItems());
 
 	m_deviceInfoReady = true;
 	return LoadApnListForImsi();
@@ -412,14 +414,16 @@ TelephonyResult TelGeneralLogicAction::ApplyInitialApnSettings()
 	/* Compare current SIM IMSI against stored IMSI to detect SIM swap */
 	TelImeiInfo currentImsi;
 	m_bbmcAdapter->GetImsi(&currentImsi);
+	paf::string currentImsiStr;
+	currentImsi.GetImei(&currentImsiStr);
 
 	TelAttributeValue savedImsiAttr(TEL_ATTR_IMSI);
 	attrMgr->GetAttribute(&savedImsiAttr);
 
-	bool simChanged = (savedImsiAttr.stringValue != currentImsi.GetValue());
-	if (simChanged && !currentImsi.GetValue().empty()) {
+	bool simChanged = (savedImsiAttr.stringValue != currentImsiStr);
+	if (simChanged && !currentImsiStr.empty()) {
 		TelAttributeValue newImsiAttr(TEL_ATTR_IMSI);
-		newImsiAttr.SetString(currentImsi.GetValue());
+		newImsiAttr.SetString(currentImsiStr);
 		attrMgr->SetAttribute(newImsiAttr);
 
 		TelAttributeValue initReset(TEL_ATTR_IS_APN_INIT);
@@ -628,7 +632,8 @@ void TelGeneralLogicAction::HandleBbmcComFailure()
 	DispatchToCallbacks(ev);
 
 	if (m_comFailureCounter.IsThresholdExceeded()) {
-		TelEventInfo fatalEv(TEL_EV_MEDIATOR_COM_FAILURE, -1, ev.GetEventResult());
+		int firstCode = m_comFailureCounter.GetFailureCodeAt(0);
+		TelEventInfo fatalEv(TEL_EV_MEDIATOR_COM_FAILURE, firstCode, -1);
 		NotifyMediatorEvent(fatalEv);
 	} else {
 		TelEventInfo retryEv(TEL_EV_INTERNAL_RE_TURN_ON, -1, 0);
@@ -662,6 +667,27 @@ void TelGeneralLogicAction::HandleBbmcSimDisabled()
 	TelEventInfo ev(0, -1, -1);
 	GetEvent(&ev);
 	DispatchToCallbacks(ev);
+}
+
+/* 0x81263E5C (CEX) / 0x81257904 (TOOL) */
+void TelGeneralLogicAction::HandleBbmcSimDisabledAndDeactivate()
+{
+	SetErrorFlag(TEL_ERR_BIT_SIM_DISABLED);
+	TelEventInfo ev(0, -1, -1);
+	GetEvent(&ev);
+	DispatchToCallbacks(ev);
+
+	TelEventInfo deactEv = ev;
+	deactEv.SetCategory(790);
+	if (m_bbmcAdapter != NULL) {
+		TelephonyResult res = m_bbmcAdapter->ReleasePdpContext();
+		deactEv.SetEventResult(res.GetCode());
+	}
+	NotifyMediatorEvent(deactEv);
+
+	TelEventInfo notifyEv(805, -1, -1);
+	notifyEv.SetEventResult(2);
+	NotifyMediatorEvent(notifyEv);
 }
 
 void TelGeneralLogicAction::HandleBbmcSimBlockedNormalOperation()
@@ -705,6 +731,12 @@ void TelGeneralLogicAction::HandleBbmcEnterLowBatt()
 	DispatchToCallbacks(ev);
 }
 
+/* 0x81264422 (CEX) / 0x81257ECA (TOOL) */
+void TelGeneralLogicAction::HandleEnterLowBattSilent()
+{
+	SetErrorFlag(TEL_ERR_BIT_LOW_BATTERY);
+}
+
 void TelGeneralLogicAction::HandleBbmcFallDownLowTemp()
 {
 	ClearErrorFlag(TEL_ERR_BIT_HIGH_TEMP);
@@ -735,9 +767,9 @@ void TelGeneralLogicAction::HandleBbmcPacketCallEndReasonUpdate()
 	int reasonCode = 0;
 	callEndReason.GetFirstReason(&endType, &reasonCode);
 
-	for (SceSize idx = 0; idx < m_operatorProfiles.size(); ++idx) {
+	for (SceSize idx = 0; idx < m_operatorProfiles.GetItems().size(); ++idx) {
 		const paf::vector<TelCallEndReasonInfo> &filters =
-			m_operatorProfiles[idx].GetCallEndReasons();
+			m_operatorProfiles.GetItems()[idx].GetCallEndReasons();
 		for (SceSize filterIdx = 0; filterIdx < filters.size(); ++filterIdx) {
 			if (filters[filterIdx].Matches(endType, reasonCode)) {
 				if (m_netCtl != NULL) {
@@ -1146,12 +1178,19 @@ void TelGeneralLogicAction::ActionGetIccid()
 	SetApiResult(TEL_API_GET_ICCID, res);
 }
 
+/* 0x81261C6C (CEX) / 0x81255714 (TOOL) */
+void TelGeneralLogicAction::ActionInitialTurnOn()
+{
+	ApplyRssiThresholds();
+	ActionTurnOn();
+}
+
 /* 0x81266EB6: API 7 VerifyPin */
 void TelGeneralLogicAction::ActionVerifyPin()
 {
 	internalVerifyPin = verifyPinCode;
 	SetApiResult(TEL_API_VERIFY_PIN, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_VERIFY_PIN, -1, 0);
+	TelPinCodeEvent ev(TEL_EV_INTERNAL_VERIFY_PIN, verifyPinCode, 0);
 	NotifyMediatorEvent(ev);
 }
 
@@ -1160,7 +1199,7 @@ void TelGeneralLogicAction::ActionUnblockPin()
 {
 	internalUnblockPin = unblockPinInfo;
 	SetApiResult(TEL_API_UNBLOCK_PIN, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_UNBLOCK_PIN, -1, 0);
+	TelUnblockPinEvent ev(TEL_EV_INTERNAL_UNBLOCK_PIN, unblockPinInfo);
 	NotifyMediatorEvent(ev);
 }
 
@@ -1170,7 +1209,8 @@ void TelGeneralLogicAction::ActionSetPinProtection()
 	internalProtectionEnable = pinProtectionInput;
 	internalProtectionPin = protectionPinCode;
 	SetApiResult(TEL_API_SET_PIN_PROTECTION, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_SET_PIN_PROTECTION, -1, 0);
+	TelPinCodeEvent ev(TEL_EV_INTERNAL_SET_PIN_PROTECTION, protectionPinCode,
+			   pinProtectionInput ? 1 : 0);
 	NotifyMediatorEvent(ev);
 }
 
@@ -1210,7 +1250,7 @@ void TelGeneralLogicAction::ActionChangePinCode()
 	internalChangePins.push_back(changeOldPin);
 	internalChangePins.push_back(changeNewPin);
 	SetApiResult(TEL_API_CHANGE_PIN_CODE, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_CHANGE_PIN_CODE, -1, 0);
+	TelChangePinEvent ev(TEL_EV_INTERNAL_CHANGE_PIN_CODE, internalChangePins);
 	NotifyMediatorEvent(ev);
 }
 
@@ -1264,7 +1304,8 @@ void TelGeneralLogicAction::ActionSetApnInfo()
 	internalApnCredentials = apnCredentials;
 	internalApnSaveFlag = saveApnToRegistry;
 	SetApiResult(TEL_API_SET_APN_INFO, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_SET_APN_INFO, -1, 0);
+	TelSetApnEvent ev(TEL_EV_INTERNAL_SET_APN_INFO, apnCredentials,
+			  saveApnToRegistry ? 1 : 0);
 	NotifyMediatorEvent(ev);
 }
 
@@ -1279,7 +1320,7 @@ void TelGeneralLogicAction::ActionRestoreApnInfo()
 /* 0x812677DE: API 21 GetOperatorProfileCount */
 void TelGeneralLogicAction::ActionGetOperatorProfileCount()
 {
-	operatorProfileCount = (int)m_operatorProfiles.size();
+	operatorProfileCount = (int)m_operatorProfiles.GetItems().size();
 	SetApiResult(TEL_API_GET_OPERATOR_PROFILE_COUNT, TelephonyResult(TEL_OK));
 }
 
@@ -1287,11 +1328,11 @@ void TelGeneralLogicAction::ActionGetOperatorProfileCount()
 void TelGeneralLogicAction::ActionGetOperatorProfile()
 {
 	if (operatorProfileIndex < 0 ||
-	    (SceSize)operatorProfileIndex >= m_operatorProfiles.size()) {
+	    (SceSize)operatorProfileIndex >= m_operatorProfiles.GetItems().size()) {
 		SetApiResult(TEL_API_GET_OPERATOR_PROFILE, TelephonyResult(TEL_ERR_IO_FAILED));
 		return;
 	}
-	operatorProfile = m_operatorProfiles[(SceSize)operatorProfileIndex];
+	operatorProfile = m_operatorProfiles.GetItems()[(SceSize)operatorProfileIndex];
 	SetApiResult(TEL_API_GET_OPERATOR_PROFILE, TelephonyResult(TEL_OK));
 }
 
@@ -1473,7 +1514,7 @@ void TelGeneralLogicAction::ActionCheckSimCondition()
 /* 0x81268A44: API 37 IsOpenSimModel */
 void TelGeneralLogicAction::ActionIsOpenSimModel()
 {
-	openSimModel = m_supportedPlmns.empty();
+	openSimModel = m_supportedPlmns.GetItems().empty();
 	SetApiResult(TEL_API_IS_OPEN_SIM_MODEL, TelephonyResult(TEL_OK));
 }
 
@@ -1489,7 +1530,7 @@ void TelGeneralLogicAction::ActionDeactivateSimLock()
 {
 	internalDeactivateKey = deactivateSimLockKey;
 	SetApiResult(TEL_API_DEACTIVATE_SIM_LOCK, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_DEACTIVATE_SIM_LOCK, -1, 0);
+	TelCarrierLockKeyEvent ev(TEL_EV_INTERNAL_DEACTIVATE_SIM_LOCK, deactivateSimLockKey);
 	NotifyMediatorEvent(ev);
 }
 
@@ -1498,7 +1539,7 @@ void TelGeneralLogicAction::ActionUnblockSimLock()
 {
 	internalUnblockKey = unblockSimLockKey;
 	SetApiResult(TEL_API_UNBLOCK_SIM_LOCK, TelephonyResult(TEL_OK));
-	TelEventInfo ev(TEL_EV_INTERNAL_UNBLOCK_SIM_LOCK, -1, 0);
+	TelControlKeyEvent ev(TEL_EV_INTERNAL_UNBLOCK_SIM_LOCK, unblockSimLockKey);
 	NotifyMediatorEvent(ev);
 }
 

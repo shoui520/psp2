@@ -20,7 +20,7 @@ void applauncherInterfaceRegister(paf::Plugin *plugin)
 	plugin->SetInterface(1, &s_interface);
 }
 
-/* PLACEHOLDER: an empty function nothing calls (0x810C9CA2) */
+/* an empty function nothing calls (0x810C9CA2) */
 void applauncherInterfaceReserved(void)
 {
 }

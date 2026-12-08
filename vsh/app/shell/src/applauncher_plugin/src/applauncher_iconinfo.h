@@ -24,7 +24,7 @@
 class ApplauncherIcon;
 
 /*
- * PLACEHOLDER: an item of the information's list (720 bytes, constructor 0x810DB96C): a label
+ * an item of the information's list (720 bytes, constructor 0x810DB96C): a label
  * and its value, the value's own text when the value is empty (Set 0x810DB984, 0x810DBEBA).
  */
 class ApplauncherIconInfoItem : public paf::ui::ListItem {
@@ -37,7 +37,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: a pad listener calling back once its keys are pressed in order (36 bytes,
+ * a pad listener calling back once its keys are pressed in order (36 bytes,
  * constructor 0x810DB87C, OnUpdate 0x810DB8A8); it calls back only while enabled.
  */
 class ApplauncherKeySequenceListener : public paf::inputdevice::InputListener {
@@ -58,7 +58,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the item of the application's size (768 bytes, constructor 0x810DC38C): dots
+ * the item of the application's size (768 bytes, constructor 0x810DC38C): dots
  * until the job counting it is done, a game's size read from its #appsize where it has one.
  */
 class ApplauncherIconInfoSizeItem : public paf::ui::ListItem {
@@ -75,7 +75,7 @@ public:
 	paf::string m_titleId;
 	paf::common::SharedPtr<paf::job::JobItem> m_job;	/* the job counting the size */
 	int m_dots;				/* the dots the value shows */
-	int m_reserved;				/* PLACEHOLDER: -1 from the constructor, not read */
+	int m_reserved;				/* -1 from the constructor, not read */
 	unsigned int m_label;
 	int m_storage;				/* 1: game card storage, shows size unavailable */
 	int m_appType;				/* the application's _apptype */
@@ -84,7 +84,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: the item of the application's save data (constructor 0x810DD8BC): its state read
+ * the item of the application's save data (constructor 0x810DD8BC): its state read
  * by a job from AppMgr once, kept for the next list.
  */
 class ApplauncherIconInfoSaveDataItem : public paf::ui::ListItem {
@@ -103,7 +103,7 @@ public:
 	paf::string m_dir;			/* its save data's */
 	int m_attr;			/* the application's ATTRIBUTE */
 	paf::common::SharedPtr<paf::job::JobItem> m_job;
-	int m_reserved;			/* PLACEHOLDER: -1 from the constructor, not read */
+	int m_reserved;			/* -1 from the constructor, not read */
 };
 
 #if !defined(FW_TYPE_CEX)
@@ -157,7 +157,7 @@ public:
 #endif
 
 /*
- * PLACEHOLDER: the item of a check box, bit 0x800 of the application's #appconf cleared while it
+ * the item of a check box, bit 0x800 of the application's #appconf cleared while it
  * is checked (constructor 0x810DE684): read by one job, written by another as it changes.
  */
 class ApplauncherIconInfoCheckItem : public paf::ui::ListItem {
@@ -177,7 +177,7 @@ public:
 };
 
 /*
- * PLACEHOLDER: what the information's list items are made by (40 bytes, constructor
+ * what the information's list items are made by (40 bytes, constructor
  * 0x810DF654): the icon and its application's database row, and the table of the items it
  * makes. It makes nothing once closed.
  */
@@ -188,7 +188,7 @@ public:
 				   LsdbAppInfoPtr *appInfo);
 	virtual ~ApplauncherIconInfoFactory();
 
-	/* PLACEHOLDER: the application's title (0x810DF726) */
+	/* the application's title (0x810DF726) */
 	void GetTitle(paf::wstring *title);
 
 	paf::Plugin *m_plugin;
@@ -196,12 +196,12 @@ public:
 	paf::ui::ListView *m_listView;		/* the list it makes items for */
 	bool m_closed;
 	LsdbAppInfoPtr *m_appInfo;
-	int m_index;				/* PLACEHOLDER: -1 at first */
+	int m_index;				/* -1 at first */
 	int m_itemCount;
 	const void *m_items;			/* the items' table */
 };
 
-/* PLACEHOLDER: the factory of a power icon's information (44 bytes, constructor 0x810DAEB0) */
+/* the factory of a power icon's information (44 bytes, constructor 0x810DAEB0) */
 class ApplauncherIconInfoPowerFactory : public ApplauncherIconInfoFactory {
 public:
 	ApplauncherIconInfoPowerFactory(paf::Plugin *plugin, paf::ui::Widget *view,
@@ -211,13 +211,13 @@ public:
 
 	virtual paf::ui::ListItem *Create(CreateParam &param);
 
-	/* PLACEHOLDER: the one item, the icon's title */
+	/* the one item, the icon's title */
 	paf::ui::ListItem *CreateItem(CreateParam &param);
 
 	paf::ui::Widget *m_view;		/* the information's view */
 };
 
-/* PLACEHOLDER: the factory of an application's information of _apptype 0 (44 bytes,
+/* the factory of an application's information of _apptype 0 (44 bytes,
    constructor 0x810DFEFC) */
 class ApplauncherIconInfoBasicFactory : public ApplauncherIconInfoFactory {
 public:
@@ -228,14 +228,14 @@ public:
 
 	virtual paf::ui::ListItem *Create(CreateParam &param);
 
-	/* PLACEHOLDER: the one item, the application's title */
+	/* the one item, the application's title */
 	paf::ui::ListItem *CreateItem(CreateParam &param);
 
 	paf::ui::Widget *m_view;
 };
 
 /*
- * PLACEHOLDER: the factory of a game's information (_apptype 1; 360 bytes, constructor
+ * the factory of a game's information (_apptype 1; 360 bytes, constructor
  * 0x810E005C): its items' table chosen by the application's type, whether it has a license with
  * a period or a free trial, and what may be upgraded; the license's period it shows.
  */
@@ -249,7 +249,7 @@ public:
 
 	virtual paf::ui::ListItem *Create(CreateParam &param);
 
-	/* PLACEHOLDER: the item of the table's kind at the cell, for the application's type */
+	/* the item of the table's kind at the cell, for the application's type */
 	paf::ui::ListItem *CreateItem(int type, CreateParam &param);
 
 	paf::ui::Widget *m_view;
@@ -280,11 +280,11 @@ int applauncherIconInfoFormatTime(const paf::rtc::Tick *utc, paf::wstring *text)
 int applauncherIconInfoFormatSQLiteTime(const paf::string *sqlTime, paf::wstring *text);
 void applauncherIconInfoGetVersion(LsdbAppInfoPtr *appInfo, paf::wstring *version);
 
-/* PLACEHOLDER: the application's save data, read by the information's list: 4 not read yet
+/* the application's save data, read by the information's list: 4 not read yet
    (0x815443E0) */
 extern int g_applauncherIconInfoSaveDataState;
 
-/* PLACEHOLDER: the application's size the list shows, 0 until it is counted (0x81555E90) */
+/* the application's size the list shows, 0 until it is counted (0x81555E90) */
 extern SceUInt64 g_applauncherIconInfoAppSize;
 
 #endif /* _APPLAUNCHER_ICONINFO_H */

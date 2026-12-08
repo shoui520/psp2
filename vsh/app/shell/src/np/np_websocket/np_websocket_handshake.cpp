@@ -6,6 +6,10 @@
  */
 #include "np_websocket_internal.h"
 #include <libsha1.h>
+#include <rtc.h>
+extern "C" {
+#include <libsfmt19937.h>
+}
 
 static const char kWebSocketGuid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
@@ -59,7 +63,7 @@ static int AppendHeaderLine(char *outBuf, SceSize remaining, const char *name,
 }
 
 /* 0x813FCD96: Append "\r\n\r\n" header terminator */
-static inline __attribute__((always_inline)) int AppendHeaderTerminator(char *outBuf, SceSize remaining, SceSize *outRemaining)
+static __attribute__((noinline)) int AppendHeaderTerminator(char *outBuf, SceSize remaining, SceSize *outRemaining)
 {
 	if (remaining < 4U)
 		return SCE_NP_WS_ERROR_OUT_OF_MEMORY;
@@ -90,16 +94,38 @@ inline __attribute__((always_inline)) void WsHandshake::ResetResponse(void)
 	m_responseHeaderLen = 0;
 }
 
-/* 0x813FC8CA / 0x813FD212: Generate 16 random bytes and Base64-encode as Sec-WebSocket-Key */
+/* 0x813FC8CA (CEX) / 0x813EE866 (TOOL) */
 int WsHandshake::GenerateKey(void)
 {
-	SceUInt8 nonce[16];
-	int ret = sceKernelGetRandomNumber(nonce, sizeof(nonce));
+	return GenerateRandomKey(m_clientKey, sizeof(m_clientKey));
+}
+
+/* 0x813FD212 (CEX) / 0x813EF1AE (TOOL): Generate 16 random bytes and Base64-encode */
+__attribute__((noinline)) int WsHandshake::GenerateRandomKey(char *outBuf, SceSize bufSize)
+{
+	(void)outBuf;
+	(void)bufSize;
+	sceClibMemset(m_clientKey, 0, sizeof(m_clientKey));
+
+	SceRtcTick tick;
+	tick.tick = 0;
+	sceRtcGetCurrentTick(&tick);
+	SceUInt32 seed = static_cast<SceUInt32>(
+		static_cast<SceUInt64>(static_cast<SceUInt32>(sceKernelGetProcessId())) * tick.tick);
+
+	SceSfmt19937Context sfmt;
+	int ret = sceSfmt19937InitGenRand(&sfmt, seed);
 	if (ret < 0)
 		return ret;
 
-	sceClibMemset(m_clientKey, 0, sizeof(m_clientKey));
-	return SceNpCommonPs4_EC456A83(nonce, m_clientKey, sizeof(nonce));
+	SceUInt8 nonce[16];
+	for (SceSize idx = 0; idx < sizeof(nonce); ++idx)
+		nonce[idx] = static_cast<SceUInt8>((sceSfmt19937GenRand32(&sfmt) % 255U) + 1U);
+
+	ret = SceNpCommonPs4_EC456A83(nonce, m_clientKey, sizeof(nonce));
+	if (ret < 0)
+		return ret;
+	return ret;
 }
 
 /* 0x813FCA8A: Build standard RFC 6455 opening handshake request headers */
@@ -207,9 +233,11 @@ int WsHandshake::FindHeaderEndOffset(void) const
 int WsHandshake::ReceiveResponse(WsNet *net, SceSize *outTotalReceived, SceSize *outHeaderEnd)
 {
 	ResetResponse();
+	ClearResponseBuf();
 
-	char *cursor = m_responseBuf;
-	SceSize spaceLeft = sizeof(m_responseBuf);
+	char *cursor = NULL;
+	SceSize spaceLeft = 0;
+	GetResponseBufferInfo(&cursor, &spaceLeft);
 	if (spaceLeft == 0)
 		return SCE_NP_WS_ERROR_HANDSHAKE;
 
@@ -233,7 +261,7 @@ int WsHandshake::ReceiveResponse(WsNet *net, SceSize *outTotalReceived, SceSize 
 	*outTotalReceived = sizeof(m_responseBuf) - spaceLeft;
 	*outHeaderEnd = static_cast<SceSize>(headerEnd);
 	m_responseHeaderLen = static_cast<SceSize>(headerEnd);
-	m_hasResponse = 1;
+	MarkResponseReceived();
 	return 0;
 }
 

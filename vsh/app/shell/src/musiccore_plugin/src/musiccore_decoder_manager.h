@@ -47,8 +47,6 @@ public:
     virtual void onPositionReady(int posMs, int status) = 0;
 };
 
-inline CodecEventListener::~CodecEventListener() {}
-
 class CodecAdapter : public CodecEventListener {
 public:
     typedef int (*MediaReadyCallback)(void *ctx, void *userCtx);

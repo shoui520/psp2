@@ -9,7 +9,7 @@
 /* (0x815442B0) */
 const char *AppTabAboutThisGameMode::s_className = "AppTabAboutThisGameMode";
 
-/* PLACEHOLDER: the icon whose "about this game" the mode shows (0x815559A0) */
+/* the icon whose "about this game" the mode shows (0x815559A0) */
 static paf::common::SharedPtr<ApplauncherIcon> s_aboutIcon;
 
 /* (0x810C86F4) */

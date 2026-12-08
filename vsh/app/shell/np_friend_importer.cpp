@@ -11,6 +11,62 @@
 #include "src/np/imps/np_imps_svc.h"
 #include <np/np_utility/np_utility_internal.h>
 
+namespace paf {
+template<> inline __attribute__((always_inline))
+list<intrusive_ptr<NpFriendImporterEvent>,
+     NpFriendImporterAllocator<intrusive_ptr<NpFriendImporterEvent> > >::~list()
+{
+	if (head != NULL) {
+		_Node *node = head->next;
+		if (node != head) {
+			do {
+				_Node *next = node->next;
+				destroy(&node->value);
+				npFriendImporterFree(node);
+				node = next;
+			} while (node != head);
+		}
+		npFriendImporterFree(head);
+	}
+}
+
+template<> inline __attribute__((noinline)) void
+list<intrusive_ptr<NpFriendImporterEvent>,
+     NpFriendImporterAllocator<intrusive_ptr<NpFriendImporterEvent> > >::push_back(
+	const intrusive_ptr<NpFriendImporterEvent> &val)
+{
+	if (head != NULL) {
+		_Node *node = static_cast<_Node *>(npFriendImporterMalloc(sizeof(_Node)));
+		if (node != NULL) {
+			PAF_PLACEMENT_NEW_COPY(&node->value, intrusive_ptr<NpFriendImporterEvent>, val);
+		} else {
+			node = head;
+		}
+		if (node != head) {
+			node->prev = head->prev;
+			node->next = head;
+			head->prev->next = node;
+			head->prev = node;
+			++count;
+		}
+	}
+}
+
+template<> inline __attribute__((always_inline)) void
+list<intrusive_ptr<NpFriendImporterEvent>,
+     NpFriendImporterAllocator<intrusive_ptr<NpFriendImporterEvent> > >::pop_front()
+{
+	if (count != 0 && head != NULL) {
+		_Node *node = head->next;
+		node->next->prev = node->prev;
+		node->prev->next = node->next;
+		destroy(&node->value);
+		operator delete(node);
+		--count;
+	}
+}
+}
+
 extern "C" {
 extern int SceShell_2E0B6FA6(void (*callback)(int prevState, int state, int eventType,
 					      int errorCode, int detail, void *userArg),
@@ -1234,6 +1290,8 @@ static void OnNetCtlEventCallback(int prevState, int state, int eventType, int e
  * NpFriendImporter Implementation (0x813C5464..0x813C5BE0, 0x813C73E0..0x813C7547)
  * ============================================================================ */
 
+NpFriendEventQueue::~NpFriendEventQueue() {}
+
 /* 0x813C5464 */
 NpFriendImporter::NpFriendImporter(paf::memory::HeapAllocator *heap)
 	: paf::thread::Thread(110, 12288, "SceNpFriendImporter", NULL),
@@ -1242,8 +1300,7 @@ NpFriendImporter::NpFriendImporter(paf::memory::HeapAllocator *heap)
 	  m_workerMutex("SceNpFriendImporterMutex", 0),
 	  m_workerCond(m_workerMutex, "SceNpFriendImporterCond", 0),
 	  m_heap(heap),
-	  m_maxEvents(512),
-	  m_queueMutex("SceNpFriendImporterEventQueue", 0),
+	  m_eventQueue(512, "SceNpFriendImporterEventQueue"),
 	  m_jobQueue(NULL)
 {
 }
@@ -1251,7 +1308,7 @@ NpFriendImporter::NpFriendImporter(paf::memory::HeapAllocator *heap)
 /* 0x813C5890 */
 NpFriendImporter::~NpFriendImporter()
 {
-	m_eventList.clear();
+	m_eventQueue.m_eventList.clear();
 }
 
 /* 0x813C5916 */
@@ -1263,50 +1320,50 @@ void NpFriendImporter::WakeWorker(void)
 /* 0x813C73E0 */
 int NpFriendImporter::PushEvent(const paf::intrusive_ptr<NpFriendImporterEvent> &event)
 {
-	m_queueMutex.Lock();
+	m_eventQueue.m_queueMutex.Lock();
 	if (npFriendImporterGetFreeSize() < 8U) {
 		WakeWorker();
 		paf::thread::Sleep(10);
 	}
 
-	size_t before = m_eventList.size();
-	if (before >= m_maxEvents) {
-		m_queueMutex.Unlock();
+	size_t before = m_eventQueue.m_eventList.size();
+	if (before >= m_eventQueue.m_maxEvents) {
+		m_eventQueue.m_queueMutex.Unlock();
 		return NP_FRIEND_IMPORTER_ERR_QUEUE_FULL;
 	}
 
-	m_eventList.push_back(event);
-	if (m_eventList.size() == before) {
-		m_queueMutex.Unlock();
+	m_eventQueue.m_eventList.push_back(event);
+	if (m_eventQueue.m_eventList.size() == before) {
+		m_eventQueue.m_queueMutex.Unlock();
 		return NP_FRIEND_IMPORTER_ERR_OUT_OF_MEMORY;
 	}
 
 	WakeWorker();
-	m_queueMutex.Unlock();
+	m_eventQueue.m_queueMutex.Unlock();
 	return 0;
 }
 
 /* 0x813C7478 */
 void NpFriendImporter::DispatchEvents(void)
 {
-	m_queueMutex.Lock();
-	while (m_eventList.size() != 0) {
-		paf::intrusive_ptr<NpFriendImporterEvent> event = m_eventList.front();
-		m_eventList.pop_front();
-		m_queueMutex.Unlock();
+	m_eventQueue.m_queueMutex.Lock();
+	while (m_eventQueue.m_eventList.size() != 0) {
+		paf::intrusive_ptr<NpFriendImporterEvent> event = m_eventQueue.m_eventList.front();
+		m_eventQueue.m_eventList.pop_front();
+		m_eventQueue.m_queueMutex.Unlock();
 		if (event.get() != NULL)
 			event->Execute();
-		m_queueMutex.Lock();
+		m_eventQueue.m_queueMutex.Lock();
 	}
-	m_queueMutex.Unlock();
+	m_eventQueue.m_queueMutex.Unlock();
 }
 
 /* 0x813C74F8 */
 void NpFriendImporter::ClearEvents(void)
 {
-	m_queueMutex.Lock();
-	m_eventList.clear();
-	m_queueMutex.Unlock();
+	m_eventQueue.m_queueMutex.Lock();
+	m_eventQueue.m_eventList.clear();
+	m_eventQueue.m_queueMutex.Unlock();
 }
 
 /* 0x813C5922 */

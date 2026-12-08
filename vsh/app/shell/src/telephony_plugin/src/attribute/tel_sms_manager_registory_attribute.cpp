@@ -395,11 +395,7 @@ TelephonyResult TelSmsManagerMemoryAttribute::Initialize()
 	for (int offset = 0; offset < TEL_ATTR_MEMORY_COUNT; ++offset) {
 		int attrId = TEL_ATTR_MEMORY_FIRST + offset;
 		TelAttributeValue emptyVal;
-		paf::map<int, TelAttributeValue>::iterator valIt = m_values.find(attrId);
-		if (valIt != m_values.end())
-			valIt->second = emptyVal;
-		else
-			m_values.insert(paf::pair<int, TelAttributeValue>(attrId, emptyVal));
+		m_values[attrId] = emptyVal;
 	}
 	m_mutex.Unlock();
 	return TelephonyResult(TEL_OK);

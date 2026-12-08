@@ -63,9 +63,8 @@ TelephonyResult TelIniFileAttributeBase::SetAttribute(const TelAttributeValue &a
 	if (res.GetCode() == TEL_OK) {
 		paf::map<int, TelAttributeValue>::iterator cacheIt = m_cache.find(attr.attributeId);
 		if (cacheIt != m_cache.end())
-			cacheIt->second = attr;
-		else
-			m_cache.insert(paf::pair<int, TelAttributeValue>(attr.attributeId, attr));
+			m_cache.erase(cacheIt);
+		m_cache.insert(paf::pair<int, TelAttributeValue>(attr.attributeId, attr));
 	}
 
 	m_mutex.Unlock();

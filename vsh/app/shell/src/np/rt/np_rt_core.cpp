@@ -818,7 +818,7 @@ static int pipeReceive(SceUID *pipeId, NpRtPipeCommand *outCmd, SceUInt32 *timeo
 }
 
 /* 0x81311E86 */
-static inline __attribute__((always_inline)) int pipeSendAbort(SceUID *pipeId)
+static __attribute__((noinline)) int pipeSendAbort(SceUID *pipeId)
 {
 	NpRtPipeCommand cmd;
 	sceClibMemset(&cmd, 0, sizeof(cmd));
@@ -1301,8 +1301,8 @@ static int coreRecvThreadRequestStop(NpRtRecvThread *recvThread, NpRtSession *se
 	return 0;
 }
 
-/* 0x81313FE4 / 0x81314034 */
-static void resetPipeCommand(NpRtPipeCommand *cmd)
+/* 0x81313FE4 */
+static __attribute__((noinline)) void resetPipeCommandBody(NpRtPipeCommand *cmd)
 {
 	switch (cmd->commandId) {
 	case NP_RT_CMD_SEND_IQ:
@@ -1328,6 +1328,12 @@ static void resetPipeCommand(NpRtPipeCommand *cmd)
 	}
 	sceClibMemset(cmd, 0, sizeof(*cmd));
 	cmd->commandId = NP_RT_CMD_NONE;
+}
+
+/* 0x81314034 */
+static __attribute__((noinline)) void resetPipeCommand(NpRtPipeCommand *cmd)
+{
+	resetPipeCommandBody(cmd);
 }
 
 /* --------------------------------------------------------------------------
@@ -2015,7 +2021,7 @@ static const NpRtStateHandler kSessionStateHandlers[6] = {
 };
 
 /* 0x81314176 */
-static inline __attribute__((always_inline)) int runSessionStateMachine(NpRtSession *session)
+static __attribute__((noinline)) int runSessionStateMachine(NpRtSession *session)
 {
 	int status = 0;
 	for (;;) {

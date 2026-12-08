@@ -143,7 +143,7 @@ bool KeyLockImageJob::LoadSurfaceFromFile(const char *path)
 	paf::graph::Surface::LoadOption loadOption;
 	loadOption.decode_heap = paf::Framework::Instance()->GetDecodeHeap();
 	loadOption.direct_load = true;
-	loadOption.reserved5 = true;
+	loadOption.extra_flag = true;
 
 	unsigned int retries = 0;
 	for (;;) {

@@ -79,7 +79,7 @@ public:
 	~BgdlPowerLock();			/* (0x811107F0) */
 
 	bool m_locked;
-	int m_arg;			/* PLACEHOLDER: kept, not read */
+	int m_arg;			/* kept, not read */
 };
 
 /* the Marlin licence folder (PLACEHOLDER names) */

@@ -34,7 +34,7 @@ extern "C" int SceLsdb_87EE0526(AppInfoSClient *client, const string *titleId,
 extern "C" int sceAppMgrLaunchAppByName(int flags, const char *name, const char *param);
 #endif
 
-/* PLACEHOLDER: the menu's items, the indexes of its label table */
+/* the menu's items, the indexes of its label table */
 enum {
 	APPLAUNCHER_CONTEXT_MENU_FOLDER		= 0,	/* the icon made a folder */
 	APPLAUNCHER_CONTEXT_MENU_DELETE		= 1,
@@ -60,7 +60,7 @@ enum {
 };
 #endif
 
-/* PLACEHOLDER: the popup list's type and flags the menu opens it with */
+/* the popup list's type and flags the menu opens it with */
 #define APPLAUNCHER_CONTEXT_MENU_LIST_TYPE	3
 #define APPLAUNCHER_CONTEXT_MENU_LIST_FLAGS	40
 
@@ -86,7 +86,7 @@ public:
 	vector<int> m_items;			/* APPLAUNCHER_CONTEXT_MENU_* */
 };
 
-/* PLACEHOLDER: an icon's context menu (40 bytes) */
+/* an icon's context menu (40 bytes) */
 class ApplauncherContextMenu {
 public:
 	ApplauncherContextMenu(common::SharedPtr<ApplauncherIcon> icon);
@@ -402,7 +402,7 @@ int DispInfomationDialogJob::Run()
 	return 0;
 }
 
-/* PLACEHOLDER: an item's label and the flag its list item takes */
+/* an item's label and the flag its list item takes */
 struct ApplauncherContextMenuItem {
 	__attribute__((always_inline)) ~ApplauncherContextMenuItem()
 	{

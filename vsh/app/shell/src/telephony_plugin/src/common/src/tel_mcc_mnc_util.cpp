@@ -51,8 +51,10 @@ TelephonyResult TelMccMncUtil::ResolveFromImsi(TelephonyPlmn *outPlmn, const paf
 			return TelephonyResult(TEL_ERR_FAILED);
 	}
 
-	paf::string mccStr = imsi.substr(0, 3);
-	paf::string mncStr = imsi.substr(3, matchedLen - 3);
+	paf::string mccStr;
+	paf::string mncStr;
+	mccStr.assign(imsi, 0, 3);
+	mncStr.assign(imsi, 3, matchedLen - 3);
 	outPlmn->SetMccMncStrings(mccStr, mncStr);
 	return TelephonyResult(TEL_OK);
 }

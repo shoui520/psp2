@@ -13,6 +13,11 @@ TrophyConfGroup::~TrophyConfGroup()
 {
 }
 
+/* 0x814332C4 / 0x81433318 */
+__attribute__((noinline)) TrophyConfEntry::~TrophyConfEntry()
+{
+}
+
 int TrophyConfEntry::SetGrade(int grade)
 {
 	if (grade < NP_TROPHY_GRADE_PLATINUM || grade > NP_TROPHY_GRADE_BRONZE)
@@ -77,7 +82,7 @@ int TrophyConfData::SetCommId(const TrophyCommId &commId)
 {
 	if (commId.IsEmpty())
 		return NP_TROPHY_ERR_INVALID_COMM_ID;
-	m_commId = commId;
+	m_commIdField.value = commId;
 	return 0;
 }
 
@@ -116,7 +121,7 @@ int TrophyConfData::GetGroup(uint32_t groupId, TrophyConfGroup **outGroup) const
 	return 0;
 }
 
-inline __attribute__((always_inline)) int TrophyConfData::AddTrophy(uint32_t trophyId, int orderIndex, TrophyConfEntry **outEntry)
+__attribute__((noinline)) int TrophyConfData::AddTrophy(uint32_t trophyId, int orderIndex, TrophyConfEntry **outEntry)
 {
 	if (trophyId >= 128u || m_trophies[trophyId] != NULL)
 		return NP_TROPHY_ERR_INVALID_TROPHY_ID;
@@ -141,7 +146,7 @@ int TrophyConfData::GetTrophy(uint32_t trophyId, TrophyConfEntry **outEntry) con
 
 int TrophyConfData::Validate()
 {
-	if (m_commId.IsEmpty())
+	if (m_commIdField.value.IsEmpty())
 		return NP_TROPHY_ERR_INVALID_COMM_ID;
 
 	if (m_confVersion == 0x10001u) {
@@ -266,6 +271,15 @@ int TrophyConfData::GetHiddenTrophyBitset(NpTrophyFlagArray *outBits, uint32_t *
 	return 0;
 }
 
+int TrophyConfData::BuildGradeBitsets(TrophyGradeBitsets *outBitsets) const
+{
+	GetGradeTrophyBitset(NP_TROPHY_GRADE_PLATINUM, &outBitsets->platinum, NULL);
+	GetGradeTrophyBitset(NP_TROPHY_GRADE_GOLD, &outBitsets->gold, NULL);
+	GetGradeTrophyBitset(NP_TROPHY_GRADE_SILVER, &outBitsets->silver, NULL);
+	GetGradeTrophyBitset(NP_TROPHY_GRADE_BRONZE, &outBitsets->bronze, NULL);
+	return 0;
+}
+
 int TrophyConfData::GetGradeTrophyBitset(int grade, NpTrophyFlagArray *outBits,
 					 uint32_t *outCount) const
 {
@@ -359,7 +373,7 @@ int TrophyConfData::CountGroupByGrade(int groupId, TrophyGradeCounts *outCounts)
 int TrophyConfData::ExtractTitleDetails(TrophyConfTitleDetails *outDetails) const
 {
 	sceClibMemset(outDetails, 0, sizeof(*outDetails));
-	m_commId.CopyTo(&outDetails->commId);
+	m_commIdField.value.CopyTo(&outDetails->commId);
 	outDetails->platformMask = m_platformMask;
 
 	int err = m_titleName.CopyToString(outDetails->titleName, sizeof(outDetails->titleName));
@@ -687,6 +701,13 @@ static inline __attribute__((always_inline)) bool attrValueEquals(const BxceAttr
 	return sceClibStrncmp(attr->value, expected, expectedLen + 1) == 0;
 }
 
+TrophySfmParser::TrophySfmParser()
+	: m_parserInitialized(0), m_savedSlot(-1), m_state(STATE_ROOT), m_lastError(0),
+	  m_trophyOrderCounter(0), m_parseOptions(0), m_confData(NULL),
+	  m_currentTrophy(NULL), m_currentGroup(NULL)
+{
+}
+
 TrophySfmParser::~TrophySfmParser()
 {
 	if (m_confData != NULL) {
@@ -1010,7 +1031,9 @@ int TrophySfmParser::endElement(void *userData, const char *name, int length)
 						    m_textBuffer.GetLength(), &setVersion);
 			if (err < 0)
 				return err;
-			err = m_confData->SetTrophySetVersion(setVersion);
+			uint32_t copiedVersion = 0;
+			npTrophyCopyU32(&copiedVersion, &setVersion);
+			err = m_confData->SetTrophySetVersion(copiedVersion);
 			if (err >= 0)
 				m_state = STATE_TROPHYCONF;
 		}

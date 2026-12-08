@@ -16,7 +16,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: ur0:ci/file's 32-bit value keeping the system software's version the record was
+/* ur0:ci/file's 32-bit value keeping the system software's version the record was
    committed with, and its 64-bit value set when the record is committed */
 #define CONSOLE_INFO_CI_FILE_VERSION	178
 #define CONSOLE_INFO_CI_FILE_COMMITTED	2

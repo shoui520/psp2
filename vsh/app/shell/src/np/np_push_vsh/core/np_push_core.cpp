@@ -197,10 +197,13 @@ int sceNpPushStart(void)
 	Ctl *ctl = Ctl::GetInstance();
 	if (ctl == NULL)
 		return SCE_NP_PUSH_ERROR_NOT_INITIALIZED;
+	if (ctl->IsStarted())
+		return SCE_NP_PUSH_ERROR_ALREADY_EXISTS;
 
 	int ret = ctl->Start();
 	if (ret >= 0)
 		return 0;
+	ctl->Stop();
 	return ret;
 }
 

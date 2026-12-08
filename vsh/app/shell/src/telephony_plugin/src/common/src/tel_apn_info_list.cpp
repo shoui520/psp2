@@ -15,6 +15,8 @@
 #include <plugin.h>
 #include "../tel_common.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorApnInfo, paf::allocator<telephony::TelOperatorApnInfo>)
+
 extern "C" {
 extern int vshSblUtMgrHasComTestFlag(void);
 extern int sceRegMgrGetKeyStr(const char *category, const char *name, char *buf,
@@ -47,7 +49,7 @@ struct ApnAesContext {
 static SceUID g_apnDownloaderThreadId = -1;
 
 /* 0x813E62D2 */
-static int decryptApnListAesCbc(const SceUInt8 *iv, SceUInt8 *payload, SceSize length)
+static __attribute__((noinline)) int decryptApnListAesCbc(const SceUInt8 *iv, SceUInt8 *payload, SceSize length)
 {
 	SceUInt8 key[16];
 	for (int idx = 0; idx < 16; ++idx)
@@ -214,7 +216,7 @@ static int apnDownloaderThreadEntry(SceSize args, void *argp)
 }
 
 /* 0x813E6264 */
-static int startApnDownloaderThread(void)
+static __attribute__((noinline)) int startApnDownloaderThread(void)
 {
 	int res = g_apnDownloaderThreadId;
 	if (res < 0) {

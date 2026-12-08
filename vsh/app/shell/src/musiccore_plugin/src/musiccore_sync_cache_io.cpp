@@ -55,6 +55,10 @@ static void noopCacheNotify()
 {
 }
 
+CacheIoInterface::~CacheIoInterface()
+{
+}
+
 /* ===== SyncMutex (0x811F3AB8 - 0x811F3BA3) ===== */
 
 /* 0x811F3AB8 */
@@ -614,7 +618,12 @@ int LocalCacheIo::open()
     if (m_initialized == 0u) {
         return -1;
     }
-    return cacheIoOpenStream(static_cast<CacheIoEngine *>(m_cacheHandle), this);
+    int ret = cacheIoOpenStream(static_cast<CacheIoEngine *>(m_cacheHandle), this);
+    if (ret < 0) {
+        const char *streamPath = NULL;
+        cacheIoGetStreamPath(static_cast<CacheIoEngine *>(m_cacheHandle), &streamPath);
+    }
+    return ret;
 }
 
 /* 0x811F40E8 */
@@ -951,11 +960,8 @@ int LocalCacheIo::checkRangeReadable(int sizeBytes, int *outErr)
         return 0;
     }
 
-    void *mappedPtr = NULL;
-    uint8_t didIo = 0;
-    uint32_t avail = 0;
-    int err = cacheIoReadSync(static_cast<CacheIoEngine *>(m_cacheHandle),
-                              1u, 0, (uint32_t)sizeBytes, &mappedPtr, &didIo, &avail);
+    PrefetchPinToken *pinToken = reinterpret_cast<PrefetchPinToken *>(static_cast<uintptr_t>(sizeBytes));
+    int err = cacheIoReleaseAsyncPin(static_cast<CacheIoEngine *>(m_cacheHandle), 1u, &pinToken);
     if (err != 0) {
         *outErr = (err == CACHE_ERR_BAD_PARAM) ? IO_ERR_BAD_RANGE : -1;
         return 0;

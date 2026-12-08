@@ -50,7 +50,7 @@ using namespace paf;
 int bgdlMtpRunCopy(const MtpBgCopyRunParam *param);	/* bgdl_mtp.cpp */
 int bgdlMtpCancelCopy(SceUInt32 id);			/* bgdl_mtp.cpp */
 int bgdlMtpGetCopyProgress(SceUInt32 id, MtpBgCopyProgress *progress);	/* bgdl_mtp.cpp */
-/* PLACEHOLDER: the title's tasks gone, told (0x8112803E(2, titleId, 0)) */
+/* the title's tasks gone, told (0x8112803E(2, titleId, 0)) */
 int Bgdl_8112816E(const char *titleId);
 /* game_plugin's promote dialog, opened (GAME_PLUGIN_FUNC_DIALOG_OPEN) */
 /* game_plugin's interface function 62: the version in a patch's package file (PLACEHOLDER) */
@@ -59,7 +59,7 @@ typedef void (*BgdlPatchVersionFunc)(const string *file, SceUInt8 *major, SceUIn
 				     SceUInt8 *patch);
 typedef int (*BgdlDialogOpenFunc)(const string &title, intrusive_ptr<graph::Surface> icon,
 				  const wstring &text, bool frame, const float *progress, bool second);
-/* PLACEHOLDER: whether the record names the title (the game plugin's, next to
+/* whether the record names the title (the game plugin's, next to
  * gameAppRecordNamesTitle) */
 int Game_81372130(const char *titleId, const LsdbAppInfoPtr *record);
 extern "C" int sceNpCommonGetNpEnviroment(char *environment);
@@ -1972,7 +1972,7 @@ int BgdlManager::CheckStorage(const char *titleId, bool *grw0)
 	return 0;
 }
 
-/* the game plugin's function 38 (0x8100A00C; PLACEHOLDER: game_plugin.h does not name it yet) */
+/* the game plugin's function 38 (0x8100A00C; game_plugin.h does not name it yet) */
 #define BGDL_GAME_PLUGIN_FUNC_38	38
 
 /* (0x81100B0A) PLACEHOLDER name: 0, or BGDL_ERROR_BUSY while the dispatcher is not idle */

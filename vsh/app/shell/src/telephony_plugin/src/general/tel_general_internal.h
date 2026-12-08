@@ -16,6 +16,7 @@
 #include <std/map>
 #include <thread/thread.h>
 #include "../tel_internal.h"
+#include "../../../../event_server.h"
 
 namespace telephony {
 
@@ -178,6 +179,98 @@ enum TelGeneralEventId {
 	TEL_EV_LISTENER_GENERAL_INFO = 1089
 };
 
+/* Typed internal event payloads (0x815269F4..0x81526ACC TOOL) */
+class TelPinCodeEvent : public TelEventInfo {
+public:
+	TelPinCodeEvent(int eventId, const TelPinCode &pin, int eventResult)
+		: TelEventInfo(eventId, -1, eventResult), m_pin(pin)
+	{
+		SetCategory(6);
+	}
+	virtual ~TelPinCodeEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelPinCodeEvent(*this)));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_pin.IsValid(); }
+	virtual void SetData(const TelPinCode &pin) { m_pin = pin; }
+	virtual void GetData(TelPinCode *outPin) const { *outPin = m_pin; }
+
+	const TelPinCode &GetPin() const { return m_pin; }
+
+private:
+	TelPinCode m_pin;
+};
+
+class TelUnblockPinEvent : public TelEventInfo {
+public:
+	TelUnblockPinEvent(int eventId, const TelUnblockPinInfo &info)
+		: TelEventInfo(eventId, -1, 0), m_info(info)
+	{
+		SetCategory(26);
+	}
+	virtual ~TelUnblockPinEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelUnblockPinEvent(*this)));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_info.IsValid(); }
+	virtual void SetData(const TelUnblockPinInfo &info) { m_info = info; }
+	virtual void GetData(TelUnblockPinInfo *outInfo) const { *outInfo = m_info; }
+
+	const TelUnblockPinInfo &GetInfo() const { return m_info; }
+
+private:
+	TelUnblockPinInfo m_info;
+};
+
+class TelSetApnEvent : public TelEventInfo {
+public:
+	TelSetApnEvent(int eventId, const TelephonyOperator &apnInfo, int saveFlag)
+		: TelEventInfo(eventId, -1, saveFlag), m_apnInfo(apnInfo)
+	{
+		SetCategory(17);
+	}
+	virtual ~TelSetApnEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelSetApnEvent(*this)));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_apnInfo.IsValid(); }
+	virtual void SetData(const TelephonyOperator &apnInfo) { m_apnInfo = apnInfo; }
+	virtual void GetData(TelephonyOperator *outApnInfo) const { *outApnInfo = m_apnInfo; }
+
+	const TelephonyOperator &GetApnInfo() const { return m_apnInfo; }
+
+private:
+	TelephonyOperator m_apnInfo;
+};
+
+class TelChangePinEvent : public TelEventInfo {
+public:
+	TelChangePinEvent(int eventId, const paf::vector<TelPinCode> &pins)
+		: TelEventInfo(eventId, -1, 0), m_pins(pins)
+	{
+		SetCategory(6);
+	}
+	virtual ~TelChangePinEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelChangePinEvent(*this)));
+	}
+	virtual void SetData(const TelObjectList<TelPinCode> &pins) { m_pins = pins; }
+	virtual void GetData(TelObjectList<TelPinCode> *outPins) const { *outPins = m_pins; }
+
+	const paf::vector<TelPinCode> &GetPins() const { return m_pins.GetItems(); }
+
+private:
+	TelObjectList<TelPinCode> m_pins;
+};
+
 /* Parameter payload for event 812 (SetApnInfo with billing plan) */
 class TelSetApnBillingEvent : public TelEventInfo {
 public:
@@ -189,11 +282,60 @@ public:
 		SetCategory(20);
 	}
 	virtual ~TelSetApnBillingEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(new TelSetApnBillingEvent(*this));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_apnInfo.IsValid(); }
+	virtual void SetData(const TelOperatorApnInfo &apnInfo) { m_apnInfo = apnInfo; }
+	virtual void GetData(TelOperatorApnInfo *outApnInfo) const { *outApnInfo = m_apnInfo; }
 
 	const TelOperatorApnInfo &GetApnInfo() const { return m_apnInfo; }
 
 private:
 	TelOperatorApnInfo m_apnInfo;
+};
+
+class TelCarrierLockKeyEvent : public TelEventInfo {
+public:
+	TelCarrierLockKeyEvent(int eventId, const TelCarrierLockKey &key)
+		: TelEventInfo(eventId, -1, 0), m_key(key)
+	{
+		SetCategory(25);
+	}
+	virtual ~TelCarrierLockKeyEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelCarrierLockKeyEvent(*this)));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_key.IsValid(); }
+
+	const TelCarrierLockKey &GetKey() const { return m_key; }
+
+private:
+	TelCarrierLockKey m_key;
+};
+
+class TelControlKeyEvent : public TelEventInfo {
+public:
+	TelControlKeyEvent(int eventId, const TelControlKey &key)
+		: TelEventInfo(eventId, -1, 0), m_key(key)
+	{
+		SetCategory(24);
+	}
+	virtual ~TelControlKeyEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new TelControlKeyEvent(*this)));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_key.IsValid(); }
+
+	const TelControlKey &GetKey() const { return m_key; }
+
+private:
+	TelControlKey m_key;
 };
 
 /*
@@ -591,18 +733,22 @@ public:
 	TelephonyResult SetLegacyCallback(TelGeneralLegacyCallback callback, void *userData);
 	void DispatchToCallbacks(const TelEventInfo &event);
 
-	bool HasErrorFlag(SceUInt32 mask);
+	bool IsLowPowerMode();
 	bool HasAnyError();
 	inline __attribute__((always_inline)) void SetErrorFlag(SceUInt32 mask)
 	{
 		m_stateMutex.Lock();
 		m_errorFlags |= mask;
+		if (m_lpmManager != NULL)
+			m_lpmManager->SetForcedLpm(true);
 		m_stateMutex.Unlock();
 	}
 	inline __attribute__((always_inline)) void ClearErrorFlag(SceUInt32 mask)
 	{
 		m_stateMutex.Lock();
 		m_errorFlags &= ~mask;
+		if (m_errorFlags == 0 && m_lpmManager != NULL)
+			m_lpmManager->SetForcedLpm(false);
 		m_stateMutex.Unlock();
 	}
 	int GetStateCode();
@@ -667,6 +813,7 @@ public:
 	}
 	void HandleBbmcSimEnabled();
 	void HandleBbmcSimDisabled();
+	void HandleBbmcSimDisabledAndDeactivate();
 	void HandleBbmcPinStatusReady();
 	void HandleBbmcPinNotRequired();
 	void HandleBbmcPinRequired();
@@ -677,6 +824,7 @@ public:
 	void HandleBbmcSimLockInfo();
 	void HandleBbmcPlmnModeBit();
 	void HandleBbmcEnterLowBatt();
+	void HandleEnterLowBattSilent();
 	inline __attribute__((always_inline)) void HandleBbmcExitLowBatt()
 	{
 		ClearErrorFlag(TEL_ERR_BIT_LOW_BATTERY);
@@ -749,6 +897,7 @@ public:
 	void HandleMediatorInternalUnblockSimLock();
 
 	/* Public API action handlers called by SMC states */
+	void ActionInitialTurnOn();
 	void ActionTurnOn();
 	void ActionGetGeneralLogicState();
 	void ActionSetFlightMode();
@@ -800,7 +949,10 @@ public:
 	void NotifyCachedErrorIfPresent();
 
 	const TelephonyPlmn &GetCachedImsiPlmn() const { return m_imsiPlmn; }
-	const paf::vector<TelOperatorProfile> &GetOperatorProfiles() const { return m_operatorProfiles; }
+	const paf::vector<TelOperatorProfile> &GetOperatorProfiles() const
+	{
+		return m_operatorProfiles.GetItems();
+	}
 	TelGeneralLpmManager *GetLpmManager() const { return m_lpmManager; }
 
 private:
@@ -822,11 +974,18 @@ private:
 	TelGeneralLegacyCallback m_legacyCallback;
 	TelBbmcAdapterInterface *m_bbmcAdapter;
 	TelGeneralLogicNetCtl *m_netCtl;
+	struct TelActionCacheEntry : public TelObject {
+		int m_code;
+		int m_subCode;
+		int m_flags;
+		int m_state;
+	};
+	paf::map<int, TelActionCacheEntry> m_actionCache;
 	TelephonyPlmn m_imsiPlmn;
-	paf::vector<TelOperatorProfile> m_operatorProfiles;
+	TelObjectList<TelOperatorProfile> m_operatorProfiles;
 	TelApnInfoList m_apnInfoList;
 	TelNetScanInfoList m_scanInfoList;
-	paf::vector<TelephonyPlmn> m_supportedPlmns;
+	TelObjectList<TelephonyPlmn> m_supportedPlmns;
 	TelGeneralComFailureCounter m_comFailureCounter;
 	paf::thread::Mutex m_stateMutex;
 	int m_stateCode;
@@ -1108,6 +1267,7 @@ class TelGeneralLogicMediator : public TelGeneralLogicMediatorBase,
 				public TelGeneralLogicModemInterface,
 				public TelGeneralLogicServiceInterface,
 				public TelObserver,
+				public ShellEventServerBase,
 				public TelMessageThread {
 public:
 	TelGeneralLogicMediator(TelBbmcAdapterInterface *bbmcAdapter,
@@ -1195,6 +1355,7 @@ public:
 	virtual TelephonyResult GetNetworkStatusReport(paf::string *outReport);
 	virtual TelephonyResult GetDeviceInfoReport(paf::string *outReport);
 	virtual TelephonyResult GetIsComExist(int *outExists);
+	int IsComExist();
 	virtual TelephonyResult GetIsApnInit(int *outInitialized);
 	virtual TelephonyResult IsOpenSimModel(bool *outOpenModel);
 	virtual TelephonyResult GetNetworkSelectionMode(int *outMode);
@@ -1427,6 +1588,7 @@ public:
 	virtual TelephonyResult GetNetworkStatusReport(paf::string *outReport);
 	virtual TelephonyResult GetDeviceInfoReport(paf::string *outReport);
 	virtual TelephonyResult GetIsComExist(int *outExists);
+	int IsComExist();
 	virtual TelephonyResult GetIsApnInit(int *outInitialized);
 	virtual TelephonyResult IsOpenSimModel(bool *outOpenModel);
 	virtual TelephonyResult GetNetworkSelectionMode(int *outMode);

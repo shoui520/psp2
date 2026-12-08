@@ -2,8 +2,10 @@
  * indicator_signal.cpp: the mobile network's signal on the information bar: an icon with five
  * bars grown to the level the telephony listener gives, a mark over it while not registered, the
  * flight mode's image in its place, and the "no service" text while there is no signal
- * (0x81169288-0x8116C804). The file's and the names are ours (PLACEHOLDER).
+ * (0x81169288-0x8116C804).
  */
+#define PAF_WIDGET_NOINLINE_GETCOLOR
+#define PAF_TIMER_NOINLINE_CTOR
 #include <stddef.h>
 #include <scetypes.h>
 #include <plugin.h>
@@ -19,7 +21,7 @@
 
 using namespace paf;
 
-/* the signal's template, its icon, the icon's bars and mark, and its text (PLACEHOLDER names) */
+/* the signal's template, its icon, the icon's bars and mark, and its text */
 #define INDICATOR_SIGNAL_TEMPLATE	0x3DDFCB34
 #define INDICATOR_SIGNAL_ICON		0x4AE47F6E
 #define INDICATOR_SIGNAL_BARS		0x916CEE1B
@@ -34,14 +36,12 @@ using namespace paf;
 /* the operator's name, hidden with the signal (indicator_operator.cpp's text) */
 #define INDICATOR_SIGNAL_OPERATOR_TEXT	0xB383ED84
 
-/* the icon's images in the flight mode and while not registered, and the text's string
-   (PLACEHOLDER names) */
+/* the icon's images in flight mode and while not registered, and the no-service string */
 #define INDICATOR_SIGNAL_FLIGHT_TEXTURE	0xC4790363
 #define INDICATOR_SIGNAL_UNREGISTERED_TEXTURE 0xF5C2D1B2
 #define INDICATOR_SIGNAL_NO_SERVICE_STRING 0xC0D915A8
 
-/* the scene's event the signal starts on, and the text's layout done (paf's events, PLACEHOLDER
-   names) */
+/* the scene's start event and the text's layout-done event (PAF events) */
 #define INDICATOR_SIGNAL_SCENE_EVENT	0x800008
 #define INDICATOR_SIGNAL_LAYOUT_EVENT	0x100004
 

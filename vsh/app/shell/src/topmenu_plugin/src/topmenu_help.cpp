@@ -56,7 +56,7 @@ private:
 };
 
 /* 0x81294B24 */
-SetRegKeyJob::SetRegKeyJob(const char *category, const char *keyName, int value)
+__attribute__((noinline)) SetRegKeyJob::SetRegKeyJob(const char *category, const char *keyName, int value)
 	: paf::job::JobItem("SetRegKeyJob", NULL),
 	  m_category(category),
 	  m_keyName(keyName),
@@ -138,7 +138,7 @@ public:
 TopmenuHelpMgr *g_topmenuHelpMgr;
 
 /* 0x81294CC4 */
-TopmenuHelpMgr::TopmenuHelpMgr()
+__attribute__((noinline)) TopmenuHelpMgr::TopmenuHelpMgr()
 	: m_liveAreaHelpLevel(0),
 	  m_homeHelpLevel(0),
 	  m_editHelpLevel(0),

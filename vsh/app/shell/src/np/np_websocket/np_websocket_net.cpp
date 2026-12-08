@@ -15,6 +15,9 @@ namespace sce {
 namespace Np {
 namespace WebSocket {
 
+WsNetImplBase::WsNetImplBase() {}
+WsNetImplBase::~WsNetImplBase() {}
+
 namespace {
 
 typedef int (*WsSslVerifyCallback)(int unused, void *certChain, int certCount, void *arg,
@@ -142,12 +145,54 @@ static void SslMsgTraceStub(void)
 {
 }
 
+/* 0x81401CB6 */
+static __attribute__((noinline)) int RecordSslAlertEvent(int eventCode, int detail)
+{
+	(void)eventCode;
+	(void)detail;
+	return 0;
+}
+
 /* 0x81401E38 */
 static void SslInfoCallback(void *sslObj, SceInt16 where, SceUInt8 alertCode)
 {
 	(void)sslObj;
-	(void)where;
-	(void)alertCode;
+	if ((where & 0x4000) == 0)
+		return;
+	if ((where & 8) != 0) {
+		switch (alertCode) {
+		case 0x00u: RecordSslAlertEvent(64, 0); break;
+		case 0x0Au: RecordSslAlertEvent(65, 0); break;
+		case 0x14u: RecordSslAlertEvent(66, 0); break;
+		case 0x1Eu: RecordSslAlertEvent(67, 0); break;
+		case 0x28u: RecordSslAlertEvent(68, 0); break;
+		case 0x29u: RecordSslAlertEvent(69, 0); break;
+		case 0x2Au: RecordSslAlertEvent(70, 0); break;
+		case 0x2Bu: RecordSslAlertEvent(71, 0); break;
+		case 0x2Cu: RecordSslAlertEvent(72, 0); break;
+		case 0x2Du: RecordSslAlertEvent(73, 0); break;
+		case 0x2Eu: RecordSslAlertEvent(74, 0); break;
+		case 0x2Fu: RecordSslAlertEvent(75, 0); break;
+		default: break;
+		}
+	}
+	if ((where & 4) != 0) {
+		switch (alertCode) {
+		case 0x00u: RecordSslAlertEvent(80, 0); break;
+		case 0x0Au: RecordSslAlertEvent(81, 0); break;
+		case 0x14u: RecordSslAlertEvent(82, 0); break;
+		case 0x1Eu: RecordSslAlertEvent(83, 0); break;
+		case 0x28u: RecordSslAlertEvent(84, 0); break;
+		case 0x29u: RecordSslAlertEvent(85, 0); break;
+		case 0x2Au: RecordSslAlertEvent(86, 0); break;
+		case 0x2Bu: RecordSslAlertEvent(87, 0); break;
+		case 0x2Cu: RecordSslAlertEvent(88, 0); break;
+		case 0x2Du: RecordSslAlertEvent(89, 0); break;
+		case 0x2Eu: RecordSslAlertEvent(90, 0); break;
+		case 0x2Fu: RecordSslAlertEvent(91, 0); break;
+		default: break;
+		}
+	}
 }
 
 /* 0x8140142C */
@@ -685,6 +730,8 @@ WsNet::~WsNet()
 /* 0x813FFF1A */
 int WsNet::Init(int resolverParam, int sslContextParam)
 {
+	if (m_impl != NULL && !m_impl->IsInitialized())
+		m_impl->Init();
 	int ret = SceNpCommonPs4_8AA7E995(&m_mutex, "SceNpWsNet", 0);
 	if (ret >= 0) {
 		m_resolverParam = resolverParam;

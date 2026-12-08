@@ -64,7 +64,7 @@ public:
 	Callback m_callback;
 };
 
-/* PLACEHOLDER: the job stopping MTP once the last of its memory is freed (32 bytes) */
+/* the job stopping MTP once the last of its memory is freed (32 bytes) */
 class ExclusiveFuncMtpJob : public job::JobItem {
 public:
 	ExclusiveFuncMtpJob(ExclusiveFuncMtp *func)

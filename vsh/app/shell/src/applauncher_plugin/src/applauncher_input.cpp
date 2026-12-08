@@ -11,7 +11,7 @@ ApplauncherInputListener::ApplauncherInputListener()
 {
 }
 
-/* PLACEHOLDER: an empty function nothing calls (0x810C9B6E) */
+/* an empty function nothing calls (0x810C9B6E) */
 void applauncherInputReserved(void)
 {
 }

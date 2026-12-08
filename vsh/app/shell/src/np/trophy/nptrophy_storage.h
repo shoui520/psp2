@@ -104,7 +104,9 @@ struct TrophyJournalState {
 	uint64_t sequence;
 
 	void Clear();
+	void Reset();
 	bool Equals(const TrophyJournalState &other) const;
+	bool Matches(const TrophyJournalState &other) const;
 	bool IsDirty() const;
 	void MarkDirty();
 };
@@ -407,8 +409,8 @@ public:
 	explicit TrophyJournaledRecordFile(uint32_t magic);
 	virtual ~TrophyJournaledRecordFile();
 
-	bool IsOpen() const { return m_recordFile.IsOpen(); }
-	bool InTransaction() const { return m_txnHandle != NULL; }
+	bool IsOpen() const;
+	bool InTransaction() const;
 
 	int Create(TrophyHandle *handle, const char *path, int flags, SceMode mode,
 		   const TrophyRecordSectionSpec *userSections, int userSectionCount,
@@ -544,8 +546,10 @@ private:
 	int FindUnlockSlotByTrophyId(TrophyHandle *handle, int trophyId, int *outSlotIndex);
 	int MarkSlotSynced(TrophyHandle *handle, uint32_t slotIndex, uint32_t expectedType,
 			   uint32_t *ioHeaderFields, bool *outMarked);
-	int ClearDeferredForSlot(TrophyHandle *handle, uint32_t slotIndex, uint32_t expectedType,
-				 uint32_t *ioHeaderFields);
+	int ClearDeferredRegisterForSlot(TrophyHandle *handle, uint32_t slotIndex,
+					 uint32_t *ioHeaderFields);
+	int ClearDeferredUnlockForSlot(TrophyHandle *handle, uint32_t slotIndex,
+				       uint32_t *ioHeaderFields);
 
 	static int InitHeaderSectionCallback(void *recordBuf, SceSize recordSize,
 					     uint32_t recordIndex, void *userCtx);
@@ -722,7 +726,7 @@ public:
 	TrophyParamIniFile();
 	~TrophyParamIniFile();
 
-	bool IsOpen() const { return m_isOpen != 0; }
+	bool IsOpen() const;
 	int Create(const char *path, const TrophyParamIniValues *values);
 	int Open(const char *path, const TrophyCommId *expectedCommId);
 	int ReadAppVersion(uint32_t *outVersion);
@@ -878,7 +882,7 @@ public:
 
 	int Begin(const char *filename, TrophyInputStream *input,
 		  const TrophyExtractOptions *options, TrophyHashSink *hashSink);
-	bool IsActive() const { return m_sfmStream != NULL || m_teeStream != NULL; }
+	bool IsActive() const;
 	int Process(TrophyHandle *handle, TrophyAssetDesc *outDesc);
 	int TakeConfHandle(TrophyConfHandle **outHandle);
 	int End();
@@ -899,7 +903,15 @@ private:
 /* =========================================================================
  * Handle pool entry & cancel fan-out (0x812D7D04..0x812D7EA7)
  * ========================================================================= */
-class TrophyHandlePoolEntry : public TrophyHeapObject {
+class TrophyHandlePoolItemBase : public TrophyHeapObject {
+public:
+	TrophyHandlePoolItemBase() : m_backPointer(NULL) {}
+	virtual ~TrophyHandlePoolItemBase();
+
+	void **m_backPointer;
+};
+
+class TrophyHandlePoolEntry : public TrophyHandlePoolItemBase {
 public:
 	TrophyHandlePoolEntry();
 	virtual ~TrophyHandlePoolEntry();
@@ -916,7 +928,6 @@ public:
 	uint8_t m_activeFlag;
 	void *m_ownerData;
 	void *m_extraData;
-	void **m_backPointer;
 	int m_handleKind;
 	TrophyHandle *m_handle;
 };
@@ -987,7 +998,7 @@ public:
 			      TrophyConfHandle **outLocalizedConf);
 	int Open(TrophyHandle *handle);
 	int Close();
-	bool IsOpen() const { return m_ur0ParamIni.IsOpen(); }
+	bool IsOpen() const;
 	int NeedsUx0Refresh(TrophyHandle *handle, int userId, const TrophyCommId *commId,
 			    bool *outNeedsRefresh);
 
@@ -1053,6 +1064,8 @@ public:
 	int ApplySyncSession(TrophyHandle *handle, const TrophyDualTick *ticks,
 			     TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
 			     NpTrophyFlagArray *outSyncedTrophies, int *outUnlockedPlatinumId);
+	int ApplySyncSession(TrophyHandle *handle, const TrophyDualTick *ticks,
+			     TrophySyncSessionBase *syncSession);
 	int ApplyRegisterAndSync(TrophyHandle *handle, const TrophyDualTick *ticks,
 				 const char *titleId, bool keepDeferred,
 				 TrophySyncSessionBase *syncSession, uint32_t *outSyncFlags,
@@ -1121,7 +1134,7 @@ public:
 
 	int Open(TrophyHandle *handle, int accessMode, const TrophyDualTick *commitTicks);
 	int Close();
-	bool IsOpen() const { return m_isOpen != 0; }
+	bool IsOpen() const;
 	int RemoveIndexFile();
 
 	int ClearNeedsRecovery(TrophyHandle *handle);

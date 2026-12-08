@@ -78,7 +78,11 @@ public:
 	v3 extractEulerAnglesZYX() const;
 
 	/* the product: each column the left's columns weighted by the right column's lanes */
+#ifdef PAF_MATRIX_NOINLINE_MUL
+	__attribute__((noinline)) matrix operator*(const matrix &rhs) const
+#else
 	__attribute__((always_inline)) matrix operator*(const matrix &rhs) const
+#endif
 	{
 		return matrix(v4(Transform(rhs.getImpl().getCol0())),
 			      v4(Transform(rhs.getImpl().getCol1())),

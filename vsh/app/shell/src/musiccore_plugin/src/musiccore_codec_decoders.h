@@ -65,7 +65,7 @@ public:
     virtual int openDecoder();
     virtual int closeDecoder();
     virtual int decodeFrame(MediaFrameBuffer *inBuf, MediaFrameBuffer *outBuf);
-    virtual void configureDecoder(const void *configData, uint32_t configSize);
+    virtual bool isInitialized() const { return ActiveFilterBase::isInitialized(); }
 
 private:
     AudiocodecCtrl *m_ctrl;             /* +56 */
@@ -85,6 +85,7 @@ public:
     virtual int closeDecoder();
     virtual int decodeFrame(MediaFrameBuffer *inBuf, MediaFrameBuffer *outBuf);
     virtual void configureDecoder(const void *configData, uint32_t configSize);
+    virtual bool isInitialized() const { return ActiveFilterBase::isInitialized(); }
 
 private:
     AudiocodecCtrl *m_ctrl;             /* +56 */
@@ -109,6 +110,7 @@ public:
     virtual int closeDecoder();
     virtual int decodeFrame(MediaFrameBuffer *inBuf, MediaFrameBuffer *outBuf);
     virtual void configureDecoder(const void *configData, uint32_t configSize);
+    virtual bool isInitialized() const { return ActiveFilterBase::isInitialized(); }
 
 private:
     AudiocodecCtrl *m_ctrl;             /* +56 */

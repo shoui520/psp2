@@ -4,6 +4,7 @@
  * download size/roaming policies, operator app title IDs, and NetCtl factory
  * (3.650.011-CEX: 0x8125F374..0x8125F4AF, 0x81260038..0x81261067).
  */
+#define TEL_NETCTL_INLINE_OBSERVER_VEC_DTOR
 #include <std/new>
 #include <std/string.h>
 #include "tel_general_internal.h"
@@ -336,6 +337,7 @@ public:
 	virtual TelephonyResult CheckContentDownloadAllowed(int serviceType);
 	virtual TelephonyResult GetDownloadSizeLimit(unsigned int serviceType,
 						     SceInt64 *outLimitBytes);
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl);
 };
 
 inline __attribute__((always_inline)) TelGeneralLogicNetCtlDefault::TelGeneralLogicNetCtlDefault(TelBbmcAdapterInterface *bbmcAdapter)
@@ -381,6 +383,13 @@ TelephonyResult TelGeneralLogicNetCtlDefault::GetDownloadSizeLimit(unsigned int 
 	return TelephonyResult(TEL_NETCTL_ERR_INVALID_SERVICE);
 }
 
+/* 0x81260862 */
+TelephonyResult TelGeneralLogicNetCtlDefault::GetUpdateListUrl(paf::string *outUrl)
+{
+	*outUrl = s_defaultUpdateListUrl;
+	return TelephonyResult(TEL_OK);
+}
+
 /* ------------------------------------------------------------------
  * Operator 2: NTT Docomo (pre.dcm.ne.jp 50 MiB cap vs hs.pre.dcm.ne.jp)
  * ------------------------------------------------------------------ */
@@ -396,6 +405,7 @@ public:
 	virtual TelephonyResult GetDownloadSizeLimit(unsigned int serviceType,
 						     SceInt64 *outLimitBytes);
 	virtual TelephonyResult CheckRoamingDownloadAllowed(unsigned int serviceType);
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl);
 
 private:
 	bool CheckDocomoApn(bool *outIsPrepaidStandard);
@@ -482,6 +492,13 @@ TelephonyResult TelGeneralLogicNetCtlDocomo::CheckRoamingDownloadAllowed(unsigne
 	return TelephonyResult(TEL_NETCTL_ERR_INVALID_SERVICE);
 }
 
+/* 0x81260C14 */
+TelephonyResult TelGeneralLogicNetCtlDocomo::GetUpdateListUrl(paf::string *outUrl)
+{
+	*outUrl = s_defaultUpdateListUrl;
+	return TelephonyResult(TEL_OK);
+}
+
 /* 0x812608F6: inspect current APN name for Docomo prepaid plans */
 bool TelGeneralLogicNetCtlDocomo::CheckDocomoApn(bool *outIsPrepaidStandard)
 {
@@ -516,6 +533,7 @@ public:
 	explicit TelGeneralLogicNetCtlRegionAlt(TelBbmcAdapterInterface *bbmcAdapter);
 
 	virtual TelephonyResult GetOperatorAppTitleId(const char **outTitleId);
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl);
 };
 
 /* 0x81260C38 */
@@ -529,6 +547,13 @@ TelGeneralLogicNetCtlRegionAlt::TelGeneralLogicNetCtlRegionAlt(
 TelephonyResult TelGeneralLogicNetCtlRegionAlt::GetOperatorAppTitleId(const char **outTitleId)
 {
 	*outTitleId = "NPXS10045";
+	return TelephonyResult(TEL_OK);
+}
+
+/* 0x81260CA2 */
+TelephonyResult TelGeneralLogicNetCtlRegionAlt::GetUpdateListUrl(paf::string *outUrl)
+{
+	*outUrl = s_defaultUpdateListUrl;
 	return TelephonyResult(TEL_OK);
 }
 
@@ -553,6 +578,7 @@ public:
 	virtual TelephonyResult CheckContentDownloadAllowed(int serviceType);
 	virtual TelephonyResult GetDownloadSizeLimit(unsigned int serviceType,
 						     SceInt64 *outLimitBytes);
+	virtual TelephonyResult GetUpdateListUrl(paf::string *outUrl);
 };
 
 /* 0x81260CC4 */
@@ -675,6 +701,13 @@ TelephonyResult TelGeneralLogicNetCtlAtt::GetDownloadSizeLimit(unsigned int serv
 		return TelephonyResult(TEL_OK);
 	}
 	return TelephonyResult(TEL_NETCTL_ERR_INVALID_SERVICE);
+}
+
+/* 0x81261044 */
+TelephonyResult TelGeneralLogicNetCtlAtt::GetUpdateListUrl(paf::string *outUrl)
+{
+	*outUrl = s_defaultUpdateListUrl;
+	return TelephonyResult(TEL_OK);
 }
 
 /* ------------------------------------------------------------------

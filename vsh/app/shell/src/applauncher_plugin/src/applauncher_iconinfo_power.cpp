@@ -17,7 +17,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the label of the power icon's item */
+/* the label of the power icon's item */
 #define APPLAUNCHER_INFO_POWER_LABEL	0x0BB94ACA
 
 /* (0x810DAEB0) */

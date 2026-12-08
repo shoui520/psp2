@@ -41,6 +41,7 @@ public:
 	TrophyDir() : m_dirFd(-1) {}
 	~TrophyDir();
 
+	bool IsOpen() const;
 	int Open(const char *dirPath, bool enableIoctl);
 	int Close();
 	int Read(TrophyDirEntry *outEntry, bool *outHasEntry);
@@ -53,6 +54,7 @@ int npTrophyPathExists(const char *path, bool *outExists);
 int npTrophyEnsureDir(const char *path, SceMode mode);
 int npTrophyRemoveFile(const char *path);
 int npTrophyRenamePath(const char *oldPath, const char *newPath);
+int npTrophyRenamePathChecked(const char *oldPath, const char *newPath);
 int npTrophyRemoveTree(const char *path);
 
 /* Trophy conf/icon filename parsing & formatting (0x812E8010..0x812E8C87) */
@@ -68,27 +70,21 @@ struct TrophyAssetDesc {
 	int langOrTrophyId;
 	int groupId;
 
-	inline __attribute__((always_inline)) bool IsDefaultLang() const
-	{
-		if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
-			return langOrTrophyId == -1;
-		return false;
-	}
+	bool IsDefaultLang() const;
 	bool HasSpecificLang() const;
 	bool IsValidLang() const;
-	inline __attribute__((always_inline)) void SetLang(int lang)
-	{
-		if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
-			langOrTrophyId = lang;
-	}
+	void SetLang(int lang);
 	int GetLang() const;
+	TrophyAssetDesc &operator=(const TrophyAssetDesc &other);
 };
 
 int npTrophyFormatCommDirName(char *outName, const TrophyCommId *commId, const char *suffix);
 int npTrophyFormatCommDirNamePlain(char *outName, const TrophyCommId *commId);
 bool npTrophyIsSceTropDirName(const char *name);
 bool npTrophyParseCommDirName(const char *name, TrophyCommId *outCommId);
+bool npTrophyIsSfmFilename(const char *filename, int *outLang);
 int npTrophyParseAssetFilename(const char *filename, TrophyAssetDesc *outDesc);
+int npTrophyParseAssetFilenameChecked(const char *filename, TrophyAssetDesc *outDesc);
 int npTrophyFormatSfmFilename(char *outName, int lang);
 int npTrophyFormatTitleIconFilename(char *outName, int lang, int smallFlag);
 int npTrophyFormatGroupIconFilename(char *outName, int groupId, int lang, int smallFlag);
@@ -127,6 +123,7 @@ int npTrophyRenameUr0DataDir(int userId, const TrophyCommId *commId, const char 
 
 int npTrophyJoinBasePath(char *outPath, const char *basePath, int count, ...);
 int npTrophyJoinBaseFile(char *outPath, const char *basePath, const char *filename);
+int npTrophyJoinBaseFileOne(char *outPath, const char *basePath, const char *filename);
 
 int npTrophyUx0Path(char *outPath, int userId, int count, ...);
 int npTrophyUx0ConfFilePath(char *outPath, int userId, const TrophyCommId *commId,
@@ -177,13 +174,14 @@ struct TrophyProgress {
 		totalSteps = 0;
 		completedSteps = 0;
 	}
-	void AddTotal(int delta) { totalSteps += delta; }
+	void AddTotal(int delta);
 	void Advance(int delta);
-	void Complete() { completedSteps = totalSteps; }
+	void Complete();
+	TrophyProgress &operator=(const TrophyProgress &other);
 	int GetPercent() const;
 };
 
-class TrophyHandle : public TrophyHeapObject {
+class TrophyHandle : public TrophyHeapObject, public TrophyCancelToken {
 public:
 	TrophyHandle();
 	virtual ~TrophyHandle();
@@ -192,25 +190,22 @@ public:
 	void Term();
 	void AddRef();
 	void ReleaseRef();
-	bool HasRefs() const { return m_refCount != 0; }
+	bool HasRefs() const;
 
-	TrophyCancelToken *GetCancelToken() { return &m_cancelToken; }
-	int CheckCancel() { return m_cancelToken.GetCancelError(); }
-	void Cancel(int errorCode) { m_cancelToken.Cancel(errorCode); }
-	void ClearSuspended() { m_cancelToken.ClearSuspended(); }
+	TrophyCancelToken *GetCancelToken() { return this; }
+	int CheckCancel() { return GetCancelError(); }
+	void Cancel(int errorCode) { TrophyCancelToken::Cancel(errorCode); }
+	void ClearSuspended() { TrophyCancelToken::ClearSuspended(); }
 
 	void SetProgress(const TrophyProgress *progress);
 	int AdvanceProgress(int delta);
 	int CompleteProgress();
 	int GetProgressPercent();
 
-private:
-	class HandleCancelToken : public TrophyCancelToken {
-	protected:
-		virtual void OnCancel(int errorCode) { (void)errorCode; }
-	};
+protected:
+	virtual void OnCancel(int errorCode) { (void)errorCode; }
 
-	HandleCancelToken m_cancelToken;
+private:
 	volatile unsigned int m_refCount;
 	TrophyProgress m_progress;
 };
@@ -226,12 +221,8 @@ private:
 
 class TrophyScopedCancelToken : public TrophyCancelToken {
 public:
-	inline __attribute__((always_inline)) TrophyScopedCancelToken() : m_parentHandle(NULL) {}
-	virtual ~TrophyScopedCancelToken()
-	{
-		if (m_parentHandle != NULL)
-			m_parentHandle->GetCancelToken()->ClearChild(this);
-	}
+	TrophyScopedCancelToken();
+	virtual ~TrophyScopedCancelToken();
 
 	int Attach(TrophyHandle *handle);
 	int Detach(int operationResult);
@@ -254,6 +245,7 @@ public:
 	virtual int Truncate(TrophyHandle *handle, SceOff length) = 0;
 	virtual int Sync(TrophyHandle *handle) = 0;
 
+	int GetSizeChecked(SceOff *outSize);
 	int MoveRange(TrophyHandle *handle, SceOff srcOffset, SceOff dstOffset, SceOff byteCount,
 		      void *workBuf, SceSize workBufSize);
 };
@@ -481,9 +473,15 @@ public:
 	TrophyHmacSha1Hasher() {}
 	virtual ~TrophyHmacSha1Hasher() {}
 
-	int Init(const void *key, SceSize keyLen);
+	inline int Init(const void *key, SceSize keyLen)
+	{
+		return sceHmacSha1BlockInit(&m_hmacCtx, key, keyLen);
+	}
 	virtual int Update(const void *bytes, SceSize size);
-	int Final(TrophySha1Digest *outDigest);
+	inline int Final(TrophySha1Digest *outDigest)
+	{
+		return sceHmacSha1BlockResult(&m_hmacCtx, outDigest->bytes);
+	}
 
 	static int ComputeDigest(const void *key, SceSize keyLen, const void *bytes,
 				 SceSize size, TrophySha1Digest *outDigest);

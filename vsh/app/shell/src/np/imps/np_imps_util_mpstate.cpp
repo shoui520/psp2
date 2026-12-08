@@ -85,25 +85,165 @@ private:
 };
 
 /* ============================================================================
- * Per-process HSM state enum and class (0x812F6CE4..0x812F7E1B, 0x81438ECC..0x8143C62C)
+ * Per-process HSM framework and concrete state/action/guard/choice classes
+ * (0x812E7638..0x812E9F98, 0x81426AE8..0x8142E6A0)
  * ============================================================================ */
 
-enum NpImpsHsmState {
-	NP_IMPS_HSM_START = 0,
-	NP_IMPS_HSM_SIGNED_OUT,
-	NP_IMPS_HSM_SIGNED_IN,
-	NP_IMPS_HSM_ENTERING_ONLINE,
-	NP_IMPS_HSM_PSEUDO_SIGNED_IN,
-	NP_IMPS_HSM_IPC_QUEUE_RECOVERING,
-	NP_IMPS_HSM_ONLINE,
-	NP_IMPS_HSM_NP_COMM_ID_SET,
-	NP_IMPS_HSM_NOT_BIG_SIGNED_OUT,
-	NP_IMPS_HSM_NOT_BIG_SIGNED_IN,
-	NP_IMPS_HSM_NOT_BIG_ENTERING_ONLINE,
-	NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN,
-	NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING,
-	NP_IMPS_HSM_NOT_BIG_ONLINE,
-	NP_IMPS_HSM_END
+template <class Derived>
+class NpImpsSingleton {
+public:
+	virtual ~NpImpsSingleton() {}
+
+	static Derived *GetInstance()
+	{
+		static Derived instance;
+		return &instance;
+	}
+};
+
+class NpImpsProcessHsm;
+class NpImpsHsmState;
+
+/* HSM event key (16 bytes, vtable 0x8152A900) */
+class NpImpsHsmEvent {
+public:
+	explicit NpImpsHsmEvent(int id)
+		: m_eventId(id), m_userArg(0), m_userSize(0)
+	{
+	}
+
+	virtual ~NpImpsHsmEvent() {}
+
+	bool operator<(const NpImpsHsmEvent &rhs) const
+	{
+		return m_eventId < rhs.m_eventId;
+	}
+
+	int m_eventId;
+	int m_userArg;
+	int m_userSize;
+};
+
+/* HSM transition action base (4 bytes, vtable 0x8152AE7C) */
+class NpImpsHsmAction {
+public:
+	virtual ~NpImpsHsmAction() {}
+	virtual void Execute(NpImpsProcessHsm *ctx) = 0;
+};
+
+/* HSM transition guard base (4 bytes, vtable 0x8152AFC0) */
+class NpImpsHsmGuard {
+public:
+	virtual ~NpImpsHsmGuard() {}
+	virtual bool Check(NpImpsProcessHsm *ctx) = 0;
+};
+
+/* HSM choice branch base (8 bytes, vtable 0x8152B0B8) */
+class NpImpsHsmChoiceBranch {
+public:
+	NpImpsHsmChoiceBranch() : m_branchAction(NULL) {}
+	virtual NpImpsHsmState *Select(NpImpsProcessHsm *ctx) = 0;
+	virtual ~NpImpsHsmChoiceBranch() {}
+
+	NpImpsHsmAction *m_branchAction;
+};
+
+/* HSM choice node base (48 bytes, vtable 0x8152B044) */
+class NpImpsHsmChoice {
+public:
+	explicit NpImpsHsmChoice(const char *name)
+	{
+		sce_paf_memset(m_name, 0, sizeof(m_name));
+		sce_paf_strncpy(m_name, name, sizeof(m_name));
+		m_name[sizeof(m_name) - 1] = '\0';
+	}
+
+	virtual ~NpImpsHsmChoice() {}
+	virtual void Lock(NpImpsProcessHsm *ctx) { (void)ctx; }
+	virtual void Unlock(NpImpsProcessHsm *ctx) { (void)ctx; }
+
+	void AddBranch(NpImpsHsmChoiceBranch *branch)
+	{
+		m_branches.push_back(branch);
+	}
+
+	NpImpsHsmState *Evaluate(NpImpsProcessHsm *ctx)
+	{
+		for (NpImpsList<NpImpsHsmChoiceBranch *, NpImpsUtilAlloc>::iterator it = m_branches.begin();
+		     it != m_branches.end(); ++it) {
+			NpImpsHsmState *target = (*it)->Select(ctx);
+			if (target != NULL)
+				return target;
+		}
+		return NULL;
+	}
+
+	char m_name[32];
+	NpImpsList<NpImpsHsmChoiceBranch *, NpImpsUtilAlloc> m_branches;
+};
+
+/* HSM state base (112 bytes, vtable 0x8152A958) */
+class NpImpsHsmState {
+public:
+	__attribute__((noinline)) explicit NpImpsHsmState(const char *name)
+		: m_initialState(NULL),
+		  m_initialAction(NULL),
+		  m_initialGuard(NULL)
+	{
+		sce_paf_memset(m_name, 0, sizeof(m_name));
+		sce_paf_strncpy(m_name, name, sizeof(m_name));
+		m_name[sizeof(m_name) - 1] = '\0';
+	}
+
+	virtual ~NpImpsHsmState() {}
+
+	virtual void OnEntry(NpImpsProcessHsm *ctx) { (void)ctx; }
+	virtual void OnDo(NpImpsProcessHsm *ctx) { (void)ctx; }
+	virtual void OnExit(NpImpsProcessHsm *ctx) { (void)ctx; }
+
+	void SetParent(NpImpsHsmState *parent) { m_parent = parent; }
+	void SetInitialTransition(NpImpsHsmState *target, NpImpsHsmAction *action,
+				  NpImpsHsmGuard *guard)
+	{
+		m_initialState = target;
+		m_initialAction = action;
+		m_initialGuard = guard;
+	}
+
+	NpImpsHsmState *m_parent;
+	NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc> m_transitions;
+	NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc> m_internalActions;
+	NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc> m_actions;
+	NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc> m_guards;
+	NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc> m_choices;
+	char m_name[32];
+	NpImpsHsmState *m_initialState;
+	NpImpsHsmAction *m_initialAction;
+	NpImpsHsmGuard *m_initialGuard;
+};
+
+/* CRTP HSM engine base (aligned at +8 inside NpImpsProcessHsm, dsize=44) */
+template <class Owner>
+class NpImpsHsm {
+public:
+	explicit NpImpsHsm(NpImpsHsmState *initialState)
+		: m_currentState(initialState),
+		  m_hsmMutex("SceNpImpsUtilityHsmRMtx", 0)
+	{
+	}
+
+	void AddTransition(NpImpsHsmState *from, const NpImpsHsmEvent &evt,
+			   NpImpsHsmState *to, NpImpsHsmAction *action,
+			   NpImpsHsmGuard *guard);
+	void AddChoiceTransition(NpImpsHsmState *from, const NpImpsHsmEvent &evt,
+				 NpImpsHsmChoice *choice, NpImpsHsmAction *action,
+				 NpImpsHsmGuard *guard);
+	void TransitionTo(NpImpsHsmState *target, NpImpsHsmState *from = NULL);
+	void DispatchEvent(const NpImpsHsmEvent &evt, int errorCode);
+
+	NpImpsHsmState *m_currentState;
+	paf::thread::RMutex m_hsmMutex;
+	int m_lastErrorCode;
 };
 
 enum NpImpsPendingGamePresenceOp {
@@ -112,16 +252,56 @@ enum NpImpsPendingGamePresenceOp {
 	NP_IMPS_PENDING_PRESENCE_CLEAR	= 2
 };
 
-class NpImpsProcessHsm {
+/* Per-process service state lock holder (48 bytes, vtable 0x8152A930) */
+class NpImpsServiceStateHolder {
+public:
+	NpImpsServiceStateHolder()
+		: m_mutex("SceNpServiceStateMutex", 0),
+		  m_state(0)
+	{
+	}
+	virtual ~NpImpsServiceStateHolder() {}
+
+	paf::thread::RMutex m_mutex;
+	int m_state;
+};
+
+/* Per-process Online SceNpImpsSvc listener holder (64 bytes, vtable 0x8152A910) */
+class NpImpsOnlineListener {
+public:
+	explicit NpImpsOnlineListener(NpImpsProcessHsm *owner);
+	virtual ~NpImpsOnlineListener() {}
+
+	NpImpsSvcListenerCallbacks m_callbacks;
+	NpImpsProcessHsm *m_owner;
+	SceUInt32 m_listenerId;
+};
+
+/* Per-process SignedIn SceNpImpsSvc listener holder (64 bytes, vtable 0x8152A920) */
+class NpImpsSignedInListener {
+public:
+	inline __attribute__((always_inline)) explicit NpImpsSignedInListener(NpImpsProcessHsm *owner);
+	virtual ~NpImpsSignedInListener() {}
+
+	NpImpsSvcListenerCallbacks m_callbacks;
+	NpImpsProcessHsm *m_owner;
+	SceUInt32 m_listenerId;
+};
+
+class NpImpsProcessHsm : public NpImpsHsm<NpImpsProcessHsm> {
 public:
 	NpImpsProcessHsm(SceUID processId, int appId, NpImpsUtilMpState *owner);
-	~NpImpsProcessHsm();
+	virtual ~NpImpsProcessHsm();
 
 	SceUID GetProcessId() const { return m_processId; }
 	int GetAppId() const { return m_appId; }
-	bool IsEnded() const { return m_state == NP_IMPS_HSM_END; }
+	inline __attribute__((always_inline)) bool IsEnded() const;
 
-	void DispatchEvent(int eventId, int errorCode);
+	void DispatchEvent(int eventId, int errorCode)
+	{
+		NpImpsHsmEvent evt(eventId);
+		NpImpsHsm<NpImpsProcessHsm>::DispatchEvent(evt, errorCode);
+	}
 	int GetServiceState(SceUInt8 rawMode);
 	void QueueSetGamePresence(const NpImpsGamePresenceInput *input);
 	void QueueClearGamePresence();
@@ -159,19 +339,7 @@ public:
 					      const NpImpsSvcInGameDataPayload *payload,
 					      void *userArg);
 
-private:
-	void EnterInitialState();
-	void TransitionTo(NpImpsHsmState target);
-	void ExitStateHierarchy(NpImpsHsmState cur, NpImpsHsmState commonAncestor);
-	void EnterStateHierarchy(NpImpsHsmState commonAncestor, NpImpsHsmState target);
-
-	static NpImpsHsmState GetParentState(NpImpsHsmState state);
-	static bool IsDescendantOrEqual(NpImpsHsmState state, NpImpsHsmState ancestor);
-
-	void OnEnterState(NpImpsHsmState state);
-	void OnExitState(NpImpsHsmState state);
-
-	/* Leaf actions matching 0x812F7590..0x812F7BC9 */
+	/* Leaf actions called by concrete HSM states/actions/guards (0x812F7590..0x812F7BC9) */
 	void NotifyServiceStateSignedOut();
 	void NotifyServiceStateSignedIn();
 	void NotifyServiceStateOnline();
@@ -199,22 +367,570 @@ private:
 	void NotifyPushAppExitIfOnline();
 	void NotifyPushSignedOut();
 
-	paf::thread::RMutex m_hsmMutex;
-	NpImpsHsmState m_state;
-	int m_lastErrorCode;
+private:
+	void BuildTransitions();
+	void EnterInitialState();
+
 	SceUID m_processId;
 	int m_appId;
 	char m_titleId[10];
-	paf::thread::RMutex m_serviceStateMutex;
-	int m_serviceState;
+	NpImpsServiceStateHolder m_serviceStateHolder;
 	NpImpsUtilMpState *m_owner;
-	NpImpsSvcListenerCallbacks m_onlineListenerCb;
-	SceUInt32 m_onlineListenerId;
-	NpImpsSvcListenerCallbacks m_signedInListenerCb;
-	SceUInt32 m_signedInListenerId;
+	int m_cachedOnlineState;
+	SceUInt32 m_stateFlags;
+	NpImpsOnlineListener m_onlineListener;
+	NpImpsSignedInListener m_signedInListener;
 	int m_pendingPresenceOp;
 	NpImpsGamePresenceInput m_pendingGamePresence;
 };
+
+/* ============================================================================
+ * Concrete HSM States, Actions, Guards, and Choices (0x814271EC..0x8142E6A0)
+ * ============================================================================ */
+
+class HsmStateStart
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateStart> {
+public:
+	HsmStateStart() : NpImpsHsmState("Start") {}
+};
+
+class HsmStateEnd
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateEnd> {
+public:
+	HsmStateEnd() : NpImpsHsmState("End") {}
+};
+
+class HsmStateProcessRunning
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateProcessRunning> {
+public:
+	HsmStateProcessRunning() : NpImpsHsmState("ProcessRunning") {}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		if (ctx->IsFriendsApp())
+			npImpsUtilHandleClearPartyPresence(NULL);
+	}
+};
+
+class HsmStateBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateBigAppGame> {
+public:
+	HsmStateBigAppGame() : NpImpsHsmState("BigAppGame") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetActiveProcess();
+		ctx->EnqueueSetGameTitleJob();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->ClearGameTitle();
+	}
+};
+
+class HsmStateSignedOut
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateSignedOut> {
+public:
+	HsmStateSignedOut() : NpImpsHsmState("SignedOut") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_OUT);
+		ctx->NotifyServiceStateSignedOut();
+	}
+};
+
+class HsmStateSignedIn
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateSignedIn> {
+public:
+	HsmStateSignedIn() : NpImpsHsmState("SignedIn") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_IN);
+		ctx->NotifyServiceStateSignedIn();
+		ctx->RegisterSignedInListener();
+		ctx->ResetFriendPresenceToOffline();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->UnregisterSignedInListener();
+		ctx->SendEmptyListSnapshots();
+		ctx->NotifyPushSignedOut();
+	}
+};
+
+class HsmStateEnteringOnline
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateEnteringOnline> {
+public:
+	HsmStateEnteringOnline() : NpImpsHsmState("EnteringOnline") {}
+};
+
+class HsmStatePseudoSignedIn
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStatePseudoSignedIn> {
+public:
+	HsmStatePseudoSignedIn() : NpImpsHsmState("PseudoSignedIn") {}
+};
+
+class HsmStateIpcQueueRecovering
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateIpcQueueRecovering> {
+public:
+	HsmStateIpcQueueRecovering() : NpImpsHsmState("IpcQueueRecovering") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->UnregisterSignedInListener();
+		ctx->ClearGameEventQueue();
+		ctx->PostQueueRecoveredEvent();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->SendEmptyListSnapshots();
+		ctx->RegisterSignedInListener();
+		ctx->ResetFriendPresenceToOffline();
+	}
+};
+
+class HsmStateOnline
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateOnline> {
+public:
+	HsmStateOnline() : NpImpsHsmState("Online") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_ONLINE);
+		ctx->NotifyServiceStateOnline();
+		ctx->RegisterOnlineListener();
+		ctx->FlushPendingGamePresence();
+		ctx->CompletePendingEnterOnlineResult();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->DisconnectCoreProcess();
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_IN);
+		ctx->NotifyServiceStateSignedIn();
+		ctx->UnregisterOnlineListener();
+		ctx->ResetFriendPresenceToOffline();
+	}
+};
+
+class HsmStateNpCommIdSet
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateNpCommIdSet> {
+public:
+	HsmStateNpCommIdSet() : NpImpsHsmState("NpCommIdSet") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		npImpsSvcPublishMyPresence();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		npImpsSvcRepublishMyPresenceWithoutCommId();
+	}
+};
+
+class HsmStateNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateNotBigAppGame> {
+public:
+	HsmStateNotBigAppGame() : NpImpsHsmState("NotBigAppGame") {}
+};
+
+class HsmStateSignedOutButNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateSignedOutButNotBigAppGame> {
+public:
+	HsmStateSignedOutButNotBigAppGame() : NpImpsHsmState("SignedOutButNotBigAppGame") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_OUT);
+		ctx->NotifyServiceStateSignedOut();
+	}
+};
+
+class HsmStateSignedInButNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateSignedInButNotBigAppGame> {
+public:
+	HsmStateSignedInButNotBigAppGame() : NpImpsHsmState("SignedInButNotBigAppGame") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_IN);
+		ctx->NotifyServiceStateSignedIn();
+		ctx->RegisterSignedInListener();
+		ctx->ResetFriendPresenceToOffline();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->UnregisterSignedInListener();
+		ctx->SendEmptyListSnapshots();
+	}
+};
+
+class HsmStateEnteringOnlineButNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateEnteringOnlineButNotBigAppGame> {
+public:
+	HsmStateEnteringOnlineButNotBigAppGame() : NpImpsHsmState("EnteringOnlineButNotBigAppGame") {}
+};
+
+class HsmStatePseudoSignedInButNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStatePseudoSignedInButNotBigAppGame> {
+public:
+	HsmStatePseudoSignedInButNotBigAppGame() : NpImpsHsmState("PseudoSignedInButNotBigAppGame") {}
+};
+
+class HsmStateIpcQueueRecoveringButNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateIpcQueueRecoveringButNotBigAppGame> {
+public:
+	HsmStateIpcQueueRecoveringButNotBigAppGame()
+		: NpImpsHsmState("IpcQueueRecoveringButNotBigAppGame") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->UnregisterSignedInListener();
+		ctx->ClearGameEventQueue();
+		ctx->PostQueueRecoveredEvent();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->RegisterSignedInListener();
+		ctx->ResetFriendPresenceToOffline();
+	}
+};
+
+class HsmStateOnlineButNotBigAppGame
+	: public NpImpsHsmState, public NpImpsSingleton<HsmStateOnlineButNotBigAppGame> {
+public:
+	HsmStateOnlineButNotBigAppGame() : NpImpsHsmState("State_OnlineButNotBigAppGame") {}
+	virtual void OnEntry(NpImpsProcessHsm *ctx)
+	{
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_ONLINE);
+		ctx->NotifyServiceStateOnline();
+		ctx->RegisterOnlineListener();
+		ctx->CompletePendingEnterOnlineResult();
+	}
+	virtual void OnExit(NpImpsProcessHsm *ctx)
+	{
+		ctx->DisconnectCoreProcess();
+		ctx->SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_IN);
+		ctx->NotifyServiceStateSignedIn();
+		ctx->UnregisterOnlineListener();
+		ctx->ResetFriendPresenceToOffline();
+	}
+};
+
+/* Concrete HSM Actions */
+class HsmActionEnterOnlineAndNotifyPush
+	: public NpImpsHsmAction, public NpImpsSingleton<HsmActionEnterOnlineAndNotifyPush> {
+public:
+	virtual void Execute(NpImpsProcessHsm *ctx)
+	{
+		ctx->CompletePendingEnterOnlineSuccess();
+		ctx->NotifyPushOnline();
+	}
+};
+
+class HsmActionCompleteEnterOnlineSuccess
+	: public NpImpsHsmAction, public NpImpsSingleton<HsmActionCompleteEnterOnlineSuccess> {
+public:
+	virtual void Execute(NpImpsProcessHsm *ctx)
+	{
+		ctx->CompletePendingEnterOnlineSuccess();
+	}
+};
+
+class HsmActionNotifyPushOnline
+	: public NpImpsHsmAction, public NpImpsSingleton<HsmActionNotifyPushOnline> {
+public:
+	virtual void Execute(NpImpsProcessHsm *ctx)
+	{
+		ctx->NotifyPushOnline();
+	}
+};
+
+class HsmActionNotifyPushSignedOut
+	: public NpImpsHsmAction, public NpImpsSingleton<HsmActionNotifyPushSignedOut> {
+public:
+	virtual void Execute(NpImpsProcessHsm *ctx)
+	{
+		ctx->NotifyPushSignedOut();
+	}
+};
+
+class HsmActionNotifyPushAppExit
+	: public NpImpsHsmAction, public NpImpsSingleton<HsmActionNotifyPushAppExit> {
+public:
+	virtual void Execute(NpImpsProcessHsm *ctx)
+	{
+		ctx->NotifyPushAppExitIfOnline();
+	}
+};
+
+class HsmActionCompleteEnterOnlineResult
+	: public NpImpsHsmAction, public NpImpsSingleton<HsmActionCompleteEnterOnlineResult> {
+public:
+	virtual void Execute(NpImpsProcessHsm *ctx)
+	{
+		ctx->CompletePendingEnterOnlineResult();
+	}
+};
+
+/* Concrete HSM Guards */
+class HsmGuardIsGlobalOnline
+	: public NpImpsHsmGuard, public NpImpsSingleton<HsmGuardIsGlobalOnline> {
+public:
+	virtual bool Check(NpImpsProcessHsm *ctx)
+	{
+		return ctx->IsGlobalStateOnline();
+	}
+};
+
+class HsmGuardHasActiveCommId
+	: public NpImpsHsmGuard, public NpImpsSingleton<HsmGuardHasActiveCommId> {
+public:
+	virtual bool Check(NpImpsProcessHsm *ctx)
+	{
+		return ctx->IsBigAppGame() && ctx->HasActiveCommId();
+	}
+};
+
+/* Concrete HSM Choice Branches and Choices */
+class HsmChoiceBranchOnlineBigApp
+	: public NpImpsHsmChoiceBranch, public NpImpsSingleton<HsmChoiceBranchOnlineBigApp> {
+public:
+	virtual NpImpsHsmState *Select(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		int globalState = 0;
+		npImpsSvcGetServiceState(&globalState);
+		if (globalState == NP_IMPS_SVC_STATE_ONLINE)
+			return HsmStatePseudoSignedIn::GetInstance();
+		return NULL;
+	}
+};
+
+class HsmChoiceBranchElseBigApp
+	: public NpImpsHsmChoiceBranch, public NpImpsSingleton<HsmChoiceBranchElseBigApp> {
+public:
+	virtual NpImpsHsmState *Select(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		int globalState = 0;
+		npImpsSvcGetServiceState(&globalState);
+		if (globalState != NP_IMPS_SVC_STATE_ONLINE)
+			return HsmStateSignedIn::GetInstance();
+		return NULL;
+	}
+};
+
+class HsmChoiceIfGlobalOnline
+	: public NpImpsHsmChoice, public NpImpsSingleton<HsmChoiceIfGlobalOnline> {
+public:
+	HsmChoiceIfGlobalOnline() : NpImpsHsmChoice("Choice_IfGlobalServiceStateIsOnline") {}
+	virtual void Lock(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		npImpsSvcLockServiceState();
+	}
+	virtual void Unlock(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		npImpsSvcUnlockServiceState();
+	}
+};
+
+class HsmChoiceBranchOnlineNotBigApp
+	: public NpImpsHsmChoiceBranch, public NpImpsSingleton<HsmChoiceBranchOnlineNotBigApp> {
+public:
+	virtual NpImpsHsmState *Select(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		int globalState = 0;
+		npImpsSvcGetServiceState(&globalState);
+		if (globalState == NP_IMPS_SVC_STATE_ONLINE)
+			return HsmStatePseudoSignedInButNotBigAppGame::GetInstance();
+		return NULL;
+	}
+};
+
+class HsmChoiceBranchElseNotBigApp
+	: public NpImpsHsmChoiceBranch, public NpImpsSingleton<HsmChoiceBranchElseNotBigApp> {
+public:
+	virtual NpImpsHsmState *Select(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		int globalState = 0;
+		npImpsSvcGetServiceState(&globalState);
+		if (globalState != NP_IMPS_SVC_STATE_ONLINE)
+			return HsmStateSignedInButNotBigAppGame::GetInstance();
+		return NULL;
+	}
+};
+
+class HsmChoiceIfGlobalOnlineNotBigApp
+	: public NpImpsHsmChoice, public NpImpsSingleton<HsmChoiceIfGlobalOnlineNotBigApp> {
+public:
+	HsmChoiceIfGlobalOnlineNotBigApp()
+		: NpImpsHsmChoice("Choice_IfGlobalServiceStateIsOnline_ButNotBigAppGame") {}
+	virtual void Lock(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		npImpsSvcLockServiceState();
+	}
+	virtual void Unlock(NpImpsProcessHsm *ctx)
+	{
+		(void)ctx;
+		npImpsSvcUnlockServiceState();
+	}
+};
+
+/* ============================================================================
+ * NpImpsHsm engine methods (0x81428290, 0x81428810, 0x8142BC7C, 0x8142BE80)
+ * ============================================================================ */
+
+template <class Owner>
+void NpImpsHsm<Owner>::AddTransition(NpImpsHsmState *from, const NpImpsHsmEvent &evt,
+				     NpImpsHsmState *to, NpImpsHsmAction *action,
+				     NpImpsHsmGuard *guard)
+{
+	from->m_transitions.insert(paf::pair<NpImpsHsmEvent, void *>(evt, to));
+	if (action != NULL)
+		from->m_actions.insert(paf::pair<NpImpsHsmEvent, void *>(evt, action));
+	if (guard != NULL)
+		from->m_guards.insert(paf::pair<NpImpsHsmEvent, void *>(evt, guard));
+}
+
+template <class Owner>
+void NpImpsHsm<Owner>::AddChoiceTransition(NpImpsHsmState *from, const NpImpsHsmEvent &evt,
+					   NpImpsHsmChoice *choice, NpImpsHsmAction *action,
+					   NpImpsHsmGuard *guard)
+{
+	from->m_choices.insert(paf::pair<NpImpsHsmEvent, void *>(evt, choice));
+	if (action != NULL)
+		from->m_actions.insert(paf::pair<NpImpsHsmEvent, void *>(evt, action));
+	if (guard != NULL)
+		from->m_guards.insert(paf::pair<NpImpsHsmEvent, void *>(evt, guard));
+}
+
+template <class Owner>
+void NpImpsHsm<Owner>::TransitionTo(NpImpsHsmState *target, NpImpsHsmState *from)
+{
+	Owner *ctx = static_cast<Owner *>(this);
+	NpImpsHsmState *src = (from != NULL) ? from : m_currentState;
+	if (src == target) {
+		src->OnExit(ctx);
+		target->OnEntry(ctx);
+		return;
+	}
+
+	NpImpsList<NpImpsHsmState *, NpImpsUtilAlloc> srcPath;
+	for (NpImpsHsmState *cur = src; cur != NULL; cur = cur->m_parent)
+		srcPath.push_front(cur);
+
+	NpImpsList<NpImpsHsmState *, NpImpsUtilAlloc> dstPath;
+	for (NpImpsHsmState *cur = target; cur != NULL; cur = cur->m_parent)
+		dstPath.push_front(cur);
+
+	NpImpsList<NpImpsHsmState *, NpImpsUtilAlloc>::iterator sit = srcPath.begin();
+	NpImpsList<NpImpsHsmState *, NpImpsUtilAlloc>::iterator dit = dstPath.begin();
+	while (sit != srcPath.end() && dit != dstPath.end() && *sit == *dit) {
+		++sit;
+		++dit;
+	}
+
+	NpImpsHsmState *lca = NULL;
+	if (sit != srcPath.begin()) {
+		--sit;
+		lca = *sit;
+	}
+
+	for (NpImpsHsmState *cur = m_currentState; cur != lca; cur = cur->m_parent)
+		cur->OnExit(ctx);
+
+	while (dit != dstPath.end()) {
+		(*dit)->OnEntry(ctx);
+		++dit;
+	}
+
+	NpImpsHsmState *settled = target;
+	while (true) {
+		NpImpsHsmState *next = NULL;
+		if (settled->m_initialState != NULL) {
+			if (settled->m_initialGuard != NULL) {
+				if (settled->m_initialGuard->Check(ctx))
+					next = settled->m_initialState;
+			} else {
+				next = settled->m_initialState;
+			}
+		}
+		if (next == NULL)
+			break;
+		if (settled->m_initialAction != NULL)
+			settled->m_initialAction->Execute(ctx);
+		next->OnEntry(ctx);
+		settled = next;
+	}
+
+	m_currentState = settled;
+}
+
+template <class Owner>
+void NpImpsHsm<Owner>::DispatchEvent(const NpImpsHsmEvent &evt, int errorCode)
+{
+	Owner *ctx = static_cast<Owner *>(this);
+	m_hsmMutex.Lock();
+	m_lastErrorCode = errorCode;
+
+	NpImpsHsmState *cur = m_currentState;
+	while (cur != NULL) {
+		NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator tit =
+			cur->m_transitions.find(evt);
+		if (tit != cur->m_transitions.end()) {
+			NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator git =
+				cur->m_guards.find(evt);
+			if (git == cur->m_guards.end() ||
+			    static_cast<NpImpsHsmGuard *>(git->second)->Check(ctx)) {
+				NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator ait =
+					cur->m_actions.find(evt);
+				if (ait != cur->m_actions.end())
+					static_cast<NpImpsHsmAction *>(ait->second)->Execute(ctx);
+				TransitionTo(static_cast<NpImpsHsmState *>(tit->second), cur);
+				break;
+			}
+		}
+
+		NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator iit =
+			cur->m_internalActions.find(evt);
+		if (iit != cur->m_internalActions.end()) {
+			NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator git =
+				cur->m_guards.find(evt);
+			if (git == cur->m_guards.end() ||
+			    static_cast<NpImpsHsmGuard *>(git->second)->Check(ctx)) {
+				if (iit->second != NULL)
+					static_cast<NpImpsHsmAction *>(iit->second)->Execute(ctx);
+				break;
+			}
+		}
+
+		NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator cit =
+			cur->m_choices.find(evt);
+		if (cit != cur->m_choices.end()) {
+			NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator git =
+				cur->m_guards.find(evt);
+			if (git == cur->m_guards.end() ||
+			    static_cast<NpImpsHsmGuard *>(git->second)->Check(ctx)) {
+				NpImpsMap<NpImpsHsmEvent, void *, NpImpsUtilAlloc>::iterator ait =
+					cur->m_actions.find(evt);
+				if (ait != cur->m_actions.end())
+					static_cast<NpImpsHsmAction *>(ait->second)->Execute(ctx);
+				NpImpsHsmChoice *choice =
+					static_cast<NpImpsHsmChoice *>(cit->second);
+				choice->Lock(ctx);
+				NpImpsHsmState *chosen = choice->Evaluate(ctx);
+				choice->Unlock(ctx);
+				if (chosen != NULL)
+					TransitionTo(chosen, cur);
+				break;
+			}
+		}
+
+		cur = cur->m_parent;
+	}
+
+	m_lastErrorCode = 0;
+	m_hsmMutex.Unlock();
+}
 
 /* ============================================================================
  * MPState worker thread ("SceNpImpsUtilMPState", 0x812F4C44..0x812F5833)
@@ -243,37 +959,196 @@ static void onCoreSendInGameMsgNoop(const NpImpsSessionIdentity *session, int tr
  * NpImpsProcessHsm implementation
  * ============================================================================ */
 
-/* 0x81438ECC */
-inline __attribute__((always_inline)) NpImpsProcessHsm::NpImpsProcessHsm(SceUID processId, int appId, NpImpsUtilMpState *owner)
-	: m_hsmMutex("SceNpImpsUtilityHsmRMtx", 0),
-	  m_state(NP_IMPS_HSM_START),
-	  m_lastErrorCode(0),
+/* 0x812E9168 */
+NpImpsOnlineListener::NpImpsOnlineListener(NpImpsProcessHsm *owner)
+	: m_owner(owner),
+	  m_listenerId(0)
+{
+	sce_paf_memset(&m_callbacks, 0, sizeof(m_callbacks));
+	m_callbacks.onFriendPresence = NpImpsProcessHsm::OnOnlineFriendPresence;
+	m_callbacks.onInGameDataMessage = NpImpsProcessHsm::OnOnlineInGameDataMessage;
+	m_callbacks.onPlatformFriendPresence = NpImpsProcessHsm::OnOnlinePlatformFriendPresence;
+	m_callbacks.onFriendContext = NpImpsProcessHsm::OnOnlineFriendContext;
+	m_callbacks.userArg = this;
+}
+
+inline __attribute__((always_inline)) NpImpsSignedInListener::NpImpsSignedInListener(
+	NpImpsProcessHsm *owner)
+	: m_owner(owner),
+	  m_listenerId(0)
+{
+	sce_paf_memset(&m_callbacks, 0, sizeof(m_callbacks));
+	m_callbacks.onMyOnlineStatus = NpImpsProcessHsm::OnSignedInMyOnlineStatus;
+	m_callbacks.onFriendList = NpImpsProcessHsm::OnSignedInFriendList;
+	m_callbacks.onBlockList = NpImpsProcessHsm::OnSignedInBlockList;
+	m_callbacks.onFriendRemoved = NpImpsProcessHsm::OnSignedInFriendRemoved;
+	m_callbacks.onMyPresence = NpImpsProcessHsm::OnSignedInMyPresence;
+	m_callbacks.onFriendRequestRemoved = NpImpsProcessHsm::OnSignedInFriendRequestRemoved;
+	m_callbacks.userArg = this;
+}
+
+/* 0x814288B8 */
+void NpImpsProcessHsm::BuildTransitions()
+{
+	AddTransition(HsmStateSignedOut::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_IN),
+		      HsmStateSignedIn::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedOutButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_IN),
+		      HsmStateSignedInButNotBigAppGame::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_OUT),
+		      HsmStateSignedOut::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedInButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_OUT),
+		      HsmStateSignedOutButNotBigAppGame::GetInstance(), NULL, NULL);
+
+	HsmStateSignedIn::GetInstance()->SetInitialTransition(
+		HsmStatePseudoSignedIn::GetInstance(),
+		HsmActionNotifyPushOnline::GetInstance(),
+		HsmGuardIsGlobalOnline::GetInstance());
+
+	AddTransition(HsmStateSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW),
+		      HsmStateIpcQueueRecovering::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_ENTER_ONLINE_REQ),
+		      HsmStateEnteringOnline::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_CORE_ONLINE),
+		      HsmStatePseudoSignedIn::GetInstance(),
+		      HsmActionNotifyPushOnline::GetInstance(), NULL);
+
+	AddTransition(HsmStateEnteringOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_ENTER_ONLINE_FAIL),
+		      HsmStateSignedIn::GetInstance(),
+		      HsmActionCompleteEnterOnlineResult::GetInstance(), NULL);
+	AddTransition(HsmStateEnteringOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_CORE_ONLINE),
+		      HsmStateOnline::GetInstance(),
+		      HsmActionEnterOnlineAndNotifyPush::GetInstance(), NULL);
+
+	AddTransition(HsmStatePseudoSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_IN),
+		      HsmStateSignedIn::GetInstance(),
+		      HsmActionNotifyPushSignedOut::GetInstance(), NULL);
+	AddTransition(HsmStatePseudoSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_ENTER_ONLINE_REQ),
+		      HsmStateOnline::GetInstance(), NULL, NULL);
+
+	AddTransition(HsmStateOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_IN),
+		      HsmStateSignedIn::GetInstance(),
+		      HsmActionNotifyPushSignedOut::GetInstance(), NULL);
+	AddTransition(HsmStateOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW),
+		      HsmStateIpcQueueRecovering::GetInstance(), NULL, NULL);
+
+	HsmStateIpcQueueRecovering::GetInstance()->m_internalActions.insert(
+		paf::pair<NpImpsHsmEvent, void *>(
+			NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW), NULL));
+	AddChoiceTransition(HsmStateIpcQueueRecovering::GetInstance(),
+			    NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_RECOVERED),
+			    HsmChoiceIfGlobalOnline::GetInstance(), NULL, NULL);
+
+	HsmStateOnline::GetInstance()->SetInitialTransition(
+		HsmStateNpCommIdSet::GetInstance(), NULL,
+		HsmGuardHasActiveCommId::GetInstance());
+
+	AddTransition(HsmStateOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SET_COMM_ID),
+		      HsmStateNpCommIdSet::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateNpCommIdSet::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_CLEAR_COMM_ID),
+		      HsmStateOnline::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ),
+		      HsmStatePseudoSignedIn::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateEnteringOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ),
+		      HsmStateSignedIn::GetInstance(),
+		      HsmActionCompleteEnterOnlineResult::GetInstance(), NULL);
+
+	HsmStateSignedInButNotBigAppGame::GetInstance()->SetInitialTransition(
+		HsmStatePseudoSignedInButNotBigAppGame::GetInstance(), NULL,
+		HsmGuardIsGlobalOnline::GetInstance());
+
+	AddTransition(HsmStateSignedInButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW),
+		      HsmStateIpcQueueRecoveringButNotBigAppGame::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedInButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_ENTER_ONLINE_REQ),
+		      HsmStateEnteringOnlineButNotBigAppGame::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateSignedInButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_CORE_ONLINE),
+		      HsmStatePseudoSignedInButNotBigAppGame::GetInstance(), NULL, NULL);
+
+	AddTransition(HsmStateEnteringOnlineButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_ENTER_ONLINE_FAIL),
+		      HsmStateSignedInButNotBigAppGame::GetInstance(),
+		      HsmActionCompleteEnterOnlineResult::GetInstance(), NULL);
+	AddTransition(HsmStateEnteringOnlineButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_CORE_ONLINE),
+		      HsmStateOnlineButNotBigAppGame::GetInstance(),
+		      HsmActionCompleteEnterOnlineSuccess::GetInstance(), NULL);
+
+	AddTransition(HsmStatePseudoSignedInButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_IN),
+		      HsmStateSignedInButNotBigAppGame::GetInstance(), NULL, NULL);
+	AddTransition(HsmStatePseudoSignedInButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_ENTER_ONLINE_REQ),
+		      HsmStateOnlineButNotBigAppGame::GetInstance(), NULL, NULL);
+
+	AddTransition(HsmStateOnlineButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_SIGN_IN),
+		      HsmStateSignedInButNotBigAppGame::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateOnlineButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW),
+		      HsmStateIpcQueueRecoveringButNotBigAppGame::GetInstance(), NULL, NULL);
+
+	HsmStateIpcQueueRecoveringButNotBigAppGame::GetInstance()->m_internalActions.insert(
+		paf::pair<NpImpsHsmEvent, void *>(
+			NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW), NULL));
+	AddChoiceTransition(HsmStateIpcQueueRecoveringButNotBigAppGame::GetInstance(),
+			    NpImpsHsmEvent(NP_IMPS_MP_EVT_IPC_QUEUE_RECOVERED),
+			    HsmChoiceIfGlobalOnlineNotBigApp::GetInstance(), NULL, NULL);
+
+	AddTransition(HsmStateOnlineButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ),
+		      HsmStatePseudoSignedInButNotBigAppGame::GetInstance(), NULL, NULL);
+	AddTransition(HsmStateEnteringOnlineButNotBigAppGame::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ),
+		      HsmStateSignedInButNotBigAppGame::GetInstance(),
+		      HsmActionCompleteEnterOnlineResult::GetInstance(), NULL);
+
+	AddTransition(HsmStateOnline::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_PROCESS_TERMINATE),
+		      HsmStateEnd::GetInstance(),
+		      HsmActionNotifyPushAppExit::GetInstance(), NULL);
+	AddTransition(HsmStatePseudoSignedIn::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_PROCESS_TERMINATE),
+		      HsmStateEnd::GetInstance(),
+		      HsmActionNotifyPushAppExit::GetInstance(), NULL);
+	AddTransition(HsmStateProcessRunning::GetInstance(),
+		      NpImpsHsmEvent(NP_IMPS_MP_EVT_PROCESS_TERMINATE),
+		      HsmStateEnd::GetInstance(), NULL, NULL);
+}
+
+static bool s_hsmGraphInitialized = false;
+
+/* 0x8142A6A0 */
+NpImpsProcessHsm::NpImpsProcessHsm(SceUID processId, int appId, NpImpsUtilMpState *owner)
+	: NpImpsHsm<NpImpsProcessHsm>(HsmStateStart::GetInstance()),
 	  m_processId(processId),
 	  m_appId(appId),
-	  m_serviceStateMutex("SceNpServiceStateMutex", 0),
-	  m_serviceState(0),
 	  m_owner(owner),
-	  m_onlineListenerId(0),
-	  m_signedInListenerId(0),
+	  m_cachedOnlineState(0),
+	  m_stateFlags(0),
+	  m_onlineListener(this),
+	  m_signedInListener(this),
 	  m_pendingPresenceOp(NP_IMPS_PENDING_PRESENCE_NONE)
 {
 	sce_paf_memset(m_titleId, 0, sizeof(m_titleId));
-	sce_paf_memset(&m_onlineListenerCb, 0, sizeof(m_onlineListenerCb));
-	m_onlineListenerCb.onFriendPresence = OnOnlineFriendPresence;
-	m_onlineListenerCb.onInGameDataMessage = OnOnlineInGameDataMessage;
-	m_onlineListenerCb.onPlatformFriendPresence = OnOnlinePlatformFriendPresence;
-	m_onlineListenerCb.onFriendContext = OnOnlineFriendContext;
-	m_onlineListenerCb.userArg = this;
-
-	sce_paf_memset(&m_signedInListenerCb, 0, sizeof(m_signedInListenerCb));
-	m_signedInListenerCb.onMyOnlineStatus = OnSignedInMyOnlineStatus;
-	m_signedInListenerCb.onFriendList = OnSignedInFriendList;
-	m_signedInListenerCb.onBlockList = OnSignedInBlockList;
-	m_signedInListenerCb.onFriendRemoved = OnSignedInFriendRemoved;
-	m_signedInListenerCb.onMyPresence = OnSignedInMyPresence;
-	m_signedInListenerCb.onFriendRequestRemoved = OnSignedInFriendRequestRemoved;
-	m_signedInListenerCb.userArg = this;
-
 	sce_paf_memset(&m_pendingGamePresence, 0, sizeof(m_pendingGamePresence));
 
 	NpImpsUtilAppStatus appStatus;
@@ -282,15 +1157,60 @@ inline __attribute__((always_inline)) NpImpsProcessHsm::NpImpsProcessHsm(SceUID 
 	sce_paf_memcpy(m_titleId, appStatus.titleId, sizeof(m_titleId) - 1);
 	m_titleId[sizeof(m_titleId) - 1] = '\0';
 
+	if (!s_hsmGraphInitialized) {
+		s_hsmGraphInitialized = true;
+
+		/* Configure parent-child state hierarchy */
+		HsmStateProcessRunning::GetInstance()->SetParent(NULL);
+		HsmStateBigAppGame::GetInstance()->SetParent(
+			HsmStateProcessRunning::GetInstance());
+		HsmStateSignedOut::GetInstance()->SetParent(HsmStateBigAppGame::GetInstance());
+		HsmStateSignedIn::GetInstance()->SetParent(HsmStateBigAppGame::GetInstance());
+		HsmStateEnteringOnline::GetInstance()->SetParent(HsmStateSignedIn::GetInstance());
+		HsmStatePseudoSignedIn::GetInstance()->SetParent(HsmStateSignedIn::GetInstance());
+		HsmStateIpcQueueRecovering::GetInstance()->SetParent(
+			HsmStateSignedIn::GetInstance());
+		HsmStateOnline::GetInstance()->SetParent(HsmStateSignedIn::GetInstance());
+		HsmStateNpCommIdSet::GetInstance()->SetParent(HsmStateOnline::GetInstance());
+
+		HsmStateNotBigAppGame::GetInstance()->SetParent(
+			HsmStateProcessRunning::GetInstance());
+		HsmStateSignedOutButNotBigAppGame::GetInstance()->SetParent(
+			HsmStateNotBigAppGame::GetInstance());
+		HsmStateSignedInButNotBigAppGame::GetInstance()->SetParent(
+			HsmStateNotBigAppGame::GetInstance());
+		HsmStateEnteringOnlineButNotBigAppGame::GetInstance()->SetParent(
+			HsmStateSignedInButNotBigAppGame::GetInstance());
+		HsmStatePseudoSignedInButNotBigAppGame::GetInstance()->SetParent(
+			HsmStateSignedInButNotBigAppGame::GetInstance());
+		HsmStateIpcQueueRecoveringButNotBigAppGame::GetInstance()->SetParent(
+			HsmStateSignedInButNotBigAppGame::GetInstance());
+		HsmStateOnlineButNotBigAppGame::GetInstance()->SetParent(
+			HsmStateSignedInButNotBigAppGame::GetInstance());
+
+		HsmChoiceIfGlobalOnline::GetInstance()->AddBranch(
+			HsmChoiceBranchOnlineBigApp::GetInstance());
+		HsmChoiceIfGlobalOnline::GetInstance()->AddBranch(
+			HsmChoiceBranchElseBigApp::GetInstance());
+		HsmChoiceIfGlobalOnlineNotBigApp::GetInstance()->AddBranch(
+			HsmChoiceBranchOnlineNotBigApp::GetInstance());
+		HsmChoiceIfGlobalOnlineNotBigApp::GetInstance()->AddBranch(
+			HsmChoiceBranchElseNotBigApp::GetInstance());
+
+		BuildTransitions();
+	}
+
 	EnterInitialState();
 }
 
+/* 0x8142C3F4 */
 NpImpsProcessHsm::~NpImpsProcessHsm()
 {
-	if (m_onlineListenerId != 0)
-		UnregisterOnlineListener();
-	if (m_signedInListenerId != 0)
-		UnregisterSignedInListener();
+}
+
+inline __attribute__((always_inline)) bool NpImpsProcessHsm::IsEnded() const
+{
+	return m_currentState == HsmStateEnd::GetInstance();
 }
 
 /* 0x812F7BCA */
@@ -308,449 +1228,19 @@ void NpImpsProcessHsm::EnterInitialState()
 
 	if (bigAppGame != 0) {
 		if (globalState == NP_IMPS_SVC_STATE_SIGNED_OUT)
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
+			TransitionTo(HsmStateSignedOut::GetInstance());
 		else
-			TransitionTo(NP_IMPS_HSM_SIGNED_IN);
+			TransitionTo(HsmStateSignedIn::GetInstance());
 	} else {
 		if (globalState == NP_IMPS_SVC_STATE_SIGNED_OUT)
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_OUT);
+			TransitionTo(HsmStateSignedOutButNotBigAppGame::GetInstance());
 		else
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_IN);
+			TransitionTo(HsmStateSignedInButNotBigAppGame::GetInstance());
 	}
 
 	npImpsSvcUnlockServiceState();
 	npImpsSvcUnlockBlockStore();
 	npImpsSvcUnlockFriendStore();
-}
-
-inline __attribute__((always_inline)) NpImpsHsmState NpImpsProcessHsm::GetParentState(NpImpsHsmState state)
-{
-	switch (state) {
-	case NP_IMPS_HSM_SIGNED_OUT:
-	case NP_IMPS_HSM_SIGNED_IN:
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_OUT:
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_IN:
-		return NP_IMPS_HSM_START;
-	case NP_IMPS_HSM_ENTERING_ONLINE:
-	case NP_IMPS_HSM_PSEUDO_SIGNED_IN:
-	case NP_IMPS_HSM_IPC_QUEUE_RECOVERING:
-	case NP_IMPS_HSM_ONLINE:
-		return NP_IMPS_HSM_SIGNED_IN;
-	case NP_IMPS_HSM_NP_COMM_ID_SET:
-		return NP_IMPS_HSM_ONLINE;
-	case NP_IMPS_HSM_NOT_BIG_ENTERING_ONLINE:
-	case NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN:
-	case NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING:
-	case NP_IMPS_HSM_NOT_BIG_ONLINE:
-		return NP_IMPS_HSM_NOT_BIG_SIGNED_IN;
-	default:
-		return NP_IMPS_HSM_START;
-	}
-}
-
-inline __attribute__((always_inline)) bool NpImpsProcessHsm::IsDescendantOrEqual(NpImpsHsmState state, NpImpsHsmState ancestor)
-{
-	NpImpsHsmState cur = state;
-	while (true) {
-		if (cur == ancestor)
-			return true;
-		if (cur == NP_IMPS_HSM_START || cur == NP_IMPS_HSM_END)
-			return false;
-		cur = GetParentState(cur);
-	}
-}
-
-static inline __attribute__((always_inline)) bool isBigAppState(NpImpsHsmState state)
-{
-	return state >= NP_IMPS_HSM_SIGNED_OUT && state <= NP_IMPS_HSM_NP_COMM_ID_SET;
-}
-
-static inline __attribute__((always_inline)) bool isNotBigAppState(NpImpsHsmState state)
-{
-	return state >= NP_IMPS_HSM_NOT_BIG_SIGNED_OUT && state <= NP_IMPS_HSM_NOT_BIG_ONLINE;
-}
-
-static inline __attribute__((always_inline)) bool isRunningState(NpImpsHsmState state)
-{
-	return isBigAppState(state) || isNotBigAppState(state);
-}
-
-inline __attribute__((always_inline)) void NpImpsProcessHsm::OnEnterState(NpImpsHsmState state)
-{
-	switch (state) {
-	case NP_IMPS_HSM_SIGNED_OUT:
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_OUT:
-		SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_OUT);
-		NotifyServiceStateSignedOut();
-		break;
-
-	case NP_IMPS_HSM_SIGNED_IN:
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_IN:
-		SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_IN);
-		NotifyServiceStateSignedIn();
-		RegisterSignedInListener();
-		ResetFriendPresenceToOffline();
-		break;
-
-	case NP_IMPS_HSM_IPC_QUEUE_RECOVERING:
-	case NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING:
-		UnregisterSignedInListener();
-		ClearGameEventQueue();
-		PostQueueRecoveredEvent();
-		break;
-
-	case NP_IMPS_HSM_ONLINE:
-		SetLocalServiceState(NP_IMPS_SVC_STATE_ONLINE);
-		NotifyServiceStateOnline();
-		RegisterOnlineListener();
-		FlushPendingGamePresence();
-		CompletePendingEnterOnlineResult();
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_ONLINE:
-		SetLocalServiceState(NP_IMPS_SVC_STATE_ONLINE);
-		NotifyServiceStateOnline();
-		RegisterOnlineListener();
-		CompletePendingEnterOnlineResult();
-		break;
-
-	case NP_IMPS_HSM_NP_COMM_ID_SET:
-		npImpsSvcPublishMyPresence();
-		break;
-
-	default:
-		break;
-	}
-}
-
-inline __attribute__((always_inline)) void NpImpsProcessHsm::OnExitState(NpImpsHsmState state)
-{
-	switch (state) {
-	case NP_IMPS_HSM_SIGNED_IN:
-		UnregisterSignedInListener();
-		SendEmptyListSnapshots();
-		NotifyPushSignedOut();
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_IN:
-		UnregisterSignedInListener();
-		SendEmptyListSnapshots();
-		break;
-
-	case NP_IMPS_HSM_IPC_QUEUE_RECOVERING:
-		SendEmptyListSnapshots();
-		RegisterSignedInListener();
-		ResetFriendPresenceToOffline();
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING:
-		RegisterSignedInListener();
-		ResetFriendPresenceToOffline();
-		break;
-
-	case NP_IMPS_HSM_ONLINE:
-	case NP_IMPS_HSM_NOT_BIG_ONLINE:
-		DisconnectCoreProcess();
-		SetLocalServiceState(NP_IMPS_SVC_STATE_SIGNED_IN);
-		NotifyServiceStateSignedIn();
-		UnregisterOnlineListener();
-		ResetFriendPresenceToOffline();
-		break;
-
-	case NP_IMPS_HSM_NP_COMM_ID_SET:
-		npImpsSvcRepublishMyPresenceWithoutCommId();
-		break;
-
-	default:
-		break;
-	}
-}
-
-inline __attribute__((always_inline)) void NpImpsProcessHsm::ExitStateHierarchy(NpImpsHsmState cur, NpImpsHsmState commonAncestor)
-{
-	while (cur != commonAncestor && cur != NP_IMPS_HSM_START && cur != NP_IMPS_HSM_END) {
-		OnExitState(cur);
-		cur = GetParentState(cur);
-	}
-}
-
-inline __attribute__((always_inline)) void NpImpsProcessHsm::EnterStateHierarchy(NpImpsHsmState commonAncestor, NpImpsHsmState target)
-{
-	NpImpsHsmState path[6];
-	int depth = 0;
-	NpImpsHsmState cur = target;
-	while (cur != commonAncestor && cur != NP_IMPS_HSM_START && depth < 6) {
-		path[depth++] = cur;
-		cur = GetParentState(cur);
-	}
-	for (int idx = depth - 1; idx >= 0; --idx)
-		OnEnterState(path[idx]);
-}
-
-/* 0x8143A4A8 */
-void NpImpsProcessHsm::TransitionTo(NpImpsHsmState target)
-{
-	NpImpsHsmState prev = m_state;
-	if (prev == target) {
-		OnExitState(prev);
-		OnEnterState(target);
-		return;
-	}
-
-	bool wasBigApp = isBigAppState(prev);
-	bool willBeBigApp = isBigAppState(target);
-	bool wasRunning = isRunningState(prev);
-	bool willBeRunning = isRunningState(target);
-
-	/* Find lowest common ancestor within the same branch */
-	NpImpsHsmState common = NP_IMPS_HSM_START;
-	if ((wasBigApp && willBeBigApp) || (isNotBigAppState(prev) && isNotBigAppState(target))) {
-		NpImpsHsmState anc = prev;
-		while (anc != NP_IMPS_HSM_START) {
-			if (IsDescendantOrEqual(target, anc)) {
-				common = anc;
-				break;
-			}
-			anc = GetParentState(anc);
-		}
-	}
-
-	ExitStateHierarchy(prev, common);
-
-	/* Superstate exits: BigAppGame and ProcessRunning */
-	if (wasBigApp && !willBeBigApp)
-		ClearGameTitle();
-	if (wasRunning && !willBeRunning) {
-		if (IsFriendsApp())
-			npImpsSvcClearPartyPresence();
-	}
-
-	/* Superstate entries: BigAppGame */
-	if (!wasBigApp && willBeBigApp) {
-		SetActiveProcess();
-		EnqueueSetGameTitleJob();
-	}
-
-	EnterStateHierarchy(common, target);
-
-	/* Automatic initial-substate completion transitions */
-	NpImpsHsmState settled = target;
-	if (settled == NP_IMPS_HSM_SIGNED_IN && IsGlobalStateOnline()) {
-		NotifyPushOnline();
-		settled = NP_IMPS_HSM_PSEUDO_SIGNED_IN;
-		OnEnterState(settled);
-	} else if (settled == NP_IMPS_HSM_NOT_BIG_SIGNED_IN && IsGlobalStateOnline()) {
-		settled = NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN;
-		OnEnterState(settled);
-	} else if (settled == NP_IMPS_HSM_ONLINE && IsBigAppGame() && HasActiveCommId()) {
-		settled = NP_IMPS_HSM_NP_COMM_ID_SET;
-		OnEnterState(settled);
-	}
-
-	m_state = settled;
-}
-
-/* 0x8143A6AC */
-void NpImpsProcessHsm::DispatchEvent(int eventId, int errorCode)
-{
-	m_hsmMutex.Lock();
-	m_lastErrorCode = errorCode;
-
-	switch (m_state) {
-	case NP_IMPS_HSM_SIGNED_OUT:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_IN)
-			TransitionTo(NP_IMPS_HSM_SIGNED_IN);
-		else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE)
-			TransitionTo(NP_IMPS_HSM_END);
-		break;
-
-	case NP_IMPS_HSM_SIGNED_IN:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_IPC_QUEUE_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_ENTER_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_ENTERING_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_CORE_ONLINE) {
-			NotifyPushOnline();
-			TransitionTo(NP_IMPS_HSM_PSEUDO_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_ENTERING_ONLINE:
-		if (eventId == NP_IMPS_MP_EVT_ENTER_ONLINE_FAIL ||
-		    eventId == NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ) {
-			CompletePendingEnterOnlineResult();
-			TransitionTo(NP_IMPS_HSM_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_CORE_ONLINE) {
-			CompletePendingEnterOnlineSuccess();
-			NotifyPushOnline();
-			TransitionTo(NP_IMPS_HSM_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_IPC_QUEUE_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_PSEUDO_SIGNED_IN:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_IN) {
-			NotifyPushSignedOut();
-			TransitionTo(NP_IMPS_HSM_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_ENTER_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			NotifyPushAppExitIfOnline();
-			TransitionTo(NP_IMPS_HSM_END);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_IPC_QUEUE_RECOVERING);
-		}
-		break;
-
-	case NP_IMPS_HSM_IPC_QUEUE_RECOVERING:
-		if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			/* Already recovering; ignore duplicate overflow */
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_RECOVERED) {
-			if (IsGlobalStateOnline())
-				TransitionTo(NP_IMPS_HSM_PSEUDO_SIGNED_IN);
-			else
-				TransitionTo(NP_IMPS_HSM_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_ONLINE:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_IN) {
-			NotifyPushSignedOut();
-			TransitionTo(NP_IMPS_HSM_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_IPC_QUEUE_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_SET_COMM_ID) {
-			TransitionTo(NP_IMPS_HSM_NP_COMM_ID_SET);
-		} else if (eventId == NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_PSEUDO_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			NotifyPushAppExitIfOnline();
-			TransitionTo(NP_IMPS_HSM_END);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
-		}
-		break;
-
-	case NP_IMPS_HSM_NP_COMM_ID_SET:
-		if (eventId == NP_IMPS_MP_EVT_CLEAR_COMM_ID) {
-			TransitionTo(NP_IMPS_HSM_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_IN) {
-			NotifyPushSignedOut();
-			TransitionTo(NP_IMPS_HSM_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_IPC_QUEUE_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_PSEUDO_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			NotifyPushAppExitIfOnline();
-			TransitionTo(NP_IMPS_HSM_END);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_SIGNED_OUT);
-		}
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_OUT:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_IN)
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_IN);
-		else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE)
-			TransitionTo(NP_IMPS_HSM_END);
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_SIGNED_IN:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_ENTER_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_ENTERING_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_CORE_ONLINE) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_ENTERING_ONLINE:
-		if (eventId == NP_IMPS_MP_EVT_ENTER_ONLINE_FAIL ||
-		    eventId == NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ) {
-			CompletePendingEnterOnlineResult();
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_CORE_ONLINE) {
-			CompletePendingEnterOnlineSuccess();
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_IN) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_ENTER_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_ONLINE);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING:
-		if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			/* Already recovering */
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_RECOVERED) {
-			if (IsGlobalStateOnline())
-				TransitionTo(NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN);
-			else
-				TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	case NP_IMPS_HSM_NOT_BIG_ONLINE:
-		if (eventId == NP_IMPS_MP_EVT_SIGN_IN) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_IPC_QUEUE_OVERFLOW) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_IPC_RECOVERING);
-		} else if (eventId == NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_PSEUDO_SIGNED_IN);
-		} else if (eventId == NP_IMPS_MP_EVT_SIGN_OUT) {
-			TransitionTo(NP_IMPS_HSM_NOT_BIG_SIGNED_OUT);
-		} else if (eventId == NP_IMPS_MP_EVT_PROCESS_TERMINATE) {
-			TransitionTo(NP_IMPS_HSM_END);
-		}
-		break;
-
-	default:
-		break;
-	}
-
-	m_lastErrorCode = 0;
-	m_hsmMutex.Unlock();
 }
 
 /* 0x812F7590 */
@@ -783,17 +1273,17 @@ void NpImpsProcessHsm::NotifyServiceStateOnline()
 /* 0x812F7A2E */
 void NpImpsProcessHsm::SetLocalServiceState(int serviceState)
 {
-	m_serviceStateMutex.Lock();
-	m_serviceState = serviceState;
-	m_serviceStateMutex.Unlock();
+	m_serviceStateHolder.m_mutex.Lock();
+	m_serviceStateHolder.m_state = serviceState;
+	m_serviceStateHolder.m_mutex.Unlock();
 }
 
 /* 0x812F7A48 */
 int NpImpsProcessHsm::GetServiceState(SceUInt8 rawMode)
 {
-	m_serviceStateMutex.Lock();
-	int state = m_serviceState;
-	m_serviceStateMutex.Unlock();
+	m_serviceStateHolder.m_mutex.Lock();
+	int state = m_serviceStateHolder.m_state;
+	m_serviceStateHolder.m_mutex.Unlock();
 
 	SceUInt32 sdkVersion = 0;
 	vshKernelGetCompiledSdkVersionByPid(m_processId, &sdkVersion);
@@ -840,27 +1330,28 @@ bool NpImpsProcessHsm::IsFriendsApp() const
 /* 0x812F76FE */
 void NpImpsProcessHsm::RegisterOnlineListener()
 {
-	npImpsSvcRegisterListener(&m_onlineListenerCb, &m_onlineListenerId);
+	npImpsSvcRegisterListener(&m_onlineListener.m_callbacks, &m_onlineListener.m_listenerId);
 }
 
 /* 0x812F7710 */
 void NpImpsProcessHsm::UnregisterOnlineListener()
 {
-	npImpsSvcUnregisterListener(m_onlineListenerId);
-	m_onlineListenerId = 0;
+	npImpsSvcUnregisterListener(m_onlineListener.m_listenerId);
+	m_onlineListener.m_listenerId = 0;
 }
 
 /* 0x812F787C */
 void NpImpsProcessHsm::RegisterSignedInListener()
 {
-	npImpsSvcRegisterListener(&m_signedInListenerCb, &m_signedInListenerId);
+	npImpsSvcRegisterListener(&m_signedInListener.m_callbacks,
+				  &m_signedInListener.m_listenerId);
 }
 
 /* 0x812F788E */
 void NpImpsProcessHsm::UnregisterSignedInListener()
 {
-	npImpsSvcUnregisterListener(m_signedInListenerId);
-	m_signedInListenerId = 0;
+	npImpsSvcUnregisterListener(m_signedInListener.m_listenerId);
+	m_signedInListener.m_listenerId = 0;
 }
 
 /* 0x812F7724 */
@@ -1035,7 +1526,7 @@ void NpImpsProcessHsm::NotifyPushSignedOut()
 /* 0x812F6CE4 */
 void NpImpsProcessHsm::OnSignedInMyOnlineStatus(int status, void *userArg)
 {
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsSignedInListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder != NULL)
 		gameHolder->SendMyOnlineStatusToProcess(self->m_processId, status);
@@ -1045,7 +1536,7 @@ void NpImpsProcessHsm::OnSignedInMyOnlineStatus(int status, void *userArg)
 void NpImpsProcessHsm::OnSignedInMyPresence(int eventType, const NpImpsSvcPresenceSnapshot *curSnap,
 					    const NpImpsSvcPresenceSnapshot *prevSnap, void *userArg)
 {
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsSignedInListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1072,7 +1563,7 @@ void NpImpsProcessHsm::OnSignedInFriendList(int eventType, const SceNpId *npIds,
 					    void *userArg)
 {
 	(void)npIds;
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsSignedInListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL || handles == NULL)
 		return;
@@ -1118,7 +1609,7 @@ void NpImpsProcessHsm::OnSignedInFriendList(int eventType, const SceNpId *npIds,
 /* 0x812F6F32 */
 void NpImpsProcessHsm::OnSignedInFriendRemoved(const SceNpId *npIds, SceSize count, void *userArg)
 {
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsSignedInListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1130,7 +1621,7 @@ void NpImpsProcessHsm::OnSignedInFriendRemoved(const SceNpId *npIds, SceSize cou
 void NpImpsProcessHsm::OnSignedInFriendRequestRemoved(const SceNpId *npIds, SceSize count,
 						      void *userArg)
 {
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsSignedInListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1142,7 +1633,7 @@ void NpImpsProcessHsm::OnSignedInFriendRequestRemoved(const SceNpId *npIds, SceS
 void NpImpsProcessHsm::OnSignedInBlockList(int eventType, const SceNpId *npIds, SceSize count,
 					   void *userArg)
 {
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsSignedInListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1167,7 +1658,7 @@ void NpImpsProcessHsm::OnOnlineFriendContext(int eventType, NpImpsCacheFriendPtr
 	(void)eventType;
 	(void)handle;
 	(void)extra;
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsOnlineListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder != NULL)
 		gameHolder->SendFriendContextToProcess(self->m_processId, contextState, npId);
@@ -1227,7 +1718,7 @@ void NpImpsProcessHsm::OnOnlineFriendPresence(int eventType, NpImpsCacheFriendPt
 					      SceUInt32 diffMask, void *userArg)
 {
 	(void)handle;
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsOnlineListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1286,7 +1777,7 @@ void NpImpsProcessHsm::OnOnlineInGameDataMessage(int eventType, const SceNpId *s
 						 void *userArg)
 {
 	(void)eventType;
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsOnlineListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1332,7 +1823,7 @@ void NpImpsProcessHsm::OnOnlinePlatformFriendPresence(int eventType, NpImpsCache
 {
 	(void)handle;
 	(void)prevSnap;
-	NpImpsProcessHsm *self = static_cast<NpImpsProcessHsm *>(userArg);
+	NpImpsProcessHsm *self = static_cast<NpImpsOnlineListener *>(userArg)->m_owner;
 	NpImpsUtilSessionHolder *gameHolder = npImpsUtilGetGameSessionHolder();
 	if (gameHolder == NULL)
 		return;
@@ -1354,52 +1845,23 @@ void NpImpsProcessHsm::OnOnlinePlatformFriendPresence(int eventType, NpImpsCache
 inline __attribute__((always_inline)) NpImpsUtilMpState::NpImpsUtilMpState()
 	: paf::thread::Thread(120, 12288, "SceNpImpsUtilMPState", NULL),
 	  m_mapMutex("SceNpImpsUtilMPStateMtx", 0),
-	  m_processes(NULL),
-	  m_connectErrors(NULL),
 	  m_condMutex("SceNpImpsUtilMPStateCMtx", 0),
 	  m_cond(m_condMutex, "SceNpImpsUtilMPStateCMtx", 0),
-	  m_queueMutex("SceNpImpsUtilMPStateQMtx", 0),
-	  m_queueHead(NULL),
-	  m_queueTail(NULL),
-	  m_queueCount(0)
+	  m_queueMutex("SceNpImpsUtilMPStateQMtx", 0)
 {
 }
 
 NpImpsUtilMpState::~NpImpsUtilMpState()
 {
-	m_mapMutex.Lock();
-	while (m_processes != NULL) {
-		ProcessNode *next = m_processes->next;
-		m_processes->hsm->~NpImpsProcessHsm();
-		npImpsUtilFree(m_processes->hsm);
-		npImpsUtilFree(m_processes);
-		m_processes = next;
-	}
-	while (m_connectErrors != NULL) {
-		ConnectErrorNode *next = m_connectErrors->next;
-		npImpsUtilFree(m_connectErrors);
-		m_connectErrors = next;
-	}
-	m_mapMutex.Unlock();
-
-	m_queueMutex.Lock();
-	while (m_queueHead != NULL) {
-		EventNode *next = m_queueHead->next;
-		npImpsUtilFree(m_queueHead);
-		m_queueHead = next;
-	}
-	m_queueTail = NULL;
-	m_queueCount = 0;
-	m_queueMutex.Unlock();
 }
 
 inline __attribute__((always_inline)) NpImpsProcessHsm *NpImpsUtilMpState::FindProcessLocked(SceUID processId)
 {
-	for (ProcessNode *cur = m_processes; cur != NULL; cur = cur->next) {
-		if (cur->processId == processId)
-			return cur->hsm;
-	}
-	return NULL;
+	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc>::iterator it =
+		m_processes.find(processId);
+	if (it == m_processes.end())
+		return NULL;
+	return it->second;
 }
 
 /* 0x812F4D94 */
@@ -1413,18 +1875,7 @@ int NpImpsUtilMpState::OnProcessCreated(SceUID processId, int appId)
 		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
 	}
 	NpImpsProcessHsm *hsm = new (hsmMem) NpImpsProcessHsm(processId, appId, this);
-
-	ProcessNode *node = static_cast<ProcessNode *>(npImpsUtilMalloc(sizeof(ProcessNode)));
-	if (node == NULL) {
-		hsm->~NpImpsProcessHsm();
-		npImpsUtilFree(hsm);
-		m_mapMutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
-	}
-	node->processId = processId;
-	node->hsm = hsm;
-	node->next = m_processes;
-	m_processes = node;
+	m_processes.insert(paf::pair<SceUID, NpImpsProcessHsm *>(processId, hsm));
 
 	m_mapMutex.Unlock();
 	return 0;
@@ -1434,18 +1885,15 @@ int NpImpsUtilMpState::OnProcessCreated(SceUID processId, int appId)
 int NpImpsUtilMpState::RemoveProcess(SceUID processId)
 {
 	m_mapMutex.Lock();
-	ProcessNode **link = &m_processes;
-	while (*link != NULL) {
-		if ((*link)->processId == processId) {
-			ProcessNode *victim = *link;
-			*link = victim->next;
-			victim->hsm->~NpImpsProcessHsm();
-			npImpsUtilFree(victim->hsm);
-			npImpsUtilFree(victim);
-			m_mapMutex.Unlock();
-			return 0;
-		}
-		link = &(*link)->next;
+	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc>::iterator it =
+		m_processes.find(processId);
+	if (it != m_processes.end()) {
+		NpImpsProcessHsm *hsm = it->second;
+		m_processes.erase(it);
+		hsm->~NpImpsProcessHsm();
+		npImpsUtilFree(hsm);
+		m_mapMutex.Unlock();
+		return 0;
 	}
 	m_mapMutex.Unlock();
 	return NP_IMPS_UTIL_ERROR_INTERNAL;
@@ -1455,36 +1903,24 @@ int NpImpsUtilMpState::RemoveProcess(SceUID processId)
 int NpImpsUtilMpState::PostEvent(int eventId, SceUID processId, int errorCode)
 {
 	m_queueMutex.Lock();
-	EventNode *node = static_cast<EventNode *>(npImpsUtilMalloc(sizeof(EventNode)));
-	if (node == NULL) {
-		m_queueMutex.Unlock();
-		return NP_IMPS_UTIL_ERROR_OUT_OF_MEMORY;
-	}
-	node->item.eventId = eventId;
-	node->item.processId = processId;
-	node->item.errorCode = errorCode;
-	node->next = NULL;
-
-	if (m_queueTail != NULL)
-		m_queueTail->next = node;
-	else
-		m_queueHead = node;
-	m_queueTail = node;
-	++m_queueCount;
-
+	EventItem item;
+	item.eventId = eventId;
+	item.processId = processId;
+	item.errorCode = errorCode;
+	m_eventQueue.push_back(item);
 	m_cond.Notify();
 	m_queueMutex.Unlock();
 	return 0;
 }
 
 /* 0x812F4F84 */
-int NpImpsUtilMpState::PostProcessEvent(int eventId, SceUID processId)
+__attribute__((noinline)) int NpImpsUtilMpState::PostProcessEvent(int eventId, SceUID processId)
 {
 	return PostEvent(eventId, processId, 0);
 }
 
 /* 0x812F4FB4 */
-inline __attribute__((always_inline)) int NpImpsUtilMpState::PostProcessErrorEvent(int eventId, SceUID processId, int errorCode)
+__attribute__((noinline)) int NpImpsUtilMpState::PostProcessErrorEvent(int eventId, SceUID processId, int errorCode)
 {
 	return PostEvent(eventId, processId, errorCode);
 }
@@ -1499,20 +1935,15 @@ int NpImpsUtilMpState::PostGlobalEvent(int eventId, int errorCode)
 bool NpImpsUtilMpState::PopEvent(EventItem *outItem, SceUInt32 *outRemaining)
 {
 	m_queueMutex.Lock();
-	if (m_queueHead == NULL) {
+	if (m_eventQueue.empty()) {
 		*outRemaining = 0;
 		m_queueMutex.Unlock();
 		return false;
 	}
 
-	EventNode *node = m_queueHead;
-	m_queueHead = node->next;
-	if (m_queueHead == NULL)
-		m_queueTail = NULL;
-	--m_queueCount;
-	*outItem = node->item;
-	*outRemaining = m_queueCount;
-	npImpsUtilFree(node);
+	*outItem = m_eventQueue.front();
+	m_eventQueue.pop_front();
+	*outRemaining = static_cast<SceUInt32>(m_eventQueue.size());
 	m_queueMutex.Unlock();
 	return true;
 }
@@ -1599,7 +2030,7 @@ int NpImpsUtilMpState::ClearPendingGamePresence(SceUID processId)
 }
 
 /* 0x812F52FA */
-int NpImpsUtilMpState::SetConnectError(SceUID processId, int errorCode)
+__attribute__((noinline)) int NpImpsUtilMpState::SetConnectError(SceUID processId, int errorCode)
 {
 	m_mapMutex.Lock();
 	NpImpsProcessHsm *hsm = FindProcessLocked(processId);
@@ -1609,25 +2040,7 @@ int NpImpsUtilMpState::SetConnectError(SceUID processId, int errorCode)
 			if (state == NP_IMPS_SVC_STATE_ONLINE) {
 				completeEnterOnlineAsync(processId, errorCode);
 			} else {
-				bool updated = false;
-				for (ConnectErrorNode *cur = m_connectErrors; cur != NULL;
-				     cur = cur->next) {
-					if (cur->processId == processId) {
-						cur->errorCode = errorCode;
-						updated = true;
-						break;
-					}
-				}
-				if (!updated) {
-					ConnectErrorNode *node = static_cast<ConnectErrorNode *>(
-						npImpsUtilMalloc(sizeof(ConnectErrorNode)));
-					if (node != NULL) {
-						node->processId = processId;
-						node->errorCode = errorCode;
-						node->next = m_connectErrors;
-						m_connectErrors = node;
-					}
-				}
+				m_connectErrors.insert(paf::pair<SceUID, int>(processId, errorCode));
 			}
 		}
 		UnlockProcess(processId);
@@ -1640,40 +2053,38 @@ int NpImpsUtilMpState::SetConnectError(SceUID processId, int errorCode)
 int NpImpsUtilMpState::TakeConnectError(SceUID processId, int *outErrorCode)
 {
 	m_mapMutex.Lock();
-	ConnectErrorNode **link = &m_connectErrors;
-	while (*link != NULL) {
-		if ((*link)->processId == processId) {
-			ConnectErrorNode *victim = *link;
-			*link = victim->next;
-			*outErrorCode = victim->errorCode;
-			npImpsUtilFree(victim);
-			m_mapMutex.Unlock();
-			return 0;
-		}
-		link = &(*link)->next;
+	NpImpsMap<SceUID, int, NpImpsUtilAlloc>::iterator it =
+		m_connectErrors.find(processId);
+	if (it != m_connectErrors.end()) {
+		*outErrorCode = it->second;
+		m_connectErrors.erase(it);
+		m_mapMutex.Unlock();
+		return 0;
 	}
 	m_mapMutex.Unlock();
 	return NP_IMPS_UTIL_ERROR_INTERNAL;
 }
 
 /* 0x812F54BC */
-int NpImpsUtilMpState::DispatchBroadcastEvent(int eventId, int errorCode)
+__attribute__((noinline)) int NpImpsUtilMpState::DispatchBroadcastEvent(int eventId, int errorCode)
 {
 	m_mapMutex.Lock();
-	ProcessNode *cur = m_processes;
-	while (cur != NULL) {
-		ProcessNode *next = cur->next;
-		cur->hsm->DispatchEvent(eventId, errorCode);
-		if (cur->hsm->IsEnded())
-			RemoveProcess(cur->processId);
-		cur = next;
+	NpImpsMap<SceUID, NpImpsProcessHsm *, NpImpsUtilAlloc>::iterator it =
+		m_processes.begin();
+	while (it != m_processes.end()) {
+		SceUID pid = it->first;
+		NpImpsProcessHsm *hsm = it->second;
+		++it;
+		hsm->DispatchEvent(eventId, errorCode);
+		if (hsm->IsEnded())
+			RemoveProcess(pid);
 	}
 	m_mapMutex.Unlock();
 	return 0;
 }
 
 /* 0x812F561C */
-int NpImpsUtilMpState::DispatchProcessEvent(int eventId, SceUID processId, int errorCode)
+__attribute__((noinline)) int NpImpsUtilMpState::DispatchProcessEvent(int eventId, SceUID processId, int errorCode)
 {
 	m_mapMutex.Lock();
 	NpImpsProcessHsm *hsm = FindProcessLocked(processId);
@@ -1856,7 +2267,7 @@ static int replayFriendPresencesOffline(NpImpsUtilSessionHolder *holder, IPMI::S
 }
 
 /* 0x8143D184 */
-static inline __attribute__((always_inline)) int replayFriendPresencesOnline(NpImpsUtilSessionHolder *holder, IPMI::Session *session,
+static __attribute__((noinline)) int replayFriendPresencesOnline(NpImpsUtilSessionHolder *holder, IPMI::Session *session,
 				       NpImpsCacheFriendPtr **handles, SceUInt32 count)
 {
 	int ret = 0;
@@ -1908,8 +2319,8 @@ static inline __attribute__((always_inline)) int replayFriendPresencesOnline(NpI
 }
 
 /* 0x812F7E1C / 0x8143D6E4 */
-static int replayInitialFriendSnapshot(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
-				       SceUInt8 checkProcessState)
+static __attribute__((noinline)) int replayInitialFriendSnapshot(IPMI::Session *session, NpImpsUtilSessionHolder *holder,
+								 SceUInt8 checkProcessState)
 {
 	int globalState = 0;
 	int ret = npImpsSvcGetServiceState(&globalState);
@@ -2484,7 +2895,7 @@ void npImpsUtilHandleSessionClosedCleanup(SceUID processId)
 }
 
 /* 0x812F63B6 */
-static inline __attribute__((always_inline)) int completeEnterOnlineAsync(SceUID processId, int errorCode)
+static __attribute__((noinline)) int completeEnterOnlineAsync(SceUID processId, int errorCode)
 {
 	NpImpsUtilAsyncRelayMgr *relayMgr = NpImpsUtilAsyncRelayMgr::GetInstance();
 	if (relayMgr == NULL)
@@ -2581,7 +2992,7 @@ void npImpsUtilHandleEnterOnlineAsync(IPMI::Session *session, SceUInt32 requestI
 }
 
 /* 0x812F646C & 0x812F649C */
-static int leaveOnlineForProcess(SceUID processId)
+static __attribute__((noinline)) int leaveOnlineForProcess(SceUID processId)
 {
 	int ret = 0;
 	int postRet = s_mpStateThread->PostEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ, processId, 0);
@@ -2595,7 +3006,15 @@ static int leaveOnlineForProcess(SceUID processId)
 
 int npImpsUtilHandleLeaveOnline(IPMI::Session *session)
 {
-	return leaveOnlineForProcess(session->getProcessId());
+	SceUID processId = session->getProcessId();
+	int ret = 0;
+	int postRet = s_mpStateThread->PostEvent(NP_IMPS_MP_EVT_LEAVE_ONLINE_REQ, processId, 0);
+	if (postRet < 0)
+		ret = postRet;
+	int discRet = npImpsCoreDisconnectProcess(processId);
+	if (discRet < 0 && ret == 0)
+		ret = discRet;
+	return ret;
 }
 
 /* 0x812F6628 */

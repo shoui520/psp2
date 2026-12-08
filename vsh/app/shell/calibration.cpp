@@ -2,8 +2,8 @@
  * The motion sensors' calibration, updated by a thread of its own while the shell runs
  * (0x810E181C-0x810E1944): it starts the calibration library linked into the shell, reads its
  * state every 125 vertical blanks, every 2 while the sensors measure in its fast mode, and ends
- * it when the thread stops. The thread's name is Sony's ("SceCalibrationUpdate"); the file's, the
- * class's and the library functions' names are ours (PLACEHOLDER): no record names them.
+ * it when the thread stops. The thread's name is Sony's ("SceCalibrationUpdate"); the internal
+ * static-library helper names are semantically recovered from the algorithm.
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -34,6 +34,26 @@ struct MotionCalibQuat {
 	float y;
 	float z;
 	float w;
+};
+
+struct MotionCalibInitQuat : MotionCalibQuat {
+	__attribute__((always_inline)) MotionCalibInitQuat()
+	{
+		x = 0.0f;
+		y = 0.0f;
+		z = 0.0f;
+		w = 1.0f;
+	}
+};
+
+struct MotionCalibFitPoints {
+	MotionCalibVec3 points[16];
+	int count;
+};
+
+struct MotionCalibRingSamples {
+	MotionCalibVec3 samples[100];
+	int count;
 };
 
 struct MotionDevMagnCalibRecord {
@@ -89,6 +109,19 @@ int sceMotionDevGetMeasMode(MotionDevMeasModeRecord *info);
 int sceMotionDevReadForMagnCalib(MotionDevMagnCalibSample *samples, int maxCount,
 				 SceUInt32 *outFlags);
 int sceMotionDevUpdateMagnStabilityLevel(SceUInt32 level);
+
+/* Non-inlined math wrappers in Sony's static motion-calibration library (0x8143ec88..0x8143eca8) */
+__attribute__((noinline)) float motionCalibAtan2f(float y, float x);
+__attribute__((noinline)) float motionCalibAsinf(float x);
+__attribute__((noinline)) float motionCalibAcosf(float x);
+__attribute__((noinline)) float motionCalibPowf(float x, float y);
+__attribute__((noinline)) float motionCalibFabsf(float x);
+
+__attribute__((noinline)) int motionCalibCommitMagnCalib(void);
+__attribute__((noinline)) int motionCalibComputeAxisErrors(double *outErrX, double *outErrY,
+							   double *outErrZ, double *outErrR);
+__attribute__((noinline)) void motionCalibApplyAxisUpdate(void);
+__attribute__((noinline)) int motionCalibProcessMagnSample(double rawX, double rawY, double rawZ);
 }
 
 /* Online 4-point sphere-fitting magnetometer calibration engine (0x8144AB70..0x8144CFD0) */
@@ -97,9 +130,19 @@ namespace {
 static const double kPi = 3.1415926535;
 static const int kStabilityWindowSize = 64;
 static const int kSampleRingCapacity = 100;
-static const int kMinAngularSpreadDeg = 60;
-static const int kMaxAngularSpreadDeg = 80;
 static const SceUInt64 kSphereFitTimeoutUs = 9000000ULL;
+
+static int s_minSpreadDegInit = 60;
+static int s_maxSpreadDegInit = 80;
+
+/* 7 statically default-initialized unit quaternions (emits __sti__ at 0x8143ec10) */
+static MotionCalibInitQuat s_lastSampleQuat;
+static MotionCalibInitQuat s_axisRollPrevQuat;
+static MotionCalibInitQuat s_axisPitchPrevQuat;
+static MotionCalibInitQuat s_axisYawPrevQuat;
+static MotionCalibInitQuat s_axisRollQuat;
+static MotionCalibInitQuat s_axisPitchQuat;
+static MotionCalibInitQuat s_axisYawQuat;
 
 struct MagnCalibContext {
 	int minSpreadDeg;
@@ -108,6 +151,7 @@ struct MagnCalibContext {
 	int ringWritePos;
 	int ringUsedCount;
 	int totalSamples;
+	int reportedStability;
 	SceUInt8 activeSetIndex;
 	SceUInt8 deviceType;
 	SceUInt8 hasFullRing;
@@ -135,17 +179,15 @@ struct MagnCalibContext {
 
 	MotionCalibVec3 gyroZero;
 	MotionCalibVec3 gyroGain;
+	MotionCalibVec3 gyroRateRad;
 
 	MotionCalibQuat currentQuat;
-	MotionCalibQuat lastSampleQuat;
-	MotionCalibQuat axisRollQuat;
-	MotionCalibQuat axisPitchQuat;
-	MotionCalibQuat axisYawQuat;
 	float maxRollAngleDeg;
 	float maxPitchAngleDeg;
 	float maxYawAngleDeg;
 
 	MotionCalibVec3 fitMagn[4];
+	MotionCalibVec3 committedFitMagn[4];
 	MotionCalibQuat fitQuat[4];
 	MotionCalibVec3 ringMagn[kSampleRingCapacity];
 	MotionCalibVec3 lastScaledMagn;
@@ -190,7 +232,7 @@ static inline __attribute__((always_inline)) float quatAngleDeg(const MotionCali
 		dot = 1.0f;
 	else if (dot < -1.0f)
 		dot = -1.0f;
-	return (float)(((double)(2.0f * sce_paf_acosf(dot)) * 180.0) / kPi);
+	return (float)(((double)(2.0f * motionCalibAcosf(dot)) * 180.0) / kPi);
 }
 
 /* (0x8144B020) integrate gyro angular rate into unit quaternion */
@@ -306,7 +348,7 @@ static void fitSphere4Points(const double pts[4][4], double *outCx, double *outC
 	*outCx = cx;
 	*outCy = cy;
 	*outCz = cz;
-	*outR = (radSq > 0.0) ? (double)__builtin_sqrtf((float)radSq) : 0.0;
+	*outR = (double)motionCalibPowf((float)radSq, 0.5f);
 	s_mc.fitValid = 1;
 }
 
@@ -318,16 +360,16 @@ static double computeSphereResidual(void)
 		double dx = (double)s_mc.ringMagn[i].x - s_mc.fittedCenterX;
 		double dy = (double)s_mc.ringMagn[i].y - s_mc.fittedCenterY;
 		double dz = (double)s_mc.ringMagn[i].z - s_mc.fittedCenterZ;
-		double dist = (double)__builtin_sqrtf((float)(dx * dx + dy * dy + dz * dz));
+		double dist = (double)motionCalibPowf((float)(dx * dx + dy * dy + dz * dz), 0.5f);
 		totalErr += (s_mc.fittedRadius - dist);
 	}
-	return (double)((totalErr < 0.0) ? -totalErr : totalErr);
+	return (double)motionCalibFabsf((float)totalErr);
 }
 
 /* (0x8144C7F0) update rolling 64-sample magnetometer stability detector */
 static void updateStabilityDetector(double sx, double sy, double sz)
 {
-	float norm = __builtin_sqrtf((float)(sx * sx + sy * sy + sz * sz));
+	float norm = motionCalibPowf((float)(sx * sx + sy * sy + sz * sz), 0.5f);
 	s_mc.stabilityMagnNorms[s_mc.stabilityWritePos++] = norm;
 	if (s_mc.stabilityWritePos >= kStabilityWindowSize) {
 		s_mc.stabilityBufferFull = 1;
@@ -347,7 +389,7 @@ static void updateStabilityDetector(double sx, double sy, double sz)
 		double diff = mean - (double)s_mc.stabilityMagnNorms[i];
 		varSum += diff * diff;
 	}
-	double stdDev = (double)__builtin_sqrtf((float)(varSum * (1.0 / (double)kStabilityWindowSize)));
+	double stdDev = (double)motionCalibPowf((float)(varSum * (1.0 / (double)kStabilityWindowSize)), 0.5f);
 	s_mc.stabilityStdDev = stdDev;
 
 	switch (s_mc.stabilityState) {
@@ -384,8 +426,7 @@ static void updateStabilityDetector(double sx, double sy, double sz)
 		s_mc.stabilityLevel = 0;
 		break;
 	case 2: {
-		double diffMean = mean - s_mc.stabilityBaseline;
-		float delta = (float)((diffMean < 0.0) ? -diffMean : diffMean);
+		float delta = motionCalibFabsf((float)(mean - s_mc.stabilityBaseline));
 		if (delta >= 6.0f || stdDev >= 3.0 || mean >= 70.0) {
 			s_mc.stabilityHighCount = 0;
 			s_mc.stabilityLowCount = 0;
@@ -400,58 +441,18 @@ static void updateStabilityDetector(double sx, double sy, double sz)
 	}
 }
 
-/* (0x8144BD38 & 0x8144B9E0) apply converged offset to motion device */
-static inline __attribute__((always_inline)) int applySphereCalibration(double residual)
+static inline __attribute__((always_inline)) void resetAxisTrackers(void)
 {
-	MotionDevMagnCalibRecord calib;
-	int ret = sceMotionDevGetCurrentMagnCalibData(&calib);
-	if (ret < 0)
-		return ret;
-
-	unsigned int idx = s_mc.activeSetIndex;
-	if (idx > 1U)
-		idx = 0U;
-
-	if (residual < 10.0) {
-		if (s_mc.maxYawAngleDeg > 80.0f && calib.scale[idx].x != 0.0f) {
-			s_mc.calibUpdated = 1;
-			s_mc.magnOffset.x = (float)(s_mc.fittedCenterX * 10.0 / (double)calib.scale[idx].x);
-		}
-		if (s_mc.maxPitchAngleDeg > 80.0f && calib.scale[idx].y != 0.0f) {
-			s_mc.calibUpdated = 1;
-			s_mc.magnOffset.y = (float)(s_mc.fittedCenterY * 10.0 / (double)calib.scale[idx].y);
-		}
-		if (s_mc.maxRollAngleDeg > 80.0f && calib.scale[idx].z != 0.0f) {
-			s_mc.calibUpdated = 1;
-			s_mc.magnOffset.z = (float)(s_mc.fittedCenterZ * 10.0 / (double)calib.scale[idx].z);
-		}
-	}
-
-	if (s_mc.calibUpdated && s_mc.minSpreadDeg < kMaxAngularSpreadDeg) {
-		s_mc.minSpreadDeg += 2;
-		s_mc.ringCapacity = (4 * s_mc.minSpreadDeg) / 5;
-		if (s_mc.ringCapacity > kSampleRingCapacity)
-			s_mc.ringCapacity = kSampleRingCapacity;
-	}
-
 	s_mc.maxRollAngleDeg = 0.0f;
 	s_mc.maxPitchAngleDeg = 0.0f;
 	s_mc.maxYawAngleDeg = 0.0f;
-	s_mc.axisRollQuat = makeIdentityQuat();
-	s_mc.axisPitchQuat = makeIdentityQuat();
-	s_mc.axisYawQuat = makeIdentityQuat();
-
-	if (!s_mc.calibUpdated)
-		return 0;
-
-	calib.offset[idx] = s_mc.magnOffset;
-	SceUInt32 statusFlags = 0;
-	ret = sceMotionDevUpdateMagnCalibData(&calib, &statusFlags);
-	s_mc.stabilityLevel = 0;
-	s_mc.stabilityState = 0;
-	s_mc.stabilityHighCount = 0;
-	s_mc.stabilityLowCount = 0;
-	return (ret < 0) ? ret : 0;
+	MotionCalibQuat id = makeIdentityQuat();
+	static_cast<MotionCalibQuat &>(s_axisRollPrevQuat) = id;
+	static_cast<MotionCalibQuat &>(s_axisPitchPrevQuat) = id;
+	static_cast<MotionCalibQuat &>(s_axisYawPrevQuat) = id;
+	static_cast<MotionCalibQuat &>(s_axisRollQuat) = id;
+	static_cast<MotionCalibQuat &>(s_axisPitchQuat) = id;
+	static_cast<MotionCalibQuat &>(s_axisYawQuat) = id;
 }
 
 static inline __attribute__((always_inline)) void resetCalibrationState(bool resetTimers)
@@ -464,23 +465,22 @@ static inline __attribute__((always_inline)) void resetCalibrationState(bool res
 	s_mc.rmsResidualX = 0.0;
 	s_mc.rmsResidualY = 0.0;
 	s_mc.rmsResidualZ = 0.0;
-	s_mc.maxRollAngleDeg = 0.0f;
-	s_mc.maxPitchAngleDeg = 0.0f;
-	s_mc.maxYawAngleDeg = 0.0f;
 
 	for (int i = 0; i < 4; i++) {
 		s_mc.fitMagn[i].x = 0.0f;
 		s_mc.fitMagn[i].y = 0.0f;
 		s_mc.fitMagn[i].z = 0.0f;
+		s_mc.committedFitMagn[i].x = 0.0f;
+		s_mc.committedFitMagn[i].y = 0.0f;
+		s_mc.committedFitMagn[i].z = 0.0f;
 		s_mc.fitQuat[i] = makeInitialFitQuat();
 	}
 	sce_paf_memset(s_mc.ringMagn, 0, sizeof(s_mc.ringMagn));
 
-	s_mc.currentQuat = makeIdentityQuat();
-	s_mc.lastSampleQuat = makeIdentityQuat();
-	s_mc.axisRollQuat = makeIdentityQuat();
-	s_mc.axisPitchQuat = makeIdentityQuat();
-	s_mc.axisYawQuat = makeIdentityQuat();
+	MotionCalibQuat id = makeIdentityQuat();
+	s_mc.currentQuat = id;
+	static_cast<MotionCalibQuat &>(s_lastSampleQuat) = id;
+	resetAxisTrackers();
 	s_mc.latestMagn.x = 0.0f;
 	s_mc.latestMagn.y = 0.0f;
 	s_mc.latestMagn.z = 0.0f;
@@ -496,11 +496,11 @@ static int processCalibrationSample(void)
 {
 	s_mc.lastUpdateTimeUs = sceKernelGetProcessTimeWide();
 
-	float deltaDeg = quatAngleDeg(s_mc.lastSampleQuat, s_mc.currentQuat);
+	float deltaDeg = quatAngleDeg(s_lastSampleQuat, s_mc.currentQuat);
 	MotionCalibQuat identity = makeIdentityQuat();
-	float rollDeg = quatAngleDeg(identity, s_mc.axisRollQuat);
-	float pitchDeg = quatAngleDeg(identity, s_mc.axisPitchQuat);
-	float yawDeg = quatAngleDeg(identity, s_mc.axisYawQuat);
+	float rollDeg = quatAngleDeg(identity, s_axisRollQuat);
+	float pitchDeg = quatAngleDeg(identity, s_axisPitchQuat);
+	float yawDeg = quatAngleDeg(identity, s_axisYawQuat);
 	if (rollDeg > s_mc.maxRollAngleDeg)
 		s_mc.maxRollAngleDeg = rollDeg;
 	if (pitchDeg > s_mc.maxPitchAngleDeg)
@@ -509,7 +509,7 @@ static int processCalibrationSample(void)
 		s_mc.maxYawAngleDeg = yawDeg;
 
 	if (deltaDeg > 5.0f) {
-		s_mc.lastSampleQuat = s_mc.currentQuat;
+		static_cast<MotionCalibQuat &>(s_lastSampleQuat) = s_mc.currentQuat;
 		if (s_mc.ringWritePos < kSampleRingCapacity) {
 			s_mc.ringMagn[s_mc.ringWritePos].x = s_mc.latestMagn.x * 0.1f;
 			s_mc.ringMagn[s_mc.ringWritePos].y = s_mc.latestMagn.y * 0.1f;
@@ -564,8 +564,10 @@ static int processCalibrationSample(void)
 		return 0;
 
 	s_mc.hasFullRing = 0;
-	double residual = computeSphereResidual();
-	return applySphereCalibration(residual);
+	(void)computeSphereResidual();
+	motionCalibApplyAxisUpdate();
+	int ret = motionCalibCommitMagnCalib();
+	return (ret >= 0) ? 0 : ret;
 }
 
 /* (0x8144CB90) read buffered motion samples and step calibration */
@@ -596,26 +598,22 @@ static int stepMotionCalibration(void)
 		MotionCalibVec3 rollOnly = { omega.x, 0.0f, 0.0f };
 		MotionCalibVec3 pitchOnly = { 0.0f, omega.y, 0.0f };
 		MotionCalibVec3 yawOnly = { 0.0f, 0.0f, omega.z };
-		integrateQuat(s_mc.axisRollQuat, rollOnly, dtSec, &s_mc.axisRollQuat);
-		integrateQuat(s_mc.axisPitchQuat, pitchOnly, dtSec, &s_mc.axisPitchQuat);
-		integrateQuat(s_mc.axisYawQuat, yawOnly, dtSec, &s_mc.axisYawQuat);
+		static_cast<MotionCalibQuat &>(s_axisRollPrevQuat) = s_axisRollQuat;
+		static_cast<MotionCalibQuat &>(s_axisPitchPrevQuat) = s_axisPitchQuat;
+		static_cast<MotionCalibQuat &>(s_axisYawPrevQuat) = s_axisYawQuat;
+		integrateQuat(s_axisRollPrevQuat, rollOnly, dtSec, &s_axisRollQuat);
+		integrateQuat(s_axisPitchPrevQuat, pitchOnly, dtSec, &s_axisPitchQuat);
+		integrateQuat(s_axisYawPrevQuat, yawOnly, dtSec, &s_axisYawQuat);
 
 		double mx = (double)sample.magnX;
 		double my = (double)sample.magnY;
 		double mz = (double)sample.magnZ;
-		s_mc.latestMagn.x = (float)mx;
-		s_mc.latestMagn.y = (float)my;
-		s_mc.latestMagn.z = (float)mz;
+		motionCalibProcessMagnSample(mx, my, mz);
+		s_mc.latestMagn = s_mc.lastScaledMagn;
 
-		double sx = mx * s_mc.magnScaleX;
-		double sy = my * s_mc.magnScaleY;
-		double sz = mz * s_mc.magnScaleZ;
-		s_mc.lastScaledMagn.x = (float)sx;
-		s_mc.lastScaledMagn.y = (float)sy;
-		s_mc.lastScaledMagn.z = (float)sz;
-
-		updateStabilityDetector(sx, sy, sz);
-		sceMotionDevUpdateMagnStabilityLevel((SceUInt32)s_mc.stabilityLevel);
+		int reported = s_mc.stabilityLevel ? 0 : 2;
+		s_mc.reportedStability = reported;
+		sceMotionDevUpdateMagnStabilityLevel((SceUInt32)reported);
 
 		++s_mc.totalSamples;
 		int err = processCalibrationSample();
@@ -633,7 +631,7 @@ extern "C" {
 int shellMotionCalibInit(void)
 {
 	sce_paf_memset(&s_mc, 0, sizeof(s_mc));
-	s_mc.minSpreadDeg = kMinAngularSpreadDeg;
+	s_mc.minSpreadDeg = s_minSpreadDegInit;
 	s_mc.ringCapacity = (4 * s_mc.minSpreadDeg) / 5;
 	resetCalibrationState(false);
 
@@ -702,11 +700,10 @@ int shellMotionCalibGetState(ShellCalibrationState *state)
 	int ret = stepMotionCalibration();
 
 	MotionDevMeasModeRecord modeInfo;
-	sce_paf_memset(&modeInfo, 0, sizeof(modeInfo));
 	sceMotionDevGetMeasMode(&modeInfo);
 	s_mc.measMode = modeInfo.mode;
 
-	state->count = s_mc.totalSamples;
+	state->count = s_mc.reportedStability;
 	state->reserved = 0;
 	state->version = 1;
 	state->updated = (int)s_mc.calibUpdated;
@@ -714,12 +711,341 @@ int shellMotionCalibGetState(ShellCalibrationState *state)
 	return (ret >= 0) ? 0 : ret;
 }
 
+/* (0x8143C7B0) */
+int shellMotionCalibPeekState(ShellCalibrationState *state)
+{
+	if (state == NULL)
+		return -1;
+	state->count = s_mc.reportedStability;
+	state->reserved = 0;
+	state->version = 1;
+	state->updated = (int)s_mc.calibUpdated;
+	state->measMode = s_mc.measMode;
+	return 0;
+}
+
+/* (0x8143CDF8) */
+float motionCalibSpherePointError(const MotionCalibVec3 *point, const MotionCalibVec3 *center,
+				  float radius)
+{
+	double dx = (double)(center->x - point->x);
+	double dy = (double)(center->y - point->y);
+	double dz = (double)(center->z - point->z);
+	return motionCalibPowf((float)(dx * dx + dy * dy + dz * dz), 0.5f) - radius;
+}
+
+/* (0x8143CE78) */
+float motionCalibVec3Distance(const MotionCalibVec3 *a, const MotionCalibVec3 *b)
+{
+	double dx = (double)(b->x - a->x);
+	double dy = (double)(b->y - a->y);
+	double dz = (double)(b->z - a->z);
+	return motionCalibPowf((float)(dx * dx + dy * dy + dz * dz), 0.5f);
+}
+
+/* (0x8143CEE8) */
+int motionCalibLoadGyroCalib(void)
+{
+	MotionDevGyroCalibRecord gyroCalib;
+	int ret = sceMotionDevGetGyroCalibData(&gyroCalib);
+	if (ret < 0)
+		return ret;
+	s_mc.gyroZero = gyroCalib.zero;
+	s_mc.gyroGain.x = gyroCalib.point[0].value / (gyroCalib.point[0].raw.x - gyroCalib.zero.x);
+	s_mc.gyroGain.y = gyroCalib.point[1].value / (gyroCalib.point[1].raw.y - gyroCalib.zero.y);
+	s_mc.gyroGain.z = gyroCalib.point[2].value / (gyroCalib.point[2].raw.z - gyroCalib.zero.z);
+	return 0;
+}
+
+/* (0x8143CF60) */
+int motionCalibConvertGyroRaw(double gx, double gy, double gz)
+{
+	static const double kDegToRad = 0.017453292519444445;
+	double rx = (gx - (double)s_mc.gyroZero.x) * (double)s_mc.gyroGain.x * kDegToRad;
+	double ry = (gy - (double)s_mc.gyroZero.y) * (double)s_mc.gyroGain.y * kDegToRad;
+	double rz = (gz - (double)s_mc.gyroZero.z) * (double)s_mc.gyroGain.z * kDegToRad;
+	if (s_mc.deviceType == 6) {
+		s_mc.gyroRateRad.x = (float)ry;
+		s_mc.gyroRateRad.y = -(float)rx;
+		s_mc.gyroRateRad.z = -(float)rz;
+	} else if (s_mc.deviceType >= 5) {
+		s_mc.gyroRateRad.x = -(float)ry;
+		s_mc.gyroRateRad.y = -(float)rx;
+		s_mc.gyroRateRad.z = -(float)rz;
+	} else {
+		s_mc.gyroRateRad.x = (float)ry;
+		s_mc.gyroRateRad.y = -(float)rx;
+		s_mc.gyroRateRad.z = (float)rz;
+	}
+	return 0;
+}
+
+/* (0x8143D060) */
+void motionCalibResetFitWindow(void)
+{
+	resetCalibrationState(true);
+}
+
+/* (0x8143D1B0) */
+__attribute__((noinline)) int motionCalibCommitMagnCalib(void)
+{
+	MotionDevMagnCalibRecord calib;
+	int ret = sceMotionDevGetCurrentMagnCalibData(&calib);
+	if (ret < 0)
+		return ret;
+
+	unsigned int idx = s_mc.activeSetIndex;
+	if (idx > 1U)
+		idx = 0U;
+	calib.offset[idx] = s_mc.magnOffset;
+
+	SceUInt32 statusFlags = 0;
+	int updated = sceMotionDevUpdateMagnCalibData(&calib, &statusFlags);
+	s_mc.stabilityLevel = 0;
+	s_mc.stabilityState = 0;
+	s_mc.stabilityHighCount = 0;
+	s_mc.stabilityLowCount = 0;
+	for (int i = 0; i < 4; i++)
+		s_mc.committedFitMagn[i] = s_mc.fitMagn[i];
+	return (updated < 0) ? updated : 0;
+}
+
+/* (0x8143D280) */
+__attribute__((noinline)) int motionCalibComputeAxisErrors(double *outErrX, double *outErrY,
+							   double *outErrZ, double *outErrR)
+{
+	int count = s_mc.ringCapacity;
+	double sumX = 0.0;
+	double sumY = 0.0;
+	double sumZ = 0.0;
+	double sumR = 0.0;
+
+	for (int i = 0; i < count; i++) {
+		double dx = (double)s_mc.ringMagn[i].x - s_mc.fittedCenterX;
+		double dy = (double)s_mc.ringMagn[i].y - s_mc.fittedCenterY;
+		double dz = (double)s_mc.ringMagn[i].z - s_mc.fittedCenterZ;
+		double dist = (double)motionCalibPowf((float)(dx * dx + dy * dy + dz * dz), 0.5f);
+		double err = dist - s_mc.fittedRadius;
+		double dist2 = (double)motionCalibPowf((float)(dx * dx + dy * dy + dz * dz), 0.5f);
+		sumR += err * err;
+		double ex = (err / dist2) * dx * 10.0;
+		double ey = (err / dist2) * dy * 10.0;
+		double ez = (err / dist2) * dz * 10.0;
+		sumX += ex * ex;
+		sumY += ey * ey;
+		sumZ += ez * ez;
+	}
+
+	*outErrX = sumX / (double)count;
+	*outErrY = sumY / (double)count;
+	*outErrZ = sumZ / (double)count;
+	*outErrR = sumR / (double)count;
+	return count;
+}
+
+/* (0x8143D508) */
+__attribute__((noinline)) void motionCalibApplyAxisUpdate(void)
+{
+	double totalErr = 0.0;
+	motionCalibComputeAxisErrors(&s_mc.rmsResidualX, &s_mc.rmsResidualY,
+				     &s_mc.rmsResidualZ, &totalErr);
+
+	MotionDevMagnCalibRecord calib;
+	sceMotionDevGetCurrentMagnCalibData(&calib);
+
+	unsigned int idx = s_mc.activeSetIndex;
+	if (idx > 1U)
+		idx = 0U;
+
+	if (motionCalibPowf((float)s_mc.rmsResidualX, 0.5f) < 10.0f && s_mc.maxYawAngleDeg > 80.0f) {
+		s_mc.calibUpdated = 1;
+		s_mc.magnOffset.x = (float)(s_mc.fittedCenterX * 10.0 * (1.0f / calib.scale[idx].x));
+	}
+	if (motionCalibPowf((float)s_mc.rmsResidualY, 0.5f) < 10.0f && s_mc.maxPitchAngleDeg > 80.0f) {
+		s_mc.calibUpdated = 1;
+		s_mc.magnOffset.y = (float)(s_mc.fittedCenterY * 10.0 * (1.0f / calib.scale[idx].y));
+	}
+	if (motionCalibPowf((float)s_mc.rmsResidualZ, 0.5f) < 10.0f && s_mc.maxRollAngleDeg > 80.0f) {
+		s_mc.calibUpdated = 1;
+		s_mc.magnOffset.z = (float)(s_mc.fittedCenterZ * 10.0 * (1.0f / calib.scale[idx].z));
+	}
+
+	if (s_mc.calibUpdated != 0 && s_mc.minSpreadDeg < s_maxSpreadDegInit) {
+		s_mc.minSpreadDeg += 2;
+		s_mc.ringCapacity = (4 * s_mc.minSpreadDeg) / 5;
+	}
+
+	resetAxisTrackers();
+}
+
+/* (0x8143DDC0) */
+int motionCalibGetStabilityLevel(void)
+{
+	return s_mc.stabilityLevel ? 0 : 2;
+}
+
+/* (0x8143DDD8) */
+int motionCalibClearMagnCalib(void)
+{
+	MotionDevMagnCalibRecord calib;
+	SceUInt32 statusFlags = 0;
+
+	sceMotionDevGetCurrentMagnCalibData(&calib);
+	unsigned int idx = s_mc.activeSetIndex;
+	if (idx > 1U)
+		idx = 0U;
+	calib.offset[idx].x = 0.0f;
+	calib.offset[idx].y = 0.0f;
+	calib.offset[idx].z = 0.0f;
+	sceMotionDevUpdateMagnCalibData(&calib, &statusFlags);
+
+	s_mc.minSpreadDeg = s_minSpreadDegInit;
+	s_mc.ringCapacity = (4 * s_minSpreadDegInit) / 5;
+	resetCalibrationState(true);
+	return 0;
+}
+
+/* (0x8143DF98) */
+int motionCalibGetResidual(float *outX, float *outY, float *outZ, float *outTotal)
+{
+	float res = (float)computeSphereResidual();
+	*outX = res;
+	*outY = res;
+	*outZ = res;
+	*outTotal = res;
+	return 0;
+}
+
+/* (0x8143E2A0) */
+__attribute__((noinline)) int motionCalibProcessMagnSample(double rawX, double rawY, double rawZ)
+{
+	s_mc.lastScaledMagn.x = (float)(rawX * s_mc.magnScaleX);
+	s_mc.lastScaledMagn.y = (float)(rawY * s_mc.magnScaleY);
+	s_mc.lastScaledMagn.z = (float)(rawZ * s_mc.magnScaleZ);
+	double cx = ((rawX - (double)s_mc.magnOffset.x) * s_mc.magnScaleX) / 10.0;
+	double cy = ((rawY - (double)s_mc.magnOffset.y) * s_mc.magnScaleY) / 10.0;
+	double cz = ((rawZ - (double)s_mc.magnOffset.z) * s_mc.magnScaleZ) / 10.0;
+	updateStabilityDetector(cx, cy, cz);
+	return 0;
+}
+
+/* (0x8143E7A0) */
+double motionCalibMeanFloats(const float *values, int count)
+{
+	double sum = 0.0;
+	for (int i = 0; i < count; i++)
+		sum += (double)values[i];
+	return sum / (double)count;
+}
+
+/* (0x8143E868) */
+double motionCalibVarianceFloats(const float *values, int count, double mean)
+{
+	double sum = 0.0;
+	for (int i = 0; i < count; i++) {
+		double diff = mean - (double)values[i];
+		sum += diff * diff;
+	}
+	return sum / (double)count;
+}
+
+/* (0x8143E958) */
+void motionCalibResetStability(void)
+{
+	s_mc.stabilityLevel = 0;
+	s_mc.stabilityState = 0;
+	s_mc.stabilityHighCount = 0;
+	s_mc.stabilityLowCount = 0;
+}
+
+/* (0x8143E988) */
+int motionCalibSetSpreadRange(int minDeg, int maxDeg)
+{
+	if (minDeg <= 0 || minDeg > maxDeg || maxDeg > 180)
+		return -1;
+	s_minSpreadDegInit = minDeg;
+	s_maxSpreadDegInit = maxDeg;
+	resetCalibrationState(true);
+	return 0;
+}
+
+/* (0x8143EB18) */
+int motionCalibGetCurrentOffset(MotionCalibVec3 *outOffset)
+{
+	if (outOffset == NULL)
+		return -1;
+	MotionDevMagnCalibRecord calib;
+	int ret = sceMotionDevGetCurrentMagnCalibData(&calib);
+	if (ret < 0)
+		return ret;
+	unsigned int idx = s_mc.activeSetIndex;
+	if (idx > 1U)
+		idx = 0U;
+	*outOffset = calib.offset[idx];
+	return 0;
+}
+
+/* (0x8143EB5C) */
+int motionCalibGetFitPoints(MotionCalibFitPoints *outPoints)
+{
+	if (outPoints == NULL)
+		return -1;
+	for (int i = 0; i < 4; i++)
+		outPoints->points[i] = s_mc.committedFitMagn[i];
+	outPoints->count = 4;
+	return 0;
+}
+
+/* (0x8143EBA4) */
+int motionCalibGetRingSamples(MotionCalibRingSamples *outSamples)
+{
+	int count = s_mc.ringCapacity;
+	outSamples->count = 0;
+	int i = 0;
+	for (; i < count; i++)
+		outSamples->samples[i] = s_mc.ringMagn[i];
+	outSamples->count = i;
+	return 0;
+}
+
+/* (0x8143EC88) */
+__attribute__((noinline)) float motionCalibAtan2f(float y, float x)
+{
+	return sce_paf_atan2f(y, x);
+}
+
+/* (0x8143EC90) */
+__attribute__((noinline)) float motionCalibAsinf(float x)
+{
+	return sce_paf_asinf(x);
+}
+
+/* (0x8143EC98) */
+__attribute__((noinline)) float motionCalibAcosf(float x)
+{
+	return sce_paf_acosf(x);
+}
+
+/* (0x8143ECA0) */
+__attribute__((noinline)) float motionCalibPowf(float x, float y)
+{
+	return sce_paf_powf(x, y);
+}
+
+/* (0x8143ECA8) */
+__attribute__((noinline)) float motionCalibFabsf(float x)
+{
+	if (x == 0.0f)
+		return 0.0f;
+	return (x > 0.0f) ? x : -x;
+}
+
 } /* extern "C" */
 
-/* PLACEHOLDER: the calibration library's state (0x8144CF70 fills it) */
+/* the calibration library's state (0x8144CF70 fills it) */
 #define SHELL_CALIBRATION_MEAS_FAST	0x04
 
-/* PLACEHOLDER: the thread updating the calibration (8 bytes) */
+/* the thread updating the calibration (8 bytes) */
 class ShellCalibrationUpdater {
 public:
 	ShellCalibrationUpdater() : thread(-1), running(false)

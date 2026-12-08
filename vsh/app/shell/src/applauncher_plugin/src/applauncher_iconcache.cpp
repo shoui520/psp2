@@ -23,7 +23,7 @@ using namespace paf;
 #define APPLAUNCHER_ICON_CACHE_RETRY_COUNT	10
 #define APPLAUNCHER_ICON_CACHE_MAX_SIZE_KB	32
 
-/* PLACEHOLDER: the icon cache (0x815553B0) */
+/* the icon cache (0x815553B0) */
 ApplauncherIconCache *g_applauncherIconCache;
 
 /* (0x810BD248) */

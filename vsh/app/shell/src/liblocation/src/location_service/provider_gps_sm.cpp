@@ -7,8 +7,8 @@
 #include <std/string.h>
 
 extern "C" {
-int _sceGpsGetState(int *outStatus);
-int _sceGpsGetData(GpsLocation *data, GpsSatellites *satellites);
+int sceGpsGetState(int *outStatus);
+int sceGpsGetData(GpsLocation *data, GpsSatellites *satellites);
 }
 
 enum ProviderGpsStateId {
@@ -89,12 +89,17 @@ static inline __attribute__((always_inline)) void notifyIfNotEmu(ProviderGpsCont
 class ProviderGpsEventOpen : public ProviderGpsEvent {
 public:
 	virtual int Dispatch(ProviderGpsState *state, ProviderGpsStateMachine *sm); /* 0x81196CF0 */
+	virtual int OnAlreadyOpen() { return (int)0x80390005u; }
+	virtual int OnBusy() { return (int)0x8039000Bu; }
 };
 
 class ProviderGpsEventStart : public ProviderGpsEvent {
 public:
 	ProviderGpsEventStart(int mode) : m_mode(mode) {}
 	virtual int Dispatch(ProviderGpsState *state, ProviderGpsStateMachine *sm); /* 0x81196D60 */
+	virtual int OnNoDevice() { return (int)0x80390002u; }
+	virtual int OnWaitOpen() { return (int)0x80390004u; }
+	virtual int OnAlreadyStarted() { return (int)0x80390007u; }
 	int m_mode;
 };
 
@@ -140,6 +145,7 @@ class ProviderGpsEventStopResult : public ProviderGpsEvent {
 public:
 	ProviderGpsEventStopResult(int arg) : m_arg(arg) {}
 	virtual int Dispatch(ProviderGpsState *state, ProviderGpsStateMachine *sm); /* 0x81197046 */
+	virtual int OnNotStarted() { return (int)0x80390006u; }
 	int m_arg;
 };
 
@@ -486,7 +492,7 @@ int ProviderGpsEventStatusWaitStart::Dispatch(ProviderGpsState *state, ProviderG
 {
 	(void)state;
 	(void)sm;
-	int ret = _sceGpsGetState(m_out);
+	int ret = sceGpsGetState(m_out);
 	if (ret == 0)
 		*m_out = 2;
 	return ret;
@@ -497,7 +503,7 @@ int ProviderGpsEventStatusReqStart::Dispatch(ProviderGpsState *state, ProviderGp
 {
 	(void)state;
 	(void)sm;
-	int ret = _sceGpsGetState(m_out);
+	int ret = sceGpsGetState(m_out);
 	if (ret == 0)
 		*m_out = 3;
 	return ret;
@@ -508,7 +514,7 @@ int ProviderGpsEventStatusStarted::Dispatch(ProviderGpsState *state, ProviderGps
 {
 	(void)state;
 	(void)sm;
-	int ret = _sceGpsGetState(m_out);
+	int ret = sceGpsGetState(m_out);
 	if (ret == 0)
 		*m_out = 4;
 	return ret;
@@ -519,7 +525,7 @@ int ProviderGpsEventStatusRaw::Dispatch(ProviderGpsState *state, ProviderGpsStat
 {
 	(void)state;
 	(void)sm;
-	return _sceGpsGetState(m_out);
+	return sceGpsGetState(m_out);
 }
 
 /* 0x81197112 */
@@ -627,7 +633,7 @@ int ProviderGpsController::Close()
 /* 0x8119739A */
 int ProviderGpsController::GetData(GpsLocation *data, GpsSatellites *satellites)
 {
-	int ret = _sceGpsGetData(data, satellites);
+	int ret = sceGpsGetData(data, satellites);
 	if (ret == 0) {
 		ret = sceKernelLockLwMutex(&m_sm.m_mutex, 1, NULL);
 		if (ret == 0) {

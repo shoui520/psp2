@@ -10,6 +10,7 @@
 #include <rtc.h>
 #include <libmd5.h>
 #include <std/list>
+#include <std/map>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
@@ -54,7 +55,6 @@ struct FriendCacheFileHeader {
 };
 
 struct CachePruneRecord {
-	SceUInt64 ctimeTick;
 	SceOff fileSize;
 	paf::string filePath;
 };
@@ -177,7 +177,7 @@ int FriendCacheCreator::EnsureUserCacheDirectories(void)
 /* 0x81404082: Scan cache directory and evict oldest files if total exceeds 22.5 MiB */
 int FriendCacheCreator::PruneCacheDirectory(void)
 {
-	paf::list<CachePruneRecord> entriesByTime;
+	paf::map<SceUInt64, CachePruneRecord> entriesByTime;
 	SceInt64 totalBytes = 0;
 
 	SceUID dirFd = sceIoDopen(m_cacheDir.c_str());
@@ -197,31 +197,25 @@ int FriendCacheCreator::PruneCacheDirectory(void)
 		sceRtcGetTick(&dirent.d_stat.st_ctime, &ctimeTick);
 
 		CachePruneRecord record;
-		record.ctimeTick = ctimeTick.tick;
 		record.fileSize = dirent.d_stat.st_size;
 		record.filePath = m_cacheDir + paf::string(dirent.d_name);
 
-		paf::list<CachePruneRecord>::iterator insertPos = entriesByTime.begin();
-		while (insertPos != entriesByTime.end() &&
-		       insertPos->ctimeTick <= record.ctimeTick) {
-			++insertPos;
-		}
-		entriesByTime.insert(insertPos, record);
+		entriesByTime.insert(paf::pair<SceUInt64, CachePruneRecord>(ctimeTick.tick, record));
 		totalBytes += dirent.d_stat.st_size;
 	}
 
 	if (readRet == 0) {
 		SceInt64 removedBytes = 0;
 		if (static_cast<double>(totalBytes) > FRIEND_CACHE_MAX_BYTES_THRESHOLD) {
-			paf::list<CachePruneRecord>::iterator iter = entriesByTime.begin();
+			paf::map<SceUInt64, CachePruneRecord>::iterator iter = entriesByTime.begin();
 			while (iter != entriesByTime.end()) {
-				const char *filePath = iter->filePath.c_str();
+				const char *filePath = iter->second.filePath.c_str();
 				if (filePath != NULL) {
 					m_mutex.Lock();
 					int rmRet = sceIoRemove(filePath);
 					m_mutex.Unlock();
 					if (rmRet >= 0)
-						removedBytes += iter->fileSize;
+						removedBytes += iter->second.fileSize;
 				}
 				++iter;
 				if (static_cast<double>(removedBytes) >

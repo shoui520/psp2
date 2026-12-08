@@ -346,7 +346,7 @@ int RosterXmlDocument::BuildDeleteFriend(const SceNpId *npId, const char *ticket
 }
 
 /* 0x8130A6E0: get_block_list XML body */
-inline __attribute__((always_inline)) int RosterXmlDocument::BuildGetBlockList(SceUInt32 startIndex, SceUInt32 maxCount,
+__attribute__((noinline)) int RosterXmlDocument::BuildGetBlockList(SceUInt32 startIndex, SceUInt32 maxCount,
 					 const char *ticketBase64, SceSize ticketLen,
 					 const char *envName, const char *fwVersion)
 {
@@ -382,7 +382,7 @@ inline __attribute__((always_inline)) int RosterXmlDocument::BuildGetBlockList(S
 }
 
 /* 0x8130A89C: get_friend_list XML body */
-inline __attribute__((always_inline)) int RosterXmlDocument::BuildGetFriendList(int optionFlags, const char *ticketBase64,
+__attribute__((noinline)) int RosterXmlDocument::BuildGetFriendList(int optionFlags, const char *ticketBase64,
 					  SceSize ticketLen, const char *envName,
 					  const char *fwVersion)
 {
@@ -411,7 +411,7 @@ inline __attribute__((always_inline)) int RosterXmlDocument::BuildGetFriendList(
 }
 
 /* 0x8130AA14: request_friend XML body (with optional XML-escaped <message>) */
-inline __attribute__((always_inline)) int RosterXmlDocument::BuildRequestFriend(const SceNpId *npId, const char *comment,
+__attribute__((noinline)) int RosterXmlDocument::BuildRequestFriend(const SceNpId *npId, const char *comment,
 					  const char *ticketBase64, SceSize ticketLen,
 					  const char *envName, const char *fwVersion)
 {
@@ -447,7 +447,7 @@ inline __attribute__((always_inline)) int RosterXmlDocument::BuildRequestFriend(
 }
 
 /* 0x8130ACA8: update_block_list XML body */
-inline __attribute__((always_inline)) int RosterXmlDocument::BuildUpdateBlockList(const NpRosterBlockListEntry *entries, SceSize count,
+__attribute__((noinline)) int RosterXmlDocument::BuildUpdateBlockList(const NpRosterBlockListEntry *entries, SceSize count,
 					    const char *ticketBase64, SceSize ticketLen,
 					    const char *envName, const char *fwVersion)
 {

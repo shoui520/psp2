@@ -317,20 +317,25 @@ typedef struct NpDrmInstallContext {
 } NpDrmInstallContext;
 
 typedef struct NpDrmInstallPerfStats {
-	SceUInt64 itemOpenUs;
-	SceUInt64 decryptUs;
-	SceUInt64 fileCreateUs;
-	SceUInt64 fileWriteUs;
-	SceUInt64 fileCloseUs;
-	SceUInt64 sha256Us;
-	SceUInt64 sha1Us;
-	SceUInt64 bodyStatUs;
-	SceUInt64 totalWriteUs;
-	SceUInt64 headPhaseUs;
-	SceUInt64 contentPhaseUs;
-	SceUInt64 tailPhaseUs;
-	SceUInt64 lastStampUs;
-	SceUInt64 enabled;
+	union {
+		struct {
+			SceUInt64 itemOpenUs;
+			SceUInt64 decryptUs;
+			SceUInt64 fileCreateUs;
+			SceUInt64 fileWriteUs;
+			SceUInt64 fileCloseUs;
+			SceUInt64 sha256Us;
+			SceUInt64 sha1Us;
+			SceUInt64 bodyStatUs;
+			SceUInt64 totalWriteUs;
+			SceUInt64 headPhaseUs;
+			SceUInt64 contentPhaseUs;
+			SceUInt64 tailPhaseUs;
+			SceUInt64 lastStampUs;
+			SceUInt64 enabled;
+		};
+		SceUInt64 counters[14];
+	};
 } NpDrmInstallPerfStats;
 
 typedef struct NpDrmTlvPointers {

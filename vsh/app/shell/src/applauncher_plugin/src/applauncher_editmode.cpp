@@ -12,7 +12,7 @@
 extern "C" void ScePafAutoTestTty_9E10E873(int32_t type, const char *format, ...);
 #endif
 
-/* PLACEHOLDER: the deletions under way (0x815442BC) */
+/* the deletions under way (0x815442BC) */
 static int s_holdCount = 0;
 
 /* (0x815442C0) */

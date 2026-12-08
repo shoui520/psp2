@@ -51,6 +51,13 @@ public:
 		SetCategory(2);
 	}
 	virtual ~TelSmsDbMessageIdEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(new TelSmsDbMessageIdEvent(*this));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_messageId.IsValid(); }
+	virtual void SetEventData(const TelSmsMessageId &messageId) { m_messageId = messageId; }
+	virtual void GetEventData(TelSmsMessageId *outId) const { *outId = m_messageId; }
 
 	const TelSmsMessageId &GetMessageId() const { return m_messageId; }
 
@@ -67,6 +74,13 @@ public:
 		SetCategory(1);
 	}
 	virtual ~TelSmsDbMessageEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(new TelSmsDbMessageEvent(*this));
+	}
+	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_message.IsValid(); }
+	virtual void SetEventData(const TelSmsMessage &message) { m_message = message; }
+	virtual void GetEventData(TelSmsMessage *outMessage) const { *outMessage = m_message; }
 
 	const TelSmsMessage &GetMessage() const { return m_message; }
 
@@ -91,15 +105,16 @@ public:
 	void SetIncomingOnly(bool incomingOnly) { m_incomingOnly = incomingOnly; }
 	bool IsAllMessages() const { return m_allMessages; }
 	void SetAllMessages(bool allMessages) { m_allMessages = allMessages; }
-	const paf::vector<TelSmsAddress> &GetAddresses() const { return m_addresses; }
-	void SetAddresses(const paf::vector<TelSmsAddress> &addresses) { m_addresses = addresses; }
+	bool IsEmpty() const;
+	const paf::vector<TelSmsAddress> &GetAddresses() const { return m_addresses.GetItems(); }
+	void SetAddresses(const paf::vector<TelSmsAddress> &addresses);
 
 private:
 	TelSmsMessageId m_filterId;
 	bool m_outgoingOnly;
 	bool m_incomingOnly;
 	bool m_allMessages;
-	paf::vector<TelSmsAddress> m_addresses;
+	TelObjectList<TelSmsAddress> m_addresses;
 };
 
 /* Migrates legacy telephony SMS database into newly copied template DB (0x813E75C0..0x813E8983) */

@@ -100,8 +100,7 @@ TrophyTrpOwnedAssetStream::~TrophyTrpOwnedAssetStream()
 /* 0x812CC3A4 */
 int TrophyTrpOwnedAssetStream::GetSize(SceOff *outSize)
 {
-	int ret = m_stream.GetSize(outSize);
-	return (ret >= 0) ? 0 : ret;
+	return m_stream.GetSizeChecked(outSize);
 }
 
 int TrophyTrpOwnedAssetStream::Read(TrophyHandle *handle, void *outBuf, SceSize size,
@@ -117,20 +116,31 @@ int TrophyTrpOwnedAssetStream::CloseAndRelease()
 	return ret;
 }
 
+/* 0x812BF140 / 0x812BF14E (TOOL) */
+struct TrophyTrpConfMeta {
+	uint32_t confVersion;
+	TrophySha1Digest sha1;
+
+	TrophyTrpConfMeta() : confVersion(0) { sha1.Clear(); }
+	virtual ~TrophyTrpConfMeta();
+};
+
+__attribute__((noinline)) TrophyTrpConfMeta::~TrophyTrpConfMeta()
+{
+}
+
 /* Result holder for TRP archive extraction (0x812CCFC0, 0x812CD778) */
 struct TrophyTrpExtractResult {
 	TrophyConfHandle *defaultConfHandle;
 	TrophyConfHandle *localizedConfHandle;
 
-	TrophyTrpExtractResult();
+	inline __attribute__((always_inline)) TrophyTrpExtractResult()
+		: defaultConfHandle(NULL), localizedConfHandle(NULL)
+	{
+	}
 	~TrophyTrpExtractResult();
 	int TakeDefaultConf(TrophyConfData **outConf);
 };
-
-TrophyTrpExtractResult::TrophyTrpExtractResult()
-	: defaultConfHandle(NULL), localizedConfHandle(NULL)
-{
-}
 
 /* 0x812CCFC0 */
 TrophyTrpExtractResult::~TrophyTrpExtractResult()
@@ -203,11 +213,15 @@ static int hashTrpEntryBytes(TrophyHandle *handle, TrophyTrpArchive *archive, ui
 	TrophyTrpFileStream entryStream;
 	int ret = archive->OpenEntryStreamByIndex(entryIndex, &entryStream);
 	if (ret >= 0) {
-		TrophyTeeStream teeStream;
-		teeStream.Init(&entryStream, NULL, hashSink);
-		ret = teeStream.DrainAll(handle);
-		if (ret >= 0)
-			*ioTotalBytes += teeStream.GetTotalBytes();
+		SceOff entrySize = 0;
+		ret = entryStream.GetSize(&entrySize);
+		if (ret >= 0) {
+			uint64_t hashedBytes = 0;
+			ret = npTrophyStreamSkipHashed(&entryStream, handle, hashSink, entrySize,
+						       &hashedBytes);
+			if (ret >= 0)
+				*ioTotalBytes += hashedBytes;
+		}
 	}
 	if (entryStream.IsOpen())
 		entryStream.Close();
@@ -410,7 +424,7 @@ int TrophyTrpFileStream::OpenEntry(TrophyTrpArchive *archive, const TrophyTrpEnt
 }
 
 /* 0x812CD8DA */
-int TrophyTrpFileStream::OpenByName(TrophyHandle *handle, TrophyTrpArchive *archive,
+inline __attribute__((always_inline)) int TrophyTrpFileStream::OpenByName(TrophyHandle *handle, TrophyTrpArchive *archive,
 				    const char *name)
 {
 	(void)handle;
@@ -567,7 +581,25 @@ bool TrophyTrpArchive::IsOpen() const
 	return m_file.IsOpen();
 }
 
-/* 0x812CCF18 */
+/* 0x812BE9BA (TOOL): Close archive, failing if not currently open */
+__attribute__((noinline)) int TrophyTrpArchive::CloseChecked()
+{
+	if (!m_file.IsOpen())
+		return NP_TROPHY_ERR_TRP_NOT_OPEN;
+	int ret = m_file.Close();
+	if (ret >= 0) {
+		if (m_entries != NULL) {
+			npTrophyHeapFree(m_entries);
+			m_entries = NULL;
+		}
+		m_openStreamCount = 0;
+		m_sha1Verified = 0;
+		return 0;
+	}
+	return ret;
+}
+
+/* 0x812CCF18 (CEX) / 0x812BF0BC (TOOL) */
 int TrophyTrpArchive::Close()
 {
 	if (m_openStreamCount != 0)
@@ -905,11 +937,11 @@ int TrophyTrpArchive::OpenEntryStream(const char *name, TrophyTrpFileStream *out
 
 int TrophyTrpArchive::OpenEntryStreamByIndex(uint32_t index, TrophyTrpFileStream *outStream)
 {
-	TrophyTrpEntry entry;
-	int ret = GetEntryByIndex(index, &entry);
+	const TrophyTrpEntry *entryPtr = NULL;
+	int ret = GetEntryPtr(index, &entryPtr);
 	if (ret < 0)
 		return ret;
-	return outStream->OpenEntry(this, &entry);
+	return outStream->OpenEntry(this, entryPtr);
 }
 
 /* =========================================================================
@@ -953,7 +985,7 @@ int TrophyTrpConfSource::Open(TrophyHandle *handle, const TrophyMount *mount,
 
 int TrophyTrpConfSource::Close()
 {
-	return m_archive.Close();
+	return m_archive.CloseChecked();
 }
 
 int TrophyTrpConfSource::IsDevFlagSet(bool *outIsDev) const
@@ -961,7 +993,8 @@ int TrophyTrpConfSource::IsDevFlagSet(bool *outIsDev) const
 	if (!m_archive.IsOpen())
 		return NP_TROPHY_ERR_CONF_SOURCE_NOT_OPEN;
 	if (outIsDev != NULL)
-		*outIsDev = (m_archive.GetHeader().flags & 1u) != 0;
+		return const_cast<TrophyTrpArchive &>(m_archive).EnsureHeaderAndGetDevFlag(
+			NULL, outIsDev);
 	return 0;
 }
 
@@ -1028,6 +1061,8 @@ int TrophyTrpConfSource::OpenOwnedAssetStream(TrophyHandle *handle, const char *
 		return ret;
 	}
 
+	SceOff sizeCheck = 0;
+	stream->GetSize(&sizeCheck);
 	*outStream = stream;
 	return 0;
 }
@@ -1045,14 +1080,19 @@ int TrophyTrpConfSource::ExtractAssets(TrophyHandle *handle, const TrophyExtract
 	if (ret < 0)
 		return ret;
 
+	if (outReport != NULL && options != NULL)
+		outReport->ResetWithCommId(&GetCommId(), options->lang);
+
 	ret = TrophyConfSourceBase::ExtractAssets(handle, options, outMeta, outReport,
 						  outDefaultConf, outLocalizedConf);
 	if (ret < 0)
 		return ret;
 
 	if (outMeta != NULL) {
+		TrophyTrpConfMeta trpMeta;
+		trpMeta.sha1 = m_archive.GetHeader().sha1;
 		outMeta->sourceType = 1u;
-		outMeta->sha1 = m_archive.GetHeader().sha1;
+		outMeta->sha1 = trpMeta.sha1;
 	}
 	return 0;
 }
@@ -1155,7 +1195,12 @@ int TrophyTrpConfSource::ReadHeaderAndConf(TrophyHandle *handle, uint32_t parseO
 
 int TrophyTrpConfSource::ReadDefaultConf(TrophyHandle *handle, TrophyConfData **outConfData)
 {
-	return ReadHeaderAndConf(handle, 0, outConfData);
+	TrophyConfMeta meta;
+	meta.Clear();
+	int ret = m_archive.ReadDefaultConfOrExtract(handle, &GetCommId(), &meta, outConfData);
+	if (ret == NP_TROPHY_ERR_TRP_NOT_OPEN)
+		return ReadHeaderAndConf(handle, 0, outConfData);
+	return ret;
 }
 
 int TrophyTrpConfSource::ReadConfHandle(TrophyHandle *handle, int lang,

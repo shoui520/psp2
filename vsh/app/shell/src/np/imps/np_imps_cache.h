@@ -20,6 +20,7 @@
 #include <memory/heap_allocator.h>
 #include <datetime/datetime.h>
 #include <thread/thread.h>
+#include <libkernel/libkernel.h>
 #include "np_imps_svc.h"
 #include "np_imps_core.h"
 #include "../roster/np_roster.h"
@@ -56,80 +57,67 @@ typedef NpBasicRosterList NpImpsCoreRosterBatch;
 
 /* Dynamic array of ref-counted pointers (friend handles or roster data) */
 template <typename T>
-class NpImpsCacheRefVector {
+class NpImpsCacheRefVector : public NpImpsRefVector<T, NpImpsCacheAlloc> {
 public:
-	NpImpsCacheRefVector() : m_items(NULL), m_count(0), m_capacity(0) {}
-	~NpImpsCacheRefVector() { Clear(); }
-
-	void Clear()
-	{
-		if (m_items != NULL) {
-			for (SceUInt32 pos = m_count; pos > 0; --pos) {
-				if (m_items[pos - 1] != NULL)
-					m_items[pos - 1]->Release();
-			}
-			npImpsCacheFree(m_items);
-			m_items = NULL;
-		}
-		m_count = 0;
-		m_capacity = 0;
-	}
-
-	int PushBack(T *item)
-	{
-		if (m_count >= m_capacity) {
-			SceUInt32 newCap = (m_capacity == 0) ? 8 : (m_capacity * 2);
-			T **grown = reinterpret_cast<T **>(
-				npImpsCacheMalloc(sizeof(T *) * newCap));
-			if (grown == NULL)
-				return NP_IMPS_SVC_ERROR_OUT_OF_MEMORY;
-			for (SceUInt32 pos = 0; pos < m_count; ++pos)
-				grown[pos] = m_items[pos];
-			if (m_items != NULL)
-				npImpsCacheFree(m_items);
-			m_items = grown;
-			m_capacity = newCap;
-		}
-		if (item != NULL)
-			item->AddRef();
-		m_items[m_count++] = item;
-		return 0;
-	}
-
-	SceUInt32 Size() const { return m_count; }
-	T *At(SceUInt32 index) const { return m_items[index]; }
-	T **Data() const { return m_items; }
-
-private:
-	T **m_items;
-	SceUInt32 m_count;
-	SceUInt32 m_capacity;
+	NpImpsCacheRefVector() {}
+	~NpImpsCacheRefVector() {}
 };
 
 /* Case-insensitive SceNpId handle comparator (first 16 bytes of onlineId.data) */
+struct NpImpsCacheNpIdLess {
+	bool operator()(const SceNpId &lhs, const SceNpId &rhs) const
+	{
+		return sceClibStrncasecmp(lhs.handle.data, rhs.handle.data, 16) < 0;
+	}
+};
+
+template<>
+void NpImpsSet<SceNpId, NpImpsCacheAlloc, NpImpsCacheNpIdLess>::erase(const SceNpId &key);
+
 extern int npImpsCacheCompareNpId(const SceNpId *lhs, const SceNpId *rhs);
 
-/* Sorted unique set of SceNpId values (replaces RB-tree set over SceNpId) */
+/* RB-tree set of unique SceNpId values */
 class NpImpsCacheNpIdSet {
 public:
-	NpImpsCacheNpIdSet() : m_items(NULL), m_count(0), m_capacity(0) {}
-	~NpImpsCacheNpIdSet() { Clear(); }
+	typedef NpImpsSet<SceNpId, NpImpsCacheAlloc, NpImpsCacheNpIdLess> SetType;
+	typedef SetType::iterator iterator;
 
-	void Clear();
-	bool Contains(const SceNpId *npId) const;
-	int Insert(const SceNpId *npId);
-	bool Erase(const SceNpId *npId);
+	NpImpsCacheNpIdSet() {}
+	~NpImpsCacheNpIdSet() {}
 
-	SceUInt32 Size() const { return m_count; }
-	const SceNpId *At(SceUInt32 index) const { return &m_items[index]; }
-	const SceNpId *Data() const { return m_items; }
+	void Clear() { m_set.clear(); }
+
+	bool Contains(const SceNpId *npId) const
+	{
+		if (npId == NULL)
+			return false;
+		return m_set.find(*npId) != m_set.end();
+	}
+
+	int Insert(const SceNpId *npId)
+	{
+		if (npId == NULL)
+			return NP_IMPS_SVC_ERROR_INVALID_ARGUMENT;
+		size_t prevCount = m_set.size();
+		m_set.insert(*npId);
+		return (m_set.size() != prevCount) ? 1 : 0;
+	}
+
+	bool Erase(const SceNpId *npId)
+	{
+		if (npId == NULL)
+			return false;
+		size_t prevCount = m_set.size();
+		m_set.erase(*npId);
+		return m_set.size() != prevCount;
+	}
+
+	SceUInt32 Size() const { return static_cast<SceUInt32>(m_set.size()); }
+	iterator Begin() const { return m_set.begin(); }
+	iterator End() const { return m_set.end(); }
 
 private:
-	SceUInt32 LowerBound(const SceNpId *npId) const;
-
-	SceNpId *m_items;
-	SceUInt32 m_count;
-	SceUInt32 m_capacity;
+	SetType m_set;
 };
 
 /* Ref-counted roster metadata for a friend entry (64 bytes, 0x813076DE..0x8130795B) */
@@ -211,21 +199,17 @@ public:
 	virtual int FreeAllocatedString(void *ptr, void (*freeFn)(void *));
 
 private:
-	struct PlatformPresenceSlot {
-		int platform;
-		NpImpsSvcPresenceData *presence;
-	};
+	typedef NpImpsRefPtr<NpImpsSvcPresenceData> PresenceRef;
+	typedef NpImpsMap<int, PresenceRef, NpImpsCacheAlloc> PlatformPresenceMap;
 
-	NpImpsSvcPresenceData *FindPlatformPresenceLocked(int platform) const;
+	NpImpsSvcPresenceData *FindPlatformPresenceLocked(int platform);
 	int SetPlatformPresenceLocked(int platform, NpImpsSvcPresenceData *presence);
 	bool IsHighestEffectiveOnlineStatus(NpImpsSvcPresenceData *candidate, int platform);
 
 	paf::thread::RMutex *m_mutex;
 	SceNpId m_npId;
 	NpImpsCacheRosterData *m_rosterData;
-	PlatformPresenceSlot *m_presences;
-	SceUInt32 m_presenceCount;
-	SceUInt32 m_presenceCapacity;
+	PlatformPresenceMap m_presences;
 	SceUInt8 m_isNew;
 };
 
@@ -238,32 +222,31 @@ public:
 };
 
 /* Bounded FIFO event queue (max 512 items, "SceNpImpsCacheEventQueueMutex", 0x81301B36..0x81301C9F) */
+template<>
+void NpImpsList<NpImpsRefPtr<NpImpsCacheEvent>, NpImpsCacheAlloc>::push_back(
+	const NpImpsRefPtr<NpImpsCacheEvent> &val);
+
 class NpImpsCacheEventQueue {
 public:
+	typedef NpImpsRefPtr<NpImpsCacheEvent> EventRef;
+	typedef NpImpsList<EventRef, NpImpsCacheAlloc> EventList;
+
 	NpImpsCacheEventQueue();
-	~NpImpsCacheEventQueue();
+	virtual ~NpImpsCacheEventQueue() {}
 
 	int Push(NpImpsCacheEvent **event);
 	void DrainAll();
 
 private:
-	struct QueueNode {
-		QueueNode *prev;
-		QueueNode *next;
-		NpImpsCacheEvent *event;
-	};
-
 	SceUInt32 m_maxCapacity;
-	paf::thread::RMutex m_mutex;
-	QueueNode *m_head;
-	QueueNode *m_tail;
-	SceUInt32 m_count;
+	paf::thread::Mutex m_mutex;
+	EventList m_queue;
 };
 
 /* Internal store-to-core notification sink (implemented by NpImpsCacheCoreImpl) */
 class NpImpsCacheStoreSink {
 public:
-	virtual ~NpImpsCacheStoreSink() = 0;
+	virtual ~NpImpsCacheStoreSink() {}
 	virtual int NotifySignInComplete() = 0;
 	virtual int NotifySignOutComplete() = 0;
 	virtual int NotifyNotificationEvent(int notifyCode) = 0;
@@ -289,8 +272,6 @@ public:
 						  int platform) = 0;
 	virtual int NotifyInGameDataMessage(NpImpsSvcInGameDataMessage **msg) = 0;
 };
-
-inline NpImpsCacheStoreSink::~NpImpsCacheStoreSink() {}
 
 /* Concrete friend list cache store (0x81301CA0..0x813043B3) */
 class NpImpsCacheFriendStoreImpl : public NpImpsCacheFriendStore {
@@ -371,6 +352,7 @@ public:
 			  bool *outFirstLoad);
 	int AddOrUpdateList(const NpImpsCacheRefVector<NpImpsCacheRosterData> *items);
 	int RemoveList(const NpImpsCacheNpIdSet *npIds);
+	int RemoveSingle(const SceNpId *npId);
 	int UpdatePresence(const SceNpId *npId, NpImpsSvcPresenceData **newPresence,
 			   int platform);
 	int ResetAllPresenceOffline();
@@ -378,18 +360,15 @@ public:
 	int Clear();
 
 private:
-	struct FriendMapSlot {
-		SceNpId npId;
-		NpImpsCacheFriendEntryImpl *entry;
-	};
+	typedef NpImpsRefPtr<NpImpsCacheFriendEntryImpl> FriendEntryRef;
+	typedef NpImpsMap<SceNpId, FriendEntryRef, NpImpsCacheAlloc, NpImpsCacheNpIdLess> FriendMap;
 
-	SceUInt32 LowerBoundLocked(const SceNpId *npId) const;
 	NpImpsCacheFriendEntryImpl *FindLocked(const SceNpId *npId) const;
 	int InsertLocked(const SceNpId *npId, NpImpsCacheFriendEntryImpl *entry);
 	bool EraseLocked(const SceNpId *npId);
 	int AddEntryLocked(NpImpsCacheRosterData **rosterData,
 			   NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> *outAdded);
-	int UpdateEntryLocked(SceUInt32 slotIndex, NpImpsCacheRosterData **rosterData,
+	int UpdateEntryLocked(NpImpsCacheFriendEntryImpl *existing, NpImpsCacheRosterData **rosterData,
 			      NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> *outUpdated);
 	int ApplyAddedAndUpdated(const NpImpsCacheRefVector<NpImpsCacheRosterData> *fetched,
 				 NpImpsCacheRefVector<NpImpsCacheFriendEntryImpl> *outAdded,
@@ -409,9 +388,7 @@ private:
 
 	NpImpsCacheStoreSink *m_sink;
 	paf::thread::RMutex *m_mutex;
-	FriendMapSlot *m_entries;
-	SceUInt32 m_count;
-	SceUInt32 m_capacity;
+	FriendMap m_entries;
 	SceUInt8 m_loaded;
 };
 

@@ -105,13 +105,6 @@ void TrophyStorageArbiterClient::Detach()
  * (0x812CE3B8..0x812CE827)
  * ========================================================================= */
 
-/* 0x812CE486 / 0x812CE4AC */
-TrophyMountBase::~TrophyMountBase()
-{
-	if (m_mounted != 0 && sceAppMgrUmount(m_mountPoint) >= 0)
-		m_mounted = 0;
-}
-
 /* 0x812CE470 */
 int TrophyMountBase::Unmount()
 {
@@ -121,11 +114,6 @@ int TrophyMountBase::Unmount()
 		return 0;
 	}
 	return ret;
-}
-
-const char *TrophyMountBase::GetMountPoint() const
-{
-	return (m_mounted != 0) ? m_mountPoint : NULL;
 }
 
 /* 0x812CE4D8 */
@@ -258,19 +246,20 @@ int TrophyTitleMount::Unmount()
 	return ret;
 }
 
-TrophyMountGuard::TrophyMountGuard()
-	: m_client(NULL), m_mountPtr(NULL)
-{
-}
-
 /* 0x812CE3B8 */
 TrophyMountGuard::~TrophyMountGuard()
 {
-	if (m_client != NULL && m_mountPtr != NULL && *m_mountPtr != NULL) {
+	if (IsAttached() && m_mountPtr != NULL && *m_mountPtr != NULL) {
 		(*m_mountPtr)->Unmount();
 		m_client = NULL;
 		m_mountPtr = NULL;
 	}
+}
+
+/* 0x812CDB8C (CEX) / 0x812BFD30 (TOOL) */
+bool TrophyMountGuard::IsAttached() const
+{
+	return m_client != NULL;
 }
 
 /* 0x812CE464 */
@@ -279,12 +268,6 @@ const char *TrophyMountGuard::GetPath() const
 	if (m_mountPtr == NULL || *m_mountPtr == NULL)
 		return NULL;
 	return (*m_mountPtr)->GetMountPoint();
-}
-
-void TrophyMountGuard::Attach(TrophyStorageArbiterClient *client, TrophyMountBase **mountPtr)
-{
-	m_client = client;
-	m_mountPtr = mountPtr;
 }
 
 /* =========================================================================
@@ -350,6 +333,7 @@ int TrophyStorageArbiter::Init()
 		m_mounts[i].Clear();
 
 	m_initialized = 1;
+	s_globalArbiter = this;
 	return 0;
 }
 
@@ -568,19 +552,59 @@ inline __attribute__((always_inline)) int TrophyStorageArbiter::LockMountSlot(in
 
 int TrophyStorageArbiter::LockUserRoot(int userId, char *outPath, SceSize outSize)
 {
-	return LockMountSlot(TROPHY_MOUNT_KIND_USER_ROOT, userId, NULL, outPath, outSize);
+	(void)userId;
+	if (m_initialized == 0)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	if (outPath == NULL || outSize == 0)
+		return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+	m_mutex.Lock();
+	int ret = m_userRootMount.Mount();
+	if (ret >= 0) {
+		TrophyMountBase *mountPtr = &m_userRootMount;
+		TrophyMountGuard guard;
+		guard.Attach(NULL, &mountPtr);
+		const char *path = guard.GetPath();
+		if (path != NULL)
+			npTrophyStrlcpy(outPath, path, outSize);
+		guard.Attach(NULL, NULL);
+	}
+	m_mutex.Unlock();
+	return ret;
 }
 
 int TrophyStorageArbiter::LockTitleData(int userId, const TrophyCommId *commId, char *outPath,
 					SceSize outSize)
 {
-	return LockMountSlot(TROPHY_MOUNT_KIND_TITLE_DATA, userId, commId, outPath, outSize);
+	(void)userId;
+	if (m_initialized == 0)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	if (commId == NULL || outPath == NULL || outSize == 0)
+		return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+	m_mutex.Lock();
+	int ret = m_titleDataMount.MountData(commId);
+	if (ret >= 0)
+		npTrophyStrlcpy(outPath, m_titleDataMount.GetMountPoint(), outSize);
+	m_mutex.Unlock();
+	return ret;
 }
 
 int TrophyStorageArbiter::LockTitleBackup(int userId, const TrophyCommId *commId, char *outPath,
 					  SceSize outSize)
 {
-	return LockMountSlot(TROPHY_MOUNT_KIND_TITLE_BACKUP, userId, commId, outPath, outSize);
+	(void)userId;
+	if (m_initialized == 0)
+		return NP_TROPHY_ERR_NOT_INITIALIZED;
+	if (commId == NULL || outPath == NULL || outSize == 0)
+		return NP_TROPHY_ERR_INVALID_ARGUMENT;
+
+	m_mutex.Lock();
+	int ret = m_titleBackupMount.MountBackup(commId);
+	if (ret >= 0)
+		npTrophyStrlcpy(outPath, m_titleBackupMount.GetMountPoint(), outSize);
+	m_mutex.Unlock();
+	return ret;
 }
 
 int TrophyStorageArbiter::UnlockPath(const char *path)
@@ -646,6 +670,14 @@ bool TrophyUserSession::IsWritable() const
 	return (m_accessFlags & TROPHY_ARBITER_MODE_MASK) != TROPHY_ARBITER_MODE_READ_ONLY;
 }
 
+/* 0x812CF27C */
+__attribute__((noinline)) bool TrophyUserSession::CanAutoRepair() const
+{
+	if (m_arbiter != NULL && (m_accessFlags & 0x30000u) == 0x30000u)
+		return (m_accessFlags & 0x1000000u) != 0;
+	return false;
+}
+
 int TrophyUserSession::Open(TrophyHandle *handle, TrophyStorageArbiter *arbiter, int userId,
 			    uint32_t accessFlags)
 {
@@ -658,9 +690,15 @@ int TrophyUserSession::Open(TrophyHandle *handle, TrophyStorageArbiter *arbiter,
 	if (ret < 0)
 		return ret;
 
-	ret = arbiter->AcquireClient(handle, accessFlags, &m_arbiterClient);
-	if (ret < 0)
+	m_arbiterClient = new TrophyStorageArbiterClient(arbiter, accessFlags);
+	if (m_arbiterClient == NULL)
+		return NP_TROPHY_ERR_OUT_OF_MEMORY;
+	ret = m_arbiterClient->Open(handle, accessFlags);
+	if (ret < 0) {
+		delete m_arbiterClient;
+		m_arbiterClient = NULL;
 		return ret;
+	}
 
 	m_arbiter = arbiter;
 	m_userId = userId;
@@ -765,6 +803,8 @@ int TrophyUserSession::EnsureReady(TrophyHandle *handle, int requiredMode)
 			return cancelErr;
 	}
 	if (m_arbiterClient != NULL) {
+		if (handle != NULL)
+			m_arbiterClient->CheckHandle(handle);
 		int preemptErr = m_arbiterClient->CheckPreempted();
 		if (preemptErr < 0)
 			return preemptErr;
@@ -772,29 +812,6 @@ int TrophyUserSession::EnsureReady(TrophyHandle *handle, int requiredMode)
 	if (requiredMode > 1 && !IsWritable())
 		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 	return 0;
-}
-
-inline __attribute__((always_inline)) int TrophyUserSession::PurgeTitle(TrophyHandle *handle, const TrophyCommId *commId)
-{
-	int ret = EnsureReady(handle, 2);
-	if (ret < 0)
-		return ret;
-	if (commId == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
-
-	int userRet = TrophyUserStorage::RemoveDirectory(m_userId, commId);
-	int confRet = TrophyConfStorage::RemoveDirectories(m_userId, commId);
-
-	bool exists = false;
-	if (m_indexStorage->HasTitle(handle, commId, &exists, NULL) >= 0 && exists) {
-		ret = m_indexStorage->RemoveTitle(handle, commId);
-		if (ret < 0)
-			return ret;
-	}
-
-	if (userRet < 0)
-		return userRet;
-	return confRet;
 }
 
 /* 0x812CEBEA */
@@ -837,6 +854,10 @@ int TrophyUserSession::FindOrRecoverTitleRecord(TrophyHandle *handle, const Trop
 			return NP_TROPHY_ERR_USER_SESSION_NOT_OPEN;
 		}
 
+		TrophyTitleStorage titleStorage(this, commId);
+		ret = titleStorage.EnsureNotInstalledOrRemove(handle, commId);
+		if (ret < 0)
+			return ret;
 		TrophyRecoveryController recovery(this);
 		ret = recovery.RecoverTitleIfExists(handle, commId);
 		if (ret < 0)
@@ -1339,16 +1360,26 @@ int TrophySyncController::SyncIncremental(TrophyHandle *handle)
 	sceClibMemset(syncTicks, 0, sizeof(syncTicks));
 	indexStorage->GetSyncTicks(handle, syncTicks);
 
+	TrophyProgress progress;
+	progress.Reset();
+	if (handle != NULL)
+		handle->SetProgress(&progress);
+
 	uint32_t uploaded = 0;
 	ret = UploadDirtyTitles(handle, &uploaded);
 	if (ret >= 0) {
 		SceRtcTick sinceTick;
 		sinceTick.tick = syncTicks[2].tick;
+		PrepareModifiedTitleFetcher(handle, (sinceTick.tick != 0) ? &sinceTick : NULL,
+					    &progress);
 		uint32_t downloaded = 0;
 		ret = DownloadModifiedTitles(handle, &npId,
 					     (sinceTick.tick != 0) ? &sinceTick : NULL,
 					     &downloaded);
 	}
+
+	if (handle != NULL)
+		handle->CompleteProgress();
 
 	SceRtcTick finishTick;
 	finishTick.tick = 0;
@@ -1537,6 +1568,9 @@ int TrophyRecoveryController::ScanAndRebuildUserIndex(TrophyHandle *handle)
 /* 0x812CFDD6 */
 int TrophyRecoveryController::RecoverTitleEntry(TrophyHandle *handle, const TrophyCommId *commId)
 {
+	if (commId == NULL)
+		return ScanAndRebuildUserIndex(handle);
+
 	TrophyTitleRecord record;
 	record.Clear();
 
@@ -1628,23 +1662,4 @@ int TrophyRecoveryController::ScanAndRecoverAllTitles(TrophyHandle *handle)
 	return ret;
 }
 
-int TrophyRecoveryController::RecoverTitleIfExists(TrophyHandle *handle,
-						   const TrophyCommId *commId)
-{
-	if (m_session == NULL || commId == NULL)
-		return NP_TROPHY_ERR_INVALID_ARGUMENT;
 
-	int ret = m_session->EnsureReady(handle, 2);
-	if (ret < 0)
-		return ret;
-
-	bool exists = false;
-	TrophyTitleRecord existingRec;
-	ret = m_session->GetIndexStorage()->HasTitle(handle, commId, &exists, &existingRec);
-	if (ret < 0)
-		return ret;
-	if (!exists)
-		return 0;
-
-	return RecoverSingleTitle(handle, commId, &existingRec);
-}

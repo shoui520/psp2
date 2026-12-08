@@ -12,6 +12,12 @@ namespace telephony {
 namespace {
 
 static TelBbmcSharedData *g_sharedData = NULL;
+static const char *s_unknownStateLabel = "UNKNOWN";
+static const char *s_diagDriverState = s_unknownStateLabel;
+static const char *s_diagSimState = s_unknownStateLabel;
+static const char *s_diagPinState = s_unknownStateLabel;
+static const char *s_diagNetState = s_unknownStateLabel;
+static const char *s_diagPowerState = s_unknownStateLabel;
 
 } /* namespace */
 

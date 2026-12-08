@@ -689,6 +689,15 @@ int netCtlApiUnlinkProcess(SceUID childPid, SceUID parentPid);
 int netCtlApiSetEthRegConfig(const NetCtlRegConfig *entry);
 int netCtlApiGetEthRegConfig(NetCtlRegConfig *entry);
 int netCtlApiGetMacAddress(SceNetEtherAddr *outAddr);
+int netCtlIntAdhocGetInfo(int code, void *outInfo);
+int netCtlIntStartScan(const char **ssids, SceUInt32 count, const NetCtlScanParam *param);
+int netCtlIntGetScanResultByIndex(SceUInt32 index, NetCtlScanInfo *outInfo);
+int netCtlIntGetBcastScanInfoByBssid(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
+				     void *outIe, SceSize *ioIeSize);
+int netCtlIntGetSingleScanInfo(NetCtlScanInfo *outInfo, void *outIe, SceSize *ioIeSize);
+int netCtlIntGetMultiScanInfoByBssid(const SceNetEtherAddr *bssid, NetCtlScanInfo *outInfo,
+				     void *outIe, SceSize *ioIeSize);
+int netCtlIntGetIfStat(int device, SceNetCtlIfStat *outStat);
 static inline __attribute__((always_inline)) int netCtlApiIsAdhocCooldownExpired(void)
 {
 	return netCtlCoreIsAdhocCooldownExpired();

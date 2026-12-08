@@ -19,9 +19,42 @@ int sceBbmcClearEvent(int featureId, int eventMask);
 int sceBbmcResumeSubscriberCallback(int handle);
 int sceBbmcGpsCellGetLocationInfoStart(int handle);
 int sceBbmcGpsCellGetLocationInfoDone(int handle, void *outInfo);
+int _sceGpsOpen(SceUID cbId);
+int _sceGpsClose(void);
+int _sceGpsStart(int mode);
+int _sceGpsStop(void);
+int _sceGpsIoctl(int cmd, void *arg, SceSize size, SceSize *outSize);
+int _sceGpsSelectDevice(SceUInt32 deviceType);
 int _sceGpsResumeCallback(void);
+int _sceGpsGetState(int *outStatus);
+int _sceGpsGetData(GpsLocation *data, GpsSatellites *satellites);
 int _sceGpsGetDeviceInfo(void *outInfo);
 int _sceGpsIsDevice(void);
+
+__attribute__((noinline)) int sceGpsOpen(SceUID cbId) { return _sceGpsOpen(cbId); }
+__attribute__((noinline)) int sceGpsClose(void) { return _sceGpsClose(); }
+__attribute__((noinline)) int sceGpsStart(int mode) { return _sceGpsStart(mode); }
+__attribute__((noinline)) int sceGpsStop(void) { return _sceGpsStop(); }
+__attribute__((noinline)) int sceGpsIoctl(int cmd, void *arg, SceSize size)
+{
+	SceSize outSize = size;
+	return _sceGpsIoctl(cmd, arg, size, &outSize);
+}
+__attribute__((noinline)) int sceGpsSelectDevice(SceUInt32 deviceType)
+{
+	return _sceGpsSelectDevice(deviceType);
+}
+__attribute__((noinline)) int sceGpsResumeCallback(void) { return _sceGpsResumeCallback(); }
+__attribute__((noinline)) int sceGpsGetState(int *outStatus) { return _sceGpsGetState(outStatus); }
+__attribute__((noinline)) int sceGpsGetData(GpsLocation *data, GpsSatellites *satellites)
+{
+	return _sceGpsGetData(data, satellites);
+}
+__attribute__((noinline)) int sceGpsGetDeviceInfo(void *outInfo)
+{
+	return _sceGpsGetDeviceInfo(outInfo);
+}
+__attribute__((noinline)) int sceGpsIsDevice(void) { return _sceGpsIsDevice(); }
 }
 
 struct GpsEmuDeviceInfo;
@@ -281,7 +314,7 @@ int DriverManager::GpsStop()
 		g_locationLogger->SetDopInfo(zeros);
 	}
 	gpsAssistAck();
-	_sceGpsResumeCallback();
+	sceGpsResumeCallback();
 	return ret;
 }
 
@@ -351,7 +384,7 @@ int DriverManager::GpsGetStatus()
 {
 	if (m_emuPower == 1)
 		return gpsEmuGetStatus();
-	return _sceGpsIsDevice();
+	return sceGpsIsDevice();
 }
 
 /* 0x81193A10 */
@@ -359,7 +392,7 @@ int DriverManager::GpsSetParam(int param)
 {
 	if (m_emuPower == 1)
 		return gpsEmuSetParam((GpsEmuDeviceInfo *)param);
-	return _sceGpsGetDeviceInfo((void *)param);
+	return sceGpsGetDeviceInfo((void *)param);
 }
 
 /* 0x81193A28 */

@@ -449,6 +449,18 @@ const SceNpCommunicationId *NpImpsSvcPresenceData::GetCommId() const
 	return &m_commId;
 }
 
+/* 0x812FEA66 */
+SceSize NpImpsSvcPresenceData::GetGameDataSize() const
+{
+	return m_gameDataSize;
+}
+
+/* 0x812FEA9C */
+SceSize NpImpsSvcPresenceData::GetPartyDataSize() const
+{
+	return m_partyDataSize;
+}
+
 /* 0x812FEA6A */
 int NpImpsSvcPresenceData::CopyGameData(void *dst, SceSize maxLen) const
 {
@@ -1141,6 +1153,52 @@ int NpImpsSvcMyPresence::PublishCurrentPresence()
 		ret = npImpsCoreUpdatePresence(&update);
 
 	FreeCoreUpdate(&update);
+	m_mutex.Unlock();
+	return ret;
+}
+
+/* 0x812EF4DA (TOOL) */
+int NpImpsSvcMyPresence::PublishAndNotifyObserver()
+{
+	m_mutex.Lock();
+	NpImpsCorePresenceUpdate update;
+	sce_paf_memset(&update, 0, sizeof(update));
+
+	NpImpsSvcPresenceData *prevPresence = NULL;
+	NpImpsSvcPresenceData *curPresence = NULL;
+
+	int ret = NpImpsSvcPresenceData::Clone(&prevPresence, &m_presence);
+	if (ret >= 0) {
+		ret = BuildCoreUpdate(&update, 0);
+		if (ret >= 0) {
+			ret = NpImpsSvcPresenceData::Clone(&curPresence, &m_presence);
+			if (ret >= 0) {
+				ret = npImpsCoreUpdatePresence(&update);
+				NotifyObserver(curPresence, prevPresence);
+			}
+		}
+	}
+
+	NpImpsCoreTitleNode *titleNode = update.titleList;
+	while (titleNode != NULL) {
+		NpImpsCoreTitleNode *nextTitle = titleNode->next;
+		npImpsSvcFree(titleNode);
+		titleNode = nextTitle;
+	}
+
+	NpImpsCoreDataNode *dataNode = update.dataList;
+	while (dataNode != NULL) {
+		NpImpsCoreDataNode *nextData = dataNode->next;
+		if (dataNode->dataPtr != NULL)
+			npImpsSvcFree(dataNode->dataPtr);
+		npImpsSvcFree(dataNode);
+		dataNode = nextData;
+	}
+
+	if (curPresence != NULL)
+		curPresence->Release();
+	if (prevPresence != NULL)
+		prevPresence->Release();
 	m_mutex.Unlock();
 	return ret;
 }

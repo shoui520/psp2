@@ -31,7 +31,7 @@
 
 using namespace paf;
 
-/* PLACEHOLDER: the livespace_db type of a system application, and the attribute bit of an
+/* the livespace_db type of a system application, and the attribute bit of an
    application the touch emulation leaves alone */
 #define IMPOSE_LSDB_TYPE_SYSTEM		2
 #define IMPOSE_LSDB_TYPE_SYSTEM2	3

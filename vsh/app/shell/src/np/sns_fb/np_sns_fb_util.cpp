@@ -100,7 +100,9 @@ static int npSnsFbReqAttachAuthLib(SceInt32 reqId, NpSnsFbLibRequest *authLibReq
 static int npSnsFbReqDetachAuthLib(SceInt32 reqId);
 static int npSnsFbReqAttachHttp(SceInt32 reqId, SceInt32 httpConnId, SceInt32 httpReqId);
 static int npSnsFbReqDetachHttp(SceInt32 reqId);
-static int npSnsFbReqAbortInternal(SceInt32 reqId, SceInt32 bySystem);
+static __attribute__((noinline)) int npSnsFbReqAbortUser(SceInt32 reqId);
+static __attribute__((noinline)) int npSnsFbReqAbortSystem(SceInt32 reqId);
+static __attribute__((noinline)) int npSnsFbReqAbortInternal(SceInt32 reqId, SceInt32 bySystem);
 static int npSnsFbReqCheckAbort(SceInt32 reqId);
 static int npSnsFbReqOverrideAbortResult(int curResult, SceInt32 reqId);
 
@@ -202,7 +204,7 @@ static inline __attribute__((always_inline)) int npSnsFbComputeMd5Hex(const char
  * ============================================================================ */
 
 /* 0x81338ADC */
-static inline __attribute__((always_inline)) int npSnsFbUtilInitCore(void)
+static __attribute__((noinline)) int npSnsFbUtilInitCore(void)
 {
 	if (s_utilInitialized != 0)
 		return NP_SNS_FB_ERR_ALREADY_INITIALIZED;
@@ -292,13 +294,13 @@ int npSnsFbCreateContext(void)
 /* 0x81338C44 */
 int npSnsFbUtilAbortRequest(SceInt32 reqId)
 {
-	return npSnsFbReqAbortInternal(reqId, 0);
+	return npSnsFbReqAbortUser(reqId);
 }
 
 /* 0x81338C4C */
 int npSnsFbUtilAbortRequestBySystem(SceInt32 reqId)
 {
-	return npSnsFbReqAbortInternal(reqId, 1);
+	return npSnsFbReqAbortSystem(reqId);
 }
 
 /* 0x81338C54 */
@@ -1414,7 +1416,7 @@ static int npSnsFbRegResetShareFlags(void)
 }
 
 /* 0x8133B498 */
-static inline __attribute__((always_inline)) int npSnsFbRegResetAll(void)
+static __attribute__((noinline)) int npSnsFbRegResetAll(void)
 {
 	int ret = npSnsFbRegResetKey("account");
 	if (ret < 0)
@@ -1727,8 +1729,20 @@ static int npSnsFbReqDetachHttp(SceInt32 reqId)
 	return 0;
 }
 
-/* 0x8133BFF2, 0x8133C0EA, 0x8133C0F6 */
-static int npSnsFbReqAbortInternal(SceInt32 reqId, SceInt32 bySystem)
+/* 0x8133C0EA */
+static __attribute__((noinline)) int npSnsFbReqAbortUser(SceInt32 reqId)
+{
+	return npSnsFbReqAbortInternal(reqId, 0);
+}
+
+/* 0x8133C0F6 */
+static __attribute__((noinline)) int npSnsFbReqAbortSystem(SceInt32 reqId)
+{
+	return npSnsFbReqAbortInternal(reqId, 1);
+}
+
+/* 0x8133BFF2 */
+static __attribute__((noinline)) int npSnsFbReqAbortInternal(SceInt32 reqId, SceInt32 bySystem)
 {
 	NpSnsFbUtilReqNode *node = NULL;
 	int ret = npSnsFbReqAcquire(reqId, &node);

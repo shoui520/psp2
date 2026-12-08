@@ -72,8 +72,8 @@ static TelephonyResult telMigrateSmsDatabase(const paf::string &oldDbPath,
 	return res;
 }
 
-/* 0x8124E882 */
-static int telPluginInitInternal(paf::Plugin *plugin)
+/* 0x8124E882 (CEX) / 0x8124232A (TOOL) */
+static __attribute__((noinline)) int telPluginInitInternal(paf::Plugin *plugin)
 {
 	plugin->SetInterface(1, &s_telephonyPluginInterface);
 	TelAttributeManager::Initialize(&s_attributeFactory);
@@ -95,8 +95,8 @@ static int telPluginInitInternal(paf::Plugin *plugin)
 	return 0;
 }
 
-/* 0x8124EA46 */
-static int telPluginStartInternal(void)
+/* 0x8124EA46 (CEX) / 0x812424EE (TOOL) */
+static __attribute__((noinline)) int telPluginStartInternal(void)
 {
 	TelAttributeManager *attrMgr = TelAttributeManager::GetInstance();
 	TelAttributeValue comExistAttr(TEL_ATTR_IS_COM_EXIST);
@@ -119,7 +119,7 @@ static int telPluginStartInternal(void)
 }
 
 /* 0x8124EB48 */
-static int telPluginStopInternal(void)
+static __attribute__((noinline)) int telPluginStopInternal(void)
 {
 	s_logicFactory.StopAndDestroy();
 	s_smsObserver = NULL;

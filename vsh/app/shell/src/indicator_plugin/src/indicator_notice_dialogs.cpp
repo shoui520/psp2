@@ -1,12 +1,30 @@
 /*
  * indicator_notice_dialogs.cpp: the notices' dialogs kept open by their IDs, each forgotten as
  * its widget ends, let go by its ID or all at once as the notices close
- * (0x8116D76A-0x8116DA80). The file's and the names are ours (PLACEHOLDER).
+ * (0x8116D76A-0x8116DA80).
  */
 #define SHELL_SKIP_LSDB_KEYS_INIT
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/map>
+
+namespace paf {
+template<> inline __attribute__((noinline))
+_Tree<_Tmap_traits<SceInt64, int, less<SceInt64> > >::_Tree() : count(0)
+{
+	_Node *node = static_cast<_Node *>(operator new(sizeof(_Node)));
+	if (node == NULL)
+		ScePafStdc_D608246A();
+	head = node;
+	if (node != NULL) {
+		node->parent = node;
+		node->left = node;
+		node->right = node;
+		node->color = 0;
+		node->isnil = 1;
+	}
+}
+}
 #include <thread/thread.h>
 #include <widget/core/widget.h>
 #include <widget/core/handler.h>

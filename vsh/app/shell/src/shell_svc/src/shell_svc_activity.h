@@ -66,7 +66,7 @@ public:
 
 class PostTrophyStatusJob : public ShellSvcActivityJobBase {
 public:
-	PostTrophyStatusJob(int kind, const ShellSvcActivityRecord &rec,
+	__attribute__((noinline)) PostTrophyStatusJob(int kind, const ShellSvcActivityRecord &rec,
 		const paf::string &gameName, const paf::string &trophyName, int grade)
 		: ShellSvcActivityJobBase("PostSystemSoftwareStatusJob", kind, rec),
 		  m_gameName(gameName), m_trophyName(trophyName), m_grade(grade) {}
@@ -80,7 +80,7 @@ public:
 
 class PostStoreStatusJob : public ShellSvcActivityJobBase {
 public:
-	PostStoreStatusJob(int kind, const ShellSvcActivityRecord &rec,
+	__attribute__((noinline)) PostStoreStatusJob(int kind, const ShellSvcActivityRecord &rec,
 		const paf::string &contentId, int isMedia,
 		const paf::string &itemName, const paf::string &subName,
 		int count, int isPreorder, int mediaKind, int isFree)

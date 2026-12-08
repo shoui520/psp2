@@ -412,10 +412,10 @@ extern int SceNpCommonPs4_F50BD96A(int printed);
 extern SceUInt32 SceNpCommonPs4_741F88FE(volatile SceUInt32 *counter);
 
 /* RefCounted */
-extern NpPushRefCounted *SceNpCommonPs4_108738F2(NpPushRefCounted *object);
-extern NpPushRefCounted *SceNpCommonPs4_BA23AD76(NpPushRefCounted *object);
-extern int SceNpCommonPs4_64BAC888(NpPushRefCounted *object);
-extern int SceNpCommonPs4_93C97239(NpPushRefCounted *object);
+extern NpPushRefCounted *SceNpCommonPs4_108738F2(void *object);
+extern NpPushRefCounted *SceNpCommonPs4_BA23AD76(void *object);
+extern int SceNpCommonPs4_64BAC888(void *object);
+extern int SceNpCommonPs4_93C97239(void *object);
 
 /* Mutex */
 extern NpPushMutex *SceNpCommonPs4_4266D870(NpPushMutex *mutex);
@@ -617,6 +617,7 @@ extern int npWebSocketCreate(const NpWebSocketOpenParam *param, void **outHandle
 extern int npWebSocketDestroy(void *wsHandle);
 extern int npWebSocketAddRequestHeader(void *wsHandle, const char *name, SceSize nameLen,
 				       const char *value, SceSize valueLen);
+extern int npWebSocketAbort(void *wsHandle);
 extern int npWebSocketConnect(void *wsHandle, char *respHeaderBuf, SceSize respHeaderBufSize,
 			      SceSize *outRespHeaderSize);
 extern int npWebSocketSendText(void *wsHandle, const char *text, SceSize length);
@@ -701,15 +702,27 @@ private:
 	T *m_object;
 };
 
-/* Scoped mutex lock guard */
-class ScopedLock {
+/* Base classes matching Sony's polymorphic hierarchy */
+class NpPushObjectBase {
 public:
-	explicit ScopedLock(NpPushMutex *mutex) : m_mutex(mutex)
+	virtual ~NpPushObjectBase() {}
+};
+
+class CalloutHandlerBase {
+public:
+	CalloutHandlerBase();
+	virtual ~CalloutHandlerBase();
+};
+
+/* Scoped mutex lock guard */
+class ScopedLock : public CalloutHandlerBase {
+public:
+	__attribute__((noinline)) explicit ScopedLock(NpPushMutex *mutex) : m_mutex(mutex)
 	{
 		if (m_mutex != NULL)
 			SceNpCommonPs4_A2A8493B(m_mutex);
 	}
-	~ScopedLock()
+	__attribute__((noinline)) virtual ~ScopedLock()
 	{
 		if (m_mutex != NULL)
 			SceNpCommonPs4_6BA5A164(m_mutex);
@@ -717,6 +730,29 @@ public:
 
 private:
 	NpPushMutex *m_mutex;
+};
+
+/* Scoped cancelable guard */
+class ScopedCancel {
+public:
+	explicit ScopedCancel(void *wsHandle = NULL) : m_wsHandle(wsHandle)
+	{
+		SceNpCommonPs4_5BBB1ABA(&m_scope);
+	}
+	__attribute__((noinline)) virtual ~ScopedCancel()
+	{
+		SceNpCommonPs4_101259AD(&m_scope);
+	}
+	virtual void OnCancel(void)
+	{
+		if (m_wsHandle != NULL)
+			npWebSocketAbort(m_wsHandle);
+	}
+	NpPushScope *Get() { return &m_scope; }
+
+private:
+	NpPushScope m_scope;
+	void *m_wsHandle;
 };
 
 /* Doubly-linked list node allocated via NpPushAllocator */
@@ -768,7 +804,7 @@ public:
 		return true;
 	}
 
-	bool PushBack(const T &val)
+	inline __attribute__((always_inline)) bool PushBack(const T &val)
 	{
 		if (!EnsureSentinel())
 			return false;
@@ -785,10 +821,33 @@ public:
 		return true;
 	}
 
-	ListNode<T> *Erase(ListNode<T> *node)
+	__attribute__((noinline)) bool PushBackOutOfLine(const T &val)
 	{
-		if (node == NULL || node == m_sentinel)
+		if (!EnsureSentinel())
+			return false;
+		ListNode<T> *node = static_cast<ListNode<T> *>(
+			SceNpCommonPs4_AA980113(m_allocator, sizeof(ListNode<T>)));
+		if (node == NULL)
+			return false;
+		new (&node->value) T(val);
+		node->next = m_sentinel;
+		node->prev = m_sentinel->prev;
+		m_sentinel->prev->next = node;
+		m_sentinel->prev = node;
+		m_count++;
+		return true;
+	}
+
+	__attribute__((noinline)) ListNode<T> *Erase(ListNode<T> *node)
+	{
+		if (node == NULL || node == m_sentinel) {
+			SceNpCommonPs4_F50BD96A(sceClibPrintf(
+				"Assertion in %s(%s:%d): %s(%s)\n",
+				"erase",
+				"../../../../../app/common/src/np/include/np_common_ps4/npext/list.h",
+				362, "HALT_ASSERT", "at != end()"));
 			return m_sentinel;
+		}
 		ListNode<T> *nextNode = node->next;
 		node->prev->next = node->next;
 		node->next->prev = node->prev;
@@ -798,13 +857,48 @@ public:
 		return nextNode;
 	}
 
-	void Clear()
+	inline __attribute__((always_inline)) void PopFront()
+	{
+		if (m_sentinel == NULL || m_sentinel->next == m_sentinel)
+			return;
+		ListNode<T> *node = m_sentinel->next;
+		node->prev->next = node->next;
+		node->next->prev = node->prev;
+		node->value.~T();
+		SceNpCommonPs4_6B428829(m_allocator, node);
+		m_count--;
+	}
+
+	inline __attribute__((always_inline)) void Clear()
 	{
 		if (m_sentinel == NULL)
 			return;
 		ListNode<T> *cur = m_sentinel->next;
-		while (cur != m_sentinel)
-			cur = Erase(cur);
+		while (cur != m_sentinel) {
+			ListNode<T> *nextNode = cur->next;
+			cur->value.~T();
+			SceNpCommonPs4_6B428829(m_allocator, cur);
+			cur = nextNode;
+		}
+		m_sentinel->prev = m_sentinel;
+		m_sentinel->next = m_sentinel;
+		m_count = 0;
+	}
+
+	__attribute__((noinline)) void ClearOutOfLine()
+	{
+		if (m_sentinel == NULL)
+			return;
+		ListNode<T> *cur = m_sentinel->next;
+		while (cur != m_sentinel) {
+			ListNode<T> *nextNode = cur->next;
+			cur->value.~T();
+			SceNpCommonPs4_6B428829(m_allocator, cur);
+			cur = nextNode;
+		}
+		m_sentinel->prev = m_sentinel;
+		m_sentinel->next = m_sentinel;
+		m_count = 0;
 	}
 
 	ListNode<T> *Begin() const { return (m_sentinel != NULL) ? m_sentinel->next : NULL; }
@@ -989,6 +1083,7 @@ public:
 	bool IsReqTransResponse(void) const;
 	bool IsLoginMethod(void) const;
 	bool IsNotificationMethod(void) const;
+	bool IsServiceCommunicationMethod(void) const;
 	bool IsServiceQueryRequest(void) const;
 	bool IsServiceQueryResponse(void) const;
 
@@ -1005,7 +1100,11 @@ class DataType {
 public:
 	DataType();
 	DataType(const DataType &other);
-	explicit DataType(const char *text);
+	inline __attribute__((always_inline)) explicit DataType(const char *text) : m_text(NULL)
+	{
+		if (text != NULL)
+			Set(text);
+	}
 	~DataType();
 	DataType &operator=(const DataType &other);
 
@@ -1109,7 +1208,12 @@ private:
 	char *m_fqdn;
 };
 
-class GetServerAddrTrans {
+class HttpTransObserverBase {
+public:
+	virtual ~HttpTransObserverBase() {}
+};
+
+class GetServerAddrTrans : public CalloutHandlerBase, public HttpTransObserverBase {
 public:
 	GetServerAddrTrans(NpPushAllocator *allocator, const NpPushOnlineId *onlineId);
 	virtual ~GetServerAddrTrans();
@@ -1144,11 +1248,10 @@ enum RequestState {
 	REQUEST_STATE_FINISHED		= 2
 };
 
-class Request : public NpPushRefCounted {
+class Request : public NpPushObjectBase, public CalloutHandlerBase {
 public:
 	class Handler {
 	public:
-		virtual ~Handler() {}
 		virtual void OnRequestFinished(Request *request) = 0;
 	};
 
@@ -1183,8 +1286,13 @@ public:
 
 private:
 	int SetResultErrorImpl(int errorCode, SceUInt32 retryIntervalSec);
-	void NotifyFinished(void);
+	void UnlinkFromSession(void);
+	inline __attribute__((always_inline)) void NotifyFinished(void)
+	{
+		InvokeHandler();
+	}
 
+	SceInt32 m_refCount;
 	NpPushMutex m_mutex;
 	NpPushCalloutJob m_timeoutJob;
 	RequestType m_type;
@@ -1292,6 +1400,8 @@ public:
 		m_initialized = false;
 	}
 	int Register(const RefPtr<UserRequest> &request);
+	void Unlink(UserRequest *request);
+	void Unregister(const RefPtr<UserRequest> &request);
 	int SetRunning(const RefPtr<UserRequest> &request);
 	int SetFinished(const RefPtr<UserRequest> &request, int result);
 	int SetFinishedAll(int result);
@@ -1315,6 +1425,7 @@ public:
 private:
 	int SetFinishedImpl(const RefPtr<UserRequest> &request, int result);
 
+	SceInt32 m_refCount;
 	NpPushMutex m_mutex;
 	AllocList<RefPtr<UserRequest> > m_registered;
 	AllocList<RefPtr<UserRequest> > m_running;
@@ -1401,11 +1512,10 @@ enum SessionState {
 	SESSION_STATE_ERROR		= 6
 };
 
-class Session {
+class Session : public NpPushObjectBase, public CalloutHandlerBase {
 public:
 	class Handler {
 	public:
-		virtual ~Handler() = 0;
 		virtual void OnSessionConnected(Session *session,
 						const ConnectionResponseInfo *respInfo) = 0;
 		virtual void OnSessionConnectFailed(Session *session, int errorCode,
@@ -1416,7 +1526,7 @@ public:
 	};
 
 	Session();
-	~Session();
+	virtual ~Session();
 
 	int Init(void);
 	void Finalize(void);
@@ -1474,11 +1584,12 @@ private:
 	void NotifyServiceQueryPacket(const RefPtr<Packet> &packet);
 	int ProcessRequestCommand(int requestId);
 
+	SceInt32 m_refCount;
 	NpPushMutex m_mutex;
 	int m_sessionId;
 	SessionState m_state;
 	Handler *m_handler;
-	AllocList<Handler *> m_handlers;
+	AllocList<void *> m_handlers;
 	SessionCmdQueue m_cmdQueue;
 	SessionThread *m_sessionThread;
 	ReceiveThread *m_receiveThread;
@@ -1494,8 +1605,6 @@ private:
 	bool m_initialized;
 };
 
-inline Session::Handler::~Handler() {}
-
 /* ============================================================================
  * UserContext (core/np_push_user_context.cpp)
  * ============================================================================ */
@@ -1504,7 +1613,6 @@ class UserContext {
 public:
 	class Handler {
 	public:
-		virtual ~Handler() {}
 		virtual void OnUserContextRequestFinished(UserContext *userContext,
 							  Request *request) = 0;
 		virtual void OnUserContextRetryTimer(UserContext *userContext) = 0;
@@ -1577,7 +1685,7 @@ private:
  * Context (core/np_push_context.cpp)
  * ============================================================================ */
 
-class Context {
+class Context : public NpPushObjectBase, public CalloutHandlerBase {
 public:
 	Context();
 	virtual ~Context();
@@ -1620,6 +1728,7 @@ public:
 	void UpdateIntervals(const ConnectionResponseInfo *respInfo);
 
 private:
+	SceInt32 m_refCount;
 	NpPushMutex m_mutex;
 	Ctl *m_ownerCtl;
 	Session *m_session;
@@ -1891,11 +2000,13 @@ enum CtlState {
 	CTL_STATE_STOPPING		= 7
 };
 
-class Ctl : public Session::Handler, public UserContext::Handler {
+class Ctl : public NpPushObjectBase,
+	    public Session::Handler,
+	    public UserContext::Handler,
+	    public CalloutHandlerBase {
 public:
 	class Handler {
 	public:
-		virtual ~Handler() {}
 		virtual void OnCtlReceivedPacket(const RefPtr<Packet> &packet) = 0;
 		virtual void OnCtlDisconnected(int reason) = 0;
 		virtual void OnCtlServiceCommPacket(int sessionId, const RefPtr<Packet> &packet) {}
@@ -1916,6 +2027,7 @@ public:
 	int RegisterHandler(Handler *handler);
 	int Start(void);
 	int Stop(void);
+	bool IsStarted(void) const;
 
 	int PostSignedIn(const NpPushOnlineId *onlineId);
 	int PostSignedOut(void);
@@ -1973,10 +2085,11 @@ private:
 		const RefPtr<UserRequest> &userRequest);
 	void DrainFinishedUserRequests(void);
 
+	SceInt32 m_refCount;
 	NpPushMutex m_mutex;
 	CtlState m_state;
 	Handler *m_handler;
-	AllocList<Handler *> m_handlers;
+	AllocList<void *> m_handlers;
 	Context *m_context;
 	CtlCmdQueue m_cmdQueue;
 	UserRequestList m_userRequestList;
@@ -2159,7 +2272,15 @@ struct InternalCallbackEntry {
 	void *userContext;
 };
 
-class Dispatcher : public Ctl::Handler {
+struct CommCallbackEntry {
+	int handleId;
+	FilterMatchType matchType;
+	char dataType[NP_PUSH_IPC_DATA_TYPE_WIRE_SIZE];
+	PushCommCallback commCb;
+	void *userContext;
+};
+
+class Dispatcher : public NpPushObjectBase, public Ctl::Handler {
 public:
 	static int InitInstance(void);
 	static void TermInstance(void);
@@ -2261,9 +2382,11 @@ private:
 					  int errorCode, const RefPtr<Packet> &packet);
 	static int SerializeJsonValue(NpPushJsonValue *value, char **outBuffer, SceSize *outSize);
 
+	SceInt32 m_refCount;
 	NpPushMutex m_mutex;
 	AllocList<IpcProcessContext *> m_ipcProcesses;
 	AllocList<InternalCallbackEntry> m_callbacks;
+	AllocList<CommCallbackEntry> m_commCallbacks;
 	int m_nextCallbackHandle;
 	bool m_initialized;
 };
