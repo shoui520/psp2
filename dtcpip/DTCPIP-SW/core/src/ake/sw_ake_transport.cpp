@@ -891,6 +891,45 @@ extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
 	return result;
 }
 
+/* second copy of the session entry creator (0x810452D6) */
+extern "C" int swAkeSessionEntryCreateCopy2(void *selfPtr,
+					    const SwNetAddress *addr,
+					    uint8_t label, void *session)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwAkeSessionEntry *entry;
+
+	if (view->active == 0)
+		return 4;
+	entry = new (std::nothrow) SwAkeSessionEntry();
+	if (entry == NULL)
+		return 2;
+	entry->setPeerAddr(*addr);
+	swByte18StoreCopy(entry, label);
+	if (session != NULL)
+		swAkeSessionEntryAttachCopy(entry, session);
+	view->entries.pushBack(reinterpret_cast<uintptr_t>(entry));
+	return 0;
+}
+
+/* detach every session entry in the +8 list (0x81046342) */
+extern "C" int swAkeSessionDetachListCopy(void *selfPtr)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+
+	for (SwListIterator it = view->entries.begin();
+	     it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL)
+			swAkeSessionEntryDetachCopy(entry);
+	}
+	return 0;
+}
+
 int SwAkeSessionList::removeById(uint32_t sessionId)
 {
 	SwScopedLock lock;
