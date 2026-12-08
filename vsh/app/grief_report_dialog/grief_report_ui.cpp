@@ -102,17 +102,15 @@ struct GriefUiController {
 
 GriefJobQueueHolder *s_jobQueueHolder = NULL;
 GriefUiController *s_uiController = NULL;
-IDParam s_unusedIdParam(s_empty_name, 0);
+IDParam s_unusedIdParam[1] = { IDParam(0u) };
 
 template <class T>
 static inline T *findTypedChild(ui::Widget *parent, uint32_t hash)
 {
-	if (parent->FindChild(IDParam(s_empty_name, hash), 0) != NULL) {
-		ui::Widget *w = parent->FindChild(IDParam(s_empty_name, hash), 0);
-		if (w->IsInherit(T::TypeName()))
-			return (T *)parent->FindChild(IDParam(s_empty_name, hash), 0);
-	}
-	return NULL;
+	return parent->FindChild(IDParam(s_empty_name, hash), 0) != NULL &&
+	       parent->FindChild(IDParam(s_empty_name, hash), 0)->IsInherit(T::TypeName())
+	       ? (T *)parent->FindChild(IDParam(s_empty_name, hash), 0)
+	       : NULL;
 }
 
 /* Scroll observer attached to the caution RichText to enable Next once scrolled to bottom */
@@ -681,12 +679,12 @@ void onReasonSelected(int32_t index, const PopupListItemData *item, void *userCo
 	wstring label;
 	int reasonCount = 0;
 	getReasonIdParam(0, &reasonCount);
-	if (index < 0 || index >= reasonCount) {
-		label = s_uiController->plugin->GetString(
-			IDParam(s_empty_name, HASH_STR_REASON_SELECT_DEFAULT));
-	} else {
+	if (index >= 0 && index < reasonCount) {
 		label = s_uiController->plugin->GetString(*getReasonIdParam(index, NULL));
 		GriefReportData::GetInstance()->SetReason(index);
+	} else {
+		label = s_uiController->plugin->GetString(
+			IDParam(s_empty_name, HASH_STR_REASON_SELECT_DEFAULT));
 	}
 
 	ui::Widget *page = s_uiController->plugin->PageRoot(
@@ -701,10 +699,10 @@ void onReasonSelected(int32_t index, const PopupListItemData *item, void *userCo
 	ui::Button *sendBtn = (ui::Button *)page->FindChild(
 		IDParam(s_empty_name, HASH_WIDGET_INPUT_SEND), 0);
 	if (sendBtn != NULL) {
-		if (index < 0 || index >= reasonCount)
-			sendBtn->Disable(false);
-		else
+		if (index >= 0 && index < reasonCount)
 			sendBtn->Enable(false);
+		else
+			sendBtn->Disable(false);
 	}
 }
 
