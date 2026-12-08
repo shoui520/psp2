@@ -886,7 +886,7 @@ int32_t ff4_plan_plain_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-int32_t ff4_write_sinf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_sinf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const Ff4StsdExtraPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -909,7 +909,7 @@ int32_t ff4_write_sinf_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_sinf_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_sinf_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4StsdExtraPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1119,7 +1119,7 @@ __attribute__((noinline)) int32_t ff4_write_sl_config_payload(Ff4SessionImpl *se
 	return ret;
 }
 
-int32_t ff4_write_sl_config_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_sl_config_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				  const void *planPtr,
 				  uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1143,7 +1143,7 @@ int32_t ff4_write_sl_config_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t 
 	return ret;
 }
 
-int32_t ff4_write_dec_specific_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_dec_specific_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				       const void *planPtr,
 				       uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1240,7 +1240,7 @@ int32_t ff4_write_dec_config_payload(Ff4SessionImpl *sess, void *fileCtx, uint64
 	return ret;
 }
 
-int32_t ff4_write_dec_config_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_dec_config_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				   const void *planPtr,
 				   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1434,7 +1434,7 @@ int32_t ff4_write_mp4s_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	return ret;
 }
 
-int32_t ff4_plan_sl_config(Ff4SessionImpl *sess, void *outPlanPtr)
+__attribute__((noinline)) int32_t ff4_plan_sl_config(Ff4SessionImpl *sess, void *outPlanPtr)
 {
 	Ff4DecSpecificPlan *plan = (Ff4DecSpecificPlan *)outPlanPtr;
 	uint8_t val = 2u;
@@ -1449,7 +1449,7 @@ int32_t ff4_plan_sl_config(Ff4SessionImpl *sess, void *outPlanPtr)
 	return ret;
 }
 
-int32_t ff4_plan_dec_specific(Ff4SessionImpl *sess, const Ff4BoxDataBuf *src, void *outPlanPtr)
+__attribute__((noinline)) int32_t ff4_plan_dec_specific(Ff4SessionImpl *sess, const Ff4BoxDataBuf *src, void *outPlanPtr)
 {
 	Ff4DecSpecificPlan *plan = (Ff4DecSpecificPlan *)outPlanPtr;
 
@@ -1462,7 +1462,7 @@ int32_t ff4_plan_dec_specific(Ff4SessionImpl *sess, const Ff4BoxDataBuf *src, vo
 	return ff4_write_dec_specific_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
 }
 
-int32_t ff4_plan_dec_config(Ff4SessionImpl *sess, const Ff4EsdsDecConfigData *src, void *outPlanPtr)
+__attribute__((noinline)) int32_t ff4_plan_dec_config(Ff4SessionImpl *sess, const Ff4EsdsDecConfigData *src, void *outPlanPtr)
 {
 	Ff4DecConfigPlan *plan = (Ff4DecConfigPlan *)outPlanPtr;
 	Ff4DecSpecificPlan *ds = NULL;
@@ -1494,7 +1494,7 @@ int32_t ff4_plan_dec_config(Ff4SessionImpl *sess, const Ff4EsdsDecConfigData *sr
 	return ret;
 }
 
-int32_t ff4_plan_es_descr(Ff4SessionImpl *sess, const Ff4EsdsDecConfigData *src, void *outPlanPtr)
+__attribute__((noinline)) int32_t ff4_plan_es_descr(Ff4SessionImpl *sess, const Ff4EsdsDecConfigData *src, void *outPlanPtr)
 {
 	Ff4EsDescrPlan *plan = (Ff4EsDescrPlan *)outPlanPtr;
 	int32_t ret;
