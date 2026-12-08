@@ -497,13 +497,15 @@ uint64_t Mp4Track::parseEditList(Mp4Atom *edtsAtom)
 }
 
 Mp4Track::Mp4Track(Mp4Atom *inTrakAtom, Mp4Movie *inMovie, int32_t inTrackIndex, SceAvPlayerMemAllocator *inAllocator, int32_t inStreamFlags)
+	: allocator(inAllocator), streamFlags(inStreamFlags), trakAtom(NULL), ownerMovie(inMovie),
+	  trackIndex(inTrackIndex), mediaTimescale(1), trackDuration(0), stblAtom(NULL),
+	  timeToSampleTable(NULL), timeToSampleTableRef(NULL), trackTableReserved(0),
+	  syncSampleIndices(NULL), sttsSampleCounts(NULL), sttsSampleDeltas(NULL), cttsTotalSamples(0),
+	  cttsOffsets90k(NULL), sampleSizes(NULL), chunkOffsets(NULL), sampleOffsets(NULL),
+	  totalSampleCount(0), totalChunkCount(0), totalDataBytes(0), maxSampleSize(0),
+	  maxSampleSizeIndex(0), sttsEntryCount(0), sttsTotalSamples(0), syncSampleCount(0),
+	  peakBytesPerSec(0), sampleDts90k(NULL), dtsTablePad(0), fragmentTrack(NULL), fragmentMgr(NULL)
 {
-	sceClibMemset(this, 0, sizeof(*this));
-	this->allocator = inAllocator;
-	this->streamFlags = inStreamFlags;
-	this->ownerMovie = inMovie;
-	this->trackIndex = inTrackIndex;
-	this->mediaTimescale = 1;
 
 	if (inTrakAtom == NULL)
 		return;
@@ -550,7 +552,8 @@ Mp4Track::Mp4Track(Mp4Atom *inTrakAtom, Mp4Movie *inMovie, int32_t inTrackIndex,
 	if (mdiaAtom != NULL && this->parseMedia(mdiaAtom, editOffset) != 0)
 		this->trakAtom = inTrakAtom;
 
-	tkhdAtom->unmapBuffer();
+	if (tkhdAtom != NULL)
+		tkhdAtom->unmapBuffer();
 }
 
 int Mp4Track::getStreamDescription(Mp4StreamDescription *outDesc, uint32_t index, uint32_t spsIndex)

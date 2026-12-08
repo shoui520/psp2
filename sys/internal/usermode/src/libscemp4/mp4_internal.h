@@ -137,7 +137,9 @@ static inline uint32_t mp4ReadBe32(const uint8_t *buf)
 
 static inline uint64_t mp4ReadBe64(const uint8_t *buf)
 {
-	return ((uint64_t)mp4ReadBe32(buf) << 32) | mp4ReadBe32(buf + 4);
+	uint32_t hi = ((uint32_t)mp4ReadBe16(buf) << 16) | mp4ReadBe16(buf + 2);
+	uint32_t lo = ((uint32_t)mp4ReadBe16(buf + 4) << 16) | mp4ReadBe16(buf + 6);
+	return ((uint64_t)hi << 32) | lo;
 }
 
 static inline uint32_t mp4Bswap32(uint32_t val)
@@ -977,6 +979,7 @@ struct Mp4SmartPtr {
 	T             *ptr;
 	Mp4RefControl *ref;
 
+	Mp4SmartPtr() : ptr(NULL), ref(NULL) {}
 	~Mp4SmartPtr() { release(); }
 
 	void release()
