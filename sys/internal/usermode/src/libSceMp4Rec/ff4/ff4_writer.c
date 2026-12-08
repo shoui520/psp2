@@ -72,20 +72,6 @@ typedef struct Ff4MtsmGroupIn {
 	uint32_t version;
 } Ff4MtsmGroupIn;
 
-typedef struct Ff4RawUuidPlan {
-	uint64_t boxSize;
-	uint32_t uuid[4];
-} Ff4RawUuidPlan;
-
-typedef struct Ff4ProfPlanLocal {
-	uint64_t boxSize;
-	uint64_t fprfBoxSize;
-	uint32_t baseField;
-	uint32_t padA;
-	Ff4ProfModel *model;
-	uint32_t padB;
-} Ff4ProfPlanLocal;
-
 typedef struct Ff4OdSamplePlanBuf {
 	uint64_t totalSize;
 	uint32_t words[16];
@@ -220,22 +206,28 @@ int32_t Ff4AddCompatibleBrand(Ff4Writer writerHandle, uint32_t brand)
 int32_t Ff4WriteFtyp(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uint64_t *outWritten)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	uint64_t written;
 	Ff4FtypPlan plan;
-	uint64_t written = 0;
 	int32_t ret;
 
 	if (writer == NULL || outWritten == NULL)
 		return FF4_ERR_INVALID_ARG;
+
+	written = 0;
+	ff4_memset(writer->sess, &plan, 0, sizeof(plan));
 	if (writer->models.ftyp == NULL)
 		return FF4_ERR_INVALID_STATE;
-
-	ff4_memset(writer->sess, &plan, 0, sizeof(plan));
 	ret = ff4_plan_ftyp(writer->sess, &writer->opts, writer->models.ftyp, &plan);
 	if (ret == FF4_OK) {
-		ret = ff4_write_ftyp_box(writer->sess, &writer->opts, fileCtx, offset,
-					 &plan, &written, NULL);
-		if (ret == FF4_OK)
-			*outWritten = written;
+		if (fileCtx != NULL) {
+			ret = ff4_write_ftyp_box(writer->sess, &writer->opts, fileCtx, offset,
+						 &plan, &written, NULL);
+			if (ret != FF4_OK)
+				return ret;
+		} else {
+			written = plan.boxSize;
+		}
+		*outWritten = written;
 	}
 	return ret;
 }
@@ -445,22 +437,28 @@ int32_t ff4_add_pprf_profile(Ff4Writer writerHandle, const uint32_t *param)
 int32_t Ff4WriteProfileBox(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uint64_t *outWritten)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4ProfPlanLocal plan;
-	uint64_t written = 0;
+	uint64_t written;
+	Ff4ProfPlan plan;
 	int32_t ret;
 
 	if (writer == NULL || outWritten == NULL)
 		return FF4_ERR_INVALID_ARG;
+
+	written = 0;
+	ff4_memset(writer->sess, &plan, 0, sizeof(plan));
 	if (writer->models.prof == NULL)
 		return FF4_ERR_INVALID_STATE;
-
-	ff4_memset(writer->sess, &plan, 0, sizeof(plan));
 	ret = ff4_plan_prof(writer->sess, &writer->opts, writer->models.prof, &plan);
 	if (ret == FF4_OK) {
-		ret = ff4_write_prof_box(writer->sess, &writer->opts, fileCtx, offset,
-					 &plan, &written, NULL);
-		if (ret == FF4_OK)
-			*outWritten = written;
+		if (fileCtx != NULL) {
+			ret = ff4_write_prof_box(writer->sess, &writer->opts, fileCtx, offset,
+						 &plan, &written, NULL);
+			if (ret != FF4_OK)
+				return ret;
+		} else {
+			written = plan.boxSize;
+		}
+		*outWritten = written;
 	}
 	return ret;
 }
@@ -2563,50 +2561,46 @@ int32_t ff4_write_zpck_uuid_header(Ff4WriterImpl *writer, void *fileCtx, uint64_
 
 /* ---- OD / Meta descriptor sample APIs ---- */
 
-int32_t ff4_alloc_od_id_hi(Ff4WriterImpl *writer, uint32_t *outId)
+int32_t ff4_alloc_od_id_hi(Ff4WriterImpl *writer, uint16_t *outId)
 {
+	Ff4TrefEntry *found = NULL;
 	uint32_t id;
 	int32_t ret;
 
 	if (writer == NULL || outId == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
 
 	for (id = 0x100u; id <= 0x3FDu; id++) {
-		Ff4TrefEntry *found = NULL;
 		ret = ff4_find_tref_by_id(writer->models.meta.trefHead, (uint16_t)id, &found);
 		if (ret != FF4_OK)
 			return ret;
 		if (found == NULL) {
-			*outId = id;
+			*outId = (uint16_t)id;
 			return FF4_OK;
 		}
 	}
-	return FF4_ERR_OVERFLOW;
+	return FF4_ERR_NOT_FOUND;
 }
 
-int32_t ff4_alloc_od_id_lo(Ff4WriterImpl *writer, uint32_t *outId)
+int32_t ff4_alloc_od_id_lo(Ff4WriterImpl *writer, uint8_t *outId)
 {
+	Ff4MetaItemNode *found = NULL;
 	uint32_t id;
 	int32_t ret;
 
 	if (writer == NULL || outId == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
 
 	for (id = 0x80u; id <= 0xFFu; id++) {
-		Ff4MetaItemNode *found = NULL;
 		ret = ff4_find_meta_item_by_tag(writer->models.meta.dataHead, (uint8_t)id, &found, NULL);
 		if (ret != FF4_OK)
 			return ret;
 		if (found == NULL) {
-			*outId = id;
+			*outId = (uint8_t)id;
 			return FF4_OK;
 		}
 	}
-	return FF4_ERR_OVERFLOW;
+	return FF4_ERR_NOT_FOUND;
 }
 
 int32_t ff4_add_od_entry(Ff4WriterImpl *writer, const uint16_t *param)

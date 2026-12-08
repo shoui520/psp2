@@ -1540,11 +1540,6 @@ int32_t ff4_write_trak_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 	return ret;
 }
 
-typedef struct Ff4RawUuidPlan {
-	uint64_t boxSize;
-	uint32_t uuid[4];
-} Ff4RawUuidPlan;
-
 int32_t ff4_plan_raw_uuid(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const uint32_t uuid[4],
 			  uint64_t extraSize, void *outPlan)
 {

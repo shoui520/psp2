@@ -22,17 +22,6 @@
 #define FF4_UUID_SONY_2 0xBB88695Cu
 #define FF4_UUID_SONY_3 0xFAC9C740u
 
-typedef struct Ff4RawUuidPlan {
-	uint64_t boxSize;
-	uint32_t uuid[4];
-} Ff4RawUuidPlan;
-
-typedef struct Ff4ProfPlan {
-	uint64_t boxSize;
-	Ff4ProfModel *prof;
-	uint32_t pad;
-} Ff4ProfPlan;
-
 typedef struct Ff4MtdtInput {
 	uint32_t fourcc;
 	uint8_t isUtf16;

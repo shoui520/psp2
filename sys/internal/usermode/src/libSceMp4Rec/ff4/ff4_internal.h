@@ -347,6 +347,17 @@ typedef struct Ff4ProfModel {
 	Ff4ProfEntry *tail;       /* +0x08 */
 } Ff4ProfModel; /* 12 bytes */
 
+typedef struct Ff4ProfPlan {
+	uint64_t boxSize;         /* +0x00 */
+	Ff4ProfModel *prof;       /* +0x08 */
+	uint32_t pad;           /* +0x0C */
+} Ff4ProfPlan; /* 16 bytes */
+
+typedef struct Ff4RawUuidPlan {
+	uint64_t boxSize;         /* +0x00 */
+	uint32_t uuid[4];         /* +0x08 */
+} Ff4RawUuidPlan; /* 24 bytes */
+
 typedef struct Ff4FtypModel {
 	Ff4FtypParam brand;       /* +0x00 major brand, minor version */
 	Ff4NodeU32 *compatHead;   /* +0x08 */
