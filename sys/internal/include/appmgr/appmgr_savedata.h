@@ -197,6 +197,8 @@ int sceAppMgrSaveDataAddMount(const AppmgrAddMountParam *param);
 int sceAppMgrAddContAddMount(const AppmgrAddMountParam *param, int add);
 int sceAppMgrPspSaveDataRootMount(char *mountPoint);
 int sceAppMgrPspSaveDataRead(AppmgrPspSaveDataParams *params);
+/* the account a save data is bound to (path: its titleid or mount path) */
+int sceAppMgrGetSaveDataInfoForSpecialExport(const char *path, void *info);
 #endif
 
 int sceAppMgrSaveDataDataSave(SceAppMgrSaveDataData *data);

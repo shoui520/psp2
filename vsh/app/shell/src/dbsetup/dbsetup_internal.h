@@ -64,6 +64,7 @@ private:
 int dbConfigCreateTable(dbutil::Connection *conn);
 int dbConfigSetValue(dbutil::Connection *conn, int key, const dbutil::Value *value);
 int dbConfigSetInt(dbutil::Connection *conn, int key, int value);
+int dbConfigSetString(dbutil::Connection *conn, int key, const paf::string *value);
 int dbConfigGetValue(dbutil::Connection *conn, int key, dbutil::Value *outValue);
 int dbConfigGetInt(dbutil::Connection *conn, int key, int *outValue);
 
@@ -74,6 +75,13 @@ int DbCheckClearCorruptByPath(const char *path);
 
 /* ux0:id.dat helpers in id_dat.cpp (0x813613E4..0x81362107) */
 bool shellIdDatIsAccountBoundMode(void);
+/* id.dat's fields (shellIdDatWrite) */
+#define ID_DAT_FIELD_MID		0x01U
+#define ID_DAT_FIELD_DID		0x02U
+#define ID_DAT_FIELD_AID		0x04U
+#define ID_DAT_FIELD_OID		0x08U
+#define ID_DAT_FIELD_SVR		0x10U
+
 int shellIdDatWriteEx(const ShellActivationInfo *info, SceUInt32 fieldMask,
 		      SceUInt8 forceWrite, const char *devicePrefix,
 		      SceUInt8 writeInvalidDigest);

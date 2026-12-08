@@ -93,6 +93,18 @@ extern "C" int SceMtpClient_8313A28C(MtpClient *self)
 	return finalizeClient(self);
 }
 
+#ifdef MTP_CLIENT_DATA2
+/* backup_restore's copy is the destructor of its global client */
+MtpClient::~MtpClient()
+{
+	if (m_client != NULL && m_callbackClient != NULL) {
+		mtpRpcDisableNotify(m_client);
+		mtpRpcDisableNotify(m_callbackClient);
+		m_contexts.Finalize();
+		::finalizeClient(this);
+	}
+}
+#else
 /* 0x81000172 */
 extern "C" MtpClient *SceMtpClient_90A60690(MtpClient *self)
 {
@@ -106,6 +118,7 @@ extern "C" MtpClient *SceMtpClient_90A60690(MtpClient *self)
 	self->m_contexts.~MtpClientContextMgr();
 	return self;
 }
+#endif
 
 /* 0x810001C0 */
 static __attribute__((noinline)) int initializeClient(MtpClient *self,
@@ -1676,6 +1689,289 @@ extern "C" int SceMtpClient_0FF15EF8(MtpClient *self, int handle, void *out516, 
 	self->m_contexts.Delete(handle);
 	return ret;
 }
+
+#ifdef MTP_CLIENT_DATA2
+/*
+ * RecvData2 and SendData2 (Sony's names, from their messages): RecvData and SendData in
+ * MTP_DATA2_CHUNK pieces, each piece begun before the last one is ended. Only the copy of
+ * the library backup_restore links has them.
+ */
+#define MTP_DATA2_CHUNK		0x10000
+
+/* where a piece's transfer is */
+enum {
+	MTP_DATA2_IDLE = 0,
+	MTP_DATA2_BEGUN = 1,
+	MTP_DATA2_DONE = 2,		/* waited for */
+	MTP_DATA2_ENDED = 3
+};
+
+extern "C" int RecvData2(MtpClient *self, int handle, void *buf, SceSize size, SceSize *outRecv,
+			 SceUInt64 *outRemaining)
+{
+	int reqId;
+	SceUInt32 outBits;
+	SceUInt timeout;
+	int state[2] = { MTP_DATA2_IDLE, MTP_DATA2_IDLE };
+	int xferReqId[2];
+	IPMI::EventFlagInfo ev[2];
+	SceSize total = 0;
+	int i = 0;
+	int ret;
+
+	if (self->m_client == NULL)
+		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+	ret = self->m_contexts.Get(handle, &reqId);
+	if (ret < 0)
+		return ret;
+	ret = self->m_contexts.CreateSendRecvEvent(handle, &ev[0]);
+	if (ret < 0)
+		return ret;
+
+	SceUID evf = sceKernelOpenEventFlag("SceMtpServiceWorkerRunning");
+	if (evf < 0) {
+		sceClibPrintf("[MTP %s] Error %s(%u): sceKernelOpenEventFlag failed: 0x%x\n",
+			      "CLIENT", "RecvData2", 2075, evf);
+		return evf;
+	}
+	for (;;) {
+		outBits = 0;
+		timeout = 5000000;
+		ret = sceKernelWaitEventFlag(evf, 3U, 1U, &outBits, &timeout);
+		if (ret < 0) {
+			sceClibPrintf("[MTP %s] Error %s(%u): sceKernelWaitEventFlag failed: 0x%x\n",
+				      "CLIENT", "RecvData2", 2084, ret);
+			break;
+		}
+		if ((outBits & 2U) == 0 || (outBits & 1U) != 0)
+			break;
+		sceKernelClearEventFlag(evf, 0U);
+	}
+	sceKernelCloseEventFlag(evf);
+	if (ret < 0)
+		return ret;
+
+	char *dst = (char *)buf;
+	SceSize chunk = size > MTP_DATA2_CHUNK ? MTP_DATA2_CHUNK : size;
+
+	*outRecv = size;
+	*outRemaining = size;
+	ret = mtpRpcBeginRecvData(self->m_client, &xferReqId[0], &ev[0], reqId, chunk);
+	if (ret < 0) {
+		sceClibPrintf("[MTP %s] Error %s(%u): BeginRecvData failed: 0x%x\n",
+			      "CLIENT", "RecvData2", 2106, ret);
+		return ret;
+	}
+	int slot = 0;
+	SceSize left = size - chunk;
+	state[0] = MTP_DATA2_BEGUN;
+	while (left != 0 && *outRemaining != 0) {
+		int last = slot;
+
+		slot = (slot + 1) % 2;
+		ret = self->m_contexts.CreateSendRecvEvent(handle, &ev[slot]);
+		if (ret < 0)
+			break;
+		chunk = left > MTP_DATA2_CHUNK ? MTP_DATA2_CHUNK : left;
+		ret = mtpRpcBeginRecvData(self->m_client, &xferReqId[slot], &ev[slot], reqId, chunk);
+		if (ret < 0) {
+			sceClibPrintf("[MTP %s] Error %s(%u): BeginRecvData failed: 0x%x\n",
+				      "CLIENT", "RecvData2", 2125, ret);
+			break;
+		}
+		state[slot] = MTP_DATA2_BEGUN;
+		ret = self->m_contexts.WaitSendRecvResult(self->m_client, handle);
+		state[last] = MTP_DATA2_DONE;
+		if (ret < 0)
+			break;
+		ret = mtpRpcEndRecvData(self->m_client, xferReqId[last], dst, outRecv, outRemaining);
+		state[last] = MTP_DATA2_ENDED;
+		if (ret < 0) {
+			sceClibPrintf("[MTP %s] Error %s(%u): EndRecvData failed: 0x%x\n",
+				      "CLIENT", "RecvData2", 2139, ret);
+			break;
+		}
+		dst += *outRecv;
+		total += *outRecv;
+		if (*outRemaining == 0)
+			break;
+		left -= *outRecv;
+	}
+
+	/* the pieces still under way */
+	while (i < 2) {
+		switch (state[i]) {
+		case MTP_DATA2_BEGUN: {
+			int err = self->m_contexts.WaitSendRecvResult(self->m_client, handle);
+
+			if (err < 0 && ret >= 0)
+				ret = err;
+			state[i] = MTP_DATA2_DONE;
+			break;
+		}
+		case MTP_DATA2_DONE: {
+			int err = mtpRpcEndRecvData(self->m_client, xferReqId[i], dst, outRecv,
+						    outRemaining);
+
+			if (ret >= 0) {
+				if (err == MTP_SERVICE_ERROR_NO_MORE_DATA) {
+					ret = 0;
+					*outRecv = total;
+				} else if (err >= 0) {
+					total += *outRecv;
+					*outRecv = total;
+				} else {
+					sceClibPrintf("[MTP %s] Error %s(%u): EndRecvData failed: 0x%x\n",
+						      "CLIENT", "RecvData2", 2170, ret);
+					ret = err;
+				}
+			}
+			state[i] = MTP_DATA2_ENDED;
+			break;
+		}
+		default:
+			i++;
+			break;
+		}
+	}
+	return ret;
+}
+
+/* what it returns is 0 unless the library is not initialized */
+extern "C" int SendData2(MtpClient *self, int handle, const void *buf, SceSize size,
+			 SceSize *outSent, SceUInt64 *outRemaining)
+{
+	int reqId;
+	SceUInt32 outBits;
+	SceUInt timeout;
+	int state[2] = { MTP_DATA2_IDLE, MTP_DATA2_IDLE };
+	int xferReqId[2];
+	IPMI::EventFlagInfo ev[2];
+	SceSize total = 0;
+	int i = 0;
+	int result = 0;
+	int ret;
+
+	if (self->m_client == NULL) {
+		result = MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return result;
+	}
+	if (self->m_contexts.Get(handle, &reqId) < 0)
+		return result;
+	if (self->m_contexts.CreateSendRecvEvent(handle, &ev[0]) < 0)
+		return result;
+
+	SceUID evf = sceKernelOpenEventFlag("SceMtpServiceWorkerRunning");
+	if (evf < 0) {
+		sceClibPrintf("[MTP %s] Error %s(%u): sceKernelOpenEventFlag failed: 0x%x\n",
+			      "CLIENT", "SendData2", 2284, evf);
+		return result;
+	}
+	for (;;) {
+		outBits = 0;
+		timeout = 5000000;
+		ret = sceKernelWaitEventFlag(evf, 3U, 1U, &outBits, &timeout);
+		if (ret < 0) {
+			sceClibPrintf("[MTP %s] Error %s(%u): sceKernelWaitEventFlag failed: 0x%x\n",
+				      "CLIENT", "SendData2", 2293, ret);
+			break;
+		}
+		if ((outBits & 2U) == 0 || (outBits & 1U) != 0)
+			break;
+		sceKernelClearEventFlag(evf, 0U);
+	}
+	sceKernelCloseEventFlag(evf);
+	if (ret < 0)
+		return result;
+
+	SceSize chunk = size > MTP_DATA2_CHUNK ? MTP_DATA2_CHUNK : size;
+
+	*outSent = size;
+	*outRemaining = size;
+	ret = mtpRpcBeginSendData(self->m_client, &xferReqId[0], &ev[0], reqId, buf, chunk);
+	if (ret < 0) {
+		sceClibPrintf("[MTP %s] Error %s(%u): BeginSendData failed: 0x%x\n",
+			      "CLIENT", "SendData2", 2314, ret);
+		return result;
+	}
+	SceSize left = size - chunk;
+	state[0] = MTP_DATA2_BEGUN;
+	int slot = 0;
+	const char *src = (const char *)buf + chunk;
+	while (left != 0 && *outRemaining != 0) {
+		int last = slot;
+
+		slot = (slot + 1) % 2;
+		ret = self->m_contexts.CreateSendRecvEvent(handle, &ev[slot]);
+		if (ret < 0)
+			break;
+		chunk = left > MTP_DATA2_CHUNK ? MTP_DATA2_CHUNK : left;
+		ret = mtpRpcBeginSendData(self->m_client, &xferReqId[slot], &ev[slot], reqId, src,
+					  chunk);
+		if (ret < 0) {
+			sceClibPrintf("[MTP %s] Error %s(%u): BeginSendData failed: 0x%x\n",
+				      "CLIENT", "SendData2", 2333, ret);
+			break;
+		}
+		state[slot] = MTP_DATA2_BEGUN;
+		ret = self->m_contexts.WaitSendRecvResult(self->m_client, handle);
+		state[last] = MTP_DATA2_DONE;
+		if (ret < 0)
+			break;
+		ret = mtpRpcEndSendData(self->m_client, xferReqId[last], outSent, outRemaining);
+		state[last] = MTP_DATA2_ENDED;
+		if (ret < 0) {
+			sceClibPrintf("[MTP %s] Error %s(%u): EndSendData failed: 0x%x\n",
+				      "CLIENT", "SendData2", 2347, ret);
+			break;
+		}
+		if (*outSent != MTP_DATA2_CHUNK) {
+			ret = MTP_CLIENT_ERROR_THREAD;
+			sceClibPrintf("[MTP %s] Error %s(%u): EndSendData failed: 0x%x\n",
+				      "CLIENT", "SendData2", 2352, ret);
+			break;
+		}
+		left -= chunk;
+		src += chunk;
+		total += MTP_DATA2_CHUNK;
+	}
+
+	/* the pieces still under way */
+	while (i < 2) {
+		switch (state[i]) {
+		case MTP_DATA2_BEGUN: {
+			int err = self->m_contexts.WaitSendRecvResult(self->m_client, handle);
+
+			if (err < 0 && ret >= 0)
+				ret = err;
+			state[i] = MTP_DATA2_DONE;
+			break;
+		}
+		case MTP_DATA2_DONE: {
+			int err = mtpRpcEndSendData(self->m_client, xferReqId[i], outSent,
+						    outRemaining);
+
+			if (ret >= 0) {
+				if (err >= 0) {
+					total += *outSent;
+					*outSent = total;
+				} else {
+					sceClibPrintf("[MTP %s] Error %s(%u): EndSendData failed: 0x%x\n",
+						      "CLIENT", "SendData2", 2376, ret);
+					ret = err;
+				}
+			}
+			state[i] = MTP_DATA2_ENDED;
+			break;
+		}
+		default:
+			i++;
+			break;
+		}
+	}
+	return result;
+}
+#endif /* MTP_CLIENT_DATA2 */
 
 /* 0x81002E36 */
 extern "C" int SceMtpClient_C4CDB80A(MtpClient *self, int handle, void *buf, SceSize size,

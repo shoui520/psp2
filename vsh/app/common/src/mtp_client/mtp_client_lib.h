@@ -27,6 +27,7 @@
 #define MTP_CLIENT_ERROR_THREAD			((int)0x805401FF)
 
 /* what the service answers that the library tests for (PLACEHOLDER: meaning unknown) */
+#define MTP_SERVICE_ERROR_NO_MORE_DATA		((int)0x80540013)	/* RecvData2: the transfer ended early */
 #define MTP_SERVICE_ERROR_80540014		((int)0x80540014)
 #define MTP_SERVICE_ERROR_80540016		((int)0x80540016)
 #define MTP_SERVICE_ERROR_8054001A		((int)0x8054001A)
@@ -35,7 +36,8 @@
 /* the connection's status */
 struct MtpClientStatus {
 	int state;			/* 3 and 4: connected */
-	int reserved[19];
+	int transport;			/* 1 and 10: backup_restore writes half-size chunks */
+	int reserved[18];
 	int flags;			/* 1: host busy */
 	int kind;			/* the object's kind: 1 (PC), 2 (PS3) */
 	int reserved2[2];

@@ -37,12 +37,6 @@
 #define MC_TASK_DB_REBUILD		0x00080000
 #define MC_TASK_DB_UPDATE		0x00100000
 
-/* id.dat's fields (shellIdDatWrite) */
-#define ID_DAT_FIELD_DID		0x02
-#define ID_DAT_FIELD_AID		0x04
-#define ID_DAT_FIELD_OID		0x08
-#define ID_DAT_FIELD_SVR		0x10
-
 #define SCE_VSH_MOUNT_UX0		0x800
 #define SCE_VSH_MOUNT_IMC0		0xD00
 
@@ -437,6 +431,17 @@ int dbConfigSetInt(dbutil::Connection *conn, int key, int value)
 
 	intVal.data.integer = value;
 	return dbConfigSetValue(conn, key, &intVal);
+}
+
+/* the shell has no user of it (SceBackupRestore's 0x8100F774) */
+int dbConfigSetString(dbutil::Connection *conn, int key, const paf::string *value)
+{
+	dbutil::Value textVal = { SQLITE_TEXT };
+	const char *text = value->c_str();
+
+	textVal.size = sce_paf_strlen(text);
+	textVal.data.text = text;
+	return dbConfigSetValue(conn, key, &textVal);
 }
 
 /* 0x813612BC: SELECT val FROM tbl_config WHERE ikey=? */

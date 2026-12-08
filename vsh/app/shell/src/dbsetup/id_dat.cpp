@@ -28,12 +28,6 @@ extern "C" {
 #define ID_DAT_NVS_AREA_STORAGE		5
 #define ID_DAT_NVS_STORAGE_EXTERNAL	0x01
 
-#define ID_DAT_FIELD_MID		0x01U
-#define ID_DAT_FIELD_DID		0x02U
-#define ID_DAT_FIELD_AID		0x04U
-#define ID_DAT_FIELD_OID		0x08U
-#define ID_DAT_FIELD_SVR		0x10U
-
 extern "C" {
 extern int vshSblAimgrIsCEX(void);
 extern int sceSblPmMgrGetCurrentMode(char *outMode);

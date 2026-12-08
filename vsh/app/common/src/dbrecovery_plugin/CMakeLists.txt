@@ -71,7 +71,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_sbl_stub.c
-	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
+	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
@@ -108,7 +108,6 @@ set_property(SOURCE
 	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
 	APPEND PROPERTY COMPILE_DEFINITIONS "UPDATE_MGR_STUB_VSH;sceClibMemcpy=sceClibMemcpy_safe")
 set_source_files_properties(
-	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
@@ -116,6 +115,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
 	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)

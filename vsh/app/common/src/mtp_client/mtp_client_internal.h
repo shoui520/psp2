@@ -256,6 +256,37 @@ int SceMtpClient_2E21C90B(MtpClient *self, int handle, const void *buf, SceSize 
 			  SceSize *outSent, SceUInt64 *outRemaining);
 int SceMtpClient_16C26F25(MtpClient *self, int rid, int *outErr);
 int SceMtpClient_33DE3302(MtpStatusObserver *self, int id);
+int SceMtpClient_99E4CEED(MtpClient *self);
+int SceMtpClient_8313A28C(MtpClient *self);
+int SceMtpClient_B59EF409(MtpClient *self, int parentOhfi, int sortType, int *outHandle);
+int SceMtpClient_91EE6358(MtpClient *self, int handle, int *outCount);
+int SceMtpClient_D560E789(MtpClient *self, int parentOhfi, int index, int count, int sortType,
+			  int *outHandle);
+int SceMtpClient_041DE727(MtpClient *self, int handle, int result);
+int SceMtpClient_76323C27(MtpClient *self, int handle);
+int SceMtpClient_48C9F280(MtpClient *self, const char *name, int nameSize, int parentOhfi,
+			  int *outHandle);
+int SceMtpClient_302DD6F9(MtpClient *self, int handle, int *outOhfi);
+int SceMtpClient_5F67E346(MtpClient *self, const char *name, int nameSize, int ohfi,
+			  int *outHandle);
+int SceMtpClient_8BEA9700(MtpClient *self, int handle);
+int SceMtpClient_25FA91E0(MtpClient *self, const char *name, int nameSize, int parentOhfi,
+			  int *outHandle);
+int SceMtpClient_A17E7303(MtpClient *self, int handle, int *outOhfi);
+int SceMtpClient_13F702BF(MtpClient *self, int ohfi, int *outHandle);
+int SceMtpClient_F7AC9BB2(MtpClient *self, int handle);
+int SceMtpClient_E59BD57C(MtpClient *self, int ohfi, SceUInt64 offset, SceUInt64 size, int *outHandle);
+int SceMtpClient_FD780F8B(MtpClient *self, int handle);
+int SceMtpClient_4F90EE05(MtpClient *self, int ohfi, SceUInt64 offset, SceUInt64 size, int *outHandle);
+int SceMtpClient_81C63E0D(MtpClient *self, int handle);
+int SceMtpClient_D637EAE2(MtpClient *self, int storageId, int *outHandle);
+int SceMtpClient_6F043EE9(MtpClient *self, int handle, void *out28);
+int SceMtpClient_0ADF80E0(MtpClient *self, int ohfi, const void *list, SceSize count, int *outHandle);
+int SceMtpClient_A0607634(MtpClient *self, int handle);
+int RecvData2(MtpClient *self, int handle, void *buf, SceSize size, SceSize *outRecv,
+	      SceUInt64 *outRemaining);
+int SendData2(MtpClient *self, int handle, const void *buf, SceSize size, SceSize *outSent,
+	      SceUInt64 *outRemaining);
 }
 
 /* Low-level IPMI RPC stubs (mtp_client_rpc.cpp, 0x810085AC..0x8100B44F) */
