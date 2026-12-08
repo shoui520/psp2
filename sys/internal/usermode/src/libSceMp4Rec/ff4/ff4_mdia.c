@@ -134,7 +134,7 @@ int32_t ff4_write_hdlr_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_hdlr_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_hdlr_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4HdlrPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -217,7 +217,7 @@ int32_t ff4_write_mdhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_mdhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mdhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MdhdPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -245,7 +245,7 @@ int32_t ff4_write_mdhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 	return ret;
 }
 
-int32_t ff4_write_mdia_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mdia_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			       uint64_t pos, const Ff4MdiaPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -272,7 +272,7 @@ int32_t ff4_write_mdia_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return ret;
 }
 
-int32_t ff4_plan_hdlr(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4HdlrModel *model,
+__attribute__((noinline)) int32_t ff4_plan_hdlr(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4HdlrModel *model,
 		      Ff4HdlrPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -302,7 +302,7 @@ int32_t ff4_calc_media_duration(Ff4SessionImpl *sess, const Ff4TrackModel *track
 	return ret;
 }
 
-int32_t ff4_plan_mdhd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4TrackModel *track,
+__attribute__((noinline)) int32_t ff4_plan_mdhd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4TrackModel *track,
 		      Ff4MdhdPlan *outPlan)
 {
 	int32_t ret = FF4_OK;

@@ -282,7 +282,7 @@ int32_t ff4_u64_mul128(uint64_t a, uint64_t b, uint64_t *outHi, uint64_t *outLo)
 	return FF4_OK;
 }
 
-int32_t ff4_u64_shl128(uint64_t val, uint32_t shift, uint64_t *outHi, uint64_t *outLo)
+__attribute__((noinline)) int32_t ff4_u64_shl128(uint64_t val, uint32_t shift, uint64_t *outHi, uint64_t *outLo)
 {
 	uint64_t hi = 0;
 	uint64_t lo = 0;

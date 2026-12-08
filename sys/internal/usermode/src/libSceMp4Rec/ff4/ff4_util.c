@@ -30,7 +30,7 @@ int32_t ff4_buf_free(Ff4SessionImpl *sess, Ff4Buffer *buf)
 	return FF4_OK;
 }
 
-int32_t ff4_stream_reset(Ff4SessionImpl *sess, Ff4BufStream *stream)
+__attribute__((noinline)) int32_t ff4_stream_reset(Ff4SessionImpl *sess, Ff4BufStream *stream)
 {
 	if (sess == NULL || stream == NULL)
 		return FF4_ERR_INVALID_ARG;

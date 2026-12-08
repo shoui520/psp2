@@ -308,7 +308,7 @@ int32_t ff4_write_iods_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_iods_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_iods_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4IodsPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -400,7 +400,7 @@ int32_t ff4_write_mvhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_mvhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mvhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MoovPlan *moovMvhd,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -755,7 +755,7 @@ int32_t ff4_plan_trex(Ff4SessionImpl *sess, const Ff4TrackModel *track, Ff4TrexP
 	return FF4_OK;
 }
 
-int32_t ff4_free_mvex_plan(Ff4SessionImpl *sess, void *plan)
+__attribute__((noinline)) int32_t ff4_free_mvex_plan(Ff4SessionImpl *sess, void *plan)
 {
 	Ff4MvexPlan *mp = (Ff4MvexPlan *)plan;
 
@@ -816,7 +816,7 @@ int32_t ff4_write_trex_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_trex_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_trex_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4TrexPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -881,7 +881,7 @@ int32_t ff4_write_mehd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_mehd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mehd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MehdPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -909,7 +909,7 @@ int32_t ff4_write_mehd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 	return ret;
 }
 
-int32_t ff4_write_mvex_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mvex_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			       uint64_t pos, const Ff4MvexPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1005,7 +1005,7 @@ int32_t ff4_plan_mvex(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 	return ret;
 }
 
-int32_t ff4_write_mvex_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mvex_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MvexPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1337,7 +1337,7 @@ int32_t ff4_write_meta_item_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t 
 	return ret;
 }
 
-int32_t ff4_write_meta_list_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_meta_list_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const Ff4MetaBoxPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4MetaItemPlan *cur;

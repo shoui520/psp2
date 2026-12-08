@@ -58,7 +58,7 @@ int32_t _scePngConvert24to32(void *buf, int32_t height, int32_t width, uint32_t 
 	return (int32_t)(totalPixels * 4U);
 }
 
-static int32_t readIhdr(const uint8_t *ihdr, int32_t *outWidth, int32_t *outHeight,
+static __attribute__((noinline)) int32_t readIhdr(const uint8_t *ihdr, int32_t *outWidth, int32_t *outHeight,
 	int32_t *outFormat, int32_t *outColorType, int32_t *outBitsPerPixel)
 {
 	uint32_t interlace = ihdr[12];

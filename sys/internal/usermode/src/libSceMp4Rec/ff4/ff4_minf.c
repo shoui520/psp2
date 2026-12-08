@@ -131,7 +131,7 @@ int32_t ff4_add_dref_entry(Ff4SessionImpl *sess, Ff4DrefEntry **listHeadTail,
 	return ret;
 }
 
-int32_t ff4_write_url_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_url_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			      const Ff4BoxDataBuf *loc, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t hdr[4];
@@ -380,7 +380,7 @@ __attribute__((noinline)) int32_t ff4_write_nmhd_payload(Ff4SessionImpl *sess, v
 	return ret;
 }
 
-int32_t ff4_write_nmhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_nmhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MinfHdrPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -440,7 +440,7 @@ int32_t ff4_write_smhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_smhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_smhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MinfHdrPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -498,7 +498,7 @@ int32_t ff4_write_vmhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_vmhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_vmhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MinfHdrPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -525,7 +525,7 @@ int32_t ff4_write_vmhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 	return ret;
 }
 
-int32_t ff4_write_minf_hdr_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_minf_hdr_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			       uint64_t pos, const Ff4MinfHdrPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -581,7 +581,7 @@ __attribute__((noinline)) int32_t ff4_write_minf_payload(Ff4SessionImpl *sess, c
 	return ret;
 }
 
-int32_t ff4_plan_dref(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4DrefEntry *const *listHeadTail,
+__attribute__((noinline)) int32_t ff4_plan_dref(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4DrefEntry *const *listHeadTail,
 		      Ff4DrefPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -597,7 +597,7 @@ int32_t ff4_plan_dref(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4DrefEn
 	return ret;
 }
 
-int32_t ff4_plan_dinf(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4DrefEntry *const *listHeadTail,
+__attribute__((noinline)) int32_t ff4_plan_dinf(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4DrefEntry *const *listHeadTail,
 		      Ff4DinfPlan *outPlan)
 {
 	uint64_t drefTotal = 0;

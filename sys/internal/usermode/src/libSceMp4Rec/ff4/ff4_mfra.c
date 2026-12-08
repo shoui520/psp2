@@ -273,7 +273,7 @@ int32_t ff4_plan_tfra(Ff4SessionImpl *sess, Ff4Buffer *scratch, const Ff4FormatO
 	return ret;
 }
 
-int32_t ff4_write_tfra_box(Ff4SessionImpl *sess, Ff4Buffer *scratch, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_write_tfra_box(Ff4SessionImpl *sess, Ff4Buffer *scratch, const Ff4FormatOpts *opts,
 			   void *fileCtx, uint64_t pos, const Ff4TfraPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {

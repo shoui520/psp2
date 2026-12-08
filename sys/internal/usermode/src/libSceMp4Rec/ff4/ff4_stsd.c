@@ -861,7 +861,7 @@ int32_t ff4_write_plain_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint6
 	return ret;
 }
 
-int32_t ff4_plan_plain_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_plain_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 			     const Ff4StsdEntry *entryPtr, void *outPlanPtr)
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
@@ -1068,7 +1068,7 @@ int32_t ff4_write_book_entry_payload(Ff4SessionImpl *sess, void *fileCtx, uint64
 	return ret;
 }
 
-int32_t ff4_plan_book_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_book_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 			    const Ff4StsdEntry *entryPtr, void *outPlanPtr)
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
@@ -2366,7 +2366,7 @@ int32_t ff4_plan_stsd_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uin
 	}
 }
 
-int32_t ff4_write_plain_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_plain_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				  uint64_t pos, const void *planPtr,
 				  uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -2391,7 +2391,7 @@ int32_t ff4_write_plain_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opt
 	return ret;
 }
 
-int32_t ff4_write_lcom_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_lcom_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				 uint64_t pos, const void *planPtr,
 				 uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -2417,7 +2417,7 @@ int32_t ff4_write_lcom_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts
 	return ret;
 }
 
-int32_t ff4_write_book_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_book_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				 uint64_t pos, const void *planPtr,
 				 uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -2442,7 +2442,7 @@ int32_t ff4_write_book_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts
 	return ret;
 }
 
-int32_t ff4_write_mp4s_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mp4s_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				 uint64_t pos, const void *planPtr,
 				 uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -2468,7 +2468,7 @@ int32_t ff4_write_mp4s_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts
 	return ret;
 }
 
-int32_t ff4_write_text_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_text_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				 uint64_t pos, uint32_t kind, const void *planPtr,
 				 uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -2496,7 +2496,7 @@ int32_t ff4_write_text_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts
 	return ret;
 }
 
-int32_t ff4_write_mp4a_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mp4a_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				 uint64_t pos, const void *planPtr,
 				 uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -2522,7 +2522,7 @@ int32_t ff4_write_mp4a_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts
 	return ret;
 }
 
-int32_t ff4_write_video_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_video_entry_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 				  uint64_t pos, uint32_t kind, const void *planPtr,
 				  uint64_t *outWritten, uint64_t *accumWritten)
 {

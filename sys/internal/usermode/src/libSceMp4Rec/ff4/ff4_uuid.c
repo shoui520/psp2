@@ -1080,7 +1080,7 @@ int32_t ff4_write_mtct_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return FF4_OK;
 }
 
-int32_t ff4_write_mtct_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mtct_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const void *mtctPlan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1147,7 +1147,7 @@ int32_t ff4_write_mtsh_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_mtsh_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_mtsh_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const void *mtshPlan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {

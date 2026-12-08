@@ -956,7 +956,7 @@ int32_t ff4_write_edts_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return ret;
 }
 
-int32_t ff4_write_edts_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_edts_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const void *planPtr,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1067,7 +1067,7 @@ int32_t ff4_write_tref_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return FF4_OK;
 }
 
-int32_t ff4_write_tref_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_tref_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4TrefPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1170,7 +1170,7 @@ int32_t ff4_write_tkhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return ret;
 }
 
-int32_t ff4_write_tkhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_tkhd_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const void *planPtr,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1357,7 +1357,7 @@ int32_t ff4_choose_elst_version(const Ff4FormatOpts *opts, const Ff4EditListMode
 	return FF4_OK;
 }
 
-int32_t ff4_plan_elst(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_elst(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      Ff4EditListModel *edts, void *outElstPlan)
 {
 	Ff4ElstPlan *plan = (Ff4ElstPlan *)outElstPlan;
