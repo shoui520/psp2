@@ -1145,7 +1145,7 @@ int32_t ff4_plan_book_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 
 /* ---- esds / mp4s writers & planners ---- */
 
-int32_t ff4_write_sl_config_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_sl_config_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const void *planPtr,
 				    uint64_t *outWritten, uint64_t *accumWritten)
 {

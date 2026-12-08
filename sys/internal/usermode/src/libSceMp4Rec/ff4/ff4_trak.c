@@ -1027,7 +1027,7 @@ int32_t ff4_write_trak_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return ret;
 }
 
-int32_t ff4_sum_edit_duration(Ff4SessionImpl *sess, const Ff4EditListModel *edts, uint64_t *outDur)
+__attribute__((noinline)) int32_t ff4_sum_edit_duration(Ff4SessionImpl *sess, const Ff4EditListModel *edts, uint64_t *outDur)
 {
 	const Ff4EditEntryNode *cur;
 	uint64_t hi = 0;

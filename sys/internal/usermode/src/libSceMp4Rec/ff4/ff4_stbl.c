@@ -142,7 +142,7 @@ static void ff4_free_run_blocks(Ff4SessionImpl *sess, Ff4StblRunBlock *head)
 
 /* ---- OD sample descriptor serialization & planning ---- */
 
-int32_t ff4_write_od_es_id_ref_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_od_es_id_ref_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				       const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4OdItemPlan *plan = (const Ff4OdItemPlan *)planPtr;
@@ -875,7 +875,7 @@ int32_t ff4_tfra_append(Ff4SessionImpl *sess, const Ff4TfraEntry *entry, void *t
 
 /* ---- Plan initializers & predicates ---- */
 
-int32_t ff4_init_stts_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
+__attribute__((noinline)) int32_t ff4_init_stts_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
 			   Ff4SttsPlan *outPlan)
 {
 	if (sess == NULL || outPlan == NULL)
@@ -884,7 +884,7 @@ int32_t ff4_init_stts_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag
 	return FF4_OK;
 }
 
-int32_t ff4_init_ctts_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
+__attribute__((noinline)) int32_t ff4_init_ctts_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
 			   Ff4CttsPlan *outPlan)
 {
 	if (sess == NULL || outPlan == NULL)
@@ -894,7 +894,7 @@ int32_t ff4_init_ctts_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag
 	return FF4_OK;
 }
 
-int32_t ff4_init_stsc_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
+__attribute__((noinline)) int32_t ff4_init_stsc_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
 			   Ff4SttsPlan *outPlan)
 {
 	if (sess == NULL || outPlan == NULL)
@@ -903,7 +903,7 @@ int32_t ff4_init_stsc_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag
 	return FF4_OK;
 }
 
-int32_t ff4_init_stsz_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
+__attribute__((noinline)) int32_t ff4_init_stsz_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
 			   Ff4StszPlan *outPlan)
 {
 	uint32_t fixedSize = 0;
@@ -967,7 +967,7 @@ int32_t ff4_init_stco_plan(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return FF4_OK;
 }
 
-int32_t ff4_init_stss_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
+__attribute__((noinline)) int32_t ff4_init_stss_plan(Ff4SessionImpl *sess, const Ff4SampleTableModel *frag,
 			   Ff4SttsPlan *outPlan)
 {
 	if (sess == NULL || outPlan == NULL)

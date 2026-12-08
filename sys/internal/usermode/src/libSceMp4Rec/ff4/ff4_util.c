@@ -624,7 +624,7 @@ int32_t ff4_pool_parse_header(Ff4SessionImpl *sess, const void *ptr, Ff4AllocHea
 	return FF4_OK;
 }
 
-void ff4_pool_free(Ff4SessionImpl *sess, void *ptr)
+__attribute__((noinline)) void ff4_pool_free(Ff4SessionImpl *sess, void *ptr)
 {
 	Ff4AllocHeader hdr;
 	uint8_t *base;

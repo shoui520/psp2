@@ -5,7 +5,7 @@
  */
 #include "ff4_internal.h"
 
-int32_t ff4_stsc_cursor_peek_next(const Ff4StscCursor *cur, uint32_t *outFirstChunk)
+__attribute__((noinline)) int32_t ff4_stsc_cursor_peek_next(const Ff4StscCursor *cur, uint32_t *outFirstChunk)
 {
 	const Ff4StblRunBlock *blk;
 	const uint32_t *entry;

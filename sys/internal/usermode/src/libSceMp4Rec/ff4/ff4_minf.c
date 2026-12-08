@@ -345,7 +345,7 @@ int32_t ff4_write_dinf_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 	return ret;
 }
 
-int32_t ff4_write_nmhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_nmhd_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint8_t buf[4];

@@ -462,7 +462,7 @@ int32_t ff4_free_chunk_node_list(Ff4SessionImpl *sess, Ff4BoxChunkNode *head)
 	return FF4_OK;
 }
 
-int32_t ff4_free_esds_model(Ff4SessionImpl *sess, Ff4EsdsModel *esds)
+__attribute__((noinline)) int32_t ff4_free_esds_model(Ff4SessionImpl *sess, Ff4EsdsModel *esds)
 {
 	if (sess == NULL)
 		return FF4_ERR_INVALID_ARG;
@@ -719,7 +719,7 @@ int32_t ff4_free_extra_plan_list(Ff4SessionImpl *sess, void *head)
 	return FF4_OK;
 }
 
-int32_t ff4_free_esds_plan(Ff4SessionImpl *sess, void *plan)
+__attribute__((noinline)) int32_t ff4_free_esds_plan(Ff4SessionImpl *sess, void *plan)
 {
 	Ff4EsdsPlan *ep = (Ff4EsdsPlan *)plan;
 
@@ -824,7 +824,7 @@ int32_t ff4_free_mtsm_plan_list(Ff4SessionImpl *sess, void *head)
 	return FF4_OK;
 }
 
-int32_t ff4_free_uuid_plan(Ff4SessionImpl *sess, void *plan)
+__attribute__((noinline)) int32_t ff4_free_uuid_plan(Ff4SessionImpl *sess, void *plan)
 {
 	Ff4UuidPlan *up = (Ff4UuidPlan *)plan;
 
@@ -944,7 +944,7 @@ int32_t ff4_free_run_block_list_c(Ff4SessionImpl *sess, void *head)
 	return FF4_OK;
 }
 
-int32_t ff4_free_run_group_list(Ff4SessionImpl *sess, void *head)
+__attribute__((noinline)) int32_t ff4_free_run_group_list(Ff4SessionImpl *sess, void *head)
 {
 	Ff4RunGroupNode *cur = (Ff4RunGroupNode *)head;
 
