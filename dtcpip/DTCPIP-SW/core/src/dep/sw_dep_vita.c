@@ -234,6 +234,19 @@ int swDepEventInit(struct SwDepEvent *event)
 	return 11;
 }
 
+/* second copy of the event initializer (0x81062AB6) */
+int swDepEventInitCopy(struct SwDepEvent *event)
+{
+	event->signaled = 0;
+	if (sceKernelCreateLwMutex(&event->mutex, "sce_sws_event_mutex", 0x2000u, 0, NULL) < 0)
+		return 11;
+	if (sceKernelCreateLwCond(&event->cond, "sce_sws_event_cond", 0x2000u,
+				  &event->mutex, NULL) >= 0)
+		return 0;
+	sceKernelDeleteLwMutex(&event->mutex);
+	return 11;
+}
+
 /* initialize the worker's embedded event */
 int swDepWorkerEventInit(struct SwDepWorker *worker)
 {

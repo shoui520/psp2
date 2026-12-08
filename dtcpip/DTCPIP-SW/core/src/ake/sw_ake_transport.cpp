@@ -235,6 +235,30 @@ extern "C" int swWorkerProcessItemsCopy(void *self)
 	return state;
 }
 
+/* abort every unfinished item in the worker list (0x810466E2) */
+extern "C" void swWorkerAbortItemsCopy(void *self)
+{
+	struct SwWorkerView *view = (struct SwWorkerView *)self;
+	SwListIterator it = view->items.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (it != view->items.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL) {
+			void *item = NULL;
+
+			if (swWord1CTake2Copy(entry, &item) == 0 &&
+			    item != NULL &&
+			    ((int (*)(void *))(*(void ***)item)[4])(item) == 0)
+				((void (*)(void *, int))(*(void ***)item)[9])(
+					item, 1025);
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+}
+
 SwAkeObserverBase::~SwAkeObserverBase()
 {
 }
@@ -1027,6 +1051,38 @@ extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
 		swListIteratorPrevCopy1(&scratch, &it, 0);
 	}
 	return 0;
+}
+
+/* sum the per-entry result, stopping when an entry reports -1 (0x8104653A) */
+extern "C" int swAkeSessionSumResultsCopy(void *selfPtr)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int total = 0;
+	SwListIterator it = view->entries.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (total != -1 && it != view->entries.end()) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			int count = ((int (*)(void *))(*(void ***)entry)[2])(
+				entry);
+
+			if (count == -1) {
+				SwNetAddress peer;
+
+				entry->getPeerAddr(&peer);
+				total = -1;
+			} else {
+				total += count;
+			}
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return total;
 }
 
 /* store the label of the entry that matches the peer address (0x81045E2C) */
