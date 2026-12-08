@@ -583,8 +583,7 @@ int Mp4Demuxer::findEnabledVideoTrack()
 {
 	int found = -1;
 	for (uint32_t i = 0; i < this->cursors.count; i++) {
-		Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-		if (cursor->enabled != 0 && cursor->track->isVideo())
+		if (this->cursors.at(i).enabled != 0 && this->cursors.at(i).track->isVideo())
 			found = (int)i;
 	}
 	return found;
@@ -680,12 +679,14 @@ int Mp4Demuxer::stepKeyFrameForward(Mp4DemuxSample *outSample)
 	if (videoIdx == -1)
 		return -1;
 
-	Mp4TrackCursor *videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
 	uint32_t nextKey = 0;
 	int64_t keyTs = 0;
-	if (!videoCursor->track->findKeyFrame(true, (uint32_t)videoCursor->currentSample, &nextKey, &keyTs))
+	Mp4TrackCursor *videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
+	uint32_t current = (uint32_t)this->cursors.at((uint32_t)videoIdx).currentSample;
+	if (!videoCursor->track->findKeyFrame(true, current, &nextKey, &keyTs))
 		return 1;
 
+	videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
 	videoCursor->currentSample = (int32_t)nextKey;
 	for (uint32_t i = 0; i < this->cursors.count; i++) {
 		if ((int32_t)i == videoIdx)
@@ -696,18 +697,19 @@ int Mp4Demuxer::stepKeyFrameForward(Mp4DemuxSample *outSample)
 			other->currentSample = aligned;
 	}
 
+	videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
 	if (videoCursor->track->fragmentTrack != NULL)
 		videoCursor->track->fragmentTrack->isAtFirstSample();
 	else
 		videoCursor->track->syncSampleTable->findPrevSyncSample(videoCursor->currentSample);
 
 	outSample->trackIndex = videoIdx;
-	if (mp4CursorReadSample(videoCursor, this->movie, outSample) != 0)
+	if (mp4CursorReadSample(&this->cursors.at((uint32_t)videoIdx), this->movie, outSample) != 0)
 		return -1;
 
 	this->lastSample = outSample;
 	outSample->isKeyFrame = 1;
-	mp4CursorRewind(videoCursor);
+	mp4CursorRewind(&this->cursors.at((uint32_t)videoIdx));
 	return 0;
 }
 
@@ -720,12 +722,14 @@ int Mp4Demuxer::stepKeyFrameBackward(Mp4DemuxSample *outSample)
 	if (videoIdx == -1)
 		return -1;
 
-	Mp4TrackCursor *videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
 	uint32_t prevKey = 0;
 	int64_t keyTs = 0;
-	if (!videoCursor->track->findKeyFrame(false, (uint32_t)videoCursor->currentSample, &prevKey, &keyTs))
+	Mp4TrackCursor *videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
+	uint32_t current = (uint32_t)this->cursors.at((uint32_t)videoIdx).currentSample;
+	if (!videoCursor->track->findKeyFrame(false, current, &prevKey, &keyTs))
 		return 1;
 
+	videoCursor = mp4CursorListElem(&this->cursors, (uint32_t)videoIdx);
 	videoCursor->currentSample = (int32_t)prevKey;
 	for (uint32_t i = 0; i < this->cursors.count; i++) {
 		if ((int32_t)i == videoIdx)
@@ -737,12 +741,12 @@ int Mp4Demuxer::stepKeyFrameBackward(Mp4DemuxSample *outSample)
 	}
 
 	outSample->trackIndex = videoIdx;
-	if (mp4CursorReadSample(videoCursor, this->movie, outSample) != 0)
+	if (mp4CursorReadSample(&this->cursors.at((uint32_t)videoIdx), this->movie, outSample) != 0)
 		return -1;
 
 	this->lastSample = outSample;
 	outSample->isKeyFrame = 1;
-	mp4CursorRewind(videoCursor);
+	mp4CursorRewind(&this->cursors.at((uint32_t)videoIdx));
 	return 0;
 }
 
@@ -809,12 +813,12 @@ int Mp4Demuxer::readTrackSample(uint32_t trackIndex, Mp4DemuxSample *outSample)
 	if ((int32_t)trackIndex > (int32_t)this->cursors.count)
 		return -1;
 
-	Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, trackIndex);
-	if (cursor->track == NULL || cursor->track->getExtractor() == NULL)
+	if (this->cursors.at(trackIndex).track == NULL ||
+	    this->cursors.at(trackIndex).track->getExtractor() == NULL)
 		return -1;
 
 	outSample->trackIndex = (int32_t)trackIndex;
-	int err = mp4CursorReadSample(cursor, this->movie, outSample);
+	int err = mp4CursorReadSample(&this->cursors.at(trackIndex), this->movie, outSample);
 	if (err >= 0)
 		this->lastSample = outSample;
 	return err;
@@ -839,8 +843,8 @@ int Mp4Demuxer::findEnabledNonVideoTrack()
 {
 	int found = -1;
 	for (uint32_t i = 0; i < this->cursors.count; i++) {
-		Mp4TrackCursor *cursor = mp4CursorListElem(&this->cursors, i);
-		if (cursor->enabled != 0 && !mp4CursorIsEof(cursor) && !cursor->track->isVideo())
+		if (this->cursors.at(i).enabled != 0 && !mp4CursorIsEof(&this->cursors.at(i)) &&
+		    !this->cursors.at(i).track->isVideo())
 			found = (int)i;
 	}
 	return found;
