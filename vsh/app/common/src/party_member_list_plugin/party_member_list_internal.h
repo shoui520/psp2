@@ -905,6 +905,7 @@ public:
 
 private:
 	PmlResult OpenDialog();
+	PmlResult CloseDialog();
 
 	PmlMessageDialogParam m_param;
 	paf::Plugin *m_plugin;

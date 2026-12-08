@@ -89,15 +89,19 @@ PmlResult PmlMessageDialog::Open(PmlGuiParam *param)
 	return res;
 }
 
+inline PmlResult PmlMessageDialog::CloseDialog()
+{
+	PmlResult res;
+	SceCommonGuiDialog_BC311DC0(m_dialogId);
+	return res;
+}
+
 PmlResult PmlMessageDialog::Close()
 {
 	PmlResult res;
 	m_plugin = Plugin::Find("party_memberlist_plugin");
-	if (m_plugin != NULL) {
-		PmlResult closeRes;
-		SceCommonGuiDialog_BC311DC0(m_dialogId);
-		return closeRes;
-	}
+	if (m_plugin != NULL)
+		return CloseDialog();
 	return res;
 }
 
