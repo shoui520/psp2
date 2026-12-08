@@ -923,8 +923,7 @@ typedef struct Ff4MinfPlan {
 	Ff4MinfHdrPlan hdr;       /* +0x08 (24 bytes: a4+2) */
 	Ff4DinfPlan dinf;         /* +0x20 (24 bytes: a4+8) */
 	Ff4StblPlan stbl;         /* +0x38 (112 bytes: a4+14) */
-	uint32_t pad;           /* +0xA8 */
-} Ff4MinfPlan; /* 172 bytes */
+} Ff4MinfPlan; /* 168 bytes */
 
 typedef struct Ff4SttsCursor {
 	uint32_t sampleInRun;     /* +0x00 */
@@ -1021,8 +1020,8 @@ typedef struct Ff4MdiaPlan {
 	uint64_t boxSize;         /* +0x00 */
 	Ff4MdhdPlan mdhd;         /* +0x08 (56 bytes) */
 	Ff4HdlrPlan hdlr;         /* +0x40 (32 bytes) */
-	Ff4MinfPlan minf;         /* +0x60 (172 bytes) */
-} Ff4MdiaPlan; /* 268 bytes */
+	Ff4MinfPlan minf;         /* +0x60 (168 bytes) */
+} Ff4MdiaPlan; /* 264 bytes */
 
 typedef struct Ff4TrakPlan {
 	uint64_t boxSize;         /* +0x00 */
@@ -1031,7 +1030,7 @@ typedef struct Ff4TrakPlan {
 	uint8_t tkhdModel[96];    /* +0x10..+0x6F */
 	Ff4TrefPlan *trefPlan;    /* +0x70 (112, v3[28]) */
 	void *edtsPlan;           /* +0x74 (116, v3[29]) */
-	Ff4MdiaPlan mdia;         /* +0x78 (120..387) */
+	Ff4MdiaPlan mdia;         /* +0x78 (120..383) */
 	Ff4UuidPlan *uuidPlan;    /* +0x180 (384, v3[96]) */
 	struct Ff4TrakPlan *next; /* +0x184 (388, v3[97]) */
 } Ff4TrakPlan; /* 392 bytes */
