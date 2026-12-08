@@ -407,7 +407,7 @@ extern const float g_g729GainPred[4];
 
 G729_VFP float g729AtanPositive(float x);
 G729_VFP float g729Sinf(float angle);
-G729_VFP float g729Cosf(float angle);
+G729_VFP __attribute__((const)) float g729Cosf(float angle);
 G729_VFP float g729Atanf(float x);
 G729_VFP float g729Atan2f(float y, float x);
 G729_VFP float g729Asinf(float x);
@@ -530,7 +530,7 @@ int32_t g729QuaGain6k(const float *code, const float *gCoeff, int32_t subfrLen,
                       float *gainPit, float *gainCod, int32_t tameFlag, G729CoderState *coder);
 int32_t g729QuaGain(const float *code, const float *gCoeff, int32_t subfrLen,
                     float *gainPit, float *gainCod, int32_t tameFlag, G729CoderState *coder);
-G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, uint32_t length);
+G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length);
 int32_t g729EncLag3(int32_t pitchLag, int32_t pitchFrac, int32_t *t0Min, int32_t *t0Max,
                     int32_t pitMin, int32_t pitMax, int32_t subfr, int32_t rateFlag);
 void g729CorrXy2(const float *target, const float *filtPitch, const float *filtCode, float *gCoeff);

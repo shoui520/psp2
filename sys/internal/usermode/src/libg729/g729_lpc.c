@@ -400,17 +400,12 @@ void g729DLsp(const int32_t *prm, float *lspQ, int32_t eraseFlag,
 G729_VFP float g729Levinson(int32_t order, float *autoCorr, float *lpcOut, float *reflCoef,
                             float *oldLpc, float *oldReflCoef)
 {
-	float corr0 = autoCorr[0];
-	float corr1 = autoCorr[1];
-
-	if (corr1 > corr0) {
-		corr1 = corr0;
-		autoCorr[1] = corr0;
-	}
-	reflCoef[0] = -corr1 / corr0;
+	if (autoCorr[1] > autoCorr[0])
+		autoCorr[1] = autoCorr[0];
+	reflCoef[0] = -autoCorr[1] / autoCorr[0];
 	lpcOut[0] = 1.0f;
 	lpcOut[1] = reflCoef[0];
-	float err = corr0 + reflCoef[0] * corr1;
+	float err = autoCorr[0] + reflCoef[0] * autoCorr[1];
 
 	for (int32_t stage = 2; stage <= order; stage++) {
 		float sum = 0.0f;

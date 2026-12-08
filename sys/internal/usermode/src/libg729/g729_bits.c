@@ -41,7 +41,6 @@ void g729SidLspDecode(const int32_t *index, float *lspq, float freqPrev[G729_MA_
 {
 	float lsfq[G729_LPC_ORDER];
 	float lspEle[G729_LPC_ORDER];
-	int32_t maMode = index[0];
 	int32_t cb1Idx = g_g729PtrTab1[index[1]];
 	int32_t cb2Low = g_g729PtrTab2[0][index[2]];
 	int32_t cb2High = g_g729PtrTab2[1][index[2]];
@@ -52,7 +51,7 @@ void g729SidLspDecode(const int32_t *index, float *lspq, float freqPrev[G729_MA_
 		lspEle[i] = g_g729LspCb1[cb1Idx][i] + g_g729LspCb2[cb2High][i];
 
 	g729LspExpand12(lspEle, 0.0012f);
-	g729LspPrevCompose(lspEle, lsfq, g_g729MaPredSid[maMode], freqPrev, g_g729MaPredSumSid[maMode]);
+	g729LspPrevCompose(lspEle, lsfq, g_g729MaPredSid[index[0]], freqPrev, g_g729MaPredSumSid[index[0]]);
 	g729LspPrevUpdate(lspEle, freqPrev);
 	g729LspStability(lsfq, cng);
 
@@ -178,50 +177,49 @@ void g729QuaSidGain(const float *energy, int32_t nbEner, float *enerq, int32_t *
 	if (nbEner == 0) {
 		avgEner = energy[0] * g_g729SidFact[0];
 	} else if (nbEner > 0) {
-		float sum = 0.0f;
-		for (int32_t i = 0; i < nbEner; i++)
+		float sum = energy[0];
+		for (int32_t i = 1; i < nbEner; i++)
 			sum += energy[i];
 		avgEner = sum * g_g729SidFact[nbEner];
 	} else {
 		avgEner = 0.0f;
 	}
 
-	if (avgEner <= 0.15884893f) {
-		*enerq = -12.0f;
-		*idx = 0;
-		return;
-	}
+	float quantized;
+	int32_t qIdx;
 
-	float enerDb = 10.0f * g729Log10f(avgEner);
-	if (enerDb <= -8.0f) {
-		*enerq = -12.0f;
-		*idx = 0;
-		return;
-	}
-	if (enerDb >= 65.0f) {
-		*enerq = 66.0f;
-		*idx = 31;
-		return;
-	}
-	if (enerDb <= 14.0f) {
-		int32_t qIdx = (int32_t)((enerDb + 10.0f) * 0.25f);
-		if (qIdx <= 0) {
-			qIdx = 1;
-			*enerq = -4.0f;
-		} else {
-			*enerq = (float)qIdx * 4.0f - 8.0f;
-		}
-		*idx = qIdx;
+	if (avgEner <= 0.15884893f) {
+		quantized = -12.0f;
+		qIdx = 0;
 	} else {
-		int32_t qIdx = (int32_t)((enerDb - 3.0f) * 0.5f);
-		if (qIdx <= 5) {
-			qIdx = 6;
-			*enerq = 16.0f;
+		float enerDb = 10.0f * g729Log10f(avgEner);
+
+		if (enerDb <= -8.0f) {
+			quantized = -12.0f;
+			qIdx = 0;
+		} else if (enerDb >= 65.0f) {
+			quantized = 66.0f;
+			qIdx = 31;
+		} else if (enerDb <= 14.0f) {
+			qIdx = (int32_t)((enerDb + 10.0f) * 0.25f);
+			if (qIdx <= 0) {
+				qIdx = 1;
+				quantized = -4.0f;
+			} else {
+				quantized = (float)qIdx * 4.0f - 8.0f;
+			}
 		} else {
-			*enerq = (float)qIdx * 2.0f + 4.0f;
+			qIdx = (int32_t)((enerDb - 3.0f) * 0.5f);
+			if (qIdx <= 5) {
+				qIdx = 6;
+				quantized = 16.0f;
+			} else {
+				quantized = (float)qIdx * 2.0f + 4.0f;
+			}
 		}
-		*idx = qIdx;
 	}
+	*enerq = quantized;
+	*idx = qIdx;
 }
 
 static inline void g729PackBits(uint8_t *outBytes, uint32_t bitPos, int32_t value, int32_t numBits)

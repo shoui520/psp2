@@ -344,29 +344,23 @@ int32_t g729QuaGain(const float *code, const float *gCoeff, int32_t subfrLen,
 	return g_g729GainImap2[bestIdxB] + 16 * g_g729GainImap1[bestIdxA];
 }
 
-G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, uint32_t length)
+G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length)
 {
-	if (length <= 0) {
-		gCoeff[0] = 0.01f;
-		gCoeff[1] = 0.01f;
-		return 0.0f;
-	}
-
 	float xyEven = 0.0f;
 	float xyOdd = 0.0f;
-	for (uint32_t i = 0; i < length; i += 2) {
+	for (int32_t i = 0; i < length; i += 2) {
 		xyEven += filtered[i] * target[i];
 		xyOdd += filtered[i + 1] * target[i + 1];
 	}
 	float xy = xyEven + xyOdd;
 
-	float yyEven = 0.0f;
+	float yyEven = 0.01f;
 	float yyOdd = 0.0f;
-	for (uint32_t i = 0; i < length; i += 2) {
+	for (int32_t i = 0; i < length; i += 2) {
 		yyEven += filtered[i] * filtered[i];
 		yyOdd += filtered[i + 1] * filtered[i + 1];
 	}
-	float yy = yyEven + yyOdd + 0.01f;
+	float yy = yyEven + yyOdd;
 
 	gCoeff[0] = yy;
 	gCoeff[1] = -2.0f * xy + 0.01f;
@@ -462,34 +456,34 @@ void g729DecLag3(int32_t index, int32_t pitMin, int32_t pitMax, int32_t subfr,
 			*pitchLag = index - 112;
 			*pitchFrac = 0;
 		}
-		return;
-	}
-
-	int32_t lo = *pitchLag - 5;
-	if (lo < pitMin)
-		lo = pitMin;
-	if (lo + 9 > pitMax)
-		lo = pitMax - 9;
-
-	if (rateFlag != 0) {
-		int32_t delta = (index + 2) / 3 - 1;
-		*pitchLag = delta + lo;
-		*pitchFrac = index - 2 - delta * 3;
 	} else {
-		int32_t masked = index & 15;
-		if (masked <= 3) {
-			*pitchLag = lo + masked;
-			*pitchFrac = 0;
-		} else if (masked <= 11) {
-			*pitchFrac = masked % 3;
-			*pitchLag = (masked - *pitchFrac) / 3 + lo + 2;
-			if (*pitchFrac == 2) {
-				*pitchFrac = -1;
-				(*pitchLag)++;
-			}
+		int32_t lo = *pitchLag - 5;
+		if (lo < pitMin)
+			lo = pitMin;
+		int32_t hi = lo + 9;
+		if (hi > pitMax)
+			lo = pitMax - 9;
+
+		if (rateFlag != 0) {
+			int32_t delta = (index + 2) / 3 - 1;
+			*pitchLag = delta + lo;
+			*pitchFrac = index - 2 - delta * 3;
 		} else {
-			*pitchLag = lo + masked - 6;
-			*pitchFrac = 0;
+			int32_t masked = index & 15;
+			if (masked <= 3) {
+				*pitchLag = lo + masked;
+				*pitchFrac = 0;
+			} else if (masked <= 11) {
+				*pitchFrac = masked % 3;
+				*pitchLag = (masked - *pitchFrac) / 3 + lo + 2;
+				if (*pitchFrac == 2) {
+					*pitchFrac = -1;
+					(*pitchLag)++;
+				}
+			} else {
+				*pitchLag = lo + masked - 6;
+				*pitchFrac = 0;
+			}
 		}
 	}
 }
