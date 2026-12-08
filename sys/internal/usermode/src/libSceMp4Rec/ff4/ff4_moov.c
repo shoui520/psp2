@@ -1126,7 +1126,7 @@ int32_t ff4_is_valid_tref_id_lo(uint32_t id, int32_t *outValid)
 	return FF4_OK;
 }
 
-int32_t ff4_add_tref_tag(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *tagParam)
+__attribute__((noinline)) int32_t ff4_add_tref_tag(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *tagParam)
 {
 	const uint8_t *bytes = (const uint8_t *)tagParam;
 	Ff4NodeU8 *found = NULL;
@@ -1161,7 +1161,7 @@ int32_t ff4_add_tref_tag(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *
 	return ret;
 }
 
-int32_t ff4_set_tref_value(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *valParam)
+__attribute__((noinline)) int32_t ff4_set_tref_value(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *valParam)
 {
 	const uint32_t *words = (const uint32_t *)valParam;
 	Ff4NodeU32 *node = NULL;
@@ -1205,11 +1205,14 @@ int32_t ff4_add_meta_tref(Ff4SessionImpl *sess, Ff4TrefEntry **headTail, const u
 				if (ret == FF4_OK)
 					ret = ff4_add_tref_tag(sess, found, param);
 			} else {
+				uint16_t type;
+
 				node = (Ff4TrefEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+				type = param[0];
 				if (node == NULL) {
 					ret = FF4_ERR_NO_MEM;
 				} else {
-					node->type = param[0];
+					node->type = type;
 					ret = ff4_set_tref_value(sess, node, param);
 					if (ret == FF4_OK)
 						ret = ff4_add_tref_tag(sess, node, param);

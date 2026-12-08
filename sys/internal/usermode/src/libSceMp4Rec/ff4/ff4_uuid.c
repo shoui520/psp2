@@ -696,7 +696,7 @@ int32_t ff4_add_mtdt_zpck_table(Ff4SessionImpl *sess, Ff4MtdtEntry **headTail,
 	return ret;
 }
 
-int32_t ff4_write_zpck_table_to_buf(Ff4SessionImpl *sess, Ff4BoxDataBuf *dstBuf,
+__attribute__((noinline)) int32_t ff4_write_zpck_table_to_buf(Ff4SessionImpl *sess, Ff4BoxDataBuf *dstBuf,
 				    const Ff4ZpckTable *table)
 {
 	Ff4BoxDataBuf *tmp;
@@ -718,7 +718,7 @@ int32_t ff4_write_zpck_table_to_buf(Ff4SessionImpl *sess, Ff4BoxDataBuf *dstBuf,
 	return ret;
 }
 
-int32_t ff4_append_zpck_pair(Ff4SessionImpl *sess, Ff4ZpckTable *table, const uint32_t pair[2])
+__attribute__((noinline)) int32_t ff4_append_zpck_pair(Ff4SessionImpl *sess, Ff4ZpckTable *table, const uint32_t pair[2])
 {
 	Ff4NodePair *node = NULL;
 	int32_t ret = FF4_OK;
@@ -752,18 +752,22 @@ int32_t ff4_append_zpck_entry_to_mtdt(Ff4SessionImpl *sess, Ff4MtdtEntry *mtdt,
 	Ff4ZpckTable *table = NULL;
 	int32_t ret;
 
-	if (sess == NULL || mtdt == NULL || pair == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	table = (Ff4ZpckTable *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*table));
-	if (table == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_parse_zpck_table(sess, mtdt->data, 0, mtdt->size, table);
-	if (ret == FF4_OK) {
-		ret = ff4_append_zpck_pair(sess, table, pair);
-		if (ret == FF4_OK)
-			ret = ff4_write_zpck_table_to_buf(sess, (Ff4BoxDataBuf *)&mtdt->data, table);
+	if (sess == NULL || mtdt == NULL || pair == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		table = (Ff4ZpckTable *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*table));
+		if (table == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			ret = ff4_parse_zpck_table(sess, mtdt->data, 0, mtdt->size, table);
+			if (ret == FF4_OK) {
+				ret = ff4_append_zpck_pair(sess, table, pair);
+				if (ret == FF4_OK)
+					ret = ff4_write_zpck_table_to_buf(sess,
+									  (Ff4BoxDataBuf *)&mtdt->data,
+									  table);
+			}
+		}
 	}
 	ff4_free_zpck_table(sess, table);
 	return ret;
@@ -844,32 +848,36 @@ int32_t ff4_add_mtdf_entry(Ff4SessionImpl *sess, Ff4MtdfEntry **headTail, const 
 	Ff4MtdfEntry *existing = NULL;
 	int32_t ret;
 
-	if (sess == NULL || headTail == NULL || in == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL || headTail == NULL || in == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		node = (Ff4MtdfEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			node->fourcc = in->fourcc;
+			node->langCode = in->langCode;
+			node->dataType = in->dataType;
 
-	node = (Ff4MtdfEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	node->fourcc = in->fourcc;
-	node->langCode = in->langCode;
-	node->dataType = in->dataType;
-
-	ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&node->data, in->data, in->size);
-	if (ret == FF4_OK) {
-		ret = ff4_find_mtdf_entry(sess, headTail[0], in->fourcc, in->langCode,
-					  in->dataType, &existing);
-		if (ret == FF4_OK) {
-			if (existing != NULL) {
-				ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&existing->data,
-							node->data, node->size);
-			} else {
-				if (headTail[0] != NULL)
-					headTail[1]->next = node;
-				else
-					headTail[0] = node;
-				headTail[1] = node;
-				node = NULL;
+			ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&node->data, in->data,
+						in->size);
+			if (ret == FF4_OK) {
+				ret = ff4_find_mtdf_entry(sess, headTail[0], in->fourcc, in->langCode,
+							  in->dataType, &existing);
+				if (ret == FF4_OK) {
+					if (existing != NULL) {
+						ret = ff4_copy_data_buf(sess, 0,
+									(Ff4BoxDataBuf *)&existing->data,
+									node->data, node->size);
+					} else {
+						if (headTail[0] != NULL)
+							headTail[1]->next = node;
+						else
+							headTail[0] = node;
+						headTail[1] = node;
+						node = NULL;
+					}
+				}
 			}
 		}
 	}
@@ -988,31 +996,40 @@ int32_t ff4_set_mtsm_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 int32_t ff4_add_mtct_entry(Ff4SessionImpl *sess, Ff4NodeTriple **headTail,
 			   const uint32_t vals[3], uint32_t *outCount)
 {
-	Ff4NodeTriple *node;
+	Ff4NodeTriple *node = NULL;
 	uint32_t count = 0;
 	int32_t ret;
 
-	if (headTail == NULL || vals == NULL || outCount == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (headTail == NULL || vals == NULL || outCount == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		node = (Ff4NodeTriple *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			Ff4NodeTriple *head;
 
-	node = (Ff4NodeTriple *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
+			node->a = vals[0];
+			node->b = vals[1];
+			node->c = vals[2];
+			node->next = NULL;
 
-	node->a = vals[0];
-	node->b = vals[1];
-	node->c = vals[2];
-	node->next = NULL;
+			head = headTail[0];
+			if (head != NULL) {
+				headTail[1]->next = node;
+			} else {
+				headTail[0] = node;
+				head = node;
+			}
+			headTail[1] = node;
+			node = NULL;
 
-	if (headTail[0] != NULL)
-		headTail[1]->next = node;
-	else
-		headTail[0] = node;
-	headTail[1] = node;
-
-	ret = ff4_count_triple_list(headTail[0], &count);
-	if (ret == FF4_OK)
-		*outCount = count;
+			ret = ff4_count_triple_list(head, &count);
+			if (ret == FF4_OK)
+				*outCount = count;
+		}
+	}
+	ff4_free_triple_list(sess, node);
 	return ret;
 }
 

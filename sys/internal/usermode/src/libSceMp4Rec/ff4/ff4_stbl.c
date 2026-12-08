@@ -457,7 +457,7 @@ int32_t ff4_plan_od_entry(Ff4SessionImpl *sess, Ff4TrefEntry *tref, void *outPla
 	if (sess == NULL || tref == NULL || plan == NULL) {
 		ret = FF4_ERR_INVALID_ARG;
 	} else {
-		plan->odId = (uint16_t)tref->type;
+		plan->odId = tref->type;
 		for (cur = tref->trackIds; cur != NULL; cur = cur->next) {
 			incNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*incNode));
 			if (incNode == NULL) {

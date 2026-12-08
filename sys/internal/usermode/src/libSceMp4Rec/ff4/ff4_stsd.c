@@ -831,24 +831,38 @@ int32_t ff4_add_avcc_nalu(Ff4SessionImpl *sess, Ff4NodeBuf **headTail, const voi
 	Ff4NodeBuf *node = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || headTail == NULL || in == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (in->kind >= 2u)
-		return FF4_ERR_INTERNAL;
+	if (sess == NULL || headTail == NULL || in == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (in->kind >= 2u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		uint32_t kind;
 
-	node = (Ff4NodeBuf *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&node->data, in->data, in->size);
-	if (ret == FF4_OK) {
-		node->next = NULL;
-		if (headTail[0] != NULL)
-			headTail[1]->next = node;
-		else
-			headTail[0] = node;
-		headTail[1] = node;
-		node = NULL;
+		node = (Ff4NodeBuf *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		kind = in->kind;
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			switch (kind) {
+			case 0:
+				ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&node->data, in->data,
+							in->size);
+				break;
+			case 1:
+				ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)&node->data, in->data,
+							in->size);
+				break;
+			}
+			if (ret == FF4_OK) {
+				node->next = NULL;
+				if (headTail[0] != NULL)
+					headTail[1]->next = node;
+				else
+					headTail[0] = node;
+				headTail[1] = node;
+				node = NULL;
+			}
+		}
 	}
 
 	ff4_free_buf_list(sess, node);
@@ -860,21 +874,29 @@ int32_t ff4_set_stsd_text_subbox(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, c
 	Ff4StsdEntryFull *entry = (Ff4StsdEntryFull *)entryPtr;
 	const Ff4TextSubBoxData *in = (const Ff4TextSubBoxData *)subBoxPtr;
 	Ff4TextSubBoxData *dst;
+	Ff4TextSubBoxData *node = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || entry == NULL || in == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (entry->kind != 9u)
-		return FF4_ERR_INTERNAL;
-
-	dst = entry->u.text.subBox;
-	if (dst == NULL) {
-		dst = (Ff4TextSubBoxData *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*dst));
-		if (dst == NULL)
-			return FF4_ERR_NO_MEM;
+	if (sess == NULL || entry == NULL || in == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->kind != 9u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		dst = entry->u.text.subBox;
+		if (dst == NULL) {
+			node = (Ff4TextSubBoxData *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+			dst = node;
+		}
+		if (dst == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			*dst = *in;
+			entry->u.text.subBox = dst;
+			node = NULL;
+		}
 	}
-	*dst = *in;
-	entry->u.text.subBox = dst;
-	return FF4_OK;
+	ff4_free_single(sess, node);
+	return ret;
 }
 
 /* ---- Plain / sinf / LBIN / book writers & planners ---- */

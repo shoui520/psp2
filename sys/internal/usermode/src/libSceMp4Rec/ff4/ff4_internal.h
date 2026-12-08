@@ -280,7 +280,7 @@ typedef struct Ff4DrefEntry {
 } Ff4DrefEntry;
 
 typedef struct Ff4TrefEntry {
-	uint32_t type;
+	uint16_t type;
 	Ff4NodeU32 *trackIds;
 	Ff4NodeU32 *trackIdsTail;
 	Ff4NodeU8 *extraIds;

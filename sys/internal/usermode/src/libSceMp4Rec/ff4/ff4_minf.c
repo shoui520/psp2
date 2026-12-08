@@ -86,35 +86,45 @@ int32_t ff4_add_dref_entry(Ff4SessionImpl *sess, Ff4DrefEntry **listHeadTail,
 	uint32_t count = 0;
 	int32_t ret = FF4_OK;
 
-	if (listHeadTail == NULL || entryIn == NULL || outIndex == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	node = (Ff4DrefEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	if (entryIn[0] == FF4_BOX_URL) {
-		ret = ff4_copy_url_entry(sess, (const void *const *)(entryIn + 1),
-					 (Ff4BoxDataBuf *)&node->location);
-	} else if (entryIn[0] == FF4_BOX_URN) {
-		ret = ff4_copy_urn_entry(sess, (const void *const *)(entryIn + 1),
-					 (Ff4BoxDataBuf *)&node->location);
+	if (listHeadTail == NULL || entryIn == NULL || outIndex == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
 	} else {
-		ret = FF4_ERR_INTERNAL;
-	}
-
-	if (ret == FF4_OK) {
-		node->type = entryIn[0];
-		if (listHeadTail[0] != NULL) {
-			listHeadTail[1]->next = node;
+		node = (Ff4DrefEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
 		} else {
-			listHeadTail[0] = node;
+			switch (entryIn[0]) {
+			case FF4_BOX_URL:
+				ret = ff4_copy_url_entry(sess, (const void *const *)(entryIn + 1),
+							 (Ff4BoxDataBuf *)&node->location);
+				break;
+			case FF4_BOX_URN:
+				ret = ff4_copy_urn_entry(sess, (const void *const *)(entryIn + 1),
+							 (Ff4BoxDataBuf *)&node->location);
+				break;
+			default:
+				ret = FF4_ERR_INTERNAL;
+				break;
+			}
+
+			if (ret == FF4_OK) {
+				Ff4DrefEntry *head;
+
+				node->type = entryIn[0];
+				head = listHeadTail[0];
+				if (head != NULL) {
+					listHeadTail[1]->next = node;
+				} else {
+					listHeadTail[0] = node;
+					head = node;
+				}
+				listHeadTail[1] = node;
+				node = NULL;
+				ret = ff4_count_dref_list(head, &count);
+				if (ret == FF4_OK)
+					*outIndex = count;
+			}
 		}
-		listHeadTail[1] = node;
-		node = NULL;
-		ret = ff4_count_dref_list(listHeadTail[0], &count);
-		if (ret == FF4_OK)
-			*outIndex = count;
 	}
 
 	ff4_free_dref_list(sess, node);

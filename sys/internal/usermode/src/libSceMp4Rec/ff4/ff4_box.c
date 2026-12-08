@@ -1224,7 +1224,7 @@ int32_t ff4_find_tref_by_id(Ff4TrefEntry *head, uint16_t id, Ff4TrefEntry **outE
 	if (outEntry == NULL)
 		return FF4_ERR_INVALID_ARG;
 	while (cur != NULL) {
-		if ((uint16_t)cur->type == id)
+		if (cur->type == id)
 			break;
 		cur = cur->next;
 	}
