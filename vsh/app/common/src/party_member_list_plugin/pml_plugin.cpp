@@ -97,7 +97,7 @@ void PmlEventPageBase::OnWidgetEvent(int32_t type, Handler *handler, Event *even
 	}
 }
 
-void PmlPluginPageBase::RegisterChildEvent(Widget *root, IDParam id,
+__attribute__((noinline)) void PmlPluginPageBase::RegisterChildEvent(Widget *root, IDParam id,
 					   int32_t eventId, void *userArg)
 {
 	Widget *child = root->FindChild(id, 0);
@@ -105,7 +105,7 @@ void PmlPluginPageBase::RegisterChildEvent(Widget *root, IDParam id,
 				new EventCBListener(ChildEventCallback, userArg), false);
 }
 
-void PmlPluginPageBase::UnregisterChildEvent(Widget *root, IDParam id, int32_t eventId)
+__attribute__((noinline)) void PmlPluginPageBase::UnregisterChildEvent(Widget *root, IDParam id, int32_t eventId)
 {
 	Widget *child = root->FindChild(id, 0);
 	child->DeleteEventCallback(eventId, ChildEventCallback, NULL);
@@ -127,7 +127,7 @@ void PmlEventPageBase::AddEventEntry(Widget *root, const IDParam &id, int32_t ev
 	entry.userArg = userArg;
 	m_events.push_back(entry);
 
-	RegisterChildEvent(root, id, eventId, userArg);
+	PmlPluginPageBase::RegisterChildEvent(root, id, eventId, userArg);
 }
 
 void PmlEventPageBase::RemoveEventById(Widget *root, const IDParam &id)
@@ -135,7 +135,7 @@ void PmlEventPageBase::RemoveEventById(Widget *root, const IDParam &id)
 	vector<PmlEventEntry>::iterator it = m_events.begin();
 	while (it != m_events.end()) {
 		if (id.GetIDHash() == it->idHash) {
-			UnregisterChildEvent(root, id, it->eventId);
+			PmlPluginPageBase::UnregisterChildEvent(root, id, it->eventId);
 			it = m_events.erase(it);
 		} else {
 			++it;
@@ -151,7 +151,7 @@ void PmlEventPageBase::RemoveEventEntry(Widget *root, const IDParam &id, int32_t
 			break;
 		}
 	}
-	UnregisterChildEvent(root, id, eventId);
+	PmlPluginPageBase::UnregisterChildEvent(root, id, eventId);
 }
 
 void PmlPluginPageBase::RequestAvatar(const string &onlineId)
