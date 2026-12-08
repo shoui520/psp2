@@ -336,12 +336,12 @@ int32_t ff4_free_single(Ff4SessionImpl *sess, void *ptr)
 	return FF4_OK;
 }
 
-int32_t ff4_free_brand_list(Ff4SessionImpl *sess, Ff4NodeU32 *head)
+__attribute__((noinline)) int32_t ff4_free_pair_list(Ff4SessionImpl *sess, Ff4NodePair *head)
 {
 	if (sess == NULL)
 		return FF4_ERR_INVALID_ARG;
 	while (head != NULL) {
-		Ff4NodeU32 *next = head->next;
+		Ff4NodePair *next = head->next;
 		ff4_pool_free(sess, head);
 		head = next;
 	}
@@ -723,33 +723,38 @@ int32_t ff4_parse_zpck_entries(Ff4SessionImpl *sess, const uint8_t *buf, uint64_
 {
 	const uint8_t *cur;
 	const uint8_t *end;
+	Ff4NodePair *node = NULL;
 	uint32_t i;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || buf == NULL || table == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL || buf == NULL || table == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		cur = buf + (uintptr_t)offset;
+		end = cur + (uintptr_t)size;
+		for (i = 0; i < entryCount; i++) {
+			if ((uintptr_t)(end - cur) < 12u)
+				break;
+			node = (Ff4NodePair *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(Ff4NodePair));
+			if (node == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			node->a = ff4_get_be32(cur);
+			node->b = ff4_get_be32(cur + 4);
+			node->next = NULL;
+			cur += 12;
 
-	cur = buf + (uintptr_t)offset;
-	end = cur + (uintptr_t)size;
-	for (i = 0; i < entryCount; i++) {
-		Ff4NodePair *node;
-
-		if ((uintptr_t)(end - cur) < 12u)
-			break;
-		node = (Ff4NodePair *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(Ff4NodePair));
-		if (node == NULL)
-			return FF4_ERR_NO_MEM;
-		node->a = ff4_get_be32(cur);
-		node->b = ff4_get_be32(cur + 4);
-		node->next = NULL;
-		cur += 12;
-
-		if (table->head != NULL)
-			table->tail->next = node;
-		else
-			table->head = node;
-		table->tail = node;
+			if (table->head != NULL)
+				table->tail->next = node;
+			else
+				table->head = node;
+			table->tail = node;
+			node = NULL;
+		}
 	}
-	return FF4_OK;
+	ff4_free_pair_list(sess, node);
+	return ret;
 }
 
 int32_t ff4_parse_zpck_table_hdr(Ff4SessionImpl *sess, const uint8_t *buf, uint64_t offset,

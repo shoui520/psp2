@@ -1646,7 +1646,7 @@ int32_t ff4_free_dref_list(Ff4SessionImpl *sess, Ff4DrefEntry *head);
 int32_t ff4_free_buf_list(Ff4SessionImpl *sess, Ff4NodeBuf *head);
 int32_t ff4_free_buf_node(Ff4SessionImpl *sess, Ff4NodeBuf *node);
 int32_t ff4_free_single(Ff4SessionImpl *sess, void *ptr);
-int32_t ff4_free_brand_list(Ff4SessionImpl *sess, Ff4NodeU32 *head);
+int32_t ff4_free_pair_list(Ff4SessionImpl *sess, Ff4NodePair *head);
 int32_t ff4_free_id_list(Ff4SessionImpl *sess, Ff4NodeU8 *head);
 int32_t ff4_free_track_id_list(Ff4SessionImpl *sess, Ff4NodeU32 *head);
 int32_t ff4_free_tref_list(Ff4SessionImpl *sess, Ff4TrefEntry *head);

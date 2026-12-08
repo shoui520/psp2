@@ -720,25 +720,30 @@ int32_t ff4_write_zpck_table_to_buf(Ff4SessionImpl *sess, Ff4BoxDataBuf *dstBuf,
 
 int32_t ff4_append_zpck_pair(Ff4SessionImpl *sess, Ff4ZpckTable *table, const uint32_t pair[2])
 {
-	Ff4NodePair *node;
+	Ff4NodePair *node = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || table == NULL || pair == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL || table == NULL || pair == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		node = (Ff4NodePair *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			node->a = pair[0];
+			node->b = pair[1];
+			node->next = NULL;
 
-	node = (Ff4NodePair *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	node->a = pair[0];
-	node->b = pair[1];
-	node->next = NULL;
-
-	if (table->head != NULL)
-		table->tail->next = node;
-	else
-		table->head = node;
-	table->tail = node;
-	return FF4_OK;
+			if (table->head != NULL)
+				table->tail->next = node;
+			else
+				table->head = node;
+			table->tail = node;
+			node = NULL;
+		}
+	}
+	ff4_free_pair_list(sess, node);
+	return ret;
 }
 
 int32_t ff4_append_zpck_entry_to_mtdt(Ff4SessionImpl *sess, Ff4MtdtEntry *mtdt,
