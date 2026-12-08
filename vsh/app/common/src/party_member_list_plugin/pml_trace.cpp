@@ -82,11 +82,14 @@ PmlTraceFileAppender::PmlTraceFileAppender(const string &name,
 
 	LocalFile localFile;
 	if (openMode != "a") {
-		int32_t err = 0;
-		string fullPath = string("") + m_filePath;
-		SharedPtr<File> file = LocalFile::Open(fullPath.c_str(), 0x603, 0, &err);
-		if (err == 0)
-			file->Close();
+		int32_t err;
+		SharedPtr<File> file;
+		string fullPath;
+		fullPath.append(m_filePath);
+		file = LocalFile::Open(fullPath.c_str(), 0x603, 0, &err);
+		if (err != 0)
+			return;
+		file->Close();
 	}
 }
 
@@ -196,7 +199,7 @@ void PmlTrace::BeginReload(SceInt32 flags, const vector<SceInt32> &levels)
 	s_pmlTraceReloadLock.WriterUnlock();
 }
 
-void PmlTrace::EndReload()
+__attribute__((noinline)) void PmlTrace::EndReload()
 {
 	s_pmlTraceReloadLock.WriterLock();
 	if (s_pmlTraceReloadState != NULL) {
