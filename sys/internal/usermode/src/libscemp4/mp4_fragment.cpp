@@ -313,8 +313,7 @@ bool Mp4TrackFragment::isAtEnd()
 Mp4FragmentManager::Mp4FragmentManager(Mp4Atom *inRoot, int32_t primaryVideoTimescale, int32_t moofCount, const uint32_t *inParams, int32_t inHint)
 {
 	SceKernelLwMutexOptParam opt;
-	Mp4TrackFragment *nullFrag = NULL;
-	Mp4SidxEntry zeroSidx;
+	Mp4TrackFragment *nullFrag;
 
 	this->rootAtom = inRoot;
 	this->sequenceNumber = 0;
@@ -334,6 +333,7 @@ Mp4FragmentManager::Mp4FragmentManager(Mp4Atom *inRoot, int32_t primaryVideoTime
 	opt.size = sizeof(opt);
 	sceKernelCreateLwMutex(&this->trackFragments.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
 
+	sceClibMemset(&nullFrag, 0, sizeof(nullFrag));
 	Mp4ListNode<Mp4TrackFragment *> *fragSent = (Mp4ListNode<Mp4TrackFragment *> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4TrackFragment *>));
 	if (fragSent != NULL) {
 		fragSent->prev = NULL;
@@ -353,10 +353,16 @@ Mp4FragmentManager::Mp4FragmentManager(Mp4Atom *inRoot, int32_t primaryVideoTime
 	opt.size = sizeof(opt);
 	sceKernelCreateLwMutex(&this->sidxEntries.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
 
+	Mp4SidxEntry zeroSidx = { 0 };
 	sceClibMemset(&zeroSidx, 0, sizeof(zeroSidx));
 	Mp4ListNode<Mp4SidxEntry> *sidxSent = (Mp4ListNode<Mp4SidxEntry> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4SidxEntry>));
 	if (sidxSent != NULL) {
 		sidxSent->prev = NULL;
+		sidxSent->value.referencedSize = 0;
+		sidxSent->value.durationTicks = 0.0f;
+		sidxSent->value.startTimeTicks = 0.0f;
+		sidxSent->value.startsWithSap = 0;
+		sidxSent->value.sapDeltaTime = 0;
 		sidxSent->next = NULL;
 		sceClibMemcpy_safe(&sidxSent->value, &zeroSidx, sizeof(zeroSidx));
 	}
@@ -366,6 +372,21 @@ Mp4FragmentManager::Mp4FragmentManager(Mp4Atom *inRoot, int32_t primaryVideoTime
 	this->initParams[1] = inParams[1];
 	this->initParams[2] = inParams[2];
 	this->trackHint = inHint;
+
+	while (this->trackFragments.count != 0) {
+		sceKernelLockLwMutex(&this->trackFragments.mutex, 1, NULL);
+		if (this->trackFragments.count != 0 && this->trackFragments.tail != NULL) {
+			Mp4ListNode<Mp4TrackFragment *> *tail = this->trackFragments.tail;
+			Mp4ListNode<Mp4TrackFragment *> *prev = mp4FragListFindPrev(tail, tail);
+			if (prev != NULL)
+				prev->next = NULL;
+			mp4MspaceFree(tail);
+			this->trackFragments.tail = prev;
+			this->trackFragments.count--;
+			this->trackFragments.totalBytes -= sizeof(Mp4ListNode<Mp4TrackFragment *>);
+		}
+		sceKernelUnlockLwMutex(&this->trackFragments.mutex, 1);
+	}
 }
 
 void Mp4FragmentManager::clear()

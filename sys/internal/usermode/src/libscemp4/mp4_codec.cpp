@@ -1306,18 +1306,21 @@ int Mp4StreamFormat::getStreamDescription(Mp4StreamDescription *outDesc, uint32_
 
 	switch (this->format) {
 	case MP4_FORMAT_AVC:
-		if (index != 0)
-			return 0;
-		return this->fillVideoDesc(outDesc, spsIndex);
+		if (index == 0)
+			return this->fillVideoDesc(outDesc, spsIndex);
+		break;
+	case MP4_FORMAT_RAW_VID:
+		break;
 	case MP4_FORMAT_AAC:
-		if (index != 0)
-			return 0;
-		return this->fillAudioDesc(outDesc);
+		if (index == 0)
+			return this->fillAudioDesc(outDesc);
+		break;
 	case MP4_FORMAT_TIMEDTEXT:
 		return this->fillTimedTextDesc(outDesc);
 	default:
-		return 0;
+		break;
 	}
+	return 0;
 }
 
 bool Mp4StreamFormat::selectStreamDescription(const Mp4StreamDescription *desc)

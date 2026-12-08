@@ -74,12 +74,12 @@ static inline __attribute__((always_inline)) void mp4ReleaseSampleSizeTable(Mp4S
 			mp4MspaceFree(ctrl);
 			Mp4SampleSizeTable *tbl = *objSlot;
 			if (tbl != NULL) {
-				if (tbl->stcoMappedAtom != NULL)
-					tbl->stcoMappedAtom->unmapBuffer();
-				if (tbl->stscMappedAtom != NULL)
-					tbl->stscMappedAtom->unmapBuffer();
-				if (tbl->stszMappedAtom != NULL)
-					tbl->stszMappedAtom->unmapBuffer();
+				if (tbl->stcoMap.atom != NULL)
+					tbl->stcoMap.atom->unmapBuffer();
+				if (tbl->stscMap.atom != NULL)
+					tbl->stscMap.atom->unmapBuffer();
+				if (tbl->stszMap.atom != NULL)
+					tbl->stszMap.atom->unmapBuffer();
 				mp4MspaceFree(tbl);
 			}
 		}
@@ -815,7 +815,7 @@ int Mp4Movie::readData(int64_t offset, uint32_t length, void *dst)
 Mp4Movie::Mp4Movie(Mp4Atom *inRootAtom, SceAvPlayerMemAllocator *inAllocator, int32_t inStreamFlags)
 {
 	SceKernelLwMutexOptParam opt;
-	Mp4Track *nullTrack = NULL;
+	Mp4Track *nullTrack;
 
 	this->rootAtom = inRootAtom;
 	this->rootAtomRef = mp4CreateRefControl();
@@ -831,6 +831,7 @@ Mp4Movie::Mp4Movie(Mp4Atom *inRootAtom, SceAvPlayerMemAllocator *inAllocator, in
 	opt.size = sizeof(opt);
 	sceKernelCreateLwMutex(&this->tracks.mutex, "0Demux_Stl_Handler_Mutex ", 0, 0, &opt);
 
+	sceClibMemset(&nullTrack, 0, sizeof(nullTrack));
 	Mp4ListNode<Mp4Track *> *sentinel = (Mp4ListNode<Mp4Track *> *)mp4MspaceAllocZero(8, sizeof(Mp4ListNode<Mp4Track *>));
 	if (sentinel != NULL) {
 		sentinel->prev = NULL;

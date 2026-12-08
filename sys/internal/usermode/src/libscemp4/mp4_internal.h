@@ -523,6 +523,12 @@ public:
 	int64_t                  parsedOffset;
 };
 
+/* A table atom kept mapped while its payload is read */
+struct Mp4MappedPayload {
+	Mp4Atom *atom;
+	uint8_t *data;
+};
+
 /* Sample size / sample-to-chunk / chunk-offset table (stsz, stsc, stco/co64) */
 class Mp4SampleSizeTable {
 public:
@@ -533,8 +539,7 @@ public:
 	int64_t getSampleOffset(int sampleIndex);
 
 	Mp4Atom *stszAtom;
-	Mp4Atom *stszMappedAtom;
-	uint8_t *stszData;
+	Mp4MappedPayload stszMap;
 	int32_t  sampleCount;
 	int32_t  maxSampleSize;
 	int32_t  uniformSampleSize;
@@ -543,11 +548,9 @@ public:
 	uint8_t  isCo64;
 	uint8_t  pad[3];
 	Mp4Atom *stscAtom;
-	Mp4Atom *stscMappedAtom;
-	uint8_t *stscData;
+	Mp4MappedPayload stscMap;
 	Mp4Atom *stcoAtom;
-	Mp4Atom *stcoMappedAtom;
-	uint8_t *stcoData;
+	Mp4MappedPayload stcoMap;
 	int32_t  cachedFirstSample;
 	int32_t  cachedEndSample;
 	int32_t  cachedStscIndex;
@@ -1191,12 +1194,12 @@ inline __attribute__((always_inline)) Mp4Track::~Mp4Track()
 			sceKernelDeleteLwMutex(&this->sampleSizeTableRef->mutex);
 			mp4MspaceFree(this->sampleSizeTableRef);
 			if (this->sampleSizeTable != NULL) {
-				if (this->sampleSizeTable->stcoMappedAtom != NULL)
-					this->sampleSizeTable->stcoMappedAtom->unmapBuffer();
-				if (this->sampleSizeTable->stscMappedAtom != NULL)
-					this->sampleSizeTable->stscMappedAtom->unmapBuffer();
-				if (this->sampleSizeTable->stszMappedAtom != NULL)
-					this->sampleSizeTable->stszMappedAtom->unmapBuffer();
+				if (this->sampleSizeTable->stcoMap.atom != NULL)
+					this->sampleSizeTable->stcoMap.atom->unmapBuffer();
+				if (this->sampleSizeTable->stscMap.atom != NULL)
+					this->sampleSizeTable->stscMap.atom->unmapBuffer();
+				if (this->sampleSizeTable->stszMap.atom != NULL)
+					this->sampleSizeTable->stszMap.atom->unmapBuffer();
 				mp4MspaceFree(this->sampleSizeTable);
 			}
 		}

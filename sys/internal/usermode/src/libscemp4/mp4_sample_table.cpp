@@ -3,23 +3,26 @@
 __attribute__((noinline)) Mp4SampleSizeTable::Mp4SampleSizeTable()
 {
 	this->isCo64 = 0;
-	this->stcoData = NULL;
+	this->stcoMap.data = NULL;
 	this->cachedFirstSample = 0;
 	this->cachedEndSample = 0;
 	this->cachedStscIndex = 0;
 	this->stcoAtom = NULL;
-	this->stcoMappedAtom = NULL;
-	this->stscMappedAtom = NULL;
-	this->stscData = NULL;
+	this->stcoMap.atom = NULL;
+	this->stscMap.atom = NULL;
+	this->stscMap.data = NULL;
 	this->stscAtom = NULL;
 	this->stscEntryCount = 0;
 	this->chunkCount = 0;
 	this->maxSampleSize = 0;
 	this->uniformSampleSize = 0;
-	this->stszData = NULL;
+	this->stszMap.data = NULL;
 	this->sampleCount = 0;
 	this->stszAtom = NULL;
-	this->stszMappedAtom = NULL;
+	this->stszMap.atom = NULL;
+	sceClibMemset(&this->stszMap, 0, sizeof(this->stszMap));
+	sceClibMemset(&this->stscMap, 0, sizeof(this->stscMap));
+	sceClibMemset(&this->stcoMap, 0, sizeof(this->stcoMap));
 }
 
 int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
@@ -28,14 +31,14 @@ int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
 	if (this->stszAtom == NULL)
 		return MP4_ERR_GENERIC;
 
-	if (this->stszMappedAtom != NULL)
-		this->stszMappedAtom->unmapBuffer();
-	this->stszMappedAtom = this->stszAtom;
+	if (this->stszMap.atom != NULL)
+		this->stszMap.atom->unmapBuffer();
+	this->stszMap.atom = this->stszAtom;
 
 	uint8_t *buf = this->stszAtom->mapBuffer();
 	if (buf != NULL)
 		buf += this->stszAtom->getHeaderSize();
-	this->stszData = buf;
+	this->stszMap.data = buf;
 	if (buf == NULL)
 		return MP4_ERR_NO_MEMORY;
 	if (buf[0] != 0)
@@ -62,14 +65,14 @@ int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
 	if (this->stscAtom == NULL)
 		return MP4_ERR_GENERIC;
 
-	if (this->stscMappedAtom != NULL)
-		this->stscMappedAtom->unmapBuffer();
-	this->stscMappedAtom = this->stscAtom;
+	if (this->stscMap.atom != NULL)
+		this->stscMap.atom->unmapBuffer();
+	this->stscMap.atom = this->stscAtom;
 
 	buf = this->stscAtom->mapBuffer();
 	if (buf != NULL)
 		buf += this->stscAtom->getHeaderSize();
-	this->stscData = buf;
+	this->stscMap.data = buf;
 	this->stscEntryCount = (int32_t)mp4ReadBe32(buf + 4);
 
 	this->stcoAtom = stblAtom->findChildByTypeAtOrAfter(FOURCC_STCO, 0);
@@ -82,14 +85,14 @@ int Mp4SampleSizeTable::init(Mp4Atom *stblAtom)
 		this->isCo64 = 1;
 	}
 
-	if (this->stcoMappedAtom != NULL)
-		this->stcoMappedAtom->unmapBuffer();
-	this->stcoMappedAtom = this->stcoAtom;
+	if (this->stcoMap.atom != NULL)
+		this->stcoMap.atom->unmapBuffer();
+	this->stcoMap.atom = this->stcoAtom;
 
 	buf = this->stcoAtom->mapBuffer();
 	if (buf != NULL)
 		buf += this->stcoAtom->getHeaderSize();
-	this->stcoData = buf;
+	this->stcoMap.data = buf;
 	if (buf == NULL)
 		return MP4_ERR_NO_MEMORY;
 
@@ -101,7 +104,7 @@ uint32_t Mp4SampleSizeTable::getSampleSize(int sampleIndex)
 {
 	if (this->uniformSampleSize != 0)
 		return (uint32_t)this->uniformSampleSize;
-	return mp4ReadBe32(this->stszData + 12 + sampleIndex * 4);
+	return mp4ReadBe32(this->stszMap.data + 12 + sampleIndex * 4);
 }
 
 int64_t Mp4SampleSizeTable::getSampleOffset(int sampleIndex)
@@ -120,7 +123,7 @@ int64_t Mp4SampleSizeTable::getSampleOffset(int sampleIndex)
 	uint32_t firstChunkZeroBased = 0;
 
 	while (entryIdx < this->stscEntryCount) {
-		const uint8_t *entry = this->stscData + 8 + entryIdx * 12;
+		const uint8_t *entry = this->stscMap.data + 8 + entryIdx * 12;
 		firstChunkZeroBased = mp4ReadBe32(entry) - 1;
 		samplesPerChunk = mp4ReadBe32(entry + 4);
 		uint32_t nextFirstChunk = mp4ReadBe32(entry + 12);
@@ -145,7 +148,7 @@ int64_t Mp4SampleSizeTable::getSampleOffset(int sampleIndex)
 		byteOffsetInChunk = sampleInChunk * this->uniformSampleSize;
 	} else {
 		for (int32_t s = sampleIndex - sampleInChunk; s < sampleIndex; s++)
-			byteOffsetInChunk += (int32_t)mp4ReadBe32(this->stszData + 12 + s * 4);
+			byteOffsetInChunk += (int32_t)mp4ReadBe32(this->stszMap.data + 12 + s * 4);
 	}
 
 	if (chunkIndex >= this->chunkCount)
@@ -153,9 +156,9 @@ int64_t Mp4SampleSizeTable::getSampleOffset(int sampleIndex)
 
 	uint64_t chunkFileOffset;
 	if (this->isCo64 != 0)
-		chunkFileOffset = mp4ReadBe64(this->stcoData + 8 + chunkIndex * 8);
+		chunkFileOffset = mp4ReadBe64(this->stcoMap.data + 8 + chunkIndex * 8);
 	else
-		chunkFileOffset = mp4ReadBe32(this->stcoData + 8 + chunkIndex * 4);
+		chunkFileOffset = mp4ReadBe32(this->stcoMap.data + 8 + chunkIndex * 4);
 
 	return (int64_t)chunkFileOffset + byteOffsetInChunk;
 }
