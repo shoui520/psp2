@@ -1249,7 +1249,7 @@ int32_t ff4_read_fragment_cache(Ff4SessionImpl *sess, Ff4Buffer *scratch, Ff4Wri
 				uint32_t fragIdx, void *fileCtx, uint64_t pos, uint64_t availSize);
 int32_t ff4_set_fragment_base_offset(Ff4WriterModels *models, uint32_t fragIdx, uint64_t baseOff);
 int32_t ff4_set_tfhd_override(Ff4WriterModels *models, uint32_t fragIdx, uint32_t trackIdx,
-			      uint8_t mask, const void *params);
+			      uint32_t mask, const void *params);
 
 /* Additional stbl hooks used by ff4_minf / ff4_moof */
 int32_t ff4_plan_stbl(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4TrackModel *track,
@@ -1390,7 +1390,7 @@ int32_t ff4_plan_mvex(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 int32_t ff4_write_mvex_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const Ff4MvexPlan *plan,
 			   uint64_t *outWritten, uint64_t *accumWritten);
-int32_t ff4_set_trex_defaults(Ff4WriterModels *models, uint32_t trackIdx, uint8_t mask,
+int32_t ff4_set_trex_defaults(Ff4WriterModels *models, uint32_t trackIdx, uint32_t mask,
 			      const uint32_t *params);
 int32_t ff4_finalize_trex_defaults(Ff4WriterModels *models);
 int32_t ff4_is_valid_tref_id_hi(uint32_t id, int32_t *outValid);

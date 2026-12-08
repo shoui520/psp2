@@ -1031,7 +1031,7 @@ int32_t ff4_write_mvex_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 	return ret;
 }
 
-int32_t ff4_set_trex_defaults(Ff4WriterModels *models, uint32_t trackIdx, uint8_t mask,
+int32_t ff4_set_trex_defaults(Ff4WriterModels *models, uint32_t trackIdx, uint32_t mask,
 			      const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;

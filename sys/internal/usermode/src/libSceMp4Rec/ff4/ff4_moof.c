@@ -448,55 +448,60 @@ int32_t ff4_write_trun_payload(Ff4SessionImpl *sess, Ff4Buffer *scratch, const F
 {
 	Ff4TrunData *trun = NULL;
 	uint8_t hdr[16];
-	uint32_t hdrLen;
+	uint8_t *cur;
 	uint64_t total = 0;
 	uint32_t entryStride;
 	int32_t ret;
 
-	if (sess == NULL || scratch == NULL || opts == NULL || tfhd == NULL || cursor == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	trun = (Ff4TrunData *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trun));
-	if (trun == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_build_trun_data(sess, scratch, opts, tfhd, cursor, trun);
-	if (ret == FF4_OK)
-		ret = ff4_box_seek(sess, fileCtx, pos, 0);
-
-	if (ret == FF4_OK) {
-		ff4_memset(sess, hdr, 0, sizeof(hdr));
-		ff4_put_be32(hdr + 0, trun->flags & 0xFFFFFFu);
-		ff4_put_be32(hdr + 4, trun->sampleCount);
-		hdrLen = 8;
-		if ((trun->flags & 1u) != 0) {
-			ff4_put_be32(hdr + hdrLen, (uint32_t)trun->dataOffset);
-			hdrLen += 4;
+	if (sess == NULL || scratch == NULL || opts == NULL || tfhd == NULL || cursor == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		trun = (Ff4TrunData *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trun));
+		if (trun != NULL) {
+			ret = ff4_build_trun_data(sess, scratch, opts, tfhd, cursor, trun);
+			if (ret == FF4_OK) {
+				ret = ff4_box_seek(sess, fileCtx, pos, 0);
+				if (ret == FF4_OK) {
+					ff4_memset(sess, hdr, 0, sizeof(hdr));
+					cur = hdr;
+					ff4_put_be32(cur, trun->flags & 0xFFFFFFu);
+					cur += 4;
+					ff4_put_be32(cur, trun->sampleCount);
+					cur += 4;
+					if ((trun->flags & 1u) != 0) {
+						ff4_put_be32(cur, (uint32_t)trun->dataOffset);
+						cur += 4;
+					}
+					if ((trun->flags & 4u) != 0) {
+						ff4_put_be32(cur, trun->firstSampleFlags);
+						cur += 4;
+					}
+					ret = ff4_box_write(sess, fileCtx, hdr, cur - hdr, NULL, &total);
+					if (ret == FF4_OK) {
+						entryStride =
+							(((trun->flags & 0x100u) != 0) ? 4u : 0u) +
+							(((trun->flags & 0x200u) != 0) ? 4u : 0u) +
+							(((trun->flags & 0x400u) != 0) ? 4u : 0u) +
+							(((trun->flags & 0x800u) != 0) ? 4u : 0u);
+						ret = ff4_box_write(sess, fileCtx, trun->tablePtr,
+								    (uint64_t)trun->sampleCount *
+									    (uint64_t)entryStride,
+								    NULL, &total);
+						if (ret == FF4_OK) {
+							if (outWritten != NULL)
+								*outWritten = total;
+							if (accumWritten != NULL)
+								*accumWritten += total;
+						}
+					}
+				}
+			}
+		} else {
+			ret = FF4_ERR_NO_MEM;
 		}
-		if ((trun->flags & 4u) != 0) {
-			ff4_put_be32(hdr + hdrLen, trun->firstSampleFlags);
-			hdrLen += 4;
-		}
-		ret = ff4_box_write(sess, fileCtx, hdr, hdrLen, NULL, &total);
+		if (trun != NULL)
+			ff4_pool_free(sess, trun->tempAlloc);
 	}
-
-	if (ret == FF4_OK) {
-		entryStride = (((trun->flags & 0x100u) != 0) ? 4u : 0u) +
-			      (((trun->flags & 0x200u) != 0) ? 4u : 0u) +
-			      (((trun->flags & 0x400u) != 0) ? 4u : 0u) +
-			      (((trun->flags & 0x800u) != 0) ? 4u : 0u);
-		ret = ff4_box_write(sess, fileCtx, trun->tablePtr,
-				    (uint64_t)trun->sampleCount * (uint64_t)entryStride,
-				    NULL, &total);
-		if (ret == FF4_OK) {
-			if (outWritten != NULL)
-				*outWritten = total;
-			if (accumWritten != NULL)
-				*accumWritten += total;
-		}
-	}
-
-	ff4_pool_free(sess, trun->tempAlloc);
 	ff4_pool_free(sess, trun);
 	return ret;
 }
@@ -1410,7 +1415,7 @@ typedef struct Ff4TfhdOverrideInput {
 } Ff4TfhdOverrideInput;
 
 int32_t ff4_set_tfhd_override(Ff4WriterModels *models, uint32_t fragIdx, uint32_t trackIdx,
-			      uint8_t mask, const void *params)
+			      uint32_t mask, const void *params)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4SampleTableModel *frag = NULL;

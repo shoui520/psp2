@@ -2683,18 +2683,22 @@ int32_t Ff4AddTrackSample(Ff4Writer writerHandle, uint32_t trackHandle,
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 
-	if (writer == NULL || trackHandle == 0 || sample == NULL)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_add_sample(writer->sess, &writer->models, trackHandle, sample, (int32_t)flags);
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_add_sample(writer->sess, &writer->models, trackHandle, sample, (int32_t)flags);
+	return ret;
 }
 
 int32_t Ff4FlushTrackChunk(Ff4Writer writerHandle, uint32_t trackHandle)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 
-	if (writer == NULL || trackHandle == 0)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_commit_chunk(writer->sess, &writer->models, trackHandle);
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_commit_chunk(writer->sess, &writer->models, trackHandle);
+	return ret;
 }
 
 int32_t ff4_shift_track_chunk_offsets(Ff4WriterImpl *writer, uint32_t trackHandle,
@@ -2719,12 +2723,14 @@ int32_t ff4_shift_frag_chunk_offsets(Ff4WriterImpl *writer, uint32_t fragIdx, ui
 				       writer->models.moov->trackHead);
 }
 
-int32_t ff4_set_writer_trex_defaults(Ff4WriterImpl *writer, uint32_t trackHandle, uint8_t mask,
+int32_t ff4_set_writer_trex_defaults(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t mask,
 				     const uint32_t *params)
 {
-	if (writer == NULL || trackHandle == 0 || params == NULL || (mask & ~0xFu) != 0)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_set_trex_defaults(&writer->models, trackHandle, mask, params);
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_set_trex_defaults(&writer->models, trackHandle, mask, params);
+	return ret;
 }
 
 int32_t ff4_begin_first_fragment(Ff4WriterImpl *writer)
@@ -2770,18 +2776,21 @@ int32_t ff4_begin_next_fragment(Ff4WriterImpl *writer)
 
 int32_t ff4_set_writer_frag_base_offset(Ff4WriterImpl *writer, uint32_t fragIdx, uint64_t baseOff)
 {
-	if (writer == NULL || fragIdx == 0)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_set_fragment_base_offset(&writer->models, fragIdx, baseOff);
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_set_fragment_base_offset(&writer->models, fragIdx, baseOff);
+	return ret;
 }
 
 int32_t ff4_set_writer_tfhd_override(Ff4WriterImpl *writer, uint32_t fragIdx, uint32_t trackHandle,
-				     uint8_t mask, const void *params)
+				     uint32_t mask, const void *params)
 {
-	if (writer == NULL || fragIdx == 0 || trackHandle == 0 || params == NULL ||
-	    (mask & ~0x3Bu) != 0)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_set_tfhd_override(&writer->models, fragIdx, trackHandle, mask, params);
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_set_tfhd_override(&writer->models, fragIdx, trackHandle, mask, params);
+	return ret;
 }
 
 int32_t ff4_write_moof(Ff4WriterImpl *writer, uint32_t fragIdx, void *fileCtx, uint64_t offset,
@@ -2860,17 +2869,21 @@ int32_t ff4_clear_writer_fragment(Ff4WriterImpl *writer, uint32_t fragIdx)
 int32_t ff4_write_writer_fragment_cache(Ff4WriterImpl *writer, uint32_t fragIdx, void *fileCtx,
 					uint64_t offset, uint64_t *outWritten)
 {
-	if (writer == NULL || fragIdx == 0 || outWritten == NULL)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_write_fragment_cache(writer->sess, &writer->models, fragIdx, fileCtx,
-					offset, outWritten);
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_write_fragment_cache(writer->sess, &writer->models, fragIdx, fileCtx,
+						offset, outWritten);
+	return ret;
 }
 
 int32_t ff4_read_writer_fragment_cache(Ff4WriterImpl *writer, uint32_t fragIdx, void *fileCtx,
 				       uint64_t offset, uint64_t availSize)
 {
-	if (writer == NULL || fragIdx == 0 || fileCtx == NULL || availSize == 0)
-		return FF4_ERR_INVALID_ARG;
-	return ff4_read_fragment_cache(writer->sess, &writer->scratchBuf, &writer->models,
+	int32_t ret = FF4_ERR_INVALID_ARG;
+
+	if (writer != NULL)
+		ret = ff4_read_fragment_cache(writer->sess, &writer->scratchBuf, &writer->models,
 				       fragIdx, fileCtx, offset, availSize);
+	return ret;
 }
