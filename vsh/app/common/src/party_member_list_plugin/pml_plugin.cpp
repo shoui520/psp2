@@ -211,7 +211,8 @@ void PmlPluginPageBase::AvatarFinishCallback(SceInt32 result,
 					     void *userArg)
 {
 	(void)result;
-	if (job.get() == NULL || userArg == NULL)
+	PmlAvatarJob *avatarJob = job.get();
+	if (avatarJob == NULL || userArg == NULL)
 		return;
 	if (Plugin::Find("party_memberlist_plugin") == NULL)
 		return;
@@ -219,22 +220,21 @@ void PmlPluginPageBase::AvatarFinishCallback(SceInt32 result,
 	RMutex::main_thread_mutex.Lock();
 	vector<PmlAvatarJob *>::iterator jit = s_pmlAvatarJobs.begin();
 	while (jit != s_pmlAvatarJobs.end()) {
-		if ((*jit)->m_onlineId == job->m_onlineId)
+		if ((*jit)->m_onlineId == avatarJob->m_onlineId)
 			jit = s_pmlAvatarJobs.erase(jit);
 		else
 			++jit;
 	}
 
-	if (s_pmlPages.size() != 0) {
-		for (list<PmlPageEntry>::iterator pit = s_pmlPages.begin();
-		     pit != s_pmlPages.end(); ++pit) {
-			pit->page->OnAvatarLoaded(job->m_onlineId, job);
+	if (s_pmlPages.size() == 0) {
+		if (intrusive_ptr<Surface>(avatarJob->m_avatarSurface).get() != NULL) {
+			intrusive_ptr<Surface> ref = avatarJob->m_avatarSurface;
+			ref->Release();
 		}
 	} else {
-		intrusive_ptr<Surface> surf = job->m_avatarSurface;
-		if (surf.get() != NULL) {
-			intrusive_ptr<Surface> ref = job->m_avatarSurface;
-			ref->Release();
+		for (list<PmlPageEntry>::iterator pit = s_pmlPages.begin();
+		     pit != s_pmlPages.end(); ++pit) {
+			pit->page->OnAvatarLoaded(avatarJob->m_onlineId, job);
 		}
 	}
 	RMutex::main_thread_mutex.Unlock();
@@ -302,22 +302,22 @@ PmlResult PmlPluginPageBase::OpenPage(PmlPluginPageBase *page)
 		return res;
 
 	RMutex::main_thread_mutex.Lock();
-	InitEventFunctionEntry entries[2];
-	entries[0].id = pageId;
-	entries[0].func = PageInitCallback;
-	entries[1].id = PmlHashId(0);
-	entries[1].func = NULL;
-	plugin->SetInitEventHandler(entries);
+	{
+		InitEventFunctionEntry entries[2] = {
+			{ pageId, PageInitCallback },
+			{ IDParam(), NULL },
+		};
+		plugin->SetInitEventHandler(entries);
 
-	Plugin::PageOpenParam openParam;
-	openParam.event_handler_table = NULL;
-	openParam.transition_type = Plugin::TransitionType_SlideFromBottom;
+		Plugin::PageOpenParam openParam;
+		openParam.event_handler_table = NULL;
+		openParam.transition_type = Plugin::TransitionType_SlideFromBottom;
 
-	Widget *scene = plugin->PageOpen(pageId, openParam);
-	s_pmlOpenScene = scene;
-	if (scene != NULL)
-		ScePafWidget_42C5A4D4(scene, 0, 0);
-
+		Widget *scene = plugin->PageOpen(pageId, openParam);
+		s_pmlOpenScene = scene;
+		if (scene != NULL)
+			ScePafWidget_42C5A4D4(scene, 0, 0);
+	}
 	RMutex::main_thread_mutex.Unlock();
 	return res;
 }
@@ -339,10 +339,12 @@ PmlResult PmlPluginPageBase::ClosePage(PmlPluginPageBase *page)
 	Plugin *plugin = Plugin::Find("party_memberlist_plugin");
 	if (plugin != NULL) {
 		RMutex::main_thread_mutex.Lock();
-		Plugin::PageCloseParam closeParam;
-		closeParam.transition_type = Plugin::TransitionType_SlideFromBottom;
-		plugin->PageClose(pageId, closeParam);
-		s_pmlAvatarJobs.clear();
+		{
+			Plugin::PageCloseParam closeParam;
+			closeParam.transition_type = Plugin::TransitionType_SlideFromBottom;
+			plugin->PageClose(pageId, closeParam);
+			s_pmlAvatarJobs.clear();
+		}
 		RMutex::main_thread_mutex.Unlock();
 	}
 	return res;
