@@ -1695,6 +1695,11 @@ int32_t ff4_commit_chunk(Ff4SessionImpl *sess, Ff4WriterModels *models, uint32_t
 /* ff4_stsd.c cross-TU declarations */
 int32_t ff4_add_stsd_entry(Ff4SessionImpl *sess, Ff4StsdEntry **headTail,
 			   const void *inputPtr, uint32_t *outIndex1);
+typedef struct Ff4StsdSetParamInput {
+	uint32_t kind;
+	uint32_t body[14];
+} Ff4StsdSetParamInput; /* kind + per-kind attribute block */
+
 int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint32_t mask,
 				  const void *paramsPtr);
 int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr);

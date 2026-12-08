@@ -1336,7 +1336,9 @@ int32_t ff4_set_video_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHand
 				       uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
@@ -1358,32 +1360,29 @@ int32_t ff4_set_video_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHand
 	if (stsd->kind != 1u && stsd->kind != 2u)
 		return FF4_ERR_INVALID_STATE;
 
-	if ((mask & 1u) != 0) {
-		uint32_t fcc = params[0];
-		if (stsd->kind == 1u) {
-			if (fcc != FF4_BOX_MP4V && fcc != FF4_FCC('e','n','c','v'))
-				return FF4_ERR_INVALID_ARG;
-		} else if (fcc != FF4_BOX_AVC1 && fcc != FF4_FCC('e','n','c','v')) {
-			return FF4_ERR_INVALID_ARG;
-		}
-	}
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(track->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x38u, params, 0x38u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 int32_t ff4_set_audio_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
 				       uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
@@ -1405,28 +1404,29 @@ int32_t ff4_set_audio_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHand
 	if (stsd->kind != 3u)
 		return FF4_ERR_INVALID_STATE;
 
-	if ((mask & 1u) != 0) {
-		uint32_t fcc = params[0];
-		if (fcc != FF4_BOX_MP4A && fcc != FF4_FCC('e','n','c','a'))
-			return FF4_ERR_INVALID_ARG;
-	}
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(track->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x10u, params, 0x10u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 int32_t ff4_set_text_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
 				      uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
@@ -1448,32 +1448,29 @@ int32_t ff4_set_text_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandl
 	if (stsd->kind != 8u && stsd->kind != 9u)
 		return FF4_ERR_INVALID_STATE;
 
-	if ((mask & 1u) != 0) {
-		uint32_t fcc = params[0];
-		if (stsd->kind == 8u) {
-			if (fcc != FF4_FCC('S','T','C','S'))
-				return FF4_ERR_INVALID_ARG;
-		} else if (fcc != FF4_FCC('3','S','T','G')) {
-			return FF4_ERR_INVALID_ARG;
-		}
-	}
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(track->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x1cu, params, 0x1cu);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 int32_t ff4_set_mp4s_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
 				      uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
@@ -1495,25 +1492,29 @@ int32_t ff4_set_mp4s_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandl
 	if (stsd->kind != 4u)
 		return FF4_ERR_INVALID_STATE;
 
-	if ((mask & 1u) != 0 && params[0] != FF4_BOX_MP4S)
-		return FF4_ERR_INVALID_ARG;
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(track->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x8u, params, 0x8u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 int32_t ff4_set_book_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
 				      uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
@@ -1535,25 +1536,29 @@ int32_t ff4_set_book_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandl
 	if (stsd->kind != 5u)
 		return FF4_ERR_INVALID_STATE;
 
-	if ((mask & 1u) != 0 && params[0] != FF4_FCC('b','o','o','k'))
-		return FF4_ERR_INVALID_ARG;
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(track->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x8u, params, 0x8u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 int32_t ff4_set_plain_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHandle,
 				       uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4TrackModel *track = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || params == NULL)
@@ -1575,18 +1580,20 @@ int32_t ff4_set_plain_sample_desc_attr(Ff4WriterImpl *writer, uint32_t trackHand
 	if (stsd->kind != 7u)
 		return FF4_ERR_INVALID_STATE;
 
-	if ((mask & 1u) != 0 && params[0] != FF4_FCC('P','L','A','N'))
-		return FF4_ERR_INVALID_ARG;
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(track->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x8u, params, 0x8u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 /* ---- Codec configuration (esds, avcC, 3DSS, 3STP, sinf) ---- */
@@ -2247,7 +2254,9 @@ int32_t ff4_set_mtsm_lcom_sample_desc_attr(Ff4WriterImpl *writer, uint32_t mtsmH
 					   uint32_t descIndex, uint32_t mask, const uint32_t *params)
 {
 	Ff4MtsmEntry *mtsm = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
 	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || params == NULL)
@@ -2272,15 +2281,19 @@ int32_t ff4_set_mtsm_lcom_sample_desc_attr(Ff4WriterImpl *writer, uint32_t mtsmH
 	if ((mask & 1u) != 0 && params[0] != FF4_BOX_LBIN && params[0] != FF4_FCC('e','n','c','m'))
 		return FF4_ERR_INVALID_ARG;
 	if ((mask & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(mtsm->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x8u, params, 0x8u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, mask, &in);
 }
 
 int32_t ff4_set_mtsm_esds(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t descIndex,

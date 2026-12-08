@@ -660,11 +660,6 @@ int32_t ff4_set_stsd_video_params(Ff4SessionImpl *sess, void *dst, uint32_t mask
 	return FF4_OK;
 }
 
-typedef struct Ff4StsdSetParamInput {
-	uint32_t kind;
-	uint32_t body[14];
-} Ff4StsdSetParamInput;
-
 int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint32_t mask,
 				  const void *paramsPtr)
 {
