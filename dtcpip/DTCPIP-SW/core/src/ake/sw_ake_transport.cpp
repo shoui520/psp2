@@ -11,6 +11,10 @@ static SwMutex s_swAkeSessionListMutex __attribute__((used));
 
 extern "C" int swTimerStopCopy(SwTimer *timer);
 extern "C" int swThreadClearActiveCopy(void *self);
+extern "C" int swWord1CTake2Copy(void *self, void **out);
+extern "C" void *swWord1CTakeCopy(void *self);
+extern "C" uint32_t swWordAt04Copy3(void *arg);
+extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag);
 
 struct SwTimerAt8CView {
 	unsigned char gap[140];
@@ -156,6 +160,75 @@ struct SwProtocolWorkerLayout {
 SwProtocolWorkerLayout::SwProtocolWorkerLayout()
 	: vptr(g_swProtocolWorkerVtable), list(), mutex()
 {
+}
+
+/* worker item list and its reverse-scan helpers (0x8102EC5C/0x81046628/0x8104679C) */
+struct SwWorkerView {
+	unsigned char gap8[8];
+	SwListBase items;	/* +0x08 */
+};
+
+extern "C" void *swWorkerFindItemByWordCopy(uint32_t key, SwListBase *list)
+{
+	void *found = NULL;
+	SwListIterator it = list->end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (it != list->end() && found == NULL) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL && swWordAt04Copy3(entry) == key)
+			found = entry;
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return found;
+}
+
+extern "C" int swWorkerReleaseItemByIdCopy(void *self, void *id)
+{
+	struct SwWorkerView *view = (struct SwWorkerView *)self;
+	int result = 100;
+	SwListIterator it = view->items.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (it != view->items.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL) {
+			void *taken = NULL;
+
+			if (swWord1CTake2Copy(entry, &taken) == 0 && id == taken) {
+				swWord1CTakeCopy(entry);
+				result = 0;
+			}
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+extern "C" int swWorkerProcessItemsCopy(void *self)
+{
+	struct SwWorkerView *view = (struct SwWorkerView *)self;
+	int state = 1;
+	SwListIterator it = view->items.end();
+	SwListIterator scratch;
+
+	swListIteratorPrevCopy1(&scratch, &it, 0);
+	while (state != 0 && it != view->items.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL) {
+			void *item = NULL;
+
+			if (swWord1CTake2Copy(entry, &item) == 0 && item != NULL)
+				state = ((int (*)(void *))(*(void ***)item)[2])(item);
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return state;
 }
 
 SwAkeObserverBase::~SwAkeObserverBase()
