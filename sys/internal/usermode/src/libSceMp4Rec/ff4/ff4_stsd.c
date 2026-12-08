@@ -90,43 +90,6 @@ typedef struct Ff4EsdsModelFull {
 	} u;
 } Ff4EsdsModelFull; /* 40 bytes */
 
-typedef struct Ff4DecSpecificPlan {
-	uint64_t boxSize;
-	Ff4BoxDataBuf data;
-} Ff4DecSpecificPlan; /* 24 bytes */
-
-typedef struct Ff4DecConfigPlan {
-	uint64_t boxSize;
-	uint8_t objTypeInd;
-	uint8_t streamType;
-	uint8_t upStream;
-	uint8_t padA;
-	uint32_t bufferSizeDb;
-	uint32_t maxBitrate;
-	uint32_t avgBitrate;
-	Ff4DecSpecificPlan *decSpecific;
-	uint32_t padB;
-} Ff4DecConfigPlan; /* 32 bytes */
-
-typedef struct Ff4EsDescrPlan {
-	uint64_t boxSize;
-	uint16_t esId;
-	uint8_t flags;
-	uint8_t pad[5];
-	Ff4DecConfigPlan decConfig;
-	Ff4DecSpecificPlan slConfig;
-} Ff4EsDescrPlan; /* 72 bytes */
-
-typedef struct Ff4EsdsPlanFull {
-	uint64_t boxSize;
-	uint32_t kind;
-	uint32_t pad;
-	union {
-		Ff4EsDescrPlan structured;
-		Ff4BoxDataBuf raw;
-	} u;
-} Ff4EsdsPlanFull; /* 88 bytes */
-
 typedef struct Ff4AvccPlan {
 	uint64_t boxSize;
 	Ff4AvccModel model;
@@ -155,7 +118,7 @@ typedef struct Ff4Mp4sEntryPlan {
 	uint64_t boxSize;
 	uint32_t fourcc;
 	Ff4PlainEntryData data;
-	Ff4EsdsPlanFull *esds;
+	Ff4EsdsPlan *esds;
 } Ff4Mp4sEntryPlan;
 
 typedef struct Ff4TextEntryPlan {
@@ -169,7 +132,7 @@ typedef struct Ff4Mp4aEntryPlan {
 	uint64_t boxSize;
 	uint32_t fourcc;
 	Ff4Mp4aEntryData data;
-	Ff4EsdsPlanFull *esds;
+	Ff4EsdsPlan *esds;
 	Ff4StsdExtraPlan *extraHead;
 	Ff4StsdExtraPlan *extraTail;
 } Ff4Mp4aEntryPlan;
@@ -673,7 +636,7 @@ int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, 
 
 /* ---- Codec config helpers (esds, avcC, 3STP) ---- */
 
-int32_t ff4_copy_esds_dec_config(Ff4SessionImpl *sess, void *dstPtr, const void *srcPtr)
+__attribute__((noinline)) int32_t ff4_copy_esds_dec_config(Ff4SessionImpl *sess, void *dstPtr, const void *srcPtr)
 {
 	Ff4EsdsDecConfigData *dst = (Ff4EsdsDecConfigData *)dstPtr;
 	const Ff4EsdsParam *src = (const Ff4EsdsParam *)srcPtr;
@@ -694,47 +657,66 @@ int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const Ff
 	Ff4StsdEntryFull *entry = (Ff4StsdEntryFull *)entryPtr;
 	Ff4EsdsModelFull *esds = NULL;
 	Ff4EsdsModelFull *prev = NULL;
-	int32_t ret = FF4_OK;
+	int32_t ret;
 
-	if (sess == NULL || entry == NULL || in == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (entry->kind == 1u)
-		prev = (Ff4EsdsModelFull *)entry->u.video.codecCfg;
-	else if (entry->kind == 3u)
-		prev = entry->u.audio.esds;
-	else if (entry->kind == 4u)
-		prev = entry->u.mp4s.esds;
-	else
-		return FF4_ERR_INTERNAL;
-
-	if (prev != NULL)
-		ff4_free_esds_model(sess, (Ff4EsdsModel *)prev);
-
-	esds = (Ff4EsdsModelFull *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*esds));
-	if (esds == NULL)
-		return FF4_ERR_NO_MEM;
-
-	esds->kind = in->kind;
-	if (in->kind == 0u) {
-		ret = ff4_copy_esds_dec_config(sess, &esds->u.structured, &in->u.structured);
-	} else if (in->kind == 1u) {
-		ret = ff4_copy_data_buf(sess, 0, &esds->u.raw, in->u.raw.data, in->u.raw.size);
+	if (sess == NULL || entry == NULL || in == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
 	} else {
-		ret = FF4_ERR_INTERNAL;
-	}
-
-	if (ret == FF4_OK) {
-		if (entry->kind == 1u)
-			entry->u.video.codecCfg = esds;
-		else if (entry->kind == 3u)
-			entry->u.audio.esds = esds;
-		else if (entry->kind == 4u)
-			entry->u.mp4s.esds = esds;
-		else
+		ret = FF4_OK;
+		switch (entry->kind) {
+		case 1:
+			prev = (Ff4EsdsModelFull *)entry->u.video.codecCfg;
+			break;
+		case 3:
+			prev = entry->u.audio.esds;
+			break;
+		case 4:
+			prev = entry->u.mp4s.esds;
+			break;
+		default:
 			ret = FF4_ERR_INTERNAL;
-		if (ret == FF4_OK)
-			esds = NULL;
+			break;
+		}
+		if (ret == FF4_OK) {
+			if (prev != NULL)
+				ff4_free_esds_model(sess, (Ff4EsdsModel *)prev);
+			esds = (Ff4EsdsModelFull *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*esds));
+			if (esds == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				esds->kind = in->kind;
+				switch (in->kind) {
+				case 0:
+					ret = ff4_copy_esds_dec_config(sess, &esds->u.structured, &in->u.structured);
+					break;
+				case 1:
+					ret = ff4_copy_data_buf(sess, 0, &esds->u.raw, in->u.raw.data, in->u.raw.size);
+					break;
+				default:
+					ret = FF4_ERR_INTERNAL;
+					break;
+				}
+				if (ret == FF4_OK) {
+					switch (entry->kind) {
+					case 1:
+						entry->u.video.codecCfg = esds;
+						esds = NULL;
+						break;
+					case 3:
+						entry->u.audio.esds = esds;
+						esds = NULL;
+						break;
+					case 4:
+						entry->u.mp4s.esds = esds;
+						esds = NULL;
+						break;
+					default:
+						ret = FF4_ERR_INTERNAL;
+						break;
+					}
+				}
+			}
+		}
 	}
 
 	ff4_free_esds_model(sess, (Ff4EsdsModel *)esds);
@@ -1346,7 +1328,7 @@ int32_t ff4_write_es_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 int32_t ff4_write_esds_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
-	const Ff4EsdsPlanFull *plan = (const Ff4EsdsPlanFull *)planPtr;
+	const Ff4EsdsPlan *plan = (const Ff4EsdsPlan *)planPtr;
 	uint8_t verFlags[4];
 	uint64_t total = 0;
 	int32_t ret;
@@ -1386,7 +1368,7 @@ int32_t ff4_write_esds_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void
 			   uint64_t pos, const void *planPtr,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
-	const Ff4EsdsPlanFull *plan = (const Ff4EsdsPlanFull *)planPtr;
+	const Ff4EsdsPlan *plan = (const Ff4EsdsPlan *)planPtr;
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
@@ -1528,7 +1510,7 @@ int32_t ff4_plan_es_descr(Ff4SessionImpl *sess, const Ff4EsdsDecConfigData *src,
 int32_t ff4_plan_esds(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4EsdsModelFull *esds, void *outPlanPtr)
 {
-	Ff4EsdsPlanFull *plan = (Ff4EsdsPlanFull *)outPlanPtr;
+	Ff4EsdsPlan *plan = (Ff4EsdsPlan *)outPlanPtr;
 	uint64_t payloadSize = 0;
 	int32_t ret;
 
@@ -1560,7 +1542,7 @@ int32_t ff4_plan_mp4s_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4Mp4sEntryPlan *plan = (Ff4Mp4sEntryPlan *)outPlanPtr;
-	Ff4EsdsPlanFull *esdsPlan = NULL;
+	Ff4EsdsPlan *esdsPlan = NULL;
 	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
@@ -1576,7 +1558,7 @@ int32_t ff4_plan_mp4s_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		if (plan->esds != NULL) {
 			ret = FF4_ERR_INTERNAL;
 		} else {
-			esdsPlan = (Ff4EsdsPlanFull *)ff4_pool_alloc(sess, FF4_POOL_META,
+			esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
 								     sizeof(*esdsPlan));
 			if (esdsPlan == NULL) {
 				ret = FF4_ERR_NO_MEM;
@@ -1844,7 +1826,7 @@ int32_t ff4_plan_mp4a_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uin
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4Mp4aEntryPlan *plan = (Ff4Mp4aEntryPlan *)outPlanPtr;
-	Ff4EsdsPlanFull *esdsPlan = NULL;
+	Ff4EsdsPlan *esdsPlan = NULL;
 	Ff4StsdExtraPlan *extraNode = NULL;
 	const Ff4BoxChunkNode *cur;
 	uint64_t payloadSize = 0;
@@ -1869,7 +1851,7 @@ int32_t ff4_plan_mp4a_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uin
 		if (plan->esds != NULL) {
 			ret = FF4_ERR_INTERNAL;
 		} else {
-			esdsPlan = (Ff4EsdsPlanFull *)ff4_pool_alloc(sess, FF4_POOL_META,
+			esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
 								     sizeof(*esdsPlan));
 			if (esdsPlan == NULL) {
 				ret = FF4_ERR_NO_MEM;
@@ -2221,7 +2203,7 @@ int32_t ff4_plan_video_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4VideoEntryPlan *plan = (Ff4VideoEntryPlan *)outPlanPtr;
-	Ff4EsdsPlanFull *esdsPlan = NULL;
+	Ff4EsdsPlan *esdsPlan = NULL;
 	Ff4AvccPlan *avccPlan = NULL;
 	Ff4DecSpecificPlan *uuidPlan = NULL;
 	Ff4StsdExtraPlan *extraNode = NULL;
@@ -2261,7 +2243,7 @@ int32_t ff4_plan_video_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		if (plan->codecPlan != NULL) {
 			ret = FF4_ERR_INTERNAL;
 		} else {
-			esdsPlan = (Ff4EsdsPlanFull *)ff4_pool_alloc(sess, FF4_POOL_META,
+			esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
 								     sizeof(*esdsPlan));
 			if (esdsPlan == NULL) {
 				ret = FF4_ERR_NO_MEM;

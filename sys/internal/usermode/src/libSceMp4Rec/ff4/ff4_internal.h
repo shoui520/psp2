@@ -733,17 +733,42 @@ typedef struct Ff4StsdExtraPlan {
 	uint32_t padB;           /* +0x1C */
 } Ff4StsdExtraPlan; /* 32 bytes */
 
+typedef struct Ff4DecSpecificPlan {
+	uint64_t boxSize;
+	Ff4BoxDataBuf data;
+} Ff4DecSpecificPlan; /* 24 bytes */
+
+typedef struct Ff4DecConfigPlan {
+	uint64_t boxSize;
+	uint8_t objTypeInd;
+	uint8_t streamType;
+	uint8_t upStream;
+	uint8_t padA;
+	uint32_t bufferSizeDb;
+	uint32_t maxBitrate;
+	uint32_t avgBitrate;
+	Ff4DecSpecificPlan *decSpecific;
+	uint32_t padB;
+} Ff4DecConfigPlan; /* 32 bytes */
+
+typedef struct Ff4EsDescrPlan {
+	uint64_t boxSize;
+	uint16_t esId;
+	uint8_t flags;
+	uint8_t pad[5];
+	Ff4DecConfigPlan decConfig;
+	Ff4DecSpecificPlan slConfig;
+} Ff4EsDescrPlan; /* 72 bytes */
+
 typedef struct Ff4EsdsPlan {
-	uint64_t boxSize;         /* +0x00 */
-	uint32_t kind;            /* +0x08 */
-	uint32_t padA;           /* +0x0C */
-	uint8_t *rawData;         /* +0x10 */
-	uint32_t padB[8];        /* +0x14..+0x30 */
-	uint8_t *decBufA;         /* +0x38 (56, a2[14]) */
-	uint32_t padC[3];
-	uint8_t *decBufB;         /* +0x48 (72, a2[18]) */
-	uint32_t padD;
-} Ff4EsdsPlan;
+	uint64_t boxSize;
+	uint32_t kind;
+	uint32_t pad;
+	union {
+		Ff4EsDescrPlan structured;
+		Ff4BoxDataBuf raw;
+	} u;
+} Ff4EsdsPlan; /* 88 bytes */
 
 typedef struct Ff4StsdPlan {
 	uint32_t kind;            /* +0x00 */

@@ -727,8 +727,8 @@ __attribute__((noinline)) int32_t ff4_free_esds_plan(Ff4SessionImpl *sess, void 
 		return FF4_ERR_INVALID_ARG;
 	if (ep != NULL) {
 		if (ep->kind == 0) {
-			ff4_pool_free(sess, ep->decBufA);
-			ff4_pool_free(sess, ep->decBufB);
+			ff4_pool_free(sess, ep->u.structured.decConfig.decSpecific);
+			ff4_pool_free(sess, ep->u.structured.slConfig.data.data);
 		} else if (ep->kind > 1) {
 			return FF4_ERR_INTERNAL;
 		}
