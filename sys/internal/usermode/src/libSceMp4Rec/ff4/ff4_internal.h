@@ -1854,7 +1854,7 @@ int32_t ff4_is_mtsm_id_available(uint32_t id, Ff4MtsmEntry *head, int32_t *outAv
 int32_t ff4_set_mtsh_params(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 			    Ff4MtsmEntry *mtsm, uint32_t mask, const void *paramsPtr);
 int32_t ff4_add_mtct_entry(Ff4SessionImpl *sess, Ff4NodeTriple **headTail,
-			   const uint32_t vals[3], uint32_t *outCount);
+			   const Ff4ThumbItemParam *item, uint32_t *outCount);
 
 #ifdef __cplusplus
 }

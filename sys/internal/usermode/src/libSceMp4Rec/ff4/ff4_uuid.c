@@ -983,13 +983,13 @@ int32_t ff4_set_mtsm_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 }
 
 int32_t ff4_add_mtct_entry(Ff4SessionImpl *sess, Ff4NodeTriple **headTail,
-			   const uint32_t vals[3], uint32_t *outCount)
+			   const Ff4ThumbItemParam *item, uint32_t *outCount)
 {
 	Ff4NodeTriple *node = NULL;
 	uint32_t count = 0;
 	int32_t ret;
 
-	if (headTail == NULL || vals == NULL || outCount == NULL) {
+	if (headTail == NULL || item == NULL || outCount == NULL) {
 		ret = FF4_ERR_INVALID_ARG;
 	} else {
 		node = (Ff4NodeTriple *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
@@ -998,9 +998,9 @@ int32_t ff4_add_mtct_entry(Ff4SessionImpl *sess, Ff4NodeTriple **headTail,
 		} else {
 			Ff4NodeTriple *head;
 
-			node->a = vals[0];
-			node->b = vals[1];
-			node->c = vals[2];
+			node->a = item->sampleDescIndex;
+			node->b = item->offset;
+			node->c = item->size;
 			node->next = NULL;
 
 			head = headTail[0];

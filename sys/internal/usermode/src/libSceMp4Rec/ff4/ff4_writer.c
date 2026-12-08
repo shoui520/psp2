@@ -789,31 +789,45 @@ int32_t ff4_set_movie_iods_params(Ff4WriterImpl *writer, uint32_t mask, const ui
 int32_t Ff4SetTrackAttribute(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t attrFlags, const void *param)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4TrackModel *track = NULL;
+	const Ff4TkhdParamInput *tkhd = (const Ff4TkhdParamInput *)param;
+	Ff4TrackModel *track;
+	Ff4MovieModel *moov;
+	int32_t avail;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || param == NULL || (attrFlags & ~0x7FFu) != 0)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
-	if (ret != FF4_OK)
-		return ret;
-	if (track == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	if ((attrFlags & 8u) != 0) {
-		uint32_t newId = ((const Ff4TkhdParamInput *)param)->trackId;
-		int32_t avail = 0;
-		ret = ff4_is_track_id_available(newId, writer->models.moov->trackHead, &avail);
-		if (ret != FF4_OK)
-			return ret;
-		if (avail == 0)
-			return FF4_ERR_INVALID_ARG;
+	if (writer == NULL || trackHandle == 0 || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		moov = writer->models.moov;
+		if (moov == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			track = NULL;
+			avail = 0;
+			ret = ff4_get_track_at(moov->trackHead, trackHandle, &track);
+			if (ret == FF4_OK) {
+				if (track == NULL) {
+					ret = FF4_ERR_NOT_FOUND;
+				} else {
+					if ((attrFlags & 8u) != 0 && tkhd->trackId != track->trackId) {
+						ret = ff4_is_track_id_available(tkhd->trackId, moov->trackHead,
+										&avail);
+						if (ret != FF4_OK)
+							return ret;
+						if (avail == 0)
+							return FF4_ERR_INVALID_ARG;
+						ret = ff4_remap_track_id_refs(writer->sess, moov, track->trackId,
+									      tkhd->trackId);
+						if (ret != FF4_OK)
+							return ret;
+					}
+					ret = ff4_set_tkhd_params(writer->sess, &writer->opts, track, attrFlags,
+								  param);
+				}
+			}
+		}
 	}
-
-	return ff4_set_tkhd_params(writer->sess, &writer->opts, track, attrFlags, param);
+	return ret;
 }
 
 int32_t ff4_set_track_mdhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t mask,
@@ -904,28 +918,58 @@ int32_t ff4_set_track_smhd_params(Ff4WriterImpl *writer, uint32_t trackHandle, u
 int32_t ff4_add_track_ref(Ff4WriterImpl *writer, uint32_t trackHandle, const Ff4TrefParamIn *param,
 			  uint32_t *outIndex)
 {
-	Ff4TrackModel *track = NULL;
-	Ff4TrackModel *target = NULL;
+	Ff4TrackModel *track;
+	Ff4TrackModel *targetTrack;
+	Ff4MtsmEntry *targetMtsm;
+	Ff4MovieModel *moov;
+	uint32_t targetKind;
+	uint32_t index;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || param == NULL || outIndex == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
+	if (writer == NULL || trackHandle == 0 || param == NULL || outIndex == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		moov = writer->models.moov;
+		if (moov == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			track = NULL;
+			targetTrack = NULL;
+			targetMtsm = NULL;
+			targetKind = 0;
+			index = 0;
+			ret = ff4_get_track_at(moov->trackHead, trackHandle, &track);
+			if (ret != FF4_OK)
+				return ret;
+			if (track == NULL)
+				return FF4_ERR_NOT_FOUND;
+			if (param->targetTrackId == track->trackId)
+				return FF4_ERR_INVALID_ARG;
 
-	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
-	if (ret != FF4_OK)
-		return ret;
-	if (track == NULL)
-		return FF4_ERR_NOT_FOUND;
+			ret = ff4_classify_id_box_type(param->targetTrackId, &targetKind);
+			if (ret != FF4_OK)
+				return ret;
+			if (targetKind == FF4_BOX_TKHD) {
+				ret = ff4_find_track_by_id(moov->trackHead, param->targetTrackId,
+							   &targetTrack, NULL);
+				if (ret != FF4_OK)
+					return ret;
+				if (targetTrack == NULL)
+					return FF4_ERR_INVALID_ARG;
+			} else {
+				ret = ff4_find_mtsm_by_id(moov->mtsmHead, param->targetTrackId, &targetMtsm);
+				if (ret != FF4_OK)
+					return ret;
+				if (targetMtsm == NULL)
+					return FF4_ERR_INVALID_ARG;
+			}
 
-	ret = ff4_find_track_by_id(writer->models.moov->trackHead, param->targetTrackId, &target, NULL);
-	if (ret != FF4_OK)
-		return ret;
-	if (target == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	return ff4_add_track_reference(writer->sess, track, (const uint32_t *)param, outIndex);
+			ret = ff4_add_track_reference(writer->sess, track, &param->type, &index);
+			if (ret == FF4_OK)
+				*outIndex = index;
+		}
+	}
+	return ret;
 }
 
 int32_t ff4_add_track_edit_entry(Ff4WriterImpl *writer, uint32_t trackHandle, const Ff4EditEntryInput *param)
@@ -1936,90 +1980,124 @@ int32_t Ff4AddUsmtExtraMetadata(Ff4Writer writerHandle, uint32_t flags, const Ff
 int32_t Ff4CreateMtsdBox(Ff4Writer writerHandle, uint32_t *outBoxId)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	Ff4MtsmEntry *found = NULL;
+	Ff4MovieModel *moov;
 	uint32_t id;
 	int32_t ret;
 
-	if (writer == NULL || outBoxId == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	for (id = 0xF800u; id <= 0xFFFFu; id++) {
-		int32_t avail = 0;
-		ret = ff4_is_mtsm_id_available(id, writer->models.moov->mtsmHead, &avail);
-		if (ret != FF4_OK)
-			return ret;
-		if (avail != 0) {
-			*outBoxId = id;
-			return FF4_OK;
+	if (writer == NULL || outBoxId == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		moov = writer->models.moov;
+		if (moov == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			id = 0xF800u;
+			for (;;) {
+				ret = ff4_find_mtsm_by_id(moov->mtsmHead, id, &found);
+				if (ret != FF4_OK)
+					break;
+				if (found == NULL) {
+					*outBoxId = id;
+					break;
+				}
+				id++;
+				if (id > 0xFFFFu) {
+					ret = FF4_ERR_NOT_FOUND;
+					break;
+				}
+			}
 		}
 	}
-	return FF4_ERR_OVERFLOW;
+	return ret;
 }
 
 int32_t Ff4AddMtsdTrack(Ff4Writer writerHandle, uint32_t boxId, uint32_t *outTrackId)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	Ff4MtsmEntry *unlinked = NULL;
 	Ff4MtsmEntry *entry;
+	Ff4MovieModel *moov;
 	int32_t avail = 0;
 	uint32_t count = 0;
 	int32_t ret;
 
-	if (writer == NULL || outTrackId == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_is_mtsm_id_available(boxId, writer->models.moov->mtsmHead, &avail);
-	if (ret != FF4_OK)
-		return ret;
-	if (avail == 0)
-		return FF4_ERR_INVALID_ARG;
-
-	entry = (Ff4MtsmEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
-	if (entry == NULL)
-		return FF4_ERR_NO_MEM;
-
-	entry->streamId = boxId;
-	if (writer->models.moov->mtsmHead != NULL)
-		writer->models.moov->mtsmTail->next = entry;
-	else
-		writer->models.moov->mtsmHead = entry;
-	writer->models.moov->mtsmTail = entry;
-
-	ret = ff4_count_mtsm_entries(writer->models.moov->mtsmHead, &count);
-	if (ret == FF4_OK)
-		*outTrackId = count;
+	if (writer == NULL || outTrackId == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		moov = writer->models.moov;
+		if (moov == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			ret = ff4_is_mtsm_id_available(boxId, moov->mtsmHead, &avail);
+			if (ret == FF4_OK) {
+				if (avail == 0) {
+					ret = FF4_ERR_INVALID_ARG;
+				} else {
+					entry = (Ff4MtsmEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META,
+									      sizeof(*entry));
+					if (entry == NULL) {
+						ret = FF4_ERR_NO_MEM;
+					} else {
+						entry->streamId = boxId;
+						if (moov->mtsmHead != NULL)
+							moov->mtsmTail->next = entry;
+						else
+							moov->mtsmHead = entry;
+						moov->mtsmTail = entry;
+						ret = ff4_count_mtsm_entries(moov->mtsmHead, &count);
+						if (ret == FF4_OK)
+							*outTrackId = count;
+					}
+				}
+			}
+		}
+	}
+	if (writer != NULL)
+		ff4_free_mtsm_entry_list(writer->sess, unlinked);
 	return ret;
 }
 
 int32_t ff4_set_mtsm_params(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t mask,
 			    const uint32_t *params)
 {
-	Ff4MtsmEntry *mtsm = NULL;
+	Ff4MtsmEntry *mtsm;
+	Ff4MovieModel *moov;
+	int32_t avail;
 	int32_t ret;
 
-	if (writer == NULL || mtsmHandle == 0 || params == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, mtsmHandle, &mtsm);
-	if (ret != FF4_OK)
-		return ret;
-	if (mtsm == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	if ((mask & 4u) != 0) {
-		int32_t avail = 0;
-		ret = ff4_is_mtsm_id_available(params[4], writer->models.moov->mtsmHead, &avail);
-		if (ret != FF4_OK)
-			return ret;
-		if (avail == 0)
-			return FF4_ERR_INVALID_ARG;
+	if (writer == NULL || mtsmHandle == 0 || params == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		moov = writer->models.moov;
+		if (moov == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			mtsm = NULL;
+			avail = 0;
+			ret = ff4_get_mtsm_at(moov->mtsmHead, mtsmHandle, &mtsm);
+			if (ret == FF4_OK) {
+				if (mtsm == NULL) {
+					ret = FF4_ERR_NOT_FOUND;
+				} else {
+					if ((mask & 4u) != 0 && params[4] != mtsm->streamId) {
+						ret = ff4_is_mtsm_id_available(params[4], moov->mtsmHead, &avail);
+						if (ret != FF4_OK)
+							return ret;
+						if (avail == 0)
+							return FF4_ERR_INVALID_ARG;
+						ret = ff4_remap_track_id_refs(writer->sess, moov, mtsm->streamId,
+									      params[4]);
+						if (ret != FF4_OK)
+							return ret;
+					}
+					ret = ff4_set_mtsh_params(writer->sess, &writer->opts, mtsm, mask,
+								  params);
+				}
+			}
+		}
 	}
-
-	return ff4_set_mtsh_params(writer->sess, &writer->opts, mtsm, mask, params);
+	return ret;
 }
 
 int32_t ff4_add_mtsm_urn_dref(Ff4WriterImpl *writer, uint32_t mtsmHandle, const Ff4UrnDrefIn *param,
@@ -2130,11 +2208,12 @@ int32_t Ff4SetMtsdSampleDescAttr(Ff4Writer writerHandle, uint32_t trackId, uint3
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 	const uint32_t *params = (const uint32_t *)attrData;
 	Ff4MtsmEntry *mtsm = NULL;
+	Ff4DrefEntry *dref = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4StsdSetParamInput in;
 	int32_t ret;
 
-	if (writer == NULL || trackId == 0 || descIndex == 0 || params == NULL ||
-	    (attrId & ~0x7FFu) != 0)
+	if (writer == NULL || trackId == 0 || descIndex == 0 || params == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -2160,15 +2239,19 @@ int32_t Ff4SetMtsdSampleDescAttr(Ff4Writer writerHandle, uint32_t trackId, uint3
 			return FF4_ERR_INVALID_ARG;
 	}
 	if ((attrId & 2u) != 0) {
-		Ff4DrefEntry *dref = NULL;
+		if (params[1] == 0 || (params[1] & 0xFFFF0000u) != 0)
+			return FF4_ERR_INVALID_ARG;
 		ret = ff4_get_dref_at(mtsm->drefHead, params[1], &dref);
 		if (ret != FF4_OK)
 			return ret;
 		if (dref == NULL)
-			return FF4_ERR_INVALID_ARG;
+			return FF4_ERR_INVALID_STATE;
 	}
 
-	return ff4_set_stsd_entry_params(writer->sess, stsd, (uint16_t)attrId, params);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.kind = stsd->kind;
+	ff4_memcpy(writer->sess, in.body, 0x38u, params, 0x38u);
+	return ff4_set_stsd_entry_params(writer->sess, stsd, attrId, &in);
 }
 
 int32_t ff4_add_mtsm_lcom_sample_desc(Ff4WriterImpl *writer, uint32_t mtsmHandle,
@@ -2365,77 +2448,106 @@ int32_t Ff4AddMtsdSample(Ff4Writer writerHandle, uint32_t trackId, const Ff4Thum
 			 uint32_t *outSampleId)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4MtsmEntry *mtsm = NULL;
-	Ff4StsdEntry *stsd = NULL;
-	uint32_t vals[3];
+	Ff4MtsmEntry *mtsm;
+	Ff4StsdEntry *stsd;
+	uint32_t sampleId;
 	int32_t ret;
 
-	if (writer == NULL || trackId == 0 || param == NULL || outSampleId == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, trackId, &mtsm);
-	if (ret != FF4_OK)
-		return ret;
-	if (mtsm == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	ret = ff4_get_stsd_at(mtsm->stsdHead, param->sampleDescIndex, &stsd);
-	if (ret != FF4_OK)
-		return ret;
-	if (stsd == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	vals[0] = param->sampleDescIndex;
-	vals[1] = param->offset;
-	vals[2] = param->size;
-	return ff4_add_mtct_entry(writer->sess, &mtsm->mdstHead, vals, outSampleId);
+	if (writer == NULL || trackId == 0 || param == NULL || outSampleId == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (param->sampleDescIndex == 0) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (writer->models.moov == NULL) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		mtsm = NULL;
+		stsd = NULL;
+		sampleId = 0;
+		ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, trackId, &mtsm);
+		if (ret == FF4_OK) {
+			if (mtsm == NULL) {
+				ret = FF4_ERR_NOT_FOUND;
+			} else {
+				ret = ff4_get_stsd_at(mtsm->stsdHead, param->sampleDescIndex, &stsd);
+				if (ret == FF4_OK) {
+					if (stsd == NULL) {
+						ret = FF4_ERR_INVALID_STATE;
+					} else {
+						ret = ff4_add_mtct_entry(writer->sess, &mtsm->mdstHead, param,
+									 &sampleId);
+						if (ret == FF4_OK)
+							*outSampleId = sampleId;
+					}
+				}
+			}
+		}
+	}
+	return ret;
 }
 
 int32_t Ff4AddMtsdGroup(Ff4Writer writerHandle, const Ff4ThumbGroupParam *param, uint32_t *outGroupId)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	uint32_t groupId;
+	int32_t ret;
 
 	if (writer == NULL || param == NULL || outGroupId == NULL)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->flag & 0xFEu) != 0 || (param->lang & 0x8000u) != 0)
+		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	return ff4_add_mtdt_zpck_table(writer->sess, &writer->models.moov->mtdtHead, param, outGroupId);
+
+	groupId = 0;
+	ret = ff4_add_mtdt_zpck_table(writer->sess, &writer->models.moov->mtdtHead, param, &groupId);
+	if (ret == FF4_OK)
+		*outGroupId = groupId;
+	return ret;
 }
 
 int32_t Ff4LinkMtsdSample(Ff4Writer writerHandle, uint32_t groupId, uint32_t trackId, uint32_t sampleId)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4MtdtEntry *mtdt = NULL;
-	Ff4MtsmEntry *mtsm = NULL;
-	Ff4NodeTriple *sample = NULL;
+	Ff4MovieModel *moov;
+	Ff4MtdtEntry *mtdt;
+	Ff4MtsmEntry *mtsm;
+	Ff4NodeTriple *sample;
 	uint32_t pair[2];
 	int32_t ret;
 
 	if (writer == NULL || groupId == 0 || trackId == 0 || sampleId == 0)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
+	moov = writer->models.moov;
+	if (moov == NULL)
 		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_get_mtdt_at(writer->models.moov->mtdtHead, groupId, &mtdt);
+	mtdt = NULL;
+	mtsm = NULL;
+	sample = NULL;
+	ret = ff4_get_mtdt_at(moov->mtdtHead, groupId, &mtdt);
 	if (ret != FF4_OK)
 		return ret;
 	if (mtdt == NULL)
 		return FF4_ERR_NOT_FOUND;
+	/* the group must hold a zpck table (data type 0x0101, at least its 12-byte header) */
+	if (mtdt->dataType != 0x0101u)
+		return FF4_ERR_INVALID_STATE;
+	if (mtdt->size < 12u)
+		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, trackId, &mtsm);
+	ret = ff4_get_mtsm_at(moov->mtsmHead, trackId, &mtsm);
 	if (ret != FF4_OK)
 		return ret;
 	if (mtsm == NULL)
-		return FF4_ERR_NOT_FOUND;
+		return FF4_ERR_INVALID_STATE;
 
 	ret = ff4_get_triple_at(mtsm->mdstHead, sampleId, &sample);
 	if (ret != FF4_OK)
 		return ret;
 	if (sample == NULL)
-		return FF4_ERR_NOT_FOUND;
+		return FF4_ERR_INVALID_STATE;
 
+	ff4_memset(writer->sess, pair, 0, sizeof(pair));
 	pair[0] = mtsm->streamId;
 	pair[1] = sampleId;
 	return ff4_append_zpck_entry_to_mtdt(writer->sess, mtdt, pair);
@@ -2699,10 +2811,39 @@ int32_t ff4_shift_track_chunk_offsets(Ff4WriterImpl *writer, uint32_t trackHandl
 int32_t ff4_shift_frag_chunk_offsets(Ff4WriterImpl *writer, uint32_t fragIdx, uint32_t trackHandle,
 				     uint32_t chunkIdx1, int64_t delta)
 {
-	if (writer == NULL || fragIdx == 0 || trackHandle == 0)
+	int32_t allHaveChunks = 0;
+	uint32_t fragCount = 0;
+	uint32_t i;
+	int32_t ret;
+
+	if (writer == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
+	if (writer->models.moov == NULL || writer->models.moov->trackHead == NULL)
 		return FF4_ERR_INVALID_STATE;
+
+	/* the named fragment, or with fragIdx 0 every fragment, must have its chunks */
+	if (fragIdx != 0) {
+		ret = ff4_query_fragment_state(writer->sess, &writer->models, fragIdx, &allHaveChunks,
+					       NULL, NULL, NULL);
+		if (ret != FF4_OK)
+			return ret;
+		if (allHaveChunks == 0)
+			return FF4_ERR_INVALID_STATE;
+	} else {
+		ret = ff4_get_fragment_count(writer->models.moov, &fragCount);
+		if (ret != FF4_OK)
+			return ret;
+		if (fragCount < 1)
+			return FF4_ERR_INVALID_STATE;
+		for (i = 1; i <= fragCount; i++) {
+			ret = ff4_query_fragment_state(writer->sess, &writer->models, i, &allHaveChunks,
+						       NULL, NULL, NULL);
+			if (ret != FF4_OK)
+				return ret;
+			if (allHaveChunks == 0)
+				return FF4_ERR_INVALID_STATE;
+		}
+	}
 	return ff4_shift_chunk_offsets(writer->sess, 1, trackHandle, fragIdx, chunkIdx1, delta,
 				       writer->models.moov->trackHead);
 }
@@ -2717,31 +2858,37 @@ int32_t ff4_set_writer_trex_defaults(Ff4WriterImpl *writer, uint32_t trackHandle
 	return ret;
 }
 
+/* the first fragment: the movie's samples must have no pending stsc run and no fragment may follow */
 int32_t ff4_begin_first_fragment(Ff4WriterImpl *writer)
 {
-	uint32_t fragCount = 0;
+	int32_t noPendingStsc;
+	int32_t notLastFrag;
 	int32_t ret;
 
 	if (writer == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_get_fragment_count(writer->models.moov, &fragCount);
-	if (ret != FF4_OK)
-		return ret;
-	if (fragCount != 0)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_finalize_trex_defaults(&writer->models);
-	if (ret == FF4_OK)
-		ret = ff4_begin_movie_fragment(writer->sess, &writer->models);
+	noPendingStsc = 0;
+	notLastFrag = 0;
+	ret = ff4_query_fragment_state(writer->sess, &writer->models, 0, NULL, &noPendingStsc,
+				       &notLastFrag, NULL);
+	if (ret == FF4_OK) {
+		if (noPendingStsc != 0 && notLastFrag == 0) {
+			ret = ff4_finalize_trex_defaults(&writer->models);
+			if (ret == FF4_OK)
+				ret = ff4_begin_movie_fragment(writer->sess, &writer->models);
+		} else {
+			ret = FF4_ERR_INVALID_STATE;
+		}
+	}
 	return ret;
 }
 
+/* the next fragment: the latest one must have no pending stsc run */
 int32_t ff4_begin_next_fragment(Ff4WriterImpl *writer)
 {
-	uint32_t fragCount = 0;
+	uint32_t fragCount;
+	int32_t noPendingStsc;
 	int32_t ret;
 
 	if (writer == NULL)
@@ -2749,13 +2896,24 @@ int32_t ff4_begin_next_fragment(Ff4WriterImpl *writer)
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
 
+	fragCount = 0;
+	noPendingStsc = 0;
 	ret = ff4_get_fragment_count(writer->models.moov, &fragCount);
-	if (ret != FF4_OK)
-		return ret;
-	if (fragCount == 0)
-		return FF4_ERR_INVALID_STATE;
-
-	return ff4_begin_movie_fragment(writer->sess, &writer->models);
+	if (ret == FF4_OK) {
+		if (fragCount != 0) {
+			ret = ff4_query_fragment_state(writer->sess, &writer->models, fragCount - 1,
+						       NULL, &noPendingStsc, NULL, NULL);
+			if (ret == FF4_OK) {
+				if (noPendingStsc != 0)
+					ret = ff4_begin_movie_fragment(writer->sess, &writer->models);
+				else
+					ret = FF4_ERR_INVALID_STATE;
+			}
+		} else {
+			ret = FF4_ERR_INVALID_STATE;
+		}
+	}
+	return ret;
 }
 
 int32_t ff4_set_writer_frag_base_offset(Ff4WriterImpl *writer, uint32_t fragIdx, uint64_t baseOff)
