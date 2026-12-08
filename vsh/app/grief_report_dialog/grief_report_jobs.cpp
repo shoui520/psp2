@@ -33,8 +33,6 @@ int ScebXCe_EB4E6C8D(void *allocator, void *opt);
 int ScebXCe_EF4AF9F9(int a, int b);
 int ScebXCe_2ECC8276(void);
 
-int sceNpRegisterServiceStateCallback(void (*cb)(int state, void *arg), void *arg);
-int sceNpUnregisterServiceStateCallback(void);
 int SceNpManager_8D7981D4(void);
 int SceNpManager_82DA7CFD(int ctx, SceNpId *npId);
 int SceNpManager_80036A44(int ctx);
@@ -101,12 +99,20 @@ static void griefReportFree(void *ptr)
 
 GriefSignOutCallback s_signOutCb = NULL;
 
-void onNpServiceStateChanged(int state, void *arg)
+void onNpServiceStateChanged(SceNpServiceState state, int retCode, void *userdata)
 {
-	(void)arg;
-	if (state == 1 && s_signOutCb != NULL) {
-		s_signOutCb();
-		s_signOutCb = NULL;
+	(void)retCode;
+	switch (state) {
+	case SCE_NP_SERVICE_STATE_UNKNOWN:
+		break;
+	case SCE_NP_SERVICE_STATE_SIGNED_OUT:
+		if (s_signOutCb != NULL) {
+			s_signOutCb(state, userdata);
+			s_signOutCb = NULL;
+		}
+		break;
+	default:
+		break;
 	}
 }
 

@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <np/np_common.h>
+#include <np.h>
 #include <plugin.h>
 #include <std/string>
 #include <job/job.h>
@@ -245,7 +246,7 @@ typedef void (*GriefJobStatusCallback)(int result, int errCode, void *userArg);
 typedef void (*GriefAvatarCallback)(int result, paf::intrusive_ptr<paf::graph::Surface> surface,
 				    void *userArg);
 typedef void (*GriefBoolJobCallback)(int result, bool flag, void *userArg);
-typedef void (*GriefSignOutCallback)(void);
+typedef void (*GriefSignOutCallback)(SceNpServiceState state, void *userdata);
 
 int griefNpEnvInit(void);
 int griefNpEnvTerm(void);

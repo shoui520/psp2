@@ -188,7 +188,7 @@ void onAddBlockDone(int result, int errCode, void *arg);
 void onCautionRichTextReady(int32_t type, ui::Handler *self, ui::Event *e, void *userdata);
 void onTermsUnloaded(const char *name);
 int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget, void *, void *, void *);
-void onSignedOut();
+void onSignedOut(SceNpServiceState state, void *userdata);
 void pollNpCallback(void *arg);
 void onBlockConfirmDialogButton(SceInt32 value, SceInt32 button, void *arg);
 void onAvatarLoaded(int result, intrusive_ptr<graph::Surface> surface, void *arg);
@@ -840,8 +840,10 @@ int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget, void *, vo
 	return 0;
 }
 
-void onSignedOut()
+void onSignedOut(SceNpServiceState state, void *userdata)
 {
+	(void)state;
+	(void)userdata;
 	GriefCommonDialog::GetInstance()->ShowMessage(
 		IDParam(s_empty_name, HASH_STR_SIGNED_OUT), &SceCommonGuiDialog_AF75CA6D,
 		onErrorDialogCloseSend, NULL);
