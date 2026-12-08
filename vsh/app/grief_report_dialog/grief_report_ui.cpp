@@ -504,10 +504,9 @@ void onPageConfirmBlockInit(int32_t type, ui::Handler *self, ui::Event *e, void 
 
 	ui::Text *msgText = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_CONFIRM_TEXT);
 	if (msgText != NULL) {
-		const wchar_t *fmt = s_uiController->plugin->GetString(
-			IDParam(s_empty_name, HASH_STR_CONFIRM_BLOCK_FMT));
-		wstring formatted = vshFormatMessage(fmt, onlineId.c_str());
-		msgText->SetString(formatted);
+		msgText->SetString(vshFormatMessage(
+			s_uiController->plugin->GetString(IDParam(s_empty_name, HASH_STR_CONFIRM_BLOCK_FMT)),
+			onlineId.c_str()));
 	}
 
 	ui::Button *closeBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_CLOSE);
@@ -536,9 +535,8 @@ void onPageSendSuccessInit(int32_t type, ui::Handler *self, ui::Event *e, void *
 
 	ui::Text *msgText = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_CONFIRM_TEXT);
 	if (msgText != NULL) {
-		wstring msg(s_uiController->plugin->GetString(
-			IDParam(s_empty_name, HASH_STR_SEND_SUCCESS)));
-		msgText->SetString(msg);
+		msgText->SetString(wstring(s_uiController->plugin->GetString(
+			IDParam(s_empty_name, HASH_STR_SEND_SUCCESS))));
 	}
 
 	ui::Button *okBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_BLOCK);
@@ -609,7 +607,7 @@ void onTermsLinkPressed(int32_t type, ui::Handler *self, ui::Event *e, void *use
 	ui::Widget *link = (ui::Widget *)self;
 	if (link == NULL)
 		return;
-	if (StoreCheckoutHelper::GetInstance()->IsLoaded())
+	if (StoreCheckoutHelper::GetInstance()->IsLoaded() == true)
 		return;
 
 	link->m_event_enable &= ~0x40u;
@@ -865,7 +863,9 @@ void onBlockConfirmDialogButton(SceInt32 value, SceInt32 button, void *arg)
 	if (s_uiController->blockConfirmDialogId > 0)
 		SceCommonGuiDialog_BC311DC0(s_uiController->blockConfirmDialogId);
 
-	if (button == 2 || button == 4) {
+	switch (button) {
+	case 2:
+	case 4: {
 		SceNpId targetNpId;
 		sce_paf_memset(&targetNpId, 0, sizeof(targetNpId));
 		GriefReportData::GetInstance()->GetTargetNpId(&targetNpId);
@@ -873,8 +873,15 @@ void onBlockConfirmDialogButton(SceInt32 value, SceInt32 button, void *arg)
 		if (GriefBlocklistMgr::GetInstance() != NULL) {
 			GriefBlocklistMgr::GetInstance()->Start(&targetNpId, onAddBlockDone, NULL);
 		}
-	} else {
+		break;
+	}
+	case 3:
+	case 5:
 		GriefReportData::GetInstance()->Notify(GRIEF_NOTIFY_ERROR_BLOCK, 0);
+		break;
+	default:
+		GriefReportData::GetInstance()->Notify(GRIEF_NOTIFY_ERROR_BLOCK, 0);
+		break;
 	}
 }
 
