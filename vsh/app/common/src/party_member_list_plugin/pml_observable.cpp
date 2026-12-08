@@ -30,11 +30,13 @@ PmlViewController::~PmlViewController()
 {
 }
 
-void PmlViewController::OnReserved1()
+/* OnCreate/OnDestroy: Sony's names for these two empty vtable slots are unknown;
+ * these names are ours, not Sony's. */
+void PmlViewController::OnCreate()
 {
 }
 
-void PmlViewController::OnReserved2()
+void PmlViewController::OnDestroy()
 {
 }
 

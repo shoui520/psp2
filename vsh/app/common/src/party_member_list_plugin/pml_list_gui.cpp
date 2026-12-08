@@ -144,7 +144,7 @@ void PmlListGui::RefreshList()
 	if (root == NULL)
 		return;
 
-	Text *emptyText = PmlFindChild<Text>(root, PML_RCO_TEXT_EMPTY);
+	Text *emptyText = PML_FIND_CHILD(Text, root, PML_RCO_TEXT_EMPTY);
 	if (emptyText == NULL)
 		return;
 
@@ -215,14 +215,14 @@ void PmlListGui::RefreshList()
 
 	if (m_selectionCopy.type == 1) {
 		if (!fetched.empty()) {
-			Button *confirmBtn = PmlFindChild<Button>(root, PML_RCO_BTN_CONFIRM);
+			Button *confirmBtn = PML_FIND_CHILD(Button, root, PML_RCO_BTN_CONFIRM);
 			if (confirmBtn != NULL) {
 				confirmBtn->Disable(false);
 			} else {
 				Plugin::TemplateOpenParam tmplParam;
 				FindPlugin()->TemplateOpen(
 					root, PmlHashId(PML_RCO_TMPL_CONFIRM_BTN), tmplParam);
-				PmlFindChild<Button>(root, PML_RCO_BTN_CONFIRM);
+				PML_FIND_CHILD(Button, root, PML_RCO_BTN_CONFIRM);
 				AddEventEntry(root, PmlHashId(PML_RCO_BTN_CONFIRM),
 					      PML_CB_BTN_DECIDE,
 					      (PmlMemberEventHandler)&PmlListGui::OnSendButton,
@@ -255,7 +255,7 @@ PmlResult PmlListGui::Update(PmlGuiParam *param)
 	if (plugin != NULL) {
 		Widget *root = plugin->PageRoot(GetPageId());
 		if (root != NULL) {
-			ListView *listView = PmlFindChild<ListView>(root, PML_RCO_LIST_VIEW);
+			ListView *listView = PML_FIND_CHILD(ListView, root, PML_RCO_LIST_VIEW);
 			if (listView != NULL && m_param.m_isUpdate == 1)
 				RefreshList();
 		}
@@ -292,7 +292,7 @@ void PmlListGui::OnPageInit(int32_t type, Handler *handler, Event *event, void *
 		Plugin::TemplateOpenParam tmplParam;
 		FindPlugin()->TemplateOpen(root, PmlHashId(PML_RCO_TMPL_HEADER), tmplParam);
 	}
-	PmlFindChild<PlaneButton>(root, PML_RCO_BTN_BACK);
+	PML_FIND_CHILD(PlaneButton, root, PML_RCO_BTN_BACK);
 	AddEventEntry(root, PmlHashId(PML_RCO_BTN_BACK), PML_CB_BTN_DECIDE,
 		      (PmlMemberEventHandler)&PmlListGui::OnBackButton, NULL);
 
@@ -304,7 +304,7 @@ void PmlListGui::OnPageInit(int32_t type, Handler *handler, Event *event, void *
 		FindPlugin()->TemplateOpen(root, PmlHashId(PML_RCO_TMPL_MULTI_LIST), tmplParam);
 	}
 
-	ListView *listView = PmlFindChild<ListView>(root, PML_RCO_LIST_VIEW);
+	ListView *listView = PML_FIND_CHILD(ListView, root, PML_RCO_LIST_VIEW);
 	if (listView != NULL) {
 		listView->SetScrollType(ListView::SCROLL_TYPE_VERTICAL);
 		if (m_selectionCopy.type == 0) {
@@ -368,7 +368,7 @@ void PmlListGui::OnAvatarLoaded(const string &onlineId, SharedPtr<PmlAvatarJob> 
 		return;
 
 	intrusive_ptr<Surface> avatarRef = job->m_avatarSurface;
-	ListView *listView = PmlFindChild<ListView>(root, PML_RCO_LIST_VIEW);
+	ListView *listView = PML_FIND_CHILD(ListView, root, PML_RCO_LIST_VIEW);
 	if (listView == NULL)
 		return;
 
@@ -378,9 +378,9 @@ void PmlListGui::OnAvatarLoaded(const string &onlineId, SharedPtr<PmlAvatarJob> 
 		if (item != NULL) {
 			IDParam targetId(onlineId);
 			if (item->m_name.GetIDHash() == targetId.GetIDHash()) {
-				Plane *avatarPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_AVATAR);
-				Button *itemBtn = PmlFindChild<Button>(item, PML_RCO_BTN_ITEM);
-				Plane *panelPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_PANEL);
+				Plane *avatarPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_AVATAR);
+				Button *itemBtn = PML_FIND_CHILD(Button, item, PML_RCO_BTN_ITEM);
+				Plane *panelPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_PANEL);
 				ApplyAvatarSurface(job->m_avatarSurface,
 						   (uint64_t)job->m_panelBgColor,
 						   job->m_panelSurface,
@@ -391,6 +391,23 @@ void PmlListGui::OnAvatarLoaded(const string &onlineId, SharedPtr<PmlAvatarJob> 
 	}
 	job->ClearSelfRef();
 }
+
+/*
+ * UTF-8 text held in a paf EncodedString for the lifetime of one expression. Sony's build
+ * constructs it as a temporary (ScePafMisc_09BAD2FF / ScePafMisc_B45A7521 act as its
+ * constructor and destructor); the class name is ours, not Sony's.
+ */
+class PmlUtf8Text : public EncodedString {
+public:
+	explicit PmlUtf8Text(const string &src)
+	{
+		ScePafMisc_09BAD2FF(this, src, EncodedString::Encoding_Utf8);
+	}
+	~PmlUtf8Text()
+	{
+		ScePafMisc_B45A7521(this);
+	}
+};
 
 void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, void *userArg)
 {
@@ -406,83 +423,80 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 	if (root == NULL || item == NULL)
 		return;
 
-	size_t cellIdx = (size_t)param.m_cell;
-	string onlineId(self->m_members[cellIdx].GetNpId()->handle.data);
-	PmlFindChild<ListView>(root, PML_RCO_LIST_VIEW);
+	string onlineId(self->m_members.at((size_t)param.m_cell).GetNpId()->handle.data);
+	PML_FIND_CHILD(ListView, root, PML_RCO_LIST_VIEW);
 
 	item->m_name = IDParam(onlineId);
 
-	Button *itemBtn = PmlFindChild<Button>(item, PML_RCO_BTN_ITEM);
+	Button *itemBtn = PML_FIND_CHILD(Button, item, PML_RCO_BTN_ITEM);
 	if (itemBtn != NULL) {
 		itemBtn->SetColor(s_pmlListDefaultTint, NULL, 0x10001, 0, 0.0f, NULL, NULL);
 		itemBtn->AddEventListener(PML_CB_BTN_DECIDE,
 					  new EventCBListener(OnItemDecide, self), true);
 	}
 
-	Plane *avatarPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_AVATAR);
+	Plane *avatarPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_AVATAR);
 	if (avatarPlane != NULL) {
-		intrusive_ptr<Surface> defaultTex =
-			self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_DEFAULT_AVATAR));
-		avatarPlane->SetTexture(defaultTex, 0, 0);
+		avatarPlane->SetTexture(
+			self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_DEFAULT_AVATAR)));
 	}
 
-	Plane *panelPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_PANEL);
+	Plane *panelPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_PANEL);
 	if (panelPlane != NULL)
 		panelPlane->Hide(0xFF, NULL, NULL, 0.0f);
 
 	self->RequestAvatar(onlineId);
 
-	Plane *statusPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_STATUS_ICON);
+	Plane *statusPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_STATUS_ICON);
 	if (statusPlane != NULL) {
-		uint8_t status = self->m_members[cellIdx].GetStatus();
-		uint32_t texId = PML_RCO_TEX_STATUS_DEFAULT;
-		if (status == 2)
-			texId = PML_RCO_TEX_STATUS_2;
-		else if (status == 3)
-			texId = PML_RCO_TEX_STATUS_3;
-		intrusive_ptr<Surface> statusTex = self->FindPlugin()->GetTexture(PmlHashId(texId));
-		statusPlane->SetTexture(statusTex, 0, 0);
+		switch (self->m_members.at((size_t)param.m_cell).GetStatus()) {
+		case 2:
+			statusPlane->SetTexture(
+				self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_STATUS_2)));
+			break;
+		case 3:
+			statusPlane->SetTexture(
+				self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_STATUS_3)));
+			break;
+		default:
+			statusPlane->SetTexture(
+				self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_STATUS_DEFAULT)));
+			break;
+		}
 	}
 
-	EncodedString encOnlineId;
-	ScePafMisc_09BAD2FF(&encOnlineId, onlineId, EncodedString::Encoding_Utf8);
-	wstring wOnlineId(ScePafMisc_53948F03(&encOnlineId));
-	ScePafMisc_B45A7521(&encOnlineId);
-	Text *onlineIdText = PmlFindChild<Text>(item, PML_RCO_TEXT_ONLINE_ID);
+	wstring wOnlineId;
+	wOnlineId = PmlUtf8Text(onlineId).GetWideString();
+	Text *onlineIdText = PML_FIND_CHILD(Text, item, PML_RCO_TEXT_ONLINE_ID);
 	if (onlineIdText != NULL)
 		onlineIdText->SetString(wOnlineId);
 
-	string titleStr(self->m_members[cellIdx].GetTitleName());
-	EncodedString encTitle;
-	ScePafMisc_09BAD2FF(&encTitle, titleStr, EncodedString::Encoding_Utf8);
-	wstring wTitle(ScePafMisc_53948F03(&encTitle));
-	ScePafMisc_B45A7521(&encTitle);
+	string titleStr(self->m_members.at((size_t)param.m_cell).GetTitleName());
+	wstring wTitle;
+	wTitle = PmlUtf8Text(titleStr).GetWideString();
 	self->ReplaceNewlines(wTitle);
 
-	Text *titleText = PmlFindChild<Text>(item, PML_RCO_TEXT_TITLE_NAME);
+	Text *titleText = PML_FIND_CHILD(Text, item, PML_RCO_TEXT_TITLE_NAME);
 	if (titleText != NULL)
 		titleText->SetString(wTitle);
 
 	if (!titleStr.empty()) {
-		Plane *titleIconPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_TITLE_ICON);
+		Plane *titleIconPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_TITLE_ICON);
 		if (titleIconPlane != NULL) {
-			intrusive_ptr<Surface> titleTex =
-				self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_TITLE_ICON));
-			titleIconPlane->SetTexture(titleTex, 0, 0);
+			titleIconPlane->SetTexture(
+				self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_TITLE_ICON)));
 		}
 
-		Plane *platformPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_PLATFORM_ICON);
+		Plane *platformPlane = PML_FIND_CHILD(Plane, item, PML_RCO_PLANE_PLATFORM_ICON);
 		if (platformPlane != NULL) {
 			int platformType = sceNpGetPlatformType(
-				self->m_members[cellIdx].GetNpId());
+				self->m_members.at((size_t)param.m_cell).GetNpId());
 			if (platformType == 2) {
-				intrusive_ptr<Surface> platTex =
-					self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_PS3));
-				platformPlane->SetTexture(platTex, 0, 0);
+				platformPlane->SetTexture(
+					self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_PS3)));
 			} else if (platformType == 3) {
-				intrusive_ptr<Surface> platTex =
-					self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_VITA));
-				platformPlane->SetTexture(platTex, 0, 0);
+				platformPlane->SetTexture(
+					self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_VITA)));
 			}
 			if (titleText != NULL) {
 				titleText->AddEventListener(
@@ -493,15 +507,16 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 	}
 
 	if (self->m_selectionCopy.type == 1) {
-		CheckBox *checkBox = PmlFindChild<CheckBox>(item, PML_RCO_CHECK_BOX);
-		if (checkBox != NULL) {
-			if (self->m_members[cellIdx].IsPreselected() != 0) {
-				checkBox->Hide(0xFF, NULL, NULL, 0.0f);
-			} else if (self->m_members[cellIdx].IsSelected() != 0) {
-				checkBox->SetCheck(true, 0.0f, false);
-			} else {
-				checkBox->SetCheck(false, 0.0f, false);
-			}
+		CheckBox *checkBox = PML_FIND_CHILD(CheckBox, item, PML_RCO_CHECK_BOX);
+		if (checkBox == NULL)
+			return;
+
+		if (self->m_members.at((size_t)param.m_cell).IsPreselected() != 0) {
+			checkBox->Hide(0xFF, NULL, NULL, 0.0f);
+		} else if (self->m_members.at((size_t)param.m_cell).IsSelected() != 0) {
+			checkBox->SetCheck(true, -0.1f, false);
+		} else {
+			checkBox->SetCheck(false, -0.1f, false);
 		}
 	}
 }
@@ -540,11 +555,11 @@ void PmlListGui::OnItemDecide(int32_t type, Handler *handler, Event *event, void
 		if (self->m_members[cellIdx].IsPreselected() != 0)
 			return;
 
-		Button *confirmBtn = PmlFindChild<Button>(root, PML_RCO_BTN_CONFIRM);
+		Button *confirmBtn = PML_FIND_CHILD(Button, root, PML_RCO_BTN_CONFIRM);
 		if (confirmBtn == NULL)
 			return;
 
-		CheckBox *checkBox = PmlFindChild<CheckBox>(listItem, PML_RCO_CHECK_BOX);
+		CheckBox *checkBox = PML_FIND_CHILD(CheckBox, listItem, PML_RCO_CHECK_BOX);
 		if (checkBox == NULL)
 			return;
 
@@ -628,7 +643,7 @@ void PmlListGui::RebuildListViewCallback(void *arg)
 	if (root == NULL)
 		return;
 
-	ListView *listView = PmlFindChild<ListView>(root, PML_RCO_LIST_VIEW);
+	ListView *listView = PML_FIND_CHILD(ListView, root, PML_RCO_LIST_VIEW);
 	if (listView == NULL)
 		return;
 

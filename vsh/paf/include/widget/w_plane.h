@@ -31,6 +31,7 @@ public:
 							      int32_t id);
 	virtual int32_t SetTexture(const intrusive_ptr<graph::Surface> &surf, int32_t obj,
 				   uint32_t index);
+	using Widget::SetTexture;
 	virtual int32_t GetTexture(intrusive_ptr<graph::Surface> &surf, int32_t obj,
 				   uint32_t index);
 

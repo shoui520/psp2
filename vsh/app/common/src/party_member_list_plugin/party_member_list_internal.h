@@ -116,21 +116,19 @@ void ScePartyMemberListPlugin_DCA98292(void);
 #define PML_CB_SCENE_EXIT		0x10000003
 #define PML_CB_BTN_DECIDE		0x10000008
 
-/* Empty ID string pointer used when constructing hash-only IDParams */
+/* Hash-only IDParam: the name is paf's weak s_empty_name, as in Sony's build */
 static inline paf::IDParam PmlHashId(uint32_t hash)
 {
-	return paf::IDParam((const char *)NULL, hash);
+	return paf::IDParam(hash);
 }
 
-/* Typed child widget lookup matching Sony's FindChild + IsInherit pattern */
-template<class T>
-static inline T *PmlFindChild(paf::ui::Widget *parent, uint32_t hash)
-{
-	if (parent->FindChild(PmlHashId(hash), 0) != NULL &&
-	    parent->FindChild(PmlHashId(hash), 0)->IsInherit(T::TypeName()))
-		return (T *)parent->FindChild(PmlHashId(hash), 0);
-	return NULL;
-}
+/* Typed child widget lookup: Sony's FindChild + IsInherit pattern, written in the
+ * caller's expression (its temporaries share the caller's stack slots, as in Sony's build) */
+#define PML_FIND_CHILD(T, parent, hash)                                         \
+	(((parent)->FindChild(PmlHashId(hash), 0) != NULL &&                    \
+	  (parent)->FindChild(PmlHashId(hash), 0)->IsInherit(T::TypeName())) ?  \
+		 (T *)(parent)->FindChild(PmlHashId(hash), 0) :                 \
+		 (T *)NULL)
 
 /* ---- Plugin interface structs (matches invitation_dialog_plugin.cpp) ---- */
 
@@ -751,8 +749,10 @@ inline PmlEventPageBase::~PmlEventPageBase() {}
 class PmlViewControllerInterface {
 public:
 	virtual ~PmlViewControllerInterface() = 0;
-	virtual void OnReserved1() = 0;
-	virtual void OnReserved2() = 0;
+	/* Vtable slots 2 and 3: Sony's names are unknown (no symbol, string or debug
+	 * record names them). OnCreate/OnDestroy are our own names, not Sony's. */
+	virtual void OnCreate() = 0;
+	virtual void OnDestroy() = 0;
 	virtual void NotifyResult() = 0;
 	virtual SceInt32 GetResultStatus() = 0;
 	virtual void SetResultStatus(SceInt32 status) = 0;
@@ -778,8 +778,8 @@ class PmlViewController : public PmlViewControllerInterface, public PmlObservabl
 public:
 	PmlViewController(PmlObserver *observer, PmlPartyLibWrapperInterface *partyLib);
 	virtual ~PmlViewController();
-	virtual void OnReserved1();
-	virtual void OnReserved2();
+	virtual void OnCreate();  /* name not from Sony; see PmlViewControllerInterface */
+	virtual void OnDestroy(); /* name not from Sony; see PmlViewControllerInterface */
 	virtual void NotifyResult();
 	virtual SceInt32 GetResultStatus();
 	virtual void SetResultStatus(SceInt32 status);
