@@ -250,9 +250,8 @@ def dummy_bases(obj):
 	return out
 
 
-def assemble(obj, place, extern, chip, work, tag):
-	"""assemble the object with each segment at place[id(seg)]; its listing and each
-	segment's listing name"""
+def prepare_assemble(obj, place, extern, work, tag):
+	"""Write absolute .asm for obj; return (asm_path, segment_listing_names)."""
 	names, n = {}, [len(obj.module.extrn)]
 
 	def at(seg, label):
@@ -264,6 +263,13 @@ def assemble(obj, place, extern, chip, work, tag):
 
 	asm = Path(work) / f'{obj.name.replace("/", "__")}.{tag}.asm'
 	asm.write_text(obj.module.absolute(at, extern), encoding='latin-1')
+	return asm, names
+
+
+def assemble(obj, place, extern, chip, work, tag):
+	"""assemble the object with each segment at place[id(seg)]; its listing and each
+	segment's listing name"""
+	asm, names = prepare_assemble(obj, place, extern, work, tag)
 	return ca78k0r.assemble(asm, chip), names
 
 
@@ -277,14 +283,27 @@ class Linker:
 
 	def load(self):
 		root = self.link.path.parent
+		cc_jobs = []
+		cc_asms = {}
 		for name in self.link.objects:
 			path = root / name
 			if path.suffix == '.c':
 				asm = self.work / (name.replace('/', '__') + '.cc.asm')
-				messages = ca78k0r.cc(path, asm, self.chip, self.flags, self.includes, self.defines)
-				if messages:
-					print(messages, file=sys.stderr)
-				text = asm.read_text(encoding='latin-1')
+				cc_asms[name] = asm
+				cc_jobs.append((name, path, asm, self.chip, self.flags, self.includes, self.defines))
+		if cc_jobs:
+			res = ca78k0r.cc_batch(cc_jobs)
+			for name in self.link.objects:
+				if name in res:
+					messages, err = res[name]
+					if err is not None:
+						raise err
+					if messages:
+						print(messages, file=sys.stderr)
+		for name in self.link.objects:
+			path = root / name
+			if path.suffix == '.c':
+				text = cc_asms[name].read_text(encoding='latin-1')
 			else:
 				text = conditions(path.read_text(encoding='latin-1'), self.values)
 			module = ca78k0r.Module(text)
@@ -318,9 +337,18 @@ class Linker:
 		return 0xffe20 if SADDR.search(seg.attr) else 0xfe000
 
 	def measure(self):
-		for obj in self.objects:
+		jobs, meta = [], {}
+		for idx, obj in enumerate(self.objects):
 			place = dummy_bases(obj)
-			listing, names = assemble(obj, place, self.dummy_extern, self.chip, self.work, 'size')
+			asm, names = prepare_assemble(obj, place, self.dummy_extern, self.work, 'size')
+			jobs.append((idx, asm, self.chip, None))
+			meta[idx] = (obj, place, names)
+		res = ca78k0r.assemble_batch(jobs)
+		for idx, (obj, place, names) in meta.items():
+			raw, err = res[idx]
+			if err is not None:
+				raise err
+			listing = ca78k0r.Listing(raw.decode('latin-1'))
 			sizes = {name: size for name, start, size in
 				 ((n, s, z) for n, s, z in listing.segments)}
 			for seg in obj.segments():
@@ -409,13 +437,20 @@ class Linker:
 		for start, end, byte in self.fills:
 			for a in range(start, end):
 				image[a] = byte
-		for obj in self.objects:
+		jobs, objs = [], {}
+		for idx, obj in enumerate(self.objects):
 			place = {id(seg): obj.base[id(seg)] if obj.base[id(seg)] is not None else 0x40000
 				 for seg in obj.segments()}
-			listing, names = assemble(obj, place, self.address, self.chip, self.work, 'link')
-			for seg in obj.segments():
-				if obj.base[id(seg)] is None or seg.kind != 'CSEG':
-					continue
+			asm, _ = prepare_assemble(obj, place, self.address, self.work, 'link')
+			jobs.append((idx, asm, self.chip, None))
+			objs[idx] = obj
+		res = ca78k0r.assemble_batch(jobs)
+		for idx in range(len(self.objects)):
+			obj = objs[idx]
+			raw, err = res[idx]
+			if err is not None:
+				raise err
+			listing = ca78k0r.Listing(raw.decode('latin-1'))
 			for st in listing.statements:
 				if st.address is None or not st.data or st.address >= 0xf0000:
 					continue

@@ -17,11 +17,13 @@ and label, and each source is assembled into its final bytes:
 CA78K0R is a Windows program (host.py runs it); it is found in $CA78K0R, else in
 <PSP2_TOOLCHAINS>/ca78k0r-1.72 (unpacked by toolchains/unpack-ca78k0r.py).
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import re
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import host  # noqa: E402
@@ -68,21 +70,72 @@ DIVIDE = re.compile(r'^(\s+)div(h|w)u(\s*;.*)?$', re.I | re.M)
 DIVIDE_BYTES = {'h': '03H', 'w': '0BH'}
 
 
-def cc(src, asm, chip, options=(), includes=(), defines=()):
-	"""Compile src to the assembly source asm (no object, no debug information); a DIVWU is
-	written out as its bytes, and so is a DIVHU."""
-	tc, asm = toolchain(), Path(asm)
-	asm.parent.mkdir(parents=True, exist_ok=True)
-	args = [f'-c{chip}', f'-y{win(tc / "Dev78k0r")}', f'-i{win(tc / "Inc78k0r")}',
-		*(f'-i{win(i)}' for i in includes), *(f'-d{d}' for d in defines),
-		'-no', '-ng', f'-a{win(asm)}', f'-t{win(asm.parent)}', *options, win(src)]
-	messages = run('cc78k0r', args, asm.parent)
+def _default_workers(n):
+	env = os.environ.get('CA78K0R_JOBS')
+	if env and env.isdigit():
+		return max(1, min(n, int(env)))
+	return max(1, min(n, os.cpu_count() or 4, 8))
+
+
+def _rewrite_divide(asm):
 	text = asm.read_text(encoding='latin-1')
 	if DIVIDE.search(text):
 		text = DIVIDE.sub(lambda m: f'{m.group(1)}DB\t0CEH, 0FBH, '
 				  f'{DIVIDE_BYTES[m.group(2).lower()]}\t; DIV{m.group(2).upper()}U', text)
 		asm.write_text(text, encoding='latin-1')
+
+
+def cc(src, asm, chip, options=(), includes=(), defines=(), tmpdir=None):
+	"""Compile src to the assembly source asm (no object, no debug information); a DIVWU is
+	written out as its bytes, and so is a DIVHU."""
+	tc, asm = toolchain(), Path(asm)
+	asm.parent.mkdir(parents=True, exist_ok=True)
+	tdir = Path(tmpdir) if tmpdir else asm.parent
+	tdir.mkdir(parents=True, exist_ok=True)
+	args = [f'-c{chip}', f'-y{win(tc / "Dev78k0r")}', f'-i{win(tc / "Inc78k0r")}',
+		*(f'-i{win(i)}' for i in includes), *(f'-d{d}' for d in defines),
+		'-no', '-ng', f'-a{win(asm)}', f'-t{win(tdir)}', *options, win(src)]
+	messages = run('cc78k0r', args, tdir)
+	_rewrite_divide(asm)
 	return messages
+
+
+def cc_batch(items, workers=None):
+	"""Compile multiple C sources in parallel (each with its own isolated temp directory).
+
+	items: iterable of (key, src, asm, chip, options, includes, defines).
+	Returns dict {key: (messages, error_or_None)}.
+	"""
+	items = list(items)
+	if not items:
+		return {}
+	# Prime Wine/toolchain check once before fanning out threads.
+	if host.SYSTEM in ('macos', 'linux'):
+		host._wine()
+	n_workers = workers or _default_workers(len(items))
+	out = {}
+	with tempfile.TemporaryDirectory(prefix='ca78k0r-cc-') as td:
+		td_path = Path(td)
+
+		def _one(idx_item):
+			idx, (key, src, asm, chip, options, includes, defines) = idx_item
+			jdir = td_path / f'j{idx}'
+			jdir.mkdir()
+			try:
+				msgs = cc(src, asm, chip, options, includes, defines, tmpdir=jdir)
+				return key, (msgs, None)
+			except CAError as e:
+				return key, ('', e)
+
+		if n_workers == 1 or len(items) == 1:
+			for pair in enumerate(items):
+				k, v = _one(pair)
+				out[k] = v
+		else:
+			with ThreadPoolExecutor(max_workers=n_workers) as ex:
+				for k, v in ex.map(_one, enumerate(items)):
+					out[k] = v
+	return out
 
 
 SEGMENT = re.compile(r'^([A-Za-z_?@][\w?@]*)\s+(CSEG|DSEG|BSEG)\b\s*([^;]*?)\s*(;.*)?$', re.I)
@@ -227,13 +280,57 @@ class Listing:
 		return out
 
 
-def assemble(asm, chip, prn=None):
-	"""Assemble asm (no object); its Listing."""
+def assemble_raw(asm, chip, prn=None, tmpdir=None):
+	"""Assemble asm (no object); return raw .prn bytes."""
 	tc, asm = toolchain(), Path(asm)
 	prn = Path(prn) if prn else asm.with_suffix('.prn')
+	tdir = Path(tmpdir) if tmpdir else prn.parent
+	tdir.mkdir(parents=True, exist_ok=True)
 	run('ra78k0r', [f'-c{chip}', f'-y{win(tc / "Dev78k0r")}', '-no', f'-p{win(prn)}',
-			f'-t{win(prn.parent)}', win(asm)], asm.parent)
-	return Listing(prn.read_bytes().decode('latin-1'))
+			f'-t{win(tdir)}', win(asm)], tdir)
+	return prn.read_bytes()
+
+
+def assemble(asm, chip, prn=None, tmpdir=None):
+	"""Assemble asm (no object); its Listing."""
+	return Listing(assemble_raw(asm, chip, prn=prn, tmpdir=tmpdir).decode('latin-1'))
+
+
+def assemble_batch(items, workers=None):
+	"""Assemble multiple .asm files in parallel (each with its own isolated temp directory).
+
+	items: iterable of (key, asm, chip, prn_or_None).
+	Returns dict {key: (prn_bytes_or_None, error_or_None)}.
+	"""
+	items = list(items)
+	if not items:
+		return {}
+	if host.SYSTEM in ('macos', 'linux'):
+		host._wine()
+	n_workers = workers or _default_workers(len(items))
+	out = {}
+	with tempfile.TemporaryDirectory(prefix='ca78k0r-as-') as td:
+		td_path = Path(td)
+
+		def _one(idx_item):
+			idx, (key, asm, chip, prn) = idx_item
+			jdir = td_path / f'j{idx}'
+			jdir.mkdir()
+			try:
+				raw = assemble_raw(asm, chip, prn=prn, tmpdir=jdir)
+				return key, (raw, None)
+			except CAError as e:
+				return key, (None, e)
+
+		if n_workers == 1 or len(items) == 1:
+			for pair in enumerate(items):
+				k, v = _one(pair)
+				out[k] = v
+		else:
+			with ThreadPoolExecutor(max_workers=n_workers) as ex:
+				for k, v in ex.map(_one, enumerate(items)):
+					out[k] = v
+	return out
 
 
 def main():
