@@ -1106,7 +1106,7 @@ public:
 	void analyzeInterleave();
 	int getExternalStreamInfo(uint32_t trackIndex, Mp4ExternalStreamInfo *outInfo);
 	int getStreamDescription(int32_t trackIndex, Mp4StreamDescription *outDesc);
-	int setTrackEnabled(int32_t trackIndex, bool enabled);
+	int setTrackEnabled(int32_t trackIndex, uint8_t enabled);
 	int findEnabledVideoTrack();
 	int findEnabledNonVideoTrack();
 	int seekToTime(int32_t unused, int64_t targetTicks90k);

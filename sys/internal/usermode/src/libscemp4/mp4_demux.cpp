@@ -572,7 +572,7 @@ int Mp4Demuxer::getStreamDescription(int32_t trackIndex, Mp4StreamDescription *o
 	return 0;
 }
 
-int Mp4Demuxer::setTrackEnabled(int32_t trackIndex, bool enabled)
+int Mp4Demuxer::setTrackEnabled(int32_t trackIndex, uint8_t enabled)
 {
 	if (trackIndex < 0 || (uint32_t)trackIndex >= this->cursors.count)
 		return -1;
