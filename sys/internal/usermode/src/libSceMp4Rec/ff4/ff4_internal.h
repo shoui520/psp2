@@ -680,8 +680,9 @@ typedef struct Ff4TkhdParamInput {
 
 /* a meta item: the tref type and id, then its tag and payload */
 typedef struct Ff4MetaItemInput {
-	uint32_t padA;
-	uint32_t padB;
+	uint16_t odId;            /* +0x00: 10-bit object descriptor id */
+	uint16_t padA;
+	uint32_t esId;            /* +0x04: 1-based index into the OD track's mpod reference */
 	uint8_t tag;
 	uint8_t padC;
 	uint16_t flags;
@@ -1385,6 +1386,38 @@ typedef struct Ff4MetaBoxPlan {
 	Ff4MetaItemPlan *head;    /* +0x08 */
 	Ff4MetaItemPlan *tail;    /* +0x0C */
 } Ff4MetaBoxPlan; /* 16 bytes */
+
+typedef struct Ff4OdItemPlan {
+	uint64_t boxSize;
+	union {
+		uint32_t esIdInc; /* ES_ID_Inc: track ID */
+		uint8_t esIdRef;  /* ES_ID_Ref: reference index */
+	} value;
+	struct Ff4OdItemPlan *next;
+} Ff4OdItemPlan;
+
+typedef struct Ff4OdEntryPlan {
+	uint64_t boxSize;
+	uint16_t odId;
+	uint16_t pad;
+	Ff4OdItemPlan *incHead;
+	Ff4OdItemPlan *incTail;
+	Ff4OdItemPlan *refHead;
+	Ff4OdItemPlan *refTail;
+	struct Ff4OdEntryPlan *next;
+} Ff4OdEntryPlan;
+
+typedef struct Ff4OdUpdatePlan {
+	uint64_t boxSize;
+	Ff4OdEntryPlan *head;
+	Ff4OdEntryPlan *tail;
+} Ff4OdUpdatePlan;
+
+typedef struct Ff4OdSamplePlan {
+	uint64_t boxSize;
+	Ff4OdUpdatePlan update;
+	Ff4MetaBoxPlan meta;
+} Ff4OdSamplePlan; /* 40 bytes */
 
 /* Track creation inputs: a handler fourcc followed by the caller's init block. */
 typedef struct Ff4DataTrackInit {

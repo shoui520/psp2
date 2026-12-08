@@ -72,11 +72,6 @@ typedef struct Ff4MtsmGroupIn {
 	uint32_t version;
 } Ff4MtsmGroupIn;
 
-typedef struct Ff4OdSamplePlanBuf {
-	uint64_t totalSize;
-	uint32_t words[16];
-} Ff4OdSamplePlanBuf;
-
 /* ---- Writer lifecycle ---- */
 
 int32_t Ff4DestroyWriter(Ff4Writer writerHandle)
@@ -1860,63 +1855,70 @@ int32_t ff4_set_text_3stp_params(Ff4WriterImpl *writer, uint32_t trackHandle, ui
 	return ff4_set_stsd_text_subbox(writer->sess, stsd, param);
 }
 
-static int32_t ff4_append_sinf_node(Ff4SessionImpl *sess, Ff4BoxChunkNode **head,
-				    Ff4BoxChunkNode **tail, const Ff4SinfIn *param)
-{
-	Ff4BoxChunkNode *node;
-	int32_t ret;
-
-	node = (Ff4BoxChunkNode *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_copy_data_buf(sess, 0, (Ff4BoxDataBuf *)node, param->data, param->size);
-	if (ret != FF4_OK) {
-		ff4_free_chunk_node_list(sess, node);
-		return ret;
-	}
-
-	if (*head != NULL)
-		(*tail)->next = node;
-	else
-		*head = node;
-	*tail = node;
-	return FF4_OK;
-}
-
 int32_t ff4_add_track_sinf(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t descIndex,
 			   const Ff4SinfIn *param)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4BoxChunkNode *node = NULL;
+	Ff4BoxChunkNode **head;
+	Ff4BoxChunkNode **tail;
+	Ff4MovieModel *moov;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
-	if (ret != FF4_OK)
-		return ret;
-	if (track == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	ret = ff4_get_stsd_at(track->stsdHead, descIndex, &stsd);
-	if (ret != FF4_OK)
-		return ret;
-	if (stsd == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	if (stsd->kind == 1u || stsd->kind == 2u) {
-		Ff4StsdVideoLayout *v = (Ff4StsdVideoLayout *)stsd;
-		return ff4_append_sinf_node(writer->sess, &v->sinfHead, &v->sinfTail, param);
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (param->size != 0 && param->data == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if ((moov = writer->models.moov) == NULL) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		ret = ff4_get_track_at(moov->trackHead, trackHandle, &track);
+		if (ret != FF4_OK) {
+		} else if (track == NULL) {
+			ret = FF4_ERR_NOT_FOUND;
+		} else {
+			ret = ff4_get_stsd_at(track->stsdHead, descIndex, &stsd);
+			if (ret != FF4_OK) {
+			} else if (stsd == NULL) {
+				ret = FF4_ERR_NOT_FOUND;
+			} else if (stsd->kind != 1u && stsd->kind != 2u && stsd->kind != 3u) {
+				ret = FF4_ERR_INVALID_STATE;
+			} else {
+				if (stsd->kind == 1u || stsd->kind == 2u) {
+					Ff4StsdVideoLayout *v = (Ff4StsdVideoLayout *)stsd;
+					head = &v->sinfHead;
+					tail = &v->sinfTail;
+				} else {
+					Ff4StsdAudioLayout *a = (Ff4StsdAudioLayout *)stsd;
+					head = &a->sinfHead;
+					tail = &a->sinfTail;
+				}
+				node = (Ff4BoxChunkNode *)ff4_pool_alloc(writer->sess, FF4_POOL_META,
+									  sizeof(*node));
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_copy_data_buf(writer->sess, 0, (Ff4BoxDataBuf *)node,
+								param->data, param->size);
+					if (ret == FF4_OK) {
+						node->next = NULL;
+						if (*head == NULL) {
+							*head = node;
+							*tail = node;
+						} else {
+							(*tail)->next = node;
+							*tail = node;
+						}
+						node = NULL;
+					}
+				}
+			}
+		}
 	}
-	if (stsd->kind == 3u) {
-		Ff4StsdAudioLayout *a = (Ff4StsdAudioLayout *)stsd;
-		return ff4_append_sinf_node(writer->sess, &a->sinfHead, &a->sinfTail, param);
-	}
-	return FF4_ERR_INVALID_STATE;
+	if (writer != NULL)
+		ff4_free_chunk_node_list(writer->sess, node);
+	return ret;
 }
 
 /* ---- Sony USMT / MTDT / MTDF / ZPCK / MTSD metadata ---- */
@@ -2410,38 +2412,68 @@ int32_t ff4_set_mtsm_raw_esds(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32
 }
 
 int32_t ff4_add_mtsm_sinf(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t descIndex,
-			  const Ff4SinfIn *param)
+			   const Ff4SinfIn *param)
 {
 	Ff4MtsmEntry *mtsm = NULL;
 	Ff4StsdEntry *stsd = NULL;
+	Ff4BoxChunkNode *node = NULL;
+	Ff4BoxChunkNode **head;
+	Ff4BoxChunkNode **tail;
+	Ff4MovieModel *moov;
 	int32_t ret;
 
-	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, mtsmHandle, &mtsm);
-	if (ret != FF4_OK)
-		return ret;
-	if (mtsm == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	ret = ff4_get_stsd_at(mtsm->stsdHead, descIndex, &stsd);
-	if (ret != FF4_OK)
-		return ret;
-	if (stsd == NULL)
-		return FF4_ERR_NOT_FOUND;
-
-	if (stsd->kind == 1u) {
-		Ff4StsdVideoLayout *v = (Ff4StsdVideoLayout *)stsd;
-		return ff4_append_sinf_node(writer->sess, &v->sinfHead, &v->sinfTail, param);
+	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (param->size != 0 && param->data == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if ((moov = writer->models.moov) == NULL) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		ret = ff4_get_mtsm_at(moov->mtsmHead, mtsmHandle, &mtsm);
+		if (ret != FF4_OK) {
+		} else if (mtsm == NULL) {
+			ret = FF4_ERR_NOT_FOUND;
+		} else {
+			ret = ff4_get_stsd_at(mtsm->stsdHead, descIndex, &stsd);
+			if (ret != FF4_OK) {
+			} else if (stsd == NULL) {
+				ret = FF4_ERR_NOT_FOUND;
+			} else if (stsd->kind != 1u && stsd->kind != 6u) {
+				ret = FF4_ERR_INVALID_STATE;
+			} else {
+				Ff4StsdLcomLayout *l = (Ff4StsdLcomLayout *)stsd;
+				head = &l->sinfHead;
+				tail = &l->sinfTail;
+				if (stsd->kind == 1u) {
+					Ff4StsdVideoLayout *v = (Ff4StsdVideoLayout *)stsd;
+					head = &v->sinfHead;
+					tail = &v->sinfTail;
+				}
+				node = (Ff4BoxChunkNode *)ff4_pool_alloc(writer->sess, FF4_POOL_META,
+									  sizeof(*node));
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_copy_data_buf(writer->sess, 0, (Ff4BoxDataBuf *)node,
+								param->data, param->size);
+					if (ret == FF4_OK) {
+						node->next = NULL;
+						if (*head == NULL) {
+							*head = node;
+							*tail = node;
+						} else {
+							(*tail)->next = node;
+							*tail = node;
+						}
+						node = NULL;
+					}
+				}
+			}
+		}
 	}
-	if (stsd->kind == 6u) {
-		Ff4StsdLcomLayout *l = (Ff4StsdLcomLayout *)stsd;
-		return ff4_append_sinf_node(writer->sess, &l->sinfHead, &l->sinfTail, param);
-	}
-	return FF4_ERR_INVALID_STATE;
+	if (writer != NULL)
+		ff4_free_chunk_node_list(writer->sess, node);
+	return ret;
 }
 
 int32_t Ff4AddMtsdSample(Ff4Writer writerHandle, uint32_t trackId, const Ff4ThumbItemParam *param,
@@ -2715,60 +2747,89 @@ int32_t ff4_alloc_od_id_lo(Ff4WriterImpl *writer, uint8_t *outId)
 	return FF4_ERR_NOT_FOUND;
 }
 
-int32_t ff4_add_od_entry(Ff4WriterImpl *writer, const uint16_t *param)
+int32_t ff4_add_od_entry(Ff4WriterImpl *writer, uint32_t trackHandle, const Ff4MetaItemInput *param)
 {
-	int32_t validHi = 0;
-	int32_t validLo = 0;
+	Ff4TrackModel *track = NULL;
+	Ff4NodeGroup *mpod = NULL;
+	Ff4NodeU32 *esRef = NULL;
+	int32_t valid = 0;
 	int32_t ret;
 
-	if (writer == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
+	if (writer == NULL || trackHandle == 0 || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (param->esId == 0 || (param->esId & 0xFFFF0000u) != 0) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (param->size != 0 && param->data == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (param->odId >= 0x400u) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_is_valid_tref_id_hi(param->odId, &valid);
+		if (ret != FF4_OK)
+			return ret;
+		if (valid == 0)
+			return FF4_ERR_INVALID_ARG;
+		ret = ff4_is_valid_tref_id_lo(param->tag, &valid);
+		if (ret != FF4_OK)
+			return ret;
+		if (valid == 0)
+			return FF4_ERR_INVALID_ARG;
+		if (writer->models.moov == NULL)
+			return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_valid_tref_id_hi(param[0], &validHi);
-	if (ret != FF4_OK)
-		return ret;
-	if (validHi == 0)
-		return FF4_ERR_INVALID_ARG;
+		ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
+		if (ret != FF4_OK)
+			return ret;
+		if (track == NULL)
+			return FF4_ERR_NOT_FOUND;
+		if (track->handlerType != FF4_FCC('o','d','s','m'))
+			return FF4_ERR_INVALID_STATE;
+		ret = ff4_find_group_by_tag(track->trefHead, FF4_FCC('m','p','o','d'), &mpod);
+		if (ret != FF4_OK)
+			return ret;
+		if (mpod == NULL)
+			return FF4_ERR_INVALID_STATE;
+		ret = ff4_get_u32_at(mpod->children, param->esId, &esRef);
+		if (ret != FF4_OK)
+			return ret;
+		if (esRef == NULL)
+			return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_is_valid_tref_id_lo(((const Ff4MetaItemInput *)param)->tag, &validLo);
-	if (ret != FF4_OK)
-		return ret;
-	if (validLo == 0)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_add_meta_tref(writer->sess, &writer->models.meta.trefHead, param);
-	if (ret == FF4_OK)
-		ret = ff4_add_meta_item(writer->sess, &writer->models.meta, param);
+		ret = ff4_add_meta_tref(writer->sess, &writer->models.meta.trefHead,
+					&param->odId);
+		if (ret == FF4_OK)
+			ret = ff4_add_meta_item(writer->sess, &writer->models.meta, param);
+	}
 	return ret;
 }
 
 int32_t ff4_write_od_sample(Ff4WriterImpl *writer, void *fileCtx, uint64_t offset, uint64_t *outWritten)
 {
-	Ff4OdSamplePlanBuf *plan = NULL;
+	Ff4OdSamplePlan *plan = NULL;
 	uint64_t written = 0;
 	int32_t ret;
 
-	if (writer == NULL || outWritten == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-	if (writer->models.meta.trefHead == NULL && writer->models.meta.dataHead == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	plan = (Ff4OdSamplePlanBuf *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
-	if (plan == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_plan_od_sample(writer->sess, &writer->models.meta, plan);
-	if (ret == FF4_OK) {
-		ret = ff4_write_od_sample_payload(writer->sess, fileCtx, offset, plan, &written, NULL);
-		if (ret == FF4_OK)
-			*outWritten = written;
+	if (writer == NULL || outWritten == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		plan = (Ff4OdSamplePlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
+		if (plan == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			ret = ff4_plan_od_sample(writer->sess, &writer->models.meta, plan);
+			if (ret == FF4_OK) {
+				if (fileCtx != NULL)
+					ret = ff4_write_od_sample_payload(writer->sess, fileCtx, offset, plan,
+									  &written, NULL);
+				else
+					written = plan->boxSize;
+				if (ret == FF4_OK)
+					*outWritten = written;
+			}
+		}
 	}
-
-	ff4_free_run_table(writer->sess, plan);
+	if (writer != NULL)
+		ff4_free_run_table(writer->sess, plan);
 	return ret;
 }
 

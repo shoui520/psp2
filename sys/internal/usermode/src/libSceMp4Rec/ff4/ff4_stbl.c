@@ -15,38 +15,6 @@
 #define FF4_BOX_STSS 0x73747373u
 #define FF4_CACHE_MAGIC 0x46463452u /* "FF4R" */
 
-typedef struct Ff4OdItemPlan {
-	uint64_t boxSize;
-	union {
-		uint32_t esIdInc; /* ES_ID_Inc: track ID */
-		uint8_t esIdRef;  /* ES_ID_Ref: reference index */
-	} value;
-	struct Ff4OdItemPlan *next;
-} Ff4OdItemPlan;
-
-typedef struct Ff4OdEntryPlan {
-	uint64_t boxSize;
-	uint16_t odId;
-	uint16_t pad;
-	Ff4OdItemPlan *incHead;
-	Ff4OdItemPlan *incTail;
-	Ff4OdItemPlan *refHead;
-	Ff4OdItemPlan *refTail;
-	struct Ff4OdEntryPlan *next;
-} Ff4OdEntryPlan;
-
-typedef struct Ff4OdUpdatePlan {
-	uint64_t boxSize;
-	Ff4OdEntryPlan *head;
-	Ff4OdEntryPlan *tail;
-} Ff4OdUpdatePlan;
-
-typedef struct Ff4OdSamplePlan {
-	uint64_t boxSize;
-	Ff4OdUpdatePlan update;
-	Ff4MetaBoxPlan meta;
-} Ff4OdSamplePlan;
-
 typedef struct Ff4SttsState {
 	uint32_t blockCap;
 	Ff4StblRunBlock *head;
@@ -174,7 +142,7 @@ __attribute__((noinline)) int32_t ff4_write_od_es_id_ref_payload(Ff4SessionImpl 
 	return ret;
 }
 
-int32_t ff4_write_od_es_id_ref_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_od_es_id_ref_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				     const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4OdItemPlan *plan = (const Ff4OdItemPlan *)planPtr;
@@ -226,7 +194,7 @@ int32_t ff4_write_od_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint
 	return ret;
 }
 
-int32_t ff4_write_od_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_od_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				     const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4OdItemPlan *plan = (const Ff4OdItemPlan *)planPtr;
@@ -317,7 +285,7 @@ __attribute__((noinline)) int32_t ff4_write_od_entry_descr(Ff4SessionImpl *sess,
 	return ret;
 }
 
-__attribute__((noinline)) int32_t ff4_write_od_update_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+int32_t ff4_write_od_update_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4OdUpdatePlan *plan = (const Ff4OdUpdatePlan *)planPtr;
@@ -366,7 +334,7 @@ int32_t ff4_write_od_update_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t 
 	return ret;
 }
 
-int32_t ff4_write_od_sample_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_od_sample_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				    const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4OdSamplePlan *plan = (const Ff4OdSamplePlan *)planPtr;
@@ -483,14 +451,13 @@ int32_t ff4_plan_od_entry(Ff4SessionImpl *sess, Ff4TrefEntry *tref, void *outPla
 
 		if (ret == FF4_OK) {
 			for (tag = tref->extraIds; tag != NULL; tag = tag->next) {
-				uint8_t byteVal = tag->value;
 				refNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
 									  sizeof(*refNode));
 				if (refNode == NULL) {
 					ret = FF4_ERR_NO_MEM;
 					break;
 				}
-				ret = ff4_plan_od_es_id_ref(sess, &byteVal, refNode);
+				ret = ff4_plan_od_es_id_ref(sess, &tag->value, refNode);
 				if (ret != FF4_OK)
 					break;
 				if (plan->refHead != NULL)
