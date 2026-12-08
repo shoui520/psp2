@@ -12,6 +12,8 @@ static SwMutex s_swAkeSessionListMutex __attribute__((used));
 extern "C" int swTimerStopCopy(SwTimer *timer);
 extern "C" int swThreadClearActiveCopy(void *self);
 extern "C" int swWord1CTake2Copy(void *self, void **out);
+extern "C" int swByte18StoreCopy(void *self, unsigned char value);
+extern "C" int swNetAddressEqualCopy(void *self, void *other);
 extern "C" void *swWord1CTakeCopy(void *self);
 extern "C" uint32_t swWordAt04Copy3(void *arg);
 extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag);
@@ -820,6 +822,73 @@ int SwAkeSessionList::add(SwAkeSessionEntry *entry)
 	SwScopedLock lock;
 	lock.lock(m_mutex);
 	return m_entries.pushBackPtr(entry);
+}
+
+/* session entry creation on the +8-list session container (0x81045222/0x810450C8) */
+struct SwAkeSessionListAt8View {
+	unsigned char gap[8];
+	SwPtrList<SwAkeSessionEntry> entries;	/* +0x08 */
+	uint8_t active;				/* +0x10 */
+};
+
+extern "C" int swAkeSessionEntryCreateCopy(void *selfPtr,
+					   const SwNetAddress *addr,
+					   uint8_t label, void *session)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwAkeSessionEntry *entry;
+
+	if (view->active == 0)
+		return 4;
+	entry = new (std::nothrow) SwAkeSessionEntry();
+	if (entry == NULL)
+		return 2;
+	entry->setPeerAddr(*addr);
+	swByte18StoreCopy(entry, label);
+	if (session != NULL)
+		swAkeSessionEntryAttachCopy(entry, session);
+	view->entries.pushBack(reinterpret_cast<uintptr_t>(entry));
+	return 0;
+}
+
+extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
+					const SwNetAddress *addr,
+					uint8_t label, void *session)
+{
+	struct SwAkeSessionListAt8View *view =
+		(struct SwAkeSessionListAt8View *)selfPtr;
+	int result = 0;
+
+	for (SwListIterator it = view->entries.begin();
+	     it != view->entries.end(); ++it) {
+		SwAkeSessionEntry *entry =
+			SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (entry != NULL) {
+			SwNetAddress peer;
+
+			if (entry->getPeerAddr(&peer) == 0 &&
+			    swNetAddressEqualCopy((void *)addr, &peer) != 0)
+				result = 101;
+		}
+	}
+	if (result == 0) {
+		SwAkeSessionEntry *entry =
+			new (std::nothrow) SwAkeSessionEntry();
+
+		if (entry == NULL) {
+			result = 2;
+		} else {
+			entry->setPeerAddr(*addr);
+			swByte18StoreCopy(entry, label);
+			if (session != NULL)
+				swAkeSessionEntryAttachCopy(entry, session);
+			view->entries.pushBack(
+				reinterpret_cast<uintptr_t>(entry));
+		}
+	}
+	return result;
 }
 
 int SwAkeSessionList::removeById(uint32_t sessionId)
