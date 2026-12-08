@@ -9,13 +9,13 @@ using namespace paf;
 static const wchar_t *(*s_pmlCustomFormatHandler)(wchar_t ch) = NULL;
 
 wstring PmlFormatMessage(const wchar_t *fmt,
-			 const wchar_t *arg1, const wchar_t *arg2, const wchar_t *arg3,
-			 const wchar_t *arg4, const wchar_t *arg5, const wchar_t *arg6,
-			 const wchar_t *arg7, const wchar_t *arg8, const wchar_t *arg9,
-			 const wchar_t *arg10, const wchar_t *arg11)
+			 const wchar_t *first, const wchar_t *second, const wchar_t *third,
+			 const wchar_t *fourth, const wchar_t *fifth, const wchar_t *sixth,
+			 const wchar_t *seventh, const wchar_t *eighth, const wchar_t *ninth,
+			 const wchar_t *tenth, const wchar_t *eleventh)
 {
 	const wchar_t *args[11] = {
-		arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11
+		first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth, eleventh
 	};
 	wstring out;
 	const wchar_t *p = fmt;

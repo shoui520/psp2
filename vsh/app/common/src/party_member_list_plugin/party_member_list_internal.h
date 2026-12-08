@@ -1149,12 +1149,12 @@ extern PmlTrace *g_pmlTrace;
 /* ---- Message Formatting & Locale Table ---- */
 
 paf::wstring PmlFormatMessage(const wchar_t *fmt,
-			      const wchar_t *arg1 = L"", const wchar_t *arg2 = L"",
-			      const wchar_t *arg3 = L"", const wchar_t *arg4 = L"",
-			      const wchar_t *arg5 = L"", const wchar_t *arg6 = L"",
-			      const wchar_t *arg7 = L"", const wchar_t *arg8 = L"",
-			      const wchar_t *arg9 = L"", const wchar_t *arg10 = L"",
-			      const wchar_t *arg11 = L"");
+			      const wchar_t *first = L"", const wchar_t *second = L"",
+			      const wchar_t *third = L"", const wchar_t *fourth = L"",
+			      const wchar_t *fifth = L"", const wchar_t *sixth = L"",
+			      const wchar_t *seventh = L"", const wchar_t *eighth = L"",
+			      const wchar_t *ninth = L"", const wchar_t *tenth = L"",
+			      const wchar_t *eleventh = L"");
 
 /* ---- C++ Runtime Init/Fini ---- */
 
