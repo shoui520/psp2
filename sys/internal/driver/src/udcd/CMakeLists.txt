@@ -1,6 +1,17 @@
-# SceUdcd: Sony's udcd_udc2.c (the UDC2 controller), the driver/API code and the user syscalls.
+# SceUdcd: Sony's udcd.c and udcd_udc2.c (the UDC2 controller) and the user syscalls.
+# udcd_request.c, udcd_driver.c and udcd_state.c: Sony's file names are unknown; one file per address range
+# (separate objects: duplicated string literals and out-of-line calls between the ranges).
 psp2_module(os0_kd_bootimage_udcd KIND kernel COMPILER gcc48 SOURCES
 	udcd.c
+	udcd_request.c
+	udcd_driver.c
 	udcd_udc2.c
+	udcd_state.c
 	udcd_user.c
 )
+# Sony's compiler completely unrolls the small fixed-count loops (endpoint and queue resets);
+# -fpeel-loops gives that without the register renaming it would otherwise switch on.
+target_compile_options(${PSP2_TARGET} PRIVATE -fpeel-loops -fno-rename-registers -fno-web)
+# Sony vectorized these files: the user syscalls' struct copies, the -2 fill of the interface
+# table in udcd_request.c and the 8-aligned per-driver count arrays in udcd.c.
+set_source_files_properties(udcd.c udcd_request.c udcd_user.c PROPERTIES COMPILE_OPTIONS "-ftree-vectorize;-fvect-cost-model")

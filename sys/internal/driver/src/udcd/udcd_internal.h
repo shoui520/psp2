@@ -110,7 +110,7 @@ struct udcdBusState {
 	SceUdcdStringDescriptor *languageDescriptor;
 	SceUdcdStringDescriptor *builtInStringDescriptors[3];
 	unsigned char paddingAfterStringDescriptors[0x3f4];
-	unsigned int stringDescriptorCount;
+	int stringDescriptorCount;
 	SceUdcdEP0DeviceRequest controlRequest;
 	SceUdcdEndpoint controlEndpoint;
 	SceUdcdDeviceRequest controlTransfer;
@@ -180,9 +180,31 @@ struct udcdDmaDescriptor {
 struct udcdControllerEndpoint {
 	struct udcdEndpointState *queue;
 	unsigned int paddingAfterQueue;
-	unsigned char flags;			/* bit 0: busy, bit 7: stalled */
-	unsigned char controlFlags;		/* bits 0/1: cancel one/all, bit 5: DMA running */
-	unsigned char attributes;		/* bit 1: zero-length packet due, bit 2: cancelled */
+	union {
+		unsigned char value;
+		struct {
+			unsigned char busy : 1;
+			unsigned char : 6;
+			unsigned char stalled : 1;
+		};
+	} flags;
+	union {
+		unsigned char value;
+		struct {
+			unsigned char cancelOne : 1;
+			unsigned char cancelAll : 1;
+			unsigned char : 3;
+			unsigned char dmaRunning : 1;
+		};
+	} controlFlags;
+	union {
+		unsigned char value;
+		struct {
+			unsigned char : 1;
+			unsigned char zeroLengthDue : 1;	/* the zero-length packet after the data */
+			unsigned char cancelled : 1;
+		};
+	} attributes;
 	unsigned char spareFlags;		/* cleared with the others, never read */
 	unsigned int paddingAfterFlags;
 	struct udcdDmaDescriptor *descriptor;
@@ -237,7 +259,8 @@ struct udcdControllerRegisters {
 	unsigned int endpointInterruptMask;
 	unsigned int paddingAfterEndpointInterruptMask;
 	struct udcdControllerEndpointRegisters endpoints[29];
-	struct udcdControllerDmaRegisters dma[16];
+	struct udcdControllerDmaRegisters paddingBeforeDma;	/* endpoint 0 has no DMA channel */
+	struct udcdControllerDmaRegisters dma[15];		/* endpoints 1-15 */
 };
 
 struct udcdControllerState {
@@ -262,7 +285,7 @@ _Static_assert(sizeof(struct udcdControllerState) == 0x12c, "controller state");
 _Static_assert(offsetof(struct udcdControllerState, registers) == 0x114, "controller registers");
 _Static_assert(offsetof(struct udcdControllerRegisters, command) == 0x20c, "command register");
 _Static_assert(offsetof(struct udcdControllerRegisters, endpoints) == 0x230, "endpoint registers");
-_Static_assert(offsetof(struct udcdControllerRegisters, dma) == 0x400, "DMA registers");
+_Static_assert(offsetof(struct udcdControllerRegisters, dma) == 0x500, "DMA registers");
 _Static_assert(sizeof(struct udcdBusState) == 0x60c, "bus state");
 _Static_assert(offsetof(struct udcdBusState, highSpeedDevice) == 0x118,
 	       "high-speed device");
@@ -350,5 +373,41 @@ void udcdFinishControllerSend(int number, SceKernelIntrStatus *status, int bus);
 void udcdFinishControllerReceive(int number, SceKernelIntrStatus *status, int bus);
 int udcdCancelControllerRequest(int number, int result, int bus);
 int udcdIsControllerEndpointStalled(int number, int bus);
+
+/* udcd.c */
+int udcdAssignEndpointNumbers(int bus);
+int udcdDispatchDriverRequest(SceKernelIntrStatus *status, int bus);
+int udcdBuildDeviceDescriptors(unsigned short productId, int bus);
+int udcdValidateRequests(SceUdcdDeviceRequest *request, int bus);
+unsigned int udcdGetActivationEnabled(int bus);
+int udcdSetActivationEnabled(unsigned int flag, int bus);
+void udcdMakeDeviceQualifier(const SceUdcdDeviceDescriptor *device,
+			     SceUdcdDeviceQualifierDescriptor *qualifier);
+int udcdSerializeConfiguration(const SceUdcdConfigDescriptor *config, void *buffer);
+int udcdAllocateDescriptorData(int bus);
+/* udcd_request.c */
+int udcdActivateBus(unsigned int productId, unsigned int policy, int bus);
+int udcdDeactivateBus(int bus);
+int udcdValidateDriverDescriptors(const SceUdcdDriver *driver);
+/* udcd_driver.c */
+int udcdStartDriver(const char *name, unsigned int args, void *argp, int bus);
+/* udcd_udc2.c */
+void udcdNotifyStateChange(int bus);
+
+/* Unlock around a driver's request callback; -1 when it has none. */
+static inline __attribute__((always_inline)) int udcdCallDriverRequest(
+	SceUdcdDriver *driver, int recipient, int number,
+	struct udcdBusState *state, SceKernelIntrStatus *status)
+{
+	int result;
+
+	if (!driver->processRequest)
+		return -1;
+	sceKernelSpinlockLowUnlockCpuResumeIntr(&state->lock, *status);
+	result = driver->processRequest(recipient, number, &state->controlRequest,
+					driver->user_data);
+	*status = sceKernelSpinlockLowLockCpuSuspendIntr(&state->lock);
+	return result;
+}
 
 #endif
