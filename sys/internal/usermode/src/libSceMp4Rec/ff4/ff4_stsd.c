@@ -145,6 +145,13 @@ typedef struct Ff4VideoEntryPlan {
 	Ff4StsdExtraPlan *extraTail;
 } Ff4VideoEntryPlan;
 
+typedef struct Ff4Mp4aEntryModel {
+	Ff4Mp4aEntryData data;
+	Ff4EsdsModelFull *esds;
+	Ff4BoxChunkNode *extraHead;
+	Ff4BoxChunkNode *extraTail;
+} Ff4Mp4aEntryModel;
+
 typedef struct Ff4StsdEntryFull {
 	uint32_t kind;
 	union {
@@ -155,12 +162,7 @@ typedef struct Ff4StsdEntryFull {
 			Ff4BoxChunkNode *extraHead;
 			Ff4BoxChunkNode *extraTail;
 		} video;
-		struct {
-			Ff4Mp4aEntryData data;
-			Ff4EsdsModelFull *esds;
-			Ff4BoxChunkNode *extraHead;
-			Ff4BoxChunkNode *extraTail;
-		} audio;
+		Ff4Mp4aEntryModel audio;
 		struct {
 			Ff4PlainEntryData data;
 			Ff4EsdsModelFull *esds;
@@ -1834,69 +1836,73 @@ int32_t ff4_plan_mp4a_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uin
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4Mp4aEntryPlan *plan = (Ff4Mp4aEntryPlan *)outPlanPtr;
+	Ff4Mp4aEntryModel audio;
+	uint64_t payloadSize = 0;
 	Ff4EsdsPlan *esdsPlan = NULL;
 	Ff4StsdExtraPlan *extraNode = NULL;
 	const Ff4BoxChunkNode *cur;
-	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (entry->kind != 3u)
-		return FF4_ERR_INTERNAL;
+	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->kind != 3u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		ff4_memcpy(sess, &audio, sizeof(audio), &entry->u.audio, sizeof(audio));
+		plan->fourcc = audio.data.fourcc;
+		ff4_memcpy(sess, &plan->data, sizeof(plan->data), &audio.data, sizeof(plan->data));
 
-	plan->fourcc = entry->u.audio.data.fourcc;
-	ff4_memcpy(sess, &plan->data, sizeof(plan->data), &entry->u.audio.data, sizeof(plan->data));
+		if ((plan->data.mask & 0x10u) == 0) {
+			if ((timescale & 0xFFFF0000u) != 0)
+				ret = FF4_ERR_INVALID_STATE;
+			else
+				plan->data.sampleRate = (plan->data.sampleRate & 0xFFFFu) |
+							((uint32_t)(uint16_t)timescale << 16);
+		}
 
-	if ((plan->data.mask & 0x10u) == 0) {
-		if ((timescale & 0xFFFF0000u) != 0)
-			return FF4_ERR_INVALID_STATE;
-		plan->data.sampleRate = (plan->data.sampleRate & 0xFFFFu) |
-					((uint32_t)(uint16_t)timescale << 16);
-	}
-
-	if (entry->u.audio.esds != NULL) {
-		if (plan->esds != NULL) {
-			ret = FF4_ERR_INTERNAL;
-		} else {
-			esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
-								     sizeof(*esdsPlan));
-			if (esdsPlan == NULL) {
-				ret = FF4_ERR_NO_MEM;
+		if (ret == FF4_OK && audio.esds != NULL) {
+			if (plan->esds != NULL) {
+				ret = FF4_ERR_INTERNAL;
 			} else {
-				ret = ff4_plan_esds(sess, opts, entry->u.audio.esds, esdsPlan);
-				if (ret == FF4_OK) {
-					plan->esds = esdsPlan;
-					esdsPlan = NULL;
+				esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
+									     sizeof(*esdsPlan));
+				if (esdsPlan == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_esds(sess, opts, audio.esds, esdsPlan);
+					if (ret == FF4_OK) {
+						plan->esds = esdsPlan;
+						esdsPlan = NULL;
+					}
 				}
 			}
 		}
-	}
 
-	if (ret == FF4_OK) {
-		for (cur = entry->u.audio.extraHead; cur != NULL; cur = cur->next) {
-			extraNode = (Ff4StsdExtraPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
-								       sizeof(*extraNode));
-			if (extraNode == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
+		if (ret == FF4_OK) {
+			for (cur = audio.extraHead; cur != NULL; cur = cur->next) {
+				extraNode = (Ff4StsdExtraPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
+									       sizeof(*extraNode));
+				if (extraNode == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				ret = ff4_plan_sinf(sess, opts, cur, extraNode);
+				if (ret != FF4_OK)
+					break;
+				if (plan->extraHead != NULL)
+					plan->extraTail->next = extraNode;
+				else
+					plan->extraHead = extraNode;
+				plan->extraTail = extraNode;
+				extraNode = NULL;
 			}
-			ret = ff4_plan_sinf(sess, opts, cur, extraNode);
-			if (ret != FF4_OK)
-				break;
-			if (plan->extraHead != NULL)
-				plan->extraTail->next = extraNode;
-			else
-				plan->extraHead = extraNode;
-			plan->extraTail = extraNode;
-			extraNode = NULL;
 		}
-	}
 
-	if (ret == FF4_OK) {
-		ret = ff4_write_mp4a_entry_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
-		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		if (ret == FF4_OK) {
+			ret = ff4_write_mp4a_entry_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		}
 	}
 
 	ff4_free_esds_plan(sess, esdsPlan);

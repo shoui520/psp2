@@ -535,37 +535,44 @@ int32_t ff4_set_movie_params(Ff4WriterImpl *writer, uint32_t mask, const uint32_
 int32_t Ff4WriteMoov(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uint64_t *outWritten)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	Ff4MovieModel *moov;
 	Ff4MoovPlan *plan = NULL;
-	int32_t allHaveChunks = 0;
 	int32_t noPendingStsc = 0;
 	uint64_t written = 0;
 	int32_t ret;
 
-	if (writer == NULL || outWritten == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_query_fragment_state(writer->sess, &writer->models, 0u,
-				       &allHaveChunks, &noPendingStsc, NULL, NULL);
-	if (ret != FF4_OK)
-		return ret;
-	if (allHaveChunks == 0 || noPendingStsc == 0)
-		return FF4_ERR_INVALID_STATE;
-
-	plan = (Ff4MoovPlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
-	if (plan == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_plan_moov(writer->sess, &writer->opts, writer->models.moov, plan);
-	if (ret == FF4_OK) {
-		ret = ff4_write_moov_box(writer->sess, &writer->opts, fileCtx, offset,
-					 plan, &written, NULL);
-		if (ret == FF4_OK)
-			*outWritten = written;
+	if (writer == NULL || outWritten == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if ((moov = writer->models.moov) == NULL) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		ret = ff4_query_fragment_state(writer->sess, &writer->models, 0u,
+					       NULL, &noPendingStsc, NULL, NULL);
+		if (ret == FF4_OK) {
+			if (noPendingStsc == 0) {
+				ret = FF4_ERR_INVALID_STATE;
+			} else {
+				plan = (Ff4MoovPlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
+				if (plan == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_moov(writer->sess, &writer->opts, moov, plan);
+					if (ret == FF4_OK) {
+						if (fileCtx != NULL)
+							ret = ff4_write_moov_box(writer->sess, &writer->opts, fileCtx,
+										 offset, plan, &written, NULL);
+						else
+							written = plan->boxSize;
+						if (ret == FF4_OK)
+							*outWritten = written;
+					}
+				}
+			}
+		}
 	}
 
-	ff4_free_moov_plan(writer->sess, plan);
+	if (writer != NULL)
+		ff4_free_moov_plan(writer->sess, plan);
 	return ret;
 }
 
@@ -2759,7 +2766,7 @@ int32_t ff4_set_writer_tfhd_override(Ff4WriterImpl *writer, uint32_t fragIdx, ui
 	return ret;
 }
 
-int32_t ff4_write_moof(Ff4WriterImpl *writer, uint32_t fragIdx, void *fileCtx, uint64_t offset,
+int32_t ff4_write_moof(Ff4WriterImpl *writer, void *fileCtx, uint32_t fragIdx, uint64_t offset,
 		       uint64_t *outWritten)
 {
 	Ff4MoofPlan *plan = NULL;
@@ -2768,32 +2775,38 @@ int32_t ff4_write_moof(Ff4WriterImpl *writer, uint32_t fragIdx, void *fileCtx, u
 	uint64_t written = 0;
 	int32_t ret;
 
-	if (writer == NULL || fragIdx == 0 || outWritten == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_query_fragment_state(writer->sess, &writer->models, fragIdx,
-				       &allHaveChunks, &noPendingStsc, NULL, NULL);
-	if (ret != FF4_OK)
-		return ret;
-	if (allHaveChunks == 0 || noPendingStsc == 0)
-		return FF4_ERR_INVALID_STATE;
-
-	plan = (Ff4MoofPlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
-	if (plan == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_plan_moof(writer->sess, &writer->scratchBuf, &writer->opts, fragIdx,
-			    writer->models.moov, plan);
-	if (ret == FF4_OK) {
-		ret = ff4_write_moof_box(writer->sess, &writer->scratchBuf, &writer->opts,
-					 fileCtx, offset, plan, &written, NULL);
-		if (ret == FF4_OK)
-			*outWritten = written;
+	if (writer == NULL || outWritten == NULL || fragIdx == 0) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_query_fragment_state(writer->sess, &writer->models, fragIdx,
+					       &allHaveChunks, &noPendingStsc, NULL, NULL);
+		if (ret == FF4_OK) {
+			if (allHaveChunks == 0 || noPendingStsc == 0) {
+				ret = FF4_ERR_INVALID_STATE;
+			} else {
+				plan = (Ff4MoofPlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
+				if (plan == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_moof(writer->sess, &writer->scratchBuf, &writer->opts,
+							    fragIdx, writer->models.moov, plan);
+					if (ret == FF4_OK) {
+						if (fileCtx != NULL)
+							ret = ff4_write_moof_box(writer->sess, &writer->scratchBuf,
+										 &writer->opts, fileCtx, offset,
+										 plan, &written, NULL);
+						else
+							written = plan->boxSize;
+						if (ret == FF4_OK)
+							*outWritten = written;
+					}
+				}
+			}
+		}
 	}
 
-	ff4_free_moof_plan(writer->sess, plan);
+	if (writer != NULL)
+		ff4_free_moof_plan(writer->sess, plan);
 	return ret;
 }
 
@@ -2803,25 +2816,31 @@ int32_t ff4_write_mfra(Ff4WriterImpl *writer, void *fileCtx, uint64_t offset, ui
 	uint64_t written = 0;
 	int32_t ret;
 
-	if (writer == NULL || outWritten == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	plan = (Ff4MfraPlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
-	if (plan == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ret = ff4_plan_mfra(writer->sess, &writer->scratchBuf, &writer->opts,
-			    writer->models.moov, plan);
-	if (ret == FF4_OK) {
-		ret = ff4_write_mfra_box(writer->sess, &writer->scratchBuf, &writer->opts,
-					 fileCtx, offset, plan, &written, NULL);
-		if (ret == FF4_OK)
-			*outWritten = written;
+	if (writer == NULL || outWritten == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (writer->models.moov == NULL) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		plan = (Ff4MfraPlan *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*plan));
+		if (plan == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			ret = ff4_plan_mfra(writer->sess, &writer->scratchBuf, &writer->opts,
+					    writer->models.moov, plan);
+			if (ret == FF4_OK) {
+				if (fileCtx != NULL)
+					ret = ff4_write_mfra_box(writer->sess, &writer->scratchBuf, &writer->opts,
+								 fileCtx, offset, plan, &written, NULL);
+				else
+					written = plan->boxSize;
+				if (ret == FF4_OK)
+					*outWritten = written;
+			}
+		}
 	}
 
-	ff4_free_mfra_plan(writer->sess, plan);
+	if (writer != NULL)
+		ff4_free_mfra_plan(writer->sess, plan);
 	return ret;
 }
 
