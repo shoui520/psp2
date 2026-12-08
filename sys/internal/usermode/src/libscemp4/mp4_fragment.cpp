@@ -372,11 +372,12 @@ Mp4FragmentManager::Mp4FragmentManager(Mp4Atom *inRoot, int32_t primaryVideoTime
 void Mp4FragmentManager::clear()
 {
 	for (uint32_t i = 0; i < this->trackFragments.count; i++) {
-		Mp4TrackFragment *frag = this->getTrackFragment(i);
+		Mp4TrackFragment *frag = this->trackFragments.at(i);
 		if (frag != NULL) {
 			frag->clear();
 			mp4MspaceFree(frag);
 		}
+		this->trackFragments.at(i) = NULL;
 	}
 
 	while (this->trackFragments.count != 0) {

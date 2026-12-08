@@ -1,19 +1,5 @@
 #include "mp4_internal.h"
 
-static Mp4ListNode<Mp4StreamChunk *> *mp4ChunkListGetAt(Mp4ListNode<Mp4StreamChunk *> *node, uint32_t curIdx, uint32_t targetIdx)
-{
-	while (curIdx != targetIdx) {
-		if (curIdx > targetIdx) {
-			node = node->prev;
-			curIdx--;
-		} else {
-			node = node->next;
-			curIdx++;
-		}
-	}
-	return node;
-}
-
 static Mp4ListNode<Mp4StreamChunk *> *mp4ChunkListFindNode(Mp4ListNode<Mp4StreamChunk *> *node, Mp4StreamChunk **valPtr)
 {
 	if (&node->value == valPtr)
@@ -36,8 +22,8 @@ static Mp4StreamChunk *mp4ChunkListFront(const Mp4List<Mp4StreamChunk *> *list)
 	if (list->count == 0)
 		return NULL;
 	if ((list->count >> 1) != 0)
-		return mp4ChunkListGetAt(list->head, 0, 0)->value;
-	return mp4ChunkListGetAt(list->tail, list->count - 1, 0)->value;
+		return list->head->getValueAt(0, 0);
+	return list->tail->getValueAt(list->count - 1, 0);
 }
 
 static void mp4ChunkListPushBack(Mp4List<Mp4StreamChunk *> *list, Mp4StreamChunk *chunk)
@@ -130,7 +116,7 @@ int Mp4FileStreamReader::releaseChunk(Mp4StreamChunk *chunk)
 
 	sceKernelLockLwMutex(&this->chunkQueue.mutex, 1, NULL);
 	if (this->chunkQueue.count != 0 && this->chunkQueue.head != NULL) {
-		Mp4StreamChunk **frontVal = &mp4ChunkListGetAt(this->chunkQueue.head, 0, 0)->value;
+		Mp4StreamChunk **frontVal = &this->chunkQueue.head->getValueAt(0, 0);
 		Mp4ListNode<Mp4StreamChunk *> *node = mp4ChunkListFindNode(this->chunkQueue.head, frontVal);
 		if (node != NULL) {
 			Mp4ListNode<Mp4StreamChunk *> *next = node->next;
@@ -192,12 +178,11 @@ Mp4FileStreamReader::~Mp4FileStreamReader()
 			Mp4StreamChunk *front = NULL;
 			if (this->chunkQueue.count != 0) {
 				if ((this->chunkQueue.count >> 1) != 0)
-					front = mp4ChunkListGetAt(this->chunkQueue.head, 0, 0)->value;
+					front = this->chunkQueue.head->getValueAt(0, 0);
 				else
-					front = mp4ChunkListGetAt(this->chunkQueue.tail,
-								  this->chunkQueue.count - 1, 0)->value;
+					front = this->chunkQueue.tail->getValueAt(this->chunkQueue.count - 1, 0);
 			} else {
-				front = mp4ChunkListGetAt(this->chunkQueue.sentinel, 0, 0)->value;
+				front = this->chunkQueue.sentinel->getValueAt(0, 0);
 			}
 			sceClibMspaceFree(this->chunkMspace, front->buffer);
 
@@ -211,15 +196,15 @@ Mp4FileStreamReader::~Mp4FileStreamReader()
 			iter->index = 0;
 
 			sceKernelLockLwMutex(&this->chunkQueue.mutex, 1, NULL);
-			Mp4ListNode<Mp4StreamChunk *> *targetNode;
+			Mp4StreamChunk **targetVal;
 			if (iter->listPtr != NULL && iter->index < iter->listPtr->count)
-				targetNode = mp4ChunkListGetAt(iter->currentNode, 0, 0);
+				targetVal = &iter->currentNode->getValueAt(0, 0);
 			else
-				targetNode = mp4ChunkListGetAt(iter->listPtr->sentinel, 0, 0);
+				targetVal = &iter->listPtr->sentinel->getValueAt(0, 0);
 
 			if (this->chunkQueue.count != 0 && this->chunkQueue.head != NULL) {
 				Mp4ListNode<Mp4StreamChunk *> *found =
-					mp4ChunkListFindNode(this->chunkQueue.head, &targetNode->value);
+					mp4ChunkListFindNode(this->chunkQueue.head, targetVal);
 				if (found != NULL) {
 					Mp4ListNode<Mp4StreamChunk *> *nextNode = found->next;
 					Mp4ListNode<Mp4StreamChunk *> *prevNode =
