@@ -115,8 +115,10 @@ static struct {
 	uint8_t *buffers[2], *response;
 	unsigned blockSize, type;
 	char path[256];
-	struct UsbstorFunction driver;
 } s;
+
+/* the storage function registered with SceUsbstor */
+static struct UsbstorFunction driver;
 
 static int command(int unit, const uint8_t *cdb, struct UsbstorSense *sense);
 static int openImage(void);
@@ -229,7 +231,7 @@ static int __attribute__((noinline)) openImage(void)
 	int result, permission;
 	int64_t length;
 
-	s.driver.busy = 0;
+	driver.busy = 0;
 	s.changed = 0;
 	s.blocks = 0;
 	s.pipeline = 0;
@@ -366,7 +368,7 @@ static inline __attribute__((always_inline)) int transferBlocks(unsigned block, 
 		return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LBA_OUT_OF_RANGE);
 	if (!count)
 		return USBSTOR_COMMAND_DONE;
-	s.driver.busy = 1;
+	driver.busy = 1;
 	if (sceIoLseek(s.fd, (uint64_t)block * s.blockSize, SCE_SEEK_SET) < 0) {
 		setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
 		goto done;
@@ -414,7 +416,7 @@ failed:
 		setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_WRITE_FAULT);
 	result = USBSTOR_COMMAND_FAILED;
 done:
-	s.driver.busy = 0;
+	driver.busy = 0;
 	return result;
 }
 
@@ -669,7 +671,7 @@ static int writeAndVerify(const uint8_t *cdb, struct UsbstorSense *sense)
 		return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LBA_OUT_OF_RANGE);
 	if (!count)
 		return USBSTOR_COMMAND_DONE;
-	s.driver.busy = 1;
+	driver.busy = 1;
 	if (sceIoLseek(s.fd, (uint64_t)block * s.blockSize, SCE_SEEK_SET) < 0) {
 		setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
 		goto failed;
@@ -701,10 +703,10 @@ static int writeAndVerify(const uint8_t *cdb, struct UsbstorSense *sense)
 		setSense(sense, SCSI_KEY_MISCOMPARE, 0);
 		goto failed;
 	}
-	s.driver.busy = 0;
+	driver.busy = 0;
 	return USBSTOR_COMMAND_DONE;
 failed:
-	s.driver.busy = 0;
+	driver.busy = 0;
 	return USBSTOR_COMMAND_FAILED;
 }
 
@@ -719,7 +721,7 @@ static int verify(const uint8_t *cdb, struct UsbstorSense *sense)
 		return setSense(sense, SCSI_KEY_ILLEGAL_REQUEST, SCSI_ASC_LBA_OUT_OF_RANGE);
 	if (!count)
 		return USBSTOR_COMMAND_DONE;
-	s.driver.busy = 1;
+	driver.busy = 1;
 	if (sceIoLseek(s.fd, (uint64_t)block * s.blockSize, SCE_SEEK_SET) < 0) {
 		setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_NO_SEEK_COMPLETE);
 		goto failed;
@@ -750,12 +752,12 @@ static int verify(const uint8_t *cdb, struct UsbstorSense *sense)
 			count -= n;
 		} while (count);
 	}
-	s.driver.busy = 0;
+	driver.busy = 0;
 	return USBSTOR_COMMAND_DONE;
 readError:
 	setSense(sense, SCSI_KEY_MEDIUM_ERROR, SCSI_ASC_UNRECOVERED_READ_ERROR);
 failed:
-	s.driver.busy = 0;
+	driver.busy = 0;
 	return USBSTOR_COMMAND_FAILED;
 }
 
@@ -907,11 +909,11 @@ static int readToc(const uint8_t *cdb)
 		fullToc(p);
 		size = 70;
 	} else {
-		s.driver.busy = 0;
+		driver.busy = 0;
 		return USBSTOR_COMMAND_UNKNOWN;
 	}
 	result = sendResponse(p, requested < size ? requested : size);
-	s.driver.busy = 0;
+	driver.busy = 0;
 	return result;
 }
 
@@ -1121,7 +1123,7 @@ int module_start(SceSize size, void *args)
 	const char *p = args;
 	int remaining = (int)size;
 
-	memset(&s, 0, offsetof(__typeof__(s), driver));
+	memset(&s, 0, sizeof(s));
 	memset(s.path, 0, 256);
 	s.dataBlock = -1;
 	s.manager = -1;
@@ -1134,13 +1136,15 @@ int module_start(SceSize size, void *args)
 			}
 		}
 	}
-	s.driver.command = command;
-	s.driver.event = onEvent;
-	s.driver.start = openImage;
-	s.driver.stop = closeImage;
-	s.driver.priority = 4;
-	s.driver.unit = s.driver.requestSense = s.driver.busy = 0;
-	if (SceUsbstorForDriver_C0944A04(&s.driver) < 0)
+	driver.command = command;
+	driver.event = onEvent;
+	driver.start = openImage;
+	driver.stop = closeImage;
+	driver.priority = 4;
+	driver.unit = 0;
+	driver.requestSense = 0;
+	driver.busy = 0;
+	if (SceUsbstorForDriver_C0944A04(&driver) < 0)
 		return SCE_KERNEL_START_FAILED;
 	s.eventFlag = sceKernelCreateEventFlag("SceUsbstorVStorCmd", SCE_KERNEL_EVF_ATTR_MULTI, 0,
 						NULL);
@@ -1162,7 +1166,7 @@ int module_stop(SceSize size, void *args)
 	sceKernelWaitThreadEnd(s.thread, NULL, NULL);
 	sceKernelDeleteThread(s.thread);
 	sceKernelDeleteEventFlag(s.eventFlag);
-	return (unsigned)SceUsbstorForDriver_EAC08C24(&s.driver) >> 31;
+	return (unsigned)SceUsbstorForDriver_EAC08C24(&driver) >> 31;
 }
 
 int sceUsbstorVStorSetDeviceInfo(const char *product, const char *revision)
