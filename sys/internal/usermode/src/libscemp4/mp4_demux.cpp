@@ -68,8 +68,11 @@ int mp4CursorAdvance(Mp4TrackCursor *cursor)
 {
 	if (cursor->track->fragmentTrack != NULL) {
 		int err = cursor->track->fragmentTrack->nextSample();
-		if (err == MP4_ERR_END_OF_FRAGMENT && cursor->track->fragmentMgr != NULL)
+		if (err == MP4_ERR_END_OF_FRAGMENT) {
+			if (cursor->track->fragmentMgr == NULL)
+				return 0;
 			return cursor->track->fragmentMgr->loadNextMoof();
+		}
 		return err;
 	}
 	cursor->currentSample++;
