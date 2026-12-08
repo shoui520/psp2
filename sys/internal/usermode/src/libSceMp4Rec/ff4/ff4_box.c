@@ -296,7 +296,7 @@ int32_t ff4_choose_box_version(const Ff4FormatOpts *opts, uint64_t v1, uint64_t 
 }
 
 int32_t ff4_set_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MovieModel *moov,
-			   uint32_t trackIndex, uint8_t flags, uint64_t creationTime, uint64_t modTime)
+			   uint32_t trackIndex, uint32_t flags, uint64_t creationTime, uint64_t modTime)
 {
 	Ff4TrackModel *track = NULL;
 	Ff4MtsmEntry *mtsm;

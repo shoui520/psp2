@@ -71,6 +71,10 @@ typedef struct Ff4ProfAudioParam {
 	uint32_t channels;
 } Ff4ProfAudioParam;
 
+typedef struct Ff4FinalizeTrackParam {
+	uint32_t noMediaOffset; /* nonzero: the edit starts at media time 0 */
+} Ff4FinalizeTrackParam;
+
 typedef struct Ff4VideoTrackParam {
 	uint32_t noZpck;
 	uint32_t noEdts;
@@ -217,7 +221,7 @@ int32_t Ff4WriteMoov(Ff4Writer writer, void *fileCtx, uint64_t offset, uint64_t 
 int32_t Ff4AddVideoTrack(Ff4Writer writer, const Ff4VideoTrackParam *param, uint32_t *outTrackHandle);
 int32_t Ff4AddAudioTrack(Ff4Writer writer, const Ff4AudioTrackParam *param, uint32_t *outTrackHandle);
 int32_t Ff4SetTrackAttribute(Ff4Writer writer, uint32_t trackHandle, uint32_t attrFlags, const void *param);
-int32_t Ff4FinalizeTrack(Ff4Writer writer, uint32_t trackHandle, const uint32_t *param);
+int32_t Ff4FinalizeTrack(Ff4Writer writer, uint32_t trackHandle, const Ff4FinalizeTrackParam *param);
 int32_t Ff4AddTrackDataRef(Ff4Writer writer, uint32_t trackHandle, const Ff4DataRefParam *param, uint32_t *outRefIndex);
 int32_t Ff4AddVideoSampleDesc(Ff4Writer writer, uint32_t trackHandle, const Ff4VideoSampleDescParam *param, uint32_t *outDescIndex);
 int32_t Ff4AddAudioSampleDesc(Ff4Writer writer, uint32_t trackHandle, const Ff4AudioSampleDescParam *param, uint32_t *outDescIndex);
@@ -236,7 +240,7 @@ int32_t Ff4AddMtsdSample(Ff4Writer writer, uint32_t trackId, const Ff4ThumbItemP
 int32_t Ff4AddMtsdGroup(Ff4Writer writer, const Ff4ThumbGroupParam *param, uint32_t *outGroupId);
 int32_t Ff4LinkMtsdSample(Ff4Writer writer, uint32_t groupId, uint32_t trackId, uint32_t sampleId);
 int32_t Ff4WriteMtsdHeader(Ff4Writer writer, void *fileCtx, uint64_t offset, uint64_t payloadSize, uint64_t *outHeaderSize);
-int32_t Ff4SetCreationTime(Ff4Writer writer, uint32_t trackIndex, uint8_t flags,
+int32_t Ff4SetCreationTime(Ff4Writer writer, uint32_t trackIndex, uint32_t flags,
 			   uint64_t creationTime, uint64_t modTime);
 int32_t Ff4WriteMdatHeader(Ff4Writer writer, void *fileCtx, uint64_t offset, uint32_t fourcc,
 			   uint64_t payloadSize, uint64_t *outHeaderSize);

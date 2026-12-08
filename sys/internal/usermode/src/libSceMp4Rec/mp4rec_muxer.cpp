@@ -843,22 +843,27 @@ int32_t Mp4Muxer::WriteAudioSamples(SampleIterator *it)
 
 int32_t Mp4Muxer::Finalize(const uint16_t *creationDate)
 {
+	uint64_t moovSize = 0;
 	sceKernelLockLwMutex(&m_mutex, 1, NULL);
 
 	int32_t ret = 0;
-	if (m_lastWrittenStream == 2U) {
-		SampleIterator aIt = m_audioBuf.GetAllSamplesIterator();
-		ret = WriteAudioSamples(&aIt);
-		if (ret == 0) {
+	if (m_lastWrittenStream != 2U) {
+		{
 			SampleIterator vIt = m_videoBuf.GetAllSamplesIterator();
 			ret = WriteVideoSamples(&vIt);
 		}
-	} else {
-		SampleIterator vIt = m_videoBuf.GetAllSamplesIterator();
-		ret = WriteVideoSamples(&vIt);
 		if (ret == 0) {
 			SampleIterator aIt = m_audioBuf.GetAllSamplesIterator();
 			ret = WriteAudioSamples(&aIt);
+		}
+	} else {
+		{
+			SampleIterator aIt = m_audioBuf.GetAllSamplesIterator();
+			ret = WriteAudioSamples(&aIt);
+		}
+		if (ret == 0) {
+			SampleIterator vIt = m_videoBuf.GetAllSamplesIterator();
+			ret = WriteVideoSamples(&vIt);
 		}
 	}
 
@@ -874,10 +879,11 @@ int32_t Mp4Muxer::Finalize(const uint16_t *creationDate)
 		if (ff4Res != 0) {
 			ret = MapFf4Error(ff4Res);
 		} else {
-			uint32_t finParam[2] = { 0, 0 };
-			ff4Res = Ff4FinalizeTrack(m_ff4Writer, m_videoTrackId, finParam);
+			Ff4FinalizeTrackParam finParam;
+			finParam.noMediaOffset = 0;
+			ff4Res = Ff4FinalizeTrack(m_ff4Writer, m_videoTrackId, &finParam);
 			if (ff4Res == 0)
-				ff4Res = Ff4FinalizeTrack(m_ff4Writer, m_audioTrackId, finParam);
+				ff4Res = Ff4FinalizeTrack(m_ff4Writer, m_audioTrackId, &finParam);
 			if (ff4Res == 0 && creationDate != NULL) {
 				uint16_t dateCopy[6];
 				memcpy(dateCopy, creationDate, sizeof(dateCopy));
@@ -887,7 +893,6 @@ int32_t Mp4Muxer::Finalize(const uint16_t *creationDate)
 					ff4Res = Ff4SetCreationTime(m_ff4Writer, 0, 0xFFU, mp4Time, mp4Time);
 			}
 			if (ff4Res == 0) {
-				uint64_t moovSize = 0;
 				ff4Res = Ff4WriteMoov(m_ff4Writer, m_fileWriterPtr, m_currentOffset, &moovSize);
 				if (ff4Res == 0) {
 					m_currentOffset += moovSize;
@@ -927,8 +932,10 @@ int32_t Mp4Muxer::FlushInterleaved()
 
 	for (;;) {
 		if (m_videoBuf.HasReadyChunk() && m_lastWrittenStream != 2U) {
-			SampleIterator vIt = m_videoBuf.GetReadyChunkIterator();
-			ret = WriteVideoSamples(&vIt);
+			{
+				SampleIterator vIt = m_videoBuf.GetReadyChunkIterator();
+				ret = WriteVideoSamples(&vIt);
+			}
 			if (ret != 0)
 				break;
 			ret = m_videoBuf.ConsumeReadyChunk();
@@ -939,8 +946,10 @@ int32_t Mp4Muxer::FlushInterleaved()
 			sceKernelGetProcessTimeWide();
 			break;
 		}
-		SampleIterator aIt = m_audioBuf.GetReadyChunkIterator();
-		ret = WriteAudioSamples(&aIt);
+		{
+			SampleIterator aIt = m_audioBuf.GetReadyChunkIterator();
+			ret = WriteAudioSamples(&aIt);
+		}
 		if (ret != 0)
 			break;
 		ret = m_audioBuf.ConsumeReadyChunk();

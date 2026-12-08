@@ -251,8 +251,11 @@ typedef struct Ff4NodeBuf {
 } Ff4NodeBuf;
 
 typedef struct Ff4EditEntryNode {
-	uint32_t f[5];
-	struct Ff4EditEntryNode *next;
+	uint64_t segmentDur;          /* +0x00 */
+	int64_t mediaTime;            /* +0x08 */
+	int16_t mediaRateInt;         /* +0x10 */
+	int16_t mediaRateFrac;        /* +0x12 */
+	struct Ff4EditEntryNode *next; /* +0x14 */
 } Ff4EditEntryNode;
 
 typedef struct Ff4MetaItemNode {
@@ -1458,10 +1461,17 @@ int32_t ff4_add_tref_target_id(Ff4SessionImpl *sess, Ff4NodeGroup *group, const 
 			       uint32_t *outIndex);
 int32_t ff4_add_track_reference(Ff4SessionImpl *sess, Ff4TrackModel *track, const uint32_t *param,
 				uint32_t *outIndex);
+typedef struct Ff4EditEntryInput {
+	uint64_t segmentDur;
+	int64_t mediaTime;
+	int16_t mediaRateInt;
+	int16_t mediaRateFrac;
+} Ff4EditEntryInput;
+
 int32_t ff4_append_edit_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
-			      Ff4EditListModel *edts, const uint32_t *entryIn);
+			      Ff4EditListModel *edts, const Ff4EditEntryInput *in);
 int32_t ff4_add_track_edit(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
-			   Ff4TrackModel *track, const uint32_t *entryIn);
+			   Ff4TrackModel *track, const Ff4EditEntryInput *entryIn);
 int32_t ff4_write_elst_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const void *plan, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_elst_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
@@ -1557,7 +1567,7 @@ int32_t ff4_copy_data_buf(Ff4SessionImpl *sess, int32_t isString, Ff4BoxDataBuf 
 int32_t ff4_choose_box_version(const Ff4FormatOpts *opts, uint64_t v1, uint64_t v2, uint64_t v3,
 			       uint8_t *outVersion);
 int32_t ff4_set_timestamps(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MovieModel *moov,
-			   uint32_t trackIndex, uint8_t flags, uint64_t creationTime, uint64_t modTime);
+			   uint32_t trackIndex, uint32_t flags, uint64_t creationTime, uint64_t modTime);
 int32_t ff4_write_ftyp_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const Ff4FtypPlan *plan, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_plan_ftyp(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4FtypModel *model,
@@ -1710,7 +1720,7 @@ int32_t ff4_shift_chunk_offsets(Ff4SessionImpl *sess, int32_t useFragMode, uint3
 int32_t ff4_get_track_duration_in_timescale(uint32_t movieTimescale, const Ff4TrackModel *track,
 					    uint64_t *outDur);
 int32_t ff4_get_track_min_pres_in_timescale(uint32_t movieTimescale, const Ff4TrackModel *track,
-					    uint64_t *outMinPres);
+					    int64_t *outMinPres);
 int32_t ff4_add_sample(Ff4SessionImpl *sess, Ff4WriterModels *models, uint32_t trackIdx,
 		       const void *samplePtr, int32_t recordTfra);
 int32_t ff4_commit_chunk(Ff4SessionImpl *sess, Ff4WriterModels *models, uint32_t trackIdx);

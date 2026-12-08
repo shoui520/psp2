@@ -784,62 +784,65 @@ int32_t ff4_add_track_reference(Ff4SessionImpl *sess, Ff4TrackModel *track, cons
 	return ret;
 }
 
-typedef struct Ff4EditEntryInput {
-	uint64_t segmentDur;
-	int64_t mediaTime;
-	int16_t mediaRateInt;
-	int16_t mediaRateFrac;
-} Ff4EditEntryInput;
-
 int32_t ff4_append_edit_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
-			      Ff4EditListModel *edts, const uint32_t *entryIn)
+			      Ff4EditListModel *edts, const Ff4EditEntryInput *in)
 {
-	const Ff4EditEntryInput *in = (const Ff4EditEntryInput *)entryIn;
-	Ff4EditEntryNode *node;
+	Ff4EditEntryNode *node = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || edts == NULL || entryIn == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (opts->boxVerMode == 0 || opts->boxVerMode == 2) {
-		if ((in->segmentDur >> 32) != 0 || ((uint64_t)in->mediaTime >> 32) != 0)
-			return FF4_ERR_INVALID_STATE;
+	if (sess == NULL || opts == NULL || edts == NULL || in == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if ((opts->boxVerMode == 0 || opts->boxVerMode == 2) &&
+		   ((in->segmentDur >> 32) != 0 || ((uint64_t)in->mediaTime >> 32) != 0)) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		node = (Ff4EditEntryNode *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			node->segmentDur = in->segmentDur;
+			node->mediaTime = in->mediaTime;
+			node->mediaRateInt = in->mediaRateInt;
+			node->mediaRateFrac = in->mediaRateFrac;
+			if (edts->head == NULL) {
+				edts->head = node;
+				edts->tail = node;
+			} else {
+				edts->tail->next = node;
+				edts->tail = node;
+			}
+			node = NULL;
+		}
 	}
-
-	node = (Ff4EditEntryNode *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ff4_memcpy(sess, node->f, 20u, entryIn, 20u);
-	if (edts->head != NULL)
-		edts->tail->next = node;
-	else
-		edts->head = node;
-	edts->tail = node;
-	return FF4_OK;
+	ff4_free_edit_entry_list(sess, node);
+	return ret;
 }
 
 int32_t ff4_add_track_edit(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
-			   Ff4TrackModel *track, const uint32_t *entryIn)
+			   Ff4TrackModel *track, const Ff4EditEntryInput *entryIn)
 {
 	Ff4EditListModel *created = NULL;
+	Ff4EditListModel *edts;
 	int32_t ret;
 
 	if (sess == NULL || opts == NULL || track == NULL || entryIn == NULL) {
 		ret = FF4_ERR_INVALID_ARG;
 	} else {
-		if (track->edts != NULL) {
-			ret = ff4_append_edit_entry(sess, opts, track->edts, entryIn);
+		edts = track->edts;
+		if (edts != NULL) {
+			ret = ff4_append_edit_entry(sess, opts, edts, entryIn);
 		} else {
 			created = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*created));
 			if (created == NULL) {
 				ret = FF4_ERR_NO_MEM;
 			} else {
 				ret = ff4_append_edit_entry(sess, opts, created, entryIn);
-				if (ret == FF4_OK) {
-					track->edts = created;
-					created = NULL;
-				}
+				edts = created;
 			}
+		}
+		if (ret == FF4_OK) {
+			track->edts = edts;
+			created = NULL;
 		}
 	}
 	ff4_free_edit_list(sess, created);
@@ -879,7 +882,7 @@ int32_t ff4_write_elst_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 		return ret;
 
 	for (cur = edts.head; cur != NULL; cur = cur->next) {
-		const Ff4EditEntryInput *in = (const Ff4EditEntryInput *)cur->f;
+		const Ff4EditEntryNode *in = cur;
 		uint32_t rowLen;
 		ff4_memset(sess, row, 0, sizeof(row));
 		if (plan->version == 1) {
@@ -1241,7 +1244,7 @@ __attribute__((noinline)) int32_t ff4_sum_edit_duration(Ff4SessionImpl *sess, co
 
 	if (edts != NULL) {
 		for (cur = edts->head; cur != NULL; cur = cur->next) {
-			const Ff4EditEntryInput *in = (const Ff4EditEntryInput *)cur->f;
+			const Ff4EditEntryNode *in = cur;
 			ret = ff4_u128_add(&overflow, &hi, &lo, 0, in->segmentDur);
 			if (ret != FF4_OK)
 				return ret;
@@ -1316,30 +1319,36 @@ int32_t ff4_choose_elst_version(const Ff4FormatOpts *opts, const Ff4EditListMode
 	const Ff4EditEntryNode *cur;
 	int32_t durHi = 0;
 	int32_t timeHi = 0;
-	uint8_t ver;
+	uint8_t ver = 0;
 
 	if (opts == NULL || outVersion == NULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ver = (opts->boxVerMode == 3) ? 1u : 0u;
 	if (edts != NULL) {
-		for (cur = edts->head; cur != NULL && ver == 0; cur = cur->next) {
-			const Ff4EditEntryInput *in = (const Ff4EditEntryInput *)cur->f;
-			if ((in->segmentDur >> 32) != 0)
+		cur = edts->head;
+		if (opts->boxVerMode == 3)
+			ver = 1;
+		for (; cur != NULL && ver != 1; cur = cur->next) {
+			if ((cur->segmentDur >> 32) != 0)
 				durHi = 1;
-			if ((int32_t)(in->mediaTime >> 32) > 0)
+			if (cur->mediaTime > (int64_t)0xFFFFFFFFu)
 				timeHi = 1;
 
-			if (opts->boxVerMode == 3) {
-				ver = 1;
-			} else if (opts->boxVerMode > 3) {
-				return FF4_ERR_INTERNAL;
-			} else if (opts->boxVerMode == 1) {
-				if (durHi || timeHi)
-					ver = 1;
-			} else {
+			switch (opts->boxVerMode) {
+			case 0:
+			case 2:
 				if (durHi && timeHi)
 					return FF4_ERR_INVALID_STATE;
+				break;
+			case 1:
+				if (durHi || timeHi)
+					ver = 1;
+				break;
+			case 3:
+				ver = 1;
+				break;
+			default:
+				return FF4_ERR_INTERNAL;
 			}
 		}
 	}

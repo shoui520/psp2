@@ -26,12 +26,6 @@ typedef struct Ff4TrefParamIn {
 	uint32_t targetTrackId;
 } Ff4TrefParamIn;
 
-typedef struct Ff4ElstParamIn {
-	uint64_t segmentDuration;
-	int64_t mediaTime;
-	uint32_t mediaRate;
-} Ff4ElstParamIn;
-
 typedef struct Ff4UrnDrefIn {
 	const char *name;
 	uint32_t nameSize;
@@ -964,7 +958,7 @@ int32_t ff4_add_track_ref(Ff4WriterImpl *writer, uint32_t trackHandle, const Ff4
 	return ff4_add_track_reference(writer->sess, track, (const uint32_t *)param, outIndex);
 }
 
-int32_t ff4_add_track_edit_entry(Ff4WriterImpl *writer, uint32_t trackHandle, const Ff4ElstParamIn *param)
+int32_t ff4_add_track_edit_entry(Ff4WriterImpl *writer, uint32_t trackHandle, const Ff4EditEntryInput *param)
 {
 	Ff4TrackModel *track = NULL;
 	int32_t ret;
@@ -980,41 +974,43 @@ int32_t ff4_add_track_edit_entry(Ff4WriterImpl *writer, uint32_t trackHandle, co
 	if (track == NULL)
 		return FF4_ERR_NOT_FOUND;
 
-	return ff4_add_track_edit(writer->sess, &writer->opts, track, (const uint32_t *)param);
+	return ff4_add_track_edit(writer->sess, &writer->opts, track, param);
 }
 
-int32_t Ff4FinalizeTrack(Ff4Writer writerHandle, uint32_t trackHandle, const uint32_t *param)
+int32_t Ff4FinalizeTrack(Ff4Writer writerHandle, uint32_t trackHandle, const Ff4FinalizeTrackParam *param)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 	Ff4TrackModel *track = NULL;
-	Ff4ElstParamIn entry;
-	uint64_t trackDur = 0;
-	uint64_t minPres = 0;
+	Ff4MovieModel *moov;
+	Ff4EditEntryInput entry;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || param == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
+	ff4_memset(writer->sess, &entry, 0, sizeof(entry));
+	moov = writer->models.moov;
+	if (moov == NULL)
 		return FF4_ERR_INVALID_STATE;
 
-	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
+	ret = ff4_get_track_at(moov->trackHead, trackHandle, &track);
 	if (ret != FF4_OK)
 		return ret;
 	if (track == NULL)
 		return FF4_ERR_NOT_FOUND;
 
-	ret = ff4_get_track_duration_in_timescale(writer->models.moov->timescale, track, &trackDur);
+	ret = ff4_get_track_duration_in_timescale(moov->timescale, track, &entry.segmentDur);
 	if (ret != FF4_OK)
 		return ret;
-	ret = ff4_get_track_min_pres_in_timescale(writer->models.moov->timescale, track, &minPres);
-	if (ret != FF4_OK)
-		return ret;
-
-	ff4_memset(writer->sess, &entry, 0, sizeof(entry));
-	entry.segmentDuration = trackDur;
-	entry.mediaTime = (int64_t)minPres;
-	entry.mediaRate = 0x00010000u;
-	return ff4_add_track_edit(writer->sess, &writer->opts, track, (const uint32_t *)&entry);
+	if (param->noMediaOffset == 0) {
+		ret = ff4_get_track_min_pres_in_timescale(moov->timescale, track, &entry.mediaTime);
+		if (ret != FF4_OK)
+			return ret;
+	} else {
+		entry.mediaTime = 0;
+	}
+	entry.mediaRateInt = 1;
+	entry.mediaRateFrac = 0;
+	return ff4_add_track_edit(writer->sess, &writer->opts, track, &entry);
 }
 
 /* ---- Track data references (dref) ---- */
@@ -2516,7 +2512,7 @@ int32_t Ff4WriteMtsdHeader(Ff4Writer writerHandle, void *fileCtx, uint64_t offse
 
 /* ---- Timestamps & generic/UUID box headers ---- */
 
-int32_t Ff4SetCreationTime(Ff4Writer writerHandle, uint32_t trackIndex, uint8_t flags,
+int32_t Ff4SetCreationTime(Ff4Writer writerHandle, uint32_t trackIndex, uint32_t flags,
 			   uint64_t creationTime, uint64_t modTime)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;

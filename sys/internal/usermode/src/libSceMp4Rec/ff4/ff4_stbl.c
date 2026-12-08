@@ -1256,7 +1256,7 @@ int32_t ff4_get_track_duration_in_timescale(uint32_t movieTimescale, const Ff4Tr
 }
 
 int32_t ff4_get_track_min_pres_in_timescale(uint32_t movieTimescale, const Ff4TrackModel *track,
-					    uint64_t *outMinPres)
+					    int64_t *outMinPres)
 {
 	uint64_t val = 0;
 	int32_t ret;
