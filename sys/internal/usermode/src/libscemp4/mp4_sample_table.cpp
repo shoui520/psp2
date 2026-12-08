@@ -1,6 +1,6 @@
 #include "mp4_internal.h"
 
-Mp4SampleSizeTable::Mp4SampleSizeTable()
+__attribute__((noinline)) Mp4SampleSizeTable::Mp4SampleSizeTable()
 {
 	this->isCo64 = 0;
 	this->stcoData = NULL;
@@ -219,7 +219,7 @@ Mp4SyncSampleTable::Mp4SyncSampleTable()
 	this->entryCount = 0;
 }
 
-Mp4TimeToSampleTable::Mp4TimeToSampleTable()
+__attribute__((noinline)) Mp4TimeToSampleTable::Mp4TimeToSampleTable()
 {
 	this->mediaTimescale = 0;
 	this->editTimeOffset = 0;
