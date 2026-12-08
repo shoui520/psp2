@@ -585,42 +585,42 @@ static inline int hasSecureFileId(const SceUInt8 *id)
 	return 0;
 }
 
-int checkPspSaveDataParams(const SceAppUtilPspSaveDataParams *params)
+/* the directory: the game's product code, then any name */
+static inline __attribute__((always_inline)) int isPspDirNameValid(const SceAppUtilPspSaveDataParams *params)
+{
+	SceUInt32 i;
+	int n;
+
+	for (n = 0; n < 4; n++) {
+		if (params->dirName[n] < 'A' || params->dirName[n] > 'Z')
+			return 0;
+	}
+	for (n = 4; n < 9; n++) {
+		if (params->dirName[n] < '0' || params->dirName[n] > '9')
+			return 0;
+	}
+	for (i = 9; i < sizeof(params->dirName); i++) {
+		if (params->dirName[i] == '\0')
+			break;
+		if (isPspNameInvalid(params->dirName[i]))
+			return 0;
+	}
+	return 1;
+}
+
+/* the file: an 8.3 name of the system's own characters */
+static inline __attribute__((always_inline)) int isPspFileNameValid(const SceAppUtilPspSaveDataParams *params)
 {
 	const char *name;
-	SceUInt32 i;
 	int n;
 	int base;
 	int ext;
 	int dot;
 
-	if (params == NULL) {
-		paramError(230);
-		return 0;
-	}
-	/* the directory: the game's product code, then any name */
-	for (n = 0; n < 4; n++) {
-		if (params->dirName[n] < 'A' || params->dirName[n] > 'Z')
-			goto bad_dir;
-	}
-	for (n = 4; n < 9; n++) {
-		if (params->dirName[n] < '0' || params->dirName[n] > '9')
-			goto bad_dir;
-	}
-	for (i = 9; i < sizeof(params->dirName); i++) {
-		if (params->dirName[i] == '\0')
-			break;
-		if (isPspNameInvalid(params->dirName[i])) {
-bad_dir:
-			paramError(233);
-			return 0;
-		}
-	}
-	/* the file: an 8.3 name of the system's own characters */
 	if (sceClibStrncmp("_", (const char *)params->fileName, 1) == 0 ||
 	    sceClibStrncmp("sce_", (const char *)params->fileName, 4) == 0 ||
 	    sceClibStrncmp(".", (const char *)params->fileName, 1) == 0)
-		goto bad_file;
+		return 0;
 	base = 0;
 	ext = -1;
 	dot = 0;
@@ -631,7 +631,7 @@ bad_dir:
 		if (c == '\0')
 			break;
 		if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.'))
-			goto bad_file;
+			return 0;
 		if (c == '.')
 			dot = 1;
 		else if (!dot)
@@ -639,8 +639,24 @@ bad_dir:
 		else
 			ext++;
 	}
-	if ((n >= (int)sizeof(params->fileName) - 1 && params->fileName[n] != '\0') || base > 8 || ext > 3) {
-bad_file:
+	if ((n >= (int)sizeof(params->fileName) - 1 && params->fileName[n] != '\0') || base > 8 || ext > 3)
+		return 0;
+	return 1;
+}
+
+int checkPspSaveDataParams(const SceAppUtilPspSaveDataParams *params)
+{
+	SceUInt32 i;
+
+	if (params == NULL) {
+		paramError(230);
+		return 0;
+	}
+	if (!isPspDirNameValid(params)) {
+		paramError(233);
+		return 0;
+	}
+	if (!isPspFileNameValid(params)) {
 		paramError(235);
 		return 0;
 	}
