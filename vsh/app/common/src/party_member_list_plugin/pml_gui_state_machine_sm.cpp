@@ -6,6 +6,8 @@
 
 using namespace paf;
 
+static const math::v4 s_pmlSmDefaultTint(0.6f, 0.6f, 0.6f, 1.0f);
+
 PmlGuiStateIdle PmlGuiStateMachineSm::Idle("PmlGuiStateMachineSm::Idle", 0);
 PmlGuiStatePartyMemberError PmlGuiStateMachineSm::PartyMemberError(
 	"PmlGuiStateMachineSm::PartyMemberError", 1);

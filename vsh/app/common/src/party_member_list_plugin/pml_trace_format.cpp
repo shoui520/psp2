@@ -3,9 +3,12 @@
  */
 #include "party_member_list_internal.h"
 
+/* the reload state copies its level list out of line */
+PAF_VECTOR_NOINLINE_COPY(SceInt32)
+
 using namespace paf;
 
-vector<PmlTraceAppender *> g_pmlTraceAppenders;
+vector<PmlTraceAppender *> g_pmlTraceAppenders((allocator<PmlTraceAppender *>()));
 
 string PmlTraceFormat(const char *fmt, ...)
 {
@@ -13,19 +16,11 @@ string PmlTraceFormat(const char *fmt, ...)
 	char sizeProbe[4];
 
 	va_start(args, fmt);
-	int len = sce_paf_vsnprintf(sizeProbe, 0, fmt, args) + 1;
-	char *buf = (char *)::operator new((size_t)len);
-	if (buf != NULL) {
-		for (size_t i = 0; i < (size_t)len; ++i)
-			buf[i] = '\0';
-	}
-	sce_paf_vsnprintf(buf, (size_t)len, fmt, args);
+	vector<char> buf(sce_paf_vsnprintf(sizeProbe, 0, fmt, args) + 1);
+	sce_paf_vsnprintf(&buf[0], buf.size(), fmt, args);
 	va_end(args);
 
-	string result(buf);
-	if (buf != NULL)
-		::operator delete(buf);
-	return result;
+	return string(&buf[0]);
 }
 
 /* ---- PmlTraceReloadState ---- */

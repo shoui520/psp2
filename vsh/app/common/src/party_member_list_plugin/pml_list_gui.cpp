@@ -12,8 +12,8 @@ using namespace paf::thread;
 using namespace paf::ui;
 using namespace paf::ui::listview;
 
-static const IDParam s_pmlListPageId(PML_RCO_PAGE_LIST);
 static const v4 s_pmlListDefaultTint(0.6f, 0.6f, 0.6f, 1.0f);
+static const IDParam s_pmlListPageId(PML_RCO_PAGE_LIST);
 
 static const PmlEventEntry s_pmlListEventTable[] = {
 	{ 0, 0, NULL, NULL }
