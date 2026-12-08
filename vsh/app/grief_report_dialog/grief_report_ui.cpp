@@ -104,20 +104,18 @@ GriefJobQueueHolder *s_jobQueueHolder = NULL;
 GriefUiController *s_uiController = NULL;
 IDParam s_unusedIdParam[1] = { IDParam(0u) };
 
-template <class T>
-static inline T *findTypedChild(ui::Widget *parent, uint32_t hash)
-{
-	return parent->FindChild(IDParam(s_empty_name, hash), 0) != NULL &&
-	       parent->FindChild(IDParam(s_empty_name, hash), 0)->IsInherit(T::TypeName())
-	       ? (T *)parent->FindChild(IDParam(s_empty_name, hash), 0)
-	       : NULL;
-}
+/* the child with this hash, when it is a T */
+#define FIND_TYPED_CHILD(T, parent, hash)                                              \
+	((parent)->FindChild(IDParam(s_empty_name, (hash)), 0) != NULL &&                \
+	 (parent)->FindChild(IDParam(s_empty_name, (hash)), 0)->IsInherit(T::TypeName()) \
+	 ? (T *)(parent)->FindChild(IDParam(s_empty_name, (hash)), 0)                    \
+	 : NULL)
 
 /* Scroll observer attached to the caution RichText to enable Next once scrolled to bottom */
 class CautionScrollObserver : public ui::ScrollViewOverScroll {
 public:
 	explicit CautionScrollObserver(bool *reachedBottomFlag)
-		: m_baseX(0.0f), m_baseY(0.0f), m_reachedBottomFlag(reachedBottomFlag)
+		: m_basePos(0.0f, 0.0f), m_reachedBottomFlag(reachedBottomFlag)
 	{
 	}
 
@@ -134,7 +132,7 @@ public:
 			return;
 
 		ui::RichText *richText =
-			findTypedChild<ui::RichText>(parent, HASH_WIDGET_CAUTION_RICHTEXT);
+			FIND_TYPED_CHILD(ui::RichText, parent, HASH_WIDGET_CAUTION_RICHTEXT);
 		if (richText == NULL)
 			return;
 
@@ -142,11 +140,11 @@ public:
 		if (contentHeight == 0.0f)
 			return;
 
-		if (m_baseY == 0.0f) {
+		if (m_basePos.extract_y() == 0.0f) {
 			math::v4 pos = m_view->m_view_parent->GetPos(
 				0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-			m_baseX = pos.extract_x();
-			m_baseY = pos.extract_y();
+			m_basePos.set_x(pos.extract_x());
+			m_basePos.set_y(pos.extract_y());
 		}
 
 		math::v4 viewSize = *m_view->GetSize(0);
@@ -155,8 +153,7 @@ public:
 		if (viewSize.extract_y() + curPos.extract_y() >= contentHeight) {
 			ui::Widget *grandParent = parent->m_parent;
 			if (grandParent != NULL) {
-				ui::Button *nextBtn = findTypedChild<ui::Button>(
-					grandParent, HASH_WIDGET_BTN_NEXT);
+				ui::Button *nextBtn = FIND_TYPED_CHILD(ui::Button, grandParent, HASH_WIDGET_BTN_NEXT);
 				if (nextBtn != NULL) {
 					nextBtn->Enable(false);
 					*m_reachedBottomFlag = true;
@@ -167,8 +164,7 @@ public:
 		}
 	}
 
-	float m_baseX;
-	float m_baseY;
+	math::v2 m_basePos;
 	bool *m_reachedBottomFlag;
 };
 
@@ -392,7 +388,7 @@ void onPageCautionInit(int32_t type, ui::Handler *self, ui::Event *e, void *user
 
 	s_uiController->activeWidget = page;
 
-	ui::Text *termsLink = findTypedChild<ui::Text>(page, HASH_WIDGET_TERMS_LINK);
+	ui::Text *termsLink = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_TERMS_LINK);
 	if (termsLink != NULL)
 		termsLink->SetMetaAlpha(0.0f);
 
@@ -400,7 +396,7 @@ void onPageCautionInit(int32_t type, ui::Handler *self, ui::Event *e, void *user
 		IDParam(s_empty_name, HASH_WIDGET_CAUTION_RICHTEXT), 0);
 	if (richText != NULL) {
 		richText->SetFocus(NULL);
-		richText->ScePafWidget_6A60296B(3, 24.0f);
+		richText->ScePafWidget_6A60296B(3, 28.0f);
 		richText->m_plain = 1;
 		richText->m_line_spacing = 1.3f;
 		richText->m_margin_x = 24.0f;
@@ -415,7 +411,7 @@ void onPageCautionInit(int32_t type, ui::Handler *self, ui::Event *e, void *user
 		common::String conv2(body2);
 
 		string utf8 = conv1.GetString() + "\n\n" + conv2.GetString();
-		richText->SetCText(utf8.c_str(), utf8.size());
+		richText->SetCText(utf8.c_str(), sce_paf_strlen(utf8.c_str()));
 		math::v4 zeroMargin(0.0f, 0.0f, 0.0f, 0.0f);
 		richText->SetVerticalBarMargin(zeroMargin);
 		richText->AddEventListener(0x10000008,
@@ -423,13 +419,13 @@ void onPageCautionInit(int32_t type, ui::Handler *self, ui::Event *e, void *user
 					   true);
 	}
 
-	ui::Button *nextBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_BTN_NEXT);
+	ui::Button *nextBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_NEXT);
 	if (nextBtn != NULL) {
 		nextBtn->m_focus_in_group = false;
 		nextBtn->AddEventListener(0x10000008,
 					  new ui::EventCBListener(onNextButtonPressed, NULL),
 					  true);
-		if (s_uiController->cautionScrolledBottom) {
+		if (s_uiController->cautionScrolledBottom == true) {
 			nextBtn->Enable(false);
 		} else {
 			CautionScrollObserver *obs =
@@ -439,7 +435,7 @@ void onPageCautionInit(int32_t type, ui::Handler *self, ui::Event *e, void *user
 		}
 	}
 
-	ui::Button *cancelBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_BTN_CANCEL);
+	ui::Button *cancelBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_CANCEL);
 	if (cancelBtn != NULL) {
 		cancelBtn->m_focus_in_group = false;
 		cancelBtn->AddEventListener(0x10000008,
@@ -458,14 +454,14 @@ void onPageInputInit(int32_t type, ui::Handler *self, ui::Event *e, void *userda
 	if (s_uiController == NULL || s_uiController->plugin == NULL || page == NULL)
 		return;
 
-	ui::Text *targetText = findTypedChild<ui::Text>(page, HASH_WIDGET_TARGET_ID_TEXT);
+	ui::Text *targetText = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_TARGET_ID_TEXT);
 	if (targetText != NULL) {
 		wstring onlineId;
 		GriefReportData::GetInstance()->GetTargetOnlineId(&onlineId);
 		targetText->SetString(onlineId);
 	}
 
-	ui::Text *attachNotice = findTypedChild<ui::Text>(page, HASH_WIDGET_ATTACH_NOTICE);
+	ui::Text *attachNotice = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_ATTACH_NOTICE);
 	if (attachNotice != NULL) {
 		string attachPath;
 		GriefReportData::GetInstance()->GetAttachPath(&attachPath);
@@ -476,18 +472,18 @@ void onPageInputInit(int32_t type, ui::Handler *self, ui::Event *e, void *userda
 	}
 
 	ui::ImageButton *reasonBtn =
-		findTypedChild<ui::ImageButton>(page, HASH_WIDGET_REASON_PICKER);
+		FIND_TYPED_CHILD(ui::ImageButton, page, HASH_WIDGET_REASON_PICKER);
 	if (reasonBtn != NULL) {
 		reasonBtn->AddEventListener(0x10000008,
 					    new ui::EventCBListener(onReasonPickerPressed, NULL),
 					    true);
 	}
 
-	ui::Button *cancelBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_INPUT_CANCEL);
+	ui::Button *cancelBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_INPUT_CANCEL);
 	if (cancelBtn != NULL)
 		cancelBtn->SetMetaAlpha(0.0f);
 
-	ui::Button *sendBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_INPUT_SEND);
+	ui::Button *sendBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_INPUT_SEND);
 	if (sendBtn != NULL)
 		sendBtn->SetMetaAlpha(0.0f);
 
@@ -506,7 +502,7 @@ void onPageConfirmBlockInit(int32_t type, ui::Handler *self, ui::Event *e, void 
 	wstring onlineId;
 	GriefReportData::GetInstance()->GetTargetOnlineId(&onlineId);
 
-	ui::Text *msgText = findTypedChild<ui::Text>(page, HASH_WIDGET_CONFIRM_TEXT);
+	ui::Text *msgText = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_CONFIRM_TEXT);
 	if (msgText != NULL) {
 		const wchar_t *fmt = s_uiController->plugin->GetString(
 			IDParam(s_empty_name, HASH_STR_CONFIRM_BLOCK_FMT));
@@ -514,14 +510,14 @@ void onPageConfirmBlockInit(int32_t type, ui::Handler *self, ui::Event *e, void 
 		msgText->SetString(formatted);
 	}
 
-	ui::Button *closeBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_BTN_CLOSE);
+	ui::Button *closeBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_CLOSE);
 	if (closeBtn != NULL) {
 		closeBtn->AddEventListener(0x10000008,
 					   new ui::EventCBListener(onCloseButtonPressed, NULL),
 					   true);
 	}
 
-	ui::Button *blockBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_BTN_BLOCK);
+	ui::Button *blockBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_BLOCK);
 	if (blockBtn != NULL) {
 		blockBtn->AddEventListener(0x10000008,
 					   new ui::EventCBListener(onBlockButtonPressed, NULL),
@@ -538,21 +534,21 @@ void onPageSendSuccessInit(int32_t type, ui::Handler *self, ui::Event *e, void *
 	if (s_uiController == NULL || s_uiController->plugin == NULL || page == NULL)
 		return;
 
-	ui::Text *msgText = findTypedChild<ui::Text>(page, HASH_WIDGET_CONFIRM_TEXT);
+	ui::Text *msgText = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_CONFIRM_TEXT);
 	if (msgText != NULL) {
 		wstring msg(s_uiController->plugin->GetString(
 			IDParam(s_empty_name, HASH_STR_SEND_SUCCESS)));
 		msgText->SetString(msg);
 	}
 
-	ui::Button *okBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_BTN_BLOCK);
+	ui::Button *okBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_BLOCK);
 	if (okBtn != NULL) {
 		okBtn->AddEventListener(0x10000008,
 					new ui::EventCBListener(onCloseButtonPressed, NULL),
 					true);
 	}
 
-	ui::Button *hiddenBtn = findTypedChild<ui::Button>(page, HASH_WIDGET_BTN_CLOSE);
+	ui::Button *hiddenBtn = FIND_TYPED_CHILD(ui::Button, page, HASH_WIDGET_BTN_CLOSE);
 	if (hiddenBtn != NULL)
 		hiddenBtn->Hide(0xff, NULL, NULL, 0.0f);
 }
@@ -692,7 +688,7 @@ void onReasonSelected(int32_t index, const PopupListItemData *item, void *userCo
 	if (page == NULL)
 		return;
 
-	ui::Text *reasonLabel = findTypedChild<ui::Text>(page, HASH_WIDGET_REASON_LABEL);
+	ui::Text *reasonLabel = FIND_TYPED_CHILD(ui::Text, page, HASH_WIDGET_REASON_LABEL);
 	if (reasonLabel != NULL)
 		reasonLabel->SetString(label);
 
@@ -763,7 +759,7 @@ void onCautionRichTextReady(int32_t type, ui::Handler *self, ui::Event *e, void 
 		return;
 
 	float contentHeight = richText->m_content_height;
-	ui::Text *termsLink = findTypedChild<ui::Text>(richText, HASH_WIDGET_TERMS_LINK);
+	ui::Text *termsLink = FIND_TYPED_CHILD(ui::Text, richText, HASH_WIDGET_TERMS_LINK);
 	if (termsLink == NULL)
 		return;
 
@@ -797,7 +793,7 @@ void onTermsUnloaded(const char *name)
 		return;
 
 	ui::Text *termsLink =
-		findTypedChild<ui::Text>(s_uiController->activeWidget, HASH_WIDGET_TERMS_LINK);
+		FIND_TYPED_CHILD(ui::Text, s_uiController->activeWidget, HASH_WIDGET_TERMS_LINK);
 	if (termsLink != NULL)
 		termsLink->m_event_enable |= 0x40u;
 }
@@ -816,7 +812,7 @@ int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget, void *, vo
 		return 0;
 	}
 
-	ui::Button *sendBtn = findTypedChild<ui::Button>(widget, HASH_WIDGET_INPUT_SEND);
+	ui::Button *sendBtn = FIND_TYPED_CHILD(ui::Button, widget, HASH_WIDGET_INPUT_SEND);
 	if (sendBtn == NULL)
 		return 0;
 
@@ -824,7 +820,7 @@ int32_t onInputPageLayout(ui::Layouter *layouter, ui::Widget *widget, void *, vo
 	sendBtn->AddEventListener(0x10000008,
 				  new ui::EventCBListener(onSendButtonPressed, NULL), true);
 
-	ui::Button *cancelBtn = findTypedChild<ui::Button>(widget, HASH_WIDGET_INPUT_CANCEL);
+	ui::Button *cancelBtn = FIND_TYPED_CHILD(ui::Button, widget, HASH_WIDGET_INPUT_CANCEL);
 	if (cancelBtn == NULL)
 		return 0;
 
