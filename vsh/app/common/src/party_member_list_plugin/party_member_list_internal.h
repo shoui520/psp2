@@ -312,13 +312,13 @@ public:
 			m_observers.reserve(16);
 	}
 	virtual ~PmlObservable() {}
-	virtual void Attach(PmlObserver *observer)
+	__attribute__((noinline)) virtual void Attach(PmlObserver *observer)
 	{
 		m_mutex.Lock();
 		m_observers.push_back(observer);
 		m_mutex.Unlock();
 	}
-	virtual void Detach(PmlObserver *observer)
+	__attribute__((noinline)) virtual void Detach(PmlObserver *observer)
 	{
 		m_mutex.Lock();
 		paf::vector<PmlObserver *>::iterator it = m_observers.begin();
