@@ -1704,6 +1704,12 @@ int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, 
 				  const void *paramsPtr);
 int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr);
 int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const uint8_t hdr[5]);
+typedef struct Ff4AvccNaluInput {
+	uint32_t kind; /* 0 = SPS, 1 = PPS */
+	const uint8_t *data;
+	uint32_t size;
+} Ff4AvccNaluInput;
+
 int32_t ff4_add_avcc_nalu(Ff4SessionImpl *sess, Ff4NodeBuf **headTail, const void *naluInputPtr);
 int32_t ff4_set_stsd_text_subbox(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *subBoxPtr);
 

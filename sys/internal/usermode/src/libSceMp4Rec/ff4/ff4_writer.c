@@ -1718,11 +1718,12 @@ int32_t Ff4AddAvcSps(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t desc
 	Ff4StsdEntry *stsd = NULL;
 	Ff4StsdVideoLayout *v;
 	Ff4AvccModel *avcc;
-	Ff4BoxDataBuf in;
+	Ff4AvccNaluInput in;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL ||
-	    param->data == NULL || param->size == 0 || (param->size >> 16) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL)
+		return FF4_ERR_INVALID_ARG;
+	if (param->size != 0 && param->data == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1747,8 +1748,8 @@ int32_t Ff4AddAvcSps(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t desc
 		return FF4_ERR_INVALID_STATE;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.data = (uint8_t *)param->data;
-	in.size = param->size;
+	in.kind = 0u;
+	ff4_memcpy(writer->sess, &in.data, sizeof(*param), param, sizeof(*param));
 	return ff4_add_avcc_nalu(writer->sess, &avcc->spsHead, &in);
 }
 
@@ -1760,11 +1761,12 @@ int32_t Ff4AddAvcPps(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t desc
 	Ff4StsdEntry *stsd = NULL;
 	Ff4StsdVideoLayout *v;
 	Ff4AvccModel *avcc;
-	Ff4BoxDataBuf in;
+	Ff4AvccNaluInput in;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL ||
-	    param->data == NULL || param->size == 0 || (param->size >> 16) != 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL)
+		return FF4_ERR_INVALID_ARG;
+	if (param->size != 0 && param->data == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1789,8 +1791,8 @@ int32_t Ff4AddAvcPps(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t desc
 		return FF4_ERR_INVALID_STATE;
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
-	in.data = (uint8_t *)param->data;
-	in.size = param->size;
+	in.kind = 1u;
+	ff4_memcpy(writer->sess, &in.data, sizeof(*param), param, sizeof(*param));
 	return ff4_add_avcc_nalu(writer->sess, &avcc->ppsHead, &in);
 }
 

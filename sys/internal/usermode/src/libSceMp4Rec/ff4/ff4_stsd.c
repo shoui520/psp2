@@ -814,12 +814,6 @@ int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, cons
 	return FF4_OK;
 }
 
-typedef struct Ff4AvccNaluInput {
-	uint32_t kind; /* 0 = SPS, 1 = PPS */
-	const uint8_t *data;
-	uint32_t size;
-} Ff4AvccNaluInput;
-
 int32_t ff4_add_avcc_nalu(Ff4SessionImpl *sess, Ff4NodeBuf **headTail, const void *naluInputPtr)
 {
 	const Ff4AvccNaluInput *in = (const Ff4AvccNaluInput *)naluInputPtr;
