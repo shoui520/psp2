@@ -26,25 +26,6 @@ typedef struct Ff4TrefParamIn {
 	uint32_t targetTrackId;
 } Ff4TrefParamIn;
 
-typedef struct Ff4UrnDrefIn {
-	const char *name;
-	uint32_t nameSize;
-	const char *location;
-	uint32_t locationSize;
-} Ff4UrnDrefIn;
-
-typedef struct Ff4UrlDrefIn {
-	const char *location;
-	uint32_t locationSize;
-} Ff4UrlDrefIn;
-
-typedef struct Ff4DrefInitBuf {
-	uint32_t fourcc;
-	uint32_t flags;
-	Ff4BoxDataBuf loc;
-	Ff4BoxDataBuf name;
-} Ff4DrefInitBuf;
-
 typedef struct Ff4RawEsdsIn {
 	const uint8_t *data;
 	uint32_t size;
@@ -1019,17 +1000,17 @@ int32_t ff4_add_track_urn_dref(Ff4WriterImpl *writer, uint32_t trackHandle, cons
 			       uint32_t *outRefIndex)
 {
 	Ff4TrackModel *track = NULL;
-	Ff4DrefInitBuf buf;
+	uint32_t refIndex = 0;
+	Ff4DrefAddInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || param == NULL || outRefIndex == NULL)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->nameSize != 0 && param->name == NULL) ||
+	    (param->locationSize != 0 && param->location == NULL))
+		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	if (param->name == NULL && param->nameSize != 0)
-		return FF4_ERR_INVALID_ARG;
-	if (param->location == NULL && param->locationSize != 0)
-		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
 	if (ret != FF4_OK)
@@ -1037,31 +1018,30 @@ int32_t ff4_add_track_urn_dref(Ff4WriterImpl *writer, uint32_t trackHandle, cons
 	if (track == NULL)
 		return FF4_ERR_NOT_FOUND;
 
-	ff4_memset(writer->sess, &buf, 0, sizeof(buf));
-	buf.fourcc = FF4_BOX_URN;
-	buf.flags = (param->nameSize == 0 && param->locationSize == 0) ? 1u : 0u;
-	buf.loc.data = (uint8_t *)param->location;
-	buf.loc.size = param->locationSize;
-	buf.name.data = (uint8_t *)param->name;
-	buf.name.size = param->nameSize;
-	return ff4_add_dref_entry(writer->sess, &track->drefHead, (const uint32_t *)&buf, outRefIndex);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.type = FF4_BOX_URN;
+	ff4_memcpy(writer->sess, &in.u.urn, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_dref_entry(writer->sess, &track->drefHead, &in, &refIndex);
+	if (ret == FF4_OK)
+		*outRefIndex = refIndex;
+	return ret;
 }
 
 int32_t Ff4AddTrackDataRef(Ff4Writer writerHandle, uint32_t trackHandle, const Ff4DataRefParam *param,
 			   uint32_t *outRefIndex)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	const Ff4UrlDrefIn *in = (const Ff4UrlDrefIn *)param;
 	Ff4TrackModel *track = NULL;
-	Ff4DrefInitBuf buf;
+	uint32_t refIndex = 0;
+	Ff4DrefAddInput in;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || in == NULL || outRefIndex == NULL)
+	if (writer == NULL || trackHandle == 0 || param == NULL || outRefIndex == NULL)
+		return FF4_ERR_INVALID_ARG;
+	if (param->locationSize != 0 && param->location == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	if (in->location == NULL && in->locationSize != 0)
-		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
 	if (ret != FF4_OK)
@@ -1069,12 +1049,13 @@ int32_t Ff4AddTrackDataRef(Ff4Writer writerHandle, uint32_t trackHandle, const F
 	if (track == NULL)
 		return FF4_ERR_NOT_FOUND;
 
-	ff4_memset(writer->sess, &buf, 0, sizeof(buf));
-	buf.fourcc = FF4_BOX_URL;
-	buf.flags = (in->locationSize == 0) ? 1u : 0u;
-	buf.loc.data = (uint8_t *)in->location;
-	buf.loc.size = in->locationSize;
-	return ff4_add_dref_entry(writer->sess, &track->drefHead, (const uint32_t *)&buf, outRefIndex);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.type = FF4_BOX_URL;
+	ff4_memcpy(writer->sess, &in.u.url, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_dref_entry(writer->sess, &track->drefHead, &in, &refIndex);
+	if (ret == FF4_OK)
+		*outRefIndex = refIndex;
+	return ret;
 }
 
 /* ---- Track sample descriptions (stsd) ---- */
@@ -2060,17 +2041,17 @@ int32_t ff4_add_mtsm_urn_dref(Ff4WriterImpl *writer, uint32_t mtsmHandle, const 
 			      uint32_t *outRefIndex)
 {
 	Ff4MtsmEntry *mtsm = NULL;
-	Ff4DrefInitBuf buf;
+	uint32_t refIndex = 0;
+	Ff4DrefAddInput in;
 	int32_t ret;
 
 	if (writer == NULL || mtsmHandle == 0 || param == NULL || outRefIndex == NULL)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->nameSize != 0 && param->name == NULL) ||
+	    (param->locationSize != 0 && param->location == NULL))
+		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	if (param->name == NULL && param->nameSize != 0)
-		return FF4_ERR_INVALID_ARG;
-	if (param->location == NULL && param->locationSize != 0)
-		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, mtsmHandle, &mtsm);
 	if (ret != FF4_OK)
@@ -2078,31 +2059,30 @@ int32_t ff4_add_mtsm_urn_dref(Ff4WriterImpl *writer, uint32_t mtsmHandle, const 
 	if (mtsm == NULL)
 		return FF4_ERR_NOT_FOUND;
 
-	ff4_memset(writer->sess, &buf, 0, sizeof(buf));
-	buf.fourcc = FF4_BOX_URN;
-	buf.flags = (param->nameSize == 0 && param->locationSize == 0) ? 1u : 0u;
-	buf.loc.data = (uint8_t *)param->location;
-	buf.loc.size = param->locationSize;
-	buf.name.data = (uint8_t *)param->name;
-	buf.name.size = param->nameSize;
-	return ff4_add_dref_entry(writer->sess, &mtsm->drefHead, (const uint32_t *)&buf, outRefIndex);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.type = FF4_BOX_URN;
+	ff4_memcpy(writer->sess, &in.u.urn, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_dref_entry(writer->sess, &mtsm->drefHead, &in, &refIndex);
+	if (ret == FF4_OK)
+		*outRefIndex = refIndex;
+	return ret;
 }
 
 int32_t Ff4AddMtsdDataRef(Ff4Writer writerHandle, uint32_t trackId, const Ff4DataRefParam *param,
 			  uint32_t *outRefIndex)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	const Ff4UrlDrefIn *in = (const Ff4UrlDrefIn *)param;
 	Ff4MtsmEntry *mtsm = NULL;
-	Ff4DrefInitBuf buf;
+	uint32_t refIndex = 0;
+	Ff4DrefAddInput in;
 	int32_t ret;
 
-	if (writer == NULL || trackId == 0 || in == NULL || outRefIndex == NULL)
+	if (writer == NULL || trackId == 0 || param == NULL || outRefIndex == NULL)
+		return FF4_ERR_INVALID_ARG;
+	if (param->locationSize != 0 && param->location == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	if (in->location == NULL && in->locationSize != 0)
-		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, trackId, &mtsm);
 	if (ret != FF4_OK)
@@ -2110,12 +2090,13 @@ int32_t Ff4AddMtsdDataRef(Ff4Writer writerHandle, uint32_t trackId, const Ff4Dat
 	if (mtsm == NULL)
 		return FF4_ERR_NOT_FOUND;
 
-	ff4_memset(writer->sess, &buf, 0, sizeof(buf));
-	buf.fourcc = FF4_BOX_URL;
-	buf.flags = (in->locationSize == 0) ? 1u : 0u;
-	buf.loc.data = (uint8_t *)in->location;
-	buf.loc.size = in->locationSize;
-	return ff4_add_dref_entry(writer->sess, &mtsm->drefHead, (const uint32_t *)&buf, outRefIndex);
+	ff4_memset(writer->sess, &in, 0, sizeof(in));
+	in.type = FF4_BOX_URL;
+	ff4_memcpy(writer->sess, &in.u.url, sizeof(*param), param, sizeof(*param));
+	ret = ff4_add_dref_entry(writer->sess, &mtsm->drefHead, &in, &refIndex);
+	if (ret == FF4_OK)
+		*outRefIndex = refIndex;
+	return ret;
 }
 
 int32_t Ff4AddMtsdSampleDesc(Ff4Writer writerHandle, uint32_t trackId,

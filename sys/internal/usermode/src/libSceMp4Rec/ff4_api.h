@@ -105,8 +105,8 @@ typedef struct Ff4TrackAttrParam {
 } Ff4TrackAttrParam;
 
 typedef struct Ff4DataRefParam {
-	uint32_t type;
-	uint32_t flags;
+	const char *location;
+	uint32_t locationSize;
 } Ff4DataRefParam;
 
 typedef struct Ff4VideoSampleDescParam {

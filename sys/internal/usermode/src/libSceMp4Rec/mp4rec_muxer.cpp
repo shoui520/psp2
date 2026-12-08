@@ -718,7 +718,7 @@ int32_t Mp4Muxer::Init(const AvrecConfig *cfg, const char *filePath, MemAllocato
 			return MapFf4Error(ff4Res);
 	}
 
-	Ff4DataRefParam dref = { 0, 0 };
+	Ff4DataRefParam dref = { NULL, 0 };
 	uint32_t vDrefIdx = 0;
 	ff4Res = Ff4AddTrackDataRef(m_ff4Writer, m_videoTrackId, &dref, &vDrefIdx);
 	if (ff4Res != 0)
@@ -1080,7 +1080,7 @@ int32_t Mp4Muxer::PrepareThumbnails(const AvrecThumbnailDesc *thumbs, uint32_t c
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);
 
-	Ff4DataRefParam dref = { 0, 0 };
+	Ff4DataRefParam dref = { NULL, 0 };
 	ff4Res = Ff4AddMtsdDataRef(m_ff4Writer, trackId, &dref, &drefId);
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);

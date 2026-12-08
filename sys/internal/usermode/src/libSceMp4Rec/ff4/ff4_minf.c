@@ -39,7 +39,7 @@ int32_t ff4_set_smhd_params(Ff4SessionImpl *sess, uint8_t hdrData[2], uint32_t m
 	return FF4_OK;
 }
 
-int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const void *const *params, Ff4BoxDataBuf *outLoc)
+int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const Ff4DataRefParam *params, Ff4BoxDataBuf *outLoc)
 {
 	Ff4BoxDataBuf tmp;
 	int32_t ret;
@@ -48,13 +48,13 @@ int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const void *const *params, Ff4B
 		return FF4_ERR_INVALID_ARG;
 
 	ff4_memset(sess, &tmp, 0, sizeof(tmp));
-	ret = ff4_copy_data_buf(sess, 1, &tmp, params[0], (uint32_t)(uintptr_t)params[1]);
+	ret = ff4_copy_data_buf(sess, 1, &tmp, params->location, params->locationSize);
 	if (ret == FF4_OK)
 		ff4_memcpy(sess, outLoc, sizeof(*outLoc), &tmp, sizeof(tmp));
 	return ret;
 }
 
-int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const void *const *params,
+int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const Ff4UrnDrefIn *params,
 			   Ff4BoxDataBuf *outNameAndLoc)
 {
 	Ff4BoxDataBuf tmp[2];
@@ -66,13 +66,13 @@ int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const void *const *params,
 
 	emptyStr[0] = '\0';
 	ff4_memset(sess, tmp, 0, sizeof(tmp));
-	if (params[1] != NULL)
-		ret = ff4_copy_data_buf(sess, 1, &tmp[0], params[0], (uint32_t)(uintptr_t)params[1]);
+	if (params->nameSize != 0)
+		ret = ff4_copy_data_buf(sess, 1, &tmp[0], params->name, params->nameSize);
 	else
 		ret = ff4_copy_data_buf(sess, 1, &tmp[0], emptyStr, 1u);
 
 	if (ret == FF4_OK) {
-		ret = ff4_copy_data_buf(sess, 1, &tmp[1], params[2], (uint32_t)(uintptr_t)params[3]);
+		ret = ff4_copy_data_buf(sess, 1, &tmp[1], params->location, params->locationSize);
 		if (ret == FF4_OK)
 			ff4_memcpy(sess, outNameAndLoc, sizeof(tmp), tmp, sizeof(tmp));
 	}
@@ -80,7 +80,7 @@ int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const void *const *params,
 }
 
 int32_t ff4_add_dref_entry(Ff4SessionImpl *sess, Ff4DrefEntry **listHeadTail,
-			   const uint32_t *entryIn, uint32_t *outIndex)
+			   const Ff4DrefAddInput *entryIn, uint32_t *outIndex)
 {
 	Ff4DrefEntry *node = NULL;
 	uint32_t count = 0;
@@ -93,13 +93,13 @@ int32_t ff4_add_dref_entry(Ff4SessionImpl *sess, Ff4DrefEntry **listHeadTail,
 		if (node == NULL) {
 			ret = FF4_ERR_NO_MEM;
 		} else {
-			switch (entryIn[0]) {
+			switch (entryIn->type) {
 			case FF4_BOX_URL:
-				ret = ff4_copy_url_entry(sess, (const void *const *)(entryIn + 1),
+				ret = ff4_copy_url_entry(sess, &entryIn->u.url,
 							 (Ff4BoxDataBuf *)&node->location);
 				break;
 			case FF4_BOX_URN:
-				ret = ff4_copy_urn_entry(sess, (const void *const *)(entryIn + 1),
+				ret = ff4_copy_urn_entry(sess, &entryIn->u.urn,
 							 (Ff4BoxDataBuf *)&node->location);
 				break;
 			default:
@@ -110,7 +110,7 @@ int32_t ff4_add_dref_entry(Ff4SessionImpl *sess, Ff4DrefEntry **listHeadTail,
 			if (ret == FF4_OK) {
 				Ff4DrefEntry *head;
 
-				node->type = entryIn[0];
+				node->type = entryIn->type;
 				head = listHeadTail[0];
 				if (head != NULL) {
 					listHeadTail[1]->next = node;

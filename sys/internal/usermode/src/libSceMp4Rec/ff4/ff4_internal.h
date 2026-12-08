@@ -1140,11 +1140,27 @@ int32_t ff4_set_vmhd_params(Ff4SessionImpl *sess, uint8_t hdrData[8], uint32_t m
 			    const uint16_t *params);
 int32_t ff4_set_smhd_params(Ff4SessionImpl *sess, uint8_t hdrData[2], uint32_t mask,
 			    const uint8_t *params);
-int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const void *const *params, Ff4BoxDataBuf *outLoc);
-int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const void *const *params,
+typedef struct Ff4UrnDrefIn {
+	const char *name;
+	uint32_t nameSize;
+	const char *location;
+	uint32_t locationSize;
+} Ff4UrnDrefIn;
+
+/* Data reference input: the entry fourcc followed by the caller's url/urn block. */
+typedef struct Ff4DrefAddInput {
+	uint32_t type;
+	union {
+		Ff4DataRefParam url;
+		Ff4UrnDrefIn urn;
+	} u;
+} Ff4DrefAddInput;
+
+int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const Ff4DataRefParam *params, Ff4BoxDataBuf *outLoc);
+int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const Ff4UrnDrefIn *params,
 			   Ff4BoxDataBuf *outNameAndLoc);
 int32_t ff4_add_dref_entry(Ff4SessionImpl *sess, Ff4DrefEntry **listHeadTail,
-			   const uint32_t *entryIn, uint32_t *outIndex);
+			   const Ff4DrefAddInput *entryIn, uint32_t *outIndex);
 int32_t ff4_write_url_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			      const Ff4BoxDataBuf *loc, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_write_urn_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
