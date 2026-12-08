@@ -6,7 +6,7 @@
 
 using namespace paf;
 
-static const wchar_t *(*s_pmlCustomFormatHandler)(wchar_t ch) = NULL;
+const wchar_t *(*g_pmlCustomFormatHandler)(wchar_t ch) = NULL;
 
 wstring PmlFormatMessage(const wchar_t *fmt,
 			 const wchar_t *first, const wchar_t *second, const wchar_t *third,
@@ -23,42 +23,39 @@ wstring PmlFormatMessage(const wchar_t *fmt,
 
 	for (;;) {
 		const wchar_t *pct = sce_paf_wcschr(p, L'%');
-		if (pct == NULL)
+		if (pct == NULL) {
+			if (replaced == 0)
+				out.assign(fmt);
+			else
+				out.append(p);
 			break;
+		}
 
 		out.append(p, (size_t)(pct - p));
 		wchar_t ch = pct[1];
+		const wchar_t *next = pct + 2;
 		if (ch == L'%') {
 			out.append(1, L'%');
-			p = pct + 2;
 		} else if (ch >= L'1' && ch <= L'9') {
 			const wchar_t *val = args[ch - L'1'];
 			out.append(val, sce_paf_wcslen(val));
-			p = pct + 2;
 		} else if ((ch >= L'A' && ch <= L'Z') || (ch >= L'a' && ch <= L'z')) {
-			if (s_pmlCustomFormatHandler != NULL) {
-				const wchar_t *val = s_pmlCustomFormatHandler(ch);
+			if (g_pmlCustomFormatHandler != NULL) {
+				const wchar_t *val = g_pmlCustomFormatHandler(ch);
 				out.append(val, sce_paf_wcslen(val));
 			}
-			p = pct + 2;
-		} else if (ch == L'(' && pct[2] == L'1' &&
-			   (pct[3] == L'0' || pct[3] == L'1') && pct[4] == L')') {
-			const wchar_t *val = args[9 + (pct[3] - L'0')];
-			out.append(val, sce_paf_wcslen(val));
-			p = pct + 5;
+		} else if (ch == L'(') {
+			if (pct[2] == L'1' && pct[3] >= L'0' && pct[3] <= L'1' && pct[4] == L')') {
+				const wchar_t *val = args[9 + (pct[3] - L'0')];
+				out.append(val, sce_paf_wcslen(val));
+				next = pct + 5;
+			}
 		} else if (ch == L'\0') {
 			return out;
-		} else {
-			p = pct + 2;
 		}
+		p = next;
 		++replaced;
 	}
-
-	if (replaced != 0)
-		out.append(p, sce_paf_wcslen(p));
-	else if (fmt != NULL)
-		out.assign(fmt, sce_paf_wcslen(fmt));
-
 	return out;
 }
 
