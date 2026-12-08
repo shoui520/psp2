@@ -145,6 +145,22 @@ typedef struct Ff4VideoEntryPlan {
 	Ff4StsdExtraPlan *extraTail;
 } Ff4VideoEntryPlan;
 
+typedef struct Ff4LcomEntryModel {
+	Ff4PlainEntryData data;
+	Ff4BoxChunkNode *extraHead;
+	Ff4BoxChunkNode *extraTail;
+} Ff4LcomEntryModel;
+
+typedef struct Ff4TextEntryModel {
+	Ff4TextEntryData data;
+	Ff4TextSubBoxData *subBox;
+} Ff4TextEntryModel;
+
+typedef struct Ff4Mp4sEntryModel {
+	Ff4PlainEntryData data;
+	Ff4EsdsModelFull *esds;
+} Ff4Mp4sEntryModel;
+
 typedef struct Ff4Mp4aEntryModel {
 	Ff4Mp4aEntryData data;
 	Ff4EsdsModelFull *esds;
@@ -163,22 +179,12 @@ typedef struct Ff4StsdEntryFull {
 			Ff4BoxChunkNode *extraTail;
 		} video;
 		Ff4Mp4aEntryModel audio;
-		struct {
-			Ff4PlainEntryData data;
-			Ff4EsdsModelFull *esds;
-		} mp4s;
-		struct {
-			Ff4PlainEntryData data;
-			Ff4BoxChunkNode *extraHead;
-			Ff4BoxChunkNode *extraTail;
-		} lcom;
+		Ff4Mp4sEntryModel mp4s;
+		Ff4LcomEntryModel lcom;
 		struct {
 			Ff4PlainEntryData data;
 		} plain;
-		struct {
-			Ff4TextEntryData data;
-			Ff4TextSubBoxData *subBox;
-		} text;
+		Ff4TextEntryModel text;
 	} u;
 	struct Ff4StsdEntryFull *next;
 } Ff4StsdEntryFull; /* 80 bytes */
@@ -996,40 +1002,43 @@ int32_t ff4_plan_lcom_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4LcomEntryPlan *plan = (Ff4LcomEntryPlan *)outPlanPtr;
+	uint64_t payloadSize = 0;
+	Ff4LcomEntryModel lcom;
 	Ff4StsdExtraPlan *node = NULL;
 	const Ff4BoxChunkNode *cur;
-	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (entry->kind != 6u)
-		return FF4_ERR_INTERNAL;
+	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->kind != 6u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		ff4_memcpy(sess, &lcom, sizeof(lcom), &entry->u.lcom, sizeof(lcom));
+		plan->fourcc = lcom.data.fourcc;
+		ff4_memcpy(sess, &plan->data, sizeof(plan->data), &lcom.data, sizeof(plan->data));
 
-	plan->fourcc = entry->u.lcom.data.fourcc;
-	ff4_memcpy(sess, &plan->data, sizeof(plan->data), &entry->u.lcom.data, sizeof(plan->data));
-
-	for (cur = entry->u.lcom.extraHead; cur != NULL; cur = cur->next) {
-		node = (Ff4StsdExtraPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
+		for (cur = lcom.extraHead; cur != NULL; cur = cur->next) {
+			node = (Ff4StsdExtraPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+			if (node == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			ret = ff4_plan_sinf(sess, opts, cur, node);
+			if (ret != FF4_OK)
+				break;
+			if (plan->extraHead != NULL)
+				plan->extraTail->next = node;
+			else
+				plan->extraHead = node;
+			plan->extraTail = node;
+			node = NULL;
 		}
-		ret = ff4_plan_sinf(sess, opts, cur, node);
-		if (ret != FF4_OK)
-			break;
-		if (plan->extraHead != NULL)
-			plan->extraTail->next = node;
-		else
-			plan->extraHead = node;
-		plan->extraTail = node;
-		node = NULL;
-	}
 
-	if (ret == FF4_OK) {
-		ret = ff4_write_lcom_entry_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
-		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		if (ret == FF4_OK) {
+			ret = ff4_write_lcom_entry_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		}
 	}
 
 	ff4_free_extra_plan_list(sess, node);
@@ -1548,40 +1557,43 @@ int32_t ff4_plan_mp4s_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4Mp4sEntryPlan *plan = (Ff4Mp4sEntryPlan *)outPlanPtr;
-	Ff4EsdsPlan *esdsPlan = NULL;
 	uint64_t payloadSize = 0;
+	Ff4Mp4sEntryModel mp4s;
+	Ff4EsdsPlan *esdsPlan = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (entry->kind != 4u)
-		return FF4_ERR_INTERNAL;
+	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->kind != 4u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		ff4_memcpy(sess, &mp4s, sizeof(mp4s), &entry->u.mp4s, sizeof(mp4s));
+		plan->fourcc = mp4s.data.fourcc;
+		ff4_memcpy(sess, &plan->data, sizeof(plan->data), &mp4s.data, sizeof(plan->data));
 
-	plan->fourcc = entry->u.mp4s.data.fourcc;
-	ff4_memcpy(sess, &plan->data, sizeof(plan->data), &entry->u.mp4s.data, sizeof(plan->data));
-
-	if (entry->u.mp4s.esds != NULL) {
-		if (plan->esds != NULL) {
-			ret = FF4_ERR_INTERNAL;
-		} else {
-			esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
-								     sizeof(*esdsPlan));
-			if (esdsPlan == NULL) {
-				ret = FF4_ERR_NO_MEM;
+		if (mp4s.esds != NULL) {
+			if (plan->esds != NULL) {
+				ret = FF4_ERR_INTERNAL;
 			} else {
-				ret = ff4_plan_esds(sess, opts, entry->u.mp4s.esds, esdsPlan);
-				if (ret == FF4_OK) {
-					plan->esds = esdsPlan;
-					esdsPlan = NULL;
+				esdsPlan = (Ff4EsdsPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
+									     sizeof(*esdsPlan));
+				if (esdsPlan == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_esds(sess, opts, mp4s.esds, esdsPlan);
+					if (ret == FF4_OK) {
+						plan->esds = esdsPlan;
+						esdsPlan = NULL;
+					}
 				}
 			}
 		}
-	}
 
-	if (ret == FF4_OK) {
-		ret = ff4_write_mp4s_entry_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
-		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		if (ret == FF4_OK) {
+			ret = ff4_write_mp4s_entry_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		}
 	}
 
 	ff4_free_esds_plan(sess, esdsPlan);
@@ -1735,42 +1747,45 @@ int32_t ff4_plan_text_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 {
 	const Ff4StsdEntryFull *entry = (const Ff4StsdEntryFull *)entryPtr;
 	Ff4TextEntryPlan *plan = (Ff4TextEntryPlan *)outPlanPtr;
-	Ff4TextSubBoxPlan *sub = NULL;
 	uint64_t payloadSize = 0;
+	Ff4TextEntryModel text;
+	Ff4TextSubBoxPlan *sub = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (entry->kind != 8u && entry->kind != 9u)
-		return FF4_ERR_INTERNAL;
+	if (sess == NULL || opts == NULL || entry == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->kind != 8u && entry->kind != 9u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		ff4_memcpy(sess, &text, sizeof(text), &entry->u.text, sizeof(text));
+		plan->fourcc = text.data.fourcc;
+		ff4_memcpy(sess, &plan->data, sizeof(plan->data), &text.data, sizeof(plan->data));
 
-	plan->fourcc = entry->u.text.data.fourcc;
-	ff4_memcpy(sess, &plan->data, sizeof(plan->data), &entry->u.text.data, sizeof(plan->data));
-
-	if (entry->kind == 9u) {
-		if (entry->u.text.subBox == NULL) {
-			ret = FF4_ERR_INVALID_STATE;
-		} else if (plan->subBox != NULL) {
-			ret = FF4_ERR_INTERNAL;
-		} else {
-			sub = (Ff4TextSubBoxPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*sub));
-			if (sub == NULL) {
-				ret = FF4_ERR_NO_MEM;
+		if (entry->kind == 9u) {
+			if (text.subBox == NULL) {
+				ret = FF4_ERR_INVALID_STATE;
+			} else if (plan->subBox != NULL) {
+				ret = FF4_ERR_INTERNAL;
 			} else {
-				ret = ff4_plan_3stp(sess, opts, entry->u.text.subBox, sub);
-				if (ret == FF4_OK) {
-					plan->subBox = sub;
-					sub = NULL;
+				sub = (Ff4TextSubBoxPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*sub));
+				if (sub == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_3stp(sess, opts, text.subBox, sub);
+					if (ret == FF4_OK) {
+						plan->subBox = sub;
+						sub = NULL;
+					}
 				}
 			}
 		}
-	}
 
-	if (ret == FF4_OK) {
-		ret = ff4_write_text_entry_payload(sess, opts, NULL, 0, entry->kind, plan,
-						   &payloadSize, NULL);
-		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		if (ret == FF4_OK) {
+			ret = ff4_write_text_entry_payload(sess, opts, NULL, 0, entry->kind, plan,
+							   &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		}
 	}
 
 	ff4_free_plan_node_a(sess, sub);
