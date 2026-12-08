@@ -213,30 +213,27 @@ int Mp4TrackFragment::prevSample()
 
 int Mp4TrackFragment::parseTfhd(Mp4Atom *tfhdAtom)
 {
-	uint8_t *buf = NULL;
-	if (tfhdAtom != NULL) {
-		buf = tfhdAtom->mapBuffer();
-		if (buf != NULL)
-			buf += tfhdAtom->getHeaderSize();
-	}
+	uint8_t *buf = (tfhdAtom != NULL) ? tfhdAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += tfhdAtom->getHeaderSize();
 
 	uint32_t flags = mp4ReadBe32(buf);
 	this->trackId = mp4ReadBe32(buf + 4);
 	this->baseDataOffset = 0;
 
-	uint32_t idx = 2;
+	uint32_t off = 8;
 	if ((flags & 0x01u) != 0) {
-		this->baseDataOffset = (int64_t)mp4ReadBe64(buf + idx * 4);
-		idx += 2;
+		this->baseDataOffset = (int64_t)mp4ReadBe64(buf + off);
+		off += 8;
 	}
 	if ((flags & 0x02u) != 0)
-		idx++;
+		off += 4;
 	if ((flags & 0x08u) != 0) {
-		this->defaultSampleDuration = (float)(int32_t)mp4ReadBe32(buf + idx * 4);
-		idx++;
+		this->defaultSampleDuration = (float)(int32_t)mp4ReadBe32(buf + off);
+		off += 4;
 	}
 	if ((flags & 0x10u) != 0)
-		this->defaultSampleSize = (int32_t)mp4ReadBe32(buf + idx * 4);
+		this->defaultSampleSize = (int32_t)mp4ReadBe32(buf + off);
 
 	if (tfhdAtom != NULL)
 		tfhdAtom->unmapBuffer();

@@ -1337,12 +1337,10 @@ bool Mp4StreamFormat::selectStreamDescription(const Mp4StreamDescription *desc)
 			    this->selectedDesc.heightOrBitsPerSample == desc->heightOrBitsPerSample &&
 			    this->selectedDesc.widthOrSampleRate == desc->widthOrSampleRate)
 				return true;
-		} else if (this->selectedDesc.streamType == 1) {
-			if (this->selectedDesc.maxReorderOrChannels == desc->maxReorderOrChannels &&
+		} else if (this->selectedDesc.streamType != 1 ||
+			   (this->selectedDesc.maxReorderOrChannels == desc->maxReorderOrChannels &&
 			    this->selectedDesc.heightOrBitsPerSample == desc->heightOrBitsPerSample &&
-			    this->selectedDesc.widthOrSampleRate == desc->widthOrSampleRate)
-				return true;
-		} else {
+			    this->selectedDesc.widthOrSampleRate == desc->widthOrSampleRate)) {
 			return true;
 		}
 	}
