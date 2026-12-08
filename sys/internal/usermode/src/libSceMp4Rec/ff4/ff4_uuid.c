@@ -562,21 +562,26 @@ int32_t ff4_add_mtdt_entry(Ff4SessionImpl *sess, Ff4MtdtEntry **headTail,
 int32_t ff4_encode_zpck_header(Ff4SessionImpl *sess, const Ff4ZpckHeader *hdr,
 			       Ff4BoxDataBuf *outBuf)
 {
-	uint8_t *buf;
+	uint8_t *buf = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || hdr == NULL || outBuf == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	buf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, 8u);
-	if (buf == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ff4_put_be32(buf + 0, hdr->fourcc);
-	buf[4] = hdr->version;
-	ff4_put_be16(buf + 6, hdr->flags);
-	outBuf->data = buf;
-	outBuf->size = 8u;
-	return FF4_OK;
+	if (sess == NULL || hdr == NULL || outBuf == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		buf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, 8u);
+		if (buf != NULL) {
+			ff4_put_be32(buf + 0, hdr->fourcc);
+			buf[4] = hdr->version;
+			ff4_put_be16(buf + 6, hdr->flags);
+			outBuf->data = buf;
+			outBuf->size = 8u;
+			buf = NULL;
+		} else {
+			ret = FF4_ERR_NO_MEM;
+		}
+	}
+	ff4_pool_free(sess, buf);
+	return ret;
 }
 
 int32_t ff4_add_mtdt_zpck_header(Ff4SessionImpl *sess, Ff4MtdtEntry **headTail,

@@ -303,29 +303,34 @@ int32_t ff4_plan_mfro(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 {
 	const Ff4TfraPlan *cur;
 	uint64_t tfraSum = 0;
-	uint64_t mfroBoxSize = 0;
-	uint64_t mfraTotal = 0;
+	uint32_t mfroSize;
+	uint64_t mfroBoxSize;
+	uint64_t mfraTotal;
 	int32_t ret;
 
-	if (sess == NULL || opts == NULL || mfra == NULL || outSize == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	for (cur = mfra->tfraHead; cur != NULL; cur = cur->next)
-		tfraSum += cur->boxSize;
-
-	ret = ff4_calc_box_size(sess, opts, 8u, &mfroBoxSize);
-	if (ret != FF4_OK)
-		return ret;
-
-	ret = ff4_calc_box_size(sess, opts, tfraSum + mfroBoxSize, &mfraTotal);
-	if (ret != FF4_OK)
-		return ret;
-
-	if ((mfraTotal >> 32) != 0)
-		return FF4_ERR_INVALID_STATE;
-
-	*outSize = (uint32_t)mfraTotal;
-	return FF4_OK;
+	if (sess == NULL || opts == NULL || mfra == NULL || outSize == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		mfraTotal = 0;
+		mfroBoxSize = 0;
+		ff4_memset(sess, &mfroSize, 0, sizeof(mfroSize));
+		for (cur = mfra->tfraHead; cur != NULL; cur = cur->next)
+			tfraSum += cur->boxSize;
+		ret = ff4_calc_box_size(sess, opts, 8u, &mfroBoxSize);
+		if (ret == FF4_OK) {
+			ret = ff4_calc_box_size(sess, opts, tfraSum + mfroBoxSize, &mfraTotal);
+			if (ret == FF4_OK) {
+				if ((mfraTotal >> 32) == 0) {
+					mfroSize = (uint32_t)mfraTotal;
+					ff4_memcpy(sess, outSize, sizeof(*outSize), &mfroSize,
+						   sizeof(mfroSize));
+				} else {
+					ret = FF4_ERR_INVALID_STATE;
+				}
+			}
+		}
+	}
+	return ret;
 }
 
 int32_t ff4_write_mfro_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
@@ -393,25 +398,27 @@ int32_t ff4_write_mfra_payload(Ff4SessionImpl *sess, Ff4Buffer *scratch, const F
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4TfraPlan *cur;
-	uint64_t total = 0;
+	uint64_t total;
 	int32_t ret;
 
-	if (sess == NULL || scratch == NULL || opts == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	for (cur = plan->tfraHead; cur != NULL; cur = cur->next) {
-		ret = ff4_write_tfra_box(sess, scratch, opts, fileCtx, pos + total, cur,
-					 NULL, &total);
-		if (ret != FF4_OK)
-			return ret;
-	}
-
-	ret = ff4_write_mfro_box(sess, opts, fileCtx, pos + total, &plan->mfroSize, NULL, &total);
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+	if (sess != NULL && scratch != NULL && opts != NULL && plan != NULL) {
+		total = 0;
+		for (cur = plan->tfraHead; cur != NULL; cur = cur->next) {
+			ret = ff4_write_tfra_box(sess, scratch, opts, fileCtx, pos + total, cur,
+						 NULL, &total);
+			if (ret != FF4_OK)
+				return ret;
+		}
+		ret = ff4_write_mfro_box(sess, opts, fileCtx, pos + total, &plan->mfroSize, NULL,
+					 &total);
+		if (ret == FF4_OK) {
+			if (outWritten != NULL)
+				*outWritten = total;
+			if (accumWritten != NULL)
+				*accumWritten += total;
+		}
+	} else {
+		ret = FF4_ERR_INVALID_ARG;
 	}
 	return ret;
 }
@@ -464,53 +471,63 @@ int32_t ff4_plan_mfra(Ff4SessionImpl *sess, Ff4Buffer *scratch, const Ff4FormatO
 	Ff4TfraPlan *node = NULL;
 	Ff4TrackModel *track;
 	uint64_t payloadSize = 0;
+	uint32_t cnt = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || scratch == NULL || opts == NULL || moov == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	plan = (Ff4MfraPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*plan));
-	if (plan == NULL)
-		return FF4_ERR_NO_MEM;
-
-	for (track = moov->trackHead; track != NULL && ret == FF4_OK; track = track->next) {
-		uint32_t cnt = 0;
-		if (track->tfraHead == NULL)
-			continue;
-		ret = ff4_count_run_block_entries(track->tfraHead, &cnt);
-		if (ret != FF4_OK || cnt == 0)
-			continue;
-		node = (Ff4TfraPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL) {
+	if (sess == NULL || scratch == NULL || opts == NULL || moov == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		plan = (Ff4MfraPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*plan));
+		if (plan != NULL) {
+			for (track = moov->trackHead; track != NULL; track = track->next) {
+				cnt = 0;
+				if (track->tfraHead == NULL)
+					continue;
+				ret = ff4_count_run_block_entries(track->tfraHead, &cnt);
+				if (ret != FF4_OK)
+					break;
+				if (cnt == 0)
+					continue;
+				node = (Ff4TfraPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				ret = ff4_plan_tfra(sess, scratch, opts, moov, track, node);
+				if (ret != FF4_OK)
+					break;
+				if (plan->tfraHead != NULL) {
+					plan->tfraTail->next = node;
+					node = plan->tfraTail->next;
+				} else {
+					plan->tfraHead = node;
+				}
+				plan->tfraTail = node;
+				node = NULL;
+			}
+			if (ret == FF4_OK) {
+				ret = ff4_plan_mfro(sess, opts, plan, &plan->mfroSize);
+				if (ret == FF4_OK) {
+					ret = ff4_write_mfra_payload(sess, scratch, opts, NULL, 0, plan,
+								     &payloadSize, NULL);
+					if (ret == FF4_OK) {
+						ret = ff4_calc_box_size(sess, opts, payloadSize,
+									&plan->boxSize);
+						if (ret == FF4_OK) {
+							ff4_memcpy(sess, outPlan, sizeof(*outPlan), plan,
+								   sizeof(*plan));
+							plan->tfraHead = NULL;
+							plan->tfraTail = NULL;
+						}
+					}
+				}
+			}
+		} else {
 			ret = FF4_ERR_NO_MEM;
-			break;
 		}
-		ret = ff4_plan_tfra(sess, scratch, opts, moov, track, node);
-		if (ret != FF4_OK) {
-			ff4_pool_free(sess, node);
-			node = NULL;
-			break;
-		}
-		if (plan->tfraHead != NULL)
-			plan->tfraTail->next = node;
-		else
-			plan->tfraHead = node;
-		plan->tfraTail = node;
-		node = NULL;
 	}
 
-	if (ret == FF4_OK)
-		ret = ff4_plan_mfro(sess, opts, plan, &plan->mfroSize);
-	if (ret == FF4_OK)
-		ret = ff4_write_mfra_payload(sess, scratch, opts, NULL, 0, plan, &payloadSize, NULL);
-	if (ret == FF4_OK)
-		ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
-	if (ret == FF4_OK) {
-		ff4_memcpy(sess, outPlan, sizeof(*outPlan), plan, sizeof(*plan));
-		plan->tfraHead = NULL;
-		plan->tfraTail = NULL;
-	}
-
+	ff4_pool_free(sess, node);
 	ff4_free_mfra_plan(sess, plan);
 	return ret;
 }

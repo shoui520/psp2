@@ -1677,7 +1677,7 @@ int32_t ff4_write_od_sample_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 				    const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten);
 int32_t ff4_plan_od_sample(Ff4SessionImpl *sess, Ff4MetaDataList *meta, void *outPlanPtr);
 int32_t ff4_shift_chunk_offsets(Ff4SessionImpl *sess, int32_t useFragMode, uint32_t trackIdx,
-				uint32_t fragIdx, uint32_t chunkIdx1, int64_t delta,
+				uint32_t fragIdx, uint32_t chunkNumber, int64_t delta,
 				Ff4TrackModel *trackListHead);
 int32_t ff4_get_track_duration_in_timescale(uint32_t movieTimescale, const Ff4TrackModel *track,
 					    uint64_t *outDur);

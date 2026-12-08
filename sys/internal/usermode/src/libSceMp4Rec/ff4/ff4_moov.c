@@ -28,26 +28,31 @@ typedef struct Ff4MvhdPlanLocal {
 int32_t ff4_init_iods(Ff4SessionImpl *sess, Ff4MovieModel *moov, const uint8_t *profileBytes,
 		      uint32_t esId)
 {
-	Ff4IodsModel *iods;
+	Ff4IodsModel *iods = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || moov == NULL || profileBytes == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (moov->iods != NULL)
-		return FF4_ERR_INTERNAL;
-
-	iods = (Ff4IodsModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*iods));
-	if (iods == NULL)
-		return FF4_ERR_NO_MEM;
-
-	iods->objectDescrId = 1022u;
-	iods->includeInline = 0xFEu;
-	iods->odProfile = 0xFFu;
-	iods->sceneProfile = profileBytes[12];
-	iods->audioProfile = profileBytes[13];
-	iods->visualProfile = 0xFFu;
-	iods->esId = esId;
-	moov->iods = iods;
-	return FF4_OK;
+	if (sess == NULL || moov == NULL || profileBytes == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (moov->iods != NULL) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		iods = (Ff4IodsModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*iods));
+		if (iods != NULL) {
+			iods->objectDescrId = 1022u;
+			iods->includeInline = 0xFEu;
+			iods->odProfile = 0xFFu;
+			iods->sceneProfile = profileBytes[12];
+			iods->audioProfile = profileBytes[13];
+			iods->visualProfile = 0xFFu;
+			iods->esId = esId;
+			moov->iods = iods;
+			iods = NULL;
+		} else {
+			ret = FF4_ERR_NO_MEM;
+		}
+	}
+	ff4_pool_free(sess, iods);
+	return ret;
 }
 
 int32_t ff4_set_mvhd_params(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MovieModel *moov,
@@ -710,12 +715,12 @@ int32_t ff4_plan_mehd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 	ff4_memset(sess, &tmp, 0, sizeof(tmp));
 	for (track = moov->trackHead; track != NULL; track = track->next) {
 		if (track->fragTail != NULL) {
-			uint64_t d1 = track->fragTail->baseDecodeTime;
-			uint64_t d2 = track->fragTail->totalDuration;
+			uint64_t baseTime = track->fragTail->baseDecodeTime;
+			uint64_t duration = track->fragTail->totalDuration;
 			uint64_t scaled = 0;
-			if (~d1 < d2)
+			if (~baseTime < duration)
 				return FF4_ERR_OVERFLOW;
-			ret = ff4_rescale_u64(d1 + d2, track->mdhdTimescale, moov->timescale,
+			ret = ff4_rescale_u64(baseTime + duration, track->mdhdTimescale, moov->timescale,
 					      &scaled);
 			if (ret != FF4_OK)
 				return ret;
@@ -757,8 +762,10 @@ int32_t ff4_free_mvex_plan(Ff4SessionImpl *sess, void *plan)
 	if (sess == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (mp != NULL) {
-		Ff4TrexPlan *cur = mp->trexHead;
-		ff4_pool_free(sess, mp->mehd);
+		Ff4TrexPlan *cur;
+		if (mp->mehd != NULL)
+			ff4_pool_free(sess, mp->mehd);
+		cur = mp->trexHead;
 		while (cur != NULL) {
 			Ff4TrexPlan *next = cur->next;
 			ff4_pool_free(sess, cur);
@@ -940,54 +947,56 @@ int32_t ff4_plan_mvex(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || moov == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	plan = (Ff4MvexPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*plan));
-	if (plan == NULL)
-		return FF4_ERR_NO_MEM;
-
-	if (opts->mehdMode != 0) {
-		mehd = (Ff4MehdPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mehd));
-		if (mehd == NULL) {
+	if (sess == NULL || opts == NULL || moov == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		plan = (Ff4MvexPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*plan));
+		if (plan == NULL) {
 			ret = FF4_ERR_NO_MEM;
 		} else {
-			ret = ff4_plan_mehd(sess, opts, moov, mehd);
+			if (opts->mehdMode != 0) {
+				mehd = (Ff4MehdPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mehd));
+				if (mehd == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_mehd(sess, opts, moov, mehd);
+					if (ret == FF4_OK) {
+						plan->mehd = mehd;
+						mehd = NULL;
+					}
+				}
+			}
+
 			if (ret == FF4_OK) {
-				plan->mehd = mehd;
-				mehd = NULL;
+				for (track = moov->trackHead; track != NULL; track = track->next) {
+					trex = (Ff4TrexPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trex));
+					if (trex == NULL) {
+						ret = FF4_ERR_NO_MEM;
+						break;
+					}
+					ret = ff4_plan_trex(sess, track, trex);
+					if (ret != FF4_OK)
+						break;
+					if (plan->trexHead != NULL)
+						plan->trexTail->next = trex;
+					else
+						plan->trexHead = trex;
+					plan->trexTail = trex;
+					trex = NULL;
+				}
+			}
+
+			if (ret == FF4_OK)
+				ret = ff4_write_mvex_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+			if (ret == FF4_OK) {
+				ff4_memcpy(sess, outPlan, sizeof(*outPlan), plan, sizeof(*plan));
+				plan->mehd = NULL;
+				plan->trexHead = NULL;
+				plan->trexTail = NULL;
 			}
 		}
-	}
-
-	if (ret == FF4_OK) {
-		for (track = moov->trackHead; track != NULL; track = track->next) {
-			trex = (Ff4TrexPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trex));
-			if (trex == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
-			}
-			ret = ff4_plan_trex(sess, track, trex);
-			if (ret != FF4_OK)
-				break;
-			if (plan->trexHead != NULL)
-				plan->trexTail->next = trex;
-			else
-				plan->trexHead = trex;
-			plan->trexTail = trex;
-			trex = NULL;
-		}
-	}
-
-	if (ret == FF4_OK)
-		ret = ff4_write_mvex_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
-	if (ret == FF4_OK)
-		ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
-	if (ret == FF4_OK) {
-		ff4_memcpy(sess, outPlan, sizeof(*outPlan), plan, sizeof(*plan));
-		plan->mehd = NULL;
-		plan->trexHead = NULL;
-		plan->trexTail = NULL;
 	}
 
 	ff4_pool_free(sess, mehd);

@@ -1080,39 +1080,42 @@ int32_t ff4_append_fragment_node(Ff4SessionImpl *sess, void *trexAndFrags)
 {
 	Ff4TrackFragTable *ft = (Ff4TrackFragTable *)trexAndFrags;
 	Ff4SampleTableModel *node = NULL;
+	Ff4SampleTableModel *tail;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || ft == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL || ft == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		node = (Ff4SampleTableModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+		if (node != NULL) {
+			node->minPresTime = 0x7FFFFFFFFFFFFFFFULL;
+			node->sttsBlockCap = 1000u;
+			node->cttsBlockCap = 1000u;
+			node->stscBlockCap = 1000u;
+			node->stszBlockCap = 1000u;
+			node->stcoBlockCap = 1000u;
+			node->stssBlockCap = 1000u;
 
-	node = (Ff4SampleTableModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	node->minPresTime = 0x7FFFFFFFFFFFFFFFULL;
-	node->sttsBlockCap = 1000u;
-	node->cttsBlockCap = 1000u;
-	node->stscBlockCap = 1000u;
-	node->stszBlockCap = 1000u;
-	node->stcoBlockCap = 1000u;
-	node->stssBlockCap = 1000u;
-
-	if (ft->fragHead == NULL) {
-		ft->fragHead = node;
-		ft->tfraBlockCap = 1000u;
-	}
-	if (ft->fragTail != NULL) {
-		if (~ft->fragTail->baseDecodeTime < ft->fragTail->totalDuration) {
-			ret = FF4_ERR_OVERFLOW;
+			tail = ft->fragTail;
+			if (ft->fragHead == NULL) {
+				ft->fragHead = node;
+				ft->tfraBlockCap = 1000u;
+			}
+			if (tail != NULL) {
+				if (~tail->baseDecodeTime < tail->totalDuration) {
+					ret = FF4_ERR_OVERFLOW;
+				} else {
+					tail->next = node;
+					node->baseDecodeTime = tail->baseDecodeTime + tail->totalDuration;
+				}
+			}
+			if (ret == FF4_OK) {
+				ft->fragTail = node;
+				node = NULL;
+			}
 		} else {
-			ft->fragTail->next = node;
-			node->baseDecodeTime = ft->fragTail->baseDecodeTime +
-					       ft->fragTail->totalDuration;
+			ret = FF4_ERR_NO_MEM;
 		}
-	}
-	if (ret == FF4_OK) {
-		ft->fragTail = node;
-		node = NULL;
 	}
 	ff4_pool_free(sess, node);
 	return ret;
@@ -1150,7 +1153,7 @@ int32_t ff4_add_signed_offset(uint64_t base, int64_t delta, uint64_t *outVal)
 }
 
 int32_t ff4_shift_chunk_offsets(Ff4SessionImpl *sess, int32_t useFragMode, uint32_t trackIdx,
-				uint32_t fragIdx, uint32_t chunkIdx1, int64_t delta,
+				uint32_t fragIdx, uint32_t chunkNumber, int64_t delta,
 				Ff4TrackModel *trackListHead)
 {
 	Ff4TrackModel *track = trackListHead;
@@ -1181,9 +1184,9 @@ int32_t ff4_shift_chunk_offsets(Ff4SessionImpl *sess, int32_t useFragMode, uint3
 
 		while (frag != NULL) {
 			Ff4StblRunBlock *blk = frag->stcoHead;
-			if (chunkIdx1 != 0) {
+			if (chunkNumber != 0) {
 				uint32_t passed = 0;
-				while (blk != NULL && chunkIdx1 > passed + blk->count) {
+				while (blk != NULL && chunkNumber > passed + blk->count) {
 					passed += blk->count;
 					blk = blk->next;
 				}
@@ -1193,7 +1196,7 @@ int32_t ff4_shift_chunk_offsets(Ff4SessionImpl *sess, int32_t useFragMode, uint3
 					if (offs == NULL)
 						return FF4_ERR_INTERNAL;
 					for (i = 0; i < blk->count; i++) {
-						if (passed + i + 1u == chunkIdx1) {
+						if (passed + i + 1u == chunkNumber) {
 							uint64_t updated = 0;
 							ret = ff4_add_signed_offset(offs[i], delta,
 										    &updated);
