@@ -219,7 +219,7 @@ int32_t ff4_stsz_cursor_next(int32_t advance, Ff4StszCursor *cur, uint32_t *outS
 	return FF4_OK;
 }
 
-int32_t ff4_stss_cursor_read(int32_t advance, Ff4StssCursor *cur, uint32_t *outSample)
+__attribute__((noinline)) int32_t ff4_stss_cursor_read(int32_t advance, Ff4StssCursor *cur, uint32_t *outSample)
 {
 	uint32_t val = 0;
 
@@ -559,7 +559,7 @@ int32_t ff4_free_moof_plan(Ff4SessionImpl *sess, Ff4MoofPlan *plan)
 	return FF4_OK;
 }
 
-int32_t ff4_get_fragment_count(const Ff4MovieModel *moov, uint32_t *outCount)
+__attribute__((noinline)) int32_t ff4_get_fragment_count(const Ff4MovieModel *moov, uint32_t *outCount)
 {
 	const Ff4TrackModel *track;
 	uint32_t maxFrags = 0;

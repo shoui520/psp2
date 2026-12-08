@@ -1488,7 +1488,7 @@ int32_t ff4_write_usmt_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 	return ret;
 }
 
-int32_t ff4_plan_mtct(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_mtct(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      Ff4NodeTriple *const *headTail, void *outMtctPlan)
 {
 	Ff4MtctPlan *plan = (Ff4MtctPlan *)outMtctPlan;

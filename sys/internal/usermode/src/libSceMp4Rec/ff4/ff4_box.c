@@ -1103,7 +1103,7 @@ int32_t ff4_find_track_by_id(Ff4TrackModel *head, uint32_t trackId,
 	return FF4_OK;
 }
 
-int32_t ff4_get_track_at(Ff4TrackModel *head, uint32_t index1, Ff4TrackModel **outTrack)
+__attribute__((noinline)) int32_t ff4_get_track_at(Ff4TrackModel *head, uint32_t index1, Ff4TrackModel **outTrack)
 {
 	Ff4TrackModel *cur = head;
 	uint32_t idx = 0;

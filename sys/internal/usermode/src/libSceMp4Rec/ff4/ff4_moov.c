@@ -510,7 +510,7 @@ int32_t ff4_plan_iods(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4
 	return ret;
 }
 
-int32_t ff4_calc_next_track_id(Ff4SessionImpl *sess, const Ff4TrackModel *head, uint32_t *outNextId)
+__attribute__((noinline)) int32_t ff4_calc_next_track_id(Ff4SessionImpl *sess, const Ff4TrackModel *head, uint32_t *outNextId)
 {
 	uint32_t maxId = 0;
 	uint32_t nextId;

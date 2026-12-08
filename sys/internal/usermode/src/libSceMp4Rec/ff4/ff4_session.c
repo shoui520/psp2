@@ -457,7 +457,7 @@ void *ff4_calloc(Ff4SessionImpl *sess, uint64_t size)
 	return ptr;
 }
 
-void ff4_free(Ff4SessionImpl *sess, void *ptr)
+__attribute__((noinline)) void ff4_free(Ff4SessionImpl *sess, void *ptr)
 {
 	sess->cb.memFree(sess->cb.allocUser, ptr);
 }

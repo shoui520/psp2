@@ -706,7 +706,7 @@ int32_t ff4_write_elst_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	return FF4_OK;
 }
 
-int32_t ff4_write_elst_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
+__attribute__((noinline)) int32_t ff4_write_elst_box(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *fileCtx,
 			   uint64_t pos, const void *planPtr,
 			   uint64_t *outWritten, uint64_t *accumWritten)
 {
