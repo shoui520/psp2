@@ -25,7 +25,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER gcc48 SOURCES
 	port.c
 	resolver.c
 	../../../kernel/src/sysmem/sha1_transform.S
-	../../../../sdk/target/src/sfmt19937/sfmt19937.c
+	../../../../sdk/target/src/sfmt19937/sfmt19937.S
 	../../../../../toolchains/libgcc/uldivmod64.c
 	../../../../../toolchains/libgcc/udiv64.c
 )
