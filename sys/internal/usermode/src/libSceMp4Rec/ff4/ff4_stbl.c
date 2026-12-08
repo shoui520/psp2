@@ -17,7 +17,10 @@
 
 typedef struct Ff4OdItemPlan {
 	uint64_t boxSize;
-	uint32_t value;
+	union {
+		uint32_t esIdInc; /* ES_ID_Inc: track ID */
+		uint8_t esIdRef;  /* ES_ID_Ref: reference index */
+	} value;
 	struct Ff4OdItemPlan *next;
 } Ff4OdItemPlan;
 
@@ -146,7 +149,8 @@ __attribute__((noinline)) int32_t ff4_write_od_es_id_ref_payload(Ff4SessionImpl 
 				       const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	const Ff4OdItemPlan *plan = (const Ff4OdItemPlan *)planPtr;
-	uint8_t val = 0;
+	uint8_t buf[1];
+	uint8_t *p;
 	uint64_t total = 0;
 	int32_t ret;
 
@@ -155,9 +159,11 @@ __attribute__((noinline)) int32_t ff4_write_od_es_id_ref_payload(Ff4SessionImpl 
 
 	ret = ff4_box_seek(sess, fileCtx, pos, 0);
 	if (ret == FF4_OK) {
-		ff4_memset(sess, &val, 0, sizeof(val));
-		val = (uint8_t)plan->value;
-		ret = ff4_box_write(sess, fileCtx, &val, 1u, NULL, &total);
+		ff4_memset(sess, buf, 0, sizeof(buf));
+		p = buf;
+		*p = plan->value.esIdRef;
+		p++;
+		ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 		if (ret == FF4_OK) {
 			if (outWritten != NULL)
 				*outWritten = total;
@@ -207,7 +213,7 @@ int32_t ff4_write_od_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint
 	if (ret == FF4_OK) {
 		ff4_memset(sess, buf, 0, sizeof(buf));
 		p = buf;
-		ff4_put_be16(p, (uint16_t)plan->value);
+		ff4_put_be16(p, (uint16_t)plan->value.esIdInc);
 		p += 2;
 		ret = ff4_box_write(sess, fileCtx, buf, (int32_t)(p - buf), NULL, &total);
 		if (ret == FF4_OK) {
@@ -431,7 +437,7 @@ int32_t ff4_plan_od_es_id_ref(Ff4SessionImpl *sess, const uint8_t *valPtr, void 
 
 	if (sess == NULL || valPtr == NULL || plan == NULL)
 		return FF4_ERR_INVALID_ARG;
-	plan->value = *valPtr;
+	plan->value.esIdRef = *valPtr;
 	return ff4_write_od_es_id_ref_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
 }
 
@@ -441,7 +447,7 @@ int32_t ff4_plan_od_es_id_inc(Ff4SessionImpl *sess, const uint32_t *valPtr, void
 
 	if (sess == NULL || valPtr == NULL || plan == NULL)
 		return FF4_ERR_INVALID_ARG;
-	plan->value = *valPtr;
+	plan->value.esIdInc = *valPtr;
 	return ff4_write_od_es_id_inc_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
 }
 
@@ -570,7 +576,7 @@ int32_t ff4_count_run_block_entries(const Ff4StblRunBlock *head, uint32_t *outCo
 	return FF4_OK;
 }
 
-int32_t ff4_count_stco_entries(const Ff4StblRunBlock *head, uint32_t *outCount)
+__attribute__((noinline)) int32_t ff4_count_stco_entries(const Ff4StblRunBlock *head, uint32_t *outCount)
 {
 	const Ff4StblRunBlock *cur = head;
 	uint32_t total = 0;
@@ -583,7 +589,7 @@ int32_t ff4_count_stco_entries(const Ff4StblRunBlock *head, uint32_t *outCount)
 	return FF4_OK;
 }
 
-int32_t ff4_count_stss_entries(const Ff4StblRunBlock *head, uint32_t *outCount)
+__attribute__((noinline)) int32_t ff4_count_stss_entries(const Ff4StblRunBlock *head, uint32_t *outCount)
 {
 	const Ff4StblRunBlock *cur = head;
 	uint32_t total = 0;
@@ -1415,11 +1421,12 @@ int32_t ff4_write_stss_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4SttsPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
+	uint64_t total = 0;
 	uint8_t hdr[8];
+	uint8_t *cur;
 	uint32_t count = 0;
 	const Ff4StblRunBlock *blk;
 	uint8_t *tmpBuf = NULL;
-	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL) {
@@ -1427,25 +1434,31 @@ int32_t ff4_write_stss_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	} else if (plan != NULL) {
 		ret = ff4_box_seek(sess, fileCtx, pos, 0);
 		if (ret == FF4_OK)
-			ret = ff4_count_run_block_entries(plan->head, &count);
+			ret = ff4_count_stss_entries(plan->head, &count);
 		if (ret == FF4_OK) {
 			ff4_memset(sess, hdr, 0, sizeof(hdr));
-			ff4_put_be32(hdr + 4, count);
-			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+			cur = hdr + 4;
+			ff4_put_be32(cur, count);
+			cur += 4;
+			ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(cur - hdr), NULL, &total);
 		}
 		if (ret == FF4_OK) {
-			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-				uint64_t bytes = 4ULL * (uint64_t)blk->count;
-				const uint32_t *src = (const uint32_t *)blk->entries;
+			for (blk = plan->head; blk != NULL; blk = blk->next) {
+				uint64_t bytes;
+				const uint32_t *src;
 				uint8_t *p;
 				uint32_t i;
 
+				if (blk->count == 0)
+					break;
+				bytes = 4ULL * (uint64_t)blk->count;
 				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
 				if (tmpBuf == NULL) {
 					ret = FF4_ERR_NO_MEM;
 					break;
 				}
 				p = tmpBuf;
+				src = (const uint32_t *)blk->entries;
 				for (i = 0; i < blk->count; i++) {
 					ff4_put_be32(p, src[i]);
 					p += 4;
@@ -1498,12 +1511,13 @@ int32_t ff4_write_stco_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4StcoPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
+	uint64_t total = 0;
 	uint8_t hdr[8];
+	uint8_t *cur;
 	uint32_t count = 0;
 	uint32_t elemSize = 4u;
 	const Ff4StblRunBlock *blk;
 	uint8_t *tmpBuf = NULL;
-	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL || plan == NULL) {
@@ -1514,24 +1528,30 @@ int32_t ff4_write_stco_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			ret = ff4_count_stco_entries(plan->head, &count);
 		if (ret == FF4_OK) {
 			ff4_memset(sess, hdr, 0, sizeof(hdr));
-			ff4_put_be32(hdr + 4, count);
-			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+			cur = hdr + 4;
+			ff4_put_be32(cur, count);
+			cur += 4;
+			ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(cur - hdr), NULL, &total);
 		}
 		if (ret == FF4_OK) {
 			if (plan->fourcc == FF4_BOX_CO64)
 				elemSize = 8u;
-			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-				uint64_t bytes = (uint64_t)elemSize * (uint64_t)blk->count;
-				const uint64_t *src = (const uint64_t *)blk->entries;
+			for (blk = plan->head; blk != NULL; blk = blk->next) {
+				uint64_t bytes;
+				const uint64_t *src;
 				uint8_t *p;
 				uint32_t i;
 
+				if (blk->count == 0)
+					break;
+				bytes = (uint64_t)elemSize * (uint64_t)blk->count;
 				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
 				if (tmpBuf == NULL) {
 					ret = FF4_ERR_NO_MEM;
 					break;
 				}
 				p = tmpBuf;
+				src = (const uint64_t *)blk->entries;
 				for (i = 0; i < blk->count; i++) {
 					if (plan->fourcc == FF4_BOX_STCO) {
 						ff4_put_be32(p, (uint32_t)src[i]);
@@ -1668,11 +1688,12 @@ int32_t ff4_write_stsc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4SttsPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
+	uint64_t total = 0;
 	uint8_t hdr[8];
+	uint8_t *cur;
 	uint32_t count = 0;
 	const Ff4StblRunBlock *blk;
 	uint8_t *tmpBuf = NULL;
-	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL || plan == NULL) {
@@ -1680,25 +1701,31 @@ int32_t ff4_write_stsc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	} else {
 		ret = ff4_box_seek(sess, fileCtx, pos, 0);
 		if (ret == FF4_OK)
-			ret = ff4_count_run_block_entries(plan->head, &count);
+			ret = ff4_count_stss_entries(plan->head, &count);
 		if (ret == FF4_OK) {
 			ff4_memset(sess, hdr, 0, sizeof(hdr));
-			ff4_put_be32(hdr + 4, count);
-			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+			cur = hdr + 4;
+			ff4_put_be32(cur, count);
+			cur += 4;
+			ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(cur - hdr), NULL, &total);
 		}
 		if (ret == FF4_OK) {
-			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-				uint64_t bytes = 12ULL * (uint64_t)blk->count;
-				const uint32_t *src = (const uint32_t *)blk->entries;
+			for (blk = plan->head; blk != NULL; blk = blk->next) {
+				uint64_t bytes;
+				const uint32_t *src;
 				uint8_t *p;
 				uint32_t i;
 
+				if (blk->count == 0)
+					break;
+				bytes = 12ULL * (uint64_t)blk->count;
 				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
 				if (tmpBuf == NULL) {
 					ret = FF4_ERR_NO_MEM;
 					break;
 				}
 				p = tmpBuf;
+				src = (const uint32_t *)blk->entries;
 				for (i = 0; i < blk->count; i++) {
 					ff4_put_be32(p + 0, src[0]);
 					ff4_put_be32(p + 4, src[1]);
@@ -1753,11 +1780,13 @@ int32_t ff4_write_ctts_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4CttsPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
+	uint64_t total = 0;
 	uint8_t hdr[8];
+	uint8_t *cur;
+	uint32_t versionFlags;
 	uint32_t count = 0;
 	const Ff4StblRunBlock *blk;
 	uint8_t *tmpBuf = NULL;
-	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL) {
@@ -1765,27 +1794,36 @@ int32_t ff4_write_ctts_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	} else {
 		if (plan != NULL) {
 			ret = ff4_box_seek(sess, fileCtx, pos, 0);
-			if (ret == FF4_OK)
-				ret = ff4_count_run_block_entries(plan->head, &count);
 			if (ret == FF4_OK) {
-				ff4_memset(sess, hdr, 0, sizeof(hdr));
-				hdr[0] = plan->version;
-				ff4_put_be32(hdr + 4, count);
-				ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+				versionFlags = (uint32_t)plan->version << 24;
+				ret = ff4_count_stss_entries(plan->head, &count);
 			}
 			if (ret == FF4_OK) {
-				for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-					uint64_t bytes = 8ULL * (uint64_t)blk->count;
-					const uint32_t *src = (const uint32_t *)blk->entries;
+				ff4_memset(sess, hdr, 0, sizeof(hdr));
+				cur = hdr;
+				ff4_put_be32(cur, versionFlags);
+				cur += 4;
+				ff4_put_be32(cur, count);
+				cur += 4;
+				ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(cur - hdr), NULL, &total);
+			}
+			if (ret == FF4_OK) {
+				for (blk = plan->head; blk != NULL; blk = blk->next) {
+					uint64_t bytes;
+					const uint32_t *src;
 					uint8_t *p;
 					uint32_t i;
 
+					if (blk->count == 0)
+						break;
+					bytes = 8ULL * (uint64_t)blk->count;
 					tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
 					if (tmpBuf == NULL) {
 						ret = FF4_ERR_NO_MEM;
 						break;
 					}
 					p = tmpBuf;
+					src = (const uint32_t *)blk->entries;
 					for (i = 0; i < blk->count; i++) {
 						ff4_put_be32(p + 0, src[0]);
 						ff4_put_be32(p + 4, src[1]);
@@ -1841,11 +1879,12 @@ int32_t ff4_write_stts_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 			       const Ff4SttsPlan *plan,
 			       uint64_t *outWritten, uint64_t *accumWritten)
 {
+	uint64_t total = 0;
 	uint8_t hdr[8];
+	uint8_t *cur;
 	uint32_t count = 0;
 	const Ff4StblRunBlock *blk;
 	uint8_t *tmpBuf = NULL;
-	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL || plan == NULL) {
@@ -1853,25 +1892,31 @@ int32_t ff4_write_stts_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	} else {
 		ret = ff4_box_seek(sess, fileCtx, pos, 0);
 		if (ret == FF4_OK)
-			ret = ff4_count_run_block_entries(plan->head, &count);
+			ret = ff4_count_stss_entries(plan->head, &count);
 		if (ret == FF4_OK) {
 			ff4_memset(sess, hdr, 0, sizeof(hdr));
-			ff4_put_be32(hdr + 4, count);
-			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+			cur = hdr + 4;
+			ff4_put_be32(cur, count);
+			cur += 4;
+			ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(cur - hdr), NULL, &total);
 		}
 		if (ret == FF4_OK) {
-			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-				uint64_t bytes = 8ULL * (uint64_t)blk->count;
-				const uint32_t *src = (const uint32_t *)blk->entries;
+			for (blk = plan->head; blk != NULL; blk = blk->next) {
+				uint64_t bytes;
+				const uint32_t *src;
 				uint8_t *p;
 				uint32_t i;
 
+				if (blk->count == 0)
+					break;
+				bytes = 8ULL * (uint64_t)blk->count;
 				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
 				if (tmpBuf == NULL) {
 					ret = FF4_ERR_NO_MEM;
 					break;
 				}
 				p = tmpBuf;
+				src = (const uint32_t *)blk->entries;
 				for (i = 0; i < blk->count; i++) {
 					ff4_put_be32(p + 0, src[0]);
 					ff4_put_be32(p + 4, src[1]);
@@ -2475,7 +2520,7 @@ int32_t ff4_read_stts_entries(Ff4SessionImpl *sess, Ff4BufStream *stream, uint32
 			return ret;
 		if (nread != 8u)
 			return FF4_ERR_IO;
-		total += 8u;
+		total += nread;
 		count = ((uint32_t)buf[0] << 24) | ((uint32_t)buf[1] << 16) |
 			((uint32_t)buf[2] << 8) | (uint32_t)buf[3];
 		delta = ((uint32_t)buf[4] << 24) | ((uint32_t)buf[5] << 16) |
@@ -2556,7 +2601,7 @@ int32_t ff4_read_ctts_entries(Ff4SessionImpl *sess, Ff4BufStream *stream, uint32
 			return ret;
 		if (nread != 8u)
 			return FF4_ERR_IO;
-		total += 8u;
+		total += nread;
 		count = ((uint32_t)buf[0] << 24) | ((uint32_t)buf[1] << 16) |
 			((uint32_t)buf[2] << 8) | (uint32_t)buf[3];
 		offset = ((uint32_t)buf[4] << 24) | ((uint32_t)buf[5] << 16) |
@@ -2972,7 +3017,7 @@ int32_t ff4_read_stss_entries(Ff4SessionImpl *sess, Ff4BufStream *stream, uint32
 			return ret;
 		if (nread != 4u)
 			return FF4_ERR_IO;
-		total += 4u;
+		total += nread;
 		sampleNum = ((uint32_t)buf[0] << 24) | ((uint32_t)buf[1] << 16) |
 			    ((uint32_t)buf[2] << 8) | (uint32_t)buf[3];
 		ret = ff4_stss_push_entry(sess, sampleNum, &frag->hasSyncSample);
