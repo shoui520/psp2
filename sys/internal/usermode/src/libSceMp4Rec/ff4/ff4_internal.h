@@ -1751,7 +1751,21 @@ typedef struct Ff4StsdSetParamInput {
 
 int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, uint32_t mask,
 				  const void *paramsPtr);
-int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr);
+typedef struct Ff4RawEsdsIn {
+	const uint8_t *data;
+	uint32_t size;
+} Ff4RawEsdsIn;
+
+/* esds input: kind 0 carries the caller's decoder config, kind 1 a raw descriptor. */
+typedef struct Ff4EsdsSetInput {
+	uint32_t kind;
+	union {
+		Ff4EsdsParam structured;
+		Ff4RawEsdsIn raw;
+	} u;
+} Ff4EsdsSetInput;
+
+int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const Ff4EsdsSetInput *in);
 int32_t ff4_set_stsd_avcc_hdr(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const Ff4AvcConfigParam *hdr);
 typedef struct Ff4TextInitInput {
 	uint32_t kind;

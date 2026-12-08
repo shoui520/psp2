@@ -26,11 +26,6 @@ typedef struct Ff4TrefParamIn {
 	uint32_t targetTrackId;
 } Ff4TrefParamIn;
 
-typedef struct Ff4RawEsdsIn {
-	const uint8_t *data;
-	uint32_t size;
-} Ff4RawEsdsIn;
-
 typedef struct Ff4SinfIn {
 	const uint8_t *data;
 	uint32_t size;
@@ -1572,15 +1567,17 @@ int32_t Ff4SetAudioEsds(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t d
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
-	Ff4EsdsModel in;
+	Ff4EsdsSetInput in;
 	int32_t ret;
 
 	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->streamType & ~0x3Fu) != 0 || (param->upStream & ~1u) != 0 ||
+	    (param->bufferSizeDb & 0xFF000000u) != 0 ||
+	    (param->decSpecificSize != 0 && param->decSpecific == NULL))
+		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	if (param->decoderSpecificInfo == NULL && param->decoderSpecificInfoSize != 0)
-		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_get_track_at(writer->models.moov->trackHead, trackHandle, &track);
 	if (ret != FF4_OK)
@@ -1598,12 +1595,7 @@ int32_t Ff4SetAudioEsds(Ff4Writer writerHandle, uint32_t trackHandle, uint32_t d
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
 	in.kind = 0u;
-	in.esId = param->objectType;
-	in.streamType = param->bufferSizeDb;
-	in.bufferSizeDb = param->maxBitrate;
-	in.maxBitrate = param->avgBitrate;
-	in.decSpecific = (uint8_t *)param->decoderSpecificInfo;
-	in.decSpecificSize = param->decoderSpecificInfoSize;
+	ff4_memcpy(writer->sess, &in.u.structured, sizeof(*param), param, sizeof(*param));
 	return ff4_set_stsd_esds(writer->sess, stsd, &in);
 }
 
@@ -1612,11 +1604,12 @@ int32_t ff4_set_track_raw_esds(Ff4WriterImpl *writer, uint32_t trackHandle, uint
 {
 	Ff4TrackModel *track = NULL;
 	Ff4StsdEntry *stsd = NULL;
-	Ff4EsdsModel in;
+	Ff4EsdsSetInput in;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL ||
-	    param->data == NULL || param->size == 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL)
+		return FF4_ERR_INVALID_ARG;
+	if (param->size != 0 && param->data == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -1637,8 +1630,7 @@ int32_t ff4_set_track_raw_esds(Ff4WriterImpl *writer, uint32_t trackHandle, uint
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
 	in.kind = 1u;
-	in.rawData = (uint8_t *)param->data;
-	in.decSpecificSize = param->size;
+	ff4_memcpy(writer->sess, &in.u.raw, sizeof(*param), param, sizeof(*param));
 	return ff4_set_stsd_esds(writer->sess, stsd, &in);
 }
 
@@ -1861,8 +1853,7 @@ int32_t ff4_add_track_sinf(Ff4WriterImpl *writer, uint32_t trackHandle, uint32_t
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL ||
-	    param->data == NULL || param->size == 0)
+	if (writer == NULL || trackHandle == 0 || descIndex == 0 || param == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -2274,15 +2265,17 @@ int32_t ff4_set_mtsm_esds(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t d
 {
 	Ff4MtsmEntry *mtsm = NULL;
 	Ff4StsdEntry *stsd = NULL;
-	Ff4EsdsModel in;
+	Ff4EsdsSetInput in;
 	int32_t ret;
 
 	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL)
 		return FF4_ERR_INVALID_ARG;
+	if ((param->streamType & ~0x3Fu) != 0 || (param->upStream & ~1u) != 0 ||
+	    (param->bufferSizeDb & 0xFF000000u) != 0 ||
+	    (param->decSpecificSize != 0 && param->decSpecific == NULL))
+		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	if (param->decoderSpecificInfo == NULL && param->decoderSpecificInfoSize != 0)
-		return FF4_ERR_INVALID_ARG;
 
 	ret = ff4_get_mtsm_at(writer->models.moov->mtsmHead, mtsmHandle, &mtsm);
 	if (ret != FF4_OK)
@@ -2300,12 +2293,7 @@ int32_t ff4_set_mtsm_esds(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t d
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
 	in.kind = 0u;
-	in.esId = param->objectType;
-	in.streamType = param->bufferSizeDb;
-	in.bufferSizeDb = param->maxBitrate;
-	in.maxBitrate = param->avgBitrate;
-	in.decSpecific = (uint8_t *)param->decoderSpecificInfo;
-	in.decSpecificSize = param->decoderSpecificInfoSize;
+	ff4_memcpy(writer->sess, &in.u.structured, sizeof(*param), param, sizeof(*param));
 	return ff4_set_stsd_esds(writer->sess, stsd, &in);
 }
 
@@ -2314,11 +2302,12 @@ int32_t ff4_set_mtsm_raw_esds(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32
 {
 	Ff4MtsmEntry *mtsm = NULL;
 	Ff4StsdEntry *stsd = NULL;
-	Ff4EsdsModel in;
+	Ff4EsdsSetInput in;
 	int32_t ret;
 
-	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL ||
-	    param->data == NULL || param->size == 0)
+	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL)
+		return FF4_ERR_INVALID_ARG;
+	if (param->size != 0 && param->data == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;
@@ -2339,8 +2328,7 @@ int32_t ff4_set_mtsm_raw_esds(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32
 
 	ff4_memset(writer->sess, &in, 0, sizeof(in));
 	in.kind = 1u;
-	in.rawData = (uint8_t *)param->data;
-	in.decSpecificSize = param->size;
+	ff4_memcpy(writer->sess, &in.u.raw, sizeof(*param), param, sizeof(*param));
 	return ff4_set_stsd_esds(writer->sess, stsd, &in);
 }
 
@@ -2351,8 +2339,7 @@ int32_t ff4_add_mtsm_sinf(Ff4WriterImpl *writer, uint32_t mtsmHandle, uint32_t d
 	Ff4StsdEntry *stsd = NULL;
 	int32_t ret;
 
-	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL ||
-	    param->data == NULL || param->size == 0)
+	if (writer == NULL || mtsmHandle == 0 || descIndex == 0 || param == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (writer->models.moov == NULL)
 		return FF4_ERR_INVALID_STATE;

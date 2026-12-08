@@ -673,53 +673,25 @@ int32_t ff4_set_stsd_entry_params(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, 
 
 /* ---- Codec config helpers (esds, avcC, 3STP) ---- */
 
-typedef struct Ff4EsdsDecConfigInput {
-	uint8_t objTypeInd;
-	uint8_t streamType;
-	uint8_t upStream;
-	uint8_t pad;
-	uint32_t bufferSizeDb;
-	uint32_t maxBitrate;
-	uint32_t avgBitrate;
-	const uint8_t *decSpecific;
-	uint32_t decSpecificSize;
-} Ff4EsdsDecConfigInput;
-
-typedef struct Ff4EsdsSetInput {
-	uint32_t kind;
-	union {
-		Ff4EsdsDecConfigInput structured;
-		struct {
-			const uint8_t *data;
-			uint32_t size;
-		} raw;
-	} u;
-} Ff4EsdsSetInput;
-
 int32_t ff4_copy_esds_dec_config(Ff4SessionImpl *sess, void *dstPtr, const void *srcPtr)
 {
 	Ff4EsdsDecConfigData *dst = (Ff4EsdsDecConfigData *)dstPtr;
-	const Ff4EsdsDecConfigInput *src = (const Ff4EsdsDecConfigInput *)srcPtr;
+	const Ff4EsdsParam *src = (const Ff4EsdsParam *)srcPtr;
 
 	if (sess == NULL || dst == NULL || src == NULL)
 		return FF4_ERR_INVALID_ARG;
-	{
-		const uint8_t *decSpecific = src->decSpecific;
-		uint32_t decSpecificSize = src->decSpecificSize;
-		dst->objTypeInd = src->objTypeInd;
-		dst->streamType = src->streamType;
-		dst->upStream = src->upStream;
-		dst->bufferSizeDb = src->bufferSizeDb;
-		dst->maxBitrate = src->maxBitrate;
-		dst->avgBitrate = src->avgBitrate;
-		return ff4_copy_data_buf(sess, 0, &dst->decSpecific, decSpecific, decSpecificSize);
-	}
+	dst->objTypeInd = src->objTypeInd;
+	dst->streamType = src->streamType;
+	dst->upStream = src->upStream;
+	dst->bufferSizeDb = src->bufferSizeDb;
+	dst->maxBitrate = src->maxBitrate;
+	dst->avgBitrate = src->avgBitrate;
+	return ff4_copy_data_buf(sess, 0, &dst->decSpecific, src->decSpecific, src->decSpecificSize);
 }
 
-int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const void *esdsInputPtr)
+int32_t ff4_set_stsd_esds(Ff4SessionImpl *sess, Ff4StsdEntry *entryPtr, const Ff4EsdsSetInput *in)
 {
 	Ff4StsdEntryFull *entry = (Ff4StsdEntryFull *)entryPtr;
-	const Ff4EsdsSetInput *in = (const Ff4EsdsSetInput *)esdsInputPtr;
 	Ff4EsdsModelFull *esds = NULL;
 	Ff4EsdsModelFull *prev = NULL;
 	int32_t ret = FF4_OK;

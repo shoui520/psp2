@@ -127,12 +127,15 @@ typedef struct Ff4AudioSampleDescParam {
 } Ff4AudioSampleDescParam;
 
 typedef struct Ff4EsdsParam {
-	uint32_t objectType;
+	uint8_t objTypeInd;
+	uint8_t streamType;
+	uint8_t upStream;
+	uint8_t pad;
 	uint32_t bufferSizeDb;
 	uint32_t maxBitrate;
 	uint32_t avgBitrate;
-	const void *decoderSpecificInfo;
-	uint32_t decoderSpecificInfoSize;
+	const uint8_t *decSpecific;
+	uint32_t decSpecificSize;
 } Ff4EsdsParam;
 
 typedef struct Ff4AvcConfigParam {

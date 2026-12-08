@@ -759,12 +759,15 @@ int32_t Mp4Muxer::Init(const AvrecConfig *cfg, const char *filePath, MemAllocato
 		return MapFf4Error(ff4Res);
 
 	Ff4EsdsParam esds;
-	esds.objectType = 1344;
+	esds.objTypeInd = 0x40;
+	esds.streamType = 5;
+	esds.upStream = 0;
+	esds.pad = 0;
 	esds.bufferSizeDb = 1536;
 	esds.maxBitrate = cfg->audioBitrate;
 	esds.avgBitrate = cfg->audioBitrate;
-	esds.decoderSpecificInfo = s_aacDecoderSpecificInfo;
-	esds.decoderSpecificInfoSize = sizeof(s_aacDecoderSpecificInfo);
+	esds.decSpecific = s_aacDecoderSpecificInfo;
+	esds.decSpecificSize = sizeof(s_aacDecoderSpecificInfo);
 	ff4Res = Ff4SetAudioEsds(m_ff4Writer, m_audioTrackId, m_audioSampleDescId, &esds);
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);
