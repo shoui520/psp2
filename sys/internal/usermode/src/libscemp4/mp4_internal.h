@@ -676,7 +676,13 @@ public:
 	void clear();
 	bool isEndOfFile();
 	int parseSidx();
-	Mp4SidxEntry *getSidxEntry(uint32_t index);
+	Mp4SidxEntry *getSidxEntry(uint32_t index)
+	{
+		if (index >= this->sidxEntries.count)
+			return NULL;
+		return &this->sidxEntries.at(index);
+	}
+	float getSidxStartTime(uint32_t index);
 	Mp4SidxEntry *getSidxEntryConst(uint32_t index);
 	int loadMoof(Mp4Atom *moofAtom);
 	int dispatchBox(Mp4Atom *atom, int mode);

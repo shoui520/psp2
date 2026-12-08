@@ -435,11 +435,11 @@ Mp4FragmentManager::~Mp4FragmentManager()
 	sceKernelDeleteLwMutex(&this->trackFragments.mutex);
 }
 
-Mp4SidxEntry *Mp4FragmentManager::getSidxEntry(uint32_t index)
+float Mp4FragmentManager::getSidxStartTime(uint32_t index)
 {
 	if (index >= this->sidxEntries.count)
-		return NULL;
-	return &this->sidxEntries.at(index);
+		return 0.0f;
+	return this->sidxEntries.at(index).startTimeTicks;
 }
 
 Mp4SidxEntry *Mp4FragmentManager::getSidxEntryConst(uint32_t index)
