@@ -657,7 +657,8 @@ int32_t Mp4Muxer::Init(const AvrecConfig *cfg, const char *filePath, MemAllocato
 	vProf.fpsFrac2 = vProf.fpsFrac;
 	vProf.width = (uint16_t)cfg->width;
 	vProf.height = (uint16_t)cfg->height;
-	vProf.aspectRatio = 0x00010001U;
+	vProf.aspectWidth = 1;
+	vProf.aspectHeight = 1;
 	ff4Res = Ff4AddVideoProfile(m_ff4Writer, &vProf);
 	if (ff4Res != 0)
 		return MapFf4Error(ff4Res);

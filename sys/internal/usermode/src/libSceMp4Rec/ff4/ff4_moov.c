@@ -4,21 +4,6 @@
  */
 #include "ff4_internal.h"
 
-typedef struct Ff4MvhdParamInput {
-	uint64_t creationTime;
-	uint64_t modTime;
-	uint32_t timescale;
-	uint32_t padA;
-	uint64_t duration;
-	uint16_t rateHi;
-	uint16_t rateLo;
-	uint8_t volHi;
-	uint8_t volLo;
-	uint16_t padB;
-	int32_t matrix[9];
-	uint32_t nextTrackId;
-} Ff4MvhdParamInput;
-
 typedef struct Ff4MvhdModelLocal {
 	uint32_t mask;
 	uint32_t padB;
@@ -1217,16 +1202,6 @@ int32_t ff4_add_meta_tref(Ff4SessionImpl *sess, Ff4TrefEntry **headTail, const u
 	ff4_free_tref_list(sess, node);
 	return ret;
 }
-
-typedef struct Ff4MetaItemInput {
-	uint32_t padA;
-	uint32_t padB;
-	uint8_t tag;
-	uint8_t padC;
-	uint16_t flags;
-	const void *data;
-	uint32_t size;
-} Ff4MetaItemInput;
 
 int32_t ff4_add_meta_item(Ff4SessionImpl *sess, Ff4MetaDataList *meta, const void *param)
 {

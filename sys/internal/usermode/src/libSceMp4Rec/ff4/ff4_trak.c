@@ -11,26 +11,6 @@
 #define FF4_HDLR_SOUN FF4_FCC('s','o','u','n')
 #define FF4_HDLR_VIDE FF4_FCC('v','i','d','e')
 
-typedef struct Ff4TkhdParamInput {
-	uint32_t flags;
-	uint32_t padA;
-	uint64_t creationTime;
-	uint64_t modTime;
-	uint32_t trackId;
-	uint32_t padB;
-	uint64_t duration;
-	int16_t layer;
-	int16_t altGroup;
-	uint8_t volHi;
-	uint8_t volLo;
-	uint16_t padC;
-	int32_t matrix[9];
-	uint16_t widthHi;
-	uint16_t widthLo;
-	uint16_t heightHi;
-	uint16_t heightLo;
-} Ff4TkhdParamInput;
-
 typedef struct Ff4ElstPlan {
 	uint64_t boxSize;
 	uint8_t version;

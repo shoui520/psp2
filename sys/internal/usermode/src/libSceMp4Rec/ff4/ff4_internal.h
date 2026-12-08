@@ -340,8 +340,7 @@ typedef struct Ff4ProfModel {
 } Ff4ProfModel; /* 12 bytes */
 
 typedef struct Ff4FtypModel {
-	uint32_t majorBrand;      /* +0x00 */
-	uint32_t minorVersion;    /* +0x04 */
+	Ff4FtypParam brand;       /* +0x00 major brand, minor version */
 	Ff4NodeU32 *compatHead;   /* +0x08 */
 	Ff4NodeU32 *compatTail;   /* +0x0C */
 } Ff4FtypModel; /* 16 bytes */
@@ -621,8 +620,55 @@ typedef struct Ff4MovieModel {
 	Ff4MtsmEntry *mtsmHead;   /* +0x74 (116) */
 	Ff4MtsmEntry *mtsmTail;   /* +0x78 (120) */
 	uint32_t fragCount;       /* +0x7C (124) */
-	uint32_t padD;           /* +0x80 (128) */
-} Ff4MovieModel; /* 132 bytes */
+} Ff4MovieModel; /* 128 bytes */
+
+/* the mvhd fields Ff4 callers set, selected by a mask (bit 0x200: nextTrackId) */
+typedef struct Ff4MvhdParamInput {
+	uint64_t creationTime;
+	uint64_t modTime;
+	uint32_t timescale;
+	uint32_t padA;
+	uint64_t duration;
+	uint16_t rateHi;
+	uint16_t rateLo;
+	uint8_t volHi;
+	uint8_t volLo;
+	uint16_t padB;
+	int32_t matrix[9];
+	uint32_t nextTrackId;
+} Ff4MvhdParamInput;
+
+/* the tkhd fields Ff4SetTrackAttribute callers set, selected by a mask (bit 8: trackId) */
+typedef struct Ff4TkhdParamInput {
+	uint32_t flags;
+	uint32_t padA;
+	uint64_t creationTime;
+	uint64_t modTime;
+	uint32_t trackId;
+	uint32_t padB;
+	uint64_t duration;
+	int16_t layer;
+	int16_t altGroup;
+	uint8_t volHi;
+	uint8_t volLo;
+	uint16_t padC;
+	int32_t matrix[9];
+	uint16_t widthHi;
+	uint16_t widthLo;
+	uint16_t heightHi;
+	uint16_t heightLo;
+} Ff4TkhdParamInput;
+
+/* a meta item: the tref type and id, then its tag and payload */
+typedef struct Ff4MetaItemInput {
+	uint32_t padA;
+	uint32_t padB;
+	uint8_t tag;
+	uint8_t padC;
+	uint16_t flags;
+	const void *data;
+	uint32_t size;
+} Ff4MetaItemInput;
 
 typedef struct Ff4WriterModels {
 	Ff4FtypModel *ftyp;       /* +0x00 */

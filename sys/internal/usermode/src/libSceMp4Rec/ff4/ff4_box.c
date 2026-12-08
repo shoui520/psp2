@@ -354,9 +354,9 @@ int32_t ff4_write_ftyp_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 
 	ff4_memset(sess, hdr, 0, sizeof(hdr));
 	p = hdr;
-	ff4_put_be32(p, plan->model->majorBrand);
+	ff4_put_be32(p, plan->model->brand.majorBrand);
 	p += 4;
-	ff4_put_be32(p, plan->model->minorVersion);
+	ff4_put_be32(p, plan->model->brand.minorVersion);
 	p += 4;
 
 	ret = ff4_box_write(sess, fileCtx, hdr, (int32_t)(p - hdr), NULL, &total);

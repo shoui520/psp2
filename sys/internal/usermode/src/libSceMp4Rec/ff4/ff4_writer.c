@@ -242,51 +242,75 @@ int32_t Ff4SetFtyp(Ff4Writer writerHandle, const Ff4FtypParam *param)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 	Ff4FtypModel *ftyp;
+	Ff4FtypModel *created = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.ftyp != NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ftyp = (Ff4FtypModel *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*ftyp));
-	if (ftyp == NULL)
-		return FF4_ERR_NO_MEM;
-
-	ftyp->majorBrand = param->majorBrand;
-	ftyp->minorVersion = param->minorVersion;
-	writer->models.ftyp = ftyp;
-	return FF4_OK;
+	if (writer == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ftyp = writer->models.ftyp;
+		if (ftyp != NULL) {
+			ftyp->brand = *param;
+		} else {
+			ftyp = (Ff4FtypModel *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*ftyp));
+			if (ftyp == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ftyp->brand.majorBrand = param->majorBrand;
+				ftyp->brand.minorVersion = param->minorVersion;
+			}
+		}
+		if (ret == FF4_OK)
+			writer->models.ftyp = ftyp;
+	}
+	if (writer != NULL)
+		ff4_free_ftyp_model(writer->sess, created);
+	return ret;
 }
 
 int32_t Ff4AddCompatibleBrand(Ff4Writer writerHandle, uint32_t brand)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4NodeU32 *existing = NULL;
-	Ff4NodeU32 *node;
+	Ff4FtypModel *ftyp;
+	Ff4NodeU32 *node = NULL;
 	int32_t ret;
 
-	if (writer == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.ftyp == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_find_u32_node(writer->models.ftyp->compatHead, brand, &existing);
-	if (ret != FF4_OK)
-		return ret;
-	if (existing != NULL)
-		return FF4_OK;
-
-	node = (Ff4NodeU32 *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*node));
-	if (node == NULL)
-		return FF4_ERR_NO_MEM;
-
-	node->value = brand;
-	if (writer->models.ftyp->compatHead != NULL)
-		writer->models.ftyp->compatTail->next = node;
-	else
-		writer->models.ftyp->compatHead = node;
-	writer->models.ftyp->compatTail = node;
-	return FF4_OK;
+	if (writer == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ftyp = writer->models.ftyp;
+		if (ftyp == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			ret = ff4_find_u32_node(ftyp->compatHead, brand, &node);
+			if (ret == FF4_OK) {
+				if (node != NULL) {
+					node = NULL;
+				} else {
+					node = (Ff4NodeU32 *)ff4_pool_alloc(writer->sess, FF4_POOL_META,
+									  sizeof(*node));
+					if (node == NULL) {
+						ret = FF4_ERR_NO_MEM;
+					} else {
+						node->value = brand;
+						node->next = NULL;
+						if (ftyp->compatHead != NULL) {
+							ftyp->compatTail->next = node;
+							node = NULL;
+							ftyp->compatTail = ftyp->compatTail->next;
+						} else {
+							ftyp->compatHead = node;
+							node = NULL;
+							ftyp->compatTail = ftyp->compatHead;
+						}
+					}
+				}
+			}
+		}
+	}
+	if (writer != NULL)
+		ff4_free_compat_list(writer->sess, node);
+	return ret;
 }
 
 int32_t Ff4WriteFtyp(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uint64_t *outWritten)
@@ -314,163 +338,204 @@ int32_t Ff4WriteFtyp(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uin
 
 /* ---- Sony PROF UUID box ---- */
 
-int32_t Ff4CreateProfileBox(Ff4Writer writerHandle, uint32_t *outProfileId)
+int32_t Ff4CreateProfileBox(Ff4Writer writerHandle, const uint32_t *param)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
 	Ff4ProfModel *prof;
+	Ff4ProfModel *created = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || outProfileId == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.prof != NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	prof = (Ff4ProfModel *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*prof));
-	if (prof == NULL)
-		return FF4_ERR_NO_MEM;
-
-	prof->baseField = *outProfileId;
-	writer->models.prof = prof;
-	return FF4_OK;
-}
-
-static int32_t ff4_append_prof_entry(Ff4WriterImpl *writer, Ff4ProfEntry *entry)
-{
-	if (writer->models.prof->head != NULL)
-		writer->models.prof->tail->next = entry;
-	else
-		writer->models.prof->head = entry;
-	writer->models.prof->tail = entry;
-	return FF4_OK;
+	if (writer == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		prof = writer->models.prof;
+		if (prof != NULL) {
+			prof->baseField = *param;
+		} else {
+			prof = (Ff4ProfModel *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*prof));
+			if (prof == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				prof->baseField = *param;
+		}
+		if (ret == FF4_OK)
+			writer->models.prof = prof;
+	}
+	if (writer != NULL)
+		ff4_free_prof_model(writer->sess, created);
+	return ret;
 }
 
 int32_t Ff4AddVideoProfile(Ff4Writer writerHandle, const Ff4ProfVideoParam *param)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4ProfEntry *entry;
-	int32_t valid = 0;
-	int32_t ret;
+	Ff4ProfModel *prof;
+	Ff4ProfEntry *entry = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.prof == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_is_valid_track_id(param->trackIndex, &valid);
-	if (ret != FF4_OK)
-		return ret;
-	if (valid == 0)
-		return FF4_ERR_INVALID_ARG;
-
-	entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
-	if (entry == NULL)
-		return FF4_ERR_NO_MEM;
-
-	entry->fourcc = FF4_BOX_VPRF;
-	entry->fields[0] = param->trackIndex;
-	entry->fields[1] = param->codecFourcc;
-	entry->fields[2] = param->profileLevel;
-	entry->fields[3] = param->reserved0;
-	entry->fields[4] = param->avgBitrateKbps;
-	entry->fields[5] = param->maxBitrateKbps;
-	entry->fields[6] = ((uint32_t)param->fpsInt << 16) | (uint32_t)param->fpsFrac;
-	entry->fields[7] = ((uint32_t)param->fpsInt2 << 16) | (uint32_t)param->fpsFrac2;
-	entry->fields[8] = ((uint32_t)param->width << 16) | (uint32_t)param->height;
-	entry->fields[9] = param->aspectRatio;
-	return ff4_append_prof_entry(writer, entry);
+	if (writer == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		prof = writer->models.prof;
+		if (prof == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
+			if (entry == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				entry->fourcc = FF4_BOX_VPRF;
+				entry->fields[0] = param->trackIndex;
+				entry->fields[1] = param->codecFourcc;
+				entry->fields[2] = param->profileLevel;
+				entry->fields[3] = param->reserved;
+				entry->fields[4] = param->avgBitrateKbps;
+				entry->fields[5] = param->maxBitrateKbps;
+				entry->fields[6] = ((uint32_t)param->fpsInt << 16) | param->fpsFrac;
+				entry->fields[7] = ((uint32_t)param->fpsInt2 << 16) | param->fpsFrac2;
+				entry->fields[8] = ((uint32_t)param->width << 16) | param->height;
+				entry->fields[9] = ((uint32_t)param->aspectWidth << 16) | param->aspectHeight;
+				entry->next = NULL;
+				if (prof->head != NULL) {
+					prof->tail->next = entry;
+					entry = NULL;
+					prof->tail = prof->tail->next;
+				} else {
+					prof->head = entry;
+					entry = NULL;
+					prof->tail = prof->head;
+				}
+			}
+		}
+	}
+	if (writer != NULL)
+		ff4_free_prof_entry_list(writer->sess, entry);
+	return ret;
 }
 
 int32_t Ff4AddAudioProfile(Ff4Writer writerHandle, const Ff4ProfAudioParam *param)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4ProfEntry *entry;
-	int32_t valid = 0;
-	int32_t ret;
+	Ff4ProfModel *prof;
+	Ff4ProfEntry *entry = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.prof == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_is_valid_track_id(param->trackIndex, &valid);
-	if (ret != FF4_OK)
-		return ret;
-	if (valid == 0)
-		return FF4_ERR_INVALID_ARG;
-
-	entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
-	if (entry == NULL)
-		return FF4_ERR_NO_MEM;
-
-	entry->fourcc = FF4_BOX_APRF;
-	entry->fields[0] = param->trackIndex;
-	entry->fields[1] = param->codecFourcc;
-	entry->fields[2] = param->profileLevel;
-	entry->fields[3] = param->reserved0;
-	entry->fields[4] = param->avgBitrateKbps;
-	entry->fields[5] = param->maxBitrateKbps;
-	entry->fields[6] = param->sampleRate;
-	entry->fields[7] = param->channels;
-	return ff4_append_prof_entry(writer, entry);
+	if (writer == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		prof = writer->models.prof;
+		if (prof == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
+			if (entry == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				entry->fourcc = FF4_BOX_APRF;
+				entry->fields[0] = param->trackIndex;
+				entry->fields[1] = param->codecFourcc;
+				entry->fields[2] = param->profileLevel;
+				entry->fields[3] = param->reserved;
+				entry->fields[4] = param->avgBitrateKbps;
+				entry->fields[5] = param->maxBitrateKbps;
+				entry->fields[6] = param->sampleRate;
+				entry->fields[7] = param->channels;
+				entry->next = NULL;
+				if (prof->head != NULL) {
+					prof->tail->next = entry;
+					entry = NULL;
+					prof->tail = prof->tail->next;
+				} else {
+					prof->head = entry;
+					entry = NULL;
+					prof->tail = prof->head;
+				}
+			}
+		}
+	}
+	if (writer != NULL)
+		ff4_free_prof_entry_list(writer->sess, entry);
+	return ret;
 }
 
-int32_t ff4_add_bprf_profile(Ff4WriterImpl *writer, const uint32_t *param)
+int32_t ff4_add_bprf_profile(Ff4Writer writerHandle, const uint32_t *param)
 {
-	Ff4ProfEntry *entry;
-	int32_t valid = 0;
-	int32_t ret;
+	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	Ff4ProfModel *prof;
+	Ff4ProfEntry *entry = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.prof == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_is_valid_track_id(param[0], &valid);
-	if (ret != FF4_OK)
-		return ret;
-	if (valid == 0)
-		return FF4_ERR_INVALID_ARG;
-
-	entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
-	if (entry == NULL)
-		return FF4_ERR_NO_MEM;
-
-	entry->fourcc = FF4_BOX_BPRF;
-	entry->fields[0] = param[0];
-	entry->fields[1] = param[1];
-	entry->fields[2] = param[2];
-	entry->fields[3] = param[3];
-	entry->fields[4] = param[4];
-	return ff4_append_prof_entry(writer, entry);
+	if (writer == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		prof = writer->models.prof;
+		if (prof == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
+			if (entry == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				entry->fourcc = FF4_BOX_BPRF;
+				entry->fields[0] = param[0];
+				entry->fields[1] = param[1];
+				entry->fields[2] = param[2];
+				entry->next = NULL;
+				if (prof->head != NULL) {
+					prof->tail->next = entry;
+					entry = NULL;
+					prof->tail = prof->tail->next;
+				} else {
+					prof->head = entry;
+					entry = NULL;
+					prof->tail = prof->head;
+				}
+			}
+		}
+	}
+	if (writer != NULL)
+		ff4_free_prof_entry_list(writer->sess, entry);
+	return ret;
 }
 
-int32_t ff4_add_pprf_profile(Ff4WriterImpl *writer, const uint32_t *param)
+int32_t ff4_add_pprf_profile(Ff4Writer writerHandle, const uint32_t *param)
 {
-	Ff4ProfEntry *entry;
-	int32_t valid = 0;
-	int32_t ret;
+	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
+	Ff4ProfModel *prof;
+	Ff4ProfEntry *entry = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.prof == NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	ret = ff4_is_valid_track_id(param[0], &valid);
-	if (ret != FF4_OK)
-		return ret;
-	if (valid == 0)
-		return FF4_ERR_INVALID_ARG;
-
-	entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
-	if (entry == NULL)
-		return FF4_ERR_NO_MEM;
-
-	entry->fourcc = FF4_BOX_PPRF;
-	entry->fields[0] = param[0];
-	entry->fields[1] = param[1];
-	entry->fields[2] = param[2];
-	entry->fields[3] = param[3];
-	entry->fields[4] = param[4];
-	return ff4_append_prof_entry(writer, entry);
+	if (writer == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		prof = writer->models.prof;
+		if (prof == NULL) {
+			ret = FF4_ERR_INVALID_STATE;
+		} else {
+			entry = (Ff4ProfEntry *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*entry));
+			if (entry == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				entry->fourcc = FF4_BOX_PPRF;
+				entry->fields[0] = param[0];
+				entry->fields[1] = param[1];
+				entry->fields[2] = param[2];
+				entry->next = NULL;
+				if (prof->head != NULL) {
+					prof->tail->next = entry;
+					entry = NULL;
+					prof->tail = prof->tail->next;
+				} else {
+					prof->head = entry;
+					entry = NULL;
+					prof->tail = prof->head;
+				}
+			}
+		}
+	}
+	if (writer != NULL)
+		ff4_free_prof_entry_list(writer->sess, entry);
+	return ret;
 }
 
 int32_t Ff4WriteProfileBox(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uint64_t *outWritten)
@@ -501,34 +566,55 @@ int32_t Ff4WriteProfileBox(Ff4Writer writerHandle, void *fileCtx, uint64_t offse
 int32_t Ff4SetMovieTimescale(Ff4Writer writerHandle, uint32_t timescale)
 {
 	Ff4WriterImpl *writer = (Ff4WriterImpl *)writerHandle;
-	Ff4MovieModel *moov;
+	Ff4MovieModel *moov = NULL;
+	int32_t ret = FF4_OK;
 
-	if (writer == NULL || timescale == 0)
-		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov != NULL)
-		return FF4_ERR_INVALID_STATE;
-
-	moov = (Ff4MovieModel *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*moov));
-	if (moov == NULL)
-		return FF4_ERR_NO_MEM;
-
-	moov->timescale = timescale;
-	moov->rate = 0x00010000u;
-	moov->volume = 0x0100u;
-	moov->matrix[0] = 0x00010000;
-	moov->matrix[4] = 0x00010000;
-	moov->matrix[8] = 0x40000000;
-	writer->models.moov = moov;
-	return FF4_OK;
+	if (writer == NULL || timescale == 0) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (writer->models.moov != NULL) {
+		ret = FF4_ERR_INVALID_STATE;
+	} else {
+		moov = (Ff4MovieModel *)ff4_pool_alloc(writer->sess, FF4_POOL_META, sizeof(*moov));
+		if (moov == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			moov->timescale = timescale;
+			moov->mvhdMask = 4u;
+			moov->rate = 0x00010000u;
+			moov->volume = 0x0100u;
+			moov->matrix[0] = 0x00010000;
+			moov->matrix[4] = 0x00010000;
+			moov->matrix[8] = 0x40000000;
+			moov->nextTrackId = 1;
+			writer->models.moov = moov;
+			moov = NULL;
+		}
+	}
+	if (writer != NULL)
+		ff4_free_movie_model(writer->sess, moov);
+	return ret;
 }
 
 int32_t ff4_set_movie_params(Ff4WriterImpl *writer, uint32_t mask, const uint32_t *params)
 {
-	if (writer == NULL || params == NULL || (mask & ~0x3FFu) != 0)
+	Ff4MovieModel *moov;
+	Ff4TrackModel *track = NULL;
+	int32_t ret;
+
+	if (writer == NULL || params == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
+	moov = writer->models.moov;
+	if (moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	return ff4_set_mvhd_params(writer->sess, &writer->opts, writer->models.moov, mask, params);
+	if ((mask & 0x200u) != 0) {
+		ret = ff4_find_track_by_id(moov->trackHead,
+					   ((const Ff4MvhdParamInput *)params)->nextTrackId, &track, NULL);
+		if (ret != FF4_OK)
+			return ret;
+		if (track != NULL)
+			return FF4_ERR_INVALID_ARG;
+	}
+	return ff4_set_mvhd_params(writer->sess, &writer->opts, moov, mask, params);
 }
 
 int32_t Ff4WriteMoov(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uint64_t *outWritten)
@@ -572,11 +658,20 @@ int32_t Ff4WriteMoov(Ff4Writer writerHandle, void *fileCtx, uint64_t offset, uin
 
 int32_t ff4_alloc_track_id(Ff4WriterImpl *writer, uint32_t *outTrackId)
 {
+	Ff4MovieModel *moov;
+	uint32_t trackId;
+	int32_t ret;
+
 	if (writer == NULL || outTrackId == NULL)
 		return FF4_ERR_INVALID_ARG;
-	if (writer->models.moov == NULL)
+	moov = writer->models.moov;
+	if (moov == NULL)
 		return FF4_ERR_INVALID_STATE;
-	return ff4_alloc_next_track_id(writer->sess, writer->models.moov->trackHead, outTrackId);
+	trackId = 0;
+	ret = ff4_alloc_next_track_id(writer->sess, moov->trackHead, &trackId);
+	if (ret == FF4_OK)
+		*outTrackId = trackId;
+	return ret;
 }
 
 int32_t Ff4AddVideoTrack(Ff4Writer writerHandle, const Ff4VideoTrackParam *param, uint32_t *outTrackHandle)
@@ -776,7 +871,7 @@ int32_t Ff4SetTrackAttribute(Ff4Writer writerHandle, uint32_t trackHandle, uint3
 		return FF4_ERR_NOT_FOUND;
 
 	if ((attrFlags & 8u) != 0) {
-		uint32_t newId = ((const uint32_t *)param)[6];
+		uint32_t newId = ((const Ff4TkhdParamInput *)param)->trackId;
 		int32_t avail = 0;
 		ret = ff4_is_track_id_available(newId, writer->models.moov->trackHead, &avail);
 		if (ret != FF4_OK)
@@ -2541,7 +2636,7 @@ int32_t ff4_add_od_entry(Ff4WriterImpl *writer, const uint16_t *param)
 	if (validHi == 0)
 		return FF4_ERR_INVALID_ARG;
 
-	ret = ff4_is_valid_tref_id_lo(((const uint8_t *)param)[8], &validLo);
+	ret = ff4_is_valid_tref_id_lo(((const Ff4MetaItemInput *)param)->tag, &validLo);
 	if (ret != FF4_OK)
 		return ret;
 	if (validLo == 0)

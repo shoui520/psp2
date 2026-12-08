@@ -47,7 +47,7 @@ typedef struct Ff4ProfVideoParam {
 	uint32_t trackIndex;
 	uint32_t codecFourcc;
 	uint32_t profileLevel;
-	uint32_t reserved0;
+	uint32_t reserved;
 	uint32_t avgBitrateKbps;
 	uint32_t maxBitrateKbps;
 	uint16_t fpsInt;
@@ -56,14 +56,15 @@ typedef struct Ff4ProfVideoParam {
 	uint16_t fpsFrac2;
 	uint16_t width;
 	uint16_t height;
-	uint32_t aspectRatio;
+	uint16_t aspectWidth;
+	uint16_t aspectHeight;
 } Ff4ProfVideoParam;
 
 typedef struct Ff4ProfAudioParam {
 	uint32_t trackIndex;
 	uint32_t codecFourcc;
 	uint32_t profileLevel;
-	uint32_t reserved0;
+	uint32_t reserved;
 	uint32_t avgBitrateKbps;
 	uint32_t maxBitrateKbps;
 	uint32_t sampleRate;
@@ -207,7 +208,7 @@ int32_t Ff4CreateWriter(Ff4Session session, const Ff4WriterInitParam *param, Ff4
 int32_t Ff4SetFtyp(Ff4Writer writer, const Ff4FtypParam *param);
 int32_t Ff4AddCompatibleBrand(Ff4Writer writer, uint32_t brand);
 int32_t Ff4WriteFtyp(Ff4Writer writer, void *fileCtx, uint64_t offset, uint64_t *outWritten);
-int32_t Ff4CreateProfileBox(Ff4Writer writer, uint32_t *outProfileId);
+int32_t Ff4CreateProfileBox(Ff4Writer writer, const uint32_t *param);
 int32_t Ff4AddVideoProfile(Ff4Writer writer, const Ff4ProfVideoParam *param);
 int32_t Ff4AddAudioProfile(Ff4Writer writer, const Ff4ProfAudioParam *param);
 int32_t Ff4WriteProfileBox(Ff4Writer writer, void *fileCtx, uint64_t offset, uint64_t *outWritten);
