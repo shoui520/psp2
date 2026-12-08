@@ -437,16 +437,16 @@ Mp4FragmentManager::~Mp4FragmentManager()
 
 float Mp4FragmentManager::getSidxStartTime(uint32_t index)
 {
-	if (index >= this->sidxEntries.count)
-		return 0.0f;
-	return this->sidxEntries.at(index).startTimeTicks;
+	if (index < this->sidxEntries.count)
+		return this->sidxEntries.at(index).startTimeTicks;
+	return 0.0f;
 }
 
 float Mp4FragmentManager::getSidxDuration(uint32_t index)
 {
-	if (index >= this->sidxEntries.count)
-		return 0.0f;
-	return this->sidxEntries.at(index).durationTicks;
+	if (index < this->sidxEntries.count)
+		return this->sidxEntries.at(index).durationTicks;
+	return 0.0f;
 }
 
 Mp4TrackFragment *Mp4FragmentManager::getTrackFragment(uint32_t index)
@@ -538,13 +538,8 @@ int Mp4FragmentManager::loadMoof(Mp4Atom *moofAtom)
 		mfhdBuf += mfhdAtom->getHeaderSize();
 	this->sequenceNumber = mp4ReadBe32(mfhdBuf + 4);
 
-	float sidxStart = 0.0f;
-	float sidxDur = 0.0f;
-	Mp4SidxEntry *sidx = this->getSidxEntry(this->currentMoofIndex);
-	if (sidx != NULL) {
-		sidxStart = sidx->startTimeTicks;
-		sidxDur = sidx->durationTicks;
-	}
+	float sidxDur = this->getSidxDuration(this->currentMoofIndex);
+	float sidxStart = this->getSidxStartTime(this->currentMoofIndex);
 
 	for (uint32_t i = 0; ; i++) {
 		Mp4Atom *trafAtom = moofAtom->findChildByTypeAtOrAfter(FOURCC_TRAF, i);
@@ -552,13 +547,11 @@ int Mp4FragmentManager::loadMoof(Mp4Atom *moofAtom)
 			break;
 
 		Mp4TrackFragment *frag;
-		if (i < this->trackFragments.count) {
-			frag = this->getTrackFragment(i);
-			frag->clear();
-		} else {
+		if (i >= this->trackFragments.count) {
 			frag = new Mp4TrackFragment(this->initParams, this->totalMoofCount, this->trackHint);
 			if (frag == NULL) {
-				mfhdAtom->unmapBuffer();
+				if (mfhdAtom != NULL)
+					mfhdAtom->unmapBuffer();
 				return MP4_ERR_NO_MEMORY;
 			}
 
@@ -579,41 +572,52 @@ int Mp4FragmentManager::loadMoof(Mp4Atom *moofAtom)
 			this->trackFragments.count++;
 			this->trackFragments.totalBytes += sizeof(Mp4ListNode<Mp4TrackFragment *>);
 			sceKernelUnlockLwMutex(&this->trackFragments.mutex, 1);
+			frag = this->trackFragments.at(i);
+		} else {
+			frag = this->getTrackFragment(i);
+			frag->clear();
 		}
 
 		Mp4Atom *tfhdAtom = trafAtom->findChildByTypeAtOrAfter(FOURCC_TFHD, 0);
 		if (tfhdAtom == NULL) {
-			mfhdAtom->unmapBuffer();
+			if (mfhdAtom != NULL)
+				mfhdAtom->unmapBuffer();
 			return MP4_ERR_MISSING_ATOM;
 		}
 
 		int err = frag->parseTfhd(tfhdAtom);
 		if (err != 0) {
-			mfhdAtom->unmapBuffer();
+			if (mfhdAtom != NULL)
+				mfhdAtom->unmapBuffer();
 			return err;
 		}
 		err = frag->parseTrafBoxes(trafAtom, moofOffset);
 		if (err != 0) {
-			mfhdAtom->unmapBuffer();
+			if (mfhdAtom != NULL)
+				mfhdAtom->unmapBuffer();
 			return err;
 		}
 		err = frag->prepareRun(sidxStart, sidxDur);
 		if (err != 0) {
-			mfhdAtom->unmapBuffer();
+			if (mfhdAtom != NULL)
+				mfhdAtom->unmapBuffer();
 			return err;
 		}
 	}
 
-	mfhdAtom->unmapBuffer();
+	if (mfhdAtom != NULL)
+		mfhdAtom->unmapBuffer();
 	return 0;
 }
 
 int Mp4FragmentManager::dispatchBox(Mp4Atom *atom, int mode)
 {
-	if (mode == 1)
+	switch (mode) {
+	case 1:
 		return this->loadMoof(atom);
-	if (mode == 2)
+	case 2:
 		return this->parseSidx();
+	}
 	return MP4_ERR_GENERIC;
 }
 

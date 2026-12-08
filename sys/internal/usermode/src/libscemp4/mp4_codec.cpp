@@ -614,6 +614,19 @@ static inline uint8_t mp4ReadAlignedOrUnalignedByte(const uint8_t **ptr, uint8_t
 	return val;
 }
 
+/* Two bytes read big-endian from a bit position that may not be byte aligned */
+static inline uint32_t mp4ReadBitsBe16(const uint8_t *src, uint8_t bitOff)
+{
+	uint32_t val = 0;
+	if (bitOff != 0) {
+		for (int n = 0; n < 2; n++)
+			val = (val << 8) | (uint8_t)((src[n] << bitOff) | (src[n + 1] >> (8 - bitOff)));
+	} else {
+		val = ((uint32_t)src[0] << 8) | src[1];
+	}
+	return val;
+}
+
 void Mp4StreamFormat::parseVuiParameters(Mp4AvcSpsInfo *sps, const uint8_t *data, int startBitOff)
 {
 	const uint8_t *ptr = data;
@@ -623,29 +636,48 @@ void Mp4StreamFormat::parseVuiParameters(Mp4AvcSpsInfo *sps, const uint8_t *data
 	if (mp4ReadBit(&ptr, &bitOff) != 0) {
 		uint8_t aspectIdc = mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
 		sps->aspectRatioIdc = aspectIdc;
-		switch (aspectIdc) {
-		case 0:
-		case 1: case 2: case 4: case 5: case 7:
-		case 10: case 11: case 12: case 13: case 14: case 15:
+		if (aspectIdc == 0) {
 			sps->sarRatio = 1.0f;
-			break;
-		case 3:
+		} else if (aspectIdc == 1) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 2) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 3) {
 			sps->sarRatio = 0.0f;
-			break;
-		case 6: case 8: case 9: case 16:
+		} else if (aspectIdc == 4) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 5) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 6) {
 			sps->sarRatio = 2.0f;
-			break;
-		case 255: {
-			uint16_t sarW = (uint16_t)((mp4ReadAlignedOrUnalignedByte(&ptr, bitOff) << 8) | mp4ReadAlignedOrUnalignedByte(&ptr, bitOff));
-			uint16_t sarH = (uint16_t)((mp4ReadAlignedOrUnalignedByte(&ptr, bitOff) << 8) | mp4ReadAlignedOrUnalignedByte(&ptr, bitOff));
+		} else if (aspectIdc == 7) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 8) {
+			sps->sarRatio = 2.0f;
+		} else if (aspectIdc == 9) {
+			sps->sarRatio = 2.0f;
+		} else if (aspectIdc == 10) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 11) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 12) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 13) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 14) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 15) {
+			sps->sarRatio = 1.0f;
+		} else if (aspectIdc == 16) {
+			sps->sarRatio = 2.0f;
+		} else if (aspectIdc == 255) {
+			uint32_t sarW = mp4ReadBitsBe16(ptr, bitOff);
 			sps->sarWidth = sarW;
+			uint32_t sarH = mp4ReadBitsBe16(ptr + 2, bitOff);
 			sps->sarHeight = sarH;
+			ptr += 4;
 			if (sarH != 0)
 				sps->sarRatio = (float)sarW / (float)sarH;
-			break;
-		}
-		default:
-			break;
 		}
 	}
 
@@ -657,9 +689,9 @@ void Mp4StreamFormat::parseVuiParameters(Mp4AvcSpsInfo *sps, const uint8_t *data
 			return;
 		mp4ReadBit(&ptr, &bitOff);
 		if (mp4ReadBit(&ptr, &bitOff) != 0) {
-			mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
-			mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
-			mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
+			val = mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
+			val = mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
+			val = mp4ReadAlignedOrUnalignedByte(&ptr, bitOff);
 		}
 	}
 
@@ -676,10 +708,13 @@ void Mp4StreamFormat::parseVuiParameters(Mp4AvcSpsInfo *sps, const uint8_t *data
 			ptr += 8;
 			fieldBits = 8;
 		}
-		if (this->readBits(&ptr, &bitOff, fieldBits, (int32_t *)&sps->numUnitsInTick, 0, false) == 0)
+		int32_t timing;
+		if (this->readBits(&ptr, &bitOff, fieldBits, &timing, 0, false) == 0)
 			return;
-		if (this->readBits(&ptr, &bitOff, fieldBits, (int32_t *)&sps->timeScale, 0, false) == 0)
+		sps->numUnitsInTick = (uint32_t)timing;
+		if (this->readBits(&ptr, &bitOff, fieldBits, &timing, 0, false) == 0)
 			return;
+		sps->timeScale = (uint32_t)timing;
 		mp4ReadBit(&ptr, &bitOff);
 	}
 
