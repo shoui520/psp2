@@ -465,48 +465,48 @@ int32_t ff4_remap_track_id_refs(Ff4SessionImpl *sess, Ff4MovieModel *moov,
 	Ff4ZpckTable *table = NULL;
 	int32_t ret = FF4_OK;
 
-	if (moov == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (moov == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		if (moov->iods != NULL && moov->iods->esId == oldId)
+			moov->iods->esId = newId;
 
-	if (moov->iods != NULL && moov->iods->esId == oldId)
-		moov->iods->esId = newId;
-
-	for (mtdt = moov->mtdtHead; mtdt != NULL; mtdt = mtdt->next) {
-		if (mtdt->dataType == 257u) {
-			Ff4NodePair *pair;
-			table = (Ff4ZpckTable *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*table));
-			if (table == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
+		for (mtdt = moov->mtdtHead; mtdt != NULL; mtdt = mtdt->next) {
+			if (mtdt->dataType == 257u) {
+				Ff4NodePair *pair;
+				table = (Ff4ZpckTable *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*table));
+				if (table == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				ret = ff4_parse_zpck_table(sess, mtdt->data, 0, mtdt->size, table);
+				if (ret != FF4_OK)
+					break;
+				for (pair = table->head; pair != NULL; pair = pair->next) {
+					if (pair->a == oldId)
+						pair->a = newId;
+				}
+				ret = ff4_write_zpck_table_to_buf(sess, (Ff4BoxDataBuf *)&mtdt->data, table);
+				if (ret != FF4_OK)
+					break;
+				ff4_free_zpck_table(sess, table);
+				table = NULL;
 			}
-			ret = ff4_parse_zpck_table(sess, mtdt->data, 0, mtdt->size, table);
-			if (ret != FF4_OK)
-				break;
-			for (pair = table->head; pair != NULL; pair = pair->next) {
-				if (pair->a == oldId)
-					pair->a = newId;
-			}
-			ret = ff4_write_zpck_table_to_buf(sess, (Ff4BoxDataBuf *)&mtdt->data, table);
-			if (ret != FF4_OK)
-				break;
-			ff4_free_zpck_table(sess, table);
-			table = NULL;
 		}
-	}
 
-	if (ret == FF4_OK) {
-		for (trk = moov->trackHead; trk != NULL; trk = trk->next) {
-			Ff4NodeGroup *grp;
-			for (grp = trk->trefHead; grp != NULL; grp = grp->next) {
-				Ff4NodeU32 *idNode;
-				for (idNode = grp->children; idNode != NULL; idNode = idNode->next) {
-					if (idNode->value == oldId)
-						idNode->value = newId;
+		if (ret == FF4_OK) {
+			for (trk = moov->trackHead; trk != NULL; trk = trk->next) {
+				Ff4NodeGroup *grp;
+				for (grp = trk->trefHead; grp != NULL; grp = grp->next) {
+					Ff4NodeU32 *idNode;
+					for (idNode = grp->children; idNode != NULL; idNode = idNode->next) {
+						if (idNode->value == oldId)
+							idNode->value = newId;
+					}
 				}
 			}
 		}
 	}
-
 	ff4_free_zpck_table(sess, table);
 	return ret;
 }
@@ -551,34 +551,34 @@ int32_t ff4_add_track_reference(Ff4SessionImpl *sess, Ff4TrackModel *track, cons
 	uint32_t idx = 0;
 	int32_t ret;
 
-	if (sess == NULL || track == NULL || param == NULL || outIndex == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_find_group_by_tag(track->trefHead, param[0], &found);
-	if (ret == FF4_OK) {
-		if (found != NULL) {
-			ret = ff4_add_tref_target_id(sess, found, param, &idx);
-		} else {
-			node = (Ff4NodeGroup *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-			if (node == NULL) {
-				ret = FF4_ERR_NO_MEM;
+	if (sess == NULL || track == NULL || param == NULL || outIndex == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_find_group_by_tag(track->trefHead, param[0], &found);
+		if (ret == FF4_OK) {
+			if (found != NULL) {
+				ret = ff4_add_tref_target_id(sess, found, param, &idx);
 			} else {
-				node->tag = param[0];
-				ret = ff4_add_tref_target_id(sess, node, param, &idx);
-				if (ret == FF4_OK) {
-					if (track->trefHead != NULL)
-						track->trefTail->next = node;
-					else
-						track->trefHead = node;
-					track->trefTail = node;
-					node = NULL;
+				node = (Ff4NodeGroup *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					node->tag = param[0];
+					ret = ff4_add_tref_target_id(sess, node, param, &idx);
+					if (ret == FF4_OK) {
+						if (track->trefHead != NULL)
+							track->trefTail->next = node;
+						else
+							track->trefHead = node;
+						track->trefTail = node;
+						node = NULL;
+					}
 				}
 			}
+			if (ret == FF4_OK)
+				*outIndex = idx;
 		}
-		if (ret == FF4_OK)
-			*outIndex = idx;
 	}
-
 	ff4_free_group_list(sess, node);
 	return ret;
 }
@@ -623,24 +623,24 @@ int32_t ff4_add_track_edit(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	Ff4EditListModel *created = NULL;
 	int32_t ret;
 
-	if (sess == NULL || opts == NULL || track == NULL || entryIn == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (track->edts != NULL) {
-		ret = ff4_append_edit_entry(sess, opts, track->edts, entryIn);
+	if (sess == NULL || opts == NULL || track == NULL || entryIn == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
 	} else {
-		created = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*created));
-		if (created == NULL) {
-			ret = FF4_ERR_NO_MEM;
+		if (track->edts != NULL) {
+			ret = ff4_append_edit_entry(sess, opts, track->edts, entryIn);
 		} else {
-			ret = ff4_append_edit_entry(sess, opts, created, entryIn);
-			if (ret == FF4_OK) {
-				track->edts = created;
-				created = NULL;
+			created = (Ff4EditListModel *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*created));
+			if (created == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_append_edit_entry(sess, opts, created, entryIn);
+				if (ret == FF4_OK) {
+					track->edts = created;
+					created = NULL;
+				}
 			}
 		}
 	}
-
 	ff4_free_edit_list(sess, created);
 	return ret;
 }
@@ -1210,32 +1210,32 @@ int32_t ff4_plan_tref(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || groupHead == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	while (grp != NULL) {
-		node = (Ff4TrefTypePlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
+	if (sess == NULL || opts == NULL || groupHead == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		while (grp != NULL) {
+			node = (Ff4TrefTypePlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+			if (node == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			ret = ff4_plan_tref_type(sess, opts, grp, node);
+			if (ret != FF4_OK)
+				break;
+			if (outPlan->head != NULL)
+				outPlan->tail->next = node;
+			else
+				outPlan->head = node;
+			outPlan->tail = node;
+			node = NULL;
+			grp = grp->next;
 		}
-		ret = ff4_plan_tref_type(sess, opts, grp, node);
-		if (ret != FF4_OK)
-			break;
-		if (outPlan->head != NULL)
-			outPlan->tail->next = node;
-		else
-			outPlan->head = node;
-		outPlan->tail = node;
-		node = NULL;
-		grp = grp->next;
+
+		if (ret == FF4_OK)
+			ret = ff4_write_tref_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
+		if (ret == FF4_OK)
+			ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
 	}
-
-	if (ret == FF4_OK)
-		ret = ff4_write_tref_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
-	if (ret == FF4_OK)
-		ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
-
 	ff4_free_tref_plan_list(sess, node);
 	return ret;
 }
@@ -1250,54 +1250,54 @@ int32_t ff4_plan_trak(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uint32_t 
 	int32_t ret;
 
 	if (sess == NULL || opts == NULL || movieTimescale == 0 ||
-	    track == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_plan_mdia(sess, opts, track, &outPlan->mdia);
-	if (ret == FF4_OK && track->trefHead != NULL) {
-		trefPlan = (Ff4TrefPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trefPlan));
-		if (trefPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_tref(sess, opts, track->trefHead, trefPlan);
-			if (ret == FF4_OK) {
-				outPlan->trefPlan = trefPlan;
-				trefPlan = NULL;
+	    track == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_plan_mdia(sess, opts, track, &outPlan->mdia);
+		if (ret == FF4_OK && track->trefHead != NULL) {
+			trefPlan = (Ff4TrefPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trefPlan));
+			if (trefPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_tref(sess, opts, track->trefHead, trefPlan);
+				if (ret == FF4_OK) {
+					outPlan->trefPlan = trefPlan;
+					trefPlan = NULL;
+				}
 			}
 		}
-	}
-	if (ret == FF4_OK && track->edts != NULL) {
-		edtsPlan = (Ff4EdtsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edtsPlan));
-		if (edtsPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_edts(sess, opts, track->edts, edtsPlan);
-			if (ret == FF4_OK) {
-				outPlan->edtsPlan = edtsPlan;
-				edtsPlan = NULL;
+		if (ret == FF4_OK && track->edts != NULL) {
+			edtsPlan = (Ff4EdtsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*edtsPlan));
+			if (edtsPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_edts(sess, opts, track->edts, edtsPlan);
+				if (ret == FF4_OK) {
+					outPlan->edtsPlan = edtsPlan;
+					edtsPlan = NULL;
+				}
 			}
 		}
-	}
-	if (ret == FF4_OK)
-		ret = ff4_plan_tkhd(sess, opts, movieTimescale, track, &outPlan->tkhdVersion);
+		if (ret == FF4_OK)
+			ret = ff4_plan_tkhd(sess, opts, movieTimescale, track, &outPlan->tkhdVersion);
 
-	if (ret == FF4_OK && (track->mtdtHead != NULL || track->mtdfHead != NULL)) {
-		uuidPlan = (Ff4UuidPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*uuidPlan));
-		if (uuidPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_usmt(sess, opts, &track->mtdtHead, uuidPlan);
-			if (ret == FF4_OK) {
-				outPlan->uuidPlan = uuidPlan;
-				uuidPlan = NULL;
+		if (ret == FF4_OK && (track->mtdtHead != NULL || track->mtdfHead != NULL)) {
+			uuidPlan = (Ff4UuidPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*uuidPlan));
+			if (uuidPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_usmt(sess, opts, &track->mtdtHead, uuidPlan);
+				if (ret == FF4_OK) {
+					outPlan->uuidPlan = uuidPlan;
+					uuidPlan = NULL;
+				}
 			}
 		}
+		if (ret == FF4_OK)
+			ret = ff4_write_trak_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
+		if (ret == FF4_OK)
+			ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
 	}
-	if (ret == FF4_OK)
-		ret = ff4_write_trak_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
-	if (ret == FF4_OK)
-		ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
-
 	ff4_pool_free(sess, edtsPlan);
 	ff4_free_tref_plan(sess, trefPlan);
 	ff4_free_uuid_plan(sess, uuidPlan);

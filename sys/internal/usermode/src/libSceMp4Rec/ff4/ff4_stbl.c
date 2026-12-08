@@ -398,29 +398,29 @@ int32_t ff4_plan_meta_list(Ff4SessionImpl *sess, Ff4MetaDataList *meta, Ff4MetaB
 	Ff4MetaItemPlan *node = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || meta == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	for (cur = meta->dataHead; cur != NULL; cur = cur->next) {
-		node = (Ff4MetaItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
+	if (sess == NULL || meta == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		for (cur = meta->dataHead; cur != NULL; cur = cur->next) {
+			node = (Ff4MetaItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+			if (node == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			ret = ff4_plan_meta_item(sess, cur, node);
+			if (ret != FF4_OK)
+				break;
+			if (outPlan->head != NULL)
+				outPlan->tail->next = node;
+			else
+				outPlan->head = node;
+			outPlan->tail = node;
+			node = NULL;
 		}
-		ret = ff4_plan_meta_item(sess, cur, node);
-		if (ret != FF4_OK)
-			break;
-		if (outPlan->head != NULL)
-			outPlan->tail->next = node;
-		else
-			outPlan->head = node;
-		outPlan->tail = node;
-		node = NULL;
+
+		if (ret == FF4_OK)
+			ret = ff4_write_meta_list_payload(sess, NULL, 0, outPlan, &outPlan->boxSize, NULL);
 	}
-
-	if (ret == FF4_OK)
-		ret = ff4_write_meta_list_payload(sess, NULL, 0, outPlan, &outPlan->boxSize, NULL);
-
 	ff4_free_run_block_list_a(sess, node);
 	return ret;
 }
@@ -453,51 +453,51 @@ int32_t ff4_plan_od_entry(Ff4SessionImpl *sess, Ff4TrefEntry *tref, void *outPla
 	Ff4OdItemPlan *refNode = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || tref == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	plan->odId = (uint16_t)tref->type;
-	for (cur = tref->trackIds; cur != NULL; cur = cur->next) {
-		incNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*incNode));
-		if (incNode == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
-		}
-		ret = ff4_plan_od_es_id_inc(sess, &cur->value, incNode);
-		if (ret != FF4_OK)
-			break;
-		if (plan->incHead != NULL)
-			plan->incTail->next = incNode;
-		else
-			plan->incHead = incNode;
-		plan->incTail = incNode;
-		incNode = NULL;
-	}
-
-	if (ret == FF4_OK) {
-		for (cur = tref->extraIds; cur != NULL; cur = cur->next) {
-			uint8_t byteVal = (uint8_t)cur->value;
-			refNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
-								  sizeof(*refNode));
-			if (refNode == NULL) {
+	if (sess == NULL || tref == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		plan->odId = (uint16_t)tref->type;
+		for (cur = tref->trackIds; cur != NULL; cur = cur->next) {
+			incNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*incNode));
+			if (incNode == NULL) {
 				ret = FF4_ERR_NO_MEM;
 				break;
 			}
-			ret = ff4_plan_od_es_id_ref(sess, &byteVal, refNode);
+			ret = ff4_plan_od_es_id_inc(sess, &cur->value, incNode);
 			if (ret != FF4_OK)
 				break;
-			if (plan->refHead != NULL)
-				plan->refTail->next = refNode;
+			if (plan->incHead != NULL)
+				plan->incTail->next = incNode;
 			else
-				plan->refHead = refNode;
-			plan->refTail = refNode;
-			refNode = NULL;
+				plan->incHead = incNode;
+			plan->incTail = incNode;
+			incNode = NULL;
 		}
+
+		if (ret == FF4_OK) {
+			for (cur = tref->extraIds; cur != NULL; cur = cur->next) {
+				uint8_t byteVal = (uint8_t)cur->value;
+				refNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
+									  sizeof(*refNode));
+				if (refNode == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				ret = ff4_plan_od_es_id_ref(sess, &byteVal, refNode);
+				if (ret != FF4_OK)
+					break;
+				if (plan->refHead != NULL)
+					plan->refTail->next = refNode;
+				else
+					plan->refHead = refNode;
+				plan->refTail = refNode;
+				refNode = NULL;
+			}
+		}
+
+		if (ret == FF4_OK)
+			ret = ff4_write_od_entry_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
 	}
-
-	if (ret == FF4_OK)
-		ret = ff4_write_od_entry_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
-
 	ff4_free_run_block_list_c(sess, incNode);
 	ff4_free_run_block_list_b(sess, refNode);
 	return ret;
@@ -510,29 +510,29 @@ int32_t ff4_plan_od_update(Ff4SessionImpl *sess, Ff4MetaDataList *meta, void *ou
 	Ff4OdEntryPlan *node = NULL;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || meta == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	for (cur = meta->trefHead; cur != NULL; cur = cur->next) {
-		node = (Ff4OdEntryPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
+	if (sess == NULL || meta == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		for (cur = meta->trefHead; cur != NULL; cur = cur->next) {
+			node = (Ff4OdEntryPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+			if (node == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			ret = ff4_plan_od_entry(sess, cur, node);
+			if (ret != FF4_OK)
+				break;
+			if (plan->head != NULL)
+				plan->tail->next = node;
+			else
+				plan->head = node;
+			plan->tail = node;
+			node = NULL;
 		}
-		ret = ff4_plan_od_entry(sess, cur, node);
-		if (ret != FF4_OK)
-			break;
-		if (plan->head != NULL)
-			plan->tail->next = node;
-		else
-			plan->head = node;
-		plan->tail = node;
-		node = NULL;
+
+		if (ret == FF4_OK)
+			ret = ff4_write_od_update_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
 	}
-
-	if (ret == FF4_OK)
-		ret = ff4_write_od_update_payload(sess, NULL, 0, plan, &plan->boxSize, NULL);
-
 	ff4_free_run_group_list(sess, node);
 	return ret;
 }
@@ -602,25 +602,26 @@ int32_t ff4_alloc_run_block(Ff4SessionImpl *sess, uint32_t cap, uint32_t elemSiz
 	void *buf;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || cap == 0 || elemSize == 0 || headPtr == NULL || tailPtr == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	blk = (Ff4StblRunBlock *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*blk));
-	if (blk == NULL) {
-		ret = FF4_ERR_NO_MEM;
+	if (sess == NULL || cap == 0 || elemSize == 0 || headPtr == NULL || tailPtr == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
 	} else {
-		buf = ff4_pool_alloc(sess, FF4_POOL_META, (uint64_t)(cap * elemSize));
-		blk->entries = buf;
-		if (buf == NULL) {
+		blk = (Ff4StblRunBlock *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*blk));
+		if (blk == NULL) {
 			ret = FF4_ERR_NO_MEM;
-			ff4_pool_free(sess, blk->entries);
 		} else {
-			if (*headPtr == NULL)
-				*headPtr = blk;
-			if (*tailPtr != NULL)
-				(*tailPtr)->next = blk;
-			*tailPtr = blk;
-			blk = NULL;
+			buf = ff4_pool_alloc(sess, FF4_POOL_META, (uint64_t)(cap * elemSize));
+			blk->entries = buf;
+			if (buf == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				ff4_pool_free(sess, blk->entries);
+			} else {
+				if (*headPtr == NULL)
+					*headPtr = blk;
+				if (*tailPtr != NULL)
+					(*tailPtr)->next = blk;
+				*tailPtr = blk;
+				blk = NULL;
+			}
 		}
 	}
 	ff4_pool_free(sess, blk);
@@ -1420,10 +1421,9 @@ int32_t ff4_write_stss_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (plan != NULL) {
+	if (sess == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (plan != NULL) {
 		ret = ff4_box_seek(sess, fileCtx, pos, 0);
 		if (ret == FF4_OK)
 			ret = ff4_count_run_block_entries(plan->head, &count);
@@ -1505,54 +1505,55 @@ int32_t ff4_write_stco_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_box_seek(sess, fileCtx, pos, 0);
-	if (ret == FF4_OK)
-		ret = ff4_count_stco_entries(plan->head, &count);
-	if (ret == FF4_OK) {
-		ff4_memset(sess, hdr, 0, sizeof(hdr));
-		ff4_put_be32(hdr + 4, count);
-		ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
-	}
-	if (ret == FF4_OK) {
-		if (plan->fourcc == FF4_BOX_CO64)
-			elemSize = 8u;
-		for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-			uint64_t bytes = (uint64_t)elemSize * (uint64_t)blk->count;
-			const uint64_t *src = (const uint64_t *)blk->entries;
-			uint8_t *p;
-			uint32_t i;
-
-			tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
-			if (tmpBuf == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
-			}
-			p = tmpBuf;
-			for (i = 0; i < blk->count; i++) {
-				if (plan->fourcc == FF4_BOX_STCO) {
-					ff4_put_be32(p, (uint32_t)src[i]);
-					p += 4;
-				} else {
-					ff4_put_be64(p, src[i]);
-					p += 8;
-				}
-			}
-			ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
-			if (ret != FF4_OK)
-				break;
-			ff4_pool_free(sess, tmpBuf);
-			tmpBuf = NULL;
+	if (sess == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_box_seek(sess, fileCtx, pos, 0);
+		if (ret == FF4_OK)
+			ret = ff4_count_stco_entries(plan->head, &count);
+		if (ret == FF4_OK) {
+			ff4_memset(sess, hdr, 0, sizeof(hdr));
+			ff4_put_be32(hdr + 4, count);
+			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
 		}
-	}
+		if (ret == FF4_OK) {
+			if (plan->fourcc == FF4_BOX_CO64)
+				elemSize = 8u;
+			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
+				uint64_t bytes = (uint64_t)elemSize * (uint64_t)blk->count;
+				const uint64_t *src = (const uint64_t *)blk->entries;
+				uint8_t *p;
+				uint32_t i;
 
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
+				if (tmpBuf == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				p = tmpBuf;
+				for (i = 0; i < blk->count; i++) {
+					if (plan->fourcc == FF4_BOX_STCO) {
+						ff4_put_be32(p, (uint32_t)src[i]);
+						p += 4;
+					} else {
+						ff4_put_be64(p, src[i]);
+						p += 8;
+					}
+				}
+				ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
+				if (ret != FF4_OK)
+					break;
+				ff4_pool_free(sess, tmpBuf);
+				tmpBuf = NULL;
+			}
+		}
+
+		if (ret == FF4_OK) {
+			if (outWritten != NULL)
+				*outWritten = total;
+			if (accumWritten != NULL)
+				*accumWritten += total;
+		}
 	}
 	ff4_pool_free(sess, tmpBuf);
 	return ret;
@@ -1592,46 +1593,47 @@ int32_t ff4_write_stsz_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_box_seek(sess, fileCtx, pos, 0);
-	if (ret == FF4_OK) {
-		ff4_memset(sess, hdr, 0, sizeof(hdr));
-		ff4_put_be32(hdr + 4, plan->fixedSize);
-		ff4_put_be32(hdr + 8, plan->sampleCount);
-		ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
-	}
-	if (ret == FF4_OK) {
-		for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-			uint64_t bytes = 4ULL * (uint64_t)blk->count;
-			const uint32_t *src = (const uint32_t *)blk->entries;
-			uint8_t *p;
-			uint32_t i;
-
-			tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
-			if (tmpBuf == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
-			}
-			p = tmpBuf;
-			for (i = 0; i < blk->count; i++) {
-				ff4_put_be32(p, src[i]);
-				p += 4;
-			}
-			ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
-			if (ret != FF4_OK)
-				break;
-			ff4_pool_free(sess, tmpBuf);
-			tmpBuf = NULL;
+	if (sess == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_box_seek(sess, fileCtx, pos, 0);
+		if (ret == FF4_OK) {
+			ff4_memset(sess, hdr, 0, sizeof(hdr));
+			ff4_put_be32(hdr + 4, plan->fixedSize);
+			ff4_put_be32(hdr + 8, plan->sampleCount);
+			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
 		}
-	}
+		if (ret == FF4_OK) {
+			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
+				uint64_t bytes = 4ULL * (uint64_t)blk->count;
+				const uint32_t *src = (const uint32_t *)blk->entries;
+				uint8_t *p;
+				uint32_t i;
 
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
+				if (tmpBuf == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				p = tmpBuf;
+				for (i = 0; i < blk->count; i++) {
+					ff4_put_be32(p, src[i]);
+					p += 4;
+				}
+				ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
+				if (ret != FF4_OK)
+					break;
+				ff4_pool_free(sess, tmpBuf);
+				tmpBuf = NULL;
+			}
+		}
+
+		if (ret == FF4_OK) {
+			if (outWritten != NULL)
+				*outWritten = total;
+			if (accumWritten != NULL)
+				*accumWritten += total;
+		}
 	}
 	ff4_pool_free(sess, tmpBuf);
 	return ret;
@@ -1672,50 +1674,51 @@ int32_t ff4_write_stsc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_box_seek(sess, fileCtx, pos, 0);
-	if (ret == FF4_OK)
-		ret = ff4_count_run_block_entries(plan->head, &count);
-	if (ret == FF4_OK) {
-		ff4_memset(sess, hdr, 0, sizeof(hdr));
-		ff4_put_be32(hdr + 4, count);
-		ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
-	}
-	if (ret == FF4_OK) {
-		for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-			uint64_t bytes = 12ULL * (uint64_t)blk->count;
-			const uint32_t *src = (const uint32_t *)blk->entries;
-			uint8_t *p;
-			uint32_t i;
-
-			tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
-			if (tmpBuf == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
-			}
-			p = tmpBuf;
-			for (i = 0; i < blk->count; i++) {
-				ff4_put_be32(p + 0, src[0]);
-				ff4_put_be32(p + 4, src[1]);
-				ff4_put_be32(p + 8, src[2]);
-				src += 3;
-				p += 12;
-			}
-			ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
-			if (ret != FF4_OK)
-				break;
-			ff4_pool_free(sess, tmpBuf);
-			tmpBuf = NULL;
+	if (sess == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_box_seek(sess, fileCtx, pos, 0);
+		if (ret == FF4_OK)
+			ret = ff4_count_run_block_entries(plan->head, &count);
+		if (ret == FF4_OK) {
+			ff4_memset(sess, hdr, 0, sizeof(hdr));
+			ff4_put_be32(hdr + 4, count);
+			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
 		}
-	}
+		if (ret == FF4_OK) {
+			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
+				uint64_t bytes = 12ULL * (uint64_t)blk->count;
+				const uint32_t *src = (const uint32_t *)blk->entries;
+				uint8_t *p;
+				uint32_t i;
 
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
+				if (tmpBuf == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				p = tmpBuf;
+				for (i = 0; i < blk->count; i++) {
+					ff4_put_be32(p + 0, src[0]);
+					ff4_put_be32(p + 4, src[1]);
+					ff4_put_be32(p + 8, src[2]);
+					src += 3;
+					p += 12;
+				}
+				ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
+				if (ret != FF4_OK)
+					break;
+				ff4_pool_free(sess, tmpBuf);
+				tmpBuf = NULL;
+			}
+		}
+
+		if (ret == FF4_OK) {
+			if (outWritten != NULL)
+				*outWritten = total;
+			if (accumWritten != NULL)
+				*accumWritten += total;
+		}
 	}
 	ff4_pool_free(sess, tmpBuf);
 	return ret;
@@ -1756,52 +1759,53 @@ int32_t ff4_write_ctts_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		if (plan != NULL) {
+			ret = ff4_box_seek(sess, fileCtx, pos, 0);
+			if (ret == FF4_OK)
+				ret = ff4_count_run_block_entries(plan->head, &count);
+			if (ret == FF4_OK) {
+				ff4_memset(sess, hdr, 0, sizeof(hdr));
+				hdr[0] = plan->version;
+				ff4_put_be32(hdr + 4, count);
+				ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
+			}
+			if (ret == FF4_OK) {
+				for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
+					uint64_t bytes = 8ULL * (uint64_t)blk->count;
+					const uint32_t *src = (const uint32_t *)blk->entries;
+					uint8_t *p;
+					uint32_t i;
 
-	if (plan != NULL) {
-		ret = ff4_box_seek(sess, fileCtx, pos, 0);
-		if (ret == FF4_OK)
-			ret = ff4_count_run_block_entries(plan->head, &count);
-		if (ret == FF4_OK) {
-			ff4_memset(sess, hdr, 0, sizeof(hdr));
-			hdr[0] = plan->version;
-			ff4_put_be32(hdr + 4, count);
-			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
-		}
-		if (ret == FF4_OK) {
-			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-				uint64_t bytes = 8ULL * (uint64_t)blk->count;
-				const uint32_t *src = (const uint32_t *)blk->entries;
-				uint8_t *p;
-				uint32_t i;
-
-				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
-				if (tmpBuf == NULL) {
-					ret = FF4_ERR_NO_MEM;
-					break;
+					tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
+					if (tmpBuf == NULL) {
+						ret = FF4_ERR_NO_MEM;
+						break;
+					}
+					p = tmpBuf;
+					for (i = 0; i < blk->count; i++) {
+						ff4_put_be32(p + 0, src[0]);
+						ff4_put_be32(p + 4, src[1]);
+						src += 2;
+						p += 8;
+					}
+					ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
+					if (ret != FF4_OK)
+						break;
+					ff4_pool_free(sess, tmpBuf);
+					tmpBuf = NULL;
 				}
-				p = tmpBuf;
-				for (i = 0; i < blk->count; i++) {
-					ff4_put_be32(p + 0, src[0]);
-					ff4_put_be32(p + 4, src[1]);
-					src += 2;
-					p += 8;
-				}
-				ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
-				if (ret != FF4_OK)
-					break;
-				ff4_pool_free(sess, tmpBuf);
-				tmpBuf = NULL;
 			}
 		}
-	}
 
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+		if (ret == FF4_OK) {
+			if (outWritten != NULL)
+				*outWritten = total;
+			if (accumWritten != NULL)
+				*accumWritten += total;
+		}
 	}
 	ff4_pool_free(sess, tmpBuf);
 	return ret;
@@ -1843,49 +1847,50 @@ int32_t ff4_write_stts_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos
 	uint64_t total = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_box_seek(sess, fileCtx, pos, 0);
-	if (ret == FF4_OK)
-		ret = ff4_count_run_block_entries(plan->head, &count);
-	if (ret == FF4_OK) {
-		ff4_memset(sess, hdr, 0, sizeof(hdr));
-		ff4_put_be32(hdr + 4, count);
-		ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
-	}
-	if (ret == FF4_OK) {
-		for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
-			uint64_t bytes = 8ULL * (uint64_t)blk->count;
-			const uint32_t *src = (const uint32_t *)blk->entries;
-			uint8_t *p;
-			uint32_t i;
-
-			tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
-			if (tmpBuf == NULL) {
-				ret = FF4_ERR_NO_MEM;
-				break;
-			}
-			p = tmpBuf;
-			for (i = 0; i < blk->count; i++) {
-				ff4_put_be32(p + 0, src[0]);
-				ff4_put_be32(p + 4, src[1]);
-				src += 2;
-				p += 8;
-			}
-			ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
-			if (ret != FF4_OK)
-				break;
-			ff4_pool_free(sess, tmpBuf);
-			tmpBuf = NULL;
+	if (sess == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_box_seek(sess, fileCtx, pos, 0);
+		if (ret == FF4_OK)
+			ret = ff4_count_run_block_entries(plan->head, &count);
+		if (ret == FF4_OK) {
+			ff4_memset(sess, hdr, 0, sizeof(hdr));
+			ff4_put_be32(hdr + 4, count);
+			ret = ff4_box_write(sess, fileCtx, hdr, sizeof(hdr), NULL, &total);
 		}
-	}
+		if (ret == FF4_OK) {
+			for (blk = plan->head; blk != NULL && blk->count != 0; blk = blk->next) {
+				uint64_t bytes = 8ULL * (uint64_t)blk->count;
+				const uint32_t *src = (const uint32_t *)blk->entries;
+				uint8_t *p;
+				uint32_t i;
 
-	if (ret == FF4_OK) {
-		if (outWritten != NULL)
-			*outWritten = total;
-		if (accumWritten != NULL)
-			*accumWritten += total;
+				tmpBuf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, bytes);
+				if (tmpBuf == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				p = tmpBuf;
+				for (i = 0; i < blk->count; i++) {
+					ff4_put_be32(p + 0, src[0]);
+					ff4_put_be32(p + 4, src[1]);
+					src += 2;
+					p += 8;
+				}
+				ret = ff4_box_write(sess, fileCtx, tmpBuf, bytes, NULL, &total);
+				if (ret != FF4_OK)
+					break;
+				ff4_pool_free(sess, tmpBuf);
+				tmpBuf = NULL;
+			}
+		}
+
+		if (ret == FF4_OK) {
+			if (outWritten != NULL)
+				*outWritten = total;
+			if (accumWritten != NULL)
+				*accumWritten += total;
+		}
 	}
 	ff4_pool_free(sess, tmpBuf);
 	return ret;
@@ -2138,33 +2143,33 @@ int32_t ff4_plan_stsd_list(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || stsdHeadTail == NULL || plan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	for (cur = stsdHeadTail[0]; cur != NULL; cur = cur->next) {
-		node = (Ff4StsdPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
+	if (sess == NULL || opts == NULL || stsdHeadTail == NULL || plan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		for (cur = stsdHeadTail[0]; cur != NULL; cur = cur->next) {
+			node = (Ff4StsdPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+			if (node == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			node->kind = cur->kind;
+			ret = ff4_plan_stsd_entry(sess, opts, timescale, cur, node);
+			if (ret != FF4_OK)
+				break;
+			if (plan->head != NULL)
+				plan->tail->next = node;
+			else
+				plan->head = node;
+			plan->tail = node;
+			node = NULL;
 		}
-		node->kind = cur->kind;
-		ret = ff4_plan_stsd_entry(sess, opts, timescale, cur, node);
-		if (ret != FF4_OK)
-			break;
-		if (plan->head != NULL)
-			plan->tail->next = node;
-		else
-			plan->head = node;
-		plan->tail = node;
-		node = NULL;
-	}
 
-	if (ret == FF4_OK) {
-		ret = ff4_write_stsd_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
-		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		if (ret == FF4_OK) {
+			ret = ff4_write_stsd_payload(sess, opts, NULL, 0, plan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &plan->boxSize);
+		}
 	}
-
 	ff4_free_stsd_plan_list(sess, node);
 	return ret;
 }
@@ -2178,55 +2183,55 @@ int32_t ff4_plan_stbl(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4TrackM
 	uint64_t payloadSize = 0;
 	int32_t ret;
 
-	if (sess == NULL || opts == NULL || track == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_plan_stsd_list(sess, opts, track->mdhdTimescale, &track->stsdHead,
-				 &outPlan->stsdBoxSize);
-	if (ret == FF4_OK)
-		ret = ff4_plan_stts(sess, opts, track->fragHead, &outPlan->stts);
-	if (ret == FF4_OK) {
-		ret = ff4_needs_ctts_box(&track->trexMask, &needed);
-		if (ret == FF4_OK && needed != 0) {
-			ctts = (Ff4CttsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*ctts));
-			if (ctts == NULL) {
-				ret = FF4_ERR_NO_MEM;
-			} else {
-				ret = ff4_plan_ctts(sess, opts, track->fragHead, ctts);
-				if (ret == FF4_OK) {
-					outPlan->cttsPlan = ctts;
-					ctts = NULL;
-				}
-			}
-		}
-	}
-	if (ret == FF4_OK)
-		ret = ff4_plan_stsc(sess, opts, track->fragHead, &outPlan->stsc);
-	if (ret == FF4_OK)
-		ret = ff4_plan_stsz(sess, opts, track->fragHead, &outPlan->stsz);
-	if (ret == FF4_OK)
-		ret = ff4_plan_stco(sess, opts, track->fragHead, &outPlan->stco);
-	if (ret == FF4_OK) {
-		ret = ff4_needs_stss_box(&track->trexMask, &needed);
-		if (ret == FF4_OK && needed != 0) {
-			stss = (Ff4SttsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*stss));
-			if (stss == NULL) {
-				ret = FF4_ERR_NO_MEM;
-			} else {
-				ret = ff4_plan_stss(sess, opts, track->fragHead, stss);
-				if (ret == FF4_OK) {
-					outPlan->stssPlan = stss;
-					stss = NULL;
-				}
-			}
-		}
-	}
-	if (ret == FF4_OK) {
-		ret = ff4_write_stbl_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
+	if (sess == NULL || opts == NULL || track == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_plan_stsd_list(sess, opts, track->mdhdTimescale, &track->stsdHead,
+					 &outPlan->stsdBoxSize);
 		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
+			ret = ff4_plan_stts(sess, opts, track->fragHead, &outPlan->stts);
+		if (ret == FF4_OK) {
+			ret = ff4_needs_ctts_box(&track->trexMask, &needed);
+			if (ret == FF4_OK && needed != 0) {
+				ctts = (Ff4CttsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*ctts));
+				if (ctts == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_ctts(sess, opts, track->fragHead, ctts);
+					if (ret == FF4_OK) {
+						outPlan->cttsPlan = ctts;
+						ctts = NULL;
+					}
+				}
+			}
+		}
+		if (ret == FF4_OK)
+			ret = ff4_plan_stsc(sess, opts, track->fragHead, &outPlan->stsc);
+		if (ret == FF4_OK)
+			ret = ff4_plan_stsz(sess, opts, track->fragHead, &outPlan->stsz);
+		if (ret == FF4_OK)
+			ret = ff4_plan_stco(sess, opts, track->fragHead, &outPlan->stco);
+		if (ret == FF4_OK) {
+			ret = ff4_needs_stss_box(&track->trexMask, &needed);
+			if (ret == FF4_OK && needed != 0) {
+				stss = (Ff4SttsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*stss));
+				if (stss == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					ret = ff4_plan_stss(sess, opts, track->fragHead, stss);
+					if (ret == FF4_OK) {
+						outPlan->stssPlan = stss;
+						stss = NULL;
+					}
+				}
+			}
+		}
+		if (ret == FF4_OK) {
+			ret = ff4_write_stbl_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
+		}
 	}
-
 	ff4_pool_free(sess, ctts);
 	ff4_pool_free(sess, stss);
 	return ret;

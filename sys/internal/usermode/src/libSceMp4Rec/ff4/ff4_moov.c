@@ -594,77 +594,77 @@ int32_t ff4_plan_moov(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, Ff4MovieM
 	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || moov == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	for (track = moov->trackHead; track != NULL; track = track->next) {
-		trakPlan = (Ff4TrakPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trakPlan));
-		if (trakPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-			break;
+	if (sess == NULL || opts == NULL || moov == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		for (track = moov->trackHead; track != NULL; track = track->next) {
+			trakPlan = (Ff4TrakPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*trakPlan));
+			if (trakPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+				break;
+			}
+			ret = ff4_plan_trak(sess, opts, moov->timescale, track, trakPlan);
+			if (ret != FF4_OK)
+				break;
+			if (outPlan->trakHead != NULL)
+				outPlan->trakTail->next = trakPlan;
+			else
+				outPlan->trakHead = trakPlan;
+			outPlan->trakTail = trakPlan;
+			trakPlan = NULL;
 		}
-		ret = ff4_plan_trak(sess, opts, moov->timescale, track, trakPlan);
-		if (ret != FF4_OK)
-			break;
-		if (outPlan->trakHead != NULL)
-			outPlan->trakTail->next = trakPlan;
-		else
-			outPlan->trakHead = trakPlan;
-		outPlan->trakTail = trakPlan;
-		trakPlan = NULL;
-	}
 
-	if (ret == FF4_OK)
-		ret = ff4_plan_mvhd(sess, opts, moov, &outPlan->mvhdVersion);
+		if (ret == FF4_OK)
+			ret = ff4_plan_mvhd(sess, opts, moov, &outPlan->mvhdVersion);
 
-	if (ret == FF4_OK && moov->iods != NULL) {
-		iodsPlan = (Ff4IodsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*iodsPlan));
-		if (iodsPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_iods(sess, opts, moov->iods, iodsPlan);
-			if (ret == FF4_OK) {
-				outPlan->iodsPlan = iodsPlan;
-				iodsPlan = NULL;
+		if (ret == FF4_OK && moov->iods != NULL) {
+			iodsPlan = (Ff4IodsPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*iodsPlan));
+			if (iodsPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_iods(sess, opts, moov->iods, iodsPlan);
+				if (ret == FF4_OK) {
+					outPlan->iodsPlan = iodsPlan;
+					iodsPlan = NULL;
+				}
 			}
 		}
-	}
 
-	if (ret == FF4_OK)
-		ret = ff4_get_fragment_count(moov, &fragCount);
+		if (ret == FF4_OK)
+			ret = ff4_get_fragment_count(moov, &fragCount);
 
-	if (ret == FF4_OK && fragCount != 0) {
-		mvexPlan = (Ff4MvexPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mvexPlan));
-		if (mvexPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_mvex(sess, opts, moov, mvexPlan);
-			if (ret == FF4_OK) {
-				outPlan->mvexPlan = mvexPlan;
-				mvexPlan = NULL;
+		if (ret == FF4_OK && fragCount != 0) {
+			mvexPlan = (Ff4MvexPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mvexPlan));
+			if (mvexPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_mvex(sess, opts, moov, mvexPlan);
+				if (ret == FF4_OK) {
+					outPlan->mvexPlan = mvexPlan;
+					mvexPlan = NULL;
+				}
 			}
 		}
-	}
 
-	if (ret == FF4_OK && (moov->mtdtHead != NULL || moov->mtdfHead != NULL ||
-			      moov->mtsmHead != NULL)) {
-		uuidPlan = (Ff4UuidPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*uuidPlan));
-		if (uuidPlan == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_usmt(sess, opts, &moov->mtdtHead, uuidPlan);
-			if (ret == FF4_OK) {
-				outPlan->uuidPlan = uuidPlan;
-				uuidPlan = NULL;
+		if (ret == FF4_OK && (moov->mtdtHead != NULL || moov->mtdfHead != NULL ||
+				      moov->mtsmHead != NULL)) {
+			uuidPlan = (Ff4UuidPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*uuidPlan));
+			if (uuidPlan == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_usmt(sess, opts, &moov->mtdtHead, uuidPlan);
+				if (ret == FF4_OK) {
+					outPlan->uuidPlan = uuidPlan;
+					uuidPlan = NULL;
+				}
 			}
 		}
+
+		if (ret == FF4_OK)
+			ret = ff4_write_moov_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
+		if (ret == FF4_OK)
+			ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
 	}
-
-	if (ret == FF4_OK)
-		ret = ff4_write_moov_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
-	if (ret == FF4_OK)
-		ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
-
 	ff4_pool_free(sess, iodsPlan);
 	ff4_free_trak_plan_list(sess, trakPlan);
 	ff4_free_mvex_plan(sess, mvexPlan);
@@ -1169,36 +1169,36 @@ int32_t ff4_add_meta_tref(Ff4SessionImpl *sess, Ff4TrefEntry **headTail, const u
 	Ff4TrefEntry *node = NULL;
 	int32_t ret;
 
-	if (sess == NULL || headTail == NULL || param == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_find_tref_by_id(headTail[0], param[0], &found);
-	if (ret == FF4_OK) {
-		if (found != NULL) {
-			ret = ff4_set_tref_value(sess, found, param);
-			if (ret == FF4_OK)
-				ret = ff4_add_tref_tag(sess, found, param);
-		} else {
-			node = (Ff4TrefEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-			if (node == NULL) {
-				ret = FF4_ERR_NO_MEM;
-			} else {
-				node->type = param[0];
-				ret = ff4_set_tref_value(sess, node, param);
+	if (sess == NULL || headTail == NULL || param == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_find_tref_by_id(headTail[0], param[0], &found);
+		if (ret == FF4_OK) {
+			if (found != NULL) {
+				ret = ff4_set_tref_value(sess, found, param);
 				if (ret == FF4_OK)
-					ret = ff4_add_tref_tag(sess, node, param);
-				if (ret == FF4_OK) {
-					if (headTail[0] != NULL)
-						headTail[1]->next = node;
-					else
-						headTail[0] = node;
-					headTail[1] = node;
-					node = NULL;
+					ret = ff4_add_tref_tag(sess, found, param);
+			} else {
+				node = (Ff4TrefEntry *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					node->type = param[0];
+					ret = ff4_set_tref_value(sess, node, param);
+					if (ret == FF4_OK)
+						ret = ff4_add_tref_tag(sess, node, param);
+					if (ret == FF4_OK) {
+						if (headTail[0] != NULL)
+							headTail[1]->next = node;
+						else
+							headTail[0] = node;
+						headTail[1] = node;
+						node = NULL;
+					}
 				}
 			}
 		}
 	}
-
 	ff4_free_tref_list(sess, node);
 	return ret;
 }

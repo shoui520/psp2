@@ -233,27 +233,33 @@ int32_t ff4_copy_data_buf(Ff4SessionImpl *sess, int32_t isString, Ff4BoxDataBuf 
 {
 	uint8_t *copy = NULL;
 	uint64_t allocSize = 0;
+	int32_t ret;
 
-	if (sess == NULL || dst == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (dst->data != NULL) {
-		ff4_pool_free(sess, dst->data);
-		dst->data = NULL;
-		dst->size = 0;
+	if (sess == NULL || dst == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		if (dst->data != NULL) {
+			ff4_pool_free(sess, dst->data);
+			dst->data = NULL;
+			dst->size = 0;
+		}
+		ret = FF4_OK;
+		if (size != 0) {
+			allocSize = isString ? (ff4_strnlen((const char *)src, size) + 1u) : size;
+			copy = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, allocSize);
+			if (copy == NULL)
+				ret = FF4_ERR_NO_MEM;
+			else
+				ff4_memcpy(sess, copy, allocSize, src, size < allocSize ? size : allocSize);
+		}
+		if (ret == FF4_OK) {
+			dst->data = copy;
+			dst->size = allocSize;
+			copy = NULL;
+		}
 	}
-
-	if (size != 0) {
-		allocSize = isString ? (ff4_strnlen((const char *)src, size) + 1u) : size;
-		copy = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, allocSize);
-		if (copy == NULL)
-			return FF4_ERR_NO_MEM;
-		ff4_memcpy(sess, copy, allocSize, src, allocSize);
-	}
-
-	dst->data = copy;
-	dst->size = allocSize;
-	return FF4_OK;
+	ff4_pool_free(sess, copy);
+	return ret;
 }
 
 int32_t ff4_choose_box_version(const Ff4FormatOpts *opts, uint64_t v1, uint64_t v2, uint64_t v3,

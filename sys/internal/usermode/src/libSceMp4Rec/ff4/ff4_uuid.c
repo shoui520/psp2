@@ -619,32 +619,33 @@ int32_t ff4_encode_zpck_table(Ff4SessionImpl *sess, const Ff4ZpckTable *table,
 	const Ff4NodePair *cur;
 	int32_t ret;
 
-	if (sess == NULL || table == NULL || outBuf == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	ret = ff4_count_pair_list(table->head, &count);
-	if (ret == FF4_OK) {
-		totalSize = 12ULL * (uint64_t)count + 12ULL;
-		buf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, totalSize);
-		if (buf == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ff4_put_be32(buf + 0, table->version);
-			ff4_put_be32(buf + 8, count);
-			p = buf + 12;
-			for (cur = table->head; cur != NULL; cur = cur->next) {
-				if (p - buf < 12) {
-					ret = FF4_ERR_INTERNAL;
-					break;
+	if (sess == NULL || table == NULL || outBuf == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_count_pair_list(table->head, &count);
+		if (ret == FF4_OK) {
+			totalSize = 12ULL * (uint64_t)count + 12ULL;
+			buf = (uint8_t *)ff4_pool_alloc(sess, FF4_POOL_META, totalSize);
+			if (buf == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ff4_put_be32(buf + 0, table->version);
+				ff4_put_be32(buf + 8, count);
+				p = buf + 12;
+				for (cur = table->head; cur != NULL; cur = cur->next) {
+					if (p - buf < 12) {
+						ret = FF4_ERR_INTERNAL;
+						break;
+					}
+					ff4_put_be32(p + 0, cur->a);
+					ff4_put_be32(p + 4, cur->b);
+					p += 12;
 				}
-				ff4_put_be32(p + 0, cur->a);
-				ff4_put_be32(p + 4, cur->b);
-				p += 12;
-			}
-			if (ret == FF4_OK) {
-				outBuf->data = buf;
-				outBuf->size = totalSize;
-				buf = NULL;
+				if (ret == FF4_OK) {
+					outBuf->data = buf;
+					outBuf->size = totalSize;
+					buf = NULL;
+				}
 			}
 		}
 	}
@@ -1581,61 +1582,61 @@ int32_t ff4_plan_usmt(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, void *usm
 	uint64_t payloadSize = 0;
 	int32_t ret = FF4_OK;
 
-	if (sess == NULL || opts == NULL || model == NULL || outPlan == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (model->mtdtHead != NULL) {
-		mtdt = (Ff4MtdtPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mtdt));
-		if (mtdt == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_mtdt(sess, opts, model->mtdtHead, mtdt);
-			if (ret == FF4_OK) {
-				outPlan->mtdtPlan = mtdt;
-				mtdt = NULL;
-			}
-		}
-	}
-
-	if (ret == FF4_OK && model->mtdfHead != NULL) {
-		mtdf = (Ff4MtdfPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mtdf));
-		if (mtdf == NULL) {
-			ret = FF4_ERR_NO_MEM;
-		} else {
-			ret = ff4_plan_mtdf(sess, opts, model->mtdfHead, mtdf);
-			if (ret == FF4_OK) {
-				outPlan->mtdfPlan = mtdf;
-				mtdf = NULL;
-			}
-		}
-	}
-
-	if (ret == FF4_OK) {
-		for (mtsm = model->mtsmHead; mtsm != NULL; mtsm = mtsm->next) {
-			mtsmPlan = (Ff4MtsmPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
-								 sizeof(*mtsmPlan));
-			if (mtsmPlan == NULL) {
+	if (sess == NULL || opts == NULL || model == NULL || outPlan == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		if (model->mtdtHead != NULL) {
+			mtdt = (Ff4MtdtPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mtdt));
+			if (mtdt == NULL) {
 				ret = FF4_ERR_NO_MEM;
-				break;
+			} else {
+				ret = ff4_plan_mtdt(sess, opts, model->mtdtHead, mtdt);
+				if (ret == FF4_OK) {
+					outPlan->mtdtPlan = mtdt;
+					mtdt = NULL;
+				}
 			}
-			ret = ff4_plan_mtsm(sess, opts, mtsm, mtsmPlan);
-			if (ret != FF4_OK)
-				break;
-			if (outPlan->mtsmHead != NULL)
-				outPlan->mtsmTail->next = mtsmPlan;
-			else
-				outPlan->mtsmHead = mtsmPlan;
-			outPlan->mtsmTail = mtsmPlan;
-			mtsmPlan = NULL;
+		}
+
+		if (ret == FF4_OK && model->mtdfHead != NULL) {
+			mtdf = (Ff4MtdfPlan *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*mtdf));
+			if (mtdf == NULL) {
+				ret = FF4_ERR_NO_MEM;
+			} else {
+				ret = ff4_plan_mtdf(sess, opts, model->mtdfHead, mtdf);
+				if (ret == FF4_OK) {
+					outPlan->mtdfPlan = mtdf;
+					mtdf = NULL;
+				}
+			}
+		}
+
+		if (ret == FF4_OK) {
+			for (mtsm = model->mtsmHead; mtsm != NULL; mtsm = mtsm->next) {
+				mtsmPlan = (Ff4MtsmPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
+									 sizeof(*mtsmPlan));
+				if (mtsmPlan == NULL) {
+					ret = FF4_ERR_NO_MEM;
+					break;
+				}
+				ret = ff4_plan_mtsm(sess, opts, mtsm, mtsmPlan);
+				if (ret != FF4_OK)
+					break;
+				if (outPlan->mtsmHead != NULL)
+					outPlan->mtsmTail->next = mtsmPlan;
+				else
+					outPlan->mtsmHead = mtsmPlan;
+				outPlan->mtsmTail = mtsmPlan;
+				mtsmPlan = NULL;
+			}
+		}
+
+		if (ret == FF4_OK) {
+			ret = ff4_write_usmt_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
+			if (ret == FF4_OK)
+				ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
 		}
 	}
-
-	if (ret == FF4_OK) {
-		ret = ff4_write_usmt_payload(sess, opts, NULL, 0, outPlan, &payloadSize, NULL);
-		if (ret == FF4_OK)
-			ret = ff4_calc_box_size(sess, opts, payloadSize, &outPlan->boxSize);
-	}
-
 	ff4_pool_free(sess, mtdt);
 	ff4_pool_free(sess, mtdf);
 	ff4_free_mtsm_plan_list(sess, mtsmPlan);
