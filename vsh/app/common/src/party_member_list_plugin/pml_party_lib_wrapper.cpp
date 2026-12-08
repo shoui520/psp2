@@ -173,7 +173,7 @@ void PmlMainThreadNotifier::DispatchCallback(void *arg)
 /* ---- PmlMemberInfo ---- */
 
 PmlMemberInfo::PmlMemberInfo()
-	: m_status(0), m_selected(0), m_preselected(0)
+	: m_status(0)
 {
 	sce_paf_memset(&m_npId, 0, sizeof(m_npId));
 	sce_paf_memset(m_titleName, 0, 4);
@@ -183,7 +183,7 @@ PmlMemberInfo::PmlMemberInfo()
 }
 
 PmlMemberInfo::PmlMemberInfo(const SceNpId *npId, const char *titleName, uint8_t status)
-	: m_status(status), m_selected(0), m_preselected(0)
+	: m_status(status)
 {
 	sce_paf_memset(&m_npId, 0, sizeof(m_npId));
 	sce_paf_memset(m_titleName, 0, sizeof(m_titleName));

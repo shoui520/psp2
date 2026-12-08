@@ -620,7 +620,7 @@ public:
 
 class PmlMessageDialogParam : public PmlGuiParam {
 public:
-	PmlMessageDialogParam() : m_messageId(0), m_errorCode(0), m_message() {}
+	PmlMessageDialogParam() : m_message() {}
 	virtual ~PmlMessageDialogParam() {}
 
 	SceInt32 m_messageId;
