@@ -150,14 +150,16 @@ intrusive_ptr<Surface> PmlAvatarJob::LoadAvatarAndPanel(const char *onlineId, Su
 		return intrusive_ptr<Surface>();
 
 	intrusive_ptr<Surface> avatar;
-	if (profile.icon.data != NULL)
-		avatar = LoadSurfaceFromUrl(profile.icon.data, pool);
+	const char *iconUrl = profile.icon.data;
+	if (iconUrl != NULL)
+		avatar = LoadSurfaceFromUrl(iconUrl, pool);
 
 	if (IsCanceled())
 		return intrusive_ptr<Surface>();
 
-	if (profile.panel.panelUrl != NULL)
-		m_panelSurface = LoadSurfaceFromUrl(profile.panel.panelUrl, pool);
+	const char *panelUrl = profile.panel.panelUrl;
+	if (panelUrl != NULL)
+		m_panelSurface = LoadSurfaceFromUrl(panelUrl, pool);
 
 	return avatar;
 }
@@ -184,27 +186,26 @@ int PmlAvatarQueue::Create()
 {
 	if (s_instance == NULL) {
 		s_instance = new PmlAvatarQueue();
-		if (s_instance != NULL)
-			s_instance->m_queue = NULL;
+		if (s_instance == NULL)
+			return 0;
 	}
-	if (s_instance != NULL) {
-		JobQueue::Option opt;
-		opt.priority = 0x100000FB;
-		opt.stackSize = 0x4000;
-		opt.numThreads = 1;
-		s_instance->m_queue = new JobQueue("ScePmlDialogAvatarImageQueue", &opt);
-	}
+	JobQueue::Option opt;
+	opt.numThreads = 1;
+	opt.priority = 0x100000FB;
+	opt.stackSize = 0x4000;
+	s_instance->m_queue = new JobQueue("ScePmlDialogAvatarImageQueue", &opt);
 	return 0;
 }
 
 int PmlAvatarQueue::Destroy()
 {
-	if (s_instance != NULL) {
-		if (s_instance->m_queue != NULL) {
-			s_instance->m_queue->CancelAllItems();
-			s_instance->m_queue->WaitEmpty();
-			delete s_instance->m_queue;
-			s_instance->m_queue = NULL;
+	PmlAvatarQueue *instance = s_instance;
+	if (instance != NULL) {
+		if (instance->m_queue != NULL) {
+			instance->m_queue->CancelAllItems();
+			instance->m_queue->WaitEmpty();
+			delete instance->m_queue;
+			instance->m_queue = NULL;
 		}
 		delete s_instance;
 		s_instance = NULL;

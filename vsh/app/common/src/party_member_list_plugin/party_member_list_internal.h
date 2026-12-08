@@ -584,6 +584,9 @@ public:
 
 class PmlAvatarQueue {
 public:
+	PmlAvatarQueue() : m_queue(NULL) {}
+	~PmlAvatarQueue() {}
+
 	static int Create();
 	static int Destroy();
 	static void CancelAll();
