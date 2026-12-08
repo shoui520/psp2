@@ -143,18 +143,20 @@ static inline int create_mem_block_and_mspace(SceKernelMemBlockType memBlockType
 			  31, "create_mem_block_and_mspace");
 	ret = sceKernelAllocMemBlock(PARTY_INVT_MEMBLOCK_NAME, memBlockType,
 				     PARTY_INVT_MEMBLOCK_SIZE, NULL);
-	if (ret >= 0) {
-		g_partyInviteSystem.m_memBlockUid = ret;
-		ret = sceKernelGetMemBlockBase(ret, &base);
-		if (ret >= 0) {
-			g_partyInviteSystem.m_mspace =
-				sceClibMspaceCreate(base, PARTY_INVT_MEMBLOCK_SIZE);
-			if (g_partyInviteSystem.m_mspace != NULL)
-				return 0;
-			ret = PML_ERROR_OUT_OF_MEMORY;
-		}
-		sceKernelFreeMemBlock(g_partyInviteSystem.m_memBlockUid);
+	if (ret < 0) {
+		g_partyInviteSystem.m_memBlockUid = 0;
+		return ret;
 	}
+	g_partyInviteSystem.m_memBlockUid = ret;
+	ret = sceKernelGetMemBlockBase(ret, &base);
+	if (ret >= 0) {
+		g_partyInviteSystem.m_mspace =
+			sceClibMspaceCreate(base, PARTY_INVT_MEMBLOCK_SIZE);
+		if (g_partyInviteSystem.m_mspace != NULL)
+			return 0;
+		ret = PML_ERROR_OUT_OF_MEMORY;
+	}
+	sceKernelFreeMemBlock(g_partyInviteSystem.m_memBlockUid);
 	g_partyInviteSystem.m_memBlockUid = 0;
 	return ret;
 }
@@ -181,11 +183,10 @@ static inline int create_ipmi_wrapper_client(const IpmiWrapper::Client::Config *
 		ret = IpmiWrapper::Client::create(&g_partyInviteSystem.m_client,
 						  config,
 						  g_partyInviteSystem.m_clientMemory);
-		if (ret < 0) {
-			sceClibMspaceFree(g_partyInviteSystem.m_mspace,
-					  g_partyInviteSystem.m_clientMemory);
-			g_partyInviteSystem.m_clientMemory = NULL;
-		}
+		/* Sony's build frees the buffer whatever create returned */
+		sceClibMspaceFree(g_partyInviteSystem.m_mspace,
+				  g_partyInviteSystem.m_clientMemory);
+		g_partyInviteSystem.m_clientMemory = NULL;
 	}
 	return ret;
 }
@@ -254,11 +255,12 @@ int sceNpPartyInviteListInit(SceKernelMemBlockType memBlockType,
 	if (ret >= 0) {
 		ret = g_partyInviteSystem.m_client->connect();
 		if (ret >= 0) {
-			IPMI::Client *client = g_partyInviteSystem.m_client->getClient();
-			if (client != NULL) {
+			if (g_partyInviteSystem.m_client->getClient() == NULL) {
+				ret = PML_ERROR_UNKNOWN;
+			} else {
 				ret = g_partyInviteSystem.CreateMutex();
 				if (ret >= 0) {
-					ret = partyInviteIpcInit(client);
+					ret = partyInviteIpcInit(g_partyInviteSystem.m_client->getClient());
 					if (ret == 0) {
 						g_partyInviteSystem.m_callback = callback;
 						g_partyInviteSystem.m_userArg = userArg;
@@ -267,8 +269,6 @@ int sceNpPartyInviteListInit(SceKernelMemBlockType memBlockType,
 					}
 					g_partyInviteSystem.DeleteMutex();
 				}
-			} else {
-				ret = PML_ERROR_UNKNOWN;
 			}
 			g_partyInviteSystem.m_client->disconnect();
 		}
