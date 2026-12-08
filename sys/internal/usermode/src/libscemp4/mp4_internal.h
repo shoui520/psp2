@@ -952,6 +952,57 @@ public:
 };
 
 /* Movie track (208 bytes) */
+/* Object freed with the mspace once the last owner of its "CriticalSmart" control releases it */
+template <typename T>
+inline void mp4DestroyShared(T *obj)
+{
+	obj->~T();
+	mp4MspaceFree(obj);
+}
+
+inline void mp4DestroyShared(Mp4SampleSizeTable *tbl)
+{
+	if (tbl->stcoMap.atom != NULL)
+		tbl->stcoMap.atom->unmapBuffer();
+	if (tbl->stscMap.atom != NULL)
+		tbl->stscMap.atom->unmapBuffer();
+	if (tbl->stszMap.atom != NULL)
+		tbl->stszMap.atom->unmapBuffer();
+	mp4MspaceFree(tbl);
+}
+
+/* Reference-counted owning pointer; the control block holds the count and its mutex */
+template <typename T>
+struct Mp4SmartPtr {
+	T             *ptr;
+	Mp4RefControl *ref;
+
+	~Mp4SmartPtr() { release(); }
+
+	void release()
+	{
+		Mp4RefControl *ctrl = ref;
+		if (ctrl != NULL) {
+			mp4AtomicDec32((volatile uint32_t *)&ctrl->refCount);
+			if (ctrl->refCount <= 0) {
+				Mp4RefControl *deadRef = ref;
+				if (deadRef != NULL) {
+					sceKernelDeleteLwMutex(&deadRef->mutex);
+					mp4MspaceFree(deadRef);
+				}
+				T *deadObj = ptr;
+				if (deadObj != NULL)
+					mp4DestroyShared(deadObj);
+			}
+		}
+		ptr = NULL;
+		ref = NULL;
+	}
+
+	T *operator->() const { return ptr; }
+	operator T *() const { return ptr; }
+};
+
 class Mp4Track {
 public:
 	static void *operator new(size_t size) { return mp4MspaceAllocZero(1, size); }
@@ -986,12 +1037,9 @@ public:
 	int64_t                  trackDuration;
 	uint8_t                  languageCode[4];
 	Mp4Atom                 *stblAtom;
-	Mp4StreamFormat         *streamFormat;
-	Mp4RefControl           *streamFormatRef;
-	Mp4SampleSizeTable      *sampleSizeTable;
-	Mp4RefControl           *sampleSizeTableRef;
-	Mp4SyncSampleTable      *syncSampleTable;
-	Mp4RefControl           *syncSampleTableRef;
+	Mp4SmartPtr<Mp4StreamFormat>    streamFormat;
+	Mp4SmartPtr<Mp4SampleSizeTable> sampleSizeTable;
+	Mp4SmartPtr<Mp4SyncSampleTable> syncSampleTable;
 	Mp4TimeToSampleTable    *timeToSampleTable;
 	Mp4RefControl           *timeToSampleTableRef;
 	int32_t                  trackTableReserved;
@@ -1175,50 +1223,9 @@ inline __attribute__((always_inline)) Mp4Track::~Mp4Track()
 		this->cttsOffsets90k = NULL;
 	}
 
-	if (this->streamFormatRef != NULL) {
-		mp4AtomicDec32((volatile uint32_t *)&this->streamFormatRef->refCount);
-		if (this->streamFormatRef->refCount <= 0) {
-			sceKernelDeleteLwMutex(&this->streamFormatRef->mutex);
-			mp4MspaceFree(this->streamFormatRef);
-			if (this->streamFormat != NULL) {
-				this->streamFormat->~Mp4StreamFormat();
-				mp4MspaceFree(this->streamFormat);
-			}
-		}
-		this->streamFormat = NULL;
-		this->streamFormatRef = NULL;
-	}
-	if (this->sampleSizeTableRef != NULL) {
-		mp4AtomicDec32((volatile uint32_t *)&this->sampleSizeTableRef->refCount);
-		if (this->sampleSizeTableRef->refCount <= 0) {
-			sceKernelDeleteLwMutex(&this->sampleSizeTableRef->mutex);
-			mp4MspaceFree(this->sampleSizeTableRef);
-			if (this->sampleSizeTable != NULL) {
-				if (this->sampleSizeTable->stcoMap.atom != NULL)
-					this->sampleSizeTable->stcoMap.atom->unmapBuffer();
-				if (this->sampleSizeTable->stscMap.atom != NULL)
-					this->sampleSizeTable->stscMap.atom->unmapBuffer();
-				if (this->sampleSizeTable->stszMap.atom != NULL)
-					this->sampleSizeTable->stszMap.atom->unmapBuffer();
-				mp4MspaceFree(this->sampleSizeTable);
-			}
-		}
-		this->sampleSizeTable = NULL;
-		this->sampleSizeTableRef = NULL;
-	}
-	if (this->syncSampleTableRef != NULL) {
-		mp4AtomicDec32((volatile uint32_t *)&this->syncSampleTableRef->refCount);
-		if (this->syncSampleTableRef->refCount <= 0) {
-			sceKernelDeleteLwMutex(&this->syncSampleTableRef->mutex);
-			mp4MspaceFree(this->syncSampleTableRef);
-			if (this->syncSampleTable != NULL) {
-				this->syncSampleTable->~Mp4SyncSampleTable();
-				mp4MspaceFree(this->syncSampleTable);
-			}
-		}
-		this->syncSampleTable = NULL;
-		this->syncSampleTableRef = NULL;
-	}
+	this->streamFormat.release();
+	this->sampleSizeTable.release();
+	this->syncSampleTable.release();
 	if (this->timeToSampleTableRef != NULL) {
 		mp4AtomicDec32((volatile uint32_t *)&this->timeToSampleTableRef->refCount);
 		if (this->timeToSampleTableRef->refCount <= 0) {

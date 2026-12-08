@@ -51,36 +51,14 @@ static void mp4ReleaseSmartPtr(T **objSlot, Mp4RefControl **ctrlSlot)
 	if (ctrl != NULL) {
 		mp4AtomicDec32((volatile uint32_t *)&ctrl->refCount);
 		if (ctrl->refCount <= 0) {
-			sceKernelDeleteLwMutex(&ctrl->mutex);
-			mp4MspaceFree(ctrl);
+			if (*ctrlSlot != NULL) {
+				sceKernelDeleteLwMutex(&(*ctrlSlot)->mutex);
+				mp4MspaceFree(*ctrlSlot);
+			}
 			T *obj = *objSlot;
 			if (obj != NULL) {
 				obj->~T();
 				mp4MspaceFree(obj);
-			}
-		}
-	}
-	*objSlot = NULL;
-	*ctrlSlot = NULL;
-}
-
-static inline __attribute__((always_inline)) void mp4ReleaseSampleSizeTable(Mp4SampleSizeTable **objSlot, Mp4RefControl **ctrlSlot)
-{
-	Mp4RefControl *ctrl = *ctrlSlot;
-	if (ctrl != NULL) {
-		mp4AtomicDec32((volatile uint32_t *)&ctrl->refCount);
-		if (ctrl->refCount <= 0) {
-			sceKernelDeleteLwMutex(&ctrl->mutex);
-			mp4MspaceFree(ctrl);
-			Mp4SampleSizeTable *tbl = *objSlot;
-			if (tbl != NULL) {
-				if (tbl->stcoMap.atom != NULL)
-					tbl->stcoMap.atom->unmapBuffer();
-				if (tbl->stscMap.atom != NULL)
-					tbl->stscMap.atom->unmapBuffer();
-				if (tbl->stszMap.atom != NULL)
-					tbl->stszMap.atom->unmapBuffer();
-				mp4MspaceFree(tbl);
 			}
 		}
 	}
@@ -356,9 +334,9 @@ bool Mp4Track::parseStsd(int64_t avgFrameDuration, Mp4Atom *stsdAtom)
 
 	Mp4StreamFormat *fmt = new Mp4StreamFormat(this->streamFlags);
 
-	mp4ReleaseSmartPtr(&this->streamFormat, &this->streamFormatRef);
-	this->streamFormat = fmt;
-	this->streamFormatRef = mp4CreateRefControl();
+	this->streamFormat.release();
+	this->streamFormat.ptr = fmt;
+	this->streamFormat.ref = mp4CreateRefControl();
 
 	return (this->streamFormat != NULL) && (this->streamFormat->parseSampleDescription(avgFrameDuration, entryAtom) != 0);
 }
@@ -411,9 +389,9 @@ int Mp4Track::parseMedia(Mp4Atom *mdiaAtom, int64_t editOffset)
 	}
 
 	Mp4SampleSizeTable *szTbl = new Mp4SampleSizeTable();
-	mp4ReleaseSampleSizeTable(&this->sampleSizeTable, &this->sampleSizeTableRef);
-	this->sampleSizeTable = szTbl;
-	this->sampleSizeTableRef = mp4CreateRefControl();
+	this->sampleSizeTable.release();
+	this->sampleSizeTable.ptr = szTbl;
+	this->sampleSizeTable.ref = mp4CreateRefControl();
 
 	if (this->sampleSizeTable == NULL || this->sampleSizeTable->init(this->stblAtom) != MP4_OK) {
 		mdhdAtom->unmapBuffer();
@@ -421,9 +399,9 @@ int Mp4Track::parseMedia(Mp4Atom *mdiaAtom, int64_t editOffset)
 	}
 
 	Mp4SyncSampleTable *syncTbl = new Mp4SyncSampleTable();
-	mp4ReleaseSmartPtr(&this->syncSampleTable, &this->syncSampleTableRef);
-	this->syncSampleTable = syncTbl;
-	this->syncSampleTableRef = mp4CreateRefControl();
+	this->syncSampleTable.release();
+	this->syncSampleTable.ptr = syncTbl;
+	this->syncSampleTable.ref = mp4CreateRefControl();
 	if (this->syncSampleTable == NULL) {
 		mdhdAtom->unmapBuffer();
 		return 0;
@@ -925,11 +903,10 @@ Mp4Movie::Mp4Movie(Mp4Atom *inRootAtom, SceAvPlayerMemAllocator *inAllocator, in
 			for (uint32_t i = 0; i < this->tracks.count; i++) {
 				Mp4TrackFragment *frag = mgr->getTrackFragment(i);
 				if (frag != NULL) {
-					Mp4Track *trk = mp4TrackListElem(&this->tracks, i);
-					trk->fragmentTrack = frag;
-					trk->fragmentMgr = mgr;
-					frag->mediaTimescale = (uint32_t)trk->mediaTimescale;
-					frag->trackDuration = trk->trackDuration;
+					this->tracks.at(i)->fragmentTrack = frag;
+					this->tracks.at(i)->fragmentMgr = mgr;
+					frag->mediaTimescale = (uint32_t)this->tracks.at(i)->mediaTimescale;
+					frag->trackDuration = this->tracks.at(i)->trackDuration;
 					frag->timeScaleFactor = 1.0f;
 				}
 			}
