@@ -142,7 +142,7 @@ int32_t AvcEncoder::Init(const AvrecConfig *cfg, MemAllocator *allocator, uint32
 	m_width = cfg->width;
 	m_pitch = cfg->pitch;
 	m_height = cfg->height;
-	m_flag96 = (uint8_t)cfg->reserved;
+	m_avcOption = cfg->avcOption;
 	m_framesSinceIdr = 28;
 
 	int32_t ret = BuildParams(cfg, &videoInit, &queryParam, &libMemSize, &encMem);

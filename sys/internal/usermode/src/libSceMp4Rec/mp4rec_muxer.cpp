@@ -31,13 +31,13 @@ static const uint8_t s_aacDecoderSpecificInfo[2] = { 0x11, 0x90 };
 
 extern "C" {
 
-int32_t Mp4RecFormatDateUtf16Be(SceUInt64 tickVal, char *outBuf, size_t outSize)
+int32_t Mp4RecFormatDateUtf16Be(SceRtcTick tick, char *outBuf, size_t outSize)
 {
-	if (outBuf == NULL || outSize < 40U)
+	if (outBuf == NULL)
+		return (int32_t)SCE_MP4REC_ERROR_INVALID_ARG;
+	if (outSize < 40U)
 		return (int32_t)SCE_MP4REC_ERROR_INVALID_ARG;
 
-	SceRtcTick tick;
-	tick.tick = tickVal;
 	SceDateTime dt;
 	int32_t ret = sceRtcSetTick(&dt, &tick);
 	if (ret < 0)
@@ -48,9 +48,9 @@ int32_t Mp4RecFormatDateUtf16Be(SceUInt64 tickVal, char *outBuf, size_t outSize)
 		dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second);
 	outBuf[19] = '\0';
 
-	for (int32_t i = 19; i >= 0; i--) {
-		outBuf[i * 2 + 1] = outBuf[i];
-		outBuf[i * 2] = '\0';
+	for (int32_t i = 20; i > 0; i--) {
+		outBuf[i * 2 - 1] = outBuf[i - 1];
+		outBuf[i - 1] = '\0';
 	}
 	return 40;
 }

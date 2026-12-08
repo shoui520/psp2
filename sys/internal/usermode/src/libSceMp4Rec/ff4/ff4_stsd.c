@@ -1,6 +1,6 @@
 /*
  * Sony FF4 MP4 muxer: Sample Description entries (stsd) — mp4v, avc1/avcC,
- * mp4a, mp4s, esds, sinf, STCS/3STG/3STP, LBIN, 3DDS UUID, and book/plain.
+ * mp4a, mp4s, esds, sinf, STGS/3STG/3STP, LBIN, 3DDS UUID, and book/plain.
  */
 #include "ff4_internal.h"
 
@@ -13,7 +13,7 @@
 #define FF4_BOX_MP4A 0x6D703461u
 #define FF4_BOX_MP4S 0x6D703473u
 #define FF4_BOX_LBIN 0x4C42494Eu
-#define FF4_BOX_STCS 0x53544353u
+#define FF4_BOX_STGS 0x53544753u
 #define FF4_BOX_3STG 0x33535447u
 #define FF4_BOX_3STP 0x33535450u
 #define FF4_UUID_3DDS_0 0x33444453u
@@ -262,25 +262,27 @@ int32_t ff4_init_stsd_text(Ff4SessionImpl *sess, const void *inPtr, void *outDat
 {
 	const Ff4TextInitInput *in = (const Ff4TextInitInput *)inPtr;
 	Ff4TextEntryData tmp;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || in == NULL || outData == NULL)
-		return FF4_ERR_INVALID_ARG;
-	if (in->kind != 8u && in->kind != 9u)
-		return FF4_ERR_INTERNAL;
-
-	ff4_memset(sess, &tmp, 0, sizeof(tmp));
-	tmp.fourcc = (in->kind == 8u) ? FF4_BOX_STCS : FF4_BOX_3STG;
-	tmp.dataRefIndex = in->dataRefIndex;
-	tmp.version = in->version;
-	tmp.width = in->width;
-	tmp.height = in->height;
-	tmp.horizRes = ((uint32_t)in->horizResHi << 16) | (uint32_t)in->horizResLo;
-	tmp.vertRes = ((uint32_t)in->vertResHi << 16) | (uint32_t)in->vertResLo;
-	tmp.originX = in->originX;
-	tmp.originY = in->originY;
-	tmp.colorDepth = in->colorDepth;
-	ff4_memcpy(sess, outData, sizeof(tmp), &tmp, sizeof(tmp));
-	return FF4_OK;
+	if (sess == NULL || in == NULL || outData == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (in->kind != 8u && in->kind != 9u) {
+		ret = FF4_ERR_INTERNAL;
+	} else {
+		ff4_memset(sess, &tmp, 0, sizeof(tmp));
+		tmp.fourcc = (in->kind == 8u) ? FF4_BOX_STGS : FF4_BOX_3STG;
+		tmp.dataRefIndex = in->dataRefIndex;
+		tmp.version = in->version;
+		tmp.width = in->width;
+		tmp.height = in->height;
+		tmp.horizRes = ((uint32_t)in->horizResHi << 16) | (uint32_t)in->horizResLo;
+		tmp.vertRes = ((uint32_t)in->vertResHi << 16) | (uint32_t)in->vertResLo;
+		tmp.originX = in->originX;
+		tmp.originY = in->originY;
+		tmp.colorDepth = in->colorDepth;
+		ff4_memcpy(sess, outData, sizeof(tmp), &tmp, sizeof(tmp));
+	}
+	return ret;
 }
 
 typedef struct Ff4Mp4aInitInput {
@@ -1600,7 +1602,7 @@ int32_t ff4_plan_mp4s_entry(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-/* ---- 3GPP / STCS text entries ---- */
+/* ---- 3GPP / STGS text entries ---- */
 
 int32_t ff4_write_3stp_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			       const void *planPtr, uint64_t *outWritten, uint64_t *accumWritten)

@@ -317,7 +317,7 @@ typedef struct AvrecConfig {
 	uint32_t audioBitrate;
 	int32_t writeThreadAffinity;
 	int32_t writeThreadPriority;
-	uint32_t reserved;
+	uint8_t avcOption;		/* a byte the AVC encoder keeps (Sony reads it with ldrb); name ours */
 	uint32_t modeOption;
 } AvrecConfig;
 
@@ -402,7 +402,7 @@ typedef struct Mp4RecThumbnailAttr {
 
 /* Utility functions */
 uint32_t Mp4RecTranslateError(uint32_t err);
-int32_t Mp4RecFormatDateUtf16Be(SceUInt64 tick, char *outBuf, size_t outSize);
+int32_t Mp4RecFormatDateUtf16Be(SceRtcTick tick, char *outBuf, size_t outSize);
 uint32_t Mp4RecRescaleDuration(uint32_t ticks, uint32_t srcScale, uint32_t dstScale, uint32_t *outVal);
 int32_t Mp4RecBuildChapterData(uint8_t *outBuf, uint32_t outSize, const uint32_t *chapters,
 	uint32_t chapterCount, uint32_t totalDuration90k);
@@ -680,8 +680,7 @@ public:
 	SceUIntVAddr m_workMemAddr;
 	void *m_contextMem;
 	SceAvcencEncoderHandle m_encHandle;
-	uint8_t m_flag96;
-	uint8_t m_pad97[3];
+	uint8_t m_avcOption;
 	uint32_t m_framesSinceIdr;
 	uint32_t m_encodedCount;
 };

@@ -69,13 +69,10 @@ int32_t Avrec::Cleanup()
 
 int32_t Avrec::ValidateConfig(const AvrecConfig *cfg)
 {
-	if (cfg->format != 0 || cfg->videoCodec != 0)
-		return MP4REC_AVREC_ERR_INVALID_VALUE;
-	if ((cfg->width & 0xFU) != 0 || (cfg->pitch & 0xFU) != 0)
-		return MP4REC_AVREC_ERR_INVALID_VALUE;
-	if (cfg->width > cfg->pitch || (cfg->height & 0xFU) != 0)
-		return MP4REC_AVREC_ERR_INVALID_VALUE;
-	if (cfg->frameRateCode > 3U || cfg->audioCodec != 0 || cfg->audioSampleRateCode != 0)
+	if (cfg->format != 0 || cfg->videoCodec != 0 ||
+	    (cfg->width & 0xFU) != 0 || (cfg->pitch & 0xFU) != 0 ||
+	    cfg->width > cfg->pitch || (cfg->height & 0xFU) != 0 ||
+	    cfg->frameRateCode > 3U || cfg->audioCodec != 0 || cfg->audioSampleRateCode != 0)
 		return MP4REC_AVREC_ERR_INVALID_VALUE;
 	return 0;
 }
@@ -99,10 +96,10 @@ int32_t Avrec::Init(const char *filePath, const AvrecConfig *cfg, MemAllocator *
 		if (avcMem == NULL || aacMem == NULL || muxMem == NULL || mtxMem == NULL)
 			status = MP4REC_AVREC_ERR_OUT_OF_MEMORY;
 
-		m_avcEnc = (avcMem != NULL) ? new (avcMem) AvcEncoder() : NULL;
-		m_aacEnc = (aacMem != NULL) ? new (aacMem) AacEncoder() : NULL;
-		m_muxer = (muxMem != NULL) ? new (muxMem) Mp4Muxer() : NULL;
-		s_avrecSpaceMutex = (mtxMem != NULL) ? new (mtxMem) Mp4RecMutex(&status, "SceMp4RecAvrecMutex", 3) : NULL;
+		m_avcEnc = new (avcMem) AvcEncoder();
+		m_aacEnc = new (aacMem) AacEncoder();
+		m_muxer = new (muxMem) Mp4Muxer();
+		s_avrecSpaceMutex = new (mtxMem) Mp4RecMutex(&status, "SceMp4RecAvrecMutex", 3);
 
 		if (status >= 0) {
 			status = m_avcEnc->Init(&m_config, m_allocator, &m_videoAuBufSize);
@@ -218,9 +215,12 @@ int32_t Avrec::AddVideoFrame(const void *yuv, uint32_t size, uint8_t *outDropped
 	s_avrecSpaceMutex->Unlock();
 
 	uint32_t outSize = m_videoAuBufSize;
-	uint32_t margin = 2U * (((uint32_t)m_avcEnc->GetMaxGopFrames() << 7) + 0x2000U + m_avcEnc->GetMaxFrameBytes());
+	uint32_t margin = ((uint32_t)m_avcEnc->GetMaxGopFrames() << 7) + 0x2000U;
+	margin = 2U * (m_avcEnc->GetMaxFrameBytes() + margin);
 	uint32_t freeSpace = m_muxer->m_videoBuf.GetFreeSpace();
-	int32_t dropFlag = (freeSpace <= margin) ? 1 : 0;
+	int32_t dropFlag = 0;
+	if (freeSpace <= margin)
+		dropFlag = 1;
 
 	AvrecVideoFrameMeta meta;
 	ret = m_avcEnc->Encode(yuv, size, m_videoAuBuf, &outSize, &meta, &dropFlag);
@@ -228,10 +228,10 @@ int32_t Avrec::AddVideoFrame(const void *yuv, uint32_t size, uint8_t *outDropped
 		ret = m_muxer->AddVideoAu(m_videoAuBuf, outSize, &meta);
 		if (ret >= 0) {
 			ret = (int32_t)outSize;
-			*outDropped = (uint8_t)dropFlag;
+			*outDropped = (dropFlag == 1);
 		}
 	}
-	if (dropFlag != 0)
+	if (dropFlag == 1)
 		ret = (int32_t)SCE_MP4REC_ERROR_AVREC_VIDEO_BUFFER_FULL;
 	return ret;
 }

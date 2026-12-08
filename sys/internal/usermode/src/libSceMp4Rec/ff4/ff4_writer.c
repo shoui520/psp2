@@ -4,17 +4,6 @@
  */
 #include "ff4_internal.h"
 
-/* Sony UUID constants */
-static const uint32_t s_mtsdUuid[4] = {
-	0x4D545344u, 0x21D24FCEu, 0xBB88695Cu, 0xFAC9C740u
-};
-static const uint32_t s_xmpUuid[4] = {
-	0x508DEEF1u, 0x21864FCEu, 0xAAB21A44u, 0xD249B086u
-};
-static const uint32_t s_zpckUuid[4] = {
-	0x5A50434Bu, 0x21D24FCEu, 0xBB88695Cu, 0xFAC9C740u
-};
-
 /* Internal parameter structs matching Sony's ABI */
 typedef struct Ff4WriterCreateCfg {
 	uint64_t maxMemorySize;
@@ -2454,12 +2443,15 @@ int32_t Ff4LinkMtsdSample(Ff4Writer writerHandle, uint32_t groupId, uint32_t tra
 	return ff4_append_zpck_entry_to_mtdt(writer->sess, mtdt, pair);
 }
 
-static int32_t ff4_write_named_uuid_header(Ff4WriterImpl *writer, void *fileCtx, uint64_t pos,
-					   const uint32_t uuid[4], uint64_t payloadSize,
-					   uint64_t *outHeaderSize)
+/* A uuid box header for a fixed UUID: the UUID is built in a cleared local, planned and written; the
+   header's size is returned. Sony repeats this body in each fixed-UUID writer. */
+static inline __attribute__((always_inline)) int32_t ff4_write_fixed_uuid_header(Ff4WriterImpl *writer,
+		void *fileCtx, uint64_t pos, uint32_t uuid0, uint32_t uuid1, uint32_t uuid2, uint32_t uuid3,
+		uint64_t payloadSize, uint64_t *outHeaderSize)
 {
+	uint64_t written;
+	uint32_t uuid[4];
 	Ff4RawUuidPlan plan;
-	uint64_t written = 0;
 	int32_t ret;
 
 	if (writer == NULL || outHeaderSize == NULL)
@@ -2467,11 +2459,15 @@ static int32_t ff4_write_named_uuid_header(Ff4WriterImpl *writer, void *fileCtx,
 	if (payloadSize > 0xFFFFFFFFFFFFFFDFULL)
 		return FF4_ERR_INVALID_ARG;
 
-	ff4_memset(writer->sess, &plan, 0, sizeof(plan));
+	written = 0;
+	ff4_memset(writer->sess, uuid, 0, sizeof(uuid));
+	uuid[0] = uuid0;
+	uuid[1] = uuid1;
+	uuid[2] = uuid2;
+	uuid[3] = uuid3;
 	ret = ff4_plan_raw_uuid(writer->sess, &writer->opts, uuid, payloadSize, &plan);
 	if (ret == FF4_OK) {
-		ret = ff4_write_raw_uuid_box(writer->sess, &writer->opts, fileCtx, pos,
-					     &plan, &written, NULL);
+		ret = ff4_write_raw_uuid_box(writer->sess, &writer->opts, fileCtx, pos, &plan, &written, NULL);
 		if (ret == FF4_OK)
 			*outHeaderSize = written;
 	}
@@ -2481,8 +2477,9 @@ static int32_t ff4_write_named_uuid_header(Ff4WriterImpl *writer, void *fileCtx,
 int32_t Ff4WriteMtsdHeader(Ff4Writer writerHandle, void *fileCtx, uint64_t offset,
 			   uint64_t payloadSize, uint64_t *outHeaderSize)
 {
-	return ff4_write_named_uuid_header((Ff4WriterImpl *)writerHandle, fileCtx, offset,
-					   s_mtsdUuid, payloadSize, outHeaderSize);
+	return ff4_write_fixed_uuid_header((Ff4WriterImpl *)writerHandle, fileCtx, offset,
+					   0x4D545344u, 0x21D24FCEu, 0xBB88695Cu, 0xFAC9C740u,
+					   payloadSize, outHeaderSize);
 }
 
 /* ---- Timestamps & generic/UUID box headers ---- */
@@ -2527,21 +2524,41 @@ int32_t ff4_write_custom_uuid_header(Ff4WriterImpl *writer, void *fileCtx, uint6
 				     const uint32_t uuid[4], uint64_t payloadSize,
 				     uint64_t *outHeaderSize)
 {
-	if (uuid == NULL)
+	uint64_t written;
+	uint32_t uuidCopy[4];
+	Ff4RawUuidPlan plan;
+	int32_t ret;
+
+	if (writer == NULL || uuid == NULL || outHeaderSize == NULL)
 		return FF4_ERR_INVALID_ARG;
-	return ff4_write_named_uuid_header(writer, fileCtx, offset, uuid, payloadSize, outHeaderSize);
+	if (payloadSize > 0xFFFFFFFFFFFFFFDFULL)
+		return FF4_ERR_INVALID_ARG;
+
+	written = 0;
+	ff4_memcpy(writer->sess, uuidCopy, sizeof(uuidCopy), uuid, sizeof(uuidCopy));
+	ret = ff4_plan_raw_uuid(writer->sess, &writer->opts, uuidCopy, payloadSize, &plan);
+	if (ret == FF4_OK) {
+		ret = ff4_write_raw_uuid_box(writer->sess, &writer->opts, fileCtx, offset, &plan, &written, NULL);
+		if (ret == FF4_OK)
+			*outHeaderSize = written;
+	}
+	return ret;
 }
 
 int32_t ff4_write_xmp_uuid_header(Ff4WriterImpl *writer, void *fileCtx, uint64_t offset,
 				  uint64_t payloadSize, uint64_t *outHeaderSize)
 {
-	return ff4_write_named_uuid_header(writer, fileCtx, offset, s_xmpUuid, payloadSize, outHeaderSize);
+	return ff4_write_fixed_uuid_header(writer, fileCtx, offset,
+					   0x508E0CF1u, 0x21864CCFu, 0xAAB26344u, 0xD2498006u,
+					   payloadSize, outHeaderSize);
 }
 
 int32_t ff4_write_zpck_uuid_header(Ff4WriterImpl *writer, void *fileCtx, uint64_t offset,
 				   uint64_t payloadSize, uint64_t *outHeaderSize)
 {
-	return ff4_write_named_uuid_header(writer, fileCtx, offset, s_zpckUuid, payloadSize, outHeaderSize);
+	return ff4_write_fixed_uuid_header(writer, fileCtx, offset,
+					   0x5A50434Bu, 0x21D24FCEu, 0xBB88695Cu, 0xFAC9C740u,
+					   payloadSize, outHeaderSize);
 }
 
 /* ---- OD / Meta descriptor sample APIs ---- */
