@@ -382,11 +382,10 @@ Mp4StreamFormat::~Mp4StreamFormat()
 
 int Mp4StreamFormat::parseEsdsAtom(Mp4Atom *esdsAtom)
 {
-	uint8_t *mapped = NULL;
-	uint8_t *buf;
-	if (esdsAtom != NULL)
-		mapped = esdsAtom->mapBuffer();
-	if (mapped == NULL || (buf = mapped + esdsAtom->getHeaderSize()) == NULL || buf[0] != 0) {
+	uint8_t *buf = (esdsAtom != NULL) ? esdsAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += esdsAtom->getHeaderSize();
+	if (buf == NULL || buf[0] != 0) {
 		if (esdsAtom != NULL)
 			esdsAtom->unmapBuffer();
 		return 0;
@@ -1026,12 +1025,9 @@ int Mp4StreamFormat::parseTimedTextConfig()
 
 int Mp4StreamFormat::parseAudioSampleEntry(Mp4Atom *sampleEntryAtom)
 {
-	uint8_t *buf = NULL;
-	if (sampleEntryAtom != NULL) {
-		buf = sampleEntryAtom->mapBuffer();
-		if (buf != NULL)
-			buf += sampleEntryAtom->getHeaderSize();
-	}
+	uint8_t *buf = (sampleEntryAtom != NULL) ? sampleEntryAtom->mapBuffer() : NULL;
+	if (buf != NULL)
+		buf += sampleEntryAtom->getHeaderSize();
 	if (this->format == MP4_FORMAT_AAC) {
 		this->audioEntry.channels = mp4ReadBe16(buf + 16);
 		this->audioEntry.bitsPerSample = mp4ReadBe16(buf + 18);
