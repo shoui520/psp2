@@ -224,7 +224,7 @@ typedef struct NpGriefInvitationReportParam {
 	char message[2049];			/* +0x1843 (6211) */
 	char sessionId[46];			/* +0x2044 (8260) */
 	char sessionName[257];			/* +0x2072 (8306) */
-	char sessionStatus[256];		/* +0x2173 (8563) */
+	char sessionStatus[513];		/* +0x2173 (8563) */
 } NpGriefInvitationReportParam;
 
 typedef struct NpGriefGameAlertReportParam {
