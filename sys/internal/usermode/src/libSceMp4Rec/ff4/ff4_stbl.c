@@ -449,6 +449,7 @@ int32_t ff4_plan_od_entry(Ff4SessionImpl *sess, Ff4TrefEntry *tref, void *outPla
 {
 	Ff4OdEntryPlan *plan = (Ff4OdEntryPlan *)outPlanPtr;
 	Ff4NodeU32 *cur;
+	Ff4NodeU8 *tag;
 	Ff4OdItemPlan *incNode = NULL;
 	Ff4OdItemPlan *refNode = NULL;
 	int32_t ret = FF4_OK;
@@ -475,8 +476,8 @@ int32_t ff4_plan_od_entry(Ff4SessionImpl *sess, Ff4TrefEntry *tref, void *outPla
 		}
 
 		if (ret == FF4_OK) {
-			for (cur = tref->extraIds; cur != NULL; cur = cur->next) {
-				uint8_t byteVal = (uint8_t)cur->value;
+			for (tag = tref->extraIds; tag != NULL; tag = tag->next) {
+				uint8_t byteVal = tag->value;
 				refNode = (Ff4OdItemPlan *)ff4_pool_alloc(sess, FF4_POOL_META,
 									  sizeof(*refNode));
 				if (refNode == NULL) {

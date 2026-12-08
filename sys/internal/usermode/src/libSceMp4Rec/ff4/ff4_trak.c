@@ -515,31 +515,38 @@ int32_t ff4_add_tref_target_id(Ff4SessionImpl *sess, Ff4NodeGroup *group, const 
 			       uint32_t *outIndex)
 {
 	Ff4NodeU32 *found = NULL;
-	Ff4NodeU32 *node;
+	Ff4NodeU32 *node = NULL;
 	uint32_t idx = 0;
 	int32_t ret;
 
-	if (sess == NULL || group == NULL || param == NULL || outIndex == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL || group == NULL || param == NULL || outIndex == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_find_u32_with_index(group->children, param[1], &found, &idx);
+		if (ret == FF4_OK) {
+			if (found == NULL) {
+				uint32_t id;
 
-	ret = ff4_find_u32_with_index(group->children, param[1], &found, &idx);
-	if (ret != FF4_OK)
-		return ret;
-
-	if (found == NULL) {
-		node = (Ff4NodeU32 *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL)
-			return FF4_ERR_NO_MEM;
-		node->value = param[1];
-		if (group->children != NULL)
-			group->childrenTail->next = node;
-		else
-			group->children = node;
-		group->childrenTail = node;
-		ret = ff4_count_u32_list(group->children, &idx);
+				node = (Ff4NodeU32 *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+				id = param[1];
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					node->value = id;
+					if (group->children != NULL)
+						group->childrenTail->next = node;
+					else
+						group->children = node;
+					group->childrenTail = node;
+					node = NULL;
+					ret = ff4_count_u32_list(group->children, &idx);
+				}
+			}
+			if (ret == FF4_OK)
+				*outIndex = idx;
+		}
 	}
-	if (ret == FF4_OK)
-		*outIndex = idx;
+	ff4_free_u32_list(sess, node);
 	return ret;
 }
 

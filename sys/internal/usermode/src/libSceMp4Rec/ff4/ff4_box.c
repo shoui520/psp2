@@ -1232,14 +1232,14 @@ int32_t ff4_find_tref_by_id(Ff4TrefEntry *head, uint16_t id, Ff4TrefEntry **outE
 	return FF4_OK;
 }
 
-int32_t ff4_find_u8_node(Ff4NodeU32 *head, uint8_t val, Ff4NodeU32 **outNode)
+int32_t ff4_find_u8_node(Ff4NodeU8 *head, uint8_t val, Ff4NodeU8 **outNode)
 {
-	Ff4NodeU32 *cur = head;
+	Ff4NodeU8 *cur = head;
 
 	if (outNode == NULL)
 		return FF4_ERR_INVALID_ARG;
 	while (cur != NULL) {
-		if ((uint8_t)cur->value == val)
+		if (cur->value == val)
 			break;
 		cur = cur->next;
 	}

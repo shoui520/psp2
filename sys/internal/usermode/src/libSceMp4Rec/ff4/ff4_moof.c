@@ -983,10 +983,13 @@ int32_t ff4_plan_traf(Ff4SessionImpl *sess, Ff4Buffer *scratch, uint32_t fragIdx
 
 int32_t ff4_set_mfhd_seq(Ff4SessionImpl *sess, uint32_t seqNum, uint32_t *outSeq)
 {
+	int32_t ret = FF4_OK;
+
 	if (sess == NULL || seqNum == 0 || outSeq == NULL)
-		return FF4_ERR_INVALID_ARG;
-	*outSeq = seqNum;
-	return FF4_OK;
+		ret = FF4_ERR_INVALID_ARG;
+	else
+		ff4_memcpy(sess, outSeq, sizeof(*outSeq), &seqNum, sizeof(seqNum));
+	return ret;
 }
 
 int32_t ff4_plan_moof(Ff4SessionImpl *sess, Ff4Buffer *scratch, const Ff4FormatOpts *opts,

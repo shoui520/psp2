@@ -219,24 +219,18 @@ int32_t ff4_free_meta_item_list(Ff4SessionImpl *sess, Ff4MetaItemNode *head)
 	return FF4_OK;
 }
 
-int32_t ff4_free_pair_list(Ff4SessionImpl *sess, Ff4NodePair *head)
-{
-	if (sess == NULL)
-		return FF4_ERR_INVALID_ARG;
-	while (head != NULL) {
-		Ff4NodePair *next = head->next;
-		ff4_pool_free(sess, head);
-		head = next;
-	}
-	return FF4_OK;
-}
-
 int32_t ff4_free_zpck_table(Ff4SessionImpl *sess, Ff4ZpckTable *table)
 {
 	if (sess == NULL)
 		return FF4_ERR_INVALID_ARG;
 	if (table != NULL) {
-		ff4_free_pair_list(sess, table->head);
+		Ff4NodePair *pair = table->head;
+
+		while (pair != NULL) {
+			Ff4NodePair *next = pair->next;
+			ff4_pool_free(sess, pair);
+			pair = next;
+		}
 		ff4_pool_free(sess, table);
 	}
 	return FF4_OK;
@@ -354,7 +348,19 @@ int32_t ff4_free_brand_list(Ff4SessionImpl *sess, Ff4NodeU32 *head)
 	return FF4_OK;
 }
 
-int32_t ff4_free_id_list(Ff4SessionImpl *sess, Ff4NodeU32 *head)
+int32_t ff4_free_id_list(Ff4SessionImpl *sess, Ff4NodeU8 *head)
+{
+	if (sess == NULL)
+		return FF4_ERR_INVALID_ARG;
+	while (head != NULL) {
+		Ff4NodeU8 *next = head->next;
+		ff4_pool_free(sess, head);
+		head = next;
+	}
+	return FF4_OK;
+}
+
+int32_t ff4_free_track_id_list(Ff4SessionImpl *sess, Ff4NodeU32 *head)
 {
 	if (sess == NULL)
 		return FF4_ERR_INVALID_ARG;
@@ -373,7 +379,7 @@ int32_t ff4_free_tref_list(Ff4SessionImpl *sess, Ff4TrefEntry *head)
 	while (head != NULL) {
 		Ff4TrefEntry *next = head->next;
 		ff4_free_u32_list(sess, head->trackIds);
-		ff4_free_u32_list(sess, head->extraIds);
+		ff4_free_id_list(sess, head->extraIds);
 		ff4_pool_free(sess, head);
 		head = next;
 	}

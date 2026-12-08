@@ -218,6 +218,11 @@ typedef struct Ff4NodeU32 {
 	struct Ff4NodeU32 *next;
 } Ff4NodeU32;
 
+typedef struct Ff4NodeU8 {
+	uint8_t value;
+	struct Ff4NodeU8 *next;
+} Ff4NodeU8;
+
 typedef struct Ff4NodePair {
 	uint32_t a;
 	uint32_t b;
@@ -278,8 +283,8 @@ typedef struct Ff4TrefEntry {
 	uint32_t type;
 	Ff4NodeU32 *trackIds;
 	Ff4NodeU32 *trackIdsTail;
-	Ff4NodeU32 *extraIds;
-	Ff4NodeU32 *extraIdsTail;
+	Ff4NodeU8 *extraIds;
+	Ff4NodeU8 *extraIdsTail;
 	struct Ff4TrefEntry *next;
 } Ff4TrefEntry;
 
@@ -1588,7 +1593,7 @@ int32_t ff4_find_u32_with_index(Ff4NodeU32 *head, uint32_t value,
 				Ff4NodeU32 **outNode, uint32_t *outIndex1);
 int32_t ff4_get_stsd_at(Ff4StsdEntry *head, uint32_t index1, Ff4StsdEntry **outEntry);
 int32_t ff4_find_tref_by_id(Ff4TrefEntry *head, uint16_t id, Ff4TrefEntry **outEntry);
-int32_t ff4_find_u8_node(Ff4NodeU32 *head, uint8_t val, Ff4NodeU32 **outNode);
+int32_t ff4_find_u8_node(Ff4NodeU8 *head, uint8_t val, Ff4NodeU8 **outNode);
 
 /* ff4_session.c */
 int32_t ff4_convert_mp4time_to_date(Ff4SessionImpl *sess, uint64_t mp4Time, Ff4DateTime *outDate);
@@ -1632,7 +1637,6 @@ int32_t ff4_stream_read_be16(Ff4SessionImpl *sess, Ff4BufStream *stream, uint16_
 int32_t ff4_stream_read_be32(Ff4SessionImpl *sess, Ff4BufStream *stream, uint32_t *outVal);
 int32_t ff4_stream_read_be64(Ff4SessionImpl *sess, Ff4BufStream *stream, uint64_t *outVal);
 int32_t ff4_free_meta_item_list(Ff4SessionImpl *sess, Ff4MetaItemNode *head);
-int32_t ff4_free_pair_list(Ff4SessionImpl *sess, Ff4NodePair *head);
 int32_t ff4_free_zpck_table(Ff4SessionImpl *sess, Ff4ZpckTable *table);
 int32_t ff4_free_triple_list(Ff4SessionImpl *sess, Ff4NodeTriple *head);
 int32_t ff4_free_u32_list(Ff4SessionImpl *sess, Ff4NodeU32 *head);
@@ -1643,7 +1647,8 @@ int32_t ff4_free_buf_list(Ff4SessionImpl *sess, Ff4NodeBuf *head);
 int32_t ff4_free_buf_node(Ff4SessionImpl *sess, Ff4NodeBuf *node);
 int32_t ff4_free_single(Ff4SessionImpl *sess, void *ptr);
 int32_t ff4_free_brand_list(Ff4SessionImpl *sess, Ff4NodeU32 *head);
-int32_t ff4_free_id_list(Ff4SessionImpl *sess, Ff4NodeU32 *head);
+int32_t ff4_free_id_list(Ff4SessionImpl *sess, Ff4NodeU8 *head);
+int32_t ff4_free_track_id_list(Ff4SessionImpl *sess, Ff4NodeU32 *head);
 int32_t ff4_free_tref_list(Ff4SessionImpl *sess, Ff4TrefEntry *head);
 int32_t ff4_free_meta_list(Ff4SessionImpl *sess, Ff4MetaItemNode *head);
 int32_t ff4_count_meta_item_list(const Ff4MetaItemNode *head, uint32_t *outCount);

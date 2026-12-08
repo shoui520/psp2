@@ -1129,47 +1129,64 @@ int32_t ff4_is_valid_tref_id_lo(uint32_t id, int32_t *outValid)
 int32_t ff4_add_tref_tag(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *tagParam)
 {
 	const uint8_t *bytes = (const uint8_t *)tagParam;
-	Ff4NodeU32 *found = NULL;
-	Ff4NodeU32 *node;
+	Ff4NodeU8 *found = NULL;
+	Ff4NodeU8 *node = NULL;
 	int32_t ret;
 
-	if (sess == NULL || entry == NULL || tagParam == NULL)
-		return FF4_ERR_INVALID_ARG;
+	if (sess == NULL || entry == NULL || tagParam == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		ret = ff4_find_u8_node(entry->extraIds, bytes[8], &found);
+		if (ret == FF4_OK) {
+			if (found == NULL) {
+				uint8_t tag;
 
-	ret = ff4_find_u8_node(entry->extraIds, bytes[8], &found);
-	if (ret == FF4_OK && found == NULL) {
-		node = (Ff4NodeU32 *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL)
-			return FF4_ERR_NO_MEM;
-		node->value = bytes[8];
-		if (entry->extraIds != NULL)
-			entry->extraIdsTail->next = node;
-		else
-			entry->extraIds = node;
-		entry->extraIdsTail = node;
+				node = (Ff4NodeU8 *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
+				tag = bytes[8];
+				if (node == NULL) {
+					ret = FF4_ERR_NO_MEM;
+				} else {
+					node->value = tag;
+					if (entry->extraIds != NULL)
+						entry->extraIdsTail->next = node;
+					else
+						entry->extraIds = node;
+					entry->extraIdsTail = node;
+					node = NULL;
+				}
+			}
+		}
 	}
+	ff4_free_id_list(sess, node);
 	return ret;
 }
 
 int32_t ff4_set_tref_value(Ff4SessionImpl *sess, Ff4TrefEntry *entry, const void *valParam)
 {
 	const uint32_t *words = (const uint32_t *)valParam;
-	Ff4NodeU32 *node;
+	Ff4NodeU32 *node = NULL;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || entry == NULL || valParam == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	if (entry->trackIds != NULL) {
+	if (sess == NULL || entry == NULL || valParam == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else if (entry->trackIds != NULL) {
 		entry->trackIds->value = words[1];
 	} else {
 		node = (Ff4NodeU32 *)ff4_pool_alloc(sess, FF4_POOL_META, sizeof(*node));
-		if (node == NULL)
-			return FF4_ERR_NO_MEM;
-		node->value = words[1];
-		entry->trackIds = node;
-		entry->trackIdsTail = node;
+		if (node == NULL) {
+			ret = FF4_ERR_NO_MEM;
+		} else {
+			node->value = words[1];
+			if (entry->trackIds != NULL)
+				entry->trackIdsTail->next = node;
+			else
+				entry->trackIds = node;
+			entry->trackIdsTail = node;
+			node = NULL;
+		}
 	}
-	return FF4_OK;
+	ff4_free_track_id_list(sess, node);
+	return ret;
 }
 
 int32_t ff4_add_meta_tref(Ff4SessionImpl *sess, Ff4TrefEntry **headTail, const uint16_t *param)
