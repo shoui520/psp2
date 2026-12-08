@@ -78,7 +78,7 @@ void PmlEventPageBase::OnInitEvent(int32_t type, Handler *handler, Event *event,
 	m_events.clear();
 	const PmlEventEntry *entry = GetEventTable();
 	while (entry->handler != NULL) {
-		AddEventEntry(scene, PmlHashId(entry->idHash), entry->eventId,
+		AddEventEntry(scene, IDParam(s_empty_name, entry->idHash), entry->eventId,
 			      entry->handler, entry->userArg);
 		++entry;
 	}

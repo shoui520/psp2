@@ -701,7 +701,7 @@ public:
 				paf::ui::Plane *panelPlane);
 	void ReplaceNewlines(paf::wstring &text);
 
-	static paf::Plugin *FindPlugin();
+	paf::Plugin *FindPlugin();
 	static PmlResult OpenPlugin();
 	static PmlResult ClosePlugin();
 	static PmlResult OpenPage(PmlPluginPageBase *page);

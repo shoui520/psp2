@@ -398,7 +398,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 	if (self == NULL)
 		return;
 
-	Plugin *plugin = FindPlugin();
+	Plugin *plugin = self->FindPlugin();
 	if (plugin == NULL)
 		return;
 
@@ -422,7 +422,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 	Plane *avatarPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_AVATAR);
 	if (avatarPlane != NULL) {
 		intrusive_ptr<Surface> defaultTex =
-			FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_DEFAULT_AVATAR));
+			self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_DEFAULT_AVATAR));
 		avatarPlane->SetTexture(defaultTex, 0, 0);
 	}
 
@@ -440,7 +440,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 			texId = PML_RCO_TEX_STATUS_2;
 		else if (status == 3)
 			texId = PML_RCO_TEX_STATUS_3;
-		intrusive_ptr<Surface> statusTex = FindPlugin()->GetTexture(PmlHashId(texId));
+		intrusive_ptr<Surface> statusTex = self->FindPlugin()->GetTexture(PmlHashId(texId));
 		statusPlane->SetTexture(statusTex, 0, 0);
 	}
 
@@ -467,7 +467,7 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 		Plane *titleIconPlane = PmlFindChild<Plane>(item, PML_RCO_PLANE_TITLE_ICON);
 		if (titleIconPlane != NULL) {
 			intrusive_ptr<Surface> titleTex =
-				FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_TITLE_ICON));
+				self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_TITLE_ICON));
 			titleIconPlane->SetTexture(titleTex, 0, 0);
 		}
 
@@ -477,11 +477,11 @@ void PmlListGui::SetupListItem(ItemFactory::CreateParam &param, ListItem *item, 
 				self->m_members[cellIdx].GetNpId());
 			if (platformType == 2) {
 				intrusive_ptr<Surface> platTex =
-					FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_PS3));
+					self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_PS3));
 				platformPlane->SetTexture(platTex, 0, 0);
 			} else if (platformType == 3) {
 				intrusive_ptr<Surface> platTex =
-					FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_VITA));
+					self->FindPlugin()->GetTexture(PmlHashId(PML_RCO_TEX_PLATFORM_VITA));
 				platformPlane->SetTexture(platTex, 0, 0);
 			}
 			if (titleText != NULL) {
@@ -515,7 +515,7 @@ void PmlListGui::OnItemDecide(int32_t type, Handler *handler, Event *event, void
 	if (self == NULL)
 		return;
 
-	Plugin *plugin = FindPlugin();
+	Plugin *plugin = self->FindPlugin();
 	if (plugin == NULL)
 		return;
 
@@ -590,7 +590,7 @@ void PmlListGui::OnTitleTextReady(int32_t type, Handler *handler, Event *event, 
 	if (self == NULL)
 		return;
 
-	Plugin *plugin = FindPlugin();
+	Plugin *plugin = self->FindPlugin();
 	if (plugin == NULL)
 		return;
 
@@ -620,7 +620,7 @@ void PmlListGui::RebuildListViewCallback(void *arg)
 	if (self == NULL)
 		return;
 
-	Plugin *plugin = FindPlugin();
+	Plugin *plugin = self->FindPlugin();
 	if (plugin == NULL)
 		return;
 
