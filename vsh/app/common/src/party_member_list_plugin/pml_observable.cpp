@@ -18,11 +18,10 @@ PmlViewController::PmlViewController(PmlObserver *observer,
 	  m_views(),
 	  m_partyLib(partyLib),
 	  m_errorCode(0),
-	  m_errorMessageId(0),
 	  m_errorMessage(""),
-	  m_resultStatus(0)
+	  m_resultStatus(0),
+	  m_openParam()
 {
-	sce_paf_memset(&m_openParam, 0, sizeof(m_openParam));
 	s_pmlViewController = this;
 	sce_paf_memset(&m_selectedNpId, 0, sizeof(m_selectedNpId));
 }

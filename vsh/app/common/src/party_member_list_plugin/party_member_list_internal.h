@@ -784,7 +784,6 @@ public:
 	virtual void SetErrorMessage(const paf::string &msg) = 0;
 	virtual void SetOpenParam(PmlOpenParam param) = 0;
 	virtual PmlOpenParam GetOpenParam() = 0;
-	virtual PmlOpenParam *GetOpenParamPtr() = 0;
 };
 inline PmlViewControllerInterface::~PmlViewControllerInterface() {}
 
