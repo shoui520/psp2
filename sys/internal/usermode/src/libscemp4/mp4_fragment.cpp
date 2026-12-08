@@ -81,7 +81,6 @@ Mp4TrackFragment::Mp4TrackFragment(const uint32_t *inParams, int32_t fragmentCou
 	this->currentSampleOffset = 0;
 	this->currentDts = 0.0f;
 	this->currentPts = 0.0f;
-	this->currentSampleSize = 0;
 	this->currentSampleIndex = 0;
 	this->mediaTimescale = 1;
 	this->trackDuration = 0;
