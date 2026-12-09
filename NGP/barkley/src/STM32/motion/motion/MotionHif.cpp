@@ -39,13 +39,18 @@ const MotionHif::Command MotionHif::commands_[HIF_COMMANDS] = {
 #endif
 };
 
-#if MOTION_IMAGE == 0
+#if MOTION_IMAGE != 1
 const s8 MotionHif::sampleTypes_[MOTION_TYPES] = { 0, 1, 2, 3, 4, 5 };
 #else
 const s8 MotionHif::sampleTypes_[MOTION_TYPES] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+#endif
 
-const s8 MotionHif::measTypes_[4] = {
+#if MOTION_IMAGE != 0
+const s8 MotionHif::measTypes_[MEAS_TYPES] = {
 	MOTION_STATE_RUN, MOTION_STATE_STANDBY, MOTION_STATE_IDLE, MOTION_STATE_SLEEP,
+#if MOTION_IMAGE == 2
+	MOTION_STATE_GYRO_ONLY, MOTION_STATE_ACCEL_ONLY,
+#endif
 };
 #endif
 
@@ -297,7 +302,7 @@ void MotionHif::CmdSelectMeasType(const HifPacket *packet)
 	u16 index = packet->value;
 	s8 type;
 
-	if (index >= 4) {
+	if (index >= MEAS_TYPES) {
 		printf("MotionHif::CmdSelectMeasType() MeasType %d invalid.\n", index);
 		ReportResultCode(MOTION_ERROR_MEAS_TYPE, HIF_CMD_SELECT_MEAS_TYPE);
 		return;
@@ -308,6 +313,10 @@ void MotionHif::CmdSelectMeasType(const HifPacket *packet)
 		case MOTION_STATE_RUN:
 		case MOTION_STATE_STANDBY:
 		case MOTION_STATE_IDLE:
+#if MOTION_IMAGE == 2
+		case MOTION_STATE_GYRO_ONLY:
+		case MOTION_STATE_ACCEL_ONLY:
+#endif
 			if (isMeasuretypeStop_) {
 				isMeasuring_ = true;
 				isMeasuretypeStop_ = false;

@@ -25,6 +25,9 @@ void TimerSlot::Init(u8 preemption, u8 sub, u32 reload, s32 elapsed)
 	elapsed_ = elapsed;
 	RegisterIrqHandler(15, IsrCallback, this, preemption, sub);	/* SysTick */
 	SysTick_SetReload(reload);
+#if MOTION_IMAGE == 2
+	SysTick_CounterCmd(SysTick_Counter_Clear);
+#endif
 	SysTick_ITConfig(ENABLE);
 }
 

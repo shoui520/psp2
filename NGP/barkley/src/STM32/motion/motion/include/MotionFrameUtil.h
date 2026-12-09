@@ -131,19 +131,21 @@ public:
 		value_ = type | (value_ & 0xF0);
 	}
 
-#if MOTION_IMAGE == 0
+#if MOTION_IMAGE == 0 || MOTION_IMAGE == 2
 	/* the high four bits the state's */
 	void SetState(s8 state)
 	{
 		value_ = (value_ & 0x0F) | (state << 4);
 	}
+#endif
+#if MOTION_IMAGE == 0
 
 	/* no state: the magnetometer not measuring */
 	void ClearState()
 	{
 		value_ |= 0xF0;
 	}
-#else
+#elif MOTION_IMAGE == 1
 	void SetState(s8 state)
 	{
 		value_ = (value_ & 0xCF) | (state << 4);
@@ -259,6 +261,10 @@ struct FrameTrailer {
 
 class MotionFrameUtil {
 protected:
+	/* nothing to construct: IAR calls no constructor for it, and GCC, inlining nothing
+	   else, would call an empty one */
+	MotionFrameUtil() __attribute__((always_inline)) {}
+
 	u8 CheckSum(const u8 *data, u32 size);
 };
 
@@ -304,6 +310,9 @@ inline void MotionFrameWriter::AddPayloadSize(u32 size)
 /* reads the packets of a frame the host sent */
 class MotionFrameReader : public MotionFrameUtil {
 public:
+	/* nothing to construct, as MotionFrameUtil */
+	MotionFrameReader() __attribute__((always_inline)) {}
+
 	void SetMaxSize(u32 size)
 	{
 		maxSize_ = size;

@@ -7,7 +7,12 @@
 extern "C" {
 #include "stm32f10x_lib.h"
 }
+#if MOTION_IMAGE == 2
+#include "AK8963.h"
+#include "HSCDTD.h"
+#else
 #include "AK8975.h"
+#endif
 #include "AdcSampler.h"
 #include "Board.h"
 #include "HifSpi.h"
@@ -17,7 +22,11 @@ extern "C" {
 #include "stm32f10x_it.h"
 
 /* the system clock the program runs at */
+#if MOTION_IMAGE == 2
+#define SYSCLK_Value	((u32)12000000)
+#else
 #define SYSCLK_Value	((u32)16000000)
+#endif
 
 /* the motion processor's parameters */
 #if MOTION_IMAGE == 0
@@ -37,7 +46,7 @@ static const MotionConfig motionConfig = {
 		{  80, 160, 160, 16000,  5 },
 	},
 };
-#else
+#elif MOTION_IMAGE == 1
 static const MotionConfig motionConfig = {
 	{
 		(const CalibBlock *)0x0800FC00, (const CalibBlock *)0x0800F800,
@@ -58,6 +67,28 @@ static const MotionConfig motionConfig = {
 	{ 0, 0, 0, 0, 0, 0, 1, 2 },
 	310, 32, 8000, 254,
 };
+#else
+static const MotionConfig motionConfig = {
+	{
+		(const CalibBlock *)0x0800FC00, (const CalibBlock *)0x0800F800,
+		(const CalibBlock *)0x0800F400, (const CalibBlock *)0x0800F400,
+	},
+	{
+		{ 80, 24, 24, 21, 101, 16, 3 },		/* HSCDTD */
+		{ 80, 16,  8, 21, 101, 16, 3 },		/* AK8963 */
+	},
+	0x8000,
+	16, 12, { 13, 15, 16 }, 12,
+	{
+		{  40,  40,  40,  40, 8000,  5 },
+		{  16,  16,  80,  16, 8000,  2 },
+		{  32,  32, 160, 160, 8000,  2 },
+		{  80,  80,  80,  80, 8000,  5 },
+		{ 160, 160, 160, 160, 8000, 10 },
+		{  80,  80, 160,  80, 8000,  5 },
+	},
+	{ 310, 302 }, 22,
+};
 #endif
 
 /* the host link's SPI, by board type: the bits sent LSB or MSB first */
@@ -69,18 +100,31 @@ static const SPI_InitTypeDef spiConfigs[2] = {
 };
 
 /* the host link's thresholds, by measurement type */
-#if MOTION_IMAGE == 0
+#if MOTION_IMAGE != 1
 static const u32 hifThresholds[MOTION_TYPES] = { 2, 5, 5, 1, 2, 5 };
 #else
 static const u32 hifThresholds[MOTION_TYPES] = { 2, 5, 5, 1, 2, 5, 5, 5 };
 #endif
 
+#if MOTION_IMAGE == 2
+#define ADC_SAMPLES	8
+#define SAMPLE_RATE	8000
+#define I2C_IRQ_PRIORITY	4
+#else
 #define ADC_SAMPLES	16
+#define SAMPLE_RATE	16000
+#define I2C_IRQ_PRIORITY	3
+#endif
 #define HIF_FRAMES	10
 
 static I2cRegIf i2cRegIf(0);
 static ExtiPin magDrdy(1, 8, 0);
+#if MOTION_IMAGE == 2
+static AK8963 ak8963(&i2cRegIf, &magDrdy);
+static HSCDTD hscdtd(&i2cRegIf, &magDrdy);
+#else
 static AK8975 ak8975(&i2cRegIf, &magDrdy);
+#endif
 static TimerChannel3 sampleChannel(0);
 static SampleTimer sampleTimer(0, &sampleChannel);
 static Adc adc(0, ADC_ExternalTrigConv_T1_CC3);
@@ -91,13 +135,23 @@ static Listener listeners[3];
 /* PC10: the board type */
 static ExtiPin boardPin(2, 10, 1);
 static MotionProcessor processor(&sampler, &ak8975, &boardPin, listeners, 3, &motionConfig);
-#else
+#elif MOTION_IMAGE == 1
 static ExtiPin drdy(2, 10, 1);
 static GpioOut stopLed(2, 6, 1);
 static GpioOut magPower(0, 1, 1);
 static GpioOut gyroStandby(2, 8, 0);
 static MotionProcessor processor(&sampler, &ak8975, &magPower, &drdy, &stopLed, &gyroStandby,
 				 listeners, 3, &motionConfig);
+#else
+static ExtiPin drdy(2, 10, 1);
+static GpioOut stopLed(2, 6, 1);
+static GpioOut magPower(0, 1, 0);
+static GpioOut accelStandby(2, 8, 0);
+static GpioOut accelPowerDown(2, 9, 0);
+static GpioOut gyroEnable(2, 7, 0);
+static MotionProcessor processor(&sampler, &hscdtd, &ak8963, &magPower, &drdy, &stopLed,
+				 &accelStandby, &accelPowerDown, &gyroEnable, listeners, 3,
+				 &motionConfig);
 #endif
 static ExtiPin hostCs(1, 12, 1);
 static SpiSlave spi(1, &hostCs);
@@ -109,9 +163,9 @@ static HifSpi hif(&processor, frames, HIF_FRAMES, hifThresholds, &spi, &hifLine0
 /* the samples at 16 kHz on TIM1's channel 3; the host link as the board type says */
 void InitDevices()
 {
-	i2cRegIf.Init(4, 1, 3, 1, DMA_Priority_High, DMA_Priority_High);
+	i2cRegIf.Init(4, 1, I2C_IRQ_PRIORITY, 1, DMA_Priority_High, DMA_Priority_High);
 	magDrdy.Init(4, 1);
-	sampler.Init(4, 0, DMA_Priority_Medium, 0, SYSCLK_Value, 16000);
+	sampler.Init(4, 0, DMA_Priority_Medium, 0, SYSCLK_Value, SAMPLE_RATE);
 	hostCs.Init(4, 1);
 	processor.ResetBoardType();
 	spi.Init(&spiConfigs[processor.BoardType()], 4, 1, DMA_Priority_VeryHigh, DMA_Priority_High);
@@ -190,7 +244,11 @@ static const GPIO_InitTypeDef portAPins[5] = {
 	{ GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5 | GPIO_Pin_8 | GPIO_Pin_11 |
 	  GPIO_Pin_12 | GPIO_Pin_13 | GPIO_Pin_14 | GPIO_Pin_15, GPIO_Speed_50MHz, GPIO_Mode_IPD },
 	{ GPIO_Pin_10, GPIO_Speed_50MHz, GPIO_Mode_IPU },
+#if MOTION_IMAGE == 2
+	{ GPIO_Pin_1, GPIO_Speed_50MHz, GPIO_Mode_Out_PP },
+#else
 	{ GPIO_Pin_1, GPIO_Speed_50MHz, GPIO_Mode_Out_OD },
+#endif
 	{ GPIO_Pin_9, GPIO_Speed_50MHz, GPIO_Mode_AF_OD },
 };
 
@@ -204,11 +262,19 @@ static const GPIO_InitTypeDef portBPins[4] = {
 
 static const GPIO_InitTypeDef portCPins[5] = {
 	{ GPIO_Pin_0 | GPIO_Pin_2 | GPIO_Pin_4 | GPIO_Pin_5, GPIO_Speed_50MHz, GPIO_Mode_AIN },
+#if MOTION_IMAGE == 2
+	{ GPIO_Pin_1 | GPIO_Pin_11 | GPIO_Pin_12 | GPIO_Pin_13 | GPIO_Pin_14 | GPIO_Pin_15,
+	  GPIO_Speed_50MHz, GPIO_Mode_IPD },
+	{ GPIO_Pin_10, GPIO_Speed_50MHz, GPIO_Mode_IPU },
+	{ GPIO_Pin_6, GPIO_Speed_50MHz, GPIO_Mode_Out_OD },
+	{ GPIO_Pin_7 | GPIO_Pin_8 | GPIO_Pin_9, GPIO_Speed_50MHz, GPIO_Mode_Out_PP },
+#else
 	{ GPIO_Pin_1 | GPIO_Pin_7 | GPIO_Pin_11 | GPIO_Pin_12 | GPIO_Pin_13 | GPIO_Pin_14 |
 	  GPIO_Pin_15, GPIO_Speed_50MHz, GPIO_Mode_IPD },
 	{ GPIO_Pin_10, GPIO_Speed_50MHz, GPIO_Mode_IPU },
 	{ GPIO_Pin_6, GPIO_Speed_50MHz, GPIO_Mode_Out_OD },
 	{ GPIO_Pin_8 | GPIO_Pin_9, GPIO_Speed_50MHz, GPIO_Mode_Out_PP },
+#endif
 };
 
 static const GPIO_InitTypeDef portDPins[2] = {
@@ -305,7 +371,7 @@ static void EnableClocks()
 			       ENABLE);
 }
 
-/* every pin; PC6 high before it is an output */
+/* every pin; PC6 (PC7 too in image 02) high before it is an output */
 static void SetupGpio()
 {
 	u32 i;
@@ -314,7 +380,11 @@ static void SetupGpio()
 		GPIO_Init(GPIOA, (GPIO_InitTypeDef *)&portAPins[i]);
 	for (i = 0; i < countof(portBPins); i++)
 		GPIO_Init(GPIOB, (GPIO_InitTypeDef *)&portBPins[i]);
+#if MOTION_IMAGE == 2
+	GPIO_SetBits(GPIOC, GPIO_Pin_6 | GPIO_Pin_7);
+#else
 	GPIO_SetBits(GPIOC, GPIO_Pin_6);
+#endif
 	for (i = 0; i < countof(portCPins); i++)
 		GPIO_Init(GPIOC, (GPIO_InitTypeDef *)&portCPins[i]);
 	for (i = 0; i < countof(portDPins); i++)

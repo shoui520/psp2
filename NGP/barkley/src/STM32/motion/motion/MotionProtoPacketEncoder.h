@@ -77,7 +77,7 @@ private:
 		free_ -= 6;
 	}
 
-#if MOTION_IMAGE != 0
+#if MOTION_IMAGE == 1
 	bool IsMagUpdated(s8 status)
 	{
 		return status < 0;
@@ -102,7 +102,7 @@ private:
 	u8 status_;
 	MotionFrame *held_;		/* a frame that did not fit, for the next packet */
 	MotionFrame saved_;
-#if MOTION_IMAGE != 0
+#if MOTION_IMAGE == 1
 	bool magUpdated_;		/* a frame's status had bit 7 (image 01) */
 #endif
 };

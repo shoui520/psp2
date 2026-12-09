@@ -72,7 +72,11 @@ public:
 	typedef Callback<void (s32)> Done;
 
 	/* the AK8975 (address 0x0C), its registers' addresses a byte */
+#if MOTION_IMAGE == 2
+	I2cRegIf(s8 port) : I2cMemIf(port, 1) {}
+#else
 	I2cRegIf(s8 port) : I2cMemIf(port, 0x0C << 1, 1) {}
+#endif
 
 	s32 Init(u8 eventPreemption, u8 eventSub, u8 errorPreemption, u8 errorSub, u32 txPriority,
 		 u32 rxPriority)
@@ -84,7 +88,9 @@ public:
 	void WriteByte(u8 reg, u8 value, Done::Func func, void *arg);
 	void ReadByte(u8 reg, Done::Func func, void *arg);
 	void ReadHalfword(u8 reg, Done::Func func, void *arg);
+#if MOTION_IMAGE != 2
 	void GetStatus(I2cStatus *status);
+#endif
 
 	u8 ByteData()
 	{
@@ -106,6 +112,12 @@ public:
 	void Disable()
 	{
 		DeInit();
+	}
+#endif
+#if MOTION_IMAGE == 2
+	void SetAddress(u8 address)
+	{
+		I2cMemIf::SetAddress(address);
 	}
 #endif
 

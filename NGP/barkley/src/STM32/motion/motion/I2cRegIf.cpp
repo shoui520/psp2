@@ -36,6 +36,7 @@ void I2cRegIf::ReadHalfword(u8 reg, Done::Func func, void *arg)
 	Read(packet_.Buffer(), 2, ReadCallback, this);
 }
 
+#if MOTION_IMAGE != 2
 /* the last failed transfer: its register, direction, size and data, and the bus's state */
 void I2cRegIf::GetStatus(I2cStatus *status)
 {
@@ -53,6 +54,7 @@ void I2cRegIf::GetStatus(I2cStatus *status)
 	status->sr1 = last->sr1;
 	status->sr2 = last->sr2;
 }
+#endif
 
 void I2cRegIf::WriteCallback(void *arg, Request *request)
 {

@@ -1,0 +1,25 @@
+diff -ru a/src/stm32f10x_i2c.c b/src/stm32f10x_i2c.c
+--- a/src/stm32f10x_i2c.c
++++ b/src/stm32f10x_i2c.c
+@@ -203,18 +203,9 @@
+   /* Configure speed in fast mode */
+   else /*(I2C_InitStruct->I2C_ClockSpeed <= 400000)*/
+   {
+-    if (I2C_InitStruct->I2C_DutyCycle == I2C_DutyCycle_2)
+-    {
+-      /* Fast mode speed calculate: Tlow/Thigh = 2 */
+-      result = (u16)(pclk1 / (I2C_InitStruct->I2C_ClockSpeed * 3));
+-    }
+-    else /*I2C_InitStruct->I2C_DutyCycle == I2C_DutyCycle_16_9*/
+-    {
+-      /* Fast mode speed calculate: Tlow/Thigh = 16/9 */
+-      result = (u16)(pclk1 / (I2C_InitStruct->I2C_ClockSpeed * 25));
+-      /* Set DUTY bit */
+-      result |= I2C_DutyCycle_16_9;
+-    }
++    /* SCE (trunk 1.5G): a fixed CCR, 11 PCLK1 cycles a third of the clock (Tlow/Thigh = 2:
++       364 kHz at 12 MHz), whatever the speed and duty cycle asked for */
++    result = 0x0B;
+     /* Test if CCR value is under 0x1*/
+     if ((result & CCR_CCR_Set) == 0)
+     {

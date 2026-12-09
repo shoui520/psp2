@@ -6,12 +6,20 @@
  * Image 00 is Sony's branch U0652 of the code (its assert path names
  * barkley\branch\U0652): a processor that only starts and stops, without the states,
  * the timeouts and the reference calibration trunk (image 01) has.
+ *
+ * Image 02 (trunk's 1.5G variant) finds its magnetometer at boot: Alps's HSCDTD or AKM's
+ * AK8963 (MangType), and powers the accelerometer and the gyroscope down on their own
+ * (MOTION_STATE_GYRO_ONLY, MOTION_STATE_ACCEL_ONLY). One timer paces the magnetometer
+ * (MagSchedule): its boot's timeout, the next measurement, the measurement's timeout.
  */
 #ifndef MOTIONPROCESSOR_H
 #define MOTIONPROCESSOR_H
 
 #include "stm32f10x_type.h"
 #include "Average.h"
+#if MOTION_IMAGE == 2
+#include "Gpio.h"
+#endif
 #include "Callback.h"
 #include "Listener.h"
 #include "MotionFrameUtil.h"
@@ -19,6 +27,8 @@
 
 class AdcSampler;
 class AK8975;
+class AK8963;
+class HSCDTD;
 class Output;
 class ExtiPin;
 class ExtiHandler;
@@ -51,6 +61,11 @@ enum {
 	MOTION_STATE_STANDBY,
 	MOTION_STATE_IDLE,
 	MOTION_STATE_SLEEP,
+#if MOTION_IMAGE == 2
+	MOTION_STATE_GYRO_ONLY,		/* the accelerometer powered down */
+	MOTION_STATE_ACCEL_ONLY,	/* the gyroscope powered down */
+	MOTION_STATES,
+#endif
 };
 
 /* what the processor does once the magnetometer is stopped */
@@ -64,7 +79,7 @@ enum {
 
 /* the measurement types */
 enum {
-#if MOTION_IMAGE == 0
+#if MOTION_IMAGE == 0 || MOTION_IMAGE == 2
 	MOTION_TYPES = 6,
 #else
 	MOTION_TYPES = 8,
@@ -90,7 +105,7 @@ struct MotionConfig {
 		u32 sampleType;
 	} types[MOTION_TYPES];
 };
-#else
+#elif MOTION_IMAGE == 1
 struct MotionConfig {
 	const CalibBlock *calibBlocks[4];
 	u32 bootWait;			/* ADC samples before the magnetometer boots */
@@ -116,6 +131,44 @@ struct MotionConfig {
 	s32 wakeTimeout;
 	u32 refCalibPeriod;
 	u32 stillThreshold;
+};
+#else
+/* the magnetometers (MotionProcessor's magType_) */
+enum {
+	MAG_TYPE_HSCDTD,
+	MAG_TYPE_AK8963,
+	MAG_TYPES,
+};
+
+/* each magnetometer's waits (ADC samples) and times */
+struct MagConfig {
+	u32 bootWait;			/* ADC samples before it boots */
+	u32 wakeWait;			/* ... before it measures, after a wake-up */
+	u32 standbyWait;
+	s32 bootTimeout;
+	s32 measureTimeout;
+	s32 measurePeriod;		/* 0: the next measurement starts at once */
+	s32 retryDelay;
+};
+
+struct MotionConfig {
+	const CalibBlock *calibBlocks[4];
+	MagConfig mags[MAG_TYPES];
+	u32 accelScale;
+	u8 accelBits;
+	u8 gyroBits;
+	u8 magBits[3];			/* HSCDTD's two variants, the AK8963 (MagVariant) */
+	u8 tempBits;
+	struct {
+		u32 framePeriod;	/* the frame count's (an empty frame if nothing else) */
+		u32 accelPeriod;
+		u32 gyroPeriod;
+		u32 magPeriod;
+		u32 tempPeriod;
+		u32 sampleType;
+	} types[MOTION_TYPES];
+	s32 accelWait[2];		/* the accelerometer's settling: at boot, at a wake-up */
+	s32 gyroWait;
 };
 #endif
 
@@ -383,7 +436,7 @@ private:
 	static const TypeHandlers typeHandlers_[MOTION_TYPES];
 	static const u16 selfTestRange_[3][2];
 };
-#else
+#elif MOTION_IMAGE == 1
 class MotionProcessor {
 public:
 	typedef void (MotionProcessor::*SampleHandler)(const AdcSample *sample);
@@ -600,6 +653,534 @@ private:
 
 	static const TypeHandlers typeHandlers_[MOTION_TYPES];
 	static const u16 selfTestRange_[3][2];
+};
+#else
+/* the accelerometer's power (MotionProcessor::SetAccelMode) */
+enum {
+	ACCEL_ACTIVE,
+	ACCEL_STANDBY,
+	ACCEL_OFF,
+};
+
+/* the gyroscope's power (MotionProcessor::SetGyroMode) */
+enum {
+	GYRO_ON,
+	GYRO_OFF,
+};
+
+/* what the magnetometer's timer waits for (MagSchedule's state) */
+enum {
+	MAG_TIMER_NONE,
+	MAG_TIMER_BOOT,			/* the boot's end */
+	MAG_TIMER_BOOT_RETRY,		/* (never set) */
+	MAG_TIMER_PERIOD,		/* the next measurement's time */
+	MAG_TIMER_MEASURE,		/* the measurement's end */
+	MAG_TIMER_MEASURE_RETRY,	/* (never set) */
+	MAG_TIMERS,
+};
+
+/* the magnetometer's timer: what it waits for, and whether the measurement ended */
+class MagSchedule {
+public:
+	void Init(s32 period)
+	{
+		SetPeriod(period);
+		state_ = MAG_TIMER_NONE;
+		measured_ = false;
+	}
+
+	void SetPeriod(s32 period)
+	{
+		period_ = period;
+	}
+
+	s32 Period() const
+	{
+		return period_;
+	}
+
+	void Reset()
+	{
+		state_ = MAG_TIMER_NONE;
+		measured_ = false;
+	}
+
+	void WaitPeriod()
+	{
+		state_ = MAG_TIMER_PERIOD;
+		measured_ = false;
+	}
+
+	void SetBooting()
+	{
+		state_ = MAG_TIMER_BOOT;
+	}
+
+	void SetMeasuring()
+	{
+		state_ = MAG_TIMER_MEASURE;
+	}
+
+	void SetMeasured()
+	{
+		measured_ = true;
+	}
+
+	s8 State() const
+	{
+		return state_;
+	}
+
+	bool Measured() const
+	{
+		return measured_;
+	}
+
+private:
+	s32 period_;
+	bool measured_;
+	s8 state_;
+};
+
+/* the accelerometer and the gyroscope while they settle after power-up (or are off) */
+class SensorSettling {
+public:
+	void Init()
+	{
+		ClearAccel();
+		ClearGyro();
+	}
+
+	void ClearAccel()
+	{
+		accel_ = false;
+	}
+
+	void ClearGyro()
+	{
+		gyro_ = false;
+	}
+
+	void AccelSettled()
+	{
+		accel_ = false;
+	}
+
+	void GyroSettled()
+	{
+		gyro_ = false;
+	}
+
+	void SetAccel()
+	{
+		accel_ = true;
+	}
+
+	void SetGyro()
+	{
+		gyro_ = true;
+	}
+
+	bool Accel() const
+	{
+		return accel_;
+	}
+
+	bool Gyro() const
+	{
+		return gyro_;
+	}
+
+private:
+	bool accel_;
+	bool gyro_;
+};
+
+/* a frame with only its count (no sensor in it), still passed to the listeners */
+class FrameTick {
+public:
+	void Clear()
+	{
+		set_ = false;
+	}
+
+	void Set()
+	{
+		set_ = true;
+	}
+
+	bool IsSet() const
+	{
+		return set_;
+	}
+
+private:
+	bool set_;
+};
+
+class MotionProcessor {
+public:
+	typedef void (MotionProcessor::*SampleHandler)(const AdcSample *sample);
+	typedef void (MotionProcessor::*MagHandler)(const u8 *data);
+	typedef void (MotionProcessor::*TimeoutHandler)();
+	typedef Callback<void (s32)> Done;
+
+	struct TypeHandlers {
+		SampleHandler sample;
+		MagHandler mag;
+		u8 frameFormat;
+	};
+
+	MotionProcessor(AdcSampler *sampler, HSCDTD *hscdtd, AK8963 *ak8963, Output *magPower,
+			ExtiPin *drdy, Output *stopLed, Output *accelStandby,
+			Output *accelPowerDown, Output *gyroEnable, Listener *listeners,
+			u32 listenerCount, const MotionConfig *config);
+	void Init();
+	bool StartSampling();
+	void Start();
+	void Stop();
+	void SetMeasType(s8 type);
+	void SetState(s8 state);
+	void GetVersion(VersionInfo *version);
+	s32 WriteCalib(u8 block, const u8 *src, u32 size, Done::Func func, void *arg);
+	s32 ReadCalib(u8 block, u8 *dst, u32 dstSize, u32 *size);
+	static void RestartSystem();
+	static void ResetSystem();
+	s32 AddListener(Listener::Func func, void *arg);
+	s32 StartSelfTest(Done::Func func, void *arg);
+	void ResetBoardType();
+
+	s8 BoardType() const
+	{
+		return boardType_;
+	}
+
+	const DeviceInfo *GetDeviceInfo() const
+	{
+		return &info_;
+	}
+
+	const u16 *GetChecksum() const
+	{
+		return &checksum_;
+	}
+
+	s8 State() const;
+	bool CanMeasure() const
+	{
+		return state_ == MOTION_STATE_RUN || state_ == MOTION_STATE_IDLE;
+	}
+
+private:
+	static void WriteCalibTask(void *arg);
+	void WriteCalibNow();
+	void Sleep();
+	void StopMag();
+	void StopAccel();
+	void StopGyro();
+	void StopMagNow(s8 keepPower);
+	void StopMagToSwitch(s8 keepPower);
+	void StopSampling();
+	void StopAccelNow();
+	void StopGyroNow();
+	void PowerDownAccel();
+	void PowerDownGyro();
+	void PostSleep();
+	void Wake();
+	void WakeMag();
+	void Resume();
+	void WakeAccel();
+	void WakeGyro();
+	void StartMagSampling();
+	void RestartMagSampling();
+	void StartSampling(s8 mode);
+	void StartAccelSampling();
+	void StartGyroSampling();
+	void PowerUpAccel();
+	void PowerUpGyro();
+	void StartSampler(s8 mode);
+	static void SleepTask(void *arg);
+	void EnterSleep();
+	void ProcessRequest();
+	void ResetAverages();
+	void ResetAccelAverages();
+	void ResetGyroAverages();
+	void ResetMagAverages();
+	void OnSampleRaw(const AdcSample *sample);
+	void OnSampleAverage(const AdcSample *sample);
+	void OnSampleCalibrated(const AdcSample *sample);
+	void OnSampleNone(const AdcSample *sample) {}
+	void ScaleAccel(const AdcSample *sample, u32 *accel);
+	void Transform(s32 *out, const s32 *matrix, const s32 *in);
+	void CalibrateAccel(const u16 *in, s16 *out);
+	void CalibrateGyro(const u16 *in, s16 *out);
+	void OnMagRaw(const u8 *data);
+	void OnMagAverage(const u8 *data);
+	void OnMagOnly(const u8 *data)
+	{
+		OnMagAverage(data);
+	}
+	void OnMagCalibrated(const u8 *data)
+	{
+		OnMagAverage(data);
+	}
+	void ReadDeviceInfo();
+	void NotifyListeners();
+	static void BootSampleCallback(void *arg, s32 result, const AdcSample *sample);
+	void OnBootSample(s32 result, const AdcSample *sample);
+	static void StandbySampleCallback(void *arg, s32 result, const AdcSample *sample);
+	void OnStandbySample(s32 result, const AdcSample *sample);
+	static void WakeSampleCallback(void *arg, s32 result, const AdcSample *sample);
+	void OnWakeSample(s32 result, const AdcSample *sample);
+	static void SampleCallback(void *arg, s32 result, const AdcSample *sample);
+	void OnSample(s32 result, const AdcSample *sample);
+	void BootMag();
+	static void BootCallback(void *arg, s32 result);
+	void OnBoot(s32 result);
+	void RetryBoot();
+	static void MeasureCallback(void *arg, s32 result);
+	void OnMeasure(s32 result);
+	static void MagTimerCallback(void *arg);
+	void OnMagTimer();
+	void OnMagTimerNone() {}
+	void OnBootTimeout();
+	void OnRetryBoot();
+	void OnMeasurePeriod();
+	void OnMeasureTimeout();
+	void OnRetryMeasure();
+	void RetryMeasure();
+	void ReadChecksum();
+	void FinishSelfTest();
+	static void SelfTestCallback(void *arg, s32 result, const AdcSample *sample);
+	void OnSelfTestSample(s32 result, const AdcSample *sample);
+	void SetRequest(s8 request);
+	bool PostWriteCalib();
+	void AbortMag();
+	static void AccelSettledCallback(void *arg);
+	void OnAccelSettled();
+	static void GyroSettledCallback(void *arg);
+	void OnGyroSettled();
+	void BootMagSensor();
+	void MeasureMag(bool reset, u32 buffer);
+	void DisableMag();
+	void EnableMag();
+	void AbortBoot();
+	void AbortMeasure();
+	void NextMagType();
+	bool MagPresent();
+	void SelectMag();
+	void SetAccelMode(s8 mode);
+	void SetGyroMode(s8 mode);
+	u8 MagVariant();
+
+	/* value * scale / ref, rounded */
+	u32 Ratio(u32 scale, u16 value, u16 ref) const
+	{
+		if (ref == 0)
+			return 0;
+		return (value * scale + ref / 2) / ref;
+	}
+
+	bool HasRequest() const
+	{
+		return request_ != MOTION_REQUEST_NONE;
+	}
+
+	bool WriteCalibRequested() const
+	{
+		return request_ == MOTION_REQUEST_WRITE_CALIB;
+	}
+
+	bool SleepRequested() const
+	{
+		return request_ == MOTION_REQUEST_STANDBY || request_ == MOTION_REQUEST_SLEEP;
+	}
+
+	void ResetSelfTest()
+	{
+		selfTestCount_ = 0;
+	}
+
+	/* the states that keep each sensor powered */
+	bool AccelActive() const
+	{
+		return state_ == MOTION_STATE_RUN || state_ == MOTION_STATE_STANDBY ||
+		       state_ == MOTION_STATE_ACCEL_ONLY;
+	}
+
+	bool GyroActive() const
+	{
+		return state_ == MOTION_STATE_RUN || state_ == MOTION_STATE_STANDBY ||
+		       state_ == MOTION_STATE_GYRO_ONLY;
+	}
+
+	/* the magnetometer's power line: on, while another type is tried, off */
+	void MagPowerOn()
+	{
+		magPower_->Set(magPowerLevels_[magType_][0]);
+	}
+
+	void MagPowerSwitch()
+	{
+		magPower_->Set(magPowerLevels_[magType_][1]);
+	}
+
+	void MagPowerOff()
+	{
+		magPower_->Set(magPowerLevels_[magType_][2]);
+	}
+
+	void PowerUpMag()
+	{
+		MagPowerOn();
+	}
+
+	bool StartAccelTimer(s8 wait)
+	{
+		if (accelTimer_.StartChecked(config_->accelWait[wait], AccelSettledCallback, this)) {
+			settling_.SetAccel();
+			return true;
+		}
+		return false;
+	}
+
+	bool StartGyroTimer()
+	{
+		if (gyroTimer_.StartChecked(config_->gyroWait, GyroSettledCallback, this)) {
+			settling_.SetGyro();
+			return true;
+		}
+		return false;
+	}
+
+	void StopAccelTimer()
+	{
+		accelTimer_.Stop();
+	}
+
+	void StopGyroTimer()
+	{
+		gyroTimer_.Stop();
+	}
+
+	bool AccelTimerRunning()
+	{
+		return accelTimer_.IsRunning();
+	}
+
+	bool GyroTimerRunning()
+	{
+		return gyroTimer_.IsRunning();
+	}
+
+	void InitMagSchedule()
+	{
+		magSchedule_.Init(config_->mags[magType_].measurePeriod);
+	}
+
+	void SetMagPeriod()
+	{
+		magSchedule_.SetPeriod(config_->mags[magType_].measurePeriod);
+	}
+
+	void StartBootTimer()
+	{
+		magSchedule_.SetBooting();
+		magTimer_.Start(config_->mags[magType_].bootTimeout, MagTimerCallback, this);
+	}
+
+	/* the measurement's timeout, less the period already waited */
+	void StartMeasureTimeout()
+	{
+		s32 waited;
+
+		magSchedule_.SetMeasuring();
+		waited = magSchedule_.Period();
+		magTimer_.Start(config_->mags[magType_].measureTimeout - waited, MagTimerCallback, this);
+	}
+
+	void StartMeasureTimer()
+	{
+		if (magSchedule_.Period() != 0) {
+			magSchedule_.WaitPeriod();
+			magTimer_.Start(magSchedule_.Period(), MagTimerCallback, this);
+		} else {
+			StartMeasureTimeout();
+		}
+	}
+
+	void StopMagTimer()
+	{
+		magTimer_.Stop();
+		magSchedule_.Reset();
+	}
+
+	s8 measType_;
+	s8 state_;
+	s8 magType_;			/* MAG_TYPE_* */
+	AdcSampler *sampler_;
+	HSCDTD *hscdtd_;
+	AK8963 *ak8963_;
+	Output *magPower_;
+	Output *stopLed_;
+	Output *accelStandby_;
+	Output *accelPowerDown_;
+	Output *gyroEnable_;
+	const MotionConfig *config_;
+	u32 accelScale_;
+	u32 bootWait_;
+	u32 wakeWait_;
+	DeviceInfo info_;
+	u16 checksum_;			/* the firmware's, for the debug report */
+	Listener *listeners_;
+	u32 listenerCount_;
+	Divider frameDivider_;
+	Divider accelDivider_;
+	Divider gyroDivider_;
+	Divider magDivider_;
+	Divider tempDivider_;
+	Averager<u16> accel_[3];
+	Averager<u16> gyro_[3];
+	Averager<s16> mag_[3];
+	Averager<u16> temp_;
+	Divider unusedDivider_;		/* constructed, never set */
+	u16 temperature_[2];
+	bool sampling_;
+	bool magRunning_;
+	u32 magBuffer_;
+	u8 magData_[2][7];
+	const u8 *magRaw_;
+	bool magSync_;
+	bool magSynced_;
+	u32 calibBlock_;
+	const u8 *calibSrc_;
+	u32 calibSize_;
+	Done calibDone_;
+	Done selfTestDone_;
+	u8 reserved_;
+	FrameStatus status_;
+	MotionFrame frame_;
+	u16 frameCount_;
+	const CalibParams *params_;
+	SampleHandler sampleHandler_;
+	MagHandler magHandler_;
+	ExtiHandler *drdy_;
+	s8 boardType_;
+	u8 reserved2_;
+	u8 selfTestCount_;
+	u16 selfTest_[3][8];
+	s8 request_;
+	Timer magTimer_;
+	Timer accelTimer_;
+	Timer gyroTimer_;
+	SensorSettling settling_;
+	MagSchedule magSchedule_;
+	FrameTick tick_;
+
+	static const TypeHandlers typeHandlers_[MOTION_TYPES];
+	static const u16 selfTestRange_[3][2];
+	static const s8 magPowerLevels_[MAG_TYPES][3];
+	static const TimeoutHandler magTimeoutHandlers_[MAG_TIMERS];
 };
 #endif
 

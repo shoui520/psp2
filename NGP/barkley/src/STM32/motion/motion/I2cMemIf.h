@@ -23,6 +23,11 @@ public:
 	s8 write_;
 };
 
+#if MOTION_IMAGE == 2
+/* the address before the magnetometer in use sets it: transfers fail */
+#define I2CMEMIF_NO_ADDRESS	0xFE
+
+#endif
 /* the last transfer that failed, and the bus's state then */
 struct I2cMemIfStatus {
 	s8 state;
@@ -37,7 +42,11 @@ class I2cMemIf : public I2c {
 public:
 	typedef void (I2cMemIf::*Step)(u32 event);
 
+#if MOTION_IMAGE == 2
+	I2cMemIf(s8 port, u16 regSize);
+#else
 	I2cMemIf(s8 port, u8 address, u16 regSize);
+#endif
 	s32 Init(const I2C_InitTypeDef *init, u8 eventPreemption, u8 eventSub,
 		 u8 errorPreemption, u8 errorSub, u32 txPriority, u32 rxPriority);
 #if MOTION_IMAGE != 0
@@ -55,6 +64,14 @@ public:
 	{
 		Start(buf, size, func, arg, true);
 	}
+
+#if MOTION_IMAGE == 2
+	/* image 02: the device's address, shifted left, set by the magnetometer in use */
+	void SetAddress(u8 address)
+	{
+		address_ = address;
+	}
+#endif
 
 	const I2cMemIfStatus *Status() const
 	{

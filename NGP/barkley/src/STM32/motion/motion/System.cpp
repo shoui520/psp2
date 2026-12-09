@@ -41,14 +41,19 @@ void InitDebug()
 {
 }
 
-/* the board, the timer slots (a tick every 20000 cycles, 10 ms elapsed) and the console */
+/* the board, the timer slots (a tick every 20000 cycles, 10 ms elapsed; image 02 at 12 MHz:
+   every 1500, 1 ms) and the console */
 void InitSystem()
 {
 #if MOTION_IMAGE != 0
 	SetStopped(false);
 #endif
 	InitBoard();
+#if MOTION_IMAGE == 2
+	timerSlot.Init(4, 1, 1500, 1);
+#else
 	timerSlot.Init(4, 1, 20000, 10);
+#endif
 	console.Init(3, 0, 115200, USART_WordLength_8b, USART_StopBits_1, USART_Parity_No,
 		     USART_HardwareFlowControl_None);
 #if MOTION_IMAGE != 0
@@ -60,7 +65,9 @@ void InitSystem()
 void StartSystem()
 {
 	timerSlot.Start();
+#if MOTION_IMAGE != 2
 	blinker.Start(1000);
+#endif
 }
 
 /* the task run when no other is queued */

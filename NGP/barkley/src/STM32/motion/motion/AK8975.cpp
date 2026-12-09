@@ -12,6 +12,9 @@
 
 #include "AK8975.h"
 
+/* image 02 has the AK8963 instead (AK8963.cpp) */
+#if MOTION_IMAGE != 2
+
 /* the registers */
 enum {
 	AK8975_WIA	= 0x00,
@@ -421,4 +424,6 @@ void AK8975::AbortMeasure()
 	drdy_->ClearPending();
 	measured_.Set(IgnoreMeasured, this);
 }
+#endif
+
 #endif

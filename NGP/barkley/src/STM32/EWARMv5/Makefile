@@ -5,10 +5,10 @@
 #   above       calibration blocks the application writes (Flash::Write)
 # The package holds a 16-byte header and the image with every byte inverted.
 #
-#   make IMAGE=00|01
+#   make IMAGE=00|01|02
 #
 # image/<NN>.mk selects an image: 00 (Sony's branch U0652), 01 (trunk); both have the
-# AK8975 magnetometer.
+# AK8975 magnetometer. 02 (trunk's 1.5G variant) has the HSCDTD or the AK8963.
 #   motionC.icf   IAR link configuration (flash, RAM, vector table first)
 #
 # Sony's layout (barkley trunk, from the images' assert paths): this folder is the IAR
@@ -47,15 +47,21 @@ CFLAGS := $(TARGET) -O2 -ffreestanding -fno-common -std=gnu99 $(DEFINES) $(INCLU
 # IAR kept the library's static helpers (FLASH's delay) as functions
 LIBCFLAGS := $(CFLAGS) -fno-inline
 # IAR called the small member functions (no inlining), did not turn calls into jumps, and
-# compiled a switch as compares
+# compiled a switch as compares; it called a function again for each call (no merging of
+# calls GCC finds pure)
 CXXFLAGS := $(TARGET) -O2 -ffreestanding -fno-common -fno-exceptions -fno-rtti \
-	-fno-threadsafe-statics -fno-use-cxa-atexit -fno-inline -fno-optimize-sibling-calls -fno-ipa-sra -fno-ipa-cp \
+	-fno-threadsafe-statics -fno-use-cxa-atexit -fno-inline -fno-optimize-sibling-calls -fno-ipa-sra -fno-ipa-cp -fno-ipa-pure-const \
 	-fno-jump-tables \
 	$(DEFINES) $(INCLUDES)
 
 # in the image's order: the program's (../motion/motion), the library's drivers
+ifeq ($(MOTION_IMAGE),2)
+SOURCES := $(MOTION)/MotionProcessor.cpp $(MOTION)/HSCDTD.cpp $(MOTION)/AK8963.cpp $(MOTION)/MotionHif.cpp $(MOTION)/MotionProtoPacketEncoder.cpp \
+	$(MOTION)/stm32f10x_it.cpp $(MOTION)/I2cMemIf.cpp $(MOTION)/Spi.cpp $(MOTION)/Usart.cpp $(MOTION)/Dma.cpp $(MOTION)/Board.cpp $(MOTION)/BufferedUsartStream.cpp $(MOTION)/I2c.cpp $(MOTION)/Gpio.cpp $(MOTION)/HifSpi.cpp $(MOTION)/AdcSampler.cpp $(MOTION)/System.cpp $(MOTION)/I2cRegIf.cpp $(MOTION)/Runtime.cpp $(MOTION)/Adc.cpp $(MOTION)/MotionFrameUtil.cpp $(MOTION)/TimerSlot.cpp $(MOTION)/SampleTimer.cpp $(MOTION)/Flash.cpp $(MOTION)/Dispatcher.cpp $(MOTION)/Timer.cpp $(MOTION)/main.cpp $(MOTION)/startup.c
+else
 SOURCES := $(MOTION)/MotionProcessor.cpp $(MOTION)/MotionHif.cpp $(MOTION)/AK8975.cpp $(MOTION)/MotionProtoPacketEncoder.cpp \
 	$(MOTION)/stm32f10x_it.cpp $(MOTION)/I2cMemIf.cpp $(MOTION)/Spi.cpp $(MOTION)/Usart.cpp $(MOTION)/Dma.cpp $(MOTION)/Board.cpp $(MOTION)/BufferedUsartStream.cpp $(MOTION)/I2c.cpp $(MOTION)/Gpio.cpp $(MOTION)/HifSpi.cpp $(MOTION)/AdcSampler.cpp $(MOTION)/System.cpp $(MOTION)/I2cRegIf.cpp $(MOTION)/Runtime.cpp $(MOTION)/Adc.cpp $(MOTION)/MotionFrameUtil.cpp $(MOTION)/TimerSlot.cpp $(MOTION)/SampleTimer.cpp $(MOTION)/Flash.cpp $(MOTION)/Dispatcher.cpp $(MOTION)/Timer.cpp $(MOTION)/main.cpp $(MOTION)/startup.c
+endif
 LIBSOURCES := stm32f10x_rcc.c stm32f10x_flash.c stm32f10x_gpio.c stm32f10x_nvic.c stm32f10x_exti.c stm32f10x_adc.c stm32f10x_tim.c stm32f10x_i2c.c stm32f10x_dma.c stm32f10x_spi.c stm32f10x_usart.c stm32f10x_systick.c stm32f10x_pwr.c stm32f10x_iwdg.c
 # IAR's C library (DLib), what the image links of it
 RUNTIME := xprintf.c malloc.c free.c xgetmemchunk.c xfiles.c fflush.c fclose.c xfwprep.c fputc.c putchar.c \

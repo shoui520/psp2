@@ -24,7 +24,7 @@ bool MotionProtoPacketPacker::Begin(u8 *packet, u32 size)
 	free_ = size - (sizeof(MotionDataPacket) - 1);
 	data_ = packet_->data;
 	count_ = 0;
-#if MOTION_IMAGE != 0
+#if MOTION_IMAGE == 1
 	magUpdated_ = false;
 #endif
 	fields_ = 0;
@@ -127,7 +127,7 @@ bool MotionProtoPacketPacker::AddFrame(MotionFrame *frame)
 		lastCount_ = frame->count_;
 		status_ = frame->status_;
 		count_++;
-#if MOTION_IMAGE != 0
+#if MOTION_IMAGE == 1
 		if (IsMagUpdated(status_))
 			magUpdated_ = true;
 #endif
@@ -151,7 +151,7 @@ u32 MotionProtoPacketPacker::Finish()
 	packet_->id = HIF_PACKET_MOTION_DATA;
 	packet_->size = size;
 	packet_->format = format_;
-#if MOTION_IMAGE != 0
+#if MOTION_IMAGE == 1
 	if (magUpdated_)
 		SetMagUpdated(&status_);
 #endif

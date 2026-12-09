@@ -9,6 +9,20 @@ extern "C" {
 #include "stm32f10x_lib.h"
 }
 #include "Dma.h"
+#if MOTION_IMAGE == 2
+#include <intrinsics.h>
+#endif
+
+/* the errors SR1 reports, in the order they are looked for */
+enum {
+	I2C_ERROR_BUS		= 401,	/* BERR */
+	I2C_ERROR_ARBITRATION	= 402,	/* ARLO */
+	I2C_ERROR_ACK		= 403,	/* AF */
+	I2C_ERROR_OVERRUN	= 404,	/* OVR */
+	I2C_ERROR_PEC		= 405,	/* PECERR */
+	I2C_ERROR_TIMEOUT	= 406,	/* TIMEOUT */
+	I2C_ERROR_SMBALERT	= 407,	/* SMBALERT */
+};
 
 /* a port's registers and interrupts (vector numbers) */
 struct I2cPortInfo {
@@ -18,6 +32,18 @@ struct I2cPortInfo {
 };
 
 extern const I2cPortInfo i2cPorts[2];
+
+#if MOTION_IMAGE == 2
+/* a port's pins, driven as GPIO to free the bus: the clock's, the data's */
+struct I2cPinInfo {
+	GPIO_TypeDef *sclPort;
+	u16 sclPin;
+	GPIO_TypeDef *sdaPort;
+	u16 sdaPin;
+};
+
+extern const I2cPinInfo i2cPins[2];
+#endif
 
 /* each port's DMA channels: transmit, receive */
 extern const s8 i2cDmaChannels[2][2];
@@ -75,10 +101,14 @@ public:
 		I2C_ITConfig(regs_, I2C_IT_BUF | I2C_IT_EVT | I2C_IT_ERR, DISABLE);
 	}
 
+#if MOTION_IMAGE == 2
+	void Disable();
+#else
 	void Disable()
 	{
 		I2C_Cmd(regs_, DISABLE);
 	}
+#endif
 
 	void Reset()
 	{
@@ -116,6 +146,34 @@ private:
 	void InitDma(u8 preemption, u8 sub, u32 txPriority, u32 rxPriority);
 	static void IsrEventCallback(void *arg);
 	static void IsrErrorCallback(void *arg);
+#if MOTION_IMAGE == 2
+	void ResetPort();
+	void ReleasePins();
+	void RestorePins();
+	void RecoverBus();
+
+	void SclLow()
+	{
+		GPIO_WriteBit(i2cPins[port_].sclPort, i2cPins[port_].sclPin, Bit_RESET);
+	}
+
+	void SclHigh()
+	{
+		GPIO_WriteBit(i2cPins[port_].sclPort, i2cPins[port_].sclPin, Bit_SET);
+	}
+
+	bool SdaHigh()
+	{
+		return GPIO_ReadInputDataBit(i2cPins[port_].sdaPort, i2cPins[port_].sdaPin) != 0;
+	}
+
+	/* half a clock cycle */
+	void Delay()
+	{
+		for (u16 i = 0; i < 1; i++)
+			__no_operation();
+	}
+#endif
 };
 
 #endif

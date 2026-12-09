@@ -159,6 +159,15 @@ struct DeviceInfoPacket {
 	}
 };
 
+#if MOTION_IMAGE != 0
+/* the measurement types the host selects (HIF_CMD_SELECT_MEAS_TYPE), each a state */
+#if MOTION_IMAGE == 2
+#define MEAS_TYPES	6
+#else
+#define MEAS_TYPES	4
+#endif
+#endif
+
 class MotionHif {
 public:
 	typedef void (MotionHif::*Command)(const HifPacket *packet);
@@ -260,7 +269,7 @@ private:
 #else
 	static const Command commands_[HIF_COMMANDS];
 	static const s8 sampleTypes_[MOTION_TYPES];
-	static const s8 measTypes_[4];
+	static const s8 measTypes_[MEAS_TYPES];
 #endif
 };
 

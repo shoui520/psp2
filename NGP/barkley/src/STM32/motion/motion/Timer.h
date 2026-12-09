@@ -43,15 +43,29 @@ public:
 
 class Timer : public TimerSlotHandler, public ITimer {
 public:
+#if MOTION_IMAGE == 2
+	Timer() : running_(false) {}
+#else
 	Timer() {}
+#endif
 	virtual void Tick(s32 elapsed);
 	virtual void Start(s32 ticks, Callback<void ()>::Func func, void *arg);
 	virtual void Stop();
 #if MOTION_IMAGE != 0
 	bool StartChecked(s32 ticks, Callback<void ()>::Func func, void *arg);
 #endif
+#if MOTION_IMAGE == 2
+
+	bool IsRunning() const
+	{
+		return running_;
+	}
+#endif
 
 private:
+#if MOTION_IMAGE == 2
+	bool running_;			/* registered in a slot */
+#endif
 	s32 remaining_;
 };
 
@@ -65,12 +79,19 @@ public:
 
 class PeriodicTimer : public TimerSlotHandler, public IPeriodicTimer {
 public:
+#if MOTION_IMAGE == 2
+	PeriodicTimer() : running_(false) {}
+#else
 	PeriodicTimer() {}
+#endif
 	virtual void Tick(s32 elapsed);
 	virtual void Start(s32 ticks, Callback<void ()>::Func func, void *arg);
 	virtual void Stop();
 
 private:
+#if MOTION_IMAGE == 2
+	bool running_;
+#endif
 	s32 period_;
 	s32 remaining_;
 };

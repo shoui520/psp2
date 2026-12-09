@@ -18,12 +18,22 @@ enum {
 	I2CMEMIF_ERROR_SEND		= 409,	/* DMA, the data written */
 	I2CMEMIF_ERROR_SEND_OTHER	= 410,
 	I2CMEMIF_ERROR_RECEIVE		= 411,	/* DMA, the data read */
+#if MOTION_IMAGE == 2
+	I2CMEMIF_ERROR_NO_ADDRESS	= 412,	/* no device's address set */
+#endif
 };
 
+#if MOTION_IMAGE == 2
+I2cMemIf::I2cMemIf(s8 port, u16 regSize)
+	: I2c(port), address_(I2CMEMIF_NO_ADDRESS), regSize_(regSize)
+{
+}
+#else
 I2cMemIf::I2cMemIf(s8 port, u8 address, u16 regSize)
 	: I2c(port), address_(address), regSize_(regSize)
 {
 }
+#endif
 
 s32 I2cMemIf::Init(const I2C_InitTypeDef *init, u8 eventPreemption, u8 eventSub,
 		   u8 errorPreemption, u8 errorSub, u32 txPriority, u32 rxPriority)
@@ -62,6 +72,12 @@ void I2cMemIf::Start(void *buf, u16 size, Request::Done::Func func, void *arg, s
 	status_.state = 1;
 	request_.Set(buf, size, func, arg, write);
 	current_ = &request_;
+#if MOTION_IMAGE == 2
+	if (address_ == I2CMEMIF_NO_ADDRESS) {
+		Finish(I2CMEMIF_ERROR_NO_ADDRESS);
+		return;
+	}
+#endif
 	SetStep(&I2cMemIf::OnStart);
 	I2C_GenerateSTART(regs_, ENABLE);
 	EnableEventIt();
