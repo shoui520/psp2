@@ -425,11 +425,6 @@ static inline float g729Fabsf(float value)
 	return __builtin_fabsf(value);
 }
 
-static inline float g729Sqrtf(float value)
-{
-	return (value <= 0.0f) ? 0.0f : __builtin_sqrtf(value);
-}
-
 static inline float g729Floorf(float value)
 {
 	int32_t truncated = (int32_t)value;

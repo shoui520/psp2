@@ -602,9 +602,8 @@ G729_VFP int32_t g729AcelpCode64k(const float *target, float *impulse, int32_t p
 	return g_g729InvGray[bestSlotA] + 16 * g_g729InvGray[bestSlotB];
 }
 
-void g729AcelpCode12p(const float *target, const float *residual, const float *impulse,
-                      float *codeOut, float *filtCodeOut, int32_t *indices)
-{
+/* the search buffers of the 10- and 12-pulse codebooks, one frame object */
+typedef struct G729AcelpSearch {
 	float crossCorr[5][8][8];
 	float hPad[3 * G729_SUBFRAME_LEN];
 	float hNeg[G729_SUBFRAME_LEN];
@@ -612,7 +611,12 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 	float signVec[G729_SUBFRAME_LEN];
 	float signNeg[G729_SUBFRAME_LEN];
 	float diagCorr[5][8];
-	float vec[G729_SUBFRAME_LEN];
+} G729AcelpSearch;
+
+void g729AcelpCode12p(const float *target, const float *residual, const float *impulse,
+                      float *codeOut, float *filtCodeOut, int32_t *indices)
+{
+	G729AcelpSearch search;
 	float corTrackA[8];
 	float corTrackB[8];
 	float trackMax[5];
@@ -622,51 +626,55 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 	int32_t bestPos[12];
 
 	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++) {
-		hPad[i] = 0.0f;
-		hPad[G729_SUBFRAME_LEN + i] = impulse[i];
-		hPad[2 * G729_SUBFRAME_LEN + i] = 0.0f;
+		search.hPad[i] = 0.0f;
+		search.hPad[2 * G729_SUBFRAME_LEN + i] = 0.0f;
 	}
-	float *hBase = &hPad[G729_SUBFRAME_LEN];
+	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
+		search.hPad[G729_SUBFRAME_LEN + i] = impulse[i];
+	float *hBase = &search.hPad[G729_SUBFRAME_LEN];
 
-	g729CorH(hBase, target, dn);
+	g729CorH(hBase, target, search.dn);
 
 	float enerRes = 0.0f;
 	float enerDn = 0.0f;
 	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++) {
 		enerRes += residual[i] * residual[i];
-		enerDn += dn[i] * dn[i];
+		enerDn += search.dn[i] * search.dn[i];
 	}
 	if (enerRes < 0.01f)
 		enerRes = 0.01f;
 	if (enerDn < 0.01f)
 		enerDn = 0.01f;
-	float invRes = 1.0f / g729Sqrtf(enerRes);
-	float invDn = 1.0f / g729Sqrtf(enerDn);
+	float invRes = 1.0f / __builtin_sqrtf(enerRes);
+	float invDn = 1.0f / __builtin_sqrtf(enerDn);
 
+	int32_t maxPos = 0;
 	for (int32_t t = 0; t < 5; t++) {
 		float maxScore = -1.0f;
-		int32_t maxPos = t;
 		for (int32_t pos = t; pos < G729_SUBFRAME_LEN; pos += 5) {
-			float score = invRes * residual[pos] + invDn * dn[pos];
-			if (score < 0.0f) {
-				signVec[pos] = -1.0f;
-				signNeg[pos] = 1.0f;
-				dn[pos] = -dn[pos];
+			float dnVal = search.dn[pos];
+			float score = invRes * residual[pos] + dnVal * invDn;
+			if (score >= 0.0f) {
+				search.signVec[pos] = 1.0f;
+				search.signNeg[pos] = -1.0f;
 			} else {
-				signVec[pos] = 1.0f;
-				signNeg[pos] = -1.0f;
+				search.signVec[pos] = -1.0f;
+				search.signNeg[pos] = 1.0f;
+				dnVal = -dnVal;
 			}
 			float absScore = g729Fabsf(score);
 			if (absScore > maxScore) {
 				maxScore = absScore;
 				maxPos = pos;
 			}
+			search.dn[pos] = dnVal;
 		}
 		trackMax[t] = maxScore;
 		trackBestPos[t] = maxPos;
 	}
 
-	g729CorHDiag(signVec, signNeg, hBase, hNeg, diagCorr, crossCorr);
+	g729CorHDiag(search.signVec, search.signNeg, hBase, search.hNeg, search.diagCorr, search.crossCorr);
+	float *vec = search.signNeg;	/* the pulse vector reuses signNeg, dead from here */
 
 	float pairScore[5];
 	for (int32_t t = 0; t < 5; t++)
@@ -695,9 +703,9 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 		curPos[0] = trackBestPos[initTrackA];
 		curPos[1] = trackBestPos[initTrackB];
 
-		float ps = dn[curPos[0]] + dn[curPos[1]];
-		float alp = diagCorr[initTrackA][curPos[0] / 5] + diagCorr[initTrackB][curPos[1] / 5]
-		          + crossCorr[initTrackA][curPos[0] / 5][curPos[1] / 5];
+		float ps = search.dn[curPos[0]] + search.dn[curPos[1]];
+		float alp = search.diagCorr[initTrackA][curPos[0] / 5] + search.diagCorr[initTrackB][curPos[1] / 5]
+		          + search.crossCorr[initTrackA][curPos[0] / 5][curPos[1] / 5];
 
 		for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
 			vec[i] = 0.0f;
@@ -705,8 +713,8 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 		int32_t prevA = curPos[0];
 		int32_t prevB = curPos[1];
 		for (int32_t m = 0; m < 5; m++) {
-			const float *srcA = (signVec[prevA] >= 0.0f) ? hBase : hNeg;
-			const float *srcB = (signVec[prevB] >= 0.0f) ? hBase : hNeg;
+			const float *srcA = (search.signVec[prevA] >= 0.0f) ? hBase : search.hNeg;
+			const float *srcB = (search.signVec[prevB] >= 0.0f) ? hBase : search.hNeg;
 			for (int32_t k = prevA; k < G729_SUBFRAME_LEN; k++)
 				vec[k] += srcA[k - prevA];
 			for (int32_t k = prevB; k < G729_SUBFRAME_LEN; k++)
@@ -714,7 +722,7 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 
 			int32_t trackA = g_g729TrackOrder[tStart + 2 * m + 2];
 			int32_t trackB = g_g729TrackOrder[tStart + 2 * m + 3];
-			g729CorHTrack(hBase, vec, trackA, signVec, diagCorr, corTrackA, corTrackB);
+			g729CorHTrack(hBase, vec, trackA, search.signVec, search.diagCorr, corTrackA, corTrackB);
 
 			float subPs2 = -1.0f;
 			float subAlp = 1.0f;
@@ -722,12 +730,12 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 			int32_t pickB = trackB;
 			for (int32_t ia = 0; ia < 8; ia++) {
 				int32_t posA = 5 * ia + trackA;
-				float ps1 = ps + dn[posA];
+				float ps1 = ps + search.dn[posA];
 				float alp1 = alp + corTrackA[ia];
 				for (int32_t ib = 0; ib < 8; ib++) {
 					int32_t posB = 5 * ib + trackB;
-					float ps2 = (ps1 + dn[posB]) * (ps1 + dn[posB]);
-					float alp2 = alp1 + corTrackB[ib] + crossCorr[trackA][ia][ib];
+					float ps2 = (ps1 + search.dn[posB]) * (ps1 + search.dn[posB]);
+					float alp2 = alp1 + corTrackB[ib] + search.crossCorr[trackA][ia][ib];
 					if (ps2 * subAlp > alp2 * subPs2) {
 						subPs2 = ps2;
 						subAlp = alp2;
@@ -739,7 +747,7 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 
 			curPos[2 * m + 2] = pickA;
 			curPos[2 * m + 3] = pickB;
-			ps += dn[pickA] + dn[pickB];
+			ps += search.dn[pickA] + search.dn[pickB];
 			alp = subAlp;
 			prevA = pickA;
 			prevB = pickB;
@@ -764,7 +772,7 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 		int32_t pos = bestPos[p];
 		int32_t q = pos / 5;
 		int32_t track = pos % 5;
-		if (signVec[pos] > 0.0f) {
+		if (search.signVec[pos] > 0.0f) {
 			codeOut[pos] += 1.0f;
 			for (int32_t k = pos; k < G729_SUBFRAME_LEN; k++)
 				filtCodeOut[k] += hBase[k - pos];
@@ -783,7 +791,7 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 		uint32_t q = (uint32_t)(pos / 5);
 		int32_t track = pos % 5;
 		lastTrack = track;
-		if (signVec[pos] > 0.0f) {
+		if (search.signVec[pos] > 0.0f) {
 			codeOut[pos] += 1.0f;
 			for (int32_t k = pos; k < G729_SUBFRAME_LEN; k++)
 				filtCodeOut[k] += hBase[k - pos];
@@ -851,14 +859,7 @@ void g729AcelpCode12p(const float *target, const float *residual, const float *i
 void g729AcelpCode10p(const float *target, const float *residual, const float *impulse,
                       float *codeOut, float *filtCodeOut, int32_t *indices)
 {
-	float crossCorr[5][8][8];
-	float hPad[3 * G729_SUBFRAME_LEN];
-	float hNeg[G729_SUBFRAME_LEN];
-	float dn[G729_SUBFRAME_LEN];
-	float signVec[G729_SUBFRAME_LEN];
-	float signNeg[G729_SUBFRAME_LEN];
-	float diagCorr[5][8];
-	float vec[G729_SUBFRAME_LEN];
+	G729AcelpSearch search;
 	float corTrackA[8];
 	float corTrackB[8];
 	float trackMax[5];
@@ -868,51 +869,55 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 	int32_t bestPos[10];
 
 	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++) {
-		hPad[i] = 0.0f;
-		hPad[G729_SUBFRAME_LEN + i] = impulse[i];
-		hPad[2 * G729_SUBFRAME_LEN + i] = 0.0f;
+		search.hPad[i] = 0.0f;
+		search.hPad[2 * G729_SUBFRAME_LEN + i] = 0.0f;
 	}
-	float *hBase = &hPad[G729_SUBFRAME_LEN];
+	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
+		search.hPad[G729_SUBFRAME_LEN + i] = impulse[i];
+	float *hBase = &search.hPad[G729_SUBFRAME_LEN];
 
-	g729CorH(hBase, target, dn);
+	g729CorH(hBase, target, search.dn);
 
 	float enerRes = 0.0f;
 	float enerDn = 0.0f;
 	for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++) {
 		enerRes += residual[i] * residual[i];
-		enerDn += dn[i] * dn[i];
+		enerDn += search.dn[i] * search.dn[i];
 	}
 	if (enerRes < 0.01f)
 		enerRes = 0.01f;
 	if (enerDn < 0.01f)
 		enerDn = 0.01f;
-	float invRes = 1.0f / g729Sqrtf(enerRes);
-	float invDn = 1.0f / g729Sqrtf(enerDn);
+	float invRes = 1.0f / __builtin_sqrtf(enerRes);
+	float invDn = 1.0f / __builtin_sqrtf(enerDn);
 
+	int32_t maxPos = 0;
 	for (int32_t t = 0; t < 5; t++) {
 		float maxScore = -1.0f;
-		int32_t maxPos = t;
 		for (int32_t pos = t; pos < G729_SUBFRAME_LEN; pos += 5) {
-			float score = invRes * residual[pos] + invDn * dn[pos];
-			if (score < 0.0f) {
-				signVec[pos] = -1.0f;
-				signNeg[pos] = 1.0f;
-				dn[pos] = -dn[pos];
+			float dnVal = search.dn[pos];
+			float score = invRes * residual[pos] + dnVal * invDn;
+			if (score >= 0.0f) {
+				search.signVec[pos] = 1.0f;
+				search.signNeg[pos] = -1.0f;
 			} else {
-				signVec[pos] = 1.0f;
-				signNeg[pos] = -1.0f;
+				search.signVec[pos] = -1.0f;
+				search.signNeg[pos] = 1.0f;
+				dnVal = -dnVal;
 			}
 			float absScore = g729Fabsf(score);
 			if (absScore > maxScore) {
 				maxScore = absScore;
 				maxPos = pos;
 			}
+			search.dn[pos] = dnVal;
 		}
 		trackMax[t] = maxScore;
 		trackBestPos[t] = maxPos;
 	}
 
-	g729CorHDiag(signVec, signNeg, hBase, hNeg, diagCorr, crossCorr);
+	g729CorHDiag(search.signVec, search.signNeg, hBase, search.hNeg, search.diagCorr, search.crossCorr);
+	float *vec = search.signNeg;	/* the pulse vector reuses signNeg, dead from here */
 
 	float pairScore[5];
 	for (int32_t t = 0; t < 5; t++)
@@ -941,9 +946,9 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 		curPos[0] = trackBestPos[initTrackA];
 		curPos[1] = trackBestPos[initTrackB];
 
-		float ps = dn[curPos[0]] + dn[curPos[1]];
-		float alp = diagCorr[initTrackA][curPos[0] / 5] + diagCorr[initTrackB][curPos[1] / 5]
-		          + crossCorr[initTrackA][curPos[0] / 5][curPos[1] / 5];
+		float ps = search.dn[curPos[0]] + search.dn[curPos[1]];
+		float alp = search.diagCorr[initTrackA][curPos[0] / 5] + search.diagCorr[initTrackB][curPos[1] / 5]
+		          + search.crossCorr[initTrackA][curPos[0] / 5][curPos[1] / 5];
 
 		for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
 			vec[i] = 0.0f;
@@ -951,8 +956,8 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 		int32_t prevA = curPos[0];
 		int32_t prevB = curPos[1];
 		for (int32_t m = 0; m < 4; m++) {
-			const float *srcA = (signVec[prevA] >= 0.0f) ? hBase : hNeg;
-			const float *srcB = (signVec[prevB] >= 0.0f) ? hBase : hNeg;
+			const float *srcA = (search.signVec[prevA] >= 0.0f) ? hBase : search.hNeg;
+			const float *srcB = (search.signVec[prevB] >= 0.0f) ? hBase : search.hNeg;
 			for (int32_t k = prevA; k < G729_SUBFRAME_LEN; k++)
 				vec[k] += srcA[k - prevA];
 			for (int32_t k = prevB; k < G729_SUBFRAME_LEN; k++)
@@ -960,7 +965,7 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 
 			int32_t trackA = g_g729TrackOrder[tStart + 2 * m + 2];
 			int32_t trackB = g_g729TrackOrder[tStart + 2 * m + 3];
-			g729CorHTrack(hBase, vec, trackA, signVec, diagCorr, corTrackA, corTrackB);
+			g729CorHTrack(hBase, vec, trackA, search.signVec, search.diagCorr, corTrackA, corTrackB);
 
 			float subPs2 = -1.0f;
 			float subAlp = 1.0f;
@@ -968,12 +973,12 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 			int32_t pickB = trackB;
 			for (int32_t ia = 0; ia < 8; ia++) {
 				int32_t posA = 5 * ia + trackA;
-				float ps1 = ps + dn[posA];
+				float ps1 = ps + search.dn[posA];
 				float alp1 = alp + corTrackA[ia];
 				for (int32_t ib = 0; ib < 8; ib++) {
 					int32_t posB = 5 * ib + trackB;
-					float ps2 = (ps1 + dn[posB]) * (ps1 + dn[posB]);
-					float alp2 = alp1 + corTrackB[ib] + crossCorr[trackA][ia][ib];
+					float ps2 = (ps1 + search.dn[posB]) * (ps1 + search.dn[posB]);
+					float alp2 = alp1 + corTrackB[ib] + search.crossCorr[trackA][ia][ib];
 					if (ps2 * subAlp > alp2 * subPs2) {
 						subPs2 = ps2;
 						subAlp = alp2;
@@ -985,7 +990,7 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 
 			curPos[2 * m + 2] = pickA;
 			curPos[2 * m + 3] = pickB;
-			ps += dn[pickA] + dn[pickB];
+			ps += search.dn[pickA] + search.dn[pickB];
 			alp = subAlp;
 			prevA = pickA;
 			prevB = pickB;
@@ -1011,7 +1016,7 @@ void g729AcelpCode10p(const float *target, const float *residual, const float *i
 		int32_t pos = bestPos[p];
 		int32_t q = pos / 5;
 		int32_t track = pos % 5;
-		if (signVec[pos] > 0.0f) {
+		if (search.signVec[pos] > 0.0f) {
 			codeOut[pos] += 1.0f;
 			for (int32_t k = pos; k < G729_SUBFRAME_LEN; k++)
 				filtCodeOut[k] += hBase[k - pos];

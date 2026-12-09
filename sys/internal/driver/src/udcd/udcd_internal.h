@@ -10,6 +10,12 @@
 #include <power/power.h>
 #include <lowio/pervasive.h>
 #include <syscon/syscon.h>
+
+/*
+ * Sony's string header declares strncmp pure: the module keeps loaded fields in
+ * registers across its calls (SceUdcdForDriver_0F3595AE's driver list).
+ */
+int strncmp(const char *left, const char *right, size_t length) __attribute__((pure));
 #include <threadmgr/threadmgr.h>
 #include <sysmem/sblaimgr.h>
 
