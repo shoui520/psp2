@@ -90,7 +90,7 @@ set_source_files_properties(g729_lspdec.c
 set_source_files_properties(g729_lpc.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;--param=max-completely-peeled-insns=400;-ffinite-math-only;-fno-signed-zeros;-fno-trapping-math;-fno-math-errno")
 set_source_files_properties(g729_lag_control.c
-	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math;-fno-if-conversion2")
 set_source_files_properties(g729_de_acelp.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
 set_source_files_properties(g729_phdisp.c
@@ -101,8 +101,9 @@ set_source_files_properties(g729_bwfwfunc.c
 # zero-length window joins the shared tail (no jump threading or cross jumping).
 set_source_files_properties(g729_lpccp.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math;-fno-finite-math-only;-ftrapping-math;-fno-tree-dominator-opts;-fno-crossjumping")
+# the taming zone loop keeps its signed bound test and branches round the empty zone
 set_source_files_properties(g729_taming.c
-	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math;-fwrapv;-fno-if-conversion2")
 set_source_files_properties(g729_gainpred.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;--param=max-completely-peeled-insns=400;-ffinite-math-only;-fno-signed-zeros;-fno-trapping-math;-fno-math-errno")
 set_source_files_properties(g729_acelp.c
