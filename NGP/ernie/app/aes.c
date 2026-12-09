@@ -5,9 +5,9 @@
  * round keys are the words of the key schedule, byte 0 the first.
  */
 #if (!defined(ERNIE_UPDATER) && ERNIE_FW >= 0x0100060B) || (defined(ERNIE_UPDATER) && ERNIE_FW >= 0x01030000) || \
-    (defined(ERNIE_UPDATER) && ERNIE_HW >= 0x00600000 && ERNIE_HW < 0x00700000)
+    (defined(ERNIE_UPDATER) && ((ERNIE_HW >= 0x00600000 && ERNIE_HW < 0x00700000) || ERNIE_HW == 0x00801000))
 /* memcpy expanded in place, as Sony's 0x0100060B build does (and the PS TV's updater, and the
-   IRS-1001 boards' factory one: UPD_0127, before ernie.h defines it) */
+   IRS-1001 boards' and 0x00801000's factory ones: UPD_0127, before ernie.h defines it) */
 #pragma inline
 #endif
 #include <stddef.h>
@@ -16,7 +16,7 @@
 #include "ernie.h"
 #include "aes.h"
 #include "board.h"
-#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && (SOURCE_0103 || (UPD_0127 && !HW_IS(0x00601000))))
+#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && (SOURCE_0103 || (UPD_0127 && !HW_IS(0x00601000) && !SOURCE_0102)))
 #include "aestable.h"
 #else
 #include "gf.h"
@@ -131,10 +131,10 @@ static const char aesRevision[] = "$Rev: 1344 $";
 
 /* 0x0100060B (rev 4488): table-driven rounds (aestable.c), each round one function, the block
    length fixed at 4 words, and only the CBC mode */
-#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && (SOURCE_0103 || (UPD_0127 && !HW_IS(0x00601000))))
+#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && (SOURCE_0103 || (UPD_0127 && !HW_IS(0x00601000) && !SOURCE_0102)))
 /* and the PS TV's updater (0x01030603) and the IRS-1001 boards' factory one: the
-   application's rounds, with near null tests (not 0x00601000's factory one: the earlier rounds,
-   on gf.c, and no tables at 0x1200) */
+   application's rounds, with near null tests (not 0x00601000's factory one nor 0x00801000's:
+   the earlier rounds, on gf.c, and no tables at 0x1200) */
 #define AES_TABLES	1
 #else
 #define AES_TABLES	0

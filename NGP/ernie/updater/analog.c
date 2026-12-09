@@ -183,6 +183,13 @@ unsigned char analogLevelFind(unsigned char input, const struct AnalogLevel *lev
 	return 0xff;
 }
 
+/* the multi connector's input: ANI11 (0x00801000's ANI6) */
+#if SOURCE_0102
+#define ANALOG_MULTICN_CHANNEL	0x06
+#else
+#define ANALOG_MULTICN_CHANNEL	0x0b
+#endif
+
 /* the multi connector's level, 0xff if no two readings agreed */
 unsigned char analogReadMultiCn(void)
 {
@@ -203,6 +210,17 @@ unsigned char analogReadMultiCn(void)
 	input = 0;
 #if SOURCE_0103	/* the PS TV's: the application's adc.c, polled */
 	adcOpen();
+#elif SOURCE_0102	/* 0x00801000's: the RL78's converter, as the application's adcOpen */
+	ADCEN = 1;
+	ADPC = 0x08;
+	ADM0 = 0x0e;
+	ADM1 = 0x00;
+	ADM2 = 0x60;
+	ADUL = 0xff;
+	ADLL = 0x00;
+	ADCE = 1;
+	ADIF = 0;
+	ADMK = 1;
 #else
 	ADCEN = 1;
 	ADCE = 1;
@@ -215,7 +233,7 @@ unsigned char analogReadMultiCn(void)
 		input = adcRead(0x0b) >> 8;
 #else
 		ADIF = 0;
-		ADS = 0x0b;
+		ADS = ANALOG_MULTICN_CHANNEL;
 		ADCS = 1;
 		while (!ADIF)
 			;

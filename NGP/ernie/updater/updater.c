@@ -81,7 +81,7 @@ void main(void)
 	mainLoop();
 }
 
-#if CHIP_RL78
+#if UPD_SLIM
 /* the slim's: the reset logged, mode 0 after it (the event log started else), then the mode
    and the wakeup factor logged */
 int updaterInitErnieUpdMode(void)
@@ -109,11 +109,14 @@ int updaterInitErnieUpdMode(void)
 {
 	if (updReset) {
 		updMode = 0;
+#if SOURCE_0102
+		debugPinReserved(0);	/* 0x00801000's */
+#endif
 		paramInit();
 		watchdogSet(&configGet()->watchdog);
 		watchdogStop();
 		updInput.bits.multiCnReported = updInput.bits.multiCn = updInput.bits.multiCnLast =
-			!P2.0 ^ 1;
+			!BOARD_INPUT1_BIT5_PIN ^ 1;
 	} else {
 #if SOURCE_0103 || UPD_0127
 		/* the PS TV's (and the IRS-1001 boards' factory one): mode 7, the host and the keys
@@ -130,7 +133,7 @@ int updaterInitErnieUpdMode(void)
 		handshakeSetUnlocked(HANDSHAKE_UNLOCKED);
 #endif
 		updInput.bits.multiCnReported = updInput.bits.multiCn = updInput.bits.multiCnLast =
-			!P2.0;
+			!BOARD_INPUT1_BIT5_PIN;
 	}
 	return 0;
 }
@@ -183,7 +186,7 @@ unsigned char updModeChange(unsigned char mode)
 			refused = 0;
 			break;
 		case 3:
-#if CHIP_RL78	/* the slim's: the power LED's full battery flag */
+#if UPD_SLIM	/* the slim's: the power LED's full battery flag */
 			if ((unsigned char)chargeBatteryLevel9() && !(unsigned char)chargeAlarm0On())
 				powerLedSetFlags(0x80);
 #endif
@@ -357,7 +360,7 @@ unsigned char updModeChange(unsigned char mode)
 #else
 		updMode = mode;
 #endif
-#if CHIP_RL78	/* the slim's logs the mode, and has its power LED updated in mode 4 */
+#if UPD_SLIM	/* the slim's logs the mode, and has its power LED updated in mode 4 */
 #if !(BOARD_USS1001 && SOURCE_0104)
 		eventLogData5[0] = mode;
 #endif
@@ -378,7 +381,7 @@ unsigned char updModeChange(unsigned char mode)
 		}
 		chargeSetAcDelay();
 		updEventSet(0x82);
-#if CHIP_RL78
+#if UPD_SLIM
 		switch (updMode) {
 		case 4:
 			updEventSet(0x96);
@@ -887,7 +890,10 @@ unsigned char buttonPoll(void)
 	unsigned char event;
 
 	event = 0;
-#if CHIP_RL78
+#if SOURCE_0102
+	/* 0x00801000's: the slim's buttons, the constant first */
+	keys = (0x5f & P7) | 0xa0;
+#elif UPD_SLIM
 	/* the slim's: the power (P7.4) and PS (P7.6) buttons */
 	keys = P7 & 0x5f | 0xa0;
 #elif SOURCE_0103
@@ -921,6 +927,15 @@ unsigned char buttonPoll(void)
 	return event;
 }
 
+/* input 3's pins (P7.7 and P7.3; 0x00801000's P4.6 and P0.4, as its sampleInputs3) */
+#if SOURCE_0102
+#define UPD_INPUT_P77	P4.6
+#define UPD_INPUT_P73	P0.4
+#else
+#define UPD_INPUT_P77	P7.7
+#define UPD_INPUT_P73	P7.3
+#endif
+
 #if BOARD_USS1001
 extern unsigned char inputPolls;	/* stub.c's */
 
@@ -952,11 +967,11 @@ int multiCnChanged(void)
 	return 0;
 }
 #elif FW_SINCE(0x0100060D)
-/* the multi connector (P2.0) followed: event 0x78, which reads what is there */
+/* the multi connector (P2.0; 0x00801000's P3.3) followed: event 0x78, which reads what is there */
 int inputPoll(void)
 {
 	updInput.bits.multiCnLast = updInput.bits.multiCn;
-	updInput.bits.multiCn = !P2.0;
+	updInput.bits.multiCn = !BOARD_INPUT1_BIT5_PIN;
 	if (updInput.bits.multiCn == updInput.bits.multiCnLast &&
 	    updInput.bits.multiCn ^ updInput.bits.multiCnReported) {
 		updInput.bits.multiCnReported = updInput.bits.multiCn;
@@ -964,11 +979,11 @@ int inputPoll(void)
 	}
 #if BOARD_SERIAL4
 	updInput.bits.p77Last = updInput.bits.p77;
-	updInput.bits.p77 = P7.7;
+	updInput.bits.p77 = UPD_INPUT_P77;
 	if (updInput.bits.p77Last != updInput.bits.p77)
 		updEventSet(4);
 	updInput.bits.p73Last = updInput.bits.p73;
-	updInput.bits.p73 = P7.3;
+	updInput.bits.p73 = UPD_INPUT_P73;
 	if (updInput.bits.p73Last != updInput.bits.p73 && updInput.bits.p73)
 		updEventSet(5);
 #endif
@@ -1183,7 +1198,7 @@ void mainLoop(void)
 	analogInput10Init();
 #endif
 	serial4StartTimers();
-#if !UPD_060D_FORMS || (UPD_0127 && HW_IS(0x00601000))	/* and 0x00601000's factory one */
+#if !UPD_060D_FORMS || (UPD_0127 && (HW_IS(0x00601000) || SOURCE_0102))	/* and 0x00601000's and 0x00801000's factory ones */
 #if BOARD_SERIAL2
 	serial2Init();
 #endif

@@ -155,21 +155,26 @@ int input3Bit0High(void)
 	return 0;
 }
 #elif UPD_0127
-/* the IRS-1001 boards' factory updater's: the pins' levels */
+/* the IRS-1001 boards' (and 0x00801000's) factory updater's: the pins' levels */
 int input2Bit0Get(void)
 {
-	return P12.6 ? 1 : 0;
+	return BOARD_INPUT2_BIT0_PIN ? 1 : 0;
 }
 
 int input2Bit1Get(void)
 {
-	return P3.4 ? 1 : 0;
+	return BOARD_INPUT2_BIT1_PIN ? 1 : 0;
 }
 
 #if HW_IS(0x00601000)	/* 0x00601000's: P7.3, as before 0x0100060D */
 int input3Bit0High(void)
 {
 	return P7.3 != 0;
+}
+#elif SOURCE_0102	/* 0x00801000's: P0.4 (its input 3's bit 0) */
+int input3Bit0High(void)
+{
+	return P0.4 != 0;
 }
 #else
 int input3Bit0High(void)
@@ -208,7 +213,7 @@ int input3Bit0High(void)
 #endif
 #endif /* SOURCE_0103 */
 
-#if CHIP_RL78
+#if UPD_SLIM
 /* the slim's: something on the multi connector, its level read */
 unsigned char input1Bit5Active(void)
 {
@@ -233,7 +238,7 @@ int intp11Low(void)
 
 int chargeVbusCharging(void)
 {
-#if CHIP_RL78	/* the slim's: the USB connected, with VBUS */
+#if UPD_SLIM	/* the slim's: the USB connected, with VBUS */
 	return chargeVbusActive();
 #else
 	return 0;
@@ -256,9 +261,9 @@ void analogGetMeasure(struct AnalogMeasure *out)
 	out->ticks = inputMeasure.ticks;
 }
 #endif
-#elif UPD_0127 && HW_IS(0x00601000)
-/* 0x00601000's factory updater: P7.7 low as the inputs latched it (p77Changed's), then the VBUS
-   charge's P14.5, in the earlier order */
+#elif UPD_0127 && (HW_IS(0x00601000) || SOURCE_0102)
+/* 0x00601000's factory updater (and 0x00801000's): P7.7 (P4.6) low as the inputs latched it
+   (p77Changed's), then the VBUS charge's P14.5 (P7.5), in the earlier order */
 unsigned char intp11Low(void)
 {
 	return (unsigned char)updInput.bits.p77 == 0;
@@ -266,7 +271,11 @@ unsigned char intp11Low(void)
 
 int chargeVbusCharging(void)
 {
+#if SOURCE_0102
+	return P7.5 == 0;
+#else
 	return P14.5 == 0;
+#endif
 }
 
 /* what is on the multi connector, as the updater read it (the PS TV's) */
@@ -401,13 +410,13 @@ void powerWaitLong(unsigned int ms)
 	powerWaitInit();
 	while (ms != 0) {
 		step = ms < 500 ? ms : 500;
-#if CHIP_RL78	/* the slim's: divided, which Sony's compiler does through @@ludiv */
+#if UPD_SLIM	/* the slim's: divided, which Sony's compiler does through @@ludiv */
 		count = (unsigned int)((unsigned long)step * 1000 / 32) << 2;
 #else
 		count = (unsigned int)((unsigned long)step * 1000 >> 5) << 2;
 #endif
 		TMIF03 = 0;
-#if SOURCE_0103	/* the PS TV's: the count loaded before the start */
+#if SOURCE_0103 || SOURCE_0102	/* the PS TV's (and 0x00801000's): the count loaded before the start */
 		TDR03 = count;
 		TS0L = 0x08;
 #else

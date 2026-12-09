@@ -19,6 +19,7 @@
 #include "elmo.h"
 #include "led.h"
 #include "powerseq.h"
+#include "spidev.h"
 #include "timer.h"
 #include "updater.h"
 
@@ -61,7 +62,7 @@ unsigned char levelTrim(unsigned char level, unsigned char trim)
 {
 	unsigned char result;
 
-#if UPD_0127
+#if UPD_0127 && !SOURCE_0102	/* 0x00801000's: the slim's below */
 	/* the IRS-1001 boards' factory updater: the sum kept within 0x48..0x87 */
 	result = level + trim;
 	if (result < 0x48)
@@ -296,19 +297,23 @@ void powerResume(void)
 	P1.5 = 0;
 #endif
 	powerDelayMs(1);
-	P1.7 = 1;
+	SPIDEV_POWER2 = 1;	/* P1.7, 0x00801000's P9.7 */
 	powerDelayMs(1);
 	powerDelayMs(100);
 	powerWaitStop();
 	powerCleared[0] = 0;
 	powerCleared[1] = 0;
+#if SOURCE_0102
+	inputKeysOpen();	/* 0x00801000's keys: app/uss1001.c's */
+#else
 	keyPortsEnable();
+#endif
 	return;
 }
 
 void powerOff(void)
 {
-	P1.7 = 0;
+	SPIDEV_POWER2 = 0;
 #if FW_SINCE(0x0100060D)
 	powerBbmcOff();
 	powerSeqOff();
@@ -320,7 +325,11 @@ void powerOff(void)
 #else
 	powerSeqOff();
 #endif
+#if SOURCE_0102
+	inputKeysClose();
+#else
 	keyPortsDisable();
+#endif
 	return;
 }
 
@@ -350,7 +359,7 @@ void powerSuspend(void)
 void powerWaitStop(void)
 {
 	TT0L = 0x08;
-#if !SOURCE_0103	/* the PS TV's leaves TM03's interrupt as it is */
+#if !SOURCE_0103 && !SOURCE_0102	/* the PS TV's (and 0x00801000's) leaves TM03's interrupt as it is */
 	TMMK03 = 1;
 #endif
 }
@@ -365,7 +374,7 @@ void powerDelayMs(unsigned int ms)
 		NOP();
 }
 
-#if !SOURCE_0103	/* the PS TV's: board.c's, empty */
+#if !SOURCE_0103 && !SOURCE_0102	/* the PS TV's: board.c's, empty; 0x00801000's: none */
 /* P5.0-3, P8 and P11.2-3 inputs with their pull-ups (the keys) */
 void keyPortsEnable(void)
 {

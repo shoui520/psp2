@@ -1357,6 +1357,30 @@ unsigned char cookieCtrlBatteryCharge(unsigned char on)
 	return result;
 }
 
+#if SOURCE_0102
+/* 0x00801000's: register 3's bit 13 set or cleared, as the slim's (no read back first) */
+unsigned char cookieCtrlReg3Bit13(unsigned char on)
+{
+	unsigned char result;
+	unsigned char value;
+
+	if (on)
+		value = cookieRegs[0].byte[1] | 0x20;
+	else
+		value = cookieRegs[0].byte[1] & 0xdf;
+	if (value != cookieRegs[0].byte[1]) {
+		elmoCommand[0] = COOKIE_CTRL_REG(3);
+		elmoCommand[1] = cookieRegs[0].byte[0];
+		elmoCommand[2] = value;
+		result = cookieWrite(elmoCommand, 3);
+		if (result == 0)
+			cookieRegs[0].byte[1] = value;
+	} else
+		result = 0;
+	return result;
+}
+#endif
+
 #if FW_SINCE(0x00090502)
 /* register 3's bit 7 (powerCookieSet, powerCookieClear), then the AC's charge */
 unsigned char cookieCtrlCharge(unsigned char on)
@@ -1416,9 +1440,9 @@ unsigned char cookieCtrlSupplyCurrentUsb(unsigned char current)
 		current = chargeCookieSetting;
 #endif
 #if SOURCE_0102
-	/* 0x00801000's: register 6 read back, its bits 8-11 kept */
+	/* 0x00801000's: register 6 read back, its low nibble kept (as the slim's) */
 	cookieReadReg3();
-	current |= (unsigned char)((cookieRegs[3].word & 0x0fff) >> 8);
+	current = (cookieRegs[3].byte[0] & 0x0f) | current;
 #endif
 	elmoCommand[0] = COOKIE_CTRL_REG(6);
 	elmoCommand[1] = current;
@@ -1432,6 +1456,16 @@ unsigned char cookieCtrlSupplyCurrentUsb(unsigned char current)
 #if FW_SINCE(0x00080302)	/* 0x00080003 ends at cookieCtrlSupplyCurrentUsb */
 /* register 5's low byte, halved on a Cookie before 0x31 and at most chargeCookieSetting
    (0x00090804: as given): 0x08c3 (sceSysconCtrlSupplyCurrentAc) */
+#if defined(ERNIE_UPDATER) && SOURCE_0102
+/* 0x00801000's updater: nothing */
+unsigned char cookieCtrlSupplyCurrentAc(unsigned char current)
+{
+	unsigned char result;
+
+	result = 0;
+	return result;
+}
+#else
 unsigned char cookieCtrlSupplyCurrentAc(unsigned char current)
 {
 	unsigned char result;
@@ -1450,6 +1484,7 @@ unsigned char cookieCtrlSupplyCurrentAc(unsigned char current)
 		cookieRegs[2].byte[0] = current;
 	return result;
 }
+#endif
 
 #if FW_SINCE(0x00090203)
 /* register 7's low byte, its bits 5-7 */

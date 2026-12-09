@@ -60,8 +60,8 @@ extern unsigned char input1Bit7Active(void);
 #define CHARGE_SOON_TIMER	0x0f	/* the slim's 0x0105 */
 #elif SOURCE_0103
 #define CHARGE_SOON_TIMER	0x13
-#elif UPD_0127
-#define CHARGE_SOON_TIMER	0x17	/* the IRS-1001 boards' factory updater */
+#elif UPD_0127 && !SOURCE_0102
+#define CHARGE_SOON_TIMER	0x17	/* the IRS-1001 boards' factory updater (0x00801000's one fewer) */
 #else
 #define CHARGE_SOON_TIMER	0x16
 #endif
@@ -194,6 +194,10 @@ static const struct ChargeTempLevel chargeTempLevelsCharge[6] = {
 #define CHARGE_TEMP_LEVELS	8
 #endif
 
+#if defined(ERNIE_UPDATER) && SOURCE_0102
+/* 0x00801000's updater: two bytes before the charge's */
+static unsigned int chargeReserved2;	/* read and written nowhere */
+#endif
 struct Charge charge;
 #if !CHARGE_SINCE(0x00090006)
 /* 0x00080504 keeps the two tick counts out of the structure (charge.tempTicks and checkTicks
@@ -911,21 +915,29 @@ void chargeUpdate(void)
 	} else {
 		chargeUsbMode = 0;
 		chargeUsbHold = 0;
+#if !(UPD_0127 && SOURCE_0102)	/* 0x00801000's factory updater leaves the USB current */
 		if (deviceVersions.cookie[1] < 0x31)
 			cookieCtrlSupplyCurrentUsb(0x10);
+#endif
 	}
 #if CHARGE_SINCE(0x01000109)
+#if !(UPD_0127 && SOURCE_0102)	/* and the AC charge */
 	if (powerStatus.bits.cookieLock0 || powerStatus.bits.cookieLock1 || !chargeControl.1) {
 		if (cookieStatus1.bits.status2)
 			cookieCtrlChargeAc(0);
 	} else if (cookieRegs[0].byte[0] & 0x40) {
 		cookieCtrlChargeAc(1);
 	}
+#endif
 	if (powerStatus.bits.cookieLock0 || powerStatus.bits.cookieLock1 ||
 	    (powerStatus.bits.usb == 1 && !chargeVbus.1) || !chargeVbus.0) {
 		if (cookieStatus1.bits.status3)
 			powerCookieSet();
+#if UPD_0127 && SOURCE_0102	/* its bit: register 6's bit 3 (powerCookieSet's) */
+	} else if (chargeCurrent != 0xff && (cookieRegs[3].byte[0] & 0x08)) {
+#else
 	} else if (chargeCurrent != 0xff && (cookieRegs[0].byte[0] & 0x80)) {
+#endif
 		powerCookieClear();
 	}
 #else
@@ -1598,7 +1610,12 @@ void chargeSetPowerStatus(void)
 		chargeSetAcDelay();
 		timerStart(TIMER_RTC(0x17), charge.acDelay);
 	}
+#if defined(ERNIE_UPDATER) && SOURCE_0102
+	/* 0x00801000's updater: the USB host's test written out (no chargeUsbIs1) */
+	if (powerStatus.bits.usb == 1 && (cookieStatus1.byte[1] & 0xc0) == 0x80)
+#else
 	if (chargeUsbIs1() && (cookieStatus1.byte[1] & 0xc0) == 0x80)
+#endif
 		CHARGE_FACTOR_STATUS4 = 1;
 	else
 		CHARGE_FACTOR_STATUS4 = 0;
@@ -1854,7 +1871,7 @@ void chargeAlarmUpdate(void)
 		else if (limits[i].low >= temp)
 			charge.alarms[i].flags.bits.over = 0;
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 		else if (charge.alarms[i].flags.bits.on)
 			charge.alarms[i].flags.bits.over = 1;
 		else

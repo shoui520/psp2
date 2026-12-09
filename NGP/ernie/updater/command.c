@@ -174,8 +174,8 @@ int flHashCheck(unsigned char *digest);
 int flDecrypt(void);
 int flProg(void);
 void flReboot(void);
-#if BOARD_USS1001
-/* the slim's: the boot flag inverted by the application's flash.c */
+#if BOARD_USS1001 || SOURCE_0102
+/* the slim's (and 0x00801000's): the boot flag inverted by the application's flash.c */
 #include "flash.h"
 #define flBootClusterSwap	flashInvertBootFlag
 #elif SOURCE_0103
@@ -442,9 +442,9 @@ unsigned char updVersion[4];	/* the running application's version */
 char updBuild[12];		/* and its build time, digits only */
 unsigned char updImageChecked;		/* 0x1184 found the image's digest right */
 unsigned char updProgrammed;
-#if SOURCE_0103
-/* the PS TV's: the segment decrypted into the application's configuration bank buffer
-   (flash.c's configBuffer), which configFlashWrite programs */
+#if SOURCE_0103 || SOURCE_0102
+/* the PS TV's and 0x00801000's: the segment decrypted into the application's configuration
+   bank buffer (flash.c's configBuffer), which configFlashWrite programs */
 unsigned int updSegment;
 unsigned char *updPlain;
 #else
@@ -490,7 +490,7 @@ unsigned char updaterInit(void)
 #if FW_SINCE(0x0100060D)
 	updMultiCn = 0xff;
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	updPlain = (unsigned char *)&configBuffer;
 #endif
 	return 0;
@@ -500,7 +500,7 @@ unsigned char updaterInit(void)
 int updaterDecryptInit(void)
 {
 	unsigned char result;
-#if CHIP_RL78	/* the slim updater's frame: seven bytes nothing reads */
+#if UPD_SLIM || SOURCE_0102	/* the slim updater's (and 0x00801000's) frame: seven bytes nothing reads */
 	unsigned char unused[7];
 #endif
 
@@ -928,8 +928,8 @@ int updaterExecProgramming(UPD_SLOW_PARAMS)
 		if (error)
 			result = 2;
 		else {
-#if SOURCE_0103
-			/* the PS TV's: the application's flash.c programs the block */
+#if SOURCE_0103 || SOURCE_0102
+			/* the PS TV's and 0x00801000's: the application's flash.c programs the block */
 			error = configFlashWrite((unsigned long)updSegment << 10);
 			updProgrammed = 1;
 #else
@@ -976,7 +976,7 @@ int updaterExecProgramming(UPD_SLOW_PARAMS)
 /* 0x1184: the image's digest, checked from the main loop (flImageCheck) */
 int updaterExecFinalize(UPD_SLOW_PARAMS)
 {
-#if CHIP_RL78	/* the slim updater's frame: two bytes nothing reads */
+#if UPD_SLIM || SOURCE_0102	/* the slim updater's (and 0x00801000's) frame: two bytes nothing reads */
 	unsigned int unused;
 #endif
 	unsigned int i;
@@ -988,7 +988,7 @@ int updaterExecFinalize(UPD_SLOW_PARAMS)
 		return 0;
 	}
 	if (slow->state == 0) {
-#if CHIP_RL78	/* the slim updater's: the index cleared first */
+#if UPD_SLIM || SOURCE_0102	/* the slim updater's (and 0x00801000's): the index cleared first */
 		for (i = 0, count = 0; i < UPD_SEGMENTS; i++)
 #else
 		count = 0;
@@ -1003,8 +1003,8 @@ int updaterExecFinalize(UPD_SLOW_PARAMS)
 			return 0;
 		}
 #endif
-#if CHIP_RL78
-		/* the slim's: written as if segment were a byte (offsets 0, 1 and 2), so the word
+#if UPD_SLIM || SOURCE_0102
+		/* the slim's (and 0x00801000's): written as if segment were a byte (offsets 0, 1 and 2), so the word
 		   segment is 0 and segmentDone takes the count; segmentCount is left as it was */
 		((unsigned char *)&slow->hash)[0] = 0;
 		((unsigned char *)&slow->hash)[1] = 0;
@@ -1294,7 +1294,7 @@ int hostCommand0015(void)
 }
 #endif
 
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 
 /* 0x0100 (sceSysconGetControlsInfo): the PS TV's, only P4.6 */
 int hostCommandControlsInfo(void)
@@ -1303,7 +1303,11 @@ int hostCommandControlsInfo(void)
 
 	answer = &hostTx;
 	answer->length = 6;
-#if CHIP_RL78	/* the slim's buttons, as buttonPoll reads them */
+#if SOURCE_0102	/* 0x00801000's: the slim's buttons, the constants first */
+	answer->data[0] = P8;
+	answer->data[1] = (0x5f & P7) | 0xa0;
+	answer->data[2] = (3 & P5) | 0xfc;
+#elif UPD_SLIM	/* the slim's buttons, as buttonPoll reads them */
 	answer->data[0] = P8;
 	answer->data[1] = P7 & 0x5f | 0xa0;
 	answer->data[2] = P5 & 3 | 0xfc;
@@ -1360,7 +1364,7 @@ int hostCommand0130(void)
 	answer = &hostTx;
 	answer->length = 6;
 	answer->data[0] = 0;
-#if CHIP_RL78	/* the slim's: the multi connector's state and output */
+#if UPD_SLIM	/* the slim's: the multi connector's state and output */
 	answer->data[1] = updMultiCn;
 	switch (boardGetMultiCnOutput()) {
 	case 0:
@@ -1403,6 +1407,9 @@ int hostCommand0131(void)
 }
 #endif
 
+/* a slow command's answer, its address taken from its first field (as Sony's code does) */
+#define SLOW_ANSWER(slow)	((struct HostAnswerFrame *)&(slow)->answer.status)
+
 /* 0x0080: the link's settings, the frame size by the first byte */
 #if FW_SINCE(0x0100060D)
 int hostCommandSetLinkConfig(UPD_SLOW_PARAMS)
@@ -1414,7 +1421,7 @@ int hostCommandSetLinkConfig(UPD_SLOW_PARAMS)
 	unsigned char *data;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = rx->data;
 	word.value = (unsigned int)data[1] << 8 | data[0];
 	answer->result = 0x20;
@@ -1450,7 +1457,7 @@ int hostCommandSetClock(UPD_SLOW_PARAMS)
 	struct UpdClockData data;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = *(struct UpdClockData *)rx->data;
 	if (hostRx.length == 5) {
 		setClock(data.clock);
@@ -1467,7 +1474,7 @@ int hostCommandSetAlarm(UPD_SLOW_PARAMS)
 	struct UpdAlarmData data;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = *(struct UpdAlarmData *)rx->data;
 	switch (rx->length) {
 	case 5:
@@ -1492,7 +1499,7 @@ int hostCommandSetLinkConfig(struct HostSlowCommand *slow)
 	unsigned char *data;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = hostRx.data;
 	value = (unsigned int)data[1] << 8 | data[0];
 	answer->result = 0x20;
@@ -1523,7 +1530,7 @@ int hostCommandReadScratchPad(struct HostCommandFrame *rx, struct HostSlowComman
 	struct ScratchPadRange range;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	range = *(struct ScratchPadRange *)rx->data;
 	answer->length = 2;
 	answer->result = 2;
@@ -1544,7 +1551,7 @@ int hostCommandWriteScratchPad(struct HostCommandFrame *rx, struct HostSlowComma
 	struct HostAnswerFrame *answer;
 	unsigned char *data;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	range = *(struct ScratchPadRange *)rx->data;
 	data = &rx->data[3];
 	answer->length = 2;
@@ -1564,7 +1571,7 @@ int hostCommandWatchdogStart(struct HostCommandFrame *rx, struct HostSlowCommand
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	setting = (union Watchdog *)rx->data;
 	watchdogSet(setting);
 	result = watchdogStart();
@@ -1579,7 +1586,7 @@ int hostCommandWatchdogStop(struct HostCommandFrame *rx, struct HostSlowCommand 
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	result = watchdogStop();
 	answer->length = 2;
 	answer->result = result;
@@ -1592,7 +1599,7 @@ int hostCommandWatchdogKick(struct HostCommandFrame *rx, struct HostSlowCommand 
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	result = watchdogKick();
 	answer->length = 2;
 	answer->result = result;
@@ -1606,7 +1613,7 @@ int hostCommandHandshake(struct HostCommandFrame *rx, struct HostSlowCommand *sl
 	unsigned char buf[0x28];
 	unsigned char error;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	memcpy(buf, rx->data, sizeof(buf));
 	error = handshakeCommand(buf);
 	memcpy(answer->data, buf, sizeof(buf));
@@ -1635,7 +1642,7 @@ int hostCommandCtrlHostOutputViaDongle(struct HostCommandFrame *rx, struct HostS
 {
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	if (rx->length == 2) {
 		if (!boardMultiCnIsDongle())
 			answer->result = 4;
@@ -1657,7 +1664,7 @@ int hostCommandCtrlHostOutputViaDongle(struct HostCommandFrame *rx, struct HostS
 	struct HostAnswerFrame *answer;
 	unsigned char result;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	if (rx->length == 2) {
 		if (!boardMultiCnIsDongle())
 			answer->result = 4;
@@ -1685,7 +1692,7 @@ int hostCommandTransition(struct HostCommandFrame *rx, struct HostSlowCommand *s
 	unsigned char *data;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = rx->data;
 	answer->length = 2;
 	if (data[0] == 0) {
@@ -1702,7 +1709,7 @@ int hostCommandErnieShutdown(UPD_SLOW_PARAMS)
 	unsigned char *data;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = UPD_RX->data;
 	answer->result = 6;
 	answer->length = 2;
@@ -1726,7 +1733,7 @@ int hostCommandSnvsHandshake(struct HostCommandFrame *rx, struct HostSlowCommand
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	if (hostRx.length == 0x29) {
 		memcpy(answer->data, rx->data, 0x28);
 		result = snvsHandshake(answer->data);
@@ -1746,7 +1753,7 @@ int hostCommandSnvs00D1(struct HostCommandFrame *rx, struct HostSlowCommand *slo
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	result = snvsLock(answer->data);
 	answer->result = result;
 	answer->length = 2;
@@ -1759,7 +1766,7 @@ int hostCommandSnvsRead(struct HostCommandFrame *rx, struct HostSlowCommand *slo
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	if (snvsUnlocked() == 0) {
 		answer->result = 0x11;
 		answer->length = 2;
@@ -1777,7 +1784,7 @@ int hostCommandSnvsWrite(struct HostCommandFrame *rx, struct HostSlowCommand *sl
 	unsigned char result;
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	if (snvsUnlocked() == 0) {
 		answer->result = 0x11;
 		answer->length = 2;
@@ -1819,7 +1826,7 @@ int UiSetMultiCnPort(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 	return 0;
 }
 
-#if CHIP_RL78
+#if UPD_SLIM
 /* 0x01b0, the slim's: the multi connector's output, 0 and 1 set, 2 the dongle's lines on (in
    serial state 0 or 1), 3 off */
 int hostCommand01B0(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
@@ -1911,7 +1918,17 @@ int powerCtrlDeviceReset(struct HostCommandFrame *rx, struct HostSlowCommand *sl
 {
 	if (rx->length == 3) {
 		UPD_LOG((" powerCtrlDeviceReset(%02X,%02X)\r\n", rx->data[0], rx->data[1]));
-#if BOARD_USS1001
+#if SOURCE_0102
+		/* 0x00801000's: the slim's lines, bit 1 on P6.3 */
+		if (rx->data[1] & 0x02)
+			P6.3 = rx->data[0];
+		if (rx->data[1] & 0x04)
+			P4.2 = rx->data[0];
+		if (rx->data[1] & 0x08)
+			P4.1 = rx->data[0];
+		if (rx->data[1] & 0x10)
+			P0.5 = rx->data[0];
+#elif BOARD_USS1001
 		/* the slim's lines */
 #if SOURCE_0104	/* 0x0105: none for bit 1 */
 		if (rx->data[1] & 0x02) {
@@ -1942,7 +1959,7 @@ int powerCtrlDeviceReset(struct HostCommandFrame *rx, struct HostSlowCommand *sl
 		if (rx->data[1] & 0x08)
 			P0.6 = rx->data[0];
 #endif
-#if !BOARD_USS1001
+#if !BOARD_USS1001 && !SOURCE_0102
 		if (rx->data[1] & 0x10)
 			P13.1 = rx->data[0];
 #endif
@@ -1984,8 +2001,8 @@ int ctrlVoltage(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 			result = 3;
 			goto done;
 		}
-#if BOARD_USS1001
-		/* the slim's, as the application's: 0x3c-0x7b */
+#if BOARD_USS1001 || SOURCE_0102
+		/* the slim's (and 0x00801000's), as the application's: 0x3c-0x7b */
 		if (rx->data[1] < 0x3c || rx->data[1] >= 0x7c) {
 #elif SOURCE_0103
 		/* the PS TV's, as the application's: the level tested against a lowest of 0 too */
@@ -2023,7 +2040,7 @@ done:
 }
 
 /* 0x0891 (sceSysconCtrlLED): data[0] 0x40-0x08 the LEDs, 0x80 on */
-#if CHIP_RL78
+#if UPD_SLIM
 /* the slim's: 0x40 the power LED's PWM (its brightness cleared first), then 0x20 the Elmo's LED
    register 0xa5's bit 14, kept once written */
 int powerCtrlLED(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
@@ -2097,33 +2114,37 @@ int powerCtrlLED(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 			elmoCommand[2] = (unsigned char)elmoRegA6;
 			error = elmoWrite(elmoCommand, 3);
 			slow->answer.result = powerResult(error);
-		} else {
-			if (rx->data[0] & 0x20) {
-				if (rx->data[0] & 0x80)
-					elmoLed |= 0x4000;
-				else
-					elmoLed &= ~0x4000;
-			}
-			if (rx->data[0] & 0x10) {
-				if (rx->data[0] & 0x80)
-					elmoLed |= 0x2000;
-				else
-					elmoLed &= ~0x2000;
-			}
-			if (rx->data[0] & 0x08) {
-				if (rx->data[0] & 0x80)
-					elmoLed |= 0x1000;
-				else
-					elmoLed &= ~0x1000;
-			}
-			elmoCommand[0] = 0xa5;
-			elmoCommand[1] = ((unsigned char *)&elmoLed)[1];
-			elmoCommand[2] = (unsigned char)elmoLed;
-			error = elmoWrite(elmoCommand, 3);
-			slow->answer.result = powerResult(error);
+			goto done;
 		}
+		/* the others: register 0xa5's bits */
+		if (rx->data[0] & 0x20) {
+			if (rx->data[0] & 0x80)
+				elmoLed |= 0x4000;
+			else
+				elmoLed &= ~0x4000;
+		}
+#if !SOURCE_0102	/* 0x00801000's: the 0x20 LED alone */
+		if (rx->data[0] & 0x10) {
+			if (rx->data[0] & 0x80)
+				elmoLed |= 0x2000;
+			else
+				elmoLed &= ~0x2000;
+		}
+		if (rx->data[0] & 0x08) {
+			if (rx->data[0] & 0x80)
+				elmoLed |= 0x1000;
+			else
+				elmoLed &= ~0x1000;
+		}
+#endif
+		elmoCommand[0] = 0xa5;
+		elmoCommand[1] = ((unsigned char *)&elmoLed)[1];
+		elmoCommand[2] = (unsigned char)elmoLed;
+		error = elmoWrite(elmoCommand, 3);
+		slow->answer.result = powerResult(error);
 	} else
 		slow->answer.result = 0x3b;
+done:
 	slow->answer.length = 2;
 	return 0;
 }
@@ -2172,7 +2193,7 @@ int powerCtrlLED(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 
 #if SOURCE_0103 || UPD_0127
 /* 0x0886: HDMI CEC's power, data[0] on or off */
-#if (CHIP_RL78 && !SOURCE_0104) || UPD_0127
+#if (UPD_SLIM && !SOURCE_0104) || UPD_0127
 /* the slim's 0x0103 and the IRS-1001 boards' factory updater's: taken, nothing set */
 int hostCommandCtrlHdmiCecPower(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 {
@@ -2272,7 +2293,7 @@ int hostCommandCtrlMultiCnPower(struct HostCommandFrame *rx, struct HostSlowComm
 #if FW_SINCE(0x0100060D)
 /* the charge LED through the Cookie's register 3: data[0] 0 off, 1 the Cookie's, 2 on (no
    command of the table runs it) */
-#if SOURCE_0103 && !CHIP_RL78
+#if SOURCE_0103 && !UPD_SLIM
 /* the PS TV's: taken, nothing set */
 int hostCommandCtrlChargeLed(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 {
@@ -2321,8 +2342,8 @@ int hostCommandPowerStatus(void)
 	answer->data[1] = status.byte[1];
 	answer->data[2] = status.byte[2];
 	answer->data[3] = status.byte[3];
-#elif SOURCE_0103
-	answer->length = 6;		/* the PS TV's: four bytes */
+#elif SOURCE_0103 || SOURCE_0102
+	answer->length = 6;		/* the PS TV's (and 0x00801000's): four bytes */
 	answer->data[0] = powerStatus.byte[0];
 	answer->data[1] = powerStatus.byte[1];
 	answer->data[2] = powerStatus.byte[2];
@@ -2346,7 +2367,7 @@ int hostCommand0806(void)
 	answer = &hostTx;
 	value = 0;
 	answer->length = 3;
-#if CHIP_RL78	/* the slim's: no line, refused (0x3f) */
+#if UPD_SLIM	/* the slim's: no line, refused (0x3f) */
 	answer->result = 0x3f;
 #else
 	if (!P7.4)
@@ -2411,7 +2432,7 @@ int hostCommand0822(void)
 
 #if SOURCE_0103 || UPD_0127
 /* 0x08c5: the USB's power, data[0] on or off (taken with a length of 1) */
-#if CHIP_RL78 || UPD_0127
+#if UPD_SLIM || UPD_0127
 /* the slim's and the factory's: refused (0x3e) */
 int hostCommand08C5(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 {
@@ -2636,7 +2657,7 @@ int hostCommandSerialUnlock(struct HostCommandFrame *rx, struct HostSlowCommand 
 	unsigned char *data;		/* not used */
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	answer->length = 2;
 	answer->result = serialUnlock(1);
 	return 0;
@@ -2647,7 +2668,7 @@ int hostCommandSerialLock(struct HostCommandFrame *rx, struct HostSlowCommand *s
 {
 	struct HostAnswerFrame *answer;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	answer->length = 2;
 	answer->result = serialLock(1);
 	return 0;
@@ -2660,7 +2681,7 @@ int hostCommandSerialRestart(struct HostCommandFrame *rx, struct HostSlowCommand
 	struct HostAnswerFrame *answer;
 	unsigned char state;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = rx->data;
 	if (hostRx.length != 5) {
 		slow->answer.length = 2;
@@ -2699,7 +2720,7 @@ int hostCommandSerialRead(struct HostCommandFrame *rx, struct HostSlowCommand *s
 	struct HostAnswerFrame *answer;
 	unsigned char result;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = rx->data;
 	if (hostRx.length != 3) {
 		slow->answer.length = 2;
@@ -2725,7 +2746,7 @@ int hostCommandSerialWrite(struct HostCommandFrame *rx, struct HostSlowCommand *
 	struct HostAnswerFrame *answer;
 	unsigned char result;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = rx->data;
 	if (hostRx.length < 4) {
 		slow->answer.length = 2;
@@ -2759,7 +2780,7 @@ int hostCommandSerialWriteOrSend(struct HostCommandFrame *rx, struct HostSlowCom
 	struct HostAnswerFrame *answer;
 	unsigned char result;
 
-	answer = &slow->answer;
+	answer = SLOW_ANSWER(slow);
 	data = rx->data;
 	if (hostRx.length < 4) {
 		slow->answer.length = 2;
@@ -2860,8 +2881,9 @@ int flSetSegment(unsigned char segment)
 	if (updImageChecked)
 		return 6;
 #endif
-#if CHIP_RL78
-	/* the slim's: 384 segments, the last two (0xfe, 0xff) the settings' at 0x5f800 */
+#if UPD_SLIM || SOURCE_0102
+	/* the slim's (and 0x00801000's): 384 segments, the last two (0xfe, 0xff) the settings' at
+	   0x5f800 */
 	if (segment >= UPD_SEGMENTS)
 		return FL_SEGMENT_ERROR;
 	if (segment < 4)
@@ -2889,7 +2911,7 @@ int flSetSegment(unsigned char segment)
 		segment += 4;
 	updSegment = segment;
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	updReceived[updSegment] = 1;
 	memset(updPlain, 0, 0x400);
 #else
@@ -3014,7 +3036,7 @@ int flDecrypt(void)
 }
 
 /* programs the segment: erased if not blank, written 0x40 words at a time, verified */
-#if !SOURCE_0103
+#if !SOURCE_0103 && !SOURCE_0102
 int flProg(void)
 {
 	unsigned char result;
@@ -3079,7 +3101,7 @@ void flReboot(void)
 		NOP();
 }
 
-#if !SOURCE_0103
+#if !SOURCE_0103 && !SOURCE_0102
 /* swaps the boot clusters, so the image's cluster 1 boots */
 #if FW_SINCE(0x0100060D)
 unsigned char flBootClusterSwap(void)

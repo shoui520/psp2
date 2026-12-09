@@ -39,6 +39,10 @@ union Serial1Word {
 	unsigned char	byte[2];
 };
 
+#if SOURCE_0102
+/* 0x00801000's: the key first */
+static unsigned int serial1Key;		/* SERIAL1_KEY_OPEN or SERIAL1_KEY_CLOSED */
+#endif
 unsigned char serial1Buffer[0x28];		/* commands 0x0300 and 0x0301's */
 
 /* the answers' data */
@@ -55,13 +59,17 @@ static union {
 } serial1Data;
 
 unsigned char serial1State;
-#if FW_SINCE(0x0100060D)	/* 0x0100060D's: serial1Key 14 bytes after serial1State */
+#if SOURCE_0102	/* 0x00801000's: 14 bytes, then the next file's */
+static unsigned char serial1Reserved[14];	/* read and written nowhere */
+#elif FW_SINCE(0x0100060D)	/* 0x0100060D's: serial1Key 14 bytes after serial1State */
 static unsigned char serial1Reserved[12];	/* read and written nowhere */
 #else
 static unsigned char serial1Reserved[4];	/* read and written nowhere */
 #endif
 
+#if !SOURCE_0102
 static unsigned int serial1Key;		/* SERIAL1_KEY_OPEN or SERIAL1_KEY_CLOSED */
+#endif
 
 void serial1Reset(void)
 {

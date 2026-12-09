@@ -26,8 +26,8 @@
 
 #define IICA_WAIT		0xf000	/* the polled transfer's wait for each interrupt */
 
-/* the clock's high width: one less on the slim models */
-#if CHIP_RL78
+/* the clock's high width: one less on the slim models (not 0x00801000) */
+#if CHIP_RL78 && !SOURCE_0102
 #define IICA_WH			0x07
 #else
 #define IICA_WH			0x08
@@ -38,10 +38,10 @@
 
 static struct IicaRequest iicaRequest;
 
-/* the updater has the application's iicaInit from before 0x0100010A, PDEL's and the PS TV's the
-   later one */
+/* the updater has the application's iicaInit from before 0x0100010A; PDEL's, the PS TV's and
+   0x00801000's the later one */
 #ifdef ERNIE_UPDATER
-#define IICA_INIT_STOP		(!HW_IS(0x00416000) && !SOURCE_0103)
+#define IICA_INIT_STOP		(!HW_IS(0x00416000) && !SOURCE_0103 && !SOURCE_0102)
 #else
 #define IICA_INIT_STOP		(!FW_SINCE(0x0100010A))
 #endif
@@ -152,7 +152,8 @@ ready:
 }
 #endif
 
-#if !UPD_0103	/* the PS TV's updater: only the polled transfer */
+#if !UPD_0103 && !(defined(ERNIE_UPDATER) && SOURCE_0102)	/* the PS TV's updater and 0x00801000's:
+						   only the polled transfer */
 /* starts a transfer; the interrupt runs it */
 int iicaStart(struct IicaRequest *request)
 {
@@ -180,7 +181,7 @@ int iicaNone(void)
 	return 0;
 }
 #endif
-#endif	/* !UPD_0103 */
+#endif	/* !UPD_0103 && !0x00801000's updater */
 
 /* runs a transfer, polling; 1 or 2 when an interrupt did not come */
 int iicaTransfer(struct IicaRequest *request)

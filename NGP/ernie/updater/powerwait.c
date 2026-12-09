@@ -6,6 +6,7 @@
 #pragma NOP
 
 #include "ernie.h"
+#include "board.h"
 #include "updater.h"
 
 static unsigned int powerWaitReserved[2];
@@ -13,9 +14,9 @@ unsigned int powerTimers;
 
 void powerWaitInit(void)
 {
-#if SOURCE_0103
-	/* the PS TV's: started only when it is not running */
-#if CHIP_RL78	/* the slim's reads TE0L first */
+#if SOURCE_0103 || SOURCE_0102
+	/* the PS TV's (and 0x00801000's): started only when it is not running */
+#if CHIP_RL78 && !SOURCE_0102	/* the slim's reads TE0L first */
 	if (!(TE0L & 0x08))
 #else
 	if (!(0x08 & TE0L))
@@ -35,7 +36,7 @@ void powerWaitMs(unsigned int ms)
 	while (!TMIF03)
 		NOP();
 	TT0L = 0x08;
-#if !SOURCE_0103
+#if !SOURCE_0103 && !SOURCE_0102
 	TMMK03 = 1;
 #endif
 }
@@ -50,7 +51,14 @@ void powerSleep2(unsigned int ms)
 	powerWaitMs(ms);
 }
 
-/* until the power input (P12.6) is low in two samples 8 ms apart */
+/* the power input: P12.6 (0x00801000's P11.0) */
+#if SOURCE_0102
+#define POWER_INPUT_PIN		P11.0
+#else
+#define POWER_INPUT_PIN		P12.6
+#endif
+
+/* until the power input is low in two samples 8 ms apart */
 void powerWaitInput(unsigned char edges, unsigned int timeout)
 {
 #if !SOURCE_0103	/* the PS TV's: nothing */
@@ -62,7 +70,7 @@ void powerWaitInput(unsigned char edges, unsigned int timeout)
 	while (!(level & last)) {
 		powerWaitMs(8);
 		last = level;
-		level = ~P12.6 & 1;
+		level = ~POWER_INPUT_PIN & 1;
 	}
 #endif
 }

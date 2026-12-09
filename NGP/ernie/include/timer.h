@@ -62,6 +62,11 @@ struct Timer {
 #elif !defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)
 #define TIMER_RTC_FIRST		0x17
 #define TIMER_RTC(id)		((id) + 2)
+#elif UPD_0127 && SOURCE_0102
+/* 0x00801000's factory updater: one timer fewer, the RTC's at 0x17-0x21, two above their
+   numbers */
+#define TIMER_RTC_FIRST		0x17
+#define TIMER_RTC(id)		((id) + 2)
 #elif UPD_0127
 /* the IRS-1001 boards' factory updater: the RTC's at 0x18-0x22, three above their numbers */
 #define TIMER_RTC_FIRST		0x18
@@ -95,6 +100,8 @@ struct Timer {
 #if BOARD_USS1001 && SOURCE_0104
 /* five below, and six above the modem's 0x13 */
 #define TIMER(id)		((id) < 0x13 ? (id) - 5 : (id) - 6)
+#elif UPD_0127 && SOURCE_0102
+#define TIMER(id)		((id) - 4)
 #elif UPD_0127
 #define TIMER(id)		((id) - 3)
 #elif FW_SINCE(0x0100060B) && (!defined(ERNIE_UPDATER) || FW_SINCE(0x0100060D))
@@ -113,6 +120,8 @@ struct Timer {
 #elif BOARD_USS1001 && SOURCE_0104
 #define TIMER_COUNT		(TIMER_RTC(0x20) + 1)
 #elif defined(ERNIE_UPDATER) && SOURCE_0103
+#define TIMER_COUNT		0x22
+#elif UPD_0127 && SOURCE_0102
 #define TIMER_COUNT		0x22
 #elif UPD_0127
 #define TIMER_COUNT		0x23

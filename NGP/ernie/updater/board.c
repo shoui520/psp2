@@ -83,10 +83,12 @@ unsigned char boardOffSteps(void)
 	return 4;
 }
 
+#if !SOURCE_0102	/* 0x00801000's hdwinit calls boardPortInit */
 void boardInit(void)
 {
 	boardPortInit();
 }
+#endif
 
 /* the modes that differ: 0x00601000's more inputs (its second serial link's, UART4) */
 #if HW_IS(0x00601000)
@@ -101,6 +103,7 @@ void boardInit(void)
 #define FACTORY_PM14	0xe4
 #endif
 
+#if !SOURCE_0102	/* 0x00801000's is app/uss1001.c's */
 /* the ports' levels and modes at the start */
 void boardPortInit(void)
 {
@@ -135,6 +138,7 @@ void boardPortInit(void)
 	P15 = 0x00;
 	PM15 = 0xf8;
 }
+#endif
 #else
 /* the Elmo mask steps of the resume, off and suspend sequences */
 unsigned char boardResumeSteps(void)

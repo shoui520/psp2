@@ -18,6 +18,7 @@
 #include "keepram.h"
 #include "tau.h"
 #include "timer.h"
+#include "debugpin.h"
 #include "updater.h"
 #if BOARD_USS1001 && SOURCE_0104
 #include "battery.h"
@@ -45,7 +46,7 @@ __near unsigned char fslDataBuffer[0x100];
 /* the clocks: the X1 oscillator as the main clock, the internal oscillator stopped */
 void hdwinit(void)
 {
-#if SOURCE_0103	/* the PS TV's: the application's (main.c's) */
+#if SOURCE_0103 || SOURCE_0102	/* the PS TV's and 0x00801000's: the application's (main.c's) */
 	clockInit();
 #else
 	CMC = 0x53;
@@ -62,10 +63,10 @@ void hdwinit(void)
 	HIOSTOP = 1;
 	XTSTOP = 0;
 #endif
-#if UPD_0127
+#if UPD_0127 && !SOURCE_0102
 	boardInit();
 #else
-	boardPortInit();	/* the slim's: app/uss1001.c's */
+	boardPortInit();	/* the slim's and 0x00801000's: app/uss1001.c's */
 #endif
 	intInit();
 	tau0PowerOn();
@@ -256,12 +257,17 @@ void rtcInterrupt(void)
 {
 	unsigned char i;
 
+#if SOURCE_0102 || UPD_0127 && HW_IS(0x00601000)
+	/* 0x00801000's and 0x00601000's factory updaters: the debug pin toggled every second */
+	debugPinSet((unsigned char)(keepRam.clock & 2) ? (unsigned char)1 : (unsigned char)0);
+#endif
 	keepRam.clock++;
 	timerRtcTicks++;
 	for (i = TIMER_RTC_FIRST; i < TIMER_COUNT; i++) {
 		if (timers[i].state == 1 && timers[i].time == timerRtcTicks) {
 			timers[i].state = 0;
-#if SOURCE_0103	/* the PS TV's: a timer without a handler runs out silently */
+#if SOURCE_0103 || UPD_0127	/* the PS TV's and the factory's: a timer without a handler runs
+				   out silently */
 			if (timers[i].handler != 0)
 #endif
 				timers[i].handler();

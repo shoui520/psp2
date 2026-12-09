@@ -25,6 +25,8 @@ unsigned int elmoRegA6;
 unsigned int elmoRegA7;
 unsigned int elmoRegAA;
 unsigned int elmoRegAB;
+#define ELMO_MASK4	(!SOURCE_0102)	/* 0x00801000 sets no mask in register 0xa4 */
+
 unsigned int elmoReg60;
 
 static const struct ElmoRegInit __far elmoRegInit[] = {
@@ -137,12 +139,14 @@ unsigned char elmoSetMasks(struct ElmoMasks *masks, unsigned char *command)
 		command[length++] = elmoStatusMask.byte[7];
 		command[length++] = elmoStatusMask.byte[6];
 	}
+#if ELMO_MASK4
 	if (masks->status4 != 0) {
 		elmoStatusMask.reg[4] |= masks->status4;
 		command[length++] = 0xa4;
 		command[length++] = elmoStatusMask.byte[9];
 		command[length++] = elmoStatusMask.byte[8];
 	}
+#endif
 	if (masks->regA7 != 0) {
 		elmoRegA7 &= ~masks->regA7;
 		command[length++] = 0xa7;
@@ -183,12 +187,14 @@ unsigned char elmoClearMasks(struct ElmoMasks *masks, unsigned char *command)
 		command[length++] = elmoStatusMask.byte[7];
 		command[length++] = elmoStatusMask.byte[6];
 	}
+#if ELMO_MASK4
 	if (masks->status4 != 0) {
 		elmoStatusMask.reg[4] &= ~masks->status4;
 		command[length++] = 0xa4;
 		command[length++] = elmoStatusMask.byte[9];
 		command[length++] = elmoStatusMask.byte[8];
 	}
+#endif
 	if (masks->regA7 != 0) {
 		elmoRegA7 |= masks->regA7;
 		command[length++] = 0xa7;
@@ -224,10 +230,12 @@ unsigned char elmoGetMasks(unsigned char select, unsigned char *command)
 		command[length++] = elmoStatusMask.byte[7];
 		command[length++] = elmoStatusMask.byte[6];
 	}
+#if ELMO_MASK4
 	if (select & 0x10) {
 		command[length++] = 0xa4;
 		command[length++] = elmoStatusMask.byte[9];
 		command[length++] = elmoStatusMask.byte[8];
 	}
+#endif
 	return length;
 }

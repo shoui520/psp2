@@ -5,6 +5,7 @@
 #pragma sfr
 
 #include "ernie.h"
+#include "board.h"
 #include "tau.h"
 
 void tau0PowerOn(void)
@@ -24,7 +25,7 @@ void tau0PowerOff(void)
 	TAU0EN = 0;
 }
 
-#if !SOURCE_0103	/* the PS TV's has no TAU1 */
+#if !SOURCE_0103 && !SOURCE_0102	/* the PS TV's has no TAU1, nor 0x00801000's factory one */
 void tau1PowerOn(void)
 {
 	if (!TAU1EN) {
@@ -52,9 +53,11 @@ void tm00Start(void)
 	TS0L.0 = 1;
 }
 
+#if !SOURCE_0102	/* 0x00801000's factory updater never stops it */
 void tm00Stop(void)
 {
 	TMMK00 = 1;
 	TMIF00 = 0;
 	TT0L.0 = 1;
 }
+#endif

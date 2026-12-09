@@ -58,16 +58,20 @@
    runs it with every application version (its build: the board's application version); built
    from the application's 0x0100060A (its copy of the application's version block says so; the
    block at 0x1f00 gives 0x01000200) */
-#if (defined(ERNIE_UPDATER)) && HW_FAMILY == 0x006
+/* 0x00801000's downloader 0x0133 (October 2012, the same FW 2.00 package) is that updater built
+   for the RL78 board from the application's 0x01020000 sources (its version block) */
+#if (defined(ERNIE_UPDATER)) && (HW_FAMILY == 0x006 || ERNIE_HW == 0x00801000)
 #define UPD_0127		1
 #else
 #define UPD_0127		0
 #endif
+/* the slim models' own updater (the RL78 boards' but 0x00801000's factory one) */
+#define UPD_SLIM		(CHIP_RL78 && !UPD_0127)
 /* the application's revision a program's files are built from (its version block gives it):
    the updaters of 0x01000306, 0x0100060D, 0x01030511 and 0x0105 carry the application's
    0x00090800, 0x0100010A, 0x01030505 and 0x01050030, the IRS-1001 boards' factory updater
-   0x0100060A, every other program its own */
-#if UPD_0127
+   0x0100060A (0x00801000's its own), every other program its own */
+#if UPD_0127 && HW_FAMILY != 0x008
 #define APP_FW			0x0100060A
 #elif (defined(ERNIE_UPDATER)) && ERNIE_FW == 0x01000306
 #define APP_FW			0x00090800

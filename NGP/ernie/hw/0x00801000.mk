@@ -6,4 +6,4 @@ HW_ID := 0x00801000
 BOARD := 0x00406000
 CHIP := f100sl
 LINKFILE_app := app/uss1001-0102.lk
-LINKFILE_updater := updater/uss1001.lk
+LINKFILE_updater := updater/factory-0102.lk

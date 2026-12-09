@@ -1,0 +1,188 @@
+# 0x00801000's factory updater's link (tools/lk78k0r.py): downloader 0x0133 of 2012-10-05, the
+# IRS-1001 boards' factory updater (factory.lk) built for the RL78 board from the application's
+# 0x01020000 sources: their objects in link order, with UART4 and the second serial link as
+# 0x00601000's, the RL78 vectors and flash library; boot cluster 1 (0x1000-0x1fff), the code to
+# 0xbfff and from 0x35400 on
+
+OBJECT	entry.c
+OBJECT	main.c
+OBJECT	tau.c
+OBJECT	updater.c
+OBJECT	host.c
+OBJECT	command.c
+OBJECT	spidev.c
+OBJECT	analog.c
+OBJECT	../app/sha1.c
+OBJECT	../app/aes.c
+OBJECT	../app/authkeys.c
+OBJECT	../app/iica.c
+OBJECT	stub.c
+OBJECT	../app/util.c
+OBJECT	../app/nvs.c
+OBJECT	elmo.c
+OBJECT	power.c
+OBJECT	board.c
+OBJECT	powerwait.c
+OBJECT	battery.c
+OBJECT	../app/charge.c
+OBJECT	../app/cookie.c
+OBJECT	powerseq.c
+OBJECT	param.c
+OBJECT	uart.c
+OBJECT	uart4.c
+OBJECT	../app/clock.c
+OBJECT	../app/clockout.c
+OBJECT	../app/version.c
+OBJECT	scratchpad.c
+OBJECT	serial1.c
+OBJECT	serial.c
+OBJECT	serialevent.c
+OBJECT	../app/serialauth.c
+OBJECT	../app/sleepfactor.c
+OBJECT	timer.c
+OBJECT	../app/board.c
+OBJECT	../app/handshake.c
+OBJECT	config.c
+OBJECT	../app/snvs.c
+OBJECT	../app/gf.c
+OBJECT	../app/watchdog.c
+OBJECT	version.c
+OBJECT	serial2.c
+OBJECT	serial4.c
+OBJECT	../app/debugpin.c
+OBJECT	../app/uss1001.c
+OBJECT	../app/flash.c
+OBJECT	cstart.asm
+OBJECT	vectors_rl78.asm
+OBJECT	../lib/lucom.asm
+OBJECT	../lib/iumul.asm
+OBJECT	../lib/lumul.asm
+OBJECT	../lib/cudiv.asm
+OBJECT	../lib/iudiv.asm
+OBJECT	../lib/curem.asm
+OBJECT	../lib/luadd.asm
+OBJECT	../lib/lulsh.asm
+OBJECT	../lib/lursh.asm
+OBJECT	../lib/luband.asm
+OBJECT	../lib/lubor.asm
+OBJECT	../lib/lubxor.asm
+OBJECT	../lib/divuw.asm
+OBJECT	../lib/memcpy.asm
+OBJECT	../lib/memcpy_n.asm
+OBJECT	../lib/memcmp.asm
+OBJECT	../lib/memset.asm
+OBJECT	../lib/memset_n.asm
+OBJECT	../lib/rl78/fsl.asm
+OBJECT	../app/cstartend.asm
+
+SYMBOL	_@SEGAX		0xffed4
+SYMBOL	_@SEGBC		0xffed5
+SYMBOL	_@SEGDE		0xffed6
+SYMBOL	_@SEGHL		0xffed7
+SYMBOL	_@RTARG0	0xffed8
+SYMBOL	_@RTARG1	0xffed9
+SYMBOL	_@RTARG2	0xffeda
+SYMBOL	_@RTARG3	0xffedb
+SYMBOL	_@RTARG4	0xffedc
+SYMBOL	_@RTARG5	0xffedd
+SYMBOL	_@RTARG6	0xffede
+SYMBOL	_@RTARG7	0xffedf
+SYMBOL	@SEGAX		0xffed4
+SYMBOL	@SEGBC		0xffed5
+SYMBOL	@SEGDE		0xffed6
+SYMBOL	@SEGHL		0xffed7
+SYMBOL	@RTARG0		0xffed8
+SYMBOL	@RTARG2		0xffeda
+SYMBOL	@RTARG4		0xffedc
+SYMBOL	@RTARG6		0xffede
+RESERVE	0xffed4		12
+SYMBOL	_aesSboxMul2	0x00200
+SYMBOL	_aesSboxMul3	0x00300
+SYMBOL	_aesMul9	0x00400
+SYMBOL	_aesMul11	0x00500
+SYMBOL	_aesMul13	0x00600
+SYMBOL	_aesMul14	0x00700
+DROP	@@VECT??
+
+AT	0x01000
+SEG	@@VECT
+AT	0x01f00
+SEG	@@CNSTL		version.c
+
+AT	0x02000
+SEG	@@CODEL		entry.c
+SEG	@@CSTART
+SEG	@@RTCODE
+SEG	@@BASE
+SEG	@@FSLCOD
+SEG	@@PFDLCOD
+SEG	@@R_INIT
+SEG	@@R_INIS
+SEG	@@RLINIT
+SEG	@@CNSTL
+
+AT	0x35400
+SEG	@@LCODE
+SEG	@@CODEL
+
+# the RAM as Sony's 0x0133 has it: factory.lk's order, the IICA's data after the configuration's
+# and the 0x00801000's serial ports and flash buffer last
+AT	0xfd500
+SEG	@@DATA		main.c
+SEG	@@INIT
+SEG	@@INIS
+SEG	@@INITL
+AT	0xfd900
+SEG	@@DATAL		main.c param.c ../app/watchdog.c
+SEG	@@DATAL		cstart.asm
+SEG	@@HEAP
+AT	0xfdac4
+SEG	@@DATA		../app/util.c timer.c ../app/serialauth.c ../app/handshake.c version.c ../app/snvs.c
+SEG	@@DATA
+AT	0xfdf2a
+SEG	@@DATAL		host.c command.c
+# each file's far data where Sony's is (gaps where Sony's has data nothing reads)
+AT	0xfeb2a
+SEG	@@DATAL		stub.c
+AT	0xfeb34
+SEG	@@DATAL		../app/nvs.c
+AT	0xfeba0
+SEG	@@DATAL		elmo.c
+AT	0xfebb8
+SEG	@@DATAL		power.c
+AT	0xfebe4
+SEG	@@DATAL		powerwait.c
+AT	0xfebf2
+SEG	@@DATAL		battery.c
+AT	0xfec6e
+SEG	@@DATAL		../app/charge.c
+AT	0xfecd6
+SEG	@@DATAL		../app/cookie.c
+AT	0xfecf6
+SEG	@@DATAL		uart.c uart4.c
+AT	0xfef7a
+SEG	@@DATAL		../app/version.c
+AT	0xfef80
+SEG	@@DATAL		serial1.c
+AT	0xfefe2
+SEG	@@DATAL		serial.c
+AT	0xff0ba
+SEG	@@DATAL		../app/serialauth.c
+AT	0xff0d2
+SEG	@@DATAL		../app/handshake.c
+AT	0xff0e2
+SEG	@@DATAL		config.c
+AT	0xff15e
+SEG	@@DATAL		../app/iica.c
+AT	0xff16e
+SEG	@@DATAL		../app/snvs.c
+AT	0xff1b7
+SEG	@@DATAL		serial2.c
+AT	0xff1da
+SEG	@@DATAL		serial4.c
+AT	0xff2b2
+SEG	@@DATAL		../app/flash.c
+SEG	@@DATAL
+AT	0xffe20
+SEG	@@DATS		cstart.asm
+SEG	@@DATS

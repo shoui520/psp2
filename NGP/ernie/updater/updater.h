@@ -282,7 +282,7 @@ extern unsigned char input1Bit5Active(void);
 #else
 extern int input1Bit5Active(void);
 #endif
-#if UPD_060D_FORMS && !(UPD_0127 && HW_IS(0x00601000))	/* 0x00601000's factory one: the earlier */
+#if UPD_060D_FORMS && !(UPD_0127 && (HW_IS(0x00601000) || SOURCE_0102))	/* 0x00601000's (and 0x00801000's) factory one: the earlier */
 extern int intp11Low(void);
 #else
 extern unsigned char intp11Low(void);
@@ -351,15 +351,15 @@ extern unsigned char handshakeRefuse(void);
 extern void handshakeSetUnlocked(unsigned int unlocked);
 
 /* command.c: the host's commands, and the update's */
-/* the segment programmed ("block"); the PS TV's a word */
-#if SOURCE_0103
+/* the segment programmed ("block"); the PS TV's (and 0x00801000's) a word */
+#if SOURCE_0103 || SOURCE_0102
 extern unsigned int updSegment;
 #else
 extern unsigned char updSegment;
 #endif
 extern unsigned char updCipher[0x400];	/* its data as it comes in */
-#if BOARD_USS1001
-#define UPD_SEGMENTS	0x180	/* the slim's 384 KiB of flash, in segments of 1 KiB */
+#if BOARD_USS1001 || SOURCE_0102
+#define UPD_SEGMENTS	0x180	/* the slim's (and 0x00801000's) 384 KiB of flash, in segments of 1 KiB */
 #else
 #define UPD_SEGMENTS	0x100
 #endif
@@ -374,8 +374,9 @@ extern unsigned int hostCommandSlow(unsigned int command, struct HostSlowCommand
 extern unsigned char hostCommandFast(unsigned int command);
 extern unsigned char hostCommandSlow(unsigned int command, struct HostSlowCommand *slow);
 #endif
-/* serial2.c's empty serialSetLevel, which 0x00601000's factory updater does not have */
-#define SERIAL_SET_LEVEL	(BOARD_SERIAL2 && !(UPD_0127 && HW_IS(0x00601000)))
+/* serial2.c's empty serialSetLevel, which 0x00601000's factory updater does not have (nor
+   0x00801000's) */
+#define SERIAL_SET_LEVEL	(BOARD_SERIAL2 && !(UPD_0127 && (HW_IS(0x00601000) || SOURCE_0102)))
 #if SERIAL_SET_LEVEL
 extern unsigned char serialSetLevel(unsigned char level);
 #endif

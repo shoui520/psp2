@@ -14,6 +14,7 @@
 #pragma sfr
 
 #include "ernie.h"
+#include "board.h"
 #include "chip.h"
 #include "serial.h"
 #include "uart.h"
@@ -21,6 +22,21 @@
 #include "timer.h"
 #include "updater.h"
 
+#if SOURCE_0102
+/* 0x00801000: the port on UART1 (SAU0's channels 2 and 3, TxD1 P0.2, RxD1 P0.3), as its
+   application's (app/uart4.c) */
+#define UART4_TX_DATA	SDR02
+#define UART4_RX_DATA	SDR03
+#define UART4_TX_STATUS	SSR02
+#define UART4_RX_STATUS	SSR03
+#define UART4_RX_CLEAR	SIR03
+#else
+#define UART4_TX_DATA	SDR20
+#define UART4_RX_DATA	SDR21
+#define UART4_TX_STATUS	SSR20
+#define UART4_RX_STATUS	SSR21
+#define UART4_RX_CLEAR	SIR21
+#endif
 #if CHIP_RL78
 /* USS-1001: TxD4 on P9.2, RxD4 on P9.3 without a pull-up, the error interrupt UART4's own */
 #define UART4_SREIF	SREIF4
@@ -48,13 +64,97 @@ struct Uart4Config {
 unsigned char uart4Rx[0x80];
 unsigned char uart4Tx[0x80];
 
+#if SOURCE_0102
+/* 0x00801000's: uart.c's, the speeds UART3 has too */
+extern const struct Uart4Baud __far uartBauds[4];
+#else
 static const struct Uart4Baud __far uart4Bauds[4] = {
 	{ 0, 4, 0x19 },
 	{ 1, 4, 0x0c },
 	{ 2, 3, 0x0c },
 	{ 3, 1, 0x11 },
 };
+#endif
 
+#if SOURCE_0102
+/* opens UART1 at one of uartBauds' speeds (38400 bit/s when none is baud); SAU0 is shared */
+int uart4Open(unsigned char baud)
+{
+	unsigned char i;
+	struct Uart4Config config = { 3, 0x0c, 0x0097 };
+
+	for (i = 0; i < 4; i++) {
+		if (uartBauds[i].baud == baud) {
+			config.prescaler = uartBauds[i].prescaler;
+			config.divisor = uartBauds[i].divisor;
+			break;
+		}
+	}
+	PM0.3 = 1;
+	PM0.2 = 1;
+	uart4Close();
+	if (!SAU0EN)
+		SAU0EN = 1;
+	uart4.txBuffer = uart4Tx;
+	uart4.rxBuffer = uart4Rx;
+	uart4.txMask = sizeof(uart4Tx) - 1;
+	uart4.rxMask = sizeof(uart4Rx) - 1;
+	uart4.rxWrite = 0;
+	uart4.rxRead = 0;
+	uart4.txWrite = 0;
+	uart4.txRead = 0;
+	SPS0L = SPS0L & 0x0f | config.prescaler << 4;
+	SMR02 = 0x8023;
+	SMR03 = 0x8122;
+	SCR02 = config.scr | 0x8000;
+	SCR03 = config.scr | 0x4400;
+	SDR03 = (unsigned int)config.divisor << 9;
+	SDR02 = (unsigned int)config.divisor << 9;
+	SOL0 = 0;
+	SOE0L.2 = 0;
+	SO0 |= 0x0c0c;
+	SOE0L.2 = 1;
+	SIR02L = 0;
+	SIR03L = 0x07;
+	PU0.3 = 1;
+	PM0.3 = 1;
+	P0.2 = 1;
+	PM0.2 = 0;
+	NFEN0.2 = 1;
+	STIF1 = 0;
+	SRIF1 = 0;
+	SREIF1 = 0;
+	STMK1 = 0;
+	SRMK1 = 0;
+	SREMK1 = 0;
+	SS0L.2 = 1;
+	SS0L.3 = 1;
+	return 0;
+}
+
+/* SAU0 stays on: its other channels are the CSIs' */
+void uart4Disable(void)
+{
+}
+
+/* stops UART1 and leaves TxD1 high */
+void uart4Close(void)
+{
+	STMK1 = 1;
+	SRMK1 = 1;
+	SREMK1 = 1;
+	STIF1 = 0;
+	SRIF1 = 0;
+	SREIF1 = 0;
+	uartStopTx(1);
+	uartStopRx(1);
+	uart4Disable();
+	PU0.3 = 1;
+	PM0.3 = 1;
+	P0.2 = 1;
+	PM0.2 = 0;
+}
+#else
 /* opens UART4 at one of uart4Bauds' speeds (38400 bit/s when none is baud) */
 int uart4Open(unsigned char baud)
 {
@@ -173,6 +273,7 @@ void uart4Close(void)
 	PM94 = 0;
 #endif
 }
+#endif
 
 /* takes up to size bytes received; their count */
 unsigned char uart4Read(unsigned char *buf, unsigned char size)
@@ -206,10 +307,10 @@ unsigned char uart4Write(unsigned char *buf, unsigned char size)
 		p->txBuffer[p->txWrite] = *buf++;
 		p->txWrite = p->txWrite + 1 & p->txMask;
 	}
-	if (!(SSR20 & 0x0040)) {
+	if (!(UART4_TX_STATUS & 0x0040)) {
 		data = p->txBuffer[p->txRead];
 		p->txRead = p->txRead + 1 & p->txMask;
-		SDR20 = data;
+		UART4_TX_DATA = data;
 	}
 	return length;
 }
@@ -218,12 +319,12 @@ UART4_INTERRUPT void uart4ErrorInterrupt(void)
 {
 	unsigned char status;
 
-	status = SDR21;	/* the byte in error, dropped */
-	status = SSR21;
-	SIR21 = status & 0x07;
+	status = UART4_RX_DATA;	/* the byte in error, dropped */
+	status = UART4_RX_STATUS;
+	UART4_RX_CLEAR = status & 0x07;
 }
 
-#if CHIP_RL78
+#if CHIP_RL78 && !SOURCE_0102	/* 0x00801000's: the other boards' forms */
 /* USS-1001: UART4 the host's serial link (serial.c's), as UART3 on the other boards (uart.c):
    with the log out, the port's timeout runs again, else timer SERIAL_TIMER */
 UART4_INTERRUPT void uart4ReceiveInterrupt(void)
@@ -231,7 +332,7 @@ UART4_INTERRUPT void uart4ReceiveInterrupt(void)
 	struct UartPort *p = &uart4;
 	unsigned char data;
 
-	data = SDR21;
+	data = UART4_RX_DATA;
 	if ((uart4.rxWrite + 1 & uart4.rxMask) != uart4.rxRead) {
 		uart4.rxBuffer[uart4.rxWrite] = data;
 		uart4.rxWrite = uart4.rxWrite + 1 & uart4.rxMask;
@@ -257,7 +358,7 @@ UART4_INTERRUPT void uart4SendInterrupt(void)
 	struct UartPort *p = &uart4;
 
 	if (p->txWrite - p->txRead & p->txMask) {
-		SDR20 = p->txBuffer[p->txRead];
+		UART4_TX_DATA = p->txBuffer[p->txRead];
 		p->txRead = p->txRead + 1 & p->txMask;
 #if BOARD_USS1001 && SOURCE_0104	/* the slim's 0x0105: in mode 1 only */
 	} else if (serialGetMode() == 1)
@@ -274,7 +375,7 @@ UART4_INTERRUPT void uart4ReceiveInterrupt(void)
 #endif
 	unsigned char data;
 
-	data = SDR21;
+	data = UART4_RX_DATA;
 	if ((uart4.rxWrite + 1 & uart4.rxMask) != uart4.rxRead) {
 		uart4.rxBuffer[uart4.rxWrite] = data;
 		uart4.rxWrite = uart4.rxWrite + 1 & uart4.rxMask;
@@ -288,7 +389,7 @@ UART4_INTERRUPT void uart4SendInterrupt(void)
 	struct UartPort *p = &uart4;
 
 	if (p->txWrite - p->txRead & p->txMask) {
-		SDR20 = p->txBuffer[p->txRead];
+		UART4_TX_DATA = p->txBuffer[p->txRead];
 		p->txRead = p->txRead + 1 & p->txMask;
 	} else
 		updEventSet(2);
