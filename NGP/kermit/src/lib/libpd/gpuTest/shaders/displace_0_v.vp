@@ -1,0 +1,13 @@
+void main(
+	float2 aPosition,
+	float2 aTexCoord,
+	uniform float4x4 wvp,
+	uniform sampler2D albedoTex : TEXUNIT0,
+	float4 out vPosition : POSITION,
+	float2 out vTexCoord : TEXCOORD0)
+{
+	half4 col = tex2Dlod<half4>(albedoTex, float4(aTexCoord, 0.0f, 0.0f));
+	float z = dot(col.rgb, half3(0.2h, 0.7h, 0.1h)) * 4.5f - 2.25f;
+	vPosition = mul(float4(aPosition.xy, z, 1.0f), wvp);
+	vTexCoord = aTexCoord;
+}

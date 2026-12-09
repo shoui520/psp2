@@ -1,0 +1,64 @@
+void main(
+	float3 aPosition,
+	float3 aNormal,
+	uniform float4x4 w,
+	uniform float4x4 v,
+	uniform float4x4 p,
+	uniform float3 lpos,
+	uniform float3 epos,
+	uniform float3 ac,
+	uniform float3 lac,
+	uniform float3 ldc,
+	uniform float3 lsc,
+	uniform float lka,
+	uniform float lkb,
+	uniform float lkc,
+	uniform float3 mec,
+	uniform float3 mac,
+	uniform float3 mdc,
+	uniform float3 msc,
+	uniform float mk,
+	uniform float fzs,
+	uniform float fze,
+	float4 out vPosition : POSITION,
+	float3 out vPos : TEXCOORD0,
+	float3 out vNormal : TEXCOORD1,
+	float4 out vColor : TEXCOORD2,
+	float out vFog : TEXCOORD3)
+{
+	float3 N = normalize(aNormal);
+	float3 Lvec = lpos - aPosition;
+	float dist = length(Lvec);
+	float3 L = Lvec / dist;
+	float diff = max(dot(N, L), 0.0f);
+
+	float3 V = normalize(epos - aPosition);
+	float3 H = normalize(L + V);
+	float spec = (diff > 0.0f) ? pow(max(dot(N, H), 0.0f), mk) : 0.0f;
+
+	float3 wPos = mul(float4(aPosition, 1.0f), w).xyz;
+	float3 wLpos = mul(float4(lpos, 1.0f), w).xyz;
+	float3 spotDir = normalize(mul(float4(0.0f, 5.0f, 0.0f, 1.0f), w).xyz);
+	float spotCos = dot(spotDir, normalize(wLpos - wPos));
+	float spot = (spotCos > 0.5f) ? pow(abs(spotCos), 20.0f) : 0.0f;
+
+	float atten = clamp(1.0f / (lka + lkb * dist + lkc * dist * dist), 0.0f, 1.0f) * spot;
+	float3 light = (mec + mac * ac) + atten * (mac * lac + mdc * ldc * diff + msc * lsc * spec);
+
+	float4 base = float4(light, 1.0f);
+	float4 c = base;
+	for (int i = 0; i < 15; ++i) {
+		c *= base;
+	}
+
+	float4x4 wvp = mul(mul(w, v), p);
+	vPosition = mul(float4(aPosition, 1.0f), wvp);
+	vPos = aPosition;
+	vNormal = N;
+	vColor = c;
+
+	float fogDenom = fze - fzs;
+	float fog = (fze > fzs) ? (fze - vPosition.z) / fogDenom
+	          : ((fogDenom < 0.0f) ? (vPosition.z - fze) / fogDenom : 0.0f);
+	vFog = clamp(fog, 0.0f, 1.0f);
+}

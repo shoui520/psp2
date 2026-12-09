@@ -1,0 +1,12 @@
+void main(
+	float3 aPosition,
+	float2 aTexCoord,
+	uniform float2 tex,
+	float4 out vPosition : POSITION,
+	float2 out vTexCoord : TEXCOORD0)
+{
+	float x = aPosition.x * (2.0f / 960.0f) - 1.0f;
+	float y = 1.0f - aPosition.y * (2.0f / 544.0f);
+	vPosition = float4(x, y, aPosition.z, 1.0f);
+	vTexCoord = aTexCoord / tex;
+}

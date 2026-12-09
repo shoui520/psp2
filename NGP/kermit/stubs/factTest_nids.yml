@@ -1,0 +1,877 @@
+# Self-contained import NID database for NGP/kermit/factTest (SDK 4.000.000)
+version: 2
+firmware: 4.00
+modules:
+  factTest_imports:
+    nid: 0x00000000
+    libraries:
+      SceSblPmMgr:
+        nid: 0xa9ce5795
+        functions:
+          sceSblPmMgrSetProductModeOffForUser: 0x41fe8a37
+          sceSblPmMgrGetProductModeForUser: 0x46ea9fdb
+      SceRtcUser:
+        nid: 0x6704d3c6
+        functions:
+          sceRtcGetCurrentClockLocalTime: 0x0572eddc
+          sceRtcGetCurrentTick: 0x23f79274
+          sceRtcGetTickResolution: 0x811313b3
+          sceRtcSetTick: 0xcd89f464
+          sceRtcCheckValid: 0xd7622935
+          sceRtcGetTick: 0xf2b238e2
+      SceNetPsForSyscalls:
+        nid: 0x2cbed2c6
+        functions:
+          sceNetSyscallSetsockopt: 0x10de34ea
+          sceNetSyscallRecvfrom: 0x144c9758
+          sceNetSyscallConnect: 0x14a4de52
+          sceNetSyscallClose: 0x1ebc2e28
+          sceNetSyscallDumpClose: 0x263e52fd
+          sceNetSyscallBind: 0x267f1ef9
+          sceNetSyscallIoctl: 0x310f0725
+          sceNetSyscallRecvmsg: 0x32c1ae45
+          sceNetSyscallSendto: 0x39796c01
+          sceNetSyscallDumpRead: 0x3cbe7071
+          sceNetSyscallSysctl: 0x3d7495b0
+          sceNetSyscallDumpCreate: 0x3fc34171
+          sceNetSyscallAccept: 0x45eaad89
+          sceNetSyscallDumpAbort: 0x5cd20b54
+          sceNetSyscallGetsockname: 0x6aa945d9
+          sceNetSyscallEpollClose: 0x75e82300
+          sceNetSyscallSocket: 0x81a120be
+          sceNetSyscallDescriptorClose: 0x854afb6f
+          sceNetSyscallGetIfList: 0x878274ce
+          sceNetSyscallIcmConnect: 0x8c3fbc87
+          sceNetSyscallEpollAbort: 0x94c3ae47
+          sceNetSyscallShutdown: 0xa4014519
+          sceNetSyscallDescriptorCtl: 0xa7064c2c
+          sceNetSyscallEpollCreate: 0xa98aef04
+          sceNetSyscallSendmsg: 0xaec6be5d
+          sceNetSyscallListen: 0xaeeb7ca0
+          sceNetSyscallDescriptorCreate: 0xb518a2de
+          sceNetSyscallGetsockopt: 0xbc472dc5
+          sceNetSyscallGetpeername: 0xbd7b0213
+          sceNetSyscallEpollCtl: 0xdf30be68
+          sceNetSyscallControl: 0xea0c1b71
+          sceNetSyscallGetSockinfo: 0xf7748e56
+          sceNetSyscallSocketAbort: 0xf9203b48
+          sceNetSyscallEpollWait: 0xf933d6fc
+      ScePower:
+        nid: 0x1082da7f
+        functions:
+          scePowerRequestColdReset: 0x0442d852
+          scePowerGetBatteryLifePercent: 0x2085d15d
+          scePowerRequestStandby: 0x2b7c7cf4
+          scePowerSetConfigurationMode: 0x3ce187b6
+          scePowerRequestSuspend: 0xac32c9cc
+          scePowerCancelRequest: 0xdb62c9cf
+      SceSblSsUpdateMgr:
+        nid: 0x31406c49
+        functions:
+          sceSblUsSetSwInfoInt: 0x157ad4ad
+          sceSblUsPowerControl: 0x1825d954
+          sceSblUsInspectSpackage: 0x1a39f6ee
+          sceSblUsInformUpdateFinished: 0x2a02dcfb
+          sceSblUsGetApplicableVersion: 0x3add4b7a
+          sceSblUsGetExtractSpackage: 0x4897ad56
+          sceSblUsAllocateBuffer: 0x4c06f41c
+          sceSblUsUpdateSpackage: 0x6e8ddac4
+          sceSblUsVerifyPup: 0x6f5edbf4
+          sceSblUsGetSpkgInfo: 0x8e3ec2e1
+          sceSblUsGetUpdateMode: 0x8e834565
+          sceSblUsSetSwInfoBin: 0x92a8002b
+          sceSblUsVerifyPupSegmentById: 0x95fc1a0a
+          sceSblUsVerifyPupHeader: 0x9be17a06
+          sceSblUsInformUpdateStarted: 0x9fc8e905
+          sceSblUsVerifyPupAdditionalSign: 0xb19366cb
+          sceSblUsReleaseBuffer: 0xbd677f5a
+          sceSblUsCheckSystemIntegrity: 0xbed8dfc7
+          sceSblUsExtractSpackage: 0xc1792a1c
+          sceSblUsVerifyPupWatermark: 0xc6cdeb8d
+          sceSblUsSetUpdateMode: 0xc725e3f0
+          sceSblUsInformUpdateOngoing: 0xd0cb50ac
+          sceSblUsVerifyPupSegment: 0xd47fd33e
+          sceSblUsGetStatus: 0xf403143e
+          sceSblUsSetSwInfoStr: 0xfe930747
+      ScePdTouch:
+        nid: 0x102c7d97
+        functions:
+          ScePdTouch_014DF470: 0x014df470
+          ScePdTouch_0F5848A6: 0x0f5848a6
+          ScePdTouch_17952C80: 0x17952c80
+          ScePdTouch_19EB9114: 0x19eb9114
+          ScePdTouch_1A0EDF60: 0x1a0edf60
+          ScePdTouch_1B7927AB: 0x1b7927ab
+          ScePdTouch_245ED490: 0x245ed490
+          ScePdTouch_2E9F320D: 0x2e9f320d
+          ScePdTouch_3D3A557D: 0x3d3a557d
+          ScePdTouch_3DDED8E3: 0x3dded8e3
+          ScePdTouch_4C2BF081: 0x4c2bf081
+          ScePdTouch_4CA60A34: 0x4ca60a34
+          ScePdTouch_4D51BE0A: 0x4d51be0a
+          ScePdTouch_56BB8EB5: 0x56bb8eb5
+          ScePdTouch_6019B82A: 0x6019b82a
+          ScePdTouch_68F44DB5: 0x68f44db5
+          ScePdTouch_7C0C1FF2: 0x7c0c1ff2
+          ScePdTouch_8BE05B9A: 0x8be05b9a
+          ScePdTouch_9375816D: 0x9375816d
+          ScePdTouch_A785F985: 0xa785f985
+          ScePdTouch_B10D70E7: 0xb10d70e7
+          ScePdTouch_BC3EBAC4: 0xbc3ebac4
+          ScePdTouch_D2617D40: 0xd2617d40
+          ScePdTouch_DA51AC7A: 0xda51ac7a
+          ScePdTouch_E84C0074: 0xe84c0074
+          ScePdTouch_EEDF2132: 0xeedf2132
+          ScePdTouch_F1753EA7: 0xf1753ea7
+          ScePdTouch_F1A98599: 0xf1a98599
+          ScePdTouch_FF1E7736: 0xff1e7736
+          ScePdTouch_FF6B89BB: 0xff6b89bb
+      ScePdCamera:
+        nid: 0x96231e25
+        functions:
+          ScePdCamera_3A94C23E: 0x3a94c23e
+          ScePdCamera_4323AC5A: 0x4323ac5a
+          ScePdCamera_72E42086: 0x72e42086
+          ScePdCamera_CC73FCE5: 0xcc73fce5
+          ScePdCamera_E9D6E598: 0xe9d6e598
+      ScePdAudio:
+        nid: 0x655eedad
+        functions:
+          ScePdAudio_09A66DCB: 0x09a66dcb
+          ScePdAudio_146F4950: 0x146f4950
+          ScePdAudio_4AAEAC25: 0x4aaeac25
+          ScePdAudio_999FAF7E: 0x999faf7e
+          ScePdAudio_9A2A0EB5: 0x9a2a0eb5
+          ScePdAudio_BCB5CA88: 0xbcb5ca88
+          ScePdAudio_CEDAF82B: 0xcedaf82b
+          ScePdAudio_E8F72377: 0xe8f72377
+          ScePdAudio_EE7A5A3A: 0xee7a5a3a
+          ScePdAudio_F802726E: 0xf802726e
+          ScePdAudio_FFF8A76A: 0xfff8a76a
+      ScePdSdif:
+        nid: 0x87f96899
+        functions:
+          ScePdSdif_04433803: 0x04433803
+          ScePdSdif_04589B93: 0x04589b93
+          ScePdSdif_0914C338: 0x0914c338
+          ScePdSdif_09894FB6: 0x09894fb6
+          ScePdSdif_0E8AF752: 0x0e8af752
+          ScePdSdif_10DABA22: 0x10daba22
+          ScePdSdif_156D35E1: 0x156d35e1
+          ScePdSdif_15D39D8C: 0x15d39d8c
+          ScePdSdif_1E050AB0: 0x1e050ab0
+          ScePdSdif_20F1A55A: 0x20f1a55a
+          ScePdSdif_2F3B53F5: 0x2f3b53f5
+          ScePdSdif_315477BC: 0x315477bc
+          ScePdSdif_3171D492: 0x3171d492
+          ScePdSdif_385D5E19: 0x385d5e19
+          ScePdSdif_47DBC4A1: 0x47dbc4a1
+          ScePdSdif_52369B35: 0x52369b35
+          ScePdSdif_56C48847: 0x56c48847
+          ScePdSdif_58D94D9F: 0x58d94d9f
+          ScePdSdif_73769427: 0x73769427
+          ScePdSdif_73C95E51: 0x73c95e51
+          ScePdSdif_79C206B3: 0x79c206b3
+          ScePdSdif_A235F4C9: 0xa235f4c9
+          ScePdSdif_AA236063: 0xaa236063
+          ScePdSdif_AA6D5C81: 0xaa6d5c81
+          ScePdSdif_AFC6971F: 0xafc6971f
+          ScePdSdif_B3FBAD27: 0xb3fbad27
+          ScePdSdif_BE4642EF: 0xbe4642ef
+          ScePdSdif_BF7776ED: 0xbf7776ed
+          ScePdSdif_C0E91D61: 0xc0e91d61
+          ScePdSdif_CB487893: 0xcb487893
+          ScePdSdif_D97F609F: 0xd97f609f
+          ScePdSdif_DA2CDB09: 0xda2cdb09
+          ScePdSdif_DE3EC647: 0xde3ec647
+          ScePdSdif_E025713D: 0xe025713d
+          ScePdSdif_E570AE3B: 0xe570ae3b
+          ScePdSdif_E6442E37: 0xe6442e37
+          ScePdSdif_F20B3BBE: 0xf20b3bbe
+          ScePdSdif_FBD8922F: 0xfbd8922f
+      ScePdCtrl:
+        nid: 0xc05a1ea5
+        functions:
+          ScePdCtrl_06F2E393: 0x06f2e393
+          ScePdCtrl_24951A17: 0x24951a17
+          ScePdCtrl_29483FED: 0x29483fed
+          ScePdCtrl_30ACF1F3: 0x30acf1f3
+          ScePdCtrl_31E63B75: 0x31e63b75
+          ScePdCtrl_6ABEDAF6: 0x6abedaf6
+          ScePdCtrl_CF104E1E: 0xcf104e1e
+          ScePdCtrl_D088EF39: 0xd088ef39
+      ScePdHdmi:
+        nid: 0x424ea344
+        functions:
+          ScePdHdmi_4E59C99B: 0x4e59c99b
+          ScePdHdmi_88EAB9B2: 0x88eab9b2
+          ScePdHdmi_BFF0BA43: 0xbff0ba43
+          ScePdHdmi_C09E075B: 0xc09e075b
+          ScePdHdmi_CB3A360C: 0xcb3a360c
+      ScePdLed:
+        nid: 0xc760f966
+        functions:
+          ScePdLed_87530BF0: 0x87530bf0
+          ScePdLed_8C4ECB19: 0x8c4ecb19
+          ScePdLed_998D0253: 0x998d0253
+          ScePdLed_AB33FFDA: 0xab33ffda
+          ScePdLed_F29A00AC: 0xf29a00ac
+      ScePdPower:
+        nid: 0x768f7ead
+        functions:
+          ScePdPower_0625F8F0: 0x0625f8f0
+          ScePdPower_0C1BD4E1: 0x0c1bd4e1
+          ScePdPower_24BBB3C9: 0x24bbb3c9
+          ScePdPower_24E5F003: 0x24e5f003
+          ScePdPower_2CB4D509: 0x2cb4d509
+          ScePdPower_305AD34A: 0x305ad34a
+          ScePdPower_39C43C0A: 0x39c43c0a
+          ScePdPower_4F97DD38: 0x4f97dd38
+          ScePdPower_501769CC: 0x501769cc
+          ScePdPower_52B82A79: 0x52b82a79
+          ScePdPower_565ADDDE: 0x565addde
+          ScePdPower_5BDB1D66: 0x5bdb1d66
+          ScePdPower_6F214E15: 0x6f214e15
+          ScePdPower_6F412384: 0x6f412384
+          ScePdPower_72A6E756: 0x72a6e756
+          ScePdPower_76C8C9A4: 0x76c8c9a4
+          ScePdPower_7AA95DE9: 0x7aa95de9
+          ScePdPower_7D02157D: 0x7d02157d
+          ScePdPower_8152065A: 0x8152065a
+          ScePdPower_89B2EBBD: 0x89b2ebbd
+          ScePdPower_93B5B750: 0x93b5b750
+          ScePdPower_99FC1CAE: 0x99fc1cae
+          ScePdPower_A920A2DF: 0xa920a2df
+          ScePdPower_B0C1B6B8: 0xb0c1b6b8
+          ScePdPower_D30F0D03: 0xd30f0d03
+          ScePdPower_D35E7D68: 0xd35e7d68
+          ScePdPower_D7A704BE: 0xd7a704be
+          ScePdPower_DFB6D39A: 0xdfb6d39a
+          ScePdPower_E0ECB6EE: 0xe0ecb6ee
+          ScePdPower_EE949C3B: 0xee949c3b
+          ScePdPower_F89704F2: 0xf89704f2
+          ScePdPower_FB528D55: 0xfb528d55
+          ScePdPower_FC7CCA6C: 0xfc7cca6c
+          ScePdPower_FD3CD024: 0xfd3cd024
+      ScePdDisplay:
+        nid: 0x0d68ff03
+        functions:
+          ScePdDisplay_0997E86F: 0x0997e86f
+          ScePdDisplay_65E63975: 0x65e63975
+          ScePdDisplay_7237387A: 0x7237387a
+          ScePdDisplay_8B923A64: 0x8b923a64
+          ScePdDisplay_A5C68C22: 0xa5c68c22
+          ScePdDisplay_F39ECC63: 0xf39ecc63
+      ScePdUart:
+        nid: 0xafb93bd4
+        functions:
+          ScePdUart_2723FC97: 0x2723fc97
+          ScePdUart_41B1EB51: 0x41b1eb51
+          ScePdUart_641C378B: 0x641c378b
+          ScePdUart_7041E9BB: 0x7041e9bb
+          ScePdUart_7314701F: 0x7314701f
+          ScePdUart_7DD853FC: 0x7dd853fc
+          ScePdUart_8ACB80C1: 0x8acb80c1
+          ScePdUart_8F9978AC: 0x8f9978ac
+          ScePdUart_96172F5C: 0x96172f5c
+      ScePdIdStorage:
+        nid: 0x50aa8bdb
+        functions:
+          ScePdIdStorage_270040AE: 0x270040ae
+          ScePdIdStorage_531576DA: 0x531576da
+          ScePdIdStorage_B32D1392: 0xb32d1392
+          ScePdIdStorage_B5DE290E: 0xb5de290e
+      ScePdMotion:
+        nid: 0x6d5d07f9
+        functions:
+          ScePdMotion_0706EFB8: 0x0706efb8
+          ScePdMotion_07428CCA: 0x07428cca
+          ScePdMotion_22BB26CF: 0x22bb26cf
+          ScePdMotion_54AA5646: 0x54aa5646
+          ScePdMotion_5713C38C: 0x5713c38c
+          ScePdMotion_58262F26: 0x58262f26
+          ScePdMotion_79AF291A: 0x79af291a
+          ScePdMotion_7C5E2C88: 0x7c5e2c88
+          ScePdMotion_825277DA: 0x825277da
+          ScePdMotion_9C621FB5: 0x9c621fb5
+          ScePdMotion_9E21C92A: 0x9e21c92a
+          ScePdMotion_B1BE2227: 0xb1be2227
+          ScePdMotion_C9626B1B: 0xc9626b1b
+          ScePdMotion_D4875687: 0xd4875687
+          ScePdMotion_DBEEDAB5: 0xdbeedab5
+          ScePdMotion_EC2F13FE: 0xec2f13fe
+      ScePdSyscon:
+        nid: 0xbcc1c351
+        functions:
+          ScePdSyscon_10EA7661: 0x10ea7661
+          ScePdSyscon_162C2D85: 0x162c2d85
+          ScePdSyscon_1F57B2A1: 0x1f57b2a1
+          ScePdSyscon_3469FB35: 0x3469fb35
+          ScePdSyscon_38961951: 0x38961951
+          ScePdSyscon_3D0C4FCA: 0x3d0c4fca
+          ScePdSyscon_44FD71DB: 0x44fd71db
+          ScePdSyscon_513592F8: 0x513592f8
+          ScePdSyscon_79BC7B7A: 0x79bc7b7a
+          ScePdSyscon_7D2BE0FA: 0x7d2be0fa
+          ScePdSyscon_7E6E369F: 0x7e6e369f
+          ScePdSyscon_929AA97B: 0x929aa97b
+          ScePdSyscon_96F943D0: 0x96f943d0
+          ScePdSyscon_A71C4DCC: 0xa71c4dcc
+          ScePdSyscon_C3835745: 0xc3835745
+          ScePdSyscon_D0D1B3AE: 0xd0d1b3ae
+      ScePdEther:
+        nid: 0x3d0702f9
+        functions:
+          ScePdEther_1C0A3D42: 0x1c0a3d42
+          ScePdEther_78E3FC70: 0x78e3fc70
+          ScePdEther_95F6338D: 0x95f6338d
+          ScePdEther_BBB6E7B7: 0xbbb6e7b7
+          ScePdEther_FE1CD724: 0xfe1cd724
+      SceUsbDevSerial:
+        nid: 0x125c67c7
+        functions:
+          SceUsbDevSerial_4437FF2D: 0x4437ff2d
+          SceUsbDevSerial_57FBB08C: 0x57fbb08c
+          SceUsbDevSerial_6F2B3960: 0x6f2b3960
+          SceUsbDevSerial_918D359E: 0x918d359e
+          SceUsbDevSerial_9F497D4E: 0x9f497d4e
+          SceUsbDevSerial_C0FDECAF: 0xc0fdecaf
+          SceUsbDevSerial_DAE5C362: 0xdae5c362
+          SceUsbDevSerial_F0C3F3D4: 0xf0c3f3d4
+      SceBt:
+        nid: 0x9785db68
+        functions:
+          sceBtStartDisconnect: 0x18286fff
+          sceBtReadEvent: 0x26bac23d
+          sceBtSetInquiryResultForTest: 0x2badf3a9
+          sceBtSetStatusForTest: 0x32da3573
+          sceBtGetStatusForTest: 0x48a27f7e
+          sceBtUnregisterCallback: 0x605ef71f
+          sceBtSetInquiryScan: 0x78855913
+          sceBtGetDeviceName: 0x80977a26
+          sceBtSetConfiguration: 0x9b1f2964
+          sceBtGetConfiguration: 0x9d619f35
+          sceBtRegisterCallback: 0xa23fb154
+          sceBtReplyPinCode: 0xa4fd7f9a
+          sceBtStartInquiry: 0xa5cddb17
+          sceBtDeleteRegisteredInfo: 0xacc959a0
+          sceBtGetRegisteredInfo: 0xb6c9a094
+          sceBtReplyUserConfirmation: 0xcaabaac8
+          sceBtGetConnectingInfo: 0xd9b65caa
+          sceBtStopInquiry: 0xf1c4d466
+          sceBtStartConnect: 0xff3c57eb
+      SceWlan:
+        nid: 0x22821ea3
+        functions:
+          sceWlanGetConfiguration: 0x70af9bd6
+          sceWlanSetConfiguration: 0xdbe8aef2
+      SceVshBridge:
+        nid: 0x35c5acd4
+        functions:
+          _vshLedSetMode: 0x04f5fc78
+          vshSysconEndConfigstorageTransaction: 0x05dfcaee
+          vshHdmiEnableCec: 0x0fd12633
+          _vshSblAimgrGetPscode: 0x1af2cfc9
+          vshMemoryCardGetCardInsertState: 0x1ed13ad6
+          _vshSysconGetHardwareInfo: 0x21000193
+          vshSblAimgrIsCEX: 0x27216a82
+          vshSysconCommitConfigstorageTransaction: 0x2931a602
+          vshSblPmMgrSetSdModeOff: 0x2e7a3af7
+          vshIdStorageFlush: 0x32691ea3
+          vshSysconIsMCEmuCapable: 0x32d0951d
+          vshIoUmount: 0x35bc26ac
+          _vshIoMount: 0x3c522c35
+          _vshSysconGetManualChargeMode: 0x3ccfaef4
+          vshSysconLogStart: 0x4404595b
+          _vshSysconGetManufacturesStatus: 0x484de68a
+          vshIdStorageDeleteLeaf: 0x51855867
+          vshIdStorageLookup: 0x58ba5a8d
+          _vshSblAimgrGetPscode2: 0x71b2ade6
+          vshSysconGetLogInfo: 0x723fdfd9
+          vshSysconLoadConfigstorageScript: 0x7623662f
+          _vshSysconGetUsbDetStatus: 0x863ad3c2
+          vshIdStorageCreateLeaf: 0x8e0e0c7d
+          vshIdStorageUpdate: 0x9693d645
+          vshSysconBeginConfigstorageTransaction: 0x972b68a2
+          _vshSblSsGetNvsData: 0x9dfa6d33
+          vshPowerRequestHibernate: 0xafdaa0d2
+          _vshSblAimgrGetVisibleId: 0xb693da6e
+          _vshSblSsSetNvsData: 0xc176d19f
+          _vshRtcSetCurrentTick: 0xc4ddac72
+          vshRemovableMemoryGetCardInsertState: 0xc63787b6
+          vshSysconLogStartWaiting: 0xcb53b13c
+          vshHdmiCecCmdForcedPollingMsg: 0xd53e02c5
+          _vshSysconGetHardwareInfo2: 0xd7a3d69c
+          vshIdStorageReadLeaf: 0xdbd1d01c
+          vshSysconVerifyConfigstorageScript: 0xe1e2bad0
+          vshIdStorageWriteLeaf: 0xe5083db6
+          _vshSblAimgrGetConsoleId: 0xf183726e
+          vshSysconEnableHibernateIO: 0xf2cf8bd3
+          vshSysconGetBatteryCalibData: 0xf4f2f841
+      SceUsbServ:
+        nid: 0xda3c0ef0
+        functions:
+          sceUsbServAccessoryDeactivate: 0x154246a9
+          sceUsbServAccessoryActivate: 0xb33aa2eb
+      SceUsbdForUser:
+        nid: 0xc3aeab67
+        functions:
+          sceUsbdReceiveEvent: 0x16fee05d
+          sceUsbdRegisterCompositeLdd: 0x2a7c0263
+          sceUsbdGetDeviceList: 0x2de0239e
+          sceUsbdUnregisterLdd: 0x473692cc
+          sceUsbdOpenDefaultPipe: 0x4a26ddcc
+          sceUsbdEnd: 0x5736a150
+          sceUsbdIsochTransferData: 0x594d82fd
+          sceUsbdRegisterLdd: 0x6ad28166
+          sceUsbdGetDeviceSpeed: 0x6c5aacd0
+          sceUsbdTransferData: 0x716048c1
+          sceUsbdInit: 0x77d58b31
+          sceUsbdGetIsochTransferStatus: 0xa0a2c826
+          sceUsbdClosePipe: 0xaa3af5d5
+          sceUsbdGetDescriptor: 0xae671f22
+          sceUsbdGetDescriptorSize: 0xb357ac81
+          sceUsbdAttachCompositeLdd: 0xca8f2f59
+          sceUsbdGetTransferStatus: 0xcdf5b6e0
+          sceUsbdAttach: 0xeaceae86
+          sceUsbdOpenPipe: 0xf94521a6
+      SceUdcd:
+        nid: 0xa84bde8a
+        functions:
+          SceUdcd_FCD876FB: 0xfcd876fb
+      SceBbmc:
+        nid: 0xeb0b15b7
+        functions:
+          sceBbmcSetupGetValueDone: 0x3776d173
+          sceBbmcUsbExtIfWrite: 0x4034e750
+          sceBbmcUsbExtIfStart: 0x4acc9a83
+          sceBbmcResumeSubscriberCallback: 0x53d836e6
+          sceBbmcClearEvent: 0x8a586895
+          sceBbmcUsbExtIfRead: 0x91ee6fab
+          sceBbmcGetIdStorageFrom3GModule: 0x924fd942
+          sceBbmcGetFailureInfo: 0x9831c17b
+          sceBbmcGetDriverInfo: 0xb888b51c
+          sceBbmcSetLPMMode: 0xbca35fc0
+          sceBbmcSetupGetValueStart: 0xc946287d
+          sceBbmcUnsubscribeFeature: 0xd4c16c0a
+          sceBbmcSubscribeFeatureId: 0xe13ace9a
+          sceBbmcTurnOff: 0xee731598
+          sceBbmcTurnOn: 0xf1b7b34c
+          sceBbmcUsbExtIfStop: 0xf82f293a
+      SceGps:
+        nid: 0x0b6f33fe
+        functions:
+          _sceGpsResumeCallback: 0x0a4882b3
+          _sceGpsIsDevice: 0x0ee1bc7b
+          _sceGpsStart: 0x2914f243
+          _sceGpsSelectDevice: 0x2d4d8788
+          _sceGpsOpen: 0x6eac2c6d
+          _sceGpsClose: 0x73ee0ed1
+          _sceGpsGetDeviceInfo: 0x7f1dfadb
+          _sceGpsGetData: 0x9baf9579
+          _sceGpsIoctl: 0xb11e674d
+          _sceGpsGetState: 0xb8001499
+          _sceGpsStop: 0xe1abb52d
+      SceMotionDev:
+        nid: 0x1f766ac7
+        functions:
+          sceMotionDevMagnSamplingStart: 0x16dd5913
+          sceMotionDevGetDeviceInfo: 0x1f1efefb
+          sceMotionDevSetSamplingMode: 0x3eaa8a4f
+          sceMotionDevSamplingStart: 0x47948d9c
+          sceMotionDevSamplingStop: 0x56c1551e
+          sceMotionDevRead: 0xc0095f0f
+          sceMotionDevGetEvaInfo: 0xe6955280
+          sceMotionDevIsReady: 0xe8a3e48e
+      SceMotion:
+        nid: 0xdc571b3f
+        functions:
+          sceMotionReset: 0x0fd2cda2
+          sceMotionGetDeadband: 0x112e0eae
+          sceMotionMagnetometerOn: 0x122a79f8
+          sceMotionStartSampling: 0x28034ac9
+          sceMotionSetDeadband: 0x917ea390
+          sceMotionSetGyroBiasCorrection: 0xa4a7e6e2
+          sceMotionSetTiltCorrection: 0xaf09fcdb
+          sceMotionStopSampling: 0xaf32cb1d
+          sceMotionGetState: 0xbdb32767
+          sceMotionGetTiltCorrection: 0xc1652201
+          sceMotionGetGyroBiasCorrection: 0xe8a28da5
+      SceCtrl:
+        nid: 0xd197e3c7
+        functions:
+          sceCtrlPeekBufferNegative: 0x104ed1a7
+          sceCtrlReadBufferNegative: 0x15f96fb0
+          sceCtrlReadBufferPositive: 0x67e7ab83
+          sceCtrlSetSamplingMode: 0xa497b150
+          sceCtrlPeekBufferPositive: 0xa9c3ced6
+          sceCtrlGetSamplingMode: 0xec752aaf
+      SceCamera:
+        nid: 0xda91b3ed
+        functions:
+          sceCameraSetExposureCeiling: 0x04f34bee
+          sceCameraGetAutoControlHold: 0x06a21bbb
+          sceCameraGetZoom: 0x06d3816c
+          sceCameraSetContrast: 0x06fb2900
+          sceCameraSetReverse: 0x1175f477
+          sceCameraGetNightmode: 0x12b6ff26
+          sceCameraStop: 0x1dd9c9ce
+          sceCameraGetGain: 0x2c36d6f3
+          sceCameraGetSharpnessOff: 0x34ccaf85
+          sceCameraSetAutoControlHold: 0x3a0dabbd
+          sceCameraSetISO: 0x3cf630a1
+          sceCameraSetNightmode: 0x3f26233e
+          sceCameraGetReverse: 0x44f6043f
+          sceCameraSetSharpnessOff: 0x4b5405c8
+          sceCameraSetWhiteBalance: 0x4d4514ac
+          sceCameraGetISO: 0x4ebd5c68
+          sceCameraGetExposureCeiling: 0x5fa5b1bb
+          sceCameraGetSaturation: 0x624f7653
+          sceCameraSetEV: 0x62aff0b8
+          sceCameraSetImageQuality: 0x75c4300b
+          sceCameraRead: 0x79b5c2de
+          sceCameraGetEffect: 0x7e8ef3b2
+          sceCameraGetBrightness: 0x85d5951d
+          sceCameraGetEV: 0x8b5e6147
+          sceCameraGetBacklight: 0x8dd1292b
+          sceCameraGetContrast: 0x8fbe84be
+          sceCameraSetBrightness: 0x98d71588
+          SceCamera_99B5FB62: 0x99b5fb62
+          sceCameraGetAntiFlicker: 0x9fdacb99
+          sceCameraOpen: 0xa462f801
+          sceCameraStart: 0xa8feae35
+          sceCameraSetBacklight: 0xae071044
+          sceCameraClose: 0xcd6e1cfc
+          sceCameraGetWhiteBalance: 0xdbffa1da
+          sceCameraGetImageQuality: 0xe2ac7bce
+          sceCameraSetAntiFlicker: 0xe312958a
+          sceCameraSetGain: 0xe65cfe86
+          sceCameraSetEffect: 0xe9d2cfb1
+          sceCameraSetZoom: 0xf7464216
+          sceCameraSetNoiseReduction: 0xf9b79556
+          sceCameraSetSaturation: 0xf9f7ca3d
+          sceCameraGetNoiseReduction: 0xfeb99acc
+      SceTouch:
+        nid: 0x3e4f4a81
+        functions:
+          sceTouchGetPanelInfo: 0x10a2ca25
+          sceTouchRead: 0x169a1d58
+          sceTouchSetSamplingState: 0x1b9c5d14
+          sceTouchGetSamplingState: 0x26531526
+          sceTouchDisableTouchForce: 0x41194411
+          sceTouchEnableTouchForce: 0xb18370c2
+          sceTouchGetDeviceInfo: 0xd7889b91
+          sceTouchPeek: 0xff082df0
+      SceLibKernel:
+        nid: 0xcae9ace6
+        functions:
+          sceIoDevctl: 0x04b30cb2
+          sceKernelWaitSema: 0x0c7b834b
+          sceKernelGetThreadId: 0x0fb972f9
+          sceKernelCreateSema: 0x1bd67366
+          sceKernelLockMutex: 0x1d8d7945
+          sceKernelPollEventFlag: 0x1fbb0fe1
+          sceKernelDeleteLwMutex: 0x244e76d2
+          sceKernelGetOpenPsId: 0x261e2c34
+          sceIoChstat: 0x29482f7f
+          sceKernelLoadStartModule: 0x2dcc4afa
+          sceClibMemcpy: 0x2e3b02a1
+          sceClibStrtoll: 0x2e581b88
+          __stack_chk_fail: 0x37691bf8
+          sceClibMspaceCreate: 0x3b9e301a
+          __sce_aeabi_idiv0: 0x4373b548
+          sceKernelLockLwMutex: 0x46e7be7b
+          sceKernelCreateLwCond: 0x48c7eae6
+          sceKernelGetProcessTime: 0x4c4672bf
+          sceIoPread: 0x52315ad7
+          sceClibStrchr: 0x614076b7
+          sceClibMemset: 0x632980d7
+          sceClibStrncmp: 0x660d1f6d
+          sceIoOpen: 0x6c60ac61
+          sceClibStrrchr: 0x6e728aae
+          sceKernelDeleteLwCond: 0x721f6cb3
+          sceClibMemmove: 0x736753c8
+          sceKernelWaitEventFlag: 0x83c0e2af
+          sceKernelCreateEventFlag: 0x8516d040
+          sceClibMspaceMalloc: 0x86ef7680
+          sceKernelGetSystemTime: 0x8af15b5f
+          sceClibSnprintf: 0x8cba03d5
+          sceKernelUnlockLwMutex: 0x91fa6614
+          sceIoMkdir: 0x9670d39f
+          sceIoSync: 0x98aced6d
+          sceIoLseek: 0x99ba173e
+          sceClibMspaceFree: 0x9c56b4d1
+          sceClibMemcmp: 0x9cc2bfdf
+          sceClibStrncat: 0xa37e6383
+          sceClibStrnlen: 0xac595e68
+          sceClibMspaceDestroy: 0xae1a21ec
+          sceKernelGetProcessTimeWide: 0xb110c123
+          sceKernelGetTLSAddr: 0xb295eb61
+          sceIoGetstat: 0xbca5b623
+          sceClibStrncpy: 0xc458d60a
+          sceKernelWaitThreadEndCB: 0xc54941ed
+          sceKernelCreateThread: 0xc5c11ee7
+          sceClibMspaceIsHeapEmpty: 0xd1d59701
+          sceClibLookCtypeTable: 0xd8ebbb7e
+          sceKernelCreateLwMutex: 0xda6ec8ef
+          sceKernelWaitThreadEnd: 0xddb395a9
+          sceKernelWaitLwCond: 0xe1878282
+          sceIoRemove: 0xe20ed0f3
+          sceKernelSignalLwCondAll: 0xe5241a0c
+          sceKernelWaitEventFlagCB: 0xe737b1df
+          sceKernelGetProcessTimeLow: 0xe9f973b1
+          sceKernelCreateMutex: 0xed53334a
+          sceKernelStartThread: 0xf08de149
+          sceClibPrintf: 0xfa26bc62
+          sceClibVsnprintf: 0xfa6be467
+          __sce_aeabi_ldiv0: 0xfb235848
+        variables:
+          __stack_chk_guard: 0x93b8aa67
+      SceIofilemgr:
+        nid: 0xf2ff276e
+        functions:
+          sceIoWrite: 0x34efd876
+          sceIoClose: 0xc70b8886
+          sceIoRead: 0xfdb32293
+      SceProcessmgr:
+        nid: 0x2dd91812
+        functions:
+          sceKernelPowerTick: 0x2252890c
+          sceKernelPowerUnlock: 0x466c0cbd
+          sceKernelPowerLock: 0x7aa73378
+      SceSysmem:
+        nid: 0x37fe725a
+        functions:
+          sceKernelFreeMemBlock: 0xa91e15ee
+          sceKernelGetMemBlockBase: 0xb8ef5818
+          sceKernelAllocMemBlock: 0xb9d5ebde
+      SceThreadmgr:
+        nid: 0x859a24b1
+        functions:
+          sceKernelUnlockMutex: 0x1a372ec8
+          sceKernelDeleteThread: 0x1bbde3d9
+          sceKernelExitDeleteThread: 0x1d17decf
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelClearEventFlag: 0x4cb87ca7
+          sceKernelDeleteEventFlag: 0x5840162c
+          sceKernelTryLockMutex: 0x72fc1f54
+          sceKernelDelayThreadCB: 0x9c0180e1
+          sceKernelGetProcessId: 0x9dcb4b7a
+          sceKernelNotifyCallback: 0xa4683592
+          sceKernelCreateCallback: 0xb19cf7e9
+          sceKernelChangeThreadPriority2: 0xc5ffca61
+          sceKernelDeleteMutex: 0xcb78710d
+          sceKernelDeleteCallback: 0xd469676b
+          sceKernelDeleteSema: 0xdb32948a
+          sceKernelCheckCallback: 0xe53e41f6
+          sceKernelSignalSema: 0xe6b761d1
+          sceKernelSetEventFlag: 0xec94dff7
+      SceThreadmgrCoredumpTime:
+        nid: 0x5e8d0e22
+        functions:
+          sceKernelExitThread: 0x0c8a38e1
+      SceAudio:
+        nid: 0x438bb957
+        functions:
+          sceAudioOutOutput: 0x02db3f5f
+          sceAudioOutOpenPort: 0x5bc341e4
+          sceAudioOutSetVolume: 0x64167f11
+          sceAudioOutReleasePort: 0x69e2e6b5
+          sceAudioOutGetRestSample: 0x9a5370c4
+      SceAudiodecUser:
+        nid: 0x2aa62046
+        functions:
+          sceAudiodecInitLibrary: 0x445c2cef
+          sceAudiodecTermLibrary: 0x45719b9d
+          sceAudiodecCreateDecoder: 0x4dfd3aaa
+          sceAudiodecGetInternalError: 0x883b0cf5
+          sceAudiodecDecode: 0xccdaba04
+          sceAudiodecDeleteDecoder: 0xe7a24e16
+      SceAudioIn:
+        nid: 0xf8dc61a3
+        functions:
+          sceAudioInReleasePort: 0x3a61b8c4
+          sceAudioInInput: 0x638add2d
+          sceAudioInOpenPortForDiag: 0xc6962e84
+      SceGxm:
+        nid: 0xf76b66bd
+        functions:
+          sceGxmMapFragmentUsseMemory: 0x008402c6
+          sceGxmShaderPatcherCreate: 0x05032658
+          sceGxmProgramGetParameter: 0x06ff9151
+          sceGxmFinish: 0x0733d8ae
+          sceGxmUnmapVertexUsseMemory: 0x099134f5
+          sceGxmDestroyRenderTarget: 0x0b94c50a
+          sceGxmTextureInitCube: 0x11dc8dc9
+          sceGxmTextureSetVAddrMode: 0x126cdaa3
+          sceGxmSetFrontDepthFunc: 0x14bd831f
+          sceGxmProgramParameterGetCategory: 0x1997dc17
+          sceGxmTextureSetMipFilter: 0x1ca9fe0b
+          sceGxmCreateRenderTarget: 0x207af96b
+          sceGxmProgramFindParameterByName: 0x277794c4
+          sceGxmSetFragmentTexture: 0x29c34df5
+          sceGxmShaderPatcherRegisterProgram: 0x2b528462
+          sceGxmSetVertexProgram: 0x31ff8abd
+          sceGxmPadHeartbeat: 0x3d25fce9
+          sceGxmTextureSetMinFilter: 0x416764e3
+          sceGxmTextureSetUAddrMode: 0x4281763e
+          sceGxmTextureInitLinear: 0x4811aecb
+          sceGxmRenderTargetGetDriverMemBlock: 0x49553737
+          sceGxmShaderPatcherCreateFragmentProgram: 0x4ed2e49d
+          sceGxmProgramParameterGetResourceIndex: 0x5c79d59a
+          sceGxmTextureInitSwizzledArbitrary: 0x5dbfba2c
+          sceGxmSetUniformDataF: 0x65dd0c84
+          sceGxmSyncObjectCreate: 0x6a6013e1
+          sceGxmReserveFragmentDefaultUniformBuffer: 0x7b1fabb6
+          sceGxmUnmapFragmentUsseMemory: 0x80ccedbb
+          sceGxmUnmapMemory: 0x828c68e8
+          sceGxmBeginScene: 0x8734ff4e
+          sceGxmSyncObjectDestroy: 0x889ae88c
+          sceGxmSetVertexStream: 0x895df2e9
+          sceGxmReserveVertexDefaultUniformBuffer: 0x97118913
+          sceGxmSetVertexTexture: 0x9eb4380f
+          sceGxmShaderPatcherGetProgramFromId: 0xa949a803
+          sceGxmShaderPatcherReleaseVertexProgram: 0xac1ff2da
+          sceGxmSetFragmentProgram: 0xad2f48d9
+          sceGxmInitialize: 0xb0f1e4ec
+          sceGxmGetRenderTargetMemSize: 0xb291c959
+          sceGxmTerminate: 0xb627de66
+          sceGxmShaderPatcherCreateVertexProgram: 0xb7bba6d5
+          sceGxmDisplayQueueFinish: 0xb98c5b0d
+          sceGxmDraw: 0xbc059afc
+          sceGxmVertexProgramGetProgram: 0xbc52320e
+          sceGxmShaderPatcherReleaseFragmentProgram: 0xbe2743d1
+          sceGxmMapMemory: 0xc61e34fc
+          sceGxmDepthStencilSurfaceInit: 0xca9d41d1
+          sceGxmTextureInitSwizzled: 0xd572d547
+          sceGxmProgramGetParameterCount: 0xd5d5fccd
+          sceGxmTextureSetPalette: 0xdd6aabfa
+          sceGxmTextureInitCubeArbitrary: 0xe3df5e3b
+          sceGxmCreateContext: 0xe84ce5b4
+          sceGxmTextureGetFormat: 0xe868d2b3
+          sceGxmShaderPatcherDestroy: 0xeaa5b100
+          sceGxmDisplayQueueAddEntry: 0xec5c26b5
+          sceGxmColorSurfaceInit: 0xed0f6e25
+          sceGxmDestroyContext: 0xeddc5fb2
+          sceGxmShaderPatcherUnregisterProgram: 0xf103af8a
+          sceGxmSetFrontDepthWriteEnable: 0xf32cbf34
+          sceGxmMapVertexUsseMemory: 0xfa437510
+          sceGxmTextureSetMagFilter: 0xfa695fd7
+          sceGxmSetFrontPolygonMode: 0xfd93209d
+          sceGxmEndScene: 0xfe300e2f
+      SceDisplayUser:
+        nid: 0x4faacd11
+        functions:
+          sceDisplayGetFrameBuf: 0x42ae6bbc
+          sceDisplaySetFrameBuf: 0x7a410b64
+      SceDisplay:
+        nid: 0x5ed8f994
+        functions:
+          sceDisplayWaitVblankStart: 0x5795e898
+          sceDisplayWaitVblankStartCB: 0x78b41b92
+          sceDisplayWaitSetFrameBuf: 0x9423560c
+      SceLibm:
+        nid: 0xcdae3c7d
+        functions:
+          acosf: 0x27eab8c1
+          _Sinx: 0x603caa93
+          _FSinx: 0x93fc85ed
+          sqrtf: 0xba3f6937
+          atan2: 0xc9be3f05
+          sqrt: 0xda227fcc
+      SceLibstdcxx:
+        nid: 0xf7629240
+        functions:
+          _ZSt14_Xlength_errorPKc: 0x2f6a7265
+          _ZdlPv: 0x72293931
+          _ZdaPv: 0x91b0dc47
+          _Znaj: 0xe7fb2bf4
+          _Znwj: 0xf99ed5ac
+        variables:
+          _ZTVN10__cxxabiv120__si_class_type_infoE: 0x6bc74629
+          _ZTVN10__cxxabiv121__vmi_class_type_infoE: 0x7321e731
+          _ZTVN10__cxxabiv117__class_type_infoE: 0xf79ae8e1
+      SceSblQafMgr:
+        nid: 0x756b7e89
+        functions:
+          sceSblQafMgrIsAllowNonQAPup: 0xb5621615
+      SceSblUtMgr:
+        nid: 0x000df81a
+        functions:
+          sceSblUtMgrUpdateUtoken: 0xbde74645
+          sceSblUtMgrReadUtoken: 0xd2836e0d
+      SceVideoencUser:
+        nid: 0x0baa6def
+        functions:
+          sceAvcencSetAvailablePreset: 0x2238693e
+          sceAvcencEncode: 0x4b171bea
+          sceAvcencEncodeStop: 0x4be87709
+          sceVideoencQueryMemSize: 0x7772157d
+          sceAvcencCreateEncoder: 0x7f5728cc
+          sceVideoencTermLibrary: 0x7fe7eda3
+          sceVideoencInitLibraryWithUnmapMem: 0x8f970948
+          sceAvcencCsc: 0xac758ff7
+          sceAvcencQueryEncoderMemSize: 0xaf317203
+          sceAvcencGetNalUnit: 0xc5609479
+          sceAvcencDeleteEncoder: 0xec08a60c
+      SceVideodecUser:
+        nid: 0x163c3727
+        functions:
+          sceM4vdecDeleteDecoder: 0x0eb2e4e7
+          sceVideodecInitLibraryInternal: 0x0fd286e0
+          sceVideodecTermLibrary: 0x3a5f4924
+          sceM4vdecCreateDecoderInternal: 0x4d4ca34e
+          sceM4vdecDecode: 0x624664db
+          sceAvcdecQueryDecoderMemSizeInternal: 0x7bc8dfea
+          sceAvcdecCreateDecoderInternal: 0x808fecbd
+          sceM4vdecQueryDecoderMemSizeInternal: 0x84dc8101
+          sceM4vdecDecodeStop: 0x87cfd23b
+          sceAvcdecDeleteDecoder: 0x8a0e359e
+          sceAvcdecDecodeStop: 0x9648d853
+          sceAvcdecDecode: 0xd6190a06
+      SceCodecEngineUser:
+        nid: 0x469ab062
+        functions:
+          sceCodecEngineAllocMemoryFromUnmapMemBlock: 0x1a3a53e5
+          sceCodecEngineFreeMemoryFromUnmapMemBlock: 0x6a31831d
+          sceCodecEngineCloseUnmapMemBlock: 0x95ea3b3e
+          sceCodecEngineOpenUnmapMemBlock: 0xf0b4c892
+      SceLibc:
+        nid: 0xbe43bb07
+        functions:
+          strtol: 0x181827ed
+          strcmp: 0x1b58fa3b
+          abort: 0x20fe0fff
+          memchr: 0x2f3e5b16
+          __cxa_atexit: 0x33b83b70
+          _sceLdTlsRegisterModuleInfo: 0x54f87eac
+          puts: 0x59c3e171
+          fflush: 0x5aad2996
+          free: 0x5b9bb802
+          memset: 0x6dc1f0d8
+          memcpy: 0x7205bfdb
+          sprintf: 0x7449b359
+          memcmp: 0x7747f6d7
+          malloc: 0x775a0cb2
+          putchar: 0x7cdac89c
+          exit: 0x826bbbaf
+          strlen: 0x8aecc873
+          fwrite: 0x8bcdcc4e
+          printf: 0x9a004680
+          strncpy: 0x9f87712d
+          snprintf: 0xa1bff606
+          memalign: 0xa9363e6b
+          memmove: 0xaf5c218d
+          __at_quick_exit: 0xba2ef93e
+          __cxa_set_dso_handle_main: 0xbfe02b3a
+          rand: 0xc0883865
+          fputs: 0xc8ff13e5
+          strncmp: 0xe4299dcb
+          _Assert: 0xe4531f85
+          _Stoul: 0xe71c5cde
+          strtok_r: 0xeb31926d
+          sscanf: 0xec585241
+          strncat: 0xfba69bc2
+          vsnprintf: 0xfe83f2e4
+        variables:
+          _Stderr: 0xddf9bb09
