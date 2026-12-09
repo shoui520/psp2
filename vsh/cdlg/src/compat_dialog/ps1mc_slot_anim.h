@@ -27,10 +27,7 @@ public:
 	void CopyFrom(const Ps1McBlockView &other);
 	void StartSlideFrom(const paf::math::v4 &fromWorldPos);
 
-	paf::ui::Widget *GetWidget(void) const
-	{
-		return m_widget;
-	}
+	paf::ui::Widget *GetWidget(void) const;
 
 	paf::ui::Widget *m_widget;						/* +0x00 */
 	paf::intrusive_ptr<paf::graph::Surface> m_icons[kPs1McIconFrames];	/* +0x04 */
@@ -83,6 +80,7 @@ public:
 	~Ps1McSlotAnim();
 
 	static void ResetBlockViewArrays(void);
+	static void InitStaticState(void);
 	static void InitBlockViews(void);
 	static void TermBlockViews(void);
 	static void SetMoveFinishCallback(MoveFinishCallback cb);

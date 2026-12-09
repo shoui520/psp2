@@ -300,42 +300,41 @@ static Ps1LabeledValue s_customButtonChoices[19] = {
 	{ IDParam(0xA9F8D581u), 16 }, /* Not assigned */
 };
 
-static inline ui::Widget *FindTypedChild(ui::Widget *parent, const char *name, const char *typeName)
-{
-	if (parent == NULL)
-		return NULL;
-	ui::Widget *w = parent->FindChild(IDParam(name), 0);
-	if (w != NULL && w->IsInherit(typeName))
-		return w;
-	return NULL;
-}
+#define FindTypedChild(parent, name, typeName) \
+	(((parent) != NULL && (parent)->FindChild((name), 0) != NULL && \
+	  (parent)->FindChild((name), 0)->IsInherit((typeName))) \
+		 ? (parent)->FindChild((name), 0) \
+		 : NULL)
 
-static inline ui::Widget *FindTypedChildById(ui::Widget *parent, const IDParam &id, const char *typeName)
-{
-	if (parent == NULL)
-		return NULL;
-	ui::Widget *w = parent->FindChild(id, 0);
-	if (w != NULL && w->IsInherit(typeName))
-		return w;
-	return NULL;
-}
+#define FindTypedChildById(parent, id, typeName) \
+	(((parent) != NULL && (parent)->FindChild((id), 0) != NULL && \
+	  (parent)->FindChild((id), 0)->IsInherit((typeName))) \
+		 ? (parent)->FindChild((id), 0) \
+		 : NULL)
 
-static inline void SetTextFromWstr(ui::Widget *w, const wchar_t *ws)
+static inline __attribute__((always_inline)) void SetTextFromWstr(ui::Widget *w, const wchar_t *ws)
 {
 	if (w == NULL)
 		return;
-	wstring s(ws != NULL ? ws : L"", ws != NULL ? sce_paf_wcslen(ws) : 0);
+	wstring s(ws);
 	static_cast<ui::Text *>(w)->SetString(s, 0);
 }
 
-static inline void SetTextFromId(ui::Widget *w, const IDParam &id)
+static inline __attribute__((always_inline)) void SetTextFromId(ui::Widget *w, const IDParam &id)
 {
 	SetTextFromWstr(w, CompatGetPluginString(id));
 }
 
-static inline void SetTextFromHash(ui::Widget *w, SceUInt32 hash)
+static inline __attribute__((always_inline)) void SetTextFromHash(ui::Widget *w, SceUInt32 hash)
 {
 	SetTextFromId(w, IDParam(hash));
+}
+
+static __attribute__((noinline)) wstring Utf8ToWstring(const string &str)
+{
+	wstring out;
+	common::Utf8ToUtf16(str, &out, 0);
+	return out;
 }
 
 static inline float GetFrontTouchFontSize(SceInt32 assignValue)
@@ -838,6 +837,7 @@ public:
  * ========================================================================= */
 class Ps1BackTouchInputListener : public ui::UIPadListener {
 public:
+	inline __attribute__((always_inline))
 	Ps1BackTouchInputListener(ui::Environment *env, PageHistoryEntry *entry)
 		: ui::UIPadListener(env)
 		, m_entry(entry)
@@ -1017,10 +1017,21 @@ static __attribute__((noinline)) void Ps1CustomScreenSyncFromPlane(void)
 	ui::Widget *plane = g_compatMenuRoot->m_customScreenPlane;
 	if (plane == NULL)
 		return;
-	math::v4 pos = plane->GetPos(0, NULL, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 	math::v4 sz = *plane->GetSize(0);
+	if (sz.extract_x() < 640.0f)
+		sz.set_x(640.0f);
+	else if (sz.extract_x() > 960.0f)
+		sz.set_x(960.0f);
+	if (sz.extract_y() < 480.0f)
+		sz.set_y(480.0f);
+	else if (sz.extract_y() > 960.0f)
+		sz.set_y(960.0f);
+	if (plane->m_pinch_mode == 512)
+		sz.set_y(sz.extract_x() * 0.8333333f);
+	plane->SetSize(sz, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+	math::v4 pos = plane->GetPos(0, NULL, zero);
 	Ps1CustomScreenCommitRect(sz.extract_x(), sz.extract_y(), pos.extract_x(), pos.extract_y());
-	Ps1CustomScreenApplyPackedRect(g_compatSettings.customScreenSize, g_compatSettings.customScreenPos);
 }
 
 /* 0x8101B4AC */
@@ -1331,7 +1342,7 @@ SceInt32 Ps1CreateScreenThreadEntry(SceSize args, void *argp)
 	common::SharedPtr<image::Image> dstImg = image::Image::CreateFromBuffer(
 		fb, dstSize, NULL, 0, 640, dstExt, ImageMode_RGBA8888, NULL);
 
-	uint32_t pitchAlign = dstImg->GetPitchAlign();
+	int32_t pitchAlign = static_cast<int32_t>(dstImg->GetPitchAlign());
 	uint32_t numBands = static_cast<uint32_t>(height) >> 5;
 	for (uint32_t b = 0; b < numBands; ++b) {
 		image::ImageExtent bandExt(640, 32);
@@ -1360,7 +1371,7 @@ SceInt32 Ps1CreateScreenThreadEntry(SceSize args, void *argp)
 		s_screenshotPreviewSurface = surf;
 		if (s_screenshotPreviewSurface.get() != NULL) {
 			int32_t rowBytes = s_screenshotPreviewSurface->PixelsToBytes(dstExt.w);
-			uint32_t alignedPitch = ((static_cast<uint32_t>(rowBytes) + pitchAlign - 1u) / pitchAlign) * pitchAlign;
+			int32_t alignedPitch = ((rowBytes + pitchAlign - 1) / pitchAlign) * pitchAlign;
 			s_screenshotPreviewSurface->Copy(0, finalBuf.buff, dstImg->GetOrder(), alignedPitch, -1);
 		}
 	}
@@ -1538,7 +1549,7 @@ static __attribute__((noinline)) void Ps1OpenControllerModePopup(ui::Widget *lis
 	cfg.plugin = g_compatPlugin;
 	PopupListViewSetBindCallback(&cfg, Ps1ControllerModePopupBind, listItem);
 	PopupListViewSetCloseCallback(&cfg, Ps1ControllerModePopupClose, listItem);
-	cfg.leftPad = 74.0f;
+	cfg.leftPad = 75.0f;
 	cfg.topPad = 250.0f;
 	cfg.style = 1;
 	cfg.minSize = math::v4(320.0f, 400.0f, 0.0f, 0.0f);
@@ -1606,7 +1617,7 @@ static __attribute__((noinline)) void Ps1OpenLeftStickPopup(ui::Widget *listItem
 	cfg.plugin = g_compatPlugin;
 	PopupListViewSetBindCallback(&cfg, Ps1LeftStickPopupBind, listItem);
 	PopupListViewSetCloseCallback(&cfg, Ps1LeftStickPopupClose, listItem);
-	cfg.leftPad = 74.0f;
+	cfg.leftPad = 75.0f;
 	cfg.topPad = 250.0f;
 	cfg.style = 1;
 	cfg.minSize = math::v4(320.0f, 400.0f, 0.0f, 0.0f);
@@ -1660,7 +1671,7 @@ static __attribute__((noinline)) void Ps1OpenControllerPortPopup(ui::Widget *lis
 	cfg.plugin = g_compatPlugin;
 	PopupListViewSetBindCallback(&cfg, Ps1ControllerPortPopupBind, listItem);
 	PopupListViewSetCloseCallback(&cfg, Ps1ControllerPortPopupClose, listItem);
-	cfg.leftPad = 74.0f;
+	cfg.leftPad = 75.0f;
 	cfg.topPad = 250.0f;
 	cfg.style = 1;
 	cfg.minSize = math::v4(320.0f, 400.0f, 0.0f, 0.0f);
@@ -2351,11 +2362,13 @@ static __attribute__((noinline)) void Ps1OpenBackTouchAssignPopup(PageHistoryEnt
 		}
 	}
 
+	vector<PopupListItemData> items;
 	PopupListItemData dummyItem;
 	dummyItem.disabled = true;
 	string spaceStr(" ");
-	common::Utf8ToUtf16(spaceStr, &dummyItem.label, 0);
-	cfg.items.push_back(dummyItem);
+	dummyItem.label = Utf8ToWstring(spaceStr);
+	items.push_back(dummyItem);
+	cfg.items = items;
 
 	g_compatMenuRoot->m_backTouchPopupId = PopupListViewOpen(cfg, 0, 0);
 	ui::ListView *lv = PopupListViewGetListView(0);
@@ -2481,7 +2494,7 @@ static __attribute__((noinline)) void Ps1OpenBackTouchPage(CompatMenuRoot *root,
 
 	PageHistoryEntry *entry = new PageHistoryEntry(scene, pageId.c_str());
 	if (entry != NULL)
-		root->m_pageStack->m_entries->push_back(entry);
+		root->m_pageStack->Push(entry);
 
 	Plugin::TemplateOpenParam tplParam;
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_header_template"), tplParam);
@@ -2762,11 +2775,13 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchAssignPopup(PageHistoryEn
 	cfg.minSize = math::v4(700.0f, 416.0f, 0.0f, 0.0f);
 	cfg.maxSize = math::v4(700.0f, 416.0f, 0.0f, 0.0f);
 
+	vector<PopupListItemData> items;
 	PopupListItemData dummyItem;
 	dummyItem.disabled = true;
 	string spaceStr(" ");
-	common::Utf8ToUtf16(spaceStr, &dummyItem.label, 0);
-	cfg.items.push_back(dummyItem);
+	dummyItem.label = Utf8ToWstring(spaceStr);
+	items.push_back(dummyItem);
+	cfg.items = items;
 
 	PopupListViewOpen(cfg, 0, 0);
 	ui::ListView *lv = PopupListViewGetListView(0);
@@ -2934,7 +2949,7 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchPage(CompatMenuRoot *root
 
 	PageHistoryEntry *entry = new PageHistoryEntry(scene, pageId.c_str());
 	if (entry != NULL)
-		root->m_pageStack->m_entries->push_back(entry);
+		root->m_pageStack->Push(entry);
 
 	Plugin::TemplateOpenParam tplParam;
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_header_template"), tplParam);
@@ -2947,7 +2962,7 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchPage(CompatMenuRoot *root
 
 	ui::Widget *closeBtn = FindTypedChild(scene, "button_close_psp_menu", ui::Button::TypeName());
 	if (closeBtn != NULL) {
-		closeBtn->Hide(0xff, NULL, NULL, 0.0f);
+		closeBtn->Hide(0.0f, 0.0f);
 		closeBtn->m_hit_detect_mode = 3;
 		closeBtn->m_hit_detect_b_mode = 3;
 	}
@@ -2960,7 +2975,7 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchPage(CompatMenuRoot *root
 		if (btn == NULL)
 			continue;
 
-		btn->SetName(s_frontTouchZones[i].targetName.c_str());
+		btn->SetName(IDParam(s_frontTouchZones[i].targetName));
 		static_cast<ui::ButtonBase *>(btn)->SetGlowObj(68);
 		intrusive_ptr<graph::Surface> normTex = g_compatPlugin->GetTexture(IDParam(kTexTouchAreaNormal));
 		static_cast<ui::Button *>(btn)->SetTexture(normTex, 0, 0);
@@ -2994,8 +3009,7 @@ static __attribute__((noinline)) void Ps1OpenFrontTouchPage(CompatMenuRoot *root
 			break;
 		}
 
-		btn->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-			new ui::EventCBListener(Ps1OnFrontTouchZoneClick, entry), 1);
+		btn->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, Ps1OnFrontTouchZoneClick, entry, true);
 
 		if (txt != NULL) {
 			SceInt32 assignVal = Ps1GetFrontTouchAssign(s_frontTouchZones[i].zoneIndex);
@@ -3178,7 +3192,7 @@ static __attribute__((noinline)) void Ps1OpenCustomButtonPage(CompatMenuRoot *ro
 
 	PageHistoryEntry *entry = new PageHistoryEntry(scene, pageId.c_str());
 	if (entry != NULL)
-		root->m_pageStack->m_entries->push_back(entry);
+		root->m_pageStack->Push(entry);
 
 	Plugin::TemplateOpenParam tplParam;
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_header_template"), tplParam);
@@ -3304,19 +3318,17 @@ static __attribute__((noinline)) void Ps1PopulateOtherSettingsList(CompatMenuRoo
 		lv->UnblockSync();
 	}
 
-	static const char *kOtherWidgetNames[5] = {
-		"base_ps1_menu_item_screen",
-		"base_ps1_menu_item_disp_pocketstation",
-		"base_ps1_menu_item_volume",
-		"base_ps1_menu_item_disc",
-		"base_ps1_menu_item_filter",
-	};
+	ui::Widget *screenW = FindTypedChild(lv, "base_ps1_menu_item_screen", ui::Button::TypeName());
+	ui::Widget *pocsW = FindTypedChild(lv, "base_ps1_menu_item_disp_pocketstation", ui::CheckBox::TypeName());
+	ui::Widget *volW = FindTypedChild(lv, "base_ps1_menu_item_volume", ui::Button::TypeName());
+	ui::Widget *discW = FindTypedChild(lv, "base_ps1_menu_item_disc", ui::Button::TypeName());
+	ui::Widget *filterW = FindTypedChild(lv, "base_ps1_menu_item_filter", ui::CheckBox::TypeName());
+	ui::Widget *rows[5] = { screenW, pocsW, volW, discW, filterW };
 
 	ui::Widget *prevWidget = NULL;
 	for (SceInt32 i = 0; i < count; ++i) {
 		SceInt32 id = Ps1OtherMenuGetItemIdByRow(i);
-		const char *typeName = (id == 1 || id == 4) ? ui::CheckBox::TypeName() : ui::Button::TypeName();
-		ui::Widget *w = FindTypedChild(lv, kOtherWidgetNames[id], typeName);
+		ui::Widget *w = rows[id];
 		if (w == NULL)
 			continue;
 		w->SetFocusDirection(3, w->m_name);
@@ -3373,19 +3385,41 @@ static __attribute__((noinline)) void Ps1PopulateControllerSettingsList(CompatMe
 		lv->UnblockSync();
 	}
 
-	static const char *kCtrlWidgetNames[6] = {
-		"base_ps1_menu_controller_select_button",
-		"base_ps1_menu_controller_touch_screen",
-		"base_ps1_menu_controller_back_touch_pad",
-		"base_ps1_menu_controller_select_controller",
-		"base_ps1_menu_controller_assign_left_stick",
-		"base_ps1_menu_controller_switch_mode",
-	};
-
 	ui::Widget *prevWidget = NULL;
-	for (SceInt32 i = 0; i < count; ++i) {
+	for (SceInt32 i = 0; i < Ps1ControllerMenuGetItemCount(); ++i) {
 		SceInt32 id = Ps1ControllerMenuGetItemIdByRow(i);
-		ui::Widget *w = FindTypedChild(lv, kCtrlWidgetNames[id], ui::Button::TypeName());
+		ui::Widget *w = NULL;
+		switch (id) {
+		case 0:
+		case 6:
+			w = FindTypedChild(lv, "base_ps1_menu_controller_select_button",
+				ui::Button::TypeName());
+			break;
+		case 1:
+		case 7:
+			w = FindTypedChild(lv, "base_ps1_menu_controller_touch_screen",
+				ui::Button::TypeName());
+			break;
+		case 2:
+		case 8:
+			w = FindTypedChild(lv, "base_ps1_menu_controller_back_touch_pad",
+				ui::Button::TypeName());
+			break;
+		case 3:
+			w = FindTypedChild(lv, "base_ps1_menu_controller_select_controller",
+				ui::Button::TypeName());
+			break;
+		case 4:
+			w = FindTypedChild(lv, "base_ps1_menu_controller_assign_left_stick",
+				ui::Button::TypeName());
+			break;
+		case 5:
+			w = FindTypedChild(lv, "base_ps1_menu_controller_switch_mode",
+				ui::Button::TypeName());
+			break;
+		default:
+			break;
+		}
 		if (w == NULL)
 			continue;
 		w->SetFocusDirection(3, w->m_name);
@@ -3503,7 +3537,7 @@ static __attribute__((noinline)) void Ps1OpenControllerSubPage(CompatMenuRoot *r
 
 	PageHistoryEntry *entry = new PageHistoryEntry(scene, pageId.c_str());
 	if (entry != NULL)
-		root->m_pageStack->m_entries->push_back(entry);
+		root->m_pageStack->Push(entry);
 
 	Plugin::TemplateOpenParam tplParam;
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_header_template"), tplParam);
@@ -3525,8 +3559,8 @@ static __attribute__((noinline)) void Ps1OpenControllerSubPage(CompatMenuRoot *r
 
 	ui::Widget *closeBtn = FindTypedChild(scene, "button_close_psp_menu", ui::Button::TypeName());
 	if (closeBtn != NULL) {
-		closeBtn->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-			new ui::EventCBListener(CompatMenuOnCloseButton, NULL), 1);
+		static_cast<ui::ButtonBase *>(closeBtn)->EnableLongPress(2000, true);
+		closeBtn->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, CompatMenuOnCloseButton, NULL, true);
 		if (entry != NULL)
 			entry->closeButton = closeBtn;
 	}
@@ -3534,8 +3568,8 @@ static __attribute__((noinline)) void Ps1OpenControllerSubPage(CompatMenuRoot *r
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_footer_template"), tplParam);
 	ui::Widget *backBtn = FindTypedChild(scene, "corner_button_back", ui::CornerButton::TypeName());
 	if (backBtn != NULL) {
-		backBtn->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-			new ui::EventCBListener(Ps1OnSubPageBackButton, entry), 1);
+		backBtn->Show(0.0f, 0.0f);
+		backBtn->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, Ps1OnSubPageBackButton, entry, true);
 		if (entry != NULL)
 			entry->backButton = backBtn;
 	}
@@ -3577,7 +3611,7 @@ static __attribute__((noinline)) void Ps1OpenDiscSwitchPage(CompatMenuRoot *root
 
 	PageHistoryEntry *entry = new PageHistoryEntry(scene, pageId.c_str());
 	if (entry != NULL)
-		root->m_pageStack->m_entries->push_back(entry);
+		root->m_pageStack->Push(entry);
 
 	Plugin::TemplateOpenParam tplParam;
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_header_template"), tplParam);
@@ -3590,8 +3624,8 @@ static __attribute__((noinline)) void Ps1OpenDiscSwitchPage(CompatMenuRoot *root
 
 	ui::Widget *closeBtn = FindTypedChild(scene, "button_close_psp_menu", ui::Button::TypeName());
 	if (closeBtn != NULL) {
-		closeBtn->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-			new ui::EventCBListener(CompatMenuOnCloseButton, NULL), 1);
+		static_cast<ui::ButtonBase *>(closeBtn)->EnableLongPress(2000, true);
+		closeBtn->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, CompatMenuOnCloseButton, NULL, true);
 		if (entry != NULL)
 			entry->closeButton = closeBtn;
 	}
@@ -3599,8 +3633,8 @@ static __attribute__((noinline)) void Ps1OpenDiscSwitchPage(CompatMenuRoot *root
 	g_compatPlugin->TemplateOpen(scene, IDParam("plane_page_footer_template"), tplParam);
 	ui::Widget *backBtn = FindTypedChild(scene, "corner_button_back", ui::CornerButton::TypeName());
 	if (backBtn != NULL) {
-		backBtn->AddEventListener(ui::ButtonBase::CB_BTN_DECIDE,
-			new ui::EventCBListener(Ps1OnSubPageBackButton, entry), 1);
+		backBtn->Show(0.0f, 0.0f);
+		backBtn->AddEventCallback(ui::ButtonBase::CB_BTN_DECIDE, Ps1OnSubPageBackButton, entry, true);
 		if (entry != NULL)
 			entry->backButton = backBtn;
 	}
@@ -3924,7 +3958,7 @@ ui::ListItem *Ps1TopMenuItemFactory::Create(CreateParam &param)
 	item->SetName("");
 	math::v4 cellSz = param.m_list_view->GetCellSize(param.m_segment, param.m_cell);
 	item->SetSize(cellSz, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-	item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+	item->SetAdjust(1);
 
 	ui::Widget *btn = NULL;
 	switch (id) {
@@ -3936,8 +3970,10 @@ ui::ListItem *Ps1TopMenuItemFactory::Create(CreateParam &param)
 			kStrTakeScreenshot);
 		if (g_compatSettings.screenshotState == 1) {
 			item->SetMetaAlpha(0.5f, NULL, ui::Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
-			if (btn != NULL)
+			if (btn != NULL) {
 				btn->EnableFocusEvent(false);
+				btn->DisableSound(4);
+			}
 		}
 		break;
 	case 1:
@@ -4055,7 +4091,7 @@ ui::ListItem *Ps1ControllerSettingsItemFactory::Create(CreateParam &param)
 	item->SetName("");
 	math::v4 cellSz = param.m_list_view->GetCellSize(param.m_segment, param.m_cell);
 	item->SetSize(cellSz, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-	item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+	item->SetAdjust(1);
 
 	ui::Widget *btn = NULL;
 	switch (id) {
@@ -4179,7 +4215,7 @@ ui::ListItem *Ps1OtherSettingsItemFactory::Create(CreateParam &param)
 	item->SetName("");
 	math::v4 cellSz = param.m_list_view->GetCellSize(param.m_segment, param.m_cell);
 	item->SetSize(cellSz, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-	item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+	item->SetAdjust(1);
 
 	ui::Widget *btn = NULL;
 	switch (id) {
@@ -4286,7 +4322,7 @@ ui::ListItem *Ps1CustomButtonListItemFactory::Create(CreateParam &param)
 	item->SetName("");
 	math::v4 cellSz = param.m_list_view->GetCellSize(param.m_segment, param.m_cell);
 	item->SetSize(cellSz, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-	item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+	item->SetAdjust(1);
 
 	if (row.isAnalogStick) {
 		ui::Widget *icon = FindTypedChild(item, "list_item_1st_plane", ui::Plane::TypeName());

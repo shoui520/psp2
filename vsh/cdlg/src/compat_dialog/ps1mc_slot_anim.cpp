@@ -629,6 +629,17 @@ void Ps1McSlotAnim::ResetBlockViewArrays(void)
 		s_moveBlockViews[i] = NULL;
 }
 
+/* 0x81035416 */
+ui::Widget *Ps1McBlockView::GetWidget(void) const
+{
+	return m_widget;
+}
+
+/* 0x8103AFCC */
+void Ps1McSlotAnim::InitStaticState(void)
+{
+}
+
 /* 0x8103518A */
 void Ps1McSlotAnim::InitBlockViews(void)
 {
@@ -831,25 +842,17 @@ string Ps1McSlotAnim::BuildRollUiLocName(void) const
 /* 0x81036A9E */
 string Ps1McSlotAnim::BuildRollArrowName(SceInt32 dir) const
 {
-	string name("ps1mc_slot_");
-	name += m_slotPrefix.c_str();
 	if (dir != 0)
-		name += "_rollarrowright";
-	else
-		name += "_rollarrowleft";
-	return name;
+		return string("ps1mc_slot_") + m_slotPrefix + "_rollarrowright";
+	return string("ps1mc_slot_") + m_slotPrefix + "_rollarrowleft";
 }
 
 /* 0x81036DFC */
 string Ps1McSlotAnim::BuildRollArrowShadowName(SceInt32 dir) const
 {
-	string name("ps1mc_slot_");
-	name += m_slotPrefix.c_str();
 	if (dir != 0)
-		name += "_rollarrowright_shadow";
-	else
-		name += "_rollarrowleft_shadow";
-	return name;
+		return string("ps1mc_slot_") + m_slotPrefix + "_rollarrowright_shadow";
+	return string("ps1mc_slot_") + m_slotPrefix + "_rollarrowleft_shadow";
 }
 
 /* 0x8103715A */

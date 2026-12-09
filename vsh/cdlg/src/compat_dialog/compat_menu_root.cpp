@@ -431,21 +431,35 @@ void CompatMenuRoot::FadeTopPageWidgets(bool hide)
 	if (entry == NULL)
 		return;
 
-	ui::Widget *targets[5] = {
-		entry->listView,
-		entry->prevListView,
-		entry->headerPlane,
-		entry->closeButton,
-		entry->backButton
-	};
-	for (SceInt32 i = 0; i < 5; ++i) {
-		if (targets[i] == NULL)
-			continue;
-		Timer *timer = new Timer(400.0f, 0, 0, -1, NULL);
+	if (entry->listView != NULL) {
 		if (hide)
-			targets[i]->Hide(0xff, timer, NULL, 0.0f);
+			entry->listView->Hide(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
 		else
-			targets[i]->Show(0xff, timer, NULL, 0.0f);
+			entry->listView->Show(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+	}
+	if (entry->prevListView != NULL) {
+		if (hide)
+			entry->prevListView->Hide(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+		else
+			entry->prevListView->Show(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+	}
+	if (entry->headerPlane != NULL) {
+		if (hide)
+			entry->headerPlane->Hide(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+		else
+			entry->headerPlane->Show(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+	}
+	if (entry->closeButton != NULL) {
+		if (hide)
+			entry->closeButton->Hide(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+		else
+			entry->closeButton->Show(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+	}
+	if (entry->backButton != NULL) {
+		if (hide)
+			entry->backButton->Hide(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
+		else
+			entry->backButton->Show(0xff, new Timer(400.0f, 0, 0, -1, NULL), NULL, 0.0f);
 	}
 }
 

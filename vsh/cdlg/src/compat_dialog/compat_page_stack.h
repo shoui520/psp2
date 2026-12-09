@@ -13,7 +13,7 @@
 struct PageHistoryEntry {
 	PageHistoryEntry(paf::ui::Widget *w, const char *id)
 		: widget(w)
-		, pageId(id != NULL ? id : "")
+		, pageId(id)
 		, listView(NULL)
 		, prevListView(NULL)
 		, headerPlane(NULL)
@@ -43,6 +43,10 @@ public:
 	~PageHistoryStack();
 
 	PageHistoryEntry *GetFromTop(SceInt32 depth);
+	void Push(PageHistoryEntry *entry)
+	{
+		m_entries->push_back(entry);
+	}
 
 	paf::vector<PageHistoryEntry *> *m_entries;
 };

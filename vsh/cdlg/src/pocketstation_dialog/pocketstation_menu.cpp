@@ -333,10 +333,21 @@ static inline __attribute__((always_inline)) T *FindChildTyped(ui::Widget *paren
 {
 	if (parent == NULL)
 		return NULL;
-	ui::Widget *w = parent->FindChild(IDParam(name), 0);
-	if (w == NULL || !w->IsInherit(T::TypeName()))
+	if (parent->FindChild(IDParam(name), 0) != NULL &&
+	    parent->FindChild(IDParam(name), 0)->IsInherit(T::TypeName()))
+		return static_cast<T *>(parent->FindChild(IDParam(name), 0));
+	return NULL;
+}
+
+template <typename T>
+static inline __attribute__((always_inline)) T *FindChildByNameTyped(ui::Widget *parent, const char *name)
+{
+	if (parent == NULL)
 		return NULL;
-	return static_cast<T *>(w);
+	if (parent->FindChild(name, 0) != NULL &&
+	    parent->FindChild(name, 0)->IsInherit(T::TypeName()))
+		return static_cast<T *>(parent->FindChild(name, 0));
+	return NULL;
 }
 
 static inline __attribute__((always_inline)) void ReplaceFirstPercent1(wstring &text, const string &utf8Arg)
@@ -798,22 +809,22 @@ public:
 		case 3:
 			g_pocketStationPlugin->TemplateOpen(param.m_parent,
 				IDParam("list_item_03_template"), openParam);
-			item = FindChildTyped<ui::ListItem>(param.m_parent, "list_item03");
+			item = FindChildByNameTyped<ui::ListItem>(param.m_parent, "list_item03");
 			break;
 		case 1:
 			g_pocketStationPlugin->TemplateOpen(param.m_parent,
 				IDParam("list_item_04_template"), openParam);
-			item = FindChildTyped<ui::ListItem>(param.m_parent, "list_item04");
+			item = FindChildByNameTyped<ui::ListItem>(param.m_parent, "list_item04");
 			break;
 		case 2:
 			g_pocketStationPlugin->TemplateOpen(param.m_parent,
 				IDParam("list_item_01_template"), openParam);
-			item = FindChildTyped<ui::ListItem>(param.m_parent, "list_item01");
+			item = FindChildByNameTyped<ui::ListItem>(param.m_parent, "list_item01");
 			break;
 		case 4:
 			g_pocketStationPlugin->TemplateOpen(param.m_parent,
 				IDParam("list_item_label_template"), openParam);
-			item = FindChildTyped<ui::ListItem>(param.m_parent, "list_item_label");
+			item = FindChildByNameTyped<ui::ListItem>(param.m_parent, "list_item_label");
 			break;
 		default:
 			return NULL;
@@ -825,7 +836,7 @@ public:
 		item->SetName("");
 		math::v4 cellSize = param.m_list_view->GetCellSize(param.m_segment, param.m_cell);
 		item->SetSize(cellSize, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-		item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+		item->SetAdjust(1);
 
 		ui::Button *btn = NULL;
 		switch (itemType) {
@@ -935,7 +946,7 @@ public:
 		item->SetName("");
 		math::v4 cellSize = param.m_list_view->GetCellSize(param.m_segment, param.m_cell);
 		item->SetSize(cellSize, NULL, ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
-		item->SetAdjust(1, item->m_adjust_y, item->m_adjust_z);
+		item->SetAdjust(1);
 
 		ui::Button *btn = FindChildTyped<ui::Button>(item, "list_item_button");
 		ui::Text *text = FindChildTyped<ui::Text>(item, "list_item_1st_text");
@@ -1113,9 +1124,10 @@ void PocketStationMenuRoot::PushFurlChild(ui::Widget *pageWidget, const IDParam 
 {
 	if (pageWidget == NULL)
 		return;
-	ui::Widget *child = pageWidget->FindChild(childId, 0);
-	if (child != NULL && FurlPageController::Instance() != NULL)
-		FurlPageController::Instance()->PushWithFade(child);
+	FurlPageController *ctrl = FurlPageController::Instance();
+	ui::Widget *child = pageWidget->FindChild(IDParam(childId.m_id), 0);
+	if (child != NULL && ctrl != NULL)
+		ctrl->PushWithFade(child);
 }
 
 /* 0x8100048A */
@@ -1360,28 +1372,67 @@ void PocketStationMenuRoot::SetTopPageWidgetsVisible(bool visible, bool immediat
 	if (entry == NULL)
 		return;
 
-	ui::Widget *widgets[5] = {
-		entry->listView,
-		entry->prevListView,
-		entry->headerPlane,
-		entry->closeButton,
-		entry->backButton
-	};
-
-	for (SceInt32 i = 0; i < 5; ++i) {
-		ui::Widget *w = widgets[i];
-		if (w == NULL)
-			continue;
-		if (visible) {
+	if (visible) {
+		if (entry->listView != NULL) {
 			if (time > 0.0f)
-				w->Show(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+				entry->listView->Show(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
 			else
-				w->Show(0xff, NULL, NULL, 0.0f);
-		} else {
+				entry->listView->Show(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->prevListView != NULL) {
 			if (time > 0.0f)
-				w->Hide(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+				entry->prevListView->Show(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
 			else
-				w->Hide(0xff, NULL, NULL, 0.0f);
+				entry->prevListView->Show(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->headerPlane != NULL) {
+			if (time > 0.0f)
+				entry->headerPlane->Show(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->headerPlane->Show(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->closeButton != NULL) {
+			if (time > 0.0f)
+				entry->closeButton->Show(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->closeButton->Show(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->backButton != NULL) {
+			if (time > 0.0f)
+				entry->backButton->Show(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->backButton->Show(0xff, NULL, NULL, 0.0f);
+		}
+	} else {
+		if (entry->listView != NULL) {
+			if (time > 0.0f)
+				entry->listView->Hide(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->listView->Hide(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->prevListView != NULL) {
+			if (time > 0.0f)
+				entry->prevListView->Hide(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->prevListView->Hide(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->headerPlane != NULL) {
+			if (time > 0.0f)
+				entry->headerPlane->Hide(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->headerPlane->Hide(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->closeButton != NULL) {
+			if (time > 0.0f)
+				entry->closeButton->Hide(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->closeButton->Hide(0xff, NULL, NULL, 0.0f);
+		}
+		if (entry->backButton != NULL) {
+			if (time > 0.0f)
+				entry->backButton->Hide(0xff, new Timer(time, 0, 0, -1, NULL), NULL, 0.0f);
+			else
+				entry->backButton->Hide(0xff, NULL, NULL, 0.0f);
 		}
 	}
 }
@@ -1389,10 +1440,13 @@ void PocketStationMenuRoot::SetTopPageWidgetsVisible(bool visible, bool immediat
 /* 0x81002E44 */
 void PocketStationMenuRoot::SetBackgroundDimmed(bool bright)
 {
-	ui::Plane *bg = FindChildTyped<ui::Plane>(s_rootScene, "plane_back_ground");
-	if (bg != NULL) {
-		bg->SetMetaAlpha(bright ? 1.0f : 0.5f, NULL, ui::Widget::ANIM_META_ALPHA, 0,
-			0.0f, NULL, NULL);
+	if (s_rootScene->FindChild(IDParam("plane_back_ground"), 0) != NULL &&
+	    s_rootScene->FindChild(IDParam("plane_back_ground"), 0)->IsInherit(ui::Plane::TypeName())) {
+		ui::Widget *bg = s_rootScene->FindChild(IDParam("plane_back_ground"), 0);
+		if (bg != NULL) {
+			bg->SetMetaAlpha(bright ? 1.0f : 0.5f, NULL, ui::Widget::ANIM_META_ALPHA, 0,
+				0.0f, NULL, NULL);
+		}
 	}
 }
 

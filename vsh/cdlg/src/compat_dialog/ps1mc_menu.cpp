@@ -121,17 +121,11 @@ static inline wstring GetResWString(SceUInt32 hash)
 	return res;
 }
 
-static inline ui::Widget *FindTypedChild(ui::Widget *root, const char *name, const char *typeName)
-{
-	if (root == NULL)
-		return NULL;
-	ui::Widget *w = root->FindChild(IDParam(name), 0);
-	if (w == NULL)
-		return NULL;
-	if (!w->IsInherit(typeName))
-		return NULL;
-	return w;
-}
+#define FindTypedChild(root, name, typeName) \
+	(((root) != NULL && (root)->FindChild(IDParam((name)), 0) != NULL && \
+	  (root)->FindChild(IDParam((name)), 0)->IsInherit((typeName))) \
+		 ? (root)->FindChild(IDParam((name)), 0) \
+		 : NULL)
 
 static inline void SetWidgetClipRect(ui::Widget *w, const math::rect &r)
 {
@@ -635,6 +629,7 @@ void Ps1McMenu::InitPage(PageHistoryEntry *entry, const string &gameId, ui::Hand
 			new ui::EventCBListener(OnUiButtonFocus, NULL), 0);
 	}
 
+	Ps1McSlotAnim::InitStaticState();
 	Ps1McSlotAnim::InitBlockViews();
 
 	ui::Widget *cornerBr = g_ps1McRootWidget->FindChild(IDParam("corner_br"), 0);

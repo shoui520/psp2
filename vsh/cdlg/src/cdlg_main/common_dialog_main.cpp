@@ -18,6 +18,7 @@
 #include <common_dialog.h>
 #include <sce_atomic.h>
 #include <sysmodule/sysmodule.h>
+#include <sysmodule_internal_arg.h>
 #include <framework.h>
 #include <plugin.h>
 #include <std/stdlib.h>
@@ -130,10 +131,16 @@ static DimmerState s_dimmer;
 
 extern const CommonDialogModuleInfo s_moduleInfoTable[];
 
-__attribute__((noinline)) int loadModuleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags,
-			     int *status);
-__attribute__((noinline)) int unloadModuleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags,
-			       int *status);
+static inline int loadModuleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags,
+				    int *status)
+{
+	return sceSysmoduleLoadModuleInternalWithArgUser(id, args, argp, flags, status);
+}
+static inline int unloadModuleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags,
+				      int *status)
+{
+	return sceSysmoduleUnloadModuleInternalWithArgUser(id, args, argp, flags, status);
+}
 
 static inline int findSlot(int dialogType)
 {
@@ -1455,23 +1462,4 @@ const CommonDialogModuleInfo s_moduleInfoTable[] = {
 	{ 0, 0, NULL, NULL, NULL }
 };
 
-/* the system libraries, with the flags and the status the option carries */
-__attribute__((noinline)) int loadModuleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags,
-			     int *status)
-{
-	SysmoduleUserOpt opt;
 
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleLoadModuleInternalWithArg(id, args, argp, &opt);
-}
-
-__attribute__((noinline)) int unloadModuleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags,
-			       int *status)
-{
-	SysmoduleUserOpt opt;
-
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleUnloadModuleInternalWithArg(id, args, argp, &opt);
-}

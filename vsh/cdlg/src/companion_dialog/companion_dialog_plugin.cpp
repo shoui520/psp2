@@ -137,7 +137,7 @@ struct CompanionSharedWork {
 	SceUInt16 modeFlag;
 	uint8_t middle[34];
 	CompanionDialogResult result;
-	uint8_t gap[4];
+	SceInt32 drawPriority;
 	char lockTag[64];
 };
 
@@ -175,9 +175,9 @@ static const PasscodeKeyEntry kPasscodeKeyTable[10] = {
 template<typename T>
 static inline T *FindChildOfType(paf::ui::Widget *parent, SceUInt32 hash)
 {
-	paf::ui::Widget *child = parent->FindChild(paf::IDParam(hash), 0);
-	if (child != NULL && child->IsInherit(T::TypeName()))
-		return static_cast<T *>(child);
+	if (parent->FindChild(paf::IDParam(hash), 0) != NULL &&
+	    parent->FindChild(paf::IDParam(hash), 0)->IsInherit(T::TypeName()))
+		return static_cast<T *>(parent->FindChild(paf::IDParam(hash), 0));
 	return NULL;
 }
 
@@ -2320,7 +2320,7 @@ static void CompanionPluginOnUnload(paf::Plugin *plugin)
 	}
 }
 
-extern "C" SceInt32 module_start(SceSize arglen, const void *argp)
+static __attribute__((noinline)) void CompanionModuleInit(SceSize arglen, const void *argp)
 {
 	(void)arglen;
 	for (void (**fn)(void) = __start__Zinit_array; fn < __stop__Zinit_array; ++fn) {
@@ -2337,6 +2337,16 @@ extern "C" SceInt32 module_start(SceSize arglen, const void *argp)
 		if (mod != NULL)
 			mod->SetInterface(1, &s_companionPluginIf);
 	}
+}
+
+static __attribute__((noinline)) void CompanionModuleFini(void)
+{
+	__cxa_finalize(__dso_handle);
+}
+
+extern "C" SceInt32 module_start(SceSize arglen, const void *argp)
+{
+	CompanionModuleInit(arglen, argp);
 	return 0;
 }
 
@@ -2344,6 +2354,6 @@ extern "C" SceInt32 module_stop(SceSize arglen, const void *argp)
 {
 	(void)arglen;
 	(void)argp;
-	__cxa_finalize(__dso_handle);
+	CompanionModuleFini();
 	return 0;
 }

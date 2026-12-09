@@ -36,11 +36,15 @@ set_source_files_properties(
 	../../../../sys/sdk/target/src/hmac/libhmac.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector")
+set_source_files_properties(src/furl_stack.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28)
 set_source_files_properties(
 	../../../../sys/sdk/target/src/sha256/libsha256.c
-	../../../../sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
+set_source_files_properties(
+	../../../../sys/sdk/target/src/aes/libaes.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-O3;-fno-tree-loop-distribute-patterns;-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(
 	../../../../sys/sdk/target/src/sha256/sha256.S
 	../../../../sys/sdk/target/src/aes/aes.S

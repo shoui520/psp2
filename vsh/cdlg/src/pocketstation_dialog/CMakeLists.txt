@@ -23,6 +23,20 @@ target_include_directories(vs0_sys_external_libcdlg_pocketstation PRIVATE
 target_compile_definitions(vs0_sys_external_libcdlg_pocketstation PRIVATE
 	PSP2_STRIP_UNUSED
 	POPUP_LIST_VIEW_INLINE_DTOR
+	POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+	POPUP_LIST_VIEW_THEME_POINTER
 	POPUP_LIST_VIEW_USE_PAF_SHOW_HELD
 )
-target_link_options(vs0_sys_external_libcdlg_pocketstation PRIVATE -Wl,--gc-sections)
+set_source_files_properties(pocketstation_menu.cpp PROPERTIES
+	COMPILE_DEFINITIONS "PAF_STRING_NOINLINE_FIND;PAF_WIDGET_NOINLINE_FINDCHILD_STR;PAF_STRING_NOINLINE_DEFAULT;PAF_WIDGET_NOINLINE_SETNAME;PAF_WIDGET_NOINLINE_SETHITBOX;PAF_WIDGET_NOINLINE_SETADJUST_X;PAF_WSTRING_NOINLINE_DTOR"
+)
+set_source_files_properties(../companion_dialog/src/furl_stack.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=28"
+)
+set_source_files_properties(../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600"
+)
+target_link_options(vs0_sys_external_libcdlg_pocketstation PRIVATE
+	-Wl,--gc-sections
+	-Wl,--undefined=_ZN3paf6vectorI23CommonGuiListDialogItemNS_9allocatorIS1_EEED1Ev
+)

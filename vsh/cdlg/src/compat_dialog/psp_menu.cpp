@@ -983,16 +983,24 @@ static __attribute__((noinline)) void PspMenuMoveAssignCheckMark(SceInt32 assign
 	if (entry == NULL || entry->extraWidgetB == NULL)
 		return;
 
-	ui::Widget *checkW = entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0);
-	if (checkW == NULL || !checkW->IsInherit(ui::Plane::TypeName()))
+	ui::Widget *checkW =
+		(entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0) != NULL &&
+		 entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0)->IsInherit(ui::Plane::TypeName()))
+			? entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0)
+			: NULL;
+	if (checkW == NULL)
 		return;
 
 	const PspTouchAssignDesc &desc = kPspTouchAssigns[assignIdx];
 	math::v4 pos(desc.checkX, desc.checkY, 0.0f, 0.0f);
 	checkW->SetPos(pos, NULL, ui::Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
-	ui::Widget *btnW = entry->extraWidgetB->FindChild(IDParam(desc.buttonName), 0);
-	if (btnW != NULL && btnW->IsInherit(ui::Button::TypeName()))
+	ui::Widget *btnW =
+		(entry->extraWidgetB->FindChild(IDParam(desc.buttonName), 0) != NULL &&
+		 entry->extraWidgetB->FindChild(IDParam(desc.buttonName), 0)->IsInherit(ui::Button::TypeName()))
+			? entry->extraWidgetB->FindChild(IDParam(desc.buttonName), 0)
+			: NULL;
+	if (btnW != NULL)
 		btnW->SetParent(btnW->m_parent, NULL, 6);
 }
 
@@ -1069,9 +1077,12 @@ static void PspMenuOnTouchAssignPopupClosed(int32_t selectedIndex, void *userDat
 	(void)selectedIndex;
 	PageHistoryEntry *entry = static_cast<PageHistoryEntry *>(userData);
 	if (entry != NULL && entry->extraWidgetB != NULL) {
-		ui::Widget *checkW = entry->extraWidgetB->FindChild(
-			IDParam("checkmark_image"), 0);
-		if (checkW != NULL && checkW->IsInherit(ui::Plane::TypeName()))
+		ui::Widget *checkW =
+			(entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0) != NULL &&
+			 entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0)->IsInherit(ui::Plane::TypeName()))
+				? entry->extraWidgetB->FindChild(IDParam("checkmark_image"), 0)
+				: NULL;
+		if (checkW != NULL)
 			checkW->DestroyWidget();
 		entry->extraWidgetA = NULL;
 		entry->extraWidgetB = NULL;
@@ -1080,9 +1091,12 @@ static void PspMenuOnTouchAssignPopupClosed(int32_t selectedIndex, void *userDat
 	for (SceInt32 i = 0; i < 4; ++i) {
 		if (entry == NULL || entry->widget == NULL)
 			continue;
-		ui::Widget *zBtn = entry->widget->FindChild(
-			IDParam(kPspTouchZones[i].buttonName), 0);
-		if (zBtn != NULL && zBtn->IsInherit(ui::Button::TypeName()))
+		ui::Widget *zBtn =
+			(entry->widget->FindChild(IDParam(kPspTouchZones[i].buttonName), 0) != NULL &&
+			 entry->widget->FindChild(IDParam(kPspTouchZones[i].buttonName), 0)->IsInherit(ui::Button::TypeName()))
+				? entry->widget->FindChild(IDParam(kPspTouchZones[i].buttonName), 0)
+				: NULL;
+		if (zBtn != NULL)
 			zBtn->SetMetaAlpha(1.0f, NULL, ui::Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 	}
 }

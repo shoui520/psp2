@@ -33,6 +33,23 @@ target_include_directories(vs0_sys_external_libcdlg_compat PRIVATE
 target_compile_definitions(vs0_sys_external_libcdlg_compat PRIVATE
 	PSP2_STRIP_UNUSED
 	POPUP_LIST_VIEW_INLINE_DTOR
+	POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+	POPUP_LIST_VIEW_THEME_POINTER
 	POPUP_LIST_VIEW_USE_PAF_SHOW_HELD
+)
+set_source_files_properties(../companion_dialog/src/furl_stack.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=28"
+)
+set_source_files_properties(../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600"
+)
+set_source_files_properties(ps1_menu.cpp PROPERTIES
+	COMPILE_DEFINITIONS "PAF_WIDGET_NOINLINE_HIDE_FLOAT;PAF_WSTRING_NOINLINE_OPS;PAF_FOCUS_NOINLINE_SHAPE;PAF_SURFACE_NOINLINE_TEXTURIZE;PAF_WIDGET_NOINLINE_SETNAME_ID;PAF_BUTTON_NOINLINE_LONGPRESS;PAF_HANDLER_NOINLINE_CB_FIRST;PAF_IDPARAM_NOINLINE_COPY;POPUP_LIST_VIEW_NOINLINE_ITEM_VECTOR;POPUP_LIST_VIEW_NOINLINE_DTOR;PAF_WIDGET_NOINLINE_SETADJUST_X;PAF_WIDGET_NOINLINE_DISABLESOUND;PAF_INLINE_INTRUSIVE_COPY;PAF_INLINE_V4_SETY"
+)
+set_source_files_properties(psp_menu.cpp PROPERTIES
+	COMPILE_DEFINITIONS "POPUP_LIST_VIEW_NOINLINE_CTOR"
+)
+set_source_files_properties(compat_dialogs.cpp PROPERTIES
+	COMPILE_DEFINITIONS "PAF_STRING_NOINLINE_FIND"
 )
 target_link_options(vs0_sys_external_libcdlg_compat PRIVATE -Wl,--gc-sections)

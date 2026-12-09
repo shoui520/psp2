@@ -188,15 +188,12 @@ static inline int toCommonDialogResult(int ret)
 	return ret;
 }
 
-/* the sysmodule calls with the module's status, and the main module's flags cleared: header
-   functions, which Sony's build kept out of line (at the module's tail) */
-__attribute__((noinline)) inline int loadSysmoduleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags, int *status)
-{
-	SysmoduleUserOpt opt;
+#include <sysmodule_internal_arg.h>
 
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleLoadModuleInternalWithArg(id, args, argp, &opt);
+/* the sysmodule calls with the module's status, and the main module's flags cleared */
+static inline int loadSysmoduleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags, int *status)
+{
+	return sceSysmoduleLoadModuleInternalWithArgUser(id, args, argp, flags, status);
 }
 
 __attribute__((noinline)) inline void clearMainWorkFlags(CommonDialogWork *work)
@@ -206,13 +203,9 @@ __attribute__((noinline)) inline void clearMainWorkFlags(CommonDialogWork *work)
 	work->mainWorkFlags[1] = false;
 }
 
-__attribute__((noinline)) inline int unloadSysmoduleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags, int *status)
+static inline int unloadSysmoduleWithArg(SceUInt32 id, SceSize args, void *argp, SceUInt32 flags, int *status)
 {
-	SysmoduleUserOpt opt;
-
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleUnloadModuleInternalWithArg(id, args, argp, &opt);
+	return sceSysmoduleUnloadModuleInternalWithArgUser(id, args, argp, flags, status);
 }
 
 /* the string checks the NP web API dialogs share (game_custom_data_dialog.cpp) */
