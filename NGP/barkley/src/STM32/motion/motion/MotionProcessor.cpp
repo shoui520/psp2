@@ -565,7 +565,8 @@ void MotionProcessor::OnSelfTestSample(s32 result, const AdcSample *sample)
 	if (selfTestCount_ < 16) {
 		selfTest_[0][selfTestCount_] = sample->accel[0][1];
 		selfTest_[1][selfTestCount_] = sample->accel[1][1];
-		selfTest_[2][selfTestCount_++] = sample->accel[2][1];
+		selfTest_[2][selfTestCount_] = sample->accel[2][1];
+		selfTestCount_++;
 	}
 	if (selfTestCount_ == 16)
 		FinishSelfTest();
@@ -1494,7 +1495,8 @@ void MotionProcessor::OnSelfTestSample(s32 result, const AdcSample *sample)
 	if (selfTestCount_ < 16) {
 		selfTest_[0][selfTestCount_] = sample->accel[0][1];
 		selfTest_[1][selfTestCount_] = sample->accel[1][1];
-		selfTest_[2][selfTestCount_++] = sample->accel[2][1];
+		selfTest_[2][selfTestCount_] = sample->accel[2][1];
+		selfTestCount_++;
 	}
 	if (selfTestCount_ == 16)
 		FinishSelfTest();
@@ -2733,7 +2735,8 @@ void MotionProcessor::OnSelfTestSample(s32 result, const AdcSample *sample)
 	if (selfTestCount_ < 8) {
 		selfTest_[0][selfTestCount_] = sample->accel[0][1];
 		selfTest_[1][selfTestCount_] = sample->accel[1][1];
-		selfTest_[2][selfTestCount_++] = sample->accel[2][1];
+		selfTest_[2][selfTestCount_] = sample->accel[2][1];
+		selfTestCount_++;
 	}
 	if (selfTestCount_ == 8)
 		FinishSelfTest();
