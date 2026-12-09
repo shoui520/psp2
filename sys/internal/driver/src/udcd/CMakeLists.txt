@@ -12,7 +12,9 @@ psp2_module(os0_kd_bootimage_udcd KIND kernel COMPILER gcc48 SOURCES
 # Sony's compiler completely unrolls the small fixed-count loops (endpoint and queue resets);
 # -fpeel-loops gives that without the register renaming it would otherwise switch on.
 # Partial PRE: GET_STATUS builds its status byte from the constants 2 and 3, not a reload.
-target_compile_options(${PSP2_TARGET} PRIVATE -fpeel-loops -fno-rename-registers -fno-web -ftree-partial-pre)
+# Sony's descriptor and interface searches carry pld prefetches.
+target_compile_options(${PSP2_TARGET} PRIVATE -fpeel-loops -fno-rename-registers -fno-web -ftree-partial-pre
+	-fprefetch-loop-arrays)
 # Sony vectorized these files: the user syscalls' struct copies, the -2 fill of the interface
 # table in udcd_request.c and the 8-aligned per-driver count arrays in udcd.c.
 set_source_files_properties(udcd.c udcd_request.c udcd_user.c PROPERTIES COMPILE_OPTIONS "-ftree-vectorize;-fvect-cost-model")

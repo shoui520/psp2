@@ -668,7 +668,7 @@ int module_start(SceSize args, void *argp)
 		language = &udcdLanguageDescriptors[bus];
 		language->bLength = 4;
 		language->bDescriptorType = 3;
-		language->bString[0] = 0x409;
+		__builtin_memcpy(language->bString, u"\x0409", sizeof(language->bString[0]));
 		state->chargingEnabled = 0;
 		state->stateEvent = sceKernelCreateEventFlag(s_eventNames.connect[bus], 0x9000, 0, NULL);
 		if (state->stateEvent < 0)
@@ -737,13 +737,13 @@ int udcdSerializeConfiguration(const SceUdcdConfigDescriptor *config,
 	int interfaceIndex, alternateIndex, endpointIndex;
 
 	__builtin_memcpy(header, config, sizeof(*header));
+	settings = config->settings;
 	for (interfaceIndex = 0; interfaceIndex < config->bNumInterfaces;
-	     interfaceIndex++) {
-		settings = &config->settings[interfaceIndex];
+	     interfaceIndex++, settings++) {
+		interface = settings->descriptors;
 		for (alternateIndex = 0;
 		     alternateIndex < (int)settings->numDescriptors;
-		     alternateIndex++) {
-			interface = &settings->descriptors[alternateIndex];
+		     alternateIndex++, interface++) {
 			wireInterface = (struct udcdWireInterface *)cursor;
 			__builtin_memcpy(wireInterface, interface, sizeof(*wireInterface));
 			cursor = (unsigned char *)(wireInterface + 1);
@@ -754,10 +754,10 @@ int udcdSerializeConfiguration(const SceUdcdConfigDescriptor *config,
 						interface->extraLength);
 				cursor += interface->extraLength;
 			}
+			endpoint = interface->endpoints;
 			for (endpointIndex = 0;
 			     endpointIndex < interface->bNumEndpoints;
-			     endpointIndex++) {
-				endpoint = &interface->endpoints[endpointIndex];
+			     endpointIndex++, endpoint++) {
 				wireEndpoint = (struct udcdWireEndpoint *)cursor;
 				__builtin_memcpy(wireEndpoint, endpoint, sizeof(*wireEndpoint));
 				cursor = (unsigned char *)(wireEndpoint + 1);
