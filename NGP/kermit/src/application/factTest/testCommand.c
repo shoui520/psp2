@@ -1,8 +1,8 @@
 /*
  * NGP/kermit/src/application/factTest/testCommand.c
  *
- * Version query and device-info Jig command handlers for Sony's SDK 4.00
- * PlayStation Vita factory test application.
+ * Version query and device-info Jig command handlers for Sony's PlayStation
+ * Vita factory test application (SDK 4.000.000 and SDK 3.650.011).
  */
 
 #include "factTest.h"
@@ -11,8 +11,13 @@
 #define TESTCMD_ERR_BAD_LEN     ((int)0x80EE7001)
 
 #define FACTTEST_APP_VER        10828u
-#define FACTTEST_SYS_VER        93996u
-#define FACTTEST_SDK_VER        0x04000000u
+#ifdef KERMIT_FW_365
+#define FACTTEST_SYS_VER        96745u      /* 0x000179E9 */
+#define FACTTEST_SDK_VER        0x03650011u /* SDK 3.650.011 */
+#else
+#define FACTTEST_SYS_VER        93996u      /* 0x00016F2C */
+#define FACTTEST_SDK_VER        0x04000000u /* SDK 4.000.000 */
+#endif
 #define FACTTEST_BUILD_OPT      0x00070007u /* 458759 */
 
 int pdTestCmdGetVersion(SceUInt8 *prmBuf, SceUInt32 *prmLen)

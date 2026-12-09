@@ -1,24 +1,63 @@
 /*
  * NGP/kermit/src/lib/fs_util/fs_util.c
  *
- * Self-contained FAT12/FAT16/FAT32/exFAT formatting utility (sceFsUtil*)
- * used by libpdmmcdev.c and libpdsddev.c for media initialization.
+ * Self-contained Sony SceFsUtil static library (FAT12/FAT16/FAT32/exFAT
+ * formatting, cluster count calculators, FAT timestamp conversion, and
+ * sceIdpsCheck) mirroring factTest SDK 4.000.000 (debug) and SDK 3.650.011
+ * (release, selected via -DKERMIT_FW_365).
  */
 
-#include "libpd.h"
+#include "fs_util_internal.h"
 
-static void put_u16_le(SceUInt8 *p, SceUInt16 v)
+int fsutil_write_at(SceUID fd, SceOff byteOffset, const void *buf, SceSize size)
 {
-	p[0] = (SceUInt8)(v & 0xFFu);
-	p[1] = (SceUInt8)((v >> 8) & 0xFFu);
+	SceOff pos;
+	SceSSize written;
+
+	pos = sceIoLseek(fd, byteOffset, SCE_SEEK_SET);
+	if (pos < 0) {
+		FSUTIL_DBG("%s: sceIoLseek for setup failed[%#llx]\n", "device_fd_write", pos);
+		return (int)pos;
+	}
+	written = sceIoWrite(fd, buf, size);
+	if (written < 0) {
+		FSUTIL_DBG("%s: sceIoWrite failed[%#x]\n", "device_fd_write", (int)written);
+		return (int)written;
+	}
+	return (int)written;
 }
 
-static void put_u32_le(SceUInt8 *p, SceUInt32 v)
+int fsutil_zero_range(SceUID fd, SceOff byteOffset, SceSize size, void *scratch, SceSize scratchSize)
 {
-	p[0] = (SceUInt8)(v & 0xFFu);
-	p[1] = (SceUInt8)((v >> 8) & 0xFFu);
-	p[2] = (SceUInt8)((v >> 16) & 0xFFu);
-	p[3] = (SceUInt8)((v >> 24) & 0xFFu);
+	SceUInt8 fallback[512];
+	void *buf = (scratch != SCE_NULL && scratchSize >= FSUTIL_SECTOR_SIZE) ? scratch : fallback;
+	SceSize chunkMax = (buf == scratch) ? (scratchSize & ~(FSUTIL_SECTOR_SIZE - 1u)) : sizeof(fallback);
+	SceOff pos;
+
+	if (size == 0u)
+		return 0;
+
+	pos = sceIoLseek(fd, byteOffset, SCE_SEEK_SET);
+	if (pos < 0) {
+		FSUTIL_DBG("%s: sceIoLseek failed[%#llx]\n", "zero_fill", pos);
+		return (int)pos;
+	}
+
+	memset(buf, 0, (size < chunkMax) ? size : chunkMax);
+	while (size > 0u) {
+		SceSize step = (size < chunkMax) ? size : chunkMax;
+		SceSSize w = sceIoWrite(fd, buf, step);
+		if (w < 0) {
+			FSUTIL_DBG("%s: sceIoWrite failed[%#llx]\n", "zero_fill", (SceInt64)w);
+			return (int)w;
+		}
+		if (w == 0 || (SceSize)w > size) {
+			FSUTIL_DBG("%s: unexpected result[%#llx] of sceIoWrite\n", "zero_fill", (SceInt64)w);
+			return -1;
+		}
+		size -= (SceSize)w;
+	}
+	return 0;
 }
 
 SceUInt32 sceFsUtilDateTimeToFat(const SceDateTime *dt)
@@ -43,103 +82,380 @@ SceUInt32 sceFsUtilDateTimeToFat(const SceDateTime *dt)
 	return (fatDate << 16) | fatTime;
 }
 
-int sceFsUtilFatFormat(const PdFatFormatParams *params)
+static SceUInt32 fat12_cluster_count(SceUInt64 volumeBytes, SceUInt32 clusterSize,
+                                     SceUInt32 sectorSize, SceUInt32 reservedAlign, SceUInt32 fatAlign)
+{
+	SceUInt64 minSize = (SceUInt64)reservedAlign + (SceUInt64)fatAlign * 2ull + 16384ull;
+	SceUInt64 maxSize = minSize + 4085ull * (SceUInt64)clusterSize;
+	SceUInt64 count;
+
+	(void)sectorSize;
+	if (volumeBytes >= maxSize) {
+		FSUTIL_DBG("%s: volume_size(%llu) is too large for FAT12, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
+		           "_fat12_cluster_count", volumeBytes, reservedAlign, fatAlign, clusterSize, maxSize);
+		return 0u;
+	}
+	if (volumeBytes < minSize) {
+		FSUTIL_DBG("%s: volume_size(%llu) is too small for FAT12, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
+		           "_fat12_cluster_count", volumeBytes, reservedAlign, fatAlign, clusterSize, minSize);
+		return 0u;
+	}
+	count = (volumeBytes - minSize) / (SceUInt64)clusterSize;
+	return (count <= 4084ull) ? (SceUInt32)count : 4084u;
+}
+
+static SceUInt32 fat16_cluster_count(SceUInt64 volumeBytes, SceUInt32 clusterSize,
+                                     SceUInt32 sectorSize, SceUInt32 reservedAlign, SceUInt32 fatAlign)
+{
+	SceUInt64 overhead = (SceUInt64)reservedAlign + (SceUInt64)fatAlign * 2ull + 16384ull;
+	SceUInt64 minSize = overhead + 4085ull * (SceUInt64)clusterSize;
+	SceUInt64 maxSize = overhead + 65525ull * (SceUInt64)clusterSize;
+	SceUInt64 count;
+
+	(void)sectorSize;
+	if (volumeBytes >= maxSize) {
+		FSUTIL_DBG("%s: volume_size(%llu) is too large for FAT16, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
+		           "_fat16_cluster_count", volumeBytes, reservedAlign, fatAlign, clusterSize, maxSize);
+		return 0u;
+	}
+	if (volumeBytes < minSize) {
+		FSUTIL_DBG("%s: volume_size(%llu) is too small for FAT16, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
+		           "_fat16_cluster_count", volumeBytes, reservedAlign, fatAlign, clusterSize, minSize);
+		return 0u;
+	}
+	count = (volumeBytes - overhead) / (SceUInt64)clusterSize;
+	return (count <= 65524ull) ? (SceUInt32)count : 65524u;
+}
+
+static SceUInt32 fat32_cluster_count(SceUInt64 volumeBytes, SceUInt32 clusterSize,
+                                     SceUInt32 sectorSize, SceUInt32 reservedAlign, SceUInt32 fatAlign)
+{
+	SceUInt64 overhead = (SceUInt64)reservedAlign + (SceUInt64)fatAlign * 2ull;
+	SceUInt64 minSize = overhead + 65525ull * (SceUInt64)clusterSize;
+	SceUInt64 maxSize = overhead + 268435446ull * (SceUInt64)clusterSize;
+	SceUInt64 count;
+
+	(void)sectorSize;
+	if (volumeBytes >= maxSize) {
+		FSUTIL_DBG("%s: volume_size(%llu) is too large for FAT32, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], too_large_size(%llu)\n",
+		           "_fat32_cluster_count", volumeBytes, reservedAlign, fatAlign, clusterSize, maxSize);
+		return 0u;
+	}
+	if (volumeBytes < minSize) {
+		FSUTIL_DBG("%s: volume_size(%llu) is too small for FAT32, reserved_alignment[%#x], fat_alignment[%#x], cluster_size[%#x], minimum_size(%llu)\n",
+		           "_fat32_cluster_count", volumeBytes, reservedAlign, fatAlign, clusterSize, minSize);
+		return 0u;
+	}
+	count = (volumeBytes - overhead) / (SceUInt64)clusterSize;
+	return (SceUInt32)count;
+}
+
+static SceUInt8 detect_fat_type(SceUInt64 volumeBytes, SceUInt32 clusterSize, SceUInt32 sectorSize)
+{
+	if (fat32_cluster_count(volumeBytes, clusterSize, sectorSize, clusterSize, clusterSize) != 0u)
+		return FSUTIL_TYPE_FAT32;
+	if (fat16_cluster_count(volumeBytes, clusterSize, sectorSize, clusterSize, clusterSize) != 0u)
+		return FSUTIL_TYPE_FAT16;
+	if (fat12_cluster_count(volumeBytes, clusterSize, sectorSize, clusterSize, clusterSize) != 0u)
+		return FSUTIL_TYPE_FAT12;
+	return FSUTIL_TYPE_FAT32;
+}
+
+static int prepare_fat_pbr(SceUInt8 *pbr, const FsUtilFormatCtx *ctx)
+{
+	SceUInt32 volId = (ctx->params != SCE_NULL && ctx->params->volumeId != 0u)
+	                  ? ctx->params->volumeId : 0x50535032u;
+
+	memset(pbr, 0, ctx->sectorSize);
+	pbr[0] = 0xEBu;
+	pbr[1] = 0xFEu;
+	pbr[2] = 0x90u;
+	memcpy(&pbr[3], "SCEI    ", 8u);
+	fsutil_put_u16_le(&pbr[11], (SceUInt16)ctx->sectorSize);
+	pbr[13] = (SceUInt8)ctx->sectorsPerCluster;
+	fsutil_put_u16_le(&pbr[14], (SceUInt16)ctx->reservedSectors);
+	pbr[16] = ctx->numFats;
+	fsutil_put_u16_le(&pbr[17], (SceUInt16)ctx->rootDirEntries);
+	if (ctx->totalSectors < 0x10000ull)
+		fsutil_put_u16_le(&pbr[19], (SceUInt16)ctx->totalSectors);
+	else
+		fsutil_put_u32_le(&pbr[32], (SceUInt32)ctx->totalSectors);
+	pbr[21] = 0xF8u;
+	fsutil_put_u16_le(&pbr[24], 63u);
+	fsutil_put_u16_le(&pbr[26], 255u);
+	fsutil_put_u32_le(&pbr[28], ctx->hiddenSectors);
+
+	if (ctx->fsType == FSUTIL_TYPE_FAT12 || ctx->fsType == FSUTIL_TYPE_FAT16) {
+		fsutil_put_u16_le(&pbr[22], (SceUInt16)ctx->fatSectors);
+		pbr[36] = 0x80u;
+		pbr[38] = 0x29u;
+		fsutil_put_u32_le(&pbr[39], volId);
+		memcpy(&pbr[43],
+		       (ctx->fsType == FSUTIL_TYPE_FAT16) ? "NO NAME    FAT16   " : "NO NAME    FAT12   ",
+		       19u);
+	} else if (ctx->fsType == FSUTIL_TYPE_FAT32) {
+		fsutil_put_u32_le(&pbr[36], ctx->fatSectors);
+		fsutil_put_u32_le(&pbr[44], ctx->rootCluster);
+		fsutil_put_u16_le(&pbr[48], 1u); /* FSInfo */
+		fsutil_put_u16_le(&pbr[50], 6u); /* backup boot sector */
+		pbr[64] = 0x80u;
+		pbr[66] = 0x29u;
+		fsutil_put_u32_le(&pbr[67], volId);
+		memcpy(&pbr[71], "NO NAME    FAT32   ", 19u);
+	} else {
+		FSUTIL_DBG("%s: unsupported type(%d)\n", "_prepare_FAT_PBR", (int)ctx->fsType);
+		return FSUTIL_ERR_ENOTSUP;
+	}
+
+	pbr[510] = 0x55u;
+	pbr[511] = 0xAAu;
+	return 0;
+}
+
+static void build_fat32_fsinfo(SceUInt8 *sec, SceUInt32 clusterCount)
+{
+	SceUInt32 freeCount = (clusterCount > 0u) ? (clusterCount - 1u) : 0xFFFFFFFFu;
+
+	memset(sec, 0, FSUTIL_SECTOR_SIZE);
+	fsutil_put_u32_le(&sec[0], 0x41615252u);   /* "RRaA" */
+	fsutil_put_u32_le(&sec[484], 0x61417272u); /* "rrAa" */
+	fsutil_put_u32_le(&sec[488], freeCount);
+	fsutil_put_u32_le(&sec[492], 0xFFFFFFFFu);
+	sec[510] = 0x55u;
+	sec[511] = 0xAAu;
+}
+
+static int format_fat_common(FsUtilFormatCtx *ctx, void *workBuf, SceSize workBufSize)
 {
 	SceUInt8 sector[512];
-	SceUID fd;
-	SceUInt32 totalSectors;
-	SceUInt32 sectorsPerCluster;
-	SceUInt32 fatSectors;
-	SceUInt32 reservedSectors = 32;
-	SceUInt32 numFats = 2;
+	SceUInt32 rootSectors;
+	SceUInt32 dataSectors;
 	SceUInt32 i;
 	int ret;
 
-	if (params == SCE_NULL || params->blockDeviceName == SCE_NULL)
-		return -1;
+	ctx->numFats = 2u;
+	if (ctx->fsType == FSUTIL_TYPE_FAT32) {
+		ctx->reservedSectors = 32u;
+		ctx->rootDirEntries = 0u;
+		ctx->rootCluster = 2u;
+		rootSectors = 0u;
+		ctx->clusterCount = (SceUInt32)(ctx->totalSectors / (SceUInt64)ctx->sectorsPerCluster);
+		ctx->fatSectors = (ctx->clusterCount * 4u + ctx->sectorSize + 7u) / ctx->sectorSize;
+	} else {
+		ctx->reservedSectors = 1u;
+		ctx->rootDirEntries = 512u;
+		ctx->rootCluster = 0u;
+		rootSectors = (ctx->rootDirEntries * 32u + ctx->sectorSize - 1u) / ctx->sectorSize;
+		ctx->clusterCount = (SceUInt32)(ctx->totalSectors / (SceUInt64)ctx->sectorsPerCluster);
+		if (ctx->fsType == FSUTIL_TYPE_FAT12)
+			ctx->fatSectors = (((3u * ctx->clusterCount + 1u) >> 1) + ctx->sectorSize + 2u) / ctx->sectorSize;
+		else
+			ctx->fatSectors = (2u * ctx->clusterCount + ctx->sectorSize + 3u) / ctx->sectorSize;
+	}
+	if (ctx->fatSectors < 1u)
+		ctx->fatSectors = 1u;
 
-	fd = sceIoOpen(params->blockDeviceName, SCE_O_RDWR, 0666);
-	if (fd < 0)
-		return fd;
+	dataSectors = (ctx->totalSectors > (SceUInt64)(ctx->reservedSectors + 2u * ctx->fatSectors + rootSectors))
+	              ? (SceUInt32)(ctx->totalSectors - (SceUInt64)(ctx->reservedSectors + 2u * ctx->fatSectors + rootSectors))
+	              : 0u;
+	ctx->clusterCount = dataSectors / ctx->sectorsPerCluster;
 
-	totalSectors = params->volumeSize ? (SceUInt32)(params->volumeSize / 512u) : 65536u;
-	sectorsPerCluster = params->clusterSize ? (params->clusterSize / 512u) : 8u;
-	if (sectorsPerCluster == 0)
-		sectorsPerCluster = 1u;
-
-	fatSectors = ((totalSectors / sectorsPerCluster) * 4u + 511u) / 512u;
-	if (fatSectors < 1u)
-		fatSectors = 1u;
-
-	/* Build FAT32 Volume Boot Record */
-	memset(sector, 0, sizeof(sector));
-	sector[0] = 0xEB;
-	sector[1] = 0x58;
-	sector[2] = 0x90;
-	memcpy(&sector[3], "MSDOS5.0", 8);
-	put_u16_le(&sector[11], 512);
-	sector[13] = (SceUInt8)sectorsPerCluster;
-	put_u16_le(&sector[14], (SceUInt16)reservedSectors);
-	sector[16] = (SceUInt8)numFats;
-	sector[21] = 0xF8;
-	put_u16_le(&sector[24], 63);
-	put_u16_le(&sector[26], 255);
-	put_u32_le(&sector[32], totalSectors);
-	put_u32_le(&sector[36], fatSectors);
-	put_u32_le(&sector[44], 2); /* root cluster */
-	put_u16_le(&sector[48], 1); /* FSInfo sector */
-	put_u16_le(&sector[50], 6); /* backup boot sector */
-	sector[64] = 0x80;
-	sector[66] = 0x29;
-	put_u32_le(&sector[67], params->volumeId ? params->volumeId : 0x50535032u);
-	memcpy(&sector[71], "NO NAME    ", 11);
-	memcpy(&sector[82], (params->fsType == 3u) ? "EXFAT   " : "FAT32   ", 8);
-	sector[510] = 0x55;
-	sector[511] = 0xAA;
-
-	ret = sceIoWrite(fd, sector, sizeof(sector));
-	if (ret < 0) {
-		sceIoClose(fd);
+	ret = prepare_fat_pbr(sector, ctx);
+	if (ret < 0)
 		return ret;
+
+	/* Write primary PBR (sector 0) and FAT32 backup PBR (sector 6) */
+	ret = fsutil_write_at(ctx->fd, 0, sector, ctx->sectorSize);
+	if (ret < 0)
+		return ret;
+	if (ctx->fsType == FSUTIL_TYPE_FAT32) {
+		ret = fsutil_write_at(ctx->fd, (SceOff)(6u * ctx->sectorSize), sector, ctx->sectorSize);
+		if (ret < 0)
+			return ret;
+		build_fat32_fsinfo(sector, ctx->clusterCount);
+		ret = fsutil_write_at(ctx->fd, (SceOff)ctx->sectorSize, sector, ctx->sectorSize);
+		if (ret < 0)
+			return ret;
+		ret = fsutil_write_at(ctx->fd, (SceOff)(7u * ctx->sectorSize), sector, ctx->sectorSize);
+		if (ret < 0)
+			return ret;
 	}
 
-	/* Write FSInfo sector */
-	memset(sector, 0, sizeof(sector));
-	put_u32_le(&sector[0], 0x41615252u);
-	put_u32_le(&sector[484], 0x61417272u);
-	put_u32_le(&sector[488], 0xFFFFFFFFu);
-	put_u32_le(&sector[492], 3u);
-	sector[510] = 0x55;
-	sector[511] = 0xAA;
-	sceIoWrite(fd, sector, sizeof(sector));
+	/* Initialize both FAT copies */
+	for (i = 0; i < (SceUInt32)ctx->numFats; i++) {
+		SceOff fatOff = (SceOff)(ctx->reservedSectors + i * ctx->fatSectors) * (SceOff)ctx->sectorSize;
+		SceUInt32 clearSecs = (ctx->fatSectors > 64u) ? 64u : ctx->fatSectors;
 
-	/* Zero remaining reserved sectors */
-	memset(sector, 0, sizeof(sector));
-	for (i = 2; i < reservedSectors; i++)
-		sceIoWrite(fd, sector, sizeof(sector));
+		ret = fsutil_zero_range(ctx->fd, fatOff, clearSecs * ctx->sectorSize, workBuf, workBufSize);
+		if (ret < 0)
+			return ret;
 
-	/* Write initial FAT entries (media byte + EOC + root dir cluster EOC) */
-	for (i = 0; i < numFats; i++) {
 		memset(sector, 0, sizeof(sector));
-		put_u32_le(&sector[0], 0x0FFFFFF8u);
-		put_u32_le(&sector[4], 0x0FFFFFFFu);
-		put_u32_le(&sector[8], 0x0FFFFFFFu);
-		sceIoWrite(fd, sector, sizeof(sector));
-		if (fatSectors > 1u) {
-			SceUInt32 s;
-			memset(sector, 0, sizeof(sector));
-			for (s = 1; s < fatSectors && s < 64u; s++)
-				sceIoWrite(fd, sector, sizeof(sector));
+		if (ctx->fsType == FSUTIL_TYPE_FAT32) {
+			fsutil_put_u32_le(&sector[0], 0x0FFFFFF8u);
+			fsutil_put_u32_le(&sector[4], 0xFFFFFFFFu);
+			fsutil_put_u32_le(&sector[8], 0x0FFFFFFFu);
+		} else {
+			sector[0] = 0xF8u;
+			sector[1] = 0xFFu;
+			sector[2] = 0xFFu;
+			sector[3] = (ctx->fsType == FSUTIL_TYPE_FAT12) ? 0x00u : 0xFFu;
+		}
+		ret = fsutil_write_at(ctx->fd, fatOff, sector, ctx->sectorSize);
+		if (ret < 0)
+			return ret;
+	}
+
+	/* Zero root directory (fixed root sectors for FAT12/16, cluster 2 for FAT32) */
+	{
+		SceOff rootOff = (SceOff)(ctx->reservedSectors + (SceUInt32)ctx->numFats * ctx->fatSectors)
+		                 * (SceOff)ctx->sectorSize;
+		SceSize clearBytes = (ctx->fsType == FSUTIL_TYPE_FAT32)
+		                     ? ctx->clusterSize : (rootSectors * ctx->sectorSize);
+		ret = fsutil_zero_range(ctx->fd, rootOff, clearBytes, workBuf, workBufSize);
+		if (ret < 0)
+			return ret;
+	}
+
+	if (ctx->fsType == FSUTIL_TYPE_FAT32)
+		FSUTIL_DBG("Format FAT32\n");
+	else if (ctx->fsType == FSUTIL_TYPE_FAT12)
+		FSUTIL_DBG("Format FAT12\n");
+	else
+		FSUTIL_DBG("Format FAT16\n");
+	return 0;
+}
+
+static int init_format_context(const PdFatFormatParams *params, FsUtilFormatCtx *ctx)
+{
+	FsUtilDeviceInfo devInfo;
+	SceOff devSize;
+	int ret;
+
+	if (params == SCE_NULL || params->blockDeviceName == SCE_NULL)
+		return FSUTIL_ERR_EINVAL;
+
+	memset(ctx, 0, sizeof(*ctx));
+	ctx->params = params;
+	ctx->fd = -1;
+	ctx->sectorSize = FSUTIL_SECTOR_SIZE;
+
+	FSUTIL_DBG("%s: initialize phase(%d)\n", "_check_arguments", (int)params->phase);
+	ctx->fd = sceIoOpen(params->blockDeviceName, SCE_O_RDWR, 0666);
+	if (ctx->fd < 0) {
+		FSUTIL_DBG("%s: sceIoOpen for (%s) failed[%#x]\n",
+		           "_check_arguments", params->blockDeviceName, (int)ctx->fd);
+		return (int)ctx->fd;
+	}
+
+	memset(&devInfo, 0, sizeof(devInfo));
+	if (fsutil_get_device_info(params->blockDeviceName, &devInfo) == 0 && devInfo.sectorCount > 0u) {
+		ctx->hiddenSectors = devInfo.startLba;
+		devSize = (SceOff)devInfo.sectorCount * (SceOff)ctx->sectorSize;
+	} else {
+		devSize = sceIoLseek(ctx->fd, 0, SCE_SEEK_END);
+		if (devSize <= 0)
+			devSize = params->volumeSize ? (SceOff)params->volumeSize : (SceOff)(65536u * FSUTIL_SECTOR_SIZE);
+		sceIoLseek(ctx->fd, 0, SCE_SEEK_SET);
+	}
+
+	ctx->volumeBytes = (params->volumeSize != 0ull) ? params->volumeSize : (SceUInt64)devSize;
+	if ((ctx->volumeBytes & (SceUInt64)(ctx->sectorSize - 1u)) != 0ull) {
+		FSUTIL_DBG("%s: request volume_size[%#llx] isn't aligned with sector_size[%#x]\n",
+		           "_check_arguments", ctx->volumeBytes, ctx->sectorSize);
+		sceIoClose(ctx->fd);
+		ctx->fd = -1;
+		return FSUTIL_ERR_EINVAL;
+	}
+	ctx->totalSectors = ctx->volumeBytes / (SceUInt64)ctx->sectorSize;
+
+	ctx->clusterSize = (params->clusterSize != 0u) ? params->clusterSize : 0x8000u;
+	if (ctx->clusterSize < ctx->sectorSize || (ctx->clusterSize & (ctx->clusterSize - 1u)) != 0u) {
+		FSUTIL_DBG("%s: invalid cluster_size(%u)\n", "_check_arguments", ctx->clusterSize);
+		sceIoClose(ctx->fd);
+		ctx->fd = -1;
+		return FSUTIL_ERR_EINVAL;
+	}
+	ctx->sectorsPerCluster = ctx->clusterSize / ctx->sectorSize;
+
+	if (params->fsType >= FSUTIL_TYPE_FAT12 && params->fsType <= FSUTIL_TYPE_EXFAT)
+		ctx->fsType = (SceUInt8)params->fsType;
+	else
+		ctx->fsType = detect_fat_type(ctx->volumeBytes, ctx->clusterSize, ctx->sectorSize);
+
+	ret = 0;
+	return ret;
+}
+
+int sceFsUtilFatFormatGetImageSize(PdFatFormatParams *params, SceUInt32 *outImageSize)
+{
+	FsUtilFormatCtx ctx;
+	SceUInt32 imgSize;
+	int ret;
+
+	if (params == SCE_NULL || outImageSize == SCE_NULL)
+		return FSUTIL_ERR_EINVAL;
+
+	ret = init_format_context(params, &ctx);
+	if (ret < 0)
+		return ret;
+
+	if (ctx.fsType == FSUTIL_TYPE_EXFAT) {
+		SceUInt32 fatSecs = ((SceUInt32)(ctx.totalSectors / ctx.sectorsPerCluster) * 4u + 511u) / 512u;
+		imgSize = (128u + fatSecs) * ctx.sectorSize + FSUTIL_UPCASE_BYTES + ctx.clusterSize * 2u;
+	} else if (ctx.fsType == FSUTIL_TYPE_FAT32) {
+		SceUInt32 fatSecs = ((SceUInt32)(ctx.totalSectors / ctx.sectorsPerCluster) * 4u + 511u) / 512u;
+		imgSize = (32u + 2u * fatSecs) * ctx.sectorSize + ctx.clusterSize;
+	} else {
+		SceUInt32 fatSecs = ((SceUInt32)(ctx.totalSectors / ctx.sectorsPerCluster) * 2u + 511u) / 512u;
+		imgSize = (1u + 2u * fatSecs + 32u) * ctx.sectorSize;
+	}
+	*outImageSize = imgSize;
+
+	ret = sceIoClose(ctx.fd);
+	if (ret < 0)
+		FSUTIL_DBG("%s: sceIoClose failed[%#x]\n", "cleanup", ret);
+	return (ret < 0) ? ret : 0;
+}
+
+int sceFsUtilFatFormat(const PdFatFormatParams *params)
+{
+	FsUtilFormatCtx ctx;
+	int ret, closeRet;
+
+	ret = init_format_context(params, &ctx);
+	if (ret < 0)
+		return ret;
+
+	FSUTIL_DBG("cluster_size=0x%x\n", ctx.clusterSize);
+	FSUTIL_DBG("volume_size=0x%llx\n", ctx.volumeBytes);
+	FSUTIL_DBG("volume_id=0x%x\n", params->volumeId);
+
+	/* On entire removable/XMC block devices, issue low-level device format & MBR first */
+	if (strncmp(params->blockDeviceName, "sdstor0:xmc-", 12u) == 0 &&
+	    strstr(params->blockDeviceName, "-entire") != SCE_NULL) {
+		(void)fsutil_device_format(params->blockDeviceName);
+		if (params->workBuffer != SCE_NULL && params->workBufferSize >= FSUTIL_SECTOR_SIZE) {
+			if (fsutil_prepare_rm_mbr(params->blockDeviceName, ctx.fd, ctx.volumeBytes,
+			                          ctx.sectorSize, params->workBuffer,
+			                          params->workBufferSize) == 0) {
+				(void)fsutil_write_at(ctx.fd, 0, params->workBuffer, FSUTIL_SECTOR_SIZE);
+			}
 		}
 	}
 
-	/* Clear root cluster */
-	memset(sector, 0, sizeof(sector));
-	for (i = 0; i < sectorsPerCluster; i++)
-		sceIoWrite(fd, sector, sizeof(sector));
+	if (ctx.fsType == FSUTIL_TYPE_EXFAT)
+		ret = fsutil_format_exfat(&ctx, params->workBuffer, params->workBufferSize);
+	else
+		ret = format_fat_common(&ctx, params->workBuffer, params->workBufferSize);
 
-	sceIoClose(fd);
-	return 0;
+	closeRet = sceIoClose(ctx.fd);
+	if (closeRet < 0) {
+		FSUTIL_DBG("%s: sceIoClose failed[%#x]\n", "cleanup", closeRet);
+		if (ret >= 0)
+			ret = closeRet;
+	}
+	return ret;
 }
 
 /*

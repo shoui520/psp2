@@ -1,12 +1,28 @@
-# Self-contained Makefile for NGP/kermit/src/application/factTest (SDK 4.000.000)
+# Self-contained Makefile for NGP/kermit/src/application/factTest
+# Supports both SDK 4.000.000 (FW=4.00, default) and SDK 3.650.011 (FW=3.65).
 # Zero dependency on sys/ or vsh/. Compiles C/C++ with tools/gcc48.sh (ARM mode),
 # compiles all GXP shaders from .vp/.fp Cg sources via tools/cgc.py (psp2cgc.exe),
 # generates SCE import/export tables via tools/mkprx.py, and links factTest.velf.
 
+FW       ?= 4.00
+
 ROOT     := ../../../../..
 KERMIT   := ../../..
 LIBPD    := ../../lib/libpd
-O        ?= $(KERMIT)/build/factTest
+
+ifeq ($(FW),3.65)
+  FACTTEST_NID     := 0x85a4e3b5
+  FACTTEST_SDK_VER := 0x03650011
+  FW_DEFS          := -DKERMIT_FW_365=1 -DKERMIT_SDK_VERSION=0x03650011u
+  O                ?= $(KERMIT)/build/factTest_365
+else ifeq ($(FW),4.00)
+  FACTTEST_NID     := 0x6d1af97f
+  FACTTEST_SDK_VER := 0x04000000
+  FW_DEFS          := -DKERMIT_FW_400=1 -DKERMIT_SDK_VERSION=0x04000000u
+  O                ?= $(KERMIT)/build/factTest
+else
+  $(error Unsupported FW=$(FW); expected 4.00 or 3.65)
+endif
 
 PYTHON   := python3
 GCC48    := $(ROOT)/tools/gcc48.sh
@@ -20,10 +36,10 @@ INCLUDES := -I$(KERMIT)/include -I$(LIBPD) -I.
 TARGET   := -mcpu=cortex-a9 -marm -mfloat-abi=softfp -mfpu=neon -fno-short-enums \
             -fno-section-anchors -fno-optimize-sibling-calls -MMD -MP
 CFLAGS   := $(TARGET) -O2 -ffreestanding -fno-builtin -std=gnu99 -Wall -Wno-unused-function \
-            -Wno-unused-variable -Wno-format $(INCLUDES)
+            -Wno-unused-variable -Wno-format $(FW_DEFS) $(INCLUDES)
 CXXFLAGS := $(TARGET) -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-rtti \
             -fno-threadsafe-statics -fno-use-cxa-atexit -Wall -Wno-unused-function \
-            -Wno-unused-variable -Wno-format $(INCLUDES)
+            -Wno-unused-variable -Wno-format $(FW_DEFS) $(INCLUDES)
 ASFLAGS  := -mcpu=cortex-a9 -marm -mfloat-abi=softfp -mfpu=neon -I$(O)
 
 # 22 unique Cg shaders (covering all 30 embedded GXP slots in factTest_3.50_sdk400_base.elf)
@@ -110,8 +126,8 @@ $(O)/scetables.S: exports.yml $(KERMIT)/stubs/factTest_nids.yml $(KERMIT)/stubs/
 	$(MKPRX) tables -o $@ \
 		--exports exports.yml \
 		--nids $(KERMIT)/stubs/factTest_nids.yml \
-		--nid 0x6d1af97f \
-		--sdk-version 0x04000000 \
+		--nid $(FACTTEST_NID) \
+		--sdk-version $(FACTTEST_SDK_VER) \
 		--import $(FACTTEST_IMPORTS) \
 		--import-nids $(FACTTEST_IMPORT_NIDS)
 
