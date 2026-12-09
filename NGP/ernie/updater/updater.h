@@ -156,8 +156,9 @@ struct UpdHostLink {
 #else
 	unsigned int	config;		/* HostLinkConfig's */
 #endif
-#if SOURCE_0103
-	unsigned int	frameSize;	/* the PS TV's: a word, as the application's */
+#if SOURCE_0103 || UPD_0127
+	unsigned int	frameSize;	/* the PS TV's and the IRS-1001 boards' factory one: a word,
+					   as the application's */
 #else
 	unsigned char	frameSize;
 	unsigned char	reserved;
@@ -281,7 +282,7 @@ extern unsigned char input1Bit5Active(void);
 #else
 extern int input1Bit5Active(void);
 #endif
-#if UPD_060D_FORMS
+#if UPD_060D_FORMS && !(UPD_0127 && HW_IS(0x00601000))	/* 0x00601000's factory one: the earlier */
 extern int intp11Low(void);
 #else
 extern unsigned char intp11Low(void);
@@ -373,6 +374,10 @@ extern unsigned int hostCommandSlow(unsigned int command, struct HostSlowCommand
 extern unsigned char hostCommandFast(unsigned int command);
 extern unsigned char hostCommandSlow(unsigned int command, struct HostSlowCommand *slow);
 #endif
+/* serial2.c's empty serialSetLevel, which 0x00601000's factory updater does not have */
+#define SERIAL_SET_LEVEL	(BOARD_SERIAL2 && !(UPD_0127 && HW_IS(0x00601000)))
+#if SERIAL_SET_LEVEL
 extern unsigned char serialSetLevel(unsigned char level);
+#endif
 
 #endif

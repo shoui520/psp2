@@ -53,7 +53,7 @@ _fslRunFromRam:
 	XCHW	AX, DE
 	MOVW	HL, #LOWW (_fslRamSetFlbts)
 	MOVW	AX, #HIGHW (_fslRamSetFlbts)
-	MOV	C, #_fslRamEnd - _fslRamSetFlbts
+	MOV	C, #fslRamEnd - _fslRamSetFlbts
 	CALL	$!_fslCopy
 	POP	BC
 	POP	DE
@@ -99,7 +99,7 @@ _fslSetFlbts:
 	MOV	!FLBTS, A
 	POP	PSW
 	RET
-_fslRamEnd:
+fslRamEnd:	; the end of what fslRunFromRam copies (a marker, not a function)
 
 ; nothing calls it: FLBTS = B, FLMD0's pull-up off, and the reset vector run
 _fslSwapBootCluster:

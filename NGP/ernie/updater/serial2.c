@@ -289,11 +289,13 @@ unsigned char serial2SetP71(unsigned char level)
 	return level & 1;
 }
 
+#if SERIAL_SET_LEVEL
 /* PLACEHOLDER: takes a level and does nothing; called with 0 by serialOpen1, 1 by serialOpen2 */
 unsigned char serialSetLevel(unsigned char level)
 {
 	return 0;
 }
+#endif
 
 #if SERIAL2_ARM
 /* 1 when a byte of the test area is not 0 */

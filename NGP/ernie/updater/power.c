@@ -61,7 +61,15 @@ unsigned char levelTrim(unsigned char level, unsigned char trim)
 {
 	unsigned char result;
 
-#if CHIP_RL78
+#if UPD_0127
+	/* the IRS-1001 boards' factory updater: the sum kept within 0x48..0x87 */
+	result = level + trim;
+	if (result < 0x48)
+		result = 0x48;
+	if (result >= 0x88)
+		result = 0x87;
+	return result;
+#elif CHIP_RL78
 	/* the slim's: the sum kept within 60..123, counted down from 123 */
 	result = level + trim;
 	if (result < 60)
@@ -160,6 +168,8 @@ void powerOn(void)
 	timerStart(TIMER_RTC(0x17), 1);
 #elif SOURCE_0103
 	timerStart(TIMER_RTC(0x17), 10);
+#elif UPD_0127
+	timerStart(TIMER_RTC(0x17), 1);
 #else
 	timerStart(TIMER(0x18), 1);
 #endif
@@ -281,8 +291,10 @@ void powerResume(void)
 	powerSeqResume();
 	powerWaitInit();
 	P91 = 0;
+#if BOARD_POWER_P92_P15
 	P92 = 0;
 	P1.5 = 0;
+#endif
 	powerDelayMs(1);
 	P1.7 = 1;
 	powerDelayMs(1);
@@ -291,6 +303,7 @@ void powerResume(void)
 	powerCleared[0] = 0;
 	powerCleared[1] = 0;
 	keyPortsEnable();
+	return;
 }
 
 void powerOff(void)
@@ -308,8 +321,10 @@ void powerOff(void)
 	powerSeqOff();
 #endif
 	keyPortsDisable();
+	return;
 }
 
+#if !UPD_0127	/* none in the factory's */
 void powerSuspend(void)
 {
 	powerWaitInit();
@@ -328,6 +343,7 @@ void powerSuspend(void)
 	keyPortsDisable();
 	powerWaitStop();
 }
+#endif
 #endif /* SOURCE_0103 */
 
 /* TM03 stopped */

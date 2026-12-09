@@ -53,10 +53,23 @@
 #else
 #define UPD_0103		0
 #endif
+/* the factory's updater of the IRS-1001 boards (0x006): downloader 0x0127 of July 2012, which the
+   manufacturing firmware (2.00, the peri1 package) writes and no update rewrites, so a board
+   runs it with every application version (its build: the board's application version); built
+   from the application's 0x0100060A (its copy of the application's version block says so; the
+   block at 0x1f00 gives 0x01000200) */
+#if (defined(ERNIE_UPDATER)) && HW_FAMILY == 0x006
+#define UPD_0127		1
+#else
+#define UPD_0127		0
+#endif
 /* the application's revision a program's files are built from (its version block gives it):
    the updaters of 0x01000306, 0x0100060D, 0x01030511 and 0x0105 carry the application's
-   0x00090800, 0x0100010A, 0x01030505 and 0x01050030, every other program its own */
-#if (defined(ERNIE_UPDATER)) && ERNIE_FW == 0x01000306
+   0x00090800, 0x0100010A, 0x01030505 and 0x01050030, the IRS-1001 boards' factory updater
+   0x0100060A, every other program its own */
+#if UPD_0127
+#define APP_FW			0x0100060A
+#elif (defined(ERNIE_UPDATER)) && ERNIE_FW == 0x01000306
 #define APP_FW			0x00090800
 #elif (defined(ERNIE_UPDATER)) && ERNIE_FW == 0x0100060D
 #define APP_FW			0x0100010A

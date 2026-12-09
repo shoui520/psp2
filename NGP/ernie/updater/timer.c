@@ -26,7 +26,7 @@ int timerInit(void)
 	for (i = 0; i < TIMER_COUNT; i++) {
 		timers[i].time = 0;
 		timers[i].state = 0;
-#if SOURCE_0103	/* the PS TV's: the application's timers, a handler needed to start */
+#if SOURCE_0103 || UPD_0127	/* the PS TV's and the factory's: the application's timers, a handler needed to start */
 		timers[i].handlerSet = 0;
 #endif
 		timers[i].handler = NULL;
@@ -43,7 +43,7 @@ int timerSetHandler(unsigned char id, struct TimerHandler *handler)
 {
 	if (id < TIMER_COUNT) {
 		timers[id].handler = handler->handler;
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127
 		timers[id].handlerSet = 1;
 #endif
 		return 0;
@@ -54,7 +54,7 @@ int timerSetHandler(unsigned char id, struct TimerHandler *handler)
 /* arms a timer to run its handler after ticks more ticks */
 int timerStart(unsigned char id, unsigned int ticks)
 {
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127
 	if (id >= TIMER_COUNT)
 		return 1;
 	if (timers[id].handlerSet == 0)
@@ -78,7 +78,7 @@ int timerStart(unsigned char id, unsigned int ticks)
 		EI();
 		return 0;
 	}
-#if !SOURCE_0103
+#if !SOURCE_0103 && !UPD_0127
 	return 1;
 #endif
 }
@@ -163,7 +163,7 @@ void timerTick(void)
 	for (i = 0; i < TIMER_RTC_FIRST; i++) {
 		if (timers[i].state == 1 && timers[i].time == timerTicks) {
 			timers[i].state = 0;
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127
 			if (timers[i].handler != NULL)
 #endif
 				timers[i].handler();

@@ -181,7 +181,7 @@ static unsigned long stateWakeMaskHigh;		/* DOL-1002: wake factors 0x20-0x3f's *
 					 stateTransition(&transitionEvent))
 #endif
 
-#if !SOURCE_0103	/* not in the slim's */
+#if !FW_SINCE(0x0100060B)	/* gone since 0x0100060B, with the trace */
 void stateHostStop(void)
 {
 	hostIntDisable();

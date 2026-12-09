@@ -257,8 +257,8 @@ unsigned int serialChecksum(unsigned char *data, unsigned int length)
 /* runs the command received (unless its status is not 0) and answers it */
 unsigned char serialDispatch(void)
 {
-#if BOARD_SERIAL2 || FW_SINCE(0x0100060D)
-	unsigned int i;		/* 0x0100060D keeps it where it is unused */
+#if BOARD_SERIAL2 || (FW_SINCE(0x0100060D) && !UPD_0127)
+	unsigned int i;		/* 0x0100060D keeps it where it is unused (not the factory's) */
 #endif
 	struct SerialBuffer request;
 	struct SerialBuffer response;
@@ -359,7 +359,7 @@ unsigned char serialReopen(int baud)
 
 unsigned char serialOpen1(int baud)
 {
-#if BOARD_SERIAL2
+#if SERIAL_SET_LEVEL
 	serialSetLevel(0);
 #endif
 	uart3Open(baud);
@@ -379,8 +379,10 @@ unsigned char serialOpen2(int baud)
 {
 	uart3Open(baud);
 	serialStart(2);
-#if BOARD_SERIAL2
+#if SERIAL_SET_LEVEL
 	serialSetLevel(1);
+#endif
+#if BOARD_SERIAL2
 	serial2SetP71(0);
 #endif
 	serial.link = 2;
@@ -492,7 +494,11 @@ unsigned char serialNotify(void)
 			}
 		}
 	#endif
+#if UPD_0127	/* the factory's: as the application's since 0x0100060B, only with no status */
+	} else if ((serial.mode & SERIAL_MODE) == 1 && serial.status == 0) {
+#else
 	} else if ((serial.mode & SERIAL_MODE) == 1) {
+#endif
 		i = serialNotifies1Count();
 		while (i--) {
 			if ((serial.command & 0x7fff) == serialNotifies1[i].command) {

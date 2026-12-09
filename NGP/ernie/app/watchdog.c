@@ -33,8 +33,8 @@ int watchdogSetup(void)
 	handler.handler = watchdogExpire;
 	timerSetHandler(WATCHDOG_TIMER, &handler);
 	keep = &configGet()->watchdogKeep;
-#if (defined(ERNIE_UPDATER)) && SOURCE_0103
-	/* the PS TV's updater: the config's setting when it started from the reset, the one it
+#if (defined(ERNIE_UPDATER)) && (SOURCE_0103 || UPD_0127)
+	/* the PS TV's updater (and the IRS-1001 boards' factory one): the config's setting when it started from the reset, the one it
 	   keeps after an update (the slim's 0x0105 updater asks updater.c) */
 #if BOARD_USS1001 && SOURCE_0104
 	if (updResetGet()) {

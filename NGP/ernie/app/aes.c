@@ -4,8 +4,10 @@
  * bytes of the block). The state is the block in RAM, column by column (state[r + 4 * c]); the
  * round keys are the words of the key schedule, byte 0 the first.
  */
-#if (!defined(ERNIE_UPDATER) && ERNIE_FW >= 0x0100060B) || (defined(ERNIE_UPDATER) && ERNIE_FW >= 0x01030000)
-/* memcpy expanded in place, as Sony's 0x0100060B build does (and the PS TV's updater) */
+#if (!defined(ERNIE_UPDATER) && ERNIE_FW >= 0x0100060B) || (defined(ERNIE_UPDATER) && ERNIE_FW >= 0x01030000) || \
+    (defined(ERNIE_UPDATER) && ERNIE_HW >= 0x00600000 && ERNIE_HW < 0x00700000)
+/* memcpy expanded in place, as Sony's 0x0100060B build does (and the PS TV's updater, and the
+   IRS-1001 boards' factory one: UPD_0127, before ernie.h defines it) */
 #pragma inline
 #endif
 #include <stddef.h>
@@ -14,7 +16,7 @@
 #include "ernie.h"
 #include "aes.h"
 #include "board.h"
-#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && SOURCE_0103)
+#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && (SOURCE_0103 || (UPD_0127 && !HW_IS(0x00601000))))
 #include "aestable.h"
 #else
 #include "gf.h"
@@ -129,11 +131,21 @@ static const char aesRevision[] = "$Rev: 1344 $";
 
 /* 0x0100060B (rev 4488): table-driven rounds (aestable.c), each round one function, the block
    length fixed at 4 words, and only the CBC mode */
-#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && SOURCE_0103)
-/* and the PS TV's updater (0x01030603): the application's rounds, with near null tests */
+#if (!defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)) || (defined(ERNIE_UPDATER) && (SOURCE_0103 || (UPD_0127 && !HW_IS(0x00601000))))
+/* and the PS TV's updater (0x01030603) and the IRS-1001 boards' factory one: the
+   application's rounds, with near null tests (not 0x00601000's factory one: the earlier rounds,
+   on gf.c, and no tables at 0x1200) */
 #define AES_TABLES	1
 #else
 #define AES_TABLES	0
+#endif
+
+/* the modes: only CBC, through a block XOR (0x0100060B's, and the updaters' that have its
+   rounds; and 0x00601000's factory updater, with the earlier rounds) */
+#if AES_TABLES || (defined(ERNIE_UPDATER) && UPD_0127)
+#define AES_CBC_ONLY	1
+#else
+#define AES_CBC_ONLY	0
 #endif
 
 /* a round's key: its 4 words of 4 bytes (the offset in char arithmetic, as the original) */
@@ -150,7 +162,6 @@ static void aesSubBytesShiftRows(unsigned char __near *state);
 static void aesRound(unsigned char __near *state);
 static void aesInvRound(unsigned char __near *state);
 static void aesInvShiftRowsSubBytes(unsigned char __near *state);
-static void aesXor(unsigned char __near *dst, const unsigned char __near *src);
 #else
 static void aesSubBytes(unsigned char __near *state);
 static void aesShiftRows(unsigned char __near *state);
@@ -158,9 +169,14 @@ static void aesMixColumns(unsigned char __near *state);
 static void aesInvShiftRows(unsigned char __near *state);
 static void aesInvSubBytes(unsigned char __near *state);
 static void aesInvMixColumns(unsigned char __near *state);
+#if !AES_CBC_ONLY
 static void aesXor(unsigned char __near *dst, const unsigned char __near *a,
 		   const unsigned char __near *b, unsigned char len);
 static void aesIncrementCounter(unsigned char __near *counter);
+#endif
+#endif
+#if AES_CBC_ONLY
+static void aesXor(unsigned char __near *dst, const unsigned char __near *src);
 #endif
 
 int aesKeyExpansion(const unsigned long *key, struct AesKey __near *ks)
@@ -172,7 +188,7 @@ int aesKeyExpansion(const unsigned long *key, struct AesKey __near *ks)
 		return AES_ERROR_NULL;
 	if (ks->nk < 4 || ks->nk > 8)
 		return AES_ERROR_KEY_LENGTH;
-#if AES_TABLES
+#if AES_CBC_ONLY
 	if (ks->nb != 4)
 		return AES_ERROR_BLOCK_LENGTH;
 	nk = ks->nk;
@@ -464,91 +480,14 @@ static void aesInvShiftRowsSubBytes(unsigned char __near *state)
 	state[15] = t;
 }
 
-/* dst ^= src, a block, from the last byte; never called */
-static void aesXor(unsigned char __near *dst, const unsigned char __near *src)
-{
-	unsigned char i;
-
-	i = AES_BLOCK_SIZE;
-	while (i != 0) {
-		i--;
-		dst[i] ^= src[i];
-	}
-}
-
-int aesCbcEncrypt(const unsigned char __near *in, unsigned char __near *out,
-		  struct AesKey __near *ks, const unsigned char *iv, unsigned int len)
-{
-	char ret;
-	unsigned char block[AES_BLOCK_SIZE];
-
-	if (len % AES_BLOCK_SIZE)
-		return AES_ERROR_LENGTH;
-	memcpy((unsigned char __near *)block, iv, AES_BLOCK_SIZE);
-	while (len != 0) {
-		block[0] ^= in[0];
-		block[1] ^= in[1];
-		block[2] ^= in[2];
-		block[3] ^= in[3];
-		block[4] ^= in[4];
-		block[5] ^= in[5];
-		block[6] ^= in[6];
-		block[7] ^= in[7];
-		block[8] ^= in[8];
-		block[9] ^= in[9];
-		block[10] ^= in[10];
-		block[11] ^= in[11];
-		block[12] ^= in[12];
-		block[13] ^= in[13];
-		block[14] ^= in[14];
-		block[15] ^= in[15];
-		ret = aesEncrypt(block, out, ks);
-		memcpy((unsigned char __near *)block, out, AES_BLOCK_SIZE);
-		in += AES_BLOCK_SIZE;
-		out += AES_BLOCK_SIZE;
-		len -= AES_BLOCK_SIZE;
-	}
-	return ret;
-}
-
-int aesCbcDecrypt(const unsigned char __near *in, unsigned char __near *out,
-		  struct AesKey __near *ks, const unsigned char *iv, unsigned int len)
-{
-	char ret;
-	unsigned char block[AES_BLOCK_SIZE];
-
-	if (len % AES_BLOCK_SIZE)
-		return AES_ERROR_LENGTH;
-	memcpy((unsigned char __near *)block, iv, AES_BLOCK_SIZE);
-	while (len != 0) {
-		ret = aesDecrypt(in, out, ks);
-		out[0] ^= block[0];
-		out[1] ^= block[1];
-		out[2] ^= block[2];
-		out[3] ^= block[3];
-		out[4] ^= block[4];
-		out[5] ^= block[5];
-		out[6] ^= block[6];
-		out[7] ^= block[7];
-		out[8] ^= block[8];
-		out[9] ^= block[9];
-		out[10] ^= block[10];
-		out[11] ^= block[11];
-		out[12] ^= block[12];
-		out[13] ^= block[13];
-		out[14] ^= block[14];
-		out[15] ^= block[15];
-		memcpy((unsigned char __near *)block, in, AES_BLOCK_SIZE);
-		out += AES_BLOCK_SIZE;
-		in += AES_BLOCK_SIZE;
-		len -= AES_BLOCK_SIZE;
-	}
-	return ret;
-}
 #else
 int aesEncrypt(const unsigned char __near *in, unsigned char __near *out, struct AesKey __near *ks)
 {
+#if AES_CBC_ONLY	/* 0x00601000's factory updater: the later checks, 4-word blocks only */
+	unsigned char round, nr;
+#else
 	unsigned char round, nk, nr;
+#endif
 #if !FW_SINCE(0x00090804)
 	unsigned long unused;		/* 0x00090206 keeps four more bytes in the frame */
 #endif
@@ -557,6 +496,11 @@ int aesEncrypt(const unsigned char __near *in, unsigned char __near *out, struct
 		return AES_ERROR_NULL;
 	if (ks->nk < 4 || ks->nk > 8)
 		return AES_ERROR_KEY_LENGTH;
+#if AES_CBC_ONLY
+	if (ks->nb != 4)
+		return AES_ERROR_BLOCK_LENGTH;
+	nr = ks->nk + 6;
+#else
 	if (ks->nb < 4 || ks->nb > 8)
 		return AES_ERROR_BLOCK_LENGTH;
 	nk = ks->nk;
@@ -564,6 +508,7 @@ int aesEncrypt(const unsigned char __near *in, unsigned char __near *out, struct
 		nr = nk + 6;
 	else
 		nr = 10;
+#endif
 	memcpy(out, in, AES_BLOCK_SIZE);
 	aesAddRoundKey(out, (const unsigned char *)ks->w);
 	for (round = 1; round < nr; round++) {
@@ -580,7 +525,11 @@ int aesEncrypt(const unsigned char __near *in, unsigned char __near *out, struct
 
 int aesDecrypt(const unsigned char __near *in, unsigned char __near *out, struct AesKey __near *ks)
 {
+#if AES_CBC_ONLY	/* 0x00601000's factory updater: the later checks, 4-word blocks only */
+	unsigned char round, nr;
+#else
 	unsigned char round, nk, nr;
+#endif
 #if !FW_SINCE(0x00090804)
 	unsigned long unused;		/* 0x00090206 keeps four more bytes in the frame */
 #endif
@@ -589,6 +538,11 @@ int aesDecrypt(const unsigned char __near *in, unsigned char __near *out, struct
 		return AES_ERROR_NULL;
 	if (ks->nk < 4 || ks->nk > 8)
 		return AES_ERROR_KEY_LENGTH;
+#if AES_CBC_ONLY
+	if (ks->nb != 4)
+		return AES_ERROR_BLOCK_LENGTH;
+	nr = ks->nk + 6;
+#else
 	if (ks->nb < 4 || ks->nb > 8)
 		return AES_ERROR_BLOCK_LENGTH;
 	nk = ks->nk;
@@ -596,6 +550,7 @@ int aesDecrypt(const unsigned char __near *in, unsigned char __near *out, struct
 		nr = nk + 6;
 	else
 		nr = 10;
+#endif
 	memcpy(out, in, AES_BLOCK_SIZE);
 	aesAddRoundKey(out, ROUND_KEY(ks, nr));
 	for (round = nr - 1; round != 0; round--) {
@@ -610,6 +565,7 @@ int aesDecrypt(const unsigned char __near *in, unsigned char __near *out, struct
 	return 0;
 }
 
+#if !AES_CBC_ONLY
 int aesCbcEncrypt(const unsigned char __near *in, unsigned char __near *out,
 		  struct AesKey __near *ks, const unsigned char *iv, unsigned int len)
 {
@@ -730,6 +686,8 @@ int aesCtr(const unsigned char __near *in, unsigned char __near *out, struct Aes
 	return ret;
 }
 
+#endif
+
 static void aesAddRoundKey(unsigned char __near *state, const unsigned char *key)
 {
 	unsigned char i;
@@ -780,6 +738,24 @@ static void aesMixColumns(unsigned char __near *state)
 	unsigned char i;
 
 	for (i = 0; i < AES_BLOCK_SIZE; i += 4) {
+#if AES_CBC_ONLY	/* 0x00601000's factory updater: each byte one expression */
+		column[0] = gfMul2(state[i]) ^
+			    gfMul3(state[i + 1]) ^
+			    state[i + 2] ^
+			    state[i + 3];
+		column[1] = state[i] ^
+			    gfMul2(state[i + 1]) ^
+			    gfMul3(state[i + 2]) ^
+			    state[i + 3];
+		column[2] = state[i] ^
+			    state[i + 1] ^
+			    gfMul2(state[i + 2]) ^
+			    gfMul3(state[i + 3]);
+		column[3] = gfMul3(state[i]) ^
+			    state[i + 1] ^
+			    state[i + 2] ^
+			    gfMul2(state[i + 3]);
+#else
 		column[0] = gfMul2(state[i]);
 		column[0] ^= gfMul3(state[i + 1]);
 		column[0] ^= state[i + 2];
@@ -796,6 +772,7 @@ static void aesMixColumns(unsigned char __near *state)
 		column[3] ^= state[i + 1];
 		column[3] ^= state[i + 2];
 		column[3] ^= gfMul2(state[i + 3]);
+#endif
 		state[i] = column[0];
 		state[i + 1] = column[1];
 		state[i + 2] = column[2];
@@ -845,6 +822,24 @@ static void aesInvMixColumns(unsigned char __near *state)
 	unsigned char i;
 
 	for (i = 0; i < AES_BLOCK_SIZE; i += 4) {
+#if AES_CBC_ONLY	/* 0x00601000's factory updater: each byte one expression */
+		column[0] = gfMul14(state[i]) ^
+			    gfMul11(state[i + 1]) ^
+			    gfMul13(state[i + 2]) ^
+			    gfMul9(state[i + 3]);
+		column[1] = gfMul9(state[i]) ^
+			    gfMul14(state[i + 1]) ^
+			    gfMul11(state[i + 2]) ^
+			    gfMul13(state[i + 3]);
+		column[2] = gfMul13(state[i]) ^
+			    gfMul9(state[i + 1]) ^
+			    gfMul14(state[i + 2]) ^
+			    gfMul11(state[i + 3]);
+		column[3] = gfMul11(state[i]) ^
+			    gfMul13(state[i + 1]) ^
+			    gfMul9(state[i + 2]) ^
+			    gfMul14(state[i + 3]);
+#else
 		column[0] = gfMul14(state[i]);
 		column[0] ^= gfMul11(state[i + 1]);
 		column[0] ^= gfMul13(state[i + 2]);
@@ -861,6 +856,7 @@ static void aesInvMixColumns(unsigned char __near *state)
 		column[3] ^= gfMul13(state[i + 1]);
 		column[3] ^= gfMul9(state[i + 2]);
 		column[3] ^= gfMul14(state[i + 3]);
+#endif
 		state[i] = column[0];
 		state[i + 1] = column[1];
 		state[i + 2] = column[2];
@@ -868,6 +864,7 @@ static void aesInvMixColumns(unsigned char __near *state)
 	}
 }
 
+#if !AES_CBC_ONLY
 /* dst = a ^ b, len bytes, from the last */
 static void aesXor(unsigned char __near *dst, const unsigned char __near *a,
 		   const unsigned char __near *b, unsigned char len)
@@ -886,5 +883,90 @@ static void aesIncrementCounter(unsigned char __near *counter)
 	low = ++counter[1];
 	if (low == 0)
 		counter[0]++;
+}
+#endif
+#endif
+
+#if AES_CBC_ONLY
+/* dst ^= src, a block, from the last byte; never called */
+static void aesXor(unsigned char __near *dst, const unsigned char __near *src)
+{
+	unsigned char i;
+
+	i = AES_BLOCK_SIZE;
+	while (i != 0) {
+		i--;
+		dst[i] ^= src[i];
+	}
+}
+
+int aesCbcEncrypt(const unsigned char __near *in, unsigned char __near *out,
+		  struct AesKey __near *ks, const unsigned char *iv, unsigned int len)
+{
+	char ret;
+	unsigned char block[AES_BLOCK_SIZE];
+
+	if (len % AES_BLOCK_SIZE)
+		return AES_ERROR_LENGTH;
+	memcpy((unsigned char __near *)block, iv, AES_BLOCK_SIZE);
+	while (len != 0) {
+		block[0] ^= in[0];
+		block[1] ^= in[1];
+		block[2] ^= in[2];
+		block[3] ^= in[3];
+		block[4] ^= in[4];
+		block[5] ^= in[5];
+		block[6] ^= in[6];
+		block[7] ^= in[7];
+		block[8] ^= in[8];
+		block[9] ^= in[9];
+		block[10] ^= in[10];
+		block[11] ^= in[11];
+		block[12] ^= in[12];
+		block[13] ^= in[13];
+		block[14] ^= in[14];
+		block[15] ^= in[15];
+		ret = aesEncrypt(block, out, ks);
+		memcpy((unsigned char __near *)block, out, AES_BLOCK_SIZE);
+		in += AES_BLOCK_SIZE;
+		out += AES_BLOCK_SIZE;
+		len -= AES_BLOCK_SIZE;
+	}
+	return ret;
+}
+
+int aesCbcDecrypt(const unsigned char __near *in, unsigned char __near *out,
+		  struct AesKey __near *ks, const unsigned char *iv, unsigned int len)
+{
+	char ret;
+	unsigned char block[AES_BLOCK_SIZE];
+
+	if (len % AES_BLOCK_SIZE)
+		return AES_ERROR_LENGTH;
+	memcpy((unsigned char __near *)block, iv, AES_BLOCK_SIZE);
+	while (len != 0) {
+		ret = aesDecrypt(in, out, ks);
+		out[0] ^= block[0];
+		out[1] ^= block[1];
+		out[2] ^= block[2];
+		out[3] ^= block[3];
+		out[4] ^= block[4];
+		out[5] ^= block[5];
+		out[6] ^= block[6];
+		out[7] ^= block[7];
+		out[8] ^= block[8];
+		out[9] ^= block[9];
+		out[10] ^= block[10];
+		out[11] ^= block[11];
+		out[12] ^= block[12];
+		out[13] ^= block[13];
+		out[14] ^= block[14];
+		out[15] ^= block[15];
+		memcpy((unsigned char __near *)block, in, AES_BLOCK_SIZE);
+		out += AES_BLOCK_SIZE;
+		in += AES_BLOCK_SIZE;
+		len -= AES_BLOCK_SIZE;
+	}
+	return ret;
 }
 #endif

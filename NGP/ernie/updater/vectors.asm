@@ -7,8 +7,11 @@
 	PUBLIC	_vector_RST, _vector_INTST3, _vector_INTSR3, _vector_INTSRE3, _vector_INTSRE1
 	PUBLIC	_vector_INTTM00, _vector_INTRTC, _vector_INTST4, _vector_INTSR4
 	PUBLIC	_option_bytes, _security_id
-	EXTRN	_cstart, _uart3SendInterrupt, _uart3ReceiveInterrupt, _uart3ErrorInterrupt, _uart4ErrorInterrupt
-	EXTRN	_tm00Interrupt, _rtcInterrupt, _uart4SendInterrupt, _uart4ReceiveInterrupt
+	EXTRN	_cstart, _uart3SendInterrupt, _uart3ReceiveInterrupt, _uart3ErrorInterrupt
+	EXTRN	_tm00Interrupt, _rtcInterrupt
+$_IF (ERNIE_HW<0x00600000||ERNIE_HW>=0x00700000||ERNIE_HW==0x00601000)	; the IRS-1001 boards' factory updater has no UART4 (0x00601000's has)
+	EXTRN	_uart4ErrorInterrupt, _uart4SendInterrupt, _uart4ReceiveInterrupt
+$ENDIF
 $_IF (ERNIE_FW>=0x01030000)
 	EXTRN	_intp8Interrupt
 $ENDIF
@@ -39,7 +42,11 @@ _vector_INTSRE3:
 	DW	0			; 24H
 	DW	0			; 26H
 _vector_INTSRE1:
+$_IF (ERNIE_HW<0x00600000||ERNIE_HW>=0x00700000||ERNIE_HW==0x00601000)
 	DW	LOWW(_uart4ErrorInterrupt)	; 28H
+$ELSE
+	DW	0			; 28H
+$ENDIF
 	DW	0			; 2AH
 _vector_INTTM00:
 	DW	LOWW(_tm00Interrupt)	; 2CH
@@ -73,10 +80,17 @@ $ENDIF
 	DW	0			; 5AH
 	DW	0			; 5CH
 	DW	0			; 5EH
+$_IF (ERNIE_HW<0x00600000||ERNIE_HW>=0x00700000||ERNIE_HW==0x00601000)
 _vector_INTST4:
 	DW	LOWW(_uart4SendInterrupt)	; 60H
 _vector_INTSR4:
 	DW	LOWW(_uart4ReceiveInterrupt)	; 62H
+$ELSE
+_vector_INTST4:
+	DW	0			; 60H
+_vector_INTSR4:
+	DW	0			; 62H
+$ENDIF
 	DW	0			; 64H
 	DW	0			; 66H
 	DW	0			; 68H

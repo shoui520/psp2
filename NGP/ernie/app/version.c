@@ -71,6 +71,8 @@ struct VersionFlags {
 #define APP_TIME_STAMP	"$Date:: 2011-11-29 17:21:05 +0900#$"
 #elif APP_FW == 0x01000306
 #define APP_TIME_STAMP	"$Date:: 2012-01-26 14:43:38 +0900#$"
+#elif APP_FW == 0x0100060A	/* the IRS-1001 boards' factory updater's */
+#define APP_TIME_STAMP	"$Date:: 2012-07-09 19:16:10 +0900#$"
 #elif APP_FW == 0x0100060B
 #define APP_TIME_STAMP	"$Date:: 2012-07-31 22:13:45 +0900#$"
 #elif APP_FW == 0x0100060D

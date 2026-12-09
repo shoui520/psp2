@@ -19,7 +19,7 @@ unsigned char boardDummyPin;
 
 /* the updater has these in its own board.c */
 #ifndef ERNIE_UPDATER
-#if !SOURCE_0103	/* not in the slim's */
+#if !FW_SINCE(0x0100060B)	/* gone since 0x0100060B, with the trace */
 /* nothing on this board */
 void boardNone(int value)
 {
@@ -205,7 +205,7 @@ unsigned char boardMultiCnStop(void)
 
 #if SOURCE_0103
 /* the slim's in multicn.c */
-#elif defined(ERNIE_UPDATER) || (HW_102603 && !FW_SINCE(0x00090502)) || FW_0302
+#elif (defined(ERNIE_UPDATER) && !UPD_0127) || (HW_102603 && !FW_SINCE(0x00090502)) || FW_0302
 /* the updater's (and 0x00102603's 0x00090206, and 0x00080302's): something on the multi-connector, as its
    inputs report it */
 unsigned char boardMultiCnIsDongle(void)
@@ -213,7 +213,7 @@ unsigned char boardMultiCnIsDongle(void)
 	return (unsigned char)input1Bit5Active();
 }
 #else
-/* a dongle on the multi-connector (its ID 2) */
+/* a dongle on the multi-connector (its ID 2); and the IRS-1001 boards' factory updater's */
 unsigned char boardMultiCnIsDongle(void)
 {
 	return analogGetMultiCn() == BOARD_MULTICN_DONGLE_ID;

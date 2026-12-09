@@ -5,6 +5,7 @@
 
 #include "ernie.h"
 #include "board.h"
+#include "chip.h"
 #include "debugpin.h"
 
 /* USS-1002 keeps four of the probe pins, P15.6-P15.3 */
@@ -30,7 +31,7 @@ void debugPinInit(void)
 #endif
 #if BOARD_IRS1001
 	/* IRS-1001's other probe pins */
-	P12 &= ~0x80;
+	P127 = 0;
 	P4.2 = 0;
 	P4.3 = 0;
 	P4.4 = 0;
@@ -49,10 +50,7 @@ void debugPinReserved(unsigned int value)
 	P15.6 = ((unsigned char)value & 2) ? 1 : 0;
 	P15.5 = ((unsigned char)value & 1) ? 1 : 0;
 #elif BOARD_IRS1001
-	if ((unsigned char)value & 2)
-		P12 |= 0x80;
-	else
-		P12 &= ~0x80;
+	P127 = ((unsigned char)value & 2) ? 1 : 0;
 	P4.2 = ((unsigned char)value & 1) ? 1 : 0;
 #endif
 }
@@ -161,7 +159,7 @@ void debugPinWriteBit(unsigned char pin, unsigned char level)
 	}
 #endif
 }
-#elif BOARD_DEBUG_PINS_POWER
+#elif BOARD_DEBUG_PINS_POWER && !UPD_0127	/* not in its factory updater */
 /* bits 4-0 of code to P4.3, P4.4, P4.5, P5.4 and P5.5 */
 void debugPinCode(unsigned int code)
 {

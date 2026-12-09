@@ -63,7 +63,7 @@ OBJECT	thermal.c	IF ERNIE_HW>=0x00700000&&ERNIE_HW<0x00800000	# BOARD_DOL1001: t
 OBJECT	serial4.c
 OBJECT	task6.c
 OBJECT	bbmc.c
-OBJECT	trace.c		IF ERNIE_HW<0x00700000||ERNIE_HW>=0x00800000	# DOL-1001 has none
+OBJECT	trace.c		IF ERNIE_FW<0x0100060B	# gone since 0x0100060B (DOL-1001 and the slims have none)
 OBJECT	board.c
 OBJECT	powerseq.c
 OBJECT	battery.c
@@ -337,7 +337,7 @@ SEG	@@CODEL		nvsreq.c serial1.c updatereq.c sha1.c powerreq.c task5.c serialauth
 SEG	@@CODEL		iica.c powerjob.c elmo.c serial2.c
 SEG	@@CODEL		uart4.c IF ERNIE_BOARD!=0x00406000||ERNIE_HW==0x00601000||ERNIE_HW>=0x00700000&&ERNIE_HW<0x00800000
 SEG	@@CODEL		interrupt.c serial4.c task6.c bbmc.c
-SEG	@@CODEL		trace.c IF ERNIE_HW<0x00700000||ERNIE_HW>=0x00800000
+SEG	@@CODEL		trace.c IF ERNIE_FW<0x0100060B
 SEG	@@CODEL		board.c powerseq.c battery.c charge.c cookie.c powerwait.c state.c
 SEG	@@CODEL		flash.c thermal.c multicn.c powerled.c IF ERNIE_HW>=0x00700000&&ERNIE_HW<0x00800000
 # The original initialization leaves a return-address byte on the stack that the

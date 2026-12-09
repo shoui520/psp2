@@ -1,0 +1,182 @@
+# The IRS-1001 boards' (0x006) factory updater's link (tools/lk78k0r.py): downloader 0x0127, built
+# from the application's 0x0100060A sources where the 0x0100060D updater has its own (the NVS,
+# the AES rounds, the clock output), without UART4, the host interrupt or vsprintf. Its objects
+# in link order, then where their segments go, as Sony's image has them: boot cluster 1
+# (0x1000-0x1fff), the code to 0xbfff and from 0x35400 on; the RAM below the application's stack
+# top, 0xfd500.
+
+OBJECT	entry.c
+OBJECT	main.c
+OBJECT	tau.c
+OBJECT	updater.c
+OBJECT	host.c
+OBJECT	command.c
+OBJECT	spidev.c
+OBJECT	analog.c
+OBJECT	../app/sha1.c
+OBJECT	../app/aes.c
+OBJECT	../app/authkeys.c
+OBJECT	../app/iica.c
+OBJECT	stub.c
+OBJECT	../app/util.c
+OBJECT	../app/nvs.c
+OBJECT	elmo.c
+OBJECT	power.c
+OBJECT	board.c
+OBJECT	powerwait.c
+OBJECT	battery.c
+OBJECT	../app/charge.c
+OBJECT	../app/cookie.c
+OBJECT	powerseq.c
+OBJECT	param.c
+OBJECT	uart.c
+OBJECT	uart4.c		IF ERNIE_HW==0x00601000	# 0x00601000's: UART4, the second serial link's
+OBJECT	../app/clockout.c
+OBJECT	../app/version.c
+OBJECT	scratchpad.c
+OBJECT	serial1.c
+OBJECT	serial.c
+OBJECT	serialevent.c
+OBJECT	../app/serialauth.c
+OBJECT	../app/sleepfactor.c
+OBJECT	timer.c
+OBJECT	../app/board.c
+OBJECT	../app/handshake.c
+OBJECT	config.c
+OBJECT	../app/snvs.c
+OBJECT	../app/gf.c
+OBJECT	../app/watchdog.c
+OBJECT	version.c
+# 0x00601000's: the second serial link (BOARD_SERIAL2)
+OBJECT	serial2.c	IF ERNIE_HW==0x00601000
+OBJECT	serial4.c	IF ERNIE_HW==0x00601000
+OBJECT	../app/debugpin.c
+OBJECT	cstart.asm
+OBJECT	vectors.asm
+# the CA78K0R libraries' modules it uses
+OBJECT	../lib/lucom.asm
+OBJECT	../lib/iumul.asm
+OBJECT	../lib/lumul.asm
+OBJECT	../lib/cudiv.asm
+OBJECT	../lib/iudiv.asm
+OBJECT	../lib/curem.asm
+OBJECT	../lib/luadd.asm
+OBJECT	../lib/lulsh.asm
+OBJECT	../lib/lursh.asm
+OBJECT	../lib/luband.asm
+OBJECT	../lib/lubor.asm
+OBJECT	../lib/lubxor.asm
+OBJECT	../lib/divuw.asm
+OBJECT	../lib/memcpy.asm
+OBJECT	../lib/memcpy_n.asm
+OBJECT	../lib/memcmp.asm
+OBJECT	../lib/memset.asm
+OBJECT	../lib/memset_n.asm
+OBJECT	../lib/fsl.asm
+OBJECT	../lib/fslswap.asm
+OBJECT	../lib/fslflags.asm
+OBJECT	../lib/fslwrite.asm
+OBJECT	../lib/fslopen.asm
+# the ends of the startup's segments, after everything
+OBJECT	../app/cstartend.asm
+
+# the compiler's runtime registers
+SYMBOL	_@SEGAX		0xffed4
+SYMBOL	_@SEGBC		0xffed5
+SYMBOL	_@SEGDE		0xffed6
+SYMBOL	_@SEGHL		0xffed7
+SYMBOL	_@RTARG0	0xffed8
+SYMBOL	_@RTARG1	0xffed9
+SYMBOL	_@RTARG2	0xffeda
+SYMBOL	_@RTARG3	0xffedb
+SYMBOL	_@RTARG4	0xffedc
+SYMBOL	_@RTARG5	0xffedd
+SYMBOL	_@RTARG6	0xffede
+SYMBOL	_@RTARG7	0xffedf
+# and as the libraries' modules name them
+SYMBOL	@SEGAX		0xffed4
+SYMBOL	@SEGBC		0xffed5
+SYMBOL	@SEGDE		0xffed6
+SYMBOL	@SEGHL		0xffed7
+SYMBOL	@RTARG0		0xffed8
+SYMBOL	@RTARG2		0xffeda
+SYMBOL	@RTARG4		0xffedc
+SYMBOL	@RTARG6		0xffede
+RESERVE	0xffed4		12
+# the AES rounds read the application's tables (app/aestable.c) in boot cluster 0
+SYMBOL	_aesSboxMul2	0x00200
+SYMBOL	_aesSboxMul3	0x00300
+SYMBOL	_aesMul9	0x00400
+SYMBOL	_aesMul11	0x00500
+SYMBOL	_aesMul13	0x00600
+SYMBOL	_aesMul14	0x00700
+
+# the interrupts' vectors are vectors.asm's table, not the compiler's
+DROP	@@VECT??
+
+# boot cluster 1: the vectors, the CALLT table and the option bytes, then the version block
+AT	0x01000
+SEG	@@VECT
+AT	0x01f00
+SEG	@@CNSTL		version.c
+
+# the code below 0xc000
+AT	0x02000
+SEG	@@CODEL		entry.c
+SEG	@@CSTART
+SEG	@@RTCODE
+SEG	@@BASE		main.c updater.c uart.c uart4.c	IF ERNIE_HW==0x00601000
+SEG	@@BASE		main.c updater.c uart.c	IF ERNIE_HW!=0x00601000
+SEG	@@BASE
+SEG	@@FSLCOD
+SEG	@@FSLOPN
+# the startup's initialised data (none): empty
+SEG	@@R_INIT
+SEG	@@R_INIS
+SEG	@@RLINIT
+SEG	@@CNSTL		main.c updater.c host.c command.c analog.c ../app/sha1.c ../app/aes.c ../app/util.c
+SEG	@@FSLCNS
+SEG	@@CNSTL		elmo.c power.c powerseq.c ../app/cookie.c uart.c ../app/version.c serial1.c serial.c ../app/serialauth.c ../app/handshake.c config.c ../app/authkeys.c
+SEG	@@CNSTL
+SEG	@@CODEL		main.c tau.c updater.c host.c stub.c ../app/util.c ../app/nvs.c elmo.c power.c ../app/iica.c board.c battery.c ../app/charge.c param.c uart.c uart4.c scratchpad.c ../app/sleepfactor.c timer.c ../app/board.c serial1.c serial.c ../app/serialauth.c config.c ../app/snvs.c serial4.c ../app/gf.c	IF ERNIE_HW==0x00601000
+SEG	@@CODEL		main.c tau.c updater.c host.c stub.c ../app/util.c ../app/nvs.c elmo.c power.c ../app/iica.c board.c battery.c ../app/charge.c param.c uart.c scratchpad.c ../app/sleepfactor.c timer.c ../app/board.c serial1.c serial.c ../app/serialauth.c config.c ../app/snvs.c ../app/gf.c	IF ERNIE_HW!=0x00601000
+
+# the code from 0x35400: the libraries, then the rest
+AT	0x35400
+SEG	@@LCODE
+SEG	@@CODEL
+
+# the RAM as Sony's link has it (the 0x0100060D updaters' order): the flash library's data and
+# main.c's flash buffer first, then the kept block, the heap and the near data; gaps where
+# Sony's has data nothing reads
+AT	0xfd500
+SEG	@@FSLDAT
+SEG	@@DATA		main.c
+SEG	@@INIT
+SEG	@@INIS
+SEG	@@INITL
+# kept over a warm start
+AT	0xfd900
+SEG	@@DATAL		main.c param.c ../app/watchdog.c
+# what cstart clears, from its start label to cstartend's
+SEG	@@DATAL		cstart.asm
+SEG	@@HEAP
+AT	0xfdac4
+SEG	@@DATA		../app/util.c timer.c ../app/serialauth.c ../app/handshake.c version.c ../app/snvs.c
+SEG	@@DATA
+SEG	@@DATAL		host.c command.c
+AT	0xfeeaa
+SEG	@@DATAL		stub.c ../app/nvs.c elmo.c power.c
+AT	0xfef62
+SEG	@@DATAL		../app/iica.c powerwait.c
+AT	0xfef7e
+SEG	@@DATAL		battery.c
+AT	0xfeffa
+SEG	@@DATAL		../app/charge.c ../app/cookie.c uart.c ../app/version.c serial1.c serial.c ../app/serialauth.c ../app/handshake.c config.c ../app/snvs.c
+SEG	@@DATAL
+# the short direct area
+AT	0xffe20
+SEG	@@DATS		cstart.asm
+SEG	@@DATS
+AT	0xffee2
+SEG	@@FSLSAD

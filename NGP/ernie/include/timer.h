@@ -15,7 +15,7 @@ struct TimerHandler {
 /* a timer: armed (1) until its count of ticks reaches time, then its handler runs */
 struct Timer {
 	unsigned char	state;
-#if FW_SINCE(0x0100060B) && (!defined(ERNIE_UPDATER) || SOURCE_0103)	/* and the PS TV's updater */
+#if FW_SINCE(0x0100060B) && (!defined(ERNIE_UPDATER) || SOURCE_0103 || UPD_0127)	/* and the PS TV's and the factory's updaters */
 	unsigned char	handlerSet;	/* timerSetHandler gave it one: timerStart arms only then */
 #endif
 	unsigned int	time;
@@ -62,6 +62,10 @@ struct Timer {
 #elif !defined(ERNIE_UPDATER) && FW_SINCE(0x0100060B)
 #define TIMER_RTC_FIRST		0x17
 #define TIMER_RTC(id)		((id) + 2)
+#elif UPD_0127
+/* the IRS-1001 boards' factory updater: the RTC's at 0x18-0x22, three above their numbers */
+#define TIMER_RTC_FIRST		0x18
+#define TIMER_RTC(id)		((id) + 3)
 #elif defined(ERNIE_UPDATER) && FW_SINCE(0x0100060D)
 /* the updater's since 0x0100060D: the RTC's at 0x14-0x1e */
 #define TIMER_RTC_FIRST		0x14
@@ -91,6 +95,8 @@ struct Timer {
 #if BOARD_USS1001 && SOURCE_0104
 /* five below, and six above the modem's 0x13 */
 #define TIMER(id)		((id) < 0x13 ? (id) - 5 : (id) - 6)
+#elif UPD_0127
+#define TIMER(id)		((id) - 3)
 #elif FW_SINCE(0x0100060B) && (!defined(ERNIE_UPDATER) || FW_SINCE(0x0100060D))
 /* the application's since 0x0100060B, the updater's since 0x0100060D */
 #define TIMER(id)		((id) - 2)
@@ -108,6 +114,8 @@ struct Timer {
 #define TIMER_COUNT		(TIMER_RTC(0x20) + 1)
 #elif defined(ERNIE_UPDATER) && SOURCE_0103
 #define TIMER_COUNT		0x22
+#elif UPD_0127
+#define TIMER_COUNT		0x23
 #elif defined(ERNIE_UPDATER) && FW_SINCE(0x0100060D)
 #define TIMER_COUNT		0x1f
 #elif defined(ERNIE_UPDATER)

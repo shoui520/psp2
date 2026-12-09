@@ -188,9 +188,10 @@
 
 /* the lowest NVS offset the host may read or write (app/nvsreq.c): PCH-1000 and PDEL keep their
    first 0x400 bytes from the host, and so do the PS TV and the slim (the hardware ID's, not
-   the code's: 0x00405x00 and 0x00415200 run their code with 0) */
+   the code's: 0x00405x00 and 0x00415200 run their code with 0); and the IRS-1001 boards'
+   factory updater, not their application */
 #define BOARD_NVS_HOST_OFFSET_MIN	(HW_IS(0x00406000) || HW_IS(0x00416000) || BOARD_DOL1001 || \
-					 BOARD_USS1001 ? 0x0400 : 0)
+					 BOARD_USS1001 || UPD_0127 ? 0x0400 : 0)
 
 /* the RTC's interrupt in state 0x0010 watches input 1's bit 7 (P14.5) once a shutdown is
    marked, and runs transition 0x62 when it settles low (input1Bit7Poll): PCH-1000's; the others
@@ -377,7 +378,7 @@ extern unsigned char boardMultiCnIsDebug(void);
 #else
 #define boardMultiCnIsDebug()	0	/* 0x00090206 has no debug board */
 #endif
-#if !FW_SINCE(0x00090804)
+#if !FW_SINCE(0x00090804) || UPD_0127	/* and the IRS-1001 boards' factory updater */
 extern void boardInit(void);
 #endif
 extern void boardPortInit(void);

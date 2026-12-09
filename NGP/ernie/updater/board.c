@@ -70,6 +70,71 @@ void keyPortsDisable(void)
 {
 }
 #endif
+#elif UPD_0127
+/* the IRS-1001 boards' factory updater's: the resume's and the off's four Elmo mask steps, no
+   suspend, and the ports set through boardInit */
+unsigned char boardResumeSteps(void)
+{
+	return 4;
+}
+
+unsigned char boardOffSteps(void)
+{
+	return 4;
+}
+
+void boardInit(void)
+{
+	boardPortInit();
+}
+
+/* the modes that differ: 0x00601000's more inputs (its second serial link's, UART4) */
+#if HW_IS(0x00601000)
+#define FACTORY_PM4	0xc0
+#define FACTORY_PM7	0xfd
+#define FACTORY_PM9	0x08
+#define FACTORY_PM14	0xe6
+#else
+#define FACTORY_PM4	0x40
+#define FACTORY_PM7	0x71
+#define FACTORY_PM9	0x00
+#define FACTORY_PM14	0xe4
+#endif
+
+/* the ports' levels and modes at the start */
+void boardPortInit(void)
+{
+	P0 = 0x00;
+	PM0 = 0x88;
+	P1 = 0x08;
+	PM1 = 0x52;
+	P2 = 0x00;
+	PM2 = 0x01;
+	P3 = 0x00;
+	PM3 = 0x07;
+	P4 = 0x00;
+	PM4 = FACTORY_PM4;
+	P5 = 0x00;
+	PM5 = 0x00;
+	P6 = 0x05;
+	PM6 = 0x92;
+	P7 = 0x00;
+	PM7 = FACTORY_PM7;
+	P8 = 0x00;
+	PM8 = 0x00;
+	P9 = 0x00;
+	PM9 = FACTORY_PM9;
+	P11 = 0x00;
+	PM11 = 0xf1;
+	P12 = 0x00;
+	PM12 = 0x5f;
+	P13 = 0x00;
+	PM13 = 0xfc;
+	P14 = 0x00;
+	PM14 = FACTORY_PM14;
+	P15 = 0x00;
+	PM15 = 0xf8;
+}
 #else
 /* the Elmo mask steps of the resume, off and suspend sequences */
 unsigned char boardResumeSteps(void)

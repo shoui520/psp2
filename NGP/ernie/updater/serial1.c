@@ -55,7 +55,11 @@ static union {
 } serial1Data;
 
 unsigned char serial1State;
+#if FW_SINCE(0x0100060D)	/* 0x0100060D's: serial1Key 14 bytes after serial1State */
+static unsigned char serial1Reserved[12];	/* read and written nowhere */
+#else
 static unsigned char serial1Reserved[4];	/* read and written nowhere */
+#endif
 
 static unsigned int serial1Key;		/* SERIAL1_KEY_OPEN or SERIAL1_KEY_CLOSED */
 
@@ -154,7 +158,11 @@ unsigned int serial1SleepFactor(void)
 
 unsigned char serialCommands1Count(void)
 {
+#if UPD_0127	/* the factory's: and 0x0168 */
+	return 0x11;
+#else
 	return 0x10;
+#endif
 }
 
 unsigned char serialNotifies1Count(void)
@@ -302,6 +310,16 @@ static unsigned char serial1Command0105(struct SerialBuffer *request, struct Ser
 			serialSetAnswer(SERIAL_ANSWER);
 			return 0x50;
 		}
+#if UPD_0127	/* the factory's: the charge's checks too */
+		if (!(unsigned char)chargeMayStart()) {
+			serialSetAnswer(SERIAL_ANSWER);
+			return 0x51;
+		}
+		if ((unsigned char)chargeAlarm0On()) {
+			serialSetAnswer(SERIAL_ANSWER);
+			return 0x53;
+		}
+#endif
 		result = UPD_STATE_EVENT(0x11);
 		serialSetAnswer(SERIAL_ANSWER_LATER);
 	} else {
@@ -511,6 +529,18 @@ static unsigned char serial1Command0141(struct SerialBuffer *request, struct Ser
 	return result == 0 ? 0 : result;
 }
 
+#if UPD_0127
+/* 0x0168: sleepFactorGetOffInfo's (the application's; the IRS-1001 boards' factory updater's) */
+static unsigned char serial1Command0168(struct SerialBuffer *request, struct SerialBuffer *response)
+{
+	response->length = 4;
+	response->data = serial1Data.byte;
+	sleepFactorGetOffInfo(serial1Data.byte);
+	serialSetAnswer(SERIAL_ANSWER);
+	return 0;
+}
+#endif
+
 const struct SerialCommand1 __far serialCommands1[] = {
 	{ 0x0100, serial1Command0100, 0 },
 	{ 0x0101, serial1Command0101, 0 },
@@ -526,6 +556,9 @@ const struct SerialCommand1 __far serialCommands1[] = {
 	{ 0x0132, serial1Command0132, SERIAL1_UNLOCKED | SERIAL1_NVS_KEY2 },
 	{ 0x0140, serial1Command0140, 0 },
 	{ 0x0141, serial1Command0141, SERIAL1_UNLOCKED | SERIAL1_NVS_KEY3 },
+#if UPD_0127
+	{ 0x0168, serial1Command0168, SERIAL1_UNLOCKED },
+#endif
 	{ 0x0300, serial1Command0300, 0 },
 	{ 0x0301, serial1Command0301, 0 },
 };

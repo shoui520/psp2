@@ -352,7 +352,7 @@ void sleepFactorSet28(unsigned char on)
 #endif
 #endif
 
-#if FW_SINCE(0x0100060B) && (!defined(ERNIE_UPDATER) || SOURCE_0103)	/* and the PS TV's updater */
+#if FW_SINCE(0x0100060B) && (!defined(ERNIE_UPDATER) || SOURCE_0103 || UPD_0127)	/* and the PS TV's and the factory's updaters */
 /* host command 0x0015 and serial command 0x0168: what the settings say of the off state, a
    code for its flags, the flags (bit 3 transition 0x18 blocked, bits 0 and 1 the settings'
    offInfoBit0 and offInfoBit1, bit 2 always) and the settings' offInfo2 and offInfo3 */

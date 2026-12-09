@@ -115,8 +115,9 @@ int updaterInitErnieUpdMode(void)
 		updInput.bits.multiCnReported = updInput.bits.multiCn = updInput.bits.multiCnLast =
 			!P2.0 ^ 1;
 	} else {
-#if SOURCE_0103
-		/* the PS TV's: mode 7, the host and the keys left as they are */
+#if SOURCE_0103 || UPD_0127
+		/* the PS TV's (and the IRS-1001 boards' factory one): mode 7, the host and the keys
+		   left as they are */
 		updMode = 7;
 #else
 		updMode = 3;
@@ -410,6 +411,26 @@ unsigned char updModeChange(unsigned char mode)
 		if (mode == 1)
 			refused = 0;
 		break;
+#if UPD_0127
+	/* the IRS-1001 boards' factory updater: mode 7 after a start without the reset, as the PS
+	   TV's; the host's link and keys set up on the way to mode 3 */
+	case 7:
+		switch (mode) {
+		case 1:
+			refused = 0;
+			break;
+		case 3:
+			refused = 0;
+			hostOpen();
+			updaterDecryptInit();
+			handshakeInit(0);
+			watchdogSetup();
+			snvsReset();
+			handshakeSetUnlocked(HANDSHAKE_UNLOCKED);
+			break;
+		}
+		break;
+#endif
 	case 1:
 		switch (mode) {
 		case 2:
@@ -549,6 +570,33 @@ unsigned char updModeChange(unsigned char mode)
 	if (!refused) {
 		UPD_LOG(("[UPDMOD] change %x to %x\r\n", updMode, mode));
 		updMode = mode;
+#if UPD_0127 && BOARD_DEBUG_PINS_POWER
+		/* 0x00601000's factory updater: the mode on the probe pins, as its application shows
+		   the power state */
+		switch (mode) {
+		case 1:
+			debugPinReserved(1);
+			break;
+		case 3:
+			debugPinReserved(2);
+			break;
+		case 4:
+			debugPinReserved(3);
+			break;
+		default:
+			debugPinReserved(0);
+			break;
+		}
+#elif UPD_0127	/* the IRS-1001 boards' factory updater: the modes' log lines, empty, as the PS TV's */
+		switch (mode) {
+		case 1:
+			break;
+		case 3:
+			break;
+		case 4:
+			break;
+		}
+#endif
 		updEventTake(0x66);
 		updEventTake(0x69);
 		updEventTake(0x64);
@@ -1093,8 +1141,11 @@ void mainLoop(void)
 	chipIdInit();
 #endif
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127	/* and the IRS-1001 boards' factory updater */
 	debugPinInit();
+#endif
+#if UPD_0127 && BOARD_DEBUG_PINS_POWER
+	debugPinReserved(0);	/* 0x00601000's: the power state's probe pins cleared */
 #endif
 	resetFlags = RESF;
 	result = configStorageInit();
@@ -1132,14 +1183,14 @@ void mainLoop(void)
 	analogInput10Init();
 #endif
 	serial4StartTimers();
-#if !UPD_060D_FORMS
+#if !UPD_060D_FORMS || (UPD_0127 && HW_IS(0x00601000))	/* and 0x00601000's factory one */
 #if BOARD_SERIAL2
 	serial2Init();
 #endif
 	updEventSet(4);
 	serialStartTimer();
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127	/* and the IRS-1001 boards' factory updater */
 	stateWakeupFactor.bits.mode = 0;
 	stateWakeupFactor.bits.notify = 0;
 	stateWakeupFactor.bits.data = 0;
@@ -1170,7 +1221,7 @@ void mainLoop(void)
 				inputMeasurePoll();
 #endif
 			break;
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127
 		case 7:
 			updModeChange(3);
 			break;
@@ -1387,8 +1438,11 @@ void mainLoop(void)
 /* every 4 ms (TM00): P4.0 toggled, the timers' tick, the inputs, and a button press as its event */
 void tm00Interrupt(void)
 {
-#if SOURCE_0103
-	debugPinSet((unsigned char)(P4.0 ^ 1));	/* the PS TV's: the debug pin's own (app/debugpin.c) */
+#if UPD_0127 && BOARD_DEBUG_PINS_POWER
+	/* 0x00601000's factory one: nothing (its probe pins show the power state) */
+#elif SOURCE_0103 || UPD_0127
+	/* the PS TV's and the IRS-1001 boards' factory one: the debug pin's own (app/debugpin.c) */
+	debugPinSet((unsigned char)(P4.0 ^ 1));
 #else
 	P40 ^= 1;
 #endif

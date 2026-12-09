@@ -20,8 +20,8 @@
 #include "state.h"
 #include "updater.h"
 
-#if SOURCE_0103
-union PowerRequest stateWakeupFactor;	/* the PS TV's: before getClock's return buffer */
+#if SOURCE_0103 || UPD_0127
+union PowerRequest stateWakeupFactor;	/* the PS TV's and the factory's: before getClock's return buffer */
 #if BOARD_USS1001
 unsigned char inputPolls;	/* the slim's: inputPoll's count, its event 0x79 every eighth */
 #endif
@@ -56,7 +56,7 @@ union RtcTick getClock(void)
 	return *(union RtcTick __far *)&keepRam.clock;
 }
 
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127	/* and the factory's */
 void setClock(unsigned long clock)
 {
 	DI();
@@ -65,7 +65,7 @@ void setClock(unsigned long clock)
 }
 #endif
 
-#if !SOURCE_0103
+#if !SOURCE_0103 && !UPD_0127
 union PowerRequest stateWakeupFactor;
 #endif
 
@@ -154,6 +154,29 @@ int input3Bit0High(void)
 {
 	return 0;
 }
+#elif UPD_0127
+/* the IRS-1001 boards' factory updater's: the pins' levels */
+int input2Bit0Get(void)
+{
+	return P12.6 ? 1 : 0;
+}
+
+int input2Bit1Get(void)
+{
+	return P3.4 ? 1 : 0;
+}
+
+#if HW_IS(0x00601000)	/* 0x00601000's: P7.3, as before 0x0100060D */
+int input3Bit0High(void)
+{
+	return P7.3 != 0;
+}
+#else
+int input3Bit0High(void)
+{
+	return 0;
+}
+#endif
 #else
 int input2Bit0Get(void)
 {
@@ -233,6 +256,24 @@ void analogGetMeasure(struct AnalogMeasure *out)
 	out->ticks = inputMeasure.ticks;
 }
 #endif
+#elif UPD_0127 && HW_IS(0x00601000)
+/* 0x00601000's factory updater: P7.7 low as the inputs latched it (p77Changed's), then the VBUS
+   charge's P14.5, in the earlier order */
+unsigned char intp11Low(void)
+{
+	return (unsigned char)updInput.bits.p77 == 0;
+}
+
+int chargeVbusCharging(void)
+{
+	return P14.5 == 0;
+}
+
+/* what is on the multi connector, as the updater read it (the PS TV's) */
+unsigned char analogGetMultiCn(void)
+{
+	return updMultiCn;
+}
 #elif UPD_060D_FORMS
 /* nothing calls it in 0x0100060D, nor intp11Low */
 int chargeVbusCharging(void)
@@ -240,10 +281,23 @@ int chargeVbusCharging(void)
 	return 0;
 }
 
+#if UPD_0127	/* the IRS-1001 boards' factory updater: P7.5 */
+int intp11Low(void)
+{
+	return P7.5 == 0;
+}
+
+/* what is on the multi connector, as the updater read it (the PS TV's) */
+unsigned char analogGetMultiCn(void)
+{
+	return updMultiCn;
+}
+#else
 int intp11Low(void)
 {
 	return P14.5 == 0;
 }
+#endif
 #else
 unsigned char intp11Low(void)
 {
@@ -301,6 +355,11 @@ int updStateEvent(unsigned char transition)
 	case 0x00:
 		updEventSet(0x67);
 		break;
+#if UPD_0127	/* the factory's: and 0x35's, as the PS TV's */
+	case 0x35:
+		updEventSet(0x1f);
+		break;
+#endif
 	case 0x0c:
 		break;
 #endif

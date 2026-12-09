@@ -57,8 +57,8 @@ struct ScratchPadRange {
 	unsigned char	data;		/* 0x0091's first byte */
 };
 
-#if SOURCE_0103
-/* the PS TV's 0x0081's data: the clock */
+#if SOURCE_0103 || UPD_0127
+/* the PS TV's (and the factory's) 0x0081's data: the clock */
 struct UpdClockData {
 	unsigned long	clock;
 };
@@ -145,8 +145,8 @@ int hostCommandSerialWriteOrSend(struct HostCommandFrame *rx, struct HostSlowCom
 int updaterCheckSignature(UPD_SLOW_PARAMS);
 int hostCommandMultiCnInfo(void);
 #endif
-#if SOURCE_0103
-/* the PS TV's */
+#if SOURCE_0103 || UPD_0127
+/* the PS TV's (and some of them the factory's) */
 int hostCommand0006(void);
 int hostCommandAlarm(void);
 int hostCommand0015(void);
@@ -211,6 +211,17 @@ const unsigned char updaterCryptoKey[16] = {
 const unsigned char updaterCryptoIv[AES_BLOCK_SIZE] = {
 	0x38, 0x5d, 0x67, 0xe5, 0x0c, 0xe7, 0x66, 0x9e,
 	0xcd, 0x17, 0x1f, 0xe5, 0x76, 0x81, 0x43, 0x43,
+};
+#elif UPD_0127 && HW_IS(0x00601000)
+/* "0x60 (PHAT)": 0x00601000's factory updater (the other IRS-1001 boards' carry the key below) */
+const unsigned char updaterCryptoKey[16] = {
+	0x8c, 0x9e, 0xd3, 0x90, 0x8c, 0x41, 0x43, 0xae,
+	0x02, 0x85, 0x57, 0x94, 0xc0, 0x25, 0xbe, 0x1a,
+};
+
+const unsigned char updaterCryptoIv[AES_BLOCK_SIZE] = {
+	0xc8, 0x5a, 0xe1, 0x57, 0x6d, 0x5e, 0x20, 0x5f,
+	0xe8, 0x04, 0x35, 0x73, 0xf5, 0x5f, 0x4e, 0x11,
 };
 #else
 /* "0x10/0x30/0x31/0x40/0x41 (PHAT)" */
@@ -334,8 +345,14 @@ const struct HostSlowEntry hostSlowTable[HOST_SLOW_TABLE] = {
 	{ 0x2085, 1, hostCommandSerialWriteOrSend },
 };
 #else
+#if UPD_0127	/* the IRS-1001 boards' factory updater: and 0x0012, 0x0015, 0x0081, 0x0082, 0x0886 and
+		   0x08c5, as the PS TV's */
+#define HOST_FAST_TABLE	19
+#define HOST_SLOW_TABLE	44
+#else
 #define HOST_FAST_TABLE	17
 #define HOST_SLOW_TABLE	40
+#endif
 
 const struct HostFastEntry hostFastTable[HOST_FAST_TABLE] = {
 	{ 0x0000, 0, hostCommandNull },
@@ -346,7 +363,13 @@ const struct HostFastEntry hostFastTable[HOST_FAST_TABLE] = {
 	{ 0x0005, 0, hostCommandHardwareInfo },
 	{ 0x0010, 0, hostCommandWakeupFactor },
 	{ 0x0011, 1, hostCommandClock },
+#if UPD_0127
+	{ 0x0012, 1, hostCommandAlarm },
+#endif
 	{ 0x0013, 0, hostCommand0013 },
+#if UPD_0127
+	{ 0x0015, 1, hostCommand0015 },
+#endif
 	{ 0x0800, 1, hostCommandPowerStatus },
 	{ 0x0900, 1, hostCommandBatteryRemainCap },
 	{ 0x0901, 1, hostCommandBatteryVolt },
@@ -359,6 +382,10 @@ const struct HostFastEntry hostFastTable[HOST_FAST_TABLE] = {
 
 const struct HostSlowEntry hostSlowTable[HOST_SLOW_TABLE] = {
 	{ 0x0080, 0, hostCommandSetLinkConfig },
+#if UPD_0127
+	{ 0x0081, 1, hostCommandSetClock },
+	{ 0x0082, 1, hostCommandSetAlarm },
+#endif
 	{ 0x0083, 0, hostCommandWatchdogStart },
 	{ 0x0084, 0, hostCommandWatchdogStop },
 	{ 0x0085, 0, hostCommandWatchdogKick },
@@ -373,6 +400,9 @@ const struct HostSlowEntry hostSlowTable[HOST_SLOW_TABLE] = {
 	{ 0x00d2, 1, hostCommandSnvsRead },
 	{ 0x00d3, 1, hostCommandSnvsWrite },
 	{ 0x0190, 1, UiSetMultiCnPort },
+#if UPD_0127
+	{ 0x0886, 1, hostCommandCtrlHdmiCecPower },
+#endif
 	{ 0x0888, 1, hostCommandCtrlSdPower },
 	{ 0x0889, 1, hostCommandCtrlAccPower },
 	{ 0x0891, 1, powerCtrlLED },
@@ -380,6 +410,9 @@ const struct HostSlowEntry hostSlowTable[HOST_SLOW_TABLE] = {
 	{ 0x088e, 1, ctrlVoltage },
 	{ 0x089b, 1, hostCommandCtrlRMRPower },
 	{ 0x089c, 1, hostCommandCtrlMultiCnPower },
+#if UPD_0127
+	{ 0x08c5, 1, hostCommand08C5 },
+#endif
 	{ 0x0982, 1, hostCommandBatteryGetFullCap },
 	{ 0x098a, 1, hostCommandBatteryGetFullCap2 },
 	{ 0x1080, 1, hostCommandNvs1080 },
@@ -440,7 +473,9 @@ unsigned char updProgress;
 #if FW_SINCE(0x0100060D)
 unsigned char updMultiCn;
 #endif
+#if !UPD_0127	/* the IRS-1001 boards' factory updater logs nothing */
 char logBuffer[0x80];		/* logPrintf's */
+#endif
 
 unsigned char updaterInit(void)
 {
@@ -1209,7 +1244,7 @@ int hostCommandClock(void)
 	return 0;
 }
 
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127	/* and the factory's */
 /* 0x0012: the alarm, always none (0xffffffff), and its mode with link level 1 */
 int hostCommandAlarm(void)
 {
@@ -1245,7 +1280,7 @@ int hostCommand0013(void)
 	return 0;
 }
 
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127	/* and the factory's */
 /* 0x0015: what the settings say of the off state (sleepfactor.c) */
 int hostCommand0015(void)
 {
@@ -1257,6 +1292,9 @@ int hostCommand0015(void)
 	answer->result = 0;
 	return 0;
 }
+#endif
+
+#if SOURCE_0103
 
 /* 0x0100 (sceSysconGetControlsInfo): the PS TV's, only P4.6 */
 int hostCommandControlsInfo(void)
@@ -1405,7 +1443,7 @@ int hostCommandSetLinkConfig(UPD_SLOW_PARAMS)
 	return 0;
 }
 
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127	/* and the factory's */
 /* 0x0081 (sceSysconSetClock) */
 int hostCommandSetClock(UPD_SLOW_PARAMS)
 {
@@ -2132,10 +2170,10 @@ int powerCtrlLED(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 }
 #endif
 
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127
 /* 0x0886: HDMI CEC's power, data[0] on or off */
-#if CHIP_RL78 && !SOURCE_0104
-/* the slim's 0x0103: taken, nothing set */
+#if (CHIP_RL78 && !SOURCE_0104) || UPD_0127
+/* the slim's 0x0103 and the IRS-1001 boards' factory updater's: taken, nothing set */
 int hostCommandCtrlHdmiCecPower(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 {
 	unsigned char __near *data;
@@ -2369,9 +2407,12 @@ int hostCommand0822(void)
 	return 0;
 }
 
+#endif
+
+#if SOURCE_0103 || UPD_0127
 /* 0x08c5: the USB's power, data[0] on or off (taken with a length of 1) */
-#if CHIP_RL78
-/* the slim's: refused (0x3e) */
+#if CHIP_RL78 || UPD_0127
+/* the slim's and the factory's: refused (0x3e) */
 int hostCommand08C5(struct HostCommandFrame *rx, struct HostSlowCommand *slow)
 {
 	unsigned char __near *data;

@@ -273,7 +273,9 @@ unsigned char serial4Open2(int baud)
 #endif
 	uart4Open(baud);
 	serial4Start(2);
+#if SERIAL_SET_LEVEL
 	serialSetLevel(1);
+#endif
 #if !FW_SINCE(0x0100060D)
 	powerWaitLong(13);
 #endif

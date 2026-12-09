@@ -422,7 +422,9 @@ static unsigned char nvsErase(unsigned char block)
 	}
 	DI();
 	FSL_Close();
+#ifndef ERNIE_UPDATER	/* the updater (the IRS-1001 boards' factory one) keeps them off */
 	EI();
+#endif
 	return result;
 }
 #elif FW_SINCE(0x01000104)

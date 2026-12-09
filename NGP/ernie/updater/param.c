@@ -11,18 +11,21 @@
 
 struct Param param;
 
-#if SOURCE_0103
-/* the PS TV's and the slim's: their applications' revision, without the dispatch locks */
+#if SOURCE_0103 || UPD_0127
+/* the PS TV's and the slim's: their applications' revision, without the dispatch locks (the
+   IRS-1001 boards' factory updater's: without the presets) */
 int paramInit(void)
 {
 	memset(&param, 0, sizeof(param));
 	param.adjust = 0;
 	param.alarmLevel = 0;
 	param.alarmLevel3G = 0;
+#if SOURCE_0103
 	param.presets[0] = 0x19;
 	param.presets[1] = 0x19;
 	param.presets[2] = 0x09;
 	param.presets[3] = 0x09;
+#endif
 	paramLoad();
 	return 0;
 }
@@ -111,7 +114,7 @@ void paramGetChargeLevels(struct ChargeLevel *levels)
 	}
 }
 
-#if SOURCE_0103
+#if SOURCE_0103 || UPD_0127
 void paramGetAdjust(unsigned char *adjust)
 {
 	*adjust = param.adjust & 0xf0;

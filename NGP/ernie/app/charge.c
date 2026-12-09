@@ -28,7 +28,12 @@
 /* the updater's (0x0100060D) is the application's 0x0100010B revision, built with the
    updater's timers and events; the PS TV's and the slim's (0x0103 on) are their applications'
    revision */
-#if defined(ERNIE_UPDATER) && !SOURCE_0103
+#if UPD_0127
+/* the IRS-1001 boards' factory updater: the application's 0x0100060A, as 0x0100060B's */
+#define CHARGE_SINCE(version)	((version) <= 0x0100060B)
+#define CHARGE_RETAIL_10X	FW_RETAIL_10X
+#define CHARGE_AC_DELAY_60	(CHARGE_RETAIL_10X && BOARD_IS(0x00406000))
+#elif defined(ERNIE_UPDATER) && !SOURCE_0103
 #define CHARGE_SINCE(version)	((version) <= 0x0100010B)
 #define CHARGE_RETAIL_10X	(BOARD_IS(0x00406000) || HW_IS(0x00416000))
 #define CHARGE_AC_DELAY_60	CHARGE_RETAIL_10X	/* the updater's on PDEL too */
@@ -55,6 +60,8 @@ extern unsigned char input1Bit7Active(void);
 #define CHARGE_SOON_TIMER	0x0f	/* the slim's 0x0105 */
 #elif SOURCE_0103
 #define CHARGE_SOON_TIMER	0x13
+#elif UPD_0127
+#define CHARGE_SOON_TIMER	0x17	/* the IRS-1001 boards' factory updater */
 #else
 #define CHARGE_SOON_TIMER	0x16
 #endif
@@ -2017,7 +2024,10 @@ void chargeTimer1f(void)
 /* the charge input's handler: chargeUpdateSoon after 5 ticks of timer 0x16 */
 void chargeUpdateLater(void)
 {
-#if !SOURCE_0103	/* the slim's: nothing */
+#if UPD_0127
+	/* the IRS-1001 boards' factory updater: its event 0x82 now */
+	updEventSet(0x82);
+#elif !SOURCE_0103	/* the slim's: nothing */
 	timerStart(CHARGE_SOON_TIMER, 5);
 #endif
 }
@@ -2025,8 +2035,9 @@ void chargeUpdateLater(void)
 
 void chargeUpdateSoon(void)
 {
-#if UPD_0103 && !BOARD_USS1001
-	/* the PS TV's updater: nothing */
+#if (UPD_0103 && !BOARD_USS1001) || UPD_0127
+	/* the PS TV's updater, and the IRS-1001 boards' factory one (chargeUpdateLater's event):
+	   nothing */
 #elif defined(ERNIE_UPDATER)
 	/* the updater's: its event 0x82 */
 	updEventSet(0x82);
@@ -2718,7 +2729,8 @@ void chargeSetAcDelay(void)
 		break;
 	case 0x0004:
 	case 0x0008:
-#if (BOARD_CHARGE_TIMER1F && !BOARD_DOL1001) || BOARD_IS(0x00411000) || (BOARD_USS1001 && (defined(ERNIE_UPDATER)))
+#if (BOARD_CHARGE_TIMER1F && !BOARD_DOL1001) || BOARD_IS(0x00411000) || (BOARD_USS1001 && (defined(ERNIE_UPDATER))) || \
+    UPD_0127
 		charge.acDelay = 60;
 #else
 		charge.acDelay = 10;

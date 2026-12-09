@@ -21,10 +21,44 @@
 #include "timer.h"
 #include "updater.h"
 
+/* the RMR's power: the Elmo's register 0xaa bit 15 (elmoRegAA), on IRS-1001 (the factory's) 0xa1
+   bit 13 (the status mask's register 1) */
+#if BOARD_IRS1001
+#define POWER_RMR_REG		0xa1
+#define POWER_RMR_MASK		elmoStatusMask.reg[1]
+#define POWER_RMR_BIT		0x2000
+#else
+#define POWER_RMR_REG		0xaa
+#define POWER_RMR_MASK		elmoRegAA
+#define POWER_RMR_BIT		0x8000
+#endif
+
+/* a power timer's number: the IRS-1001 boards' factory updater's from 7 on one lower */
+#if UPD_0127
+#define POWERSEQ_TIMER(id)	((id) < 7 ? (id) : (id) - 1)
+#else
+#define POWERSEQ_TIMER(id)	(id)
+#endif
+
 #if !FW_SINCE(0x0100060D)	/* 0x0100060D has none */
 unsigned char powerSeqOnState;		/* 7 once powerSeqOn ran; read nowhere */
 #endif
 
+#if UPD_0127
+/* the IRS-1001 boards' factory updater's four resume and four off steps, and no suspend */
+static const struct PowerStep __far powerResumeSteps[4] = {
+	{ { 0x0004, 0x4000, 0x0000, 0x0000, 0x0000, 0xa000 }, 6 },
+	{ { 0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, 4 },
+	{ { 0x7980, 0x0000, 0x0040, 0x1400, 0x0000, 0x0000 }, 0x0a },
+	{ { 0x0002, 0x0000, 0x0100, 0x0000, 0x0000, 0x0000 }, 8 },
+};
+static const struct PowerStep __far powerOffSteps[4] = {
+	{ { 0x0013, 0x0000, 0x1180, 0x0200, 0x8000, 0x0000 }, 0x5c },
+	{ { 0x7980, 0x0000, 0x0040, 0x1400, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x0004, 0x4000, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x7c },
+};
+#else
 static const struct PowerStep __far powerResumeSteps[3] = {
 	{ { 0x0004, 0x4000, 0x0000, 0x0000, 0x0000, 0xa000 }, 6 },
 	{ { 0x8880, 0x0000, 0x0000, 0x1400, 0x0000, 0x0000 }, 4 },
@@ -52,6 +86,7 @@ static const struct PowerStep __far powerSuspendSteps[3] = {
 	{ { 0x8000, 0x0000, 0x0000, 0x1400, 0x0000, 0x0000 }, 0x5c },
 	{ { 0x0004, 0x4000, 0x0000, 0x0000, 0x0000, 0xa000 }, 0x70 },
 };
+#endif
 
 /* the versions and the battery's identity (0xff and 0xffff where none answered) */
 void powerSeqOn(void)
@@ -96,10 +131,13 @@ void powerSeqOn(void)
 		}
 	}
 	if (deviceVersions.cookie[0] == 0x80) {
+#if UPD_0127	/* the factory's: the watchdog kicked before the battery's waits and after */
+		WDTE = 0xac;
+#endif
 		for (i = 0; i < 6; i++) {
 			if (!batteryReadInfo(&deviceVersions.battery.id)) {
 				cookieReadStatus1(&status);
-#if !FW_SINCE(0x0100060D)	/* 0x0100060D reads the status and does not test it */
+#if !FW_SINCE(0x0100060D) || UPD_0127	/* 0x0100060D reads the status and does not test it */
 				if (status & 0x02) {
 					if (deviceVersions.battery.version[1] >= 0x408 && deviceVersions.battery.version[1] < 0x412)
 						powerSleep2(0x2a8);
@@ -117,6 +155,9 @@ void powerSeqOn(void)
 				break;
 		}
 	}
+#if UPD_0127
+	WDTE = 0xac;
+#endif
 	cookieCtrlBatteryCharge(1);
 #if !FW_SINCE(0x0100060D)
 	powerSeqOnState = 7;
@@ -163,6 +204,16 @@ void powerSeqLevels(void)
 	unsigned char trim;
 	unsigned char level;
 
+#if BOARD_IRS1001	/* the factory's: IRS-1001's Elmo, register 0x38 to 3 and 0x23 to 1 (the application's) */
+	elmoCommand[0] = 0x38;
+	elmoCommand[1] = 0x03;
+	elmoCommand[2] = 0x00;
+	elmoWrite(elmoCommand, 3);
+	elmoCommand[0] = 0x23;
+	elmoCommand[1] = 0x01;
+	elmoCommand[2] = 0x00;
+	elmoWrite(elmoCommand, 3);
+#else
 #if !FW_SINCE(0x0100060D)	/* 0x0100060D sets up only an Elmo 0x90 */
 	if (deviceVersions.elmo[1] == 0x80) {
 		elmoCommand[0] = 0x38;
@@ -184,6 +235,7 @@ void powerSeqLevels(void)
 	elmoCommand[1] = 0x01;
 	elmoCommand[2] = 0x00;
 	elmoWrite(elmoCommand, 3);
+#endif
 	trim = configGet()->voltageTrim;
 	level = configGet()->voltage81;
 	elmoCommand[0] = 0x81;
@@ -255,6 +307,9 @@ unsigned char powerSeqOff(void)
 	sleepFactorSet0(0);
 	sleepFactorSet2(0);
 	sleepFactorSet1(0);
+#if UPD_0127
+	sleepFactorSet10(0);
+#endif
 out:
 	TT0L = 0x08;
 	TMMK03 = 1;
@@ -262,6 +317,7 @@ out:
 	return result;
 }
 
+#if !UPD_0127	/* none in the factory's */
 /* as the off sequence, with the clock output and P9.5 kept while the Elmo's mask 0x10 is set */
 unsigned char powerSeqSuspend(void)
 {
@@ -292,7 +348,9 @@ out:
 	powerStartTimer(1, 4, 0x1c);
 	return result;
 }
+#endif
 
+#if !UPD_0127	/* none in the factory's */
 /* a device this board does not have */
 unsigned char powerNoneOn(void)
 {
@@ -309,6 +367,7 @@ unsigned char powerNoneOff(void)
 	result = 0;
 	return result;
 }
+#endif
 
 /* the accessory port's power: the Elmo's mask 4 bit 15 */
 unsigned char powerAccOn(void)
@@ -348,7 +407,7 @@ unsigned char powerAccOff(void)
 			elmoStatusMask.reg[4] = mask;
 			timerStop(TIMER(0x13));
 			sleepFactorSet2(0);
-			powerStartTimer(0x10, 8, 0x4b);
+			powerStartTimer(0x10, POWERSEQ_TIMER(8), 0x4b);
 		}
 	} else {
 		result = 0;
@@ -421,7 +480,7 @@ unsigned char powerOffWlan(void)
 			elmoStatusMask.reg[0] = mask0;
 			elmoStatusMask.reg[2] = mask2;
 			sleepFactorSet0(0);
-			powerStartTimer(0x20, 9, 0x64);
+			powerStartTimer(0x20, POWERSEQ_TIMER(9), 0x64);
 #if FW_SINCE(0x0100060D)
 			if (stateGet() & 0x080c)
 				P95 = 0;
@@ -506,7 +565,15 @@ unsigned char powerSetVoltage(unsigned char regulator, unsigned char level)
 
 	if (regulator >= 0x81 && regulator < 0x85) {
 		elmoCommand[0] = regulator;
+#if UPD_0127	/* the factory's: clamped, as the application's since 0x0100060B */
+		if (level < 0x48)
+			level = 0x48;
+		if (level > 0x87)
+			level = 0x87;
+		elmoCommand[1] = level;
+#else
 		elmoCommand[1] = level & 0x3f;
+#endif
 		elmoCommand[2] = 0;
 		result = elmoWrite(elmoCommand, 3);
 		powerSleep2(2);
@@ -558,17 +625,17 @@ unsigned char powerRmrOn(void)
 	unsigned char result;
 	unsigned int mask;
 
-	if (elmoRegAA & 0x8000) {
+	if (POWER_RMR_MASK & POWER_RMR_BIT) {
 		result = 0;
 	} else {
 		powerWaitTimers(0x1000);
-		mask = elmoRegAA | 0x8000;
-		elmoCommand[0] = 0xaa;
+		mask = POWER_RMR_MASK | POWER_RMR_BIT;
+		elmoCommand[0] = POWER_RMR_REG;
 		elmoCommand[1] = ((unsigned char *)&mask)[1];
 		elmoCommand[2] = (unsigned char)mask;
 		result = elmoWrite(elmoCommand, 3);
 		if (result == 0) {
-			elmoRegAA = mask;
+			POWER_RMR_MASK = mask;
 			powerSleep2(0x0d);
 		}
 	}
@@ -581,19 +648,35 @@ unsigned char powerRmrOff(void)
 	unsigned char result;
 	unsigned int mask;
 
-	mask = elmoRegAA & 0x7fff;
-	elmoCommand[0] = 0xaa;
+#if UPD_0127	/* the factory's: only while on */
+	if (POWER_RMR_MASK & POWER_RMR_BIT) {
+		mask = POWER_RMR_MASK & ~POWER_RMR_BIT;
+		elmoCommand[0] = POWER_RMR_REG;
+		elmoCommand[1] = ((unsigned char *)&mask)[1];
+		elmoCommand[2] = (unsigned char)mask;
+		result = elmoWrite(elmoCommand, 3);
+		if (result == 0) {
+			POWER_RMR_MASK = mask;
+			powerStartTimer(0x1000, POWERSEQ_TIMER(0x0d), 0x4b);
+		}
+	} else {
+		result = 0;
+	}
+#else
+	mask = POWER_RMR_MASK & ~POWER_RMR_BIT;
+	elmoCommand[0] = POWER_RMR_REG;
 	elmoCommand[1] = ((unsigned char *)&mask)[1];
 	elmoCommand[2] = (unsigned char)mask;
 	result = elmoWrite(elmoCommand, 3);
 	if (result == 0) {
-		elmoRegAA = mask;
+		POWER_RMR_MASK = mask;
 #if FW_SINCE(0x0100060D)	/* the application's timer numbers, two lower since 0x0100060B */
 		powerStartTimer(0x1000, 0x0d, 0x4b);
 #else
 		powerStartTimer(0x1000, 0x0f, 0x4b);
 #endif
 	}
+#endif
 	return result;
 }
 
@@ -635,7 +718,7 @@ unsigned char powerSdOff(void)
 			timerStop(TIMER(0x14));
 			sleepFactorSet10(0);
 #if FW_SINCE(0x0100060D)
-			powerStartTimer(0x2000, 0x0e, 0x11f);
+			powerStartTimer(0x2000, POWERSEQ_TIMER(0x0e), 0x11f);
 #else
 			powerStartTimer(0x2000, 0x10, 0x11f);
 #endif

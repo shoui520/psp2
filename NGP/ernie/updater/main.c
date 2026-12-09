@@ -62,7 +62,11 @@ void hdwinit(void)
 	HIOSTOP = 1;
 	XTSTOP = 0;
 #endif
+#if UPD_0127
+	boardInit();
+#else
 	boardPortInit();	/* the slim's: app/uss1001.c's */
+#endif
 	intInit();
 	tau0PowerOn();
 	clockOutputStop();
@@ -114,7 +118,7 @@ void csiClose(void)
 	P90 = 0;
 }
 
-#if !SOURCE_0103	/* the PS TV's has none */
+#if !SOURCE_0103 && !UPD_0127	/* the PS TV's and the factory's have none */
 /* UART2 (channels 0 and 1 of SAU1) and UART3 (channels 2 and 3), their interrupts masked */
 int uartsOpen(void)
 {

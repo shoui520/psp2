@@ -195,7 +195,7 @@ int uart3WritePoll(unsigned char *data, unsigned char count)
 	return 0;
 }
 
-#if !SOURCE_0103	/* the PS TV's logs nothing */
+#if !SOURCE_0103 && !UPD_0127	/* the PS TV's and the IRS-1001 boards' factory one log nothing */
 /* in serial mode 3 (the log) only: the multi connector switched to the host while it is sent */
 void logPrintf(const char *format, ...)
 {
