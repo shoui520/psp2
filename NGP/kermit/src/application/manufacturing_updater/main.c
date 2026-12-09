@@ -2,11 +2,14 @@
  * NGP/kermit/src/application/manufacturing_updater/main.c
  *
  * Self-contained Sony manufacturing_updater:
- *   - manu_updater_peri1 (FW 2.000.081, 0x810010f8..0x8100175a)
- *   - manu_updater_peri2 (FW 2.600.011, 0x81000dd8..0x81001c9f)
+ *   - manu_updater_peri1     (FW 2.000.081, 0x810010f8..0x8100175a)
+ *   - manu_updater_peri2     (FW 2.600.011, 0x81000dd8..0x81001c9f)
+ *   - manu_updater_w_proc_id (FW 2.600.011, 0x81000dd8..0x8100175f)
  *
- * Main control flow, DigitalPad / touch pre-condition verification (peri2),
- * IdStorage process/result logging, LED error indicator, and SceProcessParam.
+ * Main control flow, DigitalPad / interactive UI (peri2 & w_proc_id),
+ * touch pre-condition verification (peri2), process ID prerequisite checks
+ * (w_proc_id), IdStorage process/result logging, LED error indicator, and
+ * SceProcessParam.
  */
 
 #include "manufacturing_updater.h"
@@ -17,23 +20,29 @@ extern int vshIdStorageReadLeaf(SceUInt16 leaf, void *buf);
 extern int vshIdStorageWriteLeaf(SceUInt16 leaf, const void *buf);
 extern int vshIdStorageFlush(void);
 
-#ifdef MANU_UPDATER_PERI2
+#if defined(MANU_UPDATER_W_PROC_ID)
+#define MANU_UPDATER_FW_VERSION        0x02600011u
+#define MANU_UPDATER_PRELOAD_DISABLED  0x03FB0000u
+#define MANU_UPDATER_PROCESS_ID        2u
+#define MANU_UPDATER_RESULT_INDEX      0
+#elif defined(MANU_UPDATER_PERI2)
 #define MANU_UPDATER_FW_VERSION        0x02600011u
 #define MANU_UPDATER_PRELOAD_DISABLED  0x03FB0000u
 #define MANU_UPDATER_PROCESS_ID        28u
-#define MANU_UPDATER_PROCESS_OFFSET    0x40u
 #define MANU_UPDATER_RESULT_INDEX      3
-#define MANU_UPDATER_ERROR_COMBO       (SCE_CTRL_UP | SCE_CTRL_LTRIGGER | SCE_CTRL_RTRIGGER | \
-                                        SCE_CTRL_TRIANGLE | SCE_CTRL_CROSS)
 #else
 #define MANU_UPDATER_FW_VERSION        0x02000081u
 #define MANU_UPDATER_PRELOAD_DISABLED  0x01FB0000u
 #define MANU_UPDATER_PROCESS_ID        27u
-#define MANU_UPDATER_PROCESS_OFFSET    0x3Eu
 #define MANU_UPDATER_RESULT_INDEX      2
 #endif
 
-/* Exact SceProcessParam (0x8101d70c in peri1 / 0x8101c990 in peri2) */
+#ifdef MANU_UPDATER_INTERACTIVE_UI
+#define MANU_UPDATER_ERROR_COMBO       (SCE_CTRL_UP | SCE_CTRL_LTRIGGER | SCE_CTRL_RTRIGGER | \
+                                        SCE_CTRL_TRIANGLE | SCE_CTRL_CROSS)
+#endif
+
+/* Exact SceProcessParam (0x8101d70c peri1 / 0x8101c990 peri2 / 0x8101c1b8 w_proc_id) */
 typedef struct SceProcessParamManu {
 	SceSize          size;
 	SceUInt32        magic;
@@ -62,9 +71,11 @@ const SceProcessParamManu sceProcessParam = {
 	&s_preloadDisabled
 };
 
-/* Initialized in .data (0x81022000 in peri1 / 0x81021000 in peri2) */
+/* Initialized in .data (0x81022000 peri1 / 0x81021000 peri2 & w_proc_id) */
 char g_pupVersionText[20] = "Version 00.000    ";
 
+#ifdef MANU_UPDATER_INTERACTIVE_UI
+static SceUInt32   s_ctrlNewlyPressed = 0;
 #ifdef MANU_UPDATER_PERI2
 typedef struct TouchPreCondEntry {
 	SceUInt32 port;
@@ -78,10 +89,12 @@ typedef struct TouchPreCondEntry {
 #define PRE_COND_MAX_ENTRIES   100u
 #define PRE_COND_MAX_FILE_SIZE 0x01000000u
 
-static SceUInt32         s_ctrlNewlyPressed = 0;
 static SceUInt32         s_preCondCount = 0;
+#endif
 static SceUInt32         s_ctrlHeld = 0;
+#ifdef MANU_UPDATER_PERI2
 static TouchPreCondEntry s_preCondEntries[PRE_COND_MAX_ENTRIES];
+#endif
 static int               s_ctrlInited = 0;
 static SceCtrlData       s_padData;
 
@@ -99,7 +112,7 @@ static const char s_ngAsciiBanner[] =
 	"       N     N          GGG G   \n"
 	"                                \n";
 
-/* 0x81000dd8 in manu_updater_peri2.elf */
+/* 0x81000dd8 (peri2 & w_proc_id) */
 static int wait_ctrl_buttons(SceUInt32 buttonMask)
 {
 	SceUInt32 accum = 0;
@@ -139,7 +152,9 @@ static int wait_ctrl_buttons(SceUInt32 buttonMask)
 
 	return ret;
 }
+#endif
 
+#ifdef MANU_UPDATER_PERI2
 /* 0x81000ec0 in manu_updater_peri2.elf */
 static int hex_str_to_int(const char *str)
 {
@@ -170,13 +185,13 @@ static int hex_str_to_int(const char *str)
 }
 #endif
 
-/* 0x810010f8 (peri1) / 0x81000f28 (peri2) (__cxa_pure_virtual) */
+/* 0x810010f8 (peri1) / 0x81000f28 (peri2) / 0x81000ec0 (w_proc_id) (__cxa_pure_virtual) */
 void __cxa_pure_virtual(void)
 {
 	__builtin_trap();
 }
 
-/* 0x810010fc (peri1) / 0x81000f2c (peri2) */
+/* 0x810010fc (peri1) / 0x81000f2c (peri2) / 0x81000ec4 (w_proc_id) */
 static void led_blink_forever(SceUInt32 delayUs)
 {
 	for (;;) {
@@ -189,8 +204,8 @@ static void led_blink_forever(SceUInt32 delayUs)
 	}
 }
 
-#ifdef MANU_UPDATER_PERI2
-/* 0x81000f60 in manu_updater_peri2.elf */
+#ifdef MANU_UPDATER_INTERACTIVE_UI
+/* 0x81000f60 (peri2) / 0x81000ef8 (w_proc_id) */
 static int led_thread_entry(SceSize args, void *argp)
 {
 	(void)args;
@@ -200,23 +215,64 @@ static int led_thread_entry(SceSize args, void *argp)
 }
 #endif
 
-/* 0x81001130 (peri1) / 0x81000f6c (peri2) */
-static int set_process_id(int status)
+/* IdStorage leaf 0x102: 8-byte header + 32 (processId, state) pairs */
+typedef struct IdStorageProcessEntry {
+	SceUInt8 id;
+	SceUInt8 state;
+} IdStorageProcessEntry;
+
+typedef struct IdStorageProcessLeaf102 {
+	SceUInt8              header[8];     /* +0x000..+0x008 */
+	IdStorageProcessEntry entries[32];   /* +0x008..+0x048 (id 2=+0x0C, 8=+0x18, 27=+0x3E, 28=+0x40, 31=+0x46) */
+	SceUInt8              reserved[440]; /* +0x048..+0x200 */
+} IdStorageProcessLeaf102;
+
+#ifdef MANU_UPDATER_W_PROC_ID
+/* 0x81000f04 in manu_updater_w_proc_id.elf */
+static int check_process_id(SceUInt32 procId)
 {
-	SceUInt8 buf[512];
-	SceUInt8 verifyBuf[512];
+	IdStorageProcessLeaf102 leaf;
 	int ret;
 
-	ret = vshIdStorageReadLeaf(0x102u, buf);
+	if (procId > 0x1Fu)
+		return (int)0x800F0016u;
+
+	ret = vshIdStorageReadLeaf(0x102u, &leaf);
 	if (ret != 0) {
 		sceClibPrintf("[ERROR]sceIdStorageReadLeaf() failure = 0x%x\n", ret);
 		return ret;
 	}
 
-	buf[MANU_UPDATER_PROCESS_OFFSET] = MANU_UPDATER_PROCESS_ID;
-	buf[MANU_UPDATER_PROCESS_OFFSET + 1u] = (status != 0) ? 4u : 1u;
+	if (leaf.entries[procId].id == procId && leaf.entries[procId].state == 1u) {
+		sceClibPrintf("[INFO]valid process ID state(id = 0x%x, state = 0x%x)\n",
+		              leaf.entries[procId].id, 1u);
+		return 0;
+	}
 
-	ret = vshIdStorageWriteLeaf(0x102u, buf);
+	ret = (int)((((SceUInt32)procId & 0xFFu) << 8) | 0x800F0029u);
+	sceClibPrintf("[ERROR]invalid process ID state(id = 0x%x, state = 0x%x)\n",
+	              procId, leaf.entries[procId].state);
+	return ret;
+}
+#endif
+
+/* 0x81001130 (peri1) / 0x81000f6c (peri2) / 0x81000fa0 (w_proc_id) */
+static int set_process_id(int status)
+{
+	IdStorageProcessLeaf102 leaf;
+	SceUInt8 verifyBuf[512];
+	int ret;
+
+	ret = vshIdStorageReadLeaf(0x102u, &leaf);
+	if (ret != 0) {
+		sceClibPrintf("[ERROR]sceIdStorageReadLeaf() failure = 0x%x\n", ret);
+		return ret;
+	}
+
+	leaf.entries[MANU_UPDATER_PROCESS_ID].id = (SceUInt8)MANU_UPDATER_PROCESS_ID;
+	leaf.entries[MANU_UPDATER_PROCESS_ID].state = (status != 0) ? 4u : 1u;
+
+	ret = vshIdStorageWriteLeaf(0x102u, &leaf);
 	if (ret != 0) {
 		sceClibPrintf("[ERROR]sceIdStorageWriteLeaf() failure = 0x%x\n", ret);
 		return ret;
@@ -234,7 +290,7 @@ static int set_process_id(int status)
 		return ret;
 	}
 
-	if (sceClibMemcmp(buf, verifyBuf, sizeof(buf)) != 0) {
+	if (sceClibMemcmp(&leaf, verifyBuf, sizeof(leaf)) != 0) {
 		ret = (int)0x80010005u;
 		sceClibPrintf("[ERROR]compare IdStorage data failure\n");
 	} else {
@@ -254,13 +310,13 @@ typedef struct IdStorageDetailSlot {
 } IdStorageDetailSlot;
 
 typedef struct IdStorageResultLeaf104 {
-	IdStorageResultSlot slots[40];    /* +0x000..+0x140 (idx 2=+0x10, idx 3=+0x18) */
+	IdStorageResultSlot slots[40];    /* +0x000..+0x140 (idx 0=+0x00, idx 2=+0x10, idx 3=+0x18) */
 	SceUInt32           reserved0;    /* +0x140 */
-	IdStorageDetailSlot details[23];  /* +0x144..+0x1FC (idx 2=+0x154, idx 3=+0x15C) */
+	IdStorageDetailSlot details[23];  /* +0x144..+0x1FC (idx 0=+0x144, idx 2=+0x154, idx 3=+0x15C) */
 	SceUInt32           reserved1;    /* +0x1FC..+0x200 */
 } IdStorageResultLeaf104;
 
-/* 0x81001220 (peri1) / 0x8100105c (peri2) */
+/* 0x81001220 (peri1) / 0x8100105c (peri2) / 0x81001090 (w_proc_id) */
 static int set_result(int resultCode, int detailCode)
 {
 	IdStorageResultLeaf104 leaf;
@@ -580,7 +636,7 @@ typedef struct PupHeaderPrefix {
 	SceUInt8  rest[108];
 } PupHeaderPrefix;
 
-/* 0x81001330 (peri1) / 0x8100116c (peri2) */
+/* 0x81001330 (peri1) / 0x8100116c (peri2) / 0x810011a0 (w_proc_id) */
 int main(int argc, const char **argv)
 {
 	const char *mainPup = SCE_NULL;
@@ -608,7 +664,7 @@ int main(int argc, const char **argv)
 
 	disp_init();
 
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 	sceClibMemset(&s_padData, 0, sizeof(s_padData));
 	{
 		int ctrlRet = sceCtrlSetSamplingMode(SCE_CTRL_MODE_DIGITAL);
@@ -711,6 +767,24 @@ int main(int argc, const char **argv)
 		sceIoClose(fd);
 	}
 
+#ifdef MANU_UPDATER_W_PROC_ID
+	sceClibPrintf("[INFO]check process id for compati test.\n");
+	ret = check_process_id(8u);
+	if (ret != 0) {
+		sceClibPrintf("[ERROR]check process id for compati test failure = 0x%x\n", ret);
+		goto after_update;
+	}
+	sceClibPrintf("[INFO]check process id for compati test done.\n");
+
+	sceClibPrintf("[INFO]check process id for mg autocalib.\n");
+	ret = check_process_id(0x1Fu);
+	if (ret != 0) {
+		sceClibPrintf("[ERROR]check process id for mg autocalib failure = 0x%x\n", ret);
+		goto after_update;
+	}
+	sceClibPrintf("[INFO]check process id for mg autocalib done.\n");
+#endif
+
 	ret = do_update(mainPup, optPup);
 	if (ret != 0)
 		sceClibPrintf("[ERROR]do_update() failure = 0x%x\n", ret);
@@ -741,7 +815,7 @@ after_update:
 		if (resRet != 0) {
 			ret = resRet;
 			sceClibPrintf("[ERROR]set result failure = 0x%x\n", resRet);
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 			goto handle_error;
 #else
 			sceClibPrintf("[ERROR]%s done = 0x%x\n", "manufacturing_updater", ret);
@@ -752,7 +826,7 @@ after_update:
 	sceClibPrintf("[INFO]set result done.\n");
 
 	if (ret != 0) {
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 handle_error:
 		sceClibPrintf("[ERROR]%s done = 0x%x\n", "manufacturing_updater", ret);
 		disp_draw_error(ret, s_ngAsciiBanner, detailErr);
@@ -784,7 +858,7 @@ handle_error:
 #endif
 	}
 
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 	disp_set_status(7, 0, "update success\n\npress X button to shutdown\n");
 	sblUsPowerControl(5, 0);
 	if (s_ctrlInited != 0)
@@ -806,7 +880,7 @@ handle_error:
 			sceClibPrintf("[INFO]finalize done\n");
 	}
 
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 finish_exit:
 #endif
 	sblUsPowerControl(5, 0);

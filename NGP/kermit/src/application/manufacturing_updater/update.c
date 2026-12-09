@@ -63,7 +63,7 @@ int do_update_pup(const char *pupPath)
 	}
 	sceClibPrintf("[INFO]initialize done\n");
 	disp_set_status(3, 0, "");
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 	sceClibPrintf("[INFO]enable progress notify\n");
 #else
 	sceClibPrintf("[INFO]enable progress nofity\n");

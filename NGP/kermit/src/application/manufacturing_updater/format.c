@@ -239,7 +239,7 @@ int umount_all(void)
 		{ SCE_VSH_MOUNT_UR0, "ur0" },
 		{ SCE_VSH_MOUNT_UD0, "ud0" },
 		{ SCE_VSH_MOUNT_SA0, "sa0" },
-		{ SCE_VSH_MOUNT_SA0, "pd0" } /* authentic 2.000.081 mount ID */
+		{ SCE_VSH_MOUNT_PD0, "pd0" }
 	};
 	int i;
 

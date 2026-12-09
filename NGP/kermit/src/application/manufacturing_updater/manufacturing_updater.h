@@ -12,11 +12,12 @@
 
 /* VSH mount IDs used by manufacturing_updater */
 #define SCE_VSH_MOUNT_VS0  0x300
-#define SCE_VSH_MOUNT_VD0  0x200
+#define SCE_VSH_MOUNT_VD0  0x400
 #define SCE_VSH_MOUNT_TM0  0x500
 #define SCE_VSH_MOUNT_UR0  0x600
 #define SCE_VSH_MOUNT_UD0  0x700
-#define SCE_VSH_MOUNT_SA0  0xF00
+#define SCE_VSH_MOUNT_SA0  0xB00
+#define SCE_VSH_MOUNT_PD0  0xC00
 
 #define SCE_KERNEL_POWER_TICK_DEFAULT  0
 
@@ -41,7 +42,7 @@ int disp_draw(void);
 int disp_flip(void);
 int disp_set_progress(int phase, int err, int percent);
 int disp_set_status(int phase, int err, const char *desc);
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 int disp_draw_error(int err, const char *desc, int detailErr);
 #endif
 int disp_init(void);

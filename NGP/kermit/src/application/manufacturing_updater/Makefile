@@ -1,6 +1,7 @@
 # Self-contained Makefile for NGP/kermit/src/application/manufacturing_updater.
-# Supports both VARIANT=peri1 (manu_updater_peri1, FW 2.000.081) and
-# VARIANT=peri2 (manu_updater_peri2, FW 2.600.011).
+# Supports VARIANT=peri1 (manu_updater_peri1, FW 2.000.081),
+# VARIANT=peri2 (manu_updater_peri2, FW 2.600.011), and
+# VARIANT=w_proc_id (manu_updater_w_proc_id, FW 2.600.011).
 # Zero dependency on sys/ or vsh/. Compiles all C/C++ in Thumb-2 mode via
 # tools/gcc48.sh, generates 0x34-format SCE import/export tables via tools/mkprx.py,
 # and links manu_updater_$(VARIANT).velf.
@@ -14,7 +15,20 @@ PYTHON   := python3
 GCC48    := $(ROOT)/tools/gcc48.sh
 MKPRX    := $(PYTHON) $(ROOT)/tools/mkprx.py
 
-ifeq ($(VARIANT),peri2)
+ifeq ($(VARIANT),w_proc_id)
+  MOD_NAME    := manu_updater_w_proc_id
+  MODULE_NID  := 0x76d30274
+  EXPORTS_YML := exports_w_proc_id.yml
+  NIDS_YML    := $(KERMIT)/stubs/manu_updater_w_proc_id_nids.yml
+  IMPORTS_MK  := $(KERMIT)/stubs/manu_updater_w_proc_id_imports.mk
+  include $(IMPORTS_MK)
+  IMP_LIBS    := $(MANU_UPDATER_W_PROC_ID_IMPORTS)
+  IMP_NIDS    := $(MANU_UPDATER_W_PROC_ID_IMPORT_NIDS)
+  VARIANT_DEFS := -DMANU_UPDATER_W_PROC_ID -DMANU_UPDATER_INTERACTIVE_UI -DSCE_SDK_VERSION=0x02600011u
+  MKPRX_VAR_ARGS := --sdk-version 0x02600011 \
+                    --nid0 0x70fba1e7:sceProcessParam \
+                    --nid0-var-order 0x70fba1e7 0x936c8a78 0x6c2224ba
+else ifeq ($(VARIANT),peri2)
   MOD_NAME    := manu_updater_peri2
   MODULE_NID  := 0x2b6c9359
   EXPORTS_YML := exports_peri2.yml
@@ -23,7 +37,7 @@ ifeq ($(VARIANT),peri2)
   include $(IMPORTS_MK)
   IMP_LIBS    := $(MANU_UPDATER_PERI2_IMPORTS)
   IMP_NIDS    := $(MANU_UPDATER_PERI2_IMPORT_NIDS)
-  VARIANT_DEFS := -DMANU_UPDATER_PERI2 -DSCE_SDK_VERSION=0x02600011u
+  VARIANT_DEFS := -DMANU_UPDATER_PERI2 -DMANU_UPDATER_INTERACTIVE_UI -DSCE_SDK_VERSION=0x02600011u
   MKPRX_VAR_ARGS := --sdk-version 0x02600011 \
                     --nid0 0x70fba1e7:sceProcessParam \
                     --nid0-var-order 0x70fba1e7 0x936c8a78 0x6c2224ba
@@ -36,7 +50,7 @@ else
   include $(IMPORTS_MK)
   IMP_LIBS    := $(MANU_UPDATER_PERI1_IMPORTS)
   IMP_NIDS    := $(MANU_UPDATER_PERI1_IMPORT_NIDS)
-  VARIANT_DEFS := -DSCE_SDK_VERSION=0x02000081u
+  VARIANT_DEFS := -DMANU_UPDATER_PERI1 -DSCE_SDK_VERSION=0x02000081u
   MKPRX_VAR_ARGS := --nid0 0x70fba1e7:sceProcessParam \
                     --nid0-var-order 0x6c2224ba 0x70fba1e7
 endif
@@ -54,7 +68,7 @@ CXXFLAGS     := $(TARGET) -O2 -ffreestanding -fno-builtin -fno-exceptions -fno-r
                 -Wno-unused-function -Wno-unused-variable -Wno-format $(INCLUDES)
 ASFLAGS      := -mcpu=cortex-a9 -marm -mfloat-abi=softfp -mfpu=neon -I$(O)
 
-# Exact Sony link order from manu_updater_peri1.elf & manu_updater_peri2.elf:
+# Exact Sony link order from manu_updater_{peri1,peri2,w_proc_id}.elf:
 #   zlib -> manufacturing_updater -> sbl_libc_stub -> updater_core -> fs_util -> sbl_us_wrapper -> dbgfont -> stubs
 ZLIB_OBJS := \
 	$(O)/sdk200/zlib/sce_zlib.c.o

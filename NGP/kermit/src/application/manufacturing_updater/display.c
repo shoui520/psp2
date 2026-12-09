@@ -12,19 +12,19 @@
 #define DISP_PITCH    512
 #define DISP_FB_SIZE  0x100000u
 
-#ifdef MANU_UPDATER_PERI2
-static const char *s_errorDesc = "Unknown Error";   /* 0x81021018 -> 0x8101c8e8 */
+#ifdef MANU_UPDATER_INTERACTIVE_UI
+static const char *s_errorDesc = "Unknown Error";   /* 0x81021018 */
 #endif
 static const char *s_statusDesc = "no description"; /* 0x81022018 / 0x8102101c */
 static char        s_progressBar[48];
 static SceUInt32   s_fbIndex = 0;
 static int         s_progressPct = 0;
 static SceUID      s_fbUid[2] = { 0, 0 };
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 static int         s_detailErrorCode = 0;
 #endif
 static SceUInt64   s_currentPhase = 0;
-#ifdef MANU_UPDATER_PERI2
+#ifdef MANU_UPDATER_INTERACTIVE_UI
 static int         s_errorCode = 0;
 #endif
 static int         s_dispInited = 0;
@@ -127,8 +127,8 @@ int disp_set_status(int phase, int err, const char *desc)
 	return ret;
 }
 
-#ifdef MANU_UPDATER_PERI2
-/* 0x810027e8 in manu_updater_peri2.elf */
+#ifdef MANU_UPDATER_INTERACTIVE_UI
+/* 0x810027e8 (peri2) / 0x810022a8 (w_proc_id) */
 int disp_draw_error(int err, const char *desc, int detailErr)
 {
 	SceDbgFontFrameBufInfo fbInfo;

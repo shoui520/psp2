@@ -1,0 +1,148 @@
+version: 2
+firmware: 2.60
+modules:
+  manu_updater_w_proc_id_imports:
+    nid: 0x00000000
+    libraries:
+      SceRtcUser:
+        nid: 0x6704d3c6
+        functions:
+          sceRtcGetCurrentClockLocalTime: 0x0572eddc
+      SceSblSsUpdateMgr:
+        nid: 0x31406c49
+        functions:
+          sceSblUsSetSwInfoInt: 0x157ad4ad
+          sceSblUsPowerControl: 0x1825d954
+          sceSblUsInspectSpackage: 0x1a39f6ee
+          sceSblUsInformUpdateFinished: 0x2a02dcfb
+          sceSblUsGetApplicableVersion: 0x3add4b7a
+          sceSblUsGetExtractSpackage: 0x4897ad56
+          sceSblUsAllocateBuffer: 0x4c06f41c
+          sceSblUsUpdateSpackage: 0x6e8ddac4
+          sceSblUsVerifyPup: 0x6f5edbf4
+          sceSblUsGetSpkgInfo: 0x8e3ec2e1
+          sceSblUsGetUpdateMode: 0x8e834565
+          sceSblUsSetSwInfoBin: 0x92a8002b
+          sceSblUsVerifyPupSegmentById: 0x95fc1a0a
+          sceSblUsVerifyPupHeader: 0x9be17a06
+          sceSblUsInformUpdateStarted: 0x9fc8e905
+          sceSblUsVerifyPupAdditionalSign: 0xb19366cb
+          sceSblUsReleaseBuffer: 0xbd677f5a
+          sceSblUsCheckSystemIntegrity: 0xbed8dfc7
+          sceSblUsExtractSpackage: 0xc1792a1c
+          sceSblUsVerifyPupWatermark: 0xc6cdeb8d
+          sceSblUsSetUpdateMode: 0xc725e3f0
+          sceSblUsInformUpdateOngoing: 0xd0cb50ac
+          sceSblUsVerifyPupSegment: 0xd47fd33e
+          sceSblUsGetStatus: 0xf403143e
+          sceSblUsSetSwInfoStr: 0xfe930747
+      SceVshBridge:
+        nid: 0x35c5acd4
+        functions:
+          _vshSblAimgrGetPscode: 0x1af2cfc9
+          vshSblAimgrIsCEX: 0x27216a82
+          vshIdStorageFlush: 0x32691ea3
+          vshIoUmount: 0x35bc26ac
+          _vshIoMount: 0x3c522c35
+          _vshSblSsSetNvsData: 0xc176d19f
+          vshIdStorageReadLeaf: 0xdbd1d01c
+          vshIdStorageWriteLeaf: 0xe5083db6
+      ScePower:
+        nid: 0x1082da7f
+        functions:
+          scePowerCancelRequest: 0xdb62c9cf
+      SceSblQafMgr:
+        nid: 0x756b7e89
+        functions:
+          sceSblQafMgrIsAllowNonQAPup: 0xb5621615
+      SceLibKernel:
+        nid: 0xcae9ace6
+        functions:
+          sceIoDevctl: 0x04b30cb2
+          sceKernelUnlockLwMutex2: 0x120afc8c
+          sceClibMemcpy: 0x14e9dbd7
+          sceKernelLockMutex: 0x1d8d7945
+          sceKernelDeleteLwMutex: 0x244e76d2
+          sceClibStrtoll: 0x2e581b88
+          sceClibAbort: 0x2f2c6046
+          __stack_chk_fail: 0x37691bf8
+          sceClibMspaceCreate: 0x3b9e301a
+          sceClibMspaceMemalign: 0x3c847d57
+          sceKernelLockLwMutex: 0x46e7be7b
+          sceKernelCreateLwCond: 0x48c7eae6
+          sceIoPread: 0x52315ad7
+          sceClibVprintf: 0x5ea3b6ce
+          sceClibStrchr: 0x614076b7
+          sceClibMemset: 0x632980d7
+          sceClibStrncmp: 0x660d1f6d
+          sceIoOpen: 0x6c60ac61
+          sceClibStrrchr: 0x6e728aae
+          sceKernelDeleteLwCond: 0x721f6cb3
+          sceKernelExitProcess: 0x7595d9aa
+          sceClibMspaceMalloc: 0x86ef7680
+          sceKernelGetSystemTime: 0x8af15b5f
+          sceClibSnprintf: 0x8cba03d5
+          sceIoMkdir: 0x9670d39f
+          sceIoSync: 0x98aced6d
+          sceIoLseek: 0x99ba173e
+          sceClibMspaceFree: 0x9c56b4d1
+          sceClibMemcmp: 0x9cc2bfdf
+          sceClibStrncat: 0xa37e6383
+          sceClibStrnlen: 0xac595e68
+          sceClibMspaceDestroy: 0xae1a21ec
+          sceIoGetstat: 0xbca5b623
+          sceClibStrncpy: 0xc458d60a
+          sceKernelCreateThread: 0xc5c11ee7
+          sceClibMspaceIsHeapEmpty: 0xd1d59701
+          sceClibLookCtypeTable: 0xd8ebbb7e
+          sceKernelCreateLwMutex: 0xda6ec8ef
+          sceKernelWaitThreadEnd: 0xddb395a9
+          sceKernelWaitLwCond: 0xe1878282
+          sceIoRemove: 0xe20ed0f3
+          sceKernelSignalLwCondAll: 0xe5241a0c
+          sceKernelCreateMutex: 0xed53334a
+          sceKernelStartThread: 0xf08de149
+          sceClibPrintf: 0xfa26bc62
+          sceClibVsnprintf: 0xfa6be467
+        variables:
+          __stack_chk_guard: 0x93b8aa67
+      SceIofilemgr:
+        nid: 0xf2ff276e
+        functions:
+          sceIoWrite: 0x34efd876
+          sceIoClose: 0xc70b8886
+          sceIoRead: 0xfdb32293
+      SceProcessmgr:
+        nid: 0x2dd91812
+        functions:
+          sceKernelPowerTick: 0x2252890c
+      SceSysmem:
+        nid: 0x37fe725a
+        functions:
+          sceKernelFreeMemBlock: 0xa91e15ee
+          sceKernelGetMemBlockBase: 0xb8ef5818
+          sceKernelAllocMemBlock: 0xb9d5ebde
+      SceThreadmgr:
+        nid: 0x859a24b1
+        functions:
+          sceKernelUnlockMutex: 0x1a372ec8
+          sceKernelDeleteThread: 0x1bbde3d9
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelDeleteMutex: 0xcb78710d
+      SceThreadmgrCoredumpTime:
+        nid: 0x5e8d0e22
+        functions:
+          sceKernelExitThread: 0x0c8a38e1
+      SceDisplayUser:
+        nid: 0x4faacd11
+        functions:
+          sceDisplaySetFrameBufInternal: 0x89f86a1e
+      SceDisplay:
+        nid: 0x5ed8f994
+        functions:
+          sceDisplayWaitVblankStart: 0x5795e898
+      SceCtrl:
+        nid: 0xd197e3c7
+        functions:
+          sceCtrlReadBufferPositive: 0x67e7ab83
+          sceCtrlSetSamplingMode: 0xa497b150
