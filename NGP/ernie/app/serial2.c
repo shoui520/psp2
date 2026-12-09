@@ -26,6 +26,13 @@
 #include "task.h"
 #include "version.h"
 
+/* 0x00801000 tests the charge helpers' low byte */
+#if SOURCE_0102
+#define SERIAL2_CHARGE_TEST(call)	((unsigned char)(call))
+#else
+#define SERIAL2_CHARGE_TEST(call)	(call)
+#endif
+
 #define SERIAL2_TEST_AREA	0xe0	/* the scratch pad's test area */
 #define SERIAL2_TEST_SIZE	0x20
 
@@ -48,8 +55,8 @@ unsigned char levelTrim(unsigned char level, unsigned char trim)
 	if (result >= 0x88)
 		result = 0x87;
 	return result;
-#elif SOURCE_SLIM
-	/* USS-1001 and DOL-1002: level plus trim held to 0x3c-0x7b, counted down from 0x7b */
+#elif SOURCE_SLIM || SOURCE_0102
+	/* USS-1001, DOL-1002 and 0x00801000: level plus trim held to 0x3c-0x7b, counted down from 0x7b */
 	result = level + trim;
 	if (result < 0x3c)
 		result = 0x3c;
@@ -353,19 +360,19 @@ static unsigned char serial2Command0205(struct SerialBuffer *request, struct Ser
 			serial4SetAnswer(SERIAL_ANSWER);
 			return 0x50;
 		}
-#if FW_SINCE(0x01000104)
+#if FW_SINCE(0x01000104) && !SOURCE_0102
 		if (!chargeMayStart()) {
 			serial4SetAnswer(SERIAL_ANSWER);
 			return 0x51;
 		}
-#elif FW_SINCE(0x00090502)
+#elif FW_SINCE(0x00090502)	/* and 0x00801000's: the low byte */
 		if (!(unsigned char)chargeMayStart()) {
 			serial4SetAnswer(SERIAL_ANSWER);
 			return 0x51;
 		}
 #endif
 #if SERIAL2_ARM
-		if (chargeAlarm0On()) {
+		if (SERIAL2_CHARGE_TEST(chargeAlarm0On())) {
 			serial4SetAnswer(SERIAL_ANSWER);
 			return 0x53;
 		}
@@ -470,7 +477,7 @@ static unsigned char serial2Command0210(struct SerialBuffer *request, struct Ser
 /* drives P7.1 */
 unsigned char serial2SetP71(unsigned char level)
 {
-	P7.1 = level;
+	SERIAL2_P71 = level;
 	return level & 1;
 }
 

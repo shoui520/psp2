@@ -189,7 +189,7 @@ static const struct HostCommand hostCommands[] = {
 #if FW_SINCE(0x00080502)	/* 0x00080307 has no settings */
 	{ 0x1300, hostCommandConfigVersions, 0 },
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	{ 0x1310, hostCommand1310, 0 },
 #endif
 };
@@ -537,6 +537,9 @@ void hostRequestSetStateChecked(struct HostRequest *request, unsigned char state
 	}
 }
 
+/* 0x0100060D's answers (0x00801000's source predates them) */
+#define HOST_ANSWER_060D	(FW_SINCE(0x0100060D) && !SOURCE_0102)
+
 /* the answer to a request: HOST_REQUEST_ANSWER with its status and length,
    HOST_REQUEST_ERROR, or HOST_REQUEST_UNKNOWN (since 0x0100060D every state answers: an error
    with status 0x39, any other state with status 1; the request's state is set with dispatching
@@ -564,13 +567,13 @@ void hostRequestAnswer(struct HostRequest *request, unsigned char state,
 		case HOST_REQUEST_ERROR:
 			request->answerLength = 0;
 			request->status = 0x39;
-#if FW_SINCE(0x0100060D)
+#if HOST_ANSWER_060D
 			state = HOST_REQUEST_ANSWER;
 #endif
 			break;
 		default:
 			request->answerLength = 0;
-#if FW_SINCE(0x0100060D)
+#if HOST_ANSWER_060D
 			request->status = 1;
 			state = HOST_REQUEST_ANSWER;
 #else
@@ -578,12 +581,12 @@ void hostRequestAnswer(struct HostRequest *request, unsigned char state,
 #endif
 			break;
 		}
-#if FW_SINCE(0x0100060D)
+#if HOST_ANSWER_060D
 		dis_dsp();
 #endif
 		request->state = state;
 		hostLink.flags.bits.answer = 1;
-#if FW_SINCE(0x0100060D)
+#if HOST_ANSWER_060D
 		ena_dsp();
 #endif
 	}
@@ -593,12 +596,12 @@ void hostRequestAnswer(struct HostRequest *request, unsigned char state,
 /* a request's answer is ready (state: the request's state) */
 void hostRequestAnswerReady(unsigned char *state)
 {
-#if FW_SINCE(0x0100060D)
+#if HOST_ANSWER_060D
 	dis_dsp();
 #endif
 	*state = HOST_REQUEST_ANSWER;
 	hostLink.flags.bits.answer = 1;
-#if FW_SINCE(0x0100060D)
+#if HOST_ANSWER_060D
 	ena_dsp();
 #endif
 }

@@ -637,6 +637,11 @@ void inputInit(void)
 	PM3.1 = 1;
 	PM6.7 = 0;
 	P6.7 = 0;
+#elif SOURCE_0102	/* 0x00801000's WLAN line on P1.7 (BOARD_WLAN_LINE), P12.0 an input */
+	PM3.0 = 1;
+	PM1.7 = 0;
+	P1.7 = 0;
+	PM12.0 = 1;
 #else
 	PM3.0 = 1;
 	PM3.1 = 0;
@@ -1004,7 +1009,7 @@ void inputPowerOff(void)
 	flags = stateGetWakeMask();
 	if ((flags & 0x00010000) == 0) {
 		intp10Enable(1);
-		if (!P7.6) {
+		if (!BOARD_MONITOR5_PIN) {
 			pinMonitor5Enable(1);
 			pinMonitors.pin[5].last = 0;
 			inputScanHold(0x1a);
@@ -1103,7 +1108,7 @@ void inputStateOff(void)
 #if BOARD_INTP11	/* not PCH-1000's 0x00090007 */
 	intp11Enable(1);
 #endif
-	if (!P4.6)
+	if (!BOARD_BUTTON2_PIN)
 		inputScanMode1(1);
 	else {
 		intp1Enable(1);
@@ -1126,7 +1131,7 @@ void inputStateOff(void)
 #if BOARD_INTP11
 	intp11Enable(1);
 #endif
-	if (coldStart && !P4.6)
+	if (coldStart && !BOARD_BUTTON2_PIN)
 		inputScanHold(0x754);
 	else
 		inputScanMode2(1);
@@ -1312,7 +1317,7 @@ void inputSuspend(void)
 #endif
 	}
 	if ((flags & 0x00010000) == 0) {
-		if (!P7.6) {
+		if (!BOARD_MONITOR5_PIN) {
 			pinMonitor5Enable(1);
 			pinMonitors.pin[5].last = 0;
 #if FW_SINCE(0x00080502)	/* 0x00080307 holds nothing */
@@ -1362,7 +1367,7 @@ void inputSuspend(void)
 	}
 	if ((flags & 0x00010000) == 0) {
 		intp10Enable(1);
-		if (!P7.6) {
+		if (!BOARD_MONITOR5_PIN) {
 			pinMonitor5Enable(1);
 			pinMonitors.pin[5].last = 0;
 			inputScanHold(0x1a);
@@ -1473,7 +1478,7 @@ void inputStateReset(void)
 }
 #endif
 
-#if !SOURCE_0103	/* the slim's are USS-1001's port code (uss1001.c) */
+#if !SOURCE_0103 && !SOURCE_0102	/* the slim's are USS-1001's port code (uss1001.c) */
 /* P5.0-3, P8 and P11.2-3 inputs with their pull-ups (the keys button1Keys reads) */
 void inputKeysOpen(void)
 {
@@ -1609,15 +1614,15 @@ void sampleInputs1(void)
 	inputRaw1.4 = P7.6;
 	inputRaw1.6 = P7.4;
 #else
-	inputRaw1.3 = P14.2;
-	inputRaw1.4 = P4.6;
-	inputRaw1.5 = P2.0;
+	inputRaw1.3 = BOARD_INPUT1_BIT3_PIN;
+	inputRaw1.4 = BOARD_BUTTON2_PIN;
+	inputRaw1.5 = BOARD_INPUT1_BIT5_PIN;
 	inputRaw1.6 = BOARD_BUTTON1_PIN;
 #endif
 #if BOARD_INPUT1_BIT7_POLL && !BOARD_DOL1001
 	inputRaw1.7 = BOARD_INPUT1_BIT7_PIN;
 #endif
-#if !BOARD_INPUTS_102603 && !SOURCE_0103
+#if !BOARD_INPUTS_102603 && !SOURCE_0103 && !SOURCE_0102
 	if (stateGet() == 0x0020)
 		inputRaw1.0 = P11.0;
 #endif
@@ -1642,10 +1647,10 @@ void sampleInputs1(void)
 void sampleInputs2(void)
 {
 #if BOARD_BBMC	/* group 2: the 3G modem's lines */
-	inputRaw2.2 = P3.2;
-	inputRaw2.1 = P3.4;
-	inputRaw2.0 = P12.6;
-	inputRaw2.3 = P3.6;
+	inputRaw2.2 = BOARD_INPUT2_BIT2_PIN;
+	inputRaw2.1 = BOARD_INPUT2_BIT1_PIN;
+	inputRaw2.0 = BOARD_INPUT2_BIT0_PIN;
+	inputRaw2.3 = BOARD_INPUT2_BIT3_PIN;
 	inputGroupUpdate(&inputRaw2, &inputState2, &inputGroup2);
 	if (inputGroup2.changed) {
 	}
@@ -1663,6 +1668,10 @@ void sampleInputs3(void)
 #if BOARD_INPUT3_LINK
 	inputRaw3.1 = P7.7;
 #endif
+#endif
+#if SOURCE_0102	/* 0x00801000's */
+	inputRaw3.0 = P0.4;
+	inputRaw3.1 = P4.6;
 #endif
 #if BOARD_INPUT3_PORT2
 	inputRaw3.2 = P2.3;
@@ -1803,7 +1812,7 @@ void pinMonitorPoll(void)
 			pinMonitors.pin[0].last = level;
 		}
 		if (pinMonitors.mask & 0x02) {
-			level = P4.6;
+			level = BOARD_BUTTON2_PIN;
 			if (pinMonitors.pin[1].last == level) {
 				if (pinMonitors.pin[1].count-- == 0) {
 					pinMonitor1Enable(0);
@@ -1877,7 +1886,7 @@ void pinMonitorPoll(void)
 			pinMonitors.pin[4].last = level;
 		}
 		if (pinMonitors.mask & 0x20) {
-			level = P7.6;
+			level = BOARD_MONITOR5_PIN;
 			if (pinMonitors.pin[5].last == level) {
 				if (pinMonitors.pin[5].count-- == 0) {
 					pinMonitor5Enable(0);
@@ -1893,7 +1902,7 @@ void pinMonitorPoll(void)
 		}
 #if !BOARD_INPUTS_102603 && FW_SINCE(0x00090502)
 		if (pinMonitors.mask & 0x40) {
-			level = P7.4;
+			level = BOARD_MONITOR6_PIN;
 			if (pinMonitors.pin[6].last == level) {
 				if (pinMonitors.pin[6].count-- == 0) {
 					pinMonitor6Enable(0);
@@ -2012,22 +2021,70 @@ void inputFlag80Later(void)
 }
 #endif
 
+/*
+ * The external interrupts' edge, mask and request bits: 0x00801000's 0x0102 has no INTP2, 4 and 7
+ * lines (their bits written to boardDummyPin) and takes pin monitors 5 and 6 on INTP2 and INTP7
+ */
+#if SOURCE_0102
+#define INTP2_EGP	boardDummyPin
+#define INTP2_EGN	boardDummyPin
+#define INTP2_MK	boardDummyPin
+#define INTP2_IF	boardDummyPin
+#define INTP4_EGP	boardDummyPin
+#define INTP4_EGN	boardDummyPin
+#define INTP4_MK	boardDummyPin
+#define INTP4_IF	boardDummyPin
+#define INTP7_EGP	boardDummyPin
+#define INTP7_EGN	boardDummyPin
+#define INTP7_MK	boardDummyPin
+#define INTP7_IF	boardDummyPin
+#define MONITOR5_EGP	EGP0.2
+#define MONITOR5_EGN	EGN0.2
+#define MONITOR5_MK	PMK2
+#define MONITOR5_IF	PIF2
+#define MONITOR6_EGP	EGP0.7
+#define MONITOR6_EGN	EGN0.7
+#define MONITOR6_MK	PMK7
+#define MONITOR6_IF	PIF7
+#else
+#define INTP2_EGP	EGP0.2
+#define INTP2_EGN	EGN0.2
+#define INTP2_MK	PMK2
+#define INTP2_IF	PIF2
+#define INTP4_EGP	EGP0.4
+#define INTP4_EGN	EGN0.4
+#define INTP4_MK	PMK4
+#define INTP4_IF	PIF4
+#define INTP7_EGP	EGP0.7
+#define INTP7_EGN	EGN0.7
+#define INTP7_MK	PMK7
+#define INTP7_IF	PIF7
+#define MONITOR5_EGP	EGP1.2		/* INTP10 */
+#define MONITOR5_EGN	EGN1.2
+#define MONITOR5_MK	PMK10
+#define MONITOR5_IF	PIF10
+#define MONITOR6_EGP	EGP1.0		/* INTP8 */
+#define MONITOR6_EGN	EGN1.0
+#define MONITOR6_MK	PMK8
+#define MONITOR6_IF	PIF8
+#endif
+
 #if !SOURCE_0103	/* not in the slim's */
 /* the external interrupts: on (an edge chosen per pin) or off */
 void intp2Enable(unsigned char enable)
 {
 	if (enable == 0) {
-		EGP0.2 = 0;
-		EGN0.2 = 0;
-		PMK2 = 1;
-		PIF2 = 0;
+		INTP2_EGP = 0;
+		INTP2_EGN = 0;
+		INTP2_MK = 1;
+		INTP2_IF = 0;
 	}
 #if BOARD_INPUTS_102603
 	else {
-		EGP0.2 = 1;
-		EGN0.2 = 0;
-		PIF2 = 0;
-		PMK2 = 0;
+		INTP2_EGP = 1;
+		INTP2_EGN = 0;
+		INTP2_IF = 0;
+		INTP2_MK = 0;
 	}
 #endif
 }
@@ -2035,7 +2092,7 @@ void intp2Enable(unsigned char enable)
 
 void intp1Enable(unsigned char enable)
 {
-#if SOURCE_0103 && !BOARD_DOL1001	/* the slim's INTP10 */
+#if (SOURCE_0103 || SOURCE_0102) && !BOARD_DOL1001	/* the slim's and 0x00801000's INTP10 */
 	if (enable == 0) {
 		EGP1.2 = 0;
 		EGN1.2 = 0;
@@ -2281,7 +2338,7 @@ void intp13Enable(unsigned char enable)
 	/* DOL-1001: nothing (its INTP8 is powerJobOn's, INTP13 intp8Enable's) */
 #elif FW_0302
 	/* 0x00080302: nothing */
-#elif SOURCE_0103	/* the slim's INTP8 */
+#elif SOURCE_0103 || SOURCE_0102	/* the slim's and 0x00801000's INTP8 */
 	if (enable == 0) {
 		EGP1.0 = 0;
 		EGN1.0 = 0;
@@ -2461,6 +2518,8 @@ unsigned char button1Keys(void)
 #if BOARD_DOL1001
 #elif SOURCE_0103	/* the slim's keys on P7, its buttons P7.4 and P7.6 */
 	keys[1] = (P7 & 0x5f) | 0xa0;
+#elif SOURCE_0102	/* 0x00801000: the slim's keys, masked as the fat's */
+	keys[1] = (0x5f & P7) | 0xa0;
 #elif FW_0302	/* the button on P5.4, with the keys */
 	keys[1] = (0x1f & P5) | ((!P4.6 ? (unsigned char)0xbf : (unsigned char)0xff) & 0xe0);
 #else
@@ -2619,17 +2678,17 @@ void intp7Enable(unsigned char enable)
 	}
 #else
 	if (enable == 0) {
-		EGP0.7 = 0;
-		EGN0.7 = 0;
-		PMK7 = 1;
-		PIF7 = 0;
+		INTP7_EGP = 0;
+		INTP7_EGN = 0;
+		INTP7_MK = 1;
+		INTP7_IF = 0;
 	}
 #if BOARD_INPUTS_102603
 	else {
-		EGP0.7 = 0;
-		EGN0.7 = 1;
-		PIF7 = 0;
-		PMK7 = 0;
+		INTP7_EGP = 0;
+		INTP7_EGN = 1;
+		INTP7_IF = 0;
+		INTP7_MK = 0;
 	}
 #endif
 #endif
@@ -2697,25 +2756,25 @@ void intp8Enable(unsigned char enable)
 void intp4Enable(unsigned char enable)
 {
 	if (enable == 0) {
-		EGP0.4 = 0;
-		EGN0.4 = 0;
-		PMK4 = 1;
-		PIF4 = 0;
+		INTP4_EGP = 0;
+		INTP4_EGN = 0;
+		INTP4_MK = 1;
+		INTP4_IF = 0;
 	}
 #if BOARD_PIN3_102603 || !FW_SINCE(0x00090804)
 	else {
-		EGP0.4 = 0;
-		EGN0.4 = 1;
-		PIF4 = 0;
-		PMK4 = 0;
+		INTP4_EGP = 0;
+		INTP4_EGN = 1;
+		INTP4_IF = 0;
+		INTP4_MK = 0;
 	}
 #elif !FW_SINCE(0x01000104)
 	/* before 0x01000104 P3.1's falling edge, unless P3.1 drives the WLAN's line */
 	else if (configGet()->CONFIG_WLAN_LINE == 0) {
-		EGP0.4 = 0;
-		EGN0.4 = 1;
-		PIF4 = 0;
-		PMK4 = 0;
+		INTP4_EGP = 0;
+		INTP4_EGN = 1;
+		INTP4_IF = 0;
+		INTP4_MK = 0;
 	}
 #endif
 }
@@ -2796,15 +2855,15 @@ void pinMonitor4Expired(void)
 void intp10Enable(unsigned char enable)
 {
 	if (enable == 0) {
-		EGP1.2 = 0;
-		EGN1.2 = 0;
-		PMK10 = 1;
-		PIF10 = 0;
+		MONITOR5_EGP = 0;
+		MONITOR5_EGN = 0;
+		MONITOR5_MK = 1;
+		MONITOR5_IF = 0;
 	} else {
-		EGP1.2 = 0;
-		EGN1.2 = 1;
-		PIF10 = 0;
-		PMK10 = 0;
+		MONITOR5_EGP = 0;
+		MONITOR5_EGN = 1;
+		MONITOR5_IF = 0;
+		MONITOR5_MK = 0;
 	}
 }
 
@@ -2839,17 +2898,17 @@ void pinMonitor5Expired(void)
 void intp8Enable(unsigned char enable)
 {
 	if (enable == 0) {
-		EGP1.0 = 0;
-		EGN1.0 = 0;
-		PMK8 = 1;
-		PIF8 = 0;
+		MONITOR6_EGP = 0;
+		MONITOR6_EGN = 0;
+		MONITOR6_MK = 1;
+		MONITOR6_IF = 0;
 	}
 #if !BOARD_INPUTS_102603 && FW_SINCE(0x00090502)	/* 0x00090206 never enables it */
 	else {
-		EGP1.0 = 1;
-		EGN1.0 = 0;
-		PIF8 = 0;
-		PMK8 = 0;
+		MONITOR6_EGP = 1;
+		MONITOR6_EGN = 0;
+		MONITOR6_IF = 0;
+		MONITOR6_MK = 0;
 	}
 #endif
 }
@@ -2938,7 +2997,7 @@ void inputMultiCnChanged(void)
 #if FW_SINCE(0x00090006)
 void input1Bit0Changed(void)
 {
-#if !BOARD_INPUTS_102603 && !SOURCE_0103
+#if !BOARD_INPUTS_102603 && !SOURCE_0103 && !SOURCE_0102	/* empty on 0x00801000 too */
 	if (input1Bit0Active() == 1) {
 		sleepFactorSet15(1);
 	} else {
@@ -3228,7 +3287,7 @@ void levelMonitor1Poll(void)
 {
 	STATE_TRANSITION_EVENT
 	if (LEVEL_MONITOR_ON(levelMonitor1)) {
-#if SOURCE_0103 && !BOARD_DOL1001
+#if (SOURCE_0103 || SOURCE_0102) && !BOARD_DOL1001
 		levelMonitor1.now = P13.7;
 #else
 		levelMonitor1.now = P11.4;
@@ -3254,7 +3313,7 @@ void levelMonitor2Poll(void)
 {
 	STATE_TRANSITION_EVENT
 	if (LEVEL_MONITOR_ON(levelMonitor2)) {
-#if SOURCE_0103 && !BOARD_DOL1001
+#if (SOURCE_0103 || SOURCE_0102) && !BOARD_DOL1001
 		levelMonitor2.now = P3.1;
 #else
 		levelMonitor2.now = P12.0;

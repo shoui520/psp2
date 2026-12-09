@@ -585,6 +585,10 @@ static int stateOffEnter(void)
 	case 0x61:
 		STATE_TRANSITION(0x18);
 		break;
+#elif SOURCE_0102
+	case 0x51:	/* 0x00801000: no cause 0x61 */
+		STATE_TRANSITION(0x1b);
+		break;
 #endif
 	}
 	setResetCause(cause & 0xfe);
@@ -612,7 +616,7 @@ static int stateOffEnter(void)
 			STATE_TRANSITION(0x1c);
 	}
 #endif
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	else if (stateCause == 0x5d) {		/* and with cause 0x51 */
 		dis_dsp();
 		DI();
@@ -909,6 +913,8 @@ static int stateResumeHandle(struct StateEvent *event)
 #endif
 #if SOURCE_0103
 	case 0x5d: case 0x68:			/* the slim's resets (stateOffEnter) */
+#elif SOURCE_0102
+	case 0x5d:				/* 0x00801000's reset (stateOffEnter) */
 #endif
 		stateNext = STATE_OFF;
 		break;
@@ -1105,6 +1111,8 @@ static int stateUpdateAnswerHandle(struct StateEvent *event)
 #endif
 #if SOURCE_0103
 	case 0x5b: case 0x5d: case 0x68:
+#elif SOURCE_0102
+	case 0x5d:
 #endif
 		stateNext = STATE_OFF;
 		break;

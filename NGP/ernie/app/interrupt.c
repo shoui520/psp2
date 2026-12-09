@@ -8,16 +8,18 @@
 #endif
 #pragma rtos_interrupt INTTM03 tm03Interrupt
 #pragma rtos_interrupt INTP1 intp1Interrupt
-#if (ERNIE_HW >> 20) == 0x008	/* BOARD_USS1001 (board.h): pin monitor 2 on INTP3 */
+#if (ERNIE_HW >> 20) == 0x008 && ERNIE_FW >= 0x01030000	/* BOARD_USS1001 (board.h): pin monitor 2 on INTP3 */
 #pragma rtos_interrupt INTP3 intp3Interrupt
 #pragma rtos_interrupt INTP2 intp2Interrupt
 #elif (ERNIE_HW >> 20) == 0x007	/* BOARD_DOL1001 (board.h): pin monitor 2 on INTP3 */
 #pragma rtos_interrupt INTP9 intp9Interrupt
 #pragma rtos_interrupt INTP3 intp3Interrupt
 #else
+#if (ERNIE_HW >> 20) != 0x008	/* 0x00801000's 0x0102 (SOURCE_0102) has no empty INTP2, 7 and 4 handlers */
 #pragma rtos_interrupt INTP2 intp2Interrupt
 #pragma rtos_interrupt INTP7 intp7Interrupt
 #pragma rtos_interrupt INTP4 intp4Interrupt
+#endif
 #pragma rtos_interrupt INTP3 intp3Interrupt
 #pragma rtos_interrupt INTP10 intp10Interrupt
 #pragma rtos_interrupt INTP8 intp8Interrupt
@@ -195,7 +197,7 @@ void intp4Interrupt(void)
 	}
 }
 #endif
-#else
+#elif !SOURCE_0102
 void intp2Interrupt(void)
 {
 }
@@ -205,7 +207,7 @@ void intp7Interrupt(void)
 }
 #endif
 
-#if BOARD_PIN3_102603
+#if BOARD_PIN3_102603 || SOURCE_0102
 #elif FW_SINCE(0x01000104)
 void intp4Interrupt(void)
 {
@@ -279,10 +281,10 @@ void intp3Interrupt(void)
 	}
 }
 
-/* P7.6 low: pin monitor 5 */
+/* BOARD_MONITOR5_PIN (P7.6) low: pin monitor 5 */
 void intp10Interrupt(void)
 {
-	if (!P7.6) {
+	if (!BOARD_MONITOR5_PIN) {
 #if !FW_SINCE(0x00090502)
 		intp10Enable(0);
 #endif
@@ -305,12 +307,12 @@ void intp10Interrupt(void)
 	}
 }
 
-/* P7.4 high: pin monitor 6 */
+/* BOARD_MONITOR6_PIN (P7.4) high: pin monitor 6 */
 void intp8Interrupt(void)
 {
 	/* nothing in 0x00090206 */
 #if !BOARD_INPUTS_102603 && FW_SINCE(0x00090502)
-	if (P7.4) {
+	if (BOARD_MONITOR6_PIN) {
 		if (pinMonitors.pin[6].config.reload != 0) {
 			pinMonitor6Enable(1);
 			pinMonitors.pin[6].last = 1;
@@ -354,7 +356,7 @@ void tm04Interrupt(void)
 #endif
 }
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 /* BOARD_INTP0_PIN (P12.0) low: transition 0x41 */
 void intp0Interrupt(void)
 {
@@ -392,7 +394,7 @@ void sre0Interrupt(void)
 }
 #endif
 
-#if !BOARD_USS1001
+#if !BOARD_USS1001 && !SOURCE_0102
 /* BOARD_INTP0_PIN (P12.0) low: transition 0x41 */
 void intp0Interrupt(void)
 {

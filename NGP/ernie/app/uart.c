@@ -9,7 +9,8 @@
 #if (ERNIE_HW >> 20) == 0x008	/* CHIP_RL78 (#pragma comes first) */
 /* USS-1001 has no UART3; UART1's vectors, one up from the device file's, are in vectors_rl78.asm */
 #define UART1_INTERRUPT	__rtos_interrupt
-#else
+#endif
+#if (ERNIE_HW >> 20) != 0x008 || ERNIE_FW < 0x01030000	/* 0x00801000's 0x0102 has UART3 too */
 #pragma rtos_interrupt INTSRE3 uart3ErrorInterrupt
 #pragma rtos_interrupt INTSR3 uart3ReceiveInterrupt
 #pragma rtos_interrupt INTST3 uart3SendInterrupt
@@ -43,6 +44,16 @@
 #define UART_CLOSED		0x02	/* opened before, then closed */
 #define UART_SENDING		0x04	/* INTST sends the next byte */
 
+/* the slim's ports: UART1 in UART3's place; 0x00801000's 0x0102 keeps the fat models' UART2 and
+   UART3, and its port 1 is app/uart4.c's port, on UART1's channels */
+#define UART1_SLIM		(CHIP_RL78 && !SOURCE_0102)
+#define UART3_PORT		(!CHIP_RL78 || SOURCE_0102)
+#if SOURCE_0102
+#define UART_PORTS		4
+#else
+#define UART_PORTS		5
+#endif
+
 /* a port's channels: the data registers and the status registers */
 struct UartRegisters {
 	volatile unsigned int *tx;
@@ -67,10 +78,10 @@ struct UartBaud {
 
 void uart2Timeout(void);
 void uart3Timeout(void);
-#if CHIP_RL78 || BOARD_DOL1001
+#if UART1_SLIM || BOARD_DOL1001
 void uart4Timeout(void);
 #endif
-#if CHIP_RL78
+#if UART1_SLIM
 
 /* USS-1001: UART1 (SAU0's channels 2 and 3) in UART3's place, UART4 the serial link */
 struct UartPort uart1;
@@ -86,7 +97,7 @@ unsigned char uart2Tx[0x20];
 unsigned char uart3Rx[0x80];
 unsigned char uart3Tx[0x80];
 
-#if CHIP_RL78
+#if UART1_SLIM
 static struct UartPort * const uartPorts[5] = {
 	NULL, &uart1, &uart2, NULL, &uart4,
 };
@@ -95,8 +106,12 @@ static void (* const uartTimeoutHandlers[5])(void) = {
 	NULL, NULL, uart2Timeout, uart3Timeout, uart4Timeout,
 };
 #else
-static struct UartPort * const uartPorts[5] = {
+static struct UartPort * const uartPorts[UART_PORTS] = {
+#if SOURCE_0102
+	NULL, &uart4, &uart2, &uart3,
+#else
 	NULL, NULL, &uart2, &uart3, &uart4,
+#endif
 };
 
 static void (* const uartTimeoutHandlers[5])(void) = {
@@ -109,7 +124,7 @@ static void (* const uartTimeoutHandlers[5])(void) = {
 #endif
 
 /* port 3's status registers are SAU0's channels 0 and 1, as port 0's (nothing here reads them) */
-static const struct UartRegisters uartRegisters[5] = {
+static const struct UartRegisters uartRegisters[UART_PORTS] = {
 	{ (volatile unsigned int *)0xfff10, (volatile unsigned int *)0xfff12,
 	  (volatile unsigned int *)0xf0100, (volatile unsigned int *)0xf0102 },
 	{ (volatile unsigned int *)0xfff44, (volatile unsigned int *)0xfff46,
@@ -118,7 +133,9 @@ static const struct UartRegisters uartRegisters[5] = {
 	  (volatile unsigned int *)0xf0140, (volatile unsigned int *)0xf0142 },
 	{ (volatile unsigned int *)0xfff14, (volatile unsigned int *)0xfff16,
 	  (volatile unsigned int *)0xf0100, (volatile unsigned int *)0xf0102 },
-#if CHIP_RL78
+#if SOURCE_0102
+	/* no port 4 */
+#elif CHIP_RL78
 	/* SAU2 in the RL78's layout */
 	{ (volatile unsigned int *)0xfff78, (volatile unsigned int *)0xfff7a,
 	  (volatile unsigned int *)0xf0280, (volatile unsigned int *)0xf0282 },
@@ -227,7 +244,7 @@ void uartReset(unsigned char port)
 	struct UartPort *p;
 
 	p = uartPorts[port];
-	if (port < 5 && p != NULL) {
+	if (port < UART_PORTS && p != NULL) {
 		p->rxWrite = 0;
 		p->rxRead = 0;
 		p->txWrite = 0;
@@ -235,7 +252,7 @@ void uartReset(unsigned char port)
 	}
 }
 
-#if !CHIP_RL78
+#if UART3_PORT
 /* opens UART3 at one of uartBauds' speeds (115200 bit/s when none is baud) */
 unsigned char uart3Open(unsigned char baud)
 {
@@ -312,7 +329,7 @@ unsigned char uartRead(unsigned char port, unsigned char *buf, unsigned char siz
 	struct UartPort *p;
 
 	p = uartPorts[port];
-	if (port >= 5 || p == NULL)
+	if (port >= UART_PORTS || p == NULL)
 		return 0;
 	dis_dsp();
 	count = p->rxWrite - p->rxRead & p->rxMask;
@@ -335,7 +352,7 @@ unsigned char uartWrite(unsigned char port, unsigned char *buf, unsigned char si
 	unsigned char data;
 
 	p = uartPorts[port];
-	if (port >= 5 || p == NULL)
+	if (port >= UART_PORTS || p == NULL)
 		return 0;
 	if (!(p->flags & UART_OPEN))
 		return 0;
@@ -362,7 +379,7 @@ unsigned char uartReceived(unsigned char port)
 	struct UartPort *p;
 
 	p = uartPorts[port];
-	if (port >= 5 || p == NULL)
+	if (port >= UART_PORTS || p == NULL)
 		return 0;
 	return p->rxWrite - p->rxRead & p->rxMask;
 }
@@ -373,7 +390,7 @@ int uartFlush(unsigned char port)
 	struct UartPort *p;
 
 	p = uartPorts[port];
-	if (port >= 5 || p == NULL)
+	if (port >= UART_PORTS || p == NULL)
 		return 0;
 	DI();
 	p->rxRead = p->rxWrite;
@@ -389,7 +406,7 @@ unsigned char uartSetTimeout(unsigned char port, struct UartTimeout *timeout)
 	struct UartPort *p;
 	unsigned char result;
 
-	if (port >= 5)
+	if (port >= UART_PORTS)
 		return 1;
 	if ((p = uartPorts[port]) == NULL)
 		return 1;
@@ -411,7 +428,7 @@ void uart2Timeout(void)
 	set_flg(uart2.timeout.flgid, uart2.timeout.pattern);
 }
 
-#if CHIP_RL78
+#if UART1_SLIM
 /* no UART3 */
 void uart3Timeout(void)
 {
@@ -573,7 +590,7 @@ int uart2Close(unsigned char keep)
 }
 #endif
 
-#if CHIP_RL78
+#if UART1_SLIM
 /* UART1, as app/uart4.c's UART4 on the other models: a reception error cleared */
 UART1_INTERRUPT void uart1ErrorInterrupt(void)
 {
@@ -608,7 +625,8 @@ UART1_INTERRUPT void uart1SendInterrupt(void)
 	} else
 		task2ISetFlag(0x0200);
 }
-#else
+#endif
+#if UART3_PORT
 /* a reception error: cleared, and on an overrun the channel restarts */
 void uart3ErrorInterrupt(void)
 {

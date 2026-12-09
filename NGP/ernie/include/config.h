@@ -24,6 +24,8 @@
 #define CONFIG_VERSION		0x58	/* the slim's layout */
 #elif SOURCE_0103
 #define CONFIG_VERSION		0x4d	/* the slim's 0x01030505 layout */
+#elif SOURCE_0102
+#define CONFIG_VERSION		0x3a	/* 0x00801000's: 0x0100060B's with the slim's fields */
 #elif FW_SINCE(0x0100060B)
 #define CONFIG_VERSION		0x38	/* this build's layout */
 #elif FW_SINCE(0x01000306)
@@ -141,7 +143,7 @@ struct ConfigBlock {
 	} keep;					/* kept across a new layout */
 	unsigned char	paramSetting1;		/* the parameter block's, for the host */
 	unsigned char	paramSetting2;
-#if BOARD_IRS1001 || (SOURCE_0103 && !BOARD_DOL1001) || BOARD_DOL1002
+#if BOARD_IRS1001 || ((SOURCE_0103 || SOURCE_0102) && !BOARD_DOL1001) || BOARD_DOL1002
 	unsigned char	reserved41[0xf8 - 0xee];	/* IRS-1001 keeps its levels at 0x1bc,
 							   USS-1001 at 0x1e0 */
 #else
@@ -151,7 +153,7 @@ struct ConfigBlock {
 	unsigned char	voltage83;
 	unsigned char	voltage84;
 #endif
-#if BOARD_IRS1001 || (SOURCE_0103 && !BOARD_DOL1001) || BOARD_DOL1002
+#if BOARD_IRS1001 || ((SOURCE_0103 || SOURCE_0102) && !BOARD_DOL1001) || BOARD_DOL1002
 #elif BOARD_DOL1001
 	unsigned char	reserved7[0xf8 - 0xf2];	/* DOL-1001: its trims at 0x21a */
 #elif ERNIE_HW == 0x00315200
@@ -283,7 +285,7 @@ struct ConfigBlock {
 							   parameter block's alarm level */
 	unsigned char	offInfo2;		/* sleepFactorGetOffInfo's bytes 2 and 3 */
 	unsigned char	offInfo3;
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102	/* 0x00801000 has the slim's fields */
 #if BOARD_DOL1001 && !BOARD_DOL1002
 	unsigned char	reserved50[5];		/* DOL-1001 keeps its levels at 0xee */
 #else

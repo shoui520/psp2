@@ -6,9 +6,15 @@
 #ifndef ERNIE_BSTORE_H
 #define ERNIE_BSTORE_H
 
+#include "board.h"
+
 #define BSTORE_REGIONS		3
 #define BSTORE_DATA_SIZE	0x3f0
+#if SOURCE_0102
+#define BSTORE_CHUNK		0x20		/* the most a read or write moves: 0x00801000's */
+#else
 #define BSTORE_CHUNK		0x40		/* the most a read or write moves */
+#endif
 
 /* a region's block: the header, then the data */
 struct BstoreBlock {

@@ -22,6 +22,13 @@
 #include "powerseq.h"
 #include "powerwait.h"
 
+/* the battery's bootloader line (0x08b0): P9.6, 0x00801000's P6.4 (the slim's) */
+#if SOURCE_0102
+#define BATTERY_BL_LINE		P6.4
+#else
+#define BATTERY_BL_LINE		P96
+#endif
+
 #if SOURCE_0103
 /* the slim's: the id, the type twice (the second word from 0x0416 on: 0xa8 for a 0x0802
    battery of type 0xa7 or 0xa8), the version, then the bootloader's (0xfffd before 0x0416); with
@@ -1629,14 +1636,14 @@ unsigned char batteryWriteAt(unsigned char *packet, unsigned char length)
 void batteryBLLineOn(void)
 {
 #if !BOARD_102603
-	P96 = 1;
+	BATTERY_BL_LINE = 1;
 #endif
 }
 
 void batteryBLLineOff(void)
 {
 #if !BOARD_102603
-	P96 = 0;
+	BATTERY_BL_LINE = 0;
 #endif
 }
 
@@ -1803,14 +1810,14 @@ unsigned char batteryHibernate(void)
 void batteryBLLineOn(void)
 {
 #if !BOARD_102603
-	P96 = 1;
+	BATTERY_BL_LINE = 1;
 #endif
 }
 
 void batteryBLLineOff(void)
 {
 #if !BOARD_102603
-	P96 = 0;
+	BATTERY_BL_LINE = 0;
 #endif
 }
 

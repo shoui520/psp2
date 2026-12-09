@@ -286,7 +286,7 @@ void csiOpenMsb(void)
 	csi.state = 0;
 	csi.sendCount = 0;
 	csi.receiveCount = 0;
-#if (BOARD_DOL1001 && !BOARD_DOL1002) || !FW_SINCE(0x00080302)
+#if (BOARD_DOL1001 && !BOARD_DOL1002) || !FW_SINCE(0x00080302) || SOURCE_0102
 	SPS0L = 0xf0 & SPS0L;
 #else
 	SPS0L &= 0xf0;
@@ -296,8 +296,8 @@ void csiOpenMsb(void)
 	SDR00 = 0x0600;
 	SO0 = 0x0e0e;
 	SOE0L.0 = 1;
-#if BOARD_USS1001
-	/* USS-1001's: each line's mode after it, the device's power on P1.5 */
+#if BOARD_USS1001 || SOURCE_0102
+	/* USS-1001's and 0x00801000's: each line's mode after it, the device's power on P1.5 */
 	P1.0 = 1;
 	PM1.0 = 0;
 	P1.1 = 1;

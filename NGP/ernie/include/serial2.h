@@ -8,6 +8,14 @@
 #include "ernie.h"
 #include "board.h"
 
+/* the P7.1 line serial2SetP71 sets and serial4GetP71 reads: 0x00801000's P0.0 (board.h's
+   SOURCE_0102) */
+#if SOURCE_0102
+#define SERIAL2_P71		P0.0
+#else
+#define SERIAL2_P71		P7.1
+#endif
+
 extern unsigned char levelTrim(unsigned char level, unsigned char trim);
 #if BOARD_SERIAL2
 extern void serial2Init(void);

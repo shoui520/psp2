@@ -65,8 +65,8 @@ unsigned char hostCommandConfigVersions(unsigned char *out, unsigned char *lengt
 	return 0;
 }
 
-#if SOURCE_0103
-/* 0x1310: the block store's regions */
+#if SOURCE_0103 || SOURCE_0102
+/* 0x1310: the block store's regions (0x00801000's too) */
 unsigned char hostCommand1310(unsigned char *out, unsigned char *length)
 {
 #if BOARD_BSTORE

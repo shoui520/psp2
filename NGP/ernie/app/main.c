@@ -83,7 +83,7 @@ void clockOutputStop(void)
 /* the clocks: the X1 oscillator as the main clock, the internal oscillator stopped */
 void hdwinit(void)
 {
-#if SOURCE_0103	/* the slim's clocks (clock.c), DOL-1001's (above) */
+#if SOURCE_0103 || SOURCE_0102	/* the slim's clocks (clock.c), DOL-1001's (above), 0x00801000's */
 	clockInit();
 #else
 	CMC = 0x53;
@@ -157,7 +157,21 @@ void intInit(void)
 	PR11 = 0xffff;
 	PR02 = 0xffff;
 	PR12 = 0xffff;
-#if CHIP_RL78
+#if SOURCE_0102
+	/* 0x00801000: UARTs 2, 3 and 1's receptions at level 2 */
+	SRPR02 = 0;
+	SRPR12 = 1;
+	SREPR02 = 0;
+	SREPR12 = 1;
+	SRPR03 = 0;
+	SRPR13 = 1;
+	SREPR03 = 0;
+	SREPR13 = 1;
+	SRPR01 = 0;
+	SRPR11 = 1;
+	SREPR01 = 0;
+	SREPR11 = 1;
+#elif CHIP_RL78
 	/* the RL78/G13's names: its UART receptions, the IICA and SAU2's reception (rl78.h) at
 	   level 2 */
 	SREPR01 = 0;

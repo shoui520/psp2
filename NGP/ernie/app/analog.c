@@ -185,9 +185,11 @@ static unsigned int analogLevelFindWide(unsigned int input, const struct AnalogL
 					unsigned char count);
 #endif
 
-/* the sticks' power: P9.7, DOL-1001's pin that is not there */
+/* the sticks' power: P9.7, DOL-1001's pin that is not there, 0x00801000's P10.2 */
 #if BOARD_DOL1001
 #define ANALOG_POWER		boardDummyPin
+#elif SOURCE_0102
+#define ANALOG_POWER		P10.2
 #else
 #define ANALOG_POWER		P97
 #endif
@@ -933,7 +935,11 @@ unsigned char analogStart(unsigned int inputs)
 	mask = 0;
 	skip = 1;
 	if (inputs & 0x0002) {
+#if SOURCE_0102
+		mask |= 0x0f;	/* 0x00801000: the sticks on channels 0-3 */
+#else
 		mask |= 0xf0;
+#endif
 		ANALOG_POWER = 1;
 		skip = 2;
 	}
@@ -952,6 +958,8 @@ unsigned char analogStart(unsigned int inputs)
 	if (inputs & 0x0020)
 #if FW_0302	/* 0x00080302: the multi connector on channels 2 and 3, as 0x00102603's */
 		mask |= 0x0c;
+#elif SOURCE_0102
+		mask |= 0x10;	/* 0x00801000: on channel 4 */
 #else
 		mask |= 0x08;
 #endif

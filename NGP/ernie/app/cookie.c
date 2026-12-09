@@ -1096,6 +1096,46 @@ union CookieReg cookieRegs[6];
 union CookieReg cookieRegs[7];			/* 0x00090206: register 6 too, set only here */
 #endif
 
+#if SOURCE_0102
+/* 0x00801000's: the slim's registers 3-8 written with the first values, set here */
+struct CookieRegWrite {
+	unsigned char	reg;
+	union CookieReg	*last;
+};
+
+void cookieInit(void)
+{
+	unsigned char i;
+	unsigned char result;
+	struct CookieRegWrite regs[6] = {
+		{ 0, &cookieRegs[0] },
+		{ 0, &cookieRegs[1] },
+		{ 0, &cookieRegs[2] },
+		{ 0, &cookieRegs[3] },
+		{ 0, &cookieRegs[4] },
+		{ 0, &cookieRegs[5] },
+	};
+
+	regs[0].reg = 3;
+	regs[1].reg = 4;
+	regs[2].reg = 5;
+	regs[3].reg = 6;
+	regs[4].reg = 7;
+	regs[5].reg = 8;
+	cookieRegs[0].word = 0x0014;
+	cookieRegs[1].word = 0x0060;
+	cookieRegs[2].word = 0x0000;
+	cookieRegs[3].word = 0x0010;
+	cookieRegs[4].word = 0x0020;
+	cookieRegs[5].word = 0x0010;
+	for (i = 0; i < 6; i++) {
+		elmoCommand[0] = regs[i].reg;
+		elmoCommand[1] = regs[i].last->byte[0];
+		elmoCommand[2] = regs[i].last->byte[1];
+		result = cookieWrite(elmoCommand, 3);
+	}
+}
+#else
 void cookieInit(void)
 {
 	cookieRegs[0].word = 0x0014;
@@ -1108,6 +1148,7 @@ void cookieInit(void)
 	cookieRegs[6].word = 0xa020;
 #endif
 }
+#endif
 
 #ifdef ERNIE_UPDATER
 /* the updater's (0x0100060D), with no kernel: the transfer waited for in iicaTransfer */
@@ -1297,7 +1338,9 @@ unsigned char cookieCtrlBatteryCharge(unsigned char on)
 	unsigned char result;
 	unsigned char value;
 
+#if !SOURCE_0102	/* 0x00801000's register 3 setters: no read back first */
 	cookieReadReg3();
+#endif
 	if (on)
 		value = cookieRegs[0].byte[1] & 0x7f;
 	else
@@ -1372,6 +1415,11 @@ unsigned char cookieCtrlSupplyCurrentUsb(unsigned char current)
 	if (chargeCookieSetting < current)
 		current = chargeCookieSetting;
 #endif
+#if SOURCE_0102
+	/* 0x00801000's: register 6 read back, its bits 8-11 kept */
+	cookieReadReg3();
+	current |= (unsigned char)((cookieRegs[3].word & 0x0fff) >> 8);
+#endif
 	elmoCommand[0] = COOKIE_CTRL_REG(6);
 	elmoCommand[1] = current;
 	elmoCommand[2] = cookieRegs[3].byte[1];
@@ -1444,10 +1492,18 @@ void cookieReadReg3(void)
 	unsigned char reg;
 	unsigned char was;
 
+#if SOURCE_0102
+	/* 0x00801000's: as the slim's, register 6's bit 3 */
+	was = cookieRegs[3].byte[0] & 0x08;
+	reg = COOKIE_REG(6);
+	cookieRead(&reg, cookieRegs[3].byte);
+	if (!(cookieRegs[3].byte[0] & 0x08) && was) {
+#else
 	was = cookieRegs[0].byte[0] & 0x80;
 	reg = COOKIE_REG(3);
 	cookieRead(&reg, cookieRegs[0].byte);
 	if (!(cookieRegs[0].byte[0] & 0x80) && was) {
+#endif
 		chargeUsbMode = 0;
 		chargeUsbHold = 0;
 	}
@@ -1457,6 +1513,16 @@ void cookieReadReg3(void)
 #if FW_SINCE(0x00090203)
 /* register 3's bit 6 clear while on and nothing holds it: 0x0892 (sceSysconCtrlChargeAC).
    Sony's compares the new value with the register's high byte, not the low one it sets. */
+#if SOURCE_0102
+/* 0x00801000's: nothing */
+unsigned char cookieCtrlChargeAc(unsigned char on)
+{
+	unsigned char result;
+
+	result = 0;
+	return result;
+}
+#else
 unsigned char cookieCtrlChargeAc(unsigned char on)
 {
 	unsigned char result;
@@ -1492,6 +1558,7 @@ unsigned char cookieCtrlChargeAc(unsigned char on)
 done:
 	return result;
 }
+#endif
 
 #endif
 
@@ -1502,7 +1569,9 @@ unsigned char cookieCtrlReg3Mode(unsigned char mode)
 	unsigned char value;
 
 #if FW_SINCE(0x01000104)
+#if !SOURCE_0102
 	cookieReadReg3();
+#endif
 	if (mode == 1)
 		value = cookieRegs[0].byte[0] & 0xfb;
 	else
@@ -1543,7 +1612,9 @@ unsigned char cookieCtrlReg3Bit2(unsigned char on)
 	unsigned char value;
 
 #if FW_SINCE(0x01000104)
+#if !SOURCE_0102
 	cookieReadReg3();
+#endif
 	if (on)
 		value = cookieRegs[0].byte[0] | 0x04;
 	else
@@ -1648,7 +1719,9 @@ unsigned char cookieCtrlReg3Bit0(void)
 	unsigned char value;
 	unsigned char result;
 
+#if !SOURCE_0102
 	cookieReadReg3();
+#endif
 	value = (cookieRegs[0].byte[0] & 0xfb) | 0x01;
 	if (value != cookieRegs[0].byte[0]) {
 		elmoCommand[0] = COOKIE_CTRL_REG(3);

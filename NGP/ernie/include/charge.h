@@ -34,8 +34,9 @@ union CookieStatus1 {
 union CookieStatus2 {
 	unsigned int	word;
 	unsigned char	byte[2];
-#if SOURCE_0103 && !BOARD_DOL1001
-	/* the slim's: three bits of the USB status, one lower, and three of the supply */
+#if (SOURCE_0103 || SOURCE_0102) && !BOARD_DOL1001
+	/* the slim's (and 0x00801000's): three bits of the USB status, one lower, and three of the
+	   supply */
 	struct {
 		unsigned char	reserved1:1;
 		unsigned char	supply:3;	/* the power status's bits 16-18 */
@@ -196,7 +197,7 @@ union ChargeBoost {
 
 /* the power status (host command 0x0800), from the Cookie's status registers (chargeSetPowerStatus) */
 union PowerStatus {
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	unsigned long	value;		/* read whole (0x0104's hostCommandPowerStatus) */
 	unsigned int	word[2];	/* the slim's: two bytes more (0x0800) */
 	unsigned char	byte[4];
@@ -212,7 +213,7 @@ union PowerStatus {
 		unsigned char	ac:1;		/* its bits 0-2; with no Cookie 0x60 */
 		unsigned char	battery:1;
 		unsigned char	charging:1;
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 		unsigned char	usb:4;		/* the USB status's bits 1-3 (0x089a) */
 #else
 		unsigned char	usb:2;		/* the USB status's bits 2-3 (0x089a) */
@@ -221,7 +222,7 @@ union PowerStatus {
 		unsigned char	cookieLock0:1;	/* either set: the Cookie's register 3 keeps */
 		unsigned char	cookieLock1:1;	/* its bits (powerCookieClear, cookieCtrlChargeAc) */
 		unsigned char	level:2;	/* the Cookie's status 1's bits 3-4 */
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 		unsigned char	supply:4;	/* the Cookie's status 2's bits 1-3 */
 		unsigned char	reserved2:2;
 		unsigned char	vbus1:1;	/* both its VBUS */
@@ -431,6 +432,9 @@ extern char chargeBatteryLevel3(void);
 /* bit 0: the USB connected (P7.5 low); bit 7: set as it changes, task 5 not asked to update */
 extern __sreg unsigned char chargeUsbState;
 #else
+#if SOURCE_0102
+extern unsigned char chargeUsbPower(void);
+#endif
 extern int chargeUsbIs1(void);
 extern int chargeUsbIs2(void);
 #endif

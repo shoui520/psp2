@@ -147,9 +147,9 @@ void bbmcInit(void)
 	unsigned char level;
 
 #if BOARD_BBMC_INIT_PULSE && FW_0302
-	P33 = 1;	/* 0x00080302: the pulse spans the setup */
+	BOARD_BBMC_PULSE = 1;	/* 0x00080302: the pulse spans the setup */
 #elif BOARD_BBMC_INIT_PULSE
-	P33 = 1;
+	BOARD_BBMC_PULSE = 1;
 	dly_tsk(0x39d);
 #endif
 	timeout.timer = 0;
@@ -197,22 +197,22 @@ void bbmcInit(void)
 #elif FW_0302
 	/* no modem detection */
 	dly_tsk(0x2ee);
-	P33 = 0;
+	BOARD_BBMC_PULSE = 0;
 #elif BOARD_102603 && !(HW_102603 && !FW_SINCE(0x00090006))
-	P33 = 0;
+	BOARD_BBMC_PULSE = 0;
 	/* the modem taken as there whenever the board says it detects one */
 	if (configGet()->board.bits.bbmcDetect)
 		setHardwareInfoFlags(0x02);
 #else
-	P33 = 0;
+	BOARD_BBMC_PULSE = 0;
 #if HW_102603	/* 0x00080502: the modem's line read whatever the board says */
 	{
 #else
 	if (configGet()->board.bits.bbmcDetect) {
 #endif
-		level = P3.2;
+		level = BOARD_BBMC_DETECT;
 		dly_tsk(1);
-		if (P3.2 == level && level == 0)
+		if (BOARD_BBMC_DETECT == level && level == 0)
 			setHardwareInfoFlags(0x02);
 	}
 #endif
@@ -269,10 +269,10 @@ unsigned char bbmcPowerOff(void)
 	unsigned char bbmcZero10[10] = { 0 };
 #endif
 
-	P34 = 0;
-	PM34 = 0;
-	P36 = 0;
-	PM36 = 0;
+	BOARD_BBMC_LINE1 = 0;
+	BOARD_BBMC_LINE1_MODE = 0;
+	BOARD_BBMC_LINE2 = 0;
+	BOARD_BBMC_LINE2_MODE = 0;
 #if FW_SINCE(0x00090502)
 	uart2Close(0);
 #else
@@ -330,8 +330,8 @@ unsigned char bbmcStart(void)
 	return 0;
 #else
 #if FW_SINCE(0x01000104)
-	PM34 = 1;
-	PM36 = 1;
+	BOARD_BBMC_LINE1_MODE = 1;
+	BOARD_BBMC_LINE2_MODE = 1;
 	bbmcWriteRegs(6, 2, bbmcZero2, BBMC_WRITE_SET);
 	bbmcWriteRegs(8, 4, bbmcZero4, BBMC_WRITE_RESET);
 #if FW_SINCE(0x0100060B)
@@ -343,15 +343,15 @@ unsigned char bbmcStart(void)
 	unsigned char zero2[2] = { 0 };
 	unsigned char zero4[4] = { 0 };
 
-	PM34 = 1;
-	PM36 = 1;
+	BOARD_BBMC_LINE1_MODE = 1;
+	BOARD_BBMC_LINE2_MODE = 1;
 	bbmcWriteRegs(6, 2, zero2, BBMC_WRITE_SET);
 	bbmcWriteRegs(8, 4, zero4, BBMC_WRITE_RESET);
 #endif
 #if FW_0302
 	/* 0x00080302: no mode 6 */
 	if (bbmcRegs.r.mode == 1) {
-		P125 = 1;
+		BOARD_BBMC_POWER = 1;
 		bbmc.state = 3;
 		timerStart(TIMER_RTC(0x19), TIMER_RTC_TICKS(0x14));
 	} else {
@@ -361,7 +361,7 @@ unsigned char bbmcStart(void)
 	switch (bbmcRegs.r.mode) {
 #if FW_SINCE(0x00090502)
 	case 1:
-		P125 = 1;
+		BOARD_BBMC_POWER = 1;
 #if FW_SINCE(0x01000104)
 		bbmc.state = 3;
 #endif
@@ -375,7 +375,7 @@ unsigned char bbmcStart(void)
 #else
 	/* mode 6 as mode 1 without the line */
 	case 1:
-		P125 = 1;
+		BOARD_BBMC_POWER = 1;
 	case 6:
 		bbmc.state = 3;
 		timerStart(TIMER_RTC(0x19), TIMER_RTC_TICKS(0x14));
@@ -555,8 +555,8 @@ unsigned char bbmcEvent(FLGPTN ptn)
 		/* before 0x01000104 the modem's power line powers the link on and off itself */
 		if (level != 0) {
 			if (bbmc.state == 1) {
-				PM34 = 1;
-				PM36 = 1;
+				BOARD_BBMC_LINE1_MODE = 1;
+				BOARD_BBMC_LINE2_MODE = 1;
 				bbmc.state = 2;
 			}
 			bbmcPowerOn();
@@ -575,11 +575,11 @@ unsigned char bbmcEvent(FLGPTN ptn)
 #if FW_0302
 		/* 0x00080302: mode 1 always, and no status */
 		mode = 1;
-		P125 = 0;
+		BOARD_BBMC_POWER = 0;
 		bbmcWriteRegs(6, 2, (unsigned char *)&mode, BBMC_WRITE_RESET);
 #else
 		mode = bbmcRegs.r.mode;
-		P125 = 0;
+		BOARD_BBMC_POWER = 0;
 #if FW_SINCE(0x00090502)
 		if (mode == 7)
 			mode = 1;
@@ -1044,12 +1044,12 @@ void bbmcGetInfo(unsigned char *out)
 	info = (struct BbmcInfo *)out;
 	info->state = bbmc.state;
 	info->lines.value = 0;
-	info->lines.bits.p126 = P12.6;
-	info->lines.bits.p34 = P3.4;
-	info->lines.bits.p32 = P3.2;
-	info->lines.bits.p74 = P7.4;
-	info->lines.bits.p36 = P3.6;
-	info->lines.bits.p143 = P14.3;
+	info->lines.bits.p126 = BOARD_INPUT2_BIT0_PIN;	/* the fat's pins; 0x00801000's others */
+	info->lines.bits.p34 = BOARD_BBMC_LINE1;
+	info->lines.bits.p32 = BOARD_BBMC_DETECT;
+	info->lines.bits.p74 = BOARD_MONITOR6_PIN;
+	info->lines.bits.p36 = BOARD_BBMC_LINE2;
+	info->lines.bits.p143 = BOARD_BBMC_LINE3;
 	info->packets = bbmcPackets;
 	info->lastSequence = bbmc.lastSequence;
 	info->modeActive = bbmcRegs.r.modeActive;
@@ -1415,19 +1415,19 @@ void bbmcRequestRun(void)
 		} else {
 			switch (bbmcRequestData[0]) {
 			case 0:
-				P37 = 0;
+				BOARD_BBMC_HOST_LINE = 0;
 				bbmcRequest.status = 0;
 				break;
 			case 1:
 #if FW_SINCE(0x00090804)
 				if (bbmcIsOn()) {
-					P37 = 1;
+					BOARD_BBMC_HOST_LINE = 1;
 					bbmcRequest.status = 0;
 				} else {
 					bbmcRequest.status = 5;
 				}
 #else
-				P37 = 1;
+				BOARD_BBMC_HOST_LINE = 1;
 				bbmcRequest.status = 0;
 #endif
 				break;

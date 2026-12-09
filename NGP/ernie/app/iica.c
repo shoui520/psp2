@@ -159,10 +159,16 @@ int iicaStart(struct IicaRequest *request)
 	iicaRequest = *request;
 	STT = 1;
 	iicaRequest.state = IICA_ADDRESS;
+#if SOURCE_0102
+	/* 0x00801000's: the address sent, then *status 0 (no busy mark) */
+	IICA = iicaRequest.address;
+	*iicaRequest.status = 0;
+#else
 #if CHIP_RL78 || BOARD_DOL1001
 	*iicaRequest.status = IICA_BUSY;
 #endif
 	IICA = iicaRequest.address;
+#endif
 	return 0;
 }
 

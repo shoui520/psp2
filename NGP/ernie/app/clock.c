@@ -7,9 +7,34 @@
 #pragma NOP
 
 #include "ernie.h"
+#include "board.h"
 #include "clock.h"
 #include "tau.h"
 
+#if SOURCE_0102
+/* 0x00801000's: the X1 oscillator (CMC 0x52) and the subsystem clock on, without the slim's
+   peripheral reset and TM00 wait */
+void clockInit(void)
+{
+	CMC = 0x52;
+	CSC = 0xc0;
+	CKC = 0x00;
+	OSMC = 0x00;
+	HOCODIV = 0x02;
+	P4.0 = 0;
+	PM4.0 = 0;
+	OSTS = 0x01;
+	MSTOP = 0;
+	P4.0 = 1;
+	while (OSTC != 0xc0)
+		;
+	P4.0 = 0;
+	CKC = 0x10;
+	while (!MCS)
+		;
+	XTSTOP = 0;
+}
+#else
 void clockInit(void)
 {
 	PER0 = 0x00;
@@ -44,3 +69,4 @@ void clockInit(void)
 	tau0PowerOff();
 	P4.0 = 0;
 }
+#endif

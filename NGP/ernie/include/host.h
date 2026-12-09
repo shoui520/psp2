@@ -9,8 +9,8 @@
 #include "board.h"
 
 /* the link's lines to the host (in a file with #pragma sfr): HOST_READY high while the link
-   takes frames, HOST_FRAME low during a frame (the slim's P9.6 and P1.5) */
-#if BOARD_USS1001
+   takes frames, HOST_FRAME low during a frame (the slim's and 0x00801000's P9.6 and P1.5) */
+#if BOARD_USS1001 || SOURCE_0102
 #define HOST_READY		P9.6
 #define HOST_FRAME		P1.5
 #else

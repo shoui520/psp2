@@ -416,6 +416,9 @@ void chargeLedUpdate(void)
 	state = stateGet();
 #if SOURCE_0103
 	if (chargeUsbIs1() &&
+#elif SOURCE_0102
+	/* 0x00801000's: Cookie status 2's bits 1-3 at 1 */
+	if ((cookieStatus2.byte[1] & 0x0e) == 0x02 &&
 #else
 	if ((cookieStatus2.byte[1] & 0x0c) == 0x04 &&
 #endif

@@ -756,10 +756,15 @@ unsigned char serialLock(unsigned char link)
 }
 
 #if !SOURCE_0103	/* not in the slim's */
-/* never called */
+/* never called; 0x00801000's sets P3.5 (its P4.1 is a device reset line) */
+#if SOURCE_0102
+#define SERIAL_P41	P3.5
+#else
+#define SERIAL_P41	P4.1
+#endif
 unsigned char serialSetP41(unsigned char level)
 {
-	P4.1 = level;
+	SERIAL_P41 = level;
 	return level & 1;
 }
 #endif

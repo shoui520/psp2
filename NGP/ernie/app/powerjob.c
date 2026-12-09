@@ -495,14 +495,21 @@ static void powerJobReset(void)
 static void powerJobOn(void)
 {
 	STATE_TRANSITION_EVENT
-	if (!P12.0) {
+	if (!BOARD_INTP0_PIN) {
 		P6.2 = 0;
 		STATE_TRANSITION(0x41);
 	}
+#if SOURCE_0102	/* 0x00801000: the slim's line, INTP4 */
+	EGP0.4 = 0;
+	EGN0.4 = 1;
+	PIF4 = 0;
+	PMK4 = 0;
+#else
 	EGP0.0 = 0;
 	EGN0.0 = 1;
 	PIF0 = 0;
 	PMK0 = 0;
+#endif
 	powerSeqOn();
 #if FW_SINCE(0x00080302)
 #if FW_SINCE(0x0100060B)
@@ -554,8 +561,8 @@ static void powerJobResume(void)
 #endif
 #if FW_SINCE(0x01000104)
 	powerResumed = 1;
-#if !BOARD_IRS1001
-	/* not on IRS-1001: the power LED's PWM restarted */
+#if !BOARD_IRS1001 && !SOURCE_0102
+	/* not on IRS-1001 or 0x00801000: the power LED's PWM restarted */
 	if (elmoRegA6 & 0x8000) {
 		powerLedSetPwm(0);
 		powerSleep(4);
@@ -794,10 +801,10 @@ static void powerJobCut(void)
 	unsigned char reg;
 	unsigned char result;
 
-	P0.6 = 0;
-	P0.5 = 0;
+	BOARD_RESET_LINE_08 = 0;
+	BOARD_RESET_LINE_04 = 0;
 	P6.3 = 0;
-	P13.1 = 0;
+	BOARD_RESET_LINE_10 = 0;
 #if FW_0302
 	P6.6 = 0;	/* 0x00080302: request 0x088b's line too */
 	P6.7 = 0;

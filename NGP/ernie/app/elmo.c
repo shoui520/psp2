@@ -22,6 +22,7 @@
 
 /* DOL-1002's and USS-1002's 0x0105: the transfers gated on the version read, failures logged */
 #define ELMO_GATED	(BOARD_DOL1002 || BOARD_USS1001 && SOURCE_0104)
+#define ELMO_MASK4	(!SOURCE_0102)	/* 0x00801000 sets no mask in register 0xa4 */
 #define ELMO_TRIES	3		/* a transfer's tries */
 #if BOARD_DOL1001
 #define ELMO_TIMEOUT	1		/* the wait for a transfer's end, in ticks */
@@ -620,12 +621,14 @@ unsigned char elmoSetMasks(struct ElmoMasks *masks, unsigned char *command)
 		command[length++] = elmoStatusMask.byte[7];
 		command[length++] = elmoStatusMask.byte[6];
 	}
+#if ELMO_MASK4
 	if (masks->status4 != 0) {
 		elmoStatusMask.reg[4] |= masks->status4;
 		command[length++] = 0xa4;
 		command[length++] = elmoStatusMask.byte[9];
 		command[length++] = elmoStatusMask.byte[8];
 	}
+#endif
 	if (masks->regA7 != 0) {
 		elmoRegA7 &= ~masks->regA7;
 		command[length++] = 0xa7;
@@ -671,12 +674,14 @@ unsigned char elmoClearMasks(struct ElmoMasks *masks, unsigned char *command)
 		command[length++] = elmoStatusMask.byte[7];
 		command[length++] = elmoStatusMask.byte[6];
 	}
+#if ELMO_MASK4
 	if (masks->status4 != 0) {
 		elmoStatusMask.reg[4] &= ~masks->status4;
 		command[length++] = 0xa4;
 		command[length++] = elmoStatusMask.byte[9];
 		command[length++] = elmoStatusMask.byte[8];
 	}
+#endif
 	if (masks->regA7 != 0) {
 		elmoRegA7 |= masks->regA7;
 		command[length++] = 0xa7;
@@ -715,11 +720,13 @@ unsigned char elmoGetMasks(unsigned char select, unsigned char *command)
 		command[length++] = elmoStatusMask.byte[6];
 	}
 #if !BOARD_USS1001 && !BOARD_DOL1002	/* the slim's and DOL-1002's leave register 0xa4 out */
+#if ELMO_MASK4
 	if (select & 0x10) {
 		command[length++] = 0xa4;
 		command[length++] = elmoStatusMask.byte[9];
 		command[length++] = elmoStatusMask.byte[8];
 	}
+#endif
 #endif
 	return length;
 }

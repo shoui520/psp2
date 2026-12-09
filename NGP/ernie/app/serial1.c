@@ -1846,7 +1846,7 @@ static unsigned char serial1Command0160(struct SerialBuffer *request, struct Ser
 			}
 #endif
 		}
-#if BOARD_BSTORE
+#if BOARD_BSTORE && !SOURCE_0102	/* 0x00801000: no block store migration */
 		if (mask & 0x04) {
 			result = bstoreMigrate();
 			if (result != 0) {

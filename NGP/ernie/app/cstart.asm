@@ -12,7 +12,7 @@
 	EXTRN	_hdwinit, _main, _kernelStart, _keepRam
 
 STACKTOP	EQU	0FE20H		; the stack grows down from here, to RAMBOTTOM
-$_IF (ERNIE_HW>=0x00800000)	; CHIP_RL78: the RL78/G13's larger RAM
+$_IF (ERNIE_HW>=0x00800000&&ERNIE_HW!=0x00801000)	; USS-1001 and later: the RL78/G13's larger RAM
 RAMBOTTOM	EQU	0AF00H		; the stack's bottom (0xfaf00)
 DATASTART	EQU	0BC00H		; the RAM a cold start clears, from the stack's top
 KEEPRAM		EQU	0CC00H		; the kept RAM (keepRam)
@@ -65,14 +65,18 @@ _@MEMTOP:	DS	32
 _cstart:
 	SEL	RB0
 	MOVW	SP, #STACKTOP
+$_IF (ERNIE_HW==0x00801000)	; 0x00801000: the RAM parity reset off only
+	SET1	RPECTL.7
+$ELSE
 $_IF (ERNIE_HW>=0x00800000)	; CHIP_RL78: the RL78 template's CRC, RAM parity and access guards off
 	CLRB	!CRC0CTL
 	MOV	RPECTL, #80H
 	CLRB	!IAWCTL
 $ENDIF
+$ENDIF
 	CALL	!!_hdwinit
 	; the short direct area
-$_IF (ERNIE_HW>=0x00800000)	; the RL78 template computes the size
+$_IF (ERNIE_HW>=0x00800000&&ERNIE_HW!=0x00801000)	; the RL78 template computes the size
 	MOV	A, #0E0H
 	SUB	A, #20H
 	MOV	B, A

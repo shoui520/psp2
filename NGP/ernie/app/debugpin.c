@@ -10,6 +10,8 @@
 
 /* USS-1002 keeps four of the probe pins, P15.6-P15.3 */
 #define DEBUG_PINS_FOUR		(BOARD_USS1001 && SOURCE_0104)
+/* USS-1001's P15.0-P15.6, 0x00801000's too */
+#define DEBUG_PINS_P15		(BOARD_USS1001 || SOURCE_0102)
 
 void debugPinInit(void)
 {
@@ -19,7 +21,7 @@ void debugPinInit(void)
 	P15.5 = 0;
 	P15.4 = 0;
 	P15.3 = 0;
-#elif BOARD_USS1001
+#elif DEBUG_PINS_P15
 	/* USS-1001's probe pins, P15.0-P15.6 */
 	P15.0 = 0;
 	P15.1 = 0;
@@ -45,7 +47,7 @@ void debugPinInit(void)
    state); the others never call it */
 void debugPinReserved(unsigned int value)
 {
-#if BOARD_USS1001
+#if DEBUG_PINS_P15
 	/* USS-1001's: P15.6 and P15.5 */
 	P15.6 = ((unsigned char)value & 2) ? 1 : 0;
 	P15.5 = ((unsigned char)value & 1) ? 1 : 0;
@@ -160,13 +162,21 @@ void debugPinWriteBit(unsigned char pin, unsigned char level)
 #endif
 }
 #elif BOARD_DEBUG_PINS_POWER && !UPD_0127	/* not in its factory updater */
-/* bits 4-0 of code to P4.3, P4.4, P4.5, P5.4 and P5.5 */
+/* bits 4-0 of code to P4.3, P4.4, P4.5, P5.4 and P5.5 (0x00801000: P15.4-P15.0) */
 void debugPinCode(unsigned int code)
 {
+#if DEBUG_PINS_P15
+	P15.4 = ((unsigned char)code & 0x10) ? 1 : 0;
+	P15.3 = ((unsigned char)code & 0x08) ? 1 : 0;
+	P15.2 = ((unsigned char)code & 0x04) ? 1 : 0;
+	P15.1 = ((unsigned char)code & 0x02) ? 1 : 0;
+	P15.0 = ((unsigned char)code & 0x01) ? 1 : 0;
+#else
 	P4.3 = ((unsigned char)code & 0x10) ? 1 : 0;
 	P4.4 = ((unsigned char)code & 0x08) ? 1 : 0;
 	P4.5 = ((unsigned char)code & 0x04) ? 1 : 0;
 	P5.4 = ((unsigned char)code & 0x02) ? 1 : 0;
 	P5.5 = ((unsigned char)code & 0x01) ? 1 : 0;
+#endif
 }
 #endif

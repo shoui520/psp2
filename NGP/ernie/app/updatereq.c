@@ -56,7 +56,7 @@ extern unsigned char fslDataBuffer[];		/* the library's descriptor */
 #define UPDATER_NVS_DL_FLAGS	0x2d
 #define UPDATER_NVS_AREA	1
 
-#if BOARD_USS1001 || BOARD_DOL1001
+#if CHIP_RL78 || BOARD_DOL1001
 #include "flash.h"		/* updaterFlashPrepare: flash.c's on the slim and DOL-1001 */
 #else
 static unsigned char updaterFlashPrepare(void);
@@ -89,7 +89,7 @@ const unsigned char updaterCryptoIv[AES_BLOCK_SIZE] = {
 	0x67, 0x1a, 0x74, 0xc7, 0xe5, 0x0f, 0x25, 0xcf,
 	0x64, 0xd4, 0x34, 0x10, 0x39, 0xc7, 0x87, 0x05,
 };
-#elif SOURCE_0103
+#elif SOURCE_0103 || SOURCE_0102	/* 0x00801000 takes the slim's key */
 const unsigned char updaterCryptoKey[16] = {
 	0xdb, 0xd9, 0x45, 0x0a, 0xcc, 0xa8, 0x54, 0x48,
 	0x95, 0x66, 0x3a, 0x6f, 0x47, 0x2b, 0xde, 0x7f,
@@ -151,9 +151,9 @@ static const unsigned char updaterTimeStampDigits[12] = {
 	8, 9, 10, 11, 13, 14, 16, 17, 19, 20, 22, 23,
 };
 #define UPDATER_STAMP_DIGITS	updaterTimeStampDigits
-#elif SOURCE_0103
+#elif SOURCE_0103 || SOURCE_0102
 /* the segments run mode 0xc5e7 may program, by the number the host sends (updaterSetSegment
-   maps them to the flash's): 4-47 and 85-245 (USS-1002's 0x0105: 85-212) */
+   maps them to the flash's): 4-47 and 85-245 (USS-1002's 0x0105: 85-212; 0x00801000's too) */
 const unsigned char updaterSegments[0x100 / 8] = {
 	0xf0, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00,
 	0x00, 0x00, 0xe0, 0xff, 0xff, 0xff, 0xff, 0xff,
@@ -165,11 +165,15 @@ const unsigned char updaterSegments[0x100 / 8] = {
 #endif
 };
 
+#if SOURCE_0103
 /* the slim's own copy of timeStampDigits (command.c's), for the signature */
 static const unsigned char updaterTimeStampDigits[12] = {
 	8, 9, 10, 11, 13, 14, 16, 17, 19, 20, 22, 23,
 };
 #define UPDATER_STAMP_DIGITS	updaterTimeStampDigits
+#else
+#define UPDATER_STAMP_DIGITS	timeStampDigits	/* 0x00801000: command.c's */
+#endif
 #else
 #define UPDATER_STAMP_DIGITS	timeStampDigits
 /* the segments run mode 0xc5e7 may program: 4-47 (0x1000-0xbfff) and 213-237 (0x35400-0x3b7ff) */
@@ -408,7 +412,7 @@ void updaterStartDownloader(void)
 #endif
 #if FW_SINCE(0x01000104)
 		if (version <= 0x000102ff)
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 			/* the config's first byte, masked: size */
 			DOWNLOADER_START->link.size = 0x0f & *(unsigned char *)&hostLink.config;
 #else
@@ -481,7 +485,7 @@ void updaterRequestAnswerOk(void)
 }
 #endif
 
-#if !BOARD_USS1001 && !BOARD_DOL1001
+#if !CHIP_RL78 && !BOARD_DOL1001
 /* opens the flash library for the downloader; 0 when it may start */
 static unsigned char updaterFlashPrepare(void)
 {
@@ -625,7 +629,7 @@ unsigned char updaterDecryptReset(void)
 	result = (unsigned char)SHA1Reset((SHA1Context __near *)&updater.sha,
 					  (unsigned char __near *)updater.shaBlock,
 					  (unsigned long __near *)updater.shaW);
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	if (result != 0) {
 	}
 #endif
@@ -800,7 +804,7 @@ static unsigned char updaterSetSegment(unsigned char segment)
 	default:
 		return 1;
 	}
-#if SOURCE_0103 && !BOARD_DOL1001	/* DOL-1001's segments are the flash's */
+#if (SOURCE_0103 && !BOARD_DOL1001) || SOURCE_0102	/* DOL-1001's segments are the flash's */
 	/* the host's segments from 0x40 are the flash's from 0xc0, in a byte */
 	if (segment >= 0x40)
 #if BOARD_USS1001 && SOURCE_0104
@@ -894,7 +898,7 @@ static unsigned char updaterExecProgramming(unsigned long sum)
  */
 static unsigned char updaterExecFinalize(unsigned char *data)
 {
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	UpdaterSegment segment;
 	unsigned char result;
 	unsigned char flags;
@@ -910,7 +914,7 @@ static unsigned char updaterExecFinalize(unsigned char *data)
 	case 0x20:
 		updater.segment = 0;
 		updater.state++;
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 		for (i = 0; i < UPDATER_SEGMENTS - 1; i++)
 			if (updaterSegmentReceived(i))
 				updater.segmentCount++;

@@ -9,11 +9,11 @@
 #include "ernie.h"
 #include "board.h"
 
-/* the slim's touch lines (in a file with #pragma sfr): panel 0's select, the panels' presence
-   and the mode pin; DOL-1001 has none (boardDummyPin) */
+/* the touch lines (in a file with #pragma sfr): the panels' selects and presence, and the slim's
+   mode pin; DOL-1001 has none (boardDummyPin) */
 /* USS-1001's rear panel is on IICA1 (iica1.c), DOL-1001's panel 1 on the SPI link as the fat
    models' */
-#define TOUCH_PANEL1_IICA1	BOARD_USS1001
+#define TOUCH_PANEL1_IICA1	(BOARD_USS1001 && !SOURCE_0102)
 /* the slim's 0x0105 (USS-1002): the rear panel may be one of several controllers on IICA1
    (touchRearControllers), found by touchProbeController */
 #define TOUCH_0105		(BOARD_USS1001 && SOURCE_0104)
@@ -40,11 +40,18 @@ extern const struct TouchRearController touchRearControllers[4];
 #define TOUCH_PRESENT0		boardDummyPin
 #define TOUCH_PRESENT1		boardDummyPin
 #define TOUCH_MODE_PIN		boardDummyPin
-#else
+#elif SOURCE_0103 || SOURCE_0102
 #define TOUCH_SELECT0		P12.6
+#define TOUCH_SELECT1		P12.7	/* 0x00801000's panel 1 on the SPI link */
 #define TOUCH_PRESENT0		P4.1
 #define TOUCH_PRESENT1		P4.2
 #define TOUCH_MODE_PIN		P3.2
+#else
+/* the fat models' */
+#define TOUCH_SELECT0		P0.1
+#define TOUCH_SELECT1		P0.0
+#define TOUCH_PRESENT0		P0.6
+#define TOUCH_PRESENT1		P0.5
 #endif
 
 #define TOUCH_FRAMES		2

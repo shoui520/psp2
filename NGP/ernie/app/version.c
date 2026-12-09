@@ -77,6 +77,8 @@ struct VersionFlags {
 #define APP_TIME_STAMP	"$Date:: 2012-07-31 22:13:45 +0900#$"
 #elif APP_FW == 0x0100060D
 #define APP_TIME_STAMP	"$Date:: 2012-11-08 17:04:38 +0900#$"
+#elif APP_FW == 0x01020007	/* 0x00801000's, the factory's */
+#define APP_TIME_STAMP	"$Date:: 2012-10-05 14:10:14 +0900#$"
 #elif APP_FW == 0x01030505
 #define APP_TIME_STAMP	"$Date:: 2013-06-04 15:50:28 +0900#$"
 #elif APP_FW == 0x01030511

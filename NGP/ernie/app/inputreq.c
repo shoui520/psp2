@@ -754,6 +754,9 @@ void controlsReadButtons(unsigned char *out)
 #elif SOURCE_0103
 	out[1] = (P7 & 0x5f) | 0xa0;
 	out[2] = (P5 & 3) | 0xfc;
+#elif SOURCE_0102	/* the slim's pins */
+	out[1] = (0x5f & P7) | 0xa0;
+	out[2] = (3 & P5) | 0xfc;
 #elif FW_0302	/* the button on P5.4, with the keys */
 	out[1] = (0x1f & P5) | ((!P4.6 ? (unsigned char)0xbf : (unsigned char)0xff) & 0xe0);
 	out[2] = (P11 >> 2 & 3) | 0xfc;

@@ -382,7 +382,11 @@ unsigned char powerOn(void)
 	powerPendingClear(3);
 	POWER_WAIT_CLEAR(5);
 	powerJobPostOn();
+#if SOURCE_0102
+	POWER_WAIT(5, 0x4e2);	/* 0x00801000: the slim's longer wait */
+#else
 	POWER_WAIT(5, 0x19);
+#endif
 #endif
 	powerPendingClear(5);
 	powerPendingClear(4);
@@ -544,7 +548,7 @@ unsigned char powerResume(union PowerRequest *request)
 		P1.5 = 0;
 #endif
 		dly_tsk(1);
-		P1.7 = 1;
+		SPIDEV_POWER2 = 1;
 #if FW_SINCE(0x01000306)
 		if (request->bits.notify)
 			set_flg(4, 0x08);
@@ -638,8 +642,10 @@ unsigned char powerOff(void)
 	HOST_READY = 0;
 	powerPendingClear(4);
 	P91 = 0;
+#if !SOURCE_0102	/* 0x00801000: no P9.2 line, and P1.5 is the host's frame line */
 	P92 = 0;
 	P1.5 = 0;
+#endif
 	dly_tsk(1);
 	SPIDEV_POWER2 = 0;
 	dly_tsk(1);
@@ -668,7 +674,8 @@ unsigned char powerOff(void)
 	POWER_WAIT(2, 0x19);
 	powerPendingClear(2);
 #endif
-#if FW_SINCE(0x00080502)	/* 0x00080307 leaves PER0 bit 2 set in an off or a suspend */
+#if FW_SINCE(0x00080502) && !SOURCE_0102	/* 0x00080307 (and 0x00801000) leave PER0 bit 2
+						   set in an off or a suspend */
 	PER0.2 = 0;
 #endif
 #if FW_SINCE(0x0100060B)
@@ -754,8 +761,10 @@ unsigned char powerSuspend(void)
 	HOST_READY = 0;
 	powerPendingClear(4);
 	P91 = 1;
+#if !SOURCE_0102	/* 0x00801000: no P9.2 line, and P1.5 is the host's frame line */
 	P92 = 1;
 	P1.5 = 1;
+#endif
 	dly_tsk(1);
 	SPIDEV_POWER2 = 0;
 	dly_tsk(1);
@@ -783,7 +792,8 @@ unsigned char powerSuspend(void)
 	POWER_WAIT(2, 0x19);
 	powerPendingClear(2);
 #endif
-#if FW_SINCE(0x00080502)	/* 0x00080307 leaves PER0 bit 2 set in an off or a suspend */
+#if FW_SINCE(0x00080502) && !SOURCE_0102	/* 0x00080307 (and 0x00801000) leave PER0 bit 2
+						   set in an off or a suspend */
 	PER0.2 = 0;
 #endif
 	if (powerPendingGet() != 0)
@@ -942,7 +952,7 @@ unsigned char powerCut(void)
 	powerPendingClear(5);
 #if BOARD_BBMC
 	if (input2Bit0Get() == 1)
-		P33 = 1;
+		BOARD_BBMC_PULSE = 1;
 #endif
 	P6.2 = 0;
 #if !FW_SINCE(0x00090203) && !FW_0302
@@ -978,13 +988,13 @@ unsigned char powerCut(void)
 	dly_tsk(3);
 	P6.2 = 1;
 #if BOARD_BBMC
-	if (P33) {
+	if (BOARD_BBMC_PULSE) {
 #if FW_0302
 		dly_tsk(0x2ee);	/* 0x00080302: 750 ticks */
 #else
 		dly_tsk(0x39d);
 #endif
-		P33 = 0;
+		BOARD_BBMC_PULSE = 0;
 	}
 #endif
 	return result;

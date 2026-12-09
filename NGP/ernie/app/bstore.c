@@ -10,16 +10,24 @@
 #include <stddef.h>
 #include <string.h>
 #include "ernie.h"
+#include "board.h"
 #include "bstore.h"
 #include "config.h"
 #include "flash.h"
 
+/* 0x00801000 has no old layout to move */
+#define BSTORE_MIGRATE	(!SOURCE_0102)
+
 static unsigned char bstoreCheck(unsigned char region);
+#if BSTORE_MIGRATE
 static unsigned char bstoreFindOld(unsigned char region, unsigned char **data);
+#endif
 static struct BstoreBlock *bstoreAddress(unsigned char region);
 
 const unsigned char bstoreMagic[4] = { 'B', 'S', 't', 'o' };
+#if BSTORE_MIGRATE
 const unsigned char bstoreOldMagic[4] = { 'B', 's', 'i', 'd' };
+#endif
 
 unsigned char bstoreRegions[BSTORE_REGIONS];	/* each region's state */
 unsigned char bstoreOpenState;
@@ -119,7 +127,11 @@ unsigned char bstoreCommit(unsigned char region)
 	memcpy(&block->magic[0], bstoreMagic, 4);
 	block->marker = 0xa5a5;
 	block->size = BSTORE_DATA_SIZE;
+#if SOURCE_0102
+	block->region = 0;		/* 0x00801000 leaves the region out */
+#else
 	block->region = region;
+#endif
 	block->reserved = 0;
 	data = block->data;
 	for (i = 0; i < BSTORE_DATA_SIZE; i++)
@@ -142,6 +154,7 @@ unsigned char bstoreClose(unsigned char region)
 	return 0;
 }
 
+#if BSTORE_MIGRATE
 /* each region of the old layout copied into its block; one not there written as zeroes */
 unsigned char bstoreMigrate(void)
 {
@@ -186,6 +199,8 @@ fail:
 	return result;
 }
 
+#endif
+
 /* 0 when a region's block is valid */
 static unsigned char bstoreCheck(unsigned char region)
 {
@@ -210,6 +225,7 @@ static unsigned char bstoreCheck(unsigned char region)
 	return 0;
 }
 
+#if BSTORE_MIGRATE
 /* finds a region's valid block of the old layout; 0 and its data, or 9 */
 static unsigned char bstoreFindOld(unsigned char region, unsigned char **data)
 {
@@ -240,6 +256,8 @@ static unsigned char bstoreFindOld(unsigned char region, unsigned char **data)
 	}
 	return 9;
 }
+
+#endif
 
 /* a region's block: region 0 the highest */
 static struct BstoreBlock *bstoreAddress(unsigned char region)

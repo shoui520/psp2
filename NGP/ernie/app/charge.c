@@ -66,6 +66,13 @@ extern unsigned char input1Bit7Active(void);
 #define CHARGE_SOON_TIMER	0x16
 #endif
 
+/* the Cookie's status 2 bit the charge current follows: 0x00801000's (the slim's Cookie) VBUS */
+#if SOURCE_0102
+#define CHARGE_VBUS_CHARGE(status)	((status).bits.vbus)
+#else
+#define CHARGE_VBUS_CHARGE(status)	((status).bits.vbusCharge)
+#endif
+
 __sreg union CookieStatus1 cookieStatus1;
 __sreg union CookieStatus2 cookieStatus2;
 #if SOURCE_0103
@@ -198,6 +205,10 @@ static unsigned int chargeCheckTicks;
 void chargeInit(void)
 {
 	struct TimerHandler handler;
+#if SOURCE_0102
+	unsigned char reg3;	/* the Cookie's register 3, its AC supply bits cleared */
+	unsigned char result;
+#endif
 
 #if BOARD_DOL1001
 	/* DOL-1001's: the slim's, with no battery to ask: the settings' readings while the Cookie
@@ -423,7 +434,12 @@ void chargeInit(void)
 #else
 	cookieStatus1.word = 0;
 	cookieStatus2.word = 0;
+#if SOURCE_0102
+	powerStatus.word[0] = 0;
+	powerStatus.word[1] = 0;
+#else
 	powerStatus.word = 0;
+#endif
 	chargeTemp.setting1 = 0x50;
 	chargeTemp.setting2 = 0;
 	chargeTemp.level = 0xff;
@@ -447,7 +463,11 @@ void chargeInit(void)
 #endif
 	CHARGE_FACTOR_STATUS3 = 0;
 #if CHARGE_SINCE(0x00090903)
+#if SOURCE_0102
+	chargeCookieSetting = 0x70;
+#else
 	chargeCookieSetting = 0xc0;
+#endif
 #if CHARGE_SINCE(0x01000107)
 	chargeCookieHeld = 0;
 #endif
@@ -459,7 +479,12 @@ void chargeInit(void)
 		charge.batteryLifePercent = configGet()->batteryLifePercent;
 		charge.batteryTemp = configGet()->batteryTemp;
 		charge.batteryBicTemp = configGet()->batteryBicTemp;
+#if SOURCE_0102
+		powerStatus.bits.battery = 1;	/* 0x00801000: the battery, no AC */
+		powerStatus.bits.ac = 0;
+#else
 		powerStatus.byte[0] |= 0x60;
+#endif
 		charge.flagsLast = 0;
 		charge.flagsRead = 0;
 		charge.flags = 0;
@@ -469,7 +494,17 @@ void chargeInit(void)
 		chargeResetBattery();
 		sleepFactorSetStatus3(0);
 		sleepFactorSetStatus4(0);
-#if CHARGE_SINCE(0x00090903)
+#if SOURCE_0102
+		/* 0x00801000: no AC supply, register 3's bits 4 and 5 cleared */
+		reg3 = cookieRegs[0].byte[0] & 0xcf;
+		elmoCommand[0] = 3;
+		elmoCommand[1] = reg3;
+		elmoCommand[2] = cookieRegs[0].byte[1];
+		result = cookieWrite(elmoCommand, 3);
+		if (result == 0)
+			cookieRegs[0].byte[0] = reg3;
+		cookieCtrlCharge(1);
+#elif CHARGE_SINCE(0x00090903)
 		cookieCtrlSupplyCurrentAc(0xc0);
 		cookieCtrlCharge(1);
 #else
@@ -860,7 +895,7 @@ void chargeUpdate(void)
 		if (cookieStatus1.bits.level)
 			;
 	}
-	if (cookieStatus2.bits.vbusCharge) {
+	if (CHARGE_VBUS_CHARGE(cookieStatus2)) {
 #if CHARGE_SINCE(0x01000109)
 		if (chargeUsbMode == 0)
 			chargeUsbMode = 1;
@@ -1056,12 +1091,12 @@ void chargeUpdate(void)
 	state = stateGet();
 	if (status1.word != cookieStatus1.word || status2.word != cookieStatus2.word) {
 		chargeSetPowerStatus();
-		if (cookieStatus2.bits.vbusCharge) {
+		if (CHARGE_VBUS_CHARGE(cookieStatus2)) {
 			if (chargeUsbMode == 0 && !P14.5 && (cookieStatus2.bits.usb & 2)) {
 				chargeUsbMode = 1;
 				chargeSetCurrent();
 			}
-		} else if (status2.bits.vbusCharge) {
+		} else if (CHARGE_VBUS_CHARGE(status2)) {
 			chargeUsbMode = 0;
 			chargeUsbHold = 0;
 			if (deviceVersions.cookie[1] < 0x31)
@@ -1194,7 +1229,7 @@ void chargeUpdate(void)
 			CHARGE_FACTOR_STATUS4 = 0;
 		sleepFactorSetStatus4(CHARGE_FACTOR_STATUS4);
 		ena_dsp();
-		if (cookieStatus2.bits.vbusCharge) {
+		if (CHARGE_VBUS_CHARGE(cookieStatus2)) {
 			if (!(status2.word & 0x8000)) {
 				if (cookieStatus2.bits.usb & 2) {
 					if (chargeUsbMode == 0)
@@ -1332,7 +1367,7 @@ void chargeUpdate(void)
 			CHARGE_FACTOR_STATUS4 = 0;
 		sleepFactorSetStatus4(CHARGE_FACTOR_STATUS4);
 		ena_dsp();
-		if (cookieStatus2.bits.vbusCharge) {
+		if (CHARGE_VBUS_CHARGE(cookieStatus2)) {
 #if CHARGE_SINCE(0x00090804)
 			if (chargeUsbMode == 0 && !P14.5 && (cookieStatus2.bits.usb & 2)) {
 				chargeUsbMode = 1;
@@ -1512,16 +1547,18 @@ void chargeUpdate(void)
 
 #if BOARD_DOL1001
 /* DOL-1001 has no chargeSetPowerStatus, chargeReadFlags or chargeTempUpdate */
-#elif SOURCE_0103
-/* the slim's: the USB's three bits, the supply's and VBUS, the AC factor also from a USB charger,
-   and a log record at each change */
+#elif SOURCE_0103 || SOURCE_0102
+/* the slim's (and 0x00801000's): the USB's three bits, the supply's and VBUS, the AC factor also
+   from a USB charger, and a log record at each change (none on 0x00801000) */
 void chargeSetPowerStatus(void)
 {
 	unsigned char ac;
+#if BOARD_EVENT_LOG
 	union PowerStatus status;
 
 	status.word[0] = powerStatus.word[0];
 	status.word[1] = powerStatus.word[1];
+#endif
 	ac = CHARGE_FACTOR_STATUS3;
 	dis_dsp();
 	powerStatus.bits.charging = cookieStatus1.bits.charging;
@@ -1539,8 +1576,10 @@ void chargeSetPowerStatus(void)
 #endif
 	powerStatus.bits.supply = cookieStatus2.bits.supply;
 	powerStatus.bits.vbus1 = powerStatus.bits.vbus2 = cookieStatus2.bits.vbus;
+#if !SOURCE_0102
 	if (powerStatus.bits.usb)
 		;
+#endif
 	CHARGE_FACTOR_STATUS3 = powerStatus.bits.ac ? 1 : chargeUsbPower() ? 1 : 0;
 	sleepFactorSetStatus3(CHARGE_FACTOR_STATUS3);
 	if (ac != CHARGE_FACTOR_STATUS3) {
@@ -1904,7 +1943,7 @@ static void chargeAlarm2(void)
 		chargeCookieSetting = configGet()->chargeAlarm2Setting;
 	} else {
 		charge.alarmsOn.bits.alarm2 = 0;
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 		chargeCookieSetting = 0x70;
 #else
 		chargeCookieSetting = 0xc0;
@@ -2235,17 +2274,29 @@ int chargeSetCurrent(void)
 	unsigned char adjust;
 
 	result = 0xff;
+#if SOURCE_0102
+	/* 0x00801000's: the slim's table and Cookie bit (register 6's bit 3), its USB sources */
+	if (powerStatus.bits.usb < 8 && chargeUsbMode < 6) {
+		setting = configGet()->chargeUsbCurrents[powerStatus.bits.usb][chargeUsbMode];
+#else
 	if (powerStatus.bits.usb < 4 && chargeUsbMode < 6) {
 		setting = configGet()->chargeCurrents[powerStatus.bits.usb][chargeUsbMode];
+#endif
 		if (setting == 0xff || (powerStatus.bits.usb == 1 && !chargeVbus.1) || !chargeVbus.0) {
 			chargeCurrent = 0xff;
 			result = powerCookieSet();
 		} else {
+#if SOURCE_0102
+			if (cookieRegs[3].byte[0] & 0x08)
+				result = powerCookieClear();
+			if (chargeBbmcVersion == 0 && chargeUsbPower() && setting >= 0x11) {
+#else
 			if (cookieRegs[0].byte[0] & 0x80)
 				result = powerCookieClear();
 			if (deviceVersions.cookie[1] < 0x31 && setting >= 0x11)
 				setting = (setting >> 1) & 0xf0;
 			if (chargeBbmcVersion == 0 && powerStatus.bits.usb >= 2 && setting >= 0x11) {
+#endif
 				paramGetAdjust(&adjust);
 				setting -= adjust;
 			}
@@ -2821,6 +2872,14 @@ unsigned char chargeExternalPower(void)
 	       (cookieStatus2.bits.vbus && (powerStatus.bits.usb == 2 || powerStatus.bits.usb == 3));
 }
 #endif
+#elif SOURCE_0102
+/* 0x00801000's USB sources: a charger (2, 3, 5, 6 or 7) */
+unsigned char chargeUsbPower(void)
+{
+	return cookieStatus2.bits.vbus &&
+	       (powerStatus.bits.usb == 2 || powerStatus.bits.usb == 3 || powerStatus.bits.usb == 5 ||
+		powerStatus.bits.usb == 6 || powerStatus.bits.usb == 7);
+}
 #endif
 
 /* the updater has neither, the PS TV's usbIs1 */

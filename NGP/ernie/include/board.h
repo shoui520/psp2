@@ -18,7 +18,11 @@
 
 /* the slim models' USS-1001 boards (0x008xxxxx, PCH-2000): PCH-1000's code (its ERNIE_BOARD)
    above drivers of their own, on an RL78/G13 (CHIP_RL78) */
-#define BOARD_USS1001		(HW_FAMILY == 0x008)
+#define BOARD_USS1001		(HW_FAMILY == 0x008 && FW_SINCE(0x01030000))
+/* the 0x0102 source: 0x00801000's one firmware (0x01020007, October 2012, from the factory's FW
+   2.00), the fat models' code (0x0100060x) on USS-1001's chip with a few of the slim's drivers;
+   no IICA1, its rear touch panel on the SPI link as the fat models' */
+#define SOURCE_0102		(HW_FAMILY == 0x008 && !FW_SINCE(0x01030000))
 
 /* the PS TV's DOL-1001 board (0x007xxxxx): PCH-1000's code (its ERNIE_BOARD) on the fat models'
    78K0R/KG3-L, with UART4, no touch panels' or motion sensor's lines, INTP8 and INTP9 waking
@@ -41,7 +45,10 @@
 
 /* input 1's bit 7 and the touch panels' CHG line: P14.5 and P7.5, on IRS-1001 (but 0x00601000)
    the other way round */
-#if BOARD_IRS1001 && !HW_IS(0x00601000)
+#if SOURCE_0102	/* 0x00801000: input 1's bit 7 on P7.5, the slim's panel 0 line */
+#define BOARD_INPUT1_BIT7_PIN	P7.5
+#define BOARD_TOUCH_CHG_PIN	P12.5
+#elif BOARD_IRS1001 && !HW_IS(0x00601000)
 #define BOARD_INPUT1_BIT7_PIN	P7.5
 #define BOARD_TOUCH_CHG_PIN	P14.5
 #elif BOARD_USS1001
@@ -58,10 +65,59 @@
 /* the pins behind INTP1 (button 2, low: the scan held long), SRE0 (low: input 1's bit 0) and
    INTP0 (low: transition 0x41) */
 /* the block store (bstore.c): USS-1001's alone; DOL-1001 has no regions */
-#define BOARD_BSTORE		BOARD_USS1001
+#define BOARD_BSTORE		(BOARD_USS1001 || SOURCE_0102)
 
 /* the event log (eventlog.c): USS-1001's alone, DOL-1001's records compiled out */
-#define BOARD_EVENT_LOG		BOARD_USS1001
+#define BOARD_EVENT_LOG		(BOARD_USS1001 && !SOURCE_0102)
+
+/* the fat code's device lines: request 0x0889's (powerRequestCtrlDeviceReset's) bits 0x04, 0x08
+   and 0x10 (bit 0x02 is P6.3 on every board), which powerJobCut and powerSeqOff also drop, the
+   WLAN's line and the HDMI CEC's power; 0x00801000 has them on the slim's pins (P11.1 for the
+   HDMI CEC's) */
+#if SOURCE_0102
+#define BOARD_RESET_LINE_04	P4.2
+#define BOARD_RESET_LINE_08	P4.1
+#define BOARD_RESET_LINE_10	P0.5
+#define BOARD_WLAN_LINE		P1.7
+#define BOARD_HDMI_CEC_PIN	P11.1
+#else
+#define BOARD_RESET_LINE_04	P0.5
+#define BOARD_RESET_LINE_08	P0.6
+#define BOARD_RESET_LINE_10	P13.1
+#define BOARD_WLAN_LINE		P31
+#define BOARD_HDMI_CEC_PIN	P37
+#endif
+
+/* the line on while the system is on (P9.5, BOARD_P95), the WLAN's second line (P6.7, which
+   powerSeqWaitP67 waits on) and the 3G modem's: the host's line to it (P3.7), its power in mode 1
+   (P12.5), its pulse (P3.3) and its start (P6.5); 0x00801000's on other pins */
+#if SOURCE_0102
+#define BOARD_POWER_ON_PIN	P0.6
+#define BOARD_WLAN_LINE2	P12.0
+#define BOARD_BBMC_HOST_LINE	P11.1
+#define BOARD_BBMC_POWER	P10.1
+#define BOARD_BBMC_PULSE	P14.7
+#define BOARD_BBMC_START	P11.4
+#define BOARD_BBMC_DETECT	P14.6	/* low at the start: the modem is there */
+#define BOARD_BBMC_LINE1	P10.0	/* the modem's two lines while it is on, and their modes */
+#define BOARD_BBMC_LINE1_MODE	PM10.0
+#define BOARD_BBMC_LINE2	P14.2
+#define BOARD_BBMC_LINE2_MODE	PM14.2
+#define BOARD_BBMC_LINE3	P1.4	/* a line bbmcGetInfo reports */
+#else
+#define BOARD_POWER_ON_PIN	P95
+#define BOARD_WLAN_LINE2	P6.7
+#define BOARD_BBMC_HOST_LINE	P37
+#define BOARD_BBMC_POWER	P125
+#define BOARD_BBMC_PULSE	P33
+#define BOARD_BBMC_START	P6.5
+#define BOARD_BBMC_DETECT	P3.2
+#define BOARD_BBMC_LINE1	P34
+#define BOARD_BBMC_LINE1_MODE	PM34
+#define BOARD_BBMC_LINE2	P36
+#define BOARD_BBMC_LINE2_MODE	PM36
+#define BOARD_BBMC_LINE3	P14.3	/* a line bbmcGetInfo reports */
+#endif
 
 /* the line powerCut pulses and powerJobOn drops */
 #if BOARD_USS1001
@@ -70,7 +126,7 @@
 #define BOARD_POWER_CUT_PIN	P6.2
 #endif
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 #define BOARD_INTP1_PIN		P7.6
 #define BOARD_SRE0_PIN		P7.4
 #define BOARD_INTP0_PIN		P3.1
@@ -80,8 +136,17 @@
 #define BOARD_INTP0_PIN		P12.0
 #endif
 
+/* pin monitors 5 and 6, INTP10's and INTP8's lines on the fat models */
+#if SOURCE_0102
+#define BOARD_MONITOR5_PIN	P4.7
+#define BOARD_MONITOR6_PIN	P14.1
+#else
+#define BOARD_MONITOR5_PIN	P7.6
+#define BOARD_MONITOR6_PIN	P7.4
+#endif
+
 /* the rear panel's (panel 1's) CHG line */
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 #define BOARD_TOUCH_CHG1_PIN	P6.7
 #elif BOARD_DOL1001
 #define BOARD_TOUCH_CHG1_PIN	1
@@ -92,33 +157,43 @@
 #endif
 
 /* P9.2 and P1.5 cleared with P9.1 by a resume's other requests, a shutdown and a cut: not on
-   0x00603000 and 0x00603200, which clear them only for an off */
-#define BOARD_POWER_P92_P15	(!HW_IS(0x00603000) && !HW_IS(0x00603200))
+   0x00603000 and 0x00603200, which clear them only for an off, nor on 0x00801000 */
+#define BOARD_POWER_P92_P15	(!HW_IS(0x00603000) && !HW_IS(0x00603200) && !SOURCE_0102)
 
 /* sleepFactorGetOffInfo's bits 0 and 1 from the settings' offInfoBit0 and offInfoBit1, and bit 2
-   always: not on 0x00603200, USS-1001 and DOL-1001, whose bits 0 and 1 are offInfo2's and offInfo3's, bit 2
+   always: not on 0x00603200, USS-1001 (0x00801000 too) and DOL-1001, whose bits 0 and 1 are offInfo2's and offInfo3's, bit 2
    never */
-#define BOARD_OFF_INFO_BITS	(!HW_IS(0x00603200) && !BOARD_USS1001 && !BOARD_DOL1001)
+#define BOARD_OFF_INFO_BITS	(!HW_IS(0x00603200) && !BOARD_USS1001 && !SOURCE_0102 && !BOARD_DOL1001)
 
 /* the off and suspend states wake by INTP1 and INTP13 (and INTP11), the inputs scanned in mode 2:
-   not on 0x00601000, whose inputs keep scanning in mode 1 */
-#define BOARD_OFF_WAKE		(!HW_IS(0x00601000) && (!BOARD_102603 || HW_IRT001))
+   not on 0x00601000 and 0x00801000, whose inputs keep scanning in mode 1 */
+#define BOARD_OFF_WAKE		(!HW_IS(0x00601000) && (!BOARD_102603 || HW_IRT001) && !SOURCE_0102)
 
 /* the probe pins show the power state (debugPinReserved: 1 off, 2 suspend, 3 resume, else 0) and
    a resume's mode (debugPinCode), and P4.0 toggles at each of task 2's ticks (not task 3's scans):
-   0x00601000's */
-#define BOARD_DEBUG_PINS_POWER	HW_IS(0x00601000)
+   0x00601000's, and 0x00801000's on its P15 probe pins */
+#define BOARD_DEBUG_PINS_POWER	(HW_IS(0x00601000) || SOURCE_0102)
 
 /* the Elmo mask steps of each power sequence (app/powerseq.c's tables) */
 #if !FW_SINCE(0x00080302)
 #define BOARD_POWER_STEPS	3	/* 0x00080003's tables */
 #else
-#define BOARD_POWER_STEPS	(BOARD_IRS1001 || BOARD_102603 || BOARD_USS1001 || BOARD_DOL1001 ? 4 : 3)
+#define BOARD_POWER_STEPS	(BOARD_IRS1001 || BOARD_102603 || BOARD_USS1001 || BOARD_DOL1001 || \
+				 SOURCE_0102 ? 4 : 3)
 #endif
 
 /* the multi-connector's switch: the output's bits 0 and 1 are P13.0 and P2.2, set at once
    (0x00102603, and 0x00080302); the others' a mode, with a wait between the two pins */
 #define BOARD_MULTICN_BITS	(BOARD_102603 || FW_0302)
+
+/* the switch's pins: the dongle's (output bit 0) and the host's (bit 1); 0x00801000's on port 9 */
+#if SOURCE_0102
+#define BOARD_MULTICN_DONGLE_PIN	P9.5
+#define BOARD_MULTICN_HOST_PIN		P9.4
+#else
+#define BOARD_MULTICN_DONGLE_PIN	P13.0
+#define BOARD_MULTICN_HOST_PIN		P2.2
+#endif
 
 /* the multi-connector's level that is a dongle (analogGetMultiCn) */
 #define BOARD_MULTICN_DONGLE_ID	(BOARD_102603 ? 0x51 : BOARD_USS1001 ? 4 : 2)
@@ -223,8 +298,9 @@
 #define BOARD_HDMI		(ERNIE_BOARD != 0x00406000)
 
 /* the configuration's wake masks the board reads (ConfigBlock.wakeMasks0-2): 0x00601000's and
-   0x00411000's the first set (not 0x00315200's), DEM-3000L's the second, PCH-1000's the third */
-#if HW_IS(0x00601000) || BOARD_IS(0x00411000) && !HW_IRT001
+   0x00411000's the first set (not 0x00315200's), and 0x00801000's; DEM-3000L's the second,
+   PCH-1000's the third */
+#if HW_IS(0x00601000) || (BOARD_IS(0x00411000) && !HW_IRT001) || SOURCE_0102
 #define BOARD_WAKE_MASKS	wakeMasks0
 #elif ERNIE_BOARD == 0x00406000
 #define BOARD_WAKE_MASKS	wakeMasks2
@@ -266,11 +342,11 @@
 
 /* the serial link's mode 2 (app/serial2.c: its commands, notifications and test area, P7.1,
    its request and link inputs): not on PCH-1000, whose link answers mode 2 with no data */
-#define BOARD_SERIAL2		(ERNIE_BOARD != 0x00406000 || HW_IS(0x00601000))
+#define BOARD_SERIAL2		(ERNIE_BOARD != 0x00406000 || HW_IS(0x00601000) || SOURCE_0102)
 
 /* the command link on UART4 (app/uart4.c, app/serial4.c): not on PCH-1000, whose serial4Event
    steps UART3's link only */
-#define BOARD_SERIAL4		(ERNIE_BOARD != 0x00406000 || HW_IS(0x00601000))
+#define BOARD_SERIAL4		(ERNIE_BOARD != 0x00406000 || HW_IS(0x00601000) || SOURCE_0102)
 
 /* the keys' pins on port 5 (inputKeysOpen, inputKeysClose): P5.0-P5.3; PCH-1000's P5.1 and P5.2
    (its PM5 still opened with 0x0f); its 0x00090007's and CEM-3000 0x00404400's all four */
@@ -280,8 +356,30 @@
    pins */
 #if FW_0302
 #define BOARD_BUTTON1_PIN	P5.4
+#elif SOURCE_0102
+#define BOARD_BUTTON1_PIN	P7.4
 #else
 #define BOARD_BUTTON1_PIN	P11.5
+#endif
+
+/* 0x00801000's 0x0102 lines: pin monitor 1's button (input 1's bit 4), input 1's bits 3 and 5,
+   input 2's four (the 3G modem's) and input 3's two */
+#if SOURCE_0102
+#define BOARD_BUTTON2_PIN	P7.6
+#define BOARD_INPUT1_BIT3_PIN	P6.6
+#define BOARD_INPUT1_BIT5_PIN	P3.3
+#define BOARD_INPUT2_BIT0_PIN	P11.0
+#define BOARD_INPUT2_BIT1_PIN	P10.0
+#define BOARD_INPUT2_BIT2_PIN	P14.6
+#define BOARD_INPUT2_BIT3_PIN	P14.2
+#else
+#define BOARD_BUTTON2_PIN	P4.6
+#define BOARD_INPUT1_BIT3_PIN	P14.2
+#define BOARD_INPUT1_BIT5_PIN	P2.0
+#define BOARD_INPUT2_BIT0_PIN	P12.6
+#define BOARD_INPUT2_BIT1_PIN	P3.4
+#define BOARD_INPUT2_BIT2_PIN	P3.2
+#define BOARD_INPUT2_BIT3_PIN	P3.6
 #endif
 
 /* the port modes boardPortInit sets: PCH-1000 drives P7.3 and P7.7 (no input 3 pins there)
@@ -331,8 +429,9 @@
    detect none */
 #define BOARD_HANG_PINS		(ERNIE_BOARD == 0x00406000 && !BOARD_DOL1001)
 
-/* standby may stop the clock when nothing needs it (taskStandbyHalt); the others always halt */
-#define BOARD_STANDBY_STOP	(ERNIE_BOARD == 0x00406000 && !HW_IS(0x00601000))
+/* standby may stop the clock when nothing needs it (taskStandbyHalt); the others (0x00801000 too)
+   always halt */
+#define BOARD_STANDBY_STOP	(ERNIE_BOARD == 0x00406000 && !HW_IS(0x00601000) && !SOURCE_0102)
 
 /* the motion sensor (CSI01, its frame timer TM01, request 4 and stream 0x0400) and timer 11's
    hang interrupt: gone from the 0x0100060x builds */
@@ -387,9 +486,9 @@ extern void boardPortInitUss1001(void);	/* app/uss1001.c */
 extern void inputKeysOpen(void);
 extern void inputKeysClose(void);
 #endif
-#if BOARD_DOL1001
+#if BOARD_DOL1001 || SOURCE_0102
 /* DOL-1001's stand-in for the lines it does not have (the touch panels' selects, presence and
-   mode, the sticks' power): written and read as a pin would be */
+   mode, the sticks' power): written and read as a pin would be; 0x00801000's for INTP2, 4 and 7 */
 extern unsigned char boardDummyPin;
 #endif
 #if !FW_SINCE(0x00090203)

@@ -20,7 +20,7 @@
 
 static __sreg struct Csi10Transfer csi10;
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 /* USS-1001's panel: SAU0's channel 1 (CSI01) */
 #define CSI10_SIO	SIO01
 #define CSI10_SSR	SSR01L
@@ -30,8 +30,16 @@ static __sreg struct Csi10Transfer csi10;
 #define CSI10_SSR	SSR02L
 #define CSI10_SIR	SIR02L
 #endif
+#if SOURCE_0102
+/* 0x00801000: the fat models' two panels, selected by P12.6 (panel 0) and P12.7 (panel 1) */
+#define CSI10_SELECT0	P12.6
+#define CSI10_SELECT1	P12.7
+#else
+#define CSI10_SELECT0	P0.1
+#define CSI10_SELECT1	P0.0
+#endif
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 /* CSI01 on P4.3 (SCK), P4.4 (SI) and P4.5 (SO), P12.6 the panel's select, high */
 int csi10Open(void)
 {
@@ -52,6 +60,10 @@ int csi10Open(void)
 	PM4.3 = 0;
 	P12.6 = 1;
 	PM12.6 = 0;
+#if SOURCE_0102
+	P12.7 = 1;
+	PM12.7 = 0;
+#endif
 	SS0L.1 = 1;
 	CSIIF01 = 0;
 	CSIMK01 = 0;
@@ -232,7 +244,7 @@ int csi10Cancel(void)
 	return 0;
 }
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 void csi10StopChannel(void)
 {
 	ST0L.1 = 1;
@@ -247,6 +259,9 @@ void csi10Close(void)
 	P4.3 = 0;
 	P4.5 = 0;
 	P12.6 = 0;
+#if SOURCE_0102
+	P12.7 = 0;
+#endif
 	csi10.state = 0;
 }
 #else
@@ -438,8 +453,8 @@ void csi10Interrupt(void)
 {
 	unsigned char data;
 
-	if (0x01 & SSR02L) {
-		SIR02L = 0x01;
+	if (0x01 & CSI10_SSR) {
+		CSI10_SIR = 0x01;
 		data = 0;
 	} else
 		data = CSI10_SIO;
@@ -454,7 +469,7 @@ void csi10Interrupt(void)
 		csi10.sendCount--;
 	} else if (csi10.receiveCount != 0)
 		CSI10_SIO = 0;
-	if (csi10.receiveCount == 0 && csi10.sendCount == 0 && !(0x40 & SSR02L)) {
+	if (csi10.receiveCount == 0 && csi10.sendCount == 0 && !(0x40 & CSI10_SSR)) {
 		csi10.state &= ~CSI10_BUSY;
 		switch (csi10.state & CSI10_PHASE) {
 		case CSI10_TRANSFER:
@@ -469,9 +484,9 @@ void csi10Interrupt(void)
 			CSI10_SIO = 0;
 			break;
 		case CSI10_REPORT1:
-			P0.0 = 1;
+			CSI10_SELECT1 = 1;
 			if (touch.flags & TOUCH_PANEL0) {
-				P0.1 = 0;
+				CSI10_SELECT0 = 0;
 				touchFrames[touch.frame].time0 = TCR02;
 				touchCommand.address = touch.panel[0].objects.report | TOUCH_READ;
 				csi10.receive = (unsigned char *)&touchReply;
@@ -494,7 +509,7 @@ void csi10Interrupt(void)
 			CSI10_SIO = 0;
 			break;
 		case CSI10_REPORT0:
-			P0.1 = 1;
+			CSI10_SELECT0 = 1;
 			csi10.state = CSI10_FRAME;
 			break;
 		}
@@ -512,8 +527,8 @@ void csi10Interrupt(void)
 	unsigned char data;
 	unsigned char i;
 
-	if (0x01 & SSR02L) {
-		SIR02L = 0x01;
+	if (0x01 & CSI10_SSR) {
+		CSI10_SIR = 0x01;
 		data = 0;
 	} else
 		data = CSI10_SIO;
@@ -532,7 +547,7 @@ void csi10Interrupt(void)
 		csi10.sendCount--;
 	} else if (csi10.receiveCount != 0)
 		CSI10_SIO = 0;
-	if (csi10.receiveCount == 0 && csi10.sendCount == 0 && !(0x40 & SSR02L)) {
+	if (csi10.receiveCount == 0 && csi10.sendCount == 0 && !(0x40 & CSI10_SSR)) {
 		csi10.state &= ~CSI10_BUSY;
 		switch (csi10.state & CSI10_PHASE) {
 		case CSI10_TRANSFER:
@@ -551,9 +566,9 @@ void csi10Interrupt(void)
 			CSI10_SIO = 0;
 			break;
 		case CSI10_REPORT1:
-			P0.0 = 1;
+			CSI10_SELECT1 = 1;
 			if (touch.flags & TOUCH_PANEL0) {
-				P0.1 = 0;
+				CSI10_SELECT0 = 0;
 				touchFrames[touch.frame].time0 = TCR02;
 #if FW_SINCE(0x00090804)
 				touchFrames[touch.frame].state0 = touch.state.value;
@@ -583,7 +598,7 @@ void csi10Interrupt(void)
 			CSI10_SIO = 0;
 			break;
 		case CSI10_REPORT0:
-			P0.1 = 1;
+			CSI10_SELECT0 = 1;
 			csi10.state = CSI10_FRAME;
 			break;
 		}
@@ -600,8 +615,8 @@ void csi10Interrupt(void)
 	unsigned char data;
 	unsigned char i;
 
-	if (0x01 & SSR02L) {
-		SIR02L = 0x01;
+	if (0x01 & CSI10_SSR) {
+		CSI10_SIR = 0x01;
 		data = 0;
 	} else
 		data = CSI10_SIO;
@@ -618,7 +633,7 @@ void csi10Interrupt(void)
 		csi10.sendCount--;
 	} else if (csi10.receiveCount != 0)
 		CSI10_SIO = 0;
-	if (csi10.receiveCount == 0 && csi10.sendCount == 0 && !(0x40 & SSR02L)) {
+	if (csi10.receiveCount == 0 && csi10.sendCount == 0 && !(0x40 & CSI10_SSR)) {
 		csi10.state &= ~CSI10_BUSY;
 
 		/* the phase that ended */
@@ -634,7 +649,7 @@ void csi10Interrupt(void)
 			for (i = 0; i < touchDelays.deselect; i++)
 				NOP();
 #endif
-			P0.0 = 1;
+			CSI10_SELECT1 = 1;
 			if (touch.flags & TOUCH_PANEL0)
 				csi10.state = CSI10_COMMAND0;
 			else if (touch.flags & TOUCH_STATUS1) {
@@ -652,7 +667,7 @@ void csi10Interrupt(void)
 			for (i = 0; i < touchDelays.deselect; i++)
 				NOP();
 #endif
-			P0.1 = 1;
+			CSI10_SELECT0 = 1;
 			if (touch.flags & TOUCH_STATUS1)
 				csi10.state = CSI10_STATUS1;
 			else if (touch.flags & TOUCH_STATUS0) {
@@ -667,7 +682,7 @@ void csi10Interrupt(void)
 			for (i = 0; i < touchDelays.deselect; i++)
 				NOP();
 #endif
-			P0.0 = 1;
+			CSI10_SELECT1 = 1;
 			touchFrames[touch.frame].panel[1][TOUCH_PANEL_STATUS] = touchReply.data[0];
 			if (touch.flags & TOUCH_STATUS0)
 				csi10.state = CSI10_STATUS0;
@@ -679,7 +694,7 @@ void csi10Interrupt(void)
 			for (i = 0; i < touchDelays.deselect; i++)
 				NOP();
 #endif
-			P0.1 = 1;
+			CSI10_SELECT0 = 1;
 			touchFrames[touch.frame].panel[0][TOUCH_PANEL_STATUS] = touchReply.data[0];
 			csi10.state = CSI10_FRAME;
 			break;
@@ -698,7 +713,7 @@ void csi10Interrupt(void)
 			CSI10_SIO = 0;
 			break;
 		case CSI10_COMMAND0:
-			P0.1 = 0;
+			CSI10_SELECT0 = 0;
 			touchFrames[touch.frame].time0 = TCR02;
 			touchFrames[touch.frame].panel[0][TOUCH_PANEL_STATE] = touch.state.value;
 			for (i = 0; i < TOUCH_DELAY_SELECT; i++)
@@ -722,7 +737,7 @@ void csi10Interrupt(void)
 			CSI10_SIO = 0;
 			break;
 		case CSI10_STATUS1:
-			P0.0 = 0;
+			CSI10_SELECT1 = 0;
 			for (i = 0; i < TOUCH_DELAY_SELECT; i++)
 				NOP();
 			touchCommand.address = touch.panel[1].objects.status | TOUCH_READ;
@@ -736,7 +751,7 @@ void csi10Interrupt(void)
 			csi10.sendCount--;
 			break;
 		case CSI10_STATUS0:
-			P0.1 = 0;
+			CSI10_SELECT0 = 0;
 			for (i = 0; i < TOUCH_DELAY_SELECT; i++)
 				NOP();
 			touchCommand.address = touch.panel[0].objects.status | TOUCH_READ;

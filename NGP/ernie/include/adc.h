@@ -9,8 +9,9 @@
 #include "board.h"
 
 /* 0x00411000 starts from channel 8, 0x00315200 (no channel 8) from channel 9, DOL-1002 from
-   channel 10; the slim converts ANI2-ANI6, channel 2 first */
-#if BOARD_USS1001
+   channel 10; the slim (and 0x00801000) converts ANI2-ANI6, channel 2 first */
+#define ADC_SLIM_CHANNELS	(BOARD_USS1001 || SOURCE_0102)
+#if ADC_SLIM_CHANNELS
 #define ADC_FIRST_CHANNEL	0x02
 #elif HW_IRT001
 #define ADC_FIRST_CHANNEL	0x09
@@ -26,7 +27,7 @@
 #define ADC_AVERAGE		(BOARD_USS1001 && SOURCE_0104)
 #if ADC_AVERAGE
 #define ADC_CHANNELS		8
-#elif BOARD_USS1001
+#elif ADC_SLIM_CHANNELS
 #define ADC_CHANNELS		5
 #define ADC_START_END		0x07	/* adcStart's search stops there, adcInterrupt's at 0x10 */
 #else
@@ -37,7 +38,7 @@
 
 /* adcStart's mask: bit 0 for channel 8 up to bit 7 for channel 15 (the slim's: bit 0 for
    channel 2) */
-#if BOARD_USS1001
+#if ADC_SLIM_CHANNELS
 #define ADC_CHANNEL_BIT(channel)	(1 << ((channel) - 2))
 #else
 #define ADC_CHANNEL_BIT(channel)	(1 << ((channel) - 8))

@@ -96,7 +96,7 @@ void rtcStart(void)
 	case 0xf1:
 	case 0x10:
 	case 0x11:
-#if SOURCE_0103
+#if SOURCE_0103 || SOURCE_0102
 	case 0x51:
 #endif
 		setAlarm(RTC_ALARM_NONE);

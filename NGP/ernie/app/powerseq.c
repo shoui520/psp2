@@ -1892,15 +1892,15 @@ void powerCtrlDeviceReset(unsigned char hold, unsigned char devices)
 /* 0x00315200 drives no WLAN line (before 0x01000104 the config's, as below) */
 #define POWER_SET_WLAN_LINE(level)	do { } while (0)
 #elif BOARD_WLAN_102603
-#define POWER_SET_WLAN_LINE(level)	(P6.7 = (level))
+#define POWER_SET_WLAN_LINE(level)	(BOARD_WLAN_LINE2 = (level))
 #elif !FW_SINCE(0x00090804)
 /* 0x00090206 drives no WLAN line */
 #define POWER_SET_WLAN_LINE(level)	do { } while (0)
 #elif FW_SINCE(0x01000104)
-#define POWER_SET_WLAN_LINE(level)	(P31 = (level))
+#define POWER_SET_WLAN_LINE(level)	(BOARD_WLAN_LINE = (level))
 #else
 /* before 0x01000104 P3.1 is driven only when the config says the WLAN's line is there */
-#define POWER_SET_WLAN_LINE(level)	do { if (configGet()->CONFIG_WLAN_LINE) P31 = (level); } while (0)
+#define POWER_SET_WLAN_LINE(level)	do { if (configGet()->CONFIG_WLAN_LINE) BOARD_WLAN_LINE = (level); } while (0)
 #endif
 
 extern unsigned char input2Bit0Get(void);
@@ -1956,6 +1956,27 @@ static const struct PowerStep powerSuspendSteps[4] = {
 	{ { 0x7100, 0x0000, 0x0040, 0x1400, 0x0000, 0x0000 }, 0x5c },
 	{ { 0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x5c },
 	{ { 0x0004, 0x4000, 0x0000, 0x0000, 0x0000, 0xa000 }, 0x7c },
+};
+#elif SOURCE_0102
+/* 0x00801000's: IRS-1001's steps without register 0xa0's bit 2 and register 0xa3's 0x0200 and
+   register 0xa4's bit 15, its resume waits shorter */
+static const struct PowerStep powerResumeSteps[4] = {
+	{ { 0x0000, 0x4000, 0x0000, 0x0000, 0x0000, 0xa000 }, 6 },
+	{ { 0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, 2 },
+	{ { 0x7980, 0x0000, 0x0040, 0x1400, 0x0000, 0x0000 }, 8 },
+	{ { 0x0002, 0x0000, 0x0100, 0x0000, 0x0000, 0x0000 }, 7 },
+};
+static const struct PowerStep powerOffSteps[4] = {
+	{ { 0x0013, 0x0000, 0x1180, 0x0000, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x7980, 0x0000, 0x0040, 0x1400, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x0000, 0x4000, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x7c },
+};
+static const struct PowerStep powerSuspendSteps[4] = {
+	{ { 0x0003, 0x0000, 0x0180, 0x0000, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x7100, 0x0000, 0x0040, 0x1400, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x8000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, 0x5c },
+	{ { 0x0000, 0x4000, 0x0000, 0x0000, 0x0000, 0xa000 }, 0x7c },
 };
 #elif HW_IRT001
 /* 0x00315200's: four steps each, 0x00102603's without register 0xa3's bits 15 and 14 and
@@ -2037,7 +2058,11 @@ static const struct PowerStep powerSuspendSteps[3] = {
 void powerSeqOn(void)
 {
 	unsigned char i;
-#if FW_SINCE(0x00090006)
+#if SOURCE_0102
+	unsigned char unused;
+	union CookieStatus1 status;
+	union CookieStatus2 status2;
+#elif FW_SINCE(0x00090006)
 	unsigned char unused;
 	unsigned char status;
 #endif
@@ -2109,12 +2134,20 @@ void powerSeqOn(void)
 #else
 	if (deviceVersions.cookie[1] != 0xff) {	/* 0x00090009: any Cookie that answered */
 #endif
+#if SOURCE_0102
+		/* 0x00801000's: as the slim's, the charge off when status 2 has supply 5 */
+		cookieReadStatus1(status.byte);
+		cookieReadStatus2(status2.byte);
+		if (!status.bits.battery) {
+			if ((status2.byte[0] & 0x0e) == 0x0a)
+#else
 		cookieReadStatus1(&status);
 		if (!(status & 0x02)) {
 #if FW_SINCE(0x01000104)
 			if ((status & 0xe0) == 5)	/* never true */
 #else
 			if ((status & 0xe0) == 0xa0)
+#endif
 #endif
 				cookieCtrlBatteryCharge(0);
 #if FW_SINCE(0x00090502)
@@ -2123,6 +2156,11 @@ void powerSeqOn(void)
 		}
 		for (i = 0; i < 6; i++) {
 			if (!batteryReadInfo(&deviceVersions.battery.id)) {
+#if SOURCE_0102
+				cookieReadStatus1(status.byte);
+				if (status.bits.battery)
+					break;
+#else
 				cookieReadStatus1(&status);
 				if (status & 0x02) {
 #if FW_SINCE(0x00090502)
@@ -2131,6 +2169,7 @@ void powerSeqOn(void)
 #endif
 					break;
 				}
+#endif
 			}
 			if (configGet()->start.bits.batteryNoRetry)
 				break;
@@ -2170,7 +2209,7 @@ unsigned char powerSeqResume(void)
 	powerWaitTimers(1);
 #endif
 #if BOARD_P95
-	P95 = 1;
+	BOARD_POWER_ON_PIN = 1;
 #endif
 	powerWaitInit();
 	for (i = 0; i < boardResumeSteps(); i++) {
@@ -2322,6 +2361,12 @@ void powerSeqLevels(void)
 	elmoCommand[1] = 0x01;
 	elmoCommand[2] = 0x00;
 	elmoWrite(elmoCommand, 3);
+#elif SOURCE_0102
+	/* 0x00801000's Elmo: register 0x23 to 1 only */
+	elmoCommand[0] = 0x23;
+	elmoCommand[1] = 0x01;
+	elmoCommand[2] = 0x00;
+	elmoWrite(elmoCommand, 3);
 #else
 	if (deviceVersions.elmo[1] == 0x90) {
 		elmoCommand[0] = 0x50;
@@ -2393,13 +2438,13 @@ void powerSeqWaitP67(void)
 	if (!configGet()->CONFIG_WLAN_LINE)
 		return;
 #endif
-	P31 = 0;
+	BOARD_WLAN_LINE = 0;
 	for (i = 0; i < 6; i++) {
 		powerWaitMs(5);
-		if (!P6.7)
+		if (!BOARD_WLAN_LINE2)
 			break;
 	}
-	P31 = 1;
+	BOARD_WLAN_LINE = 1;
 #endif
 }
 #endif
@@ -2411,10 +2456,10 @@ unsigned char powerSeqOff(void)
 	unsigned char result;
 	unsigned char i;
 
-	P0.6 = 0;
-	P0.5 = 0;
+	BOARD_RESET_LINE_08 = 0;
+	BOARD_RESET_LINE_04 = 0;
 	P6.3 = 0;
-	P13.1 = 0;
+	BOARD_RESET_LINE_10 = 0;
 #if FW_SINCE(0x00090203)	/* 0x00090009 keeps the line, and stops the clock output last */
 	POWER_SET_WLAN_LINE(0);
 #endif
@@ -2422,10 +2467,10 @@ unsigned char powerSeqOff(void)
 	P6.6 = 0;	/* 0x00080302: request 0x088b's line */
 #endif
 #if POWERSEQ_102603 && !BOARD_WLAN_102603 && !HW_IRT001
-	P6.7 = 0;
+	BOARD_WLAN_LINE2 = 0;
 #endif
 #if FW_SINCE(0x00090804) && BOARD_BBMC
-	P37 = 0;
+	BOARD_BBMC_HOST_LINE = 0;
 #endif
 #if FW_SINCE(0x00090203)
 	clockOutputStop();
@@ -2445,7 +2490,7 @@ unsigned char powerSeqOff(void)
 		powerWaitMs(powerOffSteps[i].delay);
 	}
 #if BOARD_P95
-	P95 = 0;
+	BOARD_POWER_ON_PIN = 0;
 #endif
 #if FW_SINCE(0x00090203)
 	powerLedSet(0);
@@ -2477,15 +2522,15 @@ unsigned char powerSeqSuspend(void)
 	unsigned char result;
 	unsigned char i;
 
-	P0.6 = 0;
-	P0.5 = 0;
+	BOARD_RESET_LINE_08 = 0;
+	BOARD_RESET_LINE_04 = 0;
 #if FW_SINCE(0x00090203)	/* 0x00090009 keeps the clock output */
 	if (!(elmoStatusMask.reg[0] & 0x10))
 		clockOutputStop();
 #endif
 #if FW_SINCE(0x0100060B)
 	else
-		P3.1 = 1;
+		BOARD_WLAN_LINE = 1;
 #endif
 #if FW_SINCE(0x00090007)	/* 0x00080504 has neither, 0x00090006 only powerRmrOff */
 	powerMultiCnOff();
@@ -2503,7 +2548,7 @@ unsigned char powerSeqSuspend(void)
 	}
 #if BOARD_P95
 	if (!(elmoStatusMask.reg[0] & 0x10))
-		P95 = 0;
+		BOARD_POWER_ON_PIN = 0;
 #endif
 #if !FW_SINCE(0x00090203)
 	/* 0x00090009 leaves the power LED */
@@ -3170,6 +3215,24 @@ unsigned char powerNoneOff(void)
 }
 #endif
 
+#if SOURCE_0102
+/* 0x00801000: no accessory */
+unsigned char powerAccOn(void)
+{
+	unsigned char result;
+
+	result = 0;
+	return result;
+}
+
+unsigned char powerAccOff(void)
+{
+	unsigned char result;
+
+	result = 0;
+	return result;
+}
+#else
 /* the accessory port's power: the Elmo's mask 4 bit 15 */
 unsigned char powerAccOn(void)
 {
@@ -3222,6 +3285,7 @@ unsigned char powerAccOff(void)
 	}
 	return result;
 }
+#endif
 
 unsigned char powerOnWlan(void)
 {
@@ -3266,17 +3330,17 @@ unsigned char powerOffWlan(void)
 	unsigned int mask2;
 
 	if (elmoStatusMask.reg[0] & 0x0010) {
-		P13.1 = 0;
+		BOARD_RESET_LINE_10 = 0;
 #if !FW_SINCE(0x00090203)
 		/* 0x00090009 keeps the line, and stops the clock output once the WLAN is off */
 #if POWERSEQ_102603 && !HW_IRT001
-		P6.7 = 0;
+		BOARD_WLAN_LINE2 = 0;
 #endif
 #elif BOARD_WLAN_102603
 		POWER_SET_WLAN_LINE(0);
 		clockOutputStop();
 #elif POWERSEQ_102603 && !HW_IRT001
-		P6.7 = 0;
+		BOARD_WLAN_LINE2 = 0;
 		clockOutputStop();
 		POWER_SET_WLAN_LINE(0);
 #else
@@ -3303,7 +3367,7 @@ unsigned char powerOffWlan(void)
 #if FW_SINCE(0x01000104)
 #if BOARD_P95
 			if (stateGet() & 0x080c)
-				P95 = 0;
+				BOARD_POWER_ON_PIN = 0;
 #endif
 #endif
 		}
@@ -3331,9 +3395,9 @@ unsigned char powerBbmcStart(void)
 
 	bbmcStart();
 	if (input2Bit0Get() == 0) {
-		P6.5 = 1;
+		BOARD_BBMC_START = 1;
 		powerWaitInput(2, 0x2ee);
-		P6.5 = 0;
+		BOARD_BBMC_START = 0;
 		if (input2Bit0Get() == 1 && input2Bit1Get() == 1) {
 			sleepFactorSet9(1);
 			result = 0;
@@ -3357,23 +3421,23 @@ unsigned char powerBbmcCycle(void)
 
 #if BOARD_BBMC
 #if FW_SINCE(0x00090804)
-	P37 = 0;
-	P125 = 0;
+	BOARD_BBMC_HOST_LINE = 0;
+	BOARD_BBMC_POWER = 0;
 #endif
 	if (bbmcGetMode()) {
 		bbmcSetOff();
 #if FW_0302
-		P33 = 1;
+		BOARD_BBMC_PULSE = 1;
 		powerSleep(0x3e8);
-		P33 = 0;
+		BOARD_BBMC_PULSE = 0;
 #elif POWERSEQ_102603
-		P33 = 1;
+		BOARD_BBMC_PULSE = 1;
 		powerSleep(0x0e74);
-		P33 = 0;
+		BOARD_BBMC_PULSE = 0;
 #else
-		P33 = 1;
+		BOARD_BBMC_PULSE = 1;
 		powerWaitInput(1, 0x4e2);
-		P33 = 0;
+		BOARD_BBMC_PULSE = 0;
 #endif
 		if (input2Bit0Get() == 0)
 			return 0;
@@ -3381,26 +3445,26 @@ unsigned char powerBbmcCycle(void)
 	}
 	bbmcSetOff();
 #if !FW_SINCE(0x00090804)
-	P37 = 0;	/* 0x00090206 and 0x00090502: after the BBMC's off */
-	P125 = 0;
+	BOARD_BBMC_HOST_LINE = 0;	/* 0x00090206 and 0x00090502: after the BBMC's off */
+	BOARD_BBMC_POWER = 0;
 #endif
 	if (input2Bit0Get() == 1) {
-		P6.5 = 1;
+		BOARD_BBMC_START = 1;
 		powerSleep(0x14);
-		P6.5 = 0;
+		BOARD_BBMC_START = 0;
 #if FW_0302
 		powerWaitInput(1, 0x9c4);
 		if (input2Bit0Get()) {
-			P33 = 1;
+			BOARD_BBMC_PULSE = 1;
 			powerSleep(0xbb8);
-			P33 = 0;
+			BOARD_BBMC_PULSE = 0;
 		}
 #else
 		powerWaitInput(1, 0x4e2);
 		if (input2Bit0Get()) {
-			P33 = 1;
+			BOARD_BBMC_PULSE = 1;
 			powerSleep(0x0e74);
-			P33 = 0;
+			BOARD_BBMC_PULSE = 0;
 		}
 #endif
 		powerSleep(0x20);
@@ -3432,15 +3496,15 @@ unsigned char powerBbmcRestart(void)
 #if BOARD_BBMC
 	bbmcSetOff();
 #if FW_0302
-	P33 = 1;
+	BOARD_BBMC_PULSE = 1;
 	powerSleep(0xbb8);
-	P33 = 0;
+	BOARD_BBMC_PULSE = 0;
 #else
-	P37 = 0;
-	P125 = 0;
-	P33 = 1;
+	BOARD_BBMC_HOST_LINE = 0;
+	BOARD_BBMC_POWER = 0;
+	BOARD_BBMC_PULSE = 1;
 	powerSleep(0x0e74);
-	P33 = 0;
+	BOARD_BBMC_PULSE = 0;
 #endif
 	if (input2Bit1Get() == 0) {
 		sleepFactorSet9(0);
@@ -3474,11 +3538,13 @@ unsigned char powerSetVoltage(unsigned char regulator, unsigned char level)
 
 	if (regulator >= 0x81 && regulator < 0x85) {
 		elmoCommand[0] = regulator;
-#if FW_SINCE(0x0100060B)
+#if FW_SINCE(0x0100060B) && !SOURCE_0102	/* 0x00801000's: the level as given */
 		if (level < POWER_LEVEL_MIN)
 			level = POWER_LEVEL_MIN;
 		if (level > POWER_LEVEL_MAX)
 			level = POWER_LEVEL_MAX;
+		elmoCommand[1] = level;
+#elif SOURCE_0102
 		elmoCommand[1] = level;
 #else
 		elmoCommand[1] = level & 0x3f;
@@ -3489,6 +3555,24 @@ unsigned char powerSetVoltage(unsigned char regulator, unsigned char level)
 	}
 	return result;
 }
+
+/* the Cookie's charge bit: register 3's bit 7; 0x00801000's (the slim's Cookie) register 6's bit 3,
+   its state in status 2's bits 1-3 */
+#if SOURCE_0102
+#define POWER_COOKIE_REG	0x06
+#define POWER_COOKIE_LAST	cookieRegs[3]	/* the register's last value written */
+#define POWER_COOKIE_BIT	0x08
+#define POWER_COOKIE_STATUS	cookieStatus2
+#define POWER_COOKIE_STATE	0x0e
+#define POWER_COOKIE_HOLD	0x08
+#else
+#define POWER_COOKIE_REG	0x03
+#define POWER_COOKIE_LAST	cookieRegs[0]
+#define POWER_COOKIE_BIT	0x80
+#define POWER_COOKIE_STATUS	cookieStatus1
+#define POWER_COOKIE_STATE	0xe0
+#define POWER_COOKIE_HOLD	0x80
+#endif
 
 /* the Cookie's register 3's bit 7 set */
 unsigned char powerCookieSet(void)
@@ -3501,13 +3585,13 @@ unsigned char powerCookieSet(void)
 #if BOARD_COOKIE_REG_HIGH && FW_SINCE(0x00090502)	/* 0x00090206: plain 3 */
 	elmoCommand[0] = configGet()->cookieRegHigh ? 0xa3 : 0x03;
 #else
-	elmoCommand[0] = 0x03;
+	elmoCommand[0] = POWER_COOKIE_REG;
 #endif
-	elmoCommand[1] = cookieRegs[0].byte[0] | 0x80;
-	elmoCommand[2] = cookieRegs[0].byte[1];
+	elmoCommand[1] = POWER_COOKIE_LAST.byte[0] | POWER_COOKIE_BIT;
+	elmoCommand[2] = POWER_COOKIE_LAST.byte[1];
 	result = cookieWrite(elmoCommand, 3);
 	if (result == 0)
-		cookieRegs[0].byte[0] = elmoCommand[1];
+		POWER_COOKIE_LAST.byte[0] = elmoCommand[1];
 	return result;
 }
 
@@ -3535,13 +3619,13 @@ unsigned char powerCookieClear(void)
 #if BOARD_COOKIE_REG_HIGH && FW_SINCE(0x00090502)
 		elmoCommand[0] = configGet()->cookieRegHigh ? 0xa3 : 0x03;
 #else
-		elmoCommand[0] = 0x03;
+		elmoCommand[0] = POWER_COOKIE_REG;
 #endif
-		elmoCommand[1] = cookieRegs[0].byte[0] & 0x7f;
-		elmoCommand[2] = cookieRegs[0].byte[1];
+		elmoCommand[1] = POWER_COOKIE_LAST.byte[0] & (unsigned char)~POWER_COOKIE_BIT;
+		elmoCommand[2] = POWER_COOKIE_LAST.byte[1];
 		result = cookieWrite(elmoCommand, 3);
 		if (result == 0)
-			cookieRegs[0].byte[0] = elmoCommand[1];
+			POWER_COOKIE_LAST.byte[0] = elmoCommand[1];
 	}
 	return result;
 }
@@ -3596,8 +3680,9 @@ unsigned char powerMultiCnOff(void)
 	return result;
 }
 #else
-/* the RMR's power: the Elmo's register 0xaa bit 15, on IRS-1001 its register 0xa1 bit 13 */
-#if BOARD_IRS1001
+/* the RMR's power: the Elmo's register 0xaa bit 15, on IRS-1001 (and 0x00801000) its register
+   0xa1 bit 13 */
+#if BOARD_IRS1001 || SOURCE_0102
 #define POWER_RMR_ELMO_REG	0xa1
 #define POWER_RMR_REG		elmoStatusMask.reg[1]
 #define POWER_RMR_BIT		0x2000
@@ -3671,7 +3756,11 @@ unsigned char powerSdOn(void)
 		if (result == 0) {
 			elmoStatusMask.reg[0] = mask;
 #if FW_SINCE(0x00090502)
+#if SOURCE_0102
+			timerStart(TIMER(0x12), 0);
+#else
 			timerStart(TIMER(0x12), 1);
+#endif
 #else
 			powerSleep(5);
 #endif
@@ -3785,7 +3874,8 @@ void powerSeqInit(void)
 void powerCookieHold(void)
 {
 	cookieReadReg3();
-	if ((cookieStatus1.byte[0] & 0xe0) == 0x80 && !(cookieRegs[0].byte[0] & 0x80)) {
+	if ((POWER_COOKIE_STATUS.byte[0] & POWER_COOKIE_STATE) == POWER_COOKIE_HOLD &&
+	    !(POWER_COOKIE_LAST.byte[0] & POWER_COOKIE_BIT)) {
 		cookieCtrlCharge(0);
 #if FW_SINCE(0x01000107)
 		chargeCookieHeld = 1;
@@ -3823,13 +3913,13 @@ unsigned char powerBbmcOff(void)
 
 	result = 0;
 #if BOARD_BBMC
-	P37 = 0;
-	P125 = 0;
+	BOARD_BBMC_HOST_LINE = 0;
+	BOARD_BBMC_POWER = 0;
 	bbmcSetOff();
 	if (input2Bit0Get() == 1 && bbmcGetMode() == 0) {
-		P6.5 = 1;
+		BOARD_BBMC_START = 1;
 		powerSleep(0x14);
-		P6.5 = 0;
+		BOARD_BBMC_START = 0;
 	}
 #else
 	result = 4;	/* no 3G modem */
@@ -3846,9 +3936,9 @@ unsigned char powerBbmcOn(void)
 #if POWERSEQ_102603
 		powerBbmcPulse();
 #else
-		P33 = 1;
+		BOARD_BBMC_PULSE = 1;
 		powerWaitInput(1, 0x4e2);
-		P33 = 0;
+		BOARD_BBMC_PULSE = 0;
 #endif
 		if (input2Bit0Get() == 0)
 			return 0;
@@ -3880,9 +3970,9 @@ unsigned char powerBbmcOn(void)
 void powerBbmcPulse(void)
 {
 #if BOARD_BBMC
-	P33 = 1;
+	BOARD_BBMC_PULSE = 1;
 	powerSleep(0x0e74);
-	P33 = 0;
+	BOARD_BBMC_PULSE = 0;
 #endif
 }
 #elif FW_SINCE(0x00090903)
@@ -3928,7 +4018,9 @@ unsigned char powerElmoA0Clear(unsigned char bit14, unsigned char bit13)
 	unsigned char result;
 	unsigned int mask;
 
+#if !SOURCE_0102	/* 0x00801000 starts the step at once */
 	powerWaitTimers(0x40);
+#endif
 	if (bit14)
 		mask = elmoStatusMask.reg[0] & 0xbfff;
 	if (bit13)
@@ -4030,7 +4122,9 @@ unsigned char powerElmoA0Clear2(unsigned char bit12, unsigned char unused1, unsi
 	unsigned char result;
 	unsigned int mask;
 
+#if !SOURCE_0102	/* 0x00801000 starts the step at once */
 	powerWaitTimers(0x80);
+#endif
 	if (bit12)
 		mask = elmoStatusMask.reg[0] & 0xefff;
 	elmoCommand[0] = 0xa0;
@@ -4263,8 +4357,8 @@ unsigned char powerNone3Off(void)
 #define POWER_HPREMOTE_BIT	0x0800
 #endif
 
-#if !FW_SINCE(0x00080302)
-/* 0x00080003 has no headphone remote to power */
+#if !FW_SINCE(0x00080302) || SOURCE_0102
+/* 0x00080003 and 0x00801000 have no headphone remote to power */
 unsigned char powerHpremoteOn(void)
 {
 	unsigned char result;
@@ -4459,9 +4553,9 @@ unsigned char powerBbmcStart(void)
 #if BOARD_BBMC
 	bbmcStart();
 	if (input2Bit0Get() == 0) {
-		P6.5 = 1;
+		BOARD_BBMC_START = 1;
 		powerWaitInput(2, 0x2ee);
-		P6.5 = 0;
+		BOARD_BBMC_START = 0;
 		if (input2Bit0Get() == 1 && input2Bit1Get() == 1) {
 			sleepFactorSet9(1);
 			result = 0;

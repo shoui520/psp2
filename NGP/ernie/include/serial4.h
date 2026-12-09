@@ -10,7 +10,11 @@
 #include "serial.h"
 
 #if BOARD_SERIAL4
+#if SOURCE_0102
+#define SERIAL4_PORT		1	/* the UART: 0x00801000's port 1 (app/uart.c), on UART1 */
+#else
 #define SERIAL4_PORT		4	/* the UART */
+#endif
 
 extern struct Serial serial4;
 extern unsigned char serial4Text[SERIAL_TEXT_SIZE];

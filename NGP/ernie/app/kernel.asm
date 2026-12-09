@@ -40,10 +40,10 @@ $ENDIF
 
 ; the configuration (page 0), where the link puts kernelcfg.asm's: first the kernel's version
 ; (ref_ver's T_RVER), then the objects' tables
-$_IF (ERNIE_HW>=0x00800000)	; USS-1001: after waitEnter, which its link puts last
+$_IF (ERNIE_HW>=0x00800000&&ERNIE_HW!=0x00801000)	; USS-1001: after waitEnter, which its link puts last
 CONFIG		EQU	0D882H
 $ELSE
-$_IF (ERNIE_HW==0x00723030)	; DOL-1002: after waitEnter too
+$_IF (ERNIE_HW==0x00723030||ERNIE_HW==0x00801000)	; DOL-1002 and 0x00801000: after waitEnter too
 CONFIG		EQU	0D608H
 $ELSE
 $_IF (ERNIE_FW<0x00080307)	; 0x00080003 and 0x00080302: no ref_ services before it
@@ -136,6 +136,11 @@ $ENDIF
 kMpfBlocks2:	DS	1E0H		; the second pool's 2 blocks of 0xf0
 
 ; the kernel's short direct work registers, and the compiler's
+$_IF (ERNIE_HW==0x00801000)	; 0x00801000's 0x0102
+kResult		EQU	0FFE6AH
+kTemp		EQU	0FFE6CH
+kTimeout	EQU	0FFE6EH
+$ELSE
 $_IF (ERNIE_HW==0x00723030||ERNIE_FW>=0x01050000)	; DOL-1002, USS-1002
 kResult		EQU	0FFE7CH
 kTemp		EQU	0FFE7EH
@@ -169,6 +174,7 @@ $ELSE
 kResult		EQU	0FFE74H
 kTemp		EQU	0FFE76H
 kTimeout	EQU	0FFE78H
+$ENDIF
 $ENDIF
 $ENDIF
 $ENDIF

@@ -187,6 +187,9 @@ static unsigned char batteryResult(unsigned char result);
 #if FW_SINCE(0x0100060B)
 static void powerRequest08C5(void);
 #endif
+#if SOURCE_0102
+static void powerRequest08C6(void);
+#endif
 #if SOURCE_0103
 static void powerRequest08C6(void);
 static void powerRequest08C7(void);
@@ -288,6 +291,9 @@ static const struct PowerCommand powerCommands[] = {
 #endif
 #if FW_SINCE(0x0100060B)
 	{ 0x08c5, powerRequest08C5 },
+#endif
+#if SOURCE_0102
+	{ 0x08c6, powerRequest08C6 },
 #endif
 #if SOURCE_0103
 	{ 0x08c6, powerRequest08C6 },
@@ -677,7 +683,7 @@ unsigned char hostCommandPowerStatus(unsigned char *out, unsigned char *length)
 	*out++ = status.byte[2];
 	*out = status.byte[3];
 	*length = 4;
-#elif SOURCE_0103
+#elif SOURCE_0103 || SOURCE_0102
 	dis_dsp();
 	*out++ = powerStatus.byte[0];
 	*out++ = powerStatus.byte[1];
@@ -1390,7 +1396,11 @@ static void powerRequestCtrlUsbStatus(void)
 #if FW_SINCE(0x01000104)
 		cookieReadStatus2(status);
 		dis_dsp();
+#if SOURCE_0102
+		powerStatus.bits.usb = (status[1] >> 1) & 7;	/* 0x00801000: the slim's bits */
+#else
 		powerStatus.bits.usb = status[1] >> 2;
+#endif
 		ena_dsp();
 #else
 		reg = COOKIE_CTRL_REG(2);
@@ -1781,8 +1791,8 @@ static void powerRequestCtrlVoltage(void)
 #elif BOARD_DOL1001 && !BOARD_DOL1002
 		/* DOL-1001's take 0-0x3f */
 		if (powerRequestData[1] < 0 || powerRequestData[1] >= 0x40) {
-#elif SOURCE_0103
-		/* USS-1001's and DOL-1002's take 0x3c-0x7b */
+#elif SOURCE_0103 || SOURCE_0102
+		/* USS-1001's, DOL-1002's and 0x00801000's take 0x3c-0x7b */
 		if (powerRequestData[1] < 0x3c || powerRequestData[1] >= 0x7c) {
 #elif FW_SINCE(0x0100060B)
 		/* Sony's tests the level against a lowest level of 0 too */
@@ -1852,9 +1862,13 @@ static void powerRequestCtrlDeviceReset(void)
 				boardDummyPin = powerRequestData[0];
 			if (powerRequestData[1] & 0x10)
 				P13.1 = powerRequestData[0];
-#elif SOURCE_0103
+#elif SOURCE_0103 || SOURCE_0102
 			if (powerRequestData[1] & 0x02)
+#if SOURCE_0102
+				P6.3 = powerRequestData[0];	/* 0x00801000's: P6.3 */
+#else
 				P6.5 = powerRequestData[0];
+#endif
 			if (powerRequestData[1] & 0x04)
 				P4.2 = powerRequestData[0];
 			if (powerRequestData[1] & 0x08)
@@ -1926,9 +1940,9 @@ static void powerRequest0890(void)
 #endif
 		if (powerRequest.length == 1) {
 			if (powerRequestData[0] != 0)
-				P33 = 0;
+				BOARD_BBMC_PULSE = 0;
 			else
-				P33 = 1;
+				BOARD_BBMC_PULSE = 1;
 			result = 0;
 		} else
 			result = 0x3b;
@@ -2060,8 +2074,9 @@ static void powerRequestCtrlLED(void)
 }
 #endif
 
-#if SOURCE_0103 && !BOARD_DOL1001
-/* 0x0892 (sceSysconCtrlChargeAC): the slim has no AC charge control, and answers 0 */
+#if (SOURCE_0103 && !BOARD_DOL1001) || SOURCE_0102
+/* 0x0892 (sceSysconCtrlChargeAC): the slim (and 0x00801000) has no AC charge control, and
+   answers 0 */
 static void powerRequestCtrlChargeAC(void)
 {
 	unsigned char result = 0;
@@ -2210,7 +2225,7 @@ static void powerRequest0894(void)
 		elmoStatusMask.byte[7] &= ~powerRequestData[7];
 		elmoStatusMask.byte[9] &= ~powerRequestData[8];
 	}
-#if SOURCE_SLIM
+#if SOURCE_SLIM || SOURCE_0102	/* no mask register 0xa4 */
 	result = elmoWrite(elmoCommand, elmoGetMasks(0x0f, elmoCommand));
 #else
 	result = elmoWrite(elmoCommand, elmoGetMasks(0x1f, elmoCommand));
@@ -2496,8 +2511,19 @@ static void powerRequestCtrlChargingCurrent(void)
 	unsigned char current;
 
 	if (powerRequest.length == 1) {
+#if SOURCE_0102
+		/* 0x00801000's: an even setting from 2 to 0x1e, in bits 4-7 */
+		if ((powerRequestData[0] & 1) || powerRequestData[0] < 2 ||
+		    powerRequestData[0] >= 0x1f) {
+			result = 0x3c;
+		} else {
+			current = (powerRequestData[0] << 3) & 0xf0;
+			result = powerResult(cookieCtrlChargingCurrent(current));
+		}
+#else
 		current = powerRequestData[0] << 4;
 		result = powerResult(cookieCtrlChargingCurrent(current));
+#endif
 	} else
 		result = 0x3b;
 	powerRequestDone(result);
@@ -2518,6 +2544,14 @@ static void powerRequestCtrlSupplyCurrentAc(void)
 			result = 0x3b;
 	} else
 		result = 0x3e;
+	powerRequestDone(result);
+}
+#elif SOURCE_0102
+/* 0x00801000's: no AC supply, answered 0 */
+static void powerRequestCtrlSupplyCurrentAc(void)
+{
+	unsigned char result = 0;
+
 	powerRequestDone(result);
 }
 #else
@@ -2555,6 +2589,62 @@ static void powerRequestCtrlSupplyCurrentUsb(void)
 		result = 0x3e;
 	powerRequestDone(result);
 }
+#elif SOURCE_0102
+/* 0x00801000's: the slim's twelve steps (cookieSupplyCurrentUsbEncode's), 0x3c for others */
+static void powerRequestCtrlSupplyCurrentUsb(void)
+{
+	unsigned char result;
+	unsigned char current;
+
+	if (powerRequest.length == 1) {
+		result = 0;
+		switch (powerRequestData[0]) {
+		case 1:
+			current = 0x10;
+			break;
+		case 3:
+			current = 0x20;
+			break;
+		case 5:
+			current = 0x30;
+			break;
+		case 7:
+			current = 0x40;
+			break;
+		case 9:
+			current = 0x50;
+			break;
+		case 10:
+			current = 0x60;
+			break;
+		case 12:
+			current = 0x70;
+			break;
+		case 15:
+			current = 0x80;
+			break;
+		case 17:
+			current = 0x90;
+			break;
+		case 19:
+			current = 0xa0;
+			break;
+		case 21:
+			current = 0xb0;
+			break;
+		case 24:
+			current = 0xc0;
+			break;
+		default:
+			result = 0x3c;
+			break;
+		}
+		if (result == 0)
+			result = powerResult(cookieCtrlSupplyCurrentUsb(current));
+	} else
+		result = 0x3b;
+	powerRequestDone(result);
+}
 #else
 static void powerRequestCtrlSupplyCurrentUsb(void)
 {
@@ -2570,6 +2660,49 @@ static void powerRequestCtrlSupplyCurrentUsb(void)
 }
 #endif
 #endif
+#endif
+
+#if SOURCE_0102
+/* 0x08c6, 0x00801000's: status registers 1 and 2 as the power status has them (the slim's
+   cookieReadReg1, here in the request) */
+static void powerRequest08C6(void)
+{
+	unsigned char result;
+	unsigned char reg;
+	union CookieStatus1 status1;
+	union CookieStatus2 status2;
+	union PowerStatus status;
+
+	if (powerRequest.length == 0) {
+		reg = COOKIE_CTRL_REG(1);
+		result = cookieRead(&reg, status1.byte);
+		result = powerResult(result);
+		if (result == 0) {
+			reg = COOKIE_CTRL_REG(2);
+			result = cookieRead(&reg, status2.byte);
+			result = powerResult(result);
+			if (result == 0) {
+				memset(&status, 0, sizeof(status));
+				status.bits.charging = status1.bits.charging;
+				status.bits.battery = status1.bits.battery;
+				status.bits.ac = status1.bits.ac;
+				status.bits.status3 = status1.bits.status3;
+				status.bits.status2 = status1.bits.status2;
+				status.bits.status1 = status1.bits.status1;
+				status.bits.level = status1.bits.level;
+				status.bits.usb = status2.bits.usb;
+				status.bits.supply = status2.bits.supply;
+				status.bits.vbus1 = status.bits.vbus2 = status2.bits.vbus;
+				powerRequestAnswer[0] = status.byte[0];
+				powerRequestAnswer[1] = status.byte[1];
+				powerRequestAnswer[2] = status.byte[2];
+				powerRequestAnswer[3] = status.byte[3];
+			}
+		}
+	} else
+		result = 0x3b;
+	POWER_REQUEST_ANSWER(result, 4);
+}
 #endif
 
 #if SOURCE_0103

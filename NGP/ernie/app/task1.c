@@ -237,6 +237,10 @@ void systemInit(void)
 			scratchPadClear();
 			logEvent(6);
 		}
+#if SOURCE_0102
+	} else if (cause == 0x50) {	/* 0x00801000: as the slim's */
+		scratchPadClear();
+#endif
 	}
 #endif
 #endif

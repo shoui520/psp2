@@ -32,8 +32,8 @@ int hangDetected(void)
 {
 	return !P11.5 && !P4.6;
 }
-#elif BOARD_HANG_PINS && SOURCE_0103
-/* the slim's four pins: P7.4, P7.6, P7.0 and P7.3 all low */
+#elif BOARD_HANG_PINS && (SOURCE_0103 || SOURCE_0102)
+/* the slim's (and 0x00801000's) four pins: P7.4, P7.6, P7.0 and P7.3 all low */
 int hangDetected(void)
 {
 	return !P7.4 && !P7.6 && !P7.0 && !P7.3;

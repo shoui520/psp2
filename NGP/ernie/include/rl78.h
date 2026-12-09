@@ -62,7 +62,9 @@
  * Sony's R5F1ZCRK has TM00's interrupt at vector 0x20, where the R5F100SK's device file has
  * CSI01's: from there to IICA0 (0x2c) each interrupt is one vector up, and its request, mask and
  * priority bits one bit up (IF0H.6 to IF1L.4). Those bits are written at Sony's places.
+ * 0x00801000's 0x0102 runs on an R5F100, with the device file's slots.
  */
+#if ERNIE_FW >= 0x01030000	/* 0x00801000's 0x0102 runs on an R5F100: its own slots */
 #undef TMIF00
 #undef TMMK00
 #undef CSIIF01
@@ -77,6 +79,12 @@
 #define IICAMK		MK1L.4
 #define IICAPR0		SFR_BITS(0xfffea).b4
 #define IICAPR1		SFR_BITS(0xfffee).b4
+#else
+#define IICAIF		IICAIF0
+#define IICAMK		IICAMK0
+#define IICAPR0		IICAPR00
+#define IICAPR1		IICAPR10
+#endif
 
 /*
  * Sony's chip has a third serial array unit (SAU2), at 0xf0280 in the RL78's layout, which the

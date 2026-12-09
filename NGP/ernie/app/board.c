@@ -13,7 +13,7 @@
 extern unsigned char input1Bit5Active(void);
 #endif
 
-#if BOARD_DOL1001 && !defined(ERNIE_UPDATER)
+#if (BOARD_DOL1001 || SOURCE_0102) && !defined(ERNIE_UPDATER)
 unsigned char boardDummyPin;
 #endif
 
@@ -51,21 +51,21 @@ unsigned char boardSuspendSteps(void)
 #define boardMultiCnStop	boardMultiCnSwitchStop
 #endif
 
-#if BOARD_USS1001
+#if BOARD_USS1001 && !SOURCE_0102
 /* the slim's multi-connector is in multicn.c */
 #elif BOARD_MULTICN_BITS
 /* the switch off: both low */
 unsigned char boardMultiCnOutputOff(void)
 {
-	P13.0 = 0;
-	P2.2 = 0;
+	BOARD_MULTICN_DONGLE_PIN = 0;
+	BOARD_MULTICN_HOST_PIN = 0;
 	return 0;
 }
 
 /* P13.0 bit 0, P2.2 bit 1 */
 unsigned char boardGetMultiCnOutput(void)
 {
-	return (P13.0 ? 1 : 0) | (P2.2 ? 2 : 0);
+	return (BOARD_MULTICN_DONGLE_PIN ? 1 : 0) | (BOARD_MULTICN_HOST_PIN ? 2 : 0);
 }
 
 /* bit 0 to P13.0, bit 1 to P2.2; 1 for an output above 4 (above 3 in 0x00090206) */
@@ -77,28 +77,28 @@ unsigned char boardSetMultiCnOutput(unsigned char output)
 	if (output >= 4)
 #endif
 		return 1;
-	P13.0 = (output & 1) ? 1 : 0;
-	P2.2 = (output & 2) ? 1 : 0;
+	BOARD_MULTICN_DONGLE_PIN = (output & 1) ? 1 : 0;
+	BOARD_MULTICN_HOST_PIN = (output & 2) ? 1 : 0;
 	return 0;
 }
 
 unsigned char boardMultiCnStop(void)
 {
-	P13.0 = 0;
-	P2.2 = 0;
+	BOARD_MULTICN_DONGLE_PIN = 0;
+	BOARD_MULTICN_HOST_PIN = 0;
 	return 0;
 }
 #elif !FW_SINCE(0x00090502)
 /* 0x00090206: the switch is P13.0 alone, the dongle on (1) or off (0) */
 unsigned char boardMultiCnOutputOff(void)
 {
-	P13.0 = 0;
+	BOARD_MULTICN_DONGLE_PIN = 0;
 	return 0;
 }
 
 unsigned char boardGetMultiCnOutput(void)
 {
-	return P13.0 ? 1 : 0;
+	return BOARD_MULTICN_DONGLE_PIN ? 1 : 0;
 }
 
 /* 1 for an output above 1 */
@@ -106,13 +106,13 @@ unsigned char boardSetMultiCnOutput(unsigned char output)
 {
 	if (output >= 2)
 		return 1;
-	P13.0 = (output & 1) ? 1 : 0;
+	BOARD_MULTICN_DONGLE_PIN = (output & 1) ? 1 : 0;
 	return 0;
 }
 
 unsigned char boardMultiCnStop(void)
 {
-	P13.0 = 0;
+	BOARD_MULTICN_DONGLE_PIN = 0;
 	return 0;
 }
 #else
@@ -122,21 +122,21 @@ unsigned char boardMultiCnOutputOff(void)
 	unsigned char wait;
 
 #if BOARD_HOST_OUTPUT
-	P2.2 = 0;
+	BOARD_MULTICN_HOST_PIN = 0;
 #endif
 	wait = 2;
 	while (wait--)
 		;
-	P13.0 = 0;
+	BOARD_MULTICN_DONGLE_PIN = 0;
 	return 0;
 }
 
 unsigned char boardGetMultiCnOutput(void)
 {
-	if (P13.0)
+	if (BOARD_MULTICN_DONGLE_PIN)
 		return BOARD_MULTICN_DONGLE;
 #if BOARD_HOST_OUTPUT
-	if (P2.2)
+	if (BOARD_MULTICN_HOST_PIN)
 		return BOARD_MULTICN_HOST;
 #endif
 	return BOARD_MULTICN_OFF;
@@ -151,31 +151,31 @@ unsigned char boardSetMultiCnOutput(unsigned char output)
 		return 1;
 	switch (output) {
 	case BOARD_MULTICN_HOST:
-		P13.0 = 0;
+		BOARD_MULTICN_DONGLE_PIN = 0;
 		wait = 2;
 		while (wait--)
 			;
 #if BOARD_HOST_OUTPUT
-		P2.2 = 1;
+		BOARD_MULTICN_HOST_PIN = 1;
 #endif
 		break;
 	case BOARD_MULTICN_DONGLE:
-		P13.0 = 1;
+		BOARD_MULTICN_DONGLE_PIN = 1;
 		wait = 2;
 		while (wait--)
 			;
 #if BOARD_HOST_OUTPUT
-		P2.2 = 1;
+		BOARD_MULTICN_HOST_PIN = 1;
 #endif
 		break;
 	default:
 #if BOARD_HOST_OUTPUT
-		P2.2 = 0;
+		BOARD_MULTICN_HOST_PIN = 0;
 #endif
 		wait = 2;
 		while (wait--)
 			;
-		P13.0 = 0;
+		BOARD_MULTICN_DONGLE_PIN = 0;
 		break;
 	}
 	return 0;
@@ -186,12 +186,12 @@ unsigned char boardMultiCnStop(void)
 	unsigned char wait;
 
 #if BOARD_HOST_OUTPUT
-	P2.2 = 0;
+	BOARD_MULTICN_HOST_PIN = 0;
 #endif
 	wait = 2;
 	while (wait--)
 		;
-	P13.0 = 0;
+	BOARD_MULTICN_DONGLE_PIN = 0;
 	return 0;
 }
 
@@ -355,7 +355,7 @@ void boardPortInit102603(void)
 }
 
 #endif
-#if !BOARD_USS1001	/* the slim's is in uss1001.c */
+#if !BOARD_USS1001 && !SOURCE_0102	/* the slim's and 0x00801000's are in uss1001.c */
 /* the ports' levels and modes at the start (hdwinit) */
 #if BOARD_DOL1002
 /* DOL-1002's port modes */

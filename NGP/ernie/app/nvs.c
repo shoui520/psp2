@@ -168,13 +168,22 @@ struct NvsBlockInfo *nvsListPopFront(struct NvsList *list);
 #define NVS_FIRST_BLOCK		0x00
 #define NVS_BASE		0x3c000
 #define NVS_NO_BLOCK		0x80	/* a place without a block */
+#elif SOURCE_0102	/* 0x00801000's: as DOL-1001's, in the data flash at 0xf1000 */
+#define NVS_FIRST_BLOCK		0x00
+#define NVS_BASE		0xf1000
+#define NVS_NO_BLOCK		0x80
 #else
 #define NVS_FIRST_BLOCK		0xf0
 #define NVS_BASE		0
 #define NVS_NO_BLOCK		0x00
 #endif
 #define NVS_ADDRESS(block)	(((unsigned long)(block) << 10) + NVS_BASE)
+#if SOURCE_0102
+#define NVS_BLOCKS		8	/* the data flash's */
+#else
 #define NVS_BLOCKS		0x10
+#endif
+#define NVS_BLOCK_MASK		(NVS_BLOCKS - 1)	/* a block's place among them */
 #define NVS_DATA_BLOCKS		BOARD_NVS_DATA_BLOCKS
 #define NVS_SPARE_BLOCKS	(NVS_BLOCKS - 2 * NVS_DATA_BLOCKS)
 #define NVS_RECORD_SIZE		0x20
@@ -213,8 +222,23 @@ struct NvsHeader {
 #if BOARD_DOL1002
 /* DOL-1002 copies a header as one 32-bit value */
 #define NVS_HEADER_COPY(to, from)	(*(unsigned long *)&(to) = *(unsigned long *)&(from))
+#elif SOURCE_0102
+/* 0x00801000 reads it from the data flash as one 32-bit value (flash.c) */
+#define NVS_HEADER_COPY(to, from)	(*(unsigned long *)&(to) = flashReadLong(&(from).mark))
 #else
 #define NVS_HEADER_COPY(to, from)	((to) = (from))
+#endif
+/* a 32-bit value of the NVS's flash: 0x00801000 reads it through flash.c */
+#if SOURCE_0102
+#define NVS_FLASH_LONG(value)		flashReadLong((unsigned char *)&(value))
+#define NVS_MARK_STATUS(block)		flashReadLong((unsigned char *)&(block)->mark)	/* the status opens the mark */
+#define NVS_FLASH_WORD(value)		flashReadWord((unsigned char *)&(value))
+#define NVS_FLASH_COPY(to, from, size)	flashRead(to, (unsigned char *)(from), size)
+#else
+#define NVS_FLASH_LONG(value)		(value)
+#define NVS_MARK_STATUS(block)		((block)->mark.status)
+#define NVS_FLASH_WORD(value)		(value)
+#define NVS_FLASH_COPY(to, from, size)	memcpy(to, from, size)
 #endif
 
 /* a block's first 8 bytes: its status (0x55555500 the first data block, 0x55555555 the others,
@@ -269,7 +293,11 @@ extern void FSL_Close(void);
 extern unsigned char fslDataBuffer[];		/* the library's descriptor and write buffer */
 
 
-#if !BOARD_DOL1001	/* DOL-1001's are flash.h's */
+#if SOURCE_0102
+/* 0x00801000's: the RL78's data flash (flash.c's nvsErase), written by flashWrite in words */
+#include "flash.h"
+#define nvsFlashWrite(address, data, words, verify)	flashWrite(address, data, words, verify)
+#elif !BOARD_DOL1001	/* DOL-1001's are flash.h's */
 static unsigned char nvsErase(unsigned char block);
 #if FW_SINCE(0x01000306)
 static unsigned char nvsFlashWrite(unsigned char *address, void *data, unsigned char words,
@@ -375,7 +403,7 @@ unsigned char nvsWrite(unsigned int offset, unsigned int size, unsigned char *da
 			result = nvsMove();
 			if (result != 0)
 				break;
-		} while ((result = nvsClean(0x10)) == 0);
+		} while ((result = nvsClean(NVS_BLOCKS)) == 0);
 #endif
 	}
 #if BOARD_USS1001 && NVS_FLASH_CLOSE
@@ -385,7 +413,7 @@ unsigned char nvsWrite(unsigned int offset, unsigned int size, unsigned char *da
 }
 
 #if !BOARD_USS1001
-#if !BOARD_DOL1001	/* DOL-1001's erase and write are flash.c's */
+#if !BOARD_DOL1001 && !SOURCE_0102	/* DOL-1001's and 0x00801000's erase and write are flash.c's */
 /* erases a block of the NVS: tried 5 more times while the erase fails */
 #if FW_SINCE(0x01000306)
 static unsigned char nvsErase(unsigned char block)
@@ -579,10 +607,16 @@ unsigned char nvsInit(void)
 		result = nvsMount(1);
 		if (result != 0)
 			return result;
-#if FW_SINCE(0x00090804)
+#if SOURCE_0102
+		result = nvsMove();
+		if (result != 0)
+			return 8;
+#elif FW_SINCE(0x00090804)
 		if (nvsMove() != 0)
 			return 8;
-		result = nvsClean(0x10);
+#endif
+#if FW_SINCE(0x00090804)
+		result = nvsClean(NVS_BLOCKS);
 #endif
 	}
 	return result;
@@ -1102,7 +1136,7 @@ unsigned char nvsMove(void)
 		}
 		old = (struct NvsMark *)NVS_ADDRESS(nvsDataBlocks[i]);
 		nvsDataBlocks[i] = block;
-		nvsCopyBlocks[i] = ((block - (NVS_FIRST_BLOCK - NVS_DATA_BLOCKS)) & 0x0f) +
+		nvsCopyBlocks[i] = ((block - (NVS_FIRST_BLOCK - NVS_DATA_BLOCKS)) & NVS_BLOCK_MASK) +
 				   NVS_FIRST_BLOCK;
 		status = 0xaaaaaaaa;
 		result = nvsFlashWrite((unsigned char *)&old->extra, &status, 1, 0);
@@ -1120,7 +1154,7 @@ unsigned char nvsMove(void)
 	block = nvsCopyBlocks[NVS_DATA_BLOCKS - 1] - NVS_FIRST_BLOCK;
 	for (i = 0; i < NVS_SPARE_BLOCKS; i++) {
 		block++;
-		nvsSpareBlocks[i] = (block & 0x0f) + NVS_FIRST_BLOCK;
+		nvsSpareBlocks[i] = (block & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 	}
 	nvsState = NVS_STATE_MOVED;
 out:
@@ -1172,7 +1206,7 @@ unsigned char nvsClean(unsigned char count)
 		if (n < NVS_DATA_BLOCKS) {
 			block = nvsCopyBlocks[n];
 			mark = (struct NvsMark *)NVS_ADDRESS(block);
-			if (mark->extra == 0xffffffff && mark->status == 0xffffffff) {
+			if (NVS_FLASH_LONG(mark->extra) == 0xffffffff && NVS_FLASH_LONG(mark->status) == 0xffffffff) {
 				n++;
 				continue;
 			}
@@ -1183,8 +1217,8 @@ unsigned char nvsClean(unsigned char count)
 				continue;
 			}
 			mark = (struct NvsMark *)NVS_ADDRESS(block);
-			if (mark->extra == 0xffffffff &&
-			    (mark->status == 0xaaaaaaaa || mark->status == 0xaaaaaa00)) {
+			if (NVS_FLASH_LONG(mark->extra) == 0xffffffff &&
+			    (NVS_FLASH_LONG(mark->status) == 0xaaaaaaaa || NVS_FLASH_LONG(mark->status) == 0xaaaaaa00)) {
 				n++;
 				continue;
 			}
@@ -1340,10 +1374,10 @@ unsigned char nvsMount(unsigned char mode)
 	flags = 0;
 	count = 0;
 	for (i = 0; i < NVS_BLOCKS; i++) {
-		block = (i & 0x0f) + NVS_FIRST_BLOCK;
+		block = (i & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
-		if ((mark->status == 0x55555555 || mark->status == 0x55555500) &&
-		    mark->extra == 0xaaaaaaaa)
+		if ((NVS_FLASH_LONG(mark->status) == 0x55555555 || NVS_FLASH_LONG(mark->status) == 0x55555500) &&
+		    NVS_FLASH_LONG(mark->extra) == 0xaaaaaaaa)
 			count++;
 	}
 	if (count != 0) {
@@ -1355,51 +1389,51 @@ unsigned char nvsMount(unsigned char mode)
 	count = 0;
 	j = 0;
 	for (i = 0; i < NVS_BLOCKS && count == 0; i++, j++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
-		if (mark->status == 0x55555500) {
+		if (NVS_FLASH_LONG(mark->status) == 0x55555500) {
 			switch (mode) {
 			case 0:
-				if (mark->extra == 0xffffffff)
+				if (NVS_FLASH_LONG(mark->extra) == 0xffffffff)
 					nvsDataBlocks[count++] = block;
 				break;
 			case 1:
 			default:
-				if (mark->extra != 0 && mark->extra != 0xffffffff)
+				if (NVS_FLASH_LONG(mark->extra) != 0 && NVS_FLASH_LONG(mark->extra) != 0xffffffff)
 					nvsDataBlocks[count++] = block;
 				break;
 			}
 		}
 	}
 	for (i = 0; i < NVS_BLOCKS - 1; i++, j++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
-		if (mark->extra == 0)
+		if (NVS_FLASH_LONG(mark->extra) == 0)
 			continue;
 		if (count < NVS_DATA_BLOCKS) {
-			if (mark->status == 0x55555555) {
+			if (NVS_FLASH_LONG(mark->status) == 0x55555555) {
 				switch (mode) {
 				case 0:
-					if (mark->extra == 0xffffffff)
+					if (NVS_FLASH_LONG(mark->extra) == 0xffffffff)
 						nvsDataBlocks[count++] = block;
 					break;
 				case 1:
 				default:
-					if (mark->extra != 0)
+					if (NVS_FLASH_LONG(mark->extra) != 0)
 						nvsDataBlocks[count++] = block;
 					break;
 				}
 			}
 		} else if (count < 2 * NVS_DATA_BLOCKS) {
-			if (mark->status != 0xaaaaaaaa || (flags & 0x02) != 0) {
+			if (NVS_FLASH_LONG(mark->status) != 0xaaaaaaaa || (flags & 0x02) != 0) {
 				nvsCopyBlocks[count++ - NVS_DATA_BLOCKS] = block;
-				if (mark->status != 0xffffffff || mark->extra != 0xffffffff)
+				if (NVS_FLASH_LONG(mark->status) != 0xffffffff || NVS_FLASH_LONG(mark->extra) != 0xffffffff)
 					flags |= 0x04;
 			}
 		} else {
-			if (mark->status == 0xaaaaaaaa || (flags & 0x02) != 0) {
+			if (NVS_FLASH_LONG(mark->status) == 0xaaaaaaaa || (flags & 0x02) != 0) {
 				nvsSpareBlocks[count++ - 2 * NVS_DATA_BLOCKS] = block;
-				if (mark->extra != 0xffffffff)
+				if (NVS_FLASH_LONG(mark->extra) != 0xffffffff)
 					flags |= 0x08;
 			}
 		}
@@ -1411,7 +1445,7 @@ unsigned char nvsMount(unsigned char mode)
 	} else if ((flags & 0x04) != 0) {
 		block = nvsSpareBlocks[count - 1 - 2 * NVS_DATA_BLOCKS];
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
-		if (mark->extra != 0xaaaaaaaa)
+		if (NVS_FLASH_LONG(mark->extra) != 0xaaaaaaaa)
 			flags |= 0x40;
 	}
 	if (flags == 0) {
@@ -1452,7 +1486,7 @@ unsigned char nvsMount(unsigned char mode)
 	flags = 0;
 	count = 0;
 	for (i = 0; i < NVS_BLOCKS && count == 0; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		if (mark->status == 0x55555500) {
 			switch (mode) {
@@ -1472,7 +1506,7 @@ unsigned char nvsMount(unsigned char mode)
 		}
 	}
 	for (i = 0; i < NVS_BLOCKS && count < NVS_DATA_BLOCKS; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		if (mark->status == 0x55555555) {
 			switch (mode) {
@@ -1490,7 +1524,7 @@ unsigned char nvsMount(unsigned char mode)
 	if (count != NVS_DATA_BLOCKS)
 		flags |= 0x01;
 	for (i = 0, count = 0; i < NVS_BLOCKS - NVS_DATA_BLOCKS; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		if (mark->extra == 0)
 			continue;
@@ -1523,11 +1557,11 @@ unsigned char nvsMount(unsigned char mode)
 		return 0;
 	} else if ((flags & 0x08) != 0) {
 		nvsState = 0x82;
-		nvsClean(0x10);
+		nvsClean(NVS_BLOCKS);
 		return 0;
 	} else if ((flags & 0x06) == 0x06) {
 		nvsState = 0x81;
-		nvsClean(0x10);
+		nvsClean(NVS_BLOCKS);
 		return 0;
 	} else {
 		nvsState = 1;
@@ -1552,7 +1586,7 @@ unsigned char nvsMount(unsigned char mode)
 	flags = 0;
 	count = 0;
 	for (i = 0; i < NVS_BLOCKS && count == 0; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		if (mark->status == 0x55555500) {
 			switch (mode) {
@@ -1572,7 +1606,7 @@ unsigned char nvsMount(unsigned char mode)
 		}
 	}
 	for (i = 0; i < NVS_BLOCKS && count < NVS_DATA_BLOCKS; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		if (mark->status == 0x55555555) {
 			switch (mode) {
@@ -1590,14 +1624,14 @@ unsigned char nvsMount(unsigned char mode)
 	if (count != NVS_DATA_BLOCKS)
 		flags |= 0x01;
 	for (i = 0, count = 0; i < NVS_BLOCKS && count < NVS_DATA_BLOCKS; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		nvsCopyBlocks[count++] = block;
 		if (mark->status != 0xffffffff || mark->extra != 0xffffffff)
 			flags |= 0x02;
 	}
 	for (i = 0, count = 0; i < NVS_BLOCKS && count < NVS_SPARE_BLOCKS; j++, i++) {
-		block = (j & 0x0f) + NVS_FIRST_BLOCK;
+		block = (j & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		mark = (struct NvsMark *)NVS_ADDRESS(block);
 		nvsSpareBlocks[count++] = block;
 		if (mark->status != 0xaaaaaaaa || mark->extra != 0xffffffff)
@@ -1613,11 +1647,11 @@ unsigned char nvsMount(unsigned char mode)
 		return 0;
 	} else if ((flags & 0x08) != 0) {
 		nvsState = NVS_STATE_MOVED;
-		nvsClean(0x10);
+		nvsClean(NVS_BLOCKS);
 		return 0;
 	} else if ((flags & 0x06) == 0x06) {
 		nvsState = NVS_STATE_FULL;
-		nvsClean(0x10);
+		nvsClean(NVS_BLOCKS);
 		return 0;
 	} else {
 		nvsState = 1;
@@ -1644,7 +1678,12 @@ unsigned char nvsGetInfo(unsigned char *mark, unsigned char *missing, unsigned i
 	*moves = 0xffff - header.generation;
 	*missing = 0;
 	for (i = 0; i < NVS_SPARE_BLOCKS; i++) {
+#if SOURCE_0102
+		/* 0x00801000 counts the slots holding block 0, the slim's empty value (its own is 0x80) */
+		if (nvsSpareBlocks[i] == 0)
+#else
 		if (nvsSpareBlocks[i] == NVS_NO_BLOCK)
+#endif
 			(*missing)++;
 	}
 	return 0;
@@ -1793,10 +1832,10 @@ unsigned char nvsAssignBlocks(void)
 	memset(nvsCopyBlocks, NVS_NO_BLOCK, sizeof(nvsCopyBlocks));
 	memset(nvsSpareBlocks, NVS_NO_BLOCK, sizeof(nvsSpareBlocks));
 	for (i = 0, n = 0; i < NVS_BLOCKS - NVS_DATA_BLOCKS; i++) {
-		block = ((block - NVS_FIRST_BLOCK + 1) & 0x0f) + NVS_FIRST_BLOCK;
+		block = ((block - NVS_FIRST_BLOCK + 1) & NVS_BLOCK_MASK) + NVS_FIRST_BLOCK;
 		if (nvsBlockRole(block) != 0)
 			continue;
-		if (((struct NvsMark *)NVS_ADDRESS(block))->extra == 0)
+		if (NVS_FLASH_LONG(((struct NvsMark *)NVS_ADDRESS(block))->extra) == 0)
 			continue;
 		if (n < NVS_DATA_BLOCKS)
 			nvsCopyBlocks[n++] = block;
@@ -1867,13 +1906,13 @@ unsigned char nvsGetRecord(unsigned char *record, unsigned int index)
 		if (block == NVS_NO_BLOCK)
 			continue;
 		spare = (struct NvsSpareBlock *)NVS_ADDRESS(block);
-		if (spare->mark.status != 0xaaaaaaaa)
+		if (NVS_MARK_STATUS(spare) != 0xaaaaaaaa)
 			continue;
 		j = NVS_ENTRIES;
 		while (j-- != 0) {
 			entry = &spare->entries[j];
-			if (entry->status == 0xff00ffff && entry->index == index) {
-				memcpy(record, entry->data, NVS_RECORD_SIZE);
+			if (NVS_FLASH_LONG(entry->status) == 0xff00ffff && NVS_FLASH_WORD(entry->index) == index) {
+				NVS_FLASH_COPY(record, entry->data, NVS_RECORD_SIZE);
 				return 0;
 			}
 		}
@@ -1884,7 +1923,7 @@ unsigned char nvsGetRecord(unsigned char *record, unsigned int index)
 		return 2;
 	block = nvsDataBlocks[block];
 	flashBlock = (struct NvsBlock *)NVS_ADDRESS(block);
-	memcpy(record, flashBlock->records[j], NVS_RECORD_SIZE);
+	NVS_FLASH_COPY(record, flashBlock->records[j], NVS_RECORD_SIZE);
 	return 0;
 }
 
@@ -1917,13 +1956,13 @@ unsigned char nvsPutRecord(unsigned char *record, unsigned int index)
 		if (block == NVS_NO_BLOCK)
 			continue;
 		spare = (struct NvsSpareBlock *)NVS_ADDRESS(block);
-		if (spare->mark.status != 0xaaaaaaaa)
+		if (NVS_MARK_STATUS(spare) != 0xaaaaaaaa)
 			continue;
-		if (spare->mark.extra != 0xffffffff)
+		if (NVS_FLASH_LONG(spare->mark.extra) != 0xffffffff)
 			continue;
 		for (j = 0; j < NVS_ENTRIES; j++) {
 			entry = &spare->entries[j];
-			if (entry->status != 0xffffffff || entry->index != 0xffff)
+			if (NVS_FLASH_LONG(entry->status) != 0xffffffff || NVS_FLASH_WORD(entry->index) != 0xffff)
 				continue;
 			value = index;
 			result = nvsFlashWrite((unsigned char *)&entry->index, &value, 1, 0);

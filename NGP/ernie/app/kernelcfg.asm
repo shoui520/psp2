@@ -12,6 +12,11 @@
 
 @@KCFG	CSEG	BASE
 _kernelConfig:
+$_IF (ERNIE_HW==0x00801000)
+; 0x00801000: the slim's kernel build, two values of its own
+	DB	1BH, 01H, 06H, 00H, 03H, 54H, 01H, 01H	; nothing reads these
+	DW	2, 1, 0, 0
+$ELSE
 $_IF (ERNIE_HW>=0x00800000||ERNIE_HW==0x00723030)
 ; USS-1001 and DOL-1002: the slim's kernel build
 	DB	1BH, 01H, 06H, 00H, 03H, 54H, 02H, 01H	; nothing reads these
@@ -19,6 +24,7 @@ $_IF (ERNIE_HW>=0x00800000||ERNIE_HW==0x00723030)
 $ELSE
 	DB	17H, 01H, 10H, 12H, 02H, 54H, 30H, 04H	; nothing reads these
 	DW	0, 1, 0, 0
+$ENDIF
 $ENDIF
 ; the cyclic handler: its address, its CS (and TA_STA in the high byte), its period
 	DW	LOWW(_timerTick), HIGHW(_timerTick)
@@ -49,8 +55,8 @@ $ELSE
 	DW	LOWW(_task6), 8C02H
 $ENDIF
 	DW	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0	; their extended information
-$_IF (ERNIE_HW>=0x00800000)
-; USS-1001: the stacks below its DTC's vectors
+$_IF (ERNIE_HW>=0x00800000&&ERNIE_HW!=0x00801000)
+; USS-1001: the stacks below its DTC's vectors (0x00801000's are the fat models')
 $_IF (ERNIE_FW>=0x01050000)
 ; USS-1002: tasks 2 and 4 0x40 bytes more, task 5 0x80 less
 	DW	0B41CH, 0B5B8H, 0B714H, 0B830H, 0B98CH, 0BA28H	; their stacks' tops

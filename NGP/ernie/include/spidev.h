@@ -11,7 +11,7 @@
 #define SPIDEV_WRITE		0x85	/* the command that writes one */
 
 /* the device's power lines (in a file with #pragma sfr) */
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102	/* 0x00801000 has the slim's */
 #define SPIDEV_POWER		P1.5
 #define SPIDEV_POWER2		P9.7
 #else

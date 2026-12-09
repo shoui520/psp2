@@ -18,14 +18,14 @@
 
 #define UPDATER_BLOCK_SIZE	0x80	/* the decrypt works eight AES blocks at a time */
 #define UPDATER_SEGMENT_SIZE	0x400	/* a segment, a flash block: 1 KiB */
-#if SOURCE_0103 && !BOARD_DOL1001
-#define UPDATER_SEGMENTS	0x180	/* the segments of the slim's 384 KiB of flash */
+#if (SOURCE_0103 && !BOARD_DOL1001) || SOURCE_0102
+#define UPDATER_SEGMENTS	0x180	/* the segments of the slim's 384 KiB of flash (0x00801000's too) */
 #else
 #define UPDATER_SEGMENTS	0x100	/* the segments of the 256 KiB of flash (DOL-1001's too) */
 #endif
 
-/* a segment's number: a word on the slim, whose segments go past 0xff */
-#if SOURCE_0103
+/* a segment's number: a word on the slim and 0x00801000, whose segments go past 0xff */
+#if SOURCE_0103 || SOURCE_0102
 typedef unsigned int	UpdaterSegment;
 #else
 typedef unsigned char	UpdaterSegment;

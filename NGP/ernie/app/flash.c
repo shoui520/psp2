@@ -15,7 +15,7 @@
 #include "ernie.h"
 #include "flash.h"
 #include "config.h"
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 #include "pfdl.h"
 #include "fsl.h"
 #include "kernel.h"
@@ -28,7 +28,7 @@
 #define FLASH_BLOCK_SIZE	0x400
 #define FLASH_BASE		0x1000		/* the data flash's near address */
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 /* USS-1002's 0x01050031 opens the library once, at the first request, and the NVS closes it at
    the end of each of its operations (flashClose); 0x01050034 opens and closes it in each request
    again, as 0x0103 does */
@@ -57,6 +57,43 @@ void flashClose(void)
 }
 #endif
 
+#if SOURCE_0102
+/* erases a block of the NVS when its blank check fails, once (0x00801000's) */
+unsigned char nvsErase(unsigned char block)
+{
+	unsigned char result;
+	pfdl_request_t request;
+	pfdl_descriptor_t descriptor;
+
+	if (block >= FLASH_BLOCKS)
+		return 0x23;
+	descriptor.fx_MHz_u08 = 8;
+	descriptor.wide_voltage_mode_u08 = 1;
+	result = PFDL_Open(&descriptor);
+	if (result != PFDL_OK)
+		return result;
+	request.data_pu08 = 0;
+	request.command_enu = PFDL_CMD_BLANKCHECK_BYTES;
+	request.index_u16 = (unsigned int)block << 10;
+	request.bytecount_u16 = FLASH_BLOCK_SIZE;
+	result = PFDL_Execute(&request);
+	while (result == PFDL_BUSY) {
+		NOP();
+		result = PFDL_Handler();
+	}
+	if (result == PFDL_ERR_MARGIN) {
+		request.command_enu = PFDL_CMD_ERASE_BLOCK;
+		request.index_u16 = block;
+		result = PFDL_Execute(&request);
+		while (result == PFDL_BUSY) {
+			NOP();
+			result = PFDL_Handler();
+		}
+	}
+	PFDL_Close();
+	return result;
+}
+#else
 /* erases a block of the NVS when its blank check fails: tried 5 more times while the erase fails */
 unsigned char nvsErase(unsigned char block)
 {
@@ -111,12 +148,15 @@ unsigned char nvsErase(unsigned char block)
 #endif
 	return result;
 }
+#endif
 
+#if !SOURCE_0102	/* 0x00801000's NVS calls flashWrite itself */
 /* writes words of 4 bytes at an address of the NVS, verifying them if asked */
 unsigned char nvsFlashWrite(unsigned char *address, void *data, unsigned char words, char verify)
 {
 	return flashWrite(address, data, words << 2, verify);
 }
+#endif
 
 /* writes bytes at an address of the data flash, verifying them when verify is 1 */
 unsigned char flashWrite(unsigned char *address, void *data, unsigned char size, char verify)
@@ -138,7 +178,11 @@ unsigned char flashWrite(unsigned char *address, void *data, unsigned char size,
 		return result;
 	request.index_u16 = (unsigned int)address - FLASH_BASE;
 	request.data_pu08 = (unsigned char __near *)data;
+#if SOURCE_0102
+	request.bytecount_u16 = (unsigned char)(size << 2);	/* 0x00801000's: size in words of 4 bytes */
+#else
 	request.bytecount_u16 = size;
+#endif
 	request.command_enu = PFDL_CMD_WRITE_BYTES;
 	result = PFDL_Execute(&request);
 	while (result == PFDL_BUSY) {
@@ -419,7 +463,7 @@ unsigned char flashBootClusterSwap(void)
 }
 #endif	/* BOARD_DOL1001 */
 
-#if BOARD_USS1001
+#if BOARD_USS1001 || SOURCE_0102
 /* the self-programming library's settings: the wide voltage mode, 8 MHz, each command to its end */
 const fsl_descriptor_t fslDescriptor = { 1, 8, 1 };
 #ifdef ERNIE_UPDATER
@@ -446,7 +490,9 @@ unsigned char configFlashWrite(unsigned long address)
 	FSL_Open();
 	FSL_PrepareFunctions();
 	do {
+#if !SOURCE_0102	/* 0x00801000 leaves the watchdog alone */
 		WDTE = 0xac;
+#endif
 		DI();
 		result = FSL_BlankCheck((unsigned int)(address / FSL_BLOCK_SIZE));
 		EI();
@@ -483,9 +529,11 @@ unsigned char configFlashWrite(unsigned long address)
 unsigned char updaterFlashPrepare(void)
 {
 	unsigned char result;
+#if !SOURCE_0102
 	unsigned char tries;
 
 	tries = 3;
+#endif
 	_rcopy(1);
 	result = FSL_Init(&fslDescriptor);
 	if (result != FSL_OK)
@@ -493,10 +541,15 @@ unsigned char updaterFlashPrepare(void)
 	FSL_Open();
 	FSL_PrepareFunctions();
 	FSL_PrepareExtFunctions();
+#if SOURCE_0102
+	/* 0x00801000's: once */
+	result = FSL_SwapBootCluster();
+#else
 	WDTE = 0xac;
 	do
 		result = FSL_SwapBootCluster();
 	while (tries-- != 0 && result != FSL_OK);
+#endif
 	FSL_Close();
 	return result;
 }
@@ -506,9 +559,11 @@ unsigned char updaterFlashPrepare(void)
 unsigned char flashInvertBootFlag(void)
 {
 	unsigned char result;
+#if !SOURCE_0102
 	unsigned char tries;
 
 	tries = 3;
+#endif
 	result = FSL_Init(&fslDescriptor);
 	if (result != FSL_OK)
 		return result;
@@ -516,10 +571,15 @@ unsigned char flashInvertBootFlag(void)
 	FSL_PrepareFunctions();
 	FSL_PrepareExtFunctions();
 	DI();
+#if SOURCE_0102
+	/* 0x00801000's: once */
+	result = FSL_InvertBootFlag();
+#else
 	WDTE = 0xac;
 	do
 		result = FSL_InvertBootFlag();
 	while (tries-- != 0 && result != FSL_OK);
+#endif
 	EI();
 	FSL_Close();
 	return result;

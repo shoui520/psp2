@@ -67,9 +67,14 @@ void adcOpen(void)
 		ADUL = 0xff;
 		ADLL = 0x00;
 		ADCE = 1;
-#elif BOARD_USS1001	/* the RL78's converter: ANI0-ANI7 analog, 8-bit limits wide open */
+#elif BOARD_USS1001 || SOURCE_0102	/* the RL78's converter: ANI0-ANI7 analog, 8-bit limits
+					   wide open */
 		ADPC = 0x08;
+#if SOURCE_0102
+		ADM0 = 0x0e;	/* 0x00801000's conversion clock and time */
+#else
 		ADM0 = 0x16;
+#endif
 		ADM1 = 0x00;
 		ADM2 = 0x60;
 		ADUL = 0xff;
@@ -402,7 +407,7 @@ void adcInterrupt(void)
 	if (adcSkip != 0) {
 		adcSkip--;
 	} else {
-#if BOARD_USS1001
+#if ADC_SLIM_CHANNELS
 		adcResults[adcChannel - ADC_FIRST_CHANNEL] = ADCR;
 #else
 		adcResults[0x0f - adcChannel] = ADCR;

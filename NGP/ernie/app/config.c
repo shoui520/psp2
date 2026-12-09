@@ -74,7 +74,7 @@ struct ConfigRecord {
 	} body;
 };
 
-#if !BOARD_USS1001	/* the slim's flash library and its configFlashWrite: flash.c */
+#if !CHIP_RL78	/* the RL78's flash library and its configFlashWrite: flash.c */
 /* the flash library (the updater's, at 0xf2b2-0xf6f2) */
 extern void FSL_Open(void);
 extern unsigned char FSL_Init(unsigned char *descriptor);
@@ -633,7 +633,7 @@ static unsigned char configMerge(unsigned char from, unsigned char to)
 }
 #endif
 
-#if !BOARD_USS1001 && !BOARD_DOL1001	/* DOL-1001's: flash.c */
+#if !CHIP_RL78 && !BOARD_DOL1001	/* the RL78's and DOL-1001's: flash.c */
 /* erases the bank at address and writes the open copy there, three times at most */
 unsigned char configFlashWrite(unsigned long address)
 {

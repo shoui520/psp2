@@ -447,11 +447,11 @@ void touchStartFrame(void)
 	if (csi10GetState() == CSI10_OPEN) {
 #endif
 		if (touch.flags & TOUCH_PANEL1) {
-			P0.0 = 0;
+			TOUCH_SELECT1 = 0;
 			transfer.state = CSI10_COMMAND1;
 			touchCommand.address = touch.panel[1].objects.report | TOUCH_READ;
 		} else if (touch.flags & TOUCH_PANEL0) {
-			P0.1 = 0;
+			TOUCH_SELECT0 = 0;
 			transfer.state = CSI10_COMMAND0;
 			touchCommand.address = touch.panel[0].objects.report | TOUCH_READ;
 		}
@@ -585,11 +585,11 @@ void touchStartFrameNoLock(void)
 	if (csi10GetState() == CSI10_OPEN) {
 #endif
 		if (touch.flags & TOUCH_PANEL1) {
-			P0.0 = 0;
+			TOUCH_SELECT1 = 0;
 			transfer.state = CSI10_COMMAND1;
 			touchCommand.address = touch.panel[1].objects.report | TOUCH_READ;
 		} else if (touch.flags & TOUCH_PANEL0) {
-			P0.1 = 0;
+			TOUCH_SELECT0 = 0;
 			transfer.state = CSI10_COMMAND0;
 			touchCommand.address = touch.panel[0].objects.report | TOUCH_READ;
 		}
@@ -1366,7 +1366,7 @@ void touchDisable1(void)
 /* enables panel 0 when it is present (inputKeys.state's bit 0x0004) */
 void touchEnable0(void)
 {
-	if (P0.6 && !(inputKeys.state & 0x0004)) {
+	if (TOUCH_PRESENT0 && !(inputKeys.state & 0x0004)) {
 		inputKeys.state |= 0x0004;
 		touchSetFlags(TOUCH_PANEL0);
 	}
@@ -1382,7 +1382,7 @@ void touchDisable0(void)
 
 void touchEnable1(void)
 {
-	if (P0.5 && !(inputKeys.state & 0x0008)) {
+	if (TOUCH_PRESENT1 && !(inputKeys.state & 0x0008)) {
 		inputKeys.state |= 0x0008;
 		touchSetFlags(TOUCH_PANEL1);
 	}
@@ -1485,9 +1485,9 @@ unsigned char touchSpiWrite(unsigned int address, unsigned char *data, unsigned 
 	touchCommand.address = address * 2;
 	memcpy(touchCommand.data, data, length);
 	if (panel == 0)
-		P0.1 = 0;
+		TOUCH_SELECT0 = 0;
 	else if (panel == 1)
-		P0.0 = 0;
+		TOUCH_SELECT1 = 0;
 	else
 		return 1;
 	touchDelaySelect();
@@ -1503,9 +1503,9 @@ unsigned char touchSpiWrite(unsigned int address, unsigned char *data, unsigned 
 			for (i = 0; i < touchDelays.deselect; i++)
 				NOP();
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			return 0;
 		}
 	} while (retry-- != 0);
@@ -1597,9 +1597,9 @@ unsigned char touchSpiRead(unsigned int address, unsigned char *data, unsigned i
 
 	touchCommand.address = address * 2 | TOUCH_READ;
 	if (panel == 0)
-		P0.1 = 0;
+		TOUCH_SELECT0 = 0;
 	else if (panel == 1)
-		P0.0 = 0;
+		TOUCH_SELECT1 = 0;
 	else
 		return 1;
 	touchDelaySelect();
@@ -1615,9 +1615,9 @@ unsigned char touchSpiRead(unsigned int address, unsigned char *data, unsigned i
 			for (i = 0; i < touchDelays.deselect; i++)
 				NOP();
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			memcpy(data, touchReply.data, length);
 			return 0;
 		}
@@ -1818,9 +1818,9 @@ unsigned char touchWrite(unsigned int address, unsigned char *data, unsigned int
 	touchCommand.address = address * 2;
 	memcpy(touchCommand.data, data, length);
 	if (panel == 0)
-		P0.1 = 0;
+		TOUCH_SELECT0 = 0;
 	else if (panel == 1)
-		P0.0 = 0;
+		TOUCH_SELECT1 = 0;
 	else
 		return 1;
 #if FW_SINCE(0x00080307)	/* 0x00080003 and 0x00080302 have no select delay */
@@ -1838,9 +1838,9 @@ unsigned char touchWrite(unsigned int address, unsigned char *data, unsigned int
 	for (;;) {
 		if (csi10GetState() == CSI10_OPEN) {
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			return 0;
 		}
 		if (retry-- == 0)
@@ -1852,9 +1852,9 @@ unsigned char touchWrite(unsigned int address, unsigned char *data, unsigned int
 	do {
 		if (csi10GetState() == CSI10_DONE) {
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			csi10Release();
 			return 0;
 		}
@@ -1865,9 +1865,9 @@ unsigned char touchWrite(unsigned int address, unsigned char *data, unsigned int
 	for (;;) {
 		if (csi10GetState() == TOUCH_LINK_DONE) {
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 #if FW_SINCE(0x00080302)
 			csi10Release();
 #endif
@@ -1896,9 +1896,9 @@ unsigned char touchRead(unsigned int address, unsigned char *data, unsigned int 
 	}
 	touchCommand.address = address * 2 | TOUCH_READ;
 	if (panel == 0)
-		P0.1 = 0;
+		TOUCH_SELECT0 = 0;
 	else if (panel == 1)
-		P0.0 = 0;
+		TOUCH_SELECT1 = 0;
 	else
 		return 1;
 #if FW_SINCE(0x00080307)	/* 0x00080003 and 0x00080302 have no select delay */
@@ -1916,9 +1916,9 @@ unsigned char touchRead(unsigned int address, unsigned char *data, unsigned int 
 	for (;;) {
 		if (csi10GetState() == CSI10_OPEN) {
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			memcpy(data, touchReply.data, length);
 			return 0;
 		}
@@ -1931,9 +1931,9 @@ unsigned char touchRead(unsigned int address, unsigned char *data, unsigned int 
 	do {
 		if (csi10GetState() == CSI10_DONE) {
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			memcpy(data, touchReply.data, length);
 			csi10Release();
 			return 0;
@@ -1945,9 +1945,9 @@ unsigned char touchRead(unsigned int address, unsigned char *data, unsigned int 
 	for (;;) {
 		if (csi10GetState() == TOUCH_LINK_DONE) {
 			if (panel == 0)
-				P0.1 = 1;
+				TOUCH_SELECT0 = 1;
 			else if (panel == 1)
-				P0.0 = 1;
+				TOUCH_SELECT1 = 1;
 			memcpy(data, touchReply.data, length);
 #if FW_SINCE(0x00080302)
 			csi10Release();
@@ -2093,7 +2093,7 @@ void touchIdentify0(void)
 	int result;
 	unsigned char info[TOUCH_INFO_SIZE];
 
-	if (P0.6) {
+	if (TOUCH_PRESENT0) {
 		result = touchRead(0x0000, info, sizeof(info), 0);
 		if (result != 0)
 			memset(&touch.panel[0], 0xff, 4);
@@ -2111,7 +2111,7 @@ void touchIdentify1(void)
 	int result;
 	unsigned char info[TOUCH_INFO_SIZE];
 
-	if (P0.5) {
+	if (TOUCH_PRESENT1) {
 		result = touchRead(0x0000, info, sizeof(info), 1);
 		if (result != 0)
 			memset(&touch.panel[1], 0xff, 4);
@@ -2130,7 +2130,7 @@ void touchIdentify0(void)
 {
 	int result;
 
-	if (P0.6) {
+	if (TOUCH_PRESENT0) {
 		result = touchRead(0x0000, (unsigned char *)&touch.panel[0], 4, 0);
 		if (result != 0)
 			memset(&touch.panel[0], 0xff, 4);
@@ -2172,7 +2172,7 @@ void touchIdentify1(void)
 {
 	int result;
 
-	if (P0.5) {
+	if (TOUCH_PRESENT1) {
 		result = touchRead(0x0000, (unsigned char *)&touch.panel[1], 4, 1);
 		if (result != 0)
 			memset(&touch.panel[1], 0xff, 4);
@@ -4007,6 +4007,38 @@ unsigned char touchReadGripEdges1(unsigned char *data)
 		}
 	}
 #endif
+	return result;
+}
+#elif SOURCE_0102
+/* 0x00801000's: T20's bytes 1-4 before version 0x30, else the user data's bytes 20-23 (the
+   slim's choice without its family test), kept in the panel's gripEdges */
+unsigned char touchReadGripEdges0(unsigned char *data)
+{
+	unsigned char result;
+	unsigned int address;
+
+	if (touch.panel[0].version < 0x30)
+		address = touch.panel[0].objects.grip + 1;
+	else
+		address = touch.panel[0].objects.userData + 0x14;
+	result = touchRead(address, data, 4, 0);
+	if (result == 0)
+		memcpy(touch.panel[0].gripEdges, data, 4);
+	return result;
+}
+
+unsigned char touchReadGripEdges1(unsigned char *data)
+{
+	unsigned char result;
+	unsigned int address;
+
+	if (touch.panel[1].version < 0x30)
+		address = touch.panel[1].objects.grip + 1;
+	else
+		address = touch.panel[1].objects.userData + 0x14;
+	result = touchRead(address, data, 4, 1);
+	if (result == 0)
+		memcpy(touch.panel[1].gripEdges, data, 4);
 	return result;
 }
 #elif FW_SINCE(0x0100060B)
