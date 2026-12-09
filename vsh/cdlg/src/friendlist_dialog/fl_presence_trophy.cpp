@@ -10,15 +10,23 @@
 #include <job/job.h>
 #include <common/string_util.h>
 #include <rtc/rtc.h>
+#include <datetime/datetime.h>
+#include <versatileparam/idparam.h>
 #include <rtc.h>
 #include <framework.h>
 #include <common/main_thread_call_list.h>
 #include <kernel/processmgr.h>
 #include <dbutil/dcn_client.h>
 #include <nptrophy_net.h>
+#include <np/impsutility/np_imps_utility.h>
 #include "fl_common.h"
 
-paf::wstring shellTickText(const paf::rtc::Tick *tick, bool flag);
+paf::wstring shellFormatText(const wchar_t *format, const wchar_t *first,
+			     const wchar_t *second, const wchar_t *third,
+			     const wchar_t *fourth, const wchar_t *fifth,
+			     const wchar_t *sixth, const wchar_t *seventh,
+			     const wchar_t *eighth, const wchar_t *ninth,
+			     const wchar_t *tenth, const wchar_t *eleventh);
 
 namespace fl_dlg {
 
@@ -30,6 +38,75 @@ static bool s_friendsDbMounted = false;
 static bool s_isAccountSignedIn = false;
 static char s_friendsDbMountPoint[16];
 static SceInt32 s_friendsDbConnId = 0;
+static SceUInt32 s_impsState = 0;
+
+/* 0x8102a314 */
+static void PollImpsCallback(void *userdata)
+{
+	(void)userdata;
+	s_impsState = 6;
+	sceNpImpsUtilityCheckCallback();
+}
+
+/* 0x8102a328 */
+static SceInt32 InitImpsPresence(SceInt32 memoryType)
+{
+	if (s_impsState != 0)
+		return SCE_OK;
+	SceNpImpsUtilityInitParam param;
+	sce_paf_memset(&param, 0, sizeof(param));
+	param.alloc = sce_paf_malloc;
+	param.free = sce_paf_free;
+	param.memoryType = memoryType;
+	SceInt32 ret = sceNpImpsUtilityInit(&param);
+	if (ret == SCE_OK)
+		s_impsState = 1;
+	return ret;
+}
+
+/* 0x8102a396 */
+static SceInt32 TermImpsPresence()
+{
+	if (s_impsState == 0)
+		return SCE_OK;
+	SceInt32 ret = sceNpImpsUtilityTerm();
+	if (ret == SCE_OK)
+		s_impsState = 0;
+	return ret;
+}
+
+/* 0x8102a3c2 */
+static SceInt32 RegisterImpsObserver()
+{
+	SceInt32 ret = SCE_OK;
+	if (s_impsState < 3) {
+		NpImpsUtilityIpcCallbacks cbs;
+		sce_paf_memset(&cbs, 0, sizeof(cbs));
+		ret = sceNpImpsUtilityRegisterObserver(&cbs);
+		if (ret == SCE_OK)
+			s_impsState = 3;
+	}
+	if (ret >= 0 && s_impsState < 5) {
+		paf::common::MainThreadCallList::Register(PollImpsCallback, NULL);
+		s_impsState = 5;
+	}
+	return ret;
+}
+
+/* 0x8102a4b2 */
+static SceInt32 UnregisterImpsObserver()
+{
+	if (s_impsState <= 2)
+		return SCE_OK;
+	if (s_impsState > 4) {
+		paf::common::MainThreadCallList::Unregister(PollImpsCallback, NULL);
+		s_impsState = 4;
+	}
+	SceInt32 ret = sceNpImpsUtilityUnregisterObserver();
+	if (ret == SCE_OK)
+		s_impsState = 2;
+	return ret;
+}
 
 struct ClockJumpSlot {
 	ClockJumpCallback callback;
@@ -209,25 +286,63 @@ private:
 
 /* --- Formatting helpers (0x8102a8a4) --- */
 
-paf::wstring FormatFriendTimestamp(SceInt32 month, SceInt32 day,
-				   SceInt32 hour, SceInt32 minute)
+paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *nowTick,
+				   const paf::rtc::Tick *targetTick)
 {
-	if (month == 0 && day == 0) {
-		paf::rtc::Tick zeroTick = 0;
-		return shellTickText(&zeroTick, false);
-	}
-	wchar_t wbuf[64];
-	sce_paf_swprintf(wbuf, sizeof(wbuf) / sizeof(wbuf[0]), L"%d/%d %02d:%02d",
-			 static_cast<int>(month), static_cast<int>(day),
-			 static_cast<int>(hour), static_cast<int>(minute));
-	return paf::wstring(wbuf);
-}
+	if (plugin == NULL || nowTick == NULL || targetTick == NULL)
+		return paf::wstring(L"");
 
-paf::wstring FormatSignedCount(SceInt64 count)
-{
-	wchar_t wbuf[64];
-	sce_paf_swprintf(wbuf, sizeof(wbuf) / sizeof(wbuf[0]), L"%lld",
-			 static_cast<long long>(count));
+	paf::rtc::Tick now = *nowTick;
+	paf::rtc::Tick target = *targetTick;
+	if (now == 0 || target == 0 || static_cast<SceInt64>(now - target) < 0)
+		return paf::wstring(L"");
+
+	SceUInt64 elapsedMin = (now - target) / 1000ULL / 1000ULL / 60ULL;
+	wchar_t wbuf[32];
+	sce_paf_memset(wbuf, 0, sizeof(wbuf));
+
+	if (elapsedMin < 2) {
+		const wchar_t *msg = plugin->GetString(paf::IDParam(0x93D80BE7u));
+		return paf::wstring(msg != NULL ? msg : L"");
+	}
+	if (elapsedMin < 60) {
+		sce_paf_swprintf(wbuf, 32, L"%lld", static_cast<long long>(elapsedMin));
+		const wchar_t *fmt = plugin->GetString(paf::IDParam(0xA6D44F10u));
+		return shellFormatText(fmt, wbuf, NULL, NULL, NULL, NULL,
+				       NULL, NULL, NULL, NULL, NULL, NULL);
+	}
+
+	SceUInt64 elapsedHours = elapsedMin / 60ULL;
+	if (elapsedHours < 2) {
+		const wchar_t *msg = plugin->GetString(paf::IDParam(0x0989E4ABu));
+		return paf::wstring(msg != NULL ? msg : L"");
+	}
+	if (elapsedHours < 24) {
+		sce_paf_swprintf(wbuf, 32, L"%lld", static_cast<long long>(elapsedHours));
+		const wchar_t *fmt = plugin->GetString(paf::IDParam(0x3A2A7190u));
+		return shellFormatText(fmt, wbuf, NULL, NULL, NULL, NULL,
+				       NULL, NULL, NULL, NULL, NULL, NULL);
+	}
+
+	paf::rtc::DateTime nowDt;
+	paf::rtc::ConvertTickToDateTime(&now, &nowDt, NULL);
+	paf::rtc::Tick localTarget = 0;
+	if (paf::rtc::ConvertUtcToLocalTime(&target, &localTarget) != 0)
+		return paf::wstring(L"");
+
+	paf::rtc::DateTime targetDt;
+	paf::rtc::ConvertTickToDateTime(&localTarget, &targetDt, NULL);
+	if (nowDt.year == targetDt.year) {
+		sce_paf_swprintf(wbuf, 32, L"%d/%d %02d:%02d",
+				 static_cast<int>(targetDt.month),
+				 static_cast<int>(targetDt.day),
+				 static_cast<int>(targetDt.hour),
+				 static_cast<int>(targetDt.minute));
+	} else {
+		paf::datetime::DateTime dt =
+			paf::datetime::DateTime::ConvertRtcTickToDateTime(&localTarget);
+		dt.Format(wbuf, 32, L"%c", false);
+	}
 	return paf::wstring(wbuf);
 }
 
@@ -268,18 +383,24 @@ SceInt32 GetFriendsStorageDbConnId(SceInt32 *outConnId)
 SceInt32 InitFriendsSystem()
 {
 	paf::common::MainThreadCallList::Register(OnClockJumpCheck, NULL);
-	if (GetPresenceMgr() != NULL)
-		GetPresenceMgr()->Initialize();
-	return SCE_OK;
+	SceInt32 memoryType = (paf::Framework::Instance()->GetMode() == 5) ? 1 : 0;
+	SceInt32 ret = InitImpsPresence(memoryType);
+	if (ret >= 0) {
+		RegisterImpsObserver();
+		if (GetPresenceMgr() != NULL)
+			GetPresenceMgr()->Initialize();
+	}
+	return ret;
 }
 
 /* 0x8102adc4 */
 SceInt32 TermFriendsSystem()
 {
 	paf::common::MainThreadCallList::Unregister(OnClockJumpCheck, NULL);
+	UnregisterImpsObserver();
 	if (GetPresenceMgr() != NULL)
 		GetPresenceMgr()->Terminate();
-	return SCE_OK;
+	return TermImpsPresence();
 }
 
 /* 0x8102ade6 */
@@ -295,9 +416,9 @@ void ReplaceNewlinesWithSpaces(paf::wstring &text)
 /* 0x8102ae0c */
 paf::wstring FormatRfc3339LocalTime(paf::Plugin *plugin, const char *rfc3339)
 {
-	(void)plugin;
 	wchar_t emptyBuf[64];
-	sce_paf_memset(emptyBuf, 0, sizeof(emptyBuf));
+	emptyBuf[0] = L'\0';
+	sce_paf_memset(emptyBuf + 1, 0, sizeof(emptyBuf) - sizeof(wchar_t));
 	paf::rtc::Tick utcTick = 0;
 	paf::rtc::Tick localTick = 0;
 	paf::rtc::Tick currentTick = 0;
@@ -308,8 +429,7 @@ paf::wstring FormatRfc3339LocalTime(paf::Plugin *plugin, const char *rfc3339)
 		return paf::wstring(emptyBuf);
 	}
 	paf::rtc::GetCurrentLocalTick(&currentTick);
-	(void)currentTick;
-	return FormatFriendTimestamp(dt.month, dt.day, dt.hour, dt.minute);
+	return FormatFriendTimestamp(plugin, &currentTick, &localTick);
 }
 
 /* 0x8102aee6 */

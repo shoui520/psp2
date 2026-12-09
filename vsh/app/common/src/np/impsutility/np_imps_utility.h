@@ -84,6 +84,10 @@ int sceNpImpsUtilityAbortRequest(int reqId);
 int sceNpImpsUtilityDeleteRequest(int reqId);
 int sceNpImpsUtilityAddPlayerToBlockListAsync(int reqId, const SceNpId *npId,
 					      SceNpImpsUtilityOpCompleteCallback cb);
+#ifdef NP_IMPS_UTILITY_OBSERVER_API
+int sceNpImpsUtilityRegisterObserver(const NpImpsUtilityIpcCallbacks *callbacks);
+int sceNpImpsUtilityUnregisterObserver(void);
+#endif
 
 /* Internal callbacks (callbacks.cpp) */
 int npImpsUtilityRegisterCallbacks(IpmiWrapper::Client *client);
@@ -113,5 +117,9 @@ int npImpsUtilityIpcGetAddBlockResult(IPMI::Client *client, int asyncReqId, int 
 				      SceNpId *outNpId, int *outResult);
 int npImpsUtilityIpcGetRemoveBlockResult(IPMI::Client *client, int asyncReqId, int *outReqId,
 					 SceNpId *outNpId, int *outResult);
+#ifdef NP_IMPS_UTILITY_OBSERVER_API
+int npImpsUtilityIpcRegisterObserver(IPMI::Client *client, const unsigned char *flags);
+int npImpsUtilityIpcUnregisterObserver(IPMI::Client *client);
+#endif
 
 #endif /* VSH_APP_COMMON_NP_IMPS_UTILITY_H */

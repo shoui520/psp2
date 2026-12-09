@@ -142,3 +142,74 @@ int sceNpImpsUtilityDeleteRequest(int reqId)
 		return NP_IMPS_UTIL_ERR_INVALID_ARG;
 	return npImpsUtilityIpcDeleteRequest(g_npImpsUtilityState.wrapperClient->getClient(), &id);
 }
+
+#ifdef NP_IMPS_UTILITY_OBSERVER_API
+int sceNpImpsUtilityRegisterObserver(const NpImpsUtilityIpcCallbacks *callbacks)
+{
+	if (!g_npImpsUtilityState.initialized)
+		return NP_IMPS_UTIL_ERR_NOT_INIT;
+	if (callbacks == NULL)
+		return NP_IMPS_UTIL_ERR_INVALID_ARG;
+
+	g_npImpsUtilityState.eventCallbacks = *callbacks;
+
+	unsigned char flags[14];
+	for (int i = 0; i < 14; ++i)
+		flags[i] = 0;
+
+	if (g_npImpsUtilityState.eventCallbacks.serviceState != NULL)
+		flags[0] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.myOnlineStatus != NULL)
+		flags[1] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendList != NULL)
+		flags[2] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendOnlineStatus != NULL)
+		flags[3] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendGamePresence != NULL)
+		flags[4] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendPartyPresence != NULL)
+		flags[5] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.inGameDataMessage != NULL)
+		flags[6] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendGamePresenceDetail != NULL)
+		flags[7] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.blockList != NULL)
+		flags[8] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.myGamePresenceDetail != NULL)
+		flags[9] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendContext != NULL)
+		flags[10] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.platformFriendGamePresenceDetail != NULL)
+		flags[11] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.myPartyPresence != NULL)
+		flags[12] = 1;
+	if (g_npImpsUtilityState.eventCallbacks.friendRequest != NULL)
+		flags[13] = 1;
+
+	IpmiWrapper::Client *wrapper = g_npImpsUtilityState.wrapperClient;
+	NP_IMPS_UTIL_ASSERT(wrapper != NULL,
+			    "np_imps_utility_api.cpp", 386, "sceNpImpsUtilityRegisterObserver");
+
+	IPMI::Client *client = g_npImpsUtilityState.wrapperClient->getClient();
+	return npImpsUtilityIpcRegisterObserver(client, flags);
+}
+
+int sceNpImpsUtilityUnregisterObserver(void)
+{
+	if (!g_npImpsUtilityState.initialized)
+		return NP_IMPS_UTIL_ERR_NOT_INIT;
+
+	IpmiWrapper::Client *wrapper = g_npImpsUtilityState.wrapperClient;
+	NP_IMPS_UTIL_ASSERT(wrapper != NULL,
+			    "np_imps_utility_api.cpp", 404, "sceNpImpsUtilityUnregisterObserver");
+
+	IPMI::Client *client = g_npImpsUtilityState.wrapperClient->getClient();
+	int ret = npImpsUtilityIpcUnregisterObserver(client);
+	if (ret >= 0) {
+		sceClibMemset(&g_npImpsUtilityState.eventCallbacks, 0,
+			      sizeof(g_npImpsUtilityState.eventCallbacks));
+		return 0;
+	}
+	return ret;
+}
+#endif

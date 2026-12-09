@@ -13,7 +13,7 @@
 #include <rtc.h>
 #include <std/string>
 extern "C" {
-#include "../../../../paf/src/hash/sha1.h"
+#include <libsha1.h>
 }
 
 #include "calrev_common.h"
@@ -57,6 +57,60 @@ SceInt32 SceNpUtility_E64B4101(SceInt32 arg, void *outBuf);
 SceInt32 SceNpUtility_ED2B86ED(SceInt32 arg, void *outBuf);
 SceInt32 SceNpUtility_F4B21646(SceInt32 arg, void *outBuf);
 } /* extern "C" */
+
+/* Pure C FIPS 180-4 SHA-1 block compression core for libSceSha1 (0x810f87c8) */
+extern "C" uint32_t *Sha1Transform(uint32_t block[16], uint32_t state[5])
+{
+	uint32_t a = state[0];
+	uint32_t b = state[1];
+	uint32_t c = state[2];
+	uint32_t d = state[3];
+	uint32_t e = state[4];
+
+	for (int round = 0; round < 80; ++round) {
+		uint32_t word;
+		if (round < 16) {
+			word = block[round];
+		} else {
+			uint32_t mixed = block[(round - 3) & 15] ^
+					 block[(round - 8) & 15] ^
+					 block[(round - 14) & 15] ^
+					 block[(round - 16) & 15];
+			word = (mixed << 1) | (mixed >> 31);
+			block[round & 15] = word;
+		}
+
+		uint32_t mix;
+		uint32_t k;
+		if (round < 20) {
+			mix = (b & c) | ((~b) & d);
+			k = 0x5A827999u;
+		} else if (round < 40) {
+			mix = b ^ c ^ d;
+			k = 0x6ED9EBA1u;
+		} else if (round < 60) {
+			mix = (b & c) | (b & d) | (c & d);
+			k = 0x8F1BBCDCu;
+		} else {
+			mix = b ^ c ^ d;
+			k = 0xCA62C1D6u;
+		}
+
+		uint32_t next = ((a << 5) | (a >> 27)) + mix + e + k + word;
+		e = d;
+		d = c;
+		c = (b << 30) | (b >> 2);
+		b = a;
+		a = next;
+	}
+
+	state[0] += a;
+	state[1] += b;
+	state[2] += c;
+	state[3] += d;
+	state[4] += e;
+	return state + 5;
+}
 
 namespace calrev {
 
@@ -237,26 +291,27 @@ SceInt32 Base64Decode(const char *src, SceSize srcLen, paf::string &outBytes)
 	return SCE_OK;
 }
 
-/* SHA-1 digest hex formatter (0x810dcde0 / 0x810bfd98) */
+/* SHA-1 digest hex formatter (0x810dcde0..0x810dd0c4 / 0x810f87c8) */
 SceInt32 ComputeSha1Hex(const void *data, SceSize len, paf::string &outHex)
 {
 	if (data == NULL && len > 0)
 		return kErrSha1Invalid;
 
-	SHA1Context ctx;
-	sce_paf_memset(&ctx, 0, sizeof(ctx));
-	if (SHA1Reset(&ctx) != 0)
-		return kErrSha1Invalid;
-	if (len > 0 && SHA1Input(&ctx, static_cast<const uint8_t *>(data), len) != 0)
-		return kErrSha1Invalid;
-
-	uint8_t digest[SHA1HashSize];
+	SceUChar8 digest[SCE_SHA1_DIGEST_SIZE];
 	sce_paf_memset(digest, 0, sizeof(digest));
-	if (SHA1Result(&ctx, digest) != 0)
-		return kErrSha1Invalid;
+	if (len > 0) {
+		if (sceSha1Digest(data, static_cast<SceUInt32>(len), digest) != 0)
+			return kErrSha1Invalid;
+	} else {
+		SceSha1Context ctx;
+		if (sceSha1BlockInit(&ctx) != 0)
+			return kErrSha1Invalid;
+		if (sceSha1BlockResult(&ctx, digest) != 0)
+			return kErrSha1Invalid;
+	}
 
 	outHex.clear();
-	for (int i = 0; i < SHA1HashSize; ++i) {
+	for (int i = 0; i < SCE_SHA1_DIGEST_SIZE; ++i) {
 		char hbuf[4];
 		sce_paf_snprintf(hbuf, sizeof(hbuf), "%02x", (unsigned int)digest[i]);
 		outHex += hbuf;

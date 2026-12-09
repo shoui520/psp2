@@ -208,6 +208,40 @@ public:
 	}
 };
 
+/* NullVisualizerFactory for ScheduleListView (vtable 0x8112a840) */
+class ScheduleListVisualizerFactory : public filelist::NullVisualizerFactory {
+public:
+	explicit ScheduleListVisualizerFactory(Plugin *plugin)
+		: m_plugin(plugin)
+	{
+	}
+
+	virtual ~ScheduleListVisualizerFactory() {}
+
+	virtual intrusive_ptr<ui::filelist::Visualizer> CreateVisualizer(
+		ui::Widget *parent, int index)
+	{
+		(void)index;
+		return intrusive_ptr<ui::filelist::Visualizer>(
+			new ScheduleListVisualizer(parent, m_plugin));
+	}
+
+	virtual math::v4 GetItemSize()
+	{
+		return math::v4(960.0f, 88.0f, 0.0f, 0.0f);
+	}
+
+private:
+	Plugin *m_plugin;
+};
+
+static void OnCalendarPopupSelect(int index, const ShellPopupListItem *item, void *userContext)
+{
+	(void)index;
+	(void)item;
+	(void)userContext;
+}
+
 /* Async image fetcher for event banners (0x810199e6) */
 class GetContentImageJob : public job::JobItem {
 public:
@@ -479,12 +513,17 @@ public:
 		ui::Widget *schedList = m_scene->FindChild(IDParam("file_list_schedule_list"), 0);
 		(void)m_scene->FindChild(IDParam(kRcoSchedListPlane), 0);
 
-		/* Keep BasicSegmentSource & ScheduleListVisualizer wired */
+		/* Keep BasicSegmentSource, NullCellSource & ScheduleListVisualizer wired (0x81011ae0) */
 		filelist::BasicSegmentSource segSource;
+		common::SharedPtr<filelist::NullVisualizerFactory> factory(
+			new ScheduleListVisualizerFactory(m_plugin));
+		intrusive_ptr<ui::filelist::CellSource> cellSource(
+			new filelist::NullCellSource(factory, static_cast<int>(schedules.size())));
+		ui::filelist::SegmentListAccessor::OptionParam opt;
+		segSource.InsertSegment(0, cellSource, opt);
 		ScheduleListVisualizer vis(schedList != NULL ? schedList : listRoot, m_plugin);
 		for (size_t i = 0; i < schedules.size(); ++i)
 			vis.BindItemWidgets(schedList != NULL ? schedList : listRoot, schedules[i]);
-		(void)segSource;
 		return SCE_OK;
 	}
 };
@@ -569,12 +608,13 @@ SceInt32 UiShowReviewForSchedule(Plugin *plugin, const CalendarSchedule &schedul
 	if (s_activeDialogPage != NULL)
 		s_activeDialogPage->Open();
 
-	/* Wire ShellPopupListParam for calendar action menu */
+	/* Wire ShellPopupListParam for calendar action menu (0x81002d94) */
 	if (plugin != NULL) {
-		ShellPopupListParam popupParam(0, plugin);
-		popupParam.items.clear();
-		if (popupParam.items.size() > 0)
-			shellPopupListOpen(&popupParam, 0, 0);
+		ShellPopupListParam popupParam(3, plugin);
+		const wchar_t *label = plugin->GetString(IDParam(0x5A7E8A00u));
+		popupParam.texts.push_back(paf::wstring(label != NULL ? label : L""));
+		popupParam.SetSelectCallback(OnCalendarPopupSelect, NULL);
+		shellPopupListOpen(&popupParam, 0, 0);
 	}
 
 	if (outSelectedCalId != NULL && !calendars.empty())

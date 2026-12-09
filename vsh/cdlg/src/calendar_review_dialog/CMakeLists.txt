@@ -78,11 +78,11 @@ psp2_module(vs0_sys_external_libcdlg_calendar_review KIND user COMPILER snc SOUR
 	${CALREV_LIBICAL_DIR}/libical_time.c
 	${CALREV_LIBICAL_DIR}/libical_sce.cpp
 	${CALREV_LIBICAL_DIR}/libical_libc.c
-	../../../paf/src/hash/sha1.c
+	../../../../sys/sdk/target/src/sha1/libsha1.c
 	../../../app/shell/src/filelist/basic_segment_source.cpp
 	../../../app/shell/src/filelist/basic_visualizer.cpp
+	../../../app/shell/src/filelist/null_cell_source.cpp
 	../../../app/shell/popup_list.cpp
-	../friendlist2_dialog/src/popup_list_view.cpp
 	../msg_dialog/msg_dialog_util.cpp
 	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
 	../../../../sys/sdk/target/src/libsnc/i32ops.c
@@ -116,3 +116,14 @@ target_compile_definitions(vs0_sys_external_libcdlg_calendar_review PRIVATE
 	NDEBUG
 )
 target_link_options(vs0_sys_external_libcdlg_calendar_review PRIVATE -Wl,--gc-sections)
+
+set_source_files_properties(
+	../../../app/shell/popup_list.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES;POPUP_LIST_INLINE_COL_DTOR;PAF_HANDLER_NOINLINE_CB;PAF_IDPARAM_NOINLINE_DEFAULT"
+)
+set_source_files_properties(
+	../../../../sys/sdk/target/src/sha1/libsha1.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections"
+)

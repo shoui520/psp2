@@ -767,10 +767,6 @@ bool DBRowCacheIterator::IsChanged()
 	return changed;
 }
 
-bool DBRowCacheIterator::IsDraggable() { return false; }
-
-void DBRowCacheIterator::MoveItem(SceInt32 from, SceInt32 to) { (void)from; (void)to; }
-
 void DBRowCacheIterator::Refresh(filelist::DBSyncController *controller)
 {
 	(void)controller;

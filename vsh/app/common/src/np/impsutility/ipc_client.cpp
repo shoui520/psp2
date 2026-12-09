@@ -12,6 +12,10 @@
 #define NP_IMPS_IPC_ADD_BLOCK_ASYNC		0x90021	/* 589857 */
 #define NP_IMPS_IPC_GET_ADD_BLOCK_RES		0x90022	/* 589858 */
 #define NP_IMPS_IPC_GET_REMOVE_BLOCK_RES	0x90024	/* 589860 */
+#ifdef NP_IMPS_UTILITY_OBSERVER_API
+#define NP_IMPS_IPC_REGISTER_OBSERVER		0x9002E	/* 589870 */
+#define NP_IMPS_IPC_UNREGISTER_OBSERVER		0x9002F	/* 589871 */
+#endif
 
 int npImpsUtilityIpcCreateRequest(IPMI::Client *client, int *outReqId)
 {
@@ -164,3 +168,31 @@ int npImpsUtilityIpcGetRemoveBlockResult(IPMI::Client *client, int asyncReqId, i
 		ret = methodResult;
 	return ret;
 }
+
+#ifdef NP_IMPS_UTILITY_OBSERVER_API
+int npImpsUtilityIpcRegisterObserver(IPMI::Client *client, const unsigned char *flags)
+{
+	int methodResult = 0;
+	IPMI::DataInfo inData;
+	inData.pData = flags;
+	inData.dataSize = 14;
+
+	int ret = client->invokeSyncMethod(NP_IMPS_IPC_REGISTER_OBSERVER,
+					   &inData, 1, &methodResult, NULL, 0);
+	if (ret == 0)
+		ret = methodResult;
+	return ret;
+}
+
+int npImpsUtilityIpcUnregisterObserver(IPMI::Client *client)
+{
+	int methodResult = 0;
+
+	int ret = client->invokeSyncMethod(NP_IMPS_IPC_UNREGISTER_OBSERVER,
+					   (const IPMI::DataInfo *)NULL, 0,
+					   &methodResult, NULL, 0);
+	if (ret == 0)
+		ret = methodResult;
+	return ret;
+}
+#endif

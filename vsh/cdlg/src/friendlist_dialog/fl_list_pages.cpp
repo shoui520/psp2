@@ -18,6 +18,8 @@
 #include <appinfo_sclient_g.h>
 #include "fl_common.h"
 
+PAF_VECTOR_INLINE_DTOR(fl_dlg::HistoryLogRecord)
+
 extern "C" int sceAppMgrLaunchAppByName(SceUInt32 flags, const char *name, const char *param);
 
 namespace fl_dlg {
@@ -32,10 +34,10 @@ static const char kBlockedListPageName[]       = "blockedlist_name";
 static const char kFileListWidgetName[]        = "file_list";
 static const char kContactsTitleId[]           = "NPXS10018";
 
-class JobSetFriendPresence : public paf::job::JobItem {
+class JobSetFriendPresence : public paf::common::SlotJobItem {
 public:
 	JobSetFriendPresence(const SceNpId &npId, SceInt32 status)
-		: paf::job::JobItem("JobSetFriendPresence", NULL),
+		: paf::common::SlotJobItem("JobSetFriendPresence", NULL),
 		  m_npId(npId),
 		  m_status(status) {}
 
@@ -50,20 +52,15 @@ public:
 		return 0;
 	}
 
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
 private:
 	SceNpId m_npId;
 	SceInt32 m_status;
 };
 
-class JobGetFriendPrivacyLevel : public paf::job::JobItem {
+class JobGetFriendPrivacyLevel : public paf::common::SlotJobItem {
 public:
 	explicit JobGetFriendPrivacyLevel(const SceNpId &npId)
-		: paf::job::JobItem("JobGetFriendPrivacyLevel", NULL),
+		: paf::common::SlotJobItem("JobGetFriendPrivacyLevel", NULL),
 		  m_npId(npId),
 		  m_ctxId(-1),
 		  m_privacyLevel(0),
@@ -96,11 +93,6 @@ public:
 		paf::job::JobItem::Cancel();
 	}
 
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
 	SceInt32 GetLevel() const { return m_privacyLevel; }
 
 private:
@@ -110,10 +102,10 @@ private:
 	paf::thread::Mutex m_privacyLock;
 };
 
-class JobClearHistory : public paf::job::JobItem {
+class JobClearHistory : public paf::common::SlotJobItem {
 public:
 	JobClearHistory()
-		: paf::job::JobItem("JobClearHistory", NULL) {}
+		: paf::common::SlotJobItem("JobClearHistory", NULL) {}
 
 	virtual ~JobClearHistory() {}
 
@@ -123,17 +115,12 @@ public:
 			GetStorage()->ClearHistory();
 		return 0;
 	}
-
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
 };
 
-class JobCheckNewSubscribed : public paf::job::JobItem {
+class JobCheckNewSubscribed : public paf::common::SlotJobItem {
 public:
 	JobCheckNewSubscribed()
-		: paf::job::JobItem("JobCheckNewSubscribed", NULL),
+		: paf::common::SlotJobItem("JobCheckNewSubscribed", NULL),
 		  m_newCount(0) {}
 
 	virtual ~JobCheckNewSubscribed() {}
@@ -151,109 +138,8 @@ public:
 		return 0;
 	}
 
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
 private:
 	SceInt32 m_newCount;
-};
-
-class JobImageLoad : public paf::job::JobItem {
-public:
-	explicit JobImageLoad(const char *url)
-		: paf::job::JobItem("JobImageLoad", NULL),
-		  m_url(url != NULL ? url : "") {}
-
-	virtual ~JobImageLoad() {}
-
-	virtual int32_t Run()
-	{
-		if (FriendsImageCacheManager::GetInstance() == NULL || m_url.empty())
-			return 0;
-		paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
-		paf::cache::CacheImage::Option opt;
-		FriendsImageCacheManager::GetInstance()->CreateCache(
-			m_url, img, &opt);
-		return 0;
-	}
-
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
-private:
-	paf::string m_url;
-};
-
-class JobCacheImageLoad : public paf::job::JobItem {
-public:
-	explicit JobCacheImageLoad(const char *url)
-		: paf::job::JobItem("JobCacheImageLoad", NULL),
-		  m_url(url != NULL ? url : "") {}
-
-	virtual ~JobCacheImageLoad() {}
-
-	virtual int32_t Run()
-	{
-		if (FriendsImageCacheManager::GetInstance() == NULL || m_url.empty())
-			return 0;
-		paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
-		paf::cache::CacheImage::Option opt;
-		FriendsImageCacheManager::GetInstance()->CreateCache(
-			m_url, img, &opt);
-		return 0;
-	}
-
-	virtual void Cancel()
-	{
-		paf::job::JobItem::Cancel();
-		if (FriendsImageCacheManager::GetInstance() != NULL && !m_url.empty())
-			FriendsImageCacheManager::GetInstance()->CancelCache(m_url);
-	}
-
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
-private:
-	paf::string m_url;
-};
-
-class JobGetIconInfo : public paf::job::JobItem {
-public:
-	explicit JobGetIconInfo(const char *titleId)
-		: paf::job::JobItem("JobGetIconInfo", NULL),
-		  m_titleId(titleId != NULL ? titleId : kContactsTitleId) {}
-
-	virtual ~JobGetIconInfo() {}
-
-	virtual int32_t Run()
-	{
-		if (m_titleId.empty())
-			m_titleId = kContactsTitleId;
-
-		AppInfoSClientImplG appClient;
-		if (appClient.Open() == SCE_OK) {
-			LsdbAppInfoPtr appInfo;
-			appClient.GetAppInfo(&m_titleId, &appInfo);
-			LsdbIconPtr icon;
-			appClient.FindTitleIcon(&m_titleId, &icon, false);
-			appClient.Close();
-		}
-		return 0;
-	}
-
-	virtual void Finish(int32_t result)
-	{
-		(void)result;
-	}
-
-private:
-	paf::string m_titleId;
 };
 
 static const char *PageNameForTab(SceInt32 tabIndex)
@@ -596,7 +482,6 @@ FriendListViewController::FriendListViewController()
 
 FriendListViewController::~FriendListViewController()
 {
-	Terminate();
 }
 
 SceInt32 FriendListViewController::Initialize(paf::Plugin *plugin, paf::Plugin *contactsPlugin,
@@ -624,25 +509,6 @@ SceInt32 FriendListViewController::Initialize(paf::Plugin *plugin, paf::Plugin *
 			m_pages[i]->SetupList();
 	}
 	return SCE_OK;
-}
-
-void FriendListViewController::Terminate()
-{
-	if (!m_inited)
-		return;
-
-	for (SceInt32 i = 0; i < 5; ++i) {
-		if (m_pages[i] != NULL) {
-			m_pages[i]->OnClose();
-			delete m_pages[i];
-			m_pages[i] = NULL;
-		}
-	}
-
-	m_selectedIds.clear();
-	m_contactsPlugin = NULL;
-	m_plugin = NULL;
-	m_inited = false;
 }
 
 paf::string FriendListViewController::BuildExclusionFilter(
@@ -811,7 +677,8 @@ void FriendListViewController::RefreshActiveTab(SceInt32 tabIndex)
 
 	if (storage->QueryPlayers("tbl_game_psn_players", where.c_str(),
 				  orderClause.c_str(), players) == SCE_OK) {
-		paf::wstring ts = FormatFriendTimestamp(0, 0, 0, 0);
+		paf::rtc::Tick zeroTick = 0;
+		paf::wstring ts = FormatFriendTimestamp(m_plugin, &zeroTick, &zeroTick);
 		paf::wstring cnt = FormatSignedCount(static_cast<SceInt64>(players.size()));
 		(void)ts;
 		(void)cnt;
@@ -827,24 +694,38 @@ void FriendListViewController::RefreshActiveTab(SceInt32 tabIndex)
 					new JobGetFriendPrivacyLevel(players[i].npId);
 				storage->EnqueueStorageJob(privJob, true);
 
-				if (!players[i].avatarUrl.empty()) {
-					JobImageLoad *imgJob =
-						new JobImageLoad(players[i].avatarUrl.c_str());
-					storage->EnqueueStorageJob(imgJob, true);
-
-					JobCacheImageLoad *cacheJob =
-						new JobCacheImageLoad(players[i].avatarUrl.c_str());
-					storage->EnqueueStorageJob(cacheJob, true);
+				if (!players[i].avatarUrl.empty() &&
+				    FriendsImageCacheManager::GetInstance() != NULL) {
+					paf::intrusive_ptr<paf::cache::CacheImageInterface> img;
+					paf::cache::CacheImage::Option opt;
+					FriendsImageCacheManager::GetInstance()->CreateCache(
+						players[i].avatarUrl, img, &opt);
+					FriendsImageCacheManager::GetInstance()->CancelCache(
+						players[i].avatarUrl);
 				}
 
-				JobGetIconInfo *iconJob =
-					new JobGetIconInfo(players[i].currentGameTitleId.empty()
-							   ? kContactsTitleId
-							   : players[i].currentGameTitleId.c_str());
-				storage->EnqueueStorageJob(iconJob, true);
+				{
+					paf::string titleId(
+						players[i].currentGameTitleId.empty()
+						? kContactsTitleId
+						: players[i].currentGameTitleId.c_str());
+					AppInfoSClientImplG appClient;
+					if (appClient.Open() == SCE_OK) {
+						LsdbIconPtr icon;
+						appClient.FindTitleIcon(&titleId, &icon, false);
+						appClient.Close();
+					}
+				}
 			}
 		}
 	}
+}
+
+static void OnPopupListItemSelect(int32_t index, const PopupListItemData *item, void *userdata)
+{
+	(void)index;
+	(void)item;
+	(void)userdata;
 }
 
 SceInt32 FriendListViewController::OnItemSelected(const SceNpId &npId)
@@ -853,10 +734,8 @@ SceInt32 FriendListViewController::OnItemSelected(const SceNpId &npId)
 		return kErrListParam;
 
 	for (size_t i = 0; i < m_selectedIds.size(); ++i) {
-		if (sceNpCmpNpId(&m_selectedIds[i], &npId) == 0) {
-			m_selectedIds.erase(m_selectedIds.begin() + i);
+		if (sceNpCmpNpId(&m_selectedIds[i], &npId) == 0)
 			return SCE_OK;
-		}
 	}
 
 	if (m_selectedIds.size() >= 1) {
@@ -864,6 +743,7 @@ SceInt32 FriendListViewController::OnItemSelected(const SceNpId &npId)
 		(void)stack;
 		PopupListViewConfig popupCfg;
 		popupCfg.plugin = m_plugin;
+		PopupListViewSetSelectCallback(&popupCfg, OnPopupListItemSelect, NULL);
 		(void)PopupListViewOpen(popupCfg, 0, 0);
 		PopupListViewPopTo(0);
 		if (m_param.mode == SCE_NP_FRIENDLIST_DIALOG_MODE_INVALID)
@@ -888,6 +768,339 @@ void FriendListViewController::RequestCheckNewSubscribed()
 		return;
 	JobCheckNewSubscribed *job = new JobCheckNewSubscribed();
 	GetStorage()->EnqueueStorageJob(job, true);
+}
+
+/* --- ContactsListController & ContactsPageStack (Sony addresses 0x81004766..0x8100baca) --- */
+
+ContactsListController *ContactsListController::s_instance = NULL;
+ContactsPageStack *ContactsPageStack::s_instance = NULL;
+
+/* 0x81004766 */
+void ContactsListController::Create(paf::Plugin *plugin)
+{
+	if (s_instance == NULL) {
+		ContactsListController *inst = new ContactsListController();
+		if (inst != NULL) {
+			sce_paf_memset(inst, 0, sizeof(ContactsListController));
+			inst->m_plugin = plugin;
+			inst->m_infoDialogId = -1;
+		}
+		s_instance = inst;
+	}
+	ContactsPageManager::Create(plugin);
+	if (g_storage == NULL)
+		g_storage = new SceFriendStorage();
+	if (g_presenceMgr == NULL)
+		g_presenceMgr = new SceFriendPresenceMgr();
+	if (g_trophyMgr == NULL) {
+		g_trophyMgr = new SceFriendTrophyManager();
+		if (g_trophyMgr != NULL)
+			g_trophyMgr->Initialize();
+	}
+	if (g_viewCtrl == NULL)
+		g_viewCtrl = new FriendListViewController();
+}
+
+/* 0x8100479e */
+void ContactsListController::Destroy()
+{
+	if (g_viewCtrl != NULL) {
+		g_viewCtrl->Terminate();
+		delete g_viewCtrl;
+		g_viewCtrl = NULL;
+	}
+	if (g_trophyMgr != NULL) {
+		g_trophyMgr->Terminate();
+		delete g_trophyMgr;
+		g_trophyMgr = NULL;
+	}
+	if (g_presenceMgr != NULL) {
+		g_presenceMgr->Terminate();
+		delete g_presenceMgr;
+		g_presenceMgr = NULL;
+	}
+	if (g_storage != NULL) {
+		g_storage->Close();
+		delete g_storage;
+		g_storage = NULL;
+	}
+	ContactsPageManager::Destroy();
+	if (s_instance != NULL) {
+		delete s_instance;
+		s_instance = NULL;
+	}
+}
+
+/* 0x81008128 */
+void ContactsListController::OnResumeEvent()
+{
+	if (GetTrophyMgr() != NULL)
+		GetTrophyMgr()->RequestMeTrophyInfo();
+}
+
+/* 0x8100534c */
+SceInt32 ContactsListController::Open(ContactsListParam *param)
+{
+	if (param == NULL)
+		return kErrListParam;
+	if (SceFriendListData::GetInstance() != NULL && param->selectionResult != NULL)
+		SceFriendListData::GetInstance()->SetParam(param);
+	if (g_viewCtrl != NULL) {
+		paf::Plugin *selfPlugin = paf::Plugin::Find("friendlist_dialog_plugin");
+		SceNpFriendListDialogParam dlgParam;
+		sce_paf_memset(&dlgParam, 0, sizeof(dlgParam));
+		dlgParam.mode = (param->listType == 4)
+			? SCE_NP_FRIENDLIST_DIALOG_MODE_PLAYERHISTORY
+			: 1;
+		g_viewCtrl->Initialize(selfPlugin, m_plugin, &dlgParam);
+		g_viewCtrl->RefreshActiveTab(param->listType == 4 ? 3 : 0);
+		g_viewCtrl->RequestCheckNewSubscribed();
+	}
+	if (GetTrophyMgr() != NULL)
+		GetTrophyMgr()->RequestMeTrophyInfo();
+	if (ContactsPageManager::GetInstance() != NULL) {
+		paf::IDParam id(0x1698F452u);
+		paf::Plugin::PageOpenParam openParam;
+		ContactsPageManager::GetInstance()->OpenPage(id, openParam);
+		ContactsPageManager::GetInstance()->OpenPage(id);
+	}
+	return SCE_OK;
+}
+
+/* 0x81005cc2 */
+SceInt32 ContactsListController::Close(SceInt32 reason)
+{
+	(void)reason;
+	ContactsPageManager::CloseAllPages();
+	if (SceFriendFoFProfileManager::GetInstance() != NULL)
+		SceFriendFoFProfileManager::GetInstance()->StopTimer();
+	return SCE_OK;
+}
+
+/* 0x810060ba */
+SceInt32 ContactsListController::NotifyAction(const char *action)
+{
+	(void)action;
+	return SCE_OK;
+}
+
+/* 0x810061bc */
+void ContactsListController::GetCurrentParam(ContactsListParam *outParam)
+{
+	if (outParam != NULL) {
+		outParam->type = 0;
+		outParam->listType = 0;
+	}
+}
+
+/* 0x81006230 */
+void ContactsListController::UpdateState(SceInt32 state, void *data)
+{
+	(void)state;
+	(void)data;
+}
+
+/* 0x8100627a */
+void ContactsListController::OnItemTimerSelect(SceInt32 listIndex, SceInt32 flags,
+					       const SceNpId *npId)
+{
+	(void)listIndex;
+	(void)flags;
+	if (SceFriendListData::GetInstance() != NULL && npId != NULL) {
+		if (SceFriendListData::GetInstance()->GetEntryStatus(npId) == 1)
+			SceFriendListData::GetInstance()->DeselectEntry(npId);
+		else
+			SceFriendListData::GetInstance()->SelectEntry(npId);
+	}
+}
+
+/* 0x81006516 */
+void ContactsListController::OnTransitionCleanup(void *arg)
+{
+	(void)arg;
+}
+
+/* 0x8100b51a */
+void ContactsPageStack::SetDirtyFlag(SceInt32 flag)
+{
+	(void)flag;
+}
+
+/* 0x8100b9ae */
+const char *ContactsPageStack::GetTopPageName()
+{
+	return kFriendListPageName;
+}
+
+/* 0x8100baca */
+paf::ui::Widget *ContactsPageStack::GetTopPageWidget()
+{
+	return NULL;
+}
+
+/* 0x8100ba70 */
+paf::ui::Widget *ContactsPageStack::GetSubPageContainer(SceInt32 index)
+{
+	(void)index;
+	return NULL;
+}
+
+/* 0x8100ba80 */
+void ContactsPageStack::RunTransition(SceInt32 targetWidget, SceInt32 animType, SceInt32 animDir,
+				      SceInt32 animFlags, paf::ui::HandlerCB cb, void *userdata)
+{
+	(void)targetWidget;
+	(void)animType;
+	(void)animDir;
+	(void)animFlags;
+	if (cb != NULL)
+		cb(0, NULL, NULL, userdata);
+}
+
+/* Init event handlers registered on contacts_list_plugin (0x81006570..0x8100aaba) */
+
+/* 0x81006570 */
+void OnInitPage_1698F452(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)e;
+	(void)userdata;
+	if (SceFriendFoFProfileManager::GetInstance() != NULL) {
+		SceFriendFoFProfileManager::GetInstance()->StartTimer(self);
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		SceFriendFoFProfileManager::GetInstance()->EnqueueNpId(&npId);
+	}
+}
+
+/* 0x810066d4 */
+void OnInitPage_2A5D2E66(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+	if (ProfilePluginLauncher::GetInstance() != NULL) {
+		if (ProfilePluginLauncher::GetInstance()->CheckCanLaunchOrShowError() == SCE_OK) {
+			SceNpId npId;
+			sce_paf_memset(&npId, 0, sizeof(npId));
+			ProfilePluginLauncher::GetInstance()->ShowLocal(&npId);
+			if (g_viewCtrl != NULL)
+				g_viewCtrl->OnItemSelected(npId);
+		}
+	}
+}
+
+/* 0x810071aa */
+void OnInitPage_E8EBFCDA(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+	if (ProfilePluginLauncher::GetInstance() != NULL) {
+		ProfilePluginLauncher::GetInstance()->RequestFriend();
+		ProfilePluginLauncher::GetInstance()->RemoveFriend();
+	}
+}
+
+/* 0x81007a8e */
+void OnInitPage_6F340A98(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+	if (ProfilePluginLauncher::GetInstance() != NULL) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		ProfilePluginLauncher::GetInstance()->AcceptFriend(&npId);
+		ProfilePluginLauncher::GetInstance()->OpenMessage(&npId);
+	}
+}
+
+/* 0x8100822a */
+void OnInitPage_44A409E5(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+	if (ProfilePluginLauncher::GetInstance() != NULL) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		ProfilePluginLauncher::GetInstance()->ShowMe(&npId);
+		ProfilePluginLauncher::GetInstance()->ShowWithTransition(0, 0, 0, 0, &npId, 7);
+	}
+}
+
+/* 0x81008c82 */
+void OnInitPage_5EA7AF6C(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)e;
+	(void)userdata;
+	if (ProfilePluginLauncher::GetInstance() != NULL) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		ProfilePluginLauncher::GetInstance()->ScheduleSelectTimer(self, 1, &npId, 0.0f);
+	}
+}
+
+/* 0x81009344 */
+void OnInitPage_1C6A89C2(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+	if (SceFriendListData::GetInstance() != NULL) {
+		SceInt32 listType = 0;
+		SceInt32 mode = 0;
+		SceFriendListData::GetInstance()->GetListType(&listType);
+		SceFriendListData::GetInstance()->GetMode(&mode);
+		(void)SceFriendListData::GetInstance()->GetSelectedCount();
+		(void)SceFriendListData::GetInstance()->GetDeltaSelectedCount();
+		(void)SceFriendListData::GetInstance()->GetMaxSelection();
+	}
+}
+
+/* 0x81009aca */
+void OnInitPage_0BCF3740(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+	if (SceFriendListData::GetInstance() != NULL)
+		SceFriendListData::GetInstance()->InvokeCallback(0);
+}
+
+/* 0x8100a058 */
+void OnInitPage_0A77C9CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+}
+
+/* 0x8100a558 */
+void OnInitPage_7DE3984D(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
+}
+
+/* 0x8100aaba */
+void OnInitPage_911642AE(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userdata;
 }
 
 } /* namespace fl_dlg */

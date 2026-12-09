@@ -1054,4 +1054,34 @@ SceInt32 SceFriendStorage::EnqueueDeletePresence(const char *onlineId)
 	return EnqueueStorageJob(new SceFriendStorageDeletePresenceJob(this, onlineId), true);
 }
 
+/* 0x8102e1fc */
+SceInt32 SceFriendStorage::UpdateFoFProfiles(const FriendProfileDbRecord *records, SceUInt32 count,
+					     SceInt32 mode)
+{
+	(void)mode;
+	if (records == NULL || count == 0)
+		return SCE_OK;
+	for (SceUInt32 i = 0; i < count; ++i) {
+		FriendRecord rec;
+		rec.npId = records[i].npId;
+		rec.onlineId = records[i].npId.handle.data;
+		rec.avatarUrl = records[i].avatarUrl;
+		rec.panelUrl = records[i].panelUrl;
+		rec.plusFlag = records[i].isPlus ? 1 : 0;
+		rec.panelColor = static_cast<SceUInt32>(records[i].panelColor);
+		UpsertPlayer(rec);
+	}
+	return SCE_OK;
+}
+
+/* 0x8102dfec */
+SceInt32 SceFriendStorage::MarkFoFProfilesFailed(const FriendProfileDbRecord *records,
+						 SceUInt32 count, SceInt32 mode)
+{
+	(void)records;
+	(void)count;
+	(void)mode;
+	return SCE_OK;
+}
+
 } /* namespace fl_dlg */

@@ -20,6 +20,7 @@
 #include <np_friendlist_dialog.h>
 #include <plugin.h>
 #include <std/string>
+#include <std/stdio.h>
 #include <std/string.h>
 #include <std/vector>
 #include <std/list>
@@ -39,6 +40,7 @@
 #include <widget/w_button.h>
 #include <widget/w_list_view.h>
 #include <widget/w_file_list.h>
+#include <inputdevice/inputdevice.h>
 #include <common_gui_dialog/common_gui_dialog.h>
 #include <dbutil/connection.h>
 #include <dbutil/statement.h>
@@ -68,6 +70,9 @@ int SceNpFriendPrivacyLevel_0FCF5624(int ctxId, int *levelOut);
 int SceNpFriendPrivacyLevel_4FCC8C4F(void);
 int SceNpManager_B24FC028(int *value);
 int SceNpManager_A775A452(void);
+int SceNpManager_8D7981D4(void);
+int SceNpManager_82DA7CFD(int ctxId, SceNpId *npId);
+int SceNpManager_80036A44(int ctxId);
 }
 
 void shellRegMgrLogError(int errorCode, int showErrorDialog);
@@ -183,7 +188,49 @@ struct HistoryLogRecord {
 	}
 };
 
-/* --- contacts_list_plugin interface (0x81000a96 / 0x8100244e..0x8100262e) --- */
+/* --- Selection result & transition structs (0x81002692..0x810042da) --- */
+struct SelectionEntry {
+	SceInt32 status;
+	SceNpId npId;
+};
+typedef char SelectionEntrySize[sizeof(SelectionEntry) == 40 ? 1 : -1];
+
+struct SelectionResult {
+	SelectionResult()
+		: type(0), maxNum(0), count(0), entries(NULL) {}
+
+	SceInt32 type;
+	SceInt32 maxNum;
+	SceUInt32 count;
+	SelectionEntry *entries;
+};
+typedef char SelectionResultSize[sizeof(SelectionResult) == 16 ? 1 : -1];
+
+struct ProfileTransitionParam {
+	virtual ~ProfileTransitionParam() {}
+
+	SceNpId npId;
+	char pluginName[24];
+	char actionName[16];
+	char reserved[32];
+	SceInt32 optionFlags;
+	SceInt32 transitionMode;
+};
+typedef char ProfileTransitionParamSize[sizeof(ProfileTransitionParam) == 120 ? 1 : -1];
+
+struct FriendProfileDbRecord {
+	SceNpId npId;
+	paf::string avatarUrl;
+	paf::string panelUrl;
+	bool isPlus;
+	SceUInt64 panelColor;
+};
+typedef char FriendProfileDbRecordSize[sizeof(FriendProfileDbRecord) == 72 ? 1 : -1];
+
+/* --- contacts_list_plugin interface (0x81000a96 / 0x8100244e..0x81002876) --- */
+typedef void (*ContactsListResultCb)(SceInt32 result, SceInt32 status,
+				     const SelectionResult *selResult, void *userdata);
+
 struct ContactsListParam {
 	ContactsListParam()
 		: reserved(0), type(0), mode(0)
@@ -192,9 +239,9 @@ struct ContactsListParam {
 		listType = 0;
 		selected = NULL;
 		reservedA = 0;
-		reservedB = 0;
+		userdata = NULL;
 		bgPlane = NULL;
-		reservedC = 0;
+		selectionResult = NULL;
 	}
 
 	SceInt64 reserved;
@@ -205,14 +252,19 @@ struct ContactsListParam {
 	SceInt32 listType;
 	void (*selected)(SceInt32 result, SceInt32 status, const SceNpId *npId);
 	SceInt32 reservedA;
-	SceInt32 reservedB;
+	void *userdata;
 	paf::ui::Widget *bgPlane;
-	SceInt32 reservedC;
+	SelectionResult *selectionResult;
 };
 typedef char ContactsListParamSize[sizeof(ContactsListParam) == 88 ? 1 : -1];
 
 struct ContactsListInterface {
-	void (*open)(ContactsListParam *param);
+	SceInt32 (*open)(ContactsListParam *param);
+	SceInt32 (*onEvent)(SceInt32 event);
+	SceInt32 (*close)(void);
+	SceInt32 (*openFromTransition)(const ProfileTransitionParam *param);
+	void (*updateState)(SceInt32 state, void *data);
+	SceInt32 (*notifyAction)(const char *action);
 };
 
 /* --- Image cache manager (fl_image_cache.cpp, 0x81000dd0..0x8100244e) --- */
@@ -251,50 +303,204 @@ public:
 };
 typedef char FriendsImageCacheManagerSize[sizeof(FriendsImageCacheManager) == 20 ? 1 : -1];
 
-/* --- FoF profile & contacts_profile_plugin bridge (fl_profile_mgr.cpp) --- */
-class ProfilePluginLauncher {
-public:
-	ProfilePluginLauncher();
-	~ProfilePluginLauncher();
+/* --- SceFriendFoFProfileManager, SceFriendListData, FriendListJobQueue,
+ *     ProfilePluginLauncher & ContactsPageManager (fl_profile_mgr.cpp) --- */
+struct FriendListDataEntry {
+	FriendListDataEntry();
+	~FriendListDataEntry();
+	void SetNpId(const SceNpId *npId);
 
-	SceInt32 LaunchAction(const char *action, const SceNpId *targetNpId);
-	SceInt32 ShowLocal(const SceNpId *npId);
-	SceInt32 RequestFriend(const SceNpId *npId);
-	SceInt32 AcceptFriend(const SceNpId *npId);
-	SceInt32 ShowMe(const SceNpId *npId);
-	SceInt32 OpenMessage(const SceNpId *npId);
-	SceInt32 RemoveFriend(const SceNpId *npId);
-
-private:
-	paf::string m_lastPlugin;
-	paf::string m_lastAction;
+	SceInt32 index;
+	SceInt32 status;
+	SceNpId npId;
 };
+typedef char FriendListDataEntrySize[sizeof(FriendListDataEntry) == 44 ? 1 : -1];
 
 class SceFriendFoFProfileManager {
 public:
-	SceFriendFoFProfileManager();
-	~SceFriendFoFProfileManager();
+	static SceInt32 Initialize();
+	static SceInt32 Terminate();
+	static SceFriendFoFProfileManager *GetInstance() { return s_instance; }
 
-	SceInt32 Initialize(const char *titleId);
-	void Terminate();
-	SceInt32 EnqueueProfileFetch(const SceNpId &npId);
-	SceInt32 SetMode(const char *execMode, bool execAuto);
-	SceInt32 GetActiveListTarget(SceInt32 tabIndex, paf::string &outTableName,
-				     paf::string &outListName);
-	const char *GetManagerName() const { return m_managerName.c_str(); }
-	ProfilePluginLauncher &GetLauncher() { return m_launcher; }
+	void StartTimer(paf::ui::Handler *handler);
+	void StopTimer();
+	void EnqueueNpId(const SceNpId *npId);
 
-private:
-	paf::thread::Mutex m_dataLock;
-	paf::job::JobQueue *m_profileQueue;
-	paf::job::JobQueue *m_listQueue;
-	paf::string m_managerName;
-	paf::string m_titleId;
-	paf::string m_execMode;
-	bool m_execAuto;
-	bool m_inited;
-	ProfilePluginLauncher m_launcher;
+	static void OnTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+
+	static SceFriendFoFProfileManager *s_instance;
+
+	SceInt32 m_titleCtxId;
+	paf::ui::Handler *m_timerHost;
+	paf::job::JobQueue *m_queue;
+	paf::vector<SceNpId> m_pendingNpIds;
 };
+typedef char SceFriendFoFProfileManagerSize[sizeof(SceFriendFoFProfileManager) == 28 ? 1 : -1];
+
+class SceFriendListData {
+public:
+	SceFriendListData();
+	~SceFriendListData();
+
+	static SceInt32 Create();
+	static void Destroy();
+	static SceFriendListData *GetInstance();
+
+	void AddEntry(const SceNpId *npId, SceInt32 status);
+	FriendListDataEntry *FindEntry(const SceNpId *npId);
+	SceInt32 GetSelectedCount();
+	SelectionResult *BuildResult();
+	SceInt32 GetDeltaSelectedCount();
+	SceInt32 GetListType(SceInt32 *outType);
+	SceInt32 GetMode(SceInt32 *outMode);
+	SceInt32 GetMaxSelection();
+	void ClearEntries();
+	void Reset();
+	SceInt32 SetParam(const ContactsListParam *param);
+	void InvokeCallback(SceInt32 status);
+	SceInt32 GetEntryStatus(const SceNpId *npId);
+	void SelectEntry(const SceNpId *npId);
+	void DeselectEntry(const SceNpId *npId);
+
+	static SceFriendListData *s_instance;
+
+	ContactsListParam *m_param;
+	SelectionResult *m_result;
+	SceInt32 m_stateFlags;
+	SceInt32 m_resultCode;
+	paf::thread::Mutex m_mutex;
+	paf::vector<FriendListDataEntry *> m_entries;
+	paf::string m_exclusionCsv;
+};
+typedef char SceFriendListDataSize[sizeof(SceFriendListData) == 80 ? 1 : -1];
+
+class FriendListJobQueue {
+public:
+	static SceInt32 Create();
+	static SceInt32 Destroy();
+	static FriendListJobQueue *GetInstance() { return s_instance; }
+
+	static FriendListJobQueue *s_instance;
+
+	paf::job::JobQueue *m_queue;
+};
+typedef char FriendListJobQueueSize[sizeof(FriendListJobQueue) == 4 ? 1 : -1];
+
+class ProfilePluginLauncher {
+public:
+	static void Create(paf::Plugin *plugin);
+	static void Destroy();
+	static ProfilePluginLauncher *GetInstance() { return s_instance; }
+
+	SceInt32 PushReturnTarget();
+	SceInt32 DispatchProfileRequest(const ProfileTransitionParam *param);
+	SceInt32 CheckCanLaunchOrShowError();
+	SceInt32 ShowLocal(const SceNpId *npId);
+	SceInt32 RequestFriend();
+	SceInt32 AcceptFriend(const SceNpId *npId);
+	SceInt32 ShowMe(const SceNpId *npId);
+	SceInt32 OpenMessage(const SceNpId *npId);
+	SceInt32 RemoveFriend();
+	SceInt32 ShowWithTransition(SceInt32 targetWidget, SceInt32 animType, SceInt32 animDir,
+				    SceInt32 animFlags, const SceNpId *npId, SceInt32 listKind);
+	SceInt32 ScheduleSelectTimer(paf::ui::Handler *handler, SceInt16 timerId,
+				     const SceNpId *npId, float delay);
+
+	static void OnInfoDialogClosed(SceInt32 value, SceInt32 button, void *arg);
+	static void OnTransitionDone(int32_t type, paf::ui::Handler *self,
+				     paf::ui::Event *e, void *userdata);
+	static void OnSelectTimer(int32_t type, paf::ui::Handler *self,
+				  paf::ui::Event *e, void *userdata);
+
+	static ProfilePluginLauncher *s_instance;
+
+	paf::Plugin *m_plugin;
+	bool m_launched;
+	SceNpId m_pendingNpId;
+	SceInt32 m_listKind;
+};
+typedef char ProfilePluginLauncherSize[sizeof(ProfilePluginLauncher) == 48 ? 1 : -1];
+
+class ContactsPageManager {
+public:
+	~ContactsPageManager();
+
+	static void Create(paf::Plugin *plugin);
+	static void Destroy();
+	static ContactsPageManager *GetInstance() { return s_instance; }
+
+	paf::ui::Scene *OpenPage(const paf::IDParam &id,
+				 const paf::Plugin::PageOpenParam &param);
+	paf::ui::Scene *OpenPage(const paf::IDParam &id);
+	void ClosePage(const paf::IDParam &id);
+	static void CloseAllPages();
+
+	static ContactsPageManager *s_instance;
+
+	paf::Plugin *m_plugin;
+	paf::ui::Scene *m_lastPage;
+};
+typedef char ContactsPageManagerSize[sizeof(ContactsPageManager) == 8 ? 1 : -1];
+
+/* Plugin transition router helpers (0x8102a79a..0x8102a7c0) */
+SceInt32 FriendPluginRouterCanLaunch();
+SceInt32 FriendPluginRouterDispatch(const ProfileTransitionParam *param, SceInt32 flags);
+SceInt32 FriendPluginRouterPushReturn(const ProfileTransitionParam *param, SceInt32 flags);
+SceInt32 FriendPluginRouterInit();
+SceInt32 FriendPluginRouterTerm();
+
+/* ContactsListController & PageStack bridges (fl_list_pages.cpp) */
+class ContactsListController {
+public:
+	static void Create(paf::Plugin *plugin);
+	static void Destroy();
+	static ContactsListController *GetInstance() { return s_instance; }
+	static void OnResumeEvent();
+
+	SceInt32 Open(ContactsListParam *param);
+	SceInt32 Close(SceInt32 reason);
+	SceInt32 NotifyAction(const char *action);
+	void GetCurrentParam(ContactsListParam *outParam);
+	void UpdateState(SceInt32 state, void *data);
+	void OnItemTimerSelect(SceInt32 listIndex, SceInt32 flags, const SceNpId *npId);
+	void OnTransitionCleanup(void *arg);
+	void SetTransitionFlag(SceInt32 flag) { m_transitionFlag = flag; }
+	void SetInfoDialogId(SceInt32 dialogId) { m_infoDialogId = dialogId; }
+
+	static ContactsListController *s_instance;
+
+	paf::Plugin *m_plugin;
+	SceInt32 m_reserved[15];
+	SceInt32 m_transitionFlag;
+	SceInt32 m_infoDialogId;
+};
+
+class ContactsPageStack {
+public:
+	static ContactsPageStack *GetInstance() { return s_instance; }
+
+	void SetDirtyFlag(SceInt32 flag);
+	const char *GetTopPageName();
+	paf::ui::Widget *GetTopPageWidget();
+	paf::ui::Widget *GetSubPageContainer(SceInt32 index);
+	void RunTransition(SceInt32 targetWidget, SceInt32 animType, SceInt32 animDir,
+			   SceInt32 animFlags, paf::ui::HandlerCB cb, void *userdata);
+
+	static ContactsPageStack *s_instance;
+};
+
+/* Init event handlers registered on contacts_list_plugin (0x81006570..0x8100aaba) */
+void OnInitPage_1698F452(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_2A5D2E66(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_E8EBFCDA(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_6F340A98(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_44A409E5(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_5EA7AF6C(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_1C6A89C2(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_0BCF3740(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_0A77C9CB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_7DE3984D(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
+void OnInitPage_911642AE(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 
 /* --- Environment, mount & clock helpers (fl_presence_trophy.cpp, 0x8102acf4..0x8102b2f0) --- */
 typedef void (*ClockJumpCallback)(SceInt32 event, void *userdata);
@@ -386,9 +592,15 @@ SceInt32 TrophyNetGetMultiUserInfo(SceInt32 ctxId, SceInt32 handleId, const SceN
 				   SceInt32 *outLevel, SceInt32 *outProgress);
 SceInt32 TrophyNetCheckNpEnv(bool *outValid);
 
-paf::wstring FormatFriendTimestamp(SceInt32 month, SceInt32 day,
-				   SceInt32 hour, SceInt32 minute);
-paf::wstring FormatSignedCount(SceInt64 count);
+paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *nowTick,
+				   const paf::rtc::Tick *targetTick);
+inline paf::wstring FormatSignedCount(SceInt64 count)
+{
+	wchar_t wbuf[64];
+	sce_paf_swprintf(wbuf, sizeof(wbuf) / sizeof(wbuf[0]), L"%lld",
+			 static_cast<long long>(count));
+	return paf::wstring(wbuf);
+}
 
 /* --- Friend storage DB layer & 4 job subclasses (fl_storage.cpp) --- */
 class SceFriendStorage;
@@ -446,6 +658,10 @@ public:
 	SceInt32 EnqueuePresenceSync(const FriendRecord &rec, bool isUpdate);
 	SceInt32 EnqueuePartySync(const FriendRecord &rec, bool isUpdate);
 	SceInt32 EnqueueDeletePresence(const char *onlineId);
+	SceInt32 UpdateFoFProfiles(const FriendProfileDbRecord *records, SceUInt32 count,
+				   SceInt32 mode);
+	SceInt32 MarkFoFProfilesFailed(const FriendProfileDbRecord *records, SceUInt32 count,
+				       SceInt32 mode);
 
 private:
 	paf::thread::Mutex m_mutex;
@@ -488,8 +704,6 @@ public:
 	virtual paf::common::SharedPtr<dbutil::ColumnValueList> OpenRecordByIndex(
 		SceInt32 index, const paf::string &columns, void *heap);
 	virtual bool IsChanged();
-	virtual bool IsDraggable();
-	virtual void MoveItem(SceInt32 from, SceInt32 to);
 	virtual void Refresh(filelist::DBSyncController *controller);
 
 private:
@@ -648,7 +862,22 @@ public:
 
 	SceInt32 Initialize(paf::Plugin *plugin, paf::Plugin *contactsPlugin,
 			    const SceNpFriendListDialogParam *param);
-	void Terminate();
+	inline void Terminate()
+	{
+		if (!m_inited)
+			return;
+		for (SceInt32 i = 0; i < 5; ++i) {
+			if (m_pages[i] != NULL) {
+				m_pages[i]->OnClose();
+				delete m_pages[i];
+				m_pages[i] = NULL;
+			}
+		}
+		m_selectedIds.clear();
+		m_contactsPlugin = NULL;
+		m_plugin = NULL;
+		m_inited = false;
+	}
 	void RefreshActiveTab(SceInt32 tabIndex);
 	SceInt32 OnItemSelected(const SceNpId &npId);
 	void RequestClearHistory();
