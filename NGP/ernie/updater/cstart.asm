@@ -11,7 +11,8 @@
 	EXTRN	_hdwinit, _startHook, _main, _keepRam
 
 SADDRAREA	EQU	0FE20H		; the short direct area
-$_IF (ERNIE_HW>=0x00800000)	; CHIP_RL78: the application's RAM map (app/cstart.asm)
+$_IF (ERNIE_HW>0x00801000)	; the slim's RL78: the application's RAM map (app/cstart.asm); 0x00801000
+				; keeps the fat's
 STACKTOP	EQU	0BB00H		; the stack grows down from here, to RAMBOTTOM
 RAMBOTTOM	EQU	0AF00H		; the stack's bottom (0xfaf00)
 DATASTART	EQU	0BC00H		; the RAM a cold start clears, from the stack's top
@@ -67,7 +68,7 @@ $_IF (ERNIE_HW>=0x00800000)	; CHIP_RL78: the RAM parity check's reset off
 $ENDIF
 	CALL	!!_hdwinit
 	; the short direct area
-$_IF (ERNIE_HW>=0x00800000)	; the RL78 template computes the size
+$_IF (ERNIE_HW>0x00801000)	; the slim's RL78 template computes the size
 	MOV	A, #0E0H
 	SUB	A, #20H
 	MOV	B, A

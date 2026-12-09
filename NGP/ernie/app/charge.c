@@ -915,13 +915,13 @@ void chargeUpdate(void)
 	} else {
 		chargeUsbMode = 0;
 		chargeUsbHold = 0;
-#if !(UPD_0127 && SOURCE_0102)	/* 0x00801000's factory updater leaves the USB current */
+#if !SOURCE_0102	/* 0x00801000 (application and factory updater) leaves the USB current */
 		if (deviceVersions.cookie[1] < 0x31)
 			cookieCtrlSupplyCurrentUsb(0x10);
 #endif
 	}
 #if CHARGE_SINCE(0x01000109)
-#if !(UPD_0127 && SOURCE_0102)	/* and the AC charge */
+#if !SOURCE_0102	/* and the AC charge */
 	if (powerStatus.bits.cookieLock0 || powerStatus.bits.cookieLock1 || !chargeControl.1) {
 		if (cookieStatus1.bits.status2)
 			cookieCtrlChargeAc(0);
@@ -933,7 +933,7 @@ void chargeUpdate(void)
 	    (powerStatus.bits.usb == 1 && !chargeVbus.1) || !chargeVbus.0) {
 		if (cookieStatus1.bits.status3)
 			powerCookieSet();
-#if UPD_0127 && SOURCE_0102	/* its bit: register 6's bit 3 (powerCookieSet's) */
+#if SOURCE_0102	/* its bit: register 6's bit 3 (powerCookieSet's) */
 	} else if (chargeCurrent != 0xff && (cookieRegs[3].byte[0] & 0x08)) {
 #else
 	} else if (chargeCurrent != 0xff && (cookieRegs[0].byte[0] & 0x80)) {
@@ -1610,9 +1610,9 @@ void chargeSetPowerStatus(void)
 		chargeSetAcDelay();
 		timerStart(TIMER_RTC(0x17), charge.acDelay);
 	}
-#if defined(ERNIE_UPDATER) && SOURCE_0102
-	/* 0x00801000's updater: the USB host's test written out (no chargeUsbIs1) */
-	if (powerStatus.bits.usb == 1 && (cookieStatus1.byte[1] & 0xc0) == 0x80)
+#if SOURCE_0102
+	/* 0x00801000's: the USB host's test written out, on the Cookie's own USB status */
+	if (cookieStatus2.bits.usb == 1 && (cookieStatus1.byte[1] & 0xc0) == 0x80)
 #else
 	if (chargeUsbIs1() && (cookieStatus1.byte[1] & 0xc0) == 0x80)
 #endif

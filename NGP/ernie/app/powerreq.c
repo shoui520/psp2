@@ -2051,6 +2051,8 @@ static void powerRequestCtrlLED(void)
 				else
 					elmoLed &= ~0x4000;
 			}
+#if !SOURCE_0102
+			/* (0x00801000 has the one LED on the Elmo, as the slim) */
 			if (powerRequestData[0] & 0x10) {
 				if (powerRequestData[0] & 0x80)
 					elmoLed |= 0x2000;
@@ -2063,6 +2065,7 @@ static void powerRequestCtrlLED(void)
 				else
 					elmoLed &= ~0x1000;
 			}
+#endif
 			elmoCommand[0] = 0xa5;
 			elmoCommand[1] = ((unsigned char *)&elmoLed)[1];
 			elmoCommand[2] = (unsigned char)elmoLed;

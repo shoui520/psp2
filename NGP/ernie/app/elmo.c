@@ -647,7 +647,8 @@ unsigned char elmoClearMasks(struct ElmoMasks *masks, unsigned char *command)
 	length = 0;
 	if (masks->status0 != 0) {
 		elmoStatusMask.reg[0] &= ~masks->status0;
-#if FW_SINCE(0x00080302)	/* 0x00080003 clears bit 2 in any state */
+#if FW_SINCE(0x00080302) && !SOURCE_0102	/* 0x00080003 (and 0x00801000) clear bit 2 in any
+							   state */
 		if ((masks->status0 & 0x0004) && (stateGet() & 0x8008) &&
 		    (elmoStatusMask.reg[2] & 0x1000))
 			elmoStatusMask.reg[0] |= 0x0004;

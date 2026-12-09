@@ -135,6 +135,8 @@ SEG	@@INITL
 AT	0xfd900
 SEG	@@DATAL		main.c param.c ../app/watchdog.c
 SEG	@@DATAL		cstart.asm
+# the heap 16 bytes on (0x00801000's: nothing refers to 0xfda90-0xfda9f, which a warm start clears)
+AT	0xfdaa0
 SEG	@@HEAP
 AT	0xfdac4
 SEG	@@DATA		../app/util.c timer.c ../app/serialauth.c ../app/handshake.c version.c ../app/snvs.c
