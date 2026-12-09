@@ -437,10 +437,14 @@ unsigned char serialLock(unsigned char link)
 	return 0;
 }
 
-/* never called */
+/* never called; 0x00801000's sets P3.5 (its P4.1 is a device reset line) */
 unsigned char serialSetP41(unsigned char level)
 {
+#if SOURCE_0102
+	P3.5 = level;
+#else
 	P4.1 = level;
+#endif
 	return level & 1;
 }
 

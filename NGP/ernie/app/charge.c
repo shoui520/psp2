@@ -25,6 +25,13 @@
 #include "task.h"
 #include "timer.h"
 
+/* Cookie status 2's USB charge state: bits 2-3 at 1 (0x00801000: bits 1-3 at 1, as its LED's) */
+#if SOURCE_0102
+#define CHARGE_COOKIE_USB	((cookieStatus2.byte[1] & 0x0e) == 0x02)
+#else
+#define CHARGE_COOKIE_USB	((cookieStatus2.byte[1] & 0x0c) == 0x04)
+#endif
+
 /* the updater's (0x0100060D) is the application's 0x0100010B revision, built with the
    updater's timers and events; the PS TV's and the slim's (0x0103 on) are their applications'
    revision */
@@ -1036,7 +1043,11 @@ void chargeUpdate(void)
 			}
 		}
 		charge.flagsLast = charge.flagsRead;
+#if SOURCE_0102
+		if ((charge.flags & 0x0040) && P7.5 && !P13.7)	/* the slim's pins */
+#else
 		if ((charge.flags & 0x0040) && P14.5 && !P11.4)
+#endif
 			chargeTransition(0x40);
 		if (state & 0x000c) {
 #if BOARD_CHARGE_TIMER1F
@@ -1052,7 +1063,7 @@ void chargeUpdate(void)
 				chargeControl.0 = 0;
 			}
 #endif
-			if (!configGet()->state.bits.chargeHold && (cookieStatus2.byte[1] & 0x0c) == 0x04 &&
+			if (!configGet()->state.bits.chargeHold && CHARGE_COOKIE_USB &&
 			    !(stateGetWakeMask() & 0x8000) && chargeUsbHold == 0 &&
 			    (!(charge.flags & 0x0004) || CHARGE_TEST(chargeMayStart())) &&
 			    !powerStatus.bits.cookieLock0 && !powerStatus.bits.cookieLock1)
@@ -1186,7 +1197,7 @@ void chargeUpdate(void)
 				chargeTransition(0x16);
 				chargeControl.0 = 0;
 			}
-			if ((cookieStatus2.byte[1] & 0x0c) == 0x04 && !(stateGetWakeMask() & 0x8000) &&
+			if (CHARGE_COOKIE_USB && !(stateGetWakeMask() & 0x8000) &&
 			    chargeUsbHold == 0 &&
 			    (!(charge.flags & 0x0004) || CHARGE_TEST(chargeMayStart())))
 				chargeTransition(0x0f);
@@ -1235,7 +1246,7 @@ void chargeUpdate(void)
 		powerStatus.bits.usb = cookieStatus2.bits.usb;
 		CHARGE_FACTOR_STATUS3 = powerStatus.bits.ac ? 1 : (cookieStatus2.bits.usb & 2) ? 1 : 0;
 		sleepFactorSetStatus3(CHARGE_FACTOR_STATUS3);
-		if ((cookieStatus2.byte[1] & 0x0c) == 0x04 && (cookieStatus1.byte[1] & 0xc0) == 0x80)
+		if (CHARGE_COOKIE_USB && (cookieStatus1.byte[1] & 0xc0) == 0x80)
 			CHARGE_FACTOR_STATUS4 = 1;
 		else
 			CHARGE_FACTOR_STATUS4 = 0;
@@ -1373,7 +1384,7 @@ void chargeUpdate(void)
 #endif
 		}
 #endif
-		if ((cookieStatus2.byte[1] & 0x0c) == 0x04 && (cookieStatus1.byte[1] & 0xc0) == 0x80)
+		if (CHARGE_COOKIE_USB && (cookieStatus1.byte[1] & 0xc0) == 0x80)
 			CHARGE_FACTOR_STATUS4 = 1;
 		else
 			CHARGE_FACTOR_STATUS4 = 0;
@@ -1503,7 +1514,7 @@ void chargeUpdate(void)
 				CHARGE_AC_DUE = 0;
 			}
 #if CHARGE_SINCE(0x00090502)
-			if ((cookieStatus2.byte[1] & 0x0c) == 0x04 && !(stateGetWakeMask() & 0x8000) &&
+			if (CHARGE_COOKIE_USB && !(stateGetWakeMask() & 0x8000) &&
 			    (!(charge.flags & 0x0004) || CHARGE_TEST(chargeMayStart())))
 #else
 			if ((cookieStatus2.bits.usb & 1) && !(stateGetWakeMask() & 0x8000) &&
@@ -1663,7 +1674,7 @@ void chargeSetPowerStatus(void)
 #endif
 		timerStart(TIMER_RTC(0x17), charge.acDelay);
 	}
-	if ((cookieStatus2.byte[1] & 0x0c) == 0x04 && (cookieStatus1.byte[1] & 0xc0) == 0x80)
+	if (CHARGE_COOKIE_USB && (cookieStatus1.byte[1] & 0xc0) == 0x80)
 		CHARGE_FACTOR_STATUS4 = 1;
 	else
 		CHARGE_FACTOR_STATUS4 = 0;

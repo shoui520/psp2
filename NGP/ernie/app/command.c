@@ -116,6 +116,11 @@ union CommandPinState {
 #define COMMAND_PIN_P67		P12.0
 #define COMMAND_PIN_P31		P1.7
 #define COMMAND_PINS		pins
+#elif SOURCE_0102
+/* 0x00801000: the slim's pins, kept in the fat's word */
+#define COMMAND_PIN_P67		P12.0
+#define COMMAND_PIN_P31		P1.7
+#define COMMAND_PINS		word.pins.state
 #else
 #define COMMAND_PIN_P67		P6.7
 #define COMMAND_PIN_P31		P3.1
@@ -315,7 +320,7 @@ unsigned char hostCommandPins(unsigned char *out, unsigned char *length)
 	commandPins.bits.p31 = P3.1;
 #endif
 #if FW_SINCE(0x00090502)
-	commandPins.bits.p76 = P7.6;
+	commandPins.bits.p76 = BOARD_MONITOR5_PIN;	/* P7.6 (0x00801000's P4.7) */
 	*out = commandPins.value & 0x0f;
 #else
 	*out = commandPins.value & 0x07;	/* 0x00090206 has not P7.6 */

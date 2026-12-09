@@ -54,6 +54,30 @@
 #define UART_PORTS		5
 #endif
 
+/* UART2's and UART3's pins: the 78K0R's TxD2/RxD2 on P14.4/P14.3 (UART2's other line P3.6) and
+   TxD3/RxD3 on P1.3/P1.4; the RL78's have them the other way round (UART2's other line P14.2) */
+#if CHIP_RL78
+#define UART2_TXD		P1.3
+#define UART2_TXD_PM		PM1.3
+#define UART2_RXD		P1.4
+#define UART2_RXD_PM		PM1.4
+#define UART2_LINE		P14.2
+#define UART2_LINE_PM		PM14.2
+#define UART3_TXD		P14.4
+#define UART3_TXD_PM		PM14.4
+#define UART3_RXD_PM		PM14.3
+#else
+#define UART2_TXD		P14.4
+#define UART2_TXD_PM		PM14.4
+#define UART2_RXD		P14.3
+#define UART2_RXD_PM		PM14.3
+#define UART2_LINE		P36
+#define UART2_LINE_PM		PM36
+#define UART3_TXD		P1.3
+#define UART3_TXD_PM		PM1.3
+#define UART3_RXD_PM		PM1.4
+#endif
+
 /* a port's channels: the data registers and the status registers */
 struct UartRegisters {
 	volatile unsigned int *tx;
@@ -303,9 +327,9 @@ unsigned char uart3Open(unsigned char baud)
 	SIR13L = 0x07;
 	SO1 |= 0x0c0c;
 	SOE1L.2 = 1;
-	PM1.4 = 1;
-	P1.3 = 1;
-	PM1.3 = 0;
+	UART3_RXD_PM = 1;
+	UART3_TXD = 1;
+	UART3_TXD_PM = 0;
 	NFEN0.6 = 1;
 	STIF3 = 0;
 	SRIF3 = 0;
@@ -489,11 +513,11 @@ int uart2Open(void)
 	SIR11L = 0x07;
 	SO1 |= 0x0c09;
 	SOE1L.0 = 1;
-	PM14.3 = 1;
-	PM14.4 = 0;
-	P14.4 = 1;
+	UART2_RXD_PM = 1;
+	UART2_TXD_PM = 0;
+	UART2_TXD = 1;
 	NFEN0.4 = 1;
-	PM36 = 1;
+	UART2_LINE_PM = 1;
 	SS1L.0 = 1;
 	SS1L.1 = 1;
 	STIF2 = 0;
@@ -524,13 +548,13 @@ int uart2Close(void)
 		SS1L.0 = 0;
 		SS1L.1 = 0;
 #if (HW_102603 && !FW_SINCE(0x00090206)) || FW_0302
-		P14.3 = 1;	/* 0x00102603's 0x00090009, 0x00102403's 0x00090204 and 0x00080302: P14.3 an output, high */
-		PM14.3 = 0;
+		UART2_RXD = 1;	/* P14.3: 0x00102603's 0x00090009, 0x00102403's 0x00090204 and 0x00080302: UART2_RXD an output, high */
+		UART2_RXD_PM = 0;
 #endif
-		P14.4 = 0;
+		UART2_TXD = 0;
 		SOE1L.0 = 0;
-		P36 = 0;
-		PM36 = 0;
+		UART2_LINE = 0;
+		UART2_LINE_PM = 0;
 		if (!SOE1L.2)
 			SAU1EN = 1;
 		uart2.flags = (uart2.flags & ~UART_OPEN) | UART_CLOSED;
@@ -556,16 +580,16 @@ int uart2Close(unsigned char keep)
 		SS1L.0 = 0;
 		SS1L.1 = 0;
 		if (keep) {
-			P14.4 = 1;
-			PM36 = 1;
+			UART2_TXD = 1;
+			UART2_LINE_PM = 1;
 		} else {
 #if FW_SINCE(0x00090804)
-			P14.3 = 0;	/* not in 0x00090502 */
-			PM14.3 = 0;
+			UART2_RXD = 0;	/* not in 0x00090502 */
+			UART2_RXD_PM = 0;
 #endif
-			P14.4 = 0;
-			P36 = 0;
-			PM36 = 0;
+			UART2_TXD = 0;
+			UART2_LINE = 0;
+			UART2_LINE_PM = 0;
 		}
 		SOE1L.0 = 0;
 		if (!SOE1L.2)
@@ -578,11 +602,11 @@ int uart2Close(unsigned char keep)
 	}
 #if FW_SINCE(0x01000104)
 	else if (!keep) {
-		P14.3 = 0;
-		PM14.3 = 0;
-		P14.4 = 0;
-		P36 = 0;
-		PM36 = 0;
+		UART2_RXD = 0;
+		UART2_RXD_PM = 0;
+		UART2_TXD = 0;
+		UART2_LINE = 0;
+		UART2_LINE_PM = 0;
 	}
 #endif
 	return 0;

@@ -282,10 +282,10 @@ static unsigned char serial2Command0210(struct SerialBuffer *request, struct Ser
 	return result;
 }
 
-/* drives P7.1 */
+/* drives P7.1 (0x00801000's P0.0) */
 unsigned char serial2SetP71(unsigned char level)
 {
-	P7.1 = level;
+	SERIAL2_P71 = level;
 	return level & 1;
 }
 

@@ -381,7 +381,7 @@ unsigned char serial4GetStatus(void)
 
 unsigned char serial4GetP71(void)
 {
-	return (unsigned char)P7.1;
+	return (unsigned char)SERIAL2_P71;
 }
 #endif
 
