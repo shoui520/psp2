@@ -997,20 +997,3 @@ void FriendLibPlayCommonSEWithVolume(int32_t index, float volume)
 }
 
 } /* namespace npp2 */
-
-namespace paf {
-/* 0x8106b558: Out-of-line specialization required by widget.h for PopupListInstance */
-template<>
-int vector<ui::FocusShape>::push_back(const ui::FocusShape &val)
-{
-	int res = 1;
-
-	if (count + 1 > limit)
-		res = reserve(limit + 10);
-	if (res != 0) {
-		new (&ptr[count]) ui::FocusShape(val);
-		res = ++count;
-	}
-	return res;
-}
-} /* namespace paf */

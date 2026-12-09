@@ -13,7 +13,6 @@
 
 struct ImageCacheEntry;
 
-PAF_VECTOR_INLINE_DTOR(FriendUserProfile)
 PAF_LIST_INLINE_DTOR(FriendListPageCache *)
 PAF_LIST_INLINE_DTOR(ImageCacheEntry *)
 
@@ -66,9 +65,5 @@ list<FriendLibImageReceiver *, allocator<FriendLibImageReceiver *> >::erase(iter
 }
 
 } /* namespace paf */
-
-inline __attribute__((always_inline)) PopupListViewConfig::~PopupListViewConfig()
-{
-}
 
 #endif /* VSH_CDLG_NPP2_FRIEND_DTORS_H */

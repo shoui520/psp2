@@ -1261,7 +1261,11 @@ public:
 class MainPageItemFactory : public paf::ui::listview::ItemFactory {
 public:
 	explicit MainPageItemFactory(Callback1<int32_t> *actionCb);
-	virtual ~MainPageItemFactory();
+	virtual ~MainPageItemFactory()
+	{
+		if (m_actionCb != NULL)
+			delete m_actionCb;
+	}
 
 	void BindTopHeader(paf::ui::Widget *topGroup);
 	void InsertAllCells(paf::ui::ListView *listView);
@@ -1349,11 +1353,165 @@ SceInt32 FriendLibJidToNpId(SceNpId *outNpId, const paf::string &jidStr, bool in
 SceInt32 FriendLibNpIdToJid(paf::string &outJid, const SceNpId *npId, bool includeResource);
 SceInt32 FriendLibUriEscape(paf::string &outEscaped, const char *rawText);
 
-int FlblWrapperInitialize(int webApiCtxId);
-int FlblWrapperTerminate();
-int FlblWrapperSendFriendOp(const char *targetOnlineId, int method, const char *requestMessage);
-int FlblWrapperSendBlockOp(const char *targetOnlineId, int method);
-int FlblBuildRequestMessageJson(const char *requestMessage, paf::string &outJson);
+typedef void (*JgaEventCallback)(int reqId, SceNpId npId, int eventType,
+				 const char *denyReason, void *arg);
+
+int FlblCreateHandle(int webApiCtxId, int32_t *outHandle);
+int FlblDestroyHandle(int32_t handle);
+int FlblAbortHandle(int32_t handle);
+int FlblSendFriendRequest(int32_t handle, const SceNpId *target, const char *msg);
+int FlblAcceptFriendRequest(int32_t handle, const SceNpId *target);
+int FlblDeleteFriend(int32_t handle, const SceNpId *target);
+int FlblBlockUser(int32_t handle, const SceNpId *target);
+int FlblUnblockUser(int32_t handle, const SceNpId *target);
+
+int JgaSysInit(JgaEventCallback callback, void *arg);
+int JgaSysTerm();
+int JgaSysSendRequest(int32_t *outReqId, SceNpId targetNpId);
+int JgaSysAbortRequest(int32_t reqId);
+int JgaSysPoll();
+
+/* ---------------- ProfileTaskBase & ProfilePageBase (npp2_page_base.cpp) ---------------- */
+
+template <typename Obj, typename Arg = void *>
+class AppLaunchMemberCallback : public MemberCallback0<Obj, Arg> {
+public:
+	typedef typename MemberCallback0<Obj, Arg>::Method Method;
+	AppLaunchMemberCallback(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback0<Obj, Arg>(obj, method, arg) {}
+	virtual ~AppLaunchMemberCallback() {}
+};
+
+template <typename Obj, typename A1, typename Arg = void *>
+class HeaderMemberCallback : public MemberCallback1<Obj, A1, Arg> {
+public:
+	typedef typename MemberCallback1<Obj, A1, Arg>::Method Method;
+	HeaderMemberCallback(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback1<Obj, A1, Arg>(obj, method, arg) {}
+	virtual ~HeaderMemberCallback() {}
+};
+
+template <typename Obj, typename A1, typename Arg = void *>
+class ModalMemberCallback : public MemberCallback1<Obj, A1, Arg> {
+public:
+	typedef typename MemberCallback1<Obj, A1, Arg>::Method Method;
+	ModalMemberCallback(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback1<Obj, A1, Arg>(obj, method, arg) {}
+	virtual ~ModalMemberCallback() {}
+};
+
+template <typename Obj, typename A1, typename Arg = void *>
+class PopupMemberCallback : public MemberCallback1<Obj, A1, Arg> {
+public:
+	typedef typename MemberCallback1<Obj, A1, Arg>::Method Method;
+	PopupMemberCallback(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback1<Obj, A1, Arg>(obj, method, arg) {}
+	virtual ~PopupMemberCallback() {}
+};
+
+template <typename Obj, typename A1, typename Arg = void *>
+class CacheCompatMemberCallback : public MemberCallback1<Obj, A1, Arg> {
+public:
+	typedef typename MemberCallback1<Obj, A1, Arg>::Method Method;
+	CacheCompatMemberCallback(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback1<Obj, A1, Arg>(obj, method, arg) {}
+	virtual ~CacheCompatMemberCallback() {}
+};
+
+template <typename Obj, typename A1, typename A2, typename Arg = void *>
+class ListRowMemberCallback2 : public MemberCallback2<Obj, A1, A2, Arg> {
+public:
+	typedef typename MemberCallback2<Obj, A1, A2, Arg>::Method Method;
+	ListRowMemberCallback2(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback2<Obj, A1, A2, Arg>(obj, method, arg) {}
+	virtual ~ListRowMemberCallback2() {}
+};
+
+template <typename Obj, typename A1, typename A2, typename A3, typename Arg = void *>
+class ListRowMemberCallback3 : public MemberCallback3<Obj, A1, A2, A3, Arg> {
+public:
+	typedef typename MemberCallback3<Obj, A1, A2, A3, Arg>::Method Method;
+	ListRowMemberCallback3(Obj *obj, Method method, Arg arg = (Arg)0)
+		: MemberCallback3<Obj, A1, A2, A3, Arg>(obj, method, arg) {}
+	virtual ~ListRowMemberCallback3() {}
+};
+
+extern HistoryListItem g_emptyHistoryItem;
+extern MyHistoryListItem g_emptyMyHistoryItem;
+extern SessionMemberListItem g_emptySessionMemberItem;
+
+struct ProfileHeaderParam {
+	bool showClose;
+	bool showBack;
+	bool showOption;
+	Callback1<int32_t> *callback;
+};
+
+/* 0x81001b4a..0x81001da0: ProfileHeader (8 bytes) */
+class ProfileHeader {
+public:
+	ProfileHeader();
+	virtual ~ProfileHeader();
+
+	void SetOptionVisible(bool visible);
+	void Configure(const ProfileHeaderParam &param);
+
+	Callback1<int32_t> *m_callback;
+};
+
+extern ProfileHeader *g_activeHeader;
+
+void CloseAllProfileOverlays();
+void ProfileHeaderBarShow(int32_t mode);
+void ProfileHeaderBarHide(int32_t mode);
+void SetPageTransitionMode(int32_t mode);
+
+/* 16B: base class for flow tasks and pages (vtable 5 slots: D1, D0, Start, Finish, Abort) */
+class ProfileTaskBase {
+public:
+	ProfileTaskBase();
+	virtual ~ProfileTaskBase();
+
+	virtual void Start(Callback1<int32_t> *finishCb);
+	virtual void Finish();
+	virtual void Abort();
+
+	Callback1<int32_t> *m_finishCb;
+	int32_t m_result;
+	bool m_closing;
+};
+typedef char ProfileTaskBaseSize[sizeof(ProfileTaskBase) == 16 ? 1 : -1];
+
+/* 48B: base class for the 8 profile UI pages (vtable 12 slots) */
+class ProfilePageBase : public ProfileTaskBase {
+public:
+	explicit ProfilePageBase(const paf::IDParam &pageId);
+	virtual ~ProfilePageBase();
+
+	virtual void Start(Callback1<int32_t> *finishCb);
+	virtual void Finish();
+	virtual void Abort();
+	virtual void EnterPage();
+	virtual void ExitPage(int32_t result);
+	virtual void OnOpen() = 0;
+	virtual void OnExitFinished();
+	virtual void UpdateTransitionModeOnExit();
+	virtual void OnHeaderButton(int32_t buttonId, void *userArg);
+	virtual void OnClockChanged();
+
+	void PlayEnterTransition();
+	void PlayExitTransition();
+	void OnExitTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userData);
+	void OnCancelImagesDone(void *arg);
+	void OnAppLaunchDone(void *arg);
+
+	paf::IDParam m_pageId;
+	paf::ui::Widget *m_page;
+	paf::ui::Widget *m_topGroup;
+	paf::ui::Widget *m_bodyGroup;
+	paf::ui::Widget *m_bottomGroup;
+};
+typedef char ProfilePageBaseSize[sizeof(ProfilePageBase) == 48 ? 1 : -1];
 
 /* ---------------- Contacts PA & Contacts Near sub-plugins ---------------- */
 
@@ -1399,5 +1557,10 @@ public:
 typedef char FriendsImageCacheManagerSize[sizeof(FriendsImageCacheManager) == 20 ? 1 : -1];
 
 } /* namespace npp2 */
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(npp2::HistoryListItem, paf::allocator<npp2::HistoryListItem>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(npp2::MyHistoryListItem, paf::allocator<npp2::MyHistoryListItem>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(npp2::ProfileSessionMemberBasic, paf::allocator<npp2::ProfileSessionMemberBasic>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(npp2::SessionMemberListItem, paf::allocator<npp2::SessionMemberListItem>)
 
 #endif /* VSH_CDLG_NPPROFILE2_COMMON_H */

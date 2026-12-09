@@ -88,28 +88,7 @@ static void *s_webApiPoolA = NULL;
 static void *s_webApiReadBuf = NULL;
 static int s_webApiCtxId = -1;
 
-/* SceNpFLBLWebApiWrapper state (0x81021368..0x81021c9a) */
-static bool s_flblInitialized = false;
-static int s_flblWebApiCtx = -1;
-static SceInt64 s_flblActiveReqId = -1;
-static paf::thread::RMutex s_flblMutex("SceNpFLBLWebApiWrapper", 0);
-
-/* SceNpJgaReqSysLwMutex state (0x81022b6c..0x81023250) */
-typedef void (*JgaEventCallback)(int reqId, SceNpId npId, int eventType,
-				 const char *denyReason, void *arg);
-
-static bool s_jgaInitialized = false;
-static SceKernelLwMutexWork s_jgaLwMutex;
-static int s_jgaActiveReqId = 0;
-static SceRtcTick s_jgaExpireTick;
-static SceNpId s_jgaTargetNpId;
-static JgaEventCallback s_jgaCallback = NULL;
-static void *s_jgaCallbackArg = NULL;
-
-/* Empty fallback items returned by LRU list caches */
-static HistoryListItem s_emptyHistoryItem;
-static MyHistoryListItem s_emptyMyHistoryItem;
-static SessionMemberListItem s_emptySessionMemberItem(3);
+/* Empty fallback items live in npp2_{history,myhistory,session}_empty.cpp (matching Sony TUs) */
 
 /* 0x81086e60: 23-entry languagesUsed code table (default index 1 = "en") */
 static const char *const kLanguageUsedTable[23] = {
@@ -128,13 +107,7 @@ static const char *const kNpLanguageTable[21] = {
 /* 0x810112bc: Resolve current NP language code from paf::Framework */
 static __attribute__((noinline)) const char *GetNpLanguageString()
 {
-	paf::Framework *fw = paf::Framework::Instance();
-	if (fw == NULL)
-		return "en";
-	int lang = static_cast<int>(fw->GetLocale());
-	if (lang < 0 || lang >= 21)
-		return "en";
-	return kNpLanguageTable[lang];
+	return kNpLanguageTable[static_cast<int>(paf::Framework::Instance()->GetLocale())];
 }
 
 /* ---------------- Authentic SceNpCommonPs4 JSON Schemas ---------------- */
@@ -591,198 +564,6 @@ static paf::intrusive_ptr<paf::graph::Surface> ProfileWebApiAllocSurface(
 	return retry;
 }
 
-/* ---------------- FLBL & JGA Internal Bridges (0x81021368..0x81023250) ---------------- */
-
-static int FlblCreateHandle(int webApiCtxId, int32_t *outHandle)
-{
-	if (outHandle == NULL)
-		return kErrFlblInvalidArg;
-	int ret = FlblWrapperInitialize(webApiCtxId);
-	if (ret == kErrFlblState)
-		ret = SCE_OK;
-	*outHandle = (ret >= 0) ? 0 : -1;
-	return ret;
-}
-
-static int FlblDestroyHandle(int32_t handle)
-{
-	(void)handle;
-	return FlblWrapperTerminate();
-}
-
-static int FlblAbortHandle(int32_t handle)
-{
-	(void)handle;
-	s_flblMutex.Lock();
-	if (s_flblActiveReqId >= 0)
-		sceNpWebApiAbortRequest(s_flblActiveReqId);
-	s_flblMutex.Unlock();
-	return SCE_OK;
-}
-
-static int FlblSendFriendRequest(int32_t handle, const SceNpId *target, const char *msg)
-{
-	(void)handle;
-	return FlblWrapperSendFriendOp(target->handle.data, 1, msg);
-}
-
-static int FlblAcceptFriendRequest(int32_t handle, const SceNpId *target)
-{
-	(void)handle;
-	return FlblWrapperSendFriendOp(target->handle.data, 2, NULL);
-}
-
-static int FlblDeleteFriend(int32_t handle, const SceNpId *target)
-{
-	(void)handle;
-	return FlblWrapperSendFriendOp(target->handle.data, 3, NULL);
-}
-
-static int FlblBlockUser(int32_t handle, const SceNpId *target)
-{
-	(void)handle;
-	return FlblWrapperSendBlockOp(target->handle.data, 1);
-}
-
-static int FlblUnblockUser(int32_t handle, const SceNpId *target)
-{
-	(void)handle;
-	return FlblWrapperSendBlockOp(target->handle.data, 3);
-}
-
-static int JgaHandleIncomingPacket(const void *packet, SceSize size)
-{
-	if (!s_jgaInitialized)
-		return kErrJgaReqNotInit;
-	if (packet == NULL || size != kJgaResponsePacketSize)
-		return kErrJgaReqInvalid;
-
-	SceUInt8 localCopy[kJgaResponsePacketSize];
-	sceClibMemset(localCopy, 0, sizeof(localCopy));
-	sceClibMemcpy_safe(localCopy, packet, sizeof(localCopy));
-
-	int respType = 0;
-	sceClibMemcpy_safe(&respType, localCopy, sizeof(respType));
-	if (respType >= 1 && respType <= 4) {
-		int reqId = s_jgaActiveReqId;
-		s_jgaActiveReqId = 0;
-		const char *payload = (respType == 4)
-			? reinterpret_cast<const char *>(localCopy + 4)
-			: NULL;
-		if (s_jgaCallback != NULL)
-			s_jgaCallback(reqId, s_jgaTargetNpId, respType, payload, s_jgaCallbackArg);
-		return SCE_OK;
-	}
-	return (int)0x80559A09;
-}
-
-static void OnJgaIpcEvent(const NpBasicJgaEvent *event)
-{
-	if (event == NULL)
-		return;
-	if (event->data != NULL && event->dataSize == kJgaResponsePacketSize)
-		JgaHandleIncomingPacket(event->data, static_cast<SceSize>(event->dataSize));
-}
-
-static int JgaSysInit(JgaEventCallback callback, void *arg)
-{
-	if (s_jgaInitialized)
-		return kErrJgaReqAlreadyInit;
-	if (callback == NULL)
-		return kErrJgaReqBadParam;
-
-	sceKernelCreateLwMutex(&s_jgaLwMutex, "SceNpJgaReqSysLwMutex", 2, 0, NULL);
-	npBasicJgaStart(OnJgaIpcEvent);
-	s_jgaCallback = callback;
-	s_jgaCallbackArg = arg;
-	s_jgaActiveReqId = 0;
-	s_jgaExpireTick.tick = 0;
-	sceClibMemset(&s_jgaTargetNpId, 0, sizeof(s_jgaTargetNpId));
-	s_jgaInitialized = true;
-	return SCE_OK;
-}
-
-static int JgaSysTerm()
-{
-	if (!s_jgaInitialized)
-		return kErrJgaReqNotInit;
-	npBasicJgaStop();
-	s_jgaActiveReqId = 0;
-	s_jgaCallback = NULL;
-	s_jgaCallbackArg = NULL;
-	s_jgaInitialized = false;
-	sceKernelDeleteLwMutex(&s_jgaLwMutex);
-	return SCE_OK;
-}
-
-static int JgaSysSendRequest(int32_t *outReqId, SceNpId targetNpId)
-{
-	if (!s_jgaInitialized)
-		return kErrJgaReqNotInit;
-	if (s_jgaActiveReqId != 0)
-		return kErrJgaReqBusy;
-	if (outReqId == NULL)
-		return kErrJgaReqBadParam;
-
-	SceRtcTick tick;
-	SceInt32 ret = sceRtcGetCurrentNetworkTick(&tick);
-	if (ret < 0)
-		return ret;
-	ret = sceRtcTickAddSeconds(&tick, &tick, kJgaTimeoutSeconds);
-	if (ret < 0)
-		return ret;
-
-	SceNpId selfId;
-	sceClibMemset(&selfId, 0, sizeof(selfId));
-	ret = sceNpManagerGetNpId(&selfId);
-	if (ret < 0)
-		return ret;
-
-	SceUInt8 reqPayload[16];
-	sceClibMemset(reqPayload, 0, sizeof(reqPayload));
-	sceClibMemcpy_safe(reqPayload + 8, &tick.tick, sizeof(tick.tick));
-	ret = npBasicJgaSendMessage(1, &selfId, &targetNpId, reqPayload, sizeof(reqPayload));
-	if (ret < 0)
-		return ret;
-
-	s_jgaActiveReqId = 1;
-	*outReqId = s_jgaActiveReqId;
-	sceClibMemcpy_safe(&s_jgaTargetNpId, &targetNpId, sizeof(s_jgaTargetNpId));
-	s_jgaExpireTick = tick;
-	return SCE_OK;
-}
-
-static int JgaSysAbortRequest(int32_t reqId)
-{
-	if (!s_jgaInitialized)
-		return kErrJgaReqNotInit;
-	if (s_jgaActiveReqId != 0 && s_jgaActiveReqId == reqId)
-		s_jgaActiveReqId = 0;
-	return SCE_OK;
-}
-
-static int JgaSysPoll()
-{
-	if (!s_jgaInitialized)
-		return kErrJgaReqNotInit;
-	npBasicJgaPoll();
-	if (s_jgaActiveReqId == 0)
-		return SCE_OK;
-
-	SceRtcTick now;
-	SceInt32 ret = sceRtcGetCurrentNetworkTick(&now);
-	if (ret < 0)
-		return ret;
-
-	if (now.tick > s_jgaExpireTick.tick) {
-		int reqId = s_jgaActiveReqId;
-		s_jgaActiveReqId = 0;
-		if (s_jgaCallback != NULL)
-			s_jgaCallback(reqId, s_jgaTargetNpId, 5, NULL, s_jgaCallbackArg);
-	}
-	return SCE_OK;
-}
-
 /* 0x8100fa18: MainThreadCallList poll trampoline for JoinGameAckTask */
 static void OnJgaPollTimer(void *userData)
 {
@@ -797,77 +578,6 @@ static void OnJgaCallbackStatic(int reqId, SceNpId npId, int eventType,
 	(void)reqId;
 	(void)npId;
 	static_cast<JoinGameAckTask *>(userData)->HandleJgaEvent(eventType, denyReason);
-}
-
-/* Minimal safe JSON string escaper matching 0x810223ee (\\u%04x, \\/, \\\\, \\b, \\f, \\n, \\r, \\t) */
-static void AppendJsonEscapedString(const char *src, paf::string &out)
-{
-	out += "\"";
-	if (src != NULL) {
-		for (const unsigned char *p = reinterpret_cast<const unsigned char *>(src);
-		     *p != '\0'; ++p) {
-			unsigned char ch = *p;
-			if (ch == '"') {
-				out += "\\\"";
-			} else if (ch == '\\') {
-				out += "\\\\";
-			} else if (ch == '/') {
-				out += "\\/";
-			} else if (ch == '\b') {
-				out += "\\b";
-			} else if (ch == '\f') {
-				out += "\\f";
-			} else if (ch == '\n') {
-				out += "\\n";
-			} else if (ch == '\r') {
-				out += "\\r";
-			} else if (ch == '\t') {
-				out += "\\t";
-			} else if (ch < 0x20u) {
-				char esc[8];
-				sce_paf_snprintf(esc, sizeof(esc), "\\u%04x",
-						 static_cast<unsigned int>(ch));
-				out += esc;
-			} else {
-				char cbuf[2] = { static_cast<char>(ch), '\0' };
-				out += cbuf;
-			}
-		}
-	}
-	out += "\"";
-}
-
-/* Format typed JSON primitive (0x8102202a: null/true/false/array/object/%lld/%llu/%f) */
-static void FormatJsonScalar(int kind, SceInt64 sVal, SceUInt64 uVal, double dVal,
-			     paf::string &out)
-{
-	char buf[64];
-	switch (kind) {
-	case 0:
-		out += "null";
-		break;
-	case 1:
-		out += (sVal != 0) ? "true" : "false";
-		break;
-	case 2:
-		sce_paf_snprintf(buf, sizeof(buf), "%lld", sVal);
-		out += buf;
-		break;
-	case 3:
-		sce_paf_snprintf(buf, sizeof(buf), "%llu", uVal);
-		out += buf;
-		break;
-	case 4:
-		sce_paf_snprintf(buf, sizeof(buf), "%f", dVal);
-		out += buf;
-		break;
-	case 5:
-		out += "array";
-		break;
-	default:
-		out += "object";
-		break;
-	}
 }
 
 } /* namespace */
@@ -997,22 +707,7 @@ SceInt32 FriendLibUriEscape(paf::string &outEscaped, const char *rawText)
 }
 
 /* ---------------- ProfileSessionBase & ProfileSessionInfo (0x8100d1a8..0x8100d50a, 0x81019f34..0x8101a404) ---------------- */
-
-/* 0x8100d1d0 / 0x8100d208 */
-ProfileSessionBase::ProfileSessionBase()
-	: m_sessionId(),
-	  m_sessionName(),
-	  m_createTimestamp(0),
-	  m_availablePlatforms(),
-	  m_maxUser(0),
-	  m_members()
-{
-}
-
-/* 0x8100d240 / 0x8100d2f0 / 0x8100d300 */
-ProfileSessionBase::~ProfileSessionBase()
-{
-}
+/* ProfileSessionBase::{ProfileSessionBase,~ProfileSessionBase} are defined in npp2_page_base.cpp */
 
 /* 0x8100d308 */
 void ProfileSessionBase::Reset()
@@ -1844,7 +1539,7 @@ const HistoryListItem &HistoryListCache::GetAt(int32_t index)
 		}
 	}
 	m_mutex.Unlock();
-	return s_emptyHistoryItem;
+	return g_emptyHistoryItem;
 }
 
 /* ---------------- MyHistoryListPage / MyHistoryListCache (0x8100b6f8..0x8100be28) ---------------- */
@@ -2057,7 +1752,7 @@ const MyHistoryListItem &MyHistoryListCache::GetAt(int32_t index)
 		}
 	}
 	m_mutex.Unlock();
-	return s_emptyMyHistoryItem;
+	return g_emptyMyHistoryItem;
 }
 
 /* ---------------- SessionMemberListPage / SessionMemberListCache (0x8100d5f8..0x8100dc6c) ---------------- */
@@ -2247,7 +1942,7 @@ const SessionMemberListItem &SessionMemberListCache::GetAt(int32_t index)
 		}
 	}
 	m_mutex.Unlock();
-	return s_emptySessionMemberItem;
+	return g_emptySessionMemberItem;
 }
 
 /* ---------------- AppLaunchJobQueue & Concrete Launch Jobs (0x8100e348..0x8100f19c) ---------------- */
@@ -2627,11 +2322,10 @@ ProfileWebApiJob::ProfileWebApiJob(Callback1<int32_t> *callback)
 {
 }
 
-ProfileWebApiJob::~ProfileWebApiJob()
-{
-}
+/* ProfileWebApiJob::~ProfileWebApiJob is defined in npp2_page_base.cpp */
 
 /* 0x810114cc */
+__attribute__((noinline))
 void ProfileWebApiJob::Cancel()
 {
 	paf::job::JobItem::Cancel();
@@ -2793,7 +2487,7 @@ SceInt32 ProfileWebApiJob::ExecuteGetSurface(const char *apiGroup, const char *p
 												ProfileWebApiAllocSurface;
 											paf::intrusive_ptr<paf::graph::Surface> loaded =
 												paf::graph::Surface::Load(
-													FriendLibGetSurfacePool(),
+													FriendLibImageManagerGetSurfacePool(),
 													imgBuf,
 													static_cast<int64_t>(ret),
 													&opt);
@@ -3775,173 +3469,6 @@ void WebApiSystemTerm()
 		sceSysmoduleUnloadModuleInternal(kWebApiSysmoduleId);
 		s_webApiModuleLoaded = false;
 	}
-}
-
-/* ---------------- SceNpFLBLWebApiWrapper (0x81021368..0x81022abe) ---------------- */
-
-int FlblWrapperInitialize(int webApiCtxId)
-{
-	s_flblMutex.Lock();
-	if (s_flblInitialized) {
-		s_flblMutex.Unlock();
-		return kErrFlblState;
-	}
-	if (webApiCtxId < 0) {
-		s_flblMutex.Unlock();
-		return kErrFlblInvalidArg;
-	}
-	s_flblWebApiCtx = webApiCtxId;
-	s_flblActiveReqId = -1;
-	s_flblInitialized = true;
-	s_flblMutex.Unlock();
-	return SCE_OK;
-}
-
-int FlblWrapperTerminate()
-{
-	s_flblMutex.Lock();
-	if (!s_flblInitialized) {
-		s_flblMutex.Unlock();
-		return kErrFlblState;
-	}
-	if (s_flblActiveReqId >= 0) {
-		sceNpWebApiAbortRequest(s_flblActiveReqId);
-		sceNpWebApiDeleteRequest(s_flblActiveReqId);
-		s_flblActiveReqId = -1;
-	}
-	s_flblWebApiCtx = -1;
-	s_flblInitialized = false;
-	s_flblMutex.Unlock();
-	return SCE_OK;
-}
-
-int FlblBuildRequestMessageJson(const char *requestMessage, paf::string &outJson)
-{
-	outJson.clear();
-	if (requestMessage == NULL)
-		return kErrFlblJsonBuild;
-
-	paf::string scalarSample;
-	FormatJsonScalar(0, 0, 0, 0.0, scalarSample);
-	FormatJsonScalar(1, 1, 0, 0.0, scalarSample);
-	FormatJsonScalar(1, 0, 0, 0.0, scalarSample);
-	FormatJsonScalar(2, 0, 0, 0.0, scalarSample);
-	FormatJsonScalar(3, 0, 0, 0.0, scalarSample);
-	FormatJsonScalar(4, 0, 0, 0.0, scalarSample);
-	FormatJsonScalar(5, 0, 0, 0.0, scalarSample);
-	FormatJsonScalar(6, 0, 0, 0.0, scalarSample);
-
-	outJson = "{\"";
-	outJson += "requestMessage";
-	outJson += "\":";
-	AppendJsonEscapedString(requestMessage, outJson);
-	outJson += "}";
-	return SCE_OK;
-}
-
-int FlblWrapperSendFriendOp(const char *targetOnlineId, int method, const char *requestMessage)
-{
-	if (targetOnlineId == NULL || targetOnlineId[0] == '\0')
-		return kErrFlblInvalidArg;
-
-	s_flblMutex.Lock();
-	if (!s_flblInitialized || s_flblWebApiCtx < 0) {
-		s_flblMutex.Unlock();
-		return kErrFlblState;
-	}
-
-	SceNpId selfId;
-	sceClibMemset(&selfId, 0, sizeof(selfId));
-	SceInt32 ret = sceNpManagerGetNpId(&selfId);
-	if (ret < 0) {
-		s_flblMutex.Unlock();
-		return ret;
-	}
-
-	char path[256];
-	sce_paf_snprintf(path, sizeof(path), "/v1/users/%s/friendList/%s",
-			 selfId.handle.data, targetOnlineId);
-
-	paf::string payload;
-	struct {
-		SceSize contentLength;
-		const char *contentType;
-	} contentParam;
-	contentParam.contentLength = 0;
-	contentParam.contentType = "application/json; charset=utf-8";
-	const void *bodyPtr = NULL;
-	SceSize bodyLen = 0;
-	if (requestMessage != NULL && requestMessage[0] != '\0') {
-		ret = FlblBuildRequestMessageJson(requestMessage, payload);
-		if (ret < 0) {
-			s_flblMutex.Unlock();
-			return ret;
-		}
-		bodyPtr = payload.c_str();
-		bodyLen = payload.size();
-		contentParam.contentLength = bodyLen;
-	}
-
-	SceInt64 reqId = -1;
-	ret = SceNpWebApi_0D910413(s_flblWebApiCtx, "userProfile", path, method,
-				   (bodyLen > 0) ? &contentParam : NULL, NULL, &reqId);
-	if (ret >= 0) {
-		s_flblActiveReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, bodyPtr, bodyLen);
-		if (ret >= 0) {
-			int status = 0;
-			ret = sceNpWebApiGetHttpStatusCode(reqId, &status);
-			if (ret >= 0 && (status < 200 || status >= 300))
-				ret = kErrFlblHttpError;
-		}
-		sceNpWebApiDeleteRequest(reqId);
-		s_flblActiveReqId = -1;
-	}
-
-	s_flblMutex.Unlock();
-	return ret;
-}
-
-int FlblWrapperSendBlockOp(const char *targetOnlineId, int method)
-{
-	if (targetOnlineId == NULL || targetOnlineId[0] == '\0')
-		return kErrFlblInvalidArg;
-
-	s_flblMutex.Lock();
-	if (!s_flblInitialized || s_flblWebApiCtx < 0) {
-		s_flblMutex.Unlock();
-		return kErrFlblState;
-	}
-
-	SceNpId selfId;
-	sceClibMemset(&selfId, 0, sizeof(selfId));
-	SceInt32 ret = sceNpManagerGetNpId(&selfId);
-	if (ret < 0) {
-		s_flblMutex.Unlock();
-		return ret;
-	}
-
-	char path[256];
-	sce_paf_snprintf(path, sizeof(path), "/v1/users/%s/blockList/%s",
-			 selfId.handle.data, targetOnlineId);
-
-	SceInt64 reqId = -1;
-	ret = SceNpWebApi_0D910413(s_flblWebApiCtx, "userProfile", path, method, NULL, NULL, &reqId);
-	if (ret >= 0) {
-		s_flblActiveReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, NULL, 0);
-		if (ret >= 0) {
-			int status = 0;
-			ret = sceNpWebApiGetHttpStatusCode(reqId, &status);
-			if (ret >= 0 && (status < 200 || status >= 300))
-				ret = kErrFlblHttpError;
-		}
-		sceNpWebApiDeleteRequest(reqId);
-		s_flblActiveReqId = -1;
-	}
-
-	s_flblMutex.Unlock();
-	return ret;
 }
 
 } /* namespace npp2 */

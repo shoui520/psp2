@@ -4,6 +4,12 @@
  * (0x8102b128..0x8102c696) for SceNpProfile2DialogPlugin
  * (vs0:sys/external/libcdlg_npprofile2.suprx).
  */
+#define PAF_FOCUS_NOINLINE_SHAPE
+#define PAF_WIDGET_NOINLINE_FINDCHILD_STR
+#define PAF_WIDGET_NOINLINE_SETFOCUSDIROFF
+#define PAF_HANDLER_NOINLINE_ENABLE_EVENT
+#define PAF_STRING_NOINLINE_DEFAULT_CTOR
+#define PAF_STRING_NOINLINE_PLUS_CSTR
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
@@ -41,6 +47,8 @@
 #include <widget/w_text.h>
 
 #include "npp2_common.h"
+
+extern paf::string shellFormatNumber(int value, int languageCode, const paf::string &countryCode);
 
 extern "C" {
 void ScePafMisc_925B7948(paf::cache::CacheImage *cache);
@@ -135,8 +143,18 @@ template <typename WidgetT>
 static inline __attribute__((always_inline)) WidgetT *FindTypedChildByName(
 	paf::ui::Widget *root, const char *name)
 {
-	paf::IDParam id(name);
-	return FindTypedChild<WidgetT>(root, id);
+	paf::ui::Widget *child = root->FindChild(name, 0);
+	if (child != NULL && child->IsInherit(WidgetT::TypeName()))
+		return static_cast<WidgetT *>(child);
+	return NULL;
+}
+
+/* 0x81060fa0: Convert a UTF-8 paf::string to a newly constructed paf::wstring */
+static __attribute__((noinline)) paf::wstring NearUtf8ToUtf16(const paf::string &src, int flags = 0)
+{
+	paf::wstring out;
+	paf::common::Utf8ToUtf16(src, &out, flags);
+	return out;
 }
 
 /* 312B: Per-game entry inside NearSelfProfileInfo / NearOtherProfileInfo */
@@ -603,7 +621,7 @@ public:
 	}
 
 	/* 0x8102aa5a / 0x8102ab1c */
-	virtual ~NearJobImageLoad()
+	__attribute__((noinline)) virtual ~NearJobImageLoad()
 	{
 		m_surface.clear();
 		m_maskSurface.clear();
@@ -737,9 +755,8 @@ __attribute__((noinline)) static paf::wstring FormatNearNumber(SceInt32 value)
 		if (sceRegMgrGetKeyStr("/CONFIG/NP", "country", country, 3, 0) != 0) {
 			utf8Text = "---";
 		} else {
-			char numBuf[32];
-			sce_paf_snprintf(numBuf, sizeof(numBuf), "%d", value);
-			paf::string formatted(numBuf);
+			paf::string countryStr(country);
+			paf::string formatted = shellFormatNumber(value, lang, countryStr);
 			if (!formatted.empty())
 				utf8Text = formatted;
 			else
@@ -814,7 +831,7 @@ public:
 	}
 
 	/* 0x81027a38 / 0x81027b14 (vtable slots 2/3) */
-	virtual ~NearProfileView()
+	__attribute__((noinline)) virtual ~NearProfileView()
 	{
 	}
 
@@ -892,7 +909,7 @@ public:
 				paf::ui::Widget *backBtn =
 					m_page->FindChild(paf::IDParam(kNearRcoBtnBack), 0);
 				if (backBtn != NULL) {
-					backBtn->m_focus_direction_off = false;
+					backBtn->SetFocusDirectionOff(false);
 					backBtn->SetFocusDirectionWidget(3, appIcon);
 					appIcon->SetFocusDirectionWidget(2, backBtn);
 					paf::ui::Widget *hostBack = SubPluginGetBackButton();
@@ -1394,9 +1411,7 @@ public:
 				paf::string commentUtf8(isSelf ? m_selfProfile.comment
 							       : m_otherProfile.comment);
 				if (!commentUtf8.empty()) {
-					paf::wstring commentWide;
-					paf::common::Utf8ToUtf16(commentUtf8, &commentWide, 0);
-					commentW->SetString(commentWide);
+					commentW->SetString(NearUtf8ToUtf16(commentUtf8, 0));
 				} else if (!formattedDate.empty()) {
 					paf::wstring tmpl(m_plugin->GetString(
 						paf::IDParam(kNearRcoStrCommentFallback)));
@@ -1476,9 +1491,7 @@ public:
 			if (titleW != NULL) {
 				if (sce_paf_strlen(games[i].titleName) != 0) {
 					paf::string titleUtf8(games[i].titleName);
-					paf::wstring titleWide;
-					paf::common::Utf8ToUtf16(titleUtf8, &titleWide, 0);
-					titleW->SetString(titleWide);
+					titleW->SetString(NearUtf8ToUtf16(titleUtf8, 0));
 				} else {
 					titleW->SetString(paf::wstring(L"---"));
 				}
@@ -1490,7 +1503,7 @@ public:
 				paf::wstring hotLabel(m_plugin->GetString(
 					paf::IDParam(kNearRcoStrHotLabel)));
 				sce_paf_swprintf(wideBuf, 256, L"  %d", games[i].hotCount);
-				hotLabel += wideBuf;
+				hotLabel = hotLabel + wideBuf;
 				hotW->SetString(hotLabel);
 			}
 		}

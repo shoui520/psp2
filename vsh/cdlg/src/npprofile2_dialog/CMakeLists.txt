@@ -19,7 +19,11 @@ set(MODULE_IMPORT_NAMES
 
 psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	npprofile2_dialog_plugin.cpp
+	npp2_page_base.cpp
 	npp2_data_webapi.cpp
+	npp2_history_empty.cpp
+	npp2_myhistory_empty.cpp
+	npp2_session_empty.cpp
 	npp2_profile_ui.cpp
 	npp2_list_factories.cpp
 	npp2_profile_cards.cpp
@@ -28,6 +32,9 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/ipmi_client.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/jga_response.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/setup.cpp
+	npp2_flbl_wrapper.cpp
+	npp2_flbl_json.cpp
+	npp2_jga_reqsys.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/jga_ipc.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility/raw_message_client.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility_ipc/np_imps_utility_ipc_message_client.cpp
@@ -53,6 +60,7 @@ psp2_module(vs0_sys_external_libcdlg_npprofile2 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_core.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
+	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
@@ -78,6 +86,7 @@ target_include_directories(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	"${PSP2_SRC}/vsh/app/shell/src/livespace_db"
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
+	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
 	"${PSP2_SRC}/vsh/lowlayer/src"
 )
 
@@ -86,6 +95,7 @@ target_compile_definitions(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	FRIEND_SELECT_EMBEDDED
 	FRIEND_SELECT_INLINE_PAGE_CACHE
 	FRIEND_SELECT_USE_SHELL_POPUP_LIST
+	POPUP_LIST_INLINE_HELPERS
 )
 target_link_options(vs0_sys_external_libcdlg_npprofile2 PRIVATE
 	-Wl,--gc-sections
@@ -111,12 +121,36 @@ set_source_files_properties(
 set_source_files_properties(
 	npp2_profile_cards.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/friend_select/friend_lib_http.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+)
+set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+	COMPILE_DEFINITIONS "PAF_HANDLER_NOINLINE_TIMEOUT;POPUP_LIST_CDLG_HASHES"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_GRAPHICS_DRAWOBJ_EFFECT_PATH_H"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
+	PROPERTIES COMPILE_DEFINITIONS "ACTIVITY_SHADER_CDLG"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/filelist/base_activity2_visualizer.cpp
+	${PSP2_SRC}/vsh/app/shell/src/filelist/live2_cell_source.cpp
+	${PSP2_SRC}/vsh/app/shell/src/filelist/lv2comment_activity_visualizer.cpp
+	npp2_contacts_pa.cpp
+	PROPERTIES COMPILE_DEFINITIONS "FILELIST_CDLG_NPPROFILE2"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/filelist/lv1status_activity2_visualizer.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_WIDGET_NOINLINE_HIDE_FLOAT;FILELIST_CDLG_NPPROFILE2"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/common/src/np/npbasic/setup.cpp
@@ -124,7 +158,9 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
-	PROPERTIES COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/paf/include/rtc/rtc.h"
+	PROPERTIES
+	COMPILE_DEFINITIONS "SHELL_TEXT_UTIL_FORMAT_NUMBER"
+	COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/paf/include/rtc/rtc.h"
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/md5/libmd5.c
@@ -132,6 +168,7 @@ set_source_files_properties(
 	COMPILE_OPTIONS "-fno-stack-protector"
 )
 set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/md5/md5.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )

@@ -23,6 +23,7 @@
 #include <widget/core/widget.h>
 #include <widget/w_button_base.h>
 #include <widget/w_list_item.h>
+#include "lsdb_keys.h"
 #include <widget/w_list_view.h>
 #include <widget/w_plane.h>
 #include <widget/w_scene.h>

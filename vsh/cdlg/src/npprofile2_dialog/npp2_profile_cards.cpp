@@ -23,6 +23,7 @@
 #include <std/vector>
 #include <common/string_util.h>
 #include <graphics/drawobj/draw_obj.h>
+#include "lsdb_keys.h"
 #include <graphics/surface/surface.h>
 #include <graphics/text/text_layout.h>
 #include <math/ngp/v4.h>
@@ -246,12 +247,7 @@ MainPageItemFactory::MainPageItemFactory(Callback1<int32_t> *actionCb)
 {
 }
 
-/* 0x81018b70 / 0x81018b98 */
-MainPageItemFactory::~MainPageItemFactory()
-{
-	if (m_actionCb != NULL)
-		delete m_actionCb;
-}
+/* 0x81018b70 / 0x81018b98: ~MainPageItemFactory() defined inline in npp2_common.h */
 
 /* 0x81018bc4 */
 void MainPageItemFactory::BindTopHeader(Widget *topGroup)

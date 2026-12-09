@@ -21,6 +21,7 @@ psp2_module(vs0_sys_external_libcdlg_np_message KIND user COMPILER snc SOURCES
 	../../../../sys/internal/usermode/src/friend_select/friend_lib_update_button.cpp
 	../../../../sys/internal/usermode/src/friend_select/friend_lib_http.cpp
 	../../../../sys/internal/usermode/src/friend_select/popup_list_view.cpp
+	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
 	../../../../sys/sdk/target/src/libsnc/unwind_pr1.c
 )
@@ -49,5 +50,10 @@ set_source_files_properties(
 	../../../../sys/internal/usermode/src/friend_select/friend_lib_http.cpp
 	../../../../sys/internal/usermode/src/friend_select/popup_list_view.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+)
+set_source_files_properties(
+	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector"
 )
 target_link_options(vs0_sys_external_libcdlg_np_message PRIVATE -Wl,--gc-sections)

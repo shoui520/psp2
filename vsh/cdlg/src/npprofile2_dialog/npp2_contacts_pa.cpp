@@ -763,7 +763,7 @@ public:
 	ContactsPaLv2CommentVisualizer(
 		paf::ui::Widget *parent, paf::Plugin *plugin,
 		paf::cache::CacheManager *cacheManager,
-		const paf::common::SharedPtr<filelist::Live2Iterator> &iterator,
+		paf::common::SharedPtr<filelist::Live2Iterator> iterator,
 		SceInt64 cellId,
 		const paf::intrusive_ptr<filelist::Live2Record> &parentRecord,
 		paf::Plugin *paPlugin,
@@ -1027,7 +1027,7 @@ public:
 	__attribute__((noinline)) ContactsPaLv1StatusVisualizer(
 		paf::ui::Widget *parent, paf::Plugin *plugin,
 		paf::cache::CacheManager *cacheManager,
-		const paf::common::SharedPtr<filelist::Live2Iterator> &iterator,
+		paf::common::SharedPtr<filelist::Live2Iterator> iterator,
 		SceInt64 cellId)
 		: filelist::Lv1StatusActivityVisualizer(
 			  parent, plugin, cacheManager, iterator, cellId),
@@ -1780,6 +1780,7 @@ public:
 	__attribute__((noinline)) void CloseView()
 	{
 		if (m_view != NULL) {
+			filelist::activityUiTermFileList(m_view->m_fileList);
 			m_view->CancelJobs();
 			m_view->Term();
 			delete m_view;
@@ -1793,6 +1794,7 @@ public:
 		PaListController *ctrl = s_paListCtrl;
 		if (ctrl != NULL) {
 			if (ctrl->m_view != NULL) {
+				filelist::activityUiTermFileList(ctrl->m_view->m_fileList);
 				ctrl->m_view->CancelJobs();
 				ctrl->m_view->Term();
 				delete ctrl->m_view;

@@ -42,23 +42,6 @@ void SceNpMessageDialogPlugin_47DA49AB(paf::Plugin *plugin);
 
 using namespace paf;
 
-namespace paf {
-template <>
-inline __attribute__((always_inline)) list<SceNpId, allocator<SceNpId> >::~list()
-{
-	if (head != NULL) {
-		_Node *cur = head->next;
-		while (cur != head) {
-			_Node *next = cur->next;
-			destroy(&cur->value);
-			operator delete(cur);
-			cur = next;
-		}
-		operator delete(head);
-	}
-}
-}
-
 extern "C" void *__dso_handle;
 void *__dso_handle;
 
@@ -155,26 +138,7 @@ public:
 	}
 };
 
-__attribute__((noinline)) static int loadSysmoduleInternalWithArg(SceUInt32 id, SceSize args,
-								  void *argp, SceUInt32 flags,
-								  int *status)
-{
-	SysmoduleUserOpt opt;
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleLoadModuleInternalWithArg(id, args, argp, &opt);
-}
-
-__attribute__((noinline)) static int unloadSysmoduleInternalWithArg(SceUInt32 id, SceSize args,
-								    void *argp, SceUInt32 flags,
-								    int *status)
-{
-	SysmoduleUserOpt opt;
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleUnloadModuleInternalWithArg(id, args, argp, &opt);
-}
-
+#include "../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.h"
 static bool s_abortHandled = false;
 static job::JobQueue *s_pluginLoadQueue = NULL;
 static Plugin::ModuleInterface s_moduleInterface;
@@ -303,9 +267,9 @@ static void npMessagePluginInit(Plugin *plugin)
 	s_pluginLoadQueue = new job::JobQueue("ScePsmDialogPluginLoadQueue", &opt);
 
 	if (Framework::Instance()->GetMode() == 5) {
-		loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_BXCE, 0, NULL, 16, NULL);
-		loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_SQLITE_VSH, 0, NULL, 16, NULL);
-		loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_DBUTIL, 0, NULL, 16, NULL);
+		sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_BXCE, 0, NULL, 16, NULL);
+		sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_SQLITE_VSH, 0, NULL, 16, NULL);
+		sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_DBUTIL, 0, NULL, 16, NULL);
 		static PafBxceAllocator s_bxceAllocator;
 		ScebXCe_EB4E6C8D(&s_bxceAllocator, NULL);
 		ScebXCe_EF4AF9F9(0, NULL);
@@ -385,9 +349,9 @@ static void npMessagePluginExit(Plugin *plugin)
 	if (Framework::Instance()->GetMode() == 5) {
 		npCommunityTerm();
 		ScebXCe_2ECC8276();
-		unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_BXCE, 0, NULL, 0, NULL);
-		unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_SQLITE_VSH, 0, NULL, 0, NULL);
-		unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_DBUTIL, 0, NULL, 0, NULL);
+		sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_BXCE, 0, NULL, 0, NULL);
+		sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_SQLITE_VSH, 0, NULL, 0, NULL);
+		sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_DBUTIL, 0, NULL, 0, NULL);
 	}
 	if (s_pluginLoadQueue != NULL) {
 		s_pluginLoadQueue->CancelAllItems();
@@ -952,19 +916,19 @@ bool ScePsmJobPluginLoad::ExecuteLoadUnload(SceInt32 kind)
 
 	switch (kind) {
 	case NP_MSG_JOB_LOAD_IMPL:
-		if (loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_DIALOG_IMPL,
+		if (sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_DIALOG_IMPL,
 						 0, NULL, loadFlags, NULL) < 0)
 			return false;
 		break;
 	case NP_MSG_JOB_UNLOAD_IMPL:
-		if (unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_DIALOG_IMPL,
+		if (sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_DIALOG_IMPL,
 						   0, NULL, 0, NULL) < 0)
 			return false;
 		break;
 	case NP_MSG_JOB_LOAD_CONTACTS: {
-		if (loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY,
+		if (sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY,
 						 0, NULL, loadFlags, NULL) < 0 ||
-		    loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_CONTACTS,
+		    sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_CONTACTS,
 						 0, NULL, loadFlags, NULL) < 0)
 			return false;
 		string dbPath;
@@ -990,20 +954,20 @@ bool ScePsmJobPluginLoad::ExecuteLoadUnload(SceInt32 kind)
 		sce_paf_memset(mountPoint, 0, sizeof(mountPoint));
 		sceAppMgrAppDataMount(NP_MSG_APPDATA_MOUNT_FRIENDS_DB, mountPoint);
 		sceAppMgrUmount(mountPoint);
-		if (unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_CONTACTS,
+		if (sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_NP_MESSAGE_CONTACTS,
 						   0, NULL, 0, NULL) < 0 ||
-		    unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY,
+		    sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_DB_RECOVERY_UTILITY,
 						   0, NULL, 0, NULL) < 0)
 			return false;
 		break;
 	}
 	case NP_MSG_JOB_LOAD_PARTY_MEMBERS:
-		if (loadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_PARTY_MEMBER_LIST,
+		if (sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_PARTY_MEMBER_LIST,
 						 0, NULL, loadFlags, NULL) < 0)
 			return false;
 		break;
 	case NP_MSG_JOB_UNLOAD_PARTY_MEMBERS:
-		if (unloadSysmoduleInternalWithArg(SCE_SYSMODULE_INTERNAL_PARTY_MEMBER_LIST,
+		if (sceSysmoduleUnloadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_PARTY_MEMBER_LIST,
 						   0, NULL, 0, NULL) < 0)
 			return false;
 		break;
