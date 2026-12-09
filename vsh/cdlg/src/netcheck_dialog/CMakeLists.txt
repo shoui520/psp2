@@ -94,6 +94,10 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_changeinfo.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PATCH_CHK_CHANGEINFO_INLINE_VEC_DTOR"
+)
+set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c

@@ -1,6 +1,6 @@
 /*
  * SceNpGameCustomDataDlgImpl (vs0:sys/external/libcdlg_game_custom_data_impl.suprx):
- * TaskManager (SceGameCustomDataDlgTask) worker thread and serialized job queue.
+ * TaskManager background worker thread and serialized GcdTask queue.
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -8,127 +8,168 @@
 
 namespace gcd_dlg {
 
-/* --- GcdTask --- */
-
-GcdTask::GcdTask()
-	: m_taskId(0),
-	  m_canceled(false)
-{
-}
-
-GcdTask::~GcdTask()
-{
-}
-
-void GcdTask::NotifyDone(SceInt32 result)
-{
-	(void)result;
-}
-
-/* --- TaskManager --- */
-
 TaskManager::TaskManager()
 	: paf::thread::Thread(0x10000102, 0x8000, "SceGameCustomDataDlgTaskManager", NULL),
 	  m_lock("SceGameCustomDataDlgTask", 0),
-	  m_sema("SceGameCustomDataDlgTask", 0, 0x7FFFFFFF, 0),
-	  m_nextTaskId(1),
-	  m_running(false)
+	  m_sema("SceGameCustomDataDlgTask", 0, 256, 0),
+	  m_started(false)
 {
 }
 
 TaskManager::~TaskManager()
 {
-	Stop();
 }
 
 SceInt32 TaskManager::Start()
 {
-	if (m_running)
-		return SCE_OK;
+	if (paf::thread::Thread::Start() != 0)
+		return -1;
+	GetApp()->GetEventMgr().AddListener(this);
+	m_started = true;
+	return 0;
+}
 
-	m_running = true;
-	return paf::thread::Thread::Start();
+__attribute__((noinline)) IntrusivePtr<GcdTask> TaskManager::GetCurrentTask()
+{
+	m_lock.Lock();
+	IntrusivePtr<GcdTask> task = m_current;
+	m_lock.Unlock();
+	return task;
 }
 
 void TaskManager::Stop()
 {
-	if (!m_running)
+	if (!m_started)
 		return;
-
-	m_running = false;
-	CancelTasks(-1);
+	GetApp()->GetEventMgr().RemoveListener(this);
 	Cancel();
-	m_sema.Release();
-	Join();
-
 	m_lock.Lock();
 	m_queue.clear();
-	m_current.Reset(NULL);
 	m_lock.Unlock();
+	m_sema.Release();
+	Join();
 }
 
-SceInt32 TaskManager::Enqueue(const IntrusivePtr<GcdTask> &task)
+__attribute__((noinline)) void TaskManager::HandleCancelEvent(IntrusivePtr<DialogEvent> ev)
 {
-	if (task.Get() == NULL || !m_running)
-		return -1;
+	IntrusivePtr<GcdTask> target(static_cast<GcdTask *>(ev->m_obj.Get()));
+	if (target.Get() == NULL)
+		return;
+
+	IntrusivePtr<GcdTask> cur = GetCurrentTask();
+	if (cur.Get() == NULL)
+		return;
+
+	if (cur.Get() == target.Get())
+		GetApp()->GetServiceClient().AbortCurrent();
+}
+
+__attribute__((noinline)) SceInt32 TaskManager::OnSubEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->m_id == EV_TASK_CANCEL)
+		HandleCancelEvent(ev);
+	return 0;
+}
+
+SceInt32 TaskManager::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->IsMainThread())
+		return 0;
+	return OnSubEvent(ev);
+}
+
+__attribute__((noinline)) IntrusivePtr<GcdTask> TaskManager::EnqueueInternal(IntrusivePtr<GcdTask> task, bool front)
+{
+	if (task.Get() == NULL)
+		return IntrusivePtr<GcdTask>();
 
 	m_lock.Lock();
-	SceInt32 id = m_nextTaskId++;
-	task->SetTaskId(id);
-	m_queue.push_back(task);
-	m_lock.Unlock();
+	IntrusivePtr<GcdTask> cur = m_current;
+	bool rejected = task->PruneQueueAndCurrent(m_queue, cur);
+	if (rejected) {
+		m_lock.Unlock();
+		return IntrusivePtr<GcdTask>();
+	}
 
+	if (front)
+		m_queue.push_front(task);
+	else
+		m_queue.push_back(task);
 	m_sema.Release();
-	return id;
+	IntrusivePtr<GcdTask> ret = task;
+	m_lock.Unlock();
+	return ret;
 }
 
-void TaskManager::CancelTasks(SceInt32 taskType)
+IntrusivePtr<GcdTask> TaskManager::Enqueue(IntrusivePtr<GcdTask> task)
+{
+	return EnqueueInternal(task, false);
+}
+
+void TaskManager::CancelByMask(SceInt32 mask)
 {
 	m_lock.Lock();
 	for (paf::list<IntrusivePtr<GcdTask> >::iterator it = m_queue.begin();
 	     it != m_queue.end(); ) {
-		if ((*it).Get() != NULL && (taskType < 0 || (*it)->GetType() == taskType)) {
-			(*it)->SetCanceled(true);
-			(*it)->OnCancel();
+		if (((*it)->GetTypeBit() & mask) != 0)
 			it = m_queue.erase(it);
-		} else {
+		else
 			++it;
-		}
 	}
-	if (m_current.Get() != NULL && (taskType < 0 || m_current->GetType() == taskType)) {
-		m_current->SetCanceled(true);
-		m_current->OnCancel();
-	}
+	if (m_current.Get() != NULL && (m_current->GetTypeBit() & mask) != 0)
+		m_current->Cancel();
 	m_lock.Unlock();
 }
 
-void TaskManager::OnEvent(const IntrusivePtr<DialogEvent> &ev)
+void TaskManager::RunTask(IntrusivePtr<GcdTask> task)
 {
-	(void)ev;
+	IntrusivePtr<DialogEvent> ev(
+		new DialogEvent(task->GetDoneEventId(), 0, 0, IntrusivePtr<RefObj>()));
+	if (ev.Get() == NULL)
+		return;
+
+	SceInt32 res = task->Execute(ev);
+
+	m_lock.Lock();
+	m_current.Reset(NULL);
+	m_lock.Unlock();
+
+	if (IsCanceled())
+		return;
+
+	ev->m_valueA = res;
+	ev->m_obj = IntrusivePtr<RefObj>(task.Get());
+	GetApp()->GetEventMgr().PostMain(ev);
+}
+
+IntrusivePtr<GcdTask> TaskManager::PopNextTask()
+{
+	m_lock.Lock();
+	IntrusivePtr<GcdTask> task;
+	while (m_queue.size() != 0) {
+		task = m_queue.front();
+		if (task.Get() == NULL)
+			break;
+		m_queue.pop_front();
+		if (!task->IsCanceled())
+			break;
+		task.Reset(NULL);
+	}
+	m_current = task;
+	m_lock.Unlock();
+	return task;
 }
 
 void TaskManager::EntryFunction()
 {
-	while (m_running && !IsCanceled()) {
+	for (;;) {
 		m_sema.Acquire();
-		if (!m_running || IsCanceled())
+		if (IsCanceled())
 			break;
 
-		IntrusivePtr<GcdTask> job;
-		m_lock.Lock();
-		if (m_queue.size() > 0) {
-			job = m_queue.front();
-			m_queue.pop_front();
-			m_current = job;
-		}
-		m_lock.Unlock();
-
-		if (job.Get() != NULL && !job->IsCanceled())
-			job->Execute();
-
-		m_lock.Lock();
-		m_current.Reset(NULL);
-		m_lock.Unlock();
+		IntrusivePtr<GcdTask> task = PopNextTask();
+		if (task.Get() != NULL)
+			RunTask(task);
 	}
 }
 

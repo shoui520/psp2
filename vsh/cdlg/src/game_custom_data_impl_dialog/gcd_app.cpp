@@ -1,22 +1,168 @@
 /*
  * SceNpGameCustomDataDlgImpl (vs0:sys/external/libcdlg_game_custom_data_impl.suprx):
- * GcdDialogApp lifecycle, graphics initialization, initial page routing, and work results.
+ * GcdDialogApp application controller, manager lifecycle, page routing,
+ * and CommonDialog work memory result/send-state serialization.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
-#include <kernel/processmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <wchar.h>
-#include <graphics/surface/surface.h>
 #include <activity_drawobj.h>
 #include "gcd_common.h"
+
+extern "C" SceUID sceKernelGetProcessId(void);
 
 namespace gcd_dlg {
 
 namespace {
+
+struct AppMgrStatusBuffer {
+	SceUInt8 header[12];
+	char titleId[116];
+};
+
+} /* anonymous namespace */
+
+GcdDialogApp::GcdDialogApp(paf::Plugin *plugin)
+	: m_plugin(plugin),
+	  m_dialogStatus(0),
+	  m_mainThreadId(-1),
+	  m_resultErrorCode(0),
+	  m_resultUserAction(1)
+{
+}
+
+GcdDialogApp::~GcdDialogApp()
+{
+}
+
+void GcdDialogApp::SetResult(IntrusivePtr<GcdItemEntry> entry, SceInt32 errorCode,
+			     SceInt32 userAction, SceInt32 dialogStatus)
+{
+	m_resultItem = entry;
+	m_resultErrorCode = errorCode;
+	m_resultUserAction = userAction;
+	m_dialogStatus = dialogStatus;
+}
+
+void GcdDialogApp::OpenErrorOnlyPage(SceInt32 errorCode, SceUInt32 msgResId)
+{
+	if (errorCode != 0)
+		m_resultErrorCode = errorCode;
+
+	ErrorOnlyPage *page = new ErrorOnlyPage(errorCode, msgResId);
+	if (page == NULL) {
+		GetApp()->SetResult(IntrusivePtr<GcdItemEntry>(), errorCode, 2, 1);
+		GetApp()->GetEventMgr().PostMain(EV_APP_FINISH);
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(page));
+	m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_ERROR_ONLY);
+}
+
+SceInt32 GcdDialogApp::SetupRecvPages()
+{
+	PageBase *listPage = new DataListPage();
+	if (listPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(listPage));
+
+	PageBase *getPage = new DataGetPage();
+	if (getPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(getPage));
+
+	PageBase *detailPage = new DataDetailPage();
+	if (detailPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(detailPage));
+
+	m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_DATA_LIST);
+	return 0;
+}
+
+void GcdDialogApp::RestoreAddressList()
+{
+	for (SceInt32 i = 0; i < SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i) {
+		if (m_state.addresses[i].handle.data[0] == '\0')
+			break;
+		IntrusivePtr<UserItem> user =
+			m_dataMgr->GetOrCreateUser(m_state.addresses[i].handle.data);
+		m_sendState.m_addedRecipients.push_back(user);
+	}
+
+	m_sendState.m_recipients.clear();
+	for (SceUInt32 i = 0; i < m_state.sentNpIdCount; ++i) {
+		IntrusivePtr<UserItem> user =
+			m_dataMgr->GetOrCreateUser(m_state.sentNpId[i].handle.data);
+		m_sendState.m_recipients.push_back(user);
+	}
+
+	m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_ADDRESS_LIST);
+}
+
+SceInt32 GcdDialogApp::SetupSendPages()
+{
+	PageBase *sendPage = new DataSendPage();
+	if (sendPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(sendPage));
+
+	PageBase *addrPage = new AddressListPage();
+	if (addrPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(addrPage));
+
+	PageBase *onlineIdPage = new OnlineIdInputPage();
+	if (onlineIdPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(onlineIdPage));
+
+	if (m_dialogStatus <= 1) {
+		UserItemListPayload *payload =
+			new UserItemListPayload(m_sendState.m_recipients);
+		m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_DATA_SEND, 0,
+				    IntrusivePtr<RefObj>(payload));
+	} else {
+		RestoreAddressList();
+	}
+	return 0;
+}
+
+void GcdDialogApp::SeedSendState()
+{
+	if (m_param.dataParam == NULL)
+		return;
+
+	const SceGameCustomDataDialogAddressParam &addrParam =
+		(m_param.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL)
+			? m_param.dataParam->SendUrlInfo.addressParam
+			: m_param.dataParam->SendInfo.addressParam;
+
+	if (addrParam.addressType == SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_TYPE_USERDISABLE) {
+		const SceNpOnlineId *ids = addrParam.addressInfo.UserSelectDisableAddress.onlineIds;
+		SceUInt32 count = addrParam.addressInfo.UserSelectDisableAddress.onlineIdsCount;
+		for (SceUInt32 i = 0; i < count; ++i) {
+			IntrusivePtr<UserItem> user = m_dataMgr->GetOrCreateUser(ids[i].data);
+			m_sendState.m_recipients.push_back(user);
+		}
+	}
+
+	m_sendState.m_addedRecipients.clear();
+	m_sendState.m_body = m_state.savedBody;
+}
 
 struct SurfaceMarginAccessor : public paf::graph::Surface {
 	static void SetMargins(paf::graph::Surface *surface,
@@ -30,399 +176,278 @@ struct SurfaceMarginAccessor : public paf::graph::Surface {
 	}
 };
 
-struct AppMgrStatusInfo {
-	SceUInt32 header[3];
-	char titleId[16];
-	char reserved[100];
-};
-
-} /* namespace */
-
-/* --- SendState --- */
-
-SendState::SendState()
-	: m_flags(0)
-{
-}
-
-SendState::~SendState()
-{
-}
-
-void SendState::Clear()
-{
-	m_flags = 0;
-	m_selectedUsers.clear();
-	m_initialUsers.clear();
-	m_messageText.clear();
-}
-
-bool SendState::AddRecipient(const IntrusivePtr<UserItem> &user)
-{
-	if (user.Get() == NULL)
-		return false;
-	if (HasRecipient(user->GetOnlineId()))
-		return false;
-	if (m_selectedUsers.size() >= SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER)
-		return false;
-	m_selectedUsers.push_back(user);
-	return true;
-}
-
-bool SendState::RemoveRecipient(const paf::string &onlineId)
-{
-	for (paf::vector<IntrusivePtr<UserItem> >::iterator it = m_selectedUsers.begin();
-	     it != m_selectedUsers.end(); ++it) {
-		if ((*it).Get() != NULL && (*it)->GetOnlineId() == onlineId) {
-			m_selectedUsers.erase(it);
-			return true;
-		}
-	}
-	return false;
-}
-
-bool SendState::HasRecipient(const paf::string &onlineId) const
-{
-	for (SceSize i = 0; i < m_selectedUsers.size(); ++i) {
-		if (m_selectedUsers[i].Get() != NULL &&
-		    m_selectedUsers[i]->GetOnlineId() == onlineId)
-			return true;
-	}
-	return false;
-}
-
-/* --- GcdDialogApp --- */
-
-GcdDialogApp::GcdDialogApp(paf::Plugin *plugin)
-	: m_plugin(plugin),
-	  m_dialogResult(SCE_COMMON_DIALOG_RESULT_USER_CANCELED),
-	  m_mainThreadId(-1),
-	  m_taskMgr(NULL),
-	  m_pageMgr(NULL),
-	  m_dialogMgr(NULL),
-	  m_networkMgr(NULL),
-	  m_dataMgr(NULL),
-	  m_errorCode(SCE_OK),
-	  m_status(1),
-	  m_graphicsInited(false)
-{
-	sce_paf_memset(&m_workParam, 0, sizeof(m_workParam));
-	sce_paf_memset(&m_commId, 0, sizeof(m_commId));
-}
-
-GcdDialogApp::~GcdDialogApp()
-{
-	Stop();
-}
-
 void GcdDialogApp::InitGraphics()
 {
-	if (m_graphicsInited)
-		return;
-
 	arlGraphicsInit(0);
-	m_graphicsInited = true;
 
-	if (m_plugin != NULL) {
-		paf::intrusive_ptr<paf::graph::Surface> surfLeft =
-			m_plugin->GetTexture(paf::IDParam(0x580EB100u));
-		if (surfLeft.get() != NULL)
-			SurfaceMarginAccessor::SetMargins(surfLeft.get(), 14, 5, 0, 0);
+	paf::intrusive_ptr<paf::graph::Surface> tex =
+		m_plugin->GetTexture(paf::IDParam(0x580EB100u));
+	if (tex.get() != NULL)
+		SurfaceMarginAccessor::SetMargins(tex.get(), 14, 0, 0, 5);
 
-		paf::intrusive_ptr<paf::graph::Surface> surfRight =
-			m_plugin->GetTexture(paf::IDParam(0x91661F69u));
-		if (surfRight.get() != NULL)
-			SurfaceMarginAccessor::SetMargins(surfRight.get(), 0, 5, 14, 0);
-	}
-}
-
-void GcdDialogApp::TermGraphics()
-{
-	if (!m_graphicsInited)
-		return;
-	arlGraphicsTerm();
-	m_graphicsInited = false;
-}
-
-SceInt32 GcdDialogApp::Start(const CommonDialogGameCustomDataParam *work,
-			     const SceNpCommunicationId *commId)
-{
-	if (work == NULL || commId == NULL) {
-		m_errorCode = kErrInvalidMode;
-		return m_errorCode;
-	}
-
-	m_mainThreadId = sceKernelGetThreadId();
-	m_workParam = *work;
-	m_commId = *commId;
-	m_dialogResult = SCE_COMMON_DIALOG_RESULT_USER_CANCELED;
-	m_errorCode = SCE_OK;
-	m_status = 1;
-
-	char commBuf[16];
-	sce_paf_memset(commBuf, 0, sizeof(commBuf));
-	if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), 7, commBuf, 13) < 0)
-		m_errorCode = kErrCommIdFailed;
-	if (sce_paf_strlen(commBuf) == 0) {
-		sce_paf_snprintf(commBuf, sizeof(commBuf), "%s_%02d",
-				 m_commId.data,
-				 static_cast<unsigned int>(static_cast<unsigned char>(m_commId.num)));
-	}
-	m_commIdStr = commBuf;
-
-	AppMgrStatusInfo statusInfo;
-	sce_paf_memset(&statusInfo, 0, sizeof(statusInfo));
-	sceAppMgrGetStatusByName(NULL, &statusInfo);
-	m_titleId = statusInfo.titleId;
-
-	char titleNameBuf[256];
-	sce_paf_memset(titleNameBuf, 0, sizeof(titleNameBuf));
-	if (sceAppMgrAppParamGetString(sceKernelGetProcessId(), 10, titleNameBuf,
-				       sizeof(titleNameBuf) - 1) == 0) {
-		m_titleName = titleNameBuf;
-	} else {
-		m_errorCode = kErrTitleInfoFailed;
-	}
-
-	InitGraphics();
-
-	m_dataMgr = new GcdDataManager();
-	m_dialogMgr = new DialogManager();
-	m_pageMgr = new PageManager();
-	m_networkMgr = new NetworkManager();
-	m_taskMgr = new TaskManager();
-
-	if (m_dataMgr == NULL || m_dialogMgr == NULL || m_pageMgr == NULL ||
-	    m_networkMgr == NULL || m_taskMgr == NULL) {
-		m_errorCode = kErrLackSslPool;
-		return m_errorCode;
-	}
-
-	if (m_eventMgr.Start() < 0) {
-		m_errorCode = kErrLackSslPool;
-		return m_errorCode;
-	}
-
-	m_eventMgr.RegisterMainListener(m_dialogMgr);
-	m_eventMgr.RegisterMainListener(m_pageMgr);
-	m_eventMgr.RegisterSubListener(m_networkMgr);
-	m_eventMgr.RegisterSubListener(m_taskMgr);
-
-	if (m_networkMgr->Start() < 0 || m_taskMgr->Start() < 0) {
-		m_errorCode = kErrLackSslPool;
-		return m_errorCode;
-	}
-
-	if (m_serviceClient.CreateCore() < 0) {
-		m_errorCode = kErrLackSslPool;
-		return m_errorCode;
-	}
-
-	return OpenInitialPages();
+	tex = m_plugin->GetTexture(paf::IDParam(0x91661F69u));
+	if (tex.get() != NULL)
+		SurfaceMarginAccessor::SetMargins(tex.get(), 0, 0, 14, 5);
 }
 
 SceInt32 GcdDialogApp::OpenInitialPages()
 {
-	/* Check NP sign-in state */
-	int signedIn = 0;
-	if (SceNpManager_E45E4003(&signedIn) < 0 || signedIn == 0) {
-		m_errorCode = kErrNotSignedIn;
-		PageBase *errPage = CreateErrorOnlyPage();
-		if (errPage != NULL) {
-			m_pageMgr->RegisterPage(errPage);
-			IntrusivePtr<DialogOpenPayload> p(new DialogOpenPayload());
-			p->m_dialogType = DIALOG_TYPE_MSG;
-			p->m_errorCode = kErrNotSignedIn;
-			if (m_plugin != NULL) {
-				const wchar_t *msg = m_plugin->GetString(paf::IDParam(0x42D4C19Bu));
-				if (msg != NULL)
-					p->m_message = msg;
-			}
-			m_eventMgr.PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_ERROR_ONLY, 0,
-						 IntrusivePtr<RefObj>(p.Get()));
-		}
-		return SCE_OK;
+	InitGraphics();
+
+	if (!m_dataMgr->IsSignedIn()) {
+		OpenErrorOnlyPage(kErrNotSignedIn, 0x42D4C19Bu);
+		return -1;
 	}
 
-	/* Check parental control chat/content restriction */
-	if (CheckParentalControlRestricted()) {
-		m_errorCode = kErrParentalControl;
-		PageBase *errPage = CreateErrorOnlyPage();
-		if (errPage != NULL) {
-			m_pageMgr->RegisterPage(errPage);
-			IntrusivePtr<DialogOpenPayload> p(new DialogOpenPayload());
-			p->m_dialogType = DIALOG_TYPE_MSG;
-			p->m_errorCode = kErrParentalControl;
-			if (m_plugin != NULL) {
-				const wchar_t *msg = m_plugin->GetString(paf::IDParam(0xC51AA4A4u));
-				if (msg != NULL)
-					p->m_message = msg;
-			}
-			m_eventMgr.PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_ERROR_ONLY, 0,
-						 IntrusivePtr<RefObj>(p.Get()));
-		}
-		return SCE_OK;
+	if (EnqueueInitServiceTask() != 0) {
+		OpenErrorOnlyPage(kErrParentalControl, 0xC51AA4A4u);
+		return -1;
 	}
 
-	SceGameCustomDataDialogMode mode = m_workParam.param.mode;
-	if (mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND ||
-	    mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL) {
-		/* Seed initial recipients from work memory if provided */
-		if (m_workParam.addressCount > 0) {
-			SceUInt32 count = m_workParam.addressCount;
-			if (count > SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER)
-				count = SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER;
-			for (SceUInt32 i = 0; i < count; ++i) {
-				const char *oid = m_workParam.addresses[i].handle.data;
-				if (oid[0] != '\0') {
-					IntrusivePtr<UserItem> u =
-						m_dataMgr->GetOrCreateUser(oid, &m_workParam.addresses[i]);
-					m_sendState.m_initialUsers.push_back(u);
-					m_sendState.AddRecipient(u);
-				}
-			}
-		}
-
-		/* Pre-fill initial userMessage into SendState */
-		if (m_workParam.param.dataParam != NULL) {
-			const char *initMsg = reinterpret_cast<const char *>(
-				(mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND)
-					? m_workParam.param.dataParam->SendInfo.userMessage
-					: m_workParam.param.dataParam->SendUrlInfo.userMessage);
-			if (initMsg != NULL && initMsg[0] != '\0') {
-				gcd_core::ConvertUtf8ToUtf16(initMsg, sce_paf_strlen(initMsg),
-							     m_sendState.m_messageText);
-			}
-		}
-
-		m_pageMgr->RegisterPage(CreateDataSendPage());
-		m_pageMgr->RegisterPage(CreateAddressListPage());
-		m_pageMgr->RegisterPage(CreateOnlineIdInputPage());
-
-		m_taskMgr->Enqueue(CreateInitTask());
-		m_eventMgr.PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_DATA_SEND);
-		return SCE_OK;
+	SceInt32 ret = -1;
+	switch (m_param.mode) {
+	case SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND:
+	case SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL:
+		SeedSendState();
+		ret = SetupSendPages();
+		break;
+	case SCE_GAME_CUSTOM_DATA_DIALOG_MODE_RECV:
+		ret = SetupRecvPages();
+		break;
+	default:
+		m_resultErrorCode = kErrInvalidMode;
+		OpenErrorOnlyPage(0, 0xC51AA4A4u);
+		return -1;
 	}
 
-	if (mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_RECV) {
-		m_pageMgr->RegisterPage(CreateDataListPage());
-		m_pageMgr->RegisterPage(CreateDataGetPage());
-		m_pageMgr->RegisterPage(CreateDataDetailPage());
-
-		m_taskMgr->Enqueue(CreateInitTask());
-		m_eventMgr.PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_DATA_LIST);
-		return SCE_OK;
+	if (ret != 0) {
+		OpenErrorOnlyPage(0, 0xC51AA4A4u);
+		return -1;
 	}
-
-	m_errorCode = kErrInvalidMode;
-	return m_errorCode;
+	return 0;
 }
 
-void GcdDialogApp::Stop()
+SceInt32 GcdDialogApp::InitManagers()
 {
-	m_serviceClient.AbortAll();
-
-	if (m_taskMgr != NULL) {
-		m_taskMgr->CancelTasks(-1);
-		m_eventMgr.UnregisterSubListener(m_taskMgr);
-		m_taskMgr->Stop();
-		delete m_taskMgr;
-		m_taskMgr = NULL;
+	SceInt32 ret = m_eventMgr.Start();
+	if (ret != 0) {
+		m_resultErrorCode = ret;
+		return -1;
 	}
 
-	if (m_networkMgr != NULL) {
-		m_eventMgr.UnregisterSubListener(m_networkMgr);
+	m_dataMgr = new GcdDataManager();
+	if (m_dataMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_dataMgr->Initialize();
+
+	ret = m_serviceClient.CreateCore();
+	if (ret != 0) {
+		m_resultErrorCode = ret;
+		return -1;
+	}
+
+	m_taskMgr = new TaskManager();
+	if (m_taskMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	if (m_taskMgr->Start() == -1) {
+		m_resultErrorCode = kErrThreadStart;
+		return -1;
+	}
+
+	m_pageMgr = new PageManager();
+	if (m_pageMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->Register();
+
+	m_dialogMgr = new DialogManager();
+	if (m_dialogMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_dialogMgr->Register();
+
+	m_networkMgr = new NetworkManager();
+	if (m_networkMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	if (m_networkMgr->Start() == -1) {
+		m_resultErrorCode = kErrThreadStart;
+		return -1;
+	}
+
+	return 0;
+}
+
+SceInt32 GcdDialogApp::QueryTitleInfo()
+{
+	AppMgrStatusBuffer statusBuf;
+	sce_paf_memset(&statusBuf, 0, sizeof(statusBuf));
+	SceInt32 ret = sceAppMgrGetStatusByName(NULL, &statusBuf);
+	if (ret != 0) {
+		m_resultErrorCode = ret;
+		return -1;
+	}
+
+	m_titleIdStr = statusBuf.titleId;
+
+	char titleName[52];
+	sce_paf_memset(titleName, 0, sizeof(titleName));
+	SceUID pid = sceKernelGetProcessId();
+	sceAppMgrAppParamGetString(pid, 10, titleName, sizeof(titleName));
+	if (sce_paf_strlen(titleName) == 0)
+		sce_paf_strncpy(titleName, statusBuf.titleId, sizeof(titleName) - 1);
+
+	if (sce_paf_strlen(titleName) == 0) {
+		m_resultErrorCode = kErrTitleInfoFailed;
+		return -1;
+	}
+
+	m_titleNameStr = titleName;
+	return 0;
+}
+
+SceInt32 GcdDialogApp::QueryCommId()
+{
+	char commBuf[16];
+	sce_paf_memset(commBuf, 0, 13);
+	SceUID pid = sceKernelGetProcessId();
+	sceAppMgrAppParamGetString(pid, 7, commBuf, 13);
+	if (sce_paf_strlen(commBuf) == 0) {
+		sce_paf_snprintf(commBuf, 13, "%s_%02d", m_commId.data,
+				 static_cast<int>(m_commId.num));
+	}
+
+	if (sce_paf_strlen(commBuf) < 2) {
+		m_resultErrorCode = kErrCommIdFailed;
+		return -1;
+	}
+
+	m_commIdStr = commBuf;
+	return 0;
+}
+
+SceInt32 GcdDialogApp::Initialize(const GameCustomDataPluginState *state,
+				  const SceGameCustomDataDialogParam *param,
+				  const SceNpCommunicationId *commId)
+{
+	m_mainThreadId = sceKernelGetThreadId();
+	m_dialogStatus = state->dialogStatus;
+	m_param = *param;
+	m_state = *state;
+	m_commId = *commId;
+
+	if (QueryCommId() != 0 || QueryTitleInfo() != 0 || InitManagers() != 0) {
+		if (m_resultErrorCode == 0)
+			m_resultErrorCode = -1;
+		return -1;
+	}
+
+	if (OpenInitialPages() != 0 && m_resultErrorCode == 0)
+		m_resultErrorCode = -1;
+	return 0;
+}
+
+SceInt32 GcdDialogApp::ShutdownManagers()
+{
+	m_serviceClient.AbortCurrent();
+	m_eventMgr.ClearListeners();
+
+	if (m_networkMgr.Get() != NULL) {
 		m_networkMgr->Stop();
-		delete m_networkMgr;
-		m_networkMgr = NULL;
+		m_networkMgr.Reset(NULL);
+	}
+	if (m_dialogMgr.Get() != NULL) {
+		m_dialogMgr->Unregister();
+		m_dialogMgr.Reset(NULL);
+	}
+	if (m_pageMgr.Get() != NULL) {
+		m_pageMgr->Unregister();
+		m_pageMgr.Reset(NULL);
+	}
+	if (m_taskMgr.Get() != NULL) {
+		m_taskMgr->Stop();
+		m_taskMgr.Reset(NULL);
 	}
 
-	if (m_pageMgr != NULL) {
-		m_eventMgr.UnregisterMainListener(m_pageMgr);
-		m_pageMgr->DestroyAllPages();
-		delete m_pageMgr;
-		m_pageMgr = NULL;
-	}
-
-	if (m_dialogMgr != NULL) {
-		m_eventMgr.UnregisterMainListener(m_dialogMgr);
-		m_dialogMgr->CloseDialog(DIALOG_TYPE_ANY_B);
-		delete m_dialogMgr;
-		m_dialogMgr = NULL;
-	}
-
-	m_eventMgr.Stop();
 	m_serviceClient.DestroyCore();
 
-	if (m_dataMgr != NULL) {
-		m_dataMgr->ClearAll();
-		delete m_dataMgr;
-		m_dataMgr = NULL;
+	if (m_dataMgr.Get() != NULL) {
+		m_dataMgr->Terminate();
+		m_dataMgr.Reset(NULL);
 	}
 
-	m_sendState.Clear();
-	TermGraphics();
+	return m_eventMgr.Stop();
 }
 
-void GcdDialogApp::WriteResults(CommonDialogGameCustomDataParam *work)
+SceInt32 GcdDialogApp::Terminate()
 {
-	if (work == NULL)
-		return;
-	work->errorCode = m_errorCode;
-	work->result = static_cast<SceCommonDialogResult>(m_dialogResult);
-	work->dialogStatus = m_status;
+	ShutdownManagers();
+	arlGraphicsTerm();
+	return 0;
+}
+
+bool GcdDialogApp::IsMainThread() const
+{
+	return sceKernelGetThreadId() == m_mainThreadId;
+}
+
+void GcdDialogApp::WriteDialogResults(CommonDialogGameCustomDataParam *work)
+{
+	sce_paf_memset(work->pluginHeader, 0, 0x30u);
+	work->errorCode = m_resultErrorCode;
+	work->result = static_cast<SceCommonDialogResult>(m_resultUserAction);
+	work->dialogStatus = m_dialogStatus;
+}
+
+void GcdDialogApp::UpdateSendState(const SendState &state)
+{
+	m_sendState.m_recipients = state.m_recipients;
+	m_sendState.m_addedRecipients = state.m_addedRecipients;
+	m_sendState.m_body = state.m_body;
+}
+
+void GcdDialogApp::SetAddedRecipients(const paf::vector<IntrusivePtr<UserItem> > &users)
+{
+	m_sendState.m_addedRecipients = users;
 }
 
 void GcdDialogApp::WriteSendData(CommonDialogGameCustomDataParam *work)
 {
-	if (work == NULL)
-		return;
+	sce_paf_memset(work->addresses, 0, sizeof(work->addresses));
+	sce_paf_memset(work->pluginSendState, 0, 0x402u);
 
-	WriteResults(work);
-
-	SceUInt32 count = 0;
-	for (SceSize i = 0; i < m_sendState.m_selectedUsers.size() &&
-	     count < SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i) {
-		const IntrusivePtr<UserItem> &u = m_sendState.m_selectedUsers[i];
-		if (u.Get() == NULL)
-			continue;
-		sce_paf_memset(&work->sentNpId[count], 0, sizeof(SceNpId));
-		if (u->HasNpId()) {
-			work->sentNpId[count] = u->GetNpId();
-		} else {
-			sce_paf_strncpy(work->sentNpId[count].handle.data,
-					u->GetOnlineId().c_str(),
-					sizeof(work->sentNpId[count].handle.data) - 1);
-		}
-		++count;
+	work->sentNpIdCount = 0;
+	for (SceSize i = 0; i < m_sendState.m_recipients.size(); ++i) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		sce_paf_strncpy(npId.handle.data,
+				m_sendState.m_recipients[i]->m_onlineId.c_str(), 16);
+		work->sentNpId[work->sentNpIdCount++] = npId;
 	}
-	work->sentNpIdCount = count;
+
+	work->addressCount = 0;
+	for (SceSize i = 0; i < m_sendState.m_addedRecipients.size(); ++i) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		sce_paf_strncpy(npId.handle.data,
+				m_sendState.m_addedRecipients[i]->m_onlineId.c_str(), 16);
+		work->addresses[work->addressCount++] = npId;
+	}
+
+	sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(work->pluginSendState),
+			m_sendState.m_body.c_str(), 512);
 }
 
-void GcdDialogApp::RequestFinish(SceInt32 dialogResult, SceInt32 errorCode,
-				 const paf::string &launchUri)
+void GcdDialogApp::SetLaunchUri(const char *uri)
 {
-	m_dialogResult = dialogResult;
-	m_errorCode = errorCode;
-	if (!launchUri.empty())
-		m_launchUri = launchUri;
-	m_status = 0;
-
-	if (m_pageMgr != NULL)
-		m_pageMgr->DismissActivePage();
-	if (m_dialogMgr != NULL)
-		m_dialogMgr->CloseDialog(DIALOG_TYPE_ANY_B);
-
-	sceGameCustomDataDialogAbort();
-}
-
-void GcdDialogApp::FinishWithError(SceInt32 errorCode, SceInt32 dialogResult, bool abortDialog)
-{
-	m_errorCode = errorCode;
-	m_dialogResult = dialogResult;
-	m_status = 0;
-	if (abortDialog)
-		sceGameCustomDataDialogAbort();
+	m_launchUri = (uri != NULL) ? uri : "";
 }
 
 } /* namespace gcd_dlg */

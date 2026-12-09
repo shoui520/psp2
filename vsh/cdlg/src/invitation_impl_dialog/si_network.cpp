@@ -1,399 +1,386 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * NetworkManager (SceSessionInvitationDlgNetworkManager) for NP profiles,
- * NP ID lookup, block checks, TMDB title icons, and HTTP image decoding.
+ * NetworkManager background worker: NP community profiles, title icon info,
+ * HTTP image loading, NP ID lookup, and blocked-player checks.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
 #include <std/stdio.h>
-#include <std/stdlib.h>
 #include <std/string.h>
 #include <file/httpfile.h>
 #include <graphics/surface/surface.h>
-#include <np/np_lookup.h>
+#include <np/np_community/np_community.h>
 #include <np/np_utility/np_utility_internal.h>
-#include <np_community.h>
 #include "si_common.h"
 
 namespace si_dlg {
 
-namespace {
+bool NetworkManager::s_aborted = false;
 
-static const SceSize kAvatarBufSize = 0x32000u;
-static const SceSize kPanelBufSize  = 0x32000u;
-
-} /* namespace */
+static SceUInt32 bswap32(SceUInt32 v)
+{
+	return ((v & 0x000000FFu) << 24) |
+	       ((v & 0x0000FF00u) << 8)  |
+	       ((v & 0x00FF0000u) >> 8)  |
+	       ((v & 0xFF000000u) >> 24);
+}
 
 NetworkManager::NetworkManager()
 	: paf::thread::Thread(0x10000102, 0x4000, "SceSessionInvitationDlgNetworkManager", NULL),
-	  m_queueLock("SceSessionInvitationDlgNetwork", 0),
-	  m_queueSema("SceSessionInvitationDlgNetwork", 0, 0x7FFFFFFF, 0),
 	  m_titleCtxId(-1),
-	  m_transCtxId(-1),
-	  m_running(false),
-	  m_profileInited(false)
+	  m_started(false)
 {
+	m_sema.Create("SceSessionInvitationDlgNetwork", 0, 256);
+	m_mutex.Create("SceSessionInvitationDlgNetwork");
+	m_httpFile = paf::common::SharedPtr<paf::HttpFile>(new paf::HttpFile());
 }
 
 NetworkManager::~NetworkManager()
 {
-	Stop();
 }
 
 SceInt32 NetworkManager::Start()
 {
-	if (m_running)
-		return SCE_OK;
+	IntrusivePtr<UserItem> selfUser = GetApp()->GetDataMgr()->GetSelfUser();
+	if (selfUser.Get() == NULL)
+		return 0;
 
-	m_running = true;
-	return paf::thread::Thread::Start();
+	GetApp()->GetEventMgr().AddListener(this);
+	if (paf::thread::Thread::Start() != 0) {
+		GetApp()->GetEventMgr().RemoveListener(this);
+		return -1;
+	}
+
+	m_titleCtxId = npCommunityCreateTitleCtx(&GetApp()->GetCommId(), &selfUser->m_npId);
+	if (m_titleCtxId < 0) {
+		GetApp()->GetEventMgr().RemoveListener(this);
+		Cancel();
+		m_sema.Unlock();
+		Join();
+		return -1;
+	}
+
+	m_started = true;
+	return 0;
 }
 
 void NetworkManager::Stop()
 {
-	if (!m_running)
+	if (!m_started)
 		return;
 
-	m_running = false;
-
-	if (m_httpFile.get() != NULL)
+	s_aborted = true;
+	if (m_httpFile.get() != NULL) {
 		m_httpFile->Abort();
+		m_httpFile.reset();
+	}
 
+	npCommunityDeleteTitleCtx(m_titleCtxId);
+	GetApp()->GetEventMgr().RemoveListener(this);
 	Cancel();
-	m_queueSema.Release();
+	m_sema.Unlock();
 	Join();
-
-	m_queueLock.Lock();
-	m_queue.clear();
-	m_queueLock.Unlock();
-
-	if (m_transCtxId >= 0) {
-		npCommunityDeleteRequest(m_transCtxId);
-		m_transCtxId = -1;
-	}
-	if (m_titleCtxId >= 0) {
-		npCommunityDeleteTitleCtx(m_titleCtxId);
-		m_titleCtxId = -1;
-	}
-	m_profileInited = false;
 }
 
-void NetworkManager::OnEvent(const IntrusivePtr<DialogEvent> &ev)
+SceInt32 NetworkManager::OnEvent(IntrusivePtr<DialogEvent> ev)
 {
-	if (ev.Get() == NULL || !m_running)
-		return;
-
 	switch (ev->m_id) {
-	case EV_NET_FETCH_PROFILE:
+	case EV_NET_FETCH_PROFILE: {
+		IntrusivePtr<UserItem> user(static_cast<UserItem *>(ev->m_obj.Get()));
+		si_core::ScopedLock lock(&m_mutex);
+
+		if (m_activeEvent.Get() != NULL &&
+		    m_activeEvent->m_id == EV_NET_FETCH_PROFILE) {
+			if (m_activeEvent->m_obj.Get() == user.Get())
+				return 0;
+		}
+		for (SceSize i = 0; i < m_pendingUsers.size(); ++i) {
+			if (m_pendingUsers[i].Get() == user.Get())
+				return 0;
+		}
+		if (user.Get() == NULL)
+			return 0;
+
+		m_pendingUsers.push_back(user);
+		if (m_pendingUsers.size() > 1)
+			return 0;
+
+		m_queue.push_back(ev);
+		m_sema.Unlock();
+		return 1;
+	}
 	case EV_NET_LOOKUP_NPIDS:
 	case EV_NET_CHECK_BLOCKED:
 	case EV_NET_FETCH_TITLE_ICON:
-	case EV_NET_LOAD_IMAGE:
-		m_queueLock.Lock();
+	case EV_NET_LOAD_IMAGE: {
+		si_core::ScopedLock lock(&m_mutex);
 		m_queue.push_back(ev);
-		m_queueLock.Unlock();
-		m_queueSema.Release();
-		break;
+		m_sema.Unlock();
+		return 1;
+	}
 	default:
-		break;
+		return 0;
 	}
-}
-
-class MemoryImageFile : public paf::File {
-public:
-	MemoryImageFile(const void *data, SceSize size)
-		: m_data(static_cast<const SceUInt8 *>(data)),
-		  m_size(size),
-		  m_pos(0),
-		  m_opened(data != NULL && size > 0) {}
-
-	virtual ~MemoryImageFile() {}
-	virtual SceInt32 GetFileType() const { return 1; }
-	virtual SceInt32 GetCapability() const { return 1; }
-	virtual SceInt64 GetFileSize() const { return static_cast<SceInt64>(m_size); }
-	virtual SceInt32 Open(const paf::File::OpenArg *arg) { (void)arg; return SCE_OK; }
-	virtual SceInt32 Close() { m_opened = false; return SCE_OK; }
-	virtual bool IsOpened() const { return m_opened; }
-	virtual bool IsEof() { return !m_opened || m_pos >= m_size; }
-	virtual SceInt32 Abort() { m_opened = false; return SCE_OK; }
-	virtual SceInt32 Read(void *buf, SceSize nbyte)
-	{
-		if (!m_opened || buf == NULL)
-			return -1;
-		SceSize avail = (m_pos < m_size) ? (m_size - m_pos) : 0;
-		SceSize take = (nbyte < avail) ? nbyte : avail;
-		if (take > 0) {
-			sce_paf_memcpy(buf, m_data + m_pos, take);
-			m_pos += take;
-		}
-		return static_cast<SceInt32>(take);
-	}
-	virtual SceInt32 Write(const void *buf, SceSize nbyte) { (void)buf; (void)nbyte; return -1; }
-	virtual SceInt64 Seek(SceOff offset, SceInt32 whence)
-	{
-		SceInt64 next = static_cast<SceInt64>(m_pos);
-		if (whence == 0)
-			next = offset;
-		else if (whence == 1)
-			next += offset;
-		else if (whence == 2)
-			next = static_cast<SceInt64>(m_size) + offset;
-		if (next < 0)
-			next = 0;
-		if (next > static_cast<SceInt64>(m_size))
-			next = static_cast<SceInt64>(m_size);
-		m_pos = static_cast<SceSize>(next);
-		return next;
-	}
-	virtual SceInt32 Flush() { return -1; }
-	virtual SceInt32 OpenAsync(const paf::File::OpenArg *arg) { (void)arg; return -1; }
-	virtual SceInt32 CloseAsync() { return -1; }
-	virtual SceInt32 ReadAsync(void *buf, SceSize nbyte) { (void)buf; (void)nbyte; return -1; }
-	virtual SceInt32 WriteAsync(const void *buf, SceSize nbyte) { (void)buf; (void)nbyte; return -1; }
-	virtual SceInt32 SeekAsync(SceOff offset, SceInt32 whence) { (void)offset; (void)whence; return -1; }
-	virtual SceInt32 FlushAsync() { return -1; }
-	virtual SceInt32 WaitAsync(SceInt64 *result) { (void)result; return -1; }
-	virtual SceInt32 PollAsync(SceInt64 *result) { (void)result; return -1; }
-	virtual bool IsAsync() const { return false; }
-
-private:
-	const SceUInt8 *m_data;
-	SceSize m_size;
-	SceSize m_pos;
-	bool m_opened;
-};
-
-paf::intrusive_ptr<paf::graph::Surface> NetworkManager::DecodeImageBuffer(
-	const void *data, SceSize size, SceInt32 imageType)
-{
-	paf::intrusive_ptr<paf::graph::Surface> surf;
-	if (data == NULL || size == 0 || GetApp() == NULL || GetApp()->GetPlugin() == NULL)
-		return surf;
-
-	paf::common::SharedPtr<paf::File> memFile(new MemoryImageFile(data, size));
-	SceInt32 err = 0;
-	return DecodeSurfaceFromFile(memFile, GetApp()->GetPlugin(), &err, imageType, 1);
 }
 
 paf::intrusive_ptr<paf::graph::Surface> NetworkManager::LoadHttpImage(
-	const char *url, SceInt32 imageType)
+	paf::common::SharedPtr<paf::HttpFile> file, const char *url,
+	paf::Plugin *plugin, SceInt32 *outErr, void *cancelCtx, SceInt32 mode)
 {
-	paf::intrusive_ptr<paf::graph::Surface> surf;
-	if (url == NULL || url[0] == '\0')
-		return surf;
+	paf::intrusive_ptr<paf::graph::Surface> result;
+	if (s_aborted) {
+		if (outErr != NULL)
+			*outErr = -1;
+		return result;
+	}
 
-	paf::HttpFile::OpenArg arg;
-	arg.ParseUrl(url);
+	if (file.get() == NULL)
+		return result;
 
-	paf::common::SharedPtr<paf::HttpFile> http(new paf::HttpFile());
-	if (!http || http->Open(&arg) < 0)
-		return surf;
+	if (url == NULL || sce_paf_strlen(url) == 0) {
+		if (outErr != NULL)
+			*outErr = 0;
+		return result;
+	}
 
-	SceInt32 err = 0;
-	m_httpFile = http;
-	surf = DecodeSurfaceFromFile(m_httpFile, GetApp()->GetPlugin(), &err, imageType, 1);
-	m_httpFile.reset();
-	return surf;
+	paf::HttpFile::OpenArg openArg;
+	openArg.ParseUrl(url);
+	if (file->Open(&openArg) < 0)
+		return result;
+
+	paf::graph::Surface::LoadOption opt;
+	opt.cancel_userdata = cancelCtx;
+	opt.keep_aspect = true;
+	opt.resize_type = paf::image::ImageResizeType_Linear;
+	if (mode == 0) {
+		opt.scale.w = 64;
+		opt.scale.h = 64;
+		opt.resize_type = static_cast<paf::image::ImageResizeType>(2);
+	} else if (mode == 1) {
+		opt.scale.w = 400;
+		opt.scale.h = 80;
+		opt.resize_type = static_cast<paf::image::ImageResizeType>(2);
+	} else if (mode == 2) {
+		opt.scale.w = 96;
+		opt.scale.h = 96;
+	}
+
+	SceInt32 err = -1;
+	if (!s_aborted) {
+		paf::common::SharedPtr<paf::File> baseFile(file);
+		result = paf::graph::Surface::Load(plugin->m_surface_pool, baseFile, &opt);
+		err = opt.error;
+	}
+
+	if (outErr != NULL)
+		*outErr = err;
+	file->Close();
+	file.reset();
+	return result;
 }
 
-void NetworkManager::HandleFetchProfiles(const IntrusivePtr<DialogEvent> &ev)
+void NetworkManager::HandleFetchProfiles(const paf::vector<IntrusivePtr<UserItem> > &users)
 {
-	UserListPayload *payload = static_cast<UserListPayload *>(ev->m_obj.Get());
-	if (payload == NULL)
-		return;
+	for (SceSize i = 0; i < users.size(); ++i) {
+		if (s_aborted)
+			break;
 
-	if (m_titleCtxId < 0) {
-		SceNpId selfNpId;
-		sce_paf_memset(&selfNpId, 0, sizeof(selfNpId));
-		if (sceNpManagerGetNpId(&selfNpId) >= 0) {
-			m_titleCtxId = npCommunityCreateTitleCtx(&GetApp()->GetCommId(), &selfNpId);
-			if (m_titleCtxId >= 0)
-				m_transCtxId = npCommunityCreateRequest(m_titleCtxId);
-		}
-	}
-
-	if (m_transCtxId >= 0) {
-		void *avatarBuf = sce_paf_malloc(kAvatarBufSize);
-		void *panelBuf = sce_paf_malloc(kPanelBufSize);
-
-		for (SceSize i = 0; i < payload->m_users.size() && m_running && !IsCanceled(); ++i) {
-			IntrusivePtr<UserItem> user = payload->m_users[i];
-			if (user.Get() == NULL || user->IsProfileLoaded())
-				continue;
-
-			if (!user->HasNpId()) {
-				SceNpOnlineId oid;
-				sce_paf_memset(&oid, 0, sizeof(oid));
-				sce_paf_strncpy(oid.data, user->GetOnlineId().c_str(), sizeof(oid.data) - 1);
-				SceNpId resolved;
-				sce_paf_memset(&resolved, 0, sizeof(resolved));
-				if (npCommunityLookupNpId(m_transCtxId, &oid, &resolved, NULL) >= 0)
-					user->SetNpId(resolved);
-			}
-
-			if (!user->HasNpId())
-				continue;
-
-			NpLookupProfile prof;
-			sce_paf_memset(&prof, 0, sizeof(prof));
-			SceSize avatarSz = 0;
-			SceSize panelSz = 0;
-			if (npCommunityGetUserProfile(m_transCtxId, 1, 1, &user->GetNpId(), &prof,
-						      avatarBuf, avatarBuf != NULL ? kAvatarBufSize : 0, &avatarSz,
-						      panelBuf, panelBuf != NULL ? kPanelBufSize : 0, &panelSz,
-						      NULL) >= 0) {
-				if (avatarBuf != NULL && avatarSz > 0) {
-					paf::intrusive_ptr<paf::graph::Surface> av =
-						DecodeImageBuffer(avatarBuf, avatarSz, 0);
-					if (av.get() != NULL)
-						user->SetAvatarSurface(av);
-				}
-				if (panelBuf != NULL && panelSz > 0) {
-					paf::intrusive_ptr<paf::graph::Surface> pn =
-						DecodeImageBuffer(panelBuf, panelSz, 1);
-					if (pn.get() != NULL)
-						user->SetPanelSurface(pn);
-				}
-				user->SetProfileLoaded(true);
+		IntrusivePtr<UserItem> user = users[i];
+		if (!user->HasResolvedNpId()) {
+			SceNpOnlineId onlineId;
+			SceNpId resolved;
+			sce_paf_memset(&onlineId, 0, sizeof(onlineId));
+			sce_paf_memset(&resolved, 0, sizeof(resolved));
+			sce_paf_strncpy(onlineId.data, user->m_onlineId.c_str(), 16);
+			SceInt32 reqId = npCommunityCreateRequest(m_titleCtxId);
+			if (reqId >= 0) {
+				SceInt32 lret = npCommunityLookupNpId(reqId, &onlineId, &resolved, NULL);
+				npCommunityDeleteRequest(reqId);
+				if (lret < 0)
+					continue;
+				user->SetNpId(resolved);
 			}
 		}
 
-		if (avatarBuf != NULL)
-			sce_paf_free(avatarBuf);
-		if (panelBuf != NULL)
-			sce_paf_free(panelBuf);
+		NpLookupProfile profile;
+		sce_paf_memset(&profile, 0, sizeof(profile));
+		SceSize avatarSize = 0;
+		SceInt32 reqId = npCommunityCreateRequest(m_titleCtxId);
+		if (reqId >= 0) {
+			SceInt32 pret = npCommunityGetUserProfile(
+				reqId, 3, 2, &user->m_npId, &profile,
+				NULL, 10240, &avatarSize, NULL, 0, NULL, NULL);
+			if (pret >= 0) {
+				SceUInt32 color = bswap32(profile.panel.color.panel.bgColor);
+				SceUInt8 plusFlag = (profile.plusIcon != 0) ? 1 : 0;
+				if (user->UpdateProfile(profile.icon.data, profile.panel.panelUrl,
+							&color, &plusFlag)) {
+					paf::Plugin *plugin = GetApp()->GetPlugin();
+					SceInt32 err = 0;
+					paf::intrusive_ptr<paf::graph::Surface> avatarSurf =
+						LoadHttpImage(m_httpFile, profile.icon.data,
+							      plugin, &err, this, 0);
+					if (err == 0) {
+						paf::intrusive_ptr<paf::graph::Surface> panelSurf =
+							LoadHttpImage(m_httpFile, profile.panel.panelUrl,
+								      plugin, &err, this, 1);
+						if (err == 0) {
+							ProfileTextures *pair = new ProfileTextures();
+							if (pair != NULL) {
+								pair->avatar = avatarSurf;
+								pair->panel = panelSurf;
+							}
+							paf::common::SharedPtr<ProfileTextures> sp(pair);
+							m_profileCache.push_back(sp);
+							user->SetTextures(paf::common::WeakPtr<ProfileTextures>(sp));
+							if (m_profileCache.size() == 6)
+								m_profileCache.pop_front();
+						}
+					}
+				}
+				GetApp()->GetEventMgr().PostMain(
+					EV_NET_FETCH_PROFILE_DONE, 0, 0,
+					IntrusivePtr<RefObj>(user.Get()));
+			}
+			npCommunityDeleteRequest(reqId);
+		}
 	}
-
-	GetApp()->GetEventMgr().PostMainEvent(EV_NET_FETCH_PROFILE_DONE, 0, 0, ev->m_obj);
 }
 
 void NetworkManager::EntryFunction()
 {
-	while (m_running && !IsCanceled()) {
-		m_queueSema.Acquire();
-		if (!m_running || IsCanceled())
+	IntrusivePtr<IconEntry> cachedTitleIcon;
+
+	for (;;) {
+		m_sema.Lock(NULL);
+		if (IsCanceled())
 			break;
 
-		IntrusivePtr<DialogEvent> ev;
-		m_queueLock.Lock();
-		if (m_queue.size() > 0) {
-			ev = m_queue.front();
+		paf::vector<IntrusivePtr<UserItem> > batchUsers;
+		{
+			si_core::ScopedLock lock(&m_mutex);
+			if (m_queue.size() == 0)
+				continue;
+			m_activeEvent = m_queue.front();
+			if (m_activeEvent->m_id == EV_NET_FETCH_PROFILE)
+				batchUsers.swap(m_pendingUsers);
 			m_queue.pop_front();
 		}
-		m_queueLock.Unlock();
 
-		if (ev.Get() == NULL || ev->IsCanceled())
+		if (m_activeEvent.Get() == NULL || s_aborted)
 			continue;
 
-		switch (ev->m_id) {
+		switch (m_activeEvent->m_id) {
 		case EV_NET_FETCH_PROFILE:
-			HandleFetchProfiles(ev);
+			HandleFetchProfiles(batchUsers);
 			break;
+
 		case EV_NET_LOOKUP_NPIDS: {
-			StringListPayload *payload =
-				static_cast<StringListPayload *>(ev->m_obj.Get());
-			if (payload == NULL)
-				break;
-			if (m_titleCtxId < 0) {
-				SceNpId selfNpId;
-				sce_paf_memset(&selfNpId, 0, sizeof(selfNpId));
-				if (sceNpManagerGetNpId(&selfNpId) >= 0) {
-					m_titleCtxId = npCommunityCreateTitleCtx(
-						&GetApp()->GetCommId(), &selfNpId);
-					if (m_titleCtxId >= 0)
-						m_transCtxId = npCommunityCreateRequest(m_titleCtxId);
-				}
-			}
-			IntrusivePtr<UserListPayload> resultUsers(new UserListPayload());
-			SceInt32 ret = SCE_OK;
-			if (m_transCtxId >= 0 && !payload->m_strings.empty()) {
-				for (SceSize i = 0; i < payload->m_strings.size() &&
-				     i < SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i) {
-					SceNpOnlineId oid;
-					SceNpId resolved;
-					sce_paf_memset(&oid, 0, sizeof(oid));
-					sce_paf_memset(&resolved, 0, sizeof(resolved));
-					sce_paf_strncpy(oid.data, payload->m_strings[i].c_str(),
-							sizeof(oid.data) - 1);
-					ret = npCommunityLookupNpId(m_transCtxId, &oid, &resolved, NULL);
-					if (ret >= 0) {
-						IntrusivePtr<UserItem> u =
-							GetApp()->GetDataMgr()->GetOrCreateUser(
-								resolved.handle.data, &resolved);
-						resultUsers->m_users.push_back(u);
+			IntrusivePtr<UserItemListPayload> listObj(
+				static_cast<UserItemListPayload *>(m_activeEvent->m_obj.Get()));
+			SceInt32 ret = 0;
+			if (listObj.Get() != NULL) {
+				for (SceSize i = 0; i < listObj->m_items.size(); ++i) {
+					UserItem *user = listObj->m_items[i].Get();
+					SceNpOnlineId onlineId;
+					SceNpId npId;
+					sce_paf_memset(&onlineId, 0, sizeof(onlineId));
+					sce_paf_memset(&npId, 0, sizeof(npId));
+					sce_paf_strncpy(onlineId.data, user->m_onlineId.c_str(), 16);
+					SceInt32 reqId = npCommunityCreateRequest(m_titleCtxId);
+					ret = reqId;
+					if (reqId >= 0) {
+						ret = npCommunityLookupNpId(reqId, &onlineId, &npId, NULL);
+						if (ret >= 0) {
+							ret = 0;
+							user->SetNpId(npId);
+						}
+						npCommunityDeleteRequest(reqId);
 					}
 				}
-			} else if (m_transCtxId < 0) {
-				ret = kErrNotSignedIn;
 			}
-			GetApp()->GetEventMgr().PostMainEvent(
-				EV_NET_LOOKUP_NPIDS_DONE, ret, ev->m_valueA,
-				IntrusivePtr<RefObj>(resultUsers.Get()));
+			GetApp()->GetEventMgr().PostMain(
+				EV_NET_LOOKUP_NPIDS_DONE, ret, m_activeEvent->m_valueA,
+				m_activeEvent->m_obj);
 			break;
 		}
+
 		case EV_NET_CHECK_BLOCKED: {
-			UserItem *user = static_cast<UserItem *>(ev->m_obj.Get());
-			if (user == NULL)
-				break;
-			SceBool isBlocked = SCE_FALSE;
-			SceInt32 ret = sceNpBasicCheckIfPlayerIsBlocked(&user->GetNpId(), &isBlocked);
-			if (ret >= 0)
-				user->SetBlocked(isBlocked != SCE_FALSE);
-			GetApp()->GetEventMgr().PostMainEvent(EV_NET_CHECK_BLOCKED_DONE, ret,
-							      isBlocked ? 1 : 0, ev->m_obj);
+			IntrusivePtr<UserItem> user(
+				static_cast<UserItem *>(m_activeEvent->m_obj.Get()));
+			SceBool blocked = SCE_FALSE;
+			if (user.Get() != NULL)
+				sceNpBasicCheckIfPlayerIsBlocked(&user->m_npId, &blocked);
+			GetApp()->GetEventMgr().PostMain(
+				EV_NET_CHECK_BLOCKED_DONE, blocked ? 1 : 0, 0,
+				IntrusivePtr<RefObj>(user.Get()));
 			break;
 		}
+
 		case EV_NET_FETCH_TITLE_ICON: {
-			StringPayload *payload = static_cast<StringPayload *>(ev->m_obj.Get());
-			if (payload == NULL)
-				break;
-			paf::string titleId = payload->m_str;
-			paf::intrusive_ptr<paf::graph::Surface> iconSurf;
-			if (!titleId.empty()) {
-				char tmdbId[32];
-				sce_paf_snprintf(tmdbId, sizeof(tmdbId), "%s_00", titleId.c_str());
-				NpCommunityTitleInfo titleInfo;
-				sce_paf_memset(&titleInfo, 0, sizeof(titleInfo));
-				if (m_transCtxId >= 0 &&
-				    npCommunityGetTitleInfo(m_transCtxId, tmdbId, 1, &titleInfo) >= 0 &&
-				    titleInfo.iconUrl[0] != '\0') {
-					iconSurf = LoadHttpImage(titleInfo.iconUrl, 2);
-					if (iconSurf.get() != NULL) {
-						IntrusivePtr<IconEntry> entry(
-							new IconEntry(titleId.c_str(), iconSurf,
-								      paf::string(titleInfo.iconUrl)));
-						GetApp()->GetDataMgr()->PutTitleIcon(titleId, entry);
+			SceInt32 err = 0;
+			if (cachedTitleIcon.Get() == NULL) {
+				SceInt32 reqId = npCommunityCreateRequest(m_titleCtxId);
+				err = reqId;
+				if (reqId >= 0) {
+					NpCommunityTitleInfo info;
+					sce_paf_memset(&info, 0, sizeof(info));
+					char titleIdVer[13];
+					sce_paf_snprintf(titleIdVer, sizeof(titleIdVer), "%s_00",
+							 GetApp()->GetTitleIdStr().c_str());
+					paf::Plugin *plugin = GetApp()->GetPlugin();
+					err = npCommunityGetTitleInfo(
+						reqId, titleIdVer, plugin->m_locale, &info);
+					if (err >= 0) {
+						paf::intrusive_ptr<paf::graph::Surface> surf =
+							LoadHttpImage(m_httpFile, info.iconUrl,
+								      plugin, &err, this, 2);
+						cachedTitleIcon = new IconEntry(
+							titleIdVer, surf, paf::string(""));
 					}
+					npCommunityDeleteRequest(reqId);
 				}
 			}
-			IntrusivePtr<SurfacePayload> out(new SurfacePayload(titleId, iconSurf));
-			GetApp()->GetEventMgr().PostMainEvent(
-				EV_NET_FETCH_TITLE_ICON_DONE,
-				iconSurf.get() != NULL ? 0 : -1,
-				ev->m_valueA,
-				IntrusivePtr<RefObj>(out.Get()));
+			GetApp()->GetEventMgr().PostMain(
+				EV_NET_FETCH_TITLE_ICON_DONE, err, 0,
+				IntrusivePtr<RefObj>(cachedTitleIcon.Get()));
 			break;
 		}
+
 		case EV_NET_LOAD_IMAGE: {
-			StringPayload *payload = static_cast<StringPayload *>(ev->m_obj.Get());
-			if (payload == NULL)
-				break;
+			SceInt32 err = 0;
+			paf::Plugin *plugin = GetApp()->GetPlugin();
+			IntrusivePtr<StringPayload> req(
+				static_cast<StringPayload *>(m_activeEvent->m_obj.Get()));
+			paf::string urlStr;
+			if (req.Get() != NULL)
+				urlStr = req->m_str;
 			paf::intrusive_ptr<paf::graph::Surface> surf =
-				LoadHttpImage(payload->m_str.c_str(),
-					      static_cast<SceInt32>(ev->m_valueB));
-			IntrusivePtr<SurfacePayload> out(new SurfacePayload(payload->m_str, surf));
-			GetApp()->GetEventMgr().PostMainEvent(
-				EV_NET_LOAD_IMAGE_DONE,
-				surf.get() != NULL ? 0 : -1,
-				ev->m_valueA,
-				IntrusivePtr<RefObj>(out.Get()));
+				LoadHttpImage(m_httpFile, urlStr.c_str(), plugin, &err, this, 2);
+			IntrusivePtr<IconEntry> entry(
+				new IconEntry(GetApp()->GetTitleIdStr().c_str(), surf, urlStr));
+			GetApp()->GetEventMgr().PostMain(
+				EV_NET_LOAD_IMAGE_DONE, err, 0,
+				IntrusivePtr<RefObj>(entry.Get()));
 			break;
 		}
+
 		default:
 			break;
 		}
+
+		{
+			si_core::ScopedLock lock(&m_mutex);
+			m_activeEvent.Reset(NULL);
+		}
 	}
+
+	si_core::ScopedLock lock(&m_mutex);
+	for (paf::list<IntrusivePtr<DialogEvent> >::iterator it = m_queue.begin();
+	     it != m_queue.end(); ++it) {
+		(*it)->Cancel();
+	}
+	m_queue.clear();
 }
 
 } /* namespace si_dlg */

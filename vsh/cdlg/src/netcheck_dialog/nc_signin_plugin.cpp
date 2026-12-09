@@ -321,31 +321,35 @@ public:
 
 	int Init()
 	{
-		int h = SceNpManager_D157DC12(2);
-		if (h < 0)
-			return h;
-		m_reqHandle = h;
-		return 0;
+		int h = SceNpManager_8D7981D4();
+		if (h >= 0)
+			m_reqHandle = h;
+		return h;
 	}
 
 	virtual int32_t Run()
 	{
-		if (m_canceled || m_reqHandle < 0)
-			return -1;
-		return SceNpManager_1796CD2E(m_reqHandle);
+		int outRes = 0;
+		return SceNpManager_7CE94530(m_reqHandle, 0, &outRes);
 	}
 
 	virtual void Finish(int32_t result)
 	{
+		if (m_reqHandle >= 0)
+			SceNpManager_80036A44(m_reqHandle);
 		if (m_cb != NULL)
 			m_cb(result, m_arg);
+		m_reqHandle = -1;
+		m_canceled = false;
 	}
 
 	void AbortJob()
 	{
-		m_canceled = true;
-		if (m_reqHandle >= 0)
+		if (m_reqHandle >= 0) {
 			SceNpManager_29C9B8A5(m_reqHandle, 0);
+			Cancel();
+			m_canceled = true;
+		}
 	}
 
 private:
@@ -383,31 +387,34 @@ public:
 
 	int Init()
 	{
-		int h = SceNpManager_D157DC12(1);
-		if (h < 0)
-			return h;
-		m_reqHandle = h;
-		return 0;
+		int h = SceNpManager_8D7981D4();
+		if (h >= 0)
+			m_reqHandle = h;
+		return h;
 	}
 
 	virtual int32_t Run()
 	{
-		if (m_canceled || m_reqHandle < 0)
-			return -1;
-		return SceNpManager_63EF4853(m_reqHandle, m_loginId);
+		return SceNpManager_63EF4853(m_reqHandle, m_loginId, m_password);
 	}
 
 	virtual void Finish(int32_t result)
 	{
+		if (m_reqHandle >= 0)
+			SceNpManager_80036A44(m_reqHandle);
 		if (m_cb != NULL)
 			m_cb(result, m_arg);
+		m_reqHandle = -1;
+		m_canceled = false;
 	}
 
 	void AbortJob()
 	{
-		m_canceled = true;
-		if (m_reqHandle >= 0)
+		if (m_reqHandle >= 0) {
 			SceNpManager_29C9B8A5(m_reqHandle, 0);
+			Cancel();
+			m_canceled = true;
+		}
 	}
 
 private:
@@ -440,32 +447,55 @@ public:
 
 	int Init()
 	{
-		int h = SceNpManager_D157DC12(4);
-		if (h < 0)
-			return h;
-		m_reqHandle = h;
-		return 0;
+		int ret = SceNpManager_27112D01();
+		if (ret == 0) {
+			ret = SceNpManager_F35CC917(&m_reqHandle, 96);
+			if (ret != 0)
+				SceNpManager_FAEA7A73();
+		}
+		return ret;
 	}
 
 	virtual int32_t Run()
 	{
-		if (m_canceled || m_reqHandle < 0)
-			return -1;
-		int clockResult = 0;
-		return SceNpManager_4C5D2A19(m_reqHandle, &clockResult);
+		int status = 0;
+		while (!IsCanceled()) {
+			status = SceNpManager_D1D191FB(m_reqHandle);
+			if (static_cast<unsigned int>(status) > 1u)
+				break;
+			Sleep(100);
+		}
+		return status;
 	}
 
 	virtual void Finish(int32_t result)
 	{
-		if (m_cb != NULL)
-			m_cb(result, m_arg);
+		int outStatus = 0;
+		if (result >= 0) {
+			SceNpManager_96534006(m_reqHandle, &outStatus);
+			if (outStatus >= 0) {
+				outStatus = SceNpManager_FAEA7A73();
+			} else {
+				SceNpManager_FAEA7A73();
+				if (IsCanceled())
+					outStatus = 0;
+			}
+			if (m_cb != NULL)
+				m_cb(outStatus, m_arg);
+		} else {
+			SceNpManager_FAEA7A73();
+			if (m_cb != NULL)
+				m_cb(result, m_arg);
+		}
+		m_reqHandle = -1;
 	}
 
 	void AbortJob()
 	{
-		m_canceled = true;
-		if (m_reqHandle >= 0)
-			SceNpManager_29C9B8A5(m_reqHandle, 0);
+		if (m_reqHandle >= 0) {
+			SceNpManager_EB16514C(m_reqHandle);
+			Cancel();
+		}
 	}
 
 private:
@@ -1277,6 +1307,8 @@ private:
 			if (self->m_friendPrivText != NULL) {
 				paf::wstring text(getSigninString(s_privacyOptIds[idx]));
 				self->m_friendPrivText->SetString(text);
+				self->m_friendPrivText->SetSelectionMode(false);
+				ScePafWidget_10E22E5A(static_cast<ui::TextBox *>(self->m_friendPrivText), 0);
 			}
 			if (self->m_submitBtn != NULL) {
 				bool ready = (self->m_selectedFriendLvl > 0 &&
@@ -1294,6 +1326,8 @@ private:
 			if (self->m_actPrivText != NULL) {
 				paf::wstring text(getSigninString(s_privacyOptIds[idx]));
 				self->m_actPrivText->SetString(text);
+				self->m_actPrivText->SetSelectionMode(false);
+				ScePafWidget_10E22E5A(static_cast<ui::TextBox *>(self->m_actPrivText), 0);
 			}
 			if (self->m_submitBtn != NULL) {
 				bool ready = (self->m_selectedFriendLvl > 0 &&

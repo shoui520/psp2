@@ -1,369 +1,640 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * InvitationGetPage (pageId=3, res=0x28F5B7A3) - receive/accept single invitation
- * with play-launch URI builder (`psgm:play?&npcommid=%s&titleid=%s&type=%s&uid=%s`).
+ * InvitationGetPage (0x8100dd20..0x81011f1c, pageId=3, res=0x28F5B7A3) -
+ * INVITATION_MESSAGE detail view, index/title icon loading, and launch URI.
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <std/stdio.h>
+#include <appmgr.h>
 #include <std/string.h>
-#include <common/char_encoding.h>
 #include <http/http.h>
+#include <timer/timer.h>
+#include <widget/w_box.h>
+#include <widget/w_button.h>
+#include <widget/w_corner_button.h>
+#include <widget/w_plane_button.h>
+#include <widget/w_plane.h>
+#include <widget/w_scroll_view_base.h>
+#include <widget/w_text.h>
+#include <widget/w_appicon_simple.h>
+#include <msg_dialog_util.h>
 #include "si_common.h"
 
 namespace si_dlg {
 
 namespace {
 
-static const SceUInt32 kIdBtnClose       = 0x6599A7CFu;
-static const SceUInt32 kIdBtnAccept      = 0x64F08133u;
-static const SceUInt32 kIdBtnDecline     = 0x64F08132u;
-static const SceUInt32 kIdBtnMembers     = 0x1B2E71E6u;
-static const SceUInt32 kIdBusySpinner    = 0xC8FF2005u;
-static const SceUInt32 kIdContentScroll  = 0x8A2D16CDu;
-static const SceUInt32 kIdTitleText      = 0x6BC1215Eu;
-static const SceUInt32 kIdSenderAvatar   = 0x5514BA2Du;
-static const SceUInt32 kIdSenderName     = 0x5915AABBu;
-static const SceUInt32 kIdDateText       = 0x0F6497C9u;
-static const SceUInt32 kIdSessionName    = 0x7D9350A4u;
-static const SceUInt32 kIdMessageText    = 0x9E83A8D7u;
-static const SceUInt32 kIdGameIcon       = 0xA359C587u;
-static const SceUInt32 kIdGameTitle      = 0xB3A62F6Du;
-static const SceUInt32 kIdExpiredText    = 0xC8E58A1Fu;
-static const SceUInt32 kIdSessionImage   = 0xF3362047u;
-static const SceUInt32 kIdStatusText     = 0xFDAEEBF5u;
-static const SceUInt32 kStrExpiredMsg    = 0xD248462Cu;
-static const SceUInt32 kStrLockedMsg     = 0xE2C01FF5u;
-static const SceUInt32 kStrPlayPrompt    = 0x7B505BD4u;
+static const SceUInt32 kRootPlaneId          = 0x6599A7CFu;
+static const SceUInt32 kBodyTemplateId       = 0x7D9350A4u;
+static const SceUInt32 kScrollViewId         = 0xC8E58A1Fu;
+static const SceUInt32 kScrollBoxId          = 0xC8FF2005u;
+static const SceUInt32 kBalloonWidgetId      = 0x9E83A8D7u;
+static const SceUInt32 kAvatarPlaneId        = 0xFDAEEBF5u;
+static const SceUInt32 kSenderTextId         = 0x8D79DBE4u;
+static const SceUInt32 kMsgTextId            = 0xF6B59A54u;
+static const SceUInt32 kDateTextId           = 0xA2882C1Au;
 
-/* Build LiveArea / game launch URI for an accepted session invitation */
-static paf::string BuildInvitationLaunchUri(const si_core::SiInvitation *inv)
+static const SceUInt32 kCardHostBoxId        = 0xA8AF1737u;
+static const SceUInt32 kCardTemplateId       = 0xF3362047u;
+static const SceUInt32 kCardBgPlaneId        = 0x6BC1215Eu;
+static const SceUInt32 kCardResizeBoxId      = 0x64F08133u;
+static const SceUInt32 kCardInnerBoxId       = 0x2D8AF5B1u;
+static const SceUInt32 kIndexIconPlaneId     = 0x0326F5D8u;
+static const SceUInt32 kAppIconHolderId      = 0xA359C587u;
+static const SceUInt32 kTitleNameTextId      = 0x0EC240C5u;
+static const SceUInt32 kExpireTextId         = 0x440D46EEu;
+static const SceUInt32 kPlatformHintTextId   = 0xB3A62F6Du;
+static const SceUInt32 kPs4BadgeId           = 0xC35130ECu;
+static const SceUInt32 kVitaBadgeId          = 0x8056142Du;
+static const SceUInt32 kLaunchBtnId          = 0x1B2E71E6u;
+
+static const SceUInt32 kFooterTemplateId     = 0x51057E17u;
+static const SceUInt32 kFooterPlaneId        = 0xF801F00Eu;
+static const SceUInt32 kFooterPartsTmplId    = 0x37DD78B9u;
+static const SceUInt32 kBackBtnId            = 0x0505EB40u;
+static const SceUInt32 kCornerBackTemplateId = 0x834C912Bu;
+static const SceUInt32 kCornerBackBtnId      = 0x8A2D16CDu;
+static const SceUInt32 kBusyShowTextId       = 0xE9FAA7B3u;
+static const SceUInt32 kRefreshBtnId         = 0x5A25B92Bu;
+static const SceUInt32 kSpinnerPlaneId       = 0x4DF4C6B3u;
+static const SceUInt32 kUpdatedTimeTextId    = 0x5F63DDFEu;
+static const SceUInt32 kBusyHideTextId       = 0x5EB2A082u;
+
+static const SceUInt32 kTexBalloonSelf       = 0x91661F69u;
+static const SceUInt32 kTexBalloonOther      = 0x580EB100u;
+static const SceUInt32 kTexDefaultIndexIcon  = 0xB8B2468Du;
+
+static const SceUInt32 kStrLoadError         = 0x5514BA2Du;
+static const SceUInt32 kStrExpiredLabel      = 0x7B505BD4u;
+static const SceUInt32 kStrExpireFormat      = 0xE2C01FF5u;
+static const SceUInt32 kStrExpiredDialog     = 0xD248462Cu;
+
+static const SceUInt32 kFlagLoadingDetail    = 0x10000u;
+static const SceUInt32 kFlagLoadingIndexIcon = 0x40000u;
+static const SceUInt32 kFlagLoadingTitleIcon = 0x80000u;
+
+} /* anonymous namespace */
+
+InvitationGetPage::InvitationGetPage()
+	: m_balloon(NULL),
+	  m_backBtn(NULL),
+	  m_refreshBtn(NULL),
+	  m_spinnerPlane(NULL),
+	  m_launchBtn(NULL),
+	  m_indexIconPlane(NULL),
+	  m_appIconHolder(NULL),
+	  m_appIcon(NULL),
+	  m_avatar(NULL),
+	  m_scrollView(NULL),
+	  m_senderText(NULL),
+	  m_msgText(NULL),
+	  m_platformHint(NULL),
+	  m_updatedTimeText(NULL),
+	  m_dateText(NULL),
+	  m_titleNameText(NULL),
+	  m_cardBox(NULL),
+	  m_expireText(NULL)
 {
-	if (inv == NULL)
-		return paf::string();
-
-	const si_core::SiNpTitleDetail &td = inv->GetNpTitleDetail();
-	const char *commId = td.GetNpCommunicationId().c_str();
-	const char *titleId = td.GetNpTitleId().c_str();
-	const char *invId = inv->GetInvitationId().c_str();
-
-	char uriBuf[512];
-	sce_paf_snprintf(uriBuf, sizeof(uriBuf),
-			 "psgm:play?&npcommid=%s&titleid=%s&type=%s&uid=%s",
-			 commId, titleId, "INVITATION_MESSAGE", invId);
-
-	paf::string uri(uriBuf);
-	if (!td.GetNpTitleName().empty()) {
-		uri.append("&titlename=");
-		uri.append(paf::http::url::Encode(td.GetNpTitleName().c_str()));
-	}
-	if (!td.GetContentId().empty()) {
-		uri.append("&content=");
-		uri.append(paf::http::url::Encode(td.GetContentId().c_str()));
-	}
-	return uri;
 }
 
-class InvitationGetPage : public PageBase {
-public:
-	InvitationGetPage()
-		: m_closeBtn(NULL),
-		  m_acceptBtn(NULL),
-		  m_declineBtn(NULL),
-		  m_membersBtn(NULL),
-		  m_spinner(NULL),
-		  m_scrollBox(NULL),
-		  m_senderAvatar(NULL),
-		  m_senderName(NULL),
-		  m_dateText(NULL),
-		  m_sessionName(NULL),
-		  m_messageText(NULL),
-		  m_gameIcon(NULL),
-		  m_gameTitle(NULL),
-		  m_expiredText(NULL),
-		  m_sessionImage(NULL),
-		  m_statusText(NULL),
-		  m_coreReady(false),
-		  m_loading(false),
-		  m_markedSeen(false) {}
-
-	virtual ~InvitationGetPage() {}
-
-	virtual SceInt32 GetPageId() const { return PAGE_ID_GET; }
-	virtual paf::IDParam GetPageResourceId() const { return paf::IDParam(kPageResGet); }
-
-	void PopulateInvitation()
-	{
-		if (GetApp()->GetDataMgr() == NULL)
-			return;
-		IntrusivePtr<SiInvitationEntry> entry =
-			GetApp()->GetDataMgr()->GetDetailItem();
-		if (entry.Get() == NULL || entry->GetInvitation() == NULL)
-			return;
-
-		si_core::SiInvitation *inv = entry->GetInvitation();
-		if (m_senderName != NULL) {
-			paf::wstring ws;
-			paf::common::Utf8ToUtf16(inv->GetFromOnlineId(), &ws, 0);
-			static_cast<paf::ui::Text *>(m_senderName)->SetString(ws);
-		}
-		if (m_dateText != NULL && inv->GetReceivedDateTick() > 0) {
-			paf::wstring ws = FormatDateTick(inv->GetReceivedDateTick());
-			static_cast<paf::ui::Text *>(m_dateText)->SetString(ws);
-		}
-		if (m_sessionName != NULL) {
-			const paf::string &name =
-				(inv->GetSession().Get() != NULL &&
-				 !inv->GetSession()->GetSessionName().empty())
-					? inv->GetSession()->GetSessionName()
-					: inv->GetSubject();
-			paf::wstring ws;
-			paf::common::Utf8ToUtf16(name, &ws, 0);
-			static_cast<paf::ui::Text *>(m_sessionName)->SetString(ws);
-		}
-		if (m_messageText != NULL) {
-			paf::wstring ws;
-			paf::common::Utf8ToUtf16(inv->GetMessage(), &ws, 0);
-			static_cast<paf::ui::Text *>(m_messageText)->SetString(ws);
-		}
-		if (m_gameTitle != NULL) {
-			paf::wstring ws;
-			paf::common::Utf8ToUtf16(inv->GetNpTitleDetail().GetNpTitleName(), &ws, 0);
-			static_cast<paf::ui::Text *>(m_gameTitle)->SetString(ws);
-		}
-		if (m_senderAvatar != NULL && entry->GetSender().Get() != NULL) {
-			entry->GetSender()->ApplyAvatarToWidget(m_senderAvatar);
-			AttachUserAvatarBg(m_senderAvatar, entry->GetSender());
-		}
-		IntrusivePtr<IconEntry> idxIcon = GetApp()->GetDataMgr()->GetIndexIcon();
-		if (m_gameIcon != NULL && idxIcon.Get() != NULL && idxIcon->m_surface.get() != NULL)
-			m_gameIcon->SetTexture(idxIcon->m_surface);
-		IntrusivePtr<IconEntry> sessImg = GetApp()->GetDataMgr()->GetSessionImage();
-		if (m_sessionImage != NULL && sessImg.Get() != NULL && sessImg->m_surface.get() != NULL)
-			m_sessionImage->SetTexture(sessImg->m_surface);
-
-		bool unusable = inv->IsExpired() || inv->IsSessionLocked();
-		if (m_expiredText != NULL) {
-			if (unusable) {
-				SceUInt32 strId = inv->IsExpired() ? kStrExpiredMsg : kStrLockedMsg;
-				const wchar_t *s = GetApp()->GetPlugin()->GetString(paf::IDParam(strId));
-				if (s != NULL) {
-					paf::wstring ws(s);
-					static_cast<paf::ui::Text *>(m_expiredText)->SetString(ws);
-				}
-				m_expiredText->Show(0xff, NULL, NULL, 0.0f);
-			} else {
-				m_expiredText->Hide(0xff, NULL, NULL, 0.0f);
-			}
-		}
-		if (m_acceptBtn != NULL)
-			static_cast<paf::ui::ButtonBase *>(m_acceptBtn)->Enable(!unusable);
-		if (m_statusText != NULL && inv->GetSession().Get() != NULL) {
-			paf::wstring ws;
-			paf::common::Utf8ToUtf16(inv->GetSession()->GetSessionStatus(), &ws, 0);
-			static_cast<paf::ui::Text *>(m_statusText)->SetString(ws);
-		}
-		if (m_scrollBox != NULL)
-			AdjustScrollContentHeight(m_scrollBox, 24.0f);
-
-		if (entry->GetSender().Get() != NULL) {
-			IntrusivePtr<UserListPayload> pl(new UserListPayload());
-			pl->m_users.push_back(entry->GetSender());
-			GetApp()->GetEventMgr().PostSubEvent(
-				EV_NET_FETCH_PROFILE, 0, 0,
-				IntrusivePtr<RefObj>(pl.Get()));
-		}
-
-		if (!inv->IsSeen() && !m_markedSeen) {
-			m_markedSeen = true;
-			GetApp()->GetTaskMgr()->Enqueue(
-				CreateUpdateFlagTask(m_invitationId, 0x1u));
-		}
-	}
-
-	void RequestFetchDetail()
-	{
-		if (m_loading || m_invitationId.empty())
-			return;
-		m_loading = true;
-		StartBusySpinner(m_spinner, m_scrollBox, m_acceptBtn);
-		GetApp()->GetTaskMgr()->Enqueue(CreateDetailTask(m_invitationId, true));
-	}
-
-	virtual void OnActivate(SceInt32 fromPageId, const IntrusivePtr<RefObj> &param)
-	{
-		(void)fromPageId;
-		if (m_pageWidget == NULL)
-			return;
-
-		if (param.Get() != NULL) {
-			StringPayload *sp = static_cast<StringPayload *>(param.Get());
-			m_invitationId = sp->m_str;
-		}
-		if (m_invitationId.empty() && GetApp()->GetDataMgr() != NULL) {
-			IntrusivePtr<SiInvitationEntry> cur =
-				GetApp()->GetDataMgr()->GetDetailItem();
-			if (cur.Get() != NULL && cur->GetInvitation() != NULL)
-				m_invitationId = cur->GetInvitation()->GetInvitationId();
-		}
-
-		m_closeBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnClose), 0);
-		m_acceptBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnAccept), 0);
-		m_declineBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnDecline), 0);
-		m_membersBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnMembers), 0);
-		m_spinner = m_pageWidget->FindChild(paf::IDParam(kIdBusySpinner), 0);
-		m_scrollBox = m_pageWidget->FindChild(paf::IDParam(kIdContentScroll), 0);
-		m_senderAvatar = m_pageWidget->FindChild(paf::IDParam(kIdSenderAvatar), 0);
-		m_senderName = m_pageWidget->FindChild(paf::IDParam(kIdSenderName), 0);
-		m_dateText = m_pageWidget->FindChild(paf::IDParam(kIdDateText), 0);
-		m_sessionName = m_pageWidget->FindChild(paf::IDParam(kIdSessionName), 0);
-		m_messageText = m_pageWidget->FindChild(paf::IDParam(kIdMessageText), 0);
-		m_gameIcon = m_pageWidget->FindChild(paf::IDParam(kIdGameIcon), 0);
-		m_gameTitle = m_pageWidget->FindChild(paf::IDParam(kIdGameTitle), 0);
-		m_expiredText = m_pageWidget->FindChild(paf::IDParam(kIdExpiredText), 0);
-		m_sessionImage = m_pageWidget->FindChild(paf::IDParam(kIdSessionImage), 0);
-		m_statusText = m_pageWidget->FindChild(paf::IDParam(kIdStatusText), 0);
-
-		if (m_closeBtn != NULL)
-			m_closeBtn->AddEventListener(0x10000008, this);
-		if (m_acceptBtn != NULL)
-			m_acceptBtn->AddEventListener(0x10000008, this);
-		if (m_declineBtn != NULL)
-			m_declineBtn->AddEventListener(0x10000008, this);
-		if (m_membersBtn != NULL)
-			m_membersBtn->AddEventListener(0x10000008, this);
-
-		m_markedSeen = false;
-		if (m_coreReady)
-			RequestFetchDetail();
-		else
-			StartBusySpinner(m_spinner, m_scrollBox, m_acceptBtn);
-	}
-
-	virtual void OnEvent(const IntrusivePtr<DialogEvent> &ev)
-	{
-		if (ev.Get() == NULL || !IsActive())
-			return;
-
-		switch (ev->m_id) {
-		case EV_SI_INIT_DONE: {
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0) {
-				m_loading = false;
-				HideRefreshSpinner(m_spinner, m_scrollBox, m_acceptBtn);
-				ShowErrorAndFinish(ret);
-			} else {
-				m_coreReady = true;
-				RequestFetchDetail();
-			}
-			break;
-		}
-		case EV_SI_DETAIL_DONE: {
-			m_loading = false;
-			HideRefreshSpinner(m_spinner, m_scrollBox, m_acceptBtn);
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0)
-				ShowErrorAndFinish(ret);
-			else
-				PopulateInvitation();
-			break;
-		}
-		case EV_SI_INDEX_ICON_DONE:
-		case EV_SI_SESSION_IMAGE_DONE:
-		case EV_NET_FETCH_PROFILE_DONE:
-			PopulateInvitation();
-			break;
-		case EV_SI_UPDATE_FLAG_DONE: {
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0 && ret != kErrAlreadySent)
-				ShowErrorDialog(ret);
-			break;
-		}
-		case EV_SI_DELETE_DONE: {
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0) {
-				ShowErrorDialog(ret);
-			} else {
-				if (GetApp()->GetDataMgr() != NULL)
-					GetApp()->GetDataMgr()->RemoveListItemById(m_invitationId);
-				GetApp()->RequestFinish(SCE_COMMON_DIALOG_RESULT_OK, SCE_OK);
-			}
-			break;
-		}
-		default:
-			PageBase::OnEvent(ev);
-			break;
-		}
-	}
-
-	virtual SceInt32 Do(SceInt32 type, paf::ui::Handler *self, paf::ui::Event *ev)
-	{
-		(void)ev;
-		if (type == 0x10000008) {
-			if (self == m_closeBtn) {
-				GetApp()->RequestFinish(SCE_COMMON_DIALOG_RESULT_USER_CANCELED, SCE_OK);
-				return SCE_OK;
-			}
-			if (self == m_acceptBtn) {
-				IntrusivePtr<SiInvitationEntry> entry =
-					GetApp()->GetDataMgr()->GetDetailItem();
-				paf::string uri;
-				if (entry.Get() != NULL && entry->GetInvitation() != NULL)
-					uri = BuildInvitationLaunchUri(entry->GetInvitation());
-				GetApp()->GetTaskMgr()->Enqueue(
-					CreateUpdateFlagTask(m_invitationId, 0x3u));
-				if (!uri.empty() && GetApp()->GetDialogMode() == SCE_INVITATION_DIALOG_MODE_RECV)
-					sceAppMgrLaunchAppByUri(0x20000, uri.c_str());
-				GetApp()->RequestFinish(SCE_COMMON_DIALOG_RESULT_OK, SCE_OK, uri);
-				return SCE_OK;
-			}
-			if (self == m_declineBtn) {
-				GetApp()->GetTaskMgr()->Enqueue(CreateDeleteTask(m_invitationId));
-				return SCE_OK;
-			}
-			if (self == m_membersBtn) {
-				IntrusivePtr<SiInvitationEntry> entry =
-					GetApp()->GetDataMgr()->GetDetailItem();
-				if (entry.Get() != NULL && entry->GetInvitation() != NULL) {
-					IntrusivePtr<StringPayload> sp(
-						new StringPayload(entry->GetInvitation()->GetSessionId()));
-					GetApp()->GetPageMgr()->SwitchToPage(
-						PAGE_ID_MEMBER_LIST, IntrusivePtr<RefObj>(sp.Get()));
-				}
-				return SCE_OK;
-			}
-		}
-		return PageBase::Do(type, self, ev);
-	}
-
-private:
-	paf::ui::Widget *m_closeBtn;
-	paf::ui::Widget *m_acceptBtn;
-	paf::ui::Widget *m_declineBtn;
-	paf::ui::Widget *m_membersBtn;
-	paf::ui::Widget *m_spinner;
-	paf::ui::Widget *m_scrollBox;
-	paf::ui::Widget *m_senderAvatar;
-	paf::ui::Widget *m_senderName;
-	paf::ui::Widget *m_dateText;
-	paf::ui::Widget *m_sessionName;
-	paf::ui::Widget *m_messageText;
-	paf::ui::Widget *m_gameIcon;
-	paf::ui::Widget *m_gameTitle;
-	paf::ui::Widget *m_expiredText;
-	paf::ui::Widget *m_sessionImage;
-	paf::ui::Widget *m_statusText;
-	paf::string m_invitationId;
-	bool m_coreReady;
-	bool m_loading;
-	bool m_markedSeen;
-};
-
-} /* namespace */
-
-PageBase *CreateInvitationGetPage()
+InvitationGetPage::~InvitationGetPage()
 {
-	return new InvitationGetPage();
+}
+
+void InvitationGetPage::OnProfileDone(IntrusivePtr<DialogEvent> ev)
+{
+	if (m_entry.Get() == NULL)
+		return;
+
+	IntrusivePtr<UserItem> user(static_cast<UserItem *>(ev->GetObject().Get()));
+	if (user.Get() != NULL && m_entry->GetSender().Get() == user.Get()) {
+		user->ApplyToWidgets(GetApp()->GetPlugin(), m_avatar, m_balloon, NULL, NULL);
+	}
+}
+
+void InvitationGetPage::OnTitleIconDone(IntrusivePtr<DialogEvent> ev)
+{
+	m_stateFlags &= ~kFlagLoadingTitleIcon;
+	HideBusyIfIdle(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+
+	if (ev->m_valueA != 0 || m_appIcon == NULL)
+		return;
+
+	IntrusivePtr<IconEntry> icon(static_cast<IconEntry *>(ev->GetObject().Get()));
+	if (icon.Get() == NULL || icon->m_surface.get() == NULL)
+		return;
+
+	m_appIcon->SetTexture(icon->m_surface, 0, 0);
+	m_appIcon->Show(0xff, NULL, NULL, 0.0f);
+}
+
+void InvitationGetPage::OnIndexIconDone(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->GetObject().Get() != m_indexIconTask.Get())
+		return;
+
+	m_stateFlags &= ~kFlagLoadingIndexIcon;
+	HideBusyIfIdle(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+
+	if (ev->m_valueA != 0)
+		return;
+
+	IntrusivePtr<IconEntry> icon = GetApp()->GetDataMgr()->GetIndexIcon();
+	if (icon.Get() != NULL && icon->m_surface.get() != NULL && m_indexIconPlane != NULL) {
+		m_indexIconEntry = icon;
+		m_indexIconPlane->SetTexture(icon->m_surface);
+	}
+}
+
+void InvitationGetPage::UpdateUi()
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+
+	if (m_entry.Get() == NULL || m_entry->GetInvitation() == NULL) {
+		if (m_balloon != NULL)
+			m_balloon->Hide(0xff, NULL, NULL, 0.0f);
+		if (m_avatar != NULL)
+			m_avatar->Hide(0xff, NULL, NULL, 0.0f);
+		return;
+	}
+
+	si_core::SiInvitation *inv = m_entry->GetInvitation();
+	IntrusivePtr<UserItem> sender = m_entry->GetSender();
+
+	if (m_senderText != NULL) {
+		paf::wstring name = (sender.Get() != NULL) ? sender->GetOnlineIdWide()
+							   : paf::wstring(L"");
+		m_senderText->SetString(name);
+	}
+
+	if (m_titleNameText != NULL) {
+		IntrusivePtr<SiTitleInfo> ti = m_entry->GetTitleInfo();
+		if (ti.Get() != NULL && !ti->m_npTitleName.empty()) {
+			paf::wstring titleW = si_core::Utf8ToUtf16(ti->m_npTitleName);
+			m_titleNameText->SetString(titleW);
+		}
+	}
+
+	if (m_dateText != NULL)
+		m_dateText->SetString(FormatUtcDateTime(inv->GetReceivedDateTick(), L"%x %X"));
+
+	if (m_msgText != NULL) {
+		const wchar_t *msgW = inv->GetMessage();
+		m_msgText->SetString(paf::wstring(msgW != NULL ? msgW : L""));
+	}
+
+	if (m_expireText != NULL) {
+		m_expireText->SetString(paf::wstring(L""));
+		if (m_entry->IsExpired()) {
+			const wchar_t *str = plugin->GetString(paf::IDParam(kStrExpiredLabel));
+			m_expireText->SetString(paf::wstring(str != NULL ? str : L""));
+		} else {
+			SceUInt64 expTick = inv->GetExpiredDateTick();
+			if (expTick != 0) {
+				const wchar_t *fmtStr =
+					plugin->GetString(paf::IDParam(kStrExpireFormat));
+				paf::wstring dateStr = FormatUtcDateTime(expTick, L"%x %X");
+				paf::wstring formatted =
+					MsgDialogFormat(fmtStr != NULL ? fmtStr : L"",
+							dateStr.c_str());
+				m_expireText->SetString(formatted);
+			}
+		}
+	}
+
+	if (m_entry->IsExpired()) {
+		DisableLaunchButton(m_launchBtn);
+		if (m_platformHint != NULL)
+			m_platformHint->SetString(paf::wstring(L""));
+	}
+
+	if (m_avatar != NULL) {
+		m_avatar->Show(0xff, NULL, NULL, 0.0f);
+		if (m_balloon != NULL) {
+			m_balloon->Show(0xff, NULL, NULL, 0.0f);
+			paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+			paf::math::v4 avatarPos = m_avatar->GetPos(0, NULL, zero);
+			paf::math::v4 balloonPos = m_balloon->GetPos(0, NULL, zero);
+
+			AttachUserAvatarBg(m_balloon, sender);
+
+			if (sender.Get() != NULL && (sender->m_flags & 1u) != 0) {
+				paf::math::v4 balloonSize = *m_balloon->GetSize(0);
+				balloonPos.set_x(0.0f);
+				avatarPos.set_x(balloonSize.extract_x() + 14.0f);
+				paf::intrusive_ptr<paf::graph::Surface> tex =
+					plugin->GetTexture(paf::IDParam(kTexBalloonSelf));
+				m_balloon->SetTexture(tex, 0, 0);
+			} else {
+				paf::math::v4 avatarSize = *m_avatar->GetSize(0);
+				avatarPos.set_x(0.0f);
+				balloonPos.set_x(avatarSize.extract_x() + 14.0f);
+				paf::intrusive_ptr<paf::graph::Surface> tex =
+					plugin->GetTexture(paf::IDParam(kTexBalloonOther));
+				m_balloon->SetTexture(tex, 0, 0);
+			}
+
+			m_avatar->SetPos(avatarPos, NULL, paf::ui::Widget::ANIM_MOVE, 0, 0.0f,
+					 NULL, NULL);
+			m_balloon->SetPos(balloonPos, NULL, paf::ui::Widget::ANIM_MOVE, 0, 0.0f,
+					  NULL, NULL);
+		}
+		if (sender.Get() != NULL)
+			sender->ApplyToWidgets(plugin, m_avatar, m_balloon, NULL, NULL);
+	}
+}
+
+SceInt32 InvitationGetPage::LoadDetailEntry()
+{
+	IntrusivePtr<SiInvitationEntry> detail = GetApp()->GetDataMgr()->GetDetailItem();
+	if (detail.Get() == NULL)
+		return -1;
+
+	m_entry = detail;
+	return 0;
+}
+
+void InvitationGetPage::OnDetailDone(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->GetObject().Get() != m_detailTask.Get())
+		return;
+
+	StopPowerTickTimer();
+	m_stateFlags &= ~kFlagLoadingDetail;
+
+	if (ev->m_valueA != 0) {
+		StopBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+		return;
+	}
+
+	if (LoadDetailEntry() != 0) {
+		StopBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+		return;
+	}
+
+	m_stateFlags |= kFlagLoadingTitleIcon;
+	GetApp()->GetEventMgr().PostSub(EV_NET_FETCH_TITLE_ICON);
+
+	EnqueueUpdateFlagTask(m_entry, 1);
+
+	if (m_indexIconEntry.Get() == NULL) {
+		m_stateFlags |= kFlagLoadingIndexIcon;
+		m_indexIconTask = EnqueueFetchIndexIconTask(m_entry);
+		if (m_indexIconTask.Get() == NULL)
+			m_stateFlags &= ~kFlagLoadingIndexIcon;
+	}
+
+	FinishBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+	UpdateUi();
+}
+
+SceInt32 InvitationGetPage::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (!IsActive())
+		return 0;
+
+	switch (ev->m_id) {
+	case EV_TASK_INIT_DONE:
+		HandleInitOrErrorEvent(ev, m_backBtn);
+		break;
+
+	case EV_TASK_DETAIL_DONE:
+		OnDetailDone(ev);
+		break;
+
+	case EV_TASK_INDEX_ICON_DONE:
+		OnIndexIconDone(ev);
+		break;
+
+	case EV_NET_FETCH_TITLE_ICON_DONE:
+		OnTitleIconDone(ev);
+		break;
+
+	case EV_NET_FETCH_PROFILE_DONE:
+		OnProfileDone(ev);
+		break;
+
+	default:
+		break;
+	}
+	return 0;
+}
+
+void InvitationGetPage::SyncCardSize()
+{
+	if (m_pageWidget == NULL)
+		return;
+
+	paf::ui::Box *box = SI_FIND_CHILD_CAST(m_pageWidget, kCardResizeBoxId, paf::ui::Box);
+	if (box == NULL)
+		return;
+
+	paf::ui::Plane *bg = SI_FIND_CHILD_CAST(m_pageWidget, kCardBgPlaneId, paf::ui::Plane);
+	if (bg != NULL) {
+		paf::math::v4 sz = *box->GetSize(0);
+		bg->SetSize(sz, NULL, paf::ui::Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+	}
+}
+
+void InvitationGetPage::OnLaunchDecide()
+{
+	if (m_entry.Get() == NULL || m_entry->GetInvitation() == NULL)
+		return;
+
+	if (m_entry->IsExpired()) {
+		const wchar_t *msg =
+			GetApp()->GetPlugin()->GetString(paf::IDParam(kStrExpiredDialog));
+		paf::wstring body(msg != NULL ? msg : L"");
+		IntrusivePtr<DialogCtrlBase> ctrl(new ErrorDialogCtrl(0, body, 0, 0));
+		GetApp()->GetDialogMgr()->OpenDialog(ctrl, IntrusivePtr<PageBase>(this));
+		UpdateUi();
+		return;
+	}
+
+	const char *commIdStr = GetApp()->GetCommIdStr().c_str();
+	const char *titleIdStr = GetApp()->GetTitleIdStr().c_str();
+	const char *invId = (m_entry->GetInvitation()->GetInvitationId() != NULL)
+				    ? m_entry->GetInvitation()->GetInvitationId()
+				    : "";
+	paf::string uri;
+	si_core::FormatStringV(uri, "psgm:play?&npcommid=%s&titleid=%s&type=%s&uid=%s",
+			       commIdStr, titleIdStr, "INVITATION_MESSAGE", invId);
+
+	IntrusivePtr<SiTitleInfo> ti = m_entry->GetTitleInfo();
+	if (ti.Get() != NULL) {
+		if (!ti->m_npTitleName.empty()) {
+			uri.append("&titlename=");
+			uri.append(paf::http::url::Encode(ti->m_npTitleName.c_str()));
+		}
+		if (!ti->m_contentId.empty()) {
+			uri.append("&content=");
+			uri.append(ti->m_contentId);
+		}
+	}
+
+	sceAppMgrLaunchAppByUri(0x00120000, uri.c_str());
+	GetApp()->SetResult(m_entry, IntrusivePtr<SiSessionEntry>(), 0, 0, 1);
+	GetApp()->GetEventMgr().PostMain(EV_APP_FINISH);
+}
+
+void InvitationGetPage::OnCornerBack()
+{
+	GetApp()->GetTaskMgr()->CancelByMask(
+		TASK_BIT_DETAIL | TASK_BIT_INDEX_ICON | TASK_BIT_UPDATE_FLAG);
+	GetApp()->GetEventMgr().PostMain(EV_PAGE_ACTIVATE, PAGE_ID_INV_LIST);
+}
+
+void InvitationGetPage::StartFetchDetail()
+{
+	StartBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+
+	if (GetApp()->GetParam().mode == SCE_INVITATION_DIALOG_MODE_RECV) {
+		m_detailTask = EnqueueFetchDetailTask(m_entry);
+		if (m_detailTask.Get() == NULL) {
+			StopBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+		} else {
+			m_stateFlags |= kFlagLoadingDetail;
+			StartPowerTickTimer();
+		}
+	} else {
+		StopBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+	}
+}
+
+int32_t InvitationGetPage::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+{
+	(void)e;
+	if (self == NULL)
+		return 0;
+
+	paf::ui::Widget *w = static_cast<paf::ui::Widget *>(self);
+	SceUInt32 hash = w->m_name.GetIDHash();
+
+	if (type == paf::ui::ButtonBase::CB_BTN_DECIDE) {
+		switch (hash) {
+		case kCornerBackBtnId:
+			OnCornerBack();
+			break;
+		case kRefreshBtnId:
+			StartFetchDetail();
+			break;
+		case kLaunchBtnId:
+			OnLaunchDecide();
+			break;
+		case kBackBtnId:
+			FinishDialogWithError(0);
+			break;
+		default:
+			break;
+		}
+	} else if (type == 0x00100004) {
+		if (hash == kScrollBoxId)
+			AdjustScrollContentHeight(w, 0.0f);
+		else if (hash == kCardResizeBoxId)
+			SyncCardSize();
+	}
+
+	return 0;
+}
+
+void InvitationGetPage::OnClose()
+{
+	if (m_pageWidget == NULL)
+		return;
+
+	paf::ui::Box *cardBox = SI_FIND_CHILD_CAST(m_pageWidget, kCardResizeBoxId, paf::ui::Box);
+	if (cardBox != NULL)
+		cardBox->DeleteEventListener(0x00100004, this);
+
+	paf::ui::Box *scrollBox = SI_FIND_CHILD_CAST(m_pageWidget, kScrollBoxId, paf::ui::Box);
+	if (scrollBox != NULL)
+		scrollBox->DeleteEventListener(0x00100004, this);
+}
+
+bool InvitationGetPage::InitWidgets()
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	paf::ui::Widget *page = OpenPageDefault(GetPageResId());
+	if (page == NULL)
+		return false;
+
+	paf::Plugin::TemplateOpenParam bodyParam;
+	plugin->TemplateOpen(page, paf::IDParam(kBodyTemplateId), bodyParam);
+
+	paf::ui::Plane *root = SI_FIND_CHILD_CAST(page, kRootPlaneId, paf::ui::Plane);
+	if (root == NULL)
+		return false;
+
+	m_pageWidget = root;
+	m_stateFlags &= ~2u;
+
+	m_scrollView = SI_FIND_CHILD_CAST(root, kScrollViewId, paf::ui::ScrollView);
+	if (m_scrollView != NULL) {
+		paf::math::v4 pad = m_scrollView->m_padding;
+		pad = paf::math::v4(pad.extract_x(), 15.0f, pad.extract_z(), pad.extract_w());
+		m_scrollView->SetViewPadding(pad);
+	}
+
+	m_senderText = SI_FIND_CHILD_CAST(root, kSenderTextId, paf::ui::Text);
+	m_msgText = SI_FIND_CHILD_CAST(root, kMsgTextId, paf::ui::Text);
+	if (m_msgText != NULL)
+		m_msgText->SetLayoutAttribute(paf::graph::TextLayoutAttribute_MaxLineCount, 512);
+	m_dateText = SI_FIND_CHILD_CAST(root, kDateTextId, paf::ui::Text);
+	m_balloon = root->FindChild(paf::IDParam(kBalloonWidgetId), 0);
+
+	paf::ui::Box *scrollBox = SI_FIND_CHILD_CAST(root, kScrollBoxId, paf::ui::Box);
+	if (scrollBox != NULL)
+		scrollBox->AddEventListener(0x00100004, this, true);
+
+	m_avatar = SI_FIND_CHILD_CAST(root, kAvatarPlaneId, paf::ui::Plane);
+
+	paf::Plugin::TemplateOpenParam footerParam;
+	plugin->TemplateOpen(root, paf::IDParam(kFooterTemplateId), footerParam);
+
+	paf::ui::Plane *footer = SI_FIND_CHILD_CAST(root, kFooterPlaneId, paf::ui::Plane);
+	if (footer != NULL) {
+		paf::Plugin::TemplateOpenParam partsParam;
+		plugin->TemplateOpen(footer, paf::IDParam(kFooterPartsTmplId), partsParam);
+
+		m_backBtn = SI_FIND_CHILD_CAST(footer, kBackBtnId, paf::ui::PlaneButton);
+		if (m_backBtn != NULL) {
+			if (!GetApp()->GetServiceClient()->IsInitialized())
+				m_backBtn->Disable(true);
+			m_backBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+		}
+
+		m_busyShowWidget = SI_FIND_CHILD_CAST(footer, kBusyShowTextId, paf::ui::Text);
+
+		m_refreshBtn = SI_FIND_CHILD_CAST(footer, kRefreshBtnId, paf::ui::Button);
+		if (m_refreshBtn != NULL) {
+			m_refreshBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+			m_refreshBtn->Hide(0xff, NULL, NULL, 0.0f);
+		}
+
+		m_spinnerPlane = SI_FIND_CHILD_CAST(footer, kSpinnerPlaneId, paf::ui::Plane);
+		if (m_spinnerPlane != NULL) {
+			m_spinnerPlane->SetOrigin(2, 2, 0, NULL);
+			paf::Timer *timer = new paf::Timer();
+			if (timer != NULL)
+				timer->InitTimer(1000.0f, 0, 0, -1, NULL);
+			paf::math::v4 rot(0.0f, 0.0f, -6.2831855f, 0.0f);
+			m_spinnerPlane->SetRot(rot, 0, timer, 0x10010006, 0, 0.0f, NULL, NULL);
+		}
+
+		m_updatedTimeText = SI_FIND_CHILD_CAST(footer, kUpdatedTimeTextId, paf::ui::Text);
+		if (m_updatedTimeText != NULL)
+			m_updatedTimeText->Hide(0xff, NULL, NULL, 0.0f);
+
+		paf::ui::Text *errText = SI_FIND_CHILD_CAST(footer, kBusyHideTextId, paf::ui::Text);
+		m_busyHideWidget = errText;
+		if (errText != NULL) {
+			const wchar_t *str = plugin->GetString(paf::IDParam(kStrLoadError));
+			errText->SetString(paf::wstring(str != NULL ? str : L""));
+			errText->Hide(0xff, NULL, NULL, 0.0f);
+		}
+	}
+
+	paf::Plugin::TemplateOpenParam cornerParam;
+	plugin->TemplateOpen(root, paf::IDParam(kCornerBackTemplateId), cornerParam);
+	m_cornerBtn = SI_FIND_CHILD_CAST(root, kCornerBackBtnId, paf::ui::CornerButton);
+	if (m_cornerBtn != NULL) {
+		m_cornerBtn->Show(0xff, NULL, NULL, 0.0f);
+		m_cornerBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+	}
+
+	paf::ui::Box *cardHost = SI_FIND_CHILD_CAST(root, kCardHostBoxId, paf::ui::Box);
+	if (cardHost != NULL) {
+		paf::Plugin::TemplateOpenParam cardParam;
+		plugin->TemplateOpen(cardHost, paf::IDParam(kCardTemplateId), cardParam);
+
+		paf::ui::Plane *cardBg = SI_FIND_CHILD_CAST(cardHost, kCardBgPlaneId, paf::ui::Plane);
+		if (cardBg != NULL) {
+			m_launchBtn = SI_FIND_CHILD_CAST(cardBg, kLaunchBtnId, paf::ui::Button);
+			if (m_launchBtn != NULL)
+				m_launchBtn->AddEventListener(
+					paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+
+			m_cardBox = SI_FIND_CHILD_CAST(cardHost, kCardInnerBoxId, paf::ui::Box);
+			m_titleNameText =
+				SI_FIND_CHILD_CAST(cardHost, kTitleNameTextId, paf::ui::Text);
+
+			m_indexIconPlane =
+				SI_FIND_CHILD_CAST(cardBg, kIndexIconPlaneId, paf::ui::Plane);
+			if (m_indexIconPlane != NULL) {
+				paf::intrusive_ptr<paf::graph::Surface> tex =
+					plugin->GetTexture(paf::IDParam(kTexDefaultIndexIcon));
+				m_indexIconPlane->SetTexture(tex);
+			}
+
+			m_appIconHolder =
+				SI_FIND_CHILD_CAST(cardBg, kAppIconHolderId, paf::ui::Plane);
+			if (m_appIconHolder != NULL) {
+				m_appIcon = new paf::ui::AppIconSimple(m_appIconHolder, NULL);
+				if (m_appIcon != NULL) {
+					m_appIcon->Hide(0xff, NULL, NULL, 0.0f);
+					paf::math::v4 sz = *m_appIconHolder->GetSize(0);
+					m_appIcon->SetSize(sz, NULL, paf::ui::Widget::ANIM_SIZE,
+							   0, 0.0f, NULL, NULL);
+				}
+			}
+
+			m_platformHint =
+				SI_FIND_CHILD_CAST(cardBg, kPlatformHintTextId, paf::ui::Text);
+
+			if (m_entry.Get() != NULL) {
+				if (!m_entry->HasPs4Platform()) {
+					paf::ui::Widget *ps4 =
+						cardBg->FindChild(paf::IDParam(kPs4BadgeId), 0);
+					if (ps4 != NULL)
+						ps4->DestroyWidget();
+				}
+				if (!m_entry->HasVitaPlatform()) {
+					paf::ui::Widget *vita =
+						cardBg->FindChild(paf::IDParam(kVitaBadgeId), 0);
+					if (vita != NULL)
+						vita->DestroyWidget();
+				}
+			}
+
+			m_expireText = SI_FIND_CHILD_CAST(cardBg, kExpireTextId, paf::ui::Text);
+
+			paf::ui::Box *resizeBox =
+				SI_FIND_CHILD_CAST(cardBg, kCardResizeBoxId, paf::ui::Box);
+			if (resizeBox != NULL)
+				resizeBox->AddEventListener(0x00100004, this, true);
+		}
+	}
+
+	return true;
+}
+
+SceInt32 InvitationGetPage::OnActivate(SceInt32 fromPageId, IntrusivePtr<RefObj> param)
+{
+	(void)fromPageId;
+
+	m_entry.Reset(NULL);
+	if (param.Get() != NULL)
+		m_entry.Reset(static_cast<SiInvitationEntry *>(param.Get()));
+	if (m_entry.Get() == NULL)
+		return 0;
+
+	if (m_pageWidget == NULL && !InitWidgets())
+		return 0;
+
+	StartFetchDetail();
+	UpdateUi();
+	return 1;
+}
+
+SceInt32 InvitationGetPage::OnDeactivate(SceInt32 toPageId)
+{
+	(void)toPageId;
+
+	m_indexIconEntry.Reset(NULL);
+	m_detailTask.Reset(NULL);
+	m_indexIconTask.Reset(NULL);
+	m_stateFlags &= ~(kFlagLoadingDetail | kFlagLoadingIndexIcon | kFlagLoadingTitleIcon);
+	return 1;
 }
 
 } /* namespace si_dlg */

@@ -29,6 +29,7 @@ psp2_module(vs0_sys_external_libcdlg_invitation_impl KIND user COMPILER snc SOUR
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/cg/programs.S
+	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community.c
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
@@ -53,11 +54,30 @@ target_include_directories(vs0_sys_external_libcdlg_invitation_impl PRIVATE
 	"${PSP2_SRC}/vsh/app/shell/src/activity_drawobj"
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/vsh/app/common/src/np/np_community"
+	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
 	"${PSP2_SRC}/sys/internal/include"
 )
 
 target_compile_definitions(vs0_sys_external_libcdlg_invitation_impl PRIVATE PSP2_STRIP_UNUSED)
+set_source_files_properties(
+	si_event.cpp si_network.cpp si_task.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_LIST_NOINLINE_CLEAR"
+)
 target_link_options(vs0_sys_external_libcdlg_invitation_impl PRIVATE -Wl,--gc-sections)
+
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_GRAPHICS_DRAWOBJ_EFFECT_PATH_H"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
+	PROPERTIES COMPILE_DEFINITIONS "ACTIVITY_SHADER_CDLG;ACTIVITY_SHADER_DIRECT_SPEC"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES;POPUP_LIST_INLINE_COL_DTOR;PAF_HANDLER_NOINLINE_CB;PAF_IDPARAM_NOINLINE_DEFAULT"
+)
 
 # The SDK's libSceHmac and libSceSha1, which Sony built with GCC and without stack guards
 set_source_files_properties(

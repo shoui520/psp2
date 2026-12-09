@@ -1,6 +1,6 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * EventManager (SceSessionInvitationDlgEventManager) main & sub-thread event bus.
+ * Dual-queue EventManager (main thread + background dispatch thread).
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -9,223 +9,167 @@
 
 namespace si_dlg {
 
-static const SceInt64 kTickIntervalUs = 1000000LL;
-
 EventManager::EventManager()
 	: paf::thread::Thread(0x10000102, 0x4000, "SceSessionInvitationDlgEventManager", NULL),
-	  m_mainLock("NpSesInvDialogEventMain", 0),
-	  m_subLock("NpSesInvDialogEventSub", 0),
-	  m_subSema("SceSessionInvitationDlgEvent", 0, 0x7FFFFFFF, 0),
 	  m_lastTickUs(0),
-	  m_running(false),
-	  m_mainCbRegistered(false)
+	  m_started(false)
 {
+	m_mainMutex.Create("NpSesInvDialogEventMain");
+	m_subSema.Create("NpSesInvDialogEventSub", 0, 256);
+	m_subMutex.Create("NpSesInvDialogEventSub");
+	m_listenerMutex.Create("SceSessionInvitationDlgEvent");
 }
 
 EventManager::~EventManager()
 {
-	Stop();
+	m_listenerMutex.Destroy();
 }
 
 SceInt32 EventManager::Start()
 {
-	if (m_running)
-		return SCE_OK;
-
-	m_running = true;
-	m_lastTickUs = si_core::GetCurrentTickUs();
-
-	if (!m_mainCbRegistered) {
+	SceInt32 ret = paf::thread::Thread::Start();
+	if (ret == 0) {
 		paf::common::MainThreadCallList::Register(MainThreadCallback, this);
-		m_mainCbRegistered = true;
+		m_started = true;
+		return 0;
 	}
-
-	return paf::thread::Thread::Start();
+	return ret;
 }
 
-void EventManager::Stop()
+SceInt32 EventManager::Stop()
 {
-	if (!m_running)
-		return;
-
-	m_running = false;
-
-	if (m_mainCbRegistered) {
+	if (m_started) {
 		paf::common::MainThreadCallList::Unregister(MainThreadCallback, this);
-		m_mainCbRegistered = false;
+		Cancel();
+		m_subSema.Unlock();
+		Join();
 	}
-
-	Cancel();
-	m_subSema.Release();
-	Join();
-
-	m_mainLock.Lock();
-	m_mainQueue.clear();
-	m_mainListeners.clear();
-	m_mainLock.Unlock();
-
-	m_subLock.Lock();
-	m_subQueue.clear();
-	m_subListeners.clear();
-	m_subLock.Unlock();
+	return 0;
 }
 
-void EventManager::RegisterMainListener(EventListener *listener)
+void EventManager::AddListener(EventListener *listener)
 {
-	if (listener == NULL)
-		return;
-	m_mainLock.Lock();
-	for (paf::list<EventListener *>::iterator it = m_mainListeners.begin();
-	     it != m_mainListeners.end(); ++it) {
-		if (*it == listener) {
-			m_mainLock.Unlock();
-			return;
-		}
-	}
-	m_mainListeners.push_back(listener);
-	m_mainLock.Unlock();
+	si_core::ScopedLock lock(&m_listenerMutex);
+	m_listeners.push_back(IntrusivePtr<EventListener>(listener));
 }
 
-void EventManager::UnregisterMainListener(EventListener *listener)
+void EventManager::RemoveListener(EventListener *listener)
 {
-	if (listener == NULL)
-		return;
-	m_mainLock.Lock();
-	for (paf::list<EventListener *>::iterator it = m_mainListeners.begin();
-	     it != m_mainListeners.end(); ++it) {
-		if (*it == listener) {
-			m_mainListeners.erase(it);
-			break;
-		}
+	si_core::ScopedLock lock(&m_listenerMutex);
+	IntrusivePtr<EventListener> keep(listener);
+	for (paf::list<IntrusivePtr<EventListener> >::iterator it = m_listeners.begin();
+	     it != m_listeners.end(); ) {
+		if (it->Get() == listener)
+			it = m_listeners.erase(it);
+		else
+			++it;
 	}
-	m_mainLock.Unlock();
 }
 
-void EventManager::RegisterSubListener(EventListener *listener)
+void EventManager::ClearListeners()
 {
-	if (listener == NULL)
-		return;
-	m_subLock.Lock();
-	for (paf::list<EventListener *>::iterator it = m_subListeners.begin();
-	     it != m_subListeners.end(); ++it) {
-		if (*it == listener) {
-			m_subLock.Unlock();
-			return;
-		}
-	}
-	m_subListeners.push_back(listener);
-	m_subLock.Unlock();
+	si_core::ScopedLock lock(&m_listenerMutex);
+	m_listeners.clear();
 }
 
-void EventManager::UnregisterSubListener(EventListener *listener)
+void EventManager::PostSub(SceInt32 id, SceInt64 valueA, SceInt64 valueB,
+			   IntrusivePtr<RefObj> obj)
 {
-	if (listener == NULL)
-		return;
-	m_subLock.Lock();
-	for (paf::list<EventListener *>::iterator it = m_subListeners.begin();
-	     it != m_subListeners.end(); ++it) {
-		if (*it == listener) {
-			m_subListeners.erase(it);
-			break;
-		}
-	}
-	m_subLock.Unlock();
-}
-
-void EventManager::PostMainEvent(SceInt32 id, SceInt64 valueA, SceInt64 valueB,
-				 const IntrusivePtr<RefObj> &obj)
-{
-	if (!m_running)
-		return;
-
 	IntrusivePtr<DialogEvent> ev(new DialogEvent(id, valueA, valueB, obj));
-	m_mainLock.Lock();
+	if (ev.Get() != NULL) {
+		si_core::ScopedLock lock(&m_subMutex);
+		ev->m_flags &= ~0x10000000u;
+		m_subQueue.push_back(ev);
+		m_subSema.Unlock();
+	}
+}
+
+void EventManager::PostMain(const IntrusivePtr<DialogEvent> &ev)
+{
+	if (ev.Get() == NULL)
+		return;
+	si_core::ScopedLock lock(&m_mainMutex);
+	ev->m_flags |= 0x10000000u;
 	m_mainQueue.push_back(ev);
-	m_mainLock.Unlock();
 }
 
-void EventManager::PostSubEvent(SceInt32 id, SceInt64 valueA, SceInt64 valueB,
-				const IntrusivePtr<RefObj> &obj)
+void EventManager::PostMain(SceInt32 id, SceInt64 valueA, SceInt64 valueB,
+			    IntrusivePtr<RefObj> obj)
 {
-	if (!m_running)
-		return;
-
 	IntrusivePtr<DialogEvent> ev(new DialogEvent(id, valueA, valueB, obj));
-	m_subLock.Lock();
-	m_subQueue.push_back(ev);
-	m_subLock.Unlock();
-	m_subSema.Release();
-}
-
-void EventManager::MainThreadCallback(void *userArg)
-{
-	EventManager *self = static_cast<EventManager *>(userArg);
-	if (self != NULL)
-		self->DispatchMainQueue();
-}
-
-void EventManager::DispatchToListeners(paf::list<EventListener *> &listeners,
-				       const IntrusivePtr<DialogEvent> &ev)
-{
-	paf::vector<EventListener *> snapshot;
-	snapshot.reserve(listeners.size());
-	for (paf::list<EventListener *>::iterator it = listeners.begin();
-	     it != listeners.end(); ++it) {
-		snapshot.push_back(*it);
-	}
-	for (SceSize i = 0; i < snapshot.size(); ++i) {
-		if (snapshot[i] != NULL)
-			snapshot[i]->OnEvent(ev);
+	if (ev.Get() != NULL) {
+		si_core::ScopedLock lock(&m_mainMutex);
+		ev->m_flags |= 0x10000000u;
+		m_mainQueue.push_back(ev);
 	}
 }
 
-void EventManager::DispatchMainQueue()
+void EventManager::DispatchEvent(IntrusivePtr<DialogEvent> ev)
 {
-	if (!m_running)
+	if (ev.Get() == NULL)
 		return;
 
+	si_core::ScopedLock lock(&m_listenerMutex);
+	for (paf::list<IntrusivePtr<EventListener> >::iterator it = m_listeners.begin();
+	     it != m_listeners.end(); ++it) {
+		if ((*it)->OnEvent(ev) == 1)
+			break;
+	}
+}
+
+void EventManager::ProcessMainQueue()
+{
 	SceInt64 now = si_core::GetCurrentTickUs();
-	if (now - m_lastTickUs >= kTickIntervalUs) {
+	if (static_cast<SceUInt64>(now - m_lastTickUs) > 1000000ULL) {
 		m_lastTickUs = now;
-		PostMainEvent(EV_TIMER_TICK, now, 0);
+		PostMain(EV_TIMER_TICK);
 	}
 
-	paf::list<IntrusivePtr<DialogEvent> > batch;
-	m_mainLock.Lock();
-	while (m_mainQueue.size() > 0) {
-		batch.push_back(m_mainQueue.front());
-		m_mainQueue.pop_front();
+	while (m_mainQueue.size() != 0) {
+		IntrusivePtr<DialogEvent> ev;
+		{
+			si_core::ScopedLock lock(&m_mainMutex);
+			if (m_mainQueue.size() == 0)
+				break;
+			ev = m_mainQueue.front();
+			m_mainQueue.pop_front();
+		}
+		if (ev.Get() != NULL)
+			DispatchEvent(ev);
 	}
-	m_mainLock.Unlock();
+}
 
-	for (paf::list<IntrusivePtr<DialogEvent> >::iterator it = batch.begin();
-	     it != batch.end(); ++it) {
-		if (it->Get() != NULL && !(*it)->IsCanceled())
-			DispatchToListeners(m_mainListeners, *it);
-	}
+void EventManager::MainThreadCallback(void *userData)
+{
+	EventManager *self = static_cast<EventManager *>(userData);
+	self->ProcessMainQueue();
 }
 
 void EventManager::EntryFunction()
 {
-	while (m_running && !IsCanceled()) {
-		m_subSema.Acquire();
-		if (!m_running || IsCanceled())
+	for (;;) {
+		m_subSema.Lock(NULL);
+		if (IsCanceled())
 			break;
 
-		paf::list<IntrusivePtr<DialogEvent> > batch;
-		m_subLock.Lock();
-		while (m_subQueue.size() > 0) {
-			batch.push_back(m_subQueue.front());
-			m_subQueue.pop_front();
+		IntrusivePtr<DialogEvent> ev;
+		{
+			si_core::ScopedLock lock(&m_subMutex);
+			if (m_subQueue.size() != 0) {
+				ev = m_subQueue.front();
+				m_subQueue.pop_front();
+			}
 		}
-		m_subLock.Unlock();
-
-		for (paf::list<IntrusivePtr<DialogEvent> >::iterator it = batch.begin();
-		     it != batch.end(); ++it) {
-			if (it->Get() != NULL && !(*it)->IsCanceled())
-				DispatchToListeners(m_subListeners, *it);
-		}
+		if (ev.Get() != NULL)
+			DispatchEvent(ev);
 	}
+
+	si_core::ScopedLock lock(&m_subMutex);
+	for (paf::list<IntrusivePtr<DialogEvent> >::iterator it = m_subQueue.begin();
+	     it != m_subQueue.end(); ++it) {
+		(*it)->Cancel();
+	}
+	m_subQueue.clear();
 }
 
 } /* namespace si_dlg */

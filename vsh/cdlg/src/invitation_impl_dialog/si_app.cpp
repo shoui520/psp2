@@ -1,386 +1,449 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * SiDialogApp controller & SendState recipient list management.
+ * SiDialogApp application controller, manager lifecycle, page routing,
+ * and CommonDialog work memory result/send-state serialization.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
+#include <kernel/threadmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <common/char_encoding.h>
-#include <np/np_manager.h>
 #include <activity_drawobj.h>
 #include "si_common.h"
 
+extern "C" SceUID sceKernelGetProcessId(void);
+
 namespace si_dlg {
 
-/* --- SendState --- */
+namespace {
 
-SendState::SendState()
-	: m_flags(0)
-{
-}
+struct AppMgrStatusBuffer {
+	SceUInt8 header[12];
+	char titleId[116];
+};
 
-SendState::~SendState()
-{
-	Clear();
-}
-
-void SendState::Clear()
-{
-	m_selectedUsers.clear();
-	m_initialUsers.clear();
-	m_messageText.clear();
-	m_flags = 0;
-}
-
-bool SendState::HasRecipient(const paf::string &onlineId) const
-{
-	for (SceSize i = 0; i < m_selectedUsers.size(); ++i) {
-		if (m_selectedUsers[i].Get() != NULL &&
-		    m_selectedUsers[i]->GetOnlineId() == onlineId)
-			return true;
+struct SurfaceMarginAccessor : public paf::graph::Surface {
+	static void SetMargins(paf::graph::Surface *surface,
+			       uint16_t left, uint16_t bottom, uint16_t right, uint16_t top)
+	{
+		SurfaceMarginAccessor *acc = static_cast<SurfaceMarginAccessor *>(surface);
+		acc->m_margin_left = left;
+		acc->m_margin_bottom = bottom;
+		acc->m_margin_right = right;
+		acc->m_margin_top = top;
 	}
-	return false;
-}
+};
 
-bool SendState::AddRecipient(const IntrusivePtr<UserItem> &user)
-{
-	if (user.Get() == NULL)
-		return false;
-	if (HasRecipient(user->GetOnlineId()))
-		return false;
-	if (m_selectedUsers.size() >= SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER)
-		return false;
-	m_selectedUsers.push_back(user);
-	return true;
-}
-
-bool SendState::RemoveRecipient(const paf::string &onlineId)
-{
-	for (paf::vector<IntrusivePtr<UserItem> >::iterator it = m_selectedUsers.begin();
-	     it != m_selectedUsers.end(); ++it) {
-		if (it->Get() != NULL && (*it)->GetOnlineId() == onlineId) {
-			m_selectedUsers.erase(it);
-			return true;
-		}
-	}
-	return false;
-}
-
-/* --- SiDialogApp --- */
+} /* anonymous namespace */
 
 SiDialogApp::SiDialogApp(paf::Plugin *plugin)
 	: m_plugin(plugin),
-	  m_networkMgr(NULL),
-	  m_taskMgr(NULL),
-	  m_dialogMgr(NULL),
-	  m_pageMgr(NULL),
-	  m_dataMgr(NULL),
-	  m_errorCode(SCE_OK),
-	  m_result(SCE_COMMON_DIALOG_RESULT_OK),
 	  m_dialogStatus(0),
-	  m_maxRecipients(SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER),
-	  m_addressEditable(true),
-	  m_assumeSend(false),
-	  m_suspendBlocked(false),
-	  m_graphicsInited(false),
-	  m_running(false)
+	  m_mainThreadId(-1),
+	  m_resultErrorCode(0),
+	  m_resultUserAction(1)
 {
-	sce_paf_memset(&m_workParam, 0, sizeof(m_workParam));
-	sce_paf_memset(&m_commId, 0, sizeof(m_commId));
-	sce_paf_memset(&m_selfNpId, 0, sizeof(m_selfNpId));
 }
 
 SiDialogApp::~SiDialogApp()
 {
-	Stop();
 }
 
-SceInt32 SiDialogApp::InitGraphics()
+void SiDialogApp::SetResult(IntrusivePtr<SiInvitationEntry> entry,
+			    IntrusivePtr<SiSessionEntry> session,
+			    SceInt32 errorCode, SceInt32 userAction,
+			    SceInt32 dialogStatus)
 {
-	if (m_graphicsInited)
-		return SCE_OK;
-	arlGraphicsInit(0);
-	activityShaderInit();
-	m_graphicsInited = true;
-	return SCE_OK;
+	m_resultItem = entry;
+	m_resultSession = session;
+	m_resultErrorCode = errorCode;
+	m_resultUserAction = userAction;
+	m_dialogStatus = dialogStatus;
 }
 
-SceInt32 SiDialogApp::Start(const CommonDialogInvitationParam *work,
-			    const SceNpCommunicationId *commId)
+SceInt32 SiDialogApp::SetupRecvPages()
 {
-	if (work == NULL) {
-		m_errorCode = kErrInvalidParam;
-		m_result = SCE_COMMON_DIALOG_RESULT_ABORTED;
-		return kErrInvalidParam;
+	PageBase *listPage = new InvitationListPage();
+	if (listPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(listPage));
+
+	PageBase *getPage = new InvitationGetPage();
+	if (getPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(getPage));
+
+	PageBase *detailPage = new InvitationDetailPage();
+	if (detailPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(detailPage));
+
+	PageBase *memberPage = new MemberListPage();
+	if (memberPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(memberPage));
+
+	m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_INV_LIST);
+	return 0;
+}
+
+void SiDialogApp::RestoreAddressList()
+{
+	for (SceInt32 i = 0; i < SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i) {
+		if (m_state.addresses[i].handle.data[0] == '\0')
+			break;
+		IntrusivePtr<UserItem> user =
+			m_dataMgr->GetOrCreateUser(m_state.addresses[i].handle.data);
+		m_sendState.m_addedRecipients.push_back(user);
 	}
 
-	sce_paf_memcpy(&m_workParam, work, sizeof(m_workParam));
-	if (commId != NULL)
-		sce_paf_memcpy(&m_commId, commId, sizeof(m_commId));
+	m_sendState.m_recipients.clear();
+	for (SceUInt32 i = 0; i < m_state.sentNpIdCount; ++i) {
+		IntrusivePtr<UserItem> user =
+			m_dataMgr->GetOrCreateUser(m_state.sentNpId[i].handle.data);
+		m_sendState.m_recipients.push_back(user);
+	}
 
-	char titleBuf[16];
-	sce_paf_memset(titleBuf, 0, sizeof(titleBuf));
-	sce_paf_strncpy(titleBuf, m_commId.data, 9);
-	m_titleId = titleBuf;
+	m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_ADDRESS_LIST);
+}
 
-	m_running = true;
-	m_errorCode = SCE_OK;
-	m_result = SCE_COMMON_DIALOG_RESULT_OK;
-	m_dialogStatus = 0;
+SceInt32 SiDialogApp::SetupSendPages()
+{
+	PageBase *sendPage = new InvitationSendPage();
+	if (sendPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(sendPage));
 
+	PageBase *addrPage = new AddressListPage();
+	if (addrPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(addrPage));
+
+	PageBase *onlineIdPage = new OnlineIdInputPage();
+	if (onlineIdPage == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->AddPage(IntrusivePtr<PageBase>(onlineIdPage));
+
+	if (m_dialogStatus <= 1) {
+		UserItemListPayload *payload =
+			new UserItemListPayload(m_sendState.m_recipients);
+		m_eventMgr.PostMain(EV_PAGE_ACTIVATE, PAGE_ID_INV_SEND, 0,
+				    IntrusivePtr<RefObj>(payload));
+	} else {
+		RestoreAddressList();
+	}
+	return 0;
+}
+
+void SiDialogApp::SeedSendState()
+{
+	if (m_param.dataParam == NULL)
+		return;
+
+	const SceInvitationDialogAddressParam &addrParam =
+		m_param.dataParam->SendInfo.addressParam;
+
+	if (addrParam.addressType == SCE_INVITATION_DIALOG_ADDRESS_TYPE_USERDISABLE) {
+		const SceNpOnlineId *ids = addrParam.addressInfo.UserSelectDisableAddress.onlineIds;
+		SceUInt32 count = addrParam.addressInfo.UserSelectDisableAddress.onlineIdsCount;
+		for (SceUInt32 i = 0; i < count; ++i) {
+			IntrusivePtr<UserItem> user = m_dataMgr->GetOrCreateUser(ids[i].data);
+			m_sendState.m_recipients.push_back(user);
+		}
+	}
+
+	m_sendState.m_addedRecipients.clear();
+	m_sendState.m_body = m_state.savedBody;
+	m_sendState.m_sessionId = m_state.savedSessionId;
+}
+
+void SiDialogApp::InitGraphics()
+{
+	arlGraphicsInit(0);
+
+	paf::intrusive_ptr<paf::graph::Surface> tex =
+		m_plugin->GetTexture(paf::IDParam(0x580EB100u));
+	if (tex.get() != NULL)
+		SurfaceMarginAccessor::SetMargins(tex.get(), 14, 0, 0, 5);
+
+	tex = m_plugin->GetTexture(paf::IDParam(0x91661F69u));
+	if (tex.get() != NULL)
+		SurfaceMarginAccessor::SetMargins(tex.get(), 0, 0, 14, 5);
+}
+
+__attribute__((noinline)) SceInt32 SiDialogApp::OpenInitialPages()
+{
 	InitGraphics();
 
-	SceInt32 evRet = m_eventMgr.Start();
-	if (evRet < 0) {
-		m_errorCode = kErrInitFailed;
-		return evRet;
+	if (!m_dataMgr->IsSignedIn()) {
+		PageBase::SwitchToErrorOnlyPage(kErrNotSignedIn, 0x42D4C19Bu);
+		return -1;
+	}
+
+	if (EnqueueInitServiceTask() != 0) {
+		PageBase::SwitchToErrorOnlyPage(kErrParentalControl, 0xC51AA4A4u);
+		return -1;
+	}
+
+	SceInt32 ret = -1;
+	if (m_param.mode == SCE_INVITATION_DIALOG_MODE_SEND) {
+		SeedSendState();
+		ret = SetupSendPages();
+	} else if (m_param.mode == SCE_INVITATION_DIALOG_MODE_RECV) {
+		ret = SetupRecvPages();
+	} else {
+		m_resultErrorCode = kErrInvalidMode;
+		PageBase::SwitchToErrorOnlyPage(-1, 0xC51AA4A4u);
+		return -1;
+	}
+
+	if (ret != 0) {
+		PageBase::SwitchToErrorOnlyPage(m_resultErrorCode, 0xC51AA4A4u);
+		return -1;
+	}
+	return 0;
+}
+
+SceInt32 SiDialogApp::InitManagers()
+{
+	SceInt32 ret = m_eventMgr.Start();
+	if (ret != 0) {
+		m_resultErrorCode = ret;
+		return -1;
 	}
 
 	m_dataMgr = new SiDataManager();
-	m_dialogMgr = new DialogManager();
-	m_pageMgr = new PageManager();
-	m_networkMgr = new NetworkManager();
+	if (m_dataMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_dataMgr->Initialize();
+
+	m_serviceClient = new SiServiceClient();
+	if (m_serviceClient.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	if (m_serviceClient->CreateCore() != 0) {
+		m_resultErrorCode = kErrCoreCreateFailed;
+		return -1;
+	}
+
 	m_taskMgr = new TaskManager();
-
-	if (m_dataMgr == NULL || m_dialogMgr == NULL || m_pageMgr == NULL ||
-	    m_networkMgr == NULL || m_taskMgr == NULL) {
-		m_errorCode = kErrInitFailed;
-		return kErrInitFailed;
+	if (m_taskMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	if (m_taskMgr->Start() == -1) {
+		m_resultErrorCode = kErrThreadStart;
+		return -1;
 	}
 
-	m_eventMgr.RegisterMainListener(m_dialogMgr);
-	m_eventMgr.RegisterMainListener(m_pageMgr);
-	m_eventMgr.RegisterSubListener(m_networkMgr);
-	m_eventMgr.RegisterSubListener(m_taskMgr);
+	m_pageMgr = new PageManager();
+	if (m_pageMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_pageMgr->Register();
 
-	m_networkMgr->Start();
-	m_taskMgr->Start();
+	m_dialogMgr = new DialogManager();
+	if (m_dialogMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	m_dialogMgr->Register();
 
-	return OpenInitialPages();
+	m_networkMgr = new NetworkManager();
+	if (m_networkMgr.Get() == NULL) {
+		m_resultErrorCode = kErrLackSslPool;
+		return -1;
+	}
+	if (m_networkMgr->Start() == -1) {
+		m_resultErrorCode = kErrThreadStart;
+		return -1;
+	}
+
+	return 0;
 }
 
-SceInt32 SiDialogApp::OpenInitialPages()
+SceInt32 SiDialogApp::QueryTitleInfo()
 {
-	m_pageMgr->RegisterPage(CreateErrorOnlyPage());
-	m_pageMgr->RegisterPage(CreateInvitationGetPage());
-	m_pageMgr->RegisterPage(CreateInvitationDetailPage());
-	m_pageMgr->RegisterPage(CreateInvitationListPage());
-	m_pageMgr->RegisterPage(CreateInvitationSendPage());
-	m_pageMgr->RegisterPage(CreateAddressListPage());
-	m_pageMgr->RegisterPage(CreateOnlineIdInputPage());
-	m_pageMgr->RegisterPage(CreateMemberListPage());
-
-	SceInt32 signInRet = sceNpManagerGetNpId(&m_selfNpId);
-	if (signInRet < 0 || m_selfNpId.handle.data[0] == '\0') {
-		FinishWithError(kErrNotSignedIn, SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-		return kErrNotSignedIn;
+	AppMgrStatusBuffer statusBuf;
+	sce_paf_memset(&statusBuf, 0, sizeof(statusBuf));
+	SceInt32 ret = sceAppMgrGetStatusByName(NULL, &statusBuf);
+	if (ret != 0) {
+		m_resultErrorCode = ret;
+		return -1;
 	}
 
-	if (CheckParentalControlRestricted()) {
-		FinishWithError(kErrRestricted, SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-		return kErrRestricted;
+	m_titleIdStr = statusBuf.titleId;
+
+	char titleName[52];
+	sce_paf_memset(titleName, 0, sizeof(titleName));
+	SceUID pid = sceKernelGetProcessId();
+	sceAppMgrAppParamGetString(pid, 10, titleName, sizeof(titleName));
+	if (sce_paf_strlen(titleName) == 0)
+		sce_paf_strncpy(titleName, statusBuf.titleId, sizeof(titleName) - 1);
+
+	if (sce_paf_strlen(titleName) == 0) {
+		m_resultErrorCode = kErrTitleInfoFailed;
+		return -1;
 	}
 
-	SceInt32 mode = m_workParam.param.mode;
-	if (mode == SCE_INVITATION_DIALOG_MODE_SEND) {
-		const SceInvitationDialogDataParam *dp = m_workParam.param.dataParam;
-		if (dp == NULL) {
-			FinishWithError(kErrInvalidParam, SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-			return kErrInvalidParam;
-		}
-
-		const SceInvitationDialogAddressParam &ap = dp->SendInfo.addressParam;
-		m_assumeSend = ((dp->SendInfo.options & SCE_INVITATION_DIALOG_OPTION_ASSUME_SEND) != 0);
-		m_suspendBlocked = ((dp->SendInfo.options & SCE_INVITATION_DIALOG_OPTION_SUSPEND_BLOCK) != 0);
-
-		if (dp->SendInfo.sessionId != NULL) {
-			char sidBuf[SCE_INVITATION_DIALOG_MAX_SESSION_ID_SIZE + 1];
-			sce_paf_memset(sidBuf, 0, sizeof(sidBuf));
-			sce_paf_strncpy(sidBuf, dp->SendInfo.sessionId->data,
-					sizeof(sidBuf) - 1);
-			m_sessionId = sidBuf;
-		}
-
-		if (dp->SendInfo.userMessage != NULL) {
-			const char *msgPtr = reinterpret_cast<const char *>(dp->SendInfo.userMessage);
-			SceSize msgLen = sce_paf_strlen(msgPtr);
-			if (msgLen > SCE_INVITATION_DIALOG_MAX_USER_MESSAGE_LENGTH * 4u) {
-				FinishWithError(kErrSendMsgTooLong,
-						SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-				return kErrSendMsgTooLong;
-			}
-			paf::string utf8Msg(msgPtr);
-			paf::common::Utf8ToUtf16(utf8Msg, &m_sendState.m_messageText, 0);
-		}
-
-		if (ap.addressType == SCE_INVITATION_DIALOG_ADDRESS_TYPE_USERDISABLE) {
-			m_addressEditable = false;
-			if (m_workParam.addressCount == 0 ||
-			    m_workParam.addressCount > SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER) {
-				FinishWithError(kErrSendAddrInvalid,
-						SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-				return kErrSendAddrInvalid;
-			}
-			m_maxRecipients = m_workParam.addressCount;
-			for (SceUInt32 i = 0; i < m_workParam.addressCount; ++i) {
-				const char *oid = m_workParam.addresses[i].handle.data;
-				if (oid[0] != '\0') {
-					IntrusivePtr<UserItem> u =
-						m_dataMgr->GetOrCreateUser(oid, &m_workParam.addresses[i]);
-					m_sendState.AddRecipient(u);
-					m_sendState.m_initialUsers.push_back(u);
-				}
-			}
-		} else if (ap.addressType == SCE_INVITATION_DIALOG_ADDRESS_TYPE_USERENABLE) {
-			m_addressEditable = true;
-			SceUInt32 maxCnt = ap.addressInfo.UserSelectEnableAddress.onlineIdsMaxCount;
-			if (maxCnt == 0 || maxCnt > SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER)
-				maxCnt = SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER;
-			m_maxRecipients = maxCnt;
-		} else {
-			FinishWithError(kErrSendAddrInvalid, SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-			return kErrSendAddrInvalid;
-		}
-
-		m_taskMgr->Enqueue(CreateInitTask());
-		m_pageMgr->SwitchToPage(PAGE_ID_SEND);
-		return SCE_OK;
-	} else if (mode == SCE_INVITATION_DIALOG_MODE_RECV) {
-		const SceInvitationDialogDataParam *dp = m_workParam.param.dataParam;
-		if (dp != NULL)
-			m_suspendBlocked = ((dp->RecvInfo.options & SCE_INVITATION_DIALOG_OPTION_SUSPEND_BLOCK) != 0);
-
-		m_taskMgr->Enqueue(CreateInitTask());
-		m_pageMgr->SwitchToPage(PAGE_ID_LIST);
-		return SCE_OK;
-	}
-
-	FinishWithError(kErrInvalidMode, SCE_COMMON_DIALOG_RESULT_ABORTED, true);
-	return kErrInvalidMode;
+	m_titleNameStr = titleName;
+	return 0;
 }
 
-void SiDialogApp::Stop()
+SceInt32 SiDialogApp::QueryCommId()
 {
-	if (!m_running)
-		return;
-	m_running = false;
-
-	m_serviceClient.AbortAll();
-
-	if (m_taskMgr != NULL) {
-		m_eventMgr.UnregisterSubListener(m_taskMgr);
-		m_taskMgr->Stop();
-		delete m_taskMgr;
-		m_taskMgr = NULL;
+	char commBuf[16];
+	sce_paf_memset(commBuf, 0, 13);
+	SceUID pid = sceKernelGetProcessId();
+	sceAppMgrAppParamGetString(pid, 7, commBuf, 13);
+	if (sce_paf_strlen(commBuf) == 0) {
+		sce_paf_snprintf(commBuf, 13, "%s_%02d", m_commId.data,
+				 static_cast<int>(m_commId.num));
 	}
 
-	if (m_networkMgr != NULL) {
-		m_eventMgr.UnregisterSubListener(m_networkMgr);
+	if (sce_paf_strlen(commBuf) < 2) {
+		m_resultErrorCode = kErrCommIdFailed;
+		return -1;
+	}
+
+	m_commIdStr = commBuf;
+	return 0;
+}
+
+SceInt32 SiDialogApp::Initialize(const InvitationPluginState *state,
+				 const SceInvitationDialogParam *param,
+				 const SceNpCommunicationId *commId)
+{
+	m_mainThreadId = sceKernelGetThreadId();
+	m_dialogStatus = state->dialogStatus;
+	m_param = *param;
+	m_state = *state;
+	m_commId = *commId;
+
+	if (QueryCommId() != 0 || QueryTitleInfo() != 0 || InitManagers() != 0) {
+		if (m_resultErrorCode == 0)
+			m_resultErrorCode = -1;
+		return -1;
+	}
+
+	if (OpenInitialPages() != 0 && m_resultErrorCode == 0)
+		m_resultErrorCode = -1;
+	return 0;
+}
+
+SceInt32 SiDialogApp::ShutdownManagers()
+{
+	if (m_serviceClient.Get() != NULL)
+		m_serviceClient->AbortCurrent();
+	m_eventMgr.ClearListeners();
+
+	if (m_dialogMgr.Get() != NULL) {
+		m_dialogMgr->Unregister();
+		m_dialogMgr.Reset(NULL);
+	}
+	if (m_pageMgr.Get() != NULL) {
+		m_pageMgr->Unregister();
+		m_pageMgr.Reset(NULL);
+	}
+	if (m_networkMgr.Get() != NULL) {
 		m_networkMgr->Stop();
-		delete m_networkMgr;
-		m_networkMgr = NULL;
+		m_networkMgr.Reset(NULL);
+	}
+	if (m_taskMgr.Get() != NULL) {
+		m_taskMgr->Stop();
+		m_taskMgr.Reset(NULL);
+	}
+	if (m_serviceClient.Get() != NULL) {
+		m_serviceClient->DestroyCore();
+		m_serviceClient.Reset(NULL);
+	}
+	if (m_dataMgr.Get() != NULL) {
+		m_dataMgr->Terminate();
+		m_dataMgr.Reset(NULL);
 	}
 
-	if (m_pageMgr != NULL) {
-		m_eventMgr.UnregisterMainListener(m_pageMgr);
-		m_pageMgr->DestroyAllPages();
-		delete m_pageMgr;
-		m_pageMgr = NULL;
-	}
-
-	if (m_dialogMgr != NULL) {
-		m_eventMgr.UnregisterMainListener(m_dialogMgr);
-		m_dialogMgr->CloseDialog();
-		delete m_dialogMgr;
-		m_dialogMgr = NULL;
-	}
-
-	m_eventMgr.Stop();
-	m_serviceClient.DestroyCore();
-
-	if (m_dataMgr != NULL) {
-		m_dataMgr->ClearAll();
-		delete m_dataMgr;
-		m_dataMgr = NULL;
-	}
-
-	if (m_graphicsInited) {
-		activityShaderTerm();
-		arlGraphicsTerm();
-		m_graphicsInited = false;
-	}
+	return m_eventMgr.Stop();
 }
 
-void SiDialogApp::RequestFinish(SceInt32 result, SceInt32 errorCode,
-				const paf::string &launchUri)
+SceInt32 SiDialogApp::Terminate()
 {
-	m_result = static_cast<SceCommonDialogResult>(result);
-	m_errorCode = errorCode;
-	if (!launchUri.empty())
-		m_launchUri = launchUri;
-	m_dialogStatus = (result == SCE_COMMON_DIALOG_RESULT_OK) ? 1 : 2;
-	if (m_pageMgr != NULL)
-		m_pageMgr->DismissActivePage();
-	if (m_dialogMgr != NULL)
-		m_dialogMgr->CloseDialog();
-	sceInvitationDialogAbort();
+	ShutdownManagers();
+	arlGraphicsTerm();
+	return 0;
 }
 
-void SiDialogApp::FinishWithError(SceInt32 errorCode, SceInt32 result, bool showErrorPage)
+bool SiDialogApp::IsMainThread() const
 {
-	m_errorCode = errorCode;
-	m_result = static_cast<SceCommonDialogResult>(result);
-	if (showErrorPage && m_pageMgr != NULL) {
-		IntrusivePtr<DialogOpenPayload> pl(new DialogOpenPayload());
-		pl->m_dialogType = DIALOG_TYPE_ERROR;
-		pl->m_errorCode = errorCode;
-		pl->m_okEventId = EV_ERROR_FINISH_OK;
-		m_pageMgr->SwitchToPage(PAGE_ID_ERROR_ONLY, IntrusivePtr<RefObj>(pl.Get()));
-	} else {
-		RequestFinish(result, errorCode);
-	}
+	return sceKernelGetThreadId() == m_mainThreadId;
 }
 
-void SiDialogApp::WriteResults(CommonDialogInvitationParam *work)
+void SiDialogApp::WriteDialogResults(CommonDialogInvitationParam *work)
 {
-	if (work == NULL)
-		return;
-	work->errorCode = m_errorCode;
-	work->result = m_result;
+	sce_paf_memset(work->pluginHeader, 0, 0x30u);
+	work->errorCode = m_resultErrorCode;
+	work->result = static_cast<SceCommonDialogResult>(m_resultUserAction);
 	work->dialogStatus = m_dialogStatus;
+}
+
+void SiDialogApp::UpdateSendState(const SendState &state)
+{
+	m_sendState.m_recipients = state.m_recipients;
+	m_sendState.m_addedRecipients = state.m_addedRecipients;
+	m_sendState.m_body = state.m_body;
+	m_sendState.m_sessionId = state.m_sessionId;
+}
+
+void SiDialogApp::SetAddedRecipients(const paf::vector<IntrusivePtr<UserItem> > &users)
+{
+	m_sendState.m_addedRecipients = users;
 }
 
 void SiDialogApp::WriteSendData(CommonDialogInvitationParam *work)
 {
-	if (work == NULL)
-		return;
+	sce_paf_memset(work->addresses, 0, sizeof(work->addresses));
+	sce_paf_memset(work->pluginSendState, 0, 65);
+	sce_paf_memset(work->pluginSendState + 66, 0, 0x402u);
 
-	work->errorCode = m_errorCode;
-	work->result = m_result;
-	work->dialogStatus = m_dialogStatus;
-
-	if (m_workParam.param.mode == SCE_INVITATION_DIALOG_MODE_SEND &&
-	    m_result == SCE_COMMON_DIALOG_RESULT_OK) {
-		SceUInt32 count = 0;
-		for (SceSize i = 0; i < m_sendState.m_selectedUsers.size() &&
-		     count < SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i) {
-			UserItem *u = m_sendState.m_selectedUsers[i].Get();
-			if (u == NULL)
-				continue;
-			sce_paf_memset(&work->sentNpId[count], 0, sizeof(SceNpId));
-			if (u->HasNpId()) {
-				sce_paf_memcpy(&work->sentNpId[count], &u->GetNpId(), sizeof(SceNpId));
-			} else {
-				sce_paf_strncpy(work->sentNpId[count].handle.data,
-						u->GetOnlineId().c_str(),
-						sizeof(work->sentNpId[count].handle.data) - 1);
-			}
-			++count;
-		}
-		work->sentNpIdCount = count;
+	work->sentNpIdCount = 0;
+	for (SceSize i = 0; i < m_sendState.m_recipients.size(); ++i) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		sce_paf_strncpy(npId.handle.data,
+				m_sendState.m_recipients[i]->m_onlineId.c_str(), 16);
+		work->sentNpId[work->sentNpIdCount++] = npId;
 	}
+
+	work->addressCount = 0;
+	for (SceSize i = 0; i < m_sendState.m_addedRecipients.size(); ++i) {
+		SceNpId npId;
+		sce_paf_memset(&npId, 0, sizeof(npId));
+		sce_paf_strncpy(npId.handle.data,
+				m_sendState.m_addedRecipients[i]->m_onlineId.c_str(), 16);
+		work->addresses[work->addressCount++] = npId;
+	}
+
+	sce_paf_strncpy(reinterpret_cast<char *>(work->pluginSendState),
+			m_sendState.m_sessionId.c_str(), 64);
+	sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(work->pluginSendState + 66),
+			m_sendState.m_body.c_str(), 512);
 }
 
 } /* namespace si_dlg */

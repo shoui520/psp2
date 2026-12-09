@@ -24,6 +24,9 @@ namespace gcd_core {
 
 namespace {
 
+static void *(*s_coreMalloc)(SceSize) = sce_paf_malloc;
+static void (*s_coreFree)(void *) = sce_paf_free;
+
 /* Error mapping for kernel sync primitives */
 static SceInt32 MapKernelSyncError(SceInt32 err)
 {
@@ -39,12 +42,6 @@ static SceInt32 MapKernelSyncError(SceInt32 err)
 	}
 }
 
-/* 20 NP languages indexed by system language registry key 226562 */
-static const char *const kNpLanguageTable[20] = {
-	"ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko",
-	"zh-TW", "zh-CN", "fi", "sv", "da", "no", "pl", "pt-BR", "en-GB", "tr"
-};
-
 /* Boundary character set (67 chars matching 0x8104C5EC) */
 static const char kBoundaryAlphabet[68] =
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890'+_-.";
@@ -55,7 +52,7 @@ struct FieldMaskEntry {
 	const char *name;
 };
 
-static const FieldMaskEntry kMessageFieldMasks[] = {
+static const FieldMaskEntry kMessageFieldMasks[6] = {
 	{ 0x040u, "message" },
 	{ 0x010u, "gameDataDetail" },
 	{ 0x200u, "postType" },
@@ -64,1477 +61,2157 @@ static const FieldMaskEntry kMessageFieldMasks[] = {
 	{ 0x100u, "attachmentDetail" }
 };
 
-/* Message item key state mapping (matching off_81050D8C) */
 struct JsonKeyState {
 	const char *key;
 	SceInt32 state;
 };
 
-static const JsonKeyState kMessageItemKeys[] = {
-	{ "itemId",            2 },
-	{ "fromUser",          3 },
-	{ "toOnlineIds",       5 },
+static const JsonKeyState kMessageItemKeys[15] = {
+	{ "itemId",             2 },
+	{ "fromUser",           3 },
+	{ "toOnlineIds",        5 },
 	{ "transferredFromPS3", 6 },
-	{ "seenFlag",          7 },
-	{ "dataUsedFlag",      8 },
-	{ "messageSubject",    9 },
-	{ "receivedDate",      10 },
-	{ "postType",          11 },
-	{ "sentMessageId",     12 },
-	{ "contentKeys",       13 },
-	{ "message",           14 },
-	{ "gameDataDetail",    15 },
-	{ "npTitleDetail",     20 },
-	{ "attachmentDetail",  26 }
+	{ "seenFlag",           7 },
+	{ "dataUsedFlag",       8 },
+	{ "messageSubject",     9 },
+	{ "receivedDate",       10 },
+	{ "postType",           11 },
+	{ "sentMessageId",      12 },
+	{ "contentKeys",        13 },
+	{ "message",            14 },
+	{ "gameDataDetail",     15 },
+	{ "npTitleDetail",      20 },
+	{ "attachmentDetail",   26 }
 };
 
-/* List item key state mapping (matching off_81050E04) */
-static const JsonKeyState kListItemKeys[] = {
-	{ "itemId",            2 },
-	{ "fromUser",          3 },
+static const JsonKeyState kListItemKeys[8] = {
+	{ "itemId",             2 },
+	{ "fromUser",           3 },
 	{ "transferredFromPS3", 5 },
-	{ "seenFlag",          6 },
-	{ "dataUsedFlag",      7 },
-	{ "receivedDate",      9 },
-	{ "postType",          10 },
-	{ "gameDataDetail",    11 }
+	{ "seenFlag",           6 },
+	{ "dataUsedFlag",       7 },
+	{ "receivedDate",       9 },
+	{ "postType",           10 },
+	{ "gameDataDetail",     11 }
 };
 
-/* Parse ISO-8601 date string via sceRtcParseDateTime into UTC tick (microseconds) */
-static SceInt64 ParseIsoDateToTick(const paf::string &iso)
+static __attribute__((noinline)) SceUInt64 ParseIsoDateToTick(const paf::string &iso)
 {
-	if (iso.empty())
-		return 0;
 	SceRtcTick tick;
 	tick.tick = 0;
-	if (sceRtcParseDateTime(&tick, iso.c_str()) >= 0)
-		return static_cast<SceInt64>(tick.tick);
-	return 0;
+	sceRtcParseDateTime(&tick, iso.c_str());
+	return tick.tick;
 }
 
-static SceInt32 LookupKeyState(const JsonKeyState *table, SceSize count, const char *key)
+static __attribute__((noinline)) SceInt32 ParsePlatformName(const char *str, SceSize len)
+{
+	if (sce_paf_strncmp(str, "PSVITA", len) == 0)
+		return PLATFORM_PSVITA;
+	if (sce_paf_strncmp(str, "PS4", len) == 0)
+		return PLATFORM_PS4;
+	if (sce_paf_strncmp(str, "PS3", len) == 0)
+		return PLATFORM_PS3;
+	return PLATFORM_NONE;
+}
+
+static __attribute__((noinline)) const char *FormatPlatformName(SceInt32 platform)
+{
+	if (platform > 2) {
+		if (platform == PLATFORM_PS3)
+			return "PS3";
+	} else if (platform > 0) {
+		return (platform <= 1) ? "PSVITA" : "PS4";
+	}
+	return "";
+}
+
+__attribute__((noinline)) static SceInt32 CountUtf8Chars(const char *str, SceSize byteLen)
+{
+	const char *end = str + byteLen;
+	SceInt32 count = 0;
+	while (str < end) {
+		SceUInt8 ch = static_cast<SceUInt8>(*str);
+		SceInt32 lead = 0;
+		while ((ch & 0x80u) != 0 && lead < 8) {
+			ch = static_cast<SceUInt8>(ch << 1);
+			++lead;
+		}
+		if (lead == 0)
+			lead = 1;
+		str += lead;
+		++count;
+	}
+	return count;
+}
+
+__attribute__((noinline)) static SceInt32 MapPushPlatformType(SceInt32 raw)
+{
+	if (raw > 1) {
+		if (raw <= 2)
+			return PLATFORM_PSVITA;
+		if (raw <= 3)
+			return PLATFORM_PS4;
+	} else if (raw > 0) {
+		return PLATFORM_PS3;
+	}
+	return PLATFORM_NONE;
+}
+
+static void BuildFieldsQuery(const FieldMaskEntry *entries, SceSize count,
+			     SceUInt32 mask, paf::string &out)
+{
+	if ((mask & 1u) == 0)
+		out.assign("@default", sce_paf_strlen("@default"));
+
+	for (SceSize i = 0; i < count; ++i) {
+		if ((mask & entries[i].mask) == entries[i].mask) {
+			const char *sep = out.empty() ? "" : ",";
+			paf::string part = FormatString("%s%s", sep, entries[i].name);
+			out.append(part);
+		}
+	}
+}
+
+/* --- Streaming JSON token parser (0x81035c90..0x810363f0) --- */
+
+enum JsonTokenKind {
+	JSON_TOK_OBJ_BEGIN = 0,
+	JSON_TOK_OBJ_END   = 1,
+	JSON_TOK_ARR_BEGIN = 2,
+	JSON_TOK_ARR_END   = 3,
+	JSON_TOK_KEY       = 4,
+	JSON_TOK_VALUE     = 5
+};
+
+enum JsonValueKind {
+	JSON_VAL_NONE   = 0,
+	JSON_VAL_NULL   = 1,
+	JSON_VAL_BOOL   = 2,
+	JSON_VAL_NUMBER = 3,
+	JSON_VAL_STRING = 4
+};
+
+struct JsonToken {
+	SceInt32 tokenKind;
+	SceInt32 valueKind;
+	const char *data;
+	SceSize length;
+};
+
+static __attribute__((noinline)) bool MatchJsonKey(const JsonToken *tok, SceInt32 *outState,
+			 const JsonKeyState *table, SceSize count)
 {
 	for (SceSize i = 0; i < count; ++i) {
-		if (sce_paf_strcmp(table[i].key, key) == 0)
-			return table[i].state;
+		SceSize keyLen = sce_paf_strlen(table[i].key);
+		SceSize cmpLen = (keyLen >= tok->length) ? keyLen : tok->length;
+		if (sce_paf_strncmp(tok->data, table[i].key, cmpLen) == 0) {
+			*outState = table[i].state;
+			return true;
+		}
 	}
-	return 0;
+	return false;
 }
 
-/* Writer interface used by multipart/mixed streaming encoder */
-class StreamWriter {
+class StreamingJsonParser {
 public:
-	virtual ~StreamWriter() {}
-	virtual SceInt32 Write(const void *data, SceSize size) = 0;
-};
-
-class SizeCountWriter : public StreamWriter {
-public:
-	SizeCountWriter() : m_total(0) {}
-	virtual SceInt32 Write(const void *data, SceSize size)
+	__attribute__((noinline)) StreamingJsonParser()
+		: m_inString(false),
+		  m_valKind(JSON_VAL_NONE),
+		  m_prevChar('\0')
 	{
-		(void)data;
-		m_total += size;
-		return SCE_OK;
 	}
-	SceSize GetTotal() const { return m_total; }
-private:
-	SceSize m_total;
-};
 
-class BufferWriter : public StreamWriter {
-public:
-	explicit BufferWriter(paf::vector<SceUInt8> &buf) : m_buf(buf) {}
-	virtual SceInt32 Write(const void *data, SceSize size)
+	virtual ~StreamingJsonParser() {}
+	virtual void OnJsonToken(const JsonToken *tok, void *ctx) = 0;
+
+	void Feed(const char *buf, SceSize len, void *ctx)
 	{
-		const SceUInt8 *p = static_cast<const SceUInt8 *>(data);
-		for (SceSize i = 0; i < size; ++i)
-			m_buf.push_back(p[i]);
-		return SCE_OK;
+		const char *cur = buf;
+		const char *end = buf + len;
+		const char *segStart = buf;
+
+		while (cur < end && cur != NULL) {
+			char ch = *cur;
+			if (m_inString) {
+				if (ch == '"' && m_prevChar != '\\') {
+					if (cur > segStart)
+						m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+					m_inString = false;
+					segStart = cur + 1;
+				}
+				m_prevChar = ch;
+				++cur;
+				continue;
+			}
+
+			switch (ch) {
+			case ' ':
+			case '\t':
+			case '\r':
+			case '\n':
+				if (cur > segStart)
+					m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+				segStart = cur + 1;
+				break;
+			case '{': {
+				JsonToken tok;
+				sce_paf_memset(&tok, 0, sizeof(tok));
+				tok.tokenKind = JSON_TOK_OBJ_BEGIN;
+				OnJsonToken(&tok, ctx);
+				segStart = cur + 1;
+				break;
+			}
+			case '[': {
+				JsonToken tok;
+				sce_paf_memset(&tok, 0, sizeof(tok));
+				tok.tokenKind = JSON_TOK_ARR_BEGIN;
+				OnJsonToken(&tok, ctx);
+				segStart = cur + 1;
+				break;
+			}
+			case ':': {
+				JsonToken tok;
+				tok.tokenKind = JSON_TOK_KEY;
+				tok.valueKind = JSON_VAL_STRING;
+				tok.data = m_accum.c_str();
+				tok.length = m_accum.size();
+				OnJsonToken(&tok, ctx);
+				m_accum.assign(NULL, 0);
+				m_valKind = JSON_VAL_NUMBER;
+				segStart = cur + 1;
+				break;
+			}
+			case '"': {
+				m_valKind = JSON_VAL_STRING;
+				m_accum.assign(NULL, 0);
+				m_inString = true;
+				const char *strStart = cur + 1;
+				char prev = m_prevChar;
+				++cur;
+				while (cur < end) {
+					if (*cur == '"' && prev != '\\') {
+						if (cur > strStart) {
+							m_accum.append(strStart,
+								       static_cast<SceSize>(cur - strStart));
+						}
+						m_inString = false;
+						segStart = cur + 1;
+						break;
+					}
+					prev = *cur++;
+					m_prevChar = prev;
+				}
+				if (m_inString) {
+					if (cur > strStart) {
+						m_accum.append(strStart,
+							       static_cast<SceSize>(cur - strStart));
+					}
+					m_prevChar = *(end - 1);
+					return;
+				}
+				break;
+			}
+			case ',':
+			case ']':
+			case '}': {
+				if (cur > segStart)
+					m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+				if (m_valKind != JSON_VAL_NONE) {
+					JsonToken tok;
+					sce_paf_memset(&tok, 0, sizeof(tok));
+					tok.tokenKind = JSON_TOK_VALUE;
+					tok.valueKind = m_valKind;
+					if (m_valKind == JSON_VAL_STRING) {
+						UnescapeJsonRange(m_accum.c_str(),
+								  m_accum.c_str() + m_accum.size(),
+								  m_accum);
+					}
+					tok.data = m_accum.c_str();
+					tok.length = m_accum.size();
+					OnJsonToken(&tok, ctx);
+				}
+				m_accum.assign(NULL, 0);
+				m_valKind = JSON_VAL_NONE;
+				if (ch == '}') {
+					JsonToken tok;
+					sce_paf_memset(&tok, 0, sizeof(tok));
+					tok.tokenKind = JSON_TOK_OBJ_END;
+					OnJsonToken(&tok, ctx);
+				} else if (ch == ']') {
+					JsonToken tok;
+					sce_paf_memset(&tok, 0, sizeof(tok));
+					tok.tokenKind = JSON_TOK_ARR_END;
+					OnJsonToken(&tok, ctx);
+				}
+				segStart = cur + 1;
+				break;
+			}
+			case 't':
+			case 'f':
+				if (m_valKind == JSON_VAL_NONE) {
+					m_valKind = JSON_VAL_BOOL;
+					segStart = cur;
+				}
+				break;
+			case 'n':
+				if (m_valKind == JSON_VAL_NONE) {
+					m_valKind = JSON_VAL_NULL;
+					segStart = cur;
+				}
+				break;
+			case '0': case '1': case '2': case '3': case '4':
+			case '5': case '6': case '7': case '8': case '9':
+				if (m_valKind == JSON_VAL_NONE) {
+					m_valKind = JSON_VAL_NUMBER;
+					segStart = cur;
+				}
+				break;
+			default:
+				break;
+			}
+
+			m_prevChar = *cur++;
+		}
+
+		if (cur > segStart)
+			m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
 	}
+
 private:
-	paf::vector<SceUInt8> &m_buf;
+	bool m_inString;
+	SceInt32 m_valKind;
+	paf::string m_accum;
+	char m_prevChar;
 };
 
-static SceInt32 WriteFormatted(char **scratch, SceSize *cap, StreamWriter *writer,
-			       const char *fmt, ...)
+/* --- Streaming IO interface & multipart/mixed encoder (0x81034af8..0x810350cc) --- */
+
+class GcdIoStream {
+public:
+	virtual ~GcdIoStream() {}
+	virtual SceInt32 Read(void *buf, SceSize size) = 0;
+	virtual SceInt32 Write(const void *buf, SceSize size) = 0;
+};
+
+class NullIoStream : public GcdIoStream {
+public:
+	virtual ~NullIoStream() {}
+	virtual SceInt32 Read(void *buf, SceSize size)
+	{
+		(void)buf;
+		return static_cast<SceInt32>(size);
+	}
+	virtual SceInt32 Write(const void *buf, SceSize size)
+	{
+		(void)buf;
+		return static_cast<SceInt32>(size);
+	}
+};
+
+static SceInt32 WriteStreamFormatted(char **scratch, SceSize *cap, GcdIoStream *stream,
+				     const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
 	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
 	va_end(ap);
-	if (needed <= 0)
-		return 0;
+	if (needed < 0)
+		return needed;
 
 	SceSize req = static_cast<SceSize>(needed);
-	if (*scratch == NULL || *cap < req + 1) {
-		SceSize newCap = req + 1;
-		char *grown = static_cast<char *>(sce_paf_realloc(*scratch, newCap));
-		if (grown == NULL)
-			return kErrOutOfMemory;
-		*scratch = grown;
-		*cap = newCap;
-	}
+	if (*scratch == NULL)
+		return static_cast<SceInt32>(req);
 
+	if (*cap < req) {
+		*cap = req + 1;
+		*scratch = static_cast<char *>(sce_paf_realloc(*scratch, *cap));
+	}
 	va_start(ap, fmt);
 	sce_paf_vsnprintf(*scratch, *cap, fmt, ap);
 	va_end(ap);
 
-	SceInt32 wr = writer->Write(*scratch, req);
-	return (wr == SCE_OK) ? static_cast<SceInt32>(req) : wr;
+	SceInt32 ret = stream->Write(*scratch, req);
+	return (ret == 0) ? static_cast<SceInt32>(req) : ret;
 }
 
-static SceInt32 WriteMultipartBinaryPart(char **scratch, SceSize *cap, StreamWriter *writer,
-					 const char *boundary, const char *contentType,
-					 const char *description, const char *disposition,
-					 const void *data, SceSize dataSize)
+static SceInt32 WriteStreamJsonEscaped(char *scratch, SceSize cap, GcdIoStream *stream,
+				       const char *str)
 {
-	SceInt32 ret = WriteFormatted(scratch, cap, writer, "--%s\r\n", boundary);
-	if (ret < 0)
-		return ret;
-	ret = WriteFormatted(scratch, cap, writer, "Content-Type: %s\r\n", contentType);
-	if (ret < 0)
-		return ret;
-	ret = WriteFormatted(scratch, cap, writer, "Content-Description: %s\r\n", description);
-	if (ret < 0)
-		return ret;
-	if (disposition != NULL && disposition[0] != '\0') {
-		ret = WriteFormatted(scratch, cap, writer, "Content-Disposition: %s\r\n", disposition);
-		if (ret < 0)
-			return ret;
-	}
-	ret = WriteFormatted(scratch, cap, writer, "Content-Length: %u\r\n",
-			     static_cast<unsigned int>(dataSize));
-	if (ret < 0)
-		return ret;
-	ret = WriteFormatted(scratch, cap, writer, "\r\n");
-	if (ret < 0)
-		return ret;
-	if (data != NULL && dataSize > 0) {
-		ret = writer->Write(data, dataSize);
-		if (ret < 0)
-			return ret;
-	}
-	return WriteFormatted(scratch, cap, writer, "\r\n");
-}
+	if (str == NULL)
+		return 0;
+	SceSize len = sce_paf_strlen(str);
+	if (len == 0)
+		return 0;
 
-static bool IsPngImage(const void *data, SceSize size)
-{
-	if (data == NULL || size < 4)
-		return false;
-	const SceUInt8 *b = static_cast<const SceUInt8 *>(data);
-	return b[0] == 0x89u && b[1] == 'P' && b[2] == 'N' && b[3] == 'G';
-}
-
-/* Build full multipart/mixed payload for POST /v1/gameCustomData/items */
-static SceInt32 EncodeSendMultipart(const IGcdSendParam *param, const char *boundary,
-				    const char *token, StreamWriter *writer)
-{
-	char *scratch = NULL;
-	SceSize cap = 0;
-	SceInt32 ret = SCE_OK;
-
-	/* Part 1: JSON metadata */
-	ret = WriteFormatted(&scratch, &cap, writer, "--%s\r\n", boundary);
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer,
-				     "Content-Type: application/json; charset=utf-8\r\n");
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer,
-				     "Content-Description: message\r\n");
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer, "\r\n");
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer, "{");
-
-	/* "to":[...] */
-	if (ret >= 0) {
-		ret = WriteFormatted(&scratch, &cap, writer, "\"to\":[");
-		const paf::vector<paf::string> &to = param->GetRecipients();
-		for (SceSize i = 0; i < to.size() && ret >= 0; ++i) {
-			const char *comma = (i + 1 < to.size()) ? "," : "";
-			ret = WriteFormatted(&scratch, &cap, writer, "\"%s\"%s",
-					     to[i].c_str(), comma);
-		}
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "],");
-	}
-
-	/* "item":{...} */
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer, "\"item\":{");
-
-	/* "message":"..." */
-	if (ret >= 0) {
-		paf::string escMsg;
-		EscapeJsonString(param->GetMessage().c_str(), param->GetMessage().size(), escMsg);
-		ret = WriteFormatted(&scratch, &cap, writer, "\"message\":\"");
-		if (ret >= 0 && !escMsg.empty())
-			ret = writer->Write(escMsg.c_str(), escMsg.size());
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\"");
-	}
-
-	/* ,"gameDataDetail":{...} */
-	if (ret >= 0) {
-		ret = WriteFormatted(&scratch, &cap, writer, ",\"gameDataDetail\":{");
-
-		paf::string escName;
-		EscapeJsonString(param->GetDataName().c_str(), param->GetDataName().size(), escName);
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\"dataName\":\"");
-		if (ret >= 0 && !escName.empty())
-			ret = writer->Write(escName.c_str(), escName.size());
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\",");
-
-		const paf::vector<LocalizedString> &locNames = param->GetLocalizedDataNames();
-		if (ret >= 0 && !locNames.empty()) {
-			ret = WriteFormatted(&scratch, &cap, writer, "\"localizedDataNames\":[");
-			for (SceSize i = 0; i < locNames.size() && ret >= 0; ++i) {
-				paf::string escVal;
-				EscapeJsonString(locNames[i].value.c_str(),
-						 locNames[i].value.size(), escVal);
-				const char *comma = (i + 1 < locNames.size()) ? "," : "";
-				ret = WriteFormatted(&scratch, &cap, writer,
-						     "{\"npLanguage\":\"%s\",\"dataName\":\"",
-						     locNames[i].language.c_str());
-				if (ret >= 0 && !escVal.empty())
-					ret = writer->Write(escVal.c_str(), escVal.size());
-				if (ret >= 0)
-					ret = WriteFormatted(&scratch, &cap, writer, "\"}%s", comma);
-			}
-			if (ret >= 0)
-				ret = WriteFormatted(&scratch, &cap, writer, "],");
-		}
-
-		paf::string escDesc;
-		EscapeJsonString(param->GetDataDescription().c_str(),
-				 param->GetDataDescription().size(), escDesc);
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\"dataDescription\":\"");
-		if (ret >= 0 && !escDesc.empty())
-			ret = writer->Write(escDesc.c_str(), escDesc.size());
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\",");
-
-		const paf::vector<LocalizedString> &locDescs = param->GetLocalizedDataDescriptions();
-		if (ret >= 0 && !locDescs.empty()) {
-			ret = WriteFormatted(&scratch, &cap, writer, "\"localizedDataDescriptions\":[");
-			for (SceSize i = 0; i < locDescs.size() && ret >= 0; ++i) {
-				paf::string escVal;
-				EscapeJsonString(locDescs[i].value.c_str(),
-						 locDescs[i].value.size(), escVal);
-				const char *comma = (i + 1 < locDescs.size()) ? "," : "";
-				ret = WriteFormatted(&scratch, &cap, writer,
-						     "{\"npLanguage\":\"%s\",\"dataDescription\":\"",
-						     locDescs[i].language.c_str());
-				if (ret >= 0 && !escVal.empty())
-					ret = writer->Write(escVal.c_str(), escVal.size());
-				if (ret >= 0)
-					ret = WriteFormatted(&scratch, &cap, writer, "\"}%s", comma);
-			}
-			if (ret >= 0)
-				ret = WriteFormatted(&scratch, &cap, writer, "],");
-		}
-
-		if (ret >= 0 && param->GetExpireMinutes() > 0) {
-			ret = WriteFormatted(&scratch, &cap, writer, "\"expireMinutes\":\"%d\",",
-					     param->GetExpireMinutes());
-		}
-
-		const paf::vector<paf::string> &platforms = param->GetAvailablePlatforms();
-		if (ret >= 0) {
-			ret = WriteFormatted(&scratch, &cap, writer, "\"availablePlatforms\":[");
-			if (platforms.empty()) {
-				ret = WriteFormatted(&scratch, &cap, writer, "\"%s\"", "PSVITA");
-			} else {
-				for (SceSize i = 0; i < platforms.size() && ret >= 0; ++i) {
-					const char *comma = (i + 1 < platforms.size()) ? "," : "";
-					ret = WriteFormatted(&scratch, &cap, writer, "\"%s\"%s",
-							     platforms[i].c_str(), comma);
+	if (scratch == NULL) {
+		SceSize total = 0;
+		for (SceSize i = 0; i < len; ) {
+			unsigned char ch = static_cast<unsigned char>(str[i]);
+			if (ch >= 0x80u) {
+				SceSize lead = 0;
+				unsigned char tmp = ch;
+				while ((tmp & 0x80u) != 0 && lead < 8) {
+					tmp = static_cast<unsigned char>(tmp << 1);
+					++lead;
+				}
+				if (lead > 1) {
+					total += lead;
+					i += lead;
+					continue;
 				}
 			}
-			if (ret >= 0)
-				ret = WriteFormatted(&scratch, &cap, writer, "]");
+			++i;
+			switch (ch) {
+			case '"': case '/': case '\\':
+			case '\b': case '\t': case '\n': case '\f': case '\r':
+				total += 2;
+				break;
+			default:
+				total += 1;
+				break;
+			}
+		}
+		return static_cast<SceInt32>(total);
+	}
+
+	SceSize totalWritten = 0;
+	SceSize pos = 0;
+	SceSize flushThresh = (cap > 3) ? (cap - 3) : 1;
+
+	for (SceSize i = 0; i < len; ++i) {
+		unsigned char ch = static_cast<unsigned char>(str[i]);
+		if (ch >= 0x80u) {
+			SceSize lead = 0;
+			unsigned char tmp = ch;
+			while ((tmp & 0x80u) != 0 && lead < 8) {
+				tmp = static_cast<unsigned char>(tmp << 1);
+				++lead;
+			}
+			if (lead == 2 && i + 1 < len) {
+				scratch[pos++] = str[i++];
+				scratch[pos++] = str[i];
+			} else if (lead == 3 && i + 2 < len) {
+				scratch[pos++] = str[i++];
+				scratch[pos++] = str[i++];
+				scratch[pos++] = str[i];
+			} else if (lead == 0) {
+				/* invalid byte skipped */
+			} else {
+				scratch[pos++] = str[i];
+			}
+		} else {
+			switch (ch) {
+			case '"':
+			case '/':
+			case '\\':
+				scratch[pos++] = '\\';
+				scratch[pos++] = static_cast<char>(ch);
+				break;
+			case '\r':
+				scratch[pos++] = '\\';
+				scratch[pos++] = 'r';
+				break;
+			case '\n':
+				scratch[pos++] = '\\';
+				scratch[pos++] = 'n';
+				break;
+			case '\t':
+				scratch[pos++] = '\\';
+				scratch[pos++] = 't';
+				break;
+			case '\f':
+			case '\b':
+				scratch[pos++] = '\\';
+				scratch[pos++] = 'f';
+				break;
+			default:
+				scratch[pos++] = static_cast<char>(ch);
+				break;
+			}
 		}
 
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "}");
+		if (pos >= flushThresh) {
+			SceInt32 wr = stream->Write(scratch, pos);
+			if (wr < 0)
+				return wr;
+			totalWritten += pos;
+			pos = 0;
+		}
 	}
 
-	/* ,"attachmentDetail":{...} for URL mode */
-	if (ret >= 0 && param->IsUrlMode()) {
-		ret = WriteFormatted(&scratch, &cap, writer, ",\"attachmentDetail\":{");
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\"type\":\"url\",");
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "\"value\":\"%s\"",
-					     param->GetDataUrl().c_str());
-		if (ret >= 0 && param->GetWithItemId())
-			ret = WriteFormatted(&scratch, &cap, writer, ",\"withItemId\":true");
-		if (ret >= 0)
-			ret = WriteFormatted(&scratch, &cap, writer, "}");
+	if (pos > 0) {
+		SceInt32 wr = stream->Write(scratch, pos);
+		if (wr < 0)
+			return wr;
+		totalWritten += pos;
 	}
-
-	/* Optional forward token */
-	if (ret >= 0 && token != NULL && token[0] != '\0')
-		ret = WriteFormatted(&scratch, &cap, writer, ",\"token\":\"%s\"", token);
-
-	/* Close item and root object */
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer, "}}\r\n");
-
-	/* Part 2: Optional binary game data */
-	if (ret >= 0 && !param->IsUrlMode() &&
-	    param->GetData() != NULL && param->GetDataSize() > 0) {
-		ret = WriteMultipartBinaryPart(&scratch, &cap, writer, boundary,
-					       "application/octet-stream",
-					       "game-data-binary-0",
-					       "attachment",
-					       param->GetData(),
-					       param->GetDataSize());
-	}
-
-	/* Part 3: Optional thumbnail image (JPEG or PNG) */
-	if (ret >= 0 && param->GetThumbnail() != NULL && param->GetThumbnailSize() > 0) {
-		const char *mime = IsPngImage(param->GetThumbnail(), param->GetThumbnailSize())
-					   ? "image/png"
-					   : "image/jpeg";
-		ret = WriteMultipartBinaryPart(&scratch, &cap, writer, boundary,
-					       mime,
-					       "game-data-thumbnail-0",
-					       "attachment",
-					       param->GetThumbnail(),
-					       param->GetThumbnailSize());
-	}
-
-	/* Closing boundary */
-	if (ret >= 0)
-		ret = WriteFormatted(&scratch, &cap, writer, "--%s--", boundary);
-
-	if (scratch != NULL)
-		sce_paf_free(scratch);
-
-	return (ret >= 0) ? SCE_OK : ret;
+	return static_cast<SceInt32>(totalWritten);
 }
 
-/* --- Simple JSON scanner for Sony Game Custom Data responses --- */
+static __attribute__((noinline)) SceInt32 WriteDataSourcePayload(char **scratch, SceSize *cap, GcdIoStream *stream,
+				       const DataSource *src, SceSize chunkHint, SceSize totalSize)
+{
+	SceSize chunkSize = (chunkHint + 127u) & ~127u;
+	if (chunkSize < 1024u)
+		chunkSize = 1024u;
 
-class JsonReader {
-public:
-	JsonReader(const char *src, SceSize len)
-		: m_src(src), m_len(len), m_pos(0) {}
-
-	void SkipWs()
-	{
-		while (m_pos < m_len) {
-			char c = m_src[m_pos];
-			if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
-				++m_pos;
-			else
-				break;
-		}
-	}
-
-	bool Consume(char ch)
-	{
-		SkipWs();
-		if (m_pos < m_len && m_src[m_pos] == ch) {
-			++m_pos;
-			return true;
-		}
-		return false;
-	}
-
-	char Peek()
-	{
-		SkipWs();
-		return (m_pos < m_len) ? m_src[m_pos] : '\0';
-	}
-
-	bool ReadString(paf::string &out)
-	{
-		out.clear();
-		if (!Consume('"'))
-			return false;
-		SceSize start = m_pos;
-		while (m_pos < m_len) {
-			char c = m_src[m_pos];
-			if (c == '\\' && m_pos + 1 < m_len) {
-				m_pos += 2;
-				continue;
-			}
-			if (c == '"') {
-				UnescapeJsonString(m_src + start, m_pos - start, out);
-				++m_pos;
-				return true;
-			}
-			++m_pos;
-		}
-		return false;
-	}
-
-	bool ReadPrimitive(paf::string &out)
-	{
-		out.clear();
-		SkipWs();
-		SceSize start = m_pos;
-		while (m_pos < m_len) {
-			char c = m_src[m_pos];
-			if (c == ',' || c == '}' || c == ']' ||
-			    c == ' ' || c == '\t' || c == '\r' || c == '\n')
-				break;
-			++m_pos;
-		}
-		if (m_pos == start)
-			return false;
-		out.assign(m_src + start, m_pos - start);
-		return true;
-	}
-
-	bool ReadBool(bool &out)
-	{
-		paf::string tok;
-		if (!ReadPrimitive(tok))
-			return false;
-		out = (tok == "true");
-		return true;
-	}
-
-	void SkipValue()
-	{
-		char c = Peek();
-		if (c == '"') {
-			paf::string tmp;
-			ReadString(tmp);
-		} else if (c == '{') {
-			++m_pos;
-			while (m_pos < m_len && Peek() != '}') {
-				paf::string k;
-				if (!ReadString(k))
+	if (src->type == DATA_SOURCE_FILE) {
+		if (*scratch != NULL) {
+			IoFile file;
+			if (file.Open(static_cast<const char *>(src->ptr), 0) == 0)
+				return kErrIoFailed;
+			SceSize totalRead = 0;
+			for (;;) {
+				SceSSize n = file.Read(*scratch, *cap);
+				if (n == 0)
 					break;
-				Consume(':');
-				SkipValue();
-				Consume(',');
+				if (n < 0)
+					return kErrIoFailed;
+				SceInt32 wr = stream->Write(*scratch, static_cast<SceSize>(n));
+				if (wr < 0)
+					return wr;
+				totalRead += static_cast<SceSize>(n);
 			}
-			Consume('}');
-		} else if (c == '[') {
-			++m_pos;
-			while (m_pos < m_len && Peek() != ']') {
-				SkipValue();
-				Consume(',');
-			}
-			Consume(']');
-		} else {
-			paf::string tmp;
-			ReadPrimitive(tmp);
+			if (totalRead != totalSize)
+				return kErrIoFailed;
+		}
+		return static_cast<SceInt32>(totalSize);
+	}
+
+	if (src->type == DATA_SOURCE_MEMORY && totalSize != 0) {
+		const SceUInt8 *base = static_cast<const SceUInt8 *>(src->ptr);
+		SceSize remaining = totalSize;
+		while (remaining > 0) {
+			SceSize step = (remaining > chunkSize) ? chunkSize : remaining;
+			SceInt32 wr = stream->Write(base + (src->size - remaining), step);
+			if (wr < 0)
+				return wr;
+			remaining -= step;
+		}
+	}
+	return static_cast<SceInt32>(totalSize);
+}
+
+static SceSize GetDataSourceSize(const DataSource *src)
+{
+	if (src == NULL)
+		return 0;
+	if (src->type == DATA_SOURCE_MEMORY)
+		return src->size;
+	if (src->type == DATA_SOURCE_FILE) {
+		SceSize sz = 0;
+		paf::string path(src->ptr != NULL ? static_cast<const char *>(src->ptr) : "");
+		GetFileSizePath(path, &sz);
+		return sz;
+	}
+	return 0;
+}
+
+static bool IsValidDataSource(const DataSource *src)
+{
+	if (src == NULL)
+		return false;
+	if (src->type == DATA_SOURCE_MEMORY)
+		return src->ptr != NULL && src->size != 0;
+	if (src->type == DATA_SOURCE_FILE) {
+		SceSize sz = 0;
+		paf::string path(src->ptr != NULL ? static_cast<const char *>(src->ptr) : "");
+		return GetFileSizePath(path, &sz) && sz != 0;
+	}
+	return false;
+}
+
+static SceInt32 WriteMultipartBinaryPart(SceSize *totalBytes, char **scratch, SceSize *cap,
+					 GcdIoStream *stream, const DataSource *src,
+					 SceSize chunkHint, const char *boundary,
+					 const char *contentType, const char *description,
+					 const char *disposition)
+{
+	SceSize dataSize = 0;
+	if (src->type == DATA_SOURCE_MEMORY) {
+		dataSize = src->size;
+	} else if (src->type == DATA_SOURCE_FILE) {
+		paf::string path(src->ptr != NULL ? static_cast<const char *>(src->ptr) : "");
+		if (!GetFileSizePath(path, &dataSize) || dataSize == 0)
+			return kErrIoFailed;
+	} else {
+		return kErrInvalidArg;
+	}
+
+	if (dataSize == 0)
+		return 0;
+
+	SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "--%s\r\n", boundary);
+	if (ret < 0)
+		return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	if (contentType != NULL) {
+		ret = WriteStreamFormatted(scratch, cap, stream, "Content-Type: %s\r\n", contentType);
+		if (ret < 0)
+			return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+	if (description != NULL) {
+		ret = WriteStreamFormatted(scratch, cap, stream, "Content-Description: %s\r\n", description);
+		if (ret < 0)
+			return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+	if (disposition != NULL) {
+		ret = WriteStreamFormatted(scratch, cap, stream, "Content-Disposition: %s\r\n", disposition);
+		if (ret < 0)
+			return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "Content-Length: %u\r\n",
+				   static_cast<unsigned int>(dataSize));
+	if (ret < 0)
+		return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
+	if (ret < 0)
+		return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteDataSourcePayload(scratch, cap, stream, src, chunkHint, dataSize);
+	if (ret < 0)
+		return ret;
+	*totalBytes += dataSize;
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
+	if (ret >= 0)
+		*totalBytes += static_cast<SceSize>(ret);
+	return ret;
+}
+
+static SceInt32 EncodeSendMultipart(SceSize *totalBytes, char **scratch, SceSize *cap,
+				    GcdIoStream *stream, const char *boundary,
+				    const IGcdSendParam *param, SceSize chunkHint,
+				    const char *onlineId, bool forward)
+{
+	if (stream == NULL)
+		return kErrOutOfMemory;
+
+	SceInt32 ret = WriteStreamFormatted(scratch, cap, stream, "--%s\r\n", boundary);
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream,
+				   "Content-Type: application/json; charset=utf-8\r\n");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "Content-Description: message\r\n");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "{");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	SceSize recCount = param->GetRecipientCount();
+	if (recCount == 0)
+		return kErrInvalidArg;
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\"to\":[");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	for (SceSize i = 0; i < recCount; ++i) {
+		const char *rec = param->GetRecipient(i);
+		if (rec == NULL || sce_paf_strlen(rec) > 16u)
+			return kErrInvalidArg;
+		const char *comma = (i + 1 < recCount) ? "," : "";
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"%s\"%s", rec, comma);
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "],");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\"item\":{");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	const char *msg = param->GetMessage();
+	if (msg != NULL) {
+		if (CountUtf8Chars(msg, sce_paf_strlen(msg)) > 512)
+			return kErrTooLarge;
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"message\":\"");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamJsonEscaped(*scratch, *cap, stream, msg);
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, ",\"gameDataDetail\":{");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	const char *dataName = param->GetDataName();
+	if (dataName != NULL) {
+		if (CountUtf8Chars(dataName, sce_paf_strlen(dataName)) > 64)
+			return kErrTooLarge;
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"dataName\":\"");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamJsonEscaped(*scratch, *cap, stream, dataName);
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamFormatted(scratch, cap, stream, "\",");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	SceSize locNameCount = param->GetLocalizedDataNameCount();
+	if (locNameCount != 0) {
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"localizedDataNames\":[");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		for (SceSize i = 0; i < locNameCount; ++i) {
+			const char *val = param->GetLocalizedDataName(i);
+			SceSize valLen = (val != NULL) ? sce_paf_strlen(val) : 0;
+			if (CountUtf8Chars(val, valLen) > 64)
+				return kErrTooLarge;
+			const char *langStr = GetNpLanguageString(param->GetLocalizedDataNameLang(i));
+			ret = WriteStreamFormatted(scratch, cap, stream,
+						   "{\"npLanguage\":\"%s\",\"dataName\":\"", langStr);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+
+			ret = WriteStreamJsonEscaped(*scratch, *cap, stream, val);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+
+			const char *comma = (i + 1 < locNameCount) ? "," : "";
+			ret = WriteStreamFormatted(scratch, cap, stream, "\"}%s", comma);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+		}
+		ret = WriteStreamFormatted(scratch, cap, stream, "],");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	const char *dataDesc = param->GetDataDescription();
+	if (dataDesc != NULL) {
+		if (CountUtf8Chars(dataDesc, sce_paf_strlen(dataDesc)) > 512)
+			return kErrTooLarge;
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"dataDescription\":\"");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamJsonEscaped(*scratch, *cap, stream, dataDesc);
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamFormatted(scratch, cap, stream, "\",");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	SceSize locDescCount = param->GetLocalizedDataDescCount();
+	if (locDescCount != 0) {
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"localizedDataDescriptions\":[");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		for (SceSize i = 0; i < locDescCount; ++i) {
+			const char *val = param->GetLocalizedDataDesc(i);
+			SceSize valLen = (val != NULL) ? sce_paf_strlen(val) : 0;
+			if (CountUtf8Chars(val, valLen) > 512)
+				return kErrTooLarge;
+			const char *langStr = GetNpLanguageString(param->GetLocalizedDataDescLang(i));
+			ret = WriteStreamFormatted(scratch, cap, stream,
+						   "{\"npLanguage\":\"%s\",\"dataDescription\":\"",
+						   langStr);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+
+			ret = WriteStreamJsonEscaped(*scratch, *cap, stream, val);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+
+			const char *comma = (i + 1 < locDescCount) ? "," : "";
+			ret = WriteStreamFormatted(scratch, cap, stream, "\"}%s", comma);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+		}
+		ret = WriteStreamFormatted(scratch, cap, stream, "],");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\"expireMinutes\":\"%d\",",
+				   param->GetExpireMinutes());
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	SceSize platCount = param->GetAvailablePlatformCount();
+	if (platCount == 0)
+		return kErrInvalidArg;
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\"availablePlatforms\":[");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	for (SceSize i = 0; i < platCount; ++i) {
+		const char *platStr = FormatPlatformName(param->GetAvailablePlatform(i));
+		const char *comma = (i + 1 < platCount) ? "," : "";
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"%s\"%s", platStr, comma);
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "]");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "}");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	if (param->GetAttachmentType() == ATTACH_TYPE_URL) {
+		const DataSource *urlSrc = param->GetDataSource();
+		ret = WriteStreamFormatted(scratch, cap, stream, ",\"attachmentDetail\":{");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"type\":\"url\",");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		const char *urlStr = (urlSrc != NULL) ? static_cast<const char *>(urlSrc->ptr) : NULL;
+		if (urlStr == NULL || sce_paf_strlen(urlStr) > 1128u)
+			return kErrInvalidArg;
+
+		ret = WriteStreamFormatted(scratch, cap, stream, "\"value\":\"%s\"", urlStr);
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+
+		if (param->GetWithItemId()) {
+			ret = WriteStreamFormatted(scratch, cap, stream, ",\"withItemId\":true");
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
+		}
+
+		ret = WriteStreamFormatted(scratch, cap, stream, "}");
+		if (ret < 0) return ret;
+		*totalBytes += static_cast<SceSize>(ret);
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "}");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	if (forward) {
+		SceUInt8 ctxBuf[8];
+		char idBuf[20];
+		char tokenBuf[1040];
+		sce_paf_memset(ctxBuf, 0, sizeof(ctxBuf));
+		sce_paf_memset(idBuf, 0, sizeof(idBuf));
+		sce_paf_strncpy(idBuf, onlineId, 16u);
+		sce_paf_memset(tokenBuf, 0, sizeof(tokenBuf));
+
+		int handle = SceNpCommonPs4_639086A3(ctxBuf);
+		if (handle < 0)
+			return handle;
+		int tokRet = SceNpCommonPs4_13798894(handle, idBuf, tokenBuf, 0);
+		SceNpCommonPs4_530CAFDA(handle);
+		if (tokRet < 0)
+			return tokRet;
+		if (sce_paf_strlen(tokenBuf) != 0) {
+			ret = WriteStreamFormatted(scratch, cap, stream, ",\"token\":\"%s\"", tokenBuf);
+			if (ret < 0) return ret;
+			*totalBytes += static_cast<SceSize>(ret);
 		}
 	}
 
-	bool ReadStringArray(paf::vector<paf::string> &out)
-	{
-		if (!Consume('['))
-			return false;
-		while (m_pos < m_len && Peek() != ']') {
-			paf::string s;
-			if (ReadString(s))
-				out.push_back(s);
-			else
-				SkipValue();
-			Consume(',');
+	ret = WriteStreamFormatted(scratch, cap, stream, "}");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	if (param->GetAttachmentType() == ATTACH_TYPE_GAME_DATA) {
+		const DataSource *dataSrc = param->GetDataSource();
+		if (dataSrc != NULL) {
+			WriteMultipartBinaryPart(totalBytes, scratch, cap, stream, dataSrc,
+						 chunkHint, boundary,
+						 "application/octet-stream",
+						 "game-data-binary-0", "attachment");
 		}
-		return Consume(']');
 	}
 
-private:
-	const char *m_src;
-	SceSize m_len;
-	SceSize m_pos;
+	const DataSource *thumbSrc = param->GetThumbnailSource();
+	if (thumbSrc != NULL) {
+		SceInt32 thumbFmt = param->GetThumbnailFormat();
+		if (thumbFmt <= 0 || thumbFmt > 2)
+			return kErrInvalidArg;
+		const char *mime = (thumbFmt == 1) ? "image/jpeg" : "image/png";
+		WriteMultipartBinaryPart(totalBytes, scratch, cap, stream, thumbSrc,
+					 chunkHint, boundary, mime,
+					 "game-data-thumbnail-0", "attachment");
+	}
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "--%s--", boundary);
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+
+	ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
+	if (ret < 0) return ret;
+	*totalBytes += static_cast<SceSize>(ret);
+	return 0;
+}
+
+/* --- Push notification event object (0x81031818..0x8103192c) --- */
+
+class GcdPushEventBase {
+public:
+	virtual ~GcdPushEventBase() {}
+	virtual const char *GetFromOnlineId() const = 0;
+	virtual SceInt32 GetFromPlatform() const = 0;
+	virtual const char *GetToOnlineId() const = 0;
+	virtual SceInt32 GetToPlatform() const = 0;
 };
 
-static void ParseGameDataDetail(JsonReader &jr, GcdGameDataDetail &gd)
-{
-	if (!jr.Consume('{')) {
-		jr.SkipValue();
-		return;
-	}
-	while (jr.Peek() != '\0' && jr.Peek() != '}') {
-		paf::string key;
-		if (!jr.ReadString(key))
-			break;
-		jr.Consume(':');
+struct PushUserInfo {
+	char onlineId[20];
+	SceInt32 platformType;
+};
 
-		if (key == "dataName") {
-			jr.ReadString(gd.m_dataName);
-		} else if (key == "dataDescription") {
-			jr.ReadString(gd.m_dataDescription);
-		} else if (key == "expiredDate") {
-			jr.ReadString(gd.m_expiredDate);
-			gd.m_expiredDateTick = ParseIsoDateToTick(gd.m_expiredDate);
-		} else if (key == "availablePlatforms") {
-			jr.ReadStringArray(gd.m_availablePlatforms);
-		} else if (key == "type") {
-			paf::string v;
-			jr.ReadString(v);
-			if (v == "url")
-				gd.m_hasData = false;
-			else if (v == "gameData")
-				gd.m_hasData = true;
-		} else if (key == "value") {
-			jr.ReadString(gd.m_dataUrl);
-		} else {
-			jr.SkipValue();
+class GcdPushEvent : public GcdPushEventBase {
+public:
+	__attribute__((noinline)) GcdPushEvent(const char *service, const PushUserInfo *fromUser,
+					       const PushUserInfo *toUser)
+		: m_fromPlatform(0), m_toPlatform(0)
+	{
+		(void)service;
+		if (fromUser != NULL) {
+			m_fromOnlineId.assign(fromUser->onlineId,
+					      sce_paf_strlen(fromUser->onlineId));
+			m_fromPlatform = MapPushPlatformType(fromUser->platformType);
 		}
-		jr.Consume(',');
-	}
-	jr.Consume('}');
-}
-
-static void ParseNpTitleDetail(JsonReader &jr, GcdNpTitleDetail &td)
-{
-	if (!jr.Consume('{')) {
-		jr.SkipValue();
-		return;
-	}
-	while (jr.Peek() != '\0' && jr.Peek() != '}') {
-		paf::string key;
-		if (!jr.ReadString(key))
-			break;
-		jr.Consume(':');
-
-		if (key == "npTitleId")
-			jr.ReadString(td.m_npTitleId);
-		else if (key == "npTitleName")
-			jr.ReadString(td.m_npTitleName);
-		else if (key == "npTitleIconUrl")
-			jr.ReadString(td.m_npTitleIconUrl);
-		else if (key == "npCommunicationId")
-			jr.ReadString(td.m_npCommunicationId);
-		else if (key == "contentId")
-			jr.ReadString(td.m_contentId);
-		else
-			jr.SkipValue();
-
-		jr.Consume(',');
-	}
-	jr.Consume('}');
-}
-
-static void ParseAttachmentDetail(JsonReader &jr, GcdAttachmentDetail &ad)
-{
-	if (!jr.Consume('{')) {
-		jr.SkipValue();
-		return;
-	}
-	while (jr.Peek() != '\0' && jr.Peek() != '}') {
-		paf::string key;
-		if (!jr.ReadString(key))
-			break;
-		jr.Consume(':');
-
-		if (key == "type")
-			jr.ReadString(ad.m_type);
-		else if (key == "value")
-			jr.ReadString(ad.m_url);
-		else
-			jr.SkipValue();
-
-		jr.Consume(',');
-	}
-	jr.Consume('}');
-}
-
-static void ParseFromUser(JsonReader &jr, paf::string &outOnlineId)
-{
-	if (!jr.Consume('{')) {
-		jr.SkipValue();
-		return;
-	}
-	while (jr.Peek() != '\0' && jr.Peek() != '}') {
-		paf::string key;
-		if (!jr.ReadString(key))
-			break;
-		jr.Consume(':');
-		if (key == "onlineId")
-			jr.ReadString(outOnlineId);
-		else
-			jr.SkipValue();
-		jr.Consume(',');
-	}
-	jr.Consume('}');
-}
-
-static void ParseItemObject(JsonReader &jr, GcdItem &item, bool isMessageDetail)
-{
-	if (!jr.Consume('{')) {
-		jr.SkipValue();
-		return;
+		if (toUser != NULL) {
+			m_toOnlineId.assign(toUser->onlineId,
+					    sce_paf_strlen(toUser->onlineId));
+			m_toPlatform = MapPushPlatformType(toUser->platformType);
+		}
 	}
 
-	const JsonKeyState *table = isMessageDetail ? kMessageItemKeys : kListItemKeys;
-	SceSize count = isMessageDetail
-				? (sizeof(kMessageItemKeys) / sizeof(kMessageItemKeys[0]))
-				: (sizeof(kListItemKeys) / sizeof(kListItemKeys[0]));
+	virtual ~GcdPushEvent() {}
 
-	while (jr.Peek() != '\0' && jr.Peek() != '}') {
-		paf::string key;
-		if (!jr.ReadString(key))
-			break;
-		jr.Consume(':');
+	virtual const char *GetFromOnlineId() const { return m_fromOnlineId.c_str(); }
+	virtual SceInt32 GetFromPlatform() const { return m_fromPlatform; }
+	virtual const char *GetToOnlineId() const { return m_toOnlineId.c_str(); }
+	virtual SceInt32 GetToPlatform() const { return m_toPlatform; }
 
-		SceInt32 st = LookupKeyState(table, count, key.c_str());
-		if (isMessageDetail) {
-			switch (st) {
-			case 2: jr.ReadString(item.m_itemId); break;
-			case 3: ParseFromUser(jr, item.m_fromOnlineId); break;
-			case 5: jr.ReadStringArray(item.m_toOnlineIds); break;
-			case 6: jr.ReadBool(item.m_transferredFromPs3); break;
-			case 7: jr.ReadBool(item.m_seenFlag); break;
-			case 8: jr.ReadBool(item.m_dataUsedFlag); break;
-			case 9: jr.ReadString(item.m_messageSubject); break;
-			case 10:
-				jr.ReadString(item.m_receivedDate);
-				item.m_receivedDateTick = ParseIsoDateToTick(item.m_receivedDate);
-				break;
-			case 11: jr.ReadString(item.m_postType); break;
-			case 12: jr.ReadString(item.m_sentMessageId); break;
-			case 13:
-				jr.ReadStringArray(item.m_contentKeys);
-				for (SceSize i = 0; i < item.m_contentKeys.size(); ++i) {
-					if (item.m_contentKeys[i] == "game-data-binary-0")
-						item.m_gameDataDetail.m_hasData = true;
-					else if (item.m_contentKeys[i] == "game-data-thumbnail-0" ||
-						 item.m_contentKeys[i] == "index-icon-0")
-						item.m_gameDataDetail.m_hasThumbnail = true;
+	paf::string m_fromOnlineId;
+	SceInt32 m_fromPlatform;
+	paf::string m_toOnlineId;
+	SceInt32 m_toPlatform;
+};
+
+/* --- Request hierarchy (0x8103192c..0x81034534) --- */
+
+class SceGcdCoreImpl;
+
+class GcdRequestBase : public RefObj, public GcdIoStream {
+public:
+	__attribute__((noinline)) GcdRequestBase()
+		: m_aborted(false),
+		  m_reqId(static_cast<SceInt32>(reinterpret_cast<uintptr_t>(this) & 0x7FFFFFFFu)),
+		  m_webReqId(-1),
+		  m_core(NULL),
+		  m_flags(0),
+		  m_sentBytes(0)
+	{
+		m_sendSizeLock.Create("SceGcdCoreSendSizeLock");
+	}
+
+	__attribute__((noinline)) virtual ~GcdRequestBase()
+	{
+		CloseRequest();
+		m_sendSizeLock.Destroy();
+	}
+
+	virtual SceInt32 Prepare() { return 0; }
+	virtual SceInt32 GetKind() const = 0;
+	virtual SceInt32 GetReqId() const { return m_reqId; }
+	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_GET; }
+	virtual const char *GetPath() const { return m_path.c_str(); }
+	virtual SceSize GetContentLength() const { return 0; }
+	virtual const char *GetContentType() const { return NULL; }
+	virtual void SetFlags(SceUInt32 flags) { m_flags = flags; }
+	virtual SceUInt32 GetFlags() const { return m_flags; }
+	virtual SceInt32 SendBody() { return Write(NULL, 0); }
+	virtual SceInt32 ReceiveBody() { return 0; }
+
+	virtual SceInt32 Read(void *buf, SceSize size)
+	{
+		return sceNpWebApiReadData(m_webReqId, buf, size);
+	}
+
+	virtual SceInt32 Write(const void *buf, SceSize size);
+
+	__attribute__((noinline)) void CloseRequest()
+	{
+		if (m_webReqId >= 0) {
+			sceNpWebApiDeleteRequest(m_webReqId);
+			m_webReqId = -1;
+		}
+	}
+
+	__attribute__((noinline)) SceInt32 Abort()
+	{
+		if (GetContentLength() != 0) {
+			ScopedLock lock(&m_sendSizeLock);
+			if (m_sentBytes + 2 == GetContentLength() || m_sentBytes == GetContentLength())
+				return 0;
+			m_aborted = true;
+			return sceNpWebApiAbortRequest(m_webReqId);
+		}
+		m_aborted = true;
+		return sceNpWebApiAbortRequest(m_webReqId);
+	}
+
+	SceInt32 CreateWebRequest(SceInt32 libCtxId, SceGcdCoreImpl *core);
+
+	__attribute__((noinline)) SceInt32 GetHttpStatus(int *outStatus)
+	{
+		return sceNpWebApiGetHttpStatusCode(m_webReqId, outStatus);
+	}
+
+	__attribute__((noinline)) SceInt32 GetContentLengthHeader(SceSize *outLen)
+	{
+		*outLen = 0;
+		SceSize hdrLen = 0;
+		SceInt32 ret = sceNpWebApiGetHttpResponseHeaderValueLength(
+			m_webReqId, "Content-Length", &hdrLen);
+		if (ret >= 0) {
+			char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
+			if (buf != NULL) {
+				sce_paf_memset(buf, 0, hdrLen + 1);
+				ret = sceNpWebApiGetHttpResponseHeaderValue(
+					m_webReqId, "Content-Length", buf, hdrLen);
+				if (ret >= 0)
+					*outLen = static_cast<SceSize>(sce_paf_atoi(buf));
+				sce_paf_free(buf);
+			}
+		}
+		return ret;
+	}
+
+	__attribute__((noinline)) SceInt32 GetContentTypeHeader(paf::string &outType)
+	{
+		SceSize hdrLen = 0;
+		if (sceNpWebApiGetHttpResponseHeaderValueLength(
+			    m_webReqId, "Content-Type", &hdrLen) >= 0) {
+			char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
+			if (buf != NULL) {
+				sce_paf_memset(buf, 0, hdrLen + 1);
+				if (sceNpWebApiGetHttpResponseHeaderValue(
+					    m_webReqId, "Content-Type", buf, hdrLen) >= 0) {
+					outType.assign(buf, sce_paf_strlen(buf));
 				}
-				break;
-			case 14: jr.ReadString(item.m_message); break;
-			case 15: ParseGameDataDetail(jr, item.m_gameDataDetail); break;
-			case 20: ParseNpTitleDetail(jr, item.m_npTitleDetail); break;
-			case 26: ParseAttachmentDetail(jr, item.m_attachmentDetail); break;
-			default: jr.SkipValue(); break;
-			}
-		} else {
-			switch (st) {
-			case 2: jr.ReadString(item.m_itemId); break;
-			case 3: ParseFromUser(jr, item.m_fromOnlineId); break;
-			case 5: jr.ReadBool(item.m_transferredFromPs3); break;
-			case 6: jr.ReadBool(item.m_seenFlag); break;
-			case 7: jr.ReadBool(item.m_dataUsedFlag); break;
-			case 9:
-				jr.ReadString(item.m_receivedDate);
-				item.m_receivedDateTick = ParseIsoDateToTick(item.m_receivedDate);
-				break;
-			case 10: jr.ReadString(item.m_postType); break;
-			case 11: ParseGameDataDetail(jr, item.m_gameDataDetail); break;
-			default: jr.SkipValue(); break;
+				sce_paf_free(buf);
 			}
 		}
-		jr.Consume(',');
+		return 0;
 	}
-	jr.Consume('}');
-}
 
-/* --- GcdWebApiFile (paf::File streaming wrapper over SceNpWebApi request) --- */
+	void InitEvent(GcdCallbackEvent &ev)
+	{
+		sce_paf_memset(&ev, 0, sizeof(ev));
+		ev.kind = GetKind();
+		ev.reqId = GetReqId();
+	}
+
+	void DispatchEvent(const GcdCallbackEvent &ev);
+
+	void SetPathFmt(const char *fmt, ...)
+	{
+		va_list ap;
+		va_start(ap, fmt);
+		int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+		va_end(ap);
+		if (needed < 0)
+			return;
+		char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
+		if (buf == NULL)
+			return;
+		va_start(ap, fmt);
+		sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
+		va_end(ap);
+		m_path.assign(buf, sce_paf_strlen(buf));
+		sce_paf_free(buf);
+	}
+
+	__attribute__((noinline)) SceInt32 ReceiveToDataSource(const DataSource *dest)
+	{
+		SceInt32 err = 0;
+		SceSize bytesRead = 0;
+
+		if (dest->ptr == NULL) {
+			err = kErrInvalidArg;
+		} else if (dest->type == DATA_SOURCE_FILE) {
+			IoFile file;
+			if (file.Open(static_cast<const char *>(dest->ptr), 1) == 0)
+				return kErrIoFailed;
+			SceUInt8 buf[8192];
+			for (;;) {
+				SceInt32 n = Read(buf, sizeof(buf));
+				if (n == 0)
+					break;
+				if (n < 0 || file.Write(buf, static_cast<SceSize>(n)) < 0)
+					return kErrIoFailed;
+			}
+		} else if (dest->type == DATA_SOURCE_MEMORY) {
+			SceInt32 n = Read(const_cast<void *>(dest->ptr), dest->size);
+			if (n >= 0) {
+				bytesRead = static_cast<SceSize>(n);
+				err = 0;
+			} else {
+				err = n;
+			}
+		} else {
+			return kErrInvalidArg;
+		}
+
+		GcdCallbackEvent ev;
+		InitEvent(ev);
+		ev.result = err;
+		ev.argA = const_cast<DataSource *>(dest);
+		ev.argB = reinterpret_cast<void *>(static_cast<uintptr_t>(bytesRead));
+		DispatchEvent(ev);
+		return err;
+	}
+
+	paf::common::SharedPtr<paf::File> CreateStreamFile();
+
+	bool m_aborted;
+	paf::string m_path;
+	SceInt32 m_reqId;
+	SceInt64 m_webReqId;
+	SceGcdCoreImpl *m_core;
+	SceUInt32 m_flags;
+	SceSize m_sentBytes;
+	LwMutex m_sendSizeLock;
+};
+
+/* --- GcdWebApiFile (0x81034534..0x81034748, vtable 0x8104F47C) --- */
 
 class GcdWebApiFile : public paf::File {
 public:
-	GcdWebApiFile(SceInt64 reqId, SceOff contentLength)
-		: m_reqId(reqId),
-		  m_contentLength(contentLength),
+	__attribute__((noinline)) explicit GcdWebApiFile(GcdRequestBase *req)
+		: m_opened(true),
+		  m_contentLength(0),
 		  m_pos(0),
-		  m_opened(true),
-		  m_aborted(false)
+		  m_req(req)
 	{
+		if (m_req.Get() != NULL)
+			m_req->GetContentLengthHeader(&m_contentLength);
 	}
 
-	virtual ~GcdWebApiFile()
+	__attribute__((noinline)) virtual ~GcdWebApiFile()
 	{
-		Close();
+		m_req.Reset(NULL);
 	}
 
-	virtual int32_t GetFileType() const { return 1; }
-	virtual int32_t GetCapability() const { return 1; }
-	virtual int64_t GetFileSize() const { return m_contentLength; }
-	virtual int32_t Open(const OpenArg *arg) { (void)arg; return SCE_OK; }
-	virtual int32_t OpenAsync(const OpenArg *arg) { (void)arg; return (int32_t)0x80AF5001u; }
+	virtual int32_t GetFileType() const { return 3; }
+	virtual int32_t GetCapability() const { return 87; }
+	virtual int64_t GetFileSize() const
+	{
+		if (m_contentLength != 0)
+			return static_cast<int64_t>(m_contentLength);
+		return static_cast<int64_t>(static_cast<int32_t>(0x80AF5051u));
+	}
+	virtual int32_t Open(const OpenArg *arg)
+	{
+		(void)arg;
+		m_pos = 0;
+		m_opened = true;
+		return 0;
+	}
+	virtual int32_t OpenAsync(const OpenArg *arg) { (void)arg; return (int32_t)0x80AF5004u; }
 	virtual int32_t Close()
 	{
-		if (m_opened) {
-			m_opened = false;
-			if (m_reqId >= 0) {
-				sceNpWebApiDeleteRequest(m_reqId);
-				m_reqId = -1;
-			}
-		}
-		return SCE_OK;
+		if (m_opened && m_req.Get() != NULL)
+			m_req->CloseRequest();
+		m_opened = false;
+		return 0;
 	}
-	virtual int32_t CloseAsync() { return (int32_t)0x80AF5001u; }
+	virtual int32_t CloseAsync() { return (int32_t)0x80AF5004u; }
 	virtual bool IsOpened() const { return m_opened; }
-	virtual bool IsEof() { return m_contentLength > 0 && m_pos >= m_contentLength; }
+	virtual bool IsEof() { return m_pos >= m_contentLength; }
 	virtual int32_t Abort()
 	{
-		m_aborted = true;
-		if (m_reqId >= 0)
-			sceNpWebApiAbortRequest(m_reqId);
-		return SCE_OK;
+		if (m_req.Get() != NULL && m_req->Abort() != 0)
+			return (int32_t)0x80AF5001u;
+		return 0;
 	}
 	virtual int32_t Read(void *buf, size_t nbyte)
 	{
-		if (!m_opened || m_reqId < 0)
-			return (int32_t)0x80AF5004u;
-		if (m_aborted)
-			return (int32_t)0x80AF5051u;
-		SceInt32 n = sceNpWebApiReadData(m_reqId, buf, nbyte);
-		if (n > 0)
-			m_pos += n;
+		SceInt32 n = m_req->Read(buf, nbyte);
+		if (n >= 0)
+			m_pos += static_cast<SceSize>(n);
 		return n;
 	}
-	virtual int32_t ReadAsync(void *buf, size_t nbyte) { (void)buf; (void)nbyte; return (int32_t)0x80AF5001u; }
-	virtual int32_t Write(const void *buf, size_t nbyte) { (void)buf; (void)nbyte; return (int32_t)0x80AF5001u; }
-	virtual int32_t WriteAsync(const void *buf, size_t nbyte) { (void)buf; (void)nbyte; return (int32_t)0x80AF5001u; }
-	virtual int64_t Seek(int64_t offset, int32_t whence) { (void)offset; (void)whence; return (int64_t)(int32_t)0x80AF5001u; }
-	virtual int32_t SeekAsync(int64_t offset, int32_t whence) { (void)offset; (void)whence; return (int32_t)0x80AF5001u; }
-	virtual int32_t Flush() { return (int32_t)0x80AF5001u; }
-	virtual int32_t FlushAsync() { return (int32_t)0x80AF5001u; }
-	virtual int32_t WaitAsync(int64_t *result) { (void)result; return (int32_t)0x80AF5001u; }
-	virtual int32_t PollAsync(int64_t *result) { (void)result; return (int32_t)0x80AF5001u; }
-	virtual int32_t Getstat(paf::FileStat *stat) { (void)stat; return (int32_t)0x80AF5001u; }
-	virtual int32_t SetPriority(int32_t priority) { (void)priority; return (int32_t)0x80AF5001u; }
+	virtual int32_t ReadAsync(void *buf, size_t nbyte) { (void)buf; (void)nbyte; return (int32_t)0x80AF5004u; }
+	virtual int32_t Write(const void *buf, size_t nbyte) { (void)buf; (void)nbyte; return (int32_t)0x80AF5004u; }
+	virtual int32_t WriteAsync(const void *buf, size_t nbyte) { (void)buf; (void)nbyte; return (int32_t)0x80AF5004u; }
+	virtual int64_t Seek(int64_t offset, int32_t whence)
+	{
+		SceInt32 off = static_cast<SceInt32>(offset);
+		if (whence == 0) {
+			if (off < 0 || static_cast<SceSize>(off) >= m_contentLength)
+				m_pos = 0;
+			else
+				m_pos = static_cast<SceSize>(off);
+		} else if (whence == 1) {
+			SceInt32 next = static_cast<SceInt32>(m_pos) + off;
+			if (next >= 0 && static_cast<SceSize>(next) < m_contentLength)
+				m_pos = static_cast<SceSize>(next);
+		} else if (whence == 2) {
+			SceInt32 next = static_cast<SceInt32>(m_contentLength) - 1 + off;
+			if (next < 0 || static_cast<SceSize>(next) >= m_contentLength)
+				m_pos = m_contentLength - 1;
+			else
+				m_pos = static_cast<SceSize>(next);
+		}
+		return static_cast<int64_t>(static_cast<int32_t>(m_pos));
+	}
+	virtual int32_t SeekAsync(int64_t offset, int32_t whence) { (void)offset; (void)whence; return (int32_t)0x80AF5004u; }
+	virtual int32_t Flush() { return (int32_t)0x80AF5004u; }
+	virtual int32_t FlushAsync() { return (int32_t)0x80AF5004u; }
+	virtual int32_t WaitAsync(int64_t *result) { (void)result; return (int32_t)0x80AF5004u; }
+	virtual int32_t PollAsync(int64_t *result) { (void)result; return (int32_t)0x80AF5004u; }
 
 private:
-	SceInt64 m_reqId;
-	SceOff m_contentLength;
-	SceOff m_pos;
 	bool m_opened;
-	bool m_aborted;
+	SceSize m_contentLength;
+	SceSize m_pos;
+	IntrusivePtr<GcdRequestBase> m_req;
 };
 
-/* --- HTTP Request Base & Concrete Request Jobs --- */
+__attribute__((noinline)) paf::common::SharedPtr<paf::File> GcdRequestBase::CreateStreamFile()
+{
+	return paf::common::SharedPtr<paf::File>(new GcdWebApiFile(this));
+}
 
-class GcdHttpReq : public RefObj {
+/* --- Concrete request subclasses --- */
+
+class DeleteRequest : public GcdRequestBase {
 public:
-	GcdHttpReq(SceInt32 reqId, GcdReqKind kind)
-		: m_reqId(reqId),
-		  m_kind(kind),
-		  m_webReqId(-1),
-		  m_aborted(false)
+	__attribute__((noinline)) DeleteRequest(const char *onlineId, const char *itemId)
 	{
+		SetPathFmt("/v1/users/%s/gameCustomData/items/%s", onlineId, itemId);
 	}
-	virtual ~GcdHttpReq() {}
-
-	SceInt32 GetReqId() const { return m_reqId; }
-	GcdReqKind GetKind() const { return m_kind; }
-	void Abort()
-	{
-		m_aborted = true;
-		if (m_webReqId >= 0)
-			sceNpWebApiAbortRequest(m_webReqId);
-	}
-
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes) = 0;
-
-protected:
-	SceInt32 ReadAllResponse(SceInt64 webReqId, paf::string &outBody)
-	{
-		outBody.clear();
-		char buf[1024];
-		for (;;) {
-			if (m_aborted)
-				return kErrRequestBusy;
-			SceInt32 n = sceNpWebApiReadData(webReqId, buf, sizeof(buf));
-			if (n < 0)
-				return n;
-			if (n == 0)
-				break;
-			outBody.append(buf, static_cast<SceSize>(n));
-		}
-		return SCE_OK;
-	}
-
-	SceInt32 CheckHttpStatus(SceInt64 webReqId)
-	{
-		int statusCode = 0;
-		SceInt32 ret = sceNpWebApiGetHttpStatusCode(webReqId, &statusCode);
-		if (ret < 0)
-			return ret;
-		if (statusCode < 200 || statusCode >= 300) {
-			SceInt32 webErr = sceNpWebApiGetErrorCode();
-			return (webErr < 0) ? webErr : kErrIoFailed;
-		}
-		return SCE_OK;
-	}
-
-	void Notify(GcdCoreCallback cb, void *userData, SceInt32 result,
-		    GcdItem *item = NULL, paf::common::SharedPtr<paf::File> *file = NULL)
-	{
-		if (cb == NULL)
-			return;
-		GcdCallbackEvent ev;
-		ev.reqId = m_reqId;
-		ev.kind = static_cast<SceInt32>(m_kind);
-		ev.result = result;
-		ev.item = item;
-		ev.file = file;
-		cb(&ev, userData);
-	}
-
-	SceInt32 m_reqId;
-	GcdReqKind m_kind;
-	SceInt64 m_webReqId;
-	bool m_aborted;
+	virtual ~DeleteRequest() {}
+	virtual SceInt32 GetKind() const { return GCD_REQ_DELETE; }
+	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_DELETE; }
 };
 
-class ListHttpReq : public GcdHttpReq {
+class BinaryDownloadRequest : public GcdRequestBase {
 public:
-	ListHttpReq(SceInt32 reqId, const char *npCommId, SceInt32 offset, SceInt32 limit)
-		: GcdHttpReq(reqId, GCD_REQ_LIST),
-		  m_npCommId(npCommId != NULL ? npCommId : ""),
-		  m_offset(offset),
-		  m_limit(limit) {}
-
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes)
+	__attribute__((noinline)) BinaryDownloadRequest(const char *path, SceInt32 kind, const DataSource *dest)
+		: m_kind(kind)
 	{
-		(void)sendSizeLock; (void)sentBytes; (void)totalBytes;
-		paf::string path;
-		FormatStringV(path,
-			      "/v1/users/%s/gameCustomData/items?fields=%s&limit=%d&offset=%d&npLanguage=%s",
-			      "@default", "itemId,fromUser,gameDataDetail,postType",
-			      m_limit, m_offset, GetNpSystemLanguage());
-
-		SceInt64 reqId = -1;
-		SceInt32 ret = ops.createRequest(libCtxId, "gameCustomData", path.c_str(),
-						 SCE_NP_WEBAPI_HTTP_METHOD_GET, NULL, NULL, &reqId);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
-		}
-		m_webReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, NULL, 0);
-		if (ret >= 0)
-			ret = CheckHttpStatus(reqId);
-
-		paf::string body;
-		if (ret >= 0)
-			ret = ReadAllResponse(reqId, body);
-
-		sceNpWebApiDeleteRequest(reqId);
-		m_webReqId = -1;
-
-		if (ret >= 0 && !body.empty()) {
-			JsonReader jr(body.c_str(), body.size());
-			if (jr.Consume('{')) {
-				while (jr.Peek() != '\0' && jr.Peek() != '}') {
-					paf::string key;
-					if (!jr.ReadString(key))
-						break;
-					jr.Consume(':');
-					if (key == "items" && jr.Consume('[')) {
-						while (jr.Peek() != '\0' && jr.Peek() != ']') {
-							IntrusivePtr<GcdItem> item(new GcdItem());
-							ParseItemObject(jr, *item, false);
-							Notify(cb, userData, kErrStreamItem, item.Get());
-							jr.Consume(',');
-						}
-						jr.Consume(']');
-					} else {
-						jr.SkipValue();
-					}
-					jr.Consume(',');
-				}
-			}
-		}
-
-		Notify(cb, userData, ret);
+		m_dest.type = 0;
+		m_dest.ptr = NULL;
+		m_dest.size = 0;
+		if (dest != NULL)
+			m_dest = *dest;
+		else
+			SetFlags(GetFlags() | 2u);
+		SetPathFmt("%s", path);
 	}
+	virtual ~BinaryDownloadRequest() {}
+	virtual SceInt32 GetKind() const { return m_kind; }
+	virtual SceInt32 ReceiveBody() { return ReceiveToDataSource(&m_dest); }
 
 private:
-	paf::string m_npCommId;
-	SceInt32 m_offset;
-	SceInt32 m_limit;
+	DataSource m_dest;
+	SceInt32 m_kind;
 };
 
-class DetailHttpReq : public GcdHttpReq {
+class DetailRequest : public GcdRequestBase, public StreamingJsonParser {
 public:
-	DetailHttpReq(SceInt32 reqId, const char *itemId, SceUInt32 fieldsMask)
-		: GcdHttpReq(reqId, GCD_REQ_DETAIL),
-		  m_itemId(itemId != NULL ? itemId : ""),
-		  m_fieldsMask(fieldsMask) {}
-
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes)
+	__attribute__((noinline)) DetailRequest(const char *onlineId, const char *itemId, SceUInt32 fieldsMask)
+		: m_state(0), m_dispatched(false)
 	{
-		(void)sendSizeLock; (void)sentBytes; (void)totalBytes;
-
 		paf::string fields;
-		for (SceSize i = 0; i < sizeof(kMessageFieldMasks) / sizeof(kMessageFieldMasks[0]); ++i) {
-			if ((m_fieldsMask & kMessageFieldMasks[i].mask) != 0) {
-				if (!fields.empty())
-					fields.append(",");
-				fields.append(kMessageFieldMasks[i].name);
-			}
+		BuildFieldsQuery(kMessageFieldMasks, 6, fieldsMask, fields);
+		SetPathFmt(
+			"/v1/users/%s/gameCustomData/items/%s/message?fields=%s&npLanguage=%s&psVitaTitleIcon=circled&titleIconSize=s",
+			onlineId, itemId, fields.c_str(), GetNpSystemLanguage());
+	}
+
+	__attribute__((noinline)) virtual ~DetailRequest() {}
+	virtual SceInt32 GetKind() const { return GCD_REQ_DETAIL; }
+
+	virtual SceInt32 ReceiveBody()
+	{
+		SceInt32 n = 0;
+		char buf[8192];
+		while (!m_aborted) {
+			n = Read(buf, sizeof(buf));
+			if (n <= 0)
+				break;
+			Feed(buf, static_cast<SceSize>(n), NULL);
 		}
-		if (fields.empty())
-			fields = "message,gameDataDetail,npTitleDetail,postType,attachmentDetail";
+		if (!m_dispatched) {
+			GcdCallbackEvent ev;
+			InitEvent(ev);
+			if (n >= 0)
+				ev.result = m_aborted ? kErrCanceled : kErrAlreadyInit;
+			else
+				ev.result = n;
+			DispatchEvent(ev);
+		}
+		return (n < 0) ? n : 0;
+	}
 
-		paf::string path;
-		FormatStringV(path,
-			      "/v1/users/%s/gameCustomData/items/%s/message?fields=%s&npLanguage=%s&psVitaTitleIcon=circled&titleIconSize=s",
-			      "@default", m_itemId.c_str(), fields.c_str(), GetNpSystemLanguage());
-
-		SceInt64 reqId = -1;
-		SceInt32 ret = ops.createRequest(libCtxId, "gameCustomData", path.c_str(),
-						 SCE_NP_WEBAPI_HTTP_METHOD_GET, NULL, NULL, &reqId);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
+	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
+	{
+		(void)ctx;
+		if (m_aborted)
 			return;
-		}
-		m_webReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, NULL, 0);
-		if (ret >= 0)
-			ret = CheckHttpStatus(reqId);
 
-		paf::string body;
-		if (ret >= 0)
-			ret = ReadAllResponse(reqId, body);
-
-		sceNpWebApiDeleteRequest(reqId);
-		m_webReqId = -1;
-
-		IntrusivePtr<GcdItem> item;
-		if (ret >= 0 && !body.empty()) {
-			JsonReader jr(body.c_str(), body.size());
-			if (jr.Consume('{')) {
-				while (jr.Peek() != '\0' && jr.Peek() != '}') {
-					paf::string key;
-					if (!jr.ReadString(key))
-						break;
-					jr.Consume(':');
-					if (key == "item") {
-						item.Reset(new GcdItem());
-						ParseItemObject(jr, *item, true);
-					} else {
-						jr.SkipValue();
-					}
-					jr.Consume(',');
+		switch (tok->tokenKind) {
+		case JSON_TOK_OBJ_BEGIN:
+			switch (m_state) {
+			case 1:
+				m_item = new GcdItem();
+				break;
+			case 15:
+				m_gameData = new GcdGameDataDetail();
+				break;
+			case 20:
+				m_titleDetail = new GcdNpTitleDetail();
+				break;
+			case 26:
+				m_attachDetail = new GcdAttachmentDetail();
+				break;
+			default:
+				break;
+			}
+			break;
+		case JSON_TOK_OBJ_END:
+			switch (m_state) {
+			case 1:
+				if (m_item.Get() != NULL) {
+					GcdCallbackEvent ev;
+					InitEvent(ev);
+					ev.result = 0;
+					ev.argA = m_item.Get();
+					DispatchEvent(ev);
+					m_item.Reset(NULL);
+					m_dispatched = true;
 				}
+				break;
+			case 3:
+				m_state = 1;
+				break;
+			case 15:
+				if (m_item.Get() != NULL && m_gameData.Get() != NULL)
+					m_item->SetGameDataDetail(m_gameData.Get());
+				m_gameData.Reset(NULL);
+				m_state = 1;
+				break;
+			case 20:
+				if (m_item.Get() != NULL && m_titleDetail.Get() != NULL)
+					m_item->SetNpTitleDetail(m_titleDetail.Get());
+				m_titleDetail.Reset(NULL);
+				m_state = 1;
+				break;
+			case 26:
+				if (m_item.Get() != NULL && m_attachDetail.Get() != NULL)
+					m_item->SetAttachmentDetail(m_attachDetail.Get());
+				m_attachDetail.Reset(NULL);
+				m_state = 1;
+				break;
+			default:
+				break;
 			}
+			break;
+		case JSON_TOK_ARR_END:
+			if (m_state == 19)
+				m_state = 15;
+			else if (m_state == 13 || m_state == 5)
+				m_state = 1;
+			break;
+		case JSON_TOK_KEY:
+			switch (m_state) {
+			case 0: {
+				static const JsonKeyState kRoot[1] = { { "item", 1 } };
+				MatchJsonKey(tok, &m_state, kRoot, 1);
+				break;
+			}
+			case 1:
+				MatchJsonKey(tok, &m_state, kMessageItemKeys, 15);
+				break;
+			case 3: {
+				static const JsonKeyState kFrom[1] = { { "onlineId", 4 } };
+				MatchJsonKey(tok, &m_state, kFrom, 1);
+				break;
+			}
+			case 15: {
+				static const JsonKeyState kGd[4] = {
+					{ "dataName",           16 },
+					{ "dataDescription",    17 },
+					{ "expiredDate",        18 },
+					{ "availablePlatforms", 19 }
+				};
+				MatchJsonKey(tok, &m_state, kGd, 4);
+				break;
+			}
+			case 20: {
+				static const JsonKeyState kTd[5] = {
+					{ "npTitleId",         21 },
+					{ "npTitleIconUrl",    22 },
+					{ "npTitleName",       23 },
+					{ "npCommunicationId", 24 },
+					{ "contentId",         25 }
+				};
+				MatchJsonKey(tok, &m_state, kTd, 5);
+				break;
+			}
+			case 26: {
+				static const JsonKeyState kAd[2] = {
+					{ "type",  27 },
+					{ "value", 28 }
+				};
+				MatchJsonKey(tok, &m_state, kAd, 2);
+				break;
+			}
+			default:
+				break;
+			}
+			break;
+		case JSON_TOK_VALUE:
+			switch (m_state) {
+			case 2:
+				if (m_item.Get() != NULL)
+					m_item->SetItemId(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 4:
+				if (m_item.Get() != NULL)
+					m_item->SetFromOnlineId(tok->data, tok->length);
+				m_state = 3;
+				break;
+			case 5:
+				if (m_item.Get() != NULL)
+					m_item->AddToOnlineId(tok->data, tok->length);
+				break;
+			case 6:
+				if (m_item.Get() != NULL)
+					m_item->SetTransferredFromPs3(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 7:
+				if (m_item.Get() != NULL)
+					m_item->SetSeenFlag(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 8:
+				if (m_item.Get() != NULL)
+					m_item->SetDataUsedFlag(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 9:
+				if (m_item.Get() != NULL)
+					m_item->SetMessageSubjectUtf8(tok->data);
+				m_state = 1;
+				break;
+			case 10:
+				if (m_item.Get() != NULL)
+					m_item->SetReceivedDateIso(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 11:
+				if (m_item.Get() != NULL)
+					m_item->SetPostTypeString(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 12:
+				if (m_item.Get() != NULL)
+					m_item->SetSentMessageId(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 13:
+				if (m_item.Get() != NULL) {
+					if (sce_paf_strncmp(tok->data, "game-data-binary-0", tok->length) == 0)
+						m_item->MarkHasGameDataBinary();
+					else if (sce_paf_strncmp(tok->data, "game-data-thumbnail-0", tok->length) == 0)
+						m_item->MarkHasThumbnail();
+					else if (sce_paf_strncmp(tok->data, "index-icon-0", tok->length) == 0)
+						m_item->MarkHasIndexIcon();
+				}
+				break;
+			case 14:
+				if (m_item.Get() != NULL)
+					m_item->SetMessageUtf8(tok->data);
+				m_state = 1;
+				break;
+			case 16:
+				if (m_gameData.Get() != NULL)
+					m_gameData->SetDataNameUtf8(tok->data);
+				m_state = 15;
+				break;
+			case 17:
+				if (m_gameData.Get() != NULL)
+					m_gameData->SetDataDescriptionUtf8(tok->data);
+				m_state = 15;
+				break;
+			case 18:
+				if (m_gameData.Get() != NULL)
+					m_gameData->SetExpiredDateIso(tok->data, tok->length);
+				m_state = 15;
+				break;
+			case 19:
+				if (m_gameData.Get() != NULL)
+					m_gameData->AddAvailablePlatform(tok->data, tok->length);
+				break;
+			case 21:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpTitleId(tok->data, tok->length);
+				m_state = 20;
+				break;
+			case 22:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpTitleIconUrl(tok->data, tok->length);
+				m_state = 20;
+				break;
+			case 23:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpTitleName(tok->data, tok->length);
+				m_state = 20;
+				break;
+			case 24:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpCommunicationId(tok->data, tok->length);
+				m_state = 20;
+				break;
+			case 25:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetContentId(tok->data, tok->length);
+				m_state = 20;
+				break;
+			case 27:
+				if (m_attachDetail.Get() != NULL)
+					m_attachDetail->SetTypeString(tok->data, tok->length);
+				m_state = 26;
+				break;
+			case 28:
+				if (m_attachDetail.Get() != NULL)
+					m_attachDetail->SetUrl(tok->data, tok->length);
+				m_state = 26;
+				break;
+			default:
+				break;
+			}
+			break;
+		default:
+			break;
 		}
-
-		Notify(cb, userData, ret, item.Get());
 	}
 
 private:
-	paf::string m_itemId;
-	SceUInt32 m_fieldsMask;
+	SceInt32 m_state;
+	bool m_dispatched;
+	IntrusivePtr<GcdItem> m_item;
+	IntrusivePtr<GcdGameDataDetail> m_gameData;
+	IntrusivePtr<GcdNpTitleDetail> m_titleDetail;
+	IntrusivePtr<GcdAttachmentDetail> m_attachDetail;
 };
 
-class SendHttpReq : public GcdHttpReq {
+class ListRequest : public GcdRequestBase, public StreamingJsonParser {
 public:
-	SendHttpReq(SceInt32 reqId, const IGcdSendParam *param, bool withToken)
-		: GcdHttpReq(reqId, GCD_REQ_SEND),
+	__attribute__((noinline)) ListRequest(const char *onlineId, SceInt32 limit, SceInt32 offset, SceUInt32 fieldsMask)
+		: m_state(0)
+	{
+		static const FieldMaskEntry kListFields[4] = {
+			{ 0x002u, "itemId" },
+			{ 0x004u, "fromUser" },
+			{ 0x010u, "gameDataDetail" },
+			{ 0x200u, "postType" }
+		};
+		paf::string fields;
+		BuildFieldsQuery(kListFields, 4, fieldsMask, fields);
+		SetPathFmt(
+			"/v1/users/%s/gameCustomData/items?fields=%s&limit=%d&offset=%d&npLanguage=%s",
+			onlineId, fields.c_str(), limit, offset, GetNpSystemLanguage());
+	}
+
+	__attribute__((noinline)) virtual ~ListRequest() {}
+	virtual SceInt32 GetKind() const { return GCD_REQ_LIST; }
+
+	virtual SceInt32 ReceiveBody()
+	{
+		SceInt32 n = 0;
+		char buf[8192];
+		while (!m_aborted) {
+			n = Read(buf, sizeof(buf));
+			if (n <= 0)
+				break;
+			Feed(buf, static_cast<SceSize>(n), NULL);
+		}
+		GcdCallbackEvent ev;
+		InitEvent(ev);
+		if (n >= 0)
+			ev.result = m_aborted ? kErrCanceled : 0;
+		else
+			ev.result = n;
+		DispatchEvent(ev);
+		return (n < 0) ? n : 0;
+	}
+
+	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
+	{
+		(void)ctx;
+		if (m_aborted)
+			return;
+
+		switch (tok->tokenKind) {
+		case JSON_TOK_OBJ_BEGIN:
+			switch (m_state) {
+			case 1:
+				m_item = new GcdItem();
+				m_gameData.Reset(NULL);
+				m_titleDetail.Reset(NULL);
+				m_attachDetail.Reset(NULL);
+				break;
+			case 11:
+				m_gameData = new GcdGameDataDetail();
+				break;
+			case 14:
+				m_titleDetail = new GcdNpTitleDetail();
+				break;
+			case 18:
+				m_attachDetail = new GcdAttachmentDetail();
+				break;
+			default:
+				break;
+			}
+			break;
+		case JSON_TOK_OBJ_END:
+			switch (m_state) {
+			case 1:
+				if (m_item.Get() != NULL) {
+					GcdCallbackEvent ev;
+					InitEvent(ev);
+					ev.result = kErrStreamItem;
+					ev.argA = m_item.Get();
+					DispatchEvent(ev);
+					m_item.Reset(NULL);
+				}
+				break;
+			case 3:
+				m_state = 1;
+				break;
+			case 11:
+				if (m_item.Get() != NULL && m_gameData.Get() != NULL)
+					m_item->SetGameDataDetail(m_gameData.Get());
+				m_gameData.Reset(NULL);
+				m_state = 1;
+				break;
+			case 14:
+				if (m_item.Get() != NULL && m_titleDetail.Get() != NULL)
+					m_item->SetNpTitleDetail(m_titleDetail.Get());
+				m_titleDetail.Reset(NULL);
+				m_state = 1;
+				break;
+			case 18:
+				if (m_item.Get() != NULL && m_attachDetail.Get() != NULL)
+					m_item->SetAttachmentDetail(m_attachDetail.Get());
+				m_attachDetail.Reset(NULL);
+				m_state = 1;
+				break;
+			default:
+				break;
+			}
+			break;
+		case JSON_TOK_ARR_END:
+			if (m_state == 13)
+				m_state = 11;
+			else if (m_state == 1)
+				m_state = 0;
+			break;
+		case JSON_TOK_KEY:
+			switch (m_state) {
+			case 0: {
+				static const JsonKeyState kRoot[1] = { { "items", 1 } };
+				MatchJsonKey(tok, &m_state, kRoot, 1);
+				break;
+			}
+			case 1:
+				MatchJsonKey(tok, &m_state, kListItemKeys, 8);
+				break;
+			case 3: {
+				static const JsonKeyState kFrom[1] = { { "onlineId", 4 } };
+				MatchJsonKey(tok, &m_state, kFrom, 1);
+				break;
+			}
+			case 11: {
+				static const JsonKeyState kGd[2] = {
+					{ "expiredDate",        12 },
+					{ "availablePlatforms", 13 }
+				};
+				MatchJsonKey(tok, &m_state, kGd, 2);
+				break;
+			}
+			case 14: {
+				static const JsonKeyState kTd[3] = {
+					{ "npTitleId",      15 },
+					{ "npTitleIconUrl", 16 },
+					{ "npTitleName",    17 }
+				};
+				MatchJsonKey(tok, &m_state, kTd, 3);
+				break;
+			}
+			case 18: {
+				static const JsonKeyState kAd[2] = {
+					{ "type",  19 },
+					{ "value", 20 }
+				};
+				MatchJsonKey(tok, &m_state, kAd, 2);
+				break;
+			}
+			default:
+				break;
+			}
+			break;
+		case JSON_TOK_VALUE:
+			switch (m_state) {
+			case 2:
+				if (m_item.Get() != NULL)
+					m_item->SetItemId(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 4:
+				if (m_item.Get() != NULL)
+					m_item->SetFromOnlineId(tok->data, tok->length);
+				m_state = 3;
+				break;
+			case 5:
+				if (m_item.Get() != NULL)
+					m_item->SetTransferredFromPs3(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 6:
+				if (m_item.Get() != NULL)
+					m_item->SetSeenFlag(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 7:
+				if (m_item.Get() != NULL)
+					m_item->SetDataUsedFlag(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 8:
+				if (m_item.Get() != NULL)
+					m_item->SetListSubjectUtf8(tok->data);
+				m_state = 1;
+				break;
+			case 9:
+				if (m_item.Get() != NULL)
+					m_item->SetReceivedDateIso(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 10:
+				if (m_item.Get() != NULL)
+					m_item->SetPostTypeString(tok->data, tok->length);
+				m_state = 1;
+				break;
+			case 12:
+				if (m_gameData.Get() != NULL)
+					m_gameData->SetExpiredDateIso(tok->data, tok->length);
+				m_state = 11;
+				break;
+			case 13:
+				if (m_gameData.Get() != NULL)
+					m_gameData->AddAvailablePlatform(tok->data, tok->length);
+				break;
+			case 15:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpTitleId(tok->data, tok->length);
+				m_state = 14;
+				break;
+			case 16:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpTitleIconUrl(tok->data, tok->length);
+				m_state = 14;
+				break;
+			case 17:
+				if (m_titleDetail.Get() != NULL)
+					m_titleDetail->SetNpTitleName(tok->data, tok->length);
+				m_state = 14;
+				break;
+			case 19:
+				if (m_attachDetail.Get() != NULL)
+					m_attachDetail->SetTypeString(tok->data, tok->length);
+				m_state = 18;
+				break;
+			case 20:
+				if (m_attachDetail.Get() != NULL)
+					m_attachDetail->SetUrl(tok->data, tok->length);
+				m_state = 18;
+				break;
+			default:
+				break;
+			}
+			break;
+		default:
+			break;
+		}
+	}
+
+private:
+	SceInt32 m_state;
+	IntrusivePtr<GcdItem> m_item;
+	IntrusivePtr<GcdGameDataDetail> m_gameData;
+	IntrusivePtr<GcdNpTitleDetail> m_titleDetail;
+	IntrusivePtr<GcdAttachmentDetail> m_attachDetail;
+};
+
+class SendRequest : public GcdRequestBase {
+public:
+	__attribute__((noinline)) SendRequest(const paf::string &onlineId, const IGcdSendParam *param, bool forward)
+		: m_contentLength(0),
 		  m_param(param),
-		  m_withToken(withToken) {}
-
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes)
+		  m_onlineId(onlineId),
+		  m_forward(forward)
 	{
-		if (m_param == NULL) {
-			Notify(cb, userData, kErrInvalidArg);
-			return;
-		}
-
-		paf::string token;
-		if (m_withToken || m_param->IsForward()) {
-			int tokHandle = -1;
-			if (SceNpCommonPs4_639086A3(m_param->GetNpCommunicationId().c_str(), &tokHandle) >= 0 &&
-			    tokHandle >= 0) {
-				char tokBuf[256];
-				sce_paf_memset(tokBuf, 0, sizeof(tokBuf));
-				if (SceNpCommonPs4_13798894(tokHandle, tokBuf, sizeof(tokBuf) - 1) >= 0)
-					token = tokBuf;
-				SceNpCommonPs4_530CAFDA(tokHandle);
-			}
-		}
-
-		paf::string boundary;
-		GenerateMultipartBoundary(boundary);
-
-		SizeCountWriter counter;
-		SceInt32 ret = EncodeSendMultipart(m_param, boundary.c_str(),
-						   token.empty() ? NULL : token.c_str(), &counter);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
-		}
-
-		paf::vector<SceUInt8> body;
-		body.reserve(counter.GetTotal());
-		BufferWriter writer(body);
-		ret = EncodeSendMultipart(m_param, boundary.c_str(),
-					  token.empty() ? NULL : token.c_str(), &writer);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
-		}
-
-		{
-			ScopedLock lk(sendSizeLock);
-			*sentBytes = 0;
-			*totalBytes = body.size();
-		}
-
 		paf::string path("/v1/gameCustomData/items");
-		if (m_param->IsForward())
-			path.append("?forward=true");
+		if (m_forward)
+			path += "?forward=true";
+		SetPathFmt("%s", path.c_str());
+		GenerateMultipartBoundary(m_boundary);
+		FormatStringV(m_contentType, "multipart/mixed; boundary=\"%s\"", m_boundary.c_str());
+	}
 
-		paf::string contentType;
-		FormatStringV(contentType, "multipart/mixed; boundary=\"%s\"", boundary.c_str());
+	__attribute__((noinline)) virtual ~SendRequest() {}
 
-		SceNpWebApiContentParameter cp;
-		sce_paf_memset(&cp, 0, sizeof(cp));
-		cp.contentLength = body.size();
-		cp.pContentType = contentType.c_str();
+	virtual SceInt32 Prepare()
+	{
+		char *scratch = NULL;
+		SceSize cap = 0;
+		NullIoStream nullStream;
+		m_contentLength = 0;
+		return EncodeSendMultipart(&m_contentLength, &scratch, &cap, &nullStream,
+					   m_boundary.c_str(), m_param, 0,
+					   m_onlineId.c_str(), m_forward);
+	}
 
-		SceInt64 reqId = -1;
-		ret = ops.createRequest(libCtxId, "gameCustomData", path.c_str(),
-					SCE_NP_WEBAPI_HTTP_METHOD_POST, &cp, NULL, &reqId);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
+	virtual SceInt32 GetKind() const { return GCD_REQ_SEND; }
+	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_POST; }
+	virtual SceSize GetContentLength() const { return m_contentLength; }
+	virtual const char *GetContentType() const { return m_contentType.c_str(); }
+
+	virtual SceInt32 SendBody()
+	{
+		SceSize cap = 4096;
+		char *buf = static_cast<char *>(sce_paf_malloc(cap));
+		if ((GetFlags() & 1u) != 0) {
+			GcdCallbackEvent ev;
+			InitEvent(ev);
+			ev.result = kErrStreamItem;
+			ev.argA = reinterpret_cast<void *>(static_cast<uintptr_t>(1));
+			DispatchEvent(ev);
 		}
-		m_webReqId = reqId;
+		if (buf == NULL)
+			return kErrOutOfMemory;
 
-		ret = sceNpWebApiSendRequest(reqId, body.empty() ? NULL : &body[0], body.size());
-		if (ret >= 0) {
-			{
-				ScopedLock lk(sendSizeLock);
-				*sentBytes = body.size();
+		SceSize totalSent = 0;
+		SceInt32 ret = EncodeSendMultipart(&totalSent, &buf, &cap, this,
+						   m_boundary.c_str(), m_param,
+						   m_contentLength / 100u,
+						   m_onlineId.c_str(), m_forward);
+		sce_paf_free(buf);
+
+		if (ret == (SceInt32)0x80552909u && totalSent == m_contentLength)
+			ret = 0;
+
+		if (ret == 0 && (GetFlags() & 1u) != 0) {
+			int status = 0;
+			GetHttpStatus(&status);
+			if (status == 200 || status == 204) {
+				GcdCallbackEvent ev;
+				InitEvent(ev);
+				ev.result = kErrStreamItem;
+				ev.argA = reinterpret_cast<void *>(static_cast<uintptr_t>(100));
+				DispatchEvent(ev);
 			}
-			ret = CheckHttpStatus(reqId);
 		}
-
-		sceNpWebApiDeleteRequest(reqId);
-		m_webReqId = -1;
-		Notify(cb, userData, ret);
+		return ret;
 	}
 
 private:
+	paf::string m_boundary;
+	paf::string m_contentType;
+	SceSize m_contentLength;
 	const IGcdSendParam *m_param;
-	bool m_withToken;
+	paf::string m_onlineId;
+	bool m_forward;
 };
 
-class UpdateFlagHttpReq : public GcdHttpReq {
+class UpdateFlagRequest : public GcdRequestBase {
 public:
-	UpdateFlagHttpReq(SceInt32 reqId, const char *itemId, SceUInt32 flagsMask)
-		: GcdHttpReq(reqId, GCD_REQ_UPDATE),
-		  m_itemId(itemId != NULL ? itemId : ""),
-		  m_flagsMask(flagsMask) {}
-
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes)
+	__attribute__((noinline)) UpdateFlagRequest(const char *onlineId, const char *itemId, SceInt32 flagKind)
 	{
-		(void)sendSizeLock; (void)sentBytes; (void)totalBytes;
-
-		const char *flagName = ((m_flagsMask & 2u) != 0) ? "dataUsedFlag" : "seenFlag";
-		paf::string body;
-		FormatStringV(body, "{\"%s\":true}", flagName);
-
-		paf::string path;
-		FormatStringV(path, "/v1/users/%s/gameCustomData/items/%s",
-			      "@default", m_itemId.c_str());
-
-		SceNpWebApiContentParameter cp;
-		sce_paf_memset(&cp, 0, sizeof(cp));
-		cp.contentLength = body.size();
-		cp.pContentType = "application/json; charset=utf-8";
-
-		SceInt64 reqId = -1;
-		SceInt32 ret = ops.createRequest(libCtxId, "gameCustomData", path.c_str(),
-						 SCE_NP_WEBAPI_HTTP_METHOD_PUT, &cp, NULL, &reqId);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
-		}
-		m_webReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, body.c_str(), body.size());
-		if (ret >= 0)
-			ret = CheckHttpStatus(reqId);
-
-		sceNpWebApiDeleteRequest(reqId);
-		m_webReqId = -1;
-		Notify(cb, userData, ret);
+		const char *flagName = (flagKind == 0) ? "seenFlag" : "dataUsedFlag";
+		FormatStringV(m_body, "{\"%s\":true}", flagName);
+		SetPathFmt("/v1/users/%s/gameCustomData/items/%s", onlineId, itemId);
 	}
+	virtual ~UpdateFlagRequest() {}
+	virtual SceInt32 GetKind() const { return GCD_REQ_UPDATE; }
+	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_PUT; }
+	virtual SceSize GetContentLength() const { return m_body.size(); }
+	virtual const char *GetContentType() const { return "application/json; charset=utf-8"; }
+	virtual SceInt32 SendBody() { return Write(m_body.c_str(), m_body.size()); }
 
 private:
-	paf::string m_itemId;
-	SceUInt32 m_flagsMask;
+	paf::string m_body;
 };
 
-class DeleteHttpReq : public GcdHttpReq {
-public:
-	DeleteHttpReq(SceInt32 reqId, const char *itemId)
-		: GcdHttpReq(reqId, GCD_REQ_DELETE),
-		  m_itemId(itemId != NULL ? itemId : "") {}
+/* --- SceGcdCoreImpl (0x81030758..0x81031818, vtable 0x8104F08C) --- */
 
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes)
-	{
-		(void)sendSizeLock; (void)sentBytes; (void)totalBytes;
-
-		paf::string path;
-		FormatStringV(path, "/v1/users/%s/gameCustomData/items/%s",
-			      "@default", m_itemId.c_str());
-
-		SceInt64 reqId = -1;
-		SceInt32 ret = ops.createRequest(libCtxId, "gameCustomData", path.c_str(),
-						 SCE_NP_WEBAPI_HTTP_METHOD_DELETE, NULL, NULL, &reqId);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
-		}
-		m_webReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, NULL, 0);
-		if (ret >= 0)
-			ret = CheckHttpStatus(reqId);
-
-		sceNpWebApiDeleteRequest(reqId);
-		m_webReqId = -1;
-		Notify(cb, userData, ret);
-	}
-
-private:
-	paf::string m_itemId;
-};
-
-class BinaryPartHttpReq : public GcdHttpReq {
-public:
-	BinaryPartHttpReq(SceInt32 reqId, GcdReqKind kind, const char *itemId, const char *pathFmt)
-		: GcdHttpReq(reqId, kind),
-		  m_itemId(itemId != NULL ? itemId : ""),
-		  m_pathFmt(pathFmt) {}
-
-	virtual void Execute(SceInt32 libCtxId, const GcdWebApiOps &ops,
-			     GcdCoreCallback cb, void *userData,
-			     LwMutex *sendSizeLock, SceSize *sentBytes, SceSize *totalBytes)
-	{
-		(void)sendSizeLock; (void)sentBytes; (void)totalBytes;
-
-		paf::string path;
-		FormatStringV(path, m_pathFmt, "@default", m_itemId.c_str());
-
-		SceInt64 reqId = -1;
-		SceInt32 ret = ops.createRequest(libCtxId, "gameCustomData", path.c_str(),
-						 SCE_NP_WEBAPI_HTTP_METHOD_GET, NULL, NULL, &reqId);
-		if (ret < 0) {
-			Notify(cb, userData, ret);
-			return;
-		}
-		m_webReqId = reqId;
-		ret = sceNpWebApiSendRequest(reqId, NULL, 0);
-		if (ret >= 0)
-			ret = CheckHttpStatus(reqId);
-
-		if (ret < 0) {
-			sceNpWebApiDeleteRequest(reqId);
-			m_webReqId = -1;
-			Notify(cb, userData, ret);
-			return;
-		}
-
-		SceOff contentLen = 0;
-		SceSize headerLen = 0;
-		if (sceNpWebApiGetHttpResponseHeaderValueLength(reqId, "Content-Length", &headerLen) >= 0 &&
-		    headerLen > 0 && headerLen < 32) {
-			char lenBuf[32];
-			sce_paf_memset(lenBuf, 0, sizeof(lenBuf));
-			if (sceNpWebApiGetHttpResponseHeaderValue(reqId, "Content-Length",
-								  lenBuf, sizeof(lenBuf) - 1) >= 0) {
-				contentLen = sce_paf_atoi(lenBuf);
-			}
-		}
-
-		char mimeBuf[64];
-		sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
-		SceSize mimeLen = 0;
-		if (sceNpWebApiGetHttpResponseHeaderValueLength(reqId, "Content-Type", &mimeLen) >= 0 &&
-		    mimeLen > 0 && mimeLen < sizeof(mimeBuf)) {
-			sceNpWebApiGetHttpResponseHeaderValue(reqId, "Content-Type",
-							      mimeBuf, sizeof(mimeBuf) - 1);
-			if (sce_paf_strncmp(mimeBuf, "application/json", 16) == 0) {
-				sceNpWebApiDeleteRequest(reqId);
-				m_webReqId = -1;
-				Notify(cb, userData, kErrIoFailed);
-				return;
-			}
-		}
-
-		paf::common::SharedPtr<paf::File> streamFile(new GcdWebApiFile(reqId, contentLen));
-		m_webReqId = -1;
-		Notify(cb, userData, SCE_OK, NULL, &streamFile);
-	}
-
-private:
-	paf::string m_itemId;
-	const char *m_pathFmt;
-};
-
-/* --- SceGcdCoreImpl (136 bytes) --- */
+static void DefaultCoreCallback(const GcdCallbackEvent *ev, void *userData)
+{
+	(void)ev;
+	(void)userData;
+}
 
 class SceGcdCoreImpl : public IGcdCore, public paf::thread::Thread {
 public:
-	SceGcdCoreImpl(SceInt32 prio, SceSize stackSize)
+	__attribute__((noinline)) SceGcdCoreImpl(SceInt32 prio, SceSize stackSize)
 		: paf::thread::Thread(prio, stackSize, "SceGcdCoreImpl", NULL),
-		  m_inited(false),
-		  m_running(false),
 		  m_libCtxId(0),
-		  m_cb(NULL),
-		  m_userData(NULL),
-		  m_nextReqId(1),
-		  m_sentBytes(0),
-		  m_totalBytes(0)
+		  m_callback(DefaultCoreCallback),
+		  m_userData(NULL)
 	{
 		sce_paf_memset(&m_ops, 0, sizeof(m_ops));
+		m_sema.Create("SceGcdCoreImpl", 0, 0x7FFFFFFF);
+		m_mutex.Create("SceGcdCoreImpl");
 	}
 
-	virtual ~SceGcdCoreImpl()
-	{
-		Terminate();
-	}
+	virtual ~SceGcdCoreImpl() {}
 
 	virtual SceInt32 Initialize(SceInt32 libCtxId, const GcdWebApiOps *ops,
 				    GcdCoreCallback cb, void *userData)
 	{
-		if (m_inited)
-			return kErrAlreadyInit;
+		m_libCtxId = libCtxId;
+		if (cb != NULL)
+			m_callback = cb;
+		m_userData = userData;
 		if (ops == NULL)
 			return kErrInvalidArg;
-
-		m_libCtxId = libCtxId;
 		m_ops = *ops;
-		m_cb = cb;
-		m_userData = userData;
 
-		m_queueLock.Create("SceGcdCoreImpl");
-		m_sendSizeLock.Create("SceGcdCoreSendSizeLock");
-		m_queueSema.Create("SceGcdCoreImpl", 0, 0x7FFFFFFF);
+		char onlineIdBuf[328];
+		SceInt32 ret = SceNpManager_E45E4003(reinterpret_cast<int *>(onlineIdBuf));
+		if (ret < 0)
+			return ret;
 
-		m_running = true;
-		m_inited = true;
+		m_onlineId.assign(onlineIdBuf, sce_paf_strlen(onlineIdBuf));
+		if (m_onlineId.empty())
+			return (SceInt32)0x8055050Bu;
 
-		return paf::thread::Thread::Start();
+		Start();
+		return 0;
 	}
 
 	virtual SceInt32 Terminate()
 	{
-		if (!m_inited)
-			return kErrNotInit;
-
-		m_running = false;
-		AbortAll();
 		Cancel();
-		m_queueSema.Unlock();
+		m_sema.Unlock();
 		Join();
-
-		{
-			ScopedLock lk(&m_queueLock);
-			m_queue.clear();
-			m_current.Reset(NULL);
-		}
-
-		m_queueSema.Destroy();
-		m_sendSizeLock.Destroy();
-		m_queueLock.Destroy();
-		m_inited = false;
-		return SCE_OK;
+		return 0;
 	}
 
-	virtual SceInt32 AbortAll()
+	virtual void AbortRequest(SceInt32 reqId)
 	{
-		ScopedLock lk(&m_queueLock);
-		for (paf::list<IntrusivePtr<GcdHttpReq> >::iterator it = m_queue.begin();
+		ScopedLock lock(&m_mutex);
+		for (paf::list<IntrusivePtr<GcdRequestBase> >::iterator it = m_queue.begin();
 		     it != m_queue.end(); ++it) {
-			if ((*it).Get() != NULL)
+			if ((*it)->GetReqId() == reqId) {
 				(*it)->Abort();
+				break;
+			}
 		}
-		if (m_current.Get() != NULL)
-			m_current->Abort();
-		return SCE_OK;
 	}
 
-	SceInt32 EnqueueReq(GcdHttpReq *rawReq)
+	virtual SceInt32 RequestList(SceInt32 limit, SceInt32 offset, SceUInt32 fieldsMask)
 	{
-		if (!m_inited) {
-			delete rawReq;
-			return kErrNotInit;
-		}
-		IntrusivePtr<GcdHttpReq> req(rawReq);
-		SceInt32 id = req->GetReqId();
-		{
-			ScopedLock lk(&m_queueLock);
-			m_queue.push_back(req);
-		}
-		m_queueSema.Unlock();
-		return id;
+		IntrusivePtr<GcdRequestBase> req(
+			new ListRequest(m_onlineId.c_str(), limit, offset, fieldsMask));
+		return EnqueueRequest(req, 0);
 	}
 
-	virtual SceInt32 RequestList(const char *npCommId, SceInt32 offset, SceInt32 limit)
+	virtual SceInt32 RequestSend(const IGcdSendParam *param, bool forward)
 	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new ListHttpReq(m_nextReqId++, npCommId, offset, limit));
-	}
-
-	virtual SceInt32 RequestSend(const IGcdSendParam *param, bool withToken)
-	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new SendHttpReq(m_nextReqId++, param, withToken));
+		if (param == NULL ||
+		    !IsValidDataSource(param->GetDataSource()) ||
+		    !IsValidDataSource(param->GetThumbnailSource())) {
+			return kErrInvalidArg;
+		}
+		if (GetDataSourceSize(param->GetDataSource()) > 0x100000u ||
+		    GetDataSourceSize(param->GetThumbnailSource()) > 0x28000u) {
+			return kErrTooLarge;
+		}
+		IntrusivePtr<GcdRequestBase> req(
+			new SendRequest(m_onlineId, param, forward));
+		return EnqueueRequest(req, 1);
 	}
 
 	virtual SceInt32 RequestDetail(const char *itemId, SceUInt32 fieldsMask)
 	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new DetailHttpReq(m_nextReqId++, itemId, fieldsMask));
+		if (itemId == NULL || sce_paf_strlen(itemId) == 0)
+			return kErrInvalidArg;
+		IntrusivePtr<GcdRequestBase> req(
+			new DetailRequest(m_onlineId.c_str(), itemId, fieldsMask));
+		return EnqueueRequest(req, 0);
 	}
 
-	virtual SceInt32 RequestUpdateFlag(const char *itemId, SceUInt32 flagsMask)
+	virtual SceInt32 RequestGameData(const char *itemId, const DataSource *dest)
 	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new UpdateFlagHttpReq(m_nextReqId++, itemId, flagsMask));
+		if (itemId == NULL || sce_paf_strlen(itemId) == 0)
+			return kErrInvalidArg;
+		paf::string path = FormatString(
+			"/v1/users/%s/gameCustomData/items/%s/gameData",
+			m_onlineId.c_str(), itemId);
+		IntrusivePtr<GcdRequestBase> req(
+			new BinaryDownloadRequest(path.c_str(), GCD_REQ_GAME_DATA, dest));
+		return EnqueueRequest(req, 0);
+	}
+
+	virtual SceInt32 RequestThumbnail(const char *itemId, const DataSource *dest)
+	{
+		if (itemId == NULL || sce_paf_strlen(itemId) == 0)
+			return kErrInvalidArg;
+		paf::string path = FormatString(
+			"/v1/users/%s/gameCustomData/items/%s/thumbnailImage",
+			m_onlineId.c_str(), itemId);
+		IntrusivePtr<GcdRequestBase> req(
+			new BinaryDownloadRequest(path.c_str(), GCD_REQ_THUMBNAIL, dest));
+		return EnqueueRequest(req, 0);
+	}
+
+	virtual SceInt32 RequestIndexIcon(const char *itemId, const DataSource *dest)
+	{
+		if (itemId == NULL || sce_paf_strlen(itemId) == 0)
+			return kErrInvalidArg;
+		paf::string path = FormatString(
+			"/v1/users/%s/gameCustomData/items/%s/indexIcon",
+			m_onlineId.c_str(), itemId);
+		IntrusivePtr<GcdRequestBase> req(
+			new BinaryDownloadRequest(path.c_str(), GCD_REQ_INDEX_ICON, dest));
+		return EnqueueRequest(req, 0);
+	}
+
+	virtual SceInt32 RequestUpdateFlag(const char *itemId, SceInt32 flagKind)
+	{
+		if (itemId == NULL || sce_paf_strlen(itemId) == 0)
+			return kErrInvalidArg;
+		IntrusivePtr<GcdRequestBase> req(
+			new UpdateFlagRequest(m_onlineId.c_str(), itemId, flagKind));
+		return EnqueueRequest(req, 0);
 	}
 
 	virtual SceInt32 RequestDelete(const char *itemId)
 	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new DeleteHttpReq(m_nextReqId++, itemId));
+		if (itemId == NULL || sce_paf_strlen(itemId) == 0)
+			return kErrInvalidArg;
+		IntrusivePtr<GcdRequestBase> req(
+			new DeleteRequest(m_onlineId.c_str(), itemId));
+		return EnqueueRequest(req, 0);
 	}
 
-	virtual SceInt32 RequestIndexIcon(const char *itemId)
+	__attribute__((noinline)) SceInt32 CreateRequestViaOps(int libCtxId, const char *apiGroup, const char *path,
+				     SceNpWebApiHttpMethod method,
+				     const SceNpWebApiContentParameter *content,
+				     const void *extraData, SceInt64 *outReqId)
 	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new BinaryPartHttpReq(
-			m_nextReqId++, GCD_REQ_INDEX_ICON, itemId,
-			"/v1/users/%s/gameCustomData/items/%s/indexIcon"));
+		if (m_ops.createRequest == NULL)
+			return kErrInvalidArg;
+		return m_ops.createRequest(libCtxId, apiGroup, path, method,
+					   content, extraData, outReqId);
 	}
 
-	virtual SceInt32 RequestThumbnail(const char *itemId)
+	__attribute__((noinline)) void InvokeCallback(const GcdCallbackEvent &ev)
 	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new BinaryPartHttpReq(
-			m_nextReqId++, GCD_REQ_THUMBNAIL, itemId,
-			"/v1/users/%s/gameCustomData/items/%s/thumbnailImage"));
-	}
-
-	virtual SceInt32 RequestGameData(const char *itemId)
-	{
-		if (!m_inited)
-			return kErrNotInit;
-		return EnqueueReq(new BinaryPartHttpReq(
-			m_nextReqId++, GCD_REQ_GAME_DATA, itemId,
-			"/v1/users/%s/gameCustomData/items/%s/gameData"));
-	}
-
-	static void OnPushEventCallback(SceInt32 userCtxId, SceInt32 cbId,
-					const char *npServiceName, SceInt32 serviceLabel,
-					const void *to, const char *dataType,
-					const void *data, SceSize dataLen, void *userArg)
-	{
-		(void)userCtxId; (void)cbId; (void)npServiceName; (void)serviceLabel;
-		(void)to; (void)data; (void)dataLen;
-		SceGcdCoreImpl *self = static_cast<SceGcdCoreImpl *>(userArg);
-		if (self == NULL || dataType == NULL)
-			return;
-		static const char kServiceType[] = "np:service:gameCustomData";
-		SceSize len = sce_paf_strlen(kServiceType);
-		if (sce_paf_strncmp(dataType, kServiceType, len) == 0 && self->m_cb != NULL) {
-			GcdCallbackEvent ev;
-			sce_paf_memset(&ev, 0, sizeof(ev));
-			ev.kind = GCD_REQ_PUSH;
-			ev.result = SCE_OK;
-			self->m_cb(&ev, self->m_userData);
-		}
-	}
-
-	virtual SceInt32 GetSendProgress(SceSize *outSent, SceSize *outTotal)
-	{
-		if (!m_inited)
-			return kErrNotInit;
-		ScopedLock lk(&m_sendSizeLock);
-		if (outSent != NULL)
-			*outSent = m_sentBytes;
-		if (outTotal != NULL)
-			*outTotal = m_totalBytes;
-		return SCE_OK;
+		m_callback(&ev, m_userData);
 	}
 
 	virtual void EntryFunction()
 	{
-		char pushServiceType[65];
-		sce_paf_memset(pushServiceType, 0, sizeof(pushServiceType));
-		sce_paf_memcpy(pushServiceType, "np:service:gameCustomData", 26);
+		char serviceType[65];
+		sce_paf_memset(serviceType, 0, sizeof(serviceType));
+		sce_paf_memcpy(serviceType, "np:service:gameCustomData", 26);
 
-		SceInt32 handleId = kErrNotInit;
-		SceInt32 filterId = kErrNotInit;
-		SceInt32 cbId = kErrNotInit;
+		SceInt32 handleId = kErrInvalidArg;
+		SceInt32 filterId = kErrInvalidArg;
+		SceInt32 cbId = kErrInvalidArg;
 		bool pushActive = false;
 
 		if (m_ops.createHandle != NULL) {
 			handleId = m_ops.createHandle(m_libCtxId);
 			if (handleId >= 0 && m_ops.createPushFilter != NULL) {
 				filterId = m_ops.createPushFilter(
-					m_libCtxId, handleId, "gameCustomData",
-					0, pushServiceType, 1);
+					m_libCtxId, handleId, "gameCustomData", 0, serviceType, 1);
 				if (filterId >= 0 && m_ops.registerPushCb != NULL) {
 					cbId = m_ops.registerPushCb(
 						m_libCtxId, filterId,
-						reinterpret_cast<void *>(&OnPushEventCallback),
-						this);
+						reinterpret_cast<void *>(StaticPushCallback), this);
 					pushActive = (cbId >= 0);
 				}
 			}
 		}
 
-		while (m_running && !IsCanceled()) {
-			SceUInt32 timeoutUs = 16000u;
-			if (m_queueSema.Lock(pushActive ? &timeoutUs : NULL) != 0) {
+		for (;;) {
+			for (;;) {
+				SceUInt32 timeout = 16000;
+				SceUInt32 *timeoutPtr = pushActive ? &timeout : NULL;
+				if (m_sema.Lock(timeoutPtr) == 0)
+					break;
 				sceNpWebApiCheckCallback();
-				continue;
 			}
-			sceNpWebApiCheckCallback();
-
-			if (!m_running || IsCanceled())
+			if (IsCanceled())
 				break;
 
-			IntrusivePtr<GcdHttpReq> req;
+			IntrusivePtr<GcdRequestBase> req;
 			{
-				ScopedLock lk(&m_queueLock);
-				if (m_queue.size() > 0) {
+				ScopedLock lock(&m_mutex);
+				if (m_queue.size() != 0)
 					req = m_queue.front();
-					m_queue.pop_front();
-					m_current = req;
-				}
 			}
-
 			if (req.Get() != NULL) {
-				req->Execute(m_libCtxId, m_ops, m_cb, m_userData,
-					     &m_sendSizeLock, &m_sentBytes, &m_totalBytes);
-				ScopedLock lk(&m_queueLock);
-				m_current.Reset(NULL);
+				ExecuteRequest(req.Get());
+				ScopedLock lock(&m_mutex);
+				if (m_queue.size() != 0)
+					m_queue.pop_front();
 			}
 		}
 
@@ -1547,140 +2224,413 @@ public:
 	}
 
 private:
-	bool m_inited;
-	bool m_running;
+	__attribute__((noinline)) SceInt32 EnqueueRequest(IntrusivePtr<GcdRequestBase> &req, SceUInt32 flagMask)
+	{
+		if (req.Get() == NULL)
+			return kErrOutOfMemory;
+		req->SetFlags(req->GetFlags() | flagMask);
+		SceInt32 ret = req->Prepare();
+		if (ret < 0)
+			return ret;
+		ret = req->CreateWebRequest(m_libCtxId, this);
+		if (ret < 0)
+			return ret;
+		ScopedLock lock(&m_mutex);
+		m_queue.push_back(req);
+		m_sema.Unlock();
+		return req->GetReqId();
+	}
+
+	__attribute__((noinline)) SceInt32 ExecuteRequest(GcdRequestBase *req)
+	{
+		SceInt32 err = req->SendBody();
+		if (err < 0) {
+			GcdCallbackEvent ev;
+			req->InitEvent(ev);
+			ev.result = err;
+			InvokeCallback(ev);
+			return err;
+		}
+
+		int status = 0;
+		err = req->GetHttpStatus(&status);
+		if (err < 0) {
+			GcdCallbackEvent ev;
+			req->InitEvent(ev);
+			ev.result = err;
+			InvokeCallback(ev);
+			return err;
+		}
+
+		if (status == 204) {
+			GcdCallbackEvent ev;
+			req->InitEvent(ev);
+			InvokeCallback(ev);
+			return 0;
+		}
+
+		if (status == 200) {
+			if ((req->GetFlags() & 2u) != 0) {
+				GcdCallbackEvent ev;
+				req->InitEvent(ev);
+				paf::common::SharedPtr<paf::File> streamFile = req->CreateStreamFile();
+				ev.argB = &streamFile;
+				ev.argA = NULL;
+
+				paf::string contentType;
+				if (req->GetContentTypeHeader(contentType) == 0) {
+					if (sce_paf_strcmp(contentType.c_str(), "image/jpeg") == 0)
+						ev.argA = reinterpret_cast<void *>(static_cast<uintptr_t>(1));
+					else if (sce_paf_strcmp(contentType.c_str(), "image/png") == 0)
+						ev.argA = reinterpret_cast<void *>(static_cast<uintptr_t>(2));
+					else if (sce_paf_strcmp(contentType.c_str(), "application/json") == 0)
+						ev.argA = reinterpret_cast<void *>(static_cast<uintptr_t>(3));
+				}
+				InvokeCallback(ev);
+				return 0;
+			}
+			err = req->ReceiveBody();
+			return (err >= 0) ? 0 : err;
+		}
+
+		GcdCallbackEvent ev;
+		req->InitEvent(ev);
+		char errBody[4096];
+		sce_paf_memset(errBody, 0, sizeof(errBody));
+		SceInt32 n = req->Read(errBody, sizeof(errBody));
+		SceInt32 apiErr = sceNpWebApiGetErrorCode(
+			status, errBody, n > 0 ? static_cast<SceSize>(n) : 0);
+		ev.result = apiErr;
+		InvokeCallback(ev);
+		return apiErr;
+	}
+
+	static void StaticPushCallback(SceInt32 userCtxId, SceInt32 cbId,
+				       const char *service, const PushUserInfo *fromUser,
+				       const PushUserInfo *toUser, const char *dataType,
+				       const char *data, SceSize dataLen, void *userArg)
+	{
+		(void)userCtxId;
+		(void)cbId;
+		(void)service;
+		(void)data;
+		(void)dataLen;
+		SceGcdCoreImpl *self = static_cast<SceGcdCoreImpl *>(userArg);
+		if (self == NULL)
+			return;
+		GcdCallbackEvent ev;
+		sce_paf_memset(&ev, 0, sizeof(ev));
+		if (sce_paf_strncmp(dataType, "np:service:gameCustomData",
+				    sce_paf_strlen("np:service:gameCustomData")) == 0) {
+			ev.kind = GCD_REQ_PUSH;
+			GcdPushEvent pushEv(dataType, fromUser, toUser);
+			ev.argA = &pushEv;
+			self->InvokeCallback(ev);
+		}
+	}
+
 	SceInt32 m_libCtxId;
-	GcdWebApiOps m_ops;
-	GcdCoreCallback m_cb;
+	GcdCoreCallback m_callback;
 	void *m_userData;
-	LwMutex m_queueLock;
-	LwMutex m_sendSizeLock;
-	Sema m_queueSema;
-	paf::list<IntrusivePtr<GcdHttpReq> > m_queue;
-	IntrusivePtr<GcdHttpReq> m_current;
-	SceInt32 m_nextReqId;
-	SceSize m_sentBytes;
-	SceSize m_totalBytes;
+	paf::string m_onlineId;
+	paf::list<IntrusivePtr<GcdRequestBase> > m_queue;
+	Sema m_sema;
+	LwMutex m_mutex;
+	GcdWebApiOps m_ops;
 };
 
-} /* namespace */
-
-/* --- Public gcd_core implementations --- */
-
-void *CoreAlloc(SceSize size)
+SceInt32 GcdRequestBase::Write(const void *buf, SceSize size)
 {
-	return sce_paf_malloc(size);
+	SceInt32 ret = sceNpWebApiSendRequest(m_webReqId, buf, size);
+	if (ret >= 0 && (m_flags & 1u) != 0) {
+		ScopedLock lock(&m_sendSizeLock);
+		GcdCallbackEvent ev;
+		InitEvent(ev);
+		m_sentBytes += size;
+		ev.result = kErrStreamItem;
+		SceSize totalLen = GetContentLength();
+		SceUInt32 pct = 2u;
+		if (totalLen != 0) {
+			float ratio = static_cast<float>(m_sentBytes) / static_cast<float>(totalLen);
+			pct = static_cast<SceUInt32>(ratio * 97.0f) + 2u;
+		}
+		ev.argA = reinterpret_cast<void *>(static_cast<uintptr_t>(pct));
+		DispatchEvent(ev);
+	}
+	return ret;
 }
 
-void CoreFree(void *ptr)
+__attribute__((noinline)) SceInt32 GcdRequestBase::CreateWebRequest(SceInt32 libCtxId, SceGcdCoreImpl *core)
 {
-	sce_paf_free(ptr);
+	m_core = core;
+	SceInt64 reqId = 0;
+	SceNpWebApiContentParameter contentParam;
+	sce_paf_memset(&contentParam, 0, sizeof(contentParam));
+	contentParam.contentLength = GetContentLength();
+	contentParam.pContentType = GetContentType();
+
+	SceInt32 ret = m_core->CreateRequestViaOps(
+		libCtxId, "gameCustomData", GetPath(), GetMethod(),
+		&contentParam, NULL, &reqId);
+	if (ret >= 0) {
+		m_webReqId = reqId;
+		return 0;
+	}
+	return ret;
+}
+
+__attribute__((noinline)) void GcdRequestBase::DispatchEvent(const GcdCallbackEvent &ev)
+{
+	m_core->InvokeCallback(ev);
+}
+
+} /* anonymous namespace */
+
+/* --- Public helpers --- */
+
+__attribute__((noinline)) void *CoreAlloc(SceSize size)
+{
+	return s_coreMalloc(size);
+}
+
+__attribute__((noinline)) void CoreFree(void *ptr)
+{
+	s_coreFree(ptr);
+}
+
+paf::string FormatString(const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+	va_end(ap);
+	if (needed < 0)
+		return paf::string("");
+
+	char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
+	if (buf == NULL)
+		return paf::string("");
+
+	va_start(ap, fmt);
+	sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
+	va_end(ap);
+
+	paf::string out(buf);
+	sce_paf_free(buf);
+	return out;
+}
+
+SceInt32 FormatStringV(paf::string &out, const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+	va_end(ap);
+	if (needed < 0)
+		return needed;
+
+	char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
+	if (buf == NULL)
+		return kErrOutOfMemory;
+
+	va_start(ap, fmt);
+	sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
+	va_end(ap);
+
+	out.assign(buf, sce_paf_strlen(buf));
+	sce_paf_free(buf);
+	return needed;
+}
+
+SceInt32 FormatWStringV(paf::wstring &out, const wchar_t *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	int needed = sce_paf_vswprintf(NULL, 0, fmt, ap);
+	va_end(ap);
+	if (needed < 0)
+		return needed;
+
+	wchar_t *buf = static_cast<wchar_t *>(
+		sce_paf_malloc((static_cast<SceSize>(needed) + 1) * sizeof(wchar_t)));
+	if (buf == NULL)
+		return kErrOutOfMemory;
+
+	va_start(ap, fmt);
+	sce_paf_vswprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
+	va_end(ap);
+
+	out.assign(buf, sce_paf_wcslen(buf));
+	sce_paf_free(buf);
+	return needed;
+}
+
+__attribute__((noinline)) bool GetFileSizePath(const paf::string &path, SceSize *outSize)
+{
+	bool ok = true;
+	SceIoStat *st = static_cast<SceIoStat *>(CoreAlloc(sizeof(SceIoStat)));
+	if (st != NULL) {
+		if (sceIoGetstat(path.c_str(), st) != 0) {
+			ok = false;
+		} else if (outSize != NULL) {
+			*outSize = static_cast<SceSize>(st->st_size);
+		}
+		CoreFree(st);
+	}
+	return ok;
 }
 
 bool CheckMessagesDbCorrupt()
 {
 	char mountPoint[16];
 	sce_paf_memset(mountPoint, 0, sizeof(mountPoint));
-	if (sceAppMgrAppDataMount(102, mountPoint) < 0)
+	SceInt32 ret = sceAppMgrAppDataMount(102, mountPoint);
+	if (ret < 0 && ret != (SceInt32)0x80800003u)
 		return false;
 
-	paf::string corruptPath;
-	FormatStringV(corruptPath, "%s%s", mountPoint, "/messages.db-corrupt");
+	paf::string path(mountPoint);
+	path += "/messages.db-corrupt";
 
-	SceIoStat st;
-	sce_paf_memset(&st, 0, sizeof(st));
-	return sceIoGetstat(corruptPath.c_str(), &st) >= 0;
+	bool exists = true;
+	SceIoStat *st = static_cast<SceIoStat *>(CoreAlloc(sizeof(SceIoStat)));
+	if (st != NULL) {
+		exists = (sceIoGetstat(path.c_str(), st) == 0);
+		CoreFree(st);
+	}
+	return exists;
 }
 
-SceInt32 FormatStringV(paf::string &out, const char *fmt, ...)
+paf::string Utf16ToUtf8(const paf::wstring &src)
 {
-	out.clear();
-	if (fmt == NULL)
-		return kErrInvalidArg;
-
-	va_list ap;
-	va_start(ap, fmt);
-	int len = sce_paf_vsnprintf(NULL, 0, fmt, ap);
-	va_end(ap);
-	if (len < 0)
-		return -1;
-
-	paf::vector<char> buf(static_cast<SceSize>(len) + 1);
-	va_start(ap, fmt);
-	sce_paf_vsnprintf(&buf[0], buf.size(), fmt, ap);
-	va_end(ap);
-
-	out.assign(&buf[0], static_cast<SceSize>(len));
-	return len;
+	paf::string out;
+	paf::common::Utf16ToUtf8(src, &out);
+	return out;
 }
 
-SceInt32 GetFileSizePath(const char *path, SceOff *outSize)
+paf::wstring Utf8ToUtf16(const paf::string &src)
 {
-	if (path == NULL || outSize == NULL)
-		return kErrInvalidArg;
-	SceIoStat st;
-	sce_paf_memset(&st, 0, sizeof(st));
-	SceInt32 ret = sceIoGetstat(path, &st);
-	if (ret >= 0)
-		*outSize = st.st_size;
-	return ret;
+	paf::wstring out;
+	paf::common::Utf8ToUtf16(src, &out, 0);
+	return out;
 }
 
-SceInt32 ConvertUtf8ToUtf16(const char *src, SceSize srcLen, paf::wstring &out)
-{
-	out.clear();
-	if (src == NULL || srcLen == 0)
-		return SCE_OK;
-	paf::string tmp(src, srcLen);
-	paf::common::Utf8ToUtf16(tmp, &out, 0);
-	return SCE_OK;
-}
-
-SceInt32 ConvertUtf16ToUtf8(const wchar_t *src, SceSize srcLen, paf::string &out)
-{
-	out.clear();
-	if (src == NULL || srcLen == 0)
-		return SCE_OK;
-	paf::wstring tmp(src, srcLen);
-	paf::common::Utf16ToUtf8(tmp, &out);
-	return SCE_OK;
-}
-
-SceInt64 GetCurrentTickUs()
+__attribute__((noinline)) SceUInt64 GetCurrentTickUs()
 {
 	SceRtcTick tick;
-	tick.tick = 0;
-	if (sceRtcGetCurrentNetworkTick(&tick) < 0)
-		sceRtcGetCurrentTick(&tick);
-	return static_cast<SceInt64>(tick.tick);
+	if (sceRtcGetCurrentNetworkTick(&tick) == 0)
+		return tick.tick;
+	if (sceRtcGetCurrentTick(&tick) == 0)
+		return tick.tick;
+	return 0;
 }
 
-/* --- LwMutex --- */
+const char *GetNpLanguageString(SceInt32 langId)
+{
+	switch (langId) {
+	case 0:  return "ja";
+	case 1:  return "en";
+	case 2:  return "fr";
+	case 3:  return "es";
+	case 4:  return "de";
+	case 5:  return "it";
+	case 6:  return "nl";
+	case 7:  return "pt";
+	case 8:  return "ru";
+	case 9:  return "ko";
+	case 10: return "zh-TW";
+	case 11: return "zh-CN";
+	case 12: return "fi";
+	case 13: return "sv";
+	case 14: return "da";
+	case 15: return "no";
+	case 16: return "pl";
+	case 17: return "pt-BR";
+	case 18: return "en-GB";
+	case 19: return "tr";
+	default: return "en";
+	}
+}
+
+__attribute__((noinline)) const char *GetNpSystemLanguage()
+{
+	SceInt32 lang = 1;
+	if (sceRegMgrSystemParamGetInt(226562, &lang) != 0)
+		return "en";
+	return GetNpLanguageString(lang);
+}
+
+__attribute__((noinline)) void GenerateMultipartBoundary(paf::string &outBoundary)
+{
+	sce_paf_srand(static_cast<unsigned int>(sceKernelGetProcessTimeLow()));
+	char buf[32];
+	for (int i = 0; i < 31; ++i)
+		buf[i] = kBoundaryAlphabet[static_cast<unsigned int>(sce_paf_rand()) % 67u];
+	buf[31] = '\0';
+	outBoundary.assign(buf, 31);
+}
+
+void UnescapeJsonRange(const char *begin, const char *end, paf::string &out)
+{
+	SceSize allocLen = static_cast<SceSize>(end - begin) + 1;
+	char *buf = static_cast<char *>(sce_paf_malloc(allocLen));
+	if (buf == NULL)
+		return;
+	sce_paf_memset(buf, 0, allocLen);
+
+	const char *p = begin;
+	char *dst = buf;
+	while (p < end) {
+		char ch = *p++;
+		if (ch == '\\' && p < end) {
+			char esc = *p++;
+			switch (esc) {
+			case '"':  *dst++ = '"'; break;
+			case '/':  *dst++ = '/'; break;
+			case '\\': *dst++ = '\\'; break;
+			case 'b':  *dst++ = '\b'; break;
+			case 'f':  *dst++ = '\f'; break;
+			case 'n':  *dst++ = '\n'; break;
+			case 'r':  *dst++ = '\r'; break;
+			case 't':  *dst++ = '\t'; break;
+			default:   break;
+			}
+		} else {
+			*dst++ = ch;
+		}
+	}
+
+	out.assign(buf, sce_paf_strlen(buf));
+	sce_paf_free(buf);
+}
+
+/* --- Sync primitives (0x810303e2..0x81030738) --- */
 
 LwMutex::LwMutex()
 	: m_created(false)
 {
-	sce_paf_memset(&m_work, 0, sizeof(m_work));
 }
 
-LwMutex::~LwMutex()
-{
-	Destroy();
-}
-
-SceInt32 LwMutex::Create(const char *name)
-{
-	SceInt32 ret = sceKernelCreateLwMutex(&m_work, name, 2u, 0, NULL);
-	m_created = (ret == SCE_OK);
-	return MapKernelSyncError(ret);
-}
-
-void LwMutex::Destroy()
+__attribute__((noinline)) LwMutex::~LwMutex()
 {
 	if (m_created) {
 		m_created = false;
 		sceKernelDeleteLwMutex(&m_work);
 	}
+}
+
+SceInt32 LwMutex::Create(const char *name)
+{
+	SceInt32 ret = sceKernelCreateLwMutex(&m_work, name, 2u, 0, NULL);
+	m_created = (ret == 0);
+	return MapKernelSyncError(ret);
+}
+
+SceInt32 LwMutex::Destroy()
+{
+	if (!m_created)
+		return 0;
+	m_created = false;
+	return MapKernelSyncError(sceKernelDeleteLwMutex(&m_work));
 }
 
 SceInt32 LwMutex::Lock(SceUInt32 *timeout)
@@ -1704,28 +2654,28 @@ SceInt32 LwMutex::Unlock()
 	return MapKernelSyncError(sceKernelUnlockLwMutex(&m_work, 1));
 }
 
-/* --- Sema --- */
-
 Sema::Sema()
 	: m_created(false),
 	  m_semaId(-1)
 {
 }
 
-Sema::~Sema()
+__attribute__((noinline)) Sema::~Sema()
 {
-	Destroy();
+	if (m_created) {
+		m_created = false;
+		sceKernelDeleteSema(m_semaId);
+	}
 }
 
 SceInt32 Sema::Create(const char *name, SceInt32 initCount, SceInt32 maxCount)
 {
 	SceUID id = sceKernelCreateSema(name, 0, initCount, maxCount, NULL);
-	if (id >= 0) {
-		m_semaId = id;
-		m_created = true;
-		return 0;
-	}
-	return MapKernelSyncError(id);
+	if (id < 0)
+		return MapKernelSyncError(id);
+	m_semaId = id;
+	m_created = true;
+	return 0;
 }
 
 void Sema::Destroy()
@@ -1758,13 +2708,11 @@ SceInt32 Sema::Unlock()
 	return MapKernelSyncError(sceKernelSignalSema(m_semaId, 1));
 }
 
-/* --- ScopedLock --- */
-
 ScopedLock::ScopedLock(SyncBase *sync)
 	: m_sync(sync)
 {
-	if (m_sync != NULL)
-		m_sync->Lock(NULL);
+	if (m_sync != NULL && m_sync->Lock(NULL) != 0)
+		m_sync = NULL;
 }
 
 ScopedLock::~ScopedLock()
@@ -1773,87 +2721,109 @@ ScopedLock::~ScopedLock()
 		m_sync->Unlock();
 }
 
-/* --- IoFile --- */
+/* --- IoFile (0x81036ab8..0x81036c70) --- */
 
-IoFile::IoFile()
-	: m_fd(-1)
+__attribute__((noinline)) IoFile::IoFile()
+	: m_reserved(0),
+	  m_fd(-1)
 {
 }
 
 IoFile::~IoFile()
 {
-	Close();
-}
-
-SceInt32 IoFile::Open(const char *path, SceInt32 mode)
-{
-	if (path == NULL)
-		return kErrInvalidArg;
-	SceInt32 flags = 0x10001;
-	SceMode perm = 0x100;
-	switch (mode) {
-	case 0:
-		flags = 0x10001;
-		perm = 0x100;
-		break;
-	case 1:
-		flags = 0x10602;
-		perm = 0x187;
-		break;
-	case 2:
-		flags = 0x10202;
-		perm = 0x187;
-		break;
-	case 3:
-		flags = 0x10603;
-		perm = 0x187;
-		break;
-	default:
-		break;
-	}
-	SceUID fd = sceIoOpen(path, flags, perm);
-	if (fd < 0)
-		return fd;
-	m_fd = fd;
-	return SCE_OK;
-}
-
-SceInt32 IoFile::Close()
-{
-	if (m_fd >= 0) {
-		SceInt32 ret = sceIoClose(m_fd);
+	if (m_fd != -1) {
+		sceIoClose(m_fd);
 		m_fd = -1;
-		return ret;
 	}
-	return SCE_OK;
 }
 
-SceInt32 IoFile::Read(void *buf, SceSize size)
+__attribute__((noinline)) SceInt32 IoFile::Open(const char *path, SceInt32 mode)
 {
-	if (m_fd < 0)
-		return kErrIoFailed;
+	if (mode == 0)
+		m_fd = sceIoOpen(path, 65537, 256);
+	else if (mode == 1)
+		m_fd = sceIoOpen(path, 67074, 391);
+	else if (mode == 2)
+		m_fd = sceIoOpen(path, 66050, 391);
+	else if (mode == 3)
+		m_fd = sceIoOpen(path, 67075, 391);
+
+	if (m_fd >= 0)
+		return 1;
+	m_fd = -1;
+	return 0;
+}
+
+SceSSize IoFile::Read(void *buf, SceSize size)
+{
+	if (m_fd == -1)
+		return -3;
 	return sceIoRead(m_fd, buf, size);
 }
 
-SceInt32 IoFile::Write(const void *buf, SceSize size)
+SceSSize IoFile::Write(const void *buf, SceSize size)
 {
-	if (m_fd < 0)
-		return kErrIoFailed;
+	if (m_fd == -1)
+		return -3;
 	return sceIoWrite(m_fd, buf, size);
 }
 
-/* --- Data model constructors/destructors --- */
+SceOff IoFile::Seek(SceInt32 offset, SceInt32 whence)
+{
+	if (m_fd == -1)
+		return -3;
+	if (whence == 0)
+		return sceIoLseek(m_fd, offset, SCE_SEEK_SET);
+	if (whence == 1)
+		return sceIoLseek(m_fd, offset, SCE_SEEK_CUR);
+	if (whence == 2)
+		return sceIoLseek(m_fd, offset, SCE_SEEK_END);
+	return -1;
+}
 
-GcdGameDataDetail::GcdGameDataDetail()
-	: m_hasThumbnail(false),
-	  m_hasData(false),
-	  m_expired(false),
-	  m_expiredDateTick(0)
+SceOff IoFile::Tell()
+{
+	if (m_fd == -1)
+		return -3;
+	return sceIoLseek(m_fd, 0, SCE_SEEK_CUR);
+}
+
+/* --- Data models --- */
+
+__attribute__((noinline)) GcdGameDataDetail::GcdGameDataDetail()
+	: m_expiredDateTick(0),
+	  m_platformMask(0)
 {
 }
 
 GcdGameDataDetail::~GcdGameDataDetail()
 {
+}
+
+__attribute__((noinline)) void GcdGameDataDetail::SetDataNameUtf8(const char *str)
+{
+	paf::string s(str != NULL ? str : "");
+	m_dataName = Utf8ToUtf16(s);
+}
+
+__attribute__((noinline)) void GcdGameDataDetail::SetDataDescriptionUtf8(const char *str)
+{
+	paf::string s(str != NULL ? str : "");
+	m_dataDescription = Utf8ToUtf16(s);
+}
+
+__attribute__((noinline)) void GcdGameDataDetail::SetExpiredDateIso(const char *str, SceSize len)
+{
+	paf::string iso;
+	iso.assign(str, len);
+	m_expiredDateTick = ParseIsoDateToTick(iso);
+}
+
+__attribute__((noinline)) void GcdGameDataDetail::AddAvailablePlatform(const char *str, SceSize len)
+{
+	SceInt32 plat = ParsePlatformName(str, len);
+	m_availablePlatforms.push_back(plat);
+	m_platformMask |= static_cast<SceUInt32>(plat);
 }
 
 GcdNpTitleDetail::GcdNpTitleDetail()
@@ -1864,7 +2834,33 @@ GcdNpTitleDetail::~GcdNpTitleDetail()
 {
 }
 
-GcdAttachmentDetail::GcdAttachmentDetail()
+__attribute__((noinline)) void GcdNpTitleDetail::SetNpTitleId(const char *str, SceSize len)
+{
+	m_npTitleId.assign(str, len);
+}
+
+__attribute__((noinline)) void GcdNpTitleDetail::SetNpTitleName(const char *str, SceSize len)
+{
+	m_npTitleName.assign(str, len);
+}
+
+__attribute__((noinline)) void GcdNpTitleDetail::SetNpTitleIconUrl(const char *str, SceSize len)
+{
+	m_npTitleIconUrl.assign(str, len);
+}
+
+__attribute__((noinline)) void GcdNpTitleDetail::SetNpCommunicationId(const char *str, SceSize len)
+{
+	m_npCommunicationId.assign(str, len);
+}
+
+__attribute__((noinline)) void GcdNpTitleDetail::SetContentId(const char *str, SceSize len)
+{
+	m_contentId.assign(str, len);
+}
+
+__attribute__((noinline)) GcdAttachmentDetail::GcdAttachmentDetail()
+	: m_type(ATTACH_TYPE_NONE)
 {
 }
 
@@ -1872,11 +2868,28 @@ GcdAttachmentDetail::~GcdAttachmentDetail()
 {
 }
 
+__attribute__((noinline)) void GcdAttachmentDetail::SetTypeString(const char *str, SceSize len)
+{
+	if (sce_paf_strncmp(str, "gameData", len) == 0)
+		m_type = ATTACH_TYPE_GAME_DATA;
+	else if (sce_paf_strncmp(str, "url", len) == 0)
+		m_type = ATTACH_TYPE_URL;
+}
+
+__attribute__((noinline)) void GcdAttachmentDetail::SetUrl(const char *str, SceSize len)
+{
+	m_url.assign(str, len);
+}
+
 GcdItem::GcdItem()
 	: m_transferredFromPs3(false),
 	  m_seenFlag(false),
 	  m_dataUsedFlag(false),
-	  m_receivedDateTick(0)
+	  m_receivedDateTick(0),
+	  m_hasGameDataBinary(false),
+	  m_hasThumbnail(false),
+	  m_hasIndexIcon(false),
+	  m_postType(0)
 {
 }
 
@@ -1884,126 +2897,104 @@ GcdItem::~GcdItem()
 {
 }
 
-/* --- Core factory & helpers --- */
+__attribute__((noinline)) void GcdItem::SetItemId(const char *str, SceSize len)
+{
+	m_itemId.assign(str, len);
+}
+
+__attribute__((noinline)) void GcdItem::SetFromOnlineId(const char *str, SceSize len)
+{
+	m_fromOnlineId.assign(str, len);
+}
+
+void GcdItem::AddToOnlineId(const char *str, SceSize len)
+{
+	paf::string s;
+	s.assign(str, len);
+	m_toOnlineIds.push_back(s);
+}
+
+__attribute__((noinline)) void GcdItem::SetTransferredFromPs3(const char *str, SceSize len)
+{
+	m_transferredFromPs3 = (sce_paf_strncmp(str, "true", len) == 0);
+}
+
+__attribute__((noinline)) void GcdItem::SetSeenFlag(const char *str, SceSize len)
+{
+	m_seenFlag = (sce_paf_strncmp(str, "true", len) == 0);
+}
+
+__attribute__((noinline)) void GcdItem::SetDataUsedFlag(const char *str, SceSize len)
+{
+	m_dataUsedFlag = (sce_paf_strncmp(str, "true", len) == 0);
+}
+
+__attribute__((noinline)) void GcdItem::SetListSubjectUtf8(const char *str)
+{
+	paf::string s(str != NULL ? str : "");
+	m_listSubject = Utf8ToUtf16(s);
+}
+
+__attribute__((noinline)) void GcdItem::SetMessageSubjectUtf8(const char *str)
+{
+	paf::string s(str != NULL ? str : "");
+	m_messageSubject = Utf8ToUtf16(s);
+}
+
+__attribute__((noinline)) void GcdItem::SetReceivedDateIso(const char *str, SceSize len)
+{
+	paf::string iso;
+	iso.assign(str, len);
+	m_receivedDateTick = ParseIsoDateToTick(iso);
+}
+
+__attribute__((noinline)) void GcdItem::SetSentMessageId(const char *str, SceSize len)
+{
+	m_sentMessageId.assign(str, len);
+}
+
+__attribute__((noinline)) void GcdItem::SetMessageUtf8(const char *str)
+{
+	paf::string s(str != NULL ? str : "");
+	m_message = Utf8ToUtf16(s);
+}
+
+__attribute__((noinline)) void GcdItem::SetPostTypeString(const char *str, SceSize len)
+{
+	(void)len;
+	m_postType = sce_paf_atoi(str);
+}
+
+void GcdItem::SetGameDataDetail(GcdGameDataDetail *detail)
+{
+	m_gameDataDetail = detail;
+}
+
+void GcdItem::SetNpTitleDetail(GcdNpTitleDetail *detail)
+{
+	m_npTitleDetail = detail;
+}
+
+void GcdItem::SetAttachmentDetail(GcdAttachmentDetail *detail)
+{
+	m_attachmentDetail = detail;
+}
+
+/* --- Core factory / destroy --- */
 
 SceInt32 CreateGcdCore(IGcdCore **outCore, SceInt32 threadPrio, SceSize stackSize)
 {
-	if (outCore == NULL)
-		return kErrInvalidArg;
 	*outCore = new SceGcdCoreImpl(threadPrio, stackSize);
-	return (*outCore != NULL) ? SCE_OK : kErrOutOfMemory;
+	return 0;
 }
 
-void DestroyGcdCore(IGcdCore **core)
+SceInt32 DestroyGcdCore(IGcdCore **core)
 {
 	if (core != NULL && *core != NULL) {
 		delete *core;
 		*core = NULL;
 	}
-}
-
-const char *GetNpSystemLanguage()
-{
-	SceInt32 langIdx = 1;
-	if (sceRegMgrSystemParamGetInt(226562, &langIdx) >= 0 &&
-	    langIdx >= 0 && langIdx < 20) {
-		return kNpLanguageTable[langIdx];
-	}
-	return kNpLanguageTable[1]; /* "en" */
-}
-
-void GenerateMultipartBoundary(paf::string &outBoundary)
-{
-	char buf[49];
-	sce_paf_memset(buf, 0, sizeof(buf));
-	sce_paf_srand(static_cast<unsigned int>(GetCurrentTickUs()));
-	for (SceSize i = 0; i < 48; ++i) {
-		unsigned int v = sceKernelGetProcessTimeLow() + static_cast<unsigned int>(sce_paf_rand());
-		buf[i] = kBoundaryAlphabet[v % 67u];
-	}
-	buf[48] = '\0';
-	outBoundary.assign(buf, 48);
-}
-
-void EscapeJsonString(const char *src, SceSize len, paf::string &out)
-{
-	out.clear();
-	if (src == NULL || len == 0)
-		return;
-
-	for (SceSize i = 0; i < len; ++i) {
-		unsigned char c = static_cast<unsigned char>(src[i]);
-		switch (c) {
-		case '"':  out.append("\\\""); break;
-		case '/':  out.append("\\/");  break;
-		case '\\': out.append("\\\\"); break;
-		case '\r': out.append("\\r");  break;
-		case '\n': out.append("\\n");  break;
-		case '\t': out.append("\\t");  break;
-		case '\f': out.append("\\f");  break;
-		case '\b': out.append("\\f");  break; /* matches Sony's 0x81034b92 */
-		default:
-			if (c >= 0x20u)
-				out.append(1, static_cast<char>(c));
-			break;
-		}
-	}
-}
-
-void UnescapeJsonString(const char *src, SceSize len, paf::string &out)
-{
-	out.clear();
-	if (src == NULL || len == 0)
-		return;
-
-	for (SceSize i = 0; i < len; ++i) {
-		char c = src[i];
-		if (c == '\\' && i + 1 < len) {
-			++i;
-			char esc = src[i];
-			switch (esc) {
-			case '"':  out.append(1, '"');  break;
-			case '\\': out.append(1, '\\'); break;
-			case '/':  out.append(1, '/');  break;
-			case 'b':  out.append(1, '\b'); break;
-			case 'f':  out.append(1, '\f'); break;
-			case 'n':  out.append(1, '\n'); break;
-			case 'r':  out.append(1, '\r'); break;
-			case 't':  out.append(1, '\t'); break;
-			case 'u':
-				if (i + 4 < len) {
-					unsigned int cp = 0;
-					for (int k = 1; k <= 4; ++k) {
-						char h = src[i + k];
-						cp <<= 4;
-						if (h >= '0' && h <= '9')
-							cp |= static_cast<unsigned int>(h - '0');
-						else if (h >= 'a' && h <= 'f')
-							cp |= static_cast<unsigned int>(h - 'a' + 10);
-						else if (h >= 'A' && h <= 'F')
-							cp |= static_cast<unsigned int>(h - 'A' + 10);
-					}
-					i += 4;
-					if (cp < 0x80u) {
-						out.append(1, static_cast<char>(cp));
-					} else if (cp < 0x800u) {
-						out.append(1, static_cast<char>(0xC0u | (cp >> 6)));
-						out.append(1, static_cast<char>(0x80u | (cp & 0x3Fu)));
-					} else {
-						out.append(1, static_cast<char>(0xE0u | (cp >> 12)));
-						out.append(1, static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu)));
-						out.append(1, static_cast<char>(0x80u | (cp & 0x3Fu)));
-					}
-				}
-				break;
-			default:
-				out.append(1, esc);
-				break;
-			}
-		} else {
-			out.append(1, c);
-		}
-	}
+	return 0;
 }
 
 } /* namespace gcd_core */

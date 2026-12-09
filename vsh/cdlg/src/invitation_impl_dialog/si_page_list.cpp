@@ -1,332 +1,552 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * InvitationListPage (pageId=5, res=0xA8B0C645) - received invitations list view.
+ * InvitationListPage (Page 5, 0xA8B0C645): received session invitations list view.
  */
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <common/char_encoding.h>
+#include <timer/timer.h>
+#include <widget/w_list_view.h>
+#include <widget/w_list_item.h>
+#include <widget/w_button.h>
+#include <widget/w_plane_button.h>
+#include <widget/w_plane.h>
+#include <widget/w_text.h>
 #include "si_common.h"
 
 namespace si_dlg {
 
 namespace {
 
-static const SceUInt32 kIdListView       = 0x5A6A405Cu;
-static const SceUInt32 kIdBusySpinner    = 0xC0A711E0u;
-static const SceUInt32 kIdBtnClose       = 0x6539FFC4u;
-static const SceUInt32 kIdBtnRefresh     = 0xBE483F79u;
-static const SceUInt32 kIdEmptyText      = 0x73F5917Au;
-static const SceUInt32 kIdItemTemplate   = 0x1080888Fu;
-static const SceUInt32 kIdRowButton      = 0x2CF91E93u;
-static const SceUInt32 kIdRowAvatar      = 0x5514BA2Du;
-static const SceUInt32 kIdRowSender      = 0x5915AABBu;
-static const SceUInt32 kIdRowTitle       = 0x1E0A1BCEu;
-static const SceUInt32 kIdRowDate        = 0x0F6497C9u;
-static const SceUInt32 kIdRowNewBadge    = 0x0505EB40u;
-static const SceUInt32 kStrListEmpty     = 0x1E0A1BCEu;
+static const SceUInt32 kBodyTemplateId     = 0xF5103F60u;
+static const SceUInt32 kRootPlaneId        = 0xB797BF44u;
+static const SceUInt32 kListViewId         = 0x0F6497C9u;
+static const SceUInt32 kHeaderTemplateId   = 0x51057E17u;
+static const SceUInt32 kHeaderPlaneId      = 0xF801F00Eu;
+static const SceUInt32 kHeaderPartsTmplId  = 0x37DD78B9u;
+static const SceUInt32 kBackBtnId          = 0x0505EB40u;
+static const SceUInt32 kBusyShowTextId     = 0xE9FAA7B3u;
+static const SceUInt32 kRefreshBtnId       = 0x5A25B92Bu;
+static const SceUInt32 kSpinnerPlaneId     = 0x4DF4C6B3u;
+static const SceUInt32 kUpdatedTimeTextId  = 0x5F63DDFEu;
+static const SceUInt32 kBusyHideTextId     = 0x5EB2A082u;
+static const SceUInt32 kStrListLoadError   = 0x5514BA2Du;
 
-class InvitationListPage;
+static const SceUInt32 kItemTemplateId     = 0x27AD384Au;
+static const SceUInt32 kItemRootId         = 0x63678FEEu;
+static const SceUInt32 kItemButtonId       = 0x380EB6DEu;
+static const SceUInt32 kItemSenderTextId   = 0x069D5500u;
+static const SceUInt32 kItemDateTextId     = 0x4CFD4F06u;
+static const SceUInt32 kItemAvatarPlaneId  = 0x8D8581E3u;
+static const SceUInt32 kItemBalloonPlaneId = 0x5F93325Du;
+static const SceUInt32 kItemBadgePlaneId   = 0x1E0A1BCEu;
+static const SceUInt32 kItemPs4BadgeId     = 0xC35130ECu;
+static const SceUInt32 kItemVitaBadgeId    = 0x8056142Du;
 
-class InvitationListFactory : public paf::ui::listview::ItemFactory {
-public:
-	explicit InvitationListFactory(InvitationListPage *owner) : m_owner(owner) {}
-	virtual ~InvitationListFactory() {}
+static const SceUInt32 kTexBalloonSelf     = 0x91661F69u;
+static const SceUInt32 kTexBalloonOther    = 0x580EB100u;
+static const SceUInt32 kTexBadgeActive     = 0x1080888Fu;
+static const SceUInt32 kTexBadgeDisabled   = 0x6539FFC4u;
 
-	virtual paf::ui::ListItem *Create(CreateParam &param);
-	virtual void Start(StartParam &param) { (void)param; }
-	virtual void Stop(StopParam &param) { (void)param; }
-	virtual void Dispose(DisposeParam &param) { (void)param; }
+} /* anonymous namespace */
 
-private:
-	InvitationListPage *m_owner;
-};
+InvitationListPage::InvitationListPage()
+	: m_listView(NULL),
+	  m_backBtn(NULL),
+	  m_refreshBtn(NULL),
+	  m_spinnerPlane(NULL),
+	  m_updatedTimeText(NULL)
+{
+	m_stateFlags |= 2u;
+}
 
-class InvitationListPage : public PageBase {
-public:
-	InvitationListPage()
-		: m_listView(NULL),
-		  m_spinner(NULL),
-		  m_closeBtn(NULL),
-		  m_refreshBtn(NULL),
-		  m_emptyText(NULL),
-		  m_factory(NULL),
-		  m_loading(false),
-		  m_coreReady(false),
-		  m_segmentReady(false) {}
+InvitationListPage::~InvitationListPage()
+{
+}
 
-	virtual ~InvitationListPage()
-	{
-		if (m_factory != NULL) {
-			delete m_factory;
-			m_factory = NULL;
+void InvitationListPage::OnProfileDone(IntrusivePtr<DialogEvent> ev)
+{
+	if (m_listView == NULL || ev.Get() == NULL)
+		return;
+
+	IntrusivePtr<UserItem> user(static_cast<UserItem *>(ev->m_obj.Get()));
+	if (user.Get() == NULL)
+		return;
+
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	SceUInt32 genNum = m_listView->GetGeneratedNum();
+	for (SceUInt32 i = 0; i < genNum; ++i) {
+		paf::ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+		paf::ui::ListItem *listItem = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+		if (listItem == NULL)
+			continue;
+
+		SceSize cellIdx = static_cast<SceSize>(listItem->GetCellIndex());
+		if (cellIdx >= m_items.size())
+			continue;
+
+		IntrusivePtr<SiInvitationEntry> entry = m_items[cellIdx];
+		if (entry.Get() == NULL || entry->GetSender().Get() != user.Get())
+			continue;
+
+		paf::ui::Widget *avatar =
+			listItem->FindChild(paf::IDParam(kItemAvatarPlaneId), 0);
+		paf::ui::Widget *balloon =
+			listItem->FindChild(paf::IDParam(kItemBalloonPlaneId), 0);
+		user->ApplyToWidgets(plugin, avatar, balloon, NULL, NULL);
+	}
+}
+
+void InvitationListPage::RefreshItemBadges()
+{
+	if (m_listView == NULL)
+		return;
+
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	SceUInt32 genNum = m_listView->GetGeneratedNum();
+	for (SceUInt32 i = 0; i < genNum; ++i) {
+		paf::ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+		paf::ui::ListItem *listItem = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+		if (listItem == NULL)
+			continue;
+
+		SceSize cellIdx = static_cast<SceSize>(listItem->GetCellIndex());
+		if (cellIdx >= m_items.size())
+			continue;
+
+		IntrusivePtr<SiInvitationEntry> entry = m_items[cellIdx];
+		if (entry.Get() == NULL)
+			continue;
+
+		if (entry->IsExpired() || !entry->IsVitaSupported()) {
+			paf::ui::Plane *badge =
+				SI_FIND_CHILD_CAST(listItem, kItemBadgePlaneId, paf::ui::Plane);
+			if (badge != NULL) {
+				paf::intrusive_ptr<paf::graph::Surface> tex =
+					plugin->GetTexture(paf::IDParam(kTexBadgeDisabled));
+				badge->SetTexture(tex);
+			}
 		}
 	}
+}
 
-	virtual SceInt32 GetPageId() const { return PAGE_ID_LIST; }
-	virtual paf::IDParam GetPageResourceId() const { return paf::IDParam(kPageResList); }
+void InvitationListPage::SyncListView()
+{
+	if (m_listView == NULL)
+		return;
 
-	paf::ui::ListItem *BuildRowItem(paf::ui::listview::ItemFactory::CreateParam &param)
-	{
-		paf::Plugin *plugin = GetApp()->GetPlugin();
-		if (plugin == NULL || param.m_parent == NULL)
-			return NULL;
+	bool hasStale = false;
+	paf::vector<IntrusivePtr<SiInvitationEntry> > snapshot =
+		GetApp()->GetDataMgr()->GetListSnapshot(&hasStale);
+	if (hasStale)
+		return;
 
-		SceSize idx = static_cast<SceSize>(param.m_cell);
-		if (idx >= m_snapshot.size())
-			return NULL;
+	paf::vector<IntrusivePtr<SiInvitationEntry> > merged;
+	m_listView->BlockSync();
 
-		paf::Plugin::TemplateOpenParam tp;
-		plugin->TemplateOpen(param.m_parent, paf::IDParam(kIdItemTemplate), tp);
-		paf::ui::ListItem *row = static_cast<paf::ui::ListItem *>(
-			param.m_parent->GetChild(
-				static_cast<int32_t>(param.m_parent->m_children.size()) - 1));
-		if (row == NULL)
-			return NULL;
+	SceSize oldCount = m_items.size();
+	SceSize newCount = snapshot.size();
+	SceSize newIdx = 0;
+	SceSize oldIdx = 0;
+	bool inserted = false;
 
-		char idBuf[32];
-		sce_paf_snprintf(idBuf, sizeof(idBuf), "Item%p", row);
-
-		IntrusivePtr<SiInvitationEntry> entry = m_snapshot[idx];
-		if (entry.Get() != NULL && entry->GetInvitation() != NULL) {
-			si_core::SiInvitation *inv = entry->GetInvitation();
-
-			paf::ui::Widget *senderW = row->FindChild(paf::IDParam(kIdRowSender), 0);
-			if (senderW != NULL) {
-				paf::wstring ws;
-				paf::common::Utf8ToUtf16(inv->GetFromOnlineId(), &ws, 0);
-				static_cast<paf::ui::Text *>(senderW)->SetString(ws);
-			}
-
-			paf::ui::Widget *titleW = row->FindChild(paf::IDParam(kIdRowTitle), 0);
-			if (titleW != NULL) {
-				const paf::string &subj =
-					!inv->GetSubject().empty()
-						? inv->GetSubject()
-						: inv->GetNpTitleDetail().GetNpTitleName();
-				paf::wstring ws;
-				paf::common::Utf8ToUtf16(subj, &ws, 0);
-				static_cast<paf::ui::Text *>(titleW)->SetString(ws);
-			}
-
-			paf::ui::Widget *dateW = row->FindChild(paf::IDParam(kIdRowDate), 0);
-			if (dateW != NULL && inv->GetReceivedDateTick() > 0) {
-				paf::wstring ws = FormatDateTick(inv->GetReceivedDateTick());
-				static_cast<paf::ui::Text *>(dateW)->SetString(ws);
-			}
-
-			paf::ui::Widget *badgeW = row->FindChild(paf::IDParam(kIdRowNewBadge), 0);
-			if (badgeW != NULL) {
-				if (!inv->IsSeen())
-					badgeW->Show(0xff, NULL, NULL, 0.0f);
-				else
-					badgeW->Hide(0xff, NULL, NULL, 0.0f);
-			}
-
-			paf::ui::Widget *avatarW = row->FindChild(paf::IDParam(kIdRowAvatar), 0);
-			if (avatarW != NULL && entry->GetSender().Get() != NULL)
-				entry->GetSender()->ApplyAvatarToWidget(avatarW);
-
-			paf::ui::Widget *btnW = row->FindChild(paf::IDParam(kIdRowButton), 0);
-			if (btnW != NULL) {
-				btnW->AddEventListener(0x10000008, this);
-				m_rowIndexMap[btnW] = static_cast<SceUInt32>(idx);
-			}
+	while (newIdx < newCount && oldIdx < oldCount) {
+		IntrusivePtr<SiInvitationEntry> newItem = snapshot[newIdx];
+		IntrusivePtr<SiInvitationEntry> oldItem = m_items[oldIdx];
+		if (newItem.Get() == oldItem.Get()) {
+			merged.push_back(newItem);
+			++oldIdx;
+		} else {
+			m_listView->InsertCell(1, static_cast<SceInt32>(newIdx), 1);
+			merged.push_back(newItem);
+			inserted = true;
 		}
-
-		return row;
+		++newIdx;
 	}
 
-	void RefreshListView()
-	{
-		m_rowIndexMap.clear();
-		if (GetApp()->GetDataMgr() != NULL)
-			m_snapshot = GetApp()->GetDataMgr()->GetListSnapshot();
-		else
-			m_snapshot.clear();
+	while (newIdx < newCount) {
+		IntrusivePtr<SiInvitationEntry> newItem = snapshot[newIdx];
+		m_listView->InsertCell(1, static_cast<SceInt32>(newIdx), 1);
+		merged.push_back(newItem);
+		inserted = true;
+		++newIdx;
+	}
 
-		if (m_listView != NULL)
-			m_listView->DeleteCell(0, 0, m_listView->GetCellNum(0));
+	while (oldIdx < oldCount) {
+		m_listView->DeleteCell(1, static_cast<SceInt32>(newIdx), 1);
+		++oldIdx;
+	}
 
-		if (!m_snapshot.empty()) {
-			if (m_emptyText != NULL)
-				m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
-			if (m_listView != NULL)
-				m_listView->InsertCell(0, 0, m_snapshot.size());
+	m_items = merged;
+	m_listView->UnblockSync();
 
-			paf::vector<IntrusivePtr<UserItem> > senders;
-			for (SceSize i = 0; i < m_snapshot.size(); ++i) {
-				if (m_snapshot[i].Get() != NULL && m_snapshot[i]->GetSender().Get() != NULL)
-					senders.push_back(m_snapshot[i]->GetSender());
-			}
-			if (!senders.empty() && GetApp()->GetNetworkMgr() != NULL) {
-				IntrusivePtr<UserListPayload> pl(new UserListPayload());
-				pl->m_users = senders;
-				GetApp()->GetEventMgr().PostSubEvent(
-					EV_NET_FETCH_PROFILE, 0, 0,
-					IntrusivePtr<RefObj>(pl.Get()));
-			}
-		} else if (m_emptyText != NULL) {
-			const wchar_t *s = GetApp()->GetPlugin()->GetString(paf::IDParam(kStrListEmpty));
-			if (s != NULL) {
-				paf::wstring ws(s);
-				static_cast<paf::ui::Text *>(m_emptyText)->SetString(ws);
-			}
-			m_emptyText->Show(0xff, NULL, NULL, 0.0f);
+	if (inserted && !m_items.empty()) {
+		m_listView->SetFocus(1, static_cast<SceInt32>(m_items.size()) - 1,
+				     paf::ui::ListView::FOCUS_ALIGN_TYPE_TAIL, NULL);
+	}
+
+	if (m_listView->m_show_alpha < 0.02f) {
+		paf::Timer *timer = new paf::Timer();
+		if (timer != NULL)
+			timer->InitTimer(300.0f, 0, 0, -1, NULL);
+		m_listView->Show(0xff, timer, NULL, 0.0f);
+	}
+
+	RefreshItemBadges();
+}
+
+SceInt32 InvitationListPage::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	switch (ev->m_id) {
+	case EV_TASK_INIT_DONE:
+		HandleInitOrErrorEvent(ev, m_backBtn);
+		break;
+
+	case EV_TASK_LIST_DONE:
+		StopPowerTickTimer();
+		if (ev->m_valueA != 0 || m_listView == NULL) {
+			StopBusySpinner(NULL, m_spinnerPlane, m_refreshBtn);
+		} else {
+			SyncListView();
+			FinishBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
 		}
+		return 1;
+
+	case EV_NET_FETCH_PROFILE_DONE:
+		OnProfileDone(ev);
+		break;
+
+	default:
+		break;
 	}
+	return 0;
+}
 
-	void RequestFetchList()
-	{
-		if (m_loading)
-			return;
-		m_loading = true;
-		StartBusySpinner(m_spinner, m_listView, m_emptyText);
-		GetApp()->GetTaskMgr()->Enqueue(CreateListTask(paf::string(), -1));
+void InvitationListPage::HighlightItem(paf::ui::ListItem *item, bool brighten)
+{
+	if (item == NULL)
+		return;
+
+	paf::ui::Widget *balloon = item->FindChild(paf::IDParam(kItemBalloonPlaneId), 0);
+	if (balloon == NULL)
+		return;
+
+	SceInt32 cellIdx = item->GetCellIndex();
+	if (cellIdx < 0 || static_cast<SceSize>(cellIdx) >= m_items.size())
+		return;
+
+	IntrusivePtr<SiInvitationEntry> entry = m_items[cellIdx];
+	if (entry.Get() != NULL && entry->GetSender().Get() != NULL)
+		entry->GetSender()->ApplyPanelColor(balloon, brighten);
+}
+
+void InvitationListPage::OnItemClick(paf::ui::Widget *w)
+{
+	if (w == NULL)
+		return;
+
+	paf::ui::Widget *cur = w->m_parent;
+	while (cur != NULL && !cur->IsInherit(paf::ui::ListItem::TypeName()))
+		cur = cur->m_parent;
+
+	if (cur == NULL || !cur->IsInherit(paf::ui::ListItem::TypeName()))
+		return;
+
+	SceInt32 cellIdx = static_cast<paf::ui::ListItem *>(cur)->GetCellIndex();
+	if (cellIdx < 0 || static_cast<SceSize>(cellIdx) >= m_items.size())
+		return;
+
+	IntrusivePtr<SiInvitationEntry> entry = m_items[cellIdx];
+	if (entry.Get() == NULL || entry->GetInvitation() == NULL)
+		return;
+
+	SceInt32 postType = entry->GetInvitation()->GetPostType();
+	if (postType == 0) {
+		GetApp()->GetEventMgr().PostMain(
+			EV_PAGE_ACTIVATE, PAGE_ID_INV_GET, 0,
+			IntrusivePtr<RefObj>(entry.Get()));
+	} else if (postType == 1) {
+		GetApp()->GetEventMgr().PostMain(
+			EV_PAGE_ACTIVATE, PAGE_ID_INV_DETAIL, 0,
+			IntrusivePtr<RefObj>(entry.Get()));
 	}
+}
 
-	virtual void OnActivate(SceInt32 fromPageId, const IntrusivePtr<RefObj> &param)
-	{
-		(void)fromPageId;
-		(void)param;
-		if (m_pageWidget == NULL)
-			return;
+int32_t InvitationListPage::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+{
+	(void)e;
+	if (self == NULL)
+		return 0;
 
-		m_listView = static_cast<paf::ui::ListView *>(
-			m_pageWidget->FindChild(paf::IDParam(kIdListView), 0));
-		m_spinner = m_pageWidget->FindChild(paf::IDParam(kIdBusySpinner), 0);
-		m_closeBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnClose), 0);
-		m_refreshBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnRefresh), 0);
-		m_emptyText = m_pageWidget->FindChild(paf::IDParam(kIdEmptyText), 0);
+	paf::ui::Widget *w = static_cast<paf::ui::Widget *>(self);
+	SceUInt32 hash = w->m_name.m_idhash;
 
-		if (m_closeBtn != NULL)
-			m_closeBtn->AddEventListener(0x10000008, this);
-		if (m_refreshBtn != NULL)
-			m_refreshBtn->AddEventListener(0x10000008, this);
-
-		if (m_listView != NULL) {
-			if (m_factory == NULL)
-				m_factory = new InvitationListFactory(this);
-			m_listView->SetItemFactory(m_factory);
-			if (!m_segmentReady) {
-				m_segmentReady = true;
-				m_listView->InsertSegment(0, 1);
-				m_listView->SetCellSizeDefault(0, paf::math::v4(960.0f, 112.0f, 0.0f, 0.0f));
-			}
-		}
-
-		if (m_coreReady)
-			RequestFetchList();
-		else
-			StartBusySpinner(m_spinner, m_listView, m_emptyText);
-	}
-
-	virtual void OnEvent(const IntrusivePtr<DialogEvent> &ev)
-	{
-		if (ev.Get() == NULL || !IsActive())
-			return;
-
-		switch (ev->m_id) {
-		case EV_SI_INIT_DONE: {
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0) {
-				m_loading = false;
-				HideRefreshSpinner(m_spinner, m_listView, NULL);
-				ShowErrorAndFinish(ret);
-			} else {
-				m_coreReady = true;
-				RequestFetchList();
-			}
+	if (type == paf::ui::ButtonBase::CB_BTN_DECIDE) {
+		switch (hash) {
+		case kRefreshBtnId:
+			StartBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+			if (EnqueueFetchListTask() != 0)
+				StopBusySpinner(NULL, m_spinnerPlane, m_refreshBtn);
+			else
+				StartPowerTickTimer();
 			break;
-		}
-		case EV_SI_LIST_DONE: {
-			m_loading = false;
-			HideRefreshSpinner(m_spinner, m_listView, NULL);
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0) {
-				ShowErrorAndFinish(ret);
-			} else {
-				RefreshListView();
-			}
+
+		case kItemButtonId:
+			OnItemClick(w);
 			break;
-		}
-		case EV_NET_FETCH_PROFILE_DONE:
-			RefreshListView();
+
+		case kBackBtnId:
+			FinishDialogWithError(0);
 			break;
-		case EV_ERROR_FINISH_OK:
-			GetApp()->GetEventMgr().PostMainEvent(
-				EV_APP_FINISH, SCE_COMMON_DIALOG_RESULT_ABORTED,
-				static_cast<SceInt32>(ev->m_valueA));
-			break;
+
 		default:
 			break;
 		}
 	}
 
-	virtual SceInt32 Do(SceInt32 type, paf::ui::Handler *self, paf::ui::Event *ev)
-	{
-		(void)ev;
-		if (!IsActive() || type != 0x10000008 || self == NULL)
-			return 0;
-
-		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(self);
-		SceUInt32 id = w->m_name.GetIDHash();
-
-		if (id == kIdBtnClose) {
-			GetApp()->GetEventMgr().PostMainEvent(
-				EV_APP_FINISH, SCE_COMMON_DIALOG_RESULT_USER_CANCELED, 0);
-			return 0;
+	if (hash == kItemButtonId) {
+		if (type == paf::ui::ButtonBase::CB_BTN_PRESS) {
+			paf::ui::Widget *cur = w->m_parent;
+			while (cur != NULL && !cur->IsInherit(paf::ui::ListItem::TypeName()))
+				cur = cur->m_parent;
+			HighlightItem(static_cast<paf::ui::ListItem *>(cur), true);
+		} else if (type == paf::ui::ButtonBase::CB_BTN_NORMAL ||
+			   type == paf::ui::ButtonBase::CB_BTN_PRESS_OUT) {
+			paf::ui::Widget *cur = w->m_parent;
+			while (cur != NULL && !cur->IsInherit(paf::ui::ListItem::TypeName()))
+				cur = cur->m_parent;
+			HighlightItem(static_cast<paf::ui::ListItem *>(cur), false);
 		}
-
-		if (id == kIdBtnRefresh) {
-			RequestFetchList();
-			return 0;
-		}
-
-		paf::map<paf::ui::Widget *, SceUInt32>::iterator it = m_rowIndexMap.find(w);
-		if (it != m_rowIndexMap.end() && it->second < m_snapshot.size()) {
-			IntrusivePtr<SiInvitationEntry> entry = m_snapshot[it->second];
-			if (entry.Get() != NULL && entry->GetInvitation() != NULL) {
-				const paf::string &invId = entry->GetInvitation()->GetInvitationId();
-				IntrusivePtr<StringPayload> pl(new StringPayload(invId));
-				SceInt32 targetPage = entry->GetInvitation()->GetSessionId().empty()
-							      ? PAGE_ID_GET
-							      : PAGE_ID_DETAIL;
-				GetApp()->GetEventMgr().PostMainEvent(
-					EV_PAGE_OPEN, targetPage, 0,
-					IntrusivePtr<RefObj>(pl.Get()));
-			}
-		}
-		return 0;
 	}
 
-private:
-	paf::ui::ListView *m_listView;
-	paf::ui::Widget *m_spinner;
-	paf::ui::Widget *m_closeBtn;
-	paf::ui::Widget *m_refreshBtn;
-	paf::ui::Widget *m_emptyText;
-	InvitationListFactory *m_factory;
-	paf::vector<IntrusivePtr<SiInvitationEntry> > m_snapshot;
-	paf::map<paf::ui::Widget *, SceUInt32> m_rowIndexMap;
-	bool m_loading;
-	bool m_coreReady;
-	bool m_segmentReady;
-};
-
-paf::ui::ListItem *InvitationListFactory::Create(CreateParam &param)
-{
-	if (m_owner == NULL)
-		return NULL;
-	return m_owner->BuildRowItem(param);
+	return 0;
 }
 
-} /* namespace */
-
-PageBase *CreateInvitationListPage()
+void InvitationListPage::OnClose()
 {
-	return new InvitationListPage();
+	if (m_listView != NULL)
+		m_listView->Clear();
+}
+
+paf::ui::ListItem *InvitationListPage::CreateListItem(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	paf::Plugin::TemplateOpenParam openParam;
+	plugin->TemplateOpen(param.m_parent, paf::IDParam(kItemTemplateId), openParam);
+
+	paf::ui::Widget *w = param.m_parent->FindChild(paf::IDParam(kItemRootId), 0);
+	paf::ui::ListItem *item = static_cast<paf::ui::ListItem *>(w);
+	if (item == NULL)
+		return NULL;
+
+	SceSize cellIdx = static_cast<SceSize>(param.m_cell);
+	if (cellIdx >= m_items.size())
+		return item;
+
+	IntrusivePtr<SiInvitationEntry> entry = m_items[cellIdx];
+	if (entry.Get() == NULL || entry->GetInvitation() == NULL)
+		return item;
+
+	char nameBuf[16];
+	sce_paf_memset(nameBuf, 0, sizeof(nameBuf));
+	sce_paf_snprintf(nameBuf, sizeof(nameBuf), "Item%p", static_cast<void *>(item));
+	paf::string nameStr(nameBuf);
+	item->m_name.SetID(nameStr);
+
+	si_core::SiInvitation *inv = entry->GetInvitation();
+	IntrusivePtr<UserItem> sender = entry->GetSender();
+
+	paf::ui::Widget *balloon = item->FindChild(paf::IDParam(kItemBalloonPlaneId), 0);
+
+	paf::ui::Button *btn = SI_FIND_CHILD_CAST(item, kItemButtonId, paf::ui::Button);
+	if (btn != NULL) {
+		btn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+		btn->AddEventListener(paf::ui::ButtonBase::CB_BTN_PRESS, this, true);
+		btn->AddEventListener(paf::ui::ButtonBase::CB_BTN_PRESS_OUT, this, true);
+		btn->AddEventListener(paf::ui::ButtonBase::CB_BTN_NORMAL, this, true);
+	}
+
+	paf::ui::Text *senderText = SI_FIND_CHILD_CAST(item, kItemSenderTextId, paf::ui::Text);
+	if (senderText != NULL) {
+		const char *oidStr = inv->GetFromOnlineId();
+		paf::string oid(oidStr != NULL ? oidStr : "");
+		senderText->SetString(si_core::Utf8ToUtf16(oid));
+	}
+
+	paf::ui::Text *dateText = SI_FIND_CHILD_CAST(item, kItemDateTextId, paf::ui::Text);
+	if (dateText != NULL)
+		dateText->SetString(FormatUtcDateTime(inv->GetReceivedDateTick(), L"%x %X"));
+
+	paf::ui::Plane *avatar = SI_FIND_CHILD_CAST(item, kItemAvatarPlaneId, paf::ui::Plane);
+	if (avatar != NULL) {
+		if (balloon != NULL) {
+			paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+			paf::math::v4 avatarPos = avatar->GetPos(0, NULL, zero);
+			paf::math::v4 balloonPos = balloon->GetPos(0, NULL, zero);
+
+			AttachUserAvatarBg(balloon, sender);
+
+			if (sender.Get() != NULL && (sender->m_flags & 1u) != 0) {
+				paf::math::v4 balloonSize = *balloon->GetSize(0);
+				balloonPos.set_x(0.0f);
+				avatarPos.set_x(balloonSize.extract_x() + 14.0f);
+				paf::intrusive_ptr<paf::graph::Surface> tex =
+					plugin->GetTexture(paf::IDParam(kTexBalloonSelf));
+				balloon->SetTexture(tex);
+			} else {
+				paf::math::v4 avatarSize = *avatar->GetSize(0);
+				avatarPos.set_x(0.0f);
+				balloonPos.set_x(avatarSize.extract_x() + 14.0f);
+				paf::intrusive_ptr<paf::graph::Surface> tex =
+					plugin->GetTexture(paf::IDParam(kTexBalloonOther));
+				balloon->SetTexture(tex);
+			}
+
+			avatar->SetPos(avatarPos, NULL, paf::ui::Widget::ANIM_MOVE, 0, 0.0f,
+				       NULL, NULL);
+			balloon->SetPos(balloonPos, NULL, paf::ui::Widget::ANIM_MOVE, 0, 0.0f,
+					NULL, NULL);
+		}
+		if (sender.Get() != NULL)
+			sender->ApplyToWidgets(plugin, avatar, balloon, NULL, NULL);
+	}
+
+	paf::ui::Plane *badge = SI_FIND_CHILD_CAST(item, kItemBadgePlaneId, paf::ui::Plane);
+	if (badge != NULL) {
+		SceUInt32 badgeTexId =
+			(entry->IsExpired() || !entry->IsVitaSupported()) ? kTexBadgeDisabled
+									  : kTexBadgeActive;
+		paf::intrusive_ptr<paf::graph::Surface> tex =
+			plugin->GetTexture(paf::IDParam(badgeTexId));
+		badge->SetTexture(tex);
+	}
+
+	paf::ui::Plane *ps4Badge = SI_FIND_CHILD_CAST(item, kItemPs4BadgeId, paf::ui::Plane);
+	if (ps4Badge != NULL && !entry->HasPs4Platform())
+		ps4Badge->DestroyWidget();
+
+	paf::ui::Plane *vitaBadge = SI_FIND_CHILD_CAST(item, kItemVitaBadgeId, paf::ui::Plane);
+	if (vitaBadge != NULL && !entry->HasVitaPlatform())
+		vitaBadge->DestroyWidget();
+
+	return item;
+}
+
+void InvitationListPage::DisposeListItem(paf::ui::listview::ItemFactory::DisposeParam &param)
+{
+	if (param.m_item == NULL)
+		return;
+
+	paf::ui::Button *btn =
+		SI_FIND_CHILD_CAST(param.m_item, kItemButtonId, paf::ui::Button);
+	if (btn != NULL) {
+		btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this);
+		btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_PRESS, this);
+		btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_PRESS_OUT, this);
+		btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_NORMAL, this);
+	}
+}
+
+bool InvitationListPage::InitWidgets()
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	paf::ui::Widget *scene = OpenPageDefault(GetPageResId());
+	paf::Plugin::TemplateOpenParam openParam;
+	plugin->TemplateOpen(scene, paf::IDParam(kBodyTemplateId), openParam);
+
+	m_pageWidget = SI_FIND_CHILD_CAST(scene, kRootPlaneId, paf::ui::Plane);
+	if (m_pageWidget != NULL) {
+		m_listView = SI_FIND_CHILD_CAST(m_pageWidget, kListViewId, paf::ui::ListView);
+		if (m_listView != NULL) {
+			paf::math::v4 clearColor(0.0f, 0.0f, 0.0f, 0.0f);
+			m_listView->SetColor(clearColor, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+			m_listView->SetScrollType(paf::ui::ListView::SCROLL_TYPE_VERTICAL);
+			m_listView->SetItemFactory(new ListFactory(this));
+			m_listView->ScePafWidget_40347A42(true);
+			m_listView->InsertSegment(0, 2);
+			m_listView->SetCellSizeDefault(1, paf::math::v4(0.0f, 144.0f, 0.0f, 0.0f));
+			m_listView->SetSegmentLayoutType(1, paf::ui::ListView::LAYOUT_TYPE_LIST);
+			m_listView->ScePafWidget_7E9DC5B1(0, paf::math::v2(0.0f, 20.0f));
+			m_listView->Hide(0xff, NULL, NULL, 0.0f);
+		}
+	}
+
+	plugin->TemplateOpen(m_pageWidget, paf::IDParam(kHeaderTemplateId), openParam);
+	paf::ui::Plane *hdr = SI_FIND_CHILD_CAST(m_pageWidget, kHeaderPlaneId, paf::ui::Plane);
+	if (hdr != NULL) {
+		paf::Plugin::TemplateOpenParam partsParam;
+		plugin->TemplateOpen(hdr, paf::IDParam(kHeaderPartsTmplId), partsParam);
+
+		m_backBtn = SI_FIND_CHILD_CAST(hdr, kBackBtnId, paf::ui::PlaneButton);
+		if (m_backBtn != NULL) {
+			if (!GetApp()->GetServiceClient()->IsInitialized())
+				m_backBtn->Disable(true);
+			m_backBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+		}
+
+		m_busyShowWidget = SI_FIND_CHILD_CAST(hdr, kBusyShowTextId, paf::ui::Text);
+
+		m_refreshBtn = SI_FIND_CHILD_CAST(hdr, kRefreshBtnId, paf::ui::Button);
+		if (m_refreshBtn != NULL) {
+			m_refreshBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+			m_refreshBtn->Hide(0xff, NULL, NULL, 0.0f);
+		}
+
+		m_spinnerPlane = SI_FIND_CHILD_CAST(hdr, kSpinnerPlaneId, paf::ui::Plane);
+		if (m_spinnerPlane != NULL) {
+			m_spinnerPlane->SetOrigin(2, 2, 0, NULL);
+			paf::Timer *timer = new paf::Timer();
+			if (timer != NULL)
+				timer->InitTimer(1000.0f, 0, 0, -1, NULL);
+			paf::math::v4 rot(0.0f, 0.0f, -6.2831855f, 0.0f);
+			m_spinnerPlane->SetRot(rot, 0, timer, 0x10010006, 0, 0.0f, NULL, NULL);
+		}
+
+		m_updatedTimeText = SI_FIND_CHILD_CAST(hdr, kUpdatedTimeTextId, paf::ui::Text);
+		if (m_updatedTimeText != NULL)
+			m_updatedTimeText->Hide(0xff, NULL, NULL, 0.0f);
+
+		paf::ui::Text *errText = SI_FIND_CHILD_CAST(hdr, kBusyHideTextId, paf::ui::Text);
+		m_busyHideWidget = errText;
+		if (errText != NULL) {
+			const wchar_t *str = plugin->GetString(paf::IDParam(kStrListLoadError));
+			errText->SetString(paf::wstring(str != NULL ? str : L""));
+			errText->Hide(0xff, NULL, NULL, 0.0f);
+		}
+	}
+
+	return true;
+}
+
+SceInt32 InvitationListPage::OnActivate(SceInt32 fromPageId, IntrusivePtr<RefObj> param)
+{
+	(void)fromPageId;
+	(void)param;
+
+	if (m_pageWidget != NULL) {
+		GetApp()->GetDataMgr()->FinalizeListRefresh(false);
+		SyncListView();
+		return 1;
+	}
+
+	if (!InitWidgets())
+		return 0;
+
+	StartBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+	if (EnqueueFetchListTask() != 0)
+		StopBusySpinner(NULL, m_spinnerPlane, m_refreshBtn);
+	else
+		StartPowerTickTimer();
+
+	return 1;
+}
+
+SceInt32 InvitationListPage::OnDeactivate(SceInt32 toPageId)
+{
+	(void)toPageId;
+	return 1;
 }
 
 } /* namespace si_dlg */

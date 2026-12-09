@@ -1,276 +1,261 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * MemberListPage (pageId=9, res=0x66E41E43) - session member list view (`item%p`).
+ * MemberListPage (Page 9, 0x66E41E43): displays session members with online ID,
+ * platform badge (PS4 / PS Vita), avatar, and panel color.
  */
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <common/char_encoding.h>
+#include <widget/w_plane.h>
+#include <widget/w_plane_button.h>
+#include <widget/w_text.h>
+#include <widget/w_list_item.h>
+#include <widget/w_list_view.h>
 #include "si_common.h"
 
 namespace si_dlg {
 
-namespace {
+MemberListPage::MemberListPage()
+	: m_listView(NULL)
+{
+}
 
-static const SceUInt32 kIdListView       = 0x06FA09E9u;
-static const SceUInt32 kIdBtnBack        = 0x0718B0BAu;
-static const SceUInt32 kIdBusySpinner    = 0x0F046499u;
-static const SceUInt32 kIdEmptyText      = 0x310FEAC1u;
-static const SceUInt32 kIdItemTemplate   = 0x58B39DAEu;
-static const SceUInt32 kIdRowAvatar      = 0x9A9AF90Du;
-static const SceUInt32 kIdRowOnlineId    = 0xC194A5D5u;
-static const SceUInt32 kIdRowPlatform    = 0xC35130ECu;
-static const SceUInt32 kIdRowCreatorIcon = 0xCBE73C7Au;
-static const SceUInt32 kIdRowButton      = 0xF18A9EC4u;
-static const SceUInt32 kStrNoMembers     = 0x0A7A04C4u;
+MemberListPage::~MemberListPage()
+{
+}
 
-class MemberListPage;
+void MemberListPage::SyncListView()
+{
+	if (m_listView == NULL)
+		return;
 
-class MemberListFactory : public paf::ui::listview::ItemFactory {
-public:
-	explicit MemberListFactory(MemberListPage *owner) : m_owner(owner) {}
-	virtual ~MemberListFactory() {}
+	m_listView->BlockSync();
 
-	virtual paf::ui::ListItem *Create(CreateParam &param);
-	virtual void Start(StartParam &param) { (void)param; }
-	virtual void Stop(StopParam &param) { (void)param; }
-	virtual void Dispose(DisposeParam &param) { (void)param; }
+	paf::vector<IntrusivePtr<UserItem> > nextMembers =
+		GetApp()->GetDataMgr()->GetSessionMembersSnapshot();
+	paf::vector<IntrusivePtr<UserItem> > merged;
 
-private:
-	MemberListPage *m_owner;
-};
+	SceSize oldCount = m_members.size();
+	SceSize newCount = nextMembers.size();
+	SceSize newIdx = 0;
+	SceSize oldIdx = 0;
 
-class MemberListPage : public PageBase {
-public:
-	MemberListPage()
-		: m_listView(NULL),
-		  m_backBtn(NULL),
-		  m_spinner(NULL),
-		  m_emptyText(NULL),
-		  m_factory(NULL),
-		  m_returnPageId(PAGE_ID_DETAIL),
-		  m_segmentReady(false) {}
+	while (newIdx < newCount && oldIdx < oldCount) {
+		IntrusivePtr<UserItem> newUser = nextMembers[newIdx];
+		IntrusivePtr<UserItem> oldUser = m_members[oldIdx];
 
-	virtual ~MemberListPage()
-	{
-		if (m_factory != NULL) {
-			delete m_factory;
-			m_factory = NULL;
+		if (sce_paf_strcmp(newUser->m_onlineId.c_str(), oldUser->m_onlineId.c_str()) == 0) {
+			if (oldUser->GetMemberRole() != newUser->GetMemberRole()) {
+				m_listView->DeleteCell(0, static_cast<SceInt32>(newIdx), 1);
+				m_listView->InsertCell(0, static_cast<SceInt32>(newIdx), 1);
+			}
+			merged.push_back(newUser);
+			++newIdx;
+			++oldIdx;
+		} else {
+			bool stillPresent = false;
+			for (SceSize k = 0; k < newCount; ++k) {
+				if (sce_paf_strcmp(nextMembers[k]->m_onlineId.c_str(),
+						   oldUser->m_onlineId.c_str()) == 0) {
+					stillPresent = true;
+					break;
+				}
+			}
+			if (stillPresent) {
+				merged.push_back(newUser);
+				m_listView->InsertCell(0, static_cast<SceInt32>(newIdx), 1);
+				++newIdx;
+			} else {
+				m_listView->DeleteCell(0, static_cast<SceInt32>(newIdx), 1);
+				++oldIdx;
+			}
 		}
 	}
 
-	virtual SceInt32 GetPageId() const { return PAGE_ID_MEMBER_LIST; }
-	virtual paf::IDParam GetPageResourceId() const { return paf::IDParam(kPageResMemberList); }
+	while (newIdx < newCount) {
+		merged.push_back(nextMembers[newIdx]);
+		m_listView->InsertCell(0, static_cast<SceInt32>(newIdx), 1);
+		++newIdx;
+	}
 
-	paf::ui::ListItem *BuildMemberRow(paf::ui::listview::ItemFactory::CreateParam &param)
-	{
+	while (oldIdx < oldCount) {
+		m_listView->DeleteCell(0, static_cast<SceInt32>(newIdx), 1);
+		++oldIdx;
+	}
+
+	m_members = merged;
+	m_listView->UnblockSync();
+}
+
+SceInt32 MemberListPage::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (!IsActive())
+		return 0;
+
+	if (ev->m_id == EV_NET_FETCH_PROFILE_DONE) {
+		IntrusivePtr<UserItem> targetUser(static_cast<UserItem *>(ev->m_obj.Get()));
 		paf::Plugin *plugin = GetApp()->GetPlugin();
-		if (plugin == NULL || param.m_parent == NULL)
-			return NULL;
-
-		SceSize idx = static_cast<SceSize>(param.m_cell);
-		if (idx >= m_members.size())
-			return NULL;
-
-		paf::Plugin::TemplateOpenParam tp;
-		plugin->TemplateOpen(param.m_parent, paf::IDParam(kIdItemTemplate), tp);
-		paf::ui::ListItem *row = static_cast<paf::ui::ListItem *>(
-			param.m_parent->GetChild(
-				static_cast<int32_t>(param.m_parent->m_children.size()) - 1));
-		if (row == NULL)
-			return NULL;
-
-		char idBuf[32];
-		sce_paf_snprintf(idBuf, sizeof(idBuf), "item%p", row);
-
-		const IntrusivePtr<UserItem> &user = m_members[idx];
-		if (user.Get() != NULL) {
-			paf::ui::Widget *nameW = row->FindChild(paf::IDParam(kIdRowOnlineId), 0);
-			if (nameW != NULL) {
-				paf::wstring ws;
-				paf::common::Utf8ToUtf16(user->GetOnlineId(), &ws, 0);
-				static_cast<paf::ui::Text *>(nameW)->SetString(ws);
-			}
-
-			paf::ui::Widget *avatarW = row->FindChild(paf::IDParam(kIdRowAvatar), 0);
-			if (avatarW != NULL) {
-				user->ApplyAvatarToWidget(avatarW);
-				AttachUserAvatarBg(avatarW, user);
-			}
-
-			paf::ui::Widget *platW = row->FindChild(paf::IDParam(kIdRowPlatform), 0);
-			if (platW != NULL && idx < m_platforms.size()) {
-				paf::wstring ws;
-				paf::common::Utf8ToUtf16(m_platforms[idx], &ws, 0);
-				static_cast<paf::ui::Text *>(platW)->SetString(ws);
-			}
-
-			paf::ui::Widget *creatorW =
-				row->FindChild(paf::IDParam(kIdRowCreatorIcon), 0);
-			if (creatorW != NULL) {
-				if (!m_creatorId.empty() && user->GetOnlineId() == m_creatorId)
-					creatorW->Show(0xff, NULL, NULL, 0.0f);
-				else
-					creatorW->Hide(0xff, NULL, NULL, 0.0f);
-			}
-
-			paf::ui::Widget *btnW = row->FindChild(paf::IDParam(kIdRowButton), 0);
-			if (btnW != NULL)
-				btnW->AddEventListener(0x10000008, this);
-		}
-
-		return row;
-	}
-
-	void PopulateMembers()
-	{
-		m_members.clear();
-		m_platforms.clear();
-		m_creatorId.clear();
-
-		if (GetApp()->GetDataMgr() != NULL) {
-			IntrusivePtr<si_core::SiSession> sess =
-				GetApp()->GetDataMgr()->GetCurrentSession();
-			if (sess.Get() != NULL) {
-				m_creatorId = sess->GetSessionCreator();
-				const paf::vector<si_core::SiMemberInfo> &src = sess->GetMembers();
-				for (SceSize i = 0; i < src.size(); ++i) {
-					IntrusivePtr<UserItem> u =
-						GetApp()->GetDataMgr()->GetOrCreateUser(
-							src[i].onlineId.c_str());
-					if (u.Get() != NULL) {
-						m_members.push_back(u);
-						m_platforms.push_back(src[i].platform);
+		if (m_listView != NULL) {
+			SceUInt32 genCount = m_listView->GetGeneratedNum();
+			for (SceUInt32 i = 0; i < genCount; ++i) {
+				paf::ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+				paf::ui::ListItem *item =
+					m_listView->GetListItem(pos.m_segment, pos.m_cell);
+				if (item != NULL &&
+				    static_cast<SceSize>(item->GetCellIndex()) < m_members.size()) {
+					IntrusivePtr<UserItem> u = m_members[item->GetCellIndex()];
+					if (u.Get() == targetUser.Get() && targetUser.Get() != NULL) {
+						paf::ui::Plane *avatar = SI_FIND_CHILD_CAST(
+							item, 0xC194A5D5u, paf::ui::Plane);
+						paf::ui::Widget *banner =
+							item->FindChild(paf::IDParam(0x9A9AF90Du), 0);
+						paf::ui::ListItem *colorItem = SI_FIND_CHILD_CAST(
+							item, 0x58B39DAEu, paf::ui::ListItem);
+						targetUser->ApplyToWidgets(
+							plugin, avatar, NULL, banner, colorItem);
 					}
 				}
 			}
 		}
-
-		if (m_listView != NULL)
-			m_listView->DeleteCell(0, 0, m_listView->GetCellNum(0));
-
-		if (!m_members.empty()) {
-			if (m_emptyText != NULL)
-				m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
-			if (m_listView != NULL)
-				m_listView->InsertCell(0, 0, m_members.size());
-
-			IntrusivePtr<UserListPayload> pl(new UserListPayload());
-			pl->m_users = m_members;
-			GetApp()->GetEventMgr().PostSubEvent(
-				EV_NET_FETCH_PROFILE, 0, 0,
-				IntrusivePtr<RefObj>(pl.Get()));
-		} else if (m_emptyText != NULL) {
-			const wchar_t *s =
-				GetApp()->GetPlugin()->GetString(paf::IDParam(kStrNoMembers));
-			if (s != NULL) {
-				paf::wstring ws(s);
-				static_cast<paf::ui::Text *>(m_emptyText)->SetString(ws);
-			}
-			m_emptyText->Show(0xff, NULL, NULL, 0.0f);
-		}
+	} else if (ev->m_id == EV_TASK_DETAIL_DONE) {
+		SyncListView();
 	}
-
-	virtual void OnActivate(SceInt32 fromPageId, const IntrusivePtr<RefObj> &param)
-	{
-		m_returnPageId = (fromPageId != PAGE_ID_NONE) ? fromPageId : PAGE_ID_DETAIL;
-		if (m_pageWidget == NULL)
-			return;
-
-		if (param.Get() != NULL) {
-			StringPayload *sp = static_cast<StringPayload *>(param.Get());
-			m_sessionId = sp->m_str;
-		}
-		if (m_sessionId.empty())
-			m_sessionId = GetApp()->GetSessionId();
-
-		m_listView = static_cast<paf::ui::ListView *>(
-			m_pageWidget->FindChild(paf::IDParam(kIdListView), 0));
-		m_backBtn = m_pageWidget->FindChild(paf::IDParam(kIdBtnBack), 0);
-		m_spinner = m_pageWidget->FindChild(paf::IDParam(kIdBusySpinner), 0);
-		m_emptyText = m_pageWidget->FindChild(paf::IDParam(kIdEmptyText), 0);
-
-		if (m_backBtn != NULL)
-			m_backBtn->AddEventListener(0x10000008, this);
-
-		if (m_listView != NULL) {
-			if (m_factory == NULL)
-				m_factory = new MemberListFactory(this);
-			m_listView->SetItemFactory(m_factory);
-			if (!m_segmentReady) {
-				m_segmentReady = true;
-				m_listView->InsertSegment(0, 1);
-				m_listView->SetCellSizeDefault(0, paf::math::v4(960.0f, 96.0f, 0.0f, 0.0f));
-			}
-		}
-
-		PopulateMembers();
-		if (!m_sessionId.empty()) {
-			StartBusySpinner(m_spinner, NULL, NULL);
-			GetApp()->GetTaskMgr()->Enqueue(
-				CreateSessionInfoTask(m_sessionId, false));
-		}
-	}
-
-	virtual void OnEvent(const IntrusivePtr<DialogEvent> &ev)
-	{
-		if (ev.Get() == NULL || !IsActive())
-			return;
-
-		switch (ev->m_id) {
-		case EV_SI_SESSION_INFO_DONE: {
-			HideRefreshSpinner(m_spinner, NULL, NULL);
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0 && ret != kErrAlreadySent)
-				ShowErrorDialog(ret);
-			else
-				PopulateMembers();
-			break;
-		}
-		case EV_NET_FETCH_PROFILE_DONE:
-			PopulateMembers();
-			break;
-		default:
-			PageBase::OnEvent(ev);
-			break;
-		}
-	}
-
-	virtual SceInt32 Do(SceInt32 type, paf::ui::Handler *self, paf::ui::Event *ev)
-	{
-		(void)ev;
-		if (type == 0x10000008 && self == m_backBtn) {
-			GetApp()->GetPageMgr()->SwitchToPage(m_returnPageId);
-			return SCE_OK;
-		}
-		return PageBase::Do(type, self, ev);
-	}
-
-private:
-	paf::ui::ListView *m_listView;
-	paf::ui::Widget *m_backBtn;
-	paf::ui::Widget *m_spinner;
-	paf::ui::Widget *m_emptyText;
-	MemberListFactory *m_factory;
-	paf::string m_sessionId;
-	paf::string m_creatorId;
-	paf::vector<IntrusivePtr<UserItem> > m_members;
-	paf::vector<paf::string> m_platforms;
-	SceInt32 m_returnPageId;
-	bool m_segmentReady;
-};
-
-paf::ui::ListItem *MemberListFactory::Create(CreateParam &param)
-{
-	return (m_owner != NULL) ? m_owner->BuildMemberRow(param) : NULL;
+	return 0;
 }
 
-} /* namespace */
-
-PageBase *CreateMemberListPage()
+int32_t MemberListPage::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
 {
-	return new MemberListPage();
+	(void)e;
+
+	if (type == paf::ui::ButtonBase::CB_BTN_DECIDE) {
+		paf::ui::Widget *widget = static_cast<paf::ui::Widget *>(self);
+		if (widget != NULL && widget->m_name.m_idhash == 0x0505EB40u) {
+			if (m_entry.Get() != NULL) {
+				GetApp()->GetEventMgr().PostMain(
+					EV_PAGE_ACTIVATE, PAGE_ID_INV_DETAIL, 0,
+					IntrusivePtr<RefObj>(m_entry.Get()));
+			}
+		}
+	}
+	return 0;
+}
+
+void MemberListPage::OnClose()
+{
+	if (m_listView != NULL)
+		m_listView->Clear();
+}
+
+paf::ui::ListItem *MemberListPage::CreateListItem(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	paf::Plugin::TemplateOpenParam tplParam;
+	plugin->TemplateOpen(param.m_parent, paf::IDParam(0x0A7A04C4u), tplParam);
+
+	paf::ui::Widget *w = param.m_parent->FindChild(paf::IDParam(0xF18A9EC4u), 0);
+	paf::ui::ListItem *item = static_cast<paf::ui::ListItem *>(w);
+	if (item != NULL) {
+		char itemName[16];
+		sce_paf_memset(itemName, 0, sizeof(itemName));
+		sce_paf_snprintf(itemName, sizeof(itemName), "item%p", item);
+		paf::string nameStr(itemName);
+		item->m_name.SetID(nameStr);
+
+		IntrusivePtr<UserItem> user = m_members[param.m_cell];
+
+		paf::ui::Text *nameText =
+			SI_FIND_CHILD_CAST(item, 0xCBE73C7Au, paf::ui::Text);
+		if (nameText != NULL)
+			nameText->SetString(user->GetOnlineIdWide());
+
+		paf::ui::Plane *ps4Icon =
+			SI_FIND_CHILD_CAST(item, 0xC35130ECu, paf::ui::Plane);
+		if ((user->GetMemberRole() & 2u) == 0 && ps4Icon != NULL)
+			ps4Icon->DestroyWidget();
+
+		paf::ui::Plane *vitaIcon =
+			SI_FIND_CHILD_CAST(item, 0x8056142Du, paf::ui::Plane);
+		if ((user->GetMemberRole() & 1u) == 0 && vitaIcon != NULL)
+			vitaIcon->DestroyWidget();
+
+		paf::ui::Plane *avatar =
+			SI_FIND_CHILD_CAST(item, 0xC194A5D5u, paf::ui::Plane);
+		paf::ui::Widget *banner = item->FindChild(paf::IDParam(0x9A9AF90Du), 0);
+		paf::ui::ListItem *colorItem =
+			SI_FIND_CHILD_CAST(item, 0x58B39DAEu, paf::ui::ListItem);
+		user->ApplyToWidgets(plugin, avatar, NULL, banner, colorItem);
+	}
+	return item;
+}
+
+void MemberListPage::DisposeListItem(paf::ui::listview::ItemFactory::DisposeParam &param)
+{
+	(void)param;
+}
+
+SceInt32 MemberListPage::OnActivate(SceInt32 fromPageId, IntrusivePtr<RefObj> param)
+{
+	(void)fromPageId;
+
+	m_entry = IntrusivePtr<SiInvitationEntry>(
+		static_cast<SiInvitationEntry *>(param.Get()));
+
+	if (m_pageWidget == NULL) {
+		paf::Plugin *plugin = GetApp()->GetPlugin();
+		paf::ui::Widget *scene = OpenPageDefault(GetPageResId());
+		paf::Plugin::TemplateOpenParam tplParam;
+		plugin->TemplateOpen(scene, paf::IDParam(0x0F046499u), tplParam);
+
+		m_pageWidget = SI_FIND_CHILD_CAST(scene, 0x310FEAC1u, paf::ui::Plane);
+		if (m_pageWidget == NULL)
+			return 0;
+
+		m_listView = SI_FIND_CHILD_CAST(m_pageWidget, 0x0718B0BAu, paf::ui::ListView);
+		if (m_listView != NULL) {
+			paf::math::v4 clearColor(0.0f, 0.0f, 0.0f, 0.0f);
+			m_listView->SetColor(clearColor, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+			m_listView->SetScrollType(paf::ui::ListView::SCROLL_TYPE_VERTICAL);
+			m_listView->SetItemFactory(new ListFactory(this));
+			m_listView->ScePafWidget_40347A42(true);
+			m_listView->InsertSegment(0, 2);
+			m_listView->SetCellSizeDefault(0, paf::math::v4(0.0f, 80.0f, 0.0f, 0.0f));
+			m_listView->SetGenerateMargin(paf::math::v2(100.0f, 100.0f));
+			m_listView->SetSegmentLayoutType(0, paf::ui::ListView::LAYOUT_TYPE_LIST);
+		}
+
+		plugin->TemplateOpen(m_pageWidget, paf::IDParam(0x51057E17u), tplParam);
+		paf::ui::Plane *hdr =
+			SI_FIND_CHILD_CAST(m_pageWidget, 0xF801F00Eu, paf::ui::Plane);
+		if (hdr != NULL) {
+			paf::ui::PlaneButton *back =
+				SI_FIND_CHILD_CAST(hdr, 0x0505EB40u, paf::ui::PlaneButton);
+			if (back != NULL)
+				back->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this,
+						       true);
+
+			paf::ui::Text *title =
+				SI_FIND_CHILD_CAST(hdr, 0xE9FAA7B3u, paf::ui::Text);
+			if (title != NULL) {
+				const wchar_t *str = plugin->GetString(paf::IDParam(0x06FA09E9u));
+				title->SetString(paf::wstring(str != NULL ? str : L""));
+				title->SetStyleAttribute(
+					static_cast<paf::graph::TextStyleAttribute>(14), 0, 0,
+					false);
+			}
+		}
+	}
+
+	SyncListView();
+	return 1;
+}
+
+SceInt32 MemberListPage::OnDeactivate(SceInt32 toPageId)
+{
+	(void)toPageId;
+	m_members.clear();
+	return 1;
 }
 
 } /* namespace si_dlg */

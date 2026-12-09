@@ -1,113 +1,174 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * PageManager - registers and switches between the 8 dialog UI pages.
+ * PageManager: page registration, activation/deactivation transitions,
+ * event routing, and teardown.
  */
 #include <stddef.h>
 #include <scetypes.h>
+#include <widget/w_button_base.h>
 #include "si_common.h"
 
 namespace si_dlg {
 
 PageManager::PageManager()
-	: m_activePageId(PAGE_ID_NONE)
+	: m_registered(false)
 {
 }
 
 PageManager::~PageManager()
 {
-	DestroyAllPages();
 }
 
-void PageManager::RegisterPage(PageBase *page)
+void PageManager::Register()
 {
-	if (page == NULL)
+	if (!m_registered) {
+		GetApp()->GetEventMgr().AddListener(this);
+		m_registered = true;
+	}
+}
+
+void PageManager::Unregister()
+{
+	if (m_registered) {
+		GetApp()->GetEventMgr().RemoveListener(this);
+		m_registered = false;
+	}
+}
+
+void PageManager::AddPage(IntrusivePtr<PageBase> page)
+{
+	if (page.Get() == NULL)
 		return;
-	SceInt32 id = page->GetPageId();
-	paf::map<SceInt32, PageBase *>::iterator it = m_pages.find(id);
-	if (it != m_pages.end() && it->second != NULL)
-		delete it->second;
-	m_pages[id] = page;
+	m_pages[page->GetPageId()] = page;
 }
 
-PageBase *PageManager::FindPage(SceInt32 pageId)
+IntrusivePtr<PageBase> PageManager::GetPage(SceInt32 pageId)
 {
-	paf::map<SceInt32, PageBase *>::iterator it = m_pages.find(pageId);
+	paf::map<SceInt32, IntrusivePtr<PageBase> >::iterator it = m_pages.find(pageId);
 	if (it == m_pages.end())
-		return NULL;
+		return IntrusivePtr<PageBase>();
 	return it->second;
 }
 
-void PageManager::SwitchToPage(SceInt32 pageId, const IntrusivePtr<RefObj> &param)
+void PageManager::DetachButtonListeners(paf::ui::Widget *widget, paf::ui::EventListener *listener)
 {
-	SceInt32 prevId = m_activePageId;
-	if (prevId != PAGE_ID_NONE) {
-		PageBase *prev = FindPage(prevId);
-		if (prev != NULL)
-			prev->Deactivate(pageId);
-	}
-
-	m_activePageId = pageId;
-	if (pageId != PAGE_ID_NONE) {
-		PageBase *next = FindPage(pageId);
-		if (next != NULL)
-			next->Activate(prevId, param);
-	}
-}
-
-void PageManager::DismissActivePage()
-{
-	if (m_activePageId == PAGE_ID_NONE)
+	if (widget == NULL)
 		return;
-	PageBase *cur = FindPage(m_activePageId);
-	m_activePageId = PAGE_ID_NONE;
-	if (cur != NULL) {
-		cur->Deactivate(PAGE_ID_NONE);
-		cur->ClosePageWidget();
+
+	for (paf::list<paf::ui::Widget *>::iterator it = widget->m_children.begin();
+	     it != widget->m_children.end(); ++it) {
+		paf::ui::Widget *child = *it;
+		if (child == NULL)
+			continue;
+		if (child->IsInherit(paf::ui::ButtonBase::TypeName()))
+			child->DeleteEventListener(0x10000008, listener);
+		if (child->m_children.size() > 0)
+			DetachButtonListeners(child, listener);
 	}
 }
 
-void PageManager::DestroyAllPages()
+void PageManager::HandleAppFinish(IntrusivePtr<DialogEvent> ev)
 {
-	DismissActivePage();
-	for (paf::map<SceInt32, PageBase *>::iterator it = m_pages.begin();
+	GetApp()->GetDialogMgr()->CloseDialog(DIALOG_TYPE_ANY_B);
+
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	for (paf::map<SceInt32, IntrusivePtr<PageBase> >::iterator it = m_pages.begin();
 	     it != m_pages.end(); ++it) {
-		if (it->second != NULL) {
-			it->second->ClosePageWidget();
-			delete it->second;
-		}
+		PageBase *page = it->second.Get();
+		DetachButtonListeners(page->GetPageWidget(), page);
+		page->OnClose();
+		paf::Plugin::PageCloseParam closeParam;
+		closeParam.transition_type = paf::Plugin::TransitionType_SlideFromBottom;
+		plugin->PageClose(page->GetPageResId(), closeParam);
 	}
+	plugin->PageCloseAll();
+	m_activePage.Reset(NULL);
+	m_prevPage.Reset(NULL);
 	m_pages.clear();
+
+	SceInt32 exitStatus = 1;
+	if (ev->m_valueA != 0)
+		exitStatus = static_cast<SceInt32>(ev->m_valueA);
+	GetApp()->SetDialogStatus(exitStatus);
+	plugin->Notify(0);
 }
 
-void PageManager::OnEvent(const IntrusivePtr<DialogEvent> &ev)
+void PageManager::HandlePageDeactivate(IntrusivePtr<DialogEvent> ev)
 {
-	if (ev.Get() == NULL)
+	SceInt32 targetId = static_cast<SceInt32>(ev->m_valueA);
+	paf::map<SceInt32, IntrusivePtr<PageBase> >::iterator it = m_pages.find(targetId);
+	if (it != m_pages.end()) {
+		IntrusivePtr<PageBase> page = it->second;
+		page->Deactivate(PAGE_ID_NONE);
+	}
+}
+
+void PageManager::HandlePageActivate(IntrusivePtr<DialogEvent> ev)
+{
+	SceInt32 targetId = static_cast<SceInt32>(ev->m_valueA);
+	paf::map<SceInt32, IntrusivePtr<PageBase> >::iterator it = m_pages.find(targetId);
+	if (it == m_pages.end())
 		return;
 
-	switch (ev->m_id) {
-	case EV_PAGE_OPEN:
-		SwitchToPage(static_cast<SceInt32>(ev->m_valueA), ev->m_obj);
-		break;
-	case EV_PAGE_CLOSE:
-		if (m_activePageId == static_cast<SceInt32>(ev->m_valueA) ||
-		    ev->m_valueA == PAGE_ID_NONE) {
-			DismissActivePage();
+	IntrusivePtr<PageBase> nextPage = it->second;
+	m_prevPage = m_activePage;
+
+	SceInt32 fromId = PAGE_ID_NONE;
+	if (m_prevPage.Get() != NULL) {
+		fromId = m_prevPage->GetPageId();
+		if (fromId == targetId) {
+			m_activePage->Activate(targetId, ev->m_obj);
+			return;
 		}
-		break;
-	case EV_APP_FINISH: {
-		StringPayload *uri = static_cast<StringPayload *>(ev->m_obj.Get());
-		paf::string uriStr = (uri != NULL) ? uri->m_str : paf::string();
-		GetApp()->RequestFinish(static_cast<SceInt32>(ev->m_valueA),
-					static_cast<SceInt32>(ev->m_valueB), uriStr);
-		break;
+		if (m_prevPage->GetPageWidget() != NULL)
+			ScePafWidget_A96A0B4A(m_prevPage->GetPageWidget(), 1);
+		m_prevPage->Deactivate(nextPage->GetPageId());
 	}
-	default:
-		if (m_activePageId != PAGE_ID_NONE) {
-			PageBase *cur = FindPage(m_activePageId);
-			if (cur != NULL)
-				cur->OnEvent(ev);
+
+	if (nextPage->GetPageWidget() != NULL)
+		ScePafWidget_A96A0B4A(nextPage->GetPageWidget(), -1);
+	m_activePage = nextPage;
+	m_activePage->Activate(fromId, ev->m_obj);
+}
+
+SceInt32 PageManager::DispatchToPages(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->IsMainThread()) {
+		for (paf::map<SceInt32, IntrusivePtr<PageBase> >::iterator it = m_pages.begin();
+		     it != m_pages.end(); ++it) {
+			IntrusivePtr<PageBase> page = it->second;
+			if (page.Get() == m_activePage.Get() || page->GetPageWidget() != NULL) {
+				SceInt32 ret = page->OnEvent(ev);
+				if (ret != 0)
+					return ret;
+			}
 		}
-		break;
+		return 0;
+	}
+
+	for (paf::map<SceInt32, IntrusivePtr<PageBase> >::iterator it = m_pages.begin();
+	     it != m_pages.end(); ++it) {
+		SceInt32 ret = it->second->OnEvent(ev);
+		if (ret != 0)
+			return ret;
+	}
+	return 0;
+}
+
+SceInt32 PageManager::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	switch (ev->m_id) {
+	case EV_PAGE_ACTIVATE:
+		HandlePageActivate(ev);
+		return 1;
+	case EV_PAGE_DEACTIVATE:
+		HandlePageDeactivate(ev);
+		return 1;
+	case EV_APP_FINISH:
+		HandleAppFinish(ev);
+		return 1;
+	default:
+		return DispatchToPages(ev);
 	}
 }
 

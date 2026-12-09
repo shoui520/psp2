@@ -1,6 +1,6 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * TaskManager (SceSessionInvitationDlgTaskManager) & SiTask base class.
+ * TaskManager background worker thread and serialized SiTask queue.
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -8,128 +8,187 @@
 
 namespace si_dlg {
 
-/* --- SiTask --- */
-
-SiTask::SiTask()
-	: m_taskId(0),
-	  m_canceled(false)
-{
-}
-
-SiTask::~SiTask()
-{
-}
-
-void SiTask::NotifyDone(SceInt32 result)
-{
-	(void)result;
-}
-
-/* --- TaskManager --- */
-
 TaskManager::TaskManager()
-	: paf::thread::Thread(0x10000102, 0x4000, "SceSessionInvitationDlgTaskManager", NULL),
+	: paf::thread::Thread(0x10000102, 0x8000, "SceSessionInvitationDlgTaskManager", NULL),
 	  m_lock("SceSessionInvitationDlgTask", 0),
-	  m_sema("SceSessionInvitationDlgTask", 0, 0x7FFFFFFF, 0),
-	  m_nextTaskId(1),
-	  m_running(false)
+	  m_sema("SceSessionInvitationDlgTask", 0, 256, 0),
+	  m_started(false)
 {
 }
 
 TaskManager::~TaskManager()
 {
-	Stop();
 }
 
 SceInt32 TaskManager::Start()
 {
-	if (m_running)
-		return SCE_OK;
-	m_running = true;
-	return paf::thread::Thread::Start();
+	if (paf::thread::Thread::Start() != 0)
+		return -1;
+	GetApp()->GetEventMgr().AddListener(this);
+	m_started = true;
+	return 0;
+}
+
+__attribute__((noinline)) IntrusivePtr<SiTask> TaskManager::GetCurrentTask()
+{
+	m_lock.Lock();
+	IntrusivePtr<SiTask> task = m_current;
+	m_lock.Unlock();
+	return task;
 }
 
 void TaskManager::Stop()
 {
-	if (!m_running)
+	if (!m_started)
 		return;
-
-	m_running = false;
-	CancelTasks(-1);
+	GetApp()->GetEventMgr().RemoveListener(this);
 	Cancel();
-	m_sema.Release();
-	Join();
-
 	m_lock.Lock();
 	m_queue.clear();
-	m_current.Reset(NULL);
 	m_lock.Unlock();
+	m_sema.Release();
+	Join();
 }
 
-SceInt32 TaskManager::Enqueue(const IntrusivePtr<SiTask> &task)
+__attribute__((noinline)) void TaskManager::HandleCancelEvent(IntrusivePtr<DialogEvent> ev)
 {
-	if (task.Get() == NULL || !m_running)
-		return -1;
+	IntrusivePtr<SiTask> target(static_cast<SiTask *>(ev->m_obj.Get()));
+	if (target.Get() == NULL)
+		return;
+
+	IntrusivePtr<SiTask> cur = GetCurrentTask();
+	if (cur.Get() == NULL)
+		return;
+
+	if (cur.Get() == target.Get())
+		GetApp()->GetServiceClient()->AbortCurrent();
+}
+
+__attribute__((noinline)) SceInt32 TaskManager::OnSubEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->m_id == EV_TASK_CANCEL)
+		HandleCancelEvent(ev);
+	return 0;
+}
+
+SceInt32 TaskManager::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->IsMainThread())
+		return 0;
+	return OnSubEvent(ev);
+}
+
+__attribute__((noinline)) IntrusivePtr<SiTask> TaskManager::EnqueueInternal(IntrusivePtr<SiTask> task, bool front)
+{
+	if (task.Get() == NULL)
+		return IntrusivePtr<SiTask>();
 
 	m_lock.Lock();
-	SceInt32 id = m_nextTaskId++;
-	task->SetTaskId(id);
-	m_queue.push_back(task);
-	m_lock.Unlock();
+	IntrusivePtr<SiTask> cur = m_current;
+	bool rejected = task->PruneQueueAndCurrent(m_queue, cur);
+	if (rejected) {
+		m_lock.Unlock();
+		return IntrusivePtr<SiTask>();
+	}
 
+	if (front)
+		m_queue.push_front(task);
+	else
+		m_queue.push_back(task);
 	m_sema.Release();
-	return id;
+	IntrusivePtr<SiTask> ret = task;
+	m_lock.Unlock();
+	return ret;
 }
 
-void TaskManager::CancelTasks(SceInt32 taskType)
+IntrusivePtr<SiTask> TaskManager::Enqueue(IntrusivePtr<SiTask> task)
+{
+	return EnqueueInternal(task, false);
+}
+
+void TaskManager::CancelByMask(SceInt32 mask)
 {
 	m_lock.Lock();
 	for (paf::list<IntrusivePtr<SiTask> >::iterator it = m_queue.begin();
-	     it != m_queue.end(); ++it) {
-		if (it->Get() != NULL &&
-		    (taskType < 0 || (*it)->GetType() == taskType)) {
-			(*it)->SetCanceled(true);
-			(*it)->OnCancel();
-		}
+	     it != m_queue.end(); ) {
+		if (((*it)->GetTypeBit() & mask) != 0)
+			it = m_queue.erase(it);
+		else
+			++it;
 	}
-	if (m_current.Get() != NULL &&
-	    (taskType < 0 || m_current->GetType() == taskType)) {
-		m_current->SetCanceled(true);
-		m_current->OnCancel();
-	}
+	if (m_current.Get() != NULL && (m_current->GetTypeBit() & mask) != 0)
+		m_current->Cancel();
 	m_lock.Unlock();
 }
 
-void TaskManager::OnEvent(const IntrusivePtr<DialogEvent> &ev)
+bool TaskManager::HasTaskByMask(SceInt32 mask)
 {
+	bool found = false;
+	m_lock.Lock();
+	if (m_current.Get() != NULL && (m_current->GetTypeBit() & mask) != 0) {
+		found = true;
+	} else {
+		for (paf::list<IntrusivePtr<SiTask> >::iterator it = m_queue.begin();
+		     it != m_queue.end(); ++it) {
+			if (((*it)->GetTypeBit() & mask) != 0) {
+				found = true;
+				break;
+			}
+		}
+	}
+	m_lock.Unlock();
+	return found;
+}
+
+void TaskManager::RunTask(IntrusivePtr<SiTask> task)
+{
+	IntrusivePtr<DialogEvent> ev(
+		new DialogEvent(task->GetDoneEventId(), 0, 0, IntrusivePtr<RefObj>()));
 	if (ev.Get() == NULL)
 		return;
-	if (ev->m_id == EV_TASK_CANCEL)
-		CancelTasks(static_cast<SceInt32>(ev->m_valueA));
+
+	SceInt32 res = task->Execute(ev);
+
+	m_lock.Lock();
+	m_current.Reset(NULL);
+	m_lock.Unlock();
+
+	if (IsCanceled())
+		return;
+
+	ev->m_valueA = res;
+	ev->m_obj = IntrusivePtr<RefObj>(task.Get());
+	GetApp()->GetEventMgr().PostMain(ev);
+}
+
+IntrusivePtr<SiTask> TaskManager::PopNextTask()
+{
+	m_lock.Lock();
+	IntrusivePtr<SiTask> task;
+	while (m_queue.size() != 0) {
+		task = m_queue.front();
+		if (task.Get() == NULL)
+			break;
+		m_queue.pop_front();
+		if (!task->IsCanceled())
+			break;
+		task.Reset(NULL);
+	}
+	m_current = task;
+	m_lock.Unlock();
+	return task;
 }
 
 void TaskManager::EntryFunction()
 {
-	while (m_running && !IsCanceled()) {
+	for (;;) {
 		m_sema.Acquire();
-		if (!m_running || IsCanceled())
+		if (IsCanceled())
 			break;
 
-		IntrusivePtr<SiTask> task;
-		m_lock.Lock();
-		if (m_queue.size() > 0) {
-			task = m_queue.front();
-			m_queue.pop_front();
-			m_current = task;
-		}
-		m_lock.Unlock();
-
-		if (task.Get() != NULL && !task->IsCanceled())
-			task->Execute();
-
-		m_lock.Lock();
-		m_current.Reset(NULL);
-		m_lock.Unlock();
+		IntrusivePtr<SiTask> task = PopNextTask();
+		if (task.Get() != NULL)
+			RunTask(task);
 	}
 }
 

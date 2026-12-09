@@ -164,25 +164,25 @@ int SceNpManager_0E26EA86(void *a, void *b);
 int SceNpManager_0F6AC47E(int reqHandle, int checkLevel, int cacheOpt,
 			  int downloadOpt, int *outNeedsUpdate);
 int SceNpManager_1796CD2E(int a);
-int SceNpManager_27112D01(void *a);
+int SceNpManager_27112D01(void);
 int SceNpManager_29C9B8A5(int reqHandle, int flags);
 int SceNpManager_44DF26F5(int *outState);
 int SceNpManager_4C5D2A19(int a, void *b);
-int SceNpManager_63EF4853(int a, void *b);
-int SceNpManager_7CE94530(int a, void *b, int c);
+int SceNpManager_63EF4853(int reqHandle, const char *loginId, const char *password);
+int SceNpManager_7CE94530(int reqHandle, int flags, int *outRes);
 int SceNpManager_80036A44(int reqHandle);
-int SceNpManager_8D7981D4(int a);
-int SceNpManager_96534006(int *outStatus);
+int SceNpManager_8D7981D4(void);
+int SceNpManager_96534006(int reqHandle, int *outStatus);
 int SceNpManager_997CD5A7(void);
 int SceNpManager_A775A452(void);
 int SceNpManager_B24FC028(int *outVal);
 int SceNpManager_D157DC12(int reqType);
-int SceNpManager_D1D191FB(int *outVal);
+int SceNpManager_D1D191FB(int reqHandle);
 int SceNpManager_D4180D28(int a, void *b, int c);
 int SceNpManager_DDF30B0E(void *cb, void *arg, int flags);
-int SceNpManager_EB16514C(void *a, void *b, int c);
-int SceNpManager_F35CC917(void *a, void *b);
-int SceNpManager_FAEA7A73(int *outVal);
+int SceNpManager_EB16514C(int reqHandle);
+int SceNpManager_F35CC917(int *outHandle, int flags);
+int SceNpManager_FAEA7A73(void);
 
 /* SceNpFriendPrivacyLevel */
 int SceNpFriendPrivacyLevel_0DBE63D7(int ctxId);

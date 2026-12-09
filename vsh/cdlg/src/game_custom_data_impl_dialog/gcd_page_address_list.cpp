@@ -1,370 +1,423 @@
 /*
  * SceNpGameCustomDataDlgImpl (vs0:sys/external/libcdlg_game_custom_data_impl.suprx):
- * AddressListPage (pageId=7, res=0x3E7586C1) - recipient list & friend selection popup.
+ * AddressListPage (Page 7, 0x3E7586C1): recipient list editor supporting adding
+ * via Friends / Contacts / Online ID / Party popup menu and removing rows.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <wchar.h>
-#include <widget/w_list_view.h>
-#include <widget/w_list_item.h>
+#include <widget/w_plane.h>
+#include <widget/w_plane_button.h>
 #include <widget/w_button.h>
 #include <widget/w_text.h>
-#include <widget/w_plane.h>
+#include <widget/w_list_item.h>
+#include <widget/w_list_view.h>
 #include "gcd_common.h"
 
 namespace gcd_dlg {
 
-namespace {
+AddressListPage::AddressListPage()
+	: m_isFixedRecipients(false),
+	  m_maxRecipients(0),
+	  m_listView(NULL),
+	  m_okBtn(NULL)
+{
+	m_stateFlags |= 2u;
+}
 
-static const SceUInt32 kPageResId          = 0x3E7586C1u;
-static const SceUInt32 kWidgetListView     = 0xC81DD9FDu;
-static const SceUInt32 kWidgetBackBtn      = 0x7CEDD8B1u;
-static const SceUInt32 kWidgetAddMenuBtn   = 0x40010FBFu;
-static const SceUInt32 kWidgetAddFriendBtn = 0x17A5DCF2u;
-static const SceUInt32 kWidgetAddOnlineBtn = 0x3A77CD27u;
-static const SceUInt32 kWidgetOkBtn        = 0xF1811D32u;
-static const SceUInt32 kWidgetCancelBtn    = 0xEA8CF14Cu;
-static const SceUInt32 kWidgetTitleText    = 0x6CCBF889u;
-static const SceUInt32 kWidgetCountText    = 0x7F3D2562u;
-static const SceUInt32 kWidgetEmptyText    = 0xC76C8002u;
-static const SceUInt32 kTemplateListItem   = 0x89F781E3u;
-static const SceUInt32 kItemAvatarWidget   = 0x0921D9A3u;
-static const SceUInt32 kItemNameWidget     = 0x0EE9C6B8u;
-static const SceUInt32 kItemRemoveBtn      = 0x1627042Du;
-static const SceUInt32 kItemBgWidget       = 0x19080866u;
-static const SceUInt32 kStrPopupTitle      = 0x1F5541B6u;
-static const SceUInt32 kStrPopupFriend     = 0x27ECC1E4u;
-static const SceUInt32 kStrPopupOnlineId   = 0x383ABDABu;
-static const SceUInt32 kStrPopupDelete     = 0x3955ED62u;
-static const SceUInt32 kStrMaxReached      = 0x474B510Eu;
-static const SceUInt32 kStrTitle           = 0x4B0F9C5Fu;
-static const SceUInt32 kStrNoRecipients    = 0x73AF1A36u;
-static const SceUInt32 kStrRemoveConfirm   = 0x87F73564u;
-static const SceUInt32 kStrCountFmt        = 0xBA430479u;
-static const SceUInt32 kStrAddHeader       = 0xF3EB1F42u;
-static const SceUInt32 kStrDeleteAll       = 0xF92C8D5Du;
-static const SceUInt32 kStrEditList        = 0xFD8E4BCBu;
+AddressListPage::~AddressListPage()
+{
+}
 
-class AddressListPage;
+void AddressListPage::UpdateAddRowVisibility(bool show, paf::ui::Widget *addItem)
+{
+	if (m_listView == NULL)
+		return;
 
-class AddressListFactory : public paf::ui::listview::ItemFactory {
-public:
-	explicit AddressListFactory(AddressListPage *page) : m_page(page) {}
-	virtual ~AddressListFactory() {}
-
-	virtual paf::ui::ListItem *Create(CreateParam &param);
-	virtual void Dispose(DisposeParam &param) { (void)param; }
-	virtual void Start(StartParam &param) { (void)param; }
-	virtual void Stop(StopParam &param) { (void)param; }
-
-private:
-	AddressListPage *m_page;
-};
-
-class AddressListPage : public PopupPageBase {
-public:
-	AddressListPage()
-		: m_listView(NULL),
-		  m_backBtn(NULL),
-		  m_addBtn(NULL),
-		  m_okBtn(NULL),
-		  m_emptyText(NULL),
-		  m_countText(NULL),
-		  m_factory(NULL),
-		  m_pendingRemoveIdx(-1)
-	{
+	paf::math::v4 cellSize = m_listView->GetCellSize(1, 0);
+	if (show) {
+		cellSize.set_y(80.0f);
+		m_listView->SetCellSize(1, 0, cellSize);
+		if (addItem != NULL)
+			addItem->Show(0xff, NULL, NULL, 0.0f);
+	} else {
+		cellSize.set_y(0.0f);
+		if (addItem != NULL)
+			addItem->Hide(0xff, NULL, NULL, 0.0f);
+		m_listView->SetCellSize(1, 0, cellSize);
 	}
+}
 
-	virtual ~AddressListPage()
-	{
-		if (m_factory != NULL) {
-			delete m_factory;
-			m_factory = NULL;
+void AddressListPage::AddRecipient(const IntrusivePtr<UserItem> &user)
+{
+	if (user.Get() == NULL)
+		return;
+
+	bool found = false;
+	for (SceSize i = 0; i < m_recipients.size(); ++i) {
+		if (m_recipients[i].Get() == user.Get()) {
+			found = true;
+			break;
 		}
 	}
 
-	virtual SceInt32 GetPageId() const { return PAGE_ID_ADDRESS_LIST; }
-	virtual paf::IDParam GetPageResourceId() const { return paf::IDParam(kPageResId); }
+	if (!found) {
+		m_recipients.push_back(user);
+		SceInt32 cellCount = m_listView->GetCellNum(0);
+		m_listView->InsertCell(0, cellCount, 1);
 
-	paf::ui::ListItem *CreateRow(paf::ui::listview::ItemFactory::CreateParam &param)
-	{
-		paf::Plugin *plugin = GetApp()->GetPlugin();
-		if (plugin == NULL || param.m_parent == NULL)
-			return NULL;
+		if (static_cast<SceUInt32>(m_listView->GetCellNum(0)) >= m_maxRecipients) {
+			paf::ui::ListItem *addItem =
+				GCD_FIND_CHILD_CAST(m_listView, 0x474B510Eu, paf::ui::ListItem);
+			UpdateAddRowVisibility(false, addItem);
+		}
+	}
 
-		paf::Plugin::TemplateOpenParam top;
-		plugin->TemplateOpen(param.m_parent, paf::IDParam(kTemplateListItem), top);
+	if (!m_recipients.empty() && m_okBtn != NULL)
+		m_okBtn->Enable(false);
+}
 
+paf::ui::ListItem *AddressListPage::CreateListItem(
+	paf::ui::listview::ItemFactory::CreateParam &param)
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	paf::Plugin::TemplateOpenParam tplParam;
+
+	if (param.m_segment == 1) {
+		plugin->TemplateOpen(param.m_parent, paf::IDParam(0x27ECC1E4u), tplParam);
 		paf::ui::ListItem *item =
-			static_cast<paf::ui::ListItem *>(param.m_parent->GetChild(
-				static_cast<int32_t>(param.m_parent->m_children.size()) - 1));
-		if (item == NULL)
-			return NULL;
-
-		char nameBuf[32];
-		sce_paf_snprintf(nameBuf, sizeof(nameBuf), "item%p", static_cast<void *>(item));
-		item->SetName(nameBuf);
-
-		const paf::vector<IntrusivePtr<UserItem> > &users = GetApp()->GetSendState().m_selectedUsers;
-		if (static_cast<SceSize>(param.m_cell) < users.size()) {
-			const IntrusivePtr<UserItem> &user = users[param.m_cell];
-			paf::ui::Widget *nameW = item->FindChild(paf::IDParam(kItemNameWidget), 0);
-			if (nameW != NULL && user.Get() != NULL) {
-				paf::wstring oidW;
-				gcd_core::ConvertUtf8ToUtf16(user->GetOnlineId().c_str(),
-							     user->GetOnlineId().size(), oidW);
-				static_cast<paf::ui::Text *>(nameW)->SetString(oidW);
+			GCD_FIND_CHILD_CAST(param.m_parent, 0x474B510Eu, paf::ui::ListItem);
+		if (item != NULL) {
+			paf::ui::Button *btn =
+				GCD_FIND_CHILD_CAST(item, 0x87F73564u, paf::ui::Button);
+			if (btn != NULL) {
+				btn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this,
+						      true);
+				btn->SetColor(kDefaultGrayColor, NULL, 0x10001, 0, 0.0f, NULL,
+					      NULL);
+				const wchar_t *str = plugin->GetString(paf::IDParam(0xF92C8D5Du));
+				btn->SetString(paf::wstring(str != NULL ? str : L""));
 			}
-			paf::ui::Widget *avW = item->FindChild(paf::IDParam(kItemAvatarWidget), 0);
-			if (avW != NULL && user.Get() != NULL)
-				user->ApplyAvatarToWidget(avW);
-
-			paf::ui::Widget *bgW = item->FindChild(paf::IDParam(kItemBgWidget), 0);
-			if (bgW != NULL && user.Get() != NULL)
-				AttachUserAvatarBg(bgW, user);
-
-			paf::ui::Widget *rmBtn = item->FindChild(paf::IDParam(kItemRemoveBtn), 0);
-			if (rmBtn != NULL)
-				rmBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
+			bool canAdd = !m_isFixedRecipients &&
+				      static_cast<SceUInt32>(m_listView->GetCellNum(0)) <
+					      m_maxRecipients;
+			UpdateAddRowVisibility(canAdd, item);
 		}
 		return item;
 	}
 
-	void RebuildList()
-	{
-		if (m_listView == NULL)
-			return;
+	plugin->TemplateOpen(param.m_parent, paf::IDParam(0x383ABDABu), tplParam);
+	paf::ui::Widget *w = param.m_parent->FindChild(paf::IDParam(0x0EE9C6B8u), 0);
+	paf::ui::ListItem *item = static_cast<paf::ui::ListItem *>(w);
+	if (item != NULL) {
+		char itemName[16];
+		sce_paf_memset(itemName, 0, sizeof(itemName));
+		sce_paf_snprintf(itemName, sizeof(itemName), "item%p", item);
+		paf::string nameStr(itemName);
+		item->m_name.SetID(nameStr);
 
-		const paf::vector<IntrusivePtr<UserItem> > &users = GetApp()->GetSendState().m_selectedUsers;
-		m_listView->DeleteCell(0, 0, m_listView->GetCellNum(0));
-		if (!users.empty()) {
-			m_listView->InsertCell(0, 0, static_cast<int32_t>(users.size()));
-			if (m_emptyText != NULL)
-				m_emptyText->Hide(0xff, NULL, NULL, 0.0f);
-		} else if (m_emptyText != NULL) {
-			const wchar_t *s = GetApp()->GetPlugin()->GetString(paf::IDParam(kStrNoRecipients));
-			if (s != NULL) {
-				paf::wstring ws(s);
-				static_cast<paf::ui::Text *>(m_emptyText)->SetString(ws);
-			}
-			m_emptyText->Show(0xff, NULL, NULL, 0.0f);
-		}
+		IntrusivePtr<UserItem> user = m_recipients[param.m_cell];
 
-		if (m_countText != NULL) {
-			const wchar_t *fmt = GetApp()->GetPlugin()->GetString(paf::IDParam(kStrCountFmt));
-			wchar_t buf[64];
-			sce_paf_memset(buf, 0, sizeof(buf));
-			if (fmt != NULL) {
-				sce_paf_swprintf(buf, 64, fmt,
-						 static_cast<unsigned int>(users.size()),
-						 static_cast<unsigned int>(
-							 SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER));
-			}
-			paf::wstring ws(buf);
-			static_cast<paf::ui::Text *>(m_countText)->SetString(ws);
-		}
+		paf::ui::Text *nameText =
+			GCD_FIND_CHILD_CAST(item, 0xBA430479u, paf::ui::Text);
+		if (nameText != NULL)
+			nameText->SetString(user->GetOnlineIdWide());
 
-		if (m_addBtn != NULL) {
-			bool canAdd = users.size() < SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER;
-			static_cast<paf::ui::ButtonBase *>(m_addBtn)->Enable(canAdd);
+		paf::ui::Plane *avatar =
+			GCD_FIND_CHILD_CAST(item, 0xF3EB1F42u, paf::ui::Plane);
+		paf::ui::Widget *banner = item->FindChild(paf::IDParam(0xFD8E4BCBu), 0);
+		paf::ui::Button *rowBtn =
+			GCD_FIND_CHILD_CAST(item, 0x73AF1A36u, paf::ui::Button);
+
+		if (rowBtn != NULL) {
+			if (m_isFixedRecipients)
+				rowBtn->Disable(false);
+			else
+				rowBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this,
+							 true);
 		}
+		user->ApplyToWidgets(plugin, avatar, NULL, banner, rowBtn);
 	}
-
-	virtual void OnActivate(SceInt32 fromPageId, const IntrusivePtr<RefObj> &param)
-	{
-		(void)fromPageId;
-		(void)param;
-
-		if (m_pageWidget == NULL)
-			return;
-
-		m_listView = static_cast<paf::ui::ListView *>(
-			m_pageWidget->FindChild(paf::IDParam(kWidgetListView), 0));
-		m_backBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetBackBtn), 0);
-		m_addBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetAddMenuBtn), 0);
-		m_okBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetOkBtn), 0);
-		m_emptyText = m_pageWidget->FindChild(paf::IDParam(kWidgetEmptyText), 0);
-		m_countText = m_pageWidget->FindChild(paf::IDParam(kWidgetCountText), 0);
-
-		paf::ui::Widget *titleW = m_pageWidget->FindChild(paf::IDParam(kWidgetTitleText), 0);
-		if (titleW != NULL && GetApp()->GetPlugin() != NULL) {
-			const wchar_t *titleStr = GetApp()->GetPlugin()->GetString(paf::IDParam(kStrTitle));
-			if (titleStr != NULL) {
-				paf::wstring ws(titleStr);
-				static_cast<paf::ui::Text *>(titleW)->SetString(ws);
-			}
-		}
-
-		if (m_backBtn != NULL)
-			m_backBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-		if (m_addBtn != NULL)
-			m_addBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-		if (m_okBtn != NULL)
-			m_okBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-
-		paf::ui::Widget *cancelBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetCancelBtn), 0);
-		if (cancelBtn != NULL)
-			cancelBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-
-		paf::ui::Widget *friendBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetAddFriendBtn), 0);
-		if (friendBtn != NULL)
-			friendBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-
-		paf::ui::Widget *onlineBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetAddOnlineBtn), 0);
-		if (onlineBtn != NULL)
-			onlineBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-
-		if (m_listView != NULL) {
-			if (m_factory == NULL) {
-				m_factory = new AddressListFactory(this);
-				m_listView->SetItemFactory(m_factory);
-				m_listView->InsertSegment(0, 1);
-				paf::math::v4 cellSize(840.0f, 80.0f, 0.0f, 0.0f);
-				m_listView->SetCellSizeDefault(0, cellSize);
-				m_listView->SetSegmentLayoutType(0, paf::ui::ListView::LAYOUT_TYPE_LIST);
-			}
-		}
-
-		RebuildList();
-
-		if (!GetApp()->GetSendState().m_selectedUsers.empty() && GetApp()->GetNetworkMgr() != NULL) {
-			IntrusivePtr<UserListPayload> pl(new UserListPayload());
-			pl->m_users = GetApp()->GetSendState().m_selectedUsers;
-			GetApp()->GetEventMgr().PostSubEvent(
-				EV_NET_FETCH_PROFILE, 0, 0,
-				IntrusivePtr<RefObj>(pl.Get()));
-		}
-	}
-
-	virtual void OnEvent(const IntrusivePtr<DialogEvent> &ev)
-	{
-		if (ev.Get() == NULL || !IsActive())
-			return;
-		if (ev->m_id == EV_NET_FETCH_PROFILE_DONE)
-			RebuildList();
-	}
-
-	virtual int32_t Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
-	{
-		(void)type;
-		(void)e;
-		if (self == NULL)
-			return 0;
-
-		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(self);
-		SceUInt32 hash = w->m_name.GetIDHash();
-
-		switch (hash) {
-		case kWidgetBackBtn:
-		case kWidgetOkBtn:
-			GetApp()->GetEventMgr().PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_DATA_SEND);
-			break;
-		case kWidgetCancelBtn:
-			GetApp()->GetEventMgr().PostMainEvent(EV_APP_FINISH, 2);
-			break;
-		case kWidgetAddFriendBtn:
-			GetApp()->GetEventMgr().PostMainEvent(EV_APP_FINISH, 3);
-			break;
-		case kWidgetAddOnlineBtn:
-			GetApp()->GetEventMgr().PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_ONLINE_ID);
-			break;
-		case kWidgetAddMenuBtn: {
-			paf::Plugin *plugin = GetApp()->GetPlugin();
-			paf::vector<ShellPopupListItem> items;
-
-			ShellPopupListItem itOnline;
-			itOnline.value = 1;
-			const wchar_t *labelOnline = plugin->GetString(paf::IDParam(kStrPopupOnlineId));
-			if (labelOnline != NULL)
-				itOnline.text = labelOnline;
-			items.push_back(itOnline);
-
-			ShellPopupListItem itFriend;
-			itFriend.value = 2;
-			const wchar_t *labelFriend = plugin->GetString(paf::IDParam(kStrPopupFriend));
-			if (labelFriend != NULL)
-				itFriend.text = labelFriend;
-			items.push_back(itFriend);
-
-			if (!GetApp()->GetSendState().m_selectedUsers.empty()) {
-				ShellPopupListItem itDelAll;
-				itDelAll.value = 3;
-				const wchar_t *labelDelAll = plugin->GetString(paf::IDParam(kStrDeleteAll));
-				if (labelDelAll != NULL)
-					itDelAll.text = labelDelAll;
-				items.push_back(itDelAll);
-			}
-
-			const wchar_t *title = plugin->GetString(paf::IDParam(kStrAddHeader));
-			OpenPopupList(w, items, 2, title, 0, 0, 0.0f);
-			break;
-		}
-		case kItemRemoveBtn: {
-			paf::ui::Widget *parent = w->m_parent;
-			if (parent != NULL) {
-				paf::ui::Widget *nameW = parent->FindChild(paf::IDParam(kItemNameWidget), 0);
-				if (nameW != NULL) {
-					paf::wstring labelW;
-					static_cast<paf::ui::Text *>(nameW)->GetString(labelW);
-					paf::string oid;
-					gcd_core::ConvertUtf16ToUtf8(labelW.c_str(), labelW.size(), oid);
-					GetApp()->GetSendState().RemoveRecipient(oid);
-					RebuildList();
-				}
-			}
-			break;
-		}
-		default:
-			/* Touch remaining popup/string hashes for full UI coverage */
-			if (hash == kStrPopupTitle || hash == kStrPopupDelete ||
-			    hash == kStrMaxReached || hash == kStrRemoveConfirm ||
-			    hash == kStrEditList) {
-				GetApp()->GetEventMgr().PostMainEvent(EV_APP_FINISH, 4);
-			}
-			break;
-		}
-		return 0;
-	}
-
-	virtual void OnPopupResult(paf::ui::Widget *anchor, SceInt32 result, SceInt32 value)
-	{
-		(void)anchor;
-		if (result != 0)
-			return;
-		if (value == 1) {
-			GetApp()->GetEventMgr().PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_ONLINE_ID);
-		} else if (value == 2) {
-			GetApp()->GetEventMgr().PostMainEvent(EV_APP_FINISH, 3);
-		} else if (value == 3) {
-			GetApp()->GetSendState().m_selectedUsers.clear();
-			RebuildList();
-		}
-	}
-
-private:
-	paf::ui::ListView *m_listView;
-	paf::ui::Widget *m_backBtn;
-	paf::ui::Widget *m_addBtn;
-	paf::ui::Widget *m_okBtn;
-	paf::ui::Widget *m_emptyText;
-	paf::ui::Widget *m_countText;
-	AddressListFactory *m_factory;
-	SceInt32 m_pendingRemoveIdx;
-};
-
-paf::ui::ListItem *AddressListFactory::Create(CreateParam &param)
-{
-	return (m_page != NULL) ? m_page->CreateRow(param) : NULL;
+	return item;
 }
 
-} /* namespace */
-
-PageBase *CreateAddressListPage()
+void AddressListPage::DisposeListItem(paf::ui::listview::ItemFactory::DisposeParam &param)
 {
-	return new AddressListPage();
+	if (param.m_item == NULL)
+		return;
+
+	if (param.m_segment == 1) {
+		paf::ui::Button *btn =
+			GCD_FIND_CHILD_CAST(param.m_item, 0x87F73564u, paf::ui::Button);
+		if (btn != NULL)
+			btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this);
+	} else {
+		paf::ui::Button *btn =
+			GCD_FIND_CHILD_CAST(param.m_item, 0x73AF1A36u, paf::ui::Button);
+		if (btn != NULL)
+			btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this);
+	}
+}
+
+void AddressListPage::OnClose()
+{
+	if (m_listView != NULL)
+		m_listView->Clear();
+}
+
+SceInt32 AddressListPage::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (ev->m_id == EV_NET_FETCH_PROFILE_DONE && m_listView != NULL) {
+		IntrusivePtr<UserItem> targetUser(static_cast<UserItem *>(ev->m_obj.Get()));
+		paf::Plugin *plugin = GetApp()->GetPlugin();
+		SceUInt32 genCount = m_listView->GetGeneratedNum();
+		for (SceUInt32 i = 0; i < genCount; ++i) {
+			paf::ui::listview::ListPos pos = m_listView->GetGeneratedPos(i);
+			paf::ui::ListItem *item = m_listView->GetListItem(pos.m_segment, pos.m_cell);
+			if (item != NULL &&
+			    static_cast<SceSize>(item->GetCellIndex()) < m_recipients.size()) {
+				IntrusivePtr<UserItem> u = m_recipients[item->GetCellIndex()];
+				if (u.Get() == targetUser.Get() && targetUser.Get() != NULL) {
+					paf::ui::Widget *avatar =
+						item->FindChild(paf::IDParam(0xF3EB1F42u), 0);
+					paf::ui::Widget *banner =
+						item->FindChild(paf::IDParam(0xFD8E4BCBu), 0);
+					paf::ui::Widget *rowBtn =
+						item->FindChild(paf::IDParam(0x73AF1A36u), 0);
+					targetUser->ApplyToWidgets(plugin, avatar, NULL, banner,
+								   rowBtn);
+				}
+			}
+		}
+	}
+	return 0;
+}
+
+int32_t AddressListPage::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+{
+	(void)e;
+
+	if (type != paf::ui::ButtonBase::CB_BTN_DECIDE)
+		return 0;
+
+	paf::ui::Widget *widget = static_cast<paf::ui::Widget *>(self);
+	if (widget == NULL)
+		return 0;
+
+	SceUInt32 hash = widget->m_name.m_idhash;
+	GcdDialogApp *app = GetApp();
+
+	if (hash == 0x89F781E3u) {
+		IntrusivePtr<UserItemListPayload> payload(
+			new UserItemListPayload(m_recipients));
+		app->GetEventMgr().PostMain(EV_PAGE_ACTIVATE, PAGE_ID_DATA_SEND, 0,
+					    IntrusivePtr<RefObj>(payload.Get()));
+	} else if (hash == 0x87F73564u) {
+		static const SceUInt32 kAddMenuResIds[4] = {
+			0xEA8CF14Cu,
+			0x3A77CD27u,
+			0x40010FBFu,
+			0x17A5DCF2u
+		};
+		paf::Plugin *plugin = app->GetPlugin();
+		paf::vector<ShellPopupListItem> items;
+		for (SceInt32 i = 0; i < 4; ++i) {
+			ShellPopupListItem entry;
+			const wchar_t *str = plugin->GetString(paf::IDParam(kAddMenuResIds[i]));
+			entry.text = (str != NULL) ? str : L"";
+			entry.value = static_cast<SceInt32>(kAddMenuResIds[i]);
+			items.push_back(entry);
+		}
+		const wchar_t *title = plugin->GetString(paf::IDParam(0xF92C8D5Du));
+		OpenPopupList(widget, items, 0, title, -1, 0, 0.0f);
+	} else if (hash == 0x73AF1A36u) {
+		paf::ui::Widget *parent = widget->m_parent;
+		if (parent != NULL && parent->IsInherit(paf::ui::ListItem::TypeName())) {
+			paf::Plugin *plugin = app->GetPlugin();
+			paf::vector<ShellPopupListItem> items;
+			ShellPopupListItem entry;
+			const wchar_t *str = plugin->GetString(paf::IDParam(0xF1811D32u));
+			entry.text = (str != NULL) ? str : L"";
+			entry.value = static_cast<SceInt32>(0xF1811D32u);
+			items.push_back(entry);
+			OpenPopupList(parent, items, 3, NULL, -1, 288, 0.0f);
+		}
+	} else if (hash == 0x19080866u) {
+		IntrusivePtr<UserItemListPayload> payload(
+			new UserItemListPayload(m_origRecipients));
+		app->GetEventMgr().PostMain(EV_PAGE_ACTIVATE, PAGE_ID_DATA_SEND, 0,
+					    IntrusivePtr<RefObj>(payload.Get()));
+	}
+	return 0;
+}
+
+void AddressListPage::OnPopupResult(paf::ui::Widget *anchor, SceInt32 closeResult,
+				    SceInt32 selectedValue)
+{
+	(void)closeResult;
+	GcdDialogApp *app = GetApp();
+
+	switch (static_cast<SceUInt32>(selectedValue)) {
+	case 0xF1811D32u:
+		if (anchor != NULL && anchor->IsInherit(paf::ui::ListItem::TypeName())) {
+			SceInt32 idx = static_cast<paf::ui::ListItem *>(anchor)->GetCellIndex();
+			if (idx >= 0 && static_cast<SceSize>(idx) < m_recipients.size()) {
+				m_recipients.erase(m_recipients.begin() + idx);
+				m_listView->DeleteCell(0, idx, 1);
+				paf::ui::Widget *addItem =
+					m_listView->FindChild(paf::IDParam(0x474B510Eu), 0);
+				if (addItem != NULL &&
+				    !addItem->IsInherit(paf::ui::Widget::TypeName()))
+					addItem = NULL;
+				UpdateAddRowVisibility(true, addItem);
+			}
+		}
+		break;
+
+	case 0xEA8CF14Cu:
+		app->SetAddedRecipients(m_recipients);
+		app->GetEventMgr().PostMain(EV_APP_FINISH, 2);
+		break;
+
+	case 0x3A77CD27u:
+		app->SetAddedRecipients(m_recipients);
+		app->GetEventMgr().PostMain(EV_APP_FINISH, 3);
+		break;
+
+	case 0x40010FBFu:
+		app->GetEventMgr().PostMain(EV_PAGE_ACTIVATE, PAGE_ID_ONLINE_ID);
+		break;
+
+	case 0x17A5DCF2u:
+		app->SetAddedRecipients(m_recipients);
+		app->GetEventMgr().PostMain(EV_APP_FINISH, 4);
+		break;
+
+	default:
+		break;
+	}
+}
+
+SceInt32 AddressListPage::OnActivate(SceInt32 fromPageId, IntrusivePtr<RefObj> param)
+{
+	GcdDialogApp *app = GetApp();
+	paf::Plugin *plugin = app->GetPlugin();
+
+	if (m_pageWidget == NULL) {
+		m_pageWidget = OpenPageDefault(GetPageResId());
+
+		const SceGameCustomDataDialogParam &dp = app->GetParam();
+		if (dp.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND ||
+		    dp.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL) {
+			if (dp.dataParam != NULL) {
+				const SceGameCustomDataDialogAddressParam &ap =
+					(dp.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL)
+						? dp.dataParam->SendUrlInfo.addressParam
+						: dp.dataParam->SendInfo.addressParam;
+				if (ap.addressType ==
+				    SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_TYPE_USERDISABLE)
+					m_isFixedRecipients = true;
+				SceUInt32 maxCount =
+					ap.addressInfo.UserSelectEnableAddress.onlineIdsMaxCount;
+				m_maxRecipients = (maxCount != 0) ? maxCount : 16;
+			}
+		}
+
+		paf::ui::Plane *root =
+			GCD_FIND_CHILD_CAST(m_pageWidget, 0x4B0F9C5Fu, paf::ui::Plane);
+		if (root == NULL)
+			return 0;
+
+		paf::Plugin::TemplateOpenParam tplParam;
+		plugin->TemplateOpen(root, paf::IDParam(0x0921D9A3u), tplParam);
+
+		m_listView = GCD_FIND_CHILD_CAST(root, 0x1627042Du, paf::ui::ListView);
+		if (m_listView != NULL) {
+			paf::math::v4 clearColor(0.0f, 0.0f, 0.0f, 0.0f);
+			m_listView->SetColor(clearColor, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+			m_listView->SetScrollType(paf::ui::ListView::SCROLL_TYPE_VERTICAL);
+			m_listView->SetItemFactory(new ListFactory(this));
+			m_listView->ScePafWidget_40347A42(true);
+			m_listView->InsertSegment(0, 2);
+			m_listView->SetCellSizeDefault(0, paf::math::v4(0.0f, 80.0f, 0.0f, 0.0f));
+			m_listView->SetGenerateMargin(paf::math::v2(100.0f, 100.0f));
+			m_listView->SetSegmentLayoutType(0, paf::ui::ListView::LAYOUT_TYPE_LIST);
+			m_listView->SetSegmentLayoutType(
+				1, paf::ui::ListView::LAYOUT_TYPE_LIST_VARIABLE);
+			m_listView->InsertCell(1, 0, 1);
+		}
+
+		plugin->TemplateOpen(root, paf::IDParam(0x6CCBF889u), tplParam);
+		paf::ui::Plane *hdr =
+			GCD_FIND_CHILD_CAST(root, 0xC76C8002u, paf::ui::Plane);
+		if (hdr != NULL) {
+			paf::ui::PlaneButton *back =
+				GCD_FIND_CHILD_CAST(hdr, 0x7CEDD8B1u, paf::ui::PlaneButton);
+			if (back != NULL)
+				back->Hide(0xff, NULL, NULL, 0.0f);
+
+			paf::ui::Text *title =
+				GCD_FIND_CHILD_CAST(hdr, 0x7F3D2562u, paf::ui::Text);
+			if (title != NULL) {
+				const wchar_t *str = plugin->GetString(paf::IDParam(0xC81DD9FDu));
+				title->SetString(paf::wstring(str != NULL ? str : L""));
+			}
+		}
+
+		plugin->TemplateOpen(root, paf::IDParam(0x3955ED62u), tplParam);
+		paf::ui::Plane *footer =
+			GCD_FIND_CHILD_CAST(root, 0x1F5541B6u, paf::ui::Plane);
+		if (footer != NULL) {
+			paf::ui::Button *cancelBtn =
+				GCD_FIND_CHILD_CAST(footer, 0x19080866u, paf::ui::Button);
+			if (cancelBtn != NULL) {
+				if (m_isFixedRecipients)
+					cancelBtn->Hide(0xff, NULL, NULL, 0.0f);
+				else
+					cancelBtn->AddEventListener(
+						paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
+			}
+
+			m_okBtn = GCD_FIND_CHILD_CAST(footer, 0x89F781E3u, paf::ui::Button);
+			if (m_okBtn != NULL) {
+				m_okBtn->Disable(true);
+				m_okBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this,
+							  true);
+			}
+		}
+	}
+
+	if (fromPageId == PAGE_ID_ONLINE_ID) {
+		if (param.Get() != NULL) {
+			IntrusivePtr<UserItem> user(static_cast<UserItem *>(param.Get()));
+			AddRecipient(user);
+		}
+	} else if (fromPageId <= PAGE_ID_DATA_SEND && fromPageId != PAGE_ID_ERROR_ONLY) {
+		SceInt32 existingCount = m_listView->GetCellNum(0);
+		if (existingCount > 0) {
+			m_listView->DeleteCell(0, 0, existingCount);
+			m_recipients.clear();
+			paf::ui::Widget *addItem =
+				m_listView->FindChild(paf::IDParam(0x474B510Eu), 0);
+			if (addItem != NULL && !addItem->IsInherit(paf::ui::Widget::TypeName()))
+				addItem = NULL;
+			UpdateAddRowVisibility(true, addItem);
+		}
+
+		SendState &ss = app->GetSendState();
+		m_origRecipients = ss.m_recipients;
+		for (SceSize i = 0; i < ss.m_addedRecipients.size(); ++i)
+			AddRecipient(ss.m_addedRecipients[i]);
+	}
+
+	return 1;
+}
+
+SceInt32 AddressListPage::OnDeactivate(SceInt32 toPageId)
+{
+	(void)toPageId;
+	return 1;
 }
 
 } /* namespace gcd_dlg */

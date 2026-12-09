@@ -1,14 +1,15 @@
 /*
  * SceNpGameCustomDataDlgImpl (vs0:sys/external/libcdlg_game_custom_data_impl.suprx):
- * Module entry points and paf::Plugin interface callbacks (Init, Start, Stop, Exit).
+ * module_start/module_stop and paf::Plugin lifecycle callbacks.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
 #include <kernel/modulemgr.h>
 #include <module/module.h>
+#include <plugin.h>
 #include <std/stdio.h>
 #include <std/string.h>
+#include <common_dialog.h>
 #include "gcd_dialog_impl.h"
 
 extern "C" {
@@ -18,16 +19,16 @@ void gcdImplCrtFini(void);
 
 namespace gcd_dlg {
 
-static GcdDialogApp *g_app = NULL;
+static GcdDialogApp *s_app = NULL;
 
 GcdDialogApp *GetApp()
 {
-	return g_app;
+	return s_app;
 }
 
 static void OnPluginInit(paf::Plugin *plugin)
 {
-	g_app = new GcdDialogApp(plugin);
+	s_app = new GcdDialogApp(plugin);
 }
 
 static void OnPluginStart(paf::Plugin *plugin)
@@ -35,49 +36,62 @@ static void OnPluginStart(paf::Plugin *plugin)
 	(void)plugin;
 
 	SceNpCommunicationId commId;
-	sce_paf_memset(&commId, 0, sizeof(commId));
-
 	SceNpCommunicationId *commPtr = NULL;
+	sce_paf_memset(&commId, 0, sizeof(commId));
 	if (SceNpManager_96DF1B76(&commPtr) == 0 && commPtr != NULL)
 		commId = *commPtr;
 
-	CommonDialogGameCustomDataParam workCopy;
-	sce_paf_memset(&workCopy, 0, sizeof(workCopy));
+	SceGameCustomDataDialogParam paramCopy;
+	GameCustomDataPluginState stateCopy;
+	sce_paf_memset(&paramCopy, 0, sizeof(paramCopy));
+	sce_paf_memset(&stateCopy, 0, sizeof(stateCopy));
 
 	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 	CommonDialogGameCustomDataParam *work =
 		static_cast<CommonDialogGameCustomDataParam *>(
 			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
+	sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL) {
-		sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
-		work->apiName[sizeof(work->apiName) - 1] = '\0';
-		workCopy = *work;
-		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
+		paramCopy = work->param;
+		stateCopy.dialogStatus = work->dialogStatus;
+		for (SceSize i = 0; i < SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i)
+			stateCopy.addresses[i] = work->addresses[i];
+		stateCopy.addressCount = work->addressCount;
+		for (SceSize i = 0; i < SCE_GAME_CUSTOM_DATA_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i)
+			stateCopy.sentNpId[i] = work->sentNpId[i];
+		stateCopy.sentNpIdCount = work->sentNpIdCount;
+		sce_paf_memcpy(stateCopy.savedBody, work->pluginSendState,
+			       sizeof(stateCopy.savedBody));
+		stateCopy.reservedPad = 0;
 	}
+	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
 	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 
-	char titleBuf[32];
-	sce_paf_memset(titleBuf, 0, sizeof(titleBuf));
-	sce_paf_strncpy(titleBuf, "NpGameCustomDataDialog", sizeof(titleBuf));
+	char component[32];
+	sce_paf_memset(component, 0, sizeof(component));
+	sce_paf_strncpy(component, "NpGameCustomDataDialog", sizeof(component));
 
 	paf::string commStr;
-	gcd_core::FormatStringV(commStr, "%s_%02d",
-				commId.data, static_cast<unsigned int>(static_cast<unsigned char>(commId.num)));
-	SceNpManager_9554802B("NpGameCustomDataDialog", commStr.c_str(), titleBuf);
+	gcd_core::FormatStringV(commStr, "%s_%02d", commId.data,
+				static_cast<unsigned int>(static_cast<unsigned char>(commId.num)));
+	SceNpManager_9554802B("NpGameCustomDataDialog", commStr.c_str(), component);
 
-	if (g_app != NULL && g_app->Start(&workCopy, &commId) != 0) {
-		SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
-		CommonDialogGameCustomDataParam *slot =
-			static_cast<CommonDialogGameCustomDataParam *>(
-				SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
-		if (slot != NULL) {
-			sce_paf_strncpy(slot->apiName, "setDialogResults", sizeof(slot->apiName) - 1);
-			slot->apiName[sizeof(slot->apiName) - 1] = '\0';
-			g_app->WriteResults(slot);
-			sce_paf_memset(slot->apiName, 0, sizeof(slot->apiName));
+	if (s_app != NULL) {
+		if (s_app->Initialize(&stateCopy, &paramCopy, &commId) != 0) {
+			SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+			CommonDialogGameCustomDataParam *resWork =
+				static_cast<CommonDialogGameCustomDataParam *>(
+					SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
+			sce_paf_strncpy(resWork->apiName, "setDialogResults",
+					sizeof(resWork->apiName) - 1);
+			resWork->apiName[sizeof(resWork->apiName) - 1] = '\0';
+			if (resWork != NULL)
+				s_app->WriteDialogResults(resWork);
+			sce_paf_memset(resWork->apiName, 0, sizeof(resWork->apiName));
+			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
+			sceGameCustomDataDialogAbort();
 		}
-		SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
-		sceGameCustomDataDialogAbort();
 	}
 }
 
@@ -86,16 +100,14 @@ static void OnPluginStop(paf::Plugin *plugin)
 	(void)plugin;
 
 	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
-	CommonDialogGameCustomDataParam *slot =
+	CommonDialogGameCustomDataParam *work =
 		static_cast<CommonDialogGameCustomDataParam *>(
 			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
-	if (slot != NULL) {
-		sce_paf_strncpy(slot->apiName, "setDialogResults", sizeof(slot->apiName) - 1);
-		slot->apiName[sizeof(slot->apiName) - 1] = '\0';
-		if (g_app != NULL)
-			g_app->WriteResults(slot);
-		sce_paf_memset(slot->apiName, 0, sizeof(slot->apiName));
-	}
+	sce_paf_strncpy(work->apiName, "setDialogResults", sizeof(work->apiName) - 1);
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
+	if (work != NULL && s_app != NULL)
+		s_app->WriteDialogResults(work);
+	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
 	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 }
 
@@ -103,35 +115,33 @@ static void OnPluginExit(paf::Plugin *plugin)
 {
 	(void)plugin;
 
-	paf::string launchUri;
-
 	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
-	CommonDialogGameCustomDataParam *slot =
+	CommonDialogGameCustomDataParam *work =
 		static_cast<CommonDialogGameCustomDataParam *>(
 			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA));
-	if (slot != NULL) {
-		sce_paf_strncpy(slot->apiName, "setSendData", sizeof(slot->apiName) - 1);
-		slot->apiName[sizeof(slot->apiName) - 1] = '\0';
-		if (g_app != NULL) {
-			g_app->WriteSendData(slot);
-			launchUri = g_app->GetLaunchUri();
-		}
-		sce_paf_memset(slot->apiName, 0, sizeof(slot->apiName));
-	}
+	sce_paf_strncpy(work->apiName, "setSendData", sizeof(work->apiName) - 1);
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
+	if (work != NULL && s_app != NULL)
+		s_app->WriteSendData(work);
+	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
 	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_GAME_CUSTOM_DATA);
 
-	if (g_app != NULL) {
-		g_app->Stop();
-		delete g_app;
-		g_app = NULL;
+	paf::string launchUri;
+	if (s_app != NULL) {
+		launchUri = s_app->GetLaunchUri();
+		s_app->Terminate();
+		delete s_app;
+		s_app = NULL;
 	}
 
 	if (!launchUri.empty()) {
 		if (sce_paf_strncmp(launchUri.c_str(), "http:", 5) == 0 ||
 		    sce_paf_strncmp(launchUri.c_str(), "https:", 6) == 0) {
-			sceShellUtilRequestLaunchApp(launchUri.c_str(), 0);
+			SceShellUtilLaunchAppParam launchParam;
+			launchParam.cmd = launchUri.c_str();
+			sceShellUtilRequestLaunchApp(&launchParam);
 		} else {
-			sceAppMgrLaunchAppByUri(0x120000u, launchUri.c_str());
+			sceAppMgrLaunchAppByUri(0x00120000u, launchUri.c_str());
 		}
 	}
 }
@@ -154,11 +164,9 @@ static GcdPluginInterface s_pluginInterface = {
 
 } /* namespace gcd_dlg */
 
-extern "C" {
-
-int module_start(SceSize arglen, const void *argp)
+extern "C" int module_start(SceSize args, const void *argp)
 {
-	(void)arglen;
+	(void)args;
 	gcdImplCrtInit();
 	if (argp != NULL) {
 		paf::Module *mod = *static_cast<paf::Module *const *>(argp);
@@ -168,12 +176,10 @@ int module_start(SceSize arglen, const void *argp)
 	return SCE_KERNEL_START_SUCCESS;
 }
 
-int module_stop(SceSize arglen, const void *argp)
+extern "C" int module_stop(SceSize args, const void *argp)
 {
-	(void)arglen;
+	(void)args;
 	(void)argp;
 	gcdImplCrtFini();
 	return SCE_KERNEL_STOP_SUCCESS;
 }
-
-} /* extern "C" */

@@ -1,13 +1,15 @@
 /*
  * SceNpGameCustomDataDlgImpl (vs0:sys/external/libcdlg_game_custom_data_impl.suprx):
- * OnlineIdInputPage (pageId=8, res=0xD9A7A1E6) - manual Online ID lookup & block check.
+ * OnlineIdInputPage (Page 8, 0xD9A7A1E6): manual PSN Online ID entry, format
+ * validation, NP ID resolution, and block-list check.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
 #include <std/stdio.h>
 #include <std/string.h>
-#include <wchar.h>
+#include <timer/timer.h>
+#include <widget/w_plane.h>
+#include <widget/w_plane_button.h>
 #include <widget/w_button.h>
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
@@ -15,264 +17,312 @@
 
 namespace gcd_dlg {
 
-namespace {
+__attribute__((noinline)) bool ValidateOnlineId(const char *str)
+{
+	if (str == NULL)
+		return false;
 
-static const SceUInt32 kPageResId          = 0xD9A7A1E6u;
-static const SceUInt32 kWidgetBackBtn      = 0x7CEDD8B1u;
-static const SceUInt32 kWidgetTitleText    = 0x6CCBF889u;
-static const SceUInt32 kWidgetSubtitleText = 0x7F3D2562u;
-static const SceUInt32 kWidgetHintText     = 0xC76C8002u;
-static const SceUInt32 kWidgetTextBox      = 0x40010FBFu;
-static const SceUInt32 kWidgetAddBtn       = 0x083018A4u;
-static const SceUInt32 kStrWaitMsg         = 0x632B6733u;
-static const SceUInt32 kStrInvalidId       = 0x61E9A49Cu;
-static const SceUInt32 kStrNotFound        = 0x74D14C19u;
-static const SceUInt32 kStrBlocked         = 0x780F5C22u;
-static const SceUInt32 kStrAlreadyAdded    = 0x7B25FDD2u;
-static const SceUInt32 kStrSelfId          = 0x85535A09u;
-static const SceUInt32 kStrRuleHeader      = 0xB4953820u;
-static const SceUInt32 kStrRule1           = 0xB84276B7u;
-static const SceUInt32 kStrRule2           = 0xE38ABDC6u;
-static const SceUInt32 kStrRule3           = 0xEC16EB41u;
-static const SceUInt32 kStrBullet          = 0xEE212C01u;
-static const SceUInt32 kStrInputGuide      = 0xF95C5E43u;
+	SceInt32 len = static_cast<SceInt32>(sce_paf_strlen(str));
+	if (len < 3 || len > 16)
+		return false;
 
-class OnlineIdInputPage : public PageBase {
-public:
-	OnlineIdInputPage()
-		: m_backBtn(NULL),
-		  m_addBtn(NULL),
-		  m_textBox(NULL),
-		  m_busy(false)
-	{
-	}
+	char first = str[0];
+	if (!((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')))
+		return false;
 
-	virtual ~OnlineIdInputPage() {}
-
-	virtual SceInt32 GetPageId() const { return PAGE_ID_ONLINE_ID; }
-	virtual paf::IDParam GetPageResourceId() const { return paf::IDParam(kPageResId); }
-
-	void ShowInfoDialog(SceUInt32 resId, const paf::wstring *customMsg = NULL)
-	{
-		IntrusivePtr<DialogOpenPayload> p(new DialogOpenPayload());
-		p->m_dialogType = DIALOG_TYPE_MSG;
-		p->m_msgResId = resId;
-		p->m_layout = SceCommonGuiDialog_2A68B4A4;
-		p->m_okEventId = EV_ONLINE_ID_ERROR_OK;
-		p->m_cancelEventId = EV_ONLINE_ID_ERROR_OK;
-		if (customMsg != NULL)
-			p->m_message = *customMsg;
-		GetApp()->GetDialogMgr()->OpenDialog(p);
-	}
-
-	paf::wstring BuildRulesErrorText(SceUInt32 headerResId)
-	{
-		paf::Plugin *plugin = GetApp()->GetPlugin();
-		const wchar_t *hdr = plugin->GetString(paf::IDParam(headerResId));
-		const wchar_t *bullet = plugin->GetString(paf::IDParam(kStrBullet));
-		const wchar_t *ruleOne = plugin->GetString(paf::IDParam(kStrRule1));
-		const wchar_t *ruleTwo = plugin->GetString(paf::IDParam(kStrRule2));
-		const wchar_t *ruleThree = plugin->GetString(paf::IDParam(kStrRule3));
-
-		wchar_t buf[512];
-		sce_paf_memset(buf, 0, sizeof(buf));
-		sce_paf_swprintf(buf, 512, L"%s\n\n%s%s\n%s%s\n%s%s",
-				 hdr != NULL ? hdr : L"",
-				 bullet != NULL ? bullet : L"", ruleOne != NULL ? ruleOne : L"",
-				 bullet != NULL ? bullet : L"", ruleTwo != NULL ? ruleTwo : L"",
-				 bullet != NULL ? bullet : L"", ruleThree != NULL ? ruleThree : L"");
-		return paf::wstring(buf);
-	}
-
-	virtual void OnActivate(SceInt32 fromPageId, const IntrusivePtr<RefObj> &param)
-	{
-		(void)fromPageId;
-		(void)param;
-		m_busy = false;
-		m_pendingUser.Reset(NULL);
-
-		if (m_pageWidget == NULL)
-			return;
-
-		m_backBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetBackBtn), 0);
-		m_addBtn = m_pageWidget->FindChild(paf::IDParam(kWidgetAddBtn), 0);
-		m_textBox = static_cast<paf::ui::TextBox *>(
-			m_pageWidget->FindChild(paf::IDParam(kWidgetTextBox), 0));
-
-		if (m_backBtn != NULL)
-			m_backBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-		if (m_addBtn != NULL)
-			m_addBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, 0);
-
-		paf::ui::Widget *titleW = m_pageWidget->FindChild(paf::IDParam(kWidgetTitleText), 0);
-		paf::ui::Widget *subW = m_pageWidget->FindChild(paf::IDParam(kWidgetSubtitleText), 0);
-		paf::ui::Widget *hintW = m_pageWidget->FindChild(paf::IDParam(kWidgetHintText), 0);
-		paf::Plugin *plugin = GetApp()->GetPlugin();
-		if (plugin != NULL) {
-			if (hintW != NULL) {
-				const wchar_t *g = plugin->GetString(paf::IDParam(kStrInputGuide));
-				const wchar_t *h = plugin->GetString(paf::IDParam(kStrRuleHeader));
-				wchar_t buf[256];
-				sce_paf_memset(buf, 0, sizeof(buf));
-				sce_paf_swprintf(buf, 256, L"%s\n%s",
-						 g != NULL ? g : L"",
-						 h != NULL ? h : L"");
-				paf::wstring ws(buf);
-				static_cast<paf::ui::Text *>(hintW)->SetString(ws);
-			}
-			(void)titleW;
-			(void)subW;
-		}
-
-		if (m_textBox != NULL) {
-			paf::wstring empty;
-			m_textBox->SetString(empty);
-			m_textBox->SetEditMode(true);
-			m_textBox->BeginEdit();
-			m_textBox->AddEventListener(0x10000007, this, 0);
-			m_textBox->AddEventListener(0x10000008, this, 0);
-			m_textBox->AddEventListener(0x1000000B, this, 0);
-			m_textBox->AddEventListener(0x1000000C, this, 0);
+	for (SceInt32 i = 1; i < len; ++i) {
+		char c = str[i];
+		if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+		      (c >= '0' && c <= '9') || c == '_' || c == '-')) {
+			return false;
 		}
 	}
+	return true;
+}
 
-	virtual void OnDeactivate(SceInt32 toPageId)
-	{
-		(void)toPageId;
-		if (m_textBox != NULL && m_textBox->IsEditing())
-			m_textBox->EndEdit();
+OnlineIdInputPage::OnlineIdInputPage()
+	: m_okBtn(NULL),
+	  m_backBtn(NULL),
+	  m_labelText(NULL),
+	  m_textBox(NULL)
+{
+}
+
+OnlineIdInputPage::~OnlineIdInputPage()
+{
+}
+
+inline void OnlineIdInputPage::ShiftInputWidgets(float deltaY)
+{
+	paf::ui::Widget *widgets[3] = { m_labelText, m_textBox, m_okBtn };
+	for (SceInt32 i = 0; i < 3; ++i) {
+		if (widgets[i] == NULL)
+			continue;
+		paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+		paf::math::v4 pos = widgets[i]->GetPos(0, NULL, zero);
+		pos.set_y(pos.extract_y() + deltaY);
+		paf::Timer *timer = new paf::Timer();
+		if (timer != NULL)
+			timer->InitTimer(0.0f, 0, 0, -1, NULL);
+		widgets[i]->SetPos(pos, timer, paf::ui::Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 	}
+}
 
-	void SubmitOnlineId()
-	{
-		if (m_busy || m_textBox == NULL)
-			return;
+void OnlineIdInputPage::SubmitOnlineId()
+{
+	GcdDialogApp *app = GetApp();
 
-		paf::wstring textW;
+	if (m_textBox != NULL && m_textBox->IsEditing())
+		m_textBox->EndEdit();
+
+	paf::wstring textW;
+	if (m_textBox != NULL)
 		m_textBox->GetString(textW);
 
-		paf::string normalized;
-		if (!NormalizeOnlineId(textW, normalized)) {
-			paf::wstring msg = BuildRulesErrorText(kStrInvalidId);
-			ShowInfoDialog(kStrInvalidId, &msg);
-			return;
+	paf::string onlineId = gcd_core::Utf16ToUtf8(textW);
+	if (onlineId.empty())
+		return;
+
+	IntrusivePtr<UserItem> user = app->GetDataMgr()->GetOrCreateUser(onlineId.c_str());
+
+	if (user->HasResolvedNpId()) {
+		app->GetEventMgr().PostSub(EV_NET_CHECK_BLOCKED, 0, 0,
+					   IntrusivePtr<RefObj>(user.Get()));
+		IntrusivePtr<DialogCtrlBase> ctrl(
+			new MsgDialogCtrl(0x632B6733u, SceCommonGuiDialog_2A68B4A4, 0, 0));
+		app->GetDialogMgr()->OpenDialog(ctrl, IntrusivePtr<PageBase>(this));
+	} else if (ValidateOnlineId(user->m_onlineId.c_str())) {
+		paf::vector<IntrusivePtr<UserItem> > users;
+		users.push_back(user);
+		IntrusivePtr<UserItemListPayload> payload(new UserItemListPayload(users));
+		app->GetEventMgr().PostSub(EV_NET_LOOKUP_NPIDS, 0, 0,
+					   IntrusivePtr<RefObj>(payload.Get()));
+		IntrusivePtr<DialogCtrlBase> ctrl(
+			new MsgDialogCtrl(0x632B6733u, SceCommonGuiDialog_2A68B4A4, 0, 0));
+		app->GetDialogMgr()->OpenDialog(ctrl, IntrusivePtr<PageBase>(this));
+	} else {
+		paf::Plugin *plugin = app->GetPlugin();
+		const wchar_t *bullet = plugin->GetString(paf::IDParam(0xB4953820u));
+		const wchar_t *hdr = plugin->GetString(paf::IDParam(0x61E9A49Cu));
+		const wchar_t *rule1 = plugin->GetString(paf::IDParam(0xE38ABDC6u));
+		const wchar_t *rule2 = plugin->GetString(paf::IDParam(0xF95C5E43u));
+		const wchar_t *rule3 = plugin->GetString(paf::IDParam(0x780F5C22u));
+
+		paf::wstring msgBody;
+		gcd_core::FormatWStringV(msgBody, L"%s\n\n%s%s\n%s%s\n%s%s",
+					 hdr != NULL ? hdr : L"",
+					 bullet != NULL ? bullet : L"",
+					 rule1 != NULL ? rule1 : L"",
+					 bullet != NULL ? bullet : L"",
+					 rule2 != NULL ? rule2 : L"",
+					 bullet != NULL ? bullet : L"",
+					 rule3 != NULL ? rule3 : L"");
+
+		IntrusivePtr<DialogCtrlBase> ctrl(new ErrorDialogCtrl(0, msgBody, 0, 0));
+		app->GetDialogMgr()->OpenDialog(ctrl, IntrusivePtr<PageBase>(this));
+	}
+}
+
+SceInt32 OnlineIdInputPage::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	if (!IsActive())
+		return 0;
+
+	GcdDialogApp *app = GetApp();
+
+	switch (ev->m_id) {
+	case EV_NET_CHECK_BLOCKED_DONE:
+		app->GetDialogMgr()->CloseDialog(DIALOG_TYPE_MSG);
+		if (ev->m_valueA != 0) {
+			const wchar_t *msgText =
+				app->GetPlugin()->GetString(paf::IDParam(0xB84276B7u));
+			paf::wstring body(msgText != NULL ? msgText : L"");
+			IntrusivePtr<DialogCtrlBase> ctrl(
+				new ErrorDialogCtrl(0, body, 0, 0));
+			app->GetDialogMgr()->OpenDialog(ctrl, IntrusivePtr<PageBase>(this));
+		} else {
+			app->GetEventMgr().PostMain(EV_PAGE_ACTIVATE, PAGE_ID_ADDRESS_LIST, 0,
+						    ev->m_obj);
 		}
+		break;
 
-		/* Reject duplicate */
-		if (GetApp()->GetSendState().HasRecipient(normalized)) {
-			ShowInfoDialog(kStrAlreadyAdded);
-			return;
+	case EV_NET_LOOKUP_NPIDS_DONE:
+		if (ev->m_valueB == 0 && ev->m_obj.Get() != NULL) {
+			UserItemListPayload *list =
+				static_cast<UserItemListPayload *>(ev->m_obj.Get());
+			if (!list->m_items.empty()) {
+				IntrusivePtr<UserItem> user = list->m_items[0];
+				if (ev->m_valueA != 0) {
+					app->GetDialogMgr()->CloseDialog(DIALOG_TYPE_MSG);
+					paf::wstring onlineIdW = user->GetOnlineIdWide();
+					const wchar_t *fmtText = app->GetPlugin()->GetString(
+						paf::IDParam(0x74D14C19u));
+					paf::wstring msgBody;
+					gcd_core::FormatWStringV(msgBody, L"%s\n%s",
+								 fmtText != NULL ? fmtText : L"",
+								 onlineIdW.c_str());
+					IntrusivePtr<DialogCtrlBase> ctrl(
+						new ErrorDialogCtrl(
+							static_cast<SceInt32>(ev->m_valueA),
+							msgBody, EV_ONLINE_ID_ERROR_OK, 0));
+					app->GetDialogMgr()->OpenDialog(
+						ctrl, IntrusivePtr<PageBase>(this));
+				} else {
+					app->GetEventMgr().PostSub(
+						EV_NET_CHECK_BLOCKED, 0, 0,
+						IntrusivePtr<RefObj>(user.Get()));
+				}
+			}
 		}
+		break;
 
-		/* Reject self */
-		SceNpId selfNpId;
-		sce_paf_memset(&selfNpId, 0, sizeof(selfNpId));
-		if (sceNpManagerGetNpId(&selfNpId) >= 0 &&
-		    sce_paf_strcmp(selfNpId.handle.data, normalized.c_str()) == 0) {
-			ShowInfoDialog(kStrSelfId);
-			return;
+	case EV_ONLINE_ID_ERROR_OK:
+		if (m_textBox != NULL)
+			m_textBox->BeginEdit();
+		break;
+
+	default:
+		break;
+	}
+	return 0;
+}
+
+int32_t OnlineIdInputPage::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+{
+	(void)e;
+
+	paf::ui::Widget *widget = static_cast<paf::ui::Widget *>(self);
+	if (widget == NULL)
+		return 0;
+
+	SceUInt32 widgetHash = widget->m_name.m_idhash;
+	GcdDialogApp *app = GetApp();
+
+	if (type == paf::ui::ButtonBase::CB_BTN_DECIDE) {
+		if (widgetHash == 0x85535A09u) {
+			SubmitOnlineId();
+		} else if (widgetHash == 0x7CEDD8B1u) {
+			if (m_textBox != NULL && m_textBox->IsEditing())
+				m_textBox->EndEdit();
+			app->GetEventMgr().PostMain(EV_PAGE_ACTIVATE, PAGE_ID_ADDRESS_LIST);
 		}
-
-		m_busy = true;
-		IntrusivePtr<DialogOpenPayload> waitDlg(new DialogOpenPayload());
-		waitDlg->m_dialogType = DIALOG_TYPE_MSG;
-		waitDlg->m_msgResId = kStrWaitMsg;
-		waitDlg->m_layout = SceCommonGuiDialog_2A68B4A4;
-		waitDlg->m_hideCancel = true;
-		GetApp()->GetDialogMgr()->OpenDialog(waitDlg);
-
-		paf::vector<paf::string> ids;
-		ids.push_back(normalized);
-		IntrusivePtr<StringListPayload> pl(new StringListPayload());
-		pl->m_strings = ids;
-		GetApp()->GetEventMgr().PostSubEvent(EV_NET_LOOKUP_NPIDS, 0, 0,
-						     IntrusivePtr<RefObj>(pl.Get()));
 	}
 
-	virtual void OnEvent(const IntrusivePtr<DialogEvent> &ev)
-	{
-		if (ev.Get() == NULL || !IsActive())
-			return;
-
-		switch (ev->m_id) {
-		case EV_NET_LOOKUP_NPIDS_DONE: {
-			GetApp()->GetDialogMgr()->CloseDialog(DIALOG_TYPE_MSG);
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			UserListPayload *users = static_cast<UserListPayload *>(ev->m_obj.Get());
-			if (ret < 0) {
-				m_busy = false;
-				ShowErrorDialog(ret, EV_ONLINE_ID_ERROR_OK);
-			} else if (users == NULL || users->m_users.empty()) {
-				m_busy = false;
-				ShowInfoDialog(kStrNotFound);
-			} else {
-				m_pendingUser = users->m_users[0];
-				IntrusivePtr<UserItem> blkUser(
-					new UserItem(m_pendingUser->GetNpId().handle.data,
-						     &m_pendingUser->GetNpId()));
-				GetApp()->GetEventMgr().PostSubEvent(
-					EV_NET_CHECK_BLOCKED, 0, 0,
-					IntrusivePtr<RefObj>(blkUser.Get()));
+	if (widgetHash == 0xEE212C01u) {
+		switch (type) {
+		case paf::ui::TextBox::CB_TEXT_BOX_STRING_CHANGED: {
+			paf::wstring textW;
+			if (m_textBox != NULL)
+				m_textBox->GetString(textW);
+			if (m_okBtn != NULL) {
+				if (!textW.empty())
+					m_okBtn->Enable(false);
+				else
+					m_okBtn->Disable(true);
 			}
 			break;
 		}
-		case EV_NET_CHECK_BLOCKED_DONE: {
-			m_busy = false;
-			SceInt32 ret = static_cast<SceInt32>(ev->m_valueA);
-			if (ret < 0) {
-				ShowErrorDialog(ret, EV_ONLINE_ID_ERROR_OK);
-			} else if (ev->m_valueB != 0) {
-				ShowInfoDialog(kStrBlocked);
-			} else if (m_pendingUser.Get() != NULL) {
-				GetApp()->GetSendState().AddRecipient(m_pendingUser);
-				GetApp()->GetEventMgr().PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_ADDRESS_LIST);
-			}
+		case 0x1000000B:
+			SubmitOnlineId();
 			break;
-		}
-		case EV_ONLINE_ID_ERROR_OK:
-			m_busy = false;
+		case paf::ui::TextBox::CB_TEXT_BOX_EDIT_BEGIN:
+			ShiftInputWidgets(93.0f);
+			break;
+		case paf::ui::TextBox::CB_TEXT_BOX_EDIT_END:
+			ShiftInputWidgets(-93.0f);
 			break;
 		default:
 			break;
 		}
 	}
+	return 0;
+}
 
-	virtual int32_t Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
-	{
-		(void)e;
-		if (self == NULL)
+void OnlineIdInputPage::OnClose()
+{
+	if (m_textBox != NULL) {
+		m_textBox->DeleteEventListener(0x1000000B, this);
+		m_textBox->DeleteEventListener(paf::ui::TextBox::CB_TEXT_BOX_STRING_CHANGED, this);
+		m_textBox->DeleteEventListener(paf::ui::TextBox::CB_TEXT_BOX_EDIT_BEGIN, this);
+		m_textBox->DeleteEventListener(paf::ui::TextBox::CB_TEXT_BOX_EDIT_END, this);
+	}
+}
+
+SceInt32 OnlineIdInputPage::OnActivate(SceInt32 fromPageId, IntrusivePtr<RefObj> param)
+{
+	(void)fromPageId;
+	(void)param;
+
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+
+	if (m_pageWidget == NULL) {
+		m_pageWidget = OpenPageDefault(GetPageResId());
+
+		paf::ui::Plane *root =
+			GCD_FIND_CHILD_CAST(m_pageWidget, 0x083018A4u, paf::ui::Plane);
+		if (root == NULL)
 			return 0;
 
-		if (type == 0x10000007 || type == 0x10000008 ||
-		    type == 0x1000000B || type == 0x1000000C) {
-			if (type == 0x1000000B)
-				SubmitOnlineId();
-			return 0;
+		paf::Plugin::TemplateOpenParam tplParam;
+		plugin->TemplateOpen(root, paf::IDParam(0xEC16EB41u), tplParam);
+
+		m_labelText = GCD_FIND_CHILD_CAST(root, 0x7B25FDD2u, paf::ui::Text);
+		m_textBox = GCD_FIND_CHILD_CAST(root, 0xEE212C01u, paf::ui::TextBox);
+
+		if (m_textBox != NULL) {
+			paf::ui::TextBox::ImeParam imeParam;
+			imeParam.type = 1;
+			imeParam.filter = reinterpret_cast<int32_t (*)(
+				wchar_t *, uint32_t *, const wchar_t *, uint32_t)>(
+				ScePafWidget_48D5B0D2);
+			m_textBox->SetImeParam(imeParam);
+			m_textBox->SetEditAutoTransitionMode(false);
+			m_textBox->SetEditMode(true);
+			m_textBox->SetMaxLength(16);
+			m_textBox->AddEventListener(0x1000000B, this, true);
+			m_textBox->AddEventListener(paf::ui::TextBox::CB_TEXT_BOX_STRING_CHANGED,
+						    this, true);
+			m_textBox->AddEventListener(paf::ui::TextBox::CB_TEXT_BOX_EDIT_BEGIN,
+						    this, true);
+			m_textBox->AddEventListener(paf::ui::TextBox::CB_TEXT_BOX_EDIT_END,
+						    this, true);
 		}
 
-		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(self);
-		SceUInt32 hash = w->m_name.GetIDHash();
-		if (hash == kWidgetBackBtn) {
-			GetApp()->GetEventMgr().PostMainEvent(EV_PAGE_ACTIVATE, PAGE_ID_ADDRESS_LIST);
-		} else if (hash == kWidgetAddBtn) {
-			SubmitOnlineId();
+		m_okBtn = GCD_FIND_CHILD_CAST(root, 0x85535A09u, paf::ui::Button);
+		if (m_okBtn != NULL) {
+			m_okBtn->Disable(true);
+			m_okBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
 		}
-		return 0;
+
+		plugin->TemplateOpen(root, paf::IDParam(0x6CCBF889u), tplParam);
+		paf::ui::Plane *hdr =
+			GCD_FIND_CHILD_CAST(root, 0xC76C8002u, paf::ui::Plane);
+		if (hdr != NULL) {
+			m_backBtn = GCD_FIND_CHILD_CAST(hdr, 0x7CEDD8B1u, paf::ui::PlaneButton);
+			if (m_backBtn != NULL) {
+				m_backBtn->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE,
+							    this, true);
+			}
+			paf::ui::Text *title =
+				GCD_FIND_CHILD_CAST(hdr, 0x7F3D2562u, paf::ui::Text);
+			if (title != NULL) {
+				const wchar_t *str = plugin->GetString(paf::IDParam(0x40010FBFu));
+				title->SetString(paf::wstring(str != NULL ? str : L""));
+			}
+		}
 	}
 
-private:
-	paf::ui::Widget *m_backBtn;
-	paf::ui::Widget *m_addBtn;
-	paf::ui::TextBox *m_textBox;
-	IntrusivePtr<UserItem> m_pendingUser;
-	bool m_busy;
-};
+	if (m_textBox != NULL) {
+		m_textBox->SetString(paf::wstring(L""));
+		m_textBox->BeginEdit();
+	}
+	return 1;
+}
 
-} /* namespace */
-
-PageBase *CreateOnlineIdInputPage()
+SceInt32 OnlineIdInputPage::OnDeactivate(SceInt32 toPageId)
 {
-	return new OnlineIdInputPage();
+	(void)toPageId;
+	return 1;
 }
 
 } /* namespace gcd_dlg */

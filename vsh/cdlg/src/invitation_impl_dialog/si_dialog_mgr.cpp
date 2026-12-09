@@ -1,11 +1,9 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * ErrorDialogCtrl, MsgDialogCtrl, and DialogManager wrapping SceCommonGuiDialog
- * (using all 4 imported layouts: 2A68B4A4, 446F8B49, 6CD802FC, F8B2D7E1).
+ * ErrorDialogCtrl, MsgDialogCtrl, and DialogManager implementations.
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include <common_gui_dialog/common_gui_dialog.h>
 #include "si_common.h"
 
 namespace si_dlg {
@@ -32,260 +30,279 @@ private:
 	CallbackFunc m_fn;
 };
 
-} /* namespace */
+} /* anonymous namespace */
 
 /* --- ErrorDialogCtrl --- */
 
-ErrorDialogCtrl::ErrorDialogCtrl()
+ErrorDialogCtrl::ErrorDialogCtrl(SceInt32 errorCode, const paf::wstring &message,
+				 SceInt32 okEvent, SceInt32 cancelEvent)
+	: m_unusedId(0),
+	  m_message(message),
+	  m_errorCode(errorCode),
+	  m_okEvent(okEvent),
+	  m_cancelEvent(cancelEvent)
 {
 }
 
 ErrorDialogCtrl::~ErrorDialogCtrl()
 {
-	Close();
 }
 
-void ErrorDialogCtrl::HandleCallback(SceInt32 value, SceInt32 button)
+SceInt32 ErrorDialogCtrl::GetTypeId()
 {
-	(void)value;
-	if (GetApp() == NULL)
-		return;
+	return DIALOG_TYPE_ERROR;
+}
 
-	SceInt32 okEv = (m_param.Get() != NULL) ? m_param->m_okEventId : EV_NONE;
-	SceInt32 cancelEv = (m_param.Get() != NULL) ? m_param->m_cancelEventId : EV_NONE;
+SceInt32 ErrorDialogCtrl::OpenImpl(PageBase *owner)
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	m_activeOwner = owner;
 
-	GetApp()->GetEventMgr().PostMainEvent(EV_DIALOG_CLOSE, DIALOG_TYPE_ERROR);
+	CommonGuiMessageDialogParam param;
+	param.type = m_errorCode;
+	param.title.format = m_message;
+	param.modal = true;
+	param.buttonCount = 0;
+	param.defaultButton = 0;
+	param.cancelButton = 0;
+
+	CommonGuiDialogHandler *handler =
+		new MemberDialogHandler<ErrorDialogCtrl>(this, &ErrorDialogCtrl::OnDialogButton);
+	return SceCommonGuiDialog_A6422883(plugin, &param, handler, NULL);
+}
+
+SceInt32 ErrorDialogCtrl::CloseImpl()
+{
+	return 0;
+}
+
+void ErrorDialogCtrl::OnDialogButton(SceInt32 value, SceInt32 button)
+{
+	GetApp()->GetEventMgr().PostMain(EV_DIALOG_CLOSE, GetTypeId());
 
 	switch (button) {
 	case 0:
 	case 3:
 	case 5:
-		if (cancelEv != EV_NONE)
-			GetApp()->GetEventMgr().PostMainEvent(cancelEv, button);
+		if (m_cancelEvent != EV_NONE)
+			GetApp()->GetEventMgr().PostMain(m_cancelEvent, value);
 		break;
 	case 1:
 	case 2:
 	case 4:
-		if (okEv != EV_NONE)
-			GetApp()->GetEventMgr().PostMainEvent(okEv, button);
+		if (m_okEvent != EV_NONE)
+			GetApp()->GetEventMgr().PostMain(m_okEvent, value);
 		break;
 	default:
 		break;
-	}
-}
-
-SceInt32 ErrorDialogCtrl::Open(const IntrusivePtr<DialogOpenPayload> &param)
-{
-	if (param.Get() == NULL || GetApp() == NULL)
-		return -1;
-
-	CommonGuiMessageDialogParam dlgParam;
-	dlgParam.type = param->m_errorCode;
-	dlgParam.title.format = param->m_message;
-	dlgParam.modal = true;
-	dlgParam.buttonCount = 0;
-	dlgParam.defaultButton = 0;
-	dlgParam.cancelButton = 0;
-
-	CommonGuiDialogHandler *handler =
-		new MemberDialogHandler<ErrorDialogCtrl>(this, &ErrorDialogCtrl::HandleCallback);
-	m_dialogId = SceCommonGuiDialog_A6422883(
-		GetApp()->GetPlugin(), &dlgParam, handler, NULL);
-	return m_dialogId;
-}
-
-void ErrorDialogCtrl::Close()
-{
-	if (m_dialogId >= 0) {
-		SceCommonGuiDialog_BC311DC0(m_dialogId);
-		m_dialogId = -1;
 	}
 }
 
 /* --- MsgDialogCtrl --- */
 
-MsgDialogCtrl::MsgDialogCtrl()
+MsgDialogCtrl::MsgDialogCtrl(SceUInt32 msgResId, CommonGuiDialogLayout layout,
+			     SceInt32 okEvent, SceInt32 cancelEvent)
+	: m_msgResId(msgResId),
+	  m_layout(layout),
+	  m_dialogId(-1),
+	  m_reserved(0),
+	  m_okEvent(okEvent),
+	  m_cancelEvent(cancelEvent),
+	  m_cancelShown(false)
 {
 }
 
 MsgDialogCtrl::~MsgDialogCtrl()
 {
-	Close();
 }
 
-void MsgDialogCtrl::HandleCallback(SceInt32 value, SceInt32 button)
+SceInt32 MsgDialogCtrl::GetTypeId()
 {
-	(void)value;
-	if (GetApp() == NULL)
+	return DIALOG_TYPE_MSG;
+}
+
+SceInt32 MsgDialogCtrl::OpenImpl(PageBase *owner)
+{
+	paf::Plugin *plugin = GetApp()->GetPlugin();
+	m_activeOwner = owner;
+
+	CommonGuiDialogHandler *handler =
+		new MemberDialogHandler<MsgDialogCtrl>(this, &MsgDialogCtrl::OnDialogButton);
+
+	paf::wstring heading;
+	const wchar_t *msgText = plugin->GetString(paf::IDParam(m_msgResId));
+	paf::wstring body(msgText != NULL ? msgText : L"");
+
+	SceInt32 dialogId = SceCommonGuiDialog_FA31832E(plugin, heading, body, &m_layout, handler);
+	if (dialogId >= 0) {
+		m_dialogId = dialogId;
+		paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 18);
+		if (w != NULL && w->IsInherit(paf::ui::ProgressBar::TypeName())) {
+			paf::ui::ProgressBar *bar = static_cast<paf::ui::ProgressBar *>(w);
+			bar->SetMaxValue(100);
+			bar->SetMinValue(0);
+			bar->SetBarAnim(300.0f, true);
+		}
+		paf::ui::Widget *cancelBtn = SceCommonGuiDialog_8947FC23(m_dialogId, 12);
+		if (cancelBtn != NULL) {
+			cancelBtn->Hide(0xff, NULL, NULL, 0.0f);
+			m_cancelShown = false;
+		}
+	}
+	return dialogId;
+}
+
+SceInt32 MsgDialogCtrl::CloseImpl()
+{
+	if (m_dialogId != -1) {
+		SceCommonGuiDialog_BC311DC0(m_dialogId);
+		m_dialogId = -1;
+	}
+	return 0;
+}
+
+void MsgDialogCtrl::SetProgress(SceInt32 percent)
+{
+	if (m_dialogId == -1)
 		return;
+	paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 18);
+	if (w != NULL && w->IsInherit(paf::ui::ProgressBar::TypeName())) {
+		paf::ui::ProgressBar *bar = static_cast<paf::ui::ProgressBar *>(w);
+		bar->SetValue(percent, true, paf::ui::ProgressBar::BAR_FORE);
+	}
+	if (!m_cancelShown) {
+		paf::ui::Widget *cancelBtn = SceCommonGuiDialog_8947FC23(m_dialogId, 12);
+		if (cancelBtn != NULL) {
+			cancelBtn->Show(0xff, NULL, NULL, 0.0f);
+			m_cancelShown = true;
+		}
+	}
+}
 
-	SceInt32 okEv = (m_param.Get() != NULL) ? m_param->m_okEventId : EV_NONE;
-	SceInt32 cancelEv = (m_param.Get() != NULL) ? m_param->m_cancelEventId : EV_NONE;
-
-	GetApp()->GetEventMgr().PostMainEvent(EV_DIALOG_CLOSE, DIALOG_TYPE_MSG);
+void MsgDialogCtrl::OnDialogButton(SceInt32 value, SceInt32 button)
+{
+	GetApp()->GetEventMgr().PostMain(EV_DIALOG_CLOSE, GetTypeId());
 
 	switch (button) {
 	case 0:
 	case 3:
 	case 5:
-		if (cancelEv != EV_NONE)
-			GetApp()->GetEventMgr().PostMainEvent(cancelEv, button);
+		if (m_cancelEvent != EV_NONE)
+			GetApp()->GetEventMgr().PostMain(m_cancelEvent, value);
 		break;
 	case 1:
 	case 2:
 	case 4:
-		if (okEv != EV_NONE)
-			GetApp()->GetEventMgr().PostMainEvent(okEv, button);
+		if (m_okEvent != EV_NONE)
+			GetApp()->GetEventMgr().PostMain(m_okEvent, value);
 		break;
 	default:
 		break;
-	}
-}
-
-SceInt32 MsgDialogCtrl::Open(const IntrusivePtr<DialogOpenPayload> &param)
-{
-	if (param.Get() == NULL || GetApp() == NULL)
-		return -1;
-
-	paf::Plugin *plugin = GetApp()->GetPlugin();
-	paf::wstring heading;
-	paf::wstring body = param->m_message;
-	if (body.empty() && param->m_msgResId != 0 && plugin != NULL) {
-		const wchar_t *res = plugin->GetString(paf::IDParam(param->m_msgResId));
-		if (res != NULL)
-			body = res;
-	}
-
-	CommonGuiDialogLayout layout = param->m_layout;
-	CommonGuiDialogHandler *handler =
-		new MemberDialogHandler<MsgDialogCtrl>(this, &MsgDialogCtrl::HandleCallback);
-
-	SceInt32 dialogId = SceCommonGuiDialog_FA31832E(plugin, heading, body, &layout, handler);
-	if (dialogId >= 0) {
-		m_dialogId = dialogId;
-		if (param->m_hasProgress) {
-			paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 18);
-			if (w != NULL && w->IsInherit(paf::ui::ProgressBar::TypeName())) {
-				paf::ui::ProgressBar *bar = static_cast<paf::ui::ProgressBar *>(w);
-				bar->SetMaxValue(100.0f);
-				bar->SetMinValue(0.0f);
-				bar->SetValue(0.0f, false, paf::ui::ProgressBar::BAR_FORE);
-			}
-		}
-		if (param->m_hideCancel)
-			SetCancelButtonVisible(false);
-	}
-	return dialogId;
-}
-
-void MsgDialogCtrl::Close()
-{
-	if (m_dialogId >= 0) {
-		SceCommonGuiDialog_BC311DC0(m_dialogId);
-		m_dialogId = -1;
-	}
-}
-
-void MsgDialogCtrl::SetProgress(SceInt32 percent)
-{
-	if (m_dialogId < 0)
-		return;
-
-	paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 18);
-	if (w != NULL && w->IsInherit(paf::ui::ProgressBar::TypeName())) {
-		paf::ui::ProgressBar *bar = static_cast<paf::ui::ProgressBar *>(w);
-		bar->SetValue(static_cast<float>(percent), true, paf::ui::ProgressBar::BAR_FORE);
-	}
-}
-
-void MsgDialogCtrl::SetCancelButtonVisible(bool visible)
-{
-	if (m_dialogId < 0)
-		return;
-
-	paf::ui::Widget *w = SceCommonGuiDialog_8947FC23(m_dialogId, 12);
-	if (w != NULL) {
-		if (visible)
-			w->Show(0xff, NULL, NULL, 0.0f);
-		else
-			w->Hide(0xff, NULL, NULL, 0.0f);
 	}
 }
 
 /* --- DialogManager --- */
 
 DialogManager::DialogManager()
+	: m_registered(false)
 {
 }
 
-DialogManager::~DialogManager()
+__attribute__((noinline)) DialogManager::~DialogManager()
 {
-	CloseDialog(DIALOG_TYPE_NONE);
-	m_pending.clear();
 }
 
-void DialogManager::OpenDialog(const IntrusivePtr<DialogOpenPayload> &param)
+void DialogManager::Register()
 {
-	if (param.Get() == NULL)
-		return;
-
-	if (m_active.Get() != NULL) {
-		m_pending.push_back(param);
-		return;
+	if (!m_registered) {
+		GetApp()->GetEventMgr().AddListener(this);
+		m_registered = true;
 	}
+}
 
-	IntrusivePtr<DialogCtrlBase> ctrl;
-	if (param->m_dialogType == DIALOG_TYPE_ERROR)
-		ctrl.Reset(new ErrorDialogCtrl());
-	else
-		ctrl.Reset(new MsgDialogCtrl());
+void DialogManager::Unregister()
+{
+	if (m_registered) {
+		GetApp()->GetEventMgr().RemoveListener(this);
+		m_registered = false;
+	}
+}
 
-	if (ctrl.Get() != NULL && ctrl->OpenWithParam(param) >= 0)
-		m_active = ctrl;
+void DialogManager::CloseInternal(SceInt32 dialogType)
+{
+	if (m_current.Get() == NULL)
+		return;
+	if (dialogType != DIALOG_TYPE_ANY_B && dialogType != DIALOG_TYPE_ANY_A) {
+		if (m_current->GetTypeId() != dialogType)
+			return;
+	}
+	m_current->Close();
+	m_current.Reset(NULL);
+}
+
+void DialogManager::OpenInternal(IntrusivePtr<DialogCtrlBase> ctrl,
+				 IntrusivePtr<PageBase> owner)
+{
+	if (m_current.Get() != NULL) {
+		m_current->Close();
+		m_current.Reset(NULL);
+	}
+	m_current = ctrl;
+	m_current->Open(owner.Get());
+}
+
+void DialogManager::OpenChecked(IntrusivePtr<DialogCtrlBase> ctrl,
+				IntrusivePtr<PageBase> owner)
+{
+	if ((ctrl->GetTypeId() & 0x200) != 0)
+		OpenInternal(ctrl, owner);
+}
+
+SceInt32 DialogManager::OnEvent(IntrusivePtr<DialogEvent> ev)
+{
+	switch (ev->m_id) {
+	case EV_DIALOG_OPEN: {
+		IntrusivePtr<PageBase> owner =
+			GetApp()->GetPageMgr()->GetPage(static_cast<SceInt32>(ev->m_valueA));
+		if (owner.Get() != NULL && ev->m_obj.Get() != NULL) {
+			IntrusivePtr<DialogCtrlBase> ctrl(
+				static_cast<DialogCtrlBase *>(ev->m_obj.Get()));
+			OpenChecked(ctrl, owner);
+		}
+		return 1;
+	}
+	case EV_DIALOG_CLOSE:
+		CloseInternal(static_cast<SceInt32>(ev->m_valueA));
+		return 1;
+	case EV_DIALOG_PROGRESS:
+		if (m_current.Get() != NULL && m_current->GetTypeId() == DIALOG_TYPE_MSG) {
+			static_cast<MsgDialogCtrl *>(m_current.Get())->SetProgress(
+				static_cast<SceInt32>(ev->m_valueA));
+		}
+		return 1;
+	default:
+		return 0;
+	}
+}
+
+void DialogManager::OpenDialog(IntrusivePtr<DialogCtrlBase> ctrl,
+			       IntrusivePtr<PageBase> owner)
+{
+	if (GetApp()->IsMainThread()) {
+		OpenChecked(ctrl, owner);
+	} else {
+		GetApp()->GetEventMgr().PostMain(
+			EV_DIALOG_OPEN, owner->GetPageId(), 0,
+			IntrusivePtr<RefObj>(ctrl.Get()));
+	}
 }
 
 void DialogManager::CloseDialog(SceInt32 dialogType)
 {
-	if (m_active.Get() != NULL &&
-	    (dialogType == DIALOG_TYPE_NONE || m_active->IsMatchingType(dialogType))) {
-		m_active->CloseAndClear();
-		m_active.Reset(NULL);
-	}
-
-	if (m_active.Get() == NULL && m_pending.size() > 0) {
-		IntrusivePtr<DialogOpenPayload> next = m_pending.front();
-		m_pending.pop_front();
-		OpenDialog(next);
-	}
-}
-
-void DialogManager::UpdateProgress(SceInt32 percent)
-{
-	if (m_active.Get() != NULL && m_active->GetDialogType() == DIALOG_TYPE_MSG) {
-		MsgDialogCtrl *msg = static_cast<MsgDialogCtrl *>(m_active.Get());
-		msg->SetProgress(percent);
-	}
-}
-
-void DialogManager::OnEvent(const IntrusivePtr<DialogEvent> &ev)
-{
-	if (ev.Get() == NULL)
-		return;
-
-	switch (ev->m_id) {
-	case EV_DIALOG_OPEN:
-		OpenDialog(IntrusivePtr<DialogOpenPayload>(
-			static_cast<DialogOpenPayload *>(ev->m_obj.Get())));
-		break;
-	case EV_DIALOG_CLOSE:
-		CloseDialog(static_cast<SceInt32>(ev->m_valueA));
-		break;
-	case EV_DIALOG_PROGRESS:
-		UpdateProgress(static_cast<SceInt32>(ev->m_valueA));
-		break;
-	default:
-		break;
-	}
+	if (GetApp()->IsMainThread())
+		CloseInternal(dialogType);
+	else
+		GetApp()->GetEventMgr().PostMain(EV_DIALOG_CLOSE, dialogType);
 }
 
 } /* namespace si_dlg */

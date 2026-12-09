@@ -1,134 +1,141 @@
 /*
  * SceInvitationDlgImplPlugin (vs0:sys/external/libcdlg_invitation_impl.suprx):
- * PRX module entrypoints and PAF plugin interface table.
+ * module_start/module_stop and paf::Plugin lifecycle callbacks.
  */
 #include <stddef.h>
-#include <string.h>
 #include <scetypes.h>
-#include <std/stdio.h>
-#include <std/string.h>
 #include <kernel/modulemgr.h>
 #include <module/module.h>
 #include <plugin.h>
-#include <common/char_encoding.h>
-#include <np/np_manager.h>
+#include <std/stdio.h>
+#include <std/string.h>
+#include <common_dialog.h>
 #include "invitation_dialog_impl.h"
 #include "si_common.h"
 
 extern "C" {
-	void siImplCrtInit(void);
-	void siImplCrtFini(void);
-	int SceNpManager_96DF1B76(char **outCommId);
+void siImplCrtInit(void);
+void siImplCrtFini(void);
 }
 
 namespace si_dlg {
 
 static SiDialogApp *s_app = NULL;
-static paf::Plugin *s_plugin = NULL;
 
 SiDialogApp *GetApp()
 {
 	return s_app;
 }
 
-void OnPluginInit(paf::Plugin *plugin)
+static void OnPluginInit(paf::Plugin *plugin)
 {
-	s_plugin = plugin;
+	s_app = new SiDialogApp(plugin);
 }
 
-void OnPluginStart(paf::Plugin *plugin)
+static void OnPluginStart(paf::Plugin *plugin)
 {
-	SceNpCommunicationId commId;
-	sce_paf_memset(&commId, 0, sizeof(commId));
+	(void)plugin;
 
-	char *commStr = NULL;
-	if (SceNpManager_96DF1B76(&commStr) == 0 && commStr != NULL) {
-		sce_paf_memcpy(commId.data, commStr, 9);
-		commId.term = '\0';
-		commId.num = 0;
-	}
+	SceNpCommunicationId commId;
+	SceNpCommunicationId *commPtr = NULL;
+	sce_paf_memset(&commId, 0, sizeof(commId));
+	if (SceNpManager_96DF1B76(&commPtr) == 0 && commPtr != NULL)
+		commId = *commPtr;
+
+	SceInvitationDialogParam paramCopy;
+	InvitationPluginState stateCopy;
+	sce_paf_memset(&paramCopy, 0, sizeof(paramCopy));
+	sce_paf_memset(&stateCopy, 0, sizeof(stateCopy));
 
 	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
-	CommonDialogInvitationParam *work = static_cast<CommonDialogInvitationParam *>(
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
-
-	CommonDialogInvitationParam localWork;
-	sce_paf_memset(&localWork, 0, sizeof(localWork));
+	CommonDialogInvitationParam *work =
+		static_cast<CommonDialogInvitationParam *>(
+			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+	sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
 	if (work != NULL) {
-		sce_paf_strncpy(work->apiName, "getParams", sizeof(work->apiName) - 1);
-		work->apiName[sizeof(work->apiName) - 1] = '\0';
-		sce_paf_memcpy(&localWork, work, sizeof(localWork));
-		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
+		paramCopy = work->param;
+		stateCopy.dialogStatus = work->dialogStatus;
+		for (SceSize i = 0; i < SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i)
+			stateCopy.addresses[i] = work->addresses[i];
+		stateCopy.addressCount = work->addressCount;
+		for (SceSize i = 0; i < SCE_INVITATION_DIALOG_ADDRESS_USER_LIST_MAX_NUMBER; ++i)
+			stateCopy.sentNpId[i] = work->sentNpId[i];
+		stateCopy.sentNpIdCount = work->sentNpIdCount;
+		sce_paf_memcpy(stateCopy.savedSessionId, work->pluginSendState,
+			       sizeof(stateCopy.savedSessionId));
+		stateCopy.sessionIdPad = 0;
+		sce_paf_memcpy(stateCopy.savedBody,
+			       work->pluginSendState + sizeof(stateCopy.savedSessionId) + 1,
+			       sizeof(stateCopy.savedBody));
 	}
+	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
 	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
 
-	char titleBuf[32];
-	sce_paf_memset(titleBuf, 0, sizeof(titleBuf));
-	SceNpManager_9554802B("InvitationDialog", commId.data, titleBuf);
+	char component[32];
+	sce_paf_memset(component, 0, sizeof(component));
+	sce_paf_strncpy(component, "InvitationDialog", sizeof(component));
 
-	s_plugin = plugin;
-	s_app = new SiDialogApp(plugin);
+	paf::string commStr;
+	si_core::FormatStringV(commStr, "%s_%02d", commId.data,
+			       static_cast<unsigned int>(static_cast<unsigned char>(commId.num)));
+	SceNpManager_9554802B("InvitationDialog", commStr.c_str(), component);
+
 	if (s_app != NULL) {
-		SceInt32 ret = s_app->Start(&localWork, &commId);
-		if (ret < 0) {
+		if (s_app->Initialize(&stateCopy, &paramCopy, &commId) != 0) {
 			SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
 			CommonDialogInvitationParam *resWork =
 				static_cast<CommonDialogInvitationParam *>(
 					SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
-			if (resWork != NULL) {
-				sce_paf_strncpy(resWork->apiName, "setDialogResults",
-						sizeof(resWork->apiName) - 1);
-				resWork->apiName[sizeof(resWork->apiName) - 1] = '\0';
-				s_app->WriteResults(resWork);
-				sce_paf_memset(resWork->apiName, 0, sizeof(resWork->apiName));
-			}
+			sce_paf_strncpy(resWork->apiName, "setDialogResults",
+					sizeof(resWork->apiName) - 1);
+			resWork->apiName[sizeof(resWork->apiName) - 1] = '\0';
+			if (resWork != NULL)
+				s_app->WriteDialogResults(resWork);
+			sce_paf_memset(resWork->apiName, 0, sizeof(resWork->apiName));
 			SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
+			sceInvitationDialogAbort();
 		}
 	}
 }
 
-void OnPluginStop(paf::Plugin *plugin)
+static void OnPluginStop(paf::Plugin *plugin)
 {
 	(void)plugin;
+
 	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
-	CommonDialogInvitationParam *work = static_cast<CommonDialogInvitationParam *>(
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
-	if (work != NULL) {
-		sce_paf_strncpy(work->apiName, "setDialogResults", sizeof(work->apiName) - 1);
-		work->apiName[sizeof(work->apiName) - 1] = '\0';
-		if (s_app != NULL)
-			s_app->WriteResults(work);
-		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	}
+	CommonDialogInvitationParam *work =
+		static_cast<CommonDialogInvitationParam *>(
+			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+	sce_paf_strncpy(work->apiName, "setDialogResults", sizeof(work->apiName) - 1);
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
+	if (work != NULL && s_app != NULL)
+		s_app->WriteDialogResults(work);
+	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
 	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
 }
 
-void OnPluginExit(paf::Plugin *plugin)
+static void OnPluginExit(paf::Plugin *plugin)
 {
 	(void)plugin;
+
 	SceCommonDialogMain_B9D0E5A8(COMMON_DIALOG_TYPE_INVITATION);
-	CommonDialogInvitationParam *work = static_cast<CommonDialogInvitationParam *>(
-		SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
-	if (work != NULL) {
-		sce_paf_strncpy(work->apiName, "setSendData", sizeof(work->apiName) - 1);
-		work->apiName[sizeof(work->apiName) - 1] = '\0';
-		if (s_app != NULL)
-			s_app->WriteSendData(work);
-		sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
-	}
+	CommonDialogInvitationParam *work =
+		static_cast<CommonDialogInvitationParam *>(
+			SceCommonDialogMain_DD2CAC30(COMMON_DIALOG_TYPE_INVITATION));
+	sce_paf_strncpy(work->apiName, "setSendData", sizeof(work->apiName) - 1);
+	work->apiName[sizeof(work->apiName) - 1] = '\0';
+	if (work != NULL && s_app != NULL)
+		s_app->WriteSendData(work);
+	sce_paf_memset(work->apiName, 0, sizeof(work->apiName));
 	SceCommonDialogMain_5739BC42(COMMON_DIALOG_TYPE_INVITATION);
 
 	if (s_app != NULL) {
-		s_app->Stop();
+		s_app->Terminate();
 		delete s_app;
 		s_app = NULL;
 	}
-	s_plugin = NULL;
 }
-
-} /* namespace si_dlg */
-
-namespace {
 
 struct SiPluginInterface {
 	void (*onInit)(paf::Plugin *plugin);
@@ -139,35 +146,31 @@ struct SiPluginInterface {
 };
 
 static SiPluginInterface s_pluginInterface = {
-	si_dlg::OnPluginInit,
-	si_dlg::OnPluginStart,
-	si_dlg::OnPluginStop,
-	si_dlg::OnPluginExit,
+	OnPluginInit,
+	OnPluginStart,
+	OnPluginStop,
+	OnPluginExit,
 	0
 };
 
-} /* namespace */
+} /* namespace si_dlg */
 
-extern "C" {
-
-int module_start(SceSize arglen, const void *argp)
+extern "C" int module_start(SceSize args, const void *argp)
 {
-	(void)arglen;
+	(void)args;
 	siImplCrtInit();
 	if (argp != NULL) {
 		paf::Module *mod = *static_cast<paf::Module *const *>(argp);
 		if (mod != NULL)
-			mod->SetInterface(1, &s_pluginInterface);
+			mod->SetInterface(1, &si_dlg::s_pluginInterface);
 	}
-	return 0;
+	return SCE_KERNEL_START_SUCCESS;
 }
 
-int module_stop(SceSize arglen, const void *argp)
+extern "C" int module_stop(SceSize args, const void *argp)
 {
-	(void)arglen;
+	(void)args;
 	(void)argp;
 	siImplCrtFini();
-	return 0;
+	return SCE_KERNEL_STOP_SUCCESS;
 }
-
-} /* extern "C" */

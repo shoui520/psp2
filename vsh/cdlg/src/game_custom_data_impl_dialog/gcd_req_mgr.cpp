@@ -1,13 +1,13 @@
 /*
  * SceNpGameCustomDataDlgImpl (vs0:sys/external/libcdlg_game_custom_data_impl.suprx):
- * GcdReqWaiter, GcdReqManager, GcdSendParamWrapper, concrete GcdTask jobs,
- * date/ID/parental/surface helpers, and DialogEvent.
+ * GcdReqWaiter, GcdReqManager, GcdSendParamWrapper, GcdTask + 7 concrete task
+ * subclasses, date/lowercase/surface decode helpers, and DialogEvent.
  */
 #include <stddef.h>
 #include <string.h>
 #include <scetypes.h>
-#include <rtc.h>
 #include <std/stdio.h>
+#include <std/stdlib.h>
 #include <std/string.h>
 #include <wchar.h>
 #include <rtc/rtc.h>
@@ -15,54 +15,14 @@
 #include <graphics/surface/surface.h>
 #include "gcd_common.h"
 
-namespace paf {
-
-/* Out-of-line specialization required by popup_list.cpp (declared in widget.h) */
-template<>
-int vector<ui::FocusShape, allocator<ui::FocusShape> >::push_back(const ui::FocusShape &val)
-{
-	int result;
-
-	if (count + 1 <= limit || (result = reserve(limit + 10)) != 0) {
-		PAF_PLACEMENT_NEW_COPY(&ptr[count], ui::FocusShape, val);
-		result = ++count;
-	}
-	return result;
-}
-
-} /* namespace paf */
-
 namespace gcd_dlg {
-
-/* --- DialogEvent --- */
-
-DialogEvent::DialogEvent(SceInt32 id, SceInt64 valueA, SceInt64 valueB,
-			 const IntrusivePtr<RefObj> &obj)
-	: m_id(id),
-	  m_pad(0),
-	  m_valueA(valueA),
-	  m_valueB(valueB),
-	  m_obj(obj),
-	  m_flags(0)
-{
-}
-
-DialogEvent::~DialogEvent()
-{
-}
-
-void DialogEvent::Cancel()
-{
-	m_flags |= 1u;
-}
 
 /* --- GcdReqWaiter --- */
 
 GcdReqWaiter::GcdReqWaiter()
-	: m_lock("SceGameCustomDataDlgReqLock", 0),
-	  m_sema("SceGameCustomDataDlgReqLock", 0, 1, 0),
-	  m_result(SCE_OK),
-	  m_done(false)
+	: m_sema("SceGameCustomDataDlgReqLock", 0, 256, 0),
+	  m_waiting(true),
+	  m_result(0)
 {
 }
 
@@ -70,512 +30,585 @@ GcdReqWaiter::~GcdReqWaiter()
 {
 }
 
-SceInt32 GcdReqWaiter::Wait()
-{
-	m_sema.Acquire();
-	m_lock.Lock();
-	SceInt32 res = m_result;
-	m_lock.Unlock();
-	return res;
-}
-
-void GcdReqWaiter::Complete(SceInt32 result)
-{
-	m_lock.Lock();
-	bool notify = !m_done;
-	m_result = result;
-	m_done = true;
-	m_lock.Unlock();
-	if (notify)
-		m_sema.Release();
-}
-
 /* --- GcdReqManager --- */
 
 GcdReqManager::GcdReqManager()
-	: m_lock("SceGameCustomDataDlgSIManReqLock", 0)
+	: m_lock("SceGameCustomDataDlgSIManReqLock", 0),
+	  m_activeReqId(-1)
 {
+	m_waiters.clear();
 }
 
 GcdReqManager::~GcdReqManager()
 {
-	CancelAll();
+	for (paf::map<SceInt32, IntrusivePtr<GcdReqWaiter> >::iterator it = m_waiters.begin();
+	     it != m_waiters.end(); ++it) {
+		IntrusivePtr<GcdReqWaiter> waiter = it->second;
+		if (waiter.Get() != NULL) {
+			waiter->m_sema.Release();
+			waiter->m_waiting = false;
+		}
+	}
+	m_waiters.clear();
 }
 
 IntrusivePtr<GcdReqWaiter> GcdReqManager::Register(SceInt32 reqId)
 {
+	if (m_waiters[reqId].Get() != NULL)
+		return IntrusivePtr<GcdReqWaiter>();
+
 	IntrusivePtr<GcdReqWaiter> waiter(new GcdReqWaiter());
+	if (waiter.Get() == NULL)
+		return IntrusivePtr<GcdReqWaiter>();
+
 	m_waiters[reqId] = waiter;
 	return waiter;
 }
 
-SceInt32 GcdReqManager::WaitAndRemove(const IntrusivePtr<GcdReqWaiter> &waiter)
+SceInt32 GcdReqManager::FindReqId(const IntrusivePtr<GcdReqWaiter> &waiter)
 {
-	if (waiter.Get() == NULL)
-		return gcd_core::kErrInvalidArg;
-
-	SceInt32 res = waiter->Wait();
-
-	m_lock.Lock();
 	for (paf::map<SceInt32, IntrusivePtr<GcdReqWaiter> >::iterator it = m_waiters.begin();
 	     it != m_waiters.end(); ++it) {
-		if (it->second == waiter) {
-			m_waiters.erase(it);
-			break;
-		}
+		if (it->second == waiter)
+			return it->first;
 	}
-	m_lock.Unlock();
-	return res;
+	return -1;
+}
+
+SceInt32 GcdReqManager::Wait(IntrusivePtr<GcdReqWaiter> waiter)
+{
+	m_activeReqId = FindReqId(waiter);
+	if (waiter->m_waiting) {
+		waiter->m_waiting = true;
+		waiter->m_sema.Acquire();
+	}
+	return waiter->m_result;
 }
 
 void GcdReqManager::NotifyResult(SceInt32 reqId, SceInt32 result)
 {
 	paf::map<SceInt32, IntrusivePtr<GcdReqWaiter> >::iterator it = m_waiters.find(reqId);
 	if (it != m_waiters.end()) {
-		if (it->second.Get() != NULL)
-			it->second->Complete(result);
+		IntrusivePtr<GcdReqWaiter> waiter = it->second;
+		if (waiter.Get() != NULL) {
+			waiter->m_result = result;
+			waiter->m_sema.Release();
+			waiter->m_waiting = false;
+		}
+		m_activeReqId = -1;
 		m_waiters.erase(it);
 	}
 }
 
-void GcdReqManager::CancelAll()
+/* --- GcdSendParamWrapper (0x8101f1c0, 0x81039cb8..0x81039db0) --- */
+
+struct LangCodeEntry {
+	SceInt32 code;
+	const char *iso;
+};
+
+static const LangCodeEntry kLangCodeTable[20] = {
+	{ 0,  "ja" },
+	{ 1,  "en" },
+	{ 2,  "fr" },
+	{ 3,  "es" },
+	{ 4,  "de" },
+	{ 5,  "it" },
+	{ 6,  "nl" },
+	{ 7,  "pt" },
+	{ 8,  "ru" },
+	{ 9,  "ko" },
+	{ 10, "zh-TW" },
+	{ 11, "zh-CN" },
+	{ 12, "fi" },
+	{ 13, "sv" },
+	{ 14, "da" },
+	{ 15, "no" },
+	{ 16, "pl" },
+	{ 17, "pt-BR" },
+	{ 18, "en-GB" },
+	{ 19, "tr" }
+};
+
+static SceInt32 LookupLanguageCode(const char *langStr)
 {
-	m_lock.Lock();
-	for (paf::map<SceInt32, IntrusivePtr<GcdReqWaiter> >::iterator it = m_waiters.begin();
-	     it != m_waiters.end(); ++it) {
-		if (it->second.Get() != NULL)
-			it->second->Complete(gcd_core::kErrRequestBusy);
+	if (langStr == NULL)
+		return 1;
+	for (SceSize i = 0; i < 20; ++i) {
+		if (sce_paf_strcmp(kLangCodeTable[i].iso, langStr) == 0)
+			return kLangCodeTable[i].code;
 	}
-	m_waiters.clear();
-	m_lock.Unlock();
+	return 1;
 }
 
-/* --- GcdSendParamWrapper (21-slot vtable implementing IGcdSendParam) --- */
+GcdSendParamWrapper::GcdSendParamWrapper()
+	: m_attachType(gcd_core::ATTACH_TYPE_GAME_DATA),
+	  m_withItemId(false),
+	  m_dataParam(NULL)
+{
+	m_dataSource.type = gcd_core::DATA_SOURCE_MEMORY;
+	m_dataSource.ptr = NULL;
+	m_dataSource.size = 0;
+	m_thumbSource.type = gcd_core::DATA_SOURCE_MEMORY;
+	m_thumbSource.ptr = NULL;
+	m_thumbSource.size = 0;
 
-class GcdSendParamWrapper : public gcd_core::IGcdSendParam {
-public:
-	GcdSendParamWrapper()
-		: m_withItemId(false),
-		  m_isUrlMode(false),
-		  m_expireMinutes(0),
-		  m_thumbnail(NULL),
-		  m_thumbnailSize(0),
-		  m_data(NULL),
-		  m_dataSize(0),
-		  m_isForward(false)
-	{
-		InitFromApp();
+	GcdDialogApp *app = GetApp();
+	if (app == NULL)
+		return;
+
+	const SceGameCustomDataDialogParam &param = app->GetParam();
+	m_dataParam = param.dataParam;
+
+	const SendState &ss = app->GetSendState();
+	m_message = gcd_core::Utf16ToUtf8(ss.m_body);
+
+	for (SceSize i = 0; i < ss.m_recipients.size(); ++i) {
+		if (ss.m_recipients[i].Get() != NULL)
+			m_recipients.push_back(ss.m_recipients[i]->GetOnlineId());
 	}
 
-	virtual ~GcdSendParamWrapper() {}
+	if (m_dataParam == NULL)
+		return;
 
-	virtual const paf::vector<paf::string> &GetRecipients() const { return m_recipients; }
-	virtual const paf::string &GetMessage() const { return m_message; }
-	virtual const paf::string &GetDataName() const { return m_dataName; }
-	virtual const paf::vector<gcd_core::LocalizedString> &GetLocalizedDataNames() const { return m_localizedNames; }
-	virtual const paf::string &GetDataDescription() const { return m_dataDescription; }
-	virtual const paf::vector<gcd_core::LocalizedString> &GetLocalizedDataDescriptions() const { return m_localizedDescs; }
-	virtual const paf::string &GetDataUrl() const { return m_dataUrl; }
-	virtual bool GetWithItemId() const { return m_withItemId; }
-	virtual bool IsUrlMode() const { return m_isUrlMode; }
-	virtual SceInt32 GetExpireMinutes() const { return m_expireMinutes; }
-	virtual const paf::vector<paf::string> &GetAvailablePlatforms() const { return m_platforms; }
-	virtual const void *GetThumbnail() const { return m_thumbnail; }
-	virtual SceSize GetThumbnailSize() const { return m_thumbnailSize; }
-	virtual const void *GetData() const { return m_data; }
-	virtual SceSize GetDataSize() const { return m_dataSize; }
-	virtual bool IsForward() const { return m_isForward; }
-	virtual const paf::string &GetNpTitleId() const { return m_npTitleId; }
-	virtual const paf::string &GetNpCommunicationId() const { return m_npCommId; }
-	virtual const paf::string &GetContentId() const { return m_contentId; }
+	if (param.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL) {
+		m_attachType = gcd_core::ATTACH_TYPE_URL;
+		const char *url = reinterpret_cast<const char *>(m_dataParam->SendUrlInfo.dataUrl);
+		m_dataSource.ptr = url;
+		m_dataSource.size = (url != NULL) ? sce_paf_strlen(url) : 0;
+		m_withItemId = (m_dataParam->SendUrlInfo.withItemId != SCE_FALSE);
+	} else if (param.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND) {
+		m_dataSource.ptr = m_dataParam->SendInfo.data;
+		m_dataSource.size = m_dataParam->SendInfo.dataSize;
+	}
+
+	m_thumbSource.type = gcd_core::DATA_SOURCE_MEMORY;
+	m_thumbSource.ptr = m_dataParam->SendInfo.thumbnail;
+	m_thumbSource.size = m_dataParam->SendInfo.thumbnailSize;
+
+	const SceUInt32 platCount = m_dataParam->SendInfo.availablePlatform.count;
+	for (SceUInt32 i = 0; i < platCount && m_dataParam->SendInfo.availablePlatform.platformName != NULL; ++i) {
+		const char *plat = reinterpret_cast<const char *>(
+			m_dataParam->SendInfo.availablePlatform.platformName[i]);
+		if (plat == NULL)
+			continue;
+		if (sce_paf_strcmp(plat, "PSVITA") == 0)
+			m_platforms.push_back(gcd_core::PLATFORM_PSVITA);
+		else if (sce_paf_strcmp(plat, "PS4") == 0)
+			m_platforms.push_back(gcd_core::PLATFORM_PS4);
+	}
+}
+
+GcdSendParamWrapper::~GcdSendParamWrapper()
+{
+}
+
+const char *GcdSendParamWrapper::GetDataName() const
+{
+	return reinterpret_cast<const char *>(m_dataParam->SendInfo.dataName);
+}
+
+const char *GcdSendParamWrapper::GetDataDescription() const
+{
+	return reinterpret_cast<const char *>(m_dataParam->SendInfo.dataDetail);
+}
+
+SceSize GcdSendParamWrapper::GetLocalizedDataNameCount() const
+{
+	return m_dataParam->SendInfo.dataNameMultiLangNum;
+}
+
+SceInt32 GcdSendParamWrapper::GetLocalizedDataNameLang(SceSize idx) const
+{
+	return LookupLanguageCode(reinterpret_cast<const char *>(
+		m_dataParam->SendInfo.dataNameMultiLang[idx].language));
+}
+
+const char *GcdSendParamWrapper::GetLocalizedDataName(SceSize idx) const
+{
+	return reinterpret_cast<const char *>(
+		m_dataParam->SendInfo.dataNameMultiLang[idx].str);
+}
+
+SceSize GcdSendParamWrapper::GetLocalizedDataDescCount() const
+{
+	return m_dataParam->SendInfo.dataDetailMultiLangNum;
+}
+
+SceInt32 GcdSendParamWrapper::GetLocalizedDataDescLang(SceSize idx) const
+{
+	return LookupLanguageCode(reinterpret_cast<const char *>(
+		m_dataParam->SendInfo.dataDetailMultiLang[idx].language));
+}
+
+const char *GcdSendParamWrapper::GetLocalizedDataDesc(SceSize idx) const
+{
+	return reinterpret_cast<const char *>(
+		m_dataParam->SendInfo.dataDetailMultiLang[idx].str);
+}
+
+SceInt32 GcdSendParamWrapper::GetExpireMinutes() const
+{
+	return m_dataParam->SendInfo.expireMinutes;
+}
+
+/* --- GcdTask base --- */
+
+__attribute__((noinline)) GcdTask::GcdTask()
+	: m_taskId(-1),
+	  m_canceled(false)
+{
+}
+
+__attribute__((noinline)) GcdTask::~GcdTask()
+{
+}
+
+void GcdTask::Cancel()
+{
+	m_canceled = true;
+	IntrusivePtr<RefObj> self(this);
+	GetApp()->GetEventMgr().PostSub(EV_TASK_CANCEL, 0, 0, self);
+}
+
+bool GcdTask::PruneQueueAndCurrent(paf::list<IntrusivePtr<GcdTask> > &queue,
+				   const IntrusivePtr<GcdTask> &current)
+{
+	for (paf::list<IntrusivePtr<GcdTask> >::iterator it = queue.begin();
+	     it != queue.end(); ) {
+		IntrusivePtr<GcdTask> queued = *it;
+		if (MatchesTask(queued))
+			it = queue.erase(it);
+		else
+			++it;
+	}
+
+	if (MatchesTask(current))
+		current->Cancel();
+
+	return false;
+}
+
+bool GcdTask::MatchesTask(const IntrusivePtr<GcdTask> &other)
+{
+	SceInt32 otherType = 0;
+	if (other.Get() != NULL)
+		otherType = other->GetTypeBit();
+	return otherType == GetTypeBit();
+}
+
+/* --- 7 concrete GcdTask subclasses (exact binary order 0x8101f86c..0x8102025c) --- */
+
+namespace {
+
+class FetchDetailTask : public GcdTask {
+public:
+	__attribute__((noinline)) explicit FetchDetailTask(IntrusivePtr<GcdItemEntry> entry)
+	{
+		m_entry = entry;
+	}
+	virtual ~FetchDetailTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_DETAIL; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_DETAIL_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		if (m_entry.Get() == NULL || m_entry->GetItem() == NULL)
+			return -1;
+		return GetApp()->GetServiceClient().FetchItemDetail(
+			m_entry->GetItem()->GetItemId());
+	}
+};
+
+class FetchListTask : public GcdTask {
+public:
+	FetchListTask() {}
+	virtual ~FetchListTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_LIST; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_LIST_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		return GetApp()->GetServiceClient().FetchItemList();
+	}
+};
+
+class FetchIndexIconTask : public GcdTask {
+public:
+	__attribute__((noinline)) explicit FetchIndexIconTask(IntrusivePtr<GcdItemEntry> entry)
+	{
+		m_entry = entry;
+	}
+	virtual ~FetchIndexIconTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_INDEX_ICON; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_INDEX_ICON_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		if (m_entry.Get() == NULL || m_entry->GetItem() == NULL)
+			return -1;
+		return GetApp()->GetServiceClient().FetchIndexIcon(
+			m_entry->GetItem()->GetItemId());
+	}
+};
+
+class FetchThumbnailTask : public GcdTask {
+public:
+	__attribute__((noinline)) explicit FetchThumbnailTask(IntrusivePtr<GcdItemEntry> entry)
+	{
+		m_entry = entry;
+	}
+	virtual ~FetchThumbnailTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_THUMBNAIL; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_THUMBNAIL_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		if (m_entry.Get() == NULL || m_entry->GetItem() == NULL)
+			return -1;
+		return GetApp()->GetServiceClient().FetchThumbnail(
+			m_entry->GetItem()->GetItemId());
+	}
+};
+
+class InitServiceTask : public GcdTask {
+public:
+	InitServiceTask() {}
+	virtual ~InitServiceTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_INIT; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_INIT_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		SceInt32 ret = GetApp()->GetServiceClient().Initialize();
+		if (gcd_core::CheckMessagesDbCorrupt())
+			GetApp()->GetDataMgr()->SetDbCorrupt(true);
+		return ret;
+	}
+};
+
+class SendItemTask : public GcdTask {
+public:
+	SendItemTask() {}
+	virtual ~SendItemTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_SEND; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_SEND_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		return GetApp()->GetServiceClient().SendItem();
+	}
+};
+
+class UpdateFlagTask : public GcdTask {
+public:
+	__attribute__((noinline)) UpdateFlagTask(IntrusivePtr<GcdItemEntry> entry, SceInt32 flagKind)
+		: m_flagKind(flagKind)
+	{
+		m_entry = entry;
+	}
+	virtual ~UpdateFlagTask() {}
+	virtual SceInt32 GetTypeBit() const { return TASK_BIT_UPDATE_FLAG; }
+	virtual SceInt32 GetDoneEventId() const { return EV_TASK_UPDATE_FLAG_DONE; }
+	virtual SceInt32 Execute(IntrusivePtr<DialogEvent> ev)
+	{
+		(void)ev;
+		if (m_canceled)
+			return 0;
+		if (m_entry.Get() == NULL || m_entry->GetItem() == NULL)
+			return -1;
+		if (m_entry->GetItem()->IsSeen())
+			return 0;
+		if ((m_flagKind & 1) != 0 && m_entry->GetItem()->IsDataUsed())
+			return 0;
+		return GetApp()->GetServiceClient().UpdateItemFlag(
+			m_entry->GetItem()->GetItemId(), m_flagKind);
+	}
 
 private:
-	void InitFromApp()
-	{
-		GcdDialogApp *app = GetApp();
-		if (app == NULL)
-			return;
-
-		m_npTitleId = app->GetTitleId();
-		m_npCommId = app->GetCommIdStr();
-
-		const SendState &ss = app->GetSendState();
-		for (SceSize i = 0; i < ss.m_selectedUsers.size(); ++i) {
-			if (ss.m_selectedUsers[i].Get() != NULL)
-				m_recipients.push_back(ss.m_selectedUsers[i]->GetOnlineId());
-		}
-
-		if (!ss.m_messageText.empty()) {
-			gcd_core::ConvertUtf16ToUtf8(ss.m_messageText.c_str(),
-						     ss.m_messageText.size(), m_message);
-		}
-
-		const SceGameCustomDataDialogParam &param = app->GetDialogParam();
-		if (param.dataParam == NULL)
-			return;
-
-		if (param.mode == SCE_GAME_CUSTOM_DATA_DIALOG_MODE_SEND_URL) {
-			const typeof(param.dataParam->SendUrlInfo) &si = param.dataParam->SendUrlInfo;
-			m_isUrlMode = true;
-			if (si.dataName != NULL)
-				m_dataName = reinterpret_cast<const char *>(si.dataName);
-			for (SceUInt32 i = 0; i < si.dataNameMultiLangNum && si.dataNameMultiLang != NULL; ++i) {
-				if (si.dataNameMultiLang[i].language != NULL && si.dataNameMultiLang[i].str != NULL) {
-					gcd_core::LocalizedString ls;
-					ls.language = reinterpret_cast<const char *>(si.dataNameMultiLang[i].language);
-					ls.value = reinterpret_cast<const char *>(si.dataNameMultiLang[i].str);
-					m_localizedNames.push_back(ls);
-				}
-			}
-			if (si.dataDetail != NULL)
-				m_dataDescription = reinterpret_cast<const char *>(si.dataDetail);
-			for (SceUInt32 i = 0; i < si.dataDetailMultiLangNum && si.dataDetailMultiLang != NULL; ++i) {
-				if (si.dataDetailMultiLang[i].language != NULL && si.dataDetailMultiLang[i].str != NULL) {
-					gcd_core::LocalizedString ls;
-					ls.language = reinterpret_cast<const char *>(si.dataDetailMultiLang[i].language);
-					ls.value = reinterpret_cast<const char *>(si.dataDetailMultiLang[i].str);
-					m_localizedDescs.push_back(ls);
-				}
-			}
-			if (si.dataUrl != NULL)
-				m_dataUrl = reinterpret_cast<const char *>(si.dataUrl);
-			m_withItemId = (si.withItemId != SCE_FALSE);
-			m_expireMinutes = si.expireMinutes;
-			m_thumbnail = si.thumbnail;
-			m_thumbnailSize = si.thumbnailSize;
-			for (SceUInt32 i = 0; i < si.availablePlatform.count && si.availablePlatform.platformName != NULL; ++i) {
-				if (si.availablePlatform.platformName[i] != NULL)
-					m_platforms.push_back(reinterpret_cast<const char *>(si.availablePlatform.platformName[i]));
-			}
-		} else {
-			const typeof(param.dataParam->SendInfo) &si = param.dataParam->SendInfo;
-			m_isUrlMode = false;
-			if (si.dataName != NULL)
-				m_dataName = reinterpret_cast<const char *>(si.dataName);
-			for (SceUInt32 i = 0; i < si.dataNameMultiLangNum && si.dataNameMultiLang != NULL; ++i) {
-				if (si.dataNameMultiLang[i].language != NULL && si.dataNameMultiLang[i].str != NULL) {
-					gcd_core::LocalizedString ls;
-					ls.language = reinterpret_cast<const char *>(si.dataNameMultiLang[i].language);
-					ls.value = reinterpret_cast<const char *>(si.dataNameMultiLang[i].str);
-					m_localizedNames.push_back(ls);
-				}
-			}
-			if (si.dataDetail != NULL)
-				m_dataDescription = reinterpret_cast<const char *>(si.dataDetail);
-			for (SceUInt32 i = 0; i < si.dataDetailMultiLangNum && si.dataDetailMultiLang != NULL; ++i) {
-				if (si.dataDetailMultiLang[i].language != NULL && si.dataDetailMultiLang[i].str != NULL) {
-					gcd_core::LocalizedString ls;
-					ls.language = reinterpret_cast<const char *>(si.dataDetailMultiLang[i].language);
-					ls.value = reinterpret_cast<const char *>(si.dataDetailMultiLang[i].str);
-					m_localizedDescs.push_back(ls);
-				}
-			}
-			m_expireMinutes = si.expireMinutes;
-			m_thumbnail = si.thumbnail;
-			m_thumbnailSize = si.thumbnailSize;
-			m_data = si.data;
-			m_dataSize = si.dataSize;
-			for (SceUInt32 i = 0; i < si.availablePlatform.count && si.availablePlatform.platformName != NULL; ++i) {
-				if (si.availablePlatform.platformName[i] != NULL)
-					m_platforms.push_back(reinterpret_cast<const char *>(si.availablePlatform.platformName[i]));
-			}
-		}
-	}
-
-	paf::vector<paf::string> m_recipients;
-	paf::string m_message;
-	paf::string m_dataName;
-	paf::vector<gcd_core::LocalizedString> m_localizedNames;
-	paf::string m_dataDescription;
-	paf::vector<gcd_core::LocalizedString> m_localizedDescs;
-	paf::string m_dataUrl;
-	bool m_withItemId;
-	bool m_isUrlMode;
-	SceInt32 m_expireMinutes;
-	paf::vector<paf::string> m_platforms;
-	const void *m_thumbnail;
-	SceSize m_thumbnailSize;
-	const void *m_data;
-	SceSize m_dataSize;
-	bool m_isForward;
-	paf::string m_npTitleId;
-	paf::string m_npCommId;
-	paf::string m_contentId;
+	SceInt32 m_flagKind;
 };
 
-/* --- Concrete GcdTask subclasses (7 jobs matching 0x8101f9aa..0x810202b0) --- */
+} /* anonymous namespace */
 
-class InitGcdTask : public GcdTask {
-public:
-	virtual SceInt32 GetType() const { return 1; }
-	virtual void Execute()
-	{
-		SceInt32 ret = SCE_OK;
-		if (gcd_core::CheckMessagesDbCorrupt()) {
-			ret = kErrLackSslPool;
-		} else {
-			ret = GetApp()->GetServiceClient().Initialize();
-		}
-		if (!IsCanceled())
-			GetApp()->GetEventMgr().PostMainEvent(EV_TASK_INIT_DONE, ret);
-	}
-};
-
-class ListGcdTask : public GcdTask {
-public:
-	ListGcdTask(SceInt32 offset, SceInt32 limit) : m_offset(offset), m_limit(limit) {}
-	virtual SceInt32 GetType() const { return 2; }
-	virtual void Execute()
-	{
-		SceInt32 ret = GetApp()->GetServiceClient().FetchItemList(m_offset, m_limit);
-		if (!IsCanceled())
-			GetApp()->GetEventMgr().PostMainEvent(EV_TASK_LIST_DONE, ret, m_offset);
-	}
-private:
-	SceInt32 m_offset;
-	SceInt32 m_limit;
-};
-
-class DetailGcdTask : public GcdTask {
-public:
-	DetailGcdTask(const paf::string &itemId, bool fetchIcons)
-		: m_itemId(itemId), m_fetchIcons(fetchIcons) {}
-	virtual SceInt32 GetType() const { return 3; }
-	virtual void Execute()
-	{
-		SceInt32 ret = GetApp()->GetServiceClient().FetchItemDetail(m_itemId.c_str(), 0x3F0u);
-		if (ret == SCE_OK && m_fetchIcons && !IsCanceled()) {
-			IntrusivePtr<GcdItemEntry> detail = GetApp()->GetDataMgr()->GetDetailItem();
-			if (detail.Get() != NULL && detail->GetItem() != NULL) {
-				if (detail->GetItem()->GetGameDataDetail().HasThumbnail())
-					GetApp()->GetServiceClient().FetchThumbnail(m_itemId.c_str());
-				GetApp()->GetServiceClient().FetchIndexIcon(m_itemId.c_str());
-			}
-		}
-		if (!IsCanceled()) {
-			IntrusivePtr<StringPayload> p(new StringPayload(m_itemId));
-			GetApp()->GetEventMgr().PostMainEvent(EV_TASK_DETAIL_DONE, ret, 0,
-							      IntrusivePtr<RefObj>(p.Get()));
-		}
-	}
-private:
-	paf::string m_itemId;
-	bool m_fetchIcons;
-};
-
-class SendGcdTask : public GcdTask {
-public:
-	explicit SendGcdTask(bool withToken) : m_withToken(withToken) {}
-	virtual SceInt32 GetType() const { return 4; }
-	virtual void Execute()
-	{
-		GcdSendParamWrapper param;
-		SceInt32 ret = GetApp()->GetServiceClient().SendItem(&param, m_withToken);
-		if (!IsCanceled())
-			GetApp()->GetEventMgr().PostMainEvent(EV_TASK_SEND_DONE, ret);
-	}
-	virtual void OnCancel()
-	{
-		if (GetApp() != NULL)
-			GetApp()->GetServiceClient().AbortAll();
-	}
-private:
-	bool m_withToken;
-};
-
-class UpdateFlagGcdTask : public GcdTask {
-public:
-	UpdateFlagGcdTask(const paf::string &itemId, SceUInt32 flagsMask)
-		: m_itemId(itemId), m_flagsMask(flagsMask) {}
-	virtual SceInt32 GetType() const { return 5; }
-	virtual void Execute()
-	{
-		GetApp()->GetServiceClient().UpdateItemFlag(m_itemId.c_str(), m_flagsMask);
-	}
-private:
-	paf::string m_itemId;
-	SceUInt32 m_flagsMask;
-};
-
-class DeleteGcdTask : public GcdTask {
-public:
-	explicit DeleteGcdTask(const paf::string &itemId) : m_itemId(itemId) {}
-	virtual SceInt32 GetType() const { return 6; }
-	virtual void Execute()
-	{
-		SceInt32 ret = GetApp()->GetServiceClient().DeleteItem(m_itemId.c_str());
-		if (ret == SCE_OK && GetApp()->GetDataMgr() != NULL)
-			GetApp()->GetDataMgr()->RemoveListItemById(m_itemId);
-		if (!IsCanceled()) {
-			IntrusivePtr<StringPayload> p(new StringPayload(m_itemId));
-			GetApp()->GetEventMgr().PostMainEvent(EV_TASK_DELETE_DONE, ret, 0,
-							      IntrusivePtr<RefObj>(p.Get()));
-		}
-	}
-private:
-	paf::string m_itemId;
-};
-
-class GetGcdTask : public GcdTask {
-public:
-	explicit GetGcdTask(const paf::string &itemId) : m_itemId(itemId) {}
-	virtual SceInt32 GetType() const { return 7; }
-	virtual void Execute()
-	{
-		SceInt32 ret = GetApp()->GetServiceClient().FetchItemDetail(m_itemId.c_str(), 0x3F0u);
-		if (ret == SCE_OK && !IsCanceled())
-			GetApp()->GetServiceClient().UpdateItemFlag(m_itemId.c_str(), 1u);
-		if (!IsCanceled()) {
-			IntrusivePtr<StringPayload> p(new StringPayload(m_itemId));
-			GetApp()->GetEventMgr().PostMainEvent(EV_TASK_GET_DONE, ret, 0,
-							      IntrusivePtr<RefObj>(p.Get()));
-		}
-	}
-private:
-	paf::string m_itemId;
-};
-
-IntrusivePtr<GcdTask> CreateInitTask()
+IntrusivePtr<GcdTask> EnqueueFetchDetailTask(IntrusivePtr<GcdItemEntry> entry)
 {
-	return IntrusivePtr<GcdTask>(new InitGcdTask());
+	FetchDetailTask *task = new FetchDetailTask(entry);
+	if (task == NULL)
+		return IntrusivePtr<GcdTask>();
+	return GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
 }
 
-IntrusivePtr<GcdTask> CreateListTask(SceInt32 offset, SceInt32 limit)
+SceInt32 EnqueueFetchListTask()
 {
-	return IntrusivePtr<GcdTask>(new ListGcdTask(offset, limit));
+	FetchListTask *task = new FetchListTask();
+	if (task == NULL)
+		return -1;
+	GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
+	return 0;
 }
 
-IntrusivePtr<GcdTask> CreateDetailTask(const paf::string &itemId, bool fetchIcons)
+IntrusivePtr<GcdTask> EnqueueFetchIndexIconTask(IntrusivePtr<GcdItemEntry> entry)
 {
-	return IntrusivePtr<GcdTask>(new DetailGcdTask(itemId, fetchIcons));
+	FetchIndexIconTask *task = new FetchIndexIconTask(entry);
+	if (task == NULL)
+		return IntrusivePtr<GcdTask>();
+	return GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
 }
 
-IntrusivePtr<GcdTask> CreateSendTask(bool withToken)
+IntrusivePtr<GcdTask> EnqueueFetchThumbnailTask(IntrusivePtr<GcdItemEntry> entry)
 {
-	return IntrusivePtr<GcdTask>(new SendGcdTask(withToken));
+	FetchThumbnailTask *task = new FetchThumbnailTask(entry);
+	if (task == NULL)
+		return IntrusivePtr<GcdTask>();
+	return GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
 }
 
-IntrusivePtr<GcdTask> CreateUpdateFlagTask(const paf::string &itemId, SceUInt32 flagsMask)
+SceInt32 EnqueueInitServiceTask()
 {
-	return IntrusivePtr<GcdTask>(new UpdateFlagGcdTask(itemId, flagsMask));
+	InitServiceTask *task = new InitServiceTask();
+	if (task == NULL)
+		return -1;
+	GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
+	return 0;
 }
 
-IntrusivePtr<GcdTask> CreateDeleteTask(const paf::string &itemId)
+SceInt32 EnqueueSendItemTask()
 {
-	return IntrusivePtr<GcdTask>(new DeleteGcdTask(itemId));
+	SendItemTask *task = new SendItemTask();
+	if (task == NULL)
+		return -1;
+	GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
+	return 0;
 }
 
-IntrusivePtr<GcdTask> CreateGetTask(const paf::string &itemId)
+SceInt32 EnqueueUpdateFlagTask(IntrusivePtr<GcdItemEntry> entry, SceInt32 flagKind)
 {
-	return IntrusivePtr<GcdTask>(new GetGcdTask(itemId));
+	UpdateFlagTask *task = new UpdateFlagTask(entry, flagKind);
+	if (task == NULL)
+		return -1;
+	GetApp()->GetTaskMgr()->Enqueue(IntrusivePtr<GcdTask>(task));
+	return 0;
 }
 
-/* --- Shared UI / formatting / parental helpers --- */
+/* --- 5 shared formatting / lowercase / surface helpers (0x81020284..0x8102073e) --- */
 
-paf::wstring FormatDateTick(SceInt64 utcTickUs)
+paf::wstring FormatUtcDateTime(SceUInt64 utcTick, const wchar_t *fmt)
 {
-	paf::wstring out;
-	if (utcTickUs <= 0)
-		return out;
-
-	SceUInt64 utc = static_cast<SceUInt64>(utcTickUs);
 	SceUInt64 localTick = 0;
 	paf::rtc::DateTime dt;
-	paf::rtc::ConvertUtcToLocalTime(&utc, &localTick);
+	paf::rtc::ConvertUtcToLocalTime(&utcTick, &localTick);
 	paf::rtc::ConvertTickToDateTime(&localTick, &dt, NULL);
 
 	paf::datetime::DateTime pdt(dt.year, dt.month, dt.day,
 				    dt.hour, dt.minute, dt.second, 0);
-	wchar_t buf[128];
-	sce_paf_memset(buf, 0, sizeof(buf));
-	pdt.Format(buf, 128, L"%x %X", false);
-	out = buf;
+	wchar_t buf[64];
+	buf[0] = L'\0';
+	memset(&buf[1], 0, sizeof(buf) - sizeof(wchar_t));
+	pdt.Format(buf, 64, fmt, false);
+	return paf::wstring(buf);
+}
+
+paf::wstring FormatCurrentLocalDateTime()
+{
+	SceUInt64 nowUtc = 0;
+	paf::rtc::GetCurrentTick(&nowUtc);
+	SceUInt64 utcCopy = nowUtc;
+	SceUInt64 localTick = 0;
+	paf::rtc::DateTime dt;
+	paf::rtc::ConvertUtcToLocalTime(&utcCopy, &localTick);
+	paf::rtc::ConvertTickToDateTime(&localTick, &dt, NULL);
+
+	paf::datetime::DateTime pdt(dt.year, dt.month, dt.day,
+				    dt.hour, dt.minute, dt.second, 0);
+	wchar_t buf[64];
+	buf[0] = L'\0';
+	memset(&buf[1], 0, sizeof(buf) - sizeof(wchar_t));
+	pdt.Format(buf, 64, L"%x %X", false);
+	return paf::wstring(buf);
+}
+
+paf::string ToLowerAscii(const paf::string &src)
+{
+	SceSize allocSize = src.size() + 1;
+	char *buf = static_cast<char *>(sce_paf_malloc(allocSize));
+	if (buf != NULL)
+		sce_paf_memset(buf, 0, allocSize);
+
+	if (buf == NULL)
+		return paf::string("");
+
+	sce_paf_strncpy(buf, src.c_str(), src.size());
+	SceSize len = src.size();
+	for (SceSize i = 0; i < len; ++i) {
+		if (buf[i] >= 'A' && buf[i] <= 'Z')
+			buf[i] = static_cast<char>(buf[i] + 32);
+	}
+	paf::string out(buf);
+	sce_paf_free(buf);
 	return out;
 }
 
-paf::wstring FormatCurrentDateTime()
+paf::intrusive_ptr<paf::graph::Surface> DecodeSurfaceFromFile(
+	paf::common::SharedPtr<paf::File> &file, paf::Plugin *plugin,
+	SceInt32 *outError, void *cancelCtx, SceInt32 kind)
 {
-	return FormatDateTick(gcd_core::GetCurrentTickUs());
-}
-
-bool NormalizeOnlineId(const paf::wstring &input, paf::string &outOnlineId)
-{
-	outOnlineId.clear();
-	if (input.empty())
-		return false;
-
-	paf::string utf8;
-	if (gcd_core::ConvertUtf16ToUtf8(input.c_str(), input.size(), utf8) < 0)
-		return false;
-
-	/* Trim leading/trailing ASCII spaces and validate PSN Online ID chars [A-Za-z0-9_-] */
-	SceSize start = 0;
-	SceSize end = utf8.size();
-	while (start < end && (utf8[start] == ' ' || utf8[start] == '\t' ||
-			       utf8[start] == '\r' || utf8[start] == '\n'))
-		++start;
-	while (end > start && (utf8[end - 1] == ' ' || utf8[end - 1] == '\t' ||
-			       utf8[end - 1] == '\r' || utf8[end - 1] == '\n'))
-		--end;
-
-	SceSize len = end - start;
-	if (len < 3 || len > 16)
-		return false;
-
-	for (SceSize i = start; i < end; ++i) {
-		char c = utf8[i];
-		bool ok = (c >= 'A' && c <= 'Z') ||
-			  (c >= 'a' && c <= 'z') ||
-			  (c >= '0' && c <= '9') ||
-			  c == '_' || c == '-';
-		if (!ok)
-			return false;
+	*outError = 0;
+	paf::intrusive_ptr<paf::graph::Surface> surf;
+	if (!file) {
+		*outError = -1;
+		return surf;
 	}
 
-	outOnlineId.assign(utf8.c_str() + start, len);
-	return true;
-}
-
-bool CheckParentalControlRestricted()
-{
-	return false;
-}
-
-paf::intrusive_ptr<paf::graph::Surface> DecodeSurfaceFromFile(
-	paf::common::SharedPtr<paf::File> file, paf::Plugin *plugin,
-	SceInt32 *outError, SceInt32 mode, SceInt32 kind)
-{
-	paf::intrusive_ptr<paf::graph::Surface> surf;
-	if (outError != NULL)
-		*outError = -1;
-	if (!file || plugin == NULL)
-		return surf;
-
 	paf::graph::Surface::LoadOption opt;
+	opt.cancel_userdata = cancelCtx;
 	opt.keep_aspect = true;
 	opt.resize_type = paf::image::ImageResizeType_Linear;
 	if (kind == 2) {
-		opt.scale.w = 240;
-		opt.scale.h = 136;
-	} else if (kind == 3) {
-		opt.scale.w = 128;
-		opt.scale.h = 128;
-	} else if (mode == 0) {
-		opt.scale.w = 64;
-		opt.scale.h = 64;
-	} else if (mode == 1) {
-		opt.scale.w = 400;
-		opt.scale.h = 80;
-	} else {
 		opt.scale.w = 96;
 		opt.scale.h = 96;
+	} else if (kind == 3) {
+		opt.scale.w = 220;
+		opt.scale.h = 124;
 	}
 
 	surf = paf::graph::Surface::Load(plugin->m_surface_pool, file, &opt);
 	file->Close();
-	if (outError != NULL)
-		*outError = opt.error;
+	file.reset();
 	return surf;
+}
+
+paf::intrusive_ptr<paf::graph::Surface> DecodeSurfaceFromBuffer(
+	const void *buf, SceInt64 size, paf::Plugin *plugin,
+	SceInt32 *outError, void *cancelCtx, SceInt32 kind)
+{
+	*outError = 0;
+	paf::graph::Surface::LoadOption opt;
+	opt.cancel_userdata = cancelCtx;
+	opt.keep_aspect = true;
+	opt.resize_type = paf::image::ImageResizeType_Linear;
+	if (kind == 2) {
+		opt.scale.w = 96;
+		opt.scale.h = 96;
+	} else if (kind == 3) {
+		opt.scale.w = 220;
+		opt.scale.h = 124;
+	}
+
+	return paf::graph::Surface::Load(
+		plugin->m_surface_pool, const_cast<void *>(buf), size, &opt);
 }
 
 } /* namespace gcd_dlg */
