@@ -66,12 +66,6 @@ const float g_g729FreqPrevReset[G729_LPC_ORDER] = {
 	1.71359599f, 1.99919498f, 2.28479505f, 2.57039404f, 2.85599303f
 };
 
-/* Initial LSP values: cos(i * pi / 11) for i = 1..10 */
-const float g_g729LspInit[G729_LPC_ORDER] = {
-	0.95949297f, 0.84125353f, 0.65486073f, 0.41541501f, 0.14231484f,
-	-0.14231484f, -0.41541501f, -0.65486073f, -0.84125353f, -0.95949297f
-};
-
 /* Switched 4th-order MA predictor coefficients for LSF quantization (Sony exact ITU-T G.729C+ tables) */
 const float g_g729MaPred[2][G729_MA_NP][G729_LPC_ORDER] = {
 	{

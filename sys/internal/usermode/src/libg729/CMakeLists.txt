@@ -64,12 +64,13 @@ set_source_files_properties(g729_calcexc.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
 set_source_files_properties(g729_dtx.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
+# the coder and decoder state resets unroll their clearing loops whole
 set_source_files_properties(g729_cod_ld8c.c
-	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=4;-fpeel-loops;--param=max-completely-peel-times=32;-fno-tree-reassoc;-fno-math-errno")
 set_source_files_properties(g729_qsidlsf.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
 set_source_files_properties(g729_dec_ld8c.c
-	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=4;-fpeel-loops;--param=max-completely-peel-times=32;-fno-ivopts;-fno-tree-reassoc;-fno-math-errno")
 set_source_files_properties(g729_post_pro.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-fno-tree-reassoc;-fno-math-errno")
 set_source_files_properties(g729_dec_gain.c

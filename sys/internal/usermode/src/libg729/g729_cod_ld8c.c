@@ -3,6 +3,12 @@
 __attribute__((noinline))
 void g729InitCoderLd8c(int32_t vadEnable, G729CoderState *coder)
 {
+	/* the initial LSPs, cos(i * pi / 11) for i = 1..10 */
+	static const float lspInit[G729_LPC_ORDER] = {
+		0.95949297f, 0.84125353f, 0.65486073f, 0.41541501f, 0.14231484f,
+		-0.14231484f, -0.41541501f, -0.65486073f, -0.84125353f, -0.95949297f
+	};
+
 	coder->newSpeech = &coder->oldSpeech[160];
 	coder->speech = &coder->oldSpeech[120];
 	coder->pWindow = &coder->oldSpeech[0];
@@ -28,8 +34,8 @@ void g729InitCoderLd8c(int32_t vadEnable, G729CoderState *coder)
 
 	coder->sharp = 0.2f;
 	for (int32_t i = 0; i < G729_LPC_ORDER; i++) {
-		coder->lspOld[i] = g_g729LspInit[i];
-		coder->lspOldQ[i] = g_g729LspInit[i];
+		coder->lspOld[i] = lspInit[i];
+		coder->lspOldQ[i] = lspInit[i];
 	}
 	for (int32_t i = 0; i < 5; i++) {
 		coder->pastLag[i] = 20;

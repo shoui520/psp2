@@ -346,7 +346,6 @@ extern const float g_g729HamWindow[G729_LPC_WINDOW_LEN];
 extern const float g_g729LagWindow[];
 extern const float g_g729LagWindowBwd[G729_LPC_ORDER_BWD];
 extern const float g_g729FreqPrevReset[G729_LPC_ORDER];
-extern const float g_g729LspInit[G729_LPC_ORDER];
 extern const float g_g729MaPred[2][G729_MA_NP][G729_LPC_ORDER];
 extern const float g_g729MaPredSum[2][G729_LPC_ORDER];
 extern const float g_g729MaPredSumInv[2][G729_LPC_ORDER];
