@@ -216,6 +216,7 @@ int           sceClibVsnprintf(char *dst, SceSize size, const char *fmt, va_list
 void         *sceClibMemcpy(void *dst, const void *src, SceSize size);
 void         *sceClibMemset(void *dst, int c, SceSize size);
 int           sceClibMemcmp(const void *a, const void *b, SceSize size);
+void         *sceClibMemchr(const void *s, int c, SceSize size);
 char         *sceClibStrncpy(char *dst, const char *src, SceSize size);
 char         *sceClibStrncat(char *dst, const char *src, SceSize size);
 int           sceClibStrncmp(const char *a, const char *b, SceSize size);

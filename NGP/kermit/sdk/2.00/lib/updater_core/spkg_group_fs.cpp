@@ -42,7 +42,7 @@ static const char *const s_fsBlockDevBySpkgType[26] = {
 	"", ""
 };
 
-/* 0x8101DC48: spkgType -> RAM FAT image size (16 MiB for os0, 200 MiB for vs0) */
+/* 0x8101DC48 / 0x8101CED0: spkgType -> RAM FAT memblock size (16 MiB for os0, 200 MiB for vs0) */
 static const SceUInt32 s_fsImageSizeBySpkgType[26] = {
 	0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0,
@@ -50,12 +50,20 @@ static const SceUInt32 s_fsImageSizeBySpkgType[26] = {
 	0, 0
 };
 
-/* 0x8101DB28: cluster sizes indexed by partition table slot */
+/* 0x8101CC68: spkgType -> logical filesystem volume size (16 MiB for os0, 256 MiB for vs0) */
+static const SceUInt32 s_fsVolumeSizeBySpkgType[26] = {
+	0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0x01000000u, 0x10000000u, 0,
+	0, 0
+};
+
+/* 0x8101DB28 / 0x8101CDB0: cluster sizes indexed by partition table slot */
 static const SceUInt32 s_partClusterSizeBySlot[16] = {
 	0x0000u, 0x0000u, 0x0000u, 0x1000u,
 	0x1000u, 0x4000u, 0x1000u, 0x1000u,
 	0x1000u, 0x4000u, 0x4000u, 0x8000u,
-	0x0000u, 0x0000u, 0x0000u, 0x0000u
+	0x8000u, 0x0000u, 0x0000u, 0x0000u
 };
 
 /* 0x81008ae8 */
@@ -209,7 +217,8 @@ int SpkgGroupFsImage::initMemFs()
 	case 11: slot = 9; break;
 	case 14: slot = 10; break;
 	case 7:  slot = 11; break;
-	case 0:  slot = 12; break;
+	case 8:  slot = 12; break;
+	case 0:  slot = 13; break;
 	default: return SCE_UPDATER_ERR_INVALID_ARG;
 	}
 
@@ -219,7 +228,7 @@ int SpkgGroupFsImage::initMemFs()
 		return ret;
 
 	ret = m_memFs.initialize(512u, clusterSize,
-	                         (SceInt64)s_fsImageSizeBySpkgType[first->spkgType],
+	                         (SceInt64)s_fsVolumeSizeBySpkgType[first->spkgType],
 	                         SCE_NULL, m_serialNumber, m_memBlockBase);
 	if (ret != 0) {
 		int freeRet = sceKernelFreeMemBlock(m_memBlockUid);

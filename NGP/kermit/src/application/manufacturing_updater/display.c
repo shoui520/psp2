@@ -12,12 +12,21 @@
 #define DISP_PITCH    512
 #define DISP_FB_SIZE  0x100000u
 
-static const char *s_statusDesc = "no description"; /* 0x81022018 -> 0x8101d6f0 */
+#ifdef MANU_UPDATER_PERI2
+static const char *s_errorDesc = "Unknown Error";   /* 0x81021018 -> 0x8101c8e8 */
+#endif
+static const char *s_statusDesc = "no description"; /* 0x81022018 / 0x8102101c */
 static char        s_progressBar[48];
 static SceUInt32   s_fbIndex = 0;
 static int         s_progressPct = 0;
 static SceUID      s_fbUid[2] = { 0, 0 };
+#ifdef MANU_UPDATER_PERI2
+static int         s_detailErrorCode = 0;
+#endif
 static SceUInt64   s_currentPhase = 0;
+#ifdef MANU_UPDATER_PERI2
+static int         s_errorCode = 0;
+#endif
 static int         s_dispInited = 0;
 static void       *s_currentFb = SCE_NULL;
 static void       *s_fbBase[2] = { SCE_NULL, SCE_NULL };
@@ -117,6 +126,46 @@ int disp_set_status(int phase, int err, const char *desc)
 	}
 	return ret;
 }
+
+#ifdef MANU_UPDATER_PERI2
+/* 0x810027e8 in manu_updater_peri2.elf */
+int disp_draw_error(int err, const char *desc, int detailErr)
+{
+	SceDbgFontFrameBufInfo fbInfo;
+	char errLine[64];
+	int ret;
+
+	if (s_dispInited == 0)
+		return (int)0x80182800u;
+
+	clear_framebuffer(s_fbBase[s_fbIndex++ & 1u]);
+	clear_framebuffer(s_fbBase[s_fbIndex++ & 1u]);
+
+	s_errorDesc = desc;
+	s_errorCode = err;
+	s_detailErrorCode = detailErr;
+
+	sceDbgFontPrint(30, 30, 0xFFFFFFFFu, "Manufacutring Updater");
+	sceDbgFontPrint(330, 30, 0x080C00C0u, g_pupVersionText);
+	sceDbgFontPrint(30, 235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
+	sceDbgFontPrint(30, 250, 0xFFFFFFFFu, "Copyright(C) 2010-2011 Sony Computer Entertainment Inc.\n");
+	sceClibSnprintf(errLine, sizeof(errLine), "error code = %08x (%08x)",
+	                s_errorCode, s_detailErrorCode);
+	sceDbgFontPrint(90, 85, 0x80C000C0u, errLine);
+	sceDbgFontPrint(90, 105, 0x80C000C0u, s_errorDesc);
+
+	s_currentFb = s_fbBase[s_fbIndex++ & 1u];
+	sceClibMemset(&fbInfo, 0, sizeof(fbInfo));
+	fbInfo.base = s_currentFb;
+	fbInfo.pitch = DISP_PITCH;
+	fbInfo.pixelFormat = SCE_DBGFONT_PIXELFORMAT_A8B8G8R8;
+	fbInfo.width = DISP_WIDTH;
+	fbInfo.height = DISP_HEIGHT;
+	ret = sceDbgFontFlush(&fbInfo);
+	disp_flip();
+	return ret;
+}
+#endif
 
 /* 0x810024f8 */
 int disp_init(void)

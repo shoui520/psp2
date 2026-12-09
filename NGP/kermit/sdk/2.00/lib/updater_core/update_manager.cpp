@@ -8,8 +8,14 @@
 
 #include "updater_core_internal.h"
 
+#ifndef SCE_SDK_VERSION
+#define SCE_SDK_VERSION 0x02000081u
+#endif
+
+#if SCE_SDK_VERSION < 0x02600000u
 /* Initialized in .data (0x81022020): optional release-mode check callback */
 int (*g_releaseCheckModeFunc)(void) = SCE_NULL;
+#endif
 
 /* Exact Sony SPKG type -> is-filesystem-image table (0x8101D748, indexed by spkgType 0..25) */
 static const SceUInt8 s_isFsImageSpkg[26] = {
@@ -77,10 +83,15 @@ int PupVerifier::checkPrerequisites()
 	ret = sblVshGetPscode(&pscode);
 	if (ret < 0) {
 		updaterLog("ERROR : ");
+#if SCE_SDK_VERSION < 0x02600000u
 		updaterLog("0x%08x (%d) : %x\n", UPDATER_LOG_TAG_UPDATE_MODE, 569, ret);
+#else
+		updaterLog("0x%08x (%d) : %x\n", UPDATER_LOG_TAG_UPDATE_MODE, 533, ret);
+#endif
 		return ret;
 	}
 
+#if SCE_SDK_VERSION < 0x02600000u
 	if (vshSblAimgrIsTool() == 1 || vshSblAimgrIsTest() == 1) {
 		if (g_releaseCheckModeFunc != SCE_NULL) {
 			int modeRet = g_releaseCheckModeFunc();
@@ -97,6 +108,7 @@ int PupVerifier::checkPrerequisites()
 	} else {
 		sceClibPrintf("[INFO]skip release check mode check.\n");
 	}
+#endif
 
 	if (pscode.productCode == 0x0101u && pscode.productSubCode == 3u) {
 		sceClibPrintf("[ERROR]DVT1 is not supported.\n");

@@ -3,6 +3,7 @@
 
 #include "kermit_types.h"
 #include "sce_kernel.h"
+#include "sce_devices.h"
 #include "sce_gxm.h"
 #include "sce_dbgfont.h"
 #include "sce_sbl_libc_stub.h"
@@ -40,6 +41,9 @@ int disp_draw(void);
 int disp_flip(void);
 int disp_set_progress(int phase, int err, int percent);
 int disp_set_status(int phase, int err, const char *desc);
+#ifdef MANU_UPDATER_PERI2
+int disp_draw_error(int err, const char *desc, int detailErr);
+#endif
 int disp_init(void);
 int disp_term(void);
 
