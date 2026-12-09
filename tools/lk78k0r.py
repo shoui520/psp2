@@ -5,7 +5,7 @@ file, each assembled at its final addresses (tools/ca78k0r.py), and the bytes wr
     python3 tools/lk78k0r.py -c CHIP LINKFILE -o OUT.hex [--map OUT.map] [--work DIR]
 	[-I DIR] [-D NAME[=VALUE]] [--flags "OPTIONS"]
 
-The link file (ernie/<program>/<program>.lk), one directive a line, `#` to the end of a line
+The link file (NGP/ernie/<program>/<program>.lk), one directive a line, `#` to the end of a line
 a comment; paths are relative to the link file's folder:
 
   OBJECT path		an object, in link order: a C source (compiled with -I, -D and

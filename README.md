@@ -25,10 +25,15 @@ The following are out of scope at the moment, but will be added once the full re
 * `compat/`: the Vita/ARM-side of PspEmu (`NPXS10028`).
 * `sys661/`: ePSP firmware and bootloader (`pcff`, `pcbc`).
 * `dtcpip/`: DTCP-IP DRM (`libSceDtcpIp` & `NPXS10080`), used by nasne and torne (Japan only).
-* `barkley/`: motion controller firmware.
-* `cp/`: Development Kit communication processor GROVER.
 * `wp/`: Welcome Park (`NPXS10007`). Preinstallation data.
-* `ernie/`: the system controller (syscon) firmware.
+
+
+* `NGP/`: Separate from the System Software. This contains parts relating to firmware for the hardware and factory tests.
+    * `abby`: battery gauge IC firmware
+    * `barkley`: motion controller firmware
+    * `ernie`: system controller (syscon) firmware
+    * `grover`: Development Kit communication processor
+    * `kermit`: factory tests for the SoC (ARM, Venezia, ePSP)
 
 ### Build & Tooling
 * `release/`: lists of what each firmware release contains.

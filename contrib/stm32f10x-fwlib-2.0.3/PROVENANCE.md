@@ -6,7 +6,7 @@ library barkley's motion MCU program (motionC) links: its RCC and FLASH function
 V2.0.3's (FLASH_SetLatency's two read-modify-writes, FLASH_ProgramWord's
 `*(vu16*)(Address + 2)` and `!= FLASH_BUSY` checks, the 0x0F/0xFFF timeouts, RCC_DeInit's
 CIR reset to 0); V3.x differs in each. Sony's changes are in
-barkley/src/STM32/Libraries/fwlib.patch.
+NGP/barkley/src/STM32/Libraries/fwlib.patch.
 
 ST no longer publishes V2.0.3. Two copies were compared:
 * eLua's SVN, tags/v0.6, src/platform/stm32/FWLib/library (github.com/BackupTheBerlios/elua-svn)

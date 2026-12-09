@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run make for the devkit CP's Linux (cp/) the way Sony's build ran it, so the outputs carry
+# Run make for the devkit CP's Linux (NGP/grover/) the way Sony's build ran it, so the outputs carry
 # Sony's build identity:
 #   * the kernel banner "(build@grover-build) ... #1 PREEMPT Thu Jan 17 16:13:33 JST 2013":
 #     whoami, hostname and `date +%T` answer as Sony's build host did, and

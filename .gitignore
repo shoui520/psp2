@@ -34,7 +34,7 @@
 *.d
 build/
 # Sony's own folder of that name (the CP's build/secure/linux/...)
-!/cp/build/
+!/NGP/grover/build/
 
 # IDA databases
 *.i64

@@ -50,7 +50,7 @@ upstream. When a build needs another file, add it from the same release.
 | netbsd-2.1, netbsd-3.0 | NetBSD `syssrc` 2.1 and 3.0 | the network stack files and the system headers net_ps reads | net_ps, net_ps_dev, wlanbt (through `net_ps/include`) |
 | opencv-2.1.0 | OpenCV 2.1.0 (`OpenCV-2.1.0.tar.bz2`, includes bundled `3rdparty/flann`) | `include/opencv/`, `3rdparty/flann/`, and the `src/cxcore/` and `src/cv/` sources Welcome Park links, `license.txt`, `README` (`PROVENANCE.md`) | Welcome Park (`wp/prog/wp`) |
 | rt2860-7bc30c23 | Linux staging rt2860 `cmm_wpa.c` | the file | bootimage wlanbt |
-| stm32f10x-fwlib-2.0.3 | ST's STM32F10x Firmware Library V2.0.3 | the drivers motionC uses | barkley (`src/STM32/EWARMv5`, with `src/STM32/Libraries/fwlib.patch`) |
+| stm32f10x-fwlib-2.0.3 | ST's STM32F10x Firmware Library V2.0.3 | the drivers motionC uses | `NGP/barkley/` (`src/STM32/EWARMv5`, with `src/STM32/Libraries/fwlib.patch`) |
 | sce-dtrace-cddl-2015.01 | Sony's CDDL DTrace sources (the Vita SDK's libdtrace source package, 2015/01) | the kernel driver files and their headers | deci4p_dtracep |
 | sce-libical-0.48 | Sony's published libical 0.48 source package (`libical.zip`, MPL 1.0 / LGPL 2.1) | the C library and `icalstringset` sources and headers (`PROVENANCE.md`) | libical, libicalss (`vsh/app/common/src/libical`) |
 | silk-1.0.8 | Skype's fixed-point SILK SDK 1.0.8, as FreeSWITCH v1.2.0 carries it | the library sources, interface headers, COPYING, readme.txt (`PROVENANCE.md`) | vnzimg (Venezia's SILK codec, with Sony's files in `firmware/application/silk`) |
@@ -62,7 +62,7 @@ upstream. When a build needs another file, add it from the same release.
 | xnu-1456.1.26 | Apple's xnu (Mac OS X 10.6), FreeBSD's blist and 4.4BSD's qsort | `bsd/dev/dtrace/blist.c`, `blist.h`, `bsd/kern/qsort.c` (`PROVENANCE.md`) | deci4p_dtracep (with patches in `dtrace/bsd/`) |
 | zlib-1.2.5 | zlib 1.2.5 | the library sources | post_ss_mgr (`post_ss_mgr/zlib`), libhttp, libpaf (`vsh/paf/src/misc/zlib`) |
 
-The devkit Communication Processor (`cp/`) runs Linux and much open-source code; its trees
+The devkit Communication Processor (`NGP/grover/`, formerly `cp/`) runs Linux and much open-source code; its trees
 are kept together in `contrib/cp/`.
 
 Upstream code that no module builds from yet is not vendored; it is added here when a
