@@ -1,0 +1,50 @@
+# TI bq27520 Mask ROM Entry Table (CoolRISC-816 code space 0x8004..0x8046)
+# Format: <symbol_name> <address> [space]
+
+# ROM bootloader & communications engine (CALLS)
+rom_enter_rom_mode  0x8004  code
+rom_comm_engine     0x8005  code
+rom_comm_init       0x8006  code
+rom_comm_poll_rw    0x800b  code
+rom_read_rom_ver    0x800f  code
+rom_get_reset_data  0x8010  code
+
+# ROM Data Flash & hardware utilities (CALLS)
+rom_df_prog_bytes   0x8012  code
+rom_df_prog_byte    0x8013  code
+rom_df_row_op       0x8014  code
+rom_read_dev_id32   0x8016  code
+rom_read_trim_word  0x801d  code
+rom_memcpy          0x801f  code
+rom_sha1_hmac       0x8020  code
+
+# GCC C816 compiler runtime helpers in mask ROM (CALL)
+mulhi3              0x8022  code
+mulhisi3            0x8023  code
+umulhisi3           0x8024  code
+mulsi3              0x8025  code
+mulsf3              0x8026  code
+divmodhi4           0x8027  code
+udivmodhi4          0x8028  code
+divmodsi4           0x8029  code
+divsf3              0x802a  code
+addsf3              0x802b  code
+floathisf2          0x802d  code
+fix_truncsfhi2      0x802e  code
+floatsisf2          0x8032  code
+udivmodsi4          0x8034  code
+
+# ROM fixed-point & TI F4 math library (CALLS)
+rom_q16_mul_s16     0x8037  code
+rom_exp_f4          0x803a  code
+rom_sqrt_f4         0x803c  code
+rom_cc_frac_add     0x803d  code
+rom_labs32          0x803e  code
+rom_abs16           0x803f  code
+rom_round_f4_s16    0x8040  code
+rom_muldiv_s16      0x8041  code
+rom_muldiv_u16      0x8042  code
+rom_poly_eval_s16   0x8043  code
+rom_interp32_s16    0x8044  code
+rom_soc_pct_u16     0x8045  code
+rom_pct_of_u16      0x8046  code
