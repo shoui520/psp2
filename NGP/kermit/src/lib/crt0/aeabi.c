@@ -154,9 +154,86 @@ SceInt64 __aeabi_idivmod(SceInt32 num, SceInt32 den)
 	return ((SceInt64)(SceUInt32)sr << 32) | (SceUInt64)(SceUInt32)sq;
 }
 
+__attribute__((weak)) int __aeabi_idiv0(int val)
+{
+	return val;
+}
+
+__attribute__((weak)) SceInt64 __aeabi_ldiv0(SceInt64 val)
+{
+	return val;
+}
+
 float __aeabi_ul2f(SceUInt64 val)
 {
 	SceUInt32 hi = (SceUInt32)(val >> 32);
 	SceUInt32 lo = (SceUInt32)(val & 0xFFFFFFFFu);
 	return (float)hi * 4294967296.0f + (float)lo;
+}
+
+double __aeabi_ul2d(SceUInt64 val)
+{
+	SceUInt32 hi = (SceUInt32)(val >> 32);
+	SceUInt32 lo = (SceUInt32)(val & 0xFFFFFFFFu);
+	return (double)hi * 4294967296.0 + (double)lo;
+}
+
+SceUInt64 __aeabi_f2ulz(float x)
+{
+	union { float f; SceUInt32 u; } bits;
+	SceInt32 exp;
+	SceUInt64 mant;
+
+	bits.f = x;
+	if ((bits.u & 0x80000000u) != 0)
+		return 0;
+	exp = (SceInt32)((bits.u >> 23) & 0xFFu) - 127;
+	if (exp < 0)
+		return 0;
+	if (exp >= 64)
+		return 0xFFFFFFFFFFFFFFFFull;
+	mant = (SceUInt64)((bits.u & 0x007FFFFFu) | 0x00800000u);
+	if (exp >= 23)
+		return mant << (exp - 23);
+	return mant >> (23 - exp);
+}
+
+SceInt64 __aeabi_f2lz(float x)
+{
+	union { float f; SceUInt32 u; } bits;
+	SceInt32 exp;
+	SceUInt64 mant;
+	SceUInt64 mag;
+	int neg;
+
+	bits.f = x;
+	neg = (bits.u >> 31) != 0;
+	exp = (SceInt32)((bits.u >> 23) & 0xFFu) - 127;
+	if (exp < 0)
+		return 0;
+	if (exp >= 63)
+		return neg ? (SceInt64)0x8000000000000000ll : 0x7FFFFFFFFFFFFFFFll;
+	mant = (SceUInt64)((bits.u & 0x007FFFFFu) | 0x00800000u);
+	mag = (exp >= 23) ? (mant << (exp - 23)) : (mant >> (23 - exp));
+	return neg ? -(SceInt64)mag : (SceInt64)mag;
+}
+
+SceUInt64 __aeabi_d2ulz(double x)
+{
+	union { double d; SceUInt64 u; } bits;
+	SceInt32 exp;
+	SceUInt64 mant;
+
+	bits.d = x;
+	if ((bits.u & 0x8000000000000000ull) != 0)
+		return 0;
+	exp = (SceInt32)((bits.u >> 52) & 0x7FFu) - 1023;
+	if (exp < 0)
+		return 0;
+	if (exp >= 64)
+		return 0xFFFFFFFFFFFFFFFFull;
+	mant = (bits.u & 0x000FFFFFFFFFFFFFull) | 0x0010000000000000ull;
+	if (exp >= 52)
+		return mant << (exp - 52);
+	return mant >> (52 - exp);
 }

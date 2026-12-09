@@ -76,6 +76,10 @@ typedef struct SceKernelLwMutexWork {
 	SceInt64 data[4];
 } SceKernelLwMutexWork;
 
+typedef struct SceKernelLwCondWork {
+	SceInt64 data[4];
+} SceKernelLwCondWork;
+
 typedef struct SceKernelMemBlockOpt {
 	SceSize   size;
 	SceUInt32 attr;
@@ -133,6 +137,13 @@ int    sceKernelCreateLwMutex(SceKernelLwMutexWork *work, const char *name, SceU
 int    sceKernelDeleteLwMutex(SceKernelLwMutexWork *work);
 int    sceKernelLockLwMutex(SceKernelLwMutexWork *work, int lockCount, SceUInt *timeout);
 int    sceKernelUnlockLwMutex(SceKernelLwMutexWork *work, int unlockCount);
+int    sceKernelUnlockLwMutex2(SceKernelLwMutexWork *work, int unlockCount);
+
+int    sceKernelCreateLwCond(SceKernelLwCondWork *work, const char *name, SceUInt attr,
+                             SceKernelLwMutexWork *lwMutex, void *opt);
+int    sceKernelDeleteLwCond(SceKernelLwCondWork *work);
+int    sceKernelWaitLwCond(SceKernelLwCondWork *work, SceUInt *timeout);
+int    sceKernelSignalLwCondAll(SceKernelLwCondWork *work);
 
 SceUID sceKernelCreateEventFlag(const char *name, SceUInt attr, SceUInt initPattern, void *opt);
 int    sceKernelDeleteEventFlag(SceUID evid);
@@ -149,6 +160,7 @@ int    sceKernelCheckCallback(void);
 
 SceUInt32 sceKernelGetProcessTimeLow(void);
 SceUInt64 sceKernelGetProcessTimeWide(void);
+int       sceKernelGetSystemTime(SceUInt64 *time);
 int       sceKernelGetOpenPsId(SceKernelOpenPsId *id);
 int       sceKernelExitProcess(int res);
 int       sceKernelLoadStartModule(const char *path, SceSize args, void *argp, int flags, void *opt, int *status);
@@ -188,15 +200,34 @@ int       sceRtcGetTick(const SceDateTime *t, SceRtcTick *tick);
 int       sceRtcSetTick(SceDateTime *t, const SceRtcTick *tick);
 int       sceRtcCheckValid(const SceDateTime *t);
 
-#ifdef __cplusplus
-}
-#endif
-
 typedef void *SceClibMspace;
 SceClibMspace sceClibMspaceCreate(void *base, SceUInt32 capacity);
 void          sceClibMspaceDestroy(SceClibMspace mspace);
 void         *sceClibMspaceMalloc(SceClibMspace mspace, SceUInt32 size);
+void         *sceClibMspaceMemalign(SceClibMspace mspace, SceUInt32 alignment, SceUInt32 size);
 void          sceClibMspaceFree(SceClibMspace mspace, void *ptr);
 SceBool       sceClibMspaceIsHeapEmpty(SceClibMspace mspace);
+
+/* SceLibKernel sceClib functions */
+int           sceClibPrintf(const char *fmt, ...);
+int           sceClibVprintf(const char *fmt, va_list args);
+int           sceClibSnprintf(char *dst, SceSize size, const char *fmt, ...);
+int           sceClibVsnprintf(char *dst, SceSize size, const char *fmt, va_list args);
+void         *sceClibMemcpy(void *dst, const void *src, SceSize size);
+void         *sceClibMemset(void *dst, int c, SceSize size);
+int           sceClibMemcmp(const void *a, const void *b, SceSize size);
+char         *sceClibStrncpy(char *dst, const char *src, SceSize size);
+char         *sceClibStrncat(char *dst, const char *src, SceSize size);
+int           sceClibStrncmp(const char *a, const char *b, SceSize size);
+SceSize       sceClibStrnlen(const char *s, SceSize maxlen);
+char         *sceClibStrchr(const char *s, int c);
+char         *sceClibStrrchr(const char *s, int c);
+SceInt64      sceClibStrtoll(const char *s, char **endptr, int base);
+SceUInt8      sceClibLookCtypeTable(SceUInt8 ch);
+void          sceClibAbort(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* NGP_KERMIT_SCE_KERNEL_H */
