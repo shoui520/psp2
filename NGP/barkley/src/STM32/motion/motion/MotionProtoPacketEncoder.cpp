@@ -186,6 +186,7 @@ u32 MotionProtoPacketEncoder::Encode(u8 *packet, u32 size, const MotionFrame *fr
 	out->status = frame->status_;
 	out->count = frame->count_;
 	out->reserved = 0;
-	out->sequence = sequence_++;
+	out->sequence = sequence_;
+	sequence_++;
 	return 61;
 }
