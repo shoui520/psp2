@@ -1,0 +1,7 @@
+# The configuration package (an update's type 0x14 segment, "ConfZZ" alone; tools/lk78k0r.py):
+# the configuration's defaults where the application keeps them, at 0x800 (boot cluster 0)
+
+OBJECT	../app/configdefault.c
+
+AT	0x00800
+SEG	@@CNSTL		../app/configdefault.c

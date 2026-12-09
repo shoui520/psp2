@@ -16,7 +16,8 @@
 # at 64 KiB); CHIP, the device option, comes from hw/<id>.mk. Windows programs, run like
 # psp2snc.exe (tools/host.py). tools/lk78k0r.py links a program by its link file
 # (<program>/<program>.lk) into Intel HEX and a map, in $(O) (default build/<hw>/<version>/).
-# Both programs build (PROGRAM=app, PROGRAM=updater).
+# Both programs build (PROGRAM=app, PROGRAM=updater), and the configuration package alone
+# (PROGRAM=config: ConfZZ, an update's type 0x14 segment).
 
 HW ?= 0x00415000
 FW ?= 0x01000306
@@ -33,6 +34,10 @@ CFLAGS := -DERNIE_HW=$(HW) -DERNIE_BOARD=$(BOARD) -DERNIE_KERNEL=$(KERNEL) -DERN
 # the updater's build: the headers' declarations of what it has in a form of its own
 ifeq ($(PROGRAM),updater)
 CFLAGS += -DERNIE_UPDATER
+endif
+# the configuration package's build: its defaults where they are the application's own
+ifeq ($(PROGRAM),config)
+CFLAGS += -DERNIE_CONFIG
 endif
 # cc78k0r's options beside the chip: the large model (-ml: Sony passes pointers to locals as
 # far pointers) and -qx2, its standard optimization. Sony's void functions mostly end in an

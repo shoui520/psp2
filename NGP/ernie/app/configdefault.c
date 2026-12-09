@@ -348,8 +348,8 @@ const struct ConfigBank configDefault = {
 		0x0b, 0x08,	/* reserved22, voltageTrim */
 		{ 0x05, 0x07, 0x00, 0x00 },	/* reserved7 */
 #endif
-#if SOURCE_0102
-		/* 0x00801000's: one bit more in each (its rev 0x3a block of the factory's has 0x0100060B's) */
+#if SOURCE_0102 && !defined(ERNIE_CONFIG)
+		/* 0x00801000's: one bit more in each (its configuration package, rev 0x3a, has 0x0100060B's) */
 		{ 0x0f127e01, 0xf02001fc, 0x001c6201, 0xf0221890 },	/* wakeMasks0-2: off, on, */
 		{ 0x0f125e01, 0xf02021fc, 0x001c4201, 0xf0223890 },	/* suspendOff, suspendOn */
 		{ 0x0f121e00, 0xf02061fc, 0x001c0201, 0xf0227890 },
@@ -406,7 +406,8 @@ const struct ConfigBank configDefault = {
 			{ 0x0c64, 0x0c50, 0x0078, 0x0078, 0x00 },
 			{ 0xffff, 0xffff, 0xffff, 0xffff, 0xff },
 		},
-#if FW_SINCE(0x0100060B) || FW_RETAIL_10X
+#if FW_SINCE(0x0100060B) || (FW_RETAIL_10X && HW_IS(ERNIE_BOARD))
+		/* (0x00405200, PCH-1000's image, has the DEM boards' testDisarm: its factory rev 0x29 block) */
 		{ 0x01 },	/* test: startCheckOff */
 #else
 		{ 0x02 },	/* test: testDisarm */
