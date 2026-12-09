@@ -1,0 +1,35 @@
+version: 2
+firmware: 3.65
+modules:
+  SceDeci4pTestp_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          strncpy: 0x6d286146
+      SceDebugForDriver:
+        nid: 0x88758561
+        functions:
+          sceKernelPrintfWithInfo: 0x02b04343
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelGetSystemTimeLowForDriver: 0x47f6de49
+          sceKernelDelayThread: 0x4b675d05
+      SceDipswForDriver:
+        nid: 0xc9e26388
+        functions:
+          sceKernelCheckDipsw: 0xa98fc2fd
+      SceDeci4pDfMgrForDebugger:
+        nid: 0x849e3df5
+        functions:
+          sceDfMgrClose: 0x1cc6ed4b
+          sceDfMgrOpen: 0x529979fb
+          sceDfMgrRecv: 0x5f2c7e11
+          SceDeci4pDfMgrForDebugger_6D26CC56: 0x6d26cc56
+          sceDfMgrReqSend: 0xbadef855
+          sceDfMgrSend: 0xc3390112
+          SceDeci4pDfMgrForDebugger_CACAB5F9: 0xcacab5f9

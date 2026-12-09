@@ -1,0 +1,36 @@
+scePdDisplayModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdDisplayForDriver:
+      version: 1
+      syscall: false
+      nid: 0x27dc3916
+      functions:
+        - ScePdDisplayForDriver_263C37DE: 0x263c37de
+        - ScePdDisplayForDriver_39E355DB: 0x39e355db
+        - ScePdDisplayForDriver_720B5E37: 0x720b5e37
+        - ScePdDisplayForDriver_83078016: 0x83078016
+        - ScePdDisplayForDriver_9DFD9526: 0x9dfd9526
+        - ScePdDisplayForDriver_B2DBFD3B: 0xb2dbfd3b
+        - ScePdDisplayForDriver_B3DB03CF: 0xb3db03cf
+    ScePdDisplay:
+      version: 1
+      syscall: true
+      nid: 0x0d68ff03
+      functions:
+        - ScePdDisplayForDriver_720B5E37: 0x0997e86f
+        - ScePdDisplayForDriver_B3DB03CF: 0x277160dc
+        - ScePdDisplayForDriver_39E355DB: 0x65e63975
+        - ScePdDisplayForDriver_B2DBFD3B: 0x6e51d9c3
+        - ScePdDisplay_7237387A: 0x7237387a
+        - ScePdDisplay_7E472674: 0x7e472674
+        - ScePdDisplayForDriver_83078016: 0x8b923a64
+        - ScePdDisplay_95608C6B: 0x95608c6b
+        - ScePdDisplay_A5C68C22: 0xa5c68c22
+        - ScePdDisplay_F39ECC63: 0xf39ecc63
+        - ScePdDisplay_F510E2FA: 0xf510e2fa

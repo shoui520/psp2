@@ -1,0 +1,25 @@
+ScePdCameraModule:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    ScePdCamera:
+      version: 1
+      syscall: true
+      nid: 0x96231e25
+      functions:
+        - ScePdCamera_3A94C23E: 0x3a94c23e
+        - ScePdCamera_3B81EEF5: 0x3b81eef5
+        - ScePdCamera_3D4ADCD9: 0x3d4adcd9
+        - ScePdCamera_4323AC5A: 0x4323ac5a
+        - ScePdCamera_72E42086: 0x72e42086
+        - ScePdCamera_78904431: 0x78904431
+        - ScePdCamera_8F100E52: 0x8f100e52
+        - ScePdCamera_BA14D88E: 0xba14d88e
+        - ScePdCamera_CC73FCE5: 0xcc73fce5
+        - ScePdCamera_E0D6424E: 0xe0d6424e
+        - ScePdCamera_E9D6E598: 0xe9d6e598

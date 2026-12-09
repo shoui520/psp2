@@ -1,0 +1,41 @@
+ScePdUartModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdUartForDriver:
+      version: 1
+      syscall: false
+      nid: 0x6c4a653f
+      functions:
+        - ScePdUartForDriver_06183DD4: 0x06183dd4
+        - ScePdUartForDriver_0ED99E6F: 0x0ed99e6f
+        - ScePdUartForDriver_262020C0: 0x262020c0
+        - ScePdUartForDriver_4DC8A35B: 0x4dc8a35b
+        - ScePdUartForDriver_7139C998: 0x7139c998
+        - ScePdUartForDriver_7950225E: 0x7950225e
+        - ScePdUartForDriver_7FD48FCE: 0x7fd48fce
+        - ScePdUartForDriver_8AD31702: 0x8ad31702
+        - ScePdUartForDriver_98B0C557: 0x98b0c557
+        - ScePdUartForDriver_990D481F: 0x990d481f
+        - ScePdUartForDriver_F9DA2086: 0xf9da2086
+    ScePdUart:
+      version: 1
+      syscall: true
+      nid: 0xafb93bd4
+      functions:
+        - ScePdUart_2723FC97: 0x2723fc97
+        - ScePdUartForDriver_990D481F: 0x2b6e96fb
+        - ScePdUart_41B1EB51: 0x41b1eb51
+        - ScePdUartForDriver_8AD31702: 0x641c378b
+        - ScePdUartForDriver_F9DA2086: 0x69684ea9
+        - ScePdUart_7041E9BB: 0x7041e9bb
+        - ScePdUartForDriver_0ED99E6F: 0x7314701f
+        - ScePdUart_7DD853FC: 0x7dd853fc
+        - ScePdUart_8ACB80C1: 0x8acb80c1
+        - ScePdUart_8F9978AC: 0x8f9978ac
+        - ScePdUart_96172F5C: 0x96172f5c
+        - ScePdUartForDriver_7950225E: 0xa9c710fc

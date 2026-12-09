@@ -1,0 +1,42 @@
+version: 2
+firmware: 3.65
+modules:
+  SceDeci4pSTestp_imports:
+    nid: 0x00000000
+    libraries:
+      SceCpuForDriver:
+        nid: 0x40ecdb0e
+        functions:
+          sceKernelCpuId: 0x5e4d5de1
+      SceDipswForDriver:
+        nid: 0xc9e26388
+        functions:
+          sceKernelCheckDipsw: 0xa98fc2fd
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelWaitEventFlag: 0x0c1d3f20
+          sceKernelStartThread: 0x21f5419b
+          sceKernelCreateEventFlag: 0x4336baa4
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelCreateThread: 0xc6674e7d
+          sceKernelSetEventFlag: 0xd4780c3e
+      SceDeci4pSDfMgrForKernel:
+        nid: 0xa1386cb2
+        functions:
+          SceDeci4pSDfMgrForKernel_5996E2DB: 0x5996e2db
+          SceDeci4pSDfMgrForKernel_68903C1D: 0x68903c1d
+          sceSDfMgrClose: 0x86cfc8c6
+          SceDeci4pSDfMgrForKernel_8A3B06F2: 0x8a3b06f2
+          sceSDfMgrOpen: 0xa55f5f0d
+          _threadSignal: 0xa963e333
+          sceSDfMgrExReqSend: 0xb44083e1
+          sceSDfMgrExSend: 0xdafe03ad
+          sceSDfMgrExRecv: 0xf43f5941
+          SceDeci4pSDfMgrForKernel_FFC95B63: 0xffc95b63

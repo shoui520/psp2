@@ -1,0 +1,65 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdSdif_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysrootForDriver:
+        nid: 0x2ed7f97a
+        functions:
+          SceSysrootForDriver_8AA268D6: 0x8aa268d6
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelUserUnmap: 0x00575b00
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelUserMap: 0x278bc201
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelDelayThread: 0x4b675d05
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435
+      SceSdifForDriver:
+        nid: 0x96d306fa
+        functions:
+          sceMmcWriteSectorInternal: 0x175543d2
+          SceSdifForDriver_22C82E79: 0x22c82e79
+          SceSdifForDriver_36A2B01B: 0x36a2b01b
+          SceSdifForDriver_3DF7E207: 0x3df7e207
+          SceSdifForDriver_475D8E45: 0x475d8e45
+          sceSdifGetCardStatus: 0x53518827
+          sceSdifGetSdContextPartValidateMmc: 0x6a71987f
+          sceMmcReadSector: 0x6f8d529b
+          sceSdifGetHostInfo: 0x76d2b87b
+          sceSdifSendCmd: 0xb83f7518
+          SceSdifForDriver_B9593652: 0xb9593652
+          SceSdifForDriver_B9EA5B1E: 0xb9ea5b1e
+          SceSdifForDriver_C1271539: 0xc1271539
+          sceSdWriteSectorInternal: 0xe0781171
+      SceSblGcAuthMgrGcAuthForDriver:
+        nid: 0xc6627f5e
+        functions:
+          SceSblGcAuthMgrGcAuthForDriver_68781760: 0x68781760
+      ScePfsMgrForKernel:
+        nid: 0xa067b56f
+        functions:
+          scePfsMount2: 0x2d48aea2
+          scePfsDisapprove: 0x2d67d8ca
+          scePfsUnmount: 0x680bc384
+          scePfsApprove: 0xd8d0fee5

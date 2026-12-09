@@ -1,0 +1,72 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdWlanBtLab_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeHeapMemory: 0x3ebce343
+          sceKernelAllocHeapMemoryWithOption: 0x49d4dd9b
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCreateHeap: 0x9328e0e8
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelDeleteHeap: 0xd6437637
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceIntrmgrForDriver:
+        nid: 0x9df04041
+        functions:
+          sceKernelReleaseSubIntrHandler: 0x7b9657b3
+          sceKernelEnableSubIntr: 0x901e41d8
+          sceKernelRegisterSubIntrHandler: 0x96576c18
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelWaitEventFlag: 0x0c1d3f20
+          sceKernelFinalizeFastMutex: 0x11fe84a1
+          sceKernelExitDeleteThread: 0x1d17decf
+          sceKernelStartThread: 0x21f5419b
+          sceKernelWaitThreadEnd: 0x3e20216f
+          sceKernelCreateEventFlag: 0x4336baa4
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelLockFastMutex: 0x70627f3a
+          sceKernelDeleteEventFlag: 0x71ecb352
+          sceKernelInitializeFastMutex: 0xaf8e1266
+          sceKernelCreateThread: 0xc6674e7d
+          sceKernelSetEventFlag: 0xd4780c3e
+          sceKernelUnlockFastMutex: 0xdb395782
+          sceKernelGetSystemTimeWide: 0xf4ee4fa9
+      SceKernelSuspendForDriver:
+        nid: 0x7290b21c
+        functions:
+          sceKernelRegisterSysEventHandler: 0x04c05d10
+          sceKernelUnregisterSysEventHandler: 0xdd61d621
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          sceSysconCtrlDeviceReset: 0x40ff3898
+          SceSysconForDriver_A2E85DB9: 0xa2e85db9
+      SceClockgenForDriver:
+        nid: 0xff160234
+        functions:
+          sceClockgenWlanBtClkEnable: 0x7b28a724
+          sceClockgenWlanBtClkDisable: 0xb6f0a532
+      SceSdifForDriver:
+        nid: 0x96d306fa
+        functions:
+          SceSdifForDriver_0C66E36F: 0x0c66e36f
+          SceSdifForDriver_3428884D: 0x3428884d
+          sceSdioWrite: 0x3c4cdc8b
+          SceSdifForDriver_6A8235FC: 0x6a8235fc
+          sceSdioSetBlockLen: 0x733bc373
+          SceSdifForDriver_AABAA0F0: 0xaabaa0f0
+          sceSdioChangeBusSpeed: 0xbc45c83d
+          sceSdioRead: 0xd0f78d9b

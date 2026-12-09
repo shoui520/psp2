@@ -1,0 +1,20 @@
+scePdMsifModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdMsif:
+      version: 1
+      syscall: true
+      nid: 0x6e1757ca
+      functions:
+        - ScePdMsif_33BD957D: 0x33bd957d
+        - ScePdMsif_37362DC5: 0x37362dc5
+        - ScePdMsif_4B0B6ECB: 0x4b0b6ecb
+        - ScePdMsif_62036254: 0x62036254
+        - ScePdMsif_7AC7E8ED: 0x7ac7e8ed
+        - ScePdMsif_D1FA6BDE: 0xd1fa6bde
+        - ScePdMsif_F1FC8EFA: 0xf1fc8efa

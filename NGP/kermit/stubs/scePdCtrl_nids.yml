@@ -1,0 +1,30 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdCtrl_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          SceSysconForDriver_142D5E82: 0x142d5e82
+          SceSysconForDriver_423D0C58: 0x423d0c58
+          sceSysconCmdExec: 0x9addca4a
+          SceSysconForDriver_A57B5433: 0xa57b5433
+          SceSysconForDriver_ACC7F71E: 0xacc7f71e

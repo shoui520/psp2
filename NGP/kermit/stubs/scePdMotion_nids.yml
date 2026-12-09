@@ -1,0 +1,64 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdMotion_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelWaitEventFlag: 0x0c1d3f20
+          sceKernelExitThread: 0x0c8a38e1
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelStartThread: 0x21f5419b
+          sceKernelWaitThreadEnd: 0x3e20216f
+          sceKernelCreateEventFlag: 0x4336baa4
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelDeleteEventFlag: 0x71ecb352
+          sceKernelDeleteThread: 0xac834f3f
+          sceKernelCreateThread: 0xc6674e7d
+          sceKernelSetEventFlag: 0xd4780c3e
+          sceKernelCreateMutex: 0xfbaa026e
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          SceSysconForDriver_02350352: 0x02350352
+          SceSysconForDriver_0D0B6D25: 0x0d0b6d25
+          SceSysconForDriver_270B7B0B: 0x270b7b0b
+          SceSysconForDriver_351946B0: 0x351946b0
+          sceSysconCtrlDeviceReset: 0x40ff3898
+          SceSysconForDriver_76506A57: 0x76506a57
+          SceSysconForDriver_7DE84CE3: 0x7de84ce3
+          SceSysconForDriver_901D6CD4: 0x901d6cd4
+          SceSysconForDriver_9A7858B6: 0x9a7858b6
+          SceSysconForDriver_D01E64FC: 0xd01e64fc
+          SceSysconForDriver_F9584DC9: 0xf9584dc9
+          SceSysconForDriver_FD65FFCB: 0xfd65ffcb
+      SceMotionDevForDriver:
+        nid: 0xa501409a
+        functions:
+          SceMotionDevForDriver_031AF7A1: 0x031af7a1
+          sceMotionDevUpdateSendCommand: 0x09918dae
+          SceMotionDevForDriver_85E3C678: 0x85e3c678
+          sceMotionDevUpdateRestart: 0xa75976ee
+          SceMotionDevForDriver_D7DA3DA7: 0xd7da3da7
+          SceMotionDevForDriver_DB89D1BF: 0xdb89d1bf
+          sceMotionDevUpdateInit: 0xfd1c528d
+          SceMotionDevForDriver_FE6ECA41: 0xfe6eca41

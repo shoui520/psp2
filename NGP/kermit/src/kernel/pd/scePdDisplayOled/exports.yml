@@ -1,0 +1,35 @@
+scePdDisplayOledModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdDisplayOledForDriver:
+      version: 1
+      syscall: false
+      nid: 0x328b2e74
+      functions:
+        - ScePdDisplayOledForDriver_1BFB69A9: 0x1bfb69a9
+        - ScePdDisplayOledForDriver_1F9C1693: 0x1f9c1693
+        - ScePdDisplayOledForDriver_6ACADB05: 0x6acadb05
+        - ScePdDisplayOledForDriver_8AB7D3E0: 0x8ab7d3e0
+        - ScePdDisplayOledForDriver_AD95927C: 0xad95927c
+        - ScePdDisplayOledForDriver_D76874AF: 0xd76874af
+        - ScePdDisplayOledForDriver_F86475F1: 0xf86475f1
+    ScePdDisplayOled:
+      version: 1
+      syscall: true
+      nid: 0x9afc6e88
+      functions:
+        - ScePdDisplayOled_2C4D117E: 0x2c4d117e
+        - ScePdDisplayOled_38E4DA63: 0x38e4da63
+        - ScePdDisplayOled_637C03BD: 0x637c03bd
+        - ScePdDisplayOled_71013BBF: 0x71013bbf
+        - ScePdDisplayOled_8070313C: 0x8070313c
+        - ScePdDisplayOled_84F62112: 0x84f62112
+        - ScePdDisplayOled_9218ED1B: 0x9218ed1b
+        - ScePdDisplayOled_9CEC0861: 0x9cec0861
+        - ScePdDisplayOled_AE602E1E: 0xae602e1e
+        - ScePdDisplayOled_BFA0B350: 0xbfa0b350

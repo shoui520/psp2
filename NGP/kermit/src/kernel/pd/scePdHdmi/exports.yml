@@ -1,0 +1,29 @@
+scePdHdmiModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdHdmiForDriver:
+      version: 1
+      syscall: false
+      nid: 0x044eab19
+      functions:
+        - ScePdHdmiForDriver_0F5CE6CD: 0x0f5ce6cd
+        - ScePdHdmiForDriver_C15291ED: 0xc15291ed
+    ScePdHdmi:
+      version: 1
+      syscall: true
+      nid: 0x424ea344
+      functions:
+        - ScePdHdmi_2203EBFE: 0x2203ebfe
+        - ScePdHdmiForDriver_C15291ED: 0x2c4ae82e
+        - ScePdHdmi_4E59C99B: 0x4e59c99b
+        - ScePdHdmi_66E370C4: 0x66e370c4
+        - ScePdHdmi_88EAB9B2: 0x88eab9b2
+        - ScePdHdmi_BFF0BA43: 0xbff0ba43
+        - ScePdHdmi_C09E075B: 0xc09e075b
+        - ScePdHdmi_CB3A360C: 0xcb3a360c
+        - ScePdHdmi_D7EC4547: 0xd7ec4547

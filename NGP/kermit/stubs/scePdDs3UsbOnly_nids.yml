@@ -1,0 +1,43 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdDs3UsbOnly_imports:
+    nid: 0x00000000
+    libraries:
+      SceCpuForDriver:
+        nid: 0x40ecdb0e
+        functions:
+          sceKernelSpinlockLowUnlockCpuResumeIntr: 0x7bb9d5df
+          sceKernelSpinlockLowLockCpuSuspendIntr: 0xd32ace9e
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelCreateMutex: 0xfbaa026e
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __stack_chk_fail: 0xb997493d
+          memcmp: 0xf939e83d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceUsbdForDriver:
+        nid: 0xa0ebca41
+        functions:
+          SceUsbdForDriver_1CDBFF9F: 0x1cdbff9f
+          SceUsbdForDriver_1EC94F18: 0x1ec94f18
+          SceUsbdForDriver_2E05660F: 0x2e05660f
+          SceUsbdForDriver_A0BF85B8: 0xa0bf85b8
+          SceUsbdForDriver_BC3EF82B: 0xbc3ef82b
+          SceUsbdForDriver_F304DC5C: 0xf304dc5c
+      SceUsbServForDriver:
+        nid: 0xa75bbdf2
+        functions:
+          sceUsbServAccessoryActivate: 0xaa6d4409
+      SceCtrlForDriver:
+        nid: 0x7823a5d1
+        functions:
+          SceCtrlForDriver_18823EEA: 0x18823eea

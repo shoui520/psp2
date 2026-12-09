@@ -1,0 +1,18 @@
+scePdEtherModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdEther:
+      version: 1
+      syscall: true
+      nid: 0x3d0702f9
+      functions:
+        - ScePdEther_1C0A3D42: 0x1c0a3d42
+        - ScePdEther_78E3FC70: 0x78e3fc70
+        - ScePdEther_95F6338D: 0x95f6338d
+        - ScePdEther_BBB6E7B7: 0xbbb6e7b7
+        - ScePdEther_FE1CD724: 0xfe1cd724

@@ -1,0 +1,76 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdUdcdEval_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceCpuForDriver:
+        nid: 0x40ecdb0e
+        functions:
+          sceKernelDcacheCleanRange: 0x103872a5
+          sceKernelDcacheCleanInvalidateRange: 0x364e68a4
+      SceDebugForDriver:
+        nid: 0x88758561
+        functions:
+          sceKernelPrintfWithInfo: 0x02b04343
+          SceDebugForDriver_391B74B7: 0x391b74b7
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          strncmp: 0x12cee649
+          __stack_chk_fail: 0xb997493d
+          strnlen: 0xcd4bd884
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelWaitEventFlag: 0x0c1d3f20
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelStartThread: 0x21f5419b
+          sceKernelWaitThreadEnd: 0x3e20216f
+          sceKernelCreateEventFlag: 0x4336baa4
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelClearEventFlag: 0x4f1da3be
+          sceKernelDeleteEventFlag: 0x71ecb352
+          sceKernelDeleteThread: 0xac834f3f
+          sceKernelCreateThread: 0xc6674e7d
+          sceKernelSetEventFlag: 0xd4780c3e
+          sceKernelCreateMutex: 0xfbaa026e
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          ScePervasiveForDriver_4AF7A01E: 0x4af7a01e
+          ScePervasiveForDriver_AD1E81EB: 0xad1e81eb
+      SceUsbdForDriver:
+        nid: 0xa0ebca41
+        functions:
+          sceUsbdSuspend: 0x3ebf5ffe
+      SceUdcdForDriver:
+        nid: 0xbc05a8fb
+        functions:
+          SceUdcdForDriver_150FD3BB: 0x150fd3bb
+          sceUdcdReqRecvInternal: 0x175e6179
+          sceUdcdReqSendInternal: 0x2e3e622a
+          SceUdcdForDriver_409DD196: 0x409dd196
+          SceUdcdForDriver_64675918: 0x64675918
+          SceUdcdForDriver_6CCD152E: 0x6ccd152e
+          SceUdcdForDriver_90F8BCAE: 0x90f8bcae
+          SceUdcdForDriver_9119247B: 0x9119247b
+          SceUdcdForDriver_D01CFD22: 0xd01cfd22
+          SceUdcdForDriver_FDC10F93: 0xfdc10f93
+      SceUsbServForDriver:
+        nid: 0xa75bbdf2
+        functions:
+          sceUsbServMacSelect: 0x7ad36284
+          SceUsbServForDriver_F0553A69: 0xf0553a69

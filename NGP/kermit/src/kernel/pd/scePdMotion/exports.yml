@@ -1,0 +1,54 @@
+ScePdMotionModule:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdMotionForDriver:
+      version: 1
+      syscall: false
+      nid: 0xe6703b95
+      functions:
+        - ScePdMotionForDriver_35F1A805: 0x35f1a805
+        - ScePdMotionForDriver_3E3E144C: 0x3e3e144c
+        - ScePdMotionForDriver_416A9C23: 0x416a9c23
+        - ScePdMotionForDriver_50D0D168: 0x50d0d168
+        - ScePdMotionForDriver_52EA0A91: 0x52ea0a91
+        - ScePdMotionForDriver_614F57BD: 0x614f57bd
+        - ScePdMotionForDriver_873DE07F: 0x873de07f
+        - ScePdMotionForDriver_89AA8436: 0x89aa8436
+        - ScePdMotionForDriver_9A033106: 0x9a033106
+        - ScePdMotionForDriver_A2461AA1: 0xa2461aa1
+        - ScePdMotionForDriver_A3AB8C19: 0xa3ab8c19
+        - ScePdMotionForDriver_B90A6683: 0xb90a6683
+        - ScePdMotionForDriver_E264EB51: 0xe264eb51
+    ScePdMotion:
+      version: 1
+      syscall: true
+      nid: 0x6d5d07f9
+      functions:
+        - ScePdMotionForDriver_9A033106: 0x0706efb8
+        - ScePdMotion_07428CCA: 0x07428cca
+        - ScePdMotion_22BB26CF: 0x22bb26cf
+        - ScePdMotionForDriver_A3AB8C19: 0x3f13b892
+        - ScePdMotionForDriver_B90A6683: 0x468be0b7
+        - ScePdMotion_4C7FB4BB: 0x4c7fb4bb
+        - ScePdMotion_54AA5646: 0x54aa5646
+        - ScePdMotion_5713C38C: 0x5713c38c
+        - ScePdMotion_58262F26: 0x58262f26
+        - ScePdMotion_79AF291A: 0x79af291a
+        - ScePdMotionForDriver_614F57BD: 0x7c5e2c88
+        - ScePdMotion_825277DA: 0x825277da
+        - ScePdMotionForDriver_89AA8436: 0x9887a859
+        - ScePdMotionForDriver_416A9C23: 0x9c621fb5
+        - ScePdMotionForDriver_A2461AA1: 0x9e21c92a
+        - ScePdMotion_B1BB5DA7: 0xb1bb5da7
+        - ScePdMotion_B1BE2227: 0xb1be2227
+        - ScePdMotion_C6A2C401: 0xc6a2c401
+        - ScePdMotionForDriver_3E3E144C: 0xc9626b1b
+        - ScePdMotion_D4875687: 0xd4875687
+        - ScePdMotion_DBEEDAB5: 0xdbeedab5
+        - ScePdMotionForDriver_873DE07F: 0xdf1fd9c3
+        - ScePdMotion_EC2F13FE: 0xec2f13fe

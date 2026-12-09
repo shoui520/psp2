@@ -1,0 +1,52 @@
+scePdTouchModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdTouch:
+      version: 1
+      syscall: true
+      nid: 0x102c7d97
+      functions:
+        - ScePdTouch_014DF470: 0x014df470
+        - ScePdTouch_0F5848A6: 0x0f5848a6
+        - ScePdTouch_0FB13D24: 0x0fb13d24
+        - ScePdTouch_1705AD11: 0x1705ad11
+        - ScePdTouch_17952C80: 0x17952c80
+        - ScePdTouch_19EB9114: 0x19eb9114
+        - ScePdTouch_1A0EDF60: 0x1a0edf60
+        - ScePdTouch_1B7927AB: 0x1b7927ab
+        - ScePdTouch_245ED490: 0x245ed490
+        - ScePdTouch_2E9F320D: 0x2e9f320d
+        - ScePdTouch_3D3A557D: 0x3d3a557d
+        - ScePdTouch_3DDED8E3: 0x3dded8e3
+        - ScePdTouch_3F80F2CC: 0x3f80f2cc
+        - ScePdTouch_4C2BF081: 0x4c2bf081
+        - ScePdTouch_4CA60A34: 0x4ca60a34
+        - ScePdTouch_4D51BE0A: 0x4d51be0a
+        - ScePdTouch_56BB8EB5: 0x56bb8eb5
+        - ScePdTouch_6019B82A: 0x6019b82a
+        - ScePdTouch_634C414B: 0x634c414b
+        - ScePdTouch_68F44DB5: 0x68f44db5
+        - ScePdTouch_794D61F6: 0x794d61f6
+        - ScePdTouch_7C0C1FF2: 0x7c0c1ff2
+        - ScePdTouch_8BE05B9A: 0x8be05b9a
+        - ScePdTouch_9375816D: 0x9375816d
+        - ScePdTouch_A785F985: 0xa785f985
+        - ScePdTouch_B10D70E7: 0xb10d70e7
+        - ScePdTouch_BC3EBAC4: 0xbc3ebac4
+        - ScePdTouch_D2617D40: 0xd2617d40
+        - ScePdTouch_D78A1D60: 0xd78a1d60
+        - ScePdTouch_DA51AC7A: 0xda51ac7a
+        - ScePdTouch_E84C0074: 0xe84c0074
+        - ScePdTouch_EEDF2132: 0xeedf2132
+        - ScePdTouch_F1753EA7: 0xf1753ea7
+        - ScePdTouch_F1A98599: 0xf1a98599
+        - ScePdTouch_F1B036F7: 0xf1b036f7
+        - ScePdTouch_FD64E0E7: 0xfd64e0e7
+        - ScePdTouch_FF1E7736: 0xff1e7736
+        - ScePdTouch_FF6B89BB: 0xff6b89bb
+        - ScePdTouch_FFB9AB5D: 0xffb9ab5d

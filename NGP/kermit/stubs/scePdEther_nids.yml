@@ -1,0 +1,29 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdEther_imports:
+    nid: 0x00000000
+    libraries:
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceUsbEtherRtlForDriver:
+        nid: 0x6ac379a7
+        functions:
+          SceUsbEtherRtlForDriver_1E0E3E59: 0x1e0e3e59
+          SceUsbEtherRtlForDriver_7473CB10: 0x7473cb10
+          SceUsbEtherRtlForDriver_BAF95A47: 0xbaf95a47
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f

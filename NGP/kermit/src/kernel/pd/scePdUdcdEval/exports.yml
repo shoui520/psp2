@@ -1,0 +1,22 @@
+ScePdUdcdEvalModule:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    ScePdUdcdEval:
+      version: 1
+      syscall: true
+      nid: 0x13e7cdf4
+      functions:
+        - ScePdUdcdEval_0BBA077F: 0x0bba077f
+        - ScePdUdcdEval_16B75FB8: 0x16b75fb8
+        - ScePdUdcdEval_238FD7A2: 0x238fd7a2
+        - ScePdUdcdEval_5F36B037: 0x5f36b037
+        - ScePdUdcdEval_821DB78C: 0x821db78c
+        - ScePdUdcdEval_8664EF22: 0x8664ef22
+        - ScePdUdcdEval_D759499E: 0xd759499e
+        - ScePdUdcdEval_FE85C640: 0xfe85c640

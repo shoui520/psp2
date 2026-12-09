@@ -1,0 +1,41 @@
+scePdDisplayLcdModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdDisplayLcdForDriver:
+      version: 1
+      syscall: true
+      nid: 0x74223017
+      functions:
+        - ScePdDisplayLcdForDriver_2CC3F05C: 0x2cc3f05c
+        - ScePdDisplayLcdForDriver_BCA03318: 0xbca03318
+        - ScePdDisplayLcdForDriver_D4AE9E42: 0xd4ae9e42
+        - ScePdDisplayLcdForDriver_D88BD01D: 0xd88bd01d
+        - ScePdDisplayLcdForDriver_E786B6C1: 0xe786b6c1
+        - ScePdDisplayLcdForDriver_E9AFAD32: 0xe9afad32
+        - ScePdDisplayLcdForDriver_FABCCC80: 0xfabccc80
+    ScePdDisplayLcd:
+      version: 1
+      syscall: true
+      nid: 0x5dd6c6ab
+      functions:
+        - ScePdDisplayLcd_2958FE1B: 0x2958fe1b
+        - ScePdDisplayLcd_3744DFA9: 0x3744dfa9
+        - ScePdDisplayLcd_37A15123: 0x37a15123
+        - ScePdDisplayLcd_5A4B8C90: 0x5a4b8c90
+        - ScePdDisplayLcd_5E483AEC: 0x5e483aec
+        - ScePdDisplayLcd_64CE6FAA: 0x64ce6faa
+        - ScePdDisplayLcdForDriver_FABCCC80: 0x6ac06eb7
+        - ScePdDisplayLcd_85F30B78: 0x85f30b78
+        - ScePdDisplayLcd_953AA13B: 0x953aa13b
+        - ScePdDisplayLcd_9AEBB186: 0x9aebb186
+        - ScePdDisplayLcdForDriver_E9AFAD32: 0xbaefe2ef
+        - ScePdDisplayLcd_BCC3AB80: 0xbcc3ab80
+        - ScePdDisplayLcd_C13E25E8: 0xc13e25e8
+        - ScePdDisplayLcd_D643156F: 0xd643156f
+        - ScePdDisplayLcd_F938830D: 0xf938830d
+        - ScePdDisplayLcd_FC79287D: 0xfc79287d

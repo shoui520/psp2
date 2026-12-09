@@ -1,0 +1,27 @@
+ScePdAudioModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdAudio:
+      version: 1
+      syscall: true
+      nid: 0x655eedad
+      functions:
+        - ScePdAudio_09A66DCB: 0x09a66dcb
+        - ScePdAudio_146F4950: 0x146f4950
+        - ScePdAudio_497AECC3: 0x497aecc3
+        - ScePdAudio_4AAEAC25: 0x4aaeac25
+        - ScePdAudio_553B7F6D: 0x553b7f6d
+        - ScePdAudio_842BE82E: 0x842be82e
+        - ScePdAudio_999FAF7E: 0x999faf7e
+        - ScePdAudio_9A2A0EB5: 0x9a2a0eb5
+        - ScePdAudio_BCB5CA88: 0xbcb5ca88
+        - ScePdAudio_CEDAF82B: 0xcedaf82b
+        - ScePdAudio_E8F72377: 0xe8f72377
+        - ScePdAudio_EE7A5A3A: 0xee7a5a3a
+        - ScePdAudio_F802726E: 0xf802726e
+        - ScePdAudio_FFF8A76A: 0xfff8a76a

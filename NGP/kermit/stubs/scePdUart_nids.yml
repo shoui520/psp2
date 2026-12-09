@@ -1,0 +1,70 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdUart_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceCpuForDriver:
+        nid: 0x40ecdb0e
+        functions:
+          sceKernelCpuSuspendIntr: 0x821fc0ee
+          sceKernelSpinlockLowLock: 0xbf82deb2
+          sceKernelSpinlockLowUnlock: 0xd6ed0c46
+          sceKernelCpuResumeIntr: 0xf5bad43b
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          vsnprintf: 0x3ddbe2e1
+          snprintf: 0xae7a8981
+          __stack_chk_fail: 0xb997493d
+          strnlen: 0xcd4bd884
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelDeleteMutex: 0x0a912340
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelCreateEventFlag: 0x4336baa4
+          sceKernelDeleteEventFlag: 0x71ecb352
+          sceKernelWaitEventFlagCB: 0x8a35f714
+          sceKernelSetEventFlag: 0xd4780c3e
+          sceKernelCreateMutex: 0xfbaa026e
+      SceIntrmgrForDriver:
+        nid: 0x9df04041
+        functions:
+          sceKernelDisableIntr: 0x180435ec
+          sceKernelRegisterIntrHandler: 0x5c1feb29
+          sceKernelEnableIntr: 0x7117e827
+          sceKernelReleaseIntrHandler: 0xd6009b98
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          ScePervasiveForDriver_34537B12: 0x34537b12
+          ScePervasiveForDriver_4B99558F: 0x4b99558f
+          scePervasiveShutdownSubsystem: 0x788b6c61
+          ScePervasiveForDriver_A7CE7DCC: 0xa7ce7dcc
+          ScePervasiveForDriver_EFD084D8: 0xefd084d8
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          sceSysconNvsWriteData: 0x10c9657a
+          sceSysconGetMultiCnInfo: 0x1503d6a0
+          sceSysconSetMultiCnPort: 0x8aab6308
+          SceSysconForDriver_B1F88B11: 0xb1f88b11
+          sceSysconGetHardwareInfo: 0xcbd6d8bc
+          SceSysconForDriver_E7893732: 0xe7893732
+      SceKernelSuspendForDriver:
+        nid: 0x7290b21c
+        functions:
+          sceKernelRegisterSysEventHandler: 0x04c05d10

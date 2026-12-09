@@ -1,0 +1,19 @@
+ScePdUdcdMotionModule:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    ScePdUdcdMotion:
+      version: 1
+      syscall: true
+      nid: 0x1d5a577b
+      functions:
+        - ScePdUdcdMotion_033C18F6: 0x033c18f6
+        - ScePdUdcdMotion_0F06DE6C: 0x0f06de6c
+        - ScePdUdcdMotion_348E8069: 0x348e8069
+        - ScePdUdcdMotion_A0FD598E: 0xa0fd598e
+        - ScePdUdcdMotion_BED237C8: 0xbed237c8

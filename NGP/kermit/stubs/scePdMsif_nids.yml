@@ -1,0 +1,31 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdMsif_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelUserUnmap: 0x00575b00
+          sceKernelUserMap: 0x278bc201
+          sceKernelCopyToUser: 0x6d88ef8a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceMsifForDriver:
+        nid: 0xb706084a
+        functions:
+          sceMsifWriteSector: 0x329035ef
+          sceMsifSwReset: 0x4ea579ef
+          SceMsifForDriver_58654AA3: 0x58654aa3
+          sceMsifFormat: 0x6ede7dba
+          SceMsifForDriver_855E1E38: 0x855e1e38
+          SceMsifForDriver_D0307849: 0xd0307849
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          ScePervasiveForDriver_551EEE82: 0x551eee82

@@ -1,0 +1,84 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdDisplayLcd_imports:
+    nid: 0x00000000
+    libraries:
+      SceLcdForDriver:
+        nid: 0xfa916d71
+        functions:
+          SceLcdForDriver_1A0A7519: 0x1a0a7519
+          SceLcdForDriver_223C8375: 0x223c8375
+          SceLcdForDriver_3A6D6AC3: 0x3a6d6ac3
+          SceLcdForDriver_5127FB5E: 0x5127fb5e
+          SceLcdForDriver_581D3A87: 0x581d3a87
+          SceLcdForDriver_5F4124AB: 0x5f4124ab
+          SceLcdForDriver_6A08623C: 0x6a08623c
+          SceLcdForDriver_C0A2A6EA: 0xc0a2a6ea
+          SceLcdForDriver_E03E120B: 0xe03e120b
+      SceI2cForDriver:
+        nid: 0xe14bef6e
+        functions:
+          sceI2cMasterTransmitReceive: 0x0a40b7bf
+          sceI2cMasterTransmit: 0xca94a759
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          ScePervasiveForDriver_07F2A738: 0x07f2a738
+          ScePervasiveForDriver_7B16F900: 0x7b16f900
+          ScePervasiveForDriver_91C80C41: 0x91c80c41
+          ScePervasiveForDriver_A85BF98A: 0xa85bf98a
+          scePervasiveIftuDsiClkGateEnable: 0xbc42c72f
+          ScePervasiveForDriver_E92E28FF: 0xe92e28ff
+          scePervasiveIftuDsiResetDisable: 0xffb43ac2
+      SceIftuForDriver:
+        nid: 0xcafcfe50
+        functions:
+          sceIftuEnable: 0x0d7c02f7
+          SceIftuForDriver_0FCBF457: 0x0fcbf457
+          sceIftuDisable: 0xc11f30b3
+          SceIftuForDriver_D64F4C6B: 0xd64f4c6b
+          sceIftuSetOutputFormat: 0xe6ee2c6b
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceDisplayForDriver:
+        nid: 0x9fed47ac
+        functions:
+          sceDisplayDisableHead: 0x43347565
+          sceDisplayEnableHead: 0x496032d6
+          SceDisplayForDriver_AF5EE5BE: 0xaf5ee5be
+          SceDisplayForDriver_D2CED235: 0xd2ced235
+          SceDisplayForDriver_EB390A76: 0xeb390a76
+      SceModulemgrForDriver:
+        nid: 0xd4a60a52
+        functions:
+          SceModulemgrForDriver_BBE1771C: 0xbbe1771c
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelDelayThread: 0x4b675d05
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435
+      SceDsiForDriver:
+        nid: 0xec897883
+        functions:
+          sceDsiStopMaster: 0x114d1413
+          SceDsiForDriver_4DF9E924: 0x4df9e924
+          sceDsiStartMaster: 0x5be5aa9b
+          sceDsiStopDisplay: 0x7640f607
+          SceDsiForDriver_97BFEA76: 0x97bfea76
+          sceDsiStartDisplay: 0xc2e85919

@@ -1,0 +1,28 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdLed_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceLedForDriver:
+        nid: 0x282c1323
+        functions:
+          sceLedSetMode: 0xea24be03
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          sceSysconCtrlLED: 0x04ec7579
+          SceSysconForDriver_4E0EB57B: 0x4e0eb57b
+          SceSysconForDriver_6F586D1A: 0x6f586d1a
+          SceSysconForDriver_BF5CDB61: 0xbf5cdb61

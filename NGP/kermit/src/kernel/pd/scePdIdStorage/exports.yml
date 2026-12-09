@@ -1,0 +1,23 @@
+scePdIdStorageModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdIdStorage:
+      version: 1
+      syscall: true
+      nid: 0x50aa8bdb
+      functions:
+        - ScePdIdStorage_04BA5967: 0x04ba5967
+        - ScePdIdStorage_0FC42F71: 0x0fc42f71
+        - ScePdIdStorage_12FF4AA4: 0x12ff4aa4
+        - ScePdIdStorage_1B39AAFF: 0x1b39aaff
+        - ScePdIdStorage_270040AE: 0x270040ae
+        - ScePdIdStorage_376C8F40: 0x376c8f40
+        - ScePdIdStorage_3C50FC81: 0x3c50fc81
+        - ScePdIdStorage_531576DA: 0x531576da
+        - ScePdIdStorage_B32D1392: 0xb32d1392
+        - ScePdIdStorage_B5DE290E: 0xb5de290e

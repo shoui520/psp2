@@ -1,0 +1,37 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdCamera_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceCameraForDriver:
+        nid: 0xbcbc1f4a
+        functions:
+          SceCameraForDriver_22D51107: 0x22d51107
+          SceCameraForDriver_6443EEDB: 0x6443eedb
+          SceCameraForDriver_93477709: 0x93477709
+          SceCameraForDriver_96C63737: 0x96c63737
+          SceCameraForDriver_B241F11F: 0xb241f11f
+          SceCameraForDriver_D0810455: 0xd0810455
+          SceCameraForDriver_DFBBA264: 0xdfbba264
+          SceCameraForDriver_E81EADE1: 0xe81eade1
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435

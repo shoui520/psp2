@@ -1,0 +1,45 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdAudio_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceCodecForDriver:
+        nid: 0x7697dfb4
+        functions:
+          SceCodecForDriver_23BF8884: 0x23bf8884
+          SceCodecForDriver_4FA36937: 0x4fa36937
+          SceCodecForDriver_762BF716: 0x762bf716
+          SceCodecForDriver_8932F886: 0x8932f886
+          SceCodecForDriver_C1DB7BAF: 0xc1db7baf
+          SceCodecForDriver_CCDE1B04: 0xccde1b04
+          SceCodecForDriver_CF398D8A: 0xcf398d8a
+          SceCodecForDriver_E483B663: 0xe483b663
+      SceAudioForDriver:
+        nid: 0x15d711c1
+        functions:
+          SceAudioForDriver_134C96C1: 0x134c96c1
+          SceAudioForDriver_28B3AF10: 0x28b3af10
+          SceAudioForDriver_75915003: 0x75915003
+          SceAudioForDriver_7E0E1331: 0x7e0e1331
+          SceAudioForDriver_A8C38998: 0xa8c38998
+          SceAudioForDriver_AC9383D0: 0xac9383d0
+      SceI2cForDriver:
+        nid: 0xe14bef6e
+        functions:
+          sceI2cMasterTransmit: 0xca94a759
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          SceSysconForDriver_965C68C3: 0x965c68c3

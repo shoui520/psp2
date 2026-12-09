@@ -1,0 +1,83 @@
+ScePdWlanBtLab:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    ScePdWlanBtLabForDriver:
+      version: 1
+      syscall: false
+      nid: 0x0dd67544
+      functions:
+        - ScePdWlanBtLabForDriver_6AF02769: 0x6af02769
+        - ScePdWlanBtLabForDriver_777794B1: 0x777794b1
+    ScePdWlanBtLab:
+      version: 1
+      syscall: true
+      nid: 0xf92208a1
+      functions:
+        - ScePdWlanBtLab_06EADBB9: 0x06eadbb9
+        - ScePdWlanBtLab_079AD8E0: 0x079ad8e0
+        - ScePdWlanBtLab_095404C9: 0x095404c9
+        - ScePdWlanBtLab_1220B001: 0x1220b001
+        - ScePdWlanBtLab_15D18558: 0x15d18558
+        - ScePdWlanBtLab_1742F0FC: 0x1742f0fc
+        - ScePdWlanBtLab_176AA269: 0x176aa269
+        - ScePdWlanBtLab_214BE7FC: 0x214be7fc
+        - ScePdWlanBtLab_26503469: 0x26503469
+        - ScePdWlanBtLab_2B0D87A1: 0x2b0d87a1
+        - ScePdWlanBtLab_35DAF8AD: 0x35daf8ad
+        - ScePdWlanBtLab_3ACD4178: 0x3acd4178
+        - ScePdWlanBtLab_4C2E6055: 0x4c2e6055
+        - ScePdWlanBtLab_5917B15A: 0x5917b15a
+        - ScePdWlanBtLab_5A51DB4F: 0x5a51db4f
+        - ScePdWlanBtLab_5E31E682: 0x5e31e682
+        - ScePdWlanBtLab_64EC7CA5: 0x64ec7ca5
+        - ScePdWlanBtLab_6D248CFF: 0x6d248cff
+        - ScePdWlanBtLab_745C0445: 0x745c0445
+        - ScePdWlanBtLab_7511B47D: 0x7511b47d
+        - ScePdWlanBtLab_7C3EC906: 0x7c3ec906
+        - ScePdWlanBtLab_7D9C007B: 0x7d9c007b
+        - ScePdWlanBtLab_7E25CFAF: 0x7e25cfaf
+        - ScePdWlanBtLab_7FA5159C: 0x7fa5159c
+        - ScePdWlanBtLab_82530096: 0x82530096
+        - ScePdWlanBtLab_84895F3D: 0x84895f3d
+        - ScePdWlanBtLab_870DDC71: 0x870ddc71
+        - ScePdWlanBtLab_87FB097A: 0x87fb097a
+        - ScePdWlanBtLab_90BED723: 0x90bed723
+        - ScePdWlanBtLab_91760002: 0x91760002
+        - ScePdWlanBtLab_934925FC: 0x934925fc
+        - ScePdWlanBtLab_9DBFED20: 0x9dbfed20
+        - ScePdWlanBtLab_9F146A01: 0x9f146a01
+        - ScePdWlanBtLab_9F14D3BC: 0x9f14d3bc
+        - ScePdWlanBtLab_A145EBE2: 0xa145ebe2
+        - ScePdWlanBtLab_A1770A7A: 0xa1770a7a
+        - ScePdWlanBtLab_A321F59A: 0xa321f59a
+        - ScePdWlanBtLab_A362D221: 0xa362d221
+        - ScePdWlanBtLab_A62BDC10: 0xa62bdc10
+        - ScePdWlanBtLab_A9BDF0E7: 0xa9bdf0e7
+        - ScePdWlanBtLab_ADBCD6E1: 0xadbcd6e1
+        - ScePdWlanBtLab_AF6FE39E: 0xaf6fe39e
+        - ScePdWlanBtLab_B44D3CC2: 0xb44d3cc2
+        - ScePdWlanBtLab_BF240383: 0xbf240383
+        - ScePdWlanBtLab_C51EE253: 0xc51ee253
+        - ScePdWlanBtLab_C88B24F7: 0xc88b24f7
+        - ScePdWlanBtLab_C98944A0: 0xc98944a0
+        - ScePdWlanBtLab_D01B441F: 0xd01b441f
+        - ScePdWlanBtLab_D3E6A360: 0xd3e6a360
+        - ScePdWlanBtLab_D42E3F07: 0xd42e3f07
+        - ScePdWlanBtLab_D8004E2D: 0xd8004e2d
+        - ScePdWlanBtLab_D8A293CD: 0xd8a293cd
+        - ScePdWlanBtLab_DCACC05D: 0xdcacc05d
+        - ScePdWlanBtLab_E06FD4FC: 0xe06fd4fc
+        - ScePdWlanBtLab_E8137AA0: 0xe8137aa0
+        - ScePdWlanBtLab_E90CB7DA: 0xe90cb7da
+        - ScePdWlanBtLab_EB1B9B66: 0xeb1b9b66
+        - ScePdWlanBtLab_EBE38FB3: 0xebe38fb3
+        - ScePdWlanBtLab_EC60D3DA: 0xec60d3da
+        - ScePdWlanBtLab_F02D7FCA: 0xf02d7fca
+        - ScePdWlanBtLab_FF471F08: 0xff471f08
+        - ScePdWlanBtLab_FFD86BAB: 0xffd86bab

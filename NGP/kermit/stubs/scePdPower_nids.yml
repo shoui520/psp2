@@ -1,0 +1,139 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdPower_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceClockgenForDriver:
+        nid: 0xff160234
+        functions:
+          SceClockgenForDriver_5130682D: 0x5130682d
+          sceClockgenWlanBtClkEnable: 0x7b28a724
+          SceClockgenForDriver_A2CA8B65: 0xa2ca8b65
+          sceClockgenWlanBtClkDisable: 0xb6f0a532
+          SceClockgenForDriver_F0A0242D: 0xf0a0242d
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          SceSysconForDriver_00A65FC1: 0x00a65fc1
+          SceSysconForDriver_03F11220: 0x03f11220
+          SceSysconForDriver_058941D7: 0x058941d7
+          SceSysconForDriver_063425AE: 0x063425ae
+          SceSysconForDriver_0826BA07: 0x0826ba07
+          SceSysconForDriver_175CE5A1: 0x175ce5a1
+          SceSysconForDriver_2A4B0437: 0x2a4b0437
+          SceSysconForDriver_3274A925: 0x3274a925
+          sceSysconCtrlDeviceReset: 0x40ff3898
+          SceSysconForDriver_4278E614: 0x4278e614
+          SceSysconForDriver_4946538A: 0x4946538a
+          SceSysconForDriver_4E55CF5E: 0x4e55cf5e
+          SceSysconForDriver_596B17B7: 0x596b17b7
+          SceSysconForDriver_5BF765BB: 0x5bf765bb
+          SceSysconForDriver_5CDDA14D: 0x5cdda14d
+          SceSysconForDriver_62155962: 0x62155962
+          sceSysconGetBatteryVersion: 0x68e0031e
+          SceSysconForDriver_701535FC: 0x701535fc
+          sceSysconCtrlRMRPower: 0x710a7cf0
+          SceSysconForDriver_7B9B3617: 0x7b9b3617
+          sceSysconSetRailVoltage: 0x7f198fa2
+          SceSysconForDriver_89C5CFD6: 0x89c5cfd6
+          sceSysconCtrlAccPower: 0x8d1d97e8
+          SceSysconForDriver_9070F139: 0x9070f139
+          SceSysconForDriver_91D3B7A3: 0x91d3b7a3
+          SceSysconForDriver_93075DD1: 0x93075dd1
+          SceSysconForDriver_95975DD1: 0x95975dd1
+          sceSysconCmdExec: 0x9addca4a
+          SceSysconForDriver_9B779DB0: 0x9b779db0
+          SceSysconForDriver_9BF78047: 0x9bf78047
+          SceSysconForDriver_9CA6EB70: 0x9ca6eb70
+          SceSysconForDriver_A039B563: 0xa039b563
+          SceSysconForDriver_A2E85DB9: 0xa2e85db9
+          SceSysconForDriver_A4968B8C: 0xa4968b8c
+          SceSysconForDriver_AD0A8275: 0xad0a8275
+          SceSysconForDriver_B1F88B11: 0xb1f88b11
+          SceSysconForDriver_B841C141: 0xb841c141
+          sceSysconCtrlSdPower: 0xbe1ade4f
+          SceSysconForDriver_C2FB5565: 0xc2fb5565
+          SceSysconForDriver_C562AF3A: 0xc562af3a
+          sceSysconGetHardwareInfo: 0xcbd6d8bc
+          SceSysconForDriver_CC6F90A8: 0xcc6f90a8
+          SceSysconForDriver_CCC71C28: 0xccc71c28
+          SceSysconForDriver_CE48E8EB: 0xce48e8eb
+          SceSysconForDriver_D2F456DC: 0xd2f456dc
+          SceSysconForDriver_DD16ABD9: 0xdd16abd9
+          SceSysconForDriver_DFB024C4: 0xdfb024c4
+          SceSysconForDriver_F39300D3: 0xf39300d3
+          SceSysconForDriver_FCC3E8EE: 0xfcc3e8ee
+          SceSysconForDriver_FF86F4C5: 0xff86f4c5
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          scePervasiveVipClockSelect: 0x12d17d47
+          ScePervasiveForDriver_146108D4: 0x146108d4
+          scePervasiveCecClockOutEnable: 0x26b51075
+          ScePervasiveForDriver_2A9778CD: 0x2a9778cd
+          ScePervasiveForDriver_3CF7A012: 0x3cf7a012
+          ScePervasiveForDriver_41C3C299: 0x41c3c299
+          ScePervasiveForDriver_4235EB7D: 0x4235eb7d
+          ScePervasiveForDriver_47F2C35C: 0x47f2c35c
+          ScePervasiveForDriver_4E43299D: 0x4e43299d
+          ScePervasiveForDriver_51981FEE: 0x51981fee
+          scePervasiveCameraBusClockSelect: 0x589d0291
+          ScePervasiveForDriver_5BAFA0DC: 0x5bafa0dc
+          ScePervasiveForDriver_6A2FB697: 0x6a2fb697
+          scePervasiveGpuClockSelect: 0x6af0196f
+          ScePervasiveForDriver_6B5DEDA2: 0x6b5deda2
+          scePervasiveGetSocRevision: 0x714eefb7
+          scePervasiveVeneziaClockSelect: 0x725b4f59
+          ScePervasiveForDriver_7704C013: 0x7704c013
+          ScePervasiveForDriver_821AE6C7: 0x821ae6c7
+          ScePervasiveForDriver_925D9D24: 0x925d9d24
+          ScePervasiveForDriver_A3CF9844: 0xa3cf9844
+          ScePervasiveForDriver_B8AF1249: 0xb8af1249
+          scePervasiveBusClockSelect: 0xc0f7cc39
+          scePervasiveCecClockOutDisable: 0xd185d235
+          scePervasiveArmClockSelect: 0xe9d95643
+          ScePervasiveForDriver_EEE340ED: 0xeee340ed
+          ScePervasiveForDriver_F861FEE4: 0xf861fee4
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          SceGpioForDriver_129DF5AC: 0x129df5ac
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435
+      ScePowerForDriver:
+        nid: 0x1590166f
+        functions:
+          scePowerSetGpuClockFrequencyInternal: 0x264c24fc
+          scePowerRequestStandby: 0x2b7c7cf4
+          ScePowerForDriver_621BD8FD: 0x621bd8fd
+          scePowerSetArmClockFrequencyForUser: 0x74db5ae5
+          scePowerRequestSuspend: 0xac32c9cc
+          scePowerSetBusClockFrequencyForUser: 0xb8d7b3fb
+          scePowerCancelRequest: 0xdb62c9cf
+          ScePowerForDriver_E5573571: 0xe5573571
+      SceModulemgrForDriver:
+        nid: 0xd4a60a52
+        functions:
+          SceModulemgrForDriver_BBE1771C: 0xbbe1771c
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceKernelSuspendForDriver:
+        nid: 0x7290b21c
+        functions:
+          SceKernelSuspendForDriver_2BB92967: 0x2bb92967
+          SceKernelSuspendForDriver_4DF40893: 0x4df40893

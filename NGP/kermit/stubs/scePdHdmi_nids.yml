@@ -1,0 +1,29 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdHdmi_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceHdmiForDriver:
+        nid: 0x58a1a1c5
+        functions:
+          SceHdmiForDriver_0686FBD6: 0x0686fbd6
+          SceHdmiForDriver_08AFFB03: 0x08affb03
+          sceHdmiCecCmdOneTouchPlay: 0x4c31f5e8
+          SceHdmiForDriver_5A212BB3: 0x5a212bb3
+          SceHdmiForDriver_6D2D10D8: 0x6d2d10d8
+          SceHdmiForDriver_7AD0F6C9: 0x7ad0f6c9
+          SceHdmiForDriver_854EEB78: 0x854eeb78
+          SceHdmiForDriver_F20529CC: 0xf20529cc
+          SceHdmiForDriver_FF5546D8: 0xff5546d8

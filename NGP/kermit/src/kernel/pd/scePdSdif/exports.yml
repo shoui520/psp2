@@ -1,0 +1,58 @@
+scePdSdifModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdSdif:
+      version: 1
+      syscall: true
+      nid: 0x87f96899
+      functions:
+        - ScePdSdif_04433803: 0x04433803
+        - ScePdSdif_04589B93: 0x04589b93
+        - ScePdSdif_0914C338: 0x0914c338
+        - ScePdSdif_09894FB6: 0x09894fb6
+        - ScePdSdif_0E8AF752: 0x0e8af752
+        - ScePdSdif_10DABA22: 0x10daba22
+        - ScePdSdif_156D35E1: 0x156d35e1
+        - ScePdSdif_15D39D8C: 0x15d39d8c
+        - ScePdSdif_1E050AB0: 0x1e050ab0
+        - ScePdSdif_20F1A55A: 0x20f1a55a
+        - ScePdSdif_2F3B53F5: 0x2f3b53f5
+        - ScePdSdif_315477BC: 0x315477bc
+        - ScePdSdif_3171D492: 0x3171d492
+        - ScePdSdif_385D5E19: 0x385d5e19
+        - ScePdSdif_41D21E73: 0x41d21e73
+        - ScePdSdif_47DBC4A1: 0x47dbc4a1
+        - ScePdSdif_4EB5EA50: 0x4eb5ea50
+        - ScePdSdif_52369B35: 0x52369b35
+        - ScePdSdif_56C48847: 0x56c48847
+        - ScePdSdif_58D94D9F: 0x58d94d9f
+        - ScePdSdif_73769427: 0x73769427
+        - ScePdSdif_73C95E51: 0x73c95e51
+        - ScePdSdif_75B8F0DE: 0x75b8f0de
+        - ScePdSdif_79C206B3: 0x79c206b3
+        - ScePdSdif_877BCB62: 0x877bcb62
+        - ScePdSdif_A235F4C9: 0xa235f4c9
+        - ScePdSdif_AA236063: 0xaa236063
+        - ScePdSdif_AA6D5C81: 0xaa6d5c81
+        - ScePdSdif_AFC6971F: 0xafc6971f
+        - ScePdSdif_B3FBAD27: 0xb3fbad27
+        - ScePdSdif_BE4642EF: 0xbe4642ef
+        - ScePdSdif_BF7776ED: 0xbf7776ed
+        - ScePdSdif_C0E91D61: 0xc0e91d61
+        - ScePdSdif_C3D8C301: 0xc3d8c301
+        - ScePdSdif_CB487893: 0xcb487893
+        - ScePdSdif_CCEA76C6: 0xccea76c6
+        - ScePdSdif_D97F609F: 0xd97f609f
+        - ScePdSdif_DA2CDB09: 0xda2cdb09
+        - ScePdSdif_DE3EC647: 0xde3ec647
+        - ScePdSdif_E025713D: 0xe025713d
+        - ScePdSdif_E570AE3B: 0xe570ae3b
+        - ScePdSdif_E6442E37: 0xe6442e37
+        - ScePdSdif_E67619B1: 0xe67619b1
+        - ScePdSdif_F20B3BBE: 0xf20b3bbe
+        - ScePdSdif_FBD8922F: 0xfbd8922f

@@ -1,0 +1,14 @@
+scePdDs3UsbOnlyModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdDs3UsbOnly:
+      version: 1
+      syscall: true
+      nid: 0x37ad9ee2
+      functions:
+        - ScePdDs3UsbOnly_CE443101: 0xce443101

@@ -1,0 +1,58 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdDisplayOled_imports:
+    nid: 0x00000000
+    libraries:
+      SceOledForDriver:
+        nid: 0x60c7478a
+        functions:
+          SceOledForDriver_2F0C4B67: 0x2f0c4b67
+          SceOledForDriver_3E6AE8A2: 0x3e6ae8a2
+          SceOledForDriver_4C7836C7: 0x4c7836c7
+          SceOledForDriver_BC84602E: 0xbc84602e
+          SceOledForDriver_F9624C47: 0xf9624c47
+      SceDsiForDriver:
+        nid: 0xec897883
+        functions:
+          sceDsiStopMaster: 0x114d1413
+          sceDsiStopDisplay: 0x7640f607
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          ScePervasiveForDriver_7B16F900: 0x7b16f900
+          ScePervasiveForDriver_A85BF98A: 0xa85bf98a
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceDisplayForDriver:
+        nid: 0x9fed47ac
+        functions:
+          sceDisplayDisableHead: 0x43347565
+          sceDisplayEnableHead: 0x496032d6
+          SceDisplayForDriver_AF5EE5BE: 0xaf5ee5be
+          SceDisplayForDriver_D2CED235: 0xd2ced235
+          SceDisplayForDriver_EB390A76: 0xeb390a76
+      SceModulemgrForDriver:
+        nid: 0xd4a60a52
+        functions:
+          SceModulemgrForDriver_BBE1771C: 0xbbe1771c
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelDelayThread: 0x4b675d05
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435

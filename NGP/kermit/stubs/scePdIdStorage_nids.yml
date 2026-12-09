@@ -1,0 +1,43 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdIdStorage_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelCreateMutex: 0xfbaa026e
+      SceIdStorageForDriver:
+        nid: 0xe1ac6d7c
+        functions:
+          sceIdStorageCreateLeaf: 0x08a471a6
+          sceIdStorageFlush: 0x3ad32523
+          sceIdStorageUpdate: 0x683aac10
+          sceIdStorageLookup: 0x6fe062d1
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __stack_chk_fail: 0xb997493d
+          memcmp: 0xf939e83d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          sceSysconNvsWriteData: 0x10c9657a
+          sceSysconCmdExec: 0x9addca4a
+          sceSysconNvsReadData: 0xacafa2b8
+      SceSblSsMgrForDriver:
+        nid: 0x61e9428d
+        functions:
+          sceSblAimgrGetVisibleId: 0x04843835

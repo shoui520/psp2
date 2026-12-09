@@ -1,0 +1,46 @@
+version: 2
+firmware: 3.65
+modules:
+  scePdTouch_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          SceSysconForDriver_030D447F: 0x030d447f
+          SceSysconForDriver_0396BA09: 0x0396ba09
+          SceSysconForDriver_1C5D466C: 0x1c5d466c
+          SceSysconForDriver_23558805: 0x23558805
+          sceSysconCtrlDeviceReset: 0x40ff3898
+          SceSysconForDriver_6D408E30: 0x6d408e30
+          SceSysconForDriver_856DFC0E: 0x856dfc0e
+          SceSysconForDriver_998ECD6D: 0x998ecd6d
+          sceSysconCmdExec: 0x9addca4a
+          SceSysconForDriver_9B6B8BB9: 0x9b6b8bb9
+          SceSysconForDriver_C4A61241: 0xc4a61241
+          SceSysconForDriver_CEE2B8F7: 0xcee2b8f7
+          SceSysconForDriver_E38045F5: 0xe38045f5
+          sceSysconGetTouchpanelDeviceInfo: 0xf492e69e
+      SceTouchForDriver:
+        nid: 0xa4a7dafc
+        functions:
+          SceTouchForDriver_062A11A2: 0x062a11a2
+          SceTouchForDriver_384F6C68: 0x384f6c68
+          SceTouchForDriver_423F26D3: 0x423f26d3
+          sceTouchUpdateRestart: 0x4e6c4558
+          SceTouchForDriver_845E2115: 0x845e2115
+          SceTouchForDriver_9C8CCB66: 0x9c8ccb66
+          sceTouchUpdateInit: 0xddcf5145

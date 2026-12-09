@@ -1,0 +1,120 @@
+ScePdPowerModule:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    ScePdPower:
+      version: 1
+      syscall: true
+      nid: 0x768f7ead
+      functions:
+        - ScePdPower_0131D24B: 0x0131d24b
+        - ScePdPower_0507FA1E: 0x0507fa1e
+        - ScePdPower_0625F8F0: 0x0625f8f0
+        - ScePdPower_0883C5E2: 0x0883c5e2
+        - ScePdPower_0C0647A4: 0x0c0647a4
+        - ScePdPower_0C1BD4E1: 0x0c1bd4e1
+        - ScePdPower_0FD018E3: 0x0fd018e3
+        - ScePdPower_1081BFD2: 0x1081bfd2
+        - ScePdPower_24BBB3C9: 0x24bbb3c9
+        - ScePdPower_24E5F003: 0x24e5f003
+        - ScePdPower_2CB4D509: 0x2cb4d509
+        - ScePdPower_2FA16A5B: 0x2fa16a5b
+        - ScePdPower_305AD34A: 0x305ad34a
+        - ScePdPower_39C43C0A: 0x39c43c0a
+        - ScePdPower_39E40954: 0x39e40954
+        - ScePdPower_3CDF3B43: 0x3cdf3b43
+        - ScePdPower_3E75BD73: 0x3e75bd73
+        - ScePdPower_3E806D31: 0x3e806d31
+        - ScePdPower_439AB879: 0x439ab879
+        - ScePdPower_442BD560: 0x442bd560
+        - ScePdPower_45E29D4C: 0x45e29d4c
+        - ScePdPower_48516807: 0x48516807
+        - ScePdPower_48988DCD: 0x48988dcd
+        - ScePdPower_4DD684E2: 0x4dd684e2
+        - ScePdPower_4E08EA7A: 0x4e08ea7a
+        - ScePdPower_4F97DD38: 0x4f97dd38
+        - ScePdPower_501769CC: 0x501769cc
+        - ScePdPower_52B82A79: 0x52b82a79
+        - ScePdPower_565ADDDE: 0x565addde
+        - ScePdPower_5BDB1D66: 0x5bdb1d66
+        - ScePdPower_5DE497A0: 0x5de497a0
+        - ScePdPower_623F1363: 0x623f1363
+        - ScePdPower_63630A40: 0x63630a40
+        - ScePdPower_64DEADF4: 0x64deadf4
+        - ScePdPower_6A5BB602: 0x6a5bb602
+        - ScePdPower_6F214E15: 0x6f214e15
+        - ScePdPower_6F412384: 0x6f412384
+        - ScePdPower_72A6E756: 0x72a6e756
+        - ScePdPower_75B05C6C: 0x75b05c6c
+        - ScePdPower_76C8C9A4: 0x76c8c9a4
+        - ScePdPower_78841223: 0x78841223
+        - ScePdPower_7AA95DE9: 0x7aa95de9
+        - ScePdPower_7D02157D: 0x7d02157d
+        - ScePdPower_7EE4DFE4: 0x7ee4dfe4
+        - ScePdPower_811C581B: 0x811c581b
+        - ScePdPower_8152065A: 0x8152065a
+        - ScePdPower_82C767F1: 0x82c767f1
+        - ScePdPower_88E1339B: 0x88e1339b
+        - ScePdPower_89B2EBBD: 0x89b2ebbd
+        - ScePdPower_8CD5A811: 0x8cd5a811
+        - ScePdPower_8D375604: 0x8d375604
+        - ScePdPower_90E39937: 0x90e39937
+        - ScePdPower_93B5B750: 0x93b5b750
+        - ScePdPower_98271275: 0x98271275
+        - ScePdPower_98BD34F3: 0x98bd34f3
+        - ScePdPower_99BAA657: 0x99baa657
+        - ScePdPower_99F96F37: 0x99f96f37
+        - ScePdPower_99FC1CAE: 0x99fc1cae
+        - ScePdPower_9A034EB1: 0x9a034eb1
+        - ScePdPower_9BEA5B9B: 0x9bea5b9b
+        - ScePdPower_9CA5CDF3: 0x9ca5cdf3
+        - ScePdPower_9E9BE249: 0x9e9be249
+        - ScePdPower_9FC2C969: 0x9fc2c969
+        - ScePdPower_9FEA3602: 0x9fea3602
+        - ScePdPower_A105BA48: 0xa105ba48
+        - ScePdPower_A4BB2B73: 0xa4bb2b73
+        - ScePdPower_A4F9D2E9: 0xa4f9d2e9
+        - ScePdPower_A920A2DF: 0xa920a2df
+        - ScePdPower_A9CB12D9: 0xa9cb12d9
+        - ScePdPower_AB870C42: 0xab870c42
+        - ScePdPower_AE8EF6B0: 0xae8ef6b0
+        - ScePdPower_B0C1B6B8: 0xb0c1b6b8
+        - ScePdPower_B6229656: 0xb6229656
+        - ScePdPower_BC33B9C7: 0xbc33b9c7
+        - ScePdPower_BF8A0C8F: 0xbf8a0c8f
+        - ScePdPower_BFA39A88: 0xbfa39a88
+        - ScePdPower_C121451D: 0xc121451d
+        - ScePdPower_C2831B05: 0xc2831b05
+        - ScePdPower_C57812F9: 0xc57812f9
+        - ScePdPower_C8978AEB: 0xc8978aeb
+        - ScePdPower_C8BEE801: 0xc8bee801
+        - ScePdPower_CB041127: 0xcb041127
+        - ScePdPower_CC3028CD: 0xcc3028cd
+        - ScePdPower_D1573101: 0xd1573101
+        - ScePdPower_D30F0D03: 0xd30f0d03
+        - ScePdPower_D35E7D68: 0xd35e7d68
+        - ScePdPower_D361F3B1: 0xd361f3b1
+        - ScePdPower_D3A3B383: 0xd3a3b383
+        - ScePdPower_D55F48E7: 0xd55f48e7
+        - ScePdPower_D7A704BE: 0xd7a704be
+        - ScePdPower_DF81EE5F: 0xdf81ee5f
+        - ScePdPower_DFB6D39A: 0xdfb6d39a
+        - ScePdPower_E0ECB6EE: 0xe0ecb6ee
+        - ScePdPower_E37CE968: 0xe37ce968
+        - ScePdPower_E577625A: 0xe577625a
+        - ScePdPower_E5CF63AB: 0xe5cf63ab
+        - ScePdPower_EDFB5679: 0xedfb5679
+        - ScePdPower_EE949C3B: 0xee949c3b
+        - ScePdPower_F1C32BC9: 0xf1c32bc9
+        - ScePdPower_F7FEB5CB: 0xf7feb5cb
+        - ScePdPower_F89704F2: 0xf89704f2
+        - ScePdPower_FB528D55: 0xfb528d55
+        - ScePdPower_FBA5DFA2: 0xfba5dfa2
+        - ScePdPower_FC2E5105: 0xfc2e5105
+        - ScePdPower_FC7CCA6C: 0xfc7cca6c
+        - ScePdPower_FD3CD024: 0xfd3cd024

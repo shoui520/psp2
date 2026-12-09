@@ -1,0 +1,18 @@
+scePdLedModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdLed:
+      version: 1
+      syscall: true
+      nid: 0xc760f966
+      functions:
+        - ScePdLed_87530BF0: 0x87530bf0
+        - ScePdLed_8C4ECB19: 0x8c4ecb19
+        - ScePdLed_998D0253: 0x998d0253
+        - ScePdLed_AB33FFDA: 0xab33ffda
+        - ScePdLed_F29A00AC: 0xf29a00ac

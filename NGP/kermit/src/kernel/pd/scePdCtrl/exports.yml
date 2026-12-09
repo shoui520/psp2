@@ -1,0 +1,30 @@
+ScePdCtrlModule:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    ScePdCtrlForDriver:
+      version: 1
+      syscall: false
+      nid: 0x038de9fd
+      functions:
+        - ScePdCtrlForDriver_DB69DDEA: 0xdb69ddea
+    ScePdCtrl:
+      version: 1
+      syscall: true
+      nid: 0xc05a1ea5
+      functions:
+        - ScePdCtrl_06F2E393: 0x06f2e393
+        - ScePdCtrl_24951A17: 0x24951a17
+        - ScePdCtrl_29483FED: 0x29483fed
+        - ScePdCtrl_30ACF1F3: 0x30acf1f3
+        - ScePdCtrl_31E63B75: 0x31e63b75
+        - ScePdCtrl_6ABEDAF6: 0x6abedaf6
+        - ScePdCtrlForDriver_DB69DDEA: 0x86535974
+        - ScePdCtrl_9D7317FA: 0x9d7317fa
+        - ScePdCtrl_CF104E1E: 0xcf104e1e
+        - ScePdCtrl_D088EF39: 0xd088ef39
+        - ScePdCtrl_F2E6A117: 0xf2e6a117
