@@ -759,8 +759,9 @@ static inline __attribute__((always_inline)) void udcdVbusConnectedImpl(int bus,
 			state->waitError = 0;
 			udcdUpdateStateEvent(bus);
 			controller->savedConnectionState = 1;
-			controller->registers->endpoints[0].config = 0x40;
-			_sceUdcdDoCommand(controller->registers, bus, 10);
+			registers = controller->registers;
+			registers->endpoints[0].config = 0x40;
+			_sceUdcdDoCommand(registers, bus, 10);
 			sceKernelEnableIntr(intr);
 			sceKernelEnableIntr(intr + 1);
 		}
@@ -1651,7 +1652,7 @@ int udcdInitializeControllers(void)
 	}
 	phy = base;
 	phy->usbVbusInterruptEnable = 0x333;
-	udcdPervasive2Registers = phy;
+	udcdPervasive2Registers = base;
 	for (bus = 0; bus < 3; bus++) {
 		state = &udcdBuses[bus];
 		controller = &udcdControllers[bus];

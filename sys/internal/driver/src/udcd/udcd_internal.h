@@ -302,7 +302,7 @@ enum { UDCD_OPERATION_COUNT = sizeof(struct udcdControllerOperations) / sizeof(v
 #define UDCD_OPERATION(bus, operation) \
 	((&udcdOperations->operation)[(bus) * UDCD_OPERATION_COUNT])
 extern struct udcdControllerState udcdControllers[3];
-extern volatile ScePervasive2Registers *udcdPervasive2Registers;
+extern volatile ScePervasive2Registers *volatile udcdPervasive2Registers;
 extern SceUID udcdPhyRegisterBlock;
 extern int udcdProcessEventResult;
 extern SceUdcdStringDescriptor udcdLanguageDescriptors[3];

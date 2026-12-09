@@ -13,7 +13,7 @@
 struct udcdBusState udcdBuses[3] = { { 0 } };
 struct udcdControllerOperations udcdOperations[3] = { { 0 } };
 struct udcdControllerState udcdControllers[3] = { { 0 } };
-volatile ScePervasive2Registers *udcdPervasive2Registers = NULL;
+volatile ScePervasive2Registers *volatile udcdPervasive2Registers = NULL;
 SceUID udcdPhyRegisterBlock = 0;
 #if FW_IS_400
 int udcdProcessEventResult = 0;

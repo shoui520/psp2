@@ -240,6 +240,7 @@ int udcdValidateDriverDescriptors(const SceUdcdDriver *driver)
 	const SceUdcdDeviceDescriptor *device = driver->descriptor;
 	const SceUdcdConfiguration *config;
 	const SceUdcdEndpointDescriptor *endpoint;
+	const SceUdcdInterfaceSettings *settings;
 	unsigned int transferType;
 	int index, packetSize;
 
@@ -259,8 +260,9 @@ int udcdValidateDriverDescriptors(const SceUdcdDriver *driver)
 	}
 	if (!config->configDescriptors || !config->settings)
 		return UDCD_ERROR_MISSING_DESCRIPTOR;
-	for (index = 0; index < config->configDescriptors->bNumInterfaces; index++) {
-		if ((int)config->settings[index].numDescriptors > 2)
+	settings = config->settings;
+	for (index = 0; index < config->configDescriptors->bNumInterfaces; index++, settings++) {
+		if ((int)settings->numDescriptors > 2)
 			return UDCD_ERROR_INVALID_INTERFACE;
 	}
 	if (!config->interfaceDescriptors)
@@ -305,8 +307,9 @@ int udcdValidateDriverDescriptors(const SceUdcdDriver *driver)
 		return UDCD_ERROR_INVALID_DEVICE_DESC;
 	if (!config->configDescriptors || !config->settings)
 		return UDCD_ERROR_MISSING_DESCRIPTOR;
-	for (index = 0; index < config->configDescriptors->bNumInterfaces; index++) {
-		if ((int)config->settings[index].numDescriptors > 2)
+	settings = config->settings;
+	for (index = 0; index < config->configDescriptors->bNumInterfaces; index++, settings++) {
+		if ((int)settings->numDescriptors > 2)
 			return UDCD_ERROR_INVALID_INTERFACE;
 	}
 	if (!config->interfaceDescriptors)
@@ -460,6 +463,7 @@ static inline __attribute__((always_inline)) void udcdRetireRequest(
 	SceUdcdDeviceRequest *request = endpoint->requestHead;
 	SceUdcdDeviceRequest *next;
 	SceUdcdEndpoint *driverEndpoint;
+	void (*operation)(int endpoint, SceKernelIntrStatus *status, int bus);
 
 	if (!request)
 		return;
@@ -475,11 +479,10 @@ static inline __attribute__((always_inline)) void udcdRetireRequest(
 	if (state->controllerState == UDCD_CONTROLLER_STARTED) {
 		if (endpoint->direction &&
 		    (endpoint->direction == 0x80 || request->returnCode == 2))
-			UDCD_OPERATION(bus, completeSend)(
-				request->endpoint->endpointNumber, status, bus);
+			operation = UDCD_OPERATION(bus, completeSend);
 		else
-			UDCD_OPERATION(bus, completeReceive)(
-				request->endpoint->endpointNumber, status, bus);
+			operation = UDCD_OPERATION(bus, completeReceive);
+		operation(request->endpoint->endpointNumber, status, bus);
 		next = endpoint->requestHead;
 	}
 	driverEndpoint = request->endpoint;
@@ -489,11 +492,10 @@ static inline __attribute__((always_inline)) void udcdRetireRequest(
 	if (next && result != -2 && state->controllerState == UDCD_CONTROLLER_STARTED &&
 	    state->suspendState != UDCD_BUS_SUSPENDED) {
 		if (next->returnCode == 3)
-			UDCD_OPERATION(bus, receiveRequest)(
-				driverEndpoint->endpointNumber, status, bus);
+			operation = UDCD_OPERATION(bus, receiveRequest);
 		else
-			UDCD_OPERATION(bus, submitRequest)(
-				driverEndpoint->endpointNumber, status, bus);
+			operation = UDCD_OPERATION(bus, submitRequest);
+		operation(driverEndpoint->endpointNumber, status, bus);
 	}
 	if (request->onComplete) {
 		sceKernelSpinlockLowUnlockCpuResumeIntr(&state->lock, *status);
