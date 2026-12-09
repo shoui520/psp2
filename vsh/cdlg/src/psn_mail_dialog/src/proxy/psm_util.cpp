@@ -14,7 +14,26 @@
 
 namespace paf {
 
-/* Out-of-line specialization required by popup_list.cpp (declared in widget.h) */
+/* Out-of-line specializations required by popup_list.cpp / widget.h */
+template<>
+__attribute__((noinline))
+vector<ui::ResolutionData, allocator<ui::ResolutionData> >::vector(
+	const vector<ui::ResolutionData, allocator<ui::ResolutionData> > &right)
+{
+	count = 0;
+	limit = 0;
+	ui::ResolutionData *buf = alloc.allocate(right.limit);
+	if (buf == NULL)
+		alloc.report_failure();
+	ptr = buf;
+	if (buf != NULL) {
+		count = right.count;
+		limit = right.limit;
+		for (size_type i = 0; i < count; ++i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], ui::ResolutionData, right.ptr[i]);
+	}
+}
+
 template<>
 int vector<ui::FocusShape, allocator<ui::FocusShape> >::push_back(const ui::FocusShape &val)
 {

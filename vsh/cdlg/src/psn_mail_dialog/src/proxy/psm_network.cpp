@@ -286,15 +286,10 @@ void NpMessageDialogNetwork::EntryFunction()
 						SceInt32 err = 0;
 						paf::intrusive_ptr<paf::graph::Surface> surf =
 							LoadSurfaceFromFile(file, GetApp()->GetPlugin(), &err);
-						MessageImageCacheEntry *entry = new MessageImageCacheEntry();
-						if (entry != NULL) {
-							entry->groupId = 0;
-							entry->messageId = msg->m_titleId;
-							entry->surface = surf;
-						}
-						paf::common::SharedPtr<MessageImageCacheEntry> sp(entry);
+						ImagePayload *entry = new ImagePayload(msg->m_titleId.c_str(), surf);
+						paf::common::SharedPtr<ImagePayload> sp(entry);
 						m_lastMsgImage = sp;
-						msg->SetImageCache(paf::common::WeakPtr<MessageImageCacheEntry>(sp));
+						msg->SetImageCache(paf::common::WeakPtr<ImagePayload>(sp));
 						GetApp()->GetEventBus().PostMain(
 							EV_NET_LOAD_IMAGE_DONE, err, 2,
 							msg_api::IntrusivePtr<msg_api::RefObj>(msg.Get()));

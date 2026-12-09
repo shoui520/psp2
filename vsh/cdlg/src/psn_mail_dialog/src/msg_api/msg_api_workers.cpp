@@ -51,7 +51,7 @@ SceInt32 PathConfig::SetBasePath(const char *serverPath)
 	m_workDir = m_workMount;
 	size_t prefixLen = sce_paf_strlen("ur0:temp/attach");
 	if (m_serverWorkDir.size() > prefixLen)
-		m_workDir += m_serverWorkDir.c_str() + prefixLen;
+		m_workDir += m_serverWorkDir.substr(prefixLen, (size_t)-1).c_str();
 	return 0;
 }
 
@@ -84,104 +84,6 @@ MsgApiTask::~MsgApiTask()
 	if (m_reqBuf != NULL) {
 		sce_paf_free(m_reqBuf);
 		m_reqBuf = NULL;
-	}
-}
-
-WorkerBase::WorkerBase(const char *name, SceSize stackSize, MsgApiCore *core)
-	: paf::thread::Thread(0x100000FB, stackSize, name, NULL)
-	, m_core(core)
-	, m_initialized(false)
-{
-	if (m_queueMutex.Create(name) == 0 &&
-	    m_queueSema.Create(name, 0, 256) == 0) {
-		paf::string cancelName = paf::string(name) + "Cancel";
-		if (m_cancelMutex.Create(cancelName.c_str()) == 0)
-			m_initialized = true;
-	}
-}
-
-WorkerBase::~WorkerBase()
-{
-	StopWorker();
-}
-
-bool WorkerBase::StartWorker()
-{
-	if (!m_initialized)
-		return false;
-	return paf::thread::Thread::Start() == 0;
-}
-
-void WorkerBase::StopWorker()
-{
-	Cancel();
-	{
-		ScopedLock lock(&m_queueMutex);
-		if (m_currentTask)
-			CancelActiveTask(m_currentTask->m_id, 0x10000, 0);
-	}
-	m_queueSema.Signal();
-	Join();
-}
-
-void WorkerBase::Enqueue(const IntrusivePtr<MsgApiTask> &task)
-{
-	ScopedLock lock(&m_queueMutex);
-	m_queue.push_back(task);
-	m_queueSema.Signal();
-}
-
-SceInt32 WorkerBase::CancelActiveTask(SceInt32 taskId, SceInt32 reason, SceInt32 extra)
-{
-	(void)taskId;
-	(void)reason;
-	(void)extra;
-	return 0;
-}
-
-SceInt32 WorkerBase::CancelTask(SceInt32 taskId, SceInt32 reason, SceInt32 extra,
-				IntrusivePtr<MsgApiTask> *outRemovedTask)
-{
-	ScopedLock lock(&m_queueMutex);
-	for (paf::list<IntrusivePtr<MsgApiTask> >::iterator it = m_queue.begin();
-	     it != m_queue.end(); ++it) {
-		IntrusivePtr<MsgApiTask> task = *it;
-		if (task && task->m_id == taskId) {
-			task->m_cancelled = true;
-			m_queue.erase(it);
-			if (outRemovedTask != NULL)
-				*outRemovedTask = task;
-			return 0;
-		}
-	}
-
-	if (m_currentTask && m_currentTask->m_id == taskId) {
-		m_currentTask->m_cancelled = true;
-		return CancelActiveTask(m_currentTask->m_id, reason, extra);
-	}
-	return 0;
-}
-
-void WorkerBase::EntryFunction()
-{
-	for (;;) {
-		m_queueSema.Wait(NULL);
-		if (IsCanceled())
-			break;
-
-		{
-			ScopedLock lock(&m_queueMutex);
-			if (m_queue.size() != 0) {
-				m_currentTask = m_queue.front();
-				m_queue.pop_front();
-			}
-		}
-
-		if (m_currentTask) {
-			ProcessTask(m_currentTask.Get());
-			ScopedLock lock(&m_queueMutex);
-			m_currentTask.Reset(NULL);
-		}
 	}
 }
 
@@ -230,7 +132,7 @@ void MasterWorker::ProcessTask(MsgApiTask *task)
 
 /* ---------------- ReceiveWorker ---------------- */
 
-static SceUInt32 receiveIpmiMethodForTask(SceInt32 taskType)
+static inline __attribute__((always_inline)) SceUInt32 receiveIpmiMethodForTask(SceInt32 taskType)
 {
 	switch (taskType) {
 	case TASK_RECV_SYNC_ALL:       return 2;
@@ -329,7 +231,7 @@ void ReceiveWorker::ProcessTask(MsgApiTask *task)
 						break;
 					}
 					SceUInt32 timeout = 200000;
-					ret = m_core->m_ipmi->WaitAsyncResult(
+					ret = m_core->m_ipmi->WaitAsyncResultLocked(
 						6, replyBuf, sizeof(replyBuf), &asyncReqId, &timeout);
 					if (ret != MSG_API_ERROR_ALREADY_USED)
 						break;
@@ -667,7 +569,7 @@ SceInt32 SendWorker::BuildInviteMime(const MsgApiSendIpmiReq *req, const MsgApiS
 	sce_paf_memset(jsonBuf, 0, 3072);
 	sce_paf_memset(hdrBuf, 0, 0x4000);
 
-	bool isParty = (sce_paf_strcmp(aux->titleId, "NPXS10001") == 0);
+	bool isParty = (sce_paf_strcasecmp(aux->titleId, "NPXS10001") == 0);
 	char *p = jsonBuf;
 	char *end = jsonBuf + 3072;
 	p += sce_paf_snprintf(p, static_cast<size_t>(end - p), "{\"to\":[");
@@ -913,7 +815,7 @@ void SendWorker::SendWithProgress(SceUInt32 methodId, const void *reqBuf, SceSiz
 				break;
 			}
 			SceUInt32 timeout = 200000;
-			ret = m_core->m_ipmi->WaitAsyncResult(
+			ret = m_core->m_ipmi->WaitAsyncResultLocked(
 				methodId, &doneReply, sizeof(doneReply), &asyncReqId, &timeout);
 			if (ret != MSG_API_ERROR_ALREADY_USED)
 				break;

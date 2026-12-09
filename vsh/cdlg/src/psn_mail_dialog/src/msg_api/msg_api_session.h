@@ -25,8 +25,16 @@ SceInt64 GetSentGroupId();
 /* paf::File adapter wrapping an IntrusivePtr<IStream> (32 bytes) */
 class StreamFile : public paf::File {
 public:
-	explicit StreamFile(const IntrusivePtr<IStream> &stream);
-	virtual ~StreamFile();
+	inline __attribute__((always_inline)) explicit StreamFile(const IntrusivePtr<IStream> &stream)
+		: m_asyncBusy(false)
+		, m_opened(false)
+		, m_size(0)
+		, m_pos(0)
+		, m_asyncResult(0)
+		, m_stream(stream)
+	{
+	}
+	virtual ~StreamFile() {}
 
 	virtual int32_t GetFileType() const;
 	virtual int32_t GetCapability() const;
@@ -82,6 +90,10 @@ public:
 	virtual SceInt32 Init(MsgApiCallback cb, SceInt32 budget, void *userData, SceUInt32 flags) = 0;
 	virtual SceInt32 Term() = 0;
 	virtual SceInt32 CancelReceiveTask(SceInt32 taskId, SceInt32 reason) = 0;
+	virtual SceInt32 CancelReceiveTaskDefault(SceInt32 taskId, SceInt32 reason)
+	{
+		return CancelReceiveTask(taskId, reason);
+	}
 	virtual SceInt32 HasThumbnail(SceInt64 groupId, const char *msgId) = 0;
 	virtual SceInt32 CancelSendTask(SceInt32 taskId, SceInt32 reason) = 0;
 	virtual bool IsConnected() = 0;
@@ -111,13 +123,13 @@ public:
 				     SceUInt32 memberCount) = 0;
 	virtual SceInt32 LeaveGroup(SceInt64 groupId) = 0;
 	virtual SceInt32 UpdateGroupName(SceInt64 groupId, const wchar_t *name) = 0;
-	virtual SceInt32 DownloadAttachment(SceInt64 groupId, const char *msgId,
-					    SceUInt32 flags) = 0;
+	virtual SceInt32 UploadGroupImage(SceInt64 groupId, SceUInt64 imageId,
+					  const void *data, SceSize size) = 0;
 	virtual SceInt32 SetMessageFlags(SceInt64 groupId, const char *msgId,
 					 SceUInt32 flagMask) = 0;
 	virtual SceInt32 DeleteMessage(SceInt64 groupId, const char *msgId) = 0;
-	virtual SceInt32 UploadGroupImage(SceInt64 groupId, SceUInt64 imageId,
-					  const void *data, SceSize size) = 0;
+	virtual SceInt32 DownloadAttachment(SceInt64 groupId, const char *msgId,
+					    SceUInt32 flags) = 0;
 	virtual SceInt32 RetrySend(SceInt64 groupId, const char *msgId) = 0;
 	virtual SceInt32 SendMessage(const MsgApiSendParam *param, SceInt64 *outFakeUid) = 0;
 	virtual SceInt32 SearchGroups(SceInt32 limit, SceUInt64 filterFlags) = 0;

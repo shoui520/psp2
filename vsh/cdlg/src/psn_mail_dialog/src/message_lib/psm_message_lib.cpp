@@ -148,8 +148,8 @@ struct SetUsedFlagCmd : public LibCmd {
 /* Development-mode conflict detector with SceNpMessageDialog */
 class ConflictGuard {
 public:
-	ConflictGuard();
-	~ConflictGuard();
+	__attribute__((noinline)) ConflictGuard();
+	__attribute__((noinline)) ~ConflictGuard();
 	void Acquire();
 
 private:
@@ -303,9 +303,9 @@ public:
 	NpMessageLibThread();
 	virtual ~NpMessageLibThread();
 
-	SceInt32 Prepare(SceNpMessageInitParam *param);
-	void SyncLockFunc();
-	void EnqueueCmd(const msg_api::IntrusivePtr<LibCmd> &cmd);
+	__attribute__((noinline)) SceInt32 Prepare(SceNpMessageInitParam *param);
+	__attribute__((noinline)) void SyncLockFunc();
+	__attribute__((noinline)) void EnqueueCmd(LibCmd *cmd);
 	SceInt32 DoInit();
 	SceInt32 DoTerm();
 	SceInt32 DoSync();
@@ -317,8 +317,8 @@ public:
 	SceInt32 DoGetAttachedData(const SceNpMessageId *id, void *buf, SceSize bufSize,
 				   SceSize *outSize);
 	SceInt32 DoSetUsedFlag(const SceNpMessageId *id);
-	void RequestAbort();
-	void WaitAbortComplete();
+	__attribute__((noinline)) void RequestAbort();
+	__attribute__((noinline)) void WaitAbortComplete();
 
 	static void OnMsgApiCallback(const msg_api::MsgApiCallbackData *event, void *userData);
 	void ConvertEntry(SceInt32 titleCtxId, const msg_api::MsgApiMessageInfo *src,
@@ -406,17 +406,18 @@ void NpMessageLibThread::SyncLockFunc()
 	msg_api::ScopedLock lock(&m_funcMutex);
 }
 
-void NpMessageLibThread::EnqueueCmd(const msg_api::IntrusivePtr<LibCmd> &cmd)
+void NpMessageLibThread::EnqueueCmd(LibCmd *cmd)
 {
 	msg_api::ScopedLock lock(&m_queueMutex);
-	m_cmdQueue.push_back(cmd);
+	msg_api::IntrusivePtr<LibCmd> ref(cmd);
+	m_cmdQueue.push_back(ref);
 	m_queueSema.Signal();
 }
 
 SceInt32 NpMessageLibThread::RunSyncCmd(const msg_api::IntrusivePtr<LibCmd> &cmd)
 {
 	msg_api::ScopedLock lock(&m_funcMutex);
-	EnqueueCmd(cmd);
+	EnqueueCmd(cmd.Get());
 	m_waitSema.Wait(NULL);
 	return cmd ? cmd->result : SCE_NP_MESSAGE_ERROR_OUT_OF_MEMORY;
 }

@@ -33,15 +33,18 @@ public:
 			     SceInt32 *outReqId);
 	SceInt32 WaitAsyncResult(SceUInt32 methodId, void *outBuf, SceSize outSize,
 				 SceInt32 *reqId, SceUInt32 *timeout);
+	__attribute__((noinline)) SceInt32 WaitAsyncResultLocked(
+		SceUInt32 methodId, void *outBuf, SceSize outSize,
+		SceInt32 *reqId, SceUInt32 *timeout);
 
 	virtual void EntryFunction();
 
 private:
-	SceInt32 HandleIpmiError(SceUInt32 methodId, IPMI::Client *client, SceInt32 err);
+	__attribute__((noinline)) SceInt32 HandleIpmiError(SceUInt32 methodId, IPMI::Client *client, SceInt32 err);
 	SceInt32 SubmitAsync(SceUInt32 methodId, const void *inBuf, SceSize inSize,
 			     SceInt32 *outReqId);
 	SceInt32 FetchInitialPaths();
-	void PollResidentMsg();
+	__attribute__((noinline)) void PollResidentMsg();
 
 	void *m_mwBuf;                 /* +0x04 */
 	Semaphore m_callSema;          /* +0x08 (12B) */

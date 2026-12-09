@@ -80,7 +80,7 @@ public:
 /* SQLite prepared statement wrapper (12 bytes) */
 class SqliteStmt : public RefObj {
 public:
-	explicit SqliteStmt(sqlite3_stmt *stmt);
+	__attribute__((noinline)) SqliteStmt(sqlite3_stmt *stmt);
 	virtual ~SqliteStmt();
 
 	IntrusivePtr<SqliteResult> Execute();
@@ -94,7 +94,7 @@ public:
 /* SQLite incremental BLOB I/O stream (24 bytes) */
 class SqliteBlobStream : public IStream {
 public:
-	SqliteBlobStream(sqlite3_blob *blob, ISyncObject *lock);
+	__attribute__((noinline)) SqliteBlobStream(sqlite3_blob *blob, ISyncObject *lock);
 	virtual ~SqliteBlobStream();
 
 	virtual SceInt32 Read(void *buf, SceSize size);

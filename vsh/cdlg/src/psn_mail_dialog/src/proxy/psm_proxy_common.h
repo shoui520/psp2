@@ -45,6 +45,12 @@ namespace psm_proxy {
 /* Default neutral gray panel color (0.6, 0.6, 0.6, 1.0) emitted per TU */
 static const paf::math::v4 kDefaultGrayColor(0.6f, 0.6f, 0.6f, 1.0f);
 
+/* Sony's 3-call FindChild + IsInherit cast pattern */
+#define PSM_FIND_CHILD_CAST(parent, hash, Type) \
+	(((parent)->FindChild(paf::IDParam(hash), 0) != NULL && \
+	  (parent)->FindChild(paf::IDParam(hash), 0)->IsInherit(Type::TypeName())) \
+	 ? static_cast<Type *>((parent)->FindChild(paf::IDParam(hash), 0)) : NULL)
+
 /* Dialog / page / manager event IDs */
 enum EventId {
 	EV_NONE                     = 0,
@@ -150,14 +156,74 @@ typedef char CheckNpMessageWorkSize[sizeof(CommonDialogNpMessageWork) == 2756 ? 
 struct ProfileTextures {
 	paf::intrusive_ptr<paf::graph::Surface> avatar;
 	paf::intrusive_ptr<paf::graph::Surface> panel;
+
+	~ProfileTextures()
+	{
+		panel.clear();
+		avatar.clear();
+	}
 };
 
-/* Cached message image / attachment surface entry */
-struct MessageImageCacheEntry {
-	SceInt64 groupId;
-	paf::string messageId;
-	paf::intrusive_ptr<paf::graph::Surface> surface;
-};
+/* Forward declarations for early per-TU IntrusivePtr specializations */
+class DialogCtrlBase;
+class PageBase;
+class DialogEvent;
+class MessageItem;
+class UserItem;
+class StringPayload;
+} /* namespace psm_proxy */
+
+#ifdef PSM_PAGE_ERROR_NOINLINE
+namespace msg_api {
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem>::~IntrusivePtr();
+} /* namespace msg_api */
+#endif
+
+#ifdef PSM_TASK_NOINLINE
+namespace msg_api {
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogEvent>::~IntrusivePtr();
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogEvent> &
+IntrusivePtr<psm_proxy::DialogEvent>::operator=(
+	const IntrusivePtr<psm_proxy::DialogEvent> &other);
+} /* namespace msg_api */
+#endif
+
+#ifdef PSM_PAGE_GET_NOINLINE
+namespace msg_api {
+template<> inline __attribute__((noinline))
+IntrusivePtr<RefObj>::IntrusivePtr(RefObj *p, bool addRef);
+template<> inline __attribute__((noinline))
+IntrusivePtr<RefObj>::~IntrusivePtr();
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogCtrlBase>::IntrusivePtr(psm_proxy::DialogCtrlBase *p, bool addRef);
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogCtrlBase>::~IntrusivePtr();
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::PageBase>::IntrusivePtr(psm_proxy::PageBase *p, bool addRef);
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::PageBase>::~IntrusivePtr();
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem>::IntrusivePtr(psm_proxy::MessageItem *p, bool addRef);
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem> &
+IntrusivePtr<psm_proxy::MessageItem>::operator=(
+	const IntrusivePtr<psm_proxy::MessageItem> &other);
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::StringPayload>::~IntrusivePtr();
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::UserItem>::~IntrusivePtr();
+template<> inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogEvent>::IntrusivePtr(
+	const IntrusivePtr<psm_proxy::DialogEvent> &other);
+template<> inline __attribute__((noinline))
+void IntrusivePtr<psm_proxy::DialogEvent>::Reset(psm_proxy::DialogEvent *p);
+} /* namespace msg_api */
+#endif
+
+namespace psm_proxy {
 
 /* Event object dispatched through NpMessageDialogEvent (40 bytes) */
 class DialogEvent : public msg_api::RefObj {
@@ -169,6 +235,13 @@ public:
 	void Cancel();
 	bool IsCanceled() const { return (m_flags & 1u) != 0; }
 	bool IsMainThread() const { return (m_flags & 0x10000000u) != 0; }
+#ifdef PSM_PAGE_GET_NOINLINE
+	__attribute__((noinline))
+#endif
+	msg_api::IntrusivePtr<msg_api::RefObj> GetObject() const
+	{
+		return m_obj;
+	}
 
 	SceInt32 m_id;                                      /* +0x08 */
 	SceInt32 m_pad;                                     /* +0x0C */
@@ -192,7 +265,11 @@ class MessageItem;
 class UserItemListPayload : public msg_api::RefObj {
 public:
 	UserItemListPayload() {}
-	explicit UserItemListPayload(const paf::vector<msg_api::IntrusivePtr<UserItem> > &items)
+#ifdef PSM_PAGE_GET_NOINLINE
+	__attribute__((noinline))
+#endif
+	explicit UserItemListPayload(
+		const paf::vector<msg_api::IntrusivePtr<UserItem> > &items)
 		: m_items(items) {}
 	virtual ~UserItemListPayload() {}
 
@@ -210,6 +287,9 @@ public:
 class StringPayload : public msg_api::RefObj {
 public:
 	StringPayload() {}
+#ifdef PSM_PAGE_GET_NOINLINE
+	__attribute__((noinline))
+#endif
 	explicit StringPayload(const paf::string &str) : m_str(str) {}
 	explicit StringPayload(const char *str) : m_str(str != NULL ? str : "") {}
 	virtual ~StringPayload() {}
@@ -231,6 +311,9 @@ public:
 class LocalImageRequestPayload : public msg_api::RefObj {
 public:
 	LocalImageRequestPayload() {}
+#ifdef PSM_PAGE_SEND_NOINLINE
+	__attribute__((noinline))
+#endif
 	LocalImageRequestPayload(const char *key, const char *path)
 		: m_key(key != NULL ? key : ""), m_path(path != NULL ? path : "") {}
 	virtual ~LocalImageRequestPayload() {}
@@ -283,9 +366,16 @@ public:
 	virtual ~MessageItem();
 
 	void ApplyIndexIcon(paf::Plugin *plugin, paf::ui::Widget *iconWidget);
-	void SetImageCache(const paf::common::WeakPtr<MessageImageCacheEntry> &cache);
+	void SetImageCache(const paf::common::WeakPtr<ImagePayload> &cache);
 	void SetDataSize(SceUInt32 dataSize);
 	void MarkUsedFlag();
+#ifdef PSM_PAGE_GET_NOINLINE
+	__attribute__((noinline))
+#endif
+	msg_api::IntrusivePtr<UserItem> GetSender() const
+	{
+		return m_sender;
+	}
 
 	paf::string m_messageId;                                /* +0x08 */
 	SceUInt64 m_recvDate;                                   /* +0x18 */
@@ -300,7 +390,7 @@ public:
 	paf::string m_titleId;                                  /* +0x5C */
 	paf::string m_npCommId;                                 /* +0x68 */
 	SceUInt32 m_dataSize;                                   /* +0x74 */
-	paf::common::WeakPtr<MessageImageCacheEntry> m_image;   /* +0x78 */
+	paf::common::WeakPtr<ImagePayload> m_image;             /* +0x78 */
 	bool m_hasDetail;                                       /* +0x7C */
 };
 
@@ -550,7 +640,7 @@ private:
 	paf::vector<msg_api::IntrusivePtr<UserItem> > m_pendingUsers;
 	paf::list<paf::common::SharedPtr<ProfileTextures> > m_profileCache;
 	msg_api::IntrusivePtr<ImagePayload> m_titleIconPayload;
-	paf::common::SharedPtr<MessageImageCacheEntry> m_lastMsgImage;
+	paf::common::SharedPtr<ImagePayload> m_lastMsgImage;
 	SceInt32 m_titleCtxId;
 };
 
@@ -566,6 +656,9 @@ public:
 	virtual void EntryFunction();
 
 	msg_api::IntrusivePtr<UserItem> GetOrCreateUser(const char *onlineId);
+#ifdef PSM_PAGE_SEND_NOINLINE
+	__attribute__((noinline))
+#endif
 	msg_api::IntrusivePtr<UserItem> GetSelfUser() const { return m_selfUser; }
 	void GetMessageListSnapshot(paf::vector<msg_api::IntrusivePtr<MessageItem> > &out);
 	paf::common::SharedPtr<paf::File> OpenIndexIcon(MessageItem *msg);
@@ -662,6 +755,20 @@ private:
 
 /* Global app accessor */
 NpMessageDialogApp *GetApp();
+
+/* Open a page with Sony's default bottom-slide transition (0x81036F00) */
+#ifdef PSM_PAGE_DETAIL_NOINLINE
+inline __attribute__((noinline))
+#else
+inline
+#endif
+paf::ui::Widget *OpenPageDefault(const paf::IDParam &resId)
+{
+	paf::Plugin::PageOpenParam openParam;
+	openParam.overwrite_draw_priority = -1;
+	openParam.transition_type = paf::Plugin::TransitionType_SlideFromBottom;
+	return GetApp()->GetPlugin()->PageOpen(resId, openParam);
+}
 
 /* Utility functions (psm_util.cpp) */
 paf::wstring FormatUtcDateTime(SceUInt64 utcTick, const wchar_t *fmt);
@@ -764,6 +871,14 @@ private:
 		{
 			m_owner->DisposeListItem(param);
 		}
+		virtual void Start(StartParam &param)
+		{
+			(void)param;
+		}
+		virtual void Stop(StopParam &param)
+		{
+			(void)param;
+		}
 	private:
 		AddressListPage *m_owner;
 	};
@@ -794,7 +909,7 @@ public:
 
 private:
 	inline void StartBusy();
-	void StopBusy();
+	void StopBusy(bool onlySpinner = false);
 	void PostFetchDetail();
 	void LaunchAttachment();
 	void RefreshUI();
@@ -848,6 +963,14 @@ private:
 		virtual void Dispose(DisposeParam &param)
 		{
 			m_owner->DisposeListItem(param);
+		}
+		virtual void Start(StartParam &param)
+		{
+			(void)param;
+		}
+		virtual void Stop(StopParam &param)
+		{
+			(void)param;
 		}
 	private:
 		MessageListPage *m_owner;
@@ -918,6 +1041,277 @@ private:
 };
 
 } /* namespace psm_proxy */
+
+/* Sony keeps these specific template instantiations out of line in their spillover TUs */
+namespace paf {
+
+#ifdef PSM_PAGE_SEND_NOINLINE
+template<>
+inline __attribute__((noinline))
+vector<msg_api::IntrusivePtr<psm_proxy::UserItem>,
+       allocator<msg_api::IntrusivePtr<psm_proxy::UserItem> > > &
+vector<msg_api::IntrusivePtr<psm_proxy::UserItem>,
+       allocator<msg_api::IntrusivePtr<psm_proxy::UserItem> > >::operator=(const _Myt &src)
+{
+	_Myt(src).swap(*this);
+	return *this;
+}
+#endif
+
+#ifdef PSM_PAGE_ONLINE_ID_NOINLINE
+template<>
+inline __attribute__((noinline)) int
+vector<msg_api::IntrusivePtr<psm_proxy::UserItem>,
+       allocator<msg_api::IntrusivePtr<psm_proxy::UserItem> > >::push_back(
+	const msg_api::IntrusivePtr<psm_proxy::UserItem> &val)
+{
+	if (count + 1 > limit && !reserve(limit + 10))
+		return 0;
+	::new ((void *)(ptr + count)) msg_api::IntrusivePtr<psm_proxy::UserItem>(val);
+	return ++count;
+}
+#endif
+
+#ifdef PSM_PAGE_ADDR_NOINLINE
+template<>
+inline __attribute__((noinline)) void
+vector<msg_api::IntrusivePtr<psm_proxy::UserItem>,
+       allocator<msg_api::IntrusivePtr<psm_proxy::UserItem> > >::clear()
+{
+	if (ptr != NULL) {
+		for (size_type i = 0; i < count; ++i)
+			ptr[i].~IntrusivePtr();
+		alloc.deallocate(ptr, limit);
+		ptr = NULL;
+		count = 0;
+		limit = 0;
+	}
+}
+#endif
+
+#ifdef PSM_PAGE_LIST_NOINLINE
+template<>
+inline __attribute__((noinline)) int
+vector<msg_api::IntrusivePtr<psm_proxy::MessageItem>,
+       allocator<msg_api::IntrusivePtr<psm_proxy::MessageItem> > >::push_back(
+	const msg_api::IntrusivePtr<psm_proxy::MessageItem> &val)
+{
+	if (count + 1 > limit && !reserve(limit + 10))
+		return 0;
+	::new ((void *)(ptr + count)) msg_api::IntrusivePtr<psm_proxy::MessageItem>(val);
+	return ++count;
+}
+#endif
+
+} /* namespace paf */
+
+namespace msg_api {
+
+#ifdef PSM_PAGE_ERROR_NOINLINE
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+#endif
+
+#ifdef PSM_PAGE_GET_NOINLINE
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogCtrlBase>::IntrusivePtr(psm_proxy::DialogCtrlBase *p, bool addRef)
+	: m_ptr(p)
+{
+	if (m_ptr != NULL && addRef)
+		m_ptr->AddRef();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogCtrlBase>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::PageBase>::IntrusivePtr(psm_proxy::PageBase *p, bool addRef)
+	: m_ptr(p)
+{
+	if (m_ptr != NULL && addRef)
+		m_ptr->AddRef();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::PageBase>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem>::IntrusivePtr(psm_proxy::MessageItem *p, bool addRef)
+	: m_ptr(p)
+{
+	if (m_ptr != NULL && addRef)
+		m_ptr->AddRef();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem> &
+IntrusivePtr<psm_proxy::MessageItem>::operator=(
+	const IntrusivePtr<psm_proxy::MessageItem> &other)
+{
+	if (m_ptr != other.m_ptr)
+		Reset(other.m_ptr);
+	return *this;
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<RefObj>::IntrusivePtr(RefObj *p, bool addRef)
+	: m_ptr(p)
+{
+	if (m_ptr != NULL && addRef)
+		m_ptr->AddRef();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<RefObj>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::StringPayload>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::UserItem>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogEvent>::IntrusivePtr(
+	const IntrusivePtr<psm_proxy::DialogEvent> &other)
+	: m_ptr(other.m_ptr)
+{
+	if (m_ptr != NULL)
+		m_ptr->AddRef();
+}
+
+template<>
+inline __attribute__((noinline))
+void IntrusivePtr<psm_proxy::DialogEvent>::Reset(psm_proxy::DialogEvent *p)
+{
+	if (p != NULL)
+		p->AddRef();
+	psm_proxy::DialogEvent *old = m_ptr;
+	m_ptr = p;
+	if (old != NULL)
+		old->Release();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::StringPayload>::IntrusivePtr(
+	const IntrusivePtr<RefObj> &other)
+	: m_ptr(static_cast<psm_proxy::StringPayload *>(other.Get()))
+{
+	if (m_ptr != NULL)
+		m_ptr->AddRef();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::MessageItem>::IntrusivePtr(
+	const IntrusivePtr<RefObj> &other)
+	: m_ptr(static_cast<psm_proxy::MessageItem *>(other.Get()))
+{
+	if (m_ptr != NULL)
+		m_ptr->AddRef();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<RefObj>::IntrusivePtr(
+	const IntrusivePtr<psm_proxy::MessageItem> &other)
+	: m_ptr(other.Get())
+{
+	if (m_ptr != NULL)
+		m_ptr->AddRef();
+}
+
+template<>
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<RefObj>::IntrusivePtr(
+	const IntrusivePtr<psm_proxy::DialogEvent> &other)
+	: m_ptr(other.Get())
+{
+	if (m_ptr != NULL)
+		m_ptr->AddRef();
+}
+#endif
+
+#ifdef PSM_PAGE_SEND_NOINLINE
+template<>
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::UserItem>::IntrusivePtr(
+	const IntrusivePtr<RefObj> &other)
+	: m_ptr(static_cast<psm_proxy::UserItem *>(other.Get()))
+{
+	if (m_ptr != NULL)
+		m_ptr->AddRef();
+}
+#endif
+
+#ifdef PSM_TASK_NOINLINE
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogEvent>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+
+template<>
+inline __attribute__((noinline))
+IntrusivePtr<psm_proxy::DialogEvent> &
+IntrusivePtr<psm_proxy::DialogEvent>::operator=(
+	const IntrusivePtr<psm_proxy::DialogEvent> &other)
+{
+	RefObj *next = other.m_ptr;
+	if (next != NULL)
+		next->AddRef();
+	psm_proxy::DialogEvent *old = m_ptr;
+	m_ptr = other.m_ptr;
+	if (old != NULL)
+		old->Release();
+	return *this;
+}
+#endif
+
+} /* namespace msg_api */
 
 /* Undocumented / internal system function declarations */
 extern "C" {

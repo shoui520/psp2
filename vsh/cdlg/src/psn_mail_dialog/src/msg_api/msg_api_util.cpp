@@ -248,6 +248,7 @@ SceInt32 SqliteDb::GetErrCode()
 	return sqlite3_errcode(m_db);
 }
 
+__attribute__((noinline))
 SqliteResult::SqliteResult(SqliteStmt *stmt, sqlite3_stmt *rawStmt, bool atEnd)
 	: m_stmt(atEnd ? NULL : stmt)
 	, m_rawStmt(rawStmt)

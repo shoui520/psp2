@@ -158,12 +158,14 @@ void AddressListPage::DisposeListItem(paf::ui::listview::ItemFactory::DisposePar
 		return;
 
 	if (param.m_segment == 1) {
-		paf::ui::Widget *btn = param.m_item->FindChild(paf::IDParam(0x68E4917Cu), 0);
-		if (btn != NULL && btn->IsInherit(paf::ui::Button::TypeName()))
+		paf::ui::Button *btn =
+			PSM_FIND_CHILD_CAST(param.m_item, 0x68E4917Cu, paf::ui::Button);
+		if (btn != NULL)
 			btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this);
 	} else {
-		paf::ui::Widget *btn = param.m_item->FindChild(paf::IDParam(0x28EDD9ECu), 0);
-		if (btn != NULL && btn->IsInherit(paf::ui::Button::TypeName()))
+		paf::ui::Button *btn =
+			PSM_FIND_CHILD_CAST(param.m_item, 0x28EDD9ECu, paf::ui::Button);
+		if (btn != NULL)
 			btn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this);
 	}
 }

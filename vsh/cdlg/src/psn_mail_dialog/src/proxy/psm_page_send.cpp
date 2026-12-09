@@ -46,10 +46,8 @@ MessageSendPage::MessageSendPage()
 	  m_imeShifted(false),
 	  m_initialized(false)
 {
-	for (SceUInt32 i = 0; i < kMaxRecipientChips; ++i) {
-		m_chipBoxes[i] = NULL;
-		m_chipBtns[i] = NULL;
-	}
+	sce_paf_memset(m_chipBoxes, 0, sizeof(m_chipBoxes));
+	sce_paf_memset(m_chipBtns, 0, sizeof(m_chipBtns));
 }
 
 MessageSendPage::~MessageSendPage()
@@ -404,17 +402,17 @@ SceInt32 MessageSendPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 		break;
 
 	case EV_NET_FETCH_PROFILE_DONE: {
-		UserItem *target = static_cast<UserItem *>(ev->m_obj.Get());
-		if (target == NULL)
+		msg_api::IntrusivePtr<UserItem> target(ev->GetObject());
+		if (!target)
 			break;
 
 		msg_api::IntrusivePtr<UserItem> selfUser = app->GetTaskMgr()->GetSelfUser();
-		if (selfUser && selfUser.Get() == target) {
+		if (selfUser && selfUser.Get() == target.Get()) {
 			target->ApplyToWidgets(plugin, m_selfAvatar, m_selfBalloon, NULL, NULL);
 		}
 
 		for (SceUInt32 i = 0; i < kMaxRecipientChips && i < m_recipients.size(); ++i) {
-			if (m_chipBoxes[i] != NULL && m_recipients[i].Get() == target) {
+			if (m_chipBoxes[i] != NULL && m_recipients[i].Get() == target.Get()) {
 				paf::ui::Widget *avatar =
 					m_chipBoxes[i]->FindChild(paf::IDParam(0xEF0BD861u), 0);
 				target->ApplyToWidgets(plugin, avatar, NULL, NULL, NULL);
@@ -475,10 +473,7 @@ SceInt32 MessageSendPage::OnActivate(SceInt32 fromPageId,
 	const SceNpMessageDialogMessageSendParam *sp = dlgParam.sendParam;
 
 	if (m_pageWidget == NULL) {
-		paf::Plugin::PageOpenParam openParam;
-		openParam.overwrite_draw_priority = -1;
-		openParam.transition_type = paf::Plugin::TransitionType_SlideFromBottom;
-		paf::ui::Widget *scene = plugin->PageOpen(GetPageResId(), openParam);
+		paf::ui::Widget *scene = OpenPageDefault(GetPageResId());
 		m_pageWidget = scene;
 
 		if (scene != NULL) {
@@ -555,8 +550,7 @@ SceInt32 MessageSendPage::OnActivate(SceInt32 fromPageId,
 								sce_paf_snprintf(btnName,
 										 sizeof(btnName),
 										 "button%u", i);
-								paf::string btnStr(btnName);
-								btn->m_name.SetID(btnStr);
+								btn->SetName(btnName);
 								m_chipBtns[i] = btn;
 							}
 						}
@@ -644,7 +638,8 @@ SceInt32 MessageSendPage::OnActivate(SceInt32 fromPageId,
 									paf::IDParam(0xB5DBD07Fu));
 							if (bgTex.get() != NULL)
 								bg->SetTexture(bgTex, 0, 0);
-							paf::math::v4 col(1.0f, 1.0f, 1.0f, 1.0f);
+							paf::math::v4 col = bg->GetColor();
+							col.set_w(1.0f);
 							bg->SetColor(col, NULL, 0x10001, 0, 0.0f,
 								     NULL, NULL);
 						}
@@ -769,11 +764,11 @@ SceInt32 MessageSendPage::OnActivate(SceInt32 fromPageId,
 					0;
 
 				if (forbidEdit || (!initBody.empty() && !permitEditPredef)) {
-					m_fixedText = initBody;
+					m_fixedText.swap(initBody);
 					m_editText.clear();
 				} else {
 					m_fixedText.clear();
-					m_editText = initBody;
+					m_editText.swap(initBody);
 				}
 
 				if (m_fixedTextBox != NULL) {

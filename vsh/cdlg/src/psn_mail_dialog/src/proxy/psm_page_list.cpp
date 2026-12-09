@@ -107,9 +107,12 @@ inline void MessageListPage::ApplyListDiff()
 			}
 			if (!exists) {
 				SceInt32 insertIdx = static_cast<SceInt32>(j);
-				if (insertIdx > static_cast<SceInt32>(m_items.size()))
+				if (insertIdx >= static_cast<SceInt32>(m_items.size())) {
 					insertIdx = static_cast<SceInt32>(m_items.size());
-				m_items.insert(m_items.begin() + insertIdx, snapshot[j]);
+					m_items.push_back(snapshot[j]);
+				} else {
+					m_items.insert(m_items.begin() + insertIdx, snapshot[j]);
+				}
 				m_listView->InsertCell(1, insertIdx, 1);
 			}
 		}
@@ -246,8 +249,9 @@ void MessageListPage::DisposeListItem(paf::ui::listview::ItemFactory::DisposePar
 {
 	if (param.m_item == NULL)
 		return;
-	paf::ui::Widget *rowBtn = param.m_item->FindChild(paf::IDParam(0x380EB6DEu), 0);
-	if (rowBtn != NULL && rowBtn->IsInherit(paf::ui::Button::TypeName()))
+	paf::ui::Button *rowBtn =
+		PSM_FIND_CHILD_CAST(param.m_item, 0x380EB6DEu, paf::ui::Button);
+	if (rowBtn != NULL)
 		rowBtn->DeleteEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE, this);
 }
 
@@ -376,10 +380,10 @@ SceInt32 MessageListPage::OnActivate(SceInt32 fromPageId,
 
 			paf::ui::Widget *root = scene->FindChild(paf::IDParam(0xB797BF44u), 0);
 			if (root != NULL) {
-				paf::ui::Widget *lv =
-					root->FindChild(paf::IDParam(0x0F6497C9u), 0);
-				if (lv != NULL && lv->IsInherit(paf::ui::ListView::TypeName())) {
-					m_listView = static_cast<paf::ui::ListView *>(lv);
+				paf::ui::ListView *lv =
+					PSM_FIND_CHILD_CAST(root, 0x0F6497C9u, paf::ui::ListView);
+				if (lv != NULL) {
+					m_listView = lv;
 					paf::math::v4 clearColor(0.0f, 0.0f, 0.0f, 0.0f);
 					m_listView->SetColor(clearColor, NULL, 0x10001, 0, 0.0f,
 							     NULL, NULL);
@@ -403,9 +407,9 @@ SceInt32 MessageListPage::OnActivate(SceInt32 fromPageId,
 			if (hdrPlane != NULL) {
 				plugin->TemplateOpen(hdrPlane, paf::IDParam(0x37DD78B9u), tplParam);
 
-				m_backBtn = hdrPlane->FindChild(paf::IDParam(0x0505EB40u), 0);
-				if (m_backBtn != NULL &&
-				    m_backBtn->IsInherit(paf::ui::PlaneButton::TypeName())) {
+				m_backBtn = PSM_FIND_CHILD_CAST(hdrPlane, 0x0505EB40u,
+								paf::ui::PlaneButton);
+				if (m_backBtn != NULL) {
 					if (!app->GetTaskMgr()->IsSignedIn())
 						static_cast<paf::ui::ButtonBase *>(m_backBtn)
 							->Disable(false);
@@ -416,32 +420,32 @@ SceInt32 MessageListPage::OnActivate(SceInt32 fromPageId,
 				m_busyShowWidget =
 					hdrPlane->FindChild(paf::IDParam(0xE9FAA7B3u), 0);
 
-				m_refreshBtn = hdrPlane->FindChild(paf::IDParam(0x5A25B92Bu), 0);
-				if (m_refreshBtn != NULL &&
-				    m_refreshBtn->IsInherit(paf::ui::Button::TypeName())) {
+				m_refreshBtn = PSM_FIND_CHILD_CAST(hdrPlane, 0x5A25B92Bu,
+								   paf::ui::Button);
+				if (m_refreshBtn != NULL) {
 					m_refreshBtn->AddEventListener(
 						paf::ui::ButtonBase::CB_BTN_DECIDE, this, true);
 					m_refreshBtn->Hide(0xff, NULL, NULL, 0.0f);
 				}
 
-				m_spinnerPlane = hdrPlane->FindChild(paf::IDParam(0x4DF4C6B3u), 0);
+				m_spinnerPlane =
+					PSM_FIND_CHILD_CAST(hdrPlane, 0x4DF4C6B3u, paf::ui::Plane);
 				if (m_spinnerPlane != NULL)
 					m_spinnerPlane->Hide(0xff, NULL, NULL, 0.0f);
 
 				paf::ui::Widget *hiddenTitle =
-					hdrPlane->FindChild(paf::IDParam(0x22F505E8u), 0);
+					PSM_FIND_CHILD_CAST(hdrPlane, 0x22F505E8u, paf::ui::Text);
 				if (hiddenTitle != NULL)
 					hiddenTitle->Hide(0xff, NULL, NULL, 0.0f);
 
 				m_updatedTimeText =
-					hdrPlane->FindChild(paf::IDParam(0x5F63DDFEu), 0);
+					PSM_FIND_CHILD_CAST(hdrPlane, 0x5F63DDFEu, paf::ui::Text);
 				if (m_updatedTimeText != NULL)
 					m_updatedTimeText->Hide(0xff, NULL, NULL, 0.0f);
 
 				m_busyHideWidget =
-					hdrPlane->FindChild(paf::IDParam(0x5EB2A082u), 0);
-				if (m_busyHideWidget != NULL &&
-				    m_busyHideWidget->IsInherit(paf::ui::Text::TypeName())) {
+					PSM_FIND_CHILD_CAST(hdrPlane, 0x5EB2A082u, paf::ui::Text);
+				if (m_busyHideWidget != NULL) {
 					const wchar_t *st =
 						plugin->GetString(paf::IDParam(0x5514BA2Du));
 					static_cast<paf::ui::Text *>(m_busyHideWidget)

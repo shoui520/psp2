@@ -126,11 +126,19 @@ class IntrusivePtr {
 public:
 	IntrusivePtr() : m_ptr(NULL) {}
 
+#ifdef PSM_PROXY_BUILD
+	explicit IntrusivePtr(T *p, bool addRef = true) : m_ptr(p)
+	{
+		if (m_ptr != NULL && addRef)
+			m_ptr->AddRef();
+	}
+#else
 	explicit IntrusivePtr(T *p) : m_ptr(p)
 	{
 		if (m_ptr != NULL)
 			m_ptr->AddRef();
 	}
+#endif
 
 	IntrusivePtr(const IntrusivePtr<T> &other) : m_ptr(other.m_ptr)
 	{
@@ -139,7 +147,11 @@ public:
 	}
 
 	template<typename U>
+#ifdef PSM_PROXY_BUILD
+	IntrusivePtr(const IntrusivePtr<U> &other) : m_ptr(static_cast<T *>(other.Get()))
+#else
 	IntrusivePtr(const IntrusivePtr<U> &other) : m_ptr(other.Get())
+#endif
 	{
 		if (m_ptr != NULL)
 			m_ptr->AddRef();

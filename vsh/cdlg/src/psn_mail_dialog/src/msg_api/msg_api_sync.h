@@ -16,6 +16,7 @@ namespace msg_api {
 /* String, filesystem, encoding, and clock helpers */
 paf::string FormatString(const char *fmt, ...);
 int AssignFormat(paf::string &out, const char *fmt, ...);
+int AssignFormat(paf::wstring &out, const wchar_t *fmt, ...);
 bool FileExists(const paf::string &path, SceSize *outSize = NULL);
 bool FileRemove(const paf::string &path);
 paf::string Utf16ToUtf8(const paf::wstring &src);

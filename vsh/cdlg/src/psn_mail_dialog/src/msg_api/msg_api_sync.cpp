@@ -52,6 +52,22 @@ paf::string FormatString(const char *fmt, ...)
 	return result;
 }
 
+int AssignFormat(paf::wstring &out, const wchar_t *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	int len = sce_paf_vswprintf(NULL, 0, fmt, ap);
+	va_end(ap);
+
+	wchar_t buf[len + 1];
+	va_start(ap, fmt);
+	sce_paf_vswprintf(buf, static_cast<size_t>(len + 1), fmt, ap);
+	va_end(ap);
+
+	out.assign(buf, sce_paf_wcslen(buf));
+	return len;
+}
+
 int AssignFormat(paf::string &out, const char *fmt, ...)
 {
 	va_list ap;
@@ -292,6 +308,7 @@ Semaphore::Semaphore()
 {
 }
 
+#pragma control autoinlinesize=0
 Semaphore::~Semaphore()
 {
 	if (m_created) {
@@ -299,6 +316,7 @@ Semaphore::~Semaphore()
 		sceKernelDeleteSema(m_semaId);
 	}
 }
+#pragma control autoinlinesize=20
 
 SceInt32 Semaphore::Create(const char *name, SceInt32 initVal, SceInt32 maxVal)
 {

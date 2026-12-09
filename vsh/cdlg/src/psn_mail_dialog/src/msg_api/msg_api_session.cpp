@@ -33,22 +33,6 @@ SceInt64 GetSentGroupId()
 
 /* ---------------- StreamFile (paf::File adapter) ---------------- */
 
-StreamFile::StreamFile(const IntrusivePtr<IStream> &stream)
-	: m_asyncBusy(false)
-	, m_opened(false)
-	, m_size(0)
-	, m_pos(0)
-	, m_asyncResult(0)
-	, m_stream(stream)
-{
-}
-
-StreamFile::~StreamFile()
-{
-	if (m_opened)
-		Close();
-}
-
 int32_t StreamFile::GetFileType() const
 {
 	return 258;
@@ -292,7 +276,7 @@ static __attribute__((always_inline)) inline const char *indexIconPartName(SceIn
 class MsgApiSessionImpl : public MsgApiSession {
 public:
 	MsgApiSessionImpl() : m_core() {}
-	virtual ~MsgApiSessionImpl() { Term(); }
+	virtual ~MsgApiSessionImpl();
 
 	virtual SceInt32 Init(MsgApiCallback cb, SceInt32 budget, void *userData, SceUInt32 flags);
 	virtual SceInt32 Term();
@@ -326,13 +310,13 @@ public:
 				     SceUInt32 memberCount);
 	virtual SceInt32 LeaveGroup(SceInt64 groupId);
 	virtual SceInt32 UpdateGroupName(SceInt64 groupId, const wchar_t *name);
-	virtual SceInt32 DownloadAttachment(SceInt64 groupId, const char *msgId,
-					    SceUInt32 flags);
+	virtual SceInt32 UploadGroupImage(SceInt64 groupId, SceUInt64 imageId,
+					  const void *data, SceSize size);
 	virtual SceInt32 SetMessageFlags(SceInt64 groupId, const char *msgId,
 					 SceUInt32 flagMask);
 	virtual SceInt32 DeleteMessage(SceInt64 groupId, const char *msgId);
-	virtual SceInt32 UploadGroupImage(SceInt64 groupId, SceUInt64 imageId,
-					  const void *data, SceSize size);
+	virtual SceInt32 DownloadAttachment(SceInt64 groupId, const char *msgId,
+					    SceUInt32 flags);
 	virtual SceInt32 RetrySend(SceInt64 groupId, const char *msgId);
 	virtual SceInt32 SendMessage(const MsgApiSendParam *param, SceInt64 *outFakeUid);
 	virtual SceInt32 SearchGroups(SceInt32 limit, SceUInt64 filterFlags);
@@ -344,7 +328,7 @@ private:
 	SceInt32 ResolveRowId(SceInt64 groupId, const char *msgIdStr, SceInt64 *outRowId);
 	SceInt32 ResolveAttachmentKey(SceInt64 groupId, const char *msgIdStr,
 				      SceInt64 *outGroupId, SceInt64 *outMsgId);
-	void EnqueueCancelNotify(const IntrusivePtr<MsgApiTask> &cancelledTask);
+	__attribute__((always_inline)) inline void EnqueueCancelNotify(const IntrusivePtr<MsgApiTask> &cancelledTask);
 	__attribute__((always_inline)) inline SceInt32 WrapStreamAsFile(const IntrusivePtr<IStream> &stream,
 				  paf::common::SharedPtr<paf::File> *outFile);
 
@@ -443,19 +427,31 @@ SceInt32 MsgApiSessionImpl::ResolveAttachmentKey(SceInt64 groupId, const char *m
 	}
 }
 
-void MsgApiSessionImpl::EnqueueCancelNotify(const IntrusivePtr<MsgApiTask> &cancelledTask)
+#pragma control autoinlinesize=0
+MsgApiSessionImpl::~MsgApiSessionImpl()
 {
-	if (!cancelledTask || !m_core || !m_core->m_masterWorker)
+	Term();
+}
+#pragma control autoinlinesize=20
+
+inline void MsgApiSessionImpl::EnqueueCancelNotify(const IntrusivePtr<MsgApiTask> &cancelledTask)
+{
+	if (!cancelledTask || !m_core)
+		return;
+	IntrusivePtr<MasterWorker> worker = m_core->m_masterWorker;
+	if (!worker)
 		return;
 
 	SceInt32 notifyId = m_core->m_uid->AllocId();
 	IntrusivePtr<MsgApiTask> notifyTask(new MsgApiTask(TASK_MASTER_CANCEL_NOTIFY, notifyId, 8, 0));
-	if (notifyTask && notifyTask->m_auxBuf != NULL) {
-		SceInt32 *aux = static_cast<SceInt32 *>(notifyTask->m_auxBuf);
-		aux[0] = cancelledTask->m_type;
-		aux[1] = cancelledTask->m_id;
-		m_core->m_masterWorker->Enqueue(notifyTask);
-	}
+	if (!notifyTask)
+		return;
+	if (notifyTask->m_auxBuf == NULL)
+		return;
+	SceInt32 *aux = static_cast<SceInt32 *>(notifyTask->m_auxBuf);
+	aux[0] = cancelledTask->m_type;
+	aux[1] = cancelledTask->m_id;
+	worker->Enqueue(IntrusivePtr<MsgApiTask>(notifyTask));
 }
 
 inline SceInt32 MsgApiSessionImpl::WrapStreamAsFile(const IntrusivePtr<IStream> &stream,
@@ -476,15 +472,30 @@ inline SceInt32 MsgApiSessionImpl::WrapStreamAsFile(const IntrusivePtr<IStream> 
 
 SceInt32 MsgApiSessionImpl::CancelReceiveTask(SceInt32 taskId, SceInt32 reason)
 {
+	if (taskId <= 0 || (reason & 0x10000) != 0)
+		return (SceInt32)0x8068620Cu;
 	if (!m_core)
 		return (SceInt32)0x8068620Bu;
-	if (!m_core->m_recvWorker)
+	IntrusivePtr<ReceiveWorker> worker = m_core->m_recvWorker;
+	if (!worker)
 		return (SceInt32)0x8068620Bu;
 
 	IntrusivePtr<MsgApiTask> removed;
-	SceInt32 ret = m_core->m_recvWorker->CancelTask(taskId, reason, 0, &removed);
-	if (removed)
-		EnqueueCancelNotify(removed);
+	SceInt32 ret = worker->CancelTask(taskId, reason, 0, &removed);
+	if (removed) {
+		IntrusivePtr<MasterWorker> master = m_core->m_masterWorker;
+		if (master) {
+			SceInt32 notifyId = m_core->m_uid->AllocId();
+			IntrusivePtr<MsgApiTask> notifyTask(
+				new MsgApiTask(TASK_MASTER_CANCEL_NOTIFY, notifyId, 8, 0));
+			if (notifyTask && notifyTask->m_auxBuf != NULL) {
+				SceInt32 *aux = static_cast<SceInt32 *>(notifyTask->m_auxBuf);
+				aux[0] = removed->m_type;
+				aux[1] = removed->m_id;
+				master->Enqueue(IntrusivePtr<MsgApiTask>(notifyTask));
+			}
+		}
+	}
 	return ret;
 }
 
@@ -505,15 +516,30 @@ SceInt32 MsgApiSessionImpl::HasThumbnail(SceInt64 groupId, const char *msgId)
 
 SceInt32 MsgApiSessionImpl::CancelSendTask(SceInt32 taskId, SceInt32 reason)
 {
+	if (taskId <= 0 || (reason & 0x10000) != 0)
+		return (SceInt32)0x8068620Cu;
 	if (!m_core)
 		return (SceInt32)0x8068620Bu;
-	if (!m_core->m_sendWorker)
+	IntrusivePtr<SendWorker> worker = m_core->m_sendWorker;
+	if (!worker)
 		return (SceInt32)0x8068620Bu;
 
 	IntrusivePtr<MsgApiTask> removed;
-	SceInt32 ret = m_core->m_sendWorker->CancelTask(taskId, reason, 0, &removed);
-	if (removed)
-		EnqueueCancelNotify(removed);
+	SceInt32 ret = worker->CancelTask(taskId, reason, 0, &removed);
+	if (removed) {
+		IntrusivePtr<MasterWorker> master = m_core->m_masterWorker;
+		if (master) {
+			SceInt32 notifyId = m_core->m_uid->AllocId();
+			IntrusivePtr<MsgApiTask> notifyTask(
+				new MsgApiTask(TASK_MASTER_CANCEL_NOTIFY, notifyId, 8, 0));
+			if (notifyTask && notifyTask->m_auxBuf != NULL) {
+				SceInt32 *aux = static_cast<SceInt32 *>(notifyTask->m_auxBuf);
+				aux[0] = removed->m_type;
+				aux[1] = removed->m_id;
+				master->Enqueue(IntrusivePtr<MsgApiTask>(notifyTask));
+			}
+		}
+	}
 	return ret;
 }
 
@@ -657,7 +683,15 @@ SceInt32 MsgApiSessionImpl::OpenAvatarIcon(SceInt64 groupId, const char *msgId,
 	SceInt32 ret = m_core->m_db->OpenAttachment(groupId, rowId, "avatar_icon", stream, NULL);
 	if (ret != 0)
 		return ret;
-	return WrapStreamAsFile(stream, outFile);
+	if (!stream)
+		return MSG_API_ERROR_NOT_FOUND;
+	IntrusivePtr<MemoryStream> memStream(new MemoryStream(0));
+	if (!memStream)
+		return (SceInt32)0x8068620Fu;
+	if (memStream->CopyFromStream(stream.Get()) != 0)
+		return MSG_API_ERROR_IO;
+	IntrusivePtr<IStream> baseStream(memStream.Get());
+	return WrapStreamAsFile(baseStream, outFile);
 }
 
 SceInt32 MsgApiSessionImpl::OpenAvatarPanel(SceInt64 groupId, const char *msgId,
@@ -671,7 +705,15 @@ SceInt32 MsgApiSessionImpl::OpenAvatarPanel(SceInt64 groupId, const char *msgId,
 	SceInt32 ret = m_core->m_db->OpenAttachment(groupId, rowId, "avatar_panel", stream, NULL);
 	if (ret != 0)
 		return ret;
-	return WrapStreamAsFile(stream, outFile);
+	if (!stream)
+		return MSG_API_ERROR_NOT_FOUND;
+	IntrusivePtr<MemoryStream> memStream(new MemoryStream(0));
+	if (!memStream)
+		return (SceInt32)0x8068620Fu;
+	if (memStream->CopyFromStream(stream.Get()) != 0)
+		return MSG_API_ERROR_IO;
+	IntrusivePtr<IStream> baseStream(memStream.Get());
+	return WrapStreamAsFile(baseStream, outFile);
 }
 
 SceInt32 MsgApiSessionImpl::OpenDb()
@@ -691,7 +733,26 @@ SceInt32 MsgApiSessionImpl::CloseDb()
 
 SceInt32 MsgApiSessionImpl::SyncAll(SceInt64 groupId)
 {
-	return SyncWithFlags(31, groupId);
+	if (!m_core || !m_core->m_recvWorker)
+		return (SceInt32)0x8068620Bu;
+
+	SceInt32 taskId = m_core->m_uid->AllocId();
+	IntrusivePtr<MsgApiTask> task(new MsgApiTask(TASK_RECV_SYNC_ALL, taskId, 0, 24));
+	if (!task || task->m_reqBuf == NULL)
+		return (SceInt32)0x8068620Fu;
+
+	struct SyncReq {
+		SceInt32 taskId;
+		SceInt32 padding;
+		SceInt64 groupId;
+		SceUInt32 flags;
+		SceUInt32 trailingPadding;
+	};
+	SyncReq *req = static_cast<SyncReq *>(task->m_reqBuf);
+	req->groupId = groupId;
+	req->flags = 31;
+	m_core->m_recvWorker->Enqueue(task);
+	return taskId;
 }
 
 SceInt32 MsgApiSessionImpl::SyncWithFlags(SceUInt32 flags, SceInt64 groupId)
@@ -885,12 +946,17 @@ SceInt32 MsgApiSessionImpl::UploadGroupImage(SceInt64 groupId, SceUInt64 imageId
 {
 	if (groupId == 0 || data == NULL || size == 0)
 		return (SceInt32)0x8068620Cu;
-	if (!m_core || !m_core->m_recvWorker)
+	if (!m_core)
+		return (SceInt32)0x8068620Bu;
+	IntrusivePtr<ReceiveWorker> worker = m_core->m_recvWorker;
+	if (!worker)
 		return (SceInt32)0x8068620Bu;
 
 	SceInt32 taskId = m_core->m_uid->AllocId();
 	IntrusivePtr<MsgApiTask> task(new MsgApiTask(TASK_RECV_MARK_USED, taskId, 8, 280));
-	if (!task || task->m_auxBuf == NULL || task->m_reqBuf == NULL)
+	if (!task)
+		return (SceInt32)0x8068620Fu;
+	if (task->m_auxBuf == NULL)
 		return (SceInt32)0x8068620Fu;
 
 	struct UploadAux {
@@ -907,21 +973,30 @@ SceInt32 MsgApiSessionImpl::UploadGroupImage(SceInt64 groupId, SceUInt64 imageId
 	UploadAux *aux = static_cast<UploadAux *>(task->m_auxBuf);
 	aux->data = data;
 	aux->size = size;
+	if (task->m_reqBuf == NULL)
+		return (SceInt32)0x8068620Fu;
 	UploadReq *req = static_cast<UploadReq *>(task->m_reqBuf);
 	req->groupId = groupId;
 	req->imageId = imageId;
-	m_core->m_recvWorker->Enqueue(task);
-	return taskId;
+	worker->Enqueue(IntrusivePtr<MsgApiTask>(task));
+	return task->m_id;
 }
 
 SceInt32 MsgApiSessionImpl::RetrySend(SceInt64 groupId, const char *msgId)
 {
-	if (!m_core || !m_core->m_sendWorker)
+	if (groupId == 0 || msgId == NULL)
+		return (SceInt32)0x8068620Cu;
+	if (!m_core)
+		return (SceInt32)0x8068620Bu;
+	IntrusivePtr<SendWorker> worker = m_core->m_sendWorker;
+	if (!worker)
 		return (SceInt32)0x8068620Bu;
 
 	SceInt32 taskId = m_core->m_uid->AllocId();
 	IntrusivePtr<MsgApiTask> task(new MsgApiTask(TASK_SEND_INVITE, taskId, 0, 24));
-	if (!task || task->m_reqBuf == NULL)
+	if (!task)
+		return (SceInt32)0x8068620Fu;
+	if (task->m_reqBuf == NULL)
 		return (SceInt32)0x8068620Fu;
 
 	struct RetryReq {
@@ -931,24 +1006,36 @@ SceInt32 MsgApiSessionImpl::RetrySend(SceInt64 groupId, const char *msgId)
 		SceInt64 rowId;
 	};
 	RetryReq *req = static_cast<RetryReq *>(task->m_reqBuf);
-	req->groupId = groupId;
-	ResolveRowId(groupId, msgId, &req->rowId);
-	m_core->m_sendWorker->Enqueue(task);
-	return taskId;
+	SceInt64 resolvedGid = 0;
+	SceInt64 resolvedMid = 0;
+	SceInt32 ret = ResolveAttachmentKey(groupId, msgId, &resolvedGid, &resolvedMid);
+	if (ret != 0)
+		return ret;
+	req->groupId = resolvedGid;
+	req->rowId = resolvedMid;
+	worker->Enqueue(IntrusivePtr<MsgApiTask>(task));
+	return task->m_id;
 }
 
 SceInt32 MsgApiSessionImpl::SendMessage(const MsgApiSendParam *param, SceInt64 *outFakeUid)
 {
 	if (param == NULL)
 		return (SceInt32)0x8068620Cu;
-	if (!m_core || !m_core->m_sendWorker)
+	if (!m_core)
+		return (SceInt32)0x8068620Bu;
+	IntrusivePtr<SendWorker> worker = m_core->m_sendWorker;
+	if (!worker)
 		return (SceInt32)0x8068620Bu;
 
 	SceInt32 taskId = m_core->m_uid->AllocId();
 	IntrusivePtr<MsgApiTask> task(new MsgApiTask(TASK_SEND_MESSAGE, taskId,
 						     sizeof(MsgApiSendAuxData),
 						     sizeof(MsgApiSendIpmiReq)));
-	if (!task || task->m_auxBuf == NULL || task->m_reqBuf == NULL)
+	if (!task)
+		return (SceInt32)0x8068620Fu;
+	if (task->m_auxBuf == NULL)
+		return (SceInt32)0x8068620Fu;
+	if (task->m_reqBuf == NULL)
 		return (SceInt32)0x8068620Fu;
 
 	MsgApiSendIpmiReq *req = static_cast<MsgApiSendIpmiReq *>(task->m_reqBuf);
@@ -981,8 +1068,8 @@ SceInt32 MsgApiSessionImpl::SendMessage(const MsgApiSendParam *param, SceInt64 *
 	if (outFakeUid != NULL)
 		*outFakeUid = fakeUid;
 
-	m_core->m_sendWorker->Enqueue(task);
-	return taskId;
+	worker->Enqueue(IntrusivePtr<MsgApiTask>(task));
+	return task->m_id;
 }
 
 SceInt32 MsgApiSessionImpl::SearchGroups(SceInt32 limit, SceUInt64 filterFlags)

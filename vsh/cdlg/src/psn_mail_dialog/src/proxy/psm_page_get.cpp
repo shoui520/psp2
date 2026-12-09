@@ -25,7 +25,8 @@ __attribute__((always_inline)) void MessageGetPage::PostTrackedTask(
 	const msg_api::IntrusivePtr<msg_api::RefObj> &obj)
 {
 	m_pendingEvent.Reset(new DialogEvent(eventId, valueA, valueB, obj));
-	GetApp()->GetEventBus().PostSub(m_pendingEvent);
+	msg_api::IntrusivePtr<DialogEvent> req(m_pendingEvent);
+	GetApp()->GetEventBus().PostSub(req);
 }
 
 SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
@@ -35,10 +36,8 @@ SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 	switch (ev->m_id) {
 	case EV_GET_CANCEL_WAIT:
 		m_canceled = true;
-		app->GetEventBus().PostSub(
-			EV_TASK_CANCEL, 0, 0,
-			msg_api::IntrusivePtr<msg_api::RefObj>(m_pendingEvent.Get()));
-		app->SetResult(msg_api::IntrusivePtr<MessageItem>(), 5, 1, 1);
+		app->GetEventBus().PostSub(EV_TASK_CANCEL, 0, 0, m_pendingEvent);
+		app->SetResult(msg_api::IntrusivePtr<MessageItem>(NULL), 5, 1, 1);
 		app->GetEventBus().PostMain(EV_APP_FINISH);
 		break;
 
@@ -66,9 +65,7 @@ SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 				}
 				msg_api::IntrusivePtr<StringPayload> payload(
 					new StringPayload(msgIdStr));
-				PostTrackedTask(
-					EV_TASK_GET_MSG, 0, 0,
-					msg_api::IntrusivePtr<msg_api::RefObj>(payload.Get()));
+				PostTrackedTask(EV_TASK_GET_MSG, 0, 0, payload);
 			}
 		}
 		break;
@@ -76,10 +73,9 @@ SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 	case EV_TASK_GET_LATEST_DONE:
 		if (!m_canceled && ev->m_valueB == reinterpret_cast<SceIntPtr>(m_pendingEvent.Get())) {
 			paf::string latestId;
-			if (ev->m_obj) {
-				StringPayload *sp = static_cast<StringPayload *>(ev->m_obj.Get());
+			msg_api::IntrusivePtr<StringPayload> sp(ev->GetObject());
+			if (sp)
 				latestId = sp->m_str;
-			}
 			if (latestId.empty()) {
 				app->GetDialogMgr()->CloseDialog(DIALOG_TYPE_MSG);
 				app->SetResult(msg_api::IntrusivePtr<MessageItem>(), 6, 0, 1);
@@ -97,26 +93,21 @@ SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 	case EV_TASK_GET_MSG_DONE:
 		if (!m_canceled && ev->m_valueB == reinterpret_cast<SceIntPtr>(m_pendingEvent.Get())) {
 			m_pendingEvent.Reset(NULL);
-			msg_api::IntrusivePtr<MessageItem> msg;
-			if (ev->m_obj)
-				msg = msg_api::IntrusivePtr<MessageItem>(
-					static_cast<MessageItem *>(ev->m_obj.Get()));
+			msg_api::IntrusivePtr<MessageItem> msg(ev->GetObject());
 
 			if (ev->m_valueA != 0 || !msg) {
 				app->GetEventBus().PostMain(EV_GET_FINISH, ev->m_valueA, ev->m_valueB);
 			} else {
 				m_msg = msg;
-				if (m_msg->m_sender && m_msg->m_sender->HasResolvedNpId()) {
+				msg_api::IntrusivePtr<UserItem> sender = m_msg->GetSender();
+				if (sender && sender->HasResolvedNpId()) {
 					msg_api::IntrusivePtr<StringPayload> payload(
 						new StringPayload(m_msg->m_messageId));
-					PostTrackedTask(
-						EV_TASK_FETCH_DETAIL, 0, 0,
-						msg_api::IntrusivePtr<msg_api::RefObj>(
-							payload.Get()));
+					PostTrackedTask(EV_TASK_FETCH_DETAIL, 0, 0, payload);
 				} else {
 					paf::vector<msg_api::IntrusivePtr<UserItem> > users;
-					if (m_msg->m_sender)
-						users.push_back(m_msg->m_sender);
+					if (sender)
+						users.push_back(sender);
 					++m_lookupSeq;
 					msg_api::IntrusivePtr<UserItemListPayload> payload(
 						new UserItemListPayload(users));
@@ -154,9 +145,7 @@ SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 				app->GetEventBus().PostMain(EV_GET_FINISH, ev->m_valueA, ev->m_valueB);
 			} else {
 				m_msg = detailMsg;
-				PostTrackedTask(
-					EV_TASK_EXTRACT_GET, 0, 0,
-					msg_api::IntrusivePtr<msg_api::RefObj>(m_msg.Get()));
+				PostTrackedTask(EV_TASK_EXTRACT_GET, 0, 0, m_msg);
 			}
 		}
 		break;
@@ -166,15 +155,11 @@ SceInt32 MessageGetPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 			if (ev->m_valueA != 0) {
 				app->GetEventBus().PostMain(EV_GET_FINISH, ev->m_valueA, ev->m_valueB);
 			} else if ((app->GetParam().options & 3u) == 3u) {
-				PostTrackedTask(
-					EV_TASK_MARK_USED, 0, 0,
-					msg_api::IntrusivePtr<msg_api::RefObj>(m_msg.Get()));
+				PostTrackedTask(EV_TASK_MARK_USED, 0, 0, m_msg);
 			} else if (m_msg && (m_msg->m_flags & 1u) != 0) {
 				app->GetEventBus().PostMain(EV_GET_FINISH, ev->m_valueA, ev->m_valueB);
 			} else {
-				PostTrackedTask(
-					EV_TASK_MARK_READ, 0, 0,
-					msg_api::IntrusivePtr<msg_api::RefObj>(m_msg.Get()));
+				PostTrackedTask(EV_TASK_MARK_READ, 0, 0, m_msg);
 			}
 		}
 		break;

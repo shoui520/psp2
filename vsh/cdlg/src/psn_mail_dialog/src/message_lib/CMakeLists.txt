@@ -57,6 +57,7 @@ psp2_module(vs0_sys_external_np_message KIND user COMPILER snc SOURCES
 	../msg_api/msg_api_core.cpp
 	../msg_api/msg_api_ipmi.cpp
 	../msg_api/msg_api_workers.cpp
+	../msg_api/msg_api_worker_base.cpp
 	../msg_api/msg_api_util.cpp
 	../msg_api/np_community_ext.c
 	module_crt.c
@@ -132,7 +133,7 @@ target_compile_definitions(vs0_sys_external_np_message PRIVATE
 	PAF_STATIC_STDIO_INIT
 	PSP2_STRIP_UNUSED)
 
-target_link_options(vs0_sys_external_np_message PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_np_message PRIVATE -Wl,--gc-sections -Wl,--undefined=sce_paf_memfill32 -Wl,--undefined=_ZN7msg_api17MsgApiSessionImpl19EnqueueCancelNotifyERKNS_12IntrusivePtrINS_10MsgApiTaskEEE)
 
 set_source_files_properties(
 	${PSP2_SRC}/vsh/paf/src/std/global_heap.c
@@ -167,3 +168,9 @@ set_source_files_properties(
 set_source_files_properties(${npmsg_dlmalloc_source} PROPERTIES
 	INCLUDE_DIRECTORIES "${PSP2_SRC}/vsh/paf/src/memory"
 	COMPILE_OPTIONS -Xautoinlinesize=21)
+
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/std/mem_neon.S PROPERTIES
+	COMPILE_DEFINITIONS PAF_MEM_NEON_SPLIT_SECTIONS)
+
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES
+	COMPILE_OPTIONS -Xssp=all)

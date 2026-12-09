@@ -7,6 +7,48 @@
 #include <common/main_thread_call_list.h>
 #include "psm_proxy_common.h"
 
+namespace paf {
+
+template<>
+__attribute__((noinline)) void
+list<msg_api::IntrusivePtr<psm_proxy::EventListener>,
+     allocator<msg_api::IntrusivePtr<psm_proxy::EventListener> > >::clear()
+{
+	if (head != NULL) {
+		_Node *cur = head->next;
+		while (cur != head) {
+			_Node *next = cur->next;
+			destroy(&cur->value);
+			operator delete(cur);
+			cur = next;
+		}
+		head->prev = head;
+		head->next = head;
+		count = 0;
+	}
+}
+
+template<>
+__attribute__((noinline)) void
+list<msg_api::IntrusivePtr<psm_proxy::DialogEvent>,
+     allocator<msg_api::IntrusivePtr<psm_proxy::DialogEvent> > >::clear()
+{
+	if (head != NULL) {
+		_Node *cur = head->next;
+		while (cur != head) {
+			_Node *next = cur->next;
+			destroy(&cur->value);
+			operator delete(cur);
+			cur = next;
+		}
+		head->prev = head;
+		head->next = head;
+		count = 0;
+	}
+}
+
+} /* namespace paf */
+
 namespace psm_proxy {
 
 NpMessageDialogEvent::NpMessageDialogEvent()

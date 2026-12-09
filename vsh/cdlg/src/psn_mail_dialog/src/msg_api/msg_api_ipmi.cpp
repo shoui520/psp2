@@ -321,6 +321,16 @@ SceInt32 IpmiClient::FetchInitialPaths()
 	return ret;
 }
 
+SceInt32 IpmiClient::WaitAsyncResultLocked(SceUInt32 methodId, void *outBuf, SceSize outSize,
+					   SceInt32 *reqId, SceUInt32 *timeout)
+{
+	SceUInt waitTimeout = 5000000;
+	if (m_wakeupSema.Wait(&waitTimeout) != 0)
+		return (SceInt32)0x80686210u;
+	m_wakeupSema.Signal();
+	return WaitAsyncResult(methodId, outBuf, outSize, reqId, timeout);
+}
+
 void IpmiClient::PollResidentMsg()
 {
 	if (m_mwClient == NULL || m_core == NULL)

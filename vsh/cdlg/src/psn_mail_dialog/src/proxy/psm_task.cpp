@@ -9,6 +9,27 @@
 #include <wchar.h>
 #include "psm_proxy_common.h"
 
+namespace paf {
+
+template<>
+__attribute__((noinline))
+list<msg_api::IntrusivePtr<psm_proxy::DialogEvent>,
+     allocator<msg_api::IntrusivePtr<psm_proxy::DialogEvent> > >::iterator
+list<msg_api::IntrusivePtr<psm_proxy::DialogEvent>,
+     allocator<msg_api::IntrusivePtr<psm_proxy::DialogEvent> > >::erase(iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+	node->prev->next = next;
+	next->prev = node->prev;
+	destroy(&node->value);
+	operator delete(node);
+	--count;
+	return iterator(next);
+}
+
+} /* namespace paf */
+
 extern "C" int sceKernelIsCDialogAvailable(void);
 
 namespace psm_proxy {
@@ -83,25 +104,53 @@ void NpMessageDialogTask::Unregister()
 	}
 }
 
+static __attribute__((always_inline)) inline void enqueueTaskEvent(
+	msg_api::Mutex *mutex,
+	paf::list<msg_api::IntrusivePtr<DialogEvent> > *queue,
+	msg_api::Semaphore *sema,
+	msg_api::IntrusivePtr<DialogEvent> ev)
+{
+	msg_api::ScopedLock lock(mutex);
+	queue->push_back(ev);
+	sema->Signal();
+}
+
 SceInt32 NpMessageDialogTask::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 {
 	switch (ev->m_id) {
 	case EV_TASK_INIT:
-	case EV_TASK_SYNC:
-	case EV_TASK_FETCH_DETAIL:
-	case EV_TASK_GET_LIST:
-	case EV_TASK_GET_MSG:
-	case EV_TASK_SEND:
-	case EV_TASK_EXTRACT_GET:
-	case EV_TASK_MARK_READ:
-	case EV_TASK_MARK_USED:
-	case EV_TASK_GET_URI:
-	case EV_TASK_GET_LATEST: {
-		msg_api::ScopedLock lock(&m_mutex);
-		m_queue.push_back(ev);
-		m_sema.Signal();
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
 		return 1;
-	}
+	case EV_TASK_SYNC:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_FETCH_DETAIL:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_GET_LIST:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_GET_MSG:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_SEND:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_EXTRACT_GET:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_MARK_READ:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_MARK_USED:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_GET_URI:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
+	case EV_TASK_GET_LATEST:
+		enqueueTaskEvent(&m_mutex, &m_queue, &m_sema, ev);
+		return 1;
 	case EV_TASK_CANCEL: {
 		msg_api::ScopedLock lock(&m_mutex);
 		msg_api::IntrusivePtr<DialogEvent> target(

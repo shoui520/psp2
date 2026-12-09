@@ -203,6 +203,10 @@ SceInt32 MsgApiDb::GetGroups(SceInt32 limit, SceUInt64 filterFlags, MsgApiCallba
 	cbData->dataSize = sizeof(group);
 
 	while (!res->IsEnd()) {
+		if (res->GetColumnType(0) == 5) {
+			res->Next();
+			continue;
+		}
 		sce_paf_memset(&group, 0, sizeof(group));
 		group.groupId = res->GetColumnInt64(0);
 		group.updateTime = static_cast<SceUInt64>(res->GetColumnInt64(1));
@@ -402,39 +406,42 @@ paf::string MsgApiDb::BuildFilterWhereClause(SceInt64 groupId, SceInt32 filterFl
 					     SceUInt32 stateMask, const char *npCommId,
 					     paf::string *outBindCommId)
 {
-	paf::string clause;
+	paf::list<paf::string> clauses;
 	SceInt64 kindMask = groupId & GROUP_ID_KIND_MASK;
 
 	if (filterFlags & 1) {
 		SceUInt64 now = GetCurrentTick();
 		if (kindMask == GROUP_ID_OFFER_MASK) {
-			clause += FormatString(" AND (expired_date = 0 OR expired_date >= %llu)", now).c_str();
+			clauses.push_back(FormatString(" AND (expired_date = 0 OR expired_date >= %llu)", now));
 		} else if (kindMask == GROUP_ID_INVITE_MASK) {
-			clause += FormatString(
+			clauses.push_back(FormatString(
 				" AND (expired_date = 0 OR expired_date >= %llu) AND (flags & %d) = 0",
-				now, 8).c_str();
+				now, 8));
 		} else if (kindMask != GROUP_ID_SMAPS_MASK) {
 			npCommId = NULL;
 		}
 	}
 
 	if (filterFlags & 2) {
-		clause += FormatString(" AND (flags & %d) = 0", 4).c_str();
+		clauses.push_back(FormatString(" AND (flags & %d) = 0", 4));
 	}
 
 	if (outBindCommId != NULL && npCommId != NULL && sce_paf_strlen(npCommId) != 0) {
-		clause += " AND np_comm_id = ?";
+		clauses.push_back(paf::string(" AND np_comm_id = ?"));
 		*outBindCommId = npCommId;
 	}
 
 	if (filterFlags & 8) {
-		clause += " AND available_platforms LIKE '%,psvita,%'";
+		clauses.push_back(paf::string(" AND available_platforms LIKE '%,psvita,%'"));
 	}
 
 	if (filterFlags & 4) {
-		clause += FormatString(" AND (states & %u) <> %u", stateMask, 0u).c_str();
+		clauses.push_back(FormatString(" AND (states & %u) <> %u", stateMask, 0u));
 	}
 
+	paf::string clause;
+	for (paf::list<paf::string>::iterator it = clauses.begin(); it != clauses.end(); ++it)
+		clause += it->c_str();
 	clause += " ORDER BY recv_date DESC";
 	return clause;
 }
@@ -1026,11 +1033,11 @@ void MsgApiDb::ParseInviteExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo
 	const char *senderPlat = res->GetColumnText(15);
 	SceInt32 platFlag = PLATFORM_NONE;
 	if (senderPlat != NULL) {
-		if (sce_paf_strcmp(senderPlat, "PSVITA") == 0)
+		if (sce_paf_strcasecmp(senderPlat, "PSVITA") == 0)
 			platFlag = PLATFORM_PSVITA;
-		else if (sce_paf_strcmp(senderPlat, "PS4") == 0)
+		else if (sce_paf_strcasecmp(senderPlat, "PS4") == 0)
 			platFlag = PLATFORM_PS4;
-		else if (sce_paf_strcmp(senderPlat, "PS3") == 0)
+		else if (sce_paf_strcasecmp(senderPlat, "PS3") == 0)
 			platFlag = PLATFORM_PS3;
 	}
 	info->ext.invite.fromPlatform = platFlag;
@@ -1102,7 +1109,8 @@ void MsgApiDb::ParseSimpleExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo
 
 void MsgApiDb::ParseSentExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo *info)
 {
-	ParseOfferExt(res, info);
+	IntrusivePtr<SqliteResult> resCopy(res);
+	ParseOfferExt(resCopy, info);
 	sce_paf_memset(info->messageId, 0, 71);
 	const char *sentId = res->GetColumnText(14);
 	if (sentId != NULL)
@@ -1117,7 +1125,8 @@ void MsgApiDb::ParseLocalExt(IntrusivePtr<SqliteResult> &res, MsgApiMessageInfo 
 
 	const char *titleName = res->GetColumnText(10);
 	paf::string tnUtf8(titleName != NULL ? titleName : "");
-	paf::wstring tnUtf16 = Utf8ToUtf16(tnUtf8);
+	paf::wstring tnUtf16;
+	tnUtf16 = Utf8ToUtf16(tnUtf8);
 	sce_paf_wcsncpy(info->ext.local.titleName, tnUtf16.c_str(), 128);
 
 	const char *commId = res->GetColumnText(11);

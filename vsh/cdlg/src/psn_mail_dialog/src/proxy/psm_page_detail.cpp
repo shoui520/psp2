@@ -55,29 +55,39 @@ inline void MessageDetailPage::StartBusy()
 	if (m_updatedTimeText != NULL)
 		m_updatedTimeText->Hide(0xff, NULL, NULL, 0.0f);
 	if (m_spinnerPlane != NULL) {
-		paf::Timer *timer = new paf::Timer();
-		if (timer != NULL)
-			timer->InitTimer(0.0f, 0, 0, -1, NULL);
+		paf::Timer *timer = new paf::Timer(0.0f, 0, 0, -1, NULL);
 		m_spinnerPlane->SetRot(paf::math::v4(0.0f, 0.0f, kSpinnerFullTurnRad, 0.0f),
 				       0, timer, 0x10010006, 0, 0.0f, NULL, NULL);
 	}
 	StartBusySpinner(m_busyHideWidget, m_spinnerPlane, m_refreshBtn);
 }
 
-void MessageDetailPage::StopBusy()
+void MessageDetailPage::StopBusy(bool onlySpinner)
 {
-	if (m_spinnerPlane != NULL) {
-		m_spinnerPlane->SetRot(paf::math::v4(0.0f, 0.0f, kSpinnerFullTurnRad, 0.0f),
-				       0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
+	if (onlySpinner) {
+		StopBusySpinner(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
+	} else {
+		if (m_updatedTimeText != NULL) {
+			paf::wstring ts = FormatCurrentLocalDateTime();
+			static_cast<paf::ui::Text *>(m_updatedTimeText)->SetString(ts);
+			m_updatedTimeText->Show(0xff, NULL, NULL, 0.0f);
+		}
+		if (m_busyHideWidget != NULL)
+			m_busyHideWidget->Hide(0xff, NULL, NULL, 0.0f);
+		if (m_spinnerPlane != NULL) {
+			m_spinnerPlane->SetRot(
+				paf::math::v4(0.0f, 0.0f, kSpinnerFullTurnRad, 0.0f),
+				0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
+		}
+		if (m_refreshBtn != NULL)
+			m_refreshBtn->Show(0xff, NULL, NULL, 0.0f);
+		GetApp()->GetEventBus().PostSub(EV_NET_FETCH_TITLE_ICON);
+		GetApp()->GetEventBus().PostSub(
+			EV_NET_LOAD_IMAGE, 2, 0,
+			msg_api::IntrusivePtr<msg_api::RefObj>(m_msg.Get()));
+		RefreshUI();
 	}
-	StopBusySpinner(m_busyHideWidget, m_spinnerPlane, m_refreshBtn);
-	if (m_updatedTimeText != NULL) {
-		paf::wstring ts = FormatCurrentLocalDateTime();
-		static_cast<paf::ui::Text *>(m_updatedTimeText)->SetString(ts);
-		m_updatedTimeText->Show(0xff, NULL, NULL, 0.0f);
-	}
-	if (m_refreshBtn != NULL)
-		m_refreshBtn->Show(0xff, NULL, NULL, 0.0f);
+	m_pendingEvent.Reset();
 }
 
 void MessageDetailPage::PostFetchDetail()
@@ -248,7 +258,7 @@ SceInt32 MessageDetailPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 		if (ev->m_valueB == reinterpret_cast<SceIntPtr>(m_pendingEvent.Get())) {
 			m_pendingEvent.Reset();
 			if (ev->m_valueA != 0) {
-				StopBusy();
+				StopBusy(true);
 			} else {
 				paf::string uidStr;
 				const SceNpMessageDialogMessageDetailParam *dp =
@@ -258,11 +268,10 @@ SceInt32 MessageDetailPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 						reinterpret_cast<const char *>(dp->messageId.uid);
 					uidStr.assign(idPtr, sce_paf_strlen(idPtr));
 				}
-				msg_api::IntrusivePtr<StringPayload> payload(
-					new StringPayload(uidStr));
 				msg_api::IntrusivePtr<DialogEvent> req(new DialogEvent(
 					EV_TASK_GET_MSG, 0, 0,
-					msg_api::IntrusivePtr<msg_api::RefObj>(payload.Get())));
+					msg_api::IntrusivePtr<msg_api::RefObj>(
+						new StringPayload(uidStr))));
 				m_pendingEvent = req;
 				app->GetEventBus().PostSub(req);
 			}
@@ -273,7 +282,7 @@ SceInt32 MessageDetailPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 		if (ev->m_valueB == reinterpret_cast<SceIntPtr>(m_pendingEvent.Get())) {
 			m_pendingEvent.Reset();
 			if (ev->m_valueA != 0 || !ev->m_obj) {
-				StopBusy();
+				StopBusy(true);
 			} else {
 				m_msg = static_cast<MessageItem *>(ev->m_obj.Get());
 				if (m_msg->m_sender && m_msg->m_sender->HasResolvedNpId()) {
@@ -301,7 +310,7 @@ SceInt32 MessageDetailPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 		if (ev->m_valueB == reinterpret_cast<SceIntPtr>(m_pendingEvent.Get())) {
 			m_pendingEvent.Reset();
 			if (ev->m_valueA != 0) {
-				StopBusy();
+				StopBusy(true);
 				m_msg = msg_api::IntrusivePtr<MessageItem>();
 			} else {
 				RefreshUI();
@@ -321,7 +330,7 @@ SceInt32 MessageDetailPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 				m_pendingEvent = req;
 				app->GetEventBus().PostSub(req);
 			} else {
-				StopBusy();
+				StopBusy(true);
 			}
 		}
 		break;
@@ -331,14 +340,7 @@ SceInt32 MessageDetailPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 			m_pendingEvent.Reset();
 			if (ev->m_valueA == 0 && ev->m_obj)
 				m_msg = static_cast<MessageItem *>(ev->m_obj.Get());
-			StopBusy();
-			if (m_msg) {
-				app->GetEventBus().PostSub(EV_NET_FETCH_TITLE_ICON);
-				app->GetEventBus().PostSub(
-					EV_NET_LOAD_IMAGE, 2, 0,
-					msg_api::IntrusivePtr<msg_api::RefObj>(m_msg.Get()));
-				RefreshUI();
-			}
+			StopBusy(false);
 		}
 		break;
 
@@ -462,10 +464,7 @@ SceInt32 MessageDetailPage::OnActivate(SceInt32 fromPageId,
 	paf::Plugin *plugin = app->GetPlugin();
 
 	if (m_pageWidget == NULL) {
-		paf::Plugin::PageOpenParam openParam;
-		openParam.overwrite_draw_priority = -1;
-		openParam.transition_type = paf::Plugin::TransitionType_SlideFromBottom;
-		paf::ui::Widget *scene = plugin->PageOpen(GetPageResId(), openParam);
+		paf::ui::Widget *scene = OpenPageDefault(GetPageResId());
 		m_pageWidget = scene;
 
 		if (scene != NULL) {
@@ -562,7 +561,8 @@ SceInt32 MessageDetailPage::OnActivate(SceInt32 fromPageId,
 									paf::IDParam(0xB5DBD07Fu));
 							if (bgTex.get() != NULL)
 								bg->SetTexture(bgTex, 0, 0);
-							paf::math::v4 col(1.0f, 1.0f, 1.0f, 1.0f);
+							paf::math::v4 col = bg->GetColor();
+							col.set_w(1.0f);
 							bg->SetColor(col, NULL, 0x10001, 0, 0.0f,
 								     NULL, NULL);
 						}

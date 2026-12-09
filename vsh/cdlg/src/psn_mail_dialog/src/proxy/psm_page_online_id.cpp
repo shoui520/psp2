@@ -100,11 +100,11 @@ SceInt32 OnlineIdInputPage::OnEvent(msg_api::IntrusivePtr<DialogEvent> ev)
 						msg_api::Utf8ToUtf16(user->m_onlineId);
 					const wchar_t *fmtText = app->GetPlugin()->GetString(
 						paf::IDParam(0x74D14C19u));
-					wchar_t fmtBuf[512];
-					sce_paf_swprintf(fmtBuf, 512, L"%s\n%s",
-							 fmtText != NULL ? fmtText : L"",
-							 onlineIdW.c_str());
-					paf::wstring msgBody(fmtBuf);
+					paf::wstring msgBody;
+					msg_api::AssignFormat(
+						msgBody, L"%s\n%s",
+						fmtText != NULL ? fmtText : L"",
+						onlineIdW.c_str());
 					msg_api::IntrusivePtr<DialogCtrlBase> ctrl(
 						new ErrorDialogCtrl(
 							static_cast<SceInt32>(ev->m_valueA),
@@ -185,17 +185,16 @@ int32_t OnlineIdInputPage::Do(int32_t type, paf::ui::Handler *self, paf::ui::Eve
 				const wchar_t *rule2 = plugin->GetString(paf::IDParam(0xF95C5E43u));
 				const wchar_t *rule3 = plugin->GetString(paf::IDParam(0x780F5C22u));
 
-				wchar_t fmtBuf[512];
-				sce_paf_swprintf(fmtBuf, 512,
-						 L"%s\n\n%s%s\n%s%s\n%s%s",
-						 hdr != NULL ? hdr : L"",
-						 bullet != NULL ? bullet : L"",
-						 rule1 != NULL ? rule1 : L"",
-						 bullet != NULL ? bullet : L"",
-						 rule2 != NULL ? rule2 : L"",
-						 bullet != NULL ? bullet : L"",
-						 rule3 != NULL ? rule3 : L"");
-				paf::wstring msgBody(fmtBuf);
+				paf::wstring msgBody;
+				msg_api::AssignFormat(
+					msgBody, L"%s\n\n%s%s\n%s%s\n%s%s",
+					hdr != NULL ? hdr : L"",
+					bullet != NULL ? bullet : L"",
+					rule1 != NULL ? rule1 : L"",
+					bullet != NULL ? bullet : L"",
+					rule2 != NULL ? rule2 : L"",
+					bullet != NULL ? bullet : L"",
+					rule3 != NULL ? rule3 : L"");
 
 				msg_api::IntrusivePtr<DialogCtrlBase> ctrl(
 					new ErrorDialogCtrl(0, msgBody, 0, 0));
