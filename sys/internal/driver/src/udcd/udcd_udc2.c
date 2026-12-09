@@ -276,13 +276,15 @@ int udcdCompleteDma(struct udcdControllerEndpoint *endpoint, SceKernelIntrStatus
 static inline void _sceUdcdDoCommand(volatile struct udcdControllerRegisters *registers, int bus,
 			      unsigned int command)
 {
-	unsigned int number, start;
+	unsigned int number, start, bit;
+	int index;
 
 	registers->command = command;
 	number = (command & 0xff) >> 4;
 	command &= 0xf;
 	start = SceThreadmgrForDriver_47F6DE49();
-	if (!((1 << command) & (1 << UDC2_COMMAND_SETUP_DONE | 1 << UDC2_COMMAND_FLUSH | 1 << UDC2_COMMAND_STALL |
+	bit = 1 << command;
+	if (!(bit & (1 << UDC2_COMMAND_SETUP_DONE | 1 << UDC2_COMMAND_FLUSH | 1 << UDC2_COMMAND_STALL |
 				 1 << UDC2_COMMAND_RESET | 1 << UDC2_COMMAND_ENABLE | 1 << UDC2_COMMAND_DISABLE |
 				 1 << UDC2_COMMAND_RESET_ALL | 1 << UDC2_COMMAND_ABORT | 1 << UDC2_COMMAND_FIFO_CLEAR)))
 		return;
@@ -312,6 +314,13 @@ static inline void _sceUdcdDoCommand(volatile struct udcdControllerRegisters *re
 			if (!(udcdControllers[bus].registers->endpoints[number].status & 0x100))
 				return;
 			break;
+		case UDC2_COMMAND_RESET_ALL:
+			/* stops at the first endpoint still out of reset and returns either way */
+			for (index = 1; index < 8; index++) {
+				if ((udcdControllers[bus].registers->endpoints[index].status & 0xe00) != 0xe00)
+					break;
+			}
+			return;
 		case UDC2_COMMAND_ABORT:
 			if (udcdControllers[bus].registers->endpoints[number].count == 0 &&
 			    !(udcdControllers[bus].registers->endpoints[number].config & 0x1000))
@@ -1058,8 +1067,8 @@ int udcdStandardRequest(SceUdcdEP0DeviceRequest *request, SceKernelIntrStatus *s
 		recipient = control->bmRequestType & 0x1f;
 		if (recipient == 0) {
 			if (control->wValue == 2) {
-				/* TEST_MODE */
-				if ((control->wIndex >> 8) - 1 < 4)
+				/* TEST_MODE: test selectors 1 to 4 */
+				if ((control->wIndex >> 8) >= 1 && (control->wIndex >> 8) <= 4)
 					return 0;
 			} else if (control->wValue == 1 &&
 				   (state->fullSpeedConfiguration->configDescriptors->bmAttributes & 0x20) &&
