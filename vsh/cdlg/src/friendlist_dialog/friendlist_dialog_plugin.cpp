@@ -47,10 +47,6 @@ const char paf::s_empty_name[] = "";
 namespace fl_dlg {
 
 SceFriendFoFProfileManager *g_profileMgr = NULL;
-SceFriendPresenceMgr *g_presenceMgr = NULL;
-SceFriendTrophyManager *g_trophyMgr = NULL;
-SceFriendStorage *g_storage = NULL;
-FriendListViewController *g_viewCtrl = NULL;
 
 } /* namespace fl_dlg */
 
@@ -511,6 +507,7 @@ static void friendListPluginExit(Plugin *plugin)
 {
 	(void)plugin;
 	s_errorDialogId = -1;
+	fl_dlg::AppPluginOnExit();
 	fl_dlg::TermFriendsSystem();
 	if (Framework::Instance()->GetMode() == 5)
 		fl_dlg::FriendsImageCacheManager::Terminate();

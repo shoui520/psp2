@@ -212,4 +212,25 @@ int sceNpImpsUtilityUnregisterObserver(void)
 	}
 	return ret;
 }
+
+int sceNpImpsUtilityGetFriendPrivacyLevel(const SceNpId *npId, int *inOutPrivacyLevel)
+{
+	if (!g_npImpsUtilityState.initialized)
+		return NP_IMPS_UTIL_ERR_NOT_INIT;
+	if (npId == NULL || inOutPrivacyLevel == NULL)
+		return NP_IMPS_UTIL_ERR_INVALID_ARG;
+
+	int flag = *inOutPrivacyLevel;
+	IPMI::Client *client = g_npImpsUtilityState.wrapperClient->getClient();
+	return npImpsUtilityIpcGetFriendPrivacyLevel(client, npId, flag, inOutPrivacyLevel);
+}
+
+int sceNpImpsUtilityClearOnlinePlayHistory(void)
+{
+	if (!g_npImpsUtilityState.initialized)
+		return NP_IMPS_UTIL_ERR_NOT_INIT;
+
+	IPMI::Client *client = g_npImpsUtilityState.wrapperClient->getClient();
+	return npImpsUtilityIpcClearOnlinePlayHistory(client);
+}
 #endif

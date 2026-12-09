@@ -142,6 +142,19 @@ DBCellSource::DBCellSource(paf::common::SharedPtr<DBVisualizerFactory> visualize
 	SetQuery(sql, dbPath, openFlags);
 }
 
+#ifdef FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
+DBCellSource::DBCellSource(paf::common::SharedPtr<DBVisualizerFactory> visualizerFactory,
+			   paf::intrusive_ptr<DBIteratorFactory> iteratorFactory)
+	: m_visualizerFactory(),
+	  m_iterator(),
+	  m_jobSlots(),
+	  m_iteratorFactory()
+{
+	Init(visualizerFactory);
+	SetIteratorFactory(iteratorFactory);
+}
+#endif
+
 DBCellSource::~DBCellSource()
 {
 	m_jobSlots.CancelAll();

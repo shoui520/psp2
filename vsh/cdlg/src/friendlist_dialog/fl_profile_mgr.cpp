@@ -70,7 +70,7 @@ static SceInt32 ContactsListOnEvent(SceInt32 event)
 static SceInt32 ContactsListClose(void)
 {
 	if (ContactsListController::GetInstance() != NULL)
-		return ContactsListController::GetInstance()->Close(0);
+		return ContactsListController::GetInstance()->Close();
 	return 0;
 }
 
@@ -114,10 +114,10 @@ static SceInt32 ContactsListOpenFromTransition(const ProfileTransitionParam *tra
 }
 
 /* 0x81002830 */
-static void ContactsListUpdateState(SceInt32 state, void *data)
+static void ContactsListUpdateState(SceInt32 state, const SceNpId *npId, bool hideTop)
 {
 	if (ContactsListController::GetInstance() != NULL)
-		ContactsListController::GetInstance()->UpdateState(state, data);
+		ContactsListController::GetInstance()->UpdateState(state, npId, hideTop);
 }
 
 /* 0x81002850 */
@@ -322,7 +322,7 @@ void ContactsListPluginStart(paf::Plugin *plugin)
 		param.mode = 0;
 		param.listType = 0;
 		param.selected = NULL;
-		param.reservedA = 0;
+		param.itemCallback = NULL;
 		param.userdata = NULL;
 		(void)empty;
 		ContactsListController::GetInstance()->Open(&param);
@@ -508,19 +508,6 @@ void FriendListDataEntry::SetNpId(const SceNpId *id)
 }
 
 /* --- SceFriendListData (0x81002fe8..0x8100375e) --- */
-
-SceFriendListData::SceFriendListData()
-	: m_param(NULL),
-	  m_result(NULL),
-	  m_stateFlags(0),
-	  m_resultCode(2),
-	  m_mutex("SceFriendListDataMutex", 0)
-{
-}
-
-SceFriendListData::~SceFriendListData()
-{
-}
 
 /* 0x81002fe8 */
 SceFriendListData *SceFriendListData::GetInstance()
@@ -1016,8 +1003,10 @@ SceInt32 ProfilePluginLauncher::RemoveFriend()
 }
 
 /* 0x8100426e */
-SceInt32 ProfilePluginLauncher::ShowWithTransition(SceInt32 targetWidget, SceInt32 animType,
-						   SceInt32 animDir, SceInt32 animFlags,
+SceInt32 ProfilePluginLauncher::ShowWithTransition(SceInt32 transitionType,
+						   paf::ui::Widget *prevWidget,
+						   paf::ui::Widget *nextWidget,
+						   paf::ui::Widget *extraWidget,
 						   const SceNpId *npId, SceInt32 listKind)
 {
 	if (npId == NULL || ContactsPageStack::GetInstance() == NULL)
@@ -1025,7 +1014,7 @@ SceInt32 ProfilePluginLauncher::ShowWithTransition(SceInt32 targetWidget, SceInt
 	sce_paf_memcpy(&m_pendingNpId, npId, sizeof(SceNpId));
 	m_listKind = listKind;
 	ContactsPageStack::GetInstance()->RunTransition(
-		targetWidget, animType, animDir, animFlags, OnTransitionDone, this);
+		transitionType, prevWidget, nextWidget, extraWidget, OnTransitionDone, this);
 	return SCE_OK;
 }
 
@@ -1067,7 +1056,7 @@ void ProfilePluginLauncher::OnTransitionDone(int32_t type, paf::ui::Handler *sel
 		return;
 
 	if (ContactsPageStack::GetInstance() != NULL)
-		ContactsPageStack::GetInstance()->SetDirtyFlag(1);
+		ContactsPageStack::GetInstance()->SetDirtyFlag(true);
 
 	ContactsPageManager *pageMgr = ContactsPageManager::GetInstance();
 	if (pageMgr != NULL) {
@@ -1081,7 +1070,7 @@ void ProfilePluginLauncher::OnTransitionDone(int32_t type, paf::ui::Handler *sel
 	}
 
 	if (ContactsListController::GetInstance() != NULL)
-		ContactsListController::GetInstance()->OnTransitionCleanup(NULL);
+		ContactsListController::GetInstance()->PopCurrentParam();
 }
 
 /* 0x810044b0 */
@@ -1095,7 +1084,7 @@ void ProfilePluginLauncher::OnSelectTimer(int32_t type, paf::ui::Handler *self,
 	if (launcher == NULL)
 		return;
 	if (sce_paf_strlen(launcher->m_pendingNpId.handle.data) != 0)
-		ContactsListController::GetInstance()->OnItemTimerSelect(
+		ContactsListController::GetInstance()->InvokeCallbackAndPop(
 			0, 0, &launcher->m_pendingNpId);
 }
 
@@ -1154,11 +1143,6 @@ void ContactsPageManager::Create(paf::Plugin *plugin)
 	s_instance = inst;
 }
 
-/* 0x810045e8 */
-ContactsPageManager::~ContactsPageManager()
-{
-}
-
 /* 0x810045ea */
 void ContactsPageManager::Destroy()
 {
@@ -1169,7 +1153,49 @@ void ContactsPageManager::Destroy()
 	}
 }
 
-/* --- FriendPluginRouter stubs (0x8102a79a..0x8102a7c0) --- */
+/* --- App bridge & plugin transition router helpers (0x8102a776..0x8102a7c0) --- */
+
+/* 0x8102a776 */
+SceInt32 AppHasBackTarget()
+{
+	return 0;
+}
+
+/* 0x8102a77a */
+void AppSetBackButtonCallback(SceInt32 eventId, paf::ui::HandlerCB cb, void *userdata)
+{
+	(void)eventId;
+	(void)cb;
+	(void)userdata;
+}
+
+/* 0x8102a77c */
+void AppNotifyTransitionSound(SceInt32 eventId, SceInt32 soundType, SceInt32 flags)
+{
+	(void)eventId;
+	(void)soundType;
+	(void)flags;
+}
+
+/* 0x8102a77e */
+paf::ui::Widget *AppGetBackButtonWidget()
+{
+	return NULL;
+}
+
+/* 0x8102a782 */
+SceInt32 AppGetLastSubscribedTick(paf::rtc::Tick *outTick)
+{
+	(void)outTick;
+	return 0;
+}
+
+/* 0x8102a786 */
+SceInt32 AppSetLastSubscribedTick(const paf::rtc::Tick &tick)
+{
+	(void)tick;
+	return 0;
+}
 
 /* 0x8102a79a */
 SceInt32 FriendPluginRouterCanLaunch()
@@ -1185,6 +1211,14 @@ SceInt32 FriendPluginRouterDispatch(const ProfileTransitionParam *param, SceInt3
 	return 0;
 }
 
+/* 0x8102a7a2 */
+SceInt32 FriendPluginRouterReturn(SceInt32 resultCode, SceInt32 flags)
+{
+	(void)resultCode;
+	(void)flags;
+	return 0;
+}
+
 /* 0x8102a7a6 */
 SceInt32 FriendPluginRouterPushReturn(const ProfileTransitionParam *param, SceInt32 flags)
 {
@@ -1193,16 +1227,15 @@ SceInt32 FriendPluginRouterPushReturn(const ProfileTransitionParam *param, SceIn
 	return 0;
 }
 
-/* 0x8102a7b0 */
-SceInt32 FriendPluginRouterInit()
+/* 0x8102a7aa */
+SceInt32 FriendPluginRouterFinish()
 {
-	return SCE_OK;
+	return 0;
 }
 
-/* 0x8102a7b8 */
-SceInt32 FriendPluginRouterTerm()
+/* 0x8102a7ae */
+void AppPluginOnExit()
 {
-	return SCE_OK;
 }
 
 } /* namespace fl_dlg */

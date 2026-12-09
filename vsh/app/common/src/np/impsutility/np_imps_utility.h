@@ -87,6 +87,8 @@ int sceNpImpsUtilityAddPlayerToBlockListAsync(int reqId, const SceNpId *npId,
 #ifdef NP_IMPS_UTILITY_OBSERVER_API
 int sceNpImpsUtilityRegisterObserver(const NpImpsUtilityIpcCallbacks *callbacks);
 int sceNpImpsUtilityUnregisterObserver(void);
+int sceNpImpsUtilityGetFriendPrivacyLevel(const SceNpId *npId, int *inOutPrivacyLevel);
+int sceNpImpsUtilityClearOnlinePlayHistory(void);
 #endif
 
 /* Internal callbacks (callbacks.cpp) */
@@ -118,6 +120,9 @@ int npImpsUtilityIpcGetAddBlockResult(IPMI::Client *client, int asyncReqId, int 
 int npImpsUtilityIpcGetRemoveBlockResult(IPMI::Client *client, int asyncReqId, int *outReqId,
 					 SceNpId *outNpId, int *outResult);
 #ifdef NP_IMPS_UTILITY_OBSERVER_API
+int npImpsUtilityIpcGetFriendPrivacyLevel(IPMI::Client *client, const SceNpId *npId,
+					  int flag, int *outPrivacyLevel);
+int npImpsUtilityIpcClearOnlinePlayHistory(IPMI::Client *client);
 int npImpsUtilityIpcRegisterObserver(IPMI::Client *client, const unsigned char *flags);
 int npImpsUtilityIpcUnregisterObserver(IPMI::Client *client);
 #endif

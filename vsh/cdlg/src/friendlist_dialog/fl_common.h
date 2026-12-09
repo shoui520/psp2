@@ -25,6 +25,11 @@
 #include <std/vector>
 #include <std/list>
 #include <std/map>
+#include <std/set>
+
+PAF_VECTOR_INLINE_DTOR(SceNpId)
+PAF_VECTOR_INLINE_DTOR(int)
+PAF_VECTOR_INLINE_DTOR(unsigned int)
 #include <common/shared_ptr.h>
 #include <common/job_slots.h>
 #include <thread/thread.h>
@@ -47,6 +52,23 @@
 #include <dbutil/rowid_result.h>
 #include <dbutil/record.h>
 #include <dbutil/row_cache.h>
+namespace paf {
+template<>
+inline __attribute__((always_inline))
+vector<dbutil::RefPtr<dbutil::ColumnValue>,
+       dbutil::Allocator<dbutil::RefPtr<dbutil::ColumnValue> > >::~vector()
+{
+	typedef dbutil::RefPtr<dbutil::ColumnValue> _Elem;
+	PAF_VECTOR_DESTROY_ALL
+}
+template<>
+inline __attribute__((always_inline))
+vector<SceInt64, dbutil::Allocator<SceInt64> >::~vector()
+{
+	typedef SceInt64 _Elem;
+	PAF_VECTOR_DESTROY_ALL
+}
+}
 #include <filelist/db_filelist.h>
 #include <popup_list_view.h>
 #include "friendlist_dialog_plugin.h"
@@ -73,6 +95,8 @@ int SceNpManager_A775A452(void);
 int SceNpManager_8D7981D4(void);
 int SceNpManager_82DA7CFD(int ctxId, SceNpId *npId);
 int SceNpManager_80036A44(int ctxId);
+int SceNpManager_BF8921C8(int *isPlus);
+SceUInt64 ScePafCommon_AC2F3710(void);
 }
 
 void shellRegMgrLogError(int errorCode, int showErrorDialog);
@@ -230,6 +254,8 @@ typedef char FriendProfileDbRecordSize[sizeof(FriendProfileDbRecord) == 72 ? 1 :
 /* --- contacts_list_plugin interface (0x81000a96 / 0x8100244e..0x81002876) --- */
 typedef void (*ContactsListResultCb)(SceInt32 result, SceInt32 status,
 				     const SelectionResult *selResult, void *userdata);
+typedef void (*ContactsListSelectedExtCb)(SceInt32 result, SceInt32 status,
+					  const SceNpId *npId, void *userdata);
 
 struct ContactsListParam {
 	ContactsListParam()
@@ -238,7 +264,7 @@ struct ContactsListParam {
 		sce_paf_memset(&npId, 0, sizeof(npId));
 		listType = 0;
 		selected = NULL;
-		reservedA = 0;
+		itemCallback = NULL;
 		userdata = NULL;
 		bgPlane = NULL;
 		selectionResult = NULL;
@@ -251,7 +277,7 @@ struct ContactsListParam {
 	SceNpId npId;
 	SceInt32 listType;
 	void (*selected)(SceInt32 result, SceInt32 status, const SceNpId *npId);
-	SceInt32 reservedA;
+	void *itemCallback;
 	void *userdata;
 	paf::ui::Widget *bgPlane;
 	SelectionResult *selectionResult;
@@ -263,7 +289,7 @@ struct ContactsListInterface {
 	SceInt32 (*onEvent)(SceInt32 event);
 	SceInt32 (*close)(void);
 	SceInt32 (*openFromTransition)(const ProfileTransitionParam *param);
-	void (*updateState)(SceInt32 state, void *data);
+	void (*updateState)(SceInt32 state, const SceNpId *npId, bool hideTop);
 	SceInt32 (*notifyAction)(const char *action);
 };
 
@@ -303,6 +329,9 @@ public:
 };
 typedef char FriendsImageCacheManagerSize[sizeof(FriendsImageCacheManager) == 20 ? 1 : -1];
 
+extern SceInt32 g_friendsImageCacheInitialized;
+paf::common::SharedPtr<paf::File> OpenCachedHttpFile(const char *url, SceInt32 *outError);
+
 /* --- SceFriendFoFProfileManager, SceFriendListData, FriendListJobQueue,
  *     ProfilePluginLauncher & ContactsPageManager (fl_profile_mgr.cpp) --- */
 struct FriendListDataEntry {
@@ -337,10 +366,29 @@ public:
 };
 typedef char SceFriendFoFProfileManagerSize[sizeof(SceFriendFoFProfileManager) == 28 ? 1 : -1];
 
+class ContactsListPageBase;
+
+} /* namespace fl_dlg */
+
+PAF_VECTOR_INLINE_DTOR(fl_dlg::FriendListDataEntry *)
+PAF_VECTOR_INLINE_DTOR(fl_dlg::ContactsListParam)
+PAF_VECTOR_INLINE_DTOR(fl_dlg::ContactsListPageBase *)
+PAF_VECTOR_INLINE_DTOR(dbutil::Value)
+PAF_VECTOR_INLINE_DTOR(paf::ui::filelist::IDPair)
+
+namespace fl_dlg {
+
 class SceFriendListData {
 public:
-	SceFriendListData();
-	~SceFriendListData();
+	SceFriendListData()
+		: m_param(NULL),
+		  m_result(NULL),
+		  m_stateFlags(0),
+		  m_resultCode(2),
+		  m_mutex("SceFriendListDataMutex", 0)
+	{
+	}
+	~SceFriendListData() {}
 
 	static SceInt32 Create();
 	static void Destroy();
@@ -401,8 +449,9 @@ public:
 	SceInt32 ShowMe(const SceNpId *npId);
 	SceInt32 OpenMessage(const SceNpId *npId);
 	SceInt32 RemoveFriend();
-	SceInt32 ShowWithTransition(SceInt32 targetWidget, SceInt32 animType, SceInt32 animDir,
-				    SceInt32 animFlags, const SceNpId *npId, SceInt32 listKind);
+	SceInt32 ShowWithTransition(SceInt32 transitionType, paf::ui::Widget *prevWidget,
+				    paf::ui::Widget *nextWidget, paf::ui::Widget *extraWidget,
+				    const SceNpId *npId, SceInt32 listKind);
 	SceInt32 ScheduleSelectTimer(paf::ui::Handler *handler, SceInt16 timerId,
 				     const SceNpId *npId, float delay);
 
@@ -423,7 +472,7 @@ typedef char ProfilePluginLauncherSize[sizeof(ProfilePluginLauncher) == 48 ? 1 :
 
 class ContactsPageManager {
 public:
-	~ContactsPageManager();
+	~ContactsPageManager() {}
 
 	static void Create(paf::Plugin *plugin);
 	static void Destroy();
@@ -442,52 +491,196 @@ public:
 };
 typedef char ContactsPageManagerSize[sizeof(ContactsPageManager) == 8 ? 1 : -1];
 
-/* Plugin transition router helpers (0x8102a79a..0x8102a7c0) */
+/* Plugin transition & app bridge helpers (0x8102a776..0x8102a810) */
+SceInt32 AppHasBackTarget();
+void AppSetBackButtonCallback(SceInt32 eventId, paf::ui::HandlerCB cb, void *userdata);
+void AppNotifyTransitionSound(SceInt32 eventId, SceInt32 soundType, SceInt32 flags);
+paf::ui::Widget *AppGetBackButtonWidget();
+SceInt32 AppGetLastSubscribedTick(paf::rtc::Tick *outTick);
+SceInt32 AppSetLastSubscribedTick(const paf::rtc::Tick &tick);
 SceInt32 FriendPluginRouterCanLaunch();
 SceInt32 FriendPluginRouterDispatch(const ProfileTransitionParam *param, SceInt32 flags);
+SceInt32 FriendPluginRouterReturn(SceInt32 resultCode, SceInt32 flags);
 SceInt32 FriendPluginRouterPushReturn(const ProfileTransitionParam *param, SceInt32 flags);
+SceInt32 FriendPluginRouterFinish();
+void AppPluginOnExit();
 SceInt32 FriendPluginRouterInit();
 SceInt32 FriendPluginRouterTerm();
+void AppPresenceAttach();
+void AppPresenceDetach();
+SceInt32 RegisterImpsPresenceObserver();
 
-/* ContactsListController & PageStack bridges (fl_list_pages.cpp) */
+/* Wave 3 presence/activity/trophy widget observer bridges (0x8102a048..0x8102a898) */
+struct GamePresenceDetailData {
+	SceUInt32 reserved;
+	char titleId[12];
+	char contentId[60];
+	char commId[12];
+	SceUInt32 commReserved;
+	char title[132];
+	SceInt32 inGamePresenceType;
+	char statusComment[192];
+	SceUInt8 inGameData[128];
+	SceUInt32 inGameDataSize;
+};
+typedef char GamePresenceDetailDataSize[sizeof(GamePresenceDetailData) == 552 ? 1 : -1];
+
+typedef GamePresenceDetailData MeActivityInfo;
+
+struct PartyPresenceData {
+	SceUInt32 reserved;
+	SceInt32 roomType;
+	char roomName[128];
+	char roomStatus[324];
+};
+typedef char PartyPresenceDataSize[sizeof(PartyPresenceData) == 460 ? 1 : -1];
+
+struct MeTrophySummary {
+	SceNpId npId;
+	SceUInt32 padding;
+	SceUInt64 point;
+	SceUInt64 levelBase;
+	SceUInt64 levelNext;
+	SceUInt32 level;
+	SceUInt32 levelProgress;
+	SceUInt32 platinum;
+	SceUInt32 gold;
+	SceUInt32 silver;
+	SceUInt32 bronze;
+};
+typedef char MeTrophySummarySize[sizeof(MeTrophySummary) == 88 ? 1 : -1];
+
+typedef void (*MePresenceObserverCb)(SceInt32 status, void *userdata);
+typedef void (*MeActivityObserverCb)(const MeActivityInfo *activity, void *userdata);
+typedef void (*MeTrophyObserverCb)(const MeTrophySummary *summary, const paf::rtc::Tick *tick,
+				   void *userdata);
+typedef paf::ui::HandlerCB FriendTrophyNeedUpdateCb;
+
+SceInt32 RegisterMePresenceObserver(SceInt32 *outStatus, MePresenceObserverCb cb, void *userdata);
+SceInt32 UnregisterMePresenceObserver(SceInt32 handle);
+SceInt32 RegisterMeActivityObserver(MeActivityInfo *outActivity, MeActivityObserverCb cb, void *userdata);
+SceInt32 UnregisterMeActivityObserver(SceInt32 handle);
+SceInt32 IsTrophyObserverEnabled();
+void RequestFriendTrophyByNpId(const SceNpId *npId);
+void RegisterFriendTrophyWidgetObserver(paf::ui::Widget *widget, const paf::rtc::Tick *updateTick,
+					FriendTrophyNeedUpdateCb cb, void *userdata);
+void UnregisterFriendTrophyWidgetObserver(paf::ui::Widget *widget);
+void GetMeTrophySummary(MeTrophySummary *outSummary, paf::rtc::Tick *outTick);
+void RegisterMeTrophyWidgetObserver(paf::ui::Widget *widget, const SceNpId *npId,
+				    const paf::rtc::Tick *tick, MeTrophyObserverCb cb,
+				    void *userdata);
+void UnregisterMeTrophyWidgetObserver(paf::ui::Widget *widget);
+
+/* IMPS storage observer callbacks (fl_storage.cpp, 0x8102df50..0x8102df78) */
+void StorageOnFriendListEvent(int count, const void *entries, void *arg);
+void StorageOnFriendOnlineStatus(const void *message, int status, void *arg);
+void StorageOnFriendPartyPresence(const void *message, const void *presence, void *arg);
+void StorageOnPlatformFriendGamePresence(const void *message, int platform,
+					 const void *detail, void *arg);
+
+struct FriendPresenceEntry {
+	SceNpId npId;
+	SceInt32 presence;
+};
+typedef char FriendPresenceEntrySize[sizeof(FriendPresenceEntry) == 40 ? 1 : -1];
+
+} /* namespace fl_dlg */
+
+PAF_VECTOR_INLINE_DTOR(fl_dlg::FriendPresenceEntry)
+
+namespace fl_dlg {
+
+/* ContactsListController (104B, 0x810046de..0x81006570) */
 class ContactsListController {
 public:
+	ContactsListController(paf::Plugin *plugin);
+	~ContactsListController();
+
 	static void Create(paf::Plugin *plugin);
 	static void Destroy();
 	static ContactsListController *GetInstance() { return s_instance; }
 	static void OnResumeEvent();
+	static void OnCheckNewSubscribedRemoved(uint32_t slotIndex,
+						paf::common::SharedPtr<paf::job::JobItem> job,
+						void *userdata);
 
 	SceInt32 Open(ContactsListParam *param);
-	SceInt32 Close(SceInt32 reason);
+	SceInt32 Close();
 	SceInt32 NotifyAction(const char *action);
+	SceInt32 OnReturnToFriendList(ContactsListParam *param);
+	SceInt32 OnReturnFromProfile(ContactsListParam *param);
+	void UpdateState(SceInt32 state, const SceNpId *npId, bool hideTop);
+	void GetState(SceInt32 *outState, SceNpId *outNpId, bool *outHideTop);
+	void InvokeCallbackAndPop(SceInt32 reason, SceInt32 status, const SceNpId *npId);
 	void GetCurrentParam(ContactsListParam *outParam);
-	void UpdateState(SceInt32 state, void *data);
-	void OnItemTimerSelect(SceInt32 listIndex, SceInt32 flags, const SceNpId *npId);
-	void OnTransitionCleanup(void *arg);
+	void PopCurrentParam();
 	void SetTransitionFlag(SceInt32 flag) { m_transitionFlag = flag; }
 	void SetInfoDialogId(SceInt32 dialogId) { m_infoDialogId = dialogId; }
+	bool HasNewSubscribed() const { return m_hasNewSubscribed; }
+	void SetSubscribedCount(SceInt32 count) { m_subscribedCount = count; }
+	SceInt32 GetSubscribedCount() const { return m_subscribedCount; }
+
+	SceInt32 HandleBackHistoryMe();
+	SceInt32 HandleBackHistoryPlayer();
+	SceInt32 HandleBackHistoryPlayerSub();
+	SceInt32 HandleBackFoFMe();
 
 	static ContactsListController *s_instance;
+	static bool s_listActive;
 
 	paf::Plugin *m_plugin;
-	SceInt32 m_reserved[15];
+	SceInt32 m_state;
+	SceNpId m_stateNpId;
+	bool m_hideTopOnOpen;
+	paf::vector<ContactsListParam> m_paramStack;
 	SceInt32 m_transitionFlag;
 	SceInt32 m_infoDialogId;
+	bool m_hasNewSubscribed;
+	paf::common::JobSlots m_jobSlots;
+	SceInt32 m_subscribedCount;
 };
+typedef char ContactsListControllerSize[sizeof(ContactsListController) == 104 ? 1 : -1];
 
+/* ContactsPageStack (36B, 0x8100b436..0x8100bcec) */
 class ContactsPageStack {
 public:
+	explicit ContactsPageStack(paf::Plugin *plugin);
+	~ContactsPageStack();
+
+	static void Create(paf::Plugin *plugin);
+	static void Destroy();
 	static ContactsPageStack *GetInstance() { return s_instance; }
 
-	void SetDirtyFlag(SceInt32 flag);
+	void PushPage(paf::ui::Widget *root, SceInt32 listKind);
+	void PopPage(bool recordTick);
+	void PopAllPages();
+	ContactsListPageBase *GetTopPage();
+	ContactsListPageBase *GetPageAt(SceUInt32 index);
+	void SetDirtyFlag(bool dirty) { m_dirty = dirty; }
+	bool IsDirty() const { return m_dirty; }
 	const char *GetTopPageName();
 	paf::ui::Widget *GetTopPageWidget();
-	paf::ui::Widget *GetSubPageContainer(SceInt32 index);
-	void RunTransition(SceInt32 targetWidget, SceInt32 animType, SceInt32 animDir,
-			   SceInt32 animFlags, paf::ui::HandlerCB cb, void *userdata);
+	paf::ui::Widget *GetSubPageContainer(SceUInt32 index);
+	void GetConnectionHolder(paf::intrusive_ptr<filelist::DBConnectionHolder> &outHolder);
+	void RunTransition(SceInt32 transitionType, paf::ui::Widget *prevWidget,
+			   paf::ui::Widget *nextWidget, paf::ui::Widget *extraWidget,
+			   paf::ui::HandlerCB cb, void *userdata);
+	void PushFurlWidget();
+	void PopFurlWidget();
+	void ShowBusyOverlay();
+	void HideBusyOverlay();
 
 	static ContactsPageStack *s_instance;
+
+	paf::Plugin *m_plugin;
+	paf::vector<ContactsListPageBase *> m_pages;
+	bool m_dirty;
+	void *m_furlStack;
+	paf::intrusive_ptr<filelist::DBConnectionHolder> m_connHolder;
+	bool m_presenceJobStarted;
+	bool m_presenceJobDone;
 };
+typedef char ContactsPageStackSize[sizeof(ContactsPageStack) == 36 ? 1 : -1];
 
 /* Init event handlers registered on contacts_list_plugin (0x81006570..0x8100aaba) */
 void OnInitPage_1698F452(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
@@ -507,7 +700,7 @@ typedef void (*ClockJumpCallback)(SceInt32 event, void *userdata);
 
 SceInt32 OpenFriendsStorageDb(const char *dbPath);
 SceInt32 CloseFriendsStorageDb();
-SceInt32 GetFriendsStorageDbConnId(SceInt32 *outConnId);
+SceInt32 GetFriendsStorageDbConn(dbutil::Connection **outConn);
 SceInt32 InitFriendsSystem();
 SceInt32 TermFriendsSystem();
 void ReplaceNewlinesWithSpaces(paf::wstring &text);
@@ -530,54 +723,6 @@ void ContactsListPluginStart(paf::Plugin *plugin);
 void ContactsListPluginStop(paf::Plugin *plugin);
 void ContactsListPluginExit(paf::Plugin *plugin);
 
-class SceFriendPresenceMgr {
-public:
-	SceFriendPresenceMgr();
-	~SceFriendPresenceMgr();
-
-	SceInt32 Initialize();
-	void Terminate();
-	SceInt32 EnqueueOnlineStatus(const SceNpId &npId, SceInt32 status);
-	SceInt32 EnqueueGamePresenceDetail(const SceNpId &npId, const char *title,
-					   const char *titleId, const char *statusText);
-	SceInt32 EnqueuePartyPresence(const SceNpId &npId, const char *roomName,
-				      SceInt32 roomStatus, SceInt32 roomType);
-	void FlushQueues();
-	const char *GetManagerName() const { return m_mgrName.c_str(); }
-
-private:
-	paf::thread::Mutex m_onlineLock;
-	paf::thread::Mutex m_gameLock;
-	paf::thread::Mutex m_partyLock;
-	paf::job::JobQueue *m_onlineQueue;
-	paf::job::JobQueue *m_gameQueue;
-	paf::job::JobQueue *m_partyQueue;
-	paf::string m_mgrName;
-	SceUInt64 m_lastUpdateTime;
-	bool m_inited;
-};
-
-class SceFriendTrophyManager {
-public:
-	SceFriendTrophyManager();
-	~SceFriendTrophyManager();
-
-	SceInt32 Initialize();
-	void Terminate();
-	SceInt32 RequestMeTrophyInfo();
-	SceInt32 RequestFriendTrophyInfo(const SceNpId &npId);
-	SceInt32 NotifyResume();
-
-private:
-	paf::thread::Mutex m_mgrLock;
-	paf::thread::Mutex m_resumeLock;
-	paf::job::JobQueue *m_trophyQueue;
-	FriendRecord m_meInfo;
-	SceInt32 m_netCtxId;
-	bool m_npEnvValid;
-	bool m_inited;
-};
-
 /* Embedded SceNpTrophy + SceNpTrophyNet client (fl_trophy_client.cpp) */
 SceInt32 TrophyClientInit(const void *opt);
 SceInt32 TrophyClientTerm();
@@ -588,8 +733,9 @@ SceInt32 TrophyNetDestroyContext(SceInt32 ctxId);
 SceInt32 TrophyNetCreateHandle(SceInt32 *outHandleId);
 SceInt32 TrophyNetDestroyHandle(SceInt32 handleId);
 SceInt32 TrophyNetAbortHandle(SceInt32 handleId);
-SceInt32 TrophyNetGetMultiUserInfo(SceInt32 ctxId, SceInt32 handleId, const SceNpId *npId,
-				   SceInt32 *outLevel, SceInt32 *outProgress);
+SceInt32 TrophyNetGetMultiUserInfo(SceInt32 handleId, SceInt32 ctxId, const SceNpId *npIds,
+				   SceUInt32 reqCount, MeTrophySummary *outInfos,
+				   SceUInt32 *outCount);
 SceInt32 TrophyNetCheckNpEnv(bool *outValid);
 
 paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *nowTick,
@@ -602,95 +748,170 @@ inline paf::wstring FormatSignedCount(SceInt64 count)
 	return paf::wstring(wbuf);
 }
 
-/* --- Friend storage DB layer & 4 job subclasses (fl_storage.cpp) --- */
-class SceFriendStorage;
-
+/* --- Friend storage DB layer & 4 job subclasses (fl_storage.cpp, 0x8102d6b8..0x810363c8) --- */
 class SceFriendStorageJobBase : public paf::job::JobItem {
 public:
-	SceFriendStorageJobBase(SceFriendStorage *storage, const char *jobName);
+	SceFriendStorageJobBase(dbutil::Connection *conn, paf::thread::RMutex *mutex,
+				const SceNpId *npId);
 	virtual ~SceFriendStorageJobBase();
 
 	virtual int32_t Run();
 	virtual void Finish(int32_t result);
-	virtual SceInt32 InsertRow(dbutil::Connection *conn) = 0;
-	virtual SceInt32 UpdateRow(dbutil::Connection *conn) = 0;
+	virtual SceInt32 InsertRow() = 0;
+	virtual SceInt32 UpdateRow() = 0;
 
 protected:
-	SceFriendStorage *m_storage;
-	bool m_isUpdate;
+	SceInt32 CheckPresenceRowExists(bool *outExists);
+
+	dbutil::Connection *m_conn;
+	paf::thread::RMutex *m_mutex;
+	SceNpId m_npId;
 };
+typedef char SceFriendStorageJobBaseSize[sizeof(SceFriendStorageJobBase) == 72 ? 1 : -1];
 
 class SceFriendStorage {
 public:
-	SceFriendStorage();
-	~SceFriendStorage();
+	inline SceFriendStorage(const paf::string &dbPath, dbutil::Connection *conn,
+				SceInt32 dbMode, void *schemaToken)
+		: m_dbPath(dbPath),
+		  m_conn(conn),
+		  m_mutex("SceFriendStorageMutex", 0),
+		  m_dbMode(dbMode),
+		  m_schemaToken(schemaToken)
+	{
+	}
+	virtual ~SceFriendStorage();
 
-	static paf::string GetDefaultFriendsDbPath();
+	static SceFriendStorage *GetInstance();
+	static SceInt32 Open(const paf::string &dbPath, dbutil::Connection **outConn,
+			     SceInt32 dbMode, SceInt32 busyTimeout);
+	static SceInt32 Close();
 
-	SceInt32 Open(const char *dbPath);
-	void Close();
-	bool IsOpened() const { return m_opened; }
+	SceInt32 StartPresenceJobs();
+	SceInt32 StopPresenceJobs();
+	SceInt32 MarkFoFProfilesFailed(const FriendProfileDbRecord *records, SceUInt32 count,
+				       SceInt32 isCache);
+	SceInt32 UpdateFoFProfiles(const FriendProfileDbRecord *records, SceUInt32 count,
+				   SceInt32 isCache);
+	SceInt32 UpdateTrophyBatch(const MeTrophySummary *infos, SceUInt32 count);
+	SceInt32 GetLatestFriendReqDate(paf::rtc::Tick *outTick);
+	SceInt32 UpdateFriendPresenceList(const paf::vector<FriendPresenceEntry> &list);
+	SceInt32 GetFriendPresenceList(paf::vector<FriendPresenceEntry> *outList);
+
 	dbutil::Connection *GetConnection() const { return m_conn; }
 	const paf::string &GetDbPath() const { return m_dbPath; }
 
-	SceInt32 UpsertPlayer(const FriendRecord &rec);
-	SceInt32 UpdatePresence(const char *onlineId, SceInt32 status,
-				const char *gameTitle, const char *gameTitleId);
-	SceInt32 UpdatePartyPresence(const char *onlineId, SceInt32 status,
-				     const char *roomName, SceInt32 roomStatus,
-				     SceInt32 roomType);
-	SceInt32 UpdateTrophy(const char *onlineId, SceInt32 level, SceInt32 progress,
-			      SceInt32 bronze, SceInt32 silver, SceInt32 gold, SceInt32 platinum);
-	SceInt32 InsertFriendReqMsg(const char *onlineId, const char *msg, const char *recvDate);
-	SceInt32 QuerySingleColumn(const char *tableName, const char *colName,
-				   const char *keyCol, SceInt64 keyId, paf::string &outVal);
-	SceInt32 DeleteByOnlineId(const char *tableName, const char *onlineId);
-	SceInt32 FindRowId(const char *tableName, const char *keyCol, const char *keyVal,
-			   SceInt64 *outRowId);
-	SceInt32 FindLatestRowIdById(const char *tableName, const char *keyCol, SceInt64 keyId,
-				     const char *orderCol, SceInt64 *outRowId);
-	SceInt32 ClearHistory();
-	SceInt32 QueryPlayers(const char *tableName, const char *whereClause,
-			      const char *orderBy, paf::vector<FriendRecord> &out);
-	SceInt32 QueryHistory(const char *whereClause, paf::vector<HistoryLogRecord> &out);
-	SceInt32 EnqueueStorageJob(paf::job::JobItem *job, bool lowPriority);
-	SceInt32 EnqueuePlayersSync(const FriendRecord &rec, bool isUpdate);
-	SceInt32 EnqueuePresenceSync(const FriendRecord &rec, bool isUpdate);
-	SceInt32 EnqueuePartySync(const FriendRecord &rec, bool isUpdate);
-	SceInt32 EnqueueDeletePresence(const char *onlineId);
-	SceInt32 UpdateFoFProfiles(const FriendProfileDbRecord *records, SceUInt32 count,
-				   SceInt32 mode);
-	SceInt32 MarkFoFProfilesFailed(const FriendProfileDbRecord *records, SceUInt32 count,
-				       SceInt32 mode);
+private:
+	static void OnDbErrorCallback(void *arg, int err);
+
+	static SceFriendStorage *s_instance;
+
+	paf::string m_dbPath;
+	dbutil::Connection *m_conn;
+	paf::thread::RMutex m_mutex;
+	SceInt32 m_dbMode;
+	void *m_schemaToken;
+};
+typedef char SceFriendStorageSize[sizeof(SceFriendStorage) == 64 ? 1 : -1];
+
+class SceFriendPresenceMgr {
+public:
+	SceFriendPresenceMgr();
+	virtual ~SceFriendPresenceMgr();
+
+	static SceFriendPresenceMgr *GetInstance();
+	void AddNpId(const SceNpId *npId);
 
 private:
-	paf::thread::Mutex m_mutex;
-	paf::job::JobQueue *m_jobQueue;
-	paf::job::JobQueue *m_jobQueueLower;
-	dbutil::Connection *m_conn;
-	paf::string m_dbPath;
-	bool m_opened;
+	paf::thread::RMutex m_mutex;
+	paf::set<paf::string> m_onlineIds;
 };
+typedef char SceFriendPresenceMgrSize[sizeof(SceFriendPresenceMgr) == 56 ? 1 : -1];
 
 /* --- Real Sony FileList iterators, cell source, visualizers & factories (fl_visualizers.cpp) --- */
 class FolderDBCellSource : public filelist::DBCellSource {
 public:
 	static const char *TypeName();
 
-	FolderDBCellSource(paf::common::SharedPtr<filelist::DBVisualizerFactory> factory,
-			   const paf::string &sql, const paf::string &dbPath, SceInt32 openFlags);
+	FolderDBCellSource(paf::ui::FileList *fileList,
+			   paf::common::SharedPtr<filelist::DBVisualizerFactory> factory,
+			   paf::intrusive_ptr<filelist::DBIteratorFactory> iteratorFactory);
 	virtual ~FolderDBCellSource();
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
+	virtual void OnCountChanged();
+
+	paf::ui::FileList *m_fileList;
 };
+typedef char FolderDBCellSourceSize[sizeof(FolderDBCellSource) == 84 ? 1 : -1];
+
+class DBCountIteratorFactory : public filelist::DBIteratorFactory {
+public:
+	static inline __attribute__((always_inline)) const char *TypeName()
+	{
+		return "db_basic_iterator_factory";
+	}
+
+	inline __attribute__((always_inline)) DBCountIteratorFactory(
+		paf::intrusive_ptr<filelist::DBConnectionHolder> connHolder,
+		const paf::string &sql,
+		const paf::common::SharedPtr<filelist::OwnedValueList> &bindValues,
+		void *heap = NULL)
+		: m_connHolder(connHolder),
+		  m_sql(sql),
+		  m_dbPath(),
+		  m_openFlags(0),
+		  m_heap(heap),
+		  m_bindValues(bindValues)
+	{
+	}
+	virtual ~DBCountIteratorFactory();
+
+	virtual bool IsInherit(const char *type) const;
+	virtual const char *GetTypeName() const;
+	virtual paf::intrusive_ptr<filelist::DBResultIterator> CreateIterator();
+
+	paf::intrusive_ptr<filelist::DBConnectionHolder> m_connHolder;
+	paf::string m_sql;
+	paf::string m_dbPath;
+	SceInt32 m_openFlags;
+	void *m_heap;
+	paf::common::SharedPtr<filelist::OwnedValueList> m_bindValues;
+};
+typedef char DBCountIteratorFactorySize[sizeof(DBCountIteratorFactory) == 52 ? 1 : -1];
+
+struct RowCacheEntry {
+	SceInt32 rowIndex;
+	paf::common::SharedPtr<dbutil::ColumnValueList> values;
+};
+
+} /* namespace fl_dlg */
+
+namespace paf {
+template<>
+inline __attribute__((noinline))
+void _Tree<_Tmap_traits<SceInt64, fl_dlg::RowCacheEntry, less<SceInt64> > >::erase(
+	const key_type &key)
+{
+	_Node *node = _Find(key);
+	if (node != head)
+		_Erase(node);
+}
+}
+
+namespace fl_dlg {
 
 class DBRowCacheIterator : public filelist::DBResultIterator {
 public:
-	static const char *TypeName();
+	static inline __attribute__((always_inline)) const char *TypeName()
+	{
+		return "db_rc_result_iterator";
+	}
 
 	DBRowCacheIterator(paf::intrusive_ptr<filelist::DBConnectionHolder> connHolder,
-			   const paf::string &sql, const paf::string &countSql, SceInt32 pageSize);
+			   const dbutil::RowCacheParam &param,
+			   const paf::string &keyColumns);
 	virtual ~DBRowCacheIterator();
 
 	virtual bool IsInherit(const char *type) const;
@@ -705,44 +926,107 @@ public:
 		SceInt32 index, const paf::string &columns, void *heap);
 	virtual bool IsChanged();
 	virtual void Refresh(filelist::DBSyncController *controller);
+	virtual void SnapshotRow(SceInt64 id);
+	virtual void ReleaseRow(SceInt64 id);
 
-private:
-	static paf::thread::RMutex s_dcnMutex;
+	static void CopyColumns(dbutil::ColumnValueList *dst,
+				const paf::common::SharedPtr<dbutil::ColumnValueList> &src,
+				const paf::vector<dbutil::ColumnName> &keyCols);
+
 	paf::intrusive_ptr<filelist::DBConnectionHolder> m_connHolder;
 	dbutil::RowCache *m_rowCache;
+	paf::vector<dbutil::ColumnName> m_keyColumns;
 	paf::thread::Mutex m_lock;
-	paf::string m_sql;
+	paf::map<SceInt64, RowCacheEntry> m_rowMap;
 };
+typedef char DBRowCacheIteratorSize[sizeof(DBRowCacheIterator) == 80 ? 1 : -1];
 
 class DBRowCacheIteratorFactory : public filelist::DBIteratorFactory {
 public:
-	static const char *TypeName();
+	static inline __attribute__((always_inline)) const char *TypeName()
+	{
+		return "db_rc_iterator_factory";
+	}
 
-	DBRowCacheIteratorFactory(paf::intrusive_ptr<filelist::DBConnectionHolder> connHolder,
-				  const paf::string &sql, const paf::string &countSql,
-				  SceInt32 pageSize);
+	inline __attribute__((always_inline)) DBRowCacheIteratorFactory(
+		paf::intrusive_ptr<filelist::DBConnectionHolder> connHolder,
+		const dbutil::RowCacheParam &param,
+		const paf::string &keyColumn)
+		: m_connHolder(connHolder),
+		  m_param(param),
+		  m_keyColumn(keyColumn),
+		  m_dbPath(),
+		  m_openFlags(0)
+	{
+	}
 	virtual ~DBRowCacheIteratorFactory();
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
 	virtual paf::intrusive_ptr<filelist::DBResultIterator> CreateIterator();
 
-private:
 	paf::intrusive_ptr<filelist::DBConnectionHolder> m_connHolder;
-	paf::string m_sql;
-	paf::string m_countSql;
-	SceInt32 m_pageSize;
+	dbutil::RowCacheParam m_param;
+	paf::string m_keyColumn;
+	paf::string m_dbPath;
+	SceInt32 m_openFlags;
 };
+typedef char DBRowCacheIteratorFactorySize[sizeof(DBRowCacheIteratorFactory) == 92 ? 1 : -1];
+
+/* HistoryPlayerListItemFactory (32B, vtable 0x81066f30, 0x8101d37c..0x8101f776) */
+class HistoryPlayerListItemFactory : public paf::ui::listview::ItemFactory {
+public:
+	inline __attribute__((always_inline)) HistoryPlayerListItemFactory()
+		: m_jobSlots(),
+		  m_iconCacheImage()
+	{
+		m_jobSlots.SetRemovedFunction(OnIconJobRemoved, this);
+	}
+	virtual ~HistoryPlayerListItemFactory();
+
+	virtual paf::ui::ListItem *Create(CreateParam &param);
+	virtual void Dispose(DisposeParam &param);
+
+	paf::ui::ListItem *CreateDescItem(paf::Plugin *plugin, paf::ui::Widget *parent);
+	paf::ui::ListItem *CreateSpacerItem(paf::Plugin *plugin, paf::ui::Widget *parent);
+	paf::ui::ListItem *CreateDateItem(paf::Plugin *plugin, paf::ui::Widget *parent);
+	paf::ui::ListItem *CreateTitleItem(paf::Plugin *plugin, paf::ui::Widget *parent);
+
+	static void OnTitleItemLayout(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				      void *userdata);
+	static void OnDateItemLayout(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				     void *userdata);
+	static void OnDescItemLayout(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				     void *userdata);
+	static void OnTitleTextLayout(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				      void *userdata);
+	static void OnDescTextLayout(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				     void *userdata);
+	static void OnIconReady(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				void *userdata);
+	static void OnIconError(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				void *userdata);
+	static void OnIconJobRemoved(uint32_t slotIndex,
+				     paf::common::SharedPtr<paf::job::JobItem> job,
+				     void *userdata);
+
+	paf::common::JobSlots m_jobSlots;
+	paf::intrusive_ptr<paf::cache::CacheImageInterface> m_iconCacheImage;
+};
+typedef char HistoryPlayerListItemFactorySize[sizeof(HistoryPlayerListItemFactory) == 32 ? 1 : -1];
 
 /* Concrete Sony visualizer factories */
 class MeVisualizerFactory : public filelist::NullVisualizerFactory {
 public:
-	explicit MeVisualizerFactory(paf::Plugin *plugin) : m_plugin(plugin) {}
+	explicit MeVisualizerFactory(paf::Plugin *plugin);
 	virtual ~MeVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent, SceInt32 index);
 	virtual paf::math::v4 GetCellSize(void);
+
+	static const char *MeVisualizerTypeName();
+	static void RefreshMeVisualizer(paf::ui::filelist::Visualizer *visualizer);
 
 private:
 	paf::Plugin *m_plugin;
@@ -750,8 +1034,7 @@ private:
 
 class SubscribedFolderVisualizerFactory : public filelist::DBVisualizerFactory {
 public:
-	explicit SubscribedFolderVisualizerFactory(paf::Plugin *plugin)
-		: m_plugin(plugin), m_notified(false) {}
+	explicit SubscribedFolderVisualizerFactory(paf::Plugin *plugin);
 	virtual ~SubscribedFolderVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
@@ -760,40 +1043,48 @@ public:
 
 private:
 	paf::Plugin *m_plugin;
-	bool m_notified;
 };
 
 class FriendDBVisualizerFactory : public filelist::DBVisualizerFactory {
 public:
-	FriendDBVisualizerFactory(paf::Plugin *plugin, SceInt32 mode)
-		: m_plugin(plugin), m_mode(mode) {}
+	explicit FriendDBVisualizerFactory(paf::Plugin *plugin);
 	virtual ~FriendDBVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent, paf::intrusive_ptr<filelist::DBRecordAccessor> accessor);
 	virtual paf::math::v4 GetVisualSize();
 
+	void SetCallback(void *callback, void *userdata);
+	void *GetCallback() const { return m_callback; }
+	void *GetCallbackUserdata() const { return m_userdata; }
+	void SetListKind(SceInt32 listKind) { m_listKind = listKind; }
+
 private:
 	paf::Plugin *m_plugin;
-	SceInt32 m_mode;
+	void *m_callback;
+	void *m_userdata;
+	SceInt32 m_listKind;
 };
 
 class HistoryMeDBVisualizerFactory : public filelist::DBVisualizerFactory {
 public:
-	explicit HistoryMeDBVisualizerFactory(paf::Plugin *plugin) : m_plugin(plugin) {}
+	explicit HistoryMeDBVisualizerFactory(paf::Plugin *plugin);
 	virtual ~HistoryMeDBVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent, paf::intrusive_ptr<filelist::DBRecordAccessor> accessor);
 	virtual paf::math::v4 GetVisualSize();
 
+	void SetListKind(SceInt32 listKind) { m_listKind = listKind; }
+
 private:
 	paf::Plugin *m_plugin;
+	SceInt32 m_listKind;
 };
 
 class HistoryFriendDBVisualizerFactory : public filelist::DBVisualizerFactory {
 public:
-	explicit HistoryFriendDBVisualizerFactory(paf::Plugin *plugin) : m_plugin(plugin) {}
+	explicit HistoryFriendDBVisualizerFactory(paf::Plugin *plugin);
 	virtual ~HistoryFriendDBVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
@@ -806,7 +1097,7 @@ private:
 
 class SubscribedDBVisualizerFactory : public filelist::DBVisualizerFactory {
 public:
-	explicit SubscribedDBVisualizerFactory(paf::Plugin *plugin) : m_plugin(plugin) {}
+	explicit SubscribedDBVisualizerFactory(paf::Plugin *plugin);
 	virtual ~SubscribedDBVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
@@ -819,7 +1110,7 @@ private:
 
 class BlockedDBVisualizerFactory : public filelist::DBVisualizerFactory {
 public:
-	explicit BlockedDBVisualizerFactory(paf::Plugin *plugin) : m_plugin(plugin) {}
+	explicit BlockedDBVisualizerFactory(paf::Plugin *plugin);
 	virtual ~BlockedDBVisualizerFactory();
 
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
@@ -830,98 +1121,68 @@ private:
 	paf::Plugin *m_plugin;
 };
 
-/* --- Contacts list pages & view controller (fl_list_pages.cpp) --- */
+/* --- Contacts list base page (68B, 0x81024b04..0x81026acc, vtable 0x81067018) --- */
 class ContactsListPageBase {
 public:
-	ContactsListPageBase(paf::Plugin *plugin, paf::Plugin *contactsPlugin,
-			     const char *pageName);
+	ContactsListPageBase(paf::Plugin *plugin, paf::ui::Widget *parent, SceInt32 listKind);
 	virtual ~ContactsListPageBase();
 
-	virtual SceInt32 SetupList() = 0;
-	virtual void OnClose();
-	virtual void SetVisible(bool visible);
-	virtual void Refresh();
-	virtual void OnActivated();
-	virtual void OnDeactivated();
+	virtual void Create(const ContactsListParam *param) = 0;
+	virtual void Destroy() {}
+	virtual void Show();
+	virtual void Hide();
+	virtual paf::ui::FileList *GetFileList() { return m_fileList; }
+	virtual void SetEmptyText(const paf::wstring &text) { m_emptyText = text; }
+	virtual void UpdateEmptyState(SceInt32 segment);
+	virtual void UpdateEmptyStateRange(SceInt32 seg1, SceInt32 seg2);
 
-protected:
-	paf::ui::Widget *FindFileListWidget();
+	void BuildSqlQuery(SceInt32 listKind, SceInt32 selectMode,
+			   paf::string *outSql, const char *extraWhere);
+	void SetNpId(const SceNpId *npId);
+	void PlayTransitionAnim(SceInt32 transitionType, paf::ui::Widget *prevWidget,
+				paf::ui::Widget *nextWidget, paf::ui::Widget *extraWidget,
+				paf::ui::HandlerCB cb, void *userdata);
+	void ShowEmptyNotice(bool hasItems);
 
 	paf::Plugin *m_plugin;
-	paf::Plugin *m_contactsPlugin;
-	paf::string m_pageName;
-	paf::intrusive_ptr<filelist::BasicSegmentSource> m_segmentSource;
-	paf::intrusive_ptr<filelist::DBCellSource> m_cellSource;
-	bool m_visible;
+	paf::ui::Widget *m_parentWidget;
+	paf::ui::FileList *m_fileList;
+	paf::wstring m_emptyText;
+	SceNpId m_npId;
+	SceInt32 m_listKind;
 };
+typedef char ContactsListPageBaseSize[sizeof(ContactsListPageBase) == 68 ? 1 : -1];
 
-class FriendListViewController {
+/* HistoryPlayerListPage (128B, 0x8100e8c0..0x8100f5f4) - shared with HistoryFriendDBVisualizer & HistoryPlayerListItemFactory */
+class HistoryPlayerListPage : public ContactsListPageBase {
 public:
-	FriendListViewController();
-	~FriendListViewController();
+	HistoryPlayerListPage(paf::Plugin *plugin, paf::ui::Widget *parent, SceInt32 listKind);
+	virtual ~HistoryPlayerListPage();
 
-	SceInt32 Initialize(paf::Plugin *plugin, paf::Plugin *contactsPlugin,
-			    const SceNpFriendListDialogParam *param);
-	inline void Terminate()
-	{
-		if (!m_inited)
-			return;
-		for (SceInt32 i = 0; i < 5; ++i) {
-			if (m_pages[i] != NULL) {
-				m_pages[i]->OnClose();
-				delete m_pages[i];
-				m_pages[i] = NULL;
-			}
-		}
-		m_selectedIds.clear();
-		m_contactsPlugin = NULL;
-		m_plugin = NULL;
-		m_inited = false;
-	}
-	void RefreshActiveTab(SceInt32 tabIndex);
-	SceInt32 OnItemSelected(const SceNpId &npId);
-	void RequestClearHistory();
-	void RequestCheckNewSubscribed();
-	paf::string BuildExclusionFilter(const paf::vector<paf::string> &excludedIds) const;
-	paf::string BuildSortOrderClause(SceInt32 tabIndex) const;
-	paf::string BuildContactsListQuery(SceInt32 tabIndex, bool countOnly,
-					   const paf::string &exclusionClause) const;
+	virtual void Create(const ContactsListParam *param);
+	virtual void UpdateEmptyState(SceInt32 segment);
 
-	SceInt32 GetSelectedCount() const { return static_cast<SceInt32>(m_selectedIds.size()); }
-	const paf::vector<SceNpId> &GetSelectedIds() const { return m_selectedIds; }
+	void SetupSubPageListView();
+	static void OnCountChanged(filelist::DBCellSource *source, SceInt32 count, void *userdata);
 
-private:
-	paf::Plugin *m_plugin;
-	paf::Plugin *m_contactsPlugin;
-	SceNpFriendListDialogParam m_param;
-	paf::vector<SceNpId> m_selectedIds;
-	ContactsListPageBase *m_pages[5];
-	SceInt32 m_activeTab;
-	bool m_inited;
+	paf::string m_iconPath;
+	paf::wstring m_longTitle;
+	paf::wstring m_shortTitle;
+	paf::wstring m_dateStr;
+	paf::wstring m_description;
 };
+typedef char HistoryPlayerListPageSize[sizeof(HistoryPlayerListPage) == 128 ? 1 : -1];
 
 /* Global subsystem accessors */
 extern SceFriendFoFProfileManager *g_profileMgr;
-extern SceFriendPresenceMgr *g_presenceMgr;
-extern SceFriendTrophyManager *g_trophyMgr;
-extern SceFriendStorage *g_storage;
-extern FriendListViewController *g_viewCtrl;
 
 static inline __attribute__((always_inline)) SceFriendFoFProfileManager *GetProfileMgr()
 {
 	return g_profileMgr;
 }
-static inline __attribute__((always_inline)) SceFriendPresenceMgr *GetPresenceMgr()
-{
-	return g_presenceMgr;
-}
-static inline __attribute__((always_inline)) SceFriendTrophyManager *GetTrophyMgr()
-{
-	return g_trophyMgr;
-}
 static inline __attribute__((always_inline)) SceFriendStorage *GetStorage()
 {
-	return g_storage;
+	return SceFriendStorage::GetInstance();
 }
 
 } /* namespace fl_dlg */

@@ -37,6 +37,9 @@ paf::intrusive_ptr<paf::graph::Surface> ScePafGraphics_476AB004(
 
 namespace fl_dlg {
 
+/* Global singleton state (0x8106800c / 0x81069114 / 0x81069118) */
+SceInt32 g_friendsImageCacheInitialized = 0;
+
 namespace {
 
 static const char kCacheManagerName[] = "friends_image_cacheman";
@@ -56,8 +59,6 @@ struct FriendsDiskCacheHeader {
 };
 typedef char FriendsDiskCacheHeaderSize[sizeof(FriendsDiskCacheHeader) == 24 ? 1 : -1];
 
-/* Global singleton state (0x8106800c / 0x81069114 / 0x81069118) */
-static SceInt32 s_friendsCacheInitialized = 0;
 static bool s_friendsCacheTerminating = false;
 
 /* 0x81001ab0: Resolve mounted friends disk cache directory */
@@ -70,8 +71,10 @@ __attribute__((noinline)) static paf::string BuildFriendsDiskCacheDir()
 	return mountPoint;
 }
 
+} /* namespace */
+
 /* 0x81001b9c: Open HTTP image from disk cache if valid header matches, else HttpFile::Open */
-__attribute__((noinline)) static paf::common::SharedPtr<paf::File> OpenCachedHttpFile(
+__attribute__((noinline)) paf::common::SharedPtr<paf::File> OpenCachedHttpFile(
 	const char *url, SceInt32 *outError)
 {
 	paf::string cachePath("");
@@ -126,6 +129,8 @@ __attribute__((noinline)) static paf::common::SharedPtr<paf::File> OpenCachedHtt
 	*outError = 0;
 	return paf::HttpFile::Open(url, outError, 0);
 }
+
+namespace {
 
 /* 0x810669d0 / 0x81066a18: Custom paf::cache::CacheImage subclass with disk cache lookup */
 class FriendsCacheImage : public paf::cache::CacheImage {
@@ -404,14 +409,14 @@ SceInt32 FriendsImageCacheManager::Initialize(
 		new FriendsImageCacheManager(instantHeap, longlifeHeap, instanceHeap, pool);
 	if (s_instance == NULL)
 		return kErrCacheParam;
-	s_friendsCacheInitialized = 1;
+	g_friendsImageCacheInitialized = 1;
 	return SCE_OK;
 }
 
 /* 0x81000f32 */
 SceInt32 FriendsImageCacheManager::Terminate()
 {
-	if (s_friendsCacheInitialized == 0)
+	if (g_friendsImageCacheInitialized == 0)
 		return kErrCacheNotFound;
 	s_friendsCacheTerminating = true;
 	if (s_instance != NULL) {
@@ -422,14 +427,14 @@ SceInt32 FriendsImageCacheManager::Terminate()
 		}
 		delete s_instance;
 		s_instance = NULL;
-		s_friendsCacheInitialized = 0;
+		g_friendsImageCacheInitialized = 0;
 	}
 	return SCE_OK;
 }
 
 paf::cache::CacheManager *FriendsImageCacheManager::GetCacheManager()
 {
-	if (s_friendsCacheInitialized == 0 || s_instance == NULL)
+	if (g_friendsImageCacheInitialized == 0 || s_instance == NULL)
 		return NULL;
 	return s_instance->m_cacheManager;
 }
@@ -440,7 +445,7 @@ SceInt32 FriendsImageCacheManager::CreateCache(
 	paf::intrusive_ptr<paf::cache::CacheImageInterface> &ptr,
 	const paf::cache::CacheImage::Option *option)
 {
-	if (s_friendsCacheInitialized == 0)
+	if (g_friendsImageCacheInitialized == 0)
 		return kErrCacheParam;
 	paf::cache::CacheManager *mgr = GetCacheManager();
 	paf::string key(path.c_str());
@@ -450,7 +455,7 @@ SceInt32 FriendsImageCacheManager::CreateCache(
 /* 0x81001056 */
 SceInt32 FriendsImageCacheManager::CancelCache(const paf::string &path)
 {
-	if (s_friendsCacheInitialized == 0)
+	if (g_friendsImageCacheInitialized == 0)
 		return kErrCacheParam;
 	paf::cache::CacheManager *mgr = GetCacheManager();
 	paf::string key(path.c_str());
@@ -473,7 +478,7 @@ void FriendsImageCacheManager::OnJobFinish(int32_t result, const paf::string &pa
 			if (s_instance->m_cacheManager->GetJobCount() == 0) {
 				delete s_instance;
 				s_instance = NULL;
-				s_friendsCacheInitialized = 0;
+				g_friendsImageCacheInitialized = 0;
 			}
 		}
 	}

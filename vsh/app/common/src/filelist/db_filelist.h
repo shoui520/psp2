@@ -352,6 +352,10 @@ public:
 		     const paf::string &sql,
 		     const paf::string &dbPath,
 		     SceInt32 openFlags);
+#ifdef FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
+	DBCellSource(paf::common::SharedPtr<DBVisualizerFactory> visualizerFactory,
+		     paf::intrusive_ptr<DBIteratorFactory> iteratorFactory);
+#endif
 	virtual ~DBCellSource();
 
 	virtual bool IsInherit(const char *type) const;

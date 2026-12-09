@@ -3,6 +3,7 @@ enable_language(CXX)
 # with SNC 3.57 in C++: legacy friend list common dialog plugin.
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
+	vsh/app/common/src/sqlite/exports.yml
 	vsh/app/common/src/dbutil/exports.yml
 	sys/internal/usermode/src/common_gui_dialog/exports.yml
 	vsh/cdlg/src/cdlg_main/exports.yml
@@ -32,6 +33,7 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
+	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	../companion_dialog/src/furl_stack.cpp
 	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
@@ -39,9 +41,10 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	../savedata_dialog/basic_segment_source.cpp
 	../savedata_dialog/basic_visualizer.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/db_iterator.cpp
+	${PSP2_SRC}/vsh/app/common/src/filelist/db_result_iterator32.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/db_cell_source.cpp
 	${PSP2_SRC}/vsh/app/common/src/filelist/db_visualizer.cpp
-	${PSP2_SRC}/vsh/app/shell/src/filelist/null_cell_source.cpp
+	../savedata_dialog/null_cell_source.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
@@ -80,17 +83,21 @@ target_include_directories(vs0_sys_external_libcdlg_friendlist PRIVATE
 target_compile_definitions(vs0_sys_external_libcdlg_friendlist PRIVATE
 	PSP2_STRIP_UNUSED
 	NP_TROPHY_INLINE_HELPERS
+	NP_IMPS_UTILITY_OBSERVER_API
 	FILELIST_RESULT_ITERATOR_BASE_DRAG
+	FILELIST_DB_CELL_SOURCE_FACTORY_CTOR
 	POPUP_LIST_VIEW_USE_PAF_SHOW_HELD
 	POPUP_LIST_VIEW_INLINE_DTOR
 	POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
-	POPUP_LIST_VIEW_INLINE_CONFIG_DTORS
 	POPUP_LIST_VIEW_THEME_POINTER
 	PAF_VECTOR_INLINE_WSTRING_DTOR
 )
 target_link_options(vs0_sys_external_libcdlg_friendlist PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=SceIpmi_9EE9496B=_ZN11IpmiWrapper6Client9getClientEv
+	-Wl,--undefined=sceAesScheduleKey
+	-Wl,--undefined=sceAesEncrypt
+	-Wl,--undefined=sceAesDecrypt
 )
 
 set_source_files_properties(
@@ -113,20 +120,22 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
 	PROPERTIES COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/paf/include/rtc/rtc.h")
 set_source_files_properties(
+	fl_profile_mgr.cpp
+	fl_list_pages.cpp
+	fl_presence_trophy.cpp
+	fl_trophy_client.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_runtime.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_io.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_http.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_net_client.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
+set_source_files_properties(
+	fl_visualizers.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=32")
 if(FW STREQUAL "3.650.011-TOOL")
 	set_property(SOURCE ${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_runtime.cpp
 		APPEND PROPERTY COMPILE_DEFINITIONS "NP_TROPHY_NO_DEBUG_MODE")
 endif()
-set_source_files_properties(
-	fl_presence_trophy.cpp
-	${PSP2_SRC}/vsh/app/common/src/np/impsutility/np_imps_utility_api.cpp
-	${PSP2_SRC}/vsh/app/common/src/np/impsutility/ipc_client.cpp
-	PROPERTIES COMPILE_DEFINITIONS "NP_IMPS_UTILITY_OBSERVER_API")
 set_source_files_properties(
 	../companion_dialog/src/furl_stack.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=28")

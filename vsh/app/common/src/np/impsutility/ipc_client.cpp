@@ -13,6 +13,8 @@
 #define NP_IMPS_IPC_GET_ADD_BLOCK_RES		0x90022	/* 589858 */
 #define NP_IMPS_IPC_GET_REMOVE_BLOCK_RES	0x90024	/* 589860 */
 #ifdef NP_IMPS_UTILITY_OBSERVER_API
+#define NP_IMPS_IPC_GET_FRIEND_PRIVACY_LEVEL	0x90028	/* 589864 */
+#define NP_IMPS_IPC_CLEAR_ONLINE_PLAY_HISTORY	0x9002B	/* 589867 */
 #define NP_IMPS_IPC_REGISTER_OBSERVER		0x9002E	/* 589870 */
 #define NP_IMPS_IPC_UNREGISTER_OBSERVER		0x9002F	/* 589871 */
 #endif
@@ -170,6 +172,40 @@ int npImpsUtilityIpcGetRemoveBlockResult(IPMI::Client *client, int asyncReqId, i
 }
 
 #ifdef NP_IMPS_UTILITY_OBSERVER_API
+int npImpsUtilityIpcGetFriendPrivacyLevel(IPMI::Client *client, const SceNpId *npId,
+					  int flag, int *outPrivacyLevel)
+{
+	int methodResult = 0;
+	int inFlag = flag;
+	IPMI::DataInfo inData[2];
+	inData[0].pData = &inFlag;
+	inData[0].dataSize = sizeof(int);
+	inData[1].pData = npId;
+	inData[1].dataSize = sizeof(SceNpId);
+
+	IPMI::BufferInfo outBuf;
+	outBuf.pBuffer = outPrivacyLevel;
+	outBuf.bufferSize = sizeof(int);
+
+	int ret = client->invokeSyncMethod(NP_IMPS_IPC_GET_FRIEND_PRIVACY_LEVEL,
+					   inData, 2, &methodResult, &outBuf, 1);
+	if (ret == 0)
+		ret = methodResult;
+	return ret;
+}
+
+int npImpsUtilityIpcClearOnlinePlayHistory(IPMI::Client *client)
+{
+	int methodResult = 0;
+
+	int ret = client->invokeSyncMethod(NP_IMPS_IPC_CLEAR_ONLINE_PLAY_HISTORY,
+					   (const IPMI::DataInfo *)NULL, 0,
+					   &methodResult, NULL, 0);
+	if (ret == 0)
+		ret = methodResult;
+	return ret;
+}
+
 int npImpsUtilityIpcRegisterObserver(IPMI::Client *client, const unsigned char *flags)
 {
 	int methodResult = 0;

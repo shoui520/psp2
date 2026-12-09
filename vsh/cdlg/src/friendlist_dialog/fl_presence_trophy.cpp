@@ -1,13 +1,18 @@
 /*
  * SceFriendListDialogPlugin (vs0:sys/external/libcdlg_friendlist.suprx):
- * SceFriendPresenceMgr, timestamp/counter formatting, and SceFriendTrophyManager
- * (0x8102a048..0x8102c17b).
+ * Presence/activity/party IMPS observers, trophy manager & batch info jobs,
+ * timestamp formatting, clock-jump monitor, and environment/mount helpers
+ * (0x8102a048..0x8102c17c).
  */
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/stdio.h>
 #include <std/string.h>
 #include <job/job.h>
+#include <thread/thread.h>
+#include <timer/timer.h>
+#include <timer/timerlistener.h>
+#include <timer/timerlistenerlist.h>
 #include <common/string_util.h>
 #include <rtc/rtc.h>
 #include <datetime/datetime.h>
@@ -32,13 +37,62 @@ namespace fl_dlg {
 
 namespace {
 
+static const SceInt32 kErrPresenceObsInvalid = static_cast<SceInt32>(0x80101C60u);
+static const SceInt32 kErrPresenceObsFull    = static_cast<SceInt32>(0x80101C61u);
+static const SceInt32 kErrPresenceObsMissing = static_cast<SceInt32>(0x80101C62u);
+static const SceInt32 kErrActivityObsInvalid = static_cast<SceInt32>(0x80101C70u);
+static const SceInt32 kErrActivityObsFull    = static_cast<SceInt32>(0x80101C71u);
+static const SceInt32 kErrActivityObsMissing = static_cast<SceInt32>(0x80101C72u);
+
+static const SceUInt64 kTrophyRefreshIntervalUs = 300000000ULL; /* 0x11E1A300 (5 min) */
+static const SceInt32 kTrophyTimerEventId = 2;
+
 static const char kFriendsDbRelPath[] = "/database/friends.db";
-static const char kPresenceMgrName[]  = "SceFriendPresenceMgr";
 static bool s_friendsDbMounted = false;
 static bool s_isAccountSignedIn = false;
 static char s_friendsDbMountPoint[16];
-static SceInt32 s_friendsDbConnId = 0;
+static dbutil::Connection *s_friendsDbConn = NULL;
 static SceUInt32 s_impsState = 0;
+
+/* --- Me Presence / Activity / Party IMPS observers (0x8102a048..0x8102a774) --- */
+
+struct MePresenceObserverSlot {
+	MePresenceObserverSlot() : id(-1), callback(NULL), userdata(NULL) {}
+
+	SceInt32 id;
+	MePresenceObserverCb callback;
+	void *userdata;
+};
+
+struct MeActivityObserverSlot {
+	MeActivityObserverSlot() : id(-1), callback(NULL), userdata(NULL) {}
+
+	SceInt32 id;
+	MeActivityObserverCb callback;
+	void *userdata;
+};
+
+struct PartyPresenceInfo {
+	SceUInt32 words[115];
+};
+typedef char PartyPresenceInfoSize[sizeof(PartyPresenceInfo) == 460 ? 1 : -1];
+
+typedef void (*PartyPresenceObserverCb)(const PartyPresenceInfo *info, void *userdata);
+
+static paf::thread::Mutex s_onlineStatusMutex("SceFriendOnlineStatusMutex", 0);
+static MePresenceObserverSlot s_onlineObservers[2];
+static SceInt32 s_meOnlineStatus = 0;
+static SceInt32 s_onlineObserverCount = 0;
+
+static paf::thread::Mutex s_gamePresenceMutex("SceFriendGamePresenceDetailMutex", 0);
+static MeActivityObserverSlot s_activityObservers[2];
+static MeActivityInfo s_meActivityInfo;
+static SceInt32 s_activityObserverCount = 0;
+
+static paf::thread::Mutex s_partyPresenceMutex("SceFriendPartyPresenceMutex", 0);
+static PartyPresenceInfo s_partyPresenceInfo;
+static PartyPresenceObserverCb s_partyObserverCb = NULL;
+static void *s_partyObserverUserdata = NULL;
 
 /* 0x8102a314 */
 static void PollImpsCallback(void *userdata)
@@ -51,7 +105,7 @@ static void PollImpsCallback(void *userdata)
 /* 0x8102a328 */
 static SceInt32 InitImpsPresence(SceInt32 memoryType)
 {
-	if (s_impsState != 0)
+	if (s_impsState >= 1)
 		return SCE_OK;
 	SceNpImpsUtilityInitParam param;
 	sce_paf_memset(&param, 0, sizeof(param));
@@ -67,7 +121,7 @@ static SceInt32 InitImpsPresence(SceInt32 memoryType)
 /* 0x8102a396 */
 static SceInt32 TermImpsPresence()
 {
-	if (s_impsState == 0)
+	if (s_impsState < 1)
 		return SCE_OK;
 	SceInt32 ret = sceNpImpsUtilityTerm();
 	if (ret == SCE_OK)
@@ -75,46 +129,106 @@ static SceInt32 TermImpsPresence()
 	return ret;
 }
 
-/* 0x8102a3c2 */
-static SceInt32 RegisterImpsObserver()
+/* 0x8102a4f8 */
+static void DispatchOnlineStatus(void *userdata)
 {
-	SceInt32 ret = SCE_OK;
-	if (s_impsState < 3) {
-		NpImpsUtilityIpcCallbacks cbs;
-		sce_paf_memset(&cbs, 0, sizeof(cbs));
-		ret = sceNpImpsUtilityRegisterObserver(&cbs);
-		if (ret == SCE_OK)
-			s_impsState = 3;
+	(void)userdata;
+	s_onlineStatusMutex.Lock();
+	for (int i = 0; i < 2; ++i) {
+		if (s_onlineObservers[i].callback != NULL)
+			s_onlineObservers[i].callback(s_meOnlineStatus, s_onlineObservers[i].userdata);
 	}
-	if (ret >= 0 && s_impsState < 5) {
-		paf::common::MainThreadCallList::Register(PollImpsCallback, NULL);
-		s_impsState = 5;
+	s_onlineStatusMutex.Unlock();
+}
+
+/* 0x8102a542 */
+static void OnMeOnlineStatusChanged(int status, void *arg)
+{
+	(void)arg;
+	s_onlineStatusMutex.Lock();
+	s_meOnlineStatus = status;
+	paf::thread::CallQueue::main_thread_callqueue.Enqueue(
+		"QueueOnlineStatus", DispatchOnlineStatus, NULL);
+	s_onlineStatusMutex.Unlock();
+}
+
+/* 0x8102a586 */
+static void DispatchGamePresenceDetail(void *userdata)
+{
+	(void)userdata;
+	s_gamePresenceMutex.Lock();
+	for (int i = 0; i < 2; ++i) {
+		if (s_activityObservers[i].callback != NULL) {
+			s_activityObservers[i].callback(&s_meActivityInfo,
+							s_activityObservers[i].userdata);
+		}
 	}
-	return ret;
+	s_gamePresenceMutex.Unlock();
+}
+
+/* 0x8102a5ce */
+static void OnMeGamePresenceDetailChanged(const void *message, void *arg)
+{
+	(void)arg;
+	s_gamePresenceMutex.Lock();
+	s_meActivityInfo = *static_cast<const MeActivityInfo *>(message);
+	paf::thread::CallQueue::main_thread_callqueue.Enqueue(
+		"QueueGamePresenceDetail", DispatchGamePresenceDetail, NULL);
+	s_gamePresenceMutex.Unlock();
+}
+
+/* 0x8102a626 */
+static void DispatchPartyPresence(void *userdata)
+{
+	(void)userdata;
+	s_partyPresenceMutex.Lock();
+	if (s_partyObserverCb != NULL)
+		s_partyObserverCb(&s_partyPresenceInfo, s_partyObserverUserdata);
+	s_partyPresenceMutex.Unlock();
+}
+
+/* 0x8102a660 */
+static void OnPartyPresenceChanged(const void *message, void *arg)
+{
+	s_partyPresenceMutex.Lock();
+	s_partyPresenceInfo = *static_cast<const PartyPresenceInfo *>(message);
+	paf::thread::CallQueue::main_thread_callqueue.Enqueue(
+		"QueuePartyPresence", DispatchPartyPresence, arg);
+	s_partyPresenceMutex.Unlock();
 }
 
 /* 0x8102a4b2 */
-static SceInt32 UnregisterImpsObserver()
+static void UnregisterImpsObserver()
 {
-	if (s_impsState <= 2)
-		return SCE_OK;
-	if (s_impsState > 4) {
+	if (s_impsState <= 4) {
+		if (s_impsState <= 2)
+			return;
+	} else {
 		paf::common::MainThreadCallList::Unregister(PollImpsCallback, NULL);
 		s_impsState = 4;
 	}
-	SceInt32 ret = sceNpImpsUtilityUnregisterObserver();
-	if (ret == SCE_OK)
+	if (sceNpImpsUtilityUnregisterObserver() == SCE_OK)
 		s_impsState = 2;
-	return ret;
 }
 
+/* --- Clock jump monitor (0x8102afd6..0x8102b182, 0x8102b2f0) --- */
+
+struct ClockJumpTicks {
+	ClockJumpTicks() : lastProcessClock(0), lastRtcTick(0) {}
+
+	SceUInt64 lastProcessClock;
+	SceUInt64 lastRtcTick;
+};
+
 struct ClockJumpSlot {
+	ClockJumpSlot() : callback(NULL), userdata(NULL) {}
+
 	ClockJumpCallback callback;
 	void *userdata;
 };
+
 static paf::thread::Mutex s_clockJumpMutex("SceFriendResumeNotificationLock", 0);
-static SceUInt64 s_lastProcessClock = 0;
-static SceUInt64 s_lastRtcTick = 0;
+static ClockJumpTicks s_clockJumpTicks;
 static ClockJumpSlot s_clockJumpSlots[3];
 
 /* 0x8102b094 */
@@ -128,8 +242,8 @@ static void OnClockJumpCheck(void *userdata)
 	sceKernelGetProcessTime(&sysClock);
 	sceRtcGetCurrentTick(&rtcTick);
 
-	SceUInt64 rtcDelta = rtcTick.tick - s_lastRtcTick;
-	SceUInt64 procDelta = sysClock.quad - s_lastProcessClock;
+	SceUInt64 rtcDelta = rtcTick.tick - s_clockJumpTicks.lastRtcTick;
+	SceUInt64 procDelta = sysClock.quad - s_clockJumpTicks.lastProcessClock;
 	SceUInt64 high = procDelta;
 	SceUInt64 low = rtcDelta;
 	if (procDelta < rtcDelta) {
@@ -144,145 +258,761 @@ static void OnClockJumpCheck(void *userdata)
 		}
 		s_clockJumpMutex.Unlock();
 	}
-	s_lastRtcTick = rtcTick.tick;
-	s_lastProcessClock = sysClock.quad;
+	s_clockJumpTicks.lastRtcTick = rtcTick.tick;
+	s_clockJumpTicks.lastProcessClock = sysClock.quad;
 }
 
-class OnlineStatusJob : public paf::job::JobItem {
+/* --- SceFriendTrophyManager (144B, 0x8102b348..0x8102c17c) --- */
+
+typedef void (*TrophyPollCallback)(void *userdata);
+
+/* 20B TimerListener subclass (vtable 0x81067138, 0x8102b348..0x8102b3f6, 0x8104a06c..0x8104a0b8) */
+class TrophyPollTimerListener : public paf::TimerListener {
 public:
-	OnlineStatusJob(const SceNpId &npId, SceInt32 status)
-		: paf::job::JobItem("QueueOnlineStatus", NULL),
-		  m_npId(npId),
-		  m_status(status) {}
+	/* 0x8102b348 */
+	TrophyPollTimerListener(float intervalMs, TrophyPollCallback cb, void *userdata);
 
-	virtual ~OnlineStatusJob() {}
+	virtual ~TrophyPollTimerListener() {}
 
-	virtual int32_t Run()
+	virtual void OnTick(void *tick_context, void *user_context)
 	{
-		if (GetStorage() != NULL && GetStorage()->IsOpened())
-			GetStorage()->UpdatePresence(m_npId.handle.data, m_status, "", "");
-		return 0;
+		(void)tick_context;
+		(void)user_context;
 	}
 
-	virtual void Finish(int32_t result)
+	/* 0x8102b3e8 */
+	virtual void OnFinish(void *tick_context, void *user_context)
 	{
-		(void)result;
+		(void)tick_context;
+		(void)user_context;
+		m_callback(m_userdata);
 	}
 
 private:
-	SceNpId m_npId;
-	SceInt32 m_status;
+	TrophyPollCallback m_callback;
+	void *m_userdata;
 };
+typedef char TrophyPollTimerListenerSize[sizeof(TrophyPollTimerListener) == 20 ? 1 : -1];
 
-class GamePresenceDetailJob : public paf::common::SlotJobItem {
-public:
-	GamePresenceDetailJob(const SceNpId &npId, const char *title,
-			      const char *titleId, const char *statusText)
-		: paf::common::SlotJobItem("QueueGamePresenceDetail", NULL),
-		  m_npId(npId),
-		  m_title(title != NULL ? title : ""),
-		  m_titleId(titleId != NULL ? titleId : ""),
-		  m_statusText(statusText != NULL ? statusText : "") {}
+TrophyPollTimerListener::TrophyPollTimerListener(float intervalMs, TrophyPollCallback cb,
+						 void *userdata)
+	: paf::TimerListener(new paf::Timer(intervalMs, 0, 0, -1, NULL), NULL),
+	  m_callback(cb),
+	  m_userdata(userdata)
+{
+}
 
-	virtual ~GamePresenceDetailJob() {}
+class TrophyManagerImpl;
+static TrophyManagerImpl *s_trophyMgr = NULL;
+static SceInt32 s_trophyInitRefCount = 0;
+static paf::thread::Mutex s_trophyMgrMutex("SceFriendTrophyManagerMutex", 0);
 
-	virtual int32_t Run()
-	{
-		if (GetStorage() != NULL && GetStorage()->IsOpened()) {
-			GetStorage()->UpdatePresence(m_npId.handle.data, 1,
-						     m_title.c_str(), m_titleId.c_str());
-		}
-		return 0;
-	}
-
-private:
-	SceNpId m_npId;
-	paf::string m_title;
-	paf::string m_titleId;
-	paf::string m_statusText;
-};
-
-class PartyPresenceJob : public paf::common::SlotJobItem {
-public:
-	PartyPresenceJob(const SceNpId &npId, const char *roomName,
-			 SceInt32 roomStatus, SceInt32 roomType)
-		: paf::common::SlotJobItem("QueuePartyPresence", NULL),
-		  m_npId(npId),
-		  m_roomName(roomName != NULL ? roomName : ""),
-		  m_roomStatus(roomStatus),
-		  m_roomType(roomType) {}
-
-	virtual ~PartyPresenceJob() {}
-
-	virtual int32_t Run()
-	{
-		if (GetStorage() != NULL && GetStorage()->IsOpened()) {
-			GetStorage()->UpdatePartyPresence(m_npId.handle.data, 1,
-							  m_roomName.c_str(), m_roomStatus,
-							  m_roomType);
-		}
-		return 0;
-	}
-
-private:
-	SceNpId m_npId;
-	paf::string m_roomName;
-	SceInt32 m_roomStatus;
-	SceInt32 m_roomType;
-};
-
+/* 52B JobItem subclass (vtable 0x81067150, 0x8104a0b8..0x8104a1d8) */
 class TrophyInfoJob : public paf::job::JobItem {
 public:
-	TrophyInfoJob(const SceNpId &npId, SceInt32 netCtxId, bool isMe)
+	TrophyInfoJob(const SceNpId *npIds, SceUInt32 count)
 		: paf::job::JobItem("TrophyInfoJob", NULL),
-		  m_npId(npId),
-		  m_netCtxId(netCtxId),
-		  m_handleId(-1),
-		  m_isMe(isMe) {}
-
-	virtual ~TrophyInfoJob() {}
-
-	virtual int32_t Run()
+		  m_reqIds(NULL),
+		  m_reqCount(count),
+		  m_handle(0),
+		  m_outInfos(NULL),
+		  m_outCount(0),
+		  m_reserved(0)
 	{
-		if (GetStorage() == NULL || !GetStorage()->IsOpened())
-			return 0;
+		SceSize reqBytes = count * sizeof(SceNpId);
+		m_reqIds = static_cast<SceNpId *>(sce_paf_malloc(reqBytes));
+		sce_paf_memset(m_reqIds, 0, reqBytes);
+		sce_paf_memcpy(m_reqIds, npIds, reqBytes);
 
-		SceInt32 level = 1;
-		SceInt32 progress = 0;
-		if (m_netCtxId >= 0 && TrophyNetCreateHandle(&m_handleId) == SCE_OK) {
-			TrophyNetGetMultiUserInfo(m_netCtxId, m_handleId, &m_npId,
-						  &level, &progress);
-			TrophyNetDestroyHandle(m_handleId);
-			m_handleId = -1;
-		}
-
-		if (!m_isMe) {
-			GetStorage()->UpdateTrophy(m_npId.handle.data, level, progress,
-						   0, 0, 0, 0);
-		}
-		return 0;
+		SceSize outBytes = count * sizeof(MeTrophySummary);
+		m_outInfos = static_cast<MeTrophySummary *>(sce_paf_malloc(outBytes));
+		sce_paf_memset(m_outInfos, 0, outBytes);
 	}
 
+	/* 0x8104a0b8 / 0x8104a0ec */
+	virtual ~TrophyInfoJob()
+	{
+		if (m_reqIds != NULL) {
+			sce_paf_free(m_reqIds);
+			m_reqIds = NULL;
+		}
+		if (m_outInfos != NULL) {
+			sce_paf_free(m_outInfos);
+			m_outInfos = NULL;
+		}
+	}
+
+	/* 0x8104a124 */
 	virtual void Cancel()
 	{
-		if (m_handleId >= 0)
-			TrophyNetAbortHandle(m_handleId);
+		if (m_handle != 0)
+			TrophyNetAbortHandle(m_handle);
 		paf::job::JobItem::Cancel();
 	}
 
+	/* 0x8104a138 */
+	virtual int32_t Run();
+
+	/* 0x8104a1c4 */
 	virtual void Finish(int32_t result)
 	{
 		(void)result;
+		if (m_handle != 0) {
+			TrophyNetDestroyHandle(m_handle);
+			m_handle = 0;
+		}
+	}
+
+	SceInt32 PrepareHandle()
+	{
+		if (m_handle != 0)
+			return SCE_OK;
+		SceInt32 ret = TrophyNetCreateHandle(&m_handle);
+		if (ret < 0)
+			m_handle = 0;
+		return ret;
 	}
 
 private:
-	SceNpId m_npId;
-	SceInt32 m_netCtxId;
-	SceInt32 m_handleId;
-	bool m_isMe;
+	SceNpId *m_reqIds;
+	SceUInt32 m_reqCount;
+	SceInt32 m_handle;
+	MeTrophySummary *m_outInfos;
+	SceUInt32 m_outCount;
+	SceInt32 m_reserved;
 };
+typedef char TrophyInfoJobSize[sizeof(TrophyInfoJob) == 52 ? 1 : -1];
+
+class TrophyManagerImpl {
+public:
+	/* 0x8102b3f6 */
+	TrophyManagerImpl();
+
+	/* 0x8102b438 */
+	static SceInt32 Term();
+
+	/* 0x8102b518 */
+	static SceInt32 Init();
+
+	/* 0x8102b63c */
+	SceInt32 OnTrophyInfoReceived(SceUInt32 reqCount, const MeTrophySummary *infos,
+				      SceUInt32 count);
+
+	/* 0x8102b734 */
+	SceInt32 OnTrophyInfoMissing(const SceNpId *reqIds, SceUInt32 reqCount,
+				     const MeTrophySummary *gotInfos, SceUInt32 gotCount);
+
+	/* 0x8102b95e */
+	void Start();
+
+	/* 0x8102b9e8 */
+	void Stop();
+
+	/* 0x8102ba36 */
+	void EnqueueFriendNpId(const SceNpId *npId);
+
+	/* 0x8102bb46 */
+	void RegisterFriendTimer(paf::ui::Widget *widget, const paf::rtc::Tick *updateTick,
+				 FriendTrophyNeedUpdateCb cb, void *userdata);
+
+	/* 0x8102bbe8 */
+	void KillWidgetTimer(paf::ui::Widget *widget);
+
+	/* 0x8102bc38 */
+	void GetMeSummary(MeTrophySummary *outSummary, paf::rtc::Tick *outTick);
+
+	/* 0x8102bca0 */
+	void RegisterMeTimer(paf::ui::Widget *widget, const SceNpId *npId,
+			     const paf::rtc::Tick *updateTick);
+
+	/* 0x8102bd4a */
+	void RegisterMeObserver(paf::ui::Widget *widget, const SceNpId *npId,
+				const paf::rtc::Tick *updateTick,
+				MeTrophyObserverCb cb, void *userdata);
+
+	/* 0x8102bd5e */
+	void UnregisterMeObserver(paf::ui::Widget *widget);
+
+	/* 0x8102bd74 */
+	static void DispatchMeTrophyCallback(void *userdata);
+
+	/* 0x8102bdb0 */
+	static void OnMeTrophyTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				    void *userdata);
+
+	/* 0x8102bebe */
+	static void FlushPendingRequests(void *userdata);
+
+	SceInt32 m_netCtxId;
+	bool m_npEnvValid;
+	bool m_isSyncing;
+	SceInt32 m_netHandleId;
+	paf::job::JobQueue *m_trophyQueue;
+	paf::vector<SceNpId> m_pendingNpIds;
+	MeTrophySummary m_meSummary;
+	paf::rtc::Tick m_meUpdateTick;
+	MeTrophyObserverCb m_meCallback;
+	void *m_meUserdata;
+	TrophyPollTimerListener *m_timerListener;
+	SceInt32 m_startRefCount;
+};
+typedef char TrophyManagerImplSize[sizeof(TrophyManagerImpl) == 144 ? 1 : -1];
+
+/* 0x8102b3f6 */
+TrophyManagerImpl::TrophyManagerImpl()
+	: m_netCtxId(0),
+	  m_npEnvValid(false),
+	  m_isSyncing(false),
+	  m_netHandleId(0),
+	  m_trophyQueue(NULL),
+	  m_pendingNpIds(),
+	  m_meUpdateTick(0),
+	  m_meCallback(NULL),
+	  m_meUserdata(NULL),
+	  m_timerListener(NULL),
+	  m_startRefCount(0)
+{
+	sce_paf_memset(&m_meSummary, 0, sizeof(m_meSummary));
+	m_meSummary.level = 1;
+}
+
+/* 0x8102b438 */
+SceInt32 TrophyManagerImpl::Term()
+{
+	s_trophyMgrMutex.Lock();
+	if (s_trophyMgr == NULL || s_trophyInitRefCount <= 0) {
+		s_trophyMgrMutex.Unlock();
+		return -1;
+	}
+	--s_trophyInitRefCount;
+	if (s_trophyInitRefCount > 0) {
+		s_trophyMgrMutex.Unlock();
+		return -1;
+	}
+	if (s_trophyMgr->m_trophyQueue != NULL) {
+		s_trophyMgr->m_trophyQueue->CancelAllItems();
+		s_trophyMgr->m_trophyQueue->WaitEmpty();
+		if (s_trophyMgr->m_trophyQueue != NULL) {
+			delete s_trophyMgr->m_trophyQueue;
+		}
+		s_trophyMgr->m_trophyQueue = NULL;
+	}
+	if (s_trophyMgr->m_netCtxId != 0)
+		TrophyNetDestroyContext(s_trophyMgr->m_netCtxId);
+	TrophyNetTerm();
+	SceInt32 ret = TrophyClientTerm();
+	if (s_trophyMgr != NULL)
+		delete s_trophyMgr;
+	s_trophyMgr = NULL;
+	s_trophyMgrMutex.Unlock();
+	return ret;
+}
+
+/* 0x8102b518 */
+SceInt32 TrophyManagerImpl::Init()
+{
+	s_trophyMgrMutex.Lock();
+	if (s_trophyMgr == NULL)
+		s_trophyMgr = new TrophyManagerImpl();
+	if (s_trophyInitRefCount < 0) {
+		s_trophyMgrMutex.Unlock();
+		return -1;
+	}
+	++s_trophyInitRefCount;
+	if (s_trophyInitRefCount > 1) {
+		s_trophyMgrMutex.Unlock();
+		return -1;
+	}
+
+	paf::job::JobQueue::Option opt;
+	opt.numThreads = 1;
+	opt.priority = paf::thread::GetPriority()->high;
+	opt.stackSize = 0x4000;
+	s_trophyMgr->m_trophyQueue = new paf::job::JobQueue("SceFriendTrophyInfoQueue", &opt);
+
+	SceInt32 ret = TrophyClientInit(NULL);
+	if (ret < 0 ||
+	    (ret = TrophyNetInit(NULL)) < 0 ||
+	    (ret = TrophyNetCreateContext(&s_trophyMgr->m_netCtxId)) < 0 ||
+	    (ret = TrophyNetCheckNpEnv(&s_trophyMgr->m_npEnvValid)) < 0) {
+		Term();
+		s_trophyMgrMutex.Unlock();
+		return ret;
+	}
+
+	s_trophyMgrMutex.Unlock();
+	return ret;
+}
+
+/* 0x8102b63c */
+SceInt32 TrophyManagerImpl::OnTrophyInfoReceived(SceUInt32 reqCount,
+						 const MeTrophySummary *infos,
+						 SceUInt32 count)
+{
+	(void)reqCount;
+	SceNpId selfNpId;
+	SceInt32 ctxId = SceNpManager_8D7981D4();
+	if (ctxId >= 0) {
+		SceNpManager_82DA7CFD(ctxId, &selfNpId);
+		SceNpManager_80036A44(ctxId);
+	}
+	for (SceUInt32 i = 0; i < count; ++i) {
+		if (sce_paf_strncmp(selfNpId.handle.data, infos[i].npId.handle.data, 16) == 0) {
+			m_meSummary = infos[i];
+			paf::rtc::GetCurrentTick(&m_meUpdateTick);
+			paf::thread::CallQueue::main_thread_callqueue.Enqueue(
+				"SceFriendTrophyManagerMeInfo", DispatchMeTrophyCallback, NULL);
+		}
+	}
+	return GetStorage()->UpdateTrophyBatch(infos, count);
+}
+
+/* 0x8102b734 */
+SceInt32 TrophyManagerImpl::OnTrophyInfoMissing(const SceNpId *reqIds, SceUInt32 reqCount,
+						const MeTrophySummary *gotInfos,
+						SceUInt32 gotCount)
+{
+	paf::vector<SceNpId> missing;
+	for (SceUInt32 i = 0; i < reqCount; ++i)
+		missing.push_back(reqIds[i]);
+
+	for (paf::vector<SceNpId>::iterator it = missing.begin(); it != missing.end();) {
+		SceNpId cur = *it;
+		bool found = false;
+		for (SceUInt32 j = 0; j < gotCount; ++j) {
+			if (sce_paf_strncmp(cur.handle.data, gotInfos[j].npId.handle.data, 16) == 0) {
+				found = true;
+				break;
+			}
+		}
+		if (found) {
+			it = missing.erase(it);
+		} else {
+			++it;
+		}
+	}
+
+	SceUInt32 rem = static_cast<SceUInt32>(missing.size());
+	if (rem == 0)
+		return SCE_OK;
+
+	MeTrophySummary *defaults = new MeTrophySummary[rem];
+	sce_paf_memset(defaults, 0, rem * sizeof(MeTrophySummary));
+	for (SceUInt32 i = 0; i < rem; ++i) {
+		sce_paf_memcpy(&defaults[i].npId, &missing.back(), sizeof(SceNpId));
+		missing.pop_back();
+		defaults[i].level = 1;
+	}
+	SceInt32 ret = GetStorage()->UpdateTrophyBatch(defaults, rem);
+	delete[] defaults;
+	return ret;
+}
+
+/* 0x8102b95e */
+void TrophyManagerImpl::Start()
+{
+	if (m_startRefCount < 0)
+		return;
+	++m_startRefCount;
+	if (m_startRefCount > 1 || m_timerListener != NULL)
+		return;
+	m_timerListener = new TrophyPollTimerListener(1000.0f, FlushPendingRequests, this);
+	paf::TimerListenerList::ListenerParam param(m_timerListener, true, NULL, NULL);
+	paf::TimerListenerList::s_default_list->Register(param);
+}
+
+/* 0x8102b9e8 */
+void TrophyManagerImpl::Stop()
+{
+	if (m_startRefCount <= 0)
+		return;
+	--m_startRefCount;
+	if (m_startRefCount > 0)
+		return;
+	if (m_timerListener != NULL) {
+		paf::TimerListenerList::s_default_list->Unregister(m_timerListener);
+		delete m_timerListener;
+		m_timerListener = NULL;
+	}
+	if (m_trophyQueue != NULL) {
+		m_trophyQueue->CancelAllItems();
+		if (m_trophyQueue != NULL)
+			m_trophyQueue->CancelAllItems();
+	}
+}
+
+/* 0x8102ba36 */
+void TrophyManagerImpl::EnqueueFriendNpId(const SceNpId *npId)
+{
+	if (s_trophyMgr == NULL || npId == NULL)
+		return;
+	for (paf::vector<SceNpId>::iterator it = s_trophyMgr->m_pendingNpIds.begin();
+	     it != s_trophyMgr->m_pendingNpIds.end(); ++it) {
+		SceNpId existing = *it;
+		if (sce_paf_strncmp(existing.handle.data, npId->handle.data, 16) == 0)
+			return;
+	}
+	s_trophyMgr->m_pendingNpIds.push_back(*npId);
+}
+
+/* 0x8102bb46 */
+void TrophyManagerImpl::RegisterFriendTimer(paf::ui::Widget *widget,
+					    const paf::rtc::Tick *updateTick,
+					    FriendTrophyNeedUpdateCb cb, void *userdata)
+{
+	if (widget == NULL)
+		return;
+	paf::rtc::Tick prev = *updateTick;
+	paf::rtc::Tick now = 0;
+	paf::rtc::GetCurrentTick(&now);
+	if (static_cast<SceUInt64>(now - prev) > kTrophyRefreshIntervalUs)
+		widget->SetTimeoutEvent(kTrophyTimerEventId, 500.0f, cb, userdata);
+}
+
+/* 0x8102bbe8 */
+void TrophyManagerImpl::KillWidgetTimer(paf::ui::Widget *widget)
+{
+	if (widget == NULL)
+		return;
+	if (widget->m_map_t_listener.find(paf::ui::Handler::CB_TIMEOUT | kTrophyTimerEventId) !=
+	    widget->m_map_t_listener.end()) {
+		widget->KillTimeoutEvent(kTrophyTimerEventId);
+	}
+}
+
+/* 0x8102bc38 */
+void TrophyManagerImpl::GetMeSummary(MeTrophySummary *outSummary, paf::rtc::Tick *outTick)
+{
+	*outSummary = m_meSummary;
+	*outTick = m_meUpdateTick;
+}
+
+/* 0x8102bca0 */
+void TrophyManagerImpl::RegisterMeTimer(paf::ui::Widget *widget, const SceNpId *npId,
+					const paf::rtc::Tick *updateTick)
+{
+	if (widget == NULL || npId == NULL)
+		return;
+	paf::rtc::Tick prev = *updateTick;
+	paf::rtc::Tick now = 0;
+	paf::rtc::GetCurrentTick(&now);
+	if (static_cast<SceUInt64>(now - prev) > kTrophyRefreshIntervalUs) {
+		widget->SetTimeoutEvent(kTrophyTimerEventId, 500.0f, OnMeTrophyTimer,
+					const_cast<SceNpId *>(npId));
+	}
+}
+
+/* 0x8102bd4a */
+void TrophyManagerImpl::RegisterMeObserver(paf::ui::Widget *widget, const SceNpId *npId,
+					   const paf::rtc::Tick *updateTick,
+					   MeTrophyObserverCb cb, void *userdata)
+{
+	m_meUserdata = userdata;
+	m_meCallback = cb;
+	RegisterMeTimer(widget, npId, updateTick);
+}
+
+/* 0x8102bd5e */
+void TrophyManagerImpl::UnregisterMeObserver(paf::ui::Widget *widget)
+{
+	m_meUserdata = NULL;
+	m_meCallback = NULL;
+	KillWidgetTimer(widget);
+}
+
+/* 0x8102bd74 */
+void TrophyManagerImpl::DispatchMeTrophyCallback(void *userdata)
+{
+	(void)userdata;
+	if (s_trophyMgr != NULL && s_trophyMgr->m_meCallback != NULL) {
+		s_trophyMgr->m_meCallback(&s_trophyMgr->m_meSummary, &s_trophyMgr->m_meUpdateTick,
+					  s_trophyMgr->m_meUserdata);
+		s_trophyMgr->m_meCallback = NULL;
+		s_trophyMgr->m_meUserdata = NULL;
+	}
+}
+
+/* 0x8102bdb0 */
+void TrophyManagerImpl::OnMeTrophyTimer(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+					void *userdata)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	const SceNpId *npId = static_cast<const SceNpId *>(userdata);
+	if (s_trophyMgr == NULL || npId == NULL)
+		return;
+	for (paf::vector<SceNpId>::iterator it = s_trophyMgr->m_pendingNpIds.begin();
+	     it != s_trophyMgr->m_pendingNpIds.end(); ++it) {
+		SceNpId existing = *it;
+		if (sce_paf_strncmp(existing.handle.data, npId->handle.data, 16) == 0)
+			return;
+	}
+	s_trophyMgr->m_pendingNpIds.push_back(*npId);
+}
+
+/* 0x8102bebe */
+void TrophyManagerImpl::FlushPendingRequests(void *userdata)
+{
+	(void)userdata;
+	if (s_trophyMgr == NULL)
+		return;
+	SceUInt32 count = static_cast<SceUInt32>(s_trophyMgr->m_pendingNpIds.size());
+	if (count == 0)
+		return;
+
+	SceNpId ids[count];
+	sce_paf_memset(ids, 0, count * sizeof(SceNpId));
+	for (SceInt32 i = static_cast<SceInt32>(s_trophyMgr->m_pendingNpIds.size()) - 1; i >= 0; --i) {
+		ids[i] = s_trophyMgr->m_pendingNpIds.back();
+		s_trophyMgr->m_pendingNpIds.pop_back();
+	}
+
+	if (s_trophyMgr->m_trophyQueue != NULL) {
+		paf::common::SharedPtr<paf::job::JobItem> item(
+			static_cast<paf::job::JobItem *>(new TrophyInfoJob(ids, count)));
+		if (item) {
+			TrophyInfoJob *job = static_cast<TrophyInfoJob *>(item.get());
+			if (job->PrepareHandle() == SCE_OK)
+				s_trophyMgr->m_trophyQueue->Enqueue(item);
+		}
+	}
+	s_trophyMgr->m_pendingNpIds.clear();
+}
+
+/* 0x8104a138 */
+int32_t TrophyInfoJob::Run()
+{
+	if (s_trophyMgr == NULL)
+		return SCE_OK;
+	SceInt32 ret = -1;
+	if (m_handle != 0 && s_trophyMgr->m_netCtxId != 0) {
+		ret = TrophyNetGetMultiUserInfo(m_handle, s_trophyMgr->m_netCtxId,
+						m_reqIds, m_reqCount, m_outInfos, &m_outCount);
+	}
+	if (!IsCanceled()) {
+		if (ret == SCE_OK)
+			s_trophyMgr->OnTrophyInfoReceived(m_reqCount, m_outInfos, m_outCount);
+		return s_trophyMgr->OnTrophyInfoMissing(m_reqIds, m_reqCount,
+							m_outInfos, m_outCount);
+	}
+	return ret;
+}
 
 } /* namespace */
+
+/* --- Presence / Activity / IMPS observer registration (0x8102a048..0x8102a4b2) --- */
+
+/* 0x8102a048 */
+SceInt32 RegisterMePresenceObserver(SceInt32 *outStatus, MePresenceObserverCb cb, void *userdata)
+{
+	s_onlineStatusMutex.Lock();
+	if (cb == NULL) {
+		s_onlineStatusMutex.Unlock();
+		return kErrPresenceObsInvalid;
+	}
+	if (s_onlineObserverCount == 2) {
+		s_onlineStatusMutex.Unlock();
+		return kErrPresenceObsFull;
+	}
+	SceInt32 foundIdx = -1;
+	for (SceInt32 i = 0; i < 2; ++i) {
+		if (s_onlineObservers[i].id != i && s_onlineObservers[i].id == -1) {
+			s_onlineObservers[i].id = i;
+			s_onlineObservers[i].callback = cb;
+			s_onlineObservers[i].userdata = userdata;
+			++s_onlineObserverCount;
+			*outStatus = s_meOnlineStatus;
+			foundIdx = i;
+			break;
+		}
+	}
+	SceInt32 ret = s_onlineObservers[foundIdx].id;
+	s_onlineStatusMutex.Unlock();
+	return ret;
+}
+
+/* 0x8102a112 */
+SceInt32 UnregisterMePresenceObserver(SceInt32 handle)
+{
+	s_onlineStatusMutex.Lock();
+	if (handle < 0 || handle > 1) {
+		s_onlineStatusMutex.Unlock();
+		return kErrPresenceObsInvalid;
+	}
+	for (SceInt32 i = 0; i < 2; ++i) {
+		if (s_onlineObservers[i].id != -1 && s_onlineObservers[i].id == handle) {
+			s_onlineObservers[i].id = -1;
+			s_onlineObservers[i].callback = NULL;
+			s_onlineObservers[i].userdata = NULL;
+			--s_onlineObserverCount;
+			s_onlineStatusMutex.Unlock();
+			return SCE_OK;
+		}
+	}
+	s_onlineStatusMutex.Unlock();
+	return kErrPresenceObsMissing;
+}
+
+/* 0x8102a1a2 */
+SceInt32 RegisterMeActivityObserver(MeActivityInfo *outActivity, MeActivityObserverCb cb,
+				    void *userdata)
+{
+	s_gamePresenceMutex.Lock();
+	if (cb == NULL) {
+		s_gamePresenceMutex.Unlock();
+		return kErrActivityObsInvalid;
+	}
+	if (s_activityObserverCount == 2) {
+		s_gamePresenceMutex.Unlock();
+		return kErrActivityObsFull;
+	}
+	SceInt32 foundIdx = -1;
+	for (SceInt32 i = 0; i < 2; ++i) {
+		if (s_activityObservers[i].id != i && s_activityObservers[i].id == -1) {
+			s_activityObservers[i].id = i;
+			s_activityObservers[i].callback = cb;
+			s_activityObservers[i].userdata = userdata;
+			++s_activityObserverCount;
+			*outActivity = s_meActivityInfo;
+			foundIdx = i;
+			break;
+		}
+	}
+	SceInt32 ret = s_activityObservers[foundIdx].id;
+	s_gamePresenceMutex.Unlock();
+	return ret;
+}
+
+/* 0x8102a282 */
+SceInt32 UnregisterMeActivityObserver(SceInt32 handle)
+{
+	s_gamePresenceMutex.Lock();
+	if (handle < 0 || handle > 1) {
+		s_gamePresenceMutex.Unlock();
+		return kErrActivityObsInvalid;
+	}
+	for (SceInt32 i = 0; i < 2; ++i) {
+		if (s_activityObservers[i].id != -1 && s_activityObservers[i].id == handle) {
+			s_activityObservers[i].id = -1;
+			s_activityObservers[i].callback = NULL;
+			s_activityObservers[i].userdata = NULL;
+			--s_activityObserverCount;
+			s_gamePresenceMutex.Unlock();
+			return SCE_OK;
+		}
+	}
+	s_gamePresenceMutex.Unlock();
+	return kErrActivityObsMissing;
+}
+
+/* 0x8102a3c2 */
+SceInt32 RegisterImpsPresenceObserver()
+{
+	SceInt32 ret = SCE_OK;
+	if (s_impsState < 3) {
+		NpImpsUtilityIpcCallbacks cbs;
+		sce_paf_memset(&cbs, 0, sizeof(cbs));
+		cbs.friendOnlineStatus = StorageOnFriendOnlineStatus;
+		cbs.platformFriendGamePresenceDetail = StorageOnPlatformFriendGamePresence;
+		cbs.friendPartyPresence = StorageOnFriendPartyPresence;
+		cbs.myOnlineStatus = OnMeOnlineStatusChanged;
+		sce_paf_memset(&s_meActivityInfo, 0, sizeof(s_meActivityInfo));
+		cbs.myGamePresenceDetail = OnMeGamePresenceDetailChanged;
+		cbs.myPartyPresence = OnPartyPresenceChanged;
+		sce_paf_memset(&s_partyPresenceInfo, 0, sizeof(s_partyPresenceInfo));
+		cbs.friendList = StorageOnFriendListEvent;
+		ret = sceNpImpsUtilityRegisterObserver(&cbs);
+		if (ret == SCE_OK)
+			s_impsState = 3;
+	}
+	if (ret >= 0 && s_impsState < 5) {
+		paf::common::MainThreadCallList::Register(PollImpsCallback, NULL);
+		s_impsState = 5;
+	}
+	return ret;
+}
+
+/* --- Trophy Manager public bridge wrappers (0x8102a7b0..0x8102a8a4) --- */
+
+/* 0x8102a7b0 */
+SceInt32 FriendPluginRouterInit()
+{
+	return TrophyManagerImpl::Init();
+}
+
+/* 0x8102a7b8 */
+SceInt32 FriendPluginRouterTerm()
+{
+	return TrophyManagerImpl::Term();
+}
+
+/* 0x8102a7c0 */
+SceInt32 IsTrophyObserverEnabled()
+{
+	if (s_trophyMgr != NULL)
+		return s_trophyMgr->m_npEnvValid ? 1 : 0;
+	return 0;
+}
+
+/* 0x8102a7d2 */
+void AppPresenceAttach()
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->Start();
+}
+
+/* 0x8102a7e6 */
+void AppPresenceDetach()
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->Stop();
+}
+
+/* 0x8102a7fa */
+void RequestFriendTrophyByNpId(const SceNpId *npId)
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->EnqueueFriendNpId(npId);
+}
+
+/* 0x8102a810 */
+void RegisterFriendTrophyWidgetObserver(paf::ui::Widget *widget, const paf::rtc::Tick *updateTick,
+					FriendTrophyNeedUpdateCb cb, void *userdata)
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->RegisterFriendTimer(widget, updateTick, cb, userdata);
+}
+
+/* 0x8102a834 */
+void UnregisterFriendTrophyWidgetObserver(paf::ui::Widget *widget)
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->KillWidgetTimer(widget);
+}
+
+/* 0x8102a84a */
+void GetMeTrophySummary(MeTrophySummary *outSummary, paf::rtc::Tick *outTick)
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->GetMeSummary(outSummary, outTick);
+}
+
+/* 0x8102a862 */
+void RegisterMeTrophyWidgetObserver(paf::ui::Widget *widget, const SceNpId *npId,
+				    const paf::rtc::Tick *tick, MeTrophyObserverCb cb,
+				    void *userdata)
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->RegisterMeObserver(widget, npId, tick, cb, userdata);
+}
+
+/* 0x8102a88c */
+void UnregisterMeTrophyWidgetObserver(paf::ui::Widget *widget)
+{
+	if (s_trophyMgr != NULL)
+		s_trophyMgr->UnregisterMeObserver(widget);
+}
 
 /* --- Formatting helpers (0x8102a8a4) --- */
 
@@ -297,7 +1027,7 @@ paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *no
 	if (now == 0 || target == 0 || static_cast<SceInt64>(now - target) < 0)
 		return paf::wstring(L"");
 
-	SceUInt64 elapsedMin = (now - target) / 1000ULL / 1000ULL / 60ULL;
+	SceInt64 elapsedMin = static_cast<SceInt64>(now - target) / 1000LL / 1000LL / 60LL;
 	wchar_t wbuf[32];
 	sce_paf_memset(wbuf, 0, sizeof(wbuf));
 
@@ -312,7 +1042,7 @@ paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *no
 				       NULL, NULL, NULL, NULL, NULL, NULL);
 	}
 
-	SceUInt64 elapsedHours = elapsedMin / 60ULL;
+	SceInt64 elapsedHours = elapsedMin / 60LL;
 	if (elapsedHours < 2) {
 		const wchar_t *msg = plugin->GetString(paf::IDParam(0x0989E4ABu));
 		return paf::wstring(msg != NULL ? msg : L"");
@@ -351,31 +1081,23 @@ paf::wstring FormatFriendTimestamp(paf::Plugin *plugin, const paf::rtc::Tick *no
 /* 0x8102acf4 */
 SceInt32 OpenFriendsStorageDb(const char *dbPath)
 {
-	paf::string pathStr(dbPath != NULL ? dbPath : "");
-	if (GetStorage() != NULL) {
-		SceInt32 ret = GetStorage()->Open(pathStr.c_str());
-		if (ret >= 0)
-			s_friendsDbConnId = 1;
-		return ret;
-	}
-	return SCE_OK;
+	paf::string pathStr(dbPath);
+	return SceFriendStorage::Open(pathStr, &s_friendsDbConn, 0, 30000);
 }
 
 /* 0x8102ad66 */
 SceInt32 CloseFriendsStorageDb()
 {
-	if (GetStorage() != NULL)
-		GetStorage()->Close();
-	s_friendsDbConnId = 0;
+	SceFriendStorage::Close();
 	return SCE_OK;
 }
 
 /* 0x8102ad70 */
-SceInt32 GetFriendsStorageDbConnId(SceInt32 *outConnId)
+SceInt32 GetFriendsStorageDbConn(dbutil::Connection **outConn)
 {
-	if (s_friendsDbConnId == 0)
+	if (s_friendsDbConn == NULL)
 		return -1;
-	*outConnId = s_friendsDbConnId;
+	*outConn = s_friendsDbConn;
 	return SCE_OK;
 }
 
@@ -383,13 +1105,13 @@ SceInt32 GetFriendsStorageDbConnId(SceInt32 *outConnId)
 SceInt32 InitFriendsSystem()
 {
 	paf::common::MainThreadCallList::Register(OnClockJumpCheck, NULL);
-	SceInt32 memoryType = (paf::Framework::Instance()->GetMode() == 5) ? 1 : 0;
-	SceInt32 ret = InitImpsPresence(memoryType);
-	if (ret >= 0) {
-		RegisterImpsObserver();
-		if (GetPresenceMgr() != NULL)
-			GetPresenceMgr()->Initialize();
-	}
+	SceInt32 ret;
+	if (paf::Framework::Instance()->GetMode() == 5)
+		ret = InitImpsPresence(1);
+	else
+		ret = InitImpsPresence(0);
+	if (ret >= 0)
+		return SceFriendStorage::GetInstance()->StartPresenceJobs();
 	return ret;
 }
 
@@ -398,8 +1120,7 @@ SceInt32 TermFriendsSystem()
 {
 	paf::common::MainThreadCallList::Unregister(OnClockJumpCheck, NULL);
 	UnregisterImpsObserver();
-	if (GetPresenceMgr() != NULL)
-		GetPresenceMgr()->Terminate();
+	SceFriendStorage::GetInstance()->StopPresenceJobs();
 	return TermImpsPresence();
 }
 
@@ -561,227 +1282,6 @@ SceInt32 GetFriendsDbMountPoint(paf::string &outMountPoint)
 	}
 	outMountPoint.clear();
 	return kErrTrophyResume;
-}
-
-/* --- SceFriendPresenceMgr --- */
-
-SceFriendPresenceMgr::SceFriendPresenceMgr()
-	: m_onlineLock("SceFriendOnlineStatusMutex", 0),
-	  m_gameLock("SceFriendGamePresenceDetailMutex", 0),
-	  m_partyLock("SceFriendPartyPresenceMutex", 0),
-	  m_onlineQueue(NULL),
-	  m_gameQueue(NULL),
-	  m_partyQueue(NULL),
-	  m_mgrName(kPresenceMgrName),
-	  m_lastUpdateTime(0),
-	  m_inited(false)
-{
-}
-
-SceFriendPresenceMgr::~SceFriendPresenceMgr()
-{
-	Terminate();
-}
-
-SceInt32 SceFriendPresenceMgr::Initialize()
-{
-	if (m_inited)
-		return kErrPresenceInit;
-
-	paf::job::JobQueue::Option opt;
-	m_onlineQueue = new paf::job::JobQueue("QueueOnlineStatus", &opt);
-	m_gameQueue = new paf::job::JobQueue("QueueGamePresenceDetail", &opt);
-	m_partyQueue = new paf::job::JobQueue("QueuePartyPresence", &opt);
-	if (m_onlineQueue == NULL || m_gameQueue == NULL || m_partyQueue == NULL) {
-		Terminate();
-		return kErrPresenceQueue;
-	}
-
-	SceKernelSysClock sysClk;
-	sce_paf_memset(&sysClk, 0, sizeof(sysClk));
-	if (sceKernelGetProcessTime(&sysClk) == SCE_OK)
-		m_lastUpdateTime = sysClk.quad;
-	m_inited = true;
-	return SCE_OK;
-}
-
-void SceFriendPresenceMgr::Terminate()
-{
-	if (!m_inited)
-		return;
-
-	FlushQueues();
-	if (m_partyQueue != NULL) {
-		delete m_partyQueue;
-		m_partyQueue = NULL;
-	}
-	if (m_gameQueue != NULL) {
-		delete m_gameQueue;
-		m_gameQueue = NULL;
-	}
-	if (m_onlineQueue != NULL) {
-		delete m_onlineQueue;
-		m_onlineQueue = NULL;
-	}
-	m_inited = false;
-}
-
-SceInt32 SceFriendPresenceMgr::EnqueueOnlineStatus(const SceNpId &npId, SceInt32 status)
-{
-	if (!m_inited || m_onlineQueue == NULL)
-		return kErrPresenceState;
-	if (npId.handle.data[0] == '\0')
-		return kErrPresenceArg;
-
-	m_onlineLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(new OnlineStatusJob(npId, status));
-	SceInt32 ret = m_onlineQueue->Enqueue(item);
-	m_onlineLock.Unlock();
-	return (ret < 0) ? kErrPresenceTerm : SCE_OK;
-}
-
-SceInt32 SceFriendPresenceMgr::EnqueueGamePresenceDetail(const SceNpId &npId, const char *title,
-							 const char *titleId,
-							 const char *statusText)
-{
-	if (!m_inited || m_gameQueue == NULL)
-		return kErrPresenceState;
-	if (npId.handle.data[0] == '\0')
-		return kErrPresenceArg;
-
-	m_gameLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(
-		new GamePresenceDetailJob(npId, title, titleId, statusText));
-	SceInt32 ret = m_gameQueue->Enqueue(item);
-	m_gameLock.Unlock();
-	return ret;
-}
-
-SceInt32 SceFriendPresenceMgr::EnqueuePartyPresence(const SceNpId &npId, const char *roomName,
-						    SceInt32 roomStatus, SceInt32 roomType)
-{
-	if (!m_inited || m_partyQueue == NULL)
-		return kErrPresenceState;
-	if (npId.handle.data[0] == '\0')
-		return kErrPresenceArg;
-
-	m_partyLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(
-		new PartyPresenceJob(npId, roomName, roomStatus, roomType));
-	SceInt32 ret = m_partyQueue->Enqueue(item);
-	m_partyLock.Unlock();
-	return ret;
-}
-
-void SceFriendPresenceMgr::FlushQueues()
-{
-	if (m_onlineQueue != NULL)
-		m_onlineQueue->CancelAllItems();
-	if (m_gameQueue != NULL)
-		m_gameQueue->CancelAllItems();
-	if (m_partyQueue != NULL)
-		m_partyQueue->CancelAllItems();
-}
-
-/* --- SceFriendTrophyManager --- */
-
-SceFriendTrophyManager::SceFriendTrophyManager()
-	: m_mgrLock("SceFriendTrophyManagerMutex", 0),
-	  m_resumeLock("SceFriendResumeNotificationLock", 0),
-	  m_trophyQueue(NULL),
-	  m_netCtxId(-1),
-	  m_npEnvValid(false),
-	  m_inited(false)
-{
-}
-
-SceFriendTrophyManager::~SceFriendTrophyManager()
-{
-	Terminate();
-}
-
-SceInt32 SceFriendTrophyManager::Initialize()
-{
-	if (m_inited)
-		return SCE_OK;
-
-	paf::job::JobQueue::Option opt;
-	m_trophyQueue = new paf::job::JobQueue("SceFriendTrophyInfoQueue", &opt);
-	if (m_trophyQueue == NULL)
-		return kErrListInit;
-
-	TrophyClientInit(NULL);
-	if (TrophyNetInit(NULL) == SCE_OK) {
-		TrophyNetCreateContext(&m_netCtxId);
-		TrophyNetCheckNpEnv(&m_npEnvValid);
-	}
-
-	(void)kFriendsDbRelPath;
-	dbutil::DCNClient::InitParam dcnParam;
-	sce_paf_memset(&dcnParam, 0, sizeof(dcnParam));
-	dbutil::DCNClient::Initialize(&dcnParam);
-	m_meInfo.onlineId = "SceFriendTrophyManagerMeInfo";
-	m_inited = true;
-	return SCE_OK;
-}
-
-void SceFriendTrophyManager::Terminate()
-{
-	if (!m_inited)
-		return;
-
-	m_mgrLock.Lock();
-	if (m_trophyQueue != NULL) {
-		m_trophyQueue->CancelAllItems();
-		delete m_trophyQueue;
-		m_trophyQueue = NULL;
-	}
-	if (m_netCtxId >= 0) {
-		TrophyNetDestroyContext(m_netCtxId);
-		m_netCtxId = -1;
-	}
-	TrophyNetTerm();
-	TrophyClientTerm();
-	dbutil::DCNClient::Finalize(false);
-	m_inited = false;
-	m_mgrLock.Unlock();
-}
-
-SceInt32 SceFriendTrophyManager::RequestMeTrophyInfo()
-{
-	if (!m_inited || m_trophyQueue == NULL)
-		return kErrListParam;
-
-	m_mgrLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(
-		new TrophyInfoJob(m_meInfo.npId, m_netCtxId, true));
-	SceInt32 ret = m_trophyQueue->Enqueue(item);
-	m_mgrLock.Unlock();
-	return ret;
-}
-
-SceInt32 SceFriendTrophyManager::RequestFriendTrophyInfo(const SceNpId &npId)
-{
-	if (!m_inited || m_trophyQueue == NULL)
-		return kErrListParam;
-
-	m_mgrLock.Lock();
-	paf::common::SharedPtr<paf::job::JobItem> item(
-		new TrophyInfoJob(npId, m_netCtxId, false));
-	SceInt32 ret = m_trophyQueue->Enqueue(item);
-	m_mgrLock.Unlock();
-	return ret;
-}
-
-SceInt32 SceFriendTrophyManager::NotifyResume()
-{
-	m_resumeLock.Lock();
-	if (!m_inited) {
-		m_resumeLock.Unlock();
-		return kErrTrophyResume;
-	}
-	m_resumeLock.Unlock();
-	return RequestMeTrophyInfo();
 }
 
 } /* namespace fl_dlg */
