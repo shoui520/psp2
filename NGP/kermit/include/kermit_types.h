@@ -119,6 +119,7 @@ char  *strtok(char *s, const char *delim);
 char  *strtok_r(char *s, const char *delim, char **saveptr);
 long   strtol(const char *nptr, char **endptr, int base);
 unsigned long strtoul(const char *nptr, char **endptr, int base);
+unsigned long _Stoul(const char *nptr, char **endptr, int base);
 double strtod(const char *nptr, char **endptr);
 int    atoi(const char *s);
 double atof(const char *s);
@@ -128,6 +129,7 @@ int    rand(void);
 void   srand(unsigned int seed);
 
 int printf(const char *fmt, ...);
+int sceClibPrintf(const char *fmt, ...);
 int sprintf(char *buf, const char *fmt, ...);
 int snprintf(char *buf, size_t size, const char *fmt, ...);
 int vsprintf(char *buf, const char *fmt, va_list ap);

@@ -1,15 +1,14 @@
 # Self-contained top-level Makefile for NGP/kermit/
-# Builds factTest (including psp2cgc-compiled GXP shaders, libpd, and SCE PRX/SELF)
-# for either SDK 4.000.000 (FW=4.00, default) or SDK 3.650.011 (FW=3.65)
+# Builds factory applications (factTest for SDK 4.00/3.65 and battCheck for SDK 3.65)
 # with zero dependency on sys/ or vsh/.
 
 FW ?= 4.00
 
-.PHONY: all all-fw shaders factTest factTest_400 factTest_365 clean
+.PHONY: all all-fw shaders factTest factTest_400 factTest_365 battCheck clean
 
-all: factTest
+all: factTest battCheck
 
-all-fw: factTest_400 factTest_365
+all-fw: factTest_400 factTest_365 battCheck
 
 shaders:
 	$(MAKE) -C src/application/factTest FW=$(FW) shaders
@@ -23,6 +22,10 @@ factTest_400:
 factTest_365:
 	$(MAKE) -C src/application/factTest FW=3.65
 
+battCheck:
+	$(MAKE) -C src/application/battCheck
+
 clean:
 	$(MAKE) -C src/application/factTest FW=4.00 clean
 	$(MAKE) -C src/application/factTest FW=3.65 clean
+	$(MAKE) -C src/application/battCheck clean

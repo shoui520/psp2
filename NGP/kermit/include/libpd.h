@@ -6,6 +6,7 @@
 #include "sce_gxm.h"
 #include "sce_devices.h"
 #include "sce_pd.h"
+#include "sce_dbgfont.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -880,10 +881,7 @@ int       sceFsUtilFatFormat(const PdFatFormatParams *params);
 
 int sceNetPrxStart(void);
 int sceNetPrxStop(void);
-int sceDbgFontInit(void *opt);
-int sceDbgFontTerm(void);
-int sceDbgFontPrint(int x, int y, SceUInt32 color, const char *str);
-int sceDbgFontFlush(const void *fbInfo);
+#define sceDbgFontTerm sceDbgFontExit
 int vshLedSetModeWrapper(int led, int mode, const void *cfg);
 int vshIoMountWrapper(int id, int arg1, int arg2);
 int vshSysconGetHardwareInfoWrapper(SceUInt32 *outHwInfo);

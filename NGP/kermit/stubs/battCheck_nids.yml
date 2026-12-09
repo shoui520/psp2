@@ -1,0 +1,82 @@
+version: 2
+firmware: 3.65
+modules:
+  battCheck_imports:
+    nid: 0x00000000
+    libraries:
+      SceLibKernel:
+        nid: 0xcae9ace6
+        functions:
+          sceKernelLockMutex: 0x1d8d7945
+          sceKernelLoadStartModule: 0x2dcc4afa
+          __sce_aeabi_idiv0: 0x4373b548
+          sceIoOpen: 0x6c60ac61
+          sceIoLseek: 0x99ba173e
+          sceKernelCreateThread: 0xc5c11ee7
+          sceKernelWaitThreadEnd: 0xddb395a9
+          sceKernelCreateMutex: 0xed53334a
+          sceKernelStartThread: 0xf08de149
+          sceClibPrintf: 0xfa26bc62
+          __sce_aeabi_ldiv0: 0xfb235848
+      SceIofilemgr:
+        nid: 0xf2ff276e
+        functions:
+          sceIoClose: 0xc70b8886
+          sceIoRead: 0xfdb32293
+      SceProcessmgr:
+        nid: 0x2dd91812
+        functions:
+          sceKernelPowerTick: 0x2252890c
+          sceKernelPowerUnlock: 0x466c0cbd
+          sceKernelPowerLock: 0x7aa73378
+      SceSysmem:
+        nid: 0x37fe725a
+        functions:
+          sceKernelFreeMemBlock: 0xa91e15ee
+          sceKernelGetMemBlockBase: 0xb8ef5818
+          sceKernelAllocMemBlock: 0xb9d5ebde
+      SceThreadmgr:
+        nid: 0x859a24b1
+        functions:
+          sceKernelUnlockMutex: 0x1a372ec8
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelDeleteMutex: 0xcb78710d
+      SceThreadmgrCoredumpTime:
+        nid: 0x5e8d0e22
+        functions:
+          sceKernelExitThread: 0x0c8a38e1
+      ScePower:
+        nid: 0x1082da7f
+        functions:
+          scePowerGetBatteryLifePercent: 0x2085d15d
+          scePowerRequestStandby: 0x2b7c7cf4
+          scePowerCancelRequest: 0xdb62c9cf
+      SceCtrl:
+        nid: 0xd197e3c7
+        functions:
+          sceCtrlReadBufferPositive: 0x67e7ab83
+      SceDisplayUser:
+        nid: 0x4faacd11
+        functions:
+          sceDisplaySetFrameBuf: 0x7a410b64
+      SceDisplay:
+        nid: 0x5ed8f994
+        functions:
+          sceDisplayWaitVblankStartCB: 0x78b41b92
+      SceLibc:
+        nid: 0xbe43bb07
+        functions:
+          strtok: 0x0289b8b3
+          strcmp: 0x1b58fa3b
+          abort: 0x20fe0fff
+          __cxa_atexit: 0x33b83b70
+          _sceLdTlsRegisterModuleInfo: 0x54f87eac
+          memset: 0x6dc1f0d8
+          exit: 0x826bbbaf
+          strlen: 0x8aecc873
+          printf: 0x9a004680
+          strncpy: 0x9f87712d
+          snprintf: 0xa1bff606
+          __at_quick_exit: 0xba2ef93e
+          __cxa_set_dso_handle_main: 0xbfe02b3a
+          _Stoul: 0xe71c5cde
