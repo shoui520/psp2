@@ -14,15 +14,11 @@ void g729Autocorr(const float *samples, float *corr)
 {
 	float windowed[G729_LPC_WINDOW_LEN];
 
-	for (int32_t i = 0; i < G729_LPC_WINDOW_LEN; i += 8) {
-		windowed[i] = samples[i] * g_g729HamWindow[i];
-		windowed[i + 1] = samples[i + 1] * g_g729HamWindow[i + 1];
-		windowed[i + 2] = samples[i + 2] * g_g729HamWindow[i + 2];
-		windowed[i + 3] = samples[i + 3] * g_g729HamWindow[i + 3];
-		windowed[i + 4] = samples[i + 4] * g_g729HamWindow[i + 4];
-		windowed[i + 5] = samples[i + 5] * g_g729HamWindow[i + 5];
-		windowed[i + 6] = samples[i + 6] * g_g729HamWindow[i + 6];
-		windowed[i + 7] = samples[i + 7] * g_g729HamWindow[i + 7];
+	for (int32_t i = 0; i < G729_LPC_WINDOW_LEN; i += 4) {
+		windowed[i] = g_g729HamWindow[i] * samples[i];
+		windowed[i + 1] = g_g729HamWindow[i + 1] * samples[i + 1];
+		windowed[i + 2] = g_g729HamWindow[i + 2] * samples[i + 2];
+		windowed[i + 3] = g_g729HamWindow[i + 3] * samples[i + 3];
 	}
 
 	for (uint32_t lag = 0; lag <= 12U; lag++) {
@@ -33,11 +29,11 @@ void g729Autocorr(const float *samples, float *corr)
 		uint32_t j;
 
 		for (j = 0; j < limit; j += 2) {
-			accEven += windowed[j] * windowed[j + lag];
-			accOdd += windowed[j + 1] * windowed[j + lag + 1];
+			accEven += windowed[j + lag] * windowed[j];
+			accOdd += windowed[j + lag + 1] * windowed[j + 1];
 		}
 		for (; j < rem; j++)
-			accEven += windowed[j] * windowed[j + lag];
+			accEven += windowed[j + lag] * windowed[j];
 		corr[lag] = accEven + accOdd;
 	}
 

@@ -12,7 +12,7 @@ void g729GetLspPol(const float *lsp, float *poly)
 		float b = -2.0f * (*lsp);
 		*f = b * f[-1] + 2.0f * f[-2];
 		for (int32_t j = i - 1; j > 1; j--)
-			poly[j] += b * poly[j - 1] + poly[j - 2];
+			poly[j] = poly[j] + poly[j - 2] + b * poly[j - 1];
 		poly[1] += b;
 		f++;
 		lsp += 2;

@@ -96,8 +96,10 @@ set_source_files_properties(g729_phdisp.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
 set_source_files_properties(g729_bwfwfunc.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
+# EnerDb's log2 test is an unordered vcmpe/blt (trapping, NaN-aware compare) and its
+# zero-length window joins the shared tail (no jump threading or cross jumping).
 set_source_files_properties(g729_lpccp.c
-	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
+	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math;-fno-finite-math-only;-ftrapping-math;-fno-tree-dominator-opts;-fno-crossjumping")
 set_source_files_properties(g729_taming.c
 	PROPERTIES COMPILE_OPTIONS "-O2;-funroll-loops;--param=max-unroll-times=2;-ffast-math")
 set_source_files_properties(g729_gainpred.c

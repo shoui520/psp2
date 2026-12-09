@@ -2,12 +2,19 @@
 
 G729_VFP float g729EnerDb(const float *synth, int32_t lWindow)
 {
-	float energy = 0.0f;
-	for (int32_t i = 0; i < lWindow; i++)
-		energy += synth[i] * synth[i];
+	float energy0 = 0.0f, energy1 = 0.0f, energy2 = 0.0f, energy3 = 0.0f;
+	const float *x = synth;
+	for (int32_t i = 0; i < lWindow; i += 4) {
+		energy0 += x[0] * x[0];
+		energy1 += x[1] * x[1];
+		energy2 += x[2] * x[2];
+		energy3 += x[3] * x[3];
+		x += 4;
+	}
+	float energy = energy0 + (energy1 + (energy2 + energy3));
 
 	float log2Energy = g729Log10f(energy) / g729Log10f(2.0f);
-	if (log2Energy < 4.0f)
+	if (!(log2Energy >= 4.0f))
 		return 0.005f;
 	if (energy > 2147483648.0f)
 		return 93.181396f;
