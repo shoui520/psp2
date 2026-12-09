@@ -33,7 +33,11 @@ static ExtiPin consoleOff(0, 4, 1);
 static CountBlinker idleBlinker(&led0, 200000);
 #if MOTION_IMAGE != 0
 static PeriodicTimer tickTimer;
+#if MOTION_IMAGE == 2
+static Ticker ticker(&tickTimer, 1);
+#else
 static Ticker ticker(&tickTimer, 0);
+#endif
 static bool stopped;
 #endif
 

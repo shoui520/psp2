@@ -105,16 +105,14 @@ void HifSpi::OnSend()
 
 void HifSpi::OnReady()
 {
-#if MOTION_IMAGE == 0
 	if (receiving_) {
 		pending_ = false;
+#if MOTION_IMAGE == 0
 		line1_->Set(1);
+#endif
 	} else {
 		pending_ = true;
 	}
-#else
-	pending_ = !receiving_;
-#endif
 }
 
 #if MOTION_IMAGE != 0
