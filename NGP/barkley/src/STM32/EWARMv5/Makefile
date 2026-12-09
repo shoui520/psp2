@@ -48,9 +48,10 @@ CFLAGS := $(TARGET) -O2 -ffreestanding -fno-common -std=gnu99 $(DEFINES) $(INCLU
 LIBCFLAGS := $(CFLAGS) -fno-inline
 # IAR called the small member functions (no inlining), did not turn calls into jumps, and
 # compiled a switch as compares; it called a function again for each call (no merging of
-# calls GCC finds pure)
+# calls GCC finds pure), reloaded a field after a store through any pointer (no
+# type-based aliasing) and kept a loop's test at its top (no copied loop header)
 CXXFLAGS := $(TARGET) -O2 -ffreestanding -fno-common -fno-exceptions -fno-rtti \
-	-fno-threadsafe-statics -fno-use-cxa-atexit -fno-inline -fno-optimize-sibling-calls -fno-ipa-sra -fno-ipa-cp -fno-ipa-pure-const \
+	-fno-threadsafe-statics -fno-use-cxa-atexit -fno-inline -fno-optimize-sibling-calls -fno-ipa-sra -fno-ipa-cp -fno-ipa-pure-const -fno-strict-aliasing -fno-tree-ch \
 	-fno-jump-tables \
 	$(DEFINES) $(INCLUDES)
 
