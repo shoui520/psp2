@@ -226,18 +226,20 @@ void DataListPage::HighlightItem(paf::ui::ListItem *item, bool brighten)
 	if (item == NULL)
 		return;
 
-	SceSize cellIdx = static_cast<SceSize>(item->GetCellIndex());
-	if (cellIdx >= m_items.size())
+	paf::ui::Widget *balloon = item->FindChild(paf::IDParam(kItemBalloonPlaneId), 0);
+	if (balloon == NULL)
 		return;
 
-	IntrusivePtr<GcdItemEntry> entry = m_items[cellIdx];
-	if (entry.Get() == NULL || entry->GetSender().Get() == NULL)
+	SceInt32 cellIdx = item->GetCellIndex();
+	if (cellIdx < 0 || static_cast<SceSize>(cellIdx) >= m_items.size())
 		return;
 
-	paf::ui::Plane *balloon =
-		GCD_FIND_CHILD_CAST(item, kItemBalloonPlaneId, paf::ui::Plane);
-	if (balloon != NULL)
-		entry->GetSender()->ApplyPanelColor(balloon, brighten);
+	IntrusivePtr<GcdItemEntry> entry = m_items[static_cast<SceSize>(cellIdx)];
+	if (entry.Get() == NULL)
+		return;
+
+	IntrusivePtr<UserItem> sender = entry->GetSender();
+	sender->ApplyPanelColor(balloon, brighten);
 }
 
 SceInt32 DataListPage::OnEvent(IntrusivePtr<DialogEvent> ev)

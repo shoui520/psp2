@@ -19,12 +19,30 @@ psp2_module(vs0_sys_external_libcdlg_game_custom_data_impl KIND user COMPILER sn
 	gcd_page_detail.cpp
 	gcd_page_send.cpp
 	gcd_page_mgr.cpp
-	gcd_page_base.cpp
+	gcd_popup_page_base.cpp
+	gcd_item_entry.cpp
 	gcd_task.cpp
+	gcd_error_dialog_ctrl.cpp
+	gcd_msg_dialog_ctrl.cpp
 	gcd_dialog_mgr.cpp
+	gcd_user_item.cpp
+	gcd_data_mgr.cpp
 	gcd_items.cpp
 	gcd_page_get.cpp
 	gcd_req_mgr.cpp
+	gcd_send_param.cpp
+	gcd_task_base.cpp
+	gcd_task_fetch_detail.cpp
+	gcd_task_send_item.cpp
+	gcd_task_fetch_icon.cpp
+	gcd_task_fetch_thumb.cpp
+	gcd_task_init_service.cpp
+	gcd_task_fetch_list.cpp
+	gcd_task_update_flag.cpp
+	gcd_util.cpp
+	gcd_dialog_event.cpp
+	gcd_page_base.cpp
+	gcd_dialog_ctrl_base.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/cg/programs.S
@@ -33,6 +51,7 @@ psp2_module(vs0_sys_external_libcdlg_game_custom_data_impl KIND user COMPILER sn
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	gcd_module_crt.c
+	gcd_core_base.cpp
 	gcd_core.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
@@ -67,12 +86,12 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
-	PROPERTIES COMPILE_DEFINITIONS "ACTIVITY_SHADER_CDLG;ACTIVITY_SHADER_DIRECT_SPEC"
+	PROPERTIES COMPILE_DEFINITIONS "ACTIVITY_SHADER_CDLG;ACTIVITY_SHADER_DIRECT_SPEC;ACTIVITY_SHADER_OUTLINE_CDLG_PTRS"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
-	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES;POPUP_LIST_INLINE_COL_DTOR;PAF_HANDLER_NOINLINE_CB;PAF_IDPARAM_NOINLINE_DEFAULT"
+	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES;POPUP_LIST_INLINE_COL_DTOR;POPUP_LIST_NO_CALLBACK_BASE;PAF_HANDLER_NOINLINE_CB;PAF_IDPARAM_NOINLINE_DEFAULT"
 )
 
 # The SDK's libSceHmac and libSceSha1, which Sony built with GCC and without stack guards

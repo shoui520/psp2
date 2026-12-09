@@ -84,8 +84,33 @@ int sceGameCustomDataDialogAbort(void);
 
 namespace gcd_dlg {
 
-using gcd_core::RefObj;
 using gcd_core::IntrusivePtr;
+
+/* Dialog-layer reference-counted base class (distinct vtable from gcd_core::RefObj) */
+class RefObj {
+public:
+	RefObj() : m_refCount(0) {}
+	virtual ~RefObj() {}
+
+	void AddRef()
+	{
+		sceAtomicMemoryBarrier();
+		sceAtomicIncrement32Relaxed(&m_refCount);
+		sceAtomicMemoryBarrier();
+	}
+
+	void Release()
+	{
+		sceAtomicMemoryBarrier();
+		SceInt32 prev = sceAtomicDecrement32Relaxed(&m_refCount);
+		sceAtomicMemoryBarrier();
+		if (prev - 1 <= 0)
+			delete this;
+	}
+
+private:
+	volatile SceInt32 m_refCount;
+};
 
 /* Default neutral gray panel color (0.6, 0.6, 0.6, 1.0) emitted per TU */
 static const paf::math::v4 kDefaultGrayColor(0.6f, 0.6f, 0.6f, 1.0f);
@@ -623,7 +648,7 @@ public:
 
 	__attribute__((noinline)) paf::thread::RMutex &GetLock() { return m_lock; }
 	IntrusivePtr<GcdReqWaiter> Register(SceInt32 reqId);
-	SceInt32 FindReqId(const IntrusivePtr<GcdReqWaiter> &waiter);
+	SceInt32 FindReqId(IntrusivePtr<GcdReqWaiter> waiter);
 	SceInt32 Wait(IntrusivePtr<GcdReqWaiter> waiter);
 	void NotifyResult(SceInt32 reqId, SceInt32 result);
 
@@ -992,6 +1017,7 @@ private:
 		virtual void Dispose(DisposeParam &param)
 		{
 			m_owner->DisposeListItem(param);
+			paf::ui::listview::ItemFactory::Dispose(param);
 		}
 		virtual void Start(StartParam &param) { (void)param; }
 		virtual void Stop(StopParam &param) { (void)param; }
@@ -1063,6 +1089,7 @@ private:
 		virtual void Dispose(DisposeParam &param)
 		{
 			m_owner->DisposeListItem(param);
+			paf::ui::listview::ItemFactory::Dispose(param);
 		}
 		virtual void Start(StartParam &param) { (void)param; }
 		virtual void Stop(StopParam &param) { (void)param; }
@@ -1244,5 +1271,14 @@ private:
 };
 
 } /* namespace gcd_dlg */
+
+namespace paf {
+
+template<>
+int vector<gcd_core::IntrusivePtr<gcd_dlg::UserItem>,
+	   allocator<gcd_core::IntrusivePtr<gcd_dlg::UserItem> > >::push_back(
+	const gcd_core::IntrusivePtr<gcd_dlg::UserItem> &val);
+
+} /* namespace paf */
 
 #endif /* GCD_IMPL_COMMON_H */

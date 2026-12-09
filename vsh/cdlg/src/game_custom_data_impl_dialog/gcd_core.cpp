@@ -19,6 +19,7 @@
 #include <std/string.h>
 #include <common/char_encoding.h>
 #include "gcd_common.h"
+#include "gcd_core_base.h"
 
 namespace gcd_core {
 
@@ -174,30 +175,6 @@ static void BuildFieldsQuery(const FieldMaskEntry *entries, SceSize count,
 
 /* --- Streaming JSON token parser (0x81035c90..0x810363f0) --- */
 
-enum JsonTokenKind {
-	JSON_TOK_OBJ_BEGIN = 0,
-	JSON_TOK_OBJ_END   = 1,
-	JSON_TOK_ARR_BEGIN = 2,
-	JSON_TOK_ARR_END   = 3,
-	JSON_TOK_KEY       = 4,
-	JSON_TOK_VALUE     = 5
-};
-
-enum JsonValueKind {
-	JSON_VAL_NONE   = 0,
-	JSON_VAL_NULL   = 1,
-	JSON_VAL_BOOL   = 2,
-	JSON_VAL_NUMBER = 3,
-	JSON_VAL_STRING = 4
-};
-
-struct JsonToken {
-	SceInt32 tokenKind;
-	SceInt32 valueKind;
-	const char *data;
-	SceSize length;
-};
-
 static __attribute__((noinline)) bool MatchJsonKey(const JsonToken *tok, SceInt32 *outState,
 			 const JsonKeyState *table, SceSize count)
 {
@@ -212,186 +189,164 @@ static __attribute__((noinline)) bool MatchJsonKey(const JsonToken *tok, SceInt3
 	return false;
 }
 
-class StreamingJsonParser {
-public:
-	__attribute__((noinline)) StreamingJsonParser()
-		: m_inString(false),
-		  m_valKind(JSON_VAL_NONE),
-		  m_prevChar('\0')
-	{
-	}
+} /* anonymous namespace */
 
-	virtual ~StreamingJsonParser() {}
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx) = 0;
+void StreamingJsonParser::Feed(const char *buf, SceSize len, void *ctx)
+{
+	const char *cur = buf;
+	const char *end = buf + len;
+	const char *segStart = buf;
 
-	void Feed(const char *buf, SceSize len, void *ctx)
-	{
-		const char *cur = buf;
-		const char *end = buf + len;
-		const char *segStart = buf;
-
-		while (cur < end && cur != NULL) {
-			char ch = *cur;
-			if (m_inString) {
-				if (ch == '"' && m_prevChar != '\\') {
-					if (cur > segStart)
-						m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
-					m_inString = false;
-					segStart = cur + 1;
-				}
-				m_prevChar = ch;
-				++cur;
-				continue;
-			}
-
-			switch (ch) {
-			case ' ':
-			case '\t':
-			case '\r':
-			case '\n':
+	while (cur < end && cur != NULL) {
+		char ch = *cur;
+		if (m_inString) {
+			if (ch == '"' && m_prevChar != '\\') {
 				if (cur > segStart)
 					m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+				m_inString = false;
 				segStart = cur + 1;
-				break;
-			case '{': {
-				JsonToken tok;
-				sce_paf_memset(&tok, 0, sizeof(tok));
-				tok.tokenKind = JSON_TOK_OBJ_BEGIN;
-				OnJsonToken(&tok, ctx);
-				segStart = cur + 1;
-				break;
 			}
-			case '[': {
-				JsonToken tok;
-				sce_paf_memset(&tok, 0, sizeof(tok));
-				tok.tokenKind = JSON_TOK_ARR_BEGIN;
-				OnJsonToken(&tok, ctx);
-				segStart = cur + 1;
-				break;
-			}
-			case ':': {
-				JsonToken tok;
-				tok.tokenKind = JSON_TOK_KEY;
-				tok.valueKind = JSON_VAL_STRING;
-				tok.data = m_accum.c_str();
-				tok.length = m_accum.size();
-				OnJsonToken(&tok, ctx);
-				m_accum.assign(NULL, 0);
-				m_valKind = JSON_VAL_NUMBER;
-				segStart = cur + 1;
-				break;
-			}
-			case '"': {
-				m_valKind = JSON_VAL_STRING;
-				m_accum.assign(NULL, 0);
-				m_inString = true;
-				const char *strStart = cur + 1;
-				char prev = m_prevChar;
-				++cur;
-				while (cur < end) {
-					if (*cur == '"' && prev != '\\') {
-						if (cur > strStart) {
-							m_accum.append(strStart,
-								       static_cast<SceSize>(cur - strStart));
-						}
-						m_inString = false;
-						segStart = cur + 1;
-						break;
-					}
-					prev = *cur++;
-					m_prevChar = prev;
-				}
-				if (m_inString) {
+			m_prevChar = ch;
+			++cur;
+			continue;
+		}
+
+		switch (ch) {
+		case ' ':
+		case '\t':
+		case '\r':
+		case '\n':
+			if (cur > segStart)
+				m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+			segStart = cur + 1;
+			break;
+		case '{': {
+			JsonToken tok;
+			sce_paf_memset(&tok, 0, sizeof(tok));
+			tok.tokenKind = JSON_TOK_OBJ_BEGIN;
+			OnJsonToken(&tok, ctx);
+			segStart = cur + 1;
+			break;
+		}
+		case '[': {
+			JsonToken tok;
+			sce_paf_memset(&tok, 0, sizeof(tok));
+			tok.tokenKind = JSON_TOK_ARR_BEGIN;
+			OnJsonToken(&tok, ctx);
+			segStart = cur + 1;
+			break;
+		}
+		case ':': {
+			JsonToken tok;
+			tok.tokenKind = JSON_TOK_KEY;
+			tok.valueKind = JSON_VAL_STRING;
+			tok.data = m_accum.c_str();
+			tok.length = m_accum.size();
+			OnJsonToken(&tok, ctx);
+			m_accum.assign(NULL, 0);
+			m_valKind = JSON_VAL_NUMBER;
+			segStart = cur + 1;
+			break;
+		}
+		case '"': {
+			m_valKind = JSON_VAL_STRING;
+			m_accum.assign(NULL, 0);
+			m_inString = true;
+			const char *strStart = cur + 1;
+			char prev = m_prevChar;
+			++cur;
+			while (cur < end) {
+				if (*cur == '"' && prev != '\\') {
 					if (cur > strStart) {
 						m_accum.append(strStart,
 							       static_cast<SceSize>(cur - strStart));
 					}
-					m_prevChar = *(end - 1);
-					return;
+					m_inString = false;
+					segStart = cur + 1;
+					break;
 				}
-				break;
+				prev = *cur++;
+				m_prevChar = prev;
 			}
-			case ',':
-			case ']':
-			case '}': {
-				if (cur > segStart)
-					m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
-				if (m_valKind != JSON_VAL_NONE) {
-					JsonToken tok;
-					sce_paf_memset(&tok, 0, sizeof(tok));
-					tok.tokenKind = JSON_TOK_VALUE;
-					tok.valueKind = m_valKind;
-					if (m_valKind == JSON_VAL_STRING) {
-						UnescapeJsonRange(m_accum.c_str(),
-								  m_accum.c_str() + m_accum.size(),
-								  m_accum);
-					}
-					tok.data = m_accum.c_str();
-					tok.length = m_accum.size();
-					OnJsonToken(&tok, ctx);
+			if (m_inString) {
+				if (cur > strStart) {
+					m_accum.append(strStart,
+						       static_cast<SceSize>(cur - strStart));
 				}
-				m_accum.assign(NULL, 0);
-				m_valKind = JSON_VAL_NONE;
-				if (ch == '}') {
-					JsonToken tok;
-					sce_paf_memset(&tok, 0, sizeof(tok));
-					tok.tokenKind = JSON_TOK_OBJ_END;
-					OnJsonToken(&tok, ctx);
-				} else if (ch == ']') {
-					JsonToken tok;
-					sce_paf_memset(&tok, 0, sizeof(tok));
-					tok.tokenKind = JSON_TOK_ARR_END;
-					OnJsonToken(&tok, ctx);
-				}
-				segStart = cur + 1;
-				break;
+				m_prevChar = *(end - 1);
+				return;
 			}
-			case 't':
-			case 'f':
-				if (m_valKind == JSON_VAL_NONE) {
-					m_valKind = JSON_VAL_BOOL;
-					segStart = cur;
+			break;
+		}
+		case ',':
+		case ']':
+		case '}': {
+			if (cur > segStart)
+				m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+			if (m_valKind != JSON_VAL_NONE) {
+				JsonToken tok;
+				sce_paf_memset(&tok, 0, sizeof(tok));
+				tok.tokenKind = JSON_TOK_VALUE;
+				tok.valueKind = m_valKind;
+				if (m_valKind == JSON_VAL_STRING) {
+					UnescapeJsonRange(m_accum.c_str(),
+							  m_accum.c_str() + m_accum.size(),
+							  m_accum);
 				}
-				break;
-			case 'n':
-				if (m_valKind == JSON_VAL_NONE) {
-					m_valKind = JSON_VAL_NULL;
-					segStart = cur;
-				}
-				break;
-			case '0': case '1': case '2': case '3': case '4':
-			case '5': case '6': case '7': case '8': case '9':
-				if (m_valKind == JSON_VAL_NONE) {
-					m_valKind = JSON_VAL_NUMBER;
-					segStart = cur;
-				}
-				break;
-			default:
-				break;
+				tok.data = m_accum.c_str();
+				tok.length = m_accum.size();
+				OnJsonToken(&tok, ctx);
 			}
-
-			m_prevChar = *cur++;
+			m_accum.assign(NULL, 0);
+			m_valKind = JSON_VAL_NONE;
+			if (ch == '}') {
+				JsonToken tok;
+				sce_paf_memset(&tok, 0, sizeof(tok));
+				tok.tokenKind = JSON_TOK_OBJ_END;
+				OnJsonToken(&tok, ctx);
+			} else if (ch == ']') {
+				JsonToken tok;
+				sce_paf_memset(&tok, 0, sizeof(tok));
+				tok.tokenKind = JSON_TOK_ARR_END;
+				OnJsonToken(&tok, ctx);
+			}
+			segStart = cur + 1;
+			break;
+		}
+		case 't':
+		case 'f':
+			if (m_valKind == JSON_VAL_NONE) {
+				m_valKind = JSON_VAL_BOOL;
+				segStart = cur;
+			}
+			break;
+		case 'n':
+			if (m_valKind == JSON_VAL_NONE) {
+				m_valKind = JSON_VAL_NULL;
+				segStart = cur;
+			}
+			break;
+		case '0': case '1': case '2': case '3': case '4':
+		case '5': case '6': case '7': case '8': case '9':
+			if (m_valKind == JSON_VAL_NONE) {
+				m_valKind = JSON_VAL_NUMBER;
+				segStart = cur;
+			}
+			break;
+		default:
+			break;
 		}
 
-		if (cur > segStart)
-			m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+		m_prevChar = *cur++;
 	}
 
-private:
-	bool m_inString;
-	SceInt32 m_valKind;
-	paf::string m_accum;
-	char m_prevChar;
-};
+	if (cur > segStart)
+		m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
+}
+
+namespace {
 
 /* --- Streaming IO interface & multipart/mixed encoder (0x81034af8..0x810350cc) --- */
-
-class GcdIoStream {
-public:
-	virtual ~GcdIoStream() {}
-	virtual SceInt32 Read(void *buf, SceSize size) = 0;
-	virtual SceInt32 Write(const void *buf, SceSize size) = 0;
-};
 
 class NullIoStream : public GcdIoStream {
 public:
@@ -1032,192 +987,135 @@ public:
 	SceInt32 m_toPlatform;
 };
 
-/* --- Request hierarchy (0x8103192c..0x81034534) --- */
+} /* anonymous namespace */
 
-class SceGcdCoreImpl;
+SceInt32 GcdRequestBase::Read(void *buf, SceSize size)
+{
+	return sceNpWebApiReadData(m_webReqId, buf, size);
+}
 
-class GcdRequestBase : public RefObj, public GcdIoStream {
-public:
-	__attribute__((noinline)) GcdRequestBase()
-		: m_aborted(false),
-		  m_reqId(static_cast<SceInt32>(reinterpret_cast<uintptr_t>(this) & 0x7FFFFFFFu)),
-		  m_webReqId(-1),
-		  m_core(NULL),
-		  m_flags(0),
-		  m_sentBytes(0)
-	{
-		m_sendSizeLock.Create("SceGcdCoreSendSizeLock");
-	}
-
-	__attribute__((noinline)) virtual ~GcdRequestBase()
-	{
-		CloseRequest();
-		m_sendSizeLock.Destroy();
-	}
-
-	virtual SceInt32 Prepare() { return 0; }
-	virtual SceInt32 GetKind() const = 0;
-	virtual SceInt32 GetReqId() const { return m_reqId; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_GET; }
-	virtual const char *GetPath() const { return m_path.c_str(); }
-	virtual SceSize GetContentLength() const { return 0; }
-	virtual const char *GetContentType() const { return NULL; }
-	virtual void SetFlags(SceUInt32 flags) { m_flags = flags; }
-	virtual SceUInt32 GetFlags() const { return m_flags; }
-	virtual SceInt32 SendBody() { return Write(NULL, 0); }
-	virtual SceInt32 ReceiveBody() { return 0; }
-
-	virtual SceInt32 Read(void *buf, SceSize size)
-	{
-		return sceNpWebApiReadData(m_webReqId, buf, size);
-	}
-
-	virtual SceInt32 Write(const void *buf, SceSize size);
-
-	__attribute__((noinline)) void CloseRequest()
-	{
-		if (m_webReqId >= 0) {
-			sceNpWebApiDeleteRequest(m_webReqId);
-			m_webReqId = -1;
-		}
-	}
-
-	__attribute__((noinline)) SceInt32 Abort()
-	{
-		if (GetContentLength() != 0) {
-			ScopedLock lock(&m_sendSizeLock);
-			if (m_sentBytes + 2 == GetContentLength() || m_sentBytes == GetContentLength())
-				return 0;
-			m_aborted = true;
-			return sceNpWebApiAbortRequest(m_webReqId);
-		}
+__attribute__((noinline)) SceInt32 GcdRequestBase::Abort()
+{
+	if (GetContentLength() != 0) {
+		ScopedLock lock(&m_sendSizeLock);
+		if (m_sentBytes + 2 == GetContentLength() || m_sentBytes == GetContentLength())
+			return 0;
 		m_aborted = true;
 		return sceNpWebApiAbortRequest(m_webReqId);
 	}
+	m_aborted = true;
+	return sceNpWebApiAbortRequest(m_webReqId);
+}
 
-	SceInt32 CreateWebRequest(SceInt32 libCtxId, SceGcdCoreImpl *core);
+__attribute__((noinline)) SceInt32 GcdRequestBase::GetHttpStatus(int *outStatus)
+{
+	return sceNpWebApiGetHttpStatusCode(m_webReqId, outStatus);
+}
 
-	__attribute__((noinline)) SceInt32 GetHttpStatus(int *outStatus)
-	{
-		return sceNpWebApiGetHttpStatusCode(m_webReqId, outStatus);
-	}
-
-	__attribute__((noinline)) SceInt32 GetContentLengthHeader(SceSize *outLen)
-	{
-		*outLen = 0;
-		SceSize hdrLen = 0;
-		SceInt32 ret = sceNpWebApiGetHttpResponseHeaderValueLength(
-			m_webReqId, "Content-Length", &hdrLen);
-		if (ret >= 0) {
-			char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
-			if (buf != NULL) {
-				sce_paf_memset(buf, 0, hdrLen + 1);
-				ret = sceNpWebApiGetHttpResponseHeaderValue(
-					m_webReqId, "Content-Length", buf, hdrLen);
-				if (ret >= 0)
-					*outLen = static_cast<SceSize>(sce_paf_atoi(buf));
-				sce_paf_free(buf);
-			}
+__attribute__((noinline)) SceInt32 GcdRequestBase::GetContentLengthHeader(SceSize *outLen)
+{
+	*outLen = 0;
+	SceSize hdrLen = 0;
+	SceInt32 ret = sceNpWebApiGetHttpResponseHeaderValueLength(
+		m_webReqId, "Content-Length", &hdrLen);
+	if (ret >= 0) {
+		char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
+		if (buf != NULL) {
+			sce_paf_memset(buf, 0, hdrLen + 1);
+			ret = sceNpWebApiGetHttpResponseHeaderValue(
+				m_webReqId, "Content-Length", buf, hdrLen);
+			if (ret >= 0)
+				*outLen = static_cast<SceSize>(sce_paf_atoi(buf));
+			sce_paf_free(buf);
 		}
-		return ret;
 	}
+	return ret;
+}
 
-	__attribute__((noinline)) SceInt32 GetContentTypeHeader(paf::string &outType)
-	{
-		SceSize hdrLen = 0;
-		if (sceNpWebApiGetHttpResponseHeaderValueLength(
-			    m_webReqId, "Content-Type", &hdrLen) >= 0) {
-			char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
-			if (buf != NULL) {
-				sce_paf_memset(buf, 0, hdrLen + 1);
-				if (sceNpWebApiGetHttpResponseHeaderValue(
-					    m_webReqId, "Content-Type", buf, hdrLen) >= 0) {
-					outType.assign(buf, sce_paf_strlen(buf));
-				}
-				sce_paf_free(buf);
+__attribute__((noinline)) SceInt32 GcdRequestBase::GetContentTypeHeader(paf::string &outType)
+{
+	SceSize hdrLen = 0;
+	if (sceNpWebApiGetHttpResponseHeaderValueLength(
+		    m_webReqId, "Content-Type", &hdrLen) >= 0) {
+		char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
+		if (buf != NULL) {
+			sce_paf_memset(buf, 0, hdrLen + 1);
+			if (sceNpWebApiGetHttpResponseHeaderValue(
+				    m_webReqId, "Content-Type", buf, hdrLen) >= 0) {
+				outType.assign(buf, sce_paf_strlen(buf));
 			}
+			sce_paf_free(buf);
 		}
-		return 0;
 	}
+	return 0;
+}
 
-	void InitEvent(GcdCallbackEvent &ev)
-	{
-		sce_paf_memset(&ev, 0, sizeof(ev));
-		ev.kind = GetKind();
-		ev.reqId = GetReqId();
-	}
+void GcdRequestBase::InitEvent(GcdCallbackEvent &ev)
+{
+	sce_paf_memset(&ev, 0, sizeof(ev));
+	ev.kind = GetKind();
+	ev.reqId = GetReqId();
+}
 
-	void DispatchEvent(const GcdCallbackEvent &ev);
+void GcdRequestBase::SetPathFmt(const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+	va_end(ap);
+	if (needed < 0)
+		return;
+	char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
+	if (buf == NULL)
+		return;
+	va_start(ap, fmt);
+	sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
+	va_end(ap);
+	m_path.assign(buf, sce_paf_strlen(buf));
+	sce_paf_free(buf);
+}
 
-	void SetPathFmt(const char *fmt, ...)
-	{
-		va_list ap;
-		va_start(ap, fmt);
-		int needed = sce_paf_vsnprintf(NULL, 0, fmt, ap);
-		va_end(ap);
-		if (needed < 0)
-			return;
-		char *buf = static_cast<char *>(sce_paf_malloc(static_cast<SceSize>(needed) + 1));
-		if (buf == NULL)
-			return;
-		va_start(ap, fmt);
-		sce_paf_vsnprintf(buf, static_cast<SceSize>(needed) + 1, fmt, ap);
-		va_end(ap);
-		m_path.assign(buf, sce_paf_strlen(buf));
-		sce_paf_free(buf);
-	}
+__attribute__((noinline)) SceInt32 GcdRequestBase::ReceiveToDataSource(const DataSource *dest)
+{
+	SceInt32 err = 0;
+	SceSize bytesRead = 0;
 
-	__attribute__((noinline)) SceInt32 ReceiveToDataSource(const DataSource *dest)
-	{
-		SceInt32 err = 0;
-		SceSize bytesRead = 0;
-
-		if (dest->ptr == NULL) {
-			err = kErrInvalidArg;
-		} else if (dest->type == DATA_SOURCE_FILE) {
-			IoFile file;
-			if (file.Open(static_cast<const char *>(dest->ptr), 1) == 0)
+	if (dest->ptr == NULL) {
+		err = kErrInvalidArg;
+	} else if (dest->type == DATA_SOURCE_FILE) {
+		IoFile file;
+		if (file.Open(static_cast<const char *>(dest->ptr), 1) == 0)
+			return kErrIoFailed;
+		SceUInt8 buf[8192];
+		for (;;) {
+			SceInt32 n = Read(buf, sizeof(buf));
+			if (n == 0)
+				break;
+			if (n < 0 || file.Write(buf, static_cast<SceSize>(n)) < 0)
 				return kErrIoFailed;
-			SceUInt8 buf[8192];
-			for (;;) {
-				SceInt32 n = Read(buf, sizeof(buf));
-				if (n == 0)
-					break;
-				if (n < 0 || file.Write(buf, static_cast<SceSize>(n)) < 0)
-					return kErrIoFailed;
-			}
-		} else if (dest->type == DATA_SOURCE_MEMORY) {
-			SceInt32 n = Read(const_cast<void *>(dest->ptr), dest->size);
-			if (n >= 0) {
-				bytesRead = static_cast<SceSize>(n);
-				err = 0;
-			} else {
-				err = n;
-			}
-		} else {
-			return kErrInvalidArg;
 		}
-
-		GcdCallbackEvent ev;
-		InitEvent(ev);
-		ev.result = err;
-		ev.argA = const_cast<DataSource *>(dest);
-		ev.argB = reinterpret_cast<void *>(static_cast<uintptr_t>(bytesRead));
-		DispatchEvent(ev);
-		return err;
+	} else if (dest->type == DATA_SOURCE_MEMORY) {
+		SceInt32 n = Read(const_cast<void *>(dest->ptr), dest->size);
+		if (n >= 0) {
+			bytesRead = static_cast<SceSize>(n);
+			err = 0;
+		} else {
+			err = n;
+		}
+	} else {
+		return kErrInvalidArg;
 	}
 
-	paf::common::SharedPtr<paf::File> CreateStreamFile();
+	GcdCallbackEvent ev;
+	InitEvent(ev);
+	ev.result = err;
+	ev.argA = const_cast<DataSource *>(dest);
+	ev.argB = reinterpret_cast<void *>(static_cast<uintptr_t>(bytesRead));
+	DispatchEvent(ev);
+	return err;
+}
 
-	bool m_aborted;
-	paf::string m_path;
-	SceInt32 m_reqId;
-	SceInt64 m_webReqId;
-	SceGcdCoreImpl *m_core;
-	SceUInt32 m_flags;
-	SceSize m_sentBytes;
-	LwMutex m_sendSizeLock;
-};
+namespace {
 
 /* --- GcdWebApiFile (0x81034534..0x81034748, vtable 0x8104F47C) --- */
 
@@ -1314,10 +1212,14 @@ private:
 	IntrusivePtr<GcdRequestBase> m_req;
 };
 
+} /* anonymous namespace */
+
 __attribute__((noinline)) paf::common::SharedPtr<paf::File> GcdRequestBase::CreateStreamFile()
 {
 	return paf::common::SharedPtr<paf::File>(new GcdWebApiFile(this));
 }
+
+namespace {
 
 /* --- Concrete request subclasses --- */
 
@@ -2004,6 +1906,8 @@ static void DefaultCoreCallback(const GcdCallbackEvent *ev, void *userData)
 	(void)userData;
 }
 
+} /* anonymous namespace */
+
 class SceGcdCoreImpl : public IGcdCore, public paf::thread::Thread {
 public:
 	__attribute__((noinline)) SceGcdCoreImpl(SceInt32 prio, SceSize stackSize)
@@ -2383,8 +2287,6 @@ __attribute__((noinline)) void GcdRequestBase::DispatchEvent(const GcdCallbackEv
 {
 	m_core->InvokeCallback(ev);
 }
-
-} /* anonymous namespace */
 
 /* --- Public helpers --- */
 

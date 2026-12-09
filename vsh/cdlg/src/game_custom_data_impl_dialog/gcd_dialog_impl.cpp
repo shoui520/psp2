@@ -146,23 +146,49 @@ static void OnPluginExit(paf::Plugin *plugin)
 	}
 }
 
+static void OnPluginBoot(paf::Plugin *plugin)
+{
+	(void)plugin;
+}
+
 struct GcdPluginInterface {
+	void (*onBoot)(paf::Plugin *plugin);
 	void (*onInit)(paf::Plugin *plugin);
 	void (*onStart)(paf::Plugin *plugin);
 	void (*onStop)(paf::Plugin *plugin);
 	void (*onExit)(paf::Plugin *plugin);
-	SceUInt32 reserved;
 };
 
 static GcdPluginInterface s_pluginInterface = {
+	OnPluginBoot,
 	OnPluginInit,
 	OnPluginStart,
 	OnPluginStop,
-	OnPluginExit,
-	0
+	OnPluginExit
 };
 
 } /* namespace gcd_dlg */
+
+namespace paf {
+
+template<>
+__attribute__((noinline))
+int vector<gcd_core::IntrusivePtr<gcd_dlg::UserItem>,
+	   allocator<gcd_core::IntrusivePtr<gcd_dlg::UserItem> > >::push_back(
+	const gcd_core::IntrusivePtr<gcd_dlg::UserItem> &val)
+{
+	int res = 1;
+
+	if (count + 1 > limit)
+		res = reserve(limit + 10);
+	if (res != 0) {
+		new (&ptr[count]) gcd_core::IntrusivePtr<gcd_dlg::UserItem>(val);
+		res = ++count;
+	}
+	return res;
+}
+
+} /* namespace paf */
 
 extern "C" int module_start(SceSize args, const void *argp)
 {

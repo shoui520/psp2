@@ -31,8 +31,9 @@ SceInt32 TaskManager::Start()
 
 __attribute__((noinline)) IntrusivePtr<GcdTask> TaskManager::GetCurrentTask()
 {
+	IntrusivePtr<GcdTask> task;
 	m_lock.Lock();
-	IntrusivePtr<GcdTask> task = m_current;
+	task = m_current;
 	m_lock.Unlock();
 	return task;
 }
