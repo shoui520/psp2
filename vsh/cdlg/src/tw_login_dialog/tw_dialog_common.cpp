@@ -40,15 +40,15 @@ public:
 };
 
 /* Internal error codes displayed in TwErrorDialog */
-#define TW_ERR_UNAUTHORIZED	((SceInt32)0x80106096)
-#define TW_ERR_NET_405		((SceInt32)0x80106097)
-#define TW_ERR_NET_401		((SceInt32)0x80106098)
-#define TW_ERR_NO_MEMORY	((SceInt32)0x80106099)
+#define TW_ERR_UNAUTHORIZED	((SceInt32)0x80107D96)
+#define TW_ERR_NET_405		((SceInt32)0x80107D97)
+#define TW_ERR_NET_401		((SceInt32)0x80107D98)
+#define TW_ERR_NO_MEMORY	((SceInt32)0x80107D99)
 
 /* String resource IDs */
-#define TW_STR_AUTH_FAILED_ID	0xD19242C1U
-#define TW_STR_CONN_FAILED_ID	0x30067CF1U
-#define TW_STR_ERROR_PREFIX_ID	0xC51B20E4U
+#define TW_STR_AUTH_FAILED_ID	0xD191B101U
+#define TW_STR_CONN_FAILED_ID	0x30064EF1U
+#define TW_STR_ERROR_PREFIX_ID	0xC51AA4A4U
 
 static TwPageManager *s_activePageManager = NULL;
 static void *s_pluginContext = NULL;
@@ -95,8 +95,7 @@ TwPageHandler::TwPageHandler()
 
 void TwInitPluginContext(Plugin *plugin)
 {
-	if (plugin != NULL)
-		s_pluginContext = plugin->m_surface_pool;
+	s_pluginContext = plugin->m_surface_pool;
 }
 
 void TwTermPluginContext()
@@ -155,8 +154,7 @@ void TwPageManager::OnStart()
 
 void TwPageManager::CloseAll()
 {
-	if (m_plugin != NULL)
-		m_plugin->PageCloseAll();
+	m_plugin->PageCloseAll();
 }
 
 void TwPageManager::RegisterHandler(uint32_t pageIdHash, TwPageHandlerBase *handler)
@@ -265,9 +263,6 @@ TwErrorDialog::TwErrorDialog()
 	: m_plugin(NULL), m_dialogId(-1), m_errorCode(0), m_errorDetail(), m_useSystemMessage(1),
 	  m_message(), m_callback(NULL), m_userData(NULL)
 {
-	m_padding[0] = 0;
-	m_padding[1] = 0;
-	m_padding[2] = 0;
 }
 
 void TwErrorDialog::Init(Plugin *plugin)
@@ -530,7 +525,7 @@ int TwJobController::CancelAll(AllCanceledFn doneCb, void *userData, bool force)
 
 /* TwWaitDialog */
 TwWaitDialog::TwWaitDialog()
-	: m_dialogId(-1), m_callback(NULL), m_userData(NULL)
+	: m_dialogId(-1)
 {
 }
 

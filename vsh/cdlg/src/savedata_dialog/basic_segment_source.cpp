@@ -5,6 +5,11 @@
 #include "savedata_filelist.h"
 #include <std/string.h>
 
+PAF_VECTOR_NOINLINE_CLEAR(filelist::BasicSegmentSource::PendingOp,
+	paf::allocator<filelist::BasicSegmentSource::PendingOp>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(filelist::BasicSegmentSource::PendingOp,
+	paf::allocator<filelist::BasicSegmentSource::PendingOp>)
+
 extern "C" int64_t ScePafCommon_AC2F3710(void);
 
 namespace filelist {

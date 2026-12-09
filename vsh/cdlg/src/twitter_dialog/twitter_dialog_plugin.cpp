@@ -229,7 +229,7 @@ void TwitterDialogBase::FinishDialog(SceInt32 resultCode)
 	work->result.result = 1;
 	if (SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_TWITTER) != 0) {
 		work->result.errorCode = 2;
-	} else if (resultCode >= 0 || resultCode == (SceInt32)0x80106001) {
+	} else if (resultCode >= 0 || resultCode == (SceInt32)0x80107D01) {
 		work->result.errorCode = resultCode;
 	} else {
 		work->result.errorCode = TW_ERROR_GENERIC_FAIL;
@@ -284,16 +284,13 @@ void TwitterDialogBase::OnSubaccountErrorClosed(int buttonId, void *userData)
 	(void)buttonId;
 	TwitterDialogBase *self = (TwitterDialogBase *)userData;
 
-	if (self != NULL)
-		self->FinishDialog(3);
+	self->FinishDialog(3);
 }
 
 void TwitterDialogBase::OnNoBindConfirmClosed(int buttonId, void *userData)
 {
 	TwitterDialogBase *self = (TwitterDialogBase *)userData;
 
-	if (self == NULL)
-		return;
 	if (buttonId == 4)
 		self->OpenLoginSubPage();
 	else

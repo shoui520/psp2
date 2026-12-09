@@ -126,7 +126,7 @@ void FbDialogControllerBase::SetWaitingFlag()
 
 int FbDialogControllerBase::ShowNotice(Plugin *plugin)
 {
-	m_viewMgr->AddView(CreateFbNoticeView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbNoticeView(&m_eventBus, plugin));
 	m_state = FB_STATE_NOTICE;
 	m_viewMgr->ShowNotice((SceInt32)0x80106101);
 	return 0;

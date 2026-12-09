@@ -8,9 +8,9 @@
 #include <regmgr/regmgr.h>
 #include <std/stdio.h>
 #include <std/string.h>
+#include "tw_lx_api.h"
 #include <std/list>
 #include <std/map>
-#include "tw_lx_api.h"
 
 #define LX_ERROR_NO_MEM			((SceInt32)0xA0000701)
 #define LX_ERROR_SHORT_BODY		((SceInt32)0xA0000702)
@@ -316,7 +316,7 @@ SceInt32 LxTwitterApiClient::CallEndpoint(LxVariant &outJson, const char *endpoi
 					return LX_ERROR_TWITTER_NOT_AUTH;
 			}
 		}
-		return LX_ERROR_HTTP_STATUS;
+		return ((SceInt32)0xA0000101);
 	}
 
 	return (parseRet >= 0) ? 0 : parseRet;

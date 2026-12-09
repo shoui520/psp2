@@ -320,8 +320,7 @@ void TwitterDialogApp::OnErrorCloseToCancel(int buttonId, void *userData)
 	(void)buttonId;
 	TwitterDialogApp *self = (TwitterDialogApp *)userData;
 
-	if (self != NULL)
-		self->FinishDialog(4);
+	self->FinishDialog(4);
 }
 
 void TwitterDialogApp::OnTokenErrorClose(int buttonId, void *userData)
@@ -329,16 +328,13 @@ void TwitterDialogApp::OnTokenErrorClose(int buttonId, void *userData)
 	(void)buttonId;
 	TwitterDialogApp *self = (TwitterDialogApp *)userData;
 
-	if (self != NULL)
-		self->FinishDialog(4);
+	self->FinishDialog(4);
 }
 
 void TwitterDialogApp::OnPermissionConfirmClosed(int buttonId, void *userData)
 {
 	TwitterDialogApp *self = (TwitterDialogApp *)userData;
 
-	if (self == NULL)
-		return;
 	if (buttonId == 4)
 		self->OnPermissionAccepted();
 	else
@@ -350,8 +346,7 @@ void TwitterDialogApp::OnWaitCancel(int buttonId, void *userData)
 	(void)buttonId;
 	TwitterDialogApp *self = (TwitterDialogApp *)userData;
 
-	if (self != NULL)
-		self->m_tweetPage.CancelAll(NULL, NULL, false);
+	self->m_tweetPage.CancelAll(NULL, NULL, false);
 }
 
 void TwitterDialogApp::OnNotAllowedErrorClosed(int buttonId, void *userData)
@@ -359,8 +354,7 @@ void TwitterDialogApp::OnNotAllowedErrorClosed(int buttonId, void *userData)
 	(void)buttonId;
 	TwitterDialogApp *self = (TwitterDialogApp *)userData;
 
-	if (self != NULL)
-		self->FinishDialog(3);
+	self->FinishDialog(3);
 }
 
 __attribute__((noinline)) void TwitterDialogApp::OnErrorDialogDismissed(int buttonId,

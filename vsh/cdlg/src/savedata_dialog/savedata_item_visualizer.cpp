@@ -473,6 +473,7 @@ void SaveDataItemVisualizer::OnItemSelectDecide(SceInt32 eventId, ui::Handler *h
 				static_cast<const SaveDataPspSlotEntry *>(userData),
 				s_callbackUserData);
 	} else {
+		DumpSaveDataVitaSlotEntry(static_cast<const SaveDataVitaSlotEntry *>(userData));
 		if (s_vitaCallback != NULL)
 			s_vitaCallback(item, 0, static_cast<const SaveDataVitaSlotEntry *>(userData),
 				s_callbackUserData);
@@ -491,6 +492,7 @@ void SaveDataItemVisualizer::OnItemInfoDecide(SceInt32 eventId, ui::Handler *han
 				static_cast<const SaveDataPspSlotEntry *>(userData),
 				s_callbackUserData);
 	} else {
+		DumpSaveDataVitaSlotEntry(static_cast<const SaveDataVitaSlotEntry *>(userData));
 		if (s_vitaCallback != NULL)
 			s_vitaCallback(item, 1, static_cast<const SaveDataVitaSlotEntry *>(userData),
 				s_callbackUserData);

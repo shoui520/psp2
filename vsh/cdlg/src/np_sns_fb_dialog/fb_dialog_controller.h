@@ -226,19 +226,6 @@ public:
 	virtual int HandleBind(int result, int step);
 };
 
-/* View factories (implemented in fb_dialog_views.cpp) */
-FbViewBase *CreateFbBgView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbLoginView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbConfirmBindView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbInputShortView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbInputLongView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbPermissionView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbWaitView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbErrorView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbChatRestrictView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbFeedConfirmView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbRetryAuthView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbRetryServerView(FbEventBus *bus, paf::Plugin *plugin);
-FbViewBase *CreateFbNoticeView(FbEventBus *bus, paf::Plugin *plugin);
+#include "fb_dialog_views.h"
 
 #endif /* NP_SNS_FB_DIALOG_CONTROLLER_H */

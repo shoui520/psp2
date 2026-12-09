@@ -77,10 +77,28 @@ public:
 
 /* Parameters for BasicVisualizer::SetCheckBoxState */
 struct CheckBoxStateParam {
+#ifdef PHOTOIMPORT_NOINLINE_CHECKBOX_PARAM
+	__attribute__((noinline))
+	CheckBoxStateParam(const paf::IDParam &id = paf::IDParam(),
+			   bool anim = false,
+			   bool res = false,
+			   paf::ui::Widget *parent = NULL)
+		: templateId(id), animate(anim), reserved(res), parentWidget(parent)
+	{
+	}
+#ifdef VIDEOIMPORT_NOINLINE_CHECKBOX_PARAM_WIDGET
+	__attribute__((noinline))
+	explicit CheckBoxStateParam(paf::ui::Widget *parent)
+		: templateId(), animate(false), reserved(false), parentWidget(parent)
+	{
+	}
+#endif
+#else
 	CheckBoxStateParam()
 		: templateId(), animate(false), reserved(false), parentWidget(NULL)
 	{
 	}
+#endif
 
 	paf::IDParam templateId;
 	bool animate;

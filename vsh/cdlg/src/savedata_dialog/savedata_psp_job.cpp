@@ -76,8 +76,10 @@ SceInt32 Job_GetSaveDataPspInfo::CopyResultToSlotInfo(
 	common::Utf8ToUtf16(detailUtf8, &detailUtf16, 8);
 	displayInfo.detail = detailUtf16;
 
-	if (ret == 0)
+	if (ret == 0) {
+		DumpSaveDataSlotDisplayInfo(&displayInfo);
 		outInfo->SetDisplayInfo(&displayInfo);
+	}
 
 	return ret;
 }

@@ -14,19 +14,19 @@
 #include "fb_dialog_job.h"
 
 /* View IDParam hashes */
-#define FB_VIEW_BG_ID			0x9572CA6EU
-#define FB_VIEW_LOGIN_ID		0x2039A849U
-#define FB_VIEW_CONFIRM_BIND_ID		0x0B876C53U
-#define FB_VIEW_INPUT_SHORT_ID		0x36183D29U
-#define FB_VIEW_INPUT_LONG_ID		0x8F947E60U
-#define FB_VIEW_PERMISSION_ID		0xA07067CBU
-#define FB_VIEW_WAIT_ID			0x337FEFEBU
-#define FB_VIEW_ERROR_ID		0xB852BBDDU
+#define FB_VIEW_BG_ID			0x9573096EU
+#define FB_VIEW_LOGIN_ID		0x20398D49U
+#define FB_VIEW_CONFIRM_BIND_ID		0x0B8775D3U
+#define FB_VIEW_INPUT_SHORT_ID		0x36183929U
+#define FB_VIEW_INPUT_LONG_ID		0x8F93F3A0U
+#define FB_VIEW_PERMISSION_ID		0xA071924BU
+#define FB_VIEW_WAIT_ID			0x337FDF2BU
+#define FB_VIEW_ERROR_ID		0xB852B19DU
 #define FB_VIEW_CHAT_RESTRICT_ID	0xE964DFEEU
-#define FB_VIEW_FEED_CONFIRM_ID		0x30324EE8U
-#define FB_VIEW_RETRY_AUTH_ID		0xE6200466U
-#define FB_VIEW_RETRY_SERVER_ID		0xE6637120U
-#define FB_VIEW_NOTICE_ID		0x2B3F4A6EU
+#define FB_VIEW_FEED_CONFIRM_ID		0x30322FE8U
+#define FB_VIEW_RETRY_AUTH_ID		0xE61FE746U
+#define FB_VIEW_RETRY_SERVER_ID		0xE66353A0U
+#define FB_VIEW_NOTICE_ID		0x2B3F7C6EU
 
 /* Base class for all 13 Facebook dialog views (vtable 0x81010994) */
 class FbViewBase : public FbComponent {
@@ -35,7 +35,7 @@ public:
 		: m_bus(bus), m_plugin(plugin), m_open(0), m_id("", 0)
 	{
 	}
-	virtual ~FbViewBase();
+	virtual ~FbViewBase() {}
 
 	virtual paf::IDParam GetId() const;
 	virtual int Open();

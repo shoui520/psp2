@@ -6,11 +6,12 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
+#include <libsha1.h>
 #include <std/stdio.h>
 #include <std/string.h>
+#include "../tw_login_dialog/tw_lx_oauth.h"
 #include <thread/thread.h>
 #include <file/localfile.h>
-#include "../tw_login_dialog/tw_lx_oauth.h"
 #include "tw_lx_multipart.h"
 
 #define LX_ERROR_ABORTED	((SceInt32)0xA0000704)
@@ -30,17 +31,15 @@ struct MimeTypeEntry {
 };
 
 static const MimeTypeEntry s_mimeTypes[5] = {
-	{ "jpg",  "image/jpeg" },
-	{ "jpeg", "image/jpeg" },
+	{ "jpg",  "image/jpg" },
 	{ "png",  "image/png" },
 	{ "gif",  "image/gif" },
 	{ "bmp",  "image/bmp" },
+	{ "tiff", "image/tiff" },
 };
 
 const char *LxGetMimeTypeForExtension(const char *ext)
 {
-	if (ext == NULL)
-		return NULL;
 	for (unsigned int i = 0; i < 5; ++i) {
 		if (sce_paf_strcmp(s_mimeTypes[i].ext, ext) == 0)
 			return s_mimeTypes[i].mime;
@@ -50,17 +49,38 @@ const char *LxGetMimeTypeForExtension(const char *ext)
 
 LxString LxFormatString(const char *fmt, ...)
 {
-	char buf[512];
 	va_list ap;
 
 	va_start(ap, fmt);
-	int n = sce_paf_vsnprintf(buf, sizeof(buf), fmt, ap);
+	LxString result;
+	int n = sce_paf_vsnprintf(NULL, 0, fmt, ap);
+
+	if (n > 0) {
+		SceSize targetLen = (SceSize)n;
+
+		if (targetLen < result.m_length) {
+			result.Erase(targetLen, (SceSize)-1);
+		} else if (targetLen > result.m_length) {
+			SceSize extra = targetLen - result.m_length;
+			char *buf = (char *)LxMalloc(targetLen + 1);
+
+			if (buf != NULL) {
+				sce_paf_memcpy(buf, result.m_data, result.m_length);
+				for (SceSize i = 0; i < extra; ++i)
+					buf[result.m_length + i] = '\0';
+				buf[result.m_length + extra] = '\0';
+				if (result.m_data != g_lxEmptyStr)
+					LxFree(result.m_data);
+				result.m_data = buf;
+				result.m_length = result.m_length + extra;
+			}
+		}
+		if (result.m_length == 0)
+			ScePafStdc_D608246A();
+		sce_paf_vsnprintf(result.m_data, targetLen + 1, fmt, ap);
+	}
 	va_end(ap);
-	if (n <= 0)
-		return LxString();
-	if ((SceSize)n >= sizeof(buf))
-		n = (int)(sizeof(buf) - 1);
-	return LxString(buf, (SceSize)n);
+	return result;
 }
 
 __attribute__((noinline)) const char *LxGetPathBasename(const char *path)
@@ -88,10 +108,16 @@ LxMultipartForm::LxMultipartForm()
 
 __attribute__((noinline)) void LxMultipartForm::SetBoundary(const LxString &boundary)
 {
-	if (boundary.Empty()) {
-		m_boundary.Assign("----------VitaTwitterBoundary", 29);
-	} else {
-		m_boundary = boundary;
+	m_boundary = boundary;
+	if (m_boundary.Empty()) {
+		SceUInt64 now = LxGetProcessTime();
+		unsigned char digest[20];
+		char encoded[32];
+
+		sceSha1Digest(&now, sizeof(now), digest);
+		LxBase64Encode(encoded, digest, sizeof(digest));
+		encoded[28] = '\0';
+		m_boundary = LxFormatString("--%s", encoded);
 	}
 }
 

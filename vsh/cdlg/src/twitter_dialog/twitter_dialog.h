@@ -14,6 +14,7 @@
 #include <math/ngp/v4.h>
 #include <plugin.h>
 #include <graphics/surface/surface.h>
+#include <graphics/drawobj/plane_obj.h>
 #include <widget/core/widget.h>
 #include <widget/w_text_box.h>
 #include <widget/w_button.h>
@@ -29,39 +30,43 @@
 #define TWITTER_MODE_LOGIN_ONLY		2
 
 #define TW_PAGE_LOGIN_SUB_ID		0xC1C7F250U
-#define TW_PAGE_TWEET_ID		0xD722952EU
+#define TW_PAGE_TWEET_ID		0xD722A12EU
 
 /* TweetPage widget IDParam hashes */
-#define TW_WIDGET_GUIDE_TEXT_ID		0xD7A384E6U
-#define TW_WIDGET_BG_PLANE_ID		0x932FA325U
-#define TW_WIDGET_CONTENT_ROOT_ID	0x19BA830DU
-#define TW_WIDGET_HEADER_BOX_ID		0x5D5029BAU
-#define TW_WIDGET_SCROLL_BOX_ID		0xD7A383C6U
-#define TW_WIDGET_PREVIEW_IMG_ID	0xDB8715B9U
-#define TW_WIDGET_REMOVE_BTN_ID		0x3EA4AC50U
-#define TW_WIDGET_PHOTO_BTN_ID		0x4F55FC9DU
-#define TW_WIDGET_TWEET_BTN_ID		0x6B9D0452U
-#define TW_WIDGET_CANCEL_BTN_ID		0x32677CFBU
-#define TW_WIDGET_TEXTBOX_ID		0x8D70E8EBU
-#define TW_TEX_FACEICON_DEFAULT_ID	0xAFDF42D0U
-#define TW_TEX_FACEICON_FRAME_ID	0xD56422F7U
-#define TW_TEX_BAR_NORMAL_ID		0x997654D9U
-#define TW_TEX_BAR_OVER_ID		0xBFC02E7AU
-#define TW_STR_WAIT_LOADING_ID		0x632B9313U
-#define TW_STR_WAIT_POSTING_ID		0xB6084D32U
+#define TW_WIDGET_GUIDE_TEXT_ID		0xD7A38546U
+#define TW_WIDGET_BG_PLANE_ID		0x932F81F5U
+#define TW_WIDGET_CONTENT_ROOT_ID	0x19BA934DU
+#define TW_WIDGET_HEADER_BOX_ID		0x5D4FD3FAU
+#define TW_WIDGET_SCROLL_BOX_ID		0x6116340BU
+#define TW_WIDGET_SCROLL_OVERLAY_ID	0x159ED158U
+#define TW_WIDGET_PREVIEW_IMG_ID	0xDB873E69U
+#define TW_WIDGET_REMOVE_BTN_ID		0x3EA48310U
+#define TW_WIDGET_PHOTO_BTN_ID		0x4F558D9DU
+#define TW_WIDGET_TWEET_BTN_ID		0x6B9CF3A2U
+#define TW_WIDGET_CANCEL_BTN_ID		0x48F498F1U
+#define TW_WIDGET_TEXTBOX_ID		0x1A7EF408U
+#define TW_TEX_FACEICON_DEFAULT_ID	0xAFDEF9D0U
+#define TW_TEX_FACEICON_FRAME_ID	0xD5640137U
+#define TW_TEX_FACEICON_BG_ID		0x5427A5D0U
+#define TW_TEX_BAR_NORMAL_ID		0x997721D9U
+#define TW_TEX_BAR_OVER_ID		0xBFBFC9DAU
+#define TW_TEX_BAR_FRAME_ID		0xB8EC0668U
+#define TW_TEX_SCROLL_FRAME_ID		0x6019B9EAU
+#define TW_STR_WAIT_LOADING_ID		0x632B6733U
+#define TW_STR_WAIT_POSTING_ID		0xB608AFF2U
 
 #define TW_EV_BUTTON_DECIDE		0x10000008
 #define TW_EV_TEXTBOX_CHANGE		0x1000000B
 
-#define TW_ERROR_NOT_ALLOWED		((SceInt32)0x80106094)
-#define TW_ERROR_PERMISSION_DENIED	((SceInt32)0x80106095)
-#define TW_ERROR_GENERIC_FAIL		((SceInt32)0x800201FF)
-#define TW_ERROR_AUTH_RETRY		((SceInt32)0xA0000305)
-#define TW_ERROR_CANCELED		((SceInt32)0xA0000304)
+#define TW_ERROR_NOT_ALLOWED		((SceInt32)0x80107D94)
+#define TW_ERROR_PERMISSION_DENIED	((SceInt32)0x80107D95)
+#define TW_ERROR_GENERIC_FAIL		((SceInt32)0x8002047F)
+#define TW_ERROR_AUTH_RETRY		((SceInt32)0xA0000205)
+#define TW_ERROR_CANCELED		((SceInt32)0xA0000204)
 #define TW_ERROR_ABORTED		((SceInt32)0xA0000704)
 
-#define TW_APPINFO_KEY_TWITTER_PERM	0x5142318BU
-#define TW_APPINFO_ERR_NOT_FOUND	((SceInt32)0x80100005)
+#define TW_APPINFO_KEY_TWITTER_PERM	0x5142196BU
+#define TW_APPINFO_ERR_NOT_FOUND	((SceInt32)0x80101005)
 
 #define TW_MAX_TWEET_CHARS		140
 
@@ -70,15 +75,18 @@ struct TwitterDialogParam {
 	SceUInt32 sdkVersion;
 	SceCommonDialogParam commonParam;
 	SceInt32 mode;
-	SceChar8 titleOrInitialText[12];
+	const char *initialText;
+	const char *initialMediaPath;
 	SceCommonDialogColor textColor;
 	SceInt32 colorFlag;
+	SceInt32 dimHeader;
 	SceInt32 disablePhotoImport;
 	SceInt32 requireText;
 	SceInt32 requirePhoto;
 	SceInt32 hideRemoveButton;
 	SceInt32 photoFilter;
-	SceChar8 reserved[1160];
+	SceInt32 reservedFlag;
+	SceChar8 reserved[1156];
 };
 
 struct TwitterDialogResult {
@@ -304,6 +312,7 @@ public:
 	SceInt32 m_hideRemoveButton;
 	SceInt32 m_photoFilter;
 	SceInt32 m_reservedFlag;
+	paf::ui::Widget *m_rootSlot;
 	paf::ui::Widget *m_contentRoot;
 	paf::ui::TextBox *m_textBox;
 	paf::ui::Widget *m_headerBox;
@@ -312,7 +321,8 @@ public:
 	paf::ui::Widget *m_previewImage;
 	paf::ui::Widget *m_removeBtn;
 	paf::ui::ButtonBase *m_photoBtn;
-	SceInt32 m_reservedPadding[2];
+	paf::ui::Widget *m_cancelBtn;
+	paf::graph::PlaneObj *m_charGaugeObj;
 	SceInt32 m_charsPerMedia;
 	SceInt32 m_shortUrlLen;
 	SceInt32 m_shortUrlHttpsLen;
@@ -324,7 +334,7 @@ public:
 	float m_previewHeight;
 	SceInt32 m_previewPad[3];
 	LxString m_tweetUtf8;
-	char m_importedPhotoPath[1024];
+	char m_importedPhotoPath[1392];
 };
 
 /* Base Twitter dialog application */

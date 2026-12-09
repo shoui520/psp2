@@ -69,33 +69,27 @@ public:
 };
 
 /* Helpers for finding typed child widgets */
-static ui::TextBox *FindTextBox(ui::Widget *root, uint32_t idHash)
+static inline ui::TextBox *FindTextBox(ui::Widget *root, uint32_t idHash)
 {
-	IDParam id("", idHash);
-	ui::Widget *child = root->FindChild(id, 0);
-
-	if (child != NULL && child->IsInherit(ui::TextBox::TypeName()))
-		return (ui::TextBox *)child;
+	if (root->FindChild(IDParam("", idHash), 0) != NULL &&
+	    root->FindChild(IDParam("", idHash), 0)->IsInherit(ui::Widget::TypeName()))
+		return (ui::TextBox *)root->FindChild(IDParam("", idHash), 0);
 	return NULL;
 }
 
-static ui::Button *FindButton(ui::Widget *root, uint32_t idHash)
+static inline ui::Button *FindButton(ui::Widget *root, uint32_t idHash)
 {
-	IDParam id("", idHash);
-	ui::Widget *child = root->FindChild(id, 0);
-
-	if (child != NULL && child->IsInherit(ui::Button::TypeName()))
-		return (ui::Button *)child;
+	if (root->FindChild(IDParam("", idHash), 0) != NULL &&
+	    root->FindChild(IDParam("", idHash), 0)->IsInherit(ui::Button::TypeName()))
+		return (ui::Button *)root->FindChild(IDParam("", idHash), 0);
 	return NULL;
 }
 
-static ui::Text *FindText(ui::Widget *root, uint32_t idHash)
+static inline ui::Text *FindText(ui::Widget *root, uint32_t idHash)
 {
-	IDParam id("", idHash);
-	ui::Widget *child = root->FindChild(id, 0);
-
-	if (child != NULL && child->IsInherit(ui::Text::TypeName()))
-		return (ui::Text *)child;
+	if (root->FindChild(IDParam("", idHash), 0) != NULL &&
+	    root->FindChild(IDParam("", idHash), 0)->IsInherit(ui::Text::TypeName()))
+		return (ui::Text *)root->FindChild(IDParam("", idHash), 0);
 	return NULL;
 }
 

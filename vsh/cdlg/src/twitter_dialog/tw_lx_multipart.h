@@ -6,9 +6,9 @@
 
 #include <stdint.h>
 #include <scetypes.h>
+#include "../tw_login_dialog/tw_lx.h"
 #include <std/list>
 #include <common/shared_ptr.h>
-#include "../tw_login_dialog/tw_lx.h"
 #include "../tw_login_dialog/tw_lx_http.h"
 
 /* Single part in a multipart/form-data payload (either inline text or file path) */

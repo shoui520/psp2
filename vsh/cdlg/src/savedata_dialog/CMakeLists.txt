@@ -28,3 +28,6 @@ target_include_directories(vs0_sys_external_libcdlg_savedata PRIVATE
 )
 target_compile_definitions(vs0_sys_external_libcdlg_savedata PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libcdlg_savedata PRIVATE -Wl,--gc-sections)
+set_source_files_properties(furl_stack.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=28"
+)

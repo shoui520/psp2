@@ -27,9 +27,9 @@ using namespace paf::ui;
 static const char s_inputEmpty[] = "";
 
 FbInputBaseView::FbInputBaseView(FbEventBus *bus, Plugin *plugin)
-	: FbViewBase(bus, plugin), m_altPageId(s_inputEmpty, 0x7BC96F04), m_useAltPage(0),
-	  m_emailBoxId(s_inputEmpty, 0x687895D7), m_passBoxId(s_inputEmpty, 0x9559D299),
-	  m_okBtnId(s_inputEmpty, 0xBA8C98A3), m_cancelBtnId(s_inputEmpty, 0x4D84F6D1),
+	: FbViewBase(bus, plugin), m_altPageId(s_inputEmpty, 0x7BC8C984), m_useAltPage(0),
+	  m_emailBoxId(s_inputEmpty, 0x6878AA17), m_passBoxId(s_inputEmpty, 0x9559E539),
+	  m_okBtnId(s_inputEmpty, 0xBA8CB0E3), m_cancelBtnId(s_inputEmpty, 0x4D84C611),
 	  m_accountParam(NULL), m_passwordParam(NULL)
 {
 	sce_paf_memset(&m_accountBuf, 0, sizeof(m_accountBuf));

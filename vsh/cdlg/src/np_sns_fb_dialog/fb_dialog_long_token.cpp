@@ -31,14 +31,14 @@ int FbLongAccessTokenController::Start(const FbPluginStartParam *param, Plugin *
 	if (ret < 0)
 		return ret;
 
-	m_viewMgr->AddView(CreateFbBgView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbInputLongView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbWaitView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbErrorView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbChatRestrictView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbFeedConfirmView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbRetryAuthView(&m_eventBus, plugin));
-	m_viewMgr->AddView(CreateFbRetryServerView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbBgView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbInputLongView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbWaitView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbErrorView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbChatRestrictView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbFeedConfirmView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbRetryAuthView(&m_eventBus, plugin));
+	m_viewMgr->AddView(new FbRetryServerView(&m_eventBus, plugin));
 	m_viewMgr->m_useLongInput = 1;
 
 	ret = ApplyBgColor(param);

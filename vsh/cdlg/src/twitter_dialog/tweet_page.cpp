@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
+#include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
 #include <math/ngp/v3.h>
@@ -12,6 +13,7 @@
 #include <timer/timer.h>
 #include <thread/thread.h>
 #include <common/shared_ptr.h>
+#include <common/encoded_string.h>
 #include <common/string_util.h>
 #include <graphics/surface/surface.h>
 #include <graphics/drawobj/plane_obj.h>
@@ -170,19 +172,19 @@ TweetPage::TweetPage()
 	  m_colorFlag(0), m_disablePhotoImport(0), m_requireText(0), m_requirePhoto(0),
 	  m_hideRemoveButton(0), m_photoFilter(0), m_reservedFlag(0),
 	  m_contentRoot(NULL), m_textBox(NULL), m_headerBox(NULL), m_scrollBox(NULL),
-	  m_scrollOverlay(NULL), m_previewImage(NULL), m_removeBtn(NULL), m_photoBtn(NULL),
+	  m_previewImage(NULL), m_removeBtn(NULL), m_photoBtn(NULL),
 	  m_charsPerMedia(21), m_shortUrlLen(22), m_shortUrlHttpsLen(23),
-	  m_lastCharCount(0), m_textLineCount(0), m_textBoxHeight(88.0f),
+	  m_textLineCount(0), m_textBoxHeight(89.0f),
 	  m_mediaPath(), m_previewWidth(0.0f), m_previewHeight(0.0f), m_tweetUtf8()
 {
-	sce_paf_memset(&m_bgColor, 0, sizeof(m_bgColor));
-	sce_paf_memset(&m_textColor, 0, sizeof(m_textColor));
-	m_reservedPadding[0] = 0;
-	m_reservedPadding[1] = 0;
-	m_previewPad[0] = 0;
-	m_previewPad[1] = 0;
-	m_previewPad[2] = 0;
-	sce_paf_memset(m_importedPhotoPath, 0, sizeof(m_importedPhotoPath));
+	m_bgColor.r = 0;
+	m_bgColor.g = 0;
+	m_bgColor.b = 0;
+	m_bgColor.a = 0;
+	m_textColor.r = 0;
+	m_textColor.g = 0;
+	m_textColor.b = 0;
+	m_textColor.a = 0;
 }
 
 TweetPage::~TweetPage()
@@ -204,13 +206,27 @@ const char *TweetPage::GetMediaPath() const
 
 void TweetPage::SetParams(const TwitterDialogParam &param)
 {
+	common::EncodedString enc;
+
+	ScePafMisc_C11CB5E4(&enc, param.initialMediaPath, common::EncodedString::Encoding_Utf8);
+	const char *mediaUtf8 = ScePafMisc_A7C6AF5C(&enc);
+	m_initialMediaPath.assign(mediaUtf8, (mediaUtf8 != NULL) ? sce_paf_strlen(mediaUtf8) : 0);
+	ScePafMisc_B45A7521(&enc);
+
+	ScePafMisc_C11CB5E4(&enc, param.initialText, common::EncodedString::Encoding_Utf8);
+	const wchar_t *textUtf16 = ScePafMisc_53948F03(&enc);
+	m_initialText.assign(textUtf16, (textUtf16 != NULL) ? sce_paf_wcslen(textUtf16) : 0);
+	ScePafMisc_B45A7521(&enc);
+
 	if (param.commonParam.bgColor != NULL) {
 		m_bgColor.r = param.commonParam.bgColor->r;
 		m_bgColor.g = param.commonParam.bgColor->g;
 		m_bgColor.b = param.commonParam.bgColor->b;
 		m_bgColor.a = 0xFF;
 	}
-	m_textColor = param.textColor;
+	m_textColor.r = param.textColor.r;
+	m_textColor.g = param.textColor.g;
+	m_textColor.b = param.textColor.b;
 	m_textColor.a = 0xFF;
 	m_colorFlag = param.colorFlag;
 	m_disablePhotoImport = param.disablePhotoImport;
@@ -218,6 +234,7 @@ void TweetPage::SetParams(const TwitterDialogParam &param)
 	m_requirePhoto = param.requirePhoto;
 	m_hideRemoveButton = param.hideRemoveButton;
 	m_photoFilter = param.photoFilter;
+	m_reservedFlag = param.reservedFlag;
 }
 
 void TweetPage::UpdateScrollPosition()
@@ -247,7 +264,7 @@ void TweetPage::UpdateScrollPosition()
 		overflow = (boxH - targetY) - 266.0f;
 		animCurve = 32;
 
-		ui::Widget *hint = m_contentRoot->FindChild(IDParam("", TW_WIDGET_SCROLL_BOX_ID), 0);
+		ui::Widget *hint = m_contentRoot->FindChild(IDParam("", TW_WIDGET_GUIDE_TEXT_ID), 0);
 
 		if (hint != NULL) {
 			math::v4 dim(0.35f, 0.35f, 0.35f, 0.0f);
@@ -261,7 +278,7 @@ void TweetPage::UpdateScrollPosition()
 		m_textBox->GetLength(textLen);
 		overflow = (boxH - targetY) - 266.0f;
 
-		ui::Widget *hint = m_contentRoot->FindChild(IDParam("", TW_WIDGET_SCROLL_BOX_ID), 2);
+		ui::Widget *hint = m_contentRoot->FindChild(IDParam("", TW_WIDGET_GUIDE_TEXT_ID), 2);
 
 		if (hint != NULL) {
 			math::v4 col(0.35f, 0.35f, 0.35f, (textLen != 0) ? 0.0f : 1.0f);
@@ -375,38 +392,45 @@ void TweetPage::UpdateLayout()
 
 SceUInt32 TweetPage::ComputeTweetLength(const LxWString &text) const
 {
+	static const LxWString s_httpPrefix(L"http", sce_paf_wcslen(L"http"));
+	static const LxWString s_httpScheme(L"http://", sce_paf_wcslen(L"http://"));
+	static const LxWString s_httpsScheme(L"https://", sce_paf_wcslen(L"https://"));
+	static const wchar_t s_urlBoundaryChars[] =
+		L"\\-/\"'!=_@\xFF20#\xFF03.";
+
 	const wchar_t *str = text.CStr();
 	SceSize len = text.Length();
 	SceUInt32 effectiveLen = (SceUInt32)len;
 	SceSize pos = 0;
 
 	while (pos < len) {
-		SceSize idx = text.Find(L"http", pos, 4);
+		SceSize idx = text.Find(s_httpPrefix.CStr(), pos, s_httpPrefix.Length());
 
 		if (idx == (SceSize)-1)
 			break;
-		LxWString tail = text.Substr(idx, len - idx);
-		const wchar_t *found = tail.CStr();
-
-		pos = idx + 4;
+		pos += s_httpPrefix.Length();
 		if (idx > 0) {
 			wchar_t prev = str[idx - 1];
 
 			if ((prev >= L'0' && prev <= L'9') ||
 			    (prev >= L'a' && prev <= L'z') ||
-			    (prev >= L'A' && prev <= L'Z'))
+			    (prev >= L'A' && prev <= L'Z') ||
+			    (prev >= 0x202A && prev <= 0x202E) ||
+			    sce_paf_wcschr(s_urlBoundaryChars, prev) != NULL)
 				continue;
 		}
 
 		SceUInt32 shortLen = 0;
 		SceSize schemeLen = 0;
 
-		if (idx + 7 <= len && sce_paf_wcsncmp(found, L"http://", 7) == 0) {
+		if (sce_paf_wcscmp(text.Substr(idx, s_httpScheme.Length()).CStr(),
+				   s_httpScheme.CStr()) == 0) {
 			shortLen = (SceUInt32)m_shortUrlLen;
-			schemeLen = 7;
-		} else if (idx + 8 <= len && sce_paf_wcsncmp(found, L"https://", 8) == 0) {
+			schemeLen = s_httpScheme.Length();
+		} else if (sce_paf_wcscmp(text.Substr(idx, s_httpsScheme.Length()).CStr(),
+					  s_httpsScheme.CStr()) == 0) {
 			shortLen = (SceUInt32)m_shortUrlHttpsLen;
-			schemeLen = 8;
+			schemeLen = s_httpsScheme.Length();
 		} else {
 			continue;
 		}
@@ -433,18 +457,72 @@ SceUInt32 TweetPage::ComputeTweetLength(const LxWString &text) const
 
 void TweetPage::UpdateCharCounter(SceUInt32 charCount, bool disableTweetBtn)
 {
-	if (m_contentRoot != NULL) {
-		IDParam tweetBtnId(TW_WIDGET_TWEET_BTN_ID);
-		ui::Widget *tweetBtn = m_contentRoot->FindChild(tweetBtnId, 0);
+	math::v4 overLimitColor(0.9f, 0.25f, 0.22f, 1.0f);
+	ui::Widget *tweetBtn = m_contentRoot->FindChild(IDParam("", TW_WIDGET_TWEET_BTN_ID), 0);
 
-		if (tweetBtn != NULL) {
-			ui::ButtonBase *btn = (ui::ButtonBase *)tweetBtn;
+	if (tweetBtn != NULL) {
+		ui::ButtonBase *btn = (ui::ButtonBase *)tweetBtn;
 
-			if (!disableTweetBtn && charCount > 0 && charCount <= TW_MAX_TWEET_CHARS)
-				btn->Enable(false);
-			else
-				btn->Disable(false);
+		if (!disableTweetBtn && charCount != 0 && charCount <= TW_MAX_TWEET_CHARS)
+			btn->Enable(false);
+		else
+			btn->Disable(false);
+	}
+
+	if (charCount <= TW_MAX_TWEET_CHARS) {
+		intrusive_ptr<graph::Surface> surf = m_owner->GetTexture(0x997721D9u);
+
+		m_charGaugeObj->SetTexture(surf, 0);
+	} else {
+		intrusive_ptr<graph::Surface> surf = m_owner->GetTexture(0xBFBFC9DAu);
+
+		m_charGaugeObj->SetTexture(surf, 0);
+	}
+
+	float ratio = (float)charCount / 140.0f;
+
+	if (ratio > 1.0f)
+		ratio = 1.0f;
+	float barWidth = ratio * 418.0f - 4.0f;
+
+	if (barWidth < 0.0f)
+		barWidth = 0.0f;
+	math::v4 gaugeSize(barWidth, 10.0f, 0.0f, 0.0f);
+
+	m_headerBox->SetObjAnim(2, 0x20200, gaugeSize,
+				new Timer(160.0f, 0, false, -1, NULL), 2);
+	math::v4 gaugePos(barWidth * 0.5f + 102.0f, 1.0f, 0.0f, 0.0f);
+
+	m_headerBox->SetObjAnim(2, 0x20100, gaugePos,
+				new Timer(160.0f, 0, false, -1, NULL), 2);
+
+	graph::DrawObj *counterDraw = m_headerBox->GetDrawObj(4);
+
+	if (counterDraw != NULL) {
+		graph::TextObj *counterText = (graph::TextObj *)counterDraw;
+		SceInt32 remaining = (SceInt32)(TW_MAX_TWEET_CHARS - charCount);
+
+		if (remaining >= 0) {
+			math::v4 normalColor((float)m_textColor.r / 255.0f,
+					     (float)m_textColor.g / 255.0f,
+					     (float)m_textColor.b / 255.0f,
+					     (float)m_textColor.a / 255.0f);
+
+			m_headerBox->SetObjAnim(4, 0x20300, normalColor,
+						new Timer(160.0f, 0, false, -1, NULL), 2);
+		} else {
+			m_headerBox->SetObjAnim(4, 0x20300, overLimitColor,
+						new Timer(160.0f, 0, false, -1, NULL), 2);
 		}
+
+		char buf[32];
+
+		sce_paf_snprintf(buf, sizeof(buf), "%d", remaining);
+		LxString countUtf8(buf);
+		wstring countWide;
+
+		LxUtf8ToPafWString(countWide, countUtf8);
+		counterText->SetString(countWide);
 	}
 	m_lastCharCount = charCount;
 }
@@ -488,131 +566,278 @@ void TweetPage::RefreshTextState()
 
 void TweetPage::OnPageInit(ui::Widget *pageWidget)
 {
+	math::v4 textCol((float)m_textColor.r / 255.0f,
+			 (float)m_textColor.g / 255.0f,
+			 (float)m_textColor.b / 255.0f,
+			 (float)m_textColor.a / 255.0f);
+
 	m_pageWidget = pageWidget;
-	if (pageWidget == NULL)
-		return;
 
-	IDParam guideId(TW_WIDGET_GUIDE_TEXT_ID);
-	ui::Widget *guideText = pageWidget->FindChild(guideId, 0);
+	ui::Widget *guideText = pageWidget->FindChild(IDParam("", TW_WIDGET_GUIDE_TEXT_ID), 0);
 
-	if (guideText != NULL && (sceKernelGetModelForCDialog() & 0x20000) != 0 &&
-	    m_owner != NULL) {
-		IDParam tvGuideId("msg_twi_tweet_guide_tv");
+	if (guideText != NULL && (sceKernelGetModelForCDialog() & 0x20000) != 0) {
+		IDParam tvGuideId(string("msg_twi_tweet_guide_tv"));
 		const wchar_t *tvGuideStr = m_owner->GetString(tvGuideId);
+		wstring ws;
 
-		if (tvGuideStr != NULL) {
-			wstring ws(tvGuideStr);
-
-			guideText->SetString(ws);
-		}
+		ws.assign(tvGuideStr, (tvGuideStr != NULL) ? sce_paf_wcslen(tvGuideStr) : 0);
+		guideText->SetString(ws);
 	}
 
-	m_mediaPath = m_initialMediaPath;
+	{
+		LxWString initW(m_initialText.c_str(), m_initialText.length());
+		LxString initUtf8;
 
-	IDParam rootId(TW_WIDGET_CONTENT_ROOT_ID);
+		LxWStringToUtf8(initUtf8, initW);
+	}
 
-	m_contentRoot = pageWidget->FindChild(rootId, 0);
+	m_mediaPath.assign(NULL, 0);
+	if (!m_initialMediaPath.empty())
+		m_mediaPath.assign(m_initialMediaPath.c_str(),
+				   sce_paf_strlen(m_initialMediaPath.c_str()));
+
+	ui::Widget *bgPlane = pageWidget->FindChild(IDParam("", TW_WIDGET_BG_PLANE_ID), 0);
+
+	if (bgPlane != NULL) {
+		math::v4 bgCol((float)m_bgColor.r / 255.0f,
+			       (float)m_bgColor.g / 255.0f,
+			       (float)m_bgColor.b / 255.0f,
+			       (float)m_bgColor.a / 255.0f);
+
+		bgPlane->SetColor(bgCol, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+	}
+
+	m_contentRoot = pageWidget->FindChild(IDParam("", TW_WIDGET_CONTENT_ROOT_ID), 0);
 	if (m_contentRoot != NULL) {
-		IDParam headerId(TW_WIDGET_HEADER_BOX_ID);
-		IDParam previewId(TW_WIDGET_PREVIEW_IMG_ID);
-		IDParam removeId(TW_WIDGET_REMOVE_BTN_ID);
-		IDParam photoId(TW_WIDGET_PHOTO_BTN_ID);
-		IDParam tweetBtnId(TW_WIDGET_TWEET_BTN_ID);
-		IDParam cancelBtnId(TW_WIDGET_CANCEL_BTN_ID);
-		IDParam textBoxId(TW_WIDGET_TEXTBOX_ID);
+		math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
 
-		m_headerBox = m_contentRoot->FindChild(headerId, 0);
-		m_previewImage = m_contentRoot->FindChild(previewId, 2);
-		m_removeBtn = m_contentRoot->FindChild(removeId, 2);
+		m_contentRoot->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+	}
 
-		ui::Widget *photoWidget = m_contentRoot->FindChild(photoId, 0);
+	m_headerBox = m_contentRoot->FindChild(IDParam("", TW_WIDGET_HEADER_BOX_ID), 0);
 
-		if (photoWidget != NULL)
-			m_photoBtn = (ui::ButtonBase *)photoWidget;
+	ui::Widget *previewImg = m_contentRoot->FindChild(IDParam("", TW_WIDGET_PREVIEW_IMG_ID), 2);
 
-		ui::Widget *tb = m_contentRoot->FindChild(textBoxId, 0);
+	if (previewImg != NULL) {
+		math::v4 clearWhite(1.0f, 1.0f, 1.0f, 0.0f);
+		math::v4 zeroSize(0.0f, 0.0f, 0.0f, 0.0f);
+		math::v4 initPos(-328.0f, -57.0f, 0.0f, 0.0f);
 
-		if (tb != NULL) {
-			m_textBox = (ui::TextBox *)tb;
-			graph::TextObj *bodyObj = CreateTweetBodyTextObj();
+		previewImg->SetColor(clearWhite, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+		previewImg->SetSize(zeroSize, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		previewImg->SetPos(initPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		m_previewImage = previewImg;
+	}
 
-			if (bodyObj != NULL) {
-				common::SharedPtr<graph::DrawObj> drawObj(bodyObj);
+	ui::Widget *removeBtn = m_contentRoot->FindChild(IDParam("", TW_WIDGET_REMOVE_BTN_ID), 2);
 
-				m_textBox->SwapDrawObj(drawObj, 0);
-			}
-		}
+	if (removeBtn != NULL) {
+		math::v4 clearWhite(1.0f, 1.0f, 1.0f, 0.0f);
+		math::v4 zeroSize(0.0f, 0.0f, 0.0f, 0.0f);
+		math::v4 initPos(-336.0f, -41.0f, 0.0f, 0.0f);
 
-		if (m_textBox != NULL) {
-			m_textBox->AddEventListener(
-				0x1000000E,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::OnTextBoxImeOpen));
-			m_textBox->AddEventListener(
-				0x1000000F,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::OnTextBoxImeClose));
-			m_textBox->AddEventListener(
-				TW_EV_TEXTBOX_CHANGE,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::RefreshTextState));
-			m_textBox->AddEventListener(
-				0x1000000D,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::EndTextBoxEdit));
-			m_textBox->AddEventListener(
-				0x1000000C,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::OnTextBoxLineChange));
-			m_textBox->AddEventListener(
-				0x10000004,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::OnTextBoxFocusIn));
-		}
+		removeBtn->SetColor(clearWhite, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+		removeBtn->SetSize(zeroSize, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		removeBtn->SetPos(initPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+		removeBtn->AddEventListener(
+			TW_EV_BUTTON_DECIDE,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::OnRemoveMediaClick),
+			true);
+		removeBtn->EnableFocusEvent(false);
+		if (m_hideRemoveButton != 0)
+			removeBtn->Hide(0xff, NULL, NULL, 0.0f);
+		m_removeBtn = removeBtn;
+	}
 
-		if (m_removeBtn != NULL) {
-			m_removeBtn->AddEventListener(
+	if (!m_mediaPath.empty())
+		new TwJobItem((void *)(intptr_t)TWEET_JOB_IMAGE, this, this, "TweetPageJob_Image");
+
+	ui::Widget *photoWidget = m_contentRoot->FindChild(IDParam("", TW_WIDGET_PHOTO_BTN_ID), 0);
+
+	if (photoWidget != NULL) {
+		if (m_disablePhotoImport != 0) {
+			math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+
+			photoWidget->SetColor(zero, NULL, 0x10001, 0, 0.0f, NULL, NULL);
+			photoWidget->SetSize(zero, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+			((ui::ButtonBase *)photoWidget)->Disable(false);
+			photoWidget->EnableFocusEvent(false);
+			m_photoBtn = NULL;
+		} else {
+			photoWidget->AddEventListener(
 				TW_EV_BUTTON_DECIDE,
 				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::OnRemoveMediaClick));
-		}
-		if (m_photoBtn != NULL) {
-			if (m_disablePhotoImport != 0) {
-				m_photoBtn->Disable(false);
-				m_photoBtn = NULL;
-			} else {
-				m_photoBtn->AddEventListener(
-					TW_EV_BUTTON_DECIDE,
-					new TwMemberEventListener<TweetPage>(
-						this, &TweetPage::OnPhotoBtnFocus));
+					this, &TweetPage::OnPhotoBtnFocus),
+				false);
+			m_photoBtn = (ui::ButtonBase *)photoWidget;
+			if (m_colorFlag != 0) {
+				graph::DrawObj *drawObj = photoWidget->GetDrawObj(0);
+
+				drawObj->SetColor(textCol);
+			}
+			if (m_photoBtn != NULL) {
 				if (!m_mediaPath.empty())
 					m_photoBtn->Disable(false);
 				else
 					m_photoBtn->Enable(false);
 			}
 		}
+	}
 
-		ui::Widget *tweetBtn = m_contentRoot->FindChild(tweetBtnId, 0);
+	graph::PlaneObj *faceBg = new graph::PlaneObj(graph::PlaneObjStyle());
 
-		if (tweetBtn != NULL) {
-			tweetBtn->AddEventListener(
-				TW_EV_BUTTON_DECIDE,
-				new TwMemberEventListener<TweetPage>(
-					this, &TweetPage::OnTweetClick));
+	if (faceBg != NULL) {
+		faceBg->SetSize(math::v3(80.0f, 80.0f, 0.0f));
+		faceBg->SetPos(math::v3(40.0f, 0.0f, 0.0f));
+		intrusive_ptr<graph::Surface> bgTex = m_owner->GetTexture(TW_TEX_FACEICON_BG_ID);
+
+		faceBg->SetTexture(bgTex, 0);
+		common::SharedPtr<graph::DrawObj> drawObj(faceBg);
+
+		m_headerBox->SwapDrawObj(drawObj, 1);
+	}
+
+	new TwJobItem((void *)(intptr_t)TWEET_JOB_FACEICON, this, this, "TweetPageJob_Faceicon");
+
+	m_charGaugeObj = new graph::PlaneObj(graph::PlaneObjStyle());
+	if (m_charGaugeObj != NULL) {
+		m_charGaugeObj->SetSize(math::v3(0.0f, 0.0f, 0.0f));
+		m_charGaugeObj->SetPos(math::v3(100.0f, 1.0f, 0.0f));
+		intrusive_ptr<graph::Surface> barTex = m_owner->GetTexture(TW_TEX_BAR_NORMAL_ID);
+
+		m_charGaugeObj->SetTexture(barTex, 0);
+		common::SharedPtr<graph::DrawObj> drawObj(m_charGaugeObj);
+
+		m_headerBox->SwapDrawObj(drawObj, 2);
+	}
+
+	graph::PlaneObj *barFrame = new graph::PlaneObj(graph::PlaneObjStyle());
+
+	if (barFrame != NULL) {
+		barFrame->SetSize(math::v3(418.0f, 14.0f, 0.0f));
+		barFrame->SetPos(math::v3(309.0f, 1.0f, 0.0f));
+		intrusive_ptr<graph::Surface> frameTex = m_owner->GetTexture(TW_TEX_BAR_FRAME_ID);
+
+		barFrame->SetTexture(frameTex, 0);
+		common::SharedPtr<graph::DrawObj> drawObj(barFrame);
+
+		m_headerBox->SwapDrawObj(drawObj, 3);
+	}
+
+	graph::TextObj *countObj = CreateTweetBodyTextObj();
+
+	if (countObj != NULL) {
+		countObj->SetPos(math::v3(488.0f, -26.0f, 0.0f));
+		countObj->SetSize(math::v3(60.0f, 0.0f, 0.0f));
+		countObj->SetStyleAttribute((graph::TextStyleAttribute)1, 0, 0, 20.0f);
+		countObj->SetStyleAttribute((graph::TextStyleAttribute)7, 0, 0, true);
+		math::v4 shadowCol(0.0f, 0.0f, 0.0f, 0.14f);
+
+		countObj->SetStyleAttribute((graph::TextStyleAttribute)3, 0, 0, shadowCol);
+		countObj->SetStyleAttribute((graph::TextStyleAttribute)12, 0, 0, true);
+		common::SharedPtr<graph::DrawObj> drawObj(countObj);
+
+		m_headerBox->SwapDrawObj(drawObj, 4);
+	}
+
+	m_scrollBox = m_contentRoot->FindChild(IDParam("", TW_WIDGET_SCROLL_BOX_ID), 0);
+	if (m_scrollBox != NULL) {
+		graph::PlaneObj *scrollBg = new graph::PlaneObj(graph::PlaneObjStyle());
+
+		if (scrollBg != NULL) {
+			intrusive_ptr<graph::Surface> scrollTex =
+				m_owner->GetTexture(TW_TEX_SCROLL_FRAME_ID);
+
+			scrollBg->SetTexture(scrollTex, 0);
+			scrollBg->SetSize(math::v3(706.0f, 89.0f, 0.0f));
+			scrollBg->SetDivCenterPos(-300.0f);
+			common::SharedPtr<graph::DrawObj> drawObj(scrollBg);
+
+			m_scrollBox->SwapDrawObj(drawObj, 1);
 		}
+	}
 
-		ui::Widget *cancelBtn = m_contentRoot->FindChild(cancelBtnId, 0);
+	m_textBox = (ui::TextBox *)m_contentRoot->FindChild(IDParam("", TW_WIDGET_TEXTBOX_ID), 0);
+	if (m_textBox != NULL) {
+		m_textBox->DisableEvent(0xFFF0);
+		if (m_requireText != 0)
+			m_textBox->SetEditMode(false);
+		m_textBox->AddEventListener(
+			0x10000007,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::OnTextBoxImeOpen),
+			true);
+		m_textBox->AddEventListener(
+			0x10000008,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::OnTextBoxImeClose),
+			true);
+		m_textBox->AddEventListener(
+			0x1000000C,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::RefreshTextState),
+			true);
+		m_textBox->AddEventListener(
+			0x1000000B,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::EndTextBoxEdit),
+			true);
+		m_textBox->AddEventListener(
+			0x20100004,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::OnTextBoxLineChange),
+			true);
+		m_textBox->SetSize(s_defaultTextClip, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		wstring initText;
 
-		if (cancelBtn != NULL)
-			cancelBtn->AddEventCallback(TW_EV_BUTTON_DECIDE, OnCancelClick, this);
+		initText.assign(m_initialText.c_str(),
+				(m_initialText.c_str() != NULL)
+					? sce_paf_wcslen(m_initialText.c_str())
+					: 0);
+		m_textBox->SetString(initText);
+	}
+
+	m_scrollOverlay =
+		m_contentRoot->FindChild(IDParam("", TW_WIDGET_SCROLL_OVERLAY_ID), 0);
+	if (m_scrollOverlay != NULL) {
+		if (m_requireText != 0)
+			((ui::ButtonBase *)m_scrollOverlay)->Disable(false);
+		math::v4 overlaySz(706.0f, 89.0f, 0.0f, 0.0f);
+
+		m_scrollOverlay->SetSize(overlaySz, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		m_scrollOverlay->SetHitBox(0, s_defaultTextClip, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		m_scrollOverlay->AddEventListener(
+			TW_EV_BUTTON_DECIDE,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::OnTextBoxFocusIn),
+			false);
+	}
+
+	ui::Widget *tweetBtn = pageWidget->FindChild(IDParam("", TW_WIDGET_TWEET_BTN_ID), 0);
+
+	if (tweetBtn != NULL) {
+		tweetBtn->AddEventListener(
+			TW_EV_BUTTON_DECIDE,
+			new TwMemberEventListener<TweetPage>(this, &TweetPage::OnTweetClick),
+			false);
+		if (m_colorFlag != 0) {
+			graph::DrawObj *drawObj = tweetBtn->GetDrawObj(0);
+
+			drawObj->SetColor(textCol);
+		}
+	}
+
+	ui::Widget *cancelBtn = pageWidget->FindChild(IDParam("", TW_WIDGET_CANCEL_BTN_ID), 0);
+
+	if (cancelBtn != NULL) {
+		cancelBtn->EnableEvent(0xFFF0);
+		cancelBtn->AddEventCallback(TW_EV_BUTTON_DECIDE, OnCancelClick, this);
+		m_cancelBtn = cancelBtn;
+		if (m_colorFlag != 0) {
+			graph::DrawObj *drawObj = cancelBtn->GetDrawObj(0);
+
+			drawObj->SetColor(textCol);
+		}
 	}
 
 	TwInfobar infobar;
 
 	infobar.Show();
-	if (!m_mediaPath.empty())
-		new TwJobItem((void *)(intptr_t)TWEET_JOB_IMAGE, this, this, "TweetPageJob_Image");
-	new TwJobItem((void *)(intptr_t)TWEET_JOB_FACEICON, this, this, "TweetPageJob_Faceicon");
+	UpdateScrollPosition();
 	RefreshTextState();
 	UpdateLayout();
 }
@@ -638,14 +863,24 @@ void TweetPage::LaunchPhotoImport()
 __attribute__((noinline)) void TweetPage::HideAttachedPreview()
 {
 	if (m_previewImage != NULL) {
+		math::v4 fadeColor(1.0f, 1.0f, 1.0f, 0.0f);
+
+		m_previewImage->SetColor(fadeColor, new Timer(160.0f, 0, false, -1, NULL),
+					 0x10001, 0, 0.0f, NULL, NULL);
 		math::v4 zeroSize(0.0f, 0.0f, 0.0f, 0.0f);
 
-		m_previewImage->SetSize(zeroSize, NULL, 0, 0, 0);
+		m_previewImage->SetSize(zeroSize, new Timer(160.0f, 21, false, -1, NULL),
+					0x10004, 0, 0.0f, NULL, NULL);
 	}
 	if (m_removeBtn != NULL) {
+		math::v4 fadeColor(1.0f, 1.0f, 1.0f, 0.0f);
+
+		m_removeBtn->SetColor(fadeColor, new Timer(160.0f, 0, false, -1, NULL),
+				      0x10001, 0, 0.0f, NULL, NULL);
 		math::v4 zeroSize(0.0f, 0.0f, 0.0f, 0.0f);
 
-		m_removeBtn->SetSize(zeroSize, NULL, 0, 0, 0);
+		m_removeBtn->SetSize(zeroSize, new Timer(160.0f, 21, false, -1, NULL),
+				     0x10004, 0, 0.0f, NULL, NULL);
 	}
 }
 
@@ -879,17 +1114,16 @@ void TweetPage::OnTextBoxImeOpen()
 	if (m_contentRoot == NULL)
 		return;
 	UpdateScrollPosition();
-	if (m_scrollOverlay != NULL)
-		m_scrollOverlay->Hide(0xff, NULL, NULL, 0.0f);
+	m_scrollOverlay->SetHitBox(3, math::v4(0.0f, 0.0f, 0.0f, 0.0f),
+				   math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+	m_scrollOverlay->Hide(0xff, NULL, NULL, 0.0f);
 }
 
 void TweetPage::OnTextBoxImeClose()
 {
 	UpdateScrollPosition();
-	if (m_scrollOverlay != NULL) {
-		m_scrollOverlay->Show(0xff, NULL, NULL, 0.0f);
-		(void)s_defaultTextClip;
-	}
+	m_scrollOverlay->Show(0xff, NULL, NULL, 0.0f);
+	m_scrollOverlay->SetHitBox(3, s_defaultTextClip, math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 void TweetPage::EndTextBoxEdit()
@@ -910,6 +1144,14 @@ void TweetPage::OnTextBoxLineChange()
 
 		textObj->GetLineCount(lineCount);
 		if (m_textLineCount != lineCount) {
+			ui::AdjustParam adjust = (m_textBox->m_adjust_param != NULL)
+							 ? *m_textBox->m_adjust_param
+							 : ui::AdjustParam();
+
+			if (adjust.m_bottom_margin != 10.0f) {
+				adjust.m_bottom_margin = 10.0f;
+				ScePafWidget_B1C23134(m_textBox, adjust);
+			}
 			m_textLineCount = lineCount;
 			m_textBoxHeight = (float)lineCount * 24.0f - 4.0f;
 			UpdateLayout();
@@ -920,8 +1162,7 @@ void TweetPage::OnTextBoxLineChange()
 void TweetPage::OnPhotoBtnFocus()
 {
 	EndTextBoxEdit();
-	if (m_owner != NULL)
-		m_owner->OnPhotoImportStart();
+	m_owner->OnPhotoImportStart();
 }
 
 void TweetPage::OnCancelClick(int event, ui::Handler *handler, ui::Event *ev, void *userData)

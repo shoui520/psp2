@@ -48,5 +48,23 @@ set_source_files_properties(
 	../../../../sys/sdk/target/src/sha1/libsha1.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
+set_source_files_properties(../tw_login_dialog/tw_lx_http.cpp PROPERTIES
+	COMPILE_DEFINITIONS TW_LX_USE_HEAP_ALLOC
+	COMPILE_OPTIONS "-Xautoinlinesize=28")
+set_source_files_properties(
+	twitter_session.cpp
+	tw_lx_json.cpp
+	tw_lx_multipart.cpp
+	tw_lx_api.cpp
+	../tw_login_dialog/tw_lx_util.cpp
+	../tw_login_dialog/tw_lx_node_list.cpp
+	../tw_login_dialog/tw_lx_session.cpp
+	PROPERTIES COMPILE_DEFINITIONS TW_LX_USE_HEAP_ALLOC)
+set_source_files_properties(../tw_login_dialog/tw_lx_variant.cpp PROPERTIES
+	COMPILE_DEFINITIONS "TW_LX_USE_HEAP_ALLOC;TW_LX_NOINLINE_STRING_CTOR")
+set_source_files_properties(../tw_login_dialog/tw_lx_oauth.cpp PROPERTIES
+	COMPILE_DEFINITIONS "TW_LX_USE_HEAP_ALLOC;PAF_MAP_NOINLINE_INDEX")
+set_source_files_properties(tweet_page.cpp PROPERTIES
+	COMPILE_DEFINITIONS TW_NOINLINE_WSTRING_DTOR)
 set_source_files_properties(../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)

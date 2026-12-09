@@ -19,9 +19,6 @@ using namespace paf;
 static const char s_fbEmptyName[] = "";
 
 /* FbViewBase */
-FbViewBase::~FbViewBase()
-{
-}
 
 IDParam FbViewBase::GetId() const
 {
@@ -221,18 +218,62 @@ int FbViewManager::CloseTop()
 
 __attribute__((noinline)) int FbViewManager::CloseAllLayers()
 {
-	if (m_stackDepth == 2)
-		return CloseTop();
-	if (m_stackDepth == 3) {
-		int ret = CloseTop();
+	int ret = 0;
 
+	switch (m_stackDepth) {
+	case 0:
+	case 1:
+		break;
+	case 2: {
+		FbViewBase *layer1View = NULL;
+
+		for (size_t i = 0; i < m_views.size(); ++i) {
+			if (m_views[i]->GetId().GetIDHash() == m_layer1Id.GetIDHash()) {
+				layer1View = m_views[i];
+				break;
+			}
+		}
+		if (layer1View == NULL)
+			return FB_DIALOG_ERROR_INVALID_STATE;
+		ret = layer1View->Close();
 		if (ret >= 0)
-			ret = CloseTop();
-		return ret;
+			m_stackDepth = 1;
+		break;
 	}
-	if (m_stackDepth >= 0 && m_stackDepth <= 1)
-		return 0;
-	return FB_DIALOG_ERROR_INVALID_STATE;
+	case 3: {
+		FbViewBase *layer2View = NULL;
+
+		for (size_t i = 0; i < m_views.size(); ++i) {
+			if (m_views[i]->GetId().GetIDHash() == m_layer2Id.GetIDHash()) {
+				layer2View = m_views[i];
+				break;
+			}
+		}
+		if (layer2View == NULL)
+			return FB_DIALOG_ERROR_INVALID_STATE;
+		ret = layer2View->Close();
+		if (ret >= 0) {
+			m_stackDepth = 2;
+			FbViewBase *layer1View = NULL;
+
+			for (size_t i = 0; i < m_views.size(); ++i) {
+				if (m_views[i]->GetId().GetIDHash() == m_layer1Id.GetIDHash()) {
+					layer1View = m_views[i];
+					break;
+				}
+			}
+			if (layer1View == NULL)
+				return FB_DIALOG_ERROR_INVALID_STATE;
+			ret = layer1View->Close();
+			if (ret >= 0)
+				m_stackDepth = 1;
+		}
+		break;
+	}
+	default:
+		return FB_DIALOG_ERROR_INVALID_STATE;
+	}
+	return ret;
 }
 
 int FbViewManager::CheckTopDismissed()

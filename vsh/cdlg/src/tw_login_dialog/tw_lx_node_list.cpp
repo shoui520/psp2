@@ -5,8 +5,8 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <appmgr.h>
-#include <thread/thread.h>
 #include "tw_lx.h"
+#include <thread/thread.h>
 
 extern "C" {
 int _sceAppMgrGetAppState(SceAppMgrAppState *appState, SceSize len, uint32_t version);
@@ -24,7 +24,7 @@ struct LxAppEventQueue {
 
 static LxAppEventMonitor *s_lxTaskRoot = NULL;
 static LxNodeList *s_lxRootParent = NULL;
-static LxAppEventQueue *s_lxEventQueue = NULL;
+LxAppEventQueue *g_lxEventQueue = NULL;
 
 /* LxNodeList */
 __attribute__((noinline)) LxNodeList::LxNodeList(LxNode *parent, int tag)
@@ -108,11 +108,11 @@ void LxNodeList::OnChildrenCleared()
 /* App event posting and monitor */
 __attribute__((noinline)) void LxPostAppEvent(const LxEventData &eventData)
 {
-	if (s_lxEventQueue == NULL)
-		return;
-	s_lxEventQueue->mutex.Lock();
-	s_lxEventQueue->events.push_back(eventData);
-	s_lxEventQueue->mutex.Unlock();
+	LxAppEventQueue *queue = g_lxEventQueue;
+
+	queue->mutex.Lock();
+	queue->events.push_back(eventData);
+	queue->mutex.Unlock();
 }
 
 void LxAppEventMonitor::OnUpdate()

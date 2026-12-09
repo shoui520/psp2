@@ -708,8 +708,9 @@ int FbJobManager::StartAuthCheck()
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(new FbAuthCheckJob(m_bus));
+	common::SharedPtr<job::JobItem> item;
 
+	item = common::SharedPtr<job::JobItem>(new FbAuthCheckJob(m_bus));
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
@@ -719,8 +720,10 @@ int FbJobManager::StartBind(int step, const FbAccountId *account, const char *pa
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(new FbBindJob(m_bus, step, account, password, index));
+	common::SharedPtr<job::JobItem> item;
 
+	item = common::SharedPtr<job::JobItem>(
+		new FbBindJob(m_bus, step, account, password, index));
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
@@ -735,10 +738,11 @@ int FbJobManager::StartCheckPermissions(const char *titleId, SceUInt64 appId,
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(new FbCheckPermissionsJob(
+	common::SharedPtr<job::JobItem> item;
+
+	item = common::SharedPtr<job::JobItem>(new FbCheckPermissionsJob(
 		m_bus, m_mutex, titleId, appId, permissions, permListOut, missingPermsOut, tokenOut,
 		shortMode));
-
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
@@ -750,9 +754,10 @@ int FbJobManager::StartGetAccessToken(const char *titleId, SceUInt64 appId, cons
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(
-		new FbAccessTokenJob(m_bus, titleId, appId, permissions, tokenOut, shortMode));
+	common::SharedPtr<job::JobItem> item;
 
+	item = common::SharedPtr<job::JobItem>(
+		new FbAccessTokenJob(m_bus, titleId, appId, permissions, tokenOut, shortMode));
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
@@ -764,10 +769,11 @@ int FbJobManager::StartPostFeed(int index, int postType, int visibility, const c
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(new FbPostFeedJob(
+	common::SharedPtr<job::JobItem> item;
+
+	item = common::SharedPtr<job::JobItem>(new FbPostFeedJob(
 		m_bus, index, postType, visibility, story, caption, comment, rating, trophyGrade,
 		trophyFlags, activityFlags));
-
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
@@ -779,9 +785,10 @@ int FbJobManager::StartBatchPost(int index, int postType, int count,
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(new FbBatchPostJob(
-		m_bus, m_mutex, index, postType, count, trophyItems, activityItems));
+	common::SharedPtr<job::JobItem> item;
 
+	item = common::SharedPtr<job::JobItem>(new FbBatchPostJob(
+		m_bus, m_mutex, index, postType, count, trophyItems, activityItems));
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;
@@ -791,8 +798,10 @@ int FbJobManager::StartSyncBarrier()
 {
 	if (m_busy != 0)
 		return FB_DIALOG_ERROR_INVALID_STATE;
-	common::SharedPtr<job::JobItem> item(static_cast<FbDialogJob *>(new FbSyncBarrierJob(m_bus)));
+	common::SharedPtr<job::JobItem> item;
 
+	item = common::SharedPtr<job::JobItem>(
+		static_cast<FbDialogJob *>(new FbSyncBarrierJob(m_bus)));
 	m_queue->Enqueue(item);
 	m_busy = 1;
 	return 0;

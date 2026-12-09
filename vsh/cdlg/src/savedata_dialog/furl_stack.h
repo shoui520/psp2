@@ -29,6 +29,8 @@ struct FurlStackEntry {
 	SceInt32 layerState;
 };
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(FurlStackEntry, paf::allocator<FurlStackEntry>)
+
 typedef void (*FurlStackNotifyCallback)(class FurlStack *stack, void *userData);
 
 /*

@@ -477,6 +477,8 @@ private:
 };
 
 /* Utility functions (savedata_util.cpp & savedata_psp_job.cpp) */
+void DumpSaveDataSlotDisplayInfo(const SaveDataSlotDisplayInfo *info);
+void DumpSaveDataVitaSlotEntry(const SaveDataVitaSlotEntry *entry);
 SceInt32 ConvertVitaSlotEntryToDisplayInfo(const SaveDataVitaSlotEntry *entry,
 	SaveDataSlotDisplayInfo *outInfo);
 const char *GetVitaSlotTitlePtr(const SaveDataVitaSlotEntry *entry);

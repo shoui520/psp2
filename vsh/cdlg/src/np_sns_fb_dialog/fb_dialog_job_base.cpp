@@ -20,7 +20,7 @@ FbEventBus::FbEventBus() : m_listeners()
 {
 }
 
-FbEventBus::~FbEventBus()
+__attribute__((noinline)) FbEventBus::~FbEventBus()
 {
 }
 

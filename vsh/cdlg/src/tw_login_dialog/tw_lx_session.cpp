@@ -4,9 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
+#include "tw_lx_oauth.h"
 #include <plugin.h>
 #include <job/job.h>
-#include "tw_lx_oauth.h"
 
 using namespace paf;
 
@@ -36,8 +36,7 @@ void LxLoginSession::Init(Plugin *plugin)
 	LxHttpInit();
 	LxRefPtr<LxHttpTemplate> tmpl = LxHttpGetDefaultTemplate();
 
-	if (!tmpl.IsNull())
-		tmpl->m_flushCookies = 1;
+	tmpl->m_flushCookies = 1;
 }
 
 void LxLoginSession::Term()

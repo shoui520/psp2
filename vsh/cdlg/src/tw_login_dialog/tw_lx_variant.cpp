@@ -15,15 +15,13 @@ LxVariant g_lxEmptyVariantObj;
 
 /* LxVariant */
 LxVariant::LxVariant()
-	: m_type(TYPE_NULL), m_padding(0)
+	: m_type(TYPE_NULL)
 {
-	m_value.uintVal = 0;
 }
 
 LxVariant::LxVariant(const LxVariant &other)
-	: m_type(TYPE_NULL), m_padding(0)
+	: m_type(TYPE_NULL)
 {
-	m_value.uintVal = 0;
 	CopyFrom(other);
 }
 
@@ -39,9 +37,15 @@ void LxVariant::SetType(int type)
 	if (m_type == TYPE_STRING) {
 		delete m_value.strVal;
 	} else if (m_type == TYPE_LIST) {
-		delete m_value.listVal;
+		if (m_value.listVal != NULL) {
+			m_value.listVal->~list<LxVariant>();
+			LxFree(m_value.listVal);
+		}
 	} else if (m_type == TYPE_MAP) {
-		delete m_value.mapVal;
+		if (m_value.mapVal != NULL) {
+			m_value.mapVal->~map<LxString, LxVariant>();
+			LxFree(m_value.mapVal);
+		}
 	}
 	m_type = type;
 	m_value.uintVal = 0;
@@ -57,12 +61,18 @@ void LxVariant::SetType(int type)
 	case TYPE_STRING:
 		m_value.strVal = new LxString();
 		break;
-	case TYPE_LIST:
-		m_value.listVal = new list<LxVariant>();
+	case TYPE_LIST: {
+		void *mem = LxMalloc(sizeof(list<LxVariant>));
+
+		m_value.listVal = (mem != NULL) ? new (mem) list<LxVariant>() : NULL;
 		break;
-	case TYPE_MAP:
-		m_value.mapVal = new map<LxString, LxVariant>();
+	}
+	case TYPE_MAP: {
+		void *mem = LxMalloc(sizeof(map<LxString, LxVariant>));
+
+		m_value.mapVal = (mem != NULL) ? new (mem) map<LxString, LxVariant>() : NULL;
 		break;
+	}
 	default:
 		break;
 	}
@@ -71,8 +81,7 @@ void LxVariant::SetType(int type)
 void LxVariant::SetString(const LxString &value)
 {
 	SetType(TYPE_STRING);
-	if (m_value.strVal != NULL)
-		*m_value.strVal = value;
+	*m_value.strVal = value;
 }
 
 void LxVariant::SetInt(int64_t value)

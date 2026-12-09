@@ -41,5 +41,16 @@ set_source_files_properties(
 	../../../../sys/sdk/target/src/sha1/libsha1.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
+set_source_files_properties(tw_lx_http.cpp PROPERTIES
+	COMPILE_DEFINITIONS TW_LX_USE_HEAP_ALLOC
+	COMPILE_OPTIONS "-Xautoinlinesize=28")
+set_source_files_properties(
+	tw_lx_util.cpp
+	tw_lx_node_list.cpp
+	tw_lx_oauth.cpp
+	tw_lx_session.cpp
+	PROPERTIES COMPILE_DEFINITIONS TW_LX_USE_HEAP_ALLOC)
+set_source_files_properties(tw_lx_variant.cpp PROPERTIES
+	COMPILE_DEFINITIONS "TW_LX_USE_HEAP_ALLOC;TW_LX_NOINLINE_STRING_CTOR")
 set_source_files_properties(../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)

@@ -201,7 +201,7 @@ void TwLoginDialogBase::FinishDialog(SceInt32 resultCode)
 	work->result.result = m_dialogMode;
 	if (SceCommonDialogMain_75F10F83(COMMON_DIALOG_TYPE_TW_LOGIN) != 0) {
 		work->result.dialogData = SCE_COMMON_DIALOG_RESULT_ABORTED;
-	} else if (resultCode >= 0 || resultCode == (SceInt32)0x80106001) {
+	} else if (resultCode >= 0 || resultCode == (SceInt32)0x80107D01) {
 		work->result.dialogData = resultCode;
 	} else {
 		work->result.dialogData = SCE_COMMON_DIALOG_ERROR_UNEXPECTED_FATAL;

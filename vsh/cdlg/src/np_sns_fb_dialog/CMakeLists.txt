@@ -24,3 +24,5 @@ target_include_directories(vs0_sys_external_libcdlg_np_sns_fb PRIVATE "${PSP2_SR
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_sys_external_libcdlg_np_sns_fb PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libcdlg_np_sns_fb PRIVATE -Wl,--gc-sections)
+set_source_files_properties(fb_dialog_base.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=28")

@@ -11,6 +11,34 @@
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
+
+namespace paf {
+template<>
+inline __attribute__((noinline))
+wstring::size_type wstring::find(const wchar_t *str, size_type pos, size_type len) const
+{
+	if (len == 0 && pos <= count)
+		return pos;
+
+	size_type left = count - pos;
+
+	if (pos < count && len <= left) {
+		const wchar_t *at = ptr + pos;
+
+		while (left != 0) {
+			const wchar_t *found = char_traits<wchar_t>::find(at, *str);
+
+			if (found == NULL)
+				break;
+			if (char_traits<wchar_t>::compare(found, str, len) == 0)
+				return found - ptr;
+			left -= found - at + 1;
+			at = found + 1;
+		}
+	}
+	return npos;
+}
+}
 #include <plugin.h>
 #include <common/char_encoding.h>
 #include <common/encoded_string.h>
@@ -46,6 +74,16 @@ static SceUInt32 s_allowedSdkVersion = 0;
 static SceInt32 s_sdkVersionLevel = 0;
 
 } /* anonymous namespace */
+
+void DumpSaveDataSlotDisplayInfo(const SaveDataSlotDisplayInfo *info)
+{
+	(void)info;
+}
+
+void DumpSaveDataVitaSlotEntry(const SaveDataVitaSlotEntry *entry)
+{
+	(void)entry;
+}
 
 SceInt32 ConvertVitaSlotEntryToDisplayInfo(const SaveDataVitaSlotEntry *entry,
 	SaveDataSlotDisplayInfo *outInfo)
@@ -454,10 +492,11 @@ SceInt32 ReadPspSaveDataStatInfo(const char *dirName, const char *mountRoot,
 
 void ReplaceNewlinesWithSpaces(paf::wstring *text)
 {
-	size_t pos = text->find(L"\n", 0, sce_paf_wcslen(L"\n"));
-	while (pos != wstring::npos) {
+	for (;;) {
+		size_t pos = text->find(L"\n", 0, sce_paf_wcslen(L"\n"));
+		if (pos == wstring::npos)
+			break;
 		text->replace(pos, 1, L" ");
-		pos = text->find(L"\n", 0, sce_paf_wcslen(L"\n"));
 	}
 }
 

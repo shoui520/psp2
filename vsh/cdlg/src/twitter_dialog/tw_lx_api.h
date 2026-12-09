@@ -6,10 +6,10 @@
 
 #include <stdint.h>
 #include <scetypes.h>
+#include "../tw_login_dialog/tw_lx.h"
 #include <buffer/buffer.h>
 #include <common/shared_ptr.h>
 #include <memory/heap_allocator.h>
-#include "../tw_login_dialog/tw_lx.h"
 #include "../tw_login_dialog/tw_lx_http.h"
 #include "../tw_login_dialog/tw_lx_oauth.h"
 #include "tw_lx_json.h"

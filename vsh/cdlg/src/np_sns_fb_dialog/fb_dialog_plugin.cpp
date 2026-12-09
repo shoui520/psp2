@@ -360,8 +360,13 @@ static void FbInnerSetParam(Plugin::InitParam2 *param)
 	param->graphics_flag = 6;
 }
 
+static __attribute__((noinline)) void FbInitDebug()
+{
+}
+
 static void FbInnerInit(Plugin *plugin)
 {
+	FbInitDebug();
 	s_savedDrawPriority = Framework::Instance()->GetLocale();
 	s_fbPlugin = plugin;
 	s_finishCallback = NULL;

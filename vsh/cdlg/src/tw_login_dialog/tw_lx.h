@@ -8,28 +8,19 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <scetypes.h>
-#include <plugin.h>
-#include <memory/heap_allocator.h>
-#include <common/state_check.h>
-#include <job/job.h>
-#include <thread/thread.h>
-#include <std/string.h>
-#include <std/string>
-#include <std/list>
-#include <std/map>
-#include <std/vector>
 
-/* Lx error codes (0xA000xxxx) */
-#define LX_ERROR_HTTP_STATUS		((SceInt32)0xA0000301)
-#define LX_ERROR_HTTP_NO_MEM		((SceInt32)0xA0000302)
-#define LX_ERROR_OAUTH_NO_TOKEN		((SceInt32)0xA0000304)
-#define LX_ERROR_OAUTH_UNAUTHORIZED	((SceInt32)0xA0000305)
-#define LX_ERROR_NET_401		((SceInt32)0xA0000401)
-#define LX_ERROR_NET_405		((SceInt32)0xA0000405)
-#define LX_ERROR_HTTP_NO_MEM_POOL	((SceInt32)0xA0000801)
-#define LX_ERROR_HTTP_ABORTED		((SceInt32)0xA0000804)
-#define LX_ERROR_HTTP_NO_TEMPLATE	((SceInt32)0xA0000805)
-#define LX_ERROR_HTTP_NO_POOL		((SceInt32)0xA0000806)
+#ifdef TW_LX_USE_HEAP_ALLOC
+inline void *LxMalloc(SceSize size);
+inline void LxFree(void *ptr);
+#define PAF_NODE_ALLOC(size)	LxMalloc(size)
+#define PAF_NODE_FREE(ptr)	LxFree(ptr)
+#define PAF_NODE_REPORT_FAILURE()	((void)0)
+#define PAF_ALLOC_NEW(size)	LxMalloc(size)
+#define PAF_ALLOC_DELETE(ptr)	LxFree(ptr)
+#define PAF_ALLOC_NO_REPORT_FAILURE
+#endif
+
+#include <memory/heap_allocator.h>
 
 /* Global Lx heap allocator (set to paf::GetGlobalHeapAllocator()) */
 extern paf::memory::HeapAllocator *g_lxHeap;
@@ -40,23 +31,48 @@ void LxTermHeapAllocator();
 
 inline void *LxMalloc(SceSize size)
 {
-	return (g_lxHeap != NULL) ? g_lxHeap->sce_paf_malloc(size) : NULL;
+	return g_lxHeap->sce_paf_malloc(size);
 }
 
 inline void *LxRealloc(void *ptr, SceSize size)
 {
-	return (g_lxHeap != NULL) ? g_lxHeap->sce_paf_realloc(ptr, size) : NULL;
+	return g_lxHeap->sce_paf_realloc(ptr, size);
 }
 
 inline void LxFree(void *ptr)
 {
-	if (g_lxHeap != NULL && ptr != NULL)
-		g_lxHeap->sce_paf_free(ptr);
+	g_lxHeap->sce_paf_free(ptr);
 }
+
+#include <plugin.h>
+#include <common/state_check.h>
+#include <job/job.h>
+#include <thread/thread.h>
+#include <std/string.h>
+#include <std/string>
+#include <std/list>
+#include <std/map>
+#include <std/vector>
+
+/* Lx error codes (0xA000xxxx) */
+#define LX_ERROR_HTTP_STATUS		((SceInt32)0xA0000201)
+#define LX_ERROR_HTTP_NO_MEM		((SceInt32)0xA0000202)
+#define LX_ERROR_OAUTH_NO_TOKEN		((SceInt32)0xA0000204)
+#define LX_ERROR_OAUTH_UNAUTHORIZED	((SceInt32)0xA0000205)
+#define LX_ERROR_NET_401		((SceInt32)0xA0000301)
+#define LX_ERROR_NET_405		((SceInt32)0xA0000305)
+#define LX_ERROR_HTTP_NO_MEM_POOL	((SceInt32)0xA0000701)
+#define LX_ERROR_HTTP_ABORTED		((SceInt32)0xA0000704)
+#define LX_ERROR_HTTP_NO_TEMPLATE	((SceInt32)0xA0000705)
+#define LX_ERROR_HTTP_NO_POOL		((SceInt32)0xA0000706)
 
 /* Ref-counted base with atomic Cortex-A9 ldrex/strex increment/decrement */
 class LxRefCounted {
 public:
+	static void *operator new(size_t size) { return LxMalloc(size); }
+	static void *operator new(size_t, void *ptr) { return ptr; }
+	static void operator delete(void *ptr) { LxFree(ptr); }
+
 	LxRefCounted() : m_refCount(0) {}
 	virtual ~LxRefCounted() {}
 
@@ -149,22 +165,35 @@ extern LxString g_lxEmptyStringObj;
 /* C++ string backed by LxMalloc/LxFree */
 class LxString {
 public:
-	LxString();
-	LxString(const char *str) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	static void *operator new(size_t size) { return LxMalloc(size); }
+	static void *operator new(size_t, void *ptr) { return ptr; }
+	static void operator delete(void *ptr) { LxFree(ptr); }
+
+#ifdef TW_LX_NOINLINE_STRING_CTOR
+	__attribute__((noinline))
+#endif
+	LxString() : m_data(g_lxEmptyStr), m_length(0) {}
+	LxString(const char *str) : m_data(g_lxEmptyStr), m_length(0)
 	{
 		if (str != NULL)
 			Assign(str, sce_paf_strlen(str));
 	}
-	LxString(const char *str, SceSize len) : m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+	LxString(const char *str, SceSize len) : m_data(g_lxEmptyStr), m_length(0)
 	{
 		Assign(str, len);
 	}
 	LxString(const LxString &other)
-		: m_data(g_lxEmptyStr), m_length(0), m_reserved(0)
+		: m_data(g_lxEmptyStr), m_length(0)
 	{
 		*this = other;
 	}
-	~LxString();
+	~LxString()
+	{
+		if (m_data != g_lxEmptyStr)
+			LxFree(m_data);
+		m_data = (char *)-1;
+		m_length = (SceSize)-1;
+	}
 
 	LxString &operator=(const LxString &other);
 	LxString &Assign(const char *str, SceSize len);
@@ -191,7 +220,16 @@ public:
 	LxString &AppendChar(char ch) { return Append(&ch, 1); }
 	LxString &Erase(SceSize pos, SceSize count);
 	LxString &Replace(SceSize pos, SceSize count, const char *str, SceSize offset, SceSize len);
-	LxString Substr(SceSize pos, SceSize count) const;
+	inline LxString Substr(SceSize pos, SceSize count) const
+	{
+		if (pos >= m_length)
+			return LxString();
+		SceSize avail = m_length - pos;
+
+		if (count > avail)
+			count = avail;
+		return LxString(m_data + pos, count);
+	}
 
 	const char *CStr() const { return m_data; }
 	SceSize Length() const { return m_length; }
@@ -199,6 +237,8 @@ public:
 
 	bool operator<(const LxString &other) const
 	{
+		if ((uint8_t)m_data[0] < (uint8_t)other.m_data[0])
+			return true;
 		return sce_paf_strcmp(m_data, other.m_data) < 0;
 	}
 	bool operator==(const LxString &other) const;
@@ -225,6 +265,9 @@ public:
 	{
 		Assign(other.m_data, other.m_length);
 	}
+#ifdef TW_NOINLINE_WSTRING_DTOR
+	__attribute__((noinline))
+#endif
 	~LxWString()
 	{
 		if (m_data != g_lxEmptyWStr)
@@ -285,6 +328,10 @@ extern LxVariant g_lxEmptyVariantObj;
 /* Parent/child tree node (vtable 0x810116C0) */
 class LxNode {
 public:
+	static void *operator new(size_t size) { return LxMalloc(size); }
+	static void *operator new(size_t, void *ptr) { return ptr; }
+	static void operator delete(void *ptr) { LxFree(ptr); }
+
 	LxNode(LxNode *parent, int tag);
 	virtual bool IsType(int type) { return type == 1; }
 	virtual int GetType() { return 1; }
@@ -342,8 +389,8 @@ public:
 		: LxNodeList(parent, tag), m_systemUiOverlaid(0), m_lastResumeTime(0)
 	{
 	}
-	virtual bool IsType(int type) { return type == 3 || LxNodeList::IsType(type); }
-	virtual int GetType() { return 3; }
+	virtual bool IsType(int type) { return type == 6 || LxNodeList::IsType(type); }
+	virtual int GetType() { return 6; }
 	virtual ~LxAppEventMonitor() {}
 	virtual void OnUpdate();
 
@@ -397,7 +444,7 @@ public:
 class LxRegistry {
 public:
 	LxRegistry()
-		: m_reserved(0), m_mutex("SceTwitterLxRegMutexRegistry", 0), m_cache()
+		: m_mutex("SceTwitterLxRegMutexRegistry", 0), m_cache()
 	{
 	}
 	virtual ~LxRegistry();

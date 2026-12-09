@@ -6,11 +6,31 @@
 #include <scetypes.h>
 #include <libhmac.h>
 #include <std/string.h>
-#include <std/vector>
-#include <std/algorithm>
+#include "tw_lx_oauth.h"
 #include <vsh/paf/include/rtc/rtc.h>
 #include <job/job.h>
-#include "tw_lx_oauth.h"
+#include <std/vector>
+#include <std/algorithm>
+
+namespace paf {
+template<>
+inline __attribute__((noinline))
+void _Tree<_Tmap_traits<LxString, LxString, less<LxString> > >::erase(const LxString &key)
+{
+	_Node *node = _Find(key);
+
+	if (node != NULL && !node->isnil)
+		_Erase(node);
+}
+
+template<>
+inline __attribute__((noinline))
+_Tree<_Tmap_traits<LxString, LxString, less<LxString> > >::iterator
+_Tree<_Tmap_traits<LxString, LxString, less<LxString> > >::find(const LxString &key)
+{
+	return iterator(_Find(key));
+}
+}
 
 using namespace paf;
 
@@ -45,10 +65,13 @@ void LxOAuthSigner::Init(const char *consumerKey, const char *consumerSecret, co
 {
 	(void)consumerKey;
 	(void)consumerSecret;
-	m_token = LxString((token != NULL) ? token : "");
-	m_tokenSecret = LxString((tokenSecret != NULL) ? tokenSecret : "");
-	m_consumerKey = LxString(s_xauthConsumerKey);
-	m_consumerSecret = LxString(s_xauthConsumerSecret);
+	const char *tok = (token != NULL) ? token : "";
+	const char *sec = (tokenSecret != NULL) ? tokenSecret : "";
+
+	m_token.Assign(tok, (tok != NULL) ? sce_paf_strlen(tok) : 0);
+	m_tokenSecret.Assign(sec, (sec != NULL) ? sce_paf_strlen(sec) : 0);
+	m_consumerKey.Assign(s_xauthConsumerKey, sce_paf_strlen(s_xauthConsumerKey));
+	m_consumerSecret.Assign(s_xauthConsumerSecret, sce_paf_strlen(s_xauthConsumerSecret));
 	RefreshOAuthParams();
 }
 

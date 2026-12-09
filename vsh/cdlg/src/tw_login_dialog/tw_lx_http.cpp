@@ -152,20 +152,17 @@ static unsigned int AtomicDec(volatile unsigned int *val)
 }
 
 LxHttpRequest::LxHttpRequest(const LxRefPtr<LxHttpTemplate> &tmpl)
-	: m_tmpl(tmpl), m_conn(), m_abortWatcher(NULL), m_method(0), m_reqId(-1), m_url(),
+	: m_tmpl(tmpl), m_conn(), m_abortWatcher(NULL), m_reqId(-1), m_url(),
 	  m_redirectUrl(), m_sent(0)
 {
-	if (!m_tmpl.IsNull())
-		AtomicInc(&m_tmpl->m_activeRequests);
+	AtomicInc(&m_tmpl->m_activeRequests);
 }
 
 LxHttpRequest::~LxHttpRequest()
 {
 	Close();
-	if (!m_tmpl.IsNull()) {
-		if (AtomicDec(&m_tmpl->m_activeRequests) == 1 && m_tmpl->m_flushCookies != 0)
-			sceHttpCookieFlush();
-	}
+	if (AtomicDec(&m_tmpl->m_activeRequests) == 1 && m_tmpl->m_flushCookies != 0)
+		sceHttpCookieFlush();
 }
 
 bool LxHttpRequest::CanReuseConnection()
@@ -388,6 +385,6 @@ int LxHttpRequest::OnRedirect(SceInt32 reqId, SceInt32 statusCode, SceInt32 *met
 	(void)method;
 	LxHttpRequest *self = (LxHttpRequest *)userArg;
 
-	self->m_redirectUrl = LxString(location);
+	self->m_redirectUrl.Assign(location, (location != NULL) ? sce_paf_strlen(location) : 0);
 	return 0;
 }

@@ -15,11 +15,11 @@
 
 using namespace paf;
 
-#define TW_IMG_ERR_OPEN_FAIL		((SceInt32)0x8010D04D)
-#define TW_IMG_ERR_CLUT_FAIL		((SceInt32)0x8010D04E)
-#define TW_IMG_ERR_UNSUPPORTED_FMT	((SceInt32)0x8010D050)
-#define TW_IMG_ERR_FILE_TOO_LARGE	((SceInt32)0x8010D051)
-#define TW_IMG_ERR_DIM_TOO_LARGE	((SceInt32)0x8010D052)
+#define TW_IMG_ERR_OPEN_FAIL		((SceInt32)0x80107D8D)
+#define TW_IMG_ERR_CLUT_FAIL		((SceInt32)0x80107D8E)
+#define TW_IMG_ERR_UNSUPPORTED_FMT	((SceInt32)0x80107D90)
+#define TW_IMG_ERR_FILE_TOO_LARGE	((SceInt32)0x80107D91)
+#define TW_IMG_ERR_DIM_TOO_LARGE	((SceInt32)0x80107D92)
 #define TW_IMG_ERR_BAD_EXT		((SceInt32)0x80107D93)
 
 static graph::SurfacePool *s_twitterSurfacePool = NULL;
@@ -235,7 +235,7 @@ SceInt32 TwLoadImageSurfaceImpl(intrusive_ptr<graph::Surface> &outSurface,
 		s_twitterSurfacePool, finalExt.w, finalExt.h, img->GetMode(), order, arrSize.y,
 		option.align_bytes, 0, numLevels, false);
 	if (outSurface.get() == NULL || outSurface->GetMemory() == NULL)
-		return (SceInt32)0x8010D04F;
+		return (SceInt32)0x80107D8F;
 
 	image::ImagePoint pos;
 
