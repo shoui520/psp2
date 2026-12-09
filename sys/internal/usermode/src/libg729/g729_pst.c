@@ -92,7 +92,7 @@ void g729PostFilterShort(float *synthIn, const float *lpc, const int32_t *pitchD
 			impResp[i] = apNum[i];
 		for (int32_t i = G729_LPC_ORDER + 1; i < 22; i++)
 			impResp[i] = 0.0f;
-		g729SynFilt(G729_LPC_ORDER, apDen, impResp, impResp, 22, zeroMem, 0);
+		g729SynFilt(G729_LPC_ORDER, apDen, impResp, impResp, 22, zeroMem);
 
 		float rh0 = 0.0f;
 		for (int32_t i = 0; i < 22; i++)
@@ -108,7 +108,7 @@ void g729PostFilterShort(float *synthIn, const float *lpc, const int32_t *pitchD
 		resPst[0] -= tiltMu * core->shortMemPre;
 		core->shortMemPre = lastRes;
 
-		g729SynFilt(G729_LPC_ORDER, apDen, resPst, outSubfr, G729_SUBFRAME_LEN, core->shortMemSynPst, 0);
+		g729SynFilt(G729_LPC_ORDER, apDen, resPst, outSubfr, G729_SUBFRAME_LEN, core->shortMemSynPst);
 		for (int32_t i = 0; i < G729_LPC_ORDER; i++)
 			core->shortMemSynPst[i] = outSubfr[30 + i];
 

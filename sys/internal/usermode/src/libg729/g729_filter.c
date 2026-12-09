@@ -18,7 +18,7 @@ void g729Convolve(const float *vecA, const float *vecB, float *out, uint32_t len
 	}
 }
 
-void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, float *mem, int32_t update)
+void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, float *mem)
 {
 	float work[G729_SUBFRAME_LEN + G729_LPC_ORDER_BWD];
 
@@ -33,15 +33,11 @@ void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synt
 			accEven -= lpc[j + 1] * work[order + i - j - 1];
 			accOdd -= lpc[j + 2] * work[order + i - j - 2];
 		}
-		float sample = accEven + accOdd;
+		float sample = accOdd + accEven;
 		work[order + i] = sample;
 		synth[i] = sample;
 	}
 
-	if (update != 0) {
-		for (uint32_t i = 0; i < order; i++)
-			mem[i] = work[length + i];
-	}
 }
 
 void g729Residu40(uint32_t order, const float *lpc, const float *speech, float *residual)
@@ -60,22 +56,30 @@ void g729Residu40(uint32_t order, const float *lpc, const float *speech, float *
 		const float *sp2 = &speech[i + 19];
 		const float *sp3 = &speech[i + 29];
 
-		for (uint32_t q = 0; q < quadCount; q++) {
+		for (uint32_t q = quadCount; q != 0; q--) {
 			float tap0 = coef[0];
 			float tap1 = coef[1];
 			float tap2 = coef[2];
 			float tap3 = coef[3];
-			acc0 += tap0 * sp0[0] + tap1 * sp0[-1] + tap2 * sp0[-2] + tap3 * sp0[-3];
-			acc1 += tap0 * sp1[0] + tap1 * sp1[-1] + tap2 * sp1[-2] + tap3 * sp1[-3];
-			acc2 += tap0 * sp2[0] + tap1 * sp2[-1] + tap2 * sp2[-2] + tap3 * sp2[-3];
-			acc3 += tap0 * sp3[0] + tap1 * sp3[-1] + tap2 * sp3[-2] + tap3 * sp3[-3];
+			acc0 += tap0 * sp0[0] + tap1 * sp0[-1];
+			acc0 += tap2 * sp0[-2];
+			acc0 += tap3 * sp0[-3];
+			acc1 += tap0 * sp1[0] + tap1 * sp1[-1];
+			acc1 += tap2 * sp1[-2];
+			acc1 += tap3 * sp1[-3];
+			acc2 += tap0 * sp2[0] + tap1 * sp2[-1];
+			acc2 += tap2 * sp2[-2];
+			acc2 += tap3 * sp2[-3];
+			acc3 += tap0 * sp3[0] + tap1 * sp3[-1];
+			acc3 += tap2 * sp3[-2];
+			acc3 += tap3 * sp3[-3];
 			coef += 4;
 			sp0 -= 4;
 			sp1 -= 4;
 			sp2 -= 4;
 			sp3 -= 4;
 		}
-		for (uint32_t r = 0; r < tailCount; r++) {
+		for (uint32_t r = tailCount; r != 0; r--) {
 			float c = *coef++;
 			acc0 += c * *sp0--;
 			acc1 += c * *sp1--;
@@ -105,22 +109,30 @@ void g729Residu80(uint32_t order, const float *lpc, const float *speech, float *
 		const float *sp2 = &speech[i + 39];
 		const float *sp3 = &speech[i + 59];
 
-		for (uint32_t q = 0; q < quadCount; q++) {
+		for (uint32_t q = quadCount; q != 0; q--) {
 			float tap0 = coef[0];
 			float tap1 = coef[1];
 			float tap2 = coef[2];
 			float tap3 = coef[3];
-			acc0 += tap0 * sp0[0] + tap1 * sp0[-1] + tap2 * sp0[-2] + tap3 * sp0[-3];
-			acc1 += tap0 * sp1[0] + tap1 * sp1[-1] + tap2 * sp1[-2] + tap3 * sp1[-3];
-			acc2 += tap0 * sp2[0] + tap1 * sp2[-1] + tap2 * sp2[-2] + tap3 * sp2[-3];
-			acc3 += tap0 * sp3[0] + tap1 * sp3[-1] + tap2 * sp3[-2] + tap3 * sp3[-3];
+			acc0 += tap0 * sp0[0] + tap1 * sp0[-1];
+			acc0 += tap2 * sp0[-2];
+			acc0 += tap3 * sp0[-3];
+			acc1 += tap0 * sp1[0] + tap1 * sp1[-1];
+			acc1 += tap2 * sp1[-2];
+			acc1 += tap3 * sp1[-3];
+			acc2 += tap0 * sp2[0] + tap1 * sp2[-1];
+			acc2 += tap2 * sp2[-2];
+			acc2 += tap3 * sp2[-3];
+			acc3 += tap0 * sp3[0] + tap1 * sp3[-1];
+			acc3 += tap2 * sp3[-2];
+			acc3 += tap3 * sp3[-3];
 			coef += 4;
 			sp0 -= 4;
 			sp1 -= 4;
 			sp2 -= 4;
 			sp3 -= 4;
 		}
-		for (uint32_t r = 0; r < tailCount; r++) {
+		for (uint32_t r = tailCount; r != 0; r--) {
 			float c = *coef++;
 			acc0 += c * *sp0--;
 			acc1 += c * *sp1--;

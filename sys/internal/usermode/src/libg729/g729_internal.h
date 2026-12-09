@@ -492,7 +492,7 @@ void g729AutocorrHybWindow(const float *synth, float *rBwd, float *rexp);
 
 /* LPC / LSP / Filter helpers (g729_lpc.c) */
 void g729Convolve(const float *vecA, const float *vecB, float *out, uint32_t length);
-void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, float *mem, int32_t update);
+void g729SynFilt(uint32_t order, const float *lpc, const float *exc, float *synth, uint32_t length, float *mem);
 void g729DLsp(const int32_t *prm, float *lspQ, int32_t eraseFlag,
               float freqPrev[G729_MA_NP][G729_LPC_ORDER], float *prevLsp, int32_t *prevMa,
               G729CngCommonState *cng);

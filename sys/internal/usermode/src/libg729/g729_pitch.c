@@ -202,19 +202,25 @@ int32_t g729PitchFr3(const float *exc, const float *target, const float *impulse
 
 G729_VFP float g729Gpitch(const float *target, const float *filtered, float *gCoeff, int32_t length)
 {
+	const float *y = filtered;
+	const float *x = target;
 	float xyEven = 0.0f;
 	float xyOdd = 0.0f;
 	for (int32_t i = 0; i < length; i += 2) {
-		xyEven += filtered[i] * target[i];
-		xyOdd += filtered[i + 1] * target[i + 1];
+		xyEven += y[0] * x[0];
+		xyOdd += y[1] * x[1];
+		y += 2;
+		x += 2;
 	}
 	float xy = xyEven + xyOdd;
 
 	float yyEven = 0.01f;
 	float yyOdd = 0.0f;
+	y = filtered;
 	for (int32_t i = 0; i < length; i += 2) {
-		yyEven += filtered[i] * filtered[i];
-		yyOdd += filtered[i + 1] * filtered[i + 1];
+		yyEven += y[0] * y[0];
+		yyOdd += y[1] * y[1];
+		y += 2;
 	}
 	float yy = yyEven + yyOdd;
 

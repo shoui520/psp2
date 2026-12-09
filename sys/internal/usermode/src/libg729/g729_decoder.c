@@ -307,7 +307,7 @@ G729_VFP void g729PostFilter(int32_t pitchDelay, const float *synthIn, const flo
 	}
 
 	float savedMemLast = *core->pfMemSynPstLast;
-	g729SynFilt((uint32_t)order, ap4, core->pfAp3, impResp, (uint32_t)maxOrder, core->pfMemSigIn, 0);
+	g729SynFilt((uint32_t)order, ap4, core->pfAp3, impResp, (uint32_t)maxOrder, core->pfMemSigIn);
 
 	float impEner = 0.0f;
 	for (int32_t i = 0; i < maxOrder; i += 2)
@@ -330,7 +330,7 @@ G729_VFP void g729PostFilter(int32_t pitchDelay, const float *synthIn, const flo
 	}
 
 	g729SynFilt((uint32_t)order, ap4, sigLtp, sigLtp, G729_SUBFRAME_LEN,
-	            &core->pfMemSynPst[G729_LPC_ORDER_BWD - order], 0);
+	            &core->pfMemSynPst[G729_LPC_ORDER_BWD - order]);
 	for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
 		core->pfMemSynPst[i] = sigLtp[10 + i];
 

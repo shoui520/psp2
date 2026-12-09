@@ -228,7 +228,7 @@ int32_t g729CoderLd8c(int32_t *prm, int32_t frameNum, int32_t vadEnable, uint32_
 		g729WeightAz(curPwf, coder->gamma2[subIdx], pwfOrder, ap2);
 		g729Residu40(pwfOrder, ap1, &coder->speech[subfr], &coder->wsp[subfr]);
 		g729SynFilt(pwfOrder, ap2, &coder->wsp[subfr], &coder->wsp[subfr],
-		            G729_SUBFRAME_LEN, &coder->memW[memWOff], 0);
+		            G729_SUBFRAME_LEN, &coder->memW[memWOff]);
 		for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
 			coder->memW[i] = coder->wsp[subfr + 10 + i];
 	}
@@ -259,7 +259,7 @@ int32_t g729CoderLd8c(int32_t *prm, int32_t frameNum, int32_t vadEnable, uint32_
 			g729WeightAz(curA, coder->gamma1[subIdx], G729_LPC_ORDER, ap1);
 			g729WeightAz(curA, coder->gamma2[subIdx], G729_LPC_ORDER, ap2);
 			g729SynFilt(G729_LPC_ORDER, curAq, &coder->exc[subfr], &coder->synth[subfr],
-			            G729_SUBFRAME_LEN, &coder->memSyn[20], 0);
+			            G729_SUBFRAME_LEN, &coder->memSyn[20]);
 			for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
 				coder->memSyn[i] = coder->synth[subfr + 10 + i];
 
@@ -267,7 +267,7 @@ int32_t g729CoderLd8c(int32_t *prm, int32_t frameNum, int32_t vadEnable, uint32_
 				coder->error[i] = coder->speech[subfr + i] - coder->synth[subfr + i];
 			g729Residu40(G729_LPC_ORDER, ap1, coder->error, targetXn);
 			g729SynFilt(G729_LPC_ORDER, ap2, targetXn, targetXn,
-			            G729_SUBFRAME_LEN, &coder->memW0[20], 0);
+			            G729_SUBFRAME_LEN, &coder->memW0[20]);
 
 			for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++) {
 				coder->memW0[i] = targetXn[10 + i];
@@ -383,18 +383,18 @@ int32_t g729CoderLd8c(int32_t *prm, int32_t frameNum, int32_t vadEnable, uint32_
 		for (uint32_t i = 0; i <= pwfOrder; i++)
 			coder->aiZero[i] = ap1[i];
 
-		g729SynFilt(synOrder, curSyn, coder->aiZero, impulse, G729_SUBFRAME_LEN, coder->zero, 0);
-		g729SynFilt(pwfOrder, ap2, impulse, impulse, G729_SUBFRAME_LEN, coder->zero, 0);
+		g729SynFilt(synOrder, curSyn, coder->aiZero, impulse, G729_SUBFRAME_LEN, coder->zero);
+		g729SynFilt(pwfOrder, ap2, impulse, impulse, G729_SUBFRAME_LEN, coder->zero);
 
 		g729Residu40(synOrder, curSyn, &coder->speech[subfr], &coder->exc[subfr]);
 		for (int32_t i = 0; i < G729_SUBFRAME_LEN; i++)
 			resSubfr[i] = coder->exc[subfr + i];
 
 		g729SynFilt(synOrder, curSyn, &coder->exc[subfr], coder->error,
-		            G729_SUBFRAME_LEN, &coder->memErr[synMemOff], 0);
+		            G729_SUBFRAME_LEN, &coder->memErr[synMemOff]);
 		g729Residu40(pwfOrder, ap1, coder->error, targetXn);
 		g729SynFilt(pwfOrder, ap2, targetXn, targetXn,
-		            G729_SUBFRAME_LEN, &coder->memW0[memWOff], 0);
+		            G729_SUBFRAME_LEN, &coder->memW0[memWOff]);
 
 		int32_t pitchFrac = 0;
 		int32_t pitchLag = g729PitchFr3(&coder->exc[subfr], targetXn, impulse,
@@ -485,7 +485,7 @@ int32_t g729CoderLd8c(int32_t *prm, int32_t frameNum, int32_t vadEnable, uint32_
 		g729UpdateExcErr(pitchLag, &coder->cngCommon, gainPit);
 
 		g729SynFilt(synOrder, curSyn, &coder->exc[subfr], &coder->synth[subfr],
-		            G729_SUBFRAME_LEN, &coder->memSyn[synMemOff], 0);
+		            G729_SUBFRAME_LEN, &coder->memSyn[synMemOff]);
 
 		for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++) {
 			coder->memSyn[i] = coder->synth[subfr + 10 + i];

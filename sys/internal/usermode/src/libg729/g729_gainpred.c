@@ -3,8 +3,10 @@
 void g729GainPredict(const float *pastQuaEn, const float *codeVec, int32_t subfrLen, float *outGcode)
 {
 	float energy = 0.01f;
-	for (int32_t i = 0; i < subfrLen; i++)
-		energy += codeVec[i] * codeVec[i];
+	for (int32_t i = 0; i < subfrLen; i++) {
+		energy += *codeVec * *codeVec;
+		codeVec++;
+	}
 
 	float enerLog = g729Log10f(energy / (float)subfrLen);
 	float pred = pastQuaEn[0] * g_g729GainPred[0] + pastQuaEn[1] * g_g729GainPred[1];

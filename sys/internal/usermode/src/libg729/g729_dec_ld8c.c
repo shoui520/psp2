@@ -320,11 +320,11 @@ void g729DecodLd8c(int32_t *prm, int32_t voicing, float *synthBuf, float *azDec,
 				excSubfr[i] = excSubfr[i] * gp + code[i] * gc;
 
 			if (rate != 0) {
-				g729SynFilt(lpcOrder, lpcCur, excSubfr, synthSubfr, G729_SUBFRAME_LEN, memSynPtr, 0);
+				g729SynFilt(lpcOrder, lpcCur, excSubfr, synthSubfr, G729_SUBFRAME_LEN, memSynPtr);
 				g729UpdateBfiGain(&core->cngCommon, core->gainPitch, core->gainCode);
 			} else {
 				g729PhDisp(excSubfr, excPhDisp, code, &core->cngCommon, core->gainCode, core->gainPitch);
-				g729SynFilt(lpcOrder, lpcCur, excPhDisp, synthSubfr, G729_SUBFRAME_LEN, memSynPtr, 0);
+				g729SynFilt(lpcOrder, lpcCur, excPhDisp, synthSubfr, G729_SUBFRAME_LEN, memSynPtr);
 			}
 
 			for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
@@ -347,13 +347,13 @@ void g729DecodLd8c(int32_t *prm, int32_t voicing, float *synthBuf, float *azDec,
 		}
 
 		g729SynFilt(G729_LPC_ORDER, &azFwd[0], &core->exc[0], &synthBuf[65],
-		            G729_SUBFRAME_LEN, &core->memSyn[20], 0);
+		            G729_SUBFRAME_LEN, &core->memSyn[20]);
 		for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
 			core->memSyn[i] = synthBuf[75 + i];
 		t0First[0] = core->oldPitchLag;
 
 		g729SynFilt(G729_LPC_ORDER, &azFwd[G729_LPC_ORDER + 1], &core->exc[G729_SUBFRAME_LEN],
-		            &synthBuf[105], G729_SUBFRAME_LEN, &core->memSyn[20], 0);
+		            &synthBuf[105], G729_SUBFRAME_LEN, &core->memSyn[20]);
 		for (int32_t i = 0; i < G729_LPC_ORDER_BWD; i++)
 			core->memSyn[i] = synthBuf[115 + i];
 		t0First[1] = core->oldPitchLag;
