@@ -365,6 +365,29 @@ int sceNetGetIfList(void *list, int n)
 	return net_map_syscall_ret(sceNetSyscallGetIfList(list, n));
 }
 
+int sceNetShowIfconfig(int ifIdx, void *outInfo, int n)
+{
+	SceNetIfInfo list[10];
+	int ret;
+
+	if (!s_netPrxStarted)
+		return NET_ERR_NOT_INIT;
+	if (ifIdx < 0)
+		return NET_ERR_EINVAL;
+	if (outInfo == SCE_NULL || n != 1)
+		return NET_ERR_EINVAL;
+
+	memset(list, 0, sizeof(list));
+	ret = net_map_syscall_ret(sceNetSyscallGetIfList(list, 10));
+	if (ret < 0)
+		return ret;
+	if (ifIdx >= ret || ifIdx >= 10)
+		return NET_ERR_EINVAL;
+
+	memcpy(outInfo, &list[ifIdx], sizeof(SceNetIfInfo));
+	return 1;
+}
+
 int sceNetGetSockInfo(int s, void *info, int n, int flags)
 {
 	return net_map_syscall_ret(sceNetSyscallGetSockinfo(s, info, n, flags));

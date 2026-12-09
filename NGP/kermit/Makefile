@@ -1,10 +1,11 @@
 # Self-contained top-level Makefile for NGP/kermit/
 # Builds factory applications (factTest for SDK 4.00/3.65, battCheck for SDK 3.65,
-# manu_updater_peri1 for FW 2.00, manu_updater_peri2 for FW 2.60, and
-# manu_updater_w_proc_id for FW 2.60) and kernel modules (SceDiagBridge,
-# SceSblFirstImageWriter for FW 2.60, SceCompatDiagTest + psp2config +
-# ePSP MIPS light.prx for FW 1.00, and 3.65 reset image deci4p_testp/stestp +
-# all 21 scePd* modules) with zero dependency on sys/ or vsh/.
+# commitmentReport for SDK 3.30, manu_updater_peri1 for FW 2.00,
+# manu_updater_peri2 for FW 2.60, and manu_updater_w_proc_id for FW 2.60) and
+# kernel modules (SceDiagBridge, SceSblFirstImageWriter for FW 2.60,
+# SceCompatDiagTest + psp2config + ePSP MIPS light.prx for FW 1.00, and 3.65
+# reset image deci4p_testp/stestp + all 21 scePd* modules) with zero dependency
+# on sys/ or vsh/.
 
 FW ?= 4.00
 
@@ -35,16 +36,16 @@ SCEPD_365_DIRS := \
 	src/kernel/pd/scePdUdcdMotion \
 	src/kernel/pd/scePdWlanBtLab
 
-.PHONY: all all-fw shaders factTest factTest_400 factTest_365 battCheck \
+.PHONY: all all-fw shaders factTest factTest_400 factTest_365 battCheck commitmentReport \
         manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id \
         SceDiagBridge SceSblFirstImageWriter SceCompatDiagTest \
         deci4p_test_365 scePd_365 clean
 
-all: factTest battCheck manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id \
+all: factTest battCheck commitmentReport manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id \
      SceDiagBridge SceSblFirstImageWriter SceCompatDiagTest \
      deci4p_test_365 scePd_365
 
-all-fw: factTest_400 factTest_365 battCheck manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id \
+all-fw: factTest_400 factTest_365 battCheck commitmentReport manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id \
         SceDiagBridge SceSblFirstImageWriter SceCompatDiagTest \
         deci4p_test_365 scePd_365
 
@@ -62,6 +63,9 @@ factTest_365:
 
 battCheck:
 	$(MAKE) -C src/application/battCheck
+
+commitmentReport:
+	$(MAKE) -C src/application/commitmentReport
 
 manu_updater_peri1:
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=peri1
@@ -95,6 +99,7 @@ clean:
 	$(MAKE) -C src/application/factTest FW=4.00 clean
 	$(MAKE) -C src/application/factTest FW=3.65 clean
 	$(MAKE) -C src/application/battCheck clean
+	$(MAKE) -C src/application/commitmentReport clean
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=peri1 clean
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=peri2 clean
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=w_proc_id clean

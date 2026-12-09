@@ -36,6 +36,16 @@ void pdLibVshNetSetConfig(const PdJigNetConfig *cfg)
 	}
 }
 
+int pdLibVshNetGetSockFd(void)
+{
+	return s_netSock;
+}
+
+SceUInt32 pdLibVshNetGetClientIp(void)
+{
+	return s_hasNetCfg ? s_netCfg.clientIp : 0u;
+}
+
 static SceUInt16 net_htons(SceUInt16 v)
 {
 	return (SceUInt16)((v << 8) | (v >> 8));

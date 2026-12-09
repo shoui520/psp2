@@ -817,11 +817,34 @@ int pdLibIdStorageWriteExecCnt(SceUInt8 cmdId)
 
 int pdLibIdStorageWriteErrorCode(SceUInt8 cmdId, int errCode, SceUInt16 detail)
 {
-	int ret = idstorage_load_leaf_or_zero(LEAF_PROC_LOG);
+	SceUInt32 off;
+	int ret;
+
+	if (cmdId > 31u)
+		return PD_IDS_ERR_PARAM;
+	ret = idstorage_load_leaf_or_zero(LEAF_PROC_LOG);
 	if (ret < 0) return ret;
-	s_leafBuf[0x04] = cmdId;
-	memcpy(&s_leafBuf[0x08], &errCode, 4u);
-	memcpy(&s_leafBuf[0x0C], &detail, 2u);
+	off = ((SceUInt32)cmdId + 8u) * 8u;
+	memcpy(&s_leafBuf[off + 2u], &detail, 2u);
+	memcpy(&s_leafBuf[off + 4u], &errCode, 4u);
+	return idstorage_update_leaf_buf(LEAF_PROC_LOG);
+}
+
+int pdLibIdStorageIncrementTryCount(int slotIdx)
+{
+	SceUInt32 off;
+	SceUInt16 cnt = 0;
+	int ret;
+
+	if (slotIdx < 0 || slotIdx > 31)
+		return PD_IDS_ERR_PARAM;
+	ret = idstorage_load_leaf_or_zero(LEAF_PROC_LOG);
+	if (ret < 0)
+		return ret;
+	off = ((SceUInt32)slotIdx + 8u) * 8u;
+	memcpy(&cnt, &s_leafBuf[off], 2u);
+	cnt = (cnt == 0xFFFFu) ? 1u : (SceUInt16)(cnt + 1u);
+	memcpy(&s_leafBuf[off], &cnt, 2u);
 	return idstorage_update_leaf_buf(LEAF_PROC_LOG);
 }
 

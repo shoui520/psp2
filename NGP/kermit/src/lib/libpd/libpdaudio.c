@@ -659,6 +659,10 @@ int pdLibAudioInit(void)
 	s_codecIsConexant = 0;
 	s_errorCbId = -1;
 	memset(&s_errNotify, 0, sizeof(s_errNotify));
+#ifdef KERMIT_APP_COMMITMENT_REPORT
+	(void)hwInfo;
+	ret = SCE_OK;
+#else
 	memset(hwInfo, 0, sizeof(hwInfo));
 	ret = vshSysconGetHardwareInfo2Wrapper(hwInfo);
 	if (ret < 0) {
@@ -668,6 +672,7 @@ int pdLibAudioInit(void)
 		s_codecIsConexant = (hwInfo[0] & 0x40u) != 0;
 		PD_LOG_DBG("libpdaudio.c", 2006, "codecType=%d\n", s_codecIsConexant);
 	}
+#endif
 	return ret;
 }
 

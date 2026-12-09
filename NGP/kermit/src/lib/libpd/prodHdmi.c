@@ -8,6 +8,27 @@
 
 int pdLibHdmiDevTestCecPolling(void);
 
+int pdLibJigCmdHdmiCecPolling(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	int ret;
+
+	if (prmBuf == SCE_NULL || prmLen == SCE_NULL) {
+		PD_LOG_ERR("prodHdmi.c", 105, "invalid argument\n");
+		return (int)0x80EE7001u;
+	}
+	if (*prmLen != 0u) {
+		PD_LOG_ERR("prodHdmi.c", 112, "invalid argument length(%ld)\n", (long)*prmLen);
+		*prmLen = 0;
+		return (int)0x80EE7001u;
+	}
+
+	ret = pdLibHdmiDevTestCecPolling();
+	if (ret < 0)
+		PD_LOG_ERR("prodHdmi.c", 120, "ret=0x%08x\n", ret);
+	*prmLen = 0;
+	return ret;
+}
+
 int pdProdHdmiDispatch(SceUInt16 cmdId, const SceUInt8 *req, SceUInt32 reqLen,
                        SceUInt8 *res, SceUInt32 *resLen)
 {

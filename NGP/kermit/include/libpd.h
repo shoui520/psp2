@@ -881,6 +881,32 @@ int       sceFsUtilFatFormat(const PdFatFormatParams *params);
 
 int sceNetPrxStart(void);
 int sceNetPrxStop(void);
+int sceNetShowIfconfig(int ifIdx, void *outInfo, int n);
+int sceNetGetSockInfo(int s, void *info, int n, int flags);
+int pdLibVshNetGetSockFd(void);
+SceUInt32 pdLibVshNetGetClientIp(void);
+int pdLibIdStorageIncrementTryCount(int slotIdx);
+int pdLibJigCmdHdmiCecPolling(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+int pdLibJigCmdPowerHibernateWithWait(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+int pdLibJigCmdFormatForShipmentOnly(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+int pdLibJigCmdCheckVshFiles(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+int pdLibJigCmdInvalidateMCEmu(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+int pdLibJigCmdGetManufacturesStatus(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+int pdLibJigCmdUsbGetDetStatus(SceUInt8 *prmBuf, SceUInt32 *prmLen);
+
+typedef struct SceNetIfInfo {
+	char      ifName[40];
+	SceUInt32 ipAddr;
+	SceUInt32 pad2C[7];
+	SceUInt32 flags;
+	SceUInt8  reserved[0x140 - 0x4C];
+} SceNetIfInfo;
+
+typedef struct SceNetSockInfo {
+	SceUInt8  pad00[0x30];
+	SceInt32  sendQueueLen;
+	SceUInt8  pad34[0x6C - 0x34];
+} SceNetSockInfo;
 #define sceDbgFontTerm sceDbgFontExit
 int vshLedSetModeWrapper(int led, int mode, const void *cfg);
 int vshIoMountWrapper(int id, int arg1, int arg2);

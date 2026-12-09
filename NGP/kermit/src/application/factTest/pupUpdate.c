@@ -6,7 +6,11 @@
  * status handling for Sony's SDK 4.00 PlayStation Vita factory test app.
  */
 
+#ifdef KERMIT_APP_COMMITMENT_REPORT
+#include "commitmentReport.h"
+#else
 #include "factTest.h"
+#endif
 
 #define PUP_ERR_INVALID_PARAM   ((int)0x80EE8503)
 #define PUP_ERR_ALREADY_STARTED ((int)0x80EE8506)
@@ -97,53 +101,53 @@ static int _writeUpdateResultLeaf(SceUInt8 resultIdx, SceUInt32 errCode, SceUInt
 
 	leafBuf = (SceUInt32 *)malloc(0x200u);
 	if (leafBuf == SCE_NULL) {
-		pdDbgPrint("%s:%d: error: Can't allocate memory\n", "pupUpdate.c", 607);
+		pdDbgPrint("%s:%d: error: Can't allocate memory\n", __FILE__, 607);
 		return PUP_ERR_NOMEM;
 	}
 	verifyBuf = malloc(0x200u);
 	if (verifyBuf == SCE_NULL) {
-		pdDbgPrint("%s:%d: error: Can't allocate memory\n", "pupUpdate.c", 613);
+		pdDbgPrint("%s:%d: error: Can't allocate memory\n", __FILE__, 613);
 		free(leafBuf);
 		return PUP_ERR_NOMEM;
 	}
 
 	ret = vshIdStorageReadLeaf(0x104u, leafBuf);
 	if (ret != 0) {
-		pdDbgPrint("%s:%d: error: vshIdStorageReadLeaf() failure = 0x%x\n", "pupUpdate.c", 624, ret);
+		pdDbgPrint("%s:%d: error: vshIdStorageReadLeaf() failure = 0x%x\n", __FILE__, 624, ret);
 	} else {
 		SceUInt32 *slot = &leafBuf[(SceUInt32)resultIdx * 2u];
 		if (slot[0] == 0xFFFFFFFFu) {
 			slot[0] = 0;
 			slot[1] = 0;
 		}
-		pdDbgPrint("%s:%d: debug: result_index = 0x%x\n", "pupUpdate.c", 633, (unsigned int)resultIdx);
-		pdDbgPrint("%s:%d: debug: prev:    try_count     = 0x%x\n", "pupUpdate.c", 634, slot[0]);
-		pdDbgPrint("%s:%d: debug: prev:    result        = 0x%x\n", "pupUpdate.c", 635, slot[1]);
+		pdDbgPrint("%s:%d: debug: result_index = 0x%x\n", __FILE__, 633, (unsigned int)resultIdx);
+		pdDbgPrint("%s:%d: debug: prev:    try_count     = 0x%x\n", __FILE__, 634, slot[0]);
+		pdDbgPrint("%s:%d: debug: prev:    result        = 0x%x\n", __FILE__, 635, slot[1]);
 
 		slot[0] += 1u;
 		slot[1] = errCode;
-		pdDbgPrint("%s:%d: debug: current: try_count     = 0x%x\n", "pupUpdate.c", 640, slot[0]);
-		pdDbgPrint("%s:%d: debug: current: result        = 0x%x\n", "pupUpdate.c", 641, slot[1]);
+		pdDbgPrint("%s:%d: debug: current: try_count     = 0x%x\n", __FILE__, 640, slot[0]);
+		pdDbgPrint("%s:%d: debug: current: result        = 0x%x\n", __FILE__, 641, slot[1]);
 
 		slot[81] = detailCode;
-		pdDbgPrint("%s:%d: debug: current: detail result = 0x%x\n", "pupUpdate.c", 645, detailCode);
+		pdDbgPrint("%s:%d: debug: current: detail result = 0x%x\n", __FILE__, 645, detailCode);
 
 		ret = vshIdStorageWriteLeaf(0x104u, leafBuf);
 		if (ret != 0) {
-			pdDbgPrint("%s:%d: error: vshIdStorageWriteLeaf() failure = 0x%x\n", "pupUpdate.c", 649, ret);
+			pdDbgPrint("%s:%d: error: vshIdStorageWriteLeaf() failure = 0x%x\n", __FILE__, 649, ret);
 		} else {
 			ret = vshIdStorageFlush();
 			if (ret != 0) {
-				pdDbgPrint("%s:%d: error: vshIdStorageFlush()failure = 0x%x\n", "pupUpdate.c", 655, ret);
+				pdDbgPrint("%s:%d: error: vshIdStorageFlush()failure = 0x%x\n", __FILE__, 655, ret);
 			} else {
 				ret = vshIdStorageReadLeaf(0x104u, verifyBuf);
 				if (ret != 0) {
-					pdDbgPrint("%s:%d: error: vshIdStorageReadLeaf() failure = 0x%x\n", "pupUpdate.c", 661, ret);
+					pdDbgPrint("%s:%d: error: vshIdStorageReadLeaf() failure = 0x%x\n", __FILE__, 661, ret);
 				} else if (memcmp(leafBuf, verifyBuf, 0x200u) == 0) {
-					pdDbgPrint("%s:%d: debug: compare IdStorage data success\n", "pupUpdate.c", 670);
+					pdDbgPrint("%s:%d: debug: compare IdStorage data success\n", __FILE__, 670);
 				} else {
 					ret = PUP_ERR_IO_CMP;
-					pdDbgPrint("%s:%d: error: compare IdStorage data failure\n", "pupUpdate.c", 666);
+					pdDbgPrint("%s:%d: error: compare IdStorage data failure\n", __FILE__, 666);
 				}
 			}
 		}
@@ -168,7 +172,7 @@ static int _updateExec(const SceUInt8 *cfg, int isAuto)
 
 	if (cfg == SCE_NULL) {
 		ret = PUP_ERR_INVALID_PARAM;
-		pdDbgPrint("%s:%d: error: _updateBegin() invalid param\n", "pupUpdate.c", 290);
+		pdDbgPrint("%s:%d: error: _updateBegin() invalid param\n", __FILE__, 290);
 		goto begin_done;
 	}
 
@@ -196,7 +200,7 @@ static int _updateExec(const SceUInt8 *cfg, int isAuto)
 	if (isAuto != 0) {
 		ret = pdTestPupConfigCheckCurrentProcessId(s_currentProcId);
 		if (ret <= 0) {
-			pdDbgPrint("%s:%d: debug: _updateBegin() = %08x\n", "pupUpdate.c", 256, ret);
+			pdDbgPrint("%s:%d: debug: _updateBegin() = %08x\n", __FILE__, 256, ret);
 			pdLibPupSetStatus(0);
 			return ret;
 		}
@@ -205,18 +209,18 @@ static int _updateExec(const SceUInt8 *cfg, int isAuto)
 	if (fileNo == 2) {
 		const char *confPath = (s_useSd0 != 0) ? "sd0:check_pre_cond.conf" : "ux0:check_pre_cond.conf";
 		if (sceIoGetstat(confPath, &st) != 0) {
-			pdDbgPrint("%s:%d: debug: check conf not found. skipped\n", "pupUpdate.c", 366);
+			pdDbgPrint("%s:%d: debug: check conf not found. skipped\n", __FILE__, 366);
 		} else {
-			pdDbgPrint("%s:%d: debug: conf file found. %s\n", "pupUpdate.c", 368, confPath);
+			pdDbgPrint("%s:%d: debug: conf file found. %s\n", __FILE__, 368, confPath);
 			ret = pdTestPupCheckPreCond(confPath);
 			if (ret == 0) {
-				pdDbgPrint("%s:%d: debug: checking pre condition success\n", "pupUpdate.c", 377);
+				pdDbgPrint("%s:%d: debug: checking pre condition success\n", __FILE__, 377);
 			} else if (ret == PUP_ERR_PRECOND_RAW_NG) {
 				ret = PUP_ERR_PRECOND_NG;
-				pdDbgPrint("%s:%d: error: checking pre condition failure = 0x%x\n", "pupUpdate.c", 374, ret);
+				pdDbgPrint("%s:%d: error: checking pre condition failure = 0x%x\n", __FILE__, 374, ret);
 				goto begin_done;
 			} else {
-				pdDbgPrint("%s:%d: error: checking pre condition failure = 0x%x\n", "pupUpdate.c", 374, ret);
+				pdDbgPrint("%s:%d: error: checking pre condition failure = 0x%x\n", __FILE__, 374, ret);
 				if (ret < 0)
 					goto begin_done;
 			}
@@ -234,16 +238,16 @@ static int _updateExec(const SceUInt8 *cfg, int isAuto)
 	{
 		int ctrlRet = sceCtrlSetSamplingMode(SCE_CTRL_MODE_DIGITAL);
 		if (ctrlRet < 0)
-			pdDbgPrint("%s:%d: error: SetSamplingMode() failure = 0x%x\n", "pupUpdate.c", 323, ctrlRet);
+			pdDbgPrint("%s:%d: error: SetSamplingMode() failure = 0x%x\n", __FILE__, 323, ctrlRet);
 	}
 
 	ret = pdLibPowerKeyLock();
 	if (ret < 0) {
-		pdDbgPrint("%s:%d: error: Power key lock failure = 0x%08x\n", "pupUpdate.c", 328, ret);
+		pdDbgPrint("%s:%d: error: Power key lock failure = 0x%08x\n", __FILE__, 328, ret);
 	} else {
 		ret = pdLibUpdaterStartThread(startArgs);
 		if (ret < 0)
-			pdDbgPrint("%s:%d: error: Update Thread Start failure = %08x\n", "pupUpdate.c", 333, ret);
+			pdDbgPrint("%s:%d: error: Update Thread Start failure = %08x\n", __FILE__, 333, ret);
 		else
 			ret = 1;
 	}
@@ -251,7 +255,7 @@ static int _updateExec(const SceUInt8 *cfg, int isAuto)
 begin_done:
 	if (isAuto == 0)
 		pdLibPupNotifyBeginResult(ret);
-	pdDbgPrint("%s:%d: debug: _updateBegin() = %08x\n", "pupUpdate.c", 256, ret);
+	pdDbgPrint("%s:%d: debug: _updateBegin() = %08x\n", __FILE__, 256, ret);
 	if (ret != 1) {
 		pdLibPupSetStatus(0);
 		return ret;
@@ -273,7 +277,7 @@ begin_done:
 				animTick = 1;
 			}
 		} else {
-			pdDbgPrint("%s:%d: debug: Update Status %d\n", "pupUpdate.c", 402, status);
+			pdDbgPrint("%s:%d: debug: Update Status %d\n", __FILE__, 402, status);
 			prevStatus = status;
 			animPhase = 0;
 			if (s_enableDisp != 0) {
@@ -318,12 +322,12 @@ begin_done:
 		ret = pdLibIdStorageWriteProcessId(s_currentProcId, (SceUInt8)procVal);
 		if (ret < 0) {
 			pdDbgPrint("%s:%d: error: Process ID Write(Current):0x%02x, 0x%02x\n",
-			           "pupUpdate.c", 568, (unsigned int)s_currentProcId, procVal);
+			           __FILE__, 568, (unsigned int)s_currentProcId, procVal);
 			pdLibPupSetStatus(0);
 			return ret;
 		}
 		pdDbgPrint("%s:%d: debug: Process ID Write(Current):0x%02x, 0x%02x\n",
-		           "pupUpdate.c", 571, (unsigned int)s_currentProcId, procVal);
+		           __FILE__, 571, (unsigned int)s_currentProcId, procVal);
 
 		ret = pdTestPupConfigWriteProcessIds();
 		if (ret < 0) {
@@ -334,12 +338,12 @@ begin_done:
 		pdLibUpdaterGetResult(&errCode, &detailCode);
 		ret = _writeUpdateResultLeaf((SceUInt8)s_currentResultIdx, errCode, detailCode);
 		if (ret < 0) {
-			pdDbgPrint("%s:%d: error: set result failure = 0x%08x\n", "pupUpdate.c", 580, ret);
+			pdDbgPrint("%s:%d: error: set result failure = 0x%08x\n", __FILE__, 580, ret);
 			pdLibPupSetStatus(0);
 			return ret;
 		}
 		pdDbgPrint("%s:%d: debug: set result done. Error:0x%08x, Detail:0x%08x\n",
-		           "pupUpdate.c", 582, errCode, detailCode);
+		           __FILE__, 582, errCode, detailCode);
 	}
 
 	if (status == 2) {
@@ -376,8 +380,8 @@ begin_done:
 			SceCtrlData pad;
 			int cRet = pdLibCtrlDevReadBuffer(0, 0, &pad, 1);
 			if (cRet < 0) {
-				pdDbgPrint("%s:%d: error: sceCtrlReadBufferPositive = 0x%08x\n", "pupUpdate.c", 719, cRet);
-				pdDbgPrint("%s:%d: error: pdLibCtrlDevWaitInputKey = 0x%08x\n", "pupUpdate.c", 695, cRet);
+				pdDbgPrint("%s:%d: error: sceCtrlReadBufferPositive = 0x%08x\n", __FILE__, 719, cRet);
+				pdDbgPrint("%s:%d: error: pdLibCtrlDevWaitInputKey = 0x%08x\n", __FILE__, 695, cRet);
 				goto finish_done;
 			}
 			if (pad.buttons != s_prevButtons) {
@@ -387,7 +391,7 @@ begin_done:
 					break;
 			}
 		}
-		pdDbgPrint("%s:%d: debug: X button pressed\n", "pupUpdate.c", 456);
+		pdDbgPrint("%s:%d: debug: X button pressed\n", __FILE__, 456);
 		if (s_enableDisp != 0)
 			_stopDisp(cfg[3]);
 	} else {
@@ -399,7 +403,7 @@ finish_done:
 	pdLibPupSetStatus(0);
 	ret = sceCtrlSetSamplingMode(SCE_CTRL_MODE_DIGITAL);
 	if (ret < 0) {
-		pdDbgPrint("%s:%d: error: SetSamplingMode() failure = 0x%x\n", "pupUpdate.c", 472, ret);
+		pdDbgPrint("%s:%d: error: SetSamplingMode() failure = 0x%x\n", __FILE__, 472, ret);
 		pdLibPupSetStatus(0);
 		return ret;
 	}
@@ -417,7 +421,7 @@ finish_done:
 			ledId = ((pdLibGetHwModel() & 0x30000u) != 0u) ? 1 : 2;
 			ret = pdLibSysconCtrlLed(ledId, 0, 0);
 			if (ret < 0) {
-				pdDbgPrint("%s:%d: error: PS/GC LED Control OFF failure = 0x%x\n", "pupUpdate.c", 517, ret);
+				pdDbgPrint("%s:%d: error: PS/GC LED Control OFF failure = 0x%x\n", __FILE__, 517, ret);
 				return ret;
 			}
 			if (cfg[0] == 0xFFu)
@@ -436,8 +440,8 @@ finish_done:
 
 		ret = sceUpdaterFinalize(finalizeMode);
 		if (ret < 0)
-			pdDbgPrint("%s:%d: error: updater finalize failure 0x08%x\n", "pupUpdate.c", 543, ret);
-		pdDbgPrint("%s:%d: debug: updater finalize done\n", "pupUpdate.c", 545);
+			pdDbgPrint("%s:%d: error: updater finalize failure 0x08%x\n", __FILE__, 543, ret);
+		pdDbgPrint("%s:%d: debug: updater finalize done\n", __FILE__, 545);
 	}
 
 wait_power:
@@ -481,7 +485,7 @@ static int _factPupUpdateThread(SceSize args, void *argp)
 	}
 
 auto_err:
-	pdDbgPrint("%s:%d: error: Auto Update Error (%08x)\n", "pupUpdate.c", 193, ret);
+	pdDbgPrint("%s:%d: error: Auto Update Error (%08x)\n", __FILE__, 193, ret);
 	pdTestPupConfigShowError("PUP Auto update", ret, 1);
 	return ret;
 }
@@ -501,7 +505,7 @@ int pdTestPupUpdateStart(int enableDisp, int useSd0)
 	thid = sceKernelCreateThread("factPupUpdateThread", _factPupUpdateThread,
 	                             0x10000100, 0x40000u, 0, 0x70000, SCE_NULL);
 	if (thid < 0) {
-		pdDbgPrint("%s:%d: error: sceKernelCreateThread() : ret=0x%08x\n", "pupUpdate.c", 133, thid);
+		pdDbgPrint("%s:%d: error: sceKernelCreateThread() : ret=0x%08x\n", __FILE__, 133, thid);
 		return thid;
 	}
 
@@ -512,7 +516,7 @@ int pdTestPupUpdateStart(int enableDisp, int useSd0)
 
 	ret = sceKernelStartThread(s_pupThreadId, 0, SCE_NULL);
 	if (ret < 0) {
-		pdDbgPrint("%s:%d: error: sceKernelStartThread() : ret=0x08%x\n", "pupUpdate.c", 144, ret);
+		pdDbgPrint("%s:%d: error: sceKernelStartThread() : ret=0x08%x\n", __FILE__, 144, ret);
 		if (s_pupThreadId >= 0 && sceKernelDeleteThread(s_pupThreadId) == 0)
 			s_pupThreadId = -1;
 	}

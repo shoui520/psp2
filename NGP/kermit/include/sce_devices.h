@@ -419,6 +419,7 @@ int sceSblUsSetSwInfoBin(const char *key, const void *val, SceSize size);
 
 int _vshIoMount(int id, const char *path, int permission, void *buf);
 int vshIoUmount(int id, int force, int unk2, int unk3);
+int sceMtpIfStopDriver(int flags);
 int vshMemoryCardGetCardInsertState(void);
 int vshRemovableMemoryGetCardInsertState(void);
 int _vshLedSetMode(int led, int mode, const void *cfg);

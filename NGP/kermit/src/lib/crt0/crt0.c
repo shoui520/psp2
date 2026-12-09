@@ -98,10 +98,12 @@ int atexit(void (*func)(void))
 	return __cxa_atexit((void (*)(void *))func, SCE_NULL, &__dso_handle);
 }
 
+#if !defined(KERMIT_SDK_VERSION) || KERMIT_SDK_VERSION >= 0x03500000u
 int at_quick_exit(void (*func)(void))
 {
 	return __at_quick_exit((void (*)(void *))func, SCE_NULL, &__dso_handle);
 }
+#endif
 
 int __aeabi_idiv0(int val)
 {
