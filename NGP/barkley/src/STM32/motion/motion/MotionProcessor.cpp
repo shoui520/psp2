@@ -755,11 +755,13 @@ void MotionProcessor::WriteCalibTask(void *arg)
 void MotionProcessor::WriteCalibNow()
 {
 	s32 written = Flash::Program((u32)config_->calibBlocks[calibBlock_], calibSrc_, calibSize_);
+	const u8 *src = calibSrc_;
+	const u8 *flash = (const u8 *)config_->calibBlocks[calibBlock_];
 	bool differs = false;
 	s32 result;
 
 	for (u32 i = 0; i < calibSize_; i++) {
-		if (calibSrc_[i] != ((const u8 *)config_->calibBlocks[calibBlock_])[i]) {
+		if (src[i] != flash[i]) {
 			differs = true;
 			break;
 		}
@@ -1821,11 +1823,13 @@ void MotionProcessor::WriteCalibTask(void *arg)
 void MotionProcessor::WriteCalibNow()
 {
 	s32 written = Flash::Program((u32)config_->calibBlocks[calibBlock_], calibSrc_, calibSize_);
+	const u8 *src = calibSrc_;
+	const u8 *flash = (const u8 *)config_->calibBlocks[calibBlock_];
 	bool differs = false;
 	s32 result;
 
 	for (u32 i = 0; i < calibSize_; i++) {
-		if (calibSrc_[i] != ((const u8 *)config_->calibBlocks[calibBlock_])[i]) {
+		if (src[i] != flash[i]) {
 			differs = true;
 			break;
 		}
