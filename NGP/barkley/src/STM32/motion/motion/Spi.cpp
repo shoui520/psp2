@@ -87,7 +87,8 @@ void Spi::IsrCallback(void *arg)
 void Spi::Isr()
 {
 	if (SPI_I2S_GetITStatus(regs_, SPI_I2S_IT_ERR) != RESET) {
-		(void)regs_->SR;	/* Sony's: read once more than printed */
+		vu16 status = regs_->SR;	/* Sony's: read into a volatile local, then again */
+
 		printf("Spi::SpiIsr() ERROR:%04X.\n", regs_->SR);
 	}
 }
