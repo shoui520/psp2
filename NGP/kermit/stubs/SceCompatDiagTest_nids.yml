@@ -1,0 +1,91 @@
+version: 2
+firmware: 1.00
+modules:
+  SceCompatDiagTest_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          snprintf: 0xae7a8981
+      SceDisplayForDriver:
+        nid: 0x9fed47ac
+        functions:
+          sceDisplaySetFrameBuf: 0x289d82fe
+          sceDisplayWaitVblankStart: 0x984c27e7
+      SceCtrlForDriver:
+        nid: 0x7823a5d1
+        functions:
+          sceCtrlPeekBufferPositive: 0xea1d3a34
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelVAtoPA: 0x8d160e65
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelDeleteMutex: 0x0a912340
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelStartThread: 0x21f5419b
+          sceKernelDelayThread: 0x4b675d05
+          sceKernelCreateThread: 0xc6674e7d
+          sceKernelCreateMutex: 0xfbaa026e
+      SceGrabForDriver:
+        nid: 0x81c54bed
+        functions:
+          SceGrabForDriver_072B8D93: 0x072b8d93
+          SceGrabForDriver_379130B2: 0x379130b2
+          SceGrabForDriver_E9C25A28: 0xe9c25a28
+          SceGrabForDriver_F13C63DD: 0xf13c63dd
+      SceSblSmCommForKernel:
+        nid: 0xcd3c89b6
+        functions:
+          sceSblSmCommStopSm: 0x0631f8ed
+          SceSblSmCommForKernel_992bb9db: 0x992bb9db
+          sceSblSmCommCallFunc: 0xdb9fc204
+      SceCpuForDriver:
+        nid: 0x40ecdb0e
+        functions:
+          sceKernelCpuSuspendIntr: 0x821fc0ee
+          SceCpuForDriver_E813EBB2: 0xe813ebb2
+          sceKernelCpuResumeIntr: 0xf5bad43b
+      SceIntrmgrForDriver:
+        nid: 0x9df04041
+        functions:
+          sceKernelDisableIntr: 0x180435ec
+          sceKernelRegisterIntrHandler: 0x5c1feb29
+          sceKernelEnableIntr: 0x7117e827
+      SceKernelSuspendForDriver:
+        nid: 0x7290b21c
+        functions:
+          SceKernelSuspendForDriver_2BB92967: 0x2bb92967
+          SceKernelSuspendForDriver_4DF40893: 0x4df40893
+          sceKernelPowerTick: 0xe0489831
+      SceSblACMgrForDriver:
+        nid: 0x9ad8e213
+        functions:
+          sceSblACMgrGetMediaType: 0x4322f188
+      SceSblFwLoaderForDriver:
+        nid: 0x6fe424e4
+        functions:
+          sceSblFwLoaderLoad: 0x91c73a54
+          sceSblFwLoaderSetPath: 0xa6278d27
+          sceSblFwLoaderClose: 0xbb59fc7a
+      ScePowerForDriver:
+        nid: 0x1590166f
+        functions:
+          scePowerRequestStandby: 0x2b7c7cf4
+          scePowerCancelRequest: 0xdb62c9cf
+          scePowerSetCompatClockFrequency: 0xffc84e69
+      SceIdStorageForDriver:
+        nid: 0xe1ac6d7c
+        functions:
+          sceIdStorageFlush: 0x3ad32523
+          sceIdStorageUpdate: 0x683aac10
+          sceIdStorageLookup: 0x6fe062d1

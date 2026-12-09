@@ -1,0 +1,112 @@
+#
+# PSP2 System Configuration for Release
+#
+# [NOTICE]
+# 
+# This configuration is only for kernel_boot_loader_release.self.
+#
+
+load    os0:kd/clockgen.skprx
+#load	os0:kd/syscon.skprx
+#load	os0:kd/rtc.skprx
+
+#load	os0:kd/sm_comm.skprx
+#load	os0:kd/ss_mgr.skprx
+load	os0:kd/idstorage.skprx
+
+load	os0:kd/ctrl.skprx
+load	os0:kd/touch.skprx
+load	os0:kd/motion.skprx
+load	os0:kd/codec.skprx
+load	os0:kd/audio.skprx
+load	os0:kd/hpremote.skprx
+load	os0:kd/power.skprx
+
+load	os0:kd/usbd.skprx
+load	os0:kd/udcd.skprx
+load	os0:kd/usbserv.skprx
+load	os0:kd/usbmtp.skprx
+load	os0:kd/mtpif.skprx
+
+load	os0:kd/post_ss_mgr.skprx
+load	os0:kd/update_mgr.skprx
+load	os0:kd/regmgr.skprx
+
+if USB_ENUM_WAKEUP
+load	os0:kd/enum_wakeup.skprx
+else
+
+load	os0:kd/fwloader.skprx
+load	os0:kd/vnz_wrapper.skprx
+#load	os0:kd/applier.skprx
+- load	os0:kd/mgkeymgr.skprx
+
+load	os0:kd/error.skprx
+
+#load	os0:kd/gcauthmgr.skprx
+load	os0:kd/npdrm.skprx
+
+load	os0:kd/ulobjmgr.skprx
+
+load	os0:kd/net_ps.skprx
+load	os0:kd/gps.skprx
+load	os0:kd/bbmc.skprx
+load	os0:kd/wlanbt.skprx
+load	os0:kd/bt.skprx
+
+load	os0:kd/avcodec.skprx
+load	os0:kd/audioin.skprx
+load	os0:kd/ngs.skprx
+
+if KERMIT_REV_ES3_X
+load   os0:kd/gpu_es3.skprx
+load   os0:kd/gpuinit_es3.skprx
+endif
+
+if KERMIT_REV_ES4_X
+load   os0:kd/gpu_es4.skprx
+load   os0:kd/gpuinit_es4.skprx
+endif
+
+- load	os0:kd/compat_diag.skprx
+load	os0:kd/camera.skprx
+load	os0:kd/coredump.skprx
+load	os0:kd/av_config.skprx
+load	os0:kd/fios2.skprx
+load	os0:kd/pfsmgr.skprx
+load	os0:kd/appmgr.skprx
+
+load	os0:kd/sysmodule.skprx
+load	os0:kd/vshbridge.skprx
+load	os0:kd/marlin_hci.skprx
+- load	os0:kd/tty2uart.skprx
+
+if MANUFACTURING_MODE
+- spawnwait	sd0:psp2diag.self
+- spawnwait	ux0:psp2diag.self
+endif
+
+if SAFE_MODE
+spawnwait	os0:ue/safemode.self
+endif
+
+if UPDATE_MODE
+if UD0_EXIST
+spawn ud0:PSP2UPDATE/psp2swu.self
+else
+spawn ur0:PSP2UPDATE/psp2swu.self
+endif
+end
+endif
+
+- appspawn vs0:vsh/shell/shell.self SHELL_BUDGET_ID
+
+endif
+end
+
+# Local variables:
+# mode: c
+# tab-width: 4
+# c-basic-offset: 4
+# coding: utf-8
+# End:
