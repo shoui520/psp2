@@ -81,8 +81,58 @@ int sceInvitationDialogAbort(void);
 
 namespace si_dlg {
 
-using si_core::RefObj;
 using si_core::IntrusivePtr;
+
+/* Thread-safe intrusive reference-counted base for dialog-layer objects
+ * (distinct vtable 0x81057BFC from si_core::RefObj 0x8105A6BC). */
+class RefObj {
+public:
+	RefObj() : m_refCount(0) {}
+	virtual ~RefObj() {}
+
+	void AddRef()
+	{
+		sceAtomicMemoryBarrier();
+		sceAtomicIncrement32Relaxed(&m_refCount);
+		sceAtomicMemoryBarrier();
+	}
+
+	void Release()
+	{
+		sceAtomicMemoryBarrier();
+		SceInt32 prev = sceAtomicDecrement32Relaxed(&m_refCount);
+		sceAtomicMemoryBarrier();
+		if (prev - 1 <= 0)
+			delete this;
+	}
+
+protected:
+	volatile SceInt32 m_refCount;
+};
+
+} /* namespace si_dlg */
+
+#ifdef SI_NOINLINE_REFOBJ_DTOR
+namespace si_core {
+template <>
+__attribute__((noinline)) inline IntrusivePtr<si_dlg::RefObj>::IntrusivePtr(
+	si_dlg::RefObj *p, bool addRef)
+	: m_ptr(p)
+{
+	if (m_ptr != NULL && addRef)
+		m_ptr->AddRef();
+}
+
+template <>
+__attribute__((noinline)) inline IntrusivePtr<si_dlg::RefObj>::~IntrusivePtr()
+{
+	if (m_ptr != NULL)
+		m_ptr->Release();
+}
+} /* namespace si_core */
+#endif
+
+namespace si_dlg {
 
 /* Default neutral gray panel color (0.6, 0.6, 0.6, 1.0) emitted per TU */
 static const paf::math::v4 kDefaultGrayColor(0.6f, 0.6f, 0.6f, 1.0f);
@@ -386,7 +436,7 @@ public:
 class SiSessionEntry : public RefObj {
 public:
 	explicit SiSessionEntry(IntrusivePtr<si_core::SiSession> session);
-	virtual ~SiSessionEntry();
+	virtual ~SiSessionEntry() {}
 
 	si_core::SiSession *GetSession() const { return m_session.Get(); }
 	IntrusivePtr<UserItem> GetCreator() const { return m_creator; }
@@ -400,7 +450,7 @@ public:
 class SiInvitationEntry : public RefObj {
 public:
 	explicit SiInvitationEntry(IntrusivePtr<si_core::SiInvitation> inv);
-	virtual ~SiInvitationEntry();
+	virtual ~SiInvitationEntry() {}
 
 	si_core::SiInvitation *GetInvitation() const { return m_invitation.Get(); }
 	void SetInvitation(IntrusivePtr<si_core::SiInvitation> inv);
@@ -428,6 +478,7 @@ public:
 
 PAF_VECTOR_NOINLINE_DTOR_TYPE(si_core::IntrusivePtr<si_dlg::UserItem>)
 PAF_VECTOR_NOINLINE_CLEAR(si_core::IntrusivePtr<si_dlg::UserItem>, paf::allocator<si_core::IntrusivePtr<si_dlg::UserItem> >)
+PAF_VECTOR_NOINLINE_PUSH_BACK(si_core::IntrusivePtr<si_dlg::UserItem>, paf::allocator<si_core::IntrusivePtr<si_dlg::UserItem> >)
 PAF_VECTOR_NOINLINE_PUSH_BACK(si_core::IntrusivePtr<si_dlg::SiInvitationEntry>, paf::allocator<si_core::IntrusivePtr<si_dlg::SiInvitationEntry> >)
 
 namespace si_dlg {
@@ -609,6 +660,7 @@ private:
 	void CloseInternal(SceInt32 dialogType);
 	void OpenInternal(IntrusivePtr<DialogCtrlBase> ctrl, IntrusivePtr<PageBase> owner);
 	void OpenChecked(IntrusivePtr<DialogCtrlBase> ctrl, IntrusivePtr<PageBase> owner);
+	void OnOpenEvent(IntrusivePtr<DialogEvent> ev);
 
 	IntrusivePtr<DialogCtrlBase> m_current;
 	bool m_registered;
@@ -628,13 +680,7 @@ public:
 	bool IsDbCorrupt() const { return m_dbCorrupt; }
 	void SetDbCorrupt(bool corrupt) { m_dbCorrupt = corrupt; }
 
-	__attribute__((always_inline)) inline IntrusivePtr<UserItem> GetSelfUser()
-	{
-		m_userLock.Lock();
-		IntrusivePtr<UserItem> user = m_selfUser;
-		m_userLock.Unlock();
-		return user;
-	}
+	IntrusivePtr<UserItem> GetSelfUser();
 	IntrusivePtr<UserItem> GetOrCreateUser(const char *onlineId);
 	IntrusivePtr<UserItem> AddSessionMember(IntrusivePtr<SiMemberInfo> member);
 	paf::vector<IntrusivePtr<UserItem> > GetSessionMembersSnapshot();
@@ -751,7 +797,7 @@ private:
 class SiSendParamWrapper : public si_core::ISiSendInvitationParam {
 public:
 	SiSendParamWrapper();
-	virtual ~SiSendParamWrapper();
+	virtual ~SiSendParamWrapper() {}
 
 	virtual SceSize GetRecipientCount() const { return m_recipients.size(); }
 	virtual const char *GetRecipient(SceSize idx) const { return m_recipients[idx].c_str(); }
@@ -1047,6 +1093,7 @@ private:
 		virtual void Dispose(DisposeParam &param)
 		{
 			m_owner->DisposeListItem(param);
+			paf::ui::listview::ItemFactory::Dispose(param);
 		}
 		virtual void Start(StartParam &param) { (void)param; }
 		virtual void Stop(StopParam &param) { (void)param; }
@@ -1118,6 +1165,7 @@ private:
 		virtual void Dispose(DisposeParam &param)
 		{
 			m_owner->DisposeListItem(param);
+			paf::ui::listview::ItemFactory::Dispose(param);
 		}
 		virtual void Start(StartParam &param) { (void)param; }
 		virtual void Stop(StopParam &param) { (void)param; }
@@ -1354,6 +1402,7 @@ private:
 		virtual void Dispose(DisposeParam &param)
 		{
 			m_owner->DisposeListItem(param);
+			paf::ui::listview::ItemFactory::Dispose(param);
 		}
 		virtual void Start(StartParam &param) { (void)param; }
 		virtual void Stop(StopParam &param) { (void)param; }

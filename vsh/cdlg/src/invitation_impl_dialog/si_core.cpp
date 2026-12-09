@@ -17,6 +17,7 @@
 #include <rtc.h>
 #include <common/char_encoding.h>
 #include "si_core.h"
+#include "si_core_base.h"
 
 extern "C" {
 int sceNpWebApiSendRequest(SceInt64 requestId, const void *pData, SceSize dataSize);
@@ -47,35 +48,10 @@ struct JsonKeyEntry {
 	SceInt32 state;
 };
 
-enum JsonTokenKind {
-	JSON_TOK_OBJECT_BEGIN = 1,
-	JSON_TOK_OBJECT_END   = 2,
-	JSON_TOK_ARRAY_BEGIN  = 3,
-	JSON_TOK_ARRAY_END    = 4,
-	JSON_TOK_KEY          = 5,
-	JSON_TOK_STRING       = 6,
-	JSON_TOK_PRIMITIVE    = 7
-};
-
-enum JsonValKind {
-	JSON_VAL_NONE   = 0,
-	JSON_VAL_KEY    = 1,
-	JSON_VAL_STRING = 2,
-	JSON_VAL_PRIM   = 3
-};
-
-struct JsonToken {
-	SceInt32 kind;
-	const char *data;
-	SceSize length;
-};
-
-static SceUInt64 ParseIsoDateToTick(const paf::string &iso)
+__attribute__((noinline)) static SceUInt64 ParseIsoDateToTick(const paf::string &iso)
 {
 	SceRtcTick tick;
-	tick.tick = 0;
-	if (!iso.empty())
-		sceRtcParseDateTime(&tick, iso.c_str());
+	sceRtcParseDateTime(&tick, iso.c_str());
 	return tick.tick;
 }
 
@@ -150,149 +126,6 @@ __attribute__((noinline)) static bool MatchJsonKey(const JsonKeyEntry *table, Sc
 	}
 	return false;
 }
-
-class StreamingJsonParser {
-public:
-	__attribute__((noinline)) StreamingJsonParser()
-		: m_inString(false),
-		  m_valKind(JSON_VAL_NONE),
-		  m_prevChar('\0')
-	{
-	}
-
-	virtual ~StreamingJsonParser() {}
-	virtual void OnJsonToken(const JsonToken *tok, void *ctx) = 0;
-
-	void Feed(const char *buf, SceSize len, void *ctx)
-	{
-		const char *cur = buf;
-		const char *end = buf + len;
-		const char *segStart = buf;
-
-		while (cur < end && cur != NULL) {
-			char ch = *cur;
-			if (m_inString) {
-				if (ch == '"' && m_prevChar != '\\') {
-					m_inString = false;
-					if (segStart < cur)
-						m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
-					if (m_valKind == JSON_VAL_KEY)
-						m_valKind = JSON_VAL_STRING;
-					EmitAccum(m_valKind == JSON_VAL_STRING ? JSON_TOK_STRING : JSON_TOK_KEY, ctx);
-					m_valKind = JSON_VAL_NONE;
-				}
-				m_prevChar = ch;
-				++cur;
-				continue;
-			}
-
-			if (m_valKind == JSON_VAL_PRIM) {
-				if (ch == ',' || ch == '}' || ch == ']' || ch == ' ' ||
-				    ch == '\t' || ch == '\r' || ch == '\n') {
-					if (segStart < cur)
-						m_accum.append(segStart, static_cast<SceSize>(cur - segStart));
-					EmitAccum(JSON_TOK_PRIMITIVE, ctx);
-					m_valKind = JSON_VAL_NONE;
-				}
-			}
-
-			switch (ch) {
-			case '{':
-				EmitSimple(JSON_TOK_OBJECT_BEGIN, ctx);
-				break;
-			case '}':
-				EmitSimple(JSON_TOK_OBJECT_END, ctx);
-				break;
-			case '[':
-				EmitSimple(JSON_TOK_ARRAY_BEGIN, ctx);
-				break;
-			case ']':
-				EmitSimple(JSON_TOK_ARRAY_END, ctx);
-				break;
-			case '"':
-				m_inString = true;
-				m_valKind = (m_valKind == JSON_VAL_KEY) ? JSON_VAL_STRING : JSON_VAL_KEY;
-				m_accum.clear();
-				segStart = cur + 1;
-				break;
-			case ':':
-				if (!m_accum.empty())
-					EmitAccum(JSON_TOK_KEY, ctx);
-				m_valKind = JSON_VAL_KEY;
-				break;
-			case ',':
-			case ' ':
-			case '\t':
-			case '\r':
-			case '\n':
-				break;
-			default:
-				if (m_valKind != JSON_VAL_PRIM) {
-					m_valKind = JSON_VAL_PRIM;
-					m_accum.clear();
-					segStart = cur;
-				}
-				break;
-			}
-
-			m_prevChar = ch;
-			++cur;
-		}
-
-		if ((m_inString || m_valKind == JSON_VAL_PRIM) && segStart < end)
-			m_accum.append(segStart, static_cast<SceSize>(end - segStart));
-	}
-
-private:
-	void EmitSimple(SceInt32 kind, void *ctx)
-	{
-		JsonToken tok;
-		tok.kind = kind;
-		tok.data = NULL;
-		tok.length = 0;
-		OnJsonToken(&tok, ctx);
-	}
-
-	void EmitAccum(SceInt32 kind, void *ctx)
-	{
-		JsonToken tok;
-		tok.kind = kind;
-		tok.data = m_accum.c_str();
-		tok.length = m_accum.size();
-		OnJsonToken(&tok, ctx);
-		m_accum.clear();
-	}
-
-	bool m_inString;
-	SceInt32 m_valKind;
-	paf::string m_accum;
-	char m_prevChar;
-};
-
-/* --- Stream abstraction for multipart & request body writes --- */
-
-class SiIoStream {
-public:
-	virtual ~SiIoStream() {}
-	virtual SceInt32 Read(void *buf, SceSize size) = 0;
-	virtual SceInt32 Write(const void *buf, SceSize size) = 0;
-};
-
-class NullIoStream : public SiIoStream {
-public:
-	virtual ~NullIoStream() {}
-	virtual SceInt32 Read(void *buf, SceSize size)
-	{
-		(void)buf;
-		(void)size;
-		return 0;
-	}
-	virtual SceInt32 Write(const void *buf, SceSize size)
-	{
-		(void)buf;
-		return static_cast<SceInt32>(size);
-	}
-};
 
 static SceInt32 WriteStreamRaw(SiIoStream *stream, const char *data, SceSize len)
 {
@@ -493,371 +326,142 @@ __attribute__((noinline)) static SceInt32 WriteMultipartBinaryPart(
 	return 0;
 }
 
-/* --- Push notification event object (0x8103ca44..0x8103cce4) --- */
-
-class SiPushEventBase {
-public:
-	virtual ~SiPushEventBase() {}
-	virtual const char *GetServiceType() const = 0;
-	virtual const char *GetSessionId() const = 0;
-	virtual const char *GetFromOnlineId() const = 0;
-	virtual SceInt32 GetFromPlatform() const = 0;
-};
+/* --- Push notification event objects (0x81037a7c..0x81037b90, 0x8103ca44..0x8103cce4) --- */
 
 struct PushUserInfo {
 	char onlineId[20];
 	SceInt32 platformType;
 };
 
-class SiPushEvent : public SiPushEventBase, public StreamingJsonParser {
+class ISiInvitationPushEvent {
 public:
-	__attribute__((noinline)) SiPushEvent(const char *service, const PushUserInfo *fromUser,
-					      const char *jsonBody, SceSize jsonLen)
-		: m_fromPlatform(0), m_parseKey(0)
+	virtual ~ISiInvitationPushEvent() {}
+	virtual const char *GetFromOnlineId() const = 0;
+	virtual SceInt32 GetFromPlatform() const = 0;
+	virtual const char *GetToOnlineId() const = 0;
+	virtual SceInt32 GetToPlatform() const = 0;
+};
+
+class SiInvitationPushEvent : public ISiInvitationPushEvent {
+public:
+	__attribute__((noinline)) SiInvitationPushEvent(const PushUserInfo *fromUser,
+							const PushUserInfo *toUser)
+		: m_fromPlatform(PLATFORM_NONE),
+		  m_toPlatform(PLATFORM_NONE)
 	{
-		if (service != NULL)
-			m_serviceType.assign(service, sce_paf_strlen(service));
 		if (fromUser != NULL) {
 			m_fromOnlineId.assign(fromUser->onlineId,
 					      sce_paf_strlen(fromUser->onlineId));
 			m_fromPlatform = MapPushPlatformType(fromUser->platformType);
 		}
-		if (jsonBody != NULL && jsonLen != 0)
+		if (toUser != NULL) {
+			m_toOnlineId.assign(toUser->onlineId,
+					    sce_paf_strlen(toUser->onlineId));
+			m_toPlatform = MapPushPlatformType(toUser->platformType);
+		}
+	}
+
+	virtual ~SiInvitationPushEvent() {}
+
+	virtual const char *GetFromOnlineId() const { return m_fromOnlineId.c_str(); }
+	virtual SceInt32 GetFromPlatform() const { return m_fromPlatform; }
+	virtual const char *GetToOnlineId() const { return m_toOnlineId.c_str(); }
+	virtual SceInt32 GetToPlatform() const { return m_toPlatform; }
+
+	paf::string m_fromOnlineId;
+	SceInt32 m_fromPlatform;
+	paf::string m_toOnlineId;
+	SceInt32 m_toPlatform;
+};
+
+class SiPushEventBase {
+public:
+	virtual ~SiPushEventBase() {}
+	virtual SceInt32 GetServiceType() const = 0;
+	virtual const char *GetSessionId() const = 0;
+	virtual SceUInt64 GetDate() const = 0;
+	virtual const char *GetFromOnlineId() const = 0;
+	virtual SceInt32 GetFromPlatform() const = 0;
+	virtual const char *GetToOnlineId() const = 0;
+	virtual SceInt32 GetToPlatform() const = 0;
+};
+
+class SiPushEvent : public SiPushEventBase, public StreamingJsonParser {
+public:
+	__attribute__((noinline)) SiPushEvent(const char *service,
+					      const PushUserInfo *fromUser,
+					      const PushUserInfo *toUser,
+					      const char *jsonBody, SceSize jsonLen)
+		: m_parseKey(0),
+		  m_serviceType(0),
+		  m_date(0),
+		  m_fromPlatform(PLATFORM_NONE),
+		  m_toPlatform(PLATFORM_NONE)
+	{
+		if (sce_paf_strcmp(service, "np:service:session:join") == 0)
+			m_serviceType = 1;
+		else if (sce_paf_strcmp(service, "np:service:session:remove") == 0)
+			m_serviceType = 2;
+
+		if (fromUser != NULL) {
+			m_fromOnlineId.assign(fromUser->onlineId,
+					      sce_paf_strlen(fromUser->onlineId));
+			m_fromPlatform = MapPushPlatformType(fromUser->platformType);
+		}
+		if (toUser != NULL) {
+			m_toOnlineId.assign(toUser->onlineId,
+					    sce_paf_strlen(toUser->onlineId));
+			m_toPlatform = MapPushPlatformType(toUser->platformType);
+		}
+		if (m_serviceType != 0)
 			Feed(jsonBody, jsonLen, NULL);
 	}
 
-	virtual ~SiPushEvent() {}
+	__attribute__((noinline)) virtual ~SiPushEvent() {}
 
-	virtual const char *GetServiceType() const { return m_serviceType.c_str(); }
+	virtual SceInt32 GetServiceType() const { return m_serviceType; }
 	virtual const char *GetSessionId() const { return m_sessionId.c_str(); }
+	virtual SceUInt64 GetDate() const { return m_date; }
 	virtual const char *GetFromOnlineId() const { return m_fromOnlineId.c_str(); }
 	virtual SceInt32 GetFromPlatform() const { return m_fromPlatform; }
+	virtual const char *GetToOnlineId() const { return m_toOnlineId.c_str(); }
+	virtual SceInt32 GetToPlatform() const { return m_toPlatform; }
 
 	virtual void OnJsonToken(const JsonToken *tok, void *ctx)
 	{
 		(void)ctx;
-		static const JsonKeyEntry kPushKeys[] = {
-			{ "sessionId", 1 },
-			{ "date", 2 }
-		};
 		if (tok->kind == JSON_TOK_KEY) {
-			m_parseKey = 0;
-			MatchJsonKey(kPushKeys, 2, tok, &m_parseKey);
+			if (m_parseKey == 0) {
+				JsonKeyEntry keys[2];
+				keys[0].key = "sessionId";
+				keys[0].state = 1;
+				keys[1].key = "date";
+				keys[1].state = 2;
+				MatchJsonKey(keys, 2, tok, &m_parseKey);
+			}
 		} else if (tok->kind == JSON_TOK_STRING) {
-			if (m_parseKey == 1)
+			if (m_parseKey == 1) {
 				m_sessionId.assign(tok->data, tok->length);
-			else if (m_parseKey == 2)
-				m_date.assign(tok->data, tok->length);
-			m_parseKey = 0;
+				m_parseKey = 0;
+			} else if (m_parseKey == 2) {
+				paf::string tmp;
+				tmp.assign(tok->data, tok->length);
+				paf::string copy(tmp.c_str());
+				m_date = ParseIsoDateToTick(copy);
+				m_parseKey = 0;
+			}
 		}
 	}
 
-	paf::string m_serviceType;
+	SceInt32 m_parseKey;
+	SceInt32 m_serviceType;
 	paf::string m_sessionId;
-	paf::string m_date;
+	SceUInt64 m_date;
 	paf::string m_fromOnlineId;
 	SceInt32 m_fromPlatform;
-	SceInt32 m_parseKey;
+	paf::string m_toOnlineId;
+	SceInt32 m_toPlatform;
 };
-
-/* --- Request hierarchy (0x81037bb8..0x8103c4e0) --- */
-
-class SceSiCoreImpl;
-
-class SiRequestBase : public RefObj, public SiIoStream {
-public:
-	__attribute__((noinline)) SiRequestBase()
-		: m_aborted(false),
-		  m_reqId(static_cast<SceInt32>(reinterpret_cast<uintptr_t>(this) & 0x7FFFFFFFu)),
-		  m_webReqId(-1),
-		  m_core(NULL),
-		  m_flags(0),
-		  m_sentBytes(0)
-	{
-		m_sendSizeLock.Create("SceSessionInvitationCoreSendSizeLock");
-	}
-
-	__attribute__((noinline)) virtual ~SiRequestBase()
-	{
-		CloseRequest();
-		m_sendSizeLock.Destroy();
-	}
-
-	virtual SceInt32 Prepare() { return 0; }
-	virtual SceInt32 GetKind() const = 0;
-	virtual SceInt32 GetReqId() const { return m_reqId; }
-	virtual SceNpWebApiHttpMethod GetMethod() const { return SCE_NP_WEBAPI_HTTP_METHOD_GET; }
-	virtual const char *GetPath() const { return m_path.c_str(); }
-	virtual SceSize GetContentLength() const { return 0; }
-	virtual const char *GetContentType() const { return NULL; }
-	virtual void SetFlags(SceUInt32 flags) { m_flags = flags; }
-	virtual SceUInt32 GetFlags() const { return m_flags; }
-	virtual SceInt32 SendBody() { return Write(NULL, 0); }
-	virtual SceInt32 ReceiveBody() { return 0; }
-
-	virtual SceInt32 Read(void *buf, SceSize size)
-	{
-		return sceNpWebApiReadData(m_webReqId, buf, size);
-	}
-
-	virtual SceInt32 Write(const void *buf, SceSize size);
-
-	__attribute__((noinline)) void CloseRequest()
-	{
-		if (m_webReqId >= 0) {
-			sceNpWebApiDeleteRequest(m_webReqId);
-			m_webReqId = -1;
-		}
-	}
-
-	__attribute__((noinline)) SceInt32 Abort()
-	{
-		if (GetContentLength() != 0) {
-			ScopedLock lock(&m_sendSizeLock);
-			if (m_sentBytes + 2 == GetContentLength() || m_sentBytes == GetContentLength())
-				return 0;
-			m_aborted = true;
-			return sceNpWebApiAbortRequest(m_webReqId);
-		}
-		m_aborted = true;
-		return sceNpWebApiAbortRequest(m_webReqId);
-	}
-
-	SceInt32 CreateWebRequest(SceInt32 libCtxId, SceSiCoreImpl *core);
-
-	__attribute__((noinline)) SceInt32 GetHttpStatus(int *outStatus)
-	{
-		return sceNpWebApiGetHttpStatusCode(m_webReqId, outStatus);
-	}
-
-	__attribute__((noinline)) SceInt32 GetContentLengthHeader(SceSize *outLen)
-	{
-		*outLen = 0;
-		SceSize hdrLen = 0;
-		SceInt32 ret = sceNpWebApiGetHttpResponseHeaderValueLength(
-			m_webReqId, "Content-Length", &hdrLen);
-		if (ret >= 0) {
-			char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
-			if (buf != NULL) {
-				sce_paf_memset(buf, 0, hdrLen + 1);
-				ret = sceNpWebApiGetHttpResponseHeaderValue(
-					m_webReqId, "Content-Length", buf, hdrLen);
-				if (ret >= 0)
-					*outLen = static_cast<SceSize>(sce_paf_atoi(buf));
-				sce_paf_free(buf);
-			}
-		}
-		return ret;
-	}
-
-	__attribute__((noinline)) SceInt32 GetContentTypeHeader(paf::string &outType)
-	{
-		SceSize hdrLen = 0;
-		if (sceNpWebApiGetHttpResponseHeaderValueLength(
-			    m_webReqId, "Content-Type", &hdrLen) >= 0) {
-			char *buf = static_cast<char *>(sce_paf_malloc(hdrLen + 1));
-			if (buf != NULL) {
-				sce_paf_memset(buf, 0, hdrLen + 1);
-				if (sceNpWebApiGetHttpResponseHeaderValue(
-					    m_webReqId, "Content-Type", buf, hdrLen) >= 0) {
-					outType.assign(buf, sce_paf_strlen(buf));
-				}
-				sce_paf_free(buf);
-			}
-		}
-		return 0;
-	}
-
-	__attribute__((always_inline)) inline SceInt32 ReadResponseToBuffer(char **outBuf, SceSize *outLen)
-	{
-		*outBuf = NULL;
-		*outLen = 0;
-		SceSize cap = 0x1000;
-		char *buf = static_cast<char *>(CoreAlloc(cap));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-
-		SceSize total = 0;
-		for (;;) {
-			if (total + 0x400 > cap) {
-				SceSize newCap = cap * 2;
-				char *nb = static_cast<char *>(CoreAlloc(newCap));
-				if (nb == NULL) {
-					CoreFree(buf);
-					return kErrOutOfMemory;
-				}
-				sce_paf_memcpy(nb, buf, total);
-				CoreFree(buf);
-				buf = nb;
-				cap = newCap;
-			}
-			SceInt32 rd = Read(buf + total, cap - total);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			total += static_cast<SceSize>(rd);
-		}
-		*outBuf = buf;
-		*outLen = total;
-		return 0;
-	}
-
-	SceInt32 SaveBinaryToDest(const DataSource *dest);
-	void DispatchEvent(const SiCallbackEvent &ev);
-
-protected:
-	bool m_aborted;
-	SceInt32 m_reqId;
-	SceInt64 m_webReqId;
-	SceSiCoreImpl *m_core;
-	paf::string m_path;
-	SceUInt32 m_flags;
-	SceSize m_sentBytes;
-	LwMutex m_sendSizeLock;
-};
-
-/* --- Streaming paf::File wrapper over a WebAPI response (0x8103cd5c..0x8103cff6) --- */
-
-class SiWebApiFile : public paf::File {
-public:
-	__attribute__((noinline)) SiWebApiFile(SiRequestBase *req, SceSize totalSize)
-		: m_opened(true),
-		  m_totalSize(totalSize),
-		  m_pos(0),
-		  m_req(req)
-	{
-	}
-
-	__attribute__((noinline)) virtual ~SiWebApiFile()
-	{
-		m_req.Reset(NULL);
-	}
-
-	virtual int32_t GetFileType() const { return 3; }
-	virtual int32_t GetCapability() const { return 87; }
-	virtual int64_t GetFileSize() const
-	{
-		if (m_totalSize == 0)
-			return static_cast<int64_t>(static_cast<int32_t>(0x80AF5051u));
-		return static_cast<int64_t>(m_totalSize);
-	}
-
-	virtual int32_t Open(const OpenArg *arg) { (void)arg; return 0; }
-	virtual int32_t OpenAsync(const OpenArg *arg) { (void)arg; return 0; }
-
-	virtual int32_t Close()
-	{
-		m_opened = false;
-		m_req.Reset(NULL);
-		return 0;
-	}
-
-	virtual int32_t CloseAsync() { return static_cast<int32_t>(0x80AF5004u); }
-	virtual bool IsOpened() const { return m_opened; }
-	virtual bool IsEof() { return m_totalSize != 0 && m_pos >= m_totalSize; }
-
-	virtual int32_t Abort()
-	{
-		if (m_req.Get() != NULL)
-			m_req->Abort();
-		return 0;
-	}
-
-	virtual int32_t Read(void *buf, size_t nbyte)
-	{
-		if (!m_opened || m_req.Get() == NULL)
-			return static_cast<int32_t>(0x80AF5001u);
-		SceInt32 rd = m_req->Read(buf, static_cast<SceSize>(nbyte));
-		if (rd > 0)
-			m_pos += static_cast<SceSize>(rd);
-		return rd;
-	}
-
-	virtual int32_t ReadAsync(void *buf, size_t nbyte)
-	{
-		(void)buf; (void)nbyte;
-		return static_cast<int32_t>(0x80AF5004u);
-	}
-
-	virtual int32_t Write(const void *buf, size_t nbyte)
-	{
-		(void)buf; (void)nbyte;
-		return static_cast<int32_t>(0x80AF5004u);
-	}
-
-	virtual int32_t WriteAsync(const void *buf, size_t nbyte)
-	{
-		(void)buf; (void)nbyte;
-		return static_cast<int32_t>(0x80AF5004u);
-	}
-
-	virtual int64_t Seek(int64_t offset, int32_t whence)
-	{
-		(void)offset; (void)whence;
-		return static_cast<int64_t>(static_cast<int32_t>(0x80AF5004u));
-	}
-
-	virtual int32_t SeekAsync(int64_t offset, int32_t whence)
-	{
-		(void)offset; (void)whence;
-		return static_cast<int32_t>(0x80AF5004u);
-	}
-
-	virtual int32_t Flush() { return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t FlushAsync() { return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t WaitAsync(int64_t *result) { (void)result; return static_cast<int32_t>(0x80AF5004u); }
-	virtual int32_t PollAsync(int64_t *result) { (void)result; return static_cast<int32_t>(0x80AF5004u); }
-
-private:
-	bool m_opened;
-	SceSize m_totalSize;
-	SceSize m_pos;
-	IntrusivePtr<SiRequestBase> m_req;
-};
-
-__attribute__((noinline)) SceInt32 SiRequestBase::SaveBinaryToDest(const DataSource *dest)
-{
-	if (dest != NULL && dest->ptr != NULL && dest->type == DATA_SOURCE_FILE) {
-		IoFile outFile;
-		if (outFile.Open(static_cast<const char *>(dest->ptr), 2) < 0)
-			return kErrIoFailed;
-
-		char *buf = static_cast<char *>(CoreAlloc(0x1000));
-		if (buf == NULL)
-			return kErrOutOfMemory;
-
-		for (;;) {
-			SceInt32 rd = Read(buf, 0x1000);
-			if (rd < 0) {
-				CoreFree(buf);
-				return rd;
-			}
-			if (rd == 0)
-				break;
-			if (outFile.Write(buf, static_cast<SceSize>(rd)) < 0) {
-				CoreFree(buf);
-				return kErrIoFailed;
-			}
-		}
-		CoreFree(buf);
-		return 0;
-	}
-
-	SceSize contentLen = 0;
-	GetContentLengthHeader(&contentLen);
-	paf::common::SharedPtr<paf::File> streamFile(new SiWebApiFile(this, contentLen));
-	SiCallbackEvent ev;
-	ev.reqId = m_reqId;
-	ev.kind = GetKind();
-	ev.result = 0;
-	ev.argA = &streamFile;
-	ev.argB = NULL;
-	DispatchEvent(ev);
-	return 0;
-}
 
 /* --- Concrete WebAPI Request Classes (15 classes matching 0x81038290..0x8103c4e0) --- */
 
@@ -867,7 +471,7 @@ public:
 	__attribute__((noinline)) CreateSessionRequest(const ISiCreateSessionParam *param)
 		: m_param(param), m_contentLen(0), m_parseKey(0)
 	{
-		m_path.assign("/v1/sessions", sce_paf_strlen("/v1/sessions"));
+		SetPathFmt("/v1/sessions");
 		GenerateMultipartBoundary(m_boundary);
 		m_contentType = FormatString("multipart/mixed; boundary=\"%s\"", m_boundary.c_str());
 	}
@@ -895,12 +499,34 @@ public:
 
 	virtual SceInt32 SendBody()
 	{
+		SceSize cap = 0x1000;
+		char *scratch = static_cast<char *>(CoreAlloc(cap));
+		if ((GetFlags() & 1u) != 0) {
+			SiCallbackEvent ev;
+			InitEvent(&ev);
+			ev.result = kErrStreamItem;
+			ev.argA = reinterpret_cast<void *>(1);
+			DispatchEvent(ev);
+		}
+		if (scratch == NULL)
+			return kErrOutOfMemory;
+
 		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
 		SceInt32 ret = EncodeBody(&total, &scratch, &cap, this);
-		if (scratch != NULL)
-			CoreFree(scratch);
+		CoreFree(scratch);
+		if (ret == static_cast<SceInt32>(0x80552909u) && total == m_contentLen)
+			ret = 0;
+		if (ret == 0 && (GetFlags() & 1u) != 0) {
+			int status = 0;
+			GetHttpStatus(&status);
+			if (status == 200 || status == 204) {
+				SiCallbackEvent ev;
+				InitEvent(&ev);
+				ev.result = kErrStreamItem;
+				ev.argA = reinterpret_cast<void *>(100);
+				DispatchEvent(ev);
+			}
+		}
 		return ret;
 	}
 
@@ -922,15 +548,13 @@ public:
 		CoreFree(buf);
 
 		SiCallbackEvent ev;
-		ev.reqId = m_reqId;
-		ev.kind = SI_REQ_CREATE_SESSION;
+		InitEvent(&ev);
 		if (m_outSessionId.empty())
 			ev.result = m_aborted ? static_cast<SceInt32>(0x80102C05)
 					      : static_cast<SceInt32>(0x80102C02);
 		else
 			ev.result = 0;
 		ev.argA = const_cast<char *>(m_outSessionId.c_str());
-		ev.argB = NULL;
 		DispatchEvent(ev);
 		return 0;
 	}
@@ -1101,10 +725,7 @@ private:
 			if (ret < 0) return ret;
 		}
 
-		ret = WriteStreamFormatted(scratch, cap, stream, "--%s--", b);
-		if (ret < 0) return ret;
-		*totalBytes += static_cast<SceSize>(ret);
-		ret = WriteStreamFormatted(scratch, cap, stream, "\r\n");
+		ret = WriteStreamFormatted(scratch, cap, stream, "--%s--\r\n", b);
 		if (ret < 0) return ret;
 		*totalBytes += static_cast<SceSize>(ret);
 		return 0;
@@ -1123,7 +744,7 @@ class DeleteInvitationRequest : public SiRequestBase {
 public:
 	__attribute__((noinline)) DeleteInvitationRequest(const char *onlineId, const char *invId)
 	{
-		m_path = FormatString("/v1/users/%s/invitations/%s", onlineId, invId);
+		SetPathFmt("/v1/users/%s/invitations/%s", onlineId, invId);
 	}
 	virtual ~DeleteInvitationRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_DELETE_INVITATION; }
@@ -1135,7 +756,7 @@ class DeleteSessionRequest : public SiRequestBase {
 public:
 	__attribute__((noinline)) DeleteSessionRequest(const char *sessionId)
 	{
-		m_path = FormatString("/v1/sessions/%s", sessionId);
+		SetPathFmt("/v1/sessions/%s", sessionId);
 	}
 	virtual ~DeleteSessionRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_DELETE_SESSION; }
@@ -1936,7 +1557,7 @@ class JoinSessionRequest : public SiRequestBase {
 public:
 	__attribute__((noinline)) JoinSessionRequest(const char *sessionId)
 	{
-		m_path = FormatString("/v1/sessions/%s/members", sessionId);
+		SetPathFmt("/v1/sessions/%s/members", sessionId);
 	}
 	virtual ~JoinSessionRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_JOIN_SESSION; }
@@ -1948,7 +1569,7 @@ class LeaveSessionRequest : public SiRequestBase {
 public:
 	__attribute__((noinline)) LeaveSessionRequest(const char *sessionId, const char *onlineId)
 	{
-		m_path = FormatString("/v1/sessions/%s/members/%s", sessionId, onlineId);
+		SetPathFmt("/v1/sessions/%s/members/%s", sessionId, onlineId);
 	}
 	virtual ~LeaveSessionRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_LEAVE_SESSION; }
@@ -1995,12 +1616,34 @@ public:
 
 	virtual SceInt32 SendBody()
 	{
+		SceSize cap = 0x1000;
+		char *scratch = static_cast<char *>(CoreAlloc(cap));
+		if ((GetFlags() & 1u) != 0) {
+			SiCallbackEvent ev;
+			InitEvent(&ev);
+			ev.result = kErrStreamItem;
+			ev.argA = reinterpret_cast<void *>(1);
+			DispatchEvent(ev);
+		}
+		if (scratch == NULL)
+			return kErrOutOfMemory;
+
 		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
 		SceInt32 ret = EncodeBody(&total, &scratch, &cap, this);
-		if (scratch != NULL)
-			CoreFree(scratch);
+		CoreFree(scratch);
+		if (ret == static_cast<SceInt32>(0x80552909u) && total == m_contentLen)
+			ret = 0;
+		if (ret == 0 && (GetFlags() & 1u) != 0) {
+			int status = 0;
+			GetHttpStatus(&status);
+			if (status == 200 || status == 204) {
+				SiCallbackEvent ev;
+				InitEvent(&ev);
+				ev.result = kErrStreamItem;
+				ev.argA = reinterpret_cast<void *>(100);
+				DispatchEvent(ev);
+			}
+		}
 		return ret;
 	}
 
@@ -2143,13 +1786,25 @@ public:
 
 	virtual SceInt32 SendBody()
 	{
-		SceSize total = 0;
-		char *scratch = NULL;
-		SceSize cap = 0;
-		SceInt32 ret = WriteDataSourcePayload(&total, &scratch, &cap, this, &m_src, 0x1000);
-		if (scratch != NULL)
-			CoreFree(scratch);
-		return ret;
+		if (m_src.type == DATA_SOURCE_MEMORY)
+			return Write(m_src.ptr, m_src.size);
+		if (m_src.type == DATA_SOURCE_FILE) {
+			IoFile file;
+			if (file.Open(static_cast<const char *>(m_src.ptr), 1) < 0)
+				return kErrIoFailed;
+			char buf[0x1000];
+			for (;;) {
+				SceSSize rd = file.Read(buf, sizeof(buf));
+				if (rd == 0)
+					return 0;
+				if (rd < 0)
+					return kErrIoFailed;
+				SceInt32 wr = Write(buf, static_cast<SceSize>(rd));
+				if (wr < 0)
+					return wr;
+			}
+		}
+		return kErrInvalidArg;
 	}
 
 private:
@@ -2166,18 +1821,17 @@ public:
 							      const char *invId,
 							      SceUInt32 flagMask)
 	{
-		m_path = FormatString("/v1/users/%s/invitations/%s", onlineId, invId);
-		bool hasSeen = ((flagMask & 1u) != 0);
-		bool hasUsed = ((flagMask & 2u) != 0);
-		if (hasSeen)
-			m_body.assign("{\"seenFlag\":true", sce_paf_strlen("{\"seenFlag\":true"));
-		if (hasUsed) {
-			char sep = hasSeen ? ',' : '{';
+		SetPathFmt("/v1/users/%s/invitations/%s", onlineId, invId);
+		if ((flagMask & 1u) != 0) {
+			paf::string part = FormatString("{\"seenFlag\":true");
+			m_body.append(part.c_str(), part.size());
+		}
+		if ((flagMask & 2u) != 0) {
+			char sep = m_body.empty() ? '{' : ',';
 			paf::string part = FormatString("%c\"usedFlag\":true", sep);
 			m_body.append(part.c_str(), part.size());
 		}
-		if (!m_body.empty())
-			m_body += "}";
+		m_body.append(1, '}');
 	}
 	virtual ~UpdateInvitationFlagRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_UPDATE_INVITATION; }
@@ -2197,7 +1851,7 @@ public:
 						       const ISiUpdateSessionParam *param)
 		: m_param(param), m_contentLen(0)
 	{
-		m_path = FormatString("/v1/sessions/%s", sessionId);
+		SetPathFmt("/v1/sessions/%s", sessionId);
 	}
 	virtual ~UpdateSessionRequest() {}
 	virtual SceInt32 GetKind() const { return SI_REQ_UPDATE_SESSION; }
@@ -2361,20 +2015,19 @@ class SceSiCoreImpl : public ISiCore, public paf::thread::Thread {
 public:
 	__attribute__((noinline)) SceSiCoreImpl()
 		: paf::thread::Thread(0x10000102, 0x8000, "SceSiCoreImpl", NULL),
-		  m_libCtxId(-1),
-		  m_callback(NULL),
+		  m_libCtxId(0),
+		  m_callback(DefaultCallback),
 		  m_userData(NULL)
 	{
 		sce_paf_memset(&m_ops, 0, sizeof(m_ops));
-		m_queueMutex.Create("SceSiCoreImpl");
 		m_queueSema.Create("SceSiCoreImpl", 0, 256);
+		m_queueMutex.Create("SceSiCoreImpl");
 	}
 
-	__attribute__((noinline)) virtual ~SceSiCoreImpl()
+	virtual ~SceSiCoreImpl()
 	{
-		Terminate();
-		m_queueSema.Destroy();
 		m_queueMutex.Destroy();
+		m_queueSema.Destroy();
 	}
 
 	virtual SceInt32 Initialize(SceInt32 libCtxId, const SiWebApiOps *ops,
@@ -2623,7 +2276,7 @@ public:
 		return EnqueueRequest(req);
 	}
 
-	__attribute__((noinline)) SceInt32 CreateRequestViaOps(
+	__attribute__((always_inline)) inline SceInt32 CreateRequestViaOpsImpl(
 		SceInt32 libCtxId, const char *apiGroup, const char *path,
 		SceNpWebApiHttpMethod method, const SceNpWebApiContentParameter *content,
 		const void *extraData, SceInt64 *outReqId)
@@ -2633,7 +2286,7 @@ public:
 		return m_ops.createRequest(libCtxId, apiGroup, path, method, content, extraData, outReqId);
 	}
 
-	__attribute__((noinline)) void InvokeCallback(const SiCallbackEvent &ev)
+	__attribute__((always_inline)) inline void InvokeCallbackImpl(const SiCallbackEvent &ev)
 	{
 		if (m_callback != NULL)
 			m_callback(&ev, m_userData);
@@ -2659,7 +2312,7 @@ public:
 				if (filterId >= 0) {
 					cbId = m_ops.registerPushCb(
 						m_libCtxId, filterId,
-						reinterpret_cast<void *>(OnPushEventThunk), this);
+						reinterpret_cast<void *>(StaticNpPushCallback), this);
 				}
 			}
 		}
@@ -2750,30 +2403,50 @@ private:
 		ev.result = err;
 		ev.argA = NULL;
 		ev.argB = NULL;
-		InvokeCallback(ev);
+		SiCoreInvokeCallback(this, ev);
 	}
 
-	static void OnPushEventThunk(SceInt32 userCtxId, SceInt32 cbId, const char *serviceName,
-				     const char *dataType, const PushUserInfo *fromUser,
-				     const char *body, SceSize bodyLen, void *userArg)
+	__attribute__((noinline)) void OnPushEvent(SceInt32 userCtxId, SceInt32 cbId,
+						   const char *serviceName, const char *pServiceType,
+						   const PushUserInfo *fromUser, const PushUserInfo *toUser,
+						   const char *dataType, const char *body, SceSize bodyLen)
 	{
 		(void)userCtxId;
 		(void)cbId;
 		(void)serviceName;
-		SceSiCoreImpl *self = static_cast<SceSiCoreImpl *>(userArg);
-		if (self == NULL || dataType == NULL)
-			return;
-		if (sce_paf_strncmp(dataType, "np:service:session", 18) == 0 ||
-		    sce_paf_strcmp(dataType, "np:service:invitation") == 0) {
-			SiPushEvent pushEv(dataType, fromUser, body, bodyLen);
-			SiCallbackEvent ev;
-			ev.reqId = -1;
-			ev.kind = SI_REQ_PUSH;
-			ev.result = 0;
+		(void)pServiceType;
+		SiCallbackEvent ev;
+		sce_paf_memset(&ev, 0, sizeof(ev));
+		SceSize sessionLen = sce_paf_strlen("np:service:session");
+		if (sce_paf_strncmp(dataType, "np:service:session", sessionLen) == 0) {
+			ev.kind = 21;
+			SiPushEvent pushEv(dataType, fromUser, toUser, body, bodyLen);
 			ev.argA = &pushEv;
-			ev.argB = NULL;
-			self->InvokeCallback(ev);
+			m_callback(&ev, m_userData);
+		} else if (sce_paf_strcmp(dataType, "np:service:invitation") == 0) {
+			ev.kind = SI_REQ_PUSH;
+			SiInvitationPushEvent invEv(fromUser, toUser);
+			ev.argA = &invEv;
+			m_callback(&ev, m_userData);
 		}
+	}
+
+	static void StaticNpPushCallback(SceInt32 userCtxId, SceInt32 cbId,
+					 const char *serviceName, const char *pServiceType,
+					 const PushUserInfo *fromUser, const PushUserInfo *toUser,
+					 const char *dataType, const char *body, SceSize bodyLen,
+					 void *userArg)
+	{
+		SceSiCoreImpl *self = static_cast<SceSiCoreImpl *>(userArg);
+		if (self != NULL)
+			self->OnPushEvent(userCtxId, cbId, serviceName, pServiceType,
+					  fromUser, toUser, dataType, body, bodyLen);
+	}
+
+	static void DefaultCallback(const SiCallbackEvent *ev, void *userData)
+	{
+		(void)ev;
+		(void)userData;
 	}
 
 	SceInt32 m_libCtxId;
@@ -2787,43 +2460,22 @@ private:
 	SiWebApiOps m_ops;
 };
 
-SceInt32 SiRequestBase::Write(const void *buf, SceSize size)
-{
-	ScopedLock lock(&m_sendSizeLock);
-	if (m_aborted)
-		return kErrCanceled;
-	SceInt32 ret = sceNpWebApiSendRequest(m_webReqId, buf, size);
-	if (ret >= 0)
-		m_sentBytes += size;
-	return ret;
-}
-
-__attribute__((noinline)) SceInt32 SiRequestBase::CreateWebRequest(SceInt32 libCtxId,
-								   SceSiCoreImpl *core)
-{
-	m_core = core;
-	SceNpWebApiContentParameter contentParam;
-	sce_paf_memset(&contentParam, 0, sizeof(contentParam));
-	contentParam.contentLength = GetContentLength();
-	contentParam.pContentType = GetContentType();
-
-	SceInt64 reqId = -1;
-	SceInt32 ret = m_core->CreateRequestViaOps(
-		libCtxId, "sessionInvitation", GetPath(), GetMethod(),
-		&contentParam, NULL, &reqId);
-	if (ret >= 0) {
-		m_webReqId = reqId;
-		return 0;
-	}
-	return ret;
-}
-
-__attribute__((noinline)) void SiRequestBase::DispatchEvent(const SiCallbackEvent &ev)
-{
-	m_core->InvokeCallback(ev);
-}
-
 } /* anonymous namespace */
+
+SceInt32 SiCoreCreateRequestViaOps(void *core, SceInt32 libCtxId,
+				   const char *apiGroup, const char *path,
+				   SceNpWebApiHttpMethod method,
+				   const SceNpWebApiContentParameter *content,
+				   const void *extraData, SceInt64 *outReqId)
+{
+	return static_cast<SceSiCoreImpl *>(core)->CreateRequestViaOpsImpl(
+		libCtxId, apiGroup, path, method, content, extraData, outReqId);
+}
+
+void SiCoreInvokeCallback(void *core, const SiCallbackEvent &ev)
+{
+	static_cast<SceSiCoreImpl *>(core)->InvokeCallbackImpl(ev);
+}
 
 /* --- Public helpers --- */
 
@@ -2966,6 +2618,20 @@ __attribute__((noinline)) SceUInt64 GetCurrentTickUs()
 
 /* --- LwMutex & Sema & ScopedLock --- */
 
+static SceInt32 MapKernelSyncError(SceInt32 ret)
+{
+	switch (ret) {
+	case 0:
+		return 0;
+	case static_cast<SceInt32>(0x80010074u):
+		return -4;
+	case static_cast<SceInt32>(0x8001008Cu):
+		return -5;
+	default:
+		return -7;
+	}
+}
+
 LwMutex::LwMutex() : m_created(false)
 {
 	sce_paf_memset(&m_work, 0, sizeof(m_work));
@@ -2979,9 +2645,8 @@ __attribute__((noinline)) LwMutex::~LwMutex()
 SceInt32 LwMutex::Create(const char *name)
 {
 	SceInt32 ret = sceKernelCreateLwMutex(&m_work, name, 2, 0, NULL);
-	if (ret == 0)
-		m_created = true;
-	return ret;
+	m_created = (ret == 0);
+	return MapKernelSyncError(ret);
 }
 
 __attribute__((noinline)) SceInt32 LwMutex::Destroy()
@@ -2989,34 +2654,28 @@ __attribute__((noinline)) SceInt32 LwMutex::Destroy()
 	if (!m_created)
 		return 0;
 	m_created = false;
-	return sceKernelDeleteLwMutex(&m_work);
+	return MapKernelSyncError(sceKernelDeleteLwMutex(&m_work));
 }
 
 SceInt32 LwMutex::Lock(SceUInt32 *timeout)
 {
-	return sceKernelLockLwMutex(&m_work, 1, timeout);
+	if (!m_created)
+		return -3;
+	return MapKernelSyncError(sceKernelLockLwMutex(&m_work, 1, timeout));
 }
 
 SceInt32 LwMutex::TryLock()
 {
 	if (!m_created)
 		return -3;
-	SceInt32 ret = sceKernelTryLockLwMutex(&m_work, 1);
-	switch (ret) {
-	case 0:
-		return 0;
-	case static_cast<SceInt32>(0x80010074):
-		return -4;
-	case static_cast<SceInt32>(0x8001008C):
-		return -5;
-	default:
-		return -7;
-	}
+	return MapKernelSyncError(sceKernelTryLockLwMutex(&m_work, 1));
 }
 
 SceInt32 LwMutex::Unlock()
 {
-	return sceKernelUnlockLwMutex(&m_work, 1);
+	if (!m_created)
+		return -3;
+	return MapKernelSyncError(sceKernelUnlockLwMutex(&m_work, 1));
 }
 
 Sema::Sema() : m_created(false), m_uid(-1) {}
@@ -3038,39 +2697,32 @@ SceInt32 Sema::Create(const char *name, SceInt32 initCount, SceInt32 maxCount)
 
 __attribute__((noinline)) SceInt32 Sema::Destroy()
 {
-	if (m_uid < 0)
+	if (!m_created)
 		return 0;
 	SceUID uid = m_uid;
-	m_uid = -1;
 	m_created = false;
-	return sceKernelDeleteSema(uid);
+	return MapKernelSyncError(sceKernelDeleteSema(uid));
 }
 
 SceInt32 Sema::Lock(SceUInt32 *timeout)
 {
-	return sceKernelWaitSemaCB(m_uid, 1, timeout);
+	if (!m_created)
+		return -3;
+	return MapKernelSyncError(sceKernelWaitSemaCB(m_uid, 1, timeout));
 }
 
 SceInt32 Sema::TryLock()
 {
 	if (!m_created)
 		return -3;
-	SceInt32 ret = sceKernelPollSema(m_uid, 1);
-	switch (ret) {
-	case 0:
-		return 0;
-	case static_cast<SceInt32>(0x80010074):
-		return -4;
-	case static_cast<SceInt32>(0x8001008C):
-		return -5;
-	default:
-		return -7;
-	}
+	return MapKernelSyncError(sceKernelPollSema(m_uid, 1));
 }
 
 SceInt32 Sema::Unlock()
 {
-	return sceKernelSignalSema(m_uid, 1);
+	if (!m_created)
+		return -3;
+	return MapKernelSyncError(sceKernelSignalSema(m_uid, 1));
 }
 
 ScopedLock::ScopedLock(SyncBase *sync) : m_sync(sync)
@@ -3088,14 +2740,6 @@ ScopedLock::~ScopedLock()
 /* --- IoFile (0x8103f000..0x8103f140) --- */
 
 __attribute__((noinline)) IoFile::IoFile() : m_reserved(0), m_fd(-1) {}
-
-__attribute__((noinline)) IoFile::~IoFile()
-{
-	if (m_fd >= 0) {
-		sceIoClose(m_fd);
-		m_fd = -1;
-	}
-}
 
 __attribute__((noinline)) SceInt32 IoFile::Open(const char *path, SceInt32 mode)
 {
@@ -3136,9 +2780,15 @@ SceSSize IoFile::Write(const void *buf, SceSize size)
 
 SceOff IoFile::Seek(SceInt32 offset, SceInt32 whence)
 {
-	if (m_fd < 0)
-		return -1;
-	return sceIoLseek(m_fd, offset, whence);
+	if (m_fd == -1)
+		return -3;
+	if (whence == 0)
+		return sceIoLseek(m_fd, offset, SCE_SEEK_SET);
+	if (whence == 1)
+		return sceIoLseek(m_fd, offset, SCE_SEEK_CUR);
+	if (whence == 2)
+		return sceIoLseek(m_fd, offset, SCE_SEEK_END);
+	return -1;
 }
 
 SceOff IoFile::Tell()
@@ -3150,15 +2800,31 @@ SceOff IoFile::Tell()
 
 /* --- Language / boundary / JSON unescape utilities --- */
 
-const char *GetNpLanguageString(SceInt32 langId)
+__attribute__((noinline)) const char *GetNpLanguageString(SceInt32 langId)
 {
-	static const char *const kLangs[20] = {
-		"ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko",
-		"zh-TW", "zh-CN", "fi", "sv", "da", "no", "pl", "pt-BR", "en-GB", "tr"
-	};
-	if (langId >= 0 && langId < 20)
-		return kLangs[langId];
-	return "en";
+	switch (langId) {
+	case 0: return "ja";
+	case 1: return "en";
+	case 2: return "fr";
+	case 3: return "es";
+	case 4: return "de";
+	case 5: return "it";
+	case 6: return "nl";
+	case 7: return "pt";
+	case 8: return "ru";
+	case 9: return "ko";
+	case 10: return "zh-TW";
+	case 11: return "zh-CN";
+	case 12: return "fi";
+	case 13: return "sv";
+	case 14: return "da";
+	case 15: return "no";
+	case 16: return "pl";
+	case 17: return "pt-BR";
+	case 18: return "en-GB";
+	case 19: return "tr";
+	default: return "en";
+	}
 }
 
 __attribute__((noinline)) const char *GetNpSystemLanguage()
@@ -3219,14 +2885,14 @@ __attribute__((noinline)) void SiNpTitleDetail::SetNpTitleIconUrl(const char *st
 __attribute__((noinline)) void SiNpTitleDetail::SetNpCommunicationId(const char *str, SceSize len) { m_npCommunicationId.assign(str, len); }
 __attribute__((noinline)) void SiNpTitleDetail::SetContentId(const char *str, SceSize len) { m_contentId.assign(str, len); }
 
-SiMember::SiMember() : m_platform(PLATFORM_NONE) {}
+__attribute__((noinline)) SiMember::SiMember() : m_platform(PLATFORM_NONE) {}
 SiMember::~SiMember() {}
 __attribute__((noinline)) const char *SiMember::GetOnlineId() const { return m_onlineId.c_str(); }
 __attribute__((noinline)) SceInt32 SiMember::GetPlatform() const { return m_platform; }
 __attribute__((noinline)) void SiMember::SetOnlineId(const char *str, SceSize len) { m_onlineId.assign(str, len); }
 __attribute__((noinline)) void SiMember::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }
 
-SiSessionSummary::SiSessionSummary() : m_platform(PLATFORM_NONE) {}
+__attribute__((noinline)) SiSessionSummary::SiSessionSummary() : m_platform(PLATFORM_NONE) {}
 SiSessionSummary::~SiSessionSummary() {}
 __attribute__((noinline)) void SiSessionSummary::SetNpTitleType(const char *str, SceSize len) { m_npTitleType.assign(str, len); }
 __attribute__((noinline)) void SiSessionSummary::SetPlatformString(const char *str, SceSize len) { m_platform = ParsePlatformName(str, len); }

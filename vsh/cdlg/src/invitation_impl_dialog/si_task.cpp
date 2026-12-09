@@ -31,8 +31,9 @@ SceInt32 TaskManager::Start()
 
 __attribute__((noinline)) IntrusivePtr<SiTask> TaskManager::GetCurrentTask()
 {
+	IntrusivePtr<SiTask> task;
 	m_lock.Lock();
-	IntrusivePtr<SiTask> task = m_current;
+	task = m_current;
 	m_lock.Unlock();
 	return task;
 }
@@ -123,21 +124,21 @@ void TaskManager::CancelByMask(SceInt32 mask)
 
 bool TaskManager::HasTaskByMask(SceInt32 mask)
 {
-	bool found = false;
 	m_lock.Lock();
-	if (m_current.Get() != NULL && (m_current->GetTypeBit() & mask) != 0) {
-		found = true;
-	} else {
-		for (paf::list<IntrusivePtr<SiTask> >::iterator it = m_queue.begin();
-		     it != m_queue.end(); ++it) {
-			if (((*it)->GetTypeBit() & mask) != 0) {
-				found = true;
-				break;
-			}
+	if (m_current.Get() != NULL && m_current->GetTypeBit() == mask) {
+		m_lock.Unlock();
+		return true;
+	}
+	for (paf::list<IntrusivePtr<SiTask> >::iterator it = m_queue.begin();
+	     it != m_queue.end(); ++it) {
+		IntrusivePtr<SiTask> item = *it;
+		if (item.Get() != NULL && item->GetTypeBit() == mask) {
+			m_lock.Unlock();
+			return true;
 		}
 	}
 	m_lock.Unlock();
-	return found;
+	return false;
 }
 
 void TaskManager::RunTask(IntrusivePtr<SiTask> task)

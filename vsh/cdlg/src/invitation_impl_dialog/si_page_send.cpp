@@ -18,6 +18,7 @@
 #include <widget/w_text.h>
 #include <widget/w_text_box.h>
 #include <widget/w_appicon_simple.h>
+#define SI_NOINLINE_REFOBJ_DTOR
 #include "si_common.h"
 
 namespace si_dlg {

@@ -189,14 +189,22 @@ void InvitationDetailPage::OnTitleIconDone(IntrusivePtr<DialogEvent> ev, bool ma
 
 void InvitationDetailPage::OnSessionImageDone(IntrusivePtr<DialogEvent> ev)
 {
-	if (ev->GetObject().Get() != m_sessionImageTask.Get())
+	IntrusivePtr<RefObj> evObj = ev->GetObject();
+	if (evObj.Get() != m_sessionImageTask.Get())
 		return;
 
 	m_stateFlags &= ~kFlagLoadingSessionImg;
 	HideBusyIfIdle(m_updatedTimeText, m_spinnerPlane, m_refreshBtn);
 
 	IntrusivePtr<IconEntry> img = GetApp()->GetDataMgr()->GetSessionImage();
-	if (img.Get() != NULL && img->m_surface.get() != NULL && m_sessionImagePlane != NULL)
+	if (img.Get() == NULL)
+		return;
+
+	paf::intrusive_ptr<paf::graph::Surface> surf = img->m_surface;
+	if (surf.get() == NULL)
+		return;
+
+	if (m_sessionImagePlane != NULL)
 		m_sessionImagePlane->SetTexture(img->m_surface);
 }
 

@@ -27,6 +27,11 @@ SiDialogApp *GetApp()
 	return s_app;
 }
 
+static void OnPluginBoot(paf::Plugin *plugin)
+{
+	(void)plugin;
+}
+
 static void OnPluginInit(paf::Plugin *plugin)
 {
 	s_app = new SiDialogApp(plugin);
@@ -138,19 +143,19 @@ static void OnPluginExit(paf::Plugin *plugin)
 }
 
 struct SiPluginInterface {
+	void (*onBoot)(paf::Plugin *plugin);
 	void (*onInit)(paf::Plugin *plugin);
 	void (*onStart)(paf::Plugin *plugin);
 	void (*onStop)(paf::Plugin *plugin);
 	void (*onExit)(paf::Plugin *plugin);
-	SceUInt32 reserved;
 };
 
 static SiPluginInterface s_pluginInterface = {
+	OnPluginBoot,
 	OnPluginInit,
 	OnPluginStart,
 	OnPluginStop,
-	OnPluginExit,
-	0
+	OnPluginExit
 };
 
 } /* namespace si_dlg */

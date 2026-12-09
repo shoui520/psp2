@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <sce_atomic.h>
+#include <kernel/iofilemgr.h>
 #include <kernel/threadmgr.h>
 #include <np/np_common.h>
 #include <np/np_webapi.h>
@@ -93,11 +94,9 @@ protected:
 template <typename T>
 class IntrusivePtr {
 public:
-	IntrusivePtr() : m_ptr(NULL) {}
-
-	explicit IntrusivePtr(T *p) : m_ptr(p)
+	IntrusivePtr(T *p = NULL, bool addRef = true) : m_ptr(p)
 	{
-		if (m_ptr != NULL)
+		if (m_ptr != NULL && addRef)
 			m_ptr->AddRef();
 	}
 
@@ -229,7 +228,13 @@ SceUInt64 GetCurrentTickUs();
 class IoFile {
 public:
 	IoFile();
-	virtual ~IoFile();
+	virtual ~IoFile()
+	{
+		if (m_fd >= 0) {
+			sceIoClose(m_fd);
+			m_fd = -1;
+		}
+	}
 
 	SceInt32 Open(const char *path, SceInt32 mode);
 	virtual SceSSize Read(void *buf, SceSize size);
@@ -576,5 +581,7 @@ void GenerateMultipartBoundary(paf::string &outBoundary);
 void UnescapeJsonRange(const char *begin, const char *end, paf::string &out);
 
 } /* namespace si_core */
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(si_core::IntrusivePtr<si_core::SiMember>, paf::allocator<si_core::IntrusivePtr<si_core::SiMember> >)
 
 #endif /* INVITATION_IMPL_SI_CORE_H */

@@ -145,6 +145,18 @@ void EventManager::MainThreadCallback(void *userData)
 	self->ProcessMainQueue();
 }
 
+static __attribute__((noinline)) IntrusivePtr<DialogEvent> PopEventFromQueue(
+	paf::list<IntrusivePtr<DialogEvent> > &queue, si_core::LwMutex &mutex)
+{
+	si_core::ScopedLock lock(&mutex);
+	if (queue.size() != 0) {
+		IntrusivePtr<DialogEvent> ev = queue.front();
+		queue.pop_front();
+		return ev;
+	}
+	return IntrusivePtr<DialogEvent>();
+}
+
 void EventManager::EntryFunction()
 {
 	for (;;) {
@@ -152,14 +164,7 @@ void EventManager::EntryFunction()
 		if (IsCanceled())
 			break;
 
-		IntrusivePtr<DialogEvent> ev;
-		{
-			si_core::ScopedLock lock(&m_subMutex);
-			if (m_subQueue.size() != 0) {
-				ev = m_subQueue.front();
-				m_subQueue.pop_front();
-			}
-		}
+		IntrusivePtr<DialogEvent> ev = PopEventFromQueue(m_subQueue, m_subMutex);
 		if (ev.Get() != NULL)
 			DispatchEvent(ev);
 	}

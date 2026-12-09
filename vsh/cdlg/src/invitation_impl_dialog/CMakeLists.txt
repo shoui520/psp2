@@ -22,10 +22,28 @@ psp2_module(vs0_sys_external_libcdlg_invitation_impl KIND user COMPILER snc SOUR
 	si_page_send.cpp
 	si_page_mgr.cpp
 	si_page_member_list.cpp
-	si_items.cpp
+	si_popup_page_base.cpp
+	si_item_entry.cpp
+	si_service_client.cpp
+	si_task_fetch_index_icon.cpp
+	si_task_fetch_detail.cpp
+	si_task_fetch_session_image.cpp
+	si_task_fetch_session_info.cpp
 	si_task.cpp
+	si_task_send_invitation.cpp
+	si_task_fetch_list.cpp
+	si_task_init_service.cpp
+	si_task_update_flag.cpp
+	si_error_dialog_ctrl.cpp
+	si_msg_dialog_ctrl.cpp
 	si_dialog_mgr.cpp
+	si_user_item.cpp
+	si_data_mgr.cpp
+	si_util.cpp
+	si_dialog_event.cpp
 	si_req_mgr.cpp
+	si_task_base.cpp
+	si_dialog_ctrl_base.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_drawobj.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/cg/programs.S
@@ -34,6 +52,7 @@ psp2_module(vs0_sys_external_libcdlg_invitation_impl KIND user COMPILER snc SOUR
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
 	si_module_crt.c
+	si_core_base.cpp
 	si_core.cpp
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
@@ -58,9 +77,16 @@ target_include_directories(vs0_sys_external_libcdlg_invitation_impl PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 )
 
-target_compile_definitions(vs0_sys_external_libcdlg_invitation_impl PRIVATE PSP2_STRIP_UNUSED)
+target_compile_definitions(vs0_sys_external_libcdlg_invitation_impl PRIVATE
+	PSP2_STRIP_UNUSED
+	POPUP_LIST_NO_CALLBACK_BASE
+)
 set_source_files_properties(
-	si_event.cpp si_network.cpp si_task.cpp
+	si_event.cpp si_network.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PAF_LIST_NOINLINE_CLEAR;PAF_LIST_NOINLINE_POP_FRONT"
+)
+set_source_files_properties(
+	si_task.cpp
 	PROPERTIES COMPILE_DEFINITIONS "PAF_LIST_NOINLINE_CLEAR"
 )
 target_link_options(vs0_sys_external_libcdlg_invitation_impl PRIVATE -Wl,--gc-sections)
@@ -71,7 +97,7 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/activity_drawobj/activity_shader.cpp
-	PROPERTIES COMPILE_DEFINITIONS "ACTIVITY_SHADER_CDLG;ACTIVITY_SHADER_DIRECT_SPEC"
+	PROPERTIES COMPILE_DEFINITIONS "ACTIVITY_SHADER_CDLG;ACTIVITY_SHADER_DIRECT_SPEC;ACTIVITY_SHADER_OUTLINE_CDLG_PTRS"
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
