@@ -1,0 +1,44 @@
+version: 2
+firmware: 2.60
+modules:
+  SceDiagBridge_imports:
+    nid: 0x00000000
+    libraries:
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelCopyFromUser: 0xbc996a7a
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          __stack_chk_fail: 0xb997493d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSblACMgrForDriver:
+        nid: 0x9ad8e213
+        functions:
+          sceSblACMgrIsSystemProgram: 0x8612b243
+      SceIdStorageForDriver:
+        nid: 0xe1ac6d7c
+        functions:
+          sceIdStorageCreateLeaf: 0x08a471a6
+          sceIdStorageWriteLeaf: 0x1fa4d135
+          sceIdStorageDeleteLeaf: 0x2c97ab36
+          sceIdStorageIsReadOnly: 0x2d633688
+          sceIdStorageGetFreeLeaves: 0x37833cb8
+          sceIdStorageFlush: 0x3ad32523
+          sceIdStorageRestart: 0x60b647a5
+          sceIdStorageUpdate: 0x683aac10
+          sceIdStorageLookup: 0x6fe062d1
+          sceIdStorageFormat: 0x958089db
+          sceIdStorageCreateAtomicLeaves: 0x99accb71
+          sceIdStorageIsDirty: 0xb9069bad
+          sceIdStorageReadLeaf: 0xeb00c509
+          sceIdStorageGetLeafSize: 0xeb830733
+          sceIdStorageUnformat: 0xf4bcb3ee
+          sceIdStorageIsFormatted: 0xfefa40c2
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          sceSysconGetHardwareInfo: 0xcbd6d8bc

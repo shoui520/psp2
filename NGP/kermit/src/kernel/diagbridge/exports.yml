@@ -1,0 +1,30 @@
+SceDiagBridge:
+  attributes: 0x0007
+  version:
+    major: 1
+    minor: 1
+  main:
+    start: module_start
+  libraries:
+    SceDiagBridge:
+      version: 1
+      syscall: true
+      nid: 0xa6e6d200
+      functions:
+        - _diagIdStorageRestart: 0x031f6d10
+        - _diagSysconGetHardwareInfo: 0x05bff3a1
+        - _diagIdStorageReadLeaf: 0x12c89102
+        - _diagIdStorageGetLeafSize: 0x330f3b96
+        - _diagIdStorageDeleteLeaf: 0x70c6d370
+        - _diagIdStorageUnformat: 0x7c86031b
+        - _diagIdStorageFlush: 0x9455a189
+        - _diagIdStorageUpdate: 0xaeae0040
+        - _diagIdStorageLookup: 0xb1e3f2db
+        - _diagIdStorageGetFreeLeaves: 0xb46db62b
+        - _diagIdStorageFormat: 0xc43c6560
+        - _diagIdStorageIsFormatted: 0xd4f07a43
+        - _diagIdStorageIsDirty: 0xe42be0b4
+        - _diagIdStorageWriteLeaf: 0xe71aff8a
+        - _diagIdStorageIsReadOnly: 0xea63482f
+        - _diagIdStorageCreateLeaf: 0xf20e8ff3
+        - _diagIdStorageCreateAtomicLeaves: 0xf3e486ba

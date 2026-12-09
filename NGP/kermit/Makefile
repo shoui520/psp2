@@ -1,16 +1,18 @@
 # Self-contained top-level Makefile for NGP/kermit/
 # Builds factory applications (factTest for SDK 4.00/3.65, battCheck for SDK 3.65,
 # manu_updater_peri1 for FW 2.00, manu_updater_peri2 for FW 2.60, and
-# manu_updater_w_proc_id for FW 2.60) with zero dependency on sys/ or vsh/.
+# manu_updater_w_proc_id for FW 2.60) and kernel modules (SceDiagBridge for FW 2.60)
+# with zero dependency on sys/ or vsh/.
 
 FW ?= 4.00
 
 .PHONY: all all-fw shaders factTest factTest_400 factTest_365 battCheck \
-        manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id clean
+        manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id \
+        SceDiagBridge clean
 
-all: factTest battCheck manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id
+all: factTest battCheck manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id SceDiagBridge
 
-all-fw: factTest_400 factTest_365 battCheck manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id
+all-fw: factTest_400 factTest_365 battCheck manu_updater_peri1 manu_updater_peri2 manu_updater_w_proc_id SceDiagBridge
 
 shaders:
 	$(MAKE) -C src/application/factTest FW=$(FW) shaders
@@ -36,6 +38,9 @@ manu_updater_peri2:
 manu_updater_w_proc_id:
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=w_proc_id
 
+SceDiagBridge:
+	$(MAKE) -C src/kernel/diagbridge
+
 clean:
 	$(MAKE) -C src/application/factTest FW=4.00 clean
 	$(MAKE) -C src/application/factTest FW=3.65 clean
@@ -43,3 +48,4 @@ clean:
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=peri1 clean
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=peri2 clean
 	$(MAKE) -C src/application/manufacturing_updater VARIANT=w_proc_id clean
+	$(MAKE) -C src/kernel/diagbridge clean
