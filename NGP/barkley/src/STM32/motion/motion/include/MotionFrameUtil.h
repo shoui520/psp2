@@ -10,8 +10,16 @@
 #include "stm32f10x_type.h"
 #include "Debug.h"
 
-/* the file name IAR gave this header's asserts (its path in Sony's build) */
-#define MOTIONFRAMEUTIL_FILE	"C:\\work\\svn\\NGP\\barkley\\trunk\\src\\STM32\\EWARMv5\\..\\motion\\motion\\include\\MotionFrameUtil.h"
+/* the file name IAR gave this header's asserts (its path in Sony's build: image 00 from
+   branch U0652, 01 from trunk, 02 from trunk's 1.5G variant) */
+#if MOTION_IMAGE == 0
+#define MOTIONFRAMEUTIL_ROOT	"C:\\work\\svn\\NGP\\barkley\\branch\\U0652"
+#elif MOTION_IMAGE == 1
+#define MOTIONFRAMEUTIL_ROOT	"C:\\work\\svn\\NGP\\barkley\\trunk\\src\\STM32"
+#else
+#define MOTIONFRAMEUTIL_ROOT	"C:\\work\\svn\\NGP\\barkley\\trunk\\src\\STM32(1.5G)"
+#endif
+#define MOTIONFRAMEUTIL_FILE	MOTIONFRAMEUTIL_ROOT "\\EWARMv5\\..\\motion\\motion\\include\\MotionFrameUtil.h"
 
 /* what the ADC samples, every sample period: the accelerometer's axes, each beside its
    reference, the gyroscope's axes and the temperature */
