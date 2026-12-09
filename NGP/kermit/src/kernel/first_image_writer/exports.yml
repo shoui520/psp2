@@ -1,0 +1,47 @@
+SceSblFirstImageWriter:
+  attributes: 0x0000
+  version:
+    major: 1
+    minor: 0
+  main:
+    start: module_start
+    stop: module_stop
+  libraries:
+    SceSblFirstImageWriter:
+      version: 1
+      syscall: true
+      nid: 0x9825638c
+      functions:
+        - sceSblFIWNandFirmInitUpdateForUser: 0x11b6b931
+        - sceSblFIWReadNVSForUser: 0x219f1973
+        - sceSblFIWConfigurePartitionsForUser: 0x3153dc53
+        - sceSblFIWWriteForUser: 0x4fc7cd2e
+        - sceSblFIWReleaseForUser: 0x57be2b8e
+        - sceSblFIWCheckPartitionInfoForUser: 0x89836bbd
+        - sceSblFIWReadForUser: 0x9e8077dd
+        - sceSblFIWShutdownForUser: 0x9ffdcfbd
+        - sceSblFIWNandFirmGetVersionForUser: 0xa3083962
+        - sceSblFIWSetPSLedForUser: 0xa33657c1
+        - sceSblFIWWriteNVSForUser: 0xab5f962a
+        - sceSblFIWIsSupportPartitioningForUser: 0xaf5b3335
+        - sceSblFIWGetVendorIdForUser: 0xbcf565f4
+        - sceSblFIWNandFirmDoUpdateForUser: 0xc191b38e
+        - sceSblFIWAllocateForUser: 0xd6b1133b
+        - sceSblFIWDoPersonalizeForUser: 0xdf227d6b
+        - sceSblFIWGetCIDForUser: 0xeb7b3e97
+        - sceSblFIWGetstatForUser: 0xf3a56598
+    SceSblFirstImageWriterForDriver:
+      version: 1
+      syscall: false
+      nid: 0xbdc4bdd4
+      functions:
+        - sceSblFIWReadForDriver: 0x0ba31853
+        - sceSblFIWAllocateForDriver: 0x20d1f8b0
+        - sceSblFIWReadNVSForDriver: 0x384d5106
+        - sceSblFIWDoPersonalizeForDriver: 0x881c85f1
+        - sceSblFIWWriteForDriver: 0x8f8263f7
+        - sceSblFIWGetstatForDriver: 0x926fffaa
+        - sceSblFIWSetPSLedForDriver: 0xe3910a5a
+        - sceSblFIWWriteNVSForDriver: 0xe4f7a288
+        - sceSblFIWReleaseForDriver: 0xe7b31c19
+        - sceSblFIWShutdownForDriver: 0xfc43c21a

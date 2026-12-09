@@ -1,0 +1,153 @@
+version: 2
+firmware: 2.60
+modules:
+  SceSblFirstImageWriter_imports:
+    nid: 0x00000000
+    libraries:
+      SceCpuForDriver:
+        nid: 0x40ecdb0e
+        functions:
+          sceKernelDcacheInvalidateRange: 0x02796361
+          sceKernelDcacheCleanRange: 0x103872a5
+          sceKernelCpuId: 0x5e4d5de1
+          sceKernelCpuSuspendIntr: 0x821fc0ee
+          sceKernelAtomicOrAndGet32: 0xbc248c30
+          sceKernelCpuResumeIntr: 0xf5bad43b
+      SceSysclibForDriver:
+        nid: 0x7ee45391
+        functions:
+          memset: 0x0ab9bf5c
+          memcpy: 0x40c88316
+          __aeabi_uldivmod: 0x9d148cde
+          __stack_chk_fail: 0xb997493d
+          strnlen: 0xcd4bd884
+          memcmp: 0xf939e83d
+        variables:
+          __stack_chk_guard: 0x99eebd1f
+      SceSysmemForDriver:
+        nid: 0x6f25e18a
+        functions:
+          sceKernelUserUnmap: 0x00575b00
+          sceKernelFreeMemBlock: 0x009e1c61
+          sceKernelUserMap: 0x278bc201
+          sceKernelFreeHeapMemory: 0x3ebce343
+          sceKernelAllocHeapMemoryWithOption: 0x49d4dd9b
+          sceKernelCopyToUser: 0x6d88ef8a
+          sceKernelAllocHeapMemory: 0x7b4cb60a
+          sceKernelCreateHeap: 0x9328e0e8
+          sceKernelIsAccessibleRangeProc: 0x9f6e45e3
+          sceKernelGetMemBlockBase: 0xa841edda
+          sceKernelCopyFromUser: 0xbc996a7a
+          sceKernelAllocMemBlockForKernel: 0xc94850c9
+          sceKernelDeleteHeap: 0xd6437637
+      SceDebugForDriver:
+        nid: 0x88758561
+        functions:
+          sceKernelPrintfWithInfo: 0x02b04343
+      SceDipswForDriver:
+        nid: 0xc9e26388
+        functions:
+          sceKernelCheckDipsw: 0xa98fc2fd
+      SceThreadmgrForDriver:
+        nid: 0xe2c40624
+        functions:
+          sceKernelSetThreadAccessLevel: 0x02eedf17
+          sceKernelDeleteMutex: 0x0a912340
+          sceKernelFinalizeFastMutex: 0x11fe84a1
+          sceKernelLockMutex: 0x16ac80c5
+          sceKernelUnlockMutex: 0x1e82e5d0
+          sceKernelGetSystemTimeLowForDriver: 0x47f6de49
+          sceKernelLockFastMutex: 0x70627f3a
+          sceKernelGetProcessId: 0x9dcb4b7a
+          sceKernelInitializeFastMutex: 0xaf8e1266
+          sceKernelUnlockFastMutex: 0xdb395782
+          sceKernelCreateMutex: 0xfbaa026e
+      SceIofilemgrForDriver:
+        nid: 0x40fd29c7
+        functions:
+          sceIoWrite: 0x21ee91f0
+          sceIoLseek: 0x62090481
+          sceIoOpen: 0x75192972
+          sceIoGetstat: 0x75c96d25
+          sceIoSync: 0xddf78594
+          sceIoRead: 0xe17efc03
+          sceIoClose: 0xf99dd8a3
+      SceSblACMgrForKernel:
+        nid: 0x11f9b314
+        functions:
+          sceSblACMgrIsSystemProgramForKernel: 0x930cd037
+          sceSblACMgrGetMediaTypeForKernel: 0xd442962e
+      SceSblSsMgrForDriver:
+        nid: 0x61e9428d
+        functions:
+          sceSblSsInfraAllocatePARangeVector: 0xe0b13ba7
+      SceQafMgrForDriver:
+        nid: 0x4e29d3b6
+        functions:
+          sceSblQafMgrIsAllowHost0: 0x082a4fc2
+      SceSblSmCommForKernel:
+        nid: 0xcd3c89b6
+        functions:
+          sceSblSmCommStopSm: 0x0631f8ed
+          sceSblSmCommStartSm: 0x7863a0cc
+          sceSblSmCommCallFunc: 0xdb9fc204
+      SceKernelSuspendForDriver:
+        nid: 0x7290b21c
+        functions:
+          sceKernelSuspendCpuContext: 0xd4958e6f
+      SceIntrmgrForDriver:
+        nid: 0x9df04041
+        functions:
+          sceKernelGenerateSoftIntr: 0x29f62500
+          sceKernelRegisterIntrHandler: 0x5c1feb29
+      ScePervasiveForDriver:
+        nid: 0xe692c727
+        functions:
+          scePervasiveVipClockDisable: 0x03e1faa6
+          scePervasiveVipClockSelect: 0x12d17d47
+          scePervasiveDmac5ClockDisable: 0x15237af8
+          scePervasiveVeneziaClockDisable: 0x2eebe9ae
+          scePervasiveGetVidRegisters: 0x47708c03
+          scePervasiveCameraBusClockSelect: 0x589d0291
+          scePervasiveGpuClockSelect: 0x6af0196f
+          scePervasiveGetSocRevision: 0x714eefb7
+          scePervasiveVeneziaClockSelect: 0x725b4f59
+          scePervasiveShutdownSubsystem: 0x788b6c61
+          scePervasiveGpuXbarClockSelect: 0x7d02215d
+          scePervasiveGetMiscRegisters: 0x81a155f1
+          scePervasiveSysClockSelect: 0x98d8914a
+          scePervasiveDmac5ClockSelect: 0xa6832b33
+          scePervasiveBusClockSelect: 0xc0f7cc39
+          scePervasiveGpuClockDisable: 0xca0acfc5
+          scePervasiveArmClockSelect: 0xe9d95643
+      SceGpioForDriver:
+        nid: 0xf0ef5743
+        functions:
+          sceGpioSetPortMode: 0x372022a4
+          sceGpioPortSet: 0xd454a584
+          sceGpioPortClear: 0xf6310435
+      SceGrabForDriver:
+        nid: 0x81c54bed
+        functions:
+          sceGrabSetGpuClockGate: 0xb22ee8bc
+      SceSysconForDriver:
+        nid: 0x60a35f64
+        functions:
+          sceSysconCtrlLED: 0x04ec7579
+          sceSysconNvsWriteData: 0x10c9657a
+          sceSysconSetRailVoltage: 0x7f198fa2
+          sceSysconSetPowerMode: 0x8a95d35c
+          sceSysconNvsReadData: 0xacafa2b8
+          sceSysconGetHardwareInfo: 0xcbd6d8bc
+      SceSdifForDriver:
+        nid: 0x96d306fa
+        functions:
+          sceMmcWriteSectorInternal: 0x175543d2
+          sceSdifGetCardStatus: 0x53518827
+          sceSdifGetSdContextPartValidateMmc: 0x6a71987f
+          sceSdifGetHostInfo: 0x76d2b87b
+          sceSdifSendCmd: 0xb83f7518
+      SceSblSmSchedProxyForKernel:
+        nid: 0x15f25c84
+        functions:
+          sceSblSmSchedProxySuspendForUpdate: 0x7894b6f0
