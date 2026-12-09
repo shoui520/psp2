@@ -125,8 +125,13 @@ public:
 	virtual paf::common::SharedPtr<dbutil::ColumnValueList> OpenRecordByIndex(
 		SceInt32 index, const paf::string &columns, void *heap) = 0;
 	virtual bool IsChanged() = 0;
+#ifdef FILELIST_RESULT_ITERATOR_BASE_DRAG
+	virtual bool IsDraggable() { return false; }
+	virtual void MoveItem(SceInt32 from, SceInt32 to) { (void)from; (void)to; }
+#else
 	virtual bool IsDraggable() = 0;
 	virtual void MoveItem(SceInt32 from, SceInt32 to) = 0;
+#endif
 	virtual void Refresh(DBSyncController *controller) = 0;
 	virtual void Lock() {}
 	virtual void Unlock() {}
@@ -155,8 +160,10 @@ public:
 	virtual paf::common::SharedPtr<dbutil::ColumnValueList> OpenRecordByIndex(
 		SceInt32 index, const paf::string &columns, void *heap);
 	virtual bool IsChanged();
+#ifndef FILELIST_RESULT_ITERATOR_BASE_DRAG
 	virtual bool IsDraggable();
 	virtual void MoveItem(SceInt32 from, SceInt32 to);
+#endif
 	virtual void Refresh(DBSyncController *controller);
 
 	paf::intrusive_ptr<DBConnectionHolder> m_connHolder;
@@ -462,7 +469,19 @@ public:
 	DBMultistageIteratorFactory32(paf::intrusive_ptr<DBConnectionHolder> connHolder,
 				      const paf::common::SharedPtr<DBQueryStageProvider> &provider,
 				      void *heap,
-				      SceUInt32 reserveSize);
+				      SceUInt32 reserveSize)
+#ifdef FILELIST_INLINE_MULTISTAGE32_CTOR
+		: m_connHolder(connHolder),
+		  m_provider(provider),
+		  m_dbPath(),
+		  m_openFlags(0),
+		  m_heap(heap),
+		  m_reserveSize(reserveSize)
+	{
+	}
+#else
+		;
+#endif
 	DBMultistageIteratorFactory32(const paf::string &dbPath,
 				      SceInt32 openFlags,
 				      const paf::common::SharedPtr<DBQueryStageProvider> &provider,
@@ -491,18 +510,35 @@ struct DBSubQueryParam {
 
 class DBSubQueryProvider {
 public:
-	DBSubQueryProvider() : m_next() {}
-	explicit DBSubQueryProvider(const paf::common::SharedPtr<DBSubQueryProvider> &next)
+	DBSubQueryProvider() {}
+	virtual ~DBSubQueryProvider() {}
+
+	virtual paf::string NextSql(const paf::intrusive_ptr<DBRecordAccessor> &accessor)
+	{
+		(void)accessor;
+		return paf::string();
+	}
+
+	virtual void BuildSubQuery(DBSubQueryParam &param)
+	{
+		param.sql = NextSql(param.accessor);
+	}
+};
+
+class DBChainedSubQueryProvider : public DBSubQueryProvider {
+public:
+	DBChainedSubQueryProvider() : m_next() {}
+	explicit DBChainedSubQueryProvider(const paf::common::SharedPtr<DBSubQueryProvider> &next)
 		: m_next(next)
 	{
 	}
-	virtual ~DBSubQueryProvider() {}
+	virtual ~DBChainedSubQueryProvider() {}
 
 	virtual paf::string NextSql(const paf::intrusive_ptr<DBRecordAccessor> &accessor)
 	{
 		if (m_next.get() != NULL)
 			return m_next->NextSql(accessor);
-		return paf::string();
+		return DBSubQueryProvider::NextSql(accessor);
 	}
 
 	virtual void BuildSubQuery(DBSubQueryParam &param)
@@ -510,7 +546,7 @@ public:
 		if (m_next.get() != NULL)
 			m_next->BuildSubQuery(param);
 		else
-			param.sql = NextSql(param.accessor);
+			DBSubQueryProvider::BuildSubQuery(param);
 	}
 
 	paf::common::SharedPtr<DBSubQueryProvider> m_next;

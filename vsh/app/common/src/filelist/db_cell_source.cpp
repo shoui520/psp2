@@ -360,7 +360,8 @@ void DBCellSource::OnQueryJobRemoved(uint32_t slotIndex,
 				     paf::common::SharedPtr<paf::job::JobItem> job,
 				     void *userdata)
 {
-	(void)job;
+	paf::common::SharedPtr<paf::job::JobItem> heldJob(job);
+	(void)heldJob;
 	DBCellSource *self = static_cast<DBCellSource *>(userdata);
 	if (slotIndex == 0)
 		self->OnCountChanged();

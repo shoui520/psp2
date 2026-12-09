@@ -5,11 +5,8 @@
 #include <stdint.h>
 #include <common/shared_ptr.h>
 #include <inputdevice/inputdevice.h>
+#include <inputdevice/motionsensor/motionsensor.h>
 #include "motion_listener.h"
-
-extern "C" {
-void ScePafMisc_DC13D542(const float thresholds[3]);
-}
 
 using namespace paf;
 using namespace paf::common;
@@ -22,22 +19,73 @@ MotionHandler::~MotionHandler()
 {
 }
 
-MotionInputListener::MotionInputListener()
-	: m_orientation(CAMERA_ORIENTATION_NORMAL), m_pendingOrientation(0), m_stableCount(0),
-	  m_lastAxis(0), m_disabled(0), m_sensorError(0)
+void MotionHandler::OnMotionSensorError(int error)
 {
-	m_type = 5;
+	(void)error;
 }
 
 void MotionInputListener::OnUpdate(const Data *data)
 {
-	if (data == NULL || m_disabled != 0)
+	if (data == NULL || data->m_motion_data == NULL)
 		return;
-	/* Dispatch orientation updates to enabled handlers */
-	for (list<Entry>::iterator it = m_handlers.begin(); it != m_handlers.end(); ++it) {
-		if (it->enabled && it->handler != NULL)
-			it->handler->OnOrientationChanged(m_orientation);
+	const motionsensor::Data *motion = data->m_motion_data;
+	int sensorErr = ((motion->data_info & 1) != 0) ? 1 : 0;
+
+	if (m_disabled == 0 && m_sensorError != sensorErr) {
+		m_sensorError = sensorErr;
+		for (list<Entry>::iterator it = m_handlers.begin(); it != m_handlers.end(); ++it) {
+			if (it->enabled)
+				it->handler->OnMotionSensorError(sensorErr);
+		}
+		motion = data->m_motion_data;
 	}
+
+	int orient = 0;
+	if (motion != NULL) {
+		float bx = motion->basic_orientation.extract_x();
+		float by = motion->basic_orientation.extract_y();
+		float bz = motion->basic_orientation.extract_z();
+		if (static_cast<int>(bx * bx + by * by + bz * bz) == 1) {
+			if (bx > 0.0f)
+				orient = 4;
+			else if (bx < 0.0f)
+				orient = 3;
+			else if (by > 0.0f)
+				orient = 1;
+			else if (by < 0.0f)
+				orient = 2;
+			else if (bz > 0.0f)
+				orient = 5;
+			else if (bz < 0.0f)
+				orient = 6;
+		}
+	}
+
+	if (m_pendingOrientation == orient) {
+		if (static_cast<uint32_t>(m_stableCount) < 24) {
+			++m_stableCount;
+		} else if (m_disabled == 0) {
+			if (m_fullOrientation != orient) {
+				m_fullOrientation = orient;
+				for (list<Entry>::iterator it = m_handlers.begin();
+				     it != m_handlers.end(); ++it) {
+					if (it->enabled && it->mode == 0)
+						it->handler->OnOrientationChanged(orient);
+				}
+			}
+			if (orient > 0 && orient <= 4 && m_orientation != orient) {
+				m_orientation = orient;
+				for (list<Entry>::iterator it = m_handlers.begin();
+				     it != m_handlers.end(); ++it) {
+					if (it->enabled && it->mode == 1)
+						it->handler->OnOrientationChanged(orient);
+				}
+			}
+		}
+	} else {
+		m_stableCount = 0;
+	}
+	m_pendingOrientation = orient;
 }
 
 void AddMotionHandler(MotionHandler *handler, int flags)
@@ -47,8 +95,8 @@ void AddMotionHandler(MotionHandler *handler, int flags)
 	MotionInputListener::Entry entry;
 
 	entry.handler = handler;
-	entry.reserved = flags;
 	entry.enabled = false;
+	entry.mode = flags;
 	s_motionListener->m_handlers.push_back(entry);
 }
 
@@ -91,22 +139,22 @@ void DisableMotionHandler(MotionHandler *handler)
 	}
 }
 
-int GetMotionOrientation(void)
+__attribute__((noinline)) int GetMotionOrientation(void)
 {
 	return (s_motionListener != NULL) ? s_motionListener->m_orientation
 					  : CAMERA_ORIENTATION_NORMAL;
 }
 
-int GetMotionSensorError(void)
+__attribute__((noinline)) int GetMotionSensorError(void)
 {
 	return (s_motionListener != NULL) ? s_motionListener->m_sensorError : 0;
 }
 
 void CreateMotionListener(void)
 {
-	float thresholds[3] = { 20.0f, 10.0f, 25.0f };
+	SceFVector3 thresholds = { 20.0f, 10.0f, 25.0f };
 
-	ScePafMisc_DC13D542(thresholds);
+	ScePafMisc_DC13D542(&thresholds);
 	s_motionListener = new MotionInputListener();
 	s_motionListenerRef = SharedPtr<InputListener>(s_motionListener);
 }

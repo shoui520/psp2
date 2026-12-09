@@ -50,6 +50,8 @@ psp2_module(vs0_sys_external_libcdlg_videoimport KIND user COMPILER snc SOURCES
 	../../../app/common/src/dbutil/collator_turkish.cpp
 	../companion_dialog/src/furl_stack.cpp
 	../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
+	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	../../../../sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
 	../../../../sys/internal/usermode/src/ces/libces/src/JIS/JisProfile_SJis1997_CP932.c
 	../../../../sys/internal/usermode/src/ces/libces/src/JIS/SJis_FromUCS.c
 	../../../../sys/internal/usermode/src/ces/libces/src/JIS/SJis_ToUCS.c
@@ -80,6 +82,24 @@ set_source_files_properties(
 	../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row16_84.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=400
 )
+set_source_files_properties(../companion_dialog/src/furl_stack.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=28"
+)
+set_source_files_properties(../../../app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp PROPERTIES
+	COMPILE_DEFINITIONS PAF_IDPARAM_INLINE_COPY_DTOR
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600"
+)
+set_source_files_properties(../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector"
+)
+set_source_files_properties(../../../../sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector"
+)
+set_source_files_properties(../../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES
+	COMPILE_OPTIONS "-Xssp=all"
+)
 target_include_directories(vs0_sys_external_libcdlg_videoimport PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf"
@@ -95,5 +115,12 @@ target_compile_definitions(vs0_sys_external_libcdlg_videoimport PRIVATE
 	PSP2_STRIP_UNUSED
 	CDLG_NO_DIALOG_PAGE_BUTTON
 	POPUP_LIST_VIEW_INLINE_DTOR
+	POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+	POPUP_LIST_VIEW_INLINE_ITEM_DTOR
+	POPUP_LIST_VIEW_THEME_POINTER
+	PHOTOIMPORT_NOINLINE_CHECKBOX_PARAM
+	VIDEOIMPORT_NOINLINE_CHECKBOX_PARAM_WIDGET
+	PAF_VECTOR_NOINLINE_ASSIGN_STRING
+	FILELIST_INLINE_BASIC_ITER_DTOR
 )
 target_link_options(vs0_sys_external_libcdlg_videoimport PRIVATE -Wl,--gc-sections)

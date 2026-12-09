@@ -37,7 +37,6 @@ const char *VideoListView::GetTypeName() const
 }
 
 /* 0x81009618 / 0x81009658 */
-__attribute__((noinline))
 VideoListView::VideoListView(Plugin *plugin)
 	: VideoListBase(plugin),
 	  m_queryParam()
@@ -45,7 +44,6 @@ VideoListView::VideoListView(Plugin *plugin)
 }
 
 /* 0x81009698 / 0x810096C4 / 0x810096F4 */
-__attribute__((noinline))
 VideoListView::~VideoListView()
 {
 }

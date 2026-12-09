@@ -57,13 +57,18 @@ struct CameraImportEncodeResult {
 class CameraImportView : public EventDispatcher, public EventListener, public DialogPage,
 			 public InputHandler, public MotionHandler {
 public:
-	CameraImportView(paf::Plugin *plugin);
+	CameraImportView(paf::Plugin *plugin, const paf::IDParam &pageId,
+			 const paf::Plugin::PageOpenParam &openParam);
 	virtual ~CameraImportView();
 
 	virtual int OnCreate();
 	virtual int OnDestroy();
 	virtual int Open();
 	virtual int Close();
+	virtual void ShowPage();
+	virtual void HidePage();
+	virtual void OnShowFadeEnd(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+	virtual void OnHideFadeEnd(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnEvent(EventDispatcher *sender, int32_t event, void *arg);
@@ -79,11 +84,9 @@ public:
 	virtual void OnCameraViewStatus(int status);
 
 	void SetDialogParam(const SceCameraImportDialogParam *param);
-	void ShowPage();
-	void HidePage();
 	void EnterConfirmMode();
 	void SetDialogBlocked();
-	const SceCameraImportDialogResult *GetCaptureResult() const { return &m_captureResult; }
+	const SceCameraImportDialogResult *GetCaptureResult() const;
 
 private:
 	CameraViewWidget *FindCameraViewWidget();
@@ -111,6 +114,10 @@ private:
 	static void CameraViewStatusCB(void *userData, int status, int arg);
 	static void JobSlotRemovedCB(uint32_t index, paf::common::SharedPtr<paf::job::JobItem> item,
 				     void *userData);
+	static void ShowFadeEndCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				  void *userData);
+	static void HideFadeEndCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+				  void *userData);
 	static void ConfirmFadeOutEndCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 					void *userData);
 	static void ViewfinderTapCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,

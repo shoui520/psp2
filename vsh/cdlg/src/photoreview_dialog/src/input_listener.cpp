@@ -75,6 +75,20 @@ void DisableInputHandler(InputHandler *handler)
 	}
 }
 
+#ifdef CDLG_INPUT_LISTENER_LOCK
+__attribute__((noinline)) void LockInputListener(void)
+{
+	if (s_listener != NULL)
+		++s_listener->m_disabled;
+}
+
+__attribute__((noinline)) void UnlockInputListener(void)
+{
+	if (s_listener != NULL)
+		--s_listener->m_disabled;
+}
+#endif
+
 void CreateInputListener(void)
 {
 	s_listener = new PadInputListener();

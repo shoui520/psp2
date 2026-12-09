@@ -21,27 +21,32 @@ class MotionHandler {
 public:
 	virtual ~MotionHandler();
 	virtual void OnOrientationChanged(int orientation) = 0;
-	virtual void OnMotionSensorError(int error) {}
+	virtual void OnMotionSensorError(int error);
 };
 
 class MotionInputListener : public paf::inputdevice::InputGestureListener {
 public:
 	struct Entry {
 		MotionHandler *handler;
-		int reserved;
 		bool enabled;
+		int mode;
 	};
 
-	MotionInputListener();
+	inline __attribute__((always_inline)) MotionInputListener()
+		: m_orientation(CAMERA_ORIENTATION_NORMAL), m_fullOrientation(0), m_disabled(0),
+		  m_pendingOrientation(0), m_stableCount(0), m_sensorError(0)
+	{
+		m_type = 5;
+	}
 	virtual ~MotionInputListener() {}
 	virtual void OnUpdate(const paf::inputdevice::Data *data);
 
 	paf::list<Entry> m_handlers;
 	int m_orientation;
+	int m_fullOrientation;
+	int m_disabled;
 	int m_pendingOrientation;
 	int m_stableCount;
-	int m_lastAxis;
-	int m_disabled;
 	int m_sensorError;
 };
 

@@ -9,6 +9,33 @@
 #include "popup_list_view.h"
 #include "photo_title_bar.h"
 
+namespace paf {
+template<> __attribute__((noinline))
+list<PhotoTitleItem, allocator<PhotoTitleItem> >::~list()
+{
+	PAF_LIST_DESTROY_ALL
+}
+
+template<> __attribute__((noinline)) void
+list<PhotoTitleItem, allocator<PhotoTitleItem> >::clear()
+{
+	if (head != NULL) {
+		_Node *node = head->next;
+		if (node != head) {
+			do {
+				_Node *next = node->next;
+				destroy(&node->value);
+				PAF_NODE_FREE(node);
+				node = next;
+			} while (node != head);
+		}
+		head->prev = head;
+		head->next = head;
+		count = 0;
+	}
+}
+}
+
 using namespace paf;
 
 static const uint32_t kTitleBgPlaneHash = 0x88C69069u;

@@ -68,7 +68,7 @@ using namespace paf::ui;
 #define WIDGET_ID_CONFIRM_BAR		0xBB89B6B6U
 #define WIDGET_ID_CONFIRM_TEMPLATE	0x39AE4D2DU
 #define WIDGET_ID_CONFIRM_OK_BTN	0xF78AE0C1U
-#define WIDGET_ID_CONFIRM_RETAKE_BTN	0x757D2C50U
+#define WIDGET_ID_CONFIRM_RETAKE_BTN	0x757D2C51U
 
 /* Shutter button icon texture ID hashes */
 #define TEXTURE_ID_SHUTTER_NORMAL	0x92C07038U
@@ -102,7 +102,7 @@ static const IDParam s_shutterPressedTexId("", TEXTURE_ID_SHUTTER_PRESSED);
 static char s_systemSwVersion[32];
 static bool s_systemSwVersionLoaded = false;
 
-static const char *GetSystemSoftwareVersionString(void)
+static __attribute__((noinline)) const char *GetSystemSoftwareVersionString(void)
 {
 	if (!s_systemSwVersionLoaded) {
 		struct SwVersionParam {
@@ -156,13 +156,14 @@ public:
 
 	virtual void Finish(int result)
 	{
-		(void)result;
+		SlotJobItem::Finish(result);
 	}
 };
 
 /* CameraImportView */
-CameraImportView::CameraImportView(Plugin *plugin)
-	: DialogPage(plugin, IDParam("", WIDGET_ID_CAMERA_PAGE), Plugin::PageOpenParam()),
+CameraImportView::CameraImportView(Plugin *plugin, const IDParam &pageId,
+				   const Plugin::PageOpenParam &openParam)
+	: DialogPage(plugin, pageId, openParam),
 	  m_uiFlags(0), m_powerTickFrame(0), m_powerTickInterval(29), m_keepAliveFrame(0),
 	  m_keepAliveInterval(299), m_currentResolution(0), m_currentDevice(0),
 	  m_allowedResolutionCount(0), m_allowedDeviceCount(0), m_waitDialog(), m_jobSlots(),
@@ -246,10 +247,9 @@ __attribute__((noinline)) CameraViewWidget *CameraImportView::FindCameraViewWidg
 {
 	if (!IsOpen())
 		return NULL;
-	Widget *w = FindChild(IDParam("CameraViewWidget"), 0);
-
-	if (w != NULL && w->IsInherit(CameraViewWidget::WidgetType()))
-		return (CameraViewWidget *)w;
+	if (FindChild(IDParam("CameraViewWidget"), 0) != NULL &&
+	    FindChild(IDParam("CameraViewWidget"), 0)->IsInherit(CameraViewWidget::WidgetType()))
+		return (CameraViewWidget *)FindChild(IDParam("CameraViewWidget"), 0);
 	return NULL;
 }
 
@@ -326,7 +326,13 @@ void CameraImportView::ShowPage()
 
 	if (root != NULL) {
 		ShowWidgetWithTimer(root, NULL);
-		ScePafCommon_6CF3A3C8(0.0f, root, transition::Type_SlideFromBottom1, true, false);
+		float dur = ScePafCommon_6CF3A3C8(0.0f, GetRoot(),
+						  transition::Type_SlideFromBottom1, true, false);
+		if (dur > 0.0f) {
+			if (root->SetTimerListener(0x1000000, dur,
+						   new EventCBListener(ShowFadeEndCB, this)) == 0)
+				return;
+		}
 	}
 	m_uiFlags &= ~VIEW_FLAG_PAGE_HIDDEN;
 	UpdateUiVisibility();
@@ -339,8 +345,45 @@ void CameraImportView::HidePage()
 	UpdateUiVisibility();
 	Scene *root = GetRoot();
 
-	if (root != NULL)
-		ScePafCommon_B48C9BDC(0.0f, root, transition::Type_SlideFromBottom1, false, false);
+	if (root != NULL) {
+		float dur = ScePafCommon_B48C9BDC(0.0f, GetRoot(),
+						  transition::Type_SlideFromBottom1, false, false);
+		if (dur > 0.0f) {
+			if (root->SetTimerListener(0x1000000, dur,
+						   new EventCBListener(HideFadeEndCB, this)) == 0)
+				return;
+		}
+	}
+	Notify(CAMERAIMPORT_EVENT_CLOSED, NULL);
+}
+
+void CameraImportView::ShowFadeEndCB(int32_t type, Handler *self, Event *e, void *userData)
+{
+	if (userData != NULL)
+		((CameraImportView *)userData)->OnShowFadeEnd(type, self, e);
+}
+
+void CameraImportView::OnShowFadeEnd(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	m_uiFlags &= ~VIEW_FLAG_PAGE_HIDDEN;
+	UpdateUiVisibility();
+	Notify(CAMERAIMPORT_EVENT_SHOWN, NULL);
+}
+
+void CameraImportView::HideFadeEndCB(int32_t type, Handler *self, Event *e, void *userData)
+{
+	if (userData != NULL)
+		((CameraImportView *)userData)->OnHideFadeEnd(type, self, e);
+}
+
+void CameraImportView::OnHideFadeEnd(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
 	Notify(CAMERAIMPORT_EVENT_CLOSED, NULL);
 }
 
@@ -586,7 +629,7 @@ int CameraImportView::UpdateOverlayGeometry()
 	return 0;
 }
 
-void CameraImportView::ApplyCameraResolution(int resolutionPreset)
+__attribute__((noinline)) void CameraImportView::ApplyCameraResolution(int resolutionPreset)
 {
 	if (resolutionPreset < CAMERA_CORE_RES_640X480 ||
 	    resolutionPreset > CAMERA_CORE_RES_480X480)
@@ -710,10 +753,7 @@ void CameraImportView::OnInit(int32_t type, Handler *self, Event *e)
 
 	if (controlsPlane != NULL) {
 		controlsPlane->SetParent(controlsPlane->m_parent, NULL, 6);
-		if (m_plugin != NULL)
-			m_plugin->TemplateOpen(controlsPlane,
-					       IDParam("", WIDGET_ID_CONTROLS_TEMPLATE),
-					       Plugin::TemplateOpenParam());
+		TemplateOpen(controlsPlane, IDParam("", WIDGET_ID_CONTROLS_TEMPLATE));
 		ListenDecide(IDParam("", WIDGET_ID_CANCEL_BTN));
 	}
 
@@ -778,18 +818,20 @@ void CameraImportView::OnInit(int32_t type, Handler *self, Event *e)
 	Notify(CAMERAIMPORT_EVENT_READY, NULL);
 }
 
-void CameraImportView::HideConfirmButtons()
+__attribute__((noinline)) void CameraImportView::HideConfirmButtons()
 {
-	static const uint32_t confirmBtns[2] = {
-		WIDGET_ID_CONFIRM_OK_BTN,
-		WIDGET_ID_CONFIRM_RETAKE_BTN
+	IDParam confirmBtns[2] = {
+		IDParam("", WIDGET_ID_CONFIRM_OK_BTN),
+		IDParam("", WIDGET_ID_CONFIRM_RETAKE_BTN)
 	};
 
 	for (int i = 0; i < 2; ++i) {
-		Widget *w = FindChild(IDParam("", confirmBtns[i]), 0);
-
-		if (w != NULL && w->IsInherit(ButtonBase::TypeName()))
-			((ButtonBase *)w)->Disable(false);
+		if (FindChild(confirmBtns[i], 0) != NULL &&
+		    FindChild(confirmBtns[i], 0)->IsInherit(ButtonBase::TypeName())) {
+			ButtonBase *btn = (ButtonBase *)FindChild(confirmBtns[i], 0);
+			if (btn != NULL)
+				btn->Disable(false);
+		}
 	}
 }
 
@@ -1170,12 +1212,10 @@ void CameraImportView::OnShutterButtonStateChanged(int32_t type, Handler *self, 
 	default:
 		break;
 	}
-	if (m_plugin != NULL) {
-		intrusive_ptr<Surface> tex = m_plugin->GetTexture(texId);
+	intrusive_ptr<Surface> tex = GetTexture(texId);
 
-		if (tex.get() != NULL)
-			shutterBtn->SetTexture(tex, 0, 0);
-	}
+	if (tex.get() != NULL)
+		shutterBtn->SetTexture(tex, 0, 0);
 }
 
 void CameraImportView::CameraViewStatusCB(void *userData, int status, int arg)
@@ -1281,10 +1321,8 @@ void CameraImportView::OpenConfirmOverlay()
 
 	if (flashPlane != NULL) {
 		if (flashPlane->FindChild(IDParam("", WIDGET_ID_CONFIRM_BAR), 2) == NULL) {
-			if (m_plugin != NULL &&
-			    m_plugin->TemplateOpen(flashPlane,
-						   IDParam("", WIDGET_ID_CONFIRM_TEMPLATE),
-						   Plugin::TemplateOpenParam()) == 0) {
+			if (TemplateOpen(flashPlane,
+					 IDParam("", WIDGET_ID_CONFIRM_TEMPLATE)) == 0) {
 				ListenDecide(IDParam("", WIDGET_ID_CONFIRM_OK_BTN));
 				ListenDecide(IDParam("", WIDGET_ID_CONFIRM_RETAKE_BTN));
 				Widget *confirmBar =
@@ -1351,6 +1389,11 @@ void CameraImportView::OnMotionSensorError(int error)
 {
 	if (m_rotationEnabled && error == 1)
 		Notify(CAMERAIMPORT_EVENT_MOTION_ERROR, NULL);
+}
+
+__attribute__((noinline)) const SceCameraImportDialogResult *CameraImportView::GetCaptureResult() const
+{
+	return &m_captureResult;
 }
 
 void CameraImportView::OnEvent(EventDispatcher *sender, int32_t event, void *arg)

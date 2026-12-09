@@ -265,6 +265,7 @@ public:
 /* Deduplicating listener list (0x81008FC4..0x810090A4) */
 class CameraDeviceListenerList {
 public:
+	CameraDeviceListenerList();
 	~CameraDeviceListenerList();
 	void Add(CameraCoreListener *listener);
 	void Remove(CameraCoreListener *listener);
@@ -282,7 +283,7 @@ public:
 	virtual ~CameraDeviceThread();
 	virtual void EntryFunction();
 
-	int GetDeviceId() const { return m_deviceId; }
+	int GetDeviceId() const;
 	int Initialize(int deviceId, CameraCoreListener *errorListener);
 	int Terminate();
 	int GetConfig(int *outRes, int *outFps, int *outFmt);
@@ -320,13 +321,14 @@ private:
 class DeviceController : public CameraCoreListener {
 public:
 	DeviceController(CameraCoreListener *callback);
-	virtual ~DeviceController();
+	virtual ~DeviceController()
+	{
+		SetDevice(CAMERA_CORE_DEVICE_NONE);
+		UpdateFrame(paf::intrusive_ptr<paf::graph::Surface>(), CameraFrameInfo());
+	}
 	virtual void OnCameraEvent(int event, int arg, int result);
 
-	inline int GetDeviceId() const
-	{
-		return m_device != NULL ? m_device->GetDeviceId() : CAMERA_CORE_DEVICE_NONE;
-	}
+	int GetDeviceId() const;
 	int SetDevice(int deviceId);
 	int GetCurrentFrame(paf::intrusive_ptr<paf::graph::Surface> *outSurface,
 			    CameraFrameInfo *outInfo);

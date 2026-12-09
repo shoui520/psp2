@@ -9,6 +9,7 @@
 #include <kernel.h>
 #include <libkernel/libkernel.h>
 #include <sysmodule/sysmodule.h>
+#include "../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.h"
 #include <common_dialog.h>
 #include <photoimport_dialog.h>
 #include <std/new>
@@ -129,24 +130,6 @@ static void photoImportPluginExit(Plugin *plugin);
 static void OnUpdate(void *userData);
 
 /* Libsysmodule internal load/unload convenience wrappers (0x810250A4, 0x810250B8). */
-static __attribute__((noinline)) SceInt32 LoadInternalModuleWithArg(
-	SceUInt32 id, SceSize args, void *argp, SceUInt32 flags, int *status)
-{
-	SysmoduleUserOpt opt;
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleLoadModuleInternalWithArg(id, args, argp, &opt);
-}
-
-static __attribute__((noinline)) SceInt32 UnloadInternalModuleWithArg(
-	SceUInt32 id, SceSize args, void *argp, SceUInt32 flags, int *status)
-{
-	SysmoduleUserOpt opt;
-	opt.flags = flags;
-	opt.status = status;
-	return sceSysmoduleUnloadModuleInternalWithArg(id, args, argp, &opt);
-}
-
 /* Scoped work-memory lock matching Sony's CommonDialogApiScope protocol. */
 class PhotoImportApiScope {
 public:
@@ -262,7 +245,7 @@ SceInt32 LoadRequiredInternalModules(bool standalone)
 		SceUInt32 modId = kRequiredInternalModules[i];
 		if (mode == 5) {
 			int status = 0;
-			LoadInternalModuleWithArg(modId, 0, NULL, 16, &status);
+			sceSysmoduleLoadModuleInternalWithArgUser(modId, 0, NULL, 16, &status);
 		} else if (!standalone) {
 			SceInt32 loaded = sceSysmoduleIsLoadedInternal(modId);
 			if (loaded < 0) {
@@ -281,7 +264,7 @@ void UnloadRequiredInternalModules()
 	for (SceInt32 i = 2; i >= 0; --i) {
 		if (mode == 5) {
 			int status = 0;
-			UnloadInternalModuleWithArg(kRequiredInternalModules[i], 0, NULL, 0, &status);
+			sceSysmoduleUnloadModuleInternalWithArgUser(kRequiredInternalModules[i], 0, NULL, 0, &status);
 		}
 	}
 }
@@ -795,17 +778,19 @@ void PhotoImportMainPage::ShowBackHideCancel()
 
 ui::FileList *PhotoImportMainPage::GetCurrentFileList()
 {
-	SceSize count = m_furlStack.GetCount();
-	if (count == 0)
+	if (m_furlStack.GetCount() == 0 ||
+	    m_furlStack.GetWidget((SceUInt32)(m_furlStack.GetCount() - 1)) == NULL ||
+	    !m_furlStack.GetWidget((SceUInt32)(m_furlStack.GetCount() - 1))
+		     ->IsInherit(ui::Plane::TypeName()))
 		return NULL;
-	ui::Widget *topWidget = m_furlStack.GetWidget((SceUInt32)(count - 1));
-	if (topWidget == NULL || !topWidget->IsInherit(ui::Plane::TypeName()))
+	ui::Widget *topWidget = m_furlStack.GetWidget((SceUInt32)(m_furlStack.GetCount() - 1));
+	if (topWidget == NULL)
 		return NULL;
 
-	ui::Widget *found = topWidget->FindChild(IDParam("PHOTOFILELIST"), 0);
-	if (found == NULL || !found->IsInherit(ui::FileList::TypeName()))
+	if (topWidget->FindChild(IDParam("PHOTOFILELIST"), 0) == NULL ||
+	    !topWidget->FindChild(IDParam("PHOTOFILELIST"), 0)->IsInherit(ui::FileList::TypeName()))
 		return NULL;
-	return static_cast<ui::FileList *>(found);
+	return static_cast<ui::FileList *>(topWidget->FindChild(IDParam("PHOTOFILELIST"), 0));
 }
 
 void PhotoImportMainPage::OnSelectBarEvent(int32_t event, const IDParam *buttonId)

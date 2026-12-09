@@ -16,7 +16,6 @@ using namespace filelist;
 using namespace photoimport;
 
 static const char kPhotoGridViewTypeName[] = "photo_grid_view";
-static const char kPhotoPlaylistGridViewTypeName[] = "photo_playlist_grid_view";
 static const int32_t kEventButtonDecide = 0x10000008;
 static const int32_t kEventButtonLongPress = 0x10000007;
 
@@ -42,7 +41,6 @@ const char *PhotoGridView::GetTypeName() const
 }
 
 /* 0x81005F18 / 0x81005F4A */
-__attribute__((noinline))
 PhotoGridView::PhotoGridView(Plugin *plugin)
 	: PhotoListBase(plugin),
 	  m_queryParam(0, 0),
@@ -75,10 +73,13 @@ void PhotoGridView::FocusCell(SceInt32 segmentIndex, SceInt32 cellIndex)
 	if (item == NULL)
 		return;
 
-	IDParam btnId(string("filelist_widget_photo_item_button"));
-	ui::Widget *btn = item->FindChild(btnId, 0);
-	if (btn != NULL && btn->IsInherit(ui::Button::TypeName()))
-		ScePafWidget_EC6175D6(btn, true);
+	if (item->FindChild(IDParam("filelist_widget_photo_item_button"), 0) != NULL &&
+	    item->FindChild(IDParam("filelist_widget_photo_item_button"), 0)
+		    ->IsInherit(ui::Button::TypeName())) {
+		ui::Widget *btn = item->FindChild(IDParam("filelist_widget_photo_item_button"), 0);
+		if (btn != NULL)
+			ScePafWidget_EC6175D6(btn, true);
+	}
 }
 
 /* 0x81006376 */
@@ -197,13 +198,17 @@ void PhotoGridView::CellSourceUpdatedCB(DBCellSource *source, void *userdata)
 /* 0x8100692C */
 void PhotoGridView::OnVisualizerUpdated(DBVisualizer *visualizer)
 {
-	IDParam btnId(string("filelist_widget_photo_item_button"));
-	visualizer->AddChildEventCallback(btnId, kEventButtonDecide, ItemDecideCB, this);
+	visualizer->AddChildEventCallback(
+		IDParam("filelist_widget_photo_item_button"), kEventButtonDecide, ItemDecideCB, this);
 
 	ui::ListItem *listItem = visualizer->GetListItem();
-	if (listItem != NULL) {
-		ui::Widget *btn = listItem->FindChild(btnId, 0);
-		if (btn != NULL && btn->IsInherit(ui::Button::TypeName())) {
+	if (listItem != NULL &&
+	    listItem->FindChild(IDParam("filelist_widget_photo_item_button"), 0) != NULL &&
+	    listItem->FindChild(IDParam("filelist_widget_photo_item_button"), 0)
+		    ->IsInherit(ui::Button::TypeName())) {
+		ui::Widget *btn =
+			listItem->FindChild(IDParam("filelist_widget_photo_item_button"), 0);
+		if (btn != NULL) {
 			ui::ButtonBase *btnBase = static_cast<ui::ButtonBase *>(btn);
 			btnBase->m_enable_long_press = true;
 			btnBase->m_long_press_flag = true;
@@ -212,7 +217,8 @@ void PhotoGridView::OnVisualizerUpdated(DBVisualizer *visualizer)
 		}
 	}
 
-	visualizer->AddChildEventCallback(btnId, kEventButtonLongPress, ItemLongPressCB, this);
+	visualizer->AddChildEventCallback(
+		IDParam("filelist_widget_photo_item_button"), kEventButtonLongPress, ItemLongPressCB, this);
 
 	intrusive_ptr<BasicSelectionManager> sel = m_selection;
 	if (sel.get() != NULL && sel->IsSelecting()) {
@@ -331,55 +337,4 @@ void PhotoGridView::SetSortOrder(SceInt32 sortOrder)
 	m_queryParam.m_sortOrder = sortOrder;
 	if (m_cellSource != NULL)
 		m_cellSource->SetPhotoQuery(connHolder, m_queryParam);
-}
-
-/* ===== PhotoPlaylistGridView ===== */
-
-const char *PhotoPlaylistGridView::TypeName()
-{
-	return kPhotoPlaylistGridViewTypeName;
-}
-
-/* 0x81007E3C */
-bool PhotoPlaylistGridView::IsInherit(const char *type) const
-{
-	if (type == kPhotoPlaylistGridViewTypeName)
-		return true;
-	return PhotoGridView::IsInherit(type);
-}
-
-/* 0x81007E54 */
-const char *PhotoPlaylistGridView::GetTypeName() const
-{
-	return kPhotoPlaylistGridViewTypeName;
-}
-
-/* 0x81007E60 */
-PhotoPlaylistGridView::PhotoPlaylistGridView(Plugin *plugin)
-	: PhotoGridView(plugin),
-	  m_listId(-1)
-{
-}
-
-/* 0x81007E88 / 0x81007EA4 */
-PhotoPlaylistGridView::~PhotoPlaylistGridView()
-{
-}
-
-/* 0x81007EC4 */
-void PhotoPlaylistGridView::SetListId(SceInt64 listId)
-{
-	m_listId = listId;
-	string listIdStr;
-	if (listId == -1) {
-		listIdStr = "";
-	} else {
-		char buf[64];
-		sce_paf_snprintf(buf, sizeof(buf), "%lld", listId);
-		listIdStr = buf;
-	}
-
-	PhotoCellSourceParam param(PHOTO_QUERY_ALBUM_ITEMS, PHOTO_SORT_TITLE_ASC);
-	m_queryParam = param;
-	m_queryParam.m_listId = listIdStr;
 }

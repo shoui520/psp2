@@ -105,11 +105,11 @@ void ApplyFallbackButtonTexture(paf::ui::Widget *button,
 }
 
 /* Sub-query provider for album item rows (fetches content_type and duration from tbl_VPContent). */
-class PhotoItemSubQueryProvider : public filelist::DBSubQueryProvider {
+class PhotoItemSubQueryProvider : public filelist::DBChainedSubQueryProvider {
 public:
 	explicit PhotoItemSubQueryProvider(
 		const paf::common::SharedPtr<filelist::DBSubQueryProvider> &next)
-		: filelist::DBSubQueryProvider(next),
+		: filelist::DBChainedSubQueryProvider(next),
 		  m_stage(0)
 	{
 	}
@@ -134,11 +134,11 @@ public:
 };
 
 /* Sub-query provider for album/playlist rows (resolves cover thumbnail & content status). */
-class PhotoPlaylistSubQueryProvider : public filelist::DBSubQueryProvider {
+class PhotoPlaylistSubQueryProvider : public filelist::DBChainedSubQueryProvider {
 public:
 	explicit PhotoPlaylistSubQueryProvider(
 		const paf::common::SharedPtr<filelist::DBSubQueryProvider> &next)
-		: filelist::DBSubQueryProvider(next),
+		: filelist::DBChainedSubQueryProvider(next),
 		  m_stage(0)
 	{
 	}
@@ -699,14 +699,20 @@ void PhotoItemVisualizer::ShowPanoramaOverlay(paf::ui::Widget *button)
 	if (button == NULL)
 		return;
 
-	paf::ui::Widget *pano = button->FindChild(
-		paf::IDParam("filelist_widget_photo_item_panorama_icon"), 2);
-	if (pano == NULL || !pano->IsInherit(paf::ui::Plane::TypeName()))
+	if (button->FindChild(paf::IDParam("filelist_widget_photo_item_panorama_icon"), 2) == NULL ||
+	    !button->FindChild(paf::IDParam("filelist_widget_photo_item_panorama_icon"), 2)
+		     ->IsInherit(paf::ui::Plane::TypeName()))
 		return;
 
-	paf::graph::PlaneObj *panoPlane = GetPlaneDrawObj(pano, 0);
-	if (panoPlane != NULL)
-		panoPlane->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+	paf::ui::Widget *pano =
+		button->FindChild(paf::IDParam("filelist_widget_photo_item_panorama_icon"), 2);
+	if (pano != NULL && pano->GetDrawObj(0) != NULL &&
+	    pano->GetDrawObj(0)->IsInherit(paf::graph::PlaneObj::DrawObjType())) {
+		paf::graph::PlaneObj *panoPlane =
+			static_cast<paf::graph::PlaneObj *>(pano->GetDrawObj(0));
+		if (panoPlane != NULL)
+			panoPlane->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+	}
 }
 
 void PhotoItemVisualizer::OnAccessorJobRemoved(

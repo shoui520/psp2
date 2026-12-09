@@ -71,6 +71,8 @@ const math::v4 VideoContentView::s_defaultRowSize(80.0f, 80.0f, 80.0f, 80.0f);
 
 /* ===== VideoContentInfoVisualizer ===== */
 
+__attribute__((noinline))
+__attribute__((noinline))
 const char *VideoContentInfoVisualizer::TypeName()
 {
 	return kVideoContentInfoVisualizerTypeName;

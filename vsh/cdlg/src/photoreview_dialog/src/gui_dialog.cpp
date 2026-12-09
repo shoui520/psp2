@@ -56,6 +56,9 @@ GuiDialog::GuiDialog(const CommonGuiDialogLayout *layout)
 {
 }
 
+#ifdef GUI_DIALOG_NOINLINE_DTOR
+__attribute__((noinline))
+#endif
 GuiDialog::~GuiDialog()
 {
 }

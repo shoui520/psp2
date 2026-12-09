@@ -58,6 +58,10 @@ void AddInputHandler(InputHandler *handler);
 void RemoveInputHandler(InputHandler *handler);
 void EnableInputHandler(InputHandler *handler);
 void DisableInputHandler(InputHandler *handler);
+#ifdef CDLG_INPUT_LISTENER_LOCK
+void LockInputListener(void);
+void UnlockInputListener(void);
+#endif
 void CreateInputListener(void);
 void DestroyInputListener(void);
 void StartInputListener(void);

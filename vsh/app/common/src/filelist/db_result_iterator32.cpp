@@ -273,6 +273,9 @@ DBResultIterator32::~DBResultIterator32()
 	}
 }
 
+#ifdef FILELIST_NOINLINE_MOVE_ROWID
+__attribute__((noinline))
+#endif
 void DBResultIterator32::MoveRowid(SceUInt32 from, SceUInt32 to)
 {
 	SceUInt32 val = m_rowids[from];
@@ -464,6 +467,7 @@ const char *DBMultistageIteratorFactory32::TypeName()
 	return "db_multistage_iterator_factory32";
 }
 
+#ifndef FILELIST_INLINE_MULTISTAGE32_CTOR
 DBMultistageIteratorFactory32::DBMultistageIteratorFactory32(
 	paf::intrusive_ptr<DBConnectionHolder> connHolder,
 	const paf::common::SharedPtr<DBQueryStageProvider> &provider,
@@ -477,6 +481,7 @@ DBMultistageIteratorFactory32::DBMultistageIteratorFactory32(
 	  m_reserveSize(reserveSize)
 {
 }
+#endif
 
 DBMultistageIteratorFactory32::DBMultistageIteratorFactory32(
 	const paf::string &dbPath,

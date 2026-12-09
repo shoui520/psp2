@@ -10,6 +10,8 @@
 
 #include <stdint.h>
 #include <plugin.h>
+#include <std/memory>
+#include <graphics/surface/surface.h>
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
 #include <widget/core/widget.h>
@@ -56,15 +58,15 @@ public:
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnPress(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnPressOut(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
-	virtual void OnUnused64();
+	virtual void OnCancel();
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 #ifndef CDLG_NO_DIALOG_PAGE_BUTTON
 	virtual void OnButton(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 #endif
-	virtual void OnUnused76();
-	virtual void OnUnused80();
-	virtual void OnUnused84();
-	virtual void OnUnused88();
+	virtual void OnContextMenu();
+	virtual void OnSystemEvent();
+	virtual void OnKeyEvent();
+	virtual void OnTouchEvent();
 	/* a fade of FadeIn or FadeOut has ended */
 	virtual void OnFadeEnd(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
 			       void *userdata, void *argC);
@@ -72,6 +74,10 @@ public:
 	virtual void OnHidden();
 
 	paf::ui::Scene *GetRoot();
+#ifdef CDLG_DIALOG_PAGE_CAMERAIMPORT
+	int TemplateOpen(paf::ui::Widget *parent, const paf::IDParam &id);
+	paf::intrusive_ptr<paf::graph::Surface> GetTexture(const paf::IDParam &id);
+#endif
 	paf::ui::Widget *FindChild(const paf::IDParam &id, int32_t opt);
 	const wchar_t *GetString(const paf::IDParam &id);
 	void ShowChild(const paf::IDParam &id, float timeMs);
@@ -95,7 +101,9 @@ public:
 	paf::Plugin *m_plugin;
 	paf::IDParam m_id;
 	paf::Plugin::PageOpenParam m_openParam;
+#ifndef CDLG_DIALOG_PAGE_CAMERAIMPORT
 	paf::Plugin::PageCloseParam m_closeParam;
+#endif
 };
 
 #endif

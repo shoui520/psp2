@@ -9,6 +9,8 @@
 
 namespace videoimport {
 
+static paf::string s_extraQueryFilter;
+
 static inline __attribute__((always_inline)) paf::string FormatInt64(SceInt64 value)
 {
 	char buf[64];

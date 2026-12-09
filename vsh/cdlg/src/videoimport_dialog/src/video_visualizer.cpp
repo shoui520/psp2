@@ -16,7 +16,7 @@
 #include <widget/w_plane.h>
 #include <widget/w_text.h>
 
-extern "C" SceInt32 _vshRtcGetCurrentSecureTick(paf::rtc::Tick *tick);
+extern "C" SceInt32 vshRtcGetCurrentSecureTick(paf::rtc::Tick *tick);
 
 namespace videoimport {
 
@@ -336,11 +336,11 @@ public:
 };
 
 /* Sub-query provider for VIDEO_QUERY_LIST_ITEM_IDS rows (resolves item_id -> tbl_vpcontent). */
-class VideoItemSubQueryProvider : public filelist::DBSubQueryProvider {
+class VideoItemSubQueryProvider : public filelist::DBChainedSubQueryProvider {
 public:
 	explicit VideoItemSubQueryProvider(
 		const paf::common::SharedPtr<filelist::DBSubQueryProvider> &next)
-		: filelist::DBSubQueryProvider(next),
+		: filelist::DBChainedSubQueryProvider(next),
 		  m_stage(0)
 	{
 	}
@@ -371,11 +371,13 @@ public:
 };
 
 /* Sub-query provider for VIDEO_QUERY_FOLDERS_BY_TYPE rows (resolves cover thumbnail). */
-class VideoListSubQueryProvider : public filelist::DBSubQueryProvider {
+class VideoListSubQueryProvider : public filelist::DBChainedSubQueryProvider {
 public:
+	__attribute__((noinline))
 	explicit VideoListSubQueryProvider(
 		const paf::common::SharedPtr<filelist::DBSubQueryProvider> &next)
-		: filelist::DBSubQueryProvider(next),
+		: filelist::DBChainedSubQueryProvider(
+			  paf::common::SharedPtr<filelist::DBSubQueryProvider>(next)),
 		  m_stage(0)
 	{
 	}
@@ -1139,7 +1141,7 @@ void VideoItemVisualizer::UpdateText()
 	param.durationMs = m_recordAccessor->GetInt64("duration", 0);
 
 	paf::rtc::Tick nowTick = 0;
-	if (_vshRtcGetCurrentSecureTick(&nowTick) == 0)
+	if (vshRtcGetCurrentSecureTick(&nowTick) == 0)
 		param.currentSecureTick = nowTick;
 	else
 		param.currentSecureTick = 0;
@@ -1174,7 +1176,7 @@ void VideoItemVisualizer::UpdateThumbnail()
 	info.parentalLocked = (g_parentalLevel > 0 && g_parentalLevel < parentalLevel) ? 1 : 0;
 
 	paf::rtc::Tick nowTick = 0;
-	if (_vshRtcGetCurrentSecureTick(&nowTick) != 0)
+	if (vshRtcGetCurrentSecureTick(&nowTick) != 0)
 		nowTick = 0;
 
 	paf::rtc::Tick startTick = 0;
@@ -1349,8 +1351,7 @@ VideoItemVisualizerFactory::CreateVisualizer(
 				vis->HideContentInfoButton();
 
 			if (m_param.selectMode == 1) {
-				filelist::CheckBoxStateParam cbParam;
-				cbParam.parentWidget = button;
+				filelist::CheckBoxStateParam cbParam(button);
 				vis->SetCheckBoxState(0, cbParam);
 				button->EnableFocusEvent(false);
 			} else {
@@ -1697,8 +1698,7 @@ VideoListVisualizerFactory::CreateVisualizer(
 			FindChildImageButton(item, "filelist_widget_video_list_button", 0);
 		if (button != NULL) {
 			if (m_param.selectMode == 1) {
-				filelist::CheckBoxStateParam cbParam;
-				cbParam.parentWidget = button;
+				filelist::CheckBoxStateParam cbParam(button);
 				vis->SetCheckBoxState(0, cbParam);
 				button->EnableFocusEvent(false);
 			} else {

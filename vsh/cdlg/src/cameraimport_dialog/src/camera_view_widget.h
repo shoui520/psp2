@@ -19,10 +19,7 @@ typedef void (*CameraViewStatusCallback)(void *userData, int status, int arg);
 void CameraImportJobQueueInit(void);
 void CameraImportJobQueueTerm(void);
 paf::job::JobQueue *CameraImportJobQueueGet(int index);
-static inline paf::job::JobQueue *CameraImportJobQueueGetEncode(void)
-{
-	return CameraImportJobQueueGet(3);
-}
+paf::job::JobQueue *CameraImportJobQueueGetEncode(void);
 
 /* Custom PAF Plane widget displaying live camera frames ("camera_view") */
 class CameraViewWidget : public paf::ui::Plane {

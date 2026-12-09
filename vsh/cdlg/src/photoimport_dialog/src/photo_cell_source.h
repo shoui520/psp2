@@ -47,7 +47,7 @@ enum PhotoSortOrder {
 };
 
 /* Parameters configuring a photo database SQL query (88 bytes). */
-class PhotoCellSourceParam {
+class PhotoCellSourceParam : public filelist::DBQueryStageProvider {
 public:
 	PhotoCellSourceParam(SceInt32 queryType, SceInt32 sortOrder);
 	virtual ~PhotoCellSourceParam() {}
@@ -69,6 +69,15 @@ public:
 	explicit PhotoQueryStageProvider(const PhotoCellSourceParam &param);
 	virtual ~PhotoQueryStageProvider() {}
 
+	virtual SceInt32 BuildStageQuery(paf::string &outSql,
+					 paf::intrusive_ptr<filelist::DBResultIterator> prevIterator,
+					 SceInt32 stageIndex)
+	{
+		(void)outSql;
+		(void)prevIterator;
+		(void)stageIndex;
+		return -1;
+	}
 	virtual SceInt32 BuildStageQuery(filelist::DBStageQueryParam &outParam);
 	virtual SceInt32 BuildSql(filelist::DBStageQueryParam &outParam);
 

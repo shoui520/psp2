@@ -165,7 +165,7 @@ intrusive_ptr<Surface> SurfaceInstancePool::AcquireSurface(int width, int height
 }
 
 /* CameraIf */
-CameraIf::CameraIf()
+__attribute__((noinline)) CameraIf::CameraIf()
 	: m_state(0), m_mutex("SceCameraCoreCameraIfStatusFlagMutex", 0), m_framerateType(0),
 	  m_deviceId(0), m_width(0), m_height(0), m_formatType(0), m_hwDevice(0)
 {
@@ -175,11 +175,11 @@ CameraIf::CameraIf()
 		m_properties[i] = CAMERA_CORE_UNSET_VALUE;
 }
 
-CameraIf::~CameraIf()
+__attribute__((noinline)) CameraIf::~CameraIf()
 {
 }
 
-int CameraIf::Initialize()
+__attribute__((noinline)) int CameraIf::Initialize()
 {
 	m_mutex.Lock();
 	if (m_state > 0) {
@@ -191,7 +191,7 @@ int CameraIf::Initialize()
 	return 0;
 }
 
-int CameraIf::Close()
+__attribute__((noinline)) int CameraIf::Close()
 {
 	m_mutex.Lock();
 	if (m_state != 2) {
@@ -205,7 +205,7 @@ int CameraIf::Close()
 	return ret != 0 ? ret : 0;
 }
 
-int CameraIf::Stop()
+__attribute__((noinline)) int CameraIf::Stop()
 {
 	m_mutex.Lock();
 	if (m_state != 3) {
@@ -219,20 +219,43 @@ int CameraIf::Stop()
 	return ret >= 0 ? 0 : ret;
 }
 
-int CameraIf::Terminate()
+__attribute__((noinline)) int CameraIf::Terminate()
 {
 	m_mutex.Lock();
 	if (m_state <= 0) {
 		m_mutex.Unlock();
 		return 1;
 	}
-	uint32_t stopRet = (uint32_t)Stop();
-	uint32_t closeRet = (uint32_t)Close();
-	uint32_t finalRet = stopRet > closeRet ? stopRet : closeRet;
 
+	m_mutex.Lock();
+	int stopRet;
+	if (m_state == 3) {
+		m_state = 2;
+		stopRet = sceCameraStop(m_hwDevice);
+		m_mutex.Unlock();
+		if (stopRet >= 0)
+			stopRet = 0;
+	} else {
+		m_mutex.Unlock();
+		stopRet = 1;
+	}
+
+	m_mutex.Lock();
+	uint32_t closeRet;
+	if (m_state == 2) {
+		m_state = 1;
+		closeRet = static_cast<uint32_t>(sceCameraClose(m_hwDevice));
+		m_mutex.Unlock();
+	} else {
+		m_mutex.Unlock();
+		closeRet = 1;
+	}
+
+	if (static_cast<uint32_t>(stopRet) > closeRet)
+		closeRet = static_cast<uint32_t>(stopRet);
 	m_state = 0;
 	m_mutex.Unlock();
-	return (int)finalRet;
+	return static_cast<int>(closeRet);
 }
 
 void CameraIf::FillCameraInfo(SceCameraInfo *info, int width, int height, int framerateType,
@@ -453,7 +476,7 @@ int CameraIf::QueryProperty(int propId, int *outValue)
 	return ret;
 }
 
-int CameraIf::GetPropertyCached(uint32_t propId, int *outValue)
+__attribute__((noinline)) int CameraIf::GetPropertyCached(uint32_t propId, int *outValue)
 {
 	if (outValue == NULL)
 		return CAMERA_CORE_ERROR_INVALID_ARGUMENT;
@@ -512,7 +535,7 @@ int CameraIf::SetProperty(int propId, int value)
 	return ret;
 }
 
-int CameraIf::GetResolution(int *outWidth, int *outHeight)
+__attribute__((noinline)) int CameraIf::GetResolution(int *outWidth, int *outHeight)
 {
 	m_mutex.Lock();
 	if (m_state < 2) {
@@ -704,23 +727,31 @@ int CameraDeviceThread::Initialize(int deviceId, CameraCoreListener *errorListen
 	return ret;
 }
 
-int CameraDeviceThread::Terminate()
+__attribute__((noinline)) int CameraDeviceThread::GetDeviceId() const
+{
+	return m_deviceId;
+}
+
+__attribute__((noinline)) int CameraDeviceThread::Terminate()
 {
 	if (!m_initialized)
 		return CAMERA_CORE_ERROR_INVALID_STATE;
 	Cancel();
 	m_loopCond.NotifyAll();
 	Join();
+	IsAlive();
 	m_surfacePool = NULL;
 	if (m_cameraIf != NULL) {
 		m_cameraIf->Terminate();
-		delete m_cameraIf;
-		m_cameraIf = NULL;
+		if (m_cameraIf != NULL) {
+			delete m_cameraIf;
+			m_cameraIf = NULL;
+		}
 	}
 	return 0;
 }
 
-int CameraDeviceThread::GetConfig(int *outRes, int *outFps, int *outFmt)
+__attribute__((noinline)) int CameraDeviceThread::GetConfig(int *outRes, int *outFps, int *outFmt)
 {
 	m_propertyMutex.Lock();
 	if (outRes != NULL)
@@ -801,7 +832,7 @@ int CameraDeviceThread::SetSurfacePool(SurfaceInstancePool *pool)
 	return 0;
 }
 
-void CameraDeviceThread::AddListener(CameraCoreListener *listener)
+__attribute__((noinline)) void CameraDeviceThread::AddListener(CameraCoreListener *listener)
 {
 	if (listener == NULL)
 		return;
@@ -827,6 +858,10 @@ void CameraDeviceThread::DispatchEvent(int event, void *arg, int result)
 }
 
 /* CameraDeviceListenerList (0x81008FC4..0x810090A4) */
+__attribute__((noinline)) CameraDeviceListenerList::CameraDeviceListenerList()
+{
+}
+
 __attribute__((noinline)) CameraDeviceListenerList::~CameraDeviceListenerList()
 {
 }
@@ -871,7 +906,7 @@ __attribute__((noinline)) void CameraDeviceListenerList::Notify(int event, void 
 	}
 }
 
-int CameraDeviceThread::OpenAndStart(int resolutionPreset, int framerateType, int formatType)
+__attribute__((noinline)) int CameraDeviceThread::OpenAndStart(int resolutionPreset, int framerateType, int formatType)
 {
 	if (m_cameraIf == NULL)
 		return CAMERA_CORE_ERROR_GENERIC;
@@ -1036,9 +1071,9 @@ DeviceController::DeviceController(CameraCoreListener *callback)
 {
 }
 
-DeviceController::~DeviceController()
+__attribute__((noinline)) int DeviceController::GetDeviceId() const
 {
-	SetDevice(CAMERA_CORE_DEVICE_NONE);
+	return m_device != NULL ? m_device->GetDeviceId() : CAMERA_CORE_DEVICE_NONE;
 }
 
 void DeviceController::UpdateFrame(const intrusive_ptr<Surface> &surface,
@@ -1091,16 +1126,25 @@ int DeviceController::GetCurrentFrame(intrusive_ptr<Surface> *outSurface, Camera
 
 void DeviceController::OnCameraEvent(int event, int arg, int result)
 {
-	if (event == CAMERA_CORE_EVENT_FRAME_READY) {
-		if (arg != 0 && !m_paused) {
+	(void)result;
+	switch (event) {
+	case CAMERA_CORE_EVENT_FRAME_READY:
+		if (!m_paused && arg != 0) {
 			CameraFramePacket *pkt = reinterpret_cast<CameraFramePacket *>(arg);
 
 			UpdateFrame(pkt->surface, pkt->info);
 		}
-		return;
+		break;
+	case CAMERA_CORE_EVENT_RESOLUTION_CHANGING:
+		m_paused = true;
+		UpdateFrame(intrusive_ptr<Surface>(), CameraFrameInfo());
+		break;
+	case CAMERA_CORE_EVENT_RESOLUTION_CHANGED:
+		m_paused = false;
+		break;
+	default:
+		break;
 	}
-	if (m_callback != NULL)
-		m_callback->OnCameraEvent(event, arg, result);
 }
 
 /* ImageEncodeJobItem */
@@ -1205,7 +1249,7 @@ int CameraCoreTerm()
 	return (int)err;
 }
 
-CameraDeviceThread *CameraCoreGetDevice(int deviceId)
+__attribute__((noinline)) CameraDeviceThread *CameraCoreGetDevice(int deviceId)
 {
 	if (s_coreManager == NULL)
 		return NULL;

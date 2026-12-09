@@ -46,6 +46,10 @@ public:
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> CreateVisualizer(
 		paf::ui::Widget *parent,
 		paf::intrusive_ptr<filelist::DBRecordAccessor> accessor);
+	virtual void SetIconId(const paf::IDParam &iconId)
+	{
+		m_iconId = iconId;
+	}
 
 	paf::IDParam m_titleId;
 	paf::IDParam m_iconId;

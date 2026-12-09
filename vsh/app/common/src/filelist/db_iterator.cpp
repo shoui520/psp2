@@ -372,6 +372,9 @@ DBBasicResultIterator::DBBasicResultIterator(
 	m_connHolder->GetConnection()->Execute(sql, valCount, valPtr, m_iterator, NULL, NULL);
 }
 
+#ifdef FILELIST_INLINE_BASIC_ITER_DTOR
+inline
+#endif
 DBBasicResultIterator::~DBBasicResultIterator()
 {
 	if (m_iterator != NULL) {
@@ -445,6 +448,7 @@ bool DBBasicResultIterator::IsChanged()
 	return m_iterator->IsChanged();
 }
 
+#ifndef FILELIST_RESULT_ITERATOR_BASE_DRAG
 bool DBBasicResultIterator::IsDraggable()
 {
 	return m_iterator != NULL && m_iterator->IsInherit(DBListControlIterator::TypeName());
@@ -455,6 +459,7 @@ void DBBasicResultIterator::MoveItem(SceInt32 from, SceInt32 to)
 	if (m_iterator != NULL && m_iterator->IsInherit(DBListControlIterator::TypeName()))
 		m_iterator->MoveRowid(static_cast<SceUInt32>(from), static_cast<SceUInt32>(to));
 }
+#endif
 
 void DBBasicResultIterator::Refresh(DBSyncController *controller)
 {

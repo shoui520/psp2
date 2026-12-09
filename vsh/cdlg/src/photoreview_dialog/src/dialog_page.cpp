@@ -98,6 +98,22 @@ ui::Scene *DialogPage::GetRoot()
 	return NULL;
 }
 
+#ifdef CDLG_DIALOG_PAGE_CAMERAIMPORT
+int DialogPage::TemplateOpen(ui::Widget *parent, const IDParam &id)
+{
+	if (m_plugin != NULL)
+		return m_plugin->TemplateOpen(parent, id, Plugin::TemplateOpenParam());
+	return 0;
+}
+
+intrusive_ptr<graph::Surface> DialogPage::GetTexture(const IDParam &id)
+{
+	if (m_plugin != NULL)
+		return m_plugin->GetTexture(id);
+	return intrusive_ptr<graph::Surface>();
+}
+#endif
+
 void DialogPage::FadeIn(float timeMs, float delayMs)
 {
 	ui::Scene *scene;
@@ -238,7 +254,7 @@ void DialogPage::OnPressOut(int32_t type, ui::Handler *self, ui::Event *e)
 {
 }
 
-void DialogPage::OnUnused64()
+void DialogPage::OnCancel()
 {
 }
 
@@ -252,19 +268,19 @@ void DialogPage::OnButton(int32_t type, ui::Handler *self, ui::Event *e)
 }
 #endif
 
-void DialogPage::OnUnused76()
+void DialogPage::OnContextMenu()
 {
 }
 
-void DialogPage::OnUnused80()
+void DialogPage::OnSystemEvent()
 {
 }
 
-void DialogPage::OnUnused84()
+void DialogPage::OnKeyEvent()
 {
 }
 
-void DialogPage::OnUnused88()
+void DialogPage::OnTouchEvent()
 {
 }
 

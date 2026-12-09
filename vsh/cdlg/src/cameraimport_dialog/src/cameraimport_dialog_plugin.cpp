@@ -9,6 +9,7 @@
 #include <common_dialog.h>
 #include <cameraimport_dialog.h>
 #include <sysmodule/sysmodule.h>
+#include "../../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.h"
 #include <std/string.h>
 #include <std/string>
 #include <plugin.h>
@@ -206,7 +207,9 @@ static void cameraImportPluginSetParam(Plugin::InitParam2 *param)
 
 /* CameraImportDialog */
 CameraImportDialog::CameraImportDialog(Plugin *plugin)
-	: PluginApp(plugin), m_view(plugin), m_finishCb(NULL), m_finishCbArg(NULL),
+	: PluginApp(plugin),
+	  m_view(plugin, IDParam("", 0xDDC04996U), Plugin::PageOpenParam()),
+	  m_finishCb(NULL), m_finishCbArg(NULL),
 	  m_errorDialog(), m_initError(0), m_pendingError(0), m_stopping(false),
 	  m_surfacePool(NULL), m_surfaceInstancePool()
 {
@@ -285,10 +288,9 @@ int CameraImportDialog::Init(Plugin *plugin)
 
 	if (Framework::Instance() != NULL && Framework::Instance()->GetMode() == 5) {
 		int status = 0;
-		SysmoduleUserOpt opt = { 16, &status, { 0, 0 } };
 
-		modRet = sceSysmoduleLoadModuleInternalWithArg(
-			SCE_SYSMODULE_INTERNAL_JPEG_ENC_ARM, 0, NULL, &opt);
+		modRet = sceSysmoduleLoadModuleInternalWithArgUser(
+			SCE_SYSMODULE_INTERNAL_JPEG_ENC_ARM, 0, NULL, 16, &status);
 	} else {
 		modRet = sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_JPEG_ENC_ARM);
 	}
@@ -327,7 +329,7 @@ void CameraImportDialog::OpenErrorDialog(int errorCode)
 	param.option.flags = 13;
 	if (!m_errorDialog.IsOpen() && m_errorDialog.Open(param) == 0) {
 		m_view.SetDialogBlocked();
-		DisableInputHandler(&m_view);
+		LockInputListener();
 	}
 }
 
@@ -378,10 +380,9 @@ int CameraImportDialog::Exit(Plugin *plugin)
 
 	if (Framework::Instance() != NULL && Framework::Instance()->GetMode() == 5) {
 		int status = 0;
-		SysmoduleUserOpt opt = { 0, &status, { 0, 0 } };
 
-		sceSysmoduleUnloadModuleInternalWithArg(
-			SCE_SYSMODULE_INTERNAL_JPEG_ENC_ARM, 0, NULL, &opt);
+		sceSysmoduleUnloadModuleInternalWithArgUser(
+			SCE_SYSMODULE_INTERNAL_JPEG_ENC_ARM, 0, NULL, 0, &status);
 	} else {
 		sceSysmoduleUnloadModuleInternal(SCE_SYSMODULE_INTERNAL_JPEG_ENC_ARM);
 	}
@@ -470,7 +471,7 @@ void CameraImportDialog::OnEvent(EventDispatcher *sender, int32_t event, void *a
 		HandleViewEvent(event, arg);
 	} else if (sender == &m_errorDialog) {
 		if (event == 0 || event == GUI_DIALOG_EVENT_CLOSED) {
-			EnableInputHandler(&m_view);
+			UnlockInputListener();
 			m_result.result = m_pendingError;
 			CompleteDialog();
 		}

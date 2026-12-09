@@ -19,6 +19,7 @@ psp2_module(vs0_sys_external_libcdlg_cameraimport KIND user COMPILER snc SOURCES
 	../photoreview_dialog/src/plugin_app.cpp
 	../photoreview_dialog/src/gui_dialog.cpp
 	../../../../sys/sdk/target/src/sfmt19937/sfmt19937.c
+	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	../../../../sys/sdk/target/src/libsnc/aeabi_div0.c
 	../../../../sys/sdk/target/src/libsnc/i32ops.c
 	../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
@@ -35,6 +36,24 @@ target_include_directories(vs0_sys_external_libcdlg_cameraimport PRIVATE
 target_compile_definitions(vs0_sys_external_libcdlg_cameraimport PRIVATE
 	PSP2_STRIP_UNUSED
 	CDLG_NO_DIALOG_PAGE_SLIDEOUT
+	CDLG_DIALOG_PAGE_CAMERAIMPORT
+	CDLG_INPUT_LISTENER_LOCK
+	CAMERAIMPORT_PICTURE_CREATOR
+)
+set_source_files_properties(
+	src/cameraimport_dialog_plugin.cpp
+	src/cameraimport_dialog_view.cpp
+	PROPERTIES COMPILE_DEFINITIONS GUI_DIALOG_NOINLINE_SUBDTOR
+)
+set_source_files_properties(
+	../../../../sys/sdk/target/src/sfmt19937/sfmt19937.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-Os;-fno-stack-protector"
+)
+set_source_files_properties(
+	../../../../sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector"
 )
 set_source_files_properties(
 	../../../app/shell/src/picture_file_creator/picture_stream.cpp

@@ -7,6 +7,7 @@
 #include <std/stdio.h>
 #include <std/string.h>
 #include <std/string>
+#include <common/job_call_queue.h>
 #include <job/job.h>
 #include <graphics/drawobj/plane_obj.h>
 #include <math/ngp/v4.h>
@@ -15,21 +16,22 @@
 #include "camera_view_widget.h"
 
 using namespace paf;
+using namespace paf::common;
 using namespace paf::graph;
 using namespace paf::ui;
 
 /* 4-slot job queue pool ("SceCameraImportDialogJobQueue%u") */
 struct CameraImportJobQueuePool {
-	CameraImportJobQueuePool();
-	void WaitAllIdle();
+	__attribute__((noinline)) CameraImportJobQueuePool();
+	__attribute__((noinline)) void WaitAllIdle();
 
 	job::JobQueue *queues[4];
-	void *threads[4];
+	JobCallQueue *callQueues[4];
 };
 
 static CameraImportJobQueuePool *s_jobQueuePool = NULL;
 
-CameraImportJobQueuePool::CameraImportJobQueuePool()
+__attribute__((noinline)) CameraImportJobQueuePool::CameraImportJobQueuePool()
 {
 	job::JobQueue::Option opt;
 
@@ -40,7 +42,7 @@ CameraImportJobQueuePool::CameraImportJobQueuePool()
 		sce_paf_memset(name, 0, sizeof(name));
 		sce_paf_snprintf(name, sizeof(name), "SceCameraImportDialogJobQueue%u", i);
 		queues[i] = new job::JobQueue(name, &opt);
-		threads[i] = NULL;
+		callQueues[i] = new JobCallQueue(string(name), queues[i]);
 		int nextPrio = opt.priority + 1;
 
 		if (nextPrio < 0x10000100)
@@ -51,19 +53,25 @@ CameraImportJobQueuePool::CameraImportJobQueuePool()
 	}
 }
 
-void CameraImportJobQueuePool::WaitAllIdle()
+__attribute__((noinline)) void CameraImportJobQueuePool::WaitAllIdle()
 {
 	for (;;) {
-		bool allEmpty = true;
+		uint32_t i = 0;
 
-		for (uint32_t i = 0; i < 4; ++i) {
-			if (queues[i] != NULL && queues[i]->NumItems() != 0) {
-				allEmpty = false;
+		for (; i < 4; ++i) {
+			if (callQueues[i]->NumItems() != 0)
 				break;
-			}
 		}
-		if (allEmpty)
-			break;
+		if (i >= 4) {
+			uint32_t j = 0;
+
+			for (; j < 4; ++j) {
+				if (queues[j]->NumItems() != 0)
+					break;
+			}
+			if (j >= 4)
+				break;
+		}
 		paf::thread::Sleep(10);
 	}
 }
@@ -79,14 +87,14 @@ void CameraImportJobQueueTerm(void)
 	if (s_jobQueuePool != NULL) {
 		s_jobQueuePool->WaitAllIdle();
 		for (uint32_t i = 0; i < 4; ++i) {
-			if (s_jobQueuePool->queues[i] != NULL) {
+			if (s_jobQueuePool->callQueues[i] != NULL)
+				delete s_jobQueuePool->callQueues[i];
+			if (s_jobQueuePool->queues[i] != NULL)
 				delete s_jobQueuePool->queues[i];
-				s_jobQueuePool->queues[i] = NULL;
-			}
 		}
 		delete s_jobQueuePool;
-		s_jobQueuePool = NULL;
 	}
+	s_jobQueuePool = NULL;
 }
 
 job::JobQueue *CameraImportJobQueueGet(int index)
@@ -94,6 +102,13 @@ job::JobQueue *CameraImportJobQueueGet(int index)
 	if (s_jobQueuePool == NULL || index < 0 || index >= 4)
 		return NULL;
 	return s_jobQueuePool->queues[index];
+}
+
+__attribute__((noinline)) job::JobQueue *CameraImportJobQueueGetEncode(void)
+{
+	if (s_jobQueuePool != NULL)
+		return job::JobQueue::default_queue;
+	return NULL;
 }
 
 /* CameraViewWidget */

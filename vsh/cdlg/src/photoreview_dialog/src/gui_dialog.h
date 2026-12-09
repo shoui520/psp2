@@ -88,6 +88,9 @@ public:
 class GuiWaitDialog : public GuiDialog {
 public:
 	GuiWaitDialog();
+#ifdef GUI_DIALOG_NOINLINE_SUBDTOR
+	__attribute__((noinline)) virtual ~GuiWaitDialog() {}
+#endif
 
 	virtual int Open(const GuiDialogParam &param);
 	virtual void OnResult(SceInt32 value, SceInt32 button);
@@ -105,6 +108,9 @@ public:
 class GuiMessageDialog : public GuiDialog {
 public:
 	GuiMessageDialog();
+#ifdef GUI_DIALOG_NOINLINE_SUBDTOR
+	__attribute__((noinline)) virtual ~GuiMessageDialog() {}
+#endif
 
 	virtual int Open(const GuiDialogParam &param);
 	virtual void OnResult(SceInt32 value, SceInt32 button);

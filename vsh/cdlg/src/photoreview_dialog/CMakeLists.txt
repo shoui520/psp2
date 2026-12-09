@@ -25,3 +25,6 @@ target_include_directories(vs0_sys_external_libcdlg_photoreview PRIVATE "${PSP2_
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_sys_external_libcdlg_photoreview PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_sys_external_libcdlg_photoreview PRIVATE -Wl,--gc-sections)
+set_source_files_properties(src/makernote_reader.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=28"
+)
