@@ -137,6 +137,14 @@ int pdLibSdReadSector(int slot, SceUInt32 sector, SceUInt32 count, void *buf)
 	return pdLibSdDevReadBytes(sector, buf, count * 512u);
 }
 
+int pdLibSdDevGetWriteProtect(void)
+{
+	int ret = ScePdSdif_A235F4C9();
+	if (ret < 0)
+		PD_LOG_ERR("libpdsddev.c", 258, "ret = 0x%08X\n", ret);
+	return ret;
+}
+
 int pdLibSdWriteSector(int slot, SceUInt32 sector, SceUInt32 count, const void *buf)
 {
 	(void)slot;

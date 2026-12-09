@@ -8,14 +8,9 @@
 
 int jigCmdSetSoftVer(SceUInt32 ver);
 int pdLibJigCmdPupUpdateInit(void);
-int pdLibJigCommuDispatch(SceUInt16 cmdId, const SceUInt8 *req, SceUInt32 reqLen,
-                          SceUInt8 *res, SceUInt32 *resLen);
-int pdLibJigIdDispatch(SceUInt16 cmdId, const SceUInt8 *req, SceUInt32 reqLen,
-                       SceUInt8 *res, SceUInt32 *resLen);
-int pdLibJigDesignDispatch(SceUInt16 cmdId, const SceUInt8 *req, SceUInt32 reqLen,
-                           SceUInt8 *res, SceUInt32 *resLen);
-int pdLibJigProcessDispatch(SceUInt16 cmdId, const SceUInt8 *req, SceUInt32 reqLen,
-                            SceUInt8 *res, SceUInt32 *resLen);
+
+extern const PdJigCmdTableEntry g_factJigCmdTable[];
+extern const SceUInt32          g_factJigCmdTableCount;
 
 static SceUInt32 s_appType = 0;
 
@@ -42,21 +37,22 @@ int pdLibJigCmdInit(const PdJigCmdInitParam *param)
 int pdLibJigCmdDispatch(SceUInt16 cmdId, const SceUInt8 *req, SceUInt32 reqLen,
                         SceUInt8 *res, SceUInt32 *resLen)
 {
-	SceUInt8 category = (SceUInt8)((cmdId >> 8) & 0xFFu);
+	SceUInt32 i;
+	SceUInt32 ioLen = reqLen;
+
+	if (res != SCE_NULL && req != SCE_NULL && reqLen > 0)
+		memcpy(res, req, reqLen);
+
+	for (i = 0; i < g_factJigCmdTableCount; ++i) {
+		if (g_factJigCmdTable[i].cmdId == (SceUInt32)cmdId) {
+			int ret = g_factJigCmdTable[i].handler(res, &ioLen);
+			if (resLen != SCE_NULL)
+				*resLen = ioLen;
+			return ret;
+		}
+	}
 
 	if (resLen != SCE_NULL)
 		*resLen = 0;
-
-	switch (category) {
-	case 0x00:
-		return pdLibJigCommuDispatch(cmdId, req, reqLen, res, resLen);
-	case 0x01:
-	case 0x02:
-		return pdLibJigIdDispatch(cmdId, req, reqLen, res, resLen);
-	case 0x03:
-	case 0x04:
-		return pdLibJigDesignDispatch(cmdId, req, reqLen, res, resLen);
-	default:
-		return pdLibJigProcessDispatch(cmdId, req, reqLen, res, resLen);
-	}
+	return (int)0x80EE7002u;
 }

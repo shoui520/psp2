@@ -2,10 +2,11 @@
  * NGP/kermit/src/lib/libpd/libpdserial.c
  *
  * Transport-agnostic factory serial interface dispatcher supporting:
- *   1 = UDCD USB virtual serial (udcd.c)
- *   2 = Network TCP/VSHNet (vshnet.c)
- *   3 = UART / Multi-connector / Micro-USB UART (uart.c)
- *   4 = USBD Jig Accessory (libpdusbdjigacc.c)
+ *   0 = UDCD USB virtual serial (udcd.c)
+ *   1 = UART / Multi-connector / Micro-USB UART (uart.c)
+ *   2 = USB-Ether TCP (vshnet.c)
+ *   3 = WLAN TCP (vshnet.c)
+ *   4 = VSHNet TCP / USBD Jig (vshnet.c)
  */
 
 #include "libpd.h"
@@ -13,22 +14,63 @@
 extern const PdSerialOps g_pdUdcdSerialOps;
 extern const PdSerialOps g_pdVshNetSerialOps;
 extern const PdSerialOps g_pdUartSerialOps;
-extern const PdSerialOps g_pdUsbdJigSerialOps;
+void pdLibVshNetSetConfig(const PdJigNetConfig *cfg);
 
 static PdSerialContext s_serialCtx = { 0, 0, SCE_NULL };
 PdSerialContext *g_pdSerialActiveCtx = SCE_NULL;
 
+static const PdSerialOps *select_ops(int ifType)
+{
+	switch (ifType) {
+	case 0: return &g_pdUdcdSerialOps;
+	case 1: return &g_pdUartSerialOps;
+	case 2:
+	case 3:
+	case 4: return &g_pdVshNetSerialOps;
+	default: return SCE_NULL;
+	}
+}
+
+PdSerialContext *pdLibSerialNew(int ifType, const PdJigNetConfig *netCfg)
+{
+	const PdSerialOps *ops = select_ops(ifType);
+	PdSerialContext *ctx;
+
+	if (ops == SCE_NULL) {
+		PD_LOG_ERR("libpdserial.c", 99, "invalit argument\n");
+		return SCE_NULL;
+	}
+
+	ctx = (PdSerialContext *)malloc(sizeof(PdSerialContext));
+	if (ctx == SCE_NULL) {
+		PD_LOG_ERR("libpdserial.c", 58, "malloc failed\n");
+		return SCE_NULL;
+	}
+	memset(ctx, 0, sizeof(*ctx));
+	ctx->ifType = ifType;
+	ctx->isOpen = 0;
+	ctx->ops    = ops;
+
+	if (netCfg != SCE_NULL)
+		pdLibVshNetSetConfig(netCfg);
+	return ctx;
+}
+
+void pdLibSerialDelete(PdSerialContext *ctx)
+{
+	if (ctx != SCE_NULL) {
+		if (ctx->ifType == 2 || ctx->ifType == 3)
+			pdLibNetFinalize();
+		free(ctx);
+	}
+}
+
 int pdLibSerialOpen(int ifType)
 {
-	const PdSerialOps *ops = SCE_NULL;
+	const PdSerialOps *ops = select_ops(ifType);
 	int ret;
 
-	switch (ifType) {
-	case 1: ops = &g_pdUdcdSerialOps;    break;
-	case 2: ops = &g_pdVshNetSerialOps;  break;
-	case 3: ops = &g_pdUartSerialOps;    break;
-	case 4: ops = &g_pdUsbdJigSerialOps; break;
-	default:
+	if (ops == SCE_NULL) {
 		PD_LOG_ERR("libpdserial.c", 45, "invalid interface type=%d\n", ifType);
 		return SCE_PD_ERROR_INVALID_ARG;
 	}

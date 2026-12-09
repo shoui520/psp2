@@ -122,3 +122,17 @@ int pdLibGraphicsTestStop(void)
 	}
 	return ret;
 }
+
+int pdLibGraphicsTestReqStart(int mode, int param)
+{
+	return pdLibGraphicsTestStart(mode, param);
+}
+
+int pdLibGraphicsTestGetCount(int *outState, SceUInt32 *outCount)
+{
+	if (outState != SCE_NULL)
+		*outState = (s_gpuCtx.threadId >= 0) ? 1 : 0;
+	if (outCount != SCE_NULL)
+		*outCount = 0;
+	return SCE_OK;
+}

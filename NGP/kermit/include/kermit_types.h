@@ -122,6 +122,7 @@ unsigned long strtoul(const char *nptr, char **endptr, int base);
 double strtod(const char *nptr, char **endptr);
 int    atoi(const char *s);
 double atof(const char *s);
+int    abs(int x);
 void   qsort(void *base, size_t nmemb, size_t size, int (*cmp)(const void *, const void *));
 int    rand(void);
 void   srand(unsigned int seed);

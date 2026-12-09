@@ -99,3 +99,15 @@ int pdLibHdmiDevTestCecPolling(void)
 		PD_LOG_ERR("libpdhdmidev.c", 160, "ret=0x%08x\n", ret);
 	return ret;
 }
+
+int pdLibHdmiCheckAKSV(void)
+{
+	SceUInt8 aksv[8];
+	memset(aksv, 0, sizeof(aksv));
+	return pdLibHdmiDevCheckAksv(aksv);
+}
+
+int pdLibHdmiStartSpdif(int sampleRate)
+{
+	return pdLibHdmiDevSetAudioConfig(sampleRate);
+}

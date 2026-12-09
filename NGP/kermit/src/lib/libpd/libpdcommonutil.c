@@ -334,6 +334,11 @@ int pdLibCommonSetPowerLockMode(int usePdDriver)
 	return SCE_OK;
 }
 
+int pdLibCommonGetPowerlockStatus(void)
+{
+	return s_powerLocked;
+}
+
 int pdLibCommonStartCheckMicroUsb(void)
 {
 	SceUID ev, th;
@@ -493,6 +498,31 @@ int pdLibCommonAddSusResCallback(SceUID cbid)
 int pdLibCommonDeleteSusResCallback(SceUID cbid)
 {
 	return del_callback_slot(s_susResCallbacks, cbid);
+}
+
+int pdLibCommonAddResumeCallback(SceUID cbid)
+{
+	return pdLibCommonAddSusResCallback(cbid);
+}
+
+int pdLibCommonDeleteResumeCallback(SceUID cbid)
+{
+	return pdLibCommonDeleteSusResCallback(cbid);
+}
+
+int pdLibPowerKeyLock(void)
+{
+	return pdLibCommonPowerLock();
+}
+
+int pdLibPowerKeyUnlock(void)
+{
+	return pdLibCommonPowerUnlock();
+}
+
+SceUInt32 pdLibGetHwModel(void)
+{
+	return (SceUInt32)pdLibCommonGetHwType();
 }
 
 int pdLibCommonOutputFilelist(const char *listPath, const char *entryPath)
@@ -720,6 +750,42 @@ int pdLibCommonFormatUserExt(void)
 	return ret;
 }
 
+int pdLibCommonFormatMCEmu(void)
+{
+	return pdLibCommonFormatUserExt();
+}
+
+int pdLibCommonValidationMCEmu(int mode)
+{
+	SceUInt8 flag = 0;
+	int ret;
+
+	ret = vshSblSsGetNvsDataWrapper(5, &flag, 1);
+	if (ret < 0) {
+		PD_LOG_ERR("libpdcommonutil.c", 1683, "vshSblSsGetNvsData() : 0x%08x\n", ret);
+		return ret;
+	}
+
+	if (mode == 1) {
+		flag &= (SceUInt8)~1u;
+	} else if (mode == 0) {
+		flag = 0xFFu;
+	} else {
+		PD_LOG_ERR("libpdcommonutil.c", 1696, "Parameter Error : 0x%08x\n", mode);
+		return PD_COMMON_ERROR_INVALID_PARAM;
+	}
+
+	ret = vshSblSsSetNvsDataWrapper(5, &flag, 1);
+	if (ret < 0)
+		PD_LOG_ERR("libpdcommonutil.c", 1704, "vshSblSsSetNvsData() : 0x%08x\n", ret);
+	return ret;
+}
+
+int pdLibCommonFormatForShipment(int mode)
+{
+	return pdLibCommonFormatEmmc(mode);
+}
+
 int pdLibCommonFormatEmmc(int mode)
 {
 	void *workBuf;
@@ -811,6 +877,17 @@ int pdLibCommonFormatEmmc(int mode)
 
 	free(workBuf);
 	return ret;
+}
+
+int pdLibCommonUnmount(void)
+{
+	static const int kUmountIds[] = {
+		0x200, 0x300, 0x400, 0x500, 0x600, 0x700, 0x800, 0xA00, 0xB00, 0xC00, 0xD00
+	};
+	int i;
+	for (i = 0; i < (int)(sizeof(kUmountIds) / sizeof(kUmountIds[0])); ++i)
+		vshIoUmount(kUmountIds[i], 0, 0, 0);
+	return SCE_OK;
 }
 
 int pdLibCommonGetLeafPermission(int leafId, SceUInt8 outPerm[3])

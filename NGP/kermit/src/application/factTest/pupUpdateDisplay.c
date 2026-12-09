@@ -1,36 +1,51 @@
 /*
  * NGP/kermit/src/application/factTest/pupUpdateDisplay.c
  *
- * Manufacturing updater screen handoff and progress bar rendering.
+ * Display handoff and title configuration between factTest's framebuffer
+ * thread and the Manufacturing Updater display layer.
  */
 
 #include "factTest.h"
 
-int pdTestPupDisplayInit(const char *banner)
+int pdTestPupUpdateDisplaySwitch(int toUpdater, int restartMode)
 {
 	int ret;
 
-	ret = pdTestStopSetFramebufThread();
-	if (ret < 0) {
-		PD_LOG_ERR("pupUpdateDisplay.c", 28,
-		           "pdTestStopSetFramebufThread() failed, ret=0x%08x\n", ret);
-	} else {
-		PD_LOG_DBG("pupUpdateDisplay.c", 31, "Stopped SetFramebufThread\n");
+	if (toUpdater != 0) {
+		ret = pdTestStopSetFramebufThread();
+		if (ret < 0)
+			pdDbgPrint("%s:%d: error: pdTestStopSetFramebufThread() failed, ret=0x%08x\n",
+			           "pupUpdateDisplay.c", 35, ret);
+		else
+			pdDbgPrint("%s:%d: debug: Stopped SetFramebufThread\n", "pupUpdateDisplay.c", 38);
+		return ret;
 	}
 
-	ret = displayBringBackNormalDisp();
-	if (ret < 0) {
-		PD_LOG_ERR("pupUpdateDisplay.c", 36,
-		           "displayBringBackNornalDisp(), ret=0x%08x\n", ret);
+	if (restartMode == 2) {
+		ret = displayBringBackNormalDisp();
+		if (ret < 0) {
+			pdDbgPrint("%s:%d: error: displayBringBackNornalDisp(), ret=0x%08x\n",
+			           "pupUpdateDisplay.c", 44, ret);
+			return ret;
+		}
+		ret = pdTestStartSetFramebufThread();
+		if (ret < 0) {
+			pdDbgPrint("%s:%d: error: pdTestStartSetFramebufThread(), ret=0x%08x\n",
+			           "pupUpdateDisplay.c", 49, ret);
+			return ret;
+		}
+		return ret;
 	}
 
-	pdUpdaterDispInit();
-	pdUpdaterDispSetMessage(banner ? banner : "Manufacturing Updater\n(by factTest Command)",
-	                        "Manufacturing Updater\n(by factTest Command)");
+	memset(g_factFbParam[0].base, 0, 0x1FE000u);
+	memset(g_factFbParam[1].base, 0, 0x1FE000u);
 	return 0;
 }
 
-int pdTestPupDisplayProgress(int percent, const char *status)
+int pdTestPupUpdateDisplaySetTitle(int isAuto)
 {
-	return pdUpdaterDispSetProgress(percent, status);
+	const char *title = (isAuto != 0)
+		? "Manufacturing Updater\n(by factTest auto update)"
+		: "Manufacturing Updater\n(by factTest Command)";
+	return pdLibUpdaterDispSetTitle(title);
 }

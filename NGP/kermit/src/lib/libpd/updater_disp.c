@@ -2,7 +2,7 @@
  * NGP/kermit/src/lib/libpd/updater_disp.c
  *
  * Double-buffered 480x272 CDRAM framebuffer display for manufacturing
- * PUP updater progress, status messages, and error reporting.
+ * PUP updater progress, dot progress bar, status messages, and error screens.
  */
 
 #include "libpd.h"
@@ -26,20 +26,22 @@ typedef struct UpdaterDbgFontFb {
 } UpdaterDbgFontFb;
 
 static int         s_dispInitialized = 0;
-static int         s_frameIndex = 0;
+static int         s_frameIndex      = 0;
 static int         s_progressPercent = 0;
-static int         s_lastError = 0;
-static int         s_lastDetail = 0;
-static const char *s_progressMsg = "";
-static const char *s_errorMsg = "";
-static const char *s_footerMsg = "";
-static const char *s_headerMsg = "";
-static SceUID      s_fbUid[2] = { -1, -1 };
-static void       *s_fbBase[2] = { SCE_NULL, SCE_NULL };
-static void       *s_activeFb = SCE_NULL;
+static int         s_progressFlag    = 0;
+static int         s_lastError       = 0;
+static int         s_lastDetail      = 0;
+static const char *s_progressMsg     = "";
+static const char *s_errorMsg        = "";
+static const char *s_footerMsg       = "";
+static const char *s_headerMsg       = "";
+static SceUID      s_fbUid[2]        = { -1, -1 };
+static void       *s_fbBase[2]       = { SCE_NULL, SCE_NULL };
+static void       *s_activeFb        = SCE_NULL;
+static char        s_progressDots[64];
 
-static const char s_titleStr[]   = "Manufacturing Updater";
-static const char s_versionStr[] = "Version 0.000";
+static char        s_titleStr[512]   = "Manufacturing Updater";
+static char        s_versionStr[32]  = "Version 0.000";
 
 static void clear_framebuffer(void *fb)
 {
@@ -52,31 +54,101 @@ static void clear_framebuffer(void *fb)
 		memset((SceUInt8 *)fb + off, 0, UPDATER_FB_ROW_B);
 }
 
-static int flush_and_present(void)
+static int render_progress_frame(void)
 {
 	UpdaterDbgFontFb fontFb;
-	SceDisplayFrameBuf dispFb;
-	int ret;
 
-	s_activeFb = s_fbBase[s_frameIndex++ & 1];
-	fontFb.base = s_activeFb;
-	fontFb.pitch = UPDATER_FB_PITCH;
+	clear_framebuffer(s_fbBase[s_frameIndex++ & 1]);
+	s_progressDots[0] = '\0';
+	if (s_progressPercent > 0) {
+		int dots = (38 * s_progressPercent) / 100;
+		if (dots > 38)
+			dots = 38;
+		memset(s_progressDots, '.', (SceSize)dots);
+		s_progressDots[dots] = '\0';
+	}
+
+	sceDbgFontPrint(30,  30,  0xFFFFFFFFu, s_titleStr);
+	sceDbgFontPrint(330, 30,  0x080C00C0u, s_versionStr);
+	sceDbgFontPrint(30,  235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
+	sceDbgFontPrint(30,  250, 0xFFFFFFFFu, "Copyright(C) 2010-2012 Sony Computer Entertainment Inc.\n");
+	sceDbgFontPrint(90,  85,  0x80C000C0u, s_progressMsg);
+	sceDbgFontPrint(90,  105, 0x80C000C0u, s_progressDots);
+
+	s_activeFb         = s_fbBase[s_frameIndex++ & 1];
+	fontFb.base        = s_activeFb;
+	fontFb.pitch       = UPDATER_FB_PITCH;
 	fontFb.pixelFormat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
-	fontFb.width = UPDATER_FB_WIDTH;
-	fontFb.height = UPDATER_FB_HEIGHT;
+	fontFb.width       = UPDATER_FB_WIDTH;
+	fontFb.height      = UPDATER_FB_HEIGHT;
+	return sceDbgFontFlush(&fontFb);
+}
 
-	ret = sceDbgFontFlush(&fontFb);
+static int render_message_frame(void)
+{
+	UpdaterDbgFontFb fontFb;
 
-	dispFb.size = sizeof(SceDisplayFrameBuf);
-	dispFb.base = s_activeFb;
-	dispFb.pitch = UPDATER_FB_PITCH;
+	clear_framebuffer(s_fbBase[s_frameIndex++ & 1]);
+
+	sceDbgFontPrint(30,  30,  0xFFFFFFFFu, s_titleStr);
+	sceDbgFontPrint(330, 30,  0x080C00C0u, s_versionStr);
+	sceDbgFontPrint(30,  235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
+	sceDbgFontPrint(30,  250, 0xFFFFFFFFu, "Copyright(C) 2010-2013 Sony Computer Entertainment Inc.\n");
+	sceDbgFontPrint(190, 205, 0x8000C000u, s_footerMsg);
+	sceDbgFontPrint(90,  65,  0x8000C000u, s_headerMsg);
+
+	s_activeFb         = s_fbBase[s_frameIndex++ & 1];
+	fontFb.base        = s_activeFb;
+	fontFb.pitch       = UPDATER_FB_PITCH;
+	fontFb.pixelFormat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+	fontFb.width       = UPDATER_FB_WIDTH;
+	fontFb.height      = UPDATER_FB_HEIGHT;
+	return sceDbgFontFlush(&fontFb);
+}
+
+static void present_active_fb(void)
+{
+	SceDisplayFrameBuf dispFb;
+
+	dispFb.size        = sizeof(dispFb);
+	dispFb.base        = s_activeFb;
+	dispFb.pitch       = UPDATER_FB_PITCH;
 	dispFb.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
-	dispFb.width = UPDATER_FB_WIDTH;
-	dispFb.height = UPDATER_FB_HEIGHT;
+	dispFb.width       = UPDATER_FB_WIDTH;
+	dispFb.height      = UPDATER_FB_HEIGHT;
 
 	sceDisplaySetFrameBuf(&dispFb, SCE_DISPLAY_SETBUF_NEXTFRAME);
 	sceDisplayWaitVblankStart();
-	return ret;
+}
+
+void pdUpdaterDispSetVersion(const char *verStr)
+{
+	if (verStr != SCE_NULL) {
+		strncpy(s_versionStr, verStr, sizeof(s_versionStr) - 1);
+		s_versionStr[sizeof(s_versionStr) - 1] = '\0';
+	}
+}
+
+void pdUpdaterDispSetTitle(const char *titleStr)
+{
+	if (titleStr != SCE_NULL) {
+		strncpy(s_titleStr, titleStr, 256);
+		s_titleStr[256] = '\0';
+	}
+}
+
+void pdUpdaterDispAppendPath(const char *pathStr)
+{
+	SceSize len;
+
+	if (pathStr == SCE_NULL)
+		return;
+	len = (SceSize)strlen(s_titleStr);
+	if (len + 2u < sizeof(s_titleStr)) {
+		s_titleStr[len]     = '\n';
+		s_titleStr[len + 1] = '\0';
+		strncat(s_titleStr, pathStr, 256);
+	}
 }
 
 int pdUpdaterDispInit(void)
@@ -132,31 +204,42 @@ int pdUpdaterDispTerm(void)
 	return ret;
 }
 
-int pdUpdaterDispSetProgress(int percent, const char *message)
+int pdUpdaterDispUpdatePercent(int unused, int percent)
 {
-	char lineBuf[64];
+	int ret;
+	(void)unused;
+
+	if (s_dispInitialized == 0)
+		return UPDATER_ERR_NOT_INIT;
+
+	s_progressPercent = percent;
+	ret = render_progress_frame();
+	present_active_fb();
+	return ret;
+}
+
+int pdUpdaterDispSetProgress(int flags, const char *message)
+{
+	int ret;
 
 	if (s_dispInitialized == 0)
 		return UPDATER_ERR_NOT_INIT;
 
 	clear_framebuffer(s_fbBase[s_frameIndex++ & 1]);
-	s_progressPercent = percent & 0x7FFFFFFF;
-	s_progressMsg = (message != SCE_NULL) ? message : "";
+	s_progressFlag    = flags & 0x7FFFFFFF;
+	s_progressMsg     = (message != SCE_NULL) ? message : "";
+	s_progressPercent = 0;
 
-	sceDbgFontPrint(30, 30, 0xFFFFFFFFu, s_titleStr);
-	sceDbgFontPrint(330, 30, 0x080C00C0u, s_versionStr);
-	sceDbgFontPrint(30, 235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
-	sceDbgFontPrint(30, 250, 0xFFFFFFFFu, "Copyright(C) 2010-2013 Sony Computer Entertainment Inc.\n");
-	snprintf(lineBuf, sizeof(lineBuf), "Progress: %3d%%", s_progressPercent);
-	sceDbgFontPrint(90, 95, 0xFFFFFFFFu, lineBuf);
-	sceDbgFontPrint(90, 120, 0xFFFFFFFFu, s_progressMsg);
-
-	return flush_and_present();
+	ret = render_progress_frame();
+	present_active_fb();
+	return ret;
 }
 
 int pdUpdaterDispSetError(int errorCode, const char *message, int detailCode)
 {
+	UpdaterDbgFontFb fontFb;
 	char lineBuf[64];
+	int ret;
 
 	if (s_dispInitialized == 0)
 		return UPDATER_ERR_NOT_INIT;
@@ -164,23 +247,34 @@ int pdUpdaterDispSetError(int errorCode, const char *message, int detailCode)
 	clear_framebuffer(s_fbBase[s_frameIndex++ & 1]);
 	clear_framebuffer(s_fbBase[s_frameIndex++ & 1]);
 
-	s_lastError = errorCode;
+	s_lastError  = errorCode;
 	s_lastDetail = detailCode;
-	s_errorMsg = (message != SCE_NULL) ? message : "";
+	s_errorMsg   = (message != SCE_NULL) ? message : "";
 
-	sceDbgFontPrint(30, 30, 0xFFFFFFFFu, s_titleStr);
-	sceDbgFontPrint(330, 30, 0x080C00C0u, s_versionStr);
-	sceDbgFontPrint(30, 235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
-	sceDbgFontPrint(30, 250, 0xFFFFFFFFu, "Copyright(C) 2010-2011 Sony Computer Entertainment Inc.\n");
+	sceDbgFontPrint(30,  30,  0xFFFFFFFFu, s_titleStr);
+	sceDbgFontPrint(330, 30,  0x080C00C0u, s_versionStr);
+	sceDbgFontPrint(30,  235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
+	sceDbgFontPrint(30,  250, 0xFFFFFFFFu, "Copyright(C) 2010-2011 Sony Computer Entertainment Inc.\n");
 	snprintf(lineBuf, sizeof(lineBuf), "error code = %08x (%08x)", s_lastError, s_lastDetail);
-	sceDbgFontPrint(90, 85, 0x80C000C0u, lineBuf);
-	sceDbgFontPrint(90, 105, 0x80C000C0u, s_errorMsg);
+	sceDbgFontPrint(90,  85,  0x80C000C0u, lineBuf);
+	sceDbgFontPrint(90,  105, 0x80C000C0u, s_errorMsg);
 
-	return flush_and_present();
+	s_activeFb         = s_fbBase[s_frameIndex++ & 1];
+	fontFb.base        = s_activeFb;
+	fontFb.pitch       = UPDATER_FB_PITCH;
+	fontFb.pixelFormat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+	fontFb.width       = UPDATER_FB_WIDTH;
+	fontFb.height      = UPDATER_FB_HEIGHT;
+
+	ret = sceDbgFontFlush(&fontFb);
+	present_active_fb();
+	return ret;
 }
 
 int pdUpdaterDispSetMessage(const char *footer, const char *header)
 {
+	int ret;
+
 	if (s_dispInitialized == 0)
 		return UPDATER_ERR_NOT_INIT;
 
@@ -188,12 +282,7 @@ int pdUpdaterDispSetMessage(const char *footer, const char *header)
 	s_footerMsg = (footer != SCE_NULL) ? footer : "";
 	s_headerMsg = (header != SCE_NULL) ? header : "";
 
-	sceDbgFontPrint(30, 30, 0xFFFFFFFFu, s_titleStr);
-	sceDbgFontPrint(330, 30, 0x080C00C0u, s_versionStr);
-	sceDbgFontPrint(30, 235, 0xFFFFFFFFu, "SCE CONFIDENTIAL\n");
-	sceDbgFontPrint(30, 250, 0xFFFFFFFFu, "Copyright(C) 2010-2013 Sony Computer Entertainment Inc.\n");
-	sceDbgFontPrint(190, 205, 0x8000C000u, s_footerMsg);
-	sceDbgFontPrint(90, 65, 0x8000C000u, s_headerMsg);
-
-	return flush_and_present();
+	ret = render_message_frame();
+	present_active_fb();
+	return ret;
 }

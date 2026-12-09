@@ -119,3 +119,13 @@ int pdLibCtrlWaitButton(SceUInt32 mask, SceUInt32 timeoutMs)
 		elapsed += 16;
 	}
 }
+
+int pdLibCtrlSetSamplingMode(int mode)
+{
+	return pdLibCtrlDevSetSamplingMode(mode);
+}
+
+int pdLibCtrlReadBufferPositive(int type, int port, SceCtrlData *padData, int count)
+{
+	return pdLibCtrlGetBuffer(type, port, padData, count);
+}

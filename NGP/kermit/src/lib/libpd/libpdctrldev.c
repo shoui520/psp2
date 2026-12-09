@@ -71,8 +71,9 @@ int pdLibCtrlDevApReset(void)
 	return ScePdCtrl_CF104E1E();
 }
 
-int pdLibCtrlDevApGetParam(void *param)
+int pdLibCtrlDevApGetParam(void *param, SceSize size)
 {
+	(void)size;
 	return ScePdCtrl_06F2E393(param);
 }
 
@@ -210,4 +211,62 @@ int pdLibCtrlDevApGetDeviceInfo(void *info)
 	}
 	memcpy(info, tmp, 9);
 	return ret;
+}
+
+int pdLibCtrlDevReadBufferPositive(int type, int port, SceCtrlData *pad, int count)
+{
+	return pdLibCtrlDevReadPositive(type, port, pad, count);
+}
+
+int pdLibCtrlDevReadBuffer(int port, int mode, SceCtrlData *pad, int count)
+{
+	return pdLibCtrlDevReadPositive(mode, port, pad, count);
+}
+
+int pdLibCtrlDevReadMulti(int port, int mode, SceCtrlData *pad, int count)
+{
+	return pdLibCtrlDevReadPositive(mode, port, pad, count);
+}
+
+int pdLibCtrlDevIsKeyReleased(void)
+{
+	return pdLibCtrlDevCheckMaskOff(0xFFFFFFFFu);
+}
+
+int pdLibCtrlDevWaitInputKey(SceUInt32 *outNewButtons)
+{
+	return pdLibCtrlDevWaitNewPress(outNewButtons);
+}
+
+int pdLibCtrlDevApInitParam(int mode)
+{
+	(void)mode;
+	return pdLibCtrlDevApReset();
+}
+
+int pdLibCtrlDevApParamCheck(void *param, SceSize size)
+{
+	(void)size;
+	return pdLibCtrlDevCalibrateAp((SceUInt8 *)param);
+}
+
+int pdLibCtrlDevWriteApParam(const void *param)
+{
+	return pdLibCtrlWriteApParam((const SceUInt8 *)param);
+}
+
+int pdLibCtrlDevReadApParam(void *buf)
+{
+	return pdLibCtrlDevApReadParamNvs(buf, 16);
+}
+
+int pdLibCtrlDevGetApDataRaw(void *buf, SceSize size)
+{
+	(void)size;
+	return ScePdCtrl_06F2E393(buf);
+}
+
+int pdLibCtrlDevGetApDeviceInfo(void *info)
+{
+	return pdLibCtrlDevApGetDeviceInfo(info);
 }

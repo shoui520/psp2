@@ -54,6 +54,11 @@ typedef enum SceGxmColorSurfaceScaleMode {
 	SCE_GXM_COLOR_SURFACE_SCALE_MSAA_DOWNSCALE = 0x00000001,
 } SceGxmColorSurfaceScaleMode;
 
+typedef enum SceGxmOutputRegisterSize {
+	SCE_GXM_OUTPUT_REGISTER_SIZE_32BIT = 0x00000000,
+	SCE_GXM_OUTPUT_REGISTER_SIZE_64BIT = 0x00000001,
+} SceGxmOutputRegisterSize;
+
 typedef enum SceGxmOutputRegisterFormat {
 	SCE_GXM_OUTPUT_REGISTER_FORMAT_DECLARED = 0,
 	SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4   = 1,
@@ -312,7 +317,7 @@ int sceGxmDestroyRenderTarget(SceGxmRenderTarget *renderTarget);
 int sceGxmRenderTargetGetDriverMemBlock(const SceGxmRenderTarget *renderTarget, SceUID *driverMemBlock);
 int sceGxmColorSurfaceInit(SceGxmColorSurface *surface, SceGxmColorFormat colorFormat,
                            SceGxmColorSurfaceType surfaceType, SceGxmColorSurfaceScaleMode scaleMode,
-                           SceGxmOutputRegisterFormat outputRegisterSize, SceUInt32 width, SceUInt32 height,
+                           SceGxmOutputRegisterSize outputRegisterSize, SceUInt32 width, SceUInt32 height,
                            SceUInt32 strideInPixels, void *data);
 int sceGxmDepthStencilSurfaceInit(SceGxmDepthStencilSurface *surface, SceGxmDepthStencilFormat depthStencilFormat,
                                   SceGxmDepthStencilSurfaceType surfaceType, SceUInt32 strideInSamples,

@@ -42,11 +42,22 @@ int pdLibCameraResetState(void)
 	return SCE_OK;
 }
 
-int pdLibCameraOpenStart(SceUInt32 devnum, SceCameraInfo *info)
+int pdLibCameraInitFrameBuf(SceCameraRead *readInfo)
+{
+	if (readInfo == SCE_NULL) {
+		PD_LOG_ERR("libpdcamera.c", 180, "ret=0x%x\n", PD_CAM_ERR_PARAM);
+		return PD_CAM_ERR_PARAM;
+	}
+	memset(readInfo, 0, sizeof(*readInfo));
+	readInfo->size = sizeof(*readInfo);
+	return SCE_OK;
+}
+
+int pdLibCameraOpenStart(int devnum, SceCameraInfo *info)
 {
 	int ret;
 
-	if (devnum > 1 || info == SCE_NULL) {
+	if ((SceUInt32)devnum > 1u || info == SCE_NULL) {
 		PD_LOG_ERR("libpdcamera.c", 258, "cam[%d] ret=0x%x\n", devnum, PD_CAM_ERR_PARAM);
 		return PD_CAM_ERR_PARAM;
 	}
@@ -55,7 +66,7 @@ int pdLibCameraOpenStart(SceUInt32 devnum, SceCameraInfo *info)
 		return PD_CAM_ERR_ALREADY_OPEN;
 	}
 
-	ret = sceCameraOpen((int)devnum, info);
+	ret = sceCameraOpen(devnum, info);
 	if (ret < 0) {
 		PD_LOG_ERR("libpdcamera.c", 276, "cam[%d] ret=0x%x\n", devnum, ret);
 		return ret;
@@ -67,7 +78,7 @@ int pdLibCameraOpenStart(SceUInt32 devnum, SceCameraInfo *info)
 		return PD_CAM_ERR_ALREADY_START;
 	}
 
-	ret = sceCameraStart((int)devnum);
+	ret = sceCameraStart(devnum);
 	if (ret < 0) {
 		PD_LOG_ERR("libpdcamera.c", 291, "cam[%d] ret=0x%x\n", devnum, ret);
 		return ret;
@@ -76,11 +87,11 @@ int pdLibCameraOpenStart(SceUInt32 devnum, SceCameraInfo *info)
 	return ret;
 }
 
-int pdLibCameraStopClose(SceUInt32 devnum)
+int pdLibCameraStopClose(int devnum)
 {
 	int ret;
 
-	if (devnum > 1) {
+	if ((SceUInt32)devnum > 1u) {
 		PD_LOG_ERR("libpdcamera.c", 323, "cam[%d] ret=0x%x\n", devnum, PD_CAM_ERR_PARAM);
 		return PD_CAM_ERR_PARAM;
 	}
@@ -89,7 +100,7 @@ int pdLibCameraStopClose(SceUInt32 devnum)
 		return PD_CAM_ERR_NOT_STARTED;
 	}
 
-	ret = sceCameraStop((int)devnum);
+	ret = sceCameraStop(devnum);
 	if (ret < 0) {
 		PD_LOG_ERR("libpdcamera.c", 337, "cam[%d] ret=0x%x\n", devnum, ret);
 		return ret;
@@ -101,7 +112,7 @@ int pdLibCameraStopClose(SceUInt32 devnum)
 		return PD_CAM_ERR_NOT_OPEN;
 	}
 
-	ret = sceCameraClose((int)devnum);
+	ret = sceCameraClose(devnum);
 	if (ret < 0)
 		PD_LOG_ERR("libpdcamera.c", 352, "cam[%d] ret=0x%x\n", devnum, ret);
 	s_camState[devnum].flags &= ~1u;
@@ -113,7 +124,7 @@ int pdLibCameraTermAll(void)
 	int i, lastErr = SCE_OK;
 	for (i = 0; i < 2; ++i) {
 		if ((s_camState[i].flags & 3u) != 0) {
-			int ret = pdLibCameraStopClose((SceUInt32)i);
+			int ret = pdLibCameraStopClose(i);
 			if (ret < 0) {
 				PD_LOG_ERR("libpdcamera.c", 224, "cam[%d] ret=0x%x\n", i, ret);
 				lastErr = ret;
@@ -123,11 +134,33 @@ int pdLibCameraTermAll(void)
 	return lastErr;
 }
 
+int pdLibCameraReadDummy(int devnum)
+{
+	SceCameraRead tmp;
+	int ret;
+
+	if ((SceUInt32)devnum > 1u) {
+		PD_LOG_ERR("libpdcamera.c", 386, "ret=0x%x\n", PD_CAM_ERR_PARAM);
+		return PD_CAM_ERR_PARAM;
+	}
+	if ((s_camState[devnum].flags & 3u) != 3u) {
+		PD_LOG_ERR("libpdcamera.c", 393, "cam[%d] ret=0x%x\n", devnum, PD_CAM_ERR_NOT_STARTED);
+		return PD_CAM_ERR_NOT_STARTED;
+	}
+
+	memset(&tmp, 0, sizeof(tmp));
+	tmp.size = sizeof(tmp);
+	ret = sceCameraRead(devnum, &tmp);
+	if (ret < 0)
+		PD_LOG_ERR("libpdcamera.c", 403, "ret=0x%x\n", ret);
+	return ret;
+}
+
 int pdLibCameraReadFrame(int devnum, SceCameraRead *outRead)
 {
 	int ret;
 
-	if ((SceUInt32)devnum > 1 || outRead == SCE_NULL) {
+	if ((SceUInt32)devnum > 1u || outRead == SCE_NULL) {
 		PD_LOG_ERR("libpdcamera.c", 440, "ret=0x%x\n", PD_CAM_ERR_PARAM);
 		return PD_CAM_ERR_PARAM;
 	}
@@ -143,6 +176,11 @@ int pdLibCameraReadFrame(int devnum, SceCameraRead *outRead)
 	return ret;
 }
 
+int pdLibCameraRead(int devnum, SceCameraRead *readInfo)
+{
+	return pdLibCameraReadFrame(devnum, readInfo);
+}
+
 int pdLibCameraInit(int devnum, int resolution, int framerate)
 {
 	SceCameraInfo info;
@@ -152,12 +190,12 @@ int pdLibCameraInit(int devnum, int resolution, int framerate)
 	info.format     = 5; /* ABGR / YUV422 */
 	info.resolution = (SceUInt16)resolution;
 	info.framerate  = (SceUInt16)framerate;
-	return pdLibCameraOpenStart((SceUInt32)devnum, &info);
+	return pdLibCameraOpenStart(devnum, &info);
 }
 
 int pdLibCameraTerm(int devnum)
 {
-	return pdLibCameraStopClose((SceUInt32)devnum);
+	return pdLibCameraStopClose(devnum);
 }
 
 int pdLibCameraStart(int devnum)
@@ -173,14 +211,14 @@ int pdLibCameraStop(int devnum)
 #define DEFINE_CAM_PROP(Name, Field, GetApi, SetApi) \
 int pdLibCameraGet##Name(SceUInt32 devnum, int *val) { \
 	int ret; \
-	if (devnum > 1 || val == SCE_NULL) return PD_CAM_ERR_PARAM; \
+	if (devnum > 1u || val == SCE_NULL) return PD_CAM_ERR_PARAM; \
 	ret = GetApi((int)devnum, val); \
 	if (ret >= 0) s_camState[devnum].Field = *val; \
 	return ret; \
 } \
 int pdLibCameraSet##Name(SceUInt32 devnum, int val) { \
 	int ret; \
-	if (devnum > 1) return PD_CAM_ERR_PARAM; \
+	if (devnum > 1u) return PD_CAM_ERR_PARAM; \
 	ret = SetApi((int)devnum, val); \
 	if (ret >= 0) s_camState[devnum].Field = val; \
 	return ret; \

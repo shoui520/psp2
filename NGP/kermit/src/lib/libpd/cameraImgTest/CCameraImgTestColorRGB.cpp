@@ -1,116 +1,83 @@
 /*
  * NGP/kermit/src/lib/libpd/cameraImgTest/CCameraImgTestColorRGB.cpp
  *
- * Color balance (R/G/B patch mean) evaluation + white-field defect/shading checks
- * and C entry point pdLibCameraRunImgTest.
+ * Three-patch R/G/B HSV color reproduction evaluation for camera factory test.
  */
 
 #include "CameraImgTest.h"
 
+int CCameraImgTestColorRGB::setParam(const CCameraImgTestColorRGBParam &p)
+{
+	if (p.patchSize <= 0)
+		return CAMERA_IMGTEST_ERR_INVALID_PARAM;
+	for (int i = 0; i < 3; ++i) {
+		if ((SceUInt32)p.pos[i].x > 100u || (SceUInt32)p.pos[i].y > 100u)
+			return CAMERA_IMGTEST_ERR_INVALID_PARAM;
+	}
+	cfg = p;
+	return SCE_OK;
+}
+
 int CCameraImgTestColorRGB::execute(const CImgData &img, const CParamBase &param,
                                     CCameraImgTestResult &result)
 {
-	if (img.data == SCE_NULL || img.width <= 0 || img.height <= 0) {
-		PD_LOG_ERR("./cameraImgTest/CCameraImgTestColorRGB.cpp", 54, "invalid image data\n");
+	(void)param;
+	errX = -1;
+	errY = -1;
+	if (img.data == SCE_NULL || img.width <= 0 || img.height <= 0 || cfg.patchSize <= 0) {
 		result.passed = 0;
-		result.errorCode = SCE_PD_ERROR_INVALID_ARG;
-		return SCE_PD_ERROR_INVALID_ARG;
+		result.errorCode = CAMERA_IMGTEST_ERR_INVALID_PARAM;
+		return CAMERA_IMGTEST_ERR_INVALID_PARAM;
 	}
 
-	SceUInt64 sumR = 0, sumG = 0, sumB = 0;
-	int count = img.width * img.height;
-	for (int y = 0; y < img.height; ++y) {
-		for (int x = 0; x < img.width; ++x) {
-			SceUInt8 r, g, b;
-			img.getRgb(x, y, r, g, b);
-			sumR += r; sumG += g; sumB += b;
+	int ret = SCE_OK;
+	int half = (cfg.patchSize & 1) ? -(cfg.patchSize / 2) : (1 - cfg.patchSize / 2);
+
+	for (int ch = 0; ch < 3; ++ch) {
+		CPosition center = mapRatio(img, cfg.pos[ch]);
+		int x0 = center.x + half;
+		int y0 = center.y + half;
+		SceUInt32 sumR = 0, sumG = 0, sumB = 0;
+		int cnt = 0;
+
+		for (int dy = 0; dy < cfg.patchSize; ++dy) {
+			for (int dx = 0; dx < cfg.patchSize; ++dx) {
+				if (!img.isValidPos(x0 + dx, y0 + dy))
+					continue;
+				SceUInt8 r, g, b;
+				img.getRgb(x0 + dx, y0 + dy, r, g, b);
+				sumR += r;
+				sumG += g;
+				sumB += b;
+				++cnt;
+			}
+		}
+
+		SceUInt8 avgR = (cnt > 0) ? (SceUInt8)(sumR / (SceUInt32)cnt) : 0;
+		SceUInt8 avgG = (cnt > 0) ? (SceUInt8)(sumG / (SceUInt32)cnt) : 0;
+		SceUInt8 avgB = (cnt > 0) ? (SceUInt8)(sumB / (SceUInt32)cnt) : 0;
+
+		double h, s, v;
+		CImgData::rgbToHsv(avgR, avgG, avgB, h, s, v);
+		lastResult.hsv[ch][0] = (SceUInt16)(h * 100.0);
+		lastResult.hsv[ch][1] = (SceUInt16)(s * 10000.0);
+		lastResult.hsv[ch][2] = (SceUInt16)(v * 10000.0);
+
+		double diff = h - (double)cfg.hRef[ch];
+		if (diff < 0.0) diff = -diff;
+		if (diff > 180.0) diff = 360.0 - diff;
+		if (diff > (double)cfg.hRange[ch] || s < (double)cfg.sMin[ch] || v < (double)cfg.vMin[ch]) {
+			PD_LOG_ERR("./cameraImgTest/CCameraImgTestColorRGB.cpp", 244,
+			           "RGB TEST ch=%d Error\n", ch);
+			if (ret == SCE_OK) {
+				errX = center.x;
+				errY = center.y;
+				ret = CAMERA_IMGTEST_ERR_COLOR_RGB;
+			}
 		}
 	}
 
-	float avg = (count > 0) ? ((float)(sumR + sumG + sumB) / (float)(count * 3)) : 0.0f;
-	result.metric = avg;
-	result.passed = (avg >= (float)param.thresholdMin && avg <= (float)param.thresholdMax) ? 1 : 0;
-	result.errorCode = SCE_OK;
-	return SCE_OK;
-}
-
-int CCameraImgTestWhiteCheckDot::execute(const CImgData &img, const CParamBase &param,
-                                         CCameraImgTestResult &result)
-{
-	int defects = 0;
-	for (int y = 1; y < img.height - 1; ++y) {
-		for (int x = 1; x < img.width - 1; ++x) {
-			SceUInt8 r, g, b;
-			img.getRgb(x, y, r, g, b);
-			int luma = (r + g + b) / 3;
-			if (luma < param.thresholdMin)
-				++defects;
-		}
-	}
-	result.metric = (float)defects;
-	result.passed = (defects <= param.thresholdMax) ? 1 : 0;
-	result.errorCode = SCE_OK;
-	return SCE_OK;
-}
-
-int CCameraImgTestWhiteCheckSpot::execute(const CImgData &img, const CParamBase &param,
-                                          CCameraImgTestResult &result)
-{
-	CCameraImgTestWhiteCheckDot dotCheck;
-	return dotCheck.execute(img, param, result);
-}
-
-int CCameraImgTestWhiteCheckBlack::execute(const CImgData &img, const CParamBase &param,
-                                           CCameraImgTestResult &result)
-{
-	int bright = 0;
-	for (int y = 0; y < img.height; ++y) {
-		for (int x = 0; x < img.width; ++x) {
-			SceUInt8 r, g, b;
-			img.getRgb(x, y, r, g, b);
-			if (((r + g + b) / 3) > param.thresholdMax)
-				++bright;
-		}
-	}
-	result.metric = (float)bright;
-	result.passed = (bright == 0) ? 1 : 0;
-	result.errorCode = SCE_OK;
-	return SCE_OK;
-}
-
-int CCameraImgTestWhiteCheckShading::execute(const CImgData &img, const CParamBase &param,
-                                             CCameraImgTestResult &result)
-{
-	SceUInt8 r, g, b;
-	img.getRgb(img.width / 2, img.height / 2, r, g, b);
-	float center = (float)(r + g + b) / 3.0f;
-	img.getRgb(8, 8, r, g, b);
-	float corner = (float)(r + g + b) / 3.0f;
-	result.metric = (center > 0.0f) ? (corner * 100.0f / center) : 0.0f;
-	result.passed = (result.metric >= (float)param.thresholdMin) ? 1 : 0;
-	result.errorCode = SCE_OK;
-	return SCE_OK;
-}
-
-extern "C" int pdLibCameraRunImgTest(int testType, const void *imgBuf, int width, int height,
-                                     const void *paramPtr, void *resultPtr)
-{
-	CImgData img((const SceUInt8 *)imgBuf, width, height);
-	CParamBase defaultParam(10, 245);
-	const CParamBase &param = paramPtr ? *(const CParamBase *)paramPtr : defaultParam;
-	CCameraImgTestResult localRes;
-	CCameraImgTestResult &res = resultPtr ? *(CCameraImgTestResult *)resultPtr : localRes;
-
-	switch (testType) {
-	case 0: { CCameraImgTestColorRedSquare t;   return t.execute(img, param, res); }
-	case 1: { CCameraImgTestColorResolution t;  return t.execute(img, param, res); }
-	case 2: { CCameraImgTestColorRGB t;         return t.execute(img, param, res); }
-	case 3: { CCameraImgTestColorFlare t;       return t.execute(img, param, res); }
-	case 4: { CCameraImgTestColorSolari t;      return t.execute(img, param, res); }
-	case 5: { CCameraImgTestWhiteCheckDot t;    return t.execute(img, param, res); }
-	case 6: { CCameraImgTestWhiteCheckSpot t;   return t.execute(img, param, res); }
-	case 7: { CCameraImgTestWhiteCheckBlack t;  return t.execute(img, param, res); }
-	case 8: { CCameraImgTestWhiteCheckShading t; return t.execute(img, param, res); }
-	default: return SCE_PD_ERROR_INVALID_ARG;
-	}
+	result.passed = (ret == SCE_OK) ? 1 : 0;
+	result.errorCode = ret;
+	return ret;
 }

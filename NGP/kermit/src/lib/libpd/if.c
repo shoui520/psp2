@@ -1,19 +1,33 @@
 /*
  * NGP/kermit/src/lib/libpd/if.c
  *
- * Network interface enumeration and control helpers over SceNetPsForSyscalls.
+ * Loopback (LO0: 127.0.0.1/255.0.0.0) interface bring-up & tear-down.
  */
 
 #include "libpd.h"
 
-int pdLibNetGetIfList(void *outBuf, int maxEntries)
+int pdNetIfLoUp(void)
 {
-	if (outBuf == SCE_NULL || maxEntries <= 0)
-		return SCE_PD_ERROR_INVALID_ARG;
-	return sceNetSyscallGetIfList(outBuf, maxEntries);
+	int ret = sceNetSyscallControl(0, 0, SCE_NULL, 0);
+	if (ret < 0)
+		PD_LOG_ERR("if.c", 23, "if.c, 23, ret=%x\n", ret);
+	return SCE_OK;
 }
 
-int pdLibNetIfControl(int ifIndex, int code, void *ptr, int len)
+int pdNetIfLoDown(void)
 {
-	return sceNetSyscallControl(ifIndex, code, ptr, len);
+	int ret = sceNetSyscallControl(0, 1, SCE_NULL, 0);
+	if (ret < 0)
+		PD_LOG_ERR("if.c", 106, "if.c, 106, ret=%x\n", ret);
+	return SCE_OK;
+}
+
+int pdLibNetIfUp(int ifIndex)
+{
+	return sceNetSyscallControl(ifIndex, 0, SCE_NULL, 0);
+}
+
+int pdLibNetIfDown(int ifIndex)
+{
+	return sceNetSyscallControl(ifIndex, 1, SCE_NULL, 0);
 }

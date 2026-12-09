@@ -10,18 +10,6 @@
 
 #define PD_DISP_ERROR_PARAM   ((int)0x80EE5001)
 
-typedef struct PdDispSurface {
-	SceUInt32 *base;
-	int        height;
-	int        width;
-	int        pitch;
-} PdDispSurface;
-
-typedef struct PdPoint {
-	int x;
-	int y;
-} PdPoint;
-
 typedef struct PdScreenSize {
 	int height;
 	int width;
@@ -59,13 +47,12 @@ int pdLibDrawInit(void)
 	return SCE_OK;
 }
 
-PdPoint *pdLibSetPoint(PdPoint *pt, int x, int y)
+void pdLibSetPoint(PdPoint *pt, SceInt32 x, SceInt32 y)
 {
 	if (pt != SCE_NULL) {
 		pt->x = x;
 		pt->y = y;
 	}
-	return pt;
 }
 
 int pdLibDrawSetPitch(int pitch)
@@ -99,21 +86,22 @@ int pdLibDispGetScreenSize(PdScreenSize *outSize)
 	return SCE_OK;
 }
 
-int pdLibDrawDot(const PdDispSurface *surf, const PdPoint *pt, SceUInt32 color)
+int pdLibDrawDot(const PdDrawSurface *surf, const PdPoint *pt, SceUInt32 color)
 {
 	if (surf == SCE_NULL || pt == SCE_NULL) {
 		PD_LOG_ERR("libpddisp.c", 219, "Parameter Error\n");
 		return PD_DISP_ERROR_PARAM;
 	}
-	if (pt->x >= 0 && pt->x < surf->width && pt->y >= 0 && pt->y < surf->height)
-		surf->base[pt->x + surf->pitch * pt->y] = color;
+	if (pt->x >= 0 && (SceUInt32)pt->x < surf->width && pt->y >= 0 && (SceUInt32)pt->y < surf->height)
+		((SceUInt32 *)surf->fb)[(SceUInt32)pt->x + surf->pitch * (SceUInt32)pt->y] = color;
 	return SCE_OK;
 }
 
-int pdLibDrawLine(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
+int pdLibDrawLine(const PdDrawSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
 {
 	int x0, y0, x1, y1;
 	int dx, dy, sx, sy;
+	SceUInt32 *fb;
 
 	if (surf == SCE_NULL || p0 == SCE_NULL || p1 == SCE_NULL) {
 		PD_LOG_ERR("libpddisp.c", 219, "Parameter Error\n");
@@ -121,6 +109,7 @@ int pdLibDrawLine(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p
 		return PD_DISP_ERROR_PARAM;
 	}
 
+	fb = (SceUInt32 *)surf->fb;
 	x0 = p0->x; y0 = p0->y;
 	x1 = p1->x; y1 = p1->y;
 	dx = (x1 > x0) ? (x1 - x0) : (x0 - x1);
@@ -132,8 +121,8 @@ int pdLibDrawLine(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p
 		int err = -dx;
 		int i;
 		for (i = 0; i <= dx; ++i) {
-			if (x0 >= 0 && x0 < surf->width && y0 >= 0 && y0 < surf->height)
-				surf->base[x0 + surf->pitch * y0] = color;
+			if (x0 >= 0 && (SceUInt32)x0 < surf->width && y0 >= 0 && (SceUInt32)y0 < surf->height)
+				fb[(SceUInt32)x0 + surf->pitch * (SceUInt32)y0] = color;
 			err += 2 * dy;
 			if (err >= 0) {
 				y0 += sy;
@@ -145,8 +134,8 @@ int pdLibDrawLine(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p
 		int err = -dy;
 		int i;
 		for (i = 0; i <= dy; ++i) {
-			if (x0 >= 0 && x0 < surf->width && y0 >= 0 && y0 < surf->height)
-				surf->base[x0 + surf->pitch * y0] = color;
+			if (x0 >= 0 && (SceUInt32)x0 < surf->width && y0 >= 0 && (SceUInt32)y0 < surf->height)
+				fb[(SceUInt32)x0 + surf->pitch * (SceUInt32)y0] = color;
 			err += 2 * dx;
 			if (err >= 0) {
 				x0 += sx;
@@ -158,7 +147,7 @@ int pdLibDrawLine(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p
 	return SCE_OK;
 }
 
-int pdLibDrawRect(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
+int pdLibDrawRect(const PdDrawSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
 {
 	int xMin, xMax, yMin, yMax;
 	PdPoint tl, tr, bl, br;
@@ -190,39 +179,46 @@ int pdLibDrawRect(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p
 	return ret;
 }
 
-int pdLibDrawRectFull(const PdDispSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
+int pdLibDrawRectFull(const PdDrawSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
 {
 	int xMin, xMax, yMin, yMax;
 	int x, y;
+	SceUInt32 *fb;
 
 	if (surf == SCE_NULL || p0 == SCE_NULL || p1 == SCE_NULL) {
 		PD_LOG_ERR("libpddisp.c", 390, "Parameter Error\n");
 		return PD_DISP_ERROR_PARAM;
 	}
 
+	fb = (SceUInt32 *)surf->fb;
 	xMin = (p0->x < p1->x) ? p0->x : p1->x;
 	xMax = (p0->x < p1->x) ? p1->x : p0->x;
 	yMin = (p0->y < p1->y) ? p0->y : p1->y;
 	yMax = (p0->y < p1->y) ? p1->y : p0->y;
 
 	for (y = yMin; y <= yMax; ++y) {
-		if (y < 0 || y >= surf->height)
+		if (y < 0 || (SceUInt32)y >= surf->height)
 			continue;
 		for (x = xMin; x <= xMax; ++x) {
-			if (x >= 0 && x < surf->width)
-				surf->base[x + surf->pitch * y] = color;
+			if (x >= 0 && (SceUInt32)x < surf->width)
+				fb[(SceUInt32)x + surf->pitch * (SceUInt32)y] = color;
 		}
 	}
 	return SCE_OK;
 }
 
-static inline void plot_pixel(const PdDispSurface *surf, int x, int y, SceUInt32 color)
+int pdLibDrawRectFill(const PdDrawSurface *surf, const PdPoint *p0, const PdPoint *p1, SceUInt32 color)
 {
-	if (x >= 0 && x < surf->width && y >= 0 && y < surf->height)
-		surf->base[x + surf->pitch * y] = color;
+	return pdLibDrawRectFull(surf, p0, p1, color);
 }
 
-int pdLibDrawCircle(const PdDispSurface *surf, const PdPoint *center, int radius, SceUInt32 color)
+static inline void plot_pixel(const PdDrawSurface *surf, int x, int y, SceUInt32 color)
+{
+	if (x >= 0 && (SceUInt32)x < surf->width && y >= 0 && (SceUInt32)y < surf->height)
+		((SceUInt32 *)surf->fb)[(SceUInt32)x + surf->pitch * (SceUInt32)y] = color;
+}
+
+int pdLibDrawCircle(const PdDrawSurface *surf, const PdPoint *center, int radius, SceUInt32 color)
 {
 	int x, y, d;
 
@@ -256,18 +252,20 @@ int pdLibDrawCircle(const PdDispSurface *surf, const PdPoint *center, int radius
 	return SCE_OK;
 }
 
-static void draw_hline(const PdDispSurface *surf, int x0, int x1, int y, SceUInt32 color)
+static void draw_hline(const PdDrawSurface *surf, int x0, int x1, int y, SceUInt32 color)
 {
 	int x;
-	if (y < 0 || y >= surf->height)
+	SceUInt32 *fb;
+	if (y < 0 || (SceUInt32)y >= surf->height)
 		return;
+	fb = (SceUInt32 *)surf->fb;
 	for (x = x0; x <= x1; ++x) {
-		if (x >= 0 && x < surf->width)
-			surf->base[x + surf->pitch * y] = color;
+		if (x >= 0 && (SceUInt32)x < surf->width)
+			fb[(SceUInt32)x + surf->pitch * (SceUInt32)y] = color;
 	}
 }
 
-int pdLibDrawCircleFull(const PdDispSurface *surf, const PdPoint *center, int radius, SceUInt32 color)
+int pdLibDrawCircleFull(const PdDrawSurface *surf, const PdPoint *center, int radius, SceUInt32 color)
 {
 	int x, y, d;
 
@@ -296,38 +294,50 @@ int pdLibDrawCircleFull(const PdDispSurface *surf, const PdPoint *center, int ra
 	return SCE_OK;
 }
 
-int pdLibDrawFill(const PdDispSurface *surf, SceUInt32 color)
+int pdLibDrawCircleFill(const PdDrawSurface *surf, const PdPoint *center, SceInt32 radius, SceUInt32 color)
 {
-	int y, x;
+	return pdLibDrawCircleFull(surf, center, (int)radius, color);
+}
+
+int pdLibDrawFill(const PdDrawSurface *surf, SceUInt32 color)
+{
+	SceUInt32 y, x;
+	SceUInt32 *fb;
 
 	if (surf == SCE_NULL) {
 		PD_LOG_ERR("libpddisp.c", 552, "Parameter Error\n");
 		return PD_DISP_ERROR_PARAM;
 	}
-	if (surf->base == SCE_NULL) {
+	if (surf->fb == SCE_NULL) {
 		PD_LOG_ERR("libpddisp.c", 556, "Parameter Error\n");
 		return PD_DISP_ERROR_PARAM;
 	}
 
+	fb = (SceUInt32 *)surf->fb;
 	for (y = 0; y < surf->height; ++y) {
-		SceUInt32 *row = surf->base + y * surf->pitch;
+		SceUInt32 *row = fb + y * surf->pitch;
 		for (x = 0; x < surf->pitch; ++x)
 			row[x] = color;
 	}
 	return SCE_OK;
 }
 
+int pdLibDrawPaint(const PdDrawSurface *surf, SceUInt32 color)
+{
+	return pdLibDrawFill(surf, color);
+}
+
 int pdLibDispFillColor(void *fb, SceUInt32 width, SceUInt32 height, SceUInt32 pitch, SceUInt32 abgr)
 {
-	PdDispSurface surf;
-	surf.base   = (SceUInt32 *)fb;
-	surf.width  = (int)width;
-	surf.height = (int)height;
-	surf.pitch  = (int)pitch;
+	PdDrawSurface surf;
+	surf.fb     = fb;
+	surf.width  = width;
+	surf.height = height;
+	surf.pitch  = pitch;
 	return pdLibDrawFill(&surf, abgr);
 }
 
-int pdLibDrawBmp(const PdDispSurface *surf, const char *path)
+int pdLibDrawBmp(const PdDrawSurface *surf, const char *path)
 {
 	SceUInt8 hdr[0x7A];
 	SceUID fd;
@@ -375,7 +385,7 @@ int pdLibDrawBmp(const PdDispSurface *surf, const char *path)
 	}
 
 	for (row = (int)imgH - 1; row >= 0; --row) {
-		SceUInt32 *dst = surf->base + row * surf->pitch;
+		SceUInt32 *dst = (SceUInt32 *)surf->fb + (SceUInt32)row * surf->pitch;
 		SceUInt32 x;
 
 		if (bufAvail < 0x10000u) {

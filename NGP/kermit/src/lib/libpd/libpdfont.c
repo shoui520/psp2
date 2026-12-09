@@ -8,24 +8,6 @@
 
 #define PD_FONT_ERROR_DRAW ((int)0x80EE5101)
 
-typedef struct PdDispSurface {
-	SceUInt32 *base;
-	int        height;
-	int        width;
-	int        pitch;
-} PdDispSurface;
-
-typedef struct PdPoint {
-	int x;
-	int y;
-} PdPoint;
-
-typedef struct PdFontStyle {
-	int       size;
-	int       spacing;
-	SceUInt32 color;
-} PdFontStyle;
-
 static const SceUInt8 s_font16x20[95][40] = {
 	{ /* 0x20 ' ' */
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -612,40 +594,72 @@ int pdLibFontTerm(void)
 	return SCE_OK;
 }
 
-int pdLibFontDrawText(const PdDispSurface *surf, const PdPoint *pos,
+int pdLibFontDrawText(const PdDrawSurface *surf, const PdPoint *pos,
                       const char *text, const PdFontStyle *style)
 {
 	int x = pos->x;
 	int y = pos->y;
 	const SceUInt8 *p = (const SceUInt8 *)text;
+	SceUInt32 *fbBase = (SceUInt32 *)surf->fb;
 
 	while (*p != 0) {
 		SceUInt8 ch = *p++;
-		if (x >= 0 && x + 15 < surf->pitch && (SceUInt32)y <= 524u &&
+		if (x >= 0 && (SceUInt32)(x + 15) < surf->pitch && (SceUInt32)y <= 524u &&
 		    ch >= 0x20u && ch <= 0x7Eu) {
 			const SceUInt8 *glyph = s_font16x20[ch - 0x20u];
 			int row;
 			for (row = 0; row < 20; ++row) {
-				SceUInt32 *dst = surf->base + (y + row) * surf->pitch + x;
+				SceUInt32 *dst = fbBase + (y + row) * (int)surf->pitch + x;
 				SceUInt8 b0 = glyph[row * 2];
 				SceUInt8 b1 = glyph[row * 2 + 1];
 				int bit;
 				for (bit = 0; bit < 8; ++bit) {
 					int shift = 7 - bit;
-					dst[bit]     = ((b0 >> shift) & 1u) ? style->color : 0u;
-					dst[bit + 8] = ((b1 >> shift) & 1u) ? style->color : 0u;
+					dst[bit]     = ((b0 >> shift) & 1u) ? style->fgColor : style->bgColor;
+					dst[bit + 8] = ((b1 >> shift) & 1u) ? style->fgColor : style->bgColor;
 				}
 			}
 		}
 		x += 16;
 	}
-	return PD_FONT_ERROR_DRAW;
+	return SCE_OK;
+}
+
+int pdLibFontDraw(const PdDrawSurface *surf, const PdPoint *pt, const char *str, const PdFontStyle *style)
+{
+	return pdLibFontDrawText(surf, pt, str, style);
+}
+
+int pdLibFontDrawLeft(const PdDrawSurface *surf, const PdPoint *pt, const char *str, const PdFontStyle *style)
+{
+	return pdLibFontDrawText(surf, pt, str, style);
+}
+
+int pdLibFontDrawCenter(const PdDrawSurface *surf, const PdPoint *pt, const char *str, const PdFontStyle *style)
+{
+	PdPoint centered;
+	SceSize len;
+
+	if (surf == SCE_NULL || pt == SCE_NULL || str == SCE_NULL || style == SCE_NULL)
+		return SCE_PD_ERROR_INVALID_ARG;
+	len = (SceSize)strlen(str);
+	centered.x = pt->x - (SceInt32)(len * 8u);
+	centered.y = pt->y;
+	return pdLibFontDrawText(surf, &centered, str, style);
+}
+
+int pdLibFontClearFb(void *fb)
+{
+	if (fb == SCE_NULL)
+		return SCE_PD_ERROR_INVALID_ARG;
+	memset(fb, 0, 960u * 544u * 4u);
+	return SCE_OK;
 }
 
 int pdLibFontDrawString(void *fb, int x, int y, SceUInt32 color, const char *text)
 {
-	PdDispSurface surf = { (SceUInt32 *)fb, 544, 960, 960 };
+	PdDrawSurface surf = { fb, 544, 960, 960 };
 	PdPoint pos = { x, y };
-	PdFontStyle style = { 16, 0, color };
+	PdFontStyle style = { 16, color, 0 };
 	return pdLibFontDrawText(&surf, &pos, text, &style);
 }

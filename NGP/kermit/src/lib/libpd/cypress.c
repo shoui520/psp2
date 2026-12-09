@@ -42,19 +42,23 @@ static int cypress_calib_thread(SceSize args, void *argp)
 	ret = ScePdTouch_1A0EDF60(1, senseMode);
 	if (ret < 0) {
 		PD_LOG_ERR("cypress.c", 524, "scePdTouchCalibrate(), ret=0x%08x\n", ret);
-		if (ret == (int)0x8025000A)
+		if (ret == (int)0x8025810A)
 			ret = PD_TOUCH_ERR_CALIB_FAIL;
 	}
 	sceKernelExitThread(ret);
 	return ret;
 }
 
-int pdLibTouchDevCypExecSelfTest(SceUInt32 port, int testId, void *outResult)
+int pdLibTouchDevCypExecSelfTestAll(SceUInt32 port, int testId, void *outResult)
 {
 	int ret, resumeRet;
 
-	if (port > 1 || outResult == SCE_NULL) {
+	if (port > 1u) {
 		PD_LOG_ERR("cypress.c", 302, "ret=0x%x\n", PD_TOUCH_ERR_PARAM);
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (outResult == SCE_NULL) {
+		PD_LOG_ERR("cypress.c", 306, "ret=0x%08x\n", PD_TOUCH_ERR_PARAM);
 		return PD_TOUCH_ERR_PARAM;
 	}
 
@@ -95,7 +99,7 @@ int pdLibTouchDevCypStopTouchDataScan(int port)
 		return ret;
 	}
 
-	ret = ScePdTouch_4CA60A34(0);
+	ret = ScePdTouch_4CA60A34();
 	if (ret < 0) {
 		PD_LOG_ERR("cypress.c", 363, "scePdTouchUpdateInit(), ret=0x%08x\n", ret);
 		return ret;
@@ -138,7 +142,7 @@ int pdLibTouchDevCypRestartTouchDataScan(int port)
 		return ret;
 	}
 
-	ret = ScePdTouch_0F5848A6(0);
+	ret = ScePdTouch_0F5848A6();
 	if (ret < 0) {
 		PD_LOG_ERR("cypress.c", 419, "scePdTouchUpdateTerm(), ret=0x%08x\n", ret);
 		return ret;
@@ -152,9 +156,10 @@ int pdLibTouchDevCypRestartTouchDataScan(int port)
 	return ret;
 }
 
-int pdLibTouchDevCypCalibrate(int port, SceUInt8 senseMode)
+int pdLibTouchDevCypExecCalibration(int port, int mode)
 {
-	int ret, exitStatus = 0;
+	int ret, delRet, exitStatus = 0;
+	SceUInt8 senseMode = (SceUInt8)mode;
 	SceUInt timeout = 10000000u;
 
 	if (port != 1) {
@@ -192,9 +197,10 @@ int pdLibTouchDevCypCalibrate(int port, SceUInt8 senseMode)
 		}
 	}
 
-	int delRet = sceKernelDeleteThread(s_calibThreadId);
+	delRet = sceKernelDeleteThread(s_calibThreadId);
 	if (delRet < 0) {
-		if (ret >= 0) ret = delRet;
+		if (ret >= 0)
+			ret = delRet;
 		PD_LOG_ERR("cypress.c", 498, "sceKernelDeleteThread() ret=0x%x\n", delRet);
 	} else {
 		s_calibThreadId = -1;
@@ -202,9 +208,78 @@ int pdLibTouchDevCypCalibrate(int port, SceUInt8 senseMode)
 	return ret;
 }
 
-int pdLibTouchDevCypGetPanelScanData(void *outBuf, SceUInt32 dataNum, int port, SceUInt8 dataId)
+int pdLibTouchDevCypGetCalibrationData(const void *req, void *resp)
+{
+	const SceUInt8 *reqBytes = (const SceUInt8 *)req;
+	SceUInt8 *respBytes = (SceUInt8 *)resp;
+	int ret;
+
+	if (reqBytes == SCE_NULL || respBytes == SCE_NULL) {
+		PD_LOG_ERR("cypress.c", 546, "Param Error\n");
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (reqBytes[0] != 1u) {
+		PD_LOG_ERR("cypress.c", 551, "Param Error, ch=%d\n", reqBytes[0]);
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (s_scanStopped != 1) {
+		PD_LOG_ERR("cypress.c", 558, "Parameter error\n");
+		return PD_TOUCH_ERR_NOT_STOPPED;
+	}
+
+	ret = ScePdTouch_4C2BF081(reqBytes, respBytes);
+	if (ret < 0) {
+		PD_LOG_ERR("cypress.c", 565, "scePdTouchRetrieveDataStructure(), ret=0x%08x\n", ret);
+		return ret;
+	}
+	if (reqBytes[4] != respBytes[0]) {
+		PD_LOG_ERR("cypress.c", 570, "ReadDataNum Error, req=%d, resp=%d\n",
+		           reqBytes[4], respBytes[0]);
+		return PD_TOUCH_ERR_ZERO_DATA;
+	}
+	return ret;
+}
+
+int pdLibTouchDevCypInitPanelScan(int port, int mode)
+{
+	int ret;
+
+	if (port != 1) {
+		PD_LOG_ERR("cypress.c", 598, "Param Error, ch=%d\n", port);
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (s_scanStopped != 1) {
+		PD_LOG_ERR("cypress.c", 605, "Parameter error\n");
+		return PD_TOUCH_ERR_NOT_STOPPED;
+	}
+	ret = ScePdTouch_2E9F320D(1, mode);
+	if (ret < 0)
+		PD_LOG_ERR("cypress.c", 612, "scePdTouchInitializePanelScan(), ret=0x%08x\n", ret);
+	return ret;
+}
+
+int pdLibTouchDevCypExecPanelScan(int port, int mode)
+{
+	int ret;
+
+	if (port != 1) {
+		PD_LOG_ERR("cypress.c", 628, "Param Error, ch=%d\n", port);
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (s_scanStopped != 1) {
+		PD_LOG_ERR("cypress.c", 635, "Parameter error\n");
+		return PD_TOUCH_ERR_NOT_STOPPED;
+	}
+	ret = ScePdTouch_245ED490(1, mode);
+	if (ret < 0)
+		PD_LOG_ERR("cypress.c", 642, "scePdTouchExecPanelScan(), ret=0x%08x\n", ret);
+	return ret;
+}
+
+int pdLibTouchDevCypGetPanelScanData(void *outBuf, int count, int port, int mode)
 {
 	SceUInt8 *dst = (SceUInt8 *)outBuf;
+	SceUInt32 dataNum = (SceUInt32)count;
 	CypPanelScanReq req;
 	CypPanelScanResp resp;
 	int ret = SCE_OK;
@@ -223,18 +298,19 @@ int pdLibTouchDevCypGetPanelScanData(void *outBuf, SceUInt32 dataNum, int port, 
 	}
 
 	req.port   = 1;
-	req.dataId = dataId;
+	req.dataId = (SceUInt8)mode;
 	req.offset = 0;
 	req.count  = 16;
 
-	while (req.offset < dataNum) {
+	do {
 		memset(&resp, 0, sizeof(resp));
 		ret = ScePdTouch_BC3EBAC4(&req, &resp);
 		if (ret < 0) {
 			PD_LOG_ERR("cypress.c", 690, "scePdTouchRetrievePanelScan(), ret=0x%08x\n", ret);
 			return ret;
 		}
-		if (resp.readNum == 0) {
+		PD_LOG_DBG("cypress.c", 694, "readDataNum = %d\n", resp.readNum);
+		if (resp.readNum == 0u) {
 			PD_LOG_DBG("cypress.c", 698, "ReadDataNum Error, dataNum = %d, read.dataNum = %d\n",
 			           (int)dataNum, (int)req.offset);
 			return PD_TOUCH_ERR_ZERO_DATA;
@@ -242,55 +318,109 @@ int pdLibTouchDevCypGetPanelScanData(void *outBuf, SceUInt32 dataNum, int port, 
 		memcpy(dst, resp.data, (size_t)resp.readNum * 2u);
 		dst += resp.readNum * 2;
 		req.offset = (SceUInt16)(req.offset + resp.readNum);
-	}
+		PD_LOG_DBG("cypress.c", 719, "input offset=%d\n", (int)req.offset);
+	} while (req.offset < dataNum);
+
+	PD_LOG_DBG("cypress.c", 723, "dataNum Over Finish, dataNum = %d, read.dataNum = %d\n",
+	           (int)dataNum, (int)req.offset);
 	return ret;
 }
 
 int pdLibTouchDevCypGetReferenceAll(SceUInt32 port, SceUInt32 cmdMode, void *buf, SceUInt32 bufSize,
-                                    SceUInt32 *outCols, SceUInt32 *outRows)
+                                    SceInt32 *outRows, SceInt32 *outCols)
 {
 	SceUInt32 dataNum;
 	SceUInt8 dataId;
 	int ret, restartRet;
 
 	PD_LOG_DBG("cypress.c", 186, "%s() called\n", "pdLibTouchDevCypGetReferenceAll");
-	if (port > 1 || buf == SCE_NULL || outCols == SCE_NULL || outRows == SCE_NULL)
-		return PD_TOUCH_ERR_PARAM;
+	PD_LOG_DBG("cypress.c", 188, "ch : 0x%08x\n", port);
+	PD_LOG_DBG("cypress.c", 189, "cmd_mode : 0x%02x\n", cmdMode);
+	PD_LOG_DBG("cypress.c", 190, "bufsz : 0x%08x\n", bufSize);
 
-	if (cmdMode == 16) {
-		dataId = 2; dataNum = 180;
-	} else if (cmdMode == 17) {
-		dataId = 5; dataNum = 28;
-	} else if (cmdMode <= 2) {
-		dataId = (SceUInt8)cmdMode; dataNum = 180;
-	} else if (cmdMode <= 5) {
-		dataId = (SceUInt8)cmdMode; dataNum = 28;
+	if (port > 1u) {
+		PD_LOG_ERR("cypress.c", 194, "ret=0x%x\n", PD_TOUCH_ERR_PARAM);
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (buf == SCE_NULL || outRows == SCE_NULL || outCols == SCE_NULL) {
+		PD_LOG_ERR("cypress.c", 198, "ret=0x%08x\n", PD_TOUCH_ERR_PARAM);
+		return PD_TOUCH_ERR_PARAM;
+	}
+
+	if (cmdMode == 16u) {
+		dataId = 2;
+		dataNum = 180u;
+	} else if (cmdMode == 17u) {
+		dataId = 5;
+		dataNum = 28u;
+	} else if (cmdMode <= 2u) {
+		dataId = (SceUInt8)cmdMode;
+		dataNum = 180u;
+	} else if (cmdMode <= 5u) {
+		dataId = (SceUInt8)cmdMode;
+		dataNum = 28u;
 	} else {
+		PD_LOG_ERR("cypress.c", 215, "ret=0x%08x\n", PD_TOUCH_ERR_PARAM);
 		return PD_TOUCH_ERR_PARAM;
 	}
 
 	if (bufSize < dataNum) {
 		PD_LOG_ERR("cypress.c", 237, "dataNum > bufsz Error, dataNum=%d, bufsz=%d\n",
 		           (int)dataNum, (int)bufSize);
+		restartRet = pdLibTouchDevCypRestartTouchDataScan((int)port);
+		if (restartRet < 0)
+			PD_LOG_ERR("cypress.c", 268, "pdLibTouchDevCypRestartTouchDataScan() : 0x%08x\n", restartRet);
 		return PD_TOUCH_ERR_PARAM;
 	}
 
 	ret = pdLibTouchDevCypStopTouchDataScan((int)port);
-	if (ret < 0)
+	if (ret < 0) {
+		PD_LOG_ERR("cypress.c", 244, "pdLibTouchDevCypStopTouchDataScan(), ret=0x%08x\n", ret);
 		return ret;
+	}
 
-	ret = ScePdTouch_245ED490(1, 0);
-	if (ret >= 0) {
-		ret = pdLibTouchDevCypGetPanelScanData(buf, dataNum, 1, dataId);
-		if (ret >= 0) {
-			*outCols = 18;
-			*outRows = 10;
+	ret = pdLibTouchDevCypExecPanelScan((int)port, 0);
+	if (ret < 0) {
+		PD_LOG_ERR("cypress.c", 250, "pdLibTouchDevCypExecPanelScan() : 0x%08x\n", ret);
+	} else {
+		ret = pdLibTouchDevCypGetPanelScanData(buf, (int)dataNum, 1, dataId);
+		if (ret < 0) {
+			PD_LOG_ERR("cypress.c", 256, "pdLibTouchDevCypGetPanelScanData() : 0x%08x\n", ret);
+		} else {
+			*outRows = 18;
+			*outCols = 10;
 		}
 	}
 
 	restartRet = pdLibTouchDevCypRestartTouchDataScan((int)port);
-	if (ret == 0 && restartRet < 0)
-		ret = restartRet;
+	if (restartRet < 0) {
+		if (ret == 0)
+			ret = restartRet;
+		PD_LOG_ERR("cypress.c", 268, "pdLibTouchDevCypRestartTouchDataScan() : 0x%08x\n", restartRet);
+	}
+	return ret;
+}
+
+int pdLibTouchDevCypExecSelfTest(SceUInt32 *outRes, int port, int testType)
+{
+	int ret;
+
+	if (outRes == SCE_NULL) {
+		PD_LOG_ERR("cypress.c", 740, "Param Error\n");
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (port != 1) {
+		PD_LOG_ERR("cypress.c", 745, "Param Error, ch=%d\n", port);
+		return PD_TOUCH_ERR_PARAM;
+	}
+	if (s_scanStopped != 1) {
+		PD_LOG_ERR("cypress.c", 752, "Parameter error\n");
+		return PD_TOUCH_ERR_NOT_STOPPED;
+	}
+
+	ret = ScePdTouch_B10D70E7(1, testType, outRes);
+	if (ret < 0)
+		PD_LOG_ERR("cypress.c", 759, "scePdTouchExecSelfTestExtention(), ret=0x%08x\n", ret);
 	return ret;
 }
 
@@ -299,16 +429,16 @@ int pdLibTouchCalibrate(int port)
 	int ret = pdLibTouchDevCypStopTouchDataScan(port);
 	if (ret < 0)
 		return ret;
-	ret = pdLibTouchDevCypCalibrate(port, 0);
+	ret = pdLibTouchDevCypExecCalibration(port, 0);
 	pdLibTouchDevCypRestartTouchDataScan(port);
 	return ret;
 }
 
 int pdLibTouchPanelScan(int port, int scanType, void *outBuf, SceSize outSize)
 {
-	SceUInt32 cols = 0, rows = 0;
+	SceInt32 rows = 0, cols = 0;
 	return pdLibTouchDevCypGetReferenceAll((SceUInt32)port, (SceUInt32)scanType,
-	                                       outBuf, outSize, &cols, &rows);
+	                                       outBuf, outSize, &rows, &cols);
 }
 
 int pdLibTouchCypressGetVersion(int port, SceUInt32 *version)

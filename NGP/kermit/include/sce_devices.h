@@ -30,6 +30,10 @@ extern "C" {
 #define SCE_CTRL_VOLDOWN    0x00200000
 #define SCE_CTRL_POWER      0x40000000
 
+#define SCE_CTRL_MODE_DIGITAL      0
+#define SCE_CTRL_MODE_ANALOG       1
+#define SCE_CTRL_MODE_ANALOG_WIDE  2
+
 typedef struct SceCtrlData {
 	SceUInt64 timeStamp;
 	SceUInt32 buttons;
@@ -94,6 +98,14 @@ typedef struct SceTouchData {
 	SceTouchReport report[SCE_TOUCH_MAX_REPORT];
 } SceTouchData;
 
+typedef struct SceTouchDeviceInfo {
+	SceUInt16 vendorId;
+	SceUInt16 firmwareRev;
+	SceUInt16 configRev;
+	SceUInt8  hwVersion;
+	SceUInt8  vendorInfo;
+} SceTouchDeviceInfo;
+
 int sceTouchGetPanelInfo(SceUInt32 port, SceTouchPanelInfo *pPanelInfo);
 int sceTouchGetDeviceInfo(SceUInt32 port, void *pInfo);
 int sceTouchSetSamplingState(SceUInt32 port, SceUInt32 state);
@@ -131,12 +143,20 @@ int sceMotionMagnetometerOff(void);
 int sceMotionGetMagnetometerState(void);
 int sceMotionSetAngleThreshold(float angle);
 int sceMotionSetDeadband(int deadband);
+int sceMotionGetDeadband(void);
 int sceMotionSetTiltCorrection(int tiltCorrection);
+int sceMotionGetTiltCorrection(void);
+int sceMotionSetGyroBiasCorrection(int setValue);
+int sceMotionGetGyroBiasCorrection(void);
 
-int sceMotionDevRead(void *buf, int count);
+int sceMotionDevRead(void *buf, int count, SceUInt32 *info);
 int sceMotionDevRead2(void *buf, int count);
 int sceMotionDevSamplingStart(void);
 int sceMotionDevSamplingStop(void);
+int sceMotionDevMagnSamplingStart(void);
+int sceMotionDevSetSamplingMode(SceUInt32 mode);
+int sceMotionDevIsReady(void);
+int sceMotionDevGetDeviceInfo(void *deviceInfo);
 int sceMotionDevGetAccCalibData(void *buf);
 int sceMotionDevGetGyroCalibData(void *buf);
 int sceMotionDevGetGyroBias(void *buf);
@@ -258,17 +278,17 @@ int sceM4vdecDeleteDecoder(void *pCtrl);
 int sceM4vdecDecode(const void *pCtrl, const void *pAuInfo, void *pArrayPicture);
 int sceM4vdecDecodeStop(const void *pCtrl, void *pArrayPicture);
 
-int sceVideoencQueryMemSize(SceUInt32 codecType, const void *pInitParam, void *pMemInfo);
-int sceVideoencInitLibraryWithUnmapMem(SceUInt32 codecType, const void *pInitParam);
+int sceVideoencQueryMemSize(SceUInt32 codecType, SceUInt32 opt, const void *pInitParam, SceUInt32 *pMemSize);
+int sceVideoencInitLibraryWithUnmapMem(SceUInt32 codecType, const void *pUnmapMem, SceUInt32 opt, const void *pInitParam);
 int sceVideoencTermLibrary(SceUInt32 codecType);
 int sceAvcencQueryEncoderMemSize(SceUInt32 codecType, const void *pEncInfo, void *pMemInfo);
 int sceAvcencCreateEncoder(SceUInt32 codecType, void *pCtrl, const void *pEncInfo);
 int sceAvcencDeleteEncoder(void *pCtrl);
-int sceAvcencSetAvailablePreset(void *pCtrl, const void *pPreset);
-int sceAvcencCsc(void *pCtrl, void *pDst, const void *pSrc);
-int sceAvcencEncode(void *pCtrl, const void *pAu, void *pPic);
-int sceAvcencEncodeStop(void *pCtrl);
-int sceAvcencGetNalUnit(void *pCtrl, void *pNal);
+int sceAvcencSetAvailablePreset(SceUInt32 codecType, SceUInt32 preset);
+int sceAvcencCsc(void *pDst, const void *pSrc);
+int sceAvcencEncode(void *pCtrl, const void *pAu, void *pOut);
+int sceAvcencEncodeStop(void *pCtrl, void *pOut);
+int sceAvcencGetNalUnit(void *pCtrl, SceUInt32 idx, void *pNal);
 
 /* Power / Wlan / Bt / Bbmc / Gps / Usb */
 int scePowerRequestColdReset(void);
@@ -278,7 +298,7 @@ int scePowerCancelRequest(void);
 int scePowerSetConfigurationMode(int mode);
 int scePowerGetBatteryLifePercent(void);
 
-int sceWlanGetConfiguration(void *cfg);
+int sceWlanGetConfiguration(void);
 int sceWlanSetConfiguration(int configVal);
 
 int sceBtRegisterCallback(SceUID cb, int unused, int flags1, int flags2);
@@ -290,8 +310,8 @@ int sceBtStartInquiry(void);
 int sceBtStopInquiry(void);
 int sceBtSetInquiryScan(int enable);
 int sceBtSetInquiryResultForTest(void *buf);
-int sceBtSetStatusForTest(SceUInt32 mac0, SceUInt32 mac1, int status);
-int sceBtGetStatusForTest(SceUInt32 mac0, SceUInt32 mac1, void *status);
+int sceBtSetStatusForTest(int cmd, const void *buf, SceSize size);
+int sceBtGetStatusForTest(int cmd, void *buf, SceSize size);
 int sceBtGetDeviceName(SceUInt32 mac0, SceUInt32 mac1, char *name);
 int sceBtGetRegisteredInfo(int device, int unk, void *info, SceSize size);
 int sceBtDeleteRegisteredInfo(SceUInt32 mac0, SceUInt32 mac1);
@@ -301,18 +321,18 @@ int sceBtStartDisconnect(SceUInt32 mac0, SceUInt32 mac1);
 int sceBtReplyPinCode(SceUInt32 mac0, SceUInt32 mac1, const void *pin, SceSize len);
 int sceBtReplyUserConfirmation(SceUInt32 mac0, SceUInt32 mac1, int accept);
 
-int sceBbmcTurnOn(void);
+int sceBbmcTurnOn(SceUID subId);
 int sceBbmcTurnOff(void);
-int sceBbmcSetLPMMode(int mode);
-int sceBbmcGetDriverInfo(void *info);
+int sceBbmcSetLPMMode(SceUID subId);
+int sceBbmcGetDriverInfo(SceUID subId, void *info);
 int sceBbmcGetFailureInfo(void *info);
 int sceBbmcGetIdStorageFrom3GModule(void *buf, SceSize size);
-int sceBbmcSubscribeFeatureId(int id, SceUID cb);
-int sceBbmcUnsubscribeFeature(int id);
-int sceBbmcResumeSubscriberCallback(void);
-int sceBbmcClearEvent(void);
-int sceBbmcSetupGetValueStart(void *req);
-int sceBbmcSetupGetValueDone(void *res);
+int sceBbmcSubscribeFeatureId(int flag, SceUInt32 featureMask, SceUID cb);
+int sceBbmcUnsubscribeFeature(SceUID subId);
+int sceBbmcResumeSubscriberCallback(SceUID subId);
+int sceBbmcClearEvent(SceUID subId, SceUInt32 mask);
+int sceBbmcSetupGetValueStart(SceUID subId, int flag, int arg);
+int sceBbmcSetupGetValueDone(SceUID subId, int flag, void *buf, SceSize size);
 int sceBbmcUsbExtIfStart(void);
 int sceBbmcUsbExtIfStop(void);
 int sceBbmcUsbExtIfRead(void *buf, SceSize size);
@@ -334,14 +354,14 @@ int sceUsbServAccessoryActivate(void);
 int sceUsbServAccessoryDeactivate(void);
 int SceUdcd_FCD876FB(int arg);
 
-int SceUsbDevSerial_DAE5C362(void);
+int SceUsbDevSerial_DAE5C362(int mode);
 int SceUsbDevSerial_9F497D4E(void);
-int SceUsbDevSerial_4437FF2D(void *arg0, int arg1);
-int SceUsbDevSerial_57FBB08C(void *arg0, int arg1);
-int SceUsbDevSerial_6F2B3960(void *arg0, int arg1);
-int SceUsbDevSerial_918D359E(int arg0);
-int SceUsbDevSerial_C0FDECAF(void *arg0, int arg1);
-int SceUsbDevSerial_F0C3F3D4(void *arg0, int arg1);
+int SceUsbDevSerial_4437FF2D(const void *buf, SceSize len);
+int SceUsbDevSerial_57FBB08C(void *buf, SceSize len);
+int SceUsbDevSerial_6F2B3960(void);
+int SceUsbDevSerial_918D359E(SceUInt32 cmd, void *arg, SceSize size);
+int SceUsbDevSerial_C0FDECAF(void);
+int SceUsbDevSerial_F0C3F3D4(void);
 
 /* SceUsbdForUser */
 int sceUsbdInit(SceUID *uid);
@@ -349,20 +369,20 @@ int sceUsbdEnd(SceUID uid);
 int sceUsbdGetDeviceList(SceUID uid, SceSize num, void *list);
 int sceUsbdGetDescriptorSize(SceUID uid, SceUInt32 devId);
 int sceUsbdGetDescriptor(SceUID uid, SceUInt32 devId, void *buf, SceSize size);
-int sceUsbdGetDeviceSpeed(SceUID uid, SceUInt32 devId, SceUInt8 *speed);
+int sceUsbdGetDeviceSpeed(SceUID uid, SceUInt32 devId, SceUInt32 *speed);
 int sceUsbdRegisterLdd(SceUID uid, const char *name);
 int sceUsbdRegisterCompositeLdd(SceUID uid, const char *name);
 int sceUsbdUnregisterLdd(SceUID uid, const char *name);
-int sceUsbdAttach(SceUID uid, void *ldd, SceUInt32 devId);
-int sceUsbdAttachCompositeLdd(SceUID uid, const char *name, SceUInt32 devId);
-int sceUsbdOpenPipe(SceUID uid, SceUInt32 devId, const void *epDesc);
+int sceUsbdAttach(SceUID uid, SceUID driverId, SceUInt32 bus, SceUInt32 device);
+int sceUsbdAttachCompositeLdd(SceUID uid, const void *param);
+int sceUsbdOpenPipe(SceUID uid, const void *pipeParam);
 int sceUsbdOpenDefaultPipe(SceUID uid, SceUInt32 devId);
 int sceUsbdClosePipe(SceUID uid, SceUID pipeId);
 int sceUsbdTransferData(SceUID uid, void *req);
-int sceUsbdIsochTransferData(SceUID uid, void *req);
+int sceUsbdIsochTransferData(SceUID uid, SceUID pipeId, void *req);
 int sceUsbdReceiveEvent(SceUID uid, void *ev);
-int sceUsbdGetTransferStatus(SceUID uid, SceUID reqId, SceUInt8 *status, SceSize *len);
-int sceUsbdGetIsochTransferStatus(SceUID uid, SceUID reqId, void *status);
+int sceUsbdGetTransferStatus(SceUID uid, void *status);
+int sceUsbdGetIsochTransferStatus(SceUID uid, void *status);
 
 /* SceSbl* & SceVshBridge */
 int sceSblPmMgrGetProductModeForUser(int *mode);
@@ -371,26 +391,26 @@ int sceSblQafMgrIsAllowNonQAPup(int *allow);
 int sceSblUtMgrReadUtoken(void *buf, SceSize size);
 int sceSblUtMgrUpdateUtoken(const void *buf, SceSize size);
 
-int sceSblUsGetUpdateMode(int *mode);
-int sceSblUsSetUpdateMode(int mode);
+int sceSblUsGetUpdateMode(SceUInt8 *mode);
+int sceSblUsSetUpdateMode(SceUInt32 mode);
 int sceSblUsVerifyPup(const char *path);
 int sceSblUsVerifyPupHeader(const void *hdr, SceSize size);
 int sceSblUsVerifyPupSegment(const void *seg, SceSize size, int index);
 int sceSblUsVerifyPupSegmentById(int id, const void *seg, SceSize size);
 int sceSblUsVerifyPupWatermark(const void *wm, SceSize size);
 int sceSblUsVerifyPupAdditionalSign(const void *sig, SceSize size);
-int sceSblUsInspectSpackage(const void *spkg, SceSize size, void *info);
+int sceSblUsInspectSpackage(int spkgType, void *opt, int flags);
 int sceSblUsGetSpkgInfo(int id, void *info);
-int sceSblUsExtractSpackage(int id, void *dst, SceSize size);
-int sceSblUsGetExtractSpackage(int id, void *dst, SceSize size);
-int sceSblUsUpdateSpackage(int id, const void *src, SceSize size);
+int sceSblUsExtractSpackage(int spkgType, void *opt, int flags);
+int sceSblUsGetExtractSpackage(int spkgType, int subId, void *opt);
+int sceSblUsUpdateSpackage(int spkgType, void *opt, int flags);
 int sceSblUsAllocateBuffer(SceSize size, void **buf);
 int sceSblUsReleaseBuffer(void *buf);
 int sceSblUsInformUpdateStarted(void);
 int sceSblUsInformUpdateOngoing(int phase);
 int sceSblUsInformUpdateFinished(void);
 int sceSblUsPowerControl(int mode);
-int sceSblUsGetStatus(int *status);
+int sceSblUsGetStatus(int mode, int index, void *opt);
 int sceSblUsCheckSystemIntegrity(void);
 int sceSblUsGetApplicableVersion(SceUInt32 *ver);
 int sceSblUsSetSwInfoInt(const char *key, int val);
@@ -412,8 +432,8 @@ int _vshSblAimgrGetPscode2(void *pscode);
 int _vshSblAimgrGetVisibleId(void *vid);
 int vshSblAimgrIsCEX(void);
 int vshSblPmMgrSetSdModeOff(void);
-int _vshSblSsGetNvsData(SceUInt32 offset, void *buf, SceSize size);
-int _vshSblSsSetNvsData(SceUInt32 offset, const void *buf, SceSize size);
+int _vshSblSsGetNvsData(SceUInt32 offset, void *buf, SceSize size, SceSize *outSize);
+int _vshSblSsSetNvsData(SceUInt32 offset, const void *buf, SceSize size, SceSize *outSize);
 int vshIdStorageLookup(SceUInt16 leaf, SceUInt32 offset, void *buf, SceSize size);
 int vshIdStorageReadLeaf(SceUInt16 leaf, void *buf);
 int vshIdStorageWriteLeaf(SceUInt16 leaf, const void *buf);
@@ -422,11 +442,11 @@ int vshIdStorageDeleteLeaf(SceUInt16 leaf);
 int vshIdStorageUpdate(SceUInt16 leaf, SceUInt32 offset, const void *buf, SceSize size);
 int vshIdStorageFlush(void);
 int _vshSysconGetHardwareInfo(void *info);
-int _vshSysconGetHardwareInfo2(void *info, SceSize size);
+int _vshSysconGetHardwareInfo2(void *info, SceSize *size);
 int _vshSysconGetManualChargeMode(int *mode);
 int _vshSysconGetManufacturesStatus(int *status);
 int _vshSysconGetUsbDetStatus(int *status);
-int vshSysconGetBatteryCalibData(void *buf, SceSize size);
+int vshSysconGetBatteryCalibData(int *vRam, int *vCal, int *cRam, int *cCal);
 int vshSysconGetLogInfo(void *info);
 int vshSysconLogStart(void);
 int vshSysconLogStartWaiting(void);
@@ -435,8 +455,8 @@ int vshSysconEnableHibernateIO(int enable);
 int vshSysconBeginConfigstorageTransaction(void);
 int vshSysconCommitConfigstorageTransaction(void);
 int vshSysconEndConfigstorageTransaction(void);
-int vshSysconLoadConfigstorageScript(const void *buf, SceSize size);
-int vshSysconVerifyConfigstorageScript(const void *buf, SceSize size);
+int vshSysconLoadConfigstorageScript(SceUInt32 offset, const void *buf, SceSize size);
+int vshSysconVerifyConfigstorageScript(SceUInt32 offset, const void *buf, SceSize size);
 
 /* SceNetPsForSyscalls */
 int sceNetSyscallSocket(const char *name, int domain, int type, int protocol);

@@ -133,6 +133,84 @@ char *strchr(const char *s, int c)
 	return sceClibStrchr(s, c);
 }
 
+char *strcpy(char *dst, const char *src)
+{
+	char *out = dst;
+	while ((*dst++ = *src++) != '\0')
+		;
+	return out;
+}
+
+int abs(int x)
+{
+	return (x < 0) ? -x : x;
+}
+
+float fabsf(float x)
+{
+	return (x < 0.0f) ? -x : x;
+}
+
+unsigned long strtoul(const char *nptr, char **endptr, int base)
+{
+	const char *p = nptr;
+	unsigned long acc = 0;
+	int neg = 0;
+	int any = 0;
+
+	if (p == SCE_NULL) {
+		if (endptr != SCE_NULL)
+			*endptr = SCE_NULL;
+		return 0;
+	}
+
+	while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v')
+		p++;
+
+	if (*p == '-') {
+		neg = 1;
+		p++;
+	} else if (*p == '+') {
+		p++;
+	}
+
+	if ((base == 0 || base == 16) && p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
+		p += 2;
+		base = 16;
+	} else if (base == 0) {
+		base = (*p == '0') ? 8 : 10;
+	}
+
+	if (base < 2 || base > 36) {
+		if (endptr != SCE_NULL)
+			*endptr = (char *)nptr;
+		return 0;
+	}
+
+	while (*p != '\0') {
+		int c = (unsigned char)*p;
+		int d;
+		if (c >= '0' && c <= '9')
+			d = c - '0';
+		else if (c >= 'a' && c <= 'z')
+			d = c - 'a' + 10;
+		else if (c >= 'A' && c <= 'Z')
+			d = c - 'A' + 10;
+		else
+			break;
+		if (d >= base)
+			break;
+		acc = acc * (unsigned long)base + (unsigned long)d;
+		any = 1;
+		p++;
+	}
+
+	if (endptr != SCE_NULL)
+		*endptr = (char *)(any ? p : nptr);
+
+	return neg ? (unsigned long)(-(long)acc) : acc;
+}
+
 char *strstr(const char *haystack, const char *needle)
 {
 	SceSize nlen;

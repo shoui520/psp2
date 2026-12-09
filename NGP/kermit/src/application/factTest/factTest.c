@@ -1,10 +1,13 @@
 /*
  * NGP/kermit/src/application/factTest/factTest.c
  *
- * Main entry point, 29-entry factory command dispatch table, observer threads
- * (_pdFactStopPowerTickThread, _pdFactUartObserveThread,
- *  _pdFactMicroUsbObserveThread, _pdFactDisplayMicroUsbStateThread),
- * and hardware bring-up / standby teardown matching factTest_3.50_sdk400_base.elf.
+ * Full IDA-faithful reimplementation of Sony's SDK 4.00 factTest.c
+ * (0x8100031c..0x810014d4 + main @ 0x810365ac):
+ *   - 29-entry command dispatch table (0x810E0528)
+ *   - Power save cancel thread (_pdFactStopPowerTickThread)
+ *   - Multi-connector UART & Micro-USB observer threads
+ *   - Micro-USB state display thread
+ *   - Hardware detection, LCD init, config/updater boot, main dispatch & standby
  */
 
 #include "factTest.h"
@@ -14,18 +17,24 @@ SceUID             g_factCurrentIfMutex  = -1;
 SceUID             g_factChangingIfMutex = -1;
 SceUID             g_factFbMemUid[2]     = { -1, -1 };
 SceDisplayFrameBuf g_factFbParam[2];
+volatile int       g_factJigStopFlag     = 0;
 
-static SceUID s_powerTickEvf    = -1;
-static SceUID s_microUsbEvf     = -1;
-static SceUID s_microUsbDispEvf = -1;
-static char   s_mediaRoot[16]   = "sd0:";
+static SceUID s_pwrCancelEvf   = -1; /* 0x818EC084 */
+static SceUID s_uartObserveEvf = -1; /* 0x818EC088 */
+static SceUID s_usbDispEvf     = -1; /* 0x818EC090 */
+static SceUID s_pwrCancelTid   = -1; /* 0x818EC094 */
+static SceUID s_uartObserveTid = -1; /* 0x818EC098 */
+static SceUID s_usbDispTid     = -1; /* 0x818EC09C */
 
-/* Interface switch callbacks (command IDs 0x71..0x75, mirrors 0x8100031c..0x8100037c) */
-static int _cmdSetIfUart(void)   { return pdFactSetNextInterface(FACT_IF_UART); }
-static int _cmdSetIfUsb(void)    { return pdFactSetNextInterface(FACT_IF_USB); }
-static int _cmdSetIfEther(void)  { return pdFactSetNextInterface(FACT_IF_ETHER); }
-static int _cmdSetIfAuto(void)   { return pdFactSetNextInterface(FACT_IF_AUTO); }
-static int _cmdSetIfReopen(void) { return pdFactSetIfReopenFlag(); }
+static SceUInt32 s_microUsbPortInfo = 0; /* 0x818F09A0 */
+static int       s_microUsbAudioOut = 0; /* 0x818F09A4 */
+
+/* Interface switch commands 0x71..0x75 (0x8100031c..0x81000394) */
+static int _cmdSetIfUart(void)   { g_factInfo.next_interface = FACT_IF_UART;  return 0; }
+static int _cmdSetIfUsb(void)    { g_factInfo.next_interface = FACT_IF_USB;   return 0; }
+static int _cmdSetIfEther(void)  { g_factInfo.next_interface = FACT_IF_ETHER; return 0; }
+static int _cmdSetIfAuto(void)   { g_factInfo.next_interface = FACT_IF_AUTO;  return 0; }
+static int _cmdSetIfReopen(void) { g_factInfo.ifReopenFlag = 1;               return 0; }
 
 int pdFactSetNextInterface(SceUInt8 iface)
 {
@@ -39,173 +48,567 @@ int pdFactSetIfReopenFlag(void)
 	return 0;
 }
 
+/* 0x81001178 / 0x81001188 */
+int pdFactGetCurrentInterface(void)
+{
+	return (int)g_factInfo.current_interface;
+}
+
+int pdFactSetCurrentInterface(SceUInt8 iface)
+{
+	g_factInfo.current_interface = iface;
+	return 0;
+}
+
 /* Exact 29-entry Command Dispatch Table (mirrors 0x810E0528 in ELF) */
 static const FactCommandEntry s_factCmdTable[29] = {
-	{ 0x00, 0, 0, pdTestManualMenu,        SCE_NULL,         0 },
-	{ 0x01, 0, 0, pdTestManualFactory,     SCE_NULL,         0 },
-	{ 0x02, 1, 0, pdTestJigPreSmt,         pdTestJigCmdLoop, 3 },
-	{ 0x03, 1, 0, pdTestJigPreFatp,        pdTestJigCmdLoop, 3 },
-	{ 0x04, 1, 0, pdTestJigPreIdWrite,     pdTestJigCmdLoop, 2 },
-	{ 0x05, 0, 0, pdTestJigPreAging,       SCE_NULL,         0 },
-	{ 0x07, 1, 0, pdTestJigPreRf,          pdTestJigCmdLoop, 0 },
-	{ 0x08, 0, 0, pdTestHdmiRun,           SCE_NULL,         0 },
-	{ 0x09, 1, 0, pdTestJigPreCamera,      pdTestJigCmdLoop, 0 },
-	{ 0x0A, 1, 0, pdTestJigPreTouchAudio,  pdTestJigCmdLoop, 0 },
-	{ 0x0B, 1, 0, pdTestJigPreProcess,     pdTestJigCmdLoop, 0 },
-	{ 0x0C, 0, 0, pdTestManualVisual,      SCE_NULL,         0 },
-	{ 0x0E, 0, 0, pdTestCtrlRun,           SCE_NULL,         0 },
-	{ 0x14, 0, 0, pdTestCompassRun,        SCE_NULL,         0 },
-	{ 0x17, 0, 0, pdTestObjectRun,         SCE_NULL,         0 },
-	{ 0x11, 1, 0, pdTestJigPreDolce1,      pdTestJigCmdLoop, 3 },
-	{ 0x12, 1, 0, pdTestJigPreDolce2,      pdTestJigCmdLoop, 3 },
-	{ 0x13, 0, 0, pdTestManualAging,       SCE_NULL,         0 },
-	{ 0x0D, 0, 0, pdTestManualDisplayCheck,SCE_NULL,         0 },
-	{ 0x0F, 1, 0, pdTestJigPreIntg,        pdTestJigCmdLoop, 0 },
-	{ 0x15, 1, 0, pdTestJigPreFatp,        pdTestJigCmdLoop, 3 },
-	{ 0x16, 0, 0, pdTestReceivingRun,      SCE_NULL,         0 },
-	{ 0x18, 0, 0, pdTestJigPreNoop,        SCE_NULL,         0 },
-	{ 0x71, 2, 0, _cmdSetIfUart,           SCE_NULL,         0 },
-	{ 0x72, 2, 0, _cmdSetIfUsb,            SCE_NULL,         0 },
-	{ 0x73, 2, 0, _cmdSetIfEther,          SCE_NULL,         0 },
-	{ 0x74, 2, 0, _cmdSetIfAuto,           SCE_NULL,         0 },
-	{ 0x75, 2, 0, _cmdSetIfReopen,         SCE_NULL,         0 },
-	{ 0x00, 0, 0, SCE_NULL,                SCE_NULL,         0 }
+	{ 0x00, 0, 0, pdTestManualMenu,         SCE_NULL,         0 },
+	{ 0x01, 0, 0, pdTestManualFactory,      SCE_NULL,         0 },
+	{ 0x02, 1, 0, pdTestJigPreSmt,          pdTestJigCmdLoop, 3 },
+	{ 0x03, 1, 0, pdTestJigPreFatp,         pdTestJigCmdLoop, 3 },
+	{ 0x04, 1, 0, pdTestJigPreIdWrite,      pdTestJigCmdLoop, 2 },
+	{ 0x05, 0, 0, pdTestJigPreAging,        SCE_NULL,         0 },
+	{ 0x07, 1, 0, pdTestJigPreRf,           pdTestJigCmdLoop, 0 },
+	{ 0x08, 0, 0, pdTestHdmiRun,            SCE_NULL,         0 },
+	{ 0x09, 1, 0, pdTestJigPreCamera,       pdTestJigCmdLoop, 0 },
+	{ 0x0A, 1, 0, pdTestJigPreTouchAudio,   pdTestJigCmdLoop, 0 },
+	{ 0x0B, 1, 0, pdTestJigPreProcess,      pdTestJigCmdLoop, 0 },
+	{ 0x0C, 0, 0, pdTestManualVisual,       SCE_NULL,         0 },
+	{ 0x0E, 0, 0, pdTestCtrlRun,            SCE_NULL,         0 },
+	{ 0x14, 0, 0, pdTestCompassRun,         SCE_NULL,         0 },
+	{ 0x17, 0, 0, pdTestObjectMovementRun,  SCE_NULL,         0 },
+	{ 0x11, 1, 0, pdTestJigPreDolce1,       pdTestJigCmdLoop, 3 },
+	{ 0x12, 1, 0, pdTestJigPreDolce2,       pdTestJigCmdLoop, 3 },
+	{ 0x13, 0, 0, pdTestManualAging,        SCE_NULL,         0 },
+	{ 0x0D, 0, 0, pdTestManualDisplayCheck, SCE_NULL,         0 },
+	{ 0x0F, 1, 0, pdTestJigPreIntg,         pdTestJigCmdLoop, 0 },
+	{ 0x15, 1, 0, pdTestJigPreFatp,         pdTestJigCmdLoop, 3 },
+	{ 0x16, 0, 0, pdTestReceivingRun,       SCE_NULL,         0 },
+	{ 0x18, 0, 0, pdTestJigPreNoop,         SCE_NULL,         0 },
+	{ 0x71, 2, 0, _cmdSetIfUart,            SCE_NULL,         0 },
+	{ 0x72, 2, 0, _cmdSetIfUsb,             SCE_NULL,         0 },
+	{ 0x73, 2, 0, _cmdSetIfEther,           SCE_NULL,         0 },
+	{ 0x74, 2, 0, _cmdSetIfAuto,            SCE_NULL,         0 },
+	{ 0x75, 2, 0, _cmdSetIfReopen,          SCE_NULL,         0 },
+	{ 0x00, 0, 0, SCE_NULL,                 SCE_NULL,         0 }
 };
 
-/* Background thread: keep display/system power tick alive */
+/* 0x81000394: _pdFactStopPowerTickThread */
 static int _pdFactStopPowerTickThread(SceSize args, void *argp)
 {
+	int ret;
 	SceUInt32 outBits = 0;
-	int ret;
 
 	(void)args;
 	(void)argp;
-	PD_LOG_DBG("factTest.c", 1100, "%s() : thread start\n", "_pdFactStopPowerTickThread");
+	PD_LOG_DBG("factTest.c", 1051, "%s() : thread start\n", "_pdFactStopPowerTickThread");
 
 	for (;;) {
-		sceKernelPowerTick(0);
-		if (s_powerTickEvf >= 0) {
-			ret = sceKernelPollEventFlag(s_powerTickEvf, 1, 0, &outBits);
-			if (ret == 0 && (outBits & 1u))
-				break;
+		ret = sceKernelPollEventFlag(s_pwrCancelEvf, 1u, 3u, &outBits);
+		if (ret < 0 && ret != SCE_KERNEL_ERROR_EVF_COND) {
+			PD_LOG_ERR("factTest.c", 1061, "sceKernelPollEventFlag(), ret=0x%08x\n", ret);
+			break;
 		}
-		sceKernelDelayThread(1000000);
+		if (ret == 0)
+			break;
+
+		ret = sceDisplayWaitVblankStartCB();
+		if (ret < 0) {
+			PD_LOG_ERR("factTest.c", 1069, "sceDisplayWaitVblankStart : 0x%08x\n", ret);
+			break;
+		}
+		ret = sceKernelPowerTick(0);
+		if (ret < 0) {
+			PD_LOG_ERR("factTest.c", 1075, "sceKernelPowerTick : 0x%08x\n", ret);
+			break;
+		}
 	}
 
-	PD_LOG_DBG("factTest.c", 1120, "%s() : thread end\n", "_pdFactStopPowerTickThread");
-	return 0;
+	PD_LOG_DBG("factTest.c", 1081, "%s() : thread end\n", "_pdFactStopPowerTickThread");
+	sceKernelExitThread(ret);
+	return ret;
 }
 
-int pdFactStopPowerSaveTimerStart(void)
-{
-	SceUID tid;
-
-	s_powerTickEvf = sceKernelCreateEventFlag("factPowerTickEvf", 0, 0, SCE_NULL);
-	if (s_powerTickEvf < 0)
-		return s_powerTickEvf;
-
-	tid = sceKernelCreateThread("_pdFactStopPowerTickThread",
-	                            _pdFactStopPowerTickThread, 0x70, 0x4000, 0, 0, SCE_NULL);
-	if (tid < 0)
-		return tid;
-	return sceKernelStartThread(tid, 0, SCE_NULL);
-}
-
-/* Background thread: observe UART multi-connector state */
-static int _pdFactUartObserveThread(SceSize args, void *argp)
-{
-	SceUInt32 multiInfo = 0;
-	int ret;
-
-	(void)args;
-	(void)argp;
-	PD_LOG_DBG("factTest.c", 1200, "%s() : thread start\n", "_pdFactUartObserveThread");
-
-	for (;;) {
-		ret = ScePdUart_7DD853FC(&multiInfo);
-		if (ret < 0)
-			PD_LOG_ERR("factTest.c", 1210, "scePdUartGetMultiCnInfo : 0x%08x\n", ret);
-		sceKernelDelayThread(500000);
-	}
-	return 0;
-}
-
-int pdFactCheckMultiCnStart(void)
-{
-	SceUID tid = sceKernelCreateThread("_pdFactUartObserveThread",
-	                                   _pdFactUartObserveThread, 0x70, 0x4000, 0, 0, SCE_NULL);
-	if (tid < 0)
-		return tid;
-	return sceKernelStartThread(tid, 0, SCE_NULL);
-}
-
-/* Micro-USB state callback and display observer thread (PCH-2000 / 0x18 mask) */
+/* 0x810004ac: _checkMicroUsbCallback */
 static int _checkMicroUsbCallback(int notifyId, int notifyCount, int notifyArg, void *common)
 {
 	(void)notifyId;
 	(void)notifyCount;
 	(void)common;
-	g_factInfo.microUsbInfo = (SceUInt32)notifyArg;
-	PD_LOG_DBG("factTest.c", 1300, "_checkMicroUsbCallback, microUsbInfo=0x%08x\n", notifyArg);
-	if (s_microUsbDispEvf >= 0)
-		sceKernelSetEventFlag(s_microUsbDispEvf, 1);
+	s_microUsbPortInfo = (SceUInt32)notifyArg;
+	PD_LOG_DBG("factTest.c", 1229, "_checkMicroUsbCallback, microUsbInfo=0x%08x\n", notifyArg);
+	sceKernelSetEventFlag(s_uartObserveEvf, 2u);
 	return 0;
 }
 
-static int _pdFactDisplayMicroUsbStateThread(SceSize args, void *argp)
+/* 0x810004f8: _pdFactUartObserveThread */
+static int _pdFactUartObserveThread(SceSize args, void *argp)
 {
-	SceUID cb;
+	int ret;
+	SceUInt32 curInfo = 0;
+	SceUInt16 prevInfo;
 	SceUInt32 outBits = 0;
 
 	(void)args;
 	(void)argp;
-	PD_LOG_DBG("factTest.c", 1350, "%s() : thread start\n", "_pdFactDisplayMicroUsbStateThread");
+	PD_LOG_DBG("factTest.c", 1396, "%s() : thread start\n", "_pdFactUartObserveThread");
 
-	cb = sceKernelCreateCallback("pdFactDisplayMicroUsbInfoCallback", 0, _checkMicroUsbCallback, SCE_NULL);
-	if (cb >= 0)
-		pdLibCommonAddMicroUsbCallback(cb);
+	ret = ScePdUart_7DD853FC(&curInfo);
+	if (ret < 0) {
+		PD_LOG_ERR("factTest.c", 1399, "scePdUartGetMultiCnInfo : 0x%08x\n", ret);
+	} else {
+		prevInfo = (SceUInt16)curInfo;
+		for (;;) {
+			ret = sceKernelPollEventFlag(s_uartObserveEvf, 1u, 3u, &outBits);
+			if (ret < 0 && ret != SCE_KERNEL_ERROR_EVF_COND) {
+				PD_LOG_ERR("factTest.c", 1412, "sceKernelPollEventFlag(), ret=0x%08x\n", ret);
+				break;
+			}
+			if (ret == 0)
+				break;
 
-	for (;;) {
-		if (s_microUsbDispEvf >= 0 &&
-		    sceKernelPollEventFlag(s_microUsbDispEvf, 1, 0x10, &outBits) == 0) {
-			int ret = pdTestDisplayMicroUsbState(g_factInfo.microUsbInfo);
-			if (ret < 0)
-				PD_LOG_ERR("factTest.c", 1370, "displayMicroUsbState() : 0x%08x\n", ret);
+			ret = ScePdUart_7DD853FC(&curInfo);
+			if (ret < 0) {
+				PD_LOG_ERR("factTest.c", 1420, "scePdUartGetMultiCnInfo : 0x%08x\n", ret);
+				break;
+			}
+
+			if ((((prevInfo ^ (SceUInt16)curInfo) & 0x780u) != 0) &&
+			    ((curInfo & 0x80u) != 0) &&
+			    ((curInfo & 0x700u) != 0) &&
+			    g_factInfo.current_interface == FACT_IF_ETHER) {
+				ret = ScePdUart_7314701F(1);
+				if (ret < 0) {
+					PD_LOG_ERR("factTest.c", 1436,
+					           "scePdUartMultiCnSelectUartPort(), ret=0x%08x\n", ret);
+					break;
+				}
+			}
+			prevInfo = (SceUInt16)curInfo;
+			sceKernelDelayThread(500000);
 		}
-		sceKernelDelayThreadCB(200000);
 	}
-	return 0;
+
+	PD_LOG_DBG("factTest.c", 1447, "%s() : thread end\n", "_pdFactUartObserveThread");
+	sceKernelExitThread(ret);
+	return ret;
 }
 
+/* 0x81000694: _pdFactMicroUsbObserveThread */
+static int _pdFactMicroUsbObserveThread(SceSize args, void *argp)
+{
+	SceUID cb;
+	int ret;
+	SceUInt32 outBits = 0;
+
+	(void)args;
+	(void)argp;
+	PD_LOG_DBG("factTest.c", 1322, "%s() : thread start\n", "_pdFactMicroUsbObserveThread");
+
+	cb = sceKernelCreateCallback("pdFactMicroUsbCallback", 0, _checkMicroUsbCallback, SCE_NULL);
+	if (cb < 0) {
+		PD_LOG_ERR("factTest.c", 1327, "sceKernelCreateCallback() ret=0x%x\n", cb);
+		ret = cb;
+	} else {
+		ret = pdLibCommonAddMicroUsbCallback(cb);
+		if (ret < 0) {
+			PD_LOG_ERR("factTest.c", 1335, "pdLibCommonAddMicroUsbCallback(), ret=0x%08x\n", ret);
+		} else {
+			for (;;) {
+				ret = sceKernelWaitEventFlagCB(s_uartObserveEvf, 3u, 3u, &outBits, SCE_NULL);
+				if (ret < 0) {
+					PD_LOG_ERR("factTest.c", 1345, "sceKernelPollEventFlag(), ret=0x%08x\n", ret);
+					break;
+				}
+				if ((outBits & 1u) != 0) {
+					ret = pdLibCommonDeleteMicroUsbCallback(cb);
+					if (ret < 0)
+						PD_LOG_ERR("factTest.c", 1365,
+						           "pdLibCommonDeleteMicroUsbCallback(), ret=0x%08x\n", ret);
+					break;
+				}
+				if ((outBits & 2u) != 0) {
+					SceUInt32 portInfo = s_microUsbPortInfo;
+					int r = 0;
+
+					PD_LOG_DBG("factTest.c", 1244, "_checkMicroUsb, portInfo=0x%08x\n", portInfo);
+					if ((portInfo & 0xFF00u) == 0x0400u) {
+						if ((portInfo & 0xFF0000u) != 0x020000u) {
+							sceKernelLockMutex(g_factChangingIfMutex, 1, SCE_NULL);
+							if (g_factInfo.current_interface == FACT_IF_ETHER) {
+								r = ScePdSyscon_A71C4DCC(2);
+								if (r < 0)
+									PD_LOG_ERR("factTest.c", 1256,
+									           "scePdSysconSetMicroUsbPort() : 0x%08x\n", r);
+								if (g_pdSerialActiveCtx != SCE_NULL &&
+								    g_pdSerialActiveCtx->ops != SCE_NULL &&
+								    g_pdSerialActiveCtx->ops->write != SCE_NULL) {
+									g_pdSerialActiveCtx->ops->write("UUU", 3);
+								}
+							}
+							sceKernelUnlockMutex(g_factChangingIfMutex, 1);
+						}
+						if (s_microUsbAudioOut != 0) {
+							PD_LOG_DBG("factTest.c", 1293, "portInfo: Not Audio, Set HP Out\n");
+							r = pdLibAudioDevOutputSelect(0, 1);
+							if (r < 0)
+								PD_LOG_ERR("factTest.c", 1299,
+								           "pdLibAudioDevOutputSelect(), ret=0x%08x\n", r);
+							else
+								s_microUsbAudioOut = 0;
+						}
+					} else if ((portInfo & 0xFD00u) == 0x0100u) {
+						if ((portInfo & 0xFF0000u) != 0x010000u &&
+						    pdTestAudioGetMicroUsbAutoCtrl() != 0) {
+							int sret = ScePdSyscon_A71C4DCC(1);
+							if (sret < 0)
+								PD_LOG_ERR("factTest.c", 1276,
+								           "scePdSysconSetMicroUsbPort() : 0x%08x\n", sret);
+							r = pdLibAudioDevOutputSelect(0, 4);
+							if (r < 0)
+								PD_LOG_ERR("factTest.c", 1283,
+								           "pdLibAudioDevOutputSelect(), ret=0x%08x\n", r);
+							else
+								s_microUsbAudioOut = 1;
+						}
+					} else if (s_microUsbAudioOut != 0) {
+						PD_LOG_DBG("factTest.c", 1293, "portInfo: Not Audio, Set HP Out\n");
+						r = pdLibAudioDevOutputSelect(0, 1);
+						if (r < 0)
+							PD_LOG_ERR("factTest.c", 1299,
+							           "pdLibAudioDevOutputSelect(), ret=0x%08x\n", r);
+						else
+							s_microUsbAudioOut = 0;
+					}
+					if (r < 0)
+						PD_LOG_ERR("factTest.c", 1355, "_checkMicroUsb(), ret=0x%08x\n", r);
+				}
+			}
+		}
+
+		{
+			int dret = sceKernelDeleteCallback(cb);
+			if (dret < 0) {
+				PD_LOG_ERR("factTest.c", 1373, "sceKernelDeleteCallback(), ret=0x%x\n", dret);
+				if (ret >= 0)
+					ret = dret;
+			}
+		}
+	}
+
+	PD_LOG_DBG("factTest.c", 1380, "%s() : thread end\n", "_pdFactMicroUsbObserveThread");
+	sceKernelExitThread(ret);
+	return ret;
+}
+
+/* 0x81000bb0: _displayMicroUsbInfoCallback */
+static int _displayMicroUsbInfoCallback(int notifyId, int notifyCount, int notifyArg, void *common)
+{
+	int ret;
+
+	(void)notifyId;
+	(void)notifyCount;
+	(void)common;
+	g_factInfo.microUsbInfo = (SceUInt32)notifyArg;
+	ret = pdTestDisplayMicroUsbState((SceUInt32)notifyArg);
+	if (ret < 0)
+		PD_LOG_ERR("factTest.c", 1495, "displayMicroUsbState() : 0x%08x\n", ret);
+	return ret;
+}
+
+/* 0x81000a14: _pdFactDisplayMicroUsbStateThread */
+static int _pdFactDisplayMicroUsbStateThread(SceSize args, void *argp)
+{
+	SceUID cb;
+	int ret;
+	SceUInt32 outBits = 0;
+
+	(void)args;
+	(void)argp;
+	PD_LOG_DBG("factTest.c", 1516, "%s() : thread start\n", "_pdFactDisplayMicroUsbStateThread");
+
+	cb = sceKernelCreateCallback("pdFactDisplayMicroUsbInfoCallback", 0,
+	                             _displayMicroUsbInfoCallback, SCE_NULL);
+	if (cb < 0) {
+		PD_LOG_ERR("factTest.c", 1521, "sceKernelCreateCallback() : 0x%08x\n", cb);
+		ret = cb;
+	} else {
+		ret = pdLibCommonAddMicroUsbCallback(cb);
+		if (ret < 0) {
+			PD_LOG_ERR("factTest.c", 1529, "pdLibCommonAddMicroUsbCallback() : 0x%08x\n", ret);
+		} else {
+			for (;;) {
+				ret = sceKernelPollEventFlag(s_usbDispEvf, 1u, 3u, &outBits);
+				if (ret < 0 && ret != SCE_KERNEL_ERROR_EVF_COND) {
+					PD_LOG_ERR("factTest.c", 1540, "sceKernelPollEventFlag() : 0x%08x\n", ret);
+					break;
+				}
+				if (ret == 0) {
+					ret = pdLibCommonDeleteMicroUsbCallback(cb);
+					if (ret < 0)
+						PD_LOG_ERR("factTest.c", 1554,
+						           "pdLibCommonDeleteMicroUsbCallback() : 0x%08x\n", ret);
+					break;
+				}
+				sceKernelDelayThreadCB(100000);
+			}
+		}
+
+		{
+			int dret = sceKernelDeleteCallback(cb);
+			if (dret < 0) {
+				PD_LOG_ERR("factTest.c", 1562, "sceKernelDeleteCallback() : 0x%08x\n", dret);
+				if (ret >= 0)
+					ret = dret;
+			}
+		}
+	}
+
+	PD_LOG_DBG("factTest.c", 1568, "%s() : thread end\n", "_pdFactDisplayMicroUsbStateThread");
+	sceKernelExitThread(ret);
+	return ret;
+}
+
+/* 0x81000bfc: pdFactStopPowerSaveTimerStart */
+int pdFactStopPowerSaveTimerStart(void)
+{
+	int ret;
+
+	if (s_pwrCancelTid >= 0) {
+		PD_LOG_ERR("factTest.c", 940, "CancelPowerSaveTimer Already Started ...\n");
+		return FACT_ERR_PWR_TICK_ALREADY_STARTED;
+	}
+
+	s_pwrCancelEvf = sceKernelCreateEventFlag("_pdFactPwrCancelEvent", 0, 0, SCE_NULL);
+	if (s_pwrCancelEvf < 0) {
+		ret = s_pwrCancelEvf;
+		PD_LOG_ERR("factTest.c", 950, "sceKernelCreateEventFlag(), ret=0x%08x\n", ret);
+	} else {
+		s_pwrCancelTid = sceKernelCreateThread("_pdFactPwrCancelThread",
+		                                       _pdFactStopPowerTickThread,
+		                                       FACT_THREAD_PRIO_LOW, 0x1000u, 0,
+		                                       FACT_CPU_AFFINITY_ALL, SCE_NULL);
+		if (s_pwrCancelTid < 0) {
+			ret = s_pwrCancelTid;
+			PD_LOG_ERR("factTest.c", 963, "sceKernelCreateThread(), ret=0x%08x\n", ret);
+		} else {
+			ret = sceKernelStartThread(s_pwrCancelTid, 0, SCE_NULL);
+			if (ret >= 0)
+				return ret;
+			PD_LOG_ERR("factTest.c", 969, "sceKernelStartThread(), ret=0x%08x\n", ret);
+		}
+	}
+
+	if (s_pwrCancelTid >= 0)
+		sceKernelDeleteThread(s_pwrCancelTid);
+	if (s_pwrCancelEvf >= 0)
+		sceKernelDeleteEventFlag(s_pwrCancelEvf);
+	s_pwrCancelTid = -1;
+	s_pwrCancelEvf = -1;
+	return ret;
+}
+
+/* 0x81000d60: pdFactStopPowerSaveTimerStop */
+int pdFactStopPowerSaveTimerStop(void)
+{
+	int ret, stat = 0;
+	SceUInt32 timeout = 5000000;
+
+	if (s_pwrCancelTid < 0) {
+		PD_LOG_ERR("factTest.c", 1002, "CancelPowerSaveTimer Already Stopped ...\n");
+		return FACT_ERR_PWR_TICK_ALREADY_STOPPED;
+	}
+
+	sceKernelSetEventFlag(s_pwrCancelEvf, 1u);
+	ret = sceKernelWaitThreadEndCB(s_pwrCancelTid, &stat, &timeout);
+	if (ret < 0) {
+		PD_LOG_ERR("factTest.c", 1012, "sceKernelWaitThreadEndCB(), ret=0x%08x\n", ret);
+	} else if (stat < 0) {
+		PD_LOG_ERR("factTest.c", 1015, "KeyInputStandbyThread = 0x%08x\n", stat);
+		ret = stat;
+	} else {
+		ret = sceKernelDeleteEventFlag(s_pwrCancelEvf);
+		if (ret < 0) {
+			PD_LOG_ERR("factTest.c", 1022, "sceKernelDeleteEventFlag(), ret=0x%08x\n", ret);
+		} else {
+			ret = sceKernelDeleteThread(s_pwrCancelTid);
+			if (ret < 0)
+				PD_LOG_ERR("factTest.c", 1028, "sceKernelDeleteThread(), ret=0x%08x\n", ret);
+		}
+	}
+	s_pwrCancelTid = -1;
+	s_pwrCancelEvf = -1;
+	return ret;
+}
+
+/* 0x81000e94: pdFactCheckMultiCnStart */
+int pdFactCheckMultiCnStart(void)
+{
+	int ret;
+
+	if (s_uartObserveTid >= 0) {
+		PD_LOG_ERR("factTest.c", 1103, "MultiCnUart Ovserver Already Started ...\n");
+		return FACT_ERR_UART_OBS_ALREADY_STARTED;
+	}
+
+	s_uartObserveEvf = sceKernelCreateEventFlag("_pdFactUartObserveEvent", 0, 0, SCE_NULL);
+	if (s_uartObserveEvf < 0) {
+		ret = s_uartObserveEvf;
+		PD_LOG_ERR("factTest.c", 1113, "sceKernelCreateEventFlag(), ret=0x%08x\n", ret);
+	} else {
+		if ((pdLibCommonGetHwType() & FACT_HW_MICROUSB_MASK) != 0) {
+			ret = pdLibCommonStartCheckMicroUsb();
+			if (ret < 0) {
+				PD_LOG_ERR("factTest.c", 1121, "pdLibCommonStartCheckMicroUsb(), ret=0x%08x\n", ret);
+				goto fail;
+			}
+			s_uartObserveTid = sceKernelCreateThread("_pdFactMicroUsbObserveThread",
+			                                         _pdFactMicroUsbObserveThread,
+			                                         FACT_THREAD_PRIO_NORM, 0x1000u, 0,
+			                                         FACT_CPU_AFFINITY_ALL, SCE_NULL);
+		} else {
+			s_uartObserveTid = sceKernelCreateThread("_pdFactUartObserveThread",
+			                                         _pdFactUartObserveThread,
+			                                         FACT_THREAD_PRIO_NORM, 0x1000u, 0,
+			                                         FACT_CPU_AFFINITY_ALL, SCE_NULL);
+		}
+
+		if (s_uartObserveTid < 0) {
+			ret = s_uartObserveTid;
+			PD_LOG_ERR("factTest.c", 1147, "sceKernelCreateThread(), ret=0x%08x\n", ret);
+		} else {
+			ret = sceKernelStartThread(s_uartObserveTid, 0, SCE_NULL);
+			if (ret >= 0)
+				return ret;
+			PD_LOG_ERR("factTest.c", 1153, " Cannot work thread! (0x%08x)\n", ret);
+		}
+	}
+
+fail:
+	if (s_uartObserveTid >= 0)
+		sceKernelDeleteThread(s_uartObserveTid);
+	if (s_uartObserveEvf >= 0)
+		sceKernelDeleteEventFlag(s_uartObserveEvf);
+	s_uartObserveTid = -1;
+	s_uartObserveEvf = -1;
+	return ret;
+}
+
+/* 0x81001074: pdFactCheckMultiCnStop */
+int pdFactCheckMultiCnStop(void)
+{
+	int ret, stat = 0;
+	SceUInt32 timeout = 5000000;
+
+	if (s_uartObserveTid < 0) {
+		PD_LOG_ERR("factTest.c", 1185, "MultiCnUart Ovserver Already Stopped ...\n");
+		return FACT_ERR_UART_OBS_ALREADY_STOPPED;
+	}
+
+	sceKernelSetEventFlag(s_uartObserveEvf, 1u);
+	ret = sceKernelWaitThreadEndCB(s_uartObserveTid, &stat, &timeout);
+	if (ret < 0) {
+		PD_LOG_ERR("factTest.c", 1195, "sceKernelWaitThreadEndCB(), ret=0x%08x\n", ret);
+	} else if (stat < 0) {
+		PD_LOG_ERR("factTest.c", 1198, "_pdFactUartObserveThread(), ret~0x%08x\n", ret);
+	} else {
+		ret = sceKernelDeleteEventFlag(s_uartObserveEvf);
+		if (ret < 0)
+			PD_LOG_ERR("factTest.c", 1204, "sceKernelDeleteEventFlag(), ret=0x%08x\n", ret);
+	}
+	s_uartObserveTid = -1;
+	s_uartObserveEvf = -1;
+	return ret;
+}
+
+/* 0x8100119c: pdFactDisplayMicroUsbStateStart */
 int pdFactDisplayMicroUsbStateStart(void)
 {
-	SceUID tid;
+	int ret;
 
-	s_microUsbDispEvf = sceKernelCreateEventFlag("factMicroUsbDispEvf", 0, 0, SCE_NULL);
-	if (s_microUsbDispEvf < 0)
-		return s_microUsbDispEvf;
+	if (s_usbDispTid >= 0) {
+		PD_LOG_ERR("factTest.c", 1583, "DiaplayMicroUsbState Already Started ...\n");
+		return FACT_ERR_USB_DISP_ALREADY_STARTED;
+	}
 
-	pdLibCommonStartCheckMicroUsb();
+	s_usbDispEvf = sceKernelCreateEventFlag("_pdFactUartObserveEvent", 0, 0, SCE_NULL);
+	if (s_usbDispEvf < 0) {
+		ret = s_usbDispEvf;
+		PD_LOG_ERR("factTest.c", 1594, "sceKernelCreateEventFlag() : 0x%08x\n", ret);
+	} else {
+		s_usbDispTid = sceKernelCreateThread("_pdFactDisplayMicroUsbStateThread",
+		                                     _pdFactDisplayMicroUsbStateThread,
+		                                     FACT_THREAD_PRIO_NORM, 0x1000u, 0,
+		                                     FACT_CPU_AFFINITY_ALL, SCE_NULL);
+		if (s_usbDispTid < 0) {
+			ret = s_usbDispTid;
+			PD_LOG_ERR("factTest.c", 1608, "sceKernelCreateThread() : 0x%08x\n", ret);
+		} else {
+			ret = sceKernelStartThread(s_usbDispTid, 0, SCE_NULL);
+			if (ret >= 0)
+				return ret;
+			PD_LOG_ERR("factTest.c", 1614, " Cannot work thread! (0x%08x)\n", ret);
+		}
+	}
 
-	tid = sceKernelCreateThread("_pdFactDisplayMicroUsbStateThread",
-	                            _pdFactDisplayMicroUsbStateThread, 0x70, 0x4000, 0, 0, SCE_NULL);
-	if (tid < 0)
-		return tid;
-	return sceKernelStartThread(tid, 0, SCE_NULL);
+	if (s_usbDispTid >= 0)
+		sceKernelDeleteThread(s_usbDispTid);
+	if (s_usbDispEvf >= 0)
+		sceKernelDeleteEventFlag(s_usbDispEvf);
+	s_usbDispTid = -1;
+	s_usbDispEvf = -1;
+	return ret;
 }
 
+/* 0x81001300: pdFactDisplayMicroUsbStateStop */
+int pdFactDisplayMicroUsbStateStop(void)
+{
+	int ret, stat = 0;
+	SceUInt32 timeout = 5000000;
+
+	if (s_usbDispTid < 0) {
+		PD_LOG_ERR("factTest.c", 1645, "DiaplayMicroUsbState Ovserver Already Stopped ...\n");
+		return FACT_ERR_USB_DISP_ALREADY_STOPPED;
+	}
+
+	sceKernelSetEventFlag(s_usbDispEvf, 1u);
+	ret = sceKernelWaitThreadEndCB(s_usbDispTid, &stat, &timeout);
+	if (ret < 0) {
+		PD_LOG_ERR("factTest.c", 1655, "sceKernelWaitThreadEndCB() : 0x%08x\n", ret);
+	} else if (stat < 0) {
+		PD_LOG_ERR("factTest.c", 1658, "_pdFactDisplayMicroUsbStateThread() : ~0x%08x\n", ret);
+	} else {
+		ret = sceKernelDeleteEventFlag(s_usbDispEvf);
+		if (ret < 0)
+			PD_LOG_ERR("factTest.c", 1664, "sceKernelDeleteEventFlag() : 0x%08x\n", ret);
+	}
+	s_usbDispTid = -1;
+	s_usbDispEvf = -1;
+	return ret;
+}
+
+/* 0x81001404: pdFactGetMediaRoot */
 const char *pdFactGetMediaRoot(void)
 {
 	SceIoStat st;
+	const char *root;
+	int hw;
 
-	if (sceIoGetstat("sd0:", &st) >= 0) {
-		strncpy(s_mediaRoot, "sd0:", sizeof(s_mediaRoot) - 1);
-	} else if (sceIoGetstat("ux0:", &st) >= 0) {
-		strncpy(s_mediaRoot, "ux0:", sizeof(s_mediaRoot) - 1);
-	} else {
-		strncpy(s_mediaRoot, "app0:", sizeof(s_mediaRoot) - 1);
+	memset(&st, 0, sizeof(st));
+	hw = pdLibCommonGetHwType();
+	root = ((hw & FACT_HW_PORTABLE_MASK) != 0) ? "ux0:" : "host0:pddev/";
+
+	if ((pdLibCommonGetHwType() & FACT_HW_DOLCE_MASK) != 0) {
+		if (sceIoGetstat("sd0:factTest/factTest.self", &st) == 0) {
+			PD_LOG_DBG("factTest.c", 1753, "sd0:\n");
+			return "sd0:";
+		}
+		if (sceIoGetstat("ux0:factTest/factTest.self", &st) == 0) {
+			PD_LOG_DBG("factTest.c", 1759, "ux0:\n");
+			return "ux0:";
+		}
 	}
-	return s_mediaRoot;
+	return root;
 }
 
 int pdFactCheckI2cBus(void)
@@ -416,6 +819,7 @@ static void _factTestShutdown(void)
 		sceKernelDelayThread(100000);
 }
 
+/* 0x810365ac: main() */
 int main(int argc, char *argv[])
 {
 	int ret, hw, idx, i;
@@ -432,7 +836,6 @@ int main(int argc, char *argv[])
 		return ret;
 	}
 
-	/* Initialize FactTestInfo defaults (exact 0x818F09E0 layout & values) */
 	memset(&g_factInfo, 0, sizeof(g_factInfo));
 	hw = pdLibCommonGetHwType();
 	g_factInfo.flags = ((hw & FACT_HW_DOLCE_MASK) != 0)
@@ -526,13 +929,13 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	ret = sceWlanSetConfiguration(1); /* SCE_WLAN_CV_WLAN_ON */
+	ret = sceWlanSetConfiguration(1);
 	if (ret < 0) {
 		PD_LOG_ERR("factTest.c", 229, "sceWlanSetConfiguration SCE_WLAN_CV_WLAN_ON 0x%08x\n", ret);
 		return ret;
 	}
 
-	ret = sceWlanSetConfiguration(2); /* SCE_WLAN_CV_FLIGHT_MODE_OFF */
+	ret = sceWlanSetConfiguration(2);
 	if (ret < 0) {
 		PD_LOG_ERR("factTest.c", 236, "sceWlanSetConfiguration SCE_WLAN_CV_FLIGHT_MODE_OFF 0x%08x\n", ret);
 		return ret;
@@ -574,8 +977,8 @@ int main(int argc, char *argv[])
 		return ret;
 	}
 
-	pdTestInitCommandList();
-	pdTestLoadCommandList();
+	pdTestStartSetFramebufThread();
+	pdTestKeyInputStandbyStart();
 
 	ret = powerGetVideoStreamOnMemory();
 	if (ret < 0)
@@ -596,14 +999,14 @@ int main(int argc, char *argv[])
 	mediaRoot = pdFactGetMediaRoot();
 	PD_LOG_DBG("factTest.c", 1849, "Device:%s\n", mediaRoot);
 
-	ret = pdTestUpdateStartThread((g_factInfo.flags & FACT_FLAG_HEADLESS) == 0,
-	                              strncmp(mediaRoot, "sd0:", 4) == 0);
+	ret = pdTestPupUpdateStart((g_factInfo.flags & FACT_FLAG_HEADLESS) == 0,
+	                           strncmp(mediaRoot, "sd0:", 4) == 0);
 	if (ret < 0) {
 		PD_LOG_ERR("factTest.c", 1856, "pdTestUpdateStartThread() failed. ret = %08x\n", ret);
 		_factTestShutdown();
 	}
 
-	while (!pdTestUpdateIsFinished())
+	while (!pdTestPupUpdateIsReady())
 		sceKernelDelayThread(10000);
 
 	if ((g_factInfo.flags & FACT_FLAG_HEADLESS) == 0 &&

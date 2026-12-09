@@ -1,72 +1,181 @@
 /*
  * NGP/kermit/src/application/factTest/anadevCalib.c
  *
- * Dual analog stick center/range calibration & IDStorage persistence
- * using g_factInfo.anadev_threshold (default 6144).
+ * Analog device calibration Jig command handlers for SDK 4.00 factTest.
  */
 
 #include "factTest.h"
 
-typedef struct AnadevCalibData {
-	SceUInt16 lxCenter;
-	SceUInt16 lyCenter;
-	SceUInt16 rxCenter;
-	SceUInt16 ryCenter;
-	SceInt32  threshold;
-} AnadevCalibData;
+int pdTestAnadevCalibCmdStart(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	int ret;
+
+	if (prmBuf == NULL || prmLen == NULL) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x\n", "anadevCalib.c", 33, FACT_ERR_INVALID_ARG);
+		return FACT_ERR_INVALID_ARG;
+	}
+	if (*prmLen != 0) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x *prmLen=0x%08lx\n",
+		           "anadevCalib.c", 40, FACT_ERR_INVALID_ARG, (unsigned long)*prmLen);
+		*prmLen = 0;
+		return FACT_ERR_INVALID_ARG;
+	}
+	ret = pdLibCtrlDevApInitParam(1);
+	if (ret < 0) {
+		pdDbgPrint("%s:%d: error: pdLibCtrlDevApInitParam(), ret=0x%08x\n", "anadevCalib.c", 47, ret);
+	} else {
+		ret = pdLibCtrlSetSamplingMode(1);
+		if (ret < 0)
+			pdDbgPrint("%s:%d: error: pdLibCtrlSetSamplingMode(), ret=0x%08x\n", "anadevCalib.c", 54, ret);
+	}
+	*prmLen = 0;
+	return ret;
+}
+
+int pdTestAnadevCalibCmdStop(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	int ret;
+
+	if (prmBuf == NULL || prmLen == NULL) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x\n", "anadevCalib.c", 76, FACT_ERR_INVALID_ARG);
+		return FACT_ERR_INVALID_ARG;
+	}
+	if (*prmLen != 0) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x *prmLen=0x%08lx\n",
+		           "anadevCalib.c", 83, FACT_ERR_INVALID_ARG, (unsigned long)*prmLen);
+		*prmLen = 0;
+		return FACT_ERR_INVALID_ARG;
+	}
+	ret = pdLibCtrlSetSamplingMode(0);
+	if (ret < 0)
+		pdDbgPrint("%s:%d: error: pdLibCtrlSetSamplingMode(), ret=0x%08x\n", "anadevCalib.c", 90, ret);
+	*prmLen = 0;
+	return ret;
+}
+
+int pdTestAnadevCalibCmdWriteApParam(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	SceUInt8 param[16];
+	int ret;
+
+	memset(param, 0, sizeof(param));
+	if (prmBuf == NULL || prmLen == NULL) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x\n", "anadevCalib.c", 116, FACT_ERR_INVALID_ARG);
+		return FACT_ERR_INVALID_ARG;
+	}
+	if (*prmLen != 16) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x *prmLen=%ld\n",
+		           "anadevCalib.c", 123, FACT_ERR_INVALID_ARG, (long)*prmLen);
+		*prmLen = 0;
+		return FACT_ERR_INVALID_ARG;
+	}
+	memcpy(param, prmBuf, 16);
+	ret = pdLibCtrlDevWriteApParam(param);
+	if (ret < 0)
+		pdDbgPrint("%s:%d: error: pdLibCtrlDevWriteApParam(), ret=0x%08x\n", "anadevCalib.c", 134, ret);
+	*prmLen = 0;
+	return ret;
+}
+
+int pdTestAnadevCalibCmdReadApParam(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	SceUInt8 param[16];
+	int ret;
+
+	memset(param, 0, sizeof(param));
+	if (prmBuf == NULL || prmLen == NULL) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x\n", "anadevCalib.c", 160, FACT_ERR_INVALID_ARG);
+		return FACT_ERR_INVALID_ARG;
+	}
+	if (*prmLen != 0) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x *prmLen=%ld\n",
+		           "anadevCalib.c", 167, FACT_ERR_INVALID_ARG, (long)*prmLen);
+		*prmLen = 0;
+		return FACT_ERR_INVALID_ARG;
+	}
+	ret = pdLibCtrlDevReadApParam(param);
+	if (ret < 0) {
+		pdDbgPrint("%s:%d: error: pdLibCtrlReadApParam(), ret=0x%08x\n", "anadevCalib.c", 174, ret);
+		*prmLen = 0;
+		return ret;
+	}
+	memcpy(&prmBuf[4], param, 16);
+	*prmLen = 16;
+	return ret;
+}
+
+int pdTestAnadevCalibCmdGetApParam(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	SceUInt8 param[16];
+	int ret;
+
+	memset(param, 0, sizeof(param));
+	if (prmBuf == NULL || prmLen == NULL) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x\n", "anadevCalib.c", 206, FACT_ERR_INVALID_ARG);
+		return FACT_ERR_INVALID_ARG;
+	}
+	if (*prmLen != 0) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x *prmLen=%ld\n",
+		           "anadevCalib.c", 213, FACT_ERR_INVALID_ARG, (long)*prmLen);
+		*prmLen = 0;
+		return FACT_ERR_INVALID_ARG;
+	}
+	ret = pdLibCtrlDevApGetParam(param, sizeof(param));
+	if (ret < 0) {
+		pdDbgPrint("%s:%d: error: pdLibCtrlDevApGetParam(), ret=0x%08x\n", "anadevCalib.c", 220, ret);
+		*prmLen = 0;
+		return ret;
+	}
+	memcpy(&prmBuf[4], param, 16);
+	*prmLen = 16;
+	return ret;
+}
+
+int pdTestAnadevCalibCmdTestStop(SceUInt8 *prmBuf, SceUInt32 *prmLen)
+{
+	if (prmBuf == NULL || prmLen == NULL) {
+		pdDbgPrint("%s:%d: error: invalid argument\n", "anadevCalib.c", 246);
+		return FACT_ERR_INVALID_ARG;
+	}
+	if (*prmLen != 0) {
+		pdDbgPrint("%s:%d: error: invalid argument ret=0x%08x *prmLen=%ld\n",
+		           "anadevCalib.c", 254, FACT_ERR_INVALID_ARG, (long)*prmLen);
+		return FACT_ERR_INVALID_ARG;
+	}
+	g_factJigStopFlag = 1;
+	*prmLen = 0;
+	return 0;
+}
 
 int pdTestAnadevCalibRun(void)
 {
-	SceCtrlData pad;
-	SceUInt32 sumLx = 0, sumLy = 0, sumRx = 0, sumRy = 0;
-	AnadevCalibData calib;
-	int i;
-	const int samples = 16;
-
-	sceCtrlSetSamplingMode(1);
-	for (i = 0; i < samples; i++) {
-		memset(&pad, 0, sizeof(pad));
-		sceCtrlPeekBufferPositive(0, &pad, 1);
-		sumLx += pad.lx;
-		sumLy += pad.ly;
-		sumRx += pad.rx;
-		sumRy += pad.ry;
-		sceKernelDelayThread(10000);
-	}
-
-	calib.lxCenter  = (SceUInt16)(sumLx / samples);
-	calib.lyCenter  = (SceUInt16)(sumLy / samples);
-	calib.rxCenter  = (SceUInt16)(sumRx / samples);
-	calib.ryCenter  = (SceUInt16)(sumRy / samples);
-	calib.threshold = g_factInfo.anadev_threshold;
-
-	return pdLibIdStorageWriteAnadevCalib(&calib, sizeof(calib));
+	return pdTestCtrlAnadevCalib();
 }
 
 int pdTestAnadevCalibJigCmd(SceUInt16 cmd, const SceUInt8 *inBuf, SceSize inLen,
                             SceUInt8 *outBuf, SceSize *outLen)
 {
-	(void)inBuf;
-	(void)inLen;
-	if (outLen != SCE_NULL)
-		*outLen = 0;
+	SceUInt8 buf[32];
+	SceUInt32 len = (inLen <= 24u) ? (SceUInt32)inLen : 24u;
+	int ret;
 
-	switch (cmd & 0xFFu) {
-	case 0x01:
-		return pdTestAnadevCalibRun();
-	case 0x02: {
-		AnadevCalibData calib;
-		int ret;
-		memset(&calib, 0, sizeof(calib));
-		ret = pdLibIdStorageReadAnadevCalib(&calib, sizeof(calib));
-		if (ret >= 0 && outBuf != SCE_NULL) {
-			memcpy(outBuf, &calib, sizeof(calib));
-			if (outLen != SCE_NULL)
-				*outLen = sizeof(calib);
-		}
-		return ret;
+	memset(buf, 0, sizeof(buf));
+	if (inBuf != NULL && len != 0)
+		memcpy(buf, inBuf, len);
+
+	switch (cmd) {
+	case 0x01: ret = pdTestAnadevCalibCmdStart(buf, &len); break;
+	case 0x02: ret = pdTestAnadevCalibCmdStop(buf, &len); break;
+	case 0x03: ret = pdTestAnadevCalibCmdWriteApParam(buf, &len); break;
+	case 0x04: ret = pdTestAnadevCalibCmdReadApParam(buf, &len); break;
+	case 0x05: ret = pdTestAnadevCalibCmdGetApParam(buf, &len); break;
+	case 0x06: ret = pdTestAnadevCalibCmdTestStop(buf, &len); break;
+	default:   ret = FACT_ERR_INVALID_CMD; len = 0; break;
 	}
-	default:
-		return -1;
+	if (outBuf != NULL && outLen != NULL) {
+		if (len != 0)
+			memcpy(outBuf, &buf[4], len);
+		*outLen = len;
 	}
+	return ret;
 }

@@ -13,6 +13,7 @@ extern "C" {
 #define SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_RW  0x0C80D060
 #define SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_NC_RW 0x0D808060
 #define SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW         0x09408060
+typedef SceUInt32 SceKernelMemBlockType;
 
 /* File open / seek flags */
 #define SCE_O_RDONLY   0x0001
@@ -30,6 +31,9 @@ extern "C" {
 
 #define SCE_STM_FDIR   0x1000
 #define SCE_STM_FREG   0x2000
+
+/* VSH mount IDs */
+#define SCE_VSH_MOUNT_UX0  0x800
 
 /* Event flag wait modes */
 #define SCE_KERNEL_EVF_WAITMODE_AND        0x00000000
@@ -143,6 +147,7 @@ int    sceKernelDeleteCallback(SceUID cbid);
 int    sceKernelNotifyCallback(SceUID cbid, int arg);
 int    sceKernelCheckCallback(void);
 
+SceUInt32 sceKernelGetProcessTimeLow(void);
 SceUInt64 sceKernelGetProcessTimeWide(void);
 int       sceKernelGetOpenPsId(SceKernelOpenPsId *id);
 int       sceKernelExitProcess(int res);
@@ -186,5 +191,12 @@ int       sceRtcCheckValid(const SceDateTime *t);
 #ifdef __cplusplus
 }
 #endif
+
+typedef void *SceClibMspace;
+SceClibMspace sceClibMspaceCreate(void *base, SceUInt32 capacity);
+void          sceClibMspaceDestroy(SceClibMspace mspace);
+void         *sceClibMspaceMalloc(SceClibMspace mspace, SceUInt32 size);
+void          sceClibMspaceFree(SceClibMspace mspace, void *ptr);
+SceBool       sceClibMspaceIsHeapEmpty(SceClibMspace mspace);
 
 #endif /* NGP_KERMIT_SCE_KERNEL_H */

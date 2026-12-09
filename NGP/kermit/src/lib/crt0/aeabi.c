@@ -34,7 +34,7 @@ static SceUInt32 udivmod32(SceUInt32 num, SceUInt32 den, SceUInt32 *outRem)
 	return q;
 }
 
-static SceUInt64 udivmod64(SceUInt64 num, SceUInt64 den, SceUInt64 *outRem)
+SceUInt64 __kermit_udivmod64(SceUInt64 num, SceUInt64 den, SceUInt64 *outRem)
 {
 	SceUInt64 q = 0, r = 0;
 	int i;
@@ -55,6 +55,41 @@ static SceUInt64 udivmod64(SceUInt64 num, SceUInt64 den, SceUInt64 *outRem)
 	if (outRem != SCE_NULL)
 		*outRem = r;
 	return q;
+}
+
+SceInt64 __kermit_sdivmod64(SceInt64 num, SceInt64 den, SceInt64 *outRem)
+{
+	int qneg = 0, rneg = 0;
+	SceUInt64 un, ud, uq, ur = 0;
+	SceInt64 sq, sr;
+
+	if (den == 0) {
+		if (outRem != SCE_NULL)
+			*outRem = 0;
+		return __aeabi_ldiv0(num < 0 ? (SceInt64)0x8000000000000000ll : 0x7FFFFFFFFFFFFFFFll);
+	}
+
+	if (num < 0) {
+		qneg ^= 1;
+		rneg = 1;
+		un = (SceUInt64)(-(num + 1)) + 1ull;
+	} else {
+		un = (SceUInt64)num;
+	}
+
+	if (den < 0) {
+		qneg ^= 1;
+		ud = (SceUInt64)(-(den + 1)) + 1ull;
+	} else {
+		ud = (SceUInt64)den;
+	}
+
+	uq = __kermit_udivmod64(un, ud, &ur);
+	sq = qneg ? -(SceInt64)uq : (SceInt64)uq;
+	sr = rneg ? -(SceInt64)ur : (SceInt64)ur;
+	if (outRem != SCE_NULL)
+		*outRem = sr;
+	return sq;
 }
 
 SceUInt32 __aeabi_uidiv(SceUInt32 num, SceUInt32 den)

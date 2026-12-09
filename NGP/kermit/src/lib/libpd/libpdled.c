@@ -293,6 +293,34 @@ int pdLibLedGetStatus(void)
 	return ScePdLed_F29A00AC();
 }
 
+int pdLibLedAllOn(void)
+{
+	return pdLibLedSetAllOn();
+}
+
+int pdLibLedAllOff(void)
+{
+	return pdLibLedSetAllOff();
+}
+
+int pdLibLedSetPsOnOff(int on)
+{
+	return on ? pdLibLedSetOn(2) : pdLibLedSetOff(2);
+}
+
+int pdLibLedSetPowerLedBlink(int mode, int onTime, int offTime)
+{
+	(void)onTime;
+	(void)offTime;
+	return pdLibLedSetPwmBlink((SceUInt32)mode);
+}
+
+int pdLibSysconCtrlLed(int ledId, int on, int opt)
+{
+	(void)opt;
+	return on ? pdLibLedSetOn(ledId) : pdLibLedSetOff(ledId);
+}
+
 int pdLibLedReset(void)
 {
 	return ScePdLed_AB33FFDA();

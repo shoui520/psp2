@@ -24,7 +24,7 @@ int pdLibTouchModuleStop(void)
 	return SCE_OK;
 }
 
-int pdLibTouchGetPanelInfo(SceUInt32 port, SceTouchPanelInfo *info, SceSize size)
+int pdLibTouchGetPanelInfo(SceUInt8 port, SceTouchPanelInfo *info, SceSize size)
 {
 	int ret;
 
@@ -39,7 +39,7 @@ int pdLibTouchGetPanelInfo(SceUInt32 port, SceTouchPanelInfo *info, SceSize size
 	return ret;
 }
 
-int pdLibTouchSetSamplingState(SceUInt32 port, SceUInt32 state)
+int pdLibTouchSetSamplingState(SceUInt8 port, int state)
 {
 	int ret;
 
@@ -48,15 +48,15 @@ int pdLibTouchSetSamplingState(SceUInt32 port, SceUInt32 state)
 		return PD_TOUCH_ERR_PARAM;
 	}
 
-	ret = sceTouchSetSamplingState(port, state);
+	ret = sceTouchSetSamplingState(port, (SceUInt32)state);
 	if (ret < 0)
 		PD_LOG_ERR("libpdtouch.c", 304, "ret=0x%x\n", ret);
 	else
-		s_samplingState[port] = state;
+		s_samplingState[port] = (SceUInt32)state;
 	return ret;
 }
 
-int pdLibTouchGetSamplingState(SceUInt32 port, SceUInt8 *outState)
+int pdLibTouchGetSamplingState(SceUInt8 port, SceUInt8 *outState)
 {
 	SceUInt32 state = 0;
 	int ret;
@@ -78,7 +78,7 @@ int pdLibTouchGetSamplingState(SceUInt32 port, SceUInt8 *outState)
 	return ret;
 }
 
-int pdLibTouchRead(SceUInt32 port, SceTouchData *data, SceUInt32 count)
+int pdLibTouchRead(SceUInt8 port, SceTouchData *data, int count)
 {
 	int ret;
 
@@ -87,7 +87,7 @@ int pdLibTouchRead(SceUInt32 port, SceTouchData *data, SceUInt32 count)
 		return PD_TOUCH_ERR_PARAM;
 	}
 
-	ret = sceTouchRead(port, data, count);
+	ret = sceTouchRead(port, data, (SceUInt32)count);
 	if (ret < 0)
 		PD_LOG_ERR("libpdtouch.c", 396, "ret=0x%x\n", ret);
 	return ret;

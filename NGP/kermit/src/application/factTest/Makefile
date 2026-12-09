@@ -64,10 +64,11 @@ LIBPD_SRCS := $(wildcard $(LIBPD)/*.c $(LIBPD)/*.cpp \
                          $(LIBPD)/cameraImgTest/*.cpp \
                          $(LIBPD)/video/*.c \
                          $(LIBPD)/audio/*.c)
-SUPPORT_SRCS := $(wildcard ../../lib/crt0/*.c ../../lib/crt0/*.cpp \
+SUPPORT_SRCS := $(wildcard ../../lib/crt0/*.c ../../lib/crt0/*.cpp ../../lib/crt0/*.S \
                            ../../lib/dbgfont/*.c \
                            ../../lib/fs_util/*.c \
                            ../../lib/net/*.c \
+                           ../../lib/usbd/*.c \
                            ../../lib/updater/*.c)
 
 APP_OBJS     := $(patsubst %,$(O)/app/%.o,$(APP_SRCS))
@@ -140,6 +141,10 @@ $(O)/support/%.c.o: ../../lib/%.c
 $(O)/support/%.cpp.o: ../../lib/%.cpp
 	@mkdir -p $(dir $@)
 	GCC48_DRIVER=g++ $(GCC48) $(CXXFLAGS) -c $< -o $@
+
+$(O)/support/%.S.o: ../../lib/%.S
+	@mkdir -p $(dir $@)
+	$(GCC48) $(ASFLAGS) -c $< -o $@
 
 $(O)/factTest.elf: $(ALL_OBJS) factTest.ld
 	$(GCC48) -nostdlib -Wl,-q,-T,factTest.ld -o $@ $(ALL_OBJS)
