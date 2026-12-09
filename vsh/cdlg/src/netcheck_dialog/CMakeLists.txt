@@ -13,9 +13,22 @@ set(MODULE_IMPORT_NAMES
 
 psp2_module(vs0_sys_external_libcdlg_netcheck KIND user COMPILER snc SOURCES
 	netcheck_dialog_plugin.cpp
+	nc_dialog_ctrl.cpp
+	nc_gui_util.cpp
 	nc_imps_nchk.cpp
-	nc_mode_handlers.cpp
+	nc_mode_runner.cpp
+	nc_managers.cpp
+	nc_mode_adhoc.cpp
+	nc_mode_error.cpp
+	nc_mode_ps3.cpp
+	nc_mode_psn.cpp
+	nc_mode_psn_online.cpp
+	nc_mode_base.cpp
+	nc_subplugin_launcher.cpp
 	nc_signin_plugin.cpp
+	nc_signin_ctrl.cpp
+	nc_signin_ui.cpp
+	nc_signin_jobs.cpp
 	nc_sysupchk_plugin.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_plugin.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_util.cpp
@@ -25,6 +38,7 @@ psp2_module(vs0_sys_external_libcdlg_netcheck KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_ui.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_sysupchk.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_changeinfo.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_changeinfo_lsdb_keys.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_jobs.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/game_update.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/bgdl_patch_client.cpp
@@ -72,20 +86,40 @@ target_compile_definitions(vs0_sys_external_libcdlg_netcheck PRIVATE PSP2_STRIP_
 target_link_options(vs0_sys_external_libcdlg_netcheck PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=_Z15shellFormatTextPKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_=_Z22SigninExtFormatMessagePKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_
+	-Wl,--undefined=_ZN3paf4listIP15ImageCacheEntryNS_9allocatorIS2_EEED1Ev
+	-Wl,--undefined=_ZN3paf4listIP9Callback3IPKciNS_13intrusive_ptrINS_5graph7SurfaceEEEENS_9allocatorIS9_EEED1Ev
+	-Wl,--undefined=_ZN8TaskBaseC2EP9Callback1IiE
+	-Wl,--undefined=_ZN8TaskBaseD2Ev
 )
 
 set_source_files_properties(
+	netcheck_dialog_plugin.cpp
+	nc_dialog_ctrl.cpp
+	nc_gui_util.cpp
+	nc_imps_nchk.cpp
+	nc_mode_runner.cpp
+	nc_managers.cpp
+	nc_mode_adhoc.cpp
+	nc_mode_error.cpp
+	nc_mode_ps3.cpp
+	nc_mode_psn.cpp
+	nc_mode_psn_online.cpp
+	nc_mode_base.cpp
+	nc_subplugin_launcher.cpp
+	nc_signin_plugin.cpp
+	nc_signin_ctrl.cpp
+	nc_signin_ui.cpp
+	nc_signin_jobs.cpp
+	nc_sysupchk_plugin.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_sysupchk.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_app.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_shader.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/plane_shadow.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_ui.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_model.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_commerce.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_http.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_reg.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_job_queue.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_image_manager.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_obj.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_eula.cpp
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/bgdl_patch_client.cpp
@@ -94,16 +128,45 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
 )
 set_source_files_properties(
+	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/list_edge_shader.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=40"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_image_manager.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=15"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/usermode/src/signin_ext/signin_ext_reg.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=10"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/popup_list.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+	COMPILE_DEFINITIONS "POPUP_LIST_CDLG_HASHES;POPUP_LIST_INLINE_COL_DTOR;PAF_IDPARAM_NOINLINE_DEFAULT;PAF_HANDLER_NOINLINE_INTERVAL;PAF_WIDGET_NOINLINE_HIDE;PAF_STRING_NOINLINE_DTOR"
+)
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_plugin.cpp
+	patch_chk_controller.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_runner.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_ui.cpp
+	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_jobs.cpp
+	PROPERTIES COMPILE_DEFINITIONS "PATCH_CHK_NETCHECK_OUTLINE"
+)
+set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/patch_chk_plugin/patch_chk_changeinfo.cpp
-	PROPERTIES COMPILE_DEFINITIONS "PATCH_CHK_CHANGEINFO_INLINE_VEC_DTOR"
+	PROPERTIES COMPILE_DEFINITIONS "PATCH_CHK_CHANGEINFO_INLINE_VEC_DTOR;PATCH_CHK_NETCHECK_OUTLINE"
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
-	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
-	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/hmac/sha256.c
+	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder"
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S

@@ -15,6 +15,8 @@
 #include "src/livespace_db/lsdb_keys.h"
 #include "patch_chk_internal.h"
 
+PAF_VECTOR_NOINLINE_PUSH_BACK(BgdlPatchPackageEntry, paf::allocator<BgdlPatchPackageEntry>)
+
 extern paf::wstring SigninExtFormatMessage(const wchar_t *fmt,
 					   const wchar_t *first = NULL, const wchar_t *second = NULL,
 					   const wchar_t *third = NULL, const wchar_t *fourth = NULL,
@@ -65,6 +67,17 @@ PatchChkController::PatchChkController()
 PatchChkController::~PatchChkController()
 {
 }
+
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+void PatchChkController::Init()
+{
+}
+
+void PatchChkController::Start(Plugin *plugin)
+{
+	(void)plugin;
+}
+#endif
 
 /* Stops and detaches active background jobs without invoking finish callbacks (0x812AC51C) */
 void PatchChkController::Stop()
@@ -123,6 +136,9 @@ int PatchChkController::InitializeSession(SceUInt16 checkMode,
 	if (m_runner == NULL)
 		return PATCH_CHK_ERROR_NO_MEMORY;
 
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	m_runner->Init();
+#endif
 	m_runner->SetUpdateDoneCallback(OnUpdateRunnerDone, this);
 	m_runner->SetDownloadDoneCallback(OnDownloadRunnerDone, this);
 	m_finishCallback = finishCallback;
@@ -424,6 +440,7 @@ int PatchChkController::StartMinDisplayTimer(int timerState)
 }
 
 /* Cancels the minimum display timer if armed (0x812ADDEC) */
+__attribute__((noinline))
 void PatchChkController::StopMinDisplayTimer()
 {
 	ui::Widget *target = (m_checkMode == 1) ? m_ui->GetOverlayRootWidget()

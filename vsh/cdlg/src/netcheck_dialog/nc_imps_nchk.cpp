@@ -9,6 +9,8 @@
 #include <scetypes.h>
 #include <libkernel/libkernel.h>
 #include <std/string.h>
+#include <libhttp.h>
+#include <libssl.h>
 #include <framework.h>
 #include <job/job.h>
 #include <thread/thread.h>
@@ -164,69 +166,29 @@ int GetGameUpdateCacheStatus(const char *titleId, GameUpdateCacheInfo *outEntry)
 }
 
 /* =========================================================================
- * SceNetCheckJob queue & base job (0x8100271C..0x81002ACA)
+ * SceNetCheckJob queue & base jobs (0x8100271C..0x81002ACF)
  * ========================================================================= */
 
 static paf::job::JobQueue *s_netCheckJobQueue = NULL;
 static NetCheckResultCallback *s_netCheckJobCb = NULL;
 
-class NetCheckJobBase : public paf::job::JobItem {
-public:
-	NetCheckJobBase()
-		: paf::job::JobItem("SceNetCheckJob", NULL)
-	{
-	}
+static void jobMgrInitHook()
+{
+}
 
-	virtual ~NetCheckJobBase() {}
-
-	virtual int32_t Run() = 0;
-
-	virtual void Finish(int32_t result)
-	{
-		if (IsCanceled())
-			result = 1;
-		int finalResult = OnFinishResult(result);
-		NetCheckResultCallback *cb = s_netCheckJobCb;
-		if (cb != NULL) {
-			s_netCheckJobCb = NULL;
-			cb->OnResult(finalResult);
-			delete cb;
-		}
-	}
-
-	virtual int OnFinishResult(int result) { return result; }
-};
-
-class WaitNpInitJob : public NetCheckJobBase {
-public:
-	WaitNpInitJob() {}
-	virtual ~WaitNpInitJob() {}
-
-	virtual int32_t Run()
-	{
-		int isReady = 0;
-		int ret = -1;
-		while (!IsCanceled()) {
-			ret = SceNpManager_B24FC028(&isReady);
-			if (ret == 0 && isReady != 0) {
-				ret = 0;
-				break;
-			}
-			paf::thread::Sleep(60);
-		}
-		return ret;
-	}
-
-	virtual int OnFinishResult(int result) { return result; }
-};
+static void jobMgrTermHook()
+{
+}
 
 void JobMgrCreate()
 {
-	s_netCheckJobQueue = new paf::job::JobQueue("SceNetCheckRootJobQueue", NULL);
+	s_netCheckJobQueue = new paf::job::JobQueue("SceNetCheckJob", NULL);
+	jobMgrInitHook();
 }
 
 void JobMgrDestroy()
 {
+	jobMgrTermHook();
 	if (s_netCheckJobCb != NULL) {
 		delete s_netCheckJobCb;
 		s_netCheckJobCb = NULL;
@@ -269,15 +231,70 @@ void JobMgrEnqueue(NetCheckJobBase *job, NetCheckResultCallback *cb)
 	}
 }
 
-void EnqueueWaitNpInitJob(NetCheckResultCallback *cb)
+NetCheckJobBase::NetCheckJobBase()
+	: paf::job::JobItem("SceNetCheckJob", NULL)
 {
-	JobMgrEnqueue(new WaitNpInitJob(), cb);
 }
 
-paf::job::JobQueue *JobMgrGetQueue(int index)
+NetCheckJobBase::~NetCheckJobBase()
 {
-	(void)index;
-	return s_netCheckJobQueue;
+}
+
+void NetCheckJobBase::Finish(int32_t result)
+{
+	if (IsCanceled())
+		result = 1;
+	int finalResult = OnFinishResult(result);
+	NetCheckResultCallback *cb = s_netCheckJobCb;
+	if (cb != NULL) {
+		s_netCheckJobCb = NULL;
+		cb->OnResult(finalResult);
+		delete cb;
+	}
+}
+
+void JobMgrEnqueueCancelable(NetCheckCancelableJobBase *job, NetCheckResultCallback *cb)
+{
+	JobMgrEnqueue(job, cb);
+}
+
+NetCheckCancelableJobBase::NetCheckCancelableJobBase()
+	: NetCheckJobBase()
+{
+}
+
+NetCheckCancelableJobBase::~NetCheckCancelableJobBase()
+{
+}
+
+int32_t NetCheckCancelableJobBase::Run()
+{
+	return 0;
+}
+
+void NetCheckCancelableJobBase::Cancel()
+{
+	paf::job::JobItem::Cancel();
+}
+
+int32_t WaitNpInitJob::Run()
+{
+	int isReady = 0;
+	int ret = -1;
+	while (!IsCanceled()) {
+		ret = GetNpAccountReady(&isReady);
+		if (ret == 0 && isReady != 0) {
+			ret = 0;
+			break;
+		}
+		paf::thread::Sleep(60);
+	}
+	return ret;
+}
+
+int WaitNpInitJob::OnFinishResult(int result)
+{
+	return result;
 }
 
 /* =========================================================================
@@ -290,14 +307,14 @@ void NetCtlCheckCallback()
 	SceNetCtl_F081EFF9();
 }
 
-int NetCtlInitWrapper()
+int NetCtlInitWrapper(void *cb, void *arg, int *cid)
 {
-	return SceNetCtl_5AD6CBE8();
+	return SceNetCtl_5AD6CBE8(cb, arg, cid);
 }
 
-int NetCtlTermWrapper()
+int NetCtlTermWrapper(int cid)
 {
-	return SceNetCtl_E99EE305();
+	return SceNetCtl_E99EE305(cid);
 }
 
 int NetCtlRegisterCallbackWrapper(void *cb, void *arg, int *cid)
@@ -310,10 +327,9 @@ int NetCtlUnregisterCallbackWrapper(int cid)
 	return SceNetCtl_E63C100B(cid);
 }
 
-int NetCtlBindProcess(int flag)
+int NetCtlBindProcess(const void *profile)
 {
-	SceUID pid = sceKernelGetProcessId();
-	return SceNetCtl_54848654(flag, pid);
+	return SceNetCtl_54848654(profile);
 }
 
 int NetCtlAcquireMode(int mode)
@@ -351,17 +367,18 @@ int NetCtlConnectAdhocSsid(const void *ssid)
 
 int NetCtlGetIfType(void *outVal) { return SceNetCtl_1581FABC(outVal); }
 int NetCtlGetLinkState(void *outVal) { return SceNetCtl_6FFC4D4E(outVal); }
-int NetCtlGetInetState(void *outVal) { return SceNetCtl_D315EE4F(outVal); }
-int NetCtlGetAdhocState(void *outVal) { return SceNetCtl_DD96DA85(outVal); }
+int NetCtlGetInetState(void *outVal, SceUInt32 timeout) { return SceNetCtl_D315EE4F(outVal, timeout); }
+int NetCtlGetAdhocState() { return SceNetCtl_DD96DA85(); }
 int NetCtlAdhocDisconnectWrapper() { return sceNetCtlAdhocDisconnect(); }
-int NetCtlConnectInet() { return SceNetCtl_300E8877(); }
-int NetCtlDisconnectInet(int flag) { return SceNetCtl_AC00BA34(flag); }
-int NetCtlConnectPs3() { return SceNetCtl_147B054C(); }
-int NetCtlGetPs3State(void *outVal) { return SceNetCtl_CCF30B92(outVal); }
-int NetCtlGetAdhocSsid(void *outVal) { return SceNetCtl_C15740E9(outVal); }
+int NetCtlPspAdhocDisconnectWrapper() { return sceNetCtlAdhocDisconnect(); }
+int NetCtlConnectInet(int eventType, int *outCode) { return SceNetCtl_300E8877(eventType, outCode); }
+int NetCtlDisconnectInet(int eventType, int *outCode) { return SceNetCtl_AC00BA34(eventType, outCode); }
+int NetCtlConnectPs3(int *outState) { return SceNetCtl_147B054C(outState); }
+int NetCtlGetPs3State(int flag) { return SceNetCtl_CCF30B92(flag); }
+int NetCtlGetAdhocSsid(int *outVal) { return SceNetCtl_C15740E9(outVal); }
 int NetCtlAdhocGetInAddrWrapper(void *inAddr) { return sceNetCtlAdhocGetInAddr((SceNetInAddr *)inAddr); }
-int NetCtlConnectPspAdhoc(int mode, int ssid) { return SceNetCtl_6A56FC3A(mode, ssid, 0); }
-int NetCtlJoinPspAdhoc(int ssid) { return SceNetCtl_27932A1B(ssid, 0, 0); }
+int NetCtlConnectPspAdhoc(const void *ssidList, int count) { return SceNetCtl_6A56FC3A(ssidList, count); }
+int NetCtlJoinPspAdhoc(void *outInfo) { return SceNetCtl_27932A1B(outInfo); }
 
 int NetCtlReleaseMode(int mode)
 {
@@ -379,33 +396,26 @@ void RequestGameCacheInfoRefresh()
 	SceNetCtl_21AD7A46();
 }
 
-int GetGameCacheInfo(GameUpdateCacheInfo *outInfo)
-{
-	if (outInfo == NULL)
-		return -1;
-	return SceNetCtl_2B34DCCE(&outInfo->networkTick);
-}
-
 int GetNetCtlLastPatchTick(SceUInt64 *outTick)
 {
 	return SceNetCtl_2B34DCCE(outTick);
 }
 
-int PspnetAdhocBuildSsid(int groupName, void *dst, SceSize len)
+int PspnetAdhocBuildSsid(const void *groupName, void *dst, SceSize len)
 {
 	sce_paf_memset(dst, 0, len);
 	return ScePspnetAdhoc_F87F9518(groupName, dst, len);
 }
 
-int NetCtlBuildAdhocSsid(int commId, void *dst, SceSize len)
+int NetCtlBuildAdhocSsid(const void *commId, void *dst, SceSize len)
 {
 	sce_paf_memset(dst, 0, len);
 	return SceNetCtl_FFDC123A(commId, dst, len);
 }
 
-int NetCtlGetWifiPowerSave(void *outVal)
+int NetCtlGetWifiPowerSave()
 {
-	return SceNetCtl_9D96400C(outVal);
+	return SceNetCtl_9D96400C();
 }
 
 void PatchCacheCheckTick()
@@ -413,19 +423,14 @@ void PatchCacheCheckTick()
 	SceNpManager_997CD5A7();
 }
 
+int GetNpAccountReady(int *outReady)
+{
+	return SceNpManager_B24FC028(outReady);
+}
+
 int CheckNpStatus()
 {
 	return SceNpManager_A775A452();
-}
-
-int GetNpSigninState(int *outState)
-{
-	return SceNpManager_44DF26F5(outState);
-}
-
-bool IsParentalControlDebugEnabled()
-{
-	return SceNpCommon_BBC13621() != 0;
 }
 
 /* =========================================================================
@@ -438,6 +443,90 @@ struct ImpsInitParam {
 	void (*freeFn)(void *ptr);
 	int isShellMode;
 };
+
+static int impsInitInternal(const ImpsInitParam *param);
+static int impsTermInternal();
+static void impsPollTickInternal();
+static int impsEnterOnlineAsyncInternal(void (*cb)(void *), void *arg);
+static int impsGetEnterOnlineResultInternal(int *outResult);
+static int impsCancelEnterOnlineInternal();
+static int impsCheckStatusInternal(SceUInt8 *outStatus);
+static int impsEnterOnlineSyncInternal();
+
+int ImpsInitForNetCheck()
+{
+	ImpsInitParam param;
+	sce_paf_memset(&param, 0, sizeof(param));
+	param.allocFn = sce_paf_malloc;
+	param.freeFn = sce_paf_free;
+	param.isShellMode = (paf::Framework::Instance()->GetMode() == 5) ? 1 : 0;
+	return impsInitInternal(&param);
+}
+
+int ImpsTermWrapper()
+{
+	return impsTermInternal();
+}
+
+int ImpsEnterOnlineAsyncWrapper(void (*cb)(void *), void *arg)
+{
+	return impsEnterOnlineAsyncInternal(cb, arg);
+}
+
+int ImpsGetEnterOnlineResultWrapper(int *outResult)
+{
+	return impsGetEnterOnlineResultInternal(outResult);
+}
+
+int ImpsCancelEnterOnlineWrapper()
+{
+	return impsCancelEnterOnlineInternal();
+}
+
+void ImpsPollTickWrapper()
+{
+	impsPollTickInternal();
+}
+
+int ImpsCheckStatusWrapper(SceUInt8 *outStatus)
+{
+	return impsCheckStatusInternal(outStatus);
+}
+
+int ImpsEnterOnlineSyncWrapper()
+{
+	return impsEnterOnlineSyncInternal();
+}
+
+int GetNpSigninState(int *outState)
+{
+	return SceNpManager_44DF26F5(outState);
+}
+
+int GetHttpMemPoolStats(void *stats)
+{
+	return sceHttpGetMemoryPoolStats((SceHttpMemoryPoolStats *)stats);
+}
+
+int GetSslMemPoolStats(void *stats)
+{
+	return sceSslGetMemoryPoolStats((SceSslMemoryPoolStats *)stats);
+}
+
+bool IsParentalControlDebugEnabled()
+{
+	return SceNpCommon_BBC13621() != 0;
+}
+
+int GetNpAccountRegion(void *countryCode, int *langCode)
+{
+	return sceNpManagerGetAccountRegion(countryCode, langCode);
+}
+
+int GetNpContentRatingFlag(int *isRestricted, int *age)
+{
+	return sceNpManagerGetContentRatingFlag(isRestricted, age);
+}
 
 static bool s_impsInitialized = false;
 static void *(*s_impsAllocFn)(SceSize) = NULL;
@@ -616,17 +705,7 @@ static int impsInitInternal(const ImpsInitParam *param)
 	return ret;
 }
 
-int ImpsInitForNetCheck()
-{
-	ImpsInitParam param;
-	sce_paf_memset(&param, 0, sizeof(param));
-	param.allocFn = sce_paf_malloc;
-	param.freeFn = sce_paf_free;
-	param.isShellMode = (paf::Framework::Instance()->GetMode() == 5) ? 1 : 0;
-	return impsInitInternal(&param);
-}
-
-int ImpsTermForNetCheck()
+static int impsTermInternal()
 {
 	if (!s_impsInitialized)
 		return IMPS_UTIL_ERR_NOT_INIT;
@@ -644,13 +723,13 @@ int ImpsTermForNetCheck()
 	return 0;
 }
 
-void ImpsPollTick()
+static void impsPollTickInternal()
 {
 	if (s_impsInitialized)
 		s_impsClient->checkCallback(0);
 }
 
-int ImpsEnterOnlineAsync(void (*cb)(void *), void *arg)
+static int impsEnterOnlineAsyncInternal(void (*cb)(void *), void *arg)
 {
 	if (!s_impsInitialized)
 		return IMPS_UTIL_ERR_NOT_INIT;
@@ -674,21 +753,7 @@ int ImpsEnterOnlineAsync(void (*cb)(void *), void *arg)
 	return impsIpcEnterOnlineAsync(ipmi, &s_impsAsyncReqId, NULL, 0);
 }
 
-int ImpsGetEnterOnlineResult()
-{
-	if (!s_impsInitialized)
-		return IMPS_UTIL_ERR_NOT_INIT;
-	if (s_impsAsyncReqId == -1)
-		return IMPS_UTIL_ERR_NOT_REQUESTED;
-
-	IPMI::Client *ipmi = s_impsClient->getClient();
-	int outRes = 0;
-	int ret = impsIpcGetEnterOnlineResult(ipmi, s_impsAsyncReqId, &outRes);
-	s_impsAsyncReqId = -1;
-	return (ret >= 0) ? outRes : ret;
-}
-
-int ImpsGetEnterOnlineResultOut(int *outResult)
+static int impsGetEnterOnlineResultInternal(int *outResult)
 {
 	if (!s_impsInitialized)
 		return IMPS_UTIL_ERR_NOT_INIT;
@@ -703,7 +768,7 @@ int ImpsGetEnterOnlineResultOut(int *outResult)
 	return ret;
 }
 
-int ImpsCancelEnterOnline()
+static int impsCancelEnterOnlineInternal()
 {
 	if (!s_impsInitialized)
 		return IMPS_UTIL_ERR_NOT_INIT;
@@ -713,7 +778,7 @@ int ImpsCancelEnterOnline()
 	return impsIpcCancelEnterOnline(ipmi);
 }
 
-int ImpsCheckStatus(int *outStatus)
+static int impsCheckStatusInternal(SceUInt8 *outStatus)
 {
 	if (outStatus == NULL)
 		return IMPS_UTIL_ERR_INVALID_ARG;
@@ -722,13 +787,10 @@ int ImpsCheckStatus(int *outStatus)
 	IPMI::Client *ipmi = s_impsClient->getClient();
 	if (ipmi == NULL)
 		return IMPS_UTIL_ERR_INTERNAL;
-	SceUInt8 status = 0;
-	int ret = impsIpcCheckStatus(ipmi, &status);
-	*outStatus = status;
-	return ret;
+	return impsIpcCheckStatus(ipmi, outStatus);
 }
 
-int ImpsEnterOnlineSync()
+static int impsEnterOnlineSyncInternal()
 {
 	if (!s_impsInitialized)
 		return IMPS_UTIL_ERR_NOT_INIT;
@@ -771,60 +833,34 @@ struct AppMgrStatusBuf {
 	char titleId[116];
 };
 
-class GameUpdateJob : public paf::job::JobItem {
-public:
-	GameUpdateJob(void (*cb)(int), void *userData)
-		: paf::job::JobItem("GameUpdateJob", NULL),
-		  m_userData(userData),
-		  m_callback(cb)
-	{
-		sce_paf_memset(&m_cacheInfo, 0, sizeof(m_cacheInfo));
-	}
-
-	virtual ~GameUpdateJob()
-	{
-		m_callback = NULL;
-		m_userData = NULL;
-	}
-
-	virtual int32_t Run()
-	{
-		sce_paf_memset(&m_cacheInfo, 0, sizeof(m_cacheInfo));
-		AppMgrStatusBuf appStatus;
-		sce_paf_memset(&appStatus, 0, sizeof(appStatus));
-		int ret = sceAppMgrGetStatusByName(NULL, &appStatus);
-		if (ret == 0)
-			ret = GetGameUpdateCacheStatus(appStatus.titleId, &m_cacheInfo);
-		return ret;
-	}
-
-	virtual void Finish(int32_t result)
-	{
-		if (m_callback != NULL)
-			m_callback(result);
-	}
-
-private:
-	void *m_userData;                 /* +28 */
-	GameUpdateCacheInfo m_cacheInfo;  /* +32 */
-	void (*m_callback)(int);          /* +48 */
-};
-
-int EnqueueGameUpdateCacheJob(void (*cb)(int), void *userData)
+GameUpdateJob::GameUpdateJob(CallbackFn cb, void *userData)
+	: paf::job::JobItem("GameUpdateJob", NULL),
+	  m_userData(userData),
+	  m_callback(cb)
 {
-	paf::job::JobQueue::Option opt;
-	opt.priority = 0x10000100;
-	opt.stackSize = 0x4000;
-	opt.numThreads = 1;
-	paf::job::JobQueue *q = new paf::job::JobQueue("SceNetCheckGetGameCacheInfoJobQueue", &opt);
-	if (q == NULL)
-		return NC_ERR_NO_MEMORY;
+}
 
-	paf::common::SharedPtr<paf::job::JobItem> item(new GameUpdateJob(cb, userData));
-	int ret = q->Enqueue(item);
-	q->WaitEmpty();
-	delete q;
+GameUpdateJob::~GameUpdateJob()
+{
+	m_callback = NULL;
+	m_userData = NULL;
+}
+
+int32_t GameUpdateJob::Run()
+{
+	sce_paf_memset(&m_cacheInfo, 0, sizeof(m_cacheInfo));
+	AppMgrStatusBuf appStatus;
+	sce_paf_memset(&appStatus, 0, sizeof(appStatus));
+	int ret = sceAppMgrGetStatusByName(NULL, &appStatus);
+	if (ret == 0)
+		ret = GetGameUpdateCacheStatus(appStatus.titleId, &m_cacheInfo);
 	return ret;
+}
+
+void GameUpdateJob::Finish(int32_t result)
+{
+	if (m_callback != NULL)
+		m_callback(result, m_cacheInfo, m_userData);
 }
 
 } /* namespace nc_dlg */

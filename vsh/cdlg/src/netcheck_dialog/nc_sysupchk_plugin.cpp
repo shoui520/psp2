@@ -316,9 +316,19 @@ void SysupchkController::OnDialogButton(SceInt32 value, SceInt32 button)
 	m_plugin->Notify(m_notifyFlags);
 }
 
+static int sysupchkCheckParam(const ShellSysupchkParam *param)
+{
+	(void)param;
+	return 0;
+}
+
 int SysupchkController::Initialize()
 {
 	int err = sysupchkParsePluginArgs(m_plugin, &m_param, &m_customDlgParam);
+	if (err < 0)
+		return err;
+
+	err = sysupchkCheckParam(&m_param);
 	if (err < 0)
 		return err;
 
