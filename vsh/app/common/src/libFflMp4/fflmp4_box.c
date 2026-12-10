@@ -928,6 +928,101 @@ int fflmp4_parse_mfro(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t siz
 	return VUMP4_OK;
 }
 
+int fflmp4_parse_od_hdr(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size, FflMp4OdRaw *out)
+{
+	FflMp4OdRaw raw;
+	uint16_t header;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size < 2)
+		return VUMP4_ERR_FORMAT;
+	vump4_memset(ctx, &raw, 0, sizeof(raw));
+	header = vump4_be16(buf + offset);
+	if ((header >> 5) & 1)
+		return VUMP4_ERR_FORMAT;
+	raw.header = header;
+	raw.child_offset = offset + 2;
+	raw.child_size = size - 2;
+	vump4_memcpy(ctx, out, sizeof(*out), &raw, sizeof(raw));
+	return ret;
+}
+
+int fflmp4_parse_es_id_ref(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			   uint16_t *out_es_id)
+{
+	uint16_t es_id;
+	int ret;
+
+	if (ctx == NULL || buf == NULL || out_es_id == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size >= 2) {
+		ret = VUMP4_OK;
+		vump4_memset(ctx, &es_id, 0, sizeof(es_id));
+		es_id = vump4_be16(buf + offset);
+		vump4_memcpy(ctx, out_es_id, sizeof(*out_es_id), &es_id, sizeof(es_id));
+	} else {
+		ret = VUMP4_ERR_FORMAT;
+	}
+	return ret;
+}
+
+int fflmp4_parse_ipmp_ptr(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size, uint8_t *out_id)
+{
+	uint8_t id;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out_id == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size != 0) {
+		vump4_memset(ctx, &id, 0, sizeof(id));
+		id = buf[offset];
+		vump4_memcpy(ctx, out_id, sizeof(*out_id), &id, sizeof(id));
+	} else {
+		ret = VUMP4_ERR_FORMAT;
+	}
+	return ret;
+}
+
+int fflmp4_parse_ipmp_desc(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			   FflMp4IpmpRaw *out)
+{
+	FflMp4IpmpRaw raw;
+	uint8_t *data = NULL;
+	const uint8_t *p;
+	int32_t len;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size < 3) {
+		ret = VUMP4_ERR_FORMAT;
+	} else {
+		p = buf + offset;
+		vump4_memset(ctx, &raw, 0, sizeof(raw));
+		raw.id = p[0];
+		raw.type = vump4_be16(p + 1);
+		len = (int32_t)size - 3;
+		if (len < 0) {
+			ret = VUMP4_ERR_FORMAT;
+		} else {
+			data = vump4_pool_alloc(ctx, 1, len);
+			if (data == NULL) {
+				ret = VUMP4_ERR_NO_MEMORY;
+			} else {
+				vump4_memcpy(ctx, data, len, p + 3, len);
+				raw.data.data = data;
+				raw.data.size = len;
+				data = NULL;
+				vump4_memcpy(ctx, out, sizeof(*out), &raw, sizeof(raw));
+			}
+		}
+	}
+	vump4_pool_free(ctx, data);
+	return ret;
+}
+
 int fflmp4_parse_stsd_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
 			      uint64_t size, VuMp4ElstHdrRaw *out)
 {

@@ -1437,6 +1437,291 @@ int fflmp4_read_mtsm(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size
 	return ret;
 }
 
+/* IPMP descriptors of an IPMP_DescriptorUpdate command */
+int fflmp4_parse_ipmp_update_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+				 Ff4MetaDataList *list)
+{
+	Ff4MetaItemNode *node = NULL;
+	FflMp4IpmpRaw raw;
+	VuMp4BoxHeader desc;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size >= 2) {
+		for (;;) {
+			ret = vump4_parse_desc_mem(ctx, buf, offset + pos, size - pos, &desc);
+			if (ret != VUMP4_OK)
+				break;
+			if (desc.type == FFLMP4_OD_TAG_IPMP) {
+				node = vump4_pool_alloc(ctx, 1, sizeof(Ff4MetaItemNode));
+				if (node == NULL) {
+					ret = VUMP4_ERR_NO_MEMORY;
+					break;
+				}
+				ret = fflmp4_parse_ipmp_desc(ctx, buf, desc.payload_offset, desc.payload_size, &raw);
+				if (ret != VUMP4_OK)
+					break;
+				node->tag = raw.id;
+				node->flags = raw.type;
+				vump4_memcpy(ctx, &node->data, sizeof(VuMp4BufSlice), &raw.data, sizeof(raw.data));
+				raw.data.data = NULL;
+				node->next = NULL;
+				if (list->dataHead != NULL) {
+					list->dataTail->next = node;
+					list->dataTail = node;
+				} else {
+					list->dataHead = node;
+					list->dataTail = node;
+				}
+				node = NULL;
+			}
+			pos += desc.box_size;
+			if (size - pos < 2)
+				break;
+		}
+	}
+	ff4_free_meta_list(ctx, node);
+	return ret;
+}
+
+/* ES_ID_Ref and IPMP_DescriptorPointer children of an object descriptor */
+int fflmp4_parse_od_children_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+				 Ff4TrefEntry *od)
+{
+	Ff4NodeU32 *ref = NULL;
+	Ff4NodeU8 *ptr = NULL;
+	VuMp4BoxHeader desc;
+	uint16_t es_id;
+	uint8_t ipmp_id;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || od == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size >= 2) {
+		for (;;) {
+			ret = vump4_parse_desc_mem(ctx, buf, offset + pos, size - pos, &desc);
+			if (ret != VUMP4_OK)
+				break;
+			if (desc.type == FFLMP4_OD_TAG_ES_ID_REF) {
+				ref = vump4_pool_alloc(ctx, 1, sizeof(Ff4NodeU32));
+				if (ref == NULL) {
+					ret = VUMP4_ERR_NO_MEMORY;
+					break;
+				}
+				ret = fflmp4_parse_es_id_ref(ctx, buf, desc.payload_offset, desc.payload_size, &es_id);
+				if (ret != VUMP4_OK)
+					break;
+				ref->next = NULL;
+				ref->value = es_id;
+				if (od->trackIds != NULL) {
+					od->trackIdsTail->next = ref;
+					od->trackIdsTail = ref;
+				} else {
+					od->trackIds = ref;
+					od->trackIdsTail = ref;
+				}
+				ref = NULL;
+			} else if (desc.type == FFLMP4_OD_TAG_IPMP_PTR) {
+				ptr = vump4_pool_alloc(ctx, 1, sizeof(Ff4NodeU8));
+				if (ptr == NULL) {
+					ret = VUMP4_ERR_NO_MEMORY;
+					break;
+				}
+				ret = fflmp4_parse_ipmp_ptr(ctx, buf, desc.payload_offset, desc.payload_size, &ipmp_id);
+				if (ret != VUMP4_OK)
+					break;
+				ptr->value = ipmp_id;
+				ptr->next = NULL;
+				if (od->extraIds != NULL) {
+					od->extraIdsTail->next = ptr;
+					od->extraIdsTail = ptr;
+				} else {
+					od->extraIds = ptr;
+					od->extraIdsTail = ptr;
+				}
+				ptr = NULL;
+			}
+			pos += desc.box_size;
+			if (size - pos < 2)
+				break;
+		}
+	}
+	ff4_free_track_id_list(ctx, ref);
+	ff4_free_id_list(ctx, ptr);
+	return ret;
+}
+
+/* object descriptors of an ObjectDescriptorUpdate command */
+int fflmp4_parse_od_update_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			       Ff4MetaDataList *list)
+{
+	Ff4TrefEntry *od = NULL;
+	FflMp4OdRaw raw;
+	VuMp4BoxHeader desc;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size >= 2) {
+		for (;;) {
+			ret = vump4_parse_desc_mem(ctx, buf, offset + pos, size - pos, &desc);
+			if (ret != VUMP4_OK)
+				break;
+			if (desc.type == FFLMP4_OD_TAG_MP4_OD) {
+				od = vump4_pool_alloc(ctx, 1, sizeof(Ff4TrefEntry));
+				if (od == NULL) {
+					ret = VUMP4_ERR_NO_MEMORY;
+					break;
+				}
+				ret = fflmp4_parse_od_hdr(ctx, buf, desc.payload_offset, desc.payload_size, &raw);
+				if (ret != VUMP4_OK)
+					break;
+				od->type = (raw.header >> 6) & 0x3FF;
+				ret = fflmp4_parse_od_children_mem(ctx, buf, raw.child_offset, raw.child_size, od);
+				if (ret != VUMP4_OK)
+					break;
+				od->next = NULL;
+				if (list->trefHead != NULL) {
+					list->trefTail->next = od;
+					list->trefTail = od;
+				} else {
+					list->trefHead = od;
+					list->trefTail = od;
+				}
+				od = NULL;
+			}
+			pos += desc.box_size;
+			if (size - pos < 2)
+				break;
+		}
+	}
+	ff4_free_tref_list(ctx, od);
+	return ret;
+}
+
+/* the commands of an OD stream sample: the first OD update and the first IPMP update */
+int fflmp4_parse_od_cmds_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			     Ff4MetaDataList *list)
+{
+	VuMp4BoxHeader cmd;
+	uint32_t od_update = 0;
+	uint32_t ipmp_update = 0;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || list == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size >= 2) {
+		do {
+			ret = vump4_parse_desc_mem(ctx, buf, offset + pos, size - pos, &cmd);
+			if (ret != VUMP4_OK)
+				break;
+			if (cmd.type > FFLMP4_OD_CMD_OD_UPDATE) {
+				if (cmd.type == FFLMP4_OD_CMD_IPMP_UPDATE && ipmp_update == 0) {
+					ret = fflmp4_parse_ipmp_update_mem(ctx, buf, cmd.payload_offset, cmd.payload_size,
+									   list);
+					if (ret != VUMP4_OK)
+						break;
+					ipmp_update = (uint32_t)cmd.payload_offset;
+				}
+			} else if (cmd.type != 0 && od_update == 0) {
+				ret = fflmp4_parse_od_update_mem(ctx, buf, cmd.payload_offset, cmd.payload_size, list);
+				if (ret != VUMP4_OK)
+					break;
+				od_update = (uint32_t)cmd.payload_offset;
+			}
+			pos += cmd.box_size;
+		} while (size - pos >= 2);
+	}
+	return ret;
+}
+
+int fflmp4_read_od_cmds(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size, Ff4MetaDataList *list)
+{
+	uint8_t *buf = NULL;
+	uint64_t read = 0;
+	int ret;
+
+	if (ctx == NULL || io == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		buf = vump4_pool_alloc(ctx, 1, size);
+		if (buf == NULL) {
+			ret = VUMP4_ERR_NO_MEMORY;
+		} else {
+			ret = vump4_io_seek(ctx, io, offset, 0);
+			if (ret == VUMP4_OK) {
+				ret = vump4_io_read(ctx, io, buf, size, &read);
+				if (ret == VUMP4_OK) {
+					if (read != size)
+						ret = VUMP4_ERR_IO;
+					else
+						ret = fflmp4_parse_od_cmds_mem(ctx, buf, 0, size, list);
+				}
+			}
+		}
+	}
+	vump4_pool_free(ctx, buf);
+	return ret;
+}
+
+/* every uuid box in [offset, offset + size) */
+int fflmp4_read_uuid_list(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size, FflMp4UuidList *list)
+{
+	FflMp4UuidNode *node = NULL;
+	VuMp4BoxHeader hdr;
+	VuMp4UuidRaw uuid;
+	int is_dece = 0;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || io == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size >= 8) {
+		for (;;) {
+			ret = vump4_parse_box_io(ctx, io, offset + pos, size - pos, &hdr);
+			if (ret != VUMP4_OK)
+				break;
+			if (hdr.type == FFLMP4_BOX_UUID) {
+				ret = vump4_parse_uuid_io(ctx, io, hdr.payload_offset, hdr.payload_size, &is_dece,
+							  &uuid);
+				if (ret != VUMP4_OK)
+					break;
+				if (is_dece == 0) {
+					node = vump4_pool_alloc(ctx, 1, sizeof(FflMp4UuidNode));
+					if (node == NULL) {
+						ret = VUMP4_ERR_NO_MEMORY;
+						break;
+					}
+					vump4_memcpy(ctx, &node->box, sizeof(VuMp4Range), &hdr.box_offset, sizeof(VuMp4Range));
+					vump4_memcpy(ctx, node->usertype, sizeof(node->usertype), uuid.usertype,
+						     sizeof(uuid.usertype));
+					vump4_memcpy(ctx, &node->payload, sizeof(VuMp4Range), &uuid.payload_offset,
+						     sizeof(VuMp4Range));
+					node->next = NULL;
+					if (list->head == NULL) {
+						list->head = node;
+						list->tail = node;
+					} else {
+						list->tail->next = node;
+						list->tail = node;
+					}
+					node = NULL;
+				}
+			}
+			pos += hdr.box_size;
+			if (size - pos < 8)
+				break;
+		}
+	}
+	fflmp4_free_uuid_nodes(ctx, node);
+	return ret;
+}
+
 int fflmp4_parse_sinf_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
 			  FflMp4SinfNode *sinf)
 {

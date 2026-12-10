@@ -70,7 +70,7 @@ SceLibFflMp4:
         - SceLibFflMp4_3D8699A0: 0x3D8699A0
         - SceLibFflMp4_3F6DA4A5: 0x3F6DA4A5
         - ff4_begin_first_fragment: 0x3FACE5DC
-        - SceLibFflMp4_40B4C22D: 0x40B4C22D
+        - Ff4FlushTrackChunk: 0x40B4C22D
         - SceLibFflMp4_42C873A9: 0x42C873A9
         - SceLibFflMp4_42D28AD0: 0x42D28AD0
         - SceLibFflMp4_46FBC6C6: 0x46FBC6C6
@@ -172,7 +172,7 @@ SceLibFflMp4:
         - SceLibFflMp4_AF7AD954: 0xAF7AD954
         - Ff4AddAvcSps: 0xAF879EBD
         - SceLibFflMp4_B01C79BD: 0xB01C79BD
-        - SceLibFflMp4_B04E1C63: 0xB04E1C63
+        - Ff4WriteMtsdHeader: 0xB04E1C63
         - SceLibFflMp4_B087B0FA: 0xB087B0FA
         - SceLibFflMp4_B5D78F05: 0xB5D78F05
         - SceLibFflMp4_B7C8338D: 0xB7C8338D
@@ -191,7 +191,7 @@ SceLibFflMp4:
         - SceLibFflMp4_CAE72A8B: 0xCAE72A8B
         - SceLibFflMp4_CB87C83D: 0xCB87C83D
         - SceLibFflMp4_CC11CF8F: 0xCC11CF8F
-        - SceLibFflMp4_CE386C64: 0xCE386C64
+        - Ff4AddUsmtMetadata: 0xCE386C64
         - Ff4DestroySession: 0xCEAE3830
         - SceLibFflMp4_D23AFBF8: 0xD23AFBF8
         - SceLibFflMp4_D3C6FF96: 0xD3C6FF96
@@ -215,13 +215,13 @@ SceLibFflMp4:
         - ff4_set_writer_frag_base_offset: 0xEFD3BFD3
         - SceLibFflMp4_F0D67EDC: 0xF0D67EDC
         - SceLibFflMp4_F0EB0865: 0xF0EB0865
-        - SceLibFflMp4_F21FB3F6: 0xF21FB3F6
-        - SceLibFflMp4_F2EBD648: 0xF2EBD648
+        - ff4_clear_writer_fragment: 0xF21FB3F6
+        - Ff4AddUsmtExtraMetadata: 0xF2EBD648
         - SceLibFflMp4_F71B1B43: 0xF71B1B43
         - SceLibFflMp4_F88C3AEB: 0xF88C3AEB
         - SceLibFflMp4_F95B7303: 0xF95B7303
         - ff4_set_movie_params: 0xFB098216
         - SceLibFflMp4_FB5E01A5: 0xFB5E01A5
         - ff4_get_mem_stats: 0xFC141C9F
-        - SceLibFflMp4_FEF63A80: 0xFEF63A80
+        - Ff4SetMtsdSampleDescAttr: 0xFEF63A80
         - SceLibFflMp4_FF1253C6: 0xFF1253C6

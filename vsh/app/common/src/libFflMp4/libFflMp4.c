@@ -228,6 +228,38 @@ typedef struct FflMp4SampleInfo {
 	uint32_t chunk_rest_count;	/* +0x38 */
 } FflMp4SampleInfo; /* 0x40 */
 
+typedef struct FflMp4OdInfo {
+	uint16_t od_id;			/* +0x00 */
+	uint32_t es_id;			/* +0x04 first ES_ID_Ref */
+	uint32_t ipmp_ptr_count;	/* +0x08 */
+} FflMp4OdInfo; /* 0x0C */
+
+typedef struct FflMp4IpmpInfo {
+	uint8_t id;			/* +0x00 */
+	uint16_t type;			/* +0x02 */
+	uint32_t data_size;		/* +0x04 */
+} FflMp4IpmpInfo; /* 0x08 */
+
+typedef struct FflMp4UuidChildInfo {
+	uint32_t type;			/* +0x00 */
+	VuMp4Range box;			/* +0x08 */
+	VuMp4Range payload;		/* +0x18 */
+} FflMp4UuidChildInfo; /* 0x28 */
+
+typedef struct FflMp4BoxInfo {
+	VuMp4Range box;			/* +0x00 */
+	VuMp4Range payload;		/* +0x10 */
+} FflMp4BoxInfo; /* 0x20 */
+
+typedef struct FflMp4UuidInfo {
+	VuMp4Range box;			/* +0x00 */
+	VuMp4Range payload;		/* +0x10 */
+	uint32_t usertype[4];		/* +0x20 */
+} FflMp4UuidInfo; /* 0x30 */
+
+#define FFLMP4_SET_TRACK_DURATION	1
+#define FFLMP4_SET_CACHE_PERCENT	2
+
 #define FFLMP4_LANGUAGE_UND		0x55C4	/* ISO 639-2 "und" */
 #define FFLMP4_MTDT_ENCODING_BINARY	0x101
 
@@ -3556,42 +3588,631 @@ int SceLibFflMp4_A1733005(FflMp4File *file, uint32_t track_index, uint64_t time,
 	return ret;
 }
 
+/* nearest sync sample after (`forward`) or before sample `sample` of track `track_index` */
+int SceLibFflMp4_D8280218(FflMp4File *file, uint32_t track_index, uint32_t sample, int forward,
+			  uint32_t *out_sample, uint64_t *out_time)
+{
+	FflMp4TrackBoxes *boxes;
+	FflMp4TrackReader *reader;
+	uint32_t first;
+	uint32_t target;
+	FflMp4SampleRun run;
+	uint64_t time;
+	int ret;
+
+	if (file == NULL || track_index == 0 || sample == 0 || out_sample == NULL || out_time == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	first = 0;
+	target = 0;
+	time = 0;
+	boxes = NULL;
+	reader = NULL;
+	ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, &boxes);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (boxes == NULL)
+		return VUMP4_ERR_INTERNAL;
+	if (boxes->stsz_box.offset == 0)
+		return VUMP4_ERR_FORMAT;
+	if (!forward && sample == 1)
+		return VUMP4_ERR_INVALID_ARG;
+	if (forward && boxes->sample_count <= sample)
+		return VUMP4_ERR_NOT_FOUND;
+	if (!forward && boxes->sample_count < sample)
+		return VUMP4_ERR_NOT_FOUND;
+	ret = fflmp4_get_reader(file, track_index, &reader);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (boxes->stss_box.offset == 0) {
+		target = sample - 1;
+		if (forward)
+			target = sample + 1;
+	} else if (boxes->stss_count != 0) {
+		ret = fflmp4_find_sync_sample(file->ctx, file->io, boxes, sample, forward, reader, &target);
+		if (ret != VUMP4_OK)
+			return ret;
+	}
+	if (target == 0 || target > boxes->sample_count)
+		return VUMP4_ERR_NOT_FOUND;
+	ret = fflmp4_get_stts_run(file->ctx, file->io, boxes, target, reader, &run, &first, &time);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (first < target)
+		time += (target - first) * run.value;
+	*out_sample = target;
+	*out_time = time;
+	return ret;
+}
+
+/* number of samples of track `track_index` */
+int SceLibFflMp4_9288DD60(FflMp4File *file, uint32_t track_index, uint32_t *out_count)
+{
+	FflMp4TrackBoxes *boxes;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_count == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		boxes = NULL;
+		ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, &boxes);
+		if (ret == VUMP4_OK) {
+			if (boxes == NULL)
+				ret = VUMP4_ERR_INTERNAL;
+			else if (boxes->stsz_box.offset == 0)
+				ret = VUMP4_ERR_FORMAT;
+			else
+				*out_count = boxes->sample_count;
+		}
+	}
+	return ret;
+}
+
+/* decode time and duration of sample `sample` of track `track_index` */
+int SceLibFflMp4_0C1133F9(FflMp4File *file, uint32_t track_index, uint32_t sample, uint64_t *out_time,
+			  uint32_t *out_duration)
+{
+	FflMp4TrackBoxes *boxes;
+	FflMp4TrackReader *reader;
+	FflMp4SampleRun run;
+	uint32_t first;
+	uint64_t time;
+	int ret;
+
+	if (file == NULL || track_index == 0 || sample == 0 || out_time == NULL || out_duration == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		time = 0;
+		reader = NULL;
+		first = 0;
+		boxes = NULL;
+		ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, &boxes);
+		if (ret == VUMP4_OK) {
+			if (boxes == NULL) {
+				ret = VUMP4_ERR_INTERNAL;
+			} else {
+				ret = fflmp4_get_reader(file, track_index, &reader);
+				if (ret == VUMP4_OK) {
+					if (boxes->stsz_box.offset == 0) {
+						ret = VUMP4_ERR_FORMAT;
+					} else if (boxes->sample_count < sample) {
+						ret = VUMP4_ERR_NOT_FOUND;
+					} else {
+						ret = fflmp4_get_stts_run(file->ctx, file->io, boxes, sample, reader, &run,
+									  &first, &time);
+						if (ret == VUMP4_OK) {
+							if (sample > first)
+								time += (sample - first) * run.value;
+							*out_time = time;
+							*out_duration = run.value;
+						}
+					}
+				}
+			}
+		}
+	}
+	return ret;
+}
+
+int SceLibFflMp4_70A704DE(FflMp4File *file, Ff4MetaDataList *list)
+{
+	if (file != NULL)
+		fflmp4_free_od_list(file->ctx, list);
+	return VUMP4_OK;
+}
+
+/* object and IPMP descriptors in OD stream sample `sample` of track `track_index` */
+int SceLibFflMp4_472CA39C(FflMp4File *file, uint32_t track_index, uint32_t sample, Ff4MetaDataList **out_list)
+{
+	Ff4MetaDataList *list = NULL;
+	FflMp4SampleInfo info;
+	int ret;
+
+	if (file == NULL || track_index == 0 || sample == 0 || out_list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		ret = SceLibFflMp4_3D8699A0(file, track_index, sample, 0, &info);
+		if (ret == VUMP4_OK) {
+			list = vump4_pool_alloc(file->ctx, 1, sizeof(Ff4MetaDataList));
+			if (list == NULL) {
+				ret = VUMP4_ERR_NO_MEMORY;
+			} else {
+				ret = fflmp4_read_od_cmds(file->ctx, file->io, info.offset, info.size, list);
+				if (ret == VUMP4_OK) {
+					*out_list = list;
+					list = NULL;
+				}
+			}
+		}
+	}
+	if (file != NULL)
+		fflmp4_free_od_list(file->ctx, list);
+	return ret;
+}
+
+/* number of object descriptors */
+int SceLibFflMp4_A07F0052(FflMp4File *file, Ff4MetaDataList *list, uint32_t *out_count)
+{
+	uint32_t count;
+	int ret;
+
+	if (file == NULL || list == NULL || out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	count = 0;
+	ret = fflmp4_count_od_entries(list->trefHead, &count);
+	if (ret == VUMP4_OK)
+		*out_count = count;
+	return ret;
+}
+
+/* object descriptor `od_index` */
+int SceLibFflMp4_EF8CAEEE(FflMp4File *file, Ff4MetaDataList *list, uint32_t od_index, FflMp4OdInfo *out)
+{
+	Ff4TrefEntry *od;
+	Ff4NodeU32 *ref;
+	uint32_t count;
+	int ret;
+
+	if (file == NULL || list == NULL || od_index == 0 || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	ref = NULL;
+	count = 0;
+	od = NULL;
+	ret = fflmp4_get_od_entry(list->trefHead, od_index, &od);
+	if (ret == VUMP4_OK) {
+		if (od == NULL) {
+			ret = VUMP4_ERR_INTERNAL;
+		} else {
+			ret = fflmp4_get_es_id_ref(od->trackIds, 1, &ref);
+			if (ret == VUMP4_OK) {
+				if (ref == NULL) {
+					ret = VUMP4_ERR_NOT_FOUND;
+				} else {
+					ret = fflmp4_count_ipmp_ptrs(od->extraIds, &count);
+					if (ret == VUMP4_OK) {
+						vump4_memset(file->ctx, out, 0, sizeof(*out));
+						out->od_id = od->type;
+						out->es_id = ref->value;
+						out->ipmp_ptr_count = count;
+					}
+				}
+			}
+		}
+	}
+	return ret;
+}
+
+/* IPMP descriptor pointer `ptr_index` of object descriptor `od_index` */
+int SceLibFflMp4_D23AFBF8(FflMp4File *file, Ff4MetaDataList *list, uint32_t od_index, uint32_t ptr_index,
+			  uint8_t *out_id)
+{
+	Ff4TrefEntry *od;
+	Ff4NodeU8 *ptr;
+	int ret;
+
+	if (file == NULL || list == NULL || od_index == 0 || ptr_index == 0 || out_id == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	od = NULL;
+	ptr = NULL;
+	ret = fflmp4_get_od_entry(list->trefHead, od_index, &od);
+	if (ret == VUMP4_OK) {
+		if (od == NULL) {
+			ret = VUMP4_ERR_INTERNAL;
+		} else {
+			ret = fflmp4_get_ipmp_ptr(od->extraIds, ptr_index, &ptr);
+			if (ret == VUMP4_OK) {
+				if (ptr == NULL) {
+					ret = VUMP4_ERR_INTERNAL;
+				} else {
+					vump4_memset(file->ctx, out_id, 0, sizeof(*out_id));
+					*out_id = ptr->value;
+				}
+			}
+		}
+	}
+	return ret;
+}
+
+/* number of IPMP descriptors */
+int SceLibFflMp4_CC11CF8F(FflMp4File *file, Ff4MetaDataList *list, uint32_t *out_count)
+{
+	uint32_t count;
+	int ret;
+
+	if (file == NULL || list == NULL || out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	count = 0;
+	ret = fflmp4_count_ipmp_descs(list->dataHead, &count);
+	if (ret == VUMP4_OK)
+		*out_count = count;
+	return ret;
+}
+
+/* IPMP descriptor `index` */
+int SceLibFflMp4_CAE72A8B(FflMp4File *file, Ff4MetaDataList *list, uint32_t index, FflMp4IpmpInfo *out)
+{
+	Ff4MetaItemNode *desc;
+	int ret;
+
+	if (file == NULL || list == NULL || index == 0 || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	desc = NULL;
+	ret = fflmp4_get_ipmp_desc(list->dataHead, index, &desc);
+	if (ret == VUMP4_OK) {
+		if (desc == NULL) {
+			ret = VUMP4_ERR_INTERNAL;
+		} else {
+			vump4_memset(file->ctx, out, 0, sizeof(*out));
+			out->id = desc->tag;
+			out->type = desc->flags;
+			out->data_size = (uint32_t)desc->size;
+		}
+	}
+	return ret;
+}
+
+/* data of IPMP descriptor `index` */
+int SceLibFflMp4_42C873A9(FflMp4File *file, Ff4MetaDataList *list, uint32_t index, uint32_t buf_size, void *buf)
+{
+	Ff4MetaItemNode *desc;
+	uint64_t size;
+	int ret;
+
+	if (file == NULL || list == NULL || index == 0 || buf == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	desc = NULL;
+	ret = fflmp4_get_ipmp_desc(list->dataHead, index, &desc);
+	if (ret == VUMP4_OK) {
+		if (desc == NULL) {
+			ret = VUMP4_ERR_INTERNAL;
+		} else {
+			size = desc->size;
+			if (size == 0) {
+				ret = VUMP4_ERR_NOT_FOUND;
+			} else if (buf_size < size) {
+				ret = VUMP4_ERR_INVALID_ARG;
+			} else {
+				vump4_memset(file->ctx, buf, 0, buf_size);
+				vump4_memcpy(file->ctx, buf, buf_size, desc->data, size);
+			}
+		}
+	}
+	return ret;
+}
+
+/* set a reader option */
+int SceLibFflMp4_7DED4377(FflMp4File *file, uint32_t option, const void *param)
+{
+	if (file == NULL || option == 0 || param == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	switch (option) {
+	case FFLMP4_SET_TRACK_DURATION:
+		return fflmp4_set_track_duration((const FflMp4TrackDuration *)param, file);
+	case FFLMP4_SET_CACHE_PERCENT:
+		return fflmp4_set_cache_percent((const uint32_t *)param, file);
+	default:
+		return VUMP4_ERR_INVALID_ARG;
+	}
+}
+
+/* number of LICI children */
+int SceLibFflMp4_2C58D50B(FflMp4File *file, uint32_t *out_count)
+{
+	uint32_t count;
+	int ret;
+
+	if (file == NULL || out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (file->info.lici.payload.offset == 0)
+		return VUMP4_ERR_NOT_FOUND;
+	count = 0;
+	ret = vump4_count_sinf((VuMp4SinfNode *)file->info.lici.head, &count);
+	if (ret == VUMP4_OK)
+		*out_count = count;
+	return ret;
+}
+
+/* LICI child `index` */
+int SceLibFflMp4_29441994(FflMp4File *file, uint32_t index, FflMp4UuidChildInfo *out)
+{
+	FflMp4UuidChild *child;
+	int ret;
+
+	if (file == NULL || index == 0 || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (file->info.lici.payload.offset == 0)
+		return VUMP4_ERR_NOT_FOUND;
+	child = NULL;
+	ret = fflmp4_get_uuid_child_nth(file->info.lici.head, index, &child);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (child == NULL)
+		return VUMP4_ERR_INTERNAL;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->type = child->type;
+	out->box = child->box;
+	out->payload = child->payload;
+	return ret;
+}
+
+/* IPMP descriptor that IPMP pointer `ptr_index` of object descriptor `od_index` names */
+int SceLibFflMp4_A80BA97D(FflMp4File *file, Ff4MetaDataList *list, uint32_t od_index, uint32_t ptr_index,
+			  FflMp4IpmpInfo *out, uint32_t *out_index)
+{
+	Ff4TrefEntry *od;
+	Ff4NodeU8 *ptr;
+	Ff4MetaItemNode *desc;
+	uint32_t index;
+	int ret;
+
+	if (file == NULL || list == NULL || od_index == 0 || ptr_index == 0 || out == NULL || out_index == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	desc = NULL;
+	index = 0;
+	od = NULL;
+	ptr = NULL;
+	ret = fflmp4_get_od_entry(list->trefHead, od_index, &od);
+	if (ret == VUMP4_OK) {
+		if (od == NULL) {
+			ret = VUMP4_ERR_INTERNAL;
+		} else {
+			ret = fflmp4_get_ipmp_ptr(od->extraIds, ptr_index, &ptr);
+			if (ret == VUMP4_OK) {
+				if (ptr == NULL) {
+					ret = VUMP4_ERR_INTERNAL;
+				} else {
+					ret = ff4_find_meta_item_by_tag(list->dataHead, ptr->value, &desc, &index);
+					if (ret == VUMP4_OK) {
+						if (desc == NULL) {
+							ret = VUMP4_ERR_NOT_FOUND;
+						} else {
+							vump4_memset(file->ctx, out, 0, sizeof(*out));
+							out->id = desc->tag;
+							out->type = desc->flags;
+							out->data_size = (uint32_t)desc->size;
+							*out_index = index;
+						}
+					}
+				}
+			}
+		}
+	}
+	return ret;
+}
+
+int SceLibFflMp4_F88C3AEB(FflMp4File *file, FflMp4UuidList *list)
+{
+	if (file != NULL)
+		fflmp4_free_uuid_list(file->ctx, list);
+	return VUMP4_OK;
+}
+
+/* scan [offset, offset + size) for uuid boxes */
+int SceLibFflMp4_EE5A519C(FflMp4File *file, uint32_t reserved, uint64_t offset, uint64_t size,
+			  FflMp4UuidList **out_list)
+{
+	FflMp4UuidList *list = NULL;
+	int ret;
+
+	if (file == NULL || size < 0x18 || out_list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		list = vump4_pool_alloc(file->ctx, 1, sizeof(FflMp4UuidList));
+		if (list == NULL) {
+			ret = VUMP4_ERR_NO_MEMORY;
+		} else {
+			ret = fflmp4_read_uuid_list(file->ctx, file->io, offset, size, list);
+			if (ret == VUMP4_OK) {
+				*out_list = list;
+				list = NULL;
+			}
+		}
+	}
+	if (file != NULL)
+		fflmp4_free_uuid_list(file->ctx, list);
+	return ret;
+}
+
+int SceLibFflMp4_335353AC(FflMp4File *file, FflMp4UuidList *list, uint32_t *out_count)
+{
+	uint32_t count;
+	int ret;
+
+	if (file == NULL || list == NULL || out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	count = 0;
+	ret = fflmp4_count_uuid_nodes(list->head, &count);
+	if (ret == VUMP4_OK)
+		*out_count = count;
+	return ret;
+}
+
+int SceLibFflMp4_2CDC6F39(FflMp4File *file, FflMp4UuidList *list, uint32_t index, FflMp4UuidInfo *out)
+{
+	FflMp4UuidNode *node;
+	int ret;
+
+	if (file == NULL || list == NULL || index == 0 || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	node = NULL;
+	ret = fflmp4_get_uuid_nth(list->head, index, &node);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (node == NULL)
+		return VUMP4_ERR_INTERNAL;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->box = node->box;
+	out->payload = node->payload;
+	vump4_memcpy(file->ctx, out->usertype, sizeof(out->usertype), node->usertype, sizeof(node->usertype));
+	return ret;
+}
+
+/* the first uuid box of type `usertype` at or after `start` */
+int SceLibFflMp4_F95B7303(FflMp4File *file, FflMp4UuidList *list, uint32_t start, const uint32_t *usertype,
+			  FflMp4UuidInfo *out, uint32_t *out_index)
+{
+	FflMp4UuidNode *node;
+	uint32_t index;
+	int ret;
+
+	if (file == NULL || list == NULL || start == 0 || usertype == NULL || out == NULL || out_index == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	node = NULL;
+	index = 0;
+	ret = fflmp4_find_uuid(list->head, start, usertype, &node, &index);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (node == NULL)
+		return VUMP4_ERR_INTERNAL;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->box = node->box;
+	out->payload = node->payload;
+	vump4_memcpy(file->ctx, out->usertype, sizeof(out->usertype), node->usertype, sizeof(node->usertype));
+	*out_index = index;
+	return ret;
+}
+
+/* moov box */
+int SceLibFflMp4_328755FF(FflMp4File *file, FflMp4BoxInfo *out)
+{
+	int ret = VUMP4_OK;
+
+	if (file == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (file->info.moov.payload.offset == 0)
+		return VUMP4_ERR_NOT_FOUND;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->box = file->info.moov.box;
+	out->payload = file->info.moov.payload;
+	return ret;
+}
+
+/* trak box of track `track_index` */
+int SceLibFflMp4_9034A933(FflMp4File *file, uint32_t track_index, FflMp4BoxInfo *out)
+{
+	FflMp4Track *track;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	track = NULL;
+	ret = fflmp4_get_track(file->info.moov.trak_head, track_index, &track);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (track == NULL)
+		return VUMP4_ERR_INTERNAL;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->box = track->box;
+	out->payload = track->payload;
+	return ret;
+}
+
+/* MTSD box */
+int SceLibFflMp4_58086C89(FflMp4File *file, FflMp4BoxInfo *out)
+{
+	int ret = VUMP4_OK;
+
+	if (file == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (file->info.mtsd.payload.offset == 0)
+		return VUMP4_ERR_NOT_FOUND;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->box = file->info.mtsd.box;
+	out->payload = file->info.mtsd.payload;
+	return ret;
+}
+
+int SceLibFflMp4_1A3C7F0D(FflMp4File *file, VuMp4BoxList *list)
+{
+	if (file != NULL)
+		vump4_free_box_list(file->ctx, list);
+	return VUMP4_OK;
+}
+
+/* scan [offset, offset + size) for boxes */
+int SceLibFflMp4_E09A441F(FflMp4File *file, uint32_t reserved, uint64_t offset, uint64_t size,
+			  VuMp4BoxList **out_list)
+{
+	VuMp4BoxList *list = NULL;
+	int ret;
+
+	if (file == NULL || size < 8 || out_list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		list = vump4_pool_alloc(file->ctx, 1, sizeof(VuMp4BoxList));
+		if (list == NULL) {
+			ret = VUMP4_ERR_NO_MEMORY;
+		} else {
+			ret = vump4_scan_boxes(file->ctx, file->io, offset, size, list);
+			if (ret == VUMP4_OK) {
+				*out_list = list;
+				list = NULL;
+			}
+		}
+	}
+	if (file != NULL)
+		vump4_free_box_list(file->ctx, list);
+	return ret;
+}
+
+int SceLibFflMp4_0C4D612A(FflMp4File *file, VuMp4BoxList *list, uint32_t *out_count)
+{
+	uint32_t count;
+	int ret;
+
+	if (file == NULL || list == NULL || out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	count = 0;
+	ret = vump4_count_dref((VuMp4DrefEntry *)list->head, &count);
+	if (ret == VUMP4_OK)
+		*out_count = count;
+	return ret;
+}
+
+int SceLibFflMp4_572D6583(FflMp4File *file, VuMp4BoxList *list, uint32_t index, VuMp4BoxHeader *out)
+{
+	VuMp4BoxListNode *node;
+	int ret;
+
+	if (file == NULL || list == NULL || index == 0 || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	node = NULL;
+	ret = vump4_get_box_list_nth(list->head, index, &node);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (node == NULL)
+		return VUMP4_ERR_INTERNAL;
+	vump4_memset(file->ctx, out, 0, sizeof(*out));
+	out->type = node->type;
+	out->box_offset = node->box_range.offset;
+	out->box_size = node->box_range.size;
+	out->payload_offset = node->payload_range.offset;
+	out->payload_size = node->payload_range.size;
+	return ret;
+}
+
 STUB(SceLibFflMp4_06BF5971)
-STUB(SceLibFflMp4_0C1133F9)
-STUB(SceLibFflMp4_0C4D612A)
-STUB(SceLibFflMp4_1A3C7F0D)
-STUB(SceLibFflMp4_29441994)
 STUB(SceLibFflMp4_2A4165C0)
-STUB(SceLibFflMp4_2C58D50B)
-STUB(SceLibFflMp4_2CDC6F39)
-STUB(SceLibFflMp4_328755FF)
-STUB(SceLibFflMp4_335353AC)
 STUB(SceLibFflMp4_36B0CDAA)
-STUB(SceLibFflMp4_40B4C22D)
-STUB(SceLibFflMp4_42C873A9)
-STUB(SceLibFflMp4_472CA39C)
-STUB(SceLibFflMp4_572D6583)
-STUB(SceLibFflMp4_58086C89)
 STUB(SceLibFflMp4_5CB3D6CE)
-STUB(SceLibFflMp4_70A704DE)
-STUB(SceLibFflMp4_7DED4377)
 STUB(SceLibFflMp4_81059EC0)
-STUB(SceLibFflMp4_9034A933)
-STUB(SceLibFflMp4_9288DD60)
-STUB(SceLibFflMp4_A07F0052)
-STUB(SceLibFflMp4_A80BA97D)
-STUB(SceLibFflMp4_B04E1C63)
 STUB(SceLibFflMp4_C3B2C306)
-STUB(SceLibFflMp4_CAE72A8B)
-STUB(SceLibFflMp4_CC11CF8F)
-STUB(SceLibFflMp4_CE386C64)
-STUB(SceLibFflMp4_D23AFBF8)
-STUB(SceLibFflMp4_D8280218)
-STUB(SceLibFflMp4_E09A441F)
-STUB(SceLibFflMp4_EE5A519C)
-STUB(SceLibFflMp4_EF8CAEEE)
-STUB(SceLibFflMp4_F21FB3F6)
-STUB(SceLibFflMp4_F2EBD648)
-STUB(SceLibFflMp4_F88C3AEB)
-STUB(SceLibFflMp4_F95B7303)
-STUB(SceLibFflMp4_FEF63A80)

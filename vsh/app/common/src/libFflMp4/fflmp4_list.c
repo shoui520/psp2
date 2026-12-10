@@ -824,6 +824,20 @@ int fflmp4_free_iod_ref(VuMp4Context *ctx, FflMp4Iod **ref)
 	return ret;
 }
 
+int fflmp4_free_od_list(VuMp4Context *ctx, Ff4MetaDataList *list)
+{
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (list != NULL) {
+		ff4_free_tref_list(ctx, list->trefHead);
+		ff4_free_meta_list(ctx, list->dataHead);
+		vump4_pool_free(ctx, list);
+	}
+	return ret;
+}
+
 int fflmp4_count_mtdt_entries(FflMp4MtdtEntry *head, uint32_t *out_count)
 {
 	uint32_t count = 0;
@@ -863,6 +877,45 @@ int fflmp4_count_sample_entries(FflMp4SampleEntry *head, uint32_t *out_count)
 	return ret;
 }
 
+int fflmp4_count_od_entries(Ff4TrefEntry *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
+	return ret;
+}
+
+int fflmp4_count_ipmp_ptrs(Ff4NodeU8 *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
+	return ret;
+}
+
+int fflmp4_count_ipmp_descs(Ff4MetaItemNode *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
+	return ret;
+}
+
 int fflmp4_get_sinf_entry(FflMp4SinfNode *head, uint32_t index, FflMp4SinfNode **out_entry)
 {
 	uint32_t i = 0;
@@ -877,5 +930,177 @@ int fflmp4_get_sinf_entry(FflMp4SinfNode *head, uint32_t index, FflMp4SinfNode *
 	if (head == NULL)
 		return VUMP4_ERR_NOT_FOUND;
 	*out_entry = head;
+	return ret;
+}
+
+/* ES_ID_Ref `index` (1-based); NULL past the end */
+int fflmp4_get_es_id_ref(Ff4NodeU32 *head, uint32_t index, Ff4NodeU32 **out_ref)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0 || out_ref == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	*out_ref = head;
+	return ret;
+}
+
+int fflmp4_get_od_entry(Ff4TrefEntry *head, uint32_t index, Ff4TrefEntry **out_entry)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_entry != NULL)
+		*out_entry = head;
+	return ret;
+}
+
+int fflmp4_get_ipmp_ptr(Ff4NodeU8 *head, uint32_t index, Ff4NodeU8 **out_ptr)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_ptr != NULL)
+		*out_ptr = head;
+	return ret;
+}
+
+int fflmp4_get_ipmp_desc(Ff4MetaItemNode *head, uint32_t index, Ff4MetaItemNode **out_desc)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_desc != NULL)
+		*out_desc = head;
+	return ret;
+}
+
+int fflmp4_free_uuid_nodes(VuMp4Context *ctx, FflMp4UuidNode *node)
+{
+	FflMp4UuidNode *next;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (node != NULL) {
+		do {
+			next = node->next;
+			vump4_pool_free(ctx, node);
+			node = next;
+		} while (node != NULL);
+	}
+	return ret;
+}
+
+int fflmp4_free_uuid_list(VuMp4Context *ctx, FflMp4UuidList *list)
+{
+	FflMp4UuidNode *node;
+	FflMp4UuidNode *next;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (list != NULL) {
+		node = list->head;
+		if (node != NULL) {
+			do {
+				next = node->next;
+				vump4_pool_free(ctx, node);
+				node = next;
+			} while (node != NULL);
+		}
+		vump4_pool_free(ctx, list);
+	}
+	return ret;
+}
+
+int fflmp4_count_uuid_nodes(FflMp4UuidNode *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
+	return ret;
+}
+
+int fflmp4_get_uuid_nth(FflMp4UuidNode *head, uint32_t index, FflMp4UuidNode **out_node)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		ret = VUMP4_ERR_NOT_FOUND;
+	else if (out_node != NULL)
+		*out_node = head;
+	return ret;
+}
+
+/* the first uuid box of type `usertype` at or after `start` (1-based) */
+int fflmp4_find_uuid(FflMp4UuidNode *head, uint32_t start, const uint32_t *usertype, FflMp4UuidNode **out_node,
+		     uint32_t *out_index)
+{
+	FflMp4UuidNode *node = NULL;
+	int ret;
+
+	if (start == 0 || usertype == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	ret = fflmp4_get_uuid_nth(head, start, &node);
+	if (ret == VUMP4_OK) {
+		if (node != NULL) {
+			while (node->usertype[0] != usertype[0] || node->usertype[1] != usertype[1] ||
+			       node->usertype[2] != usertype[2] || node->usertype[3] != usertype[3]) {
+				node = node->next;
+				start++;
+				if (node == NULL)
+					return VUMP4_ERR_NOT_FOUND;
+			}
+		}
+		if (node != NULL) {
+			if (out_node != NULL)
+				*out_node = node;
+			if (out_index != NULL)
+				*out_index = start;
+		} else {
+			return VUMP4_ERR_NOT_FOUND;
+		}
+	}
 	return ret;
 }

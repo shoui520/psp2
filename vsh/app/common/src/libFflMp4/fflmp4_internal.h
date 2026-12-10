@@ -212,6 +212,19 @@ typedef struct FflMp4UuidBox {
 	FflMp4UuidChild *tail;		/* +0x24 */
 } FflMp4UuidBox; /* 0x28 */
 
+/* a uuid box found by a caller-driven scan */
+typedef struct FflMp4UuidNode {
+	VuMp4Range box;			/* +0x00 */
+	VuMp4Range payload;		/* +0x10 */
+	uint32_t usertype[4];		/* +0x20 */
+	struct FflMp4UuidNode *next;	/* +0x30 */
+} FflMp4UuidNode; /* 0x38 */
+
+typedef struct FflMp4UuidList {
+	FflMp4UuidNode *head;		/* +0x00 */
+	FflMp4UuidNode *tail;		/* +0x04 */
+} FflMp4UuidList; /* 0x08 */
+
 typedef struct FflMp4Track {
 	VuMp4Range box;			/* +0x00 */
 	VuMp4Range payload;		/* +0x10 */
@@ -690,6 +703,27 @@ typedef struct FflMp4SampleDescList {
 	FflMp4SampleEntry *tail;	/* +0x08 */
 } FflMp4SampleDescList; /* 0x0C */
 
+/* object descriptor (MP4_OD) header */
+typedef struct FflMp4OdRaw {
+	uint16_t header;		/* +0x00 ObjectDescriptorID:10 URL_Flag:1 */
+	uint64_t child_offset;		/* +0x08 */
+	uint64_t child_size;		/* +0x10 */
+} FflMp4OdRaw; /* 0x18 */
+
+/* IPMP descriptor */
+typedef struct FflMp4IpmpRaw {
+	uint8_t id;			/* +0x00 IPMP_DescriptorID */
+	uint16_t type;			/* +0x02 IPMPS_Type */
+	VuMp4BufSlice data;		/* +0x08 */
+} FflMp4IpmpRaw; /* 0x18 */
+
+#define FFLMP4_OD_TAG_IPMP_PTR		0x0A
+#define FFLMP4_OD_TAG_IPMP		0x0B
+#define FFLMP4_OD_TAG_ES_ID_REF		0x0F
+#define FFLMP4_OD_TAG_MP4_OD		0x11
+#define FFLMP4_OD_CMD_OD_UPDATE		0x01
+#define FFLMP4_OD_CMD_IPMP_UPDATE	0x05
+
 /* track references: one group per reference type */
 typedef struct FflMp4TrefList {
 	Ff4NodeGroup *head;		/* +0x00 */
@@ -835,6 +869,14 @@ int fflmp4_parse_tfra_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t
 			  FflMp4TfraRaw *out);
 int fflmp4_parse_mfro(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 		      FflMp4MfroRaw *out);
+int fflmp4_parse_od_hdr(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			FflMp4OdRaw *out);
+int fflmp4_parse_es_id_ref(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			   uint16_t *out_es_id);
+int fflmp4_parse_ipmp_ptr(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  uint8_t *out_id);
+int fflmp4_parse_ipmp_desc(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			   FflMp4IpmpRaw *out);
 int fflmp4_parse_stsd_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
 			      VuMp4ElstHdrRaw *out);
 int fflmp4_parse_grap_entry(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
@@ -887,6 +929,18 @@ int fflmp4_parse_mtsm_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset
 			  FflMp4MtsmList *list);
 int fflmp4_read_mtsm(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 		     FflMp4MtsmList *list);
+int fflmp4_parse_ipmp_update_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+				 uint64_t size, Ff4MetaDataList *list);
+int fflmp4_parse_od_children_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+				 uint64_t size, Ff4TrefEntry *od);
+int fflmp4_parse_od_update_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+			       uint64_t size, Ff4MetaDataList *list);
+int fflmp4_parse_od_cmds_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			     Ff4MetaDataList *list);
+int fflmp4_read_od_cmds(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			Ff4MetaDataList *list);
+int fflmp4_read_uuid_list(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			  FflMp4UuidList *list);
 int fflmp4_parse_sinf_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
 			  FflMp4SinfNode *sinf);
 int fflmp4_parse_sample_entry_children(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
@@ -960,10 +1014,24 @@ int fflmp4_free_avcc_raw(VuMp4Context *ctx, FflMp4AvccRaw *raw);
 int fflmp4_free_es_track_id(VuMp4Context *ctx, uint32_t *track_id);
 int fflmp4_free_iod(VuMp4Context *ctx, FflMp4Iod *iod);
 int fflmp4_free_iod_ref(VuMp4Context *ctx, FflMp4Iod **ref);
+int fflmp4_free_od_list(VuMp4Context *ctx, Ff4MetaDataList *list);
 int fflmp4_count_mtdt_entries(FflMp4MtdtEntry *head, uint32_t *out_count);
 int fflmp4_count_mtsm_entries(FflMp4MtsmEntry *head, uint32_t *out_count);
 int fflmp4_count_sample_entries(FflMp4SampleEntry *head, uint32_t *out_count);
+int fflmp4_count_od_entries(Ff4TrefEntry *head, uint32_t *out_count);
+int fflmp4_count_ipmp_ptrs(Ff4NodeU8 *head, uint32_t *out_count);
+int fflmp4_count_ipmp_descs(Ff4MetaItemNode *head, uint32_t *out_count);
 int fflmp4_get_sinf_entry(FflMp4SinfNode *head, uint32_t index, FflMp4SinfNode **out_entry);
+int fflmp4_get_es_id_ref(Ff4NodeU32 *head, uint32_t index, Ff4NodeU32 **out_ref);
+int fflmp4_get_od_entry(Ff4TrefEntry *head, uint32_t index, Ff4TrefEntry **out_entry);
+int fflmp4_get_ipmp_ptr(Ff4NodeU8 *head, uint32_t index, Ff4NodeU8 **out_ptr);
+int fflmp4_get_ipmp_desc(Ff4MetaItemNode *head, uint32_t index, Ff4MetaItemNode **out_desc);
+int fflmp4_free_uuid_nodes(VuMp4Context *ctx, FflMp4UuidNode *node);
+int fflmp4_free_uuid_list(VuMp4Context *ctx, FflMp4UuidList *list);
+int fflmp4_count_uuid_nodes(FflMp4UuidNode *head, uint32_t *out_count);
+int fflmp4_get_uuid_nth(FflMp4UuidNode *head, uint32_t index, FflMp4UuidNode **out_node);
+int fflmp4_find_uuid(FflMp4UuidNode *head, uint32_t start, const uint32_t *usertype,
+		     FflMp4UuidNode **out_node, uint32_t *out_index);
 
 /* fflmp4_stco.c */
 int fflmp4_stco_cache_reset(FflMp4TrackReader *reader);
