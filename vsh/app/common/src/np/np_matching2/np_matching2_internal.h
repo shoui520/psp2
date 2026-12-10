@@ -42,6 +42,11 @@
 #define NP_MATCHING2_ID_WORLD(id)		((SceNpMatching2WorldNumber)((id) >> 32))
 #define NP_MATCHING2_ID_LOBBY(id)		((SceNpMatching2LobbyNumber)((SceUInt32)(id) >> 16))
 #define NP_MATCHING2_ID_ROOM(id)		((SceNpMatching2RoomNumber)(id))
+#define NP_MATCHING2_MAKE_LOBBY_ID(server, world, lobby) \
+	(((SceUInt64)(SceUShort16)(server) << 48) | ((SceUInt64)(SceUShort16)(world) << 32) | \
+	((SceUInt64)(SceUShort16)(lobby) << 16))
+#define NP_MATCHING2_MAKE_ROOM_ID(server, world, lobby, room) \
+	(NP_MATCHING2_MAKE_LOBBY_ID(server, world, lobby) | (SceUInt64)(SceUShort16)(room))
 
 #define NP_MATCHING2_CONTEXT_MAX		4
 
@@ -304,6 +309,12 @@ public:
 	explicit OwnedPtr(T *object)
 	{
 		m_object = object;
+	}
+	/* takes the object over from other */
+	OwnedPtr(OwnedPtr &other)
+	{
+		m_object = other.m_object;
+		other.m_object = NULL;
 	}
 	virtual ~OwnedPtr()
 	{
@@ -3242,6 +3253,15 @@ public:
 	virtual ~RoomMemberElementPtr();
 };
 
+int npMatching2MakeRoomMemberDataInternalList(List<RoomMemberElementPtr> *member,
+	SceNpMatching2RoomMemberId myMemberId, SceNpMatching2RoomGroup *group, SceUInt32 groupNum,
+	SceNpMatching2RoomMemberDataInternalList *list);
+int npMatching2MakeRoomMessageSlotMask(List<RoomMemberElementPtr> *member, SceUChar8 castType,
+	const SceNpMatching2RoomMessageDestination *dst, SceUChar8 *memberSlotMask);
+int npMatching2MakeRoomMemberIdList(
+	struct NpMatching2RoomMemberDataInternalElement *const *slotMember,
+	const SceUChar8 *memberSlotMask, SceNpMatching2RoomMemberId **memberId, SceUInt32 *memberIdNum);
+
 /* the server data a reply carries back to the session that sent the request */
 class ServerDataSet {
 public:
@@ -3324,6 +3344,38 @@ int npMatching2SetSlotBits(SceUInt32 value, SceUInt32 bitNum, SceUInt32 index, S
 	SceSize size);
 int npMatching2CountSlotMembers(const SceUChar8 *memberSlotMask, SceUShort16 *memberNum);
 
+/* room.cpp: a room's data as the title sees it, built from the decoded data */
+int npMatching2MakeRoomDataExternalList(struct NpMatching2RoomDataExternalElement *room,
+	SceUShort16 roomNum, const SceNpMatching2AttributeId *attrId, SceUShort16 attrIdNum,
+	SceNpMatching2RoomDataExternal **list, SceNpMatching2ServerId serverId);
+int npMatching2DestroyBinAttrArray(SceNpMatching2BinAttr *attr, SceUInt32 attrNum);
+void npMatching2DestroyRoomDataExternalArray(SceNpMatching2RoomDataExternal *room,
+	SceUShort16 roomNum);
+int npMatching2CountRoomSlots(const SceUChar8 *memberSlotMask,
+	SceNpMatching2RoomPasswordSlotMask passwordSlotMask, SceUShort16 maxSlot,
+	SceUShort16 *publicSlotNum, SceUShort16 *privateSlotNum, SceUShort16 *openPublicSlotNum,
+	SceUShort16 *openPrivateSlotNum, SceNpMatching2RoomJoinedSlotMask *joinedSlotMask);
+void npMatching2ClearRoomMemberBinAttrInternalArray(SceNpMatching2RoomMemberBinAttrInternal *attr,
+	SceUInt32 attrNum);
+void npMatching2DestroyRoomMemberDataInternal(SceNpMatching2RoomMemberDataInternal *member);
+int npMatching2SetRoomMemberDataInternal(const struct NpMatching2RoomMemberDataInternalElement *element,
+	SceNpMatching2RoomGroup *group, SceNpMatching2RoomMemberDataInternal *member);
+int npMatching2InsertRoomMember(SceNpMatching2RoomMemberDataInternal *member,
+	SceNpMatching2RoomMemberDataInternalList *list);
+int npMatching2AddRoomMember(const struct NpMatching2RoomMemberDataInternalElement *element,
+	SceNpMatching2RoomMemberId myMemberId, SceNpMatching2RoomGroup *group,
+	SceNpMatching2RoomMemberDataInternalList *list);
+int npMatching2MakeRoomDataInternal(SceNpMatching2RoomId roomId,
+	const struct NpMatching2RoomDataInternalElement *room, SceNpMatching2RoomDataInternal *data);
+int npMatching2CreateRoomDataInternal(SceNpMatching2RoomId roomId,
+	const struct NpMatching2RoomDataInternalElement *room, SceNpMatching2RoomDataInternal **data);
+int npMatching2SetMemberSlot(SceNpMatching2RoomMemberId memberId, SceUChar8 *memberSlotMask);
+int npMatching2MakeRoomGroupConfig(const SceNpMatching2RoomGroupConfig *config, int configNum,
+	SceUChar8 *groupSlotMask, SceNpMatching2RoomPasswordSlotMask *passwordSlotMask,
+	struct NpMatching2GroupLabelElement **label, int *labelNum);
+int npMatching2MakeGroupPasswordSlotMask(const SceNpMatching2RoomGroupPasswordConfig *config,
+	int configNum, SceNpMatching2RoomPasswordSlotMask *passwordSlotMask);
+
 /* a room's groups */
 class RoomGroupList {
 public:
@@ -3336,6 +3388,289 @@ public:
 
 	SceNpMatching2RoomGroup *m_group;
 	SceUInt32 m_groupNum;
+};
+
+/* event.cpp: what a lobby or room event or message hands the title's callback */
+class EventData {
+public:
+	EventData(SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
+		SceNpMatching2RoomNumber roomNumber);
+	virtual ~EventData() = 0;
+	virtual const void *get(void) = 0;
+	/* completes the lobby or room id once the server is known */
+	void setServerId(SceNpMatching2ServerId serverId);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	SceUInt64 m_id;
+};
+
+#define NP_MATCHING2_ROOM_GROUP_MAX	15
+
+class RoomDataInternalUpdateEvent : public EventData {
+public:
+	RoomDataInternalUpdateEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~RoomDataInternalUpdateEvent();
+	int init(const struct NpMatching2RoomDataInternalElement *room,
+		List<RoomMemberElementPtr> *member, SceNpMatching2RoomMemberId myMemberId,
+		const SceNpMatching2RoomBinAttrInternal *const *newBinAttr, SceUShort16 newBinAttrNum,
+		SceNpMatching2FlagAttr prevFlagAttr,
+		SceNpMatching2RoomPasswordSlotMask prevPasswordSlotMask, int withPrevPasswordSlotMask);
+	virtual const void *get(void);
+
+	SceNpMatching2FlagAttr m_prevFlagAttr;
+	SceNpMatching2RoomPasswordSlotMask m_prevPasswordSlotMask;
+	const SceNpMatching2RoomGroup *m_newRoomGroup[NP_MATCHING2_ROOM_GROUP_MAX];
+	SceNpMatching2RoomDataInternal m_room;
+	SceNpMatching2RoomDataInternalUpdateInfo m_info;
+};
+
+class RoomMemberDataInternalUpdateEvent : public EventData {
+public:
+	RoomMemberDataInternalUpdateEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~RoomMemberDataInternalUpdateEvent();
+	int init(const struct NpMatching2RoomMemberDataInternalElement *member,
+		const SceNpMatching2RoomMemberBinAttrInternal *const *newBinAttr,
+		SceUShort16 newBinAttrNum, SceNpMatching2FlagAttr prevFlagAttr, int teamIdUpdated,
+		const struct NpMatching2RoomDataInternalElement *room);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2FlagAttr m_prevFlagAttr;
+	SceNpMatching2RoomMemberDataInternal m_member;
+	SceNpMatching2RoomMemberDataInternalUpdateInfo m_info;
+	RoomGroupList m_group;
+};
+
+class RoomUpdateEvent : public EventData {
+public:
+	RoomUpdateEvent(SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
+		SceNpMatching2RoomNumber roomNumber);
+	virtual ~RoomUpdateEvent();
+	int init(SceNpMatching2EventCause eventCause, int errorCode,
+		const SceNpMatching2PresenceOptionData *optData);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2RoomUpdateInfo m_info;
+};
+
+class RoomMemberUpdateEvent : public EventData {
+public:
+	RoomMemberUpdateEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~RoomMemberUpdateEvent();
+	int init(SceNpMatching2EventCause eventCause,
+		const struct NpMatching2RoomMemberDataInternalElement *member,
+		const struct NpMatching2RoomDataInternalElement *room,
+		const SceNpMatching2PresenceOptionData *optData);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2RoomMemberDataInternal m_member;
+	SceNpMatching2RoomMemberUpdateInfo m_info;
+	RoomGroupList m_group;
+};
+
+class RoomOwnerUpdateEvent : public EventData {
+public:
+	RoomOwnerUpdateEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~RoomOwnerUpdateEvent();
+	int init(SceNpMatching2EventCause eventCause, SceNpMatching2RoomMemberId prevOwner,
+		SceNpMatching2RoomMemberId newOwner, int withPassword,
+		const SceNpMatching2SessionPassword *password,
+		const SceNpMatching2PresenceOptionData *optData);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2SessionPassword m_password;
+	SceNpMatching2RoomOwnerUpdateInfo m_info;
+};
+
+class SignalingOptParamUpdateEvent : public EventData {
+public:
+	SignalingOptParamUpdateEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~SignalingOptParamUpdateEvent();
+	int init(const struct NpMatching2RoomOptData *optData);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2SignalingOptParamUpdateInfo m_info;
+};
+
+class RoomMessageEvent : public EventData {
+public:
+	RoomMessageEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~RoomMessageEvent();
+	int init(SceNpMatching2CastType castType, SceNpMatching2RoomMemberId unicastTarget,
+		SceNpMatching2TeamId teamId,
+		struct NpMatching2RoomMemberDataInternalElement *const *slotMember,
+		const SceUChar8 *memberSlotMask, bool filtered, const void *msg, SceSize msgLen,
+		const SceNpId *srcMember);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2RoomMessageDestination m_dst;
+	SceNpMatching2RoomMessageInfo m_info;
+};
+
+class LobbyUpdateEvent : public EventData {
+public:
+	LobbyUpdateEvent(SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber);
+	virtual ~LobbyUpdateEvent();
+	int init(SceNpMatching2EventCause eventCause, int errorCode);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2LobbyUpdateInfo m_info;
+};
+
+class LobbyMemberUpdateEvent : public EventData {
+public:
+	LobbyMemberUpdateEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber);
+	virtual ~LobbyMemberUpdateEvent();
+	int init(SceNpMatching2EventCause eventCause,
+		const struct NpMatching2LobbyMemberDataInternalElement *member,
+		const SceNpMatching2PresenceOptionData *optData);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2LobbyMemberDataInternal m_member;
+	SceNpMatching2LobbyMemberUpdateInfo m_info;
+};
+
+class LobbyMessageEvent : public EventData {
+public:
+	LobbyMessageEvent(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber);
+	virtual ~LobbyMessageEvent();
+	int init(SceNpMatching2CastType castType, SceNpMatching2LobbyMemberId unicastTarget,
+		const void *multicastTarget, bool filtered, const void *msg, SceSize msgLen,
+		const SceNpId *srcMember);
+	virtual const void *get(void)
+	{
+		return &m_info;
+	}
+
+	SceNpMatching2LobbyMessageDestination m_dst;
+	SceNpMatching2LobbyMessageInfo m_info;
+};
+
+/* hands an event to the title's callback of the context it is accepted by */
+class EventVisitor : public CtxVisitor {
+public:
+	virtual ~EventVisitor() = 0;
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server)
+	{
+		return 0;
+	}
+	virtual int visitLobby(Lobby *lobby)
+	{
+		return 0;
+	}
+	virtual int visitRoom(Room *room)
+	{
+		return 0;
+	}
+	virtual int post(SceNpMatching2ContextId ctxId) = 0;
+};
+
+class LobbyEventVisitor : public EventVisitor {
+public:
+	LobbyEventVisitor(SceNpMatching2Event event, EventData *data,
+		SceNpMatching2LobbyEventCallback callback, void *arg);
+	virtual ~LobbyEventVisitor()
+	{
+	}
+	virtual int visitServer(Server *server);
+	virtual int post(SceNpMatching2ContextId ctxId);
+
+	SceNpMatching2Event m_event;
+	EventData *m_data;
+	void *m_arg;
+	SceNpMatching2LobbyEventCallback m_callback;
+};
+
+class LobbyMessageVisitor : public EventVisitor {
+public:
+	LobbyMessageVisitor(SceUChar8 source, SceNpMatching2LobbyMemberId srcMemberId,
+		SceNpMatching2Event event, EventData *data,
+		SceNpMatching2LobbyMessageCallback callback, void *arg);
+	virtual ~LobbyMessageVisitor()
+	{
+	}
+	virtual int visitServer(Server *server);
+	virtual int post(SceNpMatching2ContextId ctxId);
+
+	SceUChar8 m_source;
+	SceNpMatching2LobbyMemberId m_srcMemberId;
+	SceNpMatching2Event m_event;
+	EventData *m_data;
+	void *m_arg;
+	SceNpMatching2LobbyMessageCallback m_callback;
+};
+
+/* also tells signaling */
+class RoomEventVisitor : public EventVisitor {
+public:
+	RoomEventVisitor(SceNpMatching2Event event, EventData *data,
+		SceNpMatching2RoomEventCallback callback, void *arg);
+	virtual ~RoomEventVisitor()
+	{
+	}
+	virtual int visitServer(Server *server);
+	virtual int post(SceNpMatching2ContextId ctxId);
+
+	SceNpMatching2Event m_event;
+	EventData *m_data;
+	void *m_arg;
+	SceNpMatching2RoomEventCallback m_callback;
+};
+
+/* a message title and signaling both see (name ours) */
+#define NP_MATCHING2_REQUEST_SOURCE_SHARED	2
+
+class RoomMessageVisitor : public EventVisitor {
+public:
+	RoomMessageVisitor(SceUChar8 source, SceNpMatching2RoomMemberId srcMemberId,
+		SceNpMatching2Event event, EventData *data,
+		SceNpMatching2RoomMessageCallback callback, void *arg);
+	virtual ~RoomMessageVisitor()
+	{
+	}
+	virtual int visitServer(Server *server);
+	virtual int post(SceNpMatching2ContextId ctxId);
+
+	SceUChar8 m_source;
+	SceNpMatching2RoomMemberId m_srcMemberId;
+	SceNpMatching2Event m_event;
+	EventData *m_data;
+	void *m_arg;
+	SceNpMatching2RoomMessageCallback m_callback;
 };
 
 class Lobby {

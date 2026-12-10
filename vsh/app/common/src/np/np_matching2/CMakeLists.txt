@@ -38,6 +38,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	request.cpp
 	ctx_visitor.cpp
 	handler.cpp
+	event.cpp
 	packet.cpp
 	signaling_proto.cpp
 	work_buffer.cpp
