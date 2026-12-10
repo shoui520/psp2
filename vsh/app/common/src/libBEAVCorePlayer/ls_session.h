@@ -1,0 +1,478 @@
+/*
+ * The stream library's sessions: one transfer of an HLS stream for an LsStream, from the playlist
+ * through the segments' download, decryption and transport-stream checks to the data the player
+ * reads, with the session's statistics and the information lsGetSessionInfo copies out.
+ *
+ * Sony's binary keeps no names for this library; every type, field and function name here is
+ * ours. The fields the transfer code and the statistics use are named from their users (most
+ * from one or two functions); treat the names of the timing and transport-stream fields as
+ * provisional until those functions are written.
+ */
+#ifndef LS_SESSION_H
+#define LS_SESSION_H
+
+#include <scetypes.h>
+#include "ls_globals.h"
+#include "ls_m3u8.h"
+
+/* Transfer statistics, kept per transport and per host. */
+typedef struct LsIoStats {
+	SceUInt32 opens;
+	SceUInt32 openFailures;
+	SceUInt32 openErrors[7];	/* by the plugin's error: -7, -9, -10, -14, -18, -21 and -23 */
+	SceUInt32 lengthFailures;
+	SceUInt32 lengthsUnknown;	/* chunked transfers */
+	SceUInt32 emptyFiles;
+	SceUInt32 reads;
+	SceUInt32 readFailures;
+	SceUInt32 readTimeouts;
+	SceUInt32 emptyReads;
+	SceUInt32 requestMinimum;	/* bytes asked for by one read */
+	SceUInt32 requestMaximum;
+	SceUInt32 requestAverage;
+	SceUInt32 readMaximum;		/* bytes one read returned */
+	SceUInt32 readAverage;
+	float rateMinimum;		/* kbit/s of one read */
+	float rateMaximum;
+	float rateAverage;
+} LsIoStats;
+
+/* An I/O plugin registered for a URL scheme. */
+struct LsIoNode : LsListNode {
+	const LsHttpPlugin *plugin;
+	SceUInt64 lastReadTime;		/* microseconds */
+	SceUInt64 lastReadSize;
+	SceUInt64 totalReadTime;
+	SceUInt64 totalReadSize;
+	LsIoStats stats;
+};
+
+/* The statistics of one host a session reached, kept when the session counts hosts. */
+typedef struct LsHost {
+	LsIoStats stats;
+	char *name;			/* the scheme and host part of the URL */
+	SceUInt32 hookRequests;		/* through a request hook, for playlists and keys */
+	SceUInt32 hookFailures;
+	SceUInt32 hookErrors;		/* the hook's error made a generic one */
+	SceUInt32 hookBadStatus;	/* 0x80010022 */
+	SceUInt32 hookNotFound;		/* 0x8001001A */
+	SceUInt32 hookForbidden;	/* 0x80010017 and 0x80010018 */
+	SceUInt32 hookTimeouts;		/* 0x8001001D */
+	SceUInt32 hookAborted;		/* 0x80010013 */
+	SceUInt32 hookRefused;		/* 0x80010021 */
+	float hookRateMinimum;		/* kbit/s of one hook request */
+	float hookRateMaximum;
+	float hookRateAverage;
+	struct LsHost *next;
+	char data[] __attribute__((aligned(4)));
+} LsHost;
+
+/* What a session reports through lsGetSessionInfo. */
+typedef struct LsSessionInfo {
+	int variant;			/* the variant being read */
+	int bandwidth;
+	int segmentNumber;
+	int segmentCount;
+	float bufferedSeconds;
+	float lastRate;			/* kbit/s */
+	float sessionRate;
+	float segmentRate;
+	int lastError;			/* nothing in this build sets it */
+	int openError;			/* with the plugin's error of the same failure */
+	int openPluginError;
+	int lengthError;
+	int lengthPluginError;
+	SceUInt32 stalls;
+	int readError;
+	int readPluginError;
+	int segmentError;
+	int segmentPluginError;
+	int parseError;
+	int decryptError;
+	int switchFrom;			/* the last variant switch: from, to, and what decided it */
+	int switchTo;
+	int switchBandwidth;
+	int switchBuffered;
+	int switchSegment;
+	int switchRate;
+	int switchSequence;
+	int switchNumber;
+	float switchSeconds;
+	SceUInt32 deliveredSegments;	/* lsDeliver's */
+	SceUInt32 deliveredBytes;
+	SceUInt32 deliveredPackets;
+	SceUInt32 droppedPackets;	/* nothing in this build sets it */
+	SceUInt32 discontinuities;
+	SceUInt32 continuityErrors;
+	float firstPtsSeconds;
+	float lastPtsSeconds;
+	int recording;
+	SceUInt32 resyncs;
+	SceUInt32 restarts;
+} LsSessionInfo;
+
+/* The parameters the cache thread opens a recording with. */
+typedef struct LsRecordParam {
+	int type;			/* 4: a segment */
+	int flags;			/* nothing in this build sets it */
+	int bandwidth;
+	int sequence;
+	const char *url;
+	int keyMethod;
+	const void *key;
+	const void *iv;
+	int discontinuity;
+	int duration;			/* milliseconds */
+	int number;
+	int targetDuration;
+	int programDateTime;
+	SceUInt32 reserved[5];		/* nothing in this build touches them */
+} LsRecordParam;
+
+/* A PTS with the stream position of the packet that carried it. */
+typedef struct LsPtsEntry {
+	SceInt64 pts;
+	SceUInt64 position;
+} LsPtsEntry;
+
+#define LS_SESSION_PTS_ENTRIES		2048
+#define LS_SESSION_PTS_TABLES		4	/* after the session, before its read buffer */
+#define LS_SESSION_VARIANTS		32	/* the variants a session tracks per program */
+#define LS_SESSION_QUERIES		4
+#define LS_TS_PACKET_SIZE		188
+
+/* Session flags (from the stream's open call). */
+#define LS_SESSION_FLAG_QUERY_PLAYLIST	0x00000002	/* append the stream's queries to key URLs */
+#define LS_SESSION_FLAG_QUERY_SEGMENT	0x00000004
+#define LS_SESSION_FLAG_LOCAL		0x00000008
+#define LS_SESSION_FLAG_COUNT_HOSTS	0x00000010
+#define LS_SESSION_FLAG_NO_CACHE	0x00000040
+#define LS_SESSION_FLAG_FIXED_VARIANT	0x00000080
+#define LS_SESSION_FLAG_RECORDING	0x00000100
+#define LS_SESSION_FLAG_UNALIGNED	0x00000200	/* segments are not cut on packet boundaries */
+
+struct LsStream;
+
+typedef struct LsSession {
+	/* the session thread's timing, microseconds */
+	SceUInt64 stallTime;
+	SceUInt64 stallStart;
+	SceUInt64 recordTime;		/* in the recording calls */
+	SceUInt64 bufferedDuration;
+	SceUInt64 deliverTime;
+	SceUInt64 loopTime;		/* when the session thread last ran */
+	SceUInt64 parseTime;
+	SceUInt64 decryptTime;
+	SceUInt64 idleTime;
+	SceUInt64 copyTime;
+	SceUInt64 seekTime;
+	SceUInt64 switchTime;		/* when the variant last changed */
+	SceUInt64 receivedBytes;
+	SceUInt64 startTime;
+	SceInt64 firstPts;		/* -1 before */
+	SceInt64 lastPts;
+	/* the segment being read, bytes */
+	SceUInt64 writePosition;
+	SceUInt64 segmentPosition;
+	SceUInt64 segmentSize;
+	SceUInt64 recordStart;
+	SceUInt64 recordPosition;
+	SceUInt64 recordWritten;
+	SceUInt64 segmentOffset;
+	SceUInt64 segmentLength;
+	SceUInt64 segmentEnd;
+	SceUInt64 deliveredPosition;
+	SceUInt64 availableBytes;
+	SceInt64 resumePosition;	/* -1: none */
+	SceUInt32 resumeSegment;
+	char resumePending;
+	char resumeDiscontinuity;
+	char resumeKeyed;
+	char resumeRecorded;
+	char resumeLocal;
+	char resumeSeek;
+	int deliverMode;
+	/* the PTS bookkeeping of the transport streams, -1 before */
+	SceInt64 videoPts;
+	SceInt64 audioPts;
+	SceInt64 deliveredPts;
+	SceInt64 segmentFirstPts;
+	SceInt64 segmentLastPts;
+	SceInt64 segmentFirstVideoPts;
+	SceInt64 segmentLastVideoPts;
+	SceInt64 segmentFirstAudioPts;
+	SceInt64 segmentLastAudioPts;
+	SceInt64 previousFirstPts;
+	SceInt64 previousLastPts;
+	SceInt64 previousFirstVideoPts;
+	SceInt64 previousLastVideoPts;
+	SceInt64 firstVideoPts;
+	SceInt64 firstAudioPts;
+	SceInt64 lastVideoPts;
+	SceInt64 lastAudioPts;
+	SceInt64 videoDts;
+	SceInt64 audioDts;
+	SceInt64 seekPts;
+	SceInt64 seekVideoPts;
+	SceInt64 syncPts;
+	SceInt64 syncVideoPts;
+	SceInt64 syncAudioPts;
+	SceInt64 pcrBase;
+	SceInt64 pcrPts;
+	SceInt64 pcr;
+	SceInt64 pcrPosition;
+	SceInt64 deliveredVideoPts;
+	SceInt64 deliveredAudioPts;
+	SceInt64 outputPts;
+	SceInt64 outputVideoPts;
+	SceInt64 outputAudioPts;
+	SceUInt32 videoWrap;
+	SceUInt32 audioWrap;
+	SceInt64 ptsOffset;
+	SceInt64 segmentPtsOffset;
+	SceInt64 videoPtsBase;
+	SceInt64 audioPtsBase;
+	SceInt64 firstPcr;
+	SceUInt64 videoPosition;	/* bytes, whole packets */
+	SceUInt64 audioPosition;
+	SceInt64 videoKeyPts;
+	SceUInt64 videoKeyPosition;
+	SceUInt64 audioKeyPosition;
+	SceUInt32 videoPacketBytes;
+	SceUInt32 audioPacketBytes;
+	SceUInt64 seekOffset;
+	SceUInt64 seekTarget;		/* 90 kHz */
+	SceInt64 videoLimitPts;
+	SceInt64 audioLimitPts;
+	SceUInt64 decryptedBytes;
+	SceUInt64 stallCount;
+	SceUInt64 receivedSize;
+	SceUInt64 packetPosition;
+	SceUInt64 packetLimit;
+	SceUInt64 streamPosition;
+	struct LsStream *stream;
+	/* hosts reached, by what was fetched (LS_SESSION_FLAG_COUNT_HOSTS) */
+	LsHost *playlistHostHead;
+	LsHost *playlistHostTail;
+	LsHost *segmentHostHead;
+	LsHost *segmentHostTail;
+	LsHost *keyHostHead;
+	LsHost *keyHostTail;
+	LsHost *segmentHost;		/* of the segment being read */
+	LsSessionInfo info;
+	char *url;
+	char *queries[LS_SESSION_QUERIES];	/* appended to key URLs, by the flags */
+	SceSize queryLengths[LS_SESSION_QUERIES];	/* with the terminator */
+	char hasQuery[LS_SESSION_QUERIES];
+	SceUInt32 segmentBytes;
+	SceUInt32 segmentPackets;
+	SceUInt32 segmentReads;
+	int retryCount;
+	int initialVariant;
+	int ready;
+	int requestedVariant;
+	int requestedProgram;
+	int mode;
+	SceUInt32 flags;		/* LS_SESSION_FLAG_* */
+	SceUInt32 sequence;
+	SceUInt32 targetDuration;	/* seconds, of the current variant */
+	int bufferedSegments;
+	int segmentsAhead;
+	struct LsPlaylist *playlist;
+	int programCount;
+	int pendingProgram;
+	int *programIds;
+	SceUInt32 variantCount;
+	SceUInt32 *bandwidths;
+	int *variantIds;
+	SceUInt32 *segmentCounts;
+	int switchReason;
+	int switchDirection;
+	int switchUpCount;
+	int switchDownCount;
+	int lastSequence;
+	SceUInt32 lastBandwidth;
+	int variantIndex;
+	int nextVariant;
+	int lastVariant;
+	int switchCount;
+	int seekSequence;
+	int seekNumber;
+	int seekPending;
+	int seekResult;
+	/* per variant of the program: what the last playlist listener call reported */
+	int variantFirstSequences[LS_SESSION_VARIANTS];
+	int variantSequences[LS_SESSION_VARIANTS];	/* of the segment to start from */
+	int variantFirstNumbers[LS_SESSION_VARIANTS];
+	int variantNumbers[LS_SESSION_VARIANTS];	/* of the segment to start from */
+	int variantLastNumbers[LS_SESSION_VARIANTS];
+	SceUInt32 variantCounters[LS_SESSION_VARIANTS];	/* reset to 0x80808080 */
+	int currentSequence;
+	int currentNumber;
+	int segmentNumber;
+	int programId;
+	int switchSegment;
+	int segmentIndex;
+	int requestedSegment;
+	int loadCount;
+	int lastNumber;
+	int firstSequence;
+	int firstNumber;
+	void *cacheEntry;
+	void *recordHandle;
+	int recordError;
+	struct LsIoNode *io;		/* the segment transfer */
+	LsHttpHandle *handle;
+	const LsCryptoNode *crypto;
+	int cryptoHandle;
+	SceUInt64 decryptPosition;
+	SceUInt32 decryptRemaining;
+	SceUInt32 decryptFlags;
+	SceUInt32 decryptOffset;
+	SceUInt32 decryptLength;
+	SceUInt32 decryptPadding;
+	SceUInt32 decryptCount;
+	LsRecordParam recordParam;
+	void *keyRecordHandle;
+	int keyRecordError;
+	SceUInt32 recordBlocks;
+	int recordOpen;
+	LsRecordParam keyRecordParam;
+	struct LsIoNode *keyIo;		/* the key transfer */
+	LsHttpHandle *keyHandle;
+	int indexCount;
+	SceUInt32 indexDropped;
+	SceUInt32 indexSkipped;
+	int packetCount;
+	SceUInt32 indexFirst;
+	SceUInt32 indexLast;
+	int indexSeek;
+	/* PTS tables, LS_SESSION_PTS_ENTRIES each, after the session */
+	LsPtsEntry *pcrIndex;
+	LsPtsEntry *videoIndex;
+	SceUInt32 pcrIndexCount;
+	SceUInt32 videoIndexRead;
+	SceUInt32 videoIndexWrite;
+	SceUInt32 videoIndexCount;
+	SceUInt32 keyIndexRead;
+	SceUInt32 keyIndexWrite;
+	SceUInt32 keyIndexCount;
+	LsPtsEntry *audioIndex;
+	LsPtsEntry *keyIndex;
+	SceUInt32 keyIndexUsed;
+	SceUInt32 audioIndexCount;
+	SceUInt32 indexReserved;	/* nothing in this build touches it */
+	SceUInt32 indexCapacity;	/* LS_SESSION_PTS_ENTRIES */
+	SceUInt32 indexFlags;		/* nothing in this build touches it */
+	int speed;			/* percent; 0 and 100 play at normal speed */
+	int direction;
+	SceUInt32 packetSize;
+	SceUInt32 packetBytes;
+	SceUInt32 decodedSize;
+	SceUInt32 decodedCount;
+	int lastPluginError;		/* of the last plugin call that failed */
+	int retries;
+	int retryErrors;
+	int retryTimeouts;
+	int seekDirection;
+	int bandwidth;			/* bits/s of the current variant */
+	SceUInt32 segmentDuration;	/* milliseconds */
+	SceUInt32 measuredBandwidth;
+	SceUInt32 segmentCountTotal;
+	int fatalError;
+	int keyMethod;
+	SceSize keySize;		/* of key, 0 before it is known */
+	int keyPending;			/* nothing in this build touches it */
+	SceInt64 demuxPts;
+	SceUInt32 demuxSize;
+	SceUInt32 demuxCount;
+	SceUInt32 demuxPackets;
+	SceUInt32 demuxBytes;
+	SceUInt32 demuxSkipped;
+	SceUInt32 demuxErrors;
+	SceUInt8 demuxState;
+	SceUInt8 demuxVideo;
+	SceUInt8 demuxAudio;
+	int demuxFlags;
+	int demuxError;
+	int demuxLast;
+	SceUInt32 demuxCounter;
+	SceUInt16 demuxPid;		/* nothing in this build touches it */
+	SceUInt16 videoPid;		/* 0xFFFF before the PMT gives it */
+	SceUInt16 pmtPid;
+	SceUInt16 programNumber;
+	SceUInt16 audioPid;
+	SceUInt16 pcrPid;
+	SceUInt16 savedProgramNumber;
+	SceUInt8 continuity[20];
+	SceUInt8 iv[LS_M3U8_IV_SIZE];
+	SceUInt8 ivState[4];		/* nothing in this build touches it */
+	SceUInt8 key[LS_KEY_SIZE];
+	SceUInt8 keyState[6];		/* nothing in this build touches it */
+	char *readBuffer;		/* g_lsGlobals.readBufferSize bytes, after the PTS tables */
+	SceSize readBufferSize;
+	SceUInt8 pat[LS_TS_PACKET_SIZE];
+	SceUInt8 pmt[LS_TS_PACKET_SIZE];
+	SceUInt8 savedPat[LS_TS_PACKET_SIZE];
+	SceUInt8 savedPmt[LS_TS_PACKET_SIZE];
+	char abort;			/* the session is being closed */
+	char closing;
+	char active;
+	char discontinuity;
+	char reset;
+	char started;
+	char paused;
+	char endOfStream;
+	char keyed;			/* reads go through the key cache */
+	char switching;
+	char recordPending;
+	char seeking;
+	char segmentDone;
+	char variantDone;
+	char loadPending;
+	char flushPending;
+	char ptsValid;
+	char videoFound;
+	char audioFound;
+	char patSeen;
+	char pmtSeen;
+	char resyncPending;
+	char pcrFound;
+	char seekDone;
+	char syncDone;
+	char demuxStarted;
+	char indexValid;
+	char demuxReset;
+	char liveEdge;
+	char clipped;
+	char catchingUp;
+	char behind;
+	char segmentRead;
+	char recordFailed;
+	char segmentOpen;
+	char recording;
+	char keyRecorded;
+	char draining;
+	char data[] __attribute__((aligned(8)));
+} LsSession;
+
+/* ls_io.cpp */
+int lsIoOpen(LsSession *session, struct LsIoNode *io, const char *url, SceUInt64 offset, SceUInt32 timeoutMs,
+	LsHttpHandle **handle, LsIoStats *stats);
+int lsIoGetLength(LsSession *session, struct LsIoNode *io, LsHttpHandle *handle, SceUInt64 *length,
+	LsIoStats *stats);
+int lsIoRead(LsSession *session, struct LsIoNode *io, LsHttpHandle *handle, void *buffer, SceUInt32 size,
+	SceUInt32 timeoutMs, SceUInt32 *readSize, LsIoStats *stats);
+int lsIoGetFile(LsSession *session, const char *url, char **buffer, SceUInt32 *size, SceUInt32 maxSize,
+	LsIoStats *stats, struct LsIoNode **io, LsHttpHandle **handle);
+void lsSessionClearKey(LsSession *session);
+void lsSessionResetKey(LsSession *session);
+
+/* ls_session.cpp */
+int lsSessionStart(int priority);
+
+/* ls_transfer.cpp */
+int lsSessionSetQuery(LsSession *session, int index, const char *query);
+LsSession *lsSessionCreate(struct LsStream *stream, const char *url, int variant, int mode, SceUInt32 flags);
+
+#endif

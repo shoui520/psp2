@@ -6,11 +6,10 @@
 #include "ls_m3u8.h"
 
 STUB_FUNC(void, lsGlobalsTerm, (void))
-STUB_FUNC(int, lsSessionInit, (void))
 STUB_FUNC(void, lsSessionTerm, (void))
 STUB_FUNC(int, lsSessionPoll, (void))
 STUB_FUNC(int, lsSessionCloseAll, (void))
 STUB_FUNC(int, lsM3u8SegmentCreate, (LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,
 	LsM3u8Segment **segment))
-STUB_FUNC(int, lsPlaylistLoad, (const char *url, LsPlaylist *playlist, LsM3u8Variant *variant))
-STUB_FUNC(void, lsM3u8VariantNotify, (LsM3u8Variant *variant, int index, char recording))
+STUB_FUNC(int, lsPlaylistFetch, (const char *url, char **data, SceUInt32 *size, char *freeData, struct LsIoNode **io,
+	LsHttpHandle **handle, struct LsSession *session, LsPlaylist *playlist))

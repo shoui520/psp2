@@ -6,6 +6,7 @@
 #include "ls_globals.h"
 #include "ls_mem.h"
 #include "ls_m3u8.h"
+#include "ls_session.h"
 
 #define LS_M3U8_ERROR_FAILED		(-1)
 #define LS_M3U8_ERROR_NOT_LOADED	(-2)
@@ -2535,6 +2536,336 @@ int lsM3u8ParserInit(LsM3u8Parser *parser)
 		return 0;
 	}
 	return result;
+}
+
+/*
+ * Parses a loaded playlist into the variant, or into a variant it adds when there is none and the
+ * playlist has segments; a master playlist adds its variants and numbers them per program.
+ */
+int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3u8Variant *variant, SceUInt64 now)
+{
+	int position;
+	int tag;
+	LsM3u8Variant *created;
+	LsM3u8Program local;
+	LsM3u8Parser parser;
+	LsM3u8Program *program;
+	SceUInt64 loadTime;
+	int result;
+
+	if (buffer == 0 || playlist == 0)
+		return LS_M3U8_ERROR_FAILED;
+	if (playlist->session == 0)
+		return LS_M3U8_ERROR_NO_SESSION;
+	created = 0;
+	position = 0;
+	loadTime = sceKernelGetProcessTimeWide();
+	lsM3u8ParserInit(&parser);
+	parser.loadTime = loadTime;
+	parser.playlist = playlist;
+	parser.flags = playlist->flags;
+	if (g_lsGlobals.cache != 0) {
+		LsSession *session = playlist->session;
+
+		if (session->keyed && (g_lsGlobals.flags & LS_FLAG_CACHE_PLAYLISTS) &&
+			!(session->flags & LS_SESSION_FLAG_NO_CACHE))
+			parser.local = 1;
+	}
+	lsM3u8ProgramInit(&local, 0);
+	program = &local;
+	if (variant != 0) {
+		int sequence;
+		int number;
+		int lastSequence;
+		int firstNumber;
+		int lastNumber;
+		int numberedVariant;
+
+		program = variant->program;
+		number = program->firstNumber;
+		if (number < 0) {
+			number = 0;
+			firstNumber = -1;
+			parser.time = 0;
+			sequence = 0;
+			lastNumber = -1;
+			lastSequence = sequence;
+			numberedVariant = lastNumber;
+		} else {
+			sequence = program->firstSequence;
+			lastSequence = program->lastSequence;
+			firstNumber = number;
+			lastNumber = program->lastNumber;
+			numberedVariant = program->numberedVariant;
+			parser.firstStart = program->loadTime;
+			parser.time = program->firstTime;
+		}
+		parser.sequence = sequence;
+		parser.number = number;
+		parser.firstSequence = sequence;
+		parser.lastSequence = lastSequence;
+		parser.firstNumber = firstNumber;
+		parser.lastNumber = lastNumber;
+		parser.variantCount = variant->masterIndex;
+		parser.numberedVariant = numberedVariant;
+		parser.numberOffset = variant->numberOffset;
+		parser.numberLimit = program->numberLimit;
+		parser.baseUrl = variant->url;
+		parser.numberOffsetSet = variant->numberOffsetSet;
+	}
+	if (parser.baseUrl == 0)
+		parser.baseUrl = playlist->url;
+	lsMutexUnlock(g_lsM3u8Lock);
+	result = LS_M3U8_ERROR_FAILED;
+	while ((SceSize)position < size - 1 && lsM3u8ParseTag(buffer, &position, &tag) == 0 && !parser.endList) {
+		result = lsM3u8ParseLine(playlist, buffer, &position, tag, &parser);
+		if (result != 0) {
+			lsMutexLock(g_lsM3u8Lock, 0);
+			lsM3u8ParserClear(&parser);
+			return result;
+		}
+	}
+	lsM3u8ProgramUpdateTimes(program, &parser);
+	if (parser.gapCount != 0 && playlist->gapCount == 0)
+		playlist->gapCount = parser.gapCount;
+	if (parser.clipCount != 0 && playlist->clipCount == 0)
+		playlist->clipCount = parser.clipCount;
+	if (playlist->reloadStop) {
+		lsM3u8ParserClear(&parser);
+		return LS_M3U8_ERROR_FAILED;
+	}
+	lsMutexLock(g_lsM3u8Lock, 0);
+	if (parser.isMaster) {
+		LsM3u8Program *each;
+
+		for (each = playlist->programHead; each != 0; each = each->next) {
+			LsM3u8Variant *entry = each->variantHead;
+			int index;
+
+			for (index = 0; entry != 0; entry = entry->next)
+				entry->index = index++;
+		}
+	}
+	if (variant != 0) {
+		char empty = !parser.hasSegments ||
+			(parser.endList && variant->segmentHead == 0 && parser.segmentHead == 0);
+
+		result = 0;
+		if (empty)
+			result = LS_M3U8_ERROR_INVALID;
+		lsM3u8VariantUpdate(variant, &parser, now);
+	} else if (parser.segmentHead != 0) {
+		if (lsPlaylistAddVariant(playlist, 0, 0, 0, 0, 0, 0, 0, &created) == 0 && created != 0)
+			lsM3u8VariantUpdate(created, &parser, now);
+	} else if (!parser.isMaster && !parser.hasSegments) {
+		result = LS_M3U8_ERROR_INVALID;
+	}
+	lsM3u8ParserClear(&parser);
+	return result;
+}
+
+/* Fetches and parses a playlist for the variant, or for the playlist itself without one. */
+int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant)
+{
+	char *joined = 0;
+	char *data;
+	SceUInt32 size;
+	char freeData;
+	struct LsIoNode **io;
+	LsHttpHandle **handle;
+	SceUInt64 now;
+	int error;
+	int result;
+
+	if (url == 0 || playlist == 0)
+		return LS_M3U8_ERROR_FAILED;
+	if (playlist->session == 0)
+		return LS_M3U8_ERROR_NO_SESSION;
+	freeData = 1;
+	data = 0;
+	size = 0;
+	now = sceKernelGetProcessTimeWide();
+	if (variant != 0) {
+		variant->loading = 1;
+		if (variant->query != 0 && sceClibStrchr(url, '?') == 0 && sceClibStrchr(url, '&') == 0) {
+			SceSize urlLength = lsUtilStrlen(url);
+			SceSize queryLength = lsUtilStrlen(variant->query);
+
+			joined = (char *)lsAlloc(1, queryLength + urlLength + 1);
+			if (joined == 0)
+				return LS_M3U8_ERROR_MEMORY;
+			sceClibMemcpy_safe(joined, url, urlLength);
+			sceClibMemcpy_safe(&joined[urlLength], variant->query, queryLength + 1);
+			url = joined;
+		}
+	}
+	io = &playlist->io;
+	handle = &playlist->handle;
+	if (variant != 0) {
+		io = &variant->io;
+		handle = &variant->handle;
+	}
+	error = lsPlaylistFetch(url, &data, &size, &freeData, io, handle, playlist->session, playlist);
+	if (variant != 0)
+		variant->loading = 0;
+	if (error == -19 && size >= 64)
+		error = 0;
+	if (error == 0 && data != 0 && size != 0) {
+		result = lsPlaylistParse(data, size, playlist, variant, now);
+		if (result != 0) {
+			if (variant != 0) {
+				variant->loadTime = now;
+				variant->failureCount = 0;
+				variant->failed = 1;
+				variant->timedOut = 0;
+			}
+			result = LS_M3U8_ERROR_INVALID;
+		} else if (variant != 0) {
+			variant->loadTime = now;
+			variant->failed = 0;
+			variant->failureCount = 0;
+			variant->timedOut = 0;
+		}
+	} else {
+		switch (error) {
+		case -23:
+			result = -13;
+			break;
+		case -18:
+		case -10:
+			result = LS_M3U8_ERROR_RETRY;
+			break;
+		case -16:
+			result = -15;
+			break;
+		case -14:
+			result = LS_M3U8_ERROR_TIMEOUT;
+			break;
+		case -12:
+			result = LS_M3U8_ERROR_MEMORY;
+			break;
+		case -11:
+			result = LS_M3U8_ERROR_NO_SESSION;
+			break;
+		case -9:
+		case -7:
+			result = -6;
+			break;
+		default:
+			result = LS_M3U8_ERROR_LOAD;
+			break;
+		}
+		if (variant != 0) {
+			if (error == -14) {
+				variant->timedOut = 1;
+				variant->failureCount = playlist->retryLimit + 1;
+			} else {
+				variant->timedOut = 0;
+				if (error != -11)
+					variant->failureCount++;
+			}
+		}
+	}
+	if (joined != 0)
+		lsFree(joined);
+	if (data != 0 && freeData)
+		lsFree(data);
+	return result;
+}
+
+/*
+ * Tells the session listening at index about the variant's load: the program, the variant, the
+ * bandwidth and the numbers of the segment to start from (two target durations from a live
+ * playlist's end), with the first and last ones loaded. A recording session hears only about the
+ * recorded segments, other sessions only about the variant's.
+ */
+void lsM3u8VariantNotify(LsM3u8Variant *variant, int index, char recording)
+{
+	LsM3u8Program *program;
+	LsPlaylist *playlist;
+	LsSession *session;
+	LsPlaylistListener listener;
+	LsM3u8Segment *segment;
+	char sessionRecording;
+
+	if (variant == 0)
+		return;
+	program = variant->program;
+	if (program == 0)
+		return;
+	playlist = variant->playlist;
+	session = playlist->listenerSessions[index];
+	if (session == 0)
+		return;
+	sessionRecording = 0;
+	if (!variant->endList || playlist->recordedHead != 0) {
+		if (session->flags & LS_SESSION_FLAG_RECORDING)
+			sessionRecording = 1;
+		if (sessionRecording != recording)
+			return;
+	}
+	listener = playlist->listeners[index];
+	if (listener == 0)
+		return;
+	segment = sessionRecording ? playlist->recordedTail : variant->segmentTail;
+	if (!variant->endList) {
+		LsM3u8Segment *previous;
+		SceUInt32 duration;
+
+		if (segment == 0)
+			return;
+		previous = segment->prev;
+		duration = segment->duration;
+		if (previous == 0)
+			return;
+		duration += previous->duration;
+		segment = previous->prev;
+		if (segment == 0)
+			return;
+		duration += segment->duration;
+		if (segment->prev != 0) {
+			SceUInt32 limit = 2 * variant->targetDuration / 1000;
+
+			for (; duration / 1000 < limit; duration += segment->duration) {
+				previous = segment->prev;
+				if (previous == 0)
+					break;
+				segment = previous;
+			}
+		}
+	}
+	if (segment != 0) {
+		int sequence = segment->sequence;
+		int number = segment->number;
+		int programId = program->id;
+		int bandwidth = 0;
+		int variantIndex = variant->index;
+		int firstSequence;
+		int firstNumber;
+		int lastNumber;
+
+		if (sessionRecording) {
+			LsM3u8Segment *head = playlist->recordedHead;
+			LsM3u8Segment *tail = playlist->recordedTail;
+
+			firstSequence = head->sequence;
+			firstNumber = head->number;
+			lastNumber = tail->number;
+			if (segment->bandwidth >= 0)
+				bandwidth = segment->bandwidth;
+		} else {
+			LsM3u8Segment *head = variant->segmentHead;
+
+			firstSequence = head->sequence;
+			firstNumber = head->number;
+			lastNumber = variant->segmentTail->number;
+			bandwidth = variant->bandwidth;
+		}
+		lsMutexUnlock(g_lsM3u8Lock);
+		listener(programId, variantIndex, bandwidth, sequence, number, firstSequence, firstNumber, lastNumber,
+			session);
+		lsMutexLock(g_lsM3u8Lock, 0);
+	}
 }
 
 /* The URL a variant loads from: its resolved one, its URI, or the playlist's. */

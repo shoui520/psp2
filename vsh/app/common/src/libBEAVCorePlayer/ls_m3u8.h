@@ -171,7 +171,7 @@ typedef struct LsM3u8Program {
 /* The listeners told about each load: at most two. */
 #define LS_PLAYLIST_LISTENERS	2
 
-typedef void (*LsPlaylistListener)(SceUInt32 id, SceUInt32 targetDuration, int bandwidth, int sequence,
+typedef void (*LsPlaylistListener)(SceUInt32 programId, SceUInt32 variant, int bandwidth, int sequence,
 	int number, int firstSequence, int firstNumber, int lastNumber, struct LsSession *session);
 
 /* A playlist loaded by URL. */
@@ -277,6 +277,9 @@ int lsM3u8ParseHex(const char *text, SceUInt8 *bytes);
 int lsM3u8SkipSpace(const char *buffer, int *position);
 int lsM3u8ParseQuoted(const char *buffer, int *position, char **string, SceSize size, SceSize *length);
 int lsPlaylistDestroy(struct LsPlaylist *playlist);
+int lsPlaylistFetch(const char *url, char **data, SceUInt32 *size, char *freeData, struct LsIoNode **io,
+	LsHttpHandle **handle, struct LsSession *session, LsPlaylist *playlist);
+int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3u8Variant *variant, SceUInt64 now);
 int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant);
 void lsM3u8VariantNotify(LsM3u8Variant *variant, int index, char recording);
 int lsM3u8SegmentCreate(LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,

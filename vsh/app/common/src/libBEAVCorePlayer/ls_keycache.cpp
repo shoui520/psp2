@@ -4,8 +4,26 @@
  */
 #include <libkernel/libkernel.h>
 #include "ls_globals.h"
+#include "ls_session.h"
 
 #define LS_KEY_CACHE_END	(-1)
+
+/* Forgets the key of the segments being read. */
+void lsSessionClearKey(LsSession *session)
+{
+	session->keyMethod = 0;
+	session->keySize = 0;
+}
+
+/* Forgets the key with its URL, which the key fetch builds in the read buffer. */
+void lsSessionResetKey(LsSession *session)
+{
+	char *url = session->readBuffer;
+
+	session->keyMethod = 0;
+	session->keySize = 0;
+	*url = '\0';
+}
 
 void lsKeyCacheInit(void)
 {

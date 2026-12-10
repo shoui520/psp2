@@ -44,6 +44,8 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	ls_wait.cpp
 	ls_io.cpp
 	ls_m3u8.cpp
+	ls_session.cpp
+	ls_transfer.cpp
 	ls_stubs.cpp
 	be_http_stream.cpp
 	be_stream.cpp

@@ -28,11 +28,16 @@
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
+#define LS_ERROR_THREAD			((int)0xC001000E)	/* a thread could not be created */
 #define LS_ERROR_NO_RESOURCES		((int)0xC001000F)
+#define LS_ERROR_SEMA			((int)0xC0010010)	/* a semaphore could not be created */
 
 #define LS_VERSION	2
 
 /* lsInitialize's flags (names ours). */
+#define LS_FLAG_CACHE_KEYS	0x00000004	/* the cache keeps segment keys */
+#define LS_FLAG_CACHE_PLAYLISTS	0x00000008	/* the cache keeps playlists */
+#define LS_FLAG_CACHE_SEGMENTS	0x00000010	/* the cache keeps segments */
 #define LS_FLAG_KEEP_VARIANTS	0x00000040	/* keep every loaded variant's segments */
 #define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
