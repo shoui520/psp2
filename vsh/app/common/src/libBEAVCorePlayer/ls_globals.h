@@ -33,6 +33,10 @@
 #define LS_VERSION	2
 
 /* lsInitialize's flags (names ours). */
+#define LS_FLAG_KEEP_VARIANTS	0x00000040	/* keep every loaded variant's segments */
+#define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
+#define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
+#define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
 #define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */
 
 /* The tables a system plugin's size is checked against: every slot must be set. */
@@ -41,6 +45,7 @@
 #define LS_SEMA_PLUGIN_SIZE	16
 #define LS_MEM_PLUGIN_SIZE	8
 #define LS_CRYPTO_PLUGIN_SIZE	20
+#define LS_IO_PLUGIN_SIZE	24
 
 /* The OS timeouts lsGlobalsInit sets; the library waits this long on its objects. */
 #define LS_OS_TIMEOUT_DEFAULT	1000
@@ -79,12 +84,12 @@ typedef struct LsInitParam {
 	SceUInt32 liveEdgeMinutes;
 	SceUInt32 switchIntervalMs;
 	SceUInt32 syncTolerance;
-	SceUInt32 retryLimit;
+	SceUInt32 loadedVariantsMax;
 	SceUInt32 nameLengthMax;	/* a registered plugin's name */
 	SceSize readBufferSize;
 	SceSize playlistBufferSize;
-	SceUInt32 retryIntervalMs;
-	SceUInt32 bandwidthMinimum;
+	int reloadExtraMs;
+	SceUInt32 reloadIntervalMs;
 	SceUInt32 switchUpWait;
 } LsInitParam;
 
@@ -242,10 +247,10 @@ typedef struct LsGlobals {
 	SceUInt32 liveEdgeMinutes;
 	SceUInt32 switchIntervalUs;
 	SceUInt32 syncTolerance;
-	SceUInt32 retryLimit;
-	SceUInt32 retryIntervalMs;
+	SceUInt32 loadedVariantsMax;
+	int reloadExtraMs;
 	SceUInt32 switchUpWait;
-	SceUInt32 bandwidthMinimum;
+	SceUInt32 reloadIntervalMs;
 	SceUInt32 nameLengthMax;
 	SceSize readBufferSize;
 	SceSize playlistBufferSize;
@@ -289,7 +294,7 @@ LsThread *lsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize sta
 void lsThreadSleep(SceUInt32 us);
 void lsThreadJoin(LsThread *thread);
 char lsThreadIsCurrent(LsThread *thread);
-void lsThreadExit(void);
+void lsThreadExit(int status);	/* the status goes unused */
 void lsThreadDestroy(LsThread **thread);
 LsMutex *lsMutexCreate(const char *name);
 void lsMutexDestroy(LsMutex **mutex);
@@ -306,7 +311,9 @@ const char *lsFindAudioExtension(const char *url);
 
 /* ls_io.cpp */
 struct LsIoNode;
+int lsIoAbortUnlocked(struct LsIoNode *io, LsHttpHandle *handle);
 int lsIoAbort(struct LsIoNode *io, LsHttpHandle *handle);
+int lsIoClose(struct LsIoNode *io, LsHttpHandle **handle);
 
 /* ls_mem.cpp */
 void *lsAlloc(SceSize alignment, SceSize size);

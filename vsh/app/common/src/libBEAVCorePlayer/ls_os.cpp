@@ -48,7 +48,7 @@ char lsThreadIsCurrent(LsThread *thread)
 	return isCurrent;
 }
 
-void lsThreadExit(void)
+void lsThreadExit(int status)
 {
 	if (g_lsGlobals.threadPlugin != 0)
 		g_lsGlobals.threadPlugin->exit();

@@ -41,7 +41,7 @@ typedef struct LsMemPlugin {
 
 #define LS_THREAD_STACK_SIZE_MIN	0x400
 
-typedef void (*LsThreadFunc)(void *arg);
+typedef int (*LsThreadFunc)(void *arg);
 
 typedef struct LsThread {
 	SceUID id;

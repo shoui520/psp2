@@ -91,7 +91,7 @@ struct LsM3u8Segment {
 	int sequence;			/* #EXT-X-MEDIA-SEQUENCE numbering */
 	int number;			/* the library's numbering, kept across reloads */
 	SceUInt32 duration;		/* milliseconds */
-	SceUInt32 start;		/* milliseconds from the playlist's start */
+	int start;			/* milliseconds from the playlist's start */
 	SceInt16 bandwidth;		/* kbit/s of the variant a recorded segment came from */
 	SceUInt16 flags;
 	char data[] __attribute__((aligned(4)));
@@ -146,7 +146,7 @@ typedef struct LsM3u8Variant {
 
 /* A program: the variants of one PROGRAM-ID. */
 typedef struct LsM3u8Program {
-	SceUInt64 reloadTime;
+	SceUInt64 updateTime;		/* of the variant's last load */
 	SceInt64 firstTime;		/* the first stamp seen, -1 before */
 	SceInt64 firstStart;		/* the first stamp's segment start, -1 before */
 	SceUInt64 loadTime;
@@ -165,7 +165,7 @@ typedef struct LsM3u8Program {
 	int recordedNumber;
 	int switchNumber;
 	int numberedVariant;
-	char endReached;
+	char numberJumped;		/* a load skipped numbers */
 } LsM3u8Program;
 
 /* The listeners told about each load: at most two. */
@@ -197,7 +197,7 @@ typedef struct LsPlaylist {
 	LsThread *reloadThread;
 	SceUID reloadSema;
 	SceUInt32 reloadInterval;	/* milliseconds */
-	int reloadStop;
+	volatile int reloadStop;
 	int reloadExited;
 	SceUInt32 retryLimit;
 	int gapCount;
@@ -276,6 +276,10 @@ int lsM3u8LineLength(const char *buffer, int position);
 int lsM3u8ParseHex(const char *text, SceUInt8 *bytes);
 int lsM3u8SkipSpace(const char *buffer, int *position);
 int lsM3u8ParseQuoted(const char *buffer, int *position, char **string, SceSize size, SceSize *length);
-void lsPlaylistDestroy(struct LsPlaylist *playlist);
+int lsPlaylistDestroy(struct LsPlaylist *playlist);
+int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant);
+void lsM3u8VariantNotify(LsM3u8Variant *variant, int index, char recording);
+int lsM3u8SegmentCreate(LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,
+	LsM3u8Segment **segment);
 
 #endif

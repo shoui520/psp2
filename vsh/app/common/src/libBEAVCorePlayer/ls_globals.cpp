@@ -194,10 +194,10 @@ int lsGlobalsInit(const LsInitParam *param)
 	g_lsGlobals.nameLengthMax = param->nameLengthMax;
 	g_lsGlobals.readBufferSize = param->readBufferSize;
 	g_lsGlobals.playlistBufferSize = param->playlistBufferSize;
-	g_lsGlobals.retryLimit = param->retryLimit;
-	g_lsGlobals.retryIntervalMs = param->retryIntervalMs;
+	g_lsGlobals.loadedVariantsMax = param->loadedVariantsMax;
+	g_lsGlobals.reloadExtraMs = param->reloadExtraMs;
 	g_lsGlobals.switchUpWait = param->switchUpWait;
-	g_lsGlobals.bandwidthMinimum = param->bandwidthMinimum;
+	g_lsGlobals.reloadIntervalMs = param->reloadIntervalMs;
 	g_lsGlobals.mutex = lsMutexCreate("LSGlobalsMutex");
 	if (g_lsGlobals.mutex == 0)
 		return LS_ERROR_NO_RESOURCES;

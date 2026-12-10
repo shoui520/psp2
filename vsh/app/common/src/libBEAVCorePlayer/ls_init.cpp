@@ -37,12 +37,12 @@ int lsInitParamInit(LsInitParam *param)
 	param->liveEdgeMinutes = 0;
 	param->switchIntervalMs = 0;
 	param->syncTolerance = 90000;
-	param->retryLimit = 0;
+	param->loadedVariantsMax = 0;
 	param->nameLengthMax = 12;
 	param->readBufferSize = 0x80000;
 	param->playlistBufferSize = 4096;
-	param->retryIntervalMs = 400;
-	param->bandwidthMinimum = 0;
+	param->reloadExtraMs = 400;
+	param->reloadIntervalMs = 0;
 	param->switchUpWait = 0;
 	return 0;
 }
