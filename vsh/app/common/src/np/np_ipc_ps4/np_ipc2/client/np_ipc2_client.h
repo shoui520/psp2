@@ -66,8 +66,8 @@ struct NpCommonPs4EventFlag *SceNpCommonPs4_945AC0FC(struct NpCommonPs4EventFlag
 struct NpCommonPs4EventFlag *SceNpCommonPs4_4C3E58CA(struct NpCommonPs4EventFlag *ef);
 int SceNpCommonPs4_E7D29E99(struct NpCommonPs4EventFlag *ef);
 int SceNpCommonPs4_BA957ABE(struct NpCommonPs4EventFlag *ef, const char *name, SceUInt32 attr);
-int SceNpCommonPs4_D6F2A0EC(struct NpCommonPs4EventFlag *ef, int reserved0, SceUInt32 bitPattern, int reserved1,
-	SceUInt32 waitMode, SceUInt64 *pResult);
+int SceNpCommonPs4_D6F2A0EC(struct NpCommonPs4EventFlag *ef, SceUInt64 bitPattern, SceUInt32 waitMode,
+	SceUInt64 *pResult);
 struct NpCommonPs4SemaphoreObject *SceNpCommonPs4_90A8B2FA(struct NpCommonPs4SemaphoreObject *sema);
 struct NpCommonPs4SemaphoreObject *SceNpCommonPs4_CD40FE5E(struct NpCommonPs4SemaphoreObject *sema);
 int SceNpCommonPs4_6BE664A1(struct NpCommonPs4SemaphoreObject *sema);
@@ -266,7 +266,7 @@ struct NpIpc2ClientEventFlag *npIpc2ClientEventFlagConstruct(struct NpIpc2Client
 	struct NpIpc2ClientManager *manager);
 struct NpIpc2ClientEventFlag *npIpc2ClientEventFlagDestructBase(struct NpIpc2ClientEventFlag *self);
 int npIpc2ClientEventFlagInit(struct NpIpc2ClientEventFlag *self, const char *name, const SceUInt32 *pNumEventFlag);
-int npIpc2ClientEventFlagPoll(struct NpIpc2ClientEventFlag *self, SceUInt32 evfIndex, SceUInt32 bits, int reserved,
+int npIpc2ClientEventFlagPoll(struct NpIpc2ClientEventFlag *self, SceUInt32 evfIndex, SceUInt64 bits,
 	SceUInt32 waitMode, SceUInt64 *pResult);
 struct NpIpc2ClientManager *npIpc2ClientEventQueueManagerConstruct(struct NpIpc2ClientManager *self,
 	struct NpIpc2ServiceClient *client);
@@ -304,8 +304,8 @@ int npIpc2ServiceClientBeginRequest(struct NpIpc2ServiceClient *self, int servic
 int npIpc2ServiceClientEndRequest(struct NpIpc2ServiceClient *self, int serviceId, int reqId);
 int npIpc2ServiceClientWaitRequest(struct NpIpc2ServiceClient *self, int serviceId, int reqId, SceUInt32 timeout);
 int npIpc2ServiceClientPollEventQueue(struct NpIpc2ServiceClient *self, int serviceId, void *buffer, SceSize size);
-int npIpc2ServiceClientPollEventFlag(struct NpIpc2ServiceClient *self, int serviceId, SceUInt32 evfIndex, int reserved,
-	SceUInt32 bits, int reserved1, SceUInt32 waitMode, SceUInt64 *pResult);
+int npIpc2ServiceClientPollEventFlag(struct NpIpc2ServiceClient *self, int serviceId, SceUInt32 evfIndex,
+	SceUInt64 bits, SceUInt32 waitMode, SceUInt64 *pResult);
 
 }
 

@@ -27,10 +27,16 @@ struct NpIpc2CreateRequestArgs {
 	SceSize size;
 };
 
-struct NpIpc2RequestArgs {
+struct NpIpc2ControlRequestArgs {
 	SceUInt32 serviceId;
-	int arg1;
-	int arg2;
+	int flag;
+	int reqId;
+};
+
+struct NpIpc2BeginRequestArgs {
+	SceUInt32 serviceId;
+	int reqId;
+	int ipcSlot;
 };
 
 struct NpIpc2ReceiveArgs {
@@ -173,7 +179,7 @@ int npIpc2ServiceClientInit(struct NpIpc2ServiceClient *self, const struct NpIpc
 	static const char functionName[] = "Init";
 	struct NpIpc2IpmiClientConfig ipmiConfig;
 	SceUInt32 numIpcSlot;
-	SceUInt32 numIpcSlot2;
+	SceUInt32 blockingSlotCount;
 	void *memory;
 	void *object;
 	int result;
@@ -207,7 +213,7 @@ int npIpc2ServiceClientInit(struct NpIpc2ServiceClient *self, const struct NpIpc
 	error = SceNpCommonPs4_8AA7E995(&self->mutex, config->name, 0);
 	if (error >= 0) {
 		if (config->numIpcSlot != 0) {
-			numIpcSlot2 = config->numIpcSlot;
+			blockingSlotCount = config->numIpcSlot;
 			memory = SceNpCommonPs4_0C922423(36, npIpc2ClientGetAllocator());
 			object = NULL;
 			if (memory != NULL)
@@ -217,7 +223,7 @@ int npIpc2ServiceClientInit(struct NpIpc2ServiceClient *self, const struct NpIpc
 				error = NP_IPC2_ERROR_OUT_OF_MEMORY;
 				goto failed;
 			}
-			error = npIpc2ClientBlockingInit(self->blocking, config, &numIpcSlot2);
+			error = npIpc2ClientBlockingInit(self->blocking, config, &blockingSlotCount);
 			if (error < 0)
 				goto failed;
 		}
@@ -731,8 +737,8 @@ int npIpc2ServiceClientPollEventQueue(struct NpIpc2ServiceClient *self, int serv
 	return 0;
 }
 
-int npIpc2ServiceClientPollEventFlag(struct NpIpc2ServiceClient *self, int serviceId, SceUInt32 evfIndex, int reserved,
-	SceUInt32 bits, int reserved1, SceUInt32 waitMode, SceUInt64 *pResult)
+int npIpc2ServiceClientPollEventFlag(struct NpIpc2ServiceClient *self, int serviceId, SceUInt32 evfIndex,
+	SceUInt64 bits, SceUInt32 waitMode, SceUInt64 *pResult)
 {
 	static const char functionName[] = "PollEventFlag";
 	struct NpIpc2Service *service;
@@ -745,7 +751,7 @@ int npIpc2ServiceClientPollEventFlag(struct NpIpc2ServiceClient *self, int servi
 	NP_IPC2_ASSERT(service != NULL, functionName, "np_ipc2_service_client.cpp", 1195, "service != 0");
 	if (service->started == 0)
 		return NP_IPC2_ERROR_NOT_INITIALIZED;
-	result = npIpc2ClientEventFlagPoll(service->eventFlag, evfIndex, bits, reserved1, waitMode, pResult);
+	result = npIpc2ClientEventFlagPoll(service->eventFlag, evfIndex, bits, waitMode, pResult);
 	if (result == NP_IPC2_ERROR_8055A31B)
 		return result;
 	if (result >= 0)
@@ -779,12 +785,12 @@ int npIpc2ServiceBlockingSendCreateRequest(struct NpIpc2ClientBlockingService *s
 
 int npIpc2ServiceBlockingSendDeleteRequest(struct NpIpc2ClientBlockingService *self, int reqId, int flag)
 {
-	struct NpIpc2RequestArgs args;
+	struct NpIpc2ControlRequestArgs args;
 	int result;
 
 	args.serviceId = npIpc2ClientBlockingServiceGetServiceId(self);
-	args.arg2 = reqId;
-	args.arg1 = flag;
+	args.reqId = reqId;
+	args.flag = flag;
 	result = npIpc2IpmiClientCall(&self->blocking->client->ipmiClient, NP_IPC2_METHOD_DELETE_REQUEST, &args,
 		sizeof(args), NULL, NULL, 0);
 	if (result >= 0)
@@ -794,12 +800,12 @@ int npIpc2ServiceBlockingSendDeleteRequest(struct NpIpc2ClientBlockingService *s
 
 int npIpc2ServiceBlockingSendAbortRequest(struct NpIpc2ClientBlockingService *self, int reqId, int flag)
 {
-	struct NpIpc2RequestArgs args;
+	struct NpIpc2ControlRequestArgs args;
 	int result;
 
 	args.serviceId = npIpc2ClientBlockingServiceGetServiceId(self);
-	args.arg2 = reqId;
-	args.arg1 = flag;
+	args.reqId = reqId;
+	args.flag = flag;
 	result = npIpc2IpmiClientCall(&self->blocking->client->ipmiClient, NP_IPC2_METHOD_ABORT_REQUEST, &args,
 		sizeof(args), NULL, NULL, 0);
 	if (result >= 0)
@@ -809,12 +815,12 @@ int npIpc2ServiceBlockingSendAbortRequest(struct NpIpc2ClientBlockingService *se
 
 int npIpc2ServiceBlockingSendBeginRequest(struct NpIpc2ClientBlockingService *self, int reqId, int ipcSlot)
 {
-	struct NpIpc2RequestArgs args;
+	struct NpIpc2BeginRequestArgs args;
 	int result;
 
 	args.serviceId = npIpc2ClientBlockingServiceGetServiceId(self);
-	args.arg1 = reqId;
-	args.arg2 = ipcSlot;
+	args.reqId = reqId;
+	args.ipcSlot = ipcSlot;
 	result = npIpc2IpmiClientCall(&self->blocking->client->ipmiClient, NP_IPC2_METHOD_BEGIN_REQUEST, &args,
 		sizeof(args), NULL, NULL, 0);
 	if (result >= 0)

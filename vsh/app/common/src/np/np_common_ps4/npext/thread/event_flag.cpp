@@ -48,7 +48,7 @@ __attribute__((noinline)) int SceNpCommonPs4_73E77BE0(SceUID eventFlag)
 	return 0;
 }
 
-__attribute__((noinline)) int SceNpCommonPs4_78905979(SceUID eventFlag, int reserved0, SceUInt32 bitPattern, int reserved1, SceUInt32 waitMode,
+__attribute__((noinline)) int SceNpCommonPs4_78905979(SceUID eventFlag, SceUInt64 bitPattern, SceUInt32 waitMode,
 	SceUInt64 *pResult, SceUInt32 *pTimeout)
 {
 	SceUInt32 outBits;
@@ -57,7 +57,7 @@ __attribute__((noinline)) int SceNpCommonPs4_78905979(SceUID eventFlag, int rese
 
 	outBits = (SceUInt32)*pResult;
 	timeout = *pTimeout;
-	result = sceKernelWaitEventFlag(eventFlag, bitPattern, waitMode, &outBits, &timeout);
+	result = sceKernelWaitEventFlag(eventFlag, (SceUInt32)bitPattern, waitMode, &outBits, &timeout);
 	if (result == SCE_KERNEL_ERROR_WAIT_TIMEOUT) {
 		result = NP_COMMON_PS4_ERROR_TIMEOUT;
 	} else if (result >= 0) {
@@ -68,14 +68,14 @@ __attribute__((noinline)) int SceNpCommonPs4_78905979(SceUID eventFlag, int rese
 	return result;
 }
 
-__attribute__((noinline)) int SceNpCommonPs4_2559AAB6(SceUID eventFlag, int reserved0, SceUInt32 bitPattern, int reserved1, SceUInt32 waitMode,
+__attribute__((noinline)) int SceNpCommonPs4_2559AAB6(SceUID eventFlag, SceUInt64 bitPattern, SceUInt32 waitMode,
 	SceUInt64 *pResult)
 {
 	SceUInt32 outBits;
 	int result;
 
 	outBits = (SceUInt32)*pResult;
-	result = sceKernelPollEventFlag(eventFlag, bitPattern, waitMode, &outBits);
+	result = sceKernelPollEventFlag(eventFlag, (SceUInt32)bitPattern, waitMode, &outBits);
 	if (result == SCE_KERNEL_ERROR_EVF_COND) {
 		result = NP_COMMON_PS4_ERROR_8055800E;
 	} else if (result >= 0) {
@@ -85,33 +85,33 @@ __attribute__((noinline)) int SceNpCommonPs4_2559AAB6(SceUID eventFlag, int rese
 	return result;
 }
 
-__attribute__((noinline)) int SceNpCommonPs4_48C115EA(SceUID eventFlag, int reserved, SceUInt32 bitPattern)
+__attribute__((noinline)) int SceNpCommonPs4_48C115EA(SceUID eventFlag, SceUInt64 bitPattern)
 {
 	int result;
 
-	result = sceKernelSetEventFlag(eventFlag, bitPattern);
+	result = sceKernelSetEventFlag(eventFlag, (SceUInt32)bitPattern);
 	if (result < 0)
 		return result;
 	return 0;
 }
 
-__attribute__((noinline)) int SceNpCommonPs4_84EA4F2A(SceUID eventFlag, int reserved, SceUInt32 bitPattern)
+__attribute__((noinline)) int SceNpCommonPs4_84EA4F2A(SceUID eventFlag, SceUInt64 bitPattern)
 {
 	int result;
 
-	result = sceKernelClearEventFlag(eventFlag, bitPattern);
+	result = sceKernelClearEventFlag(eventFlag, (SceUInt32)bitPattern);
 	if (result < 0)
 		return result;
 	return 0;
 }
 
-__attribute__((noinline)) int SceNpCommonPs4_F2753B27(SceUID eventFlag, int reserved0, SceUInt32 setPattern, int reserved1, SceUInt32 *pNumWaitThreads)
+__attribute__((noinline)) int SceNpCommonPs4_F2753B27(SceUID eventFlag, SceUInt64 setPattern, SceUInt32 *pNumWaitThreads)
 {
 	SceUInt32 numWaitThreads;
 	int result;
 
 	numWaitThreads = *pNumWaitThreads;
-	result = sceKernelCancelEventFlag(eventFlag, setPattern, &numWaitThreads);
+	result = sceKernelCancelEventFlag(eventFlag, (SceUInt32)setPattern, &numWaitThreads);
 	if (result >= 0) {
 		result = 0;
 		*pNumWaitThreads = numWaitThreads;
@@ -211,54 +211,54 @@ int SceNpCommonPs4_E7D29E99(struct NpCommonPs4EventFlag *ef)
 	return 0;
 }
 
-int SceNpCommonPs4_0F1ED1EB(struct NpCommonPs4EventFlag *ef, int reserved, SceUInt32 bitPattern)
+int SceNpCommonPs4_0F1ED1EB(struct NpCommonPs4EventFlag *ef, SceUInt64 bitPattern)
 {
 	static const char functionName[] = "Set";
 
 	NP_COMMON_PS4_ASSERT(ef->state != 0, functionName, "npext\\thread\\event_flag.cpp", 134, "IsInit()");
-	return SceNpCommonPs4_48C115EA(ef->eventFlag, reserved, bitPattern);
+	return SceNpCommonPs4_48C115EA(ef->eventFlag, bitPattern);
 }
 
-int SceNpCommonPs4_D6F2A0EC(struct NpCommonPs4EventFlag *ef, int reserved0, SceUInt32 bitPattern, int reserved1,
-	SceUInt32 waitMode, SceUInt64 *pResult)
+int SceNpCommonPs4_D6F2A0EC(struct NpCommonPs4EventFlag *ef, SceUInt64 bitPattern, SceUInt32 waitMode,
+	SceUInt64 *pResult)
 {
 	static const char functionName[] = "Poll";
 	int result;
 
 	NP_COMMON_PS4_ASSERT(ef->state != 0, functionName, "npext\\thread\\event_flag.cpp", 150, "IsInit()");
-	result = SceNpCommonPs4_2559AAB6(ef->eventFlag, reserved0, bitPattern, reserved1, waitMode, pResult);
+	result = SceNpCommonPs4_2559AAB6(ef->eventFlag, bitPattern, waitMode, pResult);
 	if (result >= 0)
 		return 0;
 	return result;
 }
 
-int SceNpCommonPs4_6661735E(struct NpCommonPs4EventFlag *ef, int reserved0, SceUInt32 bitPattern, int reserved1,
-	SceUInt32 waitMode, SceUInt64 *pResult, SceUInt32 timeout)
+int SceNpCommonPs4_6661735E(struct NpCommonPs4EventFlag *ef, SceUInt64 bitPattern, SceUInt32 waitMode,
+	SceUInt64 *pResult, SceUInt32 timeout)
 {
 	static const char functionName[] = "Wait";
 
 	NP_COMMON_PS4_ASSERT(ef->state != 0, functionName, "npext\\thread\\event_flag.cpp", 171, "IsInit()");
 	if (timeout != 0)
-		return SceNpCommonPs4_78905979(ef->eventFlag, (int)&timeout, bitPattern, reserved1, waitMode, pResult, &timeout);
-	return SceNpCommonPs4_78905979(ef->eventFlag, 0, bitPattern, reserved1, waitMode, pResult, NULL);
+		return SceNpCommonPs4_78905979(ef->eventFlag, bitPattern, waitMode, pResult, &timeout);
+	return SceNpCommonPs4_78905979(ef->eventFlag, bitPattern, waitMode, pResult, NULL);
 }
 
-int SceNpCommonPs4_8D8FD4D4(struct NpCommonPs4EventFlag *ef, int reserved, SceUInt32 bitPattern)
+int SceNpCommonPs4_8D8FD4D4(struct NpCommonPs4EventFlag *ef, SceUInt64 bitPattern)
 {
 	static const char functionName[] = "Clear";
 
 	NP_COMMON_PS4_ASSERT(ef->state != 0, functionName, "npext\\thread\\event_flag.cpp", 193, "IsInit()");
-	return SceNpCommonPs4_84EA4F2A(ef->eventFlag, reserved, bitPattern);
+	return SceNpCommonPs4_84EA4F2A(ef->eventFlag, bitPattern);
 }
 
-int SceNpCommonPs4_64895237(struct NpCommonPs4EventFlag *ef, int reserved0, SceUInt32 setPattern, int reserved1)
+int SceNpCommonPs4_64895237(struct NpCommonPs4EventFlag *ef, SceUInt64 setPattern)
 {
 	static const char functionName[] = "Cancel";
 	SceUInt32 numWaitThreads;
 
 	NP_COMMON_PS4_ASSERT(ef->state != 0, functionName, "npext\\thread\\event_flag.cpp", 205, "IsInit()");
 	numWaitThreads = 0;
-	return SceNpCommonPs4_F2753B27(ef->eventFlag, ef->eventFlag, setPattern, reserved1, &numWaitThreads);
+	return SceNpCommonPs4_F2753B27(ef->eventFlag, setPattern, &numWaitThreads);
 }
 
 const void *g_eventFlagVtable[] = {		/* 0x8102a9e4 */

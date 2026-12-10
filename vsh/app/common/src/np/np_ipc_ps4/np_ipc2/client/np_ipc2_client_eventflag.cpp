@@ -195,7 +195,7 @@ int npIpc2ClientEventFlagInit(struct NpIpc2ClientEventFlag *self, const char *na
 	return result;
 }
 
-int npIpc2ClientEventFlagPoll(struct NpIpc2ClientEventFlag *self, SceUInt32 evfIndex, SceUInt32 bits, int reserved,
+int npIpc2ClientEventFlagPoll(struct NpIpc2ClientEventFlag *self, SceUInt32 evfIndex, SceUInt64 bits,
 	SceUInt32 waitMode, SceUInt64 *pResult)
 {
 	static const char functionName[] = "Poll";
@@ -203,7 +203,7 @@ int npIpc2ClientEventFlagPoll(struct NpIpc2ClientEventFlag *self, SceUInt32 evfI
 
 	NP_IPC2_ASSERT(evfIndex < self->m_numEventFlag, functionName, "np_ipc2_client_eventflag.cpp", 135,
 		"evfIndex < m_numEventFlag");
-	result = SceNpCommonPs4_D6F2A0EC(self->eventFlags[evfIndex], evfIndex, bits, reserved, waitMode, pResult);
+	result = SceNpCommonPs4_D6F2A0EC(self->eventFlags[evfIndex], bits, waitMode, pResult);
 	if (result >= 0)
 		return 0;
 	if (result == NP_COMMON_PS4_ERROR_8055800E)

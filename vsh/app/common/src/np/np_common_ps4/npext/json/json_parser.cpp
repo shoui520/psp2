@@ -9,7 +9,7 @@ extern "C" {
 
 extern const void *g_jsonParserVtable[];	/* 0x8102a7c8 */
 
-int SceNpCommonPs4_E20FCABC(int a1, int a2, int a3, int a4, const char *name, int *value, int sign, void *parser);
+int SceNpCommonPs4_E20FCABC(int lexer, int event, int depth, int node, const char *name, int *value, int sign, void *parser);
 
 struct NpCommonPs4JsonParser *SceNpCommonPs4_4577A207(struct NpCommonPs4JsonParser *parser, struct NpCommonPs4Allocator *pool)
 {
@@ -91,7 +91,7 @@ int SceNpCommonPs4_7CC0800E(struct NpCommonPs4JsonParser *parser, int unused, vo
 		buffer = (char *)SceNpCommonPs4_299ADFC3(parser->pool, 2048);
 		parser->buffer = buffer;
 		if (buffer == NULL)
-			return ((int *)parser->pool)[4];
+			return ((struct NpCommonPs4AllocatorWithError *)parser->pool)->error;
 		parser->bufferSize = 2048;
 	}
 	result = ((int (*)(void *, int, char *, SceSize, SceSize *))(*(const void *const **)stream)[2])(stream, unused, buffer,
@@ -111,35 +111,35 @@ int SceNpCommonPs4_7CC0800E(struct NpCommonPs4JsonParser *parser, int unused, vo
 	return result;
 }
 
-int SceNpCommonPs4_98D2A52F(struct NpCommonPs4JsonParser *parser, int unused, int event, int a4, int a5,
+int SceNpCommonPs4_98D2A52F(struct NpCommonPs4JsonParser *parser, int unused, int event, int depth, int node,
 	const char *name, int *value, int sign)
 {
 	int result;
 
 	switch (event) {
 	case 1:
-		result = ((int (*)(const void *, int, int))(*parser->handler)[0])(parser->handler, a4, a5);
+		result = ((int (*)(const void *, int, int))(*parser->handler)[0])(parser->handler, depth, node);
 		break;
 	case 2:
-		result = ((int (*)(const void *, int, int))(*parser->handler)[1])(parser->handler, a4, a5);
+		result = ((int (*)(const void *, int, int))(*parser->handler)[1])(parser->handler, depth, node);
 		break;
 	case 3:
-		result = ((int (*)(const void *, int, int))(*parser->handler)[4])(parser->handler, a4, a5);
+		result = ((int (*)(const void *, int, int))(*parser->handler)[4])(parser->handler, depth, node);
 		break;
 	case 4:
-		result = ((int (*)(const void *, int, int))(*parser->handler)[5])(parser->handler, a4, a5);
+		result = ((int (*)(const void *, int, int))(*parser->handler)[5])(parser->handler, depth, node);
 		break;
 	case 5:
 		NP_COMMON_PS4_ASSERT(name != NULL, "jsonParseCallback", "npext\\json\\json_parser.cpp", 185, "name != 0");
-		result = ((int (*)(const void *, int, int, const char *))(*parser->handler)[2])(parser->handler, a4, a5, name);
+		result = ((int (*)(const void *, int, int, const char *))(*parser->handler)[2])(parser->handler, depth, node, name);
 		break;
 	case 6:
 		NP_COMMON_PS4_ASSERT(value != NULL, "jsonParseCallback", "npext\\json\\json_parser.cpp", 189, "value != 0");
 		if (sign < 0)
-			result = ((int (*)(const void *, int, int, const char *, int, int *))(*parser->handler)[3])(parser->handler, a4,
-				a5, name, *value, value + 1);
+			result = ((int (*)(const void *, int, int, const char *, int, int *))(*parser->handler)[3])(parser->handler, depth,
+				node, name, *value, value + 1);
 		else
-			result = ((int (*)(const void *, int, int, int, int, int *))(*parser->handler)[6])(parser->handler, a4, a5,
+			result = ((int (*)(const void *, int, int, int, int, int *))(*parser->handler)[6])(parser->handler, depth, node,
 				sign, *value, value + 1);
 		break;
 	default:
@@ -149,9 +149,9 @@ int SceNpCommonPs4_98D2A52F(struct NpCommonPs4JsonParser *parser, int unused, in
 	return result;
 }
 
-int SceNpCommonPs4_E20FCABC(int a1, int a2, int a3, int a4, const char *name, int *value, int sign, void *parser)
+int SceNpCommonPs4_E20FCABC(int lexer, int event, int depth, int node, const char *name, int *value, int sign, void *parser)
 {
-	return SceNpCommonPs4_98D2A52F((struct NpCommonPs4JsonParser *)parser, a1, a2, a3, a4, name, value, sign);
+	return SceNpCommonPs4_98D2A52F((struct NpCommonPs4JsonParser *)parser, lexer, event, depth, node, name, value, sign);
 }
 
 const void *g_jsonParserVtable[] = {		/* 0x8102a7c8 */

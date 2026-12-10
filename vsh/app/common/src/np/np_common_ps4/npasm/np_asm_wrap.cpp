@@ -4,6 +4,7 @@
  */
 
 #include <appmgr.h>
+#include <libaes.h>
 #include "np_asm.h"
 
 extern "C" {
@@ -79,7 +80,7 @@ __attribute__((noinline)) SceUInt8 npAsmWrapIsInitialized(void)
 
 /* the errors the NpManager reports for an expired or rejected login make it drop its own state */
 
-int SceNpCommonPs4_5492CC76(int param1, const int *pParam)
+int SceNpCommonPs4_5492CC76(int httpContextId, const int *pParam)
 {
 	int result;
 
@@ -87,7 +88,7 @@ int SceNpCommonPs4_5492CC76(int param1, const int *pParam)
 		return NP_ASM_ERROR_ALREADY_INITIALIZED;
 	if (pParam == NULL)
 		return NP_ASM_ERROR_INVALID_ARGUMENT;
-	result = npAsmWrapInit(param1, pParam);
+	result = npAsmWrapInit(httpContextId, pParam);
 	if (result >= 0)
 		g_npAsmWrapInitialized = 1;
 	return result;
@@ -263,7 +264,7 @@ static int npAsmIsSystemAppInline(void)
 	return sceAppMgrGetStatusByName(NULL, status) >= 0 && *(int *)&status[48] == NP_ASM_SYSTEM_APP_ID;
 }
 
-__attribute__((noinline)) int npAsmWrapInit(int param1, const int *pParam)
+__attribute__((noinline)) int npAsmWrapInit(int httpContextId, const int *pParam)
 {
 	int result;
 	int next;
@@ -273,7 +274,7 @@ __attribute__((noinline)) int npAsmWrapInit(int param1, const int *pParam)
 	if (result >= 0) {
 		if (npAsmIsSystemAppInline() || (next = SceNpCommonPs4_D84BF4B7(2), result = next, next >= 0)) {
 			notDevelopmentMode = sceAppMgrIsDevelopmentMode() == 0;
-			result = npAsmClientCreate(param1, pParam, notDevelopmentMode);
+			result = npAsmClientCreate(httpContextId, pParam, notDevelopmentMode);
 			if (result >= 0)
 				return 0;
 			if (!npAsmIsSystemAppInline())
@@ -319,12 +320,12 @@ __attribute__((noinline)) int npAsmWrapConnectionClearTitleId(void)
 	return result;
 }
 
-__attribute__((noinline)) int npAsmWrapConnectionQuery(int a1, int a2)
+__attribute__((noinline)) int npAsmWrapConnectionQuery(int queryId, int outBuffer)
 {
-	return npAsmConnectionQuery(SceNpCommonPs4_A0599F24(), a1, a2);
+	return npAsmConnectionQuery(SceNpCommonPs4_A0599F24(), queryId, outBuffer);
 }
 
-__attribute__((noinline)) int npAsmSetTitleId(const void *pTitleId, const void *pTitleSecret, int a3)
+__attribute__((noinline)) int npAsmSetTitleId(const void *pTitleId, const void *pTitleSecret, int systemTitle)
 {
 	struct NpAsmClient *client;
 	int result;
@@ -333,7 +334,7 @@ __attribute__((noinline)) int npAsmSetTitleId(const void *pTitleId, const void *
 	client = npAsmClientGet();
 	if (SceLibKernel_9F793F84() < 0x3500000 || npAsmClientIsNotDevelopmentMode(client) != 0 || SceNpCommonPs4_64C85FD5() != 0
 		|| ((!npAsmIsSystemAppInline() ? (result = npAsmConnectionSetTitleId(SceNpCommonPs4_A0599F24(), pTitleId)) : 0), result >= 0)) {
-		npAsmClientSetSystemTitle(client, a3);
+		npAsmClientSetSystemTitle(client, systemTitle);
 		npAsmClientSetTitleId(client, pTitleId, pTitleSecret, 0);
 	}
 	return result;
@@ -395,7 +396,7 @@ int npAsmGetSystemTitleId(void *pTitleId, void *pTitleSecret)
 			result = NP_ASM_ERROR_80559D4D;
 		} else {
 			data.magic = sceNetNtohl(data.magic);
-			if (sceNetNtohl(data.reserved0) != 0 || sceNetNtohl(data.reserved1) != 0) {
+			if (sceNetNtohl(data.reservedHigh) != 0 || sceNetNtohl(data.reservedLow) != 0) {
 				result = NP_ASM_ERROR_80559D4D;
 			} else if (sceNetNtohl(data.dataSize) == NP_ASM_TITLE_SECRET_SIZE) {
 				data.dataSize = NP_ASM_TITLE_SECRET_SIZE;
@@ -593,16 +594,17 @@ __attribute__((noinline)) int npAsmRequestGetBaseUrlChecked(int requestId, const
 int npAsmDecryptNpComInfo(const struct NpAsmNpComInfo *entry, const void *key, struct NpAsmNpComInfoPlain *plain)
 {
 	unsigned char decrypted[512];
-	struct NpCommonPs4AesContext aes;
+	SceAesContext aes;
+	SceUInt8 iv[32];
 	unsigned char block[36];
 	unsigned int i;
 	unsigned int j;
 	int result;
 
-	result = npCommonPs4AesInit(&aes, 128, 256, key);
+	result = sceAesScheduleKey(&aes, 128, 256, key);
 	if (result >= 0) {
 		for (j = 0; j < aes.blockWords * 4; j++)
-			aes.iv[j] = entry->iv[j];
+			iv[j] = entry->iv[j];
 		result = 0;
 	}
 	if (result >= 0) {
@@ -610,10 +612,10 @@ int npAsmDecryptNpComInfo(const struct NpAsmNpComInfo *entry, const void *key, s
 			result = NP_ASM_ERROR_INVALID_ARGUMENT;
 		} else {
 			for (i = 0; i < entry->passPhraseSize; i += 16) {
-				npCommonPs4AesDecryptBlock(&aes, &entry->passPhrase[i], block);
+				sceAesDecrypt(&aes, &entry->passPhrase[i], block);
 				for (j = 0; j < aes.blockWords * 4; j++) {
-					decrypted[i + j] = block[j] ^ aes.iv[j];
-					aes.iv[j] = entry->passPhrase[i + j];
+					decrypted[i + j] = block[j] ^ iv[j];
+					iv[j] = entry->passPhrase[i + j];
 				}
 			}
 			sceClibMemcpy_safe(plain->passPhrase, decrypted, 0x80);
@@ -770,7 +772,7 @@ int npAsmRequestParseCacheControl(struct NpAsmRequest *request)
 	return result;
 }
 
-int npAsmRequestUpdateCacheControl(struct NpAsmRequest *request)
+__attribute__((noinline)) int npAsmRequestUpdateCacheControl(struct NpAsmRequest *request)
 {
 	return npAsmRequestParseCacheControl(request);
 }
@@ -1341,10 +1343,10 @@ int SceNpCommonPs4_019C2522(void)
 	return npAsmWrapConnectionClearTitleId();
 }
 
-int SceNpCommonPs4_D0F55105(int a1, int a2)
+int SceNpCommonPs4_D0F55105(int queryId, int outBuffer)
 {
-	if (a2 != 0)
-		return npAsmWrapConnectionQuery(a1, a2);
+	if (outBuffer != 0)
+		return npAsmWrapConnectionQuery(queryId, outBuffer);
 	return NP_ASM_ERROR_INVALID_ARGUMENT;
 }
 

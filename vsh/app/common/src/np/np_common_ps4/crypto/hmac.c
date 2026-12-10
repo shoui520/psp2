@@ -164,8 +164,8 @@ const struct NpCommonPs4HashAlgorithm g_npCommonPs4Sha256Algorithm = {	/* 0x8102
 	0x90,
 	npCommonPs4Sha256GetBlockSize,
 	npCommonPs4Sha256GetDigestSize,
-	npCommonPs4Sha256HashKey,
-	npCommonPs4Sha256Init,
-	npCommonPs4Sha256Update,
-	npCommonPs4Sha256Final,
+	(int (*)(const void *, SceSize, void *))sceSha256Digest,
+	(int (*)(void *))sceSha256BlockInit,
+	(int (*)(void *, const void *, SceSize))sceSha256BlockUpdate,
+	(int (*)(void *, void *))sceSha256BlockResult,
 };

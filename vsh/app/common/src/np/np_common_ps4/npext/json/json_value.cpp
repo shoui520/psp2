@@ -1051,7 +1051,7 @@ int SceNpCommonPs4_56AC9166(struct NpCommonPs4JsonTextData *data, const char *st
 		copy = npCommonPs4AllocatorDuplicateString(pool, string);
 		pool = data->pool;
 		if (copy == NULL)
-			return ((int *)pool)[4];
+			return ((struct NpCommonPs4AllocatorWithError *)pool)->error;
 		SceNpCommonPs4_38CC9AF5(pool, data->text);
 	} else {
 		SceNpCommonPs4_38CC9AF5(pool, data->text);
@@ -1381,7 +1381,7 @@ int SceNpCommonPs4_3812F463(struct NpCommonPs4JsonTextData *data, const char *st
 		copy = npCommonPs4AllocatorDuplicateString(pool, string);
 		pool = data->pool;
 		if (copy == NULL)
-			return ((int *)pool)[4];
+			return ((struct NpCommonPs4AllocatorWithError *)pool)->error;
 		SceNpCommonPs4_38CC9AF5(pool, data->text);
 	} else {
 		SceNpCommonPs4_38CC9AF5(pool, data->text);

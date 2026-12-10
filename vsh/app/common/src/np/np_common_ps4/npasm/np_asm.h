@@ -51,8 +51,8 @@ extern "C" {
 struct NpAsmSystemData {
 	SceUInt32 magic;
 	SceUInt32 dataSize;
-	SceUInt32 reserved0;
-	SceUInt32 reserved1;
+	SceUInt32 reservedHigh;
+	SceUInt32 reservedLow;
 	SceUInt8 titleId[NP_ASM_TITLE_ID_SIZE];
 	SceUInt8 titleSecret[NP_ASM_TITLE_SECRET_SIZE];
 };
@@ -107,18 +107,18 @@ struct NpAsmRegistryEntry {
    titleFromApplication: the title the application set, titleFromSystem: the one read from the system */
 struct NpAsmClient {
 	const void *const *vtable;
-	SceUInt8 padding0[4];
+	SceUInt8 mutexAlignPad[4];
 	SceKernelLwMutexWork mutex;
 	int httpContextId;
 	SceUInt8 titleId[16];
 	SceUInt8 titleSecret[128];
 	SceUInt8 titleFromApplication;
 	SceUInt8 titleFromSystem;
-	SceUInt8 padding1[2];
+	SceUInt8 titleFlagsPad[2];
 	struct NpAsmTransport *transport;
 	struct NpAsmRequest *requests;
 	SceUInt8 notDevelopmentMode;
-	SceUInt8 padding2[3];
+	SceUInt8 devModePad[3];
 	int systemTitle;
 };
 
@@ -189,12 +189,12 @@ void npAsmWrapSetInitialized(SceUInt8 value);
 SceUInt8 npAsmWrapIsInitialized(void);
 void npAsmNotifyServiceError(int result, const void *pOnlineId);
 int npAsmIsSystemApp(void);
-int npAsmWrapInit(int param1, const int *pParam);
+int npAsmWrapInit(int httpContextId, const int *pParam);
 int npAsmWrapTerm(void);
 int npAsmWrapConnectionSetTitleId(const void *pTitleId);
 int npAsmWrapConnectionClearTitleId(void);
-int npAsmWrapConnectionQuery(int a1, int a2);
-int npAsmSetTitleId(const void *pTitleId, const void *pTitleSecret, int a3);
+int npAsmWrapConnectionQuery(int queryId, int outBuffer);
+int npAsmSetTitleId(const void *pTitleId, const void *pTitleSecret, int systemTitle);
 int npAsmWrapGetTokenLimitation(void *pExpired, void *pTick);
 int npAsmWrapRequestGetMaxAge(int requestId, int *pMaxAge);
 int npAsmGetSystemTitleId(void *pTitleId, void *pTitleSecret);
@@ -229,7 +229,7 @@ int npAsmSecondaryReloadTitleId(void);
 
 /* the client (0x81015f9e..): the objects of the layer */
 struct NpAsmClient *npAsmClientGet(void);
-int npAsmClientCreate(int param1, const int *pParam, int notDevelopmentMode);
+int npAsmClientCreate(int httpContextId, const int *pParam, int notDevelopmentMode);
 int npAsmClientDestroy(int unused);
 int npAsmIpcTerminate(void *ipcClient);
 int npAsmClientCheckTitleId(struct NpAsmClient *client, const char *pTitleId);
@@ -255,7 +255,7 @@ int npAsmSecondaryClientCreate(void);
 int npAsmSecondaryClientDestroy(void);
 int npAsmConnectionSetTitleId(void *ipcClient, const void *pTitleId);
 int npAsmConnectionClearTitleId(void *ipcClient);
-int npAsmConnectionQuery(void *ipcClient, int a1, int a2);
+int npAsmConnectionQuery(void *ipcClient, int queryId, int outBuffer);
 
 /* a request (0x81013d7c..) */
 struct NpAsmRequest *npAsmRequestInit(struct NpAsmRequest *request, const struct NpAsmRequestParam *pParam);
@@ -339,8 +339,8 @@ int SceNpCommonPs4_F5840D6E(SceKernelLwMutexWork *pWork);
 int SceNpCommonPs4_4A1C1C3C(SceKernelLwMutexWork *pWork);
 int SceNpCommonPs4_B6CD5BEB(int requestId, const void *pOnlineId, const char *serviceName, const char *id, unsigned int *pCount);
 int SceNpCommonPs4_E2FC8250(int requestId, void *buffer, unsigned int count);
-int SceNpCommonPs4_D84BF4B7(int a1);
-int SceNpCommonPs4_1096EAD4(int a1);
+int SceNpCommonPs4_D84BF4B7(int serviceId);
+int SceNpCommonPs4_1096EAD4(int serviceId);
 void *SceNpCommonPs4_A0599F24(void);
 extern int sceAppMgrIsDevelopmentMode(void);
 extern int sceAppMgrAppParamGetString(int pid, int id, char *buf, SceSize bufSize);

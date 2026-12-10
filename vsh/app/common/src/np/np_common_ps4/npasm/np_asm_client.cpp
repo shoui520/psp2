@@ -139,7 +139,7 @@ int npAsmConnectionClearTitleId(void *ipcClient)
 	return result;
 }
 
-int npAsmConnectionQuery(void *ipcClient, int a1, int a2)
+int npAsmConnectionQuery(void *ipcClient, int queryId, int outBuffer)
 {
 	int result;
 	int status;
@@ -148,10 +148,10 @@ int npAsmConnectionQuery(void *ipcClient, int a1, int a2)
 	struct NpAsmIpcOutBuffer out[1];
 
 	status = 0;
-	value = a1;
+	value = queryId;
 	in[0].data = &value;
 	in[0].size = sizeof(value);
-	out[0].data = (void *)a2;
+	out[0].data = (void *)outBuffer;
 	out[0].size = 16;
 	result = ((int (*)(void *, int, const struct NpAsmIpcInBuffer *, int, int *, struct NpAsmIpcOutBuffer *, int))
 		(*(const void *const *const *)ipcClient)[5])(ipcClient, 0x30005, in, 1, &status, out, 1);
@@ -237,7 +237,7 @@ int npAsmClientDestroy(int unused)
 	return 0;
 }
 
-int npAsmClientCreate(int param1, const int *pParam, int notDevelopmentMode)
+int npAsmClientCreate(int httpContextId, const int *pParam, int notDevelopmentMode)
 {
 	struct NpAsmClient *client;
 	struct NpAsmTransport *transport;
@@ -255,7 +255,7 @@ int npAsmClientCreate(int param1, const int *pParam, int notDevelopmentMode)
 		g_npAsmAllocator.context = (void *)pParam[3];
 		object = (struct NpAsmTransport *)SceNpCommonPs4_0C922423(sizeof(struct NpAsmClient), &g_npAsmAllocator);
 		if (object != NULL) {
-			NP_ASM_CLIENT_CONSTRUCT((struct NpAsmClient *)object, param1, notDevelopmentMode);
+			NP_ASM_CLIENT_CONSTRUCT((struct NpAsmClient *)object, httpContextId, notDevelopmentMode);
 			client = (struct NpAsmClient *)object;
 		}
 		g_npAsmClient = client;

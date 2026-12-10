@@ -33,7 +33,7 @@ int SceNpCommonPs4_86DF1834(struct NpCommonPs4Cancelable *cancelable, SceUInt8 e
 	return previous;
 }
 
-int SceNpCommonPs4_E9F44EC1(struct NpCommonPs4Cancelable *cancelable, int a2, int a3, int a4)
+int SceNpCommonPs4_E9F44EC1(struct NpCommonPs4Cancelable *cancelable, int callerFile, int callerFunction, int callerLine)
 {
 	struct NpCommonPs4Mutex *mutex;
 	struct NpCommonPs4Cancelable *sub;
@@ -43,11 +43,11 @@ int SceNpCommonPs4_E9F44EC1(struct NpCommonPs4Cancelable *cancelable, int a2, in
 	sub = cancelable->subCancel;
 	cancelable->lockCount++;
 	if (sub != NULL)
-		SceNpCommonPs4_E9F44EC1(sub, a2, a3, a4);
+		SceNpCommonPs4_E9F44EC1(sub, callerFile, callerFunction, callerLine);
 	return SceNpCommonPs4_6BA5A164(mutex);
 }
 
-int SceNpCommonPs4_29034039(struct NpCommonPs4Cancelable *cancelable, int a2, int a3, int a4)
+int SceNpCommonPs4_29034039(struct NpCommonPs4Cancelable *cancelable, int callerFile, int callerFunction, int callerLine)
 {
 	struct NpCommonPs4Mutex *mutex;
 	struct NpCommonPs4Cancelable *sub;
@@ -56,7 +56,7 @@ int SceNpCommonPs4_29034039(struct NpCommonPs4Cancelable *cancelable, int a2, in
 	SceNpCommonPs4_A2A8493B(mutex);
 	sub = cancelable->subCancel;
 	if (sub != NULL)
-		SceNpCommonPs4_29034039(sub, a2, a3, a4);
+		SceNpCommonPs4_29034039(sub, callerFile, callerFunction, callerLine);
 	cancelable->lockCount--;
 	return SceNpCommonPs4_6BA5A164(mutex);
 }
@@ -106,7 +106,7 @@ int SceNpCommonPs4_06575826(struct NpCommonPs4Cancelable *cancelable)
 	return result;
 }
 
-int SceNpCommonPs4_3C8364C3(struct NpCommonPs4Cancelable *cancelable, int arg1, int arg2, int arg3)
+int SceNpCommonPs4_3C8364C3(struct NpCommonPs4Cancelable *cancelable, int callerFile, int callerFunction, int callerLine)
 {
 	struct NpCommonPs4Cancelable *top;
 	struct NpCommonPs4Cancelable *next;
@@ -236,7 +236,8 @@ int SceNpCommonPs4_3AAA7DF7(struct NpCommonPs4Cancelable *cancelable)
 	return SceNpCommonPs4_C78F5DF5(&cancelable->mutex);
 }
 
-int SceNpCommonPs4_E70C78DB(struct NpCommonPs4Cancelable *cancelable, struct NpCommonPs4Cancelable *sub, int arg1, int arg2, int arg3)
+int SceNpCommonPs4_E70C78DB(struct NpCommonPs4Cancelable *cancelable, struct NpCommonPs4Cancelable *sub, int callerFile,
+	int callerFunction, int callerLine)
 {
 	struct NpCommonPs4Cancelable *top;
 	struct NpCommonPs4Cancelable *next;

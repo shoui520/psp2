@@ -98,7 +98,7 @@ struct NpCommonPs4CommunicationId {
 	char data[9];
 	char term;
 	SceUInt8 num;
-	char dummy[1];
+	char padding;
 };
 
 int SceNpCommon_5BC54899(void *communicationId, const char *string);
@@ -109,13 +109,13 @@ struct NpCommonPs4CommunicationIdData {
 	char data[9];
 	char term;
 	SceUInt8 num;
-	char dummy[1];
+	char padding;
 };
 
 struct NpCommonPs4OnlineIdData {
 	char data[16];
 	char term;
-	char dummy[3];
+	char padding[3];
 };
 
 struct NpCommonPs4TitleIdData {
@@ -128,7 +128,7 @@ struct NpCommonPs4OnlineId {
 	const void *const *vtable;
 	char data[16];
 	char term;
-	char dummy[3];
+	char padding[3];
 };
 
 /* npext/np/title_id.cpp: a SceNpTitleId (NPXX12345_00 and its terminator, padding) behind a vtable */
@@ -549,8 +549,9 @@ struct NpCommonPs4Cancelable *SceNpCommonPs4_C6E3FE21(struct NpCommonPs4Cancelab
 int SceNpCommonPs4_2CA5AE6A(struct NpCommonPs4Cancelable *cancelable);
 int SceNpCommonPs4_9BCAE348(struct NpCommonPs4Cancelable *cancelable);
 int SceNpCommonPs4_3AAA7DF7(struct NpCommonPs4Cancelable *cancelable);
-int SceNpCommonPs4_3C8364C3(struct NpCommonPs4Cancelable *cancelable, int arg1, int arg2, int arg3);
-int SceNpCommonPs4_E70C78DB(struct NpCommonPs4Cancelable *cancelable, struct NpCommonPs4Cancelable *sub, int arg1, int arg2, int arg3);
+int SceNpCommonPs4_3C8364C3(struct NpCommonPs4Cancelable *cancelable, int callerFile, int callerFunction, int callerLine);
+int SceNpCommonPs4_E70C78DB(struct NpCommonPs4Cancelable *cancelable, struct NpCommonPs4Cancelable *sub, int callerFile,
+	int callerFunction, int callerLine);
 int SceNpCommonPs4_6BF7B5BE(struct NpCommonPs4Cancelable *cancelable, struct NpCommonPs4Cancelable *sub);
 void __cxa_pure_virtual(void);
 struct NpCommonPs4Scope *SceNpCommonPs4_37C3D094(struct NpCommonPs4Scope *scope);
@@ -558,8 +559,10 @@ struct NpCommonPs4Scope *SceNpCommonPs4_5BBB1ABA(struct NpCommonPs4Scope *scope)
 struct NpCommonPs4Scope *SceNpCommonPs4_9486DE09(struct NpCommonPs4Scope *scope);
 void SceNpCommonPs4_A3174D9A(struct NpCommonPs4Scope *scope);
 struct NpCommonPs4Scope *SceNpCommonPs4_101259AD(struct NpCommonPs4Scope *scope);
-int SceNpCommonPs4_DDFD56E9(struct NpCommonPs4Scope *scope, struct NpCommonPs4Handle *handle, int arg1, int arg2, int arg3);
-int SceNpCommonPs4_3D0FA7C9(struct NpCommonPs4Scope *scope, int result, int arg1, int arg2, int arg3);
+int SceNpCommonPs4_DDFD56E9(struct NpCommonPs4Scope *scope, struct NpCommonPs4Handle *handle, int callerFile,
+	int callerFunction, int callerLine);
+int SceNpCommonPs4_3D0FA7C9(struct NpCommonPs4Scope *scope, int result, int callerFile, int callerFunction,
+	int callerLine);
 int SceNpCommonPs4_A2A8493B(struct NpCommonPs4Mutex *mutex);	/* lock */
 int SceNpCommonPs4_6BA5A164(struct NpCommonPs4Mutex *mutex);	/* unlock */
 int SceNpCommonPs4_8AA7E995(struct NpCommonPs4Mutex *mutex, const char *name, char recursive);
@@ -770,13 +773,13 @@ SceUID SceNpCommonPs4_85B12451(SceUID *pEventFlag, const char *name, SceUInt32 a
 int SceNpCommonPs4_E42B3A09(SceUID eventFlag);
 int SceNpCommonPs4_BF4855F2(SceUID *pEventFlag, const char *name);
 int SceNpCommonPs4_73E77BE0(SceUID eventFlag);
-int SceNpCommonPs4_78905979(SceUID eventFlag, int reserved0, SceUInt32 bitPattern, int reserved1, SceUInt32 waitMode,
+int SceNpCommonPs4_78905979(SceUID eventFlag, SceUInt64 bitPattern, SceUInt32 waitMode,
 	SceUInt64 *pResult, SceUInt32 *pTimeout);
-int SceNpCommonPs4_2559AAB6(SceUID eventFlag, int reserved0, SceUInt32 bitPattern, int reserved1, SceUInt32 waitMode,
+int SceNpCommonPs4_2559AAB6(SceUID eventFlag, SceUInt64 bitPattern, SceUInt32 waitMode,
 	SceUInt64 *pResult);
-int SceNpCommonPs4_48C115EA(SceUID eventFlag, int reserved, SceUInt32 bitPattern);
-int SceNpCommonPs4_84EA4F2A(SceUID eventFlag, int reserved, SceUInt32 bitPattern);
-int SceNpCommonPs4_F2753B27(SceUID eventFlag, int reserved0, SceUInt32 setPattern, int reserved1, SceUInt32 *pNumWaitThreads);
+int SceNpCommonPs4_48C115EA(SceUID eventFlag, SceUInt64 bitPattern);
+int SceNpCommonPs4_84EA4F2A(SceUID eventFlag, SceUInt64 bitPattern);
+int SceNpCommonPs4_F2753B27(SceUID eventFlag, SceUInt64 setPattern, SceUInt32 *pNumWaitThreads);
 SceUID SceNpCommonPs4_EDBFFFE9(SceUID *pMutex, const char *name, char recursive);
 SceUID SceNpCommonPs4_34C15C21(SceUID *pCond, SceUID *pMutex, const char *name);
 int SceNpCommonPs4_AC89B1E7(SceUID *pCond);

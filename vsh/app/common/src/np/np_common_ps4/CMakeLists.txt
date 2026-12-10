@@ -27,9 +27,11 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	npext_npm/np_trans.cpp
 	npext_npm/np_system_param.cpp
 	np_util/server_error/np_server_error.c
-	crypto/aes.c
+	../../../../../../sys/sdk/target/src/aes/aes.S
+	../../../../../../sys/sdk/target/src/aes/libaes.c
 	crypto/hmac.c
-	crypto/sha256.c
+	../../../../../../sys/sdk/target/src/sha256/sha256.S
+	../../../../../../sys/sdk/target/src/sha256/libsha256.c
 	npext/json/json_lexer.c
 	npext_npm/np_environment.cpp
 	npext/np/communication_id.cpp
@@ -73,11 +75,39 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 
 # the libsnc runtime objects the module does not call are not linked
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--gc-sections
+	-Wl,--undefined=NpCommonPs4Nop
+	-Wl,--undefined=SceNpCommonPs4_nullsub_8
+	-Wl,--undefined=_Z13clientImplEndv
+	-Wl,--undefined=npAsmCallbackTableNullsub
+	-Wl,--undefined=npAsmCallbackTableRegister
+	-Wl,--undefined=npAsmClientNullsub
+	-Wl,--undefined=npAsmRequestNullsub
+	-Wl,--undefined=sceAesEncrypt
+	-Wl,--undefined=npIpc2ClientBlockingNullsub
+	-Wl,--undefined=npIpc2ClientBlockingServiceNullsub
+	-Wl,--undefined=npIpc2ClientEventFlagManagerNullsub
+	-Wl,--undefined=npIpc2ClientEventFlagManagerNullsub2
+	-Wl,--undefined=npIpc2ClientEventQueueManagerNullsub
+	-Wl,--undefined=npIpc2ClientEventQueueManagerNullsub2
+	-Wl,--undefined=npIpc2ClientEventQueueManagerNullsub3
+)
 
-# the SHA-256 and the HMAC over it were built with GCC 4.8, without a stack guard
-set_source_files_properties(crypto/hmac.c crypto/sha256.c PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+# the SHA-256, HMAC, and AES SDK objects were built with GCC 4.8 without a stack guard
+set_source_files_properties(
+	crypto/hmac.c
+	../../../../../../sys/sdk/target/src/aes/libaes.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS -fno-stack-protector)
+set_source_files_properties(
+	../../../../../../sys/sdk/target/src/sha256/libsha256.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
+set_source_files_properties(
+	../../../../../../sys/sdk/target/src/aes/aes.S
+	../../../../../../sys/sdk/target/src/sha256/sha256.S
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 
 # <ipmi/client.h>: the IPMI library's interface
 target_include_directories(${PSP2_TARGET} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../lowlayer/src)

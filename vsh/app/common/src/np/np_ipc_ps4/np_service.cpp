@@ -134,11 +134,10 @@ int SceNpCommonPs4_DE3D4E8E(int serviceId, void *buffer, SceSize size)
 	return npIpc2ServiceClientPollEventQueue(g_npServiceClient, serviceId, buffer, size);
 }
 
-int SceNpCommonPs4_6B1D3984(int serviceId, SceUInt32 evfIndex, SceUInt32 bits, int reserved, SceUInt32 waitMode,
+int SceNpCommonPs4_6B1D3984(int serviceId, SceUInt32 evfIndex, SceUInt64 bits, SceUInt32 waitMode,
 	SceUInt64 *pResult)
 {
-	return npIpc2ServiceClientPollEventFlag(g_npServiceClient, serviceId, evfIndex, waitMode, bits, reserved,
-		waitMode, pResult);
+	return npIpc2ServiceClientPollEventFlag(g_npServiceClient, serviceId, evfIndex, bits, waitMode, pResult);
 }
 
 }

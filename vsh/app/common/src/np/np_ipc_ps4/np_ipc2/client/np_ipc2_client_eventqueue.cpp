@@ -193,7 +193,7 @@ int npIpc2ClientEventQueuePoll(struct NpIpc2ClientEventQueue *self, SceUInt32 qu
 	slot = self->queues[queueIndex];
 	for (;; slot->needWait = 1) {
 		while (slot->needWait != 0) {
-			result = SceNpCommonPs4_D6F2A0EC(&self->eventFlag, (int)self->queues, 1 << (queueIndex & 31), 0, 5, NULL);
+			result = SceNpCommonPs4_D6F2A0EC(&self->eventFlag, (SceUInt64)(1U << (queueIndex & 31)), 5, NULL);
 			if (result == NP_COMMON_PS4_ERROR_8055800E)
 				return NP_IPC2_ERROR_8055A311;
 			if (result < 0)
