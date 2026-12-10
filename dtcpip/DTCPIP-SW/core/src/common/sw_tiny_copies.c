@@ -4,14 +4,15 @@
 
 #include <stdint.h>
 
-struct SwByteAt04View {	unsigned char gap[4];	unsigned char value;	};
-struct SwByteAt10View {	unsigned char gap[0x10];	unsigned char value;	};
-struct SwWordAt04View {	unsigned char gap[4];	unsigned int value;	};
-struct SwWordAt30View {	unsigned char gap[0x30];	unsigned int value;	};
+/* the tiny entry accessors read one field after an opaque list-entry prefix */
+struct SwByteAt04 {	unsigned char header[4];	unsigned char value;	};
+struct SwByteAt10 {	unsigned char header[0x10];	unsigned char value;	};
+struct SwWordAt04 {	unsigned char header[4];	unsigned int value;	};
+struct SwWordAt30 {	unsigned char header[0x30];	unsigned int value;	};
 
 unsigned char swByteAt04Copy2(void *arg)
 {
-	return ((struct SwByteAt04View *)arg)->value;
+	return ((struct SwByteAt04 *)arg)->value;
 }
 
 int swReturnLocalZeroCopy1(void *arg)
@@ -56,37 +57,32 @@ int swReturnLocalZeroCopy5(void *arg)
 
 unsigned char swByteAt10Copy1(void *arg)
 {
-	return ((struct SwByteAt10View *)arg)->value;
+	return ((struct SwByteAt10 *)arg)->value;
 }
 
 unsigned char swByteAt10Copy2(void *arg)
 {
-	return ((struct SwByteAt10View *)arg)->value;
+	return ((struct SwByteAt10 *)arg)->value;
 }
 
 unsigned char swByteAt10Copy3(void *arg)
 {
-	return ((struct SwByteAt10View *)arg)->value;
+	return ((struct SwByteAt10 *)arg)->value;
 }
 
 uint32_t swWordAt04Copy1(void *arg)
 {
-	return ((struct SwWordAt04View *)arg)->value;
-}
-
-uint32_t swWordAt04Copy2(void *arg)
-{
-	return ((struct SwWordAt04View *)arg)->value;
+	return ((struct SwWordAt04 *)arg)->value;
 }
 
 uint32_t swWordAt04Copy3(void *arg)
 {
-	return ((struct SwWordAt04View *)arg)->value;
+	return ((struct SwWordAt04 *)arg)->value;
 }
 
 uint32_t swWordAt04Copy4(void *arg)
 {
-	return ((struct SwWordAt04View *)arg)->value;
+	return ((struct SwWordAt04 *)arg)->value;
 }
 
 int swReturnZeroCopy01(void *arg)
@@ -331,12 +327,12 @@ int swReturnZeroCopy40(void *arg)
 
 uint32_t swWordAt30Copy1(void *arg)
 {
-	return ((struct SwWordAt30View *)arg)->value;
+	return ((struct SwWordAt30 *)arg)->value;
 }
 
 uint32_t swWordAt30Copy2(void *arg)
 {
-	return ((struct SwWordAt30View *)arg)->value;
+	return ((struct SwWordAt30 *)arg)->value;
 }
 
 void swEmpty3Copy1(void *a, void *b, void *c)

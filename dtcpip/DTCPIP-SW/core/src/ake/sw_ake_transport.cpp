@@ -3,6 +3,7 @@
  */
 
 #include "sw_ake_transport.h"
+#include "../engine/sw_engine.h"
 
 #include <string.h>
 #include <new>
@@ -10,41 +11,57 @@
 static SwMutex s_swAkeSessionListMutex __attribute__((used));
 
 extern "C" int swTimerStopCopy(SwTimer *timer);
+extern "C" int swByteClearCopy02(void *self);
+extern "C" int swByteClearCopy03(void *self);
+extern "C" int swByteClearCopy04(void *self);
+extern "C" int swByteClearCopy05(void *self);
+extern "C" int swByteClearCopy06(void *self);
+extern "C" int swByteClearCopy07(void *self);
+extern "C" int swByteClearCopy08(void *self);
+extern "C" int swByteClearCopy09(void *self);
+extern "C" int swByteClearCopy10(void *self);
+extern "C" int swByteClearCopy11(void *self);
+extern "C" int swByteClearCopy12(void *self);
+extern "C" int swByteClearCopy13(void *self);
+extern "C" int swReturnLocalZeroCopy3(void *self);
+extern "C" int swTimeoutInitCopy01(void *self);
+extern "C" int swTimeoutInitCopy02(void *self);
 extern "C" int swThreadClearActiveCopy(void *self);
 extern "C" int swWord1CTake2Copy(void *self, void **out);
 extern "C" int swByte18StoreCopy(void *self, unsigned char value);
 extern "C" int swNetAddressEqualCopy(void *self, void *other);
 extern "C" unsigned char swByteGet18Copy2(void *self);
+extern "C" unsigned char swByteGet18Copy1(void *self);
 extern "C" int swByteGateCompareCopy(void *self, unsigned char *other);
 extern "C" int swWordGateCompareCopy(void *self, unsigned int *other);
+extern "C" void *swCursorAssignCopy1(void *self, void *other);
+extern "C" int swAkeSessionDetachListCopy(void *selfPtr);
+extern "C" int swAkeSessionHasAddressCopy(void *selfPtr,
+					  const SwNetAddress *addr);
+extern "C" size_t SwListBaseSizeAt8(void *object);
+extern "C" unsigned char swByteAt10Copy2(void *arg);
+int swSleepMs(int ms);
 extern "C" void *swWord1CTakeCopy(void *self);
 extern "C" uint32_t swWordAt04Copy3(void *arg);
 extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag);
 
-struct SwTimerAt8CView {
-	unsigned char gap[140];
-	SwTimer timer;
-};
-
 extern "C" int swTimerStopAt8CCopy(void *self)
 {
-	struct SwTimerAt8CView *view = (struct SwTimerAt8CView *)self;
+	SwAkeCmdTimerThread *timer = (SwAkeCmdTimerThread *)self;
 
-	return swTimerStopCopy(&view->timer);
+	return swTimerStopCopy(&timer->m_timer);
 }
 
 extern "C" int swTimerExpiredAt8CCopy(void *self)
 {
-	struct SwTimerAt8CView *view = (struct SwTimerAt8CView *)self;
+	SwAkeCmdTimerThread *timer = (SwAkeCmdTimerThread *)self;
 
-	if (view->timer.isRunning() != 0) {
-		view->timer.stop();
+	if (timer->m_timer.isRunning() != 0) {
+		timer->m_timer.stop();
 		return 1;
 	}
 	return 0;
 }
-
-extern "C" int SwMwUriIsSet(const void *uri);
 
 /* destructor thunks */
 struct SwTimerDtorThunk {
@@ -124,10 +141,25 @@ SwPtrListSessionArg2Thunk::SwPtrListSessionArg2Thunk(void *parent)
 	(void)parent;
 }
 
-extern "C" void swAkeSessionEntryDelete(SwAkeSessionEntry *entry)
+SwAkeSessionEntry::SwAkeSessionEntry(void *ownerPtr)
+	: peerAddr(), label(1), reserved(), session(NULL), owner(ownerPtr)
 {
-	entry->~SwAkeSessionEntry();
-	::operator delete(entry);
+}
+
+SwAkeSessionEntry::~SwAkeSessionEntry()
+{
+	if (session != NULL) {
+		if (!session->isStopped())
+			session->cancel(1024);
+		session->join();
+		delete session;
+		session = NULL;
+	}
+}
+
+int SwAkeSessionEntry::state()
+{
+	return session != NULL ? session->isMoveCapable() : 0;
 }
 
 
@@ -143,6 +175,8 @@ SwAkeObserverB::~SwAkeObserverB()
 {
 }
 
+SwAkeObserverC::SwAkeObserverC() {}
+
 SwAkeObserverC::~SwAkeObserverC()
 {
 }
@@ -155,11 +189,15 @@ SwMwEventObserver::~SwMwEventObserver()
  * member order the original constructor initializes */
 static void *g_swProtocolWorkerVtable[14];
 
+extern "C" void swWorkerAbortItemsCopy(void *self);
+extern "C" int swWorkerProcessItemsCopy(void *self);
+
 struct SwProtocolWorkerLayout {
 	void *vptr;		/* +0x00 */
 	SwListBase list;	/* +0x04 */
 	SwMutex mutex;		/* +0x10 */
 	SwProtocolWorkerLayout();
+	~SwProtocolWorkerLayout();
 };
 
 SwProtocolWorkerLayout::SwProtocolWorkerLayout()
@@ -167,19 +205,122 @@ SwProtocolWorkerLayout::SwProtocolWorkerLayout()
 {
 }
 
-/* worker item list and its reverse-scan helpers (0x8102EC5C/0x81046628/0x8104679C) */
-struct SwWorkerView {
-	unsigned char gap8[8];
-	SwListBase items;	/* +0x08 */
-};
+/* abort every item's unfinished work across the worker list (0x8102E958) */
+extern "C" void swWorkerAbortAllItemsCopy(void *self)
+{
+	struct SwProtocolWorkerLayout *view =
+		(struct SwProtocolWorkerLayout *)self;
+	SwListIterator it = view->list.begin();
+	SwListIterator scratch;
 
-/* session-manager worker gate: item list at +4, mutex at +0x10 */
-struct SwAkeSessionManagerView {
-	unsigned char gap4[4];
-	SwListBase items;	/* +0x04 */
-	unsigned char gapC[4];
-	SwMutex mutex;		/* +0x10 */
-};
+	while (it != view->list.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL)
+			swWorkerAbortItemsCopy(entry);
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+}
+
+/* process every item until one reports a non-zero state (0x8102E9E2) */
+extern "C" int swWorkerProcessAllItemsCopy(void *self)
+{
+	struct SwProtocolWorkerLayout *view =
+		(struct SwProtocolWorkerLayout *)self;
+	unsigned char state = 1;
+	SwListIterator it = view->list.begin();
+	SwListIterator scratch;
+
+	while (state != 0 && it != view->list.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL)
+			state = (unsigned char)swWorkerProcessItemsCopy(entry);
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return state;
+}
+
+/* drain the worker: abort and process until quiet, then delete the items
+ * and tear the container down (0x8102EAE0) */
+SwProtocolWorkerLayout::~SwProtocolWorkerLayout()
+{
+	vptr = g_swProtocolWorkerVtable;
+	unsigned char cont = 1;
+
+	do {
+		unsigned char locked = mutex.lock();
+
+		if (locked != 0) {
+			swWorkerAbortAllItemsCopy(this);
+			int done = 0;
+
+			if (swWorkerProcessAllItemsCopy(this) == 0)
+				done = 1;
+			cont = (unsigned char)done;
+			if (mutex.unlock() == 0)
+				cont = 0;
+			if (cont != 0)
+				swSleepMs(50);
+		} else {
+			cont = 0;
+		}
+	} while (cont != 0);
+	if (&list != NULL) { /* the original's sweep guard, always true */
+		SwListIterator it = list.begin();
+		SwListIterator scratch;
+
+		while (it != list.end()) {
+			void *entry = (void *)*it;
+
+			if (entry != NULL)
+				delete entry;
+			swListIteratorPrevCopy1(&scratch, &it, 0);
+		}
+		list.clear();
+	}
+}
+
+/* deleting destructor: destroy then free the worker container (0x8102EC36) */
+extern "C" void swProtocolWorkerDeleteCopy(void *self)
+{
+	((SwProtocolWorkerLayout *)self)->~SwProtocolWorkerLayout();
+	::operator delete(self);
+}
+
+/* abort every entry's unfinished work (0x8102C15C) */
+extern "C" void swAkeSessionListAbortEntriesCopy(void *self)
+{
+	SwAkeSessionList *list = (SwAkeSessionList *)self;
+	SwListIterator it = list->m_entries.begin();
+	SwListIterator scratch;
+
+	while (it != list->m_entries.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL)
+			swWorkerAbortItemsCopy(entry);
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+}
+
+/* process every entry until one reports a non-zero state (0x8102C1E6) */
+extern "C" int swAkeSessionListProcessEntriesCopy(void *self)
+{
+	SwAkeSessionList *list = (SwAkeSessionList *)self;
+	unsigned char state = 1;
+	SwListIterator it = list->m_entries.begin();
+	SwListIterator scratch;
+
+	while (state != 0 && it != list->m_entries.end()) {
+		void *entry = (void *)*it;
+
+		if (entry != NULL)
+			state = (unsigned char)swWorkerProcessItemsCopy(entry);
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return state;
+}
 
 extern "C" void *swWorkerFindItemByWordCopy(uint32_t key, SwListBase *list)
 {
@@ -199,12 +340,12 @@ extern "C" void *swWorkerFindItemByWordCopy(uint32_t key, SwListBase *list)
 
 extern "C" int swWorkerReleaseItemByIdCopy(void *self, void *id)
 {
-	struct SwWorkerView *view = (struct SwWorkerView *)self;
+	SwObjectList *objectList = (SwObjectList *)self;
 	int result = 100;
-	SwListIterator it = view->items.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (it != view->items.end()) {
+	while (it != objectList->m_list.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL) {
@@ -222,33 +363,81 @@ extern "C" int swWorkerReleaseItemByIdCopy(void *self, void *id)
 
 extern "C" int swWorkerProcessItemsCopy(void *self)
 {
-	struct SwWorkerView *view = (struct SwWorkerView *)self;
+	SwObjectList *objectList = (SwObjectList *)self;
 	int state = 1;
-	SwListIterator it = view->items.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (state != 0 && it != view->items.end()) {
+	while (state != 0 && it != objectList->m_list.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL) {
 			void *item = NULL;
 
 			if (swWord1CTake2Copy(entry, &item) == 0 && item != NULL)
-				state = ((int (*)(void *))(*(void ***)item)[4])(item);
+				state = ((SwSinkAuthThread *)item)
+						->isStopped();
 		}
 		swListIteratorPrevCopy1(&scratch, &it, 0);
 	}
 	return state;
 }
 
+/* manager-gated sum: detach every item's sessions and add the per-item
+ * results, stopping at the first -1 (0x8102CB72) — currently covered by the
+ * pre-existing clearAll pairing, see agent/DEFERRED.md */
+/* manager-gated id collection: push every item's +4 word onto the output
+ * list (0x8102C848) */
+extern "C" int swAkeManagerCollectIdsCopy(void *self, SwListBase *outList)
+{
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)self;
+	SwScopedLock lock;
+	int result;
+
+	if (lock.lock(worker->mutex)) {
+		result = 0;
+		SwListIterator it = worker->list.begin();
+		SwListIterator scratch;
+
+		while (it != worker->list.end()) {
+			void *entry = (void *)*it;
+
+			if (entry != NULL) {
+				uint32_t *word = new (std::nothrow) uint32_t(
+					swWordAt04Copy3(entry));
+
+				if (word != NULL) {
+					outList->pushBack(
+						reinterpret_cast<uintptr_t>(
+							word));
+					swListIteratorPrevCopy1(&scratch, &it,
+								0);
+				} else {
+					result = 2;
+					SwListIterator endPos =
+						worker->list.end();
+
+					swCursorAssignCopy1(&it, &endPos);
+				}
+			} else {
+				swListIteratorPrevCopy1(&scratch, &it, 0);
+			}
+		}
+	} else {
+		result = 1;
+	}
+	return result;
+}
+
 /* abort every unfinished item in the worker list (0x810466E2) */
 extern "C" void swWorkerAbortItemsCopy(void *self)
 {
-	struct SwWorkerView *view = (struct SwWorkerView *)self;
-	SwListIterator it = view->items.begin();
+	SwObjectList *objectList = (SwObjectList *)self;
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (it != view->items.end()) {
+	while (it != objectList->m_list.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL) {
@@ -256,9 +445,8 @@ extern "C" void swWorkerAbortItemsCopy(void *self)
 
 			if (swWord1CTake2Copy(entry, &item) == 0 &&
 			    item != NULL &&
-			    ((int (*)(void *))(*(void ***)item)[4])(item) == 0)
-				((void (*)(void *, int))(*(void ***)item)[9])(
-					item, 1025);
+			    !((SwSinkAuthThread *)item)->isStopped())
+				((SwSinkAuthThread *)item)->cancel(1025);
 		}
 		swListIteratorPrevCopy1(&scratch, &it, 0);
 	}
@@ -268,52 +456,34 @@ SwAkeObserverBase::~SwAkeObserverBase()
 {
 }
 
-/* the AKE session pointer the entry keeps at +0x1C */
-struct SwAkeSessionSlotView {
-	unsigned char gap1c[0x1C];
-	void *session;
-};
-
 extern "C" int swAkeSessionEntryDetachCopy(void *self)
 {
-	struct SwAkeSessionSlotView *view = (struct SwAkeSessionSlotView *)self;
-	void *session = view->session;
+	SwAkeSessionEntry *entry = (SwAkeSessionEntry *)self;
 
-	if (session == NULL)
+	if (entry->session == NULL)
 		return 100;
-	if (((int (*)(void *))(*(void ***)session)[4])(session) != 0) {
-		((void (*)(void *))(*(void ***)session)[6])(session);
-		if (view->session != NULL)
-			((void (*)(void *))(*(void ***)view->session)[1])(
-				view->session);
-		view->session = NULL;
+	if (entry->session->isStopped()) {
+		entry->session->join();
+		delete entry->session;
+		entry->session = NULL;
 	}
 	return 0;
 }
 
 extern "C" int swAkeSessionEntryAttachCopy(void *self, void *session)
 {
-	struct SwAkeSessionSlotView *view = (struct SwAkeSessionSlotView *)self;
+	SwAkeSessionEntry *entry = (SwAkeSessionEntry *)self;
 
 	swAkeSessionEntryDetachCopy(self);
-	if (view->session != NULL)
+	if (entry->session != NULL)
 		return 101;
-	view->session = session;
+	entry->session = (SwSinkAuthThread *)session;
 	return 0;
-}
-
-extern "C" int swAkeSessionEntryStateCopy(void *self)
-{
-	struct SwAkeSessionSlotView *view = (struct SwAkeSessionSlotView *)self;
-
-	if (view->session == NULL)
-		return 0;
-	return ((int (*)(void *))(*(void ***)view->session)[11])(view->session);
 }
 
 int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 {
-	if (SwMwUriIsSet(&addr) == 0)
+	if (SwMwUriIsSet((const struct SwMwUri *)&addr) == 0)
 		return 5;
 	peerAddr = addr;
 	return 0;
@@ -321,7 +491,7 @@ int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 
 int SwAkeSessionEntry::getPeerAddr(SwNetAddress *out) const
 {
-	if (SwMwUriIsSet(&peerAddr) == 0)
+	if (SwMwUriIsSet((const struct SwMwUri *)&peerAddr) == 0)
 		return 4;
 	*out = peerAddr;
 	return 0;
@@ -525,10 +695,10 @@ int SwTimeoutThread::run()
 		    swTimeoutOutsideWindowCopy08(this) != 0 ||
 		    swTimeoutOutsideWindowCopy10(this) != 0 ||
 		    swTimeoutOutsideWindowCopy11(this) != 0)
-			((void (*)(SwTimeoutThread *))(*(void ***)this)[9])(this);
+			((SwTimeoutStateOps *)this)->handleTimeoutStateA();
 		if (swTimeoutOutsideWindowCopy09(this) != 0 ||
 		    swTimeoutOutsideWindowCopy12(this) != 0)
-			((void (*)(SwTimeoutThread *))(*(void ***)this)[10])(this);
+			((SwTimeoutStateOps *)this)->handleTimeoutStateB();
 		if (m_result == 0)
 			swSleepMs(g_swTimeoutPollMs);
 	}
@@ -538,7 +708,7 @@ int SwTimeoutThread::run()
 int SwTimeoutThread::resetTimeoutState()
 {
 	m_active = 0;
-	((void (*)(SwTimeoutThread *))(*(void ***)this)[8])(this);
+	clearTimeoutFlags();
 	m_value = 1;
 	return 1;
 }
@@ -555,7 +725,7 @@ int SwTimeoutThread::handleTimeoutStateAlt(uint32_t *message)
 			swTimeoutInitCopy12(this);
 			return (int)(m_value = 0x800000);
 		}
-		return ((int (*)(SwTimeoutThread *))(*(void ***)this)[11])(this);
+		return ((SwTimeoutStateOps *)this)->resetTimeoutState();
 	}
 	return result;
 }
@@ -572,7 +742,7 @@ int SwTimeoutThread::handleTimeoutState(uint32_t *message)
 			swTimeoutInitCopy09(this);
 			return (int)(m_value = 0x800000);
 		}
-		return ((int (*)(SwTimeoutThread *))(*(void ***)this)[11])(this);
+		return ((SwTimeoutStateOps *)this)->resetTimeoutState();
 	}
 	return result;
 }
@@ -745,38 +915,86 @@ int SwAkeTcpChannel::fillBuffer(int timeoutMs)
 	return 0;
 }
 
-int SwAkeTcpChannel::recvPacket(SwAkePacket **outPkt, int timeoutMs)
+int SwAkeTcpChannel::recvRaw(void *outBuf, unsigned int *outLen,
+			     int timeoutMs)
 {
-	if (!outPkt)
+	*outLen = 0;
+	if (outBuf == NULL)
 		return 5;
-	*outPkt = NULL;
 	if (!m_sock)
 		return 4;
 
-	while (!hasHeader()) {
-		int err = fillBuffer(timeoutMs);
-		if (err != 0)
-			return err;
+	int err = 0;
+	bool hasHdr = hasHeader();
+
+	if (!hasHdr && m_ttlEnabled != 0) {
+		err = waitReadable(timeoutMs);
+		if (err == 0) {
+			int n = m_sock->recv(m_rxBuf + m_bufUsed,
+					     1035 - m_bufUsed);
+			if (n >= 0) {
+				if (n != 0) {
+					m_bufUsed += (uint32_t)n;
+					hasHdr = hasHeader();
+				} else {
+					err = m_bufUsed == 1035 ? 1028 : 102;
+					abort();
+				}
+			} else {
+				err = 208;
+			}
+		}
 	}
 
-	uint16_t payloadLenBe = 0;
-	memcpy(&payloadLenBe, m_rxBuf + 1, 2);
-	uint16_t payloadLen = swSwap16(payloadLenBe);
-	uint32_t frameLen = (uint32_t)payloadLen + 3u;
-	if (frameLen > sizeof(m_rxBuf))
-		return 1006;
+	if (err == 0 && hasHdr) {
+		uint8_t frameType = m_rxBuf[0];
+		uint16_t payloadLenBe = 0;
+		memcpy(&payloadLenBe, m_rxBuf + 1, 2);
+		uint16_t payloadLen = swSwap16(payloadLenBe);
+		bool full = hasFullFrame(payloadLen);
 
-	while (!hasFullFrame(payloadLen)) {
-		int err = fillBuffer(timeoutMs);
-		if (err != 0)
-			return err;
+		if (!full && m_ttlEnabled != 0) {
+			err = waitReadable(timeoutMs);
+			if (err == 0) {
+				int n = m_sock->recv(m_rxBuf + m_bufUsed,
+						     1035 - m_bufUsed);
+				if (n >= 0) {
+					if (n != 0) {
+						m_bufUsed += (uint32_t)n;
+						full = hasFullFrame(payloadLen);
+					} else {
+						err = m_bufUsed == 1035 ? 1028
+									: 102;
+						abort();
+					}
+				} else {
+					err = 208;
+				}
+			}
+		}
+
+		if (err == 0 && full) {
+			uint32_t frameLen = (uint32_t)payloadLen + 3u;
+			uint8_t frameKind = (uint8_t)(m_rxBuf[3] & 0x0Fu);
+
+			if (frameType != 1 || payloadLen == 0 ||
+			    (m_rxBuf[3] >> 4) != 0) {
+				err = 1010;
+			} else if (frameKind != 0 && frameKind != 1 &&
+				   frameKind != 8 && frameKind != 9 &&
+				   frameKind != 10 && frameKind != 12) {
+				err = 1010;
+			} else {
+				*outLen = frameLen;
+				memcpy(outBuf, m_rxBuf, frameLen);
+			}
+			m_bufUsed -= frameLen;
+			memmove(m_rxBuf, m_rxBuf + frameLen, m_bufUsed);
+		}
 	}
 
-	int err = SwAkePacket::parseFrame(outPkt, m_rxBuf, frameLen);
-	uint32_t remain = m_bufUsed - frameLen;
-	if (remain > 0)
-		memmove(m_rxBuf, m_rxBuf + frameLen, remain);
-	m_bufUsed = remain;
+	if (err == 0 && m_ttlEnabled == 0)
+		err = 1012;
 	return err;
 }
 
@@ -828,6 +1046,13 @@ int SwAkeTcpChannel::cancel()
 	return 1;
 }
 
+int SwAkeTcpChannel::abort()
+{
+	m_cancelFlag = 1;
+	m_ttlEnabled = 0;
+	return 0;
+}
+
 int SwAkeTcpChannel::close()
 {
 	if (m_sock == NULL)
@@ -855,33 +1080,23 @@ int SwAkeSessionList::add(SwAkeSessionEntry *entry)
 	return m_entries.pushBackPtr(entry);
 }
 
-/* session entry creation on the +8-list session container (0x81045222/0x810450C8) */
-struct SwAkeSessionListAt8View {
-	unsigned char gap[8];
-	SwPtrList<SwAkeSessionEntry> entries;	/* +0x08 */
-	uint8_t active;				/* +0x10 */
-	unsigned char reserved[7];
-	uint8_t haveSession;			/* +0x18 */
-};
-
 extern "C" int swAkeSessionEntryCreateCopy(void *selfPtr,
 					   const SwNetAddress *addr,
 					   uint8_t label, void *session)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	SwAkeSessionEntry *entry;
 
-	if (view->active == 0)
+	if (objectList->m_flagA == 0)
 		return 4;
-	entry = new (std::nothrow) SwAkeSessionEntry();
+	entry = new (std::nothrow) SwAkeSessionEntry(selfPtr);
 	if (entry == NULL)
 		return 2;
 	entry->setPeerAddr(*addr);
 	swByte18StoreCopy(entry, label);
 	if (session != NULL)
 		swAkeSessionEntryAttachCopy(entry, session);
-	view->entries.pushBack(reinterpret_cast<uintptr_t>(entry));
+	objectList->m_list.pushBack(reinterpret_cast<uintptr_t>(entry));
 	return 0;
 }
 
@@ -889,12 +1104,11 @@ extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
 					const SwNetAddress *addr,
 					uint8_t label, void *session)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 0;
 
-	for (SwListIterator it = view->entries.begin();
-	     it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -908,7 +1122,7 @@ extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
 	}
 	if (result == 0) {
 		SwAkeSessionEntry *entry =
-			new (std::nothrow) SwAkeSessionEntry();
+			new (std::nothrow) SwAkeSessionEntry(selfPtr);
 
 		if (entry == NULL) {
 			result = 2;
@@ -917,7 +1131,7 @@ extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
 			swByte18StoreCopy(entry, label);
 			if (session != NULL)
 				swAkeSessionEntryAttachCopy(entry, session);
-			view->entries.pushBack(
+			objectList->m_list.pushBack(
 				reinterpret_cast<uintptr_t>(entry));
 		}
 	}
@@ -929,31 +1143,29 @@ extern "C" int swAkeSessionEntryCreateCopy2(void *selfPtr,
 					    const SwNetAddress *addr,
 					    uint8_t label, void *session)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	SwAkeSessionEntry *entry;
 
-	if (view->active == 0)
+	if (objectList->m_flagA == 0)
 		return 4;
-	entry = new (std::nothrow) SwAkeSessionEntry();
+	entry = new (std::nothrow) SwAkeSessionEntry(selfPtr);
 	if (entry == NULL)
 		return 2;
 	entry->setPeerAddr(*addr);
 	swByte18StoreCopy(entry, label);
 	if (session != NULL)
 		swAkeSessionEntryAttachCopy(entry, session);
-	view->entries.pushBack(reinterpret_cast<uintptr_t>(entry));
+	objectList->m_list.pushBack(reinterpret_cast<uintptr_t>(entry));
 	return 0;
 }
 
 /* detach every session entry in the +8 list (0x81046342) */
 extern "C" int swAkeSessionDetachListCopy(void *selfPtr)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 
-	for (SwListIterator it = view->entries.begin();
-	     it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -969,13 +1181,12 @@ extern "C" int swAkeSessionFindByAddrCopy(void *selfPtr,
 					  unsigned char *outLabel,
 					  void **outSession)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (result == 100 && it != view->entries.end()) {
+	while (result == 100 && it != objectList->m_list.end()) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1000,13 +1211,12 @@ extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
 					      unsigned char *outLabel,
 					      void **outSession)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (result == 100 && it != view->entries.end()) {
+	while (result == 100 && it != objectList->m_list.end()) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1029,12 +1239,11 @@ extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
 /* collect the peer address of every session entry (0x81045D44) */
 extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
-	SwListIterator it = view->entries.begin();
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (it != view->entries.end()) {
+	while (it != objectList->m_list.end()) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1056,21 +1265,18 @@ extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
 }
 
 /* sum the per-entry result, stopping when an entry reports -1 (0x8104653A) */
-extern "C" int swAkeSessionSumResultsCopy(void *selfPtr)
+int SwObjectList::sum()
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
 	int total = 0;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = m_list.begin();
 	SwListIterator scratch;
 
-	while (total != -1 && it != view->entries.end()) {
+	while (total != -1 && it != m_list.end()) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
 		if (entry != NULL) {
-			int count = ((int (*)(void *))(*(void ***)entry)[2])(
-				entry);
+			int count = entry->state();
 
 			if (count == -1) {
 				SwNetAddress peer;
@@ -1091,14 +1297,13 @@ extern "C" int swAkeSessionSumResultsCopy(void *selfPtr)
 extern "C" int swAkeSessionReleaseByAddrCopy(void *selfPtr,
 					     const SwNetAddress *addr)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (result == 100 && it != view->entries.end()) {
-		SwListIterator pos = view->entries.end();
+	while (result == 100 && it != objectList->m_list.end()) {
+		SwListIterator pos = objectList->m_list.end();
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1111,26 +1316,26 @@ extern "C" int swAkeSessionReleaseByAddrCopy(void *selfPtr,
 				pos = it;
 				void *session = NULL;
 
-				if (swWord1CTake2Copy(entry, &session) != 100 &&
-				    ((int (*)(void *))(*(void ***)session)[4])(
-						session) == 0) {
-					((void (*)(void *, int))(
-						*(void ***)session)[9])(
-						session, 1024);
-					result = 10;
+				if (swWord1CTake2Copy(entry, &session) != 100) {
+					SwSinkAuthThread *thread =
+						(SwSinkAuthThread *)session;
+
+					if (!thread->isStopped()) {
+						thread->cancel(1024);
+						result = 10;
+					}
 				}
 			}
 		} else {
 			pos = it;
 		}
 		swListIteratorPrevCopy1(&scratch, &it, 0);
-		if (pos != view->entries.end() && result == 0) {
+		if (pos != objectList->m_list.end() && result == 0) {
 			if (entry != NULL) {
-				((void (*)(void *))(*(void ***)entry)[1])(
-					entry);
+				delete entry;
 				*pos = 0;
 			}
-			view->entries.erase(pos);
+			objectList->m_list.erase(pos);
 		}
 	}
 	return result;
@@ -1142,14 +1347,13 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 						    const SwNetAddress *addr,
 						    uint32_t gate)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (result == 100 && it != view->entries.end()) {
-		SwListIterator pos = view->entries.end();
+	while (result == 100 && it != objectList->m_list.end()) {
+		SwListIterator pos = objectList->m_list.end();
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1165,12 +1369,10 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 				if (swWord1CTake2Copy(entry, &session) != 100) {
 					if (swWordGateCompareCopy(selfPtr,
 								  &gate) != 0) {
-						if (((int (*)(void *))(
-								*(void ***)session)[4])(
-								session) == 0) {
-							((void (*)(void *, int))(
-								*(void ***)session)[9])(
-								session, 1024);
+						if (!((SwSinkAuthThread *)session)
+							    ->isStopped()) {
+							((SwSinkAuthThread *)session)
+								->cancel(1024);
 							result = 10;
 						}
 					} else {
@@ -1183,13 +1385,12 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 			result = 0;
 		}
 		swListIteratorPrevCopy1(&scratch, &it, 0);
-		if (pos != view->entries.end() && result == 0) {
+		if (pos != objectList->m_list.end() && result == 0) {
 			if (entry != NULL) {
-				((void (*)(void *))(*(void ***)entry)[1])(
-					entry);
+				delete entry;
 				*pos = 0;
 			}
-			view->entries.erase(pos);
+			objectList->m_list.erase(pos);
 		}
 	}
 	return result;
@@ -1200,20 +1401,19 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 					       const SwNetAddress *addr)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = objectList->m_list.begin();
 	unsigned char cont = 1;
 	SwListIterator scratch;
 
 	{
-		SwListIterator beginAgain = view->entries.begin();
+		SwListIterator beginAgain = objectList->m_list.begin();
 
 		it = beginAgain;
 	}
-	while (cont != 0 && it != view->entries.end()) {
-		SwListIterator pos = view->entries.end();
+	while (cont != 0 && it != objectList->m_list.end()) {
+		SwListIterator pos = objectList->m_list.end();
 		unsigned char erase = 0;
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
@@ -1229,11 +1429,9 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 				void *session = NULL;
 
 				if (swWord1CTake2Copy(entry, &session) != 100 &&
-				    ((int (*)(void *))(*(void ***)session)[4])(
-						session) == 0) {
-					((void (*)(void *, int))(
-						*(void ***)session)[9])(
-						session, 1024);
+				    !((SwSinkAuthThread *)session)->isStopped()) {
+					((SwSinkAuthThread *)session)
+						->cancel(1024);
 					result = 10;
 					erase = 0;
 					cont = 0;
@@ -1244,13 +1442,12 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 			erase = 1;
 		}
 		swListIteratorPrevCopy1(&scratch, &it, 0);
-		if (pos != view->entries.end() && erase != 0) {
+		if (pos != objectList->m_list.end() && erase != 0) {
 			if (entry != NULL) {
-				((void (*)(void *))(*(void ***)entry)[1])(
-					entry);
+				delete entry;
 				*pos = 0;
 			}
-			view->entries.erase(pos);
+			objectList->m_list.erase(pos);
 		}
 	}
 	return result;
@@ -1259,16 +1456,15 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 /* byte-gated variant of the word-gated release scan (0x8104593E) */
 extern "C" int swAkeSessionReleaseByAddrByteGateCopy(void *selfPtr,
 						    const SwNetAddress *addr,
-						    uint8_t gate)
+						    uint8_t *gate)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = view->entries.begin();
+	SwListIterator it = objectList->m_list.begin();
 	SwListIterator scratch;
 
-	while (result == 100 && it != view->entries.end()) {
-		SwListIterator pos = view->entries.end();
+	while (result == 100 && it != objectList->m_list.end()) {
+		SwListIterator pos = objectList->m_list.end();
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1283,13 +1479,11 @@ extern "C" int swAkeSessionReleaseByAddrByteGateCopy(void *selfPtr,
 
 				if (swWord1CTake2Copy(entry, &session) != 100) {
 					if (swByteGateCompareCopy(selfPtr,
-								  &gate) != 0) {
-						if (((int (*)(void *))(
-								*(void ***)session)[4])(
-								session) == 0) {
-							((void (*)(void *, int))(
-								*(void ***)session)[9])(
-								session, 1024);
+								  gate) != 0) {
+						if (!((SwSinkAuthThread *)session)
+							    ->isStopped()) {
+							((SwSinkAuthThread *)session)
+								->cancel(1024);
 							result = 10;
 						}
 					} else {
@@ -1302,15 +1496,265 @@ extern "C" int swAkeSessionReleaseByAddrByteGateCopy(void *selfPtr,
 			result = 0;
 		}
 		swListIteratorPrevCopy1(&scratch, &it, 0);
-		if (pos != view->entries.end() && result == 0) {
+		if (pos != objectList->m_list.end() && result == 0) {
 			if (entry != NULL) {
-				((void (*)(void *))(*(void ***)entry)[1])(
-					entry);
+				delete entry;
 				*pos = 0;
 			}
-			view->entries.erase(pos);
+			objectList->m_list.erase(pos);
 		}
 	}
+	return result;
+}
+
+/* manager-gated sum: detach every item's sessions and add the per-item
+ * results, stopping at the first -1 (0x8102F7BC, duplicate of the copy
+ * behind the clearAll pairing at 0x8102CB72) */
+extern "C" int swAkeManagerSumDetachCopy(void *self)
+{
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)self;
+	SwScopedLock lock;
+	int result;
+
+	if (lock.lock(worker->mutex)) {
+		int total = 0;
+		SwListIterator it = worker->list.begin();
+		SwListIterator scratch;
+
+		while (total != -1 && it != worker->list.end()) {
+			void *entry = (void *)*it;
+
+			if (entry != NULL) {
+				swAkeSessionDetachListCopy(entry);
+				int count =
+					((SwObjectList *)entry)->sum();
+
+				if (count == -1)
+					total = -1;
+				else
+					total += count;
+			}
+			swListIteratorPrevCopy1(&scratch, &it, 0);
+		}
+		result = total;
+	} else {
+		result = -1;
+	}
+	return result;
+}
+
+/* manager-gated id collection: push every item's +4 word onto the output
+ * list (0x8102F080, second copy of 0x8102C848) */
+extern "C" int swAkeManagerCollectIdsForwardCopy(void *self, SwListBase *outList)
+{
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)self;
+	SwScopedLock lock;
+	int result;
+
+	if (lock.lock(worker->mutex)) {
+		result = 0;
+		SwListIterator it = worker->list.begin();
+		SwListIterator scratch;
+
+		while (it != worker->list.end()) {
+			void *entry = (void *)*it;
+
+			if (entry != NULL) {
+				uint32_t *word = new (std::nothrow) uint32_t(
+					swWordAt04Copy3(entry));
+
+				if (word != NULL) {
+					outList->pushBack(
+						reinterpret_cast<uintptr_t>(
+							word));
+					swListIteratorPrevCopy1(&scratch, &it,
+								0);
+				} else {
+					result = 2;
+					SwListIterator endPos =
+						worker->list.end();
+
+					swCursorAssignCopy1(&it, &endPos);
+				}
+			} else {
+				swListIteratorPrevCopy1(&scratch, &it, 0);
+			}
+		}
+	} else {
+		result = 1;
+	}
+	return result;
+}
+
+/* word-gated release retry loop over the manager items (0x8102F1B2): scan,
+ * release matching sessions, erase the emptied items and retry while a
+ * release reports 10 */
+extern "C" int swAkeTableReleaseWordGateLoopCopy(void *selfPtr,
+						 const SwNetAddress *addr,
+						 uint32_t gate)
+{
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)selfPtr;
+	int result = 100;
+	unsigned char again;
+
+	do {
+		if (worker->mutex.lock() == 0) {
+			result = 1;
+			again = 0;
+			continue;
+		}
+		again = 0;
+		SwListIterator it = worker->list.begin();
+		SwListIterator scratch;
+
+		while (result == 0 || result == 100) {
+			SwListIterator pos = worker->list.end();
+			void *entry = (void *)*it;
+
+			if (entry == NULL) {
+				pos = it;
+			} else if (swAkeSessionHasAddressCopy(entry,
+							     addr) != 0 &&
+				   swWordGateCompareCopy(entry, &gate) != 0) {
+				result = swAkeSessionReleaseByAddrWordGateCopy(
+					entry, addr, gate);
+				if (result == 10) {
+					again = 1;
+				} else if (SwListBaseSizeAt8(entry) == 0) {
+					pos = it;
+				}
+			}
+			swListIteratorPrevCopy1(&scratch, &it, 0);
+			if (pos != worker->list.end()) {
+				if (entry != NULL) {
+					delete (SwObjectList *)entry;
+					*pos = 0;
+				}
+				worker->list.erase(pos);
+			}
+		}
+		if (worker->mutex.unlock() == 0) {
+			result = 1;
+			again = 0;
+		}
+		if (again != 0)
+			swSleepMs(50);
+	} while (again != 0);
+	return result;
+}
+
+/* cont-variant release retry loop over the manager items (0x8102F3B6) */
+extern "C" int swAkeTableReleaseContLoopCopy(void *selfPtr,
+					     const SwNetAddress *addr)
+{
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)selfPtr;
+	int result = 100;
+	unsigned char again;
+
+	do {
+		if (worker->mutex.lock() == 0) {
+			result = 1;
+			again = 0;
+			continue;
+		}
+		again = 0;
+		SwListIterator it = worker->list.begin();
+		SwListIterator scratch;
+
+		while (result == 0 || result == 100) {
+			SwListIterator pos = worker->list.end();
+			void *entry = (void *)*it;
+
+			if (entry == NULL) {
+				pos = it;
+			} else if (swAkeSessionHasAddressCopy(entry,
+							     addr) != 0 &&
+				   swByteAt10Copy2(entry) != 0) {
+				result = swAkeSessionReleaseByAddrContCopy(
+					entry, addr);
+				if (result == 10) {
+					again = 1;
+				} else if (SwListBaseSizeAt8(entry) == 0) {
+					pos = it;
+				}
+			}
+			swListIteratorPrevCopy1(&scratch, &it, 0);
+			if (pos != worker->list.end()) {
+				if (entry != NULL) {
+					delete (SwObjectList *)entry;
+					*pos = 0;
+				}
+				worker->list.erase(pos);
+			}
+		}
+		if (worker->mutex.unlock() == 0) {
+			result = 1;
+			again = 0;
+		}
+		if (again != 0)
+			swSleepMs(50);
+	} while (again != 0);
+	return result;
+}
+
+/* byte-gated release retry loop over the manager items (0x8102F5B4) */
+extern "C" int swAkeTableReleaseByteGateLoopCopy(void *selfPtr,
+						 const SwNetAddress *addr,
+						 uint8_t gate)
+{
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)selfPtr;
+	uint8_t gateCopy = gate;
+	int result = 100;
+	unsigned char again;
+
+	do {
+		if (worker->mutex.lock() == 0) {
+			result = 1;
+			again = 0;
+			continue;
+		}
+		again = 0;
+		SwListIterator it = worker->list.begin();
+		SwListIterator scratch;
+
+		while (result == 0 || result == 100) {
+			SwListIterator pos = worker->list.end();
+			void *entry = (void *)*it;
+
+			if (entry == NULL) {
+				pos = it;
+			} else if (swAkeSessionHasAddressCopy(entry,
+							     addr) != 0 &&
+				   swByteAt10Copy2(entry) != 0) {
+				result = swAkeSessionReleaseByAddrByteGateCopy(
+					entry, addr, &gateCopy);
+				if (result == 10) {
+					again = 1;
+				} else if (SwListBaseSizeAt8(entry) == 0) {
+					pos = it;
+				}
+			}
+			swListIteratorPrevCopy1(&scratch, &it, 0);
+			if (pos != worker->list.end()) {
+				if (entry != NULL) {
+					delete (SwObjectList *)entry;
+					*pos = 0;
+				}
+				worker->list.erase(pos);
+			}
+		}
+		if (worker->mutex.unlock() == 0) {
+			result = 1;
+			again = 0;
+		}
+		if (again != 0)
+			swSleepMs(50);
+	} while (again != 0);
 	return result;
 }
 
@@ -1319,12 +1763,11 @@ extern "C" int swAkeSessionSetLabelByAddrCopy(void *selfPtr,
 					      const SwNetAddress *addr,
 					      uint8_t label)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 
-	for (SwListIterator it = view->entries.begin();
-	     result == 100 && it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1372,12 +1815,11 @@ extern "C" int swAkeSessionSetLabelByAddrGateCopy(void *selfPtr,
 						  const SwNetAddress *addr,
 						  uint8_t gate, uint8_t label)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 
-	for (SwListIterator it = view->entries.begin();
-	     result == 100 && it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1417,16 +1859,16 @@ extern "C" void *swWorkerFindItemByWordReverseCopy(uint32_t key,
 /* release the keyed id across the manager's item list (0x8102CC80) */
 extern "C" int swWorkerReleaseItemByIdGateCopy(void *selfPtr, void *id)
 {
-	struct SwAkeSessionManagerView *view =
-		(struct SwAkeSessionManagerView *)selfPtr;
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)selfPtr;
 	SwScopedLock lock;
 	int result;
 
-	if (lock.lock(view->mutex)) {
+	if (lock.lock(worker->mutex)) {
 		result = 100;
-		SwListIterator it = view->items.begin();
+		SwListIterator it = worker->list.begin();
 
-		while (it != view->items.end()) {
+		while (it != worker->list.end()) {
 			void *entry = (void *)*it;
 
 			if (entry != NULL) {
@@ -1454,16 +1896,16 @@ extern "C" int swWorkerSessionDetachFindCopy(void *selfPtr, uint32_t key,
 					    unsigned char *outLabel,
 					    void **outSession)
 {
-	struct SwAkeSessionManagerView *view =
-		(struct SwAkeSessionManagerView *)selfPtr;
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)selfPtr;
 	SwScopedLock lock;
 	int result;
 
-	if (lock.lock(view->mutex)) {
+	if (lock.lock(worker->mutex)) {
 		result = 100;
-		struct SwAkeSessionListAt8View *item =
-			(struct SwAkeSessionListAt8View *)
-			swWorkerFindItemByWordCopy(key, &view->items);
+		SwObjectList *item =
+			(SwObjectList *)swWorkerFindItemByWordCopy(
+				key, &worker->list);
 
 		if (item != NULL) {
 			swAkeSessionDetachListCopy(item);
@@ -1481,16 +1923,16 @@ extern "C" int swWorkerSessionSetLabelCopy(void *selfPtr, uint32_t key,
 					  const SwNetAddress *addr,
 					  uint8_t gate, uint8_t label)
 {
-	struct SwAkeSessionManagerView *view =
-		(struct SwAkeSessionManagerView *)selfPtr;
+	SwProtocolWorkerLayout *worker =
+		(SwProtocolWorkerLayout *)selfPtr;
 	SwScopedLock lock;
 	int result;
 
-	if (lock.lock(view->mutex)) {
+	if (lock.lock(worker->mutex)) {
 		result = 100;
-		struct SwAkeSessionListAt8View *item =
-			(struct SwAkeSessionListAt8View *)
-			swWorkerFindItemByWordCopy(key, &view->items);
+		SwObjectList *item =
+			(SwObjectList *)swWorkerFindItemByWordCopy(
+				key, &worker->list);
 
 		if (item != NULL)
 			result = swAkeSessionSetLabelByAddrGateCopy(item,
@@ -1506,13 +1948,12 @@ extern "C" int swAkeSessionAttachByAddrCopy(void *selfPtr,
 					    const SwNetAddress *addr,
 					    void *session)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 	int attachResult = 0;
 
-	for (SwListIterator it = view->entries.begin();
-	     result == 100 && it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1536,13 +1977,12 @@ extern "C" int swAkeSessionAttachByAddrGateCopy(void *selfPtr,
 						const SwNetAddress *addr,
 						uint8_t gate, void *session)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 	int attachResult = 0;
 
-	for (SwListIterator it = view->entries.begin();
-	     result == 100 && it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1568,12 +2008,11 @@ extern "C" int swAkeSessionDeactivateByAddrCopy(void *selfPtr,
 						const SwNetAddress *addr,
 						uint8_t gate)
 {
-	struct SwAkeSessionListAt8View *view =
-		(struct SwAkeSessionListAt8View *)selfPtr;
+	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 
-	for (SwListIterator it = view->entries.begin();
-	     result == 100 && it != view->entries.end(); ++it) {
+	for (SwListIterator it = objectList->m_list.begin();
+	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
 			SwPtrList<SwAkeSessionEntry>::deref(it);
 
@@ -1583,7 +2022,7 @@ extern "C" int swAkeSessionDeactivateByAddrCopy(void *selfPtr,
 			if (entry->getPeerAddr(&peer) == 0 &&
 			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
 			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
-				view->haveSession = 0;
+				objectList->m_flagC = 0;
 				result = 0;
 			}
 		}
@@ -1597,13 +2036,156 @@ int SwAkeSessionList::removeById(uint32_t sessionId)
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
-		if (e && e->sessionId == sessionId) {
+		if (e && e->session != NULL && e->session->sessionId() == sessionId) {
 			delete e;
 			m_entries.erase(it);
 			return 0;
 		}
 	}
 	return 100;
+}
+
+/* collect the ids of every address-matching authenticated unit (0x8102FA08) */
+int SwAkeSessionList::findIdsByAddr(const SwNetAddress &addr,
+				    SwPtrList<uint32_t> &outIds)
+{
+	SwScopedLock lock;
+
+	if (lock.lock(m_mutex) == 0)
+		return 1;
+	int result = 100;
+	SwListIterator it = m_entries.begin();
+	SwListIterator scratch;
+
+	while (it != m_entries.end()) {
+		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
+		    swByteAt10Copy2(unit) != 0) {
+			uint32_t *copy = new (std::nothrow)
+				uint32_t(swWordAt04Copy3(unit));
+
+			outIds.pushBackPtr(copy);
+			result = 0;
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+/* collect the ids of address- and word-label-matching units (0x8102FB1E) */
+int SwAkeSessionList::findIdsByAddrLabel(const SwNetAddress &addr,
+					 uint32_t label,
+					 SwPtrList<uint32_t> &outIds)
+{
+	SwScopedLock lock;
+
+	if (lock.lock(m_mutex) == 0)
+		return 1;
+	int result = 100;
+	SwListIterator it = m_entries.begin();
+	SwListIterator scratch;
+
+	while (it != m_entries.end()) {
+		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
+		    swByteAt10Copy2(unit) != 0 &&
+		    swWordGateCompareCopy(unit, &label) != 0) {
+			uint32_t *copy = new (std::nothrow)
+				uint32_t(swWordAt04Copy3(unit));
+
+			outIds.pushBackPtr(copy);
+			result = 0;
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+/* first id of an address- and byte-label-matching unit, optionally filtered
+ * by session id (0x8102FC46) */
+int SwAkeSessionList::getIdByAddrLabel(uint32_t *outId,
+				       const SwNetAddress &addr, uint8_t label,
+				       uint32_t filter)
+{
+	SwScopedLock lock;
+
+	if (lock.lock(m_mutex) == 0)
+		return 1;
+	int result = 100;
+	SwListIterator it = m_entries.begin();
+	SwListIterator scratch;
+
+	while (it != m_entries.end()) {
+		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
+		    swByteGateCompareCopy(unit, &label) != 0) {
+			uint32_t id = swWordAt04Copy3(unit);
+
+			*outId = id;
+			if (filter == 0 || filter == id) {
+				result = 0;
+				break;
+			}
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+/* first +0x18 label of an address- and byte-label-matching unit (0x8102FD8C) */
+int SwAkeSessionList::getLabelByAddrLabel(uint8_t *outLabel,
+					  const SwNetAddress &addr,
+					  uint8_t label)
+{
+	SwScopedLock lock;
+
+	if (lock.lock(m_mutex) == 0)
+		return 1;
+	int result = 100;
+	SwListIterator it = m_entries.begin();
+	SwListIterator scratch;
+
+	while (it != m_entries.end()) {
+		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
+		    swByteGateCompareCopy(unit, &label) != 0) {
+			*outLabel = swByteGet18Copy1(unit);
+			result = 0;
+			break;
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
+}
+
+/* clear the active flag on the first address- and gate-matching unit
+ * (0x8102FEB4) */
+int SwAkeSessionList::deactivateByAddr(const SwNetAddress &addr, uint8_t gate)
+{
+	SwScopedLock lock;
+
+	if (lock.lock(m_mutex) == 0)
+		return 1;
+	int result = 100;
+	SwListIterator it = m_entries.begin();
+	SwListIterator scratch;
+
+	while (it != m_entries.end()) {
+		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+
+		if (unit != NULL) {
+			result = swAkeSessionDeactivateByAddrCopy(unit, &addr,
+								  gate);
+			if (result == 0)
+				break;
+		}
+		swListIteratorPrevCopy1(&scratch, &it, 0);
+	}
+	return result;
 }
 
 SwAkeSessionEntry *SwAkeSessionList::findByAddr(const SwNetAddress &addr)
@@ -1630,7 +2212,7 @@ SwAkeSessionEntry *SwAkeSessionList::findById(uint32_t sessionId)
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
-		if (e && e->sessionId == sessionId)
+		if (e && e->session != NULL && e->session->sessionId() == sessionId)
 			return e;
 	}
 	return NULL;
@@ -1642,7 +2224,7 @@ SwAkeSessionEntry *SwAkeSessionList::findByLabel(uint8_t label)
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
-		if (e && e->akeLabel == label)
+		if (e && e->label == label)
 			return e;
 	}
 	return NULL;
@@ -1686,6 +2268,50 @@ extern "C" const uint32_t g_swNonceSize = 16;
 extern "C" unsigned long long g_swMaskEfd8 = 0;
 extern "C" unsigned long long g_swMaskEfe0 = 0;
 extern "C" unsigned long long g_swMaskEfe8 = 0;
+extern "C" unsigned long long g_swMaskEfd0 = 0;
+extern "C" unsigned long long g_swMaskMoveExtension = 0x100000000000ull;
+extern "C" unsigned long long g_swMaskMvFinalize = 0x4000ull;
+extern "C" unsigned long long g_swMaskChallengeCmd = 0x1ull;
+extern "C" unsigned long long g_swMaskRttSetup = 0x1000ull;
+extern "C" unsigned long long g_swMaskMovePhase = 0x20ull;
+extern "C" unsigned long long g_swMaskMoveB = 0x800000000ull;
+extern "C" unsigned long long g_swMaskMoveC = 0x400000000ull;
+extern "C" unsigned long long g_swMaskMoveD = 0x2000000000ull;
+extern "C" unsigned long long g_swMaskMoveE = 0x200000000ull;
+extern "C" unsigned long long g_swMaskMoveF = 0x1000000000ull;
+extern "C" unsigned long long g_swMaskMoveA = 0x100000000ull;
+extern "C" unsigned long long g_swMaskResponseCmd = 0x2ull;
+extern "C" unsigned long long g_swMaskMvInit = 0x2000ull;
+extern "C" unsigned long long g_swMaskRttReady = 0x80ull;
+extern "C" unsigned long long g_swMaskRttSetupCmd = 0x100ull;
+extern "C" unsigned long long g_swMaskRttTest = 0x200ull;
+extern "C" unsigned long long g_swMaskRttVerify = 0x400ull;
+extern "C" unsigned long long g_swMaskSrm = 0x8ull;
+extern "C" unsigned long long g_swMaskBgSrmRsp = 0x20000000ull;
+extern "C" unsigned long long g_swMaskContentKeyReqRsp = 0x100000ull;
+extern "C" unsigned long long g_swMaskMoveExtensionRsp = 0x80000000ull;
+extern "C" unsigned long long g_swMaskChallengeRsp = 0x10000ull;
+extern "C" unsigned long long g_swMaskRejectRsp = 0x40000000ull;
+extern "C" unsigned long long g_swMaskRttReadyRsp = 0x200000ull;
+extern "C" unsigned long long g_swMaskExchangeKeyRsp = 0x40000ull;
+extern "C" unsigned long long g_swMaskMoveExtensionB = 0x20000000000ull;
+extern "C" unsigned long long g_swMaskMoveExtensionC = 0x10000000000ull;
+extern "C" unsigned long long g_swMaskMoveExtensionD = 0x80000000000ull;
+extern "C" unsigned long long g_swMaskMoveExtensionE = 0x8000000000ull;
+extern "C" unsigned long long g_swMaskMoveExtensionF = 0x40000000000ull;
+extern "C" unsigned long long g_swMaskCapabilityExch = 0x4000000000ull;
+extern "C" unsigned long long g_swMaskRttSetupRsp = 0x400000ull;
+extern "C" unsigned long long g_swMaskResponseRsp = 0x20000ull;
+extern "C" unsigned long long g_swMaskCapabilityExchRsp = 0x8000ull;
+extern "C" unsigned long long g_swMaskRttTestRsp = 0x2000000ull;
+extern "C" unsigned long long g_swMaskRttVerifyRsp = 0x4000000ull;
+extern "C" unsigned long long g_swMaskRttVerifyReadyRsp = 0x8000000ull;
+extern "C" unsigned long long g_swMaskCapabilityExchResponse = 0x10000000ull;
+extern "C" unsigned long long g_swMaskSrmRsp = 0x80000ull;
+extern "C" unsigned long long g_swMaskStatusRsp = 0x1000000ull;
+extern "C" unsigned long long g_swMaskStatusCmd = 0x40ull;
+extern "C" const uint32_t g_swChallengeBaseLen = 8;
+extern "C" unsigned long long g_swMaskEe90 = 0;
 extern "C" unsigned long long g_swMaskEeb8 = 0;
 extern "C" unsigned long long g_swMaskEe98 = 0;
 extern "C" unsigned long long g_swMaskEeb0 = 0;
@@ -1698,3 +2324,69 @@ extern "C" unsigned long long g_swMaskEfa8 = 0;
 extern "C" unsigned long long g_swMaskEe78 = 0;
 extern "C" unsigned long long g_swMaskEfc8 = 0;
 extern "C" unsigned long long g_swMaskEea0 = 0;
+
+/* mask literals for the per-type macro constructors */
+extern "C" unsigned long long g_swMaskCtor01 = 0x800ull;
+extern "C" unsigned char g_swAkeSubfnParamNone = 0xFF;
+extern "C" unsigned char g_swAkeStatusGateFlag = 0xFF;
+extern "C" unsigned char g_swAkeSubfnParamOne = 1;
+extern "C" const unsigned char g_swAkeBytePairProcedure = 1;
+extern "C" const unsigned short g_swAkeBytePairPayloadLen = 27;
+extern "C" const unsigned char g_swAkeBytePairStatus = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairFrameType = 9;
+extern "C" const unsigned char g_swAkeBytePairVersionHi = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairVersionLo = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairCtype = 34;
+extern "C" const unsigned char g_swAkeBytePairSubfunction = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairLabel = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairExchKey = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairInfoFlag = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairExchKeyType = 0xFF;
+extern "C" const unsigned char g_swAkeBytePairSubfnParam = 0xFF;
+extern "C" const unsigned short g_swAkeMoveTriplePayloadLen = 35;
+extern "C" const unsigned char g_swAkeMoveTripleCtype = 36;
+extern "C" const unsigned char g_swAkeUnitModeByte = 0xFF;
+extern "C" const unsigned char g_swAkeByteValueR3 = 1;
+extern "C" const unsigned short g_swAkeByteValuePayloadLen = 9;
+extern "C" const unsigned char g_swAkeByteValueCtype = 40;
+extern "C" unsigned long long g_swMaskCtor02 = 0x10ull;
+extern "C" unsigned long long g_swMaskCtor03 = 0x100000000000ull;
+extern "C" unsigned long long g_swMaskCtor04 = 0x4000ull;
+extern "C" unsigned long long g_swMaskCtor05 = 0x1ull;
+extern "C" unsigned long long g_swMaskCtor06 = 0x1000ull;
+extern "C" unsigned long long g_swMaskCtor07 = 0x20ull;
+extern "C" unsigned long long g_swMaskCtor08 = 0x4ull;
+extern "C" unsigned long long g_swMaskCtor09 = 0x800000000ull;
+extern "C" unsigned long long g_swMaskCtor10 = 0x400000000ull;
+extern "C" unsigned long long g_swMaskCtor11 = 0x2000000000ull;
+extern "C" unsigned long long g_swMaskCtor12 = 0x200000000ull;
+extern "C" unsigned long long g_swMaskCtor13 = 0x1000000000ull;
+extern "C" unsigned long long g_swMaskCtor14 = 0x100000000ull;
+extern "C" unsigned long long g_swMaskCtor15 = 0x2ull;
+extern "C" unsigned long long g_swMaskCtor16 = 0x2000ull;
+extern "C" unsigned long long g_swMaskCtor17 = 0x80ull;
+extern "C" unsigned long long g_swMaskCtor18 = 0x100ull;
+extern "C" unsigned long long g_swMaskCtor19 = 0x200ull;
+extern "C" unsigned long long g_swMaskCtor20 = 0x400ull;
+extern "C" unsigned long long g_swMaskCtor21 = 0x8ull;
+extern "C" unsigned long long g_swMaskCtor22 = 0x400000ull;
+extern "C" unsigned long long g_swMaskCtor23 = 0x20000000ull;
+extern "C" unsigned long long g_swMaskCtor24 = 0x100000ull;
+extern "C" unsigned long long g_swMaskCtor25 = 0x80000000ull;
+extern "C" unsigned long long g_swMaskCtor26 = 0x10000ull;
+extern "C" unsigned long long g_swMaskCtor27 = 0x40000000ull;
+extern "C" unsigned long long g_swMaskCtor28 = 0x200000ull;
+extern "C" unsigned long long g_swMaskCtor29 = 0x40000ull;
+extern "C" unsigned long long g_swMaskCtor30 = 0x20000000000ull;
+extern "C" unsigned long long g_swMaskCtor31 = 0x10000000000ull;
+extern "C" unsigned long long g_swMaskCtor32 = 0x80000000000ull;
+extern "C" unsigned long long g_swMaskCtor33 = 0x8000000000ull;
+extern "C" unsigned long long g_swMaskCtor34 = 0x40000000000ull;
+extern "C" unsigned long long g_swMaskCtor36 = 0x1000000ull;
+extern "C" unsigned long long g_swMaskCtor37 = 0x20000ull;
+extern "C" unsigned long long g_swMaskCtor38 = 0x8000ull;
+extern "C" unsigned long long g_swMaskCtor39 = 0x2000000ull;
+extern "C" unsigned long long g_swMaskCtor40 = 0x4000000ull;
+extern "C" unsigned long long g_swMaskCtor41 = 0x8000000ull;
+extern "C" unsigned long long g_swMaskCtor42 = 0x10000000ull;
+extern "C" unsigned long long g_swMaskCtor43 = 0x80000ull;

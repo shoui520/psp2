@@ -18,11 +18,16 @@ struct SwMwUriText {
 	unsigned char reserved[3];	/* 0x09 */
 };
 
-/* the full URI value: the text base and the 16-bit port/length at +0x10 */
+/* the full 20-byte address value. It is ABI-compatible with the SWS support library's
+ * SwNetAddress, whose constructor (0x81050730) lays it out as vptr +0x00, the host
+ * SwString at +0x04 and the 16-bit port at +0x10, and whose set (0x810507BA) assigns
+ * the host at +0x04 and stores the port at +0x10. The text base still overlays the
+ * head of the object because SwMwUriInit (0x81052C04) builds a SwString there. */
 struct SwMwUri : SwMwUriText {
-	unsigned char gap[4];		/* 0x0C */
-	unsigned short length;		/* 0x10 */
-	unsigned char padding[2];	/* 0x12 */
+	unsigned char hostError;	/* 0x0C: the host string's error byte */
+	unsigned char hostReserved[3];	/* 0x0D */
+	unsigned short port;		/* 0x10 */
+	unsigned short reserved;	/* 0x12 */
 };
 
 extern "C" {
@@ -64,25 +69,28 @@ struct SwMwStreamEvent;
  * rest carry the behaviour their bodies showed. Ours (no Sony record names the library
  * class; recorded in agent/namecheck). */
 struct SwMwTransferBase {
-	virtual ~SwMwTransferBase() {}
-	virtual int setEvent(struct SwMwStreamEvent *event) = 0;	/* 0x08 */
-	virtual int start() = 0;				/* 0x0C */
-	virtual int reset() = 0;				/* 0x10 */
-	virtual int isReady() = 0;				/* 0x14 */
-	virtual int getState() = 0;				/* 0x18 */
-	virtual int setParameter(int parameter) = 0;		/* 0x1C */
-	virtual int attach(int value) = 0;			/* 0x20 */
-	virtual int transfer(int value) = 0;			/* 0x24 */
-	virtual int write(int offset, int size) = 0;		/* 0x28 */
-	virtual int getChunkList(void **chunks, int *count) = 0;	/* 0x2C */
-	virtual int release(int size) = 0;			/* 0x30 */
-	virtual int setSessionData(const void *data) = 0;	/* 0x34 */
-	virtual int getSessionData(int *out) = 0;		/* 0x38 */
-	virtual int isKeyExpiring() = 0;			/* 0x3C */
+	virtual ~SwMwTransferBase();
+	virtual int setEvent(struct SwMwStreamEvent *event) = 0;
+	virtual int start() = 0;
+	virtual int reset() = 0;
+	virtual int isReady() = 0;
+	virtual int getState() = 0;
+	virtual int setParameter(int parameter) = 0;
 };
 
-struct SwMwTransfer : public virtual SwMwTransferBase {
-	virtual int startMove(int value) = 0;			/* 0x40 */
+struct SwMwTransfer : public SwMwTransferBase {
+	virtual ~SwMwTransfer();
+	virtual int attach(int value) = 0;
+	virtual int transfer(int value) = 0;
+};
+
+struct SwMwTransferSws : public virtual SwMwTransfer {
+	virtual int write(int offset, int size) = 0;
+	virtual int getChunkList(void **chunks, int *count) = 0;
+	virtual int release(int size) = 0;
+	virtual int setSessionData(const void *data) = 0;
+	virtual int getSessionData(int *out) = 0;
+	virtual int isKeyExpiring() = 0;
 };
 
 /* the SWS transfer's other interface: its dispatch table's negative words name the
@@ -121,12 +129,12 @@ struct SwSdiBuffer {
 struct SwMwContentManager {
 	virtual void destroy() = 0;						/* 0x00 */
 	virtual void dispose() = 0;						/* 0x04 */
-	virtual int createTransfer(struct SwMwTransfer **transfer, struct SwMwUri *uri,
+	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				   int mode, struct SwMwStreamEvent *event,
 				   int receiveSize, struct SwMwSinkWork *work,
 				   int sendBase) = 0;				/* 0x08 */
 	virtual int releaseTransfer(struct SwMwTransfer *transfer) = 0;		/* 0x0c */
-	virtual int createTransferOn(struct SwMwTransfer **transfer, struct SwMwUri *uri,
+	virtual int createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				      int mode, struct SwMwStreamEvent *event,
 				      unsigned char label, int receiveSize,
 				      struct SwMwSinkWork *work, int sendBase) = 0;	/* 0x10 */

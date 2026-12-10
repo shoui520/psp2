@@ -705,7 +705,7 @@ void SwContentManager::releaseAllOrOne(struct SwMwTransfer *target)
 		SwListIterator cur = it;
 		++it;
 		if (target != NULL) {
-			if (static_cast<struct SwMwTransfer *>(tr) == target) {
+			if (static_cast<struct SwMwTransferSws *>(tr) == target) {
 				m_transfers.erase(cur);
 				delete tr;
 				return;
@@ -718,7 +718,7 @@ void SwContentManager::releaseAllOrOne(struct SwMwTransfer *target)
 		m_transfers.clear();
 }
 
-int SwContentManager::createTransfer(struct SwMwTransfer **transfer, struct SwMwUri *uri,
+int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				     int mode, struct SwMwStreamEvent *event,
 				     int receiveSize, struct SwMwSinkWork *work,
 				     int sendBase)
@@ -747,7 +747,7 @@ int SwContentManager::createTransfer(struct SwMwTransfer **transfer, struct SwMw
 		SwScopedLock guard;
 		guard.lock(m_mutex);
 		m_transfers.pushBackPtr(tr);
-		*transfer = static_cast<struct SwMwTransfer *>(tr);
+		*transfer = static_cast<struct SwMwTransferSws *>(tr);
 	} else {
 		delete tr;
 	}
@@ -760,7 +760,7 @@ int SwContentManager::releaseTransfer(struct SwMwTransfer *transfer)
 	return 0;
 }
 
-int SwContentManager::createTransferOn(struct SwMwTransfer **transfer, struct SwMwUri *uri,
+int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				       int mode, struct SwMwStreamEvent *event,
 				       unsigned char label, int receiveSize,
 				       struct SwMwSinkWork *work, int sendBase)
@@ -789,7 +789,7 @@ int SwContentManager::createTransferOn(struct SwMwTransfer **transfer, struct Sw
 		SwScopedLock guard;
 		guard.lock(m_mutex);
 		m_transfers.pushBackPtr(tr);
-		*transfer = static_cast<struct SwMwTransfer *>(tr);
+		*transfer = static_cast<struct SwMwTransferSws *>(tr);
 	} else {
 		delete tr;
 	}

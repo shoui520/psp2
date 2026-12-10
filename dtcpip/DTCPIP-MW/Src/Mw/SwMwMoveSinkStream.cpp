@@ -546,8 +546,7 @@ extern "C" int SwMwMoveSinkStreamGetInfo(struct SwMwSinkStream *stream,
 		      (*(int **)(void *)stream->downloader)[-10]))->setParameter(50) != 0)
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 428);
 		if (info->header.word[1] != 0 && stream->resume != 0) {
-			((struct SwMwTransfer *)((unsigned char *)stream->downloader +
-			 (*(int **)(void *)stream->downloader)[-10]))->setSessionData(
+			stream->downloader->setSessionData(
 				&stream->connectData[0]);
 			stream->resume = 0;
 		}

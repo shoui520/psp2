@@ -158,6 +158,7 @@ public:
 	bool isAnyHost() const;
 	uint16_t port() const { return m_port; }
 	const SwString &host() const { return m_host; }
+	__attribute__((always_inline)) SwString &mutableHost() { return m_host; }
 
 private:
 	SwString m_host;
@@ -208,6 +209,12 @@ struct SwListNode {
 	uintptr_t value;	/* 0x0C */
 };
 
+/* link pair of the plain intrusive containers that embed the node first */
+struct SwListLink {
+	SwListLink *next;	/* 0x00 */
+	SwListLink *prev;	/* 0x04 */
+};
+
 class SwListIterator {
 public:
 	SwListIterator();
@@ -242,12 +249,14 @@ public:
 	}
 	uintptr_t &operator*() const { return m_node->value; }
 	SwListNode *node() const { return m_node; }
+	void setNode(SwListNode *node) { m_node = node; }
 	SwListNode *nodeCopy() const;
+
+public:
+	SwListNode *m_node;
 
 private:
 	friend class SwListBase;
-
-	SwListNode *m_node;
 };
 
 class SwListBase {
@@ -318,7 +327,9 @@ public:
 	SwObjectList(int value, uint8_t flag, int word);
 	virtual ~SwObjectList();
 
-private:
+	virtual int sum();
+
+public:
 	int m_value;		/* +0x04 */
 	SwListBase m_list;	/* +0x08 */
 	uint8_t m_flagA;	/* +0x10 */

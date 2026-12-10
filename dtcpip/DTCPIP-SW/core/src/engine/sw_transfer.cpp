@@ -7,19 +7,114 @@
 
 #include <string.h>
 
+/* ---- SwTransfer view bases ---- */
+
+SwMwTransferBase::~SwMwTransferBase()
+{
+}
+
+SwMwTransfer::~SwMwTransfer()
+{
+}
+
+SwTransferMoveControl::SwTransferMoveControl()
+	: m_event(NULL), m_parameter(0), m_aborted(0), m_isMove(0),
+	  m_moveLabel(0), m_moveReserved(0)
+{
+}
+
+SwTransferMoveControl::~SwTransferMoveControl()
+{
+}
+
+SwTransferLinkControl::SwTransferLinkControl()
+	: m_linkPrev(NULL), m_streamId(0xFFFFFFFFu), m_sessionId(0),
+	  m_rxStarted(0), m_streamParams(NULL), m_mediaFmt(0),
+	  m_timeoutMs(5000), m_lastError(0)
+{
+	m_rxReserved[0] = 0;
+	m_rxReserved[1] = 0;
+	m_rxReserved[2] = 0;
+}
+
+SwTransferLinkControl::~SwTransferLinkControl()
+{
+}
+
+int SwTransferLinkControl::setEvent(struct SwMwStreamEvent *event)
+{
+	SdiDevice *device = NULL;
+	void **vtable;
+	int (*notify)(void *, void *);
+	int err;
+
+	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+		return 1;
+	vtable = *reinterpret_cast<void ***>(device);
+	notify = reinterpret_cast<int (*)(void *, void *)>(vtable[38]);
+	err = notify(device, event);
+	if (err == 0)
+		m_mediaFmt = (uint32_t)(uintptr_t)event;
+	return err;
+}
+
+int SwTransferLinkControl::getState()
+{
+	return (int)(uintptr_t)m_linkPrev;
+}
+
+int SwTransferLinkControl::setParameter(int parameter)
+{
+	if (parameter < 0)
+		return 5;
+	m_timeoutMs = parameter;
+	return 0;
+}
+
+void *SwTransferLinkControl::linkSetIfClear(void *value)
+{
+	void *result = m_linkPrev;
+
+	if (result == NULL) {
+		m_linkPrev = value;
+		return value;
+	}
+	return result;
+}
+
+int SwTransferLinkControl::linkInit(void *source, void *value)
+{
+	m_streamId = (uint32_t)(uintptr_t)*(void **)source;
+	m_streamParams = static_cast<SdiStreamParams *>(value);
+	return 0;
+}
+
+__attribute__((used)) SwMwObserverImpl2::SwMwObserverImpl2()
+	: m_context(NULL), m_handler(NULL), m_argument(NULL), m_eemi(0xFF)
+{
+}
+
+__attribute__((used)) SwMwObserverImpl::SwMwObserverImpl()
+	: m_context(NULL), m_handler(NULL), m_argument(NULL), m_eemi(0xFF)
+{
+}
+
+__attribute__((used)) SwMwObserverImpl::~SwMwObserverImpl()
+{
+}
+
 /* ---- SwTransfer ---- */
 
 SwTransfer::SwTransfer(void *extMem, uint32_t bufferSize)
 	: m_buffer(NULL), m_extMem(extMem), m_bufferSize(bufferSize),
-	  m_ckcThread(NULL), m_hasIv(0), m_isMove(0), m_moveLabel(0),
-	  m_rxStarted(0), m_aborted(0), m_sessionId(0), m_streamId(0),
-	  m_mediaFmt(0), m_lastError(0), m_timeoutMs(5000), m_event(NULL),
-	  m_streamParams(NULL), m_peerAddr()
+	  m_ckcThread(NULL), m_hasIv(0), m_peerAddr(), m_flags()
 {
 	memset(m_iv, 0, sizeof(m_iv));
-	m_reservedF[0] = 0;
-	m_reservedF[1] = 0;
-	m_reservedF[2] = 0;
+}
+
+uint32_t SwTransfer::sessionId() const
+{
+	return m_sessionId;
 }
 
 SwTransfer::~SwTransfer()
@@ -54,7 +149,7 @@ int SwTransfer::setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *
 
 int SwTransfer::setEvent(struct SwMwStreamEvent *event)
 {
-	m_event = event;
+	m_mediaFmt = (uint32_t)(uintptr_t)event;
 	return 0;
 }
 
@@ -90,7 +185,8 @@ int SwTransfer::prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc)
 			m_ckcThread = NULL;
 		}
 		m_ckcThread = new (std::nothrow) SwSinkCkcThread(
-			m_sessionId, m_peerAddr, m_isMove, m_moveLabel);
+			this, (uint32_t)(uintptr_t)&m_peerAddr, 0,
+			(uint32_t)m_streamId, NULL, m_isMove, m_moveLabel);
 		if (m_ckcThread == NULL)
 			return 2;
 		err = m_ckcThread->init();
@@ -196,14 +292,12 @@ int SwTransfer::isReady()
 
 int SwTransfer::getState()
 {
-	return m_lastError;
+	return (int)(uintptr_t)m_linkPrev;
 }
 
 int SwTransfer::setParameter(int parameter)
 {
 	m_timeoutMs = parameter;
-	if (m_buffer != NULL)
-		m_buffer->setTimeout(parameter);
 	return 0;
 }
 

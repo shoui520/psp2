@@ -44,7 +44,7 @@ public:
 
 	virtual int run();
 
-private:
+public:
 	uint8_t m_active;
 	uint8_t m_reserved[3];
 	void *m_owner;
@@ -61,11 +61,28 @@ public:
 
 	virtual int run() = 0;
 
-protected:
+public:
 	uint8_t m_active;
 	uint8_t m_reserved[3];
 	uint32_t m_value;
 	uint32_t m_arg;
+};
+
+/* Sony's timeout-worker operation table (vtable 0x8109AAF0): thread base
+ * operations followed by the timeout-state slots the worker dispatches. */
+class SwTimeoutStateOps {
+public:
+	virtual ~SwTimeoutStateOps() = 0;
+	virtual int getResult() = 0;
+	virtual void stop() = 0;
+	virtual bool isStopped() = 0;
+	virtual int getState() = 0;
+	virtual int join() = 0;
+	virtual int run() = 0;
+	virtual int clearTimeoutState() = 0;
+	virtual int handleTimeoutStateA() = 0;
+	virtual int handleTimeoutStateB() = 0;
+	virtual int resetTimeoutState() = 0;
 };
 
 /* timeout/state worker (vtable 0x8109AAF0): twelve timeout slots, the first nine
@@ -76,12 +93,13 @@ public:
 	virtual ~SwTimeoutThread();
 
 	virtual int run();
+	virtual int clearTimeoutFlags();
 
 	int resetTimeoutState();
 	int handleTimeoutState(uint32_t *message);
 	int handleTimeoutStateAlt(uint32_t *message);
 
-private:
+public:
 	struct TimeoutSlot {
 		uint32_t start;
 		uint32_t end;
@@ -138,14 +156,15 @@ public:
 		return 0;
 	}
 	virtual int sendRaw(const void *buf, uint32_t len);
-	int recvPacket(SwAkePacket **outPkt, int timeoutMs);
-	int getPeerTtl();
-	int getLocalAddress(SwNetAddress &out);
+	virtual int recvRaw(void *outBuf, unsigned int *outLen, int timeoutMs);
+	virtual int cancel();
+	virtual int abort();
+	virtual int disconnectSocket();
+	virtual int close();
+	virtual int getPeerAddress(SwNetAddress &out);
+	virtual int getLocalAddress(SwNetAddress &out);
+	virtual int getPeerTtl();
 	int getSocketFd(int *outFd);
-	int getPeerAddress(SwNetAddress &out);
-	int disconnectSocket();
-	int cancel();
-	int close();
 
 private:
 	static int configureSocket(SwTcpSocket *sock);
@@ -171,6 +190,7 @@ public:
 
 class SwAkeObserverC {
 public:
+	SwAkeObserverC();
 	virtual ~SwAkeObserverC();
 };
 
@@ -189,15 +209,31 @@ public:
 };
 
 /* ---- SwAkeSessionRecord & SwAkeSessionList ---- */
-struct SwAkeSessionEntry {
+class SwSinkAuthThread;
+
+/* 0x24-byte list entry (ctor 0x81046A90): a virtual destructor and the
+ * state() query, the peer address at +4, the label byte at +0x18, the
+ * attached auth thread at +0x1C and the owning container at +0x20 */
+class SwAkeSessionEntry {
+public:
+	explicit SwAkeSessionEntry(void *owner = NULL);
+	virtual ~SwAkeSessionEntry();
+
+	virtual int state();
+
+	SwNetAddress peerAddr;		/* +0x04 */
+	uint8_t label;			/* +0x18 */
+	uint8_t reserved[3];		/* +0x19 */
+	SwSinkAuthThread *session;	/* +0x1C */
+	void *owner;			/* +0x20 */
+
+	/* table-model metadata carried after the 0x24-byte Sony layout */
 	uint32_t sessionId;
-	SwNetAddress peerAddr;
 	uint8_t akeLabel;
 	uint8_t kxmLabel;
 	uint8_t isMove;
 	uint8_t authenticated;
 	uint32_t keyExpireSec;
-	SwCert peerCert;
 	uint8_t active;
 
 	int setPeerAddr(const SwNetAddress &addr);
@@ -211,12 +247,20 @@ public:
 
 	int add(SwAkeSessionEntry *entry);
 	int removeById(uint32_t sessionId);
+	int findIdsByAddr(const SwNetAddress &addr, SwPtrList<uint32_t> &outIds);
+	int findIdsByAddrLabel(const SwNetAddress &addr, uint32_t label,
+			       SwPtrList<uint32_t> &outIds);
+	int getIdByAddrLabel(uint32_t *outId, const SwNetAddress &addr,
+			     uint8_t label, uint32_t filter);
+	int getLabelByAddrLabel(uint8_t *outLabel, const SwNetAddress &addr,
+				uint8_t label);
+	int deactivateByAddr(const SwNetAddress &addr, uint8_t gate);
 	SwAkeSessionEntry *findByAddr(const SwNetAddress &addr);
 	SwAkeSessionEntry *findById(uint32_t sessionId);
 	SwAkeSessionEntry *findByLabel(uint8_t label);
 	void clearAll();
 
-private:
+public:
 	SwPtrList<SwAkeSessionEntry> m_entries;
 	SwMutex m_mutex;
 };

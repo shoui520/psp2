@@ -226,17 +226,17 @@ int SwDrv::getInfo(uint8_t kind, void *outBuf, uint32_t *outSize)
 
 	struct {
 		uint32_t kind;
-		uint32_t len;
+		uint32_t length;
 		uint8_t data[3088];
 	} req;
 	req.kind = kind;
-	req.len = 0;
+	req.length = 0;
 
 	int ret = drvIoctl(m_fd, 0xC0087886u, &req, sizeof(req));
 	if (ret == 0) {
-		memcpy(outBuf, req.data, req.len);
+		memcpy(outBuf, req.data, req.length);
 		if (outSize)
-			*outSize = req.len;
+			*outSize = req.length;
 	}
 	return ret;
 }
@@ -299,11 +299,10 @@ int SwDrv::getSrm(void *outBuf, size_t *outSize)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t header[2];
 		uint8_t status;
-		uint8_t gap3;
-		uint32_t len;
+		uint8_t padding;
+		uint32_t length;
 		uint8_t data[2048];
 	} req;
 	memset(&req, 0, sizeof(req));
@@ -312,9 +311,9 @@ int SwDrv::getSrm(void *outBuf, size_t *outSize)
 		return ret;
 	if (req.status != 0)
 		return 1;
-	*outSize = req.len;
-	if (req.len != 0)
-		memcpy(outBuf, req.data, req.len);
+	*outSize = req.length;
+	if (req.length != 0)
+		memcpy(outBuf, req.data, req.length);
 	return 0;
 }
 
@@ -333,15 +332,14 @@ int SwDrv::setSrm(const void *buf, size_t size)
 		return ret;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t header[2];
 		uint8_t status;
-		uint8_t gap3;
-		uint32_t len;
+		uint8_t padding;
+		uint32_t length;
 		uint8_t data[2048];
 	} req;
 	memset(&req, 0, sizeof(req));
-	req.len = (uint32_t)size;
+	req.length = (uint32_t)size;
 	memcpy(req.data, buf, size);
 
 	ret = drvIoctl(m_fd, 0xC00878AEu, &req, sizeof(req));
@@ -376,9 +374,9 @@ SacSessionBase::~SacSessionBase() {}
 SacSessionCXD3705::SacSessionCXD3705()
 	: m_state(11001), m_channelId(0), m_drv(NULL)
 {
-	m_gap[0] = 0;
-	m_gap[1] = 0;
-	m_gap[2] = 0;
+	m_reserved[0] = 0;
+	m_reserved[1] = 0;
+	m_reserved[2] = 0;
 	SwMwSessionInit(&m_drv);
 }
 
@@ -437,7 +435,7 @@ int SacSessionCXD3705::exchangeKey(const void *inBuf, unsigned int inSize,
 		uint8_t outB[16];
 		uint8_t channelId;
 		uint8_t status;
-		uint8_t gap[2];
+		uint8_t reserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	memcpy(req.inA, inBuf, sizeof(req.inA) + sizeof(req.inB));
@@ -473,7 +471,7 @@ int SacSessionCXD3705::authenticate(const void *inBuf, unsigned int inSize)
 		uint8_t token[16];
 		uint8_t channelId;
 		uint8_t status;
-		uint8_t gap[2];
+		uint8_t reserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	memcpy(req.token, inBuf, 16);
@@ -558,10 +556,9 @@ extern "C" uint32_t swDrvGetIoctlCounterCopy(void)
 	return g_swDrvIoctlCounter;
 }
 
-struct SwSdiBufferHolderView {
-	unsigned char gap18[24];
-	void *value;
-};
+
+typedef int (*SwSdiSlot38Fn)(void *, void *);
+
 
 typedef int (*SwSdiSlot2Fn)(void *);
 typedef int (*SwSdiSlot38Fn)(void *, void *);
@@ -579,20 +576,3 @@ extern "C" int swSdiDeviceInitCopy(void *self)
 	return fn(device);
 }
 
-extern "C" int swSdiDeviceSetBufferCopy(void *self, void *arg)
-{
-	struct SwSdiBufferHolderView *view = (struct SwSdiBufferHolderView *)self;
-	SdiDevice *device = NULL;
-	void **vtable;
-	SwSdiSlot38Fn fn;
-	int err;
-
-	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
-		return 1;
-	vtable = *reinterpret_cast<void ***>(device);
-	fn = reinterpret_cast<SwSdiSlot38Fn>(vtable[38]);
-	err = fn(device, arg);
-	if (err == 0)
-		view->value = arg;
-	return err;
-}

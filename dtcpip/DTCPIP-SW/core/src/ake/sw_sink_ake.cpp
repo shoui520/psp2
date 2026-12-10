@@ -10,6 +10,8 @@
 
 extern "C" int swClearB0FieldsCopy(void *self);
 extern "C" int swClearDcDdCopy(void *self);
+extern "C" int swSinkClearMoveStateCopy(void *self);
+extern "C" int swByteSet110Copy(void *self);
 
 static SwAkeConfig s_swSinkDefaultConfig(4, 8, 1);
 
@@ -75,14 +77,76 @@ SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
 				   uint32_t sessionId, const SwAkeConfig &config,
 				   SwAkeTcpChannel *channel, SwContent *content,
 				   uint8_t isMoveAuth)
-	: SwAkeSessionBase(sessionId, config, channel, isMoveAuth),
-	  m_ownerContext(NULL), m_content(content), m_authenticated(0),
-	  m_isMoveFinalize(isMoveFinalize), m_hasMoveMsg(0), m_reservedC(0)
+	: SwAkeSessionBase(sessionId, config, channel, isMoveAuth)
 {
-	memset(m_sinkMasks, 0, sizeof(m_sinkMasks));
+	m_ownerContext = NULL;
+	m_sinkMasks[0] = NULL;
+	m_sinkMasks[1] = NULL;
+	m_sinkMasks[2] = NULL;
+	m_sinkMasks[3] = NULL;
+	m_sinkMasks[4] = NULL;
+	m_sinkMasks[5] = NULL;
+	m_sinkMasks[6] = NULL;
+	m_sinkMasks[7] = NULL;
+	m_sinkMasks[8] = NULL;
+	m_sinkMasks[9] = NULL;
+	m_sinkMasks[10] = NULL;
+	m_sinkMasks[11] = NULL;
+	m_sinkMasks[12] = NULL;
+	m_sinkMasks[13] = NULL;
+	m_sinkMasks[14] = NULL;
+	m_sinkMasks[15] = NULL;
+	m_sinkMasks[16] = NULL;
+	m_sinkMasks[17] = NULL;
+	m_sinkMasks[18] = NULL;
+	m_sinkMasks[19] = NULL;
+	m_content = content;
+	m_authenticated = 0;
+	m_isMoveFinalize = isMoveFinalize;
+	m_hasMoveMsg = 0;
+	SwMwMoveMessageInit(&m_moveMsg);
 	memset(m_reservedMove, 0, sizeof(m_reservedMove));
-	m_moveSubOp = isMoveSubOp;
-	memset(&m_moveMsg, 0, sizeof(m_moveMsg));
+	swSinkClearMoveStateCopy(this);
+	if (isMoveSubOp != 0)
+		swByteSet110Copy(this);
+}
+
+SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
+				   uint32_t sessionId, const SwAkeConfig &config,
+				   SwAkeTcpChannel *channel, SwContent *content,
+				   uint8_t moveLabelValid, uint8_t isMoveAuth)
+	: SwAkeSessionBase(sessionId, config, channel, isMoveAuth)
+{
+	m_ownerContext = NULL;
+	m_sinkMasks[0] = NULL;
+	m_sinkMasks[1] = NULL;
+	m_sinkMasks[2] = NULL;
+	m_sinkMasks[3] = NULL;
+	m_sinkMasks[4] = NULL;
+	m_sinkMasks[5] = NULL;
+	m_sinkMasks[6] = NULL;
+	m_sinkMasks[7] = NULL;
+	m_sinkMasks[8] = NULL;
+	m_sinkMasks[9] = NULL;
+	m_sinkMasks[10] = NULL;
+	m_sinkMasks[11] = NULL;
+	m_sinkMasks[12] = NULL;
+	m_sinkMasks[13] = NULL;
+	m_sinkMasks[14] = NULL;
+	m_sinkMasks[15] = NULL;
+	m_sinkMasks[16] = NULL;
+	m_sinkMasks[17] = NULL;
+	m_sinkMasks[18] = NULL;
+	m_sinkMasks[19] = NULL;
+	m_content = content;
+	m_authenticated = 0;
+	m_isMoveFinalize = isMoveFinalize;
+	m_hasMoveMsg = 0;
+	SwMwMoveMessageInit(&m_moveMsg);
+	memset(m_reservedMove, 0, sizeof(m_reservedMove));
+	swSinkClearMoveStateCopy(this);
+	beginMove(sessionId, moveLabelValid);
+	(void)isMoveSubOp;
 }
 
 SwSinkAkeSession::~SwSinkAkeSession()
@@ -318,8 +382,11 @@ void SwSinkAkeSession::onAuthError(int err, uint8_t sendStatus)
 {
 	m_lastError = err;
 	if (sendStatus && m_channel != NULL) {
-		SwAkePacket *st = SwAkePacket::createStatus(false, m_procInfo->akeLabel(),
-							    m_procInfo->akeProcedure(), 0x0F);
+		SwAkePacketData *st = new (std::nothrow) SwAkePacketData(
+			SW_AKE_PKT_AKE_STATUS_CMD, 8, 0x01, 0x01,
+			SW_AKE_SUBFN_STATUS, m_procInfo->akeLabel(), 0xFF,
+			0xFF, 0x0F, 0x0F, m_procInfo->akeProcedure(), 0x0F,
+			0, 1);
 		if (st != NULL) {
 			sendPacket(st);
 			delete st;
@@ -368,9 +435,9 @@ void SwSinkAkeSession::notifyMoveCompleteError(int err, uint8_t label)
 void SwSinkAkeSession::onMoveError(int err, uint8_t sendStatus)
 {
 	(void)sendStatus;
-	if (m_state->isMoveFinalize())
+	if (m_state->m_phase == SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP)
 		notifyMoveFinalizeError(err, m_moveMsg.label);
-	else if (m_state->isMoveComplete())
+	else if (m_state->m_phase == SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP)
 		notifyMoveCompleteError(err, m_moveMsg.label);
 	else
 		onAuthError(err, 0);
@@ -389,11 +456,25 @@ int SwSinkAkeSession::sendChallengeCommand()
 	err = m_localCert->getRaw(&certData, &certLen);
 	if (err != 0)
 		return err;
-	SwAkePacket *pkt = SwAkePacket::createChallenge(false, m_procInfo->akeLabel(),
-							m_procInfo->akeProcedure(), 0x0F,
-							m_crypto->localNonce, certData, certLen);
+	uint8_t akeLabel = m_procInfo->akeLabel();
+	uint8_t akeProcedure = m_procInfo->akeProcedure();
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
+		SW_AKE_PKT_CHALLENGE_CMD, (uint16_t)(8u + 8u + certLen), 0x01,
+		0x00, SW_AKE_SUBFN_CHALLENGE, akeLabel, 0xFF, 0xFF, 0x0F, 0x0F,
+		akeProcedure, 0x0F, 0, 1);
 	if (pkt == NULL)
 		return 2;
+	if (m_crypto->localNonce != NULL && certData != NULL && certLen > 0) {
+		SwScopedArray<uint8_t> body(8u + certLen);
+
+		if (body.get() == NULL) {
+			delete pkt;
+			return 2;
+		}
+		memcpy(body.get(), m_crypto->localNonce, 8);
+		memcpy(body.get() + 8, certData, certLen);
+		pkt->setPayload(body.get(), 8u + certLen);
+	}
 	err = sendPacket(pkt);
 	delete pkt;
 	return err != 0 ? 1508 : 0;
@@ -596,9 +677,18 @@ int SwSinkAkeSession::runReceiveLoop()
 	int err = 0;
 	while (m_active && !m_state->isDone() && !m_state->isError()) {
 		SwAkePacket *pkt = NULL;
-		err = m_channel->recvPacket(&pkt, 5000);
+		uint8_t frame[1036];
+		unsigned int frameLen = 0;
+
+		err = m_channel->recvRaw(frame, &frameLen, 5000);
 		if (err == 9 || err == 1010 || err == 1011 || err == 1035)
 			continue;
+		if (err != 0) {
+			if (err != 1012 && !m_state->isDone() && !m_state->isError())
+				onAkeTimeout(err);
+			break;
+		}
+		err = SwAkePacket::parseFrame(&pkt, frame, frameLen);
 		if (err != 0) {
 			if (err != 1012 && !m_state->isDone() && !m_state->isError())
 				onAkeTimeout(err);
@@ -672,6 +762,122 @@ int SwSinkAkeSession::handleChallengeCommand(SwAkePacket *pkt)
 	return 0;
 }
 
+/* response sender: 40-byte public key + 16-bit SRM version + generation
+ * nibble + 40-byte signature in a 91-byte payload, kept at m_responsePacket
+ * (0x81019938) */
+extern "C" void *swAkeChallengeCreatorCopy13(
+	void *self, unsigned char r1byte, unsigned char r2byte,
+	unsigned char r3byte, const unsigned char *publicKey,
+	unsigned short srmVersion, unsigned char srmGeneration,
+	unsigned char moveFlag, const unsigned char *deviceId,
+	const unsigned char *signature, unsigned char akeInfoLen,
+	unsigned short payloadLen, unsigned char exchKeyType,
+	unsigned char subfnParam, unsigned char akeProcedure,
+	unsigned char statusCode, unsigned char frameType,
+	unsigned char versionLo, unsigned char labelHigh,
+	unsigned char labelLow, unsigned char versionHi,
+	unsigned char reservedNibble, unsigned int moveFlags);
+extern "C" unsigned char swByteGet06Copy(void *self);
+extern "C" int swPacketBuildComplex92Copy(void *self);
+extern "C" int swAkePacketDestroy15(void *self);
+
+extern "C" void *swAkeRttVerifyReadyRspConstruct(
+	void *self, unsigned char r1byte, unsigned char r2byte,
+	unsigned char r3byte, const unsigned char *source,
+	unsigned char akeProcedure, unsigned short payloadLen,
+	unsigned char statusCode, unsigned char frameType,
+	unsigned char versionHi, unsigned char versionLo,
+	unsigned char ctype, unsigned char exchKey,
+	unsigned char exchKeyType, unsigned char subfnParam);
+
+__attribute__((used)) int SwSinkAkeSession::createRttSetupPacket(
+	uint8_t subfunction, uint8_t akeLabel, uint8_t akeInfoFlag,
+	const void *source)
+{
+	if (source == NULL)
+		return 5;
+	if (m_rttSetupPacket != NULL) {
+		delete m_rttSetupPacket;
+		m_rttSetupPacket = NULL;
+	}
+	void *mem = ::operator new(72, std::nothrow);
+	void *pkt = NULL;
+	if (mem != NULL)
+		pkt = swAkeRttVerifyReadyRspConstruct(
+			mem, subfunction, akeLabel, akeInfoFlag,
+			static_cast<const uint8_t *>(source),
+			1, 18, 0xFE, 9, 0x0E, 0x0E, 18, 0xFF, 0x7B, 0x7C);
+	m_rttSetupPacket = static_cast<SwAkePacket *>(pkt);
+	if (pkt == NULL)
+		return 2;
+	return 0;
+}
+
+int SwSinkAkeSession::sendMoveInitResponse(
+	const uint8_t *publicKey, uint8_t srmGeneration, uint8_t moveFlag,
+	const uint8_t *deviceId, const uint8_t *signature)
+{
+	if (publicKey == NULL || deviceId == NULL || signature == NULL)
+		return 1;
+	if (m_procInfo == NULL || m_localSrm == NULL || m_protocol == NULL)
+		return 1;
+
+	uint32_t pkt[20];
+	swAkeChallengeCreatorCopy13(
+		pkt, m_procInfo->akeProcedure(), m_procInfo->exchangeKeyType(),
+		swByteGet06Copy(m_procInfo), publicKey, m_localSrm->version(),
+		srmGeneration, moveFlag, deviceId, signature, 1, 100, 0xFE, 0xCA,
+		0x0E, 0x0E, 5, 0x00, 1, 0x08, 15, 0x2F, 0x0008C9E0u);
+
+	int err = swPacketBuildComplex92Copy(pkt);
+	if (err == 0) {
+		err = m_protocol->ownerRun(pkt);
+		if (err != 0)
+			err = 1511;
+	}
+	swAkePacketDestroy15(pkt);
+	return err;
+}
+
+int SwSinkAkeSession::sendResponsePacket40(const uint8_t *publicKey,
+					   uint8_t srmGeneration,
+					   const uint8_t *signature)
+{
+	if (publicKey == NULL || signature == NULL)
+		return 1;
+	if (m_procInfo == NULL || m_localSrm == NULL || m_channel == NULL)
+		return 1;
+	delete m_responsePacket;
+	m_responsePacket = NULL;
+	uint8_t body[83];
+	uint16_t srmVersion = swSwap16(m_localSrm->version());
+
+	memcpy(body, publicKey, 40);
+	memcpy(body + 40, &srmVersion, 2);
+	body[42] = (uint8_t)(0xF0u | (srmGeneration & 0x0Fu));
+	memcpy(body + 43, signature, 40);
+	SwAkePacketData *pkt = new (std::nothrow) SwAkePacketData(
+		SW_AKE_PKT_RESPONSE_CMD, (uint16_t)(8u + sizeof(body)), 0x02,
+		m_procInfo->akeProcedure(), m_procInfo->exchangeKeyType(),
+		0xFF, m_procInfo->akeLabel(), 1, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0x0F);
+	int err;
+
+	if (pkt == NULL)
+		return 2;
+	err = pkt->setPayload(body, sizeof(body));
+	m_responsePacket = pkt;
+	if (err != 0)
+		return err;
+	err = pkt->build();
+	if (err == 0) {
+		err = sendPacket(pkt);
+		if (err != 0)
+			return 1510;
+	}
+	return err;
+}
+
 int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 {
 	int err = sendAckResponse(pkt, 0x0F);
@@ -685,9 +891,9 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 		return 1;
 	}
 	if (pkt->body() != NULL && pkt->bodySize() >= 83) {
-		m_peerSrmVersion = (uint16_t)(((uint16_t)pkt->body()[40] << 8) |
-					      pkt->body()[41]);
-		m_peerSrmGen = pkt->body()[42] & 0x0Fu;
+		setPeerSrmVersion((uint16_t)(((uint16_t)pkt->body()[40] << 8) |
+					     pkt->body()[41]));
+		setPeerSrmGen(pkt->body()[42] & 0x0Fu);
 		err = dev->setRemoteKey((uint8_t)m_sessionId, (uint8_t)m_keyType,
 					pkt->body(), pkt->body() + 43);
 	}
@@ -707,19 +913,8 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 			signBuf[58] = m_localSrm->generation() & 0x0Fu;
 			err = dev->signData(sig40, signBuf, 59);
 		}
-		if (err == 0) {
-			SwAkePacket *rsp = SwAkePacket::createResponse(
-				false, m_procInfo->akeLabel(), m_procInfo->akeProcedure(),
-				0x0F, pub40, sig40);
-			if (rsp == NULL) {
-				err = 2;
-			} else {
-				err = sendPacket(rsp);
-				delete rsp;
-				if (err != 0)
-					err = 1510;
-			}
-		}
+		if (err == 0)
+			err = sendResponsePacket40(pub40, signBuf[58], sig40);
 	}
 	if (err != 0) {
 		onAuthError(err, 1);
@@ -779,7 +974,7 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 	m_peerCert->getCategory(&peerCat);
 	m_localCert->getCategory(&localCat);
 	err = m_localSrm->compareForExchange(&srmAction, &sendPtr, &sendLen, &reqGen,
-					    m_peerSrmVersion, peerCat, m_peerSrmGen,
+					    peerSrmVersion(), peerCat, peerSrmGen(),
 					    localCat);
 	if (err != 0) {
 		onSrmError(err, 1);
@@ -918,10 +1113,13 @@ int SwSinkAkeSession::handleRttCommand(SwAkePacket *pkt)
 			return err;
 		}
 	} else if (subfn == SW_AKE_SUBFN_RTT_TEST) {
-		SwAkePacket *rsp = SwAkePacket::createRtt(
-			SW_AKE_SUBFN_RTT_TEST, true, m_procInfo->akeLabel(),
-			m_procInfo->akeProcedure(), 0x0F, m_rttMacB, 10);
+		SwAkePacketData *rsp = new (std::nothrow) SwAkePacketData(
+			SW_AKE_PKT_RTT_TEST_RSP, 18, 0x01, 0x09,
+			SW_AKE_SUBFN_RTT_TEST, m_procInfo->akeLabel(), 0xFF,
+			0xFF, 0x0F, 0x0F, m_procInfo->akeProcedure(), 0x0F,
+			0, 1);
 		if (rsp != NULL) {
+			rsp->setPayload(m_rttMacB, 10);
 			err = sendPacket(rsp);
 			delete rsp;
 		}
@@ -929,10 +1127,13 @@ int SwSinkAkeSession::handleRttCommand(SwAkePacket *pkt)
 		uint8_t mac10[10];
 		err = computeRttMacPair(mac10, 1);
 		if (err == 0) {
-			SwAkePacket *rsp = SwAkePacket::createRtt(
-				SW_AKE_SUBFN_RTT_VERIFY, true, m_procInfo->akeLabel(),
-				m_procInfo->akeProcedure(), 0x0F, mac10, 10);
+			SwAkePacketData *rsp = new (std::nothrow) SwAkePacketData(
+				SW_AKE_PKT_RTT_VERIFY_RSP, 18, 0x01, 0x09,
+				SW_AKE_SUBFN_RTT_VERIFY, m_procInfo->akeLabel(),
+				0xFF, 0xFF, 0x0F, 0x0F,
+				m_procInfo->akeProcedure(), 0x0F, 0, 1);
 			if (rsp != NULL) {
+				rsp->setPayload(mac10, 10);
 				err = sendPacket(rsp);
 				delete rsp;
 			}
@@ -1086,6 +1287,254 @@ int SwSinkAkeSession::handleReceivedPacket(SwAkePacket *pkt)
 	default:
 		return 0;
 	}
+}
+
+/* protocol host constructor (0x8101FC76): four words, five zero dwords, two
+ * mutexes, state/mode/kind and three zero words */
+SwAkeProtocolHost::SwAkeProtocolHost(uint32_t a, uint32_t b, uint32_t c,
+				     uint32_t d, uint8_t mode, uint8_t kind)
+	: m_a(a), m_b(b), m_c(c), m_d(d), m_flags(0), m_r0(0), m_r1(0),
+	  m_r2(0), m_r3(0), m_r4(0), m_mutex1(), m_mutex2(), m_cond(NULL),
+	  m_mode(mode), m_kind(kind),
+	  m_tracker(0), m_channel(0), m_unit(0)
+{
+}
+
+extern "C" void swSessionReleaseObjectsCopy(void *self);
+extern "C" void swSessionReleaseFieldsCopy(void *self);
+
+SwAkeProtocolHost::~SwAkeProtocolHost()
+{
+	swSessionReleaseObjectsCopy(this);
+	swSessionReleaseFieldsCopy(this);
+}
+
+extern "C" void swSessionLockedReleaseCopy(void *self);
+extern "C" void *_ZN17SwAkeProtocolUnitC1Ejjjj(void *self, uint32_t value,
+					      uint32_t a, uint32_t b,
+					      uint32_t c);
+
+/* host entry: (re)create the TCP channel and connect it to the host's
+ * peer address (0x8101F6E2) */
+__attribute__((used)) int SwAkeProtocolHost::process()
+{
+	if (m_channel != 0) {
+		delete m_channel;
+		m_channel = 0;
+	}
+	SwAkeTcpChannel *channel = new (std::nothrow) SwAkeTcpChannel();
+
+	m_channel = channel;
+	if (channel == NULL)
+		return 2;
+	return channel->connectTo(*(const SwNetAddress *)(uintptr_t)m_c);
+}
+
+__attribute__((used)) int SwAkeProtocolHost::stopUnit()
+{
+	int result = 0;
+	SwMwContentSupport *support = NULL;
+	int err = SwMwContentSupportCreate(&support);
+
+	if (support != NULL) {
+		SwContent *content = NULL;
+
+		if (err == 0)
+			content = ((SwContentSupport *)support)->content();
+		if (content != NULL) {
+			int sock = 0;
+
+			if (m_channel != 0)
+				err = m_channel
+					      ->getSocketFd(&sock);
+			else
+				err = 1;
+			if (err != 0) {
+				result = 1;
+			} else {
+				SwSinkObserver *observer = content->observer();
+
+				if (!observer->isValidConnection(sock))
+					result = 1026;
+			}
+		} else {
+			result = 1;
+		}
+	} else {
+		result = 1;
+	}
+	return result;
+}
+
+/* RTT-setup request handling: reject when the tracker/unit are missing,
+ * choose the response subfunction from the ake label and state mask, then
+ * send the RTT-setup response (0x8101F452) */
+extern "C" int _ZNK18SwAkeProcedureInfo8akeLabelEv(const void *self);
+extern "C" int _ZN17SwAkeProtocolBase20sendRttSetupResponseEP11SwAkePacketh(
+	void *self, SwAkePacket *pkt, unsigned char param);
+extern "C" int swSessionClearAndNotifyCopy(void *self, int error);
+extern "C" unsigned char g_swAkeSubfnParamNone;
+extern "C" unsigned char g_swAkeSubfnParamOne;
+
+__attribute__((used)) int SwAkeProtocolHost::sendRttSetup(SwAkePacket *pkt)
+{
+	if (m_tracker == 0 || m_unit == 0)
+		return swSessionClearAndNotifyCopy(this, 1);
+	unsigned char param = g_swAkeSubfnParamNone;
+
+	if (_ZNK18SwAkeProcedureInfo8akeLabelEv(
+		    (const void *)(uintptr_t)m_b) != 0)
+		param = g_swAkeSubfnParamOne;
+	else if (m_tracker->stateMaskBit0() != 0)
+		param = g_swAkeSubfnParamNone;
+	else
+		param = g_swAkeSubfnParamOne;
+	int result = _ZN17SwAkeProtocolBase20sendRttSetupResponseEP11SwAkePacketh(
+		(void *)m_unit, pkt, param);
+	if (result != 0)
+		return swSessionClearAndNotifyCopy(this, result);
+	return result;
+}
+
+/* release the packet holder after dispatch; the original's type switch only
+ * chooses between the virtual deleting destructor's value and zero, and every
+ * caller ignores the result (0x8102010A) */
+extern "C" int swSessionReleasePacketCopy(void *self, void *pkt);
+extern "C" int swSessionPhaseBeginCopy(void *self);
+extern "C" int swTrackerSetPhaseCopy(void *self, SwAkeStateMask *mask);
+
+extern "C" int swSessionReleasePacketCopy(void *self, void *pkt)
+{
+	(void)self;
+	if (pkt != NULL)
+		delete (SwAkePacket *)pkt;
+	return 0;
+}
+
+/* status-command arm: type mask 0x40 goes through the RTT-setup sender, every
+ * other packet through the release helper and the error notifier (0x8102005E) */
+__attribute__((used)) int SwAkeProtocolHost::dispatchStatusPacket(SwAkePacket *pkt)
+{
+	if (pkt->rawTypeMask() == 0x40ull) {
+		sendRttSetup(pkt);
+		if (pkt != NULL)
+			delete pkt;
+		return (int)(uintptr_t)pkt;
+	}
+	swSessionReleasePacketCopy(this, pkt);
+	return swSessionClearAndNotifyCopy(this, 1);
+}
+
+/* begin the tracked phase when both the tracker and the phase word exist,
+ * then release the packet (0x810200B8) */
+__attribute__((used)) int SwAkeProtocolHost::dispatchPacketWithPhase(
+	SwAkePacket *pkt)
+{
+	int result;
+
+	if (m_tracker != 0 && m_r3 != 0)
+		result = swSessionPhaseBeginCopy(this);
+	else
+		result = 1;
+	if (result != 0) {
+		swTrackerSetPhaseCopy((void *)m_tracker, m_r3);
+		swSessionClearAndNotifyCopy(this, result);
+	}
+	return swSessionReleasePacketCopy(this, pkt);
+}
+
+/* move-packet handler: find the content/observer, test the session table by
+ * address+label, then route through the unit dispatcher or a status response
+ * (0x8101F4F4) */
+extern "C" int SwMwContentSupportCreate(SwMwContentSupport **out);
+extern "C" int swPtr3CEmitCopy1(void *self, unsigned char *out);
+extern "C" int _ZN17SwAkeProtocolBase18sendStatusResponseEP11SwAkePacketh(
+	void *self, SwAkePacket *pkt, unsigned char procedureFlags);
+
+__attribute__((used)) int SwAkeProtocolHost::handleMovePacket(SwAkePacket *pkt)
+{
+	if (m_unit == 0) {
+		swSessionClearAndNotifyCopy(this, 1);
+		return 0;
+	}
+	SwMwContentSupport *support = NULL;
+	int err = SwMwContentSupportCreate(&support);
+
+	if (support == NULL || err != 0) {
+		swSessionClearAndNotifyCopy(this, 1);
+		return 0;
+	}
+	SwContent *content = ((SwContentSupport *)support)->content();
+	if (content == NULL) {
+		swSessionClearAndNotifyCopy(this, 1);
+		return 0;
+	}
+	SwSinkObserver *observer = content->observer();
+	if (observer == NULL) {
+		swSessionClearAndNotifyCopy(this, 1);
+		return 0;
+	}
+	int isMove = 0;
+	uint8_t label = 0;
+
+	if (swPtr3CEmitCopy1(pkt, &label) == 0) {
+		uint8_t found = 0;
+
+		if (content->sessionTable().hasMoveSession(
+			    &found,
+			    *(const SwNetAddress *)(uintptr_t)m_c,
+			    label) == 0)
+			isMove = found != 0;
+	}
+	int result;
+
+	if (isMove)
+		result = static_cast<SwAkeProtocolUnit *>(m_unit)
+				 ->handlePacket(pkt, 1, 0);
+	else
+		result = _ZN17SwAkeProtocolBase18sendStatusResponseEP11SwAkePacketh(
+			(void *)m_unit, pkt, 7);
+	if (result != 0) {
+		swSessionClearAndNotifyCopy(this, 1);
+	} else if (isMove) {
+		observer->onMoveCancelReceived(
+			*(const SwNetAddress *)(uintptr_t)m_c, label);
+	}
+	return 0;
+}
+
+/* move-type arm of the unit dispatcher: type mask 0x800000000 goes through
+ * handleMovePacket, everything else through the release helper (0x8101FFC0) */
+__attribute__((used)) int SwAkeProtocolHost::dispatchMovePacket(
+	SwAkePacket *pkt)
+{
+	if (pkt->rawTypeMask() == 0x800000000ull) {
+		handleMovePacket(pkt);
+		if (pkt != NULL)
+			delete pkt;
+		return (int)(uintptr_t)pkt;
+	}
+	swSessionReleasePacketCopy(this, pkt);
+	return swSessionClearAndNotifyCopy(this, 1);
+}
+
+__attribute__((used)) int SwAkeProtocolHost::startUnit()
+{
+	if (m_channel == 0 || m_tracker == 0)
+		return 1;
+	swSessionLockedReleaseCopy(this);
+	void *mem = ::operator new(32, std::nothrow);
+	SwAkeProtocolUnit *unit = NULL;
+
+	if (mem != NULL)
+		unit = (SwAkeProtocolUnit *)_ZN17SwAkeProtocolUnitC1Ejjjj(
+			mem, (uint32_t)(uintptr_t)this,
+			(uint32_t)(uintptr_t)m_channel, m_b,
+			(uint32_t)(uintptr_t)m_tracker);
+	m_unit = unit;
+	if (m_unit == 0)
+		return 2;
+	return static_cast<SwAkeProtocolUnit *>(m_unit)->process();
 }
 
 /* ---- SwSinkAuthThread ---- */
@@ -1270,9 +1719,18 @@ int SwSinkAuthThread::run()
 			if (err == 0 && !m_keepRunning)
 				err = 8;
 			if (err == 0) {
-				m_session = new (std::nothrow) SwSinkAkeSession(
-					m_isMoveSubOp, m_isMoveFinalize, m_sessionId,
-					m_config, m_channel, m_content, m_isMoveAuth);
+				if (m_isMoveAuth) {
+					m_session = new (std::nothrow) SwSinkAkeSession(
+						m_isMoveSubOp, m_isMoveFinalize,
+						m_sessionId, m_config, m_channel,
+						m_content,
+						(uint8_t)m_sessionId, 0);
+				} else {
+					m_session = new (std::nothrow) SwSinkAkeSession(
+						m_isMoveSubOp, m_isMoveFinalize,
+						m_sessionId, m_config, m_channel,
+						m_content, 0);
+				}
 				if (m_session == NULL) {
 					err = 2;
 				} else {
@@ -1340,142 +1798,308 @@ int SwSinkAuthThread::run()
 	return err;
 }
 
+/* ---- SwAkeProtocolHost state machine entries (0x8101F074/0x8101F946/0x8101FF0C) ---- */
+
+extern "C" int swSessionStateReinitCopy(void *self);
+extern "C" void swSessionAbortBroadcastCopy(void *self);
+
+extern "C" void *swAkeChallengeCreatorCopy4(
+	void *self, uint32_t r1word, uint32_t r2word, uint32_t r3word,
+	unsigned char stack88, unsigned short stack8c, unsigned char stack90,
+	unsigned char stack94, unsigned char stack98, unsigned char stack9c,
+	unsigned char stacka0, unsigned char stacka4, unsigned char stacka8,
+	unsigned char stackac, unsigned char stackb0, unsigned char stackb4,
+	unsigned char stackb8);
+
+extern "C" void *swAkeChallengeCreatorCopy7(
+	void *self, uint32_t r1word, uint32_t r2word, uint32_t r3word,
+	unsigned char stack88, unsigned char stack8c, unsigned short stack90,
+	unsigned char stack94, unsigned char stack98, unsigned char stack9c,
+	unsigned char stacka0, unsigned char stacka4, unsigned char stacka8,
+	unsigned char stackac, unsigned char stackb0, unsigned char stackb4,
+	unsigned char stackb8, unsigned char stackbc, unsigned char stackc0);
+
+extern "C" int swPacketBuildTriple26Copy01(void *self);
+extern "C" int swPacketBuildTriple27Copy01(void *self);
+extern "C" int swAkePacketDestroy06(void *self);
+extern "C" int swAkePacketDestroy09(void *self);
+
+__attribute__((used)) int SwAkeProtocolHost::startSession()
+{
+	if (m_tracker == 0 || m_r1 == 0 || m_r4 == 0)
+		return 1;
+	swSessionLockedReleaseCopy(this);
+	if (m_channel != 0) {
+		delete m_channel;
+		m_channel = 0;
+	}
+	int err = process();
+	if (err == 0)
+		err = startUnit();
+	if (err == 0)
+		err = stopUnit();
+	if (err == 0)
+		err = sendMoveKey();
+	if (err != 0)
+		return err;
+	if (m_unit == 0)
+		return 1;
+	if (m_mode != 0)
+		swTrackerSetPhaseCopy((void *)m_tracker, m_r4);
+	else
+		swTrackerSetPhaseCopy((void *)m_tracker, m_r1);
+	return m_unit->readerRun();
+}
+
+__attribute__((used)) int SwAkeProtocolHost::runStep()
+{
+	int err = startSession();
+
+	if (err == 0 && m_flags != 0) {
+		SwSinkCkcThread *outer = (SwSinkCkcThread *)(uintptr_t)m_d;
+
+		if (m_mutex2.lock()) {
+			if (m_cond != NULL && outer->isRunning())
+				m_cond->wait(60000);
+			m_mutex2.unlock();
+		}
+		if (outer->isBusy())
+			return startSession();
+	}
+	return err;
+}
+
+__attribute__((used)) int SwAkeProtocolHost::sendMoveKey()
+{
+	if (m_unit == 0)
+		return 1;
+	SwSinkCkcThread *outer = (SwSinkCkcThread *)(uintptr_t)m_d;
+	int sessionId = 0;
+	uint8_t haveSession = (uint8_t)outer->getSessionData(&sessionId);
+
+	if (haveSession == 0)
+		return 0;
+	outer->nextCounter();
+
+	uint8_t mac10[10];
+	uint8_t nonce8[8];
+	memset(mac10, 0, sizeof(mac10));
+	memset(nonce8, 0, sizeof(nonce8));
+
+	SdiDevice *dev = NULL;
+	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+		return 1;
+	int err = dev->genMoveKey(mac10, nonce8, (uint8_t)sessionId,
+				  outer->counter());
+	if (err != 0)
+		return err;
+
+	SwAkeProtocolBase *unit = m_unit;
+	uint32_t counterValue = (uint32_t)(uintptr_t)outer->counter();
+
+	if (m_mode != 0) {
+		uint32_t pkt[20];
+		swAkeChallengeCreatorCopy7(
+			pkt, (uint32_t)(uintptr_t)nonce8, counterValue,
+			(uint32_t)(uintptr_t)mac10, m_kind, 1, 35,
+			0xFE, 0xCA, 0x0E, 0x0E, 36, 0x00, 0x1A, 0x1B, 0x00,
+			0x08, 15, haveSession);
+		err = swPacketBuildTriple27Copy01(pkt);
+		if (err == 0) {
+			err = unit->ownerRun(pkt);
+			if (err != 0)
+				err = 1503;
+		}
+		swAkePacketDestroy09(pkt);
+	} else {
+		uint32_t pkt[18];
+		swAkeChallengeCreatorCopy4(
+			pkt, (uint32_t)(uintptr_t)nonce8, counterValue,
+			(uint32_t)(uintptr_t)mac10, 1, 34,
+			0xFE, 0xCA, 0x0E, 0x0E, 19, 0x00, 0x00, 0x00, 0x2F,
+			0x08, 15);
+		err = swPacketBuildTriple26Copy01(pkt);
+		if (err == 0) {
+			err = unit->ownerRun(pkt);
+			if (err != 0)
+				err = 1502;
+		}
+		swAkePacketDestroy06(pkt);
+	}
+	return err;
+}
+
 /* ---- SwSinkCkcThread ---- */
 
-SwSinkCkcThread::SwSinkCkcThread(uint32_t sessionId, const SwNetAddress &addr,
-				 uint8_t isMove, uint8_t moveLabel)
-	: SwThread(TYPE_SINK_CKC), m_sessionId(sessionId), m_peerAddr(addr),
-	  m_isMove(isMove), m_moveLabel(moveLabel), m_running(1), m_reservedE(0),
-	  m_channel(NULL), m_waitMutex(), m_waitCond(NULL)
+SwSinkCkcThread::SwSinkCkcThread(SwTransfer *owner, uint32_t addr,
+				 uint32_t config, uint32_t iface,
+				 SwFlagPair *flags, uint8_t isMove,
+				 uint8_t moveLabel)
+	: SwThread(TYPE_SINK_CKC), m_owner(owner), m_addr(addr),
+	  m_config(config), m_iface(iface), m_flags(flags), m_host(NULL),
+	  m_running(1), m_busy(0), m_isMove(isMove), m_moveLabel(moveLabel)
 {
+	memset(m_counter, 0, sizeof(m_counter));
 }
 
 SwSinkCkcThread::~SwSinkCkcThread()
 {
-	stopCkc();
+	if (!isStopped())
+		stopCkc();
 	join();
-	if (m_channel != NULL) {
-		delete m_channel;
-		m_channel = NULL;
+	if (m_host != NULL) {
+		delete m_host;
+		m_host = NULL;
 	}
-	if (m_waitCond != NULL) {
-		delete m_waitCond;
-		m_waitCond = NULL;
-	}
+}
+
+int SwSinkCkcThread::configureStream()
+{
+	SdiDevice *dev = NULL;
+
+	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+		return 1;
+	return dev->getRandom(m_counter, sizeof(m_counter));
 }
 
 int SwSinkCkcThread::init()
 {
-	if (m_waitCond != NULL) {
-		delete m_waitCond;
-		m_waitCond = NULL;
+	if (m_host != NULL) {
+		delete m_host;
+		m_host = NULL;
 	}
-	return m_waitMutex.createCondition(&m_waitCond);
+	m_host = new (std::nothrow) SwAkeProtocolHost(
+		m_iface, m_config, m_addr, (uint32_t)(uintptr_t)this,
+		m_isMove, m_moveLabel);
+	if (m_host == NULL)
+		return 2;
+	return configureStream();
 }
 
 void SwSinkCkcThread::stopCkc()
 {
-	m_waitMutex.lock();
 	m_running = 0;
-	if (m_channel != NULL)
-		m_channel->cancel();
-	if (m_waitCond != NULL)
-		m_waitCond->signal();
-	m_waitMutex.unlock();
+	if (m_host != NULL)
+		swSessionAbortBroadcastCopy(m_host);
+	if (m_condMutex.lock()) {
+		if (m_cond != NULL)
+			m_cond->signal();
+		m_condMutex.unlock();
+	}
 }
 
-int SwSinkCkcThread::performCkcExchange()
+int SwSinkCkcThread::nextCounter()
 {
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
-		return 1;
-	if (m_channel != NULL) {
-		delete m_channel;
-		m_channel = NULL;
-	}
-	m_channel = new (std::nothrow) SwAkeTcpChannel();
-	if (m_channel == NULL)
-		return 2;
-	int err = m_channel->connectTo(m_peerAddr, 5000);
-	if (err == 0) {
-		uint8_t nonceA[8];
-		uint8_t nonceB[8];
-		uint8_t mac10[10];
-		memset(nonceA, 0, sizeof(nonceA));
-		memset(nonceB, 0, sizeof(nonceB));
-		memset(mac10, 0, sizeof(mac10));
-		err = dev->genMoveKey(mac10, nonceA, (uint8_t)m_sessionId, nonceB);
-		if (err == 0) {
-			SwAkePacketData *req = new (std::nothrow) SwAkePacketData(
-				SW_AKE_PKT_CONTENT_KEY_REQ_CMD, 16, 0x01, 0x00,
-				SW_AKE_SUBFN_CONTENT_KEY_REQ,
-				m_isMove ? m_moveLabel : 0, 0xFF, 0xFF, 0x0F,
-				0x0F, 4, 0x0F, 0, 1);
-			if (req != NULL)
-				req->setPayload(nonceA, 8);
-			if (req == NULL) {
-				err = 2;
-			} else {
-				err = m_channel->sendPacket(req);
-				delete req;
-				if (err != 0)
-					err = m_isMove ? 1503 : 1502;
-			}
+	for (int i = 7; i >= 0; --i) {
+		if (m_counter[i] != 0xFF) {
+			++m_counter[i];
+			break;
 		}
-		if (err == 0) {
-			SwAkePacket *rsp = NULL;
-			err = m_channel->recvPacket(&rsp, 10000);
-			if (err == 0 && rsp != NULL) {
-				if (rsp->body() != NULL && rsp->bodySize() >= 26) {
-					uint8_t ok = 0;
-					err = dev->verifyMoveMac(&ok, (uint8_t)m_sessionId,
-								 rsp->body(),
-								 rsp->body() + 8,
-								 rsp->body() + 16);
-					if (err == 0 && ok == 0)
-						err = 1501;
-				}
-				delete rsp;
-			}
+		m_counter[i] = 0;
+	}
+	return 0;
+}
+
+int SwSinkCkcThread::getSessionData(int *out)
+{
+	SwTransfer *owner = m_owner;
+
+	if (owner == NULL) {
+		if (out != NULL)
+			*out = 0;
+		return 0;
+	}
+	return owner->sessionIdForCkc(out);
+}
+
+int SwSinkCkcThread::step()
+{
+	int err;
+
+	if (!m_running) {
+		err = 8;
+	} else {
+		m_busy = 1;
+		if (m_host == NULL) {
+			err = 4;
+		} else {
+			err = swSessionStateReinitCopy(m_host);
+			if (err == 0)
+				err = m_host->runStep();
 		}
 	}
-	delete m_channel;
-	m_channel = NULL;
+	if (err != 0 && m_host != NULL)
+		swSessionAbortBroadcastCopy(m_host);
 	return err;
 }
 
 int SwSinkCkcThread::run()
 {
+	uint8_t first = 0;
+	uint8_t second = 0;
 	int err = 0;
+
 	while (m_running) {
-		err = performCkcExchange();
-		if (err != 0 || !m_running)
-			break;
-		m_waitMutex.lock();
-		if (m_running && m_waitCond != NULL)
-			m_waitCond->wait(60000);
-		m_waitMutex.unlock();
+		if (m_flags != NULL && m_flags->first()) {
+			m_flags->clearFirst();
+			first = 1;
+		} else if (m_flags != NULL && m_flags->second()) {
+			m_flags->clearSecond();
+			second = 1;
+		}
+		if ((first | second) != 0) {
+			first = 0;
+			second = 0;
+			err = step();
+			if (err != 0) {
+				if (m_running) {
+					m_running = 0;
+					if (m_owner != NULL)
+						m_owner->startMove(1501);
+				} else {
+					err = 0;
+				}
+			}
+		} else if (err == 0) {
+			if (m_condMutex.lock()) {
+				if (m_cond != NULL) {
+					err = m_cond->wait(50);
+					if (err == 9)
+						err = 0;
+				} else {
+					err = 1;
+				}
+				if (!m_condMutex.unlock())
+					err = 1;
+			} else {
+				err = 1;
+			}
+			if (err != 0)
+				m_running = 0;
+		}
 	}
 	m_result = err;
 	return err;
 }
 
 /* move-session state block at +366/+372..+401 */
-struct SwMoveStateView {
-	unsigned char gap[366];
+/* the move state block the sink keeps in its derived fields: a present flag,
+ * the state byte and the three move-message blocks */
+struct SwSinkMoveStateBlock {
+	unsigned char m_object[366];	/* derived fields below the block */
 	unsigned char present;		/* +366 */
-	unsigned char gap367[5];	/* +367 */
-	unsigned char byte372;		/* +372 */
+	unsigned char m_blockPadding[5];/* +367 */
+	unsigned char m_stateValue;	/* +372 */
 	unsigned char moveBlockLow[8];	/* +373 */
 	unsigned char moveBlockMid[10];	/* +381 */
-	unsigned char moveBlockHigh[10];	/* +391 */
+	unsigned char moveBlockHigh[10];/* +391 */
 };
 
-extern "C" extern "C" int swSinkClearMoveStateCopy(void *self)
+extern "C" int swSinkClearMoveStateCopy(void *self)
 {
-	struct SwMoveStateView *view = (struct SwMoveStateView *)self;
+	struct SwSinkMoveStateBlock *view = (struct SwSinkMoveStateBlock *)self;
 
-	view->byte372 = 0;
+	view->m_stateValue = 0;
 	memset(view->moveBlockLow, 0, 8);
 	memset(view->moveBlockMid, 0, 10);
 	memset(view->moveBlockHigh, 0, 10);
@@ -1485,9 +2109,9 @@ extern "C" extern "C" int swSinkClearMoveStateCopy(void *self)
 
 extern "C" extern "C" int swSinkLoadMoveStateCopy(void *self, const unsigned char *src)
 {
-	struct SwMoveStateView *view = (struct SwMoveStateView *)self;
+	struct SwSinkMoveStateBlock *view = (struct SwSinkMoveStateBlock *)self;
 
-	view->byte372 = src[4];
+	view->m_stateValue = src[4];
 	memcpy(view->moveBlockLow, src + 5, 8);
 	memcpy(view->moveBlockMid, src + 13, 10);
 	memcpy(view->moveBlockHigh, src + 23, 10);
@@ -1497,35 +2121,35 @@ extern "C" extern "C" int swSinkLoadMoveStateCopy(void *self, const unsigned cha
 
 extern "C" int swSinkSetMoveStateCopy(void *self, unsigned char value)
 {
-	struct SwMoveStateView *view = (struct SwMoveStateView *)self;
+	struct SwSinkMoveStateBlock *view = (struct SwSinkMoveStateBlock *)self;
 
 	swSinkClearMoveStateCopy(self);
-	view->byte372 = value;
+	view->m_stateValue = value;
 	view->present = 1;
 	return 1;
 }
 
-/* Sony move-session view: pointer/scalar layout of SwAkeSessionBase */
-struct SwMoveSessionView {
-	unsigned char gap0[4];
+/* the move-session fields the sink callbacks read */
+struct SwMoveSessionFields {
+	unsigned char m_sessionPrefix[4];
 	unsigned int sessionId;		/* +0x04 */
 	unsigned char isMove;		/* +0x08 */
-	unsigned char gap9[0x24 - 0x09];
+	unsigned char m_sessionSpareA[0x24 - 0x09];
 	unsigned int keyType;		/* +0x24 */
-	unsigned char gap28[0x2c - 0x28];
+	unsigned char m_sessionSpareB[0x2c - 0x28];
 	void *state;			/* +0x2c */
-	unsigned char gap30[0x40 - 0x30];
+	unsigned char m_sessionSpareC[0x40 - 0x30];
 	void *certA;			/* +0x40 */
 	void *certB;			/* +0x44 */
 	const unsigned char *nonce;	/* +0x48 */
 	const void *pubkey;		/* +0x4c */
-	unsigned char gap50[0x64 - 0x50];
+	unsigned char m_sessionSpareD[0x64 - 0x50];
 	void *packet;			/* +0x64 */
-	unsigned char gap68[0xa8 - 0x68];
-	unsigned int phaseLegacy;		/* +0xa8 */
-	unsigned char gapac[0x138 - 0xac];
+	unsigned char m_sessionSpareE[0xa8 - 0x68];
+	unsigned int phaseLegacy;	/* +0xa8 */
+	unsigned char m_sessionSpareF[0x138 - 0xac];
 	unsigned int phaseSrm;		/* +0x138 */
-	unsigned char gap13c[0x144 - 0x13c];
+	unsigned char m_sessionSpareG[0x144 - 0x13c];
 	unsigned int phaseMove;		/* +0x144 */
 };
 
@@ -1540,17 +2164,17 @@ struct SwMovePacketVtbl {
 	int (*getPayload)(void *self, void **ptr, unsigned int *len);
 };
 
-struct SwMovePayloadView {
+struct SwMovePayload {
 	unsigned char first[43];
 	unsigned char signature[1];
 };
 
-extern "C" int swTrackerSetPhaseCopy(void *self, unsigned int phase);
+extern "C" int swTrackerSetPhaseCopy(void *self, SwAkeStateMask *mask);
 extern "C" const uint32_t g_swNonceSize;
 
 extern "C" int swMoveContinuationCopy(void *self)
 {
-	struct SwMoveSessionView *view = (struct SwMoveSessionView *)self;
+	struct SwMoveSessionFields *view = (struct SwMoveSessionFields *)self;
 	struct SwMoveSessionVtbl *vtbl =
 		(struct SwMoveSessionVtbl *)*(void **)self;
 	unsigned char flagA = 0;
@@ -1568,11 +2192,11 @@ extern "C" int swMoveContinuationCopy(void *self)
 		err = ((SwCert *)view->certB)->getKpFlag(&flagB);
 	if (err == 0) {
 		if (flagA != 0 && flagB != 0)
-			swTrackerSetPhaseCopy(view->state, view->phaseLegacy);
+			swTrackerSetPhaseCopy(view->state, (SwAkeStateMask *)view->phaseLegacy);
 		else if (view->isMove != 0)
-			swTrackerSetPhaseCopy(view->state, view->phaseMove);
+			swTrackerSetPhaseCopy(view->state, (SwAkeStateMask *)view->phaseMove);
 		else
-			swTrackerSetPhaseCopy(view->state, view->phaseSrm);
+			swTrackerSetPhaseCopy(view->state, (SwAkeStateMask *)view->phaseSrm);
 	}
 	if (err == 0) {
 		SwPubKey *pubKey = NULL;
@@ -1600,7 +2224,7 @@ extern "C" int swMoveContinuationCopy(void *self)
 				else
 					err = dev->verifySignature(
 						signBuf, 59,
-						((struct SwMovePayloadView *)payload)->signature,
+						((struct SwMovePayload *)payload)->signature,
 						pubKey);
 				if (err == 0) {
 					dev = NULL;
@@ -1626,8 +2250,8 @@ extern "C" int swMoveContinuationCopy(void *self)
 	return 0;
 }
 
-struct SwMovePendingView {
-	unsigned char gap[0x68];
+struct SwMovePending {
+	unsigned char m_sessionPrefix[0x68];
 	void *pending;			/* +0x68 */
 };
 
@@ -1639,7 +2263,7 @@ struct SwMovePendingVtbl {
 
 extern "C" int swMovePacketDispatchCopy(void *self, void *pkt)
 {
-	struct SwMovePendingView *view = (struct SwMovePendingView *)self;
+	struct SwMovePending *view = (struct SwMovePending *)self;
 
 	if (pkt == NULL) {
 		struct SwMoveSessionVtbl *vtbl =
@@ -1663,19 +2287,19 @@ extern "C" int swMoveRspContinueCopy(void *self)
 	return swMoveContinuationCopy(self);
 }
 
-struct SwMoveInitCheckView {
-	unsigned char gap2c[0x2c];
+struct SwMoveInitCheck {
+	unsigned char m_sessionPrefix[0x2c];
 	void *state;			/* +0x2c */
-	unsigned char gap30[0x120 - 0x30];
+	unsigned char m_sessionSpare[0x120 - 0x30];
 	unsigned int phaseCode;		/* +0x120 */
 };
 
 extern "C" int swMoveInitCheckCopy(void *self)
 {
-	struct SwMoveInitCheckView *view = (struct SwMoveInitCheckView *)self;
+	struct SwMoveInitCheck *view = (struct SwMoveInitCheck *)self;
 
 	if (view->state != NULL && view->phaseCode != 0)
-		return swTrackerSetPhaseCopy(view->state, view->phaseCode);
+		return swTrackerSetPhaseCopy(view->state, (SwAkeStateMask *)view->phaseCode);
 	{
 		struct SwMoveSessionVtbl *vtbl =
 			(struct SwMoveSessionVtbl *)*(void **)self;
@@ -1766,8 +2390,8 @@ extern "C" int swMoveDispatcherCopy(void *self, void *pkt)
 }
 
 /* CKC label/request helpers (AKE session view) */
-struct SwCkcLabelView {
-	unsigned char gap[0xd0];
+struct SwCkcLabel {
+	unsigned char m_sessionPrefix[0xd0];
 	unsigned short label;		/* +0xd0 */
 };
 
@@ -1778,7 +2402,7 @@ struct SwCkcLabelVtbl {
 
 extern "C" int swCkcSetLabelCopy(void *self, unsigned int value)
 {
-	struct SwCkcLabelView *view = (struct SwCkcLabelView *)self;
+	struct SwCkcLabel *view = (struct SwCkcLabel *)self;
 	struct SwCkcLabelVtbl *vtbl =
 		(struct SwCkcLabelVtbl *)*(void **)self;
 

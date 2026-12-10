@@ -4,6 +4,7 @@
  */
 
 #include "sw_osal_cpp.h"
+#include "../ake/sw_ake_transport.h"
 
 #include <rtc.h>
 #include <stdio.h>
@@ -736,22 +737,9 @@ extern "C" int SwMwUriIsSet(const void *uri)
 	return reinterpret_cast<const SwNetAddress *>(uri)->isValid() ? 1 : 0;
 }
 
-/* text member at +4 of a URI-like object */
-struct SwStringMemberView {
-	unsigned char gap[4];
-	SwString text;
-};
-
-struct SwUriTextView {
-	void *vptr;
-	void *buf;
-};
-
 static __attribute__((always_inline)) int swUriHasText(const void *self)
 {
-	const struct SwUriTextView *view = (const struct SwUriTextView *)self;
-
-	return view->buf != NULL;
+	return reinterpret_cast<const SwString *>(self)->hasBuf();
 }
 
 static __attribute__((always_inline)) const char *swUriText(const void *self)
@@ -877,19 +865,19 @@ extern "C" int swCStrGeUri(const char *self, const void *uri)
 
 extern "C" int swStringMemberSet(void *self, const SwString *src)
 {
-	struct SwStringMemberView *view = (struct SwStringMemberView *)self;
+	SwNetAddress *address = (SwNetAddress *)self;
 
 	if (src->empty())
 		return 5;
-	swStringAssignCopy(&view->text, src);
+	swStringAssignCopy(&address->mutableHost(), src);
 	return 0;
 }
 
 extern "C" int swStringMemberGet(void *self, SwString *out)
 {
-	struct SwStringMemberView *view = (struct SwStringMemberView *)self;
+	SwNetAddress *address = (SwNetAddress *)self;
 
-	swStringAssignCopy(out, &view->text);
+	swStringAssignCopy(out, &address->mutableHost());
 	return 0;
 }
 
@@ -1358,14 +1346,14 @@ struct SwObjectVtable {
 	void (*destroy)(void *);
 };
 
-struct SwObjectView {
+struct SwObjectListItem {
 	struct SwObjectVtable *vtable;
 };
 
 SwObjectList::~SwObjectList()
 {
 	for (SwListIterator it = m_list.begin(); it != m_list.end(); ++it) {
-		struct SwObjectView *object = (struct SwObjectView *)*it;
+		struct SwObjectListItem *object = (struct SwObjectListItem *)*it;
 
 		if (object != NULL)
 			object->vtable->destroy(object);
@@ -1991,14 +1979,9 @@ int SwThread::join()
 }
 
 /* the shared activity-flag clear used by thread teardown paths (+0x84) */
-struct SwThreadActiveView {
-	unsigned char gap[132];
-	unsigned char active;
-};
-
 extern "C" int swThreadClearActiveCopy(void *self)
 {
-	((struct SwThreadActiveView *)self)->active = 0;
+	((SwActiveThreadBase *)self)->m_active = 0;
 	return 0;
 }
 
@@ -2201,22 +2184,15 @@ extern "C" size_t SwListBaseSizeAt8(void *object)
 	return ((SwListOwnerAt8 *)object)->list.size();
 }
 
-struct SwNetAddressEqualView {
-	void *vptr;
-	SwString host;
-	unsigned short port;
-	unsigned short reserved;
-};
-
 extern "C" int swNetAddressEqualCopy(void *self, void *other)
 {
-	struct SwNetAddressEqualView *mine = (struct SwNetAddressEqualView *)self;
-	struct SwNetAddressEqualView *theirs = (struct SwNetAddressEqualView *)other;
+	const SwNetAddress *mine = (const SwNetAddress *)self;
+	const SwNetAddress *theirs = (const SwNetAddress *)other;
 	unsigned char result = 1;
 
 	if (self != other) {
-		if (mine->port != theirs->port ||
-		    mine->host.compare(theirs->host) != 0)
+		if (mine->port() != theirs->port() ||
+		    mine->host().compare(theirs->host()) != 0)
 			return 0;
 	}
 	return result;
@@ -2281,178 +2257,135 @@ extern "C" int swByteClearCopy11(void *self);
 extern "C" int swByteClearCopy12(void *self);
 extern "C" int swByteClearCopy13(void *self);
 
-struct SwTimeoutSlotTable {
-	unsigned char preTimeoutFields[0x90];
-	unsigned int start0;		/* 0x90 */
-	unsigned int end0;		/* 0x94 */
-	unsigned int start1;		/* 0x98 */
-	unsigned int end1;		/* 0x9c */
-	unsigned int start2;		/* 0xa0 */
-	unsigned int end2;		/* 0xa4 */
-	unsigned int start3;		/* 0xa8 */
-	unsigned int end3;		/* 0xac */
-	unsigned int start4;		/* 0xb0 */
-	unsigned int end4;		/* 0xb4 */
-	unsigned int start5;		/* 0xb8 */
-	unsigned int end5;		/* 0xbc */
-	unsigned int start6;		/* 0xc0 */
-	unsigned int end6;		/* 0xc4 */
-	unsigned int start7;		/* 0xc8 */
-	unsigned int end7;		/* 0xcc */
-	unsigned int start8;		/* 0xd0 */
-	unsigned int end8;		/* 0xd4 */
-	unsigned char enabled0;		/* 0xd8 */
-	unsigned char enabled1;		/* 0xd9 */
-	unsigned char enabled2;		/* 0xda */
-	unsigned char enabled3;		/* 0xdb */
-	unsigned char enabled4;		/* 0xdc */
-	unsigned char enabled5;		/* 0xdd */
-	unsigned char enabled6;		/* 0xde */
-	unsigned char enabled7;		/* 0xdf */
-	unsigned char enabled8;		/* 0xe0 */
-	unsigned char gapE1[3];	/* 0xe1 */
-	unsigned int start9;		/* 0xe4 */
-	unsigned int end9;		/* 0xe8 */
-	unsigned char enabled9;		/* 0xec */
-	unsigned char gapED[3];	/* 0xed */
-	unsigned int start10;		/* 0xf0 */
-	unsigned int end10;		/* 0xf4 */
-	unsigned char enabled10;	/* 0xf8 */
-	unsigned char gapF9[3];	/* 0xf9 */
-	unsigned int start11;		/* 0xfc */
-	unsigned int end11;		/* 0x100 */
-	unsigned char enabled11;	/* 0x104 */
-};
-
 extern "C" int swTimeoutOutsideWindowCopy01(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled0 != 0)
+	if (timeout->m_timeoutFlags[0] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start0, &view->end0);
+				&timeout->m_timeoutWords[0], &timeout->m_timeoutWords[1]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy02(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled1 != 0)
+	if (timeout->m_timeoutFlags[1] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start1, &view->end1);
+				&timeout->m_timeoutWords[2], &timeout->m_timeoutWords[3]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy03(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled2 != 0)
+	if (timeout->m_timeoutFlags[2] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start2, &view->end2);
+				&timeout->m_timeoutWords[4], &timeout->m_timeoutWords[5]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy04(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled3 != 0)
+	if (timeout->m_timeoutFlags[3] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start3, &view->end3);
+				&timeout->m_timeoutWords[6], &timeout->m_timeoutWords[7]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy05(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled4 != 0)
+	if (timeout->m_timeoutFlags[4] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start4, &view->end4);
+				&timeout->m_timeoutWords[8], &timeout->m_timeoutWords[9]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy06(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled5 != 0)
+	if (timeout->m_timeoutFlags[5] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start5, &view->end5);
+				&timeout->m_timeoutWords[10], &timeout->m_timeoutWords[11]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy07(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled6 != 0)
+	if (timeout->m_timeoutFlags[6] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start6, &view->end6);
+				&timeout->m_timeoutWords[12], &timeout->m_timeoutWords[13]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy08(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled7 != 0)
+	if (timeout->m_timeoutFlags[7] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start7, &view->end7);
+				&timeout->m_timeoutWords[14], &timeout->m_timeoutWords[15]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy09(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled8 != 0)
+	if (timeout->m_timeoutFlags[8] != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start8, &view->end8);
+				&timeout->m_timeoutWords[16], &timeout->m_timeoutWords[17]);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy10(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled9 != 0)
+	if (timeout->m_timeoutExtra[0].flag != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start9, &view->end9);
+				&timeout->m_timeoutExtra[0].start, &timeout->m_timeoutExtra[0].end);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy11(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled10 != 0)
+	if (timeout->m_timeoutExtra[1].flag != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start10, &view->end10);
+				&timeout->m_timeoutExtra[1].start, &timeout->m_timeoutExtra[1].end);
 	return result;
 }
 
 extern "C" int swTimeoutOutsideWindowCopy12(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	unsigned char result = 0;
 
-	if (view->enabled11 != 0)
+	if (timeout->m_timeoutExtra[2].flag != 0)
 		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&view->start11, &view->end11);
+				&timeout->m_timeoutExtra[2].start, &timeout->m_timeoutExtra[2].end);
 	return result;
 }
 
@@ -2462,163 +2395,159 @@ extern "C" const uint32_t g_swAkeAkeHeaderSize = 7;
 /* per-slot timeout window initializers */
 extern "C" int swTimeoutInitCopy01(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start0, (int *)&view->end0,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[0], (int *)&timeout->m_timeoutWords[1],
 			     (unsigned int *)&g_swTimeoutDurations[0],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled0 = 1;
+	timeout->m_timeoutFlags[0] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy02(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start1, (int *)&view->end1,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[2], (int *)&timeout->m_timeoutWords[3],
 			     (unsigned int *)&g_swTimeoutDurations[1],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled1 = 1;
+	timeout->m_timeoutFlags[1] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy03(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start2, (int *)&view->end2,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[4], (int *)&timeout->m_timeoutWords[5],
 			     (unsigned int *)&g_swTimeoutDurations[2],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled2 = 1;
+	timeout->m_timeoutFlags[2] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy04(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start3, (int *)&view->end3,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[6], (int *)&timeout->m_timeoutWords[7],
 			     (unsigned int *)&g_swTimeoutDurations[3],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled3 = 1;
+	timeout->m_timeoutFlags[3] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy05(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start4, (int *)&view->end4,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[8], (int *)&timeout->m_timeoutWords[9],
 			     (unsigned int *)&g_swTimeoutDurations[4],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled4 = 1;
+	timeout->m_timeoutFlags[4] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy06(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start5, (int *)&view->end5,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[10], (int *)&timeout->m_timeoutWords[11],
 			     (unsigned int *)&g_swTimeoutDurations[5],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled5 = 1;
+	timeout->m_timeoutFlags[5] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy07(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start6, (int *)&view->end6,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[12], (int *)&timeout->m_timeoutWords[13],
 			     (unsigned int *)&g_swTimeoutDurations[6],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled6 = 1;
+	timeout->m_timeoutFlags[6] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy08(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start7, (int *)&view->end7,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[14], (int *)&timeout->m_timeoutWords[15],
 			     (unsigned int *)&g_swTimeoutDurations[7],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled7 = 1;
+	timeout->m_timeoutFlags[7] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy09(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start8, (int *)&view->end8,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[16], (int *)&timeout->m_timeoutWords[17],
 			     (unsigned int *)&g_swTimeoutDurations[8],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled8 = 1;
+	timeout->m_timeoutFlags[8] = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy10(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start9, (int *)&view->end9,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutExtra[0].start, (int *)&timeout->m_timeoutExtra[0].end,
 			     (unsigned int *)&g_swTimeoutDurations[9],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled9 = 1;
+	timeout->m_timeoutExtra[0].flag = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy11(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start10, (int *)&view->end10,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutExtra[1].start, (int *)&timeout->m_timeoutExtra[1].end,
 			     (unsigned int *)&g_swTimeoutDurations[10],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled10 = 1;
+	timeout->m_timeoutExtra[1].flag = 1;
 	return 1;
 }
 
 extern "C" int swTimeoutInitCopy12(void *self)
 {
-	struct SwTimeoutSlotTable *view = (struct SwTimeoutSlotTable *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &view->start11, (int *)&view->end11,
+	swTimeWindowInitCopy(self, &timeout->m_timeoutExtra[2].start, (int *)&timeout->m_timeoutExtra[2].end,
 			     (unsigned int *)&g_swTimeoutDurations[11],
 			     (unsigned int *)&g_swTimeoutUnit);
-	view->enabled11 = 1;
+	timeout->m_timeoutExtra[2].flag = 1;
 	return 1;
 }
 
-struct SwTimeoutStateView {
-	unsigned char gap[136];
-	unsigned int state;		/* +0x88 */
-};
-
 extern "C" int swTimeoutStateAdvanceCopy01(void *self)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
-	int result = (int)view->state;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
+	int result = (int)timeout->m_value;
 
 	if (result == 1) {
 		swTimeoutInitCopy01(self);
 		swTimeoutInitCopy02(self);
-		view->state = 0x10000;
+		timeout->m_value = 0x10000;
 		return 0x10000;
 	}
 	return result;
 }
 
+
 extern "C" int swTimeoutStateAdvanceCopy02(void *self)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
-	int result = (int)view->state;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
+	int result = (int)timeout->m_value;
 
 	if (result == 4) {
 		swTimeoutInitCopy05(self);
-		view->state = 0x80000;
+		timeout->m_value = 0x80000;
 		return 0x80000;
 	}
 	return result;
@@ -2626,13 +2555,13 @@ extern "C" int swTimeoutStateAdvanceCopy02(void *self)
 
 extern "C" int swTimeoutStateAdvanceCopy03(void *self)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
-	int result = (int)view->state;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
+	int result = (int)timeout->m_value;
 
 	if (result == 0x100000) {
 		swByteClearCopy07(self);
 		swTimeoutInitCopy07(self);
-		view->state = 0x200000;
+		timeout->m_value = 0x200000;
 		return 0x200000;
 	}
 	return result;
@@ -2640,20 +2569,20 @@ extern "C" int swTimeoutStateAdvanceCopy03(void *self)
 
 extern "C" int swTimeoutStateAdvanceCopy04(void *self)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	int result;
 
-	if (view->state == 0x80000) {
+	if (timeout->m_value == 0x80000) {
 		swByteClearCopy06(self);
 		swTimeoutInitCopy06(self);
-		view->state = 0x100000;
+		timeout->m_value = 0x100000;
 		return 0x100000;
 	}
-	result = (int)view->state;
+	result = (int)timeout->m_value;
 	if (result == 0x200000) {
 		swByteClearCopy08(self);
 		swTimeoutInitCopy06(self);
-		view->state = 0x100000;
+		timeout->m_value = 0x100000;
 		return 0x100000;
 	}
 	return result;
@@ -2661,19 +2590,19 @@ extern "C" int swTimeoutStateAdvanceCopy04(void *self)
 
 extern "C" int swTimeoutStateAdvanceCopy05(void *self, unsigned char flag)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
-	int result = (int)view->state;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
+	int result = (int)timeout->m_value;
 
 	if (result == 2) {
 		if (flag != 0) {
 			swTimeoutInitCopy03(self);
 			swTimeoutInitCopy10(self);
-			view->state = 0x1000000;
+			timeout->m_value = 0x1000000;
 			return 0x1000000;
 		}
 		swTimeoutInitCopy03(self);
 		swTimeoutInitCopy04(self);
-		view->state = 0x40000;
+		timeout->m_value = 0x40000;
 		return 0x40000;
 	}
 	return result;
@@ -2681,19 +2610,19 @@ extern "C" int swTimeoutStateAdvanceCopy05(void *self, unsigned char flag)
 
 extern "C" int swTimeoutStateAdvanceCopy06(void *self, unsigned char flag)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
-	int result = (int)view->state;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
+	int result = (int)timeout->m_value;
 
 	if (result == 0x200000) {
 		if (flag != 0) {
 			swByteClearCopy08(self);
 			swTimeoutInitCopy11(self);
-			view->state = 0x2000000;
+			timeout->m_value = 0x2000000;
 			return 0x2000000;
 		}
 		swByteClearCopy08(self);
 		swTimeoutInitCopy08(self);
-		view->state = 0x400000;
+		timeout->m_value = 0x400000;
 		return 0x400000;
 	}
 	return result;
@@ -2701,60 +2630,61 @@ extern "C" int swTimeoutStateAdvanceCopy06(void *self, unsigned char flag)
 
 extern "C" int swTimeoutStateAdvanceCopy07(void *self, unsigned char flag)
 {
-	struct SwTimeoutStateView *view = (struct SwTimeoutStateView *)self;
+	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 	int result;
 
 	if (flag != 0) {
-		result = (int)view->state;
+		result = (int)timeout->m_value;
 		if (result == 0x1000000) {
 			swByteClearCopy04(self);
 			swByteClearCopy11(self);
-			view->state = 4;
+			timeout->m_value = 4;
 			return 4;
 		}
 	} else {
-		result = (int)view->state;
+		result = (int)timeout->m_value;
 		if (result == 0x40000) {
 			swByteClearCopy04(self);
 			swByteClearCopy05(self);
-			view->state = 4;
+			timeout->m_value = 4;
 			return 4;
 		}
 	}
 	return result;
 }
 
-extern "C" int swTimeoutStateAdvanceCopy08(void *self)
+int SwTimeoutThread::clearTimeoutFlags()
 {
-	swByteClearCopy02(self);
-	swByteClearCopy03(self);
-	swByteClearCopy05(self);
-	swByteClearCopy04(self);
-	swByteClearCopy06(self);
-	swByteClearCopy07(self);
-	swByteClearCopy08(self);
-	swByteClearCopy09(self);
-	swByteClearCopy10(self);
-	swByteClearCopy11(self);
-	swByteClearCopy12(self);
-	return swByteClearCopy13(self);
+	swByteClearCopy02(this);
+	swByteClearCopy03(this);
+	swByteClearCopy05(this);
+	swByteClearCopy04(this);
+	swByteClearCopy06(this);
+	swByteClearCopy07(this);
+	swByteClearCopy08(this);
+	swByteClearCopy09(this);
+	swByteClearCopy10(this);
+	swByteClearCopy11(this);
+	swByteClearCopy12(this);
+	return swByteClearCopy13(this);
 }
 
 extern const int g_swInvalidFd = -1;
 
-struct SwListIteratorCopyView {
-	void *vptr;
-	void *node;
+/* word-level copies of the iterator (table pointer + node) */
+struct SwListIteratorWords {
+	void *m_table;
+	void *m_node;
 };
 
 extern "C" void *swListIteratorCopyDirect(void *self, const void *other)
 {
-	struct SwListIteratorCopyView *dst = (struct SwListIteratorCopyView *)self;
-	const struct SwListIteratorCopyView *src =
-		(const struct SwListIteratorCopyView *)other;
+	struct SwListIteratorWords *dst = (struct SwListIteratorWords *)self;
+	const struct SwListIteratorWords *src =
+		(const struct SwListIteratorWords *)other;
 
-	dst->vptr = src->vptr;
-	dst->node = src->node;
+	dst->m_table = src->m_table;
+	dst->m_node = src->m_node;
 	return self;
 }
 
@@ -2765,12 +2695,12 @@ extern "C" void *swListIteratorCopyDirectForward(void *self, const void *other)
 
 extern "C" void *swListIteratorCopyDirect2(void *self, const void *other)
 {
-	struct SwListIteratorCopyView *dst = (struct SwListIteratorCopyView *)self;
-	const struct SwListIteratorCopyView *src =
-		(const struct SwListIteratorCopyView *)other;
+	struct SwListIteratorWords *dst = (struct SwListIteratorWords *)self;
+	const struct SwListIteratorWords *src =
+		(const struct SwListIteratorWords *)other;
 
-	dst->vptr = src->vptr;
-	dst->node = src->node;
+	dst->m_table = src->m_table;
+	dst->m_node = src->m_node;
 	return self;
 }
 
@@ -2779,13 +2709,13 @@ extern "C" void *swListIteratorCopyDirectForward2(void *self, const void *other)
 	return swListIteratorCopyDirect2(self, other);
 }
 
-struct SwListIteratorNodeView {
-	unsigned char gap[8];
+struct SwListNodeLink {
+	unsigned char m_prefix[8];
 	void *next;
 };
 
-struct SwListIteratorPrevView {
-	unsigned char gap[4];
+struct SwListNodePrev {
+	unsigned char m_prefix[4];
 	void *prev;
 };
 
@@ -2795,9 +2725,9 @@ extern "C" void *swListIteratorIncrementCopy(void *self, void *other, int postOp
 {
 	(void)postOpTag;
 	_ZN14SwListIteratorC1ERKS_(self, other);
-	return ((struct SwListIteratorCopyView *)other)->node =
-		((struct SwListIteratorNodeView *)
-		 ((struct SwListIteratorCopyView *)other)->node)->next;
+	return ((struct SwListIteratorWords *)other)->m_node =
+		((struct SwListNodeLink *)
+		 ((struct SwListIteratorWords *)other)->m_node)->next;
 }
 
 struct SwListIteratorBaseThunk {
@@ -2815,9 +2745,9 @@ extern "C" void *swListIteratorIncrementCopy2(void *self, void *other, int postO
 {
 	(void)postOpTag;
 	_ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(self, other);
-	return ((struct SwListIteratorCopyView *)other)->node =
-		((struct SwListIteratorNodeView *)
-		 ((struct SwListIteratorCopyView *)other)->node)->next;
+	return ((struct SwListIteratorWords *)other)->m_node =
+		((struct SwListNodeLink *)
+		 ((struct SwListIteratorWords *)other)->m_node)->next;
 }
 
 struct SwListIteratorDecrementThunk {
@@ -2835,9 +2765,9 @@ extern "C" void *swListIteratorDecrementCopy(void *self, void *other, int postOp
 {
 	(void)postOpTag;
 	_ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(self, other);
-	return ((struct SwListIteratorCopyView *)other)->node =
-		((struct SwListIteratorPrevView *)
-		 ((struct SwListIteratorCopyView *)other)->node)->prev;
+	return ((struct SwListIteratorWords *)other)->m_node =
+		((struct SwListNodePrev *)
+		 ((struct SwListIteratorWords *)other)->m_node)->prev;
 }
 
 struct SwListIteratorMiddleThunk {
@@ -2896,8 +2826,8 @@ extern "C" void _ZN23SwListIteratorTailThunkC1EP10SwListNode(void *self, void *n
 
 extern "C" void *swListIteratorFromValueCopy(void *self, void *other)
 {
-	struct SwListIteratorCopyView *it = (struct SwListIteratorCopyView *)other;
-	void *value = ((struct SwListIteratorNodeView *)it->node)->next;
+	struct SwListIteratorWords *it = (struct SwListIteratorWords *)other;
+	void *value = ((struct SwListNodeLink *)it->m_node)->next;
 
 	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, value);
 	return self;
@@ -2905,8 +2835,8 @@ extern "C" void *swListIteratorFromValueCopy(void *self, void *other)
 
 extern "C" void *swListIteratorFromNodeCopy(void *self, void *other)
 {
-	struct SwListIteratorCopyView *it = (struct SwListIteratorCopyView *)other;
+	struct SwListIteratorWords *it = (struct SwListIteratorWords *)other;
 
-	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, it->node);
+	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, it->m_node);
 	return self;
 }

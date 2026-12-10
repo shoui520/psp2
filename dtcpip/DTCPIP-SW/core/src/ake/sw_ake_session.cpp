@@ -3,6 +3,7 @@
  */
 
 #include "../engine/sw_engine.h"
+#include "sw_ake_transport.h"
 
 #include <string.h>
 #include <new>
@@ -79,7 +80,13 @@ SwAkeStateTrackerThunk::SwAkeStateTrackerThunk(SwAkePhase phase)
 
 SwAkeConfig::SwAkeConfig(uint8_t akeProc, uint8_t exchKeyType, uint8_t versionFlag)
 	: m_akeProcedure(akeProc), m_exchKeyType(exchKeyType),
-	  m_versionFlag(versionFlag), m_reserved(0)
+	  m_versionFlag(versionFlag)
+{
+}
+
+SwAkeConfig::SwAkeConfig(const SwAkeConfig &other)
+	: SwAkeConfig(other.m_akeProcedure, other.m_exchKeyType,
+		      other.m_versionFlag)
 {
 }
 
@@ -96,6 +103,21 @@ SwAkeConfig &SwAkeConfig::operator=(const SwAkeConfig &other)
 }
 
 /* ---- SwAkeProcedureInfo ---- */
+
+uint8_t SwAkeProcedureInfo::akeProcedure() const
+{
+	return m_akeProcedure;
+}
+
+uint8_t SwAkeProcedureInfo::exchangeKeyType() const
+{
+	return m_exchKeyType;
+}
+
+uint8_t SwAkeProcedureInfo::isMove() const
+{
+	return m_isMove;
+}
 
 SwAkeProcedureInfo::SwAkeProcedureInfo()
 	: m_akeProcedure(0), m_exchKeyType(0), m_akeLabel(0), m_isMove(0)
@@ -137,6 +159,142 @@ SwAkeStateTracker::SwAkeStateTracker(SwAkePhase initial)
 
 SwAkeStateTracker::~SwAkeStateTracker() {}
 
+/* dead debug dump: render the 64-bit mask as two 32-bit "1"/"0" strings with
+ * a space every 8 bits (0x81026760) */
+extern "C" void _ZN8SwStringD1Ev(void *self);
+
+extern "C" void swAkeStateMaskDebugDump(SwAkeStateMask *mask, void *unused)
+{
+	(void)unused;
+	SwString high;
+	SwString low;
+	uint64_t bit = 0x8000000000000000ull;
+	unsigned char i;
+
+	for (i = 0; i < 0x20; i++) {
+		SwString::assignCStrCopy(
+			&high, (bit & mask->rawMask()) != 0 ? "1" : "0");
+		if (i + 1 == 8 * ((i + 1) >> 3))
+			SwString::assignCStrCopy(&high, " ");
+		bit >>= 1;
+	}
+	for (i = 0; i < 0x20; i++) {
+		SwString::assignCStrCopy(
+			&low, (bit & mask->rawMask()) != 0 ? "1" : "0");
+		if (i + 1 == 8 * ((i + 1) >> 3))
+			SwString::assignCStrCopy(&low, " ");
+		bit >>= 1;
+	}
+	_ZN8SwStringD1Ev(&low);
+	_ZN8SwStringD1Ev(&high);
+}
+
+uint64_t SwAkeStateMask::mask() const
+{
+	return m_mask;
+}
+
+
+bool SwAkeStateTracker::allowsTypeMaskForResponse(uint64_t typeMask,
+						   const SwAkePacket *pkt,
+						   uint8_t allow) const
+{
+	if (m_stateMask == NULL)
+		return false;
+	if ((typeMask & m_stateMask->mask()) == 0)
+		return false;
+	int flag = 0;
+
+	/* type-mask 0x1 is the only per-type vtable whose slot-34
+	 * getter is not a return-zero stub: it tests bit 0 of +0x25 */
+	if (typeMask == 0x1ull)
+		flag = (pkt->rawExchangeKey() & 1) != 0;
+	return flag == 0 || allow == 0;
+}
+
+bool SwAkeStateTracker::allowsSerializedCtype(SwAkePacket *pkt) const
+{
+	if (m_stateMask == NULL)
+		return false;
+	uint8_t *wire = NULL;
+	uint32_t len = 0;
+
+	if (pkt->serialize(&wire, &len) != 0 || len < 6)
+		return false;
+	uint64_t bit;
+
+	switch (wire[5]) {
+	case 1: bit = 0x10000ull; break;
+	case 2: bit = 0x20000ull; break;
+	case 3: bit = 0x40000ull; break;
+	case 4: bit = 0x80000ull; break;
+	case 0xC0: bit = 0x100000ull; break;
+	case 0x80: bit = 0x200000ull; break;
+	case 0xFF: bit = 0x400000ull; break;
+	case 0x91: bit = 0x2000000ull; break;
+	case 0x11: bit = 0x4000000ull; break;
+	case 0x12: bit = 0x8000000ull; break;
+	case 0x92: bit = 0x10000000ull; break;
+	case 0x90: bit = 0x20000000ull; break;
+	case 0x13: bit = 0x40000000ull; break;
+	case 5: bit = 0x8000ull; break;
+	case 0x82: bit = 0x80000000ull; break;
+	case 0xA0: bit = 0x4000000000ull; break;
+	case 0x21: bit = 0x8000000000ull; break;
+	case 0x24: bit = 0x10000000000ull; break;
+	case 0x28: bit = 0x20000000000ull; break;
+	case 0x22: bit = 0x40000000000ull; break;
+	case 0x23: bit = 0x80000000000ull; break;
+	default: bit = ~0ull; break;
+	}
+	return (bit & m_stateMask->mask()) != 0;
+}
+
+bool SwAkeStateTracker::allowsCtype(const SwAkePacket *pkt) const
+{
+	if (m_stateMask == NULL)
+		return false;
+	uint64_t bit;
+
+	switch (pkt->rawCtype()) {
+	case 1: bit = 0x10000ull; break;
+	case 2: bit = 0x20000ull; break;
+	case 3: bit = 0x40000ull; break;
+	case 4: bit = 0x80000ull; break;
+	case 0xC0: bit = 0x100000ull; break;
+	case 0x80: bit = 0x200000ull; break;
+	case 0xFF: bit = 0x400000ull; break;
+	case 0x91: bit = 0x2000000ull; break;
+	case 0x11: bit = 0x4000000ull; break;
+	case 0x12: bit = 0x8000000ull; break;
+	case 0x92: bit = 0x10000000ull; break;
+	case 0x90: bit = 0x20000000ull; break;
+	case 0x13: bit = 0x40000000ull; break;
+	case 5: bit = 0x8000ull; break;
+	case 0x82: bit = 0x80000000ull; break;
+	case 0xA0: bit = 0x4000000000ull; break;
+	case 0x21: bit = 0x8000000000ull; break;
+	case 0x24: bit = 0x10000000000ull; break;
+	case 0x28: bit = 0x20000000000ull; break;
+	case 0x22: bit = 0x40000000000ull; break;
+	case 0x23: bit = 0x80000000000ull; break;
+	default: bit = ~0ull; break;
+	}
+	return (bit & m_stateMask->mask()) != 0;
+}
+
+bool SwAkeStateTracker::allowsTypeMask(uint64_t typeMask) const
+{
+	if (m_stateMask == NULL)
+		return false;
+	return (typeMask & m_stateMask->mask()) != 0;
+}
+
+bool SwAkeStateTracker::stateMaskBit0() const
+{
+	return m_stateMask != NULL && (m_stateMask->m_mask & 1) != 0;
+}
+
 void SwAkeStateTracker::transition(SwAkePhase nextPhase, uint64_t allowedMask)
 {
 	m_phase = nextPhase;
@@ -144,17 +302,7 @@ void SwAkeStateTracker::transition(SwAkePhase nextPhase, uint64_t allowedMask)
 	m_stateMask = &m_mask;
 }
 
-bool SwAkeStateTracker::isInAuth() const
-{
-	return m_phase >= SW_AKE_PHASE_AUTH_START &&
-	       m_phase <= SW_AKE_PHASE_WAIT_RTT_VERIFY;
-}
 
-bool SwAkeStateTracker::isInMove() const
-{
-	return m_phase >= SW_AKE_PHASE_WAIT_MV_INIT_RSP &&
-	       m_phase <= SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP;
-}
 
 /* ---- SwAkeSessionTable ---- */
 
@@ -394,12 +542,13 @@ SwAkeSessionBase::SwAkeSessionBase(uint32_t sessionId, const SwAkeConfig &config
 	  m_channel(channel), m_isMoveAuth(isMoveAuth), m_procInfo(NULL),
 	  m_keyType(0), m_keyPending(0), m_srmUpdateNeeded(0), m_state(NULL),
 	  m_protocol(NULL), m_cmdTimer(NULL), m_localSrm(NULL), m_peerSrm(NULL),
-	  m_localCert(NULL), m_peerCert(NULL), m_buffer(NULL), m_packet4C(NULL),
-	  m_packet50(NULL), m_crypto(NULL), m_thread(NULL), m_packet5C(NULL),
-	  m_packet60(NULL), m_worker(NULL), m_packet68(NULL), m_buildContext(NULL),
+	  m_localCert(NULL), m_peerCert(NULL), m_buffer(NULL), m_ephemeralKey(NULL),
+	  m_requestGeneration(0), m_crypto(NULL), m_thread(NULL), m_challengePacket(NULL),
+	  m_responsePacket(NULL), m_responseCommandPacket(NULL), m_movePacket(NULL),
+	  m_buildContext(NULL),
 	  m_exchangeContext(NULL), m_sessionContext(NULL), m_moveContext(NULL),
-	  m_rttN(0xFFFFu), m_rttGap(0), m_peerSrmVersion(0), m_peerSrmGen(0),
-	  m_srmGap(0), m_moveSubOp(0), m_tailByte1(0), m_tailByte2(0),
+	  m_rttN(0xFFFFu), m_rttGap(0), m_rttSetupPacket(NULL),
+	  m_moveSubOp(0), m_tailByte1(0), m_tailByte2(0),
 	  m_peerAddr(), m_localHost(), m_lastError(0)
 {
 	memset(m_stateMasks, 0, sizeof(m_stateMasks));
@@ -429,6 +578,19 @@ SwAkeSessionBase::~SwAkeSessionBase()
 	m_crypto = NULL;
 	delete m_protocol;
 	m_protocol = NULL;
+}
+
+int SwAkeSessionBase::beginMove(uint32_t moveSessionId, uint8_t labelValid)
+{
+	uint8_t result = m_isMove;
+
+	if (result == 0) {
+		m_isMove = 1;
+		m_moveSessionId = moveSessionId;
+		m_moveLabelValid = labelValid;
+		return labelValid;
+	}
+	return result;
 }
 
 void SwAkeSessionBase::cleanupObjects()
@@ -491,7 +653,7 @@ int SwAkeSessionBase::initSession()
 	m_cmdTimer = new (std::nothrow) SwAkeCmdTimerThread(NULL);
 	if (m_cmdTimer == NULL)
 		return 2;
-	m_protocol = new (std::nothrow) SwAkeProtocol(m_sessionId, this, 0, 0, 0, 0);
+	m_protocol = new (std::nothrow) SwAkeProtocol(m_sessionId, this, 0, 0, 0, (uint32_t)(uintptr_t)m_procInfo);
 	if (m_protocol == NULL)
 		return 2;
 	int protocolErr = m_protocol->process();
@@ -581,137 +743,235 @@ int SwAkeSessionBase::computeRttMacPair(uint8_t outMac10[10], uint8_t mode)
 
 extern "C" int swSessionReleaseObjectCopy(void *self, void **slot);
 
-/* release the five session object slots at +0x18..+0x28, highest first */
-struct SwSessionReleaseView {
-	unsigned char gap18[0x18];
-	void *slotOne;
-	void *slotTwo;
-	void *slotThree;
-	void *slotFour;
-	void *slotFive;
-};
-
+/* release the five mask slots at +0x18..+0x28, highest first */
 extern "C" int swSessionReleaseFieldsCopy(void *self)
 {
-	struct SwSessionReleaseView *view = (struct SwSessionReleaseView *)self;
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
 
-	swSessionReleaseObjectCopy(self, &view->slotFive);
-	swSessionReleaseObjectCopy(self, &view->slotFour);
-	swSessionReleaseObjectCopy(self, &view->slotThree);
-	swSessionReleaseObjectCopy(self, &view->slotTwo);
-	return swSessionReleaseObjectCopy(self, &view->slotOne);
+	swSessionReleaseObjectCopy(self, reinterpret_cast<void **>(&host->m_r4));
+	swSessionReleaseObjectCopy(self, reinterpret_cast<void **>(&host->m_r3));
+	swSessionReleaseObjectCopy(self, reinterpret_cast<void **>(&host->m_r2));
+	swSessionReleaseObjectCopy(self, reinterpret_cast<void **>(&host->m_r1));
+	return swSessionReleaseObjectCopy(self,
+					  reinterpret_cast<void **>(&host->m_r0));
 }
 
 extern "C" int swSessionObjectResetCopy(void *self);
 
-/* release the +0xA0 object under the +0x30 mutex */
-struct SwSessionLockView {
-	unsigned char gap30[0x30];
-	SwMutex mutex;			/* +0x30 */
-	unsigned char gap60[0x40];
-	void *object;			/* +0xA0 */
-};
-
+/* release the +0xA0 protocol unit under the +0x30 mutex */
 extern "C" void swSessionLockedReleaseCopy(void *self)
 {
-	struct SwSessionLockView *view = (struct SwSessionLockView *)self;
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
 	SwScopedLock lock;
 
-	if (lock.lock(view->mutex) != 0 && view->object != NULL) {
-		((void (*)(void *))(*(void ***)view->object)[1])(view->object);
-		view->object = NULL;
+	if (lock.lock(host->m_mutex1) != 0 && host->m_unit != NULL) {
+		delete host->m_unit;
+		host->m_unit = NULL;
 	}
 }
 
-/* release the +0x98/+0x9C/+0x90 objects */
-struct SwSessionObjectsView {
-	unsigned char gap90[0x90];
-	void *object90;			/* +0x90 */
-	unsigned char gap94[4];
-	void *object98;			/* +0x98 */
-	void *object9c;			/* +0x9C */
-};
-
+/* release the tracker, the channel and the condition */
 extern "C" int swSessionReleaseObjectsCopy(void *self)
 {
-	struct SwSessionObjectsView *view = (struct SwSessionObjectsView *)self;
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
 	int result;
 
 	swSessionLockedReleaseCopy(self);
-	if (view->object98 != NULL) {
-		((void (*)(void *))(*(void ***)view->object98)[1])(
-			view->object98);
-		view->object98 = NULL;
+	if (host->m_tracker != NULL) {
+		delete host->m_tracker;
+		host->m_tracker = NULL;
 	}
-	if (view->object9c != NULL) {
+	if (host->m_channel != NULL) {
 		swSessionObjectResetCopy(self);
-		if (view->object9c != NULL)
-			((void (*)(void *))(*(void ***)view->object9c)[1])(
-				view->object9c);
-		view->object9c = NULL;
+		if (host->m_channel != NULL) {
+			delete host->m_channel;
+			host->m_channel = NULL;
+		}
 	}
-	result = (int)(uintptr_t)view->object90;
+	result = (int)(uintptr_t)host->m_cond;
 	if (result != 0) {
-		((void (*)(void *))(*(void ***)view->object90)[1])(
-			view->object90);
-		view->object90 = NULL;
+		delete host->m_cond;
+		host->m_cond = NULL;
 		return 0;
 	}
 	return result;
 }
 
-/* reset the object at +0x9C through slots 10, 11 and 12 */
-struct SwSessionResetView {
-	unsigned char gap9c[0x9C];
-	void *object;
-};
-
+/* reset the channel at +0x9C through slots 10, 11 and 12 */
 extern "C" int swSessionObjectResetCopy(void *self)
 {
-	struct SwSessionResetView *view = (struct SwSessionResetView *)self;
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
 	int result;
 
-	if (view->object == NULL)
+	if (host->m_channel == NULL)
 		return 4;
-	((void (*)(void *))(*(void ***)view->object)[10])(view->object);
-	result = ((int (*)(void *))(*(void ***)view->object)[11])(view->object);
+	host->m_channel->abort();
+	result = host->m_channel->disconnectSocket();
 	if (result == 0)
-		return ((int (*)(void *))(*(void ***)view->object)[12])(
-			view->object);
+		return host->m_channel->close();
 	return result;
 }
 
-/* full session object teardown: release objects, then the two mutexes */
-static void *g_swSessionObjectVtable[12];
+/* create the session object's five state masks (0x8101EDD6) */
+extern "C" unsigned long long g_swMaskEfd0;
+extern "C" unsigned long long g_swMaskEfd8;
+extern "C" unsigned long long g_swMaskEfe0;
+extern "C" unsigned long long g_swMaskEfe8;
+extern "C" unsigned long long g_swMaskEe90;
 
-struct SwSessionDestroyView {
-	void *vptr;
-	unsigned char gap04[0x2C];
-	SwMutex mutex30;		/* +0x30 */
-	SwMutex mutex60;		/* +0x60 */
-};
+extern "C" int swByteClearCopy01(void *self);
+SwAkeStateMask *swAkeMaskCreateCopy(void *owner, SwAkeStateMask **slot,
+				     uint64_t mask);
 
-extern "C" void *swSessionObjectDestroyCopy(void *self)
+extern "C" int swAkeSessionMaskSetCreateCopy(void *self)
 {
-	struct SwSessionDestroyView *view = (struct SwSessionDestroyView *)self;
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
 
-	*(void **)self = g_swSessionObjectVtable;
+	swAkeMaskCreateCopy(self, &host->m_r0, g_swMaskEfd0);
+	swAkeMaskCreateCopy(self, &host->m_r1, g_swMaskEfd8);
+	swAkeMaskCreateCopy(self, &host->m_r2, g_swMaskEfe0);
+	swAkeMaskCreateCopy(self, &host->m_r3, g_swMaskEfe8);
+	swAkeMaskCreateCopy(self, &host->m_r4, g_swMaskEe90);
+	if (host->m_r0 == NULL || host->m_r1 == NULL || host->m_r2 == NULL ||
+	    host->m_r3 == NULL || host->m_r4 == NULL)
+		return 2;
+	return 0;
+}
+
+/* re-initialize the session state: release, masks, condition, tracker
+ * (0x8101FDFE) */
+extern "C" int swSessionStateReinitCopy(void *self)
+{
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
+	int result;
+
 	swSessionReleaseObjectsCopy(self);
 	swSessionReleaseFieldsCopy(self);
-	view->mutex60.~SwMutex();
-	view->mutex30.~SwMutex();
-	return self;
+	result = swAkeSessionMaskSetCreateCopy(self);
+	if (result == 0) {
+		result = host->m_mutex2.createCondition(&host->m_cond);
+		if (result == 0)
+			result = (host->m_cond == NULL);
+	}
+	if (result == 0) {
+		if (host->m_r0 != NULL) {
+			if (host->m_tracker != NULL) {
+				delete host->m_tracker;
+				host->m_tracker = NULL;
+			}
+			SwAkeStateTracker *tracker = new (std::nothrow)
+				SwAkeStateTracker(
+					(SwAkePhase)(uintptr_t)host->m_r0);
+
+			host->m_tracker = tracker;
+			if (host->m_tracker == NULL)
+				result = 2;
+		} else {
+			result = 1;
+		}
+	}
+	if (result != 0) {
+		swSessionReleaseObjectsCopy(self);
+		swSessionReleaseFieldsCopy(self);
+	}
+	return result;
 }
 
-extern "C" void swSessionObjectDeleteCopy(void *self)
+/* clear the session flag, notify the +0x9C object and signal the waiters
+ * (0x810209A0) */
+extern "C" void swSessionAbortBroadcastCopy(void *self)
 {
-	swSessionObjectDestroyCopy(self);
-	operator delete(self);
+	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
+	SwScopedLock lock;
+
+	if (lock.lock(host->m_mutex1)) {
+		swByteClearCopy01((void *)(uintptr_t)host->m_d);
+		if (host->m_channel != NULL)
+			host->m_channel->cancel();
+		char locked = host->m_mutex2.lock();
+
+		if (host->m_cond != NULL)
+			host->m_cond->signal();
+		if (locked != 0)
+			host->m_mutex2.unlock();
+	}
 }
 
-extern "C" void *swSessionObjectDestroyForwardCopy(void *self)
+/* session object view for the channel slot at +0x9C (0x8101F6E2) */
+
+/* replace the +0x9C channel and connect it (0x8101F6E2) */
+
+/* the session's notification interface: its vtable slots 0/1 are the
+ * destructors and slots 2..4 the three masked callbacks */
+class SwAkeMaskedNotifier {
+public:
+	virtual void destroy() = 0;			/* slot 0 */
+	virtual void deleteSelf() = 0;			/* slot 1 */
+	virtual int notifyAuth(int value, uint8_t label) = 0;	/* slot 2 */
+	virtual int notifySrm(int value, uint8_t label) = 0;	/* slot 3 */
+	virtual int notifyMove(int value, uint8_t label) = 0;	/* slot 4 */
+};
+
+/* masked virtual dispatch on the +0x2C state tracker (0x810255FC) */
+extern "C" int swAkeMaskDispatchCopy(void *self, int value, uint8_t label)
 {
-	return swSessionObjectDestroyCopy(self);
+	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
+	SwAkeMaskedNotifier *notifier = (SwAkeMaskedNotifier *)self;
+	int result;
+
+	if (session->m_state == NULL)
+		return 0;
+	result = swTrackerMaskPredCopy09(session->m_state);
+	if (result != 0)
+		return result;
+	result = swTrackerMaskPredCopy10(session->m_state);
+	if (result != 0)
+		return result;
+	result = swTrackerMaskPredCopy11(session->m_state);
+	if (result != 0)
+		return result;
+	if (swAkeMaskPredAuth(session->m_state) != 0)
+		return notifier->notifyAuth(value, label);
+	if (swAkeMaskPredSrm(session->m_state) != 0)
+		return notifier->notifySrm(value, label);
+	result = swAkeMaskPredMove(session->m_state);
+	if (result != 0)
+		return notifier->notifyMove(value, label);
+	return result;
+}
+
+/* start the device stream: compute the 20-byte RTT MAC pair and store the two
+ * 10-byte halves (0x81025246) */
+extern "C" int swSessionStartDeviceStreamCopy(void *self, uint8_t gate)
+{
+	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
+	struct SwStreamKeyPair {
+		unsigned char first[10];
+		unsigned char second[10];
+	} keys;
+	SdiDevice *device = NULL;
+	int result;
+
+	if (session->m_rttN > 0x3FF)
+		return 1;
+	memset(&keys, 0, sizeof(keys));
+	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+		return 1;
+	result = device->computeRttMac(
+		keys.first,
+		(uint8_t)(session->m_isMove ? session->m_moveSessionId
+					    : session->m_sessionId),
+		(uint8_t)session->m_keyType, session->m_rttN, gate);
+	if (result != 0) {
+		memset(session->m_rttMacA, 0, sizeof(session->m_rttMacA));
+		memset(session->m_rttMacB, 0, sizeof(session->m_rttMacB));
+	} else {
+		memcpy(session->m_rttMacA, keys.first,
+		       sizeof(session->m_rttMacA));
+		memcpy(session->m_rttMacB, keys.second,
+		       sizeof(session->m_rttMacB));
+	}
+	return result;
 }
 
 int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode)
@@ -726,24 +986,7 @@ int SwAkeSessionBase::sendAckResponse(const SwAkePacket *req, uint8_t statusCode
 	return m_channel->sendPacket(&rsp);
 }
 
-/* stream parameter block the session hands to the SdiDevice slot 7 */
-struct SwAkeStreamParamsView {
-	unsigned char gap[0xA0];
-	unsigned char data[8];
-};
-
-int swAkeSessionConfigureStreamCopy(void *self)
-{
-	struct SwAkeStreamParamsView *view = (struct SwAkeStreamParamsView *)self;
-	SdiDevice *device = NULL;
-
-	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
-		return 1;
-	return ((int (*)(SdiDevice *, void *, int))(*(void ***)device)[7])(
-		device, view->data, 8);
-}
-
-extern "C" int swTrackerSetPhaseCopy(void *self, void *mask);
+extern "C" int swTrackerSetPhaseCopy(void *self, SwAkeStateMask *mask);
 extern "C" int swLockGuardReleaseCopy(void *self);
 
 /* one received AKE packet's info block: the two 8-byte tokens and the AKE info */
@@ -754,22 +997,15 @@ struct SwAkeInfoBlock {
 };
 
 struct SwAkePacketSourceVtable {
-	void *slots[15];
+	void *dtor0;						/* +0x00 */
+	void *dtor1;						/* +0x04 */
+	int (*release)(void *self);				/* +0x08 */
+	void *slots[12];					/* +0x0C..+0x38 */
 	int (*readInfo)(void *self, void **data, int *size);	/* +0x3C */
 };
 
 struct SwAkePacketSource {
 	struct SwAkePacketSourceVtable *vtable;	/* +0x00 */
-};
-
-struct SwAkeSessionProcessView {
-	void *vptr;			/* +0x00 */
-	unsigned int akeLabel;		/* +0x04 */
-	unsigned char gap08[0x18];
-	void *phaseOk;			/* +0x20 */
-	void *phaseFail;		/* +0x24 */
-	unsigned char gap28[0x70];
-	void *tracker;			/* +0x98 */
 };
 
 extern "C" int swSessionClearAndNotifyCopy(void *self, int error);
@@ -778,8 +1014,7 @@ extern "C" int swSessionPhaseBeginCopy(void *self);
 
 extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 {
-	struct SwAkeSessionProcessView *self =
-		(struct SwAkeSessionProcessView *)selfPtr;
+	SwAkeProtocolHost *self = (SwAkeProtocolHost *)selfPtr;
 	struct SwAkePacketSource *source = (struct SwAkePacketSource *)sourcePtr;
 	struct SwAkeInfoBlock *info;
 	SdiDevice *device = NULL;
@@ -791,7 +1026,7 @@ extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 	unsigned char akeInfo[0xA];
 	unsigned char verified;
 
-	if (self->tracker == NULL || self->phaseFail == NULL) {
+	if (self->m_tracker == NULL || self->m_r3 == NULL) {
 		swSessionClearAndNotifyCopy(self, 1);
 		return;
 	}
@@ -808,9 +1043,9 @@ extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 			memcpy(akeInfo, info->akeInfo, 0xA);
 			SdiDevice::getInstance(&device);
 			if (device != NULL) {
-				result = ((int (*)(SdiDevice *, unsigned char *, unsigned int, void *, void *, void *))(*(void ***)device)[35])(
-					device, &verified, self->akeLabel,
-					random, exchangeKey, akeInfo);
+				result = device->verifyMoveMac(
+					&verified, (uint8_t)self->m_a, random,
+					exchangeKey, akeInfo);
 			} else {
 				result = 1;
 			}
@@ -819,7 +1054,8 @@ extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 		}
 		if (result == 0) {
 			if (verified != 0) {
-				swTrackerSetPhaseCopy(self->tracker, self->phaseOk);
+				swTrackerSetPhaseCopy(self->m_tracker,
+						      self->m_r2);
 				swSessionStateClearForwardCopy(self);
 			} else {
 				result = swSessionPhaseBeginCopy(self);
@@ -827,7 +1063,7 @@ extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 		}
 	}
 	if (result != 0) {
-		swTrackerSetPhaseCopy(self->tracker, self->phaseFail);
+		swTrackerSetPhaseCopy(self->m_tracker, self->m_r3);
 		swSessionClearAndNotifyCopy(self, result);
 	}
 }
@@ -843,8 +1079,7 @@ struct SwAkeInfoBlockVariant {
 extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
 						 void *sourcePtr)
 {
-	struct SwAkeSessionProcessView *self =
-		(struct SwAkeSessionProcessView *)selfPtr;
+	SwAkeProtocolHost *self = (SwAkeProtocolHost *)selfPtr;
 	struct SwAkePacketSource *source = (struct SwAkePacketSource *)sourcePtr;
 	struct SwAkeInfoBlockVariant *info;
 	SdiDevice *device = NULL;
@@ -857,7 +1092,7 @@ extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
 	unsigned char verified;
 	unsigned char version;
 
-	if (self->tracker == NULL || self->phaseFail == NULL) {
+	if (self->m_tracker == NULL || self->m_r3 == NULL) {
 		swSessionClearAndNotifyCopy(self, 1);
 		return;
 	}
@@ -876,9 +1111,9 @@ extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
 			(void)version;
 			SdiDevice::getInstance(&device);
 			if (device != NULL) {
-				result = ((int (*)(SdiDevice *, unsigned char *, unsigned int, void *, void *, void *))(*(void ***)device)[35])(
-					device, &verified, self->akeLabel,
-					random, exchangeKey, akeInfo);
+				result = device->verifyMoveMac(
+					&verified, (uint8_t)self->m_a, random,
+					exchangeKey, akeInfo);
 			} else {
 				result = 1;
 			}
@@ -887,7 +1122,8 @@ extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
 		}
 		if (result == 0) {
 			if (verified != 0) {
-				swTrackerSetPhaseCopy(self->tracker, self->phaseOk);
+				swTrackerSetPhaseCopy(self->m_tracker,
+						      self->m_r2);
 				swSessionStateClearForwardCopy(self);
 			} else {
 				result = swSessionPhaseBeginCopy(self);
@@ -895,7 +1131,7 @@ extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
 		}
 	}
 	if (result != 0) {
-		swTrackerSetPhaseCopy(self->tracker, self->phaseFail);
+		swTrackerSetPhaseCopy(self->m_tracker, self->m_r3);
 		swSessionClearAndNotifyCopy(self, result);
 	}
 }
@@ -905,7 +1141,8 @@ extern "C" int swSessionProcessPacketVariantAndReleaseCopy(void *self,
 {
 	swSessionProcessPacketVariantCopy(self, source);
 	if (source != NULL)
-		return ((int (*)(void *))(*(void ***)source)[2])(source);
+		return ((struct SwAkePacketSource *)source)->vtable->release(
+			source);
 	return (int)(uintptr_t)source;
 }
 
@@ -913,35 +1150,27 @@ extern "C" int swSessionProcessPacketAndReleaseCopy(void *self, void *source)
 {
 	swSessionProcessPacketCopy(self, source);
 	if (source != NULL)
-		return ((int (*)(void *))(*(void ***)source)[2])(source);
+		return ((struct SwAkePacketSource *)source)->vtable->release(
+			source);
 	return (int)(uintptr_t)source;
 }
 
 
 /* reset the phase tracker, destroy the state object and release the lock */
-struct SwAkeSessionResetView {
-	void *vptr;			/* +0x00 */
-	unsigned char gap4[0x28];
-	void *state;			/* +0x2C */
-	unsigned char gap30[0x90];
-	void *phase;			/* +0xC0 */
-	unsigned char gapc4[8];
-	void *lock;			/* +0xCC */
-};
-
-__attribute__((always_inline)) static int swAkeSessionResetView(void *self, unsigned int phaseOffset)
+__attribute__((always_inline)) static int swAkeSessionResetView(
+	void *self, SwAkeStateMask **phaseSlot)
 {
-	struct SwAkeSessionResetView *view = (struct SwAkeSessionResetView *)self;
-	int result = (int)(uintptr_t)view->state;
+	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
+	int result = (int)(uintptr_t)session->m_state;
 
 	if (result != 0) {
-		void *phase = (void *)((uintptr_t)view + phaseOffset);
-
-		result = (int)(uintptr_t)phase;
+		result = (int)(uintptr_t)phaseSlot;
 		if (result != 0) {
-			swTrackerSetPhaseCopy(view->state, phase);
-			((void (*)(void *))(*(void ***)self)[0])(self);
-			return swLockGuardReleaseCopy(view->lock);
+			swTrackerSetPhaseCopy(session->m_state,
+					      (SwAkeStateMask *)phaseSlot);
+			session->~SwAkeSessionBase();
+			return swLockGuardReleaseCopy(
+				(void *)session->m_stateMasks[20]);
 		}
 	}
 	return result;
@@ -949,12 +1178,16 @@ __attribute__((always_inline)) static int swAkeSessionResetView(void *self, unsi
 
 extern "C" int swAkeSessionResetAndStopCopy(void *self)
 {
-	return swAkeSessionResetView(self, 0xC0);
+	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
+
+	return swAkeSessionResetView(self, &session->m_stateMasks[17]);
 }
 
 extern "C" int swAkeSessionResetAndStopAltCopy(void *self)
 {
-	return swAkeSessionResetView(self, 0xCC);
+	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
+
+	return swAkeSessionResetView(self, &session->m_stateMasks[20]);
 }
 
 int SwAkeSessionBase::sendSrmPacket(const void *srmData, uint32_t srmLen)
@@ -984,7 +1217,7 @@ int SwAkeSessionBase::handleSrmCommand(SwAkePacket *pkt)
 		return err;
 	}
 	err = m_peerSrm->setRaw(pkt->body(), pkt->bodySize(), m_peerCert);
-	if (err == 0 && m_peerSrm->version() >= m_peerSrmVersion) {
+	if (err == 0 && m_peerSrm->version() >= peerSrmVersion()) {
 		SdiDevice *dev = NULL;
 		if (SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
 			err = dev->setSrm(m_peerSrm);
@@ -1041,14 +1274,6 @@ void SwAkeSessionBase::onSrmError(int err, uint8_t sendStatus)
 	stopChannel();
 }
 
-void SwAkeSessionBase::onMoveError(int err, uint8_t sendStatus)
-{
-	(void)sendStatus;
-	m_lastError = err;
-	m_state->transition(SW_AKE_PHASE_ERROR, 0);
-	stopChannel();
-}
-
 int SwAkeSessionBase::handleReceivedPacket(SwAkePacket *pkt)
 {
 	if (pkt == NULL)
@@ -1070,22 +1295,11 @@ void SwAkeSessionBase::onAkeTimeout(int errorCode)
 		onMoveError(errorCode, 1);
 }
 
-/* Sony state-tracker primitives: phase at +4, allowed mask at +8 */
-struct SwTrackerMaskView {
-	unsigned int phase;
-	unsigned int pad;
-	unsigned long long mask;
-};
-
+/* Sony state-tracker primitives: the state mask at +4, its 64-bit value at +8 */
 extern "C" int swTrackerMaskEqualsCopy(void *self, unsigned long long mask)
 {
-	return ((struct SwTrackerMaskView *)self)->mask == mask;
+	return ((SwAkeStateMask *)self)->rawMask() == mask;
 }
-
-struct SwTrackerMaskPtrView {
-	void *vptr;
-	void *mask;
-};
 
 extern "C" uint32_t g_swDescriptorTable[170];
 extern "C" uint32_t swDescriptorTableInit(void);
@@ -1095,121 +1309,154 @@ static inline __attribute__((always_inline)) uint64_t swDescriptorMask(uint32_t 
 	return *reinterpret_cast<const uint64_t *>(&g_swDescriptorTable[index]);
 }
 
+bool SwAkeStateTracker::isInAuth() const
+{
+	static const uint16_t indices[] = {
+		24, 26, 28, 30, 32, 34, 36, 38, 40, 42,
+		44, 46, 48, 50, 52, 54, 56, 58, 16, 18,
+	};
+
+	if (m_stateMask == NULL)
+		return false;
+	for (unsigned int i = 0; i < sizeof(indices) / sizeof(indices[0]); ++i) {
+		if (swTrackerMaskEqualsCopy(m_stateMask,
+					    swDescriptorMask(indices[i])) != 0)
+			return true;
+	}
+	return false;
+}
+
+bool SwAkeStateTracker::isInSrm() const
+{
+	static const uint16_t indices[] = {
+		102, 104, 106, 108, 110, 112, 114, 116, 118, 120,
+		122, 124, 126, 128, 130, 132, 134, 136, 138, 140,
+	};
+
+	if (m_stateMask == NULL)
+		return false;
+	for (unsigned int i = 0; i < sizeof(indices) / sizeof(indices[0]); ++i) {
+		if (swTrackerMaskEqualsCopy(m_stateMask,
+					    swDescriptorMask(indices[i])) != 0)
+			return true;
+	}
+	return false;
+}
+
+
 
 extern "C" int swAkeMaskPredAuth(void *self)
 {
-	struct SwTrackerMaskPtrView *view = (struct SwTrackerMaskPtrView *)self;
-	if (view->mask == NULL)
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
+
+	if (tracker->stateMask() == NULL)
 		return 0;
-	return swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(10))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(20))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(22))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(24))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(26))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(28))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(30))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(32))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(34))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(36))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(38))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(40))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(42))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(44))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(46))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(48))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(50))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(52))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(54))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(56))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(58))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(16))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(18))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(78))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(80))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(100))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(102))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(104))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(106))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(108))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(110))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(112))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(114))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(116))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(118))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(120))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(122))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(124))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(126))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(128))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(130))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(132))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(134))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(136))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(138))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(140))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(142))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(96))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(98))
+	return swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(10))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(20))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(22))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(24))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(26))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(28))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(30))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(32))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(34))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(36))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(38))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(40))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(42))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(44))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(46))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(48))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(50))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(52))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(54))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(56))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(58))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(16))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(18))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(78))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(80))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(100))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(102))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(104))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(106))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(108))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(110))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(112))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(114))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(116))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(118))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(120))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(122))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(124))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(126))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(128))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(130))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(132))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(134))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(136))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(138))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(140))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(142))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(96))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(98))
 	       ;
 }
 
 extern "C" int swAkeMaskPredSrm(void *self)
 {
-	struct SwTrackerMaskPtrView *view = (struct SwTrackerMaskPtrView *)self;
-	if (view->mask == NULL)
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
+
+	if (tracker->stateMask() == NULL)
 		return 0;
-	return swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(60))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(62))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(64))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(66))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(72))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(74))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(144))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(146))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(148))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(150))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(156))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(158))
+	return swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(60))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(62))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(64))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(66))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(72))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(74))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(144))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(146))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(148))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(150))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(156))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(158))
 	       ;
 }
 
 extern "C" int swAkeMaskPredMove(void *self)
 {
-	struct SwTrackerMaskPtrView *view = (struct SwTrackerMaskPtrView *)self;
-	if (view->mask == NULL)
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
+
+	if (tracker->stateMask() == NULL)
 		return 0;
-	return swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(12))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(14))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(84))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(86))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(88))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(90))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(92))
-	       || swTrackerMaskEqualsCopy(view->mask, swDescriptorMask(94))
+	return swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(12))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(14))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(84))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(86))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(88))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(90))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(92))
+	       || swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(94))
 	       ;
 }
 
 
-extern "C" int swTrackerSetPhaseCopy(void *self, void *mask)
+extern "C" int swTrackerSetPhaseCopy(void *self, SwAkeStateMask *mask)
 {
-	((struct SwTrackerMaskPtrView *)self)->mask = mask;
-	return (int)mask;
+	((SwAkeStateTracker *)self)->setStateMask(mask);
+	return (int)(uintptr_t)mask;
 }
 
-
-struct SwTrackerHolderView {
-	unsigned char gap[4];
-	void *tracker;
-};
 
 
 extern "C" int swTrackerMaskPredCopy01(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(164)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(164)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1221,11 +1468,11 @@ extern "C" int swTrackerMaskPredCopy01(void *self)
 
 extern "C" int swTrackerMaskPredCopy02(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(166)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(166)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1237,11 +1484,11 @@ extern "C" int swTrackerMaskPredCopy02(void *self)
 
 extern "C" int swTrackerMaskPredCopy03(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(168)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(168)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1253,11 +1500,11 @@ extern "C" int swTrackerMaskPredCopy03(void *self)
 
 extern "C" int swTrackerMaskPredCopy04(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(92)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(92)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1269,11 +1516,11 @@ extern "C" int swTrackerMaskPredCopy04(void *self)
 
 extern "C" int swTrackerMaskPredCopy05(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(84)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(84)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1285,11 +1532,11 @@ extern "C" int swTrackerMaskPredCopy05(void *self)
 
 extern "C" int swTrackerMaskPredCopy06(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(90)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(90)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1301,11 +1548,11 @@ extern "C" int swTrackerMaskPredCopy06(void *self)
 
 extern "C" int swTrackerMaskPredCopy07(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(88)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(88)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1317,11 +1564,11 @@ extern "C" int swTrackerMaskPredCopy07(void *self)
 
 extern "C" int swTrackerMaskPredCopy08(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(94)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(94)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1333,13 +1580,13 @@ extern "C" int swTrackerMaskPredCopy08(void *self)
 
 extern "C" int swTrackerMaskPredCopy09(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(8)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(8)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(70)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(70)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1351,13 +1598,13 @@ extern "C" int swTrackerMaskPredCopy09(void *self)
 
 extern "C" int swTrackerMaskPredCopy10(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(68)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(68)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(152)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(152)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1369,13 +1616,13 @@ extern "C" int swTrackerMaskPredCopy10(void *self)
 
 extern "C" int swTrackerMaskPredCopy11(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(76)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(76)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(160)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(160)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1387,15 +1634,15 @@ extern "C" int swTrackerMaskPredCopy11(void *self)
 
 extern "C" int swTrackerMaskPredCopy12(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(84)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(84)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(86)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(86)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(88)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(88)) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1407,15 +1654,15 @@ extern "C" int swTrackerMaskPredCopy12(void *self)
 
 extern "C" int swTrackerMaskPredCopy13(void *self)
 {
-	struct SwTrackerHolderView *view = (struct SwTrackerHolderView *)self;
+	SwAkeStateTracker *tracker = (SwAkeStateTracker *)self;
 	unsigned char result = 0;
 
-	if (view->tracker != NULL) {
-		if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(90)) != 0)
+	if (tracker->stateMask() != NULL) {
+		if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(90)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(92)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(92)) != 0)
 			result = 1;
-		else if (swTrackerMaskEqualsCopy(view->tracker, swDescriptorMask(94)) != 0)
+		else if (swTrackerMaskEqualsCopy(tracker->stateMask(), swDescriptorMask(94)) != 0)
 			result = 1;
 		else
 			result = 0;

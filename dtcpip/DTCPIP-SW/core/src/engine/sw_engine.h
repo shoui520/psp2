@@ -55,19 +55,22 @@ public:
 class SwAkeConfig {
 public:
 	SwAkeConfig(uint8_t akeProc = 4, uint8_t exchKeyType = 8, uint8_t versionFlag = 1);
+	SwAkeConfig(const SwAkeConfig &other);
 	virtual ~SwAkeConfig();
 
 	SwAkeConfig &operator=(const SwAkeConfig &other);
 
 	uint8_t akeProcedure() const { return m_akeProcedure; }
-	uint8_t exchangeKeyType() const { return m_exchKeyType; }
+	__attribute__((always_inline)) uint8_t exchangeKeyType() const
+	{
+		return m_exchKeyType;
+	}
 	uint8_t versionFlag() const { return m_versionFlag; }
 
 private:
 	uint8_t m_akeProcedure;
 	uint8_t m_exchKeyType;
 	uint8_t m_versionFlag;
-	uint8_t m_reserved;
 };
 
 /* ---- SwAkeProcedureInfo (negotiated AKE procedure + label state) ---- */
@@ -79,12 +82,12 @@ public:
 	int set(uint8_t akeProc, uint8_t exchKeyType, uint8_t akeLabel);
 	void setMove(uint8_t akeLabel);
 
-	uint8_t akeProcedure() const { return m_akeProcedure; }
-	uint8_t exchangeKeyType() const { return m_exchKeyType; }
+	uint8_t akeProcedure() const;
+	uint8_t exchangeKeyType() const;
 	uint8_t akeLabel() const { return m_akeLabel; }
-	uint8_t isMove() const { return m_isMove; }
+	uint8_t isMove() const;
 
-private:
+public:
 	uint8_t m_akeProcedure;
 	uint8_t m_exchKeyType;
 	uint8_t m_akeLabel;
@@ -113,13 +116,18 @@ enum SwAkePhase {
 	SW_AKE_PHASE_ERROR
 };
 
+class SwAkePacket;
+
 class SwAkeStateMask {
 public:
+	friend class SwAkeStateTracker;
+
 	explicit SwAkeStateMask(uint64_t mask = 0) : m_mask(mask) {}
 	virtual ~SwAkeStateMask() {}
 
-	uint64_t mask() const { return m_mask; }
-	void setMask(uint64_t m) { m_mask = m; }
+	uint64_t mask() const;
+	__attribute__((always_inline)) uint64_t rawMask() const { return m_mask; }
+	__attribute__((always_inline)) void setMask(uint64_t m) { m_mask = m; }
 	bool allows(uint64_t pktBit) const { return (m_mask & pktBit) != 0; }
 	bool equals(const SwAkeStateMask &other) const { return m_mask == other.m_mask; }
 
@@ -135,7 +143,7 @@ public:
 	void transition(SwAkePhase nextPhase, uint64_t allowedMask = 0);
 	__attribute__((always_inline)) void setStateMask(SwAkeStateMask *mask) { m_stateMask = mask; }
 	SwAkePhase phase() const { return m_phase; }
-	SwAkeStateMask *stateMask() const { return m_stateMask; }
+	__attribute__((always_inline)) SwAkeStateMask *stateMask() const { return m_stateMask; }
 	const SwAkeStateMask &allowedMask() const { return m_mask; }
 
 	bool isDone() const { return m_phase == SW_AKE_PHASE_DONE; }
@@ -144,18 +152,27 @@ public:
 		return m_phase == SW_AKE_PHASE_ERROR;
 	}
 	bool isInAuth() const;
-	__attribute__((always_inline)) bool isInSrm() const
+	bool allowsTypeMask(uint64_t typeMask) const;
+	bool allowsCtype(const SwAkePacket *pkt) const;
+	bool allowsSerializedCtype(SwAkePacket *pkt) const;
+	bool allowsTypeMaskForResponse(uint64_t typeMask,
+				       const SwAkePacket *pkt,
+				       uint8_t allow) const;
+	bool isInSrm() const;
+	__attribute__((always_inline)) bool isInMove() const
 	{
-		return m_phase == SW_AKE_PHASE_WAIT_SRM_CMD ||
-		       m_phase == SW_AKE_PHASE_WAIT_SRM_RSP;
+		return m_phase >= SW_AKE_PHASE_WAIT_MV_INIT_RSP &&
+		       m_phase <= SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP;
 	}
-	bool isInMove() const;
 	bool isMoveFinalize() const { return m_phase == SW_AKE_PHASE_WAIT_MV_FINALIZE_RSP; }
 	bool isMoveComplete() const { return m_phase == SW_AKE_PHASE_WAIT_MV_COMPLETE_RSP; }
+	bool stateMaskBit0() const;
 
 private:
 	SwAkeStateMask *m_stateMask;
+public:
 	SwAkePhase m_phase;
+private:
 	SwAkeStateMask m_mask;
 };
 
@@ -213,7 +230,7 @@ public:
 	virtual void onKeyCommitted(int error, uint8_t sendStatus) = 0;
 	virtual void onAuthError(int err, uint8_t sendStatus);
 	virtual void onSrmError(int err, uint8_t sendStatus);
-	virtual void onMoveError(int err, uint8_t sendStatus);
+	virtual void onMoveError(int err, uint8_t sendStatus) = 0;
 	virtual int initSession();
 	virtual int computeRttMacPair(uint8_t outMac10[10], uint8_t mode);
 	virtual int handleReceivedPacket(SwAkePacket *pkt);
@@ -223,6 +240,7 @@ public:
 	bool isActive() const { return m_active != 0; }
 	SwAkeStateTracker *stateTracker() { return m_state; }
 	__attribute__((always_inline)) SwAkeTcpChannel *channel() const { return m_channel; }
+	int beginMove(uint32_t moveSessionId, uint8_t labelValid);
 	int notifyState(int error);
 	void stopChannel();
 	int checkPeerTtl();
@@ -246,6 +264,22 @@ protected:
 	}
 	int sendAckResponse(const SwAkePacket *req, uint8_t statusCode = 0x0F);
 
+	__attribute__((always_inline)) uint16_t peerSrmVersion() const
+	{
+		return (uint16_t)((m_alignment[0] << 8) | m_alignment[1]);
+	}
+	__attribute__((always_inline)) void setPeerSrmVersion(uint16_t version)
+	{
+		m_alignment[0] = (uint8_t)(version >> 8);
+		m_alignment[1] = (uint8_t)version;
+	}
+	__attribute__((always_inline)) uint8_t peerSrmGen() const { return (uint8_t)(m_alignment[2] & 0x0F); }
+	__attribute__((always_inline)) void setPeerSrmGen(uint8_t generation)
+	{
+		m_alignment[2] = (uint8_t)(generation & 0x0F);
+	}
+
+public:
 	uint32_t m_sessionId;			/* +0x04 */
 	uint8_t m_isMove;			/* +0x08 */
 	uint8_t m_isMoveGap[3];
@@ -271,14 +305,14 @@ protected:
 	SwCert *m_localCert;			/* +0x40 */
 	SwCert *m_peerCert;			/* +0x44 */
 	uint8_t *m_buffer;			/* +0x48 */
-	SwAkePacket *m_packet4C;		/* +0x4C */
-	SwAkePacket *m_packet50;		/* +0x50 */
+	uint8_t *m_ephemeralKey;		/* +0x4C: 20-byte EC private key (genKeyPair out) */
+	uint8_t m_requestGeneration;		/* +0x50: compareForExchange outRequestGen */
 	SwAkeCryptoBlock *m_crypto;		/* +0x54 */
 	SwSinkAuthThread *m_thread;		/* +0x58 */
-	SwAkePacket *m_packet5C;		/* +0x5C */
-	SwAkePacket *m_packet60;		/* +0x60 */
-	void *m_worker;				/* +0x64 */
-	SwAkePacket *m_packet68;		/* +0x68 */
+	SwAkePacket *m_challengePacket;		/* +0x5C: packet being handled */
+	SwAkePacket *m_responsePacket;		/* +0x60: response packet being sent */
+	SwAkePacket *m_responseCommandPacket;	/* +0x64: packet being handled */
+	SwAkePacket *m_movePacket;		/* +0x68: packet being handled */
 	void *m_buildContext;			/* +0x6C */
 	void *m_exchangeContext;		/* +0x70 */
 	void *m_sessionContext;			/* +0x74 */
@@ -286,9 +320,7 @@ protected:
 	SwAkeStateMask *m_stateMasks[21];	/* +0x7C..+0xCF */
 	uint16_t m_rttN;			/* +0xD0 */
 	uint16_t m_rttGap;
-	uint16_t m_peerSrmVersion;		/* +0xD4 */
-	uint8_t m_peerSrmGen;			/* +0xD6 */
-	uint8_t m_srmGap;
+	SwAkePacket *m_rttSetupPacket;		/* +0xD4 */
 	uint8_t m_rttMacA[10];			/* +0xD8 */
 	uint8_t m_rttMacB[10];			/* +0xE2 */
 	SwNetAddress m_peerAddr;		/* +0xEC */
@@ -297,7 +329,7 @@ protected:
 	uint8_t m_moveSubOp;			/* +0x10E */
 	uint8_t m_tailByte1;			/* +0x10F */
 	uint8_t m_tailByte2;			/* +0x110 */
-	uint8_t m_alignment[3];			/* +0x111..+0x113 */
+	uint8_t m_alignment[3];			/* +0x111..+0x113: SRM version/gen */
 };
 
 /* ---- SwSinkAkeSession (sink-side DTCP-IP AKE + Move state machine) ---- */
@@ -307,6 +339,10 @@ public:
 			 uint32_t sessionId, const SwAkeConfig &config,
 			 SwAkeTcpChannel *channel, SwContent *content,
 			 uint8_t isMoveAuth);
+	SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
+			 uint32_t sessionId, const SwAkeConfig &config,
+			 SwAkeTcpChannel *channel, SwContent *content,
+			 uint8_t moveLabelValid, uint8_t isMoveAuth);
 	virtual ~SwSinkAkeSession();
 
 	int attachThread(SwSinkAuthThread *thread);
@@ -315,6 +351,13 @@ public:
 			    uint8_t exchKeyType);
 	int runMoveComplete(uint8_t label, uint8_t akeProc, uint8_t exchKeyType);
 	int sendMoveCancel(uint8_t label);
+	int sendResponsePacket40(const uint8_t *publicKey, uint8_t srmGeneration,
+				 const uint8_t *signature);
+	int sendMoveInitResponse(const uint8_t *publicKey, uint8_t srmGeneration,
+				 uint8_t moveFlag, const uint8_t *deviceId,
+				 const uint8_t *signature);
+	int createRttSetupPacket(uint8_t subfunction, uint8_t akeLabel,
+				 uint8_t akeInfoFlag, const void *source);
 	int sendMoveFinalizeOnActive(const struct SwMwMoveMessage *msg);
 	int sendMoveCompleteOnActive(uint8_t label);
 
@@ -429,9 +472,9 @@ public:
 
 	bool isCanceled() const { return m_keepRunning == 0; }
 	__attribute__((always_inline)) bool isMoveAuth() const { return m_isMoveAuth != 0; }
-	uint32_t sessionId() const { return m_sessionId; }
+	__attribute__((always_inline)) uint32_t sessionId() const { return m_sessionId; }
 
-private:
+public:
 	void cleanupChannelAndSession();
 
 	SwContent *m_content;
@@ -454,29 +497,60 @@ private:
 	SwMutex m_lock;
 };
 
+class SwTransfer;
+
+/* two independent flag bytes the CKC worker polls */
+class SwFlagPair {
+public:
+	SwFlagPair();
+	virtual ~SwFlagPair();
+
+	virtual int setFirst();
+	virtual int setSecond();
+
+	int clearFirst();
+	int clearSecond();
+	unsigned char first() const;
+	unsigned char second() const;
+
+private:
+	uint8_t m_first;
+	uint8_t m_second;
+};
+
 /* ---- SwSinkCkcThread (periodic Content Key Confirmation worker thread) ---- */
 class SwSinkCkcThread : public SwThread {
 public:
-	SwSinkCkcThread(uint32_t sessionId, const SwNetAddress &addr, uint8_t isMove,
+	SwSinkCkcThread(SwTransfer *owner, uint32_t addr, uint32_t config,
+			uint32_t iface, SwFlagPair *flags, uint8_t isMove,
 			uint8_t moveLabel);
 	virtual ~SwSinkCkcThread();
 
 	int init();
 	void stopCkc();
 	virtual int run();
+	virtual int getSessionData(int *out);
 
-private:
-	int performCkcExchange();
+	int step();
+	int nextCounter();
+	__attribute__((always_inline)) bool isRunning() const { return m_running != 0; }
+	__attribute__((always_inline)) bool isBusy() const { return m_busy != 0; }
+	__attribute__((always_inline)) uint8_t *counter() { return m_counter; }
 
-	uint32_t m_sessionId;
-	SwNetAddress m_peerAddr;
-	uint8_t m_isMove;
-	uint8_t m_moveLabel;
-	volatile uint8_t m_running;
-	uint8_t m_reservedE;
-	SwAkeTcpChannel *m_channel;
-	SwMutex m_waitMutex;
-	SwCondition *m_waitCond;
+public:
+	int configureStream();
+
+	SwTransfer *m_owner;		/* +0x84 */
+	uint32_t m_addr;		/* +0x88 */
+	uint32_t m_config;		/* +0x8C */
+	uint32_t m_iface;		/* +0x90 */
+	SwFlagPair *m_flags;		/* +0x94 */
+	SwAkeProtocolHost *m_host;	/* +0x98 */
+	volatile uint8_t m_running;	/* +0x9C */
+	uint8_t m_busy;			/* +0x9D */
+	uint8_t m_isMove;		/* +0x9E */
+	uint8_t m_moveLabel;		/* +0x9F */
+	uint8_t m_counter[8];		/* +0xA0 */
 };
 
 /* ---- SwContent (implements SwMwContent 14-slot interface) ---- */
@@ -525,15 +599,81 @@ private:
 	SwMutex m_threadsMutex;
 };
 
+/* Sony's transfer control view at +0x3C: the event/parameter handoff and the
+ * move flags. Its vtable implements only setEvent/getState/setParameter; the
+ * remaining control slots stay pure and are overridden by SwTransfer. */
+/* Sony's transfer session view at +0x4C: the SDI stream binding, the event
+ * and parameter words read by the control view, and the list hooks. */
+class SwTransferLinkControl : public virtual SwMwTransferBase {
+public:
+	SwTransferLinkControl();
+	virtual ~SwTransferLinkControl();
+
+	virtual int setEvent(struct SwMwStreamEvent *event);
+	virtual int getState();
+	virtual int setParameter(int parameter);
+	virtual void *linkSetIfClear(void *value);
+	virtual int linkInit(void *source, void *value);
+
+	void *m_linkPrev;
+	uint32_t m_streamId;
+	uint32_t m_sessionId;
+	uint8_t m_rxStarted;
+	uint8_t m_rxReserved[3];
+	SdiStreamParams *m_streamParams;
+	uint32_t m_mediaFmt;
+	int m_timeoutMs;
+	int m_lastError;
+};
+
+
+class SwTransferMoveControl : public virtual SwTransferLinkControl {
+public:
+	SwTransferMoveControl();
+	virtual ~SwTransferMoveControl();
+
+	struct SwMwStreamEvent *m_event;
+	uint32_t m_parameter;
+	uint8_t m_aborted;
+	uint8_t m_isMove;
+	uint8_t m_moveLabel;
+	uint8_t m_moveReserved;
+};
+
+/* second offset-0 transfer interface: the SWS-facing view over the two
+ * transfer bases (Sony's construction helper 0x8107BE94). */
+/* removed unused */
+/* derived MW event observer (0x8107B690/B714 ctor-variant cluster) */
+class SwMwObserverImpl2 : public virtual SwMwEventObserver {
+public:
+	SwMwObserverImpl2();
+	void *m_context;		/* +0x04 */
+	void *m_handler;		/* +0x08 */
+	void *m_argument;		/* +0x0C */
+	uint8_t m_eemi;			/* +0x10: 0xFF until the reader reports a type */
+};
+
+class SwMwObserverImpl : public virtual SwMwEventObserver {
+public:
+	SwMwObserverImpl();
+	virtual ~SwMwObserverImpl();
+	void *m_context;		/* +0x04 */
+	void *m_handler;		/* +0x08 */
+	void *m_argument;		/* +0x0C */
+	uint8_t m_eemi;			/* +0x10: 0xFF until the reader reports a type */
+};
+
 /* ---- SwTransfer (implements SwMwTransfer via virtual inheritance) ---- */
-class SwTransfer : public SwMwTransfer {
+class SwTransfer : public virtual SwMwTransferSws,
+		   public virtual SwTransferMoveControl {
+	friend class SwSinkCkcThread;
 public:
 	SwTransfer(void *extMem, uint32_t bufferSize);
 	virtual ~SwTransfer();
 
 	int setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *event,
 		  void *workOrParams, uint8_t isMove, uint8_t moveLabel);
-	uint32_t sessionId() const { return m_sessionId; }
+	uint32_t sessionId() const;
 
 	virtual int setEvent(struct SwMwStreamEvent *event);
 	virtual int start();
@@ -552,29 +692,30 @@ public:
 	virtual int startMove(int value);
 
 private:
+	__attribute__((always_inline)) int sessionIdForCkc(int *out)
+	{
+		if (m_rxStarted) {
+			if (out != NULL)
+				*out = (int)m_sessionId;
+			return 1;
+		}
+		if (out != NULL)
+			*out = 0;
+		return 0;
+	}
+
 	int startRxWithCkc(int *outLifetimeSec);
 	int prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc);
 	int propagateBufferError();
 
-	SdiBufferCXD3705 *m_buffer;
-	void *m_extMem;
-	uint32_t m_bufferSize;
-	SwSinkCkcThread *m_ckcThread;
-	uint8_t m_hasIv;
-	uint8_t m_iv[8];
-	uint8_t m_isMove;
-	uint8_t m_moveLabel;
-	uint8_t m_rxStarted;
-	uint8_t m_aborted;
-	uint8_t m_reservedF[3];
-	uint32_t m_sessionId;
-	uint32_t m_streamId;
-	int m_mediaFmt;
-	int m_lastError;
-	int m_timeoutMs;
-	struct SwMwStreamEvent *m_event;
-	SdiStreamParams *m_streamParams;
-	SwNetAddress m_peerAddr;
+	SdiBufferCXD3705 *m_buffer;	/* +0x04 */
+	void *m_extMem;			/* +0x08 */
+	uint32_t m_bufferSize;		/* +0x0C */
+	SwSinkCkcThread *m_ckcThread;	/* +0x10 */
+	uint8_t m_hasIv;		/* +0x14 */
+	uint8_t m_iv[8];		/* +0x15 */
+	SwNetAddress m_peerAddr;	/* +0x20 */
+	SwFlagPair m_flags;		/* +0x34 */
 };
 
 class SwContentSupport;
@@ -587,12 +728,12 @@ public:
 
 	virtual void destroy();
 	virtual void dispose();
-	virtual int createTransfer(struct SwMwTransfer **transfer, struct SwMwUri *uri,
+	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				   int mode, struct SwMwStreamEvent *event,
 				   int receiveSize, struct SwMwSinkWork *work,
 				   int sendBase);
 	virtual int releaseTransfer(struct SwMwTransfer *transfer);
-	virtual int createTransferOn(struct SwMwTransfer **transfer, struct SwMwUri *uri,
+	virtual int createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				     int mode, struct SwMwStreamEvent *event,
 				     unsigned char label, int receiveSize,
 				     struct SwMwSinkWork *work, int sendBase);

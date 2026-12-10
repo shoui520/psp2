@@ -123,8 +123,8 @@ SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)
 	  m_writeVec(NULL),
 	  m_error(0)
 {
-	m_gap5[0] = 0; m_gap5[1] = 0; m_gap5[2] = 0;
-	m_gap5a[0] = 0; m_gap5a[1] = 0;
+	m_reserved[0] = 0; m_reserved[1] = 0; m_reserved[2] = 0;
+	m_readReserved[0] = 0; m_readReserved[1] = 0;
 
 	if (label.empty())
 		m_name.append("12:04:36");
@@ -435,11 +435,11 @@ void SdiBufferCXD3705::initFields(uint32_t chunkMax, uint32_t chunkAlign, uint32
 	m_sessionId = 0;
 	m_drvFd = -1;
 	m_streamId = 0;
-	m_gap75[0] = 0; m_gap75[1] = 0; m_gap75[2] = 0;
+	m_streamReserved[0] = 0; m_streamReserved[1] = 0; m_streamReserved[2] = 0;
 	m_isReadSide = 0;
 	m_dirFlag = 0xFF;
 	m_bound = 0;
-	m_gap7e[0] = 0; m_gap7e[1] = 0;
+	m_boundReserved[0] = 0; m_boundReserved[1] = 0;
 	m_streamDone = 0;
 	m_lastPacketSent = 0;
 	m_stoppedRx = 0;
@@ -454,18 +454,18 @@ void SdiBufferCXD3705::initFields(uint32_t chunkMax, uint32_t chunkAlign, uint32
 	m_chunkAlign = chunkAlign;
 	m_chunkOffset = (int32_t)chunkOff;
 	m_hasChunkOffset = 0;
-	m_gapb1[0] = 0; m_gapb1[1] = 0; m_gapb1[2] = 0;
-	m_gapb4 = 0;
-	m_gapb8 = 0;
+	m_chunkReserved[0] = 0; m_chunkReserved[1] = 0; m_chunkReserved[2] = 0;
+	m_chunkPad = 0;
+	m_scanPad = 0;
 	m_scanCursor = 0;
 	memset(m_hdrAccum, 0, sizeof(m_hdrAccum));
 	m_hdrAccumLen = 0;
 	m_retryLast = 0;
-	m_gapc6[0] = 0; m_gapc6[1] = 0;
+	m_retryReserved[0] = 0; m_retryReserved[1] = 0;
 	m_lastCci = 255;
 	m_lastCopyMode = 5;
 	m_lastRetention = 0;
-	m_gapd1[0] = 0; m_gapd1[1] = 0; m_gapd1[2] = 0;
+	m_retentionPad[0] = 0; m_retentionPad[1] = 0; m_retentionPad[2] = 0;
 	m_lastStatus = 0;
 	m_lastErrorFlags = 0;
 	memset(m_lastCciInfo, 0, sizeof(m_lastCciInfo));
