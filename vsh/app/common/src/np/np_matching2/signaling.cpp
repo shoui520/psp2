@@ -305,7 +305,8 @@ void npMatching2SigHandleCoreMsg(struct NpMatching2SigGlobal *g, struct NpMatchi
 		while (req != NULL) {
 			++req->refCount;
 			NpSigReq *nextReq = req->next;
-			if (req->ctxId == ctxId && (req->reqId & 0x41000000u) == 0x41000000u)
+			if (req->ctxId == ctxId && (req->reqId & NP_MATCHING2_SIG_REQ_PEER_NET_INFO) ==
+			    NP_MATCHING2_SIG_REQ_PEER_NET_INFO)
 				npMatching2SigReqRemoveById(g, req->reqId);
 			npMatching2SigReqRelease(g, req);
 			req = nextReq;
@@ -2784,9 +2785,674 @@ int npMatching2SigSendPeerMsg(NpSigConn *conn, SceUInt32 msgType, const NpSigPee
 	return ret;
 }
 
-STUB_FUNC(int, npMatching2SigGetPeerNetInfo, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId memberId,
-	SceNpMatching2SignalingRequestId *reqId))
-STUB_FUNC(void, npMatching2SigRoomMessageCallback, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId srcMemberId,
-	SceNpMatching2Event event, const void *data, void *arg))
+static inline int npMatching2SigEncodeNetInfoReq(SceUInt8 *buf, SceSize size, SceUInt32 reqId,
+	SceSize *sizeOut)
+{
+	SceSize offset = 0;
+	int ret;
+
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE,
+		NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REQ);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_REQ_ID, reqId);
+	if (ret < 0)
+		return ret;
+	if (sizeOut != NULL)
+		*sizeOut = offset;
+	return 0;
+}
+
+/* asks the member for its addresses; the answer arrives as a room message */
+int npMatching2SigGetPeerNetInfo(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2RoomMemberId memberId, SceNpMatching2SignalingRequestId *reqIdOut)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	SceNpMatching2RequestId msgReqId;
+	SceUInt32 reqId;
+	struct NpMatching2SigCtx *ctx = NULL;
+	SceSize size;
+	SceNpMatching2SendRoomMessageRequest msgReq;
+	NpSigReq *req;
+	int ret;
+
+	ret = npMatching2SigLookupContext(g, ctxId, &ctx);
+	if (ret >= 0) {
+		req = (NpSigReq *)npMatching2Malloc(sizeof(*req));
+		if (req == NULL) {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+		} else {
+			sceClibMemset(req, 0, sizeof(*req));
+			req->ctxId = ctx->ctxId;
+			ret = npMatching2SigReqAdd(g, req, NP_MATCHING2_SIG_REQ_PEER_NET_INFO, &reqId);
+			if (ret >= 0) {
+				ret = npMatching2SigEncodeNetInfoReq(NULL, 0, 0, &size);
+				if (ret >= 0) {
+					SceUInt8 *buf = (SceUInt8 *)npMatching2Malloc(size);
+					if (buf != NULL) {
+						ret = npMatching2SigEncodeNetInfoReq(buf, size, reqId, NULL);
+						if (ret >= 0) {
+							sceClibMemset(&msgReq, 0, sizeof(msgReq));
+							msgReq.roomId = roomId;
+							msgReq.castType = SCE_NP_MATCHING2_CASTTYPE_UNICAST;
+							msgReq.dst.unicastTarget = memberId;
+							msgReq.msg = buf;
+							msgReq.msgLen = size;
+							ret = npMatching2SignalingSendRoomMessage(ctxId, &msgReq,
+								NULL, &msgReqId);
+							if (ret >= 0)
+								*reqIdOut = reqId;
+							else
+								npMatching2SigReqRemoveById(g, reqId);
+						} else {
+							npMatching2SigReqRemoveById(g, reqId);
+						}
+					} else {
+						ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+						npMatching2SigReqRemoveById(g, reqId);
+					}
+					if (buf != NULL)
+						npMatching2Free(buf);
+				} else {
+					npMatching2SigReqRemoveById(g, reqId);
+				}
+				goto out;
+			}
+		}
+		if (req != NULL)
+			npMatching2Free(req);
+	}
+out:
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+	return ret;
+}
+/*
+ * the attribute readers search from the offset for the attribute; the number readers leave the
+ * offset at the attribute's length plus its header, not past it
+ */
+static int npMatching2SigGetAttrU32(const SceUInt8 *buf, SceSize size, SceSize *offset,
+	SceUInt16 attrId, SceUInt32 *value)
+{
+	SceUInt16 id;
+	SceUInt16 len;
+	SceUInt32 word;
+
+	while (*offset < size) {
+		if (size < *offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			break;
+		sceClibMemcpy_safe(&id, &buf[*offset], sizeof(id));
+		sceClibMemcpy_safe(&len, &buf[*offset + 2], sizeof(len));
+		id = sceNetNtohs(id);
+		len = sceNetNtohs(len);
+		if (size < *offset + len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			break;
+		if (id == attrId) {
+			if (value != NULL) {
+				if (len != sizeof(*value))
+					return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+				sceClibMemcpy_safe(&word, &buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE],
+					sizeof(word));
+				*value = sceNetNtohl(word);
+			}
+			*offset = len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+			return 0;
+		}
+		*offset += len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+	}
+	return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+}
+
+static int npMatching2SigGetAttrU16(const SceUInt8 *buf, SceSize size, SceSize *offset,
+	SceUInt16 attrId, SceUInt16 *value)
+{
+	SceUInt16 id;
+	SceUInt16 len;
+	SceUInt16 word;
+
+	while (*offset < size) {
+		if (size < *offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			break;
+		sceClibMemcpy_safe(&id, &buf[*offset], sizeof(id));
+		sceClibMemcpy_safe(&len, &buf[*offset + 2], sizeof(len));
+		id = sceNetNtohs(id);
+		len = sceNetNtohs(len);
+		if (size < *offset + len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			break;
+		if (id == attrId) {
+			if (value != NULL) {
+				if (len != sizeof(*value))
+					return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+				sceClibMemcpy_safe(&word, &buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE],
+					sizeof(word));
+				*value = sceNetNtohs(word);
+			}
+			*offset = len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+			return 0;
+		}
+		*offset += len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+	}
+	return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+}
+
+/* copies a value of exactly that length, or hands back where the value is and its length */
+static int npMatching2SigGetAttr(const SceUInt8 *buf, SceSize size, SceSize *offset,
+	SceUInt16 attrId, void *value, SceSize valueLen, const SceUInt8 **dataOut, SceSize *lenOut)
+{
+	SceUInt16 id;
+	SceUInt16 len;
+
+	while (*offset < size) {
+		if (size < *offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			break;
+		sceClibMemcpy_safe(&id, &buf[*offset], sizeof(id));
+		sceClibMemcpy_safe(&len, &buf[*offset + 2], sizeof(len));
+		id = sceNetNtohs(id);
+		len = sceNetNtohs(len);
+		if (size < *offset + len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			break;
+		if (id == attrId) {
+			if (value != NULL) {
+				if (len != valueLen)
+					return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+				sceClibMemcpy_safe(value, &buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE],
+					len);
+			}
+			if (dataOut != NULL)
+				*dataOut = &buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE];
+			if (lenOut != NULL)
+				*lenOut = len;
+			*offset += len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+			return 0;
+		}
+		*offset += len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+	}
+	return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+}
+
+/* a peer message into the payload and the event-queue message type it posts */
+static int npMatching2SigDecodePeerMsg(const SceUInt8 *buf, SceSize size,
+	NpSigPeerPayload *payload, SceUInt32 *msgType, SceUInt32 *seqId)
+{
+	SceUInt32 peerMsgType;
+	SceSize offset = 0;
+	SceSize candOffset = 0;
+	const SceUInt8 *candBuf;
+	SceSize candSize;
+	NpSigCandidate *head = NULL;
+	NpSigCandidate *tail = NULL;
+	NpSigCandidate *cand;
+	NpSigCandidate *next;
+	int ret;
+
+	ret = npMatching2SigGetAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE,
+		&peerMsgType);
+	if (ret < 0)
+		goto fail;
+	if (peerMsgType == NP_MATCHING2_SIG_PEER_MSG_OFFER) {
+		*msgType = NP_SIG_MSG_PEER_OFFER;
+	} else if (peerMsgType == NP_MATCHING2_SIG_PEER_MSG_SELECT) {
+		*msgType = NP_SIG_MSG_PEER_SELECT;
+	} else if (peerMsgType == NP_MATCHING2_SIG_PEER_MSG_TERMINATE) {
+		*msgType = NP_SIG_MSG_PEER_TERM;
+	} else if (peerMsgType == NP_MATCHING2_SIG_PEER_MSG_ACTIVATED) {
+		*msgType = NP_SIG_MSG_PEER_ACTIVATED;
+	} else if (peerMsgType == NP_MATCHING2_SIG_PEER_MSG_DEACTIVATED) {
+		*msgType = NP_SIG_MSG_PEER_DEACTIVATED;
+	} else {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_FAILED;
+		goto fail;
+	}
+	offset = 0;
+	ret = npMatching2SigGetAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SEQ_ID, seqId);
+	if (ret < 0)
+		goto fail;
+	offset = 0;
+	ret = npMatching2SigGetAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SESSION_ID1,
+		&payload->sessionId1);
+	if (ret < 0)
+		goto fail;
+	offset = 0;
+	ret = npMatching2SigGetAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SESSION_ID2,
+		&payload->sessionId2);
+	if (ret < 0)
+		goto fail;
+	if (*msgType == NP_SIG_MSG_PEER_OFFER || *msgType == NP_SIG_MSG_PEER_SELECT) {
+		offset = 0;
+		ret = npMatching2SigGetAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_KEY, payload->key,
+			sizeof(payload->key), NULL, NULL);
+		if (ret < 0)
+			goto fail;
+	}
+	if (*msgType == NP_SIG_MSG_PEER_OFFER) {
+		offset = 0;
+		if (npMatching2SigGetAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_NAT_STATUS,
+			&payload->natStatus) < 0)
+			payload->natStatus = 0;
+	}
+	if (*msgType == NP_SIG_MSG_PEER_OFFER || *msgType == NP_SIG_MSG_PEER_SELECT) {
+		offset = 0;
+		for (;;) {
+			ret = npMatching2SigGetAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_CANDIDATE,
+				NULL, 0, &candBuf, &candSize);
+			if (ret < 0)
+				break;
+			cand = (NpSigCandidate *)npMatching2Malloc(sizeof(*cand));
+			if (cand == NULL) {
+				ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+				goto fail_cand;
+			}
+			sceClibMemset(cand, 0, sizeof(*cand));
+			candOffset = 0;
+			ret = npMatching2SigGetAttrU32(candBuf, candSize, &candOffset,
+				NP_MATCHING2_SIG_ATTR_CAND_TYPE, &cand->type);
+			if (ret < 0)
+				goto fail_cand;
+			candOffset = 0;
+			ret = npMatching2SigGetAttr(candBuf, candSize, &candOffset,
+				NP_MATCHING2_SIG_ATTR_CAND_ADDR, &cand->addr, sizeof(cand->addr), NULL, NULL);
+			if (ret < 0)
+				goto fail_cand;
+			candOffset = 0;
+			ret = npMatching2SigGetAttr(candBuf, candSize, &candOffset,
+				NP_MATCHING2_SIG_ATTR_CAND_PORT, &cand->port, sizeof(cand->port), NULL, NULL);
+			if (ret < 0)
+				goto fail_cand;
+			if (*msgType == NP_SIG_MSG_PEER_SELECT) {
+				candOffset = 0;
+				ret = npMatching2SigGetAttr(candBuf, candSize, &candOffset,
+					NP_MATCHING2_SIG_ATTR_CAND_MAPPED_ADDR, &cand->mappedAddr,
+					sizeof(cand->mappedAddr), NULL, NULL);
+				if (ret < 0)
+					goto fail_cand;
+				candOffset = 0;
+				ret = npMatching2SigGetAttr(candBuf, candSize, &candOffset,
+					NP_MATCHING2_SIG_ATTR_CAND_MAPPED_PORT, &cand->mappedPort,
+					sizeof(cand->mappedPort), NULL, NULL);
+				if (ret < 0)
+					goto fail_cand;
+			}
+			if (head != NULL)
+				tail->next = cand;
+			else
+				head = cand;
+			tail = cand;
+		}
+		/* an offer or a selection without a candidate is malformed */
+		if (head == NULL)
+			goto fail;
+	}
+	payload->candidates = head;
+	return 0;
+
+fail_cand:
+	if (cand != NULL)
+		npMatching2Free(cand);
+fail:
+	while (head != NULL) {
+		next = head->next;
+		npMatching2Free(head);
+		head = next;
+	}
+	return ret;
+}
+
+/* the answer to a peer message: its sequence id and a result the peer does not get to see */
+static inline int npMatching2SigEncodeAck(SceUInt8 *buf, SceSize size, SceUInt32 seqId,
+	SceUInt8 result, SceSize *sizeOut)
+{
+	SceSize offset = 0;
+	int ret;
+
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE,
+		NP_MATCHING2_SIG_PEER_MSG_ACK);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SEQ_ID, seqId);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_RESULT, result);
+	if (ret < 0)
+		return ret;
+	if (sizeOut != NULL)
+		*sizeOut = offset;
+	return 0;
+}
+
+static inline void npMatching2SigSendToMember(const struct NpMatching2SigCtx *ctx,
+	const struct NpMatching2SigRoom *room, const struct NpMatching2SigRoomMember *member,
+	const SceUInt8 *buf, SceSize size)
+{
+	SceNpMatching2SendRoomMessageRequest req;
+	SceNpMatching2RequestId reqId;
+
+	sceClibMemset(&req, 0, sizeof(req));
+	req.roomId = room->roomId;
+	req.castType = SCE_NP_MATCHING2_CASTTYPE_UNICAST;
+	req.dst.unicastTarget = member->memberId;
+	req.msg = buf;
+	req.msgLen = size;
+	npMatching2SignalingSendRoomMessage(ctx->contextId, &req, NULL, &reqId);
+}
+
+/* the connection a peer message is for, found or (for a new offer) made */
+static inline int npMatching2SigPeerMsgConn(struct NpMatching2SigGlobal *g,
+	const struct NpMatching2SigCtx *ctx, const struct NpMatching2SigRoomMember *member,
+	SceUInt32 msgType, const NpSigPeerPayload *payload, NpSigConn **connOut)
+{
+	struct NpMatching2SigMsg msg;
+	int ret;
+
+	switch (msgType) {
+	case NP_SIG_MSG_PEER_OFFER:
+		if (payload->sessionId2 == 0) {
+			/* a new offer: a connection left from an earlier session goes stale */
+			for (;;) {
+				ret = npMatching2SigConnFindOrCreate(g, &ctx->npId, &member->npId, connOut);
+				if (ret < 0)
+					return ret;
+				if ((*connOut)->peerSessionId == 0 ||
+				    (*connOut)->peerSessionId == payload->sessionId1)
+					break;
+				int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+				(*connOut)->flags |= NP_SIG_CONN_FLAG_STALE;
+				if (locked == 0)
+					sceKernelUnlockLwMutex(&g->lock, 1);
+				sceClibMemset(&msg, 0, sizeof(msg));
+				msg.type = NP_SIG_MSG_CONN_STALE;
+				msg.subject = (*connOut)->connId;
+				ret = npMatching2SigSendPipeMsg(msg);
+				if (ret < 0)
+					return ret;
+				npMatching2SigConnRelease(g, *connOut);
+				*connOut = NULL;
+			}
+		} else {
+			ret = npMatching2SigConnLookupByNpId(g, &ctx->npId, &member->npId, connOut);
+			if (ret < 0)
+				return ret;
+			if (((*connOut)->peerSessionId != 0 &&
+			     (*connOut)->peerSessionId != payload->sessionId1) ||
+			    (*connOut)->localSessionId != payload->sessionId2)
+				return SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_NOT_FOUND;
+		}
+		break;
+	case NP_SIG_MSG_PEER_SELECT:
+	case NP_SIG_MSG_PEER_TERM:
+	case NP_SIG_MSG_PEER_ACTIVATED:
+	case NP_SIG_MSG_PEER_DEACTIVATED:
+		ret = npMatching2SigConnLookupByNpId(g, &ctx->npId, &member->npId, connOut);
+		if (ret < 0)
+			return ret;
+		if ((*connOut)->peerSessionId != payload->sessionId1 ||
+		    (*connOut)->localSessionId != payload->sessionId2)
+			return SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_NOT_FOUND;
+		break;
+	}
+	return 0;
+}
+
+/* a peer message from a room member: acknowledge it and queue it for the main thread */
+static void npMatching2SigHandlePeerMsg(struct NpMatching2SigGlobal *g,
+	const struct NpMatching2SigCtx *ctx, const struct NpMatching2SigRoom *room,
+	const struct NpMatching2SigRoomMember *member, const SceUInt8 *data, SceSize dataSize)
+{
+	SceUInt32 msgType = 0;
+	SceUInt32 seqId = 0;
+	NpSigConn *conn = NULL;
+	SceSize size;
+	SceUInt8 *buf = NULL;
+	struct NpMatching2SigMsg msg;
+	int ret;
+	NpSigPeerPayload *payload = (NpSigPeerPayload *)npMatching2Malloc(sizeof(*payload));
+
+	if (payload == NULL) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+	} else {
+		sceClibMemset(payload, 0, sizeof(*payload));
+		ret = npMatching2SigDecodePeerMsg(data, dataSize, payload, &msgType, &seqId);
+		if (ret >= 0)
+			ret = npMatching2SigPeerMsgConn(g, ctx, member, msgType, payload, &conn);
+	}
+	if (ret >= 0) {
+		ret = npMatching2SigEncodeAck(NULL, 0, seqId, 0, &size);
+		if (ret >= 0) {
+			buf = (SceUInt8 *)npMatching2Malloc(size);
+			if (buf != NULL && npMatching2SigEncodeAck(buf, size, seqId, 0, NULL) >= 0) {
+				npMatching2SigSendToMember(ctx, room, member, buf, size);
+				npMatching2Free(buf);
+				buf = NULL;
+				sceClibMemset(&msg, 0, sizeof(msg));
+				msg.type = msgType;
+				msg.subject = conn->connId;
+				msg.data[0] = (SceUInt32)payload;
+				if (npMatching2SigSendPipeMsg(msg) >= 0) {
+					npMatching2SigConnRelease(g, conn);
+					return;
+				}
+			}
+		}
+	}
+	if (ret < 0) {
+		/* the measuring's result replaces the failure, so the answer always says 0 */
+		ret = npMatching2SigEncodeAck(NULL, 0, seqId, (SceUInt8)ret, &size);
+		if (ret >= 0) {
+			buf = (SceUInt8 *)npMatching2Malloc(size);
+			if (buf != NULL &&
+			    npMatching2SigEncodeAck(buf, size, seqId, (SceUInt8)ret, NULL) >= 0)
+				npMatching2SigSendToMember(ctx, room, member, buf, size);
+		}
+	}
+	if (buf != NULL)
+		npMatching2Free(buf);
+	if (conn != NULL)
+		npMatching2SigConnRelease(g, conn);
+	if (payload != NULL) {
+		if (payload->candidates != NULL)
+			npMatching2SigFreeCandidateList(payload->candidates);
+		npMatching2Free(payload);
+	}
+}
+
+/* our addresses, the answer to a peer's net info request */
+static int npMatching2SigEncodeNetInfoReply(const SceNpMatching2SignalingNetInfo *netinfo,
+	SceUInt8 *buf, SceSize size, SceSize *sizeOut, SceUInt32 reqId)
+{
+	SceSize offset = 0;
+	int ret;
+
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE,
+		NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REPLY);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_LOCAL_ADDR,
+		&netinfo->localAddr, sizeof(netinfo->localAddr));
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_MAPPED_ADDR,
+		&netinfo->mappedAddr, sizeof(netinfo->mappedAddr));
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_UPNP_STATUS,
+		NP_MATCHING2_SIG_UPNP_STATUS_INVALID);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_NAT_TYPE,
+		netinfo->natStatus);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_NPPORT_STATUS, 0);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_NPPORT, 0);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_REQ_ID, reqId);
+	if (ret < 0)
+		return ret;
+	if (sizeOut != NULL)
+		*sizeOut = offset;
+	return 0;
+}
+
+/* a peer's answer to one of our peer messages: queued for the main thread by its sequence id */
+static inline void npMatching2SigHandleAckMsg(const SceUInt8 *data, SceSize dataSize)
+{
+	SceSize offset;
+	SceUInt32 peerMsgType;
+	SceUInt32 seqId;
+	SceUInt32 result;
+	struct NpMatching2SigMsg msg;
+
+	offset = 0;
+	if (npMatching2SigGetAttrU32(data, dataSize, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE,
+		&peerMsgType) < 0)
+		return;
+	if (peerMsgType != NP_MATCHING2_SIG_PEER_MSG_ACK)
+		return;
+	offset = 0;
+	if (npMatching2SigGetAttrU32(data, dataSize, &offset, NP_MATCHING2_SIG_ATTR_SEQ_ID,
+		&seqId) < 0)
+		return;
+	offset = 0;
+	if (npMatching2SigGetAttrU32(data, dataSize, &offset, NP_MATCHING2_SIG_ATTR_RESULT,
+		&result) < 0)
+		return;
+	sceClibMemset(&msg, 0, sizeof(msg));
+	if (result != 0) {
+		msg.type = NP_SIG_MSG_IMPS_ERR;
+		msg.data[0] = result | NP_MATCHING2_SIG_PEER_ERROR_BASE;
+	} else {
+		msg.type = NP_SIG_MSG_IMPS_ACK;
+	}
+	msg.subject = seqId;
+	npMatching2SigSendPipeMsg(msg);
+}
+
+/* a member asks for our addresses */
+static inline void npMatching2SigHandleNetInfoReq(const struct NpMatching2SigCtx *ctx,
+	const struct NpMatching2SigRoom *room, const struct NpMatching2SigRoomMember *member,
+	const SceUInt8 *data, SceSize dataSize)
+{
+	SceUInt32 reqId;
+	SceSize offset = 0;
+	SceSize size;
+	SceNpMatching2SignalingNetInfo netinfo;
+
+	if (npMatching2SigGetAttrU32(data, dataSize, &offset, NP_MATCHING2_SIG_ATTR_REQ_ID,
+		&reqId) < 0)
+		return;
+	sceClibMemset(&netinfo, 0, sizeof(netinfo));
+	netinfo.size = sizeof(netinfo);
+	if (npMatching2SigGetLocalNetInfo(&netinfo) < 0)
+		return;
+	if (npMatching2SigEncodeNetInfoReply(&netinfo, NULL, 0, &size, 0) < 0)
+		return;
+	SceUInt8 *buf = (SceUInt8 *)npMatching2Malloc(size);
+	if (buf != NULL && npMatching2SigEncodeNetInfoReply(&netinfo, buf, size, NULL, reqId) >= 0)
+		npMatching2SigSendToMember(ctx, room, member, buf, size);
+	if (buf != NULL)
+		npMatching2Free(buf);
+}
+
+/* a member's answer to our net info request: kept until the title asks for the result */
+static inline void npMatching2SigHandleNetInfoReply(struct NpMatching2SigGlobal *g,
+	const struct NpMatching2SigCtx *ctx, const struct NpMatching2SigRoom *room,
+	const struct NpMatching2SigRoomMember *member, const SceUInt8 *data, SceSize dataSize)
+{
+	SceUInt32 reqId;
+	NpSigReq *req = NULL;
+	SceSize offset;
+	SceUInt32 peerMsgType;
+	NpSigNetInfoResult *res = (NpSigNetInfoResult *)npMatching2Malloc(sizeof(*res));
+
+	if (res == NULL)
+		return;
+	sceClibMemset(res, 0, sizeof(*res));
+	offset = 0;
+	if (npMatching2SigGetAttrU32(data, dataSize, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE,
+		&peerMsgType) >= 0 &&
+	    peerMsgType == NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REPLY &&
+	    (offset = 0, npMatching2SigGetAttr(data, dataSize, &offset,
+		NP_MATCHING2_SIG_ATTR_LOCAL_ADDR, &res->localAddr, sizeof(res->localAddr), NULL,
+		NULL) >= 0) &&
+	    (offset = 0, npMatching2SigGetAttr(data, dataSize, &offset,
+		NP_MATCHING2_SIG_ATTR_MAPPED_ADDR, &res->mappedAddr, sizeof(res->mappedAddr), NULL,
+		NULL) >= 0) &&
+	    (offset = 0, npMatching2SigGetAttrU32(data, dataSize, &offset,
+		NP_MATCHING2_SIG_ATTR_NAT_TYPE, (SceUInt32 *)&res->natStatus) >= 0) &&
+	    (offset = 0, npMatching2SigGetAttrU32(data, dataSize, &offset,
+		NP_MATCHING2_SIG_ATTR_REQ_ID, &reqId) >= 0)) {
+		if (npMatching2SigReqLookupById(g, reqId, &req) >= 0) {
+			res->ctxId = ctx->ctxId;
+			res->reqId = reqId;
+			npMatching2SigResultAdd(g, res);
+			npMatching2PostSignalingEvent(ctx->contextId, room->roomId, member->memberId,
+				SCE_NP_MATCHING2_SIGNALING_EVENT_NETINFO_RESULT, 0);
+			npMatching2SigReqRelease(g, req);
+			npMatching2SigReqRemoveById(g, reqId);
+		} else {
+			npMatching2Free(res);
+		}
+	} else {
+		npMatching2Free(res);
+	}
+}
+
+/* signaling's messages to us arrive as room messages from the members */
+void npMatching2SigRoomMessageCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2RoomMemberId srcMemberId, SceNpMatching2Event event, const void *data,
+	void *arg)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	SceSize offset = 0;
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	SceUInt32 peerMsgType = 0;
+
+	(void)arg;
+	if (npMatching2SigLookupContext(g, ctxId, &ctx) < 0)
+		return;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigRoom *room = npMatching2SigFindRoom(ctx, roomId);
+	if (room != NULL) {
+		int i;
+		for (i = 0; i < room->memberSlotNum; ++i) {
+			if (room->members[i].memberId == srcMemberId)
+				break;
+		}
+		if (i != room->memberSlotNum && event == SCE_NP_MATCHING2_ROOM_MSG_EVENT_MESSAGE) {
+			const SceNpMatching2RoomMessageInfo *info =
+				(const SceNpMatching2RoomMessageInfo *)data;
+			if (npMatching2SigGetAttrU32((const SceUInt8 *)info->msg, info->msgLen, &offset,
+				NP_MATCHING2_SIG_ATTR_MSG_TYPE, &peerMsgType) >= 0) {
+				const SceUInt8 *msg = (const SceUInt8 *)info->msg;
+				SceSize msgLen = info->msgLen;
+				switch (peerMsgType) {
+				case NP_MATCHING2_SIG_PEER_MSG_OFFER:
+				case NP_MATCHING2_SIG_PEER_MSG_SELECT:
+				case NP_MATCHING2_SIG_PEER_MSG_TERMINATE:
+				case NP_MATCHING2_SIG_PEER_MSG_ACTIVATED:
+				case NP_MATCHING2_SIG_PEER_MSG_DEACTIVATED:
+					npMatching2SigHandlePeerMsg(g, ctx, room, &room->members[i], msg,
+						msgLen);
+					break;
+				case NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REQ:
+					npMatching2SigHandleNetInfoReq(ctx, room, &room->members[i], msg,
+						msgLen);
+					break;
+				case NP_MATCHING2_SIG_PEER_MSG_ACK:
+					npMatching2SigHandleAckMsg(msg, msgLen);
+					break;
+				case NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REPLY:
+					npMatching2SigHandleNetInfoReply(g, ctx, room, &room->members[i],
+						msg, msgLen);
+					break;
+				}
+			}
+		}
+	}
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+}

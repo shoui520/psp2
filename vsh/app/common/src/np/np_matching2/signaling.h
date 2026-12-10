@@ -205,6 +205,78 @@ void npMatching2SignalingNotifyRoomMessage(SceUInt32 source, SceNpMatching2Conte
 /* the core's pipe message handlers and signaling's callbacks */
 void npMatching2SigHandleCoreMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 void npMatching2SigHandleConnMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
+/*
+ * the echo packets (0x58 bytes, offsets ours): the type, both NP ids and session ids, our
+ * timestamp, then the address the reply saw us at (masked) or a bandwidth probe's result
+ */
+#define NP_MATCHING2_SIG_ECHO_PKT_REQUEST	1
+#define NP_MATCHING2_SIG_ECHO_PKT_REPLY		2
+#define NP_MATCHING2_SIG_ECHO_PKT_BW_PROBE	3
+#define NP_MATCHING2_SIG_ECHO_PKT_PING		4
+#define NP_MATCHING2_SIG_ECHO_PKT_PING_REPLY	5
+#define NP_MATCHING2_SIG_ECHO_PKT_SIZE		0x58
+#define NP_MATCHING2_SIG_ECHO_OFF_TYPE		0
+#define NP_MATCHING2_SIG_ECHO_OFF_LOCAL_HANDLE	4
+#define NP_MATCHING2_SIG_ECHO_OFF_LOCAL_OPT	20
+#define NP_MATCHING2_SIG_ECHO_OFF_LOCAL_RSV	28
+#define NP_MATCHING2_SIG_ECHO_OFF_PEER_HANDLE	36
+#define NP_MATCHING2_SIG_ECHO_OFF_PEER_OPT	52
+#define NP_MATCHING2_SIG_ECHO_OFF_PEER_RSV	60
+#define NP_MATCHING2_SIG_ECHO_OFF_LOCAL_SESSION	68
+#define NP_MATCHING2_SIG_ECHO_OFF_PEER_SESSION	70
+#define NP_MATCHING2_SIG_ECHO_OFF_TIME_HIGH	72
+#define NP_MATCHING2_SIG_ECHO_OFF_TIME_LOW	76
+#define NP_MATCHING2_SIG_ECHO_OFF_ADDR		80
+#define NP_MATCHING2_SIG_ECHO_OFF_PORT		84
+/* a bandwidth probe carries this much random filler, and the median of up to 8 samples */
+#define NP_MATCHING2_SIG_BW_PROBE_FILL		1024
+#define NP_MATCHING2_SIG_BW_SAMPLES		8
+#define NP_MATCHING2_SIG_BW_PROBE_BURST		8
+#define NP_MATCHING2_SIG_RTT_HISTORY		6
+/* a ping over the echo socket (0x10 bytes): the type, the ping id and try, our timestamp */
+#define NP_MATCHING2_SIG_PING_PKT_SIZE		0x10
+#define NP_MATCHING2_SIG_PING_OFF_ID		4
+#define NP_MATCHING2_SIG_PING_OFF_SEQ		6
+#define NP_MATCHING2_SIG_PING_OFF_TIME_HIGH	8
+#define NP_MATCHING2_SIG_PING_OFF_TIME_LOW	12
+/* a ping is retried until it was sent this many times more than once */
+#define NP_MATCHING2_SIG_PING_RETRY_MAX		5
+/* an ICMP echo request: the header, then our timestamp */
+#define NP_MATCHING2_SIG_ICMP_ECHO_REQUEST	8
+struct NpMatching2SigIcmpHeader {
+	SceUInt8 type;
+	SceUInt8 code;
+	SceUInt16 checksum;
+	SceUInt16 id;
+	SceUInt16 seq;
+};
+union NpMatching2SigIcmpPacket {
+	SceUInt8 bytes[16];
+	SceUInt16 words[8];
+};
+#define NP_MATCHING2_SIG_ICMP_OFF_TIME_HIGH	8
+#define NP_MATCHING2_SIG_ICMP_OFF_TIME_LOW	12
+#define NP_MATCHING2_SIG_TERM_REASON_ECHO	3
+/* a received echo packet, read out of the wire's layout (a ping's id and try sit in the sessions) */
+struct NpMatching2SigEchoPacketInfo {
+	SceNpId srcNpId;			/* +0x00 */
+	SceNpId dstNpId;			/* +0x24 */
+	SceUInt16 srcSessionId;			/* +0x48 */
+	SceUInt16 dstSessionId;			/* +0x4A */
+	SceUInt32 timeHigh;			/* +0x4C */
+	SceUInt32 timeLow;			/* +0x50 */
+	SceUInt32 mappedAddr;			/* +0x54 */
+	SceNetInPort_t mappedPort;		/* +0x58 */
+	SceUInt8 type;				/* +0x5A */
+	SceUInt32 bandwidth;			/* +0x5C */
+};
+void npMatching2SigBuildEchoPacket(SceUInt8 *buf, SceUInt8 pktType, NpSigConn *conn,
+	SceUInt32 timeHigh, SceUInt32 timeLow, SceUInt32 peerAddr, SceNetInPort_t peerPort);
+int npMatching2SigSendBandwidthProbe(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+int npMatching2SigSelectCandidate(struct NpMatching2SigGlobal *g, NpSigConn *conn,
+	const NpSigCandidate *cand, SceUInt64 now);
+void npMatching2SigHandleEchoTimeout(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
+void npMatching2SigSendPing(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 void npMatching2SigHandleEchoMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
 int npMatching2SigRecvEchoPacket(struct NpMatching2SigGlobal *g, int sock);
 void npMatching2SigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
@@ -338,6 +410,11 @@ int npMatching2SigPingLookup(struct NpMatching2SigGlobal *g, SceUInt32 pingId,
 #define NP_MATCHING2_SIG_PEER_MSG_OFFER		1u
 #define NP_MATCHING2_SIG_PEER_MSG_SELECT	2u
 #define NP_MATCHING2_SIG_PEER_MSG_TERMINATE	3u
+#define NP_MATCHING2_SIG_PEER_MSG_ACK		4u
+#define NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REQ	5u
+#define NP_MATCHING2_SIG_PEER_MSG_NET_INFO_REPLY	6u
+#define NP_MATCHING2_SIG_PEER_MSG_ACTIVATED	7u
+#define NP_MATCHING2_SIG_PEER_MSG_DEACTIVATED	8u
 #define NP_MATCHING2_SIG_ATTR_MSG_TYPE		1
 #define NP_MATCHING2_SIG_ATTR_SESSION_ID1	2
 #define NP_MATCHING2_SIG_ATTR_SESSION_ID2	3
@@ -348,9 +425,23 @@ int npMatching2SigPingLookup(struct NpMatching2SigGlobal *g, SceUInt32 pingId,
 #define NP_MATCHING2_SIG_ATTR_CAND_PORT		8
 #define NP_MATCHING2_SIG_ATTR_CAND_MAPPED_ADDR	9
 #define NP_MATCHING2_SIG_ATTR_CAND_MAPPED_PORT	10
+#define NP_MATCHING2_SIG_ATTR_LOCAL_ADDR	0x0B
+#define NP_MATCHING2_SIG_ATTR_MAPPED_ADDR	0x0C
+#define NP_MATCHING2_SIG_ATTR_UPNP_STATUS	0x0D
+#define NP_MATCHING2_SIG_ATTR_NAT_TYPE		0x0E
+#define NP_MATCHING2_SIG_ATTR_NPPORT_STATUS	0x0F
+#define NP_MATCHING2_SIG_ATTR_NPPORT		0x10
 #define NP_MATCHING2_SIG_ATTR_SEQ_ID		0x11
+#define NP_MATCHING2_SIG_ATTR_RESULT		0x12
+#define NP_MATCHING2_SIG_ATTR_REQ_ID		0x13
 #define NP_MATCHING2_SIG_ATTR_NAT_STATUS	0x14
 #define NP_MATCHING2_SIG_ATTR_HEADER_SIZE	4
+/* what a net info reply says about UPnP: signaling never uses it */
+#define NP_MATCHING2_SIG_UPNP_STATUS_INVALID	1
+/* a failed ack's result, the low byte of the signaling error, under this base (ours) */
+#define NP_MATCHING2_SIG_PEER_ERROR_BASE	0x8002AC00u
+/* the requests a peer net info request registers under */
+#define NP_MATCHING2_SIG_REQ_PEER_NET_INFO	0x41000000u
 /* a peer message's sequence id: a 16-bit counter from 1 under this source code */
 #define NP_MATCHING2_SIG_SEQ_ID_FLAG		0x42000000u
 #define NP_MATCHING2_SIG_SEQ_ID_MAX		0xFFFFu

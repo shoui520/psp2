@@ -13,9 +13,729 @@ static const SceUInt8 s_stunHmacKey[20] = {
 	0xA7, 0x32, 0x0D, 0x9E
 };
 
-STUB_FUNC(void, npMatching2SigHandleEchoMsg, (struct NpMatching2SigGlobal *g,
-	struct NpMatching2SigMsg msg))
-STUB_FUNC(int, npMatching2SigRecvEchoPacket, (struct NpMatching2SigGlobal *g, int sock))
+void npMatching2SigBuildEchoPacket(SceUInt8 *buf, SceUInt8 pktType, NpSigConn *conn,
+	SceUInt32 timeHigh, SceUInt32 timeLow, SceUInt32 peerAddr, SceNetInPort_t peerPort)
+{
+	SceUInt16 net16;
+	SceUInt32 net32;
+
+	sceClibMemset(buf, 0, NP_MATCHING2_SIG_ECHO_PKT_SIZE);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_TYPE], &pktType, sizeof(pktType));
+	sceClibStrncpy((char *)&buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_HANDLE],
+		conn->localNpId.handle.data, SCE_NP_ONLINEID_MAX_LENGTH);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_OPT], conn->localNpId.opt,
+		sizeof(conn->localNpId.opt));
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_RSV], conn->localNpId.reserved,
+		sizeof(conn->localNpId.reserved));
+	sceClibStrncpy((char *)&buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_HANDLE],
+		conn->peerNpId.handle.data, SCE_NP_ONLINEID_MAX_LENGTH);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_OPT], conn->peerNpId.opt,
+		sizeof(conn->peerNpId.opt));
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_RSV], conn->peerNpId.reserved,
+		sizeof(conn->peerNpId.reserved));
+	net16 = sceNetHtons(conn->localSessionId);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_SESSION], &net16, sizeof(net16));
+	net16 = sceNetHtons(conn->peerSessionId);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_SESSION], &net16, sizeof(net16));
+	net32 = sceNetHtonl(timeHigh);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_TIME_HIGH], &net32, sizeof(net32));
+	net32 = sceNetHtonl(timeLow);
+	sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_TIME_LOW], &net32, sizeof(net32));
+
+	switch (pktType) {
+	case NP_MATCHING2_SIG_ECHO_PKT_REPLY:
+		/* where we saw the peer, masked with the session ids */
+		net32 = peerAddr ^ sceNetHtonl(((SceUInt32)conn->localSessionId << 16) |
+			conn->peerSessionId);
+		sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_ADDR], &net32, sizeof(net32));
+		net16 = sceNetHtons(conn->localSessionId) ^ peerPort;
+		sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_PORT], &net16, sizeof(net16));
+		break;
+	case NP_MATCHING2_SIG_ECHO_PKT_BW_PROBE: {
+		/* the bandwidth from the median of the probes' times */
+		SceUInt32 sorted[NP_MATCHING2_SIG_BW_SAMPLES];
+		SceUInt64 bandwidth;
+		int i;
+
+		sceClibMemset(sorted, 0, sizeof(sorted));
+		for (i = 0; i < NP_MATCHING2_SIG_BW_SAMPLES; ++i) {
+			SceUInt32 sample = conn->bwSamples[i];
+
+			if (sample == 0)
+				break;
+			for (int pos = 0; pos < NP_MATCHING2_SIG_BW_SAMPLES; ++pos) {
+				if (sorted[pos] == 0 || sorted[pos] > sample) {
+					for (int j = i; j > pos; --j)
+						sorted[j] = sorted[j - 1];
+					sorted[pos] = sample;
+					break;
+				}
+			}
+		}
+		if (i != 0) {
+			SceUInt32 median;
+			if ((i % 2) != 0)
+				median = sorted[(i - 1) / 2];
+			else
+				median = (sorted[i / 2 - 1] + sorted[i / 2]) >> 1;
+			bandwidth = 9184000000ULL / median;
+		} else {
+			bandwidth = 0;
+		}
+		net32 = sceNetHtonl((SceUInt32)bandwidth);
+		sceClibMemcpy_safe(&buf[NP_MATCHING2_SIG_ECHO_OFF_ADDR], &net32, sizeof(net32));
+		break;
+	}
+	}
+}
+
+int npMatching2SigSendBandwidthProbe(struct NpMatching2SigGlobal *g, NpSigConn *conn)
+{
+	SceUInt64 now = sceKernelGetProcessTimeWide();
+	SceUInt8 pkt[NP_MATCHING2_SIG_ECHO_PKT_SIZE + NP_MATCHING2_SIG_BW_PROBE_FILL];
+	SceNetSockaddrIn to;
+	int off = 0;
+	int rem = NP_MATCHING2_SIG_BW_PROBE_FILL;
+	int ret;
+
+	npMatching2SigBuildEchoPacket(pkt, NP_MATCHING2_SIG_ECHO_PKT_BW_PROBE, conn,
+		(SceUInt32)(now >> 32), (SceUInt32)now, 0, 0);
+	while (off < NP_MATCHING2_SIG_BW_PROBE_FILL) {
+		SceInt64 filler = (SceInt32)npMatching2SigRandU32();
+		sceClibMemcpy_safe(&pkt[NP_MATCHING2_SIG_ECHO_PKT_SIZE + off], &filler,
+			rem < (int)sizeof(filler) ? rem : sizeof(filler));
+		off += sizeof(filler);
+		rem -= sizeof(filler);
+	}
+
+	sceClibMemset(&to, 0, sizeof(to));
+	to.sin_family = SCE_NET_AF_INET;
+	to.sin_addr = conn->peerAddr;
+	to.sin_port = conn->peerPort;
+	to.sin_vport = sceNetHtons(NP_SIG_ECHO_VPORT_PS3);
+	for (int i = 0; i < 2; ++i) {
+		ret = sceNetSendto(conn->activeEchoSock, pkt, sizeof(pkt), 0,
+			(const SceNetSockaddr *)&to, sizeof(to));
+		if (ret < 0)
+			return ret;
+	}
+
+	/* a burst first, then one every 50 s or so */
+	if (conn->bwBurstCount >= NP_MATCHING2_SIG_BW_PROBE_BURST) {
+		SceNpCommon_40724BEA(&g->calloutCtx, &conn->bwCallout,
+			npMatching2SigRandU32() / 108 + 50000000u, npMatching2SigCalloutBwProbe,
+			(void *)conn->connId);
+	} else {
+		SceNpCommon_40724BEA(&g->calloutCtx, &conn->bwCallout, 500000ULL,
+			npMatching2SigCalloutBwProbe, (void *)conn->connId);
+		++conn->bwBurstCount;
+	}
+	return ret;
+}
+
+/* tells the peer the candidate that answered first and starts the established echoes */
+int npMatching2SigSelectCandidate(struct NpMatching2SigGlobal *g, NpSigConn *conn,
+	const NpSigCandidate *cand, SceUInt64 now)
+{
+	NpSigCandidate candCopy;
+	NpSigPeerPayload payload;
+	int order;
+	int ret;
+
+	SceNpCommon_BDCD318E(&g->calloutCtx, &conn->echoCallout, NULL);
+	sceClibMemset(&candCopy, 0, sizeof(candCopy));
+	sceClibMemcpy_safe(&candCopy, cand, sizeof(candCopy));
+	candCopy.next = NULL;
+	sceClibMemset(&payload, 0, sizeof(payload));
+	payload.sessionId1 = conn->localSessionId;
+	payload.sessionId2 = conn->peerSessionId;
+	sceClibMemcpy_safe(payload.key, conn->localKey, sizeof(payload.key));
+	payload.candidates = &candCopy;
+	ret = npMatching2SigSendPeerMsg(conn, NP_MATCHING2_SIG_PEER_MSG_SELECT, &payload);
+	if (ret >= 0) {
+		ret = sceNpCmpNpIdInOrder(&conn->localNpId, &conn->peerNpId, &order);
+		if (ret >= 0) {
+			/* the lower NP id's choice wins */
+			if (order >= 0) {
+				conn->mappedPort = cand->mappedPort;
+				conn->mappedAddr = cand->mappedAddr;
+				conn->peerAddr = cand->addr;
+				conn->peerPort = cand->port;
+				conn->activeEchoSock = cand->sock;
+				conn->activeLocalPort = cand->localPort;
+			}
+			conn->deadlineTime = now + 60000000ULL;
+			for (int i = 0; i < NP_MATCHING2_SIG_RTT_HISTORY; ++i) {
+				if (i < cand->recvCount)
+					conn->rttHistory[i] = cand->rtt;
+				else if (i < cand->sentCount)
+					conn->rttHistory[i] = 0;
+				else
+					conn->rttHistory[i] = -1;
+			}
+			conn->rttSampleCount = cand->sentCount;
+			conn->pendingRtt = -1;
+			npMatching2SigConnSetState(conn, NP_SIG_STATE_SELECT_SENT);
+			SceNpCommon_40724BEA(&g->calloutCtx, &conn->echoCallout, 10000000ULL,
+				npMatching2SigCalloutEchoTimer, (void *)conn->connId);
+		}
+	}
+	return ret;
+}
+
+/* the echo timer: probe the candidates, pick one, or keep the chosen one alive */
+void npMatching2SigHandleEchoTimeout(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg)
+{
+	NpSigConn *conn = NULL;
+	SceNetSockaddrIn to;
+	SceUInt8 pkt[NP_MATCHING2_SIG_ECHO_PKT_SIZE];
+	int ret;
+
+	ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+	if (ret < 0)
+		goto out;
+
+	{
+		SceUInt64 now = sceKernelGetProcessTimeWide();
+		switch ((SceUInt32)conn->state) {
+		case NP_SIG_STATE_PROBING:
+			if (now > conn->deadlineTime) {
+				NpSigCandidate *best = NULL;
+				for (NpSigCandidate *c = conn->candidates; c != NULL; c = c->next) {
+					if ((c->flags & 1u) != 0 &&
+					    (best == NULL ||
+					     (SceInt32)c->type < (SceInt32)best->type))
+						best = c;
+				}
+				if (best == NULL) {
+					ret = SCE_NP_MATCHING2_SIGNALING_ERROR_PEER_UNREACHABLE;
+					goto out;
+				}
+				ret = npMatching2SigSelectCandidate(g, conn, best, now);
+				if (ret < 0)
+					goto out;
+			} else {
+				npMatching2SigBuildEchoPacket(pkt, NP_MATCHING2_SIG_ECHO_PKT_REQUEST, conn,
+					(SceUInt32)(now >> 32), (SceUInt32)now, 0, 0);
+				sceClibMemset(&to, 0, sizeof(to));
+				to.sin_family = SCE_NET_AF_INET;
+				for (NpSigCandidate *c = conn->candidates; c != NULL; c = c->next) {
+					if ((c->flags & 2u) != 0)
+						continue;
+					if ((conn->flags & NP_SIG_CONN_FLAG_SKIP_REFLEXIVE) != 0 &&
+					    c->type == 3u)
+						continue;
+					to.sin_addr = c->addr;
+					to.sin_port = c->port;
+					to.sin_vport = sceNetHtons(NP_SIG_ECHO_VPORT_PS3);
+					if (c->sock < 0) {
+						c->sock = g->echoSock;
+						c->localPort = g->localPort;
+						if (conn->echoSock >= 0 && c->type != 1u) {
+							c->sock = conn->echoSock;
+							c->localPort = conn->connLocalPort;
+						}
+					}
+					ret = sceNetSendto(c->sock, pkt, sizeof(pkt), 0,
+						(const SceNetSockaddr *)&to, sizeof(to));
+					if (ret < 0)
+						ret = 0;
+					++c->sentCount;
+				}
+				SceNpCommon_40724BEA(&g->calloutCtx, &conn->echoCallout, 500000ULL,
+					npMatching2SigCalloutEchoTimer, (void *)conn->connId);
+			}
+			if ((conn->flags & NP_SIG_CONN_FLAG_OWNS_STUN_LOCK) != 0) {
+				g->connStunBusy = 0;
+				conn->flags &= ~NP_SIG_CONN_FLAG_OWNS_STUN_LOCK;
+			}
+			break;
+		case NP_SIG_STATE_SELECT_SENT:
+		case NP_SIG_STATE_WAIT_SELECT:
+		case NP_SIG_STATE_ESTABLISHED:
+			if (now <= conn->deadlineTime) {
+				if (conn->activeEchoSock >= 0) {
+					npMatching2SigBuildEchoPacket(pkt, NP_MATCHING2_SIG_ECHO_PKT_REQUEST, conn,
+						(SceUInt32)(now >> 32), (SceUInt32)now, 0, 0);
+					sceClibMemset(&to, 0, sizeof(to));
+					to.sin_family = SCE_NET_AF_INET;
+					to.sin_addr = conn->peerAddr;
+					to.sin_port = conn->peerPort;
+					to.sin_vport = sceNetHtons(NP_SIG_ECHO_VPORT_PS3);
+					ret = sceNetSendto(conn->activeEchoSock, pkt, sizeof(pkt), 0,
+						(const SceNetSockaddr *)&to, sizeof(to));
+					if (ret >= 0) {
+						SceUInt32 idx = conn->rttSampleCount;
+						conn->rttSampleCount = idx + 1;
+						conn->rttHistory[idx % NP_MATCHING2_SIG_RTT_HISTORY] =
+							conn->pendingRtt;
+						conn->pendingRtt = 0;
+						SceNpCommon_40724BEA(&g->calloutCtx, &conn->echoCallout,
+							10000000ULL, npMatching2SigCalloutEchoTimer,
+							(void *)conn->connId);
+					}
+				} else {
+					SceNpCommon_40724BEA(&g->calloutCtx, &conn->echoCallout, 10000000ULL,
+						npMatching2SigCalloutEchoTimer, (void *)conn->connId);
+				}
+			} else {
+				ret = SCE_NP_MATCHING2_SIGNALING_ERROR_TIMEOUT;
+			}
+			break;
+		}
+	}
+
+out:
+	if (conn != NULL) {
+		if (ret < 0)
+			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_ECHO);
+		if (conn != NULL)
+			npMatching2SigConnRelease(g, conn);
+	}
+}
+
+/* a ping's try: an ICMP echo request, or our ping packet when the peer has an echo port */
+void npMatching2SigSendPing(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg)
+{
+	struct NpMatching2SigPing *ping = NULL;
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret;
+
+	ret = npMatching2SigPingLookup(g, msg.subject, &ping);
+	if (ret >= 0) {
+		if (ping->sentCount > NP_MATCHING2_SIG_PING_RETRY_MAX) {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_TIMEOUT;
+		} else if (ping->port == 0) {
+			union NpMatching2SigIcmpPacket pkt;
+			struct NpMatching2SigIcmpHeader hdr;
+			SceNetSockaddrIn to;
+			SceUInt64 now = sceKernelGetProcessTimeWide();
+			SceUInt32 timeHigh;
+			SceUInt32 timeLow;
+			int sum = 0;
+
+			sceClibMemset(&pkt, 0, sizeof(pkt));
+			sceClibMemset(&hdr, 0, sizeof(hdr));
+			hdr.type = NP_MATCHING2_SIG_ICMP_ECHO_REQUEST;
+			hdr.code = 0;
+			hdr.id = sceNetHtons(ping->pingId);
+			hdr.seq = sceNetHtons(ping->sentCount);
+			sceClibMemcpy_safe(&pkt, &hdr, sizeof(hdr));
+			timeHigh = sceNetHtonl((SceUInt32)(now >> 32));
+			timeLow = sceNetHtonl((SceUInt32)now);
+			sceClibMemcpy_safe(&pkt.bytes[NP_MATCHING2_SIG_ICMP_OFF_TIME_HIGH], &timeHigh,
+				sizeof(timeHigh));
+			sceClibMemcpy_safe(&pkt.bytes[NP_MATCHING2_SIG_ICMP_OFF_TIME_LOW], &timeLow,
+				sizeof(timeLow));
+			const SceUInt16 *word = pkt.words;
+			for (int len = sizeof(pkt); len > 1; len -= sizeof(*word))
+				sum += *word++;
+			sum = (sum & 0xFFFF) + (sum >> 16);
+			sum += sum >> 16;
+			hdr.checksum = ~sum;
+			sceClibMemcpy_safe(&pkt, &hdr, sizeof(hdr));
+			to.sin_family = SCE_NET_AF_INET;
+			to.sin_addr = ping->addr;
+			ret = sceNetSendto(g->icmpSock, &pkt, sizeof(pkt), 0, (const SceNetSockaddr *)&to,
+				sizeof(to));
+			if (ret >= 0)
+				++ping->sentCount;
+		} else {
+			SceUInt8 pkt[NP_MATCHING2_SIG_PING_PKT_SIZE];
+			SceUInt8 pktType;
+			SceUInt16 net16;
+			SceUInt32 timeHigh;
+			SceUInt32 timeLow;
+			SceUInt64 now;
+			SceNetSockaddrIn to;
+
+			sceClibMemset(pkt, 0, sizeof(pkt));
+			pktType = NP_MATCHING2_SIG_ECHO_PKT_PING;
+			sceClibMemcpy_safe(pkt, &pktType, sizeof(pktType));
+			net16 = sceNetHtons(ping->pingId);
+			sceClibMemcpy_safe(&pkt[NP_MATCHING2_SIG_PING_OFF_ID], &net16, sizeof(net16));
+			net16 = sceNetHtons(ping->sentCount);
+			sceClibMemcpy_safe(&pkt[NP_MATCHING2_SIG_PING_OFF_SEQ], &net16, sizeof(net16));
+			now = sceKernelGetProcessTimeWide();
+			timeHigh = sceNetHtonl((SceUInt32)(now >> 32));
+			timeLow = sceNetHtonl((SceUInt32)now);
+			sceClibMemcpy_safe(&pkt[NP_MATCHING2_SIG_PING_OFF_TIME_HIGH], &timeHigh,
+				sizeof(timeHigh));
+			sceClibMemcpy_safe(&pkt[NP_MATCHING2_SIG_PING_OFF_TIME_LOW], &timeLow,
+				sizeof(timeLow));
+			to.sin_family = SCE_NET_AF_INET;
+			to.sin_addr = ping->addr;
+			to.sin_port = sceNetHtons(ping->port);
+			to.sin_vport = sceNetHtons(NP_SIG_ECHO_VPORT_PS3);
+			ret = sceNetSendto(g->echoSock, pkt, sizeof(pkt), 0, (const SceNetSockaddr *)&to,
+				sizeof(to));
+			if (ret >= 0)
+				++ping->sentCount;
+		}
+	}
+	if (ret >= 0) {
+		/* the next try in a second */
+		SceNpCommon_40724BEA(&g->calloutCtx, &ping->callout, 1000000ULL,
+			npMatching2SigCalloutPing, (void *)ping->pingId);
+		npMatching2SigPingRelease(g, ping);
+	} else if (ping != NULL) {
+		if (npMatching2SigCtxLookup(g, ping->ctxId, &ctx) == 0) {
+			npMatching2SigNotifyPing(ret, NULL, ping->arg);
+			npMatching2SigCtxRelease(g, ctx);
+		}
+		npMatching2SigPingRelease(g, ping);
+		npMatching2SigPingRemove(g, msg.subject);
+	}
+}
+
+void npMatching2SigHandleEchoMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg)
+{
+	SceUInt8 pkt[NP_MATCHING2_SIG_ECHO_PKT_SIZE];
+
+	switch (msg.type) {
+	case NP_SIG_MSG_ECHO_TIMER:
+		npMatching2SigHandleEchoTimeout(g, msg);
+		break;
+	case NP_SIG_MSG_ECHO_REQ: {
+		/* a peer's echo request: learn its address as a candidate and answer it */
+		NpSigEchoEventData *ev = (NpSigEchoEventData *)msg.data[0];
+		NpSigConn *conn = NULL;
+		SceNetSockaddrIn to;
+		int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+
+		if (ret >= 0) {
+			switch ((SceUInt32)conn->state) {
+			case NP_SIG_STATE_PROBING: {
+				NpSigCandidate *c;
+				for (c = conn->candidates; c != NULL; c = c->next) {
+					if (c->addr.s_addr == ev->srcAddr.s_addr && c->port == ev->srcPort)
+						break;
+				}
+				if (c == NULL) {
+					c = (NpSigCandidate *)npMatching2Malloc(sizeof(*c));
+					if (c == NULL) {
+						ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+						break;
+					}
+					sceClibMemset(c, 0, sizeof(*c));
+					c->type = 2u;
+					c->addr = ev->srcAddr;
+					c->port = ev->srcPort;
+					c->next = conn->candidates;
+					c->sock = ev->sock;
+					c->localPort = g->localPort;
+					if (conn->echoSock == ev->sock)
+						c->localPort = conn->connLocalPort;
+					conn->candidates = c;
+				}
+			}
+				/* then answered like the other states */
+			case NP_SIG_STATE_SELECT_SENT:
+			case NP_SIG_STATE_WAIT_SELECT:
+			case NP_SIG_STATE_ESTABLISHED:
+				npMatching2SigBuildEchoPacket(pkt, NP_MATCHING2_SIG_ECHO_PKT_REPLY, conn,
+					ev->tsHigh, ev->tsLow, ev->srcAddr.s_addr, ev->srcPort);
+				sceClibMemset(&to, 0, sizeof(to));
+				to.sin_family = SCE_NET_AF_INET;
+				to.sin_addr = ev->srcAddr;
+				to.sin_port = ev->srcPort;
+				to.sin_vport = ev->srcVport;
+				ret = sceNetSendto(ev->sock, pkt, sizeof(pkt), 0,
+					(const SceNetSockaddr *)&to, sizeof(to));
+				if (ret < 0)
+					ret = 0;
+				break;
+			}
+		}
+		if (conn != NULL) {
+			if (ret < 0)
+				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_ECHO);
+			if (conn != NULL)
+				npMatching2SigConnRelease(g, conn);
+		}
+		if (ev != NULL)
+			npMatching2Free(ev);
+		break;
+	}
+	case NP_SIG_MSG_ECHO_REP: {
+		/* the answer to our echo: the round trip, and the candidate that works */
+		NpSigEchoEventData *ev = (NpSigEchoEventData *)msg.data[0];
+		NpSigConn *conn = NULL;
+
+		if (npMatching2SigConnLookupById(g, msg.subject, &conn) >= 0) {
+			SceUInt64 now = sceKernelGetProcessTimeWide();
+			SceUInt64 rtt = now - ev->tsLow;
+
+			switch ((SceUInt32)conn->state) {
+			case NP_SIG_STATE_PROBING: {
+				NpSigCandidate *cand;
+				for (cand = conn->candidates; cand != NULL; cand = cand->next) {
+					if (cand->addr.s_addr == ev->srcAddr.s_addr &&
+					    cand->port == ev->srcPort)
+						break;
+				}
+				if (cand != NULL) {
+					++cand->recvCount;
+					if ((cand->flags & 1u) == 0) {
+						cand->flags |= 1u;
+						cand->mappedAddr = ev->mappedAddr;
+						cand->mappedPort = ev->mappedPort;
+						cand->rtt = (SceInt32)rtt;
+						/* worse candidates stop being probed */
+						for (NpSigCandidate *c = conn->candidates; c != NULL;
+						     c = c->next) {
+							if ((SceInt32)c->type > (SceInt32)cand->type)
+								c->flags |= 2u;
+						}
+						NpSigCandidate *better;
+						for (better = conn->candidates; better != NULL;
+						     better = better->next) {
+							if ((SceInt32)better->type < (SceInt32)cand->type)
+								break;
+						}
+						if (better == NULL) {
+							npMatching2SigSelectCandidate(g, conn, cand, now);
+						} else {
+							/* give the better ones a second to answer */
+							if (conn->deadlineTime > now + 1000000ULL)
+								conn->deadlineTime = now + 1000000ULL;
+						}
+					}
+				}
+				break;
+			}
+			case NP_SIG_STATE_SELECT_SENT:
+			case NP_SIG_STATE_WAIT_SELECT:
+			case NP_SIG_STATE_ESTABLISHED:
+				if (conn->peerAddr.s_addr == ev->srcAddr.s_addr &&
+				    conn->peerPort == ev->srcPort) {
+					conn->deadlineTime = now + 60000000ULL;
+					conn->pendingRtt = (SceInt32)rtt;
+				}
+				break;
+			}
+		}
+		if (conn != NULL)
+			npMatching2SigConnRelease(g, conn);
+		if (ev != NULL)
+			npMatching2Free(ev);
+		break;
+	}
+	case NP_SIG_MSG_BW_PROBE: {
+		NpSigConn *conn = NULL;
+		int ret = npMatching2SigConnLookupById(g, msg.subject, &conn);
+
+		if (ret >= 0 && conn->state == NP_SIG_STATE_ESTABLISHED)
+			ret = npMatching2SigSendBandwidthProbe(g, conn);
+		if (conn != NULL) {
+			if (ret < 0)
+				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_ECHO);
+			if (conn != NULL)
+				npMatching2SigConnRelease(g, conn);
+		}
+		break;
+	}
+	case NP_MATCHING2_SIG_MSG_PING:
+		npMatching2SigSendPing(g, msg);
+		break;
+	case NP_MATCHING2_SIG_MSG_PING_REPLY: {
+		/* the ICMP echo reply: the round trip for the title */
+		struct NpMatching2SigPing *ping = NULL;
+		struct NpMatching2SigCtx *ctx = NULL;
+		int ret = npMatching2SigPingLookup(g, msg.subject, &ping);
+
+		if (ret >= 0) {
+			SceNpCommon_BDCD318E(&g->calloutCtx, &ping->callout, NULL);
+			npMatching2SigCtxLookup(g, ping->ctxId, &ctx);
+			if (ctx != NULL) {
+				ping->rtt = msg.data[0];
+				npMatching2SigNotifyPing(ret, &ping->rtt, ping->arg);
+				npMatching2SigCtxRelease(g, ctx);
+			}
+		}
+		if (ping != NULL) {
+			npMatching2SigPingRelease(g, ping);
+			npMatching2SigPingRemove(g, msg.subject);
+		}
+		break;
+	}
+	}
+}
+static void npMatching2SigParseEchoPacket(struct NpMatching2SigEchoPacketInfo *info,
+	const SceUInt8 *buf)
+{
+	/* Sony's clear covers only the pointer's size; every field read is written below */
+	sceClibMemset(info, 0, sizeof(info));
+	sceClibMemcpy_safe(&info->type, &buf[NP_MATCHING2_SIG_ECHO_OFF_TYPE], sizeof(info->type));
+	switch (info->type) {
+	case NP_MATCHING2_SIG_ECHO_PKT_REQUEST:
+	case NP_MATCHING2_SIG_ECHO_PKT_REPLY:
+	case NP_MATCHING2_SIG_ECHO_PKT_BW_PROBE:
+		sceClibMemcpy_safe(info->srcNpId.handle.data,
+			&buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_HANDLE], SCE_NP_ONLINEID_MAX_LENGTH);
+		sceClibMemcpy_safe(info->srcNpId.opt, &buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_OPT],
+			sizeof(info->srcNpId.opt));
+		sceClibMemcpy_safe(info->srcNpId.reserved, &buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_RSV],
+			sizeof(info->srcNpId.reserved));
+		sceClibMemcpy_safe(info->dstNpId.handle.data,
+			&buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_HANDLE], SCE_NP_ONLINEID_MAX_LENGTH);
+		sceClibMemcpy_safe(info->dstNpId.opt, &buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_OPT],
+			sizeof(info->dstNpId.opt));
+		sceClibMemcpy_safe(info->dstNpId.reserved, &buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_RSV],
+			sizeof(info->dstNpId.reserved));
+		sceClibMemcpy_safe(&info->srcSessionId, &buf[NP_MATCHING2_SIG_ECHO_OFF_LOCAL_SESSION],
+			sizeof(info->srcSessionId));
+		sceClibMemcpy_safe(&info->dstSessionId, &buf[NP_MATCHING2_SIG_ECHO_OFF_PEER_SESSION],
+			sizeof(info->dstSessionId));
+		sceClibMemcpy_safe(&info->timeHigh, &buf[NP_MATCHING2_SIG_ECHO_OFF_TIME_HIGH],
+			sizeof(info->timeHigh));
+		sceClibMemcpy_safe(&info->timeLow, &buf[NP_MATCHING2_SIG_ECHO_OFF_TIME_LOW],
+			sizeof(info->timeLow));
+		break;
+	case NP_MATCHING2_SIG_ECHO_PKT_PING:
+	case NP_MATCHING2_SIG_ECHO_PKT_PING_REPLY:
+		sceClibMemcpy_safe(&info->srcSessionId, &buf[NP_MATCHING2_SIG_PING_OFF_ID],
+			sizeof(info->srcSessionId));
+		sceClibMemcpy_safe(&info->dstSessionId, &buf[NP_MATCHING2_SIG_PING_OFF_SEQ],
+			sizeof(info->dstSessionId));
+		sceClibMemcpy_safe(&info->timeHigh, &buf[NP_MATCHING2_SIG_PING_OFF_TIME_HIGH],
+			sizeof(info->timeHigh));
+		sceClibMemcpy_safe(&info->timeLow, &buf[NP_MATCHING2_SIG_PING_OFF_TIME_LOW],
+			sizeof(info->timeLow));
+		break;
+	}
+	switch (info->type) {
+	case NP_MATCHING2_SIG_ECHO_PKT_REPLY:
+		/* unmask where the peer saw us */
+		sceClibMemcpy_safe(&info->mappedAddr, &buf[NP_MATCHING2_SIG_ECHO_OFF_ADDR],
+			sizeof(info->mappedAddr));
+		info->mappedAddr ^= sceNetHtonl(((SceUInt32)sceNetNtohs(info->srcSessionId) << 16) |
+			sceNetNtohs(info->dstSessionId));
+		sceClibMemcpy_safe(&info->mappedPort, &buf[NP_MATCHING2_SIG_ECHO_OFF_PORT],
+			sizeof(info->mappedPort));
+		info->mappedPort ^= info->srcSessionId;
+		break;
+	case NP_MATCHING2_SIG_ECHO_PKT_BW_PROBE:
+		sceClibMemcpy_safe(&info->bandwidth, &buf[NP_MATCHING2_SIG_ECHO_OFF_ADDR],
+			sizeof(info->bandwidth));
+		break;
+	}
+}
+
+/* one packet off an echo socket: answer a ping, time a ping's reply, or post a peer's echo */
+int npMatching2SigRecvEchoPacket(struct NpMatching2SigGlobal *g, int sock)
+{
+	SceNetSocklen_t fromlen = sizeof(SceNetSockaddrIn);
+	NpSigConn *conn = NULL;
+	struct NpMatching2SigPing *ping = NULL;
+	SceSize sent;
+	struct NpMatching2SigMsg msg;
+	SceNetSockaddrIn from;
+	struct NpMatching2SigEchoPacketInfo info;
+	SceUInt8 buf[2048];
+	int ret;
+
+	ret = sceNetRecvfrom(sock, buf, sizeof(buf), 0, (SceNetSockaddr *)&from, &fromlen);
+	if (ret >= 0) {
+		SceUInt64 now = sceKernelGetProcessTimeWide();
+
+		npMatching2SigParseEchoPacket(&info, buf);
+		switch (info.type) {
+		case NP_MATCHING2_SIG_ECHO_PKT_PING: {
+			/* sent straight back as the reply */
+			SceUInt8 pktType = NP_MATCHING2_SIG_ECHO_PKT_PING_REPLY;
+
+			sceClibMemcpy_safe(buf, &pktType, sizeof(pktType));
+			ret = sceNetSendto(sock, buf, NP_MATCHING2_SIG_PING_PKT_SIZE, 0,
+				(const SceNetSockaddr *)&from, sizeof(from));
+			if (ret < 0)
+				break;
+			return 0;
+		}
+		case NP_MATCHING2_SIG_ECHO_PKT_PING_REPLY:
+			/* Sony looks the ping up by the reply's try, not its id */
+			if (npMatching2SigPingLookup(g, sceNetNtohs(info.dstSessionId) |
+				NP_MATCHING2_SIG_PING_ID_FLAG, &ping) >= 0) {
+				SceUInt64 sentTime = ((SceUInt64)sceNetNtohl(info.timeHigh) << 32) |
+					sceNetNtohl(info.timeLow);
+
+				msg.type = NP_MATCHING2_SIG_MSG_PING_REPLY;
+				msg.subject = ping->pingId;
+				msg.data[0] = (SceUInt32)(now - sentTime);
+				sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+				npMatching2SigPingRelease(g, ping);
+			}
+			return 0;
+		default: {
+			SceUInt32 msgType;
+			NpSigEchoEventData *ev;
+
+			if (npMatching2SigConnLookupByNpId(g, &info.dstNpId, &info.srcNpId, &conn) < 0) {
+				ret = 0;
+				break;
+			}
+			if (conn->peerSessionId != sceNetNtohs(info.srcSessionId) ||
+			    conn->localSessionId != sceNetNtohs(info.dstSessionId)) {
+				ret = 0;
+				break;
+			}
+			switch (info.type) {
+			case NP_MATCHING2_SIG_ECHO_PKT_REQUEST:
+				msgType = NP_SIG_MSG_ECHO_REQ;
+				goto post;
+			case NP_MATCHING2_SIG_ECHO_PKT_REPLY:
+				msgType = NP_SIG_MSG_ECHO_REP;
+				goto post;
+			case NP_MATCHING2_SIG_ECHO_PKT_BW_PROBE: {
+				/* a burst's packets time the link; the peer reports what it measured */
+				SceUInt64 stamp = ((SceUInt64)sceNetNtohl(info.timeHigh) << 32) |
+					sceNetNtohl(info.timeLow);
+
+				if (conn->lastBwStamp == stamp) {
+					SceUInt32 delta = (SceUInt32)(now - conn->lastBwRecvTime);
+					SceUInt8 idx = conn->bwSampleIdx++;
+
+					conn->bwSamples[idx] = delta;
+					conn->bwSampleIdx = (SceUInt8)((int)conn->bwSampleIdx %
+						NP_MATCHING2_SIG_BW_SAMPLES);
+				} else {
+					conn->lastBwStamp = stamp;
+					conn->lastBwRecvTime = now;
+				}
+				conn->bandwidth = info.bandwidth;
+				break;
+			}
+			}
+			ret = 0;
+			break;
+post:
+			ev = (NpSigEchoEventData *)npMatching2Malloc(sizeof(*ev));
+			if (ev != NULL) {
+				ev->srcAddr = from.sin_addr;
+				ev->srcPort = from.sin_port;
+				ev->srcVport = from.sin_vport;
+				ev->mappedAddr.s_addr = info.mappedAddr;
+				ev->mappedPort = info.mappedPort;
+				ev->tsHigh = sceNetNtohl(info.timeHigh);
+				ev->tsLow = sceNetNtohl(info.timeLow);
+				ev->sock = sock;
+				msg.type = msgType;
+				msg.subject = conn->connId;
+				msg.data[0] = (SceUInt32)ev;
+				ret = sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+				if (ret < 0)
+					npMatching2Free(ev);
+			} else {
+				ret = 0;
+			}
+			break;
+		}
+		}
+	}
+	if (conn != NULL)
+		npMatching2SigConnRelease(g, conn);
+	return ret;
+}
 
 int npMatching2SigEchoThread(SceSize args, void *argp)
 {
