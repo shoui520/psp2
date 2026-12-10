@@ -12,7 +12,7 @@ void convert_time_to_date(const uint64_t in_time, struct tm *out_date)
 	unsigned short tm_sec = (unsigned short)(sec % 60ULL);
 	unsigned short tm_min;
 	unsigned short tm_hour;
-	uint64_t q400, rem, year;
+	uint64_t quad_centuries, rem, year;
 	unsigned int y = 0, mo = 0;
 	int leap = 0;
 	unsigned short mday;
@@ -23,7 +23,7 @@ void convert_time_to_date(const uint64_t in_time, struct tm *out_date)
 	sec /= 60ULL;
 	tm_hour = (unsigned short)(sec % 24ULL);
 	sec /= 24ULL;
-	q400 = sec / 146097ULL;
+	quad_centuries = sec / 146097ULL;
 	rem = sec % 146097ULL;
 
 	for (; y < 400; ++y) {
@@ -41,7 +41,7 @@ void convert_time_to_date(const uint64_t in_time, struct tm *out_date)
 		rem -= yd;
 	}
 
-	year = 400ULL * q400 + y + 1ULL;
+	year = 400ULL * quad_centuries + y + 1ULL;
 	for (; mo < 12; ++mo) {
 		uint64_t md = days[mo];
 		if (mo == 1 && leap != 0)

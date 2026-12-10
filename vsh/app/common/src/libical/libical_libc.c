@@ -40,9 +40,9 @@ time_t sce_ical_time(time_t *t)
 	return 0;
 }
 
-int *sce_ical_errno(const char *dummy, ...)
+int *sce_ical_errno(const char *fmt, ...)
 {
-	(void)dummy;
+	(void)fmt;
 	return (int *)sce_paf_printf_dummy();
 }
 
