@@ -52,3 +52,20 @@ set_source_files_properties(
 target_include_directories(vs0_vsh_common_libFflMp4 PRIVATE
 	"${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4"
 	"${PSP2_SRC}/vsh/app/common/src/libSenvuabsFFsdk")
+set_source_files_properties(
+	fflmp4_cache.c
+	fflmp4_stz2.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_writer.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_box.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_moov.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_stbl.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_stsd.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_moof.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_mfra.c
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=20
+)
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_trak.c
+	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_uuid.c
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28
+)
