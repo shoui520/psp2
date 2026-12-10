@@ -37,7 +37,19 @@ struct OwnPtr {
 	}
 
 	~OwnPtr() {
-		reset();
+		release();
+	}
+
+	void release() {
+		if (ptr != NULL) {
+			if (owned) {
+				T *old = ptr;
+				ptr = NULL;
+				delete old;
+			}
+			ptr = NULL;
+			owned = true;
+		}
 	}
 
 	void reset(T *p = NULL, bool own = true) {
@@ -136,7 +148,7 @@ public:
 	StreamPosGuard();
 	~StreamPosGuard();
 	int32_t Save(InputStream *stream);
-	uint32_t GetPos() const { return m_pos; }
+	uint32_t GetPos() const;
 
 private:
 	InputStream *m_stream;
@@ -188,15 +200,15 @@ public:
 	~Id3TagHeader();
 	int32_t Parse(InputStream *stream);
 	int32_t GetVersionKind() const;
-	uint32_t GetTagSize() const { return m_size; }
-	uint32_t GetBodyOffset() const { return m_bodyOffset; }
+	uint32_t GetTagSize() const;
+	uint32_t GetBodyOffset() const;
 
 private:
 	uint8_t m_magic[3];
-	uint8_t m_pad0;
+	uint8_t m_magicPad;
 	uint16_t m_version;
 	uint8_t m_flags;
-	uint8_t m_pad1;
+	uint8_t m_flagsPad;
 	uint32_t m_size;
 	uint32_t m_bodyOffset;
 };
@@ -211,8 +223,8 @@ public:
 	virtual uint32_t GetHeaderSize() = 0;
 
 	int32_t WriteHeaderDefault(OutputStream *stream);
-	uint32_t GetBodyOffset() const { return m_bodyOffset; }
-	uint32_t GetBodySize() const { return m_bodySize; }
+	uint32_t GetBodyOffset() const;
+	uint32_t GetBodySize() const;
 
 protected:
 	uint32_t m_bodyOffset;
@@ -277,8 +289,8 @@ class Id3PicFrameBase : public Id3FrameBody {
 public:
 	Id3PicFrameBase(OwnPtr<Id3FrameHeader> &header, uint8_t picType, int32_t mime);
 	virtual ~Id3PicFrameBase();
-	uint8_t GetPicType() const { return m_picType; }
-	int32_t GetMime() const { return m_mime; }
+	uint8_t GetPicType() const;
+	int32_t GetMime() const;
 
 protected:
 	uint8_t m_picType;
@@ -311,7 +323,7 @@ public:
 	Id3TextFrame(OwnPtr<Id3FrameHeader> &header, int32_t encoding);
 	virtual ~Id3TextFrame();
 	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
-	int32_t GetEncoding() const { return m_encoding; }
+	int32_t GetEncoding() const;
 
 private:
 	int32_t m_encoding;
@@ -422,7 +434,6 @@ protected:
 
 class WMAMediaFileReaderBase : public MediaFileReader {
 public:
-	WMAMediaFileReaderBase();
 	virtual ~WMAMediaFileReaderBase();
 };
 
@@ -467,8 +478,8 @@ struct SensMeAnalysisData {
 struct SmfmfValidationItem {
 	int32_t code;
 	uint32_t offset;
-	uint32_t param1;
-	uint32_t param2;
+	uint32_t detailA;
+	uint32_t detailB;
 };
 
 typedef int32_t (*SmfmfReadCallback)(void *ctx, uint8_t *buf, int32_t size, uint32_t offset);

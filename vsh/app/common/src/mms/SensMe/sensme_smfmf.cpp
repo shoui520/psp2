@@ -68,12 +68,12 @@ struct SmfmfChunk {
 		} stnm;
 		struct {
 			uint32_t baseOffset; /* +28 */
-			uint32_t len1;       /* +32 */
-			uint32_t off1;       /* +36 */
-			uint32_t len2;       /* +40 */
-			uint32_t off2;       /* +44 */
-			uint32_t len3;       /* +48 */
-			uint32_t off3;       /* +52 */
+			uint32_t secLenA;    /* +32 */
+			uint32_t secOffA;    /* +36 */
+			uint32_t secLenB;    /* +40 */
+			uint32_t secOffB;    /* +44 */
+			uint32_t secLenC;    /* +48 */
+			uint32_t secOffC;    /* +52 */
 		} elyr;
 		uint8_t rawBytes[1028];
 	} body;
@@ -97,14 +97,14 @@ static int32_t ClassifySmfmfChunkId(const char *tag)
 }
 
 static inline void RecordValidation(SmfmfValidationItem *items, uint32_t maxItems, uint32_t *outCount,
-			     int32_t code, uint32_t offset, uint32_t p1, uint32_t p2)
+			     int32_t code, uint32_t offset, uint32_t detailA, uint32_t detailB)
 {
 	uint32_t idx = *outCount;
 	if (items != NULL && idx < maxItems) {
 		items[idx].code = code;
 		items[idx].offset = offset;
-		items[idx].param1 = p1;
-		items[idx].param2 = p2;
+		items[idx].detailA = detailA;
+		items[idx].detailB = detailB;
 	}
 	*outCount = idx + 1;
 }
@@ -220,18 +220,18 @@ static int32_t ParseSmfmfChunkFromMemory(const uint8_t *buf, uint32_t bufSize, u
 	case 8:
 		if (payloadSize >= 12) {
 			outChunk->body.elyr.baseOffset = 20;
-			uint32_t l1 = ReadBe32(p + 20);
-			outChunk->body.elyr.len1 = l1;
-			outChunk->body.elyr.off1 = 24;
-			uint32_t pos = l1 + 4;
-			if (pos >= l1 && payloadSize >= l1 + 12) {
-				uint32_t l2 = ReadBe32(p + 20 + pos);
-				outChunk->body.elyr.len2 = l2;
-				outChunk->body.elyr.off2 = l1 + 28;
-				uint32_t pos2 = pos + l2;
-				if (pos2 + 4 > l2 && payloadSize >= pos2 + 8) {
-					outChunk->body.elyr.len3 = ReadBe32(p + 24 + pos2);
-					outChunk->body.elyr.off3 = pos2 + 28;
+			uint32_t secLenA = ReadBe32(p + 20);
+			outChunk->body.elyr.secLenA = secLenA;
+			outChunk->body.elyr.secOffA = 24;
+			uint32_t pos = secLenA + 4;
+			if (pos >= secLenA && payloadSize >= secLenA + 12) {
+				uint32_t secLenB = ReadBe32(p + 20 + pos);
+				outChunk->body.elyr.secLenB = secLenB;
+				outChunk->body.elyr.secOffB = secLenA + 28;
+				uint32_t pos2 = pos + secLenB;
+				if (pos2 + 4 > secLenB && payloadSize >= pos2 + 8) {
+					outChunk->body.elyr.secLenC = ReadBe32(p + 24 + pos2);
+					outChunk->body.elyr.secOffC = pos2 + 28;
 				}
 			}
 		}
@@ -455,17 +455,17 @@ static int32_t ValidateSmfmfChunk(const SmfmfChunk *chunk, uint32_t chunkOffset,
 				RecordValidation(items, maxItems, outCount, -2801, chunkOffset + 16, payloadSize, 0);
 			status = 3;
 		} else {
-			uint32_t l1 = chunk->body.elyr.len1;
-			if (l1 + 4 < l1 || payloadSize < l1 + 12) {
+			uint32_t secLenA = chunk->body.elyr.secLenA;
+			if (secLenA + 4 < secLenA || payloadSize < secLenA + 12) {
 				if (outCount != NULL && mode <= 1)
-					RecordValidation(items, maxItems, outCount, -2802, chunkOffset + 20, l1, 0);
+					RecordValidation(items, maxItems, outCount, -2802, chunkOffset + 20, secLenA, 0);
 				status = 3;
 			} else {
-				uint32_t l2 = chunk->body.elyr.len2;
-				uint32_t pos = l1 + l2 + 4;
-				if (pos + 4 < l2 || payloadSize < pos + 8) {
+				uint32_t secLenB = chunk->body.elyr.secLenB;
+				uint32_t pos = secLenA + secLenB + 4;
+				if (pos + 4 < secLenB || payloadSize < pos + 8) {
 					if (outCount != NULL && mode <= 1)
-						RecordValidation(items, maxItems, outCount, -2803, chunkOffset + l1 + 24, l2, 0);
+						RecordValidation(items, maxItems, outCount, -2803, chunkOffset + secLenA + 24, secLenB, 0);
 					status = 3;
 				}
 			}
@@ -596,22 +596,22 @@ static int32_t ParseSmfmfChunkFromCallback(SmfmfReadCallback cb, void *ctx, cons
 			if (ReadCallbackChunked(cb, ctx, b, 4, bodyOffset) < 4)
 				return -1;
 			outChunk->body.elyr.baseOffset = 20;
-			uint32_t l1 = ReadBe32(b);
-			outChunk->body.elyr.len1 = l1;
-			outChunk->body.elyr.off1 = 24;
-			if (l1 + 4 >= l1 && outChunk->payloadSize >= l1 + 12) {
-				uint32_t pos = l1 + 4;
+			uint32_t secLenA = ReadBe32(b);
+			outChunk->body.elyr.secLenA = secLenA;
+			outChunk->body.elyr.secOffA = 24;
+			if (secLenA + 4 >= secLenA && outChunk->payloadSize >= secLenA + 12) {
+				uint32_t pos = secLenA + 4;
 				if (ReadCallbackChunked(cb, ctx, b, 4, bodyOffset + pos) < 4)
 					return -1;
-				uint32_t l2 = ReadBe32(b);
-				outChunk->body.elyr.len2 = l2;
-				outChunk->body.elyr.off2 = l1 + 28;
-				uint32_t pos2 = pos + l2;
-				if (pos2 + 4 > l2 && outChunk->payloadSize >= pos2 + 8) {
+				uint32_t secLenB = ReadBe32(b);
+				outChunk->body.elyr.secLenB = secLenB;
+				outChunk->body.elyr.secOffB = secLenA + 28;
+				uint32_t pos2 = pos + secLenB;
+				if (pos2 + 4 > secLenB && outChunk->payloadSize >= pos2 + 8) {
 					if (ReadCallbackChunked(cb, ctx, b, 4, bodyOffset + pos2 + 4) < 4)
 						return -1;
-					outChunk->body.elyr.len3 = ReadBe32(b);
-					outChunk->body.elyr.off3 = pos2 + 28;
+					outChunk->body.elyr.secLenC = ReadBe32(b);
+					outChunk->body.elyr.secOffC = pos2 + 28;
 				}
 			}
 		}

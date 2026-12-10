@@ -174,106 +174,18 @@ static inline int32_t DigitCount(int32_t v)
 
 class Mp4BoxHeader {
 public:
-	Mp4BoxHeader() : m_size(0), m_bodyOffset(0) {
-		sce_paf_memset(m_type, 0, 4);
-		sce_paf_memset(m_uuid, 0, 16);
-	}
-	virtual ~Mp4BoxHeader() {}
+	Mp4BoxHeader();
+	virtual ~Mp4BoxHeader();
 
-	virtual uint32_t GetBoxType() {
-		uint32_t t = ReadBe32Bytes(m_type);
-		switch (t) {
-		case SENSME_FOURCC('A', 'P', 'R', 'F'):
-		case SENSME_FOURCC('V', 'P', 'R', 'F'):
-		case SENSME_FOURCC('a', 'l', 'a', 'c'):
-		case SENSME_FOURCC('d', 'r', 'm', 's'):
-		case SENSME_FOURCC('f', 't', 'y', 'p'):
-		case SENSME_FOURCC('h', 'd', 'l', 'r'):
-		case SENSME_FOURCC('m', 'd', 'a', 't'):
-		case SENSME_FOURCC('m', 'd', 'i', 'a'):
-		case SENSME_FOURCC('m', 'e', 't', 'a'):
-		case SENSME_FOURCC('m', 'i', 'n', 'f'):
-		case SENSME_FOURCC('m', 'o', 'o', 'v'):
-		case SENSME_FOURCC('s', 'm', 'h', 'd'):
-		case SENSME_FOURCC('s', 't', 'b', 'l'):
-		case SENSME_FOURCC('s', 't', 'c', 'o'):
-		case SENSME_FOURCC('s', 't', 's', 'd'):
-		case SENSME_FOURCC('t', 'r', 'a', 'k'):
-		case SENSME_FOURCC('u', 'd', 't', 'a'):
-		case SENSME_FOURCC('u', 'u', 'i', 'd'):
-		case SENSME_FOURCC('v', 'm', 'h', 'd'):
-			return t;
-		default:
-			return 0;
-		}
-	}
+	virtual uint32_t GetBoxType();
+	uint32_t GetHeaderSize();
+	int32_t ReadHeader(InputStream *stream);
+	int32_t WriteHeader(OutputStream *stream, uint32_t totalSize);
+	int32_t WriteHeaderDefault(OutputStream *stream);
 
-	uint32_t GetHeaderSize() {
-		return (GetBoxType() == SENSME_FOURCC('u', 'u', 'i', 'd')) ? 24 : 8;
-	}
-
-	int32_t ReadHeader(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		uint32_t sz = 0;
-		int32_t ret = ReadStreamBe32(stream, &sz);
-		if (ret != 0)
-			return ret;
-		m_size = sz;
-		if (m_size == 0) {
-			uint32_t pos = 0, total = 0;
-			ret = stream->Tell(&pos);
-			if (ret != 0)
-				return ret;
-			pos -= 4;
-			ret = stream->GetSize(&total);
-			if (ret != 0)
-				return ret;
-			m_size = total - pos;
-		}
-		ret = stream->Read(m_type, 4);
-		if (ret != 0)
-			return ret;
-		if (GetBoxType() == SENSME_FOURCC('u', 'u', 'i', 'd')) {
-			ret = stream->Read(m_uuid, 16);
-			if (ret != 0)
-				return ret;
-		}
-		uint32_t hdrSize = GetHeaderSize();
-		if (m_size < hdrSize)
-			return -3;
-		return stream->Tell(&m_bodyOffset);
-	}
-
-	int32_t WriteHeader(OutputStream *stream, uint32_t totalSize) {
-		if (stream == NULL)
-			return -2;
-		uint8_t sz[4];
-		sz[0] = (uint8_t)(totalSize >> 24);
-		sz[1] = (uint8_t)(totalSize >> 16);
-		sz[2] = (uint8_t)(totalSize >> 8);
-		sz[3] = (uint8_t)totalSize;
-		int32_t ret = stream->Write(sz, 4);
-		if (ret != 0)
-			return ret;
-		ret = stream->Write(m_type, 4);
-		if (ret != 0)
-			return ret;
-		if (GetBoxType() == SENSME_FOURCC('u', 'u', 'i', 'd')) {
-			ret = stream->Write(m_uuid, 16);
-			if (ret != 0)
-				return ret;
-		}
-		return 0;
-	}
-
-	int32_t WriteHeaderDefault(OutputStream *stream) {
-		return WriteHeader(stream, m_size);
-	}
-
-	const uint8_t *GetUuid() const { return m_uuid; }
-	uint32_t GetBodyOffset() const { return m_bodyOffset; }
-	uint32_t GetBodySize() { return m_size - GetHeaderSize(); }
+	const uint8_t *GetUuid() const;
+	uint32_t GetBodyOffset() const;
+	uint32_t GetBodySize();
 
 protected:
 	uint32_t m_size;
@@ -284,73 +196,225 @@ protected:
 
 class Mp4Id32BoxHeader : public Mp4BoxHeader {
 public:
-	Mp4Id32BoxHeader() {}
-	virtual ~Mp4Id32BoxHeader() {}
-
-	virtual uint32_t GetBoxType() {
-		uint32_t t = Mp4BoxHeader::GetBoxType();
-		if (t != 0)
-			return t;
-		t = ReadBe32Bytes(m_type);
-		return (t == SENSME_FOURCC('I', 'D', '3', '2')) ? t : 0;
-	}
+	Mp4Id32BoxHeader();
+	virtual ~Mp4Id32BoxHeader();
+	virtual uint32_t GetBoxType();
 };
 
 class M4aBoxHeader : public Mp4BoxHeader {
 public:
-	M4aBoxHeader() {}
-	virtual ~M4aBoxHeader() {}
-
-	virtual uint32_t GetBoxType() {
-		uint32_t t = Mp4BoxHeader::GetBoxType();
-		if (t != 0)
-			return t;
-		t = ReadBe32Bytes(m_type);
-		switch (t) {
-		case SENSME_FOURCC('-', '-', '-', '-'):
-		case SENSME_FOURCC('c', 'o', 'v', 'r'):
-		case SENSME_FOURCC('d', 'a', 't', 'a'):
-		case SENSME_FOURCC('g', 'n', 'r', 'e'):
-		case SENSME_FOURCC('i', 'l', 's', 't'):
-		case SENSME_FOURCC('m', 'e', 'a', 'n'):
-		case SENSME_FOURCC('n', 'a', 'm', 'e'):
-		case SENSME_FOURCC('t', 'r', 'k', 'n'):
-		case SENSME_FOURCC(0xA9, 'A', 'R', 'T'):
-		case SENSME_FOURCC(0xA9, 'a', 'l', 'b'):
-		case SENSME_FOURCC(0xA9, 'a', 'r', 't'):
-		case SENSME_FOURCC(0xA9, 'd', 'a', 'y'):
-		case SENSME_FOURCC(0xA9, 'g', 'e', 'n'):
-		case SENSME_FOURCC(0xA9, 'n', 'a', 'm'):
-		case SENSME_FOURCC(0xA9, 'w', 'r', 't'):
-			return t;
-		default:
-			return 0;
-		}
-	}
+	M4aBoxHeader();
+	virtual ~M4aBoxHeader();
+	virtual uint32_t GetBoxType();
 };
 
 class ThreeGpBoxHeader : public Mp4BoxHeader {
 public:
-	ThreeGpBoxHeader() {}
-	virtual ~ThreeGpBoxHeader() {}
-
-	virtual uint32_t GetBoxType() {
-		uint32_t t = Mp4BoxHeader::GetBoxType();
-		if (t != 0)
-			return t;
-		t = ReadBe32Bytes(m_type);
-		switch (t) {
-		case SENSME_FOURCC('a', 'l', 'b', 'm'):
-		case SENSME_FOURCC('g', 'n', 'r', 'e'):
-		case SENSME_FOURCC('p', 'e', 'r', 'f'):
-		case SENSME_FOURCC('t', 'i', 't', 'l'):
-		case SENSME_FOURCC('y', 'r', 'r', 'c'):
-			return t;
-		default:
-			return 0;
-		}
-	}
+	ThreeGpBoxHeader();
+	virtual ~ThreeGpBoxHeader();
+	virtual uint32_t GetBoxType();
 };
+
+Mp4BoxHeader::Mp4BoxHeader()
+	: m_size(0), m_bodyOffset(0)
+{
+	sce_paf_memset(m_type, 0, 4);
+	sce_paf_memset(m_uuid, 0, 16);
+}
+
+Mp4BoxHeader::~Mp4BoxHeader()
+{
+}
+
+uint32_t Mp4BoxHeader::GetBoxType()
+{
+	uint32_t t = ReadBe32Bytes(m_type);
+	switch (t) {
+	case SENSME_FOURCC('A', 'P', 'R', 'F'):
+	case SENSME_FOURCC('V', 'P', 'R', 'F'):
+	case SENSME_FOURCC('a', 'l', 'a', 'c'):
+	case SENSME_FOURCC('d', 'r', 'm', 's'):
+	case SENSME_FOURCC('f', 't', 'y', 'p'):
+	case SENSME_FOURCC('h', 'd', 'l', 'r'):
+	case SENSME_FOURCC('m', 'd', 'a', 't'):
+	case SENSME_FOURCC('m', 'd', 'i', 'a'):
+	case SENSME_FOURCC('m', 'e', 't', 'a'):
+	case SENSME_FOURCC('m', 'i', 'n', 'f'):
+	case SENSME_FOURCC('m', 'o', 'o', 'v'):
+	case SENSME_FOURCC('s', 'm', 'h', 'd'):
+	case SENSME_FOURCC('s', 't', 'b', 'l'):
+	case SENSME_FOURCC('s', 't', 'c', 'o'):
+	case SENSME_FOURCC('s', 't', 's', 'd'):
+	case SENSME_FOURCC('t', 'r', 'a', 'k'):
+	case SENSME_FOURCC('u', 'd', 't', 'a'):
+	case SENSME_FOURCC('u', 'u', 'i', 'd'):
+	case SENSME_FOURCC('v', 'm', 'h', 'd'):
+		return t;
+	default:
+		return 0;
+	}
+}
+
+uint32_t Mp4BoxHeader::GetHeaderSize()
+{
+	return (GetBoxType() == SENSME_FOURCC('u', 'u', 'i', 'd')) ? 24 : 8;
+}
+
+int32_t Mp4BoxHeader::ReadHeader(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	uint32_t sz = 0;
+	int32_t ret = ReadStreamBe32(stream, &sz);
+	if (ret != 0)
+		return ret;
+	m_size = sz;
+	if (m_size == 0) {
+		uint32_t pos = 0, total = 0;
+		ret = stream->Tell(&pos);
+		if (ret != 0)
+			return ret;
+		pos -= 4;
+		ret = stream->GetSize(&total);
+		if (ret != 0)
+			return ret;
+		m_size = total - pos;
+	}
+	ret = stream->Read(m_type, 4);
+	if (ret != 0)
+		return ret;
+	if (GetBoxType() == SENSME_FOURCC('u', 'u', 'i', 'd')) {
+		ret = stream->Read(m_uuid, 16);
+		if (ret != 0)
+			return ret;
+	}
+	uint32_t hdrSize = GetHeaderSize();
+	if (m_size < hdrSize)
+		return -3;
+	return stream->Tell(&m_bodyOffset);
+}
+
+int32_t Mp4BoxHeader::WriteHeader(OutputStream *stream, uint32_t totalSize)
+{
+	if (stream == NULL)
+		return -2;
+	uint8_t sz[4];
+	sz[0] = (uint8_t)(totalSize >> 24);
+	sz[1] = (uint8_t)(totalSize >> 16);
+	sz[2] = (uint8_t)(totalSize >> 8);
+	sz[3] = (uint8_t)totalSize;
+	int32_t ret = stream->Write(sz, 4);
+	if (ret != 0)
+		return ret;
+	ret = stream->Write(m_type, 4);
+	if (ret != 0)
+		return ret;
+	if (GetBoxType() == SENSME_FOURCC('u', 'u', 'i', 'd')) {
+		ret = stream->Write(m_uuid, 16);
+		if (ret != 0)
+			return ret;
+	}
+	return 0;
+}
+
+int32_t Mp4BoxHeader::WriteHeaderDefault(OutputStream *stream)
+{
+	return WriteHeader(stream, m_size);
+}
+
+const uint8_t *Mp4BoxHeader::GetUuid() const
+{
+	return m_uuid;
+}
+
+uint32_t Mp4BoxHeader::GetBodyOffset() const
+{
+	return m_bodyOffset;
+}
+
+uint32_t Mp4BoxHeader::GetBodySize()
+{
+	return m_size - GetHeaderSize();
+}
+
+Mp4Id32BoxHeader::Mp4Id32BoxHeader()
+{
+}
+
+Mp4Id32BoxHeader::~Mp4Id32BoxHeader()
+{
+}
+
+uint32_t Mp4Id32BoxHeader::GetBoxType()
+{
+	uint32_t t = Mp4BoxHeader::GetBoxType();
+	if (t != 0)
+		return t;
+	t = ReadBe32Bytes(m_type);
+	return (t == SENSME_FOURCC('I', 'D', '3', '2')) ? t : 0;
+}
+
+M4aBoxHeader::M4aBoxHeader()
+{
+}
+
+M4aBoxHeader::~M4aBoxHeader()
+{
+}
+
+uint32_t M4aBoxHeader::GetBoxType()
+{
+	uint32_t t = Mp4BoxHeader::GetBoxType();
+	if (t != 0)
+		return t;
+	t = ReadBe32Bytes(m_type);
+	switch (t) {
+	case SENSME_FOURCC('-', '-', '-', '-'):
+	case SENSME_FOURCC('c', 'o', 'v', 'r'):
+	case SENSME_FOURCC('d', 'a', 't', 'a'):
+	case SENSME_FOURCC('g', 'n', 'r', 'e'):
+	case SENSME_FOURCC('i', 'l', 's', 't'):
+	case SENSME_FOURCC('m', 'e', 'a', 'n'):
+	case SENSME_FOURCC('n', 'a', 'm', 'e'):
+	case SENSME_FOURCC('t', 'r', 'k', 'n'):
+	case SENSME_FOURCC(0xA9, 'A', 'R', 'T'):
+	case SENSME_FOURCC(0xA9, 'a', 'l', 'b'):
+	case SENSME_FOURCC(0xA9, 'a', 'r', 't'):
+	case SENSME_FOURCC(0xA9, 'd', 'a', 'y'):
+	case SENSME_FOURCC(0xA9, 'g', 'e', 'n'):
+	case SENSME_FOURCC(0xA9, 'n', 'a', 'm'):
+	case SENSME_FOURCC(0xA9, 'w', 'r', 't'):
+		return t;
+	default:
+		return 0;
+	}
+}
+
+ThreeGpBoxHeader::ThreeGpBoxHeader()
+{
+}
+
+ThreeGpBoxHeader::~ThreeGpBoxHeader()
+{
+}
+
+uint32_t ThreeGpBoxHeader::GetBoxType()
+{
+	uint32_t t = Mp4BoxHeader::GetBoxType();
+	if (t != 0)
+		return t;
+	t = ReadBe32Bytes(m_type);
+	switch (t) {
+	case SENSME_FOURCC('a', 'l', 'b', 'm'):
+	case SENSME_FOURCC('g', 'n', 'r', 'e'):
+	case SENSME_FOURCC('p', 'e', 'r', 'f'):
+	case SENSME_FOURCC('t', 'i', 't', 'l'):
+	case SENSME_FOURCC('y', 'r', 'r', 'c'):
+		return t;
+	default:
+		return 0;
+	}
+}
 
 /* ==================== Box predicates ==================== */
 
@@ -387,51 +451,14 @@ static bool IsProfUuid(Mp4BoxHeader *hdr)
 
 class Mp4BoxBody {
 public:
-	Mp4BoxBody(OwnPtr<Mp4BoxHeader> &hdr)
-		: m_header(hdr), m_ver(0), m_pad(0) {
-		sce_paf_memset(m_flags, 0, 3);
-	}
-	virtual ~Mp4BoxBody() {}
+	Mp4BoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4BoxBody();
 
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		*outOffset = m_header.get()->GetBodyOffset();
-		*outSize = m_header.get()->GetBodySize();
-		return 0;
-	}
-
-	virtual int32_t Prepare(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		return (m_header.get() != NULL) ? 0 : -1;
-	}
-
-	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream) {
-		if (inStream == NULL || outStream == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		int32_t ret = m_header.get()->WriteHeaderDefault(outStream);
-		if (ret != 0)
-			return ret;
-		StreamPosGuard guard;
-		ret = guard.Save(inStream);
-		if (ret != 0)
-			return ret;
-		ret = inStream->Seek((int32_t)m_header.get()->GetBodyOffset(), 0);
-		if (ret != 0)
-			return ret;
-		return CopyStream(outStream, inStream, m_header.get()->GetBodySize());
-	}
-
-	virtual int32_t UnusedVirtual() { return 0; }
-
-	virtual uint32_t GetTotalSize() {
-		return m_header.get()->GetHeaderSize() + m_header.get()->GetBodySize();
-	}
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	virtual int32_t Prepare(InputStream *stream);
+	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream);
+	virtual int32_t UnusedVirtual();
+	virtual uint32_t GetTotalSize();
 
 protected:
 	OwnPtr<Mp4BoxHeader> m_header;
@@ -442,83 +469,17 @@ protected:
 
 class Mp4NameBoxBody : public Mp4BoxBody {
 public:
-	Mp4NameBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr) {}
-	virtual ~Mp4NameBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		uint32_t baseOff = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-		int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
-		uint8_t ver = 0, fl[3];
-		ret = stream->Read(&ver, 1);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 1 < 0)
-			return -3;
-		ret = stream->Read(fl, 3);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 4 < 0)
-			return -3;
-		*outOffset = baseOff + 4;
-		*outSize = (uint32_t)(bodyLen - 4);
-		return 0;
-	}
+	Mp4NameBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4NameBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
 };
 
 class Mp4DataBoxBody : public Mp4BoxBody {
 public:
-	Mp4DataBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr), m_typeVer(0) {
-		sce_paf_memset(m_typeFlags, 0, 3);
-	}
-	virtual ~Mp4DataBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		uint32_t baseOff = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-		int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
-		ret = stream->Read(&m_typeVer, 1);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 1 < 0)
-			return -3;
-		ret = stream->Read(m_typeFlags, 3);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 4 < 0)
-			return -3;
-		uint8_t locale[4];
-		ret = stream->Read(locale, 4);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 8 < 0)
-			return -3;
-		*outOffset = baseOff + 8;
-		*outSize = (uint32_t)(bodyLen - 8);
-		return 0;
-	}
-
-	uint8_t GetDataType() const { return m_typeFlags[2]; }
+	Mp4DataBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4DataBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	uint8_t GetDataType() const;
 
 private:
 	uint8_t m_typeVer;
@@ -527,128 +488,17 @@ private:
 
 class Mp4FreeformBoxBody : public Mp4BoxBody {
 public:
-	Mp4FreeformBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr) {}
-	virtual ~Mp4FreeformBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-
-		uint32_t curPos = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)curPos, 0);
-		if (ret != 0)
-			return ret;
-
-		uint32_t endPos = curPos + m_header.get()->GetBodySize();
-		uint32_t dataOff = 0, dataSize = 0;
-		bool matchedName = false;
-		M4aBoxHeader child;
-
-		for (;;) {
-			ret = stream->Tell(&curPos);
-			if (ret != 0)
-				return ret;
-			if ((int32_t)curPos >= (int32_t)endPos)
-				break;
-			ret = child.ReadHeader(stream);
-			if (ret != 0)
-				return ret;
-
-			uint32_t fcc = child.GetBoxType();
-			if (fcc == SENSME_FOURCC('n', 'a', 'm', 'e')) {
-				OwnPtr<Mp4BoxHeader> ref(&child, false);
-				Mp4NameBoxBody nameBox(ref);
-				uint32_t nameOff = 0, nameLen = 0;
-				ret = nameBox.ParseBody(stream, &nameOff, &nameLen);
-				if (ret != 0)
-					return ret;
-				uint8_t *buf = new uint8_t[nameLen];
-				if (buf == NULL)
-					return -4;
-				StreamPosGuard nameGuard;
-				ret = nameGuard.Save(stream);
-				if (ret != 0) {
-					delete[] buf;
-					return ret;
-				}
-				ret = stream->Seek((int32_t)nameOff, 0);
-				if (ret != 0) {
-					delete[] buf;
-					return ret;
-				}
-				ret = stream->Read(buf, nameLen);
-				if (ret != 0) {
-					delete[] buf;
-					return ret;
-				}
-				bool match = (sce_paf_memcmp(buf, "UFIDhttp://www.cddb.com/id3/taginfo1.html", nameLen - 4) == 0 ||
-					      sce_paf_memcmp(buf, "gnid", nameLen - 4) == 0);
-				delete[] buf;
-				if (!match)
-					return 1;
-				matchedName = true;
-			} else if (fcc == SENSME_FOURCC('d', 'a', 't', 'a')) {
-				OwnPtr<Mp4BoxHeader> ref(&child, false);
-				Mp4DataBoxBody dataBox(ref);
-				ret = dataBox.ParseBody(stream, &dataOff, &dataSize);
-				if (ret != 0)
-					return ret;
-			}
-
-			ret = stream->Seek((int32_t)child.GetBodySize(), 1);
-			if (ret != 0)
-				return ret;
-		}
-
-		if (!matchedName)
-			return 1;
-		*outOffset = dataOff;
-		*outSize = dataSize;
-		return 0;
-	}
+	Mp4FreeformBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4FreeformBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
 };
 
 class Mp4GnreBoxBody : public Mp4BoxBody {
 public:
-	Mp4GnreBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr), m_genre(0) {}
-	virtual ~Mp4GnreBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		uint32_t baseOff = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-		int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
-		uint8_t prefix[17];
-		ret = stream->Read(prefix, 17);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 17 < 0)
-			return -3;
-		*outOffset = baseOff + 17;
-		*outSize = (uint32_t)(bodyLen - 17);
-		ret = stream->Read(&m_genre, 1);
-		if (ret != 0)
-			return ret;
-		return (bodyLen - 18 >= 0) ? 0 : -3;
-	}
-
-	uint8_t GetGenreIndex() const { return (uint8_t)(m_genre - 1); }
+	Mp4GnreBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4GnreBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	uint8_t GetGenreIndex() const;
 
 private:
 	uint8_t m_genre;
@@ -656,79 +506,18 @@ private:
 
 class Mp4IlstTextBoxBody : public Mp4BoxBody {
 public:
-	Mp4IlstTextBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr) {}
-	virtual ~Mp4IlstTextBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		ret = stream->Seek((int32_t)m_header.get()->GetBodyOffset(), 0);
-		if (ret != 0)
-			return ret;
-		M4aBoxHeader child;
-		ret = child.ReadHeader(stream);
-		if (ret != 0)
-			return ret;
-		OwnPtr<Mp4BoxHeader> ref(&child, false);
-		Mp4DataBoxBody dataBox(ref);
-		return dataBox.ParseBody(stream, outOffset, outSize);
-	}
+	Mp4IlstTextBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4IlstTextBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
 };
 
 class Mp4TrknBoxBody : public Mp4BoxBody {
 public:
-	Mp4TrknBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr), m_trackNum(0), m_trackTotal(0) {}
-	virtual ~Mp4TrknBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		ret = stream->Seek((int32_t)m_header.get()->GetBodyOffset(), 0);
-		if (ret != 0)
-			return ret;
-		M4aBoxHeader child;
-		ret = child.ReadHeader(stream);
-		if (ret != 0)
-			return ret;
-		OwnPtr<Mp4BoxHeader> ref(&child, false);
-		Mp4DataBoxBody dataBox(ref);
-		ret = dataBox.ParseBody(stream, outOffset, outSize);
-		if (ret != 0)
-			return ret;
-		ret = stream->Seek((int32_t)*outOffset, 0);
-		if (ret != 0)
-			return ret;
-		int32_t dataLen = (int32_t)*outSize;
-		ret = stream->Seek(2, 1);
-		if (ret != 0)
-			return ret;
-		if (dataLen - 2 < 0)
-			return -3;
-		ret = ReadStreamBe16(stream, &m_trackNum);
-		if (ret != 0)
-			return ret;
-		if (dataLen - 4 < 0)
-			return -3;
-		ret = ReadStreamBe16(stream, &m_trackTotal);
-		if (ret != 0)
-			return ret;
-		return (dataLen - 6 >= 0) ? 0 : -3;
-	}
-
-	uint16_t GetTrackNum() const { return m_trackNum; }
-	uint16_t GetTrackTotal() const { return m_trackTotal; }
+	Mp4TrknBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~Mp4TrknBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	uint16_t GetTrackNum() const;
+	uint16_t GetTrackTotal() const;
 
 private:
 	uint16_t m_trackNum;
@@ -737,347 +526,511 @@ private:
 
 class ThreeGpTextBoxBody : public Mp4BoxBody {
 public:
-	ThreeGpTextBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr) {}
-	virtual ~ThreeGpTextBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		uint32_t baseOff = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-		int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
-		uint8_t ver = 0, fl[3], lang[2];
-		ret = stream->Read(&ver, 1);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 1 < 0)
-			return -3;
-		ret = stream->Read(fl, 3);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 4 < 0)
-			return -3;
-		ret = stream->Read(lang, 2);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 6 < 0)
-			return -3;
-		*outOffset = baseOff + 6;
-		*outSize = (uint32_t)(bodyLen - 6);
-		return 0;
-	}
+	ThreeGpTextBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~ThreeGpTextBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
 };
 
 class ThreeGpYrrcBoxBody : public Mp4BoxBody {
 public:
-	ThreeGpYrrcBoxBody(OwnPtr<Mp4BoxHeader> &hdr) : Mp4BoxBody(hdr), m_year(0) {}
-	virtual ~ThreeGpYrrcBoxBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-		uint32_t baseOff = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-		int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
-		uint8_t ver = 0, fl[3];
-		ret = stream->Read(&ver, 1);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 1 < 0)
-			return -3;
-		ret = stream->Read(fl, 3);
-		if (ret != 0)
-			return ret;
-		if (bodyLen - 4 < 0)
-			return -3;
-		*outOffset = baseOff + 4;
-		*outSize = (uint32_t)(bodyLen - 4);
-		ret = ReadStreamBe16(stream, &m_year);
-		if (ret != 0)
-			return ret;
-		return (bodyLen - 6 >= 0) ? 0 : -3;
-	}
-
-	uint16_t GetYear() const { return m_year; }
+	ThreeGpYrrcBoxBody(OwnPtr<Mp4BoxHeader> &hdr);
+	virtual ~ThreeGpYrrcBoxBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	uint16_t GetYear() const;
 
 private:
 	uint16_t m_year;
 };
 
+Mp4BoxBody::Mp4BoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: m_header(hdr), m_ver(0), m_pad(0)
+{
+	sce_paf_memset(m_flags, 0, 3);
+}
+
+Mp4BoxBody::~Mp4BoxBody()
+{
+}
+
+int32_t Mp4BoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	*outOffset = m_header.get()->GetBodyOffset();
+	*outSize = m_header.get()->GetBodySize();
+	return 0;
+}
+
+int32_t Mp4BoxBody::Prepare(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	return (m_header.get() != NULL) ? 0 : -1;
+}
+
+int32_t Mp4BoxBody::CopyTo(InputStream *inStream, OutputStream *outStream)
+{
+	if (inStream == NULL || outStream == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	int32_t ret = m_header.get()->WriteHeaderDefault(outStream);
+	if (ret != 0)
+		return ret;
+	StreamPosGuard guard;
+	ret = guard.Save(inStream);
+	if (ret != 0)
+		return ret;
+	ret = inStream->Seek((int32_t)m_header.get()->GetBodyOffset(), 0);
+	if (ret != 0)
+		return ret;
+	return CopyStream(outStream, inStream, m_header.get()->GetBodySize());
+}
+
+int32_t Mp4BoxBody::UnusedVirtual()
+{
+	return 0;
+}
+
+uint32_t Mp4BoxBody::GetTotalSize()
+{
+	return m_header.get()->GetHeaderSize() + m_header.get()->GetBodySize();
+}
+
+Mp4NameBoxBody::Mp4NameBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr)
+{
+}
+
+Mp4NameBoxBody::~Mp4NameBoxBody()
+{
+}
+
+int32_t Mp4NameBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	uint32_t baseOff = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+	int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
+	uint8_t ver = 0, fl[3];
+	ret = stream->Read(&ver, 1);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 1 < 0)
+		return -3;
+	ret = stream->Read(fl, 3);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 4 < 0)
+		return -3;
+	*outOffset = baseOff + 4;
+	*outSize = (uint32_t)(bodyLen - 4);
+	return 0;
+}
+
+Mp4DataBoxBody::Mp4DataBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr), m_typeVer(0)
+{
+	sce_paf_memset(m_typeFlags, 0, 3);
+}
+
+Mp4DataBoxBody::~Mp4DataBoxBody()
+{
+}
+
+int32_t Mp4DataBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	uint32_t baseOff = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+	int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
+	ret = stream->Read(&m_typeVer, 1);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 1 < 0)
+		return -3;
+	ret = stream->Read(m_typeFlags, 3);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 4 < 0)
+		return -3;
+	uint8_t locale[4];
+	ret = stream->Read(locale, 4);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 8 < 0)
+		return -3;
+	*outOffset = baseOff + 8;
+	*outSize = (uint32_t)(bodyLen - 8);
+	return 0;
+}
+
+uint8_t Mp4DataBoxBody::GetDataType() const
+{
+	return m_typeFlags[2];
+}
+
+Mp4FreeformBoxBody::Mp4FreeformBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr)
+{
+}
+
+Mp4FreeformBoxBody::~Mp4FreeformBoxBody()
+{
+}
+
+int32_t Mp4FreeformBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+
+	uint32_t curPos = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)curPos, 0);
+	if (ret != 0)
+		return ret;
+
+	uint32_t endPos = curPos + m_header.get()->GetBodySize();
+	uint32_t dataOff = 0, dataSize = 0;
+	bool matchedName = false;
+	M4aBoxHeader child;
+
+	for (;;) {
+		ret = stream->Tell(&curPos);
+		if (ret != 0)
+			return ret;
+		if ((int32_t)curPos >= (int32_t)endPos)
+			break;
+		ret = child.ReadHeader(stream);
+		if (ret != 0)
+			return ret;
+
+		uint32_t fcc = child.GetBoxType();
+		if (fcc == SENSME_FOURCC('n', 'a', 'm', 'e')) {
+			OwnPtr<Mp4BoxHeader> ref(&child, false);
+			Mp4NameBoxBody nameBox(ref);
+			uint32_t nameOff = 0, nameLen = 0;
+			ret = nameBox.ParseBody(stream, &nameOff, &nameLen);
+			if (ret != 0)
+				return ret;
+			uint8_t *buf = new uint8_t[nameLen];
+			if (buf == NULL)
+				return -4;
+			StreamPosGuard nameGuard;
+			ret = nameGuard.Save(stream);
+			if (ret != 0) {
+				delete[] buf;
+				return ret;
+			}
+			ret = stream->Seek((int32_t)nameOff, 0);
+			if (ret != 0) {
+				delete[] buf;
+				return ret;
+			}
+			ret = stream->Read(buf, nameLen);
+			if (ret != 0) {
+				delete[] buf;
+				return ret;
+			}
+			bool match = (sce_paf_memcmp(buf, "UFIDhttp://www.cddb.com/id3/taginfo1.html", nameLen - 4) == 0 ||
+				      sce_paf_memcmp(buf, "gnid", nameLen - 4) == 0);
+			delete[] buf;
+			if (!match)
+				return 1;
+			matchedName = true;
+		} else if (fcc == SENSME_FOURCC('d', 'a', 't', 'a')) {
+			OwnPtr<Mp4BoxHeader> ref(&child, false);
+			Mp4DataBoxBody dataBox(ref);
+			ret = dataBox.ParseBody(stream, &dataOff, &dataSize);
+			if (ret != 0)
+				return ret;
+		}
+
+		ret = stream->Seek((int32_t)child.GetBodySize(), 1);
+		if (ret != 0)
+			return ret;
+	}
+
+	if (!matchedName)
+		return 1;
+	*outOffset = dataOff;
+	*outSize = dataSize;
+	return 0;
+}
+
+Mp4GnreBoxBody::Mp4GnreBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr), m_genre(0)
+{
+}
+
+Mp4GnreBoxBody::~Mp4GnreBoxBody()
+{
+}
+
+int32_t Mp4GnreBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	uint32_t baseOff = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+	int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
+	uint8_t prefix[17];
+	ret = stream->Read(prefix, 17);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 17 < 0)
+		return -3;
+	*outOffset = baseOff + 17;
+	*outSize = (uint32_t)(bodyLen - 17);
+	ret = stream->Read(&m_genre, 1);
+	if (ret != 0)
+		return ret;
+	return (bodyLen - 18 >= 0) ? 0 : -3;
+}
+
+uint8_t Mp4GnreBoxBody::GetGenreIndex() const
+{
+	return (uint8_t)(m_genre - 1);
+}
+
+Mp4IlstTextBoxBody::Mp4IlstTextBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr)
+{
+}
+
+Mp4IlstTextBoxBody::~Mp4IlstTextBoxBody()
+{
+}
+
+int32_t Mp4IlstTextBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	ret = stream->Seek((int32_t)m_header.get()->GetBodyOffset(), 0);
+	if (ret != 0)
+		return ret;
+	M4aBoxHeader child;
+	ret = child.ReadHeader(stream);
+	if (ret != 0)
+		return ret;
+	OwnPtr<Mp4BoxHeader> ref(&child, false);
+	Mp4DataBoxBody dataBox(ref);
+	return dataBox.ParseBody(stream, outOffset, outSize);
+}
+
+Mp4TrknBoxBody::Mp4TrknBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr), m_trackNum(0), m_trackTotal(0)
+{
+}
+
+Mp4TrknBoxBody::~Mp4TrknBoxBody()
+{
+}
+
+int32_t Mp4TrknBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	ret = stream->Seek((int32_t)m_header.get()->GetBodyOffset(), 0);
+	if (ret != 0)
+		return ret;
+	M4aBoxHeader child;
+	ret = child.ReadHeader(stream);
+	if (ret != 0)
+		return ret;
+	OwnPtr<Mp4BoxHeader> ref(&child, false);
+	Mp4DataBoxBody dataBox(ref);
+	ret = dataBox.ParseBody(stream, outOffset, outSize);
+	if (ret != 0)
+		return ret;
+	ret = stream->Seek((int32_t)*outOffset, 0);
+	if (ret != 0)
+		return ret;
+	int32_t dataLen = (int32_t)*outSize;
+	ret = stream->Seek(2, 1);
+	if (ret != 0)
+		return ret;
+	if (dataLen - 2 < 0)
+		return -3;
+	ret = ReadStreamBe16(stream, &m_trackNum);
+	if (ret != 0)
+		return ret;
+	if (dataLen - 4 < 0)
+		return -3;
+	ret = ReadStreamBe16(stream, &m_trackTotal);
+	if (ret != 0)
+		return ret;
+	return (dataLen - 6 >= 0) ? 0 : -3;
+}
+
+uint16_t Mp4TrknBoxBody::GetTrackNum() const
+{
+	return m_trackNum;
+}
+
+uint16_t Mp4TrknBoxBody::GetTrackTotal() const
+{
+	return m_trackTotal;
+}
+
+ThreeGpTextBoxBody::ThreeGpTextBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr)
+{
+}
+
+ThreeGpTextBoxBody::~ThreeGpTextBoxBody()
+{
+}
+
+int32_t ThreeGpTextBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	uint32_t baseOff = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+	int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
+	uint8_t ver = 0, fl[3], lang[2];
+	ret = stream->Read(&ver, 1);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 1 < 0)
+		return -3;
+	ret = stream->Read(fl, 3);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 4 < 0)
+		return -3;
+	ret = stream->Read(lang, 2);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 6 < 0)
+		return -3;
+	*outOffset = baseOff + 6;
+	*outSize = (uint32_t)(bodyLen - 6);
+	return 0;
+}
+
+ThreeGpYrrcBoxBody::ThreeGpYrrcBoxBody(OwnPtr<Mp4BoxHeader> &hdr)
+	: Mp4BoxBody(hdr), m_year(0)
+{
+}
+
+ThreeGpYrrcBoxBody::~ThreeGpYrrcBoxBody()
+{
+}
+
+int32_t ThreeGpYrrcBoxBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+	uint32_t baseOff = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+	int32_t bodyLen = (int32_t)m_header.get()->GetBodySize();
+	uint8_t ver = 0, fl[3];
+	ret = stream->Read(&ver, 1);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 1 < 0)
+		return -3;
+	ret = stream->Read(fl, 3);
+	if (ret != 0)
+		return ret;
+	if (bodyLen - 4 < 0)
+		return -3;
+	*outOffset = baseOff + 4;
+	*outSize = (uint32_t)(bodyLen - 4);
+	ret = ReadStreamBe16(stream, &m_year);
+	if (ret != 0)
+		return ret;
+	return (bodyLen - 6 >= 0) ? 0 : -3;
+}
+
+uint16_t ThreeGpYrrcBoxBody::GetYear() const
+{
+	return m_year;
+}
+
 /* ==================== EA3-in-UUID classes (3GP) ==================== */
 
 class Ea3Id3v23FrameHeader : public Id3v23FrameHeader {
 public:
-	Ea3Id3v23FrameHeader() {}
-	virtual ~Ea3Id3v23FrameHeader() {}
-
-	int32_t ReadEa3Header(InputStream *stream, uint32_t bodySize) {
-		if (stream == NULL)
-			return -2;
-		int32_t ret = stream->Read(m_id, 4);
-		if (ret != 0)
-			return ret;
-		m_bodySize = bodySize;
-		ret = ReadStreamBe16(stream, &m_flags);
-		if (ret != 0)
-			return ret;
-		return stream->Tell(&m_bodyOffset);
-	}
-
-	virtual int32_t WriteHeader(OutputStream *stream, uint32_t size) {
-		(void)size;
-		if (stream == NULL)
-			return -2;
-		int32_t ret = stream->Write(m_id, 4);
-		if (ret != 0)
-			return ret;
-		uint8_t fl[2];
-		fl[0] = (uint8_t)(m_flags >> 8);
-		fl[1] = (uint8_t)m_flags;
-		return stream->Write(fl, 2);
-	}
-
-	virtual uint32_t GetHeaderSize() { return 6; }
+	Ea3Id3v23FrameHeader();
+	virtual ~Ea3Id3v23FrameHeader();
+	int32_t ReadEa3Header(InputStream *stream, uint32_t bodySize);
+	virtual int32_t WriteHeader(OutputStream *stream, uint32_t size);
+	virtual uint32_t GetHeaderSize();
 };
 
 class Ea3ApicFrame : public Id3ApicFrame {
 public:
-	Ea3ApicFrame(OwnPtr<Id3FrameHeader> &header, uint8_t picType, int32_t mime)
-		: Id3ApicFrame(header, picType, mime), m_cachedOffset(0), m_cachedSize(0), m_picIndex(1) {}
-	virtual ~Ea3ApicFrame() {}
-
-	virtual uint32_t GetTotalSize() {
-		const char *mimeStr = (m_mime == 1) ? "image/png" : "image/jpeg";
-		size_t mimeLen = sce_paf_strlen(mimeStr);
-		int32_t digits = DigitCount(m_picIndex);
-		return m_header.get()->GetHeaderSize() + (uint32_t)mimeLen + (uint32_t)(2 * digits) + m_cachedSize + 17;
-	}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-
-		uint32_t baseOff = m_header.get()->GetBodyOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-
-		int32_t totalLen = (int32_t)m_header.get()->GetBodySize();
-		uint8_t enc = 0;
-		ret = stream->Read(&enc, 1);
-		if (ret != 0)
-			return ret;
-		int32_t remain = totalLen - 1;
-		if (remain < 0)
-			return -3;
-
-		char mimeBuf[32];
-		sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
-		int32_t idx = 0;
-		for (;;) {
-			ret = stream->Read(&mimeBuf[idx], 1);
-			if (ret != 0)
-				return ret;
-			remain--;
-			if (mimeBuf[idx] == '\0')
-				break;
-			idx++;
-			if (idx >= 32 || remain < 0)
-				return -3;
-		}
-
-		if (sce_paf_strcmp("image/jpeg", mimeBuf) == 0)
-			m_mime = 0;
-		else if (sce_paf_strcmp("image/png", mimeBuf) == 0)
-			m_mime = 1;
-
-		ret = stream->Read(&m_picType, 1);
-		if (ret != 0)
-			return ret;
-		remain--;
-		if (remain < 0)
-			return -3;
-
-		int32_t picIdx = 0;
-		if (enc == 0) {
-			char tag[8];
-			ret = stream->Read(tag, 5);
-			if (ret != 0)
-				return ret;
-			remain -= 5;
-			if (remain < 0)
-				return -3;
-			if (sce_paf_memcmp(tag, "FAECA", 5) == 0)
-				m_picType = 3;
-			else if (sce_paf_memcmp(tag, "LYRIC", 5) == 0)
-				m_picType = 0x80;
-			else if (sce_paf_memcmp(tag, "FTHBL", 5) == 0)
-				m_picType = 0x81;
-			else
-				return -3;
-
-			for (;;) {
-				uint8_t ch = 0;
-				ret = stream->Read(&ch, 1);
-				if (ret != 0)
-					return ret;
-				remain--;
-				if (remain < 0)
-					return -3;
-				if (ch == 0)
-					break;
-				picIdx = picIdx * 10 + (int32_t)ch - '0';
-			}
-		} else {
-			uint8_t tag[12];
-			ret = stream->Read(tag, 12);
-			if (ret != 0)
-				return ret;
-			remain -= 12;
-			if (remain < 0)
-				return -3;
-			bool bigEndian = false;
-			if (sce_paf_memcmp(tag, kUtf16FaecaLe, 12) == 0) {
-				m_picType = 3;
-				bigEndian = false;
-			} else if (sce_paf_memcmp(tag, kUtf16FaecaBe, 12) == 0) {
-				m_picType = 3;
-				bigEndian = true;
-			} else if (sce_paf_memcmp(tag, kUtf16LyricLe, 12) == 0) {
-				m_picType = 0x80;
-				bigEndian = false;
-			} else if (sce_paf_memcmp(tag, kUtf16LyricBe, 12) == 0) {
-				m_picType = 0x80;
-				bigEndian = true;
-			} else if (sce_paf_memcmp(tag, kUtf16FthblLe, 12) == 0) {
-				m_picType = 0x81;
-				bigEndian = false;
-			} else if (sce_paf_memcmp(tag, kUtf16FthblBe, 12) == 0) {
-				m_picType = 0x81;
-				bigEndian = false;
-			} else {
-				return -3;
-			}
-
-			for (;;) {
-				uint8_t ch[2];
-				ret = stream->Read(ch, 2);
-				if (ret != 0)
-					return ret;
-				remain -= 2;
-				if (remain < 0)
-					return -3;
-				if (ch[0] == 0 && ch[1] == 0)
-					break;
-				uint8_t digit = bigEndian ? ch[1] : ch[0];
-				picIdx = picIdx * 10 + (int32_t)digit - '0';
-			}
-		}
-
-		m_picIndex = picIdx;
-		*outOffset = baseOff + (uint32_t)(totalLen - remain);
-		*outSize = (uint32_t)remain;
-		return 0;
-	}
-
-	virtual int32_t Prepare(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		int32_t ret = ParseBody(stream, &m_cachedOffset, &m_cachedSize);
-		return (ret >= 0) ? 0 : ret;
-	}
-
-	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream) {
-		if (inStream == NULL || outStream == NULL)
-			return -2;
-		if (m_header.get() == NULL)
-			return -1;
-
-		const char *mimeStr = (m_mime == 1) ? "image/png" : "image/jpeg";
-		size_t mimeLen = sce_paf_strlen(mimeStr);
-		int32_t digits = DigitCount(m_picIndex);
-		uint32_t bodySize = (uint32_t)mimeLen + (uint32_t)(2 * digits) + m_cachedSize + 17;
-
-		int32_t ret = m_header.get()->WriteHeader(outStream, bodySize);
-		if (ret != 0)
-			return ret;
-
-		uint8_t enc = 1;
-		ret = outStream->Write(&enc, 1);
-		if (ret != 0)
-			return ret;
-		ret = outStream->Write(mimeStr, (uint32_t)mimeLen + 1);
-		if (ret != 0)
-			return ret;
-
-		uint8_t wirePicType;
-		if (m_picType == 3)
-			wirePicType = 3;
-		else if (m_picType == 0x80 || m_picType == 0x81)
-			wirePicType = 0;
-		else
-			return -1;
-
-		ret = outStream->Write(&wirePicType, 1);
-		if (ret != 0)
-			return ret;
-
-		uint8_t descBuf[128];
-		if (m_picType == 3)
-			sce_paf_memcpy(descBuf, kUtf16FaecaBe, 12);
-		else if (m_picType == 0x80)
-			sce_paf_memcpy(descBuf, kUtf16LyricBe, 12);
-		else if (m_picType == 0x81)
-			sce_paf_memcpy(descBuf, kUtf16FthblBe, 12);
-		else
-			return -1;
-
-		int32_t idxVal = m_picIndex;
-		int32_t pos = 12;
-		while (idxVal > 0) {
-			descBuf[pos] = 0;
-			descBuf[pos + 1] = (uint8_t)(idxVal % 10 + '0');
-			idxVal /= 10;
-			pos += 2;
-		}
-		descBuf[pos] = 0;
-		descBuf[pos + 1] = 0;
-		ret = outStream->Write(descBuf, (uint32_t)(pos + 2));
-		if (ret != 0)
-			return ret;
-
-		StreamPosGuard guard;
-		ret = guard.Save(inStream);
-		if (ret != 0)
-			return ret;
-		ret = inStream->Seek((int32_t)m_cachedOffset, 0);
-		if (ret != 0)
-			return ret;
-		return CopyStream(outStream, inStream, m_cachedSize);
-	}
+	Ea3ApicFrame(OwnPtr<Id3FrameHeader> &header, uint8_t picType, int32_t mime);
+	virtual ~Ea3ApicFrame();
+	virtual uint32_t GetTotalSize();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	virtual int32_t Prepare(InputStream *stream);
+	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream);
 
 private:
 	uint32_t m_cachedOffset;
@@ -1087,32 +1040,314 @@ private:
 
 class Ea3UfidFrame : public Id3UfidFrame {
 public:
-	Ea3UfidFrame(OwnPtr<Id3FrameHeader> &header) : Id3UfidFrame(header), m_valid(false) {}
-	virtual ~Ea3UfidFrame() {}
-
-	virtual int32_t Prepare(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		uint32_t off = 0, sz = 0;
-		m_valid = false;
-		int32_t ret = ParseBody(stream, &off, &sz);
-		if (ret >= 0) {
-			m_valid = (ret == 0);
-			ret = 0;
-		}
-		return ret;
-	}
+	Ea3UfidFrame(OwnPtr<Id3FrameHeader> &header);
+	virtual ~Ea3UfidFrame();
+	virtual int32_t Prepare(InputStream *stream);
 
 private:
 	bool m_valid;
 };
 
+Ea3Id3v23FrameHeader::Ea3Id3v23FrameHeader()
+{
+}
+
+Ea3Id3v23FrameHeader::~Ea3Id3v23FrameHeader()
+{
+}
+
+int32_t Ea3Id3v23FrameHeader::ReadEa3Header(InputStream *stream, uint32_t bodySize)
+{
+	if (stream == NULL)
+		return -2;
+	int32_t ret = stream->Read(m_id, 4);
+	if (ret != 0)
+		return ret;
+	m_bodySize = bodySize;
+	ret = ReadStreamBe16(stream, &m_flags);
+	if (ret != 0)
+		return ret;
+	return stream->Tell(&m_bodyOffset);
+}
+
+int32_t Ea3Id3v23FrameHeader::WriteHeader(OutputStream *stream, uint32_t size)
+{
+	(void)size;
+	if (stream == NULL)
+		return -2;
+	int32_t ret = stream->Write(m_id, 4);
+	if (ret != 0)
+		return ret;
+	uint8_t fl[2];
+	fl[0] = (uint8_t)(m_flags >> 8);
+	fl[1] = (uint8_t)m_flags;
+	return stream->Write(fl, 2);
+}
+
+uint32_t Ea3Id3v23FrameHeader::GetHeaderSize()
+{
+	return 6;
+}
+
+Ea3ApicFrame::Ea3ApicFrame(OwnPtr<Id3FrameHeader> &header, uint8_t picType, int32_t mime)
+	: Id3ApicFrame(header, picType, mime), m_cachedOffset(0), m_cachedSize(0), m_picIndex(1)
+{
+}
+
+Ea3ApicFrame::~Ea3ApicFrame()
+{
+}
+
+uint32_t Ea3ApicFrame::GetTotalSize()
+{
+	const char *mimeStr = (m_mime == 1) ? "image/png" : "image/jpeg";
+	size_t mimeLen = sce_paf_strlen(mimeStr);
+	int32_t digits = DigitCount(m_picIndex);
+	return m_header.get()->GetHeaderSize() + (uint32_t)mimeLen + (uint32_t)(2 * digits) + m_cachedSize + 17;
+}
+
+int32_t Ea3ApicFrame::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+
+	uint32_t baseOff = m_header.get()->GetBodyOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+
+	int32_t totalLen = (int32_t)m_header.get()->GetBodySize();
+	uint8_t enc = 0;
+	ret = stream->Read(&enc, 1);
+	if (ret != 0)
+		return ret;
+	int32_t remain = totalLen - 1;
+	if (remain < 0)
+		return -3;
+
+	char mimeBuf[32];
+	sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
+	int32_t idx = 0;
+	for (;;) {
+		ret = stream->Read(&mimeBuf[idx], 1);
+		if (ret != 0)
+			return ret;
+		remain--;
+		if (mimeBuf[idx] == '\0')
+			break;
+		idx++;
+		if (idx >= 32 || remain < 0)
+			return -3;
+	}
+
+	if (sce_paf_strcmp("image/jpeg", mimeBuf) == 0)
+		m_mime = 0;
+	else if (sce_paf_strcmp("image/png", mimeBuf) == 0)
+		m_mime = 1;
+
+	ret = stream->Read(&m_picType, 1);
+	if (ret != 0)
+		return ret;
+	remain--;
+	if (remain < 0)
+		return -3;
+
+	int32_t picIdx = 0;
+	if (enc == 0) {
+		char tag[8];
+		ret = stream->Read(tag, 5);
+		if (ret != 0)
+			return ret;
+		remain -= 5;
+		if (remain < 0)
+			return -3;
+		if (sce_paf_memcmp(tag, "FAECA", 5) == 0)
+			m_picType = 3;
+		else if (sce_paf_memcmp(tag, "LYRIC", 5) == 0)
+			m_picType = 0x80;
+		else if (sce_paf_memcmp(tag, "FTHBL", 5) == 0)
+			m_picType = 0x81;
+		else
+			return -3;
+
+		for (;;) {
+			uint8_t ch = 0;
+			ret = stream->Read(&ch, 1);
+			if (ret != 0)
+				return ret;
+			remain--;
+			if (remain < 0)
+				return -3;
+			if (ch == 0)
+				break;
+			picIdx = picIdx * 10 + (int32_t)ch - '0';
+		}
+	} else {
+		uint8_t tag[12];
+		ret = stream->Read(tag, 12);
+		if (ret != 0)
+			return ret;
+		remain -= 12;
+		if (remain < 0)
+			return -3;
+		bool bigEndian = false;
+		if (sce_paf_memcmp(tag, kUtf16FaecaLe, 12) == 0) {
+			m_picType = 3;
+			bigEndian = false;
+		} else if (sce_paf_memcmp(tag, kUtf16FaecaBe, 12) == 0) {
+			m_picType = 3;
+			bigEndian = true;
+		} else if (sce_paf_memcmp(tag, kUtf16LyricLe, 12) == 0) {
+			m_picType = 0x80;
+			bigEndian = false;
+		} else if (sce_paf_memcmp(tag, kUtf16LyricBe, 12) == 0) {
+			m_picType = 0x80;
+			bigEndian = true;
+		} else if (sce_paf_memcmp(tag, kUtf16FthblLe, 12) == 0) {
+			m_picType = 0x81;
+			bigEndian = false;
+		} else if (sce_paf_memcmp(tag, kUtf16FthblBe, 12) == 0) {
+			m_picType = 0x81;
+			bigEndian = false;
+		} else {
+			return -3;
+		}
+
+		for (;;) {
+			uint8_t ch[2];
+			ret = stream->Read(ch, 2);
+			if (ret != 0)
+				return ret;
+			remain -= 2;
+			if (remain < 0)
+				return -3;
+			if (ch[0] == 0 && ch[1] == 0)
+				break;
+			uint8_t digit = bigEndian ? ch[1] : ch[0];
+			picIdx = picIdx * 10 + (int32_t)digit - '0';
+		}
+	}
+
+	m_picIndex = picIdx;
+	*outOffset = baseOff + (uint32_t)(totalLen - remain);
+	*outSize = (uint32_t)remain;
+	return 0;
+}
+
+int32_t Ea3ApicFrame::Prepare(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	int32_t ret = ParseBody(stream, &m_cachedOffset, &m_cachedSize);
+	return (ret >= 0) ? 0 : ret;
+}
+
+int32_t Ea3ApicFrame::CopyTo(InputStream *inStream, OutputStream *outStream)
+{
+	if (inStream == NULL || outStream == NULL)
+		return -2;
+	if (m_header.get() == NULL)
+		return -1;
+
+	const char *mimeStr = (m_mime == 1) ? "image/png" : "image/jpeg";
+	size_t mimeLen = sce_paf_strlen(mimeStr);
+	int32_t digits = DigitCount(m_picIndex);
+	uint32_t bodySize = (uint32_t)mimeLen + (uint32_t)(2 * digits) + m_cachedSize + 17;
+
+	int32_t ret = m_header.get()->WriteHeader(outStream, bodySize);
+	if (ret != 0)
+		return ret;
+
+	uint8_t enc = 1;
+	ret = outStream->Write(&enc, 1);
+	if (ret != 0)
+		return ret;
+	ret = outStream->Write(mimeStr, (uint32_t)mimeLen + 1);
+	if (ret != 0)
+		return ret;
+
+	uint8_t wirePicType;
+	if (m_picType == 3)
+		wirePicType = 3;
+	else if (m_picType == 0x80 || m_picType == 0x81)
+		wirePicType = 0;
+	else
+		return -1;
+
+	ret = outStream->Write(&wirePicType, 1);
+	if (ret != 0)
+		return ret;
+
+	uint8_t descBuf[128];
+	if (m_picType == 3)
+		sce_paf_memcpy(descBuf, kUtf16FaecaBe, 12);
+	else if (m_picType == 0x80)
+		sce_paf_memcpy(descBuf, kUtf16LyricBe, 12);
+	else if (m_picType == 0x81)
+		sce_paf_memcpy(descBuf, kUtf16FthblBe, 12);
+	else
+		return -1;
+
+	int32_t idxVal = m_picIndex;
+	int32_t pos = 12;
+	while (idxVal > 0) {
+		descBuf[pos] = 0;
+		descBuf[pos + 1] = (uint8_t)(idxVal % 10 + '0');
+		idxVal /= 10;
+		pos += 2;
+	}
+	descBuf[pos] = 0;
+	descBuf[pos + 1] = 0;
+	ret = outStream->Write(descBuf, (uint32_t)(pos + 2));
+	if (ret != 0)
+		return ret;
+
+	StreamPosGuard guard;
+	ret = guard.Save(inStream);
+	if (ret != 0)
+		return ret;
+	ret = inStream->Seek((int32_t)m_cachedOffset, 0);
+	if (ret != 0)
+		return ret;
+	return CopyStream(outStream, inStream, m_cachedSize);
+}
+
+Ea3UfidFrame::Ea3UfidFrame(OwnPtr<Id3FrameHeader> &header)
+	: Id3UfidFrame(header), m_valid(false)
+{
+}
+
+Ea3UfidFrame::~Ea3UfidFrame()
+{
+}
+
+int32_t Ea3UfidFrame::Prepare(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	uint32_t off = 0, sz = 0;
+	m_valid = false;
+	int32_t ret = ParseBody(stream, &off, &sz);
+	if (ret >= 0) {
+		m_valid = (ret == 0);
+		ret = 0;
+	}
+	return ret;
+}
+
 /* ==================== Concrete MP4 format readers ==================== */
 
 class M4AMediaFileReader : public MP4MediaFileReader {
 public:
-	M4AMediaFileReader() {}
-	virtual ~M4AMediaFileReader() { Close(); }
+	M4AMediaFileReader();
+	virtual ~M4AMediaFileReader();
 	virtual int32_t Parse();
 
 private:
@@ -1128,8 +1363,8 @@ private:
 
 class MP4FormatMediaFileReader : public MP4MediaFileReader {
 public:
-	MP4FormatMediaFileReader() {}
-	virtual ~MP4FormatMediaFileReader() { Close(); }
+	MP4FormatMediaFileReader();
+	virtual ~MP4FormatMediaFileReader();
 	virtual int32_t Parse();
 
 private:
@@ -1139,8 +1374,8 @@ private:
 
 class ThreeGPMediaFileReader : public MP4MediaFileReader {
 public:
-	ThreeGPMediaFileReader() {}
-	virtual ~ThreeGPMediaFileReader() { Close(); }
+	ThreeGPMediaFileReader();
+	virtual ~ThreeGPMediaFileReader();
 	virtual int32_t Parse();
 
 private:
@@ -1152,6 +1387,33 @@ private:
 	int32_t HandleEa3Apic(Id3FrameHeader *hdr);
 	int32_t HandleEa3Ufid(Id3FrameHeader *hdr);
 };
+
+M4AMediaFileReader::M4AMediaFileReader()
+{
+}
+
+M4AMediaFileReader::~M4AMediaFileReader()
+{
+	Close();
+}
+
+MP4FormatMediaFileReader::MP4FormatMediaFileReader()
+{
+}
+
+MP4FormatMediaFileReader::~MP4FormatMediaFileReader()
+{
+	Close();
+}
+
+ThreeGPMediaFileReader::ThreeGPMediaFileReader()
+{
+}
+
+ThreeGPMediaFileReader::~ThreeGPMediaFileReader()
+{
+	Close();
+}
 
 /* ==================== MP4MediaFileReader base ==================== */
 
@@ -1344,18 +1606,18 @@ int32_t MP4MediaFileReader::ParseAudioSampleEntry(Mp4BoxHeader *hdr)
 		return ret;
 
 	int32_t bodyLen = (int32_t)hdr->GetBodySize();
-	uint8_t r6[6], r2[2], r8[8];
-	ret = m_stream.get()->Read(r6, 6);
+	uint8_t sampleReserved[6], dataRefIndex[2], audioReserved[8], preDefined[2], tailReserved[2];
+	ret = m_stream.get()->Read(sampleReserved, 6);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 6 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(dataRefIndex, 2);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 8 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r8, 8);
+	ret = m_stream.get()->Read(audioReserved, 8);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 16 < 0)
@@ -1377,12 +1639,12 @@ int32_t MP4MediaFileReader::ParseAudioSampleEntry(Mp4BoxHeader *hdr)
 		return ret;
 	if (bodyLen - 20 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(preDefined, 2);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 22 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(tailReserved, 2);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 24 < 0)
@@ -1409,28 +1671,28 @@ int32_t MP4MediaFileReader::ParseVideoSampleEntry(Mp4BoxHeader *hdr)
 		return ret;
 
 	int32_t bodyLen = (int32_t)hdr->GetBodySize();
-	uint8_t r6[6], r2[2], r12[12], r4[4];
-	ret = m_stream.get()->Read(r6, 6);
+	uint8_t sampleReserved[6], dataRefIndex[2], preDefinedFlag[2], visualReserved[2], preDefinedData[12], sizeReserved[4];
+	ret = m_stream.get()->Read(sampleReserved, 6);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 6 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(dataRefIndex, 2);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 8 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(preDefinedFlag, 2);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 10 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(visualReserved, 2);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 12 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r12, 12);
+	ret = m_stream.get()->Read(preDefinedData, 12);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 24 < 0)
@@ -1466,7 +1728,7 @@ int32_t MP4MediaFileReader::ParseVideoSampleEntry(Mp4BoxHeader *hdr)
 		return ret;
 	if (bodyLen - 36 < 0)
 		return -3;
-	ret = m_stream.get()->Read(r4, 4);
+	ret = m_stream.get()->Read(sizeReserved, 4);
 	if (ret != 0)
 		return ret;
 	if (bodyLen - 40 < 0)
@@ -2469,11 +2731,11 @@ int32_t ThreeGPMediaFileReader::HandleThreeGpTag(Mp4BoxHeader *hdr)
 			return ret;
 		}
 		if (dataSize >= 2) {
-			uint8_t b0 = (uint8_t)buf[0];
-			uint8_t b1 = (uint8_t)buf[1];
-			if (b0 == 0xFE && b1 == 0xFF)
+			uint8_t bomFirst = (uint8_t)buf[0];
+			uint8_t bomSecond = (uint8_t)buf[1];
+			if (bomFirst == 0xFE && bomSecond == 0xFF)
 				enc = 3;
-			else if (b0 == 0xFF && b1 == 0xFE)
+			else if (bomFirst == 0xFF && bomSecond == 0xFE)
 				enc = 5;
 		}
 		if (dataSize != 0 && tagId == 3)

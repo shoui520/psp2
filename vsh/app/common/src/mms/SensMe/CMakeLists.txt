@@ -23,6 +23,7 @@ target_link_options(vs0_vsh_common_mms_SensMe PRIVATE -Wl,--gc-sections)
 set_source_files_properties(
 	sensme_id3.cpp
 	sensme_mp4.cpp
+	sensme_wma.cpp
 	sensme_classify.cpp
 	sensme_smfmf.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0

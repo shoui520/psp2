@@ -89,8 +89,8 @@ struct RawSmfmfEntry {
 	char chunkId[5];
 	char vendorId[5];
 	char versionId[5];
-	uint8_t flags0;
-	uint8_t flags1;
+	uint8_t flagHi;
+	uint8_t flagLo;
 	uint8_t pad;
 	uint16_t reserved;
 	uint32_t payloadSize;
@@ -135,8 +135,8 @@ static int32_t EnumerateSmfmfEntries(const uint8_t *buf, int32_t size, RawSmfmfE
 		sce_paf_memcpy(entry.chunkId, p, 4);
 		sce_paf_memcpy(entry.vendorId, p + 4, 4);
 		sce_paf_memcpy(entry.versionId, p + 8, 4);
-		entry.flags0 = p[12];
-		entry.flags1 = p[13];
+		entry.flagHi = p[12];
+		entry.flagLo = p[13];
 		uint16_t rsv = 0;
 		sce_paf_memcpy(&rsv, p + 14, 2);
 		entry.reserved = SwapU16(rsv);
@@ -248,7 +248,7 @@ static int32_t LoadAnalysisData(const uint8_t *buf, int32_t size, SensMeAnalysis
 				id = SwapU16(id);
 				if (p[2] != 0) {
 					err = 1;
-					goto done;
+					break;
 				}
 				for (int k = 0; k < 10; k++) {
 					if (kStmoIdMap[k][0] == (int32_t)id) {
@@ -257,6 +257,8 @@ static int32_t LoadAnalysisData(const uint8_t *buf, int32_t size, SensMeAnalysis
 					}
 				}
 			}
+			if (err != 0)
+				break;
 		} else if (sce_paf_strcmp(e->chunkId, "STHF") == 0) {
 			if ((e->payloadSize & 3u) != 0) {
 				err = 1;
@@ -277,7 +279,6 @@ static int32_t LoadAnalysisData(const uint8_t *buf, int32_t size, SensMeAnalysis
 		}
 	}
 
-done:
 	if (entries != NULL)
 		FreeSmfmf(entries);
 	return err;
@@ -379,113 +380,113 @@ static int32_t MapSlotToRule(int32_t slot, int32_t *outSubId, int32_t *outGroup)
 	}
 }
 
-static int32_t EvaluateChannelRule(int32_t rule, const int32_t *a2)
+static int32_t EvaluateChannelRule(int32_t rule, const int32_t *features)
 {
-	if (a2 == NULL)
+	if (features == NULL)
 		return -1;
 
 	uint32_t cluster = 0;
-	int32_t ret = MatchCluster(a2, &cluster);
+	int32_t ret = MatchCluster(features, &cluster);
 	if (ret != 0)
 		return ret;
 
-	if (a2[78] == 0 || cluster == 48)
+	if (features[78] == 0 || cluster == 48)
 		return (rule == 9) ? 1 : 0;
 
-	if (a2[34] != 255 && a2[32] != 255 && a2[24] != 255 &&
-	    a2[34] > 57 && a2[32] < 76 && a2[24] < 42)
+	if (features[34] != 255 && features[32] != 255 && features[24] != 255 &&
+	    features[34] > 57 && features[32] < 76 && features[24] < 42)
 		return (rule == 9) ? 1 : 0;
 
-	if (a2[20] != 255 && a2[55] != 255 && a2[34] != 255 &&
-	    a2[20] > 75 && (a2[34] > 48 || a2[55] > 195))
+	if (features[20] != 255 && features[55] != 255 && features[34] != 255 &&
+	    features[20] > 75 && (features[34] > 48 || features[55] > 195))
 		return (rule == 9) ? 1 : 0;
 
 	int32_t res = -1;
 	switch (rule) {
 	case 0:
-		if (EvaluateChannelRule(7, a2) == 1 || EvaluateChannelRule(6, a2) == 1) {
+		if (EvaluateChannelRule(7, features) == 1 || EvaluateChannelRule(6, features) == 1) {
 			res = 0;
 		} else {
-			if (a2[8] != 255 && a2[55] != 255 && a2[79] != 255 &&
-			    a2[56] != 255 && a2[5] != 255 && a2[10] != 255 && a2[19] != 255) {
-				res = (a2[8] > 49 && a2[55] > 120 && a2[79] > 45 && a2[19] < 55 &&
-				       (a2[56] > 55 || a2[5] > 45 || a2[10] > 55)) ? 1 : 0;
+			if (features[8] != 255 && features[55] != 255 && features[79] != 255 &&
+			    features[56] != 255 && features[5] != 255 && features[10] != 255 && features[19] != 255) {
+				res = (features[8] > 49 && features[55] > 120 && features[79] > 45 && features[19] < 55 &&
+				       (features[56] > 55 || features[5] > 45 || features[10] > 55)) ? 1 : 0;
 			}
-			if (res != 1 && a2[55] != 255 && a2[79] != 255 && a2[29] != 255)
-				res = (a2[55] > 125 && a2[79] > 46 && a2[29] > 56) ? 1 : 0;
+			if (res != 1 && features[55] != 255 && features[79] != 255 && features[29] != 255)
+				res = (features[55] > 125 && features[79] > 46 && features[29] > 56) ? 1 : 0;
 		}
 		break;
 	case 1:
-		if (EvaluateChannelRule(2, a2) == 1) {
+		if (EvaluateChannelRule(2, features) == 1) {
 			res = 0;
 		} else {
-			if (a2[19] != 255 && a2[55] != 255 && a2[6] != 255)
-				res = (a2[19] > 54 && a2[55] < 110 && a2[6] < 48) ? 1 : 0;
-			if (res != 1 && a2[4] != 255 && a2[57] != 255 && a2[78] != 255)
-				res = (a2[4] > 50 && a2[57] > 30 && a2[78] < 50) ? 1 : 0;
-			if (res != 1 && a2[11] != 255 && a2[26] != 255)
-				res = (a2[11] > 48 && a2[26] < 50) ? 1 : 0;
+			if (features[19] != 255 && features[55] != 255 && features[6] != 255)
+				res = (features[19] > 54 && features[55] < 110 && features[6] < 48) ? 1 : 0;
+			if (res != 1 && features[4] != 255 && features[57] != 255 && features[78] != 255)
+				res = (features[4] > 50 && features[57] > 30 && features[78] < 50) ? 1 : 0;
+			if (res != 1 && features[11] != 255 && features[26] != 255)
+				res = (features[11] > 48 && features[26] < 50) ? 1 : 0;
 		}
 		break;
 	case 2:
-		if (a2[6] != 255 && a2[55] != 255 && a2[58] != 255 && a2[27] != 255)
-			res = (a2[6] > 49 && a2[55] < 100 && a2[58] < 51 && a2[27] < 51) ? 1 : 0;
+		if (features[6] != 255 && features[55] != 255 && features[58] != 255 && features[27] != 255)
+			res = (features[6] > 49 && features[55] < 100 && features[58] < 51 && features[27] < 51) ? 1 : 0;
 		break;
 	case 3:
-		if (EvaluateChannelRule(7, a2) == 1 || EvaluateChannelRule(4, a2) == 1 ||
-		    EvaluateChannelRule(1, a2) == 1 || EvaluateChannelRule(2, a2) == 1) {
+		if (EvaluateChannelRule(7, features) == 1 || EvaluateChannelRule(4, features) == 1 ||
+		    EvaluateChannelRule(1, features) == 1 || EvaluateChannelRule(2, features) == 1) {
 			res = 0;
 		} else {
-			if (a2[9] != 255 && a2[55] != 255 && a2[78] != 255 && a2[27] != 255 && a2[32] != 255)
-				res = (a2[9] > 48 && a2[55] < 121 && a2[78] > 40 && a2[27] > 50 && a2[32] < 76) ? 1 : 0;
-			if (res != 1 && a2[9] != 255 && a2[6] != 255 && a2[58] != 255 && a2[55] != 255 &&
-			    a2[52] != 255 && a2[28] != 255 && a2[83] != 255 && a2[81] != 255) {
-				res = (a2[9] > 48 && a2[6] < 50 && a2[55] > 70 && a2[55] < 130 &&
-				       a2[58] > 45 && a2[52] < 48 && a2[28] < 75 && a2[83] < 70 && a2[81] > 40) ? 1 : 0;
+			if (features[9] != 255 && features[55] != 255 && features[78] != 255 && features[27] != 255 && features[32] != 255)
+				res = (features[9] > 48 && features[55] < 121 && features[78] > 40 && features[27] > 50 && features[32] < 76) ? 1 : 0;
+			if (res != 1 && features[9] != 255 && features[6] != 255 && features[58] != 255 && features[55] != 255 &&
+			    features[52] != 255 && features[28] != 255 && features[83] != 255 && features[81] != 255) {
+				res = (features[9] > 48 && features[6] < 50 && features[55] > 70 && features[55] < 130 &&
+				       features[58] > 45 && features[52] < 48 && features[28] < 75 && features[83] < 70 && features[81] > 40) ? 1 : 0;
 			}
 		}
 		break;
 	case 4:
 		if (cluster == 43 || cluster == 44) {
 			res = 1;
-		} else if (a2[19] != 255 && a2[11] != 255 && a2[78] != 255 && a2[55] != 255) {
-			res = (a2[19] > 54 && a2[11] < 48 && a2[78] > 50 && a2[55] < 130) ? 1 : 0;
+		} else if (features[19] != 255 && features[11] != 255 && features[78] != 255 && features[55] != 255) {
+			res = (features[19] > 54 && features[11] < 48 && features[78] > 50 && features[55] < 130) ? 1 : 0;
 		}
 		break;
 	case 5:
 		if (cluster == 44) {
 			res = 0;
 		} else {
-			if (a2[23] != 255 && a2[51] != 255 && a2[18] != 255 && a2[25] != 255 &&
-			    a2[20] != 255 && a2[48] != 255 && a2[42] != 255 &&
-			    a2[29] != 255 && a2[57] != 255 && a2[34] != 255) {
-				res = ((a2[23] > 40 || a2[51] > 48) && a2[18] > 50 && a2[25] < 51 &&
-				       a2[20] < 70 && (a2[48] > 50 || a2[42] > 68)) ? 1 : 0;
+			if (features[23] != 255 && features[51] != 255 && features[18] != 255 && features[25] != 255 &&
+			    features[20] != 255 && features[48] != 255 && features[42] != 255 &&
+			    features[29] != 255 && features[57] != 255 && features[34] != 255) {
+				res = ((features[23] > 40 || features[51] > 48) && features[18] > 50 && features[25] < 51 &&
+				       features[20] < 70 && (features[48] > 50 || features[42] > 68)) ? 1 : 0;
 			}
-			if (res != 1 && a2[51] != 255 && a2[33] != 255 && a2[55] != 255 &&
-			    a2[79] != 255 && a2[24] != 255) {
-				res = ((a2[51] > 48 || a2[33] > 39) && a2[55] < 135 &&
-				       a2[79] < 60 && a2[24] <= 41) ? 1 : 0;
+			if (res != 1 && features[51] != 255 && features[33] != 255 && features[55] != 255 &&
+			    features[79] != 255 && features[24] != 255) {
+				res = ((features[51] > 48 || features[33] > 39) && features[55] < 135 &&
+				       features[79] < 60 && features[24] <= 41) ? 1 : 0;
 			}
 		}
 		break;
 	case 6:
-		if (EvaluateChannelRule(7, a2) == 1)
+		if (EvaluateChannelRule(7, features) == 1)
 			res = 0;
 		else if (cluster == 3)
 			res = 1;
-		else if (a2[19] != 255 && a2[24] != 255 && a2[53] != 255)
-			res = (a2[19] <= 54 && (a2[24] > 42 || a2[53] > 50)) ? 1 : 0;
+		else if (features[19] != 255 && features[24] != 255 && features[53] != 255)
+			res = (features[19] <= 54 && (features[24] > 42 || features[53] > 50)) ? 1 : 0;
 		break;
 	case 7:
-		if (a2[52] != 255 && a2[80] != 255)
-			res = (a2[52] > 48 && a2[80] > 50) ? 1 : 0;
+		if (features[52] != 255 && features[80] != 255)
+			res = (features[52] > 48 && features[80] > 50) ? 1 : 0;
 		break;
 	case 8:
-		if (a2[20] != 255 && a2[16] != 255)
-			res = (a2[20] > 82 || a2[16] > 74) ? 1 : 0;
-		if (res != 1 && a2[16] != 255)
-			res = (a2[16] > 74) ? 1 : 0;
+		if (features[20] != 255 && features[16] != 255)
+			res = (features[20] > 82 || features[16] > 74) ? 1 : 0;
+		if (res != 1 && features[16] != 255)
+			res = (features[16] > 74) ? 1 : 0;
 		break;
 	default:
 		break;
@@ -611,23 +612,23 @@ static double ComputeSensMeKey(int32_t keyIndex, const int32_t *info)
 			result = ClampRange((1.0 - NormalCdf(z)) * 100.0, 0.0, 100.0);
 		}
 		if (result < 0.0 && info[57] != 255 && info[18] != 255) {
-			double z1 = ((double)info[57] - 45.75878147) / 16.6;
-			double p1 = NormalCdf(z1);
-			double z2 = ((double)info[18] - 50.0) / 16.6;
-			double p2 = NormalCdf(z2);
-			result = ClampRange(((1.0 - p1) + (1.0 - p2)) * 100.0 * 0.5, 0.0, 100.0);
+			double zScoreA = ((double)info[57] - 45.75878147) / 16.6;
+			double probA = NormalCdf(zScoreA);
+			double zScoreB = ((double)info[18] - 50.0) / 16.6;
+			double probB = NormalCdf(zScoreB);
+			result = ClampRange(((1.0 - probA) + (1.0 - probB)) * 100.0 * 0.5, 0.0, 100.0);
 		}
 		break;
 	case 3:
 		if (info[17] != 255 && info[17] > 61) {
-			double p1 = NormalCdf(((double)info[83] - 50.0) / 16.6);
-			double p2 = NormalCdf(((double)info[27] - 50.0) / 16.6);
-			double p3 = NormalCdf(((double)info[17] - 50.0) / 16.6);
-			result = ClampRange((p1 + p2 + p3) * 100.0 / 3.0, 0.0, 100.0);
+			double probA = NormalCdf(((double)info[83] - 50.0) / 16.6);
+			double probB = NormalCdf(((double)info[27] - 50.0) / 16.6);
+			double probC = NormalCdf(((double)info[17] - 50.0) / 16.6);
+			result = ClampRange((probA + probB + probC) * 100.0 / 3.0, 0.0, 100.0);
 		} else if (info[83] != 255 && info[27] != 255) {
-			double p1 = NormalCdf(((double)info[83] - 50.0) / 16.6);
-			double p2 = NormalCdf(((double)info[27] - 50.0) / 16.6);
-			result = ClampRange((p1 + p2 * 2.0) * 100.0 / 3.0, 0.0, 100.0);
+			double probA = NormalCdf(((double)info[83] - 50.0) / 16.6);
+			double probB = NormalCdf(((double)info[27] - 50.0) / 16.6);
+			result = ClampRange((probA + probB * 2.0) * 100.0 / 3.0, 0.0, 100.0);
 		}
 		break;
 	case 4: {
@@ -763,21 +764,24 @@ int32_t SceSensMe_936ECE67(const void *buf, uint32_t size, double *outKeys, uint
 	SensMeAnalysisData data;
 	sce_paf_memset(&data, 0, sizeof(data));
 
-	if (buf == NULL || size == 0 || outKeys == NULL)
-		return 3;
-
-	int32_t ret = LoadAnalysisData((const uint8_t *)buf, (int32_t)size, &data);
-	switch (ret) {
-	case 0:
-		for (uint32_t i = 0; i < 5 && i < count; i++)
-			outKeys[i] = ComputeSensMeKey((int32_t)i, (const int32_t *)&data);
-		return 0;
-	case 1:  return 1;
-	case 2:  return 2;
-	case 3:  return 3;
-	case 4:  return 4;
-	default: return 5;
+	int32_t status = 0;
+	if (buf != NULL && size != 0 && outKeys != NULL) {
+		int32_t ret = LoadAnalysisData((const uint8_t *)buf, (int32_t)size, &data);
+		switch (ret) {
+		case 0:
+			for (uint32_t i = 0; i < 5 && i < count; i++)
+				outKeys[i] = ComputeSensMeKey((int32_t)i, (const int32_t *)&data);
+			break;
+		case 1:  status = 1; break;
+		case 2:  status = 2; break;
+		case 3:  status = 3; break;
+		case 4:  status = 4; break;
+		default: status = 5; break;
+		}
+	} else {
+		status = 3;
 	}
+	return status;
 }
 
 int32_t SceSensMe_CE5504BE(const void *buf, uint32_t size, int32_t *outBestSabi)
@@ -785,20 +789,23 @@ int32_t SceSensMe_CE5504BE(const void *buf, uint32_t size, int32_t *outBestSabi)
 	SensMeAnalysisData data;
 	sce_paf_memset(&data, 0, sizeof(data));
 
-	if (buf == NULL || size == 0 || outBestSabi == NULL)
-		return 3;
-
-	int32_t ret = LoadAnalysisData((const uint8_t *)buf, (int32_t)size, &data);
-	switch (ret) {
-	case 0:
-		*outBestSabi = data.bestSabi;
-		return 0;
-	case 1:  return 1;
-	case 2:  return 2;
-	case 3:  return 3;
-	case 4:  return 4;
-	default: return 5;
+	int32_t status = 0;
+	if (buf != NULL && size != 0 && outBestSabi != NULL) {
+		int32_t ret = LoadAnalysisData((const uint8_t *)buf, (int32_t)size, &data);
+		switch (ret) {
+		case 0:
+			*outBestSabi = data.bestSabi;
+			break;
+		case 1:  status = 1; break;
+		case 2:  status = 2; break;
+		case 3:  status = 3; break;
+		case 4:  status = 4; break;
+		default: status = 5; break;
+		}
+	} else {
+		status = 3;
 	}
+	return status;
 }
 
 } /* extern "C" */

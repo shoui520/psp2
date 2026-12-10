@@ -8,7 +8,7 @@ namespace sensme {
 /* ==================== Id3TagHeader ==================== */
 
 Id3TagHeader::Id3TagHeader()
-	: m_pad0(0), m_version(0x0300), m_flags(0), m_pad1(0), m_size(0), m_bodyOffset(0)
+	: m_magicPad(0), m_version(0x0300), m_flags(0), m_flagsPad(0), m_size(0), m_bodyOffset(0)
 {
 	m_magic[0] = 'I';
 	m_magic[1] = 'D';
@@ -85,6 +85,16 @@ int32_t Id3TagHeader::GetVersionKind() const
 	return (m_version == 0x0200) ? 1 : 0;
 }
 
+uint32_t Id3TagHeader::GetTagSize() const
+{
+	return m_size;
+}
+
+uint32_t Id3TagHeader::GetBodyOffset() const
+{
+	return m_bodyOffset;
+}
+
 /* ==================== Id3FrameHeader hierarchy ==================== */
 
 Id3FrameHeader::Id3FrameHeader()
@@ -94,6 +104,16 @@ Id3FrameHeader::Id3FrameHeader()
 
 Id3FrameHeader::~Id3FrameHeader()
 {
+}
+
+uint32_t Id3FrameHeader::GetBodyOffset() const
+{
+	return m_bodyOffset;
+}
+
+uint32_t Id3FrameHeader::GetBodySize() const
+{
+	return m_bodySize;
 }
 
 int32_t Id3FrameHeader::WriteHeaderDefault(OutputStream *stream)
@@ -436,6 +456,16 @@ Id3PicFrameBase::~Id3PicFrameBase()
 {
 }
 
+uint8_t Id3PicFrameBase::GetPicType() const
+{
+	return m_picType;
+}
+
+int32_t Id3PicFrameBase::GetMime() const
+{
+	return m_mime;
+}
+
 Id3v22PicFrame::Id3v22PicFrame(OwnPtr<Id3FrameHeader> &header, uint8_t picType, int32_t mime)
 	: Id3PicFrameBase(header, picType, mime)
 {
@@ -721,6 +751,11 @@ int32_t Id3TextFrame::ParseBody(InputStream *stream, uint32_t *outOffset, uint32
 	}
 
 	return 0;
+}
+
+int32_t Id3TextFrame::GetEncoding() const
+{
+	return m_encoding;
 }
 
 Id3UfidFrame::Id3UfidFrame(OwnPtr<Id3FrameHeader> &header)

@@ -91,6 +91,10 @@ struct ReaderHandle {
 
 namespace sensme {
 
+InputStream::~InputStream()
+{
+}
+
 int32_t SensMeSnprintf(char *buf, uint32_t size, const char *fmt, ...)
 {
 	va_list ap;
@@ -217,8 +221,8 @@ int32_t SceSensMe_502FEAD2(void *handle, int32_t picType, int32_t index, uint32_
 	if (!ctx.found)
 		return -5;
 
-	*outOffset = ctx.offset;
 	*outSize = ctx.size;
+	*outOffset = ctx.offset;
 	*outPicType = ctx.picType;
 	*outMime = ctx.mime;
 	return 0;

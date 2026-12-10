@@ -221,35 +221,11 @@ int32_t ScanSmfmfGeobPayload(InputStream *stream, int32_t availSize, int32_t *ou
 
 class AsfObjectHeader {
 public:
-	AsfObjectHeader() : m_sizeLo(24), m_sizeHi(0), m_bodyOffset(0) {
-		sce_paf_memset(m_guid, 0, 16);
-	}
-	~AsfObjectHeader() {}
-
-	int32_t ReadHeader(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		int32_t ret = stream->Read(m_guid, 16);
-		if (ret != 0)
-			return ret;
-		uint8_t lo[4], hi[4];
-		ret = stream->Read(lo, 4);
-		if (ret != 0)
-			return ret;
-		m_sizeLo = (uint32_t)lo[0] | ((uint32_t)lo[1] << 8) |
-			   ((uint32_t)lo[2] << 16) | ((uint32_t)lo[3] << 24);
-		ret = stream->Read(hi, 4);
-		if (ret != 0)
-			return ret;
-		m_sizeHi = (uint32_t)hi[0] | ((uint32_t)hi[1] << 8) |
-			   ((uint32_t)hi[2] << 16) | ((uint32_t)hi[3] << 24);
-		if (m_sizeLo < 24)
-			return -3;
-		return stream->Tell(&m_bodyOffset);
-	}
-
-	const uint8_t *GetGuid() const { return m_guid; }
-	uint32_t GetBodySize() const { return m_sizeLo - 24; }
+	AsfObjectHeader();
+	~AsfObjectHeader();
+	int32_t ReadHeader(InputStream *stream);
+	const uint8_t *GetGuid() const;
+	uint32_t GetBodySize() const;
 
 private:
 	uint8_t m_guid[16];
@@ -261,102 +237,14 @@ private:
 /* Non-virtual Extended Content Descriptor (20 bytes) */
 class AsfExtContentDesc {
 public:
-	AsfExtContentDesc()
-		: m_nameLen(0), m_valType(0), m_valLen(0),
-		  m_name(NULL), m_nameOwned(true), m_valOffset(0) {}
-	~AsfExtContentDesc() {
-		if (m_name != NULL) {
-			if (m_nameOwned) {
-				uint8_t *old = m_name;
-				m_name = NULL;
-				delete[] old;
-			}
-			m_name = NULL;
-			m_nameOwned = true;
-		}
-	}
-
-	int32_t Read(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		uint8_t b[2];
-		int32_t ret = stream->Read(b, 2);
-		if (ret != 0)
-			return ret;
-		m_nameLen = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
-		uint8_t *buf = new uint8_t[m_nameLen];
-		if (m_name != buf) {
-			if (m_name != NULL && m_nameOwned) {
-				uint8_t *old = m_name;
-				m_name = NULL;
-				delete[] old;
-			}
-			m_name = buf;
-			m_nameOwned = true;
-		}
-		if (m_name == NULL)
-			return -4;
-		ret = stream->Read(m_name, m_nameLen);
-		if (ret != 0)
-			return ret;
-		ret = stream->Read(b, 2);
-		if (ret != 0)
-			return ret;
-		m_valType = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
-		ret = stream->Read(b, 2);
-		if (ret != 0)
-			return ret;
-		m_valLen = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
-		return stream->Tell(&m_valOffset);
-	}
-
-	int32_t Write(OutputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		if (m_name == NULL)
-			return -1;
-		uint8_t b[2];
-		b[0] = (uint8_t)m_nameLen;
-		b[1] = (uint8_t)(m_nameLen >> 8);
-		int32_t ret = stream->Write(b, 2);
-		if (ret != 0)
-			return ret;
-		ret = stream->Write(m_name, m_nameLen);
-		if (ret != 0)
-			return ret;
-		b[0] = (uint8_t)m_valType;
-		b[1] = (uint8_t)(m_valType >> 8);
-		ret = stream->Write(b, 2);
-		if (ret != 0)
-			return ret;
-		b[0] = (uint8_t)m_valLen;
-		b[1] = (uint8_t)(m_valLen >> 8);
-		return stream->Write(b, 2);
-	}
-
-	uint16_t GetValueType() const { return m_valType; }
-	uint16_t GetValueSize() const { return m_valLen; }
-	uint32_t GetValueOffset() const { return m_valOffset; }
-
-	int32_t GetAttrKind() const {
-		if (m_nameLen == 12 && sce_paf_memcmp(m_name, kUtf16Smfmf, 12) == 0)
-			return 1;
-		if (m_nameLen == 22 && sce_paf_memcmp(m_name, kUtf16WmPicture, 22) == 0)
-			return 2;
-		if (m_nameLen == 28 && sce_paf_memcmp(m_name, kUtf16WmAlbumTitle, 28) == 0)
-			return 3;
-		if (m_nameLen == 30 && sce_paf_memcmp(m_name, kUtf16WmAlbumArtist, 30) == 0)
-			return 4;
-		if (m_nameLen == 18 && sce_paf_memcmp(m_name, kUtf16WmGenre, 18) == 0)
-			return 5;
-		if (m_nameLen == 16 && sce_paf_memcmp(m_name, kUtf16WmYear, 16) == 0)
-			return 6;
-		if (m_nameLen == 30 && sce_paf_memcmp(m_name, kUtf16WmTrackNumber, 30) == 0)
-			return 7;
-		if (m_nameLen == 48 && sce_paf_memcmp(m_name, kUtf16GnUniqueFileId, 48) == 0)
-			return 8;
-		return 0;
-	}
+	AsfExtContentDesc();
+	~AsfExtContentDesc();
+	int32_t Read(InputStream *stream);
+	int32_t Write(OutputStream *stream);
+	uint16_t GetValueType() const;
+	uint16_t GetValueSize() const;
+	uint32_t GetValueOffset() const;
+	int32_t GetAttrKind() const;
 
 private:
 	uint16_t m_nameLen;
@@ -370,111 +258,13 @@ private:
 /* Virtual Metadata Library Descriptor (28 bytes) */
 class AsfMetaLibDesc {
 public:
-	AsfMetaLibDesc()
-		: m_langIdx(0), m_streamNum(0), m_nameLen(0), m_dataType(0),
-		  m_dataLen(0), m_name(NULL), m_nameOwned(true), m_valOffset(0) {}
-	virtual ~AsfMetaLibDesc() {
-		if (m_name != NULL) {
-			if (m_nameOwned) {
-				uint8_t *old = m_name;
-				m_name = NULL;
-				delete[] old;
-			}
-			m_name = NULL;
-			m_nameOwned = true;
-		}
-	}
-
-	int32_t Read(InputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		uint8_t b2[2], b4[4];
-		int32_t ret = stream->Read(b2, 2);
-		if (ret != 0)
-			return ret;
-		m_langIdx = (uint16_t)(b2[0] | ((uint16_t)b2[1] << 8));
-		ret = stream->Read(b2, 2);
-		if (ret != 0)
-			return ret;
-		m_streamNum = (uint16_t)(b2[0] | ((uint16_t)b2[1] << 8));
-		ret = stream->Read(b2, 2);
-		if (ret != 0)
-			return ret;
-		m_nameLen = (uint16_t)(b2[0] | ((uint16_t)b2[1] << 8));
-		ret = stream->Read(b2, 2);
-		if (ret != 0)
-			return ret;
-		m_dataType = (uint16_t)(b2[0] | ((uint16_t)b2[1] << 8));
-		ret = stream->Read(b4, 4);
-		if (ret != 0)
-			return ret;
-		m_dataLen = (uint32_t)b4[0] | ((uint32_t)b4[1] << 8) |
-			    ((uint32_t)b4[2] << 16) | ((uint32_t)b4[3] << 24);
-
-		uint8_t *buf = new uint8_t[m_nameLen];
-		if (m_name != buf) {
-			if (m_name != NULL && m_nameOwned) {
-				uint8_t *old = m_name;
-				m_name = NULL;
-				delete[] old;
-			}
-			m_name = buf;
-			m_nameOwned = true;
-		}
-		if (m_name == NULL)
-			return -4;
-		ret = stream->Read(m_name, m_nameLen);
-		if (ret != 0)
-			return ret;
-		return stream->Tell(&m_valOffset);
-	}
-
-	int32_t Write(OutputStream *stream) {
-		if (stream == NULL)
-			return -2;
-		if (m_name == NULL)
-			return -1;
-		uint8_t b2[2], b4[4];
-		b2[0] = (uint8_t)m_langIdx;
-		b2[1] = (uint8_t)(m_langIdx >> 8);
-		int32_t ret = stream->Write(b2, 2);
-		if (ret != 0)
-			return ret;
-		b2[0] = (uint8_t)m_streamNum;
-		b2[1] = (uint8_t)(m_streamNum >> 8);
-		ret = stream->Write(b2, 2);
-		if (ret != 0)
-			return ret;
-		b2[0] = (uint8_t)m_nameLen;
-		b2[1] = (uint8_t)(m_nameLen >> 8);
-		ret = stream->Write(b2, 2);
-		if (ret != 0)
-			return ret;
-		b2[0] = (uint8_t)m_dataType;
-		b2[1] = (uint8_t)(m_dataType >> 8);
-		ret = stream->Write(b2, 2);
-		if (ret != 0)
-			return ret;
-		b4[0] = (uint8_t)m_dataLen;
-		b4[1] = (uint8_t)(m_dataLen >> 8);
-		b4[2] = (uint8_t)(m_dataLen >> 16);
-		b4[3] = (uint8_t)(m_dataLen >> 24);
-		ret = stream->Write(b4, 4);
-		if (ret != 0)
-			return ret;
-		return stream->Write(m_name, m_nameLen);
-	}
-
-	uint32_t GetDataSize() const { return m_dataLen; }
-	uint32_t GetValueOffset() const { return m_valOffset; }
-
-	int32_t GetAttrKind() const {
-		if (m_nameLen == 12 && sce_paf_memcmp(m_name, kUtf16Smfmf, 12) == 0)
-			return 1;
-		if (m_nameLen == 22 && sce_paf_memcmp(m_name, kUtf16WmPicture, 22) == 0)
-			return 2;
-		return 0;
-	}
+	AsfMetaLibDesc();
+	virtual ~AsfMetaLibDesc();
+	int32_t Read(InputStream *stream);
+	int32_t Write(OutputStream *stream);
+	uint32_t GetDataSize() const;
+	uint32_t GetValueOffset() const;
+	int32_t GetAttrKind() const;
 
 private:
 	uint16_t m_langIdx;
@@ -489,36 +279,10 @@ private:
 
 class AsfExtContentBody {
 public:
-	AsfExtContentBody(OwnPtr<AsfExtContentDesc> &desc) : m_desc(desc) {}
-	virtual ~AsfExtContentBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-		*outOffset = m_desc.get()->GetValueOffset();
-		*outSize = m_desc.get()->GetValueSize();
-		return 0;
-	}
-
-	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream) {
-		if (inStream == NULL || outStream == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-		int32_t ret = m_desc.get()->Write(outStream);
-		if (ret != 0)
-			return ret;
-		StreamPosGuard guard;
-		ret = guard.Save(inStream);
-		if (ret != 0)
-			return ret;
-		ret = inStream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
-		if (ret != 0)
-			return ret;
-		return CopyStream(outStream, inStream, m_desc.get()->GetValueSize());
-	}
+	AsfExtContentBody(OwnPtr<AsfExtContentDesc> &desc);
+	virtual ~AsfExtContentBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream);
 
 protected:
 	OwnPtr<AsfExtContentDesc> m_desc;
@@ -526,119 +290,18 @@ protected:
 
 class AsfExtSmfmfBody : public AsfExtContentBody {
 public:
-	AsfExtSmfmfBody(OwnPtr<AsfExtContentDesc> &desc) : AsfExtContentBody(desc) {}
-	virtual ~AsfExtSmfmfBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-
-		ret = stream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
-		if (ret != 0)
-			return ret;
-
-		int32_t totalLen = (int32_t)m_desc.get()->GetValueSize();
-		int32_t payloadLen = 0;
-		ret = ScanSmfmfGeobPayload(stream, totalLen, &payloadLen);
-		if (ret < 0)
-			return ret;
-
-		uint32_t baseOff = m_desc.get()->GetValueOffset();
-		if (ret == 0) {
-			*outOffset = baseOff + (uint32_t)(totalLen - payloadLen);
-			*outSize = (uint32_t)payloadLen;
-		} else {
-			*outOffset = baseOff;
-			*outSize = m_desc.get()->GetValueSize();
-		}
-		return 0;
-	}
+	AsfExtSmfmfBody(OwnPtr<AsfExtContentDesc> &desc);
+	virtual ~AsfExtSmfmfBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
 };
 
 class AsfExtPictureBody : public AsfExtContentBody {
 public:
-	AsfExtPictureBody(OwnPtr<AsfExtContentDesc> &desc)
-		: AsfExtContentBody(desc), m_picType(0), m_mime(255) {}
-	virtual ~AsfExtPictureBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-
-		uint32_t baseOff = m_desc.get()->GetValueOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-
-		uint16_t totalLen = m_desc.get()->GetValueSize();
-		ret = stream->Read(&m_picType, 1);
-		if (ret != 0)
-			return ret;
-		if ((int32_t)totalLen - 1 < 0)
-			return -3;
-
-		uint8_t picSizeBytes[4];
-		ret = stream->Read(picSizeBytes, 4);
-		if (ret != 0)
-			return ret;
-
-		int32_t remain = (int32_t)totalLen - 5;
-		if (remain < 0)
-			return -3;
-
-		uint16_t mimeBuf[32];
-		sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
-		uint32_t idx = 0;
-		for (;;) {
-			ret = stream->Read(&mimeBuf[idx], 2);
-			if (ret != 0)
-				return ret;
-			remain -= 2;
-			if (mimeBuf[idx] == 0)
-				break;
-			idx++;
-			if (idx >= 32 || remain < 0)
-				return -3;
-		}
-
-		if (sce_paf_memcmp(kUtf16ImageJpeg, mimeBuf, 22) == 0)
-			m_mime = 0;
-		else if (sce_paf_memcmp(kUtf16ImagePng, mimeBuf, 20) == 0)
-			m_mime = 1;
-		else
-			m_mime = 255;
-
-		uint16_t descCh = 0;
-		do {
-			ret = stream->Read(&descCh, 2);
-			if (ret != 0)
-				return ret;
-			remain -= 2;
-			if (remain < 0)
-				return -3;
-		} while (descCh != 0);
-
-		*outOffset = baseOff + (uint32_t)((int32_t)totalLen - remain);
-		*outSize = (uint32_t)remain;
-		return 0;
-	}
-
-	uint8_t GetPicType() const { return m_picType; }
-	int32_t GetMime() const { return m_mime; }
+	AsfExtPictureBody(OwnPtr<AsfExtContentDesc> &desc);
+	virtual ~AsfExtPictureBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	uint8_t GetPicType() const;
+	int32_t GetMime() const;
 
 private:
 	uint8_t m_picType;
@@ -647,36 +310,10 @@ private:
 
 class AsfMetaLibBody {
 public:
-	AsfMetaLibBody(OwnPtr<AsfMetaLibDesc> &desc) : m_desc(desc) {}
-	virtual ~AsfMetaLibBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-		*outOffset = m_desc.get()->GetValueOffset();
-		*outSize = m_desc.get()->GetDataSize();
-		return 0;
-	}
-
-	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream) {
-		if (inStream == NULL || outStream == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-		int32_t ret = m_desc.get()->Write(outStream);
-		if (ret != 0)
-			return ret;
-		StreamPosGuard guard;
-		ret = guard.Save(inStream);
-		if (ret != 0)
-			return ret;
-		ret = inStream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
-		if (ret != 0)
-			return ret;
-		return CopyStream(outStream, inStream, m_desc.get()->GetDataSize());
-	}
+	AsfMetaLibBody(OwnPtr<AsfMetaLibDesc> &desc);
+	virtual ~AsfMetaLibBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	virtual int32_t CopyTo(InputStream *inStream, OutputStream *outStream);
 
 protected:
 	OwnPtr<AsfMetaLibDesc> m_desc;
@@ -684,127 +321,640 @@ protected:
 
 class AsfMetaLibSmfmfBody : public AsfMetaLibBody {
 public:
-	AsfMetaLibSmfmfBody(OwnPtr<AsfMetaLibDesc> &desc) : AsfMetaLibBody(desc) {}
-	virtual ~AsfMetaLibSmfmfBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-
-		ret = stream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
-		if (ret != 0)
-			return ret;
-
-		int32_t totalLen = (int32_t)m_desc.get()->GetDataSize();
-		int32_t payloadLen = 0;
-		ret = ScanSmfmfGeobPayload(stream, totalLen, &payloadLen);
-		if (ret < 0)
-			return ret;
-
-		uint32_t baseOff = m_desc.get()->GetValueOffset();
-		if (ret == 0) {
-			*outOffset = baseOff + (uint32_t)(totalLen - payloadLen);
-			*outSize = (uint32_t)payloadLen;
-		} else {
-			*outOffset = baseOff;
-			*outSize = m_desc.get()->GetDataSize();
-		}
-		return 0;
-	}
+	AsfMetaLibSmfmfBody(OwnPtr<AsfMetaLibDesc> &desc);
+	virtual ~AsfMetaLibSmfmfBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
 };
 
 class AsfMetaLibPictureBody : public AsfMetaLibBody {
 public:
-	AsfMetaLibPictureBody(OwnPtr<AsfMetaLibDesc> &desc)
-		: AsfMetaLibBody(desc), m_picType(0), m_mime(255) {}
-	virtual ~AsfMetaLibPictureBody() {}
-
-	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize) {
-		if (stream == NULL || outOffset == NULL || outSize == NULL)
-			return -2;
-		if (m_desc.get() == NULL)
-			return -1;
-
-		StreamPosGuard guard;
-		int32_t ret = guard.Save(stream);
-		if (ret != 0)
-			return ret;
-
-		uint32_t baseOff = m_desc.get()->GetValueOffset();
-		ret = stream->Seek((int32_t)baseOff, 0);
-		if (ret != 0)
-			return ret;
-
-		int32_t totalLen = (int32_t)m_desc.get()->GetDataSize();
-		ret = stream->Read(&m_picType, 1);
-		if (ret != 0)
-			return ret;
-		if (totalLen - 1 < 0)
-			return -3;
-
-		uint8_t picSizeBytes[4];
-		ret = stream->Read(picSizeBytes, 4);
-		if (ret != 0)
-			return ret;
-
-		int32_t remain = totalLen - 5;
-		if (remain < 0)
-			return -3;
-
-		uint16_t mimeBuf[32];
-		sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
-		uint32_t idx = 0;
-		for (;;) {
-			ret = stream->Read(&mimeBuf[idx], 2);
-			if (ret != 0)
-				return ret;
-			remain -= 2;
-			if (mimeBuf[idx] == 0)
-				break;
-			idx++;
-			if (idx >= 32 || remain < 0)
-				return -3;
-		}
-
-		/* Preserve Sony's comparison without storing into m_mime */
-		if (sce_paf_memcmp(kUtf16ImageJpeg, mimeBuf, 22) != 0)
-			(void)sce_paf_memcmp(kUtf16ImagePng, mimeBuf, 20);
-
-		uint16_t descCh = 0;
-		do {
-			ret = stream->Read(&descCh, 2);
-			if (ret != 0)
-				return ret;
-			remain -= 2;
-			if (remain < 0)
-				return -3;
-		} while (descCh != 0);
-
-		*outOffset = baseOff + (uint32_t)(totalLen - remain);
-		*outSize = (uint32_t)remain;
-		return 0;
-	}
-
-	uint8_t GetPicType() const { return m_picType; }
-	int32_t GetMime() const { return m_mime; }
+	AsfMetaLibPictureBody(OwnPtr<AsfMetaLibDesc> &desc);
+	virtual ~AsfMetaLibPictureBody();
+	virtual int32_t ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize);
+	uint8_t GetPicType() const;
+	int32_t GetMime() const;
 
 private:
 	uint8_t m_picType;
 	int32_t m_mime;
 };
 
-/* ==================== WMAMediaFileReader ==================== */
+AsfObjectHeader::AsfObjectHeader()
+	: m_sizeLo(24), m_sizeHi(0), m_bodyOffset(0)
+{
+	sce_paf_memset(m_guid, 0, 16);
+}
 
-WMAMediaFileReaderBase::WMAMediaFileReaderBase()
+AsfObjectHeader::~AsfObjectHeader()
 {
 }
+
+int32_t AsfObjectHeader::ReadHeader(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	int32_t ret = stream->Read(m_guid, 16);
+	if (ret != 0)
+		return ret;
+	uint8_t lo[4], hi[4];
+	ret = stream->Read(lo, 4);
+	if (ret != 0)
+		return ret;
+	m_sizeLo = (uint32_t)lo[0] | ((uint32_t)lo[1] << 8) |
+		   ((uint32_t)lo[2] << 16) | ((uint32_t)lo[3] << 24);
+	ret = stream->Read(hi, 4);
+	if (ret != 0)
+		return ret;
+	m_sizeHi = (uint32_t)hi[0] | ((uint32_t)hi[1] << 8) |
+		   ((uint32_t)hi[2] << 16) | ((uint32_t)hi[3] << 24);
+	if (m_sizeLo < 24)
+		return -3;
+	return stream->Tell(&m_bodyOffset);
+}
+
+const uint8_t *AsfObjectHeader::GetGuid() const
+{
+	return m_guid;
+}
+
+uint32_t AsfObjectHeader::GetBodySize() const
+{
+	return m_sizeLo - 24;
+}
+
+AsfExtContentDesc::AsfExtContentDesc()
+	: m_nameLen(0), m_valType(0), m_valLen(0),
+	  m_name(NULL), m_nameOwned(true), m_valOffset(0)
+{
+}
+
+AsfExtContentDesc::~AsfExtContentDesc()
+{
+	if (m_name != NULL) {
+		if (m_nameOwned) {
+			uint8_t *old = m_name;
+			m_name = NULL;
+			delete[] old;
+		}
+		m_name = NULL;
+		m_nameOwned = true;
+	}
+}
+
+int32_t AsfExtContentDesc::Read(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	uint8_t b[2];
+	int32_t ret = stream->Read(b, 2);
+	if (ret != 0)
+		return ret;
+	m_nameLen = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
+	uint8_t *buf = new uint8_t[m_nameLen];
+	if (m_name != buf) {
+		if (m_name != NULL && m_nameOwned) {
+			uint8_t *old = m_name;
+			m_name = NULL;
+			delete[] old;
+		}
+		m_name = buf;
+		m_nameOwned = true;
+	}
+	if (m_name == NULL)
+		return -4;
+	ret = stream->Read(m_name, m_nameLen);
+	if (ret != 0)
+		return ret;
+	ret = stream->Read(b, 2);
+	if (ret != 0)
+		return ret;
+	m_valType = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
+	ret = stream->Read(b, 2);
+	if (ret != 0)
+		return ret;
+	m_valLen = (uint16_t)(b[0] | ((uint16_t)b[1] << 8));
+	return stream->Tell(&m_valOffset);
+}
+
+int32_t AsfExtContentDesc::Write(OutputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	if (m_name == NULL)
+		return -1;
+	uint8_t b[2];
+	b[0] = (uint8_t)m_nameLen;
+	b[1] = (uint8_t)(m_nameLen >> 8);
+	int32_t ret = stream->Write(b, 2);
+	if (ret != 0)
+		return ret;
+	ret = stream->Write(m_name, m_nameLen);
+	if (ret != 0)
+		return ret;
+	b[0] = (uint8_t)m_valType;
+	b[1] = (uint8_t)(m_valType >> 8);
+	ret = stream->Write(b, 2);
+	if (ret != 0)
+		return ret;
+	b[0] = (uint8_t)m_valLen;
+	b[1] = (uint8_t)(m_valLen >> 8);
+	return stream->Write(b, 2);
+}
+
+uint16_t AsfExtContentDesc::GetValueType() const
+{
+	return m_valType;
+}
+
+uint16_t AsfExtContentDesc::GetValueSize() const
+{
+	return m_valLen;
+}
+
+uint32_t AsfExtContentDesc::GetValueOffset() const
+{
+	return m_valOffset;
+}
+
+int32_t AsfExtContentDesc::GetAttrKind() const
+{
+	if (m_nameLen == 12 && sce_paf_memcmp(m_name, kUtf16Smfmf, 12) == 0)
+		return 1;
+	if (m_nameLen == 22 && sce_paf_memcmp(m_name, kUtf16WmPicture, 22) == 0)
+		return 2;
+	if (m_nameLen == 28 && sce_paf_memcmp(m_name, kUtf16WmAlbumTitle, 28) == 0)
+		return 3;
+	if (m_nameLen == 30 && sce_paf_memcmp(m_name, kUtf16WmAlbumArtist, 30) == 0)
+		return 4;
+	if (m_nameLen == 18 && sce_paf_memcmp(m_name, kUtf16WmGenre, 18) == 0)
+		return 5;
+	if (m_nameLen == 16 && sce_paf_memcmp(m_name, kUtf16WmYear, 16) == 0)
+		return 6;
+	if (m_nameLen == 30 && sce_paf_memcmp(m_name, kUtf16WmTrackNumber, 30) == 0)
+		return 7;
+	if (m_nameLen == 48 && sce_paf_memcmp(m_name, kUtf16GnUniqueFileId, 48) == 0)
+		return 8;
+	return 0;
+}
+
+AsfMetaLibDesc::AsfMetaLibDesc()
+	: m_langIdx(0), m_streamNum(0), m_nameLen(0), m_dataType(0),
+	  m_dataLen(0), m_name(NULL), m_nameOwned(true), m_valOffset(0)
+{
+}
+
+AsfMetaLibDesc::~AsfMetaLibDesc()
+{
+	if (m_name != NULL) {
+		if (m_nameOwned) {
+			uint8_t *old = m_name;
+			m_name = NULL;
+			delete[] old;
+		}
+		m_name = NULL;
+		m_nameOwned = true;
+	}
+}
+
+int32_t AsfMetaLibDesc::Read(InputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	uint8_t wordBuf[2], dwordBuf[4];
+	int32_t ret = stream->Read(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	m_langIdx = (uint16_t)(wordBuf[0] | ((uint16_t)wordBuf[1] << 8));
+	ret = stream->Read(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	m_streamNum = (uint16_t)(wordBuf[0] | ((uint16_t)wordBuf[1] << 8));
+	ret = stream->Read(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	m_nameLen = (uint16_t)(wordBuf[0] | ((uint16_t)wordBuf[1] << 8));
+	ret = stream->Read(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	m_dataType = (uint16_t)(wordBuf[0] | ((uint16_t)wordBuf[1] << 8));
+	ret = stream->Read(dwordBuf, 4);
+	if (ret != 0)
+		return ret;
+	m_dataLen = (uint32_t)dwordBuf[0] | ((uint32_t)dwordBuf[1] << 8) |
+		    ((uint32_t)dwordBuf[2] << 16) | ((uint32_t)dwordBuf[3] << 24);
+
+	uint8_t *buf = new uint8_t[m_nameLen];
+	if (m_name != buf) {
+		if (m_name != NULL && m_nameOwned) {
+			uint8_t *old = m_name;
+			m_name = NULL;
+			delete[] old;
+		}
+		m_name = buf;
+		m_nameOwned = true;
+	}
+	if (m_name == NULL)
+		return -4;
+	ret = stream->Read(m_name, m_nameLen);
+	if (ret != 0)
+		return ret;
+	return stream->Tell(&m_valOffset);
+}
+
+int32_t AsfMetaLibDesc::Write(OutputStream *stream)
+{
+	if (stream == NULL)
+		return -2;
+	if (m_name == NULL)
+		return -1;
+	uint8_t wordBuf[2], dwordBuf[4];
+	wordBuf[0] = (uint8_t)m_langIdx;
+	wordBuf[1] = (uint8_t)(m_langIdx >> 8);
+	int32_t ret = stream->Write(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	wordBuf[0] = (uint8_t)m_streamNum;
+	wordBuf[1] = (uint8_t)(m_streamNum >> 8);
+	ret = stream->Write(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	wordBuf[0] = (uint8_t)m_nameLen;
+	wordBuf[1] = (uint8_t)(m_nameLen >> 8);
+	ret = stream->Write(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	wordBuf[0] = (uint8_t)m_dataType;
+	wordBuf[1] = (uint8_t)(m_dataType >> 8);
+	ret = stream->Write(wordBuf, 2);
+	if (ret != 0)
+		return ret;
+	dwordBuf[0] = (uint8_t)m_dataLen;
+	dwordBuf[1] = (uint8_t)(m_dataLen >> 8);
+	dwordBuf[2] = (uint8_t)(m_dataLen >> 16);
+	dwordBuf[3] = (uint8_t)(m_dataLen >> 24);
+	ret = stream->Write(dwordBuf, 4);
+	if (ret != 0)
+		return ret;
+	return stream->Write(m_name, m_nameLen);
+}
+
+uint32_t AsfMetaLibDesc::GetDataSize() const
+{
+	return m_dataLen;
+}
+
+uint32_t AsfMetaLibDesc::GetValueOffset() const
+{
+	return m_valOffset;
+}
+
+int32_t AsfMetaLibDesc::GetAttrKind() const
+{
+	if (m_nameLen == 12 && sce_paf_memcmp(m_name, kUtf16Smfmf, 12) == 0)
+		return 1;
+	if (m_nameLen == 22 && sce_paf_memcmp(m_name, kUtf16WmPicture, 22) == 0)
+		return 2;
+	return 0;
+}
+
+AsfExtContentBody::AsfExtContentBody(OwnPtr<AsfExtContentDesc> &desc)
+	: m_desc(desc)
+{
+}
+
+AsfExtContentBody::~AsfExtContentBody()
+{
+}
+
+int32_t AsfExtContentBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+	*outOffset = m_desc.get()->GetValueOffset();
+	*outSize = m_desc.get()->GetValueSize();
+	return 0;
+}
+
+int32_t AsfExtContentBody::CopyTo(InputStream *inStream, OutputStream *outStream)
+{
+	if (inStream == NULL || outStream == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+	int32_t ret = m_desc.get()->Write(outStream);
+	if (ret != 0)
+		return ret;
+	StreamPosGuard guard;
+	ret = guard.Save(inStream);
+	if (ret != 0)
+		return ret;
+	ret = inStream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
+	if (ret != 0)
+		return ret;
+	return CopyStream(outStream, inStream, m_desc.get()->GetValueSize());
+}
+
+AsfExtSmfmfBody::AsfExtSmfmfBody(OwnPtr<AsfExtContentDesc> &desc)
+	: AsfExtContentBody(desc)
+{
+}
+
+AsfExtSmfmfBody::~AsfExtSmfmfBody()
+{
+}
+
+int32_t AsfExtSmfmfBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+
+	ret = stream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
+	if (ret != 0)
+		return ret;
+
+	int32_t totalLen = (int32_t)m_desc.get()->GetValueSize();
+	int32_t payloadLen = 0;
+	ret = ScanSmfmfGeobPayload(stream, totalLen, &payloadLen);
+	if (ret < 0)
+		return ret;
+
+	uint32_t baseOff = m_desc.get()->GetValueOffset();
+	if (ret == 0) {
+		*outOffset = baseOff + (uint32_t)(totalLen - payloadLen);
+		*outSize = (uint32_t)payloadLen;
+	} else {
+		*outOffset = baseOff;
+		*outSize = m_desc.get()->GetValueSize();
+	}
+	return 0;
+}
+
+AsfExtPictureBody::AsfExtPictureBody(OwnPtr<AsfExtContentDesc> &desc)
+	: AsfExtContentBody(desc), m_picType(0), m_mime(255)
+{
+}
+
+AsfExtPictureBody::~AsfExtPictureBody()
+{
+}
+
+int32_t AsfExtPictureBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+
+	uint32_t baseOff = m_desc.get()->GetValueOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+
+	uint16_t totalLen = m_desc.get()->GetValueSize();
+	ret = stream->Read(&m_picType, 1);
+	if (ret != 0)
+		return ret;
+	if ((int32_t)totalLen - 1 < 0)
+		return -3;
+
+	uint8_t picSizeBytes[4];
+	ret = stream->Read(picSizeBytes, 4);
+	if (ret != 0)
+		return ret;
+
+	int32_t remain = (int32_t)totalLen - 5;
+	if (remain < 0)
+		return -3;
+
+	uint16_t mimeBuf[32];
+	sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
+	uint32_t idx = 0;
+	for (;;) {
+		ret = stream->Read(&mimeBuf[idx], 2);
+		if (ret != 0)
+			return ret;
+		remain -= 2;
+		if (mimeBuf[idx] == 0)
+			break;
+		idx++;
+		if (idx >= 32 || remain < 0)
+			return -3;
+	}
+
+	if (sce_paf_memcmp(kUtf16ImageJpeg, mimeBuf, 22) == 0)
+		m_mime = 0;
+	else if (sce_paf_memcmp(kUtf16ImagePng, mimeBuf, 20) == 0)
+		m_mime = 1;
+	else
+		m_mime = 255;
+
+	uint16_t descCh = 0;
+	do {
+		ret = stream->Read(&descCh, 2);
+		if (ret != 0)
+			return ret;
+		remain -= 2;
+		if (remain < 0)
+			return -3;
+	} while (descCh != 0);
+
+	*outOffset = baseOff + (uint32_t)((int32_t)totalLen - remain);
+	*outSize = (uint32_t)remain;
+	return 0;
+}
+
+uint8_t AsfExtPictureBody::GetPicType() const
+{
+	return m_picType;
+}
+
+int32_t AsfExtPictureBody::GetMime() const
+{
+	return m_mime;
+}
+
+AsfMetaLibBody::AsfMetaLibBody(OwnPtr<AsfMetaLibDesc> &desc)
+	: m_desc(desc)
+{
+}
+
+AsfMetaLibBody::~AsfMetaLibBody()
+{
+}
+
+int32_t AsfMetaLibBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+	*outOffset = m_desc.get()->GetValueOffset();
+	*outSize = m_desc.get()->GetDataSize();
+	return 0;
+}
+
+int32_t AsfMetaLibBody::CopyTo(InputStream *inStream, OutputStream *outStream)
+{
+	if (inStream == NULL || outStream == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+	int32_t ret = m_desc.get()->Write(outStream);
+	if (ret != 0)
+		return ret;
+	StreamPosGuard guard;
+	ret = guard.Save(inStream);
+	if (ret != 0)
+		return ret;
+	ret = inStream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
+	if (ret != 0)
+		return ret;
+	return CopyStream(outStream, inStream, m_desc.get()->GetDataSize());
+}
+
+AsfMetaLibSmfmfBody::AsfMetaLibSmfmfBody(OwnPtr<AsfMetaLibDesc> &desc)
+	: AsfMetaLibBody(desc)
+{
+}
+
+AsfMetaLibSmfmfBody::~AsfMetaLibSmfmfBody()
+{
+}
+
+int32_t AsfMetaLibSmfmfBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+
+	ret = stream->Seek((int32_t)m_desc.get()->GetValueOffset(), 0);
+	if (ret != 0)
+		return ret;
+
+	int32_t totalLen = (int32_t)m_desc.get()->GetDataSize();
+	int32_t payloadLen = 0;
+	ret = ScanSmfmfGeobPayload(stream, totalLen, &payloadLen);
+	if (ret < 0)
+		return ret;
+
+	uint32_t baseOff = m_desc.get()->GetValueOffset();
+	if (ret == 0) {
+		*outOffset = baseOff + (uint32_t)(totalLen - payloadLen);
+		*outSize = (uint32_t)payloadLen;
+	} else {
+		*outOffset = baseOff;
+		*outSize = m_desc.get()->GetDataSize();
+	}
+	return 0;
+}
+
+AsfMetaLibPictureBody::AsfMetaLibPictureBody(OwnPtr<AsfMetaLibDesc> &desc)
+	: AsfMetaLibBody(desc), m_picType(0), m_mime(255)
+{
+}
+
+AsfMetaLibPictureBody::~AsfMetaLibPictureBody()
+{
+}
+
+int32_t AsfMetaLibPictureBody::ParseBody(InputStream *stream, uint32_t *outOffset, uint32_t *outSize)
+{
+	if (stream == NULL || outOffset == NULL || outSize == NULL)
+		return -2;
+	if (m_desc.get() == NULL)
+		return -1;
+
+	StreamPosGuard guard;
+	int32_t ret = guard.Save(stream);
+	if (ret != 0)
+		return ret;
+
+	uint32_t baseOff = m_desc.get()->GetValueOffset();
+	ret = stream->Seek((int32_t)baseOff, 0);
+	if (ret != 0)
+		return ret;
+
+	int32_t totalLen = (int32_t)m_desc.get()->GetDataSize();
+	ret = stream->Read(&m_picType, 1);
+	if (ret != 0)
+		return ret;
+	if (totalLen - 1 < 0)
+		return -3;
+
+	uint8_t picSizeBytes[4];
+	ret = stream->Read(picSizeBytes, 4);
+	if (ret != 0)
+		return ret;
+
+	int32_t remain = totalLen - 5;
+	if (remain < 0)
+		return -3;
+
+	uint16_t mimeBuf[32];
+	sce_paf_memset(mimeBuf, 0, sizeof(mimeBuf));
+	uint32_t idx = 0;
+	for (;;) {
+		ret = stream->Read(&mimeBuf[idx], 2);
+		if (ret != 0)
+			return ret;
+		remain -= 2;
+		if (mimeBuf[idx] == 0)
+			break;
+		idx++;
+		if (idx >= 32 || remain < 0)
+			return -3;
+	}
+
+	/* Preserve Sony's comparison without storing into m_mime */
+	if (sce_paf_memcmp(kUtf16ImageJpeg, mimeBuf, 22) != 0)
+		(void)sce_paf_memcmp(kUtf16ImagePng, mimeBuf, 20);
+
+	uint16_t descCh = 0;
+	do {
+		ret = stream->Read(&descCh, 2);
+		if (ret != 0)
+			return ret;
+		remain -= 2;
+		if (remain < 0)
+			return -3;
+	} while (descCh != 0);
+
+	*outOffset = baseOff + (uint32_t)(totalLen - remain);
+	*outSize = (uint32_t)remain;
+	return 0;
+}
+
+uint8_t AsfMetaLibPictureBody::GetPicType() const
+{
+	return m_picType;
+}
+
+int32_t AsfMetaLibPictureBody::GetMime() const
+{
+	return m_mime;
+}
+
+/* ==================== WMAMediaFileReader ==================== */
 
 WMAMediaFileReaderBase::~WMAMediaFileReaderBase()
 {
@@ -957,14 +1107,14 @@ int32_t WMAMediaFileReader::HandleHeaderExtObject(AsfObjectHeader *obj)
 		return ret;
 
 	uint32_t endPos = guard.GetPos() + obj->GetBodySize();
-	uint8_t r1[16], r2[2], sz[4];
-	ret = m_stream.get()->Read(r1, 16);
+	uint8_t extReservedGuid[16], extReservedFlags[2], extDataSizeBytes[4];
+	ret = m_stream.get()->Read(extReservedGuid, 16);
 	if (ret != 0)
 		return ret;
-	ret = m_stream.get()->Read(r2, 2);
+	ret = m_stream.get()->Read(extReservedFlags, 2);
 	if (ret != 0)
 		return ret;
-	ret = m_stream.get()->Read(sz, 4);
+	ret = m_stream.get()->Read(extDataSizeBytes, 4);
 	if (ret != 0)
 		return ret;
 
@@ -1282,11 +1432,11 @@ int32_t WMAMediaFileReader::HandleHeaderObject(AsfObjectHeader *obj)
 	uint32_t count = (uint32_t)cntBytes[0] | ((uint32_t)cntBytes[1] << 8) |
 			 ((uint32_t)cntBytes[2] << 16) | ((uint32_t)cntBytes[3] << 24);
 
-	uint8_t r1 = 0, r2 = 0;
-	ret = m_stream.get()->Read(&r1, 1);
+	uint8_t reservedFirstByte = 0, reservedSecondByte = 0;
+	ret = m_stream.get()->Read(&reservedFirstByte, 1);
 	if (ret != 0)
 		return ret;
-	ret = m_stream.get()->Read(&r2, 1);
+	ret = m_stream.get()->Read(&reservedSecondByte, 1);
 	if (ret != 0)
 		return ret;
 

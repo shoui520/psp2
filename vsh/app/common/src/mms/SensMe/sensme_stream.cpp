@@ -5,12 +5,6 @@
 
 namespace sensme {
 
-/* ==================== InputStream ==================== */
-
-InputStream::~InputStream()
-{
-}
-
 /* ==================== BufferedInputStream ==================== */
 
 BufferedInputStream::BufferedInputStream(OwnPtr<InputStream> &src)
@@ -117,14 +111,19 @@ int32_t BufferedInputStream::Seek(int32_t offset, int32_t origin)
 
 	int32_t bufStart = (int32_t)(rawPos - m_bufLen);
 	int32_t target;
-	if (origin == 0)
+	switch (origin) {
+	case 0:
 		target = offset;
-	else if (origin == 1)
+		break;
+	case 1:
 		target = (int32_t)curPos + offset;
-	else if (origin == 2)
+		break;
+	case 2:
 		target = (int32_t)totalSize + offset;
-	else
+		break;
+	default:
 		return -2;
+	}
 
 	if (bufStart <= target && (int32_t)rawPos >= target) {
 		m_bufPos = (uint32_t)(target - bufStart);
@@ -264,6 +263,11 @@ int32_t StreamPosGuard::Save(InputStream *stream)
 	if (ret == 0)
 		m_stream = stream;
 	return ret;
+}
+
+uint32_t StreamPosGuard::GetPos() const
+{
+	return m_pos;
 }
 
 /* ==================== CopyStream ==================== */
