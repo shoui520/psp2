@@ -4,6 +4,7 @@
 #include <std/string.h>
 #include <memory/heap_allocator.h>
 
+#include "videoprofiler_byte_order.h"
 #include "videoprofiler_file.h"
 #include "videoprofiler_media.h"
 #include "videoprofiler_memory.h"
@@ -89,9 +90,9 @@ int VideoProfilerMedia::LoadSidecarThumbnailInfo(VideoProfilerImageInfo *info)
 			} else {
 				info->offset = 0;
 				sce_paf_strncpy(info->path, path, sce_paf_strlen(path) + 1);
-				info->format = VIDEO_PROFILER_IMAGE_FORMAT_JPEG;
+				info->language = VIDEO_PROFILER_LANGUAGE_UNKNOWN;
 				info->size = stat.size;
-				info->embedded = false;
+				info->isProtected = false;
 			}
 		}
 	}

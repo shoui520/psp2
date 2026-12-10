@@ -111,6 +111,19 @@ typedef struct VuMp4Range {
 	uint64_t size;			/* +0x08 */
 } VuMp4Range; /* 0x10 */
 
+/* where a box and its payload are in the file */
+typedef struct FflMp4BoxInfo {
+	VuMp4Range box;			/* +0x00 */
+	VuMp4Range payload;		/* +0x10 */
+} FflMp4BoxInfo; /* 0x20 */
+
+/* one MDST entry, as Ff4NodeTriple */
+typedef struct FflMp4MdstInfo {
+	uint32_t a;			/* +0x00 */
+	uint32_t b;			/* +0x04 */
+	uint32_t c;			/* +0x08 */
+} FflMp4MdstInfo; /* 0x0C */
+
 typedef struct FflMp4MovieHeader {
 	uint64_t creation_time;		/* +0x00 */
 	uint64_t modification_time;	/* +0x08 */
@@ -281,6 +294,12 @@ int SceLibFflMp4_6DAD9DD1(FflMp4File *file, uint32_t track_index, FflMp4MediaHea
 int SceLibFflMp4_83560726(FflMp4File *file, uint32_t track_index, FflMp4Handler *out);
 int SceLibFflMp4_D3C6FF96(FflMp4File *file, struct FflMp4MtdtList *list, uint32_t *out_index,
 			  FflMp4MetadataInfo *out_info, FflMp4ZpckInfo *out);
+int SceLibFflMp4_58086C89(FflMp4File *file, FflMp4BoxInfo *out);
+int SceLibFflMp4_7BEFDFBF(FflMp4File *file, struct FflMp4MtdtList *list, uint32_t index,
+			  uint32_t pair_index, struct FflMp4MtsmList *mtsm, uint32_t *out_mtsm_index,
+			  FflMp4MdstInfo *out);
+int SceLibFflMp4_7C8751D6(FflMp4File *file, struct FflMp4MtsmList *list, uint32_t index,
+			  uint32_t entry_index, FflMp4VisualEntryInfo *out);
 int SceLibFflMp4_EB3B02C1(FflMp4File *file, struct FflMp4TrefList *list, uint32_t *out_count);
 int SceLibFflMp4_C511A702(FflMp4File *file, struct FflMp4SampleDescList *list,
 			  uint32_t entry_index, FflMp4VisualEntryInfo *out);

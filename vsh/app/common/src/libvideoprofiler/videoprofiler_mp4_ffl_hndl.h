@@ -22,6 +22,7 @@ class VideoProfilerFileReadCache;
 /* what Open reads the file through */
 #define VIDEO_PROFILER_MP4_FFL_FILE	0
 #define VIDEO_PROFILER_MP4_FFL_MEMORY	2
+#define VIDEO_PROFILER_MP4_FFL_STREAM	3
 
 /* the lists of one kind SceLibFflMp4 made, by the key they were asked for */
 template <typename Key, typename Value>

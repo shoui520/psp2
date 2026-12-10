@@ -22,7 +22,10 @@ psp2_module(vs0_vsh_common_libvideoprofiler KIND user COMPILER snc SOURCES
 	videoprofiler_mpeg4_parser.cpp
 	videoprofiler_playback_checker.cpp
 	videoprofiler_ets_hndl.cpp
+	videoprofiler.cpp
+	videoprofiler_content.cpp
 	videoprofiler_mp4_movie.cpp
+	videoprofiler_mp4_media.cpp
 	videoprofiler_mp4_check.cpp
 	videoprofiler_byte_order.cpp
 	videoprofiler_stream.cpp
@@ -43,6 +46,7 @@ psp2_module(vs0_vsh_common_libvideoprofiler KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceMgVideo_stub/mgvideo_stub.c
 )
@@ -51,7 +55,9 @@ target_include_directories(vs0_vsh_common_libvideoprofiler BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf"
 )
 target_compile_definitions(vs0_vsh_common_libvideoprofiler PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_vsh_common_libvideoprofiler PRIVATE -Wl,--gc-sections)
+# psp2ld kept weak_calls.c's forwarders, which nothing calls
+target_link_options(vs0_vsh_common_libvideoprofiler PRIVATE -Wl,--gc-sections
+	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)
 
 # SDK stubs (GCC 4.8 without SSP)
 set_source_files_properties(
@@ -59,6 +65,10 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libSceMgVideo_stub/mgvideo_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+
+# SNC's runtime forwarders: the original has the flag 1 form too
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c
+	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 
 # the Marlin DRM uses libSceCes's UTF-16 endian setting, which only the library's own header declares
 set_source_files_properties(videoprofiler_drm_mnv.cpp

@@ -65,6 +65,9 @@ public:
 	virtual int Close() = 0;
 };
 
+class VideoProfilerMediaInterface;
+class VideoProfilerDrmInterface;
+
 /* a video's profile: the movie read from the file, and the files kept beside it */
 class VideoProfilerContent {
 public:
@@ -75,6 +78,26 @@ public:
 	virtual int GetType() = 0;
 	virtual int GetFileList(VideoProfilerFileList **list) = 0;
 	virtual int ReleaseFileList(VideoProfilerFileList *list) = 0;
+	virtual int GetMedia(VideoProfilerMediaInterface **media) = 0;
+	virtual int ReleaseMedia(VideoProfilerMediaInterface *media) = 0;
+	virtual int GetDrm(VideoProfilerDrmInterface **drm, int mode) = 0;
+	virtual int ReleaseDrm(VideoProfilerDrmInterface *drm) = 0;
+	virtual int Open() = 0;
+	virtual int Close() = 0;
+};
+
+/* VideoProfilerContent::GetType(): the kind of file a profile reads */
+#define VIDEO_PROFILER_CONTENT_MP4	0
+#define VIDEO_PROFILER_CONTENT_ETS	1
+#define VIDEO_PROFILER_CONTENT_UNKNOWN	2
+
+/* how SceVideoProfiler_8F9AEFC6 opens a video */
+struct VideoProfilerOpenParam {
+	int mode;			/* VIDEO_PROFILER_MP4_FFL_* */
+	int type;			/* VIDEO_PROFILER_CONTENT_*, for memory and streams */
+	const char *path;
+	SceUInt32 size;			/* for memory: the size of the file at path */
+	bool smallCache;		/* read through a smaller cache */
 };
 
 /* the profiler, a stateless object of the caller's */
@@ -87,9 +110,14 @@ extern "C" {
 
 /* the context the profiler works in (content_operation passes its caller's) */
 int SceVideoProfiler_2DBE786B(void *context);
-/* opens the profile of the video at path */
+/* opens the profile of the video at path, through a smaller cache if smallCache */
 int SceVideoProfiler_4DBB7596(VideoProfiler *profiler, const char *path,
-			      VideoProfilerContent **content, int flags);
+			      VideoProfilerContent **content, bool smallCache);
+/* the kind of file at path, VIDEO_PROFILER_CONTENT_*, from its extension */
+int SceVideoProfiler_1980664C(VideoProfiler *profiler, const char *path, int *type);
+/* opens the profile of a video as param says */
+int SceVideoProfiler_8F9AEFC6(VideoProfiler *profiler, VideoProfilerOpenParam *param,
+			      VideoProfilerContent **content);
 /* the ID sceAppMgrLoopBackMount mounts empr0: under */
 int SceVideoProfiler_B327FFA8(char *id);
 /* closes a profile */

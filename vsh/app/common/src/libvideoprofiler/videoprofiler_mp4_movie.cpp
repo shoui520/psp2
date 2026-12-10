@@ -17,9 +17,6 @@
 #include "videoprofiler_mpeg4_parser.h"
 #include "videoprofiler_path.h"
 
-/* VideoProfilerMp4FflHndl::m_type values without a file of their own to look beside */
-#define VIDEO_PROFILER_MP4_FFL_STREAM	3
-
 /* the track reference a text track is synchronised to its video with */
 #define TRACK_REFERENCE_SYNC		VIDEO_PROFILER_FOURCC('s', 'y', 'n', 'c')
 

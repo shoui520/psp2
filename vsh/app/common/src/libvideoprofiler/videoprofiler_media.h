@@ -16,29 +16,30 @@ class VideoProfilerMp4FflHndl;
 
 /* where an image is: a range of a file */
 struct VideoProfilerImageInfo {
-	int format;
-	SceUInt16 formatDetail;
+	int language;			/* VIDEO_PROFILER_LANGUAGE_UNKNOWN for a sidecar image */
+	SceUInt16 languageCode;		/* the packed ISO 639-2 code, when the file has one */
 	SceUInt32 size;
 	int width;
 	int height;
-	bool embedded;
-	int attribute;
+	bool isProtected;
+	SceUInt32 track;		/* the thumbnail track's number, for a track image */
 	SceInt64 offset;
 	char path[512];
 };
 
-/* the format of a .THM or .JPG thumbnail */
-#define VIDEO_PROFILER_IMAGE_FORMAT_JPEG	19
+/* what a metadata item is */
+struct VideoProfilerMetaDataInfo {
+	SceUInt32 index;		/* the item's number in the file */
+	int type;			/* VIDEO_PROFILER_META_* */
+	int language;
+	SceUInt16 languageCode;
+	int encoding;			/* VIDEO_PROFILER_META_ENCODING_* */
+	bool utf16;
+	SceSize size;
+};
 
 /* a metadata item copied out of the file */
-struct VideoProfilerMetaData {
-	int type;
-	int language;
-	int index;
-	int attribute;
-	int reserved;
-	int encoding;
-	SceSize size;
+struct VideoProfilerMetaData : VideoProfilerMetaDataInfo {
 	void *data;
 };
 
@@ -49,7 +50,51 @@ struct VideoProfilerValueList {
 	SceUInt32 *values;
 };
 
-struct VideoProfilerRecordingInfo;
+/* where and when a video was recorded: the EXIF GPS fields */
+struct VideoProfilerRecordingInfo {
+	SceUInt64 flags;		/* VIDEO_PROFILER_GPS_*: the fields present */
+	SceUInt8 version[4];
+	char latitudeRef[2];
+	SceUInt32 latitude[3][2];	/* degrees, minutes, seconds as rationals */
+	char longitudeRef[2];
+	SceUInt32 longitude[3][2];
+	SceUInt8 altitudeRef;
+	SceUInt32 altitude[2];
+	SceUInt32 timeStamp[3][2];
+	char status[2];
+	char measureMode[2];
+	SceUInt32 dop[2];
+	char speedRef[2];
+	SceUInt32 speed[2];
+	char trackRef[2];
+	SceUInt32 track[2];
+	char imageDirectionRef[2];
+	SceUInt32 imageDirection[2];
+	char mapDatum[16];
+	char dateStamp[11];
+	SceUInt16 differential;
+};
+
+#define VIDEO_PROFILER_GPS_VERSION		0x00001
+#define VIDEO_PROFILER_GPS_LATITUDE_REF		0x00002
+#define VIDEO_PROFILER_GPS_LATITUDE		0x00004
+#define VIDEO_PROFILER_GPS_LONGITUDE_REF	0x00008
+#define VIDEO_PROFILER_GPS_LONGITUDE		0x00010
+#define VIDEO_PROFILER_GPS_ALTITUDE_REF		0x00020
+#define VIDEO_PROFILER_GPS_ALTITUDE		0x00040
+#define VIDEO_PROFILER_GPS_TIME_STAMP		0x00080
+#define VIDEO_PROFILER_GPS_STATUS		0x00100
+#define VIDEO_PROFILER_GPS_MEASURE_MODE		0x00200
+#define VIDEO_PROFILER_GPS_DOP			0x00400
+#define VIDEO_PROFILER_GPS_SPEED_REF		0x00800
+#define VIDEO_PROFILER_GPS_SPEED		0x01000
+#define VIDEO_PROFILER_GPS_TRACK_REF		0x02000
+#define VIDEO_PROFILER_GPS_TRACK		0x04000
+#define VIDEO_PROFILER_GPS_IMAGE_DIRECTION_REF	0x08000
+#define VIDEO_PROFILER_GPS_IMAGE_DIRECTION	0x10000
+#define VIDEO_PROFILER_GPS_MAP_DATUM		0x20000
+#define VIDEO_PROFILER_GPS_DATE_STAMP		0x40000
+#define VIDEO_PROFILER_GPS_DIFFERENTIAL		0x80000
 
 class VideoProfilerMediaInterface {
 public:

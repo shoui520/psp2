@@ -29,6 +29,8 @@ struct VideoProfilerMp4BoxHeader {
 
 /* a system language unknown to the MP4 language table */
 #define VIDEO_PROFILER_LANGUAGE_UNKNOWN	19
+/* the language a file's own items fall back to */
+#define VIDEO_PROFILER_LANGUAGE_ENGLISH	2
 
 void VideoProfilerSplitTime(SceUInt32 time, SceUInt32 unit, SceUInt32 *hours,
 			    SceUInt32 *minutes, SceUInt32 *seconds);

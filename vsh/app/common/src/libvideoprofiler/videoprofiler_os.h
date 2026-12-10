@@ -34,6 +34,13 @@ int VideoProfilerConvertUtcToLocalTime(const SceRtcTick *utc, SceRtcTick *localT
 SceUInt64 VideoProfilerRead64(const SceUInt64 *value);
 SceUInt64 VideoProfilerExchange64(SceUInt64 *value, SceUInt64 newValue);
 
+/* count elements of size bytes, each with its bytes reversed */
+int VideoProfilerReverseElements(void *to, const void *from, int count, int size);
+/* utf8 as at most *length - 1 big-endian UTF-16 characters; *length becomes the count copied */
+int VideoProfilerUtf8ToUtf16Be(const char *utf8, int, void *utf16, SceUInt32 *length);
+/* length big-endian UTF-16 characters as UTF-8 in *size bytes; *size becomes its length */
+int VideoProfilerUtf16BeToUtf8(const void *utf16, int length, char *utf8, SceSize *size);
+
 extern "C" {
 /* exported, and called by nothing in the module: what they stand for is unknown */
 void SceVideoProfiler_78B80574(void);
