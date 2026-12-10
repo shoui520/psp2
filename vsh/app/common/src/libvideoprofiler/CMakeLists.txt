@@ -17,6 +17,9 @@ psp2_module(vs0_vsh_common_libvideoprofiler KIND user COMPILER snc SOURCES
 	videoprofiler_stream.cpp
 	videoprofiler_read_cache.cpp
 	videoprofiler_io.cpp
+	videoprofiler_path.cpp
+	videoprofiler_path_layout.cpp
+	videoprofiler_mp4_ffl_hndl.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c

@@ -51,7 +51,7 @@ public:
 	int Seek(SceInt64 offset, int whence);
 	int Tell(SceInt64 *position);
 	int GetSize(SceInt64 *size);
-	int Read(void *buffer, int size, SceInt64 *readSize);
+	int Read(void *buffer, SceInt64 size, SceInt64 *readSize);
 	Block *GetNextBlock(Block *block);
 
 private:
@@ -91,8 +91,8 @@ private:
 int VideoProfilerCreateFileReadCache(const char *path, VideoProfilerFileReadCache **cache,
 				     int cacheSize);
 int VideoProfilerDestroyFileReadCache(VideoProfilerFileReadCache *cache);
-int VideoProfilerFileReadCacheRead(VideoProfilerFileReadCache *cache, void *buffer, int size,
-				   SceInt64 *readSize);
+int VideoProfilerFileReadCacheRead(VideoProfilerFileReadCache *cache, void *buffer,
+				   SceInt64 size, SceInt64 *readSize);
 int VideoProfilerFileReadCacheSeek(VideoProfilerFileReadCache *cache, SceInt64 offset,
 				   int whence);
 int VideoProfilerFileReadCacheTell(VideoProfilerFileReadCache *cache, SceInt64 *position);

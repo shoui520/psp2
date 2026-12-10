@@ -193,8 +193,8 @@ int VideoProfilerDestroyFileReadCache(VideoProfilerFileReadCache *cache)
 	return 0;
 }
 
-int VideoProfilerFileReadCacheRead(VideoProfilerFileReadCache *cache, void *buffer, int size,
-				   SceInt64 *readSize)
+int VideoProfilerFileReadCacheRead(VideoProfilerFileReadCache *cache, void *buffer,
+				   SceInt64 size, SceInt64 *readSize)
 {
 	if (cache == NULL)
 		return VIDEO_PROFILER_ERROR_INVALID_ARGUMENT;

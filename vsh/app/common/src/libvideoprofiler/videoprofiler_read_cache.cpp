@@ -180,30 +180,31 @@ int VideoProfilerFileReadCache::GetSize(SceInt64 *size)
 	return 0;
 }
 
-int VideoProfilerFileReadCache::Read(void *buffer, int size, SceInt64 *readSize)
+int VideoProfilerFileReadCache::Read(void *buffer, SceInt64 size, SceInt64 *readSize)
 {
 	SceUChar8 *dst = (SceUChar8 *)buffer;
+	int left = size;
 
 	*readSize = 0;
 	m_readCount++;
 	m_mutex.Lock();
 
 	int ret = 0;
-	while (size > 0) {
+	while (left > 0) {
 		Block *block = m_current;
 		int position = block->position;
 		int blockSize = block->size;
 
 		if (position < block->validSize) {
-			int count = size;
+			int count = left;
 
-			if (size > blockSize - position)
+			if (left > blockSize - position)
 				count = blockSize - position;
 			sce_paf_memcpy(dst, block->buffer + position, count);
 			block->position += count;
 			block->hitCount++;
 			*readSize += count;
-			size -= count;
+			left -= count;
 			dst += count;
 		} else {
 			Block *next = FindBlock(block->offset + blockSize);

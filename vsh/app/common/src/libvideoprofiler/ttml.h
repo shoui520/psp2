@@ -10,8 +10,10 @@
 #include <xml/xml.h>
 #include <xml/xml_sax_document_handler.h>
 
+#include "ffl_vu_mp4.h"
 #include "videoprofiler_error.h"
 #include "videoprofiler_memory.h"
+#include "videoprofiler_read_cache.h"
 
 
 /* a keyword and the value it stands for; tables end with { 0, NULL } */
@@ -383,8 +385,6 @@ public:
 	TtmlDocument document;
 };
 
-class VideoProfilerFile;
-
 /* the allocator the reader gives sce::Xml (built by the reader's owner, not here) */
 class TtmlAllocator : public sce::Xml::MemAllocator {
 public:
@@ -397,7 +397,7 @@ class TtmlReader {
 public:
 	void SetCue(const TtmlCue *cue);
 	int OpenTrack();
-	int Initialize();
+	int Initialize(const char *path);
 	int CloseTrack();
 	int Terminate();
 	int Seek(SceUInt64 time);
@@ -421,7 +421,7 @@ public:
 	char *buffer;			/* the current sample */
 	SceSize sampleSize;
 	SceSize offset;			/* how much of it the parser has */
-	VideoProfilerFile *file;
+	VideoProfilerFileReadCache *file;
 	int reservedMid;
 	int cueCount;
 	int error;
@@ -431,5 +431,7 @@ public:
 	void *track;
 	SceUInt32 timescale;
 };
+
+extern "C" void SceVideoProfiler_4304709B(void);
 
 #endif /* LIBVIDEOPROFILER_TTML_H */
