@@ -156,6 +156,182 @@ void npMatching2FreeNpId(SceNpId *npId, int freeSelf)
 		npMatching2Free(npId);
 }
 
+/* nothing in an attribute of numbers is allocated */
+void npMatching2FreeIntAttr(SceNpMatching2IntAttr *attr)
+{
+}
+
+void npMatching2FreeIntAttrList(SceNpMatching2IntAttr *attr, int attrNum)
+{
+	int i;
+
+	if (attr == NULL)
+		return;
+	for (i = 0; i < attrNum; i++)
+		npMatching2FreeIntAttr(&attr[i]);
+	npMatching2Free(attr);
+}
+
+void npMatching2FreeBinAttr(SceNpMatching2BinAttr *attr, int freeSelf)
+{
+	if (attr == NULL)
+		return;
+	if (attr->ptr != NULL)
+		npMatching2Free((void *)attr->ptr);
+	if (freeSelf == 1)
+		npMatching2Free(attr);
+}
+
+void npMatching2FreeBinAttrList(SceNpMatching2BinAttr *attr, int attrNum)
+{
+	int i;
+
+	if (attr == NULL)
+		return;
+	for (i = 0; i < attrNum; i++)
+		npMatching2FreeBinAttr(&attr[i], 0);
+	npMatching2Free(attr);
+}
+
+void npMatching2FreeRoomBinAttrInternal(SceNpMatching2RoomBinAttrInternal *attr, int freeSelf)
+{
+	if (attr == NULL)
+		return;
+	npMatching2FreeBinAttr(&attr->data, 0);
+	if (freeSelf == 1)
+		npMatching2Free(attr);
+}
+
+void npMatching2FreeRoomBinAttrInternalList(SceNpMatching2RoomBinAttrInternal *attr, int attrNum)
+{
+	int i;
+
+	if (attr == NULL)
+		return;
+	for (i = 0; i < attrNum; i++)
+		npMatching2FreeRoomBinAttrInternal(&attr[i], 0);
+	npMatching2Free(attr);
+}
+
+void npMatching2FreeRoomMemberBinAttrInternal(SceNpMatching2RoomMemberBinAttrInternal *attr,
+	int freeSelf)
+{
+	if (attr == NULL)
+		return;
+	npMatching2FreeBinAttr(&attr->data, 0);
+	if (freeSelf == 1)
+		npMatching2Free(attr);
+}
+
+void npMatching2FreeRoomMemberBinAttrInternalList(SceNpMatching2RoomMemberBinAttrInternal *attr,
+	int attrNum)
+{
+	int i;
+
+	if (attr == NULL)
+		return;
+	for (i = 0; i < attrNum; i++)
+		npMatching2FreeRoomMemberBinAttrInternal(&attr[i], 0);
+	npMatching2Free(attr);
+}
+
+/* nothing in a group is allocated */
+void npMatching2FreeRoomGroup(SceNpMatching2RoomGroup *group)
+{
+}
+
+void npMatching2FreeRoomGroupList(SceNpMatching2RoomGroup *group, int groupNum)
+{
+	int i;
+
+	if (group == NULL)
+		return;
+	for (i = 0; i < groupNum; i++)
+		npMatching2FreeRoomGroup(&group[i]);
+	npMatching2Free(group);
+}
+
+/* nothing in a session's information is allocated */
+void npMatching2FreeJoinedSessionInfo(SceNpMatching2JoinedSessionInfo *info)
+{
+}
+
+void npMatching2FreeJoinedSessionInfoList(SceNpMatching2JoinedSessionInfo *info, int infoNum)
+{
+	int i;
+
+	if (info == NULL)
+		return;
+	for (i = 0; i < infoNum; i++)
+		npMatching2FreeJoinedSessionInfo(&info[i]);
+	npMatching2Free(info);
+}
+
+void npMatching2FreeUserInfo(SceNpMatching2UserInfo *user, int freeSelf)
+{
+	if (user == NULL)
+		return;
+	npMatching2FreeNpId(&user->npId, 0);
+	if (user->userBinAttr != NULL)
+		npMatching2FreeBinAttrList(user->userBinAttr, user->userBinAttrNum);
+	if (user->joinedSessionInfo != NULL)
+		npMatching2FreeJoinedSessionInfoList(user->joinedSessionInfo,
+			user->joinedSessionInfoNum);
+	if (freeSelf == 1)
+		npMatching2Free(user);
+}
+
+/* each user in a block of its own */
+void npMatching2FreeUserInfoList(SceNpMatching2UserInfo *user)
+{
+	SceNpMatching2UserInfo *next;
+
+	if (user == NULL)
+		return;
+	do {
+		next = user->next;
+		npMatching2FreeUserInfo(user, 1);
+		user = next;
+	} while (next != NULL);
+}
+
+void npMatching2FreeRoomDataExternal(SceNpMatching2RoomDataExternal *room, int freeSelf)
+{
+	if (room == NULL)
+		return;
+	if (room->owner != NULL)
+		npMatching2FreeNpId(room->owner, 1);
+	if (room->roomGroup != NULL)
+		npMatching2FreeRoomGroupList(room->roomGroup, room->roomGroupNum);
+	if (room->roomSearchableIntAttrExternal != NULL)
+		npMatching2FreeIntAttrList(room->roomSearchableIntAttrExternal,
+			room->roomSearchableIntAttrExternalNum);
+	if (room->roomSearchableBinAttrExternal != NULL)
+		npMatching2FreeBinAttrList(room->roomSearchableBinAttrExternal,
+			room->roomSearchableBinAttrExternalNum);
+	if (room->roomBinAttrExternal != NULL)
+		npMatching2FreeBinAttrList(room->roomBinAttrExternal, room->roomBinAttrExternalNum);
+	if (freeSelf == 1)
+		npMatching2Free(room);
+}
+
+/* the rooms are one array, linked through next */
+void npMatching2FreeRoomDataExternalList(SceNpMatching2RoomDataExternal *room)
+{
+	SceNpMatching2RoomDataExternal *node;
+	SceNpMatching2RoomDataExternal *next;
+
+	if (room == NULL)
+		return;
+	node = room;
+	do {
+		next = node->next;
+		npMatching2FreeRoomDataExternal(node, 0);
+		node = next;
+	} while (next != NULL);
+	npMatching2Free(room);
+}
+
 void npMatching2FreeRoomMemberDataExternal(SceNpMatching2RoomMemberDataExternal *member,
 	int freeSelf)
 {
@@ -179,6 +355,156 @@ void npMatching2FreeRoomMemberDataExternalList(SceNpMatching2RoomMemberDataExter
 	npMatching2Free(member);
 }
 
+void npMatching2FreeLobbyBinAttrInternal(SceNpMatching2LobbyBinAttrInternal *attr, int freeSelf)
+{
+	if (attr == NULL)
+		return;
+	npMatching2FreeBinAttr(&attr->data, 0);
+	if (freeSelf == 1)
+		npMatching2Free(attr);
+}
+
+void npMatching2FreeLobbyBinAttrInternalList(SceNpMatching2LobbyBinAttrInternal *attr,
+	int attrNum)
+{
+	int i;
+
+	if (attr == NULL)
+		return;
+	for (i = 0; i < attrNum; i++)
+		npMatching2FreeLobbyBinAttrInternal(&attr[i], 0);
+	npMatching2Free(attr);
+}
+
+void npMatching2FreeLobbyDataExternal(SceNpMatching2LobbyDataExternal *lobby, int freeSelf)
+{
+	if (lobby == NULL)
+		return;
+	if (lobby->lobbySearchableIntAttrExternal != NULL)
+		npMatching2FreeIntAttrList(lobby->lobbySearchableIntAttrExternal,
+			lobby->lobbySearchableIntAttrExternalNum);
+	if (lobby->lobbySearchableBinAttrExternal != NULL)
+		npMatching2FreeBinAttrList(lobby->lobbySearchableBinAttrExternal,
+			lobby->lobbySearchableBinAttrExternalNum);
+	if (lobby->lobbyBinAttrExternal != NULL)
+		npMatching2FreeBinAttrList(lobby->lobbyBinAttrExternal, lobby->lobbyBinAttrExternalNum);
+	if (freeSelf == 1)
+		npMatching2Free(lobby);
+}
+
+/* the lobbies are one array, linked through next */
+void npMatching2FreeLobbyDataExternalList(SceNpMatching2LobbyDataExternal *lobby)
+{
+	SceNpMatching2LobbyDataExternal *node;
+	SceNpMatching2LobbyDataExternal *next;
+
+	if (lobby == NULL)
+		return;
+	node = lobby;
+	do {
+		next = node->next;
+		npMatching2FreeLobbyDataExternal(node, 0);
+		node = next;
+	} while (next != NULL);
+	npMatching2Free(lobby);
+}
+
+void npMatching2FreeLobbyMemberBinAttrInternal(SceNpMatching2LobbyMemberBinAttrInternal *attr,
+	int freeSelf)
+{
+	if (attr == NULL)
+		return;
+	npMatching2FreeBinAttr(&attr->data, 0);
+	if (freeSelf == 1)
+		npMatching2Free(attr);
+}
+
+void npMatching2FreeLobbyMemberBinAttrInternalList(
+	SceNpMatching2LobbyMemberBinAttrInternal *attr, int attrNum)
+{
+	int i;
+
+	if (attr == NULL)
+		return;
+	for (i = 0; i < attrNum; i++)
+		npMatching2FreeLobbyMemberBinAttrInternal(&attr[i], 0);
+	npMatching2Free(attr);
+}
+
+void npMatching2FreeLobbyDataInternal(SceNpMatching2LobbyDataInternal *lobby, int freeSelf)
+{
+	if (lobby == NULL)
+		return;
+	if (lobby->memberIdList.memberId != NULL)
+		npMatching2Free(lobby->memberIdList.memberId);
+	if (lobby->lobbyBinAttrInternal != NULL)
+		npMatching2FreeLobbyBinAttrInternalList(lobby->lobbyBinAttrInternal,
+			lobby->lobbyBinAttrInternalNum);
+	if (freeSelf == 1)
+		npMatching2Free(lobby);
+}
+
+/* Sony frees one member attribute whatever their number */
+void npMatching2FreeLobbyMemberDataInternal(SceNpMatching2LobbyMemberDataInternal *member,
+	int freeSelf)
+{
+	if (member == NULL)
+		return;
+	npMatching2FreeNpId(&member->npId, 0);
+	if (member->joinedSessionInfo != NULL)
+		npMatching2FreeJoinedSessionInfoList(member->joinedSessionInfo,
+			member->joinedSessionInfoNum);
+	if (member->lobbyMemberBinAttrInternal != NULL)
+		npMatching2FreeLobbyMemberBinAttrInternalList(member->lobbyMemberBinAttrInternal, 1);
+	if (freeSelf == 1)
+		npMatching2Free(member);
+}
+
+/* the group is the room's own unless freeGroup is 1; Sony frees one member attribute */
+void npMatching2FreeRoomMemberDataInternal(SceNpMatching2RoomMemberDataInternal *member,
+	int freeGroup, int freeSelf)
+{
+	if (member == NULL)
+		return;
+	npMatching2FreeNpId(&member->npId, 0);
+	if (member->roomGroup != NULL && freeGroup == 1)
+		npMatching2Free(member->roomGroup);
+	if (member->roomMemberBinAttrInternal != NULL)
+		npMatching2FreeRoomMemberBinAttrInternalList(member->roomMemberBinAttrInternal, 1);
+	if (freeSelf == 1)
+		npMatching2Free(member);
+}
+
+/* each member in a block of its own */
+void npMatching2FreeRoomMemberDataInternalList(SceNpMatching2RoomMemberDataInternal *member,
+	int freeGroup)
+{
+	SceNpMatching2RoomMemberDataInternal *next;
+
+	if (member == NULL)
+		return;
+	do {
+		next = member->next;
+		npMatching2FreeRoomMemberDataInternal(member, freeGroup, 1);
+		member = next;
+	} while (next != NULL);
+}
+
+void npMatching2FreeRoomDataInternal(SceNpMatching2RoomDataInternal *room, int freeSelf)
+{
+	if (room == NULL)
+		return;
+	if (room->memberList.members != NULL)
+		npMatching2FreeRoomMemberDataInternalList(room->memberList.members, 0);
+	if (room->roomGroup != NULL)
+		npMatching2FreeRoomGroupList(room->roomGroup, room->roomGroupNum);
+	if (room->roomBinAttrInternal != NULL)
+		npMatching2FreeRoomBinAttrInternalList(room->roomBinAttrInternal,
+			room->roomBinAttrInternalNum);
+	if (freeSelf == 1)
+		npMatching2Free(room);
+}
+
 void npMatching2FreeWorldInfoListResponse(SceNpMatching2GetWorldInfoListResponse *response,
 	int freeSelf)
 {
@@ -186,6 +512,58 @@ void npMatching2FreeWorldInfoListResponse(SceNpMatching2GetWorldInfoListResponse
 		return;
 	if (response->world != NULL)
 		npMatching2Free(response->world);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+void npMatching2FreeUserInfoListResponse(SceNpMatching2GetUserInfoListResponse *response,
+	int freeSelf)
+{
+	if (response == NULL)
+		return;
+	if (response->userInfo != NULL)
+		npMatching2FreeUserInfoList(response->userInfo);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+void npMatching2FreeSearchRoomResponse(SceNpMatching2SearchRoomResponse *response, int freeSelf)
+{
+	if (response == NULL)
+		return;
+	if (response->roomDataExternal != NULL)
+		npMatching2FreeRoomDataExternalList(response->roomDataExternal);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+void npMatching2FreeRoomDataInternalResponse(SceNpMatching2GetRoomDataInternalResponse *response,
+	int freeSelf)
+{
+	if (response == NULL)
+		return;
+	npMatching2FreeRoomDataInternal(response->roomDataInternal, 1);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+void npMatching2FreeRoomMemberDataInternalResponse(
+	SceNpMatching2GetRoomMemberDataInternalResponse *response, int freeGroup, int freeSelf)
+{
+	if (response == NULL)
+		return;
+	npMatching2FreeRoomMemberDataInternal(response->roomMemberDataInternal, freeGroup, 1);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+void npMatching2FreeRoomDataExternalListResponse(
+	SceNpMatching2GetRoomDataExternalListResponse *response, int freeSelf)
+{
+	if (response == NULL)
+		return;
+	if (response->roomDataExternal != NULL)
+		npMatching2FreeRoomDataExternalList(response->roomDataExternal);
 	if (freeSelf == 1)
 		npMatching2Free(response);
 }
@@ -200,6 +578,108 @@ void npMatching2FreeRoomMemberDataExternalListResponse(
 			response->roomMemberDataExternalNum);
 	if (freeSelf == 1)
 		npMatching2Free(response);
+}
+
+void npMatching2FreeLobbyInfoListResponse(SceNpMatching2GetLobbyInfoListResponse *response,
+	int freeSelf)
+{
+	if (response == NULL)
+		return;
+	if (response->lobbyDataExternal != NULL)
+		npMatching2FreeLobbyDataExternalList(response->lobbyDataExternal);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+/* only a multicast destination holds an array */
+void npMatching2FreeRoomMessageDestination(SceNpMatching2RoomMessageDestination *dst,
+	SceNpMatching2CastType castType, int freeSelf)
+{
+	if (dst == NULL)
+		return;
+	if (castType == SCE_NP_MATCHING2_CASTTYPE_MULTICAST &&
+	    dst->multicastTarget.memberId != NULL)
+		npMatching2Free((void *)dst->multicastTarget.memberId);
+	if (freeSelf == 1)
+		npMatching2Free(dst);
+}
+
+void npMatching2FreeLobbyMessageDestination(SceNpMatching2LobbyMessageDestination *dst,
+	SceNpMatching2CastType castType, int freeSelf)
+{
+	if (dst == NULL)
+		return;
+	if (castType == SCE_NP_MATCHING2_CASTTYPE_MULTICAST &&
+	    dst->multicastTarget.memberId != NULL)
+		npMatching2Free((void *)dst->multicastTarget.memberId);
+	if (freeSelf == 1)
+		npMatching2Free(dst);
+}
+
+/*
+ * A copy of src into dst, when dst is not NULL; the bytes it takes, its data padded to 4 bytes
+ * in *padding.
+ */
+int npMatching2CopyBinAttr(SceNpMatching2BinAttr *dst, const SceNpMatching2BinAttr *src,
+	SceSize *padding)
+{
+	SceSize size = 0;
+	SceSize pad = 0;
+
+	if (dst != NULL) {
+		dst->id = src->id;
+		dst->size = src->size;
+	}
+	if (src->ptr != NULL && src->size != 0) {
+		if (dst != NULL) {
+			void *data = npMatching2Malloc(src->size);
+
+			dst->ptr = data;
+			if (data == NULL)
+				return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+			sceClibMemset(data, 0, src->size);
+			sceClibMemcpy_safe((void *)dst->ptr, src->ptr, src->size);
+		}
+		size = src->size;
+		if (padding != NULL) {
+			if ((size & 3) != 0)
+				pad = 4 - (size & 3);
+			*padding += pad;
+		}
+	}
+	return size + sizeof(SceNpMatching2BinAttr);
+}
+
+int npMatching2CopyBinAttrList(SceNpMatching2BinAttr **dst, SceUInt32 *dstNum,
+	const SceNpMatching2BinAttr *src, int srcNum, SceSize *padding)
+{
+	SceNpMatching2BinAttr *attr = NULL;
+	int total = 0;
+	int ret;
+	int i;
+
+	if (src == NULL || srcNum == 0)
+		return SCE_NP_MATCHING2_ERROR_INVALID_ARGUMENT;
+	if (dst != NULL) {
+		attr = (SceNpMatching2BinAttr *)npMatching2Malloc(srcNum * sizeof(*attr));
+		if (attr == NULL)
+			return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+		sceClibMemset(attr, 0, srcNum * sizeof(*attr));
+	}
+	for (i = 0; i < srcNum; i++) {
+		ret = npMatching2CopyBinAttr(dst != NULL ? &attr[i] : NULL, &src[i], padding);
+		if (ret < 0) {
+			if (attr != NULL)
+				npMatching2FreeBinAttrList(attr, srcNum);
+			return ret;
+		}
+		total += ret;
+	}
+	if (dst != NULL)
+		*dst = attr;
+	if (dstNum != NULL)
+		*dstNum = srcNum;
+	return total;
 }
 
 KeepAliveHandler::KeepAliveHandler(AutoPtr<Message> &message, MessageContext *context)

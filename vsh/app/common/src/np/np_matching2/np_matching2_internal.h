@@ -1234,12 +1234,66 @@ int npMatching2MakeRoomMemberDataExternalList(const SceNpMatching2RoomMemberData
 	SceUShort16 memberNum, SceNpMatching2RoomMemberDataExternal **list);
 /* reply_handler.cpp: frees of the responses, each freeing the object itself when freeSelf is 1 (names ours) */
 void npMatching2FreeNpId(SceNpId *npId, int freeSelf);
+void npMatching2FreeIntAttr(SceNpMatching2IntAttr *attr);
+void npMatching2FreeIntAttrList(SceNpMatching2IntAttr *attr, int attrNum);
+void npMatching2FreeBinAttr(SceNpMatching2BinAttr *attr, int freeSelf);
+void npMatching2FreeBinAttrList(SceNpMatching2BinAttr *attr, int attrNum);
+void npMatching2FreeRoomBinAttrInternal(SceNpMatching2RoomBinAttrInternal *attr, int freeSelf);
+void npMatching2FreeRoomBinAttrInternalList(SceNpMatching2RoomBinAttrInternal *attr, int attrNum);
+void npMatching2FreeRoomMemberBinAttrInternal(SceNpMatching2RoomMemberBinAttrInternal *attr,
+	int freeSelf);
+void npMatching2FreeRoomMemberBinAttrInternalList(SceNpMatching2RoomMemberBinAttrInternal *attr,
+	int attrNum);
+void npMatching2FreeRoomGroup(SceNpMatching2RoomGroup *group);
+void npMatching2FreeRoomGroupList(SceNpMatching2RoomGroup *group, int groupNum);
+void npMatching2FreeJoinedSessionInfo(SceNpMatching2JoinedSessionInfo *info);
+void npMatching2FreeJoinedSessionInfoList(SceNpMatching2JoinedSessionInfo *info, int infoNum);
+void npMatching2FreeUserInfo(SceNpMatching2UserInfo *user, int freeSelf);
+void npMatching2FreeUserInfoList(SceNpMatching2UserInfo *user);
+void npMatching2FreeRoomDataExternal(SceNpMatching2RoomDataExternal *room, int freeSelf);
+void npMatching2FreeRoomDataExternalList(SceNpMatching2RoomDataExternal *room);
 void npMatching2FreeRoomMemberDataExternal(SceNpMatching2RoomMemberDataExternal *member,
 	int freeSelf);
 void npMatching2FreeRoomMemberDataExternalList(SceNpMatching2RoomMemberDataExternal *member,
 	int memberNum);
+void npMatching2FreeLobbyBinAttrInternal(SceNpMatching2LobbyBinAttrInternal *attr, int freeSelf);
+void npMatching2FreeLobbyBinAttrInternalList(SceNpMatching2LobbyBinAttrInternal *attr,
+	int attrNum);
+void npMatching2FreeLobbyDataExternal(SceNpMatching2LobbyDataExternal *lobby, int freeSelf);
+void npMatching2FreeLobbyDataExternalList(SceNpMatching2LobbyDataExternal *lobby);
+void npMatching2FreeLobbyMemberBinAttrInternal(SceNpMatching2LobbyMemberBinAttrInternal *attr,
+	int freeSelf);
+void npMatching2FreeLobbyMemberBinAttrInternalList(
+	SceNpMatching2LobbyMemberBinAttrInternal *attr, int attrNum);
+void npMatching2FreeLobbyDataInternal(SceNpMatching2LobbyDataInternal *lobby, int freeSelf);
+void npMatching2FreeLobbyMemberDataInternal(SceNpMatching2LobbyMemberDataInternal *member,
+	int freeSelf);
+void npMatching2FreeRoomMemberDataInternal(SceNpMatching2RoomMemberDataInternal *member,
+	int freeGroup, int freeSelf);
+void npMatching2FreeRoomMemberDataInternalList(SceNpMatching2RoomMemberDataInternal *member,
+	int freeGroup);
+void npMatching2FreeRoomDataInternal(SceNpMatching2RoomDataInternal *room, int freeSelf);
+void npMatching2FreeUserInfoListResponse(SceNpMatching2GetUserInfoListResponse *response,
+	int freeSelf);
+void npMatching2FreeSearchRoomResponse(SceNpMatching2SearchRoomResponse *response, int freeSelf);
+void npMatching2FreeRoomDataInternalResponse(SceNpMatching2GetRoomDataInternalResponse *response,
+	int freeSelf);
+void npMatching2FreeRoomMemberDataInternalResponse(
+	SceNpMatching2GetRoomMemberDataInternalResponse *response, int freeGroup, int freeSelf);
+void npMatching2FreeRoomDataExternalListResponse(
+	SceNpMatching2GetRoomDataExternalListResponse *response, int freeSelf);
 void npMatching2FreeRoomMemberDataExternalListResponse(
 	SceNpMatching2GetRoomMemberDataExternalListResponse *response, int freeSelf);
+void npMatching2FreeLobbyInfoListResponse(SceNpMatching2GetLobbyInfoListResponse *response,
+	int freeSelf);
+void npMatching2FreeRoomMessageDestination(SceNpMatching2RoomMessageDestination *dst,
+	SceNpMatching2CastType castType, int freeSelf);
+void npMatching2FreeLobbyMessageDestination(SceNpMatching2LobbyMessageDestination *dst,
+	SceNpMatching2CastType castType, int freeSelf);
+int npMatching2CopyBinAttr(SceNpMatching2BinAttr *dst, const SceNpMatching2BinAttr *src,
+	SceSize *padding);
+int npMatching2CopyBinAttrList(SceNpMatching2BinAttr **dst, SceUInt32 *dstNum,
+	const SceNpMatching2BinAttr *src, int srcNum, SceSize *padding);
 
 /* the members of a room that are not in it themselves can see */
 class GetRoomMemberDataExternalListHandler : public RequestHandler {
