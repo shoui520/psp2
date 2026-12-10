@@ -395,14 +395,14 @@ typedef struct VuMp4SampleEntry {
         } meta;
         struct {
             uint16_t data_ref_index;                                            /* +0x08 */
-            uint16_t field_0a;                                                  /* +0x0A */
+            uint16_t graphics_type;                                             /* +0x0A */
             uint16_t width;                                                     /* +0x0C */
             uint16_t height;                                                    /* +0x0E */
             uint32_t horiz_res;                                                 /* +0x10 */
             uint32_t vert_res;                                                  /* +0x14 */
-            uint16_t field_18;                                                  /* +0x18 */
-            uint16_t field_1a;                                                  /* +0x1A */
-            uint8_t  field_1c;                                                  /* +0x1C */
+            uint16_t frame_count;                                               /* +0x18 */
+            uint16_t depth;                                                     /* +0x1A */
+            uint8_t  flags;                                                     /* +0x1C */
             uint8_t  pad_1d[3];                                                 /* +0x1D */
             uint16_t *stp3;                                                     /* +0x20 */
         } grap;
@@ -993,14 +993,14 @@ typedef struct VuMp4AudioRaw {
 
 typedef struct VuMp4GrapRaw {
     uint16_t data_ref_index;                                                    /* +0x00 */
-    uint16_t field_02;                                                          /* +0x02 */
+    uint16_t graphics_type;                                                     /* +0x02 */
     uint16_t width;                                                             /* +0x04 */
     uint16_t height;                                                            /* +0x06 */
     uint32_t horiz_res;                                                         /* +0x08 */
     uint32_t vert_res;                                                          /* +0x0C */
-    uint16_t field_10;                                                          /* +0x10 */
-    uint16_t field_12;                                                          /* +0x12 */
-    uint8_t  field_14;                                                          /* +0x14 */
+    uint16_t frame_count;                                                       /* +0x10 */
+    uint16_t depth;                                                             /* +0x12 */
+    uint8_t  flags;                                                             /* +0x14 */
     uint8_t  pad_15[3];                                                         /* +0x15 */
     uint64_t child_offset;                                                      /* +0x18 */
     uint64_t child_size;                                                        /* +0x20 */
@@ -1090,11 +1090,9 @@ typedef struct VuMp4AvccRaw {
 } VuMp4AvccRaw; /* 0x2C */
 
 typedef struct VuMp4Stp3Raw {
-    uint8_t  field_00;                                                          /* +0x00 */
-    uint8_t  field_01;                                                          /* +0x01 */
-    uint16_t field_02;                                                          /* +0x02 */
-    uint16_t field_04;                                                          /* +0x04 */
-    uint16_t field_06;                                                          /* +0x06 */
+    uint8_t  version;                                                           /* +0x00 */
+    uint8_t  flags;                                                             /* +0x01 */
+    uint16_t value[3];                                                          /* +0x02 */
     uint64_t next_offset;                                                       /* +0x08 */
     uint64_t remaining_size;                                                    /* +0x10 */
 } VuMp4Stp3Raw; /* 0x18 */

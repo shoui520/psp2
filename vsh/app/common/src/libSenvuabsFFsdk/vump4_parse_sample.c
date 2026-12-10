@@ -302,10 +302,10 @@ int vump4_parse_sample_entry_children(VuMp4Context *ctx, const uint8_t *buf, uin
                     ret = VUMP4_ERR_NO_MEMORY;
                     goto fail;
                 }
-                cur_stp3[0] = (uint16_t)((uint16_t)sraw.field_00 | ((uint16_t)sraw.field_01 << 8));
-                cur_stp3[1] = sraw.field_02;
-                cur_stp3[2] = sraw.field_04;
-                cur_stp3[3] = sraw.field_06;
+                cur_stp3[0] = (uint16_t)((uint16_t)sraw.version | ((uint16_t)sraw.flags << 8));
+                cur_stp3[1] = sraw.value[0];
+                cur_stp3[2] = sraw.value[1];
+                cur_stp3[3] = sraw.value[2];
                 entry->u.grap.stp3 = cur_stp3;
                 cur_stp3 = NULL;
             }
@@ -504,14 +504,14 @@ int vump4_parse_stsd_entries_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t
             if (ret != VUMP4_OK)
                 goto fail;
             node->u.grap.data_ref_index = graw.data_ref_index;
-            node->u.grap.field_0a = graw.field_02;
+            node->u.grap.graphics_type = graw.graphics_type;
             node->u.grap.width = graw.width;
             node->u.grap.height = graw.height;
             node->u.grap.horiz_res = graw.horiz_res;
             node->u.grap.vert_res = graw.vert_res;
-            node->u.grap.field_18 = graw.field_10;
-            node->u.grap.field_1a = graw.field_12;
-            node->u.grap.field_1c = graw.field_14;
+            node->u.grap.frame_count = graw.frame_count;
+            node->u.grap.depth = graw.depth;
+            node->u.grap.flags = graw.flags;
             ret = vump4_parse_sample_entry_children(ctx, buf, graw.child_offset, graw.child_size,
                                                     FOURCC_GRAP, node, stsd_file_base);
             if (ret != VUMP4_OK)
@@ -688,14 +688,14 @@ int vump4_parse_grap_entry(VuMp4Context *ctx, const uint8_t *buf, uint64_t offse
     p = buf + (size_t)offset;
     vump4_memset(ctx, &tmp, 0, sizeof(tmp));
     tmp.data_ref_index = vump4_be16(p + 6);
-    tmp.field_02 = vump4_be16(p + 8);
+    tmp.graphics_type = vump4_be16(p + 8);
     tmp.width = vump4_be16(p + 12);
     tmp.height = vump4_be16(p + 14);
     tmp.horiz_res = vump4_be32(p + 16);
     tmp.vert_res = vump4_be32(p + 20);
-    tmp.field_10 = vump4_be16(p + 24);
-    tmp.field_12 = vump4_be16(p + 26);
-    tmp.field_14 = p[28];
+    tmp.frame_count = vump4_be16(p + 24);
+    tmp.depth = vump4_be16(p + 26);
+    tmp.flags = p[28];
     tmp.child_offset = offset + 32;
     tmp.child_size = size - 32;
     vump4_memcpy(ctx, out, sizeof(tmp), &tmp, sizeof(tmp));
@@ -1119,14 +1119,14 @@ int vump4_parse_3stp_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
     rem = (int32_t)(size - 1);
     vump4_memset(ctx, &tmp, 0, sizeof(tmp));
     mode = b0 >> 5;
-    tmp.field_00 = mode;
-    tmp.field_01 = b0 & 0x1F;
+    tmp.version = mode;
+    tmp.flags = b0 & 0x1F;
     if (mode == 1 || mode == 2) {
         if (rem < 6)
             return VUMP4_ERR_FORMAT;
-        tmp.field_02 = vump4_be16(p + 1);
-        tmp.field_04 = vump4_be16(p + 3);
-        tmp.field_06 = vump4_be16(p + 5);
+        tmp.value[0] = vump4_be16(p + 1);
+        tmp.value[1] = vump4_be16(p + 3);
+        tmp.value[2] = vump4_be16(p + 5);
         cur = p + 7;
         rem = (int32_t)(end - cur);
     }
