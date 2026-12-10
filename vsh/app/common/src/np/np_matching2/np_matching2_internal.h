@@ -1681,6 +1681,16 @@ union NpMatching2MessageUser {
 #define NP_MATCHING2_COMMAND_UPDATE_ROOM_SESSION	0x120B
 /* SearchRoom with SCE_NP_MATCHING2_SEARCH_ROOM_OPTION_RANDOM */
 #define NP_MATCHING2_COMMAND_SEARCH_ROOM_RANDOM	0x120C
+/* the hosts of a lobby or room connection, as named ids */
+#define NP_MATCHING2_COMMAND_GET_HOST_LIST	0x2001
+/* on the lobby's own connection: entering it as the user, or with the session's notify type */
+#define NP_MATCHING2_COMMAND_ENTER_LOBBY	0x3100
+#define NP_MATCHING2_COMMAND_REENTER_LOBBY	0x3101
+#define NP_MATCHING2_COMMAND_LEAVE_LOBBY	0x3102
+#define NP_MATCHING2_COMMAND_SEND_LOBBY_CHAT_MESSAGE	0x3108
+
+/* the flag of a request that opens a session on a lobby or room's own connection */
+#define NP_MATCHING2_MESSAGE_FLAG_SESSION	2
 
 /* what an encoded request starts with: the packet header, then the message header */
 #define NP_MATCHING2_REQUEST_HEADER_SIZE	32
@@ -1731,19 +1741,31 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_USER_ID		20
 #define NP_MATCHING2_ELEMENT_PASSPHRASE		21
 #define NP_MATCHING2_ELEMENT_MEMBER_ID		22
+/* the kind of the servers a host list is asked for */
+#define NP_MATCHING2_ELEMENT_HOST_KIND		25
+#define NP_MATCHING2_ELEMENT_MESSAGE		26
 #define NP_MATCHING2_ELEMENT_CONNECT_RESULT	29
 #define NP_MATCHING2_ELEMENT_SESSION		30
 #define NP_MATCHING2_ELEMENT_ADDRESS		31
 /* the key of the lobby or room joined */
 #define NP_MATCHING2_ELEMENT_TARGET_KEY		32
+/* what the lobby server hands back with the key; the library keeps none of it */
+#define NP_MATCHING2_ELEMENT_TARGET_DATA	33
 #define NP_MATCHING2_ELEMENT_SESSION_KEY	34
 #define NP_MATCHING2_ELEMENT_SESSION_DATA	35
+/* the key of the session on the lobby or room's own connection */
+#define NP_MATCHING2_ELEMENT_TARGET_SESSION_KEY	36
+#define NP_MATCHING2_ELEMENT_PRESENCE_OPT_DATA	40
 #define NP_MATCHING2_ELEMENT_WORLD_NUMBER	41
 #define NP_MATCHING2_ELEMENT_WORLD_INFO		42
 #define NP_MATCHING2_ELEMENT_LOBBY_SESSION_TICKET	43
 #define NP_MATCHING2_ELEMENT_LOBBY_NUMBER	46
+#define NP_MATCHING2_ELEMENT_NOTIFY_TYPE	47
+#define NP_MATCHING2_ELEMENT_LOBBY_MEMBER_ID	48
+#define NP_MATCHING2_ELEMENT_LOBBY_MEMBER_FLAG_ATTR	49
 #define NP_MATCHING2_ELEMENT_LOBBY_DATA		50
 #define NP_MATCHING2_ELEMENT_LOBBY_INFO		51
+#define NP_MATCHING2_ELEMENT_LOBBY_MEMBER_DATA_INTERNAL	54
 #define NP_MATCHING2_ELEMENT_ROOM_SESSION_TICKET	58
 #define NP_MATCHING2_ELEMENT_ROOM_NUMBER	61
 #define NP_MATCHING2_ELEMENT_ROOM_FLAG_ATTR	64
@@ -1755,11 +1777,15 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_KEEP_ALIVE_DATA	93
 #define NP_MATCHING2_ELEMENT_USER_INFO		94
 #define NP_MATCHING2_ELEMENT_USER_BIN_ATTR	95
+#define NP_MATCHING2_ELEMENT_MESSAGE_DESTINATION	96
+#define NP_MATCHING2_ELEMENT_EVENT_CAUSE	98
 #define NP_MATCHING2_ELEMENT_OPTION		100
 #define NP_MATCHING2_ELEMENT_ROOM_OPT_DATA	108
 #define NP_MATCHING2_ELEMENT_SIGNATURE		111
+#define NP_MATCHING2_ELEMENT_LOBBY_DATA_INTERNAL	114
 #define NP_MATCHING2_ELEMENT_SERVER_ID		115
 #define NP_MATCHING2_ELEMENT_KEEP_ALIVE_INTERVAL	116
+#define NP_MATCHING2_ELEMENT_MESSAGE_FILTERED	117
 #define NP_MATCHING2_ELEMENT_JOINED_SESSION	118
 
 /* an element a decoder takes: its type, and whether a message without it is bad */
@@ -2067,6 +2093,95 @@ int npMatching2EncodeUpdateRoomSessionRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber);
 int npMatching2DecodeUpdateRoomSessionReply(void);
+
+/* codec_lobby_session.cpp */
+/* a lobby as its own connection reports it */
+struct NpMatching2LobbyDataInternalElement {
+	SceUShort16 notifyType;		/* as the server sent it */
+	SceNpMatching2FlagAttr flagAttr;
+	SceUShort16 maxSlot;
+	SceUChar8 memberSlot[64];
+	SceNpMatching2LobbyBinAttrInternal binAttr[SCE_NP_MATCHING2_LOBBY_BIN_ATTR_INTERNAL_NUM];
+};
+/* a member of a lobby as its own connection reports it */
+struct NpMatching2LobbyMemberDataInternalElement {
+	SceNpMatching2LobbyMemberId memberId;
+	SceRtcTick joinDate;
+	SceNpMatching2FlagAttr flagAttr;
+	SceNpId npId;
+	SceNpMatching2LobbyMemberBinAttrInternal binAttr;
+	struct NpMatching2JoinedSessionElement *joinedSession;
+};
+/* the members a lobby chat message is for */
+#define NP_MATCHING2_MESSAGE_DESTINATION_SIZE	64
+int npMatching2EncodeEnterLobbyRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *sessionData, const NpMatching2ServerData *keepAliveData,
+	const NpMatching2ServerData *targetKey, SceNpMatching2FlagAttr flagAttr, int withFlagAttr,
+	SceNpMatching2LobbyMemberId memberId, const SceNpMatching2BinAttr *memberBinAttr,
+	SceUInt32 memberBinAttrNum, const SceNpMatching2BinAttr *binAttr,
+	const struct NpMatching2JoinedSessionElement *joinedSession);
+/* on failure the lobby and the member are freed */
+int npMatching2DecodeEnterLobbyReply(const void *data, SceSize size,
+	SceNpMatching2LobbyMemberId memberId, NpMatching2ServerData *targetSessionKey,
+	NpMatching2ServerData *ticket, NpMatching2ServerData *targetData,
+	struct NpMatching2LobbyDataInternalElement *lobby,
+	struct NpMatching2LobbyMemberDataInternalElement *member);
+void npMatching2FreeLobbyBinAttrInternalArray(SceNpMatching2LobbyBinAttrInternal *attr,
+	SceUShort16 attrNum);
+void npMatching2FreeLobbyDataInternal(struct NpMatching2LobbyDataInternalElement *lobby);
+int npMatching2EncodeReenterLobbyRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType,
+	const NpMatching2ServerData *sessionKey, const NpMatching2ServerData *sessionData,
+	const NpMatching2ServerData *keepAliveData, const NpMatching2ServerData *targetData,
+	const SceNpMatching2BinAttr *binAttr, const struct NpMatching2JoinedSessionElement *joinedSession,
+	const NpMatching2ServerData *targetKey, const SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeReenterLobbyReply(const void *data, SceSize size,
+	SceNpMatching2LobbyMemberId *memberId, NpMatching2ServerData *targetSessionKey,
+	NpMatching2ServerData *ticket, NpMatching2ServerData *targetData,
+	struct NpMatching2LobbyDataInternalElement *lobby,
+	struct NpMatching2LobbyMemberDataInternalElement *member);
+int npMatching2EncodeLeaveLobbyRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUShort16 notifyType, SceUShort16 requestType, const NpMatching2ServerData *sessionKey,
+	const SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeLeaveLobbyReply(const void *data, SceSize size,
+	NpMatching2ServerData *ticket);
+void npMatching2FreeLobbyMemberDataInternal(struct NpMatching2LobbyMemberDataInternalElement *member);
+int npMatching2EncodeSendLobbyChatMessageRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
+	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
+int npMatching2DecodeSendLobbyChatMessageReply(const void *data, SceSize size, void *destination,
+	bool *filtered);
+/* the message in a block of its own, *msg, to be freed with npMatching2Free */
+int npMatching2DecodeLobbyChatMessageNotify(const void *data, SceSize size, SceNpId *npId,
+	SceNpMatching2LobbyMemberId *memberId, void *destination, int *withDestination, void **msg,
+	SceSize *msgLen, struct NpMatching2OptionElement *option, bool *filtered);
+int npMatching2DecodeLobbyMemberJoinedNotify(const void *data, SceSize size,
+	SceNpMatching2LobbyMemberId memberId, struct NpMatching2LobbyMemberDataInternalElement *member,
+	NpMatching2ServerData *ticket, SceNpMatching2PresenceOptionData *optData);
+void npMatching2FreeLobbyMemberBinAttrInternalArray(SceNpMatching2LobbyMemberBinAttrInternal *attr,
+	SceUInt32 attrNum);
+int npMatching2DecodeLobbyMemberLeftNotify(const void *data, SceSize size,
+	SceNpMatching2LobbyMemberId memberId, struct NpMatching2LobbyMemberDataInternalElement *member,
+	SceNpMatching2EventCause *cause, NpMatching2ServerData *ticket,
+	SceNpMatching2PresenceOptionData *optData);
+/* the console itself out of the lobby */
+int npMatching2DecodeLobbyLeftNotify(const void *data, SceSize size,
+	SceNpMatching2LobbyMemberId *memberId, SceNpId *npId, SceNpMatching2EventCause *cause,
+	NpMatching2ServerData *ticket, SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeLobbyDestroyedNotify(const void *data, SceSize size,
+	SceNpMatching2EventCause *cause, NpMatching2ServerData *ticket,
+	SceNpMatching2PresenceOptionData *optData);
+
+/* codec_host_list.cpp */
+int npMatching2EncodeGetHostListRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *sessionData, const NpMatching2ServerData *keepAliveData,
+	SceUChar8 kind);
+/* the hosts in one block, host->array, to be freed with npMatching2Free */
+int npMatching2DecodeGetHostListReply(const void *data, SceSize size,
+	struct NpMatching2NamedIdList *host);
 
 /* transaction.cpp: the same, and the size of the body after the header in *bodySize */
 int npMatching2ReadPacketHeader(const void *data, SceSize size,
