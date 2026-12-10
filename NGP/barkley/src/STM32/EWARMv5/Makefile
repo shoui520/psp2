@@ -44,8 +44,8 @@ INCLUDES := -I$(MOTION)/include -I$(MOTION) -I$(LIB)/inc -Iruntime/include
 # IAR's enums take the smallest type that holds them (-fshort-enums)
 TARGET := -mcpu=cortex-m3 -mthumb -fshort-enums -fno-section-anchors -MMD -MP
 # IAR's C keeps statement order: a field of a structure read after a register written
-# before it (no instruction scheduling)
-CFLAGS := $(TARGET) -O2 -ffreestanding -fno-common -std=gnu99 -fno-schedule-insns -fno-schedule-insns2 $(DEFINES) $(INCLUDES)
+# before it (no instruction scheduling), and a loop's test at its top (no copied loop header)
+CFLAGS := $(TARGET) -O2 -ffreestanding -fno-common -std=gnu99 -fno-schedule-insns -fno-schedule-insns2 -fno-tree-ch $(DEFINES) $(INCLUDES)
 # IAR kept the library's static helpers (FLASH's delay) as functions
 LIBCFLAGS := $(CFLAGS) -fno-inline
 # IAR called the small member functions (no inlining), did not turn calls into jumps, and
