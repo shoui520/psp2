@@ -565,7 +565,7 @@ int sceNpMatching2SendRoomChatMessage(SceNpMatching2ContextId ctxId,
 int npMatching2SendRoomMessage(SceNpMatching2ContextId ctxId,
 	const SceNpMatching2SendRoomMessageRequest *reqParam,
 	const SceNpMatching2RequestOptParam *optParam, SceNpMatching2RequestId *assignedReqId,
-	bool internal)
+	SceUInt8 internal)
 {
 	int ret;
 
@@ -599,7 +599,8 @@ int sceNpMatching2SendRoomMessage(SceNpMatching2ContextId ctxId,
 	const SceNpMatching2SendRoomMessageRequest *reqParam,
 	const SceNpMatching2RequestOptParam *optParam, SceNpMatching2RequestId *assignedReqId)
 {
-	return npMatching2SendRoomMessage(ctxId, reqParam, optParam, assignedReqId, false);
+	return npMatching2SendRoomMessage(ctxId, reqParam, optParam, assignedReqId,
+		NP_MATCHING2_REQUEST_SOURCE_TITLE);
 }
 
 int sceNpMatching2SetSignalingOptParam(SceNpMatching2ContextId ctxId,

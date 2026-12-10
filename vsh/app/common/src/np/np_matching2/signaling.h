@@ -21,6 +21,93 @@
 #define NP_MATCHING2_SIG_STUN_POOL_SIZE		0x4000
 #define NP_MATCHING2_SIG_POLL_INTERVAL		200000
 
+/* the error SceNpMatching2's copy returns when a connection has no reference for the context */
+#define NP_MATCHING2_SIG_ERROR_CTX_REF_NOT_FOUND	(-2141873919)	/* 0x80559901 */
+
+/* the signaling event the core sends a context that did not activate the connection itself */
+#define NP_MATCHING2_SIG_EVENT_PEER_ACTIVATED	0x5104
+
+/* the SDK from which the signaling flag of a room is honoured */
+#define NP_MATCHING2_SIG_SDK_MANUAL_MODE	0x03500000u
+
+/*
+ * what SceNetCtl_F30365D6 fills (0x28 bytes): SceNetCtlNatInfo's words and more; signaling reads
+ * the STUN status and the address the NAT maps us to (word indexes ours)
+ */
+#define NP_MATCHING2_SIG_NAT_INFO_WORDS		10
+#define NP_MATCHING2_SIG_NAT_INFO_STUN_STATUS	1
+#define NP_MATCHING2_SIG_NAT_INFO_GLOBAL_ADDR	5
+extern "C" int SceNetCtl_F30365D6(SceSize *info);
+
+/*
+ * a signaling context (0x44 bytes): SceNpSignaling's NpSigCtx, with the SceNpMatching2 context
+ * it belongs to and the rooms that context is in
+ */
+struct NpMatching2SigCtx {
+	struct NpMatching2SigCtx *next;
+	SceUInt32 ctxId;
+	SceNpId npId;
+	SceNpSignalingHandler handler;
+	void *arg;
+	SceInt32 refCount;
+	SceUInt32 flags;
+	SceNpMatching2ContextId contextId;
+	struct NpMatching2SigRoom *roomList;
+};
+
+/* a room member's slot (0x38 bytes): its connection, and its id after it left */
+struct NpMatching2SigRoomMember {
+	SceNpMatching2RoomMemberId memberId;
+	SceNpId npId;
+	SceUInt32 connId;
+	SceInt32 connState;
+	int errorCode;
+	SceNpMatching2RoomMemberId leftMemberId;
+};
+
+/* the states of a member's connection */
+#define NP_MATCHING2_SIG_MEMBER_CONN_NONE	0
+#define NP_MATCHING2_SIG_MEMBER_CONN_PENDING	1
+#define NP_MATCHING2_SIG_MEMBER_CONN_ACTIVE	2
+
+/* a room the context is in (0x28 bytes): a slot for every other member */
+struct NpMatching2SigRoom {
+	struct NpMatching2SigRoom *next;
+	SceNpMatching2RoomId roomId;
+	SceNpMatching2RoomMemberId myMemberId;
+	SceNpMatching2RoomMemberId ownerMemberId;
+	SceInt32 memberSlotNum;
+	SceNpMatching2SignalingOptParam optParam;
+	struct NpMatching2SigRoomMember *members;
+};
+
+/*
+ * what the peer key ioctls of SceNetInternal_333F9CB3 take (0x24 bytes, names ours): the peer's
+ * address, its key and what to do with it; signaling leaves the option bytes zero
+ */
+struct NpMatching2SigKeyIoctlArg {
+	SceNetSockaddrIn peer;
+	SceUInt8 key[16];
+	SceUInt8 options[3];
+	SceUInt8 command;
+};
+#define NP_MATCHING2_SIG_KEY_CMD_DELETE		1
+
+/* a ping on its way (0x40 bytes): its id, the peer, the round trip and the retry callout */
+struct NpMatching2SigPing {
+	struct NpMatching2SigPing *next;
+	SceUInt32 ctxId;
+	SceUInt32 pingId;
+	void *arg;
+	SceNetInAddr addr;
+	SceNetInPort_t port;
+	SceUInt8 sentCount;
+	SceUInt8 refCount;
+	SceUInt32 rtt;
+	NpSigCallout callout;
+	SceUInt32 flags;
+};
+
 /*
  * signaling's state (0x81038870): SceNpSignaling's NpSigGlobal with an ICMP socket after the
  * echo sockets and a list of ping requests after the echo connections
@@ -53,7 +140,7 @@ struct NpMatching2SigGlobal {
 	int icmpSock;
 	SceUInt32 connCount;
 	NpSigCallout pollCallout;
-	NpSigCtx *ctxList;
+	struct NpMatching2SigCtx *ctxList;
 	NpSigReq *reqList;
 	NpSigConn *connList;
 	NpSigNetInfoResult *resultList;
@@ -81,6 +168,7 @@ struct NpMatching2SigMsg {
 };
 
 /* the message an ICMP echo reply posts: the ping's id with this flag, then the round trip */
+#define NP_MATCHING2_SIG_MSG_PING		28u
 #define NP_MATCHING2_SIG_MSG_PING_REPLY		29u
 #define NP_MATCHING2_SIG_PING_ID_FLAG		0x60000000u
 
@@ -103,6 +191,16 @@ struct NpMatching2SignalingHandlers {
 /* signaling_handler.cpp (file name ours): sets and clears the callbacks */
 int npMatching2SetSignalingHandlers(const struct NpMatching2SignalingHandlers *handlers);
 int npMatching2ClearSignalingHandlers(void);
+/* signaling's room messages, sent as its own requests with its request callback by default */
+int npMatching2SignalingSendRoomMessage(SceNpMatching2ContextId ctxId,
+	const SceNpMatching2SendRoomMessageRequest *reqParam,
+	const SceNpMatching2RequestOptParam *optParam, SceNpMatching2RequestId *assignedReqId);
+/* pass the room events and messages the library sees to signaling */
+void npMatching2SignalingNotifyRoomEvent(SceNpMatching2ContextId ctxId,
+	SceNpMatching2RoomId roomId, SceNpMatching2Event event, const void *data);
+void npMatching2SignalingNotifyRoomMessage(SceUInt32 source, SceNpMatching2ContextId ctxId,
+	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId srcMemberId,
+	SceNpMatching2Event event, const void *data);
 
 /* the core's pipe message handlers and signaling's callbacks */
 void npMatching2SigHandleCoreMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg);
@@ -117,6 +215,9 @@ void npMatching2SigRoomEventCallback(SceNpMatching2ContextId ctxId, SceNpMatchin
 void npMatching2SigRoomMessageCallback(SceNpMatching2ContextId ctxId,
 	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId srcMemberId,
 	SceNpMatching2Event event, const void *data, void *arg);
+/* the handler every signaling context of the library gets: tracks its room members' connections */
+void npMatching2SigCtxHandler(SceUInt32 ctxId, SceUInt32 connId, int event, int errorCode,
+	void *arg);
 
 /* the library's signaling state block */
 struct NpMatching2SigGlobal *npMatching2SigGetGlobal(void);
@@ -132,16 +233,131 @@ int npMatching2SigGetNatPort(SceUShort16 *port);
 /* the core: thread, event queue, callouts and the STUN client */
 int npMatching2SigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize);
 int npMatching2SigCoreTerm(void);
+int npMatching2SigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
+	SceUInt32 *ctxIdOut);
+int npMatching2SigCoreDestroyCtx(SceUInt32 ctxId);
+int npMatching2SigCoreActivateConnection(SceUInt32 ctxId, const SceNpId *npId,
+	SceUInt32 *connIdOut);
+int npMatching2SigCoreGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *statusOut,
+	SceNetInAddr *addrOut, SceNetInPort_t *portOut);
+int npMatching2SigCoreGetConnectionInfo(SceUInt32 ctxId, SceUInt32 connId, int code,
+	SceNpMatching2SignalingConnectionInfo *info);
+int npMatching2SigCoreTerminateConnection(SceUInt32 ctxId, SceUInt32 connId);
+void npMatching2SigNotifyPing(int result, const SceUInt32 *rtt, void *arg);
+int npMatching2SigCorePing(SceUInt32 ctxId, SceNetInAddr addr, SceNetInPort_t port,
+	SceUInt32 *pingIdOut, void *arg);
+void npMatching2SigCalloutConnTimeout(void *arg);
+void npMatching2SigCalloutRetryHandshake(void *arg);
+void npMatching2SigCalloutPoll(void *arg);
+void npMatching2SigCalloutEchoTimer(void *arg);
+void npMatching2SigCalloutBwProbe(void *arg);
+void npMatching2SigCalloutPing(void *arg);
+void npMatching2SigNotifyCtx(struct NpMatching2SigCtx *ctx, SceUInt32 subjectId, SceUInt16 event,
+	int errorCode);
+void npMatching2SigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode);
+int npMatching2SigSendPipeMsg(struct NpMatching2SigMsg msg);
 int npMatching2SigMainThread(SceSize args, void *argp);
 int npMatching2SigEchoThread(SceSize args, void *argp);
-void npMatching2SigCalloutPoll(void *arg);
-SceUInt32 npMatching2SigRandU32(void);
-void npMatching2SigFreeCtxRefList(NpSigCtxRef *head);
-void npMatching2SigFreeCandidateList(NpSigCandidate *head);
 /* hooks signaling into the context manager, and unhooks it */
 int npMatching2SigAttach(void);
 int npMatching2SigDetach(void);
 int npMatching2SigStartEchoThread(void);
+
+/* the rooms the contexts are in, and the connections to their members */
+int npMatching2SigFindRoomMember(struct NpMatching2SigGlobal *g, const SceNpId *localNpId,
+	const SceNpId *peerNpId, SceNpMatching2ContextId *ctxIdOut,
+	SceNpMatching2RoomId *roomIdOut, SceNpMatching2RoomMemberId *memberIdOut,
+	SceUInt32 connId);
+void npMatching2SigUpdateRoomConnections(struct NpMatching2SigGlobal *g,
+	struct NpMatching2SigCtx *ctx, struct NpMatching2SigRoom *room);
+void npMatching2SigAddRoom(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+	const SceNpMatching2RoomDataInternal *roomData);
+void npMatching2SigRemoveRoom(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+	SceNpMatching2RoomId roomId);
+/* the signaling context of a SceNpMatching2 context, referenced */
+int npMatching2SigLookupContext(struct NpMatching2SigGlobal *g, SceNpMatching2ContextId ctxId,
+	struct NpMatching2SigCtx **ctxOut);
+
+/* the context, request, connection, result and ping lists */
+int npMatching2SigCtxRefLocked(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
+	struct NpMatching2SigCtx **ctxOut);
+int npMatching2SigCtxLookup(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
+	struct NpMatching2SigCtx **ctxOut);
+void npMatching2SigCtxRelease(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx);
+int npMatching2SigCtxAdd(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+	SceUInt32 *ctxIdOut);
+void npMatching2SigCtxRemove(struct NpMatching2SigGlobal *g, SceUInt32 ctxId);
+int npMatching2SigReqLookupById(struct NpMatching2SigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut);
+void npMatching2SigReqRelease(struct NpMatching2SigGlobal *g, NpSigReq *req);
+int npMatching2SigReqAdd(struct NpMatching2SigGlobal *g, NpSigReq *req, SceUInt32 prefix,
+	SceUInt32 *reqIdOut);
+void npMatching2SigReqRemoveById(struct NpMatching2SigGlobal *g, SceUInt32 reqId);
+int npMatching2SigConnLookupById(struct NpMatching2SigGlobal *g, SceUInt32 connId,
+	NpSigConn **connOut);
+int npMatching2SigConnLookupByIdAny(struct NpMatching2SigGlobal *g, SceUInt32 connId,
+	NpSigConn **connOut);
+int npMatching2SigConnLookupBySeq(struct NpMatching2SigGlobal *g, SceInt32 seqId,
+	NpSigConn **connOut);
+int npMatching2SigConnLookupByNpId(struct NpMatching2SigGlobal *g, const SceNpId *localId,
+	const SceNpId *peerId, NpSigConn **connOut);
+void npMatching2SigConnSetState(NpSigConn *conn, SceInt32 state);
+SceUInt32 npMatching2SigRandU32(void);
+int npMatching2SigConnFindOrCreate(struct NpMatching2SigGlobal *g, const SceNpId *localId,
+	const SceNpId *peerId, NpSigConn **connOut);
+void npMatching2SigFreeCtxRefList(NpSigCtxRef *head);
+void npMatching2SigFreeCandidateList(NpSigCandidate *head);
+void npMatching2SigConnRelease(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+NpSigCandidate *npMatching2SigFindCandidate(NpSigCandidate *head, SceNetInAddr addr,
+	SceNetInPort_t port);
+void npMatching2SigConnCloseSockets(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+/* the reason is for the debug log only (values ours: what each caller ends the connection for) */
+#define NP_MATCHING2_SIG_TERM_REASON_CTX_DESTROYED	1
+void npMatching2SigConnTerminate(struct NpMatching2SigGlobal *g, NpSigConn *conn, int errorCode,
+	int reason);
+NpSigCtxRef *npMatching2SigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId);
+int npMatching2SigConnAddCtxRef(struct NpMatching2SigGlobal *g, NpSigConn *conn, SceUInt32 ctxId);
+int npMatching2SigConnRemoveCtxRef(struct NpMatching2SigGlobal *g, NpSigConn *conn,
+	SceUInt32 ctxId);
+void npMatching2SigResultAdd(struct NpMatching2SigGlobal *g, NpSigNetInfoResult *res);
+int npMatching2SigResultPop(struct NpMatching2SigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId,
+	NpSigNetInfoResult **resOut);
+void npMatching2SigResultPurgeCtx(struct NpMatching2SigGlobal *g, SceUInt32 ctxId);
+int npMatching2SigGetLocalIpAddr(SceNetInAddr *addrOut);
+int npMatching2SigConnOpenSockets(struct NpMatching2SigGlobal *g, NpSigConn *conn);
+void npMatching2SigPingRelease(struct NpMatching2SigGlobal *g, struct NpMatching2SigPing *ping);
+void npMatching2SigPingRemove(struct NpMatching2SigGlobal *g, SceUInt32 pingId);
+int npMatching2SigPingAdd(struct NpMatching2SigGlobal *g, struct NpMatching2SigPing *ping,
+	SceUInt32 *pingIdOut);
+int npMatching2SigPingLookup(struct NpMatching2SigGlobal *g, SceUInt32 pingId,
+	struct NpMatching2SigPing **pingOut);
+
+/*
+ * the peer protocol: signaling's messages to a peer travel as room messages, a list of
+ * big-endian attributes (16-bit id, 16-bit length, value); ids and message types ours
+ */
+#define NP_MATCHING2_SIG_PEER_MSG_OFFER		1u
+#define NP_MATCHING2_SIG_PEER_MSG_SELECT	2u
+#define NP_MATCHING2_SIG_PEER_MSG_TERMINATE	3u
+#define NP_MATCHING2_SIG_ATTR_MSG_TYPE		1
+#define NP_MATCHING2_SIG_ATTR_SESSION_ID1	2
+#define NP_MATCHING2_SIG_ATTR_SESSION_ID2	3
+#define NP_MATCHING2_SIG_ATTR_KEY		4
+#define NP_MATCHING2_SIG_ATTR_CANDIDATE		5
+#define NP_MATCHING2_SIG_ATTR_CAND_TYPE		6
+#define NP_MATCHING2_SIG_ATTR_CAND_ADDR		7
+#define NP_MATCHING2_SIG_ATTR_CAND_PORT		8
+#define NP_MATCHING2_SIG_ATTR_CAND_MAPPED_ADDR	9
+#define NP_MATCHING2_SIG_ATTR_CAND_MAPPED_PORT	10
+#define NP_MATCHING2_SIG_ATTR_SEQ_ID		0x11
+#define NP_MATCHING2_SIG_ATTR_NAT_STATUS	0x14
+#define NP_MATCHING2_SIG_ATTR_HEADER_SIZE	4
+/* a peer message's sequence id: a 16-bit counter from 1 under this source code */
+#define NP_MATCHING2_SIG_SEQ_ID_FLAG		0x42000000u
+#define NP_MATCHING2_SIG_SEQ_ID_MAX		0xFFFFu
+int npMatching2SigSendPeerEmptyMsg(NpSigConn *conn, int msgType);
+int npMatching2SigEncodePeerMsg(SceUInt8 *buf, SceSize size, SceUInt32 msgType,
+	const NpSigPeerPayload *payload, SceInt32 *seqIdOut, SceSize *sizeOut);
+int npMatching2SigSendPeerMsg(NpSigConn *conn, SceUInt32 msgType, const NpSigPeerPayload *payload);
 
 /* the export bodies */
 int npMatching2SigCreateContext(const SceNpId *npId, SceNpMatching2ContextId ctxId);
@@ -159,6 +375,10 @@ int npMatching2SigCancelPeerNetInfo(SceNpMatching2ContextId ctxId,
 int npMatching2SigGetPeerNetInfoResult(SceNpMatching2ContextId ctxId,
 	SceNpMatching2SignalingRequestId reqId, SceNpMatching2SignalingNetInfo *netinfo);
 int npMatching2SigPing(SceNpMatching2ContextId ctxId, SceNetInAddr addr, SceNetInPort_t port,
-	SceNetInAddr mappedAddr, SceNetInPort_t mappedPort, void *arg, SceUInt32 *rtt);
+	SceNetInAddr localAddr, SceNetInPort_t localPort, void *arg, SceUInt32 *pingIdOut);
+
+/* signaling_handler.cpp: queues a signaling event on the context for its signaling callback */
+void npMatching2PostSignalingEvent(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2RoomMemberId memberId, SceNpMatching2Event event, int errorCode);
 
 #endif /* NP_MATCHING2_SIGNALING_H */

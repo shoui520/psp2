@@ -12,8 +12,14 @@ static SceInt32 s_initialized = 0;
 static int s_option = 0;
 static SceUShort16 s_port = NP_MATCHING2_SIG_DEFAULT_PORT;
 static NpMatching2PingCallback s_pingCallback = NULL;
+static SceUInt32 s_lastCtxId = SCE_NP_SIGNALING_CTX_MAX;
+static SceUInt32 s_lastReqId = 0;
+static SceUInt32 s_lastPingId = 0;
+static SceUInt32 s_lastConnId = 0;
+static SceUInt32 s_lastSeqId = 0;
 
 static struct NpMatching2SigGlobal s_global;
+
 
 int SceNpMatching2_B096B7A9(SceUShort16 port)
 {
@@ -221,8 +227,181 @@ int npMatching2SigGetNatPort(SceUShort16 *port)
 	return 0;
 }
 
-STUB_FUNC(void, npMatching2SigHandleCoreMsg, (struct NpMatching2SigGlobal *g,
-	struct NpMatching2SigMsg msg))
+static void npMatching2SigHandleNatInfoMsg(struct NpMatching2SigGlobal *g,
+	struct NpMatching2SigMsg msg)
+{
+	switch (msg.type) {
+	case NP_SIG_MSG_NAT_INFO_OK: {
+		SceNetInAddr localIp;
+		g->stunState = NP_SIG_STUN_NAT_DONE;
+		g->natMappingType = (SceInt32)((msg.subject >> 24) & 0xFFu);
+		g->natPortPreserve = (SceInt32)((msg.subject >> 16) & 0xFFu);
+		g->natPortDelta = (SceInt32)((msg.subject >> 8) & 0xFFu);
+		g->upnpFlags = msg.subject & 0xFFu;
+		g->upnpExtAddr.s_addr = msg.data[1];
+		g->natMappedAddr.s_addr = msg.data[0];
+		sceClibMemset(&localIp, 0, sizeof(localIp));
+		npMatching2SigGetLocalIpAddr(&localIp);
+		if (localIp.s_addr == g->natMappedAddr.s_addr) {
+			g->natStatus = SCE_NP_SIGNALING_NETINFO_NAT_STATUS_TYPE1;
+		} else if (((g->upnpFlags & 2u) != 0 &&
+			    g->upnpExtAddr.s_addr == g->natMappedAddr.s_addr) ||
+			   g->natMappingType == 0) {
+			g->natStatus = SCE_NP_SIGNALING_NETINFO_NAT_STATUS_TYPE2;
+		} else {
+			g->natStatus = SCE_NP_SIGNALING_NETINFO_NAT_STATUS_TYPE3;
+		}
+		break;
+	}
+	case NP_SIG_MSG_NAT_INFO_ERR: {
+		int netState = -1;
+		SceNetCtl_E8E8DF18(&netState);
+		if (netState != -1 && netState != 4) {
+			g->echoRestartFlag = 1;
+		} else if (msg.data[0] != 4u) {
+			if ((g->stunFlags & 1u) != 0)
+				g->stunState = NP_SIG_STUN_FAILED;
+			else
+				g->stunFlags |= 2u;
+		}
+		break;
+	}
+	}
+}
+
+void npMatching2SigHandleCoreMsg(struct NpMatching2SigGlobal *g, struct NpMatching2SigMsg msg)
+{
+	switch (msg.type) {
+	case NP_SIG_MSG_CTX_DESTROYED: {
+		SceUInt32 ctxId = msg.data[1];
+		int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+		NpSigConn *conn = g->connList;
+		while (conn != NULL) {
+			++conn->refCount;
+			NpSigConn *nextConn = conn->next;
+			NpSigCtxRef *ref = conn->ctxRefs;
+			NpSigCtxRef *prevRef = NULL;
+			while (ref != NULL) {
+				if (ref->ctxId == ctxId) {
+					if (prevRef == NULL)
+						conn->ctxRefs = ref->next;
+					else
+						prevRef->next = ref->next;
+					npMatching2Free(ref);
+					if (conn->ctxRefs == NULL)
+						npMatching2SigConnTerminate(g, conn,
+							SCE_NP_MATCHING2_SIGNALING_ERROR_TERMINATED_BY_PEER,
+							NP_MATCHING2_SIG_TERM_REASON_CTX_DESTROYED);
+					break;
+				}
+				prevRef = ref;
+				ref = ref->next;
+			}
+			npMatching2SigConnRelease(g, conn);
+			conn = nextConn;
+		}
+
+		NpSigReq *req = g->reqList;
+		while (req != NULL) {
+			++req->refCount;
+			NpSigReq *nextReq = req->next;
+			if (req->ctxId == ctxId && (req->reqId & 0x41000000u) == 0x41000000u)
+				npMatching2SigReqRemoveById(g, req->reqId);
+			npMatching2SigReqRelease(g, req);
+			req = nextReq;
+		}
+
+		struct NpMatching2SigPing *ping = g->pingList;
+		while (ping != NULL) {
+			++ping->refCount;
+			struct NpMatching2SigPing *nextPing = ping->next;
+			if (ping->ctxId == ctxId) {
+				SceNpCommon_BDCD318E(&g->calloutCtx, &ping->callout, NULL);
+				npMatching2SigPingRemove(g, ping->pingId);
+			}
+			npMatching2SigPingRelease(g, ping);
+			ping = nextPing;
+		}
+
+		if (locked == 0)
+			sceKernelUnlockLwMutex(&g->lock, 1);
+		break;
+	}
+	case NP_SIG_MSG_POLL_IMPS: {
+		SceUInt8 drainBuf[2048];
+		SceNpServiceState svcState;
+		SceNetEpollEvent ev;
+		int eid = -1;
+		if (sceNpGetServiceState(&svcState) == 0)
+			g->serviceState = svcState;
+
+		/* what the STUN socket got while no check was running */
+		if (g->stunMappedCtxId != 0 && g->stunSock >= 0 &&
+		    g->stunState != NP_SIG_STUN_MAPPING && g->stunState != NP_SIG_STUN_NAT_CHECKING) {
+			eid = sceNetEpollCreate("SceNpMatching2SignalingMain", 0);
+			if (eid >= 0) {
+				sceClibMemset(&ev, 0, sizeof(ev));
+				ev.data.fd = g->stunSock;
+				ev.events = SCE_NET_EPOLLIN;
+				if (sceNetEpollControl(eid, SCE_NET_EPOLL_CTL_ADD, ev.data.fd, &ev) >= 0) {
+					while (sceNetEpollWait(eid, &ev, 1, 0) > 0 &&
+					       sceNetRecvfrom(g->stunSock, drainBuf, sizeof(drainBuf), 0,
+						       NULL, NULL) >= 0)
+						;
+				}
+			}
+			if (eid >= 0) {
+				sceNetEpollDestroy(eid);
+				eid = -1;
+			}
+		}
+
+		int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+		for (NpSigConn *c = g->echoConnList; c != NULL; c = c->echoNext) {
+			if (c->dummySock >= 0 && (c->flags & NP_SIG_CONN_FLAG_STUN_IN_FLIGHT) == 0) {
+				int e = sceNetEpollCreate("SceNpMatching2SignalingMain", 0);
+				if (e >= 0) {
+					eid = e;
+					sceClibMemset(&ev, 0, sizeof(ev));
+					ev.events = SCE_NET_EPOLLIN;
+					ev.data.fd = c->dummySock;
+					if (sceNetEpollControl(eid, SCE_NET_EPOLL_CTL_ADD, c->dummySock,
+						&ev) >= 0) {
+						while (sceNetEpollWait(eid, &ev, 1, 0) > 0 &&
+						       sceNetRecvfrom(c->dummySock, drainBuf,
+							       sizeof(drainBuf), 0, NULL, NULL) >= 0)
+							;
+					}
+				}
+				if (eid >= 0) {
+					sceNetEpollDestroy(eid);
+					eid = -1;
+				}
+			}
+		}
+		if (locked == 0)
+			sceKernelUnlockLwMutex(&g->lock, 1);
+
+		SceNpCommon_40724BEA(&g->calloutCtx, &g->pollCallout, NP_MATCHING2_SIG_POLL_INTERVAL,
+			npMatching2SigCalloutPoll, NULL);
+		break;
+	}
+	case NP_SIG_MSG_START_NAT_CHECK:
+		if (netStunStartNatType(g->stunNatCtxId, g->stunSock, 0) < 0)
+			g->stunState = NP_SIG_STUN_FAILED;
+		else
+			g->stunState = NP_SIG_STUN_NAT_CHECKING;
+		break;
+	case NP_SIG_MSG_NAT_INFO_OK:
+		npMatching2SigHandleNatInfoMsg(g, msg);
+		break;
+	case NP_SIG_MSG_NAT_INFO_ERR:
+		npMatching2SigHandleNatInfoMsg(g, msg);
+		break;
+	default:
+		break;
+	}
+}
 
 int npMatching2SigCoreInit(SceInt32 priority, SceInt32 affinity, SceSize stackSize)
 {
@@ -364,9 +543,9 @@ int npMatching2SigCoreTerm(void)
 		s_global.mainThreadId = 0;
 	}
 
-	NpSigCtx *ctx = s_global.ctxList;
+	struct NpMatching2SigCtx *ctx = s_global.ctxList;
 	while (ctx != NULL) {
-		NpSigCtx *next = ctx->next;
+		struct NpMatching2SigCtx *next = ctx->next;
 		npMatching2Free(ctx);
 		ctx = next;
 	}
@@ -415,15 +594,395 @@ int npMatching2SigCoreTerm(void)
 	return 0;
 }
 
-STUB_FUNC(int, npMatching2SigGetLocalNetInfo, (SceNpMatching2SignalingNetInfo *netinfo))
-STUB_FUNC(int, npMatching2SigCancelPeerNetInfo, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2SignalingRequestId reqId))
-STUB_FUNC(int, npMatching2SigGetPeerNetInfoResult, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2SignalingRequestId reqId, SceNpMatching2SignalingNetInfo *netinfo))
+int npMatching2SigCoreCreateCtx(const SceNpId *npId, SceNpSignalingHandler handler, void *arg,
+	SceUInt32 *ctxIdOut)
+{
+	struct NpMatching2SigCtx *ctx =
+		(struct NpMatching2SigCtx *)npMatching2Malloc(sizeof(struct NpMatching2SigCtx));
+	int ret;
+
+	if (ctx != NULL) {
+		sceClibMemset(ctx, 0, sizeof(*ctx));
+		sceClibMemcpy_safe(&ctx->npId, npId, sizeof(SceNpId));
+		ctx->handler = handler;
+		ctx->arg = arg;
+		ctx->flags = 2u;
+		ret = npMatching2SigCtxAdd(&s_global, ctx, ctxIdOut);
+		if (ret >= 0)
+			return ret;
+	} else {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+	}
+
+	if (ctx != NULL)
+		npMatching2Free(ctx);
+	return ret;
+}
+
+int npMatching2SigCoreDestroyCtx(SceUInt32 ctxId)
+{
+	npMatching2SigResultPurgeCtx(&s_global, ctxId);
+	npMatching2SigCtxRemove(&s_global, ctxId);
+	return 0;
+}
+
+int npMatching2SigGetLocalNetInfo(SceNpMatching2SignalingNetInfo *netinfo)
+{
+	int ret = npMatching2SigGetLocalIpAddr(&netinfo->localAddr);
+	if (ret < 0)
+		return ret;
+
+	if (netinfo->size != sizeof(SceNpMatching2SignalingNetInfo))
+		return SCE_NP_MATCHING2_SIGNALING_ERROR_INVALID_ARGUMENT;
+
+	if (s_global.stunState == NP_SIG_STUN_FAILED ||
+	    s_global.stunState == NP_SIG_STUN_NAT_CHECKING) {
+		netinfo->mappedAddr.s_addr = 0;
+		netinfo->natStatus = SCE_NP_MATCHING2_SIGNALING_NETINFO_NAT_STATUS_UNKNOWN;
+	} else {
+		netinfo->mappedAddr = s_global.natMappedAddr;
+		netinfo->natStatus = s_global.natStatus;
+	}
+	return ret;
+}
+
+int npMatching2SigCancelPeerNetInfo(SceNpMatching2ContextId ctxId,
+	SceNpMatching2SignalingRequestId reqId)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigLookupContext(&s_global, ctxId, &ctx);
+
+	if (ret >= 0) {
+		NpSigReq *req = NULL;
+		if (npMatching2SigReqLookupById(&s_global, reqId, &req) >= 0 && req != NULL) {
+			npMatching2SigReqRelease(&s_global, req);
+			npMatching2SigReqRemoveById(&s_global, reqId);
+			ret = 0;
+		} else {
+			NpSigNetInfoResult *res;
+			int popRet = npMatching2SigResultPop(&s_global, ctx->ctxId, reqId, &res);
+			if (popRet < 0)
+				popRet = SCE_NP_MATCHING2_SIGNALING_ERROR_REQ_NOT_FOUND;
+			else
+				npMatching2Free(res);
+			ret = popRet;
+		}
+	}
+
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	return ret;
+}
+
+int npMatching2SigGetPeerNetInfoResult(SceNpMatching2ContextId ctxId,
+	SceNpMatching2SignalingRequestId reqId, SceNpMatching2SignalingNetInfo *netinfo)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigLookupContext(&s_global, ctxId, &ctx);
+
+	if (ret >= 0) {
+		if (netinfo->size == sizeof(SceNpMatching2SignalingNetInfo)) {
+			NpSigNetInfoResult *res;
+			ret = npMatching2SigResultPop(&s_global, ctx->ctxId, reqId, &res);
+			if (ret >= 0) {
+				if (netinfo->size == sizeof(SceNpMatching2SignalingNetInfo)) {
+					netinfo->localAddr = res->localAddr;
+					netinfo->mappedAddr = res->mappedAddr;
+					netinfo->natStatus = res->natStatus;
+				}
+				npMatching2Free(res);
+			}
+		} else {
+			ret = SCE_NP_MATCHING2_ERROR_INVALID_ARGUMENT;
+		}
+	}
+
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	return ret;
+}
+
+int npMatching2SigCoreActivateConnection(SceUInt32 ctxId, const SceNpId *npId,
+	SceUInt32 *connIdOut)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	NpSigConn *conn = NULL;
+	int ret;
+
+	ret = npMatching2SigCtxLookup(&s_global, ctxId, &ctx);
+	if (ret >= 0) {
+		if (sceNpCmpNpId(&ctx->npId, npId) != 0) {
+			ret = npMatching2SigConnFindOrCreate(&s_global, &ctx->npId, npId, &conn);
+			if (ret >= 0) {
+				ret = npMatching2SigConnAddCtxRef(&s_global, conn, ctxId);
+				if (ret >= 0) {
+					SceUInt32 oldVal = *connIdOut;
+					*connIdOut = conn->connId;
+					struct NpMatching2SigMsg msg;
+					SceSize sent;
+					msg.type = NP_SIG_MSG_ACTIVATE;
+					msg.subject = conn->connId;
+					msg.data[1] = ctx->ctxId;
+					ret = sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg),
+						1, &sent, NULL);
+					if (ret < 0) {
+						npMatching2SigConnRemoveCtxRef(&s_global, conn, ctxId);
+						*connIdOut = oldVal;
+					}
+				}
+			}
+		} else {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OWN_NP_ID;
+		}
+	}
+
+	if (conn != NULL)
+		npMatching2SigConnRelease(&s_global, conn);
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	return ret;
+}
+
+int npMatching2SigCoreGetConnectionStatus(SceUInt32 ctxId, SceUInt32 connId, int *statusOut,
+	SceNetInAddr *addrOut, SceNetInPort_t *portOut)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = 0;
+	SceUInt32 sdkVer = SceLibKernel_9F793F84();
+	int locked = sceKernelLockLwMutex(&s_global.lock, 1, NULL);
+
+	if (sdkVer < NP_SIG_SDK_V200 || (ret = npMatching2SigCtxLookup(&s_global, ctxId, &ctx)) >= 0) {
+		NpSigConn *conn = s_global.connList;
+		while (conn != NULL) {
+			if (conn->connId == connId)
+				break;
+			conn = conn->next;
+		}
+		if (conn == NULL) {
+			*statusOut = SCE_NP_MATCHING2_SIGNALING_CONN_STATUS_INACTIVE;
+		} else {
+			NpSigCtxRef *ref = conn->ctxRefs;
+			while (ref != NULL) {
+				if (ref->ctxId == ctxId)
+					break;
+				ref = ref->next;
+			}
+			if (ref == NULL) {
+				*statusOut = SCE_NP_MATCHING2_SIGNALING_CONN_STATUS_INACTIVE;
+			} else {
+				switch ((SceUInt32)conn->state) {
+				case NP_SIG_STATE_DEAD:
+					*statusOut = SCE_NP_MATCHING2_SIGNALING_CONN_STATUS_INACTIVE;
+					break;
+				case NP_SIG_STATE_ESTABLISHED:
+					*statusOut = SCE_NP_MATCHING2_SIGNALING_CONN_STATUS_ACTIVE;
+					if (addrOut != NULL)
+						sceClibMemcpy_safe(addrOut, &conn->peerAddr,
+							sizeof(SceNetInAddr));
+					if (portOut != NULL)
+						*portOut = conn->peerPort;
+					break;
+				default:
+					*statusOut = SCE_NP_MATCHING2_SIGNALING_CONN_STATUS_PENDING;
+					break;
+				}
+			}
+		}
+	}
+
+	if (sdkVer >= NP_SIG_SDK_V200 && ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&s_global.lock, 1);
+	return ret;
+}
+
+int npMatching2SigCoreGetConnectionInfo(SceUInt32 ctxId, SceUInt32 connId, int code,
+	SceNpMatching2SignalingConnectionInfo *info)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = 0;
+	SceUInt32 sdkVer = SceLibKernel_9F793F84();
+	int locked = sceKernelLockLwMutex(&s_global.lock, 1, NULL);
+
+	if (sdkVer < NP_SIG_SDK_V200 || (ret = npMatching2SigCtxLookup(&s_global, ctxId, &ctx)) >= 0) {
+		NpSigConn *conn = s_global.connList;
+		while (conn != NULL) {
+			if (conn->connId == connId)
+				break;
+			conn = conn->next;
+		}
+		if (conn == NULL) {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_NOT_FOUND;
+		} else {
+			switch (code) {
+			case SCE_NP_MATCHING2_SIGNALING_CONN_INFO_RTT:
+				if (conn->state != NP_SIG_STATE_ESTABLISHED) {
+					ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_IN_PROGRESS;
+				} else {
+					SceUInt32 sum = 0;
+					SceUInt32 count = 0;
+					SceUInt32 avg = 0;
+					for (int i = 0; i < 6; ++i) {
+						SceInt32 val = conn->rttHistory[i];
+						if (val != 0 && val != -1) {
+							sum += (SceUInt32)val;
+							++count;
+						}
+					}
+					if (count != 0)
+						avg = sum / count;
+					info->rtt = avg;
+				}
+				break;
+			case SCE_NP_MATCHING2_SIGNALING_CONN_INFO_BANDWIDTH:
+				if (conn->state != NP_SIG_STATE_ESTABLISHED)
+					ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_IN_PROGRESS;
+				else
+					info->bandwidth = conn->bandwidth;
+				break;
+			case SCE_NP_MATCHING2_SIGNALING_CONN_INFO_PEER_NP_ID:
+				sceClibMemcpy_safe(&info->npId, &conn->peerNpId, sizeof(SceNpId));
+				break;
+			case SCE_NP_MATCHING2_SIGNALING_CONN_INFO_PEER_ADDRESS:
+				if (conn->state != NP_SIG_STATE_ESTABLISHED) {
+					ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_IN_PROGRESS;
+				} else {
+					info->address.addr = conn->peerAddr;
+					info->address.port = conn->peerPort;
+				}
+				break;
+			case SCE_NP_MATCHING2_SIGNALING_CONN_INFO_MAPPED_ADDRESS:
+				if (conn->state != NP_SIG_STATE_ESTABLISHED) {
+					ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_IN_PROGRESS;
+				} else {
+					info->address.addr = conn->mappedAddr;
+					info->address.port = conn->mappedPort;
+				}
+				break;
+			case SCE_NP_MATCHING2_SIGNALING_CONN_INFO_PACKET_LOSS:
+				if (conn->state != NP_SIG_STATE_ESTABLISHED) {
+					ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_IN_PROGRESS;
+				} else {
+					int total = 0;
+					int lost = 0;
+					for (int i = 0; i < 6; ++i) {
+						SceInt32 val = conn->rttHistory[i];
+						if (val != -1) {
+							++total;
+							if (val == 0)
+								++lost;
+						}
+					}
+					info->packetLoss = (SceUInt32)((100 * lost) / total);
+				}
+				break;
+			default:
+				ret = SCE_NP_MATCHING2_SIGNALING_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+		}
+	}
+
+	if (sdkVer >= NP_SIG_SDK_V200 && ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&s_global.lock, 1);
+	return ret;
+}
+
+int npMatching2SigCoreTerminateConnection(SceUInt32 ctxId, SceUInt32 connId)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	NpSigConn *conn = NULL;
+	int ret;
+
+	ret = npMatching2SigCtxLookup(&s_global, ctxId, &ctx);
+	if (ret >= 0) {
+		ret = npMatching2SigConnLookupById(&s_global, connId, &conn);
+		if (ret >= 0) {
+			npMatching2SigConnRemoveCtxRef(&s_global, conn, ctxId);
+			struct NpMatching2SigMsg msg;
+			SceSize sent;
+			msg.type = NP_SIG_MSG_TERMINATE;
+			msg.subject = conn->connId;
+			ret = sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent,
+				NULL);
+		}
+	}
+
+	if (conn != NULL)
+		npMatching2SigConnRelease(&s_global, conn);
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	return ret;
+}
 
 void npMatching2SignalingSetPingCallback(NpMatching2PingCallback callback)
 {
 	s_pingCallback = callback;
+}
+
+void npMatching2SigNotifyPing(int result, const SceUInt32 *rtt, void *arg)
+{
+	s_pingCallback(result, rtt, arg);
+}
+
+int npMatching2SigCorePing(SceUInt32 ctxId, SceNetInAddr addr, SceNetInPort_t port,
+	SceUInt32 *pingIdOut, void *arg)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigCtxLookup(&s_global, ctxId, &ctx);
+
+	if (ret >= 0) {
+		struct NpMatching2SigPing *ping =
+			(struct NpMatching2SigPing *)npMatching2Malloc(sizeof(struct NpMatching2SigPing));
+		if (ping != NULL) {
+			sceClibMemset(ping, 0, sizeof(*ping));
+			ping->ctxId = ctx->ctxId;
+			ping->addr = addr;
+			ping->port = port;
+			SceUInt32 oldVal = *pingIdOut;
+			ping->arg = arg;
+			ret = npMatching2SigPingAdd(&s_global, ping, pingIdOut);
+			if (ret >= 0) {
+				struct NpMatching2SigMsg msg;
+				SceSize sent;
+				msg.type = NP_MATCHING2_SIG_MSG_PING;
+				msg.subject = *pingIdOut;
+				ret = sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1,
+					&sent, NULL);
+				if (ret < 0) {
+					npMatching2SigPingRemove(&s_global, *pingIdOut);
+					*pingIdOut = oldVal;
+				}
+			}
+		} else {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+		}
+	}
+
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(&s_global, ctx);
+	return ret;
+}
+
+void npMatching2SigCalloutConnTimeout(void *arg)
+{
+	struct NpMatching2SigMsg msg;
+	SceSize sent;
+	msg.type = NP_SIG_MSG_CONN_TIMEOUT;
+	msg.subject = (SceUInt32)arg;
+	sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+}
+
+void npMatching2SigCalloutRetryHandshake(void *arg)
+{
+	struct NpMatching2SigMsg msg;
+	SceSize sent;
+	msg.type = NP_SIG_MSG_RETRY_HANDSHAKE;
+	msg.subject = (SceUInt32)arg;
+	sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
 void npMatching2SigCalloutPoll(void *arg)
@@ -434,6 +993,79 @@ void npMatching2SigCalloutPoll(void *arg)
 	(void)arg;
 	msg.type = NP_SIG_MSG_POLL_IMPS;
 	sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+}
+
+void npMatching2SigCalloutEchoTimer(void *arg)
+{
+	struct NpMatching2SigMsg msg;
+	SceSize sent;
+	msg.type = NP_SIG_MSG_ECHO_TIMER;
+	msg.subject = (SceUInt32)arg;
+	sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+}
+
+void npMatching2SigCalloutBwProbe(void *arg)
+{
+	struct NpMatching2SigMsg msg;
+	SceSize sent;
+	msg.type = NP_SIG_MSG_BW_PROBE;
+	msg.subject = (SceUInt32)arg;
+	sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+}
+
+void npMatching2SigNotifyCtx(struct NpMatching2SigCtx *ctx, SceUInt32 subjectId, SceUInt16 event,
+	int errorCode)
+{
+	int locked = sceKernelLockLwMutex(&s_global.lock, 1, NULL);
+	if (ctx->handler != NULL)
+		ctx->handler(ctx->ctxId, subjectId, (int)event, errorCode, ctx->arg);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&s_global.lock, 1);
+}
+
+void npMatching2SigNotifyConn(NpSigConn *conn, SceUInt16 event, int errorCode)
+{
+	struct NpMatching2SigCtx *ctx = NULL;
+	int locked = sceKernelLockLwMutex(&s_global.lock, 1, NULL);
+
+	if (event != NP_MATCHING2_SIG_EVENT_PEER_ACTIVATED) {
+		SceUInt32 ctxIds[SCE_NP_SIGNALING_CTX_MAX];
+		sceClibMemset(ctxIds, 0, sizeof(ctxIds));
+		NpSigCtxRef *ref = conn->ctxRefs;
+		for (int count = 0; count < SCE_NP_SIGNALING_CTX_MAX;) {
+			if (ref == NULL)
+				break;
+			ctxIds[count++] = ref->ctxId;
+			ref = ref->next;
+		}
+		for (int i = 0; ctxIds[i] != 0; ++i) {
+			if (npMatching2SigCtxLookup(&s_global, ctxIds[i], &ctx) >= 0) {
+				if (ctx->handler != NULL)
+					ctx->handler(ctx->ctxId, conn->connId, (int)event, errorCode,
+						ctx->arg);
+				npMatching2SigCtxRelease(&s_global, ctx);
+			}
+		}
+	} else {
+		/* the contexts of the same user that did not activate the connection */
+		for (ctx = s_global.ctxList; ctx != NULL; ctx = ctx->next) {
+			if (ctx->handler != NULL &&
+			    sceNpCmpNpId(&ctx->npId, &conn->localNpId) == 0 &&
+			    npMatching2SigConnFindCtxRef(conn, ctx->ctxId) == NULL) {
+				ctx->handler(ctx->ctxId, conn->connId,
+					NP_MATCHING2_SIG_EVENT_PEER_ACTIVATED, 0, ctx->arg);
+			}
+		}
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&s_global.lock, 1);
+}
+
+int npMatching2SigSendPipeMsg(struct NpMatching2SigMsg msg)
+{
+	SceSize sent;
+	return sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
 }
 
 void npMatching2SigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data)
@@ -494,6 +1126,15 @@ void npMatching2SigStunCallback(SceUInt32 stunCtxId, SceUInt32 reqArg, int event
 	}
 }
 
+void npMatching2SigCalloutPing(void *arg)
+{
+	struct NpMatching2SigMsg msg;
+	SceSize sent;
+	msg.type = NP_MATCHING2_SIG_MSG_PING;
+	msg.subject = (SceUInt32)arg;
+	sceKernelSendMsgPipe(s_global.eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+}
+
 int npMatching2SigStartEchoThread(void)
 {
 	struct NpMatching2SigGlobal *argp = &s_global;
@@ -549,23 +1190,876 @@ int npMatching2SigDetach(void)
 	return npMatching2ClearSignalingHandlers();
 }
 
-STUB_FUNC(int, npMatching2SigCreateContext, (const SceNpId *npId,
-	SceNpMatching2ContextId ctxId))
-STUB_FUNC(int, npMatching2SigDestroyContext, (SceNpMatching2ContextId ctxId))
-STUB_FUNC(int, npMatching2SigGetConnectionStatus, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId memberId, int *connStatus,
-	SceNetInAddr *peerAddr, SceUShort16 *peerPort))
-STUB_FUNC(int, npMatching2SigGetConnectionInfo, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId memberId, int code,
-	SceNpMatching2SignalingConnectionInfo *info))
-STUB_FUNC(int, npMatching2SigPing, (SceNpMatching2ContextId ctxId, SceNetInAddr addr,
-	SceNetInPort_t port, SceNetInAddr mappedAddr, SceNetInPort_t mappedPort, void *arg,
-	SceUInt32 *rtt))
-STUB_FUNC(void, npMatching2SigRequestCallback, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RequestId reqId, SceNpMatching2Event event, int errorCode, const void *data,
-	void *arg))
-STUB_FUNC(void, npMatching2SigRoomEventCallback, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RoomId roomId, SceNpMatching2Event event, const void *data, void *arg))
+int npMatching2SigCreateContext(const SceNpId *npId, SceNpMatching2ContextId ctxId)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	SceUInt32 sigCtxId = 0;
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigCoreCreateCtx(npId, npMatching2SigCtxHandler, NULL, &sigCtxId);
+
+	if (ret >= 0) {
+		ret = npMatching2SigCtxLookup(g, sigCtxId, &ctx);
+		if (ret >= 0)
+			ctx->contextId = ctxId;
+	}
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+	if (sigCtxId != 0 && ret < 0)
+		npMatching2SigCoreDestroyCtx(sigCtxId);
+	return ret;
+}
+
+/* the signaling context of a SceNpMatching2 context, referenced */
+static inline int npMatching2SigFindContext(struct NpMatching2SigGlobal *g,
+	SceNpMatching2ContextId ctxId, struct NpMatching2SigCtx **ctxOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigCtx *ctx;
+	int ret;
+
+	for (ctx = g->ctxList; ctx != NULL; ctx = ctx->next) {
+		if (ctx->contextId == ctxId)
+			break;
+	}
+	ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CTX_NOT_FOUND;
+	if (ctx != NULL)
+		ret = npMatching2SigCtxRefLocked(g, ctx->ctxId, ctxOut);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigLookupContext(struct NpMatching2SigGlobal *g, SceNpMatching2ContextId ctxId,
+	struct NpMatching2SigCtx **ctxOut)
+{
+	return npMatching2SigFindContext(g, ctxId, ctxOut);
+}
+
+int npMatching2SigDestroyContext(SceNpMatching2ContextId ctxId)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigFindContext(g, ctxId, &ctx);
+
+	if (ret >= 0)
+		npMatching2SigCoreDestroyCtx(ctx->ctxId);
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+	return ret;
+}
+
+int npMatching2SigGetConnectionStatus(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2RoomMemberId memberId, int *connStatus, SceNetInAddr *peerAddr,
+	SceUShort16 *peerPort)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigFindContext(g, ctxId, &ctx);
+
+	if (ret >= 0) {
+		int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+		for (struct NpMatching2SigRoom *room = ctx->roomList; room != NULL; room = room->next) {
+			if (room->roomId != roomId)
+				continue;
+			for (int i = 0; i < room->memberSlotNum; ++i) {
+				if (room->members[i].memberId == memberId) {
+					ret = npMatching2SigCoreGetConnectionStatus(ctx->ctxId, room->members[i].connId,
+						connStatus, peerAddr, peerPort);
+					goto unlock;
+				}
+			}
+		}
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_MATCHING2_PEER_NOT_FOUND;
+unlock:
+		if (locked == 0)
+			sceKernelUnlockLwMutex(&g->lock, 1);
+	}
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+	return ret;
+}
+
+int npMatching2SigGetConnectionInfo(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2RoomMemberId memberId, int code, SceNpMatching2SignalingConnectionInfo *info)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigFindContext(g, ctxId, &ctx);
+
+	if (ret >= 0) {
+		int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+		for (struct NpMatching2SigRoom *room = ctx->roomList; room != NULL; room = room->next) {
+			if (room->roomId != roomId)
+				continue;
+			for (int i = 0; i < room->memberSlotNum; ++i) {
+				if (room->members[i].memberId == memberId) {
+					ret = npMatching2SigCoreGetConnectionInfo(ctx->ctxId, room->members[i].connId, code,
+						info);
+					goto unlock;
+				}
+			}
+		}
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_MATCHING2_PEER_NOT_FOUND;
+unlock:
+		if (locked == 0)
+			sceKernelUnlockLwMutex(&g->lock, 1);
+	}
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+	return ret;
+}
+
+int npMatching2SigFindRoomMember(struct NpMatching2SigGlobal *g, const SceNpId *localNpId,
+	const SceNpId *peerNpId, SceNpMatching2ContextId *ctxIdOut,
+	SceNpMatching2RoomId *roomIdOut, SceNpMatching2RoomMemberId *memberIdOut,
+	SceUInt32 connId)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+
+	for (struct NpMatching2SigCtx *ctx = g->ctxList; ctx != NULL; ctx = ctx->next) {
+		if (ctx->contextId == 0 || sceNpCmpNpId(&ctx->npId, localNpId) != 0)
+			continue;
+		for (struct NpMatching2SigRoom *room = ctx->roomList; room != NULL;
+		     room = room->next) {
+			if (room->optParam.type == SCE_NP_MATCHING2_SIGNALING_TYPE_NONE)
+				continue;
+			for (int i = 0; i < room->memberSlotNum; ++i) {
+				if (room->members[i].memberId == 0 ||
+				    sceNpCmpNpId(&room->members[i].npId, peerNpId) != 0 ||
+				    (connId != 0 && connId != room->members[i].connId))
+					continue;
+				if (ctxIdOut != NULL)
+					*ctxIdOut = ctx->contextId;
+				if (roomIdOut != NULL)
+					*roomIdOut = room->roomId;
+				if (memberIdOut != NULL)
+					*memberIdOut = room->members[i].memberId;
+				goto out;
+			}
+		}
+	}
+	ret = SCE_NP_MATCHING2_SIGNALING_ERROR_MATCHING2_PEER_NOT_FOUND;
+
+out:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigPing(SceNpMatching2ContextId ctxId, SceNetInAddr addr, SceNetInPort_t port,
+	SceNetInAddr localAddr, SceNetInPort_t localPort, void *arg, SceUInt32 *pingIdOut)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+	SceSize natInfo[NP_MATCHING2_SIG_NAT_INFO_WORDS];
+	int ret;
+
+	sceClibMemset(natInfo, 0, sizeof(natInfo));
+	natInfo[0] = sizeof(natInfo);
+	SceNetCtl_F30365D6(natInfo);
+	ret = npMatching2SigFindContext(g, ctxId, &ctx);
+	if (ret >= 0) {
+		/* a peer behind our own NAT is pinged on its local address */
+		if (natInfo[NP_MATCHING2_SIG_NAT_INFO_STUN_STATUS] == SCE_NET_CTL_NATINFO_STUN_OK &&
+		    addr.s_addr == natInfo[NP_MATCHING2_SIG_NAT_INFO_GLOBAL_ADDR] &&
+		    localAddr.s_addr != 0)
+			ret = npMatching2SigCorePing(ctx->ctxId, localAddr, localPort, pingIdOut, arg);
+		else
+			ret = npMatching2SigCorePing(ctx->ctxId, addr, port, pingIdOut, arg);
+	}
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+	return ret;
+}
+
+/* whether we keep a connection to the member: mesh rooms connect everyone, star rooms the hub */
+static inline int npMatching2SigWantsConnection(const struct NpMatching2SigRoom *room,
+	const struct NpMatching2SigRoomMember *member)
+{
+	if (member->memberId == 0)
+		return 0;
+	if (npMatching2SigGetGlobal()->sdkVersion >= NP_MATCHING2_SIG_SDK_MANUAL_MODE &&
+	    (room->optParam.flag & SCE_NP_MATCHING2_SIGNALING_FLAG_MANUAL_MODE) != 0)
+		return 0;
+	switch (room->optParam.type) {
+	case SCE_NP_MATCHING2_SIGNALING_TYPE_MESH:
+		return 1;
+	case SCE_NP_MATCHING2_SIGNALING_TYPE_STAR: {
+		SceNpMatching2RoomMemberId hub = room->optParam.hubMemberId;
+		if (hub == 0)
+			hub = room->ownerMemberId;
+		if (hub == member->memberId || hub == room->myMemberId)
+			return 1;
+		break;
+	}
+	}
+	return 0;
+}
+
+void npMatching2SigUpdateRoomConnections(struct NpMatching2SigGlobal *g,
+	struct NpMatching2SigCtx *ctx, struct NpMatching2SigRoom *room)
+{
+	for (int i = 0; i < room->memberSlotNum; ++i) {
+		struct NpMatching2SigRoomMember *member = &room->members[i];
+
+		if (npMatching2SigWantsConnection(room, member)) {
+			if (member->connId == 0 && member->connState == NP_MATCHING2_SIG_MEMBER_CONN_NONE &&
+			    member->errorCode == 0) {
+				int ret = npMatching2SigCoreActivateConnection(ctx->ctxId, &member->npId,
+					&member->connId);
+				if (ret < 0) {
+					member->errorCode = ret;
+					npMatching2PostSignalingEvent(ctx->contextId, room->roomId,
+						member->memberId, SCE_NP_MATCHING2_SIGNALING_EVENT_DEAD, ret);
+				} else {
+					member->connState = NP_MATCHING2_SIG_MEMBER_CONN_PENDING;
+				}
+			}
+		} else {
+			SceUInt32 connId = member->connId;
+			if (connId != 0 && member->connState > NP_MATCHING2_SIG_MEMBER_CONN_NONE) {
+				member->connId = 0;
+				member->connState = NP_MATCHING2_SIG_MEMBER_CONN_NONE;
+				/* another room may still want the connection */
+				if (npMatching2SigFindRoomMember(g, &ctx->npId, &member->npId, NULL, NULL,
+					NULL, connId) ==
+				    SCE_NP_MATCHING2_SIGNALING_ERROR_MATCHING2_PEER_NOT_FOUND)
+					npMatching2SigCoreTerminateConnection(ctx->ctxId, connId);
+				if (member->memberId != 0) {
+					npMatching2PostSignalingEvent(ctx->contextId, room->roomId,
+						member->memberId, SCE_NP_MATCHING2_SIGNALING_EVENT_DEAD,
+						SCE_NP_MATCHING2_SIGNALING_ERROR_TERMINATED_BY_MYSELF);
+				} else if (member->leftMemberId != 0) {
+					npMatching2PostSignalingEvent(ctx->contextId, room->roomId,
+						member->leftMemberId, SCE_NP_MATCHING2_SIGNALING_EVENT_DEAD,
+						SCE_NP_MATCHING2_SIGNALING_ERROR_TERMINATED_BY_MYSELF);
+					member->leftMemberId = 0;
+				}
+			}
+		}
+	}
+}
+
+/* a free slot of the room takes the member */
+static inline void npMatching2SigRoomAddMember(struct NpMatching2SigRoom *room,
+	const SceNpMatching2RoomMemberDataInternal *memberData)
+{
+	int i;
+
+	for (i = 0; i < room->memberSlotNum; ++i) {
+		if (room->members[i].memberId == 0)
+			break;
+	}
+	if (i != room->memberSlotNum) {
+		sceClibMemset(&room->members[i], 0, sizeof(struct NpMatching2SigRoomMember));
+		room->members[i].memberId = memberData->memberId;
+		sceClibMemcpy_safe(&room->members[i].npId, &memberData->npId, sizeof(SceNpId));
+	}
+}
+
+void npMatching2SigAddRoom(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+	const SceNpMatching2RoomDataInternal *roomData)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigRoom *room =
+		(struct NpMatching2SigRoom *)npMatching2Malloc(sizeof(struct NpMatching2SigRoom));
+
+	if (room == NULL)
+		goto out;
+	sceClibMemset(room, 0, sizeof(*room));
+	room->roomId = roomData->roomId;
+	room->myMemberId = roomData->memberList.me->memberId;
+	room->ownerMemberId = roomData->memberList.owner->memberId;
+	room->memberSlotNum = roomData->maxSlot - 1;
+	sceNpMatching2GetSignalingOptParamLocal(ctx->contextId, room->roomId, &room->optParam);
+	if (room->memberSlotNum != 0) {
+		room->members = (struct NpMatching2SigRoomMember *)npMatching2Malloc(
+			sizeof(struct NpMatching2SigRoomMember) * room->memberSlotNum);
+		if (room->members == NULL) {
+			npMatching2Free(room);
+			goto out;
+		}
+		sceClibMemset(room->members, 0,
+			sizeof(struct NpMatching2SigRoomMember) * room->memberSlotNum);
+		for (const SceNpMatching2RoomMemberDataInternal *memberData =
+			roomData->memberList.members; memberData != NULL; memberData = memberData->next) {
+			if (sceNpCmpNpId(&memberData->npId, &ctx->npId) != 0)
+				npMatching2SigRoomAddMember(room, memberData);
+		}
+	}
+	npMatching2SigUpdateRoomConnections(g, ctx, room);
+	room->next = ctx->roomList;
+	ctx->roomList = room;
+out:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+/* the member's slot is emptied; its id is kept for the event its connection's end sends */
+static inline void npMatching2SigRoomRemoveMember(struct NpMatching2SigRoom *room,
+	SceNpMatching2RoomMemberId memberId)
+{
+	for (int i = 0; i < room->memberSlotNum; ++i) {
+		if (room->members[i].memberId == memberId) {
+			room->members[i].leftMemberId = memberId;
+			room->members[i].memberId = 0;
+			break;
+		}
+	}
+}
+
+void npMatching2SigRemoveRoom(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+	SceNpMatching2RoomId roomId)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigRoom *room = ctx->roomList;
+	struct NpMatching2SigRoom *prev = NULL;
+
+	while (room != NULL) {
+		if (room->roomId == roomId) {
+			if (prev != NULL)
+				prev->next = room->next;
+			else
+				ctx->roomList = room->next;
+			room->next = NULL;
+			break;
+		}
+		prev = room;
+		room = room->next;
+	}
+	if (room == NULL)
+		goto unlock;
+	for (int i = 0; i < room->memberSlotNum; ++i) {
+		if (room->members[i].memberId != 0)
+			npMatching2SigRoomRemoveMember(room, room->members[i].memberId);
+	}
+	npMatching2SigUpdateRoomConnections(g, ctx, room);
+	if (room->members != NULL)
+		npMatching2Free(room->members);
+	npMatching2Free(room);
+
+unlock:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+void npMatching2SigRequestCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId reqId,
+	SceNpMatching2Event event, int errorCode, const void *data, void *arg)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigFindContext(g, ctxId, &ctx);
+
+	if (ret >= 0) {
+		if (errorCode < 0)
+			goto out;
+		switch (event) {
+		case SCE_NP_MATCHING2_REQUEST_EVENT_CREATE_JOIN_ROOM:
+			npMatching2SigAddRoom(g, ctx,
+				((const SceNpMatching2CreateJoinRoomResponse *)data)->roomDataInternal);
+			break;
+		case SCE_NP_MATCHING2_REQUEST_EVENT_JOIN_ROOM:
+			npMatching2SigAddRoom(g, ctx,
+				((const SceNpMatching2JoinRoomResponse *)data)->roomDataInternal);
+			break;
+		case SCE_NP_MATCHING2_REQUEST_EVENT_LEAVE_ROOM:
+			npMatching2SigRemoveRoom(g, ctx,
+				((const SceNpMatching2LeaveRoomResponse *)data)->roomId);
+			break;
+		}
+	}
+out:
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+}
+
+/* the context's room with the id */
+static inline struct NpMatching2SigRoom *npMatching2SigFindRoom(struct NpMatching2SigCtx *ctx,
+	SceNpMatching2RoomId roomId)
+{
+	struct NpMatching2SigRoom *room;
+
+	for (room = ctx->roomList; room != NULL; room = room->next) {
+		if (room->roomId == roomId)
+			break;
+	}
+	return room;
+}
+
+void npMatching2SigRoomEventCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2Event event, const void *data, void *arg)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+	int ret = npMatching2SigFindContext(g, ctxId, &ctx);
+
+	if (ret >= 0) {
+		switch (event) {
+		case SCE_NP_MATCHING2_ROOM_EVENT_MEMBER_JOINED: {
+			const SceNpMatching2RoomMemberDataInternal *memberData =
+				((const SceNpMatching2RoomMemberUpdateInfo *)data)->roomMemberDataInternal;
+			int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+			struct NpMatching2SigRoom *room = npMatching2SigFindRoom(ctx, roomId);
+			if (room != NULL) {
+				npMatching2SigRoomAddMember(room, memberData);
+				npMatching2SigUpdateRoomConnections(g, ctx, room);
+			}
+			if (locked == 0)
+				sceKernelUnlockLwMutex(&g->lock, 1);
+			break;
+		}
+		case SCE_NP_MATCHING2_ROOM_EVENT_MEMBER_LEFT: {
+			const SceNpMatching2RoomMemberDataInternal *memberData =
+				((const SceNpMatching2RoomMemberUpdateInfo *)data)->roomMemberDataInternal;
+			int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+			struct NpMatching2SigRoom *room = npMatching2SigFindRoom(ctx, roomId);
+			if (room != NULL) {
+				npMatching2SigRoomRemoveMember(room, memberData->memberId);
+				npMatching2SigUpdateRoomConnections(g, ctx, room);
+			}
+			if (locked == 0)
+				sceKernelUnlockLwMutex(&g->lock, 1);
+			break;
+		}
+		case SCE_NP_MATCHING2_ROOM_EVENT_KICKEDOUT:
+			npMatching2SigRemoveRoom(g, ctx, roomId);
+			break;
+		case SCE_NP_MATCHING2_ROOM_EVENT_ROOM_DESTROYED:
+			npMatching2SigRemoveRoom(g, ctx, roomId);
+			break;
+		case SCE_NP_MATCHING2_ROOM_EVENT_ROOM_OWNER_CHANGED: {
+			SceNpMatching2RoomMemberId newOwner =
+				((const SceNpMatching2RoomOwnerUpdateInfo *)data)->newOwner;
+			int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+			struct NpMatching2SigRoom *room = npMatching2SigFindRoom(ctx, roomId);
+			if (room != NULL) {
+				room->ownerMemberId = newOwner;
+				npMatching2SigUpdateRoomConnections(g, ctx, room);
+			}
+			if (locked == 0)
+				sceKernelUnlockLwMutex(&g->lock, 1);
+			break;
+		}
+		case SCE_NP_MATCHING2_ROOM_EVENT_UPDATED_ROOM_DATA_INTERNAL:
+		case SCE_NP_MATCHING2_ROOM_EVENT_UPDATED_ROOM_MEMBER_DATA_INTERNAL:
+			break;
+		case SCE_NP_MATCHING2_ROOM_EVENT_UPDATED_SIGNALING_OPT_PARAM: {
+			int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+			struct NpMatching2SigRoom *room = npMatching2SigFindRoom(ctx, roomId);
+			if (room != NULL) {
+				sceClibMemcpy_safe(&room->optParam, data,
+					sizeof(SceNpMatching2SignalingOptParam));
+				npMatching2SigUpdateRoomConnections(g, ctx, room);
+			}
+			if (locked == 0)
+				sceKernelUnlockLwMutex(&g->lock, 1);
+			break;
+		}
+		}
+	}
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+}
+
+void npMatching2SigCtxHandler(SceUInt32 ctxId, SceUInt32 connId, int event, int errorCode,
+	void *arg)
+{
+	struct NpMatching2SigGlobal *g = npMatching2SigGetGlobal();
+	struct NpMatching2SigCtx *ctx = NULL;
+
+	if (npMatching2SigCtxLookup(g, ctxId, &ctx) >= 0) {
+		int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+		for (struct NpMatching2SigRoom *room = ctx->roomList; room != NULL; room = room->next) {
+			for (int i = 0; i < room->memberSlotNum; ++i) {
+				struct NpMatching2SigRoomMember *member = &room->members[i];
+				if (member->memberId == 0 || member->connId != connId)
+					continue;
+				switch (event) {
+				case SCE_NP_MATCHING2_SIGNALING_EVENT_DEAD:
+					member->connId = 0;
+					member->connState = NP_MATCHING2_SIG_MEMBER_CONN_NONE;
+					member->errorCode = errorCode;
+					npMatching2PostSignalingEvent(ctx->contextId, room->roomId,
+						member->memberId, SCE_NP_MATCHING2_SIGNALING_EVENT_DEAD,
+						errorCode);
+					break;
+				case SCE_NP_MATCHING2_SIGNALING_EVENT_ESTABLISHED:
+					member->connState = NP_MATCHING2_SIG_MEMBER_CONN_ACTIVE;
+					npMatching2PostSignalingEvent(ctx->contextId, room->roomId,
+						member->memberId,
+						SCE_NP_MATCHING2_SIGNALING_EVENT_ESTABLISHED, 0);
+					break;
+				}
+			}
+		}
+		if (locked == 0)
+			sceKernelUnlockLwMutex(&g->lock, 1);
+	}
+	if (ctx != NULL)
+		npMatching2SigCtxRelease(g, ctx);
+}
+
+int npMatching2SigCtxRefLocked(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
+	struct NpMatching2SigCtx **ctxOut)
+{
+	int ret = 0;
+	struct NpMatching2SigCtx *ctx;
+
+	for (ctx = g->ctxList; ctx != NULL; ctx = ctx->next) {
+		if (ctx->ctxId == ctxId)
+			break;
+	}
+	if (ctx == NULL)
+		return SCE_NP_MATCHING2_SIGNALING_ERROR_CTX_NOT_FOUND;
+	if (ctxOut != NULL) {
+		*ctxOut = ctx;
+		++ctx->refCount;
+	}
+	return ret;
+}
+
+int npMatching2SigCtxLookup(struct NpMatching2SigGlobal *g, SceUInt32 ctxId,
+	struct NpMatching2SigCtx **ctxOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigCtx *ctx = g->ctxList;
+	int ret = 0;
+
+	while (ctx != NULL) {
+		if (ctx->ctxId == ctxId)
+			break;
+		ctx = ctx->next;
+	}
+	if (ctx == NULL) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CTX_NOT_FOUND;
+	} else if (ctxOut != NULL) {
+		*ctxOut = ctx;
+		++ctx->refCount;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+void npMatching2SigCtxRelease(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	SceInt32 prev = ctx->refCount;
+	ctx->refCount = prev - 1;
+	if (prev == 1 && (ctx->flags & 1u) != 0)
+		npMatching2Free(ctx);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+int npMatching2SigCtxAdd(struct NpMatching2SigGlobal *g, struct NpMatching2SigCtx *ctx,
+	SceUInt32 *ctxIdOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	SceUInt32 id = (s_lastCtxId != SCE_NP_SIGNALING_CTX_MAX) ? (s_lastCtxId + 1u) : 1u;
+	int ret;
+
+	while (id != s_lastCtxId) {
+		struct NpMatching2SigCtx *p = g->ctxList;
+		while (p != NULL) {
+			if (p->ctxId == id)
+				break;
+			p = p->next;
+		}
+		if (p == NULL)
+			break;
+		id = (id != SCE_NP_SIGNALING_CTX_MAX) ? (id + 1u) : 1u;
+	}
+
+	if (id == s_lastCtxId) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CTXID_NOT_AVAILABLE;
+	} else {
+		ctx->ctxId = id;
+		*ctxIdOut = id;
+		ctx->next = g->ctxList;
+		g->ctxList = ctx;
+		s_lastCtxId = id;
+		ret = 0;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+void npMatching2SigCtxRemove(struct NpMatching2SigGlobal *g, SceUInt32 ctxId)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigMsg msg;
+	SceSize sent;
+
+	msg.type = NP_SIG_MSG_CTX_DESTROYED;
+	msg.data[1] = ctxId;
+	sceKernelSendMsgPipe(g->eventPipeId, &msg, sizeof(msg), 1, &sent, NULL);
+
+	struct NpMatching2SigCtx *cur = g->ctxList;
+	struct NpMatching2SigCtx *prev = NULL;
+	while (cur != NULL) {
+		if (cur->ctxId == ctxId) {
+			if (prev != NULL)
+				prev->next = cur->next;
+			else
+				g->ctxList = cur->next;
+			cur->next = NULL;
+			cur->flags |= 1u;
+			cur->handler = NULL;
+			cur->arg = NULL;
+			if (cur->refCount == 0)
+				npMatching2Free(cur);
+			break;
+		}
+		prev = cur;
+		cur = cur->next;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+static int npMatching2SigReqLookupInternal(struct NpMatching2SigGlobal *g, SceUInt32 key,
+	NpSigReq **reqOut, int mode)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigReq *cur;
+
+	for (cur = g->reqList; cur != NULL; cur = cur->next) {
+		switch (mode) {
+		case 0:
+			if (cur->reqId != key)
+				continue;
+			break;
+		case 1:
+			if ((SceUInt32)cur->impsSeqId != key)
+				continue;
+			break;
+		case 3:
+			if (cur->extraKey != key)
+				continue;
+			break;
+		default:
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_REQ_NOT_FOUND;
+			goto unlock;
+		}
+		break;
+	}
+
+	if (cur == NULL) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_REQ_NOT_FOUND;
+	} else if (reqOut != NULL) {
+		*reqOut = cur;
+		++cur->refCount;
+	}
+
+unlock:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigReqLookupById(struct NpMatching2SigGlobal *g, SceUInt32 reqId, NpSigReq **reqOut)
+{
+	return npMatching2SigReqLookupInternal(g, reqId, reqOut, 0);
+}
+
+void npMatching2SigReqRelease(struct NpMatching2SigGlobal *g, NpSigReq *req)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	SceInt32 prev = req->refCount;
+	req->refCount = prev - 1;
+	if (prev == 1 && (req->flags & 1u) != 0)
+		npMatching2Free(req);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+int npMatching2SigReqAdd(struct NpMatching2SigGlobal *g, NpSigReq *req, SceUInt32 prefix,
+	SceUInt32 *reqIdOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	SceUInt32 id = (s_lastReqId != 0xFFFFu) ? (s_lastReqId + 1u) : 1u;
+	int ret;
+
+	while (id != s_lastReqId) {
+		NpSigReq *p = g->reqList;
+		while (p != NULL) {
+			if ((p->reqId & 0xFFFFu) == id)
+				break;
+			p = p->next;
+		}
+		if (p == NULL)
+			break;
+		id = (id != 0xFFFFu) ? (id + 1u) : 1u;
+	}
+
+	if (id == s_lastReqId) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_REQID_NOT_AVAILABLE;
+	} else {
+		req->reqId = prefix | id;
+		*reqIdOut = prefix | id;
+		req->next = g->reqList;
+		g->reqList = req;
+		s_lastReqId = id;
+		ret = 0;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+static void npMatching2SigReqRemoveInternal(struct NpMatching2SigGlobal *g, SceUInt32 key, int mode)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigReq *cur = g->reqList;
+	NpSigReq *prev = NULL;
+
+	if (cur == NULL)
+		return;
+
+	for (; cur != NULL; prev = cur, cur = cur->next) {
+		switch (mode) {
+		case 0:
+			if (cur->reqId != key)
+				continue;
+			break;
+		case 1:
+			if ((SceUInt32)cur->impsSeqId != key)
+				continue;
+			break;
+		case 3:
+			if (cur->extraKey == key)
+				goto unlock;
+			continue;
+		default:
+			goto unlock;
+		}
+		if (prev != NULL)
+			prev->next = cur->next;
+		else
+			g->reqList = cur->next;
+		cur->next = NULL;
+		break;
+	}
+
+	if (cur == NULL)
+		return;
+
+	cur->flags |= 1u;
+	if (cur->refCount == 0)
+		npMatching2Free(cur);
+
+unlock:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+void npMatching2SigReqRemoveById(struct NpMatching2SigGlobal *g, SceUInt32 reqId)
+{
+	npMatching2SigReqRemoveInternal(g, reqId, 0);
+}
+
+static int npMatching2SigConnLookupInternal(struct NpMatching2SigGlobal *g, SceUInt32 key,
+	NpSigConn **connOut, int mode, int includeStale)
+{
+	int ret = 0;
+	NpSigConn *cur;
+
+	for (cur = g->connList; cur != NULL; cur = cur->next) {
+		if (includeStale == 0 && (cur->flags & NP_SIG_CONN_FLAG_STALE) != 0)
+			continue;
+		switch (mode) {
+		case 2:
+			if (cur->connId != key)
+				continue;
+			break;
+		case 0:
+			if ((SceUInt32)cur->impsSeqId != key)
+				continue;
+			break;
+		default:
+			return SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_NOT_FOUND;
+		}
+		break;
+	}
+
+	if (cur == NULL)
+		return SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_NOT_FOUND;
+	if (connOut != NULL) {
+		*connOut = cur;
+		++cur->refCount;
+	}
+	return ret;
+}
+
+int npMatching2SigConnLookupById(struct NpMatching2SigGlobal *g, SceUInt32 connId,
+	NpSigConn **connOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	int ret = npMatching2SigConnLookupInternal(g, connId, connOut, 2, 0);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigConnLookupByIdAny(struct NpMatching2SigGlobal *g, SceUInt32 connId,
+	NpSigConn **connOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	int ret = npMatching2SigConnLookupInternal(g, connId, connOut, 2, 1);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigConnLookupBySeq(struct NpMatching2SigGlobal *g, SceInt32 seqId,
+	NpSigConn **connOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	int ret = npMatching2SigConnLookupInternal(g, (SceUInt32)seqId, connOut, 0, 0);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigConnLookupByNpId(struct NpMatching2SigGlobal *g, const SceNpId *localId,
+	const SceNpId *peerId, NpSigConn **connOut)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigConn *cur = g->connList;
+
+	while (cur != NULL) {
+		if ((cur->flags & NP_SIG_CONN_FLAG_STALE) == 0 &&
+		    sceNpCmpNpId(localId, &cur->localNpId) == 0 &&
+		    sceNpCmpNpId(peerId, &cur->peerNpId) == 0)
+			break;
+		cur = cur->next;
+	}
+
+	if (cur == NULL) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONN_NOT_FOUND;
+	} else if (connOut != NULL) {
+		*connOut = cur;
+		++cur->refCount;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+void npMatching2SigConnSetState(NpSigConn *conn, SceInt32 state)
+{
+	conn->state = state;
+}
 
 SceUInt32 npMatching2SigRandU32(void)
 {
@@ -573,6 +2067,58 @@ SceUInt32 npMatching2SigRandU32(void)
 
 	SceNetInternal_689B9D7D(&val);
 	return val;
+}
+
+int npMatching2SigConnFindOrCreate(struct NpMatching2SigGlobal *g, const SceNpId *localId,
+	const SceNpId *peerId, NpSigConn **connOut)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+
+	if (s_lastConnId == 0) {
+		unsigned int rnd = 0;
+		SceNetInternal_689B9D7D(&rnd);
+		s_lastConnId = rnd / 0x8001u;
+	}
+
+	if (npMatching2SigConnLookupByNpId(g, localId, peerId, connOut) < 0) {
+		SceUInt32 id = (s_lastConnId != 0xFFFFu) ? (s_lastConnId + 1u) : 1u;
+		while (id != s_lastConnId) {
+			if (npMatching2SigConnLookupInternal(g, id, NULL, 2, ret) < 0)
+				break;
+			id = (id != 0xFFFFu) ? (id + 1u) : 1u;
+		}
+
+		if (id == s_lastConnId) {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_CONNID_NOT_AVAILABLE;
+		} else {
+			if (g->connCount >= NP_SIG_CONN_MAX)
+				ret = SCE_NP_MATCHING2_SIGNALING_ERROR_TOO_MANY_CONN;
+			NpSigConn *conn = (NpSigConn *)npMatching2Malloc(sizeof(NpSigConn));
+			if (conn != NULL) {
+				sceClibMemset(conn, 0, sizeof(*conn));
+				conn->state = NP_SIG_STATE_INIT;
+				conn->connId = id;
+				sceClibMemcpy_safe(&conn->localNpId, localId, sizeof(SceNpId));
+				sceClibMemcpy_safe(&conn->peerNpId, peerId, sizeof(SceNpId));
+				conn->dummySock = -1;
+				conn->echoSock = -1;
+				conn->activeEchoSock = -1;
+				conn->next = g->connList;
+				g->connList = conn;
+				*connOut = conn;
+				++conn->refCount;
+				s_lastConnId = id;
+				++g->connCount;
+			} else {
+				ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+			}
+		}
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
 }
 
 void npMatching2SigFreeCtxRefList(NpSigCtxRef *head)
@@ -591,6 +2137,651 @@ void npMatching2SigFreeCandidateList(NpSigCandidate *head)
 		npMatching2Free(head);
 		head = next;
 	}
+}
+
+void npMatching2SigConnRelease(struct NpMatching2SigGlobal *g, NpSigConn *conn)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+
+	if (conn->state == NP_SIG_STATE_DEAD) {
+		NpSigConn *cur = g->connList;
+		NpSigConn *prev = NULL;
+		while (cur != NULL) {
+			if (cur == conn) {
+				if (prev != NULL)
+					prev->next = cur->next;
+				else
+					g->connList = cur->next;
+				cur->next = NULL;
+				break;
+			}
+			prev = cur;
+			cur = cur->next;
+		}
+		conn->flags |= NP_SIG_CONN_FLAG_REMOVED;
+	}
+
+	--conn->refCount;
+	if (conn->refCount == 0 && (conn->flags & NP_SIG_CONN_FLAG_REMOVED) != 0) {
+		NpSigCandidate *cand = conn->candidates;
+		while (cand != NULL) {
+			NpSigCandidate *next = cand->next;
+			npMatching2Free(cand);
+			cand = next;
+		}
+		NpSigCtxRef *ref = conn->ctxRefs;
+		while (ref != NULL) {
+			NpSigCtxRef *next = ref->next;
+			npMatching2Free(ref);
+			ref = next;
+		}
+		npMatching2Free(conn);
+		--g->connCount;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+NpSigCandidate *npMatching2SigFindCandidate(NpSigCandidate *head, SceNetInAddr addr,
+	SceNetInPort_t port)
+{
+	while (head != NULL) {
+		if (head->addr.s_addr == addr.s_addr && (head->port == port || port == 0))
+			break;
+		head = head->next;
+	}
+	return head;
+}
+
+void npMatching2SigConnCloseSockets(struct NpMatching2SigGlobal *g, NpSigConn *conn)
+{
+	int echoSock = -1;
+	int dummySock = -1;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+
+	if (conn->echoSock >= 0) {
+		NpSigConn *cur = g->echoConnList;
+		NpSigConn *prev = NULL;
+		while (cur != NULL) {
+			if (cur == conn) {
+				if (prev != NULL)
+					prev->echoNext = cur->echoNext;
+				else
+					g->echoConnList = cur->echoNext;
+				cur->echoNext = NULL;
+				break;
+			}
+			prev = cur;
+			cur = cur->echoNext;
+		}
+		echoSock = conn->echoSock;
+		conn->echoSock = -1;
+		if (conn->dummySock >= 0) {
+			dummySock = conn->dummySock;
+			conn->dummySock = -1;
+		}
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+
+	if ((echoSock & dummySock) >= 0) {
+		if (echoSock >= 0)
+			sceNetSocketClose(echoSock);
+		if (dummySock >= 0)
+			sceNetSocketClose(dummySock);
+	}
+}
+
+void npMatching2SigConnTerminate(struct NpMatching2SigGlobal *g, NpSigConn *conn, int errorCode,
+	int reason)
+{
+	int removed;
+	NpSigPeerPayload payload;
+	struct NpMatching2SigKeyIoctlArg keyArg;
+
+	if (conn->state >= NP_SIG_STATE_WAIT_RETRY)
+		SceNpCommon_BDCD318E(&g->calloutCtx, &conn->timeoutCallout, &removed);
+	if (conn->state >= NP_SIG_STATE_PROBING)
+		SceNpCommon_BDCD318E(&g->calloutCtx, &conn->echoCallout, &removed);
+	if (conn->state >= NP_SIG_STATE_OFFER_SENT) {
+		sceClibMemset(&payload, 0, sizeof(payload));
+		payload.sessionId1 = conn->localSessionId;
+		payload.sessionId2 = conn->peerSessionId;
+		sceClibMemcpy_safe(payload.key, conn->localKey, sizeof(payload.key));
+		npMatching2SigSendPeerMsg(conn, NP_MATCHING2_SIG_PEER_MSG_TERMINATE, &payload);
+	}
+	if (conn->state >= NP_SIG_STATE_ESTABLISHED) {
+		SceNpCommon_BDCD318E(&g->calloutCtx, &conn->bwCallout, &removed);
+		sceClibMemset(&keyArg, 0, sizeof(keyArg));
+		keyArg.peer.sin_port = conn->peerPort;
+		keyArg.peer.sin_addr = conn->peerAddr;
+		sceClibMemcpy_safe(keyArg.key, conn->peerKey, sizeof(conn->peerKey));
+		keyArg.command = NP_MATCHING2_SIG_KEY_CMD_DELETE;
+		int ioctlSock = sceNetSocket("SceNpMatching2SignalingIoctl", SCE_NET_AF_INET, 6, 0);
+		if (ioctlSock >= 0) {
+			SceNetInternal_333F9CB3(ioctlSock, NP_SIG_IOCTL_DEL_PEER_KEY, &keyArg);
+			sceNetSocketClose(ioctlSock);
+		}
+	}
+
+	npMatching2SigConnCloseSockets(g, conn);
+	if ((conn->flags & NP_SIG_CONN_FLAG_OWNS_STUN_LOCK) != 0) {
+		g->connStunBusy = 0;
+		conn->flags &= ~NP_SIG_CONN_FLAG_OWNS_STUN_LOCK;
+	}
+	if (conn->state != NP_SIG_STATE_DEAD) {
+		conn->state = NP_SIG_STATE_DEAD;
+		npMatching2SigNotifyConn(conn, SCE_NP_MATCHING2_SIGNALING_EVENT_DEAD, errorCode);
+	}
+}
+
+NpSigCtxRef *npMatching2SigConnFindCtxRef(NpSigConn *conn, SceUInt32 ctxId)
+{
+	NpSigCtxRef *ref = conn->ctxRefs;
+	while (ref != NULL) {
+		if (ref->ctxId == ctxId)
+			break;
+		ref = ref->next;
+	}
+	return ref;
+}
+
+int npMatching2SigConnAddCtxRef(struct NpMatching2SigGlobal *g, NpSigConn *conn, SceUInt32 ctxId)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigCtxRef *ref = conn->ctxRefs;
+
+	while (ref != NULL) {
+		if (ref->ctxId == ctxId)
+			break;
+		ref = ref->next;
+	}
+	if (ref == NULL) {
+		NpSigCtxRef *node = (NpSigCtxRef *)npMatching2Malloc(sizeof(NpSigCtxRef));
+		if (node != NULL) {
+			sceClibMemset(node, 0, sizeof(*node));
+			node->ctxId = ctxId;
+			node->next = conn->ctxRefs;
+			conn->ctxRefs = node;
+		} else {
+			ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+		}
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigConnRemoveCtxRef(struct NpMatching2SigGlobal *g, NpSigConn *conn,
+	SceUInt32 ctxId)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigCtxRef *cur = conn->ctxRefs;
+	NpSigCtxRef *prev = NULL;
+
+	while (cur != NULL) {
+		if (cur->ctxId == ctxId) {
+			if (prev != NULL)
+				prev->next = cur->next;
+			else
+				conn->ctxRefs = cur->next;
+			cur->next = NULL;
+			npMatching2Free(cur);
+			goto unlock;
+		}
+		prev = cur;
+		cur = cur->next;
+	}
+	ret = NP_MATCHING2_SIG_ERROR_CTX_REF_NOT_FOUND;
+
+unlock:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+void npMatching2SigResultAdd(struct NpMatching2SigGlobal *g, NpSigNetInfoResult *res)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	res->next = g->resultList;
+	g->resultList = res;
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+int npMatching2SigResultPop(struct NpMatching2SigGlobal *g, SceUInt32 ctxId, SceUInt32 reqId,
+	NpSigNetInfoResult **resOut)
+{
+	int ret = 0;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigNetInfoResult *cur = g->resultList;
+	NpSigNetInfoResult *prev = NULL;
+
+	while (cur != NULL) {
+		if (cur->ctxId == ctxId && cur->reqId == reqId) {
+			if (prev != NULL)
+				prev->next = cur->next;
+			else
+				g->resultList = cur->next;
+			cur->next = NULL;
+			*resOut = cur;
+			break;
+		}
+		prev = cur;
+		cur = cur->next;
+	}
+
+	if (cur == NULL)
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_RESULT_NOT_FOUND;
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+void npMatching2SigResultPurgeCtx(struct NpMatching2SigGlobal *g, SceUInt32 ctxId)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	NpSigNetInfoResult *cur = g->resultList;
+	NpSigNetInfoResult *prev = NULL;
+
+	while (cur != NULL) {
+		NpSigNetInfoResult *next = cur->next;
+		if (cur->ctxId == ctxId) {
+			if (prev != NULL)
+				prev->next = next;
+			else
+				g->resultList = next;
+			npMatching2Free(cur);
+		} else {
+			prev = cur;
+		}
+		cur = next;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+int npMatching2SigGetLocalIpAddr(SceNetInAddr *addrOut)
+{
+	SceNetCtlInfo info;
+	int ret = sceNetCtlInetGetInfo(SCE_NET_CTL_INFO_IP_ADDRESS, &info);
+	if (ret >= 0)
+		sceNetInetPton(SCE_NET_AF_INET, info.ip_address, addrOut);
+	return ret;
+}
+
+int npMatching2SigConnOpenSockets(struct NpMatching2SigGlobal *g, NpSigConn *conn)
+{
+	SceNetSockaddrIn sa;
+	SceNetSocklen_t namelen;
+	int optval;
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	int ret;
+
+	int dummySock = sceNetSocket("SceNpMatching2SignalingConnDummy", SCE_NET_AF_INET,
+		SCE_NET_SOCK_DGRAM, 0);
+	ret = dummySock;
+	if (dummySock >= 0) {
+		conn->dummySock = dummySock;
+		sceClibMemset(&sa, 0, sizeof(sa));
+		sa.sin_family = SCE_NET_AF_INET;
+		sa.sin_port = 0;
+		sa.sin_addr.s_addr = 0;
+		ret = sceNetBind(conn->dummySock, (const SceNetSockaddr *)&sa, sizeof(sa));
+		if (ret >= 0) {
+			namelen = sizeof(sa);
+			ret = sceNetGetsockname(conn->dummySock, (SceNetSockaddr *)&sa, &namelen);
+			if (ret >= 0) {
+				SceNetInPort_t boundPort = sa.sin_port;
+				int echo = sceNetSocket("SceNpMatching2SignalingConnEcho", SCE_NET_AF_INET,
+					6, 0);
+				ret = echo;
+				if (echo >= 0) {
+					conn->echoSock = echo;
+					optval = 1;
+					ret = sceNetSetsockopt(echo, SCE_NET_SOL_SOCKET, 0x100000, &optval,
+						sizeof(optval));
+					if (ret >= 0) {
+						optval = 1;
+						ret = sceNetSetsockopt(conn->echoSock, SCE_NET_SOL_SOCKET, 4865,
+							&optval, sizeof(optval));
+						if (ret >= 0) {
+							if ((npMatching2SigGetOption() &
+							     NP_MATCHING2_SIG_OPTION_MASK) != 0)
+								sceNetSetsockopt(conn->echoSock,
+									SCE_NET_SOL_SOCKET, 32, &optval,
+									sizeof(optval));
+							sceClibMemset(&sa, 0, sizeof(sa));
+							sa.sin_port = boundPort;
+							sa.sin_family = SCE_NET_AF_INET;
+							sa.sin_addr.s_addr = 0;
+							sa.sin_vport =
+								sceNetHtons(NP_SIG_ECHO_VPORT_PS3);
+							ret = sceNetBind(conn->echoSock,
+								(const SceNetSockaddr *)&sa, sizeof(sa));
+							if (ret >= 0) {
+								conn->connLocalPort = boundPort;
+								conn->echoNext = g->echoConnList;
+								g->echoConnList = conn;
+								if (locked == 0)
+									sceKernelUnlockLwMutex(&g->lock,
+										1);
+								return ret;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (conn->echoSock >= 0)
+		conn->echoSock = -1;
+	if (conn->dummySock >= 0) {
+		sceNetSocketClose(conn->dummySock);
+		conn->dummySock = -1;
+	}
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+void npMatching2SigPingRelease(struct NpMatching2SigGlobal *g, struct NpMatching2SigPing *ping)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	if (--ping->refCount == 0 && (ping->flags & 1u) != 0)
+		npMatching2Free(ping);
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+void npMatching2SigPingRemove(struct NpMatching2SigGlobal *g, SceUInt32 pingId)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigPing *cur = g->pingList;
+	struct NpMatching2SigPing *prev = NULL;
+
+	for (; cur != NULL; prev = cur, cur = cur->next) {
+		if (cur->pingId == pingId) {
+			if (prev != NULL)
+				prev->next = cur->next;
+			else
+				g->pingList = cur->next;
+			cur->next = NULL;
+			break;
+		}
+	}
+	if (cur == NULL)
+		goto unlock;
+	cur->flags |= 1u;
+	if (cur->refCount == 0)
+		npMatching2Free(cur);
+
+unlock:
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+}
+
+int npMatching2SigPingAdd(struct NpMatching2SigGlobal *g, struct NpMatching2SigPing *ping,
+	SceUInt32 *pingIdOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	SceUInt32 id = (s_lastPingId != 0xFFFFu) ? (s_lastPingId + 1u) : 1u;
+	int ret = 0;
+
+	while (id != s_lastPingId) {
+		struct NpMatching2SigPing *p = g->pingList;
+		while (p != NULL) {
+			if ((p->pingId & 0xFFFFu) == id)
+				break;
+			p = p->next;
+		}
+		if (p == NULL)
+			break;
+		id = (id != 0xFFFFu) ? (id + 1u) : 1u;
+	}
+
+	if (id == s_lastPingId) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_REQID_NOT_AVAILABLE;
+	} else {
+		ping->pingId = id | NP_MATCHING2_SIG_PING_ID_FLAG;
+		*pingIdOut = id | NP_MATCHING2_SIG_PING_ID_FLAG;
+		ping->next = g->pingList;
+		g->pingList = ping;
+		s_lastPingId = id;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigPingLookup(struct NpMatching2SigGlobal *g, SceUInt32 pingId,
+	struct NpMatching2SigPing **pingOut)
+{
+	int locked = sceKernelLockLwMutex(&g->lock, 1, NULL);
+	struct NpMatching2SigPing *ping;
+	int ret = 0;
+
+	for (ping = g->pingList; ping != NULL; ping = ping->next) {
+		if (ping->pingId == pingId)
+			break;
+	}
+	if (ping == NULL) {
+		ret = SCE_NP_MATCHING2_SIGNALING_ERROR_REQ_NOT_FOUND;
+	} else if (pingOut != NULL) {
+		*pingOut = ping;
+		++ping->refCount;
+	}
+
+	if (locked == 0)
+		sceKernelUnlockLwMutex(&g->lock, 1);
+	return ret;
+}
+
+int npMatching2SigSendPeerEmptyMsg(NpSigConn *conn, int msgType)
+{
+	NpSigPeerPayload payload;
+
+	sceClibMemset(&payload, 0, sizeof(payload));
+	payload.sessionId1 = conn->localSessionId;
+	payload.sessionId2 = conn->peerSessionId;
+	return npMatching2SigSendPeerMsg(conn, msgType, &payload);
+}
+
+/* the attribute writers only measure when there is no buffer */
+static int npMatching2SigPutAttrU32(SceUInt8 *buf, SceSize size, SceSize *offset,
+	SceUInt16 attrId, SceUInt32 value)
+{
+	if (buf != NULL) {
+		SceUInt16 word;
+
+		if (size < *offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE + sizeof(value))
+			return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_CREATE_FAILED;
+		word = sceNetHtons(attrId);
+		sceClibMemcpy_safe(&buf[*offset], &word, sizeof(word));
+		word = sceNetHtons(sizeof(value));
+		sceClibMemcpy_safe(&buf[*offset + 2], &word, sizeof(word));
+		value = sceNetHtonl(value);
+		sceClibMemcpy_safe(&buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE], &value,
+			sizeof(value));
+	}
+	*offset += NP_MATCHING2_SIG_ATTR_HEADER_SIZE + sizeof(value);
+	return 0;
+}
+
+static int npMatching2SigPutAttrU16(SceUInt8 *buf, SceSize size, SceSize *offset,
+	SceUInt16 attrId, SceUInt16 value)
+{
+	if (buf != NULL) {
+		SceUInt16 word;
+
+		if (size < *offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE + sizeof(value))
+			return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_CREATE_FAILED;
+		word = sceNetHtons(attrId);
+		sceClibMemcpy_safe(&buf[*offset], &word, sizeof(word));
+		word = sceNetHtons(sizeof(value));
+		sceClibMemcpy_safe(&buf[*offset + 2], &word, sizeof(word));
+		value = sceNetHtons(value);
+		sceClibMemcpy_safe(&buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE], &value,
+			sizeof(value));
+	}
+	*offset += NP_MATCHING2_SIG_ATTR_HEADER_SIZE + sizeof(value);
+	return 0;
+}
+
+/* the value is copied as it is; no value reserves the room for a container's length */
+static int npMatching2SigPutAttr(SceUInt8 *buf, SceSize size, SceSize *offset,
+	SceUInt16 attrId, const void *value, SceUInt16 len)
+{
+	if (buf != NULL) {
+		SceUInt16 word;
+
+		if (size < *offset + len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE)
+			return SCE_NP_MATCHING2_SIGNALING_ERROR_PARSER_CREATE_FAILED;
+		word = sceNetHtons(attrId);
+		sceClibMemcpy_safe(&buf[*offset], &word, sizeof(word));
+		word = sceNetHtons(len);
+		sceClibMemcpy_safe(&buf[*offset + 2], &word, sizeof(word));
+		if (value != NULL)
+			sceClibMemcpy_safe(&buf[*offset + NP_MATCHING2_SIG_ATTR_HEADER_SIZE], value,
+				len);
+	}
+	*offset += len + NP_MATCHING2_SIG_ATTR_HEADER_SIZE;
+	return 0;
+}
+
+int npMatching2SigEncodePeerMsg(SceUInt8 *buf, SceSize size, SceUInt32 msgType,
+	const NpSigPeerPayload *payload, SceInt32 *seqIdOut, SceSize *sizeOut)
+{
+	SceSize offset = 0;
+	SceSize candStart;
+	const NpSigCandidate *cand;
+	SceUInt32 seqId;
+	int ret;
+
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_MSG_TYPE, msgType);
+	if (ret < 0)
+		return ret;
+	if (s_lastSeqId == NP_MATCHING2_SIG_SEQ_ID_MAX)
+		s_lastSeqId = 1;
+	else
+		++s_lastSeqId;
+	seqId = s_lastSeqId | NP_MATCHING2_SIG_SEQ_ID_FLAG;
+	ret = npMatching2SigPutAttrU32(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SEQ_ID, seqId);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SESSION_ID1,
+		payload->sessionId1);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2SigPutAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_SESSION_ID2,
+		payload->sessionId2);
+	if (ret < 0)
+		return ret;
+	if (msgType == NP_MATCHING2_SIG_PEER_MSG_OFFER || msgType == NP_MATCHING2_SIG_PEER_MSG_SELECT) {
+		ret = npMatching2SigPutAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_KEY, payload->key,
+			sizeof(payload->key));
+		if (ret < 0)
+			return ret;
+	}
+	if (msgType == NP_MATCHING2_SIG_PEER_MSG_OFFER) {
+		ret = npMatching2SigPutAttrU16(buf, size, &offset, NP_MATCHING2_SIG_ATTR_NAT_STATUS,
+			payload->natStatus);
+		if (ret < 0)
+			return ret;
+	}
+	if (msgType == NP_MATCHING2_SIG_PEER_MSG_OFFER || msgType == NP_MATCHING2_SIG_PEER_MSG_SELECT) {
+		for (cand = payload->candidates; cand != NULL; cand = cand->next) {
+			/* a container: its length is filled in once its attributes are written */
+			candStart = offset;
+			ret = npMatching2SigPutAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_CANDIDATE,
+				NULL, 0);
+			if (ret < 0)
+				return ret;
+			ret = npMatching2SigPutAttrU32(buf, size, &offset,
+				NP_MATCHING2_SIG_ATTR_CAND_TYPE, cand->type);
+			if (ret < 0)
+				return ret;
+			ret = npMatching2SigPutAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_CAND_ADDR,
+				&cand->addr, sizeof(cand->addr));
+			if (ret < 0)
+				return ret;
+			ret = npMatching2SigPutAttr(buf, size, &offset, NP_MATCHING2_SIG_ATTR_CAND_PORT,
+				&cand->port, sizeof(cand->port));
+			if (ret < 0)
+				return ret;
+			if (msgType == NP_MATCHING2_SIG_PEER_MSG_SELECT) {
+				ret = npMatching2SigPutAttr(buf, size, &offset,
+					NP_MATCHING2_SIG_ATTR_CAND_MAPPED_ADDR, &cand->mappedAddr,
+					sizeof(cand->mappedAddr));
+				if (ret < 0)
+					return ret;
+				ret = npMatching2SigPutAttr(buf, size, &offset,
+					NP_MATCHING2_SIG_ATTR_CAND_MAPPED_PORT, &cand->mappedPort,
+					sizeof(cand->mappedPort));
+				if (ret < 0)
+					return ret;
+			}
+			ret = npMatching2SigPutAttr(buf, size, &candStart,
+				NP_MATCHING2_SIG_ATTR_CANDIDATE, NULL,
+				offset - candStart - NP_MATCHING2_SIG_ATTR_HEADER_SIZE);
+			if (ret < 0)
+				return ret;
+		}
+	}
+	if (seqIdOut != NULL)
+		*seqIdOut = seqId;
+	if (sizeOut != NULL)
+		*sizeOut = offset;
+	return 0;
+}
+
+/* to a peer in one of our rooms, as a unicast room message */
+int npMatching2SigSendPeerMsg(NpSigConn *conn, SceUInt32 msgType, const NpSigPeerPayload *payload)
+{
+	SceNpMatching2ContextId ctxId;
+	SceNpMatching2RoomMemberId memberId;
+	SceSize size;
+	SceNpMatching2RequestId reqId;
+	SceNpMatching2RoomId roomId;
+	SceNpMatching2SendRoomMessageRequest req;
+	int ret;
+
+	ret = npMatching2SigFindRoomMember(npMatching2SigGetGlobal(), &conn->localNpId,
+		&conn->peerNpId, &ctxId, &roomId, &memberId, 0);
+	if (ret >= 0) {
+		ret = npMatching2SigEncodePeerMsg(NULL, 0, msgType, payload, NULL, &size);
+		if (ret >= 0) {
+			SceUInt8 *buf = (SceUInt8 *)npMatching2Malloc(size);
+			if (buf != NULL) {
+				ret = npMatching2SigEncodePeerMsg(buf, size, msgType, payload,
+					&conn->impsSeqId, NULL);
+				if (ret >= 0) {
+					sceClibMemset(&req, 0, sizeof(req));
+					req.roomId = roomId;
+					req.castType = SCE_NP_MATCHING2_CASTTYPE_UNICAST;
+					req.dst.unicastTarget = memberId;
+					req.msg = buf;
+					req.msgLen = size;
+					ret = npMatching2SignalingSendRoomMessage(ctxId, &req, NULL,
+						&reqId);
+				}
+			} else {
+				ret = SCE_NP_MATCHING2_SIGNALING_ERROR_OUT_OF_MEMORY;
+			}
+			if (buf != NULL)
+				npMatching2Free(buf);
+		}
+	}
+	return ret;
 }
 
 STUB_FUNC(int, npMatching2SigGetPeerNetInfo, (SceNpMatching2ContextId ctxId,

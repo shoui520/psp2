@@ -33,7 +33,7 @@ bool Request::setTarget(void *target)
 
 Request::Request()
 {
-	m_internal = false;
+	m_internal = NP_MATCHING2_REQUEST_SOURCE_TITLE;
 	m_optParam = NULL;
 	m_requestId = 0;
 	m_ctx = NULL;

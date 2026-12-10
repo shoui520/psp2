@@ -48,6 +48,10 @@
 /* the library's own errors, never handed to the title */
 #define NP_MATCHING2_ERROR_NULL_POINTER		(int)0x80558601
 #define NP_MATCHING2_ERROR_NOT_HANDLED		(int)0x80558602	/* the query is for another level */
+
+/* who a request is for, in bits 28.. of its id (names ours): the title, or signaling's own */
+#define NP_MATCHING2_REQUEST_SOURCE_TITLE	0
+#define NP_MATCHING2_REQUEST_SOURCE_SIGNALING	3
 #define NP_MATCHING2_ERROR_BAD_STATE		(int)0x80558603
 #define NP_MATCHING2_ERROR_FAILED		(int)0x80558604	/* no buffer, a bad server list or reply */
 #define NP_MATCHING2_ERROR_NULL_OUTPUT		(int)0x80558605
@@ -539,7 +543,7 @@ int npMatching2SignalingGetPort(SceUShort16 *port);
 int npMatching2SendRoomMessage(SceNpMatching2ContextId ctxId,
 	const SceNpMatching2SendRoomMessageRequest *reqParam,
 	const SceNpMatching2RequestOptParam *optParam, SceNpMatching2RequestId *assignedReqId,
-	bool internal);
+	SceUInt8 internal);
 
 /* the request the peer address queue sends for a room */
 int npMatching2GetRoomPeerAddr(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
@@ -614,7 +618,7 @@ public:
 
 	const SceNpMatching2RequestOptParam *m_optParam;
 	SceNpMatching2RequestId m_requestId;
-	bool m_internal;		/* sent by the library, not by the title */
+	SceUInt8 m_internal;	/* who sent it: NP_MATCHING2_REQUEST_SOURCE_* */
 	Ctx *m_ctx;
 	Server *m_server;
 	void *m_target;			/* the lobby or room */
@@ -2749,7 +2753,7 @@ public:
 	virtual const SceNpCommunicationId *getCommunicationId(void) const = 0;
 	virtual const SceNpCommunicationPassphrase *getPassphrase(void) const = 0;
 	/* numbers a request's transaction and sets its callback, argument and timeout */
-	virtual void setupTransaction(const SceNpMatching2RequestOptParam *optParam, bool internal,
+	virtual void setupTransaction(const SceNpMatching2RequestOptParam *optParam, SceUInt8 internal,
 		SceNpMatching2RequestId *requestId, AutoPtr<Transaction> &transaction) = 0;
 	/* numbers a request run without a transaction and resolves its option parameters */
 	virtual void resolveOptParam(const SceNpMatching2RequestOptParam *optParam,
@@ -2782,7 +2786,7 @@ public:
 	{
 		return &m_passPhrase;
 	}
-	virtual void setupTransaction(const SceNpMatching2RequestOptParam *optParam, bool internal,
+	virtual void setupTransaction(const SceNpMatching2RequestOptParam *optParam, SceUInt8 internal,
 		SceNpMatching2RequestId *requestId, AutoPtr<Transaction> &transaction);
 	virtual void resolveOptParam(const SceNpMatching2RequestOptParam *optParam,
 		SceNpMatching2RequestId *requestId, SceNpMatching2RequestOptParam *resolved);
@@ -2830,7 +2834,7 @@ public:
 	int connectServer(void);
 	int nextServer(void);
 	int disconnect(void);
-	SceNpMatching2RequestId makeRequestId(bool internal, SceUShort16 appReqId);
+	SceNpMatching2RequestId makeRequestId(SceUInt8 internal, SceUShort16 appReqId);
 	int findServer(SceNpMatching2ServerId serverId, Server **server);
 
 	SceNpMatching2ContextId m_ctxId;

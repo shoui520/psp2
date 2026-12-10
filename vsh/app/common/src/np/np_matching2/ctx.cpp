@@ -248,7 +248,7 @@ int Ctx::setDefaultRequestOptParam(const SceNpMatching2RequestOptParam *optParam
 	return 0;
 }
 
-void Ctx::setupTransaction(const SceNpMatching2RequestOptParam *optParam, bool internal,
+void Ctx::setupTransaction(const SceNpMatching2RequestOptParam *optParam, SceUInt8 internal,
 	SceNpMatching2RequestId *requestId, AutoPtr<Transaction> &transaction)
 {
 	SceUShort16 appReqId = 0;
@@ -310,7 +310,7 @@ void Ctx::resolveOptParam(const SceNpMatching2RequestOptParam *optParam,
 	}
 	if (timeout == 0)
 		timeout = CTX_REQUEST_TIMEOUT_DEFAULT;
-	id = makeRequestId(false, appReqId);
+	id = makeRequestId(NP_MATCHING2_REQUEST_SOURCE_TITLE, appReqId);
 	resolved->cbFunc = cbFunc;
 	resolved->cbFuncArg = cbFuncArg;
 	resolved->timeout = timeout;
@@ -648,7 +648,7 @@ int Ctx::disconnect(void)
 	return 0;
 }
 
-SceNpMatching2RequestId Ctx::makeRequestId(bool internal, SceUShort16 appReqId)
+SceNpMatching2RequestId Ctx::makeRequestId(SceUInt8 internal, SceUShort16 appReqId)
 {
 	SceNpMatching2RequestId id;
 	SceUChar8 serial;
