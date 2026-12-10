@@ -2,23 +2,7 @@
  * The settings XML's list_item element (0x81002200..0x81002308): an id, a title and a value.
  */
 #include <stddef.h>
-#include "element.h"
-
-class ListItemSchema : public ElementSchema {
-public:
-	virtual ~ListItemSchema();
-	virtual const ElementAttribute *getAttributeTable();
-};
-
-class ListItemElement : public Element {
-public:
-	ListItemElement(bool dynamic);
-	virtual ~ListItemElement();
-	virtual int getType()
-	{
-		return ELEMENT_TYPE_LIST_ITEM;
-	}
-};
+#include "element_types.h"
 
 static ElementAttribute s_listItemAttributes[] = {
 	{ "id", NULL, ElementIsNotEmpty },

@@ -27,9 +27,17 @@ struct ElementAttribute {
 	ElementAttributeValidator validate;
 };
 
-/* the element types the settings XML has */
+/* the element types the settings XML has (Element::getType; names ours, from the XML names) */
 enum ElementType {
-	ELEMENT_TYPE_LIST_ITEM = 5
+	ELEMENT_TYPE_SETTING_LIST = 0,
+	ELEMENT_TYPE_LABEL = 1,
+	ELEMENT_TYPE_BUTTON = 2,
+	ELEMENT_TYPE_LIST = 4,
+	ELEMENT_TYPE_LIST_ITEM = 5,
+	ELEMENT_TYPE_TEXT_FIELD = 6,
+	ELEMENT_TYPE_TOGGLE_SWITCH = 7,
+	ELEMENT_TYPE_SPACER = 8,
+	ELEMENT_TYPE_USER_CUSTOM = 9
 };
 
 /* an element type's attributes */

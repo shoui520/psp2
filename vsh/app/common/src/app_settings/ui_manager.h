@@ -1,0 +1,127 @@
+/*
+ * The settings UI an application shows from its settings XML (the settings core's
+ * ui_manager/ui_manager.cpp): the pages built from the XML's elements on the application's
+ * plugin, driven through the interface app_settings_plugin.cpp sets on the plugin.
+ *
+ * Sony's class, method and callback names are not in any binary; the interface slot and
+ * callback names follow ScePaf-RE's app_settings.h, the others are ours.
+ */
+#ifndef APP_SETTINGS_UI_MANAGER_H
+#define APP_SETTINGS_UI_MANAGER_H
+
+#include <stddef.h>
+#include <scetypes.h>
+#include <common/shared_ptr.h>
+#include <file/file.h>
+#include <plugin.h>
+#include <std/string>
+
+class Element;
+class XmlParser;
+
+namespace paf {
+namespace ui {
+class Widget;
+}
+namespace graph {
+class Surface;
+}
+}
+
+/* what the settings UI calls the application back with */
+typedef void (*AppSettingsPageCallback)(const char *pageId, SceInt32 type);
+typedef SceInt32 (*AppSettingsCheckVisibleCallback)(const char *elementId, bool *visible);
+typedef SceInt32 (*AppSettingsPreCreateCallback)(const char *elementId, Element *element);
+typedef SceInt32 (*AppSettingsPostCreateCallback)(const char *elementId, paf::ui::Widget *widget);
+typedef SceInt32 (*AppSettingsPressCallback)(const char *elementId, const char *newValue);
+typedef void (*AppSettingsTermCallback)(SceInt32 result);
+typedef wchar_t *(*AppSettingsGetStringCallback)(const char *elementId);
+typedef SceInt32 (*AppSettingsGetSurfaceCallback)(paf::graph::Surface **surface, const char *key);
+
+/* the callbacks the application passes to the interface's show */
+struct AppSettingsInterfaceCallbacks {
+	AppSettingsPageCallback onStartPageTransition;
+	AppSettingsPageCallback onPageActivate;
+	AppSettingsPageCallback onPageDeactivate;
+	AppSettingsCheckVisibleCallback onCheckVisible;
+	AppSettingsPreCreateCallback onPreCreate;
+	AppSettingsPostCreateCallback onPostCreate;
+	AppSettingsPressCallback onPress;
+	AppSettingsPressCallback onPress2;
+	AppSettingsTermCallback onTerm;
+	AppSettingsGetStringCallback onGetString;
+	AppSettingsGetSurfaceCallback onGetSurface;
+};
+
+/* the UI's copy: the application's callbacks around one the interface never sets */
+struct UIManagerCallbacks {
+	AppSettingsPageCallback onStartPageTransition;
+	AppSettingsPageCallback onPageActivate;
+	AppSettingsPageCallback onPageDeactivate;
+	AppSettingsCheckVisibleCallback onCheckVisible;
+	AppSettingsPreCreateCallback onPreCreate;
+	AppSettingsPostCreateCallback onPostCreate;
+	AppSettingsPressCallback onPress;
+	AppSettingsPressCallback onPress2;
+	void *notSetByInterface;	/* left NULL by show */
+	AppSettingsTermCallback onTerm;
+	AppSettingsGetStringCallback onGetString;
+	AppSettingsGetSurfaceCallback onGetSurface;
+};
+
+/* the settings UI on the application's plugin: one, made by the plugin's init */
+class UIManager {
+public:
+	UIManager();
+	~UIManager();
+
+	/* the UI's parser, page stack and page factories made on the plugin */
+	int initialize(paf::Plugin *plugin);
+	/* the plugin and the callbacks set, then initialize */
+	int setup(paf::Plugin *plugin, UIManagerCallbacks *callbacks);
+	/* everything initialize made deleted */
+	int terminate();
+	/* the settings XML parsed and its first page (or pageId) opened */
+	int open(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId, SceInt32 option);
+	/* the open pages and the settings background closed */
+	int closeAllPages();
+	/* an element enabled or disabled */
+	int setElementEnabled(const char *elementId, bool enabled);
+
+	/* the interface's calls on the instance */
+	static int backToPage(const char *pageId, bool animate);
+	static int addElement(const char *elementId, SceInt32 position);
+	static int removeElement(const char *elementId);
+	static int reloadElement(const char *elementId, bool animate);
+	static int enableElement(const char *elementId);
+	static int disableElement(const char *elementId);
+	static int reloadPage(bool animate, SceInt32 option);
+	static int reloadPage2(bool animate);
+	static int setFooterButtonStatus(SceInt32 status, const char *buttonId);
+	static int addFooterButton(const char *buttonId, paf::wstring *label, SceInt32 position);
+	static int showFooter();
+	static int hideFooter();
+	static int showBackButton();
+	static int hideBackButton();
+	static int editText(const char *elementId);
+
+	/* the instance initialize set up; the interface's calls work on it */
+	static UIManager *s_instance;
+
+	paf::Plugin *m_plugin;
+	UIManagerCallbacks *m_callbacks;
+	void *m_pageStack;
+	XmlParser *m_parser;
+	void *m_page;
+	void *m_pageFrame;
+	SceInt32 *m_inputLock;
+	void *m_textEdit;
+	bool m_editing;		/* a text field is being edited */
+	bool m_editEnded;	/* the edit ended while m_editing */
+	SceInt32 m_popupHandle;
+	SceInt32 m_dialogHandle;
+	void *m_itemFactory;
+	void *m_listItemFactory;
+};
+
+#endif

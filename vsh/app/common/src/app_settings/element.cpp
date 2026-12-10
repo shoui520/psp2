@@ -64,3 +64,13 @@ paf::string *SceAppSettings_DDFAF536(Element *element)
 {
 	return &element->m_text;
 }
+
+int Element::validate()
+{
+	return m_schema->validate(&m_attributes, this);
+}
+
+void Element::setDynamic(bool dynamic)
+{
+	m_dynamic = dynamic;
+}

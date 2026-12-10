@@ -11,19 +11,19 @@
 #include <plugin.h>
 #include <ini_file_processor/ini_file_processor.h>
 #include "app_settings_internal.h"
+#include "ui_manager.h"
 
 /* a key: at most 127 letters, digits, '_' and '/' */
 #define APP_SETTINGS_KEY_MAX_LENGTH	127
 #define PAF_CTYPE_ALNUM			7	/* upper, lower and digit */
 
-AppSettingsAllocFunc g_appSettingsAlloc = NULL;
-AppSettingsReallocFunc g_appSettingsRealloc = NULL;
-AppSettingsFreeFunc g_appSettingsFree = NULL;
+/* the settings UI, made by the plugin's init; shown between show and its term callback */
+static UIManager *s_uiManager = NULL;
+static bool s_shown = false;
+static AppSettingsTermCallback s_termCallback = NULL;
+static UIManagerCallbacks s_callbacks;
 
-static AppSettings s_appSettings;
-static paf::thread::RMutex s_appSettingsMutex("SceSettingsAppSettingsLwMutex", 0);
-
-static int setDefaultValue(const char *key, const char *defaultValue, void *arg);
+extern "C" int SceAppSettings_984AF519(const AppSettingsInitParam *param, AppSettings **instance);
 
 extern "C" int module_start(SceSize arglen, const void *argp)
 {
@@ -37,9 +37,182 @@ extern "C" int module_stop(SceSize arglen, const void *argp)
 	return SCE_OK;
 }
 
+/*
+ * The interface paf::Plugin::GetInterface(1) gives the application: each call fails before the
+ * plugin's init made the settings UI.
+ */
+static int appSettingsShow(const AppSettingsInterfaceCallbacks *callbacks);
+static int appSettingsCloseAllPages();
+
+static int appSettingsOpen(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return s_uiManager->open(xmlFile, pageId, 0);
+}
+
+static int appSettingsBackToPage(const char *pageId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::backToPage(pageId, false);
+}
+
+static int appSettingsAddElement(const char *elementId, SceInt32 position)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::addElement(elementId, position);
+}
+
+static int appSettingsRemoveElement(const char *elementId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::removeElement(elementId);
+}
+
+static int appSettingsReloadElement(const char *elementId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::reloadElement(elementId, false);
+}
+
+static int appSettingsEnableElement(const char *elementId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::enableElement(elementId);
+}
+
+static int appSettingsDisableElement(const char *elementId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::disableElement(elementId);
+}
+
+static int appSettingsReloadPage()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::reloadPage(false, 0);
+}
+
+static int appSettingsReloadPage2()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::reloadPage2(false);
+}
+
+static int appSettingsSetFooterButtonStatus(SceInt32 status, const char *buttonId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::setFooterButtonStatus(status, buttonId);
+}
+
+/* no settings UI: nothing to add the button to, not an error */
+static int appSettingsAddFooterButton(const char *buttonId, paf::wstring *label, SceInt32 position)
+{
+	if (s_uiManager == NULL)
+		return SCE_OK;
+	return UIManager::addFooterButton(buttonId, label, position);
+}
+
+static int appSettingsShowFooter()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::showFooter();
+}
+
+static int appSettingsHideFooter()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::hideFooter();
+}
+
+static int appSettingsShowBackButton()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::showBackButton();
+}
+
+static int appSettingsHideBackButton()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::hideBackButton();
+}
+
+static int appSettingsEditText(const char *elementId)
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	return UIManager::editText(elementId);
+}
+
+/* the interface's table (slot names from ScePaf-RE's app_settings.h) */
+struct AppSettingsInterface {
+	int (*show)(const AppSettingsInterfaceCallbacks *callbacks);
+	int (*open)(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId);
+	int (*backToPage)(const char *pageId);
+	int (*addElement)(const char *elementId, SceInt32 position);
+	int (*removeElement)(const char *elementId);
+	int (*reloadElement)(const char *elementId);
+	int (*enableElement)(const char *elementId);
+	int (*disableElement)(const char *elementId);
+	int (*reloadPage)();
+	int (*reloadPage2)();
+	int (*setFooterButtonStatus)(SceInt32 status, const char *buttonId);
+	int (*addFooterButton)(const char *buttonId, paf::wstring *label, SceInt32 position);
+	int (*showFooter)();
+	int (*hideFooter)();
+	int (*showBackButton)();
+	int (*hideBackButton)();
+	int (*editText)(const char *elementId);
+	int (*closeAllPages)();
+};
+
+static AppSettingsInterface s_interface = {
+	appSettingsShow,
+	appSettingsOpen,
+	appSettingsBackToPage,
+	appSettingsAddElement,
+	appSettingsRemoveElement,
+	appSettingsReloadElement,
+	appSettingsEnableElement,
+	appSettingsDisableElement,
+	appSettingsReloadPage,
+	appSettingsReloadPage2,
+	appSettingsSetFooterButtonStatus,
+	appSettingsAddFooterButton,
+	appSettingsShowFooter,
+	appSettingsHideFooter,
+	appSettingsShowBackButton,
+	appSettingsHideBackButton,
+	appSettingsEditText,
+	appSettingsCloseAllPages
+};
+
 /* the plugin's pre-init, start and stop steps: nothing to do */
 extern "C" void SceAppSettings_B3935DD3(paf::Plugin *plugin)
 {
+}
+
+/* the plugin's init: the settings UI made and the interface set */
+extern "C" void SceAppSettings_D906433B(paf::Plugin *plugin)
+{
+	s_termCallback = NULL;
+	sce_paf_memset(&s_callbacks, 0, sizeof(s_callbacks));
+	s_uiManager = new UIManager();
+	s_shown = false;
+	plugin->SetInterface(1, &s_interface);
 }
 
 extern "C" void SceAppSettings_ED46CAFD(paf::Plugin *plugin)
@@ -49,6 +222,80 @@ extern "C" void SceAppSettings_ED46CAFD(paf::Plugin *plugin)
 extern "C" void SceAppSettings_D58DE5C7(paf::Plugin *plugin)
 {
 }
+
+/* the plugin's exit: the settings UI deleted */
+extern "C" void SceAppSettings_2CE1780F(paf::Plugin *plugin)
+{
+	if (s_uiManager != NULL) {
+		delete s_uiManager;
+		s_uiManager = NULL;
+	}
+}
+
+/* the settings UI ended: torn down, then the application's own term callback */
+static void appSettingsOnTerm(SceInt32 result)
+{
+	if (s_uiManager != NULL)
+		s_uiManager->terminate();
+	s_shown = false;
+	if (s_termCallback != NULL)
+		s_termCallback(result);
+}
+
+/* the settings UI shown on app_settings_plugin from the settings XML getInstance was given */
+static int appSettingsShow(const AppSettingsInterfaceCallbacks *callbacks)
+{
+	AppSettings *settings;
+	int ret;
+
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	if (s_shown)
+		return SCE_OK;
+
+	s_callbacks.onStartPageTransition = callbacks->onStartPageTransition;
+	s_callbacks.onPageActivate = callbacks->onPageActivate;
+	s_callbacks.onPageDeactivate = callbacks->onPageDeactivate;
+	s_callbacks.onCheckVisible = callbacks->onCheckVisible;
+	s_callbacks.onPreCreate = callbacks->onPreCreate;
+	s_callbacks.onPostCreate = callbacks->onPostCreate;
+	s_callbacks.onPress = callbacks->onPress;
+	s_callbacks.onPress2 = callbacks->onPress2;
+	s_callbacks.onTerm = appSettingsOnTerm;
+	s_callbacks.onGetString = callbacks->onGetString;
+	s_callbacks.onGetSurface = callbacks->onGetSurface;
+	s_termCallback = callbacks->onTerm;
+
+	ret = s_uiManager->setup(paf::Plugin::Find("app_settings_plugin"), &s_callbacks);
+	if (ret != SCE_OK)
+		return ret;
+
+	SceAppSettings_984AF519(NULL, &settings);
+	paf::common::SharedPtr<paf::File> xmlFile = settings->m_xmlFile;
+	ret = s_uiManager->open(xmlFile, NULL, 0);
+	if (ret != SCE_OK)
+		return ret;
+	s_shown = true;
+	return SCE_OK;
+}
+
+static int appSettingsCloseAllPages()
+{
+	if (s_uiManager == NULL)
+		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
+	if (!s_shown)
+		return SCE_OK;
+	return s_uiManager->closeAllPages();
+}
+
+AppSettingsAllocFunc g_appSettingsAlloc = NULL;
+AppSettingsReallocFunc g_appSettingsRealloc = NULL;
+AppSettingsFreeFunc g_appSettingsFree = NULL;
+
+static AppSettings s_appSettings;
+static paf::thread::RMutex s_appSettingsMutex("SceSettingsAppSettingsLwMutex", 0);
+
+static int setDefaultValue(const char *key, const char *defaultValue, void *arg);
 
 static inline int checkKey(const char *key)
 {
