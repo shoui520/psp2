@@ -24,7 +24,7 @@ public:
 	bool CheckAac(VideoProfilerTrackFormat *format);
 	int CheckAudio(VideoProfilerTrackFormat *format);
 	bool CheckTrack(VideoProfilerTrackFormat *format);
-	bool CheckText(VideoProfilerTrackFormat *format);
+	int CheckText(VideoProfilerTrackFormat *format);
 	bool CheckMovie();
 
 private:

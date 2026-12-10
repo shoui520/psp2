@@ -12,6 +12,10 @@
 #include "videoprofiler_read_cache.h"
 #include "videoprofiler_stream.h"
 
+/* SceLibFflMp4's FF4 session */
+extern "C" int Ff4CreateSession(const FflVuMp4Callbacks *callbacks, Ff4SessionImpl **session);
+extern "C" int Ff4DestroySession(Ff4SessionImpl *session);
+
 /* what Open asks of SceLibFflMp4 when reopening a file */
 #define VIDEO_PROFILER_MP4_FFL_MEMORY_SIZE	0x360000
 #define VIDEO_PROFILER_MP4_FFL_BUFFER_SIZE	0x100000

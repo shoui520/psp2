@@ -23,7 +23,47 @@ public:
 	virtual int Close() = 0;
 };
 
-class VideoProfilerMovie;
+struct VideoProfilerTrackFormat;
+
+/* the kinds of track a movie keeps */
+#define VIDEO_PROFILER_TRACK_VIDEO	0
+#define VIDEO_PROFILER_TRACK_AUDIO	1
+#define VIDEO_PROFILER_TRACK_TEXT	2
+#define VIDEO_PROFILER_TRACK_THUMBNAIL	3
+
+/* what a movie's headers say */
+struct VideoProfilerMovieInfo {
+	bool fragmented;
+	bool playable;
+	SceUInt64 duration;
+	SceUInt32 timescale;
+	SceUInt32 majorBrand;
+	SceUInt32 trackCount;
+};
+
+/* a video file's movie: its tracks by kind */
+class VideoProfilerMovie {
+public:
+	virtual ~VideoProfilerMovie() {}
+	virtual int GetInfo(VideoProfilerMovieInfo **info) = 0;
+	virtual int GetTrack(SceUInt32 trackNumber, VideoProfilerTrackFormat **format) = 0;
+	virtual int GetTrackCount(int kind, int *count) = 0;
+	virtual int GetVideoTrack(int index, VideoProfilerTrackFormat **format) = 0;
+	virtual int GetAudioTrack(int index, VideoProfilerTrackFormat **format) = 0;
+	virtual int GetTextTrack(int index, VideoProfilerTrackFormat **format) = 0;
+	virtual int GetThumbnailTrack(int index, VideoProfilerTrackFormat **format) = 0;
+	virtual bool IsProtected() = 0;
+	/* the time playable from the first size bytes of the movie's file of fileSize bytes */
+	virtual int GetPlayableTime(int reserved, SceUInt64 size, SceInt64 fileSize,
+				    SceUInt32 timescale, SceInt64 *time) = 0;
+	/* the same for the file at path */
+	virtual int GetPlayableTimeOfFile(const char *path, SceUInt64 size, SceInt64 fileSize,
+					  SceUInt32 timescale, SceInt64 *time) = 0;
+	virtual bool HasSidecar() = 0;
+	virtual int SelectLanguage(int kind, int language) = 0;
+	virtual int Open() = 0;
+	virtual int Close() = 0;
+};
 
 /* a video's profile: the movie read from the file, and the files kept beside it */
 class VideoProfilerContent {

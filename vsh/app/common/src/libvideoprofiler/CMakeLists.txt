@@ -22,6 +22,7 @@ psp2_module(vs0_vsh_common_libvideoprofiler KIND user COMPILER snc SOURCES
 	videoprofiler_mpeg4_parser.cpp
 	videoprofiler_playback_checker.cpp
 	videoprofiler_ets_hndl.cpp
+	videoprofiler_mp4_movie.cpp
 	videoprofiler_mp4_check.cpp
 	videoprofiler_byte_order.cpp
 	videoprofiler_stream.cpp
@@ -62,6 +63,10 @@ set_source_files_properties(
 # the Marlin DRM uses libSceCes's UTF-16 endian setting, which only the library's own header declares
 set_source_files_properties(videoprofiler_drm_mnv.cpp
 	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src")
+
+# the movie reads the profile boxes into libSceMp4Rec's FF4 parameter structures
+set_source_files_properties(videoprofiler_mp4_movie.cpp
+	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec")
 
 # libSceCes's files, with libpaf's inlining budget for them
 set_source_files_properties(

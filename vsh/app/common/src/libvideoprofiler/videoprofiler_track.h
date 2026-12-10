@@ -10,6 +10,8 @@
 #define VIDEO_PROFILER_CODEC_MPEG4	0
 #define VIDEO_PROFILER_CODEC_AVC	1
 #define VIDEO_PROFILER_CODEC_AAC	100
+#define VIDEO_PROFILER_CODEC_TEXT	200
+#define VIDEO_PROFILER_CODEC_JPEG	300
 #define VIDEO_PROFILER_CODEC_UNKNOWN	(-1)
 
 #define VIDEO_PROFILER_AVC_PROFILE_BASELINE	3
@@ -84,6 +86,15 @@ struct VideoProfilerAacInfo {
 	SceUInt8 audioObjectType;
 };
 
+/* a movie's thumbnail track: one image sample */
+struct VideoProfilerThumbnailInfo {
+	SceUInt32 size;
+	SceUInt32 width;
+	SceUInt32 height;
+	char path[260];			/* the movie's, not terminated */
+	SceUInt64 offset;
+};
+
 /* a track and its format details */
 struct VideoProfilerTrackFormat {
 	VideoProfilerTrack *track;
@@ -91,6 +102,7 @@ struct VideoProfilerTrackFormat {
 		VideoProfilerAvcInfo *avc;
 		VideoProfilerMpeg4Info *mpeg4;
 		VideoProfilerAacInfo *aac;
+		VideoProfilerThumbnailInfo *thumbnail;
 	};
 };
 

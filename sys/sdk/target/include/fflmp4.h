@@ -105,6 +105,113 @@ typedef struct FflMp4MetadataInfo {
 	uint32_t size;			/* +0x0C */
 } FflMp4MetadataInfo; /* 0x10 */
 
+/* a range of the file */
+typedef struct VuMp4Range {
+	uint64_t offset;		/* +0x00 */
+	uint64_t size;			/* +0x08 */
+} VuMp4Range; /* 0x10 */
+
+typedef struct FflMp4MovieHeader {
+	uint64_t creation_time;		/* +0x00 */
+	uint64_t modification_time;	/* +0x08 */
+	uint32_t timescale;		/* +0x10 */
+	uint64_t duration;		/* +0x18 */
+	uint16_t rate_int;		/* +0x20 */
+	uint16_t rate_frac;		/* +0x22 */
+	uint8_t volume_int;		/* +0x24 */
+	uint8_t volume_frac;		/* +0x25 */
+	uint32_t matrix[9];		/* +0x28 */
+	uint32_t next_track_id;		/* +0x4C */
+} FflMp4MovieHeader; /* 0x50 */
+
+typedef struct FflMp4MediaHeader {
+	uint64_t creation_time;		/* +0x00 */
+	uint64_t modification_time;	/* +0x08 */
+	uint32_t timescale;		/* +0x10 */
+	uint64_t duration;		/* +0x18 */
+	uint16_t language;		/* +0x20 */
+} FflMp4MediaHeader; /* 0x28 */
+
+typedef struct FflMp4Handler {
+	uint32_t handler_type;		/* +0x00 */
+	VuMp4Range name;		/* +0x08 */
+} FflMp4Handler; /* 0x18 */
+
+typedef struct FflMp4ZpckInfo {
+	uint32_t fourcc;		/* +0x00 */
+	uint8_t version;		/* +0x04 */
+	uint16_t flags;			/* +0x06 */
+} FflMp4ZpckInfo; /* 0x08 */
+
+/* a sample entry's kind (FflMp4VisualEntryInfo.kind, FflMp4AudioEntryInfo.kind) */
+#define FFLMP4_ENTRY_VISUAL	1
+#define FFLMP4_ENTRY_AVC	2
+#define FFLMP4_ENTRY_AUDIO	3
+
+typedef struct FflMp4VisualEntryInfo {
+	uint32_t kind;			/* +0x00 */
+	uint32_t format;		/* +0x04 */
+	uint32_t data_ref_index;	/* +0x08 */
+	uint16_t width;			/* +0x0C */
+	uint16_t height;		/* +0x0E */
+	uint16_t horiz_res_int;		/* +0x10 */
+	uint16_t horiz_res_frac;	/* +0x12 */
+	uint16_t vert_res_int;		/* +0x14 */
+	uint16_t vert_res_frac;		/* +0x16 */
+	uint16_t frame_count;		/* +0x18 */
+	uint8_t compressor_name[32];	/* +0x1A */
+	uint16_t depth;			/* +0x3A */
+} FflMp4VisualEntryInfo; /* 0x3C */
+
+typedef struct FflMp4DecoderConfigInfo {
+	uint8_t object_type_indication;	/* +0x00 */
+	uint8_t stream_type;		/* +0x01 */
+	uint8_t up_stream;		/* +0x02 */
+	uint32_t buffer_size_db;	/* +0x04 */
+	uint32_t max_bitrate;		/* +0x08 */
+	uint32_t avg_bitrate;		/* +0x0C */
+	uint32_t dsi_size;		/* +0x10 */
+} FflMp4DecoderConfigInfo; /* 0x14 */
+
+typedef struct FflMp4AudioEntryInfo {
+	uint32_t kind;			/* +0x00 */
+	uint32_t format;		/* +0x04 */
+	uint32_t data_ref_index;	/* +0x08 */
+	uint16_t channel_count;		/* +0x0C */
+	uint16_t sample_size;		/* +0x0E */
+	uint16_t sample_rate_int;	/* +0x10 */
+	uint16_t sample_rate_frac;	/* +0x12 */
+} FflMp4AudioEntryInfo; /* 0x14 */
+
+typedef struct FflMp4AvcConfigInfo {
+	uint8_t configuration_version;	/* +0x00 */
+	uint8_t profile_indication;	/* +0x01 */
+	uint8_t profile_compatibility;	/* +0x02 */
+	uint8_t level_indication;	/* +0x03 */
+	uint8_t length_size_minus_one;	/* +0x04 */
+	uint32_t sps_count;		/* +0x08 */
+	uint32_t pps_count;		/* +0x0C */
+} FflMp4AvcConfigInfo; /* 0x10 */
+
+/* one sample and the rest of its chunk */
+typedef struct FflMp4SampleInfo {
+	uint32_t size;			/* +0x00 */
+	uint64_t offset;		/* +0x08 */
+	uint32_t duration;		/* +0x10 */
+	int sync;			/* +0x14 */
+	uint32_t composition_offset;	/* +0x18 */
+	int signed_composition;		/* +0x1C ctts version 1 */
+	uint32_t sample_desc_index;	/* +0x20 */
+	uint64_t chunk_rest_size;	/* +0x28 */
+	uint64_t chunk_rest_duration;	/* +0x30 */
+	uint32_t chunk_rest_count;	/* +0x38 */
+} FflMp4SampleInfo; /* 0x40 */
+
+/* libSceMp4Rec's (ff4_api.h) */
+struct Ff4FtypParam;
+struct Ff4ProfVideoParam;
+struct Ff4ProfAudioParam;
+
 int SceLibFflMp4_884A6E85(FflMp4File *file, uint32_t *out_count);
 int SceLibFflMp4_9EC15646(FflMp4File *file, struct FflMp4MtdtList *list, uint32_t *out_count);
 int SceLibFflMp4_A8C64E59(FflMp4File *file, struct FflMp4MtdtList *list, uint32_t index,
@@ -162,6 +269,45 @@ int SceLibFflMp4_C3B2C306(FflMp4File *file, uint32_t track_index, int with_frags
 			  uint64_t *out_duration);
 int SceLibFflMp4_7DED4377(FflMp4File *file, uint32_t option, const void *param);
 int SceLibFflMp4_25A5C555(FflMp4File *file, uint32_t track_index);
+
+int SceLibFflMp4_374CFD09(FflMp4File *file, struct Ff4FtypParam *out);
+int SceLibFflMp4_FF1253C6(FflMp4File *file, uint32_t brand, int *out_found);
+int SceLibFflMp4_E21A2982(FflMp4File *file, uint32_t index, uint32_t *out_profile);
+int SceLibFflMp4_07401E96(FflMp4File *file, uint32_t index, struct Ff4ProfVideoParam *out);
+int SceLibFflMp4_945C6E81(FflMp4File *file, uint32_t index, struct Ff4ProfAudioParam *out);
+int SceLibFflMp4_6E3172D8(FflMp4File *file, FflMp4MovieHeader *out);
+int SceLibFflMp4_98512D91(FflMp4File *file, uint64_t *out_duration);
+int SceLibFflMp4_6DAD9DD1(FflMp4File *file, uint32_t track_index, FflMp4MediaHeader *out);
+int SceLibFflMp4_83560726(FflMp4File *file, uint32_t track_index, FflMp4Handler *out);
+int SceLibFflMp4_D3C6FF96(FflMp4File *file, struct FflMp4MtdtList *list, uint32_t *out_index,
+			  FflMp4MetadataInfo *out_info, FflMp4ZpckInfo *out);
+int SceLibFflMp4_EB3B02C1(FflMp4File *file, struct FflMp4TrefList *list, uint32_t *out_count);
+int SceLibFflMp4_C511A702(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, FflMp4VisualEntryInfo *out);
+int SceLibFflMp4_B5D78F05(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, FflMp4AudioEntryInfo *out);
+int SceLibFflMp4_0881EF5C(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, FflMp4DecoderConfigInfo *out);
+int SceLibFflMp4_B7C8338D(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t buf_size, void *buf);
+int SceLibFflMp4_1981C193(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, FflMp4AvcConfigInfo *out);
+int SceLibFflMp4_E555CACB(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t param_index, uint32_t *out_size);
+int SceLibFflMp4_098F049C(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t param_index, uint32_t buf_size, void *buf);
+int SceLibFflMp4_2DB26DE3(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t param_index, uint32_t *out_size);
+int SceLibFflMp4_46FBC6C6(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t param_index, uint32_t buf_size, void *buf);
+int SceLibFflMp4_775F315D(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t *out_size);
+int SceLibFflMp4_871C4DC4(FflMp4File *file, struct FflMp4SampleDescList *list,
+			  uint32_t entry_index, uint32_t buf_size, void *buf);
+int SceLibFflMp4_3D8699A0(FflMp4File *file, uint32_t track_index, uint32_t sample,
+			  int chunk_rest, FflMp4SampleInfo *out);
+int SceLibFflMp4_81059EC0(FflMp4File *file, uint32_t track_index, uint64_t time, int inclusive,
+			  int chunk_rest, uint64_t *out_time, FflMp4SampleInfo *out);
 
 #ifdef __cplusplus
 }

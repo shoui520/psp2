@@ -19,10 +19,6 @@
 class VideoProfilerStream;
 class VideoProfilerFileReadCache;
 
-/* SceLibFflMp4's FF4 session */
-extern "C" int Ff4CreateSession(const FflVuMp4Callbacks *callbacks, Ff4SessionImpl **session);
-extern "C" int Ff4DestroySession(Ff4SessionImpl *session);
-
 /* what Open reads the file through */
 #define VIDEO_PROFILER_MP4_FFL_FILE	0
 #define VIDEO_PROFILER_MP4_FFL_MEMORY	2

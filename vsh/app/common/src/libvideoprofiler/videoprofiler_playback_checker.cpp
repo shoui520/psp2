@@ -266,7 +266,7 @@ bool VideoProfilerPlaybackChecker::CheckTrack(VideoProfilerTrackFormat *format)
 	return true;
 }
 
-bool VideoProfilerPlaybackChecker::CheckText(VideoProfilerTrackFormat *format)
+int VideoProfilerPlaybackChecker::CheckText(VideoProfilerTrackFormat *format)
 {
 	return true;
 }
