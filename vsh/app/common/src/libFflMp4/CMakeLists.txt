@@ -41,6 +41,7 @@ target_compile_definitions(vs0_vsh_common_libFflMp4 PRIVATE PSP2_STRIP_UNUSED VU
 target_link_options(vs0_vsh_common_libFflMp4 PRIVATE -Wl,--gc-sections)
 set_source_files_properties(
 	fflmp4_track.c
+	fflmp4_parse.c
 	../libSenvuabsFFsdk/vump4_util.c
 	../libSenvuabsFFsdk/vump4_parse_top.c
 	../libSenvuabsFFsdk/vump4_parse_media.c

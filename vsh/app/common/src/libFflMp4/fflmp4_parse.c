@@ -1122,6 +1122,84 @@ int fflmp4_get_box_flags(const FflMp4FileInfo *info, uint32_t *out_flags)
 }
 
 /* the entries of an MTDT box; values up to `max_loaded` bytes are read into memory */
+int fflmp4_parse_mtdf_entries(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      uint32_t count, FflMp4MtdfList *list)
+{
+	FflMp4MtdfEntry *entry = NULL;
+	VuMp4BoxHeader box;
+	FflMp4MtdtEntryRaw raw;
+	uint64_t pos = 0;
+	uint32_t i;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		for (i = 0; i < count; i++) {
+			if (size - pos < 6)
+				break;
+			ret = fflmp4_parse_mtdt_entry_box_mem(ctx, buf, offset + pos, size - pos, &box);
+			if (ret != VUMP4_OK)
+				break;
+			entry = vump4_pool_alloc(ctx, 1, sizeof(FflMp4MtdfEntry));
+			if (entry == NULL) {
+				ret = VUMP4_ERR_NO_MEMORY;
+				break;
+			}
+			ret = fflmp4_parse_mtdt_entry_mem(ctx, buf, box.payload_offset, box.payload_size,
+							  &raw);
+			if (ret != VUMP4_OK)
+				break;
+			entry->language = raw.language & 0x7FFF;
+			entry->encoding = raw.encoding;
+			ret = vump4_mem_dup_slice(ctx, buf, raw.data_offset, raw.data_size, 0, &entry->value);
+			if (ret != VUMP4_OK)
+				break;
+			entry->type = box.type;
+			entry->next = NULL;
+			if (list->head != NULL)
+				list->tail->next = entry;
+			else
+				list->head = entry;
+			list->tail = entry;
+			pos += box.box_size;
+			entry = NULL;
+		}
+	}
+	ff4_free_meta_item_list(ctx, (Ff4MetaItemNode *)entry);
+	return ret;
+}
+
+int fflmp4_read_mtdf_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			     uint32_t count, FflMp4MtdfList *list)
+{
+	uint8_t *buf = NULL;
+	uint64_t read = 0;
+	int ret;
+
+	if (ctx == NULL || io == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		buf = vump4_pool_alloc(ctx, 1, size);
+		if (buf == NULL) {
+			ret = VUMP4_ERR_NO_MEMORY;
+		} else {
+			ret = vump4_io_seek(ctx, io, offset, 0);
+			if (ret == VUMP4_OK) {
+				ret = vump4_io_read(ctx, io, buf, size, &read);
+				if (ret == VUMP4_OK) {
+					if (read != size)
+						ret = VUMP4_ERR_IO;
+					else
+						ret = fflmp4_parse_mtdf_entries(ctx, buf, 0, size, count, list);
+				}
+			}
+		}
+	}
+	vump4_pool_free(ctx, buf);
+	return ret;
+}
+
 int fflmp4_parse_mtdt_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			      uint32_t count, uint32_t max_loaded, FflMp4MtdtList *list)
 {
@@ -1150,20 +1228,20 @@ int fflmp4_parse_mtdt_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint
 							 &raw);
 			if (ret != VUMP4_OK)
 				break;
-			entry->utf16 = (int16_t)raw.language < 0;
+			entry->utf16 = (raw.language >> 15) & 1;
 			entry->language = raw.language & 0x7FFF;
 			entry->encoding = raw.encoding;
-			if (max_loaded >= raw.data_size) {
+			if (raw.data_size > max_loaded) {
+				entry->loaded = 0;
+				vump4_memcpy(ctx, &entry->value.file, sizeof(VuMp4Range), &raw.data_offset,
+					     sizeof(VuMp4Range));
+			} else {
 				entry->loaded = 1;
 				entry->value.mem.size = raw.data_size;
 				ret = vump4_io_read_alloc(ctx, io, raw.data_offset, raw.data_size,
 							  (void **)&entry->value.mem.data);
 				if (ret != VUMP4_OK)
 					break;
-			} else {
-				entry->loaded = 0;
-				vump4_memcpy(ctx, &entry->value.file, sizeof(VuMp4Range), &raw.data_offset,
-					     sizeof(VuMp4Range));
 			}
 			entry->type = box.type;
 			entry->next = NULL;
@@ -1221,5 +1299,123 @@ int fflmp4_read_zpck(VuMp4Context *ctx, void *io, const FflMp4UuidChild *mtdt, F
 		}
 	}
 	fflmp4_free_mtdt_list(ctx, list);
+	return ret;
+}
+
+/* the ES_ID_Inc among the sub-descriptors of an MP4_IOD */
+int fflmp4_parse_iod_children(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      FflMp4Iod *iod)
+{
+	VuMp4BoxHeader desc;
+	uint32_t *track_id = NULL;
+	uint32_t value;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || iod == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (iod->es_track_id != NULL) {
+		ret = VUMP4_ERR_INTERNAL;
+	} else {
+		while (size - pos >= 2) {
+			ret = vump4_parse_desc_mem(ctx, buf, offset + pos, size - pos, &desc);
+			if (ret != VUMP4_OK)
+				break;
+			if (desc.type == FFLMP4_DESC_ES_ID_INC && iod->es_track_id == NULL) {
+				track_id = vump4_pool_alloc(ctx, 1, sizeof(uint32_t));
+				if (track_id == NULL) {
+					ret = VUMP4_ERR_NO_MEMORY;
+					break;
+				}
+				ret = fflmp4_parse_es_id_inc_mem(ctx, buf, desc.payload_offset,
+								 desc.payload_size, &value);
+				if (ret != VUMP4_OK)
+					break;
+				*track_id = value;
+				iod->es_track_id = track_id;
+				track_id = NULL;
+			}
+			pos += desc.box_size;
+		}
+	}
+	fflmp4_free_es_track_id(ctx, track_id);
+	return ret;
+}
+
+/* the MP4_IOD in the payload of an iods box */
+int fflmp4_parse_iod_desc(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  FflMp4Iod **out_iod)
+{
+	VuMp4BoxHeader desc;
+	FflMp4IodRaw raw;
+	FflMp4Iod *iod = NULL;
+	uint64_t pos = 0;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out_iod == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (*out_iod != NULL) {
+		ret = VUMP4_ERR_INTERNAL;
+	} else {
+		while (size - pos >= 2) {
+			ret = vump4_parse_desc_mem(ctx, buf, offset + pos, size - pos, &desc);
+			if (ret != VUMP4_OK)
+				break;
+			if (desc.type == FFLMP4_DESC_MP4_IOD && *out_iod == NULL) {
+				iod = vump4_pool_alloc(ctx, 1, sizeof(FflMp4Iod));
+				if (iod == NULL) {
+					ret = VUMP4_ERR_NO_MEMORY;
+					break;
+				}
+				ret = fflmp4_parse_iod_mem(ctx, buf, desc.payload_offset, desc.payload_size,
+							   &raw);
+				if (ret != VUMP4_OK)
+					break;
+				iod->od_id = (raw.bits >> 6) & 0x3FF;
+				iod->inline_profiles = (raw.bits >> 4) & 1;
+				iod->od_profile = raw.od_profile;
+				iod->scene_profile = raw.scene_profile;
+				iod->audio_profile = raw.audio_profile;
+				iod->visual_profile = raw.visual_profile;
+				iod->graphics_profile = raw.graphics_profile;
+				ret = fflmp4_parse_iod_children(ctx, buf, raw.desc_offset, raw.desc_size, iod);
+				if (ret != VUMP4_OK)
+					break;
+				*out_iod = iod;
+				iod = NULL;
+			}
+			pos += desc.box_size;
+		}
+	}
+	fflmp4_free_iod(ctx, iod);
+	return ret;
+}
+
+/* read the descriptor of an iods box and parse its MP4_IOD */
+int fflmp4_read_iod(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size, FflMp4Iod **out_iod)
+{
+	uint8_t *buf = NULL;
+	uint64_t bytes_read = 0;
+	int ret;
+
+	if (ctx == NULL || io == NULL || out_iod == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		buf = vump4_pool_alloc(ctx, 1, size);
+		if (buf == NULL) {
+			ret = VUMP4_ERR_NO_MEMORY;
+		} else {
+			ret = vump4_io_seek(ctx, io, offset, 0);
+			if (ret == VUMP4_OK)
+				ret = vump4_io_read(ctx, io, buf, size, &bytes_read);
+			if (ret == VUMP4_OK) {
+				if (bytes_read != size)
+					ret = VUMP4_ERR_IO;
+				else
+					ret = fflmp4_parse_iod_desc(ctx, buf, 0, size, out_iod);
+			}
+		}
+	}
+	vump4_pool_free(ctx, buf);
 	return ret;
 }

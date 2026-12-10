@@ -354,6 +354,118 @@ int fflmp4_get_usmt_child(FflMp4Moov *moov, uint32_t track_index, uint32_t type,
 	return ret;
 }
 
+/* MTDT entry `index` (1-based) */
+int fflmp4_get_mtdt_entry(FflMp4MtdtEntry *head, uint32_t index, FflMp4MtdtEntry **out_entry)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_entry != NULL)
+		*out_entry = head;
+	return ret;
+}
+
+/*
+ * First MTDT entry from entry `index` (1-based) on with type `type`, language
+ * `language` and encoding `encoding` (-1 matches any); returns its number too.
+ */
+int fflmp4_find_mtdt_entry(FflMp4MtdtEntry *head, uint32_t index, uint32_t type, int language,
+			   int encoding, uint32_t *out_index, FflMp4MtdtEntry **out_entry)
+{
+	FflMp4MtdtEntry *entry = NULL;
+	int ret;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	ret = fflmp4_get_mtdt_entry(head, index, &entry);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (entry == NULL)
+		return VUMP4_ERR_INTERNAL;
+	while (entry->type != type || (language != -1 && language != entry->language) ||
+	       (encoding != -1 && encoding != entry->encoding)) {
+		entry = entry->next;
+		index++;
+		if (entry == NULL)
+			return VUMP4_ERR_NOT_FOUND;
+	}
+	if (out_index != NULL)
+		*out_index = index;
+	if (out_entry != NULL)
+		*out_entry = entry;
+	return ret;
+}
+
+/* ZPCK table pair `index` (1-based) */
+int fflmp4_get_zpck_pair(Ff4NodePair *head, uint32_t index, Ff4NodePair **out_pair)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_pair != NULL)
+		*out_pair = head;
+	return ret;
+}
+
+/*
+ * First MTDF entry from entry `index` (1-based) on with type `type`, language
+ * `language` and encoding `encoding` (-1 matches any); returns its number too.
+ */
+int fflmp4_find_mtdf_entry(FflMp4MtdfEntry *head, uint32_t index, uint32_t type, int language,
+			   int encoding, uint32_t *out_index, FflMp4MtdfEntry **out_entry)
+{
+	FflMp4MtdfEntry *entry = NULL;
+	FflMp4MtdfEntry *node;
+	uint32_t i;
+	int ret;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	node = head;
+	i = 0;
+	ret = VUMP4_OK;
+	for (; node != NULL; node = node->next) {
+		if (++i == index)
+			break;
+	}
+	if (node == NULL)
+		ret = VUMP4_ERR_NOT_FOUND;
+	else
+		entry = node;
+	if (ret != VUMP4_OK)
+		return ret;
+	while (entry != NULL) {
+		if (entry->type == type && (language == -1 || language == entry->language) &&
+		    (encoding == -1 || encoding == entry->encoding))
+			break;
+		entry = entry->next;
+		index++;
+	}
+	if (entry == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_index != NULL)
+		*out_index = index;
+	if (out_entry != NULL)
+		*out_entry = entry;
+	return ret;
+}
+
 int fflmp4_free_mtdt_entries(VuMp4Context *ctx, FflMp4MtdtEntry *head)
 {
 	FflMp4MtdtEntry *next;
@@ -387,5 +499,75 @@ int fflmp4_free_mtdt_list(VuMp4Context *ctx, FflMp4MtdtList *list)
 		}
 		vump4_pool_free(ctx, list);
 	}
+	return ret;
+}
+
+int fflmp4_free_mtdf_list(VuMp4Context *ctx, FflMp4MtdfList *list)
+{
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (list != NULL) {
+		ff4_free_meta_item_list(ctx, (Ff4MetaItemNode *)list->head);
+		vump4_pool_free(ctx, list);
+	}
+	return ret;
+}
+
+int fflmp4_free_es_track_id(VuMp4Context *ctx, uint32_t *track_id)
+{
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (track_id != NULL)
+		vump4_pool_free(ctx, track_id);
+	return ret;
+}
+
+int fflmp4_free_iod(VuMp4Context *ctx, FflMp4Iod *iod)
+{
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (iod != NULL) {
+		if (iod->es_track_id != NULL)
+			vump4_pool_free(ctx, iod->es_track_id);
+		vump4_pool_free(ctx, iod);
+	}
+	return ret;
+}
+
+int fflmp4_free_iod_ref(VuMp4Context *ctx, FflMp4Iod **ref)
+{
+	FflMp4Iod *iod;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (ref != NULL) {
+		iod = *ref;
+		if (iod != NULL) {
+			if (iod->es_track_id != NULL)
+				vump4_pool_free(ctx, iod->es_track_id);
+			vump4_pool_free(ctx, iod);
+		}
+		vump4_pool_free(ctx, ref);
+	}
+	return ret;
+}
+
+int fflmp4_count_mtdt_entries(FflMp4MtdtEntry *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
 	return ret;
 }

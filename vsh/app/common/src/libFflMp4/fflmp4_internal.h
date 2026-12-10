@@ -67,6 +67,33 @@ typedef struct FflMp4IodsRaw {
 	uint64_t desc_size;		/* +0x10 */
 } FflMp4IodsRaw; /* 0x18 */
 
+/* MP4_IOD descriptor: ID and flags, the profile levels, then its sub-descriptors */
+typedef struct FflMp4IodRaw {
+	uint16_t bits;			/* +0x00 ID, URL flag, inline profiles flag */
+	uint8_t od_profile;		/* +0x02 */
+	uint8_t scene_profile;		/* +0x03 */
+	uint8_t audio_profile;		/* +0x04 */
+	uint8_t visual_profile;		/* +0x05 */
+	uint8_t graphics_profile;	/* +0x06 */
+	uint64_t desc_offset;		/* +0x08 */
+	uint64_t desc_size;		/* +0x10 */
+} FflMp4IodRaw; /* 0x18 */
+
+#define FFLMP4_DESC_ES_ID_INC	0x0E
+#define FFLMP4_DESC_MP4_IOD	0x10
+
+/* the initial object descriptor, as read */
+typedef struct FflMp4Iod {
+	uint16_t od_id;			/* +0x00 */
+	uint8_t inline_profiles;	/* +0x02 */
+	uint8_t od_profile;		/* +0x03 */
+	uint8_t scene_profile;		/* +0x04 */
+	uint8_t audio_profile;		/* +0x05 */
+	uint8_t visual_profile;		/* +0x06 */
+	uint8_t graphics_profile;	/* +0x07 */
+	uint32_t *es_track_id;		/* +0x08 ES_ID_Inc */
+} FflMp4Iod; /* 0x0C */
+
 /* stsz / stz2 */
 typedef struct FflMp4StszRaw {
 	uint32_t version_flags;		/* +0x00 */
@@ -148,6 +175,7 @@ typedef struct FflMp4MfroRaw {
 #define FFLMP4_BOX_MVPL	0x4D56504Cu
 #define FFLMP4_BOX_MTSM	0x4D54534Du
 #define FFLMP4_BOX_MTDT	0x4D544454u
+#define FFLMP4_BOX_MTDF	0x4D544446u
 #define FFLMP4_BOX_MTDF	0x4D544446u
 
 /* child box of a Sony uuid box */
@@ -510,6 +538,20 @@ typedef struct FflMp4MtdtList {
 	FflMp4MtdtEntry *tail;		/* +0x04 */
 } FflMp4MtdtList; /* 0x08 */
 
+/* MTDF entry: metadata always held in memory; freed as an FF4 meta item list */
+typedef struct FflMp4MtdfEntry {
+	uint32_t type;			/* +0x00 */
+	uint16_t language;		/* +0x04 */
+	uint16_t encoding;		/* +0x06 */
+	VuMp4BufSlice value;		/* +0x08 */
+	struct FflMp4MtdfEntry *next;	/* +0x18 */
+} FflMp4MtdfEntry; /* 0x20 */
+
+typedef struct FflMp4MtdfList {
+	FflMp4MtdfEntry *head;		/* +0x00 */
+	FflMp4MtdfEntry *tail;		/* +0x04 */
+} FflMp4MtdfList; /* 0x08 */
+
 #define FFLMP4_MTDT_ZPCK	10	/* MTDT entry type of the zpck header */
 
 /* a track's media duration, as set by the caller */
@@ -601,6 +643,10 @@ int fflmp4_parse_prof_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t
 			  VuMp4ElstHdrRaw *out);
 int fflmp4_parse_iods(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 		      FflMp4IodsRaw *out);
+int fflmp4_parse_iod_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			 FflMp4IodRaw *out);
+int fflmp4_parse_es_id_inc_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+			       uint64_t size, uint32_t *out_track_id);
 int fflmp4_parse_stts_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			  VuMp4ElstHdrRaw *out);
 int fflmp4_parse_ctts_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
@@ -651,9 +697,19 @@ int fflmp4_parse_mtdt_entry_box_io(VuMp4Context *ctx, void *io, uint64_t offset,
 int fflmp4_parse_mtdt_entry_box_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
 				    uint64_t avail, VuMp4BoxHeader *out);
 int fflmp4_get_box_flags(const FflMp4FileInfo *info, uint32_t *out_flags);
+int fflmp4_parse_mtdf_entries(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      uint32_t count, FflMp4MtdfList *list);
+int fflmp4_read_mtdf_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			     uint32_t count, FflMp4MtdfList *list);
 int fflmp4_parse_mtdt_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			      uint32_t count, uint32_t max_loaded, FflMp4MtdtList *list);
 int fflmp4_read_zpck(VuMp4Context *ctx, void *io, const FflMp4UuidChild *mtdt, Ff4ZpckHeader *out);
+int fflmp4_parse_iod_children(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      FflMp4Iod *iod);
+int fflmp4_parse_iod_desc(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  FflMp4Iod **out_iod);
+int fflmp4_read_iod(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+		    FflMp4Iod **out_iod);
 
 /* fflmp4_list.c */
 int fflmp4_free_uuid_children(VuMp4Context *ctx, FflMp4UuidChild *head);
@@ -675,8 +731,19 @@ int fflmp4_get_uuid_child(FflMp4UuidChild *head, uint32_t type, uint32_t index,
 			  FflMp4UuidChild **out_child);
 int fflmp4_get_usmt_child(FflMp4Moov *moov, uint32_t track_index, uint32_t type, uint32_t index,
 			  FflMp4UuidChild **out_child);
+int fflmp4_get_mtdt_entry(FflMp4MtdtEntry *head, uint32_t index, FflMp4MtdtEntry **out_entry);
+int fflmp4_find_mtdt_entry(FflMp4MtdtEntry *head, uint32_t index, uint32_t type, int language,
+			   int encoding, uint32_t *out_index, FflMp4MtdtEntry **out_entry);
+int fflmp4_get_zpck_pair(Ff4NodePair *head, uint32_t index, Ff4NodePair **out_pair);
+int fflmp4_find_mtdf_entry(FflMp4MtdfEntry *head, uint32_t index, uint32_t type, int language,
+			   int encoding, uint32_t *out_index, FflMp4MtdfEntry **out_entry);
 int fflmp4_free_mtdt_entries(VuMp4Context *ctx, FflMp4MtdtEntry *head);
 int fflmp4_free_mtdt_list(VuMp4Context *ctx, FflMp4MtdtList *list);
+int fflmp4_free_mtdf_list(VuMp4Context *ctx, FflMp4MtdfList *list);
+int fflmp4_free_es_track_id(VuMp4Context *ctx, uint32_t *track_id);
+int fflmp4_free_iod(VuMp4Context *ctx, FflMp4Iod *iod);
+int fflmp4_free_iod_ref(VuMp4Context *ctx, FflMp4Iod **ref);
+int fflmp4_count_mtdt_entries(FflMp4MtdtEntry *head, uint32_t *out_count);
 
 /* fflmp4_stco.c */
 int fflmp4_stco_cache_reset(FflMp4TrackReader *reader);

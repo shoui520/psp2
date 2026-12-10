@@ -568,6 +568,56 @@ int fflmp4_parse_iods(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t siz
 	return VUMP4_OK;
 }
 
+/* MP4_IOD descriptor body; URL descriptors are not supported */
+int fflmp4_parse_iod_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			 FflMp4IodRaw *out)
+{
+	const uint8_t *p;
+	FflMp4IodRaw raw;
+	uint16_t bits;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size < 7)
+		return VUMP4_ERR_FORMAT;
+
+	p = buf + (uintptr_t)offset;
+	vump4_memset(ctx, &raw, 0, sizeof(raw));
+	bits = vump4_be16(p);
+	if (bits & 0x20)
+		return VUMP4_ERR_FORMAT;
+	raw.od_profile = p[2];
+	raw.scene_profile = p[3];
+	raw.audio_profile = p[4];
+	raw.visual_profile = p[5];
+	raw.graphics_profile = p[6];
+	raw.desc_offset = offset + 7;
+	raw.desc_size = size - 7;
+	raw.bits = bits;
+	vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
+	return ret;
+}
+
+/* ES_ID_Inc descriptor: the ID of a track */
+int fflmp4_parse_es_id_inc_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			       uint32_t *out_track_id)
+{
+	uint32_t track_id;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out_track_id == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (size < 4) {
+		ret = VUMP4_ERR_FORMAT;
+	} else {
+		vump4_memset(ctx, &track_id, 0, sizeof(track_id));
+		track_id = vump4_be32(buf + (uintptr_t)offset);
+		vump4_memcpy(ctx, out_track_id, sizeof(track_id), &track_id, sizeof(track_id));
+	}
+	return ret;
+}
+
 int fflmp4_parse_stts_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size, VuMp4ElstHdrRaw *out)
 {
 	uint8_t hdr[8];
