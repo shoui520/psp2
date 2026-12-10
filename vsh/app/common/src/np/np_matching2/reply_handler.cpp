@@ -780,6 +780,45 @@ int LoginHandler::decode(const void *data, SceSize size)
 	return ret;
 }
 
+UpdateSessionHandler::UpdateSessionHandler(SceUInt32 userId, NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber)
+	: RequestHandler(0), m_userId(userId), m_sessionKey(sessionKey), m_worldNumber(worldNumber),
+	m_roomNumber(0), m_lobbyNumber(0)
+{
+}
+
+UpdateSessionHandler::~UpdateSessionHandler()
+{
+}
+
+int UpdateSessionHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (m_roomNumber != 0)
+		return npMatching2EncodeUpdateRoomSessionRequest(buf, size, getRequestId(), m_userId,
+			m_sessionKey, m_worldNumber, m_roomNumber);
+	if (m_lobbyNumber != 0)
+		return npMatching2EncodeUpdateLobbySessionRequest(buf, size, getRequestId(), m_userId,
+			m_sessionKey, m_worldNumber, m_lobbyNumber);
+	return NP_MATCHING2_ERROR_NULL_OUTPUT;
+}
+
+int UpdateSessionHandler::decode(const void *data, SceSize size)
+{
+	int ret;
+
+	if (m_roomNumber != 0)
+		ret = npMatching2DecodeUpdateRoomSessionReply();
+	else if (m_lobbyNumber != 0)
+		ret = npMatching2DecodeUpdateLobbySessionReply();
+	else
+		ret = NP_MATCHING2_ERROR_NOT_HANDLED;
+	if (ret >= 0)
+		complete(NULL);
+	return ret;
+}
+
 ConnectHandler::ConnectHandler(SceNpMatching2ServerId serverId,
 	const SceNpCommunicationId *commId, const SceNpCommunicationPassphrase *passPhrase)
 	: RequestHandler(SERVER_EVENT_CONNECT), m_serverId(serverId), m_commId(commId),

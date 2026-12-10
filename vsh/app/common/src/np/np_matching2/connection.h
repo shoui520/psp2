@@ -33,6 +33,14 @@ template <class SocketType> int Connection<SocketType>::init(const HostList *hos
 	return m_hostList.copy(hostList);
 }
 
+/* drops the socket and takes other hosts to connect to */
+template <class SocketType> int Connection<SocketType>::setHostList(const HostList *hostList)
+{
+	m_socket.term();
+	m_hostList.clear();
+	return m_hostList.copy(hostList);
+}
+
 /* how long an idle connection stays open, and how long resolving and connecting may take */
 #define CONNECTION_IDLE_TIMEOUT		60000000
 #define CONNECTION_CONNECT_TIMEOUT	5000000

@@ -257,6 +257,7 @@ class Transaction;
 class CtxVisitor;
 class Lobby;
 class Room;
+class Ticket;
 
 /* owns one object; the owner of a copy source loses it */
 template <class T> class AutoPtr {
@@ -858,6 +859,19 @@ public:
 	virtual int visitRoom(Room *room) = 0;
 };
 
+/* has the server of a session drop it */
+class DetachVisitor : public CtxVisitor {
+public:
+	DetachVisitor(Session *session);
+	virtual ~DetachVisitor();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	Session *m_session;
+};
+
 class Query : public CtxVisitor {
 public:
 	virtual ~Query() = 0;
@@ -1396,6 +1410,22 @@ public:
 	SceUShort16 *m_keepAliveInterval;
 };
 
+/* tells the server the user no longer has a lobby or room session: the number set is the one */
+class UpdateSessionHandler : public RequestHandler {
+public:
+	UpdateSessionHandler(SceUInt32 userId, NpMatching2ServerData *sessionKey,
+		SceNpMatching2WorldNumber worldNumber);
+	virtual ~UpdateSessionHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceUInt32 m_userId;
+	NpMatching2ServerData *m_sessionKey;
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+};
+
 /* the server's keep-alive request, sent by the library itself */
 class KeepAliveHandler : public RequestHandler {
 public:
@@ -1758,6 +1788,24 @@ union NpMatching2MessageUser {
 #define NP_MATCHING2_COMMAND_SEND_ROOM_MESSAGE	0x320A
 #define NP_MATCHING2_COMMAND_GRANT_ROOM_OWNER	0x3210
 #define NP_MATCHING2_COMMAND_KICKOUT_ROOM_MEMBER	0x3211
+
+/* the notifications of a lobby's or room's own connection */
+#define NP_MATCHING2_COMMAND_LOBBY_CHAT_MESSAGE	0x3109
+#define NP_MATCHING2_COMMAND_LOBBY_MESSAGE	0x310B
+#define NP_MATCHING2_COMMAND_LOBBY_MEMBER_JOINED	0x310C
+#define NP_MATCHING2_COMMAND_LOBBY_MEMBER_DATA_INTERNAL_UPDATED	0x310D
+#define NP_MATCHING2_COMMAND_LOBBY_DATA_INTERNAL_UPDATED	0x310E
+#define NP_MATCHING2_COMMAND_LOBBY_MEMBER_LEFT	0x310F
+#define NP_MATCHING2_COMMAND_LOBBY_LEFT		0x3112
+#define NP_MATCHING2_COMMAND_LOBBY_DESTROYED	0x3113
+#define NP_MATCHING2_COMMAND_ROOM_CHAT_MESSAGE	0x3209
+#define NP_MATCHING2_COMMAND_ROOM_MESSAGE	0x320B
+#define NP_MATCHING2_COMMAND_ROOM_MEMBER_JOINED	0x320C
+#define NP_MATCHING2_COMMAND_ROOM_MEMBER_DATA_INTERNAL_UPDATED	0x320D
+#define NP_MATCHING2_COMMAND_ROOM_DATA_INTERNAL_UPDATED	0x320E
+#define NP_MATCHING2_COMMAND_ROOM_MEMBER_LEFT	0x320F
+#define NP_MATCHING2_COMMAND_ROOM_OWNER_CHANGED	0x3212
+#define NP_MATCHING2_COMMAND_ROOM_DESTROYED	0x3213
 
 /* the flag of a request that opens a session on a lobby or room's own connection */
 #define NP_MATCHING2_MESSAGE_FLAG_SESSION	2
@@ -2497,6 +2545,81 @@ public:
 	Session *m_session;
 };
 
+/* hands a notification of a session's connection to the session */
+class SessionHandler : public Handler {
+public:
+	SessionHandler(Session *session);
+	virtual ~SessionHandler();
+	virtual int handle(const void *data, SceSize size);
+	virtual int handleNotify(const void *data, SceSize size) = 0;
+
+	Session *m_session;
+};
+
+/* a room's owner changed; in a lobby, the user left it */
+class OwnerChangedHandler : public SessionHandler {
+public:
+	OwnerChangedHandler(Session *session);
+	virtual ~OwnerChangedHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+
+	SceUShort16 m_reserved;
+};
+
+class ChatMessageHandler : public SessionHandler {
+public:
+	ChatMessageHandler(Session *session, SceUShort16 type);
+	virtual ~ChatMessageHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+
+	SceUShort16 m_type;
+};
+
+class DataInternalUpdatedHandler : public SessionHandler {
+public:
+	DataInternalUpdatedHandler(Session *session);
+	virtual ~DataInternalUpdatedHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+};
+
+class DestroyedHandler : public SessionHandler {
+public:
+	DestroyedHandler(Session *session);
+	virtual ~DestroyedHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+};
+
+class MemberDataInternalUpdatedHandler : public SessionHandler {
+public:
+	MemberDataInternalUpdatedHandler(Session *session);
+	virtual ~MemberDataInternalUpdatedHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+};
+
+class MemberJoinedHandler : public SessionHandler {
+public:
+	MemberJoinedHandler(Session *session);
+	virtual ~MemberJoinedHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+};
+
+class MemberLeftHandler : public SessionHandler {
+public:
+	MemberLeftHandler(Session *session);
+	virtual ~MemberLeftHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+};
+
+/* a room message; option: the message's option bits */
+class RoomMessageHandler : public SessionHandler {
+public:
+	RoomMessageHandler(Session *session, SceUChar8 option);
+	virtual ~RoomMessageHandler();
+	virtual int handleNotify(const void *data, SceSize size);
+
+	SceUChar8 m_option;
+};
+
 /*
  * A connection to a matching server, over a TCP socket or an SSL one: the transactions waiting
  * to be sent, those waiting for their reply, and the timers that keep it alive.
@@ -2512,6 +2635,8 @@ public:
 
 	/* the hosts to try, a copy of hostList */
 	int init(const HostList *hostList);
+	/* closes the socket; the hosts to try from then on, a copy of hostList */
+	int setHostList(const HostList *hostList);
 	void setPort(SceUShort16 port);
 	void setPingInterval(SceUInt64 interval);
 	/* queues the transaction to be sent */
@@ -2584,15 +2709,94 @@ public:
 	virtual void abort(int errorCode, SceUChar8 cause) = 0;
 	/* has the server drop the session */
 	virtual void detach(void) = 0;
+	/* takes the hosts of a GetHostList reply for the session's connection */
+	virtual int handleGetHostListReply(const void *data, SceSize size) = 0;
+	/* the replies of the session's own connection */
+	virtual int handleCreateJoinReply(const void *data, SceSize size,
+		const NpMatching2ServerData *key, Ticket *ticket) = 0;
+	virtual int handleEnterReply(const void *data, SceSize size,
+		const NpMatching2ServerData *key, SceUShort16 memberId, int reserved, void **result,
+		Ticket *ticket) = 0;
+	virtual int handleConnectReply(const void *data, SceSize size, SceUShort16 memberId,
+		void *reserved, void **result) = 0;
+	virtual int handleJoinedReply(const void *data, SceSize size) = 0;
+	virtual int handleLeaveReply(const void *data, SceSize size, Ticket *ticket) = 0;
+	virtual int handleSetDataInternalReply(const void *data, SceSize size, void *param,
+		SceUInt32 paramNum, void *result) = 0;
+	/* the notifications */
+	virtual int handleDataInternalUpdated(const void *data, SceSize size) = 0;
+	virtual int handleMemberDataInternalUpdated(const void *data, SceSize size) = 0;
+	virtual int handleMemberJoined(const void *data, SceSize size) = 0;
+	virtual int handleMemberLeft(const void *data, SceSize size) = 0;
+	virtual int handleOwnerChanged(const void *data, SceSize size) = 0;
+	virtual int handleMessage(const void *data, SceSize size, SceUShort16 type,
+		SceUChar8 option) = 0;
+	virtual int handleDestroyed(const void *data, SceSize size) = 0;
+	/* a leave request failed: the session is gone all the same */
+	virtual void leaveFailed(int errorCode) = 0;
 };
+
+/* Session::m_kind */
+#define SESSION_KIND_LOBBY		1
+#define SESSION_KIND_ROOM		2
 
 /* the lobby and room sessions; each has its own connection to the server */
 class Session : public AbstractSession, public TreeNode {
 public:
+	Session(SceUChar8 kind, SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual ~Session() = 0;
+	virtual SceNpMatching2WorldNumber getWorldNumber(void)
+	{
+		return m_worldNumber;
+	}
+	virtual SceNpMatching2LobbyNumber getLobbyNumber(void)
+	{
+		return m_lobbyNumber;
+	}
+	virtual SceNpMatching2RoomNumber getRoomNumber(void)
+	{
+		return m_roomNumber;
+	}
+	virtual SceUShort16 getNotifyType(void)
+	{
+		return m_notifyType;
+	}
+	virtual SceUShort16 getReplyType(void)
+	{
+		return m_replyType;
+	}
+	virtual SceUShort16 getRequestType(void)
+	{
+		return m_requestType;
+	}
+	virtual NpMatching2ServerData *getSessionKey(void)
+	{
+		return &m_sessionKey;
+	}
+	virtual int send(AutoPtr<Transaction> &transaction)
+	{
+		return m_connection.send(transaction);
+	}
+	virtual void abort(int errorCode, SceUChar8 cause);
+	virtual void detach(void);
+	virtual int handleGetHostListReply(const void *data, SceSize size);
+	virtual void leaveFailed(int errorCode);
+	/* hands the visitor to this lobby or room */
+	virtual int visit(CtxVisitor *visitor) = 0;
+	/* tells the title the lobby or room is gone, when the session is still active */
+	virtual int notifyDestroyed(SceUChar8 cause, int errorCode) = 0;
+
+	/* the hosts of the session's connection */
+	int init(const HostList *hostList);
 	/* runs the connection once; its error, else the one the session left with */
 	int update(void);
 	/* aborts what the connection is waiting for */
 	void cancel(void);
+	/* the session key of a reply, decrypted with key */
+	int setSessionKey(const NpMatching2ServerData *key, const NpMatching2ServerData *sessionKey);
+	/* the session is over: update() closes the connection with errorCode */
+	void leave(int errorCode);
 
 	SessionHandlerFactory m_handlerFactory;
 	Connection<TcpSocket> m_connection;
