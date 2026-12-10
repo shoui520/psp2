@@ -38,14 +38,15 @@ error:
 
 int fflush(FILE *str)
 {
+	FILE **p = _Files;
 	int i, status;
 
 	if (str != 0)
 		return ffl(str);
 	_Locksyslock(_LOCK_STREAM);
 	status = 0;
-	for (i = 0; i < FOPEN_MAX; i++)
-		if (_Files[i] != 0 && ffl(_Files[i]) < 0)
+	for (i = FOPEN_MAX; i != 0; i--, p++)
+		if (*p != 0 && ffl(*p) < 0)
 			status = EOF;
 	_Unlocksyslock(_LOCK_STREAM);
 	return status;
