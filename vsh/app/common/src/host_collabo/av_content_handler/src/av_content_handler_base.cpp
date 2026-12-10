@@ -360,6 +360,52 @@ int AvContentHandlerBase::getPropertyValue(const int *propertyId, SceUInt64 ohfi
 	return ret;
 }
 
+/* receives one object from the host into its import folder (the status numbers are the copy's steps) */
+int AvContentHandlerBase::importReceiveItem(HostAvchCopyItem *item)
+{
+	int ret = 0;
+	HostAvchStatusMgr *status = item->m_statusMgr;
+	int state = status->m_state;
+
+	if (state == 12 || state == 9 || state == 53 || state == 19) {
+		status->SetState(17, NULL);
+		if (item->m_dir.size() == 0)
+			item->m_dir = getImportDir(0);
+		HostAvchPropertyValue value;
+		item->m_properties.Get(HOST_AVCH_PROPERTY_HOST_FILE_NAME, &value);
+		paf::string name(value.m_string);
+		paf::string fileName;
+		if (!item->m_fileNameSet)
+			makeUniqueImportDir(item, name);
+		addPartialExtension(name);
+		if (name.size() <= 192)
+			fileName = name;
+		else
+			avchTruncateFileNameKeepTwoExtensions(name, &fileName, 192, 192);
+		item->m_fileName = fileName;
+		item->m_statusMgr->SetState(18, NULL);
+	}
+	state = item->m_statusMgr->m_state;
+	if (state == 14 || state == 19) {
+		item->m_statusMgr->m_itemReceived = false;
+		item->m_statusMgr->SetState(23, item);
+		ret = receiveItemData(item);
+		if (ret == 0) {
+			commitPartialFile(item);
+			item->m_statusMgr->SetState(24, item);
+			item->m_statusMgr->m_itemReceived = true;
+		}
+	}
+	return ret;
+}
+
+/* name becomes the name of the file the data is received into */
+void AvContentHandlerBase::addPartialExtension(paf::string &name)
+{
+	paf::string partialName = name + ".part";
+	name = partialName;
+}
+
 void AvContentHandlerBase::exportRemoveItem(HostAvchCopyItem *item)
 {
 	avchRemoveFileAndDir(item->m_path.c_str(), item->m_dir.c_str());

@@ -517,8 +517,8 @@ public:
 	int m_count;
 };
 
-/* the status manager of a running call (vtable 0x8103F4D0; not written yet) */
 class HostAvchStatusMgr;
+class HostAvchItem;
 /* the bytes an object is saved to between calls */
 typedef paf::vector<SceUInt8, dbutil::Allocator<SceUInt8> > HostAvchSerialBuffer;
 
@@ -535,6 +535,32 @@ public:
 
 	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const = 0;
 	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset) = 0;
+};
+
+/*
+ * The status of a running call (vtable 0x8103F4D0, 1640 bytes; not written yet, so only the
+ * members up to +73 are declared). The member names are ours, from their users.
+ */
+class HostAvchStatusMgr : public HostAvchSerializable {
+public:
+	void SetState(int state, HostAvchItem *item);
+
+	paf::vector<HostAvchItem *> m_items;
+	paf::vector<int> m_itemIndices;
+	int m_totalCount;
+	int m_itemCount;
+	int m_type;			/* 4, 6, 7 or 8 */
+	int m_updateMode;		/* 1 skips the progress update of 0x8101B0B2 */
+	int m_state;
+	int m_prevState;
+	int m_registerCount;		/* 1 by default, set before state 25 */
+	int m_doneCount;
+	bool m_beginTransaction;	/* a metagen transaction is to be started */
+	bool m_commitTransaction;	/* the open transaction is to be committed */
+	bool m_inTransaction;
+	bool m_countAll;		/* the done count runs to m_totalCount, not m_itemCount */
+	bool m_itemReceived;		/* the current item's data arrived */
+	bool m_quiet;			/* no progress callbacks */
 };
 
 /* the 28-byte record an item may carry (vtable 0x8103EFD8; not written yet; name ours) */
@@ -702,7 +728,8 @@ public:
 	virtual paf::string getContentDirName() const = 0;
 	virtual paf::string getThumbnailDirName() const = 0;
 	/* STUB 64..66 */
-	virtual paf::string getImportDir() const;
+	/* both callers pass 0 and nothing reads it: the parameter's type and name are ours */
+	virtual paf::string getImportDir(SceUInt64 parentOhfi) const;
 	virtual paf::string makeUniqueName() const;
 	virtual paf::string getPreviewPath() const;
 	virtual int getStorageType() const = 0;
@@ -730,6 +757,11 @@ public:
 				     HostAvchPropertyList *list, HostAvchStatusMgr *status);
 	int getThumbnail(SceUInt64 ohfi, int type, HostAvchPropertyValue *value,
 			 HostAvchPropertyList *list);
+	/* the names of these four are ours */
+	void makeUniqueImportDir(HostAvchCopyItem *item, paf::string name);
+	void addPartialExtension(paf::string &name);
+	int receiveItemData(HostAvchCopyItem *item);
+	int commitPartialFile(HostAvchCopyItem *item);
 	void initSubtypeMap();
 	void clearCancel();
 	bool isCanceled() const;
