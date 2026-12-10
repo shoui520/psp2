@@ -26,6 +26,10 @@ public:
 	virtual void OnClose(Event *event);
 	virtual int Load(Connection *connection, RefPtr<Statement> statement) = 0;
 
+#ifdef DBUTIL_RESULT_GET_ROW_COUNT
+	int GetRowCount() const { return m_rowCount; }
+#endif
+
 	Connection *m_connection;
 	RefPtr<Statement> m_statement;
 	paf::thread::RMutex m_lock;

@@ -86,8 +86,19 @@ public:
 	~RefPtr()
 	{
 		if (m_ptr != NULL)
+#ifdef DBUTIL_REFPTR_CHECK_NULL
+			ReleasePtr(m_ptr);
+#else
 			m_ptr->Release();
+#endif
 	}
+
+#ifdef DBUTIL_REFPTR_CHECK_NULL
+	static void ReleasePtr(T *ptr)
+	{
+		ptr->Release();
+	}
+#endif
 
 	RefPtr &operator=(const RefPtr &other)
 	{
@@ -121,6 +132,16 @@ public:
 	{
 		return m_ptr;
 	}
+
+#ifdef DBUTIL_REFPTR_CHECK_NULL
+	int CheckNull() const
+	{
+		int ret = 0;
+		if (m_ptr == NULL)
+			return -1;
+		return ret;
+	}
+#endif
 
 	T *m_ptr;
 };
