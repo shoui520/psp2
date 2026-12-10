@@ -1688,6 +1688,18 @@ union NpMatching2MessageUser {
 #define NP_MATCHING2_COMMAND_REENTER_LOBBY	0x3101
 #define NP_MATCHING2_COMMAND_LEAVE_LOBBY	0x3102
 #define NP_MATCHING2_COMMAND_SEND_LOBBY_CHAT_MESSAGE	0x3108
+/* on the room's own connection, named after the request events that send them */
+#define NP_MATCHING2_COMMAND_CREATE_JOIN_ROOM	0x3200
+#define NP_MATCHING2_COMMAND_ENTER_ROOM		0x3201
+#define NP_MATCHING2_COMMAND_LEAVE_ROOM		0x3202
+#define NP_MATCHING2_COMMAND_SET_ROOM_DATA_INTERNAL	0x3204
+#define NP_MATCHING2_COMMAND_GET_ROOM_DATA_INTERNAL	0x3205
+#define NP_MATCHING2_COMMAND_SET_ROOM_MEMBER_DATA_INTERNAL	0x3206
+#define NP_MATCHING2_COMMAND_GET_ROOM_MEMBER_DATA_INTERNAL	0x3207
+#define NP_MATCHING2_COMMAND_SEND_ROOM_CHAT_MESSAGE	0x3208
+#define NP_MATCHING2_COMMAND_SEND_ROOM_MESSAGE	0x320A
+#define NP_MATCHING2_COMMAND_GRANT_ROOM_OWNER	0x3210
+#define NP_MATCHING2_COMMAND_KICKOUT_ROOM_MEMBER	0x3211
 
 /* the flag of a request that opens a session on a lobby or room's own connection */
 #define NP_MATCHING2_MESSAGE_FLAG_SESSION	2
@@ -1740,10 +1752,16 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_ENTITLEMENT_ID	18
 #define NP_MATCHING2_ELEMENT_USER_ID		20
 #define NP_MATCHING2_ELEMENT_PASSPHRASE		21
+/* the NAT type of the console, as the signaling library found it */
+#define NP_MATCHING2_ELEMENT_NAT_TYPE		19
 #define NP_MATCHING2_ELEMENT_MEMBER_ID		22
+#define NP_MATCHING2_ELEMENT_BLOCK_KICK_FLAG	23
 /* the kind of the servers a host list is asked for */
 #define NP_MATCHING2_ELEMENT_HOST_KIND		25
 #define NP_MATCHING2_ELEMENT_MESSAGE		26
+/* the message of SendRoomMessage; 26 is the chat message */
+#define NP_MATCHING2_ELEMENT_ROOM_MESSAGE	27
+#define NP_MATCHING2_ELEMENT_TEAM_ID		28
 #define NP_MATCHING2_ELEMENT_CONNECT_RESULT	29
 #define NP_MATCHING2_ELEMENT_SESSION		30
 #define NP_MATCHING2_ELEMENT_ADDRESS		31
@@ -1768,10 +1786,20 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_LOBBY_MEMBER_DATA_INTERNAL	54
 #define NP_MATCHING2_ELEMENT_ROOM_SESSION_TICKET	58
 #define NP_MATCHING2_ELEMENT_ROOM_NUMBER	61
+/* the room's counterpart of NOTIFY_TYPE */
+#define NP_MATCHING2_ELEMENT_ROOM_NOTIFY_TYPE	62
+#define NP_MATCHING2_ELEMENT_MAX_SLOT		63
 #define NP_MATCHING2_ELEMENT_ROOM_FLAG_ATTR	64
 #define NP_MATCHING2_ELEMENT_ROOM_GROUP		65
+#define NP_MATCHING2_ELEMENT_BLOCKED_USER	66
+#define NP_MATCHING2_ELEMENT_ALLOWED_USER	67
+/* where a room message goes, as the protocol sends it */
+#define NP_MATCHING2_ELEMENT_ROOM_MESSAGE_DESTINATION	68
 #define NP_MATCHING2_ELEMENT_ROOM_DATA_EXTERNAL	69
+#define NP_MATCHING2_ELEMENT_ROOM_PASSWORD	70
+#define NP_MATCHING2_ELEMENT_GROUP_LABEL	72
 #define NP_MATCHING2_ELEMENT_ROOM_MEMBER_DATA_EXTERNAL	74
+#define NP_MATCHING2_ELEMENT_ROOM_MEMBER_DATA_INTERNAL	75
 #define NP_MATCHING2_ELEMENT_GROUP_CONFIG	71
 #define NP_MATCHING2_ELEMENT_MEMBER_FLAG_ATTR	73
 #define NP_MATCHING2_ELEMENT_KEEP_ALIVE_DATA	93
@@ -1780,8 +1808,17 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_MESSAGE_DESTINATION	96
 #define NP_MATCHING2_ELEMENT_EVENT_CAUSE	98
 #define NP_MATCHING2_ELEMENT_OPTION		100
+/* 1 from every caller */
+#define NP_MATCHING2_ELEMENT_UPDATE_NOTIFY	105
+#define NP_MATCHING2_ELEMENT_PASSWORD_SLOT_MASK	106
 #define NP_MATCHING2_ELEMENT_ROOM_OPT_DATA	108
+#define NP_MATCHING2_ELEMENT_ROOM_INTERNAL_OPT_DATA	109
+/* the console's address as the STUN server sees it */
+#define NP_MATCHING2_ELEMENT_MAPPED_ADDR	110
 #define NP_MATCHING2_ELEMENT_SIGNATURE		111
+/* when the server made the change asked for */
+#define NP_MATCHING2_ELEMENT_UPDATE_DATE	112
+#define NP_MATCHING2_ELEMENT_ROOM_DATA_INTERNAL	113
 #define NP_MATCHING2_ELEMENT_LOBBY_DATA_INTERNAL	114
 #define NP_MATCHING2_ELEMENT_SERVER_ID		115
 #define NP_MATCHING2_ELEMENT_KEEP_ALIVE_INTERVAL	116
@@ -2182,6 +2219,169 @@ int npMatching2EncodeGetHostListRequest(void *buf, SceSize size, SceNpMatching2R
 /* the hosts in one block, host->array, to be freed with npMatching2Free */
 int npMatching2DecodeGetHostListReply(const void *data, SceSize size,
 	struct NpMatching2NamedIdList *host);
+
+/* codec_room_session.cpp */
+#define NP_MATCHING2_ROOM_MESSAGE_DESTINATION_SIZE	16
+/* a room's internal data as the decoders leave it; slot: as in the external data */
+struct NpMatching2RoomDataInternalElement {
+	SceUShort16 notifyType;
+	SceNpMatching2FlagAttr flagAttr;
+	SceUShort16 maxSlot;
+	SceUChar8 slot[16];
+	SceNpMatching2RoomPasswordSlotMask passwordSlotMask;
+	SceUChar8 group[32];
+	SceNpMatching2RoomBinAttrInternal binAttr[SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM];
+	SceUShort16 binAttrNum;
+	struct NpMatching2RoomOptData optData;
+	struct NpMatching2GroupConfigElement *groupConfig;
+	SceUInt32 groupConfigNum;
+};
+/* a member's mapped address as the protocol sends it */
+struct NpMatching2MappedAddrElement {
+	SceSize size;
+	SceUChar8 data[12];
+};
+/* a room member's internal data as the decoders leave it */
+struct NpMatching2RoomMemberDataInternalElement {
+	SceNpMatching2RoomMemberId memberId;
+	SceRtcTick joinDate;
+	SceNpMatching2FlagAttr flagAttr;
+	SceNpMatching2TeamId teamId;
+	SceNpMatching2NatType natType;
+	SceNpId npId;
+	SceNpMatching2RoomMemberBinAttrInternal binAttr;
+	struct NpMatching2MappedAddrElement mappedAddr;
+};
+int npMatching2EncodeCreateJoinRoomRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *sessionData, const NpMatching2ServerData *keepAliveData,
+	const NpMatching2ServerData *targetKey, SceNpMatching2FlagAttr flagAttr, int withFlagAttr,
+	SceUInt32 maxSlot, const SceUChar8 *group, const SceNpMatching2BinAttr *binAttr,
+	SceUInt32 binAttrNum, const SceNpMatching2SessionPassword *password,
+	const SceNpMatching2RoomPasswordSlotMask *passwordSlotMask,
+	const struct NpMatching2GroupConfigElement *groupConfig, SceUInt32 groupConfigNum,
+	const SceNpOnlineId *allowedUser, SceUInt32 allowedUserNum, const SceNpOnlineId *blockedUser,
+	SceUInt32 blockedUserNum, const struct NpMatching2RoomOptData *optData,
+	SceNpMatching2TeamId teamId, SceNpMatching2NatType natType,
+	const SceNpMatching2BinAttr *memberBinAttr, const struct NpMatching2MappedAddrElement *mappedAddr,
+	const SceNpMatching2GroupLabel *groupLabel);
+int npMatching2DecodeCreateJoinRoomReply(const void *data, SceSize size,
+	NpMatching2ServerData *targetSessionKey, NpMatching2ServerData *ticket,
+	NpMatching2ServerData *targetData, struct NpMatching2RoomDataInternalElement *room,
+	struct NpMatching2RoomMemberDataInternalElement *member);
+void npMatching2FreeRoomBinAttrInternalArray(SceNpMatching2RoomBinAttrInternal *attr,
+	SceUShort16 attrNum);
+void npMatching2FreeRoomDataInternal(struct NpMatching2RoomDataInternalElement *room);
+int npMatching2EncodeEnterRoomRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUShort16 notifyType, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *sessionData, const NpMatching2ServerData *keepAliveData,
+	const NpMatching2ServerData *targetData, SceNpMatching2TeamId teamId,
+	SceNpMatching2NatType natType, const SceNpMatching2BinAttr *memberBinAttr,
+	const struct NpMatching2MappedAddrElement *mappedAddr,
+	const SceNpMatching2SessionPassword *password, const SceNpMatching2GroupLabel *groupLabel,
+	const NpMatching2ServerData *targetKey, const SceNpMatching2PresenceOptionData *optData,
+	const SceNpOnlineId *blockedUser, SceUInt32 blockedUserNum);
+/* the members in one array, *member, to be freed with npMatching2FreeRoomMemberDataInternalArray */
+int npMatching2DecodeEnterRoomReply(const void *data, SceSize size,
+	SceNpMatching2RoomMemberId *memberId, NpMatching2ServerData *targetSessionKey,
+	NpMatching2ServerData *ticket, NpMatching2ServerData *targetData,
+	struct NpMatching2RoomDataInternalElement *room, SceUShort16 *memberNum,
+	struct NpMatching2RoomMemberDataInternalElement **member);
+void npMatching2FreeRoomMemberDataInternalArray(struct NpMatching2RoomMemberDataInternalElement *member,
+	SceUShort16 memberNum);
+int npMatching2EncodeLeaveRoomRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUShort16 notifyType, SceUShort16 requestType, const NpMatching2ServerData *sessionKey,
+	const SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeLeaveRoomReply(const void *data, SceSize size, NpMatching2ServerData *ticket);
+int npMatching2EncodeGetRoomDataInternalRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, const SceNpMatching2AttributeId *attrId,
+	SceUInt32 attrIdNum);
+int npMatching2DecodeGetRoomDataInternalReply(const void *data, SceSize size,
+	struct NpMatching2RoomDataInternalElement *room);
+int npMatching2EncodeSetRoomDataInternalRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, SceNpMatching2FlagAttr flagFilter,
+	SceNpMatching2FlagAttr flagAttr, const SceNpMatching2BinAttr *binAttr, SceUInt32 binAttrNum,
+	const SceNpMatching2RoomPasswordSlotMask *passwordSlotMask,
+	const struct NpMatching2RoomOptData *optData, SceUChar8 updateNotify,
+	const SceNpMatching2RoomMemberId *ownerPrivilegeRank, SceUInt32 ownerPrivilegeRankNum);
+int npMatching2DecodeSetRoomDataInternalReply(const void *data, SceSize size,
+	NpMatching2ServerData *ticket, SceRtcTick *updateDate);
+int npMatching2EncodeSetRoomMemberDataInternalRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, SceNpMatching2RoomMemberId memberId,
+	SceNpMatching2FlagAttr flagFilter, SceNpMatching2FlagAttr flagAttr,
+	SceNpMatching2TeamId teamId, SceNpMatching2NatType natType,
+	const SceNpMatching2BinAttr *memberBinAttr, const struct NpMatching2MappedAddrElement *mappedAddr,
+	SceUChar8 updateNotify);
+int npMatching2DecodeSetRoomMemberDataInternalReply(const void *data, SceSize size,
+	SceRtcTick *updateDate);
+int npMatching2EncodeGetRoomMemberDataInternalRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, SceNpMatching2RoomMemberId memberId,
+	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum);
+int npMatching2DecodeGetRoomMemberDataInternalReply(const void *data, SceSize size,
+	struct NpMatching2RoomMemberDataInternalElement *member);
+void npMatching2FreeRoomMemberDataInternal(struct NpMatching2RoomMemberDataInternalElement *member);
+int npMatching2EncodeSendRoomChatMessageRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
+	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
+int npMatching2DecodeSendRoomChatMessageReply(const void *data, SceSize size, void *destination,
+	bool *filtered);
+/* the message in its own block, *msg, to be freed with npMatching2Free */
+int npMatching2DecodeRoomChatMessageNotify(const void *data, SceSize size,
+	SceNpMatching2RoomMemberId *memberId, void *destination, int *withDestination, void **msg,
+	SceSize *msgLen, struct NpMatching2OptionElement *option, bool *filtered);
+int npMatching2EncodeSendRoomMessageRequest(void *buf, SceSize size, bool flag,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
+	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
+int npMatching2DecodeSendRoomMessageReply(const void *data, SceSize size, void *destination);
+int npMatching2DecodeRoomMessageNotify(const void *data, SceSize size,
+	SceNpMatching2RoomMemberId *memberId, void *destination, int *withDestination, void **msg,
+	SceSize *msgLen, struct NpMatching2OptionElement *option);
+int npMatching2DecodeRoomMemberJoinedNotify(const void *data, SceSize size,
+	struct NpMatching2RoomMemberDataInternalElement *member, NpMatching2ServerData *ticket,
+	struct NpMatching2GroupConfigElement *groupConfig, int *withGroupConfig,
+	SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeRoomMemberDataInternalUpdatedNotify(const void *data, SceSize size,
+	SceNpMatching2RoomMemberId *memberId, SceNpMatching2FlagAttr *flagFilter,
+	SceNpMatching2FlagAttr *flagAttr, SceNpMatching2TeamId *teamId,
+	SceNpMatching2NatType *natType, SceNpMatching2RoomMemberBinAttrInternal *binAttr,
+	SceUShort16 *binAttrNum, struct NpMatching2MappedAddrElement *mappedAddr);
+void npMatching2FreeRoomMemberBinAttrInternalArray(SceNpMatching2RoomMemberBinAttrInternal *attr,
+	SceUInt32 attrNum);
+/* the attributes changed: into attr, and a pointer to each in updated */
+int npMatching2DecodeRoomDataInternalUpdatedNotify(const void *data, SceSize size,
+	NpMatching2ServerData *ticket, SceNpMatching2FlagAttr *flagFilter,
+	SceNpMatching2FlagAttr *flagAttr, SceUShort16 attrNum, SceNpMatching2RoomBinAttrInternal *attr,
+	SceUShort16 *binAttrNum, SceNpMatching2RoomBinAttrInternal **updated,
+	SceUShort16 *updatedNum, struct NpMatching2RoomOptData *optData, int *withOptData,
+	SceNpMatching2RoomPasswordSlotMask *passwordSlotMask, int *withPasswordSlotMask);
+int npMatching2DecodeRoomMemberLeftNotify(const void *data, SceSize size,
+	SceNpMatching2RoomMemberId *memberId, SceNpId *npId, SceNpMatching2EventCause *cause,
+	NpMatching2ServerData *ticket, SceNpMatching2PresenceOptionData *optData,
+	struct NpMatching2GroupConfigElement *groupConfig, int *withGroupConfig);
+int npMatching2EncodeGrantRoomOwnerRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, SceNpMatching2RoomMemberId newOwner,
+	const SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeGrantRoomOwnerReply(void);
+int npMatching2EncodeKickoutRoomMemberRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
+	const NpMatching2ServerData *sessionKey, SceNpMatching2RoomMemberId target,
+	SceNpMatching2BlockKickFlag blockKickFlag, int withBlockKickFlag,
+	const SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeKickoutRoomMemberReply(void);
+int npMatching2DecodeRoomOwnerChangedNotify(const void *data, SceSize size,
+	SceNpMatching2RoomMemberId *memberId, SceNpId *npId, SceNpMatching2EventCause *cause,
+	NpMatching2ServerData *ticket, SceNpMatching2SessionPassword *password, int *withPassword,
+	SceNpMatching2PresenceOptionData *optData);
+int npMatching2DecodeRoomDestroyedNotify(const void *data, SceSize size,
+	SceNpMatching2EventCause *cause, NpMatching2ServerData *ticket,
+	SceNpMatching2PresenceOptionData *optData);
 
 /* transaction.cpp: the same, and the size of the body after the header in *bodySize */
 int npMatching2ReadPacketHeader(const void *data, SceSize size,

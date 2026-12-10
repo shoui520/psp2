@@ -20,6 +20,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	codec_room.cpp
 	codec_lobby_session.cpp
 	codec_host_list.cpp
+	codec_room_session.cpp
 	signaling.cpp
 	signaling_echo.cpp
 	ctx.cpp
