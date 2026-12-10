@@ -10,15 +10,9 @@
 #include <xml/xml.h>
 #include <xml/xml_sax_document_handler.h>
 
+#include "videoprofiler_error.h"
 #include "videoprofiler_memory.h"
 
-/* the timed-text reader's errors */
-#define VIDEO_PROFILER_ERROR_INVALID_ARGUMENT	0x80103C01
-#define VIDEO_PROFILER_ERROR_NOT_READY		0x80103C02
-#define VIDEO_PROFILER_ERROR_TOO_LARGE		0x80103C03
-#define VIDEO_PROFILER_ERROR_END_OF_DATA	0x80103C04
-#define VIDEO_PROFILER_ERROR_INTERNAL		0x80103C08
-#define VIDEO_PROFILER_ERROR_XML		0x80103C13
 
 /* a keyword and the value it stands for; tables end with { 0, NULL } */
 struct TtmlKeyword {

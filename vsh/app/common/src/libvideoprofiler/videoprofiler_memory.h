@@ -33,6 +33,9 @@ void *VideoProfilerCalloc(size_t count, size_t size);
 void *VideoProfilerRealloc(void *ptr, size_t size);
 void *VideoProfilerMemalign(size_t align, size_t size);
 void VideoProfilerFree(void *ptr);
+/* paf's own heap */
+extern "C" paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
+
 paf::memory::HeapAllocator *VideoProfilerGetHeap(void);
 int VideoProfilerSetHeap(paf::memory::HeapAllocator *heap);
 int VideoProfilerResetMemoryHooks(void);

@@ -159,7 +159,7 @@ int TtmlReader::ReadChunk(const char **chunk, SceSize *size)
 	if (buffer == NULL)
 		return VIDEO_PROFILER_ERROR_NOT_READY;
 	if (offset >= sampleSize)
-		return VIDEO_PROFILER_ERROR_END_OF_DATA;
+		return VIDEO_PROFILER_ERROR_NOT_AVAILABLE;
 
 	const char *next = buffer + offset;
 	*size = sampleSize - offset;
@@ -177,7 +177,7 @@ int TtmlReader::Reset()
 		initParam.allocator = &allocator;
 		initializer.initialize(&initParam);
 		if (parser->initialize(&initializer) != 0)
-			return VIDEO_PROFILER_ERROR_XML;
+			return VIDEO_PROFILER_ERROR_FAILED;
 		parser->setUserData(this);
 		parser->setResolveEntity(true);
 		parser->setSkipIgnorableWhiteSpace(false);

@@ -6,7 +6,6 @@
 #include "videoprofiler_memory.h"
 
 /* ScePafStdc: the heap paf allocates from by default */
-extern "C" paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
 
 void *(*g_videoProfilerMalloc)(size_t size) = VideoProfilerMalloc;
 void *(*g_videoProfilerCalloc)(size_t count, size_t size) = VideoProfilerCalloc;
