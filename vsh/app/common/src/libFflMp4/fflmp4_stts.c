@@ -542,3 +542,134 @@ int fflmp4_decode_stts(FflMp4TableCache *cache, int forward, const uint8_t *raw,
 	}
 	return ret;
 }
+
+/* set the media duration a track's stts is read against */
+int fflmp4_set_track_duration(const FflMp4TrackDuration *param, FflMp4File *file)
+{
+	FflMp4TrackReader *reader;
+	int ret;
+
+	if (param == NULL || file == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (param->track_index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+
+	reader = NULL;
+	ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, param->track_index, NULL);
+	if (ret != VUMP4_OK)
+		return ret;
+	ret = fflmp4_get_reader(file, param->track_index, &reader);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (reader == NULL)
+		return VUMP4_ERR_INTERNAL;
+	reader->stts.range.table.duration = param->duration;
+	fflmp4_stts_cache_reset(reader);
+	return VUMP4_OK;
+}
+
+/* sum of the segment durations of a track's edit list */
+int fflmp4_get_edit_duration(FflMp4File *file, uint32_t track_index, uint64_t *out_duration)
+{
+	FflMp4TrackBoxes *boxes = NULL;
+	uint8_t *buf = NULL;
+	uint64_t read_size = 0;
+	uint64_t total = 0;
+	uint64_t offset;
+	uint64_t size;
+	uint64_t entry_size;
+	uint32_t count;
+	uint32_t version;
+	const uint8_t *cur;
+	const uint8_t *end;
+	uint32_t i;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_duration == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, &boxes);
+		if (ret == VUMP4_OK) {
+			if (boxes == NULL) {
+				ret = VUMP4_ERR_INTERNAL;
+			} else {
+				offset = boxes->elst.offset;
+				count = boxes->elst_count;
+				size = boxes->elst.size;
+				version = boxes->elst_version_flags >> 24;
+				if (version >= 2) {
+					ret = VUMP4_ERR_FORMAT;
+				} else if (offset == total) {
+					ret = VUMP4_ERR_NOT_FOUND;
+				} else {
+					buf = vump4_pool_alloc(file->ctx, 1, size);
+					if (buf == NULL) {
+						ret = VUMP4_ERR_NO_MEMORY;
+					} else {
+						ret = vump4_io_seek(file->ctx, file->io, offset, 0);
+						if (ret == VUMP4_OK)
+							ret = vump4_io_read(file->ctx, file->io, buf, size,
+									    &read_size);
+						if (ret == VUMP4_OK) {
+							if (read_size != size) {
+								ret = VUMP4_ERR_IO;
+							} else {
+								entry_size = 12;
+								cur = buf;
+								end = buf + size;
+								if (version == 1)
+									entry_size = 20;
+								for (i = 0; i < count; i++) {
+									if ((uint64_t)(end - cur) < entry_size)
+										break;
+									if (version == 1) {
+										total += fflmp4_be64(cur);
+										cur += 20;
+									} else {
+										total += vump4_be32(cur);
+										cur += 12;
+									}
+								}
+								*out_duration = total;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if (file != NULL)
+		vump4_pool_free(file->ctx, buf);
+	return ret;
+}
+
+/* duration of a track in the movie timescale: its edit list, else its media duration */
+int fflmp4_get_track_duration(FflMp4File *file, uint32_t track_index, uint64_t *out_duration)
+{
+	FflMp4Track *track;
+	uint64_t duration;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_duration == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	track = NULL;
+	duration = 0;
+	ret = fflmp4_get_edit_duration(file, track_index, &duration);
+	if (ret != VUMP4_OK && ret != VUMP4_ERR_NOT_FOUND)
+		return ret;
+	if (ret == VUMP4_ERR_NOT_FOUND) {
+		ret = fflmp4_get_track(file->info.moov.trak_head, track_index, &track);
+		if (ret != VUMP4_OK)
+			return ret;
+		if (track == NULL)
+			return VUMP4_ERR_INTERNAL;
+		if (track->mdhd.offset == 0)
+			return VUMP4_ERR_FORMAT;
+		ret = ff4_rescale_u64(track->duration, track->timescale, file->info.moov.timescale,
+				      &duration);
+		if (ret != VUMP4_OK)
+			return ret;
+	}
+	*out_duration = duration;
+	return ret;
+}

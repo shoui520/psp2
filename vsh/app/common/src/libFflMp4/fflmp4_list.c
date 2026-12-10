@@ -142,3 +142,250 @@ int fflmp4_free_file_info(VuMp4Context *ctx, FflMp4FileInfo *info)
 	}
 	return ret;
 }
+
+/* free the sample table boxes of track `track_index`, or of every track when it is 0 */
+int fflmp4_free_track_boxes(VuMp4Context *ctx, uint32_t track_index, FflMp4FileInfo *info)
+{
+	FflMp4TrackBoxes *head;
+	FflMp4TrackBoxes *tail;
+	FflMp4TrackBoxes *prev = NULL;
+	FflMp4TrackBoxes *boxes;
+	FflMp4TrackBoxes *next;
+
+	if (ctx == NULL || info == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+
+	head = info->moov.boxes_head;
+	tail = info->moov.boxes_tail;
+	if (track_index != 0) {
+		for (boxes = head; boxes != NULL; boxes = boxes->next) {
+			if (track_index == boxes->track_index)
+				break;
+			prev = boxes;
+		}
+		if (boxes != NULL) {
+			if (boxes == head) {
+				head = boxes->next;
+			} else {
+				if (boxes == tail)
+					tail = prev;
+				if (prev == NULL)
+					return VUMP4_ERR_INTERNAL;
+				prev->next = boxes->next;
+			}
+			vump4_pool_free(ctx, boxes);
+		}
+	} else {
+		for (boxes = head; boxes != NULL; boxes = next) {
+			next = boxes->next;
+			vump4_pool_free(ctx, boxes);
+		}
+		head = NULL;
+		tail = NULL;
+	}
+	info->moov.boxes_head = head;
+	info->moov.boxes_tail = tail;
+	return VUMP4_OK;
+}
+
+int fflmp4_count_tracks(FflMp4Track *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
+	return ret;
+}
+
+int fflmp4_count_track_boxes(FflMp4TrackBoxes *head, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next)
+		count++;
+	*out_count = count;
+	return ret;
+}
+
+/* number of uuid children of type `type` */
+int fflmp4_count_uuid_children(FflMp4UuidChild *head, uint32_t type, uint32_t *out_count)
+{
+	uint32_t count = 0;
+	int ret = VUMP4_OK;
+
+	if (out_count == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (type == head->type)
+			count++;
+	}
+	*out_count = count;
+	return ret;
+}
+
+/* track `track_index` (1-based) */
+int fflmp4_get_track(FflMp4Track *head, uint32_t track_index, FflMp4Track **out_track)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (track_index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == track_index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_track != NULL)
+		*out_track = head;
+	return ret;
+}
+
+/* the sample table boxes of track `track_index`, if they were read */
+int fflmp4_find_track_boxes(FflMp4TrackBoxes *head, uint32_t track_index, FflMp4TrackBoxes **out_boxes)
+{
+	int ret = VUMP4_OK;
+
+	if (track_index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (head->track_index == track_index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_UNSUPPORTED;
+	if (out_boxes != NULL)
+		*out_boxes = head;
+	return ret;
+}
+
+/* number (1-based) of the track whose ID is `track_id` */
+int fflmp4_find_track_index(FflMp4Track *head, uint32_t track_id, uint32_t *out_index)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	for (; head != NULL; head = head->next) {
+		i++;
+		if (head->track_id == track_id)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_index != NULL)
+		*out_index = i;
+	return ret;
+}
+
+/* uuid child `index` (1-based) */
+int fflmp4_get_uuid_child_nth(FflMp4UuidChild *head, uint32_t index, FflMp4UuidChild **out_child)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_child != NULL)
+		*out_child = head;
+	return ret;
+}
+
+/* uuid child `index` (1-based) of type `type` */
+int fflmp4_get_uuid_child(FflMp4UuidChild *head, uint32_t type, uint32_t index, FflMp4UuidChild **out_child)
+{
+	uint32_t i = 0;
+	int ret = VUMP4_OK;
+
+	if (index == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = head->next) {
+		if (head->type == type && ++i == index)
+			break;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_child != NULL)
+		*out_child = head;
+	return ret;
+}
+
+/* USMT child `index` of type `type`: of the movie when `track_index` is 0, else of the track */
+int fflmp4_get_usmt_child(FflMp4Moov *moov, uint32_t track_index, uint32_t type, uint32_t index,
+			  FflMp4UuidChild **out_child)
+{
+	FflMp4Track *track = NULL;
+	FflMp4UuidChild *head;
+	FflMp4UuidChild *child = NULL;
+	int ret;
+
+	if (moov == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (track_index == 0) {
+		head = moov->usmt.head;
+	} else {
+		ret = fflmp4_get_track(moov->trak_head, track_index, &track);
+		if (ret != VUMP4_OK)
+			return ret;
+		if (track == NULL)
+			return VUMP4_ERR_INTERNAL;
+		head = track->usmt.head;
+	}
+	ret = fflmp4_get_uuid_child(head, type, index, &child);
+	if (ret == VUMP4_OK) {
+		if (child == NULL)
+			return VUMP4_ERR_INTERNAL;
+		if (out_child != NULL)
+			*out_child = child;
+	}
+	return ret;
+}
+
+int fflmp4_free_mtdt_entries(VuMp4Context *ctx, FflMp4MtdtEntry *head)
+{
+	FflMp4MtdtEntry *next;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	for (; head != NULL; head = next) {
+		next = head->next;
+		if (head->loaded)
+			vump4_pool_free(ctx, head->value.mem.data);
+		vump4_pool_free(ctx, head);
+	}
+	return ret;
+}
+
+int fflmp4_free_mtdt_list(VuMp4Context *ctx, FflMp4MtdtList *list)
+{
+	FflMp4MtdtEntry *entry;
+	FflMp4MtdtEntry *next;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (list != NULL) {
+		for (entry = list->head; entry != NULL; entry = next) {
+			next = entry->next;
+			if (entry->loaded)
+				vump4_pool_free(ctx, entry->value.mem.data);
+			vump4_pool_free(ctx, entry);
+		}
+		vump4_pool_free(ctx, list);
+	}
+	return ret;
+}

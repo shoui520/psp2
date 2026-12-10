@@ -130,6 +130,9 @@ typedef struct FflMp4MfroRaw {
 #define FFLMP4_BOX_CO64	0x636F3634u
 #define FFLMP4_BOX_STSS	0x73747373u
 
+#define FFLMP4_HANDLER_VIDE	0x76696465u
+#define FFLMP4_HANDLER_ODSM	0x6F64736Du
+
 /* uuid boxes: Sony base uuid, first word names the box */
 #define FFLMP4_UUID_PROF	0x50524F46u
 #define FFLMP4_UUID_MTSD	0x4D545344u
@@ -181,7 +184,7 @@ typedef struct FflMp4Track {
 
 /* the boxes of one track that the sample reader needs */
 typedef struct FflMp4TrackBoxes {
-	uint32_t track_id;		/* +0x000 */
+	uint32_t track_index;		/* +0x000 1-based */
 	VuMp4Range tref;		/* +0x008 */
 	uint32_t elst_version_flags;	/* +0x018 */
 	uint32_t elst_count;		/* +0x01C */
@@ -349,7 +352,7 @@ typedef struct FflMp4ChunkRun {
 
 /* sample reader of one track */
 typedef struct FflMp4TrackReader {
-	uint32_t track_id;		/* +0x000 */
+	uint32_t track_index;		/* +0x000 1-based */
 	int ready;			/* +0x004 table buffers allocated */
 	FflMp4SttsCache stts;		/* +0x008 */
 	FflMp4RangeCache ctts;		/* +0x078 */
@@ -360,6 +363,192 @@ typedef struct FflMp4TrackReader {
 	struct FflMp4ReadBuffer *read;	/* +0x210 */
 	struct FflMp4TrackReader *next;	/* +0x214 */
 } FflMp4TrackReader; /* 0x218 */
+
+typedef struct FflMp4ReaderList {
+	FflMp4TrackReader *head;	/* +0x00 */
+	FflMp4TrackReader *tail;	/* +0x04 */
+} FflMp4ReaderList; /* 0x08 */
+
+/* one table's share of the reader memory, while it is being planned */
+typedef struct FflMp4TablePlan {
+	int pending;			/* +0x00 not yet given its capacity */
+	uint32_t raw_size;		/* +0x04 */
+	uint32_t entry_size;		/* +0x08 */
+	uint32_t entry_count;		/* +0x0C */
+	uint32_t capacity;		/* +0x10 */
+	FflMp4DecodeFn decode;		/* +0x14 */
+} FflMp4TablePlan; /* 0x18 */
+
+/* fragmented files: one tfra entry, sorted by time */
+typedef struct FflMp4RandomAccess {
+	uint64_t time;			/* +0x00 */
+	uint64_t moof_offset;		/* +0x08 */
+	uint32_t traf_number;		/* +0x10 */
+	uint32_t sample_number;		/* +0x14 */
+} FflMp4RandomAccess; /* 0x18 */
+
+typedef struct FflMp4RandomAccessTable {
+	uint32_t count;			/* +0x00 */
+	FflMp4RandomAccess *entries;	/* +0x04 */
+} FflMp4RandomAccessTable; /* 0x08 */
+
+/* fragmented files: a trun box and the window of its samples read into memory */
+typedef struct FflMp4FragRun {
+	uint64_t offset;		/* +0x00 */
+	uint64_t end;			/* +0x08 */
+	uint64_t pos;			/* +0x10 next entry to read */
+	uint64_t entries_offset;	/* +0x18 */
+	uint32_t index;			/* +0x20 run number in the traf */
+	uint32_t flags;			/* +0x24 */
+	uint32_t sample_count;		/* +0x28 */
+	uint32_t first_sample_flags;	/* +0x2C */
+	uint32_t entry_size;		/* +0x30 */
+	uint64_t data_offset;		/* +0x38 */
+	uint64_t base_time;		/* +0x40 */
+	uint32_t capacity;		/* +0x48 */
+	uint32_t first;			/* +0x4C first sample in memory */
+	uint64_t first_data;		/* +0x50 */
+	uint64_t first_time;		/* +0x58 */
+	uint32_t end_sample;		/* +0x60 sample after the last in memory */
+	uint64_t end_data;		/* +0x68 */
+	uint64_t end_time;		/* +0x70 */
+	uint32_t *entries;		/* +0x78 */
+	struct FflMp4FragRun *next;	/* +0x7C */
+} FflMp4FragRun; /* 0x80 */
+
+/* fragmented files: a traf box with its tfhd and its runs */
+typedef struct FflMp4FragTraf {
+	uint64_t offset;		/* +0x00 */
+	uint64_t end;			/* +0x08 */
+	uint64_t pos;			/* +0x10 next child box */
+	uint64_t first_child;		/* +0x18 */
+	uint32_t index;			/* +0x20 traf number in the moof */
+	uint32_t tfhd_flags;		/* +0x24 */
+	uint32_t tfhd_track_id;		/* +0x28 */
+	uint32_t track_index;		/* +0x2C */
+	uint64_t base_data_offset;	/* +0x30 */
+	uint32_t sample_desc_index;	/* +0x38 */
+	uint32_t default_duration;	/* +0x3C */
+	uint32_t default_size;		/* +0x40 */
+	uint32_t default_flags;		/* +0x44 */
+	uint64_t base_time;		/* +0x48 */
+	uint64_t data_end;		/* +0x50 */
+	uint64_t time_end;		/* +0x58 */
+	FflMp4FragRun *runs_head;	/* +0x60 */
+	FflMp4FragRun *runs_tail;	/* +0x64 */
+} FflMp4FragTraf; /* 0x68 */
+
+/* fragmented files: a moof box and its trafs */
+typedef struct FflMp4FragMoof {
+	uint64_t offset;		/* +0x00 */
+	uint64_t end;			/* +0x08 */
+	uint64_t pos;			/* +0x10 */
+	uint64_t first_child;		/* +0x18 */
+	uint32_t traf_count;		/* +0x20 */
+	FflMp4FragTraf *trafs;		/* +0x24 */
+} FflMp4FragMoof; /* 0x28 */
+
+/* fragmented files: the two moofs being read */
+typedef struct FflMp4FragState {
+	uint32_t cache_percent;		/* +0x00 */
+	uint64_t first_moof;		/* +0x08 */
+	uint64_t file_size;		/* +0x10 */
+	FflMp4FragMoof moofs[2];	/* +0x18 */
+} FflMp4FragState; /* 0x68 */
+
+/* the memory a track reader reads its samples' metadata into */
+typedef struct FflMp4ReadBuffer {
+	uint64_t reserve;		/* +0x00 */
+	uint64_t size;			/* +0x08 */
+	uint64_t used;			/* +0x10 */
+	FflMp4RandomAccessTable random_access; /* +0x18 */
+	FflMp4FragTraf *traf;		/* +0x20 */
+	FflMp4FragRun *run;		/* +0x24 */
+	uint32_t run_sample;		/* +0x28 */
+	uint64_t run_data;		/* +0x30 */
+	uint64_t run_time;		/* +0x38 */
+} FflMp4ReadBuffer; /* 0x40 */
+
+typedef struct FflMp4ParseOpts {
+	int scan_all;			/* +0x00 keep scanning past the first moof */
+	int all_moofs;			/* +0x04 list every moof */
+} FflMp4ParseOpts;
+
+/* fflmp4_get_box_flags() */
+#define FFLMP4_HAS_MEHD		0x001
+#define FFLMP4_HAS_MVEX		0x002
+#define FFLMP4_HAS_MOOF		0x004
+#define FFLMP4_HAS_MFRA		0x008
+#define FFLMP4_HAS_FTYP		0x010
+#define FFLMP4_HAS_PROF		0x020
+#define FFLMP4_HAS_MOOV		0x040
+#define FFLMP4_HAS_IODS		0x080
+#define FFLMP4_HAS_LICI		0x100
+#define FFLMP4_HAS_MTSD		0x200
+#define FFLMP4_HAS_XMP		0x400
+#define FFLMP4_HAS_MDRI		0x800
+
+/* an MTDT entry: small values are read into memory, larger ones are left in the file */
+typedef struct FflMp4MtdtEntry {
+	uint32_t type;			/* +0x00 */
+	uint8_t utf16;			/* +0x04 */
+	uint16_t language;		/* +0x06 */
+	uint16_t encoding;		/* +0x08 */
+	int loaded;			/* +0x0C */
+	union {
+		struct {
+			uint8_t *data;	/* +0x10 */
+			uint64_t size;	/* +0x18 */
+		} mem;
+		VuMp4Range file;	/* +0x10 */
+	} value;
+	struct FflMp4MtdtEntry *next;	/* +0x20 */
+} FflMp4MtdtEntry; /* 0x28 */
+
+typedef struct FflMp4MtdtList {
+	FflMp4MtdtEntry *head;		/* +0x00 */
+	FflMp4MtdtEntry *tail;		/* +0x04 */
+} FflMp4MtdtList; /* 0x08 */
+
+#define FFLMP4_MTDT_ZPCK	10	/* MTDT entry type of the zpck header */
+
+/* a track's media duration, as set by the caller */
+typedef struct FflMp4TrackDuration {
+	uint32_t track_index;		/* +0x00 */
+	uint64_t duration;		/* +0x08 */
+} FflMp4TrackDuration; /* 0x10 */
+
+/* durations of one track, worked out on demand */
+typedef struct FflMp4TrackTimes {
+	uint32_t track_index;		/* +0x00 */
+	uint64_t duration;		/* +0x08 */
+	uint64_t frag_duration;		/* +0x10 with the fragments */
+	struct FflMp4TrackTimes *next;	/* +0x18 */
+} FflMp4TrackTimes; /* 0x20 */
+
+typedef struct FflMp4TimesList {
+	FflMp4TrackTimes *head;		/* +0x00 */
+	FflMp4TrackTimes *tail;		/* +0x04 */
+} FflMp4TimesList; /* 0x08 */
+
+typedef struct FflMp4MovieTimes {
+	uint64_t duration;		/* +0x00 */
+	uint64_t frag_duration;		/* +0x08 */
+	uint64_t longest;		/* +0x10 longest track */
+	uint64_t frag_longest;		/* +0x18 */
+	FflMp4TimesList list;		/* +0x20 */
+} FflMp4MovieTimes; /* 0x28 */
+
+/* an opened file */
+typedef struct FflMp4File {
+	VuMp4Context *ctx;		/* +0x000 */
+	void *io;			/* +0x004 */
+	FflMp4ParseOpts opts;		/* +0x008 */
+	FflMp4FileInfo info;		/* +0x010 */
+	FflMp4MovieTimes times;		/* +0x1C0 */
+	FflMp4ReaderList readers;	/* +0x1E8 */
+	FflMp4FragState *frag;		/* +0x1F0 */
+} FflMp4File; /* 0x1F8 */
 
 /* cache plan: where a lookup finds its entry */
 enum {
@@ -373,10 +562,9 @@ enum {
 	FFLMP4_CACHE_NONE = 7
 };
 
-typedef struct FflMp4ParseOpts {
-	int scan_all;			/* +0x00 keep scanning past the first moof */
-	int all_moofs;			/* +0x04 list every moof */
-} FflMp4ParseOpts;
+#define FFLMP4_CACHE_RUN	1000	/* entries a cache reads at most at once */
+
+int fflmp4_free_track_list(VuMp4Context *ctx, FflMp4Track *head);
 
 /* fflmp4_box.c */
 int fflmp4_read_mtdt_entry_hdr_io(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t avail,
@@ -385,8 +573,8 @@ int fflmp4_read_mtdt_entry_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64
 				   uint64_t avail, uint32_t *out_type, uint64_t *out_size,
 				   uint32_t *out_hdr_len);
 int fflmp4_calc_tfra_entry_size(uint32_t version_flags, uint32_t length_sizes, uint32_t *out_size);
-int fflmp4_parse_dref_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
-			      uint64_t size, VuMp4ElstHdrRaw *out);
+int fflmp4_parse_dref_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      VuMp4ElstHdrRaw *out);
 int fflmp4_ftyp_has_brand(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			  uint32_t brand, int *out_found);
 int fflmp4_get_ftyp_brand(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
@@ -405,10 +593,10 @@ int fflmp4_parse_mtdt_entry_io(VuMp4Context *ctx, void *io, uint64_t offset, uin
 			       FflMp4MtdtEntryRaw *out);
 int fflmp4_parse_mtdt_entry_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
 				uint64_t size, FflMp4MtdtEntryRaw *out);
-int fflmp4_parse_time_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
-			      uint64_t size, FflMp4TimeHdrRaw *out);
-int fflmp4_parse_list_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
-			      uint64_t size, VuMp4ElstHdrRaw *out);
+int fflmp4_parse_time_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      FflMp4TimeHdrRaw *out);
+int fflmp4_parse_list_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      VuMp4ElstHdrRaw *out);
 int fflmp4_parse_prof_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			  VuMp4ElstHdrRaw *out);
 int fflmp4_parse_iods(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
@@ -431,7 +619,6 @@ int fflmp4_parse_tfra_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t
 			  FflMp4TfraRaw *out);
 int fflmp4_parse_mfro(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 		      FflMp4MfroRaw *out);
-
 
 /* fflmp4_parse.c */
 int fflmp4_parse_file(VuMp4Context *ctx, void *io, const FflMp4ParseOpts *opts, uint64_t offset,
@@ -459,16 +646,37 @@ int fflmp4_parse_mvex(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t siz
 		      FflMp4Moov *moov);
 int fflmp4_parse_stbl(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 		      FflMp4TrackBoxes *boxes);
+int fflmp4_parse_mtdt_entry_box_io(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t avail,
+				   VuMp4BoxHeader *out);
+int fflmp4_parse_mtdt_entry_box_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+				    uint64_t avail, VuMp4BoxHeader *out);
+int fflmp4_get_box_flags(const FflMp4FileInfo *info, uint32_t *out_flags);
+int fflmp4_parse_mtdt_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			      uint32_t count, uint32_t max_loaded, FflMp4MtdtList *list);
+int fflmp4_read_zpck(VuMp4Context *ctx, void *io, const FflMp4UuidChild *mtdt, Ff4ZpckHeader *out);
 
 /* fflmp4_list.c */
 int fflmp4_free_uuid_children(VuMp4Context *ctx, FflMp4UuidChild *head);
 int fflmp4_free_moof_list(VuMp4Context *ctx, FflMp4MoofNode *head);
 int fflmp4_free_tfra_list(VuMp4Context *ctx, FflMp4TfraNode *head);
-int fflmp4_free_track_list(VuMp4Context *ctx, FflMp4Track *head);
+int vump4_free_trex_list(VuMp4Context *ctx, VuMp4TrexNode *head);
 int fflmp4_free_moov(VuMp4Context *ctx, FflMp4Moov *moov);
 int fflmp4_free_file_info(VuMp4Context *ctx, FflMp4FileInfo *info);
-
-#define FFLMP4_CACHE_RUN	1000
+int fflmp4_free_track_boxes(VuMp4Context *ctx, uint32_t track_index, FflMp4FileInfo *info);
+int fflmp4_count_tracks(FflMp4Track *head, uint32_t *out_count);
+int fflmp4_count_track_boxes(FflMp4TrackBoxes *head, uint32_t *out_count);
+int fflmp4_count_uuid_children(FflMp4UuidChild *head, uint32_t type, uint32_t *out_count);
+int fflmp4_get_track(FflMp4Track *head, uint32_t track_index, FflMp4Track **out_track);
+int fflmp4_find_track_boxes(FflMp4TrackBoxes *head, uint32_t track_index,
+			    FflMp4TrackBoxes **out_boxes);
+int fflmp4_find_track_index(FflMp4Track *head, uint32_t track_id, uint32_t *out_index);
+int fflmp4_get_uuid_child_nth(FflMp4UuidChild *head, uint32_t index, FflMp4UuidChild **out_child);
+int fflmp4_get_uuid_child(FflMp4UuidChild *head, uint32_t type, uint32_t index,
+			  FflMp4UuidChild **out_child);
+int fflmp4_get_usmt_child(FflMp4Moov *moov, uint32_t track_index, uint32_t type, uint32_t index,
+			  FflMp4UuidChild **out_child);
+int fflmp4_free_mtdt_entries(VuMp4Context *ctx, FflMp4MtdtEntry *head);
+int fflmp4_free_mtdt_list(VuMp4Context *ctx, FflMp4MtdtList *list);
 
 /* fflmp4_stco.c */
 int fflmp4_stco_cache_reset(FflMp4TrackReader *reader);
@@ -558,6 +766,9 @@ int fflmp4_calc_stts_duration(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *box
 			      FflMp4TrackReader *reader, uint64_t *out_duration);
 int fflmp4_decode_stts(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
 		       void *dst);
+int fflmp4_set_track_duration(const FflMp4TrackDuration *param, FflMp4File *file);
+int fflmp4_get_edit_duration(FflMp4File *file, uint32_t track_index, uint64_t *out_duration);
+int fflmp4_get_track_duration(FflMp4File *file, uint32_t track_index, uint64_t *out_duration);
 
 /* fflmp4_stz2.c */
 int fflmp4_stz2_read_raw(VuMp4Context *ctx, void *io, uint32_t count, uint64_t avail,
@@ -577,5 +788,34 @@ int fflmp4_decode_stz2(FflMp4TableCache *cache, int forward, const uint8_t *raw,
 
 /* fflmp4_track.c */
 int fflmp4_free_table_buffers(VuMp4Context *ctx, int free_reader, FflMp4TrackReader *reader);
+int fflmp4_find_reader(FflMp4TrackReader *head, uint32_t track_index,
+		       FflMp4TrackReader **out_reader);
+int fflmp4_free_readers(int all, FflMp4File *file);
+int fflmp4_plan_tables(VuMp4Context *ctx, const FflMp4FragState *frag,
+		       const FflMp4TrackBoxes *boxes, uint64_t size, FflMp4TrackReader *reader);
+int fflmp4_replan_readers(FflMp4File *file);
+int fflmp4_add_reader(FflMp4File *file, uint32_t track_index);
+int fflmp4_remove_reader(FflMp4File *file, uint32_t track_index);
+int fflmp4_get_reader(FflMp4File *file, uint32_t track_index, FflMp4TrackReader **out_reader);
+int fflmp4_find_track_times(FflMp4TrackTimes *head, uint32_t track_index,
+			    FflMp4TrackTimes **out_times);
+int fflmp4_add_track_times(VuMp4Context *ctx, uint32_t track_index, FflMp4MovieTimes *times);
+int fflmp4_is_all_sync(FflMp4File *file, const FflMp4Track *track, int *out_all_sync);
+int fflmp4_free_read_buffer(VuMp4Context *ctx, int all, FflMp4TrackReader *reader);
+int fflmp4_is_in_fragments(FflMp4File *file, uint32_t track_index, uint64_t time, int inclusive,
+			   int *out_in_fragments);
+int fflmp4_release_runs(FflMp4File *file, uint32_t track_index);
+int fflmp4_release_tables(FflMp4File *file, uint32_t track_index);
+int fflmp4_get_frag_span(FflMp4FragMoof *moofs, uint32_t track_index, uint32_t *out_first,
+			 uint32_t *out_second, uint64_t *out_start, uint64_t *out_end);
+int fflmp4_alloc_frag_state(VuMp4Context *ctx, FflMp4Track *trak_head, FflMp4FragState **out_frag);
+int fflmp4_free_frag_state(VuMp4Context *ctx, FflMp4FragState **pfrag);
+
+/* fflmp4_frag.c */
+int fflmp4_set_cache_percent(const uint32_t *percent, FflMp4File *file);
+int fflmp4_order_moofs(const FflMp4FragMoof *moofs, uint32_t *out_first, uint32_t *out_second);
+int fflmp4_find_run(FflMp4FragRun *head, uint64_t time, FflMp4FragRun **out_run);
+int fflmp4_free_runs(VuMp4Context *ctx, FflMp4FragRun **phead);
+int fflmp4_get_runs_size(FflMp4FragRun *head, int all, uint64_t *out_size);
 
 #endif /* FFLMP4_INTERNAL_H */

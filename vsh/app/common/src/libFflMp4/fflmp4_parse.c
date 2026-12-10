@@ -1023,3 +1023,203 @@ int fflmp4_parse_stbl(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t siz
 
 	return ret;
 }
+
+/* MTDT entry: 16-bit size, fourcc, then the body */
+int fflmp4_parse_mtdt_entry_box_io(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t avail,
+				   VuMp4BoxHeader *out)
+{
+	uint32_t type = 0;
+	uint32_t hdr_len = 0;
+	uint64_t size = 0;
+	int ret;
+
+	if (ctx == NULL || io == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (avail < 6)
+		return VUMP4_ERR_FORMAT;
+
+	ret = fflmp4_read_mtdt_entry_hdr_io(ctx, io, offset, avail, &type, &size, &hdr_len);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (size < hdr_len)
+		return VUMP4_ERR_FORMAT;
+	if (size > avail)
+		size = avail;
+
+	vump4_memset(ctx, out, 0, sizeof(VuMp4BoxHeader));
+	out->box_offset = offset;
+	out->type = type;
+	out->box_size = size;
+	out->payload_offset = offset + hdr_len;
+	out->payload_size = size - hdr_len;
+	return ret;
+}
+
+int fflmp4_parse_mtdt_entry_box_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+				    uint64_t avail, VuMp4BoxHeader *out)
+{
+	uint32_t type = 0;
+	uint32_t hdr_len = 0;
+	uint64_t size = 0;
+	int ret;
+
+	if (ctx == NULL || buf == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (avail < 6)
+		return VUMP4_ERR_FORMAT;
+
+	ret = fflmp4_read_mtdt_entry_hdr_mem(ctx, buf, offset, avail, &type, &size, &hdr_len);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (size < hdr_len)
+		return VUMP4_ERR_FORMAT;
+	if (size > avail)
+		size = avail;
+
+	vump4_memset(ctx, out, 0, sizeof(VuMp4BoxHeader));
+	out->box_offset = offset;
+	out->type = type;
+	out->box_size = size;
+	out->payload_offset = offset + hdr_len;
+	out->payload_size = size - hdr_len;
+	return ret;
+}
+
+/* which of the optional top-level boxes the file has */
+int fflmp4_get_box_flags(const FflMp4FileInfo *info, uint32_t *out_flags)
+{
+	uint32_t flags;
+	int ret = VUMP4_OK;
+
+	if (info == NULL || out_flags == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+
+	flags = info->moov.mehd.offset != 0;
+	if (info->moov.trex_head != NULL)
+		flags |= FFLMP4_HAS_MVEX;
+	if (info->moof_head != NULL)
+		flags |= FFLMP4_HAS_MOOF;
+	if (info->mfra.payload.offset != 0)
+		flags |= FFLMP4_HAS_MFRA;
+	if (info->ftyp.offset != 0)
+		flags |= FFLMP4_HAS_FTYP;
+	if (info->prof.payload.offset != 0)
+		flags |= FFLMP4_HAS_PROF;
+	if (info->moov.payload.offset != 0)
+		flags |= FFLMP4_HAS_MOOV;
+	if (info->moov.iods.offset != 0)
+		flags |= FFLMP4_HAS_IODS;
+	if (info->lici.payload.offset != 0)
+		flags |= FFLMP4_HAS_LICI;
+	if (info->mtsd.payload.offset != 0)
+		flags |= FFLMP4_HAS_MTSD;
+	if (info->xmp.payload.offset != 0)
+		flags |= FFLMP4_HAS_XMP;
+	if (info->mdri.offset != 0)
+		flags |= FFLMP4_HAS_MDRI;
+	*out_flags = flags;
+	return ret;
+}
+
+/* the entries of an MTDT box; values up to `max_loaded` bytes are read into memory */
+int fflmp4_parse_mtdt_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			      uint32_t count, uint32_t max_loaded, FflMp4MtdtList *list)
+{
+	FflMp4MtdtEntry *entry = NULL;
+	VuMp4BoxHeader box;
+	FflMp4MtdtEntryRaw raw;
+	uint64_t pos = 0;
+	uint32_t i;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || io == NULL || list == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else {
+		for (i = 0; i < count; i++) {
+			if (size - pos < 6)
+				break;
+			ret = fflmp4_parse_mtdt_entry_box_io(ctx, io, offset + pos, size - pos, &box);
+			if (ret != VUMP4_OK)
+				break;
+			entry = vump4_pool_alloc(ctx, 1, sizeof(FflMp4MtdtEntry));
+			if (entry == NULL) {
+				ret = VUMP4_ERR_NO_MEMORY;
+				break;
+			}
+			ret = fflmp4_parse_mtdt_entry_io(ctx, io, box.payload_offset, box.payload_size,
+							 &raw);
+			if (ret != VUMP4_OK)
+				break;
+			entry->utf16 = (int16_t)raw.language < 0;
+			entry->language = raw.language & 0x7FFF;
+			entry->encoding = raw.encoding;
+			if (max_loaded >= raw.data_size) {
+				entry->loaded = 1;
+				entry->value.mem.size = raw.data_size;
+				ret = vump4_io_read_alloc(ctx, io, raw.data_offset, raw.data_size,
+							  (void **)&entry->value.mem.data);
+				if (ret != VUMP4_OK)
+					break;
+			} else {
+				entry->loaded = 0;
+				vump4_memcpy(ctx, &entry->value.file, sizeof(VuMp4Range), &raw.data_offset,
+					     sizeof(VuMp4Range));
+			}
+			entry->type = box.type;
+			entry->next = NULL;
+			if (list->head != NULL)
+				list->tail->next = entry;
+			else
+				list->head = entry;
+			list->tail = entry;
+			pos += box.box_size;
+			entry = NULL;
+		}
+	}
+	fflmp4_free_mtdt_entries(ctx, entry);
+	return ret;
+}
+
+/* the zpck header held in an MTDT box */
+int fflmp4_read_zpck(VuMp4Context *ctx, void *io, const FflMp4UuidChild *mtdt, Ff4ZpckHeader *out)
+{
+	FflMp4MtdtList *list = NULL;
+	FflMp4MtdtEntry *entry;
+	Ff4ZpckHeader hdr;
+	int ret;
+
+	if (ctx == NULL || io == NULL || mtdt == NULL || out == NULL) {
+		ret = VUMP4_ERR_INVALID_ARG;
+	} else if (mtdt->data.offset == 0) {
+		ret = VUMP4_ERR_NOT_FOUND;
+	} else {
+		list = vump4_pool_alloc(ctx, 1, sizeof(FflMp4MtdtList));
+		if (list == NULL) {
+			ret = VUMP4_ERR_NO_MEMORY;
+		} else {
+			ret = fflmp4_parse_mtdt_entries(ctx, io, mtdt->data.offset, mtdt->data.size,
+							mtdt->entry_count, 8, list);
+			if (ret == VUMP4_OK) {
+				for (entry = list->head; entry != NULL; entry = entry->next) {
+					if (!entry->loaded) {
+						ret = VUMP4_ERR_INTERNAL;
+						break;
+					}
+					if (entry->type == FFLMP4_MTDT_ZPCK)
+						break;
+				}
+				if (ret == VUMP4_OK && entry != NULL) {
+					ret = ff4_parse_zpck_header(ctx, entry->value.mem.data, 0,
+								    entry->value.mem.size, &hdr);
+					if (ret == VUMP4_OK) {
+						out->fourcc = hdr.fourcc;
+						out->version = hdr.version;
+						out->flags = hdr.flags;
+					}
+				}
+			}
+		}
+	}
+	fflmp4_free_mtdt_list(ctx, list);
+	return ret;
+}
