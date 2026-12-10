@@ -113,7 +113,7 @@ typedef struct HttpTemplate {
 	int maxAuthRetries;
 	SceSize responseHeaderMaxSize;
 	SceSize recvBufferSize;
-	int reserved68[2];
+	SceUInt32 unusedSettings[2];		/* nothing sets or reads them: zeroed and copied with the rest */
 	SceUInt32 sslFlags;			/* sceHttpsEnableOption2's (option 13) */
 	char *proxyServer;
 	char *username;
@@ -137,12 +137,10 @@ typedef struct HttpTemplate {
 	SceHttpEpollHandle epoll;		/* sceHttpSetEpoll's (option 9) */
 	SceUShort16 proxyPort;
 	SceUInt8 sockFlags;			/* SceHttp_F30073EC's; bit 0: HTTP_SO_PRIVATE_FLAGS 8 */
-	SceUInt8 reservedCf;
 	SceBool acceptEncodingGzipEnabled;
 	int sslVersion;				/* sceHttpsSetSslVersion's */
 	SceBool inflateGzipEnabled;
-	int reservedDc;
-	int reservedE0;
+	SceUInt32 unusedTail[2];		/* nothing sets or reads them: zeroed and copied with the rest */
 } HttpTemplate;
 _Static_assert(sizeof(HttpTemplate) == 0xe4, "HttpTemplate");
 
@@ -150,7 +148,7 @@ _Static_assert(sizeof(HttpTemplate) == 0xe4, "HttpTemplate");
 typedef struct HttpConnection {
 	HttpObject object;
 	SceUInt32 state;
-	int reserved18;
+	int unusedAfterState;			/* cleared with state on shutdown; nothing reads it */
 	SceBool https;
 	int owner;
 	int sock;
@@ -160,15 +158,14 @@ typedef struct HttpConnection {
 	void *ssl;				/* the SSL connection (SceSslInternal) */
 	void *sslCtx;				/* its context */
 	char *hostname;
-	int reserved4c;
+	int unusedAfterHostname;		/* nothing sets or reads it */
 	int resolveState;			/* _sceHttpRequestResolve's */
 	SceUID sema;
 	SceBool reused;				/* a kept-alive connection a request sends on again */
-	int reserved5c;
+	int unusedAfterReused;			/* nothing sets or reads it */
 	struct HttpsSslContext *sslContext;	/* what the SSL callback is given */
 	HttpTemplate tmpl;
 	SceUShort16 port;
-	SceUShort16 reserved14a;
 	void *recvBuffer;
 	SceSize recvBufferSize;
 	SceSize recvPos;			/* the next unread byte of recvBuffer */
@@ -176,9 +173,9 @@ typedef struct HttpConnection {
 	SceBool recvEof;			/* the peer closed */
 	int sslError;				/* the SSL failure (0x80435xxx) behind SCE_HTTP_ERROR_SSL */
 	SceUInt32 sslErrorDetail;		/* the errno behind SCE_HTTPS_ERROR_IO */
-	int reserved168[8];
+	SceUInt32 unusedAfterSslError[8];	/* nothing sets or reads them */
 	SceBool aborted;			/* sceNetSocketAbort was called on sock */
-	int reserved18c;
+	int unusedTail;				/* nothing sets or reads it */
 } HttpConnection;
 _Static_assert(sizeof(HttpConnection) == 0x190, "HttpConnection");
 
@@ -211,7 +208,7 @@ _Static_assert(sizeof(HttpResponse) == 0x58, "HttpResponse");
 /* what sceHttpCreateRequest2 and sceHttpCreateRequestWithURL2 add to a request (0x20 bytes) */
 typedef struct HttpRequestExtra {
 	char *method;
-	int reserved04[7];
+	SceUInt32 unused[7];			/* allocated with method, never initialised or read */
 } HttpRequestExtra;
 
 /* a request (0x460 bytes) */
@@ -231,13 +228,13 @@ typedef struct HttpRequest {
 	HttpTemplate tmpl;
 	HttpConnection *connection;
 	HttpConnection *childConnections;
-	int reserved138;
+	int unusedAfterChildConnections;	/* nothing sets or reads it */
 	char *redirectLocation;			/* _sceHttpRequestCheckRedirect's */
 	HttpResponse response;
 	const char *connectionValue;		/* the [Proxy-]Connection header's value */
 	SceSize connectionValueLen;
 	SceBool gzipEncoded;			/* Content-Encoding: gzip */
-	int reserved1a4;
+	int unusedAfterGzipEncoded;		/* nothing sets or reads it */
 	char *url;
 	char *path;
 	char *query;
@@ -276,7 +273,6 @@ typedef struct HttpRequest {
 	int chunkHexLen;
 	SceUInt32 lineState;			/* _sceHttpRequestSkipLine's */
 	SceSize lineLen;
-	int reserved45c;
 } HttpRequest;
 _Static_assert(sizeof(HttpRequest) == 0x460, "HttpRequest");
 
@@ -289,12 +285,11 @@ typedef struct HttpEpollEntry {
 
 /* what an SceHttpEpollHandle points to (0x58 bytes) */
 typedef struct HttpEpoll {
-	int reserved0[2];
+	SceUInt32 unused[2];			/* nothing sets or reads them */
 	SceNetId epollId;
 	HttpEpollEntry *entries;
 	SceKernelLwMutexWork listLock;		/* "SceLibHttpEhList", over entries */
 	SceBool aborted;			/* sceHttpAbortWaitRequest was called */
-	int reserved34;
 	SceKernelLwMutexWork lock;		/* "SceLibHttpEh" */
 } HttpEpoll;
 _Static_assert(sizeof(HttpEpoll) == 0x58, "HttpEpoll");
@@ -426,7 +421,6 @@ typedef struct HttpCookie {
 	SceBool secure;
 	SceBool discard;
 	SceBool deleted;
-	int reserved44;
 } HttpCookie;
 _Static_assert(sizeof(HttpCookie) == 0x48, "HttpCookie");
 
@@ -441,11 +435,11 @@ typedef struct HttpCookieDomain {
 	struct HttpCookieDomain *newer;
 	HttpCookie *cookies;
 	SceBool deleted;
-	int reserved18;
+	int unusedAfterDeleted;			/* nothing sets or reads it */
 	int refCount;
 	SceUInt32 cookieCount;
 	char *name;
-	int reserved28;
+	int unusedTail;				/* nothing sets or reads it */
 } HttpCookieDomain;
 _Static_assert(sizeof(HttpCookieDomain) == 0x2c, "HttpCookieDomain");
 
@@ -467,7 +461,7 @@ typedef struct HttpCookieMatch {
 	HttpCookieMatchEntry entries[10];
 	struct HttpCookieMatch *next;
 	int count;
-	int reserved80;
+	int unusedTail;				/* nothing sets or reads it */
 } HttpCookieMatch;
 _Static_assert(sizeof(HttpCookieMatch) == 0x84, "HttpCookieMatch");
 
@@ -567,7 +561,7 @@ int _sceHttpCookieFind(HttpCookieMatch **match, char *host, const char *path, co
 int _sceHttpCookieGet(const char *url, char *cookie, SceSize prepared, SceSize *required);
 int _sceHttpCookieFlush(void);
 void _sceHttpCookieNop(void);
-int _sceHttpCookieInit(void *reserved0, void *reserved1);
+int _sceHttpCookieInit(void *unused, void *unused2);
 int _sceHttpCookieTerm(void);
 int _sceHttpCookieParseAttrs(const char *header, SceSize headerLen, HttpCookieAttr **attrs,
 	SceBool *secure, SceBool *discard, int type);

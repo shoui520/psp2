@@ -535,6 +535,7 @@ int sslGetCertificateExtensionName(int type, const char **name)
 	return 0;
 }
 
+#ifndef SSL_EXTENSION_OID_INLINE
 int sslGetCertificateExtensionOid(int type, const char **oid, SceUInt32 *length)
 {
 	SceUInt32 index = (SceUInt32)type - SSL_CERT_EXTENSION_FIRST;
@@ -546,6 +547,7 @@ int sslGetCertificateExtensionOid(int type, const char **oid, SceUInt32 *length)
 		*length = sslStringLength(sslCertificateExtensionOids[index]);
 	return 0;
 }
+#endif
 
 int sslGetCertificateKeyUsage(SslCertificateExtension *extension, int *result)
 {

@@ -1381,7 +1381,7 @@ void _sceHttpCookieNop(void)
 {
 }
 
-int _sceHttpCookieInit(void *reserved0, void *reserved1)
+int _sceHttpCookieInit(void *unused, void *unused2)
 {
 	int ret;
 

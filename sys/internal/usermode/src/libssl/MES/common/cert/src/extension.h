@@ -66,7 +66,9 @@ int SceSslInternal_BF99D664(const SslObjectMethods *methods, int unused,
 int sslFindCertificateExtensionType(const void *oid, SceUInt32 length, int *result);
 int sslFindCertificateExtensionPropertyType(const void *oid, SceUInt32 length,
 					  int *result);
+#ifndef SSL_EXTENSION_OID_INLINE
 int sslGetCertificateExtensionOid(int type, const char **oid, SceUInt32 *length);
+#endif
 int sslSetCertificateExtensionData(SslCertificateExtension *extension,
 				   int selector, int mode,
 				   const SslCertificateExtensionData *value);

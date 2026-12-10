@@ -7,6 +7,21 @@
 #include "../../../../date.h"
 #include "../../../../CRYPTOCME/common/asn1_props.h"
 
+#ifdef SSL_EXTENSION_OID_INLINE
+/* The older libssl (libmtphttp's copy) looks extension OIDs up only inside this file's callers. */
+static inline int sslGetCertificateExtensionOid(int type, const char **oid, SceUInt32 *length)
+{
+	SceUInt32 index = (SceUInt32)type - SSL_CERT_EXTENSION_FIRST;
+
+	if (index >= SSL_CERT_EXTENSION_COUNT)
+		return 10008;
+	*oid = sslCertificateExtensionOids[index];
+	if (length != NULL)
+		*length = sslStringLength(sslCertificateExtensionOids[index]);
+	return 0;
+}
+#endif
+
 #define SSL_X509_COMMAND(opcode, first, second, third) \
 	((SceUInt32)(opcode) | ((SceUInt32)(first) << 8) | \
 	 ((SceUInt32)(second) << 16) | ((SceUInt32)(third) << 24))

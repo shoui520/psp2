@@ -41,7 +41,7 @@ int _sceHttpConnectionShutdown(HttpConnection *conn)
 	conn->recvLen = 0;
 	conn->recvEof = 0;
 	conn->state = 0;
-	conn->reserved18 = 0;
+	conn->unusedAfterState = 0;
 	return 0;
 }
 
