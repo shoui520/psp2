@@ -99,53 +99,47 @@ int CtxMgr::createContext(const SceNpId *npId, const SceNpCommunicationId *commI
 	}
 
 	m_mutex.lock();
-	{
-		for (i = 0; i < NP_MATCHING2_CONTEXT_MAX; i++) {
-			if (m_ctx[i] != NULL && (*m_ctx[i])->isFor(npId, title.commId)) {
-				ret = SCE_NP_MATCHING2_ERROR_CONTEXT_ALREADY_EXISTS;
-				goto out;
-			}
-		}
+	for (i = 0; i < NP_MATCHING2_CONTEXT_MAX; i++) {
+		if (m_ctx[i] != NULL && (*m_ctx[i])->isFor(npId, title.commId))
+			break;
+	}
+	if (i < NP_MATCHING2_CONTEXT_MAX) {
+		ret = SCE_NP_MATCHING2_ERROR_CONTEXT_ALREADY_EXISTS;
+	} else {
 		for (i = 0; i < NP_MATCHING2_CONTEXT_MAX; i++) {
 			if (m_ctx[i] == NULL)
 				break;
 		}
-		if (i == NP_MATCHING2_CONTEXT_MAX) {
-			ret = SCE_NP_MATCHING2_ERROR_CONTEXT_MAX;
-			goto out;
-		}
-		newCtxId = (SceNpMatching2ContextId)((i << 8) | s_ctxSerial);
-		ctx.m_object = new Ctx(newCtxId, npId, title.commId, title.passPhrase);
-		if (ctx.get() == NULL) {
+		ret = SCE_NP_MATCHING2_ERROR_CONTEXT_MAX;
+		if (i < NP_MATCHING2_CONTEXT_MAX) {
+			newCtxId = (SceNpMatching2ContextId)((i << 8) | s_ctxSerial);
+			ctx.m_object = new Ctx(newCtxId, npId, title.commId, title.passPhrase);
 			ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-			goto out;
+			if (ctx.get() != NULL) {
+				ret = ctx->init();
+				if (ret >= 0) {
+					ref.m_object = new SharedRef<Ctx>(ctx);
+					ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+					if (ref.get() != NULL) {
+						shared.m_object = new SharedPtr<Ctx>(ref);
+						if (shared.get() != NULL)
+							ret = SceNpCommon_E426FEE8(title.commId, commIdString,
+								sizeof(commIdString));
+					}
+				}
+			}
+			if (ret >= 0) {
+				sceClibStrncpy(name, "NpMatching2", sizeof(name));
+				SceNpManager_9554802B("NpMatching2", commIdString, name);
+				*ctxId = newCtxId;
+				m_ctx[i] = shared.release();
+				s_ctxSerial++;
+				if (s_ctxSerial == 0)
+					s_ctxSerial = 1;
+			}
 		}
-		ret = ctx->init();
-		if (ret < 0)
-			goto out;
-		ref.m_object = new SharedRef<Ctx>(ctx);
-		if (ref.get() == NULL) {
-			ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-			goto out;
-		}
-		shared.m_object = new SharedPtr<Ctx>(ref);
-		if (shared.get() == NULL) {
-			ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
-			goto out;
-		}
-		ret = SceNpCommon_E426FEE8(title.commId, commIdString, sizeof(commIdString));
-		if (ret < 0)
-			goto out;
-		sceClibStrncpy(name, "NpMatching2", sizeof(name));
-		SceNpManager_9554802B("NpMatching2", commIdString, name);
-		*ctxId = newCtxId;
-		m_ctx[i] = shared.release();
-		s_ctxSerial++;
-		if (s_ctxSerial == 0)
-			s_ctxSerial = 1;
-out:
-		m_mutex.unlock();
 	}
+	m_mutex.unlock();
 	return ret;
 }
 

@@ -12,6 +12,9 @@ STUB_FUNC(int, npMatching2SignalingCreateContext, (const SceNpId *npId,
 	SceNpMatching2ContextId ctxId))
 STUB_FUNC(int, npMatching2SignalingDestroyContext, (SceNpMatching2ContextId ctxId))
 STUB_FUNC(int, npMatching2SignalingSetOption, (int option))
+STUB_FUNC(int, npMatching2SignalingPing, (SceNpMatching2ContextId ctxId, SceNetInAddr addr,
+	SceNetInPort_t port, SceNetInAddr mappedAddr, SceNetInPort_t mappedPort, void *arg,
+	SceUInt32 *rtt))
 STUB_FUNC(int, SceNpMatching2_40585786, (SceUShort16 *port))
 STUB_FUNC(int, sceNpMatching2SignalingGetConnectionStatus, (SceNpMatching2ContextId ctxId,
 	SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId memberId, int *connStatus,
@@ -27,3 +30,11 @@ STUB_FUNC(int, sceNpMatching2SignalingCancelPeerNetInfo, (SceNpMatching2ContextI
 	SceNpMatching2SignalingRequestId reqId))
 STUB_FUNC(int, sceNpMatching2SignalingGetPeerNetInfoResult, (SceNpMatching2ContextId ctxId,
 	SceNpMatching2SignalingRequestId reqId, SceNpMatching2SignalingNetInfo *netinfo))
+
+
+static NpMatching2PingCallback s_pingCallback = NULL;
+
+void npMatching2SignalingSetPingCallback(NpMatching2PingCallback callback)
+{
+	s_pingCallback = callback;
+}

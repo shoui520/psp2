@@ -52,6 +52,7 @@
 #define NP_MATCHING2_ERROR_NULL_OUTPUT		(int)0x80558605
 #define NP_MATCHING2_ERROR_SHORT_DATA		(int)0x80558606	/* also: a message of no known kind */
 #define NP_MATCHING2_ERROR_NO_MORE_SERVER	(int)0x80558608
+#define NP_MATCHING2_ERROR_NOT_FOUND		(int)0x80558609	/* no such entry in a cache (name ours) */
 #define NP_MATCHING2_ERROR_INVALID_ARGUMENT	(int)0x8055860A
 /* the message headers: too short, a protocol version not 1 */
 #define NP_MATCHING2_ERROR_PACKET_SHORT		(int)0x80558684
@@ -457,6 +458,39 @@ int npMatching2PeerAddrInit(void);
 int npMatching2PeerAddrTerm(void);
 /* runs the peer address queue once */
 void npMatching2PeerAddrUpdate(void);
+/*
+ * A room peer's address as GetRoomPeerAddr reports it and signaling pings it (field names ours: the
+ * ping call takes them in the order addr, port, mappedAddr, mappedPort).
+ */
+struct NpMatching2PeerAddr {
+	SceNetInAddr addr;
+	SceNetInPort_t port;
+	SceNetInPort_t mappedPort;
+	SceNetInAddr mappedAddr;
+};
+
+/* GetRoomPeerAddr's reply data (names ours) */
+struct NpMatching2RoomPeerAddrResponse {
+	SceSize size;
+	struct NpMatching2PeerAddr peerAddr;
+};
+
+/* the peer address cache (names ours): store at an entry, store for a room, look a room up */
+int npMatching2PeerAddrCacheStore(int index, SceNpMatching2RoomId roomId,
+	const struct NpMatching2PeerAddr *peerAddr);
+int npMatching2PeerAddrCacheUpdate(SceNpMatching2RoomId roomId,
+	const struct NpMatching2PeerAddr *peerAddr);
+int npMatching2PeerAddrCacheLookup(SceNpMatching2RoomId roomId, struct NpMatching2PeerAddr *peerAddr);
+
+/* the signaling ping's answer: its result and round trip time, with the argument the ping took */
+typedef void (*NpMatching2PingCallback)(int result, const SceUInt32 *rtt, void *arg);
+
+/* the one ping callback signaling calls (name ours) */
+void npMatching2SignalingSetPingCallback(NpMatching2PingCallback callback);
+/* pings a room peer; the callback gets arg and rtt, which it fills in (name ours) */
+int npMatching2SignalingPing(SceNpMatching2ContextId ctxId, SceNetInAddr addr, SceNetInPort_t port,
+	SceNetInAddr mappedAddr, SceNetInPort_t mappedPort, void *arg, SceUInt32 *rtt);
+
 /* queues a ping information request for a room; its answer comes through the queue (name ours) */
 int npMatching2PeerAddrRequestPingInfo(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
 	SceNpMatching2RequestId requestId, const SceNpMatching2RequestOptParam *optParam);
