@@ -12,7 +12,7 @@ SceAvContentHandler:
       version: 1
       nid: 0x246C68B7
       functions:
-        - SceHostAvch_07717EE3: 0x07717EE3
+        - _ZNK18HostAvchCellSource11GetTypeNameEv: 0x07717EE3
         - _ZN21HostAvchPropertyValueC1ERKS_: 0x08734B08
         - _Z21avchGetConnectionTypev: 0x0DE5B1E1
         - _ZNK22VarMetadataMultiDumper4dumpEv: 0x0E0207FD
@@ -31,17 +31,17 @@ SceAvContentHandler:
         - _ZN13HostAvchFlags15SetSkipExistingEb: 0x20E79750
         - SceHostAvch_21B2DD45: 0x21B2DD45
         - _ZN20HostAvchCleanupParamC1ERKS_: 0x23F513E4
-        - SceHostAvch_2562D2D8: 0x2562D2D8
-        - SceHostAvch_268CE47C: 0x268CE47C
+        - _Z14avchFindFolderRK19HostAvchBrowseParamPy: 0x2562D2D8
+        - _ZN18HostAvchCellSource18SetUpdatedCallbackEPFvPS_iPvES1_: 0x268CE47C
         - _ZN18HostAvchVisualizer20OnAccessorJobRemovedEjN3paf6common9SharedPtrINS0_3job7JobItemEEE: 0x26E4A652
         - _Z18avchGetErrorStringi: 0x29536FF3
         - _Z13avchSetFilteriRK16HostAvchCallback: 0x2B38AEB4
-        - SceHostAvch_2BBC86CA: 0x2BBC86CA
+        - _ZN18HostAvchCellSourceD2Ev: 0x2BBC86CA
         - _ZN21HostAvchFolderHandler24getNumOfOverallCopyItemsEPK23HostAvchFolderCountInfoPi: 0x2D3F29F3
         - _ZN25HostAvchVisualizerFactory16CreateVisualizerEPN3paf2ui6WidgetENS0_13intrusive_ptrI22HostAvchRecordAccessorEE: 0x2E3F601C
         - SceHostAvch_303CF92B: 0x303CF92B
         - _ZNK18HostAvchObjectInfo26IsTitleReplacementRequiredEv: 0x304996DC
-        - SceHostAvch_310EB5CD: 0x310EB5CD
+        - _ZNK22HostAvchRecordAccessor13GetObjectInfoEv: 0x310EB5CD
         - _ZNK20HostAvchPropertyList3GetEiP21HostAvchPropertyValue: 0x333341C0
         - SceHostAvch_34940511: 0x34940511
         - SceHostAvch_36713A62: 0x36713A62
@@ -55,7 +55,7 @@ SceAvContentHandler:
         - SceHostAvch_3BA11C4B: 0x3BA11C4B
         - SceHostAvch_3F5884F9: 0x3F5884F9
         - SceHostAvch_3FB66BFB: 0x3FB66BFB
-        - SceHostAvch_419E8B9E: 0x419E8B9E
+        - _ZN18HostAvchCellSource5QueryERK18HostAvchQueryParam: 0x419E8B9E
         - _ZN19HostAvchBrowseParamC1ERKS_: 0x447BDAD4
         - _Z22avchGetHostSessionKindv: 0x44C78C96
         - _ZN21HostAvchPropertyValue6SetIntEiPKi: 0x45EF451E
@@ -63,7 +63,7 @@ SceAvContentHandler:
         - SceHostAvch_49DDCEEC: 0x49DDCEEC
         - _ZN18HostAvchObjectInfoC1ERKS_: 0x4A3B9821
         - _ZTV21HostAvchFolderHandler: 0x4C3A3F7E
-        - SceHostAvch_4C93110F: 0x4C93110F
+        - _ZN18HostAvchCellSourceC1EN3paf6common9SharedPtrI25HostAvchVisualizerFactoryEEiy: 0x4C93110F
         - _ZN18HostAvchQueryParamC1Eyii: 0x4D8B7B1B
         - SceHostAvch_52197980: 0x52197980
         - _ZN18HostAvchQueryParamC1ERKS_: 0x53A43F80
@@ -77,30 +77,30 @@ SceAvContentHandler:
         - _ZN13HostAvchFlags3SetEj: 0x5F39B937
         - _Z19avchGetNumOfObjectsy: 0x602684B6
         - SceHostAvch_604F3EB1: 0x604F3EB1
-        - SceHostAvch_6099D84A: 0x6099D84A
+        - _ZN18HostAvchCellSource14NotifyFinishedEi: 0x6099D84A
         - _ZN21HostAvchFolderHandler22onContentConflictCheckEPKyP21ContentOperationEntry: 0x60ADA24E
-        - SceHostAvch_6136A490: 0x6136A490
+        - _ZN18HostAvchCellSource8TypeNameEv: 0x6136A490
         - SceHostAvch_626F0391: 0x626F0391
         - _Z9avchPausev: 0x63EE3BBA
         - _ZNK18HostAvchObjectInfo11GetPropertyEiP21HostAvchPropertyValue: 0x64D17249
         - _ZN18HostAvchVisualizer13RequestUpdateEv: 0x66F6846A
         - SceHostAvch_6A9AF66A: 0x6A9AF66A
         - _ZN21HostAvchFolderHandler19onContentRegisteredEPK22HostAvchCopiedItemInfoPx: 0x6AE09257
-        - SceHostAvch_6B60A087: 0x6B60A087
+        - _ZNK18HostAvchCellSource9IsInheritEPKc: 0x6B60A087
         - _ZN18HostAvchObjectInfoC2Ev: 0x6BEAA947
-        - SceHostAvch_6D03050B: 0x6D03050B
+        - _Z24avchGetSpecifiedMetadataRK23HostAvchMetadataRequestP20HostAvchPropertyList: 0x6D03050B
         - _ZN23HostAvchMetadataRequestC1Ey: 0x6F629EDD
         - _ZN13HostAvchFlags16SetUnknownFolderEb: 0x700D65E7
-        - SceHostAvch_70150D53: 0x70150D53
+        - _ZN18HostAvchCellSource5QueryEy: 0x70150D53
         - _ZN21HostAvchPropertyValueaSERKS_: 0x70CB5D03
         - _ZN18HostAvchObjectInfoC1Ev: 0x75BBF548
         - SceHostAvch_7692F67B: 0x7692F67B
         - SceHostAvch_770334A5: 0x770334A5
         - _ZN21HostAvchJobQueueParamC1Ev: 0x7A54CE1D
-        - SceHostAvch_7AA5CA25: 0x7AA5CA25
+        - _ZN18HostAvchCellSource13GetVisualizerERN3paf2ui8filelist19VisualizerBindParamE: 0x7AA5CA25
         - _ZN25HostAvchVisualizerFactory16CreateVisualizerEPN3paf2ui6WidgetERK18HostAvchObjectInfo: 0x80744BAF
-        - SceHostAvch_80C47C06: 0x80C47C06
-        - SceHostAvch_82A475D5: 0x82A475D5
+        - _ZN18HostAvchCellSourceD0Ev: 0x80C47C06
+        - _ZN18HostAvchCellSource13NotifyUpdatedEv: 0x82A475D5
         - _ZN18HostAvchQueryParamC1Ev: 0x8382EEC8
         - SceHostAvch_88597E68: 0x88597E68
         - _ZN18HostAvchVisualizerC1EPN3paf2ui6WidgetEPNS0_6PluginENS0_13intrusive_ptrI22HostAvchRecordAccessorEERKNS0_7IDParamESB_: 0x888396F3
@@ -117,13 +117,13 @@ SceAvContentHandler:
         - SceHostAvch_9C1353ED: 0x9C1353ED
         - _ZN18HostAvchObjectInfoC2ERKS_: 0x9C6926E3
         - _ZN18HostAvchRetryParamC1Ev: 0x9DBEF183
-        - SceHostAvch_9E0AC740: 0x9E0AC740
+        - _ZN18HostAvchCellSourceC2EN3paf6common9SharedPtrI25HostAvchVisualizerFactoryEERK18HostAvchQueryParam: 0x9E0AC740
         - SceHostAvch_9E52E994: 0x9E52E994
-        - SceHostAvch_9FABAD39: 0x9FABAD39
+        - _ZN18HostAvchCellSource12OnJobRemovedEjN3paf6common9SharedPtrINS0_3job7JobItemEEE: 0x9FABAD39
         - SceHostAvch_A62F297E: 0xA62F297E
         - _ZN13HostAvchFlags14SetContentTypeEi: 0xA6A89D0A
         - _ZN21HostAvchFolderHandler21onFolderConflictCheckEPK24HostAvchFolderLookupInfoPx: 0xA9FEACD7
-        - SceHostAvch_AB82BF94: 0xAB82BF94
+        - _ZN18HostAvchCellSource5GetIDEi: 0xAB82BF94
         - _Z22avchGetCurrentHostKindv: 0xADEE5A86
         - SceHostAvch_B27C2816: 0xB27C2816
         - SceHostAvch_B4AC0472: 0xB4AC0472
@@ -135,9 +135,9 @@ SceAvContentHandler:
         - SceHostAvch_BE4FCF14: 0xBE4FCF14
         - _Z19avchSyncSecureClockv: 0xBE6F4563
         - SceHostAvch_C06391ED: 0xC06391ED
-        - SceHostAvch_C1489157: 0xC1489157
+        - _ZN18HostAvchCellSourceC2EN3paf6common9SharedPtrI25HostAvchVisualizerFactoryEEiy: 0xC1489157
         - _ZN22VarMetadataMultiDumperC1ERK20HostAvchPropertyList: 0xC6EB9679
-        - SceHostAvch_C9A17252: 0xC9A17252
+        - _ZN18HostAvchCellSource19SetFinishedCallbackEPFvPS_iPviES1_: 0xC9A17252
         - _Z20avchSetFolderHandlerP21HostAvchFolderHandler: 0xCCCBF05D
         - SceHostAvch_CE46651F: 0xCE46651F
         - _ZN21HostAvchPropertyValue15GetPropertyNameEi: 0xD058CC0E
@@ -153,17 +153,17 @@ SceAvContentHandler:
         - _ZN19HostAvchBrowseParamC1ERK18HostAvchFolderInfo: 0xE1CE352D
         - SceHostAvch_E3435CB9: 0xE3435CB9
         - SceHostAvch_E422F202: 0xE422F202
-        - SceHostAvch_E5D8432F: 0xE5D8432F
+        - _ZN18HostAvchCellSource6UpdateERN3paf2ui8filelist16CellListAccessorE: 0xE5D8432F
         - _Z24avchDeleteImportedObjectyi: 0xE64450E0
-        - SceHostAvch_E7991CF5: 0xE7991CF5
-        - SceHostAvch_E9E6E2E4: 0xE9E6E2E4
-        - SceHostAvch_EDE97A3E: 0xEDE97A3E
+        - _ZN18HostAvchCellSource13GetVisualSizeEv: 0xE7991CF5
+        - _ZN18HostAvchCellSourceC1EN3paf6common9SharedPtrI25HostAvchVisualizerFactoryEERK18HostAvchQueryParam: 0xE9E6E2E4
+        - _ZN18HostAvchCellSourceC2EN3paf6common9SharedPtrI25HostAvchVisualizerFactoryEE: 0xEDE97A3E
         - SceHostAvch_EEE73FA5: 0xEEE73FA5
         - _ZN21HostAvchPropertyValueC2ERKS_: 0xF27C3AFA
         - _ZNK17VarMetadataDumper4dumpEv: 0xF3196C99
-        - SceHostAvch_F36378D2: 0xF36378D2
+        - _ZN18HostAvchCellSourceD1Ev: 0xF36378D2
         - SceHostAvch_F3B93F63: 0xF3B93F63
-        - SceHostAvch_F4E56A47: 0xF4E56A47
+        - _ZN18HostAvchCellSource7IsDirtyEv: 0xF4E56A47
         - _Z17avchConnectToHostPKhi: 0xF85A3E8D
         - SceHostAvch_F9B44AA1: 0xF9B44AA1
         - SceHostAvch_FF3CC99D: 0xFF3CC99D

@@ -59,6 +59,21 @@ extern "C" int module_stop(SceSize argSize, const void *argBlock)
 	return 0;
 }
 
+HostAvchRecordAccessor::HostAvchRecordAccessor(SceUInt64 parentOhfi, int index)
+	: m_parentOhfi(parentOhfi), m_index(index)
+{
+}
+
+HostAvchObjectInfo HostAvchRecordAccessor::GetObjectInfo() const
+{
+	paf::intrusive_ptr<HostContentCacheObject> object =
+		AvContentHandlerBase::getContentCacheMgr()->findObject(m_parentOhfi, m_index);
+
+	if (object.get() == NULL)
+		return HostAvchObjectInfo();
+	return object->m_info;
+}
+
 int HostAvchRecordAccessor::Update()
 {
 	HostContentCacheRequest request;
@@ -111,6 +126,446 @@ paf::intrusive_ptr<paf::ui::filelist::Visualizer> HostAvchVisualizerFactory::Cre
 	paf::ui::Widget *parent, paf::intrusive_ptr<HostAvchRecordAccessor> accessor)
 {
 	return paf::intrusive_ptr<paf::ui::filelist::Visualizer>();
+}
+
+bool HostAvchCellSource::IsInherit(const char *type) const
+{
+	if (type == HostAvchCellSource::TypeName())
+		return true;
+	return paf::ui::filelist::CellSource::IsInherit(type);
+}
+
+const char *HostAvchCellSource::GetTypeName() const
+{
+	return HostAvchCellSource::TypeName();
+}
+
+const char *HostAvchCellSource::TypeName()
+{
+	return "host_avch_cell_source";
+}
+
+HostAvchCellSource::HostAvchCellSource(paf::common::SharedPtr<HostAvchVisualizerFactory> factory)
+	: m_factory(factory),
+	  m_objects(),
+	  m_jobSlots(),
+	  m_updatedCb(NULL),
+	  m_updatedArg(NULL),
+	  m_finishedCb(NULL),
+	  m_finishedArg(NULL),
+	  m_countOnly(false),
+	  m_parentOhfi((SceUInt64)-1),
+	  m_count(0)
+{
+	m_jobSlots.SetRemovedFunction(&HostAvchCellSource::CBJobFinished, this);
+}
+
+HostAvchQueryJob::HostAvchQueryJob(const HostAvchQueryParam &query)
+	: paf::common::SlotJobItem("SceMtpHostDataQuery", NULL),
+	  m_mutex("SceMtpHostDataQuery", 0),
+	  m_cond(m_mutex, "SceMtpHostDataQuery", 0),
+	  m_query(query),
+	  m_applyFunc(NULL),
+	  m_applyArg(NULL),
+	  m_objects(),
+	  m_runResult(0),
+	  m_count(0),
+	  m_waitTimeout(10),
+	  m_retryCount(1000)
+{
+}
+
+void HostAvchCellSource::Query(SceUInt64 parentOhfi)
+{
+	HostAvchQueryParam query(parentOhfi, 0, -2);
+	paf::common::SharedPtr<paf::job::JobItem> job(new HostAvchQueryJob(query));
+
+	m_jobSlots.Enqueue(0, AvContentHandlerBase::getJobQueue(0), job);
+}
+
+HostAvchCellSource::HostAvchCellSource(paf::common::SharedPtr<HostAvchVisualizerFactory> factory,
+				       int mode, SceUInt64 parentOhfi)
+	: m_factory(factory),
+	  m_objects(),
+	  m_jobSlots(),
+	  m_updatedCb(NULL),
+	  m_updatedArg(NULL),
+	  m_finishedCb(NULL),
+	  m_finishedArg(NULL),
+	  m_countOnly(false),
+	  m_parentOhfi(parentOhfi),
+	  m_count(0)
+{
+	m_jobSlots.SetRemovedFunction(&HostAvchCellSource::CBJobFinished, this);
+	Query(parentOhfi);
+}
+
+void HostAvchCellSource::Query(const HostAvchQueryParam &query)
+{
+	if (m_countOnly)
+		AvContentHandlerBase::getContentCacheMgr()->setParent(query.m_ohfi, query.m_refresh);
+	paf::common::SharedPtr<paf::job::JobItem> job(new HostAvchQueryJob(query));
+
+	m_jobSlots.Enqueue(m_jobSlots.FreeIndex(), AvContentHandlerBase::getJobQueue(0), job);
+}
+
+HostAvchCellSource::HostAvchCellSource(paf::common::SharedPtr<HostAvchVisualizerFactory> factory,
+				       const HostAvchQueryParam &query)
+	: m_factory(factory),
+	  m_objects(),
+	  m_jobSlots(),
+	  m_updatedCb(NULL),
+	  m_updatedArg(NULL),
+	  m_finishedCb(NULL),
+	  m_finishedArg(NULL),
+	  m_countOnly(query.m_countOnly),
+	  m_parentOhfi(query.m_ohfi),
+	  m_count(0)
+{
+	m_jobSlots.SetRemovedFunction(&HostAvchCellSource::CBJobFinished, this);
+	Query(query);
+}
+
+void HostAvchCellSource::SetUpdatedCallback(UpdatedCallback func, void *userdata)
+{
+	m_updatedCb = func;
+	m_updatedArg = userdata;
+}
+
+void HostAvchCellSource::SetFinishedCallback(FinishedCallback func, void *userdata)
+{
+	m_finishedCb = func;
+	m_finishedArg = userdata;
+}
+
+HostAvchCellSource::~HostAvchCellSource()
+{
+	m_jobSlots.CancelAll();
+}
+
+bool HostAvchCellSource::IsDirty()
+{
+	SceUInt32 size = m_jobSlots.Size();
+
+	for (SceUInt32 i = 0; i < size; i++) {
+		if (m_jobSlots.Contains(i)) {
+			HostAvchQueryJob *job = static_cast<HostAvchQueryJob *>(m_jobSlots.Get(i).get());
+
+			if (job->m_applyFunc != NULL)
+				return true;
+		}
+	}
+	return false;
+}
+
+void HostAvchQueryJob::Apply(const UpdateParam &param)
+{
+	paf::ui::filelist::CellListAccessor *accessor;
+
+	if (m_query.m_countOnly)
+		AvContentHandlerBase::getContentCacheMgr()->setCount(m_query.m_ohfi, m_count);
+	accessor = param.m_accessor;
+	accessor->Delete(0, accessor->GetNum());
+	if (!m_query.m_countOnly) {
+		m_count = m_objects.size();
+		param.m_objects->swap(m_objects);
+	}
+	accessor->Insert(0, m_count);
+	m_applyFunc = NULL;
+	m_cond.Notify();
+}
+
+void HostAvchCellSource::Update(paf::ui::filelist::CellListAccessor &accessor)
+{
+	SceUInt32 size = m_jobSlots.Size();
+
+	for (SceUInt32 i = 0; i < size; i++) {
+		if (m_jobSlots.Contains(i)) {
+			HostAvchQueryJob *job = static_cast<HostAvchQueryJob *>(m_jobSlots.Get(i).get());
+			HostAvchQueryJob::UpdateParam param;
+
+			param.m_accessor = &accessor;
+			param.m_objects = &m_objects;
+			job->Apply(param);
+		}
+	}
+}
+
+int64_t HostAvchCellSource::GetID(int32_t index)
+{
+	return index;
+}
+
+paf::intrusive_ptr<paf::ui::filelist::Visualizer> HostAvchCellSource::GetVisualizer(
+	paf::ui::filelist::VisualizerBindParam &param)
+{
+	if (m_factory.get() != NULL) {
+		if (m_countOnly) {
+			AvContentHandlerBase::getContentCacheMgr()->requestObject(m_parentOhfi, m_count,
+										  (int)param.m_id);
+			paf::intrusive_ptr<HostAvchRecordAccessor> accessor(
+				new HostAvchRecordAccessor(m_parentOhfi, (int)param.m_id));
+			return m_factory->CreateVisualizer(param.m_parent, accessor);
+		}
+		if (param.m_index >= 0 && param.m_index < (int32_t)m_objects.size())
+			return m_factory->CreateVisualizer(param.m_parent, *m_objects[param.m_index]);
+	}
+	return paf::ui::filelist::CellSource::GetVisualizer(param);
+}
+
+paf::math::v4 HostAvchCellSource::GetVisualSize()
+{
+	if (m_factory.get() != NULL)
+		return m_factory->GetVisualSize();
+	return paf::ui::filelist::CellSource::GetVisualSize();
+}
+
+void HostAvchCellSource::CBJobFinished(uint32_t slotIndex,
+				       paf::common::SharedPtr<paf::job::JobItem> job,
+				       void *userdata)
+{
+	HostAvchCellSource *self = static_cast<HostAvchCellSource *>(userdata);
+
+#line 526
+	AVCH_ASSERT(userdata);
+	if (self->m_countOnly)
+		self->m_count = static_cast<HostAvchQueryJob *>(job.get())->m_count;
+	else
+		self->m_count = self->m_objects.size();
+	self->OnJobRemoved(slotIndex, job);
+}
+
+void HostAvchCellSource::OnJobRemoved(uint32_t slotIndex,
+				      paf::common::SharedPtr<paf::job::JobItem> job)
+{
+	if (slotIndex == 0) {
+		HostAvchQueryJob *queryJob = static_cast<HostAvchQueryJob *>(job.get());
+
+		NotifyUpdated();
+		NotifyFinished(queryJob->m_runResult);
+	}
+}
+
+void HostAvchCellSource::NotifyUpdated()
+{
+	if (m_updatedCb != NULL)
+		m_updatedCb(this, m_count, m_updatedArg);
+}
+
+void HostAvchCellSource::NotifyFinished(int result)
+{
+	if (m_finishedCb != NULL)
+		m_finishedCb(this, m_count, m_finishedArg, result);
+}
+
+int HostAvchQueryJob::Run()
+{
+	if (m_query.m_countOnly)
+		return RunCount();
+	return RunQuery();
+}
+
+void HostAvchQueryJob::Finish(int result)
+{
+	m_runResult = result;
+	paf::common::SlotJobItem::Finish(result);
+}
+
+void HostAvchQueryJob::Cancel()
+{
+	m_mutex.Lock();
+	m_applyFunc = NULL;
+	paf::job::JobItem::Cancel();
+	m_cond.Notify();
+	m_mutex.Unlock();
+}
+
+/* an int property of list, -1 without it (name ours) */
+static int getIntProperty(const HostAvchPropertyList &list, int id)
+{
+	HostAvchPropertyValue value;
+
+	if (list.Get(id, &value) != 0)
+		return -1;
+	return value.m_int;
+}
+
+/* the number of child folders the host gives the folder */
+int HostAvchQueryJob::getChildFolderCount()
+{
+	HostAvchMetadataRequest request(m_query.m_ohfi);
+	SceUInt32 tries = 1;
+	int ret = 0;
+
+	request.m_propertyIds.push_back(HOST_AVCH_PROPERTY_FOLDER_NUM_OF_CHILD_FOLDERS);
+	HostAvchPropertyList list;
+
+	if (m_retryCount != 0) {
+		do {
+			ret = avchGetSpecifiedMetadata(request, &list);
+			if (ret != SCE_AVCH_ERROR_BUSY) {
+				if (ret >= 0)
+					ret = getIntProperty(list,
+							     HOST_AVCH_PROPERTY_FOLDER_NUM_OF_CHILD_FOLDERS);
+				break;
+			}
+			m_mutex.Lock();
+			ret = m_cond.Wait(m_waitTimeout);
+			if (ret <= 0 && (ret != 0 || IsCanceled())) {
+				ret = SCE_AVCH_ERROR_ABORTED;
+				m_mutex.Unlock();
+				break;
+			}
+			m_mutex.Unlock();
+		} while (tries++ < m_retryCount);
+	}
+	return ret;
+}
+
+/* counts the folder's objects into m_count */
+int HostAvchQueryJob::count()
+{
+	SceUInt64 folderOhfi = (SceUInt64)-1;
+	SceUInt32 tries = 1;
+	int ret = 0;
+
+	if (m_query.m_browse.m_target.HasFolderType())
+		ret = avchFindFolder(m_query.m_browse, &folderOhfi);
+	if (ret == 0 && folderOhfi != (SceUInt64)-1)
+		m_query.m_ohfi = folderOhfi;
+	if (m_retryCount != 0) {
+		do {
+			ret = avchCountObjects(m_query.m_ohfi, m_query.m_refresh);
+			if (ret != SCE_AVCH_ERROR_BUSY) {
+				if (ret < 0) {
+					m_count = 0;
+				} else {
+					int total = ret;
+
+					if (m_query.m_excludeFolders) {
+						/* less the child folders, unless they cannot be counted */
+						int error;
+
+						ret = getChildFolderCount();
+						error = ret;
+						avchConvertError(&error, NULL);
+						if (error == SCE_AVCH_ERROR_ABORTED)
+							break;
+						if (ret >= 0 && total > ret) {
+							m_count = total - ret;
+							ret = 0;
+							break;
+						}
+					}
+					m_count = total;
+					ret = 0;
+				}
+				break;
+			}
+			m_mutex.Lock();
+			ret = m_cond.Wait(m_waitTimeout);
+			if (ret <= 0 && (ret != 0 || IsCanceled())) {
+				ret = SCE_AVCH_ERROR_ABORTED;
+				m_mutex.Unlock();
+				break;
+			}
+			m_mutex.Unlock();
+		} while (tries++ < m_retryCount);
+	}
+	return ret;
+}
+
+/* what the jobs wait to have applied: nothing, the cell source takes the result in Update */
+static void applyCount(paf::ui::filelist::CellListAccessor &accessor, void *userdata)
+{
+}
+
+static void applyObjects(paf::ui::filelist::CellListAccessor &accessor, void *userdata)
+{
+}
+
+int HostAvchQueryJob::RunCount()
+{
+	int ret = count();
+
+	WaitForApply(&applyCount, NULL);
+	return ret;
+}
+
+/* lists the folder's objects into m_objects */
+int HostAvchQueryJob::query()
+{
+	SceUInt64 folderOhfi = (SceUInt64)-1;
+	SceUInt32 tries = 1;
+	int ret = 0;
+
+	if (m_query.m_browse.m_target.HasFolderType())
+		ret = avchFindFolder(m_query.m_browse, &folderOhfi);
+	HostAvchQueryParam query(m_query);
+
+	if (ret == 0 && folderOhfi != (SceUInt64)-1)
+		query.m_ohfi = folderOhfi;
+	query.m_itemCb = &HostAvchQueryJob::CbNortification;
+	query.m_itemArg = this;
+	query.m_cancelCb = &HostAvchQueryJob::CbIsCanceled;
+	query.m_cancelArg = this;
+	if (m_retryCount != 0) {
+		do {
+			ret = avchQueryObjects(query);
+			if (ret != SCE_AVCH_ERROR_BUSY)
+				break;
+			m_mutex.Lock();
+			ret = m_cond.Wait(m_waitTimeout);
+			if (ret <= 0 && (ret != 0 || IsCanceled())) {
+				ret = SCE_AVCH_ERROR_ABORTED;
+				m_mutex.Unlock();
+				break;
+			}
+			m_mutex.Unlock();
+		} while (tries++ < m_retryCount);
+	}
+	return ret;
+}
+
+int HostAvchQueryJob::RunQuery()
+{
+	int ret = query();
+
+	m_count = m_objects.size();
+	if (ret >= 0 && m_count != 0)
+		WaitForApply(&applyObjects, NULL);
+	return ret;
+}
+
+bool HostAvchQueryJob::CbIsCanceled(void *userData)
+{
+	HostAvchQueryJob *job = static_cast<HostAvchQueryJob *>(userData);
+	bool canceled;
+
+#line 318
+	AVCH_ASSERT(userData);
+	canceled = job->IsCanceled();
+	if (!canceled && job->m_query.m_cancelCb != NULL)
+		return job->m_query.m_cancelCb(job->m_query.m_cancelArg);
+	return canceled;
+}
+
+void HostAvchQueryJob::CbNortification(const HostAvchObjectInfo &object, void *userData)
+{
+	HostAvchQueryJob *job = static_cast<HostAvchQueryJob *>(userData);
+
+#line 337
+	AVCH_ASSERT(userData);
+	job->OnObject(object);
+}
+
+void HostAvchQueryJob::OnObject(const HostAvchObjectInfo &object)
+{
+	paf::common::SharedPtr<HostAvchObjectInfo> copy(new HostAvchObjectInfo(object));
+
+	m_objects.push_back(copy);
+	if (m_query.m_itemCb != NULL)
+		m_query.m_itemCb(object, m_query.m_itemArg);
 }
 
 HostAvchVisualizer::HostAvchVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
@@ -379,10 +834,46 @@ int avchGetNumOfObjects(SceUInt64 parent)
 	ret = avchConnectWifiHost();
 	if (ret != 0)
 		return ret;
-	ret = g_avContentHandler->getNumOfObjects(0, parent, 0, true);
+	ret = g_avContentHandler->getNumOfObjects(parent, 0, true);
 	if (ret < 0)
 		ret = avchConvertError(ret);
 	return ret;
+}
+
+int avchCountObjects(SceUInt64 parent, bool refresh)
+{
+	paf::thread::RMutexLock lock(g_avchApiLock);
+	int kind;
+	int ret;
+
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret != 0)
+		return ret;
+	kind = avchClassifyHost(&s_hostInfo.status, &s_hostInfo.version);
+	if (s_hostInfo.status.transport == 8 || kind != 1)
+		refresh = true;
+	ret = g_avContentHandler->getNumOfObjects(parent, 1, refresh);
+	if (ret < 0)
+		ret = avchConvertError(ret);
+	return ret;
+}
+
+int avchQueryObjects(const HostAvchQueryParam &query)
+{
+	paf::thread::RMutexLock lock(g_avchApiLock);
+	int ret = 0;
+
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret != 0)
+		return ret;
+	ret = g_avContentHandler->queryObjects(query, 1, NULL, 0);
+	return avchConvertError(&ret, NULL);
 }
 
 int avchGetPropertyValue(const int *propertyId, SceUInt64 ohfi, HostAvchPropertyValue *value)

@@ -67,7 +67,7 @@ AvContentHandlerBase::~AvContentHandlerBase()
 	s_contentCacheMgr = NULL;
 }
 
-int AvContentHandlerBase::getNumOfObjects(int sortType, SceUInt64 parent, int offset,
+int AvContentHandlerBase::getNumOfObjects(SceUInt64 parent, int offset,
 					  bool withRefresh)
 {
 	paf::thread::RMutexLock lock(m_lock);

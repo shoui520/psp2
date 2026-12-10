@@ -18,6 +18,8 @@
 #include <dbutil/value.h>
 #include <dbutil/connection.h>
 #include <common/shared_ptr.h>
+#include <common/ref_obj.h>
+#include <libkernel/libkernel.h>
 
 /* avch_module.cpp */
 int avchGetDeviceSize(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
@@ -321,9 +323,9 @@ public:
 	HostAvchCancelCallback m_cancelCb;
 	void *m_cancelArg;
 	HostAvchBrowseParam m_browse;
-	bool m_countOnly;
-	bool m_excludeFolders;
-	bool m_includeHidden;
+	bool m_countOnly;		/* count the objects only; the content cache reads them */
+	bool m_excludeFolders;		/* the count leaves the folder's child folders out */
+	bool m_refresh;			/* the host lists the folder again first */
 };
 
 /* a callback and its argument */
@@ -461,12 +463,27 @@ struct HostContentCacheRequest {
 	SceUInt32 retryCount;
 };
 
+/* an object the content cache read from the host (name ours) */
+class HostContentCacheObject : public paf::common::RefObj {
+public:
+	HostAvchObjectInfo m_info;
+};
+
+/* the method names are ours; none of these is written yet */
 class HostContentCacheMgr {
 public:
 	~HostContentCacheMgr();
 
-	/* waits until the cache has read the object request names (0x8100F1D2, not written yet) */
+	/* waits until the cache has read the object request names (0x8100F1D2) */
 	int waitForObject(const HostContentCacheRequest &request);
+	/* the cache lists parentOhfi from now on; refresh (or another folder) drops what it read */
+	void setParent(SceUInt64 parentOhfi, bool refresh);
+	/* the folder has count objects; another count drops what the cache read */
+	void setCount(SceUInt64 parentOhfi, int count);
+	/* asks for the object at index in parentOhfi (count is not read) */
+	void requestObject(SceUInt64 parentOhfi, int count, int index);
+	/* the object at index in parentOhfi once read, else NULL */
+	paf::intrusive_ptr<HostContentCacheObject> findObject(SceUInt64 parentOhfi, int index);
 };
 
 class MetagenSession;
@@ -641,11 +658,15 @@ class AvContentHandlerBase {
 public:
 	explicit AvContentHandlerBase(MtpClientManager *mtpClientManager);
 	virtual ~AvContentHandlerBase();
-	/* the number of objects under parent; withRefresh ORs 0x100 into m_objectFlags */
-	virtual int getNumOfObjects(int sortType, SceUInt64 parent, int offset, bool withRefresh);
+	/*
+	 * The number of objects under parent; withRefresh ORs 0x100 into m_objectFlags. Nothing
+	 * reads offset (1 from the cell source's count, 0 from the export; name ours).
+	 */
+	virtual int getNumOfObjects(SceUInt64 parent, int offset, bool withRefresh);
 	/* STUB 3..11 */
-	virtual int getObjectMetadata(const HostAvchMetadataRequest &request, int mode,
-				      HostAvchStatusMgr *status, int option);
+	/* lists the objects query names through its item callback; mode 1 runs it here */
+	virtual int queryObjects(const HostAvchQueryParam &query, int mode,
+				 HostAvchStatusMgr *status, int option);
 	virtual int getSpecifiedMetadata(const HostAvchMetadataRequest &request,
 					 HostAvchPropertyList *list, HostAvchStatusMgr *status,
 					 int option);
@@ -871,3 +892,18 @@ int avchGetPropertyValue(const int *propertyId, SceUInt64 ohfi, HostAvchProperty
 int avchPause(void);
 int avchDeleteImportedObject(SceUInt64 ohfi, int mode);
 int avchCancel(void);
+/* the folder param's target names, as the host knows it (2562D2D8, not written yet) */
+int avchFindFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi);
+/* the properties request asks for (6D03050B, not written yet) */
+int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPropertyList *list);
+/* the cell source's calls: the number of objects under parent, and the listing of query */
+__attribute__((noinline)) int avchCountObjects(SceUInt64 parent, bool refresh);
+__attribute__((noinline)) int avchQueryObjects(const HostAvchQueryParam &query);
+
+/* the debug build's check: prints the failed expression and goes on */
+#define AVCH_ASSERT(expr)							\
+	do {									\
+		if (!(expr))							\
+			sceClibPrintf("AVCH: !!assert %d:%s(): " #expr " \n",	\
+				      __LINE__, __func__);			\
+	} while (0)

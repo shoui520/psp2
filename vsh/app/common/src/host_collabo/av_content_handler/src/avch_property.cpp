@@ -389,14 +389,14 @@ HostAvchBrowseParam::HostAvchBrowseParam()
 HostAvchQueryParam::HostAvchQueryParam()
 	: m_ohfi((SceUInt64)-1), m_offset(0), m_count(-2), m_flags(0), m_itemCb(NULL),
 	  m_itemArg(NULL), m_cancelCb(NULL), m_cancelArg(NULL), m_countOnly(false),
-	  m_excludeFolders(false), m_includeHidden(false)
+	  m_excludeFolders(false), m_refresh(false)
 {
 }
 
 HostAvchQueryParam::HostAvchQueryParam(SceUInt64 ohfi, int offset, int count)
 	: m_ohfi(ohfi), m_offset(offset), m_count(count), m_flags(0), m_itemCb(NULL),
 	  m_itemArg(NULL), m_cancelCb(NULL), m_cancelArg(NULL), m_countOnly(false),
-	  m_excludeFolders(false), m_includeHidden(false)
+	  m_excludeFolders(false), m_refresh(false)
 {
 }
 
@@ -413,7 +413,7 @@ HostAvchQueryParam::HostAvchQueryParam(const HostAvchQueryParam &other)
 	  m_flags(other.m_flags), m_itemCb(other.m_itemCb), m_itemArg(other.m_itemArg),
 	  m_cancelCb(other.m_cancelCb), m_cancelArg(other.m_cancelArg), m_browse(other.m_browse),
 	  m_countOnly(other.m_countOnly), m_excludeFolders(other.m_excludeFolders),
-	  m_includeHidden(other.m_includeHidden)
+	  m_refresh(other.m_refresh)
 {
 }
 
