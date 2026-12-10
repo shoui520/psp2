@@ -2,6 +2,7 @@
  * Starting the module with the caller's file functions and memory, and the mutexes its MP4
  * code locks.
  */
+#include <rtc.h>
 #include <std/stdio.h>
 #include <thread/thread.h>
 
@@ -93,4 +94,44 @@ int SceVideoProfiler_831282BE(void)
 int SceVideoProfiler_9E3DB33A(void)
 {
 	return 0;
+}
+
+int SceVideoProfiler_1E2AD41A(void)
+{
+	return 0;
+}
+
+int VideoProfilerSleep(int milliseconds)
+{
+	paf::thread::Sleep(milliseconds);
+	return 0;
+}
+
+int VideoProfilerGetCurrentTick(SceRtcTick *tick)
+{
+	return sceRtcGetCurrentTick(tick);
+}
+
+int VideoProfilerSetTick(SceDateTime *time, const SceRtcTick *tick)
+{
+	return sceRtcSetTick(time, tick);
+}
+
+int VideoProfilerConvertUtcToLocalTime(const SceRtcTick *utc, SceRtcTick *localTime)
+{
+	return sceRtcConvertUtcToLocalTime(utc, localTime);
+}
+
+SceUInt64 VideoProfilerRead64(const SceUInt64 *value)
+{
+	return *value;
+}
+
+/* stores to *value and gives what it held */
+SceUInt64 VideoProfilerExchange64(SceUInt64 *value, SceUInt64 newValue)
+{
+	SceUInt64 oldValue = *value;
+
+	*value = newValue;
+	return oldValue;
 }

@@ -13,36 +13,36 @@ void *(*g_videoProfilerRealloc)(void *ptr, size_t size) = VideoProfilerRealloc;
 void *(*g_videoProfilerMemalign)(size_t align, size_t size) = VideoProfilerMemalign;
 void (*g_videoProfilerFree)(void *ptr) = VideoProfilerFree;
 
-static paf::memory::HeapAllocator *s_heap = GetGlobalHeapAllocator();
+paf::memory::HeapAllocator *g_videoProfilerHeap = GetGlobalHeapAllocator();
 
 void *VideoProfilerMalloc(size_t size)
 {
-	return s_heap->sce_paf_malloc(size);
+	return g_videoProfilerHeap->sce_paf_malloc(size);
 }
 
 void *VideoProfilerCalloc(size_t count, size_t size)
 {
-	return s_heap->sce_paf_calloc(count, size);
+	return g_videoProfilerHeap->sce_paf_calloc(count, size);
 }
 
 void *VideoProfilerRealloc(void *ptr, size_t size)
 {
-	return s_heap->sce_paf_realloc(ptr, size);
+	return g_videoProfilerHeap->sce_paf_realloc(ptr, size);
 }
 
 void *VideoProfilerMemalign(size_t align, size_t size)
 {
-	return s_heap->sce_paf_memalign(align, size);
+	return g_videoProfilerHeap->sce_paf_memalign(align, size);
 }
 
 void VideoProfilerFree(void *ptr)
 {
-	s_heap->sce_paf_free(ptr);
+	g_videoProfilerHeap->sce_paf_free(ptr);
 }
 
 paf::memory::HeapAllocator *VideoProfilerGetHeap(void)
 {
-	return s_heap;
+	return g_videoProfilerHeap;
 }
 
 /* NULL: paf's global heap */
@@ -50,7 +50,7 @@ int VideoProfilerSetHeap(paf::memory::HeapAllocator *heap)
 {
 	if (heap == NULL)
 		heap = GetGlobalHeapAllocator();
-	s_heap = heap;
+	g_videoProfilerHeap = heap;
 	return 0;
 }
 

@@ -27,12 +27,17 @@ extern void *(*g_videoProfilerCalloc)(size_t count, size_t size);
 extern void *(*g_videoProfilerRealloc)(void *ptr, size_t size);
 extern void *(*g_videoProfilerMemalign)(size_t align, size_t size);
 extern void (*g_videoProfilerFree)(void *ptr);
+/* the heap the default functions use */
+extern paf::memory::HeapAllocator *g_videoProfilerHeap;
 
 void *VideoProfilerMalloc(size_t size);
 void *VideoProfilerCalloc(size_t count, size_t size);
 void *VideoProfilerRealloc(void *ptr, size_t size);
 void *VideoProfilerMemalign(size_t align, size_t size);
 void VideoProfilerFree(void *ptr);
+/* ScePafStdc's operator new[] from a heap (NULL without one) */
+extern "C" void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *heap);
+
 /* paf's own heap */
 extern "C" paf::memory::HeapAllocator *GetGlobalHeapAllocator(void);
 

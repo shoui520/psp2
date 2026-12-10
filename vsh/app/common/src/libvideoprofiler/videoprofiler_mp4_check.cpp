@@ -24,7 +24,7 @@ int VideoProfilerScanMp4(const char *path, SceUInt64 fileSize, SceUInt64,
 		return VIDEO_PROFILER_ERROR_INVALID_ARGUMENT;
 
 	paf::File *file = NULL;
-	int ret = g_videoProfilerFileHooks.open(path, "r", &file);
+	int ret = g_videoProfilerFileOpen(path, "r", &file);
 	if (ret != 0)
 		return ret;
 
@@ -41,7 +41,7 @@ int VideoProfilerScanMp4(const char *path, SceUInt64 fileSize, SceUInt64,
 			ret = 0;
 			break;
 		}
-		ret = g_videoProfilerFileHooks.read(file, &header, sizeof(header), &readSize);
+		ret = g_videoProfilerFileRead(file, &header, sizeof(header), &readSize);
 		if (ret != 0) {
 			if (readSize == 0)
 				ret = 0;
@@ -72,7 +72,7 @@ int VideoProfilerScanMp4(const char *path, SceUInt64 fileSize, SceUInt64,
 				ret = 0;
 				break;
 			}
-			ret = g_videoProfilerFileHooks.read(file, &boxSize, sizeof(boxSize), &readSize);
+			ret = g_videoProfilerFileRead(file, &boxSize, sizeof(boxSize), &readSize);
 			if (ret != 0)
 				break;
 			offset += readSize;
@@ -104,11 +104,11 @@ int VideoProfilerScanMp4(const char *path, SceUInt64 fileSize, SceUInt64,
 			break;
 		}
 		SceInt64 position;
-		ret = g_videoProfilerFileHooks.seek(file, bodySize, VIDEO_PROFILER_SEEK_CUR, &position);
+		ret = g_videoProfilerFileSeek(file, bodySize, VIDEO_PROFILER_SEEK_CUR, &position);
 		if (ret != 0)
 			break;
 	}
-	g_videoProfilerFileHooks.close(file);
+	g_videoProfilerFileClose(file);
 	if (ret != 0)
 		return ret;
 

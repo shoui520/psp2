@@ -19,28 +19,36 @@
 /* set in every open's flags besides the SCE_O_* ones */
 #define VIDEO_PROFILER_OPEN_FLAG	0x00010000
 
-VideoProfilerFileHooks g_videoProfilerFileHooks = {
-	VideoProfilerFileOpen,
-	VideoProfilerFileOpenWithTruncate,
-	VideoProfilerFileRead,
-	VideoProfilerFileWrite,
-	VideoProfilerFileFlush,
-	VideoProfilerFilePoll,
-	VideoProfilerFileSeek,
-	VideoProfilerFileTell,
-	VideoProfilerFileClose,
-	VideoProfilerFileGetstat,
-	VideoProfilerFileChstat,
-	VideoProfilerFileRemove,
-	VideoProfilerFileOpenAsync,
-	VideoProfilerFileReadAsync,
-	VideoProfilerFileCloseAsync,
-	VideoProfilerFileWaitAsync,
-	VideoProfilerFileOpenDir,
-	VideoProfilerFileReadDir,
-	VideoProfilerFileCloseDir,
-	VideoProfilerFileRemoveDir
-};
+int (*g_videoProfilerFileOpen)(const char *path, const char *mode, paf::File **file)
+	= VideoProfilerFileOpen;
+int (*g_videoProfilerFileOpenWithTruncate)(const char *path, const char *mode, bool truncate, paf::File **file)
+	= VideoProfilerFileOpenWithTruncate;
+int (*g_videoProfilerFileRead)(paf::File *file, void *buffer, SceSize size, int *readSize)
+	= VideoProfilerFileRead;
+int (*g_videoProfilerFileWrite)(paf::File *file, const void *buffer, SceSize size, int *writtenSize)
+	= VideoProfilerFileWrite;
+int (*g_videoProfilerFileFlush)(paf::File *file) = VideoProfilerFileFlush;
+int (*g_videoProfilerFilePoll)(paf::File *file, VideoProfilerFileAsyncStatus *status)
+	= VideoProfilerFilePoll;
+int (*g_videoProfilerFileSeek)(paf::File *file, SceInt64 offset, int whence, SceInt64 *position)
+	= VideoProfilerFileSeek;
+int (*g_videoProfilerFileTell)(paf::File *file, SceInt64 *position) = VideoProfilerFileTell;
+int (*g_videoProfilerFileClose)(paf::File *file) = VideoProfilerFileClose;
+int (*g_videoProfilerFileGetstat)(const char *path, VideoProfilerFileStat *stat)
+	= VideoProfilerFileGetstat;
+int (*g_videoProfilerFileChstat)(const char *path, const VideoProfilerFileStat *stat, unsigned int bits)
+	= VideoProfilerFileChstat;
+int (*g_videoProfilerFileRemove)(const char *path) = VideoProfilerFileRemove;
+int (*g_videoProfilerFileOpenAsync)(const char *path, const char *mode, int, int, paf::File **file)
+	= VideoProfilerFileOpenAsync;
+int (*g_videoProfilerFileReadAsync)(paf::File *file, void *buffer, SceSize size, int *readSize)
+	= VideoProfilerFileReadAsync;
+int (*g_videoProfilerFileCloseAsync)(paf::File *file) = VideoProfilerFileCloseAsync;
+int (*g_videoProfilerFileWaitAsync)(paf::File *file) = VideoProfilerFileWaitAsync;
+int (*g_videoProfilerFileOpenDir)(const char *path, paf::Dir **dir) = VideoProfilerFileOpenDir;
+int (*g_videoProfilerFileReadDir)(paf::Dir *dir, paf::DirEnt *entry) = VideoProfilerFileReadDir;
+int (*g_videoProfilerFileCloseDir)(paf::Dir *dir) = VideoProfilerFileCloseDir;
+int (*g_videoProfilerFileRemoveDir)(const char *path) = VideoProfilerFileRemoveDir;
 
 /* no medium reports its free space */
 int VideoProfilerFileGetFreeSpace(const char *path, SceUInt64 *size)
@@ -396,26 +404,26 @@ int VideoProfilerFileUnsupported(void)
 
 int VideoProfilerResetFileHooks(void)
 {
-	g_videoProfilerFileHooks.open = VideoProfilerFileOpen;
-	g_videoProfilerFileHooks.openWithTruncate = VideoProfilerFileOpenWithTruncate;
-	g_videoProfilerFileHooks.read = VideoProfilerFileRead;
-	g_videoProfilerFileHooks.write = VideoProfilerFileWrite;
-	g_videoProfilerFileHooks.flush = VideoProfilerFileFlush;
-	g_videoProfilerFileHooks.poll = VideoProfilerFilePoll;
-	g_videoProfilerFileHooks.seek = VideoProfilerFileSeek;
-	g_videoProfilerFileHooks.tell = VideoProfilerFileTell;
-	g_videoProfilerFileHooks.close = VideoProfilerFileClose;
-	g_videoProfilerFileHooks.getstat = VideoProfilerFileGetstat;
-	g_videoProfilerFileHooks.chstat = VideoProfilerFileChstat;
-	g_videoProfilerFileHooks.remove = VideoProfilerFileRemove;
-	g_videoProfilerFileHooks.openAsync = VideoProfilerFileOpenAsync;
-	g_videoProfilerFileHooks.readAsync = VideoProfilerFileReadAsync;
-	g_videoProfilerFileHooks.closeAsync = VideoProfilerFileCloseAsync;
-	g_videoProfilerFileHooks.waitAsync = VideoProfilerFileWaitAsync;
-	g_videoProfilerFileHooks.openDir = VideoProfilerFileOpenDir;
-	g_videoProfilerFileHooks.readDir = VideoProfilerFileReadDir;
-	g_videoProfilerFileHooks.closeDir = VideoProfilerFileCloseDir;
-	g_videoProfilerFileHooks.removeDir = VideoProfilerFileRemoveDir;
+	g_videoProfilerFileOpen = VideoProfilerFileOpen;
+	g_videoProfilerFileOpenWithTruncate = VideoProfilerFileOpenWithTruncate;
+	g_videoProfilerFileRead = VideoProfilerFileRead;
+	g_videoProfilerFileWrite = VideoProfilerFileWrite;
+	g_videoProfilerFileFlush = VideoProfilerFileFlush;
+	g_videoProfilerFilePoll = VideoProfilerFilePoll;
+	g_videoProfilerFileSeek = VideoProfilerFileSeek;
+	g_videoProfilerFileTell = VideoProfilerFileTell;
+	g_videoProfilerFileClose = VideoProfilerFileClose;
+	g_videoProfilerFileGetstat = VideoProfilerFileGetstat;
+	g_videoProfilerFileChstat = VideoProfilerFileChstat;
+	g_videoProfilerFileRemove = VideoProfilerFileRemove;
+	g_videoProfilerFileOpenAsync = VideoProfilerFileOpenAsync;
+	g_videoProfilerFileReadAsync = VideoProfilerFileReadAsync;
+	g_videoProfilerFileCloseAsync = VideoProfilerFileCloseAsync;
+	g_videoProfilerFileWaitAsync = VideoProfilerFileWaitAsync;
+	g_videoProfilerFileOpenDir = VideoProfilerFileOpenDir;
+	g_videoProfilerFileReadDir = VideoProfilerFileReadDir;
+	g_videoProfilerFileCloseDir = VideoProfilerFileCloseDir;
+	g_videoProfilerFileRemoveDir = VideoProfilerFileRemoveDir;
 	return 0;
 }
 
@@ -425,25 +433,25 @@ int VideoProfilerSetFileHooks(const VideoProfilerFileHooks *hooks)
 	VideoProfilerResetFileHooks();
 	if (hooks == NULL)
 		return 0;
-	g_videoProfilerFileHooks.open = hooks->open;
-	g_videoProfilerFileHooks.openWithTruncate = hooks->openWithTruncate;
-	g_videoProfilerFileHooks.read = hooks->read;
-	g_videoProfilerFileHooks.write = hooks->write;
-	g_videoProfilerFileHooks.flush = hooks->flush;
-	g_videoProfilerFileHooks.poll = hooks->poll;
-	g_videoProfilerFileHooks.seek = hooks->seek;
-	g_videoProfilerFileHooks.tell = hooks->tell;
-	g_videoProfilerFileHooks.close = hooks->close;
-	g_videoProfilerFileHooks.getstat = hooks->getstat;
-	g_videoProfilerFileHooks.chstat = hooks->chstat;
-	g_videoProfilerFileHooks.remove = hooks->remove;
-	g_videoProfilerFileHooks.openAsync = hooks->openAsync;
-	g_videoProfilerFileHooks.readAsync = hooks->readAsync;
-	g_videoProfilerFileHooks.closeAsync = hooks->closeAsync;
-	g_videoProfilerFileHooks.waitAsync = hooks->waitAsync;
-	g_videoProfilerFileHooks.openDir = hooks->openDir;
-	g_videoProfilerFileHooks.readDir = hooks->readDir;
-	g_videoProfilerFileHooks.closeDir = hooks->closeDir;
-	g_videoProfilerFileHooks.removeDir = hooks->removeDir;
+	g_videoProfilerFileOpen = hooks->open;
+	g_videoProfilerFileOpenWithTruncate = hooks->openWithTruncate;
+	g_videoProfilerFileRead = hooks->read;
+	g_videoProfilerFileWrite = hooks->write;
+	g_videoProfilerFileFlush = hooks->flush;
+	g_videoProfilerFilePoll = hooks->poll;
+	g_videoProfilerFileSeek = hooks->seek;
+	g_videoProfilerFileTell = hooks->tell;
+	g_videoProfilerFileClose = hooks->close;
+	g_videoProfilerFileGetstat = hooks->getstat;
+	g_videoProfilerFileChstat = hooks->chstat;
+	g_videoProfilerFileRemove = hooks->remove;
+	g_videoProfilerFileOpenAsync = hooks->openAsync;
+	g_videoProfilerFileReadAsync = hooks->readAsync;
+	g_videoProfilerFileCloseAsync = hooks->closeAsync;
+	g_videoProfilerFileWaitAsync = hooks->waitAsync;
+	g_videoProfilerFileOpenDir = hooks->openDir;
+	g_videoProfilerFileReadDir = hooks->readDir;
+	g_videoProfilerFileCloseDir = hooks->closeDir;
+	g_videoProfilerFileRemoveDir = hooks->removeDir;
 	return 0;
 }

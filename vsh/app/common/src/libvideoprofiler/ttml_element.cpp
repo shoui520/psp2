@@ -8,9 +8,6 @@
 
 #include "ttml.h"
 
-/* ScePafStdc: an allocation from a heap (NULL without one) */
-extern "C" void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *heap);
-
 TtmlElement::TtmlElement(void *owner)
 	: attrList(NULL), document(NULL), owner(owner), child(NULL)
 {

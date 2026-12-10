@@ -4,6 +4,8 @@
 #ifndef LIBVIDEOPROFILER_VIDEOPROFILER_OS_H
 #define LIBVIDEOPROFILER_VIDEOPROFILER_OS_H
 
+#include <rtc.h>
+
 #include "videoprofiler_file.h"
 #include "videoprofiler_memory.h"
 
@@ -25,6 +27,13 @@ int VideoProfilerMutexDelete(paf::thread::Mutex *mutex);
 int VideoProfilerMutexLock(paf::thread::Mutex *mutex);
 int VideoProfilerMutexUnlock(paf::thread::Mutex *mutex);
 
+int VideoProfilerSleep(int milliseconds);
+int VideoProfilerGetCurrentTick(SceRtcTick *tick);
+int VideoProfilerSetTick(SceDateTime *time, const SceRtcTick *tick);
+int VideoProfilerConvertUtcToLocalTime(const SceRtcTick *utc, SceRtcTick *localTime);
+SceUInt64 VideoProfilerRead64(const SceUInt64 *value);
+SceUInt64 VideoProfilerExchange64(SceUInt64 *value, SceUInt64 newValue);
+
 extern "C" {
 /* exported, and called by nothing in the module: what they stand for is unknown */
 void SceVideoProfiler_78B80574(void);
@@ -33,6 +42,7 @@ int SceVideoProfiler_B7D95FD6(void);
 int SceVideoProfiler_DABDCB5C(void);
 int SceVideoProfiler_831282BE(void);
 int SceVideoProfiler_9E3DB33A(void);
+int SceVideoProfiler_1E2AD41A(void);
 }
 
 #endif /* LIBVIDEOPROFILER_VIDEOPROFILER_OS_H */

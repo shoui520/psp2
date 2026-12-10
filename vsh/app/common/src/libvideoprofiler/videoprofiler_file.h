@@ -28,6 +28,12 @@ enum VideoProfilerSeekWhence {
 
 /* a path's status */
 struct VideoProfilerFileStat {
+	VideoProfilerFileStat()
+		: createTime(0, 0, 0, 0, 0, 0, 0), accessTime(0, 0, 0, 0, 0, 0, 0),
+		  modifyTime(0, 0, 0, 0, 0, 0, 0)
+	{
+	}
+
 	int mode;			/* SCE_STM_FDIR, SCE_STM_FREG or VIDEO_PROFILER_STAT_LINK; 0xFFFF otherwise */
 	int access;			/* 1: read only, 3: read and write */
 	SceInt64 size;
@@ -66,7 +72,27 @@ struct VideoProfilerFileHooks {
 	int (*removeDir)(const char *path);
 };
 
-extern VideoProfilerFileHooks g_videoProfilerFileHooks;
+/* the functions in use, each exported */
+extern int (*g_videoProfilerFileOpen)(const char *path, const char *mode, paf::File **file);
+extern int (*g_videoProfilerFileOpenWithTruncate)(const char *path, const char *mode, bool truncate, paf::File **file);
+extern int (*g_videoProfilerFileRead)(paf::File *file, void *buffer, SceSize size, int *readSize);
+extern int (*g_videoProfilerFileWrite)(paf::File *file, const void *buffer, SceSize size, int *writtenSize);
+extern int (*g_videoProfilerFileFlush)(paf::File *file);
+extern int (*g_videoProfilerFilePoll)(paf::File *file, VideoProfilerFileAsyncStatus *status);
+extern int (*g_videoProfilerFileSeek)(paf::File *file, SceInt64 offset, int whence, SceInt64 *position);
+extern int (*g_videoProfilerFileTell)(paf::File *file, SceInt64 *position);
+extern int (*g_videoProfilerFileClose)(paf::File *file);
+extern int (*g_videoProfilerFileGetstat)(const char *path, VideoProfilerFileStat *stat);
+extern int (*g_videoProfilerFileChstat)(const char *path, const VideoProfilerFileStat *stat, unsigned int bits);
+extern int (*g_videoProfilerFileRemove)(const char *path);
+extern int (*g_videoProfilerFileOpenAsync)(const char *path, const char *mode, int, int, paf::File **file);
+extern int (*g_videoProfilerFileReadAsync)(paf::File *file, void *buffer, SceSize size, int *readSize);
+extern int (*g_videoProfilerFileCloseAsync)(paf::File *file);
+extern int (*g_videoProfilerFileWaitAsync)(paf::File *file);
+extern int (*g_videoProfilerFileOpenDir)(const char *path, paf::Dir **dir);
+extern int (*g_videoProfilerFileReadDir)(paf::Dir *dir, paf::DirEnt *entry);
+extern int (*g_videoProfilerFileCloseDir)(paf::Dir *dir);
+extern int (*g_videoProfilerFileRemoveDir)(const char *path);
 
 int VideoProfilerFileGetFreeSpace(const char *path, SceUInt64 *size);
 bool VideoProfilerFileIsMemoryCardPresent(void);
