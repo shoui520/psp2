@@ -70,6 +70,8 @@
 #define NP_MATCHING2_ERROR_SERVER_STATUS_NONE	(int)0x805586A0
 #define NP_MATCHING2_ERROR_ELEMENT_TYPE		(int)0x805586AE
 #define NP_MATCHING2_ERROR_ATTR_SIZE		(int)0x805586AF
+/* a request encoder handed a command it does not encode */
+#define NP_MATCHING2_ERROR_BAD_COMMAND		(int)0x805586B0
 
 /* the error a reply carries, in the low byte of this */
 #define NP_MATCHING2_SERVER_ERROR_BASE		(int)0x80550D00
@@ -1657,6 +1659,28 @@ union NpMatching2MessageUser {
 #define NP_MATCHING2_COMMAND_SET_USER_INFO	0x1006
 #define NP_MATCHING2_COMMAND_GET_USER_INFO_LIST	0x1007
 #define NP_MATCHING2_COMMAND_GET_WORLD_INFO_LIST	0x1008
+#define NP_MATCHING2_COMMAND_GET_LOBBY_INFO_LIST	0x1100
+#define NP_MATCHING2_COMMAND_CONNECT_LOBBY	0x1102
+/* what the client reports back to the server, with the ticket the lobby server sent */
+#define NP_MATCHING2_COMMAND_LOBBY_JOINED	0x1103
+#define NP_MATCHING2_COMMAND_LOBBY_LEFT		0x1104
+#define NP_MATCHING2_COMMAND_LOBBY_CLOSED	0x1105
+#define NP_MATCHING2_COMMAND_JOIN_LOBBY		0x1109
+#define NP_MATCHING2_COMMAND_LOBBY_UPDATED	0x110A
+#define NP_MATCHING2_COMMAND_UPDATE_LOBBY_SESSION	0x110B
+#define NP_MATCHING2_COMMAND_SEARCH_ROOM	0x1200
+#define NP_MATCHING2_COMMAND_CONNECT_ROOM	0x1202
+#define NP_MATCHING2_COMMAND_ROOM_JOINED	0x1203
+#define NP_MATCHING2_COMMAND_ROOM_LEFT		0x1204
+#define NP_MATCHING2_COMMAND_ROOM_CLOSED	0x1205
+#define NP_MATCHING2_COMMAND_GET_ROOM_MEMBER_DATA_EXTERNAL_LIST	0x1206
+#define NP_MATCHING2_COMMAND_SET_ROOM_DATA_EXTERNAL	0x1207
+#define NP_MATCHING2_COMMAND_GET_ROOM_DATA_EXTERNAL_LIST	0x1208
+#define NP_MATCHING2_COMMAND_JOIN_ROOM		0x1209
+#define NP_MATCHING2_COMMAND_ROOM_UPDATED	0x120A
+#define NP_MATCHING2_COMMAND_UPDATE_ROOM_SESSION	0x120B
+/* SearchRoom with SCE_NP_MATCHING2_SEARCH_ROOM_OPTION_RANDOM */
+#define NP_MATCHING2_COMMAND_SEARCH_ROOM_RANDOM	0x120C
 
 /* what an encoded request starts with: the packet header, then the message header */
 #define NP_MATCHING2_REQUEST_HEADER_SIZE	32
@@ -1688,6 +1712,7 @@ struct NpMatching2ElementInfo {
 /* the element types the codec knows by name (names ours) */
 #define NP_MATCHING2_ELEMENT_DATA		1
 #define NP_MATCHING2_ELEMENT_LIST		2	/* a header of the type and number of the elements in it */
+#define NP_MATCHING2_ELEMENT_RANGE_LIST		3	/* a list header, then a 16-bit start index and total */
 #define NP_MATCHING2_ELEMENT_RANGE_FILTER	4
 #define NP_MATCHING2_ELEMENT_ATTRIBUTE_ID	5
 #define NP_MATCHING2_ELEMENT_FLAG_FILTER	6
@@ -1696,6 +1721,8 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_STRING		9
 #define NP_MATCHING2_ELEMENT_NAMED_ID		10
 #define NP_MATCHING2_ELEMENT_NP_ID		11
+#define NP_MATCHING2_ELEMENT_ONLINE_NAME	12
+#define NP_MATCHING2_ELEMENT_AVATAR_URL		13
 #define NP_MATCHING2_ELEMENT_ONLINE_ID		14
 #define NP_MATCHING2_ELEMENT_ENVIRONMENT	15
 #define NP_MATCHING2_ELEMENT_COMMUNICATION_ID	16
@@ -1706,17 +1733,30 @@ struct NpMatching2ElementInfo {
 #define NP_MATCHING2_ELEMENT_MEMBER_ID		22
 #define NP_MATCHING2_ELEMENT_CONNECT_RESULT	29
 #define NP_MATCHING2_ELEMENT_SESSION		30
+#define NP_MATCHING2_ELEMENT_ADDRESS		31
+/* the key of the lobby or room joined */
+#define NP_MATCHING2_ELEMENT_TARGET_KEY		32
 #define NP_MATCHING2_ELEMENT_SESSION_KEY	34
 #define NP_MATCHING2_ELEMENT_SESSION_DATA	35
 #define NP_MATCHING2_ELEMENT_WORLD_NUMBER	41
 #define NP_MATCHING2_ELEMENT_WORLD_INFO		42
+#define NP_MATCHING2_ELEMENT_LOBBY_SESSION_TICKET	43
+#define NP_MATCHING2_ELEMENT_LOBBY_NUMBER	46
+#define NP_MATCHING2_ELEMENT_LOBBY_DATA		50
+#define NP_MATCHING2_ELEMENT_LOBBY_INFO		51
+#define NP_MATCHING2_ELEMENT_ROOM_SESSION_TICKET	58
+#define NP_MATCHING2_ELEMENT_ROOM_NUMBER	61
 #define NP_MATCHING2_ELEMENT_ROOM_FLAG_ATTR	64
+#define NP_MATCHING2_ELEMENT_ROOM_GROUP		65
+#define NP_MATCHING2_ELEMENT_ROOM_DATA_EXTERNAL	69
+#define NP_MATCHING2_ELEMENT_ROOM_MEMBER_DATA_EXTERNAL	74
 #define NP_MATCHING2_ELEMENT_GROUP_CONFIG	71
 #define NP_MATCHING2_ELEMENT_MEMBER_FLAG_ATTR	73
 #define NP_MATCHING2_ELEMENT_KEEP_ALIVE_DATA	93
 #define NP_MATCHING2_ELEMENT_USER_INFO		94
 #define NP_MATCHING2_ELEMENT_USER_BIN_ATTR	95
 #define NP_MATCHING2_ELEMENT_OPTION		100
+#define NP_MATCHING2_ELEMENT_ROOM_OPT_DATA	108
 #define NP_MATCHING2_ELEMENT_SIGNATURE		111
 #define NP_MATCHING2_ELEMENT_SERVER_ID		115
 #define NP_MATCHING2_ELEMENT_KEEP_ALIVE_INTERVAL	116
@@ -1735,6 +1775,8 @@ typedef int (*NpMatching2ElementCallback)(const struct NpMatching2ElementSpec *s
 typedef int (*NpMatching2ArrayCallback)(SceUShort16 type, const void *data, SceUShort16 size,
 	void *item, void *arg);
 
+/* the most a range of a list request may give */
+#define NP_MATCHING2_LIST_RANGE_MAX	0xFFFF
 /* the 16-bit range of a list request */
 struct NpMatching2ListRange {
 	SceUShort16 startIndex;
@@ -1871,6 +1913,160 @@ struct NpMatching2UserInfoElement {
 int npMatching2DecodeGetUserInfoListReply(const void *data, SceSize size, SceUShort16 *userNum,
 	struct NpMatching2UserInfoElement **user);
 void npMatching2FreeUserInfoArray(struct NpMatching2UserInfoElement *user, SceUShort16 userNum);
+
+/* codec_lobby.cpp */
+/* a lobby of a GetLobbyInfoList reply; slot: two bits a slot of the lobby's members */
+struct NpMatching2LobbyInfoElement {
+	SceNpMatching2WorldNumber worldNumber;
+	SceNpMatching2LobbyNumber lobbyNumber;
+	SceNpMatching2FlagAttr flagAttr;
+	SceUShort16 maxSlot;
+	SceUChar8 slot[64];
+	SceUChar8 padding[2];
+	void *data;
+	SceSize dataSize;
+};
+/* the named ids of a reply, in one block */
+struct NpMatching2NamedIdList {
+	SceUInt32 num;
+	struct NpMatching2NamedIdElement *array;
+};
+int npMatching2EncodeGetLobbyInfoListRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, const struct NpMatching2ListRange *range,
+	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum);
+/* the lobbies in one array, *lobby, to be freed with npMatching2FreeLobbyInfoArray */
+int npMatching2DecodeGetLobbyInfoListReply(const void *data, SceSize size, SceUInt32 *startIndex,
+	SceUInt32 *total, SceUInt32 *lobbyNum, struct NpMatching2LobbyInfoElement **lobby,
+	SceNpEntitlementId *entitlementId, int *withEntitlementId, SceNpMatching2ServerId serverId,
+	void *reserved);
+void npMatching2FreeLobbyInfoArray(struct NpMatching2LobbyInfoElement *lobby,
+	SceUShort16 lobbyNum);
+int npMatching2EncodeConnectLobbyRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket, const void *data, SceSize dataSize);
+/* the address of the lobby server, *withAddress 1 when the reply has one */
+int npMatching2DecodeConnectLobbyReply(const void *data, SceSize size,
+	struct NpMatching2AddressElement *address, int *withAddress);
+int npMatching2EncodeLobbyJoinedRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeLobbyJoinedReply(void);
+int npMatching2EncodeLobbyLeftRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeLobbyLeftReply(void);
+int npMatching2EncodeLobbyClosedRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeLobbyClosedReply(void);
+/* lobbyNumber 0: any lobby of the world */
+int npMatching2EncodeJoinLobbyRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber);
+/* the named ids in one block, namedId->array, to be freed with npMatching2Free */
+int npMatching2DecodeJoinLobbyReply(const void *data, SceSize size,
+	SceNpMatching2LobbyNumber *lobbyNumber, struct NpMatching2AddressElement *address,
+	NpMatching2ServerData *sessionKey, struct NpMatching2NamedIdList *namedId,
+	SceNpEntitlementId *entitlementId, int *withEntitlementId);
+int npMatching2EncodeLobbyUpdatedRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeLobbyUpdatedReply(void);
+/* a number 0 is left out */
+int npMatching2EncodeUpdateLobbySessionRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber);
+int npMatching2DecodeUpdateLobbySessionReply(void);
+
+/* codec_room.cpp */
+/* the data a room's connection and its external data may carry */
+struct NpMatching2RoomOptData {
+	SceSize size;
+	SceUChar8 data[64];
+};
+/* a room of a SearchRoom or GetRoomDataExternalList reply; slot: two bits a slot */
+struct NpMatching2RoomDataExternalElement {
+	SceNpMatching2WorldNumber worldNumber;
+	SceNpMatching2LobbyNumber lobbyNumber;
+	SceNpMatching2RoomNumber roomNumber;
+	SceNpMatching2FlagAttr flagAttr;
+	SceUShort16 maxSlot;
+	SceUChar8 slot[16];
+	SceUChar8 group[32];
+	SceNpMatching2RoomPasswordSlotMask passwordSlotMask;
+	SceNpMatching2IntAttr searchableIntAttr[SCE_NP_MATCHING2_ROOM_SEARCHABLE_INT_ATTR_EXTERNAL_NUM];
+	struct NpMatching2BinAttrElement searchableBinAttr;
+	struct NpMatching2BinAttrElement binAttr[SCE_NP_MATCHING2_ROOM_BIN_ATTR_EXTERNAL_NUM];
+	SceNpId *owner;
+	SceUChar8 reserved[8];
+	struct NpMatching2RoomOptData optData;
+};
+int npMatching2EncodeSearchRoomRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey, SceUShort16 command,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
+	const struct NpMatching2ListRange *range, SceNpMatching2FlagAttr flagFilter,
+	SceNpMatching2FlagAttr flagAttr, const SceNpMatching2IntSearchFilter *intFilter,
+	SceUInt32 intFilterNum, const SceNpMatching2BinSearchFilter *binFilter,
+	SceUInt32 binFilterNum, const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum);
+/* the rooms in one array, *room, to be freed with npMatching2FreeRoomDataExternalArray */
+int npMatching2DecodeSearchRoomReply(const void *data, SceSize size, SceUInt32 *startIndex,
+	SceUInt32 *total, SceUInt32 *roomNum, struct NpMatching2RoomDataExternalElement **room);
+void npMatching2FreeRoomDataExternalArray(struct NpMatching2RoomDataExternalElement *room,
+	SceUShort16 roomNum);
+int npMatching2EncodeConnectRoomRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket, const SceNpMatching2IntAttr *intAttr,
+	SceUInt32 intAttrNum, const SceNpMatching2BinAttr *binAttr, SceUInt32 binAttrNum,
+	const struct NpMatching2RoomOptData *optData);
+/* the address of the room server, *withAddress 1 when the reply has one */
+int npMatching2DecodeConnectRoomReply(const void *data, SceSize size,
+	struct NpMatching2AddressElement *address, int *withAddress);
+int npMatching2EncodeRoomJoinedRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeRoomJoinedReply(void);
+int npMatching2EncodeRoomLeftRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeRoomLeftReply(void);
+int npMatching2EncodeRoomClosedRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeRoomClosedReply(void);
+int npMatching2EncodeSetRoomDataExternalRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
+	const SceNpMatching2IntAttr *intAttr, SceUInt32 intAttrNum,
+	const SceNpMatching2BinAttr *binAttr, SceUInt32 binAttrNum,
+	const struct NpMatching2RoomOptData *optData);
+int npMatching2DecodeSetRoomDataExternalReply(void);
+int npMatching2EncodeGetRoomDataExternalListRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, const SceNpMatching2RoomNumber *roomNumber,
+	SceUInt32 roomNumberNum, const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum);
+/* the rooms in one array, *room, to be freed with npMatching2FreeRoomDataExternalArray */
+int npMatching2DecodeGetRoomDataExternalListReply(const void *data, SceSize size,
+	SceUShort16 *roomNum, struct NpMatching2RoomDataExternalElement **room);
+/* lobbyNumber or roomNumber 0: left out */
+int npMatching2EncodeJoinRoomRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
+	SceNpMatching2RoomNumber roomNumber);
+/* the named ids in one block, namedId->array, to be freed with npMatching2Free */
+int npMatching2DecodeJoinRoomReply(const void *data, SceSize size,
+	SceNpMatching2RoomNumber *roomNumber, struct NpMatching2AddressElement *address,
+	NpMatching2ServerData *sessionKey, struct NpMatching2NamedIdList *namedId,
+	SceNpEntitlementId *entitlementId, int *withEntitlementId);
+int npMatching2EncodeRoomUpdatedRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const NpMatching2ServerData *ticket);
+int npMatching2DecodeRoomUpdatedReply(void);
+/* a number 0 is left out */
+int npMatching2EncodeUpdateRoomSessionRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber);
+int npMatching2DecodeUpdateRoomSessionReply(void);
 
 /* transaction.cpp: the same, and the size of the body after the header in *bodySize */
 int npMatching2ReadPacketHeader(const void *data, SceSize size,

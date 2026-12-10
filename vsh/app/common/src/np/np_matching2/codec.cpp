@@ -3,7 +3,6 @@
  * keep-alive, the users' information and the worlds (file name ours).
  */
 
-#include <skeleton.h>
 #include <libaes.h>
 #include <libkernel/libkernel.h>
 #include <net/inet.h>
@@ -619,19 +618,3 @@ static int decodeWorldInfoList(const struct NpMatching2ElementSpec *spec, const 
 	}
 	return ret;
 }
-
-/* the room member requests: a later file of Sony's, here until it is written */
-STUB_FUNC(int, npMatching2EncodeGetRoomMemberDataExternalListRequest, (void *buf, SceSize size,
-	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
-	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
-	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum))
-STUB_FUNC(int, npMatching2DecodeGetRoomMemberDataExternalListReply, (const void *data,
-	SceSize size, SceUShort16 *memberNum, SceNpMatching2RoomMemberDataExternal **member))
-
-void npMatching2FreeRoomMemberDataExternalArray(SceNpMatching2RoomMemberDataExternal *member,
-	SceUShort16 memberNum)
-{
-	if (member != NULL)
-		npMatching2Free(member);
-}
-

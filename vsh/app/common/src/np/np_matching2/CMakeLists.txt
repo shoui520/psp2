@@ -16,6 +16,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	peer_addr.cpp
 	cxx.cpp
 	codec.cpp
+	codec_lobby.cpp
+	codec_room.cpp
 	signaling.cpp
 	signaling_echo.cpp
 	ctx.cpp
