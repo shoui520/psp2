@@ -72,6 +72,8 @@
 #define NP_MATCHING2_ERROR_ELEMENT_MISSING	(int)0x8055868C
 #define NP_MATCHING2_ERROR_MESSAGE_NO_SPACE	(int)0x8055868D
 #define NP_MATCHING2_ERROR_SERVER_STATUS_NONE	(int)0x805586A0
+/* a slot past the end of a slot mask (name ours) */
+#define NP_MATCHING2_ERROR_SLOT_RANGE		(int)0x805586AD
 #define NP_MATCHING2_ERROR_ELEMENT_TYPE		(int)0x805586AE
 #define NP_MATCHING2_ERROR_ATTR_SIZE		(int)0x805586AF
 /* a request encoder handed a command it does not encode */
@@ -294,6 +296,60 @@ public:
 	}
 
 	mutable T *m_object;
+};
+
+/* owns one object; a subclass frees what the object points to */
+template <class T> class OwnedPtr {
+public:
+	explicit OwnedPtr(T *object)
+	{
+		m_object = object;
+	}
+	virtual ~OwnedPtr()
+	{
+		if (m_object != NULL)
+			delete m_object;
+	}
+
+	T *m_object;
+};
+
+/* a copy of an array of parameters; a subclass copies and frees what the elements point to */
+template <class T> class Array {
+public:
+	Array(void)
+	{
+		m_data = NULL;
+		m_num = 0;
+		m_capacity = 0;
+	}
+	virtual ~Array()
+	{
+		clear();
+	}
+	virtual void destroy(T *data, SceUInt32 num)
+	{
+	}
+	/* false: out of memory, dst then holds nothing to free */
+	virtual bool copy(const T *src, SceUInt32 num, T *dst)
+	{
+		sceClibMemcpy_safe(dst, src, sizeof(T) * num);
+		return true;
+	}
+	void clear(void)
+	{
+		if (m_data != NULL) {
+			destroy(m_data, m_num);
+			m_num = 0;
+			npMatching2Free(m_data);
+			m_data = NULL;
+			m_capacity = 0;
+		}
+	}
+
+	T *m_data;
+	SceUInt32 m_num;
+	SceUInt32 m_capacity;
 };
 
 /* a queue of values, each in a node of its own */
@@ -1959,6 +2015,13 @@ struct NpMatching2GroupConfigElement {
 	SceNpMatching2GroupLabel label;
 };
 
+/* a room group's label as a room's internal data carries it */
+struct NpMatching2GroupLabelElement {
+	SceNpMatching2RoomGroupId groupId;
+	SceUChar8 withLabel;
+	SceNpMatching2GroupLabel label;
+};
+
 /* a joined session as the protocol sends it */
 struct NpMatching2JoinedSessionElement {
 	SceNpMatching2SessionType sessionType;
@@ -2339,8 +2402,8 @@ struct NpMatching2RoomDataInternalElement {
 	SceNpMatching2RoomBinAttrInternal binAttr[SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM];
 	SceUShort16 binAttrNum;
 	struct NpMatching2RoomOptData optData;
-	struct NpMatching2GroupConfigElement *groupConfig;
-	SceUInt32 groupConfigNum;
+	struct NpMatching2GroupLabelElement *groupLabel;
+	SceUInt32 groupLabelNum;
 };
 /* a member's mapped address as the protocol sends it */
 struct NpMatching2MappedAddrElement {
@@ -3117,6 +3180,162 @@ public:
 	Server m_server[CTX_SERVER_MAX];
 	SceUShort16 m_serverIndex;
 	SceUShort16 m_serverNum;
+};
+
+/* request_data.cpp: the copies of request parameters a handler keeps */
+class BinSearchFilterArray : public Array<SceNpMatching2BinSearchFilter> {
+public:
+	virtual ~BinSearchFilterArray();
+	static bool copyElement(SceNpMatching2BinSearchFilter *dst,
+		const SceNpMatching2BinSearchFilter *src);
+	virtual void destroy(SceNpMatching2BinSearchFilter *data, SceUInt32 num);
+	virtual bool copy(const SceNpMatching2BinSearchFilter *src, SceUInt32 num,
+		SceNpMatching2BinSearchFilter *dst);
+};
+
+class BinAttrArray : public Array<SceNpMatching2BinAttr> {
+public:
+	virtual ~BinAttrArray();
+	virtual void destroy(SceNpMatching2BinAttr *data, SceUInt32 num);
+	virtual bool copy(const SceNpMatching2BinAttr *src, SceUInt32 num, SceNpMatching2BinAttr *dst);
+	static bool copyElement(SceNpMatching2BinAttr *dst, const SceNpMatching2BinAttr *src);
+};
+
+/* the online ids of an array of NP ids */
+class OnlineIdList {
+public:
+	OnlineIdList(void);
+	~OnlineIdList();
+	void clear(void);
+	bool set(const SceNpId *npId, SceUInt32 num);
+
+	SceNpOnlineId *m_onlineId;
+	SceUInt32 m_num;
+};
+
+class AttributeIdList {
+public:
+	AttributeIdList(void);
+	~AttributeIdList();
+	void clear(void);
+	bool set(const SceNpMatching2AttributeId *attrId, SceUInt32 num);
+
+	SceNpMatching2AttributeId *m_attrId;
+	SceUInt32 m_num;
+};
+
+class RoomMemberIdList {
+public:
+	RoomMemberIdList(void);
+	~RoomMemberIdList();
+	void clear(void);
+	bool set(const SceNpMatching2RoomMemberId *memberId, SceUInt32 num);
+
+	SceNpMatching2RoomMemberId *m_memberId;
+	SceUInt32 m_num;
+};
+
+/* a decoded room member and the attribute data it points to */
+class RoomMemberElementPtr : public OwnedPtr<struct NpMatching2RoomMemberDataInternalElement> {
+public:
+	RoomMemberElementPtr(struct NpMatching2RoomMemberDataInternalElement *member);
+	virtual ~RoomMemberElementPtr();
+};
+
+/* the server data a reply carries back to the session that sent the request */
+class ServerDataSet {
+public:
+	virtual ~ServerDataSet() = 0;
+	virtual NpMatching2ServerData *getSessionKey(void)
+	{
+		return NULL;
+	}
+	virtual NpMatching2ServerData *getTargetSessionKey(void)
+	{
+		return NULL;
+	}
+	virtual NpMatching2ServerData *getTargetData(void)
+	{
+		return NULL;
+	}
+	virtual NpMatching2ServerData *getTicket(void)
+	{
+		return NULL;
+	}
+};
+
+class SessionKeyData : public ServerDataSet {
+public:
+	SessionKeyData(void);
+	virtual ~SessionKeyData();
+	virtual NpMatching2ServerData *getSessionKey(void)
+	{
+		return &m_data;
+	}
+	virtual NpMatching2ServerData *getTargetSessionKey(void)
+	{
+		return &m_data;
+	}
+
+	NpMatching2ServerData m_data;
+};
+
+class Ticket : public ServerDataSet {
+public:
+	Ticket(void)
+	{
+		sceClibMemset(&m_data, 0, sizeof(m_data));
+	}
+	virtual ~Ticket()
+	{
+	}
+	virtual NpMatching2ServerData *getTargetData(void)
+	{
+		return &m_data;
+	}
+	virtual NpMatching2ServerData *getTicket(void)
+	{
+		return &m_data;
+	}
+
+	NpMatching2ServerData m_data;
+};
+
+/* a decoded lobby member and the attribute data it points to */
+class LobbyMemberElementPtr
+	: public OwnedPtr<struct NpMatching2LobbyMemberDataInternalElement> {
+public:
+	LobbyMemberElementPtr(struct NpMatching2LobbyMemberDataInternalElement *member);
+	virtual ~LobbyMemberElementPtr();
+};
+
+/* builds a room's groups from the slot masks and labels of its decoded data */
+int npMatching2MakeRoomGroupList(const SceUChar8 *memberSlotMask, const SceUChar8 *groupSlotMask,
+	const struct NpMatching2GroupLabelElement *label, SceUInt32 labelNum,
+	SceNpMatching2RoomPasswordSlotMask passwordSlotMask,
+	SceNpMatching2RoomGroup **group, SceUInt32 *groupNum);
+int npMatching2FindRoomGroup(SceNpMatching2RoomGroup *group, SceUInt32 groupNum,
+	SceUShort16 groupId, SceNpMatching2RoomGroup **found);
+
+/* the bits of slot `index` (from 1) in a mask of `bitNum` bits a slot, counted from the mask's end */
+int npMatching2GetSlotBits(const SceUChar8 *mask, SceSize size, SceUInt32 bitNum, SceUInt32 index,
+	SceUInt32 *value);
+int npMatching2SetSlotBits(SceUInt32 value, SceUInt32 bitNum, SceUInt32 index, SceUChar8 *mask,
+	SceSize size);
+int npMatching2CountSlotMembers(const SceUChar8 *memberSlotMask, SceUShort16 *memberNum);
+
+/* a room's groups */
+class RoomGroupList {
+public:
+	RoomGroupList(void);
+	~RoomGroupList();
+	int init(const SceUChar8 *memberSlotMask, const SceUChar8 *groupSlotMask,
+		const struct NpMatching2GroupLabelElement *label, SceUInt32 labelNum,
+		const SceNpMatching2RoomPasswordSlotMask *passwordSlotMask);
+	SceNpMatching2RoomGroup *find(SceUShort16 groupId);
+
+	SceNpMatching2RoomGroup *m_group;
+	SceUInt32 m_groupNum;
 };
 
 class Lobby {

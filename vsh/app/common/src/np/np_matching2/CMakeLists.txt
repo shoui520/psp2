@@ -13,6 +13,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	message.cpp
 	reply_handler.cpp
 	query.cpp
+	request_data.cpp
 	peer_addr.cpp
 	cxx.cpp
 	codec.cpp

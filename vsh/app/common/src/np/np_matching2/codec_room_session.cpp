@@ -313,9 +313,9 @@ void npMatching2FreeRoomBinAttrInternalArray(SceNpMatching2RoomBinAttrInternal *
 void npMatching2FreeRoomDataInternal(struct NpMatching2RoomDataInternalElement *room)
 {
 	npMatching2FreeRoomBinAttrInternalArray(room->binAttr, SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM);
-	if (room->groupConfig != NULL)
-		npMatching2Free(room->groupConfig);
-	room->groupConfig = NULL;
+	if (room->groupLabel != NULL)
+		npMatching2Free(room->groupLabel);
+	room->groupLabel = NULL;
 }
 
 int npMatching2EncodeEnterRoomRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
@@ -1558,16 +1558,16 @@ static int decodeRoomBinAttrInternal(SceUShort16 id, const void *data, SceUShort
 	return p - (const SceUChar8 *)data;
 }
 
-static int decodeRoomGroupConfig(SceUShort16 type, const void *data, SceUShort16 size,
+static int decodeRoomGroupLabel(SceUShort16 type, const void *data, SceUShort16 size,
 	void *item, void *arg)
 {
-	struct NpMatching2GroupConfigElement *config = (struct NpMatching2GroupConfigElement *)item;
+	struct NpMatching2GroupLabelElement *label = (struct NpMatching2GroupLabelElement *)item;
 	const SceUChar8 *p = (const SceUChar8 *)data;
 
-	sceClibMemcpy_safe(&config->slotNum, p, sizeof(config->slotNum));
-	sceClibMemcpy_safe(&config->withPassword, p + 1, sizeof(config->withPassword));
-	sceClibMemcpy_safe(&config->label, p + 2, sizeof(config->label));
-	return sizeof(*config);
+	sceClibMemcpy_safe(&label->groupId, p, sizeof(label->groupId));
+	sceClibMemcpy_safe(&label->withLabel, p + 1, sizeof(label->withLabel));
+	sceClibMemcpy_safe(&label->label, p + 2, sizeof(label->label));
+	return sizeof(*label);
 }
 
 static int decodeRoomDataInternalElement(const struct NpMatching2ElementSpec *spec,
@@ -1576,7 +1576,7 @@ static int decodeRoomDataInternalElement(const struct NpMatching2ElementSpec *sp
 	struct NpMatching2RoomDataInternalElement *room =
 		(struct NpMatching2RoomDataInternalElement *)arg;
 	const SceUChar8 *p = (const SceUChar8 *)data;
-	struct NpMatching2GroupConfigElement *groupConfig = NULL;
+	struct NpMatching2GroupLabelElement *groupLabel = NULL;
 	SceUShort16 type;
 	SceUShort16 num;
 	int ret;
@@ -1590,11 +1590,11 @@ static int decodeRoomDataInternalElement(const struct NpMatching2ElementSpec *sp
 		ret = 0;
 		if (type == NP_MATCHING2_ELEMENT_GROUP_CONFIG) {
 			ret = npMatching2DecodeElementArray(NP_MATCHING2_ELEMENT_GROUP_CONFIG, p + 4,
-				size - 4, num, (void **)&groupConfig,
-				num * sizeof(struct NpMatching2GroupConfigElement), decodeRoomGroupConfig, NULL);
-			room->groupConfig = groupConfig;
+				size - 4, num, (void **)&groupLabel,
+				num * sizeof(struct NpMatching2GroupLabelElement), decodeRoomGroupLabel, NULL);
+			room->groupLabel = groupLabel;
 			if (ret >= 0)
-				room->groupConfigNum = ret;
+				room->groupLabelNum = ret;
 		}
 		break;
 	case NP_MATCHING2_ELEMENT_ROOM_GROUP:
