@@ -14,6 +14,9 @@ psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES
 	app_settings_plugin.cpp
 	app_settings_xml_parser.cpp
 	xml_parser.cpp
+	element.cpp
+	element_schema.cpp
+	list_item_element.cpp
 	inifile_accessor.cpp
 	app_settings_xml_handler.cpp
 	xml_handler.cpp
@@ -28,6 +31,9 @@ target_include_directories(vs0_vsh_common_app_settings BEFORE PRIVATE
 # AppSettings::initialize): only what is declared inline is inlined
 set_source_files_properties(app_settings_plugin.cpp inifile_accessor.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
+# Sony's element code calls map::operator[] out of line
+set_source_files_properties(element.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_MAP_NOINLINE_INDEX")
+set_source_files_properties(element_schema.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_SET_ALLOCATOR_CTOR;PAF_TREE_ERASE_KEY_UNCHECKED")
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_vsh_common_app_settings PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_vsh_common_app_settings PRIVATE -Wl,--gc-sections)

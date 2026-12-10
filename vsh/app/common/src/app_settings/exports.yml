@@ -13,7 +13,7 @@ SceAppSettings:
       nid: 0x9522D063
       functions:
         - SceAppSettings_0002F53E: 0x0002F53E
-        - SceAppSettings_131CF769: 0x131CF769
+        - _ZN15ListItemElementC1Eb: 0x131CF769
         - SceAppSettings_1C135375: 0x1C135375
         - SceAppSettings_1E1BE36B: 0x1E1BE36B
         - SceAppSettings_272D902F: 0x272D902F

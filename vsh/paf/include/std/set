@@ -28,6 +28,13 @@ public:
 	typedef _Kty value_type;
 	typedef typename _Mybase::iterator iterator;
 
+#ifdef PAF_SET_ALLOCATOR_CTOR
+	/* the allocator taken as paf::map takes it (app_settings's id set) */
+	explicit set(const _Ax &al = _Ax())
+	{
+	}
+#endif
+
 	pair<iterator, bool> insert(const value_type &val)
 	{
 		bool inserted;

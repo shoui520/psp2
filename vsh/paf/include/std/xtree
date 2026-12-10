@@ -747,7 +747,8 @@ void _Tree<_Traits>::erase(const key_type &key)
 {
 	_Node *node = _Find(key);
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_TREE_ERASE_KEY_UNCHECKED)
+	/* PAF_TREE_ERASE_KEY_UNCHECKED: the found node is not checked for NULL (app_settings) */
 	if (!node->isnil)
 #else
 	if (node != NULL && !node->isnil)
