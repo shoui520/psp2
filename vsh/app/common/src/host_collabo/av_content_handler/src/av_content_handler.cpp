@@ -29,10 +29,27 @@ public:
 	bool valid;
 };
 
-/* created by the init export, which is not written yet */
+/* created by the init export */
 paf::thread::RMutex *g_avchApiLock;		/* "SceAvchApiLock": one API call at a time */
 paf::thread::RMutex *g_avchHostInfoLock;	/* "SceAvchHostInfoQLock" */
+paf::thread::RMutex *g_avchRegistPreviewLock;	/* "SceAvchRegistPreviewLock" */
+paf::thread::Mutex *g_avchHostInfoCbLock;	/* "SceAvchHostInfoCbLock" */
 SceUID g_avchConnectEventFlag;			/* "SceAvchConnectEventFlag" */
+
+/* set once the init export has made the locks and the MTP client manager */
+static bool s_initialized;
+
+/* the content type of the handler the init export made last */
+static int s_contentType;
+
+/* the MTP client was in state 7 when last seen (the status callback keeps it; name ours) */
+static bool s_hostStandby;
+
+/* the steps of the init export not written yet (names ours) */
+int avchLoadModules(const HostAvchInitParam *param);
+void avchOnMtpStatus(int event, const void *data);
+void avchOnMtpNotify(const void *data);
+int avchUpdateHostInfo(const MtpClientStatus *status);
 
 static HostAvchHostInfo s_hostInfo;
 
@@ -758,6 +775,42 @@ int avchGetCurrentHostKind(void)
 	return kind;
 }
 
+/* replaces the handler with a new one for contentType (0 default, 1 photo, 2 music, 3 video) */
+static __attribute__((noinline)) int avchCreateHandler(int contentType)
+{
+	AvContentHandlerBase *handler;
+
+	if (g_avContentHandler != NULL) {
+		g_avContentHandler->finalize();
+		delete g_avContentHandler;
+		g_avContentHandler = NULL;
+	}
+	switch (contentType) {
+	case 0:
+		handler = new AvContentHandlerDefault();
+		g_avContentHandler = handler;
+		break;
+	case 1:
+		handler = new AvContentHandlerPhoto();
+		g_avContentHandler = handler;
+		break;
+	case 2:
+		handler = new AvContentHandlerMusic();
+		g_avContentHandler = handler;
+		break;
+	case 3:
+		handler = new AvContentHandlerVideo();
+		g_avContentHandler = handler;
+		break;
+	default:
+		return SCE_AVCH_ERROR_NOT_SUPPORTED;
+	}
+	if (handler == NULL)
+		return SCE_AVCH_ERROR_NO_MEMORY;
+	s_contentType = contentType;
+	return 0;
+}
+
 /* over Wi-Fi, (re)connects to the assigned host and waits for the connection */
 static __attribute__((noinline)) int avchConnectWifiHost(void)
 {
@@ -819,6 +872,66 @@ static __attribute__((noinline)) int avchConnectWifiHost(void)
 		}
 	}
 	return ret;
+}
+
+/*
+ * The first call makes the API locks, the connect event flag and the MTP client manager; every
+ * call then replaces the handler with one for param's content type.
+ */
+int avchInitialize(const HostAvchInitParam *param)
+{
+	int ret = 0;
+	MtpClientStatus status;
+
+	sce_paf_memset(&status, 0, sizeof(status));
+	if (!s_initialized) {
+		ret = avchLoadModules(param);
+		if (ret != 0)
+			return ret;
+		g_avchApiLock = new paf::thread::RMutex("SceAvchApiLock", 0);
+		g_avchHostInfoLock = new paf::thread::RMutex("SceAvchHostInfoQLock", 0);
+		g_avchRegistPreviewLock = new paf::thread::RMutex("SceAvchRegistPreviewLock", 0);
+		g_avchHostInfoCbLock = new paf::thread::Mutex("SceAvchHostInfoCbLock", 0);
+		ret = sceKernelCreateEventFlag("SceAvchConnectEventFlag", 0, 0, NULL);
+		if (ret >= 0) {
+			int managerRet;
+
+			g_avchConnectEventFlag = ret;
+			g_mtpClientManager = new MtpClientManager();
+			if (g_mtpClientManager == NULL) {
+				managerRet = SCE_AVCH_ERROR_NO_MEMORY;
+			} else {
+				managerRet = g_mtpClientManager->Initialize();
+				if (managerRet == 0)
+					g_mtpClientManager->SetStatusCallback(avchOnMtpStatus,
+									      avchOnMtpNotify);
+			}
+			ret = managerRet;
+			if (ret == 0 && g_avchApiLock != NULL) {
+				s_initialized = true;
+				ret = g_mtpClientManager->GetHostStatus(&status);
+				if (ret == 0)
+					s_hostStandby = status.state == 7;
+			}
+		}
+	}
+	ret = avchCreateHandler(param->m_contentType);
+	if (ret == 0) {
+		ret = g_avContentHandler->initialize(param);
+		if (ret == 0) {
+			ret = g_avContentHandler->setMtpClientManager(g_mtpClientManager);
+			if (ret == 0) {
+				if (g_avchMode != 1 || (ret = avchUpdateHostInfo(&status)) == 0) {
+					if (g_avchMode == 0 && param->m_runCleanup)
+						HostAvchCleanupJob::Start(new HostAvchCleanupJob(
+							param->m_contentType, &param->m_cleanup, 0));
+				}
+			}
+		}
+	}
+	if (ret != 0)
+		avchFinalize();
+	return avchConvertError(&ret, NULL);
 }
 
 int avchGetNumOfObjects(SceUInt64 parent)

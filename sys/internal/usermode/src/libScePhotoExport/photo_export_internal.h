@@ -25,28 +25,6 @@
 
 #define PHOTO_EXPORT_MAX_ITEMS			10
 
-/* what the service answers for an item */
-typedef struct PhotoExportResult {
-	char path[SCE_PHOTO_EXPORT_MAX_FS_PATH];
-	SceInt32 contentId[2];
-} PhotoExportResult;
-
-/* an item of the batch export (ScePhotoExport_2EFB7250's input) */
-typedef struct PhotoExportBatchItem {
-	char path[SCE_PHOTO_EXPORT_MAX_FS_PATH];
-	SceUInt32 version;
-	const char *photoTitle;
-	const char *gameTitle;
-	const char *gameComment;
-	SceInt32 attribute;		/* what the service gets as the item's attribute */
-	SceUInt8 reserved[28];
-	const void *pThumbnail;		/* the thumbnail's data, or NULL to use its path */
-	SceInt32 thumbnailSize;
-	const char *pThumbnailPath;
-	SceInt32 reserved3C;
-	SceInt32 duration[2];
-} PhotoExportBatchItem;
-
 /* what the service takes for an item of the batch */
 typedef struct PhotoExportStartItem {
 	char path[SCE_PHOTO_EXPORT_MAX_FS_PATH];

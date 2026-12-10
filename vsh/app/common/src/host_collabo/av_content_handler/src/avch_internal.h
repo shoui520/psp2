@@ -15,6 +15,7 @@
 #include <datetime/datetime.h>
 #include <std/map>
 #include <thread/thread.h>
+#include <job/job.h>
 #include <dbutil/value.h>
 #include <dbutil/connection.h>
 #include <common/shared_ptr.h>
@@ -25,6 +26,15 @@
 int avchGetDeviceSize(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
 void avchRunInitArray(void);
 void avchRunFiniArray(void);
+
+/* frees a buffer of the handler's: on its heap, or new[]'s without one (name ours) */
+inline void avchFree(void *heap, void *buffer)
+{
+	if (heap != NULL)
+		static_cast<paf::memory::HeapAllocator *>(heap)->sce_paf_free(buffer);
+	else
+		delete[] static_cast<char *>(buffer);
+}
 
 /* avch_property.cpp: the UTF-8 name helpers */
 void avchRemoveFileAndDir(const char *file, const char *dir);
@@ -158,6 +168,36 @@ public:
 	int Add(const HostAvchPropertyValue &value);
 
 	paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue> > m_values;
+};
+
+/*
+ * avch_item.cpp: a property value built from nothing, then given one value of one type
+ * (0x810127EA..0x81012876; the class, member and method names are ours). Its constructor
+ * builds the value as a whole object, so the value is a member, not a base.
+ */
+class HostAvchPropertyVar {
+public:
+	HostAvchPropertyVar();
+
+	void SetString(int id, const paf::string &value);
+	void SetBool(int id, bool value);
+
+	HostAvchPropertyValue m_value;
+};
+
+/*
+ * avch_item.cpp: gives a property value someone else owns one value of one type, after
+ * clearing it (0x81012876..0x810128E2; the class and method names are ours)
+ */
+class HostAvchPropertySetter {
+public:
+	explicit HostAvchPropertySetter(HostAvchPropertyValue *value);
+
+	void SetString(int id, const char *value);
+	void SetInt(int id, SceInt32 value);
+	void SetInt64(int id, SceInt64 value);
+
+	HostAvchPropertyValue *m_value;
 };
 
 /* avch_metadata_dumper.cpp: an object's properties as the debug build prints them */
@@ -541,6 +581,32 @@ public:
 	int m_count;
 };
 
+/*
+ * avch_content_db.cpp: the handler's table in the content database, read through the
+ * connection the handler was set up with (16 bytes; the class, method and file names are ours)
+ */
+class HostAvchContentDb {
+public:
+	HostAvchContentDb(dbutil::Connection *connection, const paf::string &tableName);
+	~HostAvchContentDb();
+
+	/* the properties request names, read from the columns of row ohfi */
+	int getMetadata(SceUInt64 ohfi, const HostAvchMetadataRequest *request,
+			HostAvchPropertyList *list);
+	/*
+	 * Runs sql and adds its first value to list as property id. Text longer than maxSize (0:
+	 * no limit) is cut to it, and the call answers 0x00103406 then.
+	 */
+	int queryProperty(const paf::string &sql, int id, HostAvchPropertyList *list,
+			  SceSize maxSize);
+
+	dbutil::Connection *m_connection;
+	paf::string m_tableName;
+};
+
+/* the video handler's: path on ux0:/music/ moved to music0:/ (0x8101FC8A; not written yet; name ours) */
+int avchToMusicDevicePath(paf::string *path);
+
 class HostAvchStatusMgr;
 class HostAvchItem;
 /* the bytes an object is saved to between calls */
@@ -570,6 +636,9 @@ public:
 	void SetState(int state, HostAvchItem *item);
 	/* whether the call was canceled (0x8101A7F6; not written yet; name ours) */
 	bool isCanceled();
+	/* item's name (property 2) as the one in progress (0x81019C74; not written yet; name ours) */
+	void setCurrentItemName(HostAvchItem *item);
+	void setRegisterCount(int count);
 
 	paf::vector<HostAvchItem *> m_items;
 	paf::vector<int> m_itemIndices;
@@ -721,10 +790,11 @@ public:
 	virtual int importExpandIds(const HostAvchOhfiList *list, void *result,
 				    HostAvchStatusMgr *status);
 	virtual int importPrepareItem(HostAvchCopyItem *item);
-	virtual int importFinishItem(HostAvchCopyItem *item);
+	virtual void importFinishItem(HostAvchCopyItem *item);
 	virtual int importReceiveItem(HostAvchCopyItem *item);
 	virtual int importRegisterContent(HostAvchCopyItem *item);
-	virtual int onImportItemStart(const SceUInt64 *targets);
+	/* registers a batch of imported items (the photo handler hands them to ScePhotoExport) */
+	virtual int importRegisterContents(HostAvchCopyItem **items, int count);
 	virtual int onImportItemEnd(HostAvchCopyItem *item);
 	/* STUB 42 */
 	virtual int deleteHostObject(const HostAvchCopyItem *item);
@@ -753,17 +823,19 @@ public:
 	{
 		return "main";
 	}
+	/* the subclasses' answers: "ux0:/mms/music/AVContent.db", "tbl_music", "ux0:/music/", "/MUSIC" */
 	virtual paf::string getDatabasePath() const = 0;
+	virtual paf::string getTableName() const = 0;
 	virtual paf::string getContentRootPath() const = 0;
-	virtual paf::string getContentDirName() const = 0;
-	virtual paf::string getThumbnailDirName() const = 0;
+	virtual paf::string getHostDirName() const = 0;
 	/* STUB 64..66 */
 	/* both callers pass 0 and nothing reads it: the parameter's type and name are ours */
 	virtual paf::string getImportDir(SceUInt64 parentOhfi) const;
 	virtual paf::string makeUniqueName() const;
 	virtual paf::string getPreviewPath() const;
 	virtual int getStorageType() const = 0;
-	virtual paf::string getTableName() const = 0;
+	/* "music", "photo", "video" */
+	virtual paf::string getContentName() const = 0;
 	virtual SceUInt64 toObjectHandle(SceUInt32 handle);
 	/* STUB 70 */
 	virtual int receiveObjectInfo(HostAvchCopyItem *item);
@@ -772,7 +844,8 @@ public:
 	virtual int checkCopyResult(HostAvchCopyItem *item);
 	virtual int copyItem(HostAvchCopyItem *item);
 	virtual int getItemPath(HostAvchCopyItem *item);
-	virtual int getReadUnitSize();
+	/* the MTP object format code for a file name (0x3000, undefined, unless overridden) */
+	virtual int getObjectFormat(const paf::string &fileName);
 	virtual int getRootHandle(int *handle);
 	virtual void onCopyEnd();
 	/* STUB 78, 79 */
@@ -797,6 +870,10 @@ public:
 	void addPartialExtension(paf::string &name);
 	int receiveItemData(HostAvchCopyItem *item);
 	int commitPartialFile(HostAvchCopyItem *item);
+	/* the init export's steps and the teardown's (names ours) */
+	int initialize(const HostAvchInitParam *param);
+	int setMtpClientManager(MtpClientManager *mtpClientManager);
+	int finalize();
 	void initSubtypeMap();
 	void clearCancel();
 	bool isCanceled() const;
@@ -806,6 +883,8 @@ public:
 	int setFilter(int stage, const HostAvchCallback &filter);
 	int setFolderHandler(HostAvchFolderHandler *handler);
 	static bool isCanceledCallback(void *userdata);
+	/* the cancel check of a retry that is not to be canceled (name ours) */
+	static bool notCanceledCallback(void *userdata);
 
 	static HostContentCacheMgr *s_contentCacheMgr;	/* created by the init call */
 	static paf::job::JobQueue *s_jobQueues[4];	/* "SceAvchJobQueue%u", or the init call's own */
@@ -843,6 +922,276 @@ public:
 	ContentOperation *m_contentOperation;	/* deletes exported contents from the database */
 	MetagenSession *m_metagen;
 	HostAvchHostConnection *m_hostConnection;
+};
+
+/*
+ * The handlers the init export creates, one per HostAvchInitParam::m_contentType (0 this one,
+ * 1 photo, 2 music, 3 video). All class names below are ours. Type 0 (vtable 0x8103EE58) is the
+ * base handler on the video database with no table of its own.
+ */
+class AvContentHandlerDefault : public AvContentHandlerBase {
+public:
+	AvContentHandlerDefault();
+	virtual ~AvContentHandlerDefault();
+
+	virtual int getRootHandle()
+	{
+		return 0;
+	}
+	virtual paf::string getDatabasePath() const
+	{
+		return "ux0:/mms/video/AVContent.db";
+	}
+	virtual paf::string getTableName() const
+	{
+		return "";
+	}
+	virtual paf::string getContentRootPath() const
+	{
+		return "ux0:/video/";
+	}
+	virtual paf::string getContentName() const
+	{
+		return "";
+	}
+	virtual paf::string getHostDirName() const
+	{
+		return "";
+	}
+	virtual int getStorageType() const
+	{
+		return 0;
+	}
+};
+
+/*
+ * What the photo, music and video handlers share (vtable 0x8103F884): they register what they
+ * import through SceContentOperation. Abstract like the base. Overrides not written yet are STUBs.
+ */
+class AvContentHandlerMedia : public AvContentHandlerBase {
+public:
+	AvContentHandlerMedia();
+	virtual ~AvContentHandlerMedia();
+
+	virtual int prepareCopy(const void *request, HostAvchStatusMgr *status);
+	virtual int beginCopy(const void *request, HostAvchStatusMgr *status);
+	virtual int importPrepareItem(HostAvchCopyItem *item);
+	virtual int importRegisterContent(HostAvchCopyItem *item);
+	virtual int onObjectInfoReceived();
+	virtual int checkCopyResult(HostAvchCopyItem *item);
+	virtual int copyItem(HostAvchCopyItem *item);
+
+	/*
+	 * In a folder copy, the folder handler's onFolderRegister for item's folder record
+	 * (0x81024026) and its onContentRegistered for item (0x81023F76); not written yet, names ours
+	 */
+	int registerItemFolder(HostAvchCopyItem *item, int option);
+	int notifyContentRegistered(HostAvchCopyItem *item, int option);
+};
+
+/* content type 2 (vtable 0x8103F094) */
+class AvContentHandlerMusic : public AvContentHandlerMedia {
+public:
+	AvContentHandlerMusic();
+	virtual ~AvContentHandlerMusic();
+
+	virtual int getRootHandle()
+	{
+		return 1;
+	}
+	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual paf::string getDatabasePath() const
+	{
+		return "ux0:/mms/music/AVContent.db";
+	}
+	virtual paf::string getTableName() const
+	{
+		return "tbl_music";
+	}
+	virtual paf::string getContentRootPath() const;
+	virtual paf::string getHostDirName() const
+	{
+		return "/MUSIC";
+	}
+	virtual paf::string getPreviewPath() const;
+	virtual int getStorageType() const
+	{
+		return 3;
+	}
+	virtual paf::string getContentName() const
+	{
+		return "music";
+	}
+	virtual int getObjectFormat(const paf::string &fileName);
+};
+
+/*
+ * Content type 1 (vtable 0x8103F218). It remembers the last same-name check (the object on the
+ * other side, the answer and the object already here) so a repeat of it is not asked again.
+ */
+class AvContentHandlerPhoto : public AvContentHandlerMedia {
+public:
+	AvContentHandlerPhoto();
+	virtual ~AvContentHandlerPhoto();
+
+	virtual int getHostStorageSize(int storageId, void *info);
+	virtual int getRootHandle()
+	{
+		return 2;
+	}
+	virtual int onImportStart();
+	virtual int onImportStop();
+	virtual int onInitialize();
+	virtual int onFinalize();
+	virtual int beginMetagenSession(HostAvchStatusMgr *status);
+	virtual int endMetagenSession(HostAvchStatusMgr *status);
+	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual void importFinishItem(HostAvchCopyItem *item);
+	virtual int importRegisterContent(HostAvchCopyItem *item);
+	virtual int importRegisterContents(HostAvchCopyItem **items, int count);
+	virtual int onImportItemEnd(HostAvchCopyItem *item);
+	virtual void normalizePath(paf::string *path);
+	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual void onExportEnd(HostAvchCopyItem *item);
+	virtual int isExportSupported();
+	virtual paf::string getDatabasePath() const
+	{
+		return "ux0:/mms/photo/AVContent.db";
+	}
+	virtual paf::string getTableName() const
+	{
+		return "tbl_VPContent";
+	}
+	virtual paf::string getContentRootPath() const;
+	virtual paf::string getHostDirName() const
+	{
+		return "/PHOTO";
+	}
+	virtual paf::string getPreviewPath() const;
+	virtual int getStorageType() const
+	{
+		return 2;
+	}
+	virtual paf::string getContentName() const
+	{
+		return "photo";
+	}
+	virtual int onObjectInfoReceived();
+	virtual int getObjectFormat(const paf::string &fileName);
+	virtual void onCopyEnd();
+	virtual int removePartialFile(HostAvchCopyItem *item);
+	virtual int getThumbnailType(int callType);
+
+	SceUInt64 m_lastSrcHandle;		/* -1: no check made yet */
+	int m_lastConflictResult;
+	SceUInt64 m_lastDstOhfi;
+	paf::string m_lastDstName;
+	bool m_photoExportLoaded;		/* SCE_SYSMODULE_PHOTO_EXPORT */
+};
+
+/*
+ * What the video handler adds (vtable 0x8103F9D0): Marlin licences, handled by the host through
+ * the MTP client. Abstract; the video handler is its only subclass.
+ */
+class AvContentHandlerVideoBase : public AvContentHandlerMedia {
+public:
+	AvContentHandlerVideoBase();
+	virtual ~AvContentHandlerVideoBase();
+
+	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importReceiveItem(HostAvchCopyItem *item);
+	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int exportCheckItem(HostAvchCopyItem *item);
+	virtual int exportSendItem(HostAvchCopyItem *item);
+	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
+				   HostAvchStatusMgr *status);
+	virtual int copyItem(HostAvchCopyItem *item);
+	virtual int marlinActivate(int request, int *result, int *status);
+	/* marlinActivate and the status manager told of the answer */
+	virtual int marlinActivateRequest(int request, HostAvchStatusMgr *status);
+	virtual int marlinDeactivate(int request, int *result, int *status);
+	virtual int marlinLicenseMove(int flags, int *result);
+	virtual int marlinLicenseCopy(int flags, int *result);
+	virtual int marlinLicenseCheck(int flags, int *result);
+	virtual int marlinSharedInfoAcq(int *result);
+
+	paf::string m_marlinPath;		/* the licence the Marlin calls name */
+	int m_unread[2];			/* zeroed by the ctor; no reader found */
+};
+
+/* content type 3 (vtable 0x8103F61C) */
+class AvContentHandlerVideo : public AvContentHandlerVideoBase {
+public:
+	AvContentHandlerVideo();
+	virtual ~AvContentHandlerVideo();
+
+	virtual int onCopyFinished(int result, HostAvchStatusMgr *status);
+	virtual int getRootHandle()
+	{
+		return 3;
+	}
+	virtual int onImportStart();
+	virtual int onImportStop();
+	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importReceiveItem(HostAvchCopyItem *item);
+	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int exportCheckItem(HostAvchCopyItem *item);
+	virtual int exportSendItem(HostAvchCopyItem *item);
+	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
+				   HostAvchStatusMgr *status);
+	virtual paf::string getDatabasePath() const
+	{
+		return "ux0:/mms/video/AVContent.db";
+	}
+	virtual paf::string getTableName() const
+	{
+		return "tbl_VPContent";
+	}
+	virtual paf::string getContentRootPath() const;
+	virtual paf::string getHostDirName() const
+	{
+		return "/VIDEO";
+	}
+	virtual paf::string getPreviewPath() const;
+	virtual int getStorageType() const
+	{
+		return 4;
+	}
+	virtual paf::string getContentName() const
+	{
+		return "video";
+	}
+	virtual int copyItem(HostAvchCopyItem *item);
+	virtual int getItemPath(HostAvchCopyItem *item);
+	virtual int getObjectFormat(const paf::string &fileName);
+};
+
+/*
+ * Removes what earlier calls left behind ("SceAvchCleanupJob", vtable 0x8103F800, 1104 bytes).
+ * The init export starts one when HostAvchInitParam::m_runCleanup is set. Names ours; not written
+ * yet (its ctor and Start are STUBs).
+ */
+class HostAvchCleanupJob : public paf::job::JobItem {
+public:
+	HostAvchCleanupJob(int contentType, const HostAvchCleanupParam *param, int mode);
+	virtual ~HostAvchCleanupJob();
+	virtual void Cancel();
+	virtual int Run();
+	virtual void Finish(int result);
+
+	/* queues job on job queue 2 under a shared pointer */
+	static void Start(HostAvchCleanupJob *job);
+
+	int m_contentType;
+	int m_mode;				/* 0: 6 for photos, 7 for music and video */
+	SceUInt64 m_startTick;
+	paf::string m_dir;
+	HostAvchCleanupParam m_param;
+	paf::string m_iniValue;			/* read through ini_file_processor */
 };
 
 /*
@@ -912,6 +1261,15 @@ int avchCancel(void);
 int avchFindFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi);
 /* the properties request asks for (6D03050B, not written yet) */
 int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPropertyList *list);
+/* 770334A5 sets the module and a handler up, 34940511 (not written yet) tears them down */
+int avchInitialize(const HostAvchInitParam *param);
+int avchFinalize(void);
+/*
+ * 6A9AF66A: the mode the init export and the photo import read; with 1 the init export reads
+ * the host's details and the photo import falls back to the global heap (names ours)
+ */
+extern int g_avchMode;
+void avchSetMode(int mode);
 /* the cell source's calls: the number of objects under parent, and the listing of query */
 __attribute__((noinline)) int avchCountObjects(SceUInt64 parent, bool refresh);
 __attribute__((noinline)) int avchQueryObjects(const HostAvchQueryParam &query);

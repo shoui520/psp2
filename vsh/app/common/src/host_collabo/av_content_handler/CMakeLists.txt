@@ -5,15 +5,24 @@ enable_language(CXX)
 set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 	sys/internal/usermode/src/ini_file_processor/exports.yml
+	vsh/app/common/src/dbutil/exports.yml
 )
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/av_content_handler.cpp
 	src/av_content_handler_base.cpp
 	avch_stubs.c
+	src/avch_content_db.cpp
 	src/avch_metadata_dumper.cpp
+	src/avch_item.cpp
 	src/avch_mtp_client_manager.cpp
+	src/avch_music_handler.cpp
+	src/avch_photo_handler.cpp
+	src/avch_status_mgr.cpp
 	src/avch_error.cpp
 	src/avch_property.cpp
+	src/avch_video_handler.cpp
+	src/avch_media_handler.cpp
+	src/avch_video_base_handler.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/Str_UTF8_Copy.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
@@ -73,17 +82,10 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=__aeabi_unwind_cpp_pr1
 	# SceMtpClient exports this constructor by NID only
 	-Wl,--defsym=_ZN17MtpStatusObserverC1Ev=SceMtpClient_514EA2F6
-	# TEMPORARY: keep the handler base linked until its subclasses (vtables 0x8103EE58,
-	# 0x8103F884) and the init call that creates them are written
-	-Wl,--undefined=_ZN20AvContentHandlerBaseC1EP16MtpClientManager
-	-Wl,--undefined=_ZN20AvContentHandlerBaseC2EP16MtpClientManager
-	-Wl,--undefined=_ZN20AvContentHandlerBaseD2Ev
 	# TEMPORARY: keep MtpClientManager linked until its callers (status manager,
 	# content handler base) are written; remove each line once a caller exists
-	-Wl,--undefined=_ZN16MtpClientManagerC1Ev
 	-Wl,--undefined=_ZN16MtpClientManager8FinalizeEv
 	-Wl,--undefined=_ZN16MtpClientManagerD1Ev
-	-Wl,--undefined=_ZN16MtpClientManager10InitializeEv
 	-Wl,--undefined=_ZN16MtpClientManager12DeleteObjectEi
 	-Wl,--undefined=_ZN16MtpClientManager20CheckSameObjectExistEyPi
 	-Wl,--undefined=_ZN16MtpClientManager12ExportObjectEyii
@@ -122,7 +124,6 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN16MtpClientManager19MarlinSharedInfoAcqEPKciPi
 	-Wl,--undefined=_ZN16MtpClientManager12SearchObjectEiPKciPiS2_
 	-Wl,--undefined=_ZN16MtpClientManager13RequestCancelEv
-	-Wl,--undefined=_ZN16MtpClientManager17SetStatusCallbackEPFviPKvEPFvS1_E
 	-Wl,--undefined=_ZN16MtpClientManager16BeginLargeBufferEv
 	-Wl,--undefined=_ZN16MtpClientManager14EndLargeBufferEv
 	-Wl,--undefined=_ZN16MtpClientManager17BgCopyRequestTaskEPK16MtpBgCopyTaskReqPN3paf12basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE
@@ -131,4 +132,9 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN16MtpClientManager14BgCopyReadDataEPvijiPj
 	-Wl,--undefined=_ZN16MtpClientManager16BgCopyNotifyTaskEiPK19MtpBgCopyNotifyInfo
 	-Wl,--undefined=_ZN16MtpClientManager17BgCopyGetTaskInfoEP17MtpBgCopyTaskInfo
+	# TEMPORARY: keep the content database linked until its caller (the export path of the
+	# content handler base, 0x81008818/0x81008B82) is written; remove once it exists
+	-Wl,--undefined=_ZN17HostAvchContentDbC1EPN6dbutil10ConnectionERKN3paf12basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE
+	-Wl,--undefined=_ZN17HostAvchContentDbD1Ev
+	-Wl,--undefined=_ZN17HostAvchContentDb11getMetadataEyPK23HostAvchMetadataRequestP20HostAvchPropertyList
 )

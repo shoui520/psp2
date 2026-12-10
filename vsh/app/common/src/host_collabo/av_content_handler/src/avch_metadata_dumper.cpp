@@ -210,3 +210,11 @@ const char *avchGetErrorString(int error)
 	}
 	return name;
 }
+
+AvContentHandlerDefault::AvContentHandlerDefault() : AvContentHandlerBase(NULL)
+{
+}
+
+AvContentHandlerDefault::~AvContentHandlerDefault()
+{
+}

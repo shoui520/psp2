@@ -251,7 +251,7 @@ int AvContentHandlerBase::onFinalize()
 	return 0;
 }
 
-int AvContentHandlerBase::onImportItemStart(const SceUInt64 *targets)
+int AvContentHandlerBase::importRegisterContents(HostAvchCopyItem **items, int count)
 {
 	return 0;
 }
@@ -577,6 +577,13 @@ paf::job::JobQueue *AvContentHandlerBase::getJobQueue(int index)
 	return NULL;
 }
 
+int g_avchMode;
+
+void avchSetMode(int mode)
+{
+	g_avchMode = mode;
+}
+
 int AvContentHandlerBase::isExportSupported()
 {
 	return 1;
@@ -599,10 +606,14 @@ int AvContentHandlerBase::onObjectInfoReceived()
 	return 0;
 }
 
-/* the size the host's data is read in */
-int AvContentHandlerBase::getReadUnitSize()
+int AvContentHandlerBase::getObjectFormat(const paf::string &fileName)
 {
 	return 0x3000;
+}
+
+bool AvContentHandlerBase::notCanceledCallback(void *userdata)
+{
+	return false;
 }
 
 int AvContentHandlerBase::getRootHandle(int *handle)
