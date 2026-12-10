@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 #include <scetypes.h>
+#include "be_mem.h"
 
 struct BeMp2sysStreamInfoHandle;
 struct BeMp2sysPidInfo;
@@ -116,6 +117,8 @@ void SceBemp2sys_C877BD9E(BeMp2sysStreamInfoHandle *handle);	/* destroy */
 int SceBemp2sys_958E24CE(BeMp2sysStreamInfoHandle *handle, const BeMp2sysStreamInfoInitParam *param);
 void SceBemp2sys_6D48B143(BeMp2sysStreamInfoHandle *handle);	/* release */
 int SceBemp2sys_25E3FEF3(BeMp2sysStreamInfoHandle *handle, int message, void *param);
+/* the library's allocator, set with the player's */
+void SceBemp2sys_491AD648(BeAllocFunc allocFunc, BeMemalignFunc memalignFunc, BeFreeFunc freeFunc);
 }
 
 /* What the library calls while it parses the stream the information covers. */

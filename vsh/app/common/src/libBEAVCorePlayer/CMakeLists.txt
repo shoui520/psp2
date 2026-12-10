@@ -7,7 +7,7 @@ set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 )
 psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
-	libBEAVCorePlayer.c
+	libBEAVCorePlayer.cpp
 	be_log.cpp
 	be_os.cpp
 	be_mem.cpp

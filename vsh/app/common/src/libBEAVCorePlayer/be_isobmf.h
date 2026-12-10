@@ -10,12 +10,15 @@
 
 #include <stdint.h>
 #include <scetypes.h>
+#include "be_mem.h"
 
 /* A parsed box and a parser, opaque to the player. */
 class IsoBox;
 class IsoParser;
 
 extern "C" {
+/* the parser's allocator, set with the player's */
+void SceBeisobmf_958E4F24(BeAllocFunc allocFunc, BeMemalignFunc memalignFunc, BeFreeFunc freeFunc);
 /* isobmf_box_getmember_ptr: the data of the box's field, 0 when the box has no such field */
 void *SceBeisobmf_B0208E0C(IsoBox *box, const char *fieldName);
 /* isobmf_box_getmember_type */
