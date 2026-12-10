@@ -6,6 +6,7 @@
 #include <memory/heap_allocator.h>
 
 #include "videoprofiler_byte_order.h"
+#include "videoprofiler_error.h"
 #include "videoprofiler_memory.h"
 
 /* system languages and their ISO 639-2/T codes, packed as in an mdhd box */
@@ -154,4 +155,126 @@ paf::datetime::DateTime VideoProfilerGetLocalTime(void)
 size_t VideoProfilerGetFreeHeapSize(void)
 {
 	return GetGlobalHeapAllocator()->GetFreeSize();
+}
+
+/* reads the box header at data; boxes of a type not listed are refused */
+int VideoProfilerParseMp4BoxHeader(const void *data, VideoProfilerMp4BoxHeader *header)
+{
+	const SceUChar8 *bytes = (const SceUChar8 *)data;
+	int ret = 0;
+	SceUInt32 size = 0;
+	SceUInt32 type = 0;
+	SceUInt64 largeSize = 0;
+
+	VideoProfilerReverseBytes(&size, bytes, sizeof(size));
+	VideoProfilerReverseBytes(&type, bytes + 4, sizeof(type));
+	header->type = type;
+	if (size == 1) {
+		VideoProfilerReverseBytes(&largeSize, bytes + 8, sizeof(largeSize));
+		header->size = largeSize;
+	} else {
+		header->size = size;
+	}
+
+	switch (type) {
+	case VIDEO_PROFILER_FOURCC('3', 'D', 'D', 'S'):
+	case VIDEO_PROFILER_FOURCC('3', 'S', 'T', 'G'):
+	case VIDEO_PROFILER_FOURCC('3', 'S', 'T', 'P'):
+	case VIDEO_PROFILER_FOURCC('A', 'P', 'R', 'F'):
+	case VIDEO_PROFILER_FOURCC('B', 'K', 'S', 'F'):
+	case VIDEO_PROFILER_FOURCC('B', 'P', 'R', 'F'):
+	case VIDEO_PROFILER_FOURCC('D', 'T', 'B', 'K'):
+	case VIDEO_PROFILER_FOURCC('E', 'P', 'U', 'B'):
+	case VIDEO_PROFILER_FOURCC('F', 'P', 'R', 'F'):
+	case VIDEO_PROFILER_FOURCC('L', 'B', 'I', 'N'):
+	case VIDEO_PROFILER_FOURCC('L', 'I', 'C', 'I'):
+	case VIDEO_PROFILER_FOURCC('M', 'D', 'S', 'T'):
+	case VIDEO_PROFILER_FOURCC('M', 'T', 'D', 'F'):
+	case VIDEO_PROFILER_FOURCC('M', 'T', 'D', 'T'):
+	case VIDEO_PROFILER_FOURCC('M', 'T', 'H', 'D'):
+	case VIDEO_PROFILER_FOURCC('M', 'T', 'S', 'D'):
+	case VIDEO_PROFILER_FOURCC('M', 'T', 'S', 'M'):
+	case VIDEO_PROFILER_FOURCC('M', 'V', 'P', 'L'):
+	case VIDEO_PROFILER_FOURCC('P', 'N', 'G', ' '):
+	case VIDEO_PROFILER_FOURCC('P', 'P', 'R', 'F'):
+	case VIDEO_PROFILER_FOURCC('P', 'R', 'O', 'F'):
+	case VIDEO_PROFILER_FOURCC('P', 'S', 'S', '1'):
+	case VIDEO_PROFILER_FOURCC('R', 'T', 'P', ' '):
+	case VIDEO_PROFILER_FOURCC('S', 'E', 'C', 'M'):
+	case VIDEO_PROFILER_FOURCC('S', 'T', 'G', 'S'):
+	case VIDEO_PROFILER_FOURCC('T', 'G', 'V', 'C'):
+	case VIDEO_PROFILER_FOURCC('U', 'A', 'S', 'I'):
+	case VIDEO_PROFILER_FOURCC('U', 'S', 'M', 'T'):
+	case VIDEO_PROFILER_FOURCC('V', 'P', 'R', 'F'):
+	case VIDEO_PROFILER_FOURCC('X', 'M', 'D', 'F'):
+	case VIDEO_PROFILER_FOURCC('Z', 'P', 'C', 'K'):
+	case VIDEO_PROFILER_FOURCC('a', 'v', 'c', '1'):
+	case VIDEO_PROFILER_FOURCC('a', 'v', 'c', 'C'):
+	case VIDEO_PROFILER_FOURCC('c', 'o', '6', '4'):
+	case VIDEO_PROFILER_FOURCC('c', 't', 't', 's'):
+	case VIDEO_PROFILER_FOURCC('d', 'i', 'n', 'f'):
+	case VIDEO_PROFILER_FOURCC('d', 'r', 'e', 'f'):
+	case VIDEO_PROFILER_FOURCC('e', 'd', 't', 's'):
+	case VIDEO_PROFILER_FOURCC('e', 'l', 's', 't'):
+	case VIDEO_PROFILER_FOURCC('e', 'n', 'c', 'a'):
+	case VIDEO_PROFILER_FOURCC('e', 'n', 'c', 'm'):
+	case VIDEO_PROFILER_FOURCC('e', 'n', 'c', 's'):
+	case VIDEO_PROFILER_FOURCC('e', 'n', 'c', 't'):
+	case VIDEO_PROFILER_FOURCC('e', 'n', 'c', 'v'):
+	case VIDEO_PROFILER_FOURCC('e', 's', 'd', 's'):
+	case VIDEO_PROFILER_FOURCC('f', 'r', 'e', 'e'):
+	case VIDEO_PROFILER_FOURCC('f', 'r', 'm', 'a'):
+	case VIDEO_PROFILER_FOURCC('f', 't', 'y', 'p'):
+	case VIDEO_PROFILER_FOURCC('h', 'd', 'l', 'r'):
+	case VIDEO_PROFILER_FOURCC('h', 'i', 'n', 't'):
+	case VIDEO_PROFILER_FOURCC('h', 'm', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('i', 'o', 'd', 's'):
+	case VIDEO_PROFILER_FOURCC('m', 'd', 'a', 't'):
+	case VIDEO_PROFILER_FOURCC('m', 'd', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('m', 'd', 'i', 'a'):
+	case VIDEO_PROFILER_FOURCC('m', 'd', 'r', 'i'):
+	case VIDEO_PROFILER_FOURCC('m', 'e', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('m', 'e', 't', 'a'):
+	case VIDEO_PROFILER_FOURCC('m', 'f', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('m', 'f', 'r', 'a'):
+	case VIDEO_PROFILER_FOURCC('m', 'f', 'r', 'o'):
+	case VIDEO_PROFILER_FOURCC('m', 'i', 'n', 'f'):
+	case VIDEO_PROFILER_FOURCC('m', 'o', 'o', 'f'):
+	case VIDEO_PROFILER_FOURCC('m', 'o', 'o', 'v'):
+	case VIDEO_PROFILER_FOURCC('m', 'p', '4', 'a'):
+	case VIDEO_PROFILER_FOURCC('m', 'p', '4', 's'):
+	case VIDEO_PROFILER_FOURCC('m', 'p', '4', 'v'):
+	case VIDEO_PROFILER_FOURCC('m', 'p', 'o', 'd'):
+	case VIDEO_PROFILER_FOURCC('m', 'v', 'e', 'x'):
+	case VIDEO_PROFILER_FOURCC('m', 'v', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('n', 'm', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('s', 'i', 'n', 'f'):
+	case VIDEO_PROFILER_FOURCC('s', 'm', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 'b', 'l'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 'c', 'o'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 's', 'c'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 's', 'd'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 's', 's'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 's', 'z'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 't', 's'):
+	case VIDEO_PROFILER_FOURCC('s', 't', 'z', '2'):
+	case VIDEO_PROFILER_FOURCC('s', 'y', 'n', 'c'):
+	case VIDEO_PROFILER_FOURCC('t', 'f', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('t', 'f', 'r', 'a'):
+	case VIDEO_PROFILER_FOURCC('t', 'k', 'h', 'd'):
+	case VIDEO_PROFILER_FOURCC('t', 'r', 'a', 'f'):
+	case VIDEO_PROFILER_FOURCC('t', 'r', 'a', 'k'):
+	case VIDEO_PROFILER_FOURCC('t', 'r', 'e', 'f'):
+	case VIDEO_PROFILER_FOURCC('t', 'r', 'e', 'x'):
+	case VIDEO_PROFILER_FOURCC('t', 'r', 'u', 'n'):
+	case VIDEO_PROFILER_FOURCC('u', 'r', 'l', ' '):
+	case VIDEO_PROFILER_FOURCC('u', 'r', 'n', ' '):
+	case VIDEO_PROFILER_FOURCC('u', 'u', 'i', 'd'):
+	case VIDEO_PROFILER_FOURCC('v', 'm', 'h', 'd'):
+		break;
+	default:
+		ret = VIDEO_PROFILER_ERROR_UNKNOWN_BOX;
+		break;
+	}
+	return ret;
 }

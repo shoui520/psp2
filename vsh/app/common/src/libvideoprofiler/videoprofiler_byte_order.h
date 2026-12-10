@@ -18,6 +18,15 @@ struct VideoProfilerTableEntry {
 	int value;
 };
 
+#define VIDEO_PROFILER_FOURCC(a, b, c, d) \
+	(((SceUInt32)(a) << 24) | ((SceUInt32)(b) << 16) | ((SceUInt32)(c) << 8) | (SceUInt32)(d))
+
+/* the header in front of each MP4 box */
+struct VideoProfilerMp4BoxHeader {
+	SceUInt32 type;
+	SceUInt64 size;		/* the whole box, header included */
+};
+
 /* a system language unknown to the MP4 language table */
 #define VIDEO_PROFILER_LANGUAGE_UNKNOWN	19
 
@@ -39,5 +48,6 @@ int VideoProfilerGetTimeDifference(const paf::datetime::DateTime *from,
 				   const paf::datetime::DateTime *to);
 paf::datetime::DateTime VideoProfilerGetLocalTime(void);
 size_t VideoProfilerGetFreeHeapSize(void);
+int VideoProfilerParseMp4BoxHeader(const void *data, VideoProfilerMp4BoxHeader *header);
 
 #endif /* LIBVIDEOPROFILER_VIDEOPROFILER_BYTE_ORDER_H */

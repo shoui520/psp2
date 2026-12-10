@@ -44,6 +44,7 @@ public:
 
 	void EntryFunction();
 
+	void DisableReadAhead();
 	int Stop();
 	int Open(const char *path, bool running, int cacheSize);
 	int LoadBlock(Block *block, SceInt64 offset);

@@ -24,7 +24,7 @@ SceVideoProfiler:
         - _ZN11TtmlElementD0Ev: 0x03319038
         - SceVideoProfiler_053CE0FD: 0x053CE0FD
         - _ZN31VideoProfilerBufferedFileReader4OpenEPK24VideoProfilerStreamParamPP19VideoProfilerStream: 0x0587B819
-        - SceVideoProfiler_05BBC798: 0x05BBC798
+        - _ZN18VideoProfilerMedia13ReadThumbnailEijPv: 0x05BBC798
         - SceVideoProfiler_0691AE9C: 0x0691AE9C
         - SceVideoProfiler_073E6AA7: 0x073E6AA7
         - _ZN11TtmlElement12GetFontStyleEPKc: 0x090B57EA
@@ -102,7 +102,7 @@ SceVideoProfiler:
         - SceVideoProfiler_291337C5: 0x291337C5
         - SceVideoProfiler_29A6FF61: 0x29A6FF61
         - _ZN26VideoProfilerFileReadCache9LoadBlockEPNS_5BlockEx: 0x2A5A1E8B
-        - SceVideoProfiler_2B496CE8: 0x2B496CE8
+        - _ZN18VideoProfilerMedia16GetThumbnailInfoEiP22VideoProfilerImageInfo: 0x2B496CE8
         - SceVideoProfiler_2BDAD6DE: 0x2BDAD6DE
         - SceVideoProfiler_2CBF0763: 0x2CBF0763
         - _ZN20VideoProfilerTpgPathC1EPKc: 0x2CFBFDFA
@@ -123,10 +123,10 @@ SceVideoProfiler:
         - SceVideoProfiler_32B38EDE: 0x32B38EDE
         - SceVideoProfiler_32DDA38D: 0x32DDA38D
         - _Z24VideoProfilerFileGetstatPKcP21VideoProfilerFileStat: 0x3321F940
-        - SceVideoProfiler_33830083: 0x33830083
+        - _ZN18VideoProfilerMedia17FindThumbnailInfoEiiP22VideoProfilerImageInfo: 0x33830083
         - SceVideoProfiler_33E06350: 0x33E06350
         - SceVideoProfiler_33FE09F4: 0x33FE09F4
-        - SceVideoProfiler_3427FDA3: 0x3427FDA3
+        - _ZN18VideoProfilerMedia9TerminateEv: 0x3427FDA3
         - _Z22VideoProfilerFflMallocPvy: 0x34D757B8
         - SceVideoProfiler_34F703A2: 0x34F703A2
         - SceVideoProfiler_35621503: 0x35621503
@@ -148,15 +148,15 @@ SceVideoProfiler:
         - SceVideoProfiler_395BF6FE: 0x395BF6FE
         - SceVideoProfiler_3963BD5B: 0x3963BD5B
         - _ZN25VideoProfilerMemoryReader5CloseEv: 0x39E25E71
-        - SceVideoProfiler_3A4327F3: 0x3A4327F3
+        - _ZN18VideoProfilerMedia21GetMetaDataAttributesEPj: 0x3A4327F3
         - SceVideoProfiler_3A8380D2: 0x3A8380D2
         - SceVideoProfiler_3B7DE5AB: 0x3B7DE5AB
         - SceVideoProfiler_3C85AD3C: 0x3C85AD3C
         - SceVideoProfiler_3CC0478F: 0x3CC0478F
         - SceVideoProfiler_3D125704: 0x3D125704
         - SceVideoProfiler_3D4FE2C1: 0x3D4FE2C1
-        - SceVideoProfiler_3DE060FC: 0x3DE060FC
-        - SceVideoProfiler_3DFC22FB: 0x3DFC22FB
+        - _ZN18VideoProfilerMedia13GetValueCountEPiPj: 0x3DE060FC
+        - _ZN18VideoProfilerMedia20FindAndReadThumbnailEiijPv: 0x3DFC22FB
         - SceVideoProfiler_3E858EBD: 0x3E858EBD
         - _ZN23VideoProfilerFileReader4SeekExi: 0x4067BE9D
         - SceVideoProfiler_409778ED: 0x409778ED
@@ -169,7 +169,7 @@ SceVideoProfiler:
         - SceVideoProfiler_42EB2214: 0x42EB2214
         - SceVideoProfiler_4300A5F0: 0x4300A5F0
         - SceVideoProfiler_4304709B: 0x4304709B
-        - SceVideoProfiler_441606E6: 0x441606E6
+        - _ZN18VideoProfilerMedia11GetMetaDataEiijP21VideoProfilerMetaData: 0x441606E6
         - SceVideoProfiler_445AC0B3: 0x445AC0B3
         - SceVideoProfiler_449C7ADA: 0x449C7ADA
         - SceVideoProfiler_44C25B71: 0x44C25B71
@@ -200,7 +200,7 @@ SceVideoProfiler:
         - _ZN17VideoProfilerPath17GetDirectoryCountEv: 0x4DD6727A
         - _ZN20VideoProfilerMpePath13SetPrimaryMsfEi: 0x4E889E45
         - _ZN11TtmlElement14GetAttributeIdERKN3sce3Xml6StringE: 0x4E8A19B6
-        - SceVideoProfiler_4F194847: 0x4F194847
+        - _ZN18VideoProfilerMediaD1Ev: 0x4F194847
         - SceVideoProfiler_4F6ACEC9: 0x4F6ACEC9
         - SceVideoProfiler_4FAB3570: 0x4FAB3570
         - SceVideoProfiler_50041184: 0x50041184
@@ -225,13 +225,13 @@ SceVideoProfiler:
         - _ZN23VideoProfilerFileReader4TellEPx: 0x5C63C277
         - SceVideoProfiler_5C8ACC40: 0x5C8ACC40
         - _Z25VideoProfilerReverseBytesPvPKvi: 0x5CBF3FA5
-        - SceVideoProfiler_5CCBA381: 0x5CCBA381
+        - _ZN18VideoProfilerMedia24LoadSidecarThumbnailInfoEP22VideoProfilerImageInfo: 0x5CCBA381
         - SceVideoProfiler_5DECCF3A: 0x5DECCF3A
         - SceVideoProfiler_5E1B2A74: 0x5E1B2A74
         - SceVideoProfiler_5E1D5F96: 0x5E1D5F96
         - SceVideoProfiler_5E50F558: 0x5E50F558
         - _Z38VideoProfilerInitializeWithMemoryHooksPK22VideoProfilerFileHooksPK24VideoProfilerMemoryHooks: 0x5EED7188
-        - SceVideoProfiler_5F2CCF51: 0x5F2CCF51
+        - _ZN26VideoProfilerFileReadCache16DisableReadAheadEv: 0x5F2CCF51
         - _ZN11TtmlElement5ParseEPvPKN3sce3Xml13AttributeListEP12TtmlDocument: 0x5F8555E4
         - SceVideoProfiler_5FD4FD01: 0x5FD4FD01
         - SceVideoProfiler_5FDEBDAD: 0x5FDEBDAD
@@ -253,7 +253,7 @@ SceVideoProfiler:
         - SceVideoProfiler_66B115F1: 0x66B115F1
         - SceVideoProfiler_67762EB1: 0x67762EB1
         - _ZN11TtmlElement10ParseColorEPKc: 0x68B56661
-        - SceVideoProfiler_68E46EA3: 0x68E46EA3
+        - _Z31VideoProfilerParseMp4BoxHeaderPKvP25VideoProfilerMp4BoxHeader: 0x68E46EA3
         - SceVideoProfiler_692F0031: 0x692F0031
         - SceVideoProfiler_6940D0B7: 0x6940D0B7
         - SceVideoProfiler_694DBA11: 0x694DBA11
@@ -327,7 +327,7 @@ SceVideoProfiler:
         - _ZN20VideoProfilerMpePath9GetGlPathEPc: 0x8462BBC0
         - _ZN17TtmlRegionElement5BeginEv: 0x8579C1A4
         - SceVideoProfiler_85E4F9FA: 0x85E4F9FA
-        - SceVideoProfiler_85E600CA: 0x85E600CA
+        - _ZN18VideoProfilerMediaD0Ev: 0x85E600CA
         - SceVideoProfiler_87F3A060: 0x87F3A060
         - SceVideoProfiler_88654B26: 0x88654B26
         - SceVideoProfiler_886A30A4: 0x886A30A4
@@ -346,7 +346,7 @@ SceVideoProfiler:
         - _Z21VideoProfilerFileOpenPKcS0_PPN3paf4FileE: 0x8CCABD49
         - _ZN20VideoProfilerMpePath11GetListPathEPcc: 0x8D28BC52
         - SceVideoProfiler_8D600EB6: 0x8D600EB6
-        - SceVideoProfiler_8DA1B57D: 0x8DA1B57D
+        - _ZN18VideoProfilerMedia15GetMetaDataSizeEiiPj: 0x8DA1B57D
         - SceVideoProfiler_8E8C8D04: 0x8E8C8D04
         - SceVideoProfiler_8F081045: 0x8F081045
         - SceVideoProfiler_8F09E1BB: 0x8F09E1BB
@@ -362,7 +362,7 @@ SceVideoProfiler:
         - _Z32VideoProfilerCreateFileReadCachePKcPP26VideoProfilerFileReadCachei: 0x91D8C425
         - SceVideoProfiler_920CC336: 0x920CC336
         - SceVideoProfiler_923966AE: 0x923966AE
-        - SceVideoProfiler_9280C9D3: 0x9280C9D3
+        - _ZN18VideoProfilerMedia15InitializeMediaEv: 0x9280C9D3
         - SceVideoProfiler_92F4E6B5: 0x92F4E6B5
         - SceVideoProfiler_937BE56B: 0x937BE56B
         - SceVideoProfiler_9400DA24: 0x9400DA24
@@ -371,7 +371,7 @@ SceVideoProfiler:
         - SceVideoProfiler_947D1404: 0x947D1404
         - SceVideoProfiler_94C8E58C: 0x94C8E58C
         - SceVideoProfiler_94F42A15: 0x94F42A15
-        - SceVideoProfiler_94FEC11E: 0x94FEC11E
+        - _ZN18VideoProfilerMedia18GetMetaDataVersionEPt: 0x94FEC11E
         - SceVideoProfiler_950E094D: 0x950E094D
         - SceVideoProfiler_95934155: 0x95934155
         - SceVideoProfiler_95ED0721: 0x95ED0721
@@ -426,7 +426,7 @@ SceVideoProfiler:
         - _ZN20VideoProfilerMpePathD2Ev: 0xB1AD7B2C
         - SceVideoProfiler_B20B8642: 0xB20B8642
         - _ZN10TtmlReader5ResetEv: 0xB28BEF35
-        - SceVideoProfiler_B31132A9: 0xB31132A9
+        - _ZN18VideoProfilerMedia10InitializeEv: 0xB31132A9
         - SceVideoProfiler_B31CF344: 0xB31CF344
         - SceVideoProfiler_B327FFA8: 0xB327FFA8
         - _Z25VideoProfilerFileCloseDirPN3paf3DirE: 0xB329CD59
@@ -442,18 +442,18 @@ SceVideoProfiler:
         - SceVideoProfiler_B6362785: 0xB6362785
         - _Z27VideoProfilerSetMemoryHooksPK24VideoProfilerMemoryHooksj: 0xB67F5865
         - _Z32VideoProfilerGetLanguageFromCodetPi: 0xB6D55788
-        - SceVideoProfiler_B7906A77: 0xB7906A77
+        - _ZN18VideoProfilerMediaC1EP23VideoProfilerMp4FflHndl: 0xB7906A77
         - SceVideoProfiler_B7D95FD6: 0xB7D95FD6
         - SceVideoProfiler_B909B7EA: 0xB909B7EA
         - SceVideoProfiler_B9893631: 0xB9893631
-        - SceVideoProfiler_B9C38DD1: 0xB9C38DD1
+        - _ZN18VideoProfilerMedia9GetValuesEPiP22VideoProfilerValueList: 0xB9C38DD1
         - SceVideoProfiler_BA06D03E: 0xBA06D03E
         - _ZN11TtmlElement10FindRegionEPKc: 0xBA335063
         - SceVideoProfiler_BA45E5A2: 0xBA45E5A2
         - _ZN25VideoProfilerMemoryReader4OpenEPK24VideoProfilerStreamParamPP19VideoProfilerStream: 0xBA541B64
         - SceVideoProfiler_BA67D8F0: 0xBA67D8F0
         - _ZN20VideoProfilerMpePath15GetNextListPathEPc: 0xBB3FE55C
-        - SceVideoProfiler_BB632572: 0xBB632572
+        - _ZN18VideoProfilerMediaD2Ev: 0xBB632572
         - SceVideoProfiler_BB748AA7: 0xBB748AA7
         - SceVideoProfiler_BBC32099: 0xBBC32099
         - _Z25VideoProfilerGetMp4LayoutPKcyyPi: 0xBBD07001
@@ -506,10 +506,10 @@ SceVideoProfiler:
         - SceVideoProfiler_CF442ACC: 0xCF442ACC
         - SceVideoProfiler_CFB4518E: 0xCFB4518E
         - _ZN11TtmlElement17GetTextDecorationEPKc: 0xD008EBB1
-        - SceVideoProfiler_D070D0EE: 0xD070D0EE
+        - _ZN18VideoProfilerMedia8ReadFileEPKcxjPv: 0xD070D0EE
         - SceVideoProfiler_D0C820A1: 0xD0C820A1
         - _ZN23VideoProfilerFileReader4LoadEx: 0xD0EF9F4F
-        - SceVideoProfiler_D0FC8733: 0xD0FC8733
+        - _ZN18VideoProfilerMedia10SetContentEP20VideoProfilerContent: 0xD0FC8733
         - SceVideoProfiler_D1620283: 0xD1620283
         - _ZN20VideoProfilerMpePath13GetPrimaryMsfEv: 0xD2079C23
         - SceVideoProfiler_D2532B21: 0xD2532B21
@@ -549,7 +549,7 @@ SceVideoProfiler:
         - SceVideoProfiler_E2E18F76: 0xE2E18F76
         - SceVideoProfiler_E2F8EE59: 0xE2F8EE59
         - _ZN20VideoProfilerMpePathD1Ev: 0xE309F151
-        - SceVideoProfiler_E333716A: 0xE333716A
+        - _ZN18VideoProfilerMedia16GetMetaDataFlagsEPj: 0xE333716A
         - SceVideoProfiler_E33DB6B7: 0xE33DB6B7
         - SceVideoProfiler_E37559CD: 0xE37559CD
         - _Z30VideoProfilerFileReadCacheTellP26VideoProfilerFileReadCachePx: 0xE4234B13
@@ -572,15 +572,15 @@ SceVideoProfiler:
         - SceVideoProfiler_E8C08668: 0xE8C08668
         - SceVideoProfiler_E926C81D: 0xE926C81D
         - SceVideoProfiler_EB56C0BB: 0xEB56C0BB
-        - SceVideoProfiler_EC4D45B0: 0xEC4D45B0
+        - _ZN18VideoProfilerMedia16GetRecordingInfoEP26VideoProfilerRecordingInfo: 0xEC4D45B0
         - SceVideoProfiler_ECCE4E14: 0xECCE4E14
         - SceVideoProfiler_ED134954: 0xED134954
         - SceVideoProfiler_EDE92FCD: 0xEDE92FCD
         - SceVideoProfiler_EE27FC74: 0xEE27FC74
         - SceVideoProfiler_EE51F9FB: 0xEE51F9FB
         - SceVideoProfiler_EE5D4FC5: 0xEE5D4FC5
-        - SceVideoProfiler_EEA6F5DD: 0xEEA6F5DD
-        - SceVideoProfiler_EEA70DC5: 0xEEA70DC5
+        - _ZN18VideoProfilerMedia12FindMetaDataEiiijP21VideoProfilerMetaData: 0xEEA6F5DD
+        - _ZN18VideoProfilerMedia14TerminateMediaEv: 0xEEA70DC5
         - _Z23VideoProfilerFileRemovePKc: 0xEEB93A7B
         - _ZN8TtmlRoot11OnAttributeEiPKN3sce3Xml4AttrE: 0xEF8C2978
         - _ZN26VideoProfilerFileReadCache4StopEv: 0xEF900F38
@@ -591,10 +591,10 @@ SceVideoProfiler:
         - SceVideoProfiler_F0C604E7: 0xF0C604E7
         - SceVideoProfiler_F0FEA8BD: 0xF0FEA8BD
         - SceVideoProfiler_F1DFE1E6: 0xF1DFE1E6
-        - SceVideoProfiler_F1F19112: 0xF1F19112
+        - _ZN18VideoProfilerMediaC2EP23VideoProfilerMp4FflHndl: 0xF1F19112
         - SceVideoProfiler_F2565669: 0xF2565669
         - _Z22VideoProfilerFflMemsetPvS_iy: 0xF279B89F
-        - SceVideoProfiler_F281D0DE: 0xF281D0DE
+        - _ZN18VideoProfilerMedia8GetTitleEijiPiPc: 0xF281D0DE
         - _ZN11TtmlElement12GetElementIdEPKN3sce3Xml6StringE: 0xF2D3E077
         - _ZN11TtmlElement9ParseTimeEPcjPy: 0xF2D5E439
         - _ZN31VideoProfilerBufferedFileReader4SeekExi: 0xF2DF6A72
@@ -622,7 +622,7 @@ SceVideoProfiler:
         - SceVideoProfiler_FA48A7EB: 0xFA48A7EB
         - _ZN11TtmlElementD2Ev: 0xFB053ED0
         - SceVideoProfiler_FB581583: 0xFB581583
-        - SceVideoProfiler_FC1A325C: 0xFC1A325C
+        - _ZN18VideoProfilerMedia16FindMetaDataSizeEiiiPj: 0xFC1A325C
         - SceVideoProfiler_FC39501D: 0xFC39501D
         - SceVideoProfiler_FC4688A5: 0xFC4688A5
         - SceVideoProfiler_FCB1AC8E: 0xFCB1AC8E
@@ -677,7 +677,7 @@ SceVideoProfiler:
         - SceVideoProfiler_69215807: 0x69215807
         - SceVideoProfiler_6AA11514: 0x6AA11514
         - _ZTV25VideoProfilerMemoryReader: 0x6AF3DF7B
-        - SceVideoProfiler_6F29CE70: 0x6F29CE70
+        - _ZTV18VideoProfilerMedia: 0x6F29CE70
         - SceVideoProfiler_73ABEE28: 0x73ABEE28
         - g_videoProfilerFileCloseDir: 0x74D52531
         - g_videoProfilerFileSeek: 0x762ADF37
@@ -716,7 +716,7 @@ SceVideoProfiler:
         - SceVideoProfiler_E4C4EEB1: 0xE4C4EEB1
         - _ZTV20VideoProfilerSrtPath: 0xE5A88566
         - _ZN17VideoProfilerPath8s_drivesE: 0xEA591F94
-        - SceVideoProfiler_F3CBDE27: 0xF3CBDE27
+        - _ZTV27VideoProfilerMediaInterface: 0xF3CBDE27
         - SceVideoProfiler_F5DFFFBC: 0xF5DFFFBC
         - SceVideoProfiler_FA831995: 0xFA831995
         - g_videoProfilerFileCloseAsync: 0xFCBF5346

@@ -10,6 +10,12 @@
 #include "videoprofiler_os.h"
 #include "videoprofiler_read_cache.h"
 
+/* reads stop running ahead of the caller */
+void VideoProfilerFileReadCache::DisableReadAhead()
+{
+	m_running = false;
+}
+
 int VideoProfilerFileReadCache::Stop()
 {
 	m_running = false;

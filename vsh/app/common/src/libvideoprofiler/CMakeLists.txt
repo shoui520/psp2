@@ -12,6 +12,7 @@ psp2_module(vs0_vsh_common_libvideoprofiler KIND user COMPILER snc SOURCES
 	videoprofiler_memory.cpp
 	videoprofiler_file.cpp
 	videoprofiler_os.cpp
+	videoprofiler_media.cpp
 	videoprofiler_mp4_check.cpp
 	videoprofiler_byte_order.cpp
 	videoprofiler_stream.cpp
