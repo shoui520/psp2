@@ -15,12 +15,16 @@
 #include <file/file.h>
 #include <plugin.h>
 #include <std/string>
+#include <widget/core/event.h>
+#include "data_accessor.h"
+#include "page_stack.h"
+#include "settings_xml.h"
 
 class Element;
-class XmlParser;
 
 namespace paf {
 namespace ui {
+class Handler;
 class Widget;
 }
 namespace graph {
@@ -69,6 +73,16 @@ struct UIManagerCallbacks {
 	AppSettingsGetSurfaceCallback onGetSurface;
 };
 
+/* a press on an element held while the auth plugin loads, handled again once it has (52 bytes;
+   name ours) */
+struct UIManagerHeldPress {
+	SceInt32 type;
+	paf::ui::Handler *handler;
+	paf::ui::Event event;
+	Element *element;
+	bool held;
+};
+
 /* the settings UI on the application's plugin: one, made by the plugin's init */
 class UIManager {
 public:
@@ -87,6 +101,14 @@ public:
 	int closeAllPages();
 	/* an element enabled or disabled */
 	int setElementEnabled(const char *elementId, bool enabled);
+	/* the top page's content (and the one below's) sized to the space under its header, short
+	   of the footer when it is shown */
+	void fitPageContent(bool footerShown);
+	/* the page's back button shown or hidden, the previous page's along with it; the button */
+	paf::ui::Widget *setBackButtonVisible(paf::ui::Widget *page, bool visible, bool animate,
+					      paf::ui::Widget *prevPage);
+	/* the page's footer slid in or out, its list made room for it; the footer */
+	paf::ui::Widget *setFooterVisible(paf::ui::Widget *page, bool visible, bool animate);
 
 	/* the interface's calls on the instance */
 	static int backToPage(const char *pageId, bool animate);
@@ -110,12 +132,12 @@ public:
 
 	paf::Plugin *m_plugin;
 	UIManagerCallbacks *m_callbacks;
-	void *m_pageStack;
-	XmlParser *m_parser;
-	void *m_page;
-	void *m_pageFrame;
+	PageStack *m_pageStack;
+	SettingsXmlParser *m_parser;
+	DataAccessor *m_dataAccessor;	/* the values the elements show */
+	PageFrame *m_pageFrame;
 	SceInt32 *m_inputLock;
-	void *m_textEdit;
+	UIManagerHeldPress *m_heldPress;
 	bool m_editing;		/* a text field is being edited */
 	bool m_editEnded;	/* the edit ended while m_editing */
 	SceInt32 m_popupHandle;

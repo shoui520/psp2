@@ -26,6 +26,8 @@ psp2_module(vs0_vsh_common_app_settings KIND user COMPILER snc SOURCES
 	xml_handler.cpp
 	settings_xml_parser.cpp
 	setting_list_element.cpp
+	page_stack.cpp
+	generic_page.cpp
 	settings_xml_handler.cpp
 	element_factory.cpp
 	button_element.cpp
@@ -83,6 +85,16 @@ target_link_options(vs0_vsh_common_app_settings PRIVATE
 	-Wl,--undefined=_ZN17SettingsXmlParser24getHeaderFooterTextColorEv
 	-Wl,--undefined=_ZN17SettingsXmlParser17getTitleTextColorEv
 	-Wl,--undefined=_ZN17SettingsXmlParser17getValueTextColorEv)
-# the settings UI's data accessor: its only user (the UI's open) is not written yet
+# the data accessor, Element::isDynamic and the UI helpers: their callers in the UI are not written yet
 target_link_options(vs0_vsh_common_app_settings PRIVATE
-	-Wl,--undefined=_ZTV23AppSettingsDataAccessor)
+	-Wl,--undefined=_ZTV23AppSettingsDataAccessor
+	-Wl,--undefined=_ZN7Element9isDynamicEv
+	-Wl,--undefined=_ZN9UIManager20setBackButtonVisibleEPN3paf2ui6WidgetEbbS3_
+	-Wl,--undefined=_ZN9UIManager16setFooterVisibleEPN3paf2ui6WidgetEbb
+	-Wl,--undefined=_ZN9UIManager14fitPageContentEb)
+# the page stack, input lock and page context: their callers in UIManager and the pages are not written yet
+target_link_options(vs0_vsh_common_app_settings PRIVATE
+	-Wl,--undefined=_Z9lockInputPi
+	-Wl,--undefined=_Z11unlockInputPi
+	-Wl,--undefined=_ZN9PageStack7getPageEi
+	-Wl,--undefined=_Z14pageSetContextP9PageStackP18UIManagerCallbacksP17SettingsXmlParserPN3paf6PluginE)

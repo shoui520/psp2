@@ -70,6 +70,11 @@ int Element::validate()
 	return m_schema->validate(&m_attributes, this);
 }
 
+bool Element::isDynamic()
+{
+	return m_dynamic;
+}
+
 void Element::setDynamic(bool dynamic)
 {
 	m_dynamic = dynamic;

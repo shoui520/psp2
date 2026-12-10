@@ -68,6 +68,8 @@ private:
 	static void OnOverlayButtonEvent(SceInt32 eventId, paf::ui::Handler *handler,
 		paf::ui::Event *event, void *userData);
 
+protected:
+	/* app_settings' page frame empties the entries before the base destructor animates them */
 	paf::vector<FurlStackEntry> m_entries;
 	FurlLayerParam m_layers[3];
 	FurlStackNotifyCallback m_notifyCb;
