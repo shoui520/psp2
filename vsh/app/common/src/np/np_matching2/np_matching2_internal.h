@@ -1,0 +1,1489 @@
+/*
+ * np_matching2_internal.h: the classes and internal calls of SceNpMatching2
+ * (vs0:sys/external/np_matching2.suprx). Sony's class names are unknown except where its
+ * strings name them (SceNpMatching2CtxMgr, SceNpMatching2Ctx, SceNpMatching2NpAdapter); the
+ * others are named by what they do.
+ */
+#ifndef NP_MATCHING2_INTERNAL_H
+#define NP_MATCHING2_INTERNAL_H
+
+#include <stddef.h>
+#include <sce_atomic.h>
+#include <scetypes.h>
+#include <kernel/threadmgr.h>
+#include <kernel/processmgr.h>
+#include <np/np_common.h>
+#include <np/np_error.h>
+#include <np/np_matching2.h>
+#include <net/in.h>
+#include <net/socket.h>
+#include <libkernel/libkernel.h>
+
+/* the SDK version (sdkVersion of the calling process) from which the peer address queue runs */
+#define NP_MATCHING2_SDK_VER_180		0x01800000
+
+#define NP_MATCHING2_POOL_SIZE_DEFAULT		0x20000
+#define NP_MATCHING2_THREAD_PRIORITY_DEFAULT	0x10000100
+#define NP_MATCHING2_THREAD_STACK_SIZE_DEFAULT	0x4000
+
+/* the option word handed in by SceNpMatching2_28CF3F83: bit 0 moves signaling to its own port */
+#define NP_MATCHING2_OPTION_SIGNALING_PORT	0x00000001
+#define NP_MATCHING2_SIGNALING_PORT_OPTION	9307
+
+/* member ids: slot number above, team number below */
+#define NP_MATCHING2_MEMBER_ID_SLOT(id)		((SceUShort16)((id) >> 4))
+#define NP_MATCHING2_MEMBER_ID_TEAM(id)		((id) & 0xF)
+
+/* the ids packed into world, lobby and room ids */
+#define NP_MATCHING2_WORLD_ID_SERVER(id)	((SceNpMatching2ServerId)((id) >> 16))
+#define NP_MATCHING2_ID_SERVER(id)		((SceNpMatching2ServerId)((id) >> 48))
+#define NP_MATCHING2_ID_WORLD(id)		((SceNpMatching2WorldNumber)((id) >> 32))
+#define NP_MATCHING2_ID_LOBBY(id)		((SceNpMatching2LobbyNumber)((SceUInt32)(id) >> 16))
+#define NP_MATCHING2_ID_ROOM(id)		((SceNpMatching2RoomNumber)(id))
+
+#define NP_MATCHING2_CONTEXT_MAX		4
+
+/* the library's own errors, never handed to the title */
+#define NP_MATCHING2_ERROR_NULL_POINTER		(int)0x80558601
+#define NP_MATCHING2_ERROR_NOT_HANDLED		(int)0x80558602	/* the query is for another level */
+#define NP_MATCHING2_ERROR_BAD_STATE		(int)0x80558603
+#define NP_MATCHING2_ERROR_FAILED		(int)0x80558604	/* no buffer, a bad server list or reply */
+#define NP_MATCHING2_ERROR_NULL_OUTPUT		(int)0x80558605
+#define NP_MATCHING2_ERROR_SHORT_DATA		(int)0x80558606
+#define NP_MATCHING2_ERROR_NO_MORE_SERVER	(int)0x80558608
+#define NP_MATCHING2_ERROR_INVALID_ARGUMENT	(int)0x8055860A
+#define NP_MATCHING2_ERROR_SERVER_STATUS_NONE	(int)0x805586A0
+
+/* a lightweight mutex that knows whether it was created */
+class Mutex {
+public:
+	Mutex(void);
+	~Mutex();
+	int create(const char *name, SceUInt32 attr);
+	int destroy(void);
+	int lock(void);
+	int unlock(void);
+
+	SceKernelLwMutexWork m_work;
+	bool m_created;
+};
+
+/* the hosts (with their ports) a connection tries in turn */
+#define NP_MATCHING2_HOST_NAME_LEN		128
+
+struct NpMatching2Host {
+	char name[NP_MATCHING2_HOST_NAME_LEN + 2];
+	SceUShort16 port;
+};
+
+class HostList {
+public:
+	HostList(void);
+	~HostList();
+	/* hostNum names; a port each while ports last, then the first port */
+	int init(const char **hostName, SceUInt32 hostNum, const SceUShort16 *port,
+		SceUInt32 portNum);
+	int copy(const HostList *other);
+	void setPort(SceUShort16 port);
+	const char *getHostName(void);
+	SceUShort16 getPort(void);
+	bool isEmpty(void);
+	/* the current host is the last one */
+	bool isLast(void);
+	/* moves on to the next host, after the last back to the first */
+	void next(void);
+	void rewind(void);
+	int clear(void);
+
+	SceUInt32 m_hostNum;
+	struct NpMatching2Host *m_host;
+	SceUInt32 m_index;
+};
+
+/* a deadline some microseconds after it is started */
+class Timer {
+public:
+	Timer(void) : m_interval(0), m_deadline(0)
+	{
+	}
+	void restart(void);
+	void start(SceUInt64 interval);
+	void startSeconds(SceUInt32 seconds);
+	/* once: true when the deadline has passed, then not until it is restarted */
+	bool isExpired(void);
+
+	SceUInt64 m_interval;
+	SceUInt64 m_deadline;
+};
+
+/* WorkBuffer's results */
+#define WORK_BUFFER_OK			0
+#define WORK_BUFFER_BUSY		1	/* in use, or init while in use */
+#define WORK_BUFFER_NULL_ARGUMENT	2
+#define WORK_BUFFER_INVALID_STATE	3
+#define WORK_BUFFER_NO_MEMORY		4
+
+/* one buffer, the caller's or allocated, lent to one user at a time */
+class WorkBuffer {
+public:
+	WorkBuffer(void);
+	int init(void *buffer, SceSize size);
+	int acquire(void **buffer);
+	void release(void);
+	SceSize getSize(void);
+
+	void *(*m_allocFunc)(SceSize size);
+	void (*m_freeFunc)(void *ptr);
+	void *m_external;		/* the caller's buffer */
+	void *m_allocated;		/* the buffer allocated here */
+	void *m_buffer;			/* the one lent */
+	SceSize m_size;
+	int m_useCount;
+	int m_maxUse;
+};
+
+/* owns one object for a scope; release() hands it on */
+template <class T> class ScopedPtr {
+public:
+	explicit ScopedPtr(T *object)
+	{
+		m_object = object;
+	}
+	~ScopedPtr()
+	{
+		delete m_object;
+	}
+	T *get(void) const
+	{
+		return m_object;
+	}
+	T *operator->(void) const
+	{
+		return m_object;
+	}
+	T *release(void)
+	{
+		T *object = m_object;
+
+		m_object = NULL;
+		return object;
+	}
+
+	T *m_object;
+};
+
+/* the object SharedPtrs share and how many of them share it */
+template <class T> class SharedRef {
+public:
+	explicit SharedRef(ScopedPtr<T> &object)
+	{
+		m_count = 1;
+		m_object = object.release();
+	}
+	~SharedRef()
+	{
+		delete m_object;
+	}
+
+	int m_count;
+	T *m_object;
+};
+
+/* shares one object; the last one deletes it */
+template <class T> class SharedPtr {
+public:
+	explicit SharedPtr(ScopedPtr<SharedRef<T> > &ref)
+	{
+		m_ref = ref.release();
+		m_ref->m_count = 1;
+	}
+	SharedPtr(const SharedPtr &other)
+	{
+		m_ref = other.m_ref;
+		sceAtomicIncrement32AcqRel(&m_ref->m_count);
+	}
+	~SharedPtr()
+	{
+		if (m_ref != NULL) {
+			if (sceAtomicDecrement32AcqRel(&m_ref->m_count) == 1)
+				delete m_ref;
+			m_ref = NULL;
+		}
+	}
+	T *get(void) const
+	{
+		return m_ref != NULL ? m_ref->m_object : NULL;
+	}
+	T *operator->(void) const
+	{
+		return m_ref->m_object;
+	}
+
+	SharedRef<T> *m_ref;
+};
+
+class Ctx;
+class Server;
+class Session;
+class Transaction;
+class CtxVisitor;
+class Lobby;
+class Room;
+
+/* owns one object; the owner of a copy source loses it */
+template <class T> class AutoPtr {
+public:
+	explicit AutoPtr(T *object = NULL)
+	{
+		m_object = object;
+	}
+	AutoPtr(AutoPtr &other)
+	{
+		m_object = other.m_object;
+		other.m_object = NULL;
+	}
+	virtual ~AutoPtr()
+	{
+		if (m_object != NULL)
+			delete m_object;
+	}
+	T *get(void) const
+	{
+		return m_object;
+	}
+	T *operator->(void) const
+	{
+		return m_object;
+	}
+
+	T *m_object;
+};
+
+/* a queue of values, each in a node of its own */
+template <class T> class List {
+public:
+	struct Node {
+		Node(T &value) : m_next(NULL), m_prev(NULL), m_value(value)
+		{
+		}
+
+		Node *m_next;
+		Node *m_prev;
+		T m_value;
+	};
+
+	List(void) : m_head(NULL), m_tail(NULL), m_count(0)
+	{
+	}
+	~List()
+	{
+		clear();
+	}
+	bool isEmpty(void) const
+	{
+		return m_head == NULL;
+	}
+	T &front(void)
+	{
+		return m_head->m_value;
+	}
+	/* false: no memory for the node */
+	bool pushBack(T &value)
+	{
+		Node *node = new Node(value);
+
+		if (node != NULL) {
+			node->m_prev = m_tail;
+			if (m_tail != NULL)
+				m_tail->m_next = node;
+			m_tail = node;
+			if (m_head == NULL)
+				m_head = node;
+			m_count++;
+			return true;
+		}
+		return false;
+	}
+	void popFront(void)
+	{
+		Node *node = m_head;
+		Node *next;
+
+		if (node == NULL)
+			return;
+		if (node == m_tail) {
+			next = NULL;
+			m_tail = NULL;
+		} else {
+			next = node->m_next;
+			next->m_prev = NULL;
+		}
+		m_head = next;
+		delete node;
+		m_count--;
+	}
+	void clear(void)
+	{
+		Node *node = m_head;
+
+		while (node != NULL) {
+			Node *next = node->m_next;
+
+			delete node;
+			node = next;
+		}
+		m_count = 0;
+	}
+
+	Node *m_head;
+	Node *m_tail;
+	int m_count;
+};
+
+/*
+ * The tree a CtxVisitor walks: the context at the root, its servers below it, the lobbies and
+ * rooms joined on a server below the server.
+ */
+class ChildNode;
+
+class Visitable {
+public:
+	virtual ~Visitable()
+	{
+	}
+	virtual int accept(CtxVisitor *visitor) = 0;
+};
+
+class ParentNode {
+public:
+	virtual ~ParentNode()
+	{
+	}
+	/* a child hands the visitor up */
+	virtual int acceptFromChild(ChildNode *child, CtxVisitor *visitor) = 0;
+};
+
+class ChildNode {
+public:
+	virtual ~ChildNode()
+	{
+	}
+	virtual void setParent(ParentNode *parent)
+	{
+		m_parent = parent;
+	}
+	virtual void clearParent(void)
+	{
+		m_parent = NULL;
+	}
+	virtual int acceptParent(CtxVisitor *visitor)
+	{
+		if (m_parent == NULL)
+			return 0;
+		return m_parent->acceptFromChild(this, visitor);
+	}
+
+	ParentNode *m_parent;
+};
+
+class TreeNode : public Visitable, public ParentNode, public ChildNode {
+public:
+	TreeNode(void);
+	virtual ~TreeNode() = 0;
+	/* visits this node, then hands the visitor up to the parent */
+	virtual int acceptFromChild(ChildNode *child, CtxVisitor *visitor);
+};
+
+/* a spin lock on one word, yielding now and then */
+class SpinLock {
+public:
+	SpinLock(void);
+	~SpinLock();
+	void lock(void);
+	void unlock(void);
+
+	volatile int32_t m_locked;
+};
+
+/* memory.cpp: the library's heap, a mspace over one memory block */
+#define NP_MATCHING2_MEMBLOCK_TYPE		0x0C20D060
+
+int npMatching2MemoryInit(SceSize poolSize);
+int npMatching2MemoryTerm(void);
+void *npMatching2Malloc(SceSize size);
+void npMatching2Free(void *ptr);
+int npMatching2MemoryGetInfo(SceNpMatching2MemoryInfo *memInfo);
+void *npMatching2Realloc(void *ptr, SceSize size);
+int npMatching2AllocZero(SceSize size, void **ptr);
+
+/* the C++ runtime hooks next to __cxa_pure_virtual */
+int npMatching2CxxInit(void);
+int npMatching2CxxTerm(void);
+
+/* the peer address queue run for titles built with SDK 1.80 or later */
+int npMatching2PeerAddrInit(void);
+int npMatching2PeerAddrTerm(void);
+/* runs the peer address queue once */
+void npMatching2PeerAddrUpdate(void);
+
+/* SceNpManager: the communication id and passphrase the title was packaged with */
+struct NpTitleCommunication {
+	const SceNpCommunicationId *commId;
+	const SceNpCommunicationPassphrase *passPhrase;
+};
+
+extern "C" {
+int SceNpManager_96DF1B76(struct NpTitleCommunication *title);
+int SceNpManager_9554802B(const char *category, const char *commIdString, const char *name);
+int SceNpManager_8D7981D4(void);
+int SceNpManager_80036A44(int ticketRequestId);
+int SceNpManager_29C9B8A5(int ticketRequestId, int abortFlag);
+int SceNpManager_7CE94530(int ticketRequestId, void *buffer, SceSize *size);
+}
+
+/* signaling */
+extern "C" {
+int SceNpMatching2_B096B7A9(SceUShort16 port);
+int SceNpMatching2_40585786(SceUShort16 *port);
+}
+int npMatching2SignalingInit(SceInt32 threadPriority, SceInt32 cpuAffinityMask);
+int npMatching2SignalingTerm(void);
+int npMatching2SignalingCreateContext(const SceNpId *npId, SceNpMatching2ContextId ctxId);
+int npMatching2SignalingDestroyContext(SceNpMatching2ContextId ctxId);
+int npMatching2SignalingSetOption(int option);
+
+/* the request behind sceNpMatching2SendRoomMessage, also sent by the library itself */
+int npMatching2SendRoomMessage(SceNpMatching2ContextId ctxId,
+	const SceNpMatching2SendRoomMessageRequest *reqParam,
+	const SceNpMatching2RequestOptParam *optParam, SceNpMatching2RequestId *assignedReqId,
+	bool internal);
+
+/* the request the peer address queue sends for a room */
+int npMatching2GetRoomPeerAddr(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	const SceNpMatching2RequestOptParam *optParam, SceNpMatching2RequestId *assignedReqId);
+
+/* param_check.cpp: the request parameter checks of the exports */
+int npMatching2CheckGetWorldInfoList(const SceNpMatching2GetWorldInfoListRequest *reqParam);
+int npMatching2CheckSetUserInfo(const SceNpMatching2SetUserInfoRequest *reqParam);
+int npMatching2CheckGetUserInfoList(const SceNpMatching2GetUserInfoListRequest *reqParam);
+int npMatching2CheckCreateJoinRoom(const SceNpMatching2CreateJoinRoomRequest *reqParam);
+int npMatching2CheckSearchRoom(const SceNpMatching2SearchRoomRequest *reqParam);
+int npMatching2CheckJoinRoom(const SceNpMatching2JoinRoomRequest *reqParam);
+int npMatching2CheckLeaveRoom(const SceNpMatching2LeaveRoomRequest *reqParam);
+int npMatching2CheckGetRoomDataInternal(const SceNpMatching2GetRoomDataInternalRequest *reqParam);
+int npMatching2CheckSetRoomDataInternal(const SceNpMatching2SetRoomDataInternalRequest *reqParam);
+int npMatching2CheckSetSignalingOptParam(
+	const SceNpMatching2SetSignalingOptParamRequest *reqParam);
+int npMatching2CheckGetRoomDataExternalList(
+	const SceNpMatching2GetRoomDataExternalListRequest *reqParam);
+int npMatching2CheckSetRoomDataExternal(const SceNpMatching2SetRoomDataExternalRequest *reqParam);
+int npMatching2CheckGetRoomMemberDataInternal(
+	const SceNpMatching2GetRoomMemberDataInternalRequest *reqParam);
+int npMatching2CheckSetRoomMemberDataInternal(
+	const SceNpMatching2SetRoomMemberDataInternalRequest *reqParam);
+int npMatching2CheckGetRoomMemberIdListLocal(SceNpMatching2RoomId roomId, int sortMethod);
+int npMatching2CheckGetRoomMemberDataExternalList(
+	const SceNpMatching2GetRoomMemberDataExternalListRequest *reqParam);
+int npMatching2CheckKickoutRoomMember(const SceNpMatching2KickoutRoomMemberRequest *reqParam);
+int npMatching2CheckGrantRoomOwner(const SceNpMatching2GrantRoomOwnerRequest *reqParam);
+int npMatching2CheckSendRoomChatMessage(
+	const SceNpMatching2SendRoomChatMessageRequest *reqParam);
+int npMatching2CheckSendRoomMessage(const SceNpMatching2SendRoomMessageRequest *reqParam);
+int npMatching2CheckGetLobbyInfoList(const SceNpMatching2GetLobbyInfoListRequest *reqParam);
+int npMatching2CheckJoinLobby(const SceNpMatching2JoinLobbyRequest *reqParam);
+int npMatching2CheckLeaveLobby(const SceNpMatching2LeaveLobbyRequest *reqParam);
+int npMatching2CheckSendLobbyChatMessage(
+	const SceNpMatching2SendLobbyChatMessageRequest *reqParam);
+int npMatching2CheckSignalingGetPingInfo(
+	const SceNpMatching2SignalingGetPingInfoRequest *reqParam);
+
+/*
+ * A request to the matching server: built on the caller's stack by an export, then handed down
+ * the context, server and lobby or room it is for by a RequestQuery, which runs it.
+ */
+class AbstractRequest {
+public:
+	virtual ~AbstractRequest() = 0;
+	virtual bool setCtx(Ctx *ctx) = 0;
+	virtual bool setServer(Server *server) = 0;
+	virtual bool setTarget(void *target) = 0;
+	virtual int run(void) = 0;
+	virtual SceNpMatching2RequestId getRequestId(void) const = 0;
+};
+
+class Request : public AbstractRequest {
+public:
+	Request();
+	virtual ~Request() = 0;
+	virtual bool setCtx(Ctx *ctx);
+	virtual bool setServer(Server *server);
+	virtual bool setTarget(void *target);
+	virtual int run(void) = 0;
+	virtual SceNpMatching2RequestId getRequestId(void) const
+	{
+		return m_requestId;
+	}
+
+	/* has the context number the transaction and fill in the callback, its argument and timeout */
+	void setupTransaction(AutoPtr<Transaction> &transaction);
+	/* the option parameters the request runs with: its own, else the context's defaults */
+	void resolveOptParam(SceNpMatching2RequestOptParam *optParam);
+
+	const SceNpMatching2RequestOptParam *m_optParam;
+	SceNpMatching2RequestId m_requestId;
+	bool m_internal;		/* sent by the library, not by the title */
+	Ctx *m_ctx;
+	Server *m_server;
+	void *m_target;			/* the lobby or room */
+};
+
+class GetWorldInfoListRequest : public Request {
+public:
+	GetWorldInfoListRequest(void);
+	virtual ~GetWorldInfoListRequest();
+	virtual int run(void);
+};
+
+class SetUserInfoRequest : public Request {
+public:
+	SetUserInfoRequest(const SceNpMatching2SetUserInfoRequest *param);
+	virtual ~SetUserInfoRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SetUserInfoRequest *m_param;
+};
+
+class GetUserInfoListRequest : public Request {
+public:
+	GetUserInfoListRequest(const SceNpMatching2GetUserInfoListRequest *param);
+	virtual ~GetUserInfoListRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GetUserInfoListRequest *m_param;
+};
+
+class CreateJoinRoomRequest : public Request {
+public:
+	CreateJoinRoomRequest(const SceNpMatching2CreateJoinRoomRequest *param);
+	virtual ~CreateJoinRoomRequest();
+	virtual int run(void);
+
+	const SceNpMatching2CreateJoinRoomRequest *m_param;
+};
+
+class SearchRoomRequest : public Request {
+public:
+	SearchRoomRequest(const SceNpMatching2SearchRoomRequest *param);
+	virtual ~SearchRoomRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SearchRoomRequest *m_param;
+};
+
+class JoinRoomRequest : public Request {
+public:
+	JoinRoomRequest(const SceNpMatching2JoinRoomRequest *param);
+	virtual ~JoinRoomRequest();
+	virtual int run(void);
+
+	const SceNpMatching2JoinRoomRequest *m_param;
+};
+
+class LeaveRoomRequest : public Request {
+public:
+	LeaveRoomRequest(const SceNpMatching2LeaveRoomRequest *param);
+	virtual ~LeaveRoomRequest();
+	virtual int run(void);
+
+	const SceNpMatching2LeaveRoomRequest *m_param;
+};
+
+class SendRoomChatMessageRequest : public Request {
+public:
+	SendRoomChatMessageRequest(const SceNpMatching2SendRoomChatMessageRequest *param);
+	virtual ~SendRoomChatMessageRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SendRoomChatMessageRequest *m_param;
+};
+
+class SendRoomMessageRequest : public Request {
+public:
+	SendRoomMessageRequest(const SceNpMatching2SendRoomMessageRequest *param);
+	virtual ~SendRoomMessageRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SendRoomMessageRequest *m_param;
+};
+
+/* SetRoomDataInternal and SetSignalingOptParam send the same request, each with one part */
+class SetRoomDataInternalRequest : public Request {
+public:
+	SetRoomDataInternalRequest(const SceNpMatching2SetRoomDataInternalRequest *param,
+		const SceNpMatching2SetSignalingOptParamRequest *sigOptParam);
+	virtual ~SetRoomDataInternalRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SetRoomDataInternalRequest *m_param;
+	const SceNpMatching2SetSignalingOptParamRequest *m_sigOptParam;
+};
+
+class GetRoomDataExternalListRequest : public Request {
+public:
+	GetRoomDataExternalListRequest(const SceNpMatching2GetRoomDataExternalListRequest *param);
+	virtual ~GetRoomDataExternalListRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GetRoomDataExternalListRequest *m_param;
+};
+
+class SetRoomDataExternalRequest : public Request {
+public:
+	SetRoomDataExternalRequest(const SceNpMatching2SetRoomDataExternalRequest *param);
+	virtual ~SetRoomDataExternalRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SetRoomDataExternalRequest *m_param;
+};
+
+class GetRoomDataInternalRequest : public Request {
+public:
+	GetRoomDataInternalRequest(const SceNpMatching2GetRoomDataInternalRequest *param);
+	virtual ~GetRoomDataInternalRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GetRoomDataInternalRequest *m_param;
+};
+
+class GetRoomMemberDataInternalRequest : public Request {
+public:
+	GetRoomMemberDataInternalRequest(
+		const SceNpMatching2GetRoomMemberDataInternalRequest *param);
+	virtual ~GetRoomMemberDataInternalRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GetRoomMemberDataInternalRequest *m_param;
+};
+
+class SetRoomMemberDataInternalRequest : public Request {
+public:
+	SetRoomMemberDataInternalRequest(
+		const SceNpMatching2SetRoomMemberDataInternalRequest *param);
+	virtual ~SetRoomMemberDataInternalRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SetRoomMemberDataInternalRequest *m_param;
+};
+
+class GetRoomMemberDataExternalListRequest : public Request {
+public:
+	GetRoomMemberDataExternalListRequest(
+		const SceNpMatching2GetRoomMemberDataExternalListRequest *param);
+	virtual ~GetRoomMemberDataExternalListRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GetRoomMemberDataExternalListRequest *m_param;
+};
+
+class GetRoomPeerAddrRequest : public Request {
+public:
+	GetRoomPeerAddrRequest(SceNpMatching2RoomId roomId);
+	virtual ~GetRoomPeerAddrRequest();
+	virtual int run(void);
+
+	SceNpMatching2RoomId m_roomId;
+};
+
+class KickoutRoomMemberRequest : public Request {
+public:
+	KickoutRoomMemberRequest(const SceNpMatching2KickoutRoomMemberRequest *param);
+	virtual ~KickoutRoomMemberRequest();
+	virtual int run(void);
+
+	const SceNpMatching2KickoutRoomMemberRequest *m_param;
+};
+
+class GrantRoomOwnerRequest : public Request {
+public:
+	GrantRoomOwnerRequest(const SceNpMatching2GrantRoomOwnerRequest *param);
+	virtual ~GrantRoomOwnerRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GrantRoomOwnerRequest *m_param;
+};
+
+class GetLobbyInfoListRequest : public Request {
+public:
+	GetLobbyInfoListRequest(const SceNpMatching2GetLobbyInfoListRequest *param);
+	virtual ~GetLobbyInfoListRequest();
+	virtual int run(void);
+
+	const SceNpMatching2GetLobbyInfoListRequest *m_param;
+};
+
+class JoinLobbyRequest : public Request {
+public:
+	JoinLobbyRequest(const SceNpMatching2JoinLobbyRequest *param);
+	virtual ~JoinLobbyRequest();
+	virtual int run(void);
+
+	const SceNpMatching2JoinLobbyRequest *m_param;
+};
+
+class LeaveLobbyRequest : public Request {
+public:
+	LeaveLobbyRequest(const SceNpMatching2LeaveLobbyRequest *param);
+	virtual ~LeaveLobbyRequest();
+	virtual int run(void);
+
+	const SceNpMatching2LeaveLobbyRequest *m_param;
+};
+
+class SendLobbyChatMessageRequest : public Request {
+public:
+	SendLobbyChatMessageRequest(const SceNpMatching2SendLobbyChatMessageRequest *param);
+	virtual ~SendLobbyChatMessageRequest();
+	virtual int run(void);
+
+	const SceNpMatching2SendLobbyChatMessageRequest *m_param;
+};
+
+class SignalingGetPingInfoRequest : public Request {
+public:
+	SignalingGetPingInfoRequest(SceNpMatching2RoomId roomId);
+	virtual ~SignalingGetPingInfoRequest();
+	virtual int run(void);
+
+	SceNpMatching2RoomId m_roomId;
+};
+
+/*
+ * A walk down a context: the context hands it to its server, the server to the lobby or room it
+ * names. Each query does its work at the level it is for.
+ */
+class CtxVisitor {
+public:
+	CtxVisitor(void);
+	virtual ~CtxVisitor();
+	virtual int visitCtx(Ctx *ctx) = 0;
+	virtual int visitServer(Server *server) = 0;
+	virtual int visitLobby(Lobby *lobby) = 0;
+	virtual int visitRoom(Room *room) = 0;
+};
+
+class Query : public CtxVisitor {
+public:
+	virtual ~Query() = 0;
+};
+
+/* sceNpMatching2GetRoomMemberIdListLocal */
+class RoomMemberIdListQuery : public Query {
+public:
+	RoomMemberIdListQuery(SceNpMatching2RoomId roomId, int sortMethod,
+		SceNpMatching2RoomMemberId *memberId, SceUInt32 memberIdNum);
+	virtual ~RoomMemberIdListQuery();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	SceNpMatching2RoomId m_roomId;
+	int m_sortMethod;
+	SceNpMatching2RoomMemberId *m_memberId;
+	SceUInt32 m_memberIdNum;
+	int m_result;			/* the number of member ids */
+};
+
+/* sceNpMatching2GetRoomPasswordLocal */
+class RoomPasswordQuery : public Query {
+public:
+	RoomPasswordQuery(SceNpMatching2RoomId roomId);
+	virtual ~RoomPasswordQuery();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	SceNpMatching2RoomId m_roomId;
+	const SceNpMatching2SessionPassword *m_password;	/* NULL: the room has none */
+};
+
+/* SceNpMatching2_54692CAA: the ids of the servers the context knows */
+class ServerIdListQuery : public Query {
+public:
+	ServerIdListQuery(SceNpMatching2ServerId *serverId, SceUShort16 serverIdNum);
+	virtual ~ServerIdListQuery();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	SceNpMatching2ServerId *m_serverId;
+	SceUShort16 m_result;		/* the number of server ids */
+	SceUShort16 m_serverIdNum;
+};
+
+/* sceNpMatching2GetSignalingOptParamLocal */
+class SignalingOptParamQuery : public Query {
+public:
+	SignalingOptParamQuery(SceNpMatching2RoomId roomId,
+		SceNpMatching2SignalingOptParam *signalingOptParam);
+	virtual ~SignalingOptParamQuery();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	SceNpMatching2RoomId m_roomId;
+	SceNpMatching2SignalingOptParam *m_signalingOptParam;
+};
+
+/* hands a request down to the server, lobby or room it names, then runs it */
+class RequestQuery : public Query {
+public:
+	RequestQuery(Request *request);
+	virtual ~RequestQuery();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	SceNpMatching2ServerId m_serverId;
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	Request *m_request;
+};
+
+/* SceNpMatching2CtxMgr: the contexts (at most four) and the thread that drives them */
+class CtxMgr {
+public:
+	int init(bool withThread, SceInt32 threadPriority, SceInt32 cpuAffinityMask,
+		SceSize threadStackSize);
+	int term(void);
+	int createContext(const SceNpId *npId, const SceNpCommunicationId *commId,
+		const SceNpCommunicationPassphrase *passPhrase, SceNpMatching2ContextId *ctxId);
+	int contextStart(SceNpMatching2ContextId ctxId, SceUInt64 timeout);
+	int abortContextStart(SceNpMatching2ContextId ctxId);
+	int contextStop(SceNpMatching2ContextId ctxId);
+	int destroyContext(SceNpMatching2ContextId ctxId);
+	int setDefaultRequestOptParam(SceNpMatching2ContextId ctxId,
+		const SceNpMatching2RequestOptParam *optParam);
+	int registerSignalingCallback(SceNpMatching2ContextId ctxId,
+		SceNpMatching2SignalingCallback cbFunc, void *cbFuncArg);
+	/* SceNpMatching2SignalingCallback of the signaling library: queued on the context */
+	int postSignalingEvent(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+		SceNpMatching2RoomMemberId peerMemberId, SceNpMatching2Event event, int errorCode);
+	int getServerLocal(SceNpMatching2ContextId ctxId, SceNpMatching2Server *server);
+	int getWorldIdList(SceNpMatching2ContextId ctxId, const SceNpMatching2World *world,
+		SceNpMatching2WorldId *worldId, SceUInt32 *worldIdNum);
+	int query(SceNpMatching2ContextId ctxId, CtxVisitor *visitor);
+	/* runs every context once: the manager thread's work */
+	int update(void);
+	static CtxMgr *getInstance(void);
+	static void destroyInstance(void);
+	CtxMgr(void);
+	~CtxMgr();
+	int findContext(SceNpMatching2ContextId ctxId, Ctx **ctx);
+	void wakeThread(void);
+	int startThread(SceInt32 threadPriority, SceInt32 cpuAffinityMask, SceSize threadStackSize);
+	void stopThread(void);
+	int setEvent(SceUInt32 bits);
+	static int threadMain(SceSize argSize, void *argBlock);
+
+	static SceUID s_threadId;	/* the manager thread, -1 when there is none */
+	SceUID m_eventFlagId;
+	Mutex m_mutex;
+	bool m_initialized;
+	SharedPtr<Ctx> *m_ctx[NP_MATCHING2_CONTEXT_MAX];
+};
+
+/* SceNpMatching2NpAdapter */
+class NpAdapter {
+public:
+	NpAdapter(void);
+	~NpAdapter();
+	/* the adapter, made on first use */
+	static NpAdapter *create(void);
+	static void destroy(void);
+	/* reads the NP environment the console is signed in to */
+	int updateEnvironment(void);
+	/* aborts the ticket request in flight */
+	void abort(void);
+	/* requests an NP ticket into buffer; *size in: the buffer's size, out: the ticket's */
+	int getTicket(const char *serviceId, void *buffer, SceSize *size);
+
+	int32_t m_ticketRequestId;		/* -1: none in flight */
+	int32_t m_aborted;
+	char m_environment[17];
+	char m_reserved[16];
+	Mutex m_mutex;
+};
+
+/*
+ * A request in flight: the message sent for it, and the callback, argument and deadline of the
+ * title's request.
+ */
+class Transaction {
+public:
+	virtual ~Transaction();
+	virtual SceNpMatching2RequestId getRequestId(void);
+	virtual SceNpMatching2RequestCallback getCallback(void);
+	virtual void *getCallbackArg(void);
+	virtual SceUInt64 getDeadline(void);
+	virtual SceNpMatching2ContextId getContextId(void);
+	virtual void setRequestId(SceNpMatching2RequestId requestId);
+	virtual void setCallback(SceNpMatching2RequestCallback cbFunc);
+	virtual void setCallbackArg(void *cbFuncArg);
+	/* microseconds from now; 0: the default, at least the minimum */
+	virtual void setTimeout(SceUInt32 timeout);
+	virtual void setContextId(SceNpMatching2ContextId ctxId);
+};
+
+/* a byte string of the server's login reply, kept to be sent back */
+#define NP_MATCHING2_SERVER_DATA_MAX		512
+
+struct NpMatching2ServerData {
+	SceUInt32 size;
+	SceUChar8 data[NP_MATCHING2_SERVER_DATA_MAX];
+};
+
+/* the malloc, realloc and free a socket's resolver allocates with */
+#define ALLOCATOR_STATE_READY		0
+#define ALLOCATOR_STATE_NONE		2	/* no functions set */
+
+class Allocator {
+public:
+	Allocator(void);
+	~Allocator();
+	/* false: already set */
+	bool init(void *(*allocFunc)(SceSize size), void *(*reallocFunc)(void *ptr, SceSize size),
+		void (*freeFunc)(void *ptr));
+	void *alloc(SceSize size);
+	void *realloc(void *ptr, SceSize size);
+	void free(void *ptr);
+
+	int m_state;
+	void *(*m_allocFunc)(SceSize size);
+	void *(*m_reallocFunc)(void *ptr, SceSize size);
+	void (*m_freeFunc)(void *ptr);
+};
+
+/* a socket to one host, resolved by name, polled through an epoll */
+class Socket {
+public:
+	Socket(void) : m_aborted(0), m_name(NULL), m_sock(-1), m_resolverId(-1), m_epollId(-1),
+		m_state(0)
+	{
+		sceClibMemset(&m_addr, 0, sizeof(m_addr));
+	}
+	virtual ~Socket()
+	{
+	}
+	virtual int send(const void *buf, SceSize len) = 0;
+	/* without blocking */
+	virtual int recv(void *buf, SceSize len) = 0;
+	/* the name the SSL session checks the server's certificate against */
+	virtual void setHostName(const char *hostName)
+	{
+	}
+	/* false: no memory */
+	virtual bool setup(void) = 0;
+	virtual int open(void) = 0;
+	virtual int connect(const SceNetSockaddrIn *addr) = 0;
+	virtual int close(void) = 0;
+	/* true: set up, its resolver allocating with those functions */
+	bool init(const char *name, void *(*allocFunc)(SceSize size),
+		void *(*reallocFunc)(void *ptr, SceSize size), void (*freeFunc)(void *ptr));
+
+	volatile int32_t m_aborted;
+	const char *m_name;
+	volatile int32_t m_sock;		/* -1: none */
+	SceNetSockaddrIn m_addr;
+	volatile int32_t m_resolverId;	/* -1: none */
+	int m_epollId;			/* -1: none */
+	int m_state;
+	Allocator m_allocator;
+};
+
+class TcpSocket : public Socket {
+public:
+	TcpSocket(void)
+	{
+	}
+	virtual ~TcpSocket()
+	{
+		int sock = m_sock;
+
+		if (sock != -1)
+			sceNetSocketClose(sock);
+	}
+	virtual int send(const void *buf, SceSize len);
+	virtual int recv(void *buf, SceSize len);
+	virtual bool setup(void);
+	virtual int open(void);
+	virtual int connect(const SceNetSockaddrIn *addr);
+	virtual int close(void);
+};
+
+/* a TCP socket with an SSL session over it */
+class SslSocket : public TcpSocket {
+public:
+	SslSocket(void);
+	virtual ~SslSocket();
+
+	struct NpMatching2SslSession *m_ssl;
+};
+
+/* handles a message a connection received */
+class Handler {
+public:
+	virtual ~Handler();
+};
+
+/* makes the handlers a connection hands the messages it receives to */
+class HandlerFactory {
+public:
+	HandlerFactory(void);
+	virtual ~HandlerFactory() = 0;
+	/* the handler of a message of that type */
+	virtual Handler *create(SceUShort16 type, SceUChar8 option) = 0;
+};
+
+class ServerHandlerFactory : public HandlerFactory {
+public:
+	ServerHandlerFactory(Server *server);
+	virtual ~ServerHandlerFactory();
+	virtual Handler *create(SceUShort16 type, SceUChar8 option);
+
+	Server *m_server;
+};
+
+class SessionHandlerFactory : public HandlerFactory {
+public:
+	SessionHandlerFactory(Session *session);
+	virtual ~SessionHandlerFactory();
+	virtual Handler *create(SceUShort16 type, SceUChar8 option);
+
+	Session *m_session;
+};
+
+/*
+ * A connection to a matching server, over a TCP socket or an SSL one: the transactions waiting
+ * to be sent, those waiting for their reply, and the timers that keep it alive.
+ */
+template <class SocketType> class Connection {
+public:
+	Connection(HandlerFactory *handlerFactory);
+	virtual ~Connection();
+	virtual int update(void);
+	virtual int abort(void);
+	/* fails every transaction with error and closes the socket */
+	virtual void close(int error);
+
+	/* the hosts to try, a copy of hostList */
+	int init(const HostList *hostList);
+	void setPort(SceUShort16 port);
+	void setPingInterval(SceUInt64 interval);
+	/* queues the transaction to be sent */
+	int send(AutoPtr<Transaction> &transaction);
+	/* takes transactions again after an abort */
+	void resume(void)
+	{
+		sceAtomicStore32AcqRel(&m_aborted, 0);
+	}
+
+	SceUChar8 m_errorCause;
+	volatile int32_t m_aborted;
+	SpinLock m_lock;
+	HostList m_hostList;
+	HandlerFactory *m_handlerFactory;
+	List<AutoPtr<Transaction> > m_sendQueue;
+	List<AutoPtr<Transaction> > m_replyQueue;
+	WorkBuffer *m_sendBuffer;
+	WorkBuffer *m_recvBuffer;
+	SceSize m_recvLength;
+	void *m_recvData;
+	SocketType m_socket;
+	bool m_persistent;		/* kept open while idle */
+	Timer m_idleTimer;
+	bool m_pinging;
+	SceUInt64 m_pingInterval;
+	Timer m_pingTimer;
+	SceUInt64 m_recvTimeout;
+	Timer m_recvTimer;
+};
+
+/* why a server stopped */
+struct NpMatching2ServerFailure {
+	int reserved;
+	int errorCode;
+	SceUChar8 cause;		/* SCE_NP_MATCHING2_EVENT_CAUSE_* */
+};
+
+/* a lobby or room joined on a server */
+class AbstractSession {
+public:
+	virtual ~AbstractSession() = 0;
+	virtual SceNpMatching2WorldNumber getWorldNumber(void) = 0;
+	virtual SceNpMatching2LobbyNumber getLobbyNumber(void) = 0;
+	virtual SceNpMatching2RoomNumber getRoomNumber(void) = 0;
+	virtual SceUShort16 getNotifyType(void) = 0;
+	virtual SceUShort16 getReplyType(void) = 0;
+	virtual SceUShort16 getRequestType(void) = 0;
+	virtual NpMatching2ServerData *getSessionKey(void) = 0;
+	virtual int send(AutoPtr<Transaction> &transaction) = 0;
+	/* stops the session, failing everything in flight with errorCode */
+	virtual void abort(int errorCode, SceUChar8 cause) = 0;
+	/* has the server drop the session */
+	virtual void detach(void) = 0;
+};
+
+/* the lobby and room sessions; each has its own connection to the server */
+class Session : public AbstractSession, public TreeNode {
+public:
+	/* runs the connection once; its error, else the one the session left with */
+	int update(void);
+	/* aborts what the connection is waiting for */
+	void cancel(void);
+
+	SessionHandlerFactory m_handlerFactory;
+	Connection<TcpSocket> m_connection;
+	volatile int32_t m_active;
+	int m_leaveError;		/* why the session was left, 0: not left */
+	SceUChar8 m_kind;
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	SceUShort16 m_notifyType;
+	SceUShort16 m_replyType;	/* of the last reply */
+	SceUShort16 m_requestType;	/* of the last request */
+	NpMatching2ServerData m_sessionKey;
+};
+
+/* a matching server as the requests see it */
+class AbstractServer {
+public:
+	virtual ~AbstractServer() = 0;
+	virtual SceNpMatching2ServerId getServerId(void) = 0;
+	virtual SceUInt32 getUserId(void) = 0;
+	virtual NpMatching2ServerData *getSessionKey(void) = 0;
+	virtual NpMatching2ServerData *getSessionData(void) = 0;
+	virtual NpMatching2ServerData *getKeepAliveData(void) = 0;
+	virtual int send(AutoPtr<Transaction> &transaction) = 0;
+	virtual int addSession(Session *session) = 0;
+	virtual int removeSession(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber) = 0;
+	/* kind 2: about a room, else about a lobby */
+	virtual int sendSessionUpdate(SceUChar8 kind, SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber) = 0;
+	virtual int findSession(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber,
+		Session **session) = 0;
+};
+
+#define NP_MATCHING2_SESSION_MAX		10
+
+/* a matching server of a context, and the lobbies and rooms joined on it */
+class Server : public AbstractServer, public TreeNode {
+public:
+	Server(void);
+	virtual ~Server();
+	virtual SceNpMatching2ServerId getServerId(void)
+	{
+		return m_serverId;
+	}
+	virtual SceUInt32 getUserId(void)
+	{
+		return m_userId;
+	}
+	virtual NpMatching2ServerData *getSessionKey(void)
+	{
+		return &m_sessionKey;
+	}
+	virtual NpMatching2ServerData *getSessionData(void)
+	{
+		return &m_sessionData;
+	}
+	virtual NpMatching2ServerData *getKeepAliveData(void)
+	{
+		return &m_keepAliveData;
+	}
+	virtual int send(AutoPtr<Transaction> &transaction);
+	virtual int addSession(Session *session);
+	virtual int removeSession(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual int sendSessionUpdate(SceUChar8 kind, SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	virtual int findSession(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber,
+		Session **session)
+	{
+		Session *found = NULL;
+		int ret;
+
+		ret = lookupSession(worldNumber, lobbyNumber, roomNumber, &found);
+		if (ret >= 0) {
+			ret = 0;
+			*session = found;
+		}
+		return ret;
+	}
+	virtual int accept(CtxVisitor *visitor);
+
+	int lookupSession(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber,
+		Session **session);
+	int init(SceNpMatching2ServerId serverId, SceNpMatching2ServerStatus status,
+		const SceNpCommunicationId *commId, const SceNpCommunicationPassphrase *passPhrase,
+		const SceNpId *npId, const HostList *hostList, WorkBuffer *sendBuffer,
+		WorkBuffer *recvBuffer);
+	/* runs the server once; its status after that in *status */
+	int connect(SceNpMatching2ServerStatus *status);
+	int update(void);
+	/* stops the server, failing everything in flight with errorCode */
+	void abort(int errorCode, SceUChar8 cause);
+	/* aborts what its connections and sessions are waiting for */
+	void cancel(void);
+	/* connects to the server */
+	int requestConnect(void);
+	/* logs the user in over SSL */
+	int requestLogin(void);
+	/* pings the server while the keep-alive timer runs out */
+	int updateKeepAlive(void);
+	/* hands the visitor to the server itself */
+	int acceptServer(CtxVisitor *visitor);
+	/* hands the visitor to the lobby or room of those numbers */
+	int acceptTarget(SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber,
+		CtxVisitor *visitor);
+	void deleteLeftSessions(void);
+	void deleteSessions(void);
+
+	const SceNpCommunicationId *m_commId;
+	const SceNpCommunicationPassphrase *m_passPhrase;
+	const SceNpId *m_npId;
+	SceNpMatching2ServerId m_serverId;
+	SceNpMatching2ServerStatus m_status;
+	int m_state;
+	SceUInt32 m_userId;
+	NpMatching2ServerData m_sessionKey;
+	NpMatching2ServerData m_sessionData;
+	NpMatching2ServerData m_keepAliveData;
+	SceUShort16 m_keepAliveInterval;	/* seconds */
+	Timer m_keepAliveTimer;
+	NpMatching2ServerFailure m_failure;
+	ServerHandlerFactory m_handlerFactory;
+	Connection<TcpSocket> m_connection;
+	Connection<SslSocket> m_sslConnection;
+	Session *m_session[NP_MATCHING2_SESSION_MAX];
+	Session *m_leftSession[NP_MATCHING2_SESSION_MAX];
+};
+
+/* the server's state */
+#define SERVER_STATE_NONE		0
+#define SERVER_STATE_CONNECT		1
+#define SERVER_STATE_CONNECTING		2
+#define SERVER_STATE_CONNECTED		3
+#define SERVER_STATE_LOGIN		4
+#define SERVER_STATE_LOGGING_IN		5
+#define SERVER_STATE_LOGGED_IN		6
+#define SERVER_STATE_READY		7
+
+/* the context's state */
+#define CTX_STATE_NONE			0
+#define CTX_STATE_STOPPED		1
+#define CTX_STATE_STARTING		2
+#define CTX_STATE_CONNECTING		3
+#define CTX_STATE_STARTED		4
+#define CTX_STATE_STOPPING		5
+#define CTX_STATE_STOP_REQUESTED	6
+
+/* the context's flags */
+#define CTX_FLAG_ABORT			0x00000001
+
+/* the timeout of a request with none */
+#define CTX_REQUEST_TIMEOUT_DEFAULT	10000000
+
+#define CTX_SERVER_MAX			4
+
+/* the matching servers of the title, read from its matching XML over HTTP */
+struct NpMatching2ServerEntry {
+	const char *hostName;
+	SceUShort16 port;
+	SceNpMatching2ServerId serverId;
+	int status;
+	struct NpMatching2ServerEntry *next;
+};
+
+struct NpMatching2ServerList {
+	int templateId;
+	int connectionId;
+	int requestId;
+	int reserved;
+	const SceNpCommunicationId *commId;
+	struct NpMatching2ServerEntry *entry;
+};
+
+int npMatching2ServerListCreate(const SceNpCommunicationId *commId, const char *environment,
+	struct NpMatching2ServerList *list);
+int npMatching2ServerListLoad(struct NpMatching2ServerList *list);
+int npMatching2ServerListAbort(struct NpMatching2ServerList *list);
+int npMatching2ServerListDestroy(struct NpMatching2ServerList *list);
+
+/* a signaling event waiting for the title's signaling callback */
+struct NpMatching2SignalingEvent {
+	SceNpMatching2RoomId roomId;
+	SceNpMatching2RoomMemberId peerMemberId;
+	SceNpMatching2Event event;
+	int errorCode;
+};
+
+/* a context as the requests see it */
+class AbstractCtx {
+public:
+	virtual ~AbstractCtx() = 0;
+	virtual SceNpMatching2ContextId getContextId(void) const = 0;
+	virtual const SceNpId *getNpId(void) const = 0;
+	virtual const SceNpCommunicationId *getCommunicationId(void) const = 0;
+	virtual const SceNpCommunicationPassphrase *getPassphrase(void) const = 0;
+	/* numbers a request's transaction and sets its callback, argument and timeout */
+	virtual void setupTransaction(const SceNpMatching2RequestOptParam *optParam, bool internal,
+		SceNpMatching2RequestId *requestId, AutoPtr<Transaction> &transaction) = 0;
+	/* numbers a request run without a transaction and resolves its option parameters */
+	virtual void resolveOptParam(const SceNpMatching2RequestOptParam *optParam,
+		SceNpMatching2RequestId *requestId, SceNpMatching2RequestOptParam *resolved) = 0;
+};
+
+/* SceNpMatching2Ctx: one context, the servers it knows and what the title joined on them */
+class Ctx : public AbstractCtx, public ParentNode {
+public:
+	static void registerCallback(SceNpMatching2ContextCallback cbFunc, void *cbFuncArg);
+
+	/* the title's context callback, one for all contexts */
+	static SceNpMatching2ContextCallback s_callback;
+	static void *s_callbackArg;
+
+	virtual ~Ctx();
+	virtual SceNpMatching2ContextId getContextId(void) const
+	{
+		return m_ctxId;
+	}
+	virtual const SceNpId *getNpId(void) const
+	{
+		return &m_npId;
+	}
+	virtual const SceNpCommunicationId *getCommunicationId(void) const
+	{
+		return &m_commId;
+	}
+	virtual const SceNpCommunicationPassphrase *getPassphrase(void) const
+	{
+		return &m_passPhrase;
+	}
+	virtual void setupTransaction(const SceNpMatching2RequestOptParam *optParam, bool internal,
+		SceNpMatching2RequestId *requestId, AutoPtr<Transaction> &transaction);
+	virtual void resolveOptParam(const SceNpMatching2RequestOptParam *optParam,
+		SceNpMatching2RequestId *requestId, SceNpMatching2RequestOptParam *resolved);
+	virtual int acceptFromChild(ChildNode *child, CtxVisitor *visitor);
+
+	/* the ids of the servers it knows, at most serverIdNum; the number written */
+	int getServerIdList(SceNpMatching2ServerId *serverId, SceUShort16 serverIdNum);
+	/* hands the visitor to the server of that id */
+	int acceptServer(SceNpMatching2ServerId serverId, CtxVisitor *visitor);
+
+	Ctx(SceNpMatching2ContextId ctxId, const SceNpId *npId, const SceNpCommunicationId *commId,
+		const SceNpCommunicationPassphrase *passPhrase);
+	int init(void);
+	int start(SceUInt64 timeout);
+	int stop(void);
+	int abortStart(void);
+	int getServerLocal(SceNpMatching2Server *server);
+	int getWorldIdList(const SceNpMatching2World *world, SceNpMatching2WorldId *worldId,
+		SceUInt32 *worldIdNum);
+	void term(void);
+	/* the context of this user and title */
+	bool isFor(const SceNpId *npId, const SceNpCommunicationId *commId);
+	void setSignalingCallback(SceNpMatching2SignalingCallback cbFunc);
+	void setSignalingCallbackArg(void *cbFuncArg);
+	int queueSignalingEvent(SceNpMatching2RoomId roomId, SceNpMatching2RoomMemberId peerMemberId,
+		SceNpMatching2Event event, int errorCode);
+	int setDefaultRequestOptParam(const SceNpMatching2RequestOptParam *optParam);
+	int update(void);
+	int accept(CtxVisitor *visitor);
+	int visit(CtxVisitor *visitor);
+	int run(void);
+	/* stops every server and tells the title the context stopped */
+	void notifyStopped(void);
+	/* stops every server and tells the title */
+	void notifyError(SceNpMatching2Event event, SceUChar8 cause, int errorCode);
+	int getState(void);
+	void setState(int state);
+	bool testFlag(int flag);
+	void setFlag(int flag);
+	void clearFlag(int flag);
+	/* reads the title's servers and sets them up */
+	int setupServers(void);
+	void abortServerList(void);
+	/* connects to the current server; the next one when it is not available */
+	int connectServer(void);
+	int nextServer(void);
+	int disconnect(void);
+	SceNpMatching2RequestId makeRequestId(bool internal, SceUShort16 appReqId);
+	int findServer(SceNpMatching2ServerId serverId, Server **server);
+
+	SceNpMatching2ContextId m_ctxId;
+	SceNpCommunicationId m_commId;
+	SceNpCommunicationPassphrase m_passPhrase;
+	SceNpId m_npId;
+	struct NpMatching2ServerList m_serverList;
+	SceNpMatching2RequestOptParam *m_defaultOptParam;
+	SceNpMatching2SignalingCallback m_signalingCallback;
+	void *m_signalingCallbackArg;
+	List<struct NpMatching2SignalingEvent> m_signalingEvent;
+	SceUChar8 m_requestSerial;
+	int m_state;
+	int m_flags;
+	char m_sendArea[0x2000];
+	char m_recvArea[0x6000];
+	WorkBuffer m_sendBuffer;
+	WorkBuffer m_recvBuffer;
+	Mutex m_updateMutex;
+	Mutex m_mutex;
+	Timer m_startTimer;
+	Server m_server[CTX_SERVER_MAX];
+	SceUShort16 m_serverIndex;
+	SceUShort16 m_serverNum;
+};
+
+class Lobby {
+public:
+	static void registerEventCallback(SceNpMatching2LobbyEventCallback cbFunc,
+		void *cbFuncArg);
+	static void registerMessageCallback(SceNpMatching2LobbyMessageCallback cbFunc,
+		void *cbFuncArg);
+
+	static SceNpMatching2LobbyEventCallback s_eventCallback;
+	static void *s_eventCallbackArg;
+	static SceNpMatching2LobbyMessageCallback s_messageCallback;
+	static void *s_messageCallbackArg;
+};
+
+class Room {
+public:
+	static void registerEventCallback(SceNpMatching2RoomEventCallback cbFunc,
+		void *cbFuncArg);
+	static void registerMessageCallback(SceNpMatching2RoomMessageCallback cbFunc,
+		void *cbFuncArg);
+
+	void getMemberIdList(SceNpMatching2RoomMemberId *memberId, SceUInt32 memberIdNum,
+		int sortMethod);
+	int getMemberIdNum(void);
+
+	static SceNpMatching2RoomEventCallback s_eventCallback;
+	static void *s_eventCallbackArg;
+	static SceNpMatching2RoomMessageCallback s_messageCallback;
+	static void *s_messageCallbackArg;
+};
+
+#endif /* NP_MATCHING2_INTERNAL_H */

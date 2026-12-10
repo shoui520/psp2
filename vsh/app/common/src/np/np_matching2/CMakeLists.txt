@@ -1,4 +1,66 @@
-# generated skeleton (T2): stub bodies, original module/export/import tables
-psp2_module(vs0_sys_external_np_matching2 KIND user SKELETON SOURCES
-	np_matching2.c
+# SceNpMatching2 (vs0:sys/external/np_matching2.suprx), built by Sony with SNC 3.57 in C++. No debug
+# record names its files; its strings name the parts (context manager, NP adapter, signaling, STUN), and
+# the files are split where those parts sit in the binary (ours), listed in Sony's link order. Most of
+# the core is not written yet: the functions others call are placeholders.
+enable_language(CXX)
+# Sony's SNC inlined only what it was told to: no function of the module is inlined by size
+set(MODULE_COMPILE_OPTIONS $<$<COMPILE_LANGUAGE:CXX>:-Xautoinlinesize=0>)
+set(npm2_sdk ../../../../../../sys/sdk/target/src)
+psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
+	np_matching2.cpp
+	param_check.cpp
+	requests.cpp
+	query.cpp
+	peer_addr.cpp
+	cxx.cpp
+	signaling.cpp
+	ctx.cpp
+	ctx_mgr.cpp
+	memory.cpp
+	lobby.cpp
+	room.cpp
+	server.cpp
+	session.cpp
+	np_adapter.cpp
+	host_list.cpp
+	request.cpp
+	ctx_visitor.cpp
+	handler.cpp
+	work_buffer.cpp
+	socket.cpp
+	mutex.cpp
+	timer.cpp
+	tree_node.cpp
+	handler_factory.cpp
+	allocator.cpp
+	${npm2_sdk}/sha1/libsha1.c
+	${npm2_sdk}/hmac/sha1.c
+	${npm2_sdk}/hmac/libhmac.c
+	${npm2_sdk}/libsnc/i64ops.c
+	${npm2_sdk}/libsnc/i32ops.c
+	${npm2_sdk}/libsnc/unwind_pr0.c
+	${npm2_sdk}/libsnc/unwind_pr1.c
+	${npm2_sdk}/libsnc/aeabi_div0.c
+	${npm2_sdk}/aes/libaes.c
+	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
+	${npm2_sdk}/aes/aes.S
 )
+# the SDK's SHA1, HMAC and AES libraries (built with GCC 4.8 and GNU AS)
+set_source_files_properties(
+	${npm2_sdk}/sha1/libsha1.c
+	${npm2_sdk}/hmac/sha1.c
+	${npm2_sdk}/hmac/libhmac.c
+	${npm2_sdk}/aes/libaes.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+set_source_files_properties(
+	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
+	${npm2_sdk}/aes/aes.S
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
+# Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections (the SDK's
+# __divdi3, __umoddi3 and __modsi3 are not in the module)
+target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
+# kept by Sony's linker although nothing calls them
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	-Wl,--undefined=__aeabi_unwind_cpp_pr1 -Wl,--undefined=__aeabi_idiv0
+	-Wl,--undefined=__aeabi_ldiv0 -Wl,--undefined=__u64_shift_right_1bit)

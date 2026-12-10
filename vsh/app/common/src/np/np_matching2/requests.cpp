@@ -1,0 +1,250 @@
+/*
+ * SceNpMatching2: the requests to the matching server, one class each. A request keeps the
+ * parameters the title passed (the title's structure, not a copy: it runs before the export
+ * returns) and builds its transaction when a RequestQuery runs it.
+ */
+
+#include <skeleton.h>
+#include "np_matching2_internal.h"
+
+CreateJoinRoomRequest::CreateJoinRoomRequest(const SceNpMatching2CreateJoinRoomRequest *param)
+{
+	m_param = param;
+}
+
+CreateJoinRoomRequest::~CreateJoinRoomRequest()
+{
+}
+
+GetLobbyInfoListRequest::GetLobbyInfoListRequest(const SceNpMatching2GetLobbyInfoListRequest *param)
+{
+	m_param = param;
+}
+
+GetLobbyInfoListRequest::~GetLobbyInfoListRequest()
+{
+}
+
+SignalingGetPingInfoRequest::SignalingGetPingInfoRequest(SceNpMatching2RoomId roomId)
+{
+	m_roomId = roomId;
+}
+
+SignalingGetPingInfoRequest::~SignalingGetPingInfoRequest()
+{
+}
+
+GetRoomDataInternalRequest::GetRoomDataInternalRequest(const SceNpMatching2GetRoomDataInternalRequest *param)
+{
+	m_param = param;
+}
+
+GetRoomDataInternalRequest::~GetRoomDataInternalRequest()
+{
+}
+
+GetRoomDataExternalListRequest::GetRoomDataExternalListRequest(const SceNpMatching2GetRoomDataExternalListRequest *param)
+{
+	m_param = param;
+}
+
+GetRoomDataExternalListRequest::~GetRoomDataExternalListRequest()
+{
+}
+
+GetRoomMemberDataInternalRequest::GetRoomMemberDataInternalRequest(const SceNpMatching2GetRoomMemberDataInternalRequest *param)
+{
+	m_param = param;
+}
+
+GetRoomMemberDataInternalRequest::~GetRoomMemberDataInternalRequest()
+{
+}
+
+GetRoomMemberDataExternalListRequest::GetRoomMemberDataExternalListRequest(const SceNpMatching2GetRoomMemberDataExternalListRequest *param)
+{
+	m_param = param;
+}
+
+GetRoomMemberDataExternalListRequest::~GetRoomMemberDataExternalListRequest()
+{
+}
+
+GetRoomPeerAddrRequest::GetRoomPeerAddrRequest(SceNpMatching2RoomId roomId)
+{
+	m_roomId = roomId;
+}
+
+GetRoomPeerAddrRequest::~GetRoomPeerAddrRequest()
+{
+}
+
+GetUserInfoListRequest::GetUserInfoListRequest(const SceNpMatching2GetUserInfoListRequest *param)
+{
+	m_param = param;
+}
+
+GetUserInfoListRequest::~GetUserInfoListRequest()
+{
+}
+
+GetWorldInfoListRequest::GetWorldInfoListRequest(void)
+{
+}
+
+GetWorldInfoListRequest::~GetWorldInfoListRequest()
+{
+}
+
+GrantRoomOwnerRequest::GrantRoomOwnerRequest(const SceNpMatching2GrantRoomOwnerRequest *param)
+{
+	m_param = param;
+}
+
+GrantRoomOwnerRequest::~GrantRoomOwnerRequest()
+{
+}
+
+JoinLobbyRequest::JoinLobbyRequest(const SceNpMatching2JoinLobbyRequest *param)
+{
+	m_param = param;
+}
+
+JoinLobbyRequest::~JoinLobbyRequest()
+{
+}
+
+JoinRoomRequest::JoinRoomRequest(const SceNpMatching2JoinRoomRequest *param)
+{
+	m_param = param;
+}
+
+JoinRoomRequest::~JoinRoomRequest()
+{
+}
+
+KickoutRoomMemberRequest::KickoutRoomMemberRequest(const SceNpMatching2KickoutRoomMemberRequest *param)
+{
+	m_param = param;
+}
+
+KickoutRoomMemberRequest::~KickoutRoomMemberRequest()
+{
+}
+
+LeaveLobbyRequest::LeaveLobbyRequest(const SceNpMatching2LeaveLobbyRequest *param)
+{
+	m_param = param;
+}
+
+LeaveLobbyRequest::~LeaveLobbyRequest()
+{
+}
+
+LeaveRoomRequest::LeaveRoomRequest(const SceNpMatching2LeaveRoomRequest *param)
+{
+	m_param = param;
+}
+
+LeaveRoomRequest::~LeaveRoomRequest()
+{
+}
+
+SearchRoomRequest::SearchRoomRequest(const SceNpMatching2SearchRoomRequest *param)
+{
+	m_param = param;
+}
+
+SearchRoomRequest::~SearchRoomRequest()
+{
+}
+
+SendLobbyChatMessageRequest::SendLobbyChatMessageRequest(const SceNpMatching2SendLobbyChatMessageRequest *param)
+{
+	m_param = param;
+}
+
+SendLobbyChatMessageRequest::~SendLobbyChatMessageRequest()
+{
+}
+
+SendRoomChatMessageRequest::SendRoomChatMessageRequest(const SceNpMatching2SendRoomChatMessageRequest *param)
+{
+	m_param = param;
+}
+
+SendRoomChatMessageRequest::~SendRoomChatMessageRequest()
+{
+}
+
+SendRoomMessageRequest::SendRoomMessageRequest(const SceNpMatching2SendRoomMessageRequest *param)
+{
+	m_param = param;
+}
+
+SendRoomMessageRequest::~SendRoomMessageRequest()
+{
+}
+
+SetRoomDataInternalRequest::SetRoomDataInternalRequest(const SceNpMatching2SetRoomDataInternalRequest *param,
+	const SceNpMatching2SetSignalingOptParamRequest *sigOptParam)
+{
+	m_param = param;
+	m_sigOptParam = sigOptParam;
+}
+
+SetRoomDataInternalRequest::~SetRoomDataInternalRequest()
+{
+}
+
+SetRoomDataExternalRequest::SetRoomDataExternalRequest(const SceNpMatching2SetRoomDataExternalRequest *param)
+{
+	m_param = param;
+}
+
+SetRoomDataExternalRequest::~SetRoomDataExternalRequest()
+{
+}
+
+SetRoomMemberDataInternalRequest::SetRoomMemberDataInternalRequest(const SceNpMatching2SetRoomMemberDataInternalRequest *param)
+{
+	m_param = param;
+}
+
+SetRoomMemberDataInternalRequest::~SetRoomMemberDataInternalRequest()
+{
+}
+
+SetUserInfoRequest::SetUserInfoRequest(const SceNpMatching2SetUserInfoRequest *param)
+{
+	m_param = param;
+}
+
+SetUserInfoRequest::~SetUserInfoRequest()
+{
+}
+
+STUB_FUNC(int, CreateJoinRoomRequest::run, (void))
+STUB_FUNC(int, GetLobbyInfoListRequest::run, (void))
+STUB_FUNC(int, SignalingGetPingInfoRequest::run, (void))
+STUB_FUNC(int, GetRoomDataInternalRequest::run, (void))
+STUB_FUNC(int, GetRoomDataExternalListRequest::run, (void))
+STUB_FUNC(int, GetRoomMemberDataInternalRequest::run, (void))
+STUB_FUNC(int, GetRoomMemberDataExternalListRequest::run, (void))
+STUB_FUNC(int, GetRoomPeerAddrRequest::run, (void))
+STUB_FUNC(int, GetUserInfoListRequest::run, (void))
+STUB_FUNC(int, GetWorldInfoListRequest::run, (void))
+STUB_FUNC(int, GrantRoomOwnerRequest::run, (void))
+STUB_FUNC(int, JoinLobbyRequest::run, (void))
+STUB_FUNC(int, JoinRoomRequest::run, (void))
+STUB_FUNC(int, KickoutRoomMemberRequest::run, (void))
+STUB_FUNC(int, LeaveLobbyRequest::run, (void))
+STUB_FUNC(int, LeaveRoomRequest::run, (void))
+STUB_FUNC(int, SearchRoomRequest::run, (void))
+STUB_FUNC(int, SendLobbyChatMessageRequest::run, (void))
+STUB_FUNC(int, SendRoomChatMessageRequest::run, (void))
+STUB_FUNC(int, SendRoomMessageRequest::run, (void))
+STUB_FUNC(int, SetRoomDataInternalRequest::run, (void))
+STUB_FUNC(int, SetRoomDataExternalRequest::run, (void))
+STUB_FUNC(int, SetRoomMemberDataInternalRequest::run, (void))
+STUB_FUNC(int, SetUserInfoRequest::run, (void))
