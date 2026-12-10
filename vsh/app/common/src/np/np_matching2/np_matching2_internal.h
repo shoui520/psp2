@@ -60,7 +60,16 @@
 #define NP_MATCHING2_ERROR_PACKET_VERSION	(int)0x80558685
 #define NP_MATCHING2_ERROR_REPLY_SHORT		(int)0x80558687
 #define NP_MATCHING2_ERROR_NOTIFY_SHORT		(int)0x80558688
+/* the codec: no room for a message header or an element, an element shorter than its type
+ * allows, a required element missing, no room for a message, an element of no known type */
+#define NP_MATCHING2_ERROR_HEADER_NO_SPACE	(int)0x80558681
+#define NP_MATCHING2_ERROR_ELEMENT_NO_SPACE	(int)0x8055868A
+#define NP_MATCHING2_ERROR_ELEMENT_SHORT	(int)0x8055868B
+#define NP_MATCHING2_ERROR_ELEMENT_MISSING	(int)0x8055868C
+#define NP_MATCHING2_ERROR_MESSAGE_NO_SPACE	(int)0x8055868D
 #define NP_MATCHING2_ERROR_SERVER_STATUS_NONE	(int)0x805586A0
+#define NP_MATCHING2_ERROR_ELEMENT_TYPE		(int)0x805586AE
+#define NP_MATCHING2_ERROR_ATTR_SIZE		(int)0x805586AF
 
 /* the error a reply carries, in the low byte of this */
 #define NP_MATCHING2_SERVER_ERROR_BASE		(int)0x80550D00
@@ -1189,9 +1198,22 @@ struct NpMatching2WorldInfo {
 	SceUInt32 curNumOfTotalRoomMember;
 	int withEntitlementId;
 	SceNpEntitlementId entitlementId;
+	SceUChar8 padding[4];
 };
 
 /* codec.cpp: the request and reply messages of the protocol, encoded and decoded */
+/* decrypts src into dst with the AES key: the server's data, a block at a time (name ours) */
+int npMatching2DecryptServerData(const NpMatching2ServerData *key, const NpMatching2ServerData *src,
+	NpMatching2ServerData *dst);
+int npMatching2EncodeSetUserInfoRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const SceNpMatching2BinAttr *userBinAttr);
+int npMatching2DecodeSetUserInfoReply(void);
+int npMatching2EncodeGetUserInfoListRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId,
+	const SceNpCommunicationPassphrase *passPhrase, const SceNpCommunicationId *commId,
+	SceNpMatching2ServerId serverId, const SceNpOnlineId *onlineId, SceUInt32 onlineIdNum,
+	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum);
 int npMatching2EncodeGetRoomMemberDataExternalListRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
@@ -1254,7 +1276,7 @@ public:
 
 int npMatching2EncodeKeepAliveRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
 	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
-	const SceNpMatching2WorldNumber *worldNumber, SceUShort16 worldNum);
+	const SceNpMatching2WorldNumber *worldNumber, SceUInt32 worldNum);
 /* the server's answer into keepAliveData */
 int npMatching2DecodeKeepAliveReply(const void *data, SceSize size,
 	NpMatching2ServerData *keepAliveData);
@@ -1579,6 +1601,8 @@ public:
  */
 #define NP_MATCHING2_PACKET_VERSION		0x10	/* in the high nibble of the first byte */
 #define NP_MATCHING2_PACKET_VERSION_MASK	0xF0
+#define NP_MATCHING2_PACKET_REVISION		0x03	/* in the low nibble: what the library sends */
+#define NP_MATCHING2_PACKET_REVISION_MASK	0x0F
 #define NP_MATCHING2_PACKET_REQUEST		1
 #define NP_MATCHING2_PACKET_REPLY		2
 #define NP_MATCHING2_PACKET_NOTIFY		4
@@ -1608,6 +1632,245 @@ int npMatching2DecodeReplyHeader(const void *data, SceSize size,
 	struct NpMatching2MessageHeader *header);
 int npMatching2DecodeNotifyHeader(const void *data, SceSize size,
 	struct NpMatching2MessageHeader *header);
+
+/* the digest a request is signed with: HMAC-SHA1 of data with key */
+#define NP_MATCHING2_DIGEST_SIZE		20
+void npMatching2HmacSha1(const void *key, SceSize keySize, const void *data, SceSize dataSize,
+	SceUChar8 *digest);
+/* the packet header of a message length bytes long, the header included; its size */
+int npMatching2EncodePacketHeader(void *buf, SceUChar8 kind, SceUShort16 length);
+/*
+ * Both headers of a request into buf, in front of the body already there; their size. A lobby
+ * or room request but the create and join ones has the number in session[1] byte-swapped in
+ * place. With a key the message is signed: its digest goes in the header.
+ */
+/* the user a request is from, in the session field of its header */
+union NpMatching2MessageUser {
+	SceUInt32 userId;
+	SceUShort16 half[2];
+};
+
+/* the commands of the requests */
+#define NP_MATCHING2_COMMAND_CONNECT		0x1001
+#define NP_MATCHING2_COMMAND_LOGIN		0x1002
+#define NP_MATCHING2_COMMAND_KEEP_ALIVE		0x1003
+#define NP_MATCHING2_COMMAND_SET_USER_INFO	0x1006
+#define NP_MATCHING2_COMMAND_GET_USER_INFO_LIST	0x1007
+#define NP_MATCHING2_COMMAND_GET_WORLD_INFO_LIST	0x1008
+
+/* what an encoded request starts with: the packet header, then the message header */
+#define NP_MATCHING2_REQUEST_HEADER_SIZE	32
+/* the size of the key a request without a session is signed with */
+#define NP_MATCHING2_SIGNATURE_KEY_SIZE		16
+
+int npMatching2EncodeMessageHeader(void *buf, SceSize size, SceUShort16 command,
+	SceUChar8 errorCode, SceUChar8 flags, SceUInt32 requestId, union NpMatching2MessageUser *user,
+	SceUShort16 length, const void *key, SceSize keySize);
+
+/*
+ * The body of a message is a run of elements: a 16-bit word with the type in the low 12 bits
+ * and its kind in the high 4, a 16-bit size, then the data. An element of one type may hold
+ * elements of others. The table below gives each type its least and greatest size (0: no
+ * greatest, the size is fixed) and kind.
+ */
+#define NP_MATCHING2_ELEMENT_HEADER_SIZE	4
+#define NP_MATCHING2_ELEMENT_TYPE_MASK		0xFFF
+#define NP_MATCHING2_ELEMENT_KIND_SHIFT		12
+#define NP_MATCHING2_ELEMENT_TYPE_NUM		119
+
+struct NpMatching2ElementInfo {
+	SceUShort16 minSize;
+	SceUShort16 maxSize;
+	SceUChar8 kind;
+	SceUChar8 padding[3];
+};
+
+/* the element types the codec knows by name (names ours) */
+#define NP_MATCHING2_ELEMENT_DATA		1
+#define NP_MATCHING2_ELEMENT_LIST		2	/* a header of the type and number of the elements in it */
+#define NP_MATCHING2_ELEMENT_RANGE_FILTER	4
+#define NP_MATCHING2_ELEMENT_ATTRIBUTE_ID	5
+#define NP_MATCHING2_ELEMENT_FLAG_FILTER	6
+#define NP_MATCHING2_ELEMENT_INT_FILTER		7
+#define NP_MATCHING2_ELEMENT_BIN_FILTER		8
+#define NP_MATCHING2_ELEMENT_STRING		9
+#define NP_MATCHING2_ELEMENT_NAMED_ID		10
+#define NP_MATCHING2_ELEMENT_NP_ID		11
+#define NP_MATCHING2_ELEMENT_ONLINE_ID		14
+#define NP_MATCHING2_ELEMENT_ENVIRONMENT	15
+#define NP_MATCHING2_ELEMENT_COMMUNICATION_ID	16
+#define NP_MATCHING2_ELEMENT_TICKET		17
+#define NP_MATCHING2_ELEMENT_ENTITLEMENT_ID	18
+#define NP_MATCHING2_ELEMENT_USER_ID		20
+#define NP_MATCHING2_ELEMENT_PASSPHRASE		21
+#define NP_MATCHING2_ELEMENT_MEMBER_ID		22
+#define NP_MATCHING2_ELEMENT_CONNECT_RESULT	29
+#define NP_MATCHING2_ELEMENT_SESSION		30
+#define NP_MATCHING2_ELEMENT_SESSION_KEY	34
+#define NP_MATCHING2_ELEMENT_SESSION_DATA	35
+#define NP_MATCHING2_ELEMENT_WORLD_NUMBER	41
+#define NP_MATCHING2_ELEMENT_WORLD_INFO		42
+#define NP_MATCHING2_ELEMENT_ROOM_FLAG_ATTR	64
+#define NP_MATCHING2_ELEMENT_GROUP_CONFIG	71
+#define NP_MATCHING2_ELEMENT_MEMBER_FLAG_ATTR	73
+#define NP_MATCHING2_ELEMENT_KEEP_ALIVE_DATA	93
+#define NP_MATCHING2_ELEMENT_USER_INFO		94
+#define NP_MATCHING2_ELEMENT_USER_BIN_ATTR	95
+#define NP_MATCHING2_ELEMENT_OPTION		100
+#define NP_MATCHING2_ELEMENT_SIGNATURE		111
+#define NP_MATCHING2_ELEMENT_SERVER_ID		115
+#define NP_MATCHING2_ELEMENT_KEEP_ALIVE_INTERVAL	116
+#define NP_MATCHING2_ELEMENT_JOINED_SESSION	118
+
+/* an element a decoder takes: its type, and whether a message without it is bad */
+struct NpMatching2ElementSpec {
+	SceUShort16 type;
+	SceUInt32 required;
+};
+
+/* called for each element of the spec found: its data, the size clamped to the type's */
+typedef int (*NpMatching2ElementCallback)(const struct NpMatching2ElementSpec *spec,
+	const void *data, SceUShort16 size, void *arg);
+/* called for each element of an array: item is where it goes; the size of an item */
+typedef int (*NpMatching2ArrayCallback)(SceUShort16 type, const void *data, SceUShort16 size,
+	void *item, void *arg);
+
+/* the 16-bit range of a list request */
+struct NpMatching2ListRange {
+	SceUShort16 startIndex;
+	SceUShort16 max;
+};
+
+/* a room group as the protocol sends it */
+struct NpMatching2GroupConfigElement {
+	SceUChar8 slotNum;
+	SceUChar8 withPassword;
+	SceNpMatching2GroupLabel label;
+};
+
+/* a joined session as the protocol sends it */
+struct NpMatching2JoinedSessionElement {
+	SceNpMatching2SessionType sessionType;
+	SceUShort16 serverId;
+	SceUShort16 worldNumber;
+	SceUShort16 lobbyNumber;
+	SceUShort16 roomNumber;
+	SceRtcTick joinDate;
+};
+
+/* the option of a member's event: a byte, and the member's NP id when there is one */
+struct NpMatching2OptionElement {
+	SceUChar8 data;
+	SceUInt32 withNpId;
+	SceNpId npId;
+};
+
+/* a binary attribute as the decoders leave it, the data in its own block */
+struct NpMatching2BinAttrElement {
+	SceNpMatching2AttributeId id;
+	void *ptr;
+	SceSize size;
+};
+
+/* a string with a 16-bit id, the string first */
+struct NpMatching2NamedIdElement {
+	char name[130];
+	SceUShort16 id;
+};
+
+/* an address the server hands out: the port as it is on the wire, then a named id */
+struct NpMatching2AddressElement {
+	SceUChar8 family;
+	SceUShort16 port;
+	SceUChar8 flags;
+	SceUShort16 id;
+	char name[130];
+};
+
+/* a binary blob the decoder copies into a buffer it grows */
+struct NpMatching2BlobTarget {
+	void **ptr;
+	SceSize *size;
+};
+
+int npMatching2EncodeElementHeader(void *buf, SceSize size, SceUShort16 type, SceUShort16 dataSize);
+int npMatching2EncodeElement(void *buf, SceSize size, SceUShort16 type, SceUShort16 dataSize,
+	const void *data);
+/* the elements of spec found in data passed to callback; the size read, else an error */
+int npMatching2DecodeElements(const void *data, SceSize size,
+	const struct NpMatching2ElementSpec *spec, SceUInt32 specNum,
+	NpMatching2ElementCallback callback, void *arg);
+/* num elements of type into an array of arraySize bytes, *array; the number read */
+int npMatching2DecodeElementArray(SceUShort16 type, const void *data, SceUShort16 size,
+	SceUShort16 num, void **array, SceSize arraySize, NpMatching2ArrayCallback callback,
+	void *arg);
+
+int npMatching2EncodeCommunicationId(void *buf, SceSize size, const SceNpCommunicationId *commId);
+int npMatching2EncodeNpId(void *buf, SceSize size, const SceNpId *npId);
+int npMatching2EncodeIntAttrs(void *buf, SceSize size, const SceNpMatching2IntAttr *attr,
+	SceUInt32 attrNum);
+int npMatching2EncodeBinAttrs(void *buf, SceSize size, const SceNpMatching2BinAttr *attr,
+	SceUInt32 attrNum);
+int npMatching2EncodeOnlineIds(void *buf, SceSize size, SceUShort16 type,
+	const SceNpOnlineId *onlineId, SceUInt32 num);
+int npMatching2EncodeRangeFilter(void *buf, SceSize size, const struct NpMatching2ListRange *range);
+int npMatching2EncodeFlagFilter(void *buf, SceSize size, SceNpMatching2FlagAttr flagFilter,
+	SceUShort16 attrType, SceNpMatching2FlagAttr flagAttr);
+int npMatching2EncodeIntSearchFilters(void *buf, SceSize size,
+	const SceNpMatching2IntSearchFilter *filter, SceUInt32 filterNum);
+int npMatching2EncodeBinSearchFilters(void *buf, SceSize size,
+	const SceNpMatching2BinSearchFilter *filter, SceUInt32 filterNum);
+int npMatching2EncodeAttributeIds(void *buf, SceSize size, const SceNpMatching2AttributeId *attrId,
+	SceUInt32 attrIdNum);
+int npMatching2EncodeUInt32(void *buf, SceSize size, SceUShort16 type, SceUInt32 value);
+int npMatching2EncodeGroupConfigs(void *buf, SceSize size,
+	const struct NpMatching2GroupConfigElement *config, SceUInt32 configNum);
+int npMatching2EncodeBinAttrInternal(void *buf, SceSize size, const SceNpMatching2BinAttr *attr);
+int npMatching2EncodeMemberBinAttrsInternal(void *buf, SceSize size,
+	const SceNpMatching2BinAttr *attr, SceUInt32 attrNum);
+int npMatching2EncodeJoinedSession(void *buf, SceSize size,
+	const struct NpMatching2JoinedSessionElement *session);
+int npMatching2EncodeOption(void *buf, SceSize size, const struct NpMatching2OptionElement *option);
+int npMatching2EncodeMemberIds(void *buf, SceSize size, const SceNpMatching2RoomMemberId *memberId,
+	SceUInt32 memberIdNum);
+int npMatching2EncodeWorldNumbers(void *buf, SceSize size,
+	const SceNpMatching2WorldNumber *worldNumber, SceUInt32 worldNum);
+
+int npMatching2DecodeNpId(const void *data, SceUShort16 size, SceNpId *npId);
+int npMatching2DecodeNamedId(const void *data, SceSize size, SceUShort16 *id, char *name);
+int npMatching2DecodeNamedIds(const void *data, SceUShort16 size, SceUInt32 *num,
+	struct NpMatching2NamedIdElement **array);
+int npMatching2DecodeAddress(const void *data, SceSize size,
+	struct NpMatching2AddressElement *address);
+int npMatching2DecodeFlagFilter(const void *data, SceSize size, SceUShort16 attrType,
+	SceNpMatching2FlagAttr *flagFilter, SceNpMatching2FlagAttr *flagAttr);
+int npMatching2DecodeDate(const void *data, SceUShort16 size, SceRtcTick *date);
+int npMatching2DecodeBinAttr(const void *data, SceSize size, SceNpMatching2AttributeId id,
+	struct NpMatching2BinAttrElement *attr);
+int npMatching2DecodeGroupConfig(const void *data, SceUShort16 size,
+	struct NpMatching2GroupConfigElement *config);
+int npMatching2DecodeBlob(const void *data, SceUShort16 size, void **ptr, SceSize *blobSize);
+int npMatching2DecodeLobbySession(const void *data, SceUShort16 size,
+	struct NpMatching2JoinedSessionElement *session);
+int npMatching2DecodeJoinedSession(const void *data, SceUShort16 size,
+	struct NpMatching2JoinedSessionElement *session);
+int npMatching2DecodeJoinedSessions(const void *data, SceUShort16 size, SceUInt32 *num,
+	struct NpMatching2JoinedSessionElement **array);
+int npMatching2DecodeOption(const void *data, SceUShort16 size,
+	struct NpMatching2OptionElement *option);
+
+/* codec.cpp */
+/* a user of a GetUserInfoList reply, before it is made the title's */
+struct NpMatching2UserInfoElement {
+	SceNpId npId;
+	struct NpMatching2BinAttrElement userBinAttr;
+	struct NpMatching2JoinedSessionElement *joinedSession;
+	SceUInt32 joinedSessionNum;
+};
+/* the users in one array, *user, to be freed with npMatching2FreeUserInfoArray */
+int npMatching2DecodeGetUserInfoListReply(const void *data, SceSize size, SceUShort16 *userNum,
+	struct NpMatching2UserInfoElement **user);
+void npMatching2FreeUserInfoArray(struct NpMatching2UserInfoElement *user, SceUShort16 userNum);
 
 /* transaction.cpp: the same, and the size of the body after the header in *bodySize */
 int npMatching2ReadPacketHeader(const void *data, SceSize size,
