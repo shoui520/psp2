@@ -11,6 +11,8 @@ extern "C" {
 
 /* sets the default option 22 to VALUE (vitasdk: none) */
 int SceHttp_855D5254(int value);
+/* puts libhttp's certificate check on an SSL context; verify: an SSL context of libhttp's */
+int SceHttp_A9A39BA1(void *sslCtx, void *verify);
 
 #ifdef __cplusplus
 }

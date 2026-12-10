@@ -18,6 +18,7 @@
 #include <net/in.h>
 #include <net/socket.h>
 #include <libkernel/libkernel.h>
+#include <libhttp/https.h>
 
 /* the SDK version (sdkVersion of the calling process) from which the peer address queue runs */
 #define NP_MATCHING2_SDK_VER_180		0x01800000
@@ -319,6 +320,19 @@ public:
 			next->m_prev = NULL;
 		}
 		m_head = next;
+		delete node;
+		m_count--;
+	}
+	void erase(Node *node)
+	{
+		if (node == m_head)
+			m_head = node->m_next;
+		if (node == m_tail)
+			m_tail = node->m_prev;
+		if (node->m_prev != NULL)
+			node->m_prev->m_next = node->m_next;
+		if (node->m_next != NULL)
+			node->m_next->m_prev = node->m_prev;
 		delete node;
 		m_count--;
 	}
@@ -938,6 +952,13 @@ public:
 	/* microseconds from now; 0: the default, at least the minimum */
 	virtual void setTimeout(SceUInt32 timeout);
 	virtual void setContextId(SceNpMatching2ContextId ctxId);
+	/* the request message into buf; its size */
+	virtual int encode(void *buf, SceSize size);
+	/* the reply message */
+	virtual int decode(const void *data, SceSize size);
+	/* calls back with errorCode */
+	virtual int fail(int errorCode);
+	virtual bool isExpired(void);
 };
 
 /* a byte string of the server's login reply, kept to be sent back */
@@ -947,6 +968,14 @@ struct NpMatching2ServerData {
 	SceUInt32 size;
 	SceUChar8 data[NP_MATCHING2_SERVER_DATA_MAX];
 };
+
+/* Socket::m_state */
+#define SOCKET_STATE_CLOSED		0
+#define SOCKET_STATE_CONNECTING		1
+#define SOCKET_STATE_CONNECTED		2
+
+/* a SceNet error from an errno */
+#define NET_ERROR_BASE			0x80410100
 
 /* the malloc, realloc and free a socket's resolver allocates with */
 #define ALLOCATOR_STATE_READY		0
@@ -972,11 +1001,7 @@ public:
 /* a socket to one host, resolved by name, polled through an epoll */
 class Socket {
 public:
-	Socket(void) : m_aborted(0), m_name(NULL), m_sock(-1), m_resolverId(-1), m_epollId(-1),
-		m_state(0)
-	{
-		sceClibMemset(&m_addr, 0, sizeof(m_addr));
-	}
+	Socket(void);
 	virtual ~Socket()
 	{
 	}
@@ -995,6 +1020,18 @@ public:
 	/* true: set up, its resolver allocating with those functions */
 	bool init(const char *name, void *(*allocFunc)(SceSize size),
 		void *(*reallocFunc)(void *ptr, SceSize size), void (*freeFunc)(void *ptr));
+	/* what the socket is ready for, without waiting; a socket error as a SceNet error */
+	int poll(bool *writable, bool *readable);
+	/* connects within timeout microseconds and polls the socket from then on */
+	int connectAddress(const SceNetSockaddrIn *addr, int timeout);
+	/* resolves the host and connects to it */
+	int connectHost(const char *hostName, SceUShort16 port, int timeout, int retry);
+	/* closes the socket and drops the epoll and resolver */
+	void term(void);
+	/* aborts the resolver and the socket */
+	int abort(void);
+	static void *resolverAlloc(SceSize size, SceNetId rid, const char *name, void *user);
+	static void resolverFree(void *ptr, SceNetId rid, const char *name, void *user);
 
 	volatile int32_t m_aborted;
 	const char *m_name;
@@ -1008,29 +1045,68 @@ public:
 
 class TcpSocket : public Socket {
 public:
-	TcpSocket(void)
-	{
-	}
-	virtual ~TcpSocket()
-	{
-		int sock = m_sock;
-
-		if (sock != -1)
-			sceNetSocketClose(sock);
-	}
+	TcpSocket(void);
+	virtual ~TcpSocket();
 	virtual int send(const void *buf, SceSize len);
 	virtual int recv(void *buf, SceSize len);
 	virtual bool setup(void);
 	virtual int open(void);
 	virtual int connect(const SceNetSockaddrIn *addr);
 	virtual int close(void);
+	int setNoDelay(void);
 };
 
 /* a TCP socket with an SSL session over it */
+/*
+ * What SceHttp_A9A39BA1 checks the server's certificate chain with: libhttp's SSL context
+ * without its lock functions.
+ */
+struct NpMatching2SslVerify {
+	SceUInt32 sslFlags;		/* SCE_HTTPS_FLAG_*, SSL_FLAG_* */
+	const char *hostName;
+	int *sslError;
+	SceUInt32 *sslErrorDetail;
+	SceHttpsCallback callback;
+	void *userArg;
+	void *(*alloc)(void *arg, SceSize size);
+	void *(*realloc)(void *arg, void *ptr, SceSize size);
+	void (*free)(void *arg, void *ptr);
+	void *allocatorArg;
+};
+
+/* libhttp's own flags: look the issuer up in the CA lists, only in the system's store */
+#define SSL_FLAG_CA_SEARCH		0x40
+#define SSL_FLAG_SYSTEM_CA_ONLY		0x100
+
+/* an SSL context and connection over a socket */
+struct NpMatching2SslSession {
+	void *ctx;
+	struct ssl_st *ssl;
+	int sslError;
+	SceUInt32 sslErrorDetail;
+	struct NpMatching2SslVerify verify;
+};
+
+/* the handshake over sock, the context made first if there is none */
+int npMatching2SslConnect(struct NpMatching2SslSession *session, SceNetId sock);
+void npMatching2SslTerm(struct NpMatching2SslSession *session);
+int npMatching2SslWrite(struct NpMatching2SslSession *session, const void *buf, SceSize len);
+int npMatching2SslRead(struct NpMatching2SslSession *session, void *buf, SceSize len);
+
 class SslSocket : public TcpSocket {
 public:
 	SslSocket(void);
 	virtual ~SslSocket();
+	virtual int send(const void *buf, SceSize len);
+	virtual int recv(void *buf, SceSize len);
+	virtual void setHostName(const char *hostName);
+	virtual bool setup(void);
+	virtual int connect(const SceNetSockaddrIn *addr);
+	virtual int close(void);
+	/* the SSL library's allocator, arg the socket */
+	static void *allocCallback(void *arg, SceSize size);
+	static void *reallocCallback(void *arg, void *ptr, SceSize size);
+	static void freeCallback(void *arg, void *ptr);
 
 	struct NpMatching2SslSession *m_ssl;
 };
@@ -1087,10 +1163,16 @@ public:
 	void setPingInterval(SceUInt64 interval);
 	/* queues the transaction to be sent */
 	int send(AutoPtr<Transaction> &transaction);
+	/* sends a one-byte ping when the ping timer runs out */
+	int ping(void);
+	/* fails the transactions whose time is up */
+	void expireTransactions(void);
+	/* hands the messages in data to their handlers; what is left of a message in *rest */
+	int parse(const char *data, SceSize size, const char **rest, SceSize *restSize);
 	/* takes transactions again after an abort */
 	void resume(void)
 	{
-		sceAtomicStore32AcqRel(&m_aborted, 0);
+		sceAtomicExchange32AcqRel(&m_aborted, 0);
 	}
 
 	SceUChar8 m_errorCause;

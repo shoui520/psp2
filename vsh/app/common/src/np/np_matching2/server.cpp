@@ -124,10 +124,8 @@ int Server::update(void)
 	}
 	if (m_state == SERVER_STATE_LOGGING_IN) {
 		ret = m_sslConnection.update();
-		if (ret < 0) {
-			abort(ret, m_sslConnection.m_errorCause);
-			return ret;
-		}
+		if (ret < 0)
+			goto login_error;
 		ret = m_failure.errorCode;
 		if (ret < 0)
 			goto server_error;
@@ -162,7 +160,7 @@ int Server::update(void)
 	if (idle) {
 		if (!m_connection.m_persistent)
 			m_connection.m_persistent = true;
-	} else if (m_connection.m_persistent) {
+	} else if (m_connection.m_persistent == true) {
 		m_connection.m_persistent = false;
 	}
 	return 0;
@@ -172,6 +170,9 @@ server_error:
 	return ret;
 connection_error:
 	abort(ret, m_connection.m_errorCause);
+	return ret;
+login_error:
+	abort(ret, m_sslConnection.m_errorCause);
 	return ret;
 system_error:
 	abort(ret, SCE_NP_MATCHING2_EVENT_CAUSE_SYSTEM_ERROR);

@@ -29,6 +29,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	work_buffer.cpp
 	socket.cpp
 	mutex.cpp
+	ssl.cpp
 	timer.cpp
 	tree_node.cpp
 	handler_factory.cpp
@@ -45,6 +46,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 	${npm2_sdk}/aes/aes.S
 )
+# but the sockets' file inlined by size: the TCP socket's constructor and destructor sit in the SSL
+# socket's, its destructor in its deleting destructor
+set_source_files_properties(socket.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=32")
 # the SDK's SHA1, HMAC and AES libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
 	${npm2_sdk}/sha1/libsha1.c
