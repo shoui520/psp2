@@ -26,6 +26,9 @@
 
 /* the signaling event the core sends a context that did not activate the connection itself */
 #define NP_MATCHING2_SIG_EVENT_PEER_ACTIVATED	0x5104
+/* and the ones for the peer's activation of the connection */
+#define NP_MATCHING2_SIG_EVENT_PEER_DEACTIVATED	0x5105
+#define NP_MATCHING2_SIG_EVENT_MUTUAL_ACTIVATED	0x5106
 
 /* the SDK from which the signaling flag of a room is honoured */
 #define NP_MATCHING2_SIG_SDK_MANUAL_MODE	0x03500000u
@@ -88,10 +91,12 @@ struct NpMatching2SigRoom {
 struct NpMatching2SigKeyIoctlArg {
 	SceNetSockaddrIn peer;
 	SceUInt8 key[16];
-	SceUInt8 options[3];
-	SceUInt8 command;
+	SceNetInPort_t localPort;
+	SceUInt8 reserved;
+	SceUInt8 keyType;
 };
-#define NP_MATCHING2_SIG_KEY_CMD_DELETE		1
+/* the one key type signaling adds and deletes */
+#define NP_MATCHING2_SIG_KEY_TYPE_PEER		1
 
 /* a ping on its way (0x40 bytes): its id, the peer, the round trip and the retry callout */
 struct NpMatching2SigPing {
@@ -256,7 +261,9 @@ union NpMatching2SigIcmpPacket {
 };
 #define NP_MATCHING2_SIG_ICMP_OFF_TIME_HIGH	8
 #define NP_MATCHING2_SIG_ICMP_OFF_TIME_LOW	12
-#define NP_MATCHING2_SIG_TERM_REASON_ECHO	3
+/* why a connection is terminated (ConnTerminate does not read it) */
+#define NP_MATCHING2_SIG_TERM_REASON_NONE	0
+#define NP_MATCHING2_SIG_TERM_REASON_FAILED	3
 /* a received echo packet, read out of the wire's layout (a ping's id and try sit in the sessions) */
 struct NpMatching2SigEchoPacketInfo {
 	SceNpId srcNpId;			/* +0x00 */

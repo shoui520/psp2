@@ -288,7 +288,7 @@ void npMatching2SigHandleEchoTimeout(struct NpMatching2SigGlobal *g, struct NpMa
 out:
 	if (conn != NULL) {
 		if (ret < 0)
-			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_ECHO);
+			npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 		if (conn != NULL)
 			npMatching2SigConnRelease(g, conn);
 	}
@@ -449,7 +449,7 @@ void npMatching2SigHandleEchoMsg(struct NpMatching2SigGlobal *g, struct NpMatchi
 		}
 		if (conn != NULL) {
 			if (ret < 0)
-				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_ECHO);
+				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 			if (conn != NULL)
 				npMatching2SigConnRelease(g, conn);
 		}
@@ -529,7 +529,7 @@ void npMatching2SigHandleEchoMsg(struct NpMatching2SigGlobal *g, struct NpMatchi
 			ret = npMatching2SigSendBandwidthProbe(g, conn);
 		if (conn != NULL) {
 			if (ret < 0)
-				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_ECHO);
+				npMatching2SigConnTerminate(g, conn, ret, NP_MATCHING2_SIG_TERM_REASON_FAILED);
 			if (conn != NULL)
 				npMatching2SigConnRelease(g, conn);
 		}

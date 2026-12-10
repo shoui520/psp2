@@ -2259,7 +2259,7 @@ void npMatching2SigConnTerminate(struct NpMatching2SigGlobal *g, NpSigConn *conn
 		keyArg.peer.sin_port = conn->peerPort;
 		keyArg.peer.sin_addr = conn->peerAddr;
 		sceClibMemcpy_safe(keyArg.key, conn->peerKey, sizeof(conn->peerKey));
-		keyArg.command = NP_MATCHING2_SIG_KEY_CMD_DELETE;
+		keyArg.keyType = NP_MATCHING2_SIG_KEY_TYPE_PEER;
 		int ioctlSock = sceNetSocket("SceNpMatching2SignalingIoctl", SCE_NET_AF_INET, 6, 0);
 		if (ioctlSock >= 0) {
 			SceNetInternal_333F9CB3(ioctlSock, NP_SIG_IOCTL_DEL_PEER_KEY, &keyArg);
