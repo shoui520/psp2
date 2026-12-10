@@ -42,12 +42,14 @@ struct MtpClientStatus {
 	int kind;			/* the object's kind: 1 (PC), 2 (PS3) */
 	int reserved2[2];
 	int reason;			/* 0, 3, 8: disconnected/timeout */
-	int reserved3;
+	int registered;			/* 1: the host is registered with this console */
 };
 
 /* network host info returned by method 0x1234005E (200 bytes) */
 struct MtpClientNetHost {
-	SceUInt8 data[144];
+	SceUInt8 data[126];
+	SceUInt8 hostId[16];		/* what a registered host is found by */
+	SceUInt8 hostIdPad[2];
 	int hostType;			/* 1..3: PC, 4: PS3 */
 	SceUInt8 tail[52];
 };

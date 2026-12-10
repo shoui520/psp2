@@ -1,0 +1,758 @@
+/*
+ * SceAvContentHandler (host_collabo/av_content_handler): the module's private declarations.
+ *
+ * SceHostAvch is exported by NID only and no record names its classes: the class and member
+ * names here are ours (PLACEHOLDER), chosen to agree with the copy service's
+ * (vsh/app/host_collabo/service). The property names and ids come from the module's own
+ * property table.
+ */
+#pragma once
+
+#include <stddef.h>
+#include <scetypes.h>
+#include <std/string>
+#include <std/vector>
+#include <datetime/datetime.h>
+#include <std/map>
+#include <thread/thread.h>
+#include <dbutil/value.h>
+#include <dbutil/connection.h>
+
+/* avch_module.cpp */
+int avchGetDeviceSize(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
+void avchRunInitArray(void);
+void avchRunFiniArray(void);
+
+/* avch_property.cpp: the UTF-8 name helpers */
+void avchRemoveFileAndDir(const char *file, const char *dir);
+int avchGetCollaboContentType(int type);
+int avchTruncateFileName(const paf::string &name, paf::string *out, SceSize outSize,
+			 SceSize maxSize);
+int avchTruncateFileNameKeepTwoExtensions(const paf::string &name, paf::string *out,
+					  SceSize outSize, SceSize maxSize);
+int avchGetUtf8CharCount(const paf::string &str, int maxChars, SceUInt32 *byteSize);
+int avchTruncateUtf8(const paf::string &str, paf::string *out, int maxChars);
+int avchCopyUtf8(const char *src, paf::string *out, SceSize maxSize);
+
+/*
+ * What the handler's calls return. The names are the module's own: its error-name table
+ * (0x8104005C) prints them as "AVCH <NAME>".
+ */
+#define SCE_AVCH_ERROR_GENERIC_ERROR				((int)0x80103400)
+#define SCE_AVCH_ERROR_NO_MEMORY				((int)0x80103401)
+#define SCE_AVCH_ERROR_NOT_INITIALIZED				((int)0x80103402)
+#define SCE_AVCH_ERROR_INVALID_ARGUMENT				((int)0x80103403)
+#define SCE_AVCH_ERROR_NOT_SUPPORTED				((int)0x80103404)
+#define SCE_AVCH_ERROR_HOST_NOT_FOUND				((int)0x80103405)
+#define SCE_AVCH_ERROR_INTERNAL_ERROR				((int)0x80103406)
+#define SCE_AVCH_ERROR_INITIALIZE_FAILED			((int)0x80103407)
+#define SCE_AVCH_ERROR_INVALID_XML				((int)0x80103408)
+#define SCE_AVCH_ERROR_INVALID_CONTENT				((int)0x80103409)
+#define SCE_AVCH_ERROR_TOO_LARGE_SIZE				((int)0x8010340A)
+#define SCE_AVCH_ERROR_BUSY					((int)0x8010340B)
+#define SCE_AVCH_ERROR_ABORTED					((int)0x8010340C)
+#define SCE_AVCH_ERROR_NO_FREE_SPACE				((int)0x8010340D)
+#define SCE_AVCH_ERROR_HOST_NOT_READY				((int)0x8010340E)
+#define SCE_AVCH_ERROR_ITEMCOUNT_LIMIT_EXCEEDED			((int)0x8010340F)
+#define SCE_AVCH_ERROR_HOST_CONTENTFILE_WRITE_PROTECTED		((int)0x80103410)
+#define SCE_AVCH_ERROR_HOST_CONTENTFOLDER_WRITE_PROTECTED	((int)0x80103411)
+#define SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED		((int)0x80103412)
+#define SCE_AVCH_ERROR_LICENSE_AFTER_TIMELIMIT			((int)0x80103413)
+#define SCE_AVCH_ERROR_LICENSE_BEFORE_TIMESTART			((int)0x80103414)
+#define SCE_AVCH_ERROR_HOST_REGISTERED_CONSOLE_LIMIT_EXCEEDED	((int)0x80103415)
+#define SCE_AVCH_ERROR_LOCAL_REGISTERED_CONSOLE_LIMIT_EXCEEDED	((int)0x80103416)
+#define SCE_AVCH_ERROR_TOO_LONG_FILENAME			((int)0x80103417)
+#define SCE_AVCH_ERROR_HOST_NOT_RESPOND				((int)0x80103418)
+#define SCE_AVCH_ERROR_WIFI_UNAVAILABLE				((int)0x80103419)
+#define SCE_AVCH_ERROR_PAUSED					((int)0x8010341C)
+#define SCE_AVCH_ERROR_INVALID_PROCEDURE			((int)0x8010341D)
+#define SCE_AVCH_ERROR_TOO_MANY_BG_COPY_TASKS			((int)0x8010341E)
+#define SCE_AVCH_ERROR_INVALID_BG_COPY_DATA			((int)0x8010341F)
+#define SCE_AVCH_INFO_GENERIC_WARNING				((int)0x00103400)
+#define SCE_AVCH_INFO_MULTIPLE_INITIALIZED			((int)0x00103401)
+#define SCE_AVCH_INFO_EMPTY_DATA				((int)0x00103402)
+#define SCE_AVCH_INFO_LOW_BATTERY				((int)0x00103403)
+
+/* the kind of value a property holds */
+enum HostAvchPropertyType {
+	HOST_AVCH_PROPERTY_TYPE_NONE = 0,
+	HOST_AVCH_PROPERTY_TYPE_INT = 1,
+	HOST_AVCH_PROPERTY_TYPE_INT64 = 2,
+	HOST_AVCH_PROPERTY_TYPE_BOOL = 3,
+	HOST_AVCH_PROPERTY_TYPE_DATETIME = 4,
+	HOST_AVCH_PROPERTY_TYPE_STRING = 5,
+	HOST_AVCH_PROPERTY_TYPE_BINARY = 6,
+	HOST_AVCH_PROPERTY_TYPE_OHFI = 7,
+	HOST_AVCH_PROPERTY_TYPE_UINT64 = 8
+};
+
+/* the properties the module looks at by id (the rest are in the property table) */
+enum HostAvchPropertyId {
+	HOST_AVCH_PROPERTY_TITLE = 2,
+	HOST_AVCH_PROPERTY_FOLDER_NUM_OF_CHILD_FOLDERS = 21,
+	HOST_AVCH_PROPERTY_IS_TITLE_REPLACEMENT_REQUIRED = 48,
+	HOST_AVCH_PROPERTY_FOLDER_TYPE = 49,
+	HOST_AVCH_PROPERTY_ID_MAX = 67
+};
+
+/* an entry of the property table: the name the host knows a property by */
+struct HostAvchPropertyInfo {
+	const char *name;
+	int id;
+	int type;
+};
+
+/* one property's value, of the kind its type says */
+class HostAvchPropertyValue {
+public:
+	HostAvchPropertyValue();
+	explicit HostAvchPropertyValue(void *heap);
+	__attribute__((noinline)) HostAvchPropertyValue(const HostAvchPropertyValue &other);
+
+	~HostAvchPropertyValue()
+	{
+	}
+
+	HostAvchPropertyValue &operator=(const HostAvchPropertyValue &other);
+
+	int Clear();
+	int SetInt(int id, const SceInt32 *value);
+
+	/* the type of property id, 0 for an unknown id */
+	static int GetPropertyType(int id);
+	/* the name of property id, "" for an unknown id */
+	static const char *GetPropertyName(int id);
+
+	union {
+		SceInt64 m_int64;
+		SceInt32 m_int;
+		bool m_bool;
+	};
+	paf::datetime::DateTime m_dateTime;
+	paf::string m_string;
+	paf::vector<SceUInt8, dbutil::Allocator<SceUInt8> > m_binary;
+	int m_id;
+	int m_type;
+};
+
+/* the properties of an object */
+class HostAvchPropertyList {
+public:
+	int Get(int id, HostAvchPropertyValue *value) const;
+	int Add(const HostAvchPropertyValue &value);
+
+	paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue> > m_values;
+};
+
+PAF_VECTOR_NOINLINE_PUSH_BACK(HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue>)
+
+/* avch_metadata_dumper.cpp: an object's properties as the debug build prints them */
+class VarMetadataDumper : public HostAvchPropertyValue {
+public:
+	explicit VarMetadataDumper(const HostAvchPropertyValue &value);
+
+	~VarMetadataDumper()
+	{
+	}
+
+	__attribute__((noinline)) void dump() const;
+};
+
+class VarMetadataMultiDumper : public HostAvchPropertyList {
+public:
+	explicit VarMetadataMultiDumper(const HostAvchPropertyList &list);
+
+	~VarMetadataMultiDumper()
+	{
+	}
+
+	__attribute__((noinline)) void dump() const;
+};
+
+void avchDumpPropertyValue(const HostAvchPropertyValue &value);
+void avchDumpPropertyList(const HostAvchPropertyList &list);
+const char *avchGetErrorString(int error);
+
+/* what a copy reports as it goes */
+class HostAvchProgressInfo {
+public:
+	HostAvchProgressInfo();
+
+	int GetProperty(int id, HostAvchPropertyValue *value) const;
+
+	void *m_userdata;
+	paf::vector<SceUInt64> m_stats;
+	HostAvchPropertyList m_properties;
+};
+
+typedef int (*HostAvchProgressCallback)(int event, int arg, HostAvchProgressInfo *info);
+typedef int (*HostAvchDoneCallback)(void *userdata);
+
+/* the callbacks of a call that runs in the background */
+class HostAvchCallbackParam {
+public:
+	HostAvchCallbackParam() : m_progressCb(NULL), m_progressArg(NULL), m_doneCb(NULL),
+				  m_doneArg(NULL)
+	{
+	}
+
+	HostAvchProgressCallback m_progressCb;
+	void *m_progressArg;
+	HostAvchDoneCallback m_doneCb;
+	void *m_doneArg;
+};
+
+/* asks the host for an object's properties */
+class HostAvchMetadataRequest {
+public:
+	explicit HostAvchMetadataRequest(SceUInt64 ohfi);
+
+	SceUInt64 m_ohfi;
+	paf::vector<int> m_propertyIds;
+	HostAvchCallbackParam m_callback;
+};
+
+/* names the object a background call is about */
+class HostAvchObjectRequest {
+public:
+	explicit HostAvchObjectRequest(SceUInt64 ohfi);
+
+	SceUInt64 m_ohfi;
+	HostAvchCallbackParam m_callback;
+};
+
+/* how often a busy call is tried again */
+class HostAvchRetryParam {
+public:
+	HostAvchRetryParam();
+
+	int m_interval;
+	int m_count;
+};
+
+/* the content kinds a call covers, and how */
+class HostAvchFlags {
+public:
+	HostAvchFlags();
+
+	bool IsContentType(int type) const;
+	HostAvchFlags &SetContentType(int type);
+	HostAvchFlags &Set(SceUInt32 bits);
+	HostAvchFlags &SetSkipExisting(bool enable);
+	HostAvchFlags &SetUnknownFolder(bool enable);
+	HostAvchFlags &SetRegisterOnly(bool enable);
+
+	SceUInt32 m_bits;
+};
+
+/* an object on the host: what it is, where it is and its properties */
+class HostAvchObjectInfo {
+public:
+	HostAvchObjectInfo();
+	__attribute__((noinline)) HostAvchObjectInfo(const HostAvchObjectInfo &other);
+
+	~HostAvchObjectInfo()
+	{
+	}
+
+	__attribute__((noinline)) int GetProperty(int id, HostAvchPropertyValue *value) const;
+	bool IsTitleReplacementRequired() const;
+	int GetFolderType() const;
+
+	int m_kind;
+	SceUInt64 m_ohfi;
+	SceUInt64 m_ohfiParent;
+	bool m_isNew;
+	int m_status;
+	paf::string m_title;
+	paf::string m_path;
+	HostAvchPropertyList m_properties;
+};
+
+/* an object that may have been given a folder type of its own */
+class HostAvchFolderInfo : public HostAvchObjectInfo {
+public:
+	HostAvchFolderInfo();
+
+	bool HasFolderType() const;
+
+	bool m_hasFolderType;
+};
+
+typedef void (*HostAvchItemCallback)(const HostAvchObjectInfo &item, void *userdata);
+typedef bool (*HostAvchCancelCallback)(void *userdata);
+
+/* how a folder's contents are browsed (the field names are guesses: PLACEHOLDER) */
+class HostAvchBrowseParam {
+public:
+	__attribute__((noinline)) HostAvchBrowseParam();
+	explicit HostAvchBrowseParam(const HostAvchFolderInfo &target);
+	HostAvchBrowseParam(const HostAvchBrowseParam &other);
+
+	int m_sortType;
+	int m_offset;
+	int m_limit;
+	int m_pageSize;
+	int m_retryCount;
+	HostAvchItemCallback m_filterCb;
+	void *m_filterArg;
+	int m_depth;
+	HostAvchFolderInfo m_target;
+};
+
+/* what a cell source asks the host for */
+class HostAvchQueryParam {
+public:
+	HostAvchQueryParam();
+	HostAvchQueryParam(SceUInt64 ohfi, int offset, int count);
+	HostAvchQueryParam(const HostAvchQueryParam &other);
+
+	SceUInt64 m_ohfi;
+	int m_offset;
+	int m_count;
+	int m_flags;
+	HostAvchItemCallback m_itemCb;
+	void *m_itemArg;
+	HostAvchCancelCallback m_cancelCb;
+	void *m_cancelArg;
+	HostAvchBrowseParam m_browse;
+	bool m_countOnly;
+	bool m_excludeFolders;
+	bool m_includeHidden;
+};
+
+/* a callback and its argument */
+class HostAvchCallback {
+public:
+	HostAvchCallback(void *func, void *userdata);
+
+	void *m_func;
+	void *m_userdata;
+};
+
+/* the filter the handler runs at one stage of a copy (none until export 2B38AEB4 sets one) */
+class HostAvchStageFilter {
+public:
+	HostAvchStageFilter() : m_callback(NULL, NULL)
+	{
+	}
+
+	HostAvchCallback m_callback;
+};
+
+/* hands the application the cleanup job's state to keep (it gives it back at the next start) */
+typedef void (*HostAvchCleanupSaveCallback)(const void *contextData, void *arg);
+
+/*
+ * What the cleanup job ("SceAvchCleanupJob") runs with: the state it saved last time
+ * ("CleanupContextData", 1024 bytes ending with a checksum) and where it saves the new one.
+ */
+class HostAvchCleanupParam {
+public:
+	HostAvchCleanupParam(HostAvchCleanupSaveCallback saveCb, void *saveArg);
+	HostAvchCleanupParam(const HostAvchCleanupParam &other);
+
+	HostAvchCleanupSaveCallback m_saveCb;
+	void *m_saveArg;
+	SceUInt8 m_contextData[1024];
+};
+
+/* what a folder handler's calls answer */
+enum HostAvchHandlerStatus {
+	HOST_AVCH_STATUS_OK = 1,
+	HOST_AVCH_STATUS_OVERWRITE = 3,
+	HOST_AVCH_STATUS_ERROR = 4,
+	HOST_AVCH_STATUS_SKIP = 5,
+	/* the handler leaves the step to the module */
+	HOST_AVCH_STATUS_DEFAULT = 0x101
+};
+
+/* how many items a folder handler takes at once when it does not say */
+#define HOST_AVCH_DEFAULT_MAX_ITEM_COUNT	10
+
+class HostAvchHandlerInitInfo;
+class HostAvchFolderPrepareInfo;
+class HostAvchFolderCountInfo;
+class HostAvchFolderLookupInfo;
+class HostAvchCopiedItemInfo;
+struct ContentOperationEntry;
+struct ContentOperation;
+
+/*
+ * What the application gives the handler to file copied content (export 0x4C3A3F7E is the
+ * folder handler's vtable): the application derives from it and implements the pure calls.
+ */
+class HostAvchBaseHandler {
+public:
+	virtual ~HostAvchBaseHandler()
+	{
+	}
+
+	virtual int onFolderInitialize(const HostAvchHandlerInitInfo *info, void *request) = 0;
+	virtual int onFolderTerminate() = 0;
+};
+
+class HostAvchFolderHandler : public HostAvchBaseHandler {
+public:
+	virtual ~HostAvchFolderHandler()
+	{
+	}
+
+	virtual int onFolderEntered(const HostAvchFolderPrepareInfo *info, SceUInt32 *maxItemCount);
+	virtual int getNumOfOverallCopyItems(const HostAvchFolderCountInfo *info, int *count);
+	virtual int onFolderConflictCheck(const HostAvchFolderLookupInfo *info, SceInt64 *listId);
+	virtual int onContentConflictCheck(const SceUInt64 *ohfi, ContentOperationEntry *entry);
+	virtual int onFolderRegister(const void *info, SceInt64 *listId);
+	virtual int onContentRegistered(const HostAvchCopiedItemInfo *info, SceInt64 *itemId);
+};
+
+/* the handler's job queues: the priority and stack of each */
+class HostAvchJobQueueParam {
+public:
+	HostAvchJobQueueParam();
+
+	bool m_enable;
+	int m_priority[4];
+	SceSize m_stackSize[4];
+	int m_cpuAffinityMask[4];
+};
+
+/*
+ * What the handler is set up with (1124 bytes; the init export copies it into the handler).
+ * The module loads and cleanup choices are read in TU1/TU2 (0x8100232C, 0x8100457E, 0x81012ADC).
+ */
+class HostAvchInitParam {
+public:
+	HostAvchInitParam();
+
+	int m_contentType;
+	dbutil::Connection *m_connection;	/* a database already open, else NULL */
+	bool m_loadSqlite;
+	bool m_loadDbutil;
+	bool m_loadBxce;
+	bool m_useMetagen;			/* loads vs0:vsh/common/mms/meta_gen.suprx */
+	bool m_loadMtpClient;
+	bool m_loadContentOperation;
+	bool m_loadNp;
+	bool m_removeTempDir;			/* "<root>temp/avch/" at init */
+	bool m_runCleanup;			/* starts "SceAvchCleanupJob" */
+	void *m_heap;				/* the context scePafMallocWithContext takes */
+	HostAvchRetryParam m_cacheParam;	/* the content cache manager's */
+	HostAvchJobQueueParam m_jobQueue;
+	int m_metagenManualTx;			/* metagen SessionConfig: manual transactions */
+	int m_option;				/* 0 by default; no reader found */
+	HostAvchCleanupParam m_cleanup;
+};
+
+class MtpClientManager;
+/* the content cache ("SceHostContentCacheMgr", 168 bytes; its members are not declared yet) */
+/* which cached object to wait for, and how long: timeout per wait, retryCount waits at most */
+struct HostContentCacheRequest {
+	SceUInt64 parentOhfi;
+	int index;
+	HostAvchCancelCallback cancelCb;
+	void *cancelArg;
+	int timeout;
+	SceUInt32 retryCount;
+};
+
+class HostContentCacheMgr {
+public:
+	~HostContentCacheMgr();
+
+	/* waits until the cache has read the object request names (0x8100F1D2, not written yet) */
+	int waitForObject(const HostContentCacheRequest &request);
+};
+
+class MetagenSession;
+
+typedef void (*HostAvchRawItemCallback)(const void *objectInfo, void *userdata);
+
+/* what the handler reaches the host through (vtable 0x8103EC60) */
+class HostAvchHostConnection {
+public:
+	virtual ~HostAvchHostConnection();
+
+	MtpClientManager *m_mtpClientManager;
+};
+
+/*
+ * A file the handler wrote for an id (the maps' values; slots 7 and 8 remove or register it).
+ * Only m_path and m_ohfi are read anywhere; the map cleanup destroys m_path alone, so the
+ * bytes between them hold no object (the two names there are guesses).
+ */
+class HostAvchFileRecord {
+public:
+	paf::string m_path;
+	int m_type;
+	SceUInt64 m_size;
+	SceUInt64 m_ohfi;
+};
+
+/* the parameters of the call in progress: a copy of the init parameters */
+class HostAvchCurrentParam : public HostAvchInitParam {
+};
+
+/* a cancel check and its argument, as the handler hands it to its jobs */
+class HostAvchCancelCheck {
+public:
+	HostAvchCancelCheck(HostAvchCancelCallback func, void *userdata)
+		: m_func(func), m_userdata(userdata)
+	{
+	}
+
+	HostAvchCancelCallback m_func;
+	void *m_userdata;
+};
+
+/* the object ids a copy works through */
+class HostAvchOhfiList {
+public:
+	const SceUInt64 *m_ohfis;
+	int m_count;
+};
+
+/* the status manager of a running call (vtable 0x8103F4D0; not written yet) */
+class HostAvchStatusMgr;
+/* one object a copy moves (vtables 0x8103EFF0 / 0x8103F824; not written yet) */
+class HostAvchCopyItem;
+
+namespace paf {
+namespace job {
+class JobQueue;
+}
+}
+
+/* created once by the first handler and freed by the handler's destructor */
+class HostAvchInstanceMarker {
+};
+
+/*
+ * The handler (vtable 0x8103EC70, 81 slots). Sony's file is av_content_handler_base.cpp; the
+ * class and method names are ours (PLACEHOLDER). Member names follow what TU2 does with each;
+ * the ctor leaves the members named m_notSetByCtor alone and nothing found reads them.
+ * Methods marked STUB in the comments have placeholder bodies in avch_stubs.c until written.
+ */
+class AvContentHandlerBase {
+public:
+	explicit AvContentHandlerBase(MtpClientManager *mtpClientManager);
+	virtual ~AvContentHandlerBase();
+	/* the number of objects under parent; withRefresh ORs 0x100 into m_objectFlags */
+	virtual int getNumOfObjects(int sortType, SceUInt64 parent, int offset, bool withRefresh);
+	/* STUB 3..11 */
+	virtual int getObjectMetadata(const HostAvchMetadataRequest &request, int mode,
+				      HostAvchStatusMgr *status, int option);
+	virtual int getSpecifiedMetadata(const HostAvchMetadataRequest &request,
+					 HostAvchPropertyList *list, HostAvchStatusMgr *status,
+					 int option);
+	virtual int getPropertyValue(const int *propertyId, SceUInt64 ohfi,
+				     HostAvchPropertyValue *value);
+	virtual int importObjects(const void *request, void *result, HostAvchStatusMgr *status,
+				  int option);
+	virtual int deleteImportedObject(SceUInt64 ohfi, int mode);
+	virtual int registerImportedObject(SceUInt64 ohfi, int mode);
+	virtual int searchObject(const void *query, void *result, HostAvchStatusMgr *status);
+	virtual int registerContents(const void *request, HostAvchStatusMgr *status);
+	virtual int registerContentOperation(const void *request, HostAvchStatusMgr *status);
+	virtual int prepareCopy(const void *request, HostAvchStatusMgr *status);
+	virtual int beginCopy(const void *request, HostAvchStatusMgr *status);
+	/* STUB 14 */
+	virtual int copyObjects(const HostAvchOhfiList &list, const SceUInt64 **begin,
+				const SceUInt64 **end, int option, HostAvchStatusMgr *status);
+	virtual int getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
+				 const HostAvchOhfiList &list);
+	virtual int copy(HostAvchStatusMgr *status, const HostAvchOhfiList &list, int option);
+	virtual int copyList(HostAvchStatusMgr *status, const HostAvchOhfiList &list, int option);
+	virtual int onCopyFinished(int result, HostAvchStatusMgr *status);
+	virtual int pause();
+	virtual int cancel();
+	/* the host's handle for ohfi (170, the root, is the handler's own) */
+	virtual int toMtpHandle(SceUInt64 ohfi);
+	virtual int getHostStorageSize(int storageId, void *info);
+	virtual int getRootHandle() = 0;
+	/* STUB 24 */
+	virtual bool isRegisteredPath(const paf::string &path);
+	virtual int onImportStart();
+	virtual int onImportStop();
+	virtual int onInitialize();
+	virtual int onFinalize();
+	/* STUB 29..39 */
+	virtual int beginMetagenSession(HostAvchStatusMgr *status);
+	virtual int getLocalFreeSpace(SceUInt64 *size);
+	virtual int endMetagenSession(HostAvchStatusMgr *status);
+	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int importReceiveMetadata(const HostAvchMetadataRequest *request,
+					  HostAvchCopyItem *item);
+	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importExpandIds(const HostAvchOhfiList *list, void *result,
+				    HostAvchStatusMgr *status);
+	virtual int importPrepareItem(HostAvchCopyItem *item);
+	virtual int importFinishItem(HostAvchCopyItem *item);
+	virtual int importReceiveItem(HostAvchCopyItem *item);
+	virtual int importRegisterContent(HostAvchCopyItem *item);
+	virtual int onImportItemStart(const SceUInt64 *targets);
+	virtual int onImportItemEnd(HostAvchCopyItem *item);
+	/* STUB 42 */
+	virtual int deleteHostObject(const HostAvchCopyItem *item);
+	virtual void normalizePath(paf::string *path);
+	/* STUB 44..53 */
+	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
+	virtual int exportWaitItem(HostAvchCopyItem *item, int option);
+	virtual int exportPrepareItem(HostAvchCopyItem *item);
+	virtual int exportSendObjectInfo(SceInt64 *handle, HostAvchCopyItem *item);
+	virtual int exportCheckItem(HostAvchCopyItem *item);
+	virtual int exportSendItem(HostAvchCopyItem *item);
+	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual int cancelTransfer();
+	virtual int exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi);
+	virtual int exportFinishItem(HostAvchCopyItem *item);
+	/* STUB 54 */
+	virtual int exportRemoveItem(HostAvchCopyItem *item);
+	virtual void onExportEnd(HostAvchCopyItem *item);
+	/* STUB 56 */
+	virtual int exportCleanupItem(HostAvchCopyItem *item);
+	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
+				   HostAvchStatusMgr *status);
+	virtual int isExportSupported();
+	/* the SQLite schema the handler's tables are in */
+	virtual paf::string getSchemaName() const
+	{
+		return "main";
+	}
+	virtual paf::string getDatabasePath() const = 0;
+	virtual paf::string getContentRootPath() const = 0;
+	virtual paf::string getContentDirName() const = 0;
+	virtual paf::string getThumbnailDirName() const = 0;
+	/* STUB 64..66 */
+	virtual paf::string getImportDir() const;
+	virtual paf::string makeUniqueName() const;
+	virtual paf::string getPreviewPath() const;
+	virtual int getStorageType() const = 0;
+	virtual paf::string getTableName() const = 0;
+	virtual SceUInt64 toObjectHandle(SceUInt32 handle);
+	/* STUB 70 */
+	virtual int receiveObjectInfo(HostAvchCopyItem *item);
+	virtual int onObjectInfoReceived();
+	/* STUB 72..74 */
+	virtual int checkCopyResult(HostAvchCopyItem *item);
+	virtual int copyItem(HostAvchCopyItem *item);
+	virtual int getItemPath(HostAvchCopyItem *item);
+	virtual int getReadUnitSize();
+	virtual int getRootHandle(int *handle);
+	virtual void onCopyEnd();
+	/* STUB 78, 79 */
+	virtual int exportObject(HostAvchCopyItem *item, int mode, SceUInt64 ohfi, int option);
+	virtual int removePartialFile(HostAvchCopyItem *item);
+	virtual int isImportSupported();
+
+	static HostContentCacheMgr *getContentCacheMgr();
+	static paf::job::JobQueue *getJobQueue(int index);
+	void initSubtypeMap();
+	void clearCancel();
+	bool isCanceled() const;
+	int getContentType() const;
+	void setAccessing(bool accessing);
+	bool isAccessing() const;
+	int setFilter(int stage, const HostAvchCallback &filter);
+	int setFolderHandler(HostAvchFolderHandler *handler);
+	static bool isCanceledCallback(void *userdata);
+
+	static HostContentCacheMgr *s_contentCacheMgr;	/* created by the init call */
+	static paf::job::JobQueue *s_jobQueues[4];	/* "SceAvchJobQueue%u", or the init call's own */
+	static HostAvchInstanceMarker *s_instanceMarker;
+
+	paf::map<int, int> m_subtypeMap;	/* property 24's value -> SceContentOperation's */
+	int m_objectFlags;			/* GetNumOfObject's flags; | 0x100 to refresh */
+	HostAvchInitParam m_initParam;
+	MtpClientManager *m_mtpClientManager;
+	paf::map<SceInt64, HostAvchFileRecord> m_copiedFiles;
+	MetagenSession *m_metagenUpdate;
+	paf::thread::RMutex *m_lock;		/* "SceHostAvchLock" */
+	paf::thread::RMutex *m_cancelLock;	/* "SceHostAvchCancelLock" */
+	paf::thread::RMutex *m_pauseLock;	/* "SceHostAvchPauseLock" */
+	paf::vector<SceUInt64> m_targets;
+	HostAvchFolderHandler *m_folderHandler;	/* export CCCBF05D sets it */
+	HostAvchItemCallback m_itemCb;		/* mtpNotifyRecvHostObjectInfoAdapter calls them */
+	HostAvchRawItemCallback m_rawItemCb;
+	void *m_itemArg;
+	HostAvchCurrentParam m_currentParam;
+	HostAvchCancelCheck m_jobCallback;	/* isCanceledCallback with this */
+	paf::map<SceUInt64, HostAvchFileRecord> m_importedFiles;
+	int m_copyMode;				/* 1 by default */
+	int m_notSetByCtor[3];
+	bool m_sharedConnection;		/* m_initParam.m_connection was handed in */
+	int m_cancelCount;			/* cancel requests since clearCancel() */
+	SceUInt64 m_storageId;
+	SceUInt64 m_listId;
+	int m_numOfObjects;			/* getNumOfObjects()'s last count */
+	SceUInt64 m_numOfObjectsParent;		/* ... and the object it counted under */
+	SceUID m_sema;
+	int m_accessCount;			/* setAccessing(true) calls not yet undone */
+	HostAvchStageFilter m_filters[5];		/* per stage, export 2B38AEB4 sets them */
+	bool m_paused;
+	ContentOperation *m_contentOperation;	/* deletes exported contents from the database */
+	MetagenSession *m_metagen;
+	HostAvchHostConnection *m_hostConnection;
+};
+
+/*
+ * Holds a lock for one API call unless another call has it. RMutex::TryLock returns 0 once taken,
+ * 1 while another thread holds the lock and a negative error otherwise.
+ */
+class HostAvchTryLock {
+public:
+	explicit HostAvchTryLock(paf::thread::RMutex *lock) : m_lock(lock)
+	{
+		m_result = lock->TryLock();
+	}
+
+	~HostAvchTryLock()
+	{
+		if (m_result == 0)
+			m_lock->Unlock();
+	}
+
+	/* 0 once held, AVCH BUSY while another call holds the lock */
+	int getResult() const
+	{
+		if (m_result > 0)
+			return SCE_AVCH_ERROR_BUSY;
+		return m_result;
+	}
+
+	paf::thread::RMutex *m_lock;
+	int m_result;
+};
+
+/* av_content_handler.cpp: the module's handler and MTP client, NULL until initialised */
+extern MtpClientManager *g_mtpClientManager;
+extern AvContentHandlerBase *g_avContentHandler;
+
+/* avch_error.cpp: an SceMtpClient/kernel error as the handler's own (caller is NULL throughout) */
+int avchConvertError(int *error, const char *caller);
+int avchConvertError(int error);
+int avchSyncSecureClock(void);
+
+/* SceLibKernel's secure clock requests (GcAuthMgr SclkGetData1 / SclkSetData2), by NID only */
+extern "C" {
+int SceLibKernel_93A6570E(void *data);
+int SceLibKernel_E088B0D0(const void *data);
+}
+
+/* av_content_handler.cpp: the exported API */
+int avchGetConnectionType(void);
+int avchConnectToHost(const SceUInt8 *hostId, int timeoutMode);
+int avchGetAssignedHostId(SceUInt8 *hostId);
+int avchSetFilter(int stage, const HostAvchCallback &filter);
+int avchSetFolderHandler(HostAvchFolderHandler *handler);
+int avchGetNumOfObjects(SceUInt64 parent);
+int avchGetHostKind(void);
+int avchGetHostLinkKind(void);
+int avchGetHostNotifyState(void);
+int avchGetHostSessionKind(void);
+int avchGetHostVersionState(void);
+int avchGetCurrentHostKind(void);
+int avchGetPropertyValue(const int *propertyId, SceUInt64 ohfi, HostAvchPropertyValue *value);
+int avchPause(void);
+int avchDeleteImportedObject(SceUInt64 ohfi, int mode);
+int avchCancel(void);

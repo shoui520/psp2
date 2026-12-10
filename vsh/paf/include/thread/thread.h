@@ -36,7 +36,8 @@ public:
 	~RMutex();
 	void Lock();
 	void Unlock();
-	bool TryLock();
+	/* 1 while another thread holds it, 0 once taken (callers also treat < 0 as an error) */
+	int TryLock();
 
 	static RMutex main_thread_mutex;
 

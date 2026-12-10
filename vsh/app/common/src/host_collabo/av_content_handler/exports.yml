@@ -13,157 +13,157 @@ SceAvContentHandler:
       nid: 0x246C68B7
       functions:
         - SceHostAvch_07717EE3: 0x07717EE3
-        - SceHostAvch_08734B08: 0x08734B08
-        - SceHostAvch_0DE5B1E1: 0x0DE5B1E1
-        - SceHostAvch_0E0207FD: 0x0E0207FD
-        - SceHostAvch_0F7B596D: 0x0F7B596D
-        - SceHostAvch_127D262E: 0x127D262E
-        - SceHostAvch_13B1979D: 0x13B1979D
+        - _ZN21HostAvchPropertyValueC1ERKS_: 0x08734B08
+        - _Z21avchGetConnectionTypev: 0x0DE5B1E1
+        - _ZNK22VarMetadataMultiDumper4dumpEv: 0x0E0207FD
+        - _ZN21HostAvchObjectRequestC1Ey: 0x0F7B596D
+        - _Z20avchDumpPropertyListRK20HostAvchPropertyList: 0x127D262E
+        - _Z21avchDumpPropertyValueRK21HostAvchPropertyValue: 0x13B1979D
         - SceHostAvch_146021A6: 0x146021A6
         - SceHostAvch_14C05D27: 0x14C05D27
         - SceHostAvch_1500E55E: 0x1500E55E
-        - SceHostAvch_150600C2: 0x150600C2
-        - SceHostAvch_164C49FE: 0x164C49FE
-        - SceHostAvch_1886BAC0: 0x1886BAC0
-        - SceHostAvch_1CCAAD8D: 0x1CCAAD8D
-        - SceHostAvch_1D1FE92F: 0x1D1FE92F
+        - _Z22avchGetHostNotifyStatev: 0x150600C2
+        - _ZN16HostAvchCallbackC1EPvS0_: 0x164C49FE
+        - _ZN13HostAvchFlagsC1Ev: 0x1886BAC0
+        - _ZN20HostAvchPropertyList3AddERK21HostAvchPropertyValue: 0x1CCAAD8D
+        - _ZN17VarMetadataDumperC1ERK21HostAvchPropertyValue: 0x1D1FE92F
         - SceHostAvch_1EFC4DFB: 0x1EFC4DFB
-        - SceHostAvch_20E79750: 0x20E79750
+        - _ZN13HostAvchFlags15SetSkipExistingEb: 0x20E79750
         - SceHostAvch_21B2DD45: 0x21B2DD45
-        - SceHostAvch_23F513E4: 0x23F513E4
+        - _ZN20HostAvchCleanupParamC1ERKS_: 0x23F513E4
         - SceHostAvch_2562D2D8: 0x2562D2D8
         - SceHostAvch_268CE47C: 0x268CE47C
-        - SceHostAvch_26E4A652: 0x26E4A652
-        - SceHostAvch_29536FF3: 0x29536FF3
-        - SceHostAvch_2B38AEB4: 0x2B38AEB4
+        - _ZN18HostAvchVisualizer20OnAccessorJobRemovedEjN3paf6common9SharedPtrINS0_3job7JobItemEEE: 0x26E4A652
+        - _Z18avchGetErrorStringi: 0x29536FF3
+        - _Z13avchSetFilteriRK16HostAvchCallback: 0x2B38AEB4
         - SceHostAvch_2BBC86CA: 0x2BBC86CA
-        - SceHostAvch_2D3F29F3: 0x2D3F29F3
-        - SceHostAvch_2E3F601C: 0x2E3F601C
+        - _ZN21HostAvchFolderHandler24getNumOfOverallCopyItemsEPK23HostAvchFolderCountInfoPi: 0x2D3F29F3
+        - _ZN25HostAvchVisualizerFactory16CreateVisualizerEPN3paf2ui6WidgetENS0_13intrusive_ptrI22HostAvchRecordAccessorEE: 0x2E3F601C
         - SceHostAvch_303CF92B: 0x303CF92B
-        - SceHostAvch_304996DC: 0x304996DC
+        - _ZNK18HostAvchObjectInfo26IsTitleReplacementRequiredEv: 0x304996DC
         - SceHostAvch_310EB5CD: 0x310EB5CD
-        - SceHostAvch_333341C0: 0x333341C0
+        - _ZNK20HostAvchPropertyList3GetEiP21HostAvchPropertyValue: 0x333341C0
         - SceHostAvch_34940511: 0x34940511
         - SceHostAvch_36713A62: 0x36713A62
         - SceHostAvch_371FDBBF: 0x371FDBBF
-        - SceHostAvch_3786DEE5: 0x3786DEE5
-        - SceHostAvch_37FDAA1D: 0x37FDAA1D
-        - SceHostAvch_380EE8B7: 0x380EE8B7
-        - SceHostAvch_389F5A0E: 0x389F5A0E
-        - SceHostAvch_398B9CD9: 0x398B9CD9
-        - SceHostAvch_3A3B50BC: 0x3A3B50BC
+        - _Z10avchCancelv: 0x3786DEE5
+        - _ZN21HostAvchFolderHandler16onFolderRegisterEPKvPx: 0x37FDAA1D
+        - _ZN20HostAvchCleanupParamC1EPFvPKvPvES2_: 0x380EE8B7
+        - _ZN20HostAvchProgressInfoC1Ev: 0x389F5A0E
+        - _ZTV25HostAvchVisualizerFactory: 0x398B9CD9
+        - _ZN18HostAvchVisualizer17OnAccessorUpdatedEv: 0x3A3B50BC
         - SceHostAvch_3BA11C4B: 0x3BA11C4B
         - SceHostAvch_3F5884F9: 0x3F5884F9
         - SceHostAvch_3FB66BFB: 0x3FB66BFB
         - SceHostAvch_419E8B9E: 0x419E8B9E
-        - SceHostAvch_447BDAD4: 0x447BDAD4
-        - SceHostAvch_44C78C96: 0x44C78C96
-        - SceHostAvch_45EF451E: 0x45EF451E
+        - _ZN19HostAvchBrowseParamC1ERKS_: 0x447BDAD4
+        - _Z22avchGetHostSessionKindv: 0x44C78C96
+        - _ZN21HostAvchPropertyValue6SetIntEiPKi: 0x45EF451E
         - SceHostAvch_4608ED6B: 0x4608ED6B
         - SceHostAvch_49DDCEEC: 0x49DDCEEC
-        - SceHostAvch_4A3B9821: 0x4A3B9821
-        - SceHostAvch_4C3A3F7E: 0x4C3A3F7E
+        - _ZN18HostAvchObjectInfoC1ERKS_: 0x4A3B9821
+        - _ZTV21HostAvchFolderHandler: 0x4C3A3F7E
         - SceHostAvch_4C93110F: 0x4C93110F
-        - SceHostAvch_4D8B7B1B: 0x4D8B7B1B
+        - _ZN18HostAvchQueryParamC1Eyii: 0x4D8B7B1B
         - SceHostAvch_52197980: 0x52197980
-        - SceHostAvch_53A43F80: 0x53A43F80
+        - _ZN18HostAvchQueryParamC1ERKS_: 0x53A43F80
         - SceHostAvch_5687D368: 0x5687D368
         - SceHostAvch_56AF04B6: 0x56AF04B6
         - SceHostAvch_57A6E048: 0x57A6E048
         - SceHostAvch_5806700C: 0x5806700C
-        - SceHostAvch_5A669157: 0x5A669157
+        - _ZNK20HostAvchProgressInfo11GetPropertyEiP21HostAvchPropertyValue: 0x5A669157
         - SceHostAvch_5BD199B4: 0x5BD199B4
         - SceHostAvch_5D28DC20: 0x5D28DC20
-        - SceHostAvch_5F39B937: 0x5F39B937
-        - SceHostAvch_602684B6: 0x602684B6
+        - _ZN13HostAvchFlags3SetEj: 0x5F39B937
+        - _Z19avchGetNumOfObjectsy: 0x602684B6
         - SceHostAvch_604F3EB1: 0x604F3EB1
         - SceHostAvch_6099D84A: 0x6099D84A
-        - SceHostAvch_60ADA24E: 0x60ADA24E
+        - _ZN21HostAvchFolderHandler22onContentConflictCheckEPKyP21ContentOperationEntry: 0x60ADA24E
         - SceHostAvch_6136A490: 0x6136A490
         - SceHostAvch_626F0391: 0x626F0391
-        - SceHostAvch_63EE3BBA: 0x63EE3BBA
-        - SceHostAvch_64D17249: 0x64D17249
-        - SceHostAvch_66F6846A: 0x66F6846A
+        - _Z9avchPausev: 0x63EE3BBA
+        - _ZNK18HostAvchObjectInfo11GetPropertyEiP21HostAvchPropertyValue: 0x64D17249
+        - _ZN18HostAvchVisualizer13RequestUpdateEv: 0x66F6846A
         - SceHostAvch_6A9AF66A: 0x6A9AF66A
-        - SceHostAvch_6AE09257: 0x6AE09257
+        - _ZN21HostAvchFolderHandler19onContentRegisteredEPK22HostAvchCopiedItemInfoPx: 0x6AE09257
         - SceHostAvch_6B60A087: 0x6B60A087
-        - SceHostAvch_6BEAA947: 0x6BEAA947
+        - _ZN18HostAvchObjectInfoC2Ev: 0x6BEAA947
         - SceHostAvch_6D03050B: 0x6D03050B
-        - SceHostAvch_6F629EDD: 0x6F629EDD
-        - SceHostAvch_700D65E7: 0x700D65E7
+        - _ZN23HostAvchMetadataRequestC1Ey: 0x6F629EDD
+        - _ZN13HostAvchFlags16SetUnknownFolderEb: 0x700D65E7
         - SceHostAvch_70150D53: 0x70150D53
-        - SceHostAvch_70CB5D03: 0x70CB5D03
-        - SceHostAvch_75BBF548: 0x75BBF548
+        - _ZN21HostAvchPropertyValueaSERKS_: 0x70CB5D03
+        - _ZN18HostAvchObjectInfoC1Ev: 0x75BBF548
         - SceHostAvch_7692F67B: 0x7692F67B
         - SceHostAvch_770334A5: 0x770334A5
-        - SceHostAvch_7A54CE1D: 0x7A54CE1D
+        - _ZN21HostAvchJobQueueParamC1Ev: 0x7A54CE1D
         - SceHostAvch_7AA5CA25: 0x7AA5CA25
-        - SceHostAvch_80744BAF: 0x80744BAF
+        - _ZN25HostAvchVisualizerFactory16CreateVisualizerEPN3paf2ui6WidgetERK18HostAvchObjectInfo: 0x80744BAF
         - SceHostAvch_80C47C06: 0x80C47C06
         - SceHostAvch_82A475D5: 0x82A475D5
-        - SceHostAvch_8382EEC8: 0x8382EEC8
+        - _ZN18HostAvchQueryParamC1Ev: 0x8382EEC8
         - SceHostAvch_88597E68: 0x88597E68
-        - SceHostAvch_888396F3: 0x888396F3
-        - SceHostAvch_8B39FF4E: 0x8B39FF4E
+        - _ZN18HostAvchVisualizerC1EPN3paf2ui6WidgetEPNS0_6PluginENS0_13intrusive_ptrI22HostAvchRecordAccessorEERKNS0_7IDParamESB_: 0x888396F3
+        - _Z20avchGetPropertyValuePKiyP21HostAvchPropertyValue: 0x8B39FF4E
         - SceHostAvch_8B4B4169: 0x8B4B4169
-        - SceHostAvch_8BEDD457: 0x8BEDD457
-        - SceHostAvch_8D82A702: 0x8D82A702
+        - _ZNK13HostAvchFlags13IsContentTypeEi: 0x8BEDD457
+        - _ZN21HostAvchPropertyValueC1Ev: 0x8D82A702
         - SceHostAvch_901A12E8: 0x901A12E8
-        - SceHostAvch_96733D3A: 0x96733D3A
+        - _ZN18HostAvchFolderInfoC1Ev: 0x96733D3A
         - SceHostAvch_992FB2FB: 0x992FB2FB
-        - SceHostAvch_99879AA8: 0x99879AA8
-        - SceHostAvch_99BE7411: 0x99BE7411
+        - _ZN17HostAvchInitParamC1Ev: 0x99879AA8
+        - _ZN13HostAvchFlags15SetRegisterOnlyEb: 0x99BE7411
         - SceHostAvch_9A36B822: 0x9A36B822
         - SceHostAvch_9C1353ED: 0x9C1353ED
-        - SceHostAvch_9C6926E3: 0x9C6926E3
-        - SceHostAvch_9DBEF183: 0x9DBEF183
+        - _ZN18HostAvchObjectInfoC2ERKS_: 0x9C6926E3
+        - _ZN18HostAvchRetryParamC1Ev: 0x9DBEF183
         - SceHostAvch_9E0AC740: 0x9E0AC740
         - SceHostAvch_9E52E994: 0x9E52E994
         - SceHostAvch_9FABAD39: 0x9FABAD39
         - SceHostAvch_A62F297E: 0xA62F297E
-        - SceHostAvch_A6A89D0A: 0xA6A89D0A
-        - SceHostAvch_A9FEACD7: 0xA9FEACD7
+        - _ZN13HostAvchFlags14SetContentTypeEi: 0xA6A89D0A
+        - _ZN21HostAvchFolderHandler21onFolderConflictCheckEPK24HostAvchFolderLookupInfoPx: 0xA9FEACD7
         - SceHostAvch_AB82BF94: 0xAB82BF94
-        - SceHostAvch_ADEE5A86: 0xADEE5A86
+        - _Z22avchGetCurrentHostKindv: 0xADEE5A86
         - SceHostAvch_B27C2816: 0xB27C2816
         - SceHostAvch_B4AC0472: 0xB4AC0472
         - SceHostAvch_B6A07BA1: 0xB6A07BA1
-        - SceHostAvch_B7C54F86: 0xB7C54F86
+        - _Z15avchGetHostKindv: 0xB7C54F86
         - SceHostAvch_B87E979D: 0xB87E979D
-        - SceHostAvch_BA4D41EB: 0xBA4D41EB
-        - SceHostAvch_BAD52C71: 0xBAD52C71
+        - _ZNK18HostAvchObjectInfo13GetFolderTypeEv: 0xBA4D41EB
+        - _Z23avchGetHostVersionStatev: 0xBAD52C71
         - SceHostAvch_BE4FCF14: 0xBE4FCF14
-        - SceHostAvch_BE6F4563: 0xBE6F4563
+        - _Z19avchSyncSecureClockv: 0xBE6F4563
         - SceHostAvch_C06391ED: 0xC06391ED
         - SceHostAvch_C1489157: 0xC1489157
-        - SceHostAvch_C6EB9679: 0xC6EB9679
+        - _ZN22VarMetadataMultiDumperC1ERK20HostAvchPropertyList: 0xC6EB9679
         - SceHostAvch_C9A17252: 0xC9A17252
-        - SceHostAvch_CCCBF05D: 0xCCCBF05D
+        - _Z20avchSetFolderHandlerP21HostAvchFolderHandler: 0xCCCBF05D
         - SceHostAvch_CE46651F: 0xCE46651F
-        - SceHostAvch_D058CC0E: 0xD058CC0E
-        - SceHostAvch_D13974BF: 0xD13974BF
+        - _ZN21HostAvchPropertyValue15GetPropertyNameEi: 0xD058CC0E
+        - _Z19avchGetHostLinkKindv: 0xD13974BF
         - SceHostAvch_D27FCD3B: 0xD27FCD3B
         - SceHostAvch_D7593947: 0xD7593947
-        - SceHostAvch_D7E1E323: 0xD7E1E323
-        - SceHostAvch_DB232E28: 0xDB232E28
-        - SceHostAvch_DBE86B15: 0xDBE86B15
+        - _Z21avchGetAssignedHostIdPh: 0xD7E1E323
+        - _ZN18HostAvchVisualizer14RequestRefreshEv: 0xDB232E28
+        - _ZTV18HostAvchVisualizer: 0xDBE86B15
         - SceHostAvch_DEC95982: 0xDEC95982
         - SceHostAvch_E001CA4A: 0xE001CA4A
         - SceHostAvch_E0186AAB: 0xE0186AAB
-        - SceHostAvch_E1CE352D: 0xE1CE352D
+        - _ZN19HostAvchBrowseParamC1ERK18HostAvchFolderInfo: 0xE1CE352D
         - SceHostAvch_E3435CB9: 0xE3435CB9
         - SceHostAvch_E422F202: 0xE422F202
         - SceHostAvch_E5D8432F: 0xE5D8432F
-        - SceHostAvch_E64450E0: 0xE64450E0
+        - _Z24avchDeleteImportedObjectyi: 0xE64450E0
         - SceHostAvch_E7991CF5: 0xE7991CF5
         - SceHostAvch_E9E6E2E4: 0xE9E6E2E4
         - SceHostAvch_EDE97A3E: 0xEDE97A3E
         - SceHostAvch_EEE73FA5: 0xEEE73FA5
-        - SceHostAvch_F27C3AFA: 0xF27C3AFA
-        - SceHostAvch_F3196C99: 0xF3196C99
+        - _ZN21HostAvchPropertyValueC2ERKS_: 0xF27C3AFA
+        - _ZNK17VarMetadataDumper4dumpEv: 0xF3196C99
         - SceHostAvch_F36378D2: 0xF36378D2
         - SceHostAvch_F3B93F63: 0xF3B93F63
         - SceHostAvch_F4E56A47: 0xF4E56A47
-        - SceHostAvch_F85A3E8D: 0xF85A3E8D
+        - _Z17avchConnectToHostPKhi: 0xF85A3E8D
         - SceHostAvch_F9B44AA1: 0xF9B44AA1
         - SceHostAvch_FF3CC99D: 0xFF3CC99D

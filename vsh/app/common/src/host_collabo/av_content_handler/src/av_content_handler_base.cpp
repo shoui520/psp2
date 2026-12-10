@@ -1,0 +1,359 @@
+/*
+ * SceAvContentHandler: the handler base (Sony's av_content_handler_base.cpp, 0x81003EB8..
+ * 0x8100E640). Written so far: construction and destruction, the small virtual methods, the
+ * cancel state and the setters the exported API calls. The other virtual methods are
+ * placeholders in avch_stubs.c.
+ */
+#include <stddef.h>
+#include <scetypes.h>
+#include <thread/thread.h>
+#include "avch_internal.h"
+#include "avch_mtp_client_manager.h"
+#include <content_operation/content_operation.h>
+
+/* the handle the host knows its storage root by */
+#define AVCH_ROOT_OHFI		170
+
+/* GetNumOfObject's flag that makes the host count again */
+#define AVCH_OBJECT_FLAG_REFRESH	0x100
+
+HostContentCacheMgr *AvContentHandlerBase::s_contentCacheMgr;
+HostAvchInstanceMarker *AvContentHandlerBase::s_instanceMarker;
+paf::job::JobQueue *AvContentHandlerBase::s_jobQueues[4];
+
+/* SceContentOperation's subtype for each value of property 24 */
+void AvContentHandlerBase::initSubtypeMap()
+{
+	m_subtypeMap.clear();
+	m_subtypeMap.insert(paf::map<int, int>::value_type(0, 0));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(1, 17));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(2, 18));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(3, 19));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(4, 20));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(5, 21));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(6, 27));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(7, 22));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(8, 23));
+	m_subtypeMap.insert(paf::map<int, int>::value_type(9, 24));
+}
+
+AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
+	: m_objectFlags(0), m_mtpClientManager(mtpClientManager), m_metagenUpdate(NULL),
+	  m_lock(new paf::thread::RMutex("SceHostAvchLock", 0)),
+	  m_cancelLock(new paf::thread::RMutex("SceHostAvchCancelLock", 0)),
+	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
+	  m_folderHandler(NULL), m_itemCb(NULL), m_rawItemCb(NULL), m_itemArg(NULL),
+	  m_jobCallback(isCanceledCallback, this), m_copyMode(1), m_sharedConnection(false),
+	  m_cancelCount(0), m_storageId(-1), m_listId(0), m_numOfObjects(0),
+	  m_numOfObjectsParent(-1), m_sema(-1), m_accessCount(0), m_paused(false),
+	  m_contentOperation(NULL), m_metagen(NULL), m_hostConnection(NULL)
+{
+	if (s_instanceMarker == NULL)
+		s_instanceMarker = new HostAvchInstanceMarker;
+	initSubtypeMap();
+}
+
+AvContentHandlerBase::~AvContentHandlerBase()
+{
+	delete m_lock;
+	m_lock = NULL;
+	delete m_cancelLock;
+	m_cancelLock = NULL;
+	delete m_pauseLock;
+	m_pauseLock = NULL;
+	delete s_instanceMarker;
+	s_instanceMarker = NULL;
+	delete s_contentCacheMgr;
+	s_contentCacheMgr = NULL;
+}
+
+int AvContentHandlerBase::getNumOfObjects(int sortType, SceUInt64 parent, int offset,
+					  bool withRefresh)
+{
+	paf::thread::RMutexLock lock(m_lock);
+	MtpClientManager *manager = m_mtpClientManager;
+	int flags;
+	int ret;
+
+	if (manager == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	flags = m_objectFlags;
+	if (withRefresh)
+		flags |= AVCH_OBJECT_FLAG_REFRESH;
+	ret = manager->GetNumOfObject(toMtpHandle(parent), flags);
+	if (ret >= 0) {
+		m_numOfObjects = ret;
+		m_numOfObjectsParent = parent;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::prepareCopy(const void *request, HostAvchStatusMgr *status)
+{
+	return 0;
+}
+
+int AvContentHandlerBase::getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
+				       const HostAvchOhfiList &list)
+{
+	const SceUInt64 *first = list.m_ohfis;
+	const SceUInt64 *last = list.m_ohfis + list.m_count;
+
+	*begin = first;
+	*end = last;
+	return 0;
+}
+
+int AvContentHandlerBase::copy(HostAvchStatusMgr *status, const HostAvchOhfiList &list,
+			       int option)
+{
+	return copyList(status, list, option);
+}
+
+int AvContentHandlerBase::copyList(HostAvchStatusMgr *status, const HostAvchOhfiList &list,
+				   int option)
+{
+	const SceUInt64 *last;
+	const SceUInt64 *begin = NULL;
+	const SceUInt64 *end = NULL;
+	int ret;
+
+	ret = getCopyRange(&begin, &end, list);
+	if (ret != HOST_AVCH_STATUS_OK) {
+		if (ret == HOST_AVCH_STATUS_ERROR) {
+			ret = SCE_AVCH_ERROR_ABORTED;
+		} else if (ret == HOST_AVCH_STATUS_SKIP) {
+			ret = 0;
+		} else if (ret == 0) {
+			last = end;
+			ret = copyObjects(list, &begin, &last, option, status);
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::onCopyFinished(int result, HostAvchStatusMgr *status)
+{
+	return 0;
+}
+
+int AvContentHandlerBase::pause()
+{
+	return 0;
+}
+
+int AvContentHandlerBase::cancel()
+{
+	HostAvchTryLock lock(m_cancelLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	m_cancelCount++;
+	if (m_mtpClientManager != NULL) {
+		ret = m_mtpClientManager->CancelExecution();
+		avchConvertError(&ret, NULL);
+	} else {
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::setFilter(int stage, const HostAvchCallback &filter)
+{
+	if (stage != 0 || stage < 5)
+		m_filters[stage].m_callback = filter;
+	return 0;
+}
+
+int AvContentHandlerBase::setFolderHandler(HostAvchFolderHandler *handler)
+{
+	if (handler == NULL) {
+		m_folderHandler = NULL;
+		return -1;
+	}
+	m_folderHandler = handler;
+	return 0;
+}
+
+int AvContentHandlerBase::toMtpHandle(SceUInt64 ohfi)
+{
+	if (ohfi == AVCH_ROOT_OHFI)
+		return getRootHandle();
+	return (int)ohfi;
+}
+
+void AvContentHandlerBase::clearCancel()
+{
+	if (m_lock->TryLock() == 0) {
+		m_cancelCount = 0;
+		m_lock->Unlock();
+	}
+}
+
+int AvContentHandlerBase::getHostStorageSize(int storageId, void *info)
+{
+	paf::thread::RMutexLock lock(m_lock);
+
+	return m_mtpClientManager->GetHostStorageSize(storageId, info);
+}
+
+bool AvContentHandlerBase::isCanceled() const
+{
+	return m_cancelCount != 0;
+}
+
+/* a call that reads or writes the host's content starts (true) or ends (false) */
+void AvContentHandlerBase::setAccessing(bool accessing)
+{
+	if (accessing)
+		m_accessCount++;
+	else if (m_accessCount != 0)
+		m_accessCount--;
+}
+
+int AvContentHandlerBase::onImportStart()
+{
+	return 0;
+}
+
+int AvContentHandlerBase::onImportStop()
+{
+	return 0;
+}
+
+int AvContentHandlerBase::onInitialize()
+{
+	return 0;
+}
+
+int AvContentHandlerBase::onFinalize()
+{
+	return 0;
+}
+
+int AvContentHandlerBase::onImportItemStart(const SceUInt64 *targets)
+{
+	return 0;
+}
+
+int AvContentHandlerBase::onImportItemEnd(HostAvchCopyItem *item)
+{
+	return 0;
+}
+
+void AvContentHandlerBase::normalizePath(paf::string *path)
+{
+}
+
+int AvContentHandlerBase::cancelTransfer()
+{
+	HostAvchTryLock lock(m_cancelLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	ret = m_mtpClientManager->CancelExecution();
+	avchConvertError(&ret, NULL);
+	return ret;
+}
+
+void AvContentHandlerBase::onExportEnd(HostAvchCopyItem *item)
+{
+}
+
+int AvContentHandlerBase::notifyProgress(int event, const HostAvchPropertyList *list,
+					 HostAvchStatusMgr *status)
+{
+	return 0;
+}
+
+/* removes an exported object's content from the database */
+int AvContentHandlerBase::exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi)
+{
+	int ret;
+
+	if (ohfi == (SceUInt64)-1) {
+		ret = SCE_AVCH_ERROR_INVALID_ARGUMENT;
+	} else if (m_contentOperation == NULL) {
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	} else {
+		paf::vector<SceInt64> ids;
+		ids.push_back(ohfi);
+		ContentOperationOption option;
+		option.transaction = false;
+		option.modulesLoaded = true;
+		ContentOperation *operation = m_contentOperation;
+		ret = SceContentOperation_70B406BD(operation, &ids, getSchemaName(),
+						   avchGetCollaboContentType(getStorageType()),
+						   &option);
+	}
+	return ret;
+}
+
+HostContentCacheMgr *AvContentHandlerBase::getContentCacheMgr()
+{
+	return s_contentCacheMgr;
+}
+
+paf::job::JobQueue *AvContentHandlerBase::getJobQueue(int index)
+{
+	if (index < 4)
+		return s_jobQueues[index];
+	return NULL;
+}
+
+int AvContentHandlerBase::isExportSupported()
+{
+	return 1;
+}
+
+SceUInt64 AvContentHandlerBase::toObjectHandle(SceUInt32 handle)
+{
+	switch (handle) {
+	case 1:
+	case 2:
+	case 3:
+		return AVCH_ROOT_OHFI;
+	default:
+		return handle;
+	}
+}
+
+int AvContentHandlerBase::onObjectInfoReceived()
+{
+	return 0;
+}
+
+/* the size the host's data is read in */
+int AvContentHandlerBase::getReadUnitSize()
+{
+	return 0x3000;
+}
+
+int AvContentHandlerBase::getRootHandle(int *handle)
+{
+	*handle = getRootHandle();
+	return 0;
+}
+
+void AvContentHandlerBase::onCopyEnd()
+{
+}
+
+bool AvContentHandlerBase::isCanceledCallback(void *userdata)
+{
+	AvContentHandlerBase *handler = static_cast<AvContentHandlerBase *>(userdata);
+
+	return handler != NULL && handler->isCanceled();
+}
+
+int AvContentHandlerBase::isImportSupported()
+{
+	return 1;
+}
+
+int AvContentHandlerBase::beginCopy(const void *request, HostAvchStatusMgr *status)
+{
+	return 0;
+}

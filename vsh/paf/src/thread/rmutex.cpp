@@ -62,8 +62,8 @@ void RMutex::Unlock()
 #endif
 }
 
-/* True when another thread owns the mutex. */
-bool RMutex::TryLock()
+/* 1 when another thread owns the mutex, 0 once taken. */
+int RMutex::TryLock()
 {
 #ifdef PAF_STATIC_BUILD
 	return SceLibKernel_9EF798C1(&m_mutex, 1) == SCE_KERNEL_ERROR_LW_MUTEX_FAILED_TO_OWN;
@@ -71,10 +71,10 @@ bool RMutex::TryLock()
 	int result = sceKernelTryLockLwMutex(&m_mutex, 1);
 
 	if (result == SCE_KERNEL_ERROR_LW_MUTEX_FAILED_TO_OWN)
-		return true;
+		return 1;
 	if (result != SCE_OK)
 		common_internal::on_error();
-	return false;
+	return 0;
 #endif
 }
 
