@@ -17,6 +17,7 @@
 #include <thread/thread.h>
 #include <dbutil/value.h>
 #include <dbutil/connection.h>
+#include <common/shared_ptr.h>
 
 /* avch_module.cpp */
 int avchGetDeviceSize(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
@@ -33,6 +34,9 @@ int avchTruncateFileNameKeepTwoExtensions(const paf::string &name, paf::string *
 int avchGetUtf8CharCount(const paf::string &str, int maxChars, SceUInt32 *byteSize);
 int avchTruncateUtf8(const paf::string &str, paf::string *out, int maxChars);
 int avchCopyUtf8(const char *src, paf::string *out, SceSize maxSize);
+
+/* whether id is a property the host knows (0..77; not written yet, 0x81012A90; name ours) */
+bool avchIsValidPropertyId(int id);
 
 /*
  * What the handler's calls return. The names are the module's own: its error-name table
@@ -90,6 +94,7 @@ enum HostAvchPropertyType {
 enum HostAvchPropertyId {
 	HOST_AVCH_PROPERTY_TITLE = 2,
 	HOST_AVCH_PROPERTY_FOLDER_NUM_OF_CHILD_FOLDERS = 21,
+	HOST_AVCH_PROPERTY_HOST_FILE_NAME = 41,
 	HOST_AVCH_PROPERTY_IS_TITLE_REPLACEMENT_REQUIRED = 48,
 	HOST_AVCH_PROPERTY_FOLDER_TYPE = 49,
 	HOST_AVCH_PROPERTY_ID_MAX = 67
@@ -514,8 +519,81 @@ public:
 
 /* the status manager of a running call (vtable 0x8103F4D0; not written yet) */
 class HostAvchStatusMgr;
-/* one object a copy moves (vtables 0x8103EFF0 / 0x8103F824; not written yet) */
-class HostAvchCopyItem;
+/* the bytes an object is saved to between calls */
+typedef paf::vector<SceUInt8, dbutil::Allocator<SceUInt8> > HostAvchSerialBuffer;
+
+/*
+ * An object that saves itself to a byte buffer and loads itself back (vtable 0x8103EC48). Each
+ * method takes the offset to start at and returns the offset after its bytes. The class and
+ * method names are ours.
+ */
+class HostAvchSerializable {
+public:
+	virtual ~HostAvchSerializable()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const = 0;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset) = 0;
+};
+
+/* the 28-byte record an item may carry (vtable 0x8103EFD8; not written yet; name ours) */
+class HostAvchItemRecord;
+
+/*
+ * One object a call works through (vtable 0x8103EFF0). The status manager reads it while the
+ * call runs and saves it with the call. The class and member names are ours, from their users.
+ */
+class HostAvchItem : public HostAvchSerializable {
+public:
+	virtual ~HostAvchItem()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	int m_type;			  /* 1 for a file */
+	paf::string m_path;		  /* the local file */
+	HostAvchStatusMgr *m_statusMgr;	  /* the call's status manager */
+	int m_conflictResult;		  /* how a same-named object is handled: 1..4 */
+	int m_conflictOption;
+	SceUInt64 m_size;
+	HostAvchPropertyList m_properties; /* the object's properties */
+	int m_state;
+	int m_error;
+	paf::common::SharedPtr<HostAvchItemRecord> m_record;
+	int m_storageIndex;		  /* from the avchId property */
+	SceUInt64 m_parentOhfi;
+};
+
+/*
+ * One object a copy moves (vtable 0x8103F824, 208 bytes). The member names are ours, from their
+ * users.
+ */
+class HostAvchCopyItem : public HostAvchItem {
+public:
+	virtual ~HostAvchCopyItem()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	SceUInt64 m_srcHandle;		/* the object on the other side */
+	SceUInt64 m_dstOhfi;		/* the same-named object already there, -1 for none */
+	paf::string m_dstName;
+	paf::string m_backupPath;	/* the old file while it is overwritten */
+	bool m_hasBackup;
+	paf::string m_dir;		/* the folder the file is written to */
+	SceUInt64 m_registeredOhfi;	/* the object the copy registered */
+	int m_transferState;
+	int m_transferError;
+	SceUInt64 m_transferred;
+	paf::string m_tempPath;
+	paf::string m_fileName;
+	bool m_fileNameSet;
+};
 
 namespace paf {
 namespace job {
@@ -605,9 +683,9 @@ public:
 	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
 	virtual int cancelTransfer();
 	virtual int exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi);
-	virtual int exportFinishItem(HostAvchCopyItem *item);
+	virtual void exportFinishItem(HostAvchCopyItem *item);
 	/* STUB 54 */
-	virtual int exportRemoveItem(HostAvchCopyItem *item);
+	virtual void exportRemoveItem(HostAvchCopyItem *item);
 	virtual void onExportEnd(HostAvchCopyItem *item);
 	/* STUB 56 */
 	virtual int exportCleanupItem(HostAvchCopyItem *item);
@@ -647,6 +725,11 @@ public:
 
 	static HostContentCacheMgr *getContentCacheMgr();
 	static paf::job::JobQueue *getJobQueue(int index);
+	/* the names of these two are ours */
+	int receiveSpecifiedMetadata(const HostAvchMetadataRequest &request,
+				     HostAvchPropertyList *list, HostAvchStatusMgr *status);
+	int getThumbnail(SceUInt64 ohfi, int type, HostAvchPropertyValue *value,
+			 HostAvchPropertyList *list);
 	void initSubtypeMap();
 	void clearCancel();
 	bool isCanceled() const;

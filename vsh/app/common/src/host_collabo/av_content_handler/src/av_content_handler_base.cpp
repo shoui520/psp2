@@ -291,6 +291,80 @@ int AvContentHandlerBase::exportRegisterContent(HostAvchCopyItem *item, SceUInt6
 	return ret;
 }
 
+/* removes what an export left behind: a partial file, or the file it wrote to the host's folder */
+void AvContentHandlerBase::exportFinishItem(HostAvchCopyItem *item)
+{
+	paf::string path;
+
+	if (item->m_type == 1) {
+		if (!item->m_hasBackup) {
+			if (item->m_path.find(".part") != paf::string::npos) {
+				path = item->m_path;
+			} else {
+				if (item->m_dir.size() == 0)
+					return;
+				path = item->m_dir;
+				path.append(1, '/');
+				HostAvchPropertyValue value;
+				item->m_properties.Get(HOST_AVCH_PROPERTY_HOST_FILE_NAME, &value);
+				paf::string name;
+				if (value.m_string.size() <= 192)
+					name = value.m_string;
+				else
+					avchTruncateFileName(value.m_string, &name, 192, 192);
+				path.append(name);
+			}
+			avchRemoveFileAndDir(path.c_str(), NULL);
+			onExportEnd(item);
+		}
+	} else if (item->m_path.size() != 0) {
+		avchRemoveFileAndDir(item->m_path.c_str(), NULL);
+	}
+}
+
+/* reads one property other than the thumbnail from the host (name ours) */
+static int readMetadataProperty(AvContentHandlerBase *handler, const int *propertyId,
+				SceUInt64 ohfi, HostAvchPropertyValue *value)
+{
+	HostAvchMetadataRequest request(ohfi);
+	request.m_propertyIds.push_back(*propertyId);
+	HostAvchPropertyList list;
+	int ret = handler->receiveSpecifiedMetadata(request, &list, NULL);
+
+	if (ret != 0)
+		return ret;
+	if (list.m_values.size() != 0) {
+		*value = list.m_values[0];
+		return ret;
+	}
+	value->Clear();
+	return ret;
+}
+
+/* reads one property of an object; property 1 is its thumbnail */
+int AvContentHandlerBase::getPropertyValue(const int *propertyId, SceUInt64 ohfi,
+					   HostAvchPropertyValue *value)
+{
+	if (!avchIsValidPropertyId(*propertyId))
+		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (*propertyId == 1)
+		ret = getThumbnail(ohfi, 1, value, NULL);
+	else
+		ret = readMetadataProperty(this, propertyId, ohfi, value);
+	return ret;
+}
+
+void AvContentHandlerBase::exportRemoveItem(HostAvchCopyItem *item)
+{
+	avchRemoveFileAndDir(item->m_path.c_str(), item->m_dir.c_str());
+}
+
 HostContentCacheMgr *AvContentHandlerBase::getContentCacheMgr()
 {
 	return s_contentCacheMgr;
