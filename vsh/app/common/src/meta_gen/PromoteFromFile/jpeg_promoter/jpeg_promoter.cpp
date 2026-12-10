@@ -102,6 +102,39 @@ struct TiffTagEntry {
 	int64_t fileOffset;	/* +0x20 */
 };
 
+#pragma pack(push, 1)
+struct TiffIfdEntryRaw {
+	uint16_t tag;
+	uint16_t type;
+	uint32_t count;
+	union {
+		uint32_t valueOrOffset;
+		uint16_t inlineU16;
+		uint8_t inlineBytes[4];
+	} val;
+};
+
+struct JpegSofHeader {
+	uint8_t precision;
+	uint16_t height;
+	uint16_t width;
+	uint8_t numComponents;
+};
+
+struct JpegSofComponent {
+	uint8_t componentId;
+	uint8_t samplingFactors;
+	uint8_t quantTableId;
+};
+
+struct IptcRecordHeader {
+	uint8_t tagMarker;
+	uint8_t recordNum;
+	uint8_t datasetNum;
+	uint16_t dataSize;
+};
+#pragma pack(pop)
+
 class TiffIfdParser : public PhotoPromoter {
 public:
 	__attribute__((noinline)) TiffIfdParser();
@@ -158,14 +191,14 @@ public:
 	__attribute__((noinline)) int ParseMakerNote();
 
 protected:
-	int32_t m_reservedA8;		/* +0xA8 */
+	int32_t m_jpegState;		/* +0xA8 */
 	JpegSegment m_seg;		/* +0xB0..+0xC7 (24B, 8B aligned) */
 	JpegSegment m_thumbSeg;		/* +0xC8..+0xDF (24B, 8B aligned) */
 	uint32_t m_flags;		/* +0xE0: bit 0=SOF2, bit 2=Exif */
 	uint32_t m_exifIfdOffset;	/* +0xE4 */
 	uint32_t m_gpsIfdOffset;	/* +0xE8 */
 	uint8_t m_parsedExif;		/* +0xEC */
-	uint8_t m_flagED;		/* +0xED */
+	uint8_t m_parsedGps;		/* +0xED */
 	uint32_t m_sofCount;		/* +0xF0 */
 	uint8_t m_numComponents;	/* +0xF4 */
 	uint32_t m_app2Type;		/* +0xF8 */
@@ -312,7 +345,9 @@ int TiffIfdParser::ParseIfd(int ifdKind)
 		return (int)0x80103F02;
 	}
 
-	uint32_t nextOff = *(uint32_t *)(buf + (uint32_t)m_entryCount * 12u);
+	const TiffIfdEntryRaw *entries = (const TiffIfdEntryRaw *)(const void *)buf;
+	const uint32_t *nextIfdPtr = (const uint32_t *)(const void *)(entries + m_entryCount);
+	uint32_t nextOff = *nextIfdPtr;
 	if (m_byteOrder == 1)
 		nextOff = SwapU32(nextOff);
 	m_nextIfdOffset = nextOff;
@@ -320,12 +355,12 @@ int TiffIfdParser::ParseIfd(int ifdKind)
 
 	int ret = 0;
 	for (int i = 0; i < (int)m_entryCount; ++i) {
-		uint8_t *ent = buf + i * 12;
+		const TiffIfdEntryRaw *ent = &entries[i];
 		sce_paf_memset(&m_tag, 0, sizeof(m_tag));
 		m_tag.fileOffset = afterCountPos + (int64_t)(i * 12);
 
-		uint16_t tag = *(uint16_t *)(ent + 0);
-		uint16_t type = *(uint16_t *)(ent + 2);
+		uint16_t tag = ent->tag;
+		uint16_t type = ent->type;
 		if (m_byteOrder == 1) {
 			tag = SwapU16(tag);
 			type = SwapU16(type);
@@ -336,14 +371,14 @@ int TiffIfdParser::ParseIfd(int ifdKind)
 		if (type == 0 || type > 12)
 			continue;
 
-		uint32_t cnt = *(uint32_t *)(ent + 4);
+		uint32_t cnt = ent->count;
 		if (m_byteOrder == 1)
 			cnt = SwapU32(cnt);
 		m_tag.count = cnt;
 
 		uint32_t totalBytes = kTiffTypeSizes[type] * cnt;
 		m_tag.byteSize = totalBytes;
-		sce_paf_memcpy(m_tag.rawEntry, ent, 12);
+		sce_paf_memcpy(m_tag.rawEntry, ent, sizeof(TiffIfdEntryRaw));
 
 		if ((int64_t)totalBytes > m_reader->GetFileSize()) {
 			ret = (int)0x80103F02;
@@ -360,11 +395,11 @@ int TiffIfdParser::ParseIfd(int ifdKind)
 			case 2:
 			case 6:
 			case 7:
-				sce_paf_memcpy(&m_tag.inlineVal, ent + 8, totalBytes);
+				sce_paf_memcpy(&m_tag.inlineVal, ent->val.inlineBytes, totalBytes);
 				ret = OnTag(m_tag.tag);
 				break;
 			case 3: {
-				uint16_t v = *(uint16_t *)(ent + 8);
+				uint16_t v = ent->val.inlineU16;
 				if (m_byteOrder == 1)
 					v = SwapU16(v);
 				m_tag.inlineVal = v;
@@ -373,7 +408,7 @@ int TiffIfdParser::ParseIfd(int ifdKind)
 			}
 			case 4:
 			case 11: {
-				uint32_t v = *(uint32_t *)(ent + 8);
+				uint32_t v = ent->val.valueOrOffset;
 				if (m_byteOrder == 1)
 					v = SwapU32(v);
 				m_tag.inlineVal = v;
@@ -385,7 +420,7 @@ int TiffIfdParser::ParseIfd(int ifdKind)
 				break;
 			}
 		} else {
-			uint32_t off = *(uint32_t *)(ent + 8);
+			uint32_t off = ent->val.valueOrOffset;
 			if (m_byteOrder == 1)
 				off = SwapU32(off);
 			m_tag.valueOffset = off;
@@ -449,12 +484,12 @@ int TiffIfdParser::ReadTagData(void *buf, uint32_t size, uint32_t *outRead)
 
 JpegParserBase::JpegParserBase()
 	: TiffIfdParser(),
-	  m_reservedA8(0),
+	  m_jpegState(0),
 	  m_flags(0),
 	  m_exifIfdOffset(0),
 	  m_gpsIfdOffset(0),
 	  m_parsedExif(0),
-	  m_flagED(0),
+	  m_parsedGps(0),
 	  m_sofCount(0),
 	  m_numComponents(0),
 	  m_app2Type(0)
@@ -546,16 +581,18 @@ int JpegParserBase::ParseSof(int kind)
 		return (int)0x80103F02;
 	}
 
-	uint16_t height = SwapU16(*(uint16_t *)(buf + 1));
-	uint16_t width = SwapU16(*(uint16_t *)(buf + 3));
-	uint8_t comps = buf[5];
+	const JpegSofHeader *sof = (const JpegSofHeader *)(const void *)buf;
+	uint16_t height = SwapU16(sof->height);
+	uint16_t width = SwapU16(sof->width);
+	uint8_t comps = sof->numComponents;
 	m_numComponents = comps;
 
-	uint8_t c0 = 0, c1 = 0, c2 = 0;
+	uint8_t lumaSampling = 0, cbSampling = 0, crSampling = 0;
 	if (comps == 3) {
-		c0 = buf[7];
-		c1 = buf[10];
-		c2 = buf[13];
+		const JpegSofComponent *comp = (const JpegSofComponent *)(const void *)(sof + 1);
+		lumaSampling = comp[0].samplingFactors;
+		cbSampling = comp[1].samplingFactors;
+		crSampling = comp[2].samplingFactors;
 	}
 
 	m_fields[wField].valid = true;
@@ -581,22 +618,22 @@ int JpegParserBase::ParseSof(int kind)
 	m_fields[codecField].count = 1;
 
 	if (subField != 99) {
-		if (c0 == 0x11 && c1 == 0x11 && c2 == 0x11) {
+		if (lumaSampling == 0x11 && cbSampling == 0x11 && crSampling == 0x11) {
 			m_fields[subField].valid = true;
 			m_fields[subField].intVal = 1;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
-		} else if (c0 == 0x21 && c1 == 0x11 && c2 == 0x11) {
+		} else if (lumaSampling == 0x21 && cbSampling == 0x11 && crSampling == 0x11) {
 			m_fields[subField].valid = true;
 			m_fields[subField].intVal = 2;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
-		} else if (c0 == 0x22 && c1 == 0x11 && c2 == 0x11) {
+		} else if (lumaSampling == 0x22 && cbSampling == 0x11 && crSampling == 0x11) {
 			m_fields[subField].valid = true;
 			m_fields[subField].intVal = 3;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
 			m_fields[subField].count = 1;
-		} else if (c0 == 0x41 && c1 == 0x11 && c2 == 0x11) {
+		} else if (lumaSampling == 0x41 && cbSampling == 0x11 && crSampling == 0x11) {
 			m_fields[subField].valid = true;
 			m_fields[subField].intVal = 4;
 			m_fields[subField].type = PHOTO_FIELD_INT32;
@@ -628,12 +665,13 @@ int JpegParserBase::ParseApp13Iptc()
 		SceSize pos = 0;
 		char *p = buf;
 		while (pos + 5 < len) {
-			if (p[0] == 28) {
-				uint16_t recLen = SwapU16(*(uint16_t *)(p + 3));
+			const IptcRecordHeader *rec = (const IptcRecordHeader *)(const void *)p;
+			if (rec->tagMarker == 28) {
+				uint16_t recLen = SwapU16(rec->dataSize);
 				if (recLen != 0) {
 					if (recLen > 2000)
 						break;
-					if (p[1] == 2 && p[2] == 120) {
+					if (rec->recordNum == 2 && rec->datasetNum == 120) {
 						char *caption = p + 5;
 						if (caption + recLen <= buf + len) {
 							if (m_fields[23].AllocBuffer((SceSize)recLen + 1) != 0) {
@@ -1022,6 +1060,7 @@ int JpegParserBase::ParseMakerNote()
 int JpegParserBase::OnTag(uint16_t tag)
 {
 	int fieldId = 99;
+	bool applyGeneric = false;
 
 	if (tag > 514) {
 		if (tag == 37510) {
@@ -1030,7 +1069,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 				return 0;
 			uint32_t sz = m_tag.byteSize;
 			if (sz <= 8)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			if (sz > 0x2000)
 				sz = 0x2000;
 			uint8_t *buf = (uint8_t *)sce_paf_malloc(sz + 1);
@@ -1039,7 +1078,7 @@ int JpegParserBase::OnTag(uint16_t tag)
 			sce_paf_memset(buf, 0, sz + 1);
 			uint32_t got = 0;
 			if (ReadTagData(buf, sz, &got) != 0)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 
 			if (got > 8) {
 				int enc = 0;
@@ -1095,46 +1134,50 @@ int JpegParserBase::OnTag(uint16_t tag)
 			}
 			sce_paf_free(buf);
 			if (fieldId == 99)
-				goto unhandled;
-			goto apply_generic;
+				return OnUnhandledTag(tag);
+			applyGeneric = true;
+		} else {
+			switch (tag) {
+			case 37500: /* MakerNote */
+				fieldId = 93;
+				ParseMakerNote();
+				applyGeneric = true;
+				break;
+			case 36867: /* DateTimeOriginal */
+				m_fields[77].type = 4;
+				fieldId = 77;
+				applyGeneric = true;
+				break;
+			case 36864: /* ExifVersion */
+				m_fields[76].type = PHOTO_FIELD_STRING;
+				fieldId = 76;
+				applyGeneric = true;
+				break;
+			case 34853: /* GPSInfoIFDPointer */
+				m_gpsIfdOffset = m_tag.inlineVal;
+				return OnUnhandledTag(tag);
+			case 34665: /* ExifIFDPointer */
+				m_exifIfdOffset = m_tag.inlineVal;
+				return OnUnhandledTag(tag);
+			case 33432: /* Copyright */
+				m_fields[64].type = PHOTO_FIELD_STRING;
+				fieldId = 64;
+				applyGeneric = true;
+				break;
+			default:
+				return OnUnhandledTag(tag);
+			}
 		}
-
-		switch (tag) {
-		case 37500: /* MakerNote */
-			fieldId = 93;
-			ParseMakerNote();
-			goto apply_generic;
-		case 36867: /* DateTimeOriginal */
-			m_fields[77].type = 4;
-			fieldId = 77;
-			goto apply_generic;
-		case 36864: /* ExifVersion */
-			m_fields[76].type = PHOTO_FIELD_STRING;
-			fieldId = 76;
-			goto apply_generic;
-		case 34853: /* GPSInfoIFDPointer */
-			m_gpsIfdOffset = m_tag.inlineVal;
-			goto unhandled;
-		case 34665: /* ExifIFDPointer */
-			m_exifIfdOffset = m_tag.inlineVal;
-			goto unhandled;
-		case 33432: /* Copyright */
-			m_fields[64].type = PHOTO_FIELD_STRING;
-			fieldId = 64;
-			goto apply_generic;
-		default:
-			goto unhandled;
-		}
-	}
-
-	if (tag > 281) {
+	} else if (tag > 281) {
 		switch (tag) {
 		case 282: /* XResolution */
 			fieldId = 60;
-			goto apply_generic;
+			applyGeneric = true;
+			break;
 		case 283: /* YResolution */
 			fieldId = 61;
-			goto apply_generic;
+			applyGeneric = true;
+			break;
 		case 296: /* ResolutionUnit */
 			if (m_ifdKind == 2)
 				return 0;
@@ -1149,60 +1192,62 @@ int JpegParserBase::OnTag(uint16_t tag)
 			m_fields[62].type = PHOTO_FIELD_STRING;
 			m_fields[62].count = 1;
 			m_fields[62].valid = true;
-			goto apply_generic;
+			applyGeneric = true;
+			break;
 		case 513: /* JPEGInterchangeFormat */
 			if (m_tag.type != 4 || m_tag.count != 1)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			if (m_tag.inlineVal <= 8 || m_tag.inlineVal >= m_seg.len)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			fieldId = 69;
 			m_fields[69].type = PHOTO_FIELD_INT32;
 			m_fields[69].valid = true;
 			m_fields[69].count = 1;
 			m_fields[69].intVal = (int32_t)(m_tag.inlineVal + (uint32_t)m_tiffBaseOffset);
-			goto apply_generic;
+			applyGeneric = true;
+			break;
 		case 514: /* JPEGInterchangeFormatLength */ {
 			if (!m_fields[69].valid || m_tag.type != 4 || m_tag.count != 1)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			if (m_tag.inlineVal >= m_seg.len)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			int64_t thumbOff = (int64_t)m_fields[69].intVal;
 			int64_t segEnd = m_seg.pos + (int64_t)m_seg.len;
 			if (thumbOff <= m_seg.pos || thumbOff >= segEnd ||
 			    thumbOff + (int64_t)m_tag.inlineVal > segEnd)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			fieldId = 70;
 			m_fields[70].type = PHOTO_FIELD_INT32;
 			m_fields[70].intVal = (int32_t)m_tag.inlineVal;
 			m_fields[70].valid = true;
 			m_fields[70].count = 1;
-			goto apply_generic;
+			applyGeneric = true;
+			break;
 		}
 		default:
-			goto unhandled;
+			return OnUnhandledTag(tag);
 		}
-	}
-
-	if (tag <= 255) {
+	} else if (tag <= 255) {
 		if (tag == 0 || tag > 18)
-			goto unhandled;
+			return OnUnhandledTag(tag);
 		switch (tag) {
 		case 1: /* GPSLatitudeRef */
 			fieldId = 28;
+			applyGeneric = true;
 			break;
 		case 2: /* GPSLatitude */ {
 			uint32_t dms[6];
 			sce_paf_memset(dms, 0, sizeof(dms));
 			if (m_tag.count != 3 || m_tag.byteSize != 24)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			int r = ReadTagData(dms, 24, NULL);
 			if (r != 0)
 				return r;
 			if (!m_fields[28].valid || m_fields[28].strLen != 2)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			const char *ref = (const char *)m_fields[28].allocBuf;
 			if ((ref[0] != 'S' || ref[1] != '\0') && (ref[0] != 'N' || ref[1] != '\0'))
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			double deg = (ref[0] == 'N') ? ParseDmsToDegrees(dms, true)
 						     : ParseDmsToDegrees(dms, false);
 			fieldId = PHOTO_F_LATITUDE;
@@ -1210,24 +1255,26 @@ int JpegParserBase::OnTag(uint16_t tag)
 			m_fields[PHOTO_F_LATITUDE].valid = true;
 			m_fields[PHOTO_F_LATITUDE].type = PHOTO_FIELD_DOUBLE;
 			m_fields[PHOTO_F_LATITUDE].count = 1;
+			applyGeneric = true;
 			break;
 		}
 		case 3: /* GPSLongitudeRef */
 			fieldId = 29;
+			applyGeneric = true;
 			break;
 		case 4: /* GPSLongitude */ {
 			uint32_t dms[6];
 			sce_paf_memset(dms, 0, sizeof(dms));
 			if (m_tag.count != 3 || m_tag.byteSize != 24)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			int r = ReadTagData(dms, 24, NULL);
 			if (r != 0)
 				return r;
 			if (!m_fields[29].valid || m_fields[29].strLen != 2)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			const char *ref = (const char *)m_fields[29].allocBuf;
 			if ((ref[0] != 'W' || ref[1] != '\0') && (ref[0] != 'E' || ref[1] != '\0'))
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			double deg = (ref[0] == 'E') ? ParseDmsToDegrees(dms, true)
 						     : ParseDmsToDegrees(dms, false);
 			fieldId = PHOTO_F_LONGITUDE;
@@ -1235,15 +1282,17 @@ int JpegParserBase::OnTag(uint16_t tag)
 			m_fields[PHOTO_F_LONGITUDE].valid = true;
 			m_fields[PHOTO_F_LONGITUDE].type = PHOTO_FIELD_DOUBLE;
 			m_fields[PHOTO_F_LONGITUDE].count = 1;
+			applyGeneric = true;
 			break;
 		}
 		case 5: /* GPSAltitudeRef */
 			fieldId = 30;
+			applyGeneric = true;
 			break;
 		case 6: /* GPSAltitude */ {
 			uint32_t rat[2] = { 0, 0 };
 			if (m_tag.count != 1 || m_tag.byteSize != 8)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			int r = ReadTagData(rat, 8, NULL);
 			if (r != 0)
 				return r;
@@ -1252,24 +1301,25 @@ int JpegParserBase::OnTag(uint16_t tag)
 				rat[1] = SwapU32(rat[1]);
 			}
 			if (rat[1] == 0 || !m_fields[30].valid)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			double alt = (double)rat[0] / (double)rat[1];
 			uint8_t altRef = *(const uint8_t *)m_fields[30].allocBuf;
 			if (altRef == 1)
 				alt = -alt;
 			else if (altRef != 0)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			fieldId = PHOTO_F_ALTITUDE;
 			m_fields[PHOTO_F_ALTITUDE].doubleVal = alt;
 			m_fields[PHOTO_F_ALTITUDE].valid = true;
 			m_fields[PHOTO_F_ALTITUDE].type = PHOTO_FIELD_DOUBLE;
 			m_fields[PHOTO_F_ALTITUDE].count = 1;
+			applyGeneric = true;
 			break;
 		}
 		case 16: /* GPSImgDirectionRef */ {
 			char ref[2] = { 0, 0 };
 			if (m_tag.byteSize != 2)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			sce_paf_memcpy(ref, &m_tag.inlineVal, 2);
 			fieldId = 32;
 			if (ref[0] == 'T' && ref[1] == '\0')
@@ -1281,12 +1331,13 @@ int JpegParserBase::OnTag(uint16_t tag)
 			m_fields[32].valid = true;
 			m_fields[32].type = PHOTO_FIELD_INT32;
 			m_fields[32].count = 1;
+			applyGeneric = true;
 			break;
 		}
 		case 17: /* GPSImgDirection */ {
 			uint32_t rat[2] = { 0, 0 };
 			if (m_tag.count != 1 || m_tag.byteSize != 8)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			int r = ReadTagData(rat, 8, NULL);
 			if (r != 0)
 				return r;
@@ -1295,37 +1346,39 @@ int JpegParserBase::OnTag(uint16_t tag)
 				rat[1] = SwapU32(rat[1]);
 			}
 			if (rat[1] == 0)
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			fieldId = 31;
 			m_fields[31].doubleVal = (double)rat[0] / (double)rat[1];
 			m_fields[31].valid = true;
 			m_fields[31].type = PHOTO_FIELD_DOUBLE;
 			m_fields[31].count = 1;
+			applyGeneric = true;
 			break;
 		}
 		case 18: /* GPSMapDatum */
 			fieldId = 33;
+			applyGeneric = true;
 			break;
 		default:
-			goto unhandled;
+			return OnUnhandledTag(tag);
 		}
-		goto apply_generic;
-	}
-
-	if (tag > 269) {
+	} else if (tag > 269) {
 		if (tag <= 274) {
 			switch (tag) {
 			case 270: /* ImageDescription */
 				if (m_fields[57].valid)
 					return 0;
 				fieldId = 57;
-				goto apply_generic;
+				applyGeneric = true;
+				break;
 			case 271: /* Make */
 				fieldId = 58;
-				goto apply_generic;
+				applyGeneric = true;
+				break;
 			case 272: /* Model */
 				fieldId = 59;
-				goto apply_generic;
+				applyGeneric = true;
+				break;
 			case 274: /* Orientation */
 				if (m_ifdKind == 2)
 					return 0;
@@ -1334,148 +1387,153 @@ int JpegParserBase::OnTag(uint16_t tag)
 				m_fields[PHOTO_F_ORIENTATION_TYPE].valid = true;
 				m_fields[PHOTO_F_ORIENTATION_TYPE].type = PHOTO_FIELD_INT32;
 				m_fields[PHOTO_F_ORIENTATION_TYPE].count = 1;
-				goto apply_generic;
+				applyGeneric = true;
+				break;
 			default:
-				goto unhandled;
+				return OnUnhandledTag(tag);
 			}
+		} else {
+			return OnUnhandledTag(tag);
 		}
-		goto unhandled;
-	}
-
-	if (tag > 259)
-		goto unhandled;
-
-	switch (tag) {
-	case 256: /* ImageWidth */
-		if (m_ifdKind == 1) {
-			fieldId = 48;
-			goto apply_generic;
-		}
-		if (m_ifdKind == 2) {
-			fieldId = 72;
-			goto apply_generic;
-		}
-		goto unhandled;
-	case 257: /* ImageLength */
-		if (m_ifdKind == 1) {
-			fieldId = 49;
-			goto apply_generic;
-		}
-		if (m_ifdKind == 2) {
-			fieldId = 73;
-			goto apply_generic;
-		}
-		goto unhandled;
-	case 258: /* BitsPerSample */ {
-		m_fields[92].type = PHOTO_FIELD_STRING;
-		fieldId = 92;
-		if (m_fields[92].AllocBuffer(12) != 0)
-			return (int)0x80103F17;
-		int n = sce_paf_snprintf((char *)m_fields[92].allocBuf, 12, "%d", (int)m_tag.inlineVal);
-		m_fields[92].strPtr = (char *)m_fields[92].allocBuf;
-		m_fields[92].strLen = (SceSize)n;
-		m_fields[92].valid = true;
-		m_fields[92].type = PHOTO_FIELD_STRING;
-		m_fields[92].count = 1;
-		goto apply_generic;
-	}
-	case 259: /* Compression */
-		if (m_ifdCount <= 0)
-			goto unhandled;
-		fieldId = 71;
-		m_fields[71].intVal = (m_tag.inlineVal == 6) ? PHOTO_CODEC_JPEG : 0;
-		m_fields[71].type = PHOTO_FIELD_INT32;
-		m_fields[71].count = 1;
-		m_fields[71].valid = true;
-		goto apply_generic;
-	default:
-		goto unhandled;
-	}
-
-apply_generic:
-	if (m_fields[fieldId].valid) {
-		if (m_fields[fieldId].type == 4)
-			m_fields[fieldId].type = PHOTO_FIELD_STRING;
-	} else {
-		switch (m_tag.type) {
-		case 1:
-		case 2:
-		case 6:
-		case 7: {
-			uint32_t sz = m_tag.byteSize;
-			if (sz > 0x2000)
-				sz = 0x2000;
-			if (m_fields[fieldId].AllocBuffer(sz + 1) != 0)
+	} else if (tag <= 259) {
+		switch (tag) {
+		case 256: /* ImageWidth */
+			if (m_ifdKind == 1) {
+				fieldId = 48;
+				applyGeneric = true;
+			} else if (m_ifdKind == 2) {
+				fieldId = 72;
+				applyGeneric = true;
+			} else {
+				return OnUnhandledTag(tag);
+			}
+			break;
+		case 257: /* ImageLength */
+			if (m_ifdKind == 1) {
+				fieldId = 49;
+				applyGeneric = true;
+			} else if (m_ifdKind == 2) {
+				fieldId = 73;
+				applyGeneric = true;
+			} else {
+				return OnUnhandledTag(tag);
+			}
+			break;
+		case 258: /* BitsPerSample */ {
+			m_fields[92].type = PHOTO_FIELD_STRING;
+			fieldId = 92;
+			if (m_fields[92].AllocBuffer(12) != 0)
 				return (int)0x80103F17;
-			if (m_tag.byteSize > 4) {
-				int r = ReadTagData(m_fields[fieldId].allocBuf, sz, NULL);
+			int n = sce_paf_snprintf((char *)m_fields[92].allocBuf, 12, "%d", (int)m_tag.inlineVal);
+			m_fields[92].strPtr = (char *)m_fields[92].allocBuf;
+			m_fields[92].strLen = (SceSize)n;
+			m_fields[92].valid = true;
+			m_fields[92].type = PHOTO_FIELD_STRING;
+			m_fields[92].count = 1;
+			applyGeneric = true;
+			break;
+		}
+		case 259: /* Compression */
+			if (m_ifdCount <= 0)
+				return OnUnhandledTag(tag);
+			fieldId = 71;
+			m_fields[71].intVal = (m_tag.inlineVal == 6) ? PHOTO_CODEC_JPEG : 0;
+			m_fields[71].type = PHOTO_FIELD_INT32;
+			m_fields[71].count = 1;
+			m_fields[71].valid = true;
+			applyGeneric = true;
+			break;
+		default:
+			return OnUnhandledTag(tag);
+		}
+	} else {
+		return OnUnhandledTag(tag);
+	}
+
+	if (applyGeneric) {
+		if (m_fields[fieldId].valid) {
+			if (m_fields[fieldId].type == 4)
+				m_fields[fieldId].type = PHOTO_FIELD_STRING;
+		} else {
+			switch (m_tag.type) {
+			case 1:
+			case 2:
+			case 6:
+			case 7: {
+				uint32_t sz = m_tag.byteSize;
+				if (sz > 0x2000)
+					sz = 0x2000;
+				if (m_fields[fieldId].AllocBuffer(sz + 1) != 0)
+					return (int)0x80103F17;
+				if (m_tag.byteSize > 4) {
+					int r = ReadTagData(m_fields[fieldId].allocBuf, sz, NULL);
+					if (r != 0)
+						return r;
+				} else {
+					sce_paf_memcpy(m_fields[fieldId].allocBuf, &m_tag.inlineVal, sz);
+				}
+				if (m_fields[fieldId].type == 4) {
+					char *p = (char *)m_fields[fieldId].allocBuf;
+					for (uint32_t i = 0; i < sz; ++i) {
+						if (p[i] == ':') {
+							p[i] = '-';
+						} else if (p[i] == ' ') {
+							p[i] = 'T';
+							break;
+						}
+					}
+					if (sz == 20)
+						sz = 19;
+				}
+				m_fields[fieldId].valid = true;
+				m_fields[fieldId].count = 1;
+				m_fields[fieldId].strLen = sz;
+				m_fields[fieldId].type = PHOTO_FIELD_STRING;
+				m_fields[fieldId].strPtr = (char *)m_fields[fieldId].allocBuf;
+				break;
+			}
+			case 3:
+				m_fields[fieldId].intVal = (int32_t)m_tag.inlineVal;
+				m_fields[fieldId].valid = true;
+				m_fields[fieldId].type = PHOTO_FIELD_INT32;
+				m_fields[fieldId].count = 1;
+				break;
+			case 4:
+				m_fields[fieldId].intVal = (int32_t)m_tag.inlineVal;
+				m_fields[fieldId].valid = true;
+				if (m_fields[fieldId].type == 0)
+					m_fields[fieldId].type = PHOTO_FIELD_INT32;
+				m_fields[fieldId].count = 1;
+				break;
+			case 5:
+			case 10: {
+				if (m_tag.valueOffset == 0 || m_tag.count != 1 || m_tag.byteSize != 8)
+					break;
+				uint32_t rat[2] = { 0, 0 };
+				int r = ReadTagData(rat, 8, NULL);
 				if (r != 0)
 					return r;
-			} else {
-				sce_paf_memcpy(m_fields[fieldId].allocBuf, &m_tag.inlineVal, sz);
-			}
-			if (m_fields[fieldId].type == 4) {
-				char *p = (char *)m_fields[fieldId].allocBuf;
-				for (uint32_t i = 0; i < sz; ++i) {
-					if (p[i] == ':') {
-						p[i] = '-';
-					} else if (p[i] == ' ') {
-						p[i] = 'T';
-						break;
-					}
+				if (m_byteOrder == 1) {
+					rat[0] = SwapU32(rat[0]);
+					rat[1] = SwapU32(rat[1]);
 				}
-				if (sz == 20)
-					sz = 19;
-			}
-			m_fields[fieldId].valid = true;
-			m_fields[fieldId].count = 1;
-			m_fields[fieldId].strLen = sz;
-			m_fields[fieldId].type = PHOTO_FIELD_STRING;
-			m_fields[fieldId].strPtr = (char *)m_fields[fieldId].allocBuf;
-			break;
-		}
-		case 3:
-			m_fields[fieldId].intVal = (int32_t)m_tag.inlineVal;
-			m_fields[fieldId].valid = true;
-			m_fields[fieldId].type = PHOTO_FIELD_INT32;
-			m_fields[fieldId].count = 1;
-			break;
-		case 4:
-			m_fields[fieldId].intVal = (int32_t)m_tag.inlineVal;
-			m_fields[fieldId].valid = true;
-			if (m_fields[fieldId].type == 0)
-				m_fields[fieldId].type = PHOTO_FIELD_INT32;
-			m_fields[fieldId].count = 1;
-			break;
-		case 5:
-		case 10: {
-			if (m_tag.valueOffset == 0 || m_tag.count != 1 || m_tag.byteSize != 8)
+				if (m_fields[fieldId].AllocBuffer(64) != 0)
+					return (int)0x80103F17;
+				int n = sce_paf_snprintf((char *)m_fields[fieldId].allocBuf, 64,
+							 "%d/%d", (int)rat[0], (int)rat[1]);
+				m_fields[fieldId].strPtr = (char *)m_fields[fieldId].allocBuf;
+				m_fields[fieldId].strLen = (SceSize)n;
+				m_fields[fieldId].valid = true;
+				m_fields[fieldId].type = PHOTO_FIELD_STRING;
+				m_fields[fieldId].count = 1;
 				break;
-			uint32_t rat[2] = { 0, 0 };
-			int r = ReadTagData(rat, 8, NULL);
-			if (r != 0)
-				return r;
-			if (m_byteOrder == 1) {
-				rat[0] = SwapU32(rat[0]);
-				rat[1] = SwapU32(rat[1]);
 			}
-			if (m_fields[fieldId].AllocBuffer(64) != 0)
-				return (int)0x80103F17;
-			int n = sce_paf_snprintf((char *)m_fields[fieldId].allocBuf, 64,
-						 "%d/%d", (int)rat[0], (int)rat[1]);
-			m_fields[fieldId].strPtr = (char *)m_fields[fieldId].allocBuf;
-			m_fields[fieldId].strLen = (SceSize)n;
-			m_fields[fieldId].valid = true;
-			m_fields[fieldId].type = PHOTO_FIELD_STRING;
-			m_fields[fieldId].count = 1;
-			break;
-		}
-		default:
-			break;
+			default:
+				break;
+			}
 		}
 	}
 
-unhandled:
 	return OnUnhandledTag(tag);
 }
 

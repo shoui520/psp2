@@ -58,6 +58,10 @@ target_include_directories(vs0_vsh_common_mms_png_promoter BEFORE PRIVATE
 	"${PSP2_SRC}/sys/sdk/target/include"
 )
 set_source_files_properties(
+	png_promoter.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
+)
+set_source_files_properties(
 	../../../../../../../sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row16_84.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=400
 )

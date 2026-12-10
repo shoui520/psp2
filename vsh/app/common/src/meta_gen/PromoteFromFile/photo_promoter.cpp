@@ -3,6 +3,7 @@
  * TIFF, PNG, JPEG/MPO). Handles common stat/path fields, sort keys, thumbnail
  * generation via paf::image::Image, and DB row emission.
  */
+#define PAF_SHARED_PTR_NOINLINE_ASSIGN
 #include "photo_promoter.h"
 #include <image/image.h>
 #include <rtc/rtc.h>
