@@ -286,7 +286,147 @@ template <class SocketType> void Connection<SocketType>::expireTransactions(void
 	}
 }
 
-template <class SocketType> STUB_FUNC(int, Connection<SocketType>::parse, (const char *data,
-	SceSize size, const char **rest, SceSize *restSize))
+template <class SocketType>
+AutoPtr<Transaction> Connection<SocketType>::takeReply(SceNpMatching2RequestId requestId)
+{
+	typename List<AutoPtr<Transaction> >::Node *node;
+
+	for (node = m_replyQueue.m_head; node != NULL; node = node->m_next) {
+		if (node->m_value->getRequestId() == requestId)
+			break;
+	}
+	if (node == NULL)
+		return AutoPtr<Transaction>();
+	AutoPtr<Transaction> transaction(node->m_value);
+	m_replyQueue.erase(node);
+	return transaction;
+}
+
+template <class SocketType> int Connection<SocketType>::parse(const char *data, SceSize size,
+	const char **rest, SceSize *restSize)
+{
+	int ret;
+
+	while (size != 0) {
+		ret = skipPings(data, size);
+		if (ret < 0)
+			return ret;
+		size -= ret;
+		data += ret;
+		if (size == 0)
+			break;
+		ret = parseMessage(data, size, rest, restSize);
+		if (ret < 0)
+			return ret;
+		if (*restSize != 0)
+			break;
+		size -= ret;
+		data += ret;
+	}
+	return 0;
+}
+
+template <class SocketType> int Connection<SocketType>::parseMessage(const char *data,
+	SceSize size, const char **rest, SceSize *restSize)
+{
+	SceUShort16 bodySize;
+	struct NpMatching2PacketHeader header;
+	int ret;
+
+	if (rest == NULL || restSize == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (size < sizeof(header)) {
+		*rest = data;
+		*restSize = size;
+		return 0;
+	}
+	bodySize = 0;
+	ret = npMatching2ReadPacketHeader(data, size, &header, &bodySize);
+	if (ret < 0)
+		return ret;
+	if (size < header.length) {
+		*rest = data;
+		*restSize = size;
+		return 0;
+	}
+	ret = dispatch(header.kind, data + ret, bodySize);
+	if (ret < 0)
+		return ret;
+	return header.length;
+}
+
+template <class SocketType> int Connection<SocketType>::skipPings(const char *data, SceSize size)
+{
+	SceSize count;
+
+	if (data == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	for (count = 0; count < size; count++) {
+		if (data[count] != 0)
+			break;
+	}
+	return count;
+}
+
+template <class SocketType> int Connection<SocketType>::dispatch(SceUChar8 kind,
+	const char *data, SceSize size)
+{
+	switch (kind) {
+	case NP_MATCHING2_PACKET_REPLY:
+		return handleReply(data, size);
+	case NP_MATCHING2_PACKET_NOTIFY:
+		return handleNotify(data, size);
+	default:
+		return NP_MATCHING2_ERROR_SHORT_DATA;
+	}
+}
+
+template <class SocketType> int Connection<SocketType>::handleReply(const char *data,
+	SceSize size)
+{
+	SceUShort16 bodySize;
+	struct NpMatching2MessageHeader header;
+	int ret;
+
+	bodySize = 0;
+	ret = npMatching2ReadReplyHeader(data, size, &header, &bodySize);
+	if (ret < 0)
+		return ret;
+	data += ret;
+	npMatching2IsUnexpectedError(header.command, header.errorCode);
+	AutoPtr<Transaction> transaction = takeReply(header.requestId);
+	if (transaction.get() == NULL)
+		return 0;
+	if (header.errorCode != 0) {
+		transaction->fail(NP_MATCHING2_SERVER_ERROR(header.errorCode));
+		return 0;
+	}
+	ret = transaction->decode(data, bodySize);
+	if (ret < 0) {
+		transaction->fail(ret);
+		return ret;
+	}
+	return 0;
+}
+
+template <class SocketType> int Connection<SocketType>::handleNotify(const char *data,
+	SceSize size)
+{
+	SceUShort16 bodySize;
+	struct NpMatching2MessageHeader header;
+	int ret;
+
+	bodySize = 0;
+	ret = npMatching2ReadNotifyHeader(data, size, &header, &bodySize);
+	if (ret < 0)
+		return ret;
+	data += ret;
+	ScopedPtr<Handler> handler(m_handlerFactory->create(header.command,
+		header.requestId >> NP_MATCHING2_NOTIFY_OPTION_SHIFT));
+	ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (handler.get() != NULL)
+		ret = handler->handle(data, bodySize);
+	return ret;
+}
 
 #endif /* NP_MATCHING2_CONNECTION_H */

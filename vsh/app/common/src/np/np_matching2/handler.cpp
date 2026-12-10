@@ -2,7 +2,6 @@
  * SceNpMatching2: the handler factory of a server's connections.
  */
 
-#include <skeleton.h>
 #include "np_matching2_internal.h"
 
 ServerHandlerFactory::ServerHandlerFactory(Server *server)
@@ -14,4 +13,12 @@ ServerHandlerFactory::~ServerHandlerFactory()
 {
 }
 
-STUB_FUNC(Handler *, ServerHandlerFactory::create, (SceUShort16 type, SceUChar8 option))
+/* a server's own connections get no notification worth handling */
+Handler *ServerHandlerFactory::create(SceUShort16 type, SceUChar8 option)
+{
+	return new NullHandler;
+}
+
+Handler::~Handler()
+{
+}

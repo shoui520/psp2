@@ -50,10 +50,20 @@
 #define NP_MATCHING2_ERROR_BAD_STATE		(int)0x80558603
 #define NP_MATCHING2_ERROR_FAILED		(int)0x80558604	/* no buffer, a bad server list or reply */
 #define NP_MATCHING2_ERROR_NULL_OUTPUT		(int)0x80558605
-#define NP_MATCHING2_ERROR_SHORT_DATA		(int)0x80558606
+#define NP_MATCHING2_ERROR_SHORT_DATA		(int)0x80558606	/* also: a message of no known kind */
 #define NP_MATCHING2_ERROR_NO_MORE_SERVER	(int)0x80558608
 #define NP_MATCHING2_ERROR_INVALID_ARGUMENT	(int)0x8055860A
+/* the message headers: too short, a protocol version not 1 */
+#define NP_MATCHING2_ERROR_PACKET_SHORT		(int)0x80558684
+#define NP_MATCHING2_ERROR_PACKET_VERSION	(int)0x80558685
+#define NP_MATCHING2_ERROR_REPLY_SHORT		(int)0x80558687
+#define NP_MATCHING2_ERROR_NOTIFY_SHORT		(int)0x80558688
 #define NP_MATCHING2_ERROR_SERVER_STATUS_NONE	(int)0x805586A0
+
+/* the error a reply carries, in the low byte of this */
+#define NP_MATCHING2_SERVER_ERROR_BASE		(int)0x80550D00
+#define NP_MATCHING2_SERVER_ERROR_CODE(error)	((error) & 0xFF)
+#define NP_MATCHING2_SERVER_ERROR(code)		(NP_MATCHING2_SERVER_ERROR_BASE | ((code) & 0xFF))
 
 /* a lightweight mutex that knows whether it was created */
 class Mutex {
@@ -238,7 +248,8 @@ public:
 	{
 		m_object = object;
 	}
-	AutoPtr(AutoPtr &other)
+	/* takes the object over, also from an AutoPtr returned by value */
+	AutoPtr(const AutoPtr &other)
 	{
 		m_object = other.m_object;
 		other.m_object = NULL;
@@ -256,8 +267,15 @@ public:
 	{
 		return m_object;
 	}
+	T *release(void)
+	{
+		T *object = m_object;
 
-	T *m_object;
+		m_object = NULL;
+		return object;
+	}
+
+	mutable T *m_object;
 };
 
 /* a queue of values, each in a node of its own */
@@ -439,6 +457,9 @@ int npMatching2PeerAddrInit(void);
 int npMatching2PeerAddrTerm(void);
 /* runs the peer address queue once */
 void npMatching2PeerAddrUpdate(void);
+/* queues a ping information request for a room; its answer comes through the queue (name ours) */
+int npMatching2PeerAddrRequestPingInfo(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
+	SceNpMatching2RequestId requestId, const SceNpMatching2RequestOptParam *optParam);
 
 /* SceNpManager: the communication id and passphrase the title was packaged with */
 struct NpTitleCommunication {
@@ -1111,10 +1132,70 @@ public:
 	struct NpMatching2SslSession *m_ssl;
 };
 
-/* handles a message a connection received */
+/*
+ * The messages of the matching protocol: a 4-byte header with the protocol version, the kind
+ * of message and the length of the whole message, then for a request, a reply or a notification
+ * a 28-byte header of its own, then the body. Both headers are in network byte order on the wire.
+ */
+#define NP_MATCHING2_PACKET_VERSION		0x10	/* in the high nibble of the first byte */
+#define NP_MATCHING2_PACKET_VERSION_MASK	0xF0
+#define NP_MATCHING2_PACKET_REQUEST		1
+#define NP_MATCHING2_PACKET_REPLY		2
+#define NP_MATCHING2_PACKET_NOTIFY		4
+
+struct NpMatching2PacketHeader {
+	SceChar8 version;
+	SceUChar8 kind;
+	SceUShort16 length;		/* the header included */
+};
+
+/* a notification's option, in the top bits of the word a reply has its request id in */
+#define NP_MATCHING2_NOTIFY_OPTION_SHIFT	28
+
+struct NpMatching2MessageHeader {
+	SceUShort16 command;		/* of a notification: its type */
+	SceUChar8 errorCode;		/* of a reply: the server's error, 0 for none */
+	SceUChar8 flags;
+	SceUInt32 requestId;
+	SceUChar8 session[4];		/* the lobby or room a session request is for */
+	SceUChar8 digest[16];		/* the request signed with the session key */
+};
+
+/* packet.cpp: the headers from the wire; their size, else an error */
+int npMatching2DecodePacketHeader(const void *data, SceSize size,
+	struct NpMatching2PacketHeader *header);
+int npMatching2DecodeReplyHeader(const void *data, SceSize size,
+	struct NpMatching2MessageHeader *header);
+int npMatching2DecodeNotifyHeader(const void *data, SceSize size,
+	struct NpMatching2MessageHeader *header);
+
+/* transaction.cpp: the same, and the size of the body after the header in *bodySize */
+int npMatching2ReadPacketHeader(const void *data, SceSize size,
+	struct NpMatching2PacketHeader *header, SceUShort16 *bodySize);
+int npMatching2ReadReplyHeader(const void *data, SceSize size,
+	struct NpMatching2MessageHeader *header, SceUShort16 *bodySize);
+int npMatching2ReadNotifyHeader(const void *data, SceSize size,
+	struct NpMatching2MessageHeader *header, SceUShort16 *bodySize);
+/* false for the errors a reply may well carry: nothing to trace (the release build has none) */
+bool npMatching2IsUnexpectedError(SceUShort16 command, SceUChar8 errorCode);
+
+/* handles a notification a connection received */
 class Handler {
 public:
-	virtual ~Handler();
+	virtual ~Handler() = 0;
+	virtual int handle(const void *data, SceSize size) = 0;
+};
+
+/* the handler of a notification nobody needs: drops it */
+class NullHandler : public Handler {
+public:
+	virtual ~NullHandler()
+	{
+	}
+	virtual int handle(const void *data, SceSize size)
+	{
+		return 0;
+	}
 };
 
 /* makes the handlers a connection hands the messages it receives to */
@@ -1167,8 +1248,20 @@ public:
 	int ping(void);
 	/* fails the transactions whose time is up */
 	void expireTransactions(void);
+	/* takes the transaction of that request id off the reply queue; none: an empty one */
+	AutoPtr<Transaction> takeReply(SceNpMatching2RequestId requestId);
 	/* hands the messages in data to their handlers; what is left of a message in *rest */
 	int parse(const char *data, SceSize size, const char **rest, SceSize *restSize);
+	/* one message; its length, 0 when it is not all there (then left in *rest) */
+	int parseMessage(const char *data, SceSize size, const char **rest, SceSize *restSize);
+	/* the number of zero bytes (the server's pings) data starts with */
+	int skipPings(const char *data, SceSize size);
+	/* hands a message body to the reply or notification handling */
+	int dispatch(SceUChar8 kind, const char *data, SceSize size);
+	/* decodes a reply into its transaction, or fails it with the server's error */
+	int handleReply(const char *data, SceSize size);
+	/* hands a notification to the handler the factory makes for it */
+	int handleNotify(const char *data, SceSize size);
 	/* takes transactions again after an abort */
 	void resume(void)
 	{

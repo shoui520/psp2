@@ -23,9 +23,11 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	session.cpp
 	np_adapter.cpp
 	host_list.cpp
+	transaction.cpp
 	request.cpp
 	ctx_visitor.cpp
 	handler.cpp
+	packet.cpp
 	work_buffer.cpp
 	socket.cpp
 	mutex.cpp

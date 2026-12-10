@@ -226,7 +226,6 @@ SetUserInfoRequest::~SetUserInfoRequest()
 
 STUB_FUNC(int, CreateJoinRoomRequest::run, (void))
 STUB_FUNC(int, GetLobbyInfoListRequest::run, (void))
-STUB_FUNC(int, SignalingGetPingInfoRequest::run, (void))
 STUB_FUNC(int, GetRoomDataInternalRequest::run, (void))
 STUB_FUNC(int, GetRoomDataExternalListRequest::run, (void))
 STUB_FUNC(int, GetRoomMemberDataInternalRequest::run, (void))
@@ -248,3 +247,17 @@ STUB_FUNC(int, SetRoomDataInternalRequest::run, (void))
 STUB_FUNC(int, SetRoomDataExternalRequest::run, (void))
 STUB_FUNC(int, SetRoomMemberDataInternalRequest::run, (void))
 STUB_FUNC(int, SetUserInfoRequest::run, (void))
+
+/* the ping information comes from the peer address queue, not from the server */
+int SignalingGetPingInfoRequest::run(void)
+{
+	SceNpMatching2ContextId ctxId;
+	SceNpMatching2RoomId roomId;
+	SceNpMatching2RequestOptParam optParam;
+
+	ctxId = m_ctx->getContextId();
+	roomId = m_roomId;
+	sceClibMemset(&optParam, 0, sizeof(optParam));
+	resolveOptParam(&optParam);
+	return npMatching2PeerAddrRequestPingInfo(ctxId, roomId, getRequestId(), &optParam);
+}
