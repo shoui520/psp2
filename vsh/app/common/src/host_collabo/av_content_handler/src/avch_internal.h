@@ -39,6 +39,15 @@ int avchCopyUtf8(const char *src, paf::string *out, SceSize maxSize);
 
 /* whether id is a property the host knows (0..77; not written yet, 0x81012A90; name ours) */
 bool avchIsValidPropertyId(int id);
+/* whether id is one of the thumbnail's properties, 1 or 60..65 (0x81012A74; not written yet; name ours) */
+bool avchIsThumbnailPropertyId(int id);
+/* whether id is a property other than the thumbnail's (0x81016BF8; not written yet; name ours) */
+bool avchIsMetadataPropertyId(int id);
+/*
+ * Creates the 116-byte object at 0x81040324 on first use and returns it; what it holds is not
+ * known yet (0x81016B3A; not written yet; name ours).
+ */
+void *avchGetMetadataTable(void);
 
 /*
  * What the handler's calls return. The names are the module's own: its error-name table
@@ -150,8 +159,6 @@ public:
 
 	paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue> > m_values;
 };
-
-PAF_VECTOR_NOINLINE_PUSH_BACK(HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue>)
 
 /* avch_metadata_dumper.cpp: an object's properties as the debug build prints them */
 class VarMetadataDumper : public HostAvchPropertyValue {
@@ -561,6 +568,8 @@ public:
 class HostAvchStatusMgr : public HostAvchSerializable {
 public:
 	void SetState(int state, HostAvchItem *item);
+	/* whether the call was canceled (0x8101A7F6; not written yet; name ours) */
+	bool isCanceled();
 
 	paf::vector<HostAvchItem *> m_items;
 	paf::vector<int> m_itemIndices;
@@ -769,7 +778,8 @@ public:
 	/* STUB 78, 79 */
 	virtual int exportObject(HostAvchCopyItem *item, int mode, SceUInt64 ohfi, int option);
 	virtual int removePartialFile(HostAvchCopyItem *item);
-	virtual int isImportSupported();
+	/* the thumbnail getThumbnail is to fetch for a call of type callType (names ours) */
+	virtual int getThumbnailType(int callType);
 
 	static HostContentCacheMgr *getContentCacheMgr();
 	static paf::job::JobQueue *getJobQueue(int index);
@@ -778,6 +788,10 @@ public:
 				     HostAvchPropertyList *list, HostAvchStatusMgr *status);
 	int getThumbnail(SceUInt64 ohfi, int type, HostAvchPropertyValue *value,
 			 HostAvchPropertyList *list);
+	/* the names of these two are ours */
+	int addThumbnail(const HostAvchMetadataRequest &request, int type,
+			 HostAvchPropertyList *list);
+	__attribute__((noinline)) bool isCanceled(HostAvchStatusMgr *status);
 	/* the names of these four are ours */
 	void makeUniqueImportDir(HostAvchCopyItem *item, paf::string name);
 	void addPartialExtension(paf::string &name);
@@ -851,6 +865,8 @@ public:
 	/* 0 once held, AVCH BUSY while another call holds the lock */
 	int getResult() const
 	{
+		if (m_result == 0)
+			return 0;
 		if (m_result > 0)
 			return SCE_AVCH_ERROR_BUSY;
 		return m_result;

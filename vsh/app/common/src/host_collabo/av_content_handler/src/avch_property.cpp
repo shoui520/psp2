@@ -14,6 +14,9 @@
 #include <ces/error.h>
 #include "avch_internal.h"
 
+/* only this file's users call the list's push_back out of line */
+PAF_VECTOR_NOINLINE_PUSH_BACK(HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue>)
+
 /* the properties the host and the handler exchange, by name; ends at a NULL name */
 static HostAvchPropertyInfo s_propertyTable[] = {
 	{"none", 0, 0},

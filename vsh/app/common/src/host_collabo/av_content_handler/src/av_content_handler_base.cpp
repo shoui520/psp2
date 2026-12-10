@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <thread/thread.h>
+#include <std/algorithm>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 #include <content_operation/content_operation.h>
@@ -16,6 +17,9 @@
 
 /* GetNumOfObject's flag that makes the host count again */
 #define AVCH_OBJECT_FLAG_REFRESH	0x100
+
+/* SceMtpClient: the host has no thumbnail for the object ("MTP NO_THUMBNAIL") */
+#define AVCH_MTP_ERROR_NO_THUMBNAIL	((int)0x8054003F)
 
 HostContentCacheMgr *AvContentHandlerBase::s_contentCacheMgr;
 HostAvchInstanceMarker *AvContentHandlerBase::s_instanceMarker;
@@ -86,6 +90,21 @@ int AvContentHandlerBase::getNumOfObjects(SceUInt64 parent, int offset,
 		m_numOfObjectsParent = parent;
 	}
 	return ret;
+}
+
+/* whether the current call was canceled, by cancel() or through its status */
+bool AvContentHandlerBase::isCanceled(HostAvchStatusMgr *status)
+{
+	HostAvchTryLock lock(m_lock);
+	bool canceled = false;
+
+	if (lock.getResult() == 0) {
+		if (m_cancelCount != 0)
+			canceled = true;
+		else if (status != NULL && status->isCanceled())
+			canceled = true;
+	}
+	return canceled;
 }
 
 int AvContentHandlerBase::prepareCopy(const void *request, HostAvchStatusMgr *status)
@@ -322,6 +341,141 @@ void AvContentHandlerBase::exportFinishItem(HostAvchCopyItem *item)
 	}
 }
 
+/* adds the object's thumbnail to list, unless the host has none */
+int AvContentHandlerBase::addThumbnail(const HostAvchMetadataRequest &request, int type,
+				       HostAvchPropertyList *list)
+{
+	HostAvchPropertyValue value(m_initParam.m_heap);
+	int ret = getThumbnail(request.m_ohfi, type, &value, list);
+
+	if (ret != 0)
+		return ret;
+	if (value.m_binary.size() != 0)
+		list->m_values.push_back(value);
+	return 0;
+}
+
+/*
+ * Reads the properties request names into list, one value per id (an empty value for one the
+ * host does not give). The thumbnail's properties come through getThumbnail, the others
+ * through receiveSpecifiedMetadata; the thumbnail is fetched again while the host is busy.
+ */
+int AvContentHandlerBase::getSpecifiedMetadata(const HostAvchMetadataRequest &request,
+					       HostAvchPropertyList *list,
+					       HostAvchStatusMgr *status, int option)
+{
+	if (request.m_ohfi == (SceUInt64)-1)
+		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+
+	paf::vector<int>::iterator it = request.m_propertyIds.ptr;
+	paf::vector<int>::iterator end = request.m_propertyIds.ptr + request.m_propertyIds.count;
+	HostAvchMetadataRequest thumbnailRequest(request.m_ohfi);
+	HostAvchMetadataRequest metadataRequest(request.m_ohfi);
+	bool metadataOnly = true;
+	bool hasThumbnail = false;
+
+	if (list->m_values.capacity() < request.m_propertyIds.size())
+		list->m_values.reserve(request.m_propertyIds.size());
+	avchGetMetadataTable();
+	for (; it != end; ++it) {
+		int id = *it;
+
+		if (!avchIsValidPropertyId(id))
+			return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+		if (avchIsThumbnailPropertyId(id)) {
+			hasThumbnail = true;
+			thumbnailRequest.m_propertyIds.push_back(id);
+		} else {
+			metadataRequest.m_propertyIds.push_back(id);
+		}
+		if (!avchIsMetadataPropertyId(id))
+			metadataOnly = false;
+	}
+
+	HostAvchPropertyList thumbnailList;
+
+	do {
+		if (metadataOnly) {
+			ret = receiveSpecifiedMetadata(request, list, status);
+			continue;
+		}
+		if (hasThumbnail) {
+			if (isCanceled(status)) {
+				m_mtpClientManager->RequestCancel();
+				ret = SCE_AVCH_ERROR_ABORTED;
+				continue;
+			}
+
+			int thumbnailRet = addThumbnail(thumbnailRequest,
+							getThumbnailType(status->m_type),
+							&thumbnailList);
+
+			if (thumbnailRet != AVCH_MTP_ERROR_NO_THUMBNAIL) {
+				int error = thumbnailRet;
+				int converted = avchConvertError(&error, NULL);
+
+				if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
+				    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
+				    converted == SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED ||
+				    converted == SCE_AVCH_INFO_EMPTY_DATA ||
+				    converted == SCE_AVCH_ERROR_BUSY) {
+					ret = thumbnailRet;
+					continue;
+				}
+			}
+		}
+		if (isCanceled(status)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+			continue;
+		}
+		end = thumbnailRequest.m_propertyIds.end();
+		for (it = thumbnailRequest.m_propertyIds.begin(); it != end; ++it) {
+			int id = *it;
+
+			if (!avchIsThumbnailPropertyId(id))
+				continue;
+
+			HostAvchPropertyValue value(m_initParam.m_heap);
+
+			if (thumbnailList.Get(id, &value) == 0) {
+				/* moves the thumbnail's data over instead of copying it */
+				list->m_values.push_back(HostAvchPropertyValue());
+				paf::swap(*--list->m_values.end(), value);
+			} else {
+				list->m_values.push_back(HostAvchPropertyValue());
+			}
+		}
+		if (isCanceled(status)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+			continue;
+		}
+
+		HostAvchPropertyList metadataList;
+
+		ret = receiveSpecifiedMetadata(metadataRequest, &metadataList, status);
+		if (ret == 0) {
+			end = metadataRequest.m_propertyIds.end();
+			for (it = metadataRequest.m_propertyIds.begin(); it != end; ++it) {
+				HostAvchPropertyValue value;
+
+				if (metadataList.Get(*it, &value) == 0)
+					list->m_values.push_back(value);
+				else
+					list->m_values.push_back(HostAvchPropertyValue());
+			}
+		}
+	} while (ret == SCE_AVCH_ERROR_BUSY && hasThumbnail);
+	return ret;
+}
+
 /* reads one property other than the thumbnail from the host (name ours) */
 static int readMetadataProperty(AvContentHandlerBase *handler, const int *propertyId,
 				SceUInt64 ohfi, HostAvchPropertyValue *value)
@@ -468,7 +622,7 @@ bool AvContentHandlerBase::isCanceledCallback(void *userdata)
 	return handler != NULL && handler->isCanceled();
 }
 
-int AvContentHandlerBase::isImportSupported()
+int AvContentHandlerBase::getThumbnailType(int callType)
 {
 	return 1;
 }
