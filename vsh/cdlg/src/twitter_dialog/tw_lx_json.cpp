@@ -463,6 +463,81 @@ SceInt32 LxJsonParseStream(LxVariant &outValue, LxJsonReadCharFn readChar, void 
 	return ok ? 0 : (SceInt32)0xA0000709;
 }
 
+#ifdef TW_LX_JSON_PARSE_BUFFER
+struct JsonBufReaderCtx {
+	const char *cur;
+	const char *end;
+};
+
+static SceInt32 ReadCharFromBuffer(int *outCh, void *ctx)
+{
+	JsonBufReaderCtx *reader = (JsonBufReaderCtx *)ctx;
+
+	if (reader->cur != reader->end)
+		*outCh = (uint8_t)*reader->cur++;
+	return 0;
+}
+
+SceInt32 LxJsonParseBuffer(LxVariant &outValue, const char *buf, SceSize len,
+			   LxJsonArrayCallback *arrayCb)
+{
+	JsonBufReaderCtx reader;
+
+	reader.cur = buf;
+	reader.end = buf + len;
+	return LxJsonParseStream(outValue, ReadCharFromBuffer, &reader, arrayCb);
+}
+
+struct JsonHttpFileReaderCtx {
+	explicit JsonHttpFileReaderCtx(paf::common::SharedPtr<paf::File> f)
+		: file(f)
+		, buf()
+	{
+		buf.Resize(0x200);
+		data = buf.begin;
+		valid = 0;
+		pos = 0;
+	}
+
+	~JsonHttpFileReaderCtx()
+	{
+		buf.Resize(0);
+	}
+
+	paf::common::SharedPtr<paf::File> file;
+	LxBuffer buf;
+	uint8_t *data;
+	SceSize valid;
+	SceSize pos;
+};
+
+static SceInt32 ReadCharFromHttpFile(int *outCh, void *ctx)
+{
+	JsonHttpFileReaderCtx *reader = (JsonHttpFileReaderCtx *)ctx;
+
+	if (reader->pos == reader->valid) {
+		SceInt32 ret = reader->file->Read(reader->buf.begin,
+						  (SceSize)(reader->buf.end - reader->buf.begin));
+
+		if (ret <= 0)
+			return ret;
+		reader->valid = (SceSize)ret;
+		reader->pos = 0;
+	}
+	*outCh = reader->data[reader->pos];
+	reader->pos++;
+	return 0;
+}
+
+SceInt32 LxJsonParseHttpFile(LxVariant &outValue, paf::common::SharedPtr<paf::File> file,
+			     LxJsonArrayCallback *arrayCb)
+{
+	JsonHttpFileReaderCtx reader(file);
+
+	return LxJsonParseStream(outValue, ReadCharFromHttpFile, &reader, arrayCb);
+}
+#endif
+
 struct JsonHttpReaderCtx {
 	LxHttpRequest *request;
 	LxBuffer buf;
