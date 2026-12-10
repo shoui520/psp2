@@ -881,8 +881,8 @@ int updaterWriteData(UPD_SLOW_PARAMS)
 #if FW_SINCE(0x0100060D)
 	if (updImageChecked)	/* no data once 0x1184 found the image right */
 		slow->answer.result = 6;
-#if SOURCE_0103
-	else if (hostLink.frameSize - 7 < data[2])	/* the PS TV's: two bytes more kept back */
+#if SOURCE_0103 || SOURCE_0102
+	else if (hostLink.frameSize - 7 < data[2])	/* the PS TV's and 0x00801000's: two bytes more kept back */
 #else
 	else if (hostLink.frameSize - 5 < data[2])
 #endif

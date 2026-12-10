@@ -1456,8 +1456,8 @@ unsigned char cookieCtrlSupplyCurrentUsb(unsigned char current)
 #if FW_SINCE(0x00080302)	/* 0x00080003 ends at cookieCtrlSupplyCurrentUsb */
 /* register 5's low byte, halved on a Cookie before 0x31 and at most chargeCookieSetting
    (0x00090804: as given): 0x08c3 (sceSysconCtrlSupplyCurrentAc) */
-#if defined(ERNIE_UPDATER) && SOURCE_0102
-/* 0x00801000's updater: nothing */
+#if SOURCE_0102
+/* 0x00801000's (app and updater): nothing */
 unsigned char cookieCtrlSupplyCurrentAc(unsigned char current)
 {
 	unsigned char result;

@@ -1135,7 +1135,7 @@ allowed:
 					hostRequestAnswer(&commandRequest, HOST_REQUEST_ANSWER, 0x3c, 0);
 					break;
 				}
-#if COMMAND_10X
+#if COMMAND_10X || SOURCE_0102
 				if ((unsigned char)STATE_TRANSITION_NOMASK(transition) == 0)
 #else
 				if (STATE_TRANSITION_NOMASK(transition) == 0)
@@ -1160,7 +1160,7 @@ allowed:
 				if (commandRequestData[0] == 0x5a) {
 #if FW_SINCE(0x01000104)
 					transition = 0x56;
-#if COMMAND_10X || SOURCE_0103
+#if COMMAND_10X || SOURCE_0103 || SOURCE_0102
 					if ((unsigned char)STATE_TRANSITION(transition) == 0)
 #else
 					if (STATE_TRANSITION(transition) == 0)
