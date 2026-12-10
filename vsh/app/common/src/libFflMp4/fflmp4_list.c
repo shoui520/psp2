@@ -468,6 +468,29 @@ int fflmp4_get_mtsm_entry(FflMp4MtsmEntry *head, uint32_t index, FflMp4MtsmEntry
  * `language` and encoding `encoding` (-1 matches any); returns its number too.
  */
 /* sample entry `index` (1-based) */
+/* edit list entry whose segment covers movie time `time`, and the segment's start */
+int fflmp4_find_elst_entry(VuMp4ElstEntry *head, uint64_t time, VuMp4ElstEntry **out_entry,
+			   uint64_t *out_start)
+{
+	uint64_t start = 0;
+	uint64_t end;
+	int ret = VUMP4_OK;
+
+	for (; head != NULL; head = head->next) {
+		end = start + head->segment_duration;
+		if (time < end)
+			break;
+		start = end;
+	}
+	if (head == NULL)
+		return VUMP4_ERR_NOT_FOUND;
+	if (out_entry != NULL)
+		*out_entry = head;
+	if (out_start != NULL)
+		*out_start = start;
+	return ret;
+}
+
 int fflmp4_get_sample_entry(FflMp4SampleEntry *head, uint32_t index, FflMp4SampleEntry **out_entry)
 {
 	uint32_t i = 0;

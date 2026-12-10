@@ -939,6 +939,8 @@ int fflmp4_find_mtsm_entry(FflMp4MtsmEntry *head, uint32_t id, FflMp4MtsmEntry *
 			   uint32_t *out_index);
 int fflmp4_get_zpck_pair(Ff4NodePair *head, uint32_t index, Ff4NodePair **out_pair);
 int fflmp4_get_mtsm_entry(FflMp4MtsmEntry *head, uint32_t index, FflMp4MtsmEntry **out_entry);
+int fflmp4_find_elst_entry(VuMp4ElstEntry *head, uint64_t time, VuMp4ElstEntry **out_entry,
+			   uint64_t *out_start);
 int fflmp4_get_sample_entry(FflMp4SampleEntry *head, uint32_t index, FflMp4SampleEntry **out_entry);
 int fflmp4_find_mtdf_entry(FflMp4MtdfEntry *head, uint32_t index, uint32_t type, int language,
 			   int encoding, uint32_t *out_index, FflMp4MtdfEntry **out_entry);
