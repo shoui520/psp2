@@ -468,12 +468,31 @@ EulaScene::~EulaScene()
 void EulaScene::OnCreate(void)
 {
 	m_header.Init(m_scene, IDParam(0x521B117AU));
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	Widget *disagreeBtn = m_scene->FindChild(IDParam(0x43014FF2U), 0);
+	Widget *agreeBtn = m_scene->FindChild(IDParam(0x2A371B86U), 0);
+	if (disagreeBtn != NULL) {
+		disagreeBtn->AddEventListener(
+			ButtonBase::CB_BTN_DECIDE,
+			new MemberEventListener<EulaScene>(
+				this, &EulaScene::OnDisagreeClicked, NULL),
+			false);
+	}
+	if (agreeBtn != NULL) {
+		agreeBtn->AddEventListener(
+			ButtonBase::CB_BTN_DECIDE,
+			new MemberEventListener<EulaScene>(
+				this, &EulaScene::OnAgreeClicked, NULL),
+			false);
+	}
+#else
 	m_footer.Init(m_scene, new VirtualMemberCallback1<EulaScene, int32_t>(
 			      this, &EulaScene::OnButtonPressed));
 	m_footer.SetButtonVisible(0, true);
 	m_footer.SetButtonVisible(1, true);
 	m_footer.SetNextLabel(IDParam(0xA444324CU));
 	m_footer.SetNextEnabled(false, false);
+#endif
 
 	Widget *langLabel = m_scene->FindChild(IDParam(0x4560E44FU), 0);
 	Widget *langBtn = m_scene->FindChild(IDParam(0xDC085239U), 0);
@@ -561,6 +580,40 @@ void EulaScene::OnRichTextStatus(int32_t status, void *userData)
 	}
 }
 
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+void EulaScene::OnDisagreeClicked(int32_t type, Handler *self, Event *e, void *userData)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userData;
+	wstring empty;
+	SigninExtPopupShow(3, &empty, m_scene,
+			   new MemberCallback1<EulaScene, int32_t>(
+				   this, &EulaScene::OnCancelConfirm));
+}
+
+void EulaScene::OnAgreeClicked(int32_t type, Handler *self, Event *e, void *userData)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+	(void)userData;
+	if (g_accountInfoModel->m_eulaDocCount > 0 &&
+	    g_accountInfoModel->m_eulaDocIndex < g_accountInfoModel->m_eulaDocCount) {
+		g_accountInfoModel->AdvanceEulaDoc();
+		CloseWithResult(4);
+	} else {
+		wstring empty;
+		SigninExtPopupShow(2, &empty, m_scene,
+				   new MemberCallback1<EulaScene, int32_t>(
+					   this, &EulaScene::OnAcceptPopupResult));
+		SigninExtTaskStart(new Commerce2AcceptEulaTask(
+			new SceneTaskCallback<EulaScene>(
+				this, &EulaScene::OnAcceptDone)));
+	}
+}
+#else
 void EulaScene::OnButtonPressed(int32_t buttonId)
 {
 	if (buttonId == 0) {
@@ -585,6 +638,7 @@ void EulaScene::OnButtonPressed(int32_t buttonId)
 		}
 	}
 }
+#endif
 
 void EulaScene::OnCancelConfirm(int32_t result, void *userData)
 {
@@ -1872,7 +1926,11 @@ void ErrorDialog::OpenCustom(ErrorDialogParam *param)
 	scrollBar->SetAlign(2, scrollBar->m_align_y, scrollBar->m_align_z, NULL);
 	scrollBar->SetPos(scrollBarPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	scrollView->SetScrollBarController(new NoopScrollBarController());
+#else
 	scrollView->SetScrollBarController(new SigninExtScrollBarController());
+#endif
 	m_edgeBinder.Attach(scrollView, m_panel, edgeStyle);
 
 	if (param->titleId.GetIDHash() != 0) {

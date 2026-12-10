@@ -1170,7 +1170,11 @@ public:
 class ExternalStringField {
 public:
 	explicit ExternalStringField(int32_t maxLen);
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	~ExternalStringField() {}
+#else
 	~ExternalStringField();
+#endif
 
 	void AttachBuffer(wchar_t *buf);
 	void ToUtf8(paf::string *out) const;
@@ -1257,6 +1261,15 @@ public:
 	virtual ~SigninExtScrollBarController() {}
 	virtual void UpdateLayout(const paf::ui::ScrollViewBarLayout &layout);
 };
+
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+class NoopScrollBarController : public paf::ui::ScrollViewScrollBarController {
+public:
+	NoopScrollBarController() {}
+	virtual ~NoopScrollBarController() {}
+	virtual void UpdateLayout(const paf::ui::ScrollViewBarLayout &layout) { (void)layout; }
+};
+#endif
 
 class NumSpinController {
 public:
@@ -1688,7 +1701,14 @@ public:
 	virtual void OnCreate(void);
 	virtual void OnOpenAnimDone(void);
 	virtual void OnCloseAnimStart(void);
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	void OnDisagreeClicked(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+			       void *userData);
+	void OnAgreeClicked(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+			    void *userData);
+#else
 	virtual void OnButtonPressed(int32_t buttonId);
+#endif
 
 	void StartLoadDocument(void);
 	void OnLanguageChanged(int32_t index, void *userData);

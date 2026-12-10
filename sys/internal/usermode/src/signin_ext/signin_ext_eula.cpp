@@ -772,7 +772,11 @@ void InfoScrollDialog::Open(const IDParam &titleId, const IDParam &templateId, W
 	scrollBar->SetPos(math::v4(-12.0f, -252.0f, 0.0f, 0.0f), NULL,
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	scrollView->SetScrollBarController(new NoopScrollBarController());
+#else
 	scrollView->SetScrollBarController(new SigninExtScrollBarController());
+#endif
 	m_edgeBinder.Attach(scrollView, m_panel, IDParam(RCO_STYLE_LIST_EDGE_STD));
 
 	Widget *titleWidget = m_scene->FindChild(IDParam(RCO_DIALOG_TITLE), 0);
@@ -1039,7 +1043,11 @@ void ListSelectDialog::Open(const ListSelectDialogParam *param)
 	scrollBar->SetPos(math::v4(-12.0f, -268.0f, 0.0f, 0.0f), NULL,
 			  Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
 
+#ifdef NETCHECK_EXACT_SCROLLBAR_CTRL
+	listView->SetScrollBarController(new NoopScrollBarController());
+#else
 	listView->SetScrollBarController(new SigninExtScrollBarController());
+#endif
 
 	float topMargin = 0.0f;
 	float bottomMargin = 0.0f;

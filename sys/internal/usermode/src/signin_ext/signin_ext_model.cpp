@@ -612,9 +612,11 @@ ExternalStringField::ExternalStringField(int32_t maxLen)
 {
 }
 
+#ifndef NETCHECK_EXACT_SCROLLBAR_CTRL
 ExternalStringField::~ExternalStringField()
 {
 }
+#endif
 
 void ExternalStringField::AttachBuffer(wchar_t *buf)
 {

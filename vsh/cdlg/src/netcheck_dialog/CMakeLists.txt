@@ -82,7 +82,7 @@ target_include_directories(vs0_sys_external_libcdlg_netcheck PRIVATE
 	"${PSP2_SRC}/vsh/lowlayer/src"
 )
 
-target_compile_definitions(vs0_sys_external_libcdlg_netcheck PRIVATE PSP2_STRIP_UNUSED)
+target_compile_definitions(vs0_sys_external_libcdlg_netcheck PRIVATE PSP2_STRIP_UNUSED NETCHECK_EXACT_SCROLLBAR_CTRL)
 target_link_options(vs0_sys_external_libcdlg_netcheck PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=_Z15shellFormatTextPKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_=_Z22SigninExtFormatMessagePKwS0_S0_S0_S0_S0_S0_S0_S0_S0_S0_S0_
