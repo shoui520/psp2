@@ -202,7 +202,7 @@ typedef struct VuMp4ElstEntry {
 } VuMp4ElstEntry; /* 0x18 */
 
 typedef struct VuMp4ElstList {
-    uint32_t pad_00;                                                            /* +0x00 */
+    uint32_t track_index;                                                       /* +0x00 */
     VuMp4ElstEntry *head;                                                       /* +0x04 */
     VuMp4ElstEntry *tail;                                                       /* +0x08 */
 } VuMp4ElstList; /* 0x0C */
@@ -1299,8 +1299,14 @@ int  vump4_get_sidx_nth(VuMp4SidxNode *head, uint32_t index, VuMp4SidxNode **out
 int  vump4_get_ssix_nth(VuMp4SsixNode *head, uint32_t index, VuMp4SsixNode **out);
 int  vump4_find_ssix_by_sidx(VuMp4SsixNode *head, uint32_t sidx_index, VuMp4SsixNode **out);
 
+#ifdef VUMP4_FF4_SESSION
+/* the FF4 session build frees these lists with the FF4 destructors */
+#define vump4_free_elst_list(ctx, head)	ff4_free_edit_entry_list((ctx), (Ff4EditEntryNode *)(head))
+#define vump4_free_dref_list(ctx, head)	ff4_free_dref_list((ctx), (Ff4DrefEntry *)(head))
+#else
 int  vump4_free_elst_list(VuMp4Context *ctx, VuMp4ElstEntry *head);
 int  vump4_free_dref_list(VuMp4Context *ctx, VuMp4DrefEntry *head);
+#endif
 int  vump4_free_nalu_list(VuMp4Context *ctx, VuMp4NaluNode *head);
 int  vump4_free_avcc(VuMp4Context *ctx, VuMp4AvcConfig *avcc);
 int  vump4_free_buf_slice_box(VuMp4Context *ctx, VuMp4BufSlice *slice);

@@ -159,6 +159,8 @@ typedef struct FflMp4MfroRaw {
 
 #define FFLMP4_HANDLER_VIDE	0x76696465u
 #define FFLMP4_HANDLER_ODSM	0x6F64736Du
+#define FFLMP4_HANDLER_SOUN	0x736F756Eu
+#define FFLMP4_HANDLER_GRAP	0x47524150u
 
 /* uuid boxes: Sony base uuid, first word names the box */
 #define FFLMP4_UUID_PROF	0x50524F46u
@@ -176,7 +178,22 @@ typedef struct FflMp4MfroRaw {
 #define FFLMP4_BOX_MTSM	0x4D54534Du
 #define FFLMP4_BOX_MTDT	0x4D544454u
 #define FFLMP4_BOX_MTDF	0x4D544446u
-#define FFLMP4_BOX_MTDF	0x4D544446u
+#define FFLMP4_BOX_MTHD	0x4D544844u
+#define FFLMP4_BOX_MDST	0x4D445354u
+
+/* handler for the sample entries of an MTSM: chosen per entry by its format */
+#define FFLMP4_HANDLER_MTSM	0xFFFFFFFF7F6D7465ULL
+
+/* FflMp4SampleEntry kinds */
+#define FFLMP4_ENTRY_VISUAL	1
+#define FFLMP4_ENTRY_AVC	2
+#define FFLMP4_ENTRY_AUDIO	3
+#define FFLMP4_ENTRY_ODSM	4
+#define FFLMP4_ENTRY_BKDT	5
+#define FFLMP4_ENTRY_META	6
+#define FFLMP4_ENTRY_PKDT	7
+#define FFLMP4_ENTRY_GRAP	8
+#define FFLMP4_ENTRY_GRAP_3STP	9
 
 /* child box of a Sony uuid box */
 typedef struct FflMp4UuidChild {
@@ -552,6 +569,159 @@ typedef struct FflMp4MtdfList {
 	FflMp4MtdfEntry *tail;		/* +0x04 */
 } FflMp4MtdfList; /* 0x08 */
 
+/* protection scheme of a sample entry */
+typedef struct FflMp4SinfNode {
+	VuMp4BufSlice raw;		/* +0x00 */
+	uint32_t *frma;			/* +0x10 original format */
+	struct FflMp4SinfNode *next;	/* +0x14 */
+} FflMp4SinfNode; /* 0x18 */
+
+typedef struct FflMp4AvccRaw {
+	uint8_t configuration_version;	/* +0x00 */
+	uint8_t profile_indication;	/* +0x01 */
+	uint8_t profile_compatibility;	/* +0x02 */
+	uint8_t level_indication;	/* +0x03 */
+	uint8_t length_size_byte;	/* +0x04 */
+	uint8_t num_sps_byte;		/* +0x05 */
+	Ff4NodeBuf *sps_head;		/* +0x08 */
+	Ff4NodeBuf *sps_tail;		/* +0x0C */
+	uint8_t num_pps;		/* +0x10 */
+	Ff4NodeBuf *pps_head;		/* +0x14 */
+	Ff4NodeBuf *pps_tail;		/* +0x18 */
+} FflMp4AvccRaw; /* 0x1C */
+
+typedef struct FflMp4AvcConfig {
+	uint8_t configuration_version;	/* +0x00 */
+	uint8_t profile_indication;	/* +0x01 */
+	uint8_t profile_compatibility;	/* +0x02 */
+	uint8_t level_indication;	/* +0x03 */
+	uint8_t length_size_minus_one;	/* +0x04 */
+	Ff4NodeBuf *sps_head;		/* +0x08 */
+	Ff4NodeBuf *sps_tail;		/* +0x0C */
+	Ff4NodeBuf *pps_head;		/* +0x10 */
+	Ff4NodeBuf *pps_tail;		/* +0x14 */
+} FflMp4AvcConfig; /* 0x18 */
+
+/* GRAP (graphics) sample entry as read from the box */
+typedef struct FflMp4GrapRaw {
+	uint32_t data_ref_index;	/* +0x00 */
+	uint16_t graphics_type;		/* +0x04 */
+	uint16_t width;			/* +0x06 */
+	uint16_t height;		/* +0x08 */
+	uint32_t horiz_res;		/* +0x0C */
+	uint32_t vert_res;		/* +0x10 */
+	uint16_t frame_count;		/* +0x14 */
+	uint16_t depth;			/* +0x16 */
+	uint8_t flags;			/* +0x18 */
+	uint64_t child_offset;		/* +0x20 */
+	uint64_t child_size;		/* +0x28 */
+} FflMp4GrapRaw; /* 0x30 */
+
+/* the leading part of a 3STP box */
+typedef struct FflMp4Stp3 {
+	uint8_t version;		/* +0x00 */
+	uint8_t flags;			/* +0x01 */
+	uint16_t value[3];		/* +0x02 */
+} FflMp4Stp3; /* 0x08 */
+
+typedef struct FflMp4SampleEntry {
+	uint32_t kind;			/* +0x00 FFLMP4_ENTRY_* */
+	uint32_t format;		/* +0x04 */
+	union {
+		struct {
+			uint32_t data_ref_index;	/* +0x08 */
+			uint16_t width;			/* +0x0C */
+			uint16_t height;		/* +0x0E */
+			uint32_t horiz_res;		/* +0x10 */
+			uint32_t vert_res;		/* +0x14 */
+			uint16_t frame_count;		/* +0x18 */
+			uint8_t compressor_name[32];	/* +0x1A */
+			uint16_t depth;			/* +0x3A */
+			uint32_t config_type;		/* +0x3C esds or avcC */
+			union {
+				VuMp4EsdsInfo esds;
+				FflMp4AvcConfig avcc;
+			} config;			/* +0x40 */
+			VuMp4BufSlice *uuid_3dds;	/* +0x68 */
+			FflMp4SinfNode *sinf_head;	/* +0x6C */
+			FflMp4SinfNode *sinf_tail;	/* +0x70 */
+		} video;
+		struct {
+			uint32_t data_ref_index;	/* +0x08 */
+			uint16_t channel_count;		/* +0x0C */
+			uint16_t sample_size;		/* +0x0E */
+			uint32_t sample_rate;		/* +0x10 */
+			VuMp4EsdsInfo esds;		/* +0x18 */
+			FflMp4SinfNode *sinf_head;	/* +0x40 */
+			FflMp4SinfNode *sinf_tail;	/* +0x44 */
+		} audio;
+		struct {
+			uint32_t data_ref_index;	/* +0x08 */
+			VuMp4EsdsInfo esds;		/* +0x10 */
+		} odsm;
+		struct {
+			uint32_t data_ref_index;	/* +0x08 */
+			FflMp4SinfNode *sinf_head;	/* +0x0C */
+			FflMp4SinfNode *sinf_tail;	/* +0x10 */
+		} meta;
+		struct {
+			uint32_t data_ref_index;	/* +0x08 */
+			uint16_t graphics_type;		/* +0x0C */
+			uint16_t width;			/* +0x0E */
+			uint16_t height;		/* +0x10 */
+			uint32_t horiz_res;		/* +0x14 */
+			uint32_t vert_res;		/* +0x18 */
+			uint16_t frame_count;		/* +0x1C */
+			uint16_t depth;			/* +0x1E */
+			uint8_t flags;			/* +0x20 */
+			uint32_t config_type;		/* +0x24 3STP */
+			FflMp4Stp3 stp3;		/* +0x28 */
+		} grap;
+		struct {
+			uint32_t data_ref_index;	/* +0x08 */
+		} simple;
+	} u;
+	struct FflMp4SampleEntry *next;	/* +0x78 */
+} FflMp4SampleEntry; /* 0x80 */
+
+typedef struct FflMp4SampleDescList {
+	uint32_t track_index;		/* +0x00 */
+	FflMp4SampleEntry *head;	/* +0x04 */
+	FflMp4SampleEntry *tail;	/* +0x08 */
+} FflMp4SampleDescList; /* 0x0C */
+
+/* track references: one group per reference type */
+typedef struct FflMp4TrefList {
+	Ff4NodeGroup *head;		/* +0x00 */
+	Ff4NodeGroup *tail;		/* +0x04 */
+} FflMp4TrefList; /* 0x08 */
+
+/* MTSM header (MTHD) */
+typedef struct FflMp4MtsmHeader {
+	uint64_t creation_time;		/* +0x00 */
+	uint64_t modification_time;	/* +0x08 */
+	uint32_t mtsm_id;		/* +0x10 */
+} FflMp4MtsmHeader; /* 0x18 */
+
+typedef struct FflMp4MdstList {
+	Ff4NodeTriple *head;		/* +0x00 */
+	Ff4NodeTriple *tail;		/* +0x04 */
+} FflMp4MdstList; /* 0x08 */
+
+/* one MTSM (meta sample) box */
+typedef struct FflMp4MtsmEntry {
+	FflMp4MtsmHeader *mthd;		/* +0x00 */
+	VuMp4DrefList *dref;		/* +0x04 */
+	FflMp4SampleDescList *stsd;	/* +0x08 */
+	FflMp4MdstList *mdst;		/* +0x0C */
+	struct FflMp4MtsmEntry *next;	/* +0x10 */
+} FflMp4MtsmEntry; /* 0x14 */
+
+typedef struct FflMp4MtsmList {
+	FflMp4MtsmEntry *head;		/* +0x00 */
+	FflMp4MtsmEntry *tail;		/* +0x04 */
+} FflMp4MtsmList; /* 0x08 */
+
 #define FFLMP4_MTDT_ZPCK	10	/* MTDT entry type of the zpck header */
 
 /* a track's media duration, as set by the caller */
@@ -665,6 +835,14 @@ int fflmp4_parse_tfra_hdr(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t
 			  FflMp4TfraRaw *out);
 int fflmp4_parse_mfro(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 		      FflMp4MfroRaw *out);
+int fflmp4_parse_stsd_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      VuMp4ElstHdrRaw *out);
+int fflmp4_parse_grap_entry(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			    FflMp4GrapRaw *out);
+int fflmp4_parse_avcc_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  FflMp4AvccRaw *out);
+int fflmp4_parse_frma_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  uint32_t *out_format);
 
 /* fflmp4_parse.c */
 int fflmp4_parse_file(VuMp4Context *ctx, void *io, const FflMp4ParseOpts *opts, uint64_t offset,
@@ -701,6 +879,29 @@ int fflmp4_parse_mtdf_entries(VuMp4Context *ctx, const uint8_t *buf, uint64_t of
 			      uint32_t count, FflMp4MtdfList *list);
 int fflmp4_read_mtdf_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			     uint32_t count, FflMp4MtdfList *list);
+int fflmp4_parse_mdst_entries(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      uint32_t count, FflMp4MdstList *list);
+int fflmp4_parse_dinf_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  VuMp4ElstHdrRaw *out);
+int fflmp4_parse_mtsm_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  FflMp4MtsmList *list);
+int fflmp4_read_mtsm(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+		     FflMp4MtsmList *list);
+int fflmp4_parse_sinf_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  FflMp4SinfNode *sinf);
+int fflmp4_parse_sample_entry_children(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+				       uint64_t size, uint32_t handler, FflMp4SampleEntry *entry);
+int fflmp4_parse_sample_entries_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+				    uint64_t size, uint64_t handler_type, uint32_t count,
+				    FflMp4SampleDescList *list);
+int fflmp4_read_sample_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
+			       uint32_t handler_type, uint32_t count, FflMp4SampleDescList *list);
+int fflmp4_parse_tref_ids_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			      Ff4NodeGroup *group);
+int fflmp4_parse_tref_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  int64_t type, FflMp4TrefList *list);
+int fflmp4_read_tref(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size, int64_t type,
+		     FflMp4TrefList *list);
 int fflmp4_parse_mtdt_entries(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t size,
 			      uint32_t count, uint32_t max_loaded, FflMp4MtdtList *list);
 int fflmp4_read_zpck(VuMp4Context *ctx, void *io, const FflMp4UuidChild *mtdt, Ff4ZpckHeader *out);
@@ -734,16 +935,33 @@ int fflmp4_get_usmt_child(FflMp4Moov *moov, uint32_t track_index, uint32_t type,
 int fflmp4_get_mtdt_entry(FflMp4MtdtEntry *head, uint32_t index, FflMp4MtdtEntry **out_entry);
 int fflmp4_find_mtdt_entry(FflMp4MtdtEntry *head, uint32_t index, uint32_t type, int language,
 			   int encoding, uint32_t *out_index, FflMp4MtdtEntry **out_entry);
+int fflmp4_find_mtsm_entry(FflMp4MtsmEntry *head, uint32_t id, FflMp4MtsmEntry **out_entry,
+			   uint32_t *out_index);
 int fflmp4_get_zpck_pair(Ff4NodePair *head, uint32_t index, Ff4NodePair **out_pair);
+int fflmp4_get_mtsm_entry(FflMp4MtsmEntry *head, uint32_t index, FflMp4MtsmEntry **out_entry);
+int fflmp4_get_sample_entry(FflMp4SampleEntry *head, uint32_t index, FflMp4SampleEntry **out_entry);
 int fflmp4_find_mtdf_entry(FflMp4MtdfEntry *head, uint32_t index, uint32_t type, int language,
 			   int encoding, uint32_t *out_index, FflMp4MtdfEntry **out_entry);
 int fflmp4_free_mtdt_entries(VuMp4Context *ctx, FflMp4MtdtEntry *head);
+int fflmp4_free_mdst(VuMp4Context *ctx, FflMp4MdstList *mdst);
+int fflmp4_free_sinf_list(VuMp4Context *ctx, FflMp4SinfNode *head);
+int fflmp4_free_esds(VuMp4Context *ctx, VuMp4EsdsInfo *esds);
+int fflmp4_free_sample_entries(VuMp4Context *ctx, FflMp4SampleEntry *head);
 int fflmp4_free_mtdt_list(VuMp4Context *ctx, FflMp4MtdtList *list);
+int fflmp4_free_sample_desc_list(VuMp4Context *ctx, FflMp4SampleDescList *list);
+int fflmp4_free_mtsm_header(VuMp4Context *ctx, FflMp4MtsmHeader *mthd);
+int fflmp4_free_mtsm_entries(VuMp4Context *ctx, FflMp4MtsmEntry *head);
+int fflmp4_free_mtsm_list(VuMp4Context *ctx, FflMp4MtsmList *list);
 int fflmp4_free_mtdf_list(VuMp4Context *ctx, FflMp4MtdfList *list);
+int fflmp4_free_tref_list(VuMp4Context *ctx, FflMp4TrefList *list);
+int fflmp4_free_avcc_raw(VuMp4Context *ctx, FflMp4AvccRaw *raw);
 int fflmp4_free_es_track_id(VuMp4Context *ctx, uint32_t *track_id);
 int fflmp4_free_iod(VuMp4Context *ctx, FflMp4Iod *iod);
 int fflmp4_free_iod_ref(VuMp4Context *ctx, FflMp4Iod **ref);
 int fflmp4_count_mtdt_entries(FflMp4MtdtEntry *head, uint32_t *out_count);
+int fflmp4_count_mtsm_entries(FflMp4MtsmEntry *head, uint32_t *out_count);
+int fflmp4_count_sample_entries(FflMp4SampleEntry *head, uint32_t *out_count);
+int fflmp4_get_sinf_entry(FflMp4SinfNode *head, uint32_t index, FflMp4SinfNode **out_entry);
 
 /* fflmp4_stco.c */
 int fflmp4_stco_cache_reset(FflMp4TrackReader *reader);

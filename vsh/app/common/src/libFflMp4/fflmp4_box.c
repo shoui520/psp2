@@ -927,3 +927,204 @@ int fflmp4_parse_mfro(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t siz
 	vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
 	return VUMP4_OK;
 }
+
+int fflmp4_parse_stsd_hdr_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
+			      uint64_t size, VuMp4ElstHdrRaw *out)
+{
+	const uint8_t *p;
+	VuMp4ElstHdrRaw raw;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size < 8)
+		return VUMP4_ERR_FORMAT;
+
+	p = buf + (uintptr_t)offset;
+	vump4_memset(ctx, &raw, 0, sizeof(raw));
+	raw.version_flags = vump4_be32(p);
+	raw.entry_count = vump4_be32(p + 4);
+	if ((raw.version_flags >> 24) != 0)
+		return VUMP4_ERR_FORMAT;
+
+	raw.entries_offset = offset + 8;
+	raw.entries_size = size - 8;
+	vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
+	return ret;
+}
+
+int fflmp4_parse_grap_entry(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			    FflMp4GrapRaw *out)
+{
+	const uint8_t *p;
+	FflMp4GrapRaw raw;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size < 32)
+		return VUMP4_ERR_FORMAT;
+
+	p = buf + (uintptr_t)offset;
+	vump4_memset(ctx, &raw, 0, sizeof(raw));
+	raw.data_ref_index = vump4_be16(p + 6);
+	raw.graphics_type = vump4_be16(p + 8);
+	raw.width = vump4_be16(p + 12);
+	raw.height = vump4_be16(p + 14);
+	raw.horiz_res = vump4_be32(p + 16);
+	raw.vert_res = vump4_be32(p + 20);
+	raw.frame_count = vump4_be16(p + 24);
+	raw.depth = vump4_be16(p + 26);
+	raw.flags = p[28];
+	raw.child_offset = offset + 32;
+	raw.child_size = size - 32;
+	vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
+	return ret;
+}
+
+int fflmp4_parse_avcc_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  FflMp4AvccRaw *out)
+{
+	FflMp4AvccRaw *tmp = NULL;
+	Ff4NodeBuf *node = NULL;
+	uint8_t *data = NULL;
+	const uint8_t *p;
+	const uint8_t *end;
+	uint64_t len;
+	uint8_t count;
+	uint8_t i;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size < 6)
+		return VUMP4_ERR_FORMAT;
+
+	p = buf + (uintptr_t)offset;
+	end = p + (uintptr_t)size;
+	tmp = vump4_pool_alloc(ctx, 1, sizeof(FflMp4AvccRaw));
+	if (tmp == NULL) {
+		ret = VUMP4_ERR_NO_MEMORY;
+	} else {
+		tmp->configuration_version = p[0];
+		tmp->profile_indication = p[1];
+		tmp->profile_compatibility = p[2];
+		tmp->level_indication = p[3];
+		tmp->length_size_byte = p[4];
+		tmp->num_sps_byte = p[5];
+		p += 6;
+		count = tmp->num_sps_byte & 0x1F;
+		for (i = 0; i < count; i++) {
+			node = vump4_pool_alloc(ctx, 1, sizeof(Ff4NodeBuf));
+			if (node == NULL) {
+				ret = VUMP4_ERR_NO_MEMORY;
+				break;
+			}
+			if (end - p < 2)
+				break;
+			len = vump4_be16(p);
+			node->size = len;
+			p += 2;
+			if (end - p < 0) {
+				ret = VUMP4_ERR_FORMAT;
+				break;
+			}
+			if (end - p < len) {
+				ret = VUMP4_ERR_FORMAT;
+				break;
+			}
+			data = vump4_pool_alloc(ctx, 1, len);
+			if (data == NULL) {
+				ret = VUMP4_ERR_NO_MEMORY;
+				break;
+			}
+			vump4_memcpy(ctx, data, len, p, len);
+			p += (uintptr_t)len;
+			node->data = data;
+			node->next = NULL;
+			if (tmp->sps_head != NULL) {
+				tmp->sps_tail->next = node;
+				tmp->sps_tail = tmp->sps_tail->next;
+			} else {
+				tmp->sps_head = node;
+				tmp->sps_tail = node;
+			}
+			node = NULL;
+			data = NULL;
+		}
+		if (ret == VUMP4_OK) {
+			if (end - p <= 0) {
+				ret = VUMP4_ERR_FORMAT;
+			} else {
+				tmp->num_pps = *p++;
+				count = tmp->num_pps;
+				for (i = 0; i < count; i++) {
+					node = vump4_pool_alloc(ctx, 1, sizeof(Ff4NodeBuf));
+					if (node == NULL) {
+						ret = VUMP4_ERR_NO_MEMORY;
+						break;
+					}
+					if (end - p < 2)
+						break;
+					len = vump4_be16(p);
+			node->size = len;
+					p += 2;
+					if (end - p < 0) {
+						ret = VUMP4_ERR_FORMAT;
+						break;
+					}
+					if (end - p < len) {
+						ret = VUMP4_ERR_FORMAT;
+						break;
+					}
+					data = vump4_pool_alloc(ctx, 1, len);
+					if (data == NULL) {
+						ret = VUMP4_ERR_NO_MEMORY;
+						break;
+					}
+					vump4_memcpy(ctx, data, len, p, len);
+					p += (uintptr_t)len;
+					node->data = data;
+					node->next = NULL;
+					if (tmp->pps_head != NULL) {
+						tmp->pps_tail->next = node;
+						tmp->pps_tail = tmp->pps_tail->next;
+					} else {
+						tmp->pps_head = node;
+						tmp->pps_tail = node;
+					}
+					node = NULL;
+					data = NULL;
+				}
+				if (ret == VUMP4_OK) {
+					vump4_memcpy(ctx, out, sizeof(FflMp4AvccRaw), tmp, sizeof(FflMp4AvccRaw));
+					tmp->sps_head = NULL;
+					tmp->sps_tail = NULL;
+					tmp->pps_head = NULL;
+					tmp->pps_tail = NULL;
+				}
+			}
+		}
+	}
+	fflmp4_free_avcc_raw(ctx, tmp);
+	vump4_pool_free(ctx, data);
+	vump4_pool_free(ctx, node);
+	return ret;
+}
+
+int fflmp4_parse_frma_raw(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset, uint64_t size,
+			  uint32_t *out_format)
+{
+	uint32_t format;
+	int ret = VUMP4_OK;
+
+	if (ctx == NULL || buf == NULL || out_format == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (size < 4)
+		return VUMP4_ERR_FORMAT;
+
+	vump4_memset(ctx, &format, 0, sizeof(format));
+	format = vump4_be32(buf + (uintptr_t)offset);
+	vump4_memcpy(ctx, out_format, sizeof(*out_format), &format, sizeof(format));
+	return ret;
+}

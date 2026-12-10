@@ -1407,6 +1407,7 @@ int vump4_find_ssix_by_sidx(VuMp4SsixNode *head, uint32_t sidx_index, VuMp4SsixN
  * Destructors (part 3: elst / dref / nalu / avcc / slice box)
  * ========================================================================= */
 
+#ifndef VUMP4_FF4_SESSION
 int vump4_free_elst_list(VuMp4Context *ctx, VuMp4ElstEntry *head)
 {
     if (!ctx)
@@ -1436,6 +1437,7 @@ int vump4_free_dref_list(VuMp4Context *ctx, VuMp4DrefEntry *head)
     }
     return VUMP4_OK;
 }
+#endif
 
 int vump4_free_nalu_list(VuMp4Context *ctx, VuMp4NaluNode *head)
 {
