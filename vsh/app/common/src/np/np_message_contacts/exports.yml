@@ -12,19 +12,19 @@ SceNpMessageContactsPlugin:
       version: 1
       nid: 0x0DFB9161
       functions:
-        - SceNpMessageContacts_017D299D: 0x017D299D
-        - SceNpMessageContacts_0212231C: 0x0212231C
-        - SceNpMessageContacts_0E98ECFC: 0x0E98ECFC
-        - SceNpMessageContacts_2117B92A: 0x2117B92A
-        - SceNpMessageContacts_21B462D1: 0x21B462D1
-        - SceNpMessageContacts_3E7B69AE: 0x3E7B69AE
-        - SceNpMessageContacts_44B59B98: 0x44B59B98
-        - SceNpMessageContacts_5BDDA402: 0x5BDDA402
-        - SceNpMessageContacts_812F9D28: 0x812F9D28
-        - SceNpMessageContacts_88E9872C: 0x88E9872C
-        - SceNpMessageContacts_925DC293: 0x925DC293
-        - SceNpMessageContacts_92636117: 0x92636117
-        - SceNpMessageContacts_B88EDD4E: 0xB88EDD4E
-        - SceNpMessageContacts_C157920F: 0xC157920F
-        - SceNpMessageContacts_E5E42852: 0xE5E42852
-        - SceNpMessageContacts_FA2CA5A5: 0xFA2CA5A5
+        - _ZN6fl_dlg20InitFriendsDcnClientEv: 0x017D299D
+        - _ZN6fl_dlg22ContactsListPluginInitEPN3paf6PluginE: 0x0212231C
+        - _ZN6fl_dlg26ContactsListPluginSetParamEPN3paf6Plugin10InitParam2E: 0x0E98ECFC
+        - _ZN6fl_dlg22RefreshAccountSignedInEv: 0x2117B92A
+        - _ZN6fl_dlg20TermFriendsDcnClientEv: 0x21B462D1
+        - _ZN6fl_dlg20OpenFriendsStorageDbEPKc: 0x3E7B69AE
+        - _ZN6fl_dlg17TermFriendsSystemEv: 0x44B59B98
+        - _ZN6fl_dlg22UnregisterImpsObserverEv: 0x5BDDA402
+        - _ZN6fl_dlg23ContactsListPluginStartEPN3paf6PluginE: 0x812F9D28
+        - _ZN6fl_dlg22ContactsListPluginExitEPN3paf6PluginE: 0x88E9872C
+        - _ZN6fl_dlg16InitImpsPresenceEi: 0x925DC293
+        - _ZN6fl_dlg22ContactsListPluginStopEPN3paf6PluginE: 0x92636117
+        - _ZN6fl_dlg16TermImpsPresenceEv: 0xB88EDD4E
+        - _ZN6fl_dlg21CloseFriendsStorageDbEv: 0xC157920F
+        - _ZN6fl_dlg17InitFriendsSystemEv: 0xE5E42852
+        - _ZN6fl_dlg15AppPluginOnExitEv: 0xFA2CA5A5
