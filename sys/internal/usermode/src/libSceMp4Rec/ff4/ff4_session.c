@@ -136,7 +136,7 @@ int32_t Ff4ConvertDateToMp4Time(Ff4Session session, const uint16_t *dateFields, 
 		return FF4_ERR_INVALID_ARG;
 	if (dt.day < 1u || dt.day > 31u)
 		return FF4_ERR_INVALID_ARG;
-	if (dt.hour > 23u || dt.minute > 59u || dt.second > 59u)
+	if (dt.hour > 23u || dt.minute > 59u || dt.second > 60u)
 		return FF4_ERR_INVALID_ARG;
 
 	{
