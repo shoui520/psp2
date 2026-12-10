@@ -441,7 +441,7 @@ typedef struct FflMp4TablePlan {
 typedef struct FflMp4RandomAccess {
 	uint64_t time;			/* +0x00 */
 	uint64_t moof_offset;		/* +0x08 */
-	uint32_t traf_number;		/* +0x10 */
+	uint32_t trun_number;		/* +0x10 */
 	uint32_t sample_number;		/* +0x14 */
 } FflMp4RandomAccess; /* 0x18 */
 
@@ -523,6 +523,20 @@ typedef struct FflMp4FragSample {
 	uint32_t sample_desc_index;	/* +0x10 */
 } FflMp4FragSample; /* 0x14 */
 
+/* a sample as the sample lookups report it */
+typedef struct FflMp4SampleInfo {
+	uint32_t size;			/* +0x00 */
+	uint64_t offset;		/* +0x08 */
+	uint32_t duration;		/* +0x10 */
+	int sync;			/* +0x14 */
+	uint32_t composition_offset;	/* +0x18 */
+	int signed_composition;		/* +0x1C ctts version 1 */
+	uint32_t sample_desc_index;	/* +0x20 */
+	uint64_t chunk_rest_size;	/* +0x28 */
+	uint64_t chunk_rest_duration;	/* +0x30 */
+	uint32_t chunk_rest_count;	/* +0x38 */
+} FflMp4SampleInfo; /* 0x40 */
+
 /* trun tr_flags */
 #define FFLMP4_TRUN_DATA_OFFSET		0x001
 #define FFLMP4_TRUN_FIRST_FLAGS		0x004
@@ -541,11 +555,16 @@ typedef struct FflMp4FragSample {
 /* sample_is_non_sync_sample */
 #define FFLMP4_SAMPLE_NON_SYNC		0x10000
 
-/* the memory a track reader reads its samples' metadata into */
-typedef struct FflMp4ReadBuffer {
+/* how much of a track reader's memory its fragment runs may take */
+typedef struct FflMp4ReadQuota {
 	uint64_t reserve;		/* +0x00 */
 	uint64_t size;			/* +0x08 */
 	uint64_t used;			/* +0x10 */
+} FflMp4ReadQuota; /* 0x18 */
+
+/* the memory a track reader reads its samples' metadata into */
+typedef struct FflMp4ReadBuffer {
+	FflMp4ReadQuota quota;		/* +0x00 */
 	FflMp4RandomAccessTable random_access; /* +0x18 */
 	FflMp4FragTraf *traf;		/* +0x20 */
 	FflMp4FragRun *run;		/* +0x24 */
@@ -1207,11 +1226,11 @@ int fflmp4_search_random_access(const FflMp4RandomAccessTable *table, uint32_t r
 int fflmp4_get_traf(FflMp4FragMoof *moof, uint32_t track_index, FflMp4FragTraf **out_traf);
 int fflmp4_append_run(FflMp4FragRun *run, FflMp4FragTraf *traf);
 int fflmp4_remove_run(VuMp4Context *ctx, FflMp4FragRun *run, FflMp4FragTraf *traf);
-int fflmp4_copy_run(VuMp4Context *ctx, const FflMp4FragRun *src, FflMp4ReadBuffer *read,
+int fflmp4_copy_run(VuMp4Context *ctx, const FflMp4FragRun *src, FflMp4ReadQuota *read,
 		    FflMp4FragRun **out_run);
-int fflmp4_copy_traf(VuMp4Context *ctx, const FflMp4FragTraf *src, FflMp4ReadBuffer *read,
+int fflmp4_copy_traf(VuMp4Context *ctx, const FflMp4FragTraf *src, FflMp4ReadQuota *read,
 		     FflMp4FragTraf *dst);
-int fflmp4_drop_runs(VuMp4Context *ctx, int all, FflMp4ReadBuffer *read, FflMp4FragTraf *traf);
+int fflmp4_drop_runs(VuMp4Context *ctx, int all, FflMp4ReadQuota *read, FflMp4FragTraf *traf);
 int fflmp4_clear_moof(VuMp4Context *ctx, FflMp4TrackReader *readers, FflMp4FragMoof *moof);
 int fflmp4_read_traf_header(VuMp4Context *ctx, void *io, const FflMp4Moov *moov,
 			    FflMp4FragTraf *traf);
@@ -1220,6 +1239,21 @@ int fflmp4_read_trun(VuMp4Context *ctx, void *io, uint32_t index, uint64_t data_
 		     FflMp4FragRun *run);
 int fflmp4_load_run_entries(VuMp4Context *ctx, void *io, const FflMp4FragTraf *traf);
 int fflmp4_read_next_run(VuMp4Context *ctx, void *io, const VuMp4BoxHeader *box,
-			 FflMp4ReadBuffer *read, FflMp4FragTraf *traf);
+			 FflMp4ReadQuota *read, FflMp4FragTraf *traf);
+int fflmp4_init_moof_trafs(FflMp4File *file, uint32_t index);
+int fflmp4_sort_random_access(VuMp4Context *ctx, FflMp4RandomAccessTable *table);
+int fflmp4_read_tfra_entry(VuMp4Context *ctx, Ff4BufStream *stream, const FflMp4TfraNode *tfra,
+			   uint32_t entry_size, FflMp4RandomAccess *out);
+int fflmp4_load_random_access(VuMp4Context *ctx, void *io, const FflMp4FileInfo *info,
+			      uint32_t track_index, FflMp4ReadBuffer *read);
+int fflmp4_scan_traf(VuMp4Context *ctx, void *io, int skip_offset_runs, uint64_t moof_offset,
+		     uint32_t track_index, const FflMp4RandomAccess *entry, uint64_t time,
+		     FflMp4ReadQuota *read, FflMp4FragTraf *traf);
+int fflmp4_get_frag_sample(FflMp4File *file, uint32_t track_index, uint64_t time, int inclusive,
+			   int with_chunk, uint64_t *out_time, FflMp4SampleInfo *out);
+int fflmp4_find_frag_end(FflMp4File *file, uint32_t track_index, uint64_t time, uint64_t *out_end);
+int fflmp4_read_moof(FflMp4File *file, uint32_t track_index, const FflMp4RandomAccess *entry,
+		     uint64_t time, FflMp4FragMoof *moof);
+int fflmp4_seek_frag(FflMp4File *file, uint32_t track_index, uint64_t time);
 
 #endif /* FFLMP4_INTERNAL_H */

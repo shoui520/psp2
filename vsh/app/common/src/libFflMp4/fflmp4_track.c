@@ -242,9 +242,9 @@ int fflmp4_plan_tables(VuMp4Context *ctx, const FflMp4FragState *frag, const Ffl
 		caches[i]->decode = plans[i].decode;
 	}
 	if (reader->read != NULL) {
-		reader->read->reserve = reserve;
-		reader->read->size = size - 24;
-		reader->read->used = 0;
+		reader->read->quota.reserve = reserve;
+		reader->read->quota.size = size - 24;
+		reader->read->quota.used = 0;
 	}
 	reader->stts.range.table.sample_count = reader->stsz.entry_count;
 	reader->ctts.table.sample_count = reader->stsz.entry_count;
@@ -547,10 +547,10 @@ int fflmp4_free_read_buffer(VuMp4Context *ctx, int all, FflMp4TrackReader *reade
 			read = reader->read;
 			read->traf->runs_tail = NULL;
 			read->traf = NULL;
-			if (read->used < run_size)
-				read->used = 0;
+			if (read->quota.used < run_size)
+				read->quota.used = 0;
 			else
-				read->used -= run_size;
+				read->quota.used -= run_size;
 		}
 		if (all) {
 			if (read->random_access.entries != NULL) {

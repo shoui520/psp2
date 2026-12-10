@@ -215,19 +215,6 @@ typedef struct FflMp4AvcConfigInfo {
 } FflMp4AvcConfigInfo; /* 0x10 */
 
 /* one sample and the rest of its chunk */
-typedef struct FflMp4SampleInfo {
-	uint32_t size;			/* +0x00 */
-	uint64_t offset;		/* +0x08 */
-	uint32_t duration;		/* +0x10 */
-	int sync;			/* +0x14 */
-	uint32_t composition_offset;	/* +0x18 */
-	int signed_composition;		/* +0x1C ctts version 1 */
-	uint32_t sample_desc_index;	/* +0x20 */
-	uint64_t chunk_rest_size;	/* +0x28 */
-	uint64_t chunk_rest_duration;	/* +0x30 */
-	uint32_t chunk_rest_count;	/* +0x38 */
-} FflMp4SampleInfo; /* 0x40 */
-
 typedef struct FflMp4OdInfo {
 	uint16_t od_id;			/* +0x00 */
 	uint32_t es_id;			/* +0x04 first ES_ID_Ref */
@@ -4210,9 +4197,505 @@ int SceLibFflMp4_572D6583(FflMp4File *file, VuMp4BoxList *list, uint32_t index, 
 	return ret;
 }
 
-STUB(SceLibFflMp4_06BF5971)
-STUB(SceLibFflMp4_2A4165C0)
-STUB(SceLibFflMp4_36B0CDAA)
-STUB(SceLibFflMp4_5CB3D6CE)
-STUB(SceLibFflMp4_81059EC0)
-STUB(SceLibFflMp4_C3B2C306)
+/* the sample at `time`, from the moov's sample tables or from the fragments */
+int SceLibFflMp4_81059EC0(FflMp4File *file, uint32_t track_index, uint64_t time, int inclusive, int chunk_rest,
+			  uint64_t *out_time, FflMp4SampleInfo *out)
+{
+	FflMp4SampleInfo info;
+	uint64_t start = 0;
+	uint32_t sample = 0;
+	int sync = 0;
+	int in_fragments = 0;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_time == NULL || out == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, NULL);
+	if (ret != VUMP4_OK)
+		return ret;
+	ret = fflmp4_is_in_fragments(file, track_index, time, inclusive, &in_fragments);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (in_fragments) {
+		ret = fflmp4_release_tables(file, track_index);
+		if (ret != VUMP4_OK)
+			return ret;
+		ret = fflmp4_get_frag_sample(file, track_index, time, inclusive, chunk_rest, &start, &info);
+		if (ret != VUMP4_OK)
+			return ret;
+	} else {
+		ret = fflmp4_release_runs(file, track_index);
+		if (ret != VUMP4_OK)
+			return ret;
+		ret = SceLibFflMp4_A1733005(file, track_index, time, inclusive, &sync, &sample, &start);
+		if (ret != VUMP4_OK)
+			return ret;
+		ret = SceLibFflMp4_3D8699A0(file, track_index, sample, chunk_rest, &info);
+		if (ret != VUMP4_OK)
+			return ret;
+	}
+	vump4_memcpy(file->ctx, out, sizeof(*out), &info, sizeof(info));
+	*out_time = start;
+	return ret;
+}
+
+/* the time of the sync sample after `time` (`forward`) or before it */
+int SceLibFflMp4_06BF5971(FflMp4File *file, uint32_t track_index, uint64_t time, int inclusive, int forward,
+			  uint64_t *out_time)
+{
+	FflMp4TrackBoxes *boxes = NULL;
+	FflMp4TrackReader *reader = NULL;
+	FflMp4SampleInfo info;
+	uint64_t start = 0;
+	uint64_t t = 0;
+	uint32_t sample = 0;
+	int sync = 0;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_time == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, &boxes);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (boxes == NULL)
+		return VUMP4_ERR_INTERNAL;
+	ret = fflmp4_find_reader(file->readers.head, track_index, &reader);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (reader == NULL)
+		return VUMP4_ERR_INTERNAL;
+	if (inclusive == 0) {
+		if (time == 0)
+			return VUMP4_ERR_INVALID_ARG;
+		time--;
+	}
+	if (forward) {
+		if (file->info.moov.trex_head == NULL && reader->stts.range.table.duration <= time)
+			return VUMP4_ERR_NOT_FOUND;
+		ret = SceLibFflMp4_A1733005(file, track_index, time, 1, &sync, &sample, &start);
+		if (ret != VUMP4_OK && ret != VUMP4_ERR_NOT_FOUND)
+			return ret;
+		if (ret == VUMP4_OK) {
+			if (file->info.moov.trex_head == NULL && boxes->sample_count <= sample)
+				return VUMP4_ERR_NOT_FOUND;
+			ret = SceLibFflMp4_D8280218(file, track_index, sample, forward, &sample, &t);
+			if (ret != VUMP4_OK && ret != VUMP4_ERR_NOT_FOUND)
+				return ret;
+		}
+		if (ret == VUMP4_ERR_NOT_FOUND) {
+			if (reader->stts.range.table.duration > time) {
+				t = reader->stts.range.table.duration;
+			} else {
+				ret = SceLibFflMp4_81059EC0(file, track_index, time, 1, 0, &t, &info);
+				if (ret != VUMP4_OK)
+					return ret;
+				t += info.duration;
+			}
+			for (;;) {
+				ret = SceLibFflMp4_81059EC0(file, track_index, t, 1, 0, &t, &info);
+				if (ret != VUMP4_OK)
+					return ret;
+				if (info.sync)
+					break;
+				t += info.duration;
+			}
+		}
+		*out_time = t;
+		return ret;
+	}
+	if (time == 0)
+		return VUMP4_ERR_INVALID_ARG;
+	if (reader->stts.range.table.duration <= time) {
+		if (file->info.moov.trex_head == NULL)
+			return VUMP4_ERR_NOT_FOUND;
+		ret = SceLibFflMp4_81059EC0(file, track_index, time, 1, 0, &t, &info);
+		if (ret != VUMP4_OK)
+			return ret;
+		for (t--; reader->stts.range.table.duration <= t; t--) {
+			ret = SceLibFflMp4_81059EC0(file, track_index, t, 1, 0, &t, &info);
+			if (ret != VUMP4_OK)
+				return ret;
+			if (info.sync) {
+				*out_time = t;
+				return ret;
+			}
+		}
+	}
+	if (reader->stts.range.table.duration <= time) {
+		sample = boxes->sample_count;
+	} else {
+		ret = SceLibFflMp4_A1733005(file, track_index, time, 1, &sync, &sample, &start);
+		if (ret != VUMP4_OK && ret != VUMP4_ERR_NOT_FOUND)
+			return ret;
+	}
+	if (sample <= 1)
+		return VUMP4_ERR_NOT_FOUND;
+	ret = SceLibFflMp4_D8280218(file, track_index, sample, forward, &sample, &t);
+	if (ret == VUMP4_OK)
+		*out_time = t;
+	return ret;
+}
+
+/* work out a track's duration (`with_frags` 1: up to the end of its fragments) and remember it */
+int SceLibFflMp4_36B0CDAA(FflMp4File *file, uint32_t track_index, int with_frags, uint64_t *out_duration)
+{
+	FflMp4TrackTimes *times = NULL;
+	FflMp4TrackBoxes *boxes = NULL;
+	FflMp4TrackReader *reader = NULL;
+	FflMp4Track *track = NULL;
+	FflMp4TfraNode *tfra = NULL;
+	uint64_t duration = 0;
+	uint64_t frag_duration = 0;
+	uint64_t moov_duration = 0;
+	uint64_t end = 0;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_duration == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	ret = fflmp4_find_track_times(file->times.list.head, track_index, &times);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (times != NULL) {
+		duration = times->duration;
+		frag_duration = times->frag_duration;
+	} else {
+		ret = fflmp4_add_track_times(file->ctx, track_index, &file->times);
+		if (ret != VUMP4_OK)
+			return ret;
+		times = file->times.list.tail;
+	}
+	ret = fflmp4_find_track_boxes(file->info.moov.boxes_head, track_index, &boxes);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (boxes == NULL)
+		return VUMP4_ERR_INTERNAL;
+	if (with_frags == 1 && file->info.moov.trex_head != NULL) {
+		if (file->info.mfra.head != NULL) {
+			ret = fflmp4_get_track(file->info.moov.trak_head, track_index, &track);
+			if (ret != VUMP4_OK)
+				return ret;
+			if (track == NULL)
+				return VUMP4_ERR_INTERNAL;
+			ret = fflmp4_find_tfra(file->info.mfra.head, track->track_id, &tfra);
+			if (ret != VUMP4_OK && ret != VUMP4_ERR_NOT_FOUND)
+				return ret;
+		}
+		if (file->info.mfra.head == NULL || (ret == VUMP4_OK && tfra != NULL && tfra->entry_count == 0) ||
+		    ret == VUMP4_ERR_NOT_FOUND) {
+			ret = fflmp4_release_runs(file, track_index);
+			if (ret != VUMP4_OK)
+				return ret;
+			ret = fflmp4_get_reader(file, track_index, &reader);
+			if (ret != VUMP4_OK)
+				return ret;
+			ret = fflmp4_calc_stts_duration(file->ctx, file->io, boxes, reader, &moov_duration);
+			if (ret != VUMP4_OK)
+				return ret;
+			duration = moov_duration;
+		}
+		ret = fflmp4_release_tables(file, track_index);
+		if (ret != VUMP4_OK)
+			return ret;
+		ret = fflmp4_find_frag_end(file, track_index, moov_duration, &end);
+		if (ret != VUMP4_OK)
+			return ret;
+		frag_duration = end;
+	} else {
+		ret = fflmp4_release_runs(file, track_index);
+		if (ret != VUMP4_OK)
+			return ret;
+		ret = fflmp4_get_reader(file, track_index, &reader);
+		if (ret != VUMP4_OK)
+			return ret;
+		ret = fflmp4_calc_stts_duration(file->ctx, file->io, boxes, reader, &end);
+		if (ret != VUMP4_OK)
+			return ret;
+		duration = end;
+	}
+	*out_duration = end;
+	times->duration = duration;
+	times->frag_duration = frag_duration;
+	return ret;
+}
+
+/* a track's duration (`with_frags` 1: up to the end of its fragments), worked out on first use */
+int SceLibFflMp4_C3B2C306(FflMp4File *file, uint32_t track_index, int with_frags, uint64_t *out_duration)
+{
+	FflMp4TrackTimes *times = NULL;
+	uint64_t duration = 0;
+	uint64_t frag_duration = 0;
+	uint64_t value;
+	int ret;
+
+	if (file == NULL || track_index == 0 || out_duration == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	ret = fflmp4_find_track_times(file->times.list.head, track_index, &times);
+	if (ret != VUMP4_OK)
+		return ret;
+	if (times != NULL) {
+		duration = times->duration;
+		frag_duration = times->frag_duration;
+	}
+	value = duration;
+	if (with_frags == 1 && file->info.moov.trex_head != NULL)
+		value = frag_duration;
+	if (value == 0) {
+		ret = SceLibFflMp4_36B0CDAA(file, track_index, with_frags, &value);
+		if (ret != VUMP4_OK)
+			return ret;
+	}
+	*out_duration = value;
+	return ret;
+}
+
+/* the movie's duration in its timescale: its longest counted track, with the fragments when `with_frags` */
+int SceLibFflMp4_5CB3D6CE(FflMp4File *file, int with_frags, uint64_t *out_duration)
+{
+	FflMp4Track *track = NULL;
+	FflMp4TrackReader *reader = NULL;
+	FflMp4TrackTimes *times = NULL;
+	uint64_t track_duration = 0;
+	uint64_t duration = 0;
+	uint64_t longest = 0;
+	uint32_t count = 0;
+	uint32_t opened = 0;
+	uint32_t index;
+	int counted = 0;
+	int ret = VUMP4_OK;
+
+	if (file == NULL || out_duration == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (with_frags != 0 && file->info.moov.trex_head != NULL) {
+		if (file->times.frag_longest != 0) {
+			longest = file->times.frag_longest;
+		} else {
+			ret = fflmp4_count_tracks(file->info.moov.trak_head, &count);
+			if (ret != VUMP4_OK)
+				return ret;
+			for (index = 1; index <= count; index++) {
+				ret = fflmp4_get_track(file->info.moov.trak_head, index, &track);
+				if (ret != VUMP4_OK)
+					break;
+				if (track == NULL) {
+					ret = VUMP4_ERR_INTERNAL;
+					break;
+				}
+				ret = fflmp4_is_all_sync(file, track, &counted);
+				if (ret != VUMP4_OK)
+					break;
+				if (counted == 0)
+					continue;
+				if (track->mdhd.offset == 0) {
+					ret = VUMP4_ERR_FORMAT;
+					break;
+				}
+				ret = fflmp4_find_track_times(file->times.list.head, index, &times);
+				if (ret != VUMP4_OK)
+					break;
+				if (times != NULL && times->frag_duration != 0) {
+					track_duration = times->frag_duration;
+				} else {
+					ret = fflmp4_find_reader(file->readers.head, index, &reader);
+					if (ret != VUMP4_OK)
+						break;
+					if (reader == NULL) {
+						ret = SceLibFflMp4_B835995F(file, index);
+						if (ret != VUMP4_OK)
+							break;
+						opened = index;
+					}
+					ret = SceLibFflMp4_36B0CDAA(file, index, with_frags, &track_duration);
+					if (ret != VUMP4_OK)
+						break;
+					if (reader == NULL) {
+						ret = SceLibFflMp4_25A5C555(file, index);
+						opened = 0;
+						if (ret != VUMP4_OK)
+							break;
+					}
+				}
+				ret = ff4_rescale_u64(track_duration, track->timescale, file->info.moov.timescale, &duration);
+				if (ret != VUMP4_OK)
+					break;
+				if (longest < duration)
+					longest = duration;
+			}
+			if (ret == VUMP4_OK)
+				file->times.frag_longest = longest;
+		}
+		if (ret == VUMP4_OK)
+			*out_duration = longest;
+		if (opened != 0)
+			SceLibFflMp4_25A5C555(file, opened);
+		return ret;
+	}
+	if (file->times.longest != 0) {
+		*out_duration = file->times.longest;
+		return ret;
+	}
+	ret = fflmp4_count_tracks(file->info.moov.trak_head, &count);
+	if (ret != VUMP4_OK)
+		return ret;
+	for (index = 1; index <= count; index++) {
+		ret = fflmp4_get_track(file->info.moov.trak_head, index, &track);
+		if (ret != VUMP4_OK)
+			return ret;
+		if (track == NULL)
+			return VUMP4_ERR_INTERNAL;
+		ret = fflmp4_is_all_sync(file, track, &counted);
+		if (ret != VUMP4_OK)
+			return ret;
+		if (counted == 0)
+			continue;
+		if (track->mdhd.offset == 0)
+			return VUMP4_ERR_FORMAT;
+		ret = ff4_rescale_u64(track->duration, track->timescale, file->info.moov.timescale, &duration);
+		if (ret != VUMP4_OK)
+			return ret;
+		if (longest < duration)
+			longest = duration;
+	}
+	file->times.longest = longest;
+	*out_duration = longest;
+	return ret;
+}
+
+/*
+ * The movie's duration: its longest counted track, or with `with_frags` the longest track plus its
+ * fragments (mehd's fragment duration when there is one).
+ */
+int SceLibFflMp4_2A4165C0(FflMp4File *file, int with_frags, uint64_t *out_duration)
+{
+	FflMp4Track *track = NULL;
+	FflMp4TrackReader *reader = NULL;
+	FflMp4TrackTimes *times = NULL;
+	uint64_t track_duration = 0;
+	uint64_t moov_duration = 0;
+	uint64_t total = 0;
+	uint64_t longest = 0;
+	uint32_t count = 0;
+	uint32_t opened = 0;
+	uint32_t index;
+	int counted = 0;
+	int ret = VUMP4_OK;
+
+	if (file == NULL || out_duration == NULL)
+		return VUMP4_ERR_INVALID_ARG;
+	if (with_frags != 0 && file->info.moov.trex_head != NULL) {
+		if (file->times.frag_duration != 0) {
+			longest = file->times.frag_duration;
+		} else if (file->info.moov.mehd.offset != 0) {
+			longest = file->info.moov.fragment_duration;
+		} else {
+			ret = fflmp4_count_tracks(file->info.moov.trak_head, &count);
+			if (ret != VUMP4_OK)
+				return ret;
+			for (index = 1; index <= count; index++) {
+				ret = fflmp4_get_track(file->info.moov.trak_head, index, &track);
+				if (ret != VUMP4_OK)
+					break;
+				if (track == NULL) {
+					ret = VUMP4_ERR_INTERNAL;
+					break;
+				}
+				ret = fflmp4_is_all_sync(file, track, &counted);
+				if (ret != VUMP4_OK)
+					break;
+				if (counted == 0)
+					continue;
+				if (track->mdhd.offset == 0) {
+					ret = VUMP4_ERR_FORMAT;
+					break;
+				}
+				ret = fflmp4_find_reader(file->readers.head, index, &reader);
+				if (ret != VUMP4_OK)
+					break;
+				if (reader == NULL) {
+					ret = SceLibFflMp4_B835995F(file, index);
+					if (ret != VUMP4_OK)
+						break;
+					opened = index;
+				}
+				ret = fflmp4_find_track_times(file->times.list.head, index, &times);
+				if (ret != VUMP4_OK)
+					break;
+				if (times != NULL && times->frag_duration != 0) {
+					track_duration = times->frag_duration;
+				} else {
+					ret = SceLibFflMp4_36B0CDAA(file, index, with_frags, &track_duration);
+					if (ret != VUMP4_OK)
+						break;
+				}
+				if (track_duration < track->duration) {
+					ret = VUMP4_ERR_FORMAT;
+					break;
+				}
+				track_duration -= track->duration;
+				ret = ff4_rescale_u64(track_duration, track->timescale, file->info.moov.timescale, &total);
+				if (ret != VUMP4_OK)
+					break;
+				ret = fflmp4_get_track_duration(file, index, &moov_duration);
+				if (ret != VUMP4_OK)
+					break;
+				if (reader == NULL) {
+					ret = SceLibFflMp4_25A5C555(file, index);
+					opened = 0;
+					if (ret != VUMP4_OK)
+						break;
+				}
+				total += moov_duration;
+				if (longest < total)
+					longest = total;
+			}
+			if (ret == VUMP4_OK)
+				file->times.frag_duration = longest;
+		}
+	} else if (file->times.duration != 0) {
+		longest = file->times.duration;
+	} else {
+		ret = fflmp4_count_tracks(file->info.moov.trak_head, &count);
+		if (ret != VUMP4_OK)
+			return ret;
+		for (index = 1; index <= count; index++) {
+			ret = fflmp4_get_track(file->info.moov.trak_head, index, &track);
+			if (ret != VUMP4_OK)
+				break;
+			if (track == NULL) {
+				ret = VUMP4_ERR_INTERNAL;
+				break;
+			}
+			ret = fflmp4_is_all_sync(file, track, &counted);
+			if (ret != VUMP4_OK)
+				break;
+			if (counted == 0)
+				continue;
+			ret = fflmp4_find_reader(file->readers.head, index, &reader);
+			if (ret != VUMP4_OK)
+				break;
+			if (reader == NULL) {
+				ret = SceLibFflMp4_B835995F(file, index);
+				if (ret != VUMP4_OK)
+					break;
+				opened = index;
+			}
+			ret = fflmp4_get_track_duration(file, index, &moov_duration);
+			if (ret != VUMP4_OK)
+				break;
+			if (reader == NULL) {
+				ret = SceLibFflMp4_25A5C555(file, index);
+				opened = 0;
+				if (ret != VUMP4_OK)
+					break;
+			}
+			if (longest < moov_duration)
+				longest = moov_duration;
+		}
+		if (ret == VUMP4_OK)
+			file->times.duration = longest;
+	}
+	if (ret == VUMP4_OK)
+		*out_duration = longest;
+	if (opened != 0)
+		SceLibFflMp4_25A5C555(file, opened);
+	return ret;
+}
