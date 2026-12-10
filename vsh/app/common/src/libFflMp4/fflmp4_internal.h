@@ -272,6 +272,107 @@ typedef struct FflMp4FileInfo {
 	VuMp4Range mdri;		/* +0x1A0 */
 } FflMp4FileInfo; /* 0x1B0 */
 
+/*
+ * The sample reader keeps a window of each sample table in memory: entries are read from the
+ * file in runs, decoded into fixed-size records and kept in a ring of `capacity` slots.
+ */
+typedef struct FflMp4TableCache FflMp4TableCache;
+typedef int (*FflMp4DecodeFn)(FflMp4TableCache *cache, int forward, const uint8_t *raw,
+			      uint32_t count, void *dst);
+
+struct FflMp4TableCache {
+	uint64_t offset;		/* +0x00 file offset of entry 1 */
+	uint32_t raw_size;		/* +0x08 bytes per entry in the file */
+	uint32_t entry_size;		/* +0x0C bytes per decoded entry */
+	uint32_t entry_count;		/* +0x10 */
+	uint32_t capacity;		/* +0x14 decoded entries the buffer holds */
+	FflMp4DecodeFn decode;		/* +0x18 */
+	uint8_t *buf;			/* +0x1C */
+	uint32_t first;			/* +0x20 first cached entry (1-based), 0 when empty */
+	uint32_t end;			/* +0x24 one past the last cached entry */
+	uint32_t cur;			/* +0x28 entry of the last lookup */
+	uint32_t head;			/* +0x2C buffer slot of `first` */
+	uint32_t tail;			/* +0x30 buffer slot after the last cached entry */
+	uint64_t duration;		/* +0x38 stts: media duration */
+	uint32_t sample_count;		/* +0x40 */
+	uint32_t chunk_count;		/* +0x44 stsc */
+};
+
+/* table cache whose entries cover sample ranges (stts, ctts, stsc, stss) */
+typedef struct FflMp4RangeCache {
+	FflMp4TableCache table;		/* +0x00 */
+	uint32_t range_first;		/* +0x48 first sample the cached entries cover */
+	uint32_t range_end;		/* +0x4C one past the last */
+	uint32_t range_cur;		/* +0x50 first sample of entry `table.cur` */
+} FflMp4RangeCache; /* 0x58 */
+
+typedef struct FflMp4SttsCache {
+	FflMp4RangeCache range;		/* +0x00 */
+	uint64_t time_first;		/* +0x58 decode time of `range_first` */
+	uint64_t time_end;		/* +0x60 */
+	uint64_t time_cur;		/* +0x68 */
+} FflMp4SttsCache; /* 0x70 */
+
+/* decoded table entries */
+typedef struct FflMp4SttsEntry {
+	uint32_t first_sample;		/* +0x00 */
+	uint64_t first_time;		/* +0x08 */
+	uint32_t sample_count;		/* +0x10 */
+	uint32_t sample_delta;		/* +0x14 */
+} FflMp4SttsEntry; /* 0x18 */
+
+typedef struct FflMp4CttsEntry {
+	uint32_t first_sample;		/* +0x00 */
+	uint32_t sample_count;		/* +0x04 */
+	uint32_t sample_offset;		/* +0x08 */
+} FflMp4CttsEntry; /* 0x0C */
+
+typedef struct FflMp4StscEntry {
+	uint32_t first_sample;		/* +0x00 */
+	uint32_t first_chunk;		/* +0x04 */
+	uint32_t samples_per_chunk;	/* +0x08 */
+	uint32_t sample_desc_index;	/* +0x0C */
+} FflMp4StscEntry; /* 0x10 */
+
+/* a run of samples sharing one table value (stts delta, ctts offset) */
+typedef struct FflMp4SampleRun {
+	uint32_t sample_count;		/* +0x00 */
+	uint32_t value;			/* +0x04 */
+} FflMp4SampleRun;
+
+/* the chunk run a sample lies in (stsc) */
+typedef struct FflMp4ChunkRun {
+	uint32_t first_chunk;		/* +0x00 */
+	uint32_t samples_per_chunk;	/* +0x04 */
+	uint32_t sample_desc_index;	/* +0x08 */
+} FflMp4ChunkRun;
+
+/* sample reader of one track */
+typedef struct FflMp4TrackReader {
+	uint32_t track_id;		/* +0x000 */
+	int ready;			/* +0x004 table buffers allocated */
+	FflMp4SttsCache stts;		/* +0x008 */
+	FflMp4RangeCache ctts;		/* +0x078 */
+	FflMp4RangeCache stsc;		/* +0x0D0 */
+	FflMp4TableCache stsz;		/* +0x128 stsz or stz2 */
+	FflMp4TableCache stco;		/* +0x170 stco or co64 */
+	FflMp4RangeCache stss;		/* +0x1B8 */
+	struct FflMp4ReadBuffer *read;	/* +0x210 */
+	struct FflMp4TrackReader *next;	/* +0x214 */
+} FflMp4TrackReader; /* 0x218 */
+
+/* cache plan: where a lookup finds its entry */
+enum {
+	FFLMP4_CACHE_HIT = 0,		/* in the cached entries */
+	FFLMP4_CACHE_RELOAD = 1,	/* reload forwards from the first entry */
+	FFLMP4_CACHE_PREV = 2,		/* before the cached entries; or scan up from the first */
+	FFLMP4_CACHE_DOWN = 3,		/* scan down from the current entry */
+	FFLMP4_CACHE_UP = 4,		/* scan up from the current entry */
+	FFLMP4_CACHE_NEXT = 5,		/* after the cached entries; or scan down from the last */
+	FFLMP4_CACHE_RELOAD_BACK = 6,	/* reload backwards from the last entry */
+	FFLMP4_CACHE_NONE = 7
+};
+
 typedef struct FflMp4ParseOpts {
 	int scan_all;			/* +0x00 keep scanning past the first moof */
 	int all_moofs;			/* +0x04 list every moof */
@@ -366,5 +467,115 @@ int fflmp4_free_tfra_list(VuMp4Context *ctx, FflMp4TfraNode *head);
 int fflmp4_free_track_list(VuMp4Context *ctx, FflMp4Track *head);
 int fflmp4_free_moov(VuMp4Context *ctx, FflMp4Moov *moov);
 int fflmp4_free_file_info(VuMp4Context *ctx, FflMp4FileInfo *info);
+
+#define FFLMP4_CACHE_RUN	1000
+
+/* fflmp4_stco.c */
+int fflmp4_stco_cache_reset(FflMp4TrackReader *reader);
+int fflmp4_get_chunk_offset(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t chunk,
+			    FflMp4TrackReader *reader, uint64_t *out_offset);
+int fflmp4_decode_stco(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+int fflmp4_decode_co64(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+
+/* fflmp4_cache.c */
+int fflmp4_cache_plan(uint64_t index, uint64_t first, uint64_t end, uint64_t limit, int *out_mode);
+int fflmp4_cache_scan_plan(uint64_t index, uint64_t first, uint64_t cur, uint64_t end,
+			   int *out_mode);
+int fflmp4_cache_seek(VuMp4Context *ctx, void *io, FflMp4TableCache *cache, uint32_t index);
+int fflmp4_cache_read_raw(VuMp4Context *ctx, void *io, uint32_t count, uint64_t avail,
+			  FflMp4TableCache *cache, uint8_t *dst);
+int fflmp4_cache_load_next(VuMp4Context *ctx, void *io, uint32_t count, FflMp4TableCache *cache);
+int fflmp4_cache_load_prev(VuMp4Context *ctx, void *io, uint32_t count, FflMp4TableCache *cache);
+int fflmp4_cache_next_count(FflMp4TableCache *cache, uint32_t from, uint32_t *out_count);
+int fflmp4_cache_prev_count(FflMp4TableCache *cache, uint32_t from, uint32_t *out_count);
+int fflmp4_cache_get_entry(FflMp4TableCache *cache, uint32_t index, void **out_entry);
+
+/* fflmp4_ctts.c */
+int fflmp4_ctts_cache_reset(FflMp4TrackReader *reader);
+int fflmp4_get_ctts_run(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			FflMp4TrackReader *reader, FflMp4SampleRun *out_run);
+int fflmp4_decode_ctts(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+
+/* fflmp4_stsc.c */
+int fflmp4_stsc_cache_reset(FflMp4TrackReader *reader);
+int fflmp4_stsc_get_entry(FflMp4TrackBoxes *boxes, FflMp4TableCache *cache, uint32_t index,
+			  FflMp4StscEntry *out_entry, uint32_t *out_chunks);
+int fflmp4_get_stsc_run(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			FflMp4TrackReader *reader, FflMp4ChunkRun *out_run,
+			uint32_t *out_first_sample, uint32_t *out_chunks);
+int fflmp4_decode_stsc(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+
+/* fflmp4_stss.c */
+int fflmp4_stss_cache_reset(FflMp4TrackReader *reader);
+int fflmp4_stss_cache_seek(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			   FflMp4TrackReader *reader);
+int fflmp4_stss_scan_plan(uint32_t sample, FflMp4TrackReader *reader, int *out_mode,
+			  uint32_t *out_index);
+int fflmp4_is_sync_sample(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			  FflMp4TrackReader *reader, int *out_sync);
+int fflmp4_find_sync_sample(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			    int forward, FflMp4TrackReader *reader, uint32_t *out_sample);
+int fflmp4_decode_stss(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+
+/* fflmp4_stsz.c */
+int fflmp4_stsz_cache_reset(FflMp4TrackReader *reader);
+int fflmp4_decode_stsz(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+int fflmp4_stsz_load_next(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			  int mode, FflMp4TableCache *cache);
+int fflmp4_stsz_cache_seek(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			   FflMp4TrackReader *reader);
+int fflmp4_get_samples_size(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			    uint32_t count, FflMp4TrackReader *reader, uint64_t *out_size);
+int fflmp4_get_sample_size(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			   FflMp4TrackReader *reader, uint32_t *out_size);
+
+/* fflmp4_stts.c */
+int fflmp4_stts_cache_reset(FflMp4TrackReader *reader);
+int fflmp4_stts_load_next(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, int by_time,
+			  uint32_t sample, uint64_t time, int mode, FflMp4SttsCache *cache);
+int fflmp4_stts_load_prev(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, int by_time,
+			  uint32_t sample, uint64_t time, int mode, FflMp4SttsCache *cache);
+int fflmp4_stts_scan_up(VuMp4Context *ctx, FflMp4TrackBoxes *boxes, int mode, int by_time,
+			uint32_t sample, uint64_t time, FflMp4SttsCache *cache, uint32_t *out_index,
+			uint32_t *out_first_sample, uint64_t *out_first_time);
+int fflmp4_stts_scan_down(VuMp4Context *ctx, FflMp4TrackBoxes *boxes, int mode, int by_time,
+			  uint32_t sample, uint64_t time, FflMp4SttsCache *cache,
+			  uint32_t *out_index, uint32_t *out_first_sample,
+			  uint64_t *out_first_time);
+int fflmp4_get_stts_run(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			FflMp4TrackReader *reader, FflMp4SampleRun *out_run,
+			uint32_t *out_first_sample, uint64_t *out_first_time);
+int fflmp4_get_stts_run_at(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint64_t time,
+			   FflMp4TrackReader *reader, FflMp4SampleRun *out_run,
+			   uint32_t *out_first_sample, uint64_t *out_first_time);
+int fflmp4_calc_stts_duration(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes,
+			      FflMp4TrackReader *reader, uint64_t *out_duration);
+int fflmp4_decode_stts(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+
+/* fflmp4_stz2.c */
+int fflmp4_stz2_read_raw(VuMp4Context *ctx, void *io, uint32_t count, uint64_t avail,
+			 FflMp4TableCache *cache, uint8_t *dst);
+int fflmp4_stz2_cache_load_next(VuMp4Context *ctx, void *io, uint32_t count,
+				FflMp4TableCache *cache);
+int fflmp4_stz2_load_next(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			  int mode, FflMp4TableCache *cache);
+int fflmp4_stz2_cache_load_prev(VuMp4Context *ctx, void *io, uint32_t count,
+				FflMp4TableCache *cache);
+int fflmp4_stz2_cache_seek(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes, uint32_t sample,
+			   FflMp4TrackReader *reader);
+int fflmp4_get_stz2_sample_size(VuMp4Context *ctx, void *io, FflMp4TrackBoxes *boxes,
+				uint32_t sample, FflMp4TrackReader *reader, uint32_t *out_size);
+int fflmp4_decode_stz2(FflMp4TableCache *cache, int forward, const uint8_t *raw, uint32_t count,
+		       void *dst);
+
+/* fflmp4_track.c */
+int fflmp4_free_table_buffers(VuMp4Context *ctx, int free_reader, FflMp4TrackReader *reader);
 
 #endif /* FFLMP4_INTERNAL_H */

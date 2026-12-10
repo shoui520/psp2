@@ -3,6 +3,15 @@
 # of libSceMp4Rec) behind one export library. The two libraries' sources are shared.
 psp2_module(vs0_vsh_common_libFflMp4 KIND user COMPILER snc SOURCES
 	libFflMp4.c
+	fflmp4_stco.c
+	fflmp4_cache.c
+	fflmp4_ctts.c
+	fflmp4_stsc.c
+	fflmp4_stss.c
+	fflmp4_stsz.c
+	fflmp4_stts.c
+	fflmp4_stz2.c
+	fflmp4_track.c
 	fflmp4_box.c
 	fflmp4_list.c
 	fflmp4_parse.c
