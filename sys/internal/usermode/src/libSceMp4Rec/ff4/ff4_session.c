@@ -214,24 +214,27 @@ int32_t ff4_get_mem_stats(Ff4SessionImpl *sess, Ff4MemStats *outStats)
 	return FF4_OK;
 }
 
-int32_t ff4_u128_add(int32_t *outOverflow, uint64_t *hi, uint64_t *lo, uint64_t addHi, uint64_t addLo)
+int32_t ff4_u128_add(uint8_t *outOverflow, uint64_t *hi, uint64_t *lo, uint64_t addHi, uint64_t addLo)
 {
+	int32_t ret = FF4_OK;
 	uint64_t newLo;
 	uint64_t carry;
-	uint64_t tmpHi;
+	uint64_t sumHi;
 	uint64_t newHi;
+	uint64_t hiCarry;
 
 	if (outOverflow == NULL || hi == NULL || lo == NULL)
 		return FF4_ERR_INVALID_ARG;
 
 	newLo = *lo + addLo;
-	carry = (newLo < addLo) ? 1u : 0u;
-	tmpHi = *hi + addHi;
-	newHi = tmpHi + carry;
-	*outOverflow = (tmpHi < addHi || newHi < carry) ? 1 : 0;
+	carry = (int32_t)(addLo > newLo);
+	sumHi = *hi + addHi;
+	hiCarry = (int32_t)(addHi > sumHi);
+	newHi = carry + sumHi;
+	*outOverflow = (uint8_t)(hiCarry | (carry > newHi));
 	*hi = newHi;
 	*lo = newLo;
-	return FF4_OK;
+	return ret;
 }
 
 int32_t ff4_u128_sub(int32_t *outBorrow, uint64_t *hi, uint64_t *lo, uint64_t subHi, uint64_t subLo)
@@ -383,7 +386,9 @@ int32_t ff4_io_read_be16(Ff4SessionImpl *sess, void *fileCtx, uint16_t *outVal)
 	uint16_t raw = 0;
 	uint64_t n = 0;
 
-	if (sess->cb.ioRead(fileCtx, &raw, 2u, &n) != 0 || n != 2u)
+	if (sess->cb.ioRead(fileCtx, &raw, 2u, &n) != 0)
+		return FF4_ERR_IO;
+	if (n != 2u)
 		return FF4_ERR_IO;
 	*outVal = ff4_bswap16(raw);
 	return FF4_OK;
@@ -391,23 +396,29 @@ int32_t ff4_io_read_be16(Ff4SessionImpl *sess, void *fileCtx, uint16_t *outVal)
 
 int32_t ff4_io_read_be32(Ff4SessionImpl *sess, void *fileCtx, uint32_t *outVal)
 {
-	uint32_t raw = 0;
+	uint8_t raw[4] = { 0, 0, 0, 0 };
 	uint64_t n = 0;
 
-	if (sess->cb.ioRead(fileCtx, &raw, 4u, &n) != 0 || n != 4u)
+	if (sess->cb.ioRead(fileCtx, raw, 4u, &n) != 0)
 		return FF4_ERR_IO;
-	*outVal = ff4_bswap32(raw);
+	if (n != 4u)
+		return FF4_ERR_IO;
+	*outVal = ff4_get_be32(raw);
 	return FF4_OK;
 }
 
 int32_t ff4_io_read_be64(Ff4SessionImpl *sess, void *fileCtx, uint64_t *outVal)
 {
-	uint32_t raw[2] = { 0, 0 };
+	uint8_t raw[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 	uint64_t n = 0;
 
-	if (sess->cb.ioRead(fileCtx, raw, 8u, &n) != 0 || n != 8u)
+	if (sess->cb.ioRead(fileCtx, raw, 8u, &n) != 0)
 		return FF4_ERR_IO;
-	*outVal = ((uint64_t)ff4_bswap32(raw[0]) << 32) | (uint64_t)ff4_bswap32(raw[1]);
+	if (n != 8u)
+		return FF4_ERR_IO;
+	*outVal = ((uint64_t)raw[0] << 56) | ((uint64_t)raw[1] << 48) | ((uint64_t)raw[2] << 40) |
+		  ((uint64_t)raw[3] << 32) | ((uint64_t)raw[4] << 24) | ((uint64_t)raw[5] << 16) |
+		  ((uint64_t)raw[6] << 8) | (uint64_t)raw[7];
 	return FF4_OK;
 }
 
@@ -466,7 +477,7 @@ uint64_t ff4_strnlen(const char *s, uint64_t maxLen)
 {
 	uint64_t i = 0;
 
-	while (i != maxLen && s[i] != '\0')
+	while (i < maxLen && s[i] != '\0')
 		i++;
 	return i;
 }

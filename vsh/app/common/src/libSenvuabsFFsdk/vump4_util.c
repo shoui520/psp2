@@ -1,5 +1,6 @@
 #include "vump4_internal.h"
 
+#ifndef VUMP4_FF4_SESSION
 /* =========================================================================
  * 128-bit unsigned arithmetic
  * ========================================================================= */
@@ -115,6 +116,7 @@ int vump4_u128_div_u64(uint64_t hi, uint64_t lo, uint64_t divisor,
     return VUMP4_OK;
 }
 
+#endif
 /* =========================================================================
  * Linked-list count / nth helpers (part 1)
  * ========================================================================= */
@@ -165,6 +167,7 @@ int vump4_get_dref_nth(VuMp4DrefEntry *head, uint32_t index, VuMp4DrefEntry **ou
     return VUMP4_OK;
 }
 
+#ifndef VUMP4_FF4_SESSION
 /* =========================================================================
  * Tracked memory pool allocator
  * ========================================================================= */
@@ -389,6 +392,7 @@ void *vump4_memcpy(VuMp4Context *ctx, void *dst, uint64_t dst_size,
     return ctx->memcpy_fn(ctx->user_ctx, dst, dst_size, src, src_size);
 }
 
+#endif
 /* =========================================================================
  * Sample group description (sgpd: seig / tele) query helpers
  * ========================================================================= */
@@ -521,6 +525,8 @@ int vump4_free_pssh_list(VuMp4Context *ctx, VuMp4PsshNode *head)
     return VUMP4_OK;
 }
 
+#ifndef VUMP4_FF4_SESSION
+/* FF4 keeps it with its own list destructors */
 int vump4_free_trex_list(VuMp4Context *ctx, VuMp4TrexNode *head)
 {
     if (!ctx)
@@ -532,6 +538,7 @@ int vump4_free_trex_list(VuMp4Context *ctx, VuMp4TrexNode *head)
     }
     return VUMP4_OK;
 }
+#endif
 
 int vump4_free_sinf_list(VuMp4Context *ctx, VuMp4SinfNode *head)
 {

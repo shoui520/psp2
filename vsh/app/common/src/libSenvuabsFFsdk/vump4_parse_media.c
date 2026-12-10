@@ -616,14 +616,14 @@ int vump4_parse_uuid_io(VuMp4Context *ctx, void *io, uint64_t offset, uint64_t s
         return VUMP4_ERR_IO;
 
     vump4_memset(ctx, &raw, 0, sizeof(raw));
-    raw.w0 = vump4_be32(hdr);
-    raw.w1 = vump4_be32(hdr + 4);
-    raw.w2 = vump4_be32(hdr + 8);
-    raw.w3 = vump4_be32(hdr + 12);
+    raw.usertype[0] = vump4_be32(hdr);
+    raw.usertype[1] = vump4_be32(hdr + 4);
+    raw.usertype[2] = vump4_be32(hdr + 8);
+    raw.usertype[3] = vump4_be32(hdr + 12);
     raw.payload_offset = offset + 16;
     raw.payload_size = size - 16;
 
-    if (raw.w1 != 0x21D24FCEu || raw.w2 != 0xBB88695Cu || raw.w3 != 0xFAC9C740u)
+    if (raw.usertype[1] != 0x21D24FCEu || raw.usertype[2] != 0xBB88695Cu || raw.usertype[3] != 0xFAC9C740u)
         is_dece = 0;
 
     vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));
@@ -646,14 +646,14 @@ int vump4_parse_uuid_mem(VuMp4Context *ctx, const uint8_t *buf, uint64_t offset,
 
     p = buf + (uintptr_t)offset;
     vump4_memset(ctx, &raw, 0, sizeof(raw));
-    raw.w0 = vump4_be32(p);
-    raw.w1 = vump4_be32(p + 4);
-    raw.w2 = vump4_be32(p + 8);
-    raw.w3 = vump4_be32(p + 12);
+    raw.usertype[0] = vump4_be32(p);
+    raw.usertype[1] = vump4_be32(p + 4);
+    raw.usertype[2] = vump4_be32(p + 8);
+    raw.usertype[3] = vump4_be32(p + 12);
     raw.payload_offset = offset + 16;
     raw.payload_size = size - 16;
 
-    if (raw.w1 != 0x21D24FCEu || raw.w2 != 0xBB88695Cu || raw.w3 != 0xFAC9C740u)
+    if (raw.usertype[1] != 0x21D24FCEu || raw.usertype[2] != 0xBB88695Cu || raw.usertype[3] != 0xFAC9C740u)
         is_dece = 0;
 
     vump4_memcpy(ctx, out, sizeof(raw), &raw, sizeof(raw));

@@ -1236,7 +1236,7 @@ __attribute__((noinline)) int32_t ff4_sum_edit_duration(Ff4SessionImpl *sess, co
 	const Ff4EditEntryNode *cur;
 	uint64_t hi = 0;
 	uint64_t lo = 0;
-	int32_t overflow = 0;
+	uint8_t overflow = 0;
 	int32_t ret = FF4_OK;
 
 	if (sess == NULL || outDur == NULL)

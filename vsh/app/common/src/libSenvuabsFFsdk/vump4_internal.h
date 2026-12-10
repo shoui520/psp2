@@ -133,6 +133,11 @@ static inline uint64_t vump4_be64(const uint8_t *p)
  * Context and parser core structures
  * ========================================================================= */
 
+#ifdef VUMP4_FF4_SESSION
+/* the parser's context is the FF4 session (same 0x60-byte layout) */
+#include "ff4_internal.h"
+typedef struct Ff4SessionImpl VuMp4Context;
+#else
 typedef struct VuMp4Context {
     void *user_ctx;                                                             /* +0x00 */
     int (*read_fn)(void *io, void *buf, uint64_t size, uint64_t *out_read);     /* +0x04 */
@@ -156,6 +161,7 @@ typedef struct VuMp4Context {
     uint64_t pool1_used;                                                        /* +0x50 */
     uint64_t pool2_used;                                                        /* +0x58 */
 } VuMp4Context; /* 0x60 */
+#endif
 
 typedef struct VuMp4Range {
     uint64_t offset;                                                            /* +0x00 */
@@ -907,10 +913,7 @@ typedef struct VuMp4ElstHdrRaw {
 } VuMp4ElstHdrRaw; /* 0x18 */
 
 typedef struct VuMp4UuidRaw {
-    uint32_t w0;                                                                /* +0x00 */
-    uint32_t w1;                                                                /* +0x04 */
-    uint32_t w2;                                                                /* +0x08 */
-    uint32_t w3;                                                                /* +0x0C */
+    uint32_t usertype[4];                                                       /* +0x00 extended type (uuid) */
     uint64_t payload_offset;                                                    /* +0x10 */
     uint64_t payload_size;                                                      /* +0x18 */
 } VuMp4UuidRaw; /* 0x20 */
@@ -1168,16 +1171,36 @@ typedef struct VuMp4Dec3Raw {
  * Internal function prototypes across translation units
  * ========================================================================= */
 
+/*
+ * The parser is the FF4 library's: libFflMp4 links it beside the FF4 muxer, and both use the one
+ * set of FF4 session helpers (128-bit arithmetic, memory pools, I/O and memory callbacks).
+ */
+#ifdef VUMP4_FF4_SESSION
+#define vump4_u64_mul_128	ff4_u64_mul128
+#define vump4_u64_shl_128	ff4_u64_shl128
+#define vump4_u128_div_u64	ff4_u128_div64
+#define vump4_pool_alloc	ff4_pool_alloc
+#define vump4_pool_read_hdr	ff4_pool_parse_header
+#define vump4_pool_free		ff4_pool_free
+#define vump4_pool_set_limits	ff4_pool_init
+#define vump4_io_read		ff4_io_read
+#define vump4_io_read_be32	ff4_io_read_be32
+#define vump4_io_read_be64	ff4_io_read_be64
+#define vump4_io_seek		ff4_io_seek
+#define vump4_memset		ff4_memset
+#define vump4_calloc		ff4_calloc
+#define vump4_free		ff4_free
+#define vump4_strnlen		ff4_strnlen
+#define vump4_memcmp		ff4_memcmp
+#define vump4_memcpy		ff4_memcpy
+#else
+
 /* vump4_util.c */
 int  vump4_u64_mul_128(uint64_t a, uint64_t b, uint64_t *out_hi, uint64_t *out_lo);
 int  vump4_u64_shl_128(uint64_t a, uint32_t shift, uint64_t *out_hi, uint64_t *out_lo);
 int  vump4_u128_div_u64(uint64_t hi, uint64_t lo, uint64_t divisor,
                         uint64_t *out_q_hi, uint64_t *out_q_lo, uint64_t *out_rem);
 
-int  vump4_count_elst(VuMp4ElstEntry *head, uint32_t *out_count);
-int  vump4_count_dref(VuMp4DrefEntry *head, uint32_t *out_count);
-int  vump4_count_nalu(VuMp4NaluNode *head, uint32_t *out_count);
-int  vump4_get_dref_nth(VuMp4DrefEntry *head, uint32_t index, VuMp4DrefEntry **out);
 
 void *vump4_pool_alloc(VuMp4Context *ctx, int pool_id, uint64_t size);
 int   vump4_pool_read_hdr(VuMp4Context *ctx, void *ptr, VuMp4PoolHeader *out_hdr);
@@ -1196,6 +1219,12 @@ uint64_t vump4_strnlen(const char *s, uint64_t maxlen);
 int   vump4_memcmp(VuMp4Context *ctx, const void *a, const void *b, uint64_t size);
 void *vump4_memcpy(VuMp4Context *ctx, void *dst, uint64_t dst_size,
                    const void *src, uint64_t src_size);
+#endif
+
+int  vump4_count_elst(VuMp4ElstEntry *head, uint32_t *out_count);
+int  vump4_count_dref(VuMp4DrefEntry *head, uint32_t *out_count);
+int  vump4_count_nalu(VuMp4NaluNode *head, uint32_t *out_count);
+int  vump4_get_dref_nth(VuMp4DrefEntry *head, uint32_t index, VuMp4DrefEntry **out);
 
 int  vump4_get_sgpd_info(VuMp4Context *ctx, VuMp4SgpdNode *head, uint32_t index, uint32_t *out_pair);
 int  vump4_parse_tele_entry(VuMp4Context *ctx, VuMp4SgpdEntry *entry, uint8_t *out_flag);

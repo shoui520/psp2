@@ -50,7 +50,7 @@ int vump4_parse_sample_entry_children(VuMp4Context *ctx, const uint8_t *buf, uin
                 ret = vump4_parse_uuid_mem(ctx, buf, hdr.payload_offset, hdr.payload_size, &is_dece, &u);
                 if (ret != VUMP4_OK)
                     goto fail;
-                if (is_dece && u.w0 == FOURCC_3DDS) {
+                if (is_dece && u.usertype[0] == FOURCC_3DDS) {
                     uuid_slot = &entry->u.video.uuid_3dds;
                     cur_uuid = (VuMp4BufSlice *)vump4_pool_alloc(ctx, 1, sizeof(VuMp4BufSlice));
                     if (!cur_uuid) {

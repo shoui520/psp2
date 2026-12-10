@@ -1716,7 +1716,7 @@ int32_t ff4_find_u8_node(Ff4NodeU8 *head, uint8_t val, Ff4NodeU8 **outNode);
 int32_t ff4_convert_mp4time_to_date(Ff4SessionImpl *sess, uint64_t mp4Time, Ff4DateTime *outDate);
 int32_t ff4_rescale_u64(uint64_t value, uint32_t denom, uint32_t numer, uint64_t *outVal);
 int32_t ff4_get_mem_stats(Ff4SessionImpl *sess, Ff4MemStats *outStats);
-int32_t ff4_u128_add(int32_t *outOverflow, uint64_t *hi, uint64_t *lo, uint64_t addHi, uint64_t addLo);
+int32_t ff4_u128_add(uint8_t *outOverflow, uint64_t *hi, uint64_t *lo, uint64_t addHi, uint64_t addLo);
 int32_t ff4_u128_sub(int32_t *outBorrow, uint64_t *hi, uint64_t *lo, uint64_t subHi, uint64_t subLo);
 int32_t ff4_u64_mul128(uint64_t a, uint64_t b, uint64_t *outHi, uint64_t *outLo);
 int32_t ff4_u64_shl128(uint64_t val, uint32_t shift, uint64_t *outHi, uint64_t *outLo);
