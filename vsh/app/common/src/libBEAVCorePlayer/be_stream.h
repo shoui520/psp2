@@ -21,6 +21,8 @@
 #define BE_STREAM_PERM_READ		1
 
 #define BE_STREAM_SEEK_SET		0
+#define BE_STREAM_SEEK_CUR		1
+#define BE_STREAM_SEEK_END		2
 
 class LsEventListener;
 struct SimpleVITAHttpConfig;
@@ -95,6 +97,12 @@ public:
 	virtual int Reset()
 	{
 		return 0;
+	}
+
+	/* The stream's capability bits (BE_STREAM_READ, BE_STREAM_RANDOM_ACCESS); the name is ours. */
+	SceUInt32 GetCapabilities() const
+	{
+		return m_capabilities;
 	}
 
 protected:
@@ -180,5 +188,11 @@ private:
 	bool m_opened;
 	SimpleVITAHttp *m_http;
 };
+
+/*
+ * A stream for a URL from the registered stream creators; 0 when none takes the URL. The name is
+ * ours.
+ */
+BeStream *beStreamCreate(const char *url);
 
 #endif

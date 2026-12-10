@@ -39,8 +39,8 @@ int lsInitParamInit(LsInitParam *param)
 	param->syncTolerance = 90000;
 	param->loadedVariantsMax = 0;
 	param->nameLengthMax = 12;
-	param->readBufferSize = 0x80000;
-	param->playlistBufferSize = 4096;
+	param->fileSizeMax = 0x80000;
+	param->readBufferSize = 4096;
 	param->reloadExtraMs = 400;
 	param->reloadIntervalMs = 0;
 	param->switchUpWait = 0;

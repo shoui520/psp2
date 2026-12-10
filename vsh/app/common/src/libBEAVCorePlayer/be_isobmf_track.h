@@ -1,0 +1,227 @@
+/*
+ * A track of an MP4 file as the player's ISOBMF demultiplexer reads it: the boxes of the track's
+ * header, media header and sample table, the codec the sample description names, and the
+ * cursor of the sample the demultiplexer is at.
+ *
+ * The class, method and member names are ours: Sony's binary carries none.
+ */
+#ifndef BE_ISOBMF_TRACK_H
+#define BE_ISOBMF_TRACK_H
+
+#include <stdint.h>
+#include <scetypes.h>
+#include "be_isobmf.h"
+#include "be_stream_kind.h"
+
+/* The track types: the handler's media kind, refined by the sample description's codec. */
+#define BE_ISOBMF_TRACK_VIDEO		0
+#define BE_ISOBMF_TRACK_AVC		4
+#define BE_ISOBMF_TRACK_AUDIO		10000
+#define BE_ISOBMF_TRACK_AC3		10001
+#define BE_ISOBMF_TRACK_MPEG1_AUDIO	10005
+#define BE_ISOBMF_TRACK_MPEG2_AUDIO	10006
+#define BE_ISOBMF_TRACK_AAC		10008
+#define BE_ISOBMF_TRACK_EAC3		10010
+#define BE_ISOBMF_TRACK_TEXT		30000
+
+/* The player parameter that lets a track switch between its sample descriptions (a flag of 1). */
+#define BE_ISOBMF_TRACK_SAMPLE_ENTRY_PARAM	27
+
+/* A track's clean aperture (clap), as numerator and denominator pairs. */
+typedef struct BeIsobmfCleanAperture {
+	SceUInt32 widthN;
+	SceUInt32 widthD;
+	SceUInt32 heightN;
+	SceUInt32 heightD;
+	SceUInt32 horizOffN;
+	SceUInt32 horizOffD;
+	SceUInt32 vertOffN;
+	SceUInt32 vertOffD;
+} BeIsobmfCleanAperture;
+
+/* A track's pixel aspect ratio (pasp). */
+typedef struct BeIsobmfPixelAspect {
+	SceUInt32 hSpacing;
+	SceUInt32 vSpacing;
+} BeIsobmfPixelAspect;
+
+/* An entry of a sample-to-chunk (stsc) table. */
+typedef struct BeIsobmfSampleToChunkEntry {
+	SceUInt32 firstChunk;
+	SceUInt32 samplesPerChunk;
+	SceUInt32 sampleDescriptionIndex;	/* from 1 */
+} BeIsobmfSampleToChunkEntry;
+
+/* The size of a language code: three letters and their terminator. */
+#define BE_ISOBMF_LANGUAGE_SIZE		4
+
+/* The size of the box query commands. */
+#define BE_ISOBMF_COMMAND_SIZE		256
+
+/* The esds objectTypeIndication values of the audio codecs. */
+#define BE_ISOBMF_OTI_MPEG4_AUDIO	0x40
+#define BE_ISOBMF_OTI_MPEG2_AAC_MAIN	0x66
+#define BE_ISOBMF_OTI_MPEG2_AAC_LC	0x67
+#define BE_ISOBMF_OTI_MPEG2_AAC_SSR	0x68
+#define BE_ISOBMF_OTI_MPEG2_AUDIO	0x69
+#define BE_ISOBMF_OTI_MPEG1_AUDIO	0x6b
+
+/* The data reference flag of media in the same file. */
+#define BE_ISOBMF_DATA_SELF_CONTAINED	1
+
+/* The demultiplexer's position in a track's sample table. */
+typedef struct BeIsobmfSampleCursor {
+	int sample;			/* the sample's index */
+	int timeEntry;			/* the decoding time (stts) entry and the sample in it */
+	int timeEntrySample;
+	int offsetEntry;		/* the composition offset (ctts) entry and the sample in it */
+	int offsetEntrySample;
+	int chunk;			/* the chunk */
+	int chunkEntry;			/* the sample-to-chunk (stsc) entry the chunk is in */
+	int chunkSample;		/* the sample in the chunk */
+	int syncEntry;			/* the sync sample (stss) entry, from 1 */
+	SceUInt64 offset;		/* the sample's file offset and size */
+	SceUInt32 size;
+	SceUInt64 decodeTime;		/* in the media's time scale */
+	SceUInt64 compositionTime;
+	bool sync;
+} BeIsobmfSampleCursor;
+
+/* A track's sample sizes, as its stsz or stz2 box holds them. */
+typedef struct BeIsobmfSampleSizes {
+	const uint8_t *entries;		/* the table, or constantSize when that is set */
+	int count;
+	uint8_t fieldSize;		/* bits per entry: 4, 8, 16 or 32 */
+	SceUInt32 constantSize;		/* every sample's size; 0 when they differ */
+} BeIsobmfSampleSizes;
+
+static inline void beIsobmfGetSampleSizes(IsoBox *box, BeIsobmfSampleSizes *sizes)
+{
+	sizes->entries = 0;
+	sizes->count = 0;
+	sizes->fieldSize = 0;
+	sizes->constantSize = 0;
+	if (box == 0)
+		return;
+	switch (SceBeisobmf_18B99048(box)) {
+	case BE_ISOBMF_BOX_STSZ:
+		sizes->constantSize = *(SceUInt32 *)SceBeisobmf_B0208E0C(box, "sample_size");
+		sizes->fieldSize = 32;
+		sizes->count = *(SceUInt32 *)SceBeisobmf_B0208E0C(box, "sample_count");
+		if (sizes->constantSize != 0)
+			sizes->entries = (const uint8_t *)&sizes->constantSize;
+		else if (SceBeisobmf_B0208E0C(box, "Struct_entry_size") != 0)
+			sizes->entries = (const uint8_t *)SceBeisobmf_B0208E0C(box, "Struct_entry_size");
+		break;
+	case BE_ISOBMF_BOX_STZ2:
+		sizes->constantSize = 0;
+		sizes->fieldSize = *(uint8_t *)SceBeisobmf_B0208E0C(box, "field_size");
+		sizes->count = *(SceUInt32 *)SceBeisobmf_B0208E0C(box, "sample_count");
+		sizes->entries = (const uint8_t *)SceBeisobmf_B0208E0C(box, "Struct_entry_size");
+		break;
+	}
+}
+
+/* The sample's size; a 4-bit entry keeps its nibble in place (the high one unshifted). */
+static inline SceUInt32 beIsobmfGetSampleSize(const BeIsobmfSampleSizes *sizes, int sample)
+{
+	if (sample < 0 || sample >= sizes->count || sizes->entries == 0)
+		return 0;
+	switch (sizes->fieldSize) {
+	case 4:
+		return sizes->entries[sample / 2] & (sample % 2 == 0 ? 0xf0 : 0x0f);
+	case 8:
+		return sizes->entries[sample];
+	case 16:
+		return ((const uint16_t *)sizes->entries)[sample];
+	case 32:
+		if (sizes->constantSize != 0)
+			return sizes->constantSize;
+		return ((const SceUInt32 *)sizes->entries)[sample];
+	default:
+		return 0;
+	}
+}
+
+/* The entry of a sample-to-chunk box a cursor is in; 0 when the box or the entry is missing. */
+static inline const BeIsobmfSampleToChunkEntry *beIsobmfGetSampleToChunkEntry(IsoBox *box,
+	const BeIsobmfSampleCursor *cursor)
+{
+	const BeIsobmfSampleToChunkEntry *entries;
+	int count;
+
+	if (box == 0 || SceBeisobmf_18B99048(box) != BE_ISOBMF_BOX_STSC)
+		return 0;
+	count = *(int *)SceBeisobmf_B0208E0C(box, "entry_count");
+	entries = (const BeIsobmfSampleToChunkEntry *)SceBeisobmf_B0208E0C(box, "Struct_first_chunk");
+	if (entries == 0 || cursor->chunkEntry < 0 || cursor->chunkEntry >= count)
+		return 0;
+	return &entries[cursor->chunkEntry];
+}
+
+/* Whether a track type is a video one: the video codecs, or a kind the stream-kind hook knows. */
+static inline bool beIsobmfIsVideoTrack(int type)
+{
+	switch (type) {
+	case 1:		/* the video codecs before AVC */
+	case 2:
+	case 3:
+	case BE_ISOBMF_TRACK_AVC:
+		return true;
+	default:
+		return g_beIsSourceStreamKind != 0 && g_beIsSourceStreamKind(type);
+	}
+}
+
+class BeIsobmfTrack {
+public:
+	BeIsobmfTrack();
+	virtual ~BeIsobmfTrack();
+
+	/* Forgets the track. */
+	void Reset();
+	/* Reads track index's boxes through decoder; false (and a reset track) when one is missing. */
+	bool Init(BeIsobmfDecoder *decoder, int index);
+
+	/* The track header's track_ID; 0 without a track header. */
+	int GetTrackId();
+	/* The track header's width and height in pixels. */
+	bool GetTrackSize(float *width, float *height);
+	/* The track header's volume (1.0 for full); 0 without a track header. */
+	float GetVolume();
+	/* The media header's language as three lower-case letters. */
+	bool GetLanguage(char *language);
+	/* The video sample entry's clean aperture. */
+	bool GetCleanAperture(BeIsobmfCleanAperture *aperture);
+	/* The video sample entry's pixel aspect ratio. */
+	bool GetPixelAspect(BeIsobmfPixelAspect *aspect);
+	/* The video sample entry's width and height in pixels. */
+	bool GetVideoSize(uint16_t *width, uint16_t *height);
+	/* Moves to the avc1 sample description the current chunk names; false when it stays. */
+	bool UpdateSampleEntry();
+	/* The number of samples the sample size box counts. */
+	int GetSampleCount();
+
+private:
+	BeIsobmfDecoder *m_decoder;
+	int m_index;			/* the track's index in the movie, -1 when unset */
+	int m_type;			/* BE_ISOBMF_TRACK_* */
+	BeIsobmfSampleCursor m_cursor;
+	SceUInt32 m_timescale;
+	SceUInt64 m_duration;
+	SceUInt32 m_maxSampleSize;
+	int m_sampleEntryIndex;		/* the sample description the decoder configuration is of */
+	IsoBox *m_trackHeader;		/* tkhd */
+	IsoBox *m_mediaHeader;		/* mdhd */
+	IsoBox *m_sampleDescription;	/* stsd */
+	IsoBox *m_timeToSample;		/* stts */
+	IsoBox *m_compositionOffset;	/* ctts */
+	IsoBox *m_syncSample;		/* stss */
+	IsoBox *m_sampleSize;		/* stsz or stz2 */
+	IsoBox *m_sampleToChunk;	/* stsc */
+	IsoBox *m_chunkOffset;		/* stco or co64 */
+	IsoBox *m_sampleEntry;		/* avc1, mp4a, ac-3 or ec-3 */
+	IsoBox *m_decoderConfig;	/* avcC or esds */
+};
+
+#endif

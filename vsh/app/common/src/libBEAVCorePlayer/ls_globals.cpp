@@ -2,9 +2,12 @@
  * The stream library's global state: the crypto plugins by method name, lsInitialize's copy of
  * its parameters, the error and event callbacks, and the request and session hooks by URL prefix.
  */
+#include <kernel/processmgr.h>
 #include <libkernel/libkernel.h>
 #include "ls_globals.h"
+#include "ls_session.h"
 #include "ls_util.h"
+#include "ls_cache.h"
 
 #define LS_US_PER_SEC	1000000
 #define LS_US_PER_MS	1000
@@ -192,8 +195,8 @@ int lsGlobalsInit(const LsInitParam *param)
 	g_lsGlobals.switchIntervalUs = param->switchIntervalMs * LS_US_PER_MS;
 	g_lsGlobals.syncTolerance = param->syncTolerance;
 	g_lsGlobals.nameLengthMax = param->nameLengthMax;
+	g_lsGlobals.fileSizeMax = param->fileSizeMax;
 	g_lsGlobals.readBufferSize = param->readBufferSize;
-	g_lsGlobals.playlistBufferSize = param->playlistBufferSize;
 	g_lsGlobals.loadedVariantsMax = param->loadedVariantsMax;
 	g_lsGlobals.reloadExtraMs = param->reloadExtraMs;
 	g_lsGlobals.switchUpWait = param->switchUpWait;
@@ -203,6 +206,35 @@ int lsGlobalsInit(const LsInitParam *param)
 		return LS_ERROR_NO_RESOURCES;
 	lsKeyCacheInit();
 	return 0;
+}
+
+/* Empties a list of registered plugins or hooks. */
+static inline void lsListFreeAll(LsList *list)
+{
+	while (list->head != 0) {
+		LsListNode *node = list->head;
+
+		lsListRemove(list, node);
+		lsFree(node);
+	}
+}
+
+/* Stops the cache thread and frees what lsGlobalsInit and the registrations allocated. */
+void lsGlobalsTerm(void)
+{
+	lsCacheStopThread();
+	lsCacheFreeRequests();
+	lsKeyCacheClear();
+	lsListFreeAll(&g_lsGlobals.requestHooks);
+	lsListFreeAll(&g_lsGlobals.sessionHooks);
+	lsListFreeAll(&g_lsGlobals.ioPlugins);
+	lsListFreeAll(&g_lsGlobals.cryptoPlugins);
+	if (g_lsGlobals.cache != 0) {
+		if (g_lsGlobals.cache->plugin != 0)
+			g_lsGlobals.cache->plugin->term();
+		lsFree(g_lsGlobals.cache);
+	}
+	lsMutexDestroy(&g_lsGlobals.mutex);
 }
 
 int lsSetErrorCallback(SceUInt32 mask, LsErrorCallback callback, void *arg)
@@ -336,6 +368,60 @@ int lsRegisterSessionHook(const char *prefix, const void *hook, void *arg)
 	}
 	lsMutexUnlock(mutex);
 	return result;
+}
+
+/* Reports an error to the error callback; its answer, or the error itself when no callback takes it. */
+int lsReportError(int error, LsPlayer *player, LsStream *stream, LsSession *session)
+{
+	LsErrorCallback callback = g_lsGlobals.errorCallback;
+
+	if (callback != 0 && (g_lsGlobals.errorMask & error)) {
+		SceUInt64 start = 0;
+		void *arg;
+
+		if (session != 0)
+			start = sceKernelGetProcessTimeWide();
+		if (stream != 0)
+			stream->inErrorCallback = 1;
+		arg = g_lsGlobals.errorCallbackArg;
+		lsMutexUnlock(g_lsGlobals.mutex);
+		error = callback(error, player, stream, session, arg);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+		if (stream != 0)
+			stream->inErrorCallback = 0;
+		if (session != 0)
+			session->callbackTime += sceKernelGetProcessTimeWide() - start;
+	}
+	return error;
+}
+
+void lsReportEvent(int event, LsPlayer *player, LsStream *stream, LsSession *session)
+{
+	LsEventCallback callback = g_lsGlobals.eventCallback;
+
+	if (callback != 0 && (g_lsGlobals.eventMask & event)) {
+		SceUInt64 start = 0;
+		char slot = 0;
+		void *arg;
+
+		if (session != 0)
+			start = sceKernelGetProcessTimeWide();
+		if (stream != 0) {
+			slot = lsThreadIsCurrent(stream->thread) & 1;
+			stream->events[slot] = event;
+			stream->inEventCallback = 1;
+		}
+		arg = g_lsGlobals.eventCallbackArg;
+		lsMutexUnlock(g_lsGlobals.mutex);
+		callback(event, player, stream, session, arg);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+		if (stream != 0) {
+			stream->inEventCallback = 0;
+			stream->events[slot] = 0;
+		}
+		if (session != 0)
+			session->callbackTime += sceKernelGetProcessTimeWide() - start;
+	}
 }
 
 /* The URL's request hook and its argument, or the default ones. */

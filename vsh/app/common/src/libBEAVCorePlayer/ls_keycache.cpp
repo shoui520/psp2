@@ -130,3 +130,10 @@ void lsKeyCacheAdd(struct LsSession *session, const void *url, SceSize urlSize, 
 	}
 	sceClibMemcpy_safe(g_lsGlobals.keyCache[index].url, url, urlSize);
 }
+
+/* Closes the decryption the session's segments were read through. */
+void lsSessionCloseCrypto(LsSession *session)
+{
+	if (session->crypto != 0 && session->cryptoHandle != 0)
+		lsCryptoClose(session->crypto, &session->cryptoHandle);
+}

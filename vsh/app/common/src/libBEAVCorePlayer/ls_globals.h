@@ -17,12 +17,23 @@
 #define LS_ERROR_NOT_FOUND		((int)0x80010001)
 #define LS_ERROR_INVALID_ARGUMENT	((int)0x80010002)
 #define LS_ERROR_INVALID_PLUGIN		((int)0x80010008)	/* a plugin table with an empty slot */
+#define LS_ERROR_HOOK_FALLBACK		((int)0x80010004)	/* a request hook leaves the URL to the I/O plugins */
+#define LS_ERROR_INVALID_PLAYER		((int)0x80010009)
 #define LS_ERROR_INVALID_HANDLE		((int)0x8001000A)
 #define LS_ERROR_ALREADY_REGISTERED	((int)0x80010011)
 #define LS_ERROR_NAME_TOO_LONG		((int)0x80010012)
+#define LS_ERROR_HOOK_ABORTED		((int)0x80010013)
+#define LS_ERROR_HOOK_FORBIDDEN		((int)0x80010017)
+#define LS_ERROR_HOOK_UNAUTHORIZED	((int)0x80010018)
+#define LS_ERROR_WRONG_THREAD		((int)0x80010015)	/* called from the session thread */
 #define LS_ERROR_INVALID_FLAGS		((int)0x80010019)
+#define LS_ERROR_HOOK_NOT_FOUND_URL	((int)0x8001001A)
+#define LS_ERROR_HOOK_CANCELLED		((int)0x8001001B)
+#define LS_ERROR_HOOK_TIMEOUT		((int)0x8001001D)
 #define LS_ERROR_HOOK_EXISTS		((int)0x8001001E)
 #define LS_ERROR_HOOK_NOT_FOUND		((int)0x8001001F)
+#define LS_ERROR_HOOK_REFUSED		((int)0x80010021)	/* also: the hook returned no data */
+#define LS_ERROR_HOOK_BAD_STATUS	((int)0x80010022)
 #define LS_ERROR_CONFLICTING_FLAGS	((int)0x80010023)
 #define LS_ERROR_ABORTED		((int)0x80080001)
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
@@ -31,6 +42,7 @@
 #define LS_ERROR_THREAD			((int)0xC001000E)	/* a thread could not be created */
 #define LS_ERROR_NO_RESOURCES		((int)0xC001000F)
 #define LS_ERROR_SEMA			((int)0xC0010010)	/* a semaphore could not be created */
+#define LS_ERROR_INVALID_BUFFER		((int)0xC0040002)	/* a stream buffer below the minimum */
 
 #define LS_VERSION	2
 
@@ -91,8 +103,8 @@ typedef struct LsInitParam {
 	SceUInt32 syncTolerance;
 	SceUInt32 loadedVariantsMax;
 	SceUInt32 nameLengthMax;	/* a registered plugin's name */
-	SceSize readBufferSize;
-	SceSize playlistBufferSize;
+	SceSize fileSizeMax;		/* of a playlist or key lsIoGetFile loads */
+	SceSize readBufferSize;		/* a session's and a stream's read buffer */
 	int reloadExtraMs;
 	SceUInt32 reloadIntervalMs;
 	SceUInt32 switchUpWait;
@@ -172,14 +184,17 @@ typedef struct LsKeyCacheEntry {
 	SceInt8 next;
 } LsKeyCacheEntry;
 
+struct LsPlayer;
 struct LsStream;
 struct LsSession;
 struct LsCache;
 struct LsCacheRequest;
 
 /* What the error callback answers replaces the error. */
-typedef int (*LsErrorCallback)(int error, int id, struct LsStream *stream, struct LsSession *session, void *arg);
-typedef void (*LsEventCallback)(int event, int id, struct LsStream *stream, struct LsSession *session, void *arg);
+typedef int (*LsErrorCallback)(int error, struct LsPlayer *player, struct LsStream *stream, struct LsSession *session,
+	void *arg);
+typedef void (*LsEventCallback)(int event, struct LsPlayer *player, struct LsStream *stream, struct LsSession *session,
+	void *arg);
 
 /* A request hook fetches a URL itself instead of the I/O plugins. */
 typedef int (*LsRequestHook)(const char *url, void *arg, void **data, SceUInt32 *size, const char *abort);
@@ -205,8 +220,8 @@ typedef struct LsGlobals {
 	LsList ioPlugins;
 	LsList cryptoPlugins;
 	struct LsCache *cache;
-	struct LsSession *sessionHead;
-	struct LsSession *sessionTail;
+	struct LsPlayer *playerHead;
+	struct LsPlayer *playerTail;
 	int version;
 	int threadPriority;
 	SceUID sessionSema;
@@ -257,8 +272,8 @@ typedef struct LsGlobals {
 	SceUInt32 switchUpWait;
 	SceUInt32 reloadIntervalMs;
 	SceUInt32 nameLengthMax;
-	SceSize readBufferSize;
-	SceSize playlistBufferSize;
+	SceSize fileSizeMax;		/* of a playlist or key lsIoGetFile loads */
+	SceSize readBufferSize;		/* a session's and a stream's read buffer */
 	SceUInt32 flags;
 	LsKeyCacheEntry keyCache[LS_KEY_CACHE_ENTRIES];
 	SceInt8 keyCacheHead;			/* most recently used */
@@ -267,7 +282,7 @@ typedef struct LsGlobals {
 	char initialized;
 	char sessionThreadExit;
 	char inRequestHook;
-	char cacheStopping;
+	char cacheWaiting;			/* the cache thread waits on cacheSema */
 	char cacheThreadExit;
 } LsGlobals;
 

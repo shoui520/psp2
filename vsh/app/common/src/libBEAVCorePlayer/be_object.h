@@ -6,6 +6,7 @@
 #define BE_OBJECT_H
 
 #include <scetypes.h>
+#include "be_mem.h"
 
 /* An interface an object answers GetInterface with. */
 typedef struct BeInterface {
@@ -24,6 +25,29 @@ public:
 	{
 		return false;
 	}
+};
+
+/*
+ * The base of the player's properties, property sets and arrays: an object with a 48-byte name
+ * buffer. Every constructor down the hierarchy clears the buffer itself; nothing in the player
+ * fills it. Its objects come from the host's allocator: Sony's deleting destructors here call
+ * BeMemObject's delete. The class and member names are ours: Sony's binary carries none.
+ */
+class BeNamedObject : public BeObject, public BeMemObject {
+public:
+	BeNamedObject()
+	{
+		m_objectId = 0;
+	}
+
+	virtual char *GetObjectName()
+	{
+		return m_objectName;
+	}
+
+protected:
+	SceInt64 m_objectId;
+	char m_objectName[48];
 };
 
 #endif

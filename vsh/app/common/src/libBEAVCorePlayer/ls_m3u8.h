@@ -281,6 +281,8 @@ int lsPlaylistFetch(const char *url, char **data, SceUInt32 *size, char *freeDat
 	LsHttpHandle **handle, struct LsSession *session, LsPlaylist *playlist);
 int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3u8Variant *variant, SceUInt64 now);
 int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant);
+void lsPlaylistAbortIo(LsPlaylist *playlist);
+int lsPlaylistClose(LsPlaylist *playlist, struct LsSession *session);
 void lsM3u8VariantNotify(LsM3u8Variant *variant, int index, char recording);
 int lsM3u8SegmentCreate(LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,
 	LsM3u8Segment **segment);

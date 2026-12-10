@@ -14,6 +14,7 @@
 #include <scetypes.h>
 #include "ls_globals.h"
 #include "ls_m3u8.h"
+#include "ls_stream.h"
 
 /* Transfer statistics, kept per transport and per host. */
 typedef struct LsIoStats {
@@ -66,6 +67,15 @@ typedef struct LsHost {
 	struct LsHost *next;
 	char data[] __attribute__((aligned(4)));
 } LsHost;
+
+/* The statistics of one host segments came from (names ours). */
+typedef struct LsSegmentHost {
+	LsIoStats stats;
+	char *name;			/* the scheme and host part of the URL */
+	struct LsSegmentHost *next;
+	int firstSegment;		/* the segment number it was first reached for */
+	char data[] __attribute__((aligned(4)));
+} LsSegmentHost;
 
 /* What a session reports through lsGetSessionInfo. */
 typedef struct LsSessionInfo {
@@ -149,14 +159,17 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_FLAG_NO_CACHE	0x00000040
 #define LS_SESSION_FLAG_FIXED_VARIANT	0x00000080
 #define LS_SESSION_FLAG_RECORDING	0x00000100
-#define LS_SESSION_FLAG_UNALIGNED	0x00000200	/* segments are not cut on packet boundaries */
+/* What a session is asked to do next. */
+#define LS_SESSION_REQUEST_START	1
+#define LS_SESSION_REQUEST_SEEK		2
+#define LS_SESSION_REQUEST_SEEK_LIVE	3
 
-struct LsStream;
+#define LS_SESSION_FLAG_UNALIGNED	0x00000200	/* segments are not cut on packet boundaries */
 
 typedef struct LsSession {
 	/* the session thread's timing, microseconds */
 	SceUInt64 stallTime;
-	SceUInt64 stallStart;
+	SceUInt64 callbackTime;		/* in the error and event callbacks */
 	SceUInt64 recordTime;		/* in the recording calls */
 	SceUInt64 bufferedDuration;
 	SceUInt64 deliverTime;
@@ -249,16 +262,17 @@ typedef struct LsSession {
 	SceUInt64 receivedSize;
 	SceUInt64 packetPosition;
 	SceUInt64 packetLimit;
-	SceUInt64 streamPosition;
-	struct LsStream *stream;
+	struct LsSession *streamPrev;	/* in the stream's queue */
+	struct LsSession *streamNext;
+	LsStream *stream;
 	/* hosts reached, by what was fetched (LS_SESSION_FLAG_COUNT_HOSTS) */
 	LsHost *playlistHostHead;
 	LsHost *playlistHostTail;
-	LsHost *segmentHostHead;
-	LsHost *segmentHostTail;
 	LsHost *keyHostHead;
 	LsHost *keyHostTail;
-	LsHost *segmentHost;		/* of the segment being read */
+	LsSegmentHost *segmentHostHead;
+	LsSegmentHost *segmentHostTail;
+	LsSegmentHost *segmentHost;	/* of the segment being read */
 	LsSessionInfo info;
 	char *url;
 	char *queries[LS_SESSION_QUERIES];	/* appended to key URLs, by the flags */
@@ -271,7 +285,7 @@ typedef struct LsSession {
 	int initialVariant;
 	int ready;
 	int requestedVariant;
-	int requestedProgram;
+	int requestTarget;		/* for LS_SESSION_REQUEST_SEEK and _SEEK_LIVE */
 	int mode;
 	SceUInt32 flags;		/* LS_SESSION_FLAG_* */
 	SceUInt32 sequence;
@@ -284,7 +298,7 @@ typedef struct LsSession {
 	int *programIds;
 	SceUInt32 variantCount;
 	SceUInt32 *bandwidths;
-	int *variantIds;
+	int **segmentLists;		/* per variant, its segments' entries, negative when missing */
 	SceUInt32 *segmentCounts;
 	int switchReason;
 	int switchDirection;
@@ -325,13 +339,7 @@ typedef struct LsSession {
 	LsHttpHandle *handle;
 	const LsCryptoNode *crypto;
 	int cryptoHandle;
-	SceUInt64 decryptPosition;
-	SceUInt32 decryptRemaining;
-	SceUInt32 decryptFlags;
-	SceUInt32 decryptOffset;
-	SceUInt32 decryptLength;
-	SceUInt32 decryptPadding;
-	SceUInt32 decryptCount;
+	LsSegmentInfo segmentInfo;	/* the current segment's, for the buffer spans */
 	LsRecordParam recordParam;
 	void *keyRecordHandle;
 	int keyRecordError;
@@ -416,7 +424,7 @@ typedef struct LsSession {
 	SceUInt8 savedPat[LS_TS_PACKET_SIZE];
 	SceUInt8 savedPmt[LS_TS_PACKET_SIZE];
 	char abort;			/* the session is being closed */
-	char closing;
+	char request;			/* LS_SESSION_REQUEST_*, 0: none */
 	char active;
 	char discontinuity;
 	char reset;
@@ -438,7 +446,7 @@ typedef struct LsSession {
 	char pmtSeen;
 	char resyncPending;
 	char pcrFound;
-	char seekDone;
+	char repositioned;		/* restarts from a set number, with the restart threshold */
 	char syncDone;
 	char demuxStarted;
 	char indexValid;
@@ -467,12 +475,30 @@ int lsIoGetFile(LsSession *session, const char *url, char **buffer, SceUInt32 *s
 	LsIoStats *stats, struct LsIoNode **io, LsHttpHandle **handle);
 void lsSessionClearKey(LsSession *session);
 void lsSessionResetKey(LsSession *session);
+void lsSessionCloseCrypto(LsSession *session);
+
+/* ls_segment.cpp */
+int lsSessionCloseSegment(LsSession *session, char keep, char truncate);
 
 /* ls_session.cpp */
 int lsSessionStart(int priority);
+void lsSessionStopThread(void);
+LsHost *lsSessionFindPlaylistHost(LsSession *session, const char *url);
+void lsSessionFreeHosts(LsSession *session);
 
 /* ls_transfer.cpp */
+void lsSessionSetStartNumber(LsSession *session, int number, char fromSequence);
+int lsSessionRequestStart(LsSession *session, int variant, int mode);
+int lsSessionRequestSeek(LsSession *session, int target);
+int lsSessionRequestSeekLive(LsSession *session, int target);
+int lsSessionRequestPlay(LsSession *session, int speed, int direction, int variant, int mode);
+char lsSessionExists(const LsSession *session);
 int lsSessionSetQuery(LsSession *session, int index, const char *query);
-LsSession *lsSessionCreate(struct LsStream *stream, const char *url, int variant, int mode, SceUInt32 flags);
+LsSession *lsSessionCreate(LsStream *stream, const char *url, int variant, int mode, SceUInt32 flags);
+void lsSessionCloseTransfers(LsSession *session, char all);
+void lsSessionDestroy(LsSession *session);
+void lsSessionReset(LsSession *session);
+void lsSessionAbort(LsSession *session);
+void lsSessionResetState(LsSession *session);
 
 #endif

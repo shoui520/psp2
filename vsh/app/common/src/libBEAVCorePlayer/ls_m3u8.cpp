@@ -75,6 +75,138 @@ static LsM3u8Tag s_lsM3u8Attributes[] = {
 	{0, 0, LS_M3U8_ATTRIBUTE_NONE}
 };
 
+/*
+ * Fetches a playlist: through the URL's request hook when one is registered, or the I/O plugins
+ * when there is none or the hook leaves the URL to them. Runs with the playlist lock released and
+ * the globals locked, keeping the request statistics of the session's host record.
+ */
+int lsPlaylistFetch(const char *url, char **data, SceUInt32 *size, char *freeData, LsIoNode **io,
+	LsHttpHandle **handle, LsSession *session, LsPlaylist *playlist)
+{
+	LsRequestHook hook;
+	void *hookArg;
+	LsHost *host;
+	char useFiles = 1;
+	int result;
+
+	if (session == 0 || playlist->reloadStop)
+		return -11;
+	lsMutexUnlock(g_lsM3u8Lock);
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	hookArg = 0;
+	result = -9;
+	hook = lsFindRequestHook(url, &hookArg);
+	host = lsSessionFindPlaylistHost(session, url);
+	if (hook != 0) {
+		LsIoNode *savedIo = *io;
+		SceUInt64 start = 0;
+		LsHttpHandle *savedHandle = *handle;
+		int error;
+
+		*io = 0;
+		*handle = 0;
+		if (host != 0) {
+			host->hookRequests++;
+			start = sceKernelGetProcessTimeWide();
+		}
+		error = lsCallRequestHook(hook, hookArg, url, (void **)data, size, freeData);
+		if (*size != 0) {
+			if (host != 0) {
+				SceUInt64 elapsed = sceKernelGetProcessTimeWide() - start;
+				SceUInt64 bytes = *size;
+				float rate = (float)(bytes * 8 * 1000000 / elapsed) / 1000.0f;
+
+				host->hookRateMinimum = (host->hookRateMinimum == 0.0f || rate <= host->hookRateMinimum) ?
+					rate : host->hookRateMinimum;
+				host->hookRateMaximum = (rate >= host->hookRateMaximum) ? rate : host->hookRateMaximum;
+				host->hookRateAverage = (host->hookRateAverage != 0.0f) ?
+					(host->hookRateAverage + rate) * 0.5f : rate;
+			}
+		} else if (error == 0) {
+			error = LS_ERROR_HOOK_REFUSED;
+		}
+		if (error != 0 && host != 0)
+			host->hookFailures++;
+		switch (error) {
+		case 0:
+			result = 0;
+			break;
+		case LS_ERROR_NO_MEMORY:
+			result = -12;
+			break;
+		case LS_ERROR_HOOK_FALLBACK:
+			if (host != 0)
+				host->hookErrors++;
+			result = -7;
+			break;
+		case LS_ERROR_HOOK_ABORTED:
+			if (host != 0)
+				host->hookAborted++;
+			result = -16;
+			break;
+		case LS_ERROR_HOOK_FORBIDDEN:
+		case LS_ERROR_HOOK_UNAUTHORIZED:
+			if (host != 0)
+				host->hookForbidden++;
+			result = -18;
+			break;
+		case LS_ERROR_HOOK_NOT_FOUND_URL:
+			if (host != 0)
+				host->hookNotFound++;
+			result = -14;
+			break;
+		case LS_ERROR_HOOK_CANCELLED:
+			result = -11;
+			break;
+		case LS_ERROR_HOOK_TIMEOUT:
+			if (host != 0)
+				host->hookTimeouts++;
+			result = -23;
+			break;
+		case LS_ERROR_HOOK_REFUSED:
+			if (host != 0)
+				host->hookRefused++;
+			result = -24;
+			break;
+		case LS_ERROR_HOOK_BAD_STATUS:
+			if (host != 0)
+				host->hookBadStatus++;
+			result = -10;
+			break;
+		default:
+			if (host != 0)
+				host->hookErrors++;
+			break;
+		}
+		*io = savedIo;
+		*handle = savedHandle;
+		useFiles = error == LS_ERROR_HOOK_FALLBACK;
+	}
+	if (useFiles) {
+		if (*data != 0 && *freeData) {
+			lsFree(*data);
+			*data = 0;
+			*size = 0;
+		}
+		result = lsIoGetFile(session, url, data, size, g_lsGlobals.fileSizeMax, &host->stats, io, handle);
+		*freeData = 1;
+	}
+	if (result == -14 || result == -13 || result == -12) {
+		int error = LS_ERROR_HOOK_NOT_FOUND_URL;
+
+		if (result != -14) {
+			error = LS_ERROR_NO_MEMORY;
+			session->fatalError = error;
+		}
+		lsReportError(error, session->stream->player, session->stream, session);
+	}
+	lsMutexUnlock(g_lsGlobals.mutex);
+	if (playlist->reloadStop)
+		result = -11;
+	lsMutexLock(g_lsM3u8Lock, 0);
+	return result;
+}
+
 /* Reads the #EXT tag at the position and moves past its name; a line that is no tag answers tag none. */
 int lsM3u8ParseTag(const char *buffer, int *position, int *tag)
 {
@@ -317,6 +449,91 @@ static inline SceSize lsM3u8HostLength(const char *url, SceSize length)
 	if (cursor == 0)
 		return 0;
 	return offset;
+}
+
+/*
+ * A segment for a URI line: the URI itself when it has a scheme, else resolved against the base
+ * URL (a URI starting with '/' keeps only the base's "scheme://host"). Short URLs go into the
+ * segment arena, whose slots the first segment sizes; longer ones get their own allocation.
+ */
+int lsM3u8SegmentCreate(LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,
+	LsM3u8Segment **created)
+{
+	const char *scheme;
+	const char *slash = 0;
+	SceSize baseLength = 0;
+	SceSize urlLength;
+	SceSize slotUrl;
+	LsM3u8Segment *segment;
+	LsSession **sessions;
+
+	if (playlist == 0 || created == 0 || baseUrl == 0 || uri == 0)
+		return LS_M3U8_ERROR_FAILED;
+	*created = 0;
+	scheme = lsM3u8FindChar(uri, ':', length);
+	if (scheme != 0) {
+		urlLength = length;
+		slotUrl = playlist->segmentUrlMax;
+	} else {
+		SceSize host;
+
+		slash = sceClibStrrchr(baseUrl, '/');
+		if (slash != 0)
+			baseLength = slash - baseUrl + 1;
+		else
+			baseLength = lsUtilStrlen(baseUrl);
+		slotUrl = playlist->segmentUrlMax;
+		if (*uri == '/' && slash != 0) {
+			host = lsM3u8HostLength(baseUrl, baseLength);
+			if (host != 0) {
+				baseLength = host;
+			} else {
+				uri++;
+				length--;
+			}
+		}
+		urlLength = baseLength + length;
+		if (slash == 0)
+			urlLength++;
+	}
+	if (slotUrl == 0) {
+		slotUrl = urlLength + 32;
+		playlist->segmentUrlMax = slotUrl;
+	}
+	if (urlLength >= slotUrl) {
+		segment = (LsM3u8Segment *)lsAlloc(4, sizeof(LsM3u8Segment) + urlLength + 1);
+		if (segment == 0)
+			return LS_M3U8_ERROR_MEMORY;
+		segment->flags = LS_M3U8_SEGMENT_ALLOCATED;
+	} else {
+		segment = (LsM3u8Segment *)lsArenaAlloc(&playlist->segmentArena, LS_M3U8_SEGMENT_SLOTS, 4,
+			slotUrl + sizeof(LsM3u8Segment));
+		if (segment == 0)
+			return LS_M3U8_ERROR_MEMORY;
+		segment->flags = 0;
+	}
+	segment->next = 0;
+	segment->prev = 0;
+	segment->url = segment->data;
+	if (scheme != 0) {
+		sceClibStrncpy(segment->data, uri, length);
+		segment->url[length] = '\0';
+	} else {
+		sceClibStrncpy(segment->data, baseUrl, baseLength);
+		if (slash == 0)
+			segment->url[baseLength++] = '/';
+		sceClibStrncpy(&segment->url[baseLength], uri, length);
+		segment->url[baseLength + length] = '\0';
+	}
+	sessions = playlist->listenerSessions;
+	if (sessions != 0 && sessions[0] != 0 && sessions[0]->stream->local)
+		segment->flags |= LS_M3U8_SEGMENT_LOCAL;
+	segment->key = 0;
+	segment->dateTime = 0;
+	segment->buffer = 0;
+	segment->bandwidth = -1;
+	*created = segment;
+	return 0;
 }
 
 /* Points at a URI line (one that is no tag) and answers its length. */

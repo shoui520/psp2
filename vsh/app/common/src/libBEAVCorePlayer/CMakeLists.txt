@@ -12,6 +12,14 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	be_os.cpp
 	be_mem.cpp
 	be_kind.cpp
+	be_mport_property.cpp
+	be_property.cpp
+	be_ringbuf_property.cpp
+	be_aubuf_property.cpp
+	be_aframebuf_property.cpp
+	be_avsrc_property.cpp
+	be_avcdec_property.cpp
+	be_mp3_unmapmem_property.cpp
 	ls_util.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
@@ -43,8 +51,12 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	ls_os.cpp
 	ls_wait.cpp
 	ls_io.cpp
+	ls_buffer.cpp
+	ls_cache.cpp
 	ls_m3u8.cpp
+	ls_segment.cpp
 	ls_session.cpp
+	ls_stream.cpp
 	ls_transfer.cpp
 	ls_stubs.cpp
 	be_http_stream.cpp
@@ -53,3 +65,51 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 # Sony's thread exit goes through SceThreadmgrCoredumpTime's export of sceKernelExitThread
 set_source_files_properties(ls_os_plugin.cpp PROPERTIES
 	COMPILE_DEFINITIONS "sceKernelExitThread=SceThreadmgrCoredumpTime_sceKernelExitThread")
+
+# the player's SceBemp2sys wrappers and the components after them (0x81032998..0x81050000)
+target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
+	be_stream_info.cpp
+	be_message.cpp
+	be_auman_property.cpp
+	be_cc_property.cpp
+	be_aacdec_property.cpp
+	be_dec_property.cpp
+	be_mp3dec_property.cpp
+	be_aac_unmapmem_property.cpp
+	be_tsdec_property.cpp
+	be_stream_kind.cpp
+	be_component_link.cpp
+	be_stubs_r3.cpp
+)
+
+# the components at 0x81070000..0x81090000: events, the closed-caption data queue, player
+# parameters and buffer allocators
+target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
+	be_event.cpp
+	be_cc_data_buffer.cpp
+	be_cc_data_queue.cpp
+	be_path.cpp
+	be_param.cpp
+	be_stubs_w7.cpp
+)
+
+# the player and its streams at 0x81000000..0x8100f6f4
+target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
+	be_ls_stream.cpp
+	be_passthrough_property.cpp
+	be_pgdn_mp4_stream.cpp
+	be_stubs_r0.cpp
+)
+set_source_files_properties(be_pgdn_mp4_stream.cpp PROPERTIES
+	COMPILE_DEFINITIONS "sceKernelExitThread=SceThreadmgrCoredumpTime_sceKernelExitThread")
+
+# the components at 0x81090000..0x810b0000: the MP4 tracks' codec configurations
+target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
+	be_avc_config.cpp
+	be_aac_config.cpp
+	be_isobmf_track.cpp
+	be_stubs_w9.cpp
+)
+# the parameter set readers inline their length lookups
+set_source_files_properties(be_avc_config.cpp be_isobmf_track.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=50)
