@@ -69,30 +69,28 @@ void *memset(void *dst, int ch, size_t len)
 }
 #endif
 
-int memcmp(const void *s1, const void *s2, size_t n)
+int memcmp(const void *lhs, const void *rhs, size_t count)
 {
-	const unsigned char *p1 = s1, *p2 = s2;
-	unsigned int c1, c2;
+	const unsigned char *leftPtr = lhs, *rightPtr = rhs;
+	unsigned int leftByte, rightByte;
 
-	if ((int)n <= 0)
+	if ((int)count <= 0)
 		return 0;
-	c1 = *p1;
-	c2 = *p2;
-	if (c1 == c2) {
-		const unsigned char *last = p1 + n - 1;
+	leftByte = *leftPtr;
+	rightByte = *rightPtr;
+	if (leftByte != rightByte)
+		return (leftByte < rightByte) ? -1 : 1;
+	{
+		const unsigned char *last = leftPtr + count - 1;
 
-		while (p1 != last) {
-			c1 = *++p1;
-			c2 = *++p2;
-			if (c1 != c2)
-				goto differ;
+		while (leftPtr != last) {
+			leftByte = *++leftPtr;
+			rightByte = *++rightPtr;
+			if (leftByte != rightByte)
+				return (leftByte < rightByte) ? -1 : 1;
 		}
 		return 0;
 	}
-differ:
-	if (c1 < c2)
-		return -1;
-	return 1;
 }
 
 size_t strlen(const char *s)
@@ -365,73 +363,74 @@ long ftell(FILE *stream)
 	return f->position;
 }
 
-int strncmp(const char *s1, const char *s2, size_t n)
+int strncmp(const char *lhs, const char *rhs, size_t count)
 {
-	const unsigned char *p1 = (const unsigned char *)s1, *p2 = (const unsigned char *)s2;
-	int c1, c2;
-	int isNull = s1 == NULL;
+	const unsigned char *leftPtr = (const unsigned char *)lhs;
+	const unsigned char *rightPtr = (const unsigned char *)rhs;
+	int leftByte, rightByte;
+	int isNull = lhs == NULL;
 
-	if (s1 != NULL && s2 != NULL) {
-		p1--;
-		while ((int)--n >= 0) {
-			c1 = *++p1;
-			c2 = *p2++;
-			if (c2 != c1)
-				return c1 - c2;
-			if (c1 == 0)
-				return c1;
+	if (lhs != NULL && rhs != NULL) {
+		leftPtr--;
+		while ((int)--count >= 0) {
+			leftByte = *++leftPtr;
+			rightByte = *rightPtr++;
+			if (rightByte != leftByte)
+				return leftByte - rightByte;
+			if (leftByte == 0)
+				return leftByte;
 		}
 		return 0;
 	}
-	if (s1 == s2)
+	if (lhs == rhs)
 		return 0;
 	if (isNull)
 		return -1;
 	return 1;
 }
 
-int strcmp(const char *s1, const char *s2)
+int strcmp(const char *lhs, const char *rhs)
 {
-	const unsigned char *p1 = (const unsigned char *)s1;
-	int c1, c2;
-	int isNull = s1 == NULL;
+	const unsigned char *leftPtr = (const unsigned char *)lhs;
+	int leftByte, rightByte;
+	int isNull = lhs == NULL;
 
-	if (s1 == NULL || s2 == NULL) {
-		if (s1 == s2)
+	if (lhs == NULL || rhs == NULL) {
+		if (lhs == rhs)
 			return 0;
 		if (isNull)
 			return -1;
 		return 1;
 	}
-	p1--;
+	leftPtr--;
 	for (;;) {
-		c1 = *++p1;
-		c2 = *(const unsigned char *)s2++;
-		if (c2 != c1)
+		leftByte = *++leftPtr;
+		rightByte = *(const unsigned char *)rhs++;
+		if (rightByte != leftByte)
 			break;
-		if (c1 == 0)
-			return c1;
+		if (leftByte == 0)
+			return leftByte;
 	}
-	return c1 - c2;
+	return leftByte - rightByte;
 }
 
-char *strstr(const char *s1, const char *s2)
+char *strstr(const char *haystack, const char *needle)
 {
-	const char *p1, *p2;
+	const char *hayCursor, *needleCursor;
 
-	if (*s2 == '\0')
-		return (char *)s1;
-	for (; *s1 != '\0'; s1++) {
-		if (*s1 != *s2)
+	if (*needle == '\0')
+		return (char *)haystack;
+	for (; *haystack != '\0'; haystack++) {
+		if (*haystack != *needle)
 			continue;
-		p1 = s1;
-		p2 = s2;
+		hayCursor = haystack;
+		needleCursor = needle;
 		for (;;) {
-			if (*++p2 == '\0')
-				return (char *)s1;
-			if (*++p1 == '\0')
+			if (*++needleCursor == '\0')
+				return (char *)haystack;
+			if (*++hayCursor == '\0')
 				return NULL;
-			if (*p1 != *p2)
+			if (*hayCursor != *needleCursor)
 				break;
 		}
 	}

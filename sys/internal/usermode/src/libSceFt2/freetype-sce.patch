@@ -374,3 +374,25 @@ diff -ru a/src/truetype/ttgload.h b/src/truetype/ttgload.h
                     FT_Short*   tsb,
                     FT_UShort*  ah );
  
+diff -ru a/src/truetype/ttinterp.c
+--- a/src/truetype/ttinterp.c
++++ b/src/truetype/ttinterp.c
+@@ -286,6 +286,18 @@
+ 
+     FT_ASSERT( range >= 1 && range <= 3 );
+ 
+     coderange = &exec->codeRangeTable[range - 1];
+ 
++    if ( coderange->base == NULL )
++    {
++      exec->error = TT_Err_Invalid_CodeRange;
++      return 1;
++    }
++
++    if ( (FT_ULong)IP > coderange->size )
++    {
++      exec->error = TT_Err_Code_Overflow;
++      return 1;
++    }
++
+     FT_ASSERT( coderange->base != NULL );
