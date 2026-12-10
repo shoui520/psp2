@@ -232,7 +232,6 @@ STUB_FUNC(int, GetRoomMemberDataInternalRequest::run, (void))
 STUB_FUNC(int, GetRoomMemberDataExternalListRequest::run, (void))
 STUB_FUNC(int, GetRoomPeerAddrRequest::run, (void))
 STUB_FUNC(int, GetUserInfoListRequest::run, (void))
-STUB_FUNC(int, GetWorldInfoListRequest::run, (void))
 STUB_FUNC(int, GrantRoomOwnerRequest::run, (void))
 STUB_FUNC(int, JoinLobbyRequest::run, (void))
 STUB_FUNC(int, JoinRoomRequest::run, (void))
@@ -260,4 +259,34 @@ int SignalingGetPingInfoRequest::run(void)
 	sceClibMemset(&optParam, 0, sizeof(optParam));
 	resolveOptParam(&optParam);
 	return npMatching2PeerAddrRequestPingInfo(ctxId, roomId, getRequestId(), &optParam);
+}
+
+/*
+ * A request's run(): its message, the reply handler that encodes it and decodes the reply, the
+ * transaction that carries both, numbered by the context and queued on the server.
+ */
+int GetWorldInfoListRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	/* the lobby or room the query found, as a session */
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	AutoPtr<ReplyHandler> handler(new GetWorldInfoListHandler(m_server->getServerId(), message,
+		message.get()));
+
+	if (handler.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), handler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
 }

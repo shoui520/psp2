@@ -278,9 +278,194 @@ int Server::accept(CtxVisitor *visitor)
 	return visitor->visitServer(this);
 }
 
-STUB_FUNC(int, Server::requestConnect, (void))
-STUB_FUNC(int, Server::requestLogin, (void))
-STUB_FUNC(int, Server::updateKeepAlive, (void))
+/* a keep-alive that failed stops the server with the context error */
+static void keepAliveCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId reqId,
+	SceNpMatching2Event event, int errorCode, const void *data, void *arg)
+{
+	Server *server = (Server *)arg;
+
+	if (errorCode < 0) {
+		server->m_failure.errorCode = errorCode;
+		server->m_failure.cause = SCE_NP_MATCHING2_EVENT_CAUSE_CONTEXT_ERROR;
+	}
+}
+
+/* the answers to the connect and login requests move the server on */
+static void serverCallback(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId reqId,
+	SceNpMatching2Event event, int errorCode, const void *data, void *arg)
+{
+	Server *server = (Server *)arg;
+
+	if (server == NULL)
+		return;
+	switch (event) {
+	case SERVER_EVENT_CONNECT:
+		if (errorCode < 0) {
+			server->m_failure.errorCode = errorCode;
+			server->m_failure.cause = SCE_NP_MATCHING2_EVENT_CAUSE_CONTEXT_ERROR;
+		} else if (data == NULL) {
+			server->m_failure.errorCode = NP_MATCHING2_ERROR_FAILED;
+			server->m_failure.cause = SCE_NP_MATCHING2_EVENT_CAUSE_SYSTEM_ERROR;
+		} else {
+			server->m_state = SERVER_STATE_CONNECTED;
+			server->m_status = ((const SceNpMatching2Server *)data)->status;
+		}
+		break;
+	case SERVER_EVENT_LOGIN:
+		if (errorCode < 0) {
+			server->m_failure.errorCode = errorCode;
+			server->m_failure.cause = SCE_NP_MATCHING2_EVENT_CAUSE_CONTEXT_ERROR;
+		} else {
+			server->m_state = SERVER_STATE_LOGGED_IN;
+			/* keep alive at four fifths of the server's interval */
+			server->m_keepAliveInterval = server->m_keepAliveInterval / 10 * 8;
+			server->m_keepAliveTimer.startSeconds(server->m_keepAliveInterval);
+		}
+		break;
+	default:
+		server->m_failure.errorCode = NP_MATCHING2_ERROR_FAILED;
+		server->m_failure.cause = SCE_NP_MATCHING2_EVENT_CAUSE_SYSTEM_ERROR;
+		break;
+	}
+}
+
+/* sends the connect request, the first the server answers */
+int Server::sendConnect(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId requestId,
+	const SceNpMatching2RequestOptParam *optParam)
+{
+	AutoPtr<ReplyHandler> handler(new ConnectHandler(m_serverId, m_commId, m_passPhrase));
+
+	if (handler.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), handler));
+	int ret;
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (optParam != NULL) {
+		transaction->setCallback(optParam->cbFunc);
+		transaction->setCallbackArg(optParam->cbFuncArg);
+		transaction->setTimeout(optParam->timeout);
+	}
+	transaction->setContextId(ctxId);
+	transaction->setRequestId(requestId);
+	ret = m_connection.send(transaction);
+	if (ret < 0)
+		return ret;
+	m_state = SERVER_STATE_CONNECTING;
+	return 0;
+}
+
+/* logs the user in over SSL with an NP ticket; the reply fills the server's session data */
+int Server::sendLogin(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId requestId,
+	const char *environment, const SceNpCommunicationId *commId, const SceNpId *npId,
+	const SceNpCommunicationPassphrase *passPhrase, const char *reserved)
+{
+	int ret;
+
+	if (m_state != SERVER_STATE_LOGIN)
+		return 0;
+	if (npId == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+
+	AutoPtr<ReplyHandler> handler(new LoginHandler(m_serverId, environment, commId, npId,
+		passPhrase, reserved, &m_userId, &m_sessionKey, &m_sessionData, &m_keepAliveData,
+		&m_keepAliveInterval));
+
+	if (handler.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), handler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	transaction->setCallback(serverCallback);
+	transaction->setCallbackArg(this);
+	transaction->setTimeout(SERVER_LOGIN_TIMEOUT);
+	transaction->setContextId(ctxId);
+	transaction->setRequestId(requestId);
+	ret = m_sslConnection.send(transaction);
+	if (ret < 0)
+		return ret;
+	m_state = SERVER_STATE_LOGGING_IN;
+	return 0;
+}
+
+int Server::requestConnect(void)
+{
+	SceNpMatching2RequestOptParam optParam;
+
+	sceClibMemset(&optParam, 0, sizeof(optParam));
+	optParam.cbFunc = serverCallback;
+	optParam.cbFuncArg = this;
+	return sendConnect(0, 0, &optParam);
+}
+
+int Server::requestLogin(void)
+{
+	NpAdapter *adapter = NpAdapter::create();
+
+	return sendLogin(0, 0, adapter->m_environment, m_commId, m_npId, m_passPhrase,
+		adapter->m_reserved);
+}
+
+/*
+ * Each time the keep-alive timer runs out: tells the server which worlds the idle sessions are
+ * in, the library's own request, answered into the keep-alive data.
+ */
+int Server::updateKeepAlive(void)
+{
+	SceNpMatching2WorldNumber worldNumber[NP_MATCHING2_SESSION_MAX];
+	SceUShort16 worldNum;
+	int i;
+	int ret;
+
+	if (m_state != SERVER_STATE_READY)
+		return 0;
+	if (!m_keepAliveTimer.isExpired())
+		return 0;
+	worldNum = 0;
+	for (i = 0; i < NP_MATCHING2_SESSION_MAX; i++) {
+		if (m_session[i] != NULL &&
+			m_session[i]->getReplyType() == m_session[i]->getRequestType()) {
+			worldNumber[worldNum] = m_session[i]->getWorldNumber();
+			worldNum++;
+		}
+	}
+
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	message->setServer(this);
+
+	KeepAliveHandler *keepAlive = new KeepAliveHandler(message, message.get());
+	AutoPtr<ReplyHandler> handler(keepAlive);
+
+	if (keepAlive == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!keepAlive->setWorldNumbers(worldNumber, worldNum))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	keepAlive->setKeepAliveData(&m_keepAliveData);
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), handler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	transaction->setContextId(0);
+	transaction->setRequestId(0);
+	transaction->setCallback(keepAliveCallback);
+	transaction->setCallbackArg(this);
+	ret = m_connection.send(transaction);
+	if (ret < 0)
+		return ret;
+	m_keepAliveTimer.restart();
+	return 0;
+}
 
 int Server::lookupSession(SceNpMatching2WorldNumber worldNumber,
 	SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber,

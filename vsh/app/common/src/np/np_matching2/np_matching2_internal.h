@@ -19,6 +19,7 @@
 #include <net/socket.h>
 #include <libkernel/libkernel.h>
 #include <libhttp/https.h>
+#include <libnetctl.h>
 
 /* the SDK version (sdkVersion of the calling process) from which the peer address queue runs */
 #define NP_MATCHING2_SDK_VER_180		0x01800000
@@ -520,6 +521,8 @@ int npMatching2SignalingTerm(void);
 int npMatching2SignalingCreateContext(const SceNpId *npId, SceNpMatching2ContextId ctxId);
 int npMatching2SignalingDestroyContext(SceNpMatching2ContextId ctxId);
 int npMatching2SignalingSetOption(int option);
+/* the port signaling runs on (name ours) */
+int npMatching2SignalingGetPort(SceUShort16 *port);
 
 /* the request behind sceNpMatching2SendRoomMessage, also sent by the library itself */
 int npMatching2SendRoomMessage(SceNpMatching2ContextId ctxId,
@@ -990,30 +993,396 @@ public:
 };
 
 /*
- * A request in flight: the message sent for it, and the callback, argument and deadline of the
- * title's request.
+ * The request messages, their reply handlers and the transactions that carry them (class names
+ * ours: the binary names none of them). A request's run() makes a message that knows the
+ * context, server and lobby or room it is sent through, a reply handler that encodes the request
+ * and decodes the reply with what the message knows, and a transaction that the server or
+ * session queues until the reply comes.
  */
-class Transaction {
+class AbstractCtx;
+class AbstractServer;
+class AbstractSession;
+struct NpMatching2ServerData;
+
+/* where a message is sent from */
+class AbstractMessage {
 public:
+	virtual ~AbstractMessage() = 0;
+	virtual void setCtx(AbstractCtx *ctx) = 0;
+	virtual void setServer(AbstractServer *server) = 0;
+	virtual void setTarget(AbstractSession *target) = 0;
+};
+
+/* what a reply handler encodes a request and decodes its reply with */
+class MessageContext {
+public:
+	virtual ~MessageContext() = 0;
+	virtual SceNpMatching2ServerId getServerId(void) = 0;
+	virtual SceUInt32 getUserId(void) = 0;
+	virtual NpMatching2ServerData *getServerSessionKey(void) = 0;
+	virtual NpMatching2ServerData *getSessionData(void) = 0;
+	virtual NpMatching2ServerData *getKeepAliveData(void) = 0;
+	virtual SceUShort16 getNotifyType(void) = 0;
+	virtual SceUShort16 getReplyType(void) = 0;
+	virtual NpMatching2ServerData *getSessionKey(void) = 0;
+	/* the console's address as the STUN server sees it; NULL: unknown */
+	virtual SceNetInAddr *getMappedAddr(void) = 0;
+	virtual SceUShort16 getSignalingPort(void) = 0;
+	virtual SceUChar8 getNatType(void) = 0;
+	virtual const SceNpId *getNpId(void) = 0;
+	virtual const SceNpCommunicationId *getCommunicationId(void) = 0;
+	virtual const SceNpCommunicationPassphrase *getPassphrase(void) = 0;
+};
+
+class Transaction;
+
+/* the connections a transaction can be queued on */
+class MessageSender {
+public:
+	virtual ~MessageSender() = 0;
+	virtual int sendToServer(AutoPtr<Transaction> &transaction) = 0;
+	virtual int sendToSession(AutoPtr<Transaction> &transaction) = 0;
+};
+
+/* the NAT type a message reports when the NAT information cannot be read */
+#define MESSAGE_NAT_TYPE_UNKNOWN	3
+
+class Message : public AbstractMessage, public MessageContext, public MessageSender {
+public:
+	Message(void);
+	virtual ~Message();
+	virtual void setCtx(AbstractCtx *ctx)
+	{
+		m_ctx = ctx;
+	}
+	virtual void setServer(AbstractServer *server)
+	{
+		m_server = server;
+	}
+	virtual void setTarget(AbstractSession *target)
+	{
+		m_target = target;
+	}
+	virtual SceNpMatching2ServerId getServerId(void);
+	virtual SceUInt32 getUserId(void);
+	virtual NpMatching2ServerData *getServerSessionKey(void);
+	virtual NpMatching2ServerData *getSessionData(void);
+	virtual NpMatching2ServerData *getKeepAliveData(void);
+	virtual SceUShort16 getNotifyType(void);
+	virtual SceUShort16 getReplyType(void);
+	virtual NpMatching2ServerData *getSessionKey(void);
+	virtual SceUChar8 getNatType(void);
+	virtual SceNetInAddr *getMappedAddr(void);
+	virtual SceUShort16 getSignalingPort(void);
+	virtual const SceNpId *getNpId(void);
+	virtual const SceNpCommunicationId *getCommunicationId(void);
+	virtual const SceNpCommunicationPassphrase *getPassphrase(void);
+	virtual int sendToServer(AutoPtr<Transaction> &transaction);
+	virtual int sendToSession(AutoPtr<Transaction> &transaction);
+
+	/* reads the NAT information once */
+	int updateNatInfo(void);
+
+	AbstractCtx *m_ctx;
+	AbstractServer *m_server;
+	AbstractSession *m_target;
+	SceNetCtlNatInfo m_natInfo;
+	bool m_natInfoValid;
+};
+
+/* the message of a request sent as it is */
+class RequestMessage : public Message {
+public:
+	RequestMessage(void);
+	virtual ~RequestMessage();
+};
+
+/* sends the transaction that follows one whose reply came */
+class TransactionSender {
+public:
+	virtual ~TransactionSender() = 0;
+	virtual int send(AutoPtr<Transaction> &transaction) = 0;
+};
+
+class ServerTransactionSender : public TransactionSender {
+public:
+	ServerTransactionSender(MessageSender *sender);
+	virtual ~ServerTransactionSender();
+	virtual int send(AutoPtr<Transaction> &transaction);
+
+	MessageSender *m_sender;
+};
+
+class SessionTransactionSender : public TransactionSender {
+public:
+	SessionTransactionSender(MessageSender *sender);
+	virtual ~SessionTransactionSender();
+	virtual int send(AutoPtr<Transaction> &transaction);
+
+	MessageSender *m_sender;
+};
+
+/* what a reply handler tells its transaction when the reply is decoded */
+class TransactionListener {
+public:
+	virtual ~TransactionListener() = 0;
+	/* calls the title back with the reply data */
+	virtual void complete(const void *data) = 0;
+};
+
+/* encodes a request and decodes its reply */
+class ReplyHandler {
+public:
+	virtual ~ReplyHandler() = 0;
+	/* the SCE_NP_MATCHING2_REQUEST_EVENT_* of the request */
+	virtual SceUShort16 getEvent(void) = 0;
+	virtual SceNpMatching2RequestId getRequestId(void) = 0;
+	virtual void setRequestId(SceNpMatching2RequestId requestId) = 0;
+	virtual void setListener(TransactionListener *listener) = 0;
+	/* the request message into buf; its size */
+	virtual int encode(void *buf, SceSize size) = 0;
+	/* the reply message */
+	virtual int decode(const void *data, SceSize size) = 0;
+	virtual void fail(int errorCode) = 0;
+};
+
+class RequestHandler : public ReplyHandler {
+public:
+	RequestHandler(SceUShort16 event);
+	virtual ~RequestHandler() = 0;
+	virtual SceUShort16 getEvent(void)
+	{
+		return m_event;
+	}
+	virtual SceNpMatching2RequestId getRequestId(void)
+	{
+		return m_requestId;
+	}
+	virtual void setRequestId(SceNpMatching2RequestId requestId)
+	{
+		m_requestId = requestId;
+	}
+	virtual void setListener(TransactionListener *listener)
+	{
+		m_listener = listener;
+	}
+	virtual void fail(int errorCode)
+	{
+	}
+
+	/* hands the reply data to the transaction */
+	void complete(const void *data);
+
+	TransactionListener *m_listener;
+	SceUShort16 m_event;
+	SceNpMatching2RequestId m_requestId;
+};
+
+/* a world of the GetWorldInfoList reply as the decoder leaves it */
+struct NpMatching2WorldInfo {
+	struct NpMatching2WorldInfo *next;
+	SceNpMatching2WorldNumber worldNumber;
+	SceUShort16 numOfLobby;
+	SceUInt32 maxNumOfTotalLobbyMember;
+	SceUInt32 curNumOfTotalLobbyMember;
+	SceUShort16 curNumOfRoom;
+	SceUInt32 curNumOfTotalRoomMember;
+	int withEntitlementId;
+	SceNpEntitlementId entitlementId;
+};
+
+/* codec.cpp: the request and reply messages of the protocol, encoded and decoded */
+int npMatching2EncodeGetWorldInfoListRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey);
+/* the worlds in one block, *world, to be freed with npMatching2Free */
+int npMatching2DecodeGetWorldInfoListReply(const void *data, SceSize size, SceUInt32 *worldNum,
+	struct NpMatching2WorldInfo **world, SceNpMatching2ServerId serverId);
+
+/* frees the worlds of a GetWorldInfoList response, and the response itself when freeSelf is 1 */
+void npMatching2FreeWorldInfoListResponse(SceNpMatching2GetWorldInfoListResponse *response,
+	int freeSelf);
+
+class GetWorldInfoListHandler : public RequestHandler {
+public:
+	GetWorldInfoListHandler(SceNpMatching2ServerId serverId, AutoPtr<Message> &message,
+		MessageContext *context);
+	virtual ~GetWorldInfoListHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceNpMatching2ServerId m_serverId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+int npMatching2EncodeKeepAliveRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	const SceNpMatching2WorldNumber *worldNumber, SceUShort16 worldNum);
+/* the server's answer into keepAliveData */
+int npMatching2DecodeKeepAliveReply(const void *data, SceSize size,
+	NpMatching2ServerData *keepAliveData);
+
+int npMatching2EncodeConnectRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	const SceNpCommunicationPassphrase *passPhrase, const SceNpCommunicationId *commId,
+	SceNpMatching2ServerId serverId);
+int npMatching2DecodeConnectReply(const void *data, SceSize size,
+	SceNpMatching2ServerId *serverId, SceNpMatching2ServerStatus *status);
+int npMatching2EncodeLoginRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
+	const char *environment, const SceNpCommunicationId *commId, SceNpMatching2ServerId serverId,
+	const SceNpId *npId, const SceNpCommunicationPassphrase *passPhrase, const void *ticket,
+	SceSize ticketSize, const char *reserved);
+/* the login reply into the server's session data */
+int npMatching2DecodeLoginReply(const void *data, SceSize size, SceUInt32 *userId,
+	NpMatching2ServerData *sessionData, NpMatching2ServerData *sessionKey,
+	NpMatching2ServerData *keepAliveData, SceUShort16 *keepAliveInterval);
+
+/* the server's connect request; the title's callback gets an SceNpMatching2Server */
+class ConnectHandler : public RequestHandler {
+public:
+	ConnectHandler(SceNpMatching2ServerId serverId, const SceNpCommunicationId *commId,
+		const SceNpCommunicationPassphrase *passPhrase);
+	virtual ~ConnectHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceNpMatching2ServerId m_serverId;
+	const SceNpCommunicationId *m_commId;
+	const SceNpCommunicationPassphrase *m_passPhrase;
+};
+
+/* the login request; its reply is written straight into the server */
+class LoginHandler : public RequestHandler {
+public:
+	LoginHandler(SceNpMatching2ServerId serverId, const char *environment,
+		const SceNpCommunicationId *commId, const SceNpId *npId,
+		const SceNpCommunicationPassphrase *passPhrase, const char *reserved,
+		SceUInt32 *userId, NpMatching2ServerData *sessionKey,
+		NpMatching2ServerData *sessionData, NpMatching2ServerData *keepAliveData,
+		SceUShort16 *keepAliveInterval);
+	virtual ~LoginHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceNpMatching2ServerId m_serverId;
+	const char *m_environment;
+	const SceNpCommunicationId *m_commId;
+	const SceNpId *m_npId;
+	const SceNpCommunicationPassphrase *m_passPhrase;
+	SceUChar8 m_ticket[0x600];
+	const char *m_reserved;
+	SceUInt32 *m_userId;
+	NpMatching2ServerData *m_sessionKey;
+	NpMatching2ServerData *m_sessionData;
+	NpMatching2ServerData *m_keepAliveData;
+	SceUShort16 *m_keepAliveInterval;
+};
+
+/* the server's keep-alive request, sent by the library itself */
+class KeepAliveHandler : public RequestHandler {
+public:
+	KeepAliveHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~KeepAliveHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	void setKeepAliveData(NpMatching2ServerData *keepAliveData);
+	/* the worlds of the idle sessions */
+	bool setWorldNumbers(const SceNpMatching2WorldNumber *worldNumber, SceUShort16 worldNum);
+
+	SceNpMatching2WorldNumber *m_worldNumber;
+	SceUShort16 m_worldNum;
+	NpMatching2ServerData *m_keepAliveData;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* the hook another library sets to watch the requests: hands it a request's end */
+void npMatching2TraceRequest(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId requestId,
+	SceUShort16 event, int errorCode, const void *data);
+
+/* the request id as the title sees it: the two halves swapped */
+#define NP_MATCHING2_REQUEST_ID_SWAP(id)	(((id) << 16) | ((id) >> 16))
+
+/* the least timeout of a request */
+#define TRANSACTION_TIMEOUT_MIN		3000000
+
+class AbstractTransaction {
+public:
+	virtual ~AbstractTransaction() = 0;
+	virtual SceNpMatching2RequestId getRequestId(void) = 0;
+	virtual SceNpMatching2RequestCallback getCallback(void) = 0;
+	virtual void *getCallbackArg(void) = 0;
+	virtual SceUInt64 getDeadline(void) = 0;
+	virtual SceNpMatching2ContextId getContextId(void) = 0;
+	virtual void setRequestId(SceNpMatching2RequestId requestId) = 0;
+	virtual void setCallback(SceNpMatching2RequestCallback cbFunc) = 0;
+	virtual void setCallbackArg(void *cbFuncArg) = 0;
+	/* microseconds from now; 0: the default, at least the minimum */
+	virtual void setTimeout(SceUInt32 timeout) = 0;
+	virtual void setContextId(SceNpMatching2ContextId ctxId) = 0;
+	/* the request message into buf; its size */
+	virtual int encode(void *buf, SceSize size) = 0;
+	/* the reply message */
+	virtual int decode(const void *data, SceSize size) = 0;
+	/* calls back with errorCode */
+	virtual void fail(int errorCode) = 0;
+	virtual bool isExpired(void) = 0;
+};
+
+/*
+ * A request in flight: the reply handler of its message, and the callback, argument and
+ * deadline of the title's request. A transaction made to follow another takes those over, and
+ * once its reply is decoded has the sender send the one it follows.
+ */
+class Transaction : public AbstractTransaction, public TransactionListener {
+public:
+	Transaction(AutoPtr<TransactionSender> sender, AutoPtr<Transaction> parent,
+		AutoPtr<ReplyHandler> &handler);
 	virtual ~Transaction();
 	virtual SceNpMatching2RequestId getRequestId(void);
-	virtual SceNpMatching2RequestCallback getCallback(void);
-	virtual void *getCallbackArg(void);
-	virtual SceUInt64 getDeadline(void);
-	virtual SceNpMatching2ContextId getContextId(void);
+	virtual SceNpMatching2RequestCallback getCallback(void)
+	{
+		return m_callback;
+	}
+	virtual void *getCallbackArg(void)
+	{
+		return m_callbackArg;
+	}
+	virtual SceUInt64 getDeadline(void)
+	{
+		return m_deadline;
+	}
+	virtual SceNpMatching2ContextId getContextId(void)
+	{
+		return m_ctxId;
+	}
 	virtual void setRequestId(SceNpMatching2RequestId requestId);
-	virtual void setCallback(SceNpMatching2RequestCallback cbFunc);
-	virtual void setCallbackArg(void *cbFuncArg);
-	/* microseconds from now; 0: the default, at least the minimum */
+	virtual void setCallback(SceNpMatching2RequestCallback cbFunc)
+	{
+		m_callback = cbFunc;
+	}
+	virtual void setCallbackArg(void *cbFuncArg)
+	{
+		m_callbackArg = cbFuncArg;
+	}
 	virtual void setTimeout(SceUInt32 timeout);
-	virtual void setContextId(SceNpMatching2ContextId ctxId);
-	/* the request message into buf; its size */
+	virtual void setContextId(SceNpMatching2ContextId ctxId)
+	{
+		m_ctxId = ctxId;
+	}
 	virtual int encode(void *buf, SceSize size);
-	/* the reply message */
 	virtual int decode(const void *data, SceSize size);
-	/* calls back with errorCode */
-	virtual int fail(int errorCode);
+	virtual void fail(int errorCode);
 	virtual bool isExpired(void);
+	virtual void complete(const void *data);
+
+	SceNpMatching2ContextId m_ctxId;
+	SceNpMatching2RequestCallback m_callback;
+	void *m_callbackArg;
+	SceUInt64 m_deadline;
+	AutoPtr<TransactionSender> m_sender;
+	AutoPtr<Transaction> m_parent;
+	AutoPtr<ReplyHandler> m_handler;
 };
 
 /* a byte string of the server's login reply, kept to be sent back */
@@ -1458,6 +1827,11 @@ public:
 	int requestConnect(void);
 	/* logs the user in over SSL */
 	int requestLogin(void);
+	int sendConnect(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId requestId,
+		const SceNpMatching2RequestOptParam *optParam);
+	int sendLogin(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId requestId,
+		const char *environment, const SceNpCommunicationId *commId, const SceNpId *npId,
+		const SceNpCommunicationPassphrase *passPhrase, const char *reserved);
 	/* pings the server while the keep-alive timer runs out */
 	int updateKeepAlive(void);
 	/* hands the visitor to the server itself */
@@ -1498,6 +1872,13 @@ public:
 #define SERVER_STATE_LOGGING_IN		5
 #define SERVER_STATE_LOGGED_IN		6
 #define SERVER_STATE_READY		7
+
+/* the events of the server's own requests (names ours) */
+#define SERVER_EVENT_KEEP_ALIVE		0
+#define SERVER_EVENT_CONNECT		1
+#define SERVER_EVENT_LOGIN		9
+/* how long a login may take, in microseconds */
+#define SERVER_LOGIN_TIMEOUT		10000000
 
 /* the context's state */
 #define CTX_STATE_NONE			0

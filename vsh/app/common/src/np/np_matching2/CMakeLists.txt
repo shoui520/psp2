@@ -10,9 +10,12 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	np_matching2.cpp
 	param_check.cpp
 	requests.cpp
+	message.cpp
+	reply_handler.cpp
 	query.cpp
 	peer_addr.cpp
 	cxx.cpp
+	codec.cpp
 	signaling.cpp
 	ctx.cpp
 	ctx_mgr.cpp
