@@ -50,7 +50,7 @@ int _sceHttpCreateTemplate(const HttpAllocator *allocator, const char *userAgent
 				tmpl->connectTimeout = 30000000;
 				tmpl->sendTimeout = 120000000;
 				tmpl->recvTimeout = 120000000;
-				tmpl->recvBufferSize = 1500;
+				tmpl->recvBufferSize = 0x10000;
 				tmpl->maxRedirects = 6;
 				tmpl->maxAuthRetries = 6;
 				tmpl->responseHeaderMaxSize = 5000;
@@ -58,7 +58,7 @@ int _sceHttpCreateTemplate(const HttpAllocator *allocator, const char *userAgent
 				tmpl->cookieEnabled = 1;
 				tmpl->basicAuthEnabled = 1;
 				tmpl->digestAuthEnabled = 1;
-				tmpl->legacySdk = (SceUInt32)_sceHttpGetSdkVersion() < 0x3100000;
+				tmpl->legacySdk = 1;
 				tmpl->proxyAuthEnabled = 1;
 				ret = _sceHttpGetDefaultOption(16, &gzip, 4, NULL, 0);
 				if (ret >= 0) {
@@ -66,8 +66,6 @@ int _sceHttpCreateTemplate(const HttpAllocator *allocator, const char *userAgent
 					tmpl->allocator.free = freeFunc;
 					tmpl->sslFlags = 101;
 					tmpl->acceptEncodingGzipEnabled = gzip;
-					tmpl->sslVersion = 3;
-					tmpl->inflateGzipEnabled = 1;
 					tmpl->freeObject = freeFunc;
 					tmpl->epollId = -1;
 					ret = _sceHttpObjectRegister(&tmpl->object, HTTP_OBJECT_TEMPLATE);
@@ -101,7 +99,7 @@ int _sceHttpDeleteTemplate(int tmplId)
 /* copy's own strings and headers, from tmpl's allocator; nothing of its list place */
 int _sceHttpTemplateCopy(const HttpTemplate *tmpl, HttpTemplate *copy)
 {
-	SceSize len;
+	SceSize len, size;
 	int ret;
 
 	ret = _sceHttpLock(0);
@@ -113,38 +111,40 @@ int _sceHttpTemplateCopy(const HttpTemplate *tmpl, HttpTemplate *copy)
 	copy->proxyServer = NULL;
 	copy->username = NULL;
 	copy->password = NULL;
-	copy->headers = NULL;
-	copy->object.refCount = 0;
 	copy->allocations = NULL;
+	copy->object.refCount = 0;
 	if (tmpl->proxyServer != NULL) {
 		len = sceClibStrnlen(tmpl->proxyServer, 0xff);
-		copy->proxyServer = _sceHttpMalloc(tmpl->allocator.malloc, len + 1);
+		size = len + 1;
+		copy->proxyServer = _sceHttpMalloc(tmpl->allocator.malloc, size);
 		if (copy->proxyServer == NULL) {
 			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
 			goto unlock;
 		}
 		sceClibStrncpy(copy->proxyServer, tmpl->proxyServer, len);
-		copy->proxyServer[len] = '\0';
+		copy->proxyServer[size - 1] = '\0';
 	}
 	if (tmpl->username != NULL) {
 		len = sceClibStrnlen(tmpl->username, SCE_HTTP_USERNAME_MAX_SIZE);
-		copy->username = _sceHttpMalloc(tmpl->allocator.malloc, len + 1);
+		size = len + 1;
+		copy->username = _sceHttpMalloc(tmpl->allocator.malloc, size);
 		if (copy->username == NULL) {
 			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
 			goto unlock;
 		}
 		sceClibStrncpy(copy->username, tmpl->username, len);
-		copy->username[len] = '\0';
+		copy->username[size - 1] = '\0';
 	}
 	if (tmpl->password != NULL) {
 		len = sceClibStrnlen(tmpl->password, SCE_HTTP_PASSWORD_MAX_SIZE);
-		copy->password = _sceHttpMalloc(tmpl->allocator.malloc, len + 1);
+		size = len + 1;
+		copy->password = _sceHttpMalloc(tmpl->allocator.malloc, size);
 		if (copy->password == NULL) {
 			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
 			goto unlock;
 		}
 		sceClibStrncpy(copy->password, tmpl->password, len);
-		copy->password[len] = '\0';
+		copy->password[size - 1] = '\0';
 	}
 	ret = _sceHttpHeaderCopy(&tmpl->allocator, &copy->headers, tmpl->headers);
 unlock:

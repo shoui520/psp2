@@ -602,6 +602,31 @@ static inline __attribute__((always_inline)) void _sceHttpAuthProxyKey(HttpAuthC
 	key->proxy.scheme = "http";
 }
 
+/* the server's challenge, from the WWW-Authenticate or Proxy-Authenticate header of a 401 or 407 */
+static inline __attribute__((always_inline)) int _sceHttpAuthGetChallenge(HttpRequest *req,
+									  HttpAuthChallenge *challenge)
+{
+	const char *header = req->responseHeader;
+	SceSize headerLen = req->responseHeaderLen;
+	const char *fieldValue = NULL;
+	int proxyChallenge = 0;
+	SceSize valueLen;
+
+	if (req->response.statusCode == 401) {
+		if (sceHttpParseResponseHeader(header, headerLen, "WWW-Authenticate", &fieldValue,
+					       &valueLen) < 0)
+			return SCE_HTTP_ERROR_NOT_FOUND;
+	} else if (req->response.statusCode == 407) {
+		if (sceHttpParseResponseHeader(header, headerLen, "Proxy-Authenticate", &fieldValue,
+					       &valueLen) < 0)
+			return SCE_HTTP_ERROR_NOT_FOUND;
+		proxyChallenge = 1;
+	} else {
+		return SCE_HTTP_ERROR_NOT_FOUND;
+	}
+	return _sceHttpAuthParseChallenge(challenge, fieldValue, valueLen, proxyChallenge);
+}
+
 /*
  * After a response: on 401 or 407, finds the credentials for the server's challenge (the
  * template's, the cache's or the application's callback's) and sets the request's
@@ -612,16 +637,10 @@ int _sceHttpAuthCheckResponse(HttpRequest *req)
 {
 	HttpAuthChallenge challenge;
 	HttpAuthDigest digest;
-	HttpAuthCacheKey key;
-	SceHttpUriElement uri;
 	SceUChar8 *entity = NULL;
 	SceSize entitySize = 0;
 	SceBool save;
-	SceSize prepare, require, valueLen;
-	const char *fieldValue, *header;
-	SceSize headerLen;
-	SceUInt32 sdkVersion;
-	int proxyChallenge;
+	SceSize prepare, require;
 	char *realm = NULL, *username, *password;
 	void *uriBuffer;
 	HttpAuthCacheEntry *entry;
@@ -650,29 +669,7 @@ int _sceHttpAuthCheckResponse(HttpRequest *req)
 		}
 	}
 
-	header = req->responseHeader;
-	headerLen = req->responseHeaderLen;
-	proxyChallenge = 0;
-	fieldValue = NULL;
-	if (status == 401) {
-		if (sceHttpParseResponseHeader(header, headerLen, "WWW-Authenticate", &fieldValue,
-					       &valueLen) < 0) {
-			ret = SCE_HTTP_ERROR_NOT_FOUND;
-			goto parsed;
-		}
-	} else if (status == 407) {
-		if (sceHttpParseResponseHeader(header, headerLen, "Proxy-Authenticate", &fieldValue,
-					       &valueLen) < 0) {
-			ret = SCE_HTTP_ERROR_NOT_FOUND;
-			goto parsed;
-		}
-		proxyChallenge = 1;
-	} else {
-		ret = SCE_HTTP_ERROR_NOT_FOUND;
-		goto parsed;
-	}
-	ret = _sceHttpAuthParseChallenge(&challenge, fieldValue, valueLen, proxyChallenge);
-parsed:
+	ret = _sceHttpAuthGetChallenge(req, &challenge);
 	if (ret == SCE_HTTP_ERROR_NOT_FOUND) {
 		if (req->authCache != NULL) {
 			_sceHttpAuthCacheDelete(req->authCache);
@@ -684,10 +681,7 @@ parsed:
 		}
 		return 0;
 	}
-	sdkVersion = _sceHttpGetSdkVersion();
 	status = req->response.statusCode;
-	if (sdkVersion >= 0x2500000 && ret == SCE_HTTP_ERROR_UNKNOWN_AUTH_TYPE)
-		return 0;
 	if (ret < 0)
 		return ret;
 
@@ -731,6 +725,9 @@ parsed:
 
 	if (!proxy && req->tmpl.username != NULL && sceClibStrnlen(req->tmpl.username, 1) != 0 &&
 	    req->tmpl.password != NULL && sceClibStrnlen(req->tmpl.password, 1) != 0) {
+		HttpAuthCacheKey key;
+		SceHttpUriElement uri;
+
 		/* the template's own credentials, tried once */
 		if (req->authRetries != 0)
 			return 0;
@@ -752,6 +749,9 @@ parsed:
 		req->authCache = entry;
 		_sceHttpFree(req->tmpl.allocator.free, uriBuffer);
 	} else {
+		HttpAuthCacheKey key;
+		SceHttpUriElement uri;
+
 		if (req->tmpl.authInfoCallback == NULL)
 			return 0;
 		realm = _sceHttpMalloc(req->tmpl.allocator.malloc, challenge.realmLen + 1);

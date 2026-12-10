@@ -9,7 +9,6 @@
 
 /* the library-wide defaults (sceHttpSetDefaultAcceptEncodingGZIPEnabled, SceHttp_855D5254) */
 static SceBool g_httpDefaultAcceptEncodingGzip;		/* option 16 */
-static int g_httpDefaultSslExtension;			/* option 22: the SSL glue's larger form */
 
 /* whether scheme is https (*https 1) or http (0) */
 int _sceHttpGetScheme(const char *scheme, SceBool *https)
@@ -218,38 +217,39 @@ int _sceHttpRequestRemoveAuthHeaders(HttpRequest *req, SceBool remove, SceBool p
 
 int _sceHttpGetDefaultOption(int option, void *value, SceSize size, void *arg, SceSize argSize)
 {
-	switch (option) {
-	case 16:
-		if (value == NULL || size != 4)
-			return SCE_HTTP_ERROR_INVALID_VALUE;
-		sceClibMemcpy_safe(value, &g_httpDefaultAcceptEncodingGzip, 4);
-		return 0;
-	case 22:
-		if (value == NULL || size != 4)
-			return SCE_HTTP_ERROR_INVALID_VALUE;
-		sceClibMemcpy_safe(value, &g_httpDefaultSslExtension, 4);
-		return 0;
-	default:
+	if (option != 16)
 		return SCE_HTTP_ERROR_INVALID_VALUE;
-	}
+	if (value == NULL || size != 4)
+		return SCE_HTTP_ERROR_INVALID_VALUE;
+	sceClibMemcpy_safe(value, &g_httpDefaultAcceptEncodingGzip, 4);
+	return 0;
 }
 
 /* the template's proxy server, a copy of the len bytes of server (kept when it is the same) */
 int _sceHttpTemplateSetProxyServer(HttpTemplate *tmpl, const char *server, SceSize len)
 {
-	int ret = 0;
+	char *proxyServer = tmpl->proxyServer;
+	SceSize size;
+	int ret;
 
-	if (tmpl->proxyServer != NULL && sceClibStrncmp(tmpl->proxyServer, server, len) != 0 &&
-	    tmpl->proxyServer != NULL) {
-		_sceHttpFree(tmpl->allocator.free, tmpl->proxyServer);
-		tmpl->proxyServer = NULL;
-	} else if (tmpl->proxyServer != NULL) {
-		return ret;
+	if (proxyServer != NULL) {
+		ret = sceClibStrncmp(tmpl->proxyServer, server, len);
+		proxyServer = tmpl->proxyServer;
+		if (ret != 0 && proxyServer != NULL) {
+			_sceHttpFree(tmpl->allocator.free, tmpl->proxyServer);
+			proxyServer = NULL;
+			tmpl->proxyServer = NULL;
+		}
 	}
-	tmpl->proxyServer = _sceHttpMalloc(tmpl->allocator.malloc, len + 1);
-	if (tmpl->proxyServer == NULL)
-		return SCE_HTTP_ERROR_OUT_OF_MEMORY;
-	sceClibStrncpy(tmpl->proxyServer, server, len + 1);
+	ret = 0;
+	if (proxyServer == NULL) {
+		size = len + 1;
+		tmpl->proxyServer = _sceHttpMalloc(tmpl->allocator.malloc, size);
+		if (tmpl->proxyServer == NULL)
+			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
+		else
+			sceClibStrncpy(tmpl->proxyServer, server, size);
+	}
 	return ret;
 }
 
@@ -268,166 +268,201 @@ int _sceHttpSetOption(int id, int option, const void *value, SceSize size, void 
 	ret = _sceHttpGetObjectType(id);
 	if (ret < 0)
 		goto out;
-	if (ret > HTTP_OBJECT_TEMPLATE) {
-		if (ret <= HTTP_OBJECT_CONNECTION) {
-			ret = _sceHttpGetConnection(&conn, id);
-			if (ret < 0)
-				goto out;
-			ret = _sceHttpConnectionLock(conn, NULL, 0, NULL);
-			if (ret < 0)
-				goto out;
-			tmpl = &conn->tmpl;
-		} else {
-			ret = _sceHttpGetRequest(&req, id);
-			if (ret < 0)
-				goto out;
-			ret = sceKernelLockLwMutex(&req->lock, 1, NULL);
-			if (ret < 0)
-				goto out;
-			tmpl = &req->tmpl;
-		}
-	} else {
+	switch (ret) {
+	case HTTP_OBJECT_TEMPLATE:
 		ret = _sceHttpGetTemplate(&tmpl, id);
 		if (ret < 0)
 			goto out;
 		ret = _sceHttpLock(0);
 		if (ret < 0)
 			goto out;
+		break;
+	case HTTP_OBJECT_CONNECTION:
+		ret = _sceHttpGetConnection(&conn, id);
+		if (ret < 0)
+			goto out;
+		ret = _sceHttpConnectionLock(conn, NULL, 0, NULL);
+		if (ret < 0)
+			goto out;
+		tmpl = &conn->tmpl;
+		break;
+	case HTTP_OBJECT_REQUEST:
+		ret = _sceHttpGetRequest(&req, id);
+		if (ret < 0)
+			goto out;
+		ret = sceKernelLockLwMutex(&req->lock, 1, NULL);
+		if (ret < 0)
+			goto out;
+		tmpl = &req->tmpl;
+		break;
 	}
 
 	switch (option) {
 	case 0:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->autoRedirect, value, 4);
+		ret = 0;
 		break;
 	case 1:
-		if (size != 4 || argSize != 4)
-			goto invalid;
+		if (size != 4 || argSize != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->redirectCallback = (SceHttpRedirectCallback)value;
 		tmpl->redirectUserArg = arg;
+		ret = 0;
 		break;
 	case 2:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->resolveRetry = (int)value;
+		ret = 0;
 		break;
 	case 3:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->resolveTimeout = (SceUInt32)value;
+		ret = 0;
 		break;
 	case 4:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->connectTimeout = (SceUInt32)value;
+		ret = 0;
 		break;
 	case 5:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->sendTimeout = (SceUInt32)value;
+		ret = 0;
 		break;
 	case 6:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->recvTimeout = (SceUInt32)value;
+		ret = 0;
 		break;
 	case 7:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->nonblock, value, 4);
+		ret = 0;
 		break;
 	case 8:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->epollId, value, 4);
+		ret = 0;
 		break;
 	case 9:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->epoll, value, 4);
 		if (arg != NULL)
 			sceClibMemcpy_safe(&tmpl->epollUserArg, &arg, argSize);
+		ret = 0;
 		break;
 	case 10:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->cookieEnabled, value, 4);
+		ret = 0;
 		break;
 	case 11:
-		if (size != 4 || argSize != 4)
-			goto invalid;
+		if (size != 4 || argSize != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->cookieSendCallback = (SceHttpCookieSendCallback)value;
 		tmpl->cookieSendUserArg = arg;
+		ret = 0;
 		break;
 	case 12:
-		if (size != 4 || argSize != 4)
-			goto invalid;
+		if (size != 4 || argSize != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		tmpl->cookieRecvCallback = (SceHttpCookieRecvCallback)value;
 		tmpl->cookieRecvUserArg = arg;
+		ret = 0;
 		break;
 	case 13:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->sslFlags, value, 4);
+		ret = 0;
 		break;
 	case 14:
-		if (value == NULL || size != 1)
-			goto invalid;
+		if (value == NULL || size != 1) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->sockFlags, value, 1);
+		ret = 0;
 		break;
 	case 15:
-		if (value == NULL || req == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || req == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&req->icmOption, value, 4);
+		ret = 0;
 		break;
 	case 16:
-		if (value == NULL || size != 4)
-			goto invalid;
+		if (value == NULL || size != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->acceptEncodingGzipEnabled, value, 4);
+		ret = 0;
 		break;
 	case 17:
-		if (value == NULL || size != 4 || arg == NULL || argSize != 4)
-			goto invalid;
+		if (value == NULL || size != 4 || arg == NULL || argSize != 4) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->proxyEnabled, value, 4);
 		tmpl->autoProxyConf = arg == NULL;
+		ret = 0;
 		break;
 	case 18:
-		if (value == NULL || arg == NULL || argSize != 2)
-			goto invalid;
+		if (value == NULL || arg == NULL || argSize != 2) {
+			ret = SCE_HTTP_ERROR_INVALID_VALUE;
+			break;
+		}
 		sceClibMemcpy_safe(&tmpl->proxyPort, arg, 2);
 		ret = _sceHttpTemplateSetProxyServer(tmpl, value, size);
 		if (ret < 0)
-			goto out;
-		break;
-	case 19:
-		if (value == NULL || size != 4)
-			goto invalid;
-		sceClibMemcpy_safe(&tmpl->recvBufferSize, value, 4);
-		break;
-	case 20:
-		if (value == NULL || size != 4)
-			goto invalid;
-		sceClibMemcpy_safe(&tmpl->responseHeaderMaxSize, value, 4);
-		break;
-	case 21:
-		if (value == NULL || size != 4)
-			goto invalid;
-		tmpl->legacySdk = *(const int *)value == 1;
-		break;
-	case 23:
-		if (value == NULL || size != 4)
-			goto invalid;
-		sceClibMemcpy_safe(&tmpl->inflateGzipEnabled, value, 4);
+			break;
+		ret = 0;
 		break;
 	default:
-		goto invalid;
+		ret = SCE_HTTP_ERROR_INVALID_VALUE;
+		break;
 	}
-	ret = 0;
-	goto out;
-
-invalid:
-	ret = SCE_HTTP_ERROR_INVALID_VALUE;
 out:
 	if (req != NULL) {
 		if (tmpl != NULL)
@@ -454,31 +489,33 @@ int _sceHttpGetOption(int id, int option, void *value, SceSize size, void *arg, 
 	ret = _sceHttpGetObjectType(id);
 	if (ret < 0)
 		goto out;
-	if (ret > HTTP_OBJECT_TEMPLATE) {
-		if (ret <= HTTP_OBJECT_CONNECTION) {
-			ret = _sceHttpGetConnection(&conn, id);
-			if (ret < 0)
-				goto out;
-			ret = _sceHttpConnectionLock(conn, NULL, 0, NULL);
-			if (ret < 0)
-				goto out;
-			tmpl = &conn->tmpl;
-		} else {
-			ret = _sceHttpGetRequest(&req, id);
-			if (ret < 0)
-				goto out;
-			ret = sceKernelLockLwMutex(&req->lock, 1, NULL);
-			if (ret < 0)
-				goto out;
-			tmpl = &req->tmpl;
-		}
-	} else {
+	switch (ret) {
+	case HTTP_OBJECT_TEMPLATE:
 		ret = _sceHttpGetTemplate(&tmpl, id);
 		if (ret < 0)
 			goto out;
 		ret = _sceHttpLock(0);
 		if (ret < 0)
 			goto out;
+		break;
+	case HTTP_OBJECT_CONNECTION:
+		ret = _sceHttpGetConnection(&conn, id);
+		if (ret < 0)
+			goto out;
+		ret = _sceHttpConnectionLock(conn, NULL, 0, NULL);
+		if (ret < 0)
+			goto out;
+		tmpl = &conn->tmpl;
+		break;
+	case HTTP_OBJECT_REQUEST:
+		ret = _sceHttpGetRequest(&req, id);
+		if (ret < 0)
+			goto out;
+		ret = sceKernelLockLwMutex(&req->lock, 1, NULL);
+		if (ret < 0)
+			goto out;
+		tmpl = &req->tmpl;
+		break;
 	}
 
 	switch (option) {

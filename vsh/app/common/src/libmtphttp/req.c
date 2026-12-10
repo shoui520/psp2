@@ -212,9 +212,9 @@ int _sceHttpCreateRequestWithURL(int connId, int method, const char *url,
 				 SceULong64 contentLength)
 {
 	SceHttpUriElement uri;
+	SceSize require;
 	HttpConnection *conn = NULL;
 	void (*freeFunc)(void *ptr);
-	SceSize require;
 	void *pool;
 	int ret;
 
@@ -309,7 +309,6 @@ int _sceHttpAbortRequest(int reqId, SceBool force)
 	HttpConnection *conn;
 	SceBool aborted;
 	SceUInt32 state;
-	int owner;
 	int ret;
 
 	ret = _sceHttpGetRequest(&req, reqId);
@@ -339,10 +338,7 @@ int _sceHttpAbortRequest(int reqId, SceBool force)
 	if (ret < 0)
 		goto out;
 	state = conn->state;
-	owner = conn->owner;
 	_sceHttpUnlock(0);
-	if (owner != reqId)
-		goto done;
 	if (state == 1) {
 		ret = _sceHttpRequestResolverAbort(req);
 		if (ret < 0) {
@@ -351,7 +347,7 @@ int _sceHttpAbortRequest(int reqId, SceBool force)
 		}
 		goto done;
 	}
-	if (force != 1 && (state == 0 || req->state == 18 || req->state == 19))
+	if (force != 1 && (state == 0 || req->state == 18))
 		goto done;
 	ret = _sceHttpConnectionAbort(conn);
 	if (ret < 0)
@@ -805,8 +801,8 @@ int _sceHttpRequestReadBody(HttpRequest *req, char *buf, SceSize len, SceBool *c
 	} while (0)
 
 /*
- * Reads the response body into data: as it comes, or inflated when it is gzip encoded and
- * the template inflates it. Returns the bytes read; the request ends with its body.
+ * Reads the response body into data: as it comes, or inflated when it is gzip encoded.
+ * Returns the bytes read; the request ends with its body.
  */
 int _sceHttpReadData(int reqId, void *data, SceSize size)
 {
@@ -843,16 +839,8 @@ int _sceHttpReadData(int reqId, void *data, SceSize size)
 		ret = 0;
 		goto out;
 	}
-	ret = _sceHttpLock(0);
-	if (ret < 0)
-		goto out;
-	if (req->aborted == 1)
-		ret = SCE_HTTP_ERROR_ABORTED;
-	_sceHttpUnlock(0);
-	if (ret < 0)
-		goto out;
 
-	if (req->gzipEncoded == 1 && req->tmpl.inflateGzipEnabled != 0) {
+	if (req->gzipEncoded == 1) {
 		if (req->inflateFinished == 1) {
 			HTTP_INFLATE_FREE(req);
 			total = 0;

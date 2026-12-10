@@ -108,15 +108,8 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	SceBool discard, int type)
 {
 	HttpCookie *cookie;
-	SceSize maxSize, attrMaxSize, size = 0, strings = 0, len;
+	SceSize size = 0, strings = 0, len;
 	int ret;
-
-	ret = sceKernelLockLwMutex(&g_httpCookieJar.lock, 1, NULL);
-	if (ret < 0)
-		return ret;
-	maxSize = g_httpCookieJar.maxSize;
-	attrMaxSize = g_httpCookieJar.attrMaxSize;
-	sceKernelUnlockLwMutex(&g_httpCookieJar.lock, 1);
 
 	cookie = _sceHttpDefaultMalloc(sizeof(*cookie));
 	if (cookie == NULL) {
@@ -128,7 +121,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	if (name != NULL) {
 		size += sceClibStrnlen(name, 0xFFFFFFFF) + 1;
 		strings++;
-		if (size - strings > maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -144,7 +137,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	if (value != NULL) {
 		size += sceClibStrnlen(value, 0xFFFFFFFF) + 1;
 		strings++;
-		if (size - strings > maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -160,7 +153,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	if (comment != NULL) {
 		size += sceClibStrnlen(comment, 0xFFFFFFFF) + 1;
 		strings++;
-		if (size - strings > attrMaxSize + maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize + g_httpCookieJar.attrMaxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -176,7 +169,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	if (commentUrl != NULL) {
 		size += sceClibStrnlen(commentUrl, 0xFFFFFFFF) + 1;
 		strings++;
-		if (size - strings > attrMaxSize + maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize + g_httpCookieJar.attrMaxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -192,7 +185,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	if (domain != NULL) {
 		size += sceClibStrnlen(domain, 0xFFFFFFFF) + 1;
 		strings++;
-		if (size - strings > attrMaxSize + maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize + g_httpCookieJar.attrMaxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -208,7 +201,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	if (path != NULL) {
 		size += sceClibStrnlen(path, 0xFFFFFFFF) + 1;
 		strings++;
-		if (size - strings > attrMaxSize + maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize + g_httpCookieJar.attrMaxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -224,7 +217,7 @@ int _sceHttpCookieCreate(HttpCookie **out, const char *name, const char *value, 
 	}
 	if (ports != NULL) {
 		size += 2 * portCount;
-		if (size - strings > attrMaxSize + maxSize) {
+		if (size - strings > g_httpCookieJar.maxSize + g_httpCookieJar.attrMaxSize) {
 			ret = SCE_HTTP_ERROR_OUT_OF_SIZE;
 			goto error;
 		}
@@ -313,11 +306,11 @@ static inline __attribute__((always_inline)) int _sceHttpCookieCountLabels(const
 }
 
 /* the part of host after its n-th dot from the end */
-static inline __attribute__((always_inline)) char *_sceHttpCookieFindLabel(char *host, int n)
+static inline __attribute__((always_inline)) char *_sceHttpCookieFindLabel(char *host, SceUInt32 n)
 {
 	char *p;
 
-	if (host == NULL || sceClibStrnlen(host, 0xFFFFFFFF) == 0)
+	if (host == NULL || sceClibStrnlen(host, 0xFFFFFFFF) == 0 || n == 0)
 		return NULL;
 
 	p = &host[sceClibStrnlen(host, 0xFFFFFFFF) - 1];
@@ -342,7 +335,8 @@ char *_sceHttpCookieGetBaseDomain(char *host)
 {
 	const char *tld;
 	SceSize tldLen, secondLen;
-	int labels, need;
+	SceUInt32 need;
+	int labels;
 
 	labels = _sceHttpCookieCountLabels(host, &tld, &tldLen, &secondLen);
 	if (labels < 0)
@@ -366,12 +360,13 @@ char *_sceHttpCookieGetBaseDomain(char *host)
 	return _sceHttpCookieFindLabel(host, need);
 }
 
-/* the hash bucket of host's domain */
+/* the hash bucket of host's domain: the top four bits of its MD5 digest */
 static inline __attribute__((always_inline)) SceUInt32 _sceHttpCookieHash(char *host)
 {
+	SceUChar8 digest[16];
+	SceMd5Context context;
 	const char *p;
 	SceSize len;
-	SceUInt32 hash = 0;
 
 	p = _sceHttpCookieGetBaseDomain(host);
 	if (p == NULL)
@@ -381,11 +376,10 @@ static inline __attribute__((always_inline)) SceUInt32 _sceHttpCookieHash(char *
 		len--;
 	if (len != 0 && *p == '.')
 		p++;
-	while (len != 0) {
-		hash += *p++;
-		len--;
-	}
-	return hash & 0xF;
+	sceMd5BlockInit(&context);
+	sceMd5BlockUpdate(&context, p, len);
+	sceMd5BlockResult(&context, digest);
+	return (digest[0] >> 4) & 0xF;
 }
 
 /* moves domain to the tail of the list of domains, as the most recently used */
@@ -506,7 +500,7 @@ static inline __attribute__((always_inline)) int _sceHttpCookieCompare(const Htt
 	SceSize lenA = sceClibStrnlen(a->path, 0xFFFFFFFF), lenB = sceClibStrnlen(b->path, 0xFFFFFFFF);
 	int diff = lenA - lenB;
 
-	if (lenA == lenB)
+	if (diff == 0)
 		diff = sceClibStrnlen(a->domain, 0xFFFFFFFF) - sceClibStrnlen(b->domain, 0xFFFFFFFF);
 	return diff;
 }
@@ -522,24 +516,19 @@ int _sceHttpCookieAddList(HttpCookie *list, SceSize size, SceUInt32 count)
 	HttpCookie *cookie, *old, *last;
 	SceKernelLwMutexWork *lock;
 	SceRtcTick now;
-	SceUInt32 hash, i, n, num;
-	int over, ret;
+	SceUInt32 i, n, num;
+	SceBool found = SCE_FALSE;
+	int over, ret = 0;
 
 	if (list == NULL)
 		return SCE_HTTP_ERROR_INVALID_VALUE;
 
-	hash = _sceHttpCookieHash(list->domain);
-	lock = &g_httpCookieJar.lock;
-	ret = sceKernelLockLwMutex(lock, 1, NULL);
-	if (ret < 0)
-		return ret;
-
-	if (sceKernelLockLwMutex(lock, 1, NULL) >= 0) {
-		if (g_httpCookieJar.totalMaxSize - g_httpCookieJar.totalSize < size ||
-		    g_httpCookieJar.maxNum <= g_httpCookieJar.num || g_httpCookieJar.maxNum - g_httpCookieJar.num < count) {
-			n = 10;
-			if (count > 10)
-				n = count;
+	if (g_httpCookieJar.totalMaxSize - g_httpCookieJar.totalSize < size ||
+	    g_httpCookieJar.maxNum <= g_httpCookieJar.num || g_httpCookieJar.maxNum - g_httpCookieJar.num < count) {
+		n = 10;
+		if (count > 10)
+			n = count;
+		if (sceKernelLockLwMutex(&g_httpCookieJar.lock, 1, NULL) >= 0) {
 			domain = g_httpCookieJar.head;
 			for (i = 0; i < n; i++) {
 				if (domain == NULL)
@@ -557,29 +546,40 @@ int _sceHttpCookieAddList(HttpCookie *list, SceSize size, SceUInt32 count)
 				}
 				domain = domain->newer;
 			}
+			sceKernelUnlockLwMutex(&g_httpCookieJar.lock, 1);
 		}
-		sceKernelUnlockLwMutex(lock, 1);
 	}
 
 	if (g_httpCookieJar.totalMaxSize - g_httpCookieJar.totalSize < size)
-		goto unlock;
+		return ret;
 
-	bucket = &g_httpCookieJar.domains[hash];
-	for (domain = *bucket; domain != NULL; domain = domain->next) {
-		if (sceClibStrncmp(domain->name, list->domain, sceClibStrnlen(domain->name, 0xFFFFFFFF) + 1) == 0)
+	bucket = &g_httpCookieJar.domains[_sceHttpCookieHash(list->domain)];
+	domain = *bucket;
+	ret = sceKernelLockLwMutex(&g_httpCookieJar.lock, 1, NULL);
+	if (ret < 0)
+		return ret;
+	for (; domain != NULL; domain = domain->next) {
+		if (sceClibStrncmp(domain->name, list->domain, sceClibStrnlen(domain->name, 0xFFFFFFFF) + 1) == 0) {
+			_sceHttpCookieDomainRetain(domain);
+			found = SCE_TRUE;
 			break;
+		}
 		prev = domain;
 	}
+	sceKernelUnlockLwMutex(&g_httpCookieJar.lock, 1);
 
-	if (domain != NULL) {
-		_sceHttpCookieDomainRetain(domain);
+	if (found == SCE_TRUE) {
 		over = domain->cookieCount + count - g_httpCookieJar.maxNumPerDomain;
 		if (over > 0) {
 			cookie = domain->cookies;
+			lock = &g_httpCookieJar.lock;
+			ret = sceKernelLockLwMutex(lock, 1, NULL);
+			if (ret < 0)
+				return ret;
 			if ((SceUInt32)_sceHttpGetSdkVersion() >= 0x1500000) {
 				ret = sceRtcGetCurrentTick(&now);
 				if (ret < 0)
-					goto unlock;
+					return ret;
 				for (; cookie != NULL && over > 0; cookie = cookie->next) {
 					if (cookie->deleted != 1 && cookie->expires < now.tick) {
 						cookie->deleted = 1;
@@ -601,6 +601,7 @@ int _sceHttpCookieAddList(HttpCookie *list, SceSize size, SceUInt32 count)
 						break;
 				}
 			}
+			sceKernelUnlockLwMutex(lock, 1);
 		}
 
 		domain->cookieCount += count;
@@ -640,17 +641,13 @@ int _sceHttpCookieAddList(HttpCookie *list, SceSize size, SceUInt32 count)
 		_sceHttpCookieDomainRelease(domain, 1);
 	} else {
 		domain = _sceHttpDefaultMalloc(sizeof(*domain));
-		if (domain == NULL) {
-			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
-			goto unlock;
-		}
+		if (domain == NULL)
+			return SCE_HTTP_ERROR_OUT_OF_MEMORY;
 		sceClibMemset(domain, 0, sizeof(*domain));
 		n = sceClibStrnlen(list->domain, 0xFFFFFFFF);
 		domain->name = _sceHttpDefaultMalloc(n + 1);
-		if (domain->name == NULL) {
-			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
-			goto unlock;
-		}
+		if (domain->name == NULL)
+			return SCE_HTTP_ERROR_OUT_OF_MEMORY;
 		sceClibMemcpy_safe(domain->name, list->domain, n);
 		domain->name[n] = '\0';
 		domain->cookies = list;
@@ -670,11 +667,7 @@ int _sceHttpCookieAddList(HttpCookie *list, SceSize size, SceUInt32 count)
 		g_httpCookieJar.maxInuseNum = g_httpCookieJar.num;
 	if (g_httpCookieJar.maxTotalSize < g_httpCookieJar.totalSize)
 		g_httpCookieJar.maxTotalSize = g_httpCookieJar.totalSize;
-	ret = 0;
-
-unlock:
-	sceKernelUnlockLwMutex(lock, 1);
-	return ret;
+	return 0;
 }
 
 void _sceHttpCookieMatchFree(HttpCookieMatch *match, HttpCookieDomainRef *refs)
@@ -821,6 +814,7 @@ int _sceHttpCookieMatchAdd(HttpCookieMatch *match, HttpCookie *cookie, const cha
 {
 	HttpCookieMatch *last, *chunk;
 	HttpCookieMatchEntry *entry, *head, *p;
+	const char *cookiePath;
 	SceUInt32 n;
 	int ret = 0, diff;
 
@@ -839,10 +833,11 @@ int _sceHttpCookieMatchAdd(HttpCookieMatch *match, HttpCookie *cookie, const cha
 		if (cookie->deleted == 1)
 			continue;
 
+		cookiePath = cookie->path;
 		if (path != NULL && sceClibStrnlen(path, 0xFFFFFFFF) != 0)
-			diff = sceClibStrncasecmp(cookie->path, path, sceClibStrnlen(cookie->path, 0xFFFFFFFF));
+			diff = sceClibStrncasecmp(cookiePath, path, sceClibStrnlen(cookiePath, 0xFFFFFFFF));
 		else
-			diff = sceClibStrncasecmp(cookie->path, "/", sceClibStrnlen(cookie->path, 0xFFFFFFFF));
+			diff = sceClibStrncasecmp(cookiePath, "/", sceClibStrnlen(cookiePath, 0xFFFFFFFF));
 		if (diff != 0)
 			continue;
 		if (cookie->secure == 1 &&
@@ -901,8 +896,8 @@ int _sceHttpCookieFind(HttpCookieMatch **match, char *host, const char *path, co
 	HttpCookieDomain *domain, **bucket;
 	HttpCookieDomainRef *ref;
 	HttpCookieMatch *found = NULL;
-	SceUInt32 hash;
-	SceBool first = 1;
+	SceKernelLwMutexWork *lock;
+	SceBool first = 1, held;
 	int ret;
 
 	if (match == NULL || refs == NULL) {
@@ -912,52 +907,53 @@ int _sceHttpCookieFind(HttpCookieMatch **match, char *host, const char *path, co
 	*match = NULL;
 	*refs = NULL;
 
-	hash = _sceHttpCookieHash(host);
-	ret = sceKernelLockLwMutex(&g_httpCookieJar.lock, 1, NULL);
-	if (ret < 0)
-		goto error;
-
-	bucket = &g_httpCookieJar.domains[hash];
+	bucket = &g_httpCookieJar.domains[_sceHttpCookieHash(host)];
 	domain = *bucket;
 	if (domain != NULL) {
 		found = _sceHttpDefaultMalloc(sizeof(*found));
 		if (found == NULL) {
 			ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
-			goto unlock;
+			goto error;
 		}
 		sceClibMemset(found, 0, sizeof(*found));
+		lock = &g_httpCookieJar.lock;
 		do {
+			held = 0;
+			ret = sceKernelLockLwMutex(lock, 1, NULL);
+			if (ret < 0)
+				goto error;
 			if (first == 1) {
 				domain = *bucket;
 				first = 0;
 			}
-			if (domain == NULL)
-				break;
-			while (_sceHttpCookieDomainMatch(domain->name, host) != 0 || domain->deleted == 1) {
-				domain = domain->next;
-				if (domain == NULL)
-					goto next;
+			for (; domain != NULL; domain = domain->next) {
+				if (_sceHttpCookieDomainMatch(domain->name, host) == 0 && domain->deleted != 1) {
+					held = 1;
+					domain->refCount++;
+					break;
+				}
 			}
+			sceKernelUnlockLwMutex(lock, 1);
 
-			ret = 0;
-			domain->refCount++;
-			ref = _sceHttpDefaultMalloc(sizeof(*ref));
-			if (ref != NULL) {
-				ref->domain = domain;
-				ref->next = (*refs != NULL) ? *refs : NULL;
-				*refs = ref;
-			} else {
-				ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
-			}
-			if (ret < 0) {
-				_sceHttpCookieDomainRelease(domain, 1);
-				goto unlock;
-			}
+			if (held == 1) {
+				ret = 0;
+				ref = _sceHttpDefaultMalloc(sizeof(*ref));
+				if (ref != NULL) {
+					ref->domain = domain;
+					ref->next = (*refs != NULL) ? *refs : NULL;
+					*refs = ref;
+				} else {
+					ret = SCE_HTTP_ERROR_OUT_OF_MEMORY;
+				}
+				if (ret < 0) {
+					_sceHttpCookieDomainRelease(domain, 1);
+					goto error;
+				}
 
-			_sceHttpCookieDomainUnlink(domain);
-			_sceHttpCookieDomainAppend(domain);
-			_sceHttpCookieMatchAdd(found, domain->cookies, path, scheme);
-next:
+				_sceHttpCookieDomainUnlink(domain);
+				_sceHttpCookieDomainAppend(domain);
+				_sceHttpCookieMatchAdd(found, domain->cookies, path, scheme);
+			}
 			if (domain == NULL)
 				break;
 			domain = domain->next;
@@ -965,12 +961,9 @@ next:
 		if (found->entries[0].cookie != NULL)
 			*match = found;
 	}
-	ret = (*match != NULL) ? 0 : SCE_HTTP_ERROR_NOT_FOUND;
-
-unlock:
-	sceKernelUnlockLwMutex(&g_httpCookieJar.lock, 1);
-	if (ret >= 0)
-		return ret;
+	if (*match != NULL)
+		return 0;
+	ret = SCE_HTTP_ERROR_NOT_FOUND;
 
 error:
 	if (refs != NULL && (found != NULL || *refs != NULL)) {
@@ -1645,15 +1638,7 @@ int _sceHttpCookieCallSendCallback(HttpRequest *req, const char *url, const char
 
 SceUInt32 _sceHttpCookieGetMaxNumPerDomain(void)
 {
-	SceUInt32 num;
-	int ret;
-
-	ret = sceKernelLockLwMutex(&g_httpCookieJar.lock, 1, NULL);
-	if (ret < 0)
-		return ret;
-	num = g_httpCookieJar.maxNumPerDomain;
-	sceKernelUnlockLwMutex(&g_httpCookieJar.lock, 1);
-	return num;
+	return g_httpCookieJar.maxNumPerDomain;
 }
 
 void _sceHttpCookieNop2(void)

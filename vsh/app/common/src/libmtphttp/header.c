@@ -180,9 +180,13 @@ SceSize _sceHttpRequestMakeHeader(HttpRequest *req, char *buf, SceSize size, Sce
 		method = "GET";
 		methodLen = 3;
 		break;
-	case SCE_HTTP_METHOD_POST:
-		method = "POST";
-		methodLen = 4;
+	case SCE_HTTP_METHOD_CONNECT:
+		method = "CONNECT";
+		methodLen = 7;
+		break;
+	case SCE_HTTP_METHOD_DELETE:
+		method = "DELETE";
+		methodLen = 6;
 		break;
 	case SCE_HTTP_METHOD_HEAD:
 		method = "HEAD";
@@ -192,25 +196,17 @@ SceSize _sceHttpRequestMakeHeader(HttpRequest *req, char *buf, SceSize size, Sce
 		method = "OPTIONS";
 		methodLen = 7;
 		break;
+	case SCE_HTTP_METHOD_POST:
+		method = "POST";
+		methodLen = 4;
+		break;
 	case SCE_HTTP_METHOD_PUT:
 		method = "PUT";
 		methodLen = 3;
 		break;
-	case SCE_HTTP_METHOD_DELETE:
-		method = "DELETE";
-		methodLen = 6;
-		break;
 	case SCE_HTTP_METHOD_TRACE:
 		method = "TRACE";
 		methodLen = 5;
-		break;
-	case SCE_HTTP_METHOD_CONNECT:
-		method = "CONNECT";
-		methodLen = 7;
-		break;
-	case HTTP_METHOD_EXTRA:
-		method = req->extra->method;
-		methodLen = sceClibStrnlen(method, 0xffffffff);
 		break;
 	default:
 		return 0;
@@ -265,13 +261,17 @@ SceSize _sceHttpRequestMakeHeader(HttpRequest *req, char *buf, SceSize size, Sce
 	HEADER_PUT("\r\n", 2);
 
 	/* the header lines: for CONNECT only Host and Proxy-Authorization */
-	for (h = req->tmpl.headers; h != NULL; h = h->next) {
+	h = req->tmpl.headers;
+	while (h != NULL) {
 		if (req->method == SCE_HTTP_METHOD_CONNECT) {
 			if (sceClibStrncasecmp(h->name, "Host", 0x1000) != 0 &&
-			    sceClibStrncasecmp(h->name, "Proxy-Authorization", 0x1000) != 0)
+			    sceClibStrncasecmp(h->name, "Proxy-Authorization", 0x1000) != 0) {
+				h = h->next;
 				continue;
+			}
 		} else if (conn->https == 1 &&
 			   sceClibStrncasecmp(h->name, "Proxy-Authorization", 0x1000) == 0) {
+			h = h->next;
 			continue;
 		}
 		len += sceClibStrnlen(h->name, 0xfff);
@@ -284,6 +284,7 @@ SceSize _sceHttpRequestMakeHeader(HttpRequest *req, char *buf, SceSize size, Sce
 		}
 		len += 2;
 		HEADER_PUT("\r\n", 2);
+		h = h->next;
 	}
 
 	if (conn->tmpl.keepAlive) {
@@ -310,8 +311,8 @@ SceSize _sceHttpRequestMakeHeader(HttpRequest *req, char *buf, SceSize size, Sce
 	len += 2;
 	HEADER_PUT("\r\n", 2);
 
-	if (req->method == SCE_HTTP_METHOD_POST || req->method == HTTP_METHOD_EXTRA ||
-	    req->method == SCE_HTTP_METHOD_PUT || req->method == SCE_HTTP_METHOD_DELETE) {
+	if (req->method == SCE_HTTP_METHOD_POST || req->method == SCE_HTTP_METHOD_PUT ||
+	    req->method == SCE_HTTP_METHOD_DELETE) {
 		len += 16;
 		HEADER_PUT("Content-Length: ", 16);
 		sceClibMemset(contentLength, 0, sizeof(contentLength));
@@ -652,9 +653,7 @@ int _sceHttpRequestRecvResponseHeader(HttpRequest *req, HttpConnection *conn)
 		}
 
 		status = req->response.statusCode;
-		if (status != 100 && status != 101 && status != 102 &&
-		    ((SceUInt32)_sceHttpGetSdkVersion() < 0x3000000 ||
-		     req->response.statusCode <= 102 || req->response.statusCode >= 200)) {
+		if (status != 100 && status != 101 && status != 102) {
 			ret = req->responseHeaderLen;
 			break;
 		}

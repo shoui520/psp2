@@ -166,6 +166,8 @@ set_source_files_properties(${libmtphttp_ssl}/ssl/ssl_algs.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
 set_source_files_properties(${libmtphttp_ssl}/CRYPTOCME/common/module/crypto/ll_rsamont.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=48)
+# object.c keeps the library lock and the object helpers out of line
+set_source_files_properties(object.c PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)
 # this copy's err.c has the error read in sslGetError and sslPeekError each
 set_source_files_properties(${libmtphttp_ssl}/err/err.c PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=64)
 # the SDK's hash, AES and MD5 libraries, built by Sony with GCC 4.8, a section per function

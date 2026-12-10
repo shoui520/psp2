@@ -99,37 +99,37 @@ int _sceHttpFindObject(HttpObject **object, int id, SceUInt32 type, SceBool remo
 		obj = g_httpRequestList;
 		break;
 	}
-	for (; obj != NULL; obj = obj->next)
-		if (obj->id == id)
-			break;
-
-	if (obj != NULL) {
-		if (remove == 1) {
-			prev = obj->prev;
-			obj->deleted = 1;
-			next = obj->next;
-			if (prev != NULL) {
-				prev->next = next;
+	while (obj != NULL) {
+		if (obj->id == id) {
+			if (remove == 1) {
+				prev = obj->prev;
+				obj->deleted = 1;
 				next = obj->next;
-			} else {
-				switch (type) {
-				case HTTP_OBJECT_TEMPLATE:
-					g_httpTemplateList = next;
-					break;
-				case HTTP_OBJECT_CONNECTION:
-					g_httpConnectionList = next;
-					break;
-				case HTTP_OBJECT_REQUEST:
-					g_httpRequestList = next;
-					break;
+				if (prev != NULL) {
+					prev->next = next;
+					next = obj->next;
+				} else {
+					switch (type) {
+					case HTTP_OBJECT_TEMPLATE:
+						g_httpTemplateList = next;
+						break;
+					case HTTP_OBJECT_CONNECTION:
+						g_httpConnectionList = next;
+						break;
+					case HTTP_OBJECT_REQUEST:
+						g_httpRequestList = next;
+						break;
+					}
 				}
+				if (next != NULL)
+					next->prev = obj->prev;
 			}
-			if (next != NULL)
-				next->prev = obj->prev;
+			ret = 0;
+			*object = obj;
+			obj->refCount++;
+			break;
 		}
-		ret = 0;
-		*object = obj;
-		obj->refCount++;
+		obj = obj->next;
 	}
 
 	_sceHttpUnlock(0);

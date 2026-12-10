@@ -708,7 +708,6 @@ int _sceHttpUriElementCopy(SceHttpUriElement *dst, const SceHttpUriElement *src,
 			   SceSize size, SceSize *require);
 
 /* http.c: what the exports call */
-#define HTTP_METHOD_EXTRA	8		/* a method of its own name */
 #define HTTPS_FLAGS_ALL		0x3f		/* the SCE_HTTPS_FLAG_* */
 #define HTTPS_FLAGS_PRIVATE	0x1ff		/* and the system's own */
 #define HTTPS_FLAGS_SERVER_CHECKS	(SCE_HTTPS_FLAG_SERVER_VERIFY | SCE_HTTPS_FLAG_CN_CHECK | \

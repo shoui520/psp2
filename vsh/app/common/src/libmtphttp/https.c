@@ -9,7 +9,7 @@
 
 #include "http_internal.h"
 
-#define HTTPS_IO_MAX			1500		/* the most one SSL read or write moves */
+#define HTTPS_IO_MAX			0x10000		/* the most one SSL read or write moves */
 #define HTTPS_ERROR_RETRY		-2143072155	/* 0x80435065 */
 #define HTTPS_ERROR_NO_BIO		10008		/* the key's BIO could not be made */
 #define HTTPS_SSL_OPTIONS		0x20001ffb	/* SceSslInternal_FBEB1FD7's */
@@ -311,11 +311,6 @@ int _sceHttpsHandshake(HttpRequest *req)
 		err = SCE_HTTPS_ERROR_INTERNAL;
 		goto fail;
 	case SSL_INTERNAL_ERROR_SYSCALL:
-		if ((SceUInt32)_sceHttpGetSdkVersion() >= 0x3200000 && ret == 0) {
-			conn->sslError = SCE_HTTPS_ERROR_HANDSHAKE;
-			err = SCE_HTTP_ERROR_SSL;
-			goto fail;
-		}
 		if (*sceNetErrnoLoc() != SCE_NET_EAGAIN)
 			goto io;
 		err = SCE_HTTP_ERROR_EAGAIN;
@@ -323,12 +318,7 @@ int _sceHttpsHandshake(HttpRequest *req)
 			return SCE_HTTP_ERROR_TIMEOUT;
 		return err;
 	case SSL_INTERNAL_ERROR_ZERO_RETURN:
-		if ((SceUInt32)_sceHttpGetSdkVersion() >= 0x3200000) {
-			conn->sslError = SCE_HTTPS_ERROR_HANDSHAKE;
-			err = SCE_HTTP_ERROR_SSL;
-			goto fail;
-		}
-		if (*sceNetErrnoLoc() != SCE_NET_EAGAIN)
+		if (ret != SCE_NET_ERROR_EAGAIN)
 			goto io;
 		err = SCE_HTTP_ERROR_EAGAIN;
 		if (req->tmpl.nonblock == 0 && (SceUInt32)_sceHttpGetSdkVersion() >= 0x1800000)
