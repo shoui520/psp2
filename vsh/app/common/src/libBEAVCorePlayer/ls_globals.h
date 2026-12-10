@@ -1,0 +1,342 @@
+/*
+ * The stream library's global state: the system plugins it was initialized with, the callbacks
+ * and plugin lists registered by name, the session and cache workers, the tuning parameters
+ * copied from lsInitialize's parameters, and the cache of segment keys.
+ *
+ * Sony's binary keeps no names for this library beyond its object names ("LSGlobalsMutex" and
+ * the like); every type, field and function name here is ours, taken from what the code does.
+ */
+#ifndef LS_GLOBALS_H
+#define LS_GLOBALS_H
+
+#include <scetypes.h>
+#include <libkernel/libkernel.h>
+#include "ls_plugin.h"
+#include "ls_util.h"
+
+#define LS_ERROR_NOT_FOUND		((int)0x80010001)
+#define LS_ERROR_INVALID_ARGUMENT	((int)0x80010002)
+#define LS_ERROR_INVALID_PLUGIN		((int)0x80010008)	/* a plugin table with an empty slot */
+#define LS_ERROR_INVALID_HANDLE		((int)0x8001000A)
+#define LS_ERROR_ALREADY_REGISTERED	((int)0x80010011)
+#define LS_ERROR_NAME_TOO_LONG		((int)0x80010012)
+#define LS_ERROR_INVALID_FLAGS		((int)0x80010019)
+#define LS_ERROR_HOOK_EXISTS		((int)0x8001001E)
+#define LS_ERROR_HOOK_NOT_FOUND		((int)0x8001001F)
+#define LS_ERROR_CONFLICTING_FLAGS	((int)0x80010023)
+#define LS_ERROR_ABORTED		((int)0x80080001)
+#define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
+#define LS_ERROR_VERSION		((int)0xC0010007)
+#define LS_ERROR_NO_MEMORY		((int)0xC001000D)
+#define LS_ERROR_NO_RESOURCES		((int)0xC001000F)
+
+#define LS_VERSION	2
+
+/* lsInitialize's flags (names ours). */
+#define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */
+
+/* The tables a system plugin's size is checked against: every slot must be set. */
+#define LS_THREAD_PLUGIN_SIZE	24
+#define LS_MUTEX_PLUGIN_SIZE	16
+#define LS_SEMA_PLUGIN_SIZE	16
+#define LS_MEM_PLUGIN_SIZE	8
+#define LS_CRYPTO_PLUGIN_SIZE	20
+
+/* The OS timeouts lsGlobalsInit sets; the library waits this long on its objects. */
+#define LS_OS_TIMEOUT_DEFAULT	1000
+
+/* lsInitialize's parameters, defaulted by lsInitParamInit. */
+typedef struct LsInitParam {
+	const LsMemPlugin *memPlugin;
+	const LsThreadPlugin *threadPlugin;
+	const LsMutexPlugin *mutexPlugin;
+	const LsSemaPlugin *semaPlugin;
+	int version;			/* LS_VERSION */
+	int threadPriority;		/* the session and cache threads' */
+	SceUInt32 flags;
+	SceSize cacheThreadStackSize;
+	SceUInt32 openTimeoutMs;
+	SceUInt32 readTimeoutMs;
+	SceUInt32 keyTimeoutMs;
+	SceUInt32 connectTimeoutMs;
+	SceUInt32 resolveTimeoutMs;
+	SceUInt32 cacheTimeoutMs;
+	SceUInt32 abortTimeoutMs;
+	SceUInt32 stallTimeoutSec;	/* -1: none */
+	SceUInt32 keyLifetimeSec;	/* -1: none */
+	SceUInt32 retryDelayMs;
+	SceUInt32 reloadTimeoutMs;	/* -1: none */
+	SceUInt32 reloadPercent;
+	SceUInt32 reloadDelayMs;
+	SceUInt32 targetDurationPercent;
+	SceUInt32 minimumSegments;
+	SceUInt32 bufferPercent;
+	SceUInt32 switchUpSegments;
+	SceUInt32 switchUpBuffer;
+	SceUInt32 bandwidthHistory;	/* at most LS_BANDWIDTH_HISTORY_MAX */
+	SceUInt32 switchDownSegments;
+	SceUInt32 seekWindow;
+	SceUInt32 liveEdgeMinutes;
+	SceUInt32 switchIntervalMs;
+	SceUInt32 syncTolerance;
+	SceUInt32 retryLimit;
+	SceUInt32 nameLengthMax;	/* a registered plugin's name */
+	SceSize readBufferSize;
+	SceSize playlistBufferSize;
+	SceUInt32 retryIntervalMs;
+	SceUInt32 bandwidthMinimum;
+	SceUInt32 switchUpWait;
+} LsInitParam;
+
+#define LS_BANDWIDTH_HISTORY_MAX	10
+
+/* A plugin or callback registered by name: the lists are doubly linked. */
+struct LsListNode {
+	LsListNode *prev;
+	LsListNode *next;
+	const char *name;
+};
+
+struct LsCryptoNode : LsListNode {
+	const LsCryptoPlugin *plugin;
+};
+
+struct LsHookNode : LsListNode {
+	const void *hook;
+	void *arg;
+};
+
+struct LsList {
+	LsListNode *head;
+	LsListNode *tail;
+};
+
+/* The first node whose name and the given one agree, ignoring case, over the shorter length. */
+static inline LsListNode *lsListLookup(const char *name, LsListNode *node)
+{
+	SceUInt32 length = lsUtilStrlen(name);
+
+	for (; node != 0; node = node->next) {
+		SceUInt32 compared = lsUtilStrlen(node->name);
+
+		if (compared >= length)
+			compared = length;
+		if (sceClibStrncasecmp(name, node->name, compared) == 0)
+			break;
+	}
+	return node;
+}
+
+static inline void lsListAppend(LsList *list, LsListNode *node)
+{
+	node->prev = list->tail;
+	node->next = 0;
+	if (list->tail != 0)
+		list->tail->next = node;
+	else
+		list->head = node;
+	list->tail = node;
+}
+
+static inline void lsListRemove(LsList *list, LsListNode *node)
+{
+	if (node->prev != 0)
+		node->prev->next = node->next;
+	else
+		list->head = node->next;
+	if (node->next != 0)
+		node->next->prev = node->prev;
+	else
+		list->tail = node->prev;
+}
+
+/* Segment keys by URL, most recently used first; the links are entry indexes, -1 ending them. */
+#define LS_KEY_CACHE_ENTRIES	16
+#define LS_KEY_SIZE		16
+
+typedef struct LsKeyCacheEntry {
+	SceUInt8 key[LS_KEY_SIZE * 2];	/* room for 256-bit keys; the library stores 128 */
+	char *url;
+	SceSize urlSize;
+	SceInt8 prev;
+	SceInt8 next;
+} LsKeyCacheEntry;
+
+struct LsStream;
+struct LsSession;
+struct LsCache;
+struct LsCacheRequest;
+
+/* What the error callback answers replaces the error. */
+typedef int (*LsErrorCallback)(int error, int id, struct LsStream *stream, struct LsSession *session, void *arg);
+typedef void (*LsEventCallback)(int event, int id, struct LsStream *stream, struct LsSession *session, void *arg);
+
+/* A request hook fetches a URL itself instead of the I/O plugins. */
+typedef int (*LsRequestHook)(const char *url, void *arg, void **data, SceUInt32 *size, const char *abort);
+
+typedef struct LsGlobals {
+	SceUInt64 sessionTime;			/* when the session thread started */
+	const LsMemPlugin *memPlugin;
+	const LsThreadPlugin *threadPlugin;
+	const LsMutexPlugin *mutexPlugin;
+	const LsSemaPlugin *semaPlugin;
+	LsErrorCallback errorCallback;
+	void *errorCallbackArg;
+	LsEventCallback eventCallback;
+	void *eventCallbackArg;
+	const void *defaultRequestHook;
+	void *defaultRequestHookArg;
+	const void *defaultSessionHook;
+	void *defaultSessionHookArg;
+	SceUInt32 errorMask;
+	SceUInt32 eventMask;
+	LsList requestHooks;
+	LsList sessionHooks;
+	LsList ioPlugins;
+	LsList cryptoPlugins;
+	struct LsCache *cache;
+	struct LsSession *sessionHead;
+	struct LsSession *sessionTail;
+	int version;
+	int threadPriority;
+	SceUID sessionSema;
+	LsThread *sessionThread;
+	LsMutex *mutex;
+	SceSize cacheThreadStackSize;
+	LsThread *cacheThread;
+	SceUID cacheSema;
+	LsMutex *cacheMutex;
+	struct LsCacheRequest *cacheRequests;
+	SceUInt32 cacheUsers;
+	SceUInt32 cacheWriteIndex;
+	SceUInt32 cacheReadIndex;
+	SceUInt32 cacheRequestCount;
+	SceUInt32 cacheStatistics[3];		/* nothing in this build touches them */
+	SceUInt32 threadJoinTimeout;
+	SceUInt32 mutexTimeout;
+	SceUInt32 threadDestroyTimeout;
+	SceUInt32 semaTimeout;
+	SceUInt32 streamlistTimeout;
+	SceUInt32 openTimeoutMs;
+	SceUInt32 readTimeoutMs;
+	SceUInt32 keyTimeoutMs;
+	SceUInt32 connectTimeoutMs;
+	SceUInt32 resolveTimeoutMs;
+	SceUInt32 cacheTimeoutMs;
+	SceUInt32 abortTimeoutMs;
+	SceUInt32 stallTimeoutUs;		/* -1: none */
+	SceUInt32 keyLifetimeUs;		/* -1: none */
+	SceUInt32 retryDelayUs;
+	SceUInt32 reloadTimeoutUs;		/* -1: none */
+	SceUInt32 reloadPercent;
+	SceUInt32 reloadDelayUs;
+	SceUInt32 targetDurationPercent;
+	SceUInt32 minimumSegments;
+	SceUInt32 bufferPercent;
+	SceUInt32 switchDownLimit;
+	SceUInt32 switchUpSegments;
+	SceUInt32 switchUpBuffer;
+	SceUInt32 bandwidthHistory;
+	SceUInt32 switchDownSegments;
+	SceUInt32 seekWindow;
+	SceUInt32 liveEdgeMinutes;
+	SceUInt32 switchIntervalUs;
+	SceUInt32 syncTolerance;
+	SceUInt32 retryLimit;
+	SceUInt32 retryIntervalMs;
+	SceUInt32 switchUpWait;
+	SceUInt32 bandwidthMinimum;
+	SceUInt32 nameLengthMax;
+	SceSize readBufferSize;
+	SceSize playlistBufferSize;
+	SceUInt32 flags;
+	LsKeyCacheEntry keyCache[LS_KEY_CACHE_ENTRIES];
+	SceInt8 keyCacheHead;			/* most recently used */
+	SceInt8 keyCacheTail;
+	SceInt8 keyCacheFree;			/* the next unused entry, -1 when all are used */
+	char initialized;
+	char sessionThreadExit;
+	char inRequestHook;
+	char cacheStopping;
+	char cacheThreadExit;
+} LsGlobals;
+
+extern LsGlobals g_lsGlobals;
+
+/* ls_globals.cpp */
+int lsCryptoRegisterPlugin(const char *method, const LsCryptoPlugin *plugin);
+int lsCryptoGetVersion(const LsCryptoNode *node);
+int lsCryptoOpen(const LsCryptoNode *node, int *handle);
+int lsCryptoDecrypt(const LsCryptoNode *node, int handle, const SceUInt8 *source, SceUInt32 size, const void *key,
+	SceUInt32 keySize, const SceUInt8 *iv, SceUInt32 nextIvSize, int padding, SceUInt8 *destination,
+	SceUInt32 destinationSize, SceUInt32 *decryptedSize, void *nextIv);
+int lsCryptoEncrypt(const LsCryptoNode *node, int handle);
+int lsCryptoClose(const LsCryptoNode *node, int *handle);
+int lsGlobalsInit(const LsInitParam *param);
+void lsGlobalsTerm(void);
+int lsSetErrorCallback(SceUInt32 mask, LsErrorCallback callback, void *arg);
+int lsSetEventCallback(SceUInt32 mask, LsEventCallback callback, void *arg);
+LsListNode *lsListFind(const char *name, LsListNode *node);
+int lsRegisterRequestHook(const char *prefix, const void *hook, void *arg);
+int lsRegisterSessionHook(const char *prefix, const void *hook, void *arg);
+LsRequestHook lsFindRequestHook(const char *url, void **arg);
+int lsCallRequestHook(LsRequestHook hook, void *arg, const char *url, void **data, SceUInt32 *size,
+	const char *abort);
+void lsFindSessionHook(const char *url, const void **hook, void **arg);
+
+/* ls_os.cpp: the plugins' calls; a failure answers 0 for an object */
+LsThread *lsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize stackSize, const char *name);
+void lsThreadSleep(SceUInt32 us);
+void lsThreadJoin(LsThread *thread);
+char lsThreadIsCurrent(LsThread *thread);
+void lsThreadExit(void);
+void lsThreadDestroy(LsThread **thread);
+LsMutex *lsMutexCreate(const char *name);
+void lsMutexDestroy(LsMutex **mutex);
+int lsMutexLock(LsMutex *mutex, int timeoutMs);
+int lsMutexUnlock(LsMutex *mutex);
+SceUID lsSemaCreate(int maxCount, const char *name);
+int lsSemaWait(SceUID sema, SceUInt32 timeoutMs);
+int lsSemaSignal(SceUID sema);
+void lsSemaDestroy(SceUID *sema);
+int lsTableCheck(const void *table, SceSize size);
+int lsSleepUnlessAborted(const SceUInt8 *abort, SceUInt32 us, SceUInt32 step);
+const char *lsFindTsExtension(const char *url);
+const char *lsFindAudioExtension(const char *url);
+
+/* ls_io.cpp */
+struct LsIoNode;
+int lsIoAbort(struct LsIoNode *io, LsHttpHandle *handle);
+
+/* ls_mem.cpp */
+void *lsAlloc(SceSize alignment, SceSize size);
+void lsFree(void *memory);
+
+/* ls_keycache.cpp */
+void lsKeyCacheInit(void);
+void lsKeyCacheClear(void);
+int lsKeyCacheFind(struct LsSession *session, const char *url, void *key);
+void lsKeyCacheAdd(struct LsSession *session, const void *url, SceSize urlSize, const void *key);
+
+/* ls_init.cpp */
+int lsInitParamInit(LsInitParam *param);
+int lsInitialize(const LsInitParam *param);
+int lsPoll(void);
+int lsCloseAll(void);
+int lsTerminate(void);
+
+/* ls_session.cpp */
+int lsSessionInit(void);
+void lsSessionTerm(void);
+int lsSessionPoll(void);
+int lsSessionCloseAll(void);
+
+/* ls_m3u8.cpp */
+#define LS_M3U8_BUFFER_SIZE	4096
+
+int lsM3u8Init(SceSize bufferSize);
+void lsM3u8Term(void);
+void lsM3u8SetMediaTimes(char enable);
+void lsM3u8SetMasterTimes(char enable);
+
+#endif

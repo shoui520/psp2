@@ -1,0 +1,184 @@
+/*
+ * BECore's byte streams: the sequential stream interface the player's sources read through, the
+ * random-access stream that adds seeking and positioned reads, and the HTTP stream on top of
+ * SimpleVITAHttp.
+ */
+#ifndef BE_STREAM_H
+#define BE_STREAM_H
+
+#include <scetypes.h>
+#include "be_object.h"
+
+#define BE_STREAM_KIND			10000000
+#define BE_STREAM_KIND_RANDOM_ACCESS	10010000
+
+#define BE_STREAM_URL_SIZE		4096
+
+/* Capability and open-mode bits. */
+#define BE_STREAM_READ			0x01
+#define BE_STREAM_RANDOM_ACCESS		0x80
+
+#define BE_STREAM_PERM_READ		1
+
+#define BE_STREAM_SEEK_SET		0
+
+class LsEventListener;
+struct SimpleVITAHttpConfig;
+class SimpleVITAHttp;
+
+/* The options a stream is opened with ("istreamoption"). */
+typedef struct BeStreamOption {
+	int listenerId;
+	LsEventListener *listener;
+	const SimpleVITAHttpConfig *httpConfig;
+} BeStreamOption;
+
+class BeStream : public BeObject {
+public:
+	BeStream();
+	virtual ~BeStream();
+
+	static int GetVersion()
+	{
+		return 1;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_STREAM_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_STREAM_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
+	virtual bool Open(const char *url, int perm, const BeStreamOption *option) = 0;
+	virtual void Close() = 0;
+	virtual bool IsOpen() = 0;
+	virtual SceInt64 Read(void *buffer, SceUInt32 size) = 0;
+	virtual SceInt64 Write(const void *buffer, SceUInt32 size) = 0;
+	virtual SceInt64 GetSize() = 0;
+	virtual SceInt64 GetPosition() = 0;
+	virtual bool IsAvailable() = 0;
+
+	/*
+	 * Controls no stream in the player overrides; each returns 0. The names are ours: Sony's
+	 * binary carries none, and the pass-through source only calls Flush after IsAvailable.
+	 */
+	virtual int Flush()
+	{
+		return 0;
+	}
+	virtual int Sync()
+	{
+		return 0;
+	}
+	virtual int Abort()
+	{
+		return 0;
+	}
+	virtual int Suspend()
+	{
+		return 0;
+	}
+	virtual int Resume()
+	{
+		return 0;
+	}
+	virtual int Reset()
+	{
+		return 0;
+	}
+
+protected:
+	char m_url[BE_STREAM_URL_SIZE];
+	SceUInt32 m_capabilities;
+	SceUInt32 m_openMode;
+};
+
+class BeRandomAccessStream : public BeStream {
+public:
+	BeRandomAccessStream();
+
+	static int GetVersion()
+	{
+		return 2;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_STREAM_KIND_RANDOM_ACCESS || kind == BE_STREAM_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_STREAM_KIND_RANDOM_ACCESS;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
+	virtual SceInt64 Seek(SceInt64 offset, int whence) = 0;
+	virtual bool IsSeekable()
+	{
+		return false;
+	}
+	virtual SceInt64 ReadAt(void *buffer, SceUInt32 size, SceInt64 offset)
+	{
+		return -1;
+	}
+	virtual SceInt64 WriteAt(const void *buffer, SceUInt32 size, SceInt64 offset)
+	{
+		return -1;
+	}
+};
+
+class BeHttpStream : public BeRandomAccessStream {
+public:
+	BeHttpStream();
+	virtual void Close();
+	virtual ~BeHttpStream();
+
+	/* A stream for an http:// or https:// URL; 0 for any other URL. */
+	static BeHttpStream *Create(const char *url);
+
+	virtual bool Open(const char *url, int perm, const BeStreamOption *option);
+	virtual bool IsOpen()
+	{
+		return m_opened;
+	}
+	virtual SceInt64 Read(void *buffer, SceUInt32 size);
+	virtual SceInt64 Write(const void *buffer, SceUInt32 size)
+	{
+		return -1;
+	}
+	virtual SceInt64 GetSize();
+	virtual SceInt64 GetPosition();
+	virtual bool IsAvailable()
+	{
+		return m_opened;
+	}
+	virtual SceInt64 Seek(SceInt64 offset, int whence);
+	virtual bool IsSeekable()
+	{
+		return true;
+	}
+	virtual SceInt64 ReadAt(void *buffer, SceUInt32 size, SceInt64 offset);
+
+private:
+	BeStreamOption m_option;
+	bool m_opened;
+	SimpleVITAHttp *m_http;
+};
+
+#endif

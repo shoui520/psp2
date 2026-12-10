@@ -151,10 +151,13 @@ int lsUtilParseHexByte(const char *string)
 	return 0;
 }
 
-int lsUtilParseHexOctet(const char *string)
+/* Called like strtol; the end pointer and the base are ignored. */
+int lsUtilParseHexOctet(const char *string, char **end, int base)
 {
 	int high, low;
 
+	(void)end;
+	(void)base;
 	if (string == 0 || string[0] != '0')
 		return 0;
 	if (string[1] != 'x' && string[1] != 'X')
@@ -248,5 +251,133 @@ int lsUtilParseDecimal(const char *string, int length, int *value)
 	}
 	digits[index] = '\0';
 	*value = lsUtilAtoi(digits);
+	return 0;
+}
+
+/*
+ * Converts a decimal (or "0x" hex) number with an optional fraction and exponent; each digit run
+ * holds at most LS_UTIL_DECIMAL_MAX characters. The length is not used.
+ */
+int lsUtilAtof(const char *string, int length, float *value)
+{
+	char digits[LS_UTIL_DECIMAL_MAX + 1];
+	float fraction = 0.0f;
+	float scale = 1.0f;
+	float integer = 0.0f;
+	float result;
+	int negative = 0;
+	int exponentIndex = 0;
+	const char *cursor;
+	char character;
+	int hex;
+	int count;
+
+	(void)length;
+	if (string == 0 || value == 0)
+		return -1;
+	cursor = string;
+	while (lsUtilIsSpace(*cursor))
+		cursor++;
+	if (*cursor == '\0')
+		return 0;
+	if (*cursor == '+') {
+		cursor++;
+	} else if (*cursor == '-') {
+		cursor++;
+		negative = 1;
+	}
+	hex = 0;
+	if (*cursor == '0') {
+		do {
+			character = *++cursor;
+			if (character == 'x' || character == 'X')
+				hex = 1;
+		} while (character == '0');
+	}
+	count = 0;
+	if (hex) {
+		while (lsUtilIsHexDigit(*cursor)) {
+			digits[count++] = *cursor++;
+			if (count > LS_UTIL_DECIMAL_MAX)
+				return 0;
+		}
+	} else {
+		while (lsUtilIsDigit(*cursor)) {
+			digits[count++] = *cursor++;
+			if (count > LS_UTIL_DECIMAL_MAX)
+				return 0;
+		}
+	}
+	if (count > 0) {
+		digits[count] = '\0';
+		integer = (float)lsUtilAtoi(digits);
+	}
+	character = *cursor;
+	if (character == '.') {
+		int places = 0;
+
+		if (*++cursor == '0') {
+			do {
+				places++;
+			} while (*++cursor == '0');
+		}
+		count = 0;
+		while (lsUtilIsDigit(character = *cursor)) {
+			digits[count++] = *cursor++;
+			places++;
+			if (count > LS_UTIL_DECIMAL_MAX)
+				return 0;
+		}
+		if (count > 0) {
+			double divisor;
+			int numerator;
+			int index;
+
+			digits[count] = '\0';
+			numerator = lsUtilAtoi(digits);
+			character = *cursor;
+			divisor = 0.0;
+			for (index = 0; index < places; index++)
+				divisor = divisor == 0.0 ? 10.0 : divisor * 10.0;
+			fraction = (float)numerator / (float)divisor;
+		}
+	}
+	if (character == 'e' || character == 'E') {
+		int exponentNegative = 0;
+
+		cursor++;
+		if (*cursor == '+') {
+			cursor++;
+		} else if (*cursor == '-') {
+			exponentNegative = 1;
+			cursor++;
+		}
+		count = 0;
+		while (lsUtilIsDigit(*cursor)) {
+			digits[count++] = *cursor++;
+			if (count > LS_UTIL_DECIMAL_MAX)
+				return 0;
+		}
+		if (count > 0) {
+			double power = 0.0;
+			int exponent;
+
+			digits[count] = '\0';
+			exponent = lsUtilAtoi(digits);
+			if (exponentNegative) {
+				for (; exponentIndex < exponent; exponentIndex++)
+					power = power == 0.0 ? 10.0 : power * 10.0;
+				power = 1.0 / power;
+			} else {
+				for (; exponentIndex < exponent; exponentIndex++)
+					power = power == 0.0 ? 10.0 : power * 10.0;
+			}
+			scale = (float)power;
+		}
+	}
+	result = (fraction + integer) * scale;
+	if (negative)
+		result = -result;
+	*value = result;
 	return 0;
 }

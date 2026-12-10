@@ -117,8 +117,9 @@ int lsAesDecrypt(int handle, const SceUInt8 *source, SceUInt32 size, const void 
 	return 0;
 }
 
-int lsAesEncrypt(void)
+int lsAesEncrypt(int handle)
 {
+	(void)handle;
 	return -17;
 }
 

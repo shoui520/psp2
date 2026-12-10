@@ -38,10 +38,11 @@ int lsOsThreadExit(void)
 	return 0;
 }
 
-int lsOsThreadDestroy(LsThread **thread)
+int lsOsThreadDestroy(LsThread **thread, SceUInt32 timeout)
 {
 	LsThread *current;
 
+	(void)timeout;
 	if (thread == 0)
 		return -5;
 	current = *thread;
@@ -122,8 +123,9 @@ int lsOsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize stackSi
 	return 0;
 }
 
-int lsOsThreadJoin(LsThread *thread)
+int lsOsThreadJoin(LsThread *thread, SceUInt32 timeout)
 {
+	(void)timeout;
 	if (thread == 0)
 		return -6;
 	if (beOsThreadJoin(thread->id) == 0)
@@ -132,7 +134,7 @@ int lsOsThreadJoin(LsThread *thread)
 	return 0;
 }
 
-int lsOsThreadIsCurrent(LsThread *thread, bool *isCurrent)
+int lsOsThreadIsCurrent(LsThread *thread, char *isCurrent)
 {
 	if (thread == 0)
 		return -6;

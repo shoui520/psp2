@@ -53,11 +53,11 @@ typedef struct LsThread {
 typedef struct LsThreadPlugin {
 	int (*create)(LsThreadFunc func, void *arg, int priority, SceSize stackSize, const char *name,
 		LsThread **thread);
-	int (*join)(LsThread *thread);
-	int (*isCurrent)(LsThread *thread, bool *isCurrent);
+	int (*join)(LsThread *thread, SceUInt32 timeout);
+	int (*isCurrent)(LsThread *thread, char *isCurrent);
 	int (*sleep)(SceUInt32 us);
 	int (*exit)(void);
-	int (*destroy)(LsThread **thread);
+	int (*destroy)(LsThread **thread, SceUInt32 timeout);
 } LsThreadPlugin;
 
 /* Mutexes: a timeout of 0 waits forever, LS_MUTEX_TRY_LOCK does not wait. */
@@ -90,12 +90,12 @@ extern LsSemaPlugin g_lsOsSemaPlugin;
 int lsOsMemAlloc(SceSize alignment, SceSize size, void **memory);
 int lsOsMemFree(void *memory);
 int lsOsThreadExit(void);
-int lsOsThreadDestroy(LsThread **thread);
+int lsOsThreadDestroy(LsThread **thread, SceUInt32 timeout);
 int lsOsSemaDestroy(SceUID *sema);
 int lsOsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize stackSize, const char *name,
 	LsThread **thread);
-int lsOsThreadJoin(LsThread *thread);
-int lsOsThreadIsCurrent(LsThread *thread, bool *isCurrent);
+int lsOsThreadJoin(LsThread *thread, SceUInt32 timeout);
+int lsOsThreadIsCurrent(LsThread *thread, char *isCurrent);
 int lsOsThreadSleep(SceUInt32 us);
 int lsOsMutexCreate(const char *name, LsMutex **mutex);
 int lsOsMutexLock(LsMutex *mutex, int timeoutMs);
@@ -112,7 +112,7 @@ typedef struct LsCryptoPlugin {
 	int (*decrypt)(int handle, const SceUInt8 *source, SceUInt32 size, const void *key, SceUInt32 keySize,
 		const SceUInt8 *iv, SceUInt32 nextIvSize, int padding, SceUInt8 *destination, SceUInt32 destinationSize,
 		SceUInt32 *decryptedSize, void *nextIv);
-	int (*encrypt)(void);
+	int (*encrypt)(int handle);
 	int (*close)(int *handle);
 } LsCryptoPlugin;
 
@@ -134,7 +134,7 @@ int lsAesOpen(int *handle);
 int lsAesDecrypt(int handle, const SceUInt8 *source, SceUInt32 size, const void *key, SceUInt32 keySize,
 	const SceUInt8 *iv, SceUInt32 nextIvSize, int padding, SceUInt8 *destination, SceUInt32 destinationSize,
 	SceUInt32 *decryptedSize, void *nextIv);
-int lsAesEncrypt(void);
+int lsAesEncrypt(int handle);
 int lsAesClose(int *handle);
 int lsAesPluginRegister(void);
 int lsAesPluginUnregister(void);

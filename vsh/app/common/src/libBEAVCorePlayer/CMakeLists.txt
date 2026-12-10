@@ -29,13 +29,24 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
-# the stream library's plugins: system services and the HTTP transport
+# the stream library's plugins, SimpleVITAHttp and the player's HTTP stream
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	ls_aes_plugin.cpp
 	ls_os_plugin.cpp
 	ls_http_plugin.cpp
 	simple_vita_http.cpp
+	ls_globals.cpp
+	ls_pts.cpp
+	ls_keycache.cpp
+	ls_init.cpp
+	ls_mem.cpp
+	ls_os.cpp
+	ls_wait.cpp
+	ls_io.cpp
+	ls_m3u8.cpp
 	ls_stubs.cpp
+	be_http_stream.cpp
+	be_stream.cpp
 )
 # Sony's thread exit goes through SceThreadmgrCoredumpTime's export of sceKernelExitThread
 set_source_files_properties(ls_os_plugin.cpp PROPERTIES

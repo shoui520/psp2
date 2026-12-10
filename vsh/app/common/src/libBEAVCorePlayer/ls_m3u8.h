@@ -1,0 +1,281 @@
+/*
+ * The stream library's M3U8 playlists (names ours).
+ *
+ * A playlist loaded by URL keeps its programs; a program keeps its variant streams sorted by
+ * bandwidth (one for a media playlist, one per #EXT-X-STREAM-INF of a master playlist); a
+ * variant keeps the segments and #EXT-X-PROGRAM-DATE-TIME stamps of its last load. Segments,
+ * stamps and keys come from the playlist's arenas unless their URL outgrows the arena's slot.
+ */
+#ifndef LS_M3U8_H
+#define LS_M3U8_H
+
+#include <scetypes.h>
+#include "ls_plugin.h"
+
+struct LsPlaylist;
+struct LsM3u8Program;
+struct LsM3u8Variant;
+struct LsArenaBlock;
+struct LsSession;
+struct LsIoNode;
+
+/* The #EXT tags the parser knows. */
+enum {
+	LS_M3U8_TAG_NONE,
+	LS_M3U8_TAG_M3U,
+	LS_M3U8_TAG_VERSION,
+	LS_M3U8_TAG_INF,
+	LS_M3U8_TAG_TARGET_DURATION,
+	LS_M3U8_TAG_MEDIA_SEQUENCE,
+	LS_M3U8_TAG_KEY,
+	LS_M3U8_TAG_PROGRAM_DATE_TIME,
+	LS_M3U8_TAG_ENDLIST,
+	LS_M3U8_TAG_STREAM_INF,
+	LS_M3U8_TAG_DISCONTINUITY,
+	LS_M3U8_TAG_ALLOW_CACHE
+};
+
+/* The #EXT-X-STREAM-INF attributes the parser knows. */
+enum {
+	LS_M3U8_ATTRIBUTE_NONE,
+	LS_M3U8_ATTRIBUTE_BANDWIDTH,
+	LS_M3U8_ATTRIBUTE_PROGRAM_ID,
+	LS_M3U8_ATTRIBUTE_CODECS,
+	LS_M3U8_ATTRIBUTE_RESOLUTION
+};
+
+/* #EXT-X-KEY methods. */
+#define LS_M3U8_METHOD_AES_128	1
+
+#define LS_M3U8_IV_SIZE		16
+#define LS_M3U8_DATE_TIME_MAX	32	/* a stamp's text with its terminator */
+
+/* A segment key: its URL and initialization vector, shared by the segments it encrypts. */
+typedef struct LsM3u8Key {
+	struct LsM3u8Key *next;
+	char *url;
+	SceUInt8 iv[LS_M3U8_IV_SIZE];
+	int method;
+	SceUInt16 refCount;
+	char allocated;			/* from lsAlloc, the URL too long for the key arena */
+	char data[] __attribute__((aligned(4)));
+} LsM3u8Key;
+
+/* An #EXT-X-PROGRAM-DATE-TIME stamp, in milliseconds. */
+typedef struct LsM3u8DateTime {
+	SceInt64 time;
+	struct LsM3u8DateTime *next;
+	struct LsM3u8DateTime *prev;
+	char *text;
+	SceSize length;
+	SceUInt16 refCount;
+	char data[LS_M3U8_DATE_TIME_MAX] __attribute__((aligned(8)));
+} LsM3u8DateTime;
+
+/* Segment flags. */
+#define LS_M3U8_SEGMENT_IV		0x01	/* the key has an explicit IV */
+#define LS_M3U8_SEGMENT_DISCONTINUITY	0x02
+#define LS_M3U8_SEGMENT_FRACTIONAL	0x04	/* the #EXTINF duration had a fraction */
+#define LS_M3U8_SEGMENT_ALLOCATED	0x08	/* from lsAlloc, the URL too long for the segment arena */
+#define LS_M3U8_SEGMENT_RECORDED	0x10
+#define LS_M3U8_SEGMENT_LOCAL		0x20	/* the session reads from local storage */
+
+/* A media segment of a playlist. */
+struct LsM3u8Segment {
+	LsM3u8Segment *next;
+	LsM3u8Segment *prev;
+	char *url;
+	LsM3u8Key *key;
+	LsM3u8DateTime *dateTime;
+	void *buffer;			/* freed with the segment; nothing in this build sets it */
+	int sequence;			/* #EXT-X-MEDIA-SEQUENCE numbering */
+	int number;			/* the library's numbering, kept across reloads */
+	SceUInt32 duration;		/* milliseconds */
+	SceUInt32 start;		/* milliseconds from the playlist's start */
+	SceInt16 bandwidth;		/* kbit/s of the variant a recorded segment came from */
+	SceUInt16 flags;
+	char data[] __attribute__((aligned(4)));
+};
+
+/* A variant stream: the media playlist of one bandwidth. */
+typedef struct LsM3u8Variant {
+	SceUInt64 loadTime;
+	SceUInt64 reloadTime;		/* when the playlist is due again */
+	struct LsM3u8Variant *next;	/* in the program, by bandwidth */
+	struct LsM3u8Variant *prev;
+	struct LsM3u8Variant *activeNext;	/* in the playlist's reloaded variants */
+	struct LsM3u8Variant *activePrev;
+	LsM3u8Segment *segmentHead;
+	LsM3u8Segment *segmentTail;
+	LsM3u8DateTime *dateTimeHead;
+	LsM3u8DateTime *dateTimeTail;
+	struct LsPlaylist *playlist;
+	struct LsM3u8Program *program;
+	char *uri;			/* as the master playlist gave it */
+	char *url;			/* resolved against the master playlist's */
+	char *codecs;
+	char *query;			/* appended to the URL when it has none */
+	struct LsIoNode *io;		/* the transport of the load in progress */
+	LsHttpHandle *handle;
+	int bandwidth;
+	int width;
+	int height;
+	SceUInt32 targetDuration;	/* milliseconds */
+	SceUInt32 duration;		/* milliseconds, all segments */
+	int reloadCount;		/* reloads without a change */
+	SceUInt32 failureCount;
+	int index;			/* in the program */
+	int masterIndex;		/* in the master playlist */
+	int numberOffset;
+	char loaded;
+	char failed;
+	char reloading;
+	char reloadRequested;
+	char stopRequested;
+	char flushRequested;
+	char cacheAllowed;
+	char endList;
+	char changed;			/* the last load moved the segments */
+	char updated;
+	char segmentsUpdated;
+	char timedOut;
+	char loading;
+	char stopped;
+	char numberOffsetSet;
+} LsM3u8Variant;
+
+/* A program: the variants of one PROGRAM-ID. */
+typedef struct LsM3u8Program {
+	SceUInt64 reloadTime;
+	SceInt64 firstTime;		/* the first stamp seen, -1 before */
+	SceInt64 firstStart;		/* the first stamp's segment start, -1 before */
+	SceUInt64 loadTime;
+	SceInt64 dateTimeOffset;
+	struct LsM3u8Program *next;
+	struct LsM3u8Program *prev;
+	LsM3u8Variant *variantHead;
+	LsM3u8Variant *variantTail;
+	LsM3u8Variant *variant;		/* the one being played */
+	int id;
+	int firstSequence;
+	int lastSequence;
+	int firstNumber;
+	int lastNumber;
+	int numberLimit;
+	int recordedNumber;
+	int switchNumber;
+	int numberedVariant;
+	char endReached;
+} LsM3u8Program;
+
+/* The listeners told about each load: at most two. */
+#define LS_PLAYLIST_LISTENERS	2
+
+typedef void (*LsPlaylistListener)(SceUInt32 id, SceUInt32 targetDuration, int bandwidth, int sequence,
+	int number, int firstSequence, int firstNumber, int lastNumber, struct LsSession *session);
+
+/* A playlist loaded by URL. */
+typedef struct LsPlaylist {
+	struct LsPlaylist *next;
+	struct LsPlaylist *prev;
+	char *url;
+	LsM3u8Program *programHead;
+	LsM3u8Program *programTail;
+	LsM3u8Program *program;		/* the one being played */
+	LsM3u8Variant *activeHead;
+	LsM3u8Variant *activeTail;
+	LsPlaylistListener listeners[LS_PLAYLIST_LISTENERS];
+	struct LsSession *listenerSessions[LS_PLAYLIST_LISTENERS];
+	struct LsArenaBlock *segmentArena;
+	struct LsArenaBlock *dateTimeArena;
+	struct LsArenaBlock *keyArena;
+	SceSize segmentUrlMax;		/* the arena slots' URL room, set by the first */
+	SceSize keyUrlMax;
+	LsM3u8Segment *recordedHead;
+	LsM3u8Segment *recordedTail;
+	SceUInt32 recordedDuration;
+	LsThread *reloadThread;
+	SceUID reloadSema;
+	SceUInt32 reloadInterval;	/* milliseconds */
+	int reloadStop;
+	int reloadExited;
+	SceUInt32 retryLimit;
+	int gapCount;
+	int clipCount;
+	int listenerCount;
+	struct LsSession *session;
+	struct LsIoNode *io;
+	LsHttpHandle *handle;
+	SceUInt32 reloadMinimum;	/* milliseconds */
+	SceUInt32 flags;
+	int id;
+	char data[] __attribute__((aligned(4)));
+} LsPlaylist;
+
+/* What one load of a playlist gathers before it replaces the variant's. */
+typedef struct LsM3u8Parser {
+	SceInt64 time;			/* the start of the next segment, milliseconds */
+	SceUInt64 loadTime;
+	SceInt64 firstStart;
+	LsPlaylist *playlist;
+	LsM3u8Segment *segmentHead;
+	LsM3u8Segment *segmentTail;
+	LsM3u8DateTime *dateTimeHead;
+	LsM3u8DateTime *dateTimeTail;
+	const char *baseUrl;
+	LsM3u8Key *keyHead;
+	LsM3u8Key *keyTail;
+	LsM3u8Key *lastKey;
+	LsM3u8Key *key;			/* the one #EXT-X-KEY gave last */
+	int version;
+	int segmentCount;
+	int sequence;			/* of the next segment */
+	int number;			/* of the next segment */
+	int numberOffset;
+	int firstSequence;
+	int lastSequence;
+	int firstNumber;
+	int lastNumber;
+	int numberLimit;
+	SceUInt32 flags;		/* the playlist's */
+	SceUInt32 targetDuration;	/* milliseconds */
+	SceUInt32 duration;		/* milliseconds, all segments */
+	int variantCount;
+	int numberedVariant;
+	int gapCount;
+	int clipCount;
+	char headerSeen;
+	char hasSegments;
+	char endList;
+	char ivSet;
+	char noCache;
+	char discontinuity;
+	char numberJumped;
+	char isMaster;
+	char local;
+	char numberOffsetSet;
+} LsM3u8Parser;
+
+extern struct LsPlaylist *g_lsPlaylistHead;
+extern struct LsPlaylist *g_lsPlaylistTail;
+extern LsMutex *g_lsM3u8Lock;
+extern char *g_lsM3u8Buffer;
+extern SceSize g_lsM3u8BufferSize;
+extern char g_lsM3u8MediaTimes;
+extern char g_lsM3u8MasterTimes;
+
+int lsM3u8ParseTag(const char *buffer, int *position, int *tag);
+int lsM3u8NextLine(const char *buffer, int *position);
+int lsM3u8ParseInteger(const char *buffer, int *position, int *value);
+void lsM3u8SegmentAppend(LsM3u8Segment **head, LsM3u8Segment **tail, LsM3u8Segment *segment);
+int lsM3u8ParseUri(const char *buffer, int *position, const char **uri, int *length);
+int lsM3u8ResolveUrl(const char *base, SceSize baseLength, const char *uri, SceSize uriLength, char **url,
+	SceSize *size);
+int lsM3u8ParseDateTime(const char *text, int *year, int *month, int *day, int *hour, int *minute, int *second);
+int lsM3u8LineLength(const char *buffer, int position);
+int lsM3u8ParseHex(const char *text, SceUInt8 *bytes);
+int lsM3u8SkipSpace(const char *buffer, int *position);
+int lsM3u8ParseQuoted(const char *buffer, int *position, char **string, SceSize size, SceSize *length);
+void lsPlaylistDestroy(struct LsPlaylist *playlist);
+
+#endif
