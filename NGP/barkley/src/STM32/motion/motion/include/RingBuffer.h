@@ -5,6 +5,7 @@
 #ifndef RINGBUFFER_H
 #define RINGBUFFER_H
 
+#include <string.h>
 #include "stm32f10x_type.h"
 
 template <typename T>
@@ -22,7 +23,7 @@ public:
 	{
 		T *slot = Alloc();
 
-		*slot = *item;
+		memcpy(slot, item, sizeof(T));
 		return slot;
 	}
 
