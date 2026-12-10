@@ -661,7 +661,7 @@ void SceFriendStorage::OnDbErrorCallback(void *arg, int err)
 }
 
 /* 0x8102e840 */
-SceInt32 SceFriendStorage::UpdateFriendPresenceList(const paf::vector<FriendPresenceEntry> &list)
+SceInt32 SceFriendStorage::UpdateFriendPresenceList(paf::vector<FriendPresenceEntry> list)
 {
 	m_mutex.Lock();
 

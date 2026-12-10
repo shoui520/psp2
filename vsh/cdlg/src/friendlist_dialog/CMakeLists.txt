@@ -14,10 +14,24 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	friendlist_dialog_plugin.cpp
 	fl_image_cache.cpp
 	fl_profile_mgr.cpp
+	fl_fof_profile_mgr.cpp
 	fl_list_pages.cpp
 	fl_visualizers.cpp
+	fl_friend_select_vis.cpp
+	fl_history_me_vis_factory.cpp
+	fl_history_me_vis.cpp
+	fl_history_friend_vis_factory.cpp
+	fl_history_friend_vis.cpp
+	fl_subscribed_vis_factory.cpp
+	fl_subscribed_vis.cpp
+	fl_list_pages_base.cpp
+	fl_blocked_vis_factory.cpp
+	fl_blocked_vis.cpp
+	fl_presence_mgr.cpp
 	fl_presence_trophy.cpp
+	fl_trophy_mgr.cpp
 	fl_trophy_client.cpp
+	fl_trophy_inlines.cpp
 	fl_storage.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility/np_imps_utility_api.cpp
 	${PSP2_SRC}/vsh/app/common/src/np/impsutility/operation.cpp
@@ -33,6 +47,7 @@ psp2_module(vs0_sys_external_libcdlg_friendlist KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
+	fl_db_rowcache.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_g.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_sclient_impl_g.cpp
 	../companion_dialog/src/furl_stack.cpp
@@ -98,6 +113,22 @@ target_link_options(vs0_sys_external_libcdlg_friendlist PRIVATE
 	-Wl,--undefined=sceAesScheduleKey
 	-Wl,--undefined=sceAesEncrypt
 	-Wl,--undefined=sceAesDecrypt
+	-Wl,--undefined=_ZN17TrophyHttpRequest11ReadCheckedEP12TrophyHandlePvjPj
+	-Wl,--undefined=_ZN17TrophyCancelToken4TermEv
+	-Wl,--undefined=_Z24npTrophyProgressNoopTermP14TrophyProgress
+	-Wl,--undefined=_Z19npTrophyHeapAllocCbjPv
+	-Wl,--undefined=_Z18npTrophyHeapFreeCbPvS_
+	-Wl,--undefined=_ZN14TrophyProgressC1Ev
+	-Wl,--undefined=_ZNK16TrophyStatusInfo7IsValidEv
+	-Wl,--undefined=_ZN20TrophyXmlAttrBuilderC1Ev
+	-Wl,--undefined=_ZN19TrophyXmlDocBuilderC1Ev
+	-Wl,--undefined=_ZNK17TrophyHttpRequest6IsOpenEv
+	-Wl,--undefined=_ZN3paf6vectorIN6fl_dlg17ContactsListParamENS_9allocatorIS2_EEE9push_backERKS2_
+	-Wl,--undefined=_ZN3paf13intrusive_ptrINS_5graph7SurfaceEEaSERKS3_
+	-Wl,--undefined=_ZN3paf13intrusive_ptrINS_5graph7SurfaceEED1Ev
+	-Wl,--undefined=_ZN3paf6vectorIN6dbutil10ColumnNameENS_9allocatorIS2_EEE9push_backERKS2_
+	-Wl,--undefined=_ZN3paf6vectorIN6fl_dlg13RowCacheEntryENS_9allocatorIS2_EEE5clearEv
+	-Wl,--undefined=_ZN3paf6vectorIN6fl_dlg13RowCacheEntryENS_9allocatorIS2_EEE9push_backERKS2_
 )
 
 set_source_files_properties(
@@ -121,8 +152,11 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-include;${PSP2_SRC}/vsh/paf/include/rtc/rtc.h")
 set_source_files_properties(
 	fl_profile_mgr.cpp
+	fl_fof_profile_mgr.cpp
 	fl_list_pages.cpp
+	fl_presence_mgr.cpp
 	fl_presence_trophy.cpp
+	fl_trophy_mgr.cpp
 	fl_trophy_client.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_runtime.cpp
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_io.cpp
@@ -130,7 +164,21 @@ set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_net_client.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
 set_source_files_properties(
+	fl_trophy_inlines.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=0")
+set_source_files_properties(
 	fl_visualizers.cpp
+	fl_friend_select_vis.cpp
+	fl_history_me_vis_factory.cpp
+	fl_history_me_vis.cpp
+	fl_history_friend_vis_factory.cpp
+	fl_history_friend_vis.cpp
+	fl_subscribed_vis_factory.cpp
+	fl_subscribed_vis.cpp
+	fl_list_pages_base.cpp
+	fl_blocked_vis_factory.cpp
+	fl_blocked_vis.cpp
+	fl_db_rowcache.cpp
 	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=32")
 if(FW STREQUAL "3.650.011-TOOL")
 	set_property(SOURCE ${PSP2_SRC}/vsh/app/shell/src/np/trophy/nptrophy_runtime.cpp

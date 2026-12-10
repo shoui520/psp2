@@ -795,7 +795,7 @@ public:
 				   SceInt32 isCache);
 	SceInt32 UpdateTrophyBatch(const MeTrophySummary *infos, SceUInt32 count);
 	SceInt32 GetLatestFriendReqDate(paf::rtc::Tick *outTick);
-	SceInt32 UpdateFriendPresenceList(const paf::vector<FriendPresenceEntry> &list);
+	SceInt32 UpdateFriendPresenceList(paf::vector<FriendPresenceEntry> list);
 	SceInt32 GetFriendPresenceList(paf::vector<FriendPresenceEntry> *outList);
 
 	dbutil::Connection *GetConnection() const { return m_conn; }
@@ -985,6 +985,8 @@ public:
 	virtual ~HistoryPlayerListItemFactory();
 
 	virtual paf::ui::ListItem *Create(CreateParam &param);
+	virtual void Start(StartParam &param) { (void)param; }
+	virtual void Stop(StopParam &param) { (void)param; }
 	virtual void Dispose(DisposeParam &param);
 
 	paf::ui::ListItem *CreateDescItem(paf::Plugin *plugin, paf::ui::Widget *parent);
@@ -1175,6 +1177,11 @@ typedef char HistoryPlayerListPageSize[sizeof(HistoryPlayerListPage) == 128 ? 1 
 
 /* Global subsystem accessors */
 extern SceFriendFoFProfileManager *g_profileMgr;
+
+/* IMPS presence lifecycle helpers (fl_presence_mgr.cpp) */
+SceInt32 InitImpsPresence(SceInt32 memoryType);
+SceInt32 TermImpsPresence();
+void UnregisterImpsObserver();
 
 static inline __attribute__((always_inline)) SceFriendFoFProfileManager *GetProfileMgr()
 {

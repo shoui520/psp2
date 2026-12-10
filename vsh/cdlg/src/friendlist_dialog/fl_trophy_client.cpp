@@ -257,6 +257,15 @@ public:
 	virtual int OnEndElement(const char *name, int length);
 	virtual int OnCharacters(const char *chars, int length);
 
+	virtual int startDocument(void *userData) { (void)userData; return 0; }
+	virtual int endDocument(void *userData) { (void)userData; return 0; }
+	virtual int charactersWithOffset(void *userData, const char *ch, int length, int offset)
+	{
+		(void)userData; (void)ch; (void)length; (void)offset;
+		return 0;
+	}
+	virtual void fatalError(void *userData, int errCode) { (void)userData; (void)errCode; }
+
 	MeTrophySummary **m_entries;
 	SceUInt32 m_capacity;
 	SceUInt32 m_count;
@@ -332,13 +341,17 @@ int MultiUserTrophyRpcParser::OnCharacters(const char *chars, int length)
 
 class MultiUserTrophyRpc : public TrophyXmlRpcBase {
 public:
-	MultiUserTrophyRpc() {}
+	MultiUserTrophyRpc();
 	virtual ~MultiUserTrophyRpc();
 
 	int SendRequest(TrophyHandle *handle, TrophyNetClient *client, const SceNpId *selfNpId,
 			const SceNpId *targetNpIds, SceUInt32 reqCount);
 	int RecvResponse(TrophyHandle *handle, MeTrophySummary *outInfos, SceUInt32 *ioCount);
 };
+
+MultiUserTrophyRpc::MultiUserTrophyRpc()
+{
+}
 
 MultiUserTrophyRpc::~MultiUserTrophyRpc()
 {
@@ -528,6 +541,7 @@ static SceInt32 AllocNextContextId()
 	return id;
 }
 
+template <typename T>
 class TrophyPooledItem : public TrophyHeapObject {
 public:
 	TrophyPooledItem()
@@ -541,6 +555,7 @@ public:
 		}
 	}
 
+	virtual bool Equals(const TrophyPooledItem &other) const { return m_id == other.m_id; }
 	virtual void OnAdded() {}
 	virtual void OnRemoved() {}
 	virtual void OnIdle() {}
@@ -552,10 +567,10 @@ public:
 	bool m_inPool;
 	SceInt32 m_refCount;
 	void *m_pool;
-	TrophyPooledItem **m_slot;
+	T **m_slot;
 };
 
-class TrophyNetHandleObj : public TrophyPooledItem {
+class TrophyNetHandleObj : public TrophyPooledItem<TrophyNetHandleObj> {
 public:
 	TrophyNetHandleObj();
 	virtual ~TrophyNetHandleObj();
@@ -597,7 +612,7 @@ int TrophyNetHandleObj::Init()
 	return ret;
 }
 
-class TrophyNetContextObj : public TrophyPooledItem {
+class TrophyNetContextObj : public TrophyPooledItem<TrophyNetContextObj> {
 public:
 	TrophyNetContextObj();
 	virtual ~TrophyNetContextObj();
@@ -827,7 +842,7 @@ int NpTrophyNetManager::CreateHandle(SceInt32 *outId)
 	obj->m_id = id;
 	obj->m_inPool = true;
 	obj->m_pool = &m_handlePoolLock;
-	obj->m_slot = reinterpret_cast<TrophyPooledItem **>(&m_handles[slot]);
+	obj->m_slot = &m_handles[slot];
 	m_handles[slot] = obj;
 	++m_handleCount;
 	*outId = id;
@@ -902,7 +917,7 @@ int NpTrophyNetManager::CreateContext(SceInt32 *outCtxId)
 	obj->m_id = id;
 	obj->m_inPool = true;
 	obj->m_pool = &m_ctxPoolLock;
-	obj->m_slot = reinterpret_cast<TrophyPooledItem **>(&m_contexts[slot]);
+	obj->m_slot = &m_contexts[slot];
 	m_contexts[slot] = obj;
 	++m_ctxCount;
 	*outCtxId = id;
@@ -932,7 +947,7 @@ int NpTrophyNetManager::AcquireContext(SceInt32 ctxId, TrophyNetContextObj **out
 struct TrophyClientHandlePool {
 	TrophyClientHandlePool();
 	TrophyLwMutex *lock;
-	TrophyPooledItem *slots[16];
+	TrophyPooledItem<TrophyNetHandleObj> *slots[16];
 	SceUInt32 capacity;
 	SceUInt32 count;
 	SceUInt32 reserved[2];
@@ -948,7 +963,7 @@ TrophyClientHandlePool::TrophyClientHandlePool()
 struct TrophyClientContextPool {
 	TrophyClientContextPool();
 	TrophyLwMutex *lock;
-	TrophyPooledItem *slots[4];
+	TrophyPooledItem<TrophyNetContextObj> *slots[4];
 	SceUInt32 capacity;
 	SceUInt32 count;
 	SceUInt32 reserved[2];
@@ -1048,7 +1063,7 @@ int NpTrophyClientManager::Term()
 
 	m_ctxPool.lock->Lock();
 	for (SceUInt32 i = 0; i < 4u; ++i) {
-		TrophyPooledItem *item = m_ctxPool.slots[i];
+		TrophyPooledItem<TrophyNetContextObj> *item = m_ctxPool.slots[i];
 		if (item != NULL) {
 			item->m_inPool = false;
 			if (item->m_refCount <= 0) {
@@ -1062,7 +1077,7 @@ int NpTrophyClientManager::Term()
 
 	m_handlePool.lock->Lock();
 	for (SceUInt32 i = 0; i < 16u; ++i) {
-		TrophyPooledItem *item = m_handlePool.slots[i];
+		TrophyPooledItem<TrophyNetHandleObj> *item = m_handlePool.slots[i];
 		if (item != NULL) {
 			item->m_inPool = false;
 			if (item->m_refCount <= 0) {
@@ -1309,6 +1324,12 @@ SceInt32 TrophyClientTerm()
 	return SCE_OK;
 }
 
+/* 0x81038174 */
+static bool TrophyHeapIsInitialized()
+{
+	return s_trophyInitState != 0;
+}
+
 /* 0x810367ae */
 SceInt32 TrophyNetInit(const void *opt)
 {
@@ -1318,7 +1339,7 @@ SceInt32 TrophyNetInit(const void *opt)
 
 	bool ownHeap = false;
 	SceUID memId = -1;
-	if (s_trophyInitState == 0) {
+	if (!TrophyHeapIsInitialized()) {
 		memId = sceKernelAllocMemBlock(
 			"SceNpTrophyNet", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, 0x40000u, NULL);
 		if (memId < 0)

@@ -101,13 +101,6 @@ static const SceUInt32 kInputLockAll         = 127u;
 
 static const SceInt32 kCommonGuiDialogConfirm = 2;
 
-static paf::string FormatInt64Decimal(SceInt64 value)
-{
-	char buf[64];
-	sce_paf_snprintf(buf, sizeof(buf), "%lld", static_cast<long long>(value));
-	return paf::string(buf);
-}
-
 static inline paf::ui::Widget *FindChildByHash(paf::ui::Widget *root, SceUInt32 hash)
 {
 	if (root == NULL)
@@ -220,6 +213,22 @@ private:
 	SceUInt32 m_friendCount;
 };
 
+/* 0x81048cb0 / 0x81048cb8 */
+static void *FriendPrivacyAlloc(SceSize size)
+{
+	return sce_paf_malloc(size);
+}
+
+static void FriendPrivacyFree(void *ptr)
+{
+	sce_paf_free(ptr);
+}
+
+struct NpFriendPrivacyInitParam {
+	void *(*allocFn)(SceSize size);
+	void (*freeFn)(void *ptr);
+};
+
 /* --- SlotJobItem 3: JobGetFriendPrivacyLevel (0x81048d04, vtable 0x81066b40) --- */
 class JobGetFriendPrivacyLevel : public paf::common::SlotJobItem {
 public:
@@ -244,23 +253,26 @@ public:
 
 	virtual int32_t Run()
 	{
-		m_privacyLock.Lock();
-		SceInt32 ret = SceNpFriendPrivacyLevel_9AB5E611(NULL);
+		NpFriendPrivacyInitParam initParam;
+		initParam.allocFn = FriendPrivacyAlloc;
+		initParam.freeFn = FriendPrivacyFree;
+		SceInt32 ret = sceSysmoduleLoadModuleInternal(0x8000001Bu);
 		if (ret >= 0) {
-			int ctxId = -1;
-			ret = SceNpFriendPrivacyLevel_553802EA(&ctxId);
+			ret = SceNpFriendPrivacyLevel_9AB5E611(&initParam);
 			if (ret >= 0) {
-				m_ctxId = ctxId;
-				int level = 0;
-				ret = SceNpFriendPrivacyLevel_0FCF5624(ctxId, &level);
-				if (ret >= 0)
-					m_privacyLevel = level;
-				SceNpFriendPrivacyLevel_0DBE63D7(ctxId);
-				m_ctxId = -1;
+				m_privacyLock.Lock();
+				if (SceNpFriendPrivacyLevel_553802EA(&m_ctxId) >= 0) {
+					m_privacyLock.Unlock();
+					SceNpFriendPrivacyLevel_0FCF5624(m_ctxId, &m_privacyLevel);
+					m_privacyLock.Lock();
+					SceNpFriendPrivacyLevel_0DBE63D7(m_ctxId);
+					m_ctxId = -1;
+				}
+				m_privacyLock.Unlock();
+				ret = SceNpFriendPrivacyLevel_4FCC8C4F();
 			}
-			SceNpFriendPrivacyLevel_4FCC8C4F();
+			sceSysmoduleUnloadModuleInternal(0x8000001Bu);
 		}
-		m_privacyLock.Unlock();
 		return ret;
 	}
 
@@ -368,7 +380,7 @@ public:
 			FriendListJobQueue *jq = FriendListJobQueue::GetInstance();
 			if (jq != NULL && jq->m_queue != NULL) {
 				paf::common::SharedPtr<paf::job::JobItem> job(
-					static_cast<paf::job::JobItem *>(new JobSetFriendPresence()));
+					new JobSetFriendPresence());
 				m_jobSlots.Enqueue(1, jq->m_queue, job);
 			}
 		}
@@ -781,7 +793,7 @@ public:
 		self->m_jobSlots.SetRemovedFunction(OnClearJobRemoved, self);
 		FriendListJobQueue *jq = FriendListJobQueue::GetInstance();
 		paf::common::SharedPtr<paf::job::JobItem> job(
-			static_cast<paf::job::JobItem *>(new JobClearHistory()));
+			new JobClearHistory());
 		self->m_jobSlots.Enqueue(0, jq->m_queue, job);
 		paf::wstring body = GetPluginWString(self->m_plugin, kStrClearHistoryWait);
 		paf::wstring title;
@@ -1269,10 +1281,12 @@ static void OnFriendListOptionClicked(int32_t type, paf::ui::Handler *self,
 	PopupListViewConfig cfg;
 	ConfigureStandardPopup(cfg, plugin, static_cast<paf::ui::Widget *>(self));
 	cfg.maxSize = paf::math::v4(760.0f, 500.0f, 0.0f, 0.0f);
+	paf::vector<paf::wstring> labels;
 	for (SceInt32 i = 0; i < 2; ++i) {
 		const wchar_t *str = plugin->GetString(s_friendOptionIds[i]);
-		cfg.legacyLabels.push_back(paf::wstring(str != NULL ? str : L""));
+		labels.push_back(paf::wstring(str != NULL ? str : L""));
 	}
+	cfg.legacyLabels = labels;
 	cfg.itemCount = 2;
 	PopupListViewSetSelectCallback(&cfg, OnFriendListOptionSelected, NULL);
 	PopupListViewOpen(cfg, 0, -1);
@@ -1309,8 +1323,10 @@ static void OnSubscribedOptionClicked(int32_t type, paf::ui::Handler *self,
 	PopupListViewConfig cfg;
 	ConfigureStandardPopup(cfg, plugin, static_cast<paf::ui::Widget *>(self));
 	cfg.maxSize = paf::math::v4(760.0f, 500.0f, 0.0f, 0.0f);
+	paf::vector<paf::wstring> labels;
 	const wchar_t *str = plugin->GetString(s_subscribedOptionIds[0]);
-	cfg.legacyLabels.push_back(paf::wstring(str != NULL ? str : L""));
+	labels.push_back(paf::wstring(str != NULL ? str : L""));
+	cfg.legacyLabels = labels;
 	cfg.itemCount = 1;
 	PopupListViewSetSelectCallback(&cfg, OnSubscribedOptionSelected, NULL);
 	PopupListViewOpen(cfg, 0, -1);
@@ -3068,427 +3084,7 @@ void ContactsPageStack::HideBusyOverlay()
 		busy->DestroyWidget();
 }
 
-/* --- ContactsListPageBase (0x81024b04..0x81026acc, vtable 0x81067018) --- */
-
-/* 0x81024b04 */
-ContactsListPageBase::ContactsListPageBase(paf::Plugin *plugin, paf::ui::Widget *parent,
-					   SceInt32 listKind)
-	: m_plugin(plugin),
-	  m_parentWidget(parent),
-	  m_fileList(NULL),
-	  m_emptyText(),
-	  m_listKind(listKind)
-{
-	sce_paf_memset(&m_npId, 0, sizeof(m_npId));
-}
-
-/* 0x81049d48 / 0x81049d78 */
-ContactsListPageBase::~ContactsListPageBase()
-{
-}
-
-/* 0x81024b3c */
-void ContactsListPageBase::BuildSqlQuery(SceInt32 listKind, SceInt32 selectMode,
-					 paf::string *outSql, const char *extraWhere)
-{
-	if (outSql == NULL)
-		return;
-
-	if (selectMode == 0)
-		*outSql = "SELECT * FROM ";
-	else if (selectMode == 1)
-		*outSql = "SELECT ROWID FROM ";
-	else if (selectMode == 2)
-		*outSql = "SELECT count(*) FROM ";
-
-	switch (listKind) {
-	case 2:
-		*outSql += "( SELECT * FROM ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_presence";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_presence";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_trophy_data";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_trophy_data";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_presence_detail";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_presence_detail";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " )";
-		*outSql += " WHERE ";
-		*outSql += "player_type";
-		*outSql += " == ";
-		*outSql += FormatInt64Decimal(2).c_str();
-		*outSql += " OR ";
-		*outSql += "player_type";
-		*outSql += " == ";
-		*outSql += FormatInt64Decimal(4).c_str();
-		*outSql += " AND ";
-		*outSql += "online_status";
-		*outSql += " <> ";
-		*outSql += FormatInt64Decimal(-2).c_str();
-		*outSql += " ORDER BY ";
-		*outSql += "player_type";
-		*outSql += " DESC, ";
-		*outSql += "online_status";
-		*outSql += " DESC, ";
-		*outSql += "lower(";
-		*outSql += "online_id";
-		*outSql += ")";
-		break;
-	case 3:
-		*outSql += "tbl_game_psn_players";
-		*outSql += " WHERE ";
-		*outSql += "player_type";
-		*outSql += " == ";
-		*outSql += FormatInt64Decimal(3).c_str();
-		*outSql += " ORDER BY (";
-		*outSql += "friend_req_received_date";
-		*outSql += " ) DESC";
-		break;
-	case 4:
-		*outSql += "tbl_game_psn_players";
-		*outSql += " WHERE ";
-		*outSql += "player_type";
-		*outSql += " == ";
-		*outSql += FormatInt64Decimal(5).c_str();
-		*outSql += " ORDER BY lower(";
-		*outSql += "online_id";
-		*outSql += ")";
-		break;
-	case 5:
-		*outSql += "( SELECT * FROM ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_presence";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_presence";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_trophy_data";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_trophy_data";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_presence_detail";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_presence_detail";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " )";
-		*outSql += " WHERE ";
-		*outSql += "player_type";
-		*outSql += " == ";
-		*outSql += FormatInt64Decimal(4).c_str();
-		*outSql += " AND ";
-		*outSql += "online_status";
-		*outSql += " <> ";
-		*outSql += FormatInt64Decimal(-2).c_str();
-		if (extraWhere != NULL)
-			*outSql += extraWhere;
-		*outSql += " ORDER BY ";
-		*outSql += "sort_index";
-		*outSql += " DESC, ";
-		*outSql += "lower(";
-		*outSql += "online_id";
-		*outSql += ")";
-		break;
-	case 6:
-	case 7:
-		*outSql += "tbl_game_online_play_session_log";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_game_online_play_session_log";
-		*outSql += ".";
-		*outSql += "tbl_game_psn_players_online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_other_friends_data";
-		*outSql += " ON ";
-		*outSql += "tbl_temp_psn_other_friends_data";
-		*outSql += ".";
-		*outSql += "otherfriend_online_id";
-		*outSql += " == ";
-		*outSql += "tbl_game_online_play_session_log";
-		*outSql += ".";
-		*outSql += "tbl_game_psn_players_online_id";
-		*outSql += " ORDER BY (";
-		*outSql += "date";
-		*outSql += " ) DESC";
-		break;
-	case 8:
-		*outSql += "tbl_game_online_play_session_log";
-		*outSql += " WHERE ";
-		*outSql += "tbl_game_online_play_session_log";
-		*outSql += ".";
-		*outSql += "tbl_game_psn_players_online_id";
-		*outSql += " == \"";
-		*outSql += m_npId.handle.data;
-		*outSql += "\"";
-		*outSql += " ORDER BY (";
-		*outSql += "date";
-		*outSql += " ) DESC";
-		break;
-	case 9:
-		*outSql += "( SELECT * FROM ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_presence";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_presence";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_trophy_data";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_trophy_data";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " LEFT OUTER JOIN ";
-		*outSql += "tbl_temp_psn_presence_detail";
-		*outSql += " ON ";
-		*outSql += "tbl_game_psn_players";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " == ";
-		*outSql += "tbl_temp_psn_presence_detail";
-		*outSql += ".";
-		*outSql += "online_id";
-		*outSql += " )";
-		*outSql += " WHERE ";
-		*outSql += "player_type";
-		*outSql += " == ";
-		*outSql += FormatInt64Decimal(4).c_str();
-		*outSql += " ORDER BY lower(";
-		*outSql += "online_id";
-		*outSql += ")";
-		break;
-	default:
-		break;
-	}
-}
-
-/* 0x8102637c */
-void ContactsListPageBase::SetNpId(const SceNpId *npId)
-{
-	if (npId != NULL)
-		sce_paf_memcpy(&m_npId, npId, sizeof(m_npId));
-}
-
-/* 0x8102638a */
-void ContactsListPageBase::Show()
-{
-	if (m_fileList != NULL)
-		m_fileList->Show(0xff, NULL, NULL, 0.0f);
-}
-
-/* 0x810263ce */
-void ContactsListPageBase::Hide()
-{
-	if (m_fileList != NULL)
-		m_fileList->Hide(0xff, NULL, NULL, 0.0f);
-}
-
-/* 0x81026416 */
-void ContactsListPageBase::PlayTransitionAnim(SceInt32 transitionType,
-					      paf::ui::Widget *prevWidget,
-					      paf::ui::Widget *nextWidget,
-					      paf::ui::Widget *extraWidget,
-					      paf::ui::HandlerCB cb, void *userdata)
-{
-	float duration = 0.0f;
-	switch (transitionType) {
-	case 0:
-		if (prevWidget != NULL) {
-			duration = ScePafCommon_6CF3A3C8(
-				0.0f, prevWidget,
-				static_cast<paf::common::transition::Type>(6), true, false);
-		}
-		if (nextWidget != NULL) {
-			duration = ScePafCommon_6CF3A3C8(
-				0.0f, nextWidget,
-				static_cast<paf::common::transition::Type>(22), true, false);
-		}
-		break;
-	case 1:
-		if (prevWidget != NULL) {
-			duration = ScePafCommon_6CF3A3C8(
-				0.0f, prevWidget,
-				static_cast<paf::common::transition::Type>(6), true, false);
-		}
-		if (nextWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, nextWidget,
-				static_cast<paf::common::transition::Type>(25), false, false);
-		}
-		break;
-	case 2:
-		if (prevWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, prevWidget,
-				static_cast<paf::common::transition::Type>(6), true, false);
-		}
-		if (nextWidget != NULL) {
-			duration = ScePafCommon_6CF3A3C8(
-				0.0f, nextWidget,
-				static_cast<paf::common::transition::Type>(25), true, false);
-		}
-		AppNotifyTransitionSound(kEvDecide, 0, 0);
-		break;
-	case 3:
-		if (prevWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, prevWidget,
-				static_cast<paf::common::transition::Type>(6), true, false);
-		}
-		if (nextWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, nextWidget,
-				static_cast<paf::common::transition::Type>(22), false, false);
-		}
-		AppNotifyTransitionSound(kEvDecide, 0, 0);
-		break;
-	case 4:
-		if (extraWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, extraWidget,
-				static_cast<paf::common::transition::Type>(15), false, false);
-		}
-		if (prevWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, prevWidget,
-				static_cast<paf::common::transition::Type>(15), false, false);
-		}
-		if (nextWidget != NULL) {
-			duration = ScePafCommon_B48C9BDC(
-				0.0f, nextWidget,
-				static_cast<paf::common::transition::Type>(15), false, false);
-		}
-		AppNotifyTransitionSound(kEvDecide, 0, 0);
-		break;
-	default:
-		break;
-	}
-
-	if (nextWidget != NULL && cb != NULL)
-		nextWidget->SetTimeoutEvent(kTimerTransitionDone, duration, cb, userdata);
-
-	ScePafMisc_CAABF0B0(kInputLockAll, duration);
-}
-
-/* 0x810265a8 */
-void ContactsListPageBase::ShowEmptyNotice(bool hasItems)
-{
-	if (m_plugin == NULL || m_fileList == NULL)
-		return;
-	paf::ui::Widget *emptyText = FindChildByHash(m_fileList, kWidgetEmptyText);
-	if (hasItems) {
-		if (emptyText != NULL)
-			emptyText->Hide(0xff, NULL, NULL, 0.0f);
-		return;
-	}
-	if (emptyText == NULL) {
-		paf::Plugin::TemplateOpenParam top;
-		m_plugin->TemplateOpen(
-			m_fileList,
-			paf::IDParam(paf::s_empty_name, kWidgetEmptyTemplate), top);
-		emptyText = FindChildByHash(m_fileList, kWidgetEmptyText);
-	}
-	if (emptyText != NULL) {
-		SetWidgetText(emptyText, m_emptyText);
-		emptyText->Show(0xff, NULL, NULL, 0.0f);
-	}
-}
-
-/* 0x810267b2 */
-void ContactsListPageBase::UpdateEmptyState(SceInt32 segment)
-{
-	if (m_plugin == NULL || m_fileList == NULL)
-		return;
-	bool hasItems = (m_fileList->GetCellNum(segment) != 0);
-	if (!hasItems && m_parentWidget != NULL && m_parentWidget->m_parent != NULL) {
-		paf::ui::Widget *backBtn =
-			FindChildByHash(m_parentWidget->m_parent, kWidgetBackBtn);
-		if (backBtn != NULL) {
-			backBtn->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
-			backBtn->SetFocusDirectionWidget(2, backBtn);
-			backBtn->SetFocusDirectionWidget(3, backBtn);
-			backBtn->SetFocusDirectionWidget(0, backBtn);
-			backBtn->SetFocusDirectionWidget(1, backBtn);
-		}
-	}
-	ShowEmptyNotice(hasItems);
-	paf::ui::Widget *emptyText = FindChildByHash(m_fileList, kWidgetEmptyText);
-	if (emptyText != NULL) {
-		emptyText->SetSize(paf::math::v4(700.0f, 32.0f, 0.0f, 0.0f),
-				   NULL, 0x10004, 0, 0.0f, NULL, NULL);
-		emptyText->SetPos(paf::math::v4(0.0f, 55.0f, 0.0f, 0.0f),
-				  NULL, 0x10000, 0, 0.0f, NULL, NULL);
-	}
-}
-
-/* 0x810269a0 (uncovered EXIDX gap!) */
-void ContactsListPageBase::UpdateEmptyStateRange(SceInt32 seg1, SceInt32 seg2)
-{
-	if (m_plugin == NULL || m_fileList == NULL)
-		return;
-	SceInt32 seg1Count = m_fileList->GetCellNum(seg1);
-	SceInt32 seg2Count = m_fileList->GetCellNum(seg2);
-	ShowEmptyNotice(seg1Count != 0 || seg2Count != 0);
-	paf::ui::Widget *emptyText = FindChildByHash(m_fileList, kWidgetEmptyText);
-	if (emptyText != NULL) {
-		emptyText->SetSize(paf::math::v4(660.0f, 280.0f, 0.0f, 0.0f),
-				   NULL, 0x10004, 0, 0.0f, NULL, NULL);
-		emptyText->SetPos(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f),
-				  NULL, 0x10000, 0, 0.0f, NULL, NULL);
-	}
-}
-
 } /* namespace fl_dlg */
+
+/* Explicit template instantiation kept out-of-line in Sony's binary (0x81048a60) */
+template int paf::vector<fl_dlg::ContactsListParam>::push_back(const fl_dlg::ContactsListParam &);
