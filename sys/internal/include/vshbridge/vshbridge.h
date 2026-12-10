@@ -25,8 +25,15 @@ SceUInt32 vshSblAimgrGetPscode(void *code);
 SceUInt32 vshIoMount(int id, const char *path, int permission, void *data,
 		     SceUInt32 reservedLow, SceUInt32 reservedHigh);
 SceUInt32 vshIoUmount(int id, int force, SceUInt32 reservedLow, SceUInt32 reservedHigh);
+SceUID vshIoCreateMountEvent(SceUInt32 mountPoint, SceUInt32 events);
+int vshIoDeleteMountEvent(SceUID event);
+struct SceIoStat;
+/* through the stub library's wrappers, which pass an unset block as the last argument */
+int vshIoChstat(const char *path, const struct SceIoStat *stat, int bits);
+int vshAppMgrCheckPfsMounted(const char *path);
 SceUInt32 vshKernelSendSysEvent(int event);
 SceUInt32 vshSblQafMgrIsAllowLoadMagicGate(void);
+SceUInt32 vshSblQafMgrIsAllowMarlinTest(void);
 int vshSblSsGenerateAppKey(const void *src, void *key);
 SceUInt32 vshSblQafMgrIsAllowKeepCoreFile(void);
 SceUInt32 vshSblQafMgrIsAllowFakeACInstall(void);

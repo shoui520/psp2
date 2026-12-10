@@ -2157,10 +2157,10 @@ __attribute__((noinline)) int MlnImpl_810166AC(MlnServiceContext *context, MlnBu
 	return ret;
 }
 
-/* service command 0x431 on another handle, an offset, a size and a count: the new position */
+/* service command 0x431 on another handle and a buffer of size bytes: decrypts it into output */
 __attribute__((noinline)) int MlnImpl_81016844(MlnServiceContext *context, int id,
-					       unsigned int offset, unsigned int size,
-					       unsigned int *position, unsigned int count)
+					       unsigned int size, void *input,
+					       unsigned int *outputSize, void *output)
 {
 	MlnServiceArg items[5];
 	MlnServiceArgs args = { 0, NULL };
@@ -2170,21 +2170,21 @@ __attribute__((noinline)) int MlnImpl_81016844(MlnServiceContext *context, int i
 
 	if (context == NULL) {
 		ret = MLN_ERROR_INVALID_ARGUMENT;
-	} else if (position == NULL || size == 0) {
+	} else if (outputSize == NULL || input == NULL) {
 		ret = MLN_CORE_ERROR_INVALID;
-	} else if (count == 0) {
+	} else if (output == NULL) {
 		ret = MLN_CORE_ERROR_INVALID;
 	} else {
 		items[0].type = MLN_SERVICE_ARG_HANDLE;
 		items[0].value = &id;
 		items[1].type = MLN_SERVICE_ARG_OFFSET;
-		items[1].value = &offset;
+		items[1].value = &size;
 		items[2].type = MLN_SERVICE_ARG_SIZE;
-		items[2].value = &size;
+		items[2].value = &input;
 		items[3].type = MLN_SERVICE_ARG_OFFSET;
-		items[3].value = position;
+		items[3].value = outputSize;
 		items[4].type = MLN_SERVICE_ARG_SIZE;
-		items[4].value = &count;
+		items[4].value = &output;
 		args.count = 5;
 		args.items = items;
 		ret = MlnServiceCall(context->session, 0x431, &args, &reply, &status);
@@ -2194,7 +2194,7 @@ __attribute__((noinline)) int MlnImpl_81016844(MlnServiceContext *context, int i
 				if (MlnImpl_81026D94(reply, 1) != 0) {
 					ret = MLN_SERVICE_ERROR_REPLY;
 				} else {
-					ret = MlnImpl_810270BC(MLN_HEAP_SECURE, reply->items, position);
+					ret = MlnImpl_810270BC(MLN_HEAP_SECURE, reply->items, outputSize);
 					if (ret != MLN_OK)
 						ret = MlnImpl_810191C4(ret);
 				}

@@ -34,6 +34,8 @@ struct VideoProfilerFileStat {
 	{
 	}
 
+	~VideoProfilerFileStat() {}
+
 	int mode;			/* SCE_STM_FDIR, SCE_STM_FREG or VIDEO_PROFILER_STAT_LINK; 0xFFFF otherwise */
 	int access;			/* 1: read only, 3: read and write */
 	SceInt64 size;

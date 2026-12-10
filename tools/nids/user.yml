@@ -4299,7 +4299,7 @@ modules:
           SceLibFflMp4_79F5B6D6: 0x79F5B6D6
           SceLibFflMp4_7BEFDFBF: 0x7BEFDFBF
           SceLibFflMp4_7C45507D: 0x7C45507D
-          SceLibFflMp4_7C50B83B: 0x7C50B83B
+          Ff4CreateSession: 0x7C50B83B
           SceLibFflMp4_7C8751D6: 0x7C8751D6
           SceLibFflMp4_7C960AAF: 0x7C960AAF
           SceLibFflMp4_7DED4377: 0x7DED4377
@@ -4370,7 +4370,7 @@ modules:
           SceLibFflMp4_CB87C83D: 0xCB87C83D
           SceLibFflMp4_CC11CF8F: 0xCC11CF8F
           SceLibFflMp4_CE386C64: 0xCE386C64
-          SceLibFflMp4_CEAE3830: 0xCEAE3830
+          Ff4DestroySession: 0xCEAE3830
           SceLibFflMp4_D23AFBF8: 0xD23AFBF8
           SceLibFflMp4_D3C6FF96: 0xD3C6FF96
           SceLibFflMp4_D8280218: 0xD8280218

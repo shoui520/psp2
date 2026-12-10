@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <magicgate/magicgate.h>
 #include <rtc.h>
+#include <mgvideo/mgvideo.h>
 
 struct MgVideoContext;
 int loadVideoKeyring(struct MgVideoContext *context);
@@ -48,18 +49,6 @@ typedef union MgVideoGeneratedKey {
 _Static_assert(sizeof(MgVideoGeneratedKey) == 16, "generated key size");
 
 
-typedef struct MgVideoUserBuffer {
-	const void *data;
-	unsigned int size;
-} MgVideoUserBuffer;
-
-typedef struct MgVideoStreamOpenArguments {
-	const MgVideoUserBuffer *keyring;
-	const MgVideoUserBuffer *recordInput;
-	const MgVideoUserBuffer *input;
-	uint32_t uninterpretedMetadata;
-} MgVideoStreamOpenArguments;
-
 _Static_assert(sizeof(MgVideoStreamOpenArguments) == 16,
 	       "stream open arguments size");
 _Static_assert(offsetof(MgVideoStreamOpenArguments, keyring) == 0,
@@ -73,24 +62,12 @@ _Static_assert(offsetof(MgVideoStreamOpenArguments, uninterpretedMetadata) == 12
 
 _Static_assert(sizeof(MgVideoUserBuffer) == 8, "user buffer size");
 
-typedef struct MgVideoCipherOpenArguments {
-	unsigned int copySize;
-	uint32_t uninterpretedMetadata;
-} MgVideoCipherOpenArguments;
-
 _Static_assert(sizeof(MgVideoCipherOpenArguments) == 8,
 	       "cipher open arguments size");
 _Static_assert(offsetof(MgVideoCipherOpenArguments, copySize) == 0,
 	       "cipher open copy size offset");
 _Static_assert(offsetof(MgVideoCipherOpenArguments, uninterpretedMetadata) == 4,
 	       "cipher open metadata offset");
-
-typedef struct MgVideoCipherStreamArguments {
-	unsigned int size;
-	unsigned int totalSize;
-	unsigned int *processed;
-	uint32_t uninterpretedMetadata;
-} MgVideoCipherStreamArguments;
 
 _Static_assert(sizeof(MgVideoCipherStreamArguments) == 16,
 	       "cipher stream arguments size");
@@ -103,12 +80,6 @@ _Static_assert(offsetof(MgVideoCipherStreamArguments, processed) == 8,
 _Static_assert(offsetof(MgVideoCipherStreamArguments, uninterpretedMetadata) == 12,
 	       "cipher stream metadata offset");
 
-typedef struct MgVideoCipherBufferArguments {
-	unsigned int size;
-	uint32_t blockIndex;
-	uint8_t uninterpretedMetadata[8];
-} MgVideoCipherBufferArguments;
-
 _Static_assert(sizeof(MgVideoCipherBufferArguments) == 16,
 	       "cipher buffer arguments size");
 _Static_assert(offsetof(MgVideoCipherBufferArguments, size) == 0,
@@ -117,14 +88,6 @@ _Static_assert(offsetof(MgVideoCipherBufferArguments, blockIndex) == 4,
 	       "cipher buffer block offset");
 _Static_assert(offsetof(MgVideoCipherBufferArguments, uninterpretedMetadata) == 8,
 	       "cipher buffer metadata offset");
-
-typedef struct MgVideoCipherEncryptArguments {
-	unsigned int size;
-	unsigned int totalSize;
-	unsigned int *processed;
-	uint32_t blockIndex;
-	uint8_t uninterpretedMetadata[8];
-} MgVideoCipherEncryptArguments;
 
 _Static_assert(sizeof(MgVideoCipherEncryptArguments) == 24,
 	       "cipher encrypt arguments size");
@@ -139,14 +102,6 @@ _Static_assert(offsetof(MgVideoCipherEncryptArguments, blockIndex) == 12,
 _Static_assert(offsetof(MgVideoCipherEncryptArguments, uninterpretedMetadata) == 16,
 	       "cipher encrypt metadata offset");
 
-typedef struct MgVideoBlockRemoveArguments {
-	const int16_t *blockNumbers;
-	int blockCount;
-	const MgVideoUserBuffer *input;
-	unsigned int copySize;
-	uint8_t uninterpretedMetadata[8];
-} MgVideoBlockRemoveArguments;
-
 _Static_assert(sizeof(MgVideoBlockRemoveArguments) == 24,
 	       "block remove arguments size");
 _Static_assert(offsetof(MgVideoBlockRemoveArguments, blockNumbers) == 0,
@@ -160,13 +115,6 @@ _Static_assert(offsetof(MgVideoBlockRemoveArguments, copySize) == 12,
 _Static_assert(offsetof(MgVideoBlockRemoveArguments, uninterpretedMetadata) == 16,
 	       "block remove metadata offset");
 
-typedef struct MgVideoPlaybackQueryArguments {
-	const MgVideoUserBuffer *input;
-	int mode;
-	unsigned int copySize;
-	uint32_t uninterpretedMetadata;
-} MgVideoPlaybackQueryArguments;
-
 _Static_assert(sizeof(MgVideoPlaybackQueryArguments) == 16,
 	       "playback query arguments size");
 _Static_assert(offsetof(MgVideoPlaybackQueryArguments, input) == 0,
@@ -177,14 +125,6 @@ _Static_assert(offsetof(MgVideoPlaybackQueryArguments, copySize) == 8,
 	       "playback query copy size offset");
 _Static_assert(offsetof(MgVideoPlaybackQueryArguments, uninterpretedMetadata) == 12,
 	       "playback query metadata offset");
-
-typedef struct MgVideoKeyringReplaceArguments {
-	const MgVideoUserBuffer *keyring;
-	const MgVideoUserBuffer *input;
-	const MgVideoUserBuffer *recordInput;
-	const MgVideoUserBuffer *replacementInput;
-	uint8_t uninterpretedMetadata[8];
-} MgVideoKeyringReplaceArguments;
 
 _Static_assert(sizeof(MgVideoKeyringReplaceArguments) == 24,
 	       "keyring replace arguments size");
@@ -198,16 +138,6 @@ _Static_assert(offsetof(MgVideoKeyringReplaceArguments, replacementInput) == 12,
 	       "keyring replace replacement offset");
 _Static_assert(offsetof(MgVideoKeyringReplaceArguments, uninterpretedMetadata) == 16,
 	       "keyring replace metadata offset");
-
-typedef struct MgVideoPlaybackUpdateArguments {
-	const MgVideoUserBuffer *keyring;
-	const MgVideoUserBuffer *input;
-	const MgVideoUserBuffer *recordInput;
-	const MgVideoUserBuffer *replacementInput;
-	const MgVideoUserBuffer *optionInput;
-	const void *extensionInput;
-	uint8_t uninterpretedMetadata[8];
-} MgVideoPlaybackUpdateArguments;
 
 _Static_assert(sizeof(MgVideoPlaybackUpdateArguments) == 32,
 	       "playback update arguments size");
@@ -225,6 +155,7 @@ _Static_assert(offsetof(MgVideoPlaybackUpdateArguments, extensionInput) == 20,
 	       "playback update extension offset");
 _Static_assert(offsetof(MgVideoPlaybackUpdateArguments, uninterpretedMetadata) == 24,
 	       "playback update metadata offset");
+
 
 typedef union MgVideoRecordSequence {
 	uint8_t bytes[4];
@@ -529,13 +460,6 @@ int onVideoProcessKill(int processId, struct ProcEventParam *event,
 		       void *common);
 int onVideoProcessExit(int processId, struct ProcEventParam *event,
 		       void *common);
-
-typedef struct MgVideoFileGroupInfo {
-	MagicGateFileIdentity identity;
-	uint64_t creationTick;
-	uint64_t modificationTick;
-	uint32_t zeroTrailer[4];
-} MgVideoFileGroupInfo;
 
 _Static_assert(sizeof(MgVideoFileGroupInfo) == 48, "video file group info size");
 

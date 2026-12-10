@@ -547,10 +547,10 @@ int SceMarlin_2FD092BD(MlnRightsInfo *info)
 	return MlnConvertResult(MlnRightsInfoFree(MLN_HEAP_SECURE, info));
 }
 
-int SceMarlin_2F1E4047(MlnServiceContext *context, int id, unsigned int offset, unsigned int size,
-		       unsigned int *position, unsigned int count)
+int SceMarlin_2F1E4047(MlnServiceContext *context, int id, unsigned int size, void *input,
+		       unsigned int *outputSize, void *output)
 {
-	return MlnImpl_81016844(context, id, offset, size, position, count);
+	return MlnImpl_81016844(context, id, size, input, outputSize, output);
 }
 
 int SceMarlin_EB4A1345(MlnServiceContext *context, int id, int value, unsigned int firstSize,

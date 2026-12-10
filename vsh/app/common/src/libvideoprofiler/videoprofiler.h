@@ -8,28 +8,33 @@
 
 #include <scetypes.h>
 
-/* the files a video's profile names (each path is the caller's, freed with delete[]) */
+/*
+ * the files a video's profile names: one per extension of the files kept beside the video
+ * (each path is the caller's, freed with delete[])
+ */
 class VideoProfilerFileList {
 public:
-	virtual void Reserved0() = 0;
-	virtual void Reserved1() = 0;
-	virtual void Reserved2() = 0;
+	virtual ~VideoProfilerFileList() {}
+	virtual const char *const *GetExtensions() = 0;
 	virtual int GetCount() = 0;
-	virtual void Reserved4() = 0;
-	virtual void GetPath(int index, char **path) = 0;
+	virtual int MakePath(const char *extension, char **path) = 0;
+	virtual int GetPath(int index, char **path) = 0;
+	virtual int Open() = 0;
+	virtual int Close() = 0;
 };
 
-/* a video's profile */
+class VideoProfilerMovie;
+
+/* a video's profile: the movie read from the file, and the files kept beside it */
 class VideoProfilerContent {
 public:
-	virtual void Reserved0() = 0;
-	virtual void Reserved1() = 0;
-	virtual void Reserved2() = 0;
-	virtual void Reserved3() = 0;
-	virtual void Reserved4() = 0;
-	virtual void Reserved5() = 0;
-	virtual void GetFileList(VideoProfilerFileList **list) = 0;
-	virtual void ReleaseFileList(VideoProfilerFileList *list) = 0;
+	virtual ~VideoProfilerContent() {}
+	virtual int GetMovie(VideoProfilerMovie **movie) = 0;
+	virtual int ReleaseMovie(VideoProfilerMovie *movie) = 0;
+	virtual int GetHandle(void **handle) = 0;
+	virtual int GetType() = 0;
+	virtual int GetFileList(VideoProfilerFileList **list) = 0;
+	virtual int ReleaseFileList(VideoProfilerFileList *list) = 0;
 };
 
 /* the profiler, a stateless object of the caller's */
