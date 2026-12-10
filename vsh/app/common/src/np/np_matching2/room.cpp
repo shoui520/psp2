@@ -26,3 +26,30 @@ void Room::registerMessageCallback(SceNpMatching2RoomMessageCallback cbFunc, voi
 	s_messageCallback = cbFunc;
 	s_messageCallbackArg = cbFuncArg;
 }
+
+int npMatching2MakeRoomMemberDataExternalList(const SceNpMatching2RoomMemberDataExternal *member,
+	SceUShort16 memberNum, SceNpMatching2RoomMemberDataExternal **list)
+{
+	SceNpMatching2RoomMemberDataExternal *array;
+	SceNpMatching2RoomMemberDataExternal *prev;
+	SceUShort16 i;
+
+	if (member == NULL)
+		return 0;
+	array = (SceNpMatching2RoomMemberDataExternal *)npMatching2Malloc(sizeof(*array) * memberNum);
+	if (array == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	sceClibMemset(array, 0, sizeof(*array) * memberNum);
+	prev = NULL;
+	for (i = 0; i < memberNum; i++) {
+		array[i].joinDate = member[i].joinDate;
+		array[i].role = member[i].role;
+		sceClibMemcpy_safe(&array[i].npId, &member[i].npId, sizeof(SceNpId));
+		if (prev != NULL)
+			prev->next = &array[i];
+		prev = &array[i];
+	}
+	if (list != NULL)
+		*list = array;
+	return 0;
+}

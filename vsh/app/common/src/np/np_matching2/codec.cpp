@@ -7,6 +7,20 @@
 #include <skeleton.h>
 #include "np_matching2_internal.h"
 
+STUB_FUNC(int, npMatching2EncodeGetRoomMemberDataExternalListRequest, (void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
+	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum))
+STUB_FUNC(int, npMatching2DecodeGetRoomMemberDataExternalListReply, (const void *data,
+	SceSize size, SceUShort16 *memberNum, SceNpMatching2RoomMemberDataExternal **member))
+
+void npMatching2FreeRoomMemberDataExternalArray(SceNpMatching2RoomMemberDataExternal *member,
+	SceUShort16 memberNum)
+{
+	if (member != NULL)
+		npMatching2Free(member);
+}
+
 STUB_FUNC(int, npMatching2EncodeGetWorldInfoListRequest, (void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey))
 STUB_FUNC(int, npMatching2DecodeGetWorldInfoListReply, (const void *data, SceSize size,
@@ -31,6 +45,3 @@ STUB_FUNC(int, npMatching2EncodeLoginRequest, (void *buf, SceSize size,
 STUB_FUNC(int, npMatching2DecodeLoginReply, (const void *data, SceSize size, SceUInt32 *userId,
 	NpMatching2ServerData *sessionData, NpMatching2ServerData *sessionKey,
 	NpMatching2ServerData *keepAliveData, SceUShort16 *keepAliveInterval))
-
-/* signaling's (0x81013c28), here until signaling.cpp has it */
-STUB_FUNC(int, npMatching2SignalingGetPort, (SceUShort16 *port))

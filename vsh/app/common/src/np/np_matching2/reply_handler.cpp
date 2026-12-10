@@ -6,6 +6,59 @@
 
 #include "np_matching2_internal.h"
 
+GetRoomMemberDataExternalListHandler::GetRoomMemberDataExternalListHandler(
+	AutoPtr<Message> &message, MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_GET_ROOM_MEMBER_DATA_EXTERNAL_LIST),
+	m_worldNumber(0), m_roomNumber(0), m_message(message), m_context(context)
+{
+}
+
+GetRoomMemberDataExternalListHandler::~GetRoomMemberDataExternalListHandler()
+{
+}
+
+bool GetRoomMemberDataExternalListHandler::setParam(
+	const SceNpMatching2GetRoomMemberDataExternalListRequest *param)
+{
+	m_worldNumber = NP_MATCHING2_ID_WORLD(param->roomId);
+	m_roomNumber = NP_MATCHING2_ID_ROOM(param->roomId);
+	return true;
+}
+
+int GetRoomMemberDataExternalListHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeGetRoomMemberDataExternalListRequest(buf, size, getRequestId(),
+		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber, m_roomNumber,
+		NULL, 0);
+}
+
+int GetRoomMemberDataExternalListHandler::decode(const void *data, SceSize size)
+{
+	SceUShort16 memberNum;
+	SceNpMatching2RoomMemberDataExternal *member;
+	SceNpMatching2GetRoomMemberDataExternalListResponse response;
+	int ret;
+
+	member = NULL;
+	memberNum = 0;
+	sceClibMemset(&response, 0, sizeof(response));
+	ret = npMatching2DecodeGetRoomMemberDataExternalListReply(data, size, &memberNum, &member);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2MakeRoomMemberDataExternalList(member, memberNum,
+		&response.roomMemberDataExternal);
+	if (ret >= 0) {
+		response.roomMemberDataExternalNum = memberNum;
+		complete(&response);
+	}
+	npMatching2FreeRoomMemberDataExternalListResponse(&response, 0);
+	if (member != NULL)
+		npMatching2FreeRoomMemberDataExternalArray(member, memberNum);
+	return ret;
+}
+
 GetWorldInfoListHandler::GetWorldInfoListHandler(SceNpMatching2ServerId serverId,
 	AutoPtr<Message> &message, MessageContext *context)
 	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_GET_WORLD_INFO_LIST), m_serverId(serverId),
@@ -97,6 +150,35 @@ MessageContext::~MessageContext()
 {
 }
 
+void npMatching2FreeNpId(SceNpId *npId, int freeSelf)
+{
+	if (npId != NULL && freeSelf == 1)
+		npMatching2Free(npId);
+}
+
+void npMatching2FreeRoomMemberDataExternal(SceNpMatching2RoomMemberDataExternal *member,
+	int freeSelf)
+{
+	if (member == NULL)
+		return;
+	npMatching2FreeNpId(&member->npId, 0);
+	if (freeSelf == 1)
+		npMatching2Free(member);
+}
+
+/* the members are one array, linked through next */
+void npMatching2FreeRoomMemberDataExternalList(SceNpMatching2RoomMemberDataExternal *member,
+	int memberNum)
+{
+	int i;
+
+	if (member == NULL)
+		return;
+	for (i = 0; i < memberNum; i++)
+		npMatching2FreeRoomMemberDataExternal(&member[i], 0);
+	npMatching2Free(member);
+}
+
 void npMatching2FreeWorldInfoListResponse(SceNpMatching2GetWorldInfoListResponse *response,
 	int freeSelf)
 {
@@ -104,6 +186,18 @@ void npMatching2FreeWorldInfoListResponse(SceNpMatching2GetWorldInfoListResponse
 		return;
 	if (response->world != NULL)
 		npMatching2Free(response->world);
+	if (freeSelf == 1)
+		npMatching2Free(response);
+}
+
+void npMatching2FreeRoomMemberDataExternalListResponse(
+	SceNpMatching2GetRoomMemberDataExternalListResponse *response, int freeSelf)
+{
+	if (response == NULL)
+		return;
+	if (response->roomMemberDataExternal != NULL)
+		npMatching2FreeRoomMemberDataExternalList(response->roomMemberDataExternal,
+			response->roomMemberDataExternalNum);
 	if (freeSelf == 1)
 		npMatching2Free(response);
 }

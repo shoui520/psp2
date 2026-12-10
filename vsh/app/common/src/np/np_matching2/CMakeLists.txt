@@ -17,6 +17,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	cxx.cpp
 	codec.cpp
 	signaling.cpp
+	signaling_echo.cpp
 	ctx.cpp
 	ctx_mgr.cpp
 	memory.cpp
@@ -25,12 +26,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	server.cpp
 	session.cpp
 	np_adapter.cpp
+	signaling_handler.cpp
 	host_list.cpp
 	transaction.cpp
 	request.cpp
 	ctx_visitor.cpp
 	handler.cpp
 	packet.cpp
+	signaling_proto.cpp
 	work_buffer.cpp
 	socket.cpp
 	mutex.cpp
@@ -40,6 +43,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	handler_factory.cpp
 	allocator.cpp
 	${npm2_sdk}/sha1/libsha1.c
+	../np_signaling/net_stun.c
 	${npm2_sdk}/hmac/sha1.c
 	${npm2_sdk}/hmac/libhmac.c
 	${npm2_sdk}/libsnc/i64ops.c
@@ -54,6 +58,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 # but the sockets' file inlined by size: the TCP socket's constructor and destructor sit in the SSL
 # socket's, its destructor in its deleting destructor
 set_source_files_properties(socket.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=32")
+# SceNpSignaling's STUN client, in C, which the C++ option above does not reach
+set_source_files_properties(../np_signaling/net_stun.c PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
 # the SDK's SHA1, HMAC and AES libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
 	${npm2_sdk}/sha1/libsha1.c

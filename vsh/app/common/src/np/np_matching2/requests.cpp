@@ -229,7 +229,34 @@ STUB_FUNC(int, GetLobbyInfoListRequest::run, (void))
 STUB_FUNC(int, GetRoomDataInternalRequest::run, (void))
 STUB_FUNC(int, GetRoomDataExternalListRequest::run, (void))
 STUB_FUNC(int, GetRoomMemberDataInternalRequest::run, (void))
-STUB_FUNC(int, GetRoomMemberDataExternalListRequest::run, (void))
+
+int GetRoomMemberDataExternalListRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GetRoomMemberDataExternalListHandler *handler =
+		new GetRoomMemberDataExternalListHandler(message, message.get());
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
 STUB_FUNC(int, GetRoomPeerAddrRequest::run, (void))
 STUB_FUNC(int, GetUserInfoListRequest::run, (void))
 STUB_FUNC(int, GrantRoomOwnerRequest::run, (void))

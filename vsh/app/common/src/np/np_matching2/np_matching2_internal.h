@@ -1192,6 +1192,43 @@ struct NpMatching2WorldInfo {
 };
 
 /* codec.cpp: the request and reply messages of the protocol, encoded and decoded */
+int npMatching2EncodeGetRoomMemberDataExternalListRequest(void *buf, SceSize size,
+	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2RoomNumber roomNumber,
+	const SceNpMatching2AttributeId *attrId, SceUInt32 attrIdNum);
+/* the members in one array, *member, to be freed with npMatching2FreeRoomMemberDataExternalArray */
+int npMatching2DecodeGetRoomMemberDataExternalListReply(const void *data, SceSize size,
+	SceUShort16 *memberNum, SceNpMatching2RoomMemberDataExternal **member);
+void npMatching2FreeRoomMemberDataExternalArray(SceNpMatching2RoomMemberDataExternal *member,
+	SceUShort16 memberNum);
+/* room.cpp: a copy of the decoded members, linked as the title's response lists them (name ours) */
+int npMatching2MakeRoomMemberDataExternalList(const SceNpMatching2RoomMemberDataExternal *member,
+	SceUShort16 memberNum, SceNpMatching2RoomMemberDataExternal **list);
+/* reply_handler.cpp: frees of the responses, each freeing the object itself when freeSelf is 1 (names ours) */
+void npMatching2FreeNpId(SceNpId *npId, int freeSelf);
+void npMatching2FreeRoomMemberDataExternal(SceNpMatching2RoomMemberDataExternal *member,
+	int freeSelf);
+void npMatching2FreeRoomMemberDataExternalList(SceNpMatching2RoomMemberDataExternal *member,
+	int memberNum);
+void npMatching2FreeRoomMemberDataExternalListResponse(
+	SceNpMatching2GetRoomMemberDataExternalListResponse *response, int freeSelf);
+
+/* the members of a room that are not in it themselves can see */
+class GetRoomMemberDataExternalListHandler : public RequestHandler {
+public:
+	GetRoomMemberDataExternalListHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~GetRoomMemberDataExternalListHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GetRoomMemberDataExternalListRequest *param);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
 int npMatching2EncodeGetWorldInfoListRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUInt32 userId, const NpMatching2ServerData *sessionKey);
 /* the worlds in one block, *world, to be freed with npMatching2Free */

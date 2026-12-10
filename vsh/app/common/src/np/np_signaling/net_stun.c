@@ -92,23 +92,6 @@ typedef struct NetStunPipeMsg {
 	SceUInt16 pad;
 } NetStunPipeMsg;
 
-typedef struct NetStunMappedResult {
-	SceNetInAddr mappedAddr;		/* +0x00 */
-	SceUInt16 mappedPort;			/* +0x04 */
-	SceUInt16 pad;				/* +0x06 */
-	int upnpFlags;				/* +0x08 */
-	SceNetInAddr upnpExtAddr;		/* +0x0C */
-} NetStunMappedResult;
-
-typedef struct NetStunNatResult {
-	SceNetInAddr mappedAddr;		/* +0x00 */
-	int mappingType;			/* +0x04 */
-	int portPreserve;			/* +0x08 */
-	int portDelta;				/* +0x0C */
-	int upnpFlags;				/* +0x10 */
-	SceNetInAddr upnpExtAddr;		/* +0x14 */
-} NetStunNatResult;
-
 typedef struct NetStunFilterResult {
 	int filteringType;			/* +0x00 */
 	int hairpinning;			/* +0x04 */
@@ -131,7 +114,6 @@ typedef struct NetStunCtx {
 	int sock;				/* +0x14 */
 	char serverHost[64];			/* +0x18..+0x57 */
 	SceUInt16 serverPort;			/* +0x58 */
-	SceUInt16 pad5A;			/* +0x5A */
 	NetStunAuthOpt authOpt;			/* +0x5C..+0x87 */
 	NetStunCallback cb;			/* +0x88 */
 	void *pktBuf;				/* +0x8C */

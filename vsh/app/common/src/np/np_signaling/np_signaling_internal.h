@@ -351,6 +351,24 @@ typedef struct NetStunAuthOpt {
 
 typedef void (*NetStunCallback)(SceUInt32 stunCtxId, SceUInt32 reqArg, int event, void *data);
 
+/* what a STUN context's callback gets with its mapped address and NAT type events */
+typedef struct NetStunMappedResult {
+	SceNetInAddr mappedAddr;		/* +0x00 */
+	SceUInt16 mappedPort;			/* +0x04 */
+	SceUInt16 pad;				/* +0x06 */
+	int upnpFlags;				/* +0x08 */
+	SceNetInAddr upnpExtAddr;		/* +0x0C */
+} NetStunMappedResult;
+
+typedef struct NetStunNatResult {
+	SceNetInAddr mappedAddr;		/* +0x00 */
+	int mappingType;			/* +0x04 */
+	int portPreserve;			/* +0x08 */
+	int portDelta;				/* +0x0C */
+	int upnpFlags;				/* +0x10 */
+	SceNetInAddr upnpExtAddr;		/* +0x14 */
+} NetStunNatResult;
+
 /* Internal imports not in standard SDK headers */
 extern int SceNetInternal_333F9CB3(int sock, unsigned int request, void *arg);
 extern int SceNetInternal_689B9D7D(unsigned int *out);
