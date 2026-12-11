@@ -81,7 +81,7 @@ public:
 /* An object events are sent to, with the object that sends them. */
 class BeEventListener : public BeObject {
 public:
-	virtual void OnEvent(BeObject *sender, BeEvent *event) = 0;
+	virtual bool OnEvent(BeObject *sender, BeEvent *event) = 0;
 };
 
 #endif

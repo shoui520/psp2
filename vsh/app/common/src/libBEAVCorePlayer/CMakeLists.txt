@@ -12,6 +12,7 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	be_os.cpp
 	be_mem.cpp
 	be_kind.cpp
+	be_component.cpp
 	be_mport_property.cpp
 	be_property.cpp
 	be_ringbuf_property.cpp
@@ -86,7 +87,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_component_desc.cpp
 )
 # the registries inline their hash map's destructor
-set_source_files_properties(be_stream_kind.cpp be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES
+set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES
 	COMPILE_OPTIONS -Xinlinesize=200)
 # the H.264 filter's destructor variants and constructors carry their own copies of the body
 set_source_files_properties(be_plugin.cpp PROPERTIES

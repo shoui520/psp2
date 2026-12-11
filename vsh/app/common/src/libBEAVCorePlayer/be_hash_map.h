@@ -83,8 +83,10 @@ public:
 		Lock();
 		for (bucket = 0; bucket < bucketCount; bucket++) {
 			if (!m_buckets[bucket].Init(BE_ARRAY_DEFAULT_GROWTH, DeleteEntry)) {
-				delete[] m_buckets;
-				m_buckets = 0;
+				if (m_buckets != 0) {
+					delete[] m_buckets;
+					m_buckets = 0;
+				}
 				Unlock();
 				return false;
 			}
