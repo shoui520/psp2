@@ -17,6 +17,7 @@
 #define BE_DESC_KIND_AU			15000
 #define BE_DESC_KIND_AU_AUDIO_FORMAT	15002
 #define BE_DESC_KIND_AU_MP3_FORMAT	15003
+#define BE_DESC_KIND_AU_AC3_FORMAT	15004
 #define BE_DESC_KIND_AU_SEQUENCE	15010
 #define BE_DESC_KIND_AU_FIRST		15011
 
@@ -101,6 +102,18 @@ public:
 	virtual ~BeAuAudioFormatDesc() {}
 
 	BeAuAudioFormatData m_data;
+};
+
+class BeAuAc3FormatData {
+public:
+	virtual ~BeAuAc3FormatData() {}
+	SceUInt32 fields;
+	SceUInt32 sampleRate;
+};
+
+class BeAuAc3FormatDesc : public BeComponentDesc {
+public:
+	BeAuAc3FormatData m_data;
 };
 
 /* BeAuMp3FormatData's fields: which of the values the unit's frame header gave. */

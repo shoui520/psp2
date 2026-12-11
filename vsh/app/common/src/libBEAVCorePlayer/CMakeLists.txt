@@ -76,6 +76,8 @@ set_source_files_properties(ls_os_plugin.cpp PROPERTIES
 # the player's SceBemp2sys wrappers and the components after them (0x81032998..0x81050000)
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_stream_info.cpp
+	be_ac3_parser.cpp
+	be_eac3_parser.cpp
 	be_message.cpp
 	be_auman_property.cpp
 	be_cc_component.cpp
