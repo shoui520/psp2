@@ -38,6 +38,16 @@ public:
 		return true;
 	}
 
+	int GetId()
+	{
+		return m_id;
+	}
+
+	int GetSerial()
+	{
+		return m_serial;
+	}
+
 	BeMessage *AddRef();
 	/* Drops a reference; the last one deletes the message. */
 	void Release();

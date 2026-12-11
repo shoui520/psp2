@@ -351,6 +351,11 @@ public:
 		return m_kind;
 	}
 
+	int GetValueCount()
+	{
+		return m_values.Count();
+	}
+
 	/* Whether other carries this property's name. */
 	bool IsSameName(BeProperty *other)
 	{

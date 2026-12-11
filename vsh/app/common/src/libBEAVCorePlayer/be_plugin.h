@@ -13,6 +13,10 @@
 #include <scetypes.h>
 #include "be_object.h"
 #include "be_hash_map.h"
+#include "be_component_desc.h"
+#include "be_au_desc.h"
+#include "be_payload.h"
+#include "be_port.h"
 
 #define BE_PLUGIN_REGISTRY_KIND		1000003
 #define BE_PLUGIN_REGISTRY_BUCKETS	32
@@ -23,15 +27,243 @@
 /* the last demultiplexer kind the registry knows without asking the stream kind table */
 #define BE_PLUGIN_LAST_DEMUX_KIND	10011
 
-struct BePluginInput;
+#define BE_PLUGIN_KIND			130000
+
+/* The plugins' tags, eight characters read as a big-endian 64-bit value. */
+#define BE_PLUGIN_TAG_MP4MDAT		0x6D70346D64617400ULL	/* "mp4mdat" */
+#define BE_PLUGIN_TAG_USEBOUND		0x757365626F756E64ULL	/* "usebound" */
+#define BE_PLUGIN_TAG_IGNBOUND		0x69676E626F756E64ULL	/* "ignbound" */
+
+/* The tags of the parameters SetParam takes. */
+#define BE_PLUGIN_PARAM_AVCBSFC		0x6176636273666300ULL	/* "avcbsfc": a BeAvcBsfConfig */
+#define BE_PLUGIN_PARAM_AVCCMP4		0x617663636D703400ULL	/* "avccmp4": the track's avcC box */
+
+/* The stream kind of H.264 video, the one the AVC filter serves. */
+#define BE_PLUGIN_STREAM_AVC		4
+
+/* The NAL unit types the AVC filter looks for. */
+#define BE_AVC_NAL_TYPE_MASK		0x1f
+#define BE_AVC_NAL_IDR			5
+#define BE_AVC_NAL_AUD			9
+
+/* A parameter for a plugin: the stream kind it is for, its tag and its data. */
+typedef struct BePluginParam {
+	int streamKind;
+	SceUInt64 tag;
+	const void *data;
+	uint32_t size;
+} BePluginParam;
+
+/* BE_PLUGIN_PARAM_AVCBSFC: the NAL length size and the SPS and PPS units, start codes included. */
+typedef struct BeAvcBsfConfig {
+	int nalLengthSize;
+	const void *config;
+	uint32_t configSize;
+} BeAvcBsfConfig;
+
+/*
+ * An access unit handed to a plugin: its data, its times when hasTimes, the output port to push
+ * it through, its stream's id and, when hasSequence, the sequence number it belongs to.
+ */
+typedef struct BePluginInput {
+	const uint8_t *data;
+	uint32_t size;
+	BeAuTimes times;
+	BePortBase *port;
+	int streamId;
+	int sequence;
+	bool hasSequence;
+	bool hasTimes;
+} BePluginInput;
 
 /* The common part of the plugins: the tag they were made for and the two operations. */
 class BePlugin : public BeNamedObject {
 public:
-	virtual void SetParam(const int *param) = 0;
+	BePlugin()
+	{
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual void SetParam(const BePluginParam *param) = 0;
+	/* Hands the access unit on in an "esstream" payload; false when it was not taken. */
 	virtual bool Run(BePluginInput *input) = 0;
 
 	SceUInt64 m_tag;
+};
+
+/* The plugins that answer the plugin interface. */
+class BeEsPlugin : public BePlugin {
+public:
+	static int GetVersion()
+	{
+		return 1;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_PLUGIN_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_PLUGIN_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+};
+
+/*
+ * "usebound": hands on only the access units whose times are known, each with its times, its
+ * sequence number when there is one and, on the stream's first unit, the first-unit mark.
+ */
+class BeUseboundPlugin : public BeEsPlugin {
+public:
+	BeUseboundPlugin()
+	{
+		m_started = false;
+		m_streamKind = -1;
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual void SetParam(const BePluginParam *param)
+	{
+		if (param != 0)
+			m_streamKind = param->streamKind;
+		m_started = false;
+	}
+
+	virtual bool Run(BePluginInput *input)
+	{
+		BeComponentDescRegistry *registry = g_beComponentDescRegistry;
+		BePortBase *port;
+		BePayload *payload;
+		BeComponentLink *link;
+		int count;
+
+		if (registry == 0)
+			return false;
+		port = input->port;
+		if (port == 0 || !input->hasTimes)
+			return false;
+		count = 0;
+		if (!port->GetFreeCount(&count) || count <= 0)
+			return false;
+		payload = new BePayload;
+		if (payload == 0)
+			return false;
+		link = registry->Create(BE_DESC_KIND_AU);
+		if (link != 0) {
+			BeAuDesc *desc = (BeAuDesc *)link->m_desc;
+			BeComponentLink *next;
+
+			if (desc != 0) {
+				desc->m_data.streamKind = m_streamKind;
+				desc->m_data.streamId = input->streamId;
+				g_beOsClib.memcpy(&desc->m_data.times, &input->times, sizeof(desc->m_data.times));
+			}
+			if (input->hasSequence) {
+				next = registry->Create(BE_DESC_KIND_AU_SEQUENCE);
+				if (next != 0) {
+					BeAuSequenceDesc *sequence = (BeAuSequenceDesc *)next->m_desc;
+
+					if (sequence != 0) {
+						sequence->m_data.sequence = input->sequence;
+						link->Append(next);
+					} else {
+						registry->Release(next);
+					}
+				}
+			}
+			if (!m_started) {
+				next = registry->Create(BE_DESC_KIND_AU_FIRST);
+				if (next != 0) {
+					if (next->m_desc != 0)
+						link->Append(next);
+					else
+						registry->Release(next);
+				}
+			}
+			if (payload->Set(input->data, input->size, 0, BE_PAYLOAD_TAG_ESSTREAM, link, 0) &&
+			    port->Push(payload, 0) && port->Flush()) {
+				m_started = true;
+				return true;
+			}
+			registry->Release(link);
+		}
+		delete payload;
+		return false;
+	}
+
+	static BePlugin *Create(int kind, SceUInt64 tag)
+	{
+		return new BeUseboundPlugin;
+	}
+
+	int m_streamKind;
+	bool m_started;
+};
+
+/*
+ * "ignbound": hands on every access unit, with its times and the other descriptors when its
+ * times are known.
+ */
+class BeIgnboundPlugin : public BeEsPlugin {
+public:
+	BeIgnboundPlugin()
+	{
+		m_started = false;
+		m_streamKind = -1;
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual void SetParam(const BePluginParam *param)
+	{
+		if (param != 0)
+			m_streamKind = param->streamKind;
+		m_started = false;
+	}
+
+	virtual bool Run(BePluginInput *input);
+
+	static BePlugin *Create(int kind, SceUInt64 tag)
+	{
+		return new BeIgnboundPlugin;
+	}
+
+	int m_streamKind;
+	bool m_started;
+};
+
+/*
+ * "mp4mdat" for H.264: turns the length-prefixed NAL units of an MP4 sample into a byte stream
+ * with start codes, putting the SPS and PPS units before the first unit and every IDR unit.
+ */
+class BeAvcBsfPlugin : public BeEsPlugin {
+public:
+	virtual ~BeAvcBsfPlugin();
+	virtual void SetParam(const BePluginParam *param);
+	virtual bool Run(BePluginInput *input);
+	BeAvcBsfPlugin();
+
+	static BePlugin *Create(int kind, SceUInt64 tag)
+	{
+		if (kind != BE_PLUGIN_STREAM_AVC || tag != BE_PLUGIN_TAG_MP4MDAT)
+			return 0;
+		return new BeAvcBsfPlugin;
+	}
+
+	uint32_t m_nalLengthSize;
+	uint8_t *m_config;
+	uint32_t m_configSize;
+	uint32_t m_configCapacity;
+	uint8_t *m_buffer;
+	uint32_t m_bufferCapacity;
+	bool m_configSent;
+	bool m_started;
 };
 
 /* Makes the plugin for a kind and tag; 0 when it does not serve them. */
