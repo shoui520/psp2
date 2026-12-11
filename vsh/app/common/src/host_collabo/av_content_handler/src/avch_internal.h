@@ -1161,6 +1161,13 @@ public:
 #define AVCH_MTP_FORMAT_UNDEFINED_IMAGE		0x3800
 #define AVCH_MTP_FORMAT_UNDEFINED_AUDIO		0xB900
 #define AVCH_MTP_FORMAT_UNDEFINED_VIDEO		0xB980
+/* the formats the handlers give by file name extension (m4t's code is the console's own) */
+#define AVCH_MTP_FORMAT_MP3			0x3009
+#define AVCH_MTP_FORMAT_EXIF_JPEG		0x3801
+#define AVCH_MTP_FORMAT_PNG			0x380B
+#define AVCH_MTP_FORMAT_M4T			0xB402
+#define AVCH_MTP_FORMAT_AAC			0xB903
+#define AVCH_MTP_FORMAT_MP4_CONTAINER		0xB982
 
 /* the background copy service's data blocks start with it */
 #define HOST_AVCH_BGCOPY_DATA_MAGIC	0xFEDCBA98
@@ -1646,8 +1653,7 @@ public:
 	virtual int queryObjects(const HostAvchQueryParam &query, int mode,
 				 HostAvchStatusMgr *status, int option);
 	virtual int getSpecifiedMetadata(const HostAvchMetadataRequest &request,
-					 HostAvchPropertyList *list, HostAvchStatusMgr *status,
-					 int option);
+					 HostAvchPropertyList *list, HostAvchStatusMgr *status);
 	virtual int getPropertyValue(const int *propertyId, SceUInt64 ohfi,
 				     HostAvchPropertyValue *value);
 	virtual int importObjects(const void *request, void *result, HostAvchStatusMgr *status,
@@ -1683,7 +1689,8 @@ public:
 	virtual int onFinalize();
 	/* STUB 29..39 */
 	virtual int beginMetagenSession(HostAvchStatusMgr *status);
-	virtual int getLocalFreeSpace(SceUInt64 *size);
+	/* whether ux0: holds what the call copies: asks the caller when it does not (name ours) */
+	virtual int checkLocalFreeSpace(HostAvchStatusMgr *status);
 	virtual int endMetagenSession(HostAvchStatusMgr *status);
 	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
 	virtual int importReceiveMetadata(const HostAvchMetadataRequest *request,
@@ -1723,7 +1730,7 @@ public:
 	virtual int receiveItemMetadata(HostAvchCopyItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
 				   HostAvchStatusMgr *status);
-	virtual int isExportSupported();
+	virtual int isExportSupported(HostAvchCopyItem *item);
 	/* the SQLite schema the handler's tables are in */
 	virtual paf::string getSchemaName() const
 	{
@@ -1745,7 +1752,7 @@ public:
 	virtual SceUInt64 toObjectHandle(SceUInt32 handle);
 	/* STUB 70 */
 	virtual int receiveObjectInfo(HostAvchCopyItem *item);
-	virtual int onObjectInfoReceived();
+	virtual int onObjectInfoReceived(HostAvchCopyItem *item);
 	/* STUB 72..74 */
 	virtual int checkCopyResult(HostAvchCopyItem *item);
 	virtual int copyItem(HostAvchCopyItem *item);
@@ -1754,7 +1761,8 @@ public:
 	/* the MTP object format code for a file name (0x3000, undefined, unless overridden) */
 	virtual int getObjectFormat(const paf::string &fileName);
 	virtual int getRootHandle(int *handle);
-	virtual void onCopyEnd();
+	/* normalizePath's way back: the console's path for a path the host knows (name ours) */
+	virtual void denormalizePath(paf::string *path);
 	/* STUB 78, 79 */
 	virtual int exportObject(HostAvchCopyItem *item, int mode, SceUInt64 ohfi, int option);
 	virtual int removePartialFile(HostAvchCopyItem *item);
@@ -1936,7 +1944,7 @@ public:
 	virtual int beginCopy(const void *request, HostAvchStatusMgr *status);
 	virtual int importPrepareItem(HostAvchCopyItem *item);
 	virtual int importRegisterContent(HostAvchCopyItem *item);
-	virtual int onObjectInfoReceived();
+	virtual int onObjectInfoReceived(HostAvchCopyItem *item);
 	virtual int checkCopyResult(HostAvchCopyItem *item);
 	virtual int copyItem(HostAvchCopyItem *item);
 
@@ -2016,7 +2024,7 @@ public:
 	virtual void normalizePath(paf::string *path);
 	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual void onExportEnd(HostAvchCopyItem *item);
-	virtual int isExportSupported();
+	virtual int isExportSupported(HostAvchCopyItem *item);
 	virtual paf::string getDatabasePath() const
 	{
 		return "ux0:/mms/photo/AVContent.db";
@@ -2039,9 +2047,10 @@ public:
 	{
 		return "photo";
 	}
-	virtual int onObjectInfoReceived();
+	virtual int onObjectInfoReceived(HostAvchCopyItem *item);
 	virtual int getObjectFormat(const paf::string &fileName);
-	virtual void onCopyEnd();
+	/* photo0:/ under ux0:/picture/ */
+	virtual void denormalizePath(paf::string *path);
 	virtual int removePartialFile(HostAvchCopyItem *item);
 	virtual int getThumbnailType(int callType);
 

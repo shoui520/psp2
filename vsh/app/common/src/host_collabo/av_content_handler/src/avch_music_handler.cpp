@@ -27,3 +27,27 @@ int AvContentHandlerMusic::exportFillObjectInfo(MtpClientObjectData *info, HostA
 	info->format = AVCH_MTP_FORMAT_UNDEFINED_AUDIO;
 	return AvContentHandlerBase::exportFillObjectInfo(info, item);
 }
+
+int AvContentHandlerMusic::getObjectFormat(const paf::string &fileName)
+{
+	int format = AVCH_MTP_FORMAT_UNDEFINED;
+	paf::string::size_type pos = fileName.rfind('.');
+
+	if (pos != paf::string::npos) {
+		paf::string ext = fileName.substr(pos + 1, paf::string::npos);
+
+		if (ext == "mp3")
+			format = AVCH_MTP_FORMAT_MP3;
+		else if (ext == "m4a" || ext == "mp4")
+			format = AVCH_MTP_FORMAT_AAC;
+	}
+	return format;
+}
+
+paf::string AvContentHandlerMusic::getPreviewPath() const
+{
+	paf::string dir("ux0:/music/temp/avch/preview");
+	paf::string base = dir + "/";
+
+	return base + makeUniqueName();
+}

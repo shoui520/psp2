@@ -8,6 +8,7 @@
 #include <std/string>
 #include <dir/dir.h>
 #include <file/localfile.h>
+#include <common/string_util.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 
@@ -131,4 +132,50 @@ int AvContentHandlerVideo::exportFillObjectInfo(MtpClientObjectData *info, HostA
 {
 	info->format = AVCH_MTP_FORMAT_UNDEFINED_VIDEO;
 	return AvContentHandlerBase::exportFillObjectInfo(info, item);
+}
+
+/* a DRM video is checked as the video base does it, any other as every handler does */
+int AvContentHandlerVideo::importCheckItem(HostAvchCopyItem *item)
+{
+	HostAvchPropertyValue value;
+	int ret;
+
+	if (item->m_properties.Get(HOST_AVCH_PROPERTY_IS_DRM, &value) != 0 || !value.m_bool)
+		ret = AvContentHandlerBase::importCheckItem(item);
+	else
+		ret = AvContentHandlerVideoBase::importCheckItem(item);
+	return ret;
+}
+
+int AvContentHandlerVideo::notifyProgress(int event, const HostAvchPropertyList *list,
+					  HostAvchStatusMgr *status)
+{
+	HostAvchPropertyValue value;
+	int ret;
+
+	if (list->Get(HOST_AVCH_PROPERTY_IS_DRM, &value) != 0 || !value.m_bool)
+		ret = AvContentHandlerBase::notifyProgress(event, list, status);
+	else
+		ret = AvContentHandlerVideoBase::notifyProgress(event, list, status);
+	return ret;
+}
+
+int AvContentHandlerVideo::getObjectFormat(const paf::string &fileName)
+{
+	int format = AVCH_MTP_FORMAT_UNDEFINED;
+	paf::string ext = avchToLower(paf::common::StripFilename(fileName, "E"));
+
+	if (ext == "mp4")
+		format = AVCH_MTP_FORMAT_MP4_CONTAINER;
+	else if (ext == "m4t")
+		format = AVCH_MTP_FORMAT_M4T;
+	return format;
+}
+
+paf::string AvContentHandlerVideo::getPreviewPath() const
+{
+	paf::string dir("ux0:/video/temp/avch/preview");
+	paf::string base = dir + "/";
+
+	return base + makeUniqueName();
 }

@@ -8,6 +8,7 @@
 #include <std/string>
 #include <file/localfile.h>
 #include "avch_internal.h"
+#include "avch_mtp_client_manager.h"
 
 AvContentHandlerMedia::AvContentHandlerMedia() : AvContentHandlerBase(NULL)
 {
@@ -29,6 +30,11 @@ AvContentHandlerMedia::~AvContentHandlerMedia()
 #define AVCH_STATE_FOLDER_REGISTERED		73
 #define AVCH_STATE_CONTENT_NOTIFYING		74
 #define AVCH_STATE_CONTENT_NOTIFIED		75
+
+/* an item whose copy had started; an item done, or failed (names ours) */
+#define AVCH_STATE_COPY_STARTED			20
+#define AVCH_STATE_ITEM_DONE			35
+#define AVCH_STATE_ITEM_FAILED			60
 
 /* what HostAvchFolderRegisterInfo::m_kind gives */
 #define AVCH_FOLDER_KIND_IMPORT			1
@@ -157,5 +163,32 @@ int AvContentHandlerMedia::copyItem(HostAvchCopyItem *item)
 		if (ret != SCE_OK)
 			item->m_error = ret;
 	}
+	return ret;
+}
+
+/* the item's info came: the copy is checked, then made (an item the copy started is made) */
+int AvContentHandlerMedia::onObjectInfoReceived(HostAvchCopyItem *item)
+{
+	int ret;
+
+	if (item->m_statusMgr->m_state == AVCH_STATE_COPY_STARTED) {
+		ret = copyItem(item);
+	} else {
+		ret = checkCopyResult(item);
+		if (ret == SCE_OK && item->m_conflictOption == 0) {
+			if (item->m_record.get() == NULL && isCanceled(item->m_statusMgr)) {
+				m_mtpClientManager->RequestCancel();
+				ret = SCE_AVCH_ERROR_ABORTED;
+			} else {
+				ret = copyItem(item);
+			}
+		}
+	}
+	MetagenSession::setReceivingItem(false);
+	MetagenSession::setFinishingCopy(false);
+	if (ret != SCE_OK)
+		item->m_statusMgr->SetState(AVCH_STATE_ITEM_FAILED, item);
+	else
+		item->m_statusMgr->SetState(AVCH_STATE_ITEM_DONE, item);
 	return ret;
 }

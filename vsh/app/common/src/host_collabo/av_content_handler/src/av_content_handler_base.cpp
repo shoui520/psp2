@@ -1292,7 +1292,7 @@ int AvContentHandlerBase::addThumbnail(const HostAvchMetadataRequest &request, i
  */
 int AvContentHandlerBase::getSpecifiedMetadata(const HostAvchMetadataRequest &request,
 					       HostAvchPropertyList *list,
-					       HostAvchStatusMgr *status, int option)
+					       HostAvchStatusMgr *status)
 {
 	if (request.m_ohfi == (SceUInt64)-1)
 		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
@@ -1600,7 +1600,7 @@ int avchSetHostParam(const HostAvchHostParam &param)
 	return ret;
 }
 
-int AvContentHandlerBase::isExportSupported()
+int AvContentHandlerBase::isExportSupported(HostAvchCopyItem *item)
 {
 	return 1;
 }
@@ -1751,7 +1751,7 @@ void AvContentHandlerBase::mtpNotifyGetThumbnailMeta(HostAvchObjectInfo &object,
 	}
 }
 
-int AvContentHandlerBase::onObjectInfoReceived()
+int AvContentHandlerBase::onObjectInfoReceived(HostAvchCopyItem *item)
 {
 	return 0;
 }
@@ -1790,6 +1790,82 @@ int AvContentHandlerBase::checkCopyResult(HostAvchCopyItem *item)
 		item->m_error = ret;
 	}
 	return ret;
+}
+
+/* a path for a preview the call makes: under the preview folder, named from the clock */
+paf::string AvContentHandlerBase::getPreviewPath() const
+{
+	paf::string dir("ux0:/temp/auto_delete/AVCH/preview");
+	paf::string base = dir + "/";
+
+	return base + makeUniqueName();
+}
+
+/* the call states around the finishing of an imported item */
+#define AVCH_STATE_ITEM_FINISHING	13
+#define AVCH_STATE_ITEM_FINISHED	14
+
+int AvContentHandlerBase::checkLocalFreeSpace(HostAvchStatusMgr *status)
+{
+	SceUInt64 total = 0;
+	SceUInt64 free = 0;
+	int ret = avchGetDeviceSize("ux0:", &total, &free);
+
+	if (ret != SCE_OK) {
+		ret = SCE_OK;
+	} else if (status->m_totalSize >= free) {
+		SceUInt64 needed = status->m_totalSize - free;
+
+		if ((SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1,
+						  SCE_AVCH_ERROR_NO_FREE_SPACE, &needed) == HOST_AVCH_STATUS_ERROR)
+			ret = SCE_AVCH_ERROR_ABORTED;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::setupImportRequest(HostAvchMetadataRequest *request, int kind)
+{
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_TITLE);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_CONTENT_SIZE);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_HOST_FILE_NAME);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_AVCH_ID);
+	return 0;
+}
+
+int AvContentHandlerBase::importReceiveMetadata(const HostAvchMetadataRequest *request,
+						HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+	HostAvchPropertyList list;
+
+	if (request->m_propertyIds.size() != 0) {
+		ret = getSpecifiedMetadata(*request, &list, item->m_statusMgr);
+		if (ret == SCE_OK)
+			paf::swap(item->m_properties.m_values, list.m_values);
+	}
+	return ret;
+}
+
+/* an item without a host file name is overwritten in place */
+void AvContentHandlerBase::importFinishItem(HostAvchCopyItem *item)
+{
+	item->m_statusMgr->SetState(AVCH_STATE_ITEM_FINISHING, NULL);
+
+	HostAvchPropertyValue value;
+
+	prepareOverwrite(item, item->m_properties.Get(HOST_AVCH_PROPERTY_HOST_FILE_NAME, &value) != 0);
+	item->m_statusMgr->SetState(AVCH_STATE_ITEM_FINISHED, NULL);
+}
+
+/* a new folder under the content root for what is imported */
+paf::string AvContentHandlerBase::getImportDir(SceUInt64 parentOhfi) const
+{
+	paf::string dir;
+
+	dir = getContentRootPath();
+	dir.append(makeUniqueName());
+	paf::Dir::CreateRecursive(dir.c_str());
+	return dir;
 }
 
 /* the call states around an export's sending of an item */
@@ -2107,7 +2183,7 @@ int AvContentHandlerBase::getRootHandle(int *handle)
 	return 0;
 }
 
-void AvContentHandlerBase::onCopyEnd()
+void AvContentHandlerBase::denormalizePath(paf::string *path)
 {
 }
 

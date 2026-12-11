@@ -10,6 +10,7 @@
 #include <sysmodule/sysmodule.h>
 #include <sysmodule/sysmodule_ids.h>
 #include <libScePhotoExport/photo_export.h>
+#include <common/path.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 
@@ -152,7 +153,26 @@ public:
 	static SceUInt32 s_index;
 
 private:
-	static SceBool CancelCallback(void *userdata);
+	/* the export asks whether to stop: the call's cancel check, then the one given */
+	static SceBool CancelCallback(void *userdata)
+	{
+		if (userdata == NULL)
+			sceClibPrintf("AVCH: !!assert %d:%s(): userdata \n", 312, "CancelCallback");
+
+		CallbackParam *param = static_cast<CallbackParam *>(userdata);
+		HostAvchPhotoImporter *importer = param->m_importer;
+		HostAvchStatusMgr *status = importer->m_items[s_index]->m_statusMgr;
+		HostAvchCancelCallback statusCancel = status->m_callback.m_cancelCb;
+		void *statusArg = status->m_callback.m_cancelArg;
+
+		if (statusCancel != NULL && !importer->m_ignoreStatusCancel && statusCancel(statusArg))
+			return 1;
+		HostAvchCancelCallback cancelCb = param->m_cancel.m_func;
+
+		if (cancelCb == NULL)
+			sceClibPrintf("AVCH: !!assert %d:%s(): cancelCb \n", 330, "CancelCallback");
+		return cancelCb(param->m_cancel.m_userdata);
+	}
 
 	/* the export finished an item: the next one is in progress */
 	static void ProgressCallback(void *userdata, SceInt32 progress)
@@ -383,4 +403,111 @@ int AvContentHandlerPhoto::getHostStorageSize(int storageId, MtpClientStorageSiz
 										  : size->objectCount;
 	}
 	return ret;
+}
+
+/* the format a photo is not exported in: avchConvertHostFileFormatType's for the host's 28 */
+#define AVCH_PHOTO_FORMAT_NO_EXPORT	0x20001
+
+int AvContentHandlerPhoto::isExportSupported(HostAvchCopyItem *item)
+{
+	HostAvchPropertyValue value;
+
+	if (item->m_properties.Get(HOST_AVCH_PROPERTY_FORMAT, &value) != 0 ||
+	    value.m_int != AVCH_PHOTO_FORMAT_NO_EXPORT)
+		return AvContentHandlerBase::isExportSupported(item);
+	return 0;
+}
+
+/* an overwrite writes to the overwritten file's folder */
+int AvContentHandlerPhoto::removePartialFile(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+
+	if (item->m_conflictResult == AVCH_CONFLICT_OVERWRITE) {
+		ret = AvContentHandlerBase::removePartialFile(item);
+		if (ret == SCE_OK) {
+			paf::string dir;
+			paf::string file;
+
+			paf::common::path::Split(item->m_dstName, dir, file);
+			if (dir.length() != 0)
+				item->m_dir = dir;
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerPhoto::getObjectFormat(const paf::string &fileName)
+{
+	int format = AVCH_MTP_FORMAT_UNDEFINED;
+	paf::string::size_type pos = fileName.rfind('.');
+
+	if (pos != paf::string::npos) {
+		paf::string ext = fileName.substr(pos + 1, paf::string::npos);
+
+		if (ext == "png")
+			format = AVCH_MTP_FORMAT_PNG;
+		else if (ext == "jpg")
+			format = AVCH_MTP_FORMAT_EXIF_JPEG;
+	}
+	return format;
+}
+
+/* the thumbnail is not asked for over connection type 2 */
+int AvContentHandlerPhoto::setupImportRequest(HostAvchMetadataRequest *request, int kind)
+{
+	if (avchGetConnectionType() != 2)
+		request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_THUMBNAIL);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_FORMAT);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_CODEC);
+	return AvContentHandlerBase::setupImportRequest(request, kind);
+}
+
+paf::string AvContentHandlerPhoto::getPreviewPath() const
+{
+	paf::string dir("ux0:/picture/temp/avch/preview");
+	paf::string base = dir + "/";
+
+	return base + makeUniqueName();
+}
+
+/* the picture folder as the host knows it */
+#define AVCH_PHOTO_LOCAL_ROOT	"ux0:/picture/"
+#define AVCH_PHOTO_HOST_ROOT	"photo0:/"
+
+/* whether str starts with prefix (name ours) */
+static inline bool avchHasPrefix(const paf::string &str, const char *prefix)
+{
+	bool ret = false;
+	paf::string::size_type length = sce_paf_strlen(prefix);
+	paf::string head(prefix);
+
+	if (sce_paf_strcmp(str.substr(0, length).c_str(), head.c_str()) == 0)
+		ret = true;
+	return ret;
+}
+
+/* a path under the picture folder is given under photo0:/ */
+void AvContentHandlerPhoto::normalizePath(paf::string *path)
+{
+	if (avchHasPrefix(*path, AVCH_PHOTO_LOCAL_ROOT)) {
+		paf::string rest =
+			path->substr(sce_paf_strlen(AVCH_PHOTO_LOCAL_ROOT), paf::string::npos);
+
+		if (rest.length() != 0 && rest[0] == '/')
+			rest.erase(0, 1);
+		*path = paf::string(AVCH_PHOTO_HOST_ROOT) + rest;
+	}
+}
+
+void AvContentHandlerPhoto::denormalizePath(paf::string *path)
+{
+	paf::string hostPath(*path);
+	paf::string::size_type pos = hostPath.find(AVCH_PHOTO_HOST_ROOT);
+
+	if (pos != paf::string::npos) {
+		*path = AVCH_PHOTO_LOCAL_ROOT;
+		pos = hostPath.find('/');
+		path->append(hostPath.substr(pos + 1, paf::string::npos));
+	}
 }

@@ -1738,7 +1738,7 @@ int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPro
 
 				HostAvchBrowseStatusMgr status(request.m_callback, s_contentType);
 
-				ret = g_avContentHandler->getSpecifiedMetadata(request, list, &status, 0);
+				ret = g_avContentHandler->getSpecifiedMetadata(request, list, &status);
 			}
 		}
 	}
