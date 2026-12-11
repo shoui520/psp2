@@ -857,6 +857,8 @@ public:
 	paf::intrusive_ptr<HostContentCacheObject> findObject(SceUInt64 parentOhfi, int index);
 	/* the cache no longer lists a folder */
 	void clearParent();
+	/* drops every block and request (the host reset) */
+	void clear();
 
 	static void cbJobCancelled(HostContentCacheJob *job, void *userdata);
 	static void cbJobRemoved(uint32_t slot, paf::common::SharedPtr<paf::job::JobItem> job,
@@ -864,7 +866,6 @@ public:
 
 private:
 	int createBlocks();
-	void clear();
 	int startJob(SceUInt64 folder, SceUInt32 index,
 		     paf::intrusive_ptr<HostContentCacheBlock> block);
 	/* a job reads the block of index already */
@@ -1335,6 +1336,8 @@ public:
 	bool isCanceled() const;
 	int getContentType() const;
 	void setAccessing(bool accessing);
+	/* a setAccessing(true) call is not yet undone */
+	bool isAccessing();
 	bool isAccessing() const;
 	int setFilter(int stage, const HostAvchCallback &filter);
 	int setFolderHandler(HostAvchFolderHandler *handler);
@@ -1716,9 +1719,40 @@ int avchCancel(void);
 int avchFindFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi);
 /* the properties request asks for (6D03050B, not written yet) */
 int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPropertyList *list);
-/* 770334A5 sets the module and a handler up, 34940511 (not written yet) tears them down */
+/* 770334A5 sets the module and a handler up, 34940511 tears them down */
 int avchInitialize(const HostAvchInitParam *param);
 int avchFinalize(void);
+
+/* the host the console is linked with, as the link callbacks get it (names ours) */
+class HostAvchLinkInfo {
+public:
+	HostAvchLinkInfo() : m_link(0), m_kind(0)
+	{
+	}
+
+	__attribute__((always_inline)) ~HostAvchLinkInfo()
+	{
+	}
+
+	int m_link;		/* avchGetConnectionType(): 1 USB, 2 Wi-Fi */
+	int m_kind;		/* avchClassifyHost(), or the assigned host's type over Wi-Fi */
+	paf::string m_name;
+};
+
+/*
+ * Told of a change of the host link: notify is false for a link the console asked for,
+ * state 1 (reason 3), 2 (reason 8 or 9), -1 (reason 0), 3, 5 (from standby) or 0
+ */
+typedef void (*HostAvchLinkCallback)(bool notify, const HostAvchLinkInfo *info, int state,
+				     void *arg);
+
+/* 3FB66BFB adds a link callback and returns its id, E3435CB9 removes the one of id */
+int avchRegisterLinkCallback(HostAvchLinkCallback callback, void *arg);
+int avchUnregisterLinkCallback(int id);
+/* E001CA4A: the host linked now */
+int avchGetLinkInfo(HostAvchLinkInfo *info);
+/* 146021A6: whether the host was reset since the last call; the cache is dropped if so */
+int avchCheckHostReset(void);
 /*
  * 6A9AF66A: the mode the init export and the photo import read; with 1 the init export reads
  * the host's details and the photo import falls back to the global heap (names ours)

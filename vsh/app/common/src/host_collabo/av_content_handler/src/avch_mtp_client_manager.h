@@ -44,8 +44,8 @@ int SceMtpClient_4FF4AB63(MtpClient *self, void *buf, int request, SceSize size,
 			  SceSize *outRead);
 int SceMtpClient_513E056C(MtpClient *self, int notification, const MtpBgCopyNotifyInfo *info);
 int SceMtpClient_51AC1C9D(MtpClient *self, int capability, void *value);
-int SceMtpClient_55E889EB(MtpStatusObserver *self, void (*onConnect)(int, const void *),
-			  void (*onStatus)(const void *));
+int SceMtpClient_55E889EB(MtpStatusObserver *self, void (*onConnect)(bool, const MtpClientStatus *),
+			  void (*onStatus)(const MtpClientStatus *));
 int SceMtpClient_566A3331(MtpClient *self, SceUInt64 ohfi, void *objectData);
 int SceMtpClient_5A91E79A(MtpClient *self, int handle, SceUInt64 *outOhfi);
 int SceMtpClient_5D0B186B(MtpClient *self, const char *path, int option, int flags, int *result);
@@ -155,8 +155,8 @@ public:
 	int MarlinSharedInfoAcq(const char *path, int option, int *result);
 	int SearchObject(int ohfi, const char *name, int searchFlags, int *result, int *status);
 	void RequestCancel();
-	int SetStatusCallback(void (*onConnect)(int, const void *),
-			      void (*onStatus)(const void *));
+	int SetStatusCallback(void (*onConnect)(bool, const MtpClientStatus *),
+			      void (*onStatus)(const MtpClientStatus *));
 	const char *GetErrorString(SceUInt32 error);
 	int BeginLargeBuffer();
 	int EndLargeBuffer();

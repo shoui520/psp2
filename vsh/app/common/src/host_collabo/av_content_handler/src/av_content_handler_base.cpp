@@ -948,6 +948,11 @@ void AvContentHandlerBase::setAccessing(bool accessing)
 		m_accessCount--;
 }
 
+bool AvContentHandlerBase::isAccessing()
+{
+	return m_accessCount != 0;
+}
+
 int AvContentHandlerBase::onImportStart()
 {
 	return 0;

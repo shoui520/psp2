@@ -37,7 +37,9 @@
 struct MtpClientStatus {
 	int state;			/* 3 and 4: connected */
 	int transport;			/* 1 and 10: backup_restore writes half-size chunks */
-	int reserved[18];
+	SceUInt32 version;		/* the host's protocol, major * 10000 + minor * 10 */
+	int linkType;			/* 2, 3, or 4..6 (av_content_handler's link kinds 2, 3 and 1) */
+	char hostName[64];
 	int flags;			/* 1: host busy */
 	int kind;			/* the object's kind: 1 (PC), 2 (PS3) */
 	int reserved2[2];
@@ -47,7 +49,7 @@ struct MtpClientStatus {
 
 /* network host info returned by method 0x1234005E (200 bytes) */
 struct MtpClientNetHost {
-	SceUInt8 data[126];
+	char name[126];
 	SceUInt8 hostId[16];		/* what a registered host is found by */
 	SceUInt8 hostIdPad[2];
 	int hostType;			/* 1..3: PC, 4: PS3 */

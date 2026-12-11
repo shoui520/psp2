@@ -7,12 +7,49 @@
 #include <kernel/error.h>
 #include <kernel/threadmgr.h>
 #include <thread/thread.h>
+#include <module/module.h>
+#include <net/net.h>
+#include <sysmodule/sysmodule.h>
+#include <sysmodule/sysmodule_ids.h>
+#include <bXCe/bxce_internal.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 #include "avch_cell_source.h"
 
 MtpClientManager *g_mtpClientManager;
 AvContentHandlerBase *g_avContentHandler;
+
+/* the modules the init param asks to have loaded (names ours) */
+static paf::Module *s_mtpClientModule;
+static paf::Module *s_contentOperationModule;
+static paf::Module *s_mtpr3Module;
+
+/* where bXCe takes its memory from: the init param's heap (names ours) */
+class HostAvchXmlAllocator : public bXCe::MemAllocator {
+public:
+	explicit HostAvchXmlAllocator(void *heap)
+		: m_heap(static_cast<paf::memory::HeapAllocator *>(heap))
+	{
+	}
+
+	virtual ~HostAvchXmlAllocator()
+	{
+	}
+
+	virtual void *allocate(size_t size, void *userData)
+	{
+		return m_heap->sce_paf_malloc(size);
+	}
+
+	virtual void deallocate(void *ptr, void *userData)
+	{
+		m_heap->sce_paf_free(ptr);
+	}
+
+	paf::memory::HeapAllocator *m_heap;
+};
+
+static HostAvchXmlAllocator *s_xmlAllocator;
 
 /* the last known host connection (0x81040F18, kept by the MTP status callback) */
 class HostAvchConnectionInfo {
@@ -24,9 +61,22 @@ public:
 	int notifyState;		/* cleared on a host reset and on status event 9 */
 	int sessionKind;
 	int versionState;		/* worked out on first use: 1 usable, 2 version mismatch */
-	SceUInt8 hostId[16];
-	int hostType;
+	SceUInt8 hostId[16];		/* the assigned host's over Wi-Fi */
+	int statusKind;			/* the host kind status was stored with */
 	bool valid;
+};
+
+/* a module the init export loads when its param asks for it (names ours) */
+struct HostAvchSysmodule {
+	SceUInt32 id;
+	bool loaded;
+};
+
+static HostAvchSysmodule s_sysmodules[4] = {
+	{ SCE_SYSMODULE_INTERNAL_BXCE, false },
+	{ SCE_SYSMODULE_INTERNAL_SQLITE_VSH, false },
+	{ SCE_SYSMODULE_INTERNAL_DBUTIL, false },
+	{ SCE_SYSMODULE_NP, false },
 };
 
 /* created by the init export */
@@ -45,13 +95,27 @@ static int s_contentType;
 /* the MTP client was in state 7 when last seen (the status callback keeps it; name ours) */
 static bool s_hostStandby;
 
-/* the steps of the init export not written yet (names ours) */
-int avchLoadModules(const HostAvchInitParam *param);
-void avchOnMtpStatus(int event, const void *data);
-void avchOnMtpNotify(const void *data);
-int avchUpdateHostInfo(const MtpClientStatus *status);
+/* SceNet was loaded and started by the init export (names ours) */
+static bool s_netLoaded;
+static bool s_netStarted;
 
 static HostAvchConnectionInfo s_hostInfo;
+
+/* a link callback avchRegisterLinkCallback added (names ours) */
+struct HostAvchLinkCallbackEntry {
+	HostAvchLinkCallback callback;
+	void *arg;
+	int id;
+};
+
+static paf::vector<HostAvchLinkCallbackEntry> s_linkCallbacks(
+	(paf::allocator<HostAvchLinkCallbackEntry>()));
+
+/* the id the last link callback got */
+static int s_linkCallbackId;
+
+/* the status of the last export or background copy (0xDEC95982, 0x371FDBBF; name ours) */
+static paf::common::SharedPtr<HostAvchStatusMgr> s_statusMgr;
 
 /* set while a host connection this module asked for is under way */
 static bool s_connectRequested;
@@ -775,6 +839,506 @@ int avchGetCurrentHostKind(void)
 	return kind;
 }
 
+/* what the host session is, from the link state (name ours) */
+static __attribute__((noinline)) void avchUpdateSessionKind(HostAvchConnectionInfo *info)
+{
+	switch (info->status.state) {
+	case 1:
+	case 3:
+	case 4:
+		info->sessionKind = 1;
+		break;
+	case 2:
+		info->sessionKind = 4;
+		info->hostKind = 0;
+		info->linkKind = 0;
+		break;
+	case 5:
+		info->sessionKind = 3;
+		info->hostKind = 0;
+		break;
+	case 6:
+		info->sessionKind = 2;
+		info->hostKind = 0;
+		break;
+	default:
+		info->sessionKind = 0;
+		info->hostKind = 0;
+		info->linkKind = 0;
+		break;
+	}
+}
+
+/* works the kinds out of the status and version just stored (name ours) */
+static __attribute__((noinline)) void avchUpdateConnectionInfo(HostAvchConnectionInfo *info)
+{
+	paf::thread::RMutexLock lock(g_avchHostInfoLock);
+
+	info->hostKind = avchClassifyHost(&info->status, &info->version);
+	if (info->status.transport == 8)
+		info->hostKind = 2;
+	switch (info->status.linkType) {
+	case 2:
+		info->linkKind = 2;
+		break;
+	case 3:
+		info->linkKind = 3;
+		break;
+	case 4:
+	case 5:
+	case 6:
+		info->linkKind = 1;
+		break;
+	default:
+		info->linkKind = 0;
+		break;
+	}
+	avchUpdateSessionKind(info);
+	switch (info->version.result) {
+	case 0:
+		info->versionState = 1;
+		break;
+	case (int)0x8054001D:
+	case (int)0x8054001E:
+		info->versionState = 2;
+		info->hostKind = 0;
+		break;
+	default:
+		info->versionState = 0;
+		break;
+	}
+	info->valid = true;
+}
+
+/* keeps status, the host kind and the assigned host's id as the host linked now (name ours) */
+static inline void avchStoreHostInfo(const MtpClientStatus *status, int kind,
+				     const MtpClientNetHost &host,
+				     const MtpClientHostVersion &version)
+{
+	{
+		paf::thread::RMutexLock lock(g_avchHostInfoLock);
+
+		s_hostInfo.status = *status;
+		s_hostInfo.statusKind = kind;
+		sce_paf_memcpy(s_hostInfo.hostId, host.hostId, sizeof(s_hostInfo.hostId));
+	}
+	sce_paf_memcpy(&s_hostInfo.version, &version, sizeof(s_hostInfo.version));
+	avchUpdateConnectionInfo(&s_hostInfo);
+}
+
+int avchCheckHostReset(void)
+{
+	paf::thread::RMutex *lock = g_avchHostInfoLock;
+	int reset;
+
+	if (lock->TryLock() != 0)
+		return 0;
+	reset = 0;
+	if (g_mtpClientManager != NULL) {
+		int hostReset = 0;
+
+		if (g_mtpClientManager->CheckHostReset(&hostReset) == 0 && hostReset != 0) {
+			s_hostInfo.notifyState = 0;
+			reset = 1;
+			if (g_avContentHandler != NULL) {
+				HostContentCacheMgr *cache = AvContentHandlerBase::getContentCacheMgr();
+
+				if (cache != NULL)
+					cache->clear();
+			}
+		}
+	}
+	lock->Unlock();
+	return reset;
+}
+
+/* the host kind from the status and version the MTP client has now (name ours) */
+int avchGetLinkedHostKind(void)
+{
+	paf::thread::RMutexLock lock(g_avchHostInfoLock);
+	MtpClientHostVersion version;
+	MtpClientStatus status;
+	int kind = 0;
+
+	if (g_mtpClientManager != NULL && g_mtpClientManager->GetHostStatus(&status) == 0 &&
+	    g_mtpClientManager->GetHostVersion(&version) == 0)
+		kind = avchClassifyHost(&status, &version);
+	return kind;
+}
+
+int avchGetLinkInfo(HostAvchLinkInfo *info)
+{
+	int ifMode = 0;
+	int ret;
+
+	ret = g_mtpClientManager->GetCurrentInterface(&ifMode);
+	if (ret != 0)
+		return ret;
+	if (ifMode == 1) {
+		info->m_link = 1;
+		info->m_kind = s_hostInfo.valid ? s_hostInfo.hostKind : 0;
+		info->m_name = info->m_kind != 0 ? s_hostInfo.status.hostName : "";
+	} else if (ifMode == 2) {
+		MtpClientNetHost host;
+
+		info->m_link = 2;
+		sce_paf_memset(&host, 0, sizeof(host));
+		ret = g_mtpClientManager->GetAssignedHost(&host);
+		if (ret == 0) {
+			if (host.hostType == 1)
+				info->m_kind = 2;
+			else if (host.hostType == 2)
+				info->m_kind = 2;
+			else if (host.hostType == 3)
+				info->m_kind = 4;
+			else if (host.hostType == 4)
+				info->m_kind = 1;
+			else
+				info->m_kind = 0;
+			info->m_name = host.name;
+		}
+	}
+	return ret;
+}
+
+namespace {
+
+/* hands a link change to the link callbacks off the MTP client's thread (name ours) */
+class HostAvchAccountLinkJob : public paf::job::JobItem {
+public:
+	HostAvchAccountLinkJob(bool notify, HostAvchLinkInfo info, int state)
+		: paf::job::JobItem("SceAvchJobQueueAccountLink", NULL),
+		  m_notify(notify),
+		  m_info(info),
+		  m_state(state),
+		  m_enabled(true)
+	{
+	}
+
+	virtual ~HostAvchAccountLinkJob()
+	{
+	}
+
+	virtual int Run()
+	{
+		paf::thread::RMutexLock lock(g_avchHostInfoLock);
+
+		g_avchHostInfoCbLock->Lock();
+		paf::vector<HostAvchLinkCallbackEntry>::iterator end = s_linkCallbacks.end();
+		for (paf::vector<HostAvchLinkCallbackEntry>::iterator it = s_linkCallbacks.begin();
+		     it != end; ++it) {
+			if (it->callback != NULL && m_enabled)
+				it->callback(m_notify, &m_info, m_state, it->arg);
+		}
+		g_avchHostInfoCbLock->Unlock();
+		return 0;
+	}
+
+	virtual void Finish(int result)
+	{
+	}
+
+	bool m_notify;
+	HostAvchLinkInfo m_info;
+	int m_state;
+	bool m_enabled;
+};
+
+} /* anonymous namespace */
+
+/* avchOnMtpStatus under the host info lock (name ours) */
+static inline void avchHandleMtpStatus(bool notify, const MtpClientStatus *status)
+{
+	HostAvchLinkInfo info;
+	MtpClientHostVersion version;
+	MtpClientNetHost host;
+	int state;
+	int ifMode;
+
+	if (g_mtpClientManager->GetHostVersion(&version) != 0)
+		return;
+	info.m_kind = avchClassifyHost(status, &version);
+	if (status->transport == 8)
+		info.m_kind = 2;
+	info.m_link = avchGetConnectionType();
+	info.m_name = status->hostName;
+	if (status->reason == 3) {
+		state = 1;
+	} else if (status->reason == 8) {
+		state = 2;
+	} else if (status->reason == 0) {
+		state = -1;
+	} else if (status->reason == 9) {
+		s_hostInfo.notifyState = 0;
+		if (!g_avContentHandler->isAccessing())
+			return;
+		state = 2;
+	} else if (status->registered != 3 && status->registered != 4 && status->registered != 2) {
+		state = 0;
+	} else {
+		if (info.m_link == 1)
+			return;
+		notify = false;
+		state = 3;
+	}
+	if (status->state == 0 && s_hostStandby && state == 0)
+		state = 5;
+	if (status->state == 7) {
+		s_hostStandby = true;
+		return;
+	}
+	s_hostStandby = false;
+	if (status->state != 4)
+		s_connectRequested = false;
+	sce_paf_memset(&host, 0, sizeof(host));
+	ifMode = 0;
+	if (g_mtpClientManager->GetCurrentInterface(&ifMode) != 0)
+		return;
+	if (ifMode == 2 && g_mtpClientManager->GetAssignedHost(&host) != 0)
+		return;
+	if (!s_hostInfo.valid || status->state != s_hostInfo.status.state ||
+	    status->transport != s_hostInfo.status.transport ||
+	    status->version != s_hostInfo.status.version ||
+	    status->flags != s_hostInfo.status.flags || info.m_kind != s_hostInfo.statusKind ||
+	    sce_paf_memcmp(host.hostId, s_hostInfo.hostId, sizeof(host.hostId)) == 0)
+		avchStoreHostInfo(status, info.m_kind, host, version);
+	if (!notify) {
+		HostContentCacheMgr *cache = AvContentHandlerBase::getContentCacheMgr();
+
+		if (cache != NULL)
+			cache->clearParent();
+	}
+	if (status->state == 3)
+		return;
+
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		new HostAvchAccountLinkJob(notify, info, state));
+	paf::job::JobQueue *queue = AvContentHandlerBase::getJobQueue(3);
+
+	if (queue != NULL)
+		queue->Enqueue(job);
+}
+
+/* the MTP client's status callback: the host linked or its link changed (name ours) */
+void avchOnMtpStatus(bool notify, const MtpClientStatus *status)
+{
+	paf::thread::RMutexLock lock(g_avchHostInfoLock);
+
+	avchHandleMtpStatus(notify, status);
+}
+
+int avchRegisterLinkCallback(HostAvchLinkCallback callback, void *arg)
+{
+	HostAvchLinkCallbackEntry entry;
+	MtpClientStatus status;
+	int id;
+
+	g_avchHostInfoCbLock->Lock();
+	id = s_linkCallbackId + 1;
+	entry.callback = callback;
+	entry.arg = arg;
+	entry.id = id;
+	s_linkCallbacks.push_back(entry);
+	if (++s_linkCallbackId == -1)
+		s_linkCallbackId = 0;
+	g_avchHostInfoCbLock->Unlock();
+	sce_paf_memset(&status, 0, sizeof(status));
+	if (g_mtpClientManager->GetHostStatus(&status) == 0 && status.state == 4)
+		avchOnMtpStatus(true, &status);
+	return id;
+}
+
+int avchUnregisterLinkCallback(int id)
+{
+	paf::thread::Mutex *lock = g_avchHostInfoCbLock;
+
+	if (lock->TryLock() != 0)
+		return SCE_AVCH_ERROR_BUSY;
+	for (paf::vector<HostAvchLinkCallbackEntry>::iterator it = s_linkCallbacks.begin();
+	     it != s_linkCallbacks.end(); ++it) {
+		if (it->id == id) {
+			s_linkCallbacks.erase(it);
+			break;
+		}
+	}
+	lock->Unlock();
+	return 0;
+}
+
+/* the MTP client's notify callback: wakes a Wi-Fi connect waiting on the event flag */
+void avchOnMtpNotify(const MtpClientStatus *status)
+{
+	if (status->reason == 14)
+		s_hostInfo.notifyState = 0;
+	if (status->state == 0) {
+		if (avchGetConnectionType() == 2)
+			sceKernelSetEventFlag(g_avchConnectEventFlag, AVCH_CONNECT_EVENT_DISCONNECTED);
+	} else if (status->state == 4 && status->registered == 1) {
+		if (avchGetConnectionType() == 2)
+			sceKernelSetEventFlag(g_avchConnectEventFlag, AVCH_CONNECT_EVENT_CONNECTED);
+	}
+}
+
+/* avchUpdateHostInfo under the host info lock (name ours) */
+static inline int avchStoreMtpStatus(const MtpClientStatus *status)
+{
+	HostAvchLinkInfo info;
+	MtpClientHostVersion version;
+	MtpClientNetHost host;
+	int ifMode;
+	int ret;
+
+	ret = g_mtpClientManager->GetHostVersion(&version);
+	if (ret != 0)
+		return ret;
+	info.m_kind = avchClassifyHost(status, &version);
+	if (status->transport == 8)
+		info.m_kind = 2;
+	info.m_link = avchGetConnectionType();
+	info.m_name = status->hostName;
+	sce_paf_memset(&host, 0, sizeof(host));
+	ifMode = 0;
+	ret = g_mtpClientManager->GetCurrentInterface(&ifMode);
+	if (ret != 0)
+		return ret;
+	if (ifMode == 2) {
+		ret = g_mtpClientManager->GetAssignedHost(&host);
+		if (ret != 0)
+			return ret;
+	}
+	avchStoreHostInfo(status, info.m_kind, host, version);
+	return ret;
+}
+
+/* stores status as the host linked now, without telling the link callbacks (name ours) */
+int avchUpdateHostInfo(const MtpClientStatus *status)
+{
+	paf::thread::RMutexLock lock(g_avchHostInfoLock);
+
+	return avchStoreMtpStatus(status);
+}
+
+/* undoes avchLoadModules (name ours) */
+static __attribute__((noinline)) void avchUnloadModules(void)
+{
+	if (g_mtpClientManager != NULL) {
+		g_mtpClientManager->Finalize();
+		delete g_mtpClientManager;
+		g_mtpClientManager = NULL;
+	}
+	if (s_mtpClientModule != NULL) {
+		delete s_mtpClientModule;
+		s_mtpClientModule = NULL;
+	}
+	if (s_contentOperationModule != NULL) {
+		delete s_contentOperationModule;
+		s_contentOperationModule = NULL;
+	}
+	if (s_mtpr3Module != NULL) {
+		delete s_mtpr3Module;
+		s_mtpr3Module = NULL;
+	}
+	for (SceUInt32 i = 0; i < sizeof(s_sysmodules) / sizeof(s_sysmodules[0]); i++) {
+		HostAvchSysmodule *module = &s_sysmodules[i];
+
+		if (module->loaded) {
+			SceUInt32 id = module->id;
+			int ret = sceSysmoduleUnloadModuleInternal(id);
+
+			if (ret >= 0) {
+				if (ret != 0)
+					continue;
+				if (id == SCE_SYSMODULE_INTERNAL_BXCE) {
+					delete s_xmlAllocator;
+					s_xmlAllocator = NULL;
+				}
+			}
+			if (ret == 0)
+				module->loaded = false;
+		}
+	}
+	if (s_netStarted == true && sceNetTerm() >= 0)
+		s_netStarted = false;
+	if (s_netLoaded == true && sceSysmoduleUnloadModule(SCE_SYSMODULE_NET) >= 0)
+		s_netLoaded = false;
+}
+
+/* SceNet's memory pool (name ours) */
+static SceUInt8 s_netMemory[0x4000];
+
+/* loads the modules param asks for, and SceNet; the first error unloads them all */
+static __attribute__((noinline)) int avchLoadModules(const HostAvchInitParam *param)
+{
+	paf::Module::ExtraOption extraOption;
+
+	for (int i = 0; i < sizeof(s_sysmodules) / sizeof(s_sysmodules[0]); i++) {
+		HostAvchSysmodule *module = &s_sysmodules[i];
+
+		module->loaded = false;
+		switch (i) {
+		case 0:
+			if (param->m_loadBxce) {
+				if (sceSysmoduleLoadModuleInternal(module->id) == 0)
+					module->loaded = true;
+				if (s_xmlAllocator == NULL && param->m_heap != NULL) {
+					s_xmlAllocator = new HostAvchXmlAllocator(param->m_heap);
+					if (s_xmlAllocator != NULL)
+						ScebXCe_EB4E6C8D(s_xmlAllocator, param->m_heap);
+				}
+			}
+			break;
+		case 1:
+			if (param->m_loadSqlite && sceSysmoduleLoadModuleInternal(module->id) == 0)
+				module->loaded = true;
+			break;
+		case 2:
+			if (param->m_loadDbutil && sceSysmoduleLoadModuleInternal(module->id) == 0)
+				module->loaded = true;
+			break;
+		case 3:
+			if (param->m_loadNp && sceSysmoduleLoadModuleInternal(module->id) == 0)
+				module->loaded = true;
+			break;
+		}
+	}
+	do {
+		if (param->m_loadMtpClient && s_mtpClientModule == NULL) {
+			s_mtpClientModule = new paf::Module("vs0:vsh/common/mtp_client.suprx", NULL, 0,
+							    &extraOption);
+			if (s_mtpClientModule == NULL)
+				break;
+		}
+		if (param->m_loadContentOperation && s_contentOperationModule == NULL) {
+			s_contentOperationModule = new paf::Module(
+				"vs0:vsh/common/content_operation.suprx", NULL, 0, &extraOption);
+			if (s_contentOperationModule == NULL)
+				break;
+		}
+		if (s_mtpr3Module == NULL) {
+			s_mtpr3Module = new paf::Module("vs0:vsh/common/mtpr3.suprx", NULL, 0,
+							&extraOption);
+			if (s_mtpr3Module == NULL)
+				break;
+		}
+		if (sceSysmoduleIsLoaded(SCE_SYSMODULE_NET) >= 0)
+			return 0;
+		if (sceSysmoduleLoadModule(SCE_SYSMODULE_NET) == 0) {
+			SceNetInitParam netParam;
+
+			s_netLoaded = true;
+			netParam.memory = s_netMemory;
+			netParam.size = sizeof(s_netMemory);
+			netParam.flags = 0;
+			if (sceNetInit(&netParam) == 0) {
+				s_netStarted = true;
+				return 0;
+			}
+		}
+	} while (0);
+	avchUnloadModules();
+	return SCE_AVCH_ERROR_NO_MEMORY;
+}
+
 /* replaces the handler with a new one for contentType (0 default, 1 photo, 2 music, 3 video) */
 static __attribute__((noinline)) int avchCreateHandler(int contentType)
 {
@@ -872,6 +1436,43 @@ static __attribute__((noinline)) int avchConnectWifiHost(void)
 		}
 	}
 	return ret;
+}
+
+/* drops the handler, the link callbacks, the locks and the modules the init export loaded */
+int avchFinalize(void)
+{
+	int ret = 0;
+
+	s_linkCallbacks.clear();
+	s_linkCallbackId = 0;
+	ret = sceKernelDeleteEventFlag(g_avchConnectEventFlag);
+	g_avchConnectEventFlag = 0;
+	if (g_avContentHandler != NULL) {
+		ret = g_avContentHandler->finalize();
+		delete g_avContentHandler;
+		g_avContentHandler = NULL;
+	} else {
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	}
+	s_initialized = false;
+	avchUnloadModules();
+	if (g_avchApiLock != NULL) {
+		delete g_avchApiLock;
+		g_avchApiLock = NULL;
+	}
+	if (g_avchHostInfoLock != NULL) {
+		delete g_avchHostInfoLock;
+		g_avchHostInfoLock = NULL;
+	}
+	if (g_avchRegistPreviewLock != NULL) {
+		delete g_avchRegistPreviewLock;
+		g_avchRegistPreviewLock = NULL;
+	}
+	if (g_avchHostInfoCbLock != NULL) {
+		delete g_avchHostInfoCbLock;
+		g_avchHostInfoCbLock = NULL;
+	}
+	return avchConvertError(&ret, NULL);
 }
 
 /*

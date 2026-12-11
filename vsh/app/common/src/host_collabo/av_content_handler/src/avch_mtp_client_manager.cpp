@@ -680,8 +680,8 @@ void MtpClientManager::RequestCancel()
 	m_cancelRequested = true;
 }
 
-int MtpClientManager::SetStatusCallback(void (*onConnect)(int, const void *),
-					void (*onStatus)(const void *))
+int MtpClientManager::SetStatusCallback(void (*onConnect)(bool, const MtpClientStatus *),
+					void (*onStatus)(const MtpClientStatus *))
 {
 	if (m_observer == NULL)
 		return SCE_AVCH_ERROR_NOT_INITIALIZED;
