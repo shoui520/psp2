@@ -6,5 +6,3 @@
 #include "be_isobmf.h"
 
 STUB_FUNC(bool, BeAacConfig::Parse, (IsoBox *box))
-STUB_FUNC(int, BeIsobmfDecoder::Query, (const char *command))
-STUB_FUNC(IsoBox *, BeIsobmfDecoder::GetQueryResult, (void))

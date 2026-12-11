@@ -109,6 +109,7 @@ set_source_files_properties(be_pgdn_mp4_stream.cpp PROPERTIES
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_avc_config.cpp
 	be_aac_config.cpp
+	be_isobmf.cpp
 	be_isobmf_track.cpp
 	be_stubs_w9.cpp
 )

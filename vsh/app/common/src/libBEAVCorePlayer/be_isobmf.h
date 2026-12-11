@@ -15,6 +15,7 @@
 /* A parsed box and a parser, opaque to the player. */
 class IsoBox;
 class IsoParser;
+class IsoTree;
 
 extern "C" {
 /* the parser's allocator, set with the player's */
@@ -33,6 +34,24 @@ IsoBox *SceBeisobmf_D086C0EC(IsoBox *box);
 uint32_t SceBeisobmf_F9EA95DA(IsoBox *box);
 /* isobmf_box_gettype: the box's kind (BE_ISOBMF_BOX_*) */
 uint32_t SceBeisobmf_18B99048(IsoBox *box);
+/* the box's offset in the file */
+uint64_t SceBeisobmf_D643E393(IsoBox *box);
+/* a new parser */
+IsoParser *SceBeisobmf_82FDC702(void);
+/* deletes the parser */
+void SceBeisobmf_A70C1132(IsoParser *parser);
+/* the tree of the boxes parsed */
+IsoTree *SceBeisobmf_B66791B3(IsoParser *parser);
+/* starts the parser over */
+int SceBeisobmf_D310B27E(IsoParser *parser);
+/* the file offset the parser wants its next data from */
+uint64_t SceBeisobmf_71AB7DEA(IsoParser *parser);
+/* hands the parser data read from offset; the bytes it took */
+uint32_t SceBeisobmf_D592745E(IsoParser *parser, const uint8_t *data, uint32_t size, int flags, uint64_t offset);
+/* runs a query command ("GetBox path ..."); 1 when it found something */
+int SceBeisobmf_D158B5D2(IsoParser *parser, const char *command);
+/* the last query's result; 0 when there is no parser or no result pointer */
+int SceBeisobmf_0A70CE8D(IsoParser *parser, void **result);
 }
 
 /* The box kinds the parser reports. */
@@ -54,12 +73,22 @@ uint32_t SceBeisobmf_18B99048(IsoBox *box);
 /* The parser behind an MP4 source: the boxes it finds by path. */
 class BeIsobmfDecoder {
 public:
+	BeIsobmfDecoder();
 	virtual ~BeIsobmfDecoder();
 
+	IsoTree *GetBoxTree();
+	/* Starts the parser over. */
+	int Reset();
+	/* The file offset the parser wants its next data from. */
+	uint64_t GetNextOffset();
+	/* Hands the parser data read from the file at offset; the bytes it took. */
+	uint32_t Feed(const uint8_t *data, uint32_t size, int flags, uint64_t offset);
 	/* Looks up a box by a "GetBox path ..." command; 1 when the parser found it. */
 	int Query(const char *command);
 	/* The box the last query found; 0 when there is none. */
 	IsoBox *GetQueryResult();
+	/* The box's offset in the file; false without a box. */
+	static bool GetBoxOffset(IsoBox *box, uint64_t *offset);
 
 private:
 	IsoParser *m_parser;

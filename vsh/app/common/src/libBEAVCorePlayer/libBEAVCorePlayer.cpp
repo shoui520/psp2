@@ -6,6 +6,7 @@
  */
 
 #include <skeleton.h>
+#include <kernel/modulemgr.h>
 #include "be_log.h"
 #include "be_mem.h"
 #include "be_param.h"
@@ -26,8 +27,15 @@ static void *beHostBufferAlloc(SceSize size, SceSize alignment)
 
 extern "C" {
 
-STUB_MAIN(module_start)
-STUB_MAIN(module_stop)
+int module_start(SceSize arglen, const void *argp)
+{
+	return SCE_KERNEL_START_SUCCESS;
+}
+
+int module_stop(SceSize arglen, const void *argp)
+{
+	return SCE_KERNEL_STOP_SUCCESS;
+}
 
 /* the host's allocator, for the player and the two parser libraries */
 void SceBEAVCorePlayer_2201FF87(BeAllocFunc allocFunc, BeMemalignFunc memalignFunc, BeFreeFunc freeFunc)
