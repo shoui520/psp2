@@ -1130,12 +1130,12 @@ bool AvContentHandlerBase::isAccessing()
 	return m_accessCount != 0;
 }
 
-int AvContentHandlerBase::onImportStart()
+int AvContentHandlerBase::isCompanionFile(const paf::string &path)
 {
 	return 0;
 }
 
-int AvContentHandlerBase::onImportStop()
+int AvContentHandlerBase::removeCompanionFiles(const paf::string &path)
 {
 	return 0;
 }

@@ -1080,7 +1080,8 @@ public:
 	paf::string m_tableName;
 };
 
-/* the video handler's: path on ux0:/music/ moved to music0:/ (0x8101FC8A; not written yet; name ours) */
+/* path on ux0:/music/ moved to music0:/ (to 1: back); -1 when it is on neither (names ours) */
+int avchConvertMusicPath(paf::string *path, int to);
 int avchToMusicDevicePath(paf::string *path);
 
 class HostAvchStatusMgr;
@@ -1445,8 +1446,10 @@ public:
 	virtual int getRootHandle() = 0;
 	/* STUB 24 */
 	virtual bool isRegisteredPath(const paf::string &path);
-	virtual int onImportStart();
-	virtual int onImportStop();
+	/* whether path is a file the handler keeps beside its content (a thumbnail) */
+	virtual int isCompanionFile(const paf::string &path);
+	/* removes the files the handler keeps beside the content at path */
+	virtual int removeCompanionFiles(const paf::string &path);
 	virtual int onInitialize();
 	virtual int onFinalize();
 	/* STUB 29..39 */
@@ -1747,8 +1750,10 @@ public:
 	{
 		return 2;
 	}
-	virtual int onImportStart();
-	virtual int onImportStop();
+	/* whether path is a file the handler keeps beside its content (a thumbnail) */
+	virtual int isCompanionFile(const paf::string &path);
+	/* removes the files the handler keeps beside the content at path */
+	virtual int removeCompanionFiles(const paf::string &path);
 	virtual int onInitialize();
 	virtual int onFinalize();
 	virtual int beginMetagenSession(HostAvchStatusMgr *status);
@@ -1840,8 +1845,10 @@ public:
 	{
 		return 3;
 	}
-	virtual int onImportStart();
-	virtual int onImportStop();
+	/* whether path is a file the handler keeps beside its content (a thumbnail) */
+	virtual int isCompanionFile(const paf::string &path);
+	/* removes the files the handler keeps beside the content at path */
+	virtual int removeCompanionFiles(const paf::string &path);
 	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
 	virtual int importCheckItem(HostAvchCopyItem *item);
 	virtual int importReceiveItem(HostAvchCopyItem *item);
@@ -1878,10 +1885,26 @@ public:
 	virtual int getObjectFormat(const paf::string &fileName);
 };
 
+/* what the cleanup job saves ("CleanupContextData"); names ours */
+struct HostAvchCleanupContext {
+	HostAvchCleanupContext() : m_magic(0), m_resume(0), m_tick(0), m_checksum(0)
+	{
+		sce_paf_memset(m_mid, 0, sizeof(m_mid));
+		sce_paf_memset(m_mid, '0', sizeof(m_mid) - 1);
+		sce_paf_memset(m_lastName, 0, sizeof(m_lastName));
+	}
+
+	SceUInt16 m_magic;
+	int m_resume;			/* 1: the walk stopped; it goes on after m_lastName */
+	SceUInt64 m_tick;		/* when the job saved it */
+	char m_mid[33];			/* the console's id.dat MID: another console's is not used */
+	char m_lastName[973];		/* the directory the walk was in */
+	SceUInt32 m_checksum;
+};
+
 /*
  * Removes what earlier calls left behind ("SceAvchCleanupJob", vtable 0x8103F800, 1104 bytes).
- * The init export starts one when HostAvchInitParam::m_runCleanup is set. Names ours; not written
- * yet (its ctor and Start are STUBs).
+ * The init export starts one when HostAvchInitParam::m_runCleanup is set. Names ours.
  */
 class HostAvchCleanupJob : public paf::job::JobItem {
 public:
@@ -1894,12 +1917,19 @@ public:
 	/* queues job on job queue 2 under a shared pointer */
 	static void Start(HostAvchCleanupJob *job);
 
+private:
+	int loadContext(HostAvchCleanupContext *context);
+	void saveContext(HostAvchCleanupContext *context, bool reset);
+	void resetContext();
+	bool isExpired(const paf::string &path);
+	int cleanupDir(const HostAvchCleanupContext *context, const paf::string &dir, int resume);
+
 	int m_contentType;
-	int m_mode;				/* 0: 6 for photos, 7 for music and video */
+	int m_mode;				/* the depth the walk goes to: 6 for photos, 7 else */
 	SceUInt64 m_startTick;
 	paf::string m_dir;
 	HostAvchCleanupParam m_param;
-	paf::string m_iniValue;			/* read through ini_file_processor */
+	paf::string m_mid;			/* the console's id.dat MID */
 };
 
 /*
