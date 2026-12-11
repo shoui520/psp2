@@ -447,11 +447,11 @@ static const struct NpMatching2ElementSpec s_sendLobbyChatMessageReplySpec[] = {
 /* where a SendLobbyChatMessage reply goes */
 struct SendLobbyChatMessageTarget {
 	void *destination;
-	bool *filtered;
+	SceUChar8 *filtered;
 };
 
 int npMatching2DecodeSendLobbyChatMessageReply(const void *data, SceSize size, void *destination,
-	bool *filtered)
+	SceUChar8 *filtered)
 {
 	struct SendLobbyChatMessageTarget target;
 	int ret;
@@ -484,12 +484,12 @@ struct LobbyChatMessageTarget {
 	void **msg;
 	SceSize *msgLen;
 	struct NpMatching2OptionElement *option;
-	bool *filtered;
+	SceUChar8 *filtered;
 };
 
 int npMatching2DecodeLobbyChatMessageNotify(const void *data, SceSize size, SceNpId *npId,
 	SceNpMatching2LobbyMemberId *memberId, void *destination, int *withDestination, void **msg,
-	SceSize *msgLen, struct NpMatching2OptionElement *option, bool *filtered)
+	SceSize *msgLen, struct NpMatching2OptionElement *option, SceUChar8 *filtered)
 {
 	struct LobbyChatMessageTarget target;
 	int ret;

@@ -10,6 +10,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	np_matching2.cpp
 	param_check.cpp
 	requests.cpp
+	join_message.cpp
 	message.cpp
 	reply_handler.cpp
 	query.cpp
@@ -47,6 +48,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	ssl.cpp
 	timer.cpp
 	tree_node.cpp
+	session_update.cpp
 	handler_factory.cpp
 	allocator.cpp
 	${npm2_sdk}/sha1/libsha1.c

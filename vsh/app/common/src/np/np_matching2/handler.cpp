@@ -38,7 +38,7 @@ Handler *SessionHandlerFactory::create(SceUShort16 type, SceUChar8 option)
 	case NP_MATCHING2_COMMAND_LOBBY_MESSAGE:
 	case NP_MATCHING2_COMMAND_ROOM_MESSAGE:
 		return new RoomMessageHandler(m_session, option);
-	case NP_MATCHING2_COMMAND_LOBBY_LEFT:
+	case NP_MATCHING2_COMMAND_LOBBY_LEFT_NOTIFY:
 	case NP_MATCHING2_COMMAND_ROOM_OWNER_CHANGED:
 		return new OwnerChangedHandler(m_session);
 	case NP_MATCHING2_COMMAND_LOBBY_DATA_INTERNAL_UPDATED:

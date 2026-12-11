@@ -3,7 +3,6 @@
  * message headers a connection reads (file name ours: the binary does not name it).
  */
 
-#include <skeleton.h>
 #include "np_matching2_internal.h"
 
 int npMatching2ReadPacketHeader(const void *data, SceSize size,
@@ -54,19 +53,47 @@ bool npMatching2IsUnexpectedError(SceUShort16 command, SceUChar8 errorCode)
 	return true;
 }
 
-/* STUB: the hook table of another library (0x81038980) is not written yet */
-STUB_FUNC(void, npMatching2TraceRequest, (SceNpMatching2ContextId ctxId,
-	SceNpMatching2RequestId requestId, SceUShort16 event, int errorCode, const void *data))
+ServerTransactionSender::ServerTransactionSender(MessageSender *sender)
+{
+	m_sender = sender;
+}
+
+ServerTransactionSender::~ServerTransactionSender()
+{
+}
+
+int ServerTransactionSender::send(AutoPtr<Transaction> &transaction)
+{
+	return m_sender->sendToServer(transaction);
+}
+
+TransactionSender::~TransactionSender()
+{
+}
 
 MessageSender::~MessageSender()
 {
+}
+
+SessionTransactionSender::SessionTransactionSender(MessageSender *sender)
+{
+	m_sender = sender;
+}
+
+SessionTransactionSender::~SessionTransactionSender()
+{
+}
+
+int SessionTransactionSender::send(AutoPtr<Transaction> &transaction)
+{
+	return m_sender->sendToSession(transaction);
 }
 
 AbstractTransaction::~AbstractTransaction()
 {
 }
 
-Transaction::Transaction(AutoPtr<TransactionSender> sender, AutoPtr<Transaction> parent,
+Transaction::Transaction(const AutoPtr<TransactionSender> &sender, const AutoPtr<Transaction> &parent,
 	AutoPtr<ReplyHandler> &handler)
 	: m_ctxId(0), m_callback(NULL), m_callbackArg(NULL),
 	m_deadline(CTX_REQUEST_TIMEOUT_DEFAULT), m_sender(sender), m_parent(parent),

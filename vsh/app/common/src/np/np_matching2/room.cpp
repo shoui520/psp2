@@ -2,7 +2,6 @@
  * SceNpMatching2: a room the title joined.
  */
 
-#include <skeleton.h>
 #include "np_matching2_internal.h"
 
 /* the title's room callbacks, one for all contexts */
@@ -11,9 +10,749 @@ void *Room::s_eventCallbackArg = NULL;
 SceNpMatching2RoomMessageCallback Room::s_messageCallback = NULL;
 void *Room::s_messageCallbackArg = NULL;
 
-STUB_FUNC(int, Room::getMemberIdNum, (void))
-STUB_FUNC(void, Room::getMemberIdList, (SceNpMatching2RoomMemberId *memberId,
-	SceUInt32 memberIdNum, int sortMethod))
+Room::Room(SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
+	SceNpMatching2RoomNumber roomNumber)
+	: Session(SESSION_KIND_ROOM, worldNumber, lobbyNumber, roomNumber), m_password(NULL)
+{
+	sceClibMemset(m_slotMember, 0, sizeof(m_slotMember));
+	sceClibMemset(&m_room, 0, sizeof(m_room));
+}
+
+Room::~Room()
+{
+	if (m_password != NULL)
+		npMatching2Free(m_password);
+	npMatching2FreeRoomDataInternal(&m_room);
+}
+
+int Room::visit(CtxVisitor *visitor)
+{
+	return visitor->visitRoom(this);
+}
+
+int Room::accept(CtxVisitor *visitor)
+{
+	return visitor->visitRoom(this);
+}
+
+int Room::handleDataInternalUpdated(const void *data, SceSize size)
+{
+	SessionKeyData *key = new SessionKeyData;
+	int ret;
+
+	if (key == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<ServerDataSet> serverData(key);
+	SceNpMatching2FlagAttr flagFilter = 0;
+	SceNpMatching2FlagAttr flagAttr = 0;
+	SceUShort16 updatedNum = 0;
+	SceNpMatching2RoomBinAttrInternal *updated[SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM];
+	int withOptData;
+	int withPasswordSlotMask;
+	SceNpMatching2FlagAttr prevFlagAttr = 0;
+	SceNpMatching2RoomPasswordSlotMask prevPasswordSlotMask;
+
+	sceClibMemset(updated, 0, sizeof(updated));
+	withOptData = 0;
+	withPasswordSlotMask = 0;
+	prevPasswordSlotMask = m_room.passwordSlotMask;
+	ret = npMatching2DecodeRoomDataInternalUpdatedNotify(data, size, key->getTargetSessionKey(),
+		&flagFilter, &flagAttr, SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM, m_room.binAttr,
+		&m_room.binAttrNum, updated, &updatedNum, &m_room.optData, &withOptData,
+		&m_room.passwordSlotMask, &withPasswordSlotMask);
+	if (ret < 0)
+		return ret;
+	if (key->getTargetSessionKey()->size != 0) {
+		SessionUpdateVisitor visitor(NP_MATCHING2_COMMAND_ROOM_UPDATED, serverData);
+
+		acceptParent(&visitor);
+	}
+	if (withOptData != 0) {
+		ret = postSignalingOptParamUpdated(&m_room.optData);
+		if (ret < 0)
+			return ret;
+	}
+	if (flagFilter != 0) {
+		prevFlagAttr = m_room.flagAttr;
+		m_room.flagAttr = (flagAttr & flagFilter) | (prevFlagAttr & ~flagFilter);
+	}
+	if (updatedNum > 0 || withPasswordSlotMask != 0 || flagFilter != 0) {
+		RoomDataInternalUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+		ret = event.init(&m_room, &m_member, getReplyType(), updated, updatedNum, prevFlagAttr,
+			prevPasswordSlotMask, withPasswordSlotMask);
+		if (ret < 0)
+			return ret;
+
+		RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_UPDATED_ROOM_DATA_INTERNAL, &event,
+			s_eventCallback, s_eventCallbackArg);
+
+		acceptParent(&visitor);
+	}
+	return 0;
+}
+
+int Room::handleMemberDataInternalUpdated(const void *data, SceSize size)
+{
+	SceNpMatching2FlagAttr flagFilter = 0;
+	SceNpMatching2FlagAttr flagAttr = 0;
+	SceNpMatching2RoomMemberId memberId = 0;
+	SceNpMatching2RoomMemberBinAttrInternal binAttr[SCE_NP_MATCHING2_ROOMMEMBER_BIN_ATTR_INTERNAL_NUM];
+	SceUShort16 binAttrNum;
+	const SceNpMatching2RoomMemberBinAttrInternal *updated[SCE_NP_MATCHING2_ROOMMEMBER_BIN_ATTR_INTERNAL_NUM];
+	struct NpMatching2MappedAddrElement mappedAddr;
+	List<RoomMemberElementPtr>::Node *node;
+	SceNpMatching2TeamId teamId;
+	SceNpMatching2NatType natType;
+	SceNpMatching2FlagAttr prevFlagAttr;
+	SceUShort16 i;
+	int ret;
+
+	sceClibMemset(binAttr, 0, sizeof(binAttr));
+	binAttrNum = 0;
+	sceClibMemset(updated, 0, sizeof(updated));
+	sceClibMemset(&mappedAddr, 0, sizeof(mappedAddr.data));
+	node = m_member.m_head;
+	teamId = 0;
+	natType = 0;
+	ret = npMatching2DecodeRoomMemberDataInternalUpdatedNotify(data, size, &memberId, &flagFilter,
+		&flagAttr, &teamId, &natType, binAttr, &binAttrNum, &mappedAddr);
+	if (ret < 0)
+		goto error;
+	for (; node != NULL; node = node->m_next) {
+		if (node->m_value.m_object->memberId == memberId)
+			break;
+	}
+	if (node == NULL) {
+		ret = SCE_NP_MATCHING2_ERROR_ROOM_MEMBER_NOT_FOUND;
+		goto error;
+	}
+	for (i = 0; i < binAttrNum; i++) {
+		if (binAttr[i].data.id == node->m_value.m_object->binAttr.data.id ||
+			node->m_value.m_object->binAttr.data.id == 0) {
+			if (node->m_value.m_object->binAttr.data.ptr != NULL)
+				npMatching2Free((void *)node->m_value.m_object->binAttr.data.ptr);
+			sceClibMemcpy_safe(&node->m_value.m_object->binAttr, &binAttr[i],
+				sizeof(binAttr[i]));
+			sceClibMemset(&binAttr[i], 0, sizeof(binAttr[i]));
+			updated[i] = &node->m_value.m_object->binAttr;
+		}
+	}
+	prevFlagAttr = 0;
+	if (flagFilter != 0) {
+		prevFlagAttr = node->m_value.m_object->flagAttr;
+		node->m_value.m_object->flagAttr = (flagAttr & flagFilter) | (prevFlagAttr & ~flagFilter);
+	}
+	if (teamId != 0)
+		node->m_value.m_object->teamId = teamId;
+	if (binAttrNum > 0 || flagFilter != 0 || teamId != 0) {
+		RoomMemberDataInternalUpdateEvent event(getWorldNumber(), getLobbyNumber(),
+			getRoomNumber());
+
+		ret = event.init(node->m_value.m_object, updated, binAttrNum, prevFlagAttr, teamId != 0,
+			&m_room);
+		if (ret < 0)
+			goto error;
+
+		RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_UPDATED_ROOM_MEMBER_DATA_INTERNAL,
+			&event, s_eventCallback, s_eventCallbackArg);
+
+		acceptParent(&visitor);
+	}
+	return 0;
+
+error:
+	npMatching2FreeRoomMemberBinAttrInternalArray(binAttr, binAttrNum);
+	return ret;
+}
+
+int Room::handleMemberJoined(const void *data, SceSize size)
+{
+	struct NpMatching2RoomMemberDataInternalElement *element =
+		(struct NpMatching2RoomMemberDataInternalElement *)npMatching2Malloc(sizeof(*element));
+	SceUInt32 i;
+	int ret;
+
+	if (element == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	RoomMemberElementPtr member(element);
+	SessionKeyData *key = new SessionKeyData;
+
+	if (key == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<ServerDataSet> serverData(key);
+	int withGroupConfig = 0;
+	SceNpMatching2PresenceOptionData optData;
+	struct NpMatching2GroupConfigElement groupConfig;
+
+	sceClibMemset(&optData, 0, sizeof(optData));
+	ret = npMatching2DecodeRoomMemberJoinedNotify(data, size, element,
+		key->getTargetSessionKey(), &groupConfig, &withGroupConfig, &optData);
+	if (ret < 0)
+		return ret;
+	/* the group the member joined has its label now */
+	if (withGroupConfig != 0) {
+		for (i = 0; i < m_room.groupLabelNum; i++) {
+			if (m_room.groupLabel[i].groupId == groupConfig.slotNum) {
+				sceClibMemcpy_safe(&m_room.groupLabel[i], &groupConfig,
+					sizeof(m_room.groupLabel[i]));
+				break;
+			}
+		}
+	}
+	if (key->getTargetSessionKey()->size != 0) {
+		SessionUpdateVisitor visitor(NP_MATCHING2_COMMAND_ROOM_JOINED, serverData);
+
+		acceptParent(&visitor);
+	}
+	return joinMember(member, &optData);
+}
+
+int Room::handleMemberLeft(const void *data, SceSize size)
+{
+	SceUInt32 i;
+	int ret;
+	SessionKeyData *key = new SessionKeyData;
+
+	if (key == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<ServerDataSet> serverData(key);
+	SceNpMatching2RoomMemberId memberId = 0;
+	SceNpMatching2EventCause cause = 0;
+	int withGroupConfig = 0;
+	SceNpMatching2PresenceOptionData optData;
+	struct NpMatching2GroupConfigElement groupConfig;
+	SceNpId npId;
+
+	sceClibMemset(&optData, 0, sizeof(optData));
+	ret = npMatching2DecodeRoomMemberLeftNotify(data, size, &memberId, &npId, &cause,
+		key->getTargetSessionKey(), &optData, &groupConfig, &withGroupConfig);
+	if (ret < 0)
+		return ret;
+	if (withGroupConfig != 0) {
+		for (i = 0; i < m_room.groupLabelNum; i++) {
+			if (m_room.groupLabel[i].groupId == groupConfig.slotNum) {
+				sceClibMemcpy_safe(&m_room.groupLabel[i], &groupConfig,
+					sizeof(m_room.groupLabel[i]));
+				break;
+			}
+		}
+	}
+	if (key->getTargetSessionKey()->size != 0) {
+		SessionUpdateVisitor visitor(NP_MATCHING2_COMMAND_ROOM_LEFT, serverData);
+
+		acceptParent(&visitor);
+	}
+	/* the title itself was made to leave */
+	if (memberId == getReplyType())
+		return kickedOut(cause, &optData);
+	return removeMember(memberId, cause, &optData);
+}
+
+int Room::handleOwnerChanged(const void *data, SceSize size)
+{
+	int ret;
+	SessionKeyData *key = new SessionKeyData;
+
+	if (key == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<ServerDataSet> serverData(key);
+	SceNpMatching2RoomMemberId memberId = 0;
+	int withPassword = 0;
+	SceNpMatching2EventCause cause;
+	SceNpMatching2SessionPassword password;
+	SceNpMatching2PresenceOptionData optData;
+	SceNpId npId;
+
+	sceClibMemset(&optData, 0, sizeof(optData));
+	ret = npMatching2DecodeRoomOwnerChangedNotify(data, size, &memberId, &npId, &cause,
+		key->getTargetSessionKey(), &password, &withPassword, &optData);
+	if (ret < 0)
+		goto error;
+	if (withPassword != 0) {
+		SceNpMatching2SessionPassword *roomPassword = m_password;
+
+		if (roomPassword == NULL) {
+			roomPassword = (SceNpMatching2SessionPassword *)npMatching2Malloc(
+				sizeof(*roomPassword));
+			m_password = roomPassword;
+			if (roomPassword == NULL) {
+				ret = SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+				goto error;
+			}
+		}
+		sceClibMemcpy_safe(roomPassword, &password, sizeof(*roomPassword));
+	}
+	if (key->getTargetSessionKey()->size != 0) {
+		SessionUpdateVisitor visitor(NP_MATCHING2_COMMAND_ROOM_LEFT, serverData);
+
+		acceptParent(&visitor);
+	}
+	return changeOwner(memberId, cause, &password, withPassword, &optData);
+
+error:
+	return ret;
+}
+
+int Room::handleMessage(const void *data, SceSize size, SceUShort16 type, SceUChar8 option)
+{
+	SceUChar8 filtered = 0;
+	struct NpMatching2OptionElement element;
+	int withDestination;
+	SceNpMatching2RoomMemberId memberId;
+	void *msg;
+	SceSize msgLen;
+	SceUChar8 destination[64];
+	int ret;
+
+	sceClibMemset(&element, 0, sizeof(element));
+	sceClibMemset(&element, 0, sizeof(element));
+	withDestination = 0;
+	memberId = 0;
+	msg = NULL;
+	msgLen = 0;
+	switch (type) {
+	case NP_MATCHING2_COMMAND_ROOM_CHAT_MESSAGE:
+		ret = npMatching2DecodeRoomChatMessageNotify(data, size, &memberId, destination,
+			&withDestination, &msg, &msgLen, &element, &filtered);
+		if (ret >= 0)
+			ret = postMessage(memberId, element.withNpId != 0 ? &element.npId : NULL,
+				SCE_NP_MATCHING2_ROOM_MSG_EVENT_CHAT_MESSAGE, element.data, destination,
+				filtered == 2, msg, msgLen, option);
+		break;
+	case NP_MATCHING2_COMMAND_ROOM_MESSAGE:
+		ret = npMatching2DecodeRoomMessageNotify(data, size, &memberId, destination,
+			&withDestination, &msg, &msgLen, &element);
+		if (ret >= 0)
+			ret = postMessage(memberId, element.withNpId != 0 ? &element.npId : NULL,
+				SCE_NP_MATCHING2_ROOM_MSG_EVENT_MESSAGE, element.data, destination, false,
+				msg, msgLen, option);
+		break;
+	default:
+		return NP_MATCHING2_ERROR_NOT_HANDLED;
+	}
+	if (msg != NULL)
+		npMatching2Free(msg);
+	return ret;
+}
+
+int Room::handleDestroyed(const void *data, SceSize size)
+{
+	int ret;
+	SessionKeyData *key = new SessionKeyData;
+
+	if (key == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<ServerDataSet> serverData(key);
+	SceNpMatching2EventCause cause = 0;
+	SceNpMatching2PresenceOptionData optData;
+
+	sceClibMemset(&optData, 0, sizeof(optData));
+	ret = npMatching2DecodeRoomDestroyedNotify(data, size, &cause, key->getTargetSessionKey(),
+		&optData);
+	if (ret < 0)
+		return ret;
+	if (key->getTargetSessionKey()->size != 0) {
+		SessionUpdateVisitor visitor(NP_MATCHING2_COMMAND_ROOM_CLOSED, serverData);
+
+		acceptParent(&visitor);
+	}
+	leave(SCE_NP_MATCHING2_ERROR_SESSION_DESTROYED);
+	return postDestroyed(cause, SCE_NP_MATCHING2_ERROR_SESSION_DESTROYED, &optData);
+}
+
+int Room::joinMember(RoomMemberElementPtr &member, const SceNpMatching2PresenceOptionData *optData)
+{
+	struct NpMatching2RoomMemberDataInternalElement *element = member.m_object;
+	int ret = insertMember(member);
+
+	if (ret >= 0 && s_eventCallback != NULL) {
+		RoomMemberUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+		ret = event.init(0, element, &m_room, optData);
+		if (ret >= 0) {
+			RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_MEMBER_JOINED, &event,
+				s_eventCallback, s_eventCallbackArg);
+
+			acceptParent(&visitor);
+		}
+	}
+	return ret;
+}
+
+int Room::removeMember(SceNpMatching2RoomMemberId memberId, SceNpMatching2EventCause cause,
+	const SceNpMatching2PresenceOptionData *optData)
+{
+	List<RoomMemberElementPtr>::Node *node = m_member.m_head;
+	int ret;
+
+	if (node == NULL)
+		return NP_MATCHING2_ERROR_NOT_HANDLED;
+	ret = 0;
+	for (; node != NULL; node = node->m_next) {
+		if (node->m_value.m_object->memberId == memberId)
+			break;
+	}
+	if (node == NULL)
+		return SCE_NP_MATCHING2_ERROR_ROOM_MEMBER_NOT_FOUND;
+
+	RoomMemberElementPtr member(node->m_value);
+
+	clearSlotMember((memberId >> 4) - 1);
+	m_member.erase(node);
+	if (s_eventCallback != NULL) {
+		RoomMemberUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+		ret = event.init(cause, member.m_object, &m_room, optData);
+		if (ret >= 0) {
+			RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_MEMBER_LEFT, &event,
+				s_eventCallback, s_eventCallbackArg);
+
+			acceptParent(&visitor);
+		}
+	}
+	return ret;
+}
+
+int Room::changeOwner(SceNpMatching2RoomMemberId newOwner, SceNpMatching2EventCause cause,
+	const SceNpMatching2SessionPassword *password, int withPassword,
+	const SceNpMatching2PresenceOptionData *optData)
+{
+	List<RoomMemberElementPtr>::Node *node = m_member.m_head;
+	List<RoomMemberElementPtr>::Node *owner = NULL;
+	List<RoomMemberElementPtr>::Node *prevOwner = NULL;
+	int ret = 0;
+
+	m_requestType = newOwner;
+	for (; node != NULL; node = node->m_next) {
+		if (node->m_value.m_object->memberId == newOwner)
+			owner = node;
+		else if (node->m_value.m_object->flagAttr & SCE_NP_MATCHING2_ROOMMEMBER_FLAG_ATTR_OWNER)
+			prevOwner = node;
+		if (owner != NULL && prevOwner != NULL)
+			break;
+	}
+	if (owner == NULL)
+		return NP_MATCHING2_ERROR_FAILED;
+	prevOwner->m_value.m_object->flagAttr &= ~SCE_NP_MATCHING2_ROOMMEMBER_FLAG_ATTR_OWNER;
+	owner->m_value.m_object->flagAttr |= SCE_NP_MATCHING2_ROOMMEMBER_FLAG_ATTR_OWNER;
+	if (s_eventCallback != NULL) {
+		RoomOwnerUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+		ret = event.init(cause, prevOwner->m_value.m_object->memberId, newOwner, withPassword,
+			password, optData);
+		if (ret < 0)
+			return ret;
+
+		RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_ROOM_OWNER_CHANGED, &event,
+			s_eventCallback, s_eventCallbackArg);
+
+		acceptParent(&visitor);
+	}
+	return ret;
+}
+
+int Room::getMemberIdNum(void)
+{
+	return m_member.m_count;
+}
+
+void Room::getMemberIdList(SceNpMatching2RoomMemberId *memberId, SceUInt32 memberIdNum,
+	int sortMethod)
+{
+	List<RoomMemberElementPtr>::Node *node;
+	SceUInt32 num;
+	SceUInt32 i;
+
+	if (memberId == NULL)
+		return;
+	if (sortMethod == SCE_NP_MATCHING2_SORT_METHOD_JOIN_DATE) {
+		num = 0;
+		for (node = m_member.m_head; node != NULL; node = node->m_next) {
+			num++;
+			*memberId++ = node->m_value.m_object->memberId;
+			if (num >= memberIdNum)
+				break;
+		}
+	} else if (sortMethod == SCE_NP_MATCHING2_SORT_METHOD_SLOT_NUMBER) {
+		num = 0;
+		for (i = 0; i < NP_MATCHING2_ROOM_SLOT_MAX; i++) {
+			if (m_slotMember[i] != NULL) {
+				num++;
+				*memberId++ = m_slotMember[i]->memberId;
+				if (num >= memberIdNum)
+					break;
+			}
+		}
+	}
+}
+
+int Room::postMessage(SceNpMatching2RoomMemberId srcMemberId, const SceNpId *srcMember,
+	SceNpMatching2Event event, SceNpMatching2CastType castType, const SceUChar8 *memberSlotMask,
+	bool filtered, const void *msg, SceSize msgLen, SceUChar8 source)
+{
+	SceNpMatching2TeamId teamId;
+	int ret;
+
+	if (s_messageCallback != NULL || source != 0) {
+		RoomMessageEvent message(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+		teamId = 0;
+		/* a team message goes to the team of the title's own member */
+		if (castType == SCE_NP_MATCHING2_CASTTYPE_MULTICAST_TEAM &&
+			m_slotMember[((SceUShort16)getReplyType() >> 4) - 1] != NULL)
+			teamId = m_slotMember[((SceUShort16)getReplyType() >> 4) - 1]->teamId;
+		ret = message.init(castType, getReplyType(), teamId, m_slotMember, memberSlotMask,
+			filtered, msg, msgLen, srcMember);
+		if (ret < 0)
+			return ret;
+
+		RoomMessageVisitor visitor(source, srcMemberId, event, &message, s_messageCallback,
+			s_messageCallbackArg);
+
+		acceptParent(&visitor);
+	}
+	return 0;
+}
+
+int Room::postSignalingOptParamUpdated(const struct NpMatching2RoomOptData *optData)
+{
+	int ret;
+	SignalingOptParamUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+	ret = event.init(optData);
+	if (ret < 0)
+		return ret;
+
+	RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_UPDATED_SIGNALING_OPT_PARAM, &event,
+		s_eventCallback, s_eventCallbackArg);
+
+	acceptParent(&visitor);
+	return 0;
+}
+
+int Room::setBinAttr(SceNpMatching2AttributeId id, const void *ptr, SceSize size,
+	SceNpMatching2RoomMemberId memberId, const SceRtcTick *updateDate)
+{
+	SceNpMatching2RoomBinAttrInternal *attr = NULL;
+	SceUInt32 i;
+
+	for (i = 0; i < SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM; i++) {
+		if (m_room.binAttr[i].data.id == id) {
+			attr = &m_room.binAttr[i];
+			break;
+		}
+	}
+	/* a new attribute takes a free entry */
+	if (attr == NULL) {
+		for (i = 0; i < SCE_NP_MATCHING2_ROOM_BIN_ATTR_INTERNAL_NUM; i++) {
+			if (m_room.binAttr[i].data.id == 0) {
+				attr = &m_room.binAttr[i];
+				break;
+			}
+		}
+		if (attr == NULL)
+			return NP_MATCHING2_ERROR_NOT_HANDLED;
+	}
+	if (attr->data.ptr != NULL)
+		npMatching2Free((void *)attr->data.ptr);
+	attr->data.id = id;
+	attr->data.ptr = ptr;
+	attr->data.size = size;
+	attr->updateDate = *updateDate;
+	attr->updateMemberId = memberId;
+	return 0;
+}
+
+int Room::handleCreateJoinReply(const void *data, SceSize size, const NpMatching2ServerData *key,
+	ServerDataSet *serverData)
+{
+	struct NpMatching2RoomMemberDataInternalElement *element =
+		(struct NpMatching2RoomMemberDataInternalElement *)npMatching2Malloc(sizeof(*element));
+	NpMatching2ServerData sessionKey;
+	NpMatching2ServerData targetData;
+	int ret;
+
+	if (element == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	RoomMemberElementPtr member(element);
+
+	sceClibMemset(&sessionKey, 0, sizeof(sessionKey));
+	ret = npMatching2DecodeCreateJoinRoomReply(data, size, &sessionKey,
+		serverData != NULL ? serverData->getTargetSessionKey() : NULL, &targetData, &m_room,
+		element);
+	if (ret >= 0) {
+		ret = setSessionKey(key, &sessionKey);
+		if (ret >= 0) {
+			m_replyType = member.m_object->memberId;
+			m_requestType = member.m_object->memberId;
+			ret = insertMember(member);
+			if (ret >= 0)
+				m_notifyType = m_room.notifyType;
+		}
+	}
+	return ret;
+}
+
+int Room::handleEnterReply(const void *data, SceSize size, const NpMatching2ServerData *key,
+	SceNpMatching2ServerId serverId, void **roomData, void **lobbyData,
+	ServerDataSet *serverData)
+{
+	SceNpMatching2RoomDataInternal *room = NULL;
+	struct NpMatching2RoomMemberDataInternalElement *member = NULL;
+	SceUShort16 memberNum = 0;
+	SceNpMatching2RoomMemberId memberId = 0;
+	NpMatching2ServerData sessionKey;
+	NpMatching2ServerData targetData;
+	SceUChar8 signalingOpt[8];
+	SceNpMatching2RoomId roomId;
+	SceUShort16 i;
+	int ret;
+
+	sceClibMemset(&sessionKey, 0, sizeof(sessionKey));
+	sceClibMemset(signalingOpt, 0, sizeof(signalingOpt));
+	roomId = getRoomNumber() | ((SceUInt64)getLobbyNumber() << 16) |
+		((SceUInt64)serverId << 48) | ((SceUInt64)(getWorldNumber() & 0xFFFF) << 32);
+	ret = npMatching2DecodeEnterRoomReply(data, size, &memberId, &sessionKey,
+		serverData != NULL ? serverData->getTargetSessionKey() : NULL, &targetData, &m_room,
+		&memberNum, &member);
+	if (ret >= 0) {
+		ret = setSessionKey(key, &sessionKey);
+		if (ret >= 0) {
+			if (m_room.optData.size >= sizeof(signalingOpt))
+				sceClibMemcpy_safe(signalingOpt, m_room.optData.data, sizeof(signalingOpt));
+			m_replyType = memberId;
+			for (i = 0; i < memberNum; i++) {
+				if (member[i].flagAttr & SCE_NP_MATCHING2_ROOMMEMBER_FLAG_ATTR_OWNER)
+					m_requestType = member[i].memberId;
+				ret = addMember(&member[i]);
+				if (ret < 0)
+					break;
+			}
+			if (ret >= 0) {
+				m_notifyType = m_room.notifyType;
+				ret = npMatching2CreateRoomDataInternal(roomId, &m_room, &room);
+				if (ret >= 0) {
+					ret = npMatching2MakeRoomMemberDataInternalList(&m_member,
+						getReplyType(), room->roomGroup, room->roomGroupNum,
+						&room->memberList);
+					if (ret >= 0) {
+						if (roomData != NULL) {
+							*roomData = room;
+							room = NULL;
+							sceAtomicExchange32AcqRel(&m_active, 1);
+						} else {
+							ret = NP_MATCHING2_ERROR_NULL_POINTER;
+						}
+					}
+				}
+			}
+		}
+	}
+	if (room != NULL)
+		npMatching2FreeRoomDataInternal(room, 1);
+	if (member != NULL)
+		npMatching2FreeRoomMemberDataInternalArray(member, memberNum);
+	return ret;
+}
+
+int Room::handleConnectReply(const void *data, SceSize size, SceNpMatching2ServerId serverId,
+	void **roomData, void **lobbyData)
+{
+	SceNpMatching2RoomDataInternal *room = NULL;
+	struct NpMatching2AddressElement address;
+	int withAddress;
+	SceNpMatching2RoomId roomId;
+	int ret;
+
+	sceClibMemset(&address, 0, sizeof(address));
+	withAddress = 0;
+	roomId = getRoomNumber() | ((SceUInt64)getLobbyNumber() << 16) |
+		((SceUInt64)serverId << 48) | ((SceUInt64)(getWorldNumber() & 0xFFFF) << 32);
+	ret = npMatching2DecodeConnectRoomReply(data, size, &address, &withAddress);
+	if (ret >= 0) {
+		ret = npMatching2CreateRoomDataInternal(roomId, &m_room, &room);
+		if (ret >= 0) {
+			ret = npMatching2MakeRoomMemberDataInternalList(&m_member, getReplyType(),
+				room->roomGroup, room->roomGroupNum, &room->memberList);
+			if (ret >= 0) {
+				if (roomData != NULL) {
+					*roomData = room;
+					room = NULL;
+					sceAtomicExchange32AcqRel(&m_active, 1);
+					return 0;
+				}
+				ret = NP_MATCHING2_ERROR_NULL_POINTER;
+			}
+		}
+	}
+	if (room != NULL)
+		npMatching2FreeRoomDataInternal(room, 1);
+	return ret;
+}
+
+int Room::handleJoinedReply(const void *data, SceSize size)
+{
+	int ret = npMatching2DecodeRoomJoinedReply();
+
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+int Room::handleLeaveReply(const void *data, SceSize size, ServerDataSet *serverData)
+{
+	int ret;
+	SessionKeyData *key = new SessionKeyData;
+
+	if (key == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<ServerDataSet> leaveData(key);
+
+	ret = npMatching2DecodeLeaveRoomReply(data, size, key->getTargetSessionKey());
+	if (ret < 0)
+		return ret;
+	if (key->getTargetSessionKey()->size != 0) {
+		SessionUpdateVisitor visitor(NP_MATCHING2_COMMAND_ROOM_CLOSED, leaveData);
+
+		acceptParent(&visitor);
+	}
+	leave(SCE_NP_MATCHING2_ERROR_SESSION_DESTROYED);
+	return 0;
+}
+
+/* the attributes set are the room's now; param keeps no data of its own */
+int Room::handleSetDataInternalReply(const void *data, SceSize size, void *param,
+	SceUInt32 paramNum, ServerDataSet *serverData)
+{
+	SceNpMatching2BinAttr *attr = (SceNpMatching2BinAttr *)param;
+	SceRtcTick updateDate;
+	SceUInt32 i;
+	int ret;
+
+	sceClibMemset(&updateDate, 0, sizeof(updateDate));
+	ret = npMatching2DecodeSetRoomDataInternalReply(data, size,
+		serverData != NULL ? serverData->getTargetSessionKey() : NULL, &updateDate);
+	if (ret < 0)
+		return ret;
+	ret = 0;
+	for (i = 0; i < paramNum; i++, attr++) {
+		ret = setBinAttr(attr->id, attr->ptr, attr->size, getReplyType(), &updateDate);
+		if (ret < 0)
+			break;
+		attr->ptr = NULL;
+		attr->size = 0;
+	}
+	return ret;
+}
 
 void Room::registerEventCallback(SceNpMatching2RoomEventCallback cbFunc, void *cbFuncArg)
 {
@@ -25,6 +764,98 @@ void Room::registerMessageCallback(SceNpMatching2RoomMessageCallback cbFunc, voi
 {
 	s_messageCallback = cbFunc;
 	s_messageCallbackArg = cbFuncArg;
+}
+
+int Room::kickedOut(SceNpMatching2EventCause cause, const SceNpMatching2PresenceOptionData *optData)
+{
+	int ret = 0;
+
+	if (s_eventCallback != NULL) {
+		RoomUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+		ret = event.init(cause, 0, optData);
+		if (ret < 0)
+			return ret;
+
+		RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_KICKEDOUT, &event,
+			s_eventCallback, s_eventCallbackArg);
+
+		acceptParent(&visitor);
+	}
+	leave(SCE_NP_MATCHING2_ERROR_DESTINATION_DISAPPEARED);
+	return ret;
+}
+
+int Room::insertMember(RoomMemberElementPtr &member)
+{
+	struct NpMatching2RoomMemberDataInternalElement *element = member.m_object;
+
+	if (element == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (!m_member.pushBack(member))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	return setSlotMember((element->memberId >> 4) - 1, element);
+}
+
+/* a copy of the member's data, its binary attribute in a block of its own */
+int Room::addMember(const struct NpMatching2RoomMemberDataInternalElement *member)
+{
+	RoomMemberElementPtr copy(new NpMatching2RoomMemberDataInternalElement(*member));
+
+	if (copy.m_object == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (member->binAttr.data.ptr != NULL) {
+		void *ptr = npMatching2Malloc(member->binAttr.data.size);
+
+		copy.m_object->binAttr.data.ptr = ptr;
+		if (ptr == NULL) {
+			copy.m_object->binAttr.data.size = 0;
+			return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+		}
+		sceClibMemcpy_safe(ptr, member->binAttr.data.ptr, member->binAttr.data.size);
+	}
+	return insertMember(copy);
+}
+
+int Room::setSlotMember(SceUInt32 index, struct NpMatching2RoomMemberDataInternalElement *member)
+{
+	if (index >= NP_MATCHING2_ROOM_SLOT_MAX)
+		return NP_MATCHING2_ERROR_NULL_OUTPUT;
+	if (member == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	m_slotMember[index] = member;
+	return 0;
+}
+
+int Room::clearSlotMember(SceUInt32 index)
+{
+	if (index >= NP_MATCHING2_ROOM_SLOT_MAX)
+		return NP_MATCHING2_ERROR_NULL_OUTPUT;
+	m_slotMember[index] = NULL;
+	return 0;
+}
+
+int Room::notifyDestroyed(SceUChar8 cause, int errorCode)
+{
+	if (m_active == 1)
+		return postDestroyed(cause, errorCode, NULL);
+	return 0;
+}
+
+int Room::postDestroyed(SceNpMatching2EventCause cause, int errorCode,
+	const SceNpMatching2PresenceOptionData *optData)
+{
+	int ret;
+	RoomUpdateEvent event(getWorldNumber(), getLobbyNumber(), getRoomNumber());
+
+	ret = event.init(cause, errorCode, optData);
+	if (ret >= 0 && s_eventCallback != NULL) {
+		RoomEventVisitor visitor(SCE_NP_MATCHING2_ROOM_EVENT_ROOM_DESTROYED, &event,
+			s_eventCallback, s_eventCallbackArg);
+
+		acceptParent(&visitor);
+	}
+	return ret;
 }
 
 /* the bits from bit `first` up to `first + num`, as far as they lie in one byte */

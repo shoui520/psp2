@@ -937,11 +937,11 @@ static const struct NpMatching2ElementSpec s_sendRoomChatMessageReplySpec[] = {
 /* where a SendRoomChatMessage reply goes */
 struct SendRoomChatMessageTarget {
 	void *destination;
-	bool *filtered;
+	SceUChar8 *filtered;
 };
 
 int npMatching2DecodeSendRoomChatMessageReply(const void *data, SceSize size, void *destination,
-	bool *filtered)
+	SceUChar8 *filtered)
 {
 	struct SendRoomChatMessageTarget target;
 	int ret;
@@ -972,12 +972,12 @@ struct RoomChatMessageTarget {
 	void **msg;
 	SceSize *msgLen;
 	struct NpMatching2OptionElement *option;
-	bool *filtered;
+	SceUChar8 *filtered;
 };
 
 int npMatching2DecodeRoomChatMessageNotify(const void *data, SceSize size,
 	SceNpMatching2RoomMemberId *memberId, void *destination, int *withDestination, void **msg,
-	SceSize *msgLen, struct NpMatching2OptionElement *option, bool *filtered)
+	SceSize *msgLen, struct NpMatching2OptionElement *option, SceUChar8 *filtered)
 {
 	struct RoomChatMessageTarget target;
 	int ret;

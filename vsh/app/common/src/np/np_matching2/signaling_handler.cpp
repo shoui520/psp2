@@ -65,6 +65,15 @@ void npMatching2SignalingNotifyRoomMessage(SceUInt32 source, SceNpMatching2Conte
 			s_signalingHandlers.roomMessageCallbackArg);
 }
 
+/* hands signaling a request the library completed, with the argument it traces requests with */
+void npMatching2TraceRequest(SceNpMatching2ContextId ctxId, SceNpMatching2RequestId requestId,
+	SceUShort16 event, int errorCode, const void *data)
+{
+	if (s_signalingHandlers.requestCallback != NULL)
+		s_signalingHandlers.requestCallback(ctxId, requestId, event, errorCode, data,
+			s_signalingHandlers.traceArg);
+}
+
 void npMatching2PostSignalingEvent(SceNpMatching2ContextId ctxId, SceNpMatching2RoomId roomId,
 	SceNpMatching2RoomMemberId memberId, SceNpMatching2Event event, int errorCode)
 {

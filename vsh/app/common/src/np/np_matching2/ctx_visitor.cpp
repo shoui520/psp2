@@ -62,3 +62,44 @@ int DetachVisitor::visitRoom(Room *room)
 {
 	return 0;
 }
+
+SessionUpdateVisitor::SessionUpdateVisitor(SceUShort16 command, AutoPtr<ServerDataSet> &data)
+	: m_command(command), m_data(data), m_server(NULL), m_target(NULL)
+{
+}
+
+SessionUpdateVisitor::~SessionUpdateVisitor()
+{
+}
+
+/* the context sends the request, once the server and the lobby or room are known */
+int SessionUpdateVisitor::visitCtx(Ctx *ctx)
+{
+	SessionUpdateRequest request(m_command, m_data);
+
+	if (!request.setCtx(ctx))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!request.setServer(m_server))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!request.setTarget(m_target))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	return request.run();
+}
+
+int SessionUpdateVisitor::visitServer(Server *server)
+{
+	m_server = server;
+	return 0;
+}
+
+int SessionUpdateVisitor::visitLobby(Lobby *lobby)
+{
+	m_target = lobby;
+	return 0;
+}
+
+int SessionUpdateVisitor::visitRoom(Room *room)
+{
+	m_target = room;
+	return 0;
+}

@@ -265,6 +265,7 @@ class CtxVisitor;
 class Lobby;
 class Room;
 class Ticket;
+class ServerDataSet;
 
 /* owns one object; the owner of a copy source loses it */
 template <class T> class AutoPtr {
@@ -283,6 +284,22 @@ public:
 	{
 		if (m_object != NULL)
 			delete m_object;
+	}
+	/* drops the object held, then takes over the one of other */
+	AutoPtr &operator=(const AutoPtr &other)
+	{
+		if (m_object != NULL)
+			delete m_object;
+		m_object = other.m_object;
+		other.m_object = NULL;
+		return *this;
+	}
+	/* drops the object held for object */
+	void reset(T *object)
+	{
+		if (m_object != NULL)
+			delete m_object;
+		m_object = object;
 	}
 	T *get(void) const
 	{
@@ -323,6 +340,113 @@ public:
 	}
 
 	T *m_object;
+};
+
+/* shares one object with the copies linked to it; the last of them deletes it (name ours) */
+template <class T> class LinkedPtr {
+public:
+	explicit LinkedPtr(T *object = NULL) : m_object(object), m_prev(NULL), m_next(NULL)
+	{
+	}
+	/* links this copy in after other */
+	LinkedPtr(LinkedPtr &other)
+	{
+		m_object = other.m_object;
+		m_prev = &other;
+		m_next = other.m_next;
+		if (other.m_next != NULL)
+			other.m_next->m_prev = this;
+		other.m_next = this;
+	}
+	virtual ~LinkedPtr()
+	{
+		reset();
+	}
+	/* drops the object: deletes it when no other copy holds it */
+	virtual void reset(void)
+	{
+		if (m_object != NULL) {
+			if (m_prev == NULL && m_next == NULL) {
+				delete m_object;
+			} else {
+				if (m_prev != NULL)
+					m_prev->m_next = m_next;
+				if (m_next != NULL)
+					m_next->m_prev = m_prev;
+			}
+			m_object = NULL;
+		}
+	}
+	T *get(void) const
+	{
+		return m_object;
+	}
+	T *operator->(void) const
+	{
+		return m_object;
+	}
+
+	T *m_object;
+	LinkedPtr *m_prev;
+	LinkedPtr *m_next;
+};
+
+/* values copied in from source values of another type (name ours) */
+template <class T, class S> class ConvertArray {
+public:
+	ConvertArray(void)
+	{
+		m_data = NULL;
+		m_num = 0;
+		m_capacity = 0;
+	}
+	virtual ~ConvertArray()
+	{
+		clear();
+	}
+	virtual void destroy(T *data, SceUInt32 num)
+	{
+	}
+	/* false: dst then holds nothing to free */
+	virtual bool copy(const S *src, SceUInt32 num, T *dst)
+	{
+		sceClibMemcpy_safe(dst, src, sizeof(S) * num);
+		return true;
+	}
+	void clear(void)
+	{
+		if (m_data != NULL) {
+			destroy(m_data, m_num);
+			m_num = 0;
+			npMatching2Free(m_data);
+			m_data = NULL;
+			m_capacity = 0;
+		}
+	}
+	/* the values of src; none when there is no memory for them */
+	void set(const S *src, SceUInt32 num)
+	{
+		T *data;
+
+		destroy(m_data, m_num);
+		m_num = 0;
+		if (src == NULL || num == 0)
+			return;
+		if (m_capacity < num) {
+			data = (T *)npMatching2Realloc(m_data, sizeof(T) * num);
+			if (data == NULL)
+				return;
+			sceClibMemset(data + m_capacity, 0, sizeof(T) * (num - m_capacity));
+			m_data = data;
+			m_capacity = num;
+		}
+		if (copy(src, num, m_data))
+			m_num = num;
+	}
+
+	T *m_data;
+	SceUInt32 m_num;
+	SceUInt32 m_capacity;
 };
 
 /* a copy of an array of parameters; a subclass copies and frees what the elements point to */
@@ -692,6 +816,17 @@ public:
 	void *m_target;			/* the lobby or room */
 };
 
+/* reports the session the target is to the server (name ours) */
+class SessionUpdateRequest : public Request {
+public:
+	SessionUpdateRequest(SceUShort16 command, AutoPtr<ServerDataSet> &data);
+	virtual ~SessionUpdateRequest();
+	virtual int run(void);
+
+	SceUShort16 m_command;		/* NP_MATCHING2_COMMAND_* */
+	AutoPtr<ServerDataSet> m_data;
+};
+
 class GetWorldInfoListRequest : public Request {
 public:
 	GetWorldInfoListRequest(void);
@@ -924,6 +1059,22 @@ public:
 	virtual int visitServer(Server *server) = 0;
 	virtual int visitLobby(Lobby *lobby) = 0;
 	virtual int visitRoom(Room *room) = 0;
+};
+
+/* has the server report a lobby or room session joined, left, closed or updated (name ours) */
+class SessionUpdateVisitor : public CtxVisitor {
+public:
+	SessionUpdateVisitor(SceUShort16 command, AutoPtr<ServerDataSet> &data);
+	virtual ~SessionUpdateVisitor();
+	virtual int visitCtx(Ctx *ctx);
+	virtual int visitServer(Server *server);
+	virtual int visitLobby(Lobby *lobby);
+	virtual int visitRoom(Room *room);
+
+	SceUShort16 m_command;		/* NP_MATCHING2_COMMAND_* */
+	AutoPtr<ServerDataSet> m_data;
+	Server *m_server;
+	void *m_target;			/* the lobby or room */
 };
 
 /* has the server of a session drop it */
@@ -1192,6 +1343,7 @@ public:
 	RequestMessage(void);
 	virtual ~RequestMessage();
 };
+
 
 /* sends the transaction that follows one whose reply came */
 class TransactionSender {
@@ -1552,7 +1704,7 @@ public:
  */
 class Transaction : public AbstractTransaction, public TransactionListener {
 public:
-	Transaction(AutoPtr<TransactionSender> sender, AutoPtr<Transaction> parent,
+	Transaction(const AutoPtr<TransactionSender> &sender, const AutoPtr<Transaction> &parent,
 		AutoPtr<ReplyHandler> &handler);
 	virtual ~Transaction();
 	virtual SceNpMatching2RequestId getRequestId(void);
@@ -1863,7 +2015,7 @@ union NpMatching2MessageUser {
 #define NP_MATCHING2_COMMAND_LOBBY_MEMBER_DATA_INTERNAL_UPDATED	0x310D
 #define NP_MATCHING2_COMMAND_LOBBY_DATA_INTERNAL_UPDATED	0x310E
 #define NP_MATCHING2_COMMAND_LOBBY_MEMBER_LEFT	0x310F
-#define NP_MATCHING2_COMMAND_LOBBY_LEFT		0x3112
+#define NP_MATCHING2_COMMAND_LOBBY_LEFT_NOTIFY	0x3112
 #define NP_MATCHING2_COMMAND_LOBBY_DESTROYED	0x3113
 #define NP_MATCHING2_COMMAND_ROOM_CHAT_MESSAGE	0x3209
 #define NP_MATCHING2_COMMAND_ROOM_MESSAGE	0x320B
@@ -2369,11 +2521,11 @@ int npMatching2EncodeSendLobbyChatMessageRequest(void *buf, SceSize size,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
 	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
 int npMatching2DecodeSendLobbyChatMessageReply(const void *data, SceSize size, void *destination,
-	bool *filtered);
+	SceUChar8 *filtered);
 /* the message in a block of its own, *msg, to be freed with npMatching2Free */
 int npMatching2DecodeLobbyChatMessageNotify(const void *data, SceSize size, SceNpId *npId,
 	SceNpMatching2LobbyMemberId *memberId, void *destination, int *withDestination, void **msg,
-	SceSize *msgLen, struct NpMatching2OptionElement *option, bool *filtered);
+	SceSize *msgLen, struct NpMatching2OptionElement *option, SceUChar8 *filtered);
 int npMatching2DecodeLobbyMemberJoinedNotify(const void *data, SceSize size,
 	SceNpMatching2LobbyMemberId memberId, struct NpMatching2LobbyMemberDataInternalElement *member,
 	NpMatching2ServerData *ticket, SceNpMatching2PresenceOptionData *optData);
@@ -2509,11 +2661,11 @@ int npMatching2EncodeSendRoomChatMessageRequest(void *buf, SceSize size,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
 	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
 int npMatching2DecodeSendRoomChatMessageReply(const void *data, SceSize size, void *destination,
-	bool *filtered);
+	SceUChar8 *filtered);
 /* the message in its own block, *msg, to be freed with npMatching2Free */
 int npMatching2DecodeRoomChatMessageNotify(const void *data, SceSize size,
 	SceNpMatching2RoomMemberId *memberId, void *destination, int *withDestination, void **msg,
-	SceSize *msgLen, struct NpMatching2OptionElement *option, bool *filtered);
+	SceSize *msgLen, struct NpMatching2OptionElement *option, SceUChar8 *filtered);
 int npMatching2EncodeSendRoomMessageRequest(void *buf, SceSize size, bool flag,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
@@ -2787,16 +2939,16 @@ public:
 	virtual int handleGetHostListReply(const void *data, SceSize size) = 0;
 	/* the replies of the session's own connection */
 	virtual int handleCreateJoinReply(const void *data, SceSize size,
-		const NpMatching2ServerData *key, Ticket *ticket) = 0;
+		const NpMatching2ServerData *key, ServerDataSet *serverData) = 0;
 	virtual int handleEnterReply(const void *data, SceSize size,
-		const NpMatching2ServerData *key, SceUShort16 memberId, int reserved, void **result,
-		Ticket *ticket) = 0;
-	virtual int handleConnectReply(const void *data, SceSize size, SceUShort16 memberId,
-		void *reserved, void **result) = 0;
+		const NpMatching2ServerData *key, SceNpMatching2ServerId serverId, void **roomData,
+		void **lobbyData, ServerDataSet *serverData) = 0;
+	virtual int handleConnectReply(const void *data, SceSize size,
+		SceNpMatching2ServerId serverId, void **roomData, void **lobbyData) = 0;
 	virtual int handleJoinedReply(const void *data, SceSize size) = 0;
-	virtual int handleLeaveReply(const void *data, SceSize size, Ticket *ticket) = 0;
+	virtual int handleLeaveReply(const void *data, SceSize size, ServerDataSet *serverData) = 0;
 	virtual int handleSetDataInternalReply(const void *data, SceSize size, void *param,
-		SceUInt32 paramNum, void *result) = 0;
+		SceUInt32 paramNum, ServerDataSet *serverData) = 0;
 	/* the notifications */
 	virtual int handleDataInternalUpdated(const void *data, SceSize size) = 0;
 	virtual int handleMemberDataInternalUpdated(const void *data, SceSize size) = 0;
@@ -3370,6 +3522,13 @@ int npMatching2MakeRoomDataInternal(SceNpMatching2RoomId roomId,
 int npMatching2CreateRoomDataInternal(SceNpMatching2RoomId roomId,
 	const struct NpMatching2RoomDataInternalElement *room, SceNpMatching2RoomDataInternal **data);
 int npMatching2SetMemberSlot(SceNpMatching2RoomMemberId memberId, SceUChar8 *memberSlotMask);
+/* lobby.cpp: the internal data of a lobby, *data to be freed with npMatching2FreeLobbyDataInternal */
+int npMatching2CreateLobbyDataInternal(SceNpMatching2LobbyId lobbyId,
+	SceNpMatching2LobbyMemberId me, const struct NpMatching2LobbyDataInternalElement *lobby,
+	SceNpMatching2LobbyDataInternal **data);
+int npMatching2SetLobbyMemberSlot(SceNpMatching2LobbyMemberId memberId, SceUChar8 *memberSlotMask);
+int npMatching2MakeLobbyMessageSlotMask(SceNpMatching2CastType castType,
+	const SceNpMatching2LobbyMessageDestination *dst, SceUChar8 *memberSlotMask);
 int npMatching2MakeRoomGroupConfig(const SceNpMatching2RoomGroupConfig *config, int configNum,
 	SceUChar8 *groupSlotMask, SceNpMatching2RoomPasswordSlotMask *passwordSlotMask,
 	struct NpMatching2GroupLabelElement **label, int *labelNum);
@@ -3673,12 +3832,232 @@ public:
 	SceNpMatching2RoomMessageCallback m_callback;
 };
 
-class Lobby {
+/* the message of a request on a lobby or room session, with the server data it is sent with */
+class SessionMessage : public Message {
 public:
+	SessionMessage(void);
+	virtual ~SessionMessage();
+
+	/* the session's own replies, decoded with the server data */
+	int handleLeaveReply(const void *data, SceSize size);
+	void leaveFailed(int errorCode);
+	int handleSetDataInternalReply(const void *data, SceSize size, void *param,
+		SceUInt32 paramNum);
+
+	AutoPtr<ServerDataSet> m_data;
+};
+
+/*
+ * the message of a JoinLobby or JoinRoom request: makes the lobby or room session the reply
+ * names, then has the session connect, enter and report back (name ours)
+ */
+class JoinMessage : public Message {
+public:
+	JoinMessage(void);
+	virtual ~JoinMessage();
+	virtual SceUShort16 getNotifyType(void)
+	{
+		return m_notifyType;
+	}
+	/* a lobby still to be connected to has the connect request sent first */
+	virtual int sendToSession(AutoPtr<Transaction> &transaction);
+
+	int joinRoom(const void *data, SceSize size, SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber);
+	int joinLobby(const void *data, SceSize size, SceNpMatching2WorldNumber worldNumber,
+		SceNpMatching2LobbyNumber lobbyNumber);
+	/* the replies of the session's connection */
+	int handleGetHostListReply(const void *data, SceSize size);
+	int handleCreateJoinReply(const void *data, SceSize size);
+	int handleConnectReply(const void *data, SceSize size, SceNpMatching2ServerId serverId,
+		void **roomData, void **lobbyData);
+	int handleEnterReply(const void *data, SceSize size, void **roomData, void **lobbyData);
+	/* the session failed: tells the server, then aborts and drops it with errorCode */
+	void abortSession(int errorCode);
+	/* tells the server the session is over, then drops it */
+	void closeSession(void);
+	/* drops the session the message is sent on */
+	void removeSession(void);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	SceUChar8 m_kind;		/* SESSION_KIND_*, 0: none made yet */
+	bool m_connectLobby;		/* the lobby is to be connected to first */
+	ServerDataSet *m_serverData;
+	SceUShort16 m_notifyType;	/* from the address the reply named */
+	NpMatching2ServerData m_sessionKey;
+};
+
+class JoinMessage;
+class SessionMessage;
+
+/* the lobbies of a world */
+class GetLobbyInfoListHandler : public RequestHandler {
+public:
+	GetLobbyInfoListHandler(SceNpMatching2ServerId serverId,
+		SceNpMatching2WorldNumber worldNumber, AutoPtr<Message> &message,
+		MessageContext *context);
+	virtual ~GetLobbyInfoListHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GetLobbyInfoListRequest *param);
+
+	SceNpMatching2ServerId m_serverId;
+	SceNpMatching2WorldNumber m_worldNumber;
+	struct NpMatching2ListRange m_range;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* joins a lobby: the reply makes the lobby session */
+class JoinLobbyHandler : public RequestHandler {
+public:
+	JoinLobbyHandler(SceUShort16 event, LinkedPtr<JoinMessage> &message,
+		MessageContext *context);
+	virtual ~JoinLobbyHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	SceUShort16 m_type;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* the room numbers of room ids (name ours) */
+class RoomNumberArray : public ConvertArray<SceNpMatching2RoomNumber, SceNpMatching2RoomId> {
+public:
+	virtual bool copy(const SceNpMatching2RoomId *src, SceUInt32 num,
+		SceNpMatching2RoomNumber *dst)
+	{
+		for (; num != 0; num--)
+			*dst++ = (SceNpMatching2RoomNumber)*src++;
+		return true;
+	}
+};
+
+#define NP_MATCHING2_ATTRIBUTE_ID_SET_MAX	12
+/* the attribute every external room list asks the server for besides the title's (name ours) */
+#define NP_MATCHING2_ATTRIBUTE_ID_ROOM_LIST	11
+
+/* the attribute ids a request asks for (name ours) */
+class AttributeIdSet {
+public:
+	AttributeIdSet(void);
+	~AttributeIdSet();
+	int add(SceNpMatching2AttributeId attrId);
+
+	SceNpMatching2AttributeId m_attrId[NP_MATCHING2_ATTRIBUTE_ID_SET_MAX];
+	SceUShort16 m_num;
+};
+
+/* the external data of rooms by their ids */
+class GetRoomDataExternalListHandler : public RequestHandler {
+public:
+	GetRoomDataExternalListHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~GetRoomDataExternalListHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GetRoomDataExternalListRequest *param);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	RoomNumberArray m_roomNumber;
+	AttributeIdSet m_attrId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* joins a room: the reply makes the room session */
+class JoinRoomHandler : public RequestHandler {
+public:
+	JoinRoomHandler(SceUShort16 event, LinkedPtr<JoinMessage> &message,
+		MessageContext *context);
+	virtual ~JoinRoomHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	SceUShort16 m_type;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* reports a lobby or room joined, left, closed or updated back to the server */
+class SessionUpdateHandler : public RequestHandler {
+public:
+	SessionUpdateHandler(SceUShort16 command, LinkedPtr<SessionMessage> &message,
+		MessageContext *context);
+	virtual ~SessionUpdateHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceUShort16 m_command;		/* NP_MATCHING2_COMMAND_* */
+	LinkedPtr<SessionMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* the hosts of the connection of a lobby or room session */
+class GetHostListHandler : public RequestHandler {
+public:
+	GetHostListHandler(SceUChar8 kind, SceUShort16 event, JoinMessage *message,
+		MessageContext *context);
+	virtual ~GetHostListHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	SceUChar8 m_kind;		/* SESSION_KIND_* */
+	SceUShort16 m_type;
+	JoinMessage *m_message;
+	MessageContext *m_context;
+};
+
+/* lobby.cpp: a lobby joined, its own session */
+class Lobby : public Session {
+public:
+	Lobby(SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber);
+	virtual ~Lobby();
+	virtual int handleCreateJoinReply(const void *data, SceSize size,
+		const NpMatching2ServerData *key, ServerDataSet *serverData);
+	virtual int handleEnterReply(const void *data, SceSize size,
+		const NpMatching2ServerData *key, SceNpMatching2ServerId serverId, void **roomData,
+		void **lobbyData, ServerDataSet *serverData);
+	virtual int handleConnectReply(const void *data, SceSize size,
+		SceNpMatching2ServerId serverId, void **roomData, void **lobbyData);
+	virtual int handleJoinedReply(const void *data, SceSize size);
+	virtual int handleLeaveReply(const void *data, SceSize size, ServerDataSet *serverData);
+	virtual int handleSetDataInternalReply(const void *data, SceSize size, void *param,
+		SceUInt32 paramNum, ServerDataSet *serverData);
+	virtual int handleDataInternalUpdated(const void *data, SceSize size);
+	virtual int handleMemberDataInternalUpdated(const void *data, SceSize size);
+	virtual int handleMemberJoined(const void *data, SceSize size);
+	virtual int handleMemberLeft(const void *data, SceSize size);
+	virtual int handleOwnerChanged(const void *data, SceSize size);
+	virtual int handleMessage(const void *data, SceSize size, SceUShort16 type,
+		SceUChar8 option);
+	virtual int handleDestroyed(const void *data, SceSize size);
+	virtual int visit(CtxVisitor *visitor);
+	virtual int notifyDestroyed(SceUChar8 cause, int errorCode);
+	virtual int accept(CtxVisitor *visitor);
+
 	static void registerEventCallback(SceNpMatching2LobbyEventCallback cbFunc,
 		void *cbFuncArg);
 	static void registerMessageCallback(SceNpMatching2LobbyMessageCallback cbFunc,
 		void *cbFuncArg);
+
+	struct NpMatching2LobbyDataInternalElement m_lobby;
+	SceUChar8 m_state;		/* set to 0 only */
+
+	/* the title's message callback gets the message the member sent */
+	int postMessage(SceNpMatching2LobbyMemberId srcMemberId, const SceNpId *srcMember,
+		SceNpMatching2Event event, SceNpMatching2CastType castType,
+		const void *multicastTarget, bool filtered, const void *msg, SceSize msgLen,
+		SceUChar8 source);
 
 	static SceNpMatching2LobbyEventCallback s_eventCallback;
 	static void *s_eventCallbackArg;
@@ -3686,8 +4065,37 @@ public:
 	static void *s_messageCallbackArg;
 };
 
-class Room {
+#define NP_MATCHING2_ROOM_SLOT_MAX	64
+
+/* room.cpp: a room joined, its own session */
+class Room : public Session {
 public:
+	Room(SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
+		SceNpMatching2RoomNumber roomNumber);
+	virtual ~Room();
+	virtual int handleCreateJoinReply(const void *data, SceSize size,
+		const NpMatching2ServerData *key, ServerDataSet *serverData);
+	virtual int handleEnterReply(const void *data, SceSize size,
+		const NpMatching2ServerData *key, SceNpMatching2ServerId serverId, void **roomData,
+		void **lobbyData, ServerDataSet *serverData);
+	virtual int handleConnectReply(const void *data, SceSize size,
+		SceNpMatching2ServerId serverId, void **roomData, void **lobbyData);
+	virtual int handleJoinedReply(const void *data, SceSize size);
+	virtual int handleLeaveReply(const void *data, SceSize size, ServerDataSet *serverData);
+	virtual int handleSetDataInternalReply(const void *data, SceSize size, void *param,
+		SceUInt32 paramNum, ServerDataSet *serverData);
+	virtual int handleDataInternalUpdated(const void *data, SceSize size);
+	virtual int handleMemberDataInternalUpdated(const void *data, SceSize size);
+	virtual int handleMemberJoined(const void *data, SceSize size);
+	virtual int handleMemberLeft(const void *data, SceSize size);
+	virtual int handleOwnerChanged(const void *data, SceSize size);
+	virtual int handleMessage(const void *data, SceSize size, SceUShort16 type,
+		SceUChar8 option);
+	virtual int handleDestroyed(const void *data, SceSize size);
+	virtual int visit(CtxVisitor *visitor);
+	virtual int notifyDestroyed(SceUChar8 cause, int errorCode);
+	virtual int accept(CtxVisitor *visitor);
+
 	static void registerEventCallback(SceNpMatching2RoomEventCallback cbFunc,
 		void *cbFuncArg);
 	static void registerMessageCallback(SceNpMatching2RoomMessageCallback cbFunc,
@@ -3696,6 +4104,33 @@ public:
 	void getMemberIdList(SceNpMatching2RoomMemberId *memberId, SceUInt32 memberIdNum,
 		int sortMethod);
 	int getMemberIdNum(void);
+
+	/* the member lists and the title's room events */
+	int joinMember(RoomMemberElementPtr &member, const SceNpMatching2PresenceOptionData *optData);
+	int removeMember(SceNpMatching2RoomMemberId memberId, SceNpMatching2EventCause cause,
+		const SceNpMatching2PresenceOptionData *optData);
+	int changeOwner(SceNpMatching2RoomMemberId newOwner, SceNpMatching2EventCause cause,
+		const SceNpMatching2SessionPassword *password, int withPassword,
+		const SceNpMatching2PresenceOptionData *optData);
+	int postMessage(SceNpMatching2RoomMemberId srcMemberId, const SceNpId *srcMember,
+		SceNpMatching2Event event, SceNpMatching2CastType castType,
+		const SceUChar8 *memberSlotMask, bool filtered, const void *msg, SceSize msgLen,
+		SceUChar8 source);
+	int postSignalingOptParamUpdated(const struct NpMatching2RoomOptData *optData);
+	int setBinAttr(SceNpMatching2AttributeId id, const void *ptr, SceSize size,
+		SceNpMatching2RoomMemberId memberId, const SceRtcTick *updateDate);
+	int kickedOut(SceNpMatching2EventCause cause, const SceNpMatching2PresenceOptionData *optData);
+	int insertMember(RoomMemberElementPtr &member);
+	int addMember(const struct NpMatching2RoomMemberDataInternalElement *member);
+	int setSlotMember(SceUInt32 index, struct NpMatching2RoomMemberDataInternalElement *member);
+	int clearSlotMember(SceUInt32 index);
+	int postDestroyed(SceNpMatching2EventCause cause, int errorCode,
+		const SceNpMatching2PresenceOptionData *optData);
+
+	struct NpMatching2RoomDataInternalElement m_room;
+	SceNpMatching2SessionPassword *m_password;
+	List<RoomMemberElementPtr> m_member;		/* in the order they joined */
+	struct NpMatching2RoomMemberDataInternalElement *m_slotMember[NP_MATCHING2_ROOM_SLOT_MAX];
 
 	static SceNpMatching2RoomEventCallback s_eventCallback;
 	static void *s_eventCallbackArg;

@@ -6,6 +6,225 @@
 
 #include "np_matching2_internal.h"
 
+inline SceNpMatching2LobbyId npMatching2MakeLobbyId(SceNpMatching2ServerId serverId,
+	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber)
+{
+	return ((SceUInt64)serverId << 48) | ((SceUInt64)(SceUShort16)worldNumber << 32) |
+		(SceUInt32)(lobbyNumber << 16);
+}
+
+GetLobbyInfoListHandler::GetLobbyInfoListHandler(SceNpMatching2ServerId serverId,
+	SceNpMatching2WorldNumber worldNumber, AutoPtr<Message> &message, MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_GET_LOBBY_INFO_LIST), m_serverId(serverId),
+	m_worldNumber(worldNumber), m_message(message), m_context(context)
+{
+	sceClibMemset(&m_range, 0, sizeof(m_range));
+}
+
+GetLobbyInfoListHandler::~GetLobbyInfoListHandler()
+{
+}
+
+bool GetLobbyInfoListHandler::setParam(const SceNpMatching2GetLobbyInfoListRequest *param)
+{
+	m_range.startIndex = param->rangeFilter.startIndex;
+	m_range.max = param->rangeFilter.max;
+	return true;
+}
+
+int GetLobbyInfoListHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeGetLobbyInfoListRequest(buf, size, getRequestId(),
+		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber, &m_range,
+		NULL, 0);
+}
+
+int GetLobbyInfoListHandler::decode(const void *data, SceSize size)
+{
+	struct NpMatching2LobbyInfoElement *info = NULL;
+	int withEntitlementId;
+	SceUInt32 value;
+	SceNpMatching2GetLobbyInfoListResponse response;
+	SceNpEntitlementId entitlementId;
+	struct NpMatching2LobbyInfoElement *lobby;
+	SceNpMatching2LobbyDataExternal *external;
+	SceUInt32 i;
+	SceUInt32 slot;
+	int ret;
+
+	sceClibMemset(&response, 0, sizeof(response));
+	ret = npMatching2DecodeGetLobbyInfoListReply(data, size, &response.range.startIndex,
+		&response.range.total, &response.range.resultCount, &info, &entitlementId,
+		&withEntitlementId, m_serverId, NULL);
+	if (ret < 0)
+		return ret;
+	if (response.range.resultCount != 0) {
+		ret = npMatching2AllocZero(response.range.resultCount * sizeof(*external),
+			(void **)&response.lobbyDataExternal);
+		lobby = info;
+		for (i = 0; ret >= 0 && i < response.range.resultCount; i++) {
+			external = &response.lobbyDataExternal[i];
+			external->flagAttr = lobby->flagAttr;
+			external->maxSlot = lobby->maxSlot;
+			external->worldId = (m_serverId << 16) | m_worldNumber;
+			external->serverId = m_serverId;
+			external->lobbyId = npMatching2MakeLobbyId(m_serverId, m_worldNumber,
+				lobby->lobbyNumber);
+			/* the members are the slots taken */
+			for (slot = 1; slot <= lobby->maxSlot; slot++) {
+				ret = npMatching2GetSlotBits(lobby->slot, sizeof(lobby->slot), 2, slot,
+					&value);
+				if (ret < 0)
+					break;
+				if (value != 0)
+					response.lobbyDataExternal[i].curMemberNum++;
+			}
+			lobby++;
+		}
+		if (ret >= 0) {
+			external = response.lobbyDataExternal;
+			for (i = 1; i < response.range.resultCount; i++) {
+				external->next = &response.lobbyDataExternal[i];
+				external = &response.lobbyDataExternal[i];
+			}
+		}
+	}
+	if (ret >= 0)
+		complete(&response);
+	npMatching2FreeLobbyInfoListResponse(&response, 0);
+	if (info != NULL)
+		npMatching2Free(info);
+	return ret;
+}
+
+JoinLobbyHandler::JoinLobbyHandler(SceUShort16 event, LinkedPtr<JoinMessage> &message,
+	MessageContext *context)
+	: RequestHandler(event), m_worldNumber(0), m_lobbyNumber(0), m_type(event),
+	m_message(message), m_context(context)
+{
+}
+
+JoinLobbyHandler::~JoinLobbyHandler()
+{
+}
+
+int JoinLobbyHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeJoinLobbyRequest(buf, size, getRequestId(), m_context->getUserId(),
+		m_context->getServerSessionKey(), m_worldNumber, m_lobbyNumber);
+}
+
+int JoinLobbyHandler::decode(const void *data, SceSize size)
+{
+	return m_message->joinLobby(data, size, m_worldNumber, m_lobbyNumber);
+}
+
+GetRoomDataExternalListHandler::GetRoomDataExternalListHandler(AutoPtr<Message> &message,
+	MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_GET_ROOM_DATA_EXTERNAL_LIST),
+	m_worldNumber(0), m_message(message), m_context(context)
+{
+}
+
+GetRoomDataExternalListHandler::~GetRoomDataExternalListHandler()
+{
+}
+
+bool GetRoomDataExternalListHandler::setParam(
+	const SceNpMatching2GetRoomDataExternalListRequest *param)
+{
+	SceUInt32 i;
+
+	m_worldNumber = (SceNpMatching2WorldNumber)(param->roomId[0] >> 32);
+	m_roomNumber.set(param->roomId, param->roomIdNum);
+	for (i = 0; i < param->attrIdNum; i++) {
+		if (m_attrId.add(param->attrId[i]) < 0)
+			return false;
+	}
+	if (m_attrId.add(NP_MATCHING2_ATTRIBUTE_ID_ROOM_LIST) < 0)
+		return false;
+	return true;
+}
+
+int GetRoomDataExternalListHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeGetRoomDataExternalListRequest(buf, size, getRequestId(),
+		m_context->getUserId(), m_context->getServerSessionKey(), m_worldNumber,
+		m_roomNumber.m_data, m_roomNumber.m_num, m_attrId.m_attrId, m_attrId.m_num);
+}
+
+int GetRoomDataExternalListHandler::decode(const void *data, SceSize size)
+{
+	SceUShort16 roomNum = 0;
+	struct NpMatching2RoomDataExternalElement *room = NULL;
+	SceNpMatching2GetRoomDataExternalListResponse response;
+	int ret;
+
+	sceClibMemset(&response, 0, sizeof(response));
+	ret = npMatching2DecodeGetRoomDataExternalListReply(data, size, &roomNum, &room);
+	if (ret < 0)
+		return ret;
+	ret = npMatching2MakeRoomDataExternalList(room, roomNum, m_attrId.m_attrId, m_attrId.m_num,
+		&response.roomDataExternal, m_context->getServerId());
+	if (ret >= 0) {
+		response.roomDataExternalNum = roomNum;
+		complete(&response);
+	}
+	npMatching2FreeRoomDataExternalListResponse(&response, 0);
+	if (room != NULL)
+		npMatching2FreeRoomDataExternalArray(room, roomNum);
+	return ret;
+}
+
+AttributeIdSet::AttributeIdSet(void)
+{
+	m_num = 0;
+	sceClibMemset(m_attrId, 0, sizeof(m_attrId));
+}
+
+AttributeIdSet::~AttributeIdSet()
+{
+}
+
+int AttributeIdSet::add(SceNpMatching2AttributeId attrId)
+{
+	if (m_num >= NP_MATCHING2_ATTRIBUTE_ID_SET_MAX)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	m_attrId[m_num] = attrId;
+	m_num++;
+	return 0;
+}
+
+JoinRoomHandler::JoinRoomHandler(SceUShort16 event, LinkedPtr<JoinMessage> &message,
+	MessageContext *context)
+	: RequestHandler(event), m_worldNumber(0), m_lobbyNumber(0), m_roomNumber(0),
+	m_type(event), m_message(message), m_context(context)
+{
+}
+
+JoinRoomHandler::~JoinRoomHandler()
+{
+}
+
+int JoinRoomHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeJoinRoomRequest(buf, size, getRequestId(), m_context->getUserId(),
+		m_context->getServerSessionKey(), m_worldNumber, m_lobbyNumber, m_roomNumber);
+}
+
+int JoinRoomHandler::decode(const void *data, SceSize size)
+{
+	return m_message->joinRoom(data, size, m_worldNumber, m_lobbyNumber, m_roomNumber);
+}
+
 GetRoomMemberDataExternalListHandler::GetRoomMemberDataExternalListHandler(
 	AutoPtr<Message> &message, MessageContext *context)
 	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_GET_ROOM_MEMBER_DATA_EXTERNAL_LIST),
@@ -119,6 +338,110 @@ int GetWorldInfoListHandler::decode(const void *data, SceSize size)
 	if (info != NULL)
 		npMatching2Free(info);
 	return ret;
+}
+
+SessionUpdateHandler::SessionUpdateHandler(SceUShort16 command,
+	LinkedPtr<SessionMessage> &message, MessageContext *context)
+	: RequestHandler(0), m_command(command), m_message(message), m_context(context)
+{
+}
+
+SessionUpdateHandler::~SessionUpdateHandler()
+{
+}
+
+int SessionUpdateHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	switch (m_command) {
+	case NP_MATCHING2_COMMAND_ROOM_CLOSED:
+		return npMatching2EncodeRoomClosedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getSessionKey());
+	case NP_MATCHING2_COMMAND_ROOM_LEFT:
+		return npMatching2EncodeRoomLeftRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getSessionKey());
+	case NP_MATCHING2_COMMAND_ROOM_UPDATED:
+		return npMatching2EncodeRoomUpdatedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getSessionKey());
+	case NP_MATCHING2_COMMAND_ROOM_JOINED:
+		return npMatching2EncodeRoomJoinedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getSessionKey());
+	case NP_MATCHING2_COMMAND_LOBBY_CLOSED:
+		return npMatching2EncodeLobbyClosedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getTargetData());
+	case NP_MATCHING2_COMMAND_LOBBY_LEFT:
+		return npMatching2EncodeLobbyLeftRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getTargetData());
+	case NP_MATCHING2_COMMAND_LOBBY_UPDATED:
+		return npMatching2EncodeLobbyUpdatedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getTargetData());
+	case NP_MATCHING2_COMMAND_LOBBY_JOINED:
+		return npMatching2EncodeLobbyJoinedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(),
+			m_message->m_data->getTargetData());
+	default:
+		return NP_MATCHING2_ERROR_NOT_HANDLED;
+	}
+}
+
+int SessionUpdateHandler::decode(const void *data, SceSize size)
+{
+	switch (m_command) {
+	case NP_MATCHING2_COMMAND_ROOM_CLOSED:
+		return npMatching2DecodeRoomClosedReply();
+	case NP_MATCHING2_COMMAND_ROOM_LEFT:
+		return npMatching2DecodeRoomLeftReply();
+	case NP_MATCHING2_COMMAND_ROOM_UPDATED:
+		return npMatching2DecodeRoomUpdatedReply();
+	case NP_MATCHING2_COMMAND_ROOM_JOINED:
+		return npMatching2DecodeRoomJoinedReply();
+	case NP_MATCHING2_COMMAND_LOBBY_CLOSED:
+		return npMatching2DecodeLobbyClosedReply();
+	case NP_MATCHING2_COMMAND_LOBBY_LEFT:
+		return npMatching2DecodeLobbyLeftReply();
+	case NP_MATCHING2_COMMAND_LOBBY_UPDATED:
+		return npMatching2DecodeLobbyUpdatedReply();
+	case NP_MATCHING2_COMMAND_LOBBY_JOINED:
+		return npMatching2DecodeLobbyJoinedReply();
+	default:
+		return NP_MATCHING2_ERROR_NOT_HANDLED;
+	}
+}
+
+GetHostListHandler::GetHostListHandler(SceUChar8 kind, SceUShort16 event, JoinMessage *message,
+	MessageContext *context)
+	: RequestHandler(event), m_kind(kind), m_type(event), m_message(message), m_context(context)
+{
+}
+
+GetHostListHandler::~GetHostListHandler()
+{
+}
+
+int GetHostListHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeGetHostListRequest(buf, size, getRequestId(), m_message->getUserId(),
+		m_message->getServerSessionKey(), m_message->getSessionData(),
+		m_message->getKeepAliveData(), m_kind);
+}
+
+int GetHostListHandler::decode(const void *data, SceSize size)
+{
+	int ret = m_message->handleGetHostListReply(data, size);
+
+	if (ret < 0)
+		return ret;
+	return 0;
 }
 
 TransactionListener::~TransactionListener()

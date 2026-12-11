@@ -156,3 +156,27 @@ RequestMessage::RequestMessage(void)
 RequestMessage::~RequestMessage()
 {
 }
+
+SessionMessage::SessionMessage(void)
+{
+}
+
+SessionMessage::~SessionMessage()
+{
+}
+
+int SessionMessage::handleLeaveReply(const void *data, SceSize size)
+{
+	return m_target->handleLeaveReply(data, size, m_data.get());
+}
+
+void SessionMessage::leaveFailed(int errorCode)
+{
+	m_target->leaveFailed(errorCode);
+}
+
+int SessionMessage::handleSetDataInternalReply(const void *data, SceSize size, void *param,
+	SceUInt32 paramNum)
+{
+	return m_target->handleSetDataInternalReply(data, size, param, paramNum, m_data.get());
+}

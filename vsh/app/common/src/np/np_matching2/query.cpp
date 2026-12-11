@@ -5,7 +5,6 @@
  */
 
 #include <libkernel/libkernel.h>
-#include <skeleton.h>
 #include "np_matching2_internal.h"
 
 Query::~Query()
@@ -75,7 +74,11 @@ int RoomPasswordQuery::visitLobby(Lobby *lobby)
 	return NP_MATCHING2_ERROR_NOT_HANDLED;
 }
 
-STUB_FUNC(int, RoomPasswordQuery::visitRoom, (Room *room))
+int RoomPasswordQuery::visitRoom(Room *room)
+{
+	m_password = room->m_password;
+	return 0;
+}
 
 ServerIdListQuery::ServerIdListQuery(SceNpMatching2ServerId *serverId, SceUShort16 serverIdNum)
 {
@@ -136,7 +139,15 @@ int SignalingOptParamQuery::visitLobby(Lobby *lobby)
 	return NP_MATCHING2_ERROR_NOT_HANDLED;
 }
 
-STUB_FUNC(int, SignalingOptParamQuery::visitRoom, (Room *room))
+/* the signaling option the room's internal data carries */
+int SignalingOptParamQuery::visitRoom(Room *room)
+{
+	if (m_signalingOptParam == NULL)
+		return 0;
+	sceClibMemcpy_safe(m_signalingOptParam, room->m_room.optData.data,
+		sizeof(*m_signalingOptParam));
+	return 0;
+}
 
 RequestQuery::RequestQuery(Request *request)
 {
