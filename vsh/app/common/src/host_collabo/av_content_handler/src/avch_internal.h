@@ -1482,8 +1482,8 @@ public:
 	paf::vector<int> m_propertyIds[5];
 	/* the properties of the item the photos of a group are registered under (names ours) */
 	paf::common::SharedPtr<HostAvchPropertyList> m_groupProperties;
-	SceUInt64 m_parentOhfi;
-	bool m_parentKnown;		/* m_parentOhfi holds the parent the items go to */
+	SceUInt64 m_groupOhfi;		/* a photo group's object the copy goes back for (-1: none) */
+	bool m_atLastObject;		/* the copy is at the list's last object */
 	paf::string m_currentItemName;
 	SceUInt32 m_baseCount;		/* items done before the call */
 	SceUInt64 m_estimateTime;	/* when the time left was worked out last, in seconds */
@@ -1701,6 +1701,7 @@ public:
 		  m_dstOhfi((SceUInt64)-1), m_hasBackup(false), m_registeredOhfi((SceUInt64)-1),
 		  m_transferred(0), m_fileNameSet(false)
 	{
+		m_storageIndex = avchGetOhfiStorage(srcHandle);
 	}
 
 	virtual ~HostAvchCopyItem()
@@ -1722,6 +1723,7 @@ public:
 	paf::string m_tempPath;
 	paf::string m_fileName;
 	bool m_fileNameSet;
+	SceUInt64 m_resumeOffset;	/* what a partial file already holds; -1 before it is read */
 };
 
 /*
@@ -1883,9 +1885,10 @@ public:
 	virtual int registerGroupFile(const paf::string &path, SceUInt64 ohfi,
 				      HostAvchStatusMgr *status);
 	/* STUB 14 */
-	virtual int copyObjects(const HostAvchOhfiList &list, const SceUInt64 **begin,
-				const SceUInt64 **end, HostAvchStatusMgr *status, const void *request);
-	virtual int getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
+	virtual int copyObjects(const HostAvchOhfiList &list, HostAvchOhfiList::iterator *begin,
+				HostAvchOhfiList::iterator *end, HostAvchStatusMgr *status,
+				const void *request);
+	virtual int getCopyRange(HostAvchOhfiList::iterator *begin, HostAvchOhfiList::iterator *end,
 				 const HostAvchOhfiList &list);
 	virtual int copy(const void *request, const HostAvchOhfiList &list,
 			 HostAvchStatusMgr *status);

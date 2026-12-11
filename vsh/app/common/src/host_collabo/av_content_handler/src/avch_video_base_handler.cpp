@@ -253,7 +253,6 @@ void AvContentHandlerVideoBase::importM4tFile(HostAvchCopyItem *item)
 		do {
 			HostAvchCopyItem m4t(item->m_statusMgr, ccFile.m_int64);
 
-			m4t.m_storageIndex = avchGetOhfiStorage(ccFile.m_int64);
 			m4t.m_conflictResult = AVCH_CONFLICT_OVERWRITE;
 			m4t.m_dir = item->m_dir;
 			item->m_record->m_tempPath =
@@ -409,7 +408,6 @@ int AvContentHandlerVideoBase::importLicenseFile(HostAvchCopyItem *item)
 
 		HostAvchCopyItem license(item->m_statusMgr, licenseId.m_int64);
 
-		license.m_storageIndex = avchGetOhfiStorage(licenseId.m_int64);
 		license.m_conflictResult = AVCH_CONFLICT_OVERWRITE;
 		license.m_dir = AVCH_MARLIN_LICENSE_DIR;
 		ret = receiveItemData(&license);

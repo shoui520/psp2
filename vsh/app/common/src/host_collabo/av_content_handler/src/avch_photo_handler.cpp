@@ -365,7 +365,7 @@ int AvContentHandlerPhoto::onObjectInfoReceived(HostAvchCopyItem *item)
 		if (m_registerItems.size() != AVCH_PHOTO_BATCH_MAX) {
 			HostAvchStatusMgr *status = item->m_statusMgr;
 
-			if ((!status->m_parentKnown || status->m_parentOhfi != (SceUInt64)-1) && !m_paused)
+			if ((!status->m_atLastObject || status->m_groupOhfi != (SceUInt64)-1) && !m_paused)
 				return ret;
 		}
 	} else {
@@ -373,7 +373,7 @@ int AvContentHandlerPhoto::onObjectInfoReceived(HostAvchCopyItem *item)
 
 		HostAvchStatusMgr *status = item->m_statusMgr;
 
-		if ((!status->m_parentKnown || status->m_parentOhfi != (SceUInt64)-1) &&
+		if ((!status->m_atLastObject || status->m_groupOhfi != (SceUInt64)-1) &&
 		    status->m_groupProperties->m_values.size() == 0)
 			return ret;
 	}
@@ -390,7 +390,7 @@ int AvContentHandlerPhoto::onObjectInfoReceived(HostAvchCopyItem *item)
 
 			HostAvchStatusMgr *status = item->m_statusMgr;
 
-			if (status->m_parentOhfi != (SceUInt64)-1 ||
+			if (status->m_groupOhfi != (SceUInt64)-1 ||
 			    status->m_groupProperties->m_values.size() == 0)
 				return ret;
 
@@ -400,7 +400,7 @@ int AvContentHandlerPhoto::onObjectInfoReceived(HostAvchCopyItem *item)
 			if (item->m_statusMgr->m_groupProperties->Get(HOST_AVCH_PROPERTY_AVCH_ID,
 								      &value) != SCE_OK)
 				return ret;
-			item->m_statusMgr->m_parentOhfi = value.m_int64;
+			item->m_statusMgr->m_groupOhfi = value.m_int64;
 		}
 	}
 	return ret;

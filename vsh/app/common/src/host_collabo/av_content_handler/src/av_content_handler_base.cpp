@@ -72,6 +72,7 @@
 
 /* MetagenSession::endTransaction's commit */
 #define METAGEN_SESSION_COMMIT		0
+#define METAGEN_SESSION_ROLLBACK	1
 
 /* content_operation.suprx, loaded once for every handler */
 static paf::Module *s_contentOperationModule;
@@ -837,11 +838,212 @@ int AvContentHandlerBase::commitItemTransaction(HostAvchCopyItem *item)
 	return ret;
 }
 
-int AvContentHandlerBase::getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
-				       const HostAvchOhfiList &list)
+/* the items a copy keeps between calls, reused in turn (name ours) */
+#define AVCH_COPY_ITEM_RING		10
+/* one object of a copy list starts (name ours) */
+#define AVCH_STATE_COPY_OBJECT		11
+
+/* the copy item a ring slot holds */
+static inline HostAvchCopyItem *copyItemOf(const paf::common::SharedPtr<HostAvchItem> &slot)
 {
-	const SceUInt64 *first = list.ptr;
-	const SceUInt64 *last = list.ptr + list.count;
+	return static_cast<HostAvchCopyItem *>(slot.get());
+}
+
+/*
+ * Copies the objects from *begin to *end of list, one item each, through receiveObjectInfo().
+ * The items take turns in a ring of ten, so the ones a later object's info hands over to are
+ * still there. A paused background copy saves the item it stopped at; one resumed starts from
+ * it. On an abort the items are rolled back: an overwrite's old file is put back and a file
+ * left half written is removed.
+ */
+int AvContentHandlerBase::copyObjects(const HostAvchOhfiList &list,
+				      HostAvchOhfiList::iterator *begin,
+				      HostAvchOhfiList::iterator *end, HostAvchStatusMgr *status,
+				      const void *request)
+{
+	int ret = SCE_OK;
+	bool resumed = false;
+	paf::vector<paf::common::SharedPtr<HostAvchItem> > items;
+
+	items.reserve(AVCH_COPY_ITEM_RING);
+	items.resize(AVCH_COPY_ITEM_RING);
+	m_registerItems.clear();
+
+	paf::vector<paf::common::SharedPtr<HostAvchItem> >::iterator slot = items.begin();
+
+	status->m_groupOhfi = (SceUInt64)-1;
+	status->m_groupProperties->m_values.clear();
+	if (g_avchMode == 1) {
+		slot->reset(new HostAvchCopyItem(status, (SceUInt64)-1));
+		m_hostConnection->readItem(*slot);
+	}
+	/* a resumed copy goes on from the item it was paused at */
+	if (g_avchMode == 1) {
+		for (; slot != items.end(); ++slot) {
+			int error = (*slot)->m_error;
+
+			avchConvertError(&error, NULL);
+			if (error == SCE_AVCH_ERROR_PAUSED) {
+				resumed = true;
+				break;
+			}
+		}
+		if (slot == items.end())
+			ret = SCE_AVCH_ERROR_INTERNAL_ERROR;
+		for (; *begin != HostAvchOhfiList::iterator(list.ptr + list.count); ++*begin) {
+			if (**begin == copyItemOf(*slot)->m_srcHandle)
+				break;
+		}
+	}
+	status->m_atLastObject = false;
+
+	SceUInt64 last = (SceUInt64)-1;
+
+	if (list.size() != 0)
+		last = list[list.size() - 1];
+
+	SceUInt32 count = 0;
+
+	if (*begin != *end) {
+		do {
+			if (!resumed)
+				status->SetState(AVCH_STATE_COPY_OBJECT, NULL);
+			resumed = false;
+
+			SceUInt64 ohfi = **begin;
+
+			if (ohfi == last)
+				status->m_atLastObject = true;
+			if (status->m_groupOhfi != (SceUInt64)-1) {
+				ohfi = status->m_groupOhfi;
+				status->m_groupOhfi = (SceUInt64)-1;
+			}
+
+			int error;
+
+			if (slot->get() != NULL && (error = (*slot)->m_error,
+						    avchConvertError(&error, NULL),
+						    error == SCE_AVCH_ERROR_PAUSED))
+				(*slot)->m_error = SCE_OK;
+			else
+				slot->reset(new HostAvchCopyItem(status, ohfi));
+
+			/* metagen commits every m_metagenManualTx objects */
+			if (m_initParam.m_metagenManualTx != 0 &&
+			    count % m_initParam.m_metagenManualTx == 0) {
+				if ((*slot)->m_statusMgr->isInTransaction() && m_metagen != NULL)
+					(*slot)->m_statusMgr->setCommitTransaction(true);
+				if (m_metagen != NULL)
+					(*slot)->m_statusMgr->setBeginTransaction(true);
+			}
+			if (!m_paused)
+				ret = receiveObjectInfo(copyItemOf(*slot)), count++;
+			if (m_paused) {
+				(*slot)->m_error = SCE_AVCH_ERROR_PAUSED;
+
+				HostAvchBgCopyResume resume = { HOST_AVCH_BGCOPY_RESUME_COPY };
+
+				resume.m_contentType = (*slot)->m_statusMgr->m_contentType;
+				resume.m_copyOhfis = (HostAvchOhfiList *)request;
+				m_hostConnection->writeResume(&resume);
+				m_hostConnection->writeItem(*slot);
+				ret = SCE_AVCH_ERROR_PAUSED;
+				break;
+			}
+			if (ret != SCE_OK) {
+				if ((SceUInt8)status->reportError(0, ohfi, (SceUInt64)-1, ret, NULL,
+								  HostAvchObjectRef(ohfi)) ==
+				    HOST_AVCH_STATUS_ERROR) {
+					(*slot)->m_error = SCE_AVCH_ERROR_ABORTED;
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				if ((*slot)->m_path.find(".part") != paf::string::npos)
+					avchRemoveFileAndDir((*slot)->m_path.c_str(), NULL);
+				ret = SCE_OK;
+			}
+			if ((*slot)->m_conflictOption == 4)
+				break;
+			if ((*slot)->m_conflictResult != AVCH_CONFLICT_SKIP) {
+				++slot;
+			} else {
+				if (copyItemOf(*slot)->m_hasBackup) {
+					paf::string path = copyItemOf(*slot)->m_dir + '/' +
+						paf::common::StripFilename(copyItemOf(*slot)->m_backupPath, "FE");
+
+					avchRemoveFileAndDir(path.c_str(), NULL);
+					copyItemOf(*slot)->m_backupPath.assign(NULL, 0);
+					copyItemOf(*slot)->m_hasBackup = false;
+				}
+				if (paf::LocalFile::Exists((*slot)->m_path.c_str()))
+					exportFinishItem(copyItemOf(*slot));
+				if ((*slot)->m_statusMgr->isInTransaction() && m_metagen != NULL) {
+					(*slot)->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTING, NULL);
+					m_metagen->endTransaction(METAGEN_SESSION_ROLLBACK);
+					(*slot)->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTED, NULL);
+					(*slot)->m_statusMgr->setInTransaction(false);
+				}
+			}
+			/* the group's object is copied before the list's next */
+			if (status->m_groupOhfi != (SceUInt64)-1)
+				--*begin;
+			if (slot == items.end())
+				slot = items.begin();
+			++*begin;
+		} while (*begin != *end);
+	}
+
+	int error = ret;
+
+	avchConvertError(&error, NULL);
+	if (error == SCE_AVCH_ERROR_ABORTED) {
+		paf::vector<paf::common::SharedPtr<HostAvchItem> >::iterator it = items.begin();
+
+		commitItemTransaction(copyItemOf(*it));
+		for (; it != items.end(); ++it) {
+			HostAvchCopyItem *item = copyItemOf(*it);
+
+			if (item == NULL)
+				break;
+			if (item->m_conflictResult == AVCH_CONFLICT_OVERWRITE && item->m_hasBackup) {
+				paf::string path;
+
+				if (item->m_path.find(".part") != paf::string::npos) {
+					path = (*it)->m_path;
+				} else {
+					path = copyItemOf(*it)->m_dir + '/' +
+					       paf::common::StripFilename(copyItemOf(*it)->m_backupPath,
+									  "FE");
+				}
+				avchRemoveFileAndDir(path.c_str(), NULL);
+				copyItemOf(*it)->m_backupPath.assign(NULL, 0);
+				copyItemOf(*it)->m_hasBackup = false;
+			}
+
+			int itemError = (*it)->m_error;
+
+			avchConvertError(&itemError, NULL);
+			if (itemError == SCE_AVCH_ERROR_ABORTED) {
+				if (copyItemOf(*it)->m_conflictResult !=
+				    AVCH_CONFLICT_OVERWRITE)
+					exportFinishItem(copyItemOf(*it));
+				if ((*it)->m_statusMgr->isInTransaction() && m_metagen != NULL) {
+					(*it)->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTING, NULL);
+					m_metagen->endTransaction(METAGEN_SESSION_ROLLBACK);
+					(*it)->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTED, NULL);
+					(*it)->m_statusMgr->setInTransaction(false);
+				}
+			}
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::getCopyRange(HostAvchOhfiList::iterator *begin,
+				       HostAvchOhfiList::iterator *end, const HostAvchOhfiList &list)
+{
+	SceUInt64 *first = list.ptr;
+	SceUInt64 *last = list.ptr + list.count;
 
 	*begin = first;
 	*end = last;
@@ -857,9 +1059,9 @@ int AvContentHandlerBase::copy(const void *request, const HostAvchOhfiList &list
 int AvContentHandlerBase::copyList(const void *request, const HostAvchOhfiList &list,
 				   HostAvchStatusMgr *status)
 {
-	const SceUInt64 *last;
-	const SceUInt64 *begin = NULL;
-	const SceUInt64 *end = NULL;
+	HostAvchOhfiList::iterator last;
+	HostAvchOhfiList::iterator begin;
+	HostAvchOhfiList::iterator end;
 	int ret;
 
 	ret = getCopyRange(&begin, &end, list);

@@ -16,7 +16,6 @@
  */
 /* the content cache's wait for one object */
 STUB(_ZN20AvContentHandlerBase13importObjectsEPKvPvP17HostAvchStatusMgri)
-STUB(_ZN20AvContentHandlerBase11copyObjectsERKN3paf6vectorIyNS0_9allocatorIyEEEEPPKyS9_P17HostAvchStatusMgrPKv)
 STUB(_ZN20AvContentHandlerBase15receiveItemDataEP16HostAvchCopyItem)
 STUB(_ZN20AvContentHandlerBase12registerFileERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEyP17HostAvchStatusMgr)
 /* the content cache's calls the cell source makes */

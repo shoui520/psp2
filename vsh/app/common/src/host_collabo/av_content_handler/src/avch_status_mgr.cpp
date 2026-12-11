@@ -236,8 +236,8 @@ HostAvchStatusMgr::HostAvchStatusMgr(const HostAvchCallbackParam &callback, int 
 	  m_hostIndex(0),
 	  m_linkKind(0),
 	  m_contentType(contentType),
-	  m_parentOhfi((SceUInt64)-1),
-	  m_parentKnown(false),
+	  m_groupOhfi((SceUInt64)-1),
+	  m_atLastObject(false),
 	  m_baseCount(0),
 	  m_estimateTime(5),
 	  m_timeLeft(0)
