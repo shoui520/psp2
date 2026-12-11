@@ -253,6 +253,10 @@ HostAvchObjectRequest::HostAvchObjectRequest(SceUInt64 ohfi) : m_ohfi(ohfi)
 {
 }
 
+HostAvchSearchQuery::HostAvchSearchQuery() : m_ohfi((SceUInt64)-1)
+{
+}
+
 HostAvchFlags::HostAvchFlags() : m_bits(0)
 {
 }
@@ -382,6 +386,17 @@ HostAvchFolderInfo::HostAvchFolderInfo() : m_hasFolderType(false)
 bool HostAvchFolderInfo::HasFolderType() const
 {
 	return m_hasFolderType;
+}
+
+int HostAvchFolderInfo::SetFolderType(const int *type)
+{
+	HostAvchPropertyVar var;
+
+	var.SetInt(HOST_AVCH_PROPERTY_FOLDER_TYPE, *type);
+	m_properties.m_values.push_back(var.m_value);
+	m_kind = 1;
+	m_hasFolderType = true;
+	return 0;
 }
 
 HostAvchBrowseParam::HostAvchBrowseParam()

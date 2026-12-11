@@ -9,8 +9,18 @@
 #include <dir/dir.h>
 #include <file/localfile.h>
 #include <common/string_util.h>
+#include <kernel/iofilemgr.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
+
+/* the states an item's thumbnail reports while it is sent (names ours) */
+#define AVCH_STATE_EXPORT_SENDING	23
+#define AVCH_STATE_EXPORT_SENT		24
+#define AVCH_STATE_THUMBNAIL_SENDING	54
+#define AVCH_STATE_THUMBNAIL_SENT	55
+
+/* the largest thumbnail file an export sends */
+#define AVCH_THUMBNAIL_MAX_SIZE		0x100000
 
 AvContentHandlerVideo::AvContentHandlerVideo()
 {
@@ -111,6 +121,54 @@ void AvContentHandlerVideo::removeBackupCompanions(HostAvchCopyItem *item)
 	}
 }
 
+int AvContentHandlerVideo::saveThumbnail(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+	paf::string::size_type pos = item->m_path.rfind('.');
+
+	if (pos == paf::string::npos)
+		return ret;
+
+	HostAvchPropertyValue thumbnail(m_initParam.m_heap);
+
+	ret = getThumbnail(item->m_srcHandle, 2, &thumbnail, NULL);
+	if (ret != SCE_OK)
+		return ret;
+
+	paf::string path = item->m_path.substr(0, pos);
+	int error;
+
+	path.append(".thm");
+
+	paf::common::SharedPtr<paf::File> file = paf::LocalFile::Open(
+		path.c_str(), SCE_O_RDWR | SCE_O_CREAT | SCE_O_TRUNC, 0606, &error);
+
+	if (file.get() == NULL)
+		return ret;
+	file->Write(thumbnail.m_binary.ptr, thumbnail.m_binary.size());
+	file->Close();
+	return ret;
+}
+
+int AvContentHandlerVideo::importReceiveItem(HostAvchCopyItem *item)
+{
+	bool isDrm = false;
+	HostAvchPropertyValue value;
+	int ret;
+
+	if (item->m_properties.Get(HOST_AVCH_PROPERTY_IS_DRM, &value) != 0 || !value.m_bool) {
+		MetagenSession::setReceivingItem(false);
+		ret = AvContentHandlerBase::importReceiveItem(item);
+	} else {
+		MetagenSession::setReceivingItem(true);
+		ret = AvContentHandlerVideoBase::importReceiveItem(item);
+		isDrm = true;
+	}
+	if (ret == SCE_OK && item->m_conflictOption == 0 && !isDrm)
+		saveThumbnail(item);
+	return ret;
+}
+
 int AvContentHandlerVideo::copyItem(HostAvchCopyItem *item)
 {
 	int ret = AvContentHandlerMedia::copyItem(item);
@@ -134,16 +192,72 @@ int AvContentHandlerVideo::exportFillObjectInfo(MtpClientObjectData *info, HostA
 	return AvContentHandlerBase::exportFillObjectInfo(info, item);
 }
 
+int AvContentHandlerVideo::exportThumbnail(HostAvchExportItem *item)
+{
+	HostAvchExportItem thumbnail(item->m_statusMgr, (SceUInt64)-1, -4);
+	HostAvchPropertyValue value;
+	int ret = item->m_properties.Get(HOST_AVCH_PROPERTY_ICON_PATH, &value);
+
+	if (ret != SCE_OK)
+		return ret;
+	thumbnail.m_record.m_contentPath = value.m_string;
+	ret = item->m_properties.Get(HOST_AVCH_PROPERTY_ICON_OFFSET, &value);
+	/* an icon inside the file itself is not sent */
+	if (ret == SCE_OK && value.m_int64 != 0)
+		return ret;
+	ret = item->m_properties.Get(HOST_AVCH_PROPERTY_ICON_SIZE, &value);
+	if (ret == SCE_OK && value.m_int64 > AVCH_THUMBNAIL_MAX_SIZE)
+		return SCE_OK;
+
+	MtpClientObjectData info;
+
+	avchClearObjectData(&info);
+	info.format = AVCH_MTP_FORMAT_UNDEFINED_IMAGE;
+	ret = AvContentHandlerBase::exportFillObjectInfo(&info, &thumbnail);
+	if (ret != SCE_OK)
+		return ret;
+	item->m_statusMgr->SetState(AVCH_STATE_THUMBNAIL_SENDING, NULL);
+	ret = exportSendObjectInfo(&info, &thumbnail);
+	if (ret != SCE_OK)
+		return ret;
+	thumbnail.m_conflictResult = AVCH_CONFLICT_OVERWRITE;
+	thumbnail.m_rootHandle = item->m_rootHandle;
+	ret = AvContentHandlerBase::exportSendItem(&thumbnail);
+	item->m_statusMgr->SetState(AVCH_STATE_THUMBNAIL_SENT, NULL);
+	if (ret != SCE_OK)
+		return ret;
+	return SCE_OK;
+}
+
+int AvContentHandlerVideo::exportSendItem(HostAvchExportItem *item)
+{
+	HostAvchPropertyValue value;
+	int ret;
+
+	if (item->m_properties.Get(HOST_AVCH_PROPERTY_IS_DRM, &value) != 0 || !value.m_bool) {
+		item->m_statusMgr->SetState(AVCH_STATE_EXPORT_SENDING, item);
+		ret = AvContentHandlerBase::exportSendItem(item);
+		if (ret == SCE_OK) {
+			item->m_statusMgr->SetState(AVCH_STATE_EXPORT_SENT, item);
+			if (item->m_conflictResult != AVCH_CONFLICT_SKIP)
+				exportThumbnail(item);
+		}
+	} else {
+		ret = AvContentHandlerVideoBase::exportSendItem(item);
+	}
+	return ret;
+}
+
 /* a DRM video is checked as the video base does it, any other as every handler does */
-int AvContentHandlerVideo::importCheckItem(HostAvchCopyItem *item)
+int AvContentHandlerVideo::importCheckContent(HostAvchCopyItem *item)
 {
 	HostAvchPropertyValue value;
 	int ret;
 
 	if (item->m_properties.Get(HOST_AVCH_PROPERTY_IS_DRM, &value) != 0 || !value.m_bool)
-		ret = AvContentHandlerBase::importCheckItem(item);
+		ret = AvContentHandlerBase::importCheckContent(item);
 	else
-		ret = AvContentHandlerVideoBase::importCheckItem(item);
+		ret = AvContentHandlerVideoBase::importCheckContent(item);
 	return ret;
 }
 

@@ -139,7 +139,7 @@ SceAvContentHandler:
         - _ZN22VarMetadataMultiDumperC1ERK20HostAvchPropertyList: 0xC6EB9679
         - _ZN18HostAvchCellSource19SetFinishedCallbackEPFvPS_iPviES1_: 0xC9A17252
         - _Z20avchSetFolderHandlerP21HostAvchFolderHandler: 0xCCCBF05D
-        - SceHostAvch_CE46651F: 0xCE46651F
+        - _ZN18HostAvchFolderInfo13SetFolderTypeEPKi: 0xCE46651F
         - _ZN21HostAvchPropertyValue15GetPropertyNameEi: 0xD058CC0E
         - _Z19avchGetHostLinkKindv: 0xD13974BF
         - _ZN16HostAvchDeviceIdC1Ev: 0xD27FCD3B
@@ -162,7 +162,7 @@ SceAvContentHandler:
         - _ZN21HostAvchPropertyValueC2ERKS_: 0xF27C3AFA
         - _ZNK17VarMetadataDumper4dumpEv: 0xF3196C99
         - _ZN18HostAvchCellSourceD1Ev: 0xF36378D2
-        - SceHostAvch_F3B93F63: 0xF3B93F63
+        - _ZN19HostAvchSearchQueryC1Ev: 0xF3B93F63
         - _ZN18HostAvchCellSource7IsDirtyEv: 0xF4E56A47
         - _Z17avchConnectToHostPKhi: 0xF85A3E8D
         - _ZN12HostAvchFileC1Ev: 0xF9B44AA1

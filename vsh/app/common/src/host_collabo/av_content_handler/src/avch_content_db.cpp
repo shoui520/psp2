@@ -292,6 +292,50 @@ int HostAvchContentDb::getCount(const paf::string &table, int *count)
 	return ret;
 }
 
+int HostAvchContentDb::findMrid(const paf::string &path, SceUInt64 *mrid)
+{
+	if (m_connection == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	if (path.length() == 0)
+		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+
+	dbutil::RefPtr<dbutil::Statement> statement;
+	paf::string sql = "SELECT mrid FROM " + m_tableName + " WHERE content_path = \"" + path +
+			  "\"";
+	int ret = m_connection->Prepare(sql, &statement);
+
+	if (ret != 0) {
+		sce_paf_printf_dummy();
+		return ret;
+	}
+
+	dbutil::Value value;
+
+	ret = statement->Step(1);
+	if (ret == 0) {
+		ret = statement->GetValue(0, &value);
+		/* the debug build traces the value by its type here */
+		switch (value.type) {
+		case SQLITE_INTEGER:
+		case SQLITE_FLOAT:
+		case SQLITE_TEXT:
+		case SQLITE_BLOB:
+		case SQLITE_NULL:
+			break;
+		}
+	}
+	if (ret != 0) {
+		sce_paf_printf_dummy();
+	} else if (value.type == SQLITE_INTEGER) {
+		*mrid = value.data.integer;
+	} else {
+		ret = SCE_AVCH_ERROR_INVALID_CONTENT;
+	}
+	if (statement.Get() != NULL)
+		statement->Finalize();
+	return ret;
+}
+
 int HostAvchContentDb::findMarlinId(const paf::string &marlinId, SceUInt64 *baseId)
 {
 	if (m_connection == NULL)

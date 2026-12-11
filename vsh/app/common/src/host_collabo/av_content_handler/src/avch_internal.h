@@ -211,6 +211,8 @@ enum HostAvchPropertyId {
 	HOST_AVCH_PROPERTY_FOLDER_TYPE = 49,
 	HOST_AVCH_PROPERTY_IS_DRM = 50,
 	HOST_AVCH_PROPERTY_IS_COPY_PROHIBITED = 51,
+	HOST_AVCH_PROPERTY_CONSOLE_NUM_OF_MAX = 55,
+	HOST_AVCH_PROPERTY_CONSOLE_NUM_OF_CURRENT = 56,
 	HOST_AVCH_PROPERTY_THUMBNAIL_SOURCE_TYPE = 60,
 	HOST_AVCH_PROPERTY_THUMBNAIL_ORIENTATION = 61,
 	HOST_AVCH_PROPERTY_THUMBNAIL_WIDTH = 62,
@@ -455,6 +457,8 @@ public:
 	HostAvchFolderInfo();
 
 	bool HasFolderType() const;
+	/* gives the folder the folder type *type (SceHostAvch 0xCE46651F; name ours) */
+	int SetFolderType(const int *type);
 
 	bool m_hasFolderType;
 };
@@ -652,6 +656,8 @@ public:
 /* what avchSearchObject looks for: a name under an object (names ours) */
 class HostAvchSearchQuery {
 public:
+	HostAvchSearchQuery();
+
 	SceUInt64 m_ohfi;
 	paf::string m_name;
 	int m_flags;		/* what the name is matched against: bits 0..6 */
@@ -1129,6 +1135,8 @@ public:
 	int findMarlinId(const paf::string &marlinId, SceUInt64 *baseId);
 	/* the rows of table (name ours) */
 	int getCount(const paf::string &table, int *count);
+	/* the mrid of the row whose content path is path (name ours) */
+	int findMrid(const paf::string &path, SceUInt64 *mrid);
 
 	dbutil::Connection *m_connection;
 	paf::string m_tableName;
@@ -1200,6 +1208,7 @@ public:
 #define AVCH_MTP_FORMAT_MP3			0x3009
 #define AVCH_MTP_FORMAT_EXIF_JPEG		0x3801
 #define AVCH_MTP_FORMAT_PNG			0x380B
+#define AVCH_MTP_FORMAT_MNL			0xB400
 #define AVCH_MTP_FORMAT_M4T			0xB402
 #define AVCH_MTP_FORMAT_AAC			0xB903
 #define AVCH_MTP_FORMAT_MP4_CONTAINER		0xB982
@@ -1551,6 +1560,7 @@ public:
 };
 
 /* the kinds of HostAvchItem (names ours) */
+#define HOST_AVCH_ITEM_COPY	1
 #define HOST_AVCH_ITEM_EXPORT	2
 
 /*
@@ -1644,6 +1654,13 @@ public:
  */
 class HostAvchCopyItem : public HostAvchItem {
 public:
+	HostAvchCopyItem(HostAvchStatusMgr *statusMgr, SceUInt64 srcHandle)
+		: HostAvchItem(HOST_AVCH_ITEM_COPY, statusMgr), m_srcHandle(srcHandle),
+		  m_dstOhfi((SceUInt64)-1), m_hasBackup(false), m_registeredOhfi((SceUInt64)-1),
+		  m_transferred(0), m_fileNameSet(false)
+	{
+	}
+
 	virtual ~HostAvchCopyItem()
 	{
 	}
@@ -1856,7 +1873,7 @@ public:
 	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
 	virtual int importReceiveMetadata(const HostAvchMetadataRequest *request,
 					  HostAvchCopyItem *item);
-	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importCheckContent(HostAvchCopyItem *item);
 	/* the objects under the ones request names, into ids (name ours) */
 	virtual int importExpandIds(const HostAvchOhfiList *request, HostAvchOhfiList *ids,
 				    HostAvchStatusMgr *status);
@@ -1882,7 +1899,7 @@ public:
 	virtual int exportSendItem(HostAvchExportItem *item);
 	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual int cancelTransfer();
-	virtual int exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi);
+	virtual int deleteContent(SceUInt64 ohfi);
 	virtual void exportFinishItem(HostAvchCopyItem *item);
 	/* STUB 54 */
 	virtual void exportRemoveItem(HostAvchCopyItem *item);
@@ -2047,7 +2064,7 @@ public:
 	HostAvchInitParam m_initParam;
 	MtpClientManager *m_mtpClientManager;
 	paf::map<SceInt64, HostAvchFileRecord> m_copiedFiles;
-	HostAvchContentDb *m_contentDb;		/* the register's database while one runs */
+	HostAvchContentDb *m_avDb;		/* the register's database while one runs */
 	paf::thread::RMutex *m_lock;		/* "SceHostAvchLock" */
 	paf::thread::RMutex *m_cancelLock;	/* "SceHostAvchCancelLock" */
 	paf::thread::RMutex *m_pauseLock;	/* "SceHostAvchPauseLock" */
@@ -2201,7 +2218,7 @@ public:
 	virtual int beginMetagenSession(HostAvchStatusMgr *status);
 	virtual int endMetagenSession(HostAvchStatusMgr *status);
 	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
-	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importCheckContent(HostAvchCopyItem *item);
 	virtual void importFinishItem(HostAvchCopyItem *item);
 	virtual int importRegisterContent(HostAvchCopyItem *item);
 	virtual int importRegisterContents(HostAvchCopyItem **items, int count);
@@ -2256,7 +2273,7 @@ public:
 	virtual ~AvContentHandlerVideoBase();
 
 	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
-	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importCheckContent(HostAvchCopyItem *item);
 	virtual int importReceiveItem(HostAvchCopyItem *item);
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
 	virtual int exportCheckItem(HostAvchExportItem *item);
@@ -2265,13 +2282,30 @@ public:
 				   HostAvchStatusMgr *status);
 	virtual int copyItem(HostAvchCopyItem *item);
 	virtual int marlinActivate(int request, int *result, int *status);
-	/* marlinActivate and the status manager told of the answer */
-	virtual int marlinActivateRequest(int request, HostAvchStatusMgr *status);
+	/* marlinActivate; an activation the console still needs is reported for item */
+	virtual int marlinActivateRequest(int request, HostAvchItem *item);
 	virtual int marlinDeactivate(int request, int *result, int *status);
 	virtual int marlinLicenseMove(int flags, int *result);
 	virtual int marlinLicenseCopy(int flags, int *result);
 	virtual int marlinLicenseCheck(int flags, int *result);
 	virtual int marlinSharedInfoAcq(int *result);
+
+	/* the Marlin steps of item's import or export (names ours) */
+	int runMarlinSteps(int isExport, HostAvchItem *item);
+	/* sends the .M4T file beside item's content (names ours) */
+	int exportM4tFile(HostAvchExportItem *item);
+	/* removes the .M4T file beside the file item overwrote */
+	void removeM4tFile(HostAvchCopyItem *item);
+	/* receives the .M4T file of item, the host's cc file */
+	void importM4tFile(HostAvchCopyItem *item);
+	/* receives item's licence into the Marlin licence folder */
+	int importLicenseFile(HostAvchCopyItem *item);
+	/* receives item, then its licence and its .M4T file */
+	int importMarlinItem(HostAvchCopyItem *item);
+	/* sends item, then its licence and its .M4T file */
+	int exportMarlinItem(HostAvchExportItem *item);
+	/* whether item's licence may go to the host */
+	bool canSendLicense(HostAvchExportItem *item);
 
 	paf::string m_marlinPath;		/* the licence the Marlin calls name */
 	int m_unread[2];			/* zeroed by the ctor; no reader found */
@@ -2293,7 +2327,7 @@ public:
 	/* removes the files the handler keeps beside the content at path */
 	virtual int removeCompanionFiles(const paf::string &path);
 	virtual int setupImportRequest(HostAvchMetadataRequest *request, int kind);
-	virtual int importCheckItem(HostAvchCopyItem *item);
+	virtual int importCheckContent(HostAvchCopyItem *item);
 	virtual int importReceiveItem(HostAvchCopyItem *item);
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
 	virtual int exportCheckItem(HostAvchExportItem *item);
@@ -2301,6 +2335,10 @@ public:
 	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
 				   HostAvchStatusMgr *status);
+	/* writes the host's thumbnail of item beside it as a .thm file (names ours) */
+	int saveThumbnail(HostAvchCopyItem *item);
+	/* sends the thumbnail the item's icon path names, unless it is inside the file or too big */
+	int exportThumbnail(HostAvchExportItem *item);
 	virtual paf::string getDatabasePath() const
 	{
 		return "ux0:/mms/video/AVContent.db";

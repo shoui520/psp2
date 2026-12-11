@@ -97,7 +97,7 @@ void AvContentHandlerBase::initSubtypeMap()
 }
 
 AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
-	: m_objectFlags(0), m_mtpClientManager(mtpClientManager), m_contentDb(NULL),
+	: m_objectFlags(0), m_mtpClientManager(mtpClientManager), m_avDb(NULL),
 	  m_lock(new paf::thread::RMutex("SceHostAvchLock", 0)),
 	  m_cancelLock(new paf::thread::RMutex("SceHostAvchCancelLock", 0)),
 	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
@@ -1204,6 +1204,22 @@ bool AvContentHandlerBase::isAccessing()
 	return m_accessCount != 0;
 }
 
+bool AvContentHandlerBase::isRegisteredPath(const paf::string &path)
+{
+	HostAvchContentDb db(m_initParam.m_connection, getTableName());
+	SceUInt64 mrid = (SceUInt64)-1;
+	paf::string normalized;
+
+	normalized = path;
+	normalizePath(&normalized);
+
+	bool registered = false;
+
+	if (db.findMrid(normalized, &mrid) == 0)
+		registered = mrid != (SceUInt64)-1;
+	return registered;
+}
+
 int AvContentHandlerBase::isCompanionFile(const paf::string &path)
 {
 	return 0;
@@ -1289,7 +1305,7 @@ int AvContentHandlerBase::notifyProgress(int event, const HostAvchPropertyList *
 }
 
 /* removes an exported object's content from the database */
-int AvContentHandlerBase::exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi)
+int AvContentHandlerBase::deleteContent(SceUInt64 ohfi)
 {
 	int ret;
 
@@ -1876,7 +1892,7 @@ paf::string AvContentHandlerBase::getPreviewPath() const
  * whether the item is copied: with content operations, the caller may skip an item its stage
  * has a filter for; an item with a same-named object takes the caller's answer
  */
-int AvContentHandlerBase::importCheckItem(HostAvchCopyItem *item)
+int AvContentHandlerBase::importCheckContent(HostAvchCopyItem *item)
 {
 	int ret = SCE_OK;
 
@@ -1925,7 +1941,7 @@ int AvContentHandlerBase::importCheckItem(HostAvchCopyItem *item)
 int AvContentHandlerBase::endRegister(HostAvchStatusMgr *status)
 {
 	m_contentOperation = NULL;
-	m_contentDb = NULL;
+	m_avDb = NULL;
 	if (g_avchMode == 0)
 		m_mtpClientManager->EndLargeBuffer();
 	status->stopNotifier();
@@ -2293,7 +2309,7 @@ int AvContentHandlerBase::registerContents(const void *request, HostAvchStatusMg
 	HostAvchContentDb db(m_initParam.m_connection, getTableName());
 	int ret;
 
-	m_contentDb = &db;
+	m_avDb = &db;
 	if (ohfis->size() == 0 && g_avchMode == 0)
 		return SCE_AVCH_INFO_EMPTY_DATA;
 	status->start(m_initParam.m_heap);
@@ -2313,7 +2329,7 @@ int AvContentHandlerBase::registerContents(const void *request, HostAvchStatusMg
 			table = "tbl_Video";
 			break;
 		}
-		m_contentDb->getCount(table, &count);
+		m_avDb->getCount(table, &count);
 		status->m_baseCount = count;
 		status->m_countAll = false;
 		if (avchHasOhfiGroup(ohfis->at(0))) {
@@ -3025,7 +3041,7 @@ void AvContentHandlerBase::prepareOverwrite(HostAvchCopyItem *item, bool deleteN
 	if (item->m_conflictResult != AVCH_CONFLICT_OVERWRITE)
 		return;
 	if (deleteNow) {
-		exportRegisterContent(item, item->m_dstOhfi);
+		deleteContent(item->m_dstOhfi);
 	} else if (!backupDestination(item)) {
 		item->m_backupPath.clear();
 		item->m_hasBackup = false;
