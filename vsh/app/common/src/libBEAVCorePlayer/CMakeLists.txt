@@ -93,12 +93,16 @@ set_source_files_properties(be_stream_kind.cpp be_plugin.cpp be_component_info.c
 # parameters and buffer allocators
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_event.cpp
+	be_payload.cpp
 	be_cc_data_buffer.cpp
 	be_cc_data_queue.cpp
 	be_path.cpp
 	be_param.cpp
 	be_stubs_w7.cpp
 )
+# the payload's destructor variants carry their own copies of its body
+set_source_files_properties(be_payload.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=50)
 
 # the player and its streams at 0x81000000..0x8100f6f4
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
