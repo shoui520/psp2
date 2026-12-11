@@ -6,6 +6,8 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string>
+#include <dir/dir.h>
+#include <file/localfile.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 
@@ -20,6 +22,79 @@ AvContentHandlerVideo::~AvContentHandlerVideo()
 paf::string AvContentHandlerVideo::getContentRootPath() const
 {
 	return "ux0:/video/";
+}
+
+int AvContentHandlerVideo::setupImportRequest(HostAvchMetadataRequest *request, int kind)
+{
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_IS_DRM);
+	return AvContentHandlerVideoBase::setupImportRequest(request, kind);
+}
+
+int AvContentHandlerVideo::isCompanionFile(const paf::string &path)
+{
+	int ret = 0;
+	paf::string::size_type pos = path.rfind('.');
+
+	if (pos != paf::string::npos) {
+		paf::string ext = path.substr(pos + 1, paf::string::npos);
+
+		ext = avchToLower(ext);
+		if (ext == "m4t" || ext == "jpg" || ext == "thm")
+			ret = 1;
+	}
+	return ret;
+}
+
+int AvContentHandlerVideo::removeCompanionFiles(const paf::string &path)
+{
+	int ret = SCE_OK;
+	paf::string file = path;
+	paf::string::size_type pos = file.rfind(".", paf::string::npos, sce_paf_strlen("."));
+
+	paf::string thumbnail = file.substr(0, pos) + ".thm";
+	if (paf::Dir::IsExist(thumbnail.c_str())) {
+		ret = paf::Dir::Remove(thumbnail.c_str());
+		if (ret != SCE_OK)
+			ret = SCE_OK;
+	}
+	paf::string jpeg = file.substr(0, pos) + ".jpg";
+	if (paf::Dir::IsExist(jpeg.c_str())) {
+		ret = paf::Dir::Remove(jpeg.c_str());
+		if (ret != SCE_OK)
+			ret = SCE_OK;
+	}
+	paf::string preview = file.substr(0, pos) + ".m4t";
+	if (paf::Dir::IsExist(preview.c_str())) {
+		ret = paf::Dir::Remove(preview.c_str());
+		if (ret != SCE_OK)
+			ret = SCE_OK;
+	}
+	return ret;
+}
+
+void AvContentHandlerVideo::removeBackupCompanions(HostAvchCopyItem *item)
+{
+	paf::string::size_type pos = item->m_backupPath.rfind('.');
+
+	if (pos != paf::string::npos) {
+		paf::string base = item->m_backupPath.substr(0, pos);
+		paf::string thumbnail = base + ".thm";
+		paf::string jpeg = base + ".jpg";
+
+		if (paf::LocalFile::IsFile(thumbnail.c_str()))
+			avchRemoveFileAndDir(thumbnail.c_str(), NULL);
+		if (paf::LocalFile::IsFile(jpeg.c_str()))
+			avchRemoveFileAndDir(jpeg.c_str(), NULL);
+	}
+}
+
+int AvContentHandlerVideo::copyItem(HostAvchCopyItem *item)
+{
+	int ret = AvContentHandlerMedia::copyItem(item);
+
+	if (ret == SCE_OK && item->m_conflictResult == AVCH_CONFLICT_OVERWRITE && item->m_backupPath.length() != 0)
+		removeBackupCompanions(item);
+	return ret;
 }
 
 int AvContentHandlerVideo::getItemPath(HostAvchContentDb *db, HostAvchExportItem *item)

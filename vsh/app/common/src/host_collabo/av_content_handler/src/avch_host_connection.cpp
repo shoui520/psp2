@@ -255,6 +255,125 @@ int HostAvchHostConnection::readResult(bool *done, int *result)
 	return 0;
 }
 
+SceUInt32 HostAvchCopyItem::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	offset = HostAvchItem::Serialize(buffer, offset);
+
+	SceUInt32 size = buffer->capacity() + m_dstName.length() + m_backupPath.length() +
+			 m_dir.length() + m_tempPath.length() + m_fileName.length() + 54;
+
+	if (buffer->capacity() < size)
+		buffer->reserve(size);
+	buffer->resize(size);
+	sce_paf_memcpy(&buffer->at(offset), &m_srcHandle, sizeof(m_srcHandle));
+	sce_paf_memcpy(&buffer->at(offset + 8), &m_dstOhfi, sizeof(m_dstOhfi));
+	size = m_dstName.length();
+	sce_paf_memcpy(&buffer->at(offset + 16), &size, sizeof(size));
+	offset += 20;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_dstName.c_str(), size);
+		offset += size;
+	}
+	size = m_backupPath.length();
+	sce_paf_memcpy(&buffer->at(offset), &size, sizeof(size));
+	offset += 4;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_backupPath.c_str(), size);
+		offset += size;
+	}
+	sce_paf_memcpy(&buffer->at(offset), &m_hasBackup, sizeof(m_hasBackup));
+	size = m_dir.length();
+	sce_paf_memcpy(&buffer->at(offset + 1), &size, sizeof(size));
+	offset += 5;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_dir.c_str(), size);
+		offset += size;
+	}
+	sce_paf_memcpy(&buffer->at(offset), &m_registeredOhfi, sizeof(m_registeredOhfi));
+	offset += 8;
+
+	bool hasFolderState = false;
+
+	if (m_folderState.get() != NULL) {
+		hasFolderState = true;
+		sce_paf_memcpy(&buffer->at(offset), &hasFolderState, sizeof(hasFolderState));
+		offset = m_folderState->Serialize(buffer, offset + 1);
+	} else {
+		sce_paf_memcpy(&buffer->at(offset), &hasFolderState, sizeof(hasFolderState));
+		offset += 1;
+	}
+	sce_paf_memcpy(&buffer->at(offset), &m_transferred, sizeof(m_transferred));
+	offset += 8;
+	size = m_tempPath.length();
+	sce_paf_memcpy(&buffer->at(offset), &size, sizeof(size));
+	offset += 4;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_tempPath.c_str(), size);
+		offset += size;
+	}
+	size = m_fileName.length();
+	sce_paf_memcpy(&buffer->at(offset), &size, sizeof(size));
+	offset += 4;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_fileName.c_str(), size);
+		offset += size;
+	}
+	return offset;
+}
+
+SceUInt32 HostAvchCopyItem::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	SceUInt32 length = 0;
+
+	offset = HostAvchItem::Deserialize(buffer, offset);
+	sce_paf_memcpy(&m_srcHandle, &buffer.at(offset), sizeof(m_srcHandle));
+	sce_paf_memcpy(&m_dstOhfi, &buffer.at(offset + 8), sizeof(m_dstOhfi));
+	sce_paf_memcpy(&length, &buffer.at(offset + 16), sizeof(length));
+	offset += 20;
+	if (length != 0) {
+		m_dstName.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	sce_paf_memcpy(&length, &buffer.at(offset), sizeof(length));
+	offset += 4;
+	if (length != 0) {
+		m_backupPath.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	sce_paf_memcpy(&m_hasBackup, &buffer.at(offset), sizeof(m_hasBackup));
+	sce_paf_memcpy(&length, &buffer.at(offset + 1), sizeof(length));
+	offset += 5;
+	if (length != 0) {
+		m_dir.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	sce_paf_memcpy(&m_registeredOhfi, &buffer.at(offset), sizeof(m_registeredOhfi));
+
+	bool hasFolderState = false;
+
+	sce_paf_memcpy(&hasFolderState, &buffer.at(offset + 8), sizeof(hasFolderState));
+	offset += 9;
+	if (hasFolderState) {
+		m_folderState.reset(new HostAvchFolderState());
+		offset = m_folderState->Deserialize(buffer, offset);
+	}
+	sce_paf_memcpy(&m_transferred, &buffer.at(offset), sizeof(m_transferred));
+	sce_paf_memcpy(&length, &buffer.at(offset + 8), sizeof(length));
+	offset += 12;
+	if (length != 0) {
+		m_tempPath.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	sce_paf_memcpy(&length, &buffer.at(offset), sizeof(length));
+	offset += 4;
+	if (length != 0) {
+		m_fileName.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	m_fileNameSet = true;
+	return offset;
+}
+
 SceUInt32 HostAvchExportItem::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
 {
 	offset = HostAvchItem::Serialize(buffer, offset);
@@ -282,4 +401,74 @@ SceUInt32 HostAvchExportItem::Deserialize(const HostAvchSerialBuffer &buffer, Sc
 	sce_paf_memcpy(&m_rootHandle, &buffer.at(offset), sizeof(m_rootHandle));
 	m_restored = true;
 	return offset + 4;
+}
+
+SceUInt32 HostAvchFolderPath::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	SceUInt32 count = buffer->capacity() + m_ohfis.size() * sizeof(SceUInt64) + 12;
+
+	if (buffer->capacity() < count)
+		buffer->reserve(count);
+	buffer->resize(count);
+	sce_paf_memcpy(&buffer->at(offset), &m_depth, sizeof(m_depth));
+	sce_paf_memcpy(&buffer->at(offset + 4), &m_index, sizeof(m_index));
+	count = m_ohfis.size();
+	sce_paf_memcpy(&buffer->at(offset + 8), &count, sizeof(count));
+	offset += 12;
+	for (SceUInt32 i = 0; i < count; i++) {
+		sce_paf_memcpy(&buffer->at(offset), &m_ohfis.at(i), sizeof(SceUInt64));
+		offset += 8;
+	}
+	return offset;
+}
+
+SceUInt32 HostAvchFolderPath::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	SceUInt32 count = 0;
+
+	sce_paf_memcpy(&m_depth, &buffer.at(offset), sizeof(m_depth));
+	sce_paf_memcpy(&m_index, &buffer.at(offset + 4), sizeof(m_index));
+	sce_paf_memcpy(&count, &buffer.at(offset + 8), sizeof(count));
+	offset += 12;
+	if (count != 0) {
+		if (m_ohfis.capacity() < count)
+			m_ohfis.reserve(count);
+		m_ohfis.resize(count, 0);
+		for (SceUInt32 i = 0; i < count; i++) {
+			sce_paf_memcpy(&m_ohfis.at(i), &buffer.at(offset), sizeof(SceUInt64));
+			offset += 8;
+		}
+	}
+	return offset;
+}
+
+SceUInt32 HostAvchFolderState::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	SceUInt32 size = buffer->capacity() + 34;
+
+	if (buffer->capacity() < size)
+		buffer->reserve(size);
+	buffer->resize(size);
+	sce_paf_memcpy(&buffer->at(offset), &m_registered, sizeof(m_registered));
+	sce_paf_memcpy(&buffer->at(offset + 1), &m_folderOhfi, sizeof(m_folderOhfi));
+	sce_paf_memcpy(&buffer->at(offset + 9), &m_folderStatus, sizeof(m_folderStatus));
+	offset = m_path.Serialize(buffer, offset + 13);
+	sce_paf_memcpy(&buffer->at(offset), &m_parentListId, sizeof(m_parentListId));
+	sce_paf_memcpy(&buffer->at(offset + 8), &m_listId, sizeof(m_listId));
+	sce_paf_memcpy(&buffer->at(offset + 16), &m_conflictStatus, sizeof(m_conflictStatus));
+	sce_paf_memcpy(&buffer->at(offset + 20), &m_quiet, sizeof(m_quiet));
+	return offset + 21;
+}
+
+SceUInt32 HostAvchFolderState::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	sce_paf_memcpy(&m_registered, &buffer.at(offset), sizeof(m_registered));
+	sce_paf_memcpy(&m_folderOhfi, &buffer.at(offset + 1), sizeof(m_folderOhfi));
+	sce_paf_memcpy(&m_folderStatus, &buffer.at(offset + 9), sizeof(m_folderStatus));
+	offset = m_path.Deserialize(buffer, offset + 13);
+	sce_paf_memcpy(&m_parentListId, &buffer.at(offset), sizeof(m_parentListId));
+	sce_paf_memcpy(&m_listId, &buffer.at(offset + 8), sizeof(m_listId));
+	sce_paf_memcpy(&m_conflictStatus, &buffer.at(offset + 16), sizeof(m_conflictStatus));
+	sce_paf_memcpy(&m_quiet, &buffer.at(offset + 20), sizeof(m_quiet));
+	return offset + 21;
 }

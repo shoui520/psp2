@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string>
+#include <dir/dir.h>
 #include <sysmodule/sysmodule.h>
 #include <sysmodule/sysmodule_ids.h>
 #include <libScePhotoExport/photo_export.h>
@@ -328,4 +329,42 @@ int AvContentHandlerPhoto::exportFillObjectInfo(MtpClientObjectData *info, HostA
 {
 	info->format = AVCH_MTP_FORMAT_UNDEFINED_IMAGE;
 	return AvContentHandlerBase::exportFillObjectInfo(info, item);
+}
+
+int AvContentHandlerPhoto::isCompanionFile(const paf::string &path)
+{
+	int ret = 0;
+	paf::string::size_type pos = path.rfind('.');
+
+	if (pos != paf::string::npos) {
+		paf::string ext = path.substr(pos + 1, paf::string::npos);
+
+		ext = avchToLower(ext);
+		if (ext == "thm")
+			ret = 1;
+	}
+	return ret;
+}
+
+int AvContentHandlerPhoto::removeCompanionFiles(const paf::string &path)
+{
+	int ret = SCE_OK;
+	paf::string file = path;
+	paf::string::size_type pos = file.rfind(".", paf::string::npos, sce_paf_strlen("."));
+
+	paf::string thumbnail = file.substr(0, pos) + ".thm";
+	if (paf::Dir::IsExist(thumbnail.c_str())) {
+		ret = paf::Dir::Remove(thumbnail.c_str());
+		if (ret != SCE_OK)
+			ret = SCE_OK;
+	}
+	return ret;
+}
+
+void AvContentHandlerPhoto::onExportEnd(HostAvchCopyItem *item)
+{
+	if (item->m_tempPath.length() != 0) {
+		avchRemoveFileAndDir(item->m_tempPath.c_str(), NULL);
+		item->m_tempPath.clear();
+	}
 }

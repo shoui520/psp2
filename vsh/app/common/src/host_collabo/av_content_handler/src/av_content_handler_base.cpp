@@ -68,9 +68,6 @@
 #define AVCH_STATE_REGISTERING		25
 #define AVCH_STATE_REGISTERED		26
 
-/* HostAvchItem::m_conflictResult: the same-named object is overwritten */
-#define AVCH_CONFLICT_OVERWRITE		3
-
 /* MetagenSession::endTransaction's commit */
 #define METAGEN_SESSION_COMMIT		0
 
@@ -1810,6 +1807,85 @@ int AvContentHandlerBase::exportFillObjectInfo(MtpClientObjectData *info, HostAv
 		info->modified = stat.st_mtime;
 	}
 	return ret;
+}
+
+int AvContentHandlerBase::readItemSize(HostAvchCopyItem *item)
+{
+	HostAvchPropertyValue value;
+	int ret = item->m_properties.Get(HOST_AVCH_PROPERTY_CONTENT_SIZE, &value);
+
+	if (ret == 0) {
+		item->m_size = value.m_int64;
+		item->m_statusMgr->m_partSize = value.m_int64;
+	}
+	return ret;
+}
+
+/* the room an overwrite leaves free on ux0: beside the new file */
+#define AVCH_BACKUP_MARGIN	2048
+
+bool AvContentHandlerBase::backupDestination(HostAvchCopyItem *item)
+{
+	SceUInt64 maxSize = 0;
+	SceUInt64 freeSize = 0;
+
+	if (avchGetDeviceSize("ux0:", &maxSize, &freeSize) == 0 &&
+	    freeSize > item->m_size + AVCH_BACKUP_MARGIN) {
+		item->m_backupPath = item->m_dstName;
+		item->m_hasBackup = true;
+	}
+	return item->m_hasBackup;
+}
+
+void AvContentHandlerBase::prepareOverwrite(HostAvchCopyItem *item, bool deleteNow)
+{
+	if (item->m_conflictResult != AVCH_CONFLICT_OVERWRITE)
+		return;
+	if (deleteNow) {
+		exportRegisterContent(item, item->m_dstOhfi);
+	} else if (!backupDestination(item)) {
+		item->m_backupPath.clear();
+		item->m_hasBackup = false;
+		avchRemoveFileAndDir(item->m_dstName.c_str(), NULL);
+	}
+}
+
+int AvContentHandlerBase::removePartialFile(HostAvchCopyItem *item)
+{
+	prepareOverwrite(item, false);
+	return 0;
+}
+
+/*
+ * Registers an imported item. A failure while the handler is paused that comes down to an abort
+ * leaves the item paused; any other failure undoes the item.
+ */
+int AvContentHandlerBase::copyItem(HostAvchCopyItem *item)
+{
+	int ret = importRegisterContent(item);
+
+	if (ret == SCE_OK)
+		ret = onImportItemEnd(item);
+	if (ret != SCE_OK) {
+		if (m_paused) {
+			int error = ret;
+
+			avchConvertError(&error, 0);
+			if (error == SCE_AVCH_ERROR_ABORTED) {
+				ret = SCE_AVCH_ERROR_PAUSED;
+				item->m_error = ret;
+				return ret;
+			}
+		}
+		item->m_error = ret;
+		exportFinishItem(item);
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::deleteHostObject(const HostAvchCopyItem *item)
+{
+	return m_mtpClientManager->DeleteObject(toMtpHandle(item->m_srcHandle));
 }
 
 int AvContentHandlerBase::getItemPath(HostAvchContentDb *db, HostAvchExportItem *item)

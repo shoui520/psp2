@@ -65,3 +65,10 @@ int AvContentHandlerVideoBase::exportCheckItem(HostAvchCopyItem *item)
 	item->m_conflictResult = 3;
 	return 0;
 }
+
+int AvContentHandlerVideoBase::notifyProgress(int event, const HostAvchPropertyList *list,
+					      HostAvchStatusMgr *status)
+{
+	status->addItemCost(1);
+	return 0;
+}

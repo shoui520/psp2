@@ -452,7 +452,7 @@ int HostAvchFolderHandler::onContentConflictCheck(const SceUInt64 *ohfi, Content
 	return HOST_AVCH_STATUS_DEFAULT;
 }
 
-int HostAvchFolderHandler::onFolderRegister(const void *info, SceInt64 *listId)
+int HostAvchFolderHandler::onFolderRegister(const HostAvchFolderRegisterInfo *info, SceInt64 *listId)
 {
 	return HOST_AVCH_STATUS_OK;
 }

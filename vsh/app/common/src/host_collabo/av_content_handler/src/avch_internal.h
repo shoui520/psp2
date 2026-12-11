@@ -691,11 +691,32 @@ enum HostAvchHandlerStatus {
 /* how many items a folder handler takes at once when it does not say */
 #define HOST_AVCH_DEFAULT_MAX_ITEM_COUNT	10
 
+/* HostAvchItem::m_conflictResult: the same-named object is overwritten */
+#define AVCH_CONFLICT_OVERWRITE		3
+
+/* a folder's status before the folder handler was asked about it (name ours) */
+#define HOST_AVCH_FOLDER_STATUS_UNKNOWN		0x102
+
 class HostAvchHandlerInitInfo;
 class HostAvchFolderPrepareInfo;
 class HostAvchFolderCountInfo;
 class HostAvchFolderLookupInfo;
-class HostAvchCopiedItemInfo;
+
+/* what onFolderRegister is told about a folder a copy files items in (names ours) */
+class HostAvchFolderRegisterInfo {
+public:
+	SceUInt64 m_parentListId;
+	int m_kind;			/* the copy's: 1 import, 2 copy */
+};
+
+/* what onContentRegistered is told about an item a folder copy filed (names ours) */
+class HostAvchCopiedItemInfo {
+public:
+	SceUInt64 m_srcHandle;
+	int m_kind;			/* as HostAvchFolderRegisterInfo's */
+	SceUInt64 m_ohfi;		/* the object the copy registered, or the one a skipped item left */
+	SceUInt64 m_listId;
+};
 struct ContentOperationEntry;
 struct ContentOperation;
 
@@ -723,7 +744,7 @@ public:
 	virtual int getNumOfOverallCopyItems(const HostAvchFolderCountInfo *info, int *count);
 	virtual int onFolderConflictCheck(const HostAvchFolderLookupInfo *info, SceInt64 *listId);
 	virtual int onContentConflictCheck(const SceUInt64 *ohfi, ContentOperationEntry *entry);
-	virtual int onFolderRegister(const void *info, SceInt64 *listId);
+	virtual int onFolderRegister(const HostAvchFolderRegisterInfo *info, SceInt64 *listId);
 	virtual int onContentRegistered(const HostAvchCopiedItemInfo *info, SceInt64 *itemId);
 };
 
@@ -1476,6 +1497,58 @@ public:
 };
 
 /*
+ * The folders above an item a folder copy walked into (vtable 0x8103F854; names ours): how deep
+ * the walk is and the objects it went through.
+ */
+class HostAvchFolderPath : public HostAvchSerializable {
+public:
+	HostAvchFolderPath() : m_depth(0), m_index(0)
+	{
+	}
+
+	virtual ~HostAvchFolderPath()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	int m_depth;
+	int m_index;
+	paf::vector<SceUInt64> m_ohfis;
+};
+
+/*
+ * Where a folder copy files an item (vtable 0x8103F86C, 72 bytes; names ours): the folder
+ * handler's list for the item's folder, registered once through onFolderRegister.
+ */
+class HostAvchFolderState : public HostAvchSerializable {
+public:
+	HostAvchFolderState() : m_registered(false), m_folderOhfi((SceUInt64)-1),
+				m_folderStatus(HOST_AVCH_FOLDER_STATUS_UNKNOWN),
+				m_parentListId((SceUInt64)-1), m_listId((SceUInt64)-1),
+				m_conflictStatus(HOST_AVCH_STATUS_OK), m_quiet(false)
+	{
+	}
+
+	virtual ~HostAvchFolderState()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	bool m_registered;		/* m_listId holds the folder's list */
+	SceUInt64 m_folderOhfi;
+	int m_folderStatus;		/* what onFolderEntered answered */
+	HostAvchFolderPath m_path;
+	SceUInt64 m_parentListId;	/* what onFolderRegister is given */
+	SceUInt64 m_listId;		/* what onFolderRegister answered */
+	int m_conflictStatus;		/* what onFolderConflictCheck answered */
+	bool m_quiet;			/* no state change is reported for the item's registration */
+};
+
+/*
  * One object a copy moves (vtable 0x8103F824, 208 bytes). The member names are ours, from their
  * users.
  */
@@ -1495,8 +1568,7 @@ public:
 	bool m_hasBackup;
 	paf::string m_dir;		/* the folder the file is written to */
 	SceUInt64 m_registeredOhfi;	/* the object the copy registered */
-	int m_transferState;
-	int m_transferError;
+	paf::common::SharedPtr<HostAvchFolderState> m_folderState;	/* in a folder copy */
 	SceUInt64 m_transferred;
 	paf::string m_tempPath;
 	paf::string m_fileName;
@@ -1540,6 +1612,20 @@ class HostAvchInstanceMarker {
  * the ctor leaves the members named m_notSetByCtor alone and nothing found reads them.
  * Methods marked STUB in the comments have placeholder bodies in avch_stubs.c until written.
  */
+/* str with its ASCII capitals made small (name ours) */
+inline paf::string avchToLower(const paf::string &str)
+{
+	paf::string lower(str);
+
+	for (paf::string::size_type i = 0; i != lower.length(); ++i) {
+		char c = lower[i];
+
+		if (c >= 'A' && c <= 'Z')
+			lower[i] = c + ('a' - 'A');
+	}
+	return lower;
+}
+
 class AvContentHandlerBase {
 public:
 	explicit AvContentHandlerBase(MtpClientManager *mtpClientManager);
@@ -1697,6 +1783,19 @@ public:
 	/* feeds the metadata the host sends to a parser that hands each object to callback */
 	int parseRecvMetadata(HostAvchObjectCallback callback, void *userdata,
 			      HostAvchStatusMgr *status, SceUInt64 ohfi);
+	/* the item's size from its properties, also the status's file size (0x8100AF6C; name ours) */
+	int readItemSize(HostAvchCopyItem *item);
+	/*
+	 * The same-named file an overwrite replaces is kept as the item's backup while ux0: has room
+	 * for the new one (0x8100B278; name ours).
+	 */
+	bool backupDestination(HostAvchCopyItem *item);
+	/*
+	 * Before an overwrite (conflict result 3): deleteNow drops the old object's content at once;
+	 * otherwise the old file is kept as a backup when there is room and removed when not
+	 * (0x8100B2EE; name ours).
+	 */
+	void prepareOverwrite(HostAvchCopyItem *item, bool deleteNow);
 	/* whether a query run other than here (mode 1) was canceled (name ours) */
 	__attribute__((noinline)) bool isQueryCanceled(const HostAvchQueryParam &query, int mode);
 	/* the objects' metadata and the properties' values as the parser gives them */
@@ -1832,11 +1931,11 @@ public:
 	virtual int copyItem(HostAvchCopyItem *item);
 
 	/*
-	 * In a folder copy, the folder handler's onFolderRegister for item's folder record
-	 * (0x81024026) and its onContentRegistered for item (0x81023F76); not written yet, names ours
+	 * In a folder copy, the folder handler's onFolderRegister for item's folder (0x81024026) and
+	 * its onContentRegistered for item (0x81023F76); names ours
 	 */
-	int registerItemFolder(HostAvchCopyItem *item, int option);
-	int notifyContentRegistered(HostAvchCopyItem *item, int option);
+	__attribute__((noinline)) int registerItemFolder(HostAvchCopyItem *item, int kind);
+	__attribute__((noinline)) int notifyContentRegistered(HostAvchCopyItem *item, int kind);
 };
 
 /* content type 2 (vtable 0x8103F094) */
@@ -2023,6 +2122,8 @@ public:
 	/* the item's row: its content path (and the video handler's Marlin id) */
 	virtual int getItemPath(HostAvchContentDb *db, HostAvchExportItem *item);
 	virtual int getObjectFormat(const paf::string &fileName);
+	/* after an overwrite: the thumbnails beside the replaced file (0x8101DAFC; name ours) */
+	void removeBackupCompanions(HostAvchCopyItem *item);
 };
 
 /* what the cleanup job saves ("CleanupContextData"); names ours */
