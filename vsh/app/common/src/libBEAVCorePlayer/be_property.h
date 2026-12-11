@@ -223,6 +223,18 @@ public:
 		return removed;
 	}
 
+	/* The last item, left in the array; 0 when it is empty. */
+	T Last()
+	{
+		T item = 0;
+
+		Lock();
+		if (Count() > 0 && m_items != 0)
+			item = m_items[Count() - 1];
+		Unlock();
+		return item;
+	}
+
 	/* Takes the last item out of the array; 0 when it is empty. */
 	T RemoveLast()
 	{
