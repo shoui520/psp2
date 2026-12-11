@@ -86,9 +86,33 @@ public:
 	{
 	}
 
+	/* a count kept as the value */
+	explicit PropertyValue(uint32_t value) : m_value(value)
+	{
+	}
+
+	/* a pointer kept as the value (only its word written) */
+	explicit PropertyValue(void *pointer) : m_pointer(pointer)
+	{
+	}
+
+	/* a float kept as the value (only its word written) */
+	explicit PropertyValue(float value) : m_float(value)
+	{
+	}
+
+	/* a signed word kept as the value (only its word written) */
+	explicit PropertyValue(int32_t value) : m_int(value)
+	{
+	}
+
 	union {
 		int64_t m_value;
 		void *m_pointer;
+		/* a float kept as the value (its word; name ours) */
+		float m_float;
+		/* a word kept as the value (a flag's; name ours) */
+		int32_t m_int;
 	};
 };
 

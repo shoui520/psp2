@@ -202,6 +202,20 @@ ui::Widget *FurlStack::Pop()
 	return widget;
 }
 
+#ifdef FURL_STACK_REMOVE
+/* app_settings' copy only: one widget's entry removed (name ours) */
+void FurlStack::Remove(ui::Widget *widget)
+{
+	for (vector<FurlStackEntry>::iterator it = m_entries.begin(); it != m_entries.end(); ++it) {
+		if (it->widget == widget) {
+			RemoveEntry(it, false);
+			Layout(false);
+			break;
+		}
+	}
+}
+#endif
+
 /* 0x8100C13A */
 void FurlStack::Clear()
 {

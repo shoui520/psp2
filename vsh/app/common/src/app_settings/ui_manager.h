@@ -14,6 +14,7 @@
 #include <common/shared_ptr.h>
 #include <file/file.h>
 #include <plugin.h>
+#include <std/memory>
 #include <std/string>
 #include <widget/core/event.h>
 #include "data_accessor.h"
@@ -21,9 +22,12 @@
 #include "settings_xml.h"
 
 class Element;
+class ElementWidgetFactory;
+class ListItemWidgetFactory;
 
 namespace paf {
 namespace ui {
+class Button;
 class Handler;
 class Widget;
 }
@@ -33,14 +37,17 @@ class Surface;
 }
 
 /* what the settings UI calls the application back with */
-typedef void (*AppSettingsPageCallback)(const char *pageId, SceInt32 type);
+typedef void (*AppSettingsPageCallback)(const char *pageId, SceInt32 type, paf::ui::Scene *page);
 typedef SceInt32 (*AppSettingsCheckVisibleCallback)(const char *elementId, bool *visible);
 typedef SceInt32 (*AppSettingsPreCreateCallback)(const char *elementId, Element *element);
 typedef SceInt32 (*AppSettingsPostCreateCallback)(const char *elementId, paf::ui::Widget *widget);
-typedef SceInt32 (*AppSettingsPressCallback)(const char *elementId, const char *newValue);
+/* an element pressed or its value changed: 0 takes it; the widget pressed */
+typedef SceInt32 (*AppSettingsPressCallback)(const char *elementId, const char *newValue,
+					     paf::ui::Widget *widget);
 typedef void (*AppSettingsTermCallback)(SceInt32 result);
 typedef wchar_t *(*AppSettingsGetStringCallback)(const char *elementId);
-typedef SceInt32 (*AppSettingsGetSurfaceCallback)(paf::graph::Surface **surface, const char *key);
+/* the application's texture for the key (an empty pointer: the plugin's own texture of that id) */
+typedef paf::intrusive_ptr<paf::graph::Surface> (*AppSettingsGetSurfaceCallback)(const char *key);
 
 /* the callbacks the application passes to the interface's show */
 struct AppSettingsInterfaceCallbacks {
@@ -76,6 +83,12 @@ struct UIManagerCallbacks {
 /* a press on an element held while the auth plugin loads, handled again once it has (52 bytes;
    name ours) */
 struct UIManagerHeldPress {
+	UIManagerHeldPress(SceInt32 type, paf::ui::Handler *handler, const paf::ui::Event &event,
+			   Element *element, bool held)
+		: type(type), handler(handler), event(event), element(element), held(held)
+	{
+	}
+
 	SceInt32 type;
 	paf::ui::Handler *handler;
 	paf::ui::Event event;
@@ -97,6 +110,18 @@ public:
 	int terminate();
 	/* the settings XML parsed and its first page (or pageId) opened */
 	int open(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId, SceInt32 option);
+	/* the page of the settings XML's list (the first without pageId) read and built on top */
+	int openPage(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId, SceInt32 option);
+	/* the top page's widgets built and shown */
+	int buildPage();
+	/* the top page closed, the one below it shown again (quiet: its page callback not
+	   called) */
+	void popPage(bool quiet);
+	/* a list item grayed out (a count of the callers that did) or shown again once the
+	   count is back at 0 */
+	int setItemEnabled(paf::ui::ListItem *item, bool enabled);
+	/* an element's widget made in its list item (or, reload: its contents set again) */
+	int createElementWidget(paf::ui::Widget *item, Element *element, Page *page, bool reload);
 	/* the open pages and the settings background closed */
 	int closeAllPages();
 	/* an element enabled or disabled */
@@ -109,23 +134,46 @@ public:
 					      paf::ui::Widget *prevPage);
 	/* the page's footer slid in or out, its list made room for it; the footer */
 	paf::ui::Widget *setFooterVisible(paf::ui::Widget *page, bool visible, bool animate);
+	/* the page's list view pushed on the page frame, faded in when the frame has an overlay */
+	void pushPage(paf::ui::Widget *page, SceInt32 mode);
+	/* the settings background page (pageId, or "settings_bg") opened, with the title; Sony's one
+	   caller passes 150 as reserved, which the body never reads */
+	int openBackground(const wchar_t *title, const char *pageId, SceInt32 reserved);
+	/* a footer button made from the template in the footer, at the position, with the label */
+	paf::ui::Button *createFooterButton(paf::ui::Widget *footer, const char *buttonId,
+					    const paf::wstring *label, SceInt32 position);
+	/* never: the pages are closed one by one */
+	static bool isClosing();
+	/* the system's infobar is over the application (or its status cannot be read) */
+	static bool isInfobarVisible();
 
 	/* the interface's calls on the instance */
 	static int backToPage(const char *pageId, bool animate);
-	static int addElement(const char *elementId, SceInt32 position);
+	/* the element added to the top page after the one with the ID (NULL: at its end) */
+	static int addElement(const char *afterId, Element *element);
 	static int removeElement(const char *elementId);
-	static int reloadElement(const char *elementId, bool animate);
+	/* the element's widget made again (reload: only its contents set again) */
+	static int reloadElement(const char *elementId, bool reload);
 	static int enableElement(const char *elementId);
 	static int disableElement(const char *elementId);
-	static int reloadPage(bool animate, SceInt32 option);
-	static int reloadPage2(bool animate);
+	/* the page's list made again (NULL: the top page's), the focus kept on what it was on */
+	static int reloadPage(bool keepFocus, Page *page);
+	/* every page's title and list made again, the focus kept on the top page's (keepFocus) and
+	   on the ones below it */
+	static int reloadPage2(bool keepFocus);
 	static int setFooterButtonStatus(SceInt32 status, const char *buttonId);
-	static int addFooterButton(const char *buttonId, paf::wstring *label, SceInt32 position);
+	/* a button added to the top page's footer; NULL without a page or footer */
+	static paf::ui::Button *addFooterButton(const char *buttonId, paf::wstring *label,
+						SceInt32 position);
 	static int showFooter();
 	static int hideFooter();
 	static int showBackButton();
 	static int hideBackButton();
 	static int editText(const char *elementId);
+	/* the application told of the element's press or new value: its result, the element's
+	   success message shown on 0, its error message (or a general one) on an error */
+	int notifyPress(AppSettingsPressCallback callback, Element *element, paf::ui::Widget *widget,
+			const char *value);
 
 	/* the instance initialize set up; the interface's calls work on it */
 	static UIManager *s_instance;
@@ -142,8 +190,8 @@ public:
 	bool m_editEnded;	/* the edit ended while m_editing */
 	SceInt32 m_popupHandle;
 	SceInt32 m_dialogHandle;
-	void *m_itemFactory;
-	void *m_listItemFactory;
+	ElementWidgetFactory *m_itemFactory;
+	ListItemWidgetFactory *m_listItemFactory;
 };
 
 #endif

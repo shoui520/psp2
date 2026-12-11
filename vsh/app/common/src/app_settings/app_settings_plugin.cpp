@@ -58,11 +58,11 @@ static int appSettingsBackToPage(const char *pageId)
 	return UIManager::backToPage(pageId, false);
 }
 
-static int appSettingsAddElement(const char *elementId, SceInt32 position)
+static int appSettingsAddElement(const char *afterId, Element *element)
 {
 	if (s_uiManager == NULL)
 		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
-	return UIManager::addElement(elementId, position);
+	return UIManager::addElement(afterId, element);
 }
 
 static int appSettingsRemoveElement(const char *elementId)
@@ -97,7 +97,7 @@ static int appSettingsReloadPage()
 {
 	if (s_uiManager == NULL)
 		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
-	return UIManager::reloadPage(false, 0);
+	return UIManager::reloadPage(false, NULL);
 }
 
 static int appSettingsReloadPage2()
@@ -114,11 +114,12 @@ static int appSettingsSetFooterButtonStatus(SceInt32 status, const char *buttonI
 	return UIManager::setFooterButtonStatus(status, buttonId);
 }
 
-/* no settings UI: nothing to add the button to, not an error */
-static int appSettingsAddFooterButton(const char *buttonId, paf::wstring *label, SceInt32 position)
+/* no settings UI: no button */
+static paf::ui::Button *appSettingsAddFooterButton(const char *buttonId, paf::wstring *label,
+						   SceInt32 position)
 {
 	if (s_uiManager == NULL)
-		return SCE_OK;
+		return NULL;
 	return UIManager::addFooterButton(buttonId, label, position);
 }
 
@@ -162,7 +163,7 @@ struct AppSettingsInterface {
 	int (*show)(const AppSettingsInterfaceCallbacks *callbacks);
 	int (*open)(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId);
 	int (*backToPage)(const char *pageId);
-	int (*addElement)(const char *elementId, SceInt32 position);
+	int (*addElement)(const char *afterId, Element *element);
 	int (*removeElement)(const char *elementId);
 	int (*reloadElement)(const char *elementId);
 	int (*enableElement)(const char *elementId);
@@ -170,7 +171,8 @@ struct AppSettingsInterface {
 	int (*reloadPage)();
 	int (*reloadPage2)();
 	int (*setFooterButtonStatus)(SceInt32 status, const char *buttonId);
-	int (*addFooterButton)(const char *buttonId, paf::wstring *label, SceInt32 position);
+	paf::ui::Button *(*addFooterButton)(const char *buttonId, paf::wstring *label,
+					    SceInt32 position);
 	int (*showFooter)();
 	int (*hideFooter)();
 	int (*showBackButton)();

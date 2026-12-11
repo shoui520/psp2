@@ -267,6 +267,9 @@ public:
 	int32_t SetTimerListener(int32_t id, float timeout, EventListener *listener);
 	int32_t KillTimer(int32_t id);
 
+#ifdef PAF_HANDLER_NOINLINE_CB
+	__attribute__((noinline))
+#endif
 	int32_t AddEventCallback(int32_t type, HandlerCB func, void *data = NULL)
 	{
 		EventCBListener *listener = new EventCBListener(func, data);
@@ -274,8 +277,30 @@ public:
 		return AddEventListener(type, listener, false);
 	}
 
+	/* the callback put in place of the type's listeners before it (app_settings' COMDAT copy
+	   next to AddEventCallback's; name ours) */
+	int32_t SetEventCallback(int32_t type, HandlerCB func, void *data = NULL)
+	{
+		EventCBListener *listener = new EventCBListener(func, data);
+
+		return AddEventListener(type, listener, true);
+	}
+
+#ifdef PAF_HANDLER_NOINLINE_CB_FIRST
+	__attribute__((noinline))
+#endif
+	int32_t AddEventCallback(int32_t type, HandlerCB func, void *data, bool first)
+	{
+		EventCBListener *listener = new EventCBListener(func, data);
+
+		return AddEventListener(type, listener, first);
+	}
+
 	int32_t DeleteEventCallback(int32_t type, HandlerCB func, void *data);
 
+#ifdef PAF_HANDLER_NOINLINE_TIMEOUT
+	__attribute__((noinline))
+#endif
 	int32_t SetTimeoutEvent(int32_t id, float timeout, HandlerCB func, void *data = NULL)
 	{
 		return SetTimerListener(CB_TIMEOUT | (id & 0xFFFF), timeout,
@@ -287,6 +312,9 @@ public:
 		return KillTimer(CB_TIMEOUT | (id & 0xFFFF));
 	}
 
+#if defined(PAF_HANDLER_NOINLINE_CB) || defined(PAF_HANDLER_NOINLINE_INTERVAL)
+	__attribute__((noinline))
+#endif
 	int32_t SetIntervalEvent(int32_t id, float interval, HandlerCB func, void *data = NULL)
 	{
 		return SetTimerListener(CB_INTERVAL | (id & 0xFFFF), interval,
@@ -300,6 +328,9 @@ public:
 
 	/* the events of the mask taken, the focus events through EnableFocusEvent (inline in its
 	   callers, impose_plugin's 0x8141A4A8; name ours) */
+#ifdef PAF_HANDLER_NOINLINE_ENABLE_EVENT
+	__attribute__((noinline))
+#endif
 	void EnableEvent(uint32_t mask)
 	{
 		if ((m_event_enable & 0x400) == 0 && (mask & 0x400) != 0)

@@ -34,6 +34,13 @@ struct char_traits<char> {
 		return sce_paf_strncmp(left, right, count);
 	}
 
+#ifdef PAF_VECTOR_EXACT_ITERATOR
+	static int compare(const char_type *left, const char_type *right)
+	{
+		return sce_paf_strcmp(left, right);
+	}
+#endif
+
 	static const char_type *find(const char_type *str, char_type ch)
 	{
 		return sce_paf_strchr(str, ch);
@@ -77,6 +84,8 @@ public:
 
 #ifdef PAF_BUILD_2014
 	explicit inline __attribute__((always_inline)) basic_string(const _Ax &al = _Ax())
+#elif defined(PAF_STRING_NOINLINE_DEFAULT_CTOR)
+	explicit __attribute__((noinline)) basic_string(const _Ax &al = _Ax())
 #else
 	explicit basic_string(const _Ax &al = _Ax())
 #endif
@@ -159,6 +168,11 @@ public:
 		return *this;
 	}
 #else
+	/* app_settings' UI manager has no out-of-line copy: it is inlined even where its large callers
+	   leave other string members out of line */
+#ifdef PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE
+	__attribute__((always_inline))
+#endif
 	_Myt &assign(const _Elem *src)
 	{
 		return assign(src, src != NULL ? _Traits::length(src) : 0);
@@ -170,7 +184,11 @@ public:
 
 	_Myt &assign(_Elem ch);
 
+#ifdef PAF_STRING_NOINLINE_APPEND
+	__attribute__((noinline)) _Myt &append(const _Elem *src, size_type len)
+#else
 	_Myt &append(const _Elem *src, size_type len)
+#endif
 	{
 		_Elem *dst = alloc.allocate(count + len + 1);
 
@@ -431,6 +449,9 @@ public:
 		return assign(src);
 	}
 
+#ifdef PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE
+	__attribute__((always_inline))
+#endif
 	_Myt &operator=(const _Elem *src)
 	{
 		return assign(src);
@@ -440,6 +461,13 @@ public:
 	{
 		return ptr;
 	}
+
+#ifdef PAF_VECTOR_EXACT_ITERATOR
+	int compare(const _Myt &str) const
+	{
+		return _Traits::compare(c_str(), str.c_str());
+	}
+#endif
 
 	const _Elem *data() const
 	{
@@ -974,7 +1002,11 @@ operator+(const basic_string<_Elem, _Traits, _Ax> &left, const basic_string<_Ele
 }
 
 template<class _Elem, class _Traits, class _Ax>
+#ifdef PAF_STRING_NOINLINE_PLUS_CSTR
+inline __attribute__((noinline)) basic_string<_Elem, _Traits, _Ax>
+#else
 inline basic_string<_Elem, _Traits, _Ax>
+#endif
 operator+(const basic_string<_Elem, _Traits, _Ax> &left, const _Elem *right)
 {
 	basic_string<_Elem, _Traits, _Ax> result(left);
@@ -1110,7 +1142,12 @@ typedef basic_string<wchar_t> wstring;
 
 inline bool operator==(const string &left, const string &right)
 {
+#ifdef PAF_VECTOR_EXACT_ITERATOR
+	return *left.c_str() == *right.c_str() &&
+	       char_traits<char>::compare(left.c_str(), right.c_str()) == 0;
+#else
 	return *left.c_str() == *right.c_str() && sce_paf_strcmp(left.c_str(), right.c_str()) == 0;
+#endif
 }
 
 #ifdef PAF_STRING_NOINLINE_EQ_CSTR
@@ -1137,9 +1174,24 @@ inline bool operator==(const wstring &left, const wchar_t *right)
 	return *left.c_str() == *right && sce_paf_wcscmp(left.c_str(), right) == 0;
 }
 
+#ifdef PAF_VECTOR_EXACT_ITERATOR
+inline bool string_equal(const char *left, const char *right)
+{
+	bool equal = false;
+
+	if (*left == *right)
+		return sce_paf_strcmp(left, right) == 0;
+	return equal;
+}
+#endif
+
 inline bool operator!=(const string &left, const string &right)
 {
+#ifdef PAF_VECTOR_EXACT_ITERATOR
+	return !string_equal(left.c_str(), right.c_str());
+#else
 	return !(left == right);
+#endif
 }
 
 inline bool operator!=(const string &left, const char *right)
@@ -1256,5 +1308,97 @@ PAF_VECTOR_NOINLINE_ASSIGN(wstring)
 		return *this; \
 	} \
 	}
+
+#if defined(PAF_WSTRING_NOINLINE_OPS) || defined(PAF_WSTRING_NOINLINE_DEFAULT) || defined(PAF_WSTRING_NOINLINE_SWAP) || defined(PAF_WSTRING_NOINLINE_DTOR)
+namespace paf {
+
+#ifdef PAF_WSTRING_NOINLINE_DEFAULT
+template<>
+inline __attribute__((noinline))
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_string(
+	const allocator<wchar_t> &al)
+{
+	(void)al;
+	ptr = &empty_string;
+	count = 0;
+}
+#endif
+
+#ifdef PAF_WSTRING_NOINLINE_SWAP
+template<>
+inline __attribute__((noinline)) void
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::swap(_Myt &other)
+{
+	wchar_t *other_ptr = other.ptr;
+	size_type other_count = other.count;
+
+	other.ptr = ptr;
+	other.count = count;
+	ptr = other_ptr;
+	count = other_count;
+}
+#endif
+
+#ifdef PAF_WSTRING_NOINLINE_OPS
+template<>
+inline __attribute__((noinline))
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::basic_string(
+	const wchar_t *src, const allocator<wchar_t> &al)
+{
+	(void)al;
+	ptr = &empty_string;
+	count = 0;
+	assign(src);
+}
+#endif
+
+#if defined(PAF_WSTRING_NOINLINE_OPS) || defined(PAF_WSTRING_NOINLINE_DTOR)
+template<>
+inline __attribute__((noinline))
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::~basic_string()
+{
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+#ifndef PAF_BUILD_2014
+	ptr = (wchar_t *)-1;
+	count = (size_type)-1;
+#endif
+}
+#endif
+
+}
+#endif
+
+#if defined(PAF_STRING_NOINLINE_DTOR) || defined(PAF_STRING_NOINLINE_DEFAULT)
+namespace paf {
+
+#ifdef PAF_STRING_NOINLINE_DEFAULT
+template<>
+inline __attribute__((noinline))
+basic_string<char, char_traits<char>, allocator<char> >::basic_string(
+	const allocator<char> &al)
+{
+	(void)al;
+	ptr = &empty_string;
+	count = 0;
+}
+#endif
+
+#ifdef PAF_STRING_NOINLINE_DTOR
+template<>
+inline __attribute__((noinline))
+basic_string<char, char_traits<char>, allocator<char> >::~basic_string()
+{
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+#ifndef PAF_BUILD_2014
+	ptr = (char *)-1;
+	count = (size_type)-1;
+#endif
+}
+#endif
+
+}
+#endif
 
 #endif

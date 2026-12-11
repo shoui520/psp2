@@ -366,11 +366,17 @@ namespace ui {
  */
 class FocusShape {
 public:
+#ifdef PAF_FOCUS_NOINLINE_SHAPE
+	__attribute__((noinline))
+#endif
 	FocusShape()
 		: m_shape(0), m_offset(0.0f, 0.0f, 0.0f), m_size(0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
 		  m_use_parts(false), m_changed(true)
 	{
 	}
+#ifdef PAF_FOCUS_NOINLINE_SHAPE
+	__attribute__((noinline)) ~FocusShape();
+#endif
 
 	vector<ResolutionData> m_offset_array;
 	vector<ResolutionData> m_size_array;
@@ -711,6 +717,17 @@ public:
 		  m_right_margin(0.0f)
 	{
 	}
+#ifdef PAF_ADJUSTPARAM_NOINLINE_COPY
+	__attribute__((noinline)) AdjustParam(const AdjustParam &other)
+		: m_ref_count(other.m_ref_count), m_min_size(other.m_min_size),
+#ifndef PAF_BUILD_2014
+		  m_max_size(other.m_max_size),
+#endif
+		  m_top_margin(other.m_top_margin), m_bottom_margin(other.m_bottom_margin),
+		  m_left_margin(other.m_left_margin), m_right_margin(other.m_right_margin)
+	{
+	}
+#endif
 
 	int32_t m_ref_count;
 	math::v4 m_min_size;
@@ -1512,6 +1529,9 @@ public:
 	inline void Show(float time, float delay);
 	inline void Hide(float time, float delay);
 
+#ifdef PAF_WIDGET_NOINLINE_SETHITBOX
+	__attribute__((noinline))
+#endif
 	void SetHitBox(uint8_t mode, const math::v4 &size, const math::v4 &center)
 	{
 		m_hit_box_mode = mode;
@@ -1598,6 +1618,13 @@ public:
 				AnimCB cb_fin, void *usrdata);
 	int32_t SetAlign(uint32_t ax, uint32_t ay, uint32_t az, Timer *t);
 	int32_t SetAdjust(uint32_t ax, uint32_t ay, uint32_t az);
+#ifdef PAF_WIDGET_NOINLINE_SETADJUST_X
+	__attribute__((noinline))
+#endif
+	int32_t SetAdjust(uint32_t ax)
+	{
+		return SetAdjust(ax, m_adjust_y, m_adjust_z);
+	}
 	int32_t SetPosCenter(const math::v4 &v);
 	/* the values of a resolution array kept (copied; num entries), the first three set at once
 	   by SetPos, SetSize and SetRot of an array (0x81153bfe, 0x8115446a, 0x81154908) */
@@ -1764,12 +1791,38 @@ public:
 
 	/* the descendant with the ID */
 	Widget *FindChild(const IDParam &id, int32_t option);
+#ifdef PAF_WIDGET_NOINLINE_FINDCHILD_STR
+	__attribute__((noinline))
+#endif
+	Widget *FindChild(const char *name, int32_t option)
+	{
+		return FindChild(IDParam(name), option);
+	}
 	/* the widget where it is one of its descendants, else NULL */
 	Widget *FindChild(Widget *child, int32_t option);
 	/* the first child of the type the check takes (NULL for any), searched in its children
 	   only (mode 2) or below them too; mode 0 returns the one found deepest, else the child
 	   it is under (0x81152902 TOOL; name after FindChild) */
 	Widget *FindChild(const char *type, int32_t mode, bool (*check)(Widget *));
+#ifdef PAF_WIDGET_NOINLINE_SETFOCUSDIROFF
+	__attribute__((noinline))
+#endif
+	void SetFocusDirectionOff(bool off)
+	{
+		m_focus_direction_off = off;
+	}
+
+	/* the focus moves to it within its group (names ours) */
+	void SetFocusInGroup(bool on)
+	{
+		m_focus_in_group = on;
+	}
+
+	/* its clip and scissor rectangles pushed around its children (names ours) */
+	void SetClipChildren(bool on)
+	{
+		m_clip_children = on;
+	}
 	/* the focus taken off it: -1 where it has none */
 	int32_t ReleaseFocus();
 	/* the target made the widget its focus root holds the focus with (NULL: none), and the
@@ -1805,9 +1858,26 @@ public:
 	}
 	/* the child at the index in m_children */
 	Widget *GetChild(int32_t index) const;
+#ifdef PAF_WIDGET_NOINLINE_SETNAME
+	__attribute__((noinline))
+#endif
 	void SetName(const char *name)
 	{
 		m_name.SetID(name);
+	}
+#ifdef PAF_WIDGET_NOINLINE_SETNAME_ID
+	__attribute__((noinline))
+#endif
+	void SetName(const IDParam &id)
+	{
+		m_name = id;
+	}
+#ifdef PAF_WIDGET_NOINLINE_DISABLESOUND
+	__attribute__((noinline))
+#endif
+	void DisableSound(int32_t index)
+	{
+		m_sound_mask &= ~(1u << index);
 	}
 	AnimQueue *FindAnim(int32_t id);
 	/* the count of children that can take the focus changed by delta, up to the scene (0x81152ac0) */
@@ -2412,7 +2482,11 @@ int32_t ScePafWidget_4588699E(paf::ui::Widget *widget, paf::Timer *t, int32_t op
 int32_t ScePafWidget_FF5BC957(paf::ui::Widget *widget, paf::Timer *t, int32_t opt, float delay,
 			      paf::ui::AnimCB cb_fin);
 
+#ifdef PAF_WIDGET_NOINLINE_SHOW
+inline __attribute__((noinline)) void paf::ui::Widget::Show(uint8_t type, Timer *t, AnimCB cb_fin, float delay)
+#else
 inline void paf::ui::Widget::Show(uint8_t type, Timer *t, AnimCB cb_fin, float delay)
+#endif
 {
 	if (!m_transition_complete) {
 #ifndef PAF_BUILD_2014
@@ -2427,7 +2501,11 @@ inline void paf::ui::Widget::Show(uint8_t type, Timer *t, AnimCB cb_fin, float d
 	ScePafWidget_FF5BC957(this, t, 2, delay, cb_fin);
 }
 
+#ifdef PAF_WIDGET_NOINLINE_HIDE
+inline __attribute__((noinline)) void paf::ui::Widget::Hide(uint8_t type, Timer *t, AnimCB cb_fin, float delay)
+#else
 inline void paf::ui::Widget::Hide(uint8_t type, Timer *t, AnimCB cb_fin, float delay)
+#endif
 {
 	float time = delay + (t != NULL ? t->m_total * 1000.0f : 0.0f);
 
@@ -2450,7 +2528,11 @@ inline __attribute__((noinline)) void paf::ui::Widget::Show(float time, float de
 		Show(0xff, NULL, NULL, 0.0f);
 }
 
+#ifdef PAF_WIDGET_NOINLINE_HIDE_FLOAT
+inline __attribute__((noinline)) void paf::ui::Widget::Hide(float time, float delay)
+#else
 inline void paf::ui::Widget::Hide(float time, float delay)
+#endif
 {
 	if (time > 0.0f || delay > 0.0f)
 		Hide(0xff, new Timer(time), NULL, delay);
@@ -2701,6 +2783,13 @@ inline math::v4 Widget::GetFocusShapeSize()
 
 PAF_VECTOR_INLINE_DTOR(ui::ResolutionData)
 PAF_VECTOR_INLINE_DTOR(ui::Widget::DeleteCBInfo)
+#ifdef PAF_FOCUS_NOINLINE_SHAPE
+namespace paf {
+namespace ui {
+inline __attribute__((noinline)) FocusShape::~FocusShape() {}
+}
+}
+#endif
 #if defined(PAF_LIBRARY_BUILD) && !defined(PAF_BUILD_2014)
 PAF_VECTOR_INLINE_DTOR(ui::FocusWidgetRef)
 #endif

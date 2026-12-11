@@ -34,6 +34,7 @@ public:
 	using Widget::SetTexture;
 	virtual int32_t GetTexture(intrusive_ptr<graph::Surface> &surf, int32_t obj,
 				   uint32_t index);
+	using Widget::GetTexture;
 
 #ifndef PAF_BUILD_2014
 	/* Widget's, and the down direction while it listens to event 0x10001 */

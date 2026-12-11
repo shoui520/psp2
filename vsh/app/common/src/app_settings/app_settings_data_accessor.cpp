@@ -53,7 +53,7 @@ int AppSettingsDataAccessor::initialize(paf::common::SharedPtr<paf::File> xmlFil
 	return SCE_OK;
 }
 
-int AppSettingsDataAccessor::getString(const char *key, char *buf, SceSize size)
+int AppSettingsDataAccessor::getString(const char *key, char *buf, SceSize size, SceInt32 option)
 {
 	if (key == NULL || buf == NULL || size == 0)
 		return SCE_APP_SETTINGS_ERROR_INVALID_ARGUMENT;

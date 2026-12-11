@@ -25,7 +25,8 @@ public:
 	   names are ours */
 	virtual int create() = 0;
 	virtual int initialize(paf::common::SharedPtr<paf::File> xmlFile, SceInt32 option) = 0;
-	virtual int getString(const char *key, char *buf, SceSize size) = 0;
+	/* the UI passes 1 as option; the application store ignores it */
+	virtual int getString(const char *key, char *buf, SceSize size, SceInt32 option) = 0;
 	virtual int getInt(const char *key, SceInt32 *value) = 0;
 	virtual int getBool(const char *key, bool *value) = 0;
 	virtual int getBinary(const char *key, void *buf, SceSize size) = 0;
@@ -51,7 +52,7 @@ public:
 	}
 
 	virtual int initialize(paf::common::SharedPtr<paf::File> xmlFile, SceInt32 option);
-	virtual int getString(const char *key, char *buf, SceSize size);
+	virtual int getString(const char *key, char *buf, SceSize size, SceInt32 option);
 	virtual int getInt(const char *key, SceInt32 *value);
 	virtual int getBool(const char *key, bool *value);
 	virtual int getBinary(const char *key, void *buf, SceSize size);

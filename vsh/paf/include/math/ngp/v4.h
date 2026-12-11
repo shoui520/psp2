@@ -39,6 +39,11 @@ public:
 	v4(v3 xyz, float w) : _impl(xyz.getImpl(), w)
 	{
 	}
+#ifdef PAF_V4_INLINE_SETTERS
+	v4(const v4 &other) : _impl(other._impl)
+	{
+	}
+#endif
 #endif
 
 	float extract_x() const
@@ -67,28 +72,47 @@ public:
 		return sce_vectormath_extract_f4(getImpl().get128(), idx);
 	}
 
-#ifdef PAF_BUILD_2014
+/* PAF_V4_OP_ALWAYS_INLINE: a module that inlined every use, even in its largest functions */
+#if defined(PAF_BUILD_2014) || defined(PAF_V4_OP_ALWAYS_INLINE)
 #define PAF_V4_OP_INLINE __attribute__((always_inline))
 #else
 #define PAF_V4_OP_INLINE
 #endif
 
+#ifdef PAF_V4_NOINLINE_SETX
+	__attribute__((noinline)) void set_x(float value)
+#elif defined(PAF_V4_INLINE_SETTERS)
+	__attribute__((always_inline)) void set_x(float value)
+#else
 	PAF_V4_OP_INLINE void set_x(float value)
+#endif
 	{
 		getImpl().setX(value);
 	}
 
+#if defined(PAF_INLINE_V4_SETY) || defined(PAF_V4_INLINE_SETTERS)
+	__attribute__((always_inline)) void set_y(float value)
+#else
 	PAF_V4_OP_INLINE void set_y(float value)
+#endif
 	{
 		getImpl().setY(value);
 	}
 
+#ifdef PAF_V4_INLINE_SETTERS
+	__attribute__((always_inline)) void set_z(float value)
+#else
 	PAF_V4_OP_INLINE void set_z(float value)
+#endif
 	{
 		getImpl().setZ(value);
 	}
 
+#ifdef PAF_V4_INLINE_SETTERS
+	__attribute__((always_inline)) void set_w(float value)
+#else
 	PAF_V4_OP_INLINE void set_w(float value)
+#endif
 	{
 		getImpl().setW(value);
 	}
@@ -172,7 +196,11 @@ public:
 #endif
 	}
 
+#ifdef PAF_V4_INLINE_SETTERS
+	__attribute__((always_inline)) sce::Vectormath::Simd::Aos::Vector4 &getImpl()
+#else
 	sce::Vectormath::Simd::Aos::Vector4 &getImpl()
+#endif
 	{
 #ifdef PAF_BUILD_2014
 		return *reinterpret_cast<sce::Vectormath::Simd::Aos::Vector4 *>(&_raw);

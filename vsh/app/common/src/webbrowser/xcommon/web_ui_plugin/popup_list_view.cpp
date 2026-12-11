@@ -815,9 +815,7 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 		m_rightPad = PopupMaxFloat(m_rightPad, minCheckPad);
 
 	if (m_items.empty() && !cfg.legacyLabels.empty()) {
-		PopupListItemData emptyItem;
-
-		m_items.resize(cfg.legacyLabels.size(), emptyItem);
+		m_items.resize(cfg.legacyLabels.size(), PopupListItemData());
 		for (size_t i = 0; i < m_items.size(); ++i)
 			m_items[i].label = cfg.legacyLabels[i];
 	}
@@ -871,6 +869,10 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	pageParam.overwrite_draw_priority = cfg.pagePriority;
 	pageParam.option = Plugin::PageOption_Create;
 	m_scene = m_plugin->PageOpen(pageId, pageParam);
+#ifndef POPUP_LIST_VIEW_NO_CLOSE_CALLBACK
+	/* app_settings' copy registers no close callback here */
+	m_scene->AddEventCallback(POPUP_EVENT_CLOSE_FINISH, OnPopupPageDestroyed, this);
+#endif
 
 	float hPad = m_leftPad + m_rightPad;
 
@@ -881,6 +883,8 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	if (m_maxContentWidth <= 0.0f)
 		m_maxContentWidth = m_scene->GetSize(0)->extract_x() * 0.8f;
 
+	/* Sony's code builds this one and then opens the template with a fresh one */
+	Plugin::TemplateOpenParam unusedParam;
 	IDParam tmplId;
 
 	if (m_style == 0)
@@ -892,9 +896,7 @@ PopupListViewInstance::PopupListViewInstance(const IDParam &pageId,
 	else
 		tmplId.m_idhash = POPUP_RCO_TMPL_STYLE34;
 
-	Plugin::TemplateOpenParam tmplParam;
-
-	m_plugin->TemplateOpen(m_scene, tmplId, tmplParam);
+	m_plugin->TemplateOpen(m_scene, tmplId, Plugin::TemplateOpenParam());
 
 	m_dimBg = m_scene->FindChild(IDParam(POPUP_RCO_DIM_BG), 0);
 	if (m_dimBg != NULL) {

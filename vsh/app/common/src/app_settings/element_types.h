@@ -18,6 +18,9 @@ PAF_VECTOR_INLINE_DTOR(ListItemElement *)
 
 /* the elements a settings XML parse gives, in document order */
 typedef paf::vector<Element *> ElementList;
+/* Sony calls the element list's copy constructor and reserve out of line */
+PAF_VECTOR_NOINLINE_COPY(Element *)
+PAF_VECTOR_NOINLINE_RESERVE_TYPE(Element *, paf::allocator<Element *>)
 
 /* <setting_list>: a page of settings */
 class SettingListSchema : public ElementSchema {

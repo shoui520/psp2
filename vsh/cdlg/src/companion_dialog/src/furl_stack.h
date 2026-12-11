@@ -53,6 +53,8 @@ public:
 
 	void Push(paf::ui::Widget *widget);
 	paf::ui::Widget *Pop();
+	/* app_settings' copy only (FURL_STACK_REMOVE) */
+	void Remove(paf::ui::Widget *widget);
 	void Clear();
 	SceSize GetCount() const;
 	paf::ui::Widget *GetWidget(SceUInt32 index) const;
