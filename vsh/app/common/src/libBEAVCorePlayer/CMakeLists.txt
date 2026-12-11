@@ -83,7 +83,6 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_component_info.cpp
 	be_object_manager.cpp
 	be_component_desc.cpp
-	be_stubs_r3.cpp
 )
 # the registries inline their hash map's destructor
 set_source_files_properties(be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES

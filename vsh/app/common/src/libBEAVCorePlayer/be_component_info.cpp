@@ -20,6 +20,36 @@ BeComponentInfo *BeComponentInfoRegistry::Create(int kind)
 	return info;
 }
 
+BeComponentInfo *beCreateComponentInfo(int kind)
+{
+	BeComponentInfo *info = 0;
+
+	if (g_beComponentInfoRegistry == 0 ||
+	    (info = g_beComponentInfoRegistry->Create(kind)) == 0) {
+		switch (kind) {
+		case BE_KIND_RINGBUF:
+			return new BeRingbufInfo;
+		case BE_KIND_TSDEC:
+			return new BeTsdecInfo;
+		case BE_KIND_MP4DEC:
+			return new BeMp4decInfo;
+		case BE_KIND_ISOBMFDEC:
+			return new BeIsobmfdecInfo;
+		case BE_KIND_AUBUF:
+			return new BeAubufInfo;
+		case BE_KIND_AVCDEC:
+			return new BeAvcdecInfo;
+		case BE_KIND_VFRAMEBUF:
+			return new BeVframebufInfo;
+		case BE_KIND_AFRAMEBUF:
+			return new BeAframebufInfo;
+		default:
+			break;
+		}
+	}
+	return info;
+}
+
 BeComponentInfoRegistry::BeComponentInfoRegistry()
 {
 	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
