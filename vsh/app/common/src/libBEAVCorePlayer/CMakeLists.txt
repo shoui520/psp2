@@ -86,7 +86,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_component_desc.cpp
 )
 # the registries inline their hash map's destructor
-set_source_files_properties(be_plugin.cpp be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES
+set_source_files_properties(be_stream_kind.cpp be_plugin.cpp be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES
 	COMPILE_OPTIONS -Xinlinesize=200)
 
 # the components at 0x81070000..0x81090000: events, the closed-caption data queue, player

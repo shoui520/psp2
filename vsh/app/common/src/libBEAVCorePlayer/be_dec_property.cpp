@@ -197,3 +197,45 @@ bool BeAudioSampleSizeProperty::Set(uint32_t sampleSize)
 	value.value.uint32Value = sampleSize;
 	return BeProperty::Set("a-smplsize", BE_PROPERTY_KIND_VALUE, &value, 1);
 }
+
+BeAudioBitstreamBypassProperty::~BeAudioBitstreamBypassProperty()
+{
+	Clear();
+}
+
+BeAudioBitstreamBypassProperty::BeAudioBitstreamBypassProperty()
+{
+	m_name = "a-bs-bypass";
+	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+}
+
+bool BeAudioBitstreamBypassProperty::Accepts(BeProperty *other)
+{
+	if (!other->IsSameName(this))
+		return false;
+	if (!IsValid() || !other->IsValid())
+		return false;
+	if (m_kind != BE_PROPERTY_KIND_VALUE || other->GetKind() != BE_PROPERTY_KIND_VALUE)
+		return false;
+	if (m_values.Get(0)->type != BE_PROPERTY_TYPE_UINT32)
+		return false;
+	return m_values.Get(0)->type == other->GetValue(0)->type;
+}
+
+bool BeAudioBitstreamBypassProperty::SetSupported()
+{
+	BePropertyValue value;
+
+	value.type = BE_PROPERTY_TYPE_UINT32;
+	value.value.uint32Value = 0;
+	return BeProperty::Set("a-bs-bypass", BE_PROPERTY_KIND_VALUE, &value, 1);
+}
+
+bool BeAudioBitstreamBypassProperty::Set(uint32_t bypass)
+{
+	BePropertyValue value;
+
+	value.type = BE_PROPERTY_TYPE_UINT32;
+	value.value.uint32Value = bypass;
+	return BeProperty::Set("a-bs-bypass", BE_PROPERTY_KIND_VALUE, &value, 1);
+}

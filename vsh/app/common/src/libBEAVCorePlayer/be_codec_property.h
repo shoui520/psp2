@@ -136,6 +136,24 @@ public:
 	}
 };
 
+/*
+ * Whether the audio decoder passes the bitstream through undecoded ("a-bs-bypass"). Any two
+ * uint32 values accept each other: only the type is compared.
+ */
+class BeAudioBitstreamBypassProperty : public BeProperty {
+public:
+	virtual ~BeAudioBitstreamBypassProperty();
+	BeAudioBitstreamBypassProperty();
+	virtual bool Accepts(BeProperty *other);
+	bool SetSupported();
+	bool Set(uint32_t bypass);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAudioBitstreamBypassProperty;
+	}
+};
+
 /* The MP3 decoder's audio-decoder id ("adec"), set on construction. */
 class BeMp3AdecProperty : public BeProperty {
 public:

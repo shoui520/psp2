@@ -19,9 +19,18 @@
 #define BE_STREAM_KIND_CATEGORY_SOURCE		0
 #define BE_STREAM_KIND_CATEGORY_DEMUX		10000
 
-/* A stream kind the table knows and its category. */
+#define BE_STREAM_KIND_BUCKETS		16
+
+/* A stream kind the table knows: the kind it stands for and its category. */
 class BeStreamKindInfo : public BeNamedObject {
 public:
+	BeStreamKindInfo()
+	{
+		m_kind = 0;
+		m_category = 0;
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
 	int m_kind;
 	int m_category;
 };
@@ -29,11 +38,41 @@ public:
 class BeStreamKindTable : public BeNamedObject {
 public:
 	virtual ~BeStreamKindTable();
+	BeStreamKindTable();
 
+	static int GetVersion()
+	{
+		return 1;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_STREAM_KIND_TABLE_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_STREAM_KIND_TABLE_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
+	/* Files kind as standing for mappedKind under category, or refiles it when it is known. */
+	bool Register(int kind, int mappedKind, int category);
+	bool Unregister(int kind);
 	/* Whether kind is known and filed under category. */
 	bool IsKindOfCategory(int kind, int category);
-	/* kind when the table knows it, otherwise 0. */
+	/* The kind a known kind stands for, otherwise 0. */
 	int GetKind(int kind);
+
+	static void DeleteInfo(BeStreamKindInfo *info)
+	{
+		delete info;
+	}
 
 	int m_interfaceKind;
 	BeHashMap<int, BeStreamKindInfo *> m_kinds;
@@ -41,6 +80,12 @@ public:
 
 /* The shared table, 0 until the player creates it. */
 extern BeStreamKindTable *g_beStreamKindTable;
+/* Whether the table is the host's (the library then leaves it alone). */
+extern SceUChar8 g_beStreamKindTableIsShared;
+
+/* Takes the host's table from the object manager, otherwise makes the library's own. */
+bool beStreamKindTableCreate(void);
+bool beStreamKindTableDestroy(void);
 
 /*
  * The stream-kind hooks: whether a kind is a source kind, a demultiplexer kind, or any known kind.
