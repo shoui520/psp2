@@ -18,6 +18,7 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	be_ringbuf_property.cpp
 	be_aubuf_property.cpp
 	be_aframebuf_property.cpp
+	be_vframebuf_property.cpp
 	be_avsrc_property.cpp
 	be_avcdec_property.cpp
 	be_mp3dec.cpp
@@ -113,6 +114,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_event.cpp
 	be_payload.cpp
 	be_cc_data_buffer.cpp
+	be_avc_property.cpp
 	be_cc_data_queue.cpp
 	be_path.cpp
 	be_param.cpp
@@ -138,7 +140,9 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_aac_config.cpp
 	be_isobmf.cpp
 	be_isobmf_track.cpp
+	be_sequence_mark.cpp
 	be_file.cpp
+	be_ts_demuxer.cpp
 	be_stubs_w9.cpp
 )
 # the parameter set readers inline their length lookups

@@ -10,6 +10,7 @@
 
 /* The decoder ids, a name read as a big-endian 64-bit value like BE_AVDATAID_RAWDATA. */
 #define BE_DECODER_ID_AACDEC	0x6161636465630000ULL	/* "aacdec" */
+#define BE_DECODER_ID_AVCDEC	0x6176636465630000ULL	/* "avcdec" */
 #define BE_DECODER_ID_MP3DEC	0x6D70336465630000ULL	/* "mp3dec" */
 #define BE_DECODER_ID_MPEG2TS	0x6D70656732747300ULL	/* "mpeg2ts" */
 #define BE_DECODER_ID_CCDATA	0x6363646174610000ULL	/* "ccdata" */
@@ -255,6 +256,130 @@ public:
 	virtual BeProperty *Create()
 	{
 		return new BeTsdecOutportStreamKindProperty;
+	}
+};
+
+/* The AVC decoder's video-decoder id ("vdec"), set on construction. */
+class BeAvcVdecProperty : public BeProperty {
+public:
+	virtual ~BeAvcVdecProperty();
+	BeAvcVdecProperty();
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcVdecProperty;
+	}
+};
+
+/* The stream's AVC profile ("avc-profile"): baseline, main, high or stereo high. */
+class BeAvcProfileProperty : public BeProperty {
+public:
+	virtual ~BeAvcProfileProperty();
+	BeAvcProfileProperty();
+	bool SetSupported();
+	bool Set(uint16_t profile);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcProfileProperty;
+	}
+};
+
+/* The stream's AVC level ("avc-level") times ten, 111 for level 1b. */
+class BeAvcLevelProperty : public BeProperty {
+public:
+	virtual ~BeAvcLevelProperty();
+	BeAvcLevelProperty();
+	bool SetSupported();
+	bool Set(uint16_t level);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcLevelProperty;
+	}
+};
+
+/* The reference frames the decoder keeps ("avc-refframes"), 1..16. */
+class BeAvcRefFramesProperty : public BeProperty {
+public:
+	virtual ~BeAvcRefFramesProperty();
+	BeAvcRefFramesProperty();
+	bool SetSupported();
+	bool Set(uint32_t count);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcRefFramesProperty;
+	}
+};
+
+/* The widest picture the decoder takes ("avc-max-width"), 64..1920. */
+class BeAvcMaxWidthProperty : public BeProperty {
+public:
+	virtual ~BeAvcMaxWidthProperty();
+	BeAvcMaxWidthProperty();
+	bool SetSupported();
+	bool Set(uint32_t width);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcMaxWidthProperty;
+	}
+};
+
+/* The tallest picture the decoder takes ("avc-max-height"), 64..1088. */
+class BeAvcMaxHeightProperty : public BeProperty {
+public:
+	virtual ~BeAvcMaxHeightProperty();
+	BeAvcMaxHeightProperty();
+	bool SetSupported();
+	bool Set(uint32_t height);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcMaxHeightProperty;
+	}
+};
+
+/* The decoder's memory restriction ("avc-mem-restrict"). */
+class BeAvcMemRestrictProperty : public BeProperty {
+public:
+	virtual ~BeAvcMemRestrictProperty();
+	BeAvcMemRestrictProperty();
+	bool SetSupported();
+	bool Set(uint32_t restrict);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcMemRestrictProperty;
+	}
+};
+
+/* Where the decoder's memory starts ("avc-dmem-offset"). */
+class BeAvcDmemOffsetProperty : public BeProperty {
+public:
+	virtual ~BeAvcDmemOffsetProperty();
+	BeAvcDmemOffsetProperty();
+	bool SetSupported();
+	bool Set(int64_t offset);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcDmemOffsetProperty;
+	}
+};
+
+/* The size of the decoder's memory ("avc-dmem-size"). */
+class BeAvcDmemSizeProperty : public BeProperty {
+public:
+	virtual ~BeAvcDmemSizeProperty();
+	BeAvcDmemSizeProperty();
+	bool SetSupported();
+	bool Set(uint64_t size);
+
+	virtual BeProperty *Create()
+	{
+		return new BeAvcDmemSizeProperty;
 	}
 };
 
