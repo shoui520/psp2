@@ -17,6 +17,7 @@
 #include "avch_mtp_client_manager.h"
 #include "avch_metadata_parser.h"
 #include <content_operation/content_operation.h>
+#include <rtc.h>
 
 /* the handle the host knows its storage root by */
 #define AVCH_ROOT_OHFI		170
@@ -1106,11 +1107,11 @@ int AvContentHandlerBase::readBgCopyResume(HostAvchBgCopyResume *resume)
 	return m_hostConnection->readResume(resume);
 }
 
-int AvContentHandlerBase::getHostStorageSize(int storageId, void *info)
+int AvContentHandlerBase::getHostStorageSize(int storageId, MtpClientStorageSize *size)
 {
 	paf::thread::RMutexLock lock(m_lock);
 
-	return m_mtpClientManager->GetHostStorageSize(storageId, info);
+	return m_mtpClientManager->GetHostStorageSize(storageId, size);
 }
 
 bool AvContentHandlerBase::isCanceled() const
@@ -1791,6 +1792,156 @@ int AvContentHandlerBase::checkCopyResult(HostAvchCopyItem *item)
 	return ret;
 }
 
+/* the call states around an export's sending of an item */
+#define AVCH_STATE_EXPORT_SENDING	23
+#define AVCH_STATE_EXPORT_SENT		24
+
+/* the call states around the reading of an item's properties */
+#define AVCH_STATE_METADATA_READING	21
+#define AVCH_STATE_METADATA_READ	22
+
+/* what the setup*Request calls are told the request is for (names ours) */
+#define AVCH_REQUEST_ITEM_METADATA	5
+
+/* notifyProgress's event once an item's properties were read (name ours) */
+#define AVCH_PROGRESS_ITEM_METADATA	4
+
+/* CheckSameObjectExist: the host has no such object */
+#define AVCH_MTP_ERROR_NO_OBJECT	((int)0x80540025)
+
+int AvContentHandlerBase::setupExportRequest(HostAvchMetadataRequest *request, int kind)
+{
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_TITLE);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_CONTENT_PATH);
+	return 0;
+}
+
+int AvContentHandlerBase::exportWaitItem(HostAvchExportItem *item, HostAvchContentDb *db)
+{
+	int ret = SCE_OK;
+
+	for (int step = 0; step < 2; step++) {
+		if (isCanceled(item->m_statusMgr)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+			break;
+		}
+		switch (step) {
+		case 0:
+			ret = db->getContentPath(item->m_ohfi, &item->m_record);
+			break;
+		case 1: {
+			SceIoStat stat;
+
+			ret = sceIoGetstat(item->m_record.m_contentPath.c_str(), &stat);
+			break;
+		}
+		default:
+			break;
+		}
+		if (ret != SCE_OK)
+			break;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::exportPrepareItem(HostAvchExportItem *item)
+{
+	MtpClientObjectData info;
+
+	avchClearObjectData(&info);
+
+	int ret = exportFillObjectInfo(&info, item);
+
+	if (ret == SCE_OK) {
+		if (m_mtpClientManager->FindObjectByPath(item->m_record.m_contentPath.c_str(),
+							 &item->m_hostOhfi) != SCE_OK) {
+			ret = m_mtpClientManager->AddObjectData(&info, &item->m_hostOhfi);
+		} else {
+			MtpClientObjectUpdate update;
+
+			sce_paf_memset(&update, 0, sizeof(update));
+			update.size = info.size;
+			update.format = info.format;
+			update.created = info.created;
+			update.modified = info.modified;
+			ret = m_mtpClientManager->UpdateObjectData(item->m_hostOhfi, &update);
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::exportSendObjectInfo(const MtpClientObjectData *info,
+					       HostAvchExportItem *item)
+{
+	int ret;
+
+	if (m_mtpClientManager->FindObjectByPath(item->m_record.m_contentPath.c_str(),
+						 &item->m_hostOhfi) != SCE_OK) {
+		ret = m_mtpClientManager->AddObjectData(info, &item->m_hostOhfi);
+	} else {
+		MtpClientObjectUpdate update;
+
+		sce_paf_memset(&update, 0, sizeof(update));
+		update.size = info->size;
+		update.format = info->format;
+		update.created = info->created;
+		update.modified = info->modified;
+		ret = m_mtpClientManager->UpdateObjectData(item->m_hostOhfi, &update);
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::exportCheckItem(HostAvchExportItem *item)
+{
+	int ret = SCE_OK;
+	int handle = 0;
+	int err = m_mtpClientManager->CheckSameObjectExist(item->m_hostOhfi, &handle);
+
+	if (err == SCE_OK) {
+		item->m_dstOhfi = toObjectHandle(handle);
+
+		HostAvchStatusMgr *status = item->m_statusMgr;
+		SceUInt8 answer = status->reportConflict(0, toObjectHandle(handle), 0, item);
+
+		if (answer == HOST_AVCH_STATUS_ERROR)
+			ret = SCE_AVCH_ERROR_ABORTED;
+		else if (answer == HOST_AVCH_STATUS_SKIP)
+			item->m_conflictResult = AVCH_CONFLICT_SKIP;
+		else if (answer == HOST_AVCH_STATUS_OVERWRITE)
+			item->m_conflictResult = AVCH_CONFLICT_OVERWRITE;
+		else if (answer == AVCH_CONFLICT_RENAME)
+			item->m_conflictResult = AVCH_CONFLICT_RENAME;
+		else if (answer == HOST_AVCH_STATUS_OK)
+			item->m_conflictResult = AVCH_CONFLICT_SKIP;
+	} else if (err != AVCH_MTP_ERROR_NO_OBJECT) {
+		ret = err;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::exportSendItem(HostAvchExportItem *item)
+{
+	int ret = m_lock->TryLock();
+
+	if (ret != SCE_OK)
+		return ret > 0 ? SCE_AVCH_ERROR_BUSY : ret;
+	item->m_statusMgr->SetState(AVCH_STATE_EXPORT_SENDING, item);
+	if (item->m_conflictResult != AVCH_CONFLICT_SKIP) {
+		bool overwrite = item->m_conflictResult == AVCH_CONFLICT_OVERWRITE;
+
+		if (item->m_restored)
+			ret = m_mtpClientManager->ResumeExportObject();
+		else
+			ret = m_mtpClientManager->ExportObject(item->m_hostOhfi, item->m_rootHandle,
+							      overwrite);
+	}
+	m_lock->Unlock();
+	if (ret == SCE_OK)
+		item->m_statusMgr->SetState(AVCH_STATE_EXPORT_SENT, item);
+	return ret;
+}
+
 int AvContentHandlerBase::exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item)
 {
 	SceIoStat stat;
@@ -1807,6 +1958,53 @@ int AvContentHandlerBase::exportFillObjectInfo(MtpClientObjectData *info, HostAv
 		info->modified = stat.st_mtime;
 	}
 	return ret;
+}
+
+int AvContentHandlerBase::receiveItemMetadata(HostAvchCopyItem *item)
+{
+	HostAvchMetadataRequest request(item->m_srcHandle);
+	int ret = SCE_OK;
+	bool canceled = isCanceled(item->m_statusMgr);
+
+	if (!canceled) {
+		ret = setupImportRequest(&request, AVCH_REQUEST_ITEM_METADATA);
+		if (ret == SCE_OK) {
+			canceled = isCanceled(item->m_statusMgr);
+			if (!canceled) {
+				item->m_statusMgr->SetState(AVCH_STATE_METADATA_READING, NULL);
+				ret = importReceiveMetadata(&request, item);
+				item->m_statusMgr->SetState(AVCH_STATE_METADATA_READ, NULL);
+				if (ret == SCE_OK) {
+					canceled = isCanceled(item->m_statusMgr);
+					if (!canceled)
+						notifyProgress(AVCH_PROGRESS_ITEM_METADATA,
+							       &item->m_properties, item->m_statusMgr);
+				}
+			}
+		}
+	}
+	if (canceled) {
+		m_mtpClientManager->RequestCancel();
+		ret = SCE_AVCH_ERROR_ABORTED;
+	}
+	return ret;
+}
+
+/* two hexadecimal digits from the clock, "ff" without one */
+paf::string AvContentHandlerBase::makeUniqueName() const
+{
+	paf::string name;
+	SceRtcTick tick;
+
+	if (sceRtcGetCurrentTick(&tick) != SCE_OK) {
+		name = "ff";
+	} else {
+		char text[32];
+
+		sce_paf_snprintf(text, sizeof(text), "%02llx", tick.tick % 100);
+		name = text;
+	}
+	return name;
 }
 
 int AvContentHandlerBase::readItemSize(HostAvchCopyItem *item)

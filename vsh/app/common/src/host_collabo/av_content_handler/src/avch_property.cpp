@@ -13,6 +13,7 @@
 #include <ces/libces_ucs.h>
 #include <ces/error.h>
 #include "avch_internal.h"
+#include "avch_mtp_client_manager.h"
 
 /* only this file's users call the list's push_back out of line */
 PAF_VECTOR_NOINLINE_PUSH_BACK(HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue>)
@@ -491,6 +492,12 @@ void avchRemoveFileAndDir(const char *file, const char *dir)
 		sceIoRemove(file);
 	if (dir != NULL)
 		sceIoRmdir(dir);
+}
+
+void avchClearObjectData(MtpClientObjectData *info)
+{
+	if (info != NULL)
+		sce_paf_memset(info, 0, sizeof(*info));
 }
 
 int avchGetCollaboContentType(int type)

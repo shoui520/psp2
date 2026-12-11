@@ -368,3 +368,19 @@ void AvContentHandlerPhoto::onExportEnd(HostAvchCopyItem *item)
 		item->m_tempPath.clear();
 	}
 }
+
+int AvContentHandlerPhoto::getHostStorageSize(int storageId, MtpClientStorageSize *size)
+{
+	paf::thread::RMutexLock lock(m_lock);
+	int ret = AvContentHandlerBase::getHostStorageSize(storageId, size);
+
+	if (ret == SCE_OK && avchGetHostLinkKind() == 2) {
+		MtpClientStorageSize other;
+
+		ret = AvContentHandlerBase::getHostStorageSize(3, &other);
+		if (ret == SCE_OK)
+			size->objectCount = size->objectCount < other.objectCount ? other.objectCount
+										  : size->objectCount;
+	}
+	return ret;
+}

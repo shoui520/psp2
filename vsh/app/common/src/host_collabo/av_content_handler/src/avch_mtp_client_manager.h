@@ -40,6 +40,33 @@ struct MtpClientObjectData {
 	char path[1287];		/* the local file */
 } __attribute__((packed));
 
+/*
+ * What UpdateObjectData passes (306 bytes, packed; names ours): MtpClientObjectData's first
+ * members. The handler leaves the name empty.
+ */
+struct MtpClientObjectUpdate {
+	SceUInt64 size;
+	SceUInt16 format;
+	SceDateTime created;
+	SceDateTime modified;
+	char name[264];
+} __attribute__((packed));
+
+/*
+ * What GetHostStorageSize gives (28 bytes, packed; names ours): MTP's StorageInfo sizes, then
+ * how many objects the storage takes and holds
+ */
+struct MtpClientStorageSize {
+	SceUInt64 capacity;
+	SceUInt64 freeSpace;
+	SceUInt32 freeObjects;
+	SceUInt32 maxObjects;
+	SceUInt32 objectCount;
+} __attribute__((packed));
+
+/* info emptied (0x8101CC6E; name ours) */
+void avchClearObjectData(MtpClientObjectData *info);
+
 class HostAvchCapability;
 
 /* what the background copy service is asked or told about a copy (names ours) */

@@ -30,6 +30,28 @@ int AvContentHandlerVideo::setupImportRequest(HostAvchMetadataRequest *request, 
 	return AvContentHandlerVideoBase::setupImportRequest(request, kind);
 }
 
+int AvContentHandlerVideo::setupExportRequest(HostAvchMetadataRequest *request, int kind)
+{
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_IS_DRM);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_ICON_PATH);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_ICON_OFFSET);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_ICON_SIZE);
+	return AvContentHandlerVideoBase::setupExportRequest(request, kind);
+}
+
+/* a DRM video is checked as the video base does it, any other as every handler does */
+int AvContentHandlerVideo::exportCheckItem(HostAvchExportItem *item)
+{
+	HostAvchPropertyValue value;
+	int ret;
+
+	if (item->m_properties.Get(HOST_AVCH_PROPERTY_IS_DRM, &value) != 0 || !value.m_bool)
+		ret = AvContentHandlerBase::exportCheckItem(item);
+	else
+		ret = AvContentHandlerVideoBase::exportCheckItem(item);
+	return ret;
+}
+
 int AvContentHandlerVideo::isCompanionFile(const paf::string &path)
 {
 	int ret = 0;

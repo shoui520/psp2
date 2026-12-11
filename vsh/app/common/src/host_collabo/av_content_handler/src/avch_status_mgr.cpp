@@ -773,7 +773,7 @@ int HostAvchStatusMgr::reportError(int reserved, SceUInt64 ohfi, SceUInt64 paren
 }
 
 int HostAvchStatusMgr::reportConflict(int reserved, SceUInt64 ohfi, int error,
-				      HostAvchCopyItem *ctx)
+				      HostAvchItem *ctx)
 {
 	paf::thread::MutexLock lock(&m_lock);
 	int answer;
@@ -790,20 +790,20 @@ int HostAvchStatusMgr::reportConflict(int reserved, SceUInt64 ohfi, int error,
 	case 1: {
 		HostAvchPropertyVar var;
 
-		var.SetUInt64(53, ctx->m_dstOhfi);
+		var.SetUInt64(53, static_cast<const HostAvchCopyItem *>(ctx)->m_dstOhfi);
 		info.m_properties.m_values.push_back(var.m_value);
 		var.Clear();
-		var.SetOhfi(54, ctx->m_srcHandle);
+		var.SetOhfi(54, static_cast<const HostAvchCopyItem *>(ctx)->m_srcHandle);
 		info.m_properties.m_values.push_back(var.m_value);
 		break;
 	}
 	case 2: {
 		HostAvchPropertyVar var;
 
-		var.SetOhfi(53, ctx->m_dstOhfi);
+		var.SetOhfi(53, static_cast<const HostAvchExportItem *>(ctx)->m_dstOhfi);
 		info.m_properties.m_values.push_back(var.m_value);
 		var.Clear();
-		var.SetUInt64(54, ctx->m_srcHandle);
+		var.SetUInt64(54, static_cast<const HostAvchExportItem *>(ctx)->m_ohfi);
 		info.m_properties.m_values.push_back(var.m_value);
 		break;
 	}
@@ -813,7 +813,8 @@ int HostAvchStatusMgr::reportConflict(int reserved, SceUInt64 ohfi, int error,
 
 	HostAvchPropertyVar storage;
 
-	storage.SetInt(58, avchGetOhfiStorage(ctx->m_srcHandle));
+	/* an export item keeps its object where a copy item keeps its source: either is read */
+	storage.SetInt(58, avchGetOhfiStorage(static_cast<const HostAvchCopyItem *>(ctx)->m_srcHandle));
 	info.m_properties.m_values.push_back(storage.m_value);
 	info.m_stats[4] = m_countAll;
 	if (m_conflictAnswer != 0) {

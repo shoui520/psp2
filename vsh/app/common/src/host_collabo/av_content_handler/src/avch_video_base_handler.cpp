@@ -60,9 +60,16 @@ int AvContentHandlerVideoBase::copyItem(HostAvchCopyItem *item)
 }
 
 /* an export always overwrites */
-int AvContentHandlerVideoBase::exportCheckItem(HostAvchCopyItem *item)
+int AvContentHandlerVideoBase::setupExportRequest(HostAvchMetadataRequest *request, int kind)
 {
-	item->m_conflictResult = 3;
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_MARLIN_ID);
+	request->m_propertyIds.push_back(HOST_AVCH_PROPERTY_LICENSE_TYPE);
+	return AvContentHandlerBase::setupExportRequest(request, kind);
+}
+
+int AvContentHandlerVideoBase::exportCheckItem(HostAvchExportItem *item)
+{
+	item->m_conflictResult = AVCH_CONFLICT_OVERWRITE;
 	return 0;
 }
 

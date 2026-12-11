@@ -23,9 +23,6 @@ AvContentHandlerMedia::~AvContentHandlerMedia()
 /* HostAvchStatusMgr::m_state while an item's data is received */
 #define AVCH_STATE_RECEIVING		9
 
-/* HostAvchItem::m_conflictResult: the item is skipped */
-#define AVCH_CONFLICT_SKIP		1
-
 /* the call states around the folder handler's calls for a folder copy's item */
 #define AVCH_STATE_FOLDER_ITEM			27
 #define AVCH_STATE_FOLDER_REGISTERING		72

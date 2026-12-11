@@ -691,7 +691,12 @@ enum HostAvchHandlerStatus {
 /* how many items a folder handler takes at once when it does not say */
 #define HOST_AVCH_DEFAULT_MAX_ITEM_COUNT	10
 
-/* HostAvchItem::m_conflictResult: the same-named object is overwritten */
+/*
+ * HostAvchItem::m_conflictResult: the item is skipped, kept beside the same-named object
+ * (name ours: neither skipped nor overwriting), or overwrites it
+ */
+#define AVCH_CONFLICT_SKIP		1
+#define AVCH_CONFLICT_RENAME		2
 #define AVCH_CONFLICT_OVERWRITE		3
 
 /* a folder's status before the folder handler was asked about it (name ours) */
@@ -1103,6 +1108,7 @@ class HostAvchItem;
 class HostAvchCopyItem;
 class HostAvchExportItem;
 struct MtpClientObjectData;
+struct MtpClientStorageSize;
 class AvContentHandlerBase;
 /* the bytes an object is saved to between calls */
 typedef paf::vector<SceUInt8, dbutil::Allocator<SceUInt8> > HostAvchSerialBuffer;
@@ -1253,7 +1259,7 @@ public:
 	virtual int reportError(int reserved, SceUInt64 ohfi, SceUInt64 parent, int error,
 				void *detail);
 	/* item's name is taken where it goes: asks the caller what to do */
-	virtual int reportConflict(int reserved, SceUInt64 ohfi, int error, HostAvchCopyItem *ctx);
+	virtual int reportConflict(int reserved, SceUInt64 ohfi, int error, HostAvchItem *ctx);
 	virtual int reportEnd(int result);
 	virtual int requestCopyDetermination(HostAvchCopyItem *ctx);
 	virtual SceUInt32 setItemCount(SceUInt32 count, SceUInt64 totalSize);
@@ -1665,7 +1671,7 @@ public:
 	virtual int cancel();
 	/* the host's handle for ohfi (170, the root, is the handler's own) */
 	virtual int toMtpHandle(SceUInt64 ohfi);
-	virtual int getHostStorageSize(int storageId, void *info);
+	virtual int getHostStorageSize(int storageId, MtpClientStorageSize *size);
 	virtual int getRootHandle() = 0;
 	/* STUB 24 */
 	virtual bool isRegisteredPath(const paf::string &path);
@@ -1697,11 +1703,14 @@ public:
 	virtual void normalizePath(paf::string *path);
 	/* STUB 44..53 */
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
-	virtual int exportWaitItem(HostAvchCopyItem *item, int option);
-	virtual int exportPrepareItem(HostAvchCopyItem *item);
-	virtual int exportSendObjectInfo(SceInt64 *handle, HostAvchCopyItem *item);
-	virtual int exportCheckItem(HostAvchCopyItem *item);
-	virtual int exportSendItem(HostAvchCopyItem *item);
+	/* reads the item's content path, then checks the file is there (name ours) */
+	virtual int exportWaitItem(HostAvchExportItem *item, HostAvchContentDb *db);
+	/* gives the host the item's object data, adding the object or updating the one there */
+	virtual int exportPrepareItem(HostAvchExportItem *item);
+	virtual int exportSendObjectInfo(const MtpClientObjectData *info, HostAvchExportItem *item);
+	/* whether the host has the object already: the caller says what to do */
+	virtual int exportCheckItem(HostAvchExportItem *item);
+	virtual int exportSendItem(HostAvchExportItem *item);
 	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual int cancelTransfer();
 	virtual int exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi);
@@ -1710,7 +1719,8 @@ public:
 	virtual void exportRemoveItem(HostAvchCopyItem *item);
 	virtual void onExportEnd(HostAvchCopyItem *item);
 	/* STUB 56 */
-	virtual int exportCleanupItem(HostAvchCopyItem *item);
+	/* reads the item's properties from the host and tells the subclass (name ours) */
+	virtual int receiveItemMetadata(HostAvchCopyItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
 				   HostAvchStatusMgr *status);
 	virtual int isExportSupported();
@@ -1983,7 +1993,8 @@ public:
 	AvContentHandlerPhoto();
 	virtual ~AvContentHandlerPhoto();
 
-	virtual int getHostStorageSize(int storageId, void *info);
+	/* over the host's link kind 2, the object count is the larger of storages storageId and 3 */
+	virtual int getHostStorageSize(int storageId, MtpClientStorageSize *size);
 	virtual int getRootHandle()
 	{
 		return 2;
@@ -2054,8 +2065,8 @@ public:
 	virtual int importCheckItem(HostAvchCopyItem *item);
 	virtual int importReceiveItem(HostAvchCopyItem *item);
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
-	virtual int exportCheckItem(HostAvchCopyItem *item);
-	virtual int exportSendItem(HostAvchCopyItem *item);
+	virtual int exportCheckItem(HostAvchExportItem *item);
+	virtual int exportSendItem(HostAvchExportItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
 				   HostAvchStatusMgr *status);
 	virtual int copyItem(HostAvchCopyItem *item);
@@ -2091,8 +2102,8 @@ public:
 	virtual int importCheckItem(HostAvchCopyItem *item);
 	virtual int importReceiveItem(HostAvchCopyItem *item);
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
-	virtual int exportCheckItem(HostAvchCopyItem *item);
-	virtual int exportSendItem(HostAvchCopyItem *item);
+	virtual int exportCheckItem(HostAvchExportItem *item);
+	virtual int exportSendItem(HostAvchExportItem *item);
 	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
 				   HostAvchStatusMgr *status);
