@@ -570,7 +570,7 @@ void lsSessionSetStartPosition(LsSession *session, int position)
 	session->request = 0;
 	session->repositioned = 1;
 	session->deliveredPosition = 0;
-	session->availableBytes = 0;
+	session->openPosition = 0;
 	firstNumber = session->variantFirstNumbers[variant];
 	number = session->variantNumbers[variant];
 	lastNumber = session->variantLastNumbers[variant];
@@ -668,7 +668,7 @@ void lsSessionSetStartNumber(LsSession *session, int number, char fromSequence)
 	session->draining = 0;
 	session->request = 0;
 	session->deliveredPosition = 0;
-	session->availableBytes = 0;
+	session->openPosition = 0;
 	start = session->variantNumbers[variant];
 	if (number >= 0) {
 		int first = session->variantFirstNumbers[variant];
@@ -758,7 +758,7 @@ int lsSessionRequestPlay(LsSession *session, int speed, int direction, int varia
 	if (session->flags & LS_SESSION_FLAG_RECORDING) {
 		session->direction = direction;
 		newSpeed = speed;
-		session->packetBytes = (SceUInt32)-1;
+		session->trickTime = -1;
 	}
 	session->speed = newSpeed;
 	stream->stopped = 0;

@@ -212,6 +212,569 @@ int lsSessionRemoveRecorded(LsSession *session, const char *url, int number)
 }
 
 /*
+ * The recorded segment's index entry at seconds into it: its packet's offset, with its PTS and
+ * size; the first entry when none is that late or the one found is at the start.
+ */
+SceUInt32 lsRecordIndexFindTime(const LsRecordIndex *index, SceUInt32 seconds, SceInt64 *pts, SceUInt32 *size)
+{
+	SceUInt32 position = 0;
+	SceUInt32 i = 0;
+
+	*pts = 0;
+	*size = 0;
+	if (index != 0 && index->entryCount != 0) {
+		const LsPtsEntry *entry = index->entries;
+		SceInt64 target = 90000LL * seconds;
+
+		for (; i < index->entryCount; i++, entry++) {
+			if (lsPtsDifference(entry->pts, index->firstPts) >= target) {
+				position = LS_TS_PACKET_SIZE * entry->packet;
+				*pts = entry->pts;
+				*size = LS_TS_PACKET_SIZE * entry->size;
+				if (position != 0)
+					return position;
+				break;
+			}
+		}
+		position = LS_TS_PACKET_SIZE * index->entries[0].packet;
+		*pts = index->entries[0].pts;
+		*size = LS_TS_PACKET_SIZE * index->entries[0].size;
+	}
+	return position;
+}
+
+/*
+ * Opens a segment for reading: from the cache when it holds the segment (a recording session's
+ * recorded segment, with its PTS index and trick-play start), else through the URL's transport,
+ * reopened at the position the session reached when it can. Then starts recording it.
+ */
+int lsSessionOpenSegment(LsSession *session, const char *url)
+{
+	LsStream *stream = session->stream;
+	SceUInt32 flags = session->flags;
+	SceUInt64 length = 0;
+	int notFound = -9;
+	int result = 0;
+	char recording = (flags & LS_SESSION_FLAG_RECORDING) != 0;
+	char timeshift = (flags & LS_SESSION_FLAG_TIMESHIFT) != 0;
+	char cached = 0;
+
+	if (g_lsGlobals.cache != 0 && session->keyed && (recording || !session->recordFailed) && !timeshift) {
+		LsCache *cache;
+		int number;
+		int error;
+
+		if (!session->draining && recording) {
+			const LsRecordIndex *index;
+			LsPlaylist *playlist;
+			int speed;
+
+			session->recordIndex = 0;
+			session->recordOpen = 0;
+			session->pcrIndexCount = 0;
+			playlist = session->playlist;
+			lsMutexUnlock(g_lsGlobals.mutex);
+			index = lsPlaylistGetRecordIndex(playlist, session->segmentNumber);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			if (index != 0) {
+				SceUInt32 count;
+
+				sceClibMemcpy_safe(session->pat, index->pat, LS_TS_PACKET_SIZE);
+				sceClibMemcpy_safe(session->pmt, index->pmt, LS_TS_PACKET_SIZE);
+				session->patSaved = 1;
+				session->pmtSaved = 1;
+				count = index->entryCount;
+				if (count != 0) {
+					SceInt64 first;
+					SceInt64 last;
+					SceInt64 pts;
+
+					session->pcrIndexCount = count;
+					session->recordIndex = index;
+					session->segmentFirstVideoPts = index->firstPts;
+					session->segmentLastVideoPts = index->lastPts;
+					sceClibMemcpy_safe(session->pcrIndex, index->entries, count * sizeof(LsPtsEntry));
+					first = session->segmentFirstVideoPts;
+					last = session->segmentLastVideoPts;
+					session->videoPts = first;
+					session->audioPts = last;
+					pts = session->pcrIndex[0].pts;
+					session->syncAudioPts = pts;
+					session->pcr = pts;
+					session->segmentFirstPts = first;
+					last = session->segmentLastVideoPts;
+					session->segmentLastPts = last;
+					session->deliveredAudioPts = first;
+					session->outputPts = last;
+					session->recordOpen = 1;
+				}
+			}
+			speed = session->speed;
+			if (speed != 0) {
+				SceUInt64 position;
+
+				if (!session->recordOpen)
+					return LS_ERROR_NOT_RECORDED;
+				session->trickPts = 0;
+				session->trickSize = 0;
+				if (session->trickTime < 0) {
+					int start = session->startPosition;
+					SceUInt32 offset = 0;
+					SceUInt32 segmentStart = session->segmentStart;
+
+					if (start > 0 && (SceUInt32)start > segmentStart)
+						offset = start - segmentStart;
+					session->trickTime = segmentStart + offset;
+					position = lsRecordIndexFindTime(index, offset, &session->trickPts, &session->trickSize);
+					session->trickPosition = position;
+				} else {
+					const LsPtsEntry *entry = session->pcrIndex;
+
+					if (speed < 0)
+						entry += session->pcrIndexCount - 1;
+					position = (SceUInt32)(LS_TS_PACKET_SIZE * entry->packet);
+					session->trickPosition = position;
+					session->trickPts = entry->pts;
+					session->trickSize = LS_TS_PACKET_SIZE * entry->size;
+				}
+				session->deliveredPosition = position;
+				session->draining = 1;
+			}
+		}
+		cache = g_lsGlobals.cache;
+		cache->readTime = 0;
+		cache->readBytes = 0;
+		number = session->segmentNumber;
+		error = lsCacheOpenFileUnlocked(session, g_lsGlobals.cache, url, number, 0, session->deliveredPosition,
+			g_lsGlobals.keyTimeoutMs, &session->cacheEntry);
+		if (error == 0) {
+			session->segmentOpen = 1;
+			session->openPosition = session->deliveredPosition;
+			error = lsCacheGetLengthUnlocked(session, g_lsGlobals.cache, session->cacheEntry, &length);
+			if (error == LS_CACHE_ERROR_NO_LENGTH) {
+				length = LS_SEGMENT_LENGTH_UNKNOWN;
+				session->segmentRead = 1;
+				error = 0;
+			} else if (session->speed != 0 && session->trickPosition > length - LS_TS_PACKET_SIZE) {
+				lsSessionCloseSegment(session, 0, 0);
+				session->trickPosition = 0;
+				return LS_ERROR_NOT_RECORDED;
+			}
+		}
+		if (error == LS_CACHE_ERROR_ABORTED || session->abort) {
+			lsSessionCloseSegment(session, 0, 0);
+			return LS_ERROR_ABORTED;
+		}
+		if (error == 0 && length != 0) {
+			cached = 1;
+		} else {
+			if (error != 0) {
+				session->info.lengthError = error;
+				session->info.lengthPluginError = session->lastPluginError;
+			} else {
+				bool live;
+
+				lsCacheCloseUnlocked(g_lsGlobals.cache, &session->cacheEntry);
+				live = (session->flags & LS_SESSION_FLAG_RECORDING) == 0;
+				session->cacheEntry = 0;
+				if (live)
+					lsCacheRequestRemoveFile(session->stream, session, url, number, 0);
+				error = -1;
+			}
+			if (recording) {
+				if (error == notFound) {
+					LsPlaylist *playlist = session->playlist;
+					bool playable = 0;
+
+					lsMutexUnlock(g_lsGlobals.mutex);
+					lsPlaylistCanPlayRecorded(playlist, number, &playable);
+					lsMutexLock(g_lsGlobals.mutex, 0);
+					return playable ? LS_ERROR_NO_PLAYLIST : LS_ERROR_NOT_RECORDED;
+				}
+				lsSessionCloseSegment(session, 0, 0);
+				if (error == LS_CACHE_ERROR_NO_MEMORY || error == -28) {
+					session->fatalError = LS_ERROR_NO_MEMORY;
+					return LS_ERROR_NO_MEMORY;
+				}
+				return LS_ERROR_SESSION;
+			}
+		}
+	}
+	if (!cached) {
+		LsIoNode *io = static_cast<LsIoNode *>(lsListFind(url, g_lsGlobals.ioPlugins.head));
+		LsSegmentHost *host;
+		int error;
+
+		session->io = io;
+		if (io == 0)
+			return LS_ERROR_HOOK_FALLBACK;
+		host = 0;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			host = lsSessionFindSegmentHost(session, url);
+			io = session->io;
+		}
+		if (session->demuxStarted || session->deliveredPosition == 0) {
+			error = lsIoOpen(session, io, url, 0, g_lsGlobals.openTimeoutMs, &session->handle, &host->stats);
+			session->openPosition = 0;
+		} else {
+			error = lsIoOpen(session, io, url, session->deliveredPosition, g_lsGlobals.openTimeoutMs,
+				&session->handle, &host->stats);
+			if (error == -20) {
+				if (session->handle != 0) {
+					lsIoClose(session->io, &session->handle);
+					session->handle = 0;
+				}
+				error = lsIoOpen(session, session->io, url, 0, g_lsGlobals.openTimeoutMs, &session->handle,
+					&host->stats);
+				session->openPosition = 0;
+			} else if (error == 0) {
+				session->openPosition = session->deliveredPosition;
+			}
+		}
+		if (session->abort)
+			error = -11;
+		if (error != 0) {
+			session->info.openError = error;
+			session->info.openPluginError = session->lastPluginError;
+			switch (error) {
+			case -23:
+				return LS_ERROR_REFUSED;
+			case -21:
+				return LS_ERROR_HOOK_NOT_ACCEPTABLE;
+			case -18:
+				return LS_ERROR_HOOK_FORBIDDEN;
+			case -14:
+				return LS_ERROR_HOOK_NOT_FOUND_URL;
+			case -13:
+			case -12:
+				session->fatalError = LS_ERROR_NO_MEMORY;
+				return LS_ERROR_NO_MEMORY;
+			case -11:
+				return LS_ERROR_ABORTED;
+			case -9:
+				return LS_ERROR_NOT_RECORDED;
+			default:
+				return LS_ERROR_SESSION;
+			}
+		}
+		if (!session->draining || session->openPosition == 0) {
+			SceUInt64 size;
+
+			error = lsIoGetLength(session, session->io, session->handle, &length, &host->stats);
+			size = length;
+			if (session->abort)
+				error = -11;
+			if (error == -17) {
+				length = LS_SEGMENT_LENGTH_UNKNOWN;
+				session->segmentRead = 1;
+			} else {
+				if (error == 0) {
+					LsStreamStats *stats = &stream->stats;
+					SceUInt32 maximum = stats->segmentSizeMaximum;
+					SceUInt32 minimum = stats->segmentSizeMinimum;
+					SceUInt32 average = stats->segmentSizeAverage;
+
+					session->segmentRead = 0;
+					session->info.segmentSize = (SceUInt32)size;
+					if (minimum == 0 || size <= minimum)
+						minimum = (SceUInt32)size;
+					stats->segmentSizeMinimum = minimum;
+					if (length >= maximum)
+						maximum = (SceUInt32)length;
+					stats->segmentSizeMaximum = maximum;
+					stats->segmentSizeAverage = average != 0 ? (SceUInt32)((average + length) >> 1) : (SceUInt32)length;
+					size = length;
+				}
+				if (error != 0) {
+					switch (error) {
+					case -23:
+						return LS_ERROR_REFUSED;
+					case -18:
+						return LS_ERROR_HOOK_FORBIDDEN;
+					case -14:
+						return LS_ERROR_HOOK_NOT_FOUND_URL;
+					case -13:
+					case -12:
+						session->fatalError = LS_ERROR_NO_MEMORY;
+						return LS_ERROR_NO_MEMORY;
+					case -11:
+						return LS_ERROR_ABORTED;
+					default:
+						return LS_ERROR_SESSION;
+					}
+				}
+				if (size == 0)
+					return LS_ERROR_EMPTY_SEGMENT;
+			}
+		} else {
+			length = session->segmentPosition;
+		}
+	}
+	if (session->draining && session->openPosition != 0) {
+		SceUInt64 opened = session->openPosition;
+
+		session->segmentPosition = length;
+		session->recordWritten = length - opened;
+		session->segmentOffset = opened;
+	} else {
+		int recordError;
+
+		if (session->deliveredPosition == 0)
+			session->segmentSize = 0;
+		if (session->keySize == 0)
+			length -= length % LS_TS_PACKET_SIZE;
+		session->segmentPosition = length;
+		session->recordWritten = length;
+		session->packetCount = 0;
+		session->segmentLength = 0;
+		session->segmentEnd = 0;
+		session->segmentOffset = 0;
+		if (timeshift) {
+			session->pcrIndexCount = 0;
+			session->videoIndexWrite = 0;
+		}
+		recordError = session->recordError;
+		if (recordError == -11) {
+			if (timeshift)
+				result = LS_CACHE_ERROR_PLUGIN_NOT_FOUND;
+		} else if (recordError == LS_CACHE_ERROR_NO_MEMORY || recordError == -28) {
+			result = LS_ERROR_NO_MEMORY;
+		}
+		if (result == 0 && session->cacheEntry == 0)
+			result = lsSessionOpenRecord(session, 0, 0, 0);
+		if (result == LS_ERROR_NO_MEMORY || result == LS_CACHE_ERROR_PLUGIN_NOT_FOUND) {
+			session->fatalError = result;
+			return result;
+		}
+	}
+	session->openPosition = 0;
+	return result;
+}
+
+/* Moves the cached segment's read to offset bytes into it. */
+int lsSessionSeekSegment(LsSession *session, SceUInt64 offset)
+{
+	int error = lsCacheSeek(g_lsGlobals.cache, session->cacheEntry, offset, g_lsGlobals.connectTimeoutMs);
+
+	switch (error) {
+	case 0:
+		session->recordWritten = session->segmentPosition - offset;
+		return 0;
+	case LS_CACHE_ERROR_ABORTED:
+		return LS_ERROR_ABORTED;
+	case -28:
+	case LS_CACHE_ERROR_NO_MEMORY:
+		session->fatalError = LS_ERROR_NO_MEMORY;
+		return LS_ERROR_NO_MEMORY;
+	default:
+		return LS_ERROR_SESSION;
+	}
+}
+
+/*
+ * Reads from the segment, from the cache or through the transport, once the recording has
+ * written what it was given; counts the time and rate of the read.
+ */
+int lsSessionReadSegment(LsSession *session, char *data, SceUInt32 size, SceUInt32 *read)
+{
+	int ioError = 0;
+	int cacheError = 0;
+	SceUInt64 start;
+	SceUInt64 elapsed;
+	SceUInt32 got;
+	void *entry;
+	SceUInt64 left;
+	SceUInt64 remaining;
+	int result;
+
+	*read = 0;
+	start = sceKernelGetProcessTimeWide();
+	if (session->recording && (session->keySize == 0 || !(session->flags & LS_SESSION_FLAG_UNALIGNED))) {
+		char abort = session->abort;
+
+		if (!abort) {
+			SceUInt64 waitStart = sceKernelGetProcessTimeWide();
+			LsStream *stream = session->stream;
+
+			if (data != 0)
+				lsCacheWaitWrites(stream, data, size);
+			else
+				lsCacheWaitHandle(stream, &session->recordHandle);
+			abort = session->abort;
+			session->recordTime += sceKernelGetProcessTimeWide() - waitStart;
+		}
+		if (abort)
+			return LS_ERROR_ABORTED;
+	}
+	if (session->cacheEntry != 0)
+		cacheError = lsCacheReadUnlocked(session, g_lsGlobals.cache, session->cacheEntry, data, size,
+			g_lsGlobals.cacheTimeoutMs, read);
+	else
+		ioError = lsIoRead(session, session->io, session->handle, data, size, g_lsGlobals.readTimeoutMs, read,
+			&session->segmentHost->stats);
+	if (session->abort || cacheError == LS_CACHE_ERROR_ABORTED || ioError == -11)
+		return LS_ERROR_ABORTED;
+	elapsed = sceKernelGetProcessTimeWide() - start;
+	got = *read;
+	entry = session->cacheEntry;
+	session->receiveTime += elapsed;
+	left = session->recordWritten;
+	if (got != 0) {
+		SceUInt32 bytes = session->segmentBytes + got;
+		SceUInt32 rate;
+
+		session->lastReadTime = elapsed;
+		session->lastReadSize = got;
+		rate = (SceUInt64)got * 1000000 / elapsed * 8 / 1000;
+		session->segmentBytes = bytes;
+		session->lastReadRate = rate;
+	}
+	remaining = left - got;
+	session->recordWritten = remaining;
+	if (entry != 0) {
+		if (cacheError != 0) {
+			session->info.segmentError = cacheError;
+			session->info.segmentPluginError = session->lastPluginError;
+		}
+		switch (cacheError) {
+		case -28:
+		case LS_CACHE_ERROR_NO_MEMORY:
+			session->fatalError = LS_ERROR_NO_MEMORY;
+			result = LS_ERROR_NO_MEMORY;
+			break;
+		case LS_CACHE_ERROR_END:
+			session->segmentPosition -= remaining;
+			session->recordWritten = 0;
+			result = LS_ERROR_SEGMENT_SHORT;
+			break;
+		case -21:
+			result = LS_ERROR_HOOK_UNAUTHORIZED;
+			break;
+		case -20:
+			result = LS_ERROR_HOOK_FORBIDDEN;
+			break;
+		case -14:
+			result = LS_ERROR_HOOK_NOT_FOUND_URL;
+			break;
+		case -12:
+			result = LS_ERROR_SEGMENT_RETRY;
+			break;
+		case 0:
+			result = 0;
+			break;
+		default:
+			result = LS_ERROR_NOT_FOUND;
+			break;
+		}
+	} else {
+		if (ioError != 0) {
+			session->info.readError = ioError;
+			session->info.readPluginError = session->lastPluginError;
+		}
+		switch (ioError) {
+		case -19:
+			session->segmentPosition -= remaining;
+			session->recordWritten = 0;
+			result = LS_ERROR_SEGMENT_SHORT;
+			break;
+		case -18:
+			result = LS_ERROR_HOOK_FORBIDDEN;
+			break;
+		case -15:
+			result = LS_ERROR_HOOK_UNAUTHORIZED;
+			break;
+		case -14:
+			result = LS_ERROR_HOOK_NOT_FOUND_URL;
+			break;
+		case -13:
+		case -12:
+			session->fatalError = LS_ERROR_NO_MEMORY;
+			result = LS_ERROR_NO_MEMORY;
+			break;
+		case -10:
+			result = LS_ERROR_SEGMENT_RETRY;
+			break;
+		case 0:
+			result = 0;
+			break;
+		default:
+			result = LS_ERROR_NOT_FOUND;
+			break;
+		}
+	}
+	return result;
+}
+
+/* Hands data to the recording to write after what it has. */
+int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size)
+{
+	int result = 0;
+
+	if (session->recording && !session->abort) {
+		result = lsCacheRequestWrite(session->stream, &session->recordHandle, data, size, &session->recordError);
+		if (result == 0) {
+			SceUInt64 end = session->recordPosition;
+			SceUInt64 written = session->recordStart + size;
+
+			session->recordStart = written;
+			if (written > end)
+				session->recordPosition = written;
+		}
+	}
+	return result;
+}
+
+/* Moves the recording's writes back to position, within what it has. */
+int lsSessionSeekRecord(LsSession *session, SceUInt64 position)
+{
+	int result = 0;
+
+	if (session->recording && !session->abort && position < session->recordPosition) {
+		result = lsCacheRequestSeek(session->stream, &session->recordHandle, position, &session->recordError);
+		if (result == 0)
+			session->recordStart = position;
+	}
+	return result;
+}
+
+/*
+ * Sets the duration of the segment just recorded from its PTS range in the playlist; with
+ * LS_FLAG_RELOAD_MINIMUM it also bounds the playlist's reloads.
+ */
+void lsSessionSetRecordedDuration(LsSession *session)
+{
+	SceInt64 total;
+	SceUInt32 duration;
+	LsPlaylist *playlist;
+
+	if (session->demuxStarted) {
+		if (session->segmentLastPts == LS_PTS_INVALID || session->segmentFirstPts == LS_PTS_INVALID ||
+			session->ptsOffset == 0)
+			return;
+		total = lsPtsDifference(session->segmentLastPts, session->segmentFirstPts) + session->ptsOffset;
+	} else {
+		if (session->segmentLastVideoPts == LS_PTS_INVALID || session->segmentFirstVideoPts == LS_PTS_INVALID ||
+			session->videoPtsBase == 0)
+			return;
+		total = lsPtsDifference(session->segmentLastVideoPts, session->segmentFirstVideoPts) + session->videoPtsBase;
+	}
+	duration = (SceUInt32)((SceUInt64)total / 90);
+	playlist = session->playlist;
+	if (session->flags & LS_SESSION_FLAG_TIMESHIFT) {
+		int index = session->segmentIndex;
+
+		lsMutexUnlock(g_lsGlobals.mutex);
+		lsPlaylistSetRecordedDuration(playlist, index, duration);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+	}
+	if (g_lsGlobals.flags & LS_FLAG_RELOAD_MINIMUM) {
+		lsMutexUnlock(g_lsGlobals.mutex);
+		lsPlaylistSetReloadMinimum(playlist, duration);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+	}
+}
+
+/*
  * Hands the playlist the index of the segment just recorded: the PTS entries inside the recorded
  * packet range, their packets made relative to the segment's file, with the PAT and PMT to start
  * it with (null packets when none was seen).
@@ -359,4 +922,54 @@ int lsSessionRecordSegment(LsSession *session, char previous)
 		}
 	}
 	return result;
+}
+
+/* The first recorded index entry later than pts: its packet's offset, with its PTS and size. */
+SceUInt64 lsRecordIndexFindAfter(const LsRecordIndex *index, SceInt64 pts, SceInt64 *found, SceUInt32 *size)
+{
+	SceUInt64 position = 0;
+	SceUInt32 i = 0;
+
+	*found = 0;
+	*size = 0;
+	if (index != 0 && index->entryCount != 0) {
+		const LsPtsEntry *entry = index->entries;
+
+		for (; i < index->entryCount; i++, entry++) {
+			if (lsPtsIsNewer(entry->pts, pts)) {
+				*found = entry->pts;
+				position = LS_TS_PACKET_SIZE * entry->packet;
+				*size = LS_TS_PACKET_SIZE * entry->size;
+				break;
+			}
+		}
+	}
+	return position;
+}
+
+/* The last recorded index entry earlier than pts: its packet's offset, with its PTS and size. */
+SceUInt64 lsRecordIndexFindBefore(const LsRecordIndex *index, SceInt64 pts, SceInt64 *found, SceUInt32 *size)
+{
+	SceUInt64 position = 0;
+
+	*found = 0;
+	*size = 0;
+	if (index != 0) {
+		SceUInt32 count = index->entryCount;
+
+		if (count != 0) {
+			const LsPtsEntry *entry = &index->entries[count - 1];
+			int i;
+
+			for (i = count - 1; i >= 0; i--, entry--) {
+				if (lsPtsIsNewer(pts, entry->pts)) {
+					position = LS_TS_PACKET_SIZE * entry->packet;
+					*found = entry->pts;
+					*size = LS_TS_PACKET_SIZE * entry->size;
+					break;
+				}
+			}
+		}
+	}
+	return position;
 }

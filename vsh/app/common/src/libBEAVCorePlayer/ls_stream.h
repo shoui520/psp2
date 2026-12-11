@@ -125,7 +125,11 @@ typedef struct LsStreamStats {
 	SceUInt32 reservedDelivery;		/* no user found */
 	SceUInt32 deliveryErrors;	/* reported as 0x80080019 */
 	SceUInt32 retries;
-	SceUInt32 reservedRates[5];		/* no user found */
+	SceUInt32 reservedRate;		/* no user found */
+	SceUInt32 segmentSizeMinimum;	/* bytes, of the segments opened through a transport */
+	SceUInt32 segmentSizeMaximum;
+	SceUInt32 segmentSizeAverage;
+	SceUInt32 reservedSize;		/* no user found */
 	float rateMinimum;		/* kbit/s */
 	float rateMaximum;
 	float rateAverage;

@@ -102,7 +102,7 @@ typedef struct LsSegmentHost {
 typedef struct LsSessionInfo {
 	int variant;			/* the variant being read */
 	int bandwidth;
-	int segmentNumber;
+	SceUInt32 segmentSize;		/* of the last segment opened through a transport */
 	int segmentCount;
 	float bufferedSeconds;
 	float lastRate;			/* kbit/s */
@@ -244,7 +244,7 @@ typedef struct LsSession {
 	SceUInt64 segmentLength;
 	SceUInt64 segmentEnd;
 	SceUInt64 deliveredPosition;
-	SceUInt64 availableBytes;
+	SceUInt64 openPosition;		/* where the segment was opened, 0 at its start */
 	SceInt64 resumePosition;	/* -1: none */
 	SceUInt32 resumeSegment;
 	char resumePending;
@@ -305,11 +305,11 @@ typedef struct LsSession {
 	SceUInt64 seekTarget;		/* 90 kHz */
 	SceInt64 videoLimitPts;
 	SceInt64 audioLimitPts;
-	SceUInt64 decryptedBytes;
+	SceUInt64 lastReadTime;
 	SceUInt64 switchDuration;	/* microseconds the last variant switch took */
 	SceUInt64 receivedSize;
-	SceUInt64 packetPosition;
-	SceUInt64 packetLimit;
+	SceInt64 trickPts;		/* of the index entry a trick play starts at */
+	SceUInt64 trickPosition;	/* its packet's offset in the segment */
 	struct LsSession *streamPrev;	/* in the stream's queue */
 	struct LsSession *streamNext;
 	LsStream *stream;
@@ -327,8 +327,8 @@ typedef struct LsSession {
 	SceSize queryLengths[LS_SESSION_QUERIES];	/* with the terminator */
 	char hasQuery[LS_SESSION_QUERIES];
 	SceUInt32 segmentBytes;
-	SceUInt32 segmentPackets;
-	SceUInt32 segmentReads;
+	SceUInt32 lastReadRate;
+	SceUInt32 lastReadSize;
 	int retryCount;
 	int startPosition;		/* milliseconds to start at, negative: the playlist's default */
 	int ready;
@@ -392,7 +392,7 @@ typedef struct LsSession {
 	LsRecordParam recordParam;
 	void *keyRecordHandle;
 	int keyRecordError;
-	SceUInt32 recordBlocks;
+	const struct LsRecordIndex *recordIndex;	/* of the recorded segment being played */
 	int recordOpen;
 	LsRecordParam keyRecordParam;
 	struct LsIoNode *keyIo;		/* the key transfer */
@@ -423,8 +423,8 @@ typedef struct LsSession {
 	SceUInt32 indexFlags;		/* nothing in this build touches it */
 	int speed;			/* percent; 0 and 100 play at normal speed */
 	int direction;
-	SceUInt32 packetSize;
-	SceUInt32 packetBytes;
+	SceUInt32 trickSize;
+	int trickTime;			/* where the trick play starts; negative: at the start position */
 	SceUInt32 stallCount;		/* the reader stalled */
 	SceUInt32 decodedCount;
 	int lastPluginError;		/* of the last plugin call that failed */
@@ -559,6 +559,15 @@ int lsSessionOpenRecord(LsSession *session, const SceUInt64 *position, const int
 void lsSessionWaitRecord(LsSession *session, const char *data, SceUInt32 size);
 int lsSessionCloseRecord(LsSession *session);
 int lsSessionTruncateRecord(LsSession *session, SceUInt64 length);
+SceUInt32 lsRecordIndexFindTime(const LsRecordIndex *index, SceUInt32 seconds, SceInt64 *pts, SceUInt32 *size);
+SceUInt64 lsRecordIndexFindAfter(const LsRecordIndex *index, SceInt64 pts, SceInt64 *found, SceUInt32 *size);
+SceUInt64 lsRecordIndexFindBefore(const LsRecordIndex *index, SceInt64 pts, SceInt64 *found, SceUInt32 *size);
+int lsSessionOpenSegment(LsSession *session, const char *url);
+int lsSessionSeekSegment(LsSession *session, SceUInt64 offset);
+int lsSessionReadSegment(LsSession *session, char *data, SceUInt32 size, SceUInt32 *read);
+int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size);
+int lsSessionSeekRecord(LsSession *session, SceUInt64 position);
+void lsSessionSetRecordedDuration(LsSession *session);
 int lsSessionFindRequestedProgram(const LsStream *stream, const LsSession *session, SceUInt32 *index);
 int lsSessionCheckRequestedVariant(const LsStream *stream, const LsSession *session);
 int lsStreamSetProgram(LsStream *stream, int program);

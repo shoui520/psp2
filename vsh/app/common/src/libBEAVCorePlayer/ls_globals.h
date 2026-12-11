@@ -30,6 +30,7 @@
 #define LS_ERROR_WRONG_THREAD		((int)0x80010015)	/* called from the session thread */
 #define LS_ERROR_INVALID_FLAGS		((int)0x80010019)
 #define LS_ERROR_HOOK_NOT_FOUND_URL	((int)0x8001001A)
+#define LS_ERROR_HOOK_NOT_ACCEPTABLE	((int)0x80010024)
 #define LS_ERROR_HOOK_CANCELLED		((int)0x8001001B)
 #define LS_ERROR_HOOK_TIMEOUT		((int)0x8001001D)
 #define LS_ERROR_HOOK_EXISTS		((int)0x8001001E)
@@ -44,9 +45,15 @@
 #define LS_ERROR_NO_SEGMENT		((int)0x80010020)	/* the segment has no URL */
 #define LS_ERROR_SESSION_ABORTED	((int)0x80040001)	/* the stream or its session is being closed */
 #define LS_ERROR_NO_SESSION		((int)0x80040004)	/* the stream runs no session */
+#define LS_ERROR_SESSION		((int)0x80080000)	/* the cached segment could not be repositioned */
 #define LS_ERROR_ABORTED		((int)0x80080001)
+#define LS_ERROR_NOT_RECORDED		((int)0x8008000B)	/* the recorded segment cannot be played from the cache */
+#define LS_ERROR_REFUSED		((int)0x80080013)
 #define LS_ERROR_SESSION_RESET		((int)0x80080003)
 #define LS_ERROR_END_OF_STREAM		((int)0x80080005)
+#define LS_ERROR_EMPTY_SEGMENT		((int)0x80800000)
+#define LS_ERROR_SEGMENT_RETRY		((int)0x80800005)	/* the read failed in a way worth retrying */
+#define LS_ERROR_SEGMENT_SHORT		((int)0x80800006)	/* the segment ended before its length */
 #define LS_ERROR_POSITION_PENDING	((int)0x80800004)	/* the segment being read has no position yet */
 #define LS_ERROR_NO_PROGRAMS		((int)0x8008000D)	/* the session has no program list */
 #define LS_ERROR_INVALID_VARIANT	((int)0x8008000E)
@@ -59,6 +66,7 @@
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
+#define LS_SEGMENT_LENGTH_UNKNOWN	0x06400000	/* what a segment of no known length is taken to hold */
 #define LS_ERROR_NO_HOST		((int)0xC0200003)	/* no host record at the index */
 #define LS_ERROR_THREAD			((int)0xC001000E)	/* a thread could not be created */
 #define LS_ERROR_NO_RESOURCES		((int)0xC001000F)
