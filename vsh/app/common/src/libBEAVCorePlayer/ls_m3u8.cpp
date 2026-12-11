@@ -8,16 +8,6 @@
 #include "ls_m3u8.h"
 #include "ls_session.h"
 
-#define LS_M3U8_ERROR_FAILED		(-1)
-#define LS_M3U8_ERROR_NOT_LOADED	(-2)
-#define LS_M3U8_ERROR_LOAD		(-4)
-#define LS_M3U8_ERROR_INVALID		(-5)	/* a bad playlist, or a URL too long */
-#define LS_M3U8_ERROR_TIMEOUT		(-7)
-#define LS_M3U8_ERROR_NO_SESSION	(-8)
-#define LS_M3U8_ERROR_MEMORY		(-9)
-#define LS_M3U8_ERROR_RETRY		(-16)	/* a load to retry at once */
-#define LS_M3U8_ERROR_STRING_TOO_LONG	(-17)
-
 #define LS_M3U8_DIGITS_MAX	20	/* digits an integer value may have */
 #define LS_M3U8_HEX_DIGITS_MAX	32	/* digits a hexadecimal value may have */
 #define LS_M3U8_HOST_SLASHES	3	/* slashes before a URL's path: "scheme://host/" */

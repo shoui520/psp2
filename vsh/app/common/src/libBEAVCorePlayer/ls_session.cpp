@@ -570,7 +570,7 @@ int lsPlayerRequestStart(LsPlayer *player, int variant, int mode)
 		return LS_ERROR_NOT_INITIALIZED;
 	if (player == 0)
 		return LS_ERROR_INVALID_PLAYER;
-	if (mode == 1 && !(g_lsGlobals.flags & 1))
+	if (mode == 1 && !(g_lsGlobals.flags & LS_FLAG_PTS))
 		return LS_ERROR_INVALID_FLAGS;
 	lsMutexLock(g_lsGlobals.mutex, 0);
 	for (stream = player->streamHead; stream != 0; stream = stream->next)
@@ -618,7 +618,7 @@ int lsPlayerRequestPlay(LsPlayer *player, int speed, int direction, int variant,
 		return LS_ERROR_NOT_INITIALIZED;
 	if (player == 0)
 		return LS_ERROR_INVALID_PLAYER;
-	if (!(g_lsGlobals.flags & 1))
+	if (!(g_lsGlobals.flags & LS_FLAG_PTS))
 		return LS_ERROR_INVALID_FLAGS;
 	lsMutexLock(g_lsGlobals.mutex, 0);
 	for (stream = player->streamHead; stream != 0; stream = stream->next)

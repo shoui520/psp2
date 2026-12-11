@@ -256,6 +256,17 @@ typedef struct LsM3u8Parser {
 	char numberOffsetSet;
 } LsM3u8Parser;
 
+/* What the playlist calls return besides 0. */
+#define LS_M3U8_ERROR_FAILED		(-1)
+#define LS_M3U8_ERROR_NOT_LOADED	(-2)
+#define LS_M3U8_ERROR_LOAD		(-4)
+#define LS_M3U8_ERROR_INVALID		(-5)	/* a bad playlist, or a URL too long */
+#define LS_M3U8_ERROR_TIMEOUT		(-7)
+#define LS_M3U8_ERROR_NO_SESSION	(-8)
+#define LS_M3U8_ERROR_MEMORY		(-9)
+#define LS_M3U8_ERROR_RETRY		(-16)	/* a load to retry at once */
+#define LS_M3U8_ERROR_STRING_TOO_LONG	(-17)
+
 extern struct LsPlaylist *g_lsPlaylistHead;
 extern struct LsPlaylist *g_lsPlaylistTail;
 extern LsMutex *g_lsM3u8Lock;
@@ -283,6 +294,8 @@ int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3
 int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant);
 void lsPlaylistAbortIo(LsPlaylist *playlist);
 int lsPlaylistClose(LsPlaylist *playlist, struct LsSession *session);
+int lsPlaylistFindTime(LsPlaylist *playlist, int time, int *number, int *sequence, int *start, SceUInt32 *offset,
+	float *fraction, char extrapolate, char recorded);
 void lsM3u8VariantNotify(LsM3u8Variant *variant, int index, char recording);
 int lsM3u8SegmentCreate(LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,
 	LsM3u8Segment **segment);

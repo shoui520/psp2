@@ -239,28 +239,28 @@ void lsSessionCloseTransfers(LsSession *session, char all)
 			lsCacheRequestClear(session->stream, session->url);
 		}
 		lsCacheWaitStream(session->stream);
-		if (session->bandwidths != 0) {
-			lsFree(session->bandwidths);
-			session->bandwidths = 0;
+		if (session->variantMasks != 0) {
+			lsFree(session->variantMasks);
+			session->variantMasks = 0;
 		}
-		if (session->segmentLists != 0) {
+		if (session->variantBandwidths != 0) {
 			SceUInt32 index;
 
-			for (index = 0; index < session->variantCount; index++) {
-				if (session->segmentLists[index] != 0)
-					lsFree(session->segmentLists[index]);
+			for (index = 0; index < session->listedPrograms; index++) {
+				if (session->variantBandwidths[index] != 0)
+					lsFree(session->variantBandwidths[index]);
 			}
 		}
 		if (session->programIds != 0)
 			lsFree(session->programIds);
-		if (session->segmentCounts != 0)
-			lsFree(session->segmentCounts);
-		if (session->segmentLists != 0)
-			lsFree(session->segmentLists);
+		if (session->variantCounts != 0)
+			lsFree(session->variantCounts);
+		if (session->variantBandwidths != 0)
+			lsFree(session->variantBandwidths);
 		session->playlist = 0;
 		session->programIds = 0;
-		session->segmentLists = 0;
-		session->segmentCounts = 0;
+		session->variantBandwidths = 0;
+		session->variantCounts = 0;
 		lsSessionFreeHosts(session);
 	}
 	session->recording = 0;

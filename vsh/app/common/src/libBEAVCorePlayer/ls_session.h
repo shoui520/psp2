@@ -295,21 +295,22 @@ typedef struct LsSession {
 	struct LsPlaylist *playlist;
 	int programCount;
 	int pendingProgram;
+	/* the programs of the playlist, and per program its variants (the stream's variant calls) */
 	int *programIds;
-	SceUInt32 variantCount;
-	SceUInt32 *bandwidths;
-	int **segmentLists;		/* per variant, its segments' entries, negative when missing */
-	SceUInt32 *segmentCounts;
+	SceUInt32 listedPrograms;
+	SceUInt32 *variantMasks;	/* per program, variant n's bit set by lsStreamDisableVariant */
+	int **variantBandwidths;	/* per program, its variants' bandwidths in bit/s (the magnitude) */
+	SceUInt32 *variantCounts;
 	int switchReason;
 	int switchDirection;
 	int switchUpCount;
 	int switchDownCount;
 	int lastSequence;
 	SceUInt32 lastBandwidth;
-	int variantIndex;
+	int variantIndex;		/* of the program's variants, the one playing */
 	int nextVariant;
 	int lastVariant;
-	int switchCount;
+	SceUInt32 programIndex;		/* into the per-program lists; 0 when past their end */
 	int seekSequence;
 	int seekNumber;
 	int seekPending;

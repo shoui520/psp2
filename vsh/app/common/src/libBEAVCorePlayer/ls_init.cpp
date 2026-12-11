@@ -75,9 +75,9 @@ int lsInitialize(const LsInitParam *param)
 		lsMemPoolTerm();
 		return LS_ERROR_NO_RESOURCES;
 	}
-	if (g_lsGlobals.flags & 0x800)
+	if (g_lsGlobals.flags & LS_FLAG_MEDIA_TIMES)
 		lsM3u8SetMediaTimes(1);
-	if (g_lsGlobals.flags & 0x1000)
+	if (g_lsGlobals.flags & LS_FLAG_MASTER_TIMES)
 		lsM3u8SetMasterTimes(1);
 	g_lsGlobals.initialized = 1;
 	return 0;

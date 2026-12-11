@@ -35,7 +35,16 @@
 #define LS_ERROR_HOOK_REFUSED		((int)0x80010021)	/* also: the hook returned no data */
 #define LS_ERROR_HOOK_BAD_STATUS	((int)0x80010022)
 #define LS_ERROR_CONFLICTING_FLAGS	((int)0x80010023)
+#define LS_ERROR_INVALID_SESSION	((int)0x8001000B)
+#define LS_ERROR_INVALID_URL		((int)0x8001000C)
+#define LS_ERROR_NO_PLAYLIST		((int)0x80010016)	/* the stream's session has loaded none */
+#define LS_ERROR_NO_TIME		((int)0x8001001C)	/* the flags keep no program time */
+#define LS_ERROR_NO_SEGMENT		((int)0x80010020)	/* the segment has no URL */
+#define LS_ERROR_SESSION_ABORTED	((int)0x80040001)	/* the stream or its session is being closed */
+#define LS_ERROR_NO_SESSION		((int)0x80040004)	/* the stream runs no session */
 #define LS_ERROR_ABORTED		((int)0x80080001)
+#define LS_ERROR_NO_PROGRAMS		((int)0x8008000D)	/* the session has no program list */
+#define LS_ERROR_INVALID_VARIANT	((int)0x8008000E)
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
@@ -47,10 +56,13 @@
 #define LS_VERSION	2
 
 /* lsInitialize's flags (names ours). */
+#define LS_FLAG_PTS		0x00000001	/* sessions track PTS: time seeks, the first PTS */
 #define LS_FLAG_CACHE_KEYS	0x00000004	/* the cache keeps segment keys */
 #define LS_FLAG_CACHE_PLAYLISTS	0x00000008	/* the cache keeps playlists */
 #define LS_FLAG_CACHE_SEGMENTS	0x00000010	/* the cache keeps segments */
 #define LS_FLAG_KEEP_VARIANTS	0x00000040	/* keep every loaded variant's segments */
+#define LS_FLAG_MEDIA_TIMES	0x00000800	/* media playlists keep their #EXT-X-PROGRAM-DATE-TIMEs */
+#define LS_FLAG_MASTER_TIMES	0x00001000	/* master playlists keep them */
 #define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
