@@ -4,7 +4,7 @@ Reimplementation of system software for PSP2 (PlayStation®Vita).
 ## Firmwares
 This project aims to fully reverse engineer and reimplement these PSP2 firmwares:
 
-| Firmware | Platform | For | Type | Partitions |
+| Firmware | Platform | Keyset | Type | Partitions |
 | :--- | :--- | :--- | :--- | :--- |
 | **4.000.000-DEBUG** | System Debugger | Internal | 3 | `os0`, `slb2` only |
 | **3.650.011-TOOL** | Development Kit | External | 3 | Full |
@@ -29,7 +29,7 @@ The following are out of scope at the moment, but will be added once the full re
 
 
 * `NGP/`: Separate from the System Software. This contains parts relating to firmware for the hardware and factory tests.
-    * `abby`: battery gauge IC firmware
+    * `abby`: fuel gauge IC firmware
     * `barkley`: motion controller firmware
     * `ernie`: system controller (syscon) firmware
     * `grover`: Development Kit communication processor
@@ -69,7 +69,7 @@ Princess-of-Sleeping: for providing rare PUPs, expertise knowledge and advice. A
 
 motoharu-gosuto: for the research on NPDRM, pfs and MSIF years before this. 
 
-CreepNT: VitaLoaderRedux, NID research & cracking methods.  
+CreepNT: VitaLoaderRedux, PSP2 OS research, NID research & cracking methods.  
 
 SKGleba: Research on the kernel bootloaders, MeP and the syscon.
 
@@ -85,15 +85,15 @@ isage (SarcasticCat): research on GROVER.
 
 TheOfficialFloW: the reason me and you can run unsigned code on the Vita.
 
-Team Molecule (DaveeFTW, yifanlu, ProximaV, xyzz): key stuff, did the foundational work on reversing and exploiting the Vita kernel, secure world and CMeP. They were the first ones to do it. 
+Team Molecule (DaveeFTW, yifanlu, ProximaV, xyzz): sceutils, key stuff, did the foundational work on reversing and exploiting the Vita kernel, secure world and CMeP. They were the first ones to hack the Vita.
 
-TeamFAPS (dots-tb, CelesteBlue, Princess-of-Sleeping, LiEnby): sceutils, RE tools, key stuff  
+TeamFAPS (dots-tb, CelesteBlue, Princess-of-Sleeping, LiEnby): sceutils, PSVita-RE tools, key stuff  
 
-olebeck: cpupdate decryption
+olebeck: sceutils fork/cpupdate decryption
 
 Electry: VitaLoaderIDA IDA plugin.
 
-zecoxao: key stuff, rl78dec, mep-ida, f00ddec and mepf00dldr IDA plugins. 
+zecoxao: key stuff, dumps, rl78dec, mep-ida, f00ddec and mepf00dldr IDA plugins. 
 
 CBPS discord: for the goldmine of information
 
