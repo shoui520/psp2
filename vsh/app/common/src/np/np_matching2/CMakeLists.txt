@@ -32,6 +32,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	room.cpp
 	server.cpp
 	session.cpp
+	server_list.cpp
 	np_adapter.cpp
 	signaling_handler.cpp
 	host_list.cpp

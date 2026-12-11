@@ -3285,15 +3285,19 @@ struct NpMatching2ServerEntry {
 	const char *hostName;
 	SceUShort16 port;
 	SceNpMatching2ServerId serverId;
-	int status;
+	int status;	/* NP_MATCHING2_SERVER_ENTRY_* */
 	struct NpMatching2ServerEntry *next;
 };
+
+/* the status attribute of a server in the matching XML (names ours) */
+#define NP_MATCHING2_SERVER_ENTRY_ALIVE		3
+#define NP_MATCHING2_SERVER_ENTRY_MAINTENANCE	4
 
 struct NpMatching2ServerList {
 	int templateId;
 	int connectionId;
 	int requestId;
-	int reserved;
+	SceUChar8 aborted;	/* 1: the reads stop */
 	const SceNpCommunicationId *commId;
 	struct NpMatching2ServerEntry *entry;
 };

@@ -229,9 +229,33 @@ int Server::removeSession(SceNpMatching2WorldNumber worldNumber,
 	return 0;
 }
 
-STUB_FUNC(int, Server::sendSessionUpdate, (SceUChar8 kind,
-	SceNpMatching2WorldNumber worldNumber, SceNpMatching2LobbyNumber lobbyNumber,
-	SceNpMatching2RoomNumber roomNumber))
+int Server::sendSessionUpdate(SceUChar8 kind, SceNpMatching2WorldNumber worldNumber,
+	SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber)
+{
+	UpdateSessionHandler *handler = new UpdateSessionHandler(getUserId(), getSessionKey(),
+		worldNumber);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (kind == SESSION_KIND_ROOM)
+		handler->m_roomNumber = roomNumber;
+	else
+		handler->m_lobbyNumber = lobbyNumber;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	/* the library's own request: no callback, timeout, context or request id */
+	transaction->setCallback(NULL);
+	transaction->setCallbackArg(NULL);
+	transaction->setTimeout(0);
+	transaction->setContextId(0);
+	transaction->setRequestId(0);
+	return m_connection.send(transaction);
+}
 
 void Server::abort(int errorCode, SceUChar8 cause)
 {
@@ -268,10 +292,18 @@ int Server::acceptServer(CtxVisitor *visitor)
 	return visitor->visitServer(this);
 }
 
-/* waits for the lobby and room classes, whose accept is a slot of the session's own vtable */
-STUB_FUNC(int, Server::acceptTarget, (SceNpMatching2WorldNumber worldNumber,
+int Server::acceptTarget(SceNpMatching2WorldNumber worldNumber,
 	SceNpMatching2LobbyNumber lobbyNumber, SceNpMatching2RoomNumber roomNumber,
-	CtxVisitor *visitor))
+	CtxVisitor *visitor)
+{
+	Session *session = NULL;
+	int ret;
+
+	ret = lookupSession(worldNumber, lobbyNumber, roomNumber, &session);
+	if (ret >= 0)
+		ret = session->visit(visitor);
+	return ret;
+}
 
 int Server::accept(CtxVisitor *visitor)
 {
@@ -513,10 +545,3 @@ void Server::deleteSessions(void)
 		}
 	}
 }
-
-/* the matching XML of the title over HTTP */
-STUB_FUNC(int, npMatching2ServerListCreate, (const SceNpCommunicationId *commId,
-	const char *environment, struct NpMatching2ServerList *list))
-STUB_FUNC(int, npMatching2ServerListAbort, (struct NpMatching2ServerList *list))
-STUB_FUNC(int, npMatching2ServerListDestroy, (struct NpMatching2ServerList *list))
-STUB_FUNC(int, npMatching2ServerListLoad, (struct NpMatching2ServerList *list))
