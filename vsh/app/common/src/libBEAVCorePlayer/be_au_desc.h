@@ -16,6 +16,7 @@
 
 #define BE_DESC_KIND_AU			15000
 #define BE_DESC_KIND_AU_AUDIO_FORMAT	15002
+#define BE_DESC_KIND_AU_MP3_FORMAT	15003
 #define BE_DESC_KIND_AU_SEQUENCE	15010
 #define BE_DESC_KIND_AU_FIRST		15011
 
@@ -100,6 +101,52 @@ public:
 	virtual ~BeAuAudioFormatDesc() {}
 
 	BeAuAudioFormatData m_data;
+};
+
+/* BeAuMp3FormatData's fields: which of the values the unit's frame header gave. */
+#define BE_AU_MP3_FORMAT_VERSION	0x1
+#define BE_AU_MP3_FORMAT_LAYER		0x2
+#define BE_AU_MP3_FORMAT_SAMPLE_RATE	0x4
+
+/*
+ * The data of BE_DESC_KIND_AU_MP3_FORMAT: what the unit's MPEG audio frame header says. version
+ * and layer are the header's own fields, bitRate counts kilobits a second.
+ */
+class BeAuMp3FormatData {
+public:
+	BeAuMp3FormatData()
+	{
+		fields = 0;
+		version = 0;
+		layer = 0;
+		bitRate = 0;
+		sampleRate = 0;
+		channels = 0;
+	}
+
+	virtual ~BeAuMp3FormatData() {}
+
+	SceUInt32 fields;
+	SceUInt32 version;
+	SceUInt32 layer;
+	SceUInt32 bitRate;
+	SceUInt32 sampleRate;
+	SceUInt32 channels;
+};
+
+class BeAuMp3FormatDesc : public BeComponentDesc {
+public:
+	BeAuMp3FormatDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_AU_MP3_FORMAT;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeAuMp3FormatDesc() {}
+
+	BeAuMp3FormatData m_data;
 };
 
 /* The data of BE_DESC_KIND_AU_SEQUENCE: the sequence number of the unit. */

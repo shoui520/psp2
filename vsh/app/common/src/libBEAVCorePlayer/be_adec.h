@@ -30,7 +30,8 @@
 /* Asks the component after a decoder for the buffer the next frame goes to. */
 #define BE_MESSAGE_AFRAME_BUFFER	15002
 
-/* The stream kind a decode error is reported for. */
+/* The stream kinds decode errors are reported for. */
+#define BE_STREAM_KIND_MP3	10007
 #define BE_STREAM_KIND_AAC	10008
 
 /* A decoder component. */
