@@ -58,6 +58,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	ls_session.cpp
 	ls_stream.cpp
 	ls_transfer.cpp
+	ls_variant.cpp
 	ls_session_loop.cpp
 	ls_packed_audio.cpp
 	ls_stubs.cpp

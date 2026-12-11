@@ -706,7 +706,7 @@ int lsSessionReadSegment(LsSession *session, char *data, SceUInt32 size, SceUInt
 }
 
 /* Hands data to the recording to write after what it has. */
-int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size)
+int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size, SceUInt64 position)
 {
 	int result = 0;
 

@@ -75,6 +75,7 @@
 #define LS_ERROR_INVALID_PLAYLIST	((int)0x8008000F)
 #define LS_ERROR_PLAYLIST_REFUSED	((int)0x80080011)
 #define LS_ERROR_PLAYLIST_CANCELLED	((int)0xC0080016)
+#define LS_ERROR_SEEK_SKIPPED		((int)0x80010016)	/* the data is before the switch's PTS: not delivered */
 #define LS_ERROR_SWITCH_PENDING		((int)0x9008001A)	/* the switched variant has not reached the old PTS yet */
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
@@ -99,18 +100,22 @@
 #define LS_FLAG_CACHE_SEGMENTS	0x00000010	/* the cache keeps segments */
 #define LS_FLAG_KEEP_VARIANTS	0x00000040	/* keep every loaded variant's segments */
 #define LS_FLAG_CONTINUOUS	0x00000080	/* segments without a discontinuity keep the demuxer's state */
+#define LS_FLAG_PTS_SWITCH	0x00000100	/* a variant switch continues at the old variant's PTS, dropping the packets before it */
 #define LS_FLAG_NULL_UNSYNCED	0x00000200	/* packets out of sync become null packets */
+#define LS_FLAG_SWITCH_TABLES	0x00000400	/* the matched switch delivers the PAT and PMT first */
 #define LS_FLAG_MEDIA_TIMES	0x00000800	/* media playlists keep their #EXT-X-PROGRAM-DATE-TIMEs */
 #define LS_FLAG_MASTER_TIMES	0x00001000	/* master playlists keep them */
 #define LS_FLAG_SWITCH_BY_SEQUENCE	0x00002000	/* a variant switch finds its segment by sequence, not time */
 #define LS_FLAG_UNSCALED_REPORT	0x00004000	/* a restart starts below the reported bandwidth, not below it over pi */
 #define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
+#define LS_FLAG_SEEK_BY_TIME	0x00020000	/* a switch that missed the PTS looks its next segment up by time */
 #define LS_FLAG_SKIP_MIXED_END	0x00040000	/* the first open sets aside a variant that ends unlike the one before */
 #define LS_FLAG_SPLIT_FAILOVER	0x00080000	/* a failover switch does not continue the segment run */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
 #define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */
 #define LS_FLAG_LIVE_EDGE	0x01000000	/* live starts one segment nearer the end */
+#define LS_FLAG_DIRECT_SWITCH	0x02000000	/* bandwidth switches go straight to the variant that fits, not a step */
 
 /* The tables a system plugin's size is checked against: every slot must be set. */
 #define LS_THREAD_PLUGIN_SIZE	24
@@ -150,8 +155,8 @@ typedef struct LsInitParam {
 	SceUInt32 targetDurationPercent;
 	SceUInt32 minimumSegments;
 	SceUInt32 bufferPercent;
-	SceUInt32 switchUpSegments;
-	SceUInt32 switchUpBuffer;
+	SceUInt32 switchUpBuffer;		/* percent of the stream buffer filled before a switch up */
+	SceUInt32 switchUpSegments;	/* segments played before a switch up */
 	SceUInt32 bandwidthHistory;	/* at most LS_BANDWIDTH_HISTORY_MAX */
 	SceUInt32 switchDownSegments;
 	SceUInt32 seekWindow;
@@ -319,8 +324,8 @@ typedef struct LsGlobals {
 	SceUInt32 minimumSegments;
 	SceUInt32 bufferPercent;
 	SceUInt32 switchDownLimit;
-	SceUInt32 switchUpSegments;
 	SceUInt32 switchUpBuffer;
+	SceUInt32 switchUpSegments;
 	SceUInt32 bandwidthHistory;
 	SceUInt32 switchDownSegments;
 	SceUInt32 seekWindow;

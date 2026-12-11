@@ -29,8 +29,8 @@ int lsInitParamInit(LsInitParam *param)
 	param->keyLifetimeSec = 30;
 	param->retryDelayMs = 1500;
 	param->bufferPercent = 50;
-	param->switchUpSegments = 0;
 	param->switchUpBuffer = 0;
+	param->switchUpSegments = 0;
 	param->bandwidthHistory = 0;
 	param->switchDownSegments = 0;
 	param->seekWindow = 0;

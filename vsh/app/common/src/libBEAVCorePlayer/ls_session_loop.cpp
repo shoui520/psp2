@@ -44,7 +44,7 @@ int lsSessionFailOver(LsSession *session, int error)
 	SceUInt32 count;
 
 	session->variantCounters[variant]++;
-	if (session->demuxReset) {
+	if (session->switchedUp) {
 		lsSessionEndSeek(session, 1, 1);
 		return 0;
 	}
@@ -123,8 +123,8 @@ int lsSessionFailOver(LsSession *session, int error)
 		session->switchVariant = session->variantIndex;
 		session->failingOver = 0;
 	} else {
-		session->demuxReset = 0;
-		session->liveEdge = 0;
+		session->switchedUp = 0;
+		session->switchedDown = 0;
 		session->catchingUp = 1;
 		session->failingOver = 0;
 		stream->stats.variantFailovers++;

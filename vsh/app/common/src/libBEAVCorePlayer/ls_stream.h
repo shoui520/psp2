@@ -52,6 +52,30 @@ typedef struct LsSegmentInfo {
 	int dataIndex;			/* the demuxer's first index entry, in LS_SEGMENT_INFO_DATA spans */
 } LsSegmentInfo;
 
+/*
+ * A segment as lsStreamDescribeSegment gives it; the strings and the IV it asks for follow the
+ * structure in the caller's buffer.
+ */
+typedef struct LsStreamSegment {
+	char *url;			/* with LS_STREAM_SEGMENT_URL */
+	char *keyUrl;			/* with LS_STREAM_SEGMENT_KEY_URL, when the segment has a key */
+	SceUInt32 reserved[2];
+	int sequence;
+	int number;
+	SceUInt32 duration;		/* milliseconds */
+	int start;			/* milliseconds from the playlist's start */
+	int bandwidth;			/* kbit/s */
+	char encrypted;
+	char discontinuity;
+	char local;
+} LsStreamSegment;
+
+/* lsStreamDescribeSegment's flags */
+#define LS_STREAM_SEGMENT_BY_SEQUENCE	0x01	/* number is a media sequence number */
+#define LS_STREAM_SEGMENT_URL		0x02
+#define LS_STREAM_SEGMENT_KEY_URL	0x04
+#define LS_STREAM_SEGMENT_IV		0x08
+
 #define LS_SEGMENT_NONE			0x0FFFFFFF	/* a span's sequence and number before it is written */
 
 #define LS_SEGMENT_INFO_NO_PTS		0x01
@@ -309,8 +333,10 @@ int lsStreamGetFirstNumber(LsStream *stream, int *number);
 int lsStreamGetLastNumber(LsStream *stream, int *number);
 int lsStreamGetFirstPts(LsStream *stream, SceInt64 *pts);
 int lsStreamGetStartTime(LsStream *stream, SceUInt64 *time);
+int lsStreamDescribeSegment(LsStream *stream, int number, char flags, LsStreamSegment *segment, SceSize *size);
 int lsStreamGetQuery(LsStream *stream, int index, void *buffer, SceSize *size);
 int lsStreamGetLastError(LsStream *stream, int *error);
+int lsStreamGetDateTime(LsStream *stream, int number, char *text, SceSize size);
 int lsStreamFindTime(LsStream *stream, int time, int *start, int *number, int *sequence, char extrapolate);
 int lsStreamGetSpeed(LsStream *stream, int *speed);
 int lsStreamFinishClose(LsStream *stream);

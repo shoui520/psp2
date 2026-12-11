@@ -1318,7 +1318,7 @@ void lsSessionStartSeek(LsSession *session, SceUInt64 offset, SceUInt64 target)
 	session->seekOffset = offset;
 	session->seekTarget = target;
 	session->seekState = LS_SESSION_SEEK_PCR;
-	session->flushPending = 0;
+	session->seekStep = 0;
 	session->firstPcr = -1;
 	session->videoPosition = 0;
 	session->videoLimitPts = -1;
@@ -1489,7 +1489,7 @@ void lsSessionSetStartPosition(LsSession *session, int position)
 	}
 	if (current < 0)
 		session->currentSequence = 0;
-	session->firstNumber = 0;
+	session->variantSegments = 0;
 }
 
 /*
@@ -1535,7 +1535,7 @@ void lsSessionSetStartNumber(LsSession *session, int number, char fromSequence)
 	}
 	if (number < 0)
 		session->currentSequence = 0;
-	session->firstNumber = 0;
+	session->variantSegments = 0;
 }
 
 /* Whether the stream is in its event callback for the event given, on this thread's slot. */
@@ -1944,8 +1944,8 @@ int lsSessionRestartSwitch(LsSession *session)
 		if (result == 0) {
 			session->draining = 0;
 			session->syncDone = 0;
-			session->ptsValid = 0;
-			session->flushPending = 0;
+			session->seekRetries = 0;
+			session->seekStep = 0;
 			session->firstPcr = LS_PTS_INVALID;
 			session->videoPosition = 0;
 			session->audioPosition = 0;
@@ -2246,21 +2246,21 @@ int lsSessionWriteProgramTables(LsStream *stream, LsSession *session)
  */
 int lsSessionEndSeek(LsSession *session, char success, char reload)
 {
-	char demuxReset = 0;
+	char switchedUp = 0;
 	char timeshift;
 	int result;
 
-	session->liveEdge = 0;
-	session->demuxReset = 0;
+	session->switchedDown = 0;
+	session->switchedUp = 0;
 	if (success) {
 		session->info.restarts++;
 	} else {
 		lsReportError(LS_ERROR_SEEK_FAILED, session->stream->player, session->stream, session);
 		session->info.resyncs++;
-		demuxReset = session->demuxReset;
+		switchedUp = session->switchedUp;
 	}
 	timeshift = (session->flags & LS_SESSION_FLAG_TIMESHIFT) != 0;
-	if (!success && timeshift && demuxReset)
+	if (!success && timeshift && switchedUp)
 		reload = 1;
 	result = 0;
 	session->currentSequence = session->seekOriginSequence;
@@ -2287,8 +2287,8 @@ int lsSessionEndSeek(LsSession *session, char success, char reload)
 /* Gives a seek up: ends it when the demuxer keeps its state, else returns to the variant before it. */
 __attribute__((noinline)) void lsSessionCancelSeek(LsSession *session, char reload)
 {
-	session->liveEdge = 0;
-	session->demuxReset = 0;
+	session->switchedDown = 0;
+	session->switchedUp = 0;
 	if ((g_lsGlobals.flags & LS_FLAG_CONTINUOUS) && session->seekState) {
 		lsSessionEndSeek(session, 1, reload);
 		return;
@@ -2321,8 +2321,8 @@ int lsSessionSeekSwitchVariant(LsSession *session, const int *bandwidths)
 			(audioPts = session->lastAudioPts) == LS_PTS_INVALID ||
 			((session->packedAudio || session->previousIndexCount == 0) &&
 				(!session->packedAudio || session->audioIndexCount == 0))) {
-			session->demuxReset = 0;
-			session->liveEdge = 0;
+			session->switchedUp = 0;
+			session->switchedDown = 0;
 			if ((g_lsGlobals.flags & LS_FLAG_CONTINUOUS) && state)
 				lsSessionEndSeek(session, 1, 0);
 			session->seekOriginVariant = session->variantIndex;
@@ -2422,8 +2422,8 @@ int lsSessionSeekSwitchVariant(LsSession *session, const int *bandwidths)
 		result = lsSessionLoadSwitchVariant(session, bandwidths);
 	}
 	if (result == 0) {
-		session->flushPending = 0;
-		session->ptsValid = 0;
+		session->seekStep = 0;
+		session->seekRetries = 0;
 		session->firstPcr = LS_PTS_INVALID;
 		session->videoPosition = 0;
 		session->audioPosition = 0;
@@ -2523,6 +2523,397 @@ void lsSessionDropFromPts(LsSession *session, SceUInt8 *packets, SceUInt32 size,
 	}
 }
 
+/* A matching switch gives up: the seek ends as failed, the session back where it started. */
+static inline int lsSessionSeekFailed(LsSession *session)
+{
+	lsSessionEndSeek(session, 0, 1);
+	return 0;
+}
+
+/*
+ * Runs a variant switch's seek over the data read from the new variant: places the seek, checks
+ * the segment covers the PTS range the old variant played (moving up to five segments back or on),
+ * then waits for the key frame at the old PTS and drops the packets before it. A timeshift session
+ * rewrites the recording of the segment it left and opens a new one from the key frame. kept is
+ * what of the data goes on.
+ */
+int lsSessionSeekData(LsSession *session, char *data, SceSize size, SceSize *kept)
+{
+	LsStream *stream = session->stream;
+	char timeshift = (session->flags & LS_SESSION_FLAG_TIMESHIFT) != 0;
+	char state;
+	int result;
+
+	*kept = size;
+	state = session->seekState;
+	if (state == LS_SESSION_SEEK_PCR) {
+		stream->sessionBytes = 0;
+		result = lsSessionPlaceSeek(session);
+		if (result != 0) {
+			*kept = 0;
+			if (session->segmentSize == 0 && session->patSaved && session->pmtSaved) {
+				sceClibMemcpy_safe(data, session->pat, 2 * LS_TS_PACKET_SIZE);
+				*kept = 2 * LS_TS_PACKET_SIZE;
+				return 0;
+			}
+			return result;
+		}
+		if (session->videoKeyPts != LS_PTS_INVALID) {
+			SceUInt8 *first = 0;
+
+			session->segmentInfo.pts = session->videoKeyPts;
+			if (g_lsGlobals.flags & LS_FLAG_PTS_SWITCH)
+				lsSessionDropBeforePts(session, (SceUInt8 *)data, size, session->videoKeyPts,
+					session->videoKeyPts, session->pmtPid, session->videoPid, &first);
+		}
+	} else if (state == LS_SESSION_SEEK_RESTART) {
+		result = lsSessionRestartSwitch(session);
+		if (session->abort)
+			return LS_ERROR_ABORTED;
+		if (session->fatalError)
+			return session->fatalError;
+		if (result == LS_ERROR_SEEK_SKIPPED)
+			return result;
+		if (result == 0) {
+			session->seekState = LS_SESSION_SEEK_MATCH;
+			return LS_ERROR_SWITCH_PENDING;
+		}
+		return lsSessionSeekFailed(session);
+	} else if (state == LS_SESSION_SEEK_MATCH) {
+		SceInt64 start = session->videoPts;
+		SceInt64 end;
+		SceInt64 middle;
+		SceInt64 half;
+		char atFirst = 0;
+		char atLast = 0;
+
+		if (start == LS_PTS_INVALID)
+			return lsSessionSeekFailed(session);
+		end = lsPtsAdd(start, 90 * session->segmentDuration);
+		if (session->audioPts != LS_PTS_INVALID && lsPtsIsNewer(session->audioPts, end))
+			end = session->audioPts;
+		half = lsPtsDifference(session->lastAudioPts, session->lastVideoPts) >> 1;
+		middle = lsPtsAdd(session->lastVideoPts, half);
+		if (session->segmentNumber == session->variantFirstNumbers[session->variantIndex])
+			atFirst = 1;
+		if (!session->live && session->segmentNumber == session->variantNumbers[session->variantIndex])
+			atLast = 1;
+		if (!atFirst && session->seekStep <= 0 && lsPtsIsNewer(start, middle)) {
+			/* the segment starts after the old PTS: one back */
+			if (session->seekRetries >= 5)
+				return lsSessionSeekFailed(session);
+			if (g_lsGlobals.flags & LS_FLAG_SEEK_BY_TIME) {
+				int back = lsPtsDifference(start, session->lastVideoPts) / 90;
+				int time = session->segmentStart - back;
+				LsPlaylist *playlist = session->playlist;
+				int number = session->segmentNumber;
+
+				lsMutexUnlock(g_lsGlobals.mutex);
+				result = lsPlaylistFindTime(playlist, time - 500, &number, 0, 0, 0, 0, 1, 0);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				if (session->abort)
+					return LS_ERROR_ABORTED;
+				if (session->fatalError)
+					return session->fatalError;
+				if (result == 0) {
+					if (session->seekStep && number > 0)
+						number--;
+				} else {
+					number = session->currentSequence;
+				}
+				session->currentSequence = number;
+			} else if (session->currentSequence > 1) {
+				session->currentSequence -= 2;
+			} else {
+				session->currentSequence = 0;
+			}
+			session->seekRetries++;
+			session->seekStep = -1;
+			return LS_ERROR_SWITCH_PENDING;
+		}
+		if (!atLast && session->seekStep >= 0 && lsPtsIsNewer(middle, end)) {
+			/* the segment ends before the old PTS: one on */
+			if (session->seekRetries >= 5)
+				return lsSessionSeekFailed(session);
+			if (g_lsGlobals.flags & LS_FLAG_SEEK_BY_TIME) {
+				int on = lsPtsDifference(session->lastVideoPts, start) / 90;
+				int time = on + session->segmentStart;
+				LsPlaylist *playlist = session->playlist;
+				int number = session->segmentNumber;
+
+				lsMutexUnlock(g_lsGlobals.mutex);
+				result = lsPlaylistFindTime(playlist, time + 500, &number, 0, 0, 0, 0, 1, 0);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				if (session->abort)
+					return LS_ERROR_ABORTED;
+				if (session->fatalError)
+					return session->fatalError;
+				if (result == 0) {
+					if (session->seekStep)
+						number++;
+				} else {
+					number = session->currentSequence;
+				}
+				session->currentSequence = number;
+			}
+			session->seekStep = 1;
+			session->seekRetries++;
+			return LS_ERROR_SWITCH_PENDING;
+		}
+		if (g_lsGlobals.flags & LS_FLAG_SWITCH_TABLES) {
+			result = lsSessionWriteProgramTables(session->stream, session);
+			if (result != 0)
+				return result;
+		}
+		session->info.seekRetries = session->seekRetries;
+		if (g_lsGlobals.flags & LS_FLAG_PTS_SWITCH) {
+			session->seekState = LS_SESSION_SEEK_KEY;
+			if (!timeshift) {
+				session->currentSequence--;
+				return LS_ERROR_SWITCH_PENDING;
+			}
+		} else {
+			session->seekState = 0;
+			session->pcrFound = 1;
+			return 0;
+		}
+	}
+	if (session->seekState != LS_SESSION_SEEK_KEY)
+		return 0;
+	if (lsSessionMatchSwitchPts(session) == 0) {
+		SceInt64 startOffset = lsPtsDifference(session->firstPcr, session->previousFirstVideoPts);
+		SceInt64 endOffset = lsPtsDifference(session->videoKeyPts, session->previousLastVideoPts);
+		SceInt64 startPts;
+		SceInt64 endPts;
+		SceUInt64 position;
+		SceUInt32 skip = 0;
+		SceUInt32 pending;
+		SceInt64 previousFirst;
+		SceInt64 previousLast;
+		SceInt64 videoPts;
+
+		if (endOffset > g_lsGlobals.syncTolerance) {
+			/* the key frame is too far past the old PTS: the switch is redone from the segment before */
+			session->recordWritten = 0;
+			session->seekOriginSequence = session->segmentNumber - 1;
+			lsSessionEndSeek(session, 1, 0);
+			return LS_ERROR_SEEK_SKIPPED;
+		}
+		session->info.seekStartOffset = (float)startOffset / 90.0f;
+		session->info.seekEndOffset = (float)endOffset / 90.0f;
+		if (session->firstPcr != LS_PTS_INVALID)
+			startPts = session->firstPcr;
+		else
+			startPts = session->previousFirstVideoPts;
+		if (session->videoKeyPts != LS_PTS_INVALID)
+			endPts = session->videoKeyPts;
+		else
+			endPts = session->previousLastVideoPts;
+		position = session->segmentPosition;
+		if (timeshift) {
+			LsPlaylist *playlist = session->playlist;
+			int number = session->segmentIndex;
+			SceUInt64 used;
+			SceUInt64 limit;
+			SceUInt32 tables;
+			SceInt64 startDiff;
+			SceInt64 length;
+			int startTime;
+			SceUInt32 duration;
+			SceUInt32 packet;
+
+			if (session->previousFirstVideoPts != session->audioIndex->pts ||
+				session->previousLastVideoPts != session->previousIndex->pts) {
+				SceUInt32 audioPacket = 0xFFFFFFFF;
+				SceUInt32 videoPacket = 0xFFFFFFFF;
+				SceUInt64 offset;
+				SceUInt64 read;
+				SceUInt64 recorded;
+				SceUInt32 left;
+				const char *url;
+				SceUInt32 i;
+				SceInt64 played;
+				SceInt64 recordedLength;
+				SceUInt32 recordedMs;
+				int recordedNumber;
+
+				for (i = 0; i < session->audioIndexCount; i++) {
+					if (lsPtsIsNewerOrSame(session->audioIndex[i].pts, session->previousFirstVideoPts) &&
+						session->audioIndex[i].packet <= audioPacket)
+						audioPacket = session->audioIndex[i].packet;
+				}
+				for (i = 0; i < session->previousIndexCount; i++) {
+					if (lsPtsIsNewerOrSame(session->previousIndex[i].pts, session->previousLastVideoPts) &&
+						session->previousIndex[i].packet <= videoPacket)
+						videoPacket = session->previousIndex[i].packet;
+				}
+				read = session->audioPosition + session->videoPacketBytes;
+				recorded = session->audioKeyPosition + session->audioPacketBytes;
+				if (audioPacket <= videoPacket)
+					videoPacket = audioPacket;
+				offset = (SceUInt64)LS_TS_PACKET_SIZE * videoPacket;
+				if (read >= recorded)
+					recorded = read;
+				if (offset >= recorded)
+					return lsSessionSeekFailed(session);
+				left = recorded - offset;
+				left -= left % LS_TS_PACKET_SIZE;
+				if (left < LS_TS_PACKET_SIZE)
+					return lsSessionSeekFailed(session);
+				lsMutexUnlock(g_lsGlobals.mutex);
+				url = lsPlaylistGetRecordedUrl(playlist, number);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				if (url == 0)
+					return lsSessionSeekFailed(session);
+				session->writePosition = offset + left;
+				do {
+					SceUInt32 want;
+					SceUInt32 chunk;
+
+					lsSessionWaitRecord(session, 0, 0);
+					want = left;
+					if (want > stream->chunkBytes)
+						want = stream->chunkBytes;
+					chunk = want - want % LS_TS_PACKET_SIZE;
+					result = lsCacheGetFile(session, url, &number, 0, offset, &stream->spareChunks[2], &chunk,
+						chunk, 0);
+					if ((result != 0 && result != LS_CACHE_ERROR_END) || chunk < LS_TS_PACKET_SIZE)
+						return lsSessionSeekFailed(session);
+					lsSessionDropFromPts(session, (SceUInt8 *)stream->spareChunks[2], chunk,
+						session->previousFirstVideoPts, session->previousLastVideoPts, session->pcrPid,
+						session->audioPid);
+					if (lsSessionSeekRecord(session, offset) != 0)
+						return lsSessionSeekFailed(session);
+					if (lsSessionWriteRecord(session, stream->spareChunks[2], chunk, session->writePosition) != 0)
+						return lsSessionSeekFailed(session);
+					left -= chunk;
+					offset += chunk;
+				} while (left != 0);
+				lsSessionTruncateRecord(session, session->writePosition);
+				lsSessionCloseRecord(session);
+				played = lsPtsDifference(session->previousLastVideoPts, session->previousIndex->pts);
+				if (session->packedAudio || played == 0)
+					recordedLength = lsPtsDifference(session->previousFirstVideoPts, session->audioIndex->pts) +
+						session->segmentPtsOffset;
+				else
+					recordedLength = played + session->previousPtsBase;
+				recordedMs = (SceUInt64)recordedLength / 90;
+				recordedNumber = session->segmentNumber;
+				lsMutexUnlock(g_lsGlobals.mutex);
+				lsPlaylistSetRecordedDuration(playlist, recordedNumber, recordedMs);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				session->recordPacketStart = 0;
+				session->recordPacketEnd = recorded / LS_TS_PACKET_SIZE;
+				session->recordPacketBase = 0;
+				lsSessionRecordSegment(session, 1);
+			} else {
+				/* nothing of the old segment was played: its recording goes */
+				lsSessionCloseRecord(session);
+				lsMutexUnlock(g_lsGlobals.mutex);
+				lsPlaylistRemoveRecorded(playlist, number);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				lsCacheWaitStream(stream);
+			}
+
+			/* the new segment's recording starts at its key frame */
+			session->seeking = 1;
+			session->seekState = 0;
+			session->audioIndexCount = 0;
+			session->previousIndexCount = 0;
+			session->stream->sessionBytes = 0;
+			used = session->segmentEnd - size;
+			limit = session->videoKeyPosition;
+			if (session->videoPosition <= limit)
+				limit = session->videoPosition;
+			if (used > limit)
+				return lsSessionSeekFailed(session);
+			skip = limit - used;
+			if (skip % LS_TS_PACKET_SIZE != 0 || skip >= size || size - skip < LS_TS_PACKET_SIZE ||
+				session->segmentPosition <= limit)
+				return lsSessionSeekFailed(session);
+			position = session->segmentPosition - limit;
+			tables = 0;
+			if (session->patSaved && session->pmtSaved) {
+				position += 2 * LS_TS_PACKET_SIZE;
+				tables = 2;
+			}
+			if (position < LS_TS_PACKET_SIZE)
+				return lsSessionSeekFailed(session);
+			duration = 0;
+			if (session->packedAudio) {
+				startDiff = lsPtsDifference(session->firstPcr, session->segmentFirstPts);
+				length = lsPtsDifference(session->segmentLastPts, session->firstPcr) + session->ptsOffset;
+			} else {
+				startDiff = lsPtsDifference(session->videoKeyPts, session->segmentFirstVideoPts);
+				length = lsPtsDifference(session->segmentLastVideoPts, session->videoKeyPts) + session->videoPtsBase;
+			}
+			startTime = session->segmentStart + (int)(startDiff / 90);
+			duration = (SceUInt64)length / 90;
+			packet = limit / LS_TS_PACKET_SIZE;
+			session->recordPacketEnd = 0;
+			session->recordPacketStart = packet;
+			session->recordPacketBase = tables - packet;
+			if (lsSessionOpenRecord(session, &position, &startTime, &duration) != 0)
+				return lsSessionSeekFailed(session);
+			if (tables != 0 && lsSessionWriteRecord(session, (const char *)session->pat, 2 * LS_TS_PACKET_SIZE,
+				position) != 0)
+				return lsSessionSeekFailed(session);
+		}
+		session->segmentInfo.pts = session->videoKeyPts;
+		if (session->firstPcr != session->syncAudioPts || session->videoKeyPts != session->pcr ||
+			session->firstVideoPts != session->previousFirstVideoPts ||
+			session->firstAudioPts != session->previousLastVideoPts) {
+			if (g_lsGlobals.flags & LS_FLAG_PTS_SWITCH)
+				lsSessionDropBeforePts(session, (SceUInt8 *)data + skip, size - skip, startPts, endPts,
+					session->pmtPid, session->videoPid, 0);
+		} else if (startOffset == 0 && endOffset == 0) {
+			stream->sessionBytes = 0;
+		}
+		if (timeshift && lsSessionWriteRecord(session, data + skip, size - skip, position) != 0)
+			return lsSessionSeekFailed(session);
+		pending = stream->sessionBytes;
+		previousFirst = session->previousFirstVideoPts;
+		previousLast = session->previousLastVideoPts;
+		if (lsPtsIsNewer(session->firstPcr, session->videoKeyPts))
+			videoPts = session->videoKeyPts;
+		else
+			videoPts = session->firstPcr;
+		session->videoPts = videoPts;
+		session->seekState = 0;
+		session->pcrFound = 1;
+		session->firstPcr = LS_PTS_INVALID;
+		session->videoPosition = 0;
+		session->audioPosition = 0;
+		session->videoLimitPts = LS_PTS_INVALID;
+		session->videoKeyPts = LS_PTS_INVALID;
+		session->videoKeyPosition = 0;
+		session->audioKeyPosition = 0;
+		session->indexCount = 0;
+		session->audioLimitPts = LS_PTS_INVALID;
+		if (pending != 0)
+			lsSessionDropFromPts(session, (SceUInt8 *)stream->spareChunks[2], pending, previousFirst, previousLast,
+				session->pcrPid, session->audioPid);
+		return 0;
+	}
+
+	/* no key frame at the old PTS yet: the data is dropped */
+	if (timeshift) {
+		session->videoIndexCount = session->videoIndexWrite;
+		session->videoIndexRead = session->pcrIndexCount;
+	}
+	if (!(g_lsGlobals.flags & LS_FLAG_PTS_SWITCH))
+		return 0;
+	session->firstPcr = LS_PTS_INVALID;
+	session->videoKeyPts = LS_PTS_INVALID;
+	if (session->videoIndexCount < session->videoIndexWrite)
+		session->videoIndexCount++;
+	if (session->videoIndexRead < session->pcrIndexCount)
+		session->videoIndexRead++;
+	if (session->recordWritten < 32 * LS_TS_PACKET_SIZE)
+		lsSessionEndSeek(session, 0, 1);
+	return LS_ERROR_SEEK_SKIPPED;
+}
+
 /*
  * Drops what the demuxer kept for the next segment; full also forgets the PTS seen and starts
  * the demuxer over. Draining sessions keep their state.
@@ -2570,8 +2961,8 @@ void lsSessionResetDemux(LsSession *session, char full)
 		session->pmtSaved = 0;
 		session->patSaved = 0;
 		session->syncDone = 0;
-		session->flushPending = 0;
-		session->ptsValid = 0;
+		session->seekStep = 0;
+		session->seekRetries = 0;
 		session->videoLimitPts = LS_PTS_INVALID;
 		session->indexCount = 0;
 		session->audioLimitPts = LS_PTS_INVALID;
@@ -2956,165 +3347,4 @@ int lsSessionSwitchVariant(LsSession *session, char seek)
 	if (session->seekState)
 		lsSessionCancelSeek(session, 0);
 	return lsSessionLoadSwitchVariant(session, bandwidths);
-}
-
-/* How many variants the playing program has. */
-SceUInt32 lsSessionVariantCount(const LsSession *session)
-{
-	SceUInt32 *counts = session->variantCounts;
-	SceUInt32 program;
-
-	if (counts == 0)
-		return 0;
-	program = session->programIndex;
-	if (program < session->listedPrograms)
-		return counts[program];
-	return 0;
-}
-
-/* How many of the playing program's first variants (0: all) are not set aside; recording: 1. */
-SceUInt32 lsSessionEnabledVariantCount(const LsSession *session, SceUInt32 limit)
-{
-	SceUInt32 *counts;
-	SceUInt32 program;
-	const int *bandwidths;
-	SceUInt32 count;
-	SceUInt32 index;
-	SceUInt32 enabled;
-
-	if (session->flags & LS_SESSION_FLAG_RECORDING)
-		return 1;
-	counts = session->variantCounts;
-	if (counts == 0)
-		return 0;
-	program = session->programIndex;
-	if (program >= session->listedPrograms)
-		return 0;
-	bandwidths = session->variantBandwidths[program];
-	if (bandwidths == 0)
-		return 0;
-	count = counts[program];
-	if (limit != 0)
-		count = limit;
-	for (index = 0, enabled = 0; index < count; bandwidths++) {
-		if (*bandwidths > 0)
-			enabled++;
-		index++;
-	}
-	return enabled;
-}
-
-/* The playing program's first variant of at least a bandwidth (kbit/s), else its last. */
-SceUInt32 lsSessionVariantForBandwidth(const LsSession *session, SceUInt32 bandwidth)
-{
-	SceUInt32 *counts = session->variantCounts;
-	SceUInt32 program;
-	const int *bandwidths;
-	SceUInt32 count;
-	SceUInt32 index;
-
-	if (counts == 0)
-		return 0;
-	program = session->programIndex;
-	if (program >= session->listedPrograms)
-		return 0;
-	bandwidths = session->variantBandwidths[program];
-	if (bandwidths == 0)
-		return 0;
-	count = counts[program];
-	index = 0;
-	if (count != 0) {
-		SceUInt32 current;
-
-		do {
-			int magnitude = *bandwidths;
-
-			current = index;
-			if (magnitude < 0)
-				magnitude = -magnitude;
-			if (bandwidth <= (SceUInt32)(magnitude / 1000))
-				break;
-			index++;
-			bandwidths++;
-		} while (count > current + 1);
-	}
-	return index;
-}
-
-/* A variant's bandwidth in kbit/s, of the playing program's last variant past its end. */
-SceUInt32 lsSessionVariantBandwidth(const LsSession *session, SceUInt32 variant)
-{
-	SceUInt32 *counts = session->variantCounts;
-	SceUInt32 program;
-	const int *bandwidths;
-	SceUInt32 count;
-	int magnitude;
-
-	if (counts == 0)
-		return 0;
-	program = session->programIndex;
-	if (program >= session->listedPrograms)
-		return 0;
-	bandwidths = session->variantBandwidths[program];
-	if (bandwidths == 0)
-		return 0;
-	count = counts[program];
-	if (count <= variant)
-		variant = count - 1;
-	magnitude = bandwidths[variant];
-	if (magnitude < 0)
-		magnitude = -magnitude;
-	return magnitude / 1000;
-}
-
-/* Whether every variant below the playing one is set aside (or none is listed). */
-char lsSessionIsLowestVariant(const LsSession *session)
-{
-	SceUInt32 variant = session->variantIndex;
-	SceUInt32 program;
-	const int *bandwidths;
-	SceUInt32 index;
-
-	if (variant == 0 || session->variantCounts == 0)
-		return 1;
-	program = session->programIndex;
-	if (program >= session->listedPrograms)
-		return 0;
-	bandwidths = session->variantBandwidths[program];
-	if (bandwidths == 0)
-		return 1;
-	index = 0;
-	do {
-		if (*bandwidths >= 0)
-			break;
-		index++;
-		bandwidths++;
-	} while (index < variant);
-	if (index >= variant)
-		return 1;
-	return 0;
-}
-
-/* Ends catching up with a live playlist. */
-void lsSessionClearCatchUp(LsSession *session)
-{
-	session->failingOver = 0;
-	session->catchingUp = 0;
-	session->failoverExhausted = 0;
-	session->failoverDirection = 0;
-	session->failoverTries = 0;
-	session->failoverCount = 0;
-}
-
-/* Whether the session may switch variants by bandwidth: no fixed variant or bandwidth asked for. */
-char lsSessionAdaptsBandwidth(const LsSession *session)
-{
-	const LsStream *stream;
-
-	if (session->flags & LS_SESSION_FLAG_RECORDING)
-		return 0;
-	stream = session->stream;
-	if (stream->requestedBandwidth != 0 || stream->requestedVariant != -1)
-		return 0;
-	return !session->failoverExhausted && (session->failoverCount == 0 || session->failoverTries != 0);
 }

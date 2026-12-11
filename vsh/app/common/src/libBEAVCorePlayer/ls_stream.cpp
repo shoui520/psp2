@@ -1465,6 +1465,138 @@ int lsStreamGetStartTime(LsStream *stream, SceUInt64 *time)
 }
 
 /*
+ * Describes a segment of the playing playlist, the one being read when number is negative, into
+ * segment, *size bytes with the strings the flags ask for; without segment, *size answers the
+ * size needed.
+ */
+int lsStreamDescribeSegment(LsStream *stream, int number, char flags, LsStreamSegment *segment, SceSize *size)
+{
+	int result = LS_ERROR_NO_SESSION;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (size == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_SESSION_ABORTED;
+		if (!session->abort) {
+			LsPlaylist *playlist = session->playlist;
+
+			result = LS_ERROR_NO_PLAYLIST;
+			if (playlist != 0) {
+				int found = session->currentSequence;
+				char bySequence = 0;
+				char recorded;
+				SceSize urlSize = 0;
+				SceSize keyUrlSize = 0;
+				SceSize ivSize = 0;
+				SceSize needed;
+				int status = 0;
+				LsM3u8SegmentDesc desc;
+
+				if (number >= 0)
+					found = number;
+				if (flags & LS_STREAM_SEGMENT_BY_SEQUENCE) {
+					if (number < 0)
+						found = session->segmentSequence;
+					bySequence = 1;
+				}
+				if (flags & LS_STREAM_SEGMENT_IV)
+					ivSize = session->ivSize;
+				recorded = (session->flags & LS_SESSION_FLAG_RECORDING) != 0;
+				lsMutexUnlock(g_lsGlobals.mutex);
+
+				if (flags & (LS_STREAM_SEGMENT_URL | LS_STREAM_SEGMENT_KEY_URL)) {
+					status = lsPlaylistDescribeSegment(playlist, found, bySequence, 0, 0,
+						(flags & LS_STREAM_SEGMENT_URL) ? &urlSize : 0, 0,
+						(flags & LS_STREAM_SEGMENT_KEY_URL) ? &keyUrlSize : 0, recorded);
+					if (status != 0) {
+						switch (status) {
+						case LS_M3U8_ERROR_NOT_LOADED:
+							break;
+						case LS_M3U8_ERROR_INVALID:
+							result = LS_ERROR_INVALID_BUFFER;
+							break;
+						default:
+							result = LS_ERROR_SESSION_ABORTED;
+							break;
+						}
+						if (segment == 0)
+							*size = 0;
+						return result;
+					}
+				}
+				needed = sizeof(LsStreamSegment) + urlSize + keyUrlSize + ivSize;
+				if (segment == 0)
+					*size = needed;
+				if (segment != 0) {
+					char *next;
+					char *url;
+					char *keyUrl;
+					char *iv;
+
+					if (*size < needed)
+						return LS_ERROR_INVALID_BUFFER;
+					next = (char *)(segment + 1);
+					url = 0;
+					if (flags & LS_STREAM_SEGMENT_URL) {
+						url = next;
+						next += urlSize;
+					}
+					keyUrl = 0;
+					if ((flags & LS_STREAM_SEGMENT_KEY_URL) && keyUrlSize != 0) {
+						keyUrl = next;
+						next += keyUrlSize;
+					}
+					iv = 0;
+					if ((flags & LS_STREAM_SEGMENT_IV) && ivSize != 0)
+						iv = next;
+					status = lsPlaylistDescribeSegment(playlist, found, bySequence, &desc, url,
+						url ? &urlSize : 0, keyUrl, keyUrl ? &keyUrlSize : 0, recorded);
+					if (status == 0) {
+						if (iv != 0 && ivSize != 0)
+							sceClibMemcpy_safe(iv, desc.iv, ivSize);
+						segment->url = url;
+						segment->keyUrl = keyUrl;
+						segment->reserved[0] = 0;
+						segment->reserved[1] = 0;
+						segment->sequence = desc.sequence;
+						segment->number = desc.number;
+						segment->duration = desc.duration;
+						segment->start = desc.start;
+						segment->bandwidth = desc.bandwidth;
+						segment->encrypted = desc.keyMethod != 0;
+						segment->discontinuity = desc.discontinuity;
+						segment->local = desc.local;
+					}
+				}
+				switch (status) {
+				case 0:
+					result = 0;
+					break;
+				case LS_M3U8_ERROR_NOT_LOADED:
+					break;
+				case LS_M3U8_ERROR_INVALID:
+					result = LS_ERROR_INVALID_BUFFER;
+					break;
+				default:
+					result = LS_ERROR_SESSION_ABORTED;
+					break;
+				}
+				return result;
+			}
+		}
+	}
+	lsMutexUnlock(g_lsGlobals.mutex);
+	return result;
+}
+
+/*
  * Copies a query the session appends to its URLs into buffer, *size bytes; *size answers its
  * length. Query 0 needs no playlist.
  */
@@ -1532,6 +1664,69 @@ int lsStreamGetLastError(LsStream *stream, int *error)
 	}
 	*error = value;
 	lsMutexUnlock(mutex);
+	return result;
+}
+
+/* A segment's EXT-X-PROGRAM-DATE-TIME text into text, size bytes; the last segment's when number is out of range. */
+int lsStreamGetDateTime(LsStream *stream, int number, char *text, SceSize size)
+{
+	int result;
+	LsSession *session;
+	LsPlaylist *playlist;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (text == 0 || size < 32)
+		return LS_ERROR_INVALID_ARGUMENT;
+	result = LS_ERROR_NO_SESSION;
+	playlist = 0;
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		int last = session->variantNumbers[session->variantIndex];
+
+		playlist = session->playlist;
+		if (number < 0 || (SceUInt32)number > (SceUInt32)last)
+			number = last;
+	}
+	lsMutexUnlock(g_lsGlobals.mutex);
+	if (session != 0) {
+		result = LS_ERROR_SESSION_ABORTED;
+		if (!session->abort) {
+			result = LS_ERROR_NO_PLAYLIST;
+			if (playlist != 0) {
+				SceSize length = 0;
+				int status = lsPlaylistGetDateTime(playlist, number, 0, &length);
+
+				if (status == 0) {
+					if (length == 0)
+						status = LS_M3U8_ERROR_NOT_FOUND;
+					else if (size < length)
+						status = LS_M3U8_ERROR_INVALID;
+					else
+						status = lsPlaylistGetDateTime(playlist, number, text, &length);
+				}
+				switch (status) {
+				case 0:
+					result = 0;
+					break;
+				case LS_M3U8_ERROR_NOT_LOADED:
+					break;
+				case LS_M3U8_ERROR_INVALID:
+					result = LS_ERROR_INVALID_BUFFER;
+					break;
+				case LS_M3U8_ERROR_NOT_FOUND:
+					result = LS_ERROR_NO_SEGMENT;
+					break;
+				default:
+					result = LS_ERROR_SESSION_ABORTED;
+					break;
+				}
+			}
+		}
+	}
 	return result;
 }
 

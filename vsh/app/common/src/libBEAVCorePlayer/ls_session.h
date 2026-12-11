@@ -135,9 +135,9 @@ typedef struct LsSessionInfo {
 	SceUInt32 droppedPackets;	/* nothing in this build sets it */
 	SceUInt32 discontinuities;
 	SceUInt32 continuityErrors;
-	float firstPtsSeconds;
-	float lastPtsSeconds;
-	int recording;
+	float seekStartOffset;		/* milliseconds the matched switch started after the old variant's first PTS */
+	float seekEndOffset;		/* and its key frame after the old variant's last PTS */
+	int seekRetries;		/* the segments the matched switch moved by */
 	SceUInt32 resyncs;
 	SceUInt32 restarts;
 } LsSessionInfo;
@@ -177,7 +177,9 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_VARIANTS		32	/* the variants a session tracks per program */
 #define LS_SESSION_QUERIES		4
 #define LS_SESSION_MODE_EXACT		1	/* start at the time asked for, not its segment */
+#define LS_SESSION_SEEK_RESTART		1	/* the switch restarts the new variant's playlist */
 #define LS_SESSION_SEEK_MATCH		2	/* the new variant is read for the PTS range the old one played */
+#define LS_SESSION_SEEK_KEY		3	/* the new variant is read up to the key frame at the old PTS */
 #define LS_SESSION_SEEK_PCR		4	/* the seek waits for the PCR index */
 #define LS_SESSION_SEEK_READ_SIZE	(384 * LS_TS_PACKET_SIZE)	/* the reads while matching */
 #define LS_SESSION_QUERY_SHARED		0	/* also for playlists with LS_SESSION_FLAG_QUERY_PLAYLIST */
@@ -416,7 +418,7 @@ typedef struct LsSession {
 	int seekOriginSequence;		/* where the seek started: the sequence and the variant */
 	int seekOriginVariant;
 	int seekOriginPrevious;		/* previousVariant when the seek started */
-	int firstNumber;
+	SceUInt32 variantSegments;	/* played since the variant was switched to */
 	void *cacheEntry;
 	void *recordHandle;
 	int recordError;
@@ -462,7 +464,7 @@ typedef struct LsSession {
 	SceUInt32 trickSize;
 	int trickTime;			/* where the trick play starts; negative: at the start position */
 	SceUInt32 stallCount;		/* the reader stalled */
-	SceUInt32 decodedCount;
+	SceUInt32 slowCount;		/* measurements in a row below the variant's bandwidth */
 	int lastPluginError;		/* of the last plugin call that failed */
 	int retries;
 	int retryErrors;
@@ -512,8 +514,8 @@ typedef struct LsSession {
 	char segmentDone;
 	char variantDone;
 	char loadPending;
-	char flushPending;
-	char ptsValid;
+	char seekStep;			/* -1 or 1: the matching switch last moved a segment back or on */
+	SceUInt8 seekRetries;		/* the segments it moved by, at most 5 */
 	char patSaved;			/* pat holds the last PAT packet */
 	char pmtSaved;
 	char previousPatSaved;
@@ -524,8 +526,8 @@ typedef struct LsSession {
 	char syncDone;
 	char packedAudio;		/* the segments are ADTS audio with ID3 timestamps, converted to TS */
 	char metadataSent;
-	char demuxReset;
-	char liveEdge;
+	char switchedUp;		/* the last check picked a higher variant */
+	char switchedDown;		/* ... or a lower one */
 	char failingOver;		/* lsSessionFailOver is trying other variants */
 	char catchingUp;
 	char failoverExhausted;	/* every variant was tried */
@@ -592,7 +594,8 @@ SceUInt64 lsRecordIndexFindBefore(const LsRecordIndex *index, SceInt64 pts, SceI
 int lsSessionOpenSegment(LsSession *session, const char *url);
 int lsSessionSeekSegment(LsSession *session, SceUInt64 offset);
 int lsSessionReadSegment(LsSession *session, char *data, SceUInt32 size, SceUInt32 *read);
-int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size);
+int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size, SceUInt64 position);
+int lsSessionSeekData(LsSession *session, char *data, SceSize size, SceSize *kept);
 int lsSessionSeekRecord(LsSession *session, SceUInt64 position);
 void lsSessionSetRecordedDuration(LsSession *session);
 int lsSessionFindRequestedProgram(const LsStream *stream, const LsSession *session, SceUInt32 *index);
@@ -606,7 +609,6 @@ void lsSessionPlaylistListener(SceUInt32 programId, SceUInt32 variant, int bandw
 int lsSessionApplyQuery(LsSession *session, int index, char **url);
 void lsSessionSetStartPosition(LsSession *session, int position);
 void lsStreamFinishVariantSwitch(LsStream *stream, LsSession *session, SceUInt32 bandwidth);
-SceUInt32 lsSessionVariantForBandwidth(const LsSession *session, SceUInt32 bandwidth);
 int lsStreamSetProgram(LsStream *stream, int program);
 int lsStreamSetVariant(LsStream *stream, int variant);
 int lsStreamFindVariant(LsStream *stream, int variant, struct LsPlaylist **playlist, int *programId, int *index);
@@ -629,9 +631,19 @@ void lsSessionDestroy(LsSession *session);
 void lsSessionReset(LsSession *session);
 void lsSessionAbort(LsSession *session);
 SceUInt32 lsStreamClampBandwidth(const LsStream *stream, SceUInt32 bandwidth);
+int lsSessionSelectVariantBelow(LsSession *session, SceUInt32 bandwidth);
 int lsSessionEndSeek(LsSession *session, char success, char reload);
 int lsSessionSwitchVariant(LsSession *session, char seek);
+
+/* ls_variant.cpp */
+int lsSessionAdaptVariant(LsSession *session, SceUInt32 bandwidth, char jump, char hold, char seek);
+SceUInt32 lsSessionVariantCount(const LsSession *session);
+SceUInt32 lsSessionEnabledVariantCount(const LsSession *session, SceUInt32 limit);
+SceUInt32 lsSessionVariantForBandwidth(const LsSession *session, SceUInt32 bandwidth);
+SceUInt32 lsSessionVariantBandwidth(const LsSession *session, SceUInt32 variant);
+char lsSessionIsLowestVariant(const LsSession *session);
 void lsSessionClearCatchUp(LsSession *session);
+char lsSessionAdaptsBandwidth(const LsSession *session);
 
 /* ls_session_loop.cpp */
 void lsSessionResetState(LsSession *session);

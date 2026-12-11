@@ -184,8 +184,8 @@ int lsGlobalsInit(const LsInitParam *param)
 	g_lsGlobals.targetDurationPercent = param->targetDurationPercent;
 	g_lsGlobals.minimumSegments = param->minimumSegments;
 	g_lsGlobals.bufferPercent = param->bufferPercent;
-	g_lsGlobals.switchUpSegments = param->switchUpSegments;
 	g_lsGlobals.switchUpBuffer = param->switchUpBuffer;
+	g_lsGlobals.switchUpSegments = param->switchUpSegments;
 	g_lsGlobals.bandwidthHistory = param->bandwidthHistory > LS_BANDWIDTH_HISTORY_MAX ? LS_BANDWIDTH_HISTORY_MAX :
 		param->bandwidthHistory;
 	g_lsGlobals.switchDownSegments = param->switchDownSegments;
