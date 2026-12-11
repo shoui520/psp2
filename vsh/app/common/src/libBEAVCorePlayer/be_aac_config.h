@@ -46,7 +46,7 @@ private:
 	uint8_t m_extensionAudioObjectType;
 	uint8_t m_extensionSamplingFrequencyIndex;
 	int m_extensionSamplingFrequency;
-	uint8_t m_frameLengthFlag;
+	uint8_t m_extensionChannelConfiguration;
 };
 
 #endif

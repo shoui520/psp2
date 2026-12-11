@@ -151,6 +151,58 @@ public:
 	}
 };
 
+#define BE_STREAM_PERM_WRITE 2
+#define BE_STREAM_PERM_APPEND 4
+#define BE_STREAM_PERM_TRUNCATE 8
+
+class BeFileStream : public BeRandomAccessStream {
+public:
+	BeFileStream();
+	virtual ~BeFileStream();
+	static BeStream *Create(const char *url);
+	static int GetVersion() { return 2; }
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_STREAM_KIND_RANDOM_ACCESS || kind == BE_STREAM_KIND;
+	}
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (!this || !iface)
+			return false;
+		iface->object = this;
+		iface->kind = BE_STREAM_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
+	virtual bool Open(const char *url, int perm, const BeStreamOption *option);
+	virtual void Close();
+	virtual bool IsOpen();
+	virtual SceInt64 Read(void *buffer, SceUInt32 size);
+	virtual SceInt64 Write(const void *buffer, SceUInt32 size);
+	virtual SceInt64 GetSize();
+	virtual SceInt64 GetPosition();
+	virtual bool IsAvailable() { return m_file != -1; }
+	virtual int Flush();
+	virtual SceInt64 Seek(SceInt64 offset, int whence);
+	virtual bool IsSeekable() { return true; }
+	virtual SceInt64 ReadAt(void *buffer, SceUInt32 size, SceInt64 offset);
+	virtual SceInt64 WriteAt(const void *buffer, SceUInt32 size, SceInt64 offset);
+
+private:
+	SceUID m_file;
+	SceInt64 m_size;
+	SceInt64 m_position;
+	int m_mutex;
+};
+
+typedef BeStream *(*BeStreamCreator)(const char *url);
+bool beStreamInit();
+bool beStreamTerm();
+bool beStreamRegister(BeStreamCreator creator);
+bool beStreamUnregister(BeStreamCreator creator);
+
 class BeHttpStream : public BeRandomAccessStream {
 public:
 	BeHttpStream();

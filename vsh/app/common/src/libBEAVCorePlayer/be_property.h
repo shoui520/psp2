@@ -136,8 +136,12 @@ public:
 
 	bool Add(T item)
 	{
-		int index = Count();
+		return SetAt(Count(), item);
+	}
 
+	/* Puts item in the slot at index, which may be the one after the last; false past that. */
+	bool SetAt(int index, T item)
+	{
 		Lock();
 		if (index > Count() || m_items == 0) {
 			Unlock();
@@ -166,6 +170,46 @@ public:
 				beOsAtomicIncrement32(&m_count);
 		}
 		m_items[index] = item;
+		Unlock();
+		return true;
+	}
+
+	/* Puts item before the one at index, moving the items from there on up; false past the end. */
+	bool Insert(int index, T item)
+	{
+		int count;
+
+		Lock();
+		count = Count();
+		if (count < index || m_items == 0) {
+			Unlock();
+			return false;
+		}
+		if (count == index) {
+			Unlock();
+			return SetAt(index, item);
+		}
+		if (count + 1 >= (int)m_capacity) {
+			int oldCapacity = beOsAtomicCompareAndSwap32(&m_capacity, 0, 0);
+			int newCapacity = oldCapacity + m_growth;
+			T *items = (T *)beMalloc(newCapacity * sizeof(T));
+			T *oldItems = m_items;
+			int copied;
+
+			if (items == 0) {
+				Unlock();
+				return false;
+			}
+			g_beClibMemset(items, 0, newCapacity * sizeof(T));
+			for (copied = 0; copied < oldCapacity; copied++)
+				items[copied] = oldItems[copied];
+			m_items = items;
+			beOsAtomicExchange32(&m_capacity, newCapacity);
+			beFree(oldItems);
+		}
+		g_beClibMemmove(&m_items[index + 1], &m_items[index], (count - index) * sizeof(T));
+		m_items[index] = item;
+		beOsAtomicIncrement32(&m_count);
 		Unlock();
 		return true;
 	}

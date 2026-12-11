@@ -14,8 +14,12 @@
 #include "be_kind.h"
 #include "be_component.h"
 #include "be_message.h"
+#include "be_component_desc.h"
 #include "be_port.h"
 #include "be_cc_data.h"
+
+/* The descriptor that ties caption data to the access unit it came with. */
+#define BE_DESC_KIND_CC_DATA	21000
 
 #define BE_CC_MESSAGE_PUSH	5000	/* queue the data and answer its number */
 #define BE_CC_MESSAGE_DELIVER	5001	/* send the numbered data to the owner */
@@ -33,6 +37,70 @@ public:
 class BeCcDataMessage : public BeMessage {
 public:
 	BeCcDataRequest m_request;
+};
+
+/*
+ * What BE_CC_MESSAGE_DELIVER carries: the number of the data to deliver, and age set to 1
+ * when the frame it goes with is an I picture, which makes the data still queued older.
+ */
+class BeCcDeliverRequest {
+public:
+	BeCcDeliverRequest()
+	{
+		number = 0;
+		age = 0;
+	}
+
+	virtual ~BeCcDeliverRequest()
+	{
+		number = 0;
+	}
+
+	uint16_t number;
+	uint8_t age;
+};
+
+class BeCcDeliverMessage : public BeMessage {
+public:
+	BeCcDeliverMessage()
+	{
+		Renew(BE_CC_MESSAGE_DELIVER);
+	}
+
+	BeCcDeliverRequest m_request;
+};
+
+/*
+ * The data of BE_DESC_KIND_CC_DATA: the number the closed-caption component gave the caption
+ * data that came with the access unit, and that component.
+ */
+class BeCcDataRefData {
+public:
+	BeCcDataRefData()
+	{
+		number = 0;
+		component = 0;
+	}
+
+	virtual ~BeCcDataRefData() {}
+
+	uint16_t number;
+	BeComponent *component;
+};
+
+class BeCcDataRefDesc : public BeComponentDesc {
+public:
+	BeCcDataRefDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_CC_DATA;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeCcDataRefDesc() {}
+
+	BeCcDataRefData m_data;
 };
 
 class BeCcInPort : public BeMport {

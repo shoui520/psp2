@@ -6,6 +6,7 @@
  */
 
 #include <skeleton.h>
+#include <stdarg.h>
 #include <kernel/modulemgr.h>
 #include "be_log.h"
 #include "be_mem.h"
@@ -86,7 +87,52 @@ STUB(SceBEAVCorePlayer_55D39AE7)
 STUB(SceBEAVCorePlayer_B7CB37ED)
 STUB(SceBEAVCorePlayer_CC146E6F)
 STUB(SceBEAVCorePlayer_EC2E1931)
-STUB(SceBEAVCorePlayer_F4436962)
-STUB(SceBEAVCorePlayer_F71D6812)
+
+bool SceBEAVCorePlayer_F71D6812(int index, ...)
+{
+	va_list args;
+	int value;
+
+	va_start(args, index);
+	switch (index) {
+	case 0: case 2: case 4: case 5: case 6: case 8: case 10: case 12:
+	case 14: case 15: case 16: case 17: case 21: case 22: case 24:
+		value = va_arg(args, SceUInt32);
+		break;
+	case 1: case 3: case 7: case 9: case 11: case 13: case 23: case 25:
+	case 26: case 27: case 28: case 29: case 30: case 31:
+		value = va_arg(args, int);
+		break;
+	case 18: case 19: case 20: case 32:
+		value = static_cast<SceUInt8>(va_arg(args, int));
+		break;
+	default:
+		va_end(args);
+		return true;
+	}
+	va_end(args);
+	return beParamSet(index, value);
+}
+
+/* The firmware clears its local argument slot and reports whether the index is valid.
+ * It does not write through a caller-supplied pointer. */
+bool SceBEAVCorePlayer_F4436962(int index, BeParam value, ...)
+{
+	BeParam *param = beParamGet(index);
+
+	g_beClibMemset(&value, 0, sizeof(value));
+	if (param == 0)
+		return false;
+	switch (index) {
+	case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+	case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
+	case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23:
+	case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31:
+	case 32:
+		return true;
+	default:
+		return false;
+	}
+}
 
 }
