@@ -25,6 +25,7 @@
 #define BE_COMPONENT_REGISTRY_BUCKETS	64
 
 /* The message ids handled as commands. */
+#define BE_MESSAGE_COMMAND_MIN	1
 #define BE_MESSAGE_COMMAND_MAX	1000
 
 class BeMessage;

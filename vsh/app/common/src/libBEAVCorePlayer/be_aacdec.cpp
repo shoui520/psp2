@@ -1067,7 +1067,7 @@ void BeAacdec::Run()
 					if (out->Set(buffer, frameSize, BE_PAYLOAD_FLAG_BORROWED, BE_PAYLOAD_TAG_AFRAME,
 						     link, bufferOwner) &&
 					    m_outPort->Push(out, 0)) {
-						out->m_offset = frameSize;
+						out->m_length = frameSize;
 						m_outPort->Flush();
 					} else {
 						delete out;
@@ -1105,7 +1105,7 @@ void BeAacdec::Run()
 				if (out->Set(buffer, pcmSize, BE_PAYLOAD_FLAG_BORROWED, BE_PAYLOAD_TAG_AFRAME, link,
 					     bufferOwner) &&
 				    m_outPort->Push(out, 0)) {
-					out->m_offset = pcmSize;
+					out->m_length = pcmSize;
 					m_outPort->Flush();
 					buffer = 0;
 				} else {

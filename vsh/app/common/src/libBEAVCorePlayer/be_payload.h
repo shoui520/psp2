@@ -20,6 +20,7 @@
 /* The tags, eight characters read as one big-endian number. */
 #define BE_PAYLOAD_TAG_RAWDATA		0x7261776461746100ULL	/* "rawdata" */
 #define BE_PAYLOAD_TAG_ESSTREAM		0x657373747265616DULL	/* "esstream" */
+#define BE_PAYLOAD_TAG_AVSTREAM		0x617673747265616DULL	/* "avstream" */
 
 class BePayload;
 class BeComponentLink;
@@ -66,7 +67,7 @@ public:
 
 	void *m_data;
 	uint32_t m_size;
-	uint32_t m_offset;
+	uint32_t m_length;		/* the bytes of m_data in use */
 	uint16_t m_flags;
 	BeComponentLink *m_links;
 	SceUInt64 m_tag;

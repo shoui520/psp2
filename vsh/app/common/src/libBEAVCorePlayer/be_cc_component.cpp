@@ -130,13 +130,6 @@ BePortBase *BeCcComponent::GetPort(BePropertySet *properties)
 	return port;
 }
 
-static inline void beMportCapabilitiesDestroy(void)
-{
-	if (g_beMportCapabilities != 0)
-		delete g_beMportCapabilities;
-	g_beMportCapabilities = 0;
-}
-
 /* Fills the component's capabilities: the closed-caption decoder id. */
 static inline bool beCcCapabilitiesFill(void)
 {
@@ -154,68 +147,7 @@ static inline bool beCcCapabilitiesFill(void)
 
 BeComponentCreator beCcComponentRegister(void)
 {
-	if (g_beMportCapabilities == 0) {
-		BePropertySet *capabilities;
-		BeMportNoProperty *number;
-		BeMportKindProperty *kind;
-		BeAvDataIdProperty *dataId;
-		BeMportDataCapProperty *dataCap;
-
-		g_beMportCapabilities = new BePropertySet;
-		if (g_beMportCapabilities == 0)
-			return 0;
-		if (!g_beMportCapabilities->Init()) {
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		/* any port number and kind, raw data, no data cap */
-		capabilities = g_beMportCapabilities;
-		if (capabilities == 0) {
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		number = new BeMportNoProperty;
-		if (number == 0) {
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		if (!number->SetSupported() || !capabilities->Add(number)) {
-			delete number;
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		kind = new BeMportKindProperty;
-		if (kind == 0) {
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		if (!kind->SetSupported() || !capabilities->Add(kind)) {
-			delete kind;
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		dataId = new BeAvDataIdProperty;
-		if (dataId == 0) {
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		if (!dataId->Set(BE_AVDATAID_RAWDATA) || !capabilities->Add(dataId)) {
-			delete dataId;
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		dataCap = new BeMportDataCapProperty;
-		if (dataCap == 0) {
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-		if (!dataCap->Set(0) || !capabilities->Add(dataCap)) {
-			delete dataCap;
-			beMportCapabilitiesDestroy();
-			return 0;
-		}
-	}
-	if (g_beMportCapabilities == 0)
+	if (beMportCapabilitiesGet() == 0)
 		return 0;
 	if (g_beCcCapabilities == 0) {
 		g_beCcCapabilities = new BePropertySet;

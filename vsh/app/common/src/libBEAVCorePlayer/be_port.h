@@ -335,6 +335,102 @@ public:
 	BePayload *m_payload;
 };
 
+inline void beMportCapabilitiesDestroy(void)
+{
+	if (g_beMportCapabilities != 0)
+		delete g_beMportCapabilities;
+	g_beMportCapabilities = 0;
+}
+
+/*
+ * The plain media port's capabilities, made on first use: any port number and kind, raw data, no
+ * data cap. 0 when they cannot be made.
+ */
+inline BePropertySet *beMportCapabilitiesGet(void)
+{
+	BePropertySet *capabilities;
+	BeMportNoProperty *number;
+	BeMportKindProperty *kind;
+	BeAvDataIdProperty *dataId;
+	BeMportDataCapProperty *dataCap;
+
+	if (g_beMportCapabilities == 0) {
+		g_beMportCapabilities = new BePropertySet;
+		if (g_beMportCapabilities == 0)
+			return 0;
+		if (!g_beMportCapabilities->Init()) {
+			beMportCapabilitiesDestroy();
+			return 0;
+		}
+		capabilities = g_beMportCapabilities;
+		do {
+			if (capabilities == 0)
+				break;
+			number = new BeMportNoProperty;
+			if (number == 0)
+				break;
+			if (!number->SetSupported() || !capabilities->Add(number)) {
+				delete number;
+				break;
+			}
+			kind = new BeMportKindProperty;
+			if (kind == 0)
+				break;
+			if (!kind->SetSupported() || !capabilities->Add(kind)) {
+				delete kind;
+				break;
+			}
+			dataId = new BeAvDataIdProperty;
+			if (dataId == 0)
+				break;
+			if (!dataId->Set(BE_AVDATAID_RAWDATA) || !capabilities->Add(dataId)) {
+				delete dataId;
+				break;
+			}
+			dataCap = new BeMportDataCapProperty;
+			if (dataCap == 0)
+				break;
+			if (!dataCap->Set(0) || !capabilities->Add(dataCap)) {
+				delete dataCap;
+				break;
+			}
+			return g_beMportCapabilities;
+		} while (0);
+		beMportCapabilitiesDestroy();
+		return 0;
+	}
+	return g_beMportCapabilities;
+}
+
+/* A plain media port; 0 while the port capabilities are not registered. */
+inline BeMport *beMportCreate(void)
+{
+	BeMport *port;
+
+	if (g_beMportCapabilities != 0)
+		port = new BeMport;
+	else
+		port = 0;
+	return port;
+}
+
+/* Hands message straight to component, from no port: commands once per serial. */
+inline bool beComponentDeliver(BeComponent *component, BeMessage *message)
+{
+	bool result;
+
+	if (message->GetId() >= BE_MESSAGE_COMMAND_MIN && message->GetId() <= BE_MESSAGE_COMMAND_MAX) {
+		result = true;
+		if (message->GetSerial() != component->m_lastSerial) {
+			result = component->HandleCommand(message);
+			component->m_lastSerial = message->GetSerial();
+		}
+	} else {
+		result = component->HandleMessage(message, 0);
+	}
+	return result;
+}
+
 /* The data of BE_EVENT_PORT_TO_CONNECT: the new port and the kind of descriptor it carries. */
 class BePortEventData {
 public:

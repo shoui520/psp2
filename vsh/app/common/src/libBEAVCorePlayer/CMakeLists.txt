@@ -22,6 +22,7 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	be_avcdec_property.cpp
 	be_mp3dec.cpp
 	be_mp3_unmapmem_property.cpp
+	be_ringbuf.cpp
 	ls_util.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
@@ -103,7 +104,7 @@ set_source_files_properties(be_au_ticket.cpp PROPERTIES
 set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_info.cpp
 	be_object_manager.cpp be_component_desc.cpp be_plugin.cpp be_cc_component.cpp be_auman.cpp
 	be_property.cpp be_cc_data_queue.cpp be_aacdec_port.cpp be_aacdec.cpp
-	be_mp3dec_port.cpp be_mp3dec.cpp PROPERTIES
+	be_mp3dec_port.cpp be_mp3dec.cpp be_ringbuf.cpp PROPERTIES
 	COMPILE_OPTIONS -O3)
 
 # the components at 0x81070000..0x81090000: events, the closed-caption data queue, player
@@ -137,6 +138,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_aac_config.cpp
 	be_isobmf.cpp
 	be_isobmf_track.cpp
+	be_file.cpp
 	be_stubs_w9.cpp
 )
 # the parameter set readers inline their length lookups

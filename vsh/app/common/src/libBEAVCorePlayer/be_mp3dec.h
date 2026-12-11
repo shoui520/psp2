@@ -96,7 +96,7 @@ public:
 	}
 };
 
-class BeMp3dec : public BeDecoderComponent {
+class BeMp3dec : public BeDecoderComponent<BE_KIND_MP3DEC> {
 public:
 	BeMp3dec();
 	/* Deletes the decoder and gives back the codec engine's memory and its block. */

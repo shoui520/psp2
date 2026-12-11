@@ -12,6 +12,7 @@
 #include <scetypes.h>
 #include "be_object.h"
 #include "be_component.h"
+#include "be_kind.h"
 #include "be_component_desc.h"
 #include "be_event.h"
 #include "be_message.h"
@@ -34,7 +35,8 @@
 #define BE_STREAM_KIND_MP3	10007
 #define BE_STREAM_KIND_AAC	10008
 
-/* A decoder component. */
+/* A decoder component; each component kind has its own. */
+template <int kind>
 class BeDecoderComponent : public BeAvComponent {
 public:
 	virtual ~BeDecoderComponent() {}

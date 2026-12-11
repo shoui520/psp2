@@ -95,7 +95,7 @@ public:
 	}
 };
 
-class BeAacdec : public BeDecoderComponent {
+class BeAacdec : public BeDecoderComponent<BE_KIND_AACDEC> {
 public:
 	BeAacdec();
 	/* Deletes the decoder and gives back the codec engine's memory and its block. */

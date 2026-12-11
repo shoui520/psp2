@@ -24,6 +24,9 @@
 #define BE_COMMAND_SEEK		6
 
 /* Messages between components; the names are ours. */
+#define BE_MESSAGE_STREAM_READ		1001	/* the stream's next bytes */
+#define BE_MESSAGE_STREAM_READ_AT	1003	/* the stream's bytes at an offset */
+#define BE_MESSAGE_STREAM_SEEK		1005	/* move the stream's read position */
 #define BE_MESSAGE_AU_TICKET		1006	/* take a ticket for the next AU */
 #define BE_MESSAGE_BUFFER_QUERY		3000	/* how much the receiving port's stream holds */
 #define BE_MESSAGE_FEED			3001	/* start or stop feeding the sender */
@@ -137,6 +140,76 @@ public:
 class BeSeekMessage : public BeMessage {
 public:
 	BeSeekRequest m_seek;
+};
+
+/* What BE_MESSAGE_STREAM_READ asks for: at most size bytes, into buffer when it is given. */
+class BeStreamReadRequest {
+public:
+	BeStreamReadRequest()
+	{
+		size = 0;
+		buffer = 0;
+	}
+
+	virtual ~BeStreamReadRequest() {}
+
+	SceUInt32 size;
+	void *buffer;
+};
+
+class BeStreamReadMessage : public BeMessage {
+public:
+	BeStreamReadMessage()
+	{
+		Renew(BE_MESSAGE_STREAM_READ);
+	}
+
+	BeStreamReadRequest m_request;
+};
+
+/* What BE_MESSAGE_STREAM_READ_AT asks for: the same from a stream offset. */
+class BeStreamReadAtRequest {
+public:
+	virtual ~BeStreamReadAtRequest() {}
+
+	SceInt64 offset;
+	SceUInt32 size;
+	void *buffer;
+};
+
+class BeStreamReadAtMessage : public BeMessage {
+public:
+	BeStreamReadAtRequest m_request;
+};
+
+/* BeStreamSeekRequest's origins. */
+#define BE_STREAM_SEEK_SET	0
+#define BE_STREAM_SEEK_CUR	1
+#define BE_STREAM_SEEK_END	2	/* offset counts back from the end */
+
+/* What BE_MESSAGE_STREAM_SEEK carries: where the stream is read next. */
+class BeStreamSeekRequest {
+public:
+	BeStreamSeekRequest()
+	{
+		offset = 0;
+		origin = BE_STREAM_SEEK_SET;
+	}
+
+	virtual ~BeStreamSeekRequest() {}
+
+	SceInt64 offset;
+	int origin;
+};
+
+class BeStreamSeekMessage : public BeMessage {
+public:
+	BeStreamSeekMessage()
+	{
+		Renew(BE_MESSAGE_STREAM_SEEK);
+	}
+
+	BeStreamSeekRequest m_request;
 };
 
 #define BE_SEEK_HAS_MODE	0x1

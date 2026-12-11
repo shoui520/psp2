@@ -41,7 +41,7 @@ bool BePayload::Set(const void *data, uint32_t size, uint16_t flags, SceUInt64 t
 		g_beClibMemcpy(m_data, data, size);
 	}
 	m_size = size;
-	m_offset = 0;
+	m_length = 0;
 	m_flags = flags;
 	m_tag = tag;
 	m_owner = owner;
@@ -54,7 +54,7 @@ BePayload::BePayload()
 	m_data = 0;
 	m_size = 0;
 	m_links = 0;
-	m_offset = 0;
+	m_length = 0;
 	m_flags = 0;
 	m_owner = 0;
 	m_tag = BE_PAYLOAD_TAG_RAWDATA;

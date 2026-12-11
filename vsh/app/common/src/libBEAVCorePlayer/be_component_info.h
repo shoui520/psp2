@@ -61,15 +61,16 @@ public:
 		m_kind = BE_KIND_RINGBUF;
 		m_windowOffset = 0;
 		m_position = 0;
-		m_counters[0] = 0;
-		m_counters[1] = 0;
+		m_bitrate = 0;
+		m_averageBitrate = 0;
 	}
 
 	int m_size;			/* one less than the buffer's capacity */
 	int m_level;			/* the bytes buffered */
 	SceInt64 m_windowOffset;	/* the stream offset of the buffer's first byte */
 	SceInt64 m_position;		/* the stream offset read next */
-	SceInt64 m_counters[2];		/* two counters the ring buffer zeroes and reports as they are */
+	SceInt64 m_bitrate;		/* bits per second received over the last half second */
+	SceInt64 m_averageBitrate;	/* the same, smoothed over six measurements */
 };
 
 /* A transport stream demultiplexer's input rates and the size it reads at once. */
