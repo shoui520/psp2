@@ -246,8 +246,8 @@ int lsStreamQueueUrl(LsStream *stream, const char *url, int variant, int mode, S
 		return LS_ERROR_INVALID_URL;
 	if (session == 0)
 		return LS_ERROR_INVALID_ARGUMENT;
-	if ((flags & (LS_SESSION_FLAG_FIXED_VARIANT | LS_SESSION_FLAG_RECORDING)) ==
-		(LS_SESSION_FLAG_FIXED_VARIANT | LS_SESSION_FLAG_RECORDING))
+	if ((flags & (LS_SESSION_FLAG_TIMESHIFT | LS_SESSION_FLAG_RECORDING)) ==
+		(LS_SESSION_FLAG_TIMESHIFT | LS_SESSION_FLAG_RECORDING))
 		return LS_ERROR_INVALID_ARGUMENT;
 	created = lsSessionCreate(stream, url, variant, mode, flags);
 	if (created == 0)
@@ -299,10 +299,10 @@ int lsStreamOpenUrl(LsStream *stream, const char *url, int variant, int mode, Sc
 		return LS_ERROR_INVALID_URL;
 	if (session == 0)
 		return LS_ERROR_INVALID_ARGUMENT;
-	if ((flags & (LS_SESSION_FLAG_FIXED_VARIANT | LS_SESSION_FLAG_RECORDING)) ==
-		(LS_SESSION_FLAG_FIXED_VARIANT | LS_SESSION_FLAG_RECORDING))
+	if ((flags & (LS_SESSION_FLAG_TIMESHIFT | LS_SESSION_FLAG_RECORDING)) ==
+		(LS_SESSION_FLAG_TIMESHIFT | LS_SESSION_FLAG_RECORDING))
 		return LS_ERROR_INVALID_ARGUMENT;
-	if (flags & LS_SESSION_FLAG_FIXED_VARIANT) {
+	if (flags & LS_SESSION_FLAG_TIMESHIFT) {
 		if (flags & LS_SESSION_FLAG_NO_CACHE)
 			return LS_ERROR_INVALID_ARGUMENT;
 		if (g_lsGlobals.cache == 0)

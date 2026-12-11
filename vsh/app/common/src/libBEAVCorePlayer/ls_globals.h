@@ -47,10 +47,12 @@
 #define LS_ERROR_ABORTED		((int)0x80080001)
 #define LS_ERROR_NO_PROGRAMS		((int)0x8008000D)	/* the session has no program list */
 #define LS_ERROR_INVALID_VARIANT	((int)0x8008000E)
+#define LS_ERROR_SEEK_FAILED		((int)0x80080007)
 #define LS_ERROR_PLAYLIST_NOT_FOUND	((int)0x80080009)
 #define LS_ERROR_INVALID_PLAYLIST	((int)0x8008000F)
 #define LS_ERROR_PLAYLIST_REFUSED	((int)0x80080011)
 #define LS_ERROR_PLAYLIST_CANCELLED	((int)0xC0080016)
+#define LS_ERROR_SWITCH_PENDING		((int)0x9008001A)	/* the switched variant has not reached the old PTS yet */
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
@@ -88,6 +90,7 @@
 
 /* The OS timeouts lsGlobalsInit sets; the library waits this long on its objects. */
 #define LS_OS_TIMEOUT_DEFAULT	1000
+#define LS_OS_SEMA_TIMEOUT	(-6)	/* lsSemaWait: the wait timed out */
 
 /* lsInitialize's parameters, defaulted by lsInitParamInit. */
 typedef struct LsInitParam {

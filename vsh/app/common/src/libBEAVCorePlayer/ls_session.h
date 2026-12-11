@@ -142,8 +142,12 @@ typedef struct LsRecordParam {
 /* A PTS with the stream position of the packet that carried it. */
 typedef struct LsPtsEntry {
 	SceInt64 pts;
-	SceUInt64 position;
+	SceUInt32 packet;		/* in the segment, or in its recorded file */
+	SceUInt16 size;
+	SceUInt16 flags;		/* LS_PTS_ENTRY_* */
 } LsPtsEntry;
+
+#define LS_PTS_ENTRY_RECORDED		0x0002	/* the entry may go into a recorded segment's index */
 
 #define LS_SESSION_PTS_ENTRIES		2048
 #define LS_SESSION_PTS_TABLES		4	/* after the session, before its read buffer */
@@ -158,24 +162,17 @@ typedef struct LsPtsEntry {
 
 /* A recording session's index of a recorded segment: its PTS range, the PAT and PMT to start it
  * with, and its entries (LsRecordIndexEntry), freed with the segment. */
-typedef struct LsRecordIndexEntry {
-	SceUInt64 pts;
-	SceUInt32 packet;		/* in the segment's file */
-	SceUInt16 size;
-	SceUInt16 flags;
-} LsRecordIndexEntry;
-
 typedef struct LsRecordIndex {
 	SceUInt64 firstPts;
 	SceUInt64 lastPts;
 	SceUInt64 duration;
 	SceUInt32 entryCount;
 	int bandwidth;			/* kbit/s, of the variant recorded */
-	int programId;
+	int number;			/* the recorded segment's */
 	int sequence;
 	SceUInt8 pat[LS_TS_PACKET_SIZE];
 	SceUInt8 pmt[LS_TS_PACKET_SIZE];
-	LsRecordIndexEntry entries[];
+	LsPtsEntry entries[];
 } LsRecordIndex;
 
 
@@ -185,7 +182,7 @@ typedef struct LsRecordIndex {
 #define LS_SESSION_FLAG_LOCAL		0x00000008
 #define LS_SESSION_FLAG_COUNT_HOSTS	0x00000010
 #define LS_SESSION_FLAG_NO_CACHE	0x00000040
-#define LS_SESSION_FLAG_FIXED_VARIANT	0x00000080
+#define LS_SESSION_FLAG_TIMESHIFT	0x00000080	/* records the segments played into the cache with a PTS index */
 #define LS_SESSION_FLAG_RECORDING	0x00000100
 #define LS_SESSION_FLAG_LIVE_EDGE	0x00002000	/* a live start one segment nearer the end */
 /* What a session is asked to do next. */
@@ -242,8 +239,8 @@ typedef struct LsSession {
 	SceInt64 segmentLastPts;
 	SceInt64 segmentFirstVideoPts;
 	SceInt64 segmentLastVideoPts;
-	SceInt64 segmentFirstAudioPts;
-	SceInt64 segmentLastAudioPts;
+	SceInt64 previousSegmentFirstPts;	/* of the segment before, kept for its recording */
+	SceInt64 previousSegmentLastPts;
 	SceInt64 previousFirstPts;
 	SceInt64 previousLastPts;
 	SceInt64 previousFirstVideoPts;
@@ -272,7 +269,7 @@ typedef struct LsSession {
 	SceInt64 ptsOffset;
 	SceInt64 segmentPtsOffset;
 	SceInt64 videoPtsBase;
-	SceInt64 audioPtsBase;
+	SceInt64 previousPtsBase;
 	SceInt64 firstPcr;
 	SceUInt64 videoPosition;	/* bytes, whole packets */
 	SceUInt64 audioPosition;
@@ -331,8 +328,8 @@ typedef struct LsSession {
 	SceUInt32 *variantCounts;
 	int switchReason;
 	int switchDirection;
-	int switchUpCount;
-	int switchDownCount;
+	int previousSequence;
+	int previousBandwidth;
 	SceUInt32 variantBandwidth;	/* kbit/s, of the variant playing */
 	SceUInt32 switchBandwidth;	/* kbit/s, of the variant switched to */
 	int variantIndex;		/* of the program's variants, the one playing */
@@ -353,13 +350,13 @@ typedef struct LsSession {
 	int currentSequence;
 	int currentNumber;
 	int segmentNumber;
-	int programId;
+	int segmentSequence;
 	int switchSegment;
 	int segmentIndex;
 	int requestedSegment;
-	int loadCount;
-	int lastNumber;
-	int firstSequence;
+	int seekOriginSequence;		/* where the seek started: the sequence and the variant */
+	int seekOriginVariant;
+	int seekOriginPrevious;		/* previousVariant when the seek started */
 	int firstNumber;
 	void *cacheEntry;
 	void *recordHandle;
@@ -391,13 +388,13 @@ typedef struct LsSession {
 	SceUInt32 videoIndexRead;
 	SceUInt32 videoIndexWrite;
 	SceUInt32 videoIndexCount;
-	SceUInt32 keyIndexRead;
-	SceUInt32 keyIndexWrite;
-	SceUInt32 keyIndexCount;
+	SceUInt32 recordPacketStart;
+	SceUInt32 recordPacketEnd;
+	SceUInt32 recordPacketBase;
 	LsPtsEntry *audioIndex;
-	LsPtsEntry *keyIndex;
-	SceUInt32 keyIndexUsed;
+	LsPtsEntry *previousIndex;
 	SceUInt32 audioIndexCount;
+	SceUInt32 previousIndexCount;
 	SceUInt32 indexReserved;	/* nothing in this build touches it */
 	SceUInt32 indexCapacity;	/* LS_SESSION_PTS_ENTRIES */
 	SceUInt32 indexFlags;		/* nothing in this build touches it */
@@ -450,8 +447,8 @@ typedef struct LsSession {
 	SceSize readBufferSize;
 	SceUInt8 pat[LS_TS_PACKET_SIZE];
 	SceUInt8 pmt[LS_TS_PACKET_SIZE];
-	SceUInt8 savedPat[LS_TS_PACKET_SIZE];
-	SceUInt8 savedPmt[LS_TS_PACKET_SIZE];
+	SceUInt8 previousPat[LS_TS_PACKET_SIZE];
+	SceUInt8 previousPmt[LS_TS_PACKET_SIZE];
 	char abort;			/* the session is being closed */
 	char request;			/* LS_SESSION_REQUEST_*, 0: none */
 	char live;			/* the playlist has no end tag */
@@ -469,10 +466,10 @@ typedef struct LsSession {
 	char loadPending;
 	char flushPending;
 	char ptsValid;
-	char videoFound;
-	char audioFound;
-	char patSeen;
-	char pmtSeen;
+	char patSaved;			/* pat holds the last PAT packet */
+	char pmtSaved;
+	char previousPatSaved;
+	char previousPmtSaved;
 	char resyncPending;
 	char pcrFound;
 	char repositioned;		/* restarts from a set number, with the restart threshold */
@@ -510,6 +507,10 @@ void lsSessionCloseCrypto(LsSession *session);
 int lsSessionCloseSegment(LsSession *session, char keep, char truncate);
 int lsSessionRemoveRecorded(LsSession *session, const char *url, int number);
 void lsSessionClearResume(LsSession *session, char keepPids);
+int lsSessionRecordIndex(LsSession *session, const LsPtsEntry *entries, SceUInt32 count, SceInt64 firstPts,
+	SceInt64 lastPts, SceInt64 base, const SceUInt8 *pat, const SceUInt8 *pmt, int bandwidth, int sequence);
+int lsSessionRecordSegment(LsSession *session, char previous);
+int lsSessionLoadSwitchVariant(LsSession *session, const int *bandwidths);
 
 /* ls_session.cpp */
 int lsSessionStart(int priority);

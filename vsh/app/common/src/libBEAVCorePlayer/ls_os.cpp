@@ -7,7 +7,6 @@
 
 #define LS_OS_MUTEX_TIMEOUT	(-6)
 #define LS_OS_MUTEX_BUSY	(-9)
-#define LS_OS_SEMA_TIMEOUT	(-6)
 #define LS_OS_THREAD_JOIN_LATER	(-8)	/* the thread has not ended: wait once more */
 
 LsThread *lsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize stackSize, const char *name)

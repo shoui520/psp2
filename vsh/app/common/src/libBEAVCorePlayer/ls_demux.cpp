@@ -10,12 +10,12 @@ void lsSessionClearResume(LsSession *session, char keepPids)
 {
 	session->resumePosition = -1;
 	if (!keepPids) {
-		session->keyIndexWrite = 0;
+		session->recordPacketEnd = 0;
 		session->programNumber = 0xFFFF;
 		session->pmtPid = 0xFFFF;
 		session->videoPid = 0xFFFF;
-		session->keyIndexCount = 0;
-		session->keyIndexRead = 0;
+		session->recordPacketBase = 0;
+		session->recordPacketStart = 0;
 	}
 	session->resumeDiscontinuity = 0;
 	session->resumeKeyed = 0;

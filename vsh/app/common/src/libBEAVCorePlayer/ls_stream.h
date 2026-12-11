@@ -52,7 +52,10 @@ typedef struct LsSegmentInfo {
 	int discontinuity;
 } LsSegmentInfo;
 
+#define LS_SEGMENT_NONE			0x0FFFFFFF	/* a span's sequence and number before it is written */
+
 #define LS_SEGMENT_INFO_NO_PTS		0x01
+#define LS_SEGMENT_INFO_HAS_PTS		0x02
 #define LS_SEGMENT_INFO_KEYED		0x04
 #define LS_SEGMENT_INFO_NEW		0x08	/* starts a new run of segments */
 #define LS_SEGMENT_INFO_LOCAL		0x10
@@ -65,8 +68,8 @@ typedef struct LsBufferSpan {
 	SceUInt64 readBytes;
 	SceUInt64 writtenBytes;
 	LsSegmentInfo info;
-	int keyMethod;
-	SceUInt32 targetDuration;
+	int startTime;			/* milliseconds, of the segment written into it */
+	SceUInt32 duration;		/* milliseconds, of that segment; 0 when not paced */
 	char *start;			/* in the buffer */
 	SceUInt32 reserved;		/* no user found */
 } LsBufferSpan;
@@ -74,8 +77,11 @@ typedef struct LsBufferSpan {
 /* Events a stream reports (values from Sony's code, names ours). */
 #define LS_EVENT_STREAM_START		0x00040000
 #define LS_EVENT_STREAM_END		0x00040001
+#define LS_EVENT_VARIANT_SWITCHING	0x00040002
 #define LS_EVENT_VARIANT_SWITCHED	0x00040003
 #define LS_EVENT_SESSION_START		0x00080001
+#define LS_EVENT_BUFFER_DATA		0x00100001	/* data was written into the buffer */
+#define LS_EVENT_BUFFER_FULL		0x00100002
 #define LS_EVENT_SESSION_READY		0x00080003	/* a request from its callback does not abort the session */
 #define LS_EVENT_PLAYLIST_UPDATED	0x00080004	/* a live playlist reloaded */
 #define LS_EVENT_PLAYLIST_LOADING	0x00080009
@@ -159,7 +165,7 @@ typedef struct LsStream {
 	char *writePointer;
 	char *writeLimit;
 	char *spanEnd;			/* the current span's end, 0: none */
-	char *lastRead;
+	char *writeStart;		/* the room lsStreamBufferBeginWrite gave out */
 	SceUInt32 wrapped;
 	LsBufferSpan *spans;
 	LsBufferSpan *spansEnd;
@@ -172,7 +178,7 @@ typedef struct LsStream {
 	SceSize bufferedBytes;
 	SceSize freeBytes;
 	SceUInt32 readCount;
-	SceSize lastReadSize;
+	SceSize writeSize;
 	SceUInt32 writeCount;
 	SceUInt32 spanCount;
 	SceUInt32 spansUsed;
@@ -306,6 +312,7 @@ void lsStreamReleaseCache(LsStream *stream);
 #define LS_BUFFER_ERROR_ABORTED		((int)0x80100001)
 #define LS_BUFFER_ERROR_NO_SPACE	((int)0x80100002)
 #define LS_BUFFER_ERROR_BUSY		((int)0x80100004)
+#define LS_BUFFER_ERROR_NOT_WRITING	((int)0x80100005)
 
 int lsStreamBufferNextReadSpan(LsStream *stream, char reset);
 int lsStreamBufferReset(LsStream *stream);
@@ -313,6 +320,9 @@ int lsStreamBufferInit(LsStream *stream);
 int lsStreamBufferRewindSpan(LsStream *stream);
 int lsStreamBufferNextSpan(LsStream *stream);
 int lsStreamBufferAbort(LsStream *stream);
+int lsStreamBufferBeginWrite(LsStream *stream, struct LsSession *session, SceSize size, char **start, SceSize *available);
+int lsStreamBufferEndWrite(LsStream *stream, struct LsSession *session, SceSize written, char paced);
+int lsStreamBufferWaitSpace(LsStream *stream, struct LsSession *session, SceUInt32 timeoutMs);
 
 /* ls_globals.cpp */
 int lsReportError(int error, LsPlayer *player, LsStream *stream, struct LsSession *session);
