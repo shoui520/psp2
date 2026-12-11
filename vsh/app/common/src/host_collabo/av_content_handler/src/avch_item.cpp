@@ -7,7 +7,219 @@
 #include <scetypes.h>
 #include <std/string>
 #include <std/stdlib.h>
+#include <std/algorithm>
 #include "avch_internal.h"
+
+SceUInt32 HostAvchItemRecord::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	SceUInt32 size = buffer->capacity() + m_tempPath.length() + 16;
+
+	if (buffer->capacity() < size)
+		buffer->reserve(size);
+	buffer->resize(size);
+	sce_paf_memcpy(&buffer->at(offset), &m_saved[0], sizeof(m_saved[0]));
+	sce_paf_memcpy(&buffer->at(offset + 4), &m_saved[1], sizeof(m_saved[1]));
+	sce_paf_memcpy(&buffer->at(offset + 8), &m_saved[2], sizeof(m_saved[2]));
+	size = m_tempPath.length();
+	sce_paf_memcpy(&buffer->at(offset + 12), &size, sizeof(size));
+	offset += 16;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_tempPath.c_str(), size);
+		offset += size;
+	}
+	return offset;
+}
+
+SceUInt32 HostAvchItemRecord::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	SceUInt32 length = 0;
+
+	sce_paf_memcpy(&m_saved[0], &buffer.at(offset), sizeof(m_saved[0]));
+	sce_paf_memcpy(&m_saved[1], &buffer.at(offset + 4), sizeof(m_saved[1]));
+	sce_paf_memcpy(&m_saved[2], &buffer.at(offset + 8), sizeof(m_saved[2]));
+	sce_paf_memcpy(&length, &buffer.at(offset + 12), sizeof(length));
+	offset += 16;
+	if (length != 0) {
+		m_tempPath.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	return offset;
+}
+
+SceUInt32 HostAvchSerialProperty::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	SceUInt32 size = buffer->capacity() + m_value.m_string.length() + m_value.m_binary.size() + 44;
+
+	if (buffer->capacity() < size)
+		buffer->reserve(size);
+	buffer->resize(size);
+	sce_paf_memcpy(&buffer->at(offset), &m_value.m_int64, sizeof(m_value.m_int64));
+	sce_paf_memcpy(&buffer->at(offset + 8), &m_value.m_dateTime.m_year,
+		       sizeof(m_value.m_dateTime.m_year));
+	sce_paf_memcpy(&buffer->at(offset + 10), &m_value.m_dateTime.m_month,
+		       sizeof(m_value.m_dateTime.m_month));
+	sce_paf_memcpy(&buffer->at(offset + 12), &m_value.m_dateTime.m_day,
+		       sizeof(m_value.m_dateTime.m_day));
+	sce_paf_memcpy(&buffer->at(offset + 14), &m_value.m_dateTime.m_hour,
+		       sizeof(m_value.m_dateTime.m_hour));
+	sce_paf_memcpy(&buffer->at(offset + 16), &m_value.m_dateTime.m_minute,
+		       sizeof(m_value.m_dateTime.m_minute));
+	sce_paf_memcpy(&buffer->at(offset + 18), &m_value.m_dateTime.m_second,
+		       sizeof(m_value.m_dateTime.m_second));
+	sce_paf_memcpy(&buffer->at(offset + 20), &m_value.m_dateTime.m_microsecond,
+		       sizeof(m_value.m_dateTime.m_microsecond));
+	sce_paf_memcpy(&buffer->at(offset + 24), &m_value.m_dateTime.m_tz_offset,
+		       sizeof(m_value.m_dateTime.m_tz_offset));
+	size = m_value.m_string.length();
+	sce_paf_memcpy(&buffer->at(offset + 28), &size, sizeof(size));
+	offset += 32;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_value.m_string.c_str(), size);
+		offset += size;
+	}
+	size = m_value.m_binary.size();
+	sce_paf_memcpy(&buffer->at(offset), &size, sizeof(size));
+	offset += 4;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), &m_value.m_binary.at(0), size);
+		offset += size;
+	}
+	sce_paf_memcpy(&buffer->at(offset), &m_value.m_id, sizeof(m_value.m_id));
+	sce_paf_memcpy(&buffer->at(offset + 4), &m_value.m_type, sizeof(m_value.m_type));
+	return offset + 8;
+}
+
+SceUInt32 HostAvchSerialProperty::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	SceUInt32 length = 0;
+
+	sce_paf_memcpy(&m_value.m_int64, &buffer.at(offset), sizeof(m_value.m_int64));
+	sce_paf_memcpy(&m_value.m_dateTime.m_year, &buffer.at(offset + 8),
+		       sizeof(m_value.m_dateTime.m_year));
+	sce_paf_memcpy(&m_value.m_dateTime.m_month, &buffer.at(offset + 10),
+		       sizeof(m_value.m_dateTime.m_month));
+	sce_paf_memcpy(&m_value.m_dateTime.m_day, &buffer.at(offset + 12),
+		       sizeof(m_value.m_dateTime.m_day));
+	sce_paf_memcpy(&m_value.m_dateTime.m_hour, &buffer.at(offset + 14),
+		       sizeof(m_value.m_dateTime.m_hour));
+	sce_paf_memcpy(&m_value.m_dateTime.m_minute, &buffer.at(offset + 16),
+		       sizeof(m_value.m_dateTime.m_minute));
+	sce_paf_memcpy(&m_value.m_dateTime.m_second, &buffer.at(offset + 18),
+		       sizeof(m_value.m_dateTime.m_second));
+	sce_paf_memcpy(&m_value.m_dateTime.m_microsecond, &buffer.at(offset + 20),
+		       sizeof(m_value.m_dateTime.m_microsecond));
+	sce_paf_memcpy(&m_value.m_dateTime.m_tz_offset, &buffer.at(offset + 24),
+		       sizeof(m_value.m_dateTime.m_tz_offset));
+	sce_paf_memcpy(&length, &buffer.at(offset + 28), sizeof(length));
+	offset += 32;
+	if (length != 0) {
+		m_value.m_string.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	sce_paf_memcpy(&length, &buffer.at(offset), sizeof(length));
+	offset += 4;
+	if (length != 0) {
+		if (m_value.m_binary.capacity() < length)
+			m_value.m_binary.reserve(length);
+		m_value.m_binary.resize(length);
+		sce_paf_memcpy(&m_value.m_binary.at(0), &buffer.at(offset), length);
+		offset += length;
+	}
+	sce_paf_memcpy(&m_value.m_id, &buffer.at(offset), sizeof(m_value.m_id));
+	sce_paf_memcpy(&m_value.m_type, &buffer.at(offset + 4), sizeof(m_value.m_type));
+	return offset + 8;
+}
+
+SceUInt32 HostAvchItem::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	SceUInt32 size = buffer->capacity() + m_path.length() + 49;
+
+	if (buffer->capacity() < size)
+		buffer->reserve(size);
+	buffer->resize(size);
+	sce_paf_memcpy(&buffer->at(offset), &m_type, sizeof(m_type));
+	size = m_path.length();
+	sce_paf_memcpy(&buffer->at(offset + 4), &size, sizeof(size));
+	offset += 8;
+	if (size != 0) {
+		sce_paf_memcpy(&buffer->at(offset), m_path.c_str(), size);
+		offset += size;
+	}
+	offset = m_statusMgr->Serialize(buffer, offset);
+	sce_paf_memcpy(&buffer->at(offset), &m_conflictResult, sizeof(m_conflictResult));
+	sce_paf_memcpy(&buffer->at(offset + 4), &m_conflictOption, sizeof(m_conflictOption));
+	sce_paf_memcpy(&buffer->at(offset + 8), &m_size, sizeof(m_size));
+	size = m_properties.m_values.size();
+	sce_paf_memcpy(&buffer->at(offset + 16), &size, sizeof(size));
+	offset += 20;
+	for (SceUInt32 i = 0; i < size; i++) {
+		HostAvchSerialProperty property(m_properties.m_values.at(i));
+
+		offset = property.Serialize(buffer, offset);
+	}
+	sce_paf_memcpy(&buffer->at(offset), &m_state, sizeof(m_state));
+	sce_paf_memcpy(&buffer->at(offset + 4), &m_error, sizeof(m_error));
+
+	SceUInt8 present = 0;
+
+	if (m_record.get() != NULL) {
+		present = 1;
+		sce_paf_memcpy(&buffer->at(offset + 8), &present, sizeof(present));
+		offset = m_record->Serialize(buffer, offset + 9);
+	} else {
+		sce_paf_memcpy(&buffer->at(offset + 8), &present, sizeof(present));
+		offset += 9;
+	}
+
+	SceUInt32 next = offset + 4;
+
+	sce_paf_memcpy(&buffer->at(offset), &m_storageIndex, sizeof(m_storageIndex));
+	sce_paf_memcpy(&buffer->at(next), &m_parentOhfi, sizeof(m_parentOhfi));
+	return next + 8;
+}
+
+SceUInt32 HostAvchItem::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	SceUInt32 length = 0;
+
+	sce_paf_memcpy(&m_type, &buffer.at(offset), sizeof(m_type));
+	length = m_path.length();
+	sce_paf_memcpy(&length, &buffer.at(offset + 4), sizeof(length));
+	offset += 8;
+	if (length != 0) {
+		m_path.assign((const char *)&buffer.at(offset), length);
+		offset += length;
+	}
+	offset = m_statusMgr->Deserialize(buffer, offset);
+	sce_paf_memcpy(&m_conflictResult, &buffer.at(offset), sizeof(m_conflictResult));
+	sce_paf_memcpy(&m_conflictOption, &buffer.at(offset + 4), sizeof(m_conflictOption));
+	sce_paf_memcpy(&m_size, &buffer.at(offset + 8), sizeof(m_size));
+	sce_paf_memcpy(&length, &buffer.at(offset + 16), sizeof(length));
+	offset += 20;
+	if (m_properties.m_values.capacity() < length)
+		m_properties.m_values.reserve(length);
+	m_properties.m_values.resize(length, HostAvchPropertyValue());
+	for (SceUInt32 i = 0; i < length; i++) {
+		HostAvchSerialProperty property;
+
+		offset = property.Deserialize(buffer, offset);
+		paf::swap(m_properties.m_values.at(i), property.m_value);
+	}
+	sce_paf_memcpy(&m_state, &buffer.at(offset), sizeof(m_state));
+	sce_paf_memcpy(&m_error, &buffer.at(offset + 4), sizeof(m_error));
+
+	SceUInt8 present = 0;
+
+	sce_paf_memcpy(&present, &buffer.at(offset + 8), sizeof(present));
+	offset += 9;
+	if (present) {
+		m_record.reset(new HostAvchItemRecord());
+		offset = m_record->Deserialize(buffer, offset);
+	}
+	sce_paf_memcpy(&m_storageIndex, &buffer.at(offset), sizeof(m_storageIndex));
+	sce_paf_memcpy(&m_parentOhfi, &buffer.at(offset + 4), sizeof(m_parentOhfi));
+	return offset + 12;
+}
 
 void HostAvchPropertyVar::Clear()
 {

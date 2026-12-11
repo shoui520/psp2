@@ -1358,8 +1358,51 @@ public:
 	}
 };
 
-/* the 28-byte record an item may carry (vtable 0x8103EFD8; not written yet; name ours) */
-class HostAvchItemRecord;
+/*
+ * What a video import leaves behind for an item (vtable 0x8103EFD8, 28 bytes; names ours): the
+ * file it receives into before the item is done. The three values are only zeroed here and saved
+ * and loaded with the item.
+ */
+class HostAvchItemRecord : public HostAvchSerializable {
+public:
+	HostAvchItemRecord()
+	{
+		m_saved[0] = 0;
+		m_saved[1] = 0;
+		m_saved[2] = 0;
+	}
+
+	virtual ~HostAvchItemRecord()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	int m_saved[3];
+	paf::string m_tempPath;	/* the file the import receives into */
+};
+
+/* a property value as it is saved with an item (vtable 0x8103F008; name ours) */
+class HostAvchSerialProperty : public HostAvchSerializable {
+public:
+	HostAvchSerialProperty()
+	{
+	}
+
+	explicit HostAvchSerialProperty(const HostAvchPropertyValue &value) : m_value(value)
+	{
+	}
+
+	virtual ~HostAvchSerialProperty()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	HostAvchPropertyValue m_value;
+};
 
 /*
  * One object a call works through (vtable 0x8103EFF0). The status manager reads it while the
