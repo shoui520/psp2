@@ -19,6 +19,7 @@
 #include "avch_metadata_parser.h"
 #include <content_operation/content_operation.h>
 #include <rtc.h>
+#include <power/power.h>
 
 /* the database's open flags, as the metagen session's */
 #define AVCH_DB_OPEN_FLAGS		0x10000006
@@ -94,7 +95,7 @@ void AvContentHandlerBase::initSubtypeMap()
 }
 
 AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
-	: m_objectFlags(0), m_mtpClientManager(mtpClientManager), m_metagenUpdate(NULL),
+	: m_objectFlags(0), m_mtpClientManager(mtpClientManager), m_contentDb(NULL),
 	  m_lock(new paf::thread::RMutex("SceHostAvchLock", 0)),
 	  m_cancelLock(new paf::thread::RMutex("SceHostAvchCancelLock", 0)),
 	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
@@ -837,22 +838,22 @@ int AvContentHandlerBase::commitItemTransaction(HostAvchCopyItem *item)
 int AvContentHandlerBase::getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
 				       const HostAvchOhfiList &list)
 {
-	const SceUInt64 *first = list.m_ohfis;
-	const SceUInt64 *last = list.m_ohfis + list.m_count;
+	const SceUInt64 *first = list.ptr;
+	const SceUInt64 *last = list.ptr + list.count;
 
 	*begin = first;
 	*end = last;
 	return 0;
 }
 
-int AvContentHandlerBase::copy(HostAvchStatusMgr *status, const HostAvchOhfiList &list,
-			       int option)
+int AvContentHandlerBase::copy(const void *request, const HostAvchOhfiList &list,
+			       HostAvchStatusMgr *status)
 {
-	return copyList(status, list, option);
+	return copyList(request, list, status);
 }
 
-int AvContentHandlerBase::copyList(HostAvchStatusMgr *status, const HostAvchOhfiList &list,
-				   int option)
+int AvContentHandlerBase::copyList(const void *request, const HostAvchOhfiList &list,
+				   HostAvchStatusMgr *status)
 {
 	const SceUInt64 *last;
 	const SceUInt64 *begin = NULL;
@@ -867,13 +868,14 @@ int AvContentHandlerBase::copyList(HostAvchStatusMgr *status, const HostAvchOhfi
 			ret = 0;
 		} else if (ret == 0) {
 			last = end;
-			ret = copyObjects(list, &begin, &last, option, status);
+			ret = copyObjects(list, &begin, &last, status, request);
 		}
 	}
 	return ret;
 }
 
-int AvContentHandlerBase::onCopyFinished(int result, HostAvchStatusMgr *status)
+int AvContentHandlerBase::receiveListMetadata(const HostAvchOhfiList &list,
+					      HostAvchStatusMgr *status)
 {
 	return 0;
 }
@@ -1840,6 +1842,198 @@ int AvContentHandlerBase::importCheckItem(HostAvchCopyItem *item)
 				}
 			}
 		}
+	}
+	return ret;
+}
+
+/* the states around a register (names ours) */
+#define AVCH_STATE_COPYING		8
+#define AVCH_STATE_REGISTER_ENDING	31
+#define AVCH_STATE_REGISTER_DONE	39
+
+int AvContentHandlerBase::endRegister(HostAvchStatusMgr *status)
+{
+	m_contentOperation = NULL;
+	m_contentDb = NULL;
+	if (g_avchMode == 0)
+		m_mtpClientManager->EndLargeBuffer();
+	status->stopNotifier();
+	status->recordUsage(getStorageType());
+	return 0;
+}
+
+int AvContentHandlerBase::registerContents(const void *request, HostAvchStatusMgr *status)
+{
+	const HostAvchOhfiList *ohfis = static_cast<const HostAvchOhfiList *>(request);
+	HostAvchContentDb db(m_initParam.m_connection, getTableName());
+	int ret;
+
+	m_contentDb = &db;
+	if (ohfis->size() == 0 && g_avchMode == 0)
+		return SCE_AVCH_INFO_EMPTY_DATA;
+	status->start(m_initParam.m_heap);
+	status->startNotifier(this);
+	do {
+		paf::string table;
+		int count;
+
+		switch (status->m_contentType) {
+		case 1:
+			table = "tbl_VPContent";
+			break;
+		case 2:
+			table = "tbl_Music";
+			break;
+		case 3:
+			table = "tbl_Video";
+			break;
+		}
+		m_contentDb->getCount(table, &count);
+		status->m_baseCount = count;
+		status->m_countAll = false;
+		if (avchHasOhfiGroup(ohfis->at(0))) {
+			if (m_folderHandler == NULL) {
+				ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+				break;
+			}
+			status->m_countAll = true;
+			ret = prepareCopy(request, status);
+		} else {
+			ret = registerContentOperation(request, status);
+		}
+	} while (0);
+	status->SetState(AVCH_STATE_REGISTER_ENDING, NULL);
+	endContentOperation(status);
+	if (ret == 0)
+		status->SetState(AVCH_STATE_REGISTER_DONE, NULL);
+	endRegister(status);
+	if (m_paused) {
+		sceKernelSignalSema(m_sema, 1);
+		m_paused = false;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::endContentOperation(HostAvchStatusMgr *status)
+{
+	endMetagenSession(status);
+	unloadHelper(AVCH_HELPER_CONTENT_OPERATION);
+	return 0;
+}
+
+int AvContentHandlerBase::checkBattery(HostAvchStatusMgr *status)
+{
+	int ret = SCE_OK;
+	int level;
+
+	if (g_avchMode == 0)
+		m_mtpClientManager->BeginLargeBuffer();
+	if (s_hostConfig.m_powerMode != 1 &&
+	    (s_hostConfig.m_powerMode == 2 ||
+	     (scePowerIsPowerOnline() <= 0 && (level = scePowerGetBatteryLifePercent()) >= 0 &&
+	      level < s_hostConfig.m_minBatteryLevel)) &&
+	    (SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1,
+					  SCE_AVCH_INFO_LOW_BATTERY, NULL) == HOST_AVCH_STATUS_ERROR)
+		ret = SCE_AVCH_ERROR_ABORTED;
+	return ret;
+}
+
+int AvContentHandlerBase::beginContentOperation(HostAvchStatusMgr *status)
+{
+	int ret = loadHelper(AVCH_HELPER_CONTENT_OPERATION);
+
+	if (ret == SCE_OK)
+		ret = beginMetagenSession(status);
+	return ret;
+}
+
+int AvContentHandlerBase::prepareRegister(const HostAvchOhfiList *request,
+					  HostAvchStatusMgr *status, HostAvchOhfiList *ids)
+{
+	int ret;
+
+	if (request->size() == 0)
+		return SCE_AVCH_INFO_EMPTY_DATA;
+	ret = beginContentOperation(status);
+	if (ret != SCE_OK)
+		return ret;
+	if (isCanceled(status)) {
+		m_mtpClientManager->RequestCancel();
+		return SCE_AVCH_ERROR_ABORTED;
+	}
+	ret = checkBattery(status);
+	if (ret != SCE_OK)
+		return ret;
+	for (SceUInt32 stage = 1; stage <= 4; stage++) {
+		if (m_filters[stage].m_callback.m_func != NULL) {
+			paf::vector<int> propertyIds;
+			HostAvchFilterParam param(m_filters[stage].m_callback.m_userdata, stage,
+						  &propertyIds);
+
+			((HostAvchFilterFunc)m_filters[stage].m_callback.m_func)(&param);
+			if (param.m_propertyIds->size() != 0)
+				status->setPropertyIds(stage, *param.m_propertyIds);
+		}
+	}
+	ret = importExpandIds(request, ids, status);
+	if (ret != SCE_OK)
+		return ret;
+	ret = receiveListMetadata(*ids, status);
+	if (ret != SCE_OK)
+		return ret;
+	if (isCanceled(status)) {
+		m_mtpClientManager->RequestCancel();
+		return SCE_AVCH_ERROR_ABORTED;
+	}
+	return checkLocalFreeSpace(status);
+}
+
+int AvContentHandlerBase::registerContentOperation(const void *request, HostAvchStatusMgr *status)
+{
+	HostAvchOhfiList ids;
+	int ret;
+
+	prepareRegister(static_cast<const HostAvchOhfiList *>(request), status, &ids);
+	if (isCanceled(status)) {
+		m_mtpClientManager->RequestCancel();
+		ret = SCE_AVCH_ERROR_ABORTED;
+	} else {
+		ContentOperation operation;
+
+		SceContentOperation_668CB1E5(&operation);
+		m_contentOperation = &operation;
+		ret = SceContentOperation_1A67467D(&operation, m_initParam.m_connection, NULL);
+		if (ret != SCE_OK) {
+			SceContentOperation_AF89DF37(&operation);
+		} else {
+			status->SetState(AVCH_STATE_COPYING, NULL);
+			ret = copy(request, ids, status);
+			SceContentOperation_AF89DF37(&operation);
+		}
+	}
+	if (ret != SCE_OK) {
+		if ((SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1, ret, NULL) ==
+		    HOST_AVCH_STATUS_ERROR) {
+			ret = SCE_AVCH_ERROR_ABORTED;
+		} else {
+			int error = ret;
+
+			avchConvertError(&error, 0);
+			if (error != SCE_AVCH_ERROR_PAUSED)
+				ret = SCE_OK;
+		}
+	}
+	if (status->isInTransaction() && m_metagen != NULL) {
+		int err;
+
+		status->SetState(AVCH_STATE_METAGEN_COMMITTING, NULL);
+		err = m_metagen->endTransaction(METAGEN_SESSION_COMMIT);
+		status->SetState(AVCH_STATE_METAGEN_COMMITTED, NULL);
+		status->setInTransaction(false);
+		if (err != SCE_OK &&
+		    (SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1, err, NULL) ==
+		    HOST_AVCH_STATUS_ERROR)
+			ret = SCE_AVCH_ERROR_ABORTED;
 	}
 	return ret;
 }

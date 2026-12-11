@@ -724,7 +724,7 @@ void HostAvchStatusMgr::fillProgressInfo(HostAvchProgressInfo *info)
 }
 
 int HostAvchStatusMgr::reportError(int reserved, SceUInt64 ohfi, SceUInt64 parent, int error,
-				   void *detail)
+				   void *detail, HostAvchObjectRef object)
 {
 	paf::thread::MutexLock lock(&m_lock);
 	int answer;

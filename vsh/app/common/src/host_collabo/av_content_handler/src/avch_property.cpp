@@ -426,6 +426,11 @@ HostAvchQueryParam::HostAvchQueryParam(const HostAvchQueryParam &other)
 {
 }
 
+HostAvchFilterParam::HostAvchFilterParam(void *userdata, int stage, paf::vector<int> *propertyIds)
+	: m_userdata(userdata), m_stage(stage), m_propertyIds(propertyIds)
+{
+}
+
 HostAvchCallback::HostAvchCallback(void *func, void *userdata)
 	: m_func(func), m_userdata(userdata)
 {

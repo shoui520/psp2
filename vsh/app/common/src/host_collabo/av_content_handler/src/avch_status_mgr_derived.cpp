@@ -33,8 +33,8 @@ int HostAvchRegisterStatusMgr::start(const HostAvchOhfiList &list)
 	for (const HostAvchStepCost *step = m_steps; step->state != AVCH_STEP_END; step++)
 		cost += step->cost;
 	m_totalCost = cost;
-	m_itemCount = list.m_count;
-	if (list.m_count > 1)
+	m_itemCount = list.count;
+	if (list.count > 1)
 		m_multiple = true;
 	return HostAvchStatusMgr::start(NULL);
 }

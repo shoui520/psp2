@@ -662,6 +662,21 @@ public:
 	int m_count;
 };
 
+/*
+ * What a stage filter is called with: its argument, the stage, and the property ids the status
+ * is to report at that stage, which the filter fills (names ours).
+ */
+class HostAvchFilterParam {
+public:
+	HostAvchFilterParam(void *userdata, int stage, paf::vector<int> *propertyIds);
+
+	void *m_userdata;
+	int m_stage;
+	paf::vector<int> *m_propertyIds;
+};
+
+typedef void (*HostAvchFilterFunc)(HostAvchFilterParam *param);
+
 /* a callback and its argument */
 class HostAvchCallback {
 public:
@@ -1081,12 +1096,8 @@ public:
 	int m_lastStatus;			/* ... and its status */
 };
 
-/* the object ids a copy works through */
-class HostAvchOhfiList {
-public:
-	const SceUInt64 *m_ohfis;
-	int m_count;
-};
+/* the object ids a copy works through (the register call's request is one) */
+typedef paf::vector<SceUInt64> HostAvchOhfiList;
 
 class HostAvchContentRecord;
 
@@ -1114,6 +1125,8 @@ public:
 	int getMarlinId(SceUInt64 baseId, HostAvchContentRecord *record);
 	/* the base_id of the tbl_video row whose Marlin id begins with marlinId */
 	int findMarlinId(const paf::string &marlinId, SceUInt64 *baseId);
+	/* the rows of table (name ours) */
+	int getCount(const paf::string &table, int *count);
 
 	dbutil::Connection *m_connection;
 	paf::string m_tableName;
@@ -1258,6 +1271,20 @@ struct HostAvchStepTime {
  * the call's progress out from the time each step is estimated to take and tells the caller's
  * progress callback. The class, member and method names are ours, from their users.
  */
+/*
+ * An object and its parent, by value: reportError's callers all pass the default (none) and
+ * reportError does not read it (names ours).
+ */
+class HostAvchObjectRef {
+public:
+	HostAvchObjectRef() : m_ohfi((SceUInt64)-1), m_parent((SceUInt64)-1)
+	{
+	}
+
+	SceUInt64 m_ohfi;
+	SceUInt64 m_parent;
+};
+
 class HostAvchStatusMgr : public HostAvchSerializable {
 public:
 	HostAvchStatusMgr(const HostAvchCallbackParam &callback, int contentType);
@@ -1284,7 +1311,7 @@ public:
 	virtual void notifyProgress();
 	/* the call failed with error: asks the caller what to do (4: stop) */
 	virtual int reportError(int reserved, SceUInt64 ohfi, SceUInt64 parent, int error,
-				void *detail);
+				void *detail, HostAvchObjectRef object = HostAvchObjectRef());
 	/* item's name is taken where it goes: asks the caller what to do */
 	virtual int reportConflict(int reserved, SceUInt64 ohfi, int error, HostAvchItem *ctx);
 	virtual int reportEnd(int result);
@@ -1690,12 +1717,15 @@ public:
 				      HostAvchStatusMgr *status);
 	/* STUB 14 */
 	virtual int copyObjects(const HostAvchOhfiList &list, const SceUInt64 **begin,
-				const SceUInt64 **end, int option, HostAvchStatusMgr *status);
+				const SceUInt64 **end, HostAvchStatusMgr *status, const void *request);
 	virtual int getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
 				 const HostAvchOhfiList &list);
-	virtual int copy(HostAvchStatusMgr *status, const HostAvchOhfiList &list, int option);
-	virtual int copyList(HostAvchStatusMgr *status, const HostAvchOhfiList &list, int option);
-	virtual int onCopyFinished(int result, HostAvchStatusMgr *status);
+	virtual int copy(const void *request, const HostAvchOhfiList &list,
+			 HostAvchStatusMgr *status);
+	virtual int copyList(const void *request, const HostAvchOhfiList &list,
+			     HostAvchStatusMgr *status);
+	/* the metadata of the objects list names, before they are copied (name ours) */
+	virtual int receiveListMetadata(const HostAvchOhfiList &list, HostAvchStatusMgr *status);
 	virtual int pause();
 	virtual int cancel();
 	/* the host's handle for ohfi (170, the root, is the handler's own) */
@@ -1719,7 +1749,8 @@ public:
 	virtual int importReceiveMetadata(const HostAvchMetadataRequest *request,
 					  HostAvchCopyItem *item);
 	virtual int importCheckItem(HostAvchCopyItem *item);
-	virtual int importExpandIds(const HostAvchOhfiList *list, void *result,
+	/* the objects under the ones request names, into ids (name ours) */
+	virtual int importExpandIds(const HostAvchOhfiList *request, HostAvchOhfiList *ids,
 				    HostAvchStatusMgr *status);
 	virtual int importPrepareItem(HostAvchCopyItem *item);
 	virtual void importFinishItem(HostAvchCopyItem *item);
@@ -1797,6 +1828,15 @@ public:
 	   (names ours) */
 	int loadHelper(int kind);
 	int unloadHelper(int kind);
+	/* a register's steps: the helpers and the metagen session loaded, the battery checked,
+	   the filters run and request's objects expanded into ids, and the state put back after
+	   (names ours) */
+	int beginContentOperation(HostAvchStatusMgr *status);
+	int endContentOperation(HostAvchStatusMgr *status);
+	__attribute__((noinline)) int checkBattery(HostAvchStatusMgr *status);
+	int prepareRegister(const HostAvchOhfiList *request, HostAvchStatusMgr *status,
+			    HostAvchOhfiList *ids);
+	int endRegister(HostAvchStatusMgr *status);
 	/* the item's metagen transaction begun when its status asks for one (0x8100CFA2; name
 	   ours) */
 	int beginItemTransaction(HostAvchCopyItem *item);
@@ -1887,7 +1927,7 @@ public:
 	HostAvchInitParam m_initParam;
 	MtpClientManager *m_mtpClientManager;
 	paf::map<SceInt64, HostAvchFileRecord> m_copiedFiles;
-	MetagenSession *m_metagenUpdate;
+	HostAvchContentDb *m_contentDb;		/* the register's database while one runs */
 	paf::thread::RMutex *m_lock;		/* "SceHostAvchLock" */
 	paf::thread::RMutex *m_cancelLock;	/* "SceHostAvchCancelLock" */
 	paf::thread::RMutex *m_pauseLock;	/* "SceHostAvchPauseLock" */
@@ -2123,7 +2163,7 @@ public:
 	AvContentHandlerVideo();
 	virtual ~AvContentHandlerVideo();
 
-	virtual int onCopyFinished(int result, HostAvchStatusMgr *status);
+	virtual int receiveListMetadata(const HostAvchOhfiList &list, HostAvchStatusMgr *status);
 	virtual int getRootHandle()
 	{
 		return 3;

@@ -271,6 +271,27 @@ int HostAvchContentDb::getMarlinId(SceUInt64 baseId, HostAvchContentRecord *reco
 	return ret;
 }
 
+int HostAvchContentDb::getCount(const paf::string &table, int *count)
+{
+	dbutil::RefPtr<dbutil::Statement> statement;
+	paf::string sql("SELECT COUNT(*) FROM ");
+	dbutil::Value value;
+	int ret;
+
+	sql.append(table);
+	ret = m_connection->Prepare(sql, &statement);
+	if (ret == 0)
+		ret = statement->Step(1);
+	if (ret == 0) {
+		ret = statement->GetValue(0, &value);
+		if (ret == 0)
+			*count = (int)value.data.integer;
+	}
+	if (ret != 0)
+		sce_paf_printf_dummy();
+	return ret;
+}
+
 int HostAvchContentDb::findMarlinId(const paf::string &marlinId, SceUInt64 *baseId)
 {
 	if (m_connection == NULL)
