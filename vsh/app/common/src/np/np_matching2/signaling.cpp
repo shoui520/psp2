@@ -1524,23 +1524,19 @@ void npMatching2SigRemoveRoom(struct NpMatching2SigGlobal *g, struct NpMatching2
 			else
 				ctx->roomList = room->next;
 			room->next = NULL;
+			for (int i = 0; i < room->memberSlotNum; ++i) {
+				if (room->members[i].memberId != 0)
+					npMatching2SigRoomRemoveMember(room, room->members[i].memberId);
+			}
+			npMatching2SigUpdateRoomConnections(g, ctx, room);
+			if (room->members != NULL)
+				npMatching2Free(room->members);
+			npMatching2Free(room);
 			break;
 		}
 		prev = room;
 		room = room->next;
 	}
-	if (room == NULL)
-		goto unlock;
-	for (int i = 0; i < room->memberSlotNum; ++i) {
-		if (room->members[i].memberId != 0)
-			npMatching2SigRoomRemoveMember(room, room->members[i].memberId);
-	}
-	npMatching2SigUpdateRoomConnections(g, ctx, room);
-	if (room->members != NULL)
-		npMatching2Free(room->members);
-	npMatching2Free(room);
-
-unlock:
 	if (locked == 0)
 		sceKernelUnlockLwMutex(&g->lock, 1);
 }
