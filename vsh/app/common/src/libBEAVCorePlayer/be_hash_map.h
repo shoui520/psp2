@@ -188,8 +188,7 @@ public:
 			if (entry != 0 && entry->m_key == key) {
 				V value = entry->m_value;
 
-				if (m_buckets[bucket].IsInitialized())
-					m_buckets[bucket].Remove(entry);
+				m_buckets[bucket].Remove(entry, true);
 				if (deleteValue && m_deleteFunc != 0)
 					m_deleteFunc(value);
 				removed = true;

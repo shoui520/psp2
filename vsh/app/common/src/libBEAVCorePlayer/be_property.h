@@ -178,7 +178,7 @@ public:
 		int count;
 
 		Lock();
-		if (m_items != 0) {
+		if (m_items != 0 && item != 0) {
 			count = Count();
 			last = count - 1;
 			for (index = 0; index < count; index++, last--) {
@@ -198,19 +198,22 @@ public:
 		return -1;
 	}
 
-	/* Drops item, passing it to the delete function, and closes the gap. */
-	bool Remove(T item)
+	/* Drops item, passing it to the delete function when deleteItem is set, and closes the gap. */
+	bool Remove(T item, bool deleteItem)
 	{
 		bool removed = false;
-		int index = IndexOf(item);
+		int index;
 		int count;
 
+		if (m_items == 0)
+			return false;
+		index = IndexOf(item);
 		if (index >= 0)
 			removed = true;
 		Lock();
 		count = Count();
 		if (removed) {
-			if (m_deleteFunc != 0)
+			if (deleteItem && m_deleteFunc != 0)
 				m_deleteFunc(m_items[index]);
 			g_beOsClib.memmove(&m_items[index], &m_items[index + 1], (count - index - 1) * sizeof(T));
 			beOsAtomicDecrement32(&m_count);

@@ -1,8 +1,8 @@
 /*
- * BECore's component descriptors: the objects the player creates per component kind
- * (beCreateComponentDesc) before it builds the component graph, and the chain of descriptors a
- * graph is described by (BeComponentLink). Each descriptor holds its BeKind and the descriptor
- * upstream of it; linking two links points the downstream descriptor at the upstream one.
+ * BECore's component descriptors: the objects describing a component of a given kind that the
+ * player passes along a component graph in a chain of links (BeComponentLink), each pointing at
+ * the descriptor upstream of it, and the registry that makes them from the host's creators and
+ * keeps every descriptor it handed out until the last link to it is released.
  *
  * The class, member, function and constant names are ours: Sony's binary carries none.
  */
@@ -12,15 +12,45 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include "be_object.h"
+#include "be_os.h"
+#include "be_property.h"
 #include "be_hash_map.h"
+#include "be_mutex.h"
 
-#define BE_COMPONENT_DESC_KIND	20000
-#define BE_COMPONENT_LINK_KIND	90000
+#define BE_COMPONENT_DESC_KIND			80000
+#define BE_COMPONENT_LINK_KIND			90000
+#define BE_COMPONENT_DESC_REGISTRY_KIND		1000004
+#define BE_COMPONENT_DESC_REGISTRY_BUCKETS	32
 
+/* The common part of the descriptors: their kind, the descriptor upstream and the link count. */
 class BeComponentDesc : public BeNamedObject {
 public:
+	BeComponentDesc();
+
+	static int GetVersion()
+	{
+		return 1;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_COMPONENT_DESC_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_COMPONENT_DESC_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
 	int m_kind;
 	BeComponentDesc *m_upstream;
+	volatile uint32_t m_refCount;
 };
 
 /* One link of a chain of descriptors. */
@@ -32,6 +62,7 @@ public:
 	void SetNext(BeComponentLink *next);
 	/* Puts next after the last link of the chain. */
 	void Append(BeComponentLink *next);
+
 	BeComponentLink();
 
 	static int GetVersion()
@@ -59,20 +90,14 @@ public:
 	BeComponentLink *m_next;
 };
 
-/* Makes a descriptor for a component of the given kind. */
-typedef BeComponentDesc *(*BeComponentDescCreator)(int kind);
-
-#define BE_COMPONENT_DESC_REGISTRY_KIND		1000005
-#define BE_COMPONENT_DESC_REGISTRY_BUCKETS	32
-
 /*
- * The descriptor creators the host registers per component kind, shared through the object
- * manager under BE_COMPONENT_DESC_REGISTRY_KIND.
+ * The descriptor creators the host registers per component kind and the descriptors handed out,
+ * shared through the object manager under BE_COMPONENT_DESC_REGISTRY_KIND.
  */
 class BeComponentDescRegistry : public BeNamedObject {
 public:
-	BeComponentDescRegistry();
 	virtual ~BeComponentDescRegistry();
+	BeComponentDescRegistry();
 
 	static int GetVersion()
 	{
@@ -95,18 +120,36 @@ public:
 		return true;
 	}
 
-	/* A descriptor from the creator registered for kind; 0 without one. */
-	BeComponentDesc *Create(int kind);
-	bool Register(int kind, BeComponentDescCreator creator);
+	bool Register(int kind, BeObjectCreator creator);
 	bool Unregister(int kind);
+	/* A one-link chain holding a new descriptor of kind; 0 without a creator for it. */
+	BeComponentLink *Create(int kind);
+	/* A new chain holding the descriptors of source, each linked once more. */
+	BeComponentLink *Duplicate(BeComponentLink *source);
+	/* Frees a chain, deleting each descriptor whose last link it held. */
+	void Release(BeComponentLink *link);
 
 	/* The map's delete function: creators are functions. */
-	static void ReleaseCreator(BeComponentDescCreator creator)
+	static void ReleaseCreator(BeObjectCreator creator)
 	{
 	}
 
+	void Lock()
+	{
+		if (m_mutex != 0)
+			m_mutex->Lock();
+	}
+
+	void Unlock()
+	{
+		if (m_mutex != 0)
+			m_mutex->Unlock();
+	}
+
 	int m_interfaceKind;
-	BeHashMap<int, BeComponentDescCreator> m_creators;
+	BeArray<BeComponentDesc *> m_descs;
+	BeHashMap<int, BeObjectCreator> m_creators;
+	BeMutex *m_mutex;
 };
 
 /* The library's registry, 0 before beComponentDescRegistryCreate. */
@@ -115,13 +158,7 @@ extern BeComponentDescRegistry *g_beComponentDescRegistry;
 extern SceUChar8 g_beComponentDescRegistryIsShared;
 
 /* Takes the host's registry from the object manager, otherwise makes the library's own. */
-bool beComponentDescRegistryCreate(void);
-bool beComponentDescRegistryDestroy(void);
-
-/*
- * A new descriptor for a component of the given BeKind: the registered creator for the kind when
- * the host registered one, otherwise the player's own; 0 for a kind nobody describes.
- */
-BeComponentDesc *beCreateComponentDesc(int kind);
+BeComponentDescRegistry *beComponentDescRegistryCreate(void);
+void beComponentDescRegistryDestroy(void);
 
 #endif

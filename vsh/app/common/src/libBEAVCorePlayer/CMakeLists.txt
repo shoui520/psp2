@@ -80,13 +80,13 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_aac_unmapmem_property.cpp
 	be_tsdec_property.cpp
 	be_stream_kind.cpp
-	be_component_desc.cpp
+	be_component_info.cpp
 	be_object_manager.cpp
-	be_component_link.cpp
+	be_component_desc.cpp
 	be_stubs_r3.cpp
 )
 # the registries inline their hash map's destructor
-set_source_files_properties(be_component_desc.cpp be_object_manager.cpp PROPERTIES
+set_source_files_properties(be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES
 	COMPILE_OPTIONS -Xinlinesize=200)
 
 # the components at 0x81070000..0x81090000: events, the closed-caption data queue, player

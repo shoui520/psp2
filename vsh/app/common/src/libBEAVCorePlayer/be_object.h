@@ -50,4 +50,7 @@ protected:
 	char m_objectName[48];
 };
 
+/* Makes an object of the given kind: what the player's registries hold per kind. */
+typedef BeObject *(*BeObjectCreator)(int kind);
+
 #endif
