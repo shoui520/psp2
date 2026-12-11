@@ -151,6 +151,29 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_QUERIES		4
 #define LS_TS_PACKET_SIZE		188
 
+/* A recording session's index of a recorded segment: its PTS range, the PAT and PMT to start it
+ * with, and its entries (LsRecordIndexEntry), freed with the segment. */
+typedef struct LsRecordIndexEntry {
+	SceUInt64 pts;
+	SceUInt32 packet;		/* in the segment's file */
+	SceUInt16 size;
+	SceUInt16 flags;
+} LsRecordIndexEntry;
+
+typedef struct LsRecordIndex {
+	SceUInt64 firstPts;
+	SceUInt64 lastPts;
+	SceUInt64 duration;
+	SceUInt32 entryCount;
+	int bandwidth;			/* kbit/s, of the variant recorded */
+	int programId;
+	int sequence;
+	SceUInt8 pat[LS_TS_PACKET_SIZE];
+	SceUInt8 pmt[LS_TS_PACKET_SIZE];
+	LsRecordIndexEntry entries[];
+} LsRecordIndex;
+
+
 /* Session flags (from the stream's open call). */
 #define LS_SESSION_FLAG_QUERY_PLAYLIST	0x00000002	/* append the stream's queries to key URLs */
 #define LS_SESSION_FLAG_QUERY_SEGMENT	0x00000004
@@ -480,6 +503,7 @@ void lsSessionCloseCrypto(LsSession *session);
 
 /* ls_segment.cpp */
 int lsSessionCloseSegment(LsSession *session, char keep, char truncate);
+int lsSessionRemoveRecorded(LsSession *session, const char *url, int number);
 
 /* ls_session.cpp */
 int lsSessionStart(int priority);

@@ -18,6 +18,7 @@ struct LsM3u8Variant;
 struct LsArenaBlock;
 struct LsSession;
 struct LsIoNode;
+struct LsRecordIndex;
 
 /* The #EXT tags the parser knows. */
 enum {
@@ -77,7 +78,7 @@ typedef struct LsM3u8DateTime {
 #define LS_M3U8_SEGMENT_DISCONTINUITY	0x02
 #define LS_M3U8_SEGMENT_FRACTIONAL	0x04	/* the #EXTINF duration had a fraction */
 #define LS_M3U8_SEGMENT_ALLOCATED	0x08	/* from lsAlloc, the URL too long for the segment arena */
-#define LS_M3U8_SEGMENT_RECORDED	0x10
+#define LS_M3U8_SEGMENT_PENDING		0x10	/* recorded, its file not complete */
 #define LS_M3U8_SEGMENT_LOCAL		0x20	/* the session reads from local storage */
 
 /* A media segment of a playlist. */
@@ -87,9 +88,9 @@ struct LsM3u8Segment {
 	char *url;
 	LsM3u8Key *key;
 	LsM3u8DateTime *dateTime;
-	void *buffer;			/* freed with the segment; nothing in this build sets it */
+	struct LsRecordIndex *recordIndex;	/* a recorded segment's, freed with it */
 	int sequence;			/* #EXT-X-MEDIA-SEQUENCE numbering */
-	int number;			/* the library's numbering, kept across reloads */
+	SceUInt32 number;		/* the library's numbering, kept across reloads */
 	SceUInt32 duration;		/* milliseconds */
 	int start;			/* milliseconds from the playlist's start */
 	SceInt16 bandwidth;		/* kbit/s of the variant a recorded segment came from */
@@ -150,7 +151,7 @@ typedef struct LsM3u8Program {
 	SceInt64 firstTime;		/* the first stamp seen, -1 before */
 	SceInt64 firstStart;		/* the first stamp's segment start, -1 before */
 	SceUInt64 loadTime;
-	SceInt64 dateTimeOffset;
+	SceUInt64 dateTimeOffset;
 	struct LsM3u8Program *next;
 	struct LsM3u8Program *prev;
 	LsM3u8Variant *variantHead;
@@ -161,9 +162,9 @@ typedef struct LsM3u8Program {
 	int lastSequence;
 	int firstNumber;
 	int lastNumber;
-	int numberLimit;
-	int recordedNumber;
-	int switchNumber;
+	int servedNumber;		/* the last one lsPlaylistGetSegment gave, -1 before */
+	int recordedNumber;		/* the last one recorded */
+	int recordedServedNumber;	/* the last recorded one given */
 	int numberedVariant;
 	char numberJumped;		/* a load skipped numbers */
 } LsM3u8Program;
@@ -236,7 +237,7 @@ typedef struct LsM3u8Parser {
 	int lastSequence;
 	int firstNumber;
 	int lastNumber;
-	int numberLimit;
+	int servedNumber;
 	SceUInt32 flags;		/* the playlist's */
 	SceUInt32 targetDuration;	/* milliseconds */
 	SceUInt32 duration;		/* milliseconds, all segments */
@@ -256,9 +257,23 @@ typedef struct LsM3u8Parser {
 	char numberOffsetSet;
 } LsM3u8Parser;
 
+/* A segment as lsPlaylistDescribeSegment gives it. */
+typedef struct LsM3u8SegmentDesc {
+	int sequence;
+	int number;
+	SceUInt8 iv[LS_M3U8_IV_SIZE];
+	int keyMethod;
+	SceUInt32 duration;		/* milliseconds */
+	int start;			/* milliseconds from the playlist's start */
+	SceInt16 bandwidth;		/* kbit/s */
+	char discontinuity;
+	char local;
+} LsM3u8SegmentDesc;
+
 /* What the playlist calls return besides 0. */
 #define LS_M3U8_ERROR_FAILED		(-1)
 #define LS_M3U8_ERROR_NOT_LOADED	(-2)
+#define LS_M3U8_ERROR_END		(-3)	/* past the end of a finished playlist */
 #define LS_M3U8_ERROR_LOAD		(-4)
 #define LS_M3U8_ERROR_INVALID		(-5)	/* a bad playlist, or a URL too long */
 #define LS_M3U8_ERROR_TIMEOUT		(-7)
@@ -297,6 +312,40 @@ int lsPlaylistClose(LsPlaylist *playlist, struct LsSession *session);
 int lsPlaylistFindTime(LsPlaylist *playlist, int time, int *number, int *sequence, int *start, SceUInt32 *offset,
 	float *fraction, char extrapolate, char recorded);
 void lsM3u8VariantNotify(LsM3u8Variant *variant, int index, char recording);
+int lsPlaylistGetSegment(LsPlaylist *playlist, int *number, char live, char *url, SceSize urlSize, int *sequence,
+	int *keyMethod, const char **keyUrl, SceUInt8 *iv, bool *discontinuity, SceUInt32 *wait, char recorded,
+	int *bandwidth, int direction, char nearEdge);
+int lsPlaylistGetTargetDuration(LsPlaylist *playlist, SceUInt32 *duration);
+int lsPlaylistIsCacheAllowed(LsPlaylist *playlist, char *allowed);
+int lsPlaylistGetDuration(LsPlaylist *playlist, SceUInt32 *duration, SceUInt32 *safeDuration, char *endList,
+	char *numberJumped, const int *number, SceUInt32 *segmentDuration, int *segmentStart,
+	SceUInt32 *nextDuration, SceUInt32 *count, char recorded);
+int lsPlaylistGetDiscontinuityCount(LsPlaylist *playlist, SceUInt32 *count);
+int lsPlaylistGetStatus(LsPlaylist *playlist);
+int lsPlaylistGetDateTime(LsPlaylist *playlist, SceUInt32 number, char *text, SceSize *size);
+int lsPlaylistDescribeSegment(LsPlaylist *playlist, int number, char bySequence, LsM3u8SegmentDesc *desc,
+	char *url, SceSize *urlSize, char *keyUrl, SceSize *keyUrlSize, char recorded);
+int lsPlaylistGetVariantIndex(LsPlaylist *playlist, SceUInt32 *index);
+int lsPlaylistGetReloadCount(LsPlaylist *playlist, int *count);
+int lsPlaylistGetFailureCount(LsPlaylist *playlist, SceUInt32 *count);
+int lsPlaylistGetDateTimeOffset(LsPlaylist *playlist, int programId, SceUInt64 *offset);
+int lsPlaylistGetVariantInfo(LsPlaylist *playlist, int programId, int index, char *uri, SceSize *uriSize,
+	int *bandwidth, char *codecs, SceSize *codecsSize, int *width, int *height);
+int lsPlaylistAddListener(const char *url, LsPlaylist **playlist, struct LsSession *session,
+	LsPlaylistListener listener);
+int lsPlaylistCanPlayRecorded(LsPlaylist *playlist, int number, bool *playable);
+int lsPlaylistIsRecorded(LsPlaylist *playlist, int number, bool *recorded);
+int lsPlaylistRecordSegment(LsPlaylist *playlist, int number, int recordedNumber, char keepKey, char pending,
+	char *full);
+int lsPlaylistRemoveRecorded(LsPlaylist *playlist, int number);
+int lsPlaylistSetRecordedDuration(LsPlaylist *playlist, int number, SceUInt32 duration);
+int lsPlaylistGetFirstRecorded(LsPlaylist *playlist);
+int lsPlaylistGetRecordedBandwidth(LsPlaylist *playlist, int *bandwidth);
+const char *lsPlaylistGetRecordedUrl(LsPlaylist *playlist, int number);
+int lsPlaylistSetRecordIndex(LsPlaylist *playlist, int number, struct LsRecordIndex *index);
+struct LsRecordIndex *lsPlaylistGetRecordIndex(LsPlaylist *playlist, int number);
+int lsPlaylistGetRecordedServedNumber(LsPlaylist *playlist);
+int lsPlaylistSetReloadMinimum(LsPlaylist *playlist, SceUInt32 minimum);
 int lsM3u8SegmentCreate(LsPlaylist *playlist, const char *baseUrl, const char *uri, SceSize length,
 	LsM3u8Segment **segment);
 

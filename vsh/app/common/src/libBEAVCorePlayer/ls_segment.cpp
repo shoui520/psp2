@@ -68,3 +68,9 @@ int lsSessionCloseSegment(LsSession *session, char keep, char truncate)
 	}
 	return 0;
 }
+
+/* Has the cache thread remove a recorded segment's file. */
+int lsSessionRemoveRecorded(LsSession *session, const char *url, int number)
+{
+	return lsCacheRequestRemoveFile(session->stream, session, url, number, 0);
+}

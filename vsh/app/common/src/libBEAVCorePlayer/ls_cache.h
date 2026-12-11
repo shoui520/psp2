@@ -30,7 +30,8 @@ typedef struct LsCacheKey {
 
 /* The plugin's own parameters, copied as they are given. */
 typedef struct LsCacheParam {
-	SceUInt32 data[6];
+	SceUInt32 data[5];
+	SceUInt32 recordLimit;		/* seconds of segments a recording keeps */
 	SceUInt32 flags;		/* LS_CACHE_PARAM_FLAG_* */
 	SceUInt32 reserved;
 } LsCacheParam;
