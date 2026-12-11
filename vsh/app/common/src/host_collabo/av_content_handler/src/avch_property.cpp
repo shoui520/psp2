@@ -103,6 +103,12 @@ HostAvchPropertyValue::HostAvchPropertyValue(const HostAvchPropertyValue &other)
 {
 }
 
+HostAvchItemInfo::HostAvchItemInfo(int kind, SceUInt64 ohfi, SceUInt64 ohfiParent,
+				   const paf::string &title)
+	: m_kind(kind), m_ohfi(ohfi), m_ohfiParent(ohfiParent), m_title(title)
+{
+}
+
 int HostAvchPropertyValue::Clear()
 {
 	m_int64 = 0;
@@ -203,7 +209,7 @@ HostAvchRetryParam::HostAvchRetryParam() : m_interval(100), m_count(5)
 {
 }
 
-HostAvchJobQueueParam::HostAvchJobQueueParam() : m_enable(true)
+HostAvchJobQueueParam::HostAvchJobQueueParam() : m_createQueues(true)
 {
 	sce_paf_memcpy(m_priority, s_jobQueuePriority, sizeof(m_priority));
 
@@ -213,10 +219,10 @@ HostAvchJobQueueParam::HostAvchJobQueueParam() : m_enable(true)
 	m_stackSize[1] = option.stackSize;
 	m_stackSize[2] = option.stackSize;
 	m_stackSize[3] = option.stackSize;
-	m_cpuAffinityMask[0] = 0;
-	m_cpuAffinityMask[1] = 0;
-	m_cpuAffinityMask[2] = 0;
-	m_cpuAffinityMask[3] = 0;
+	m_queues[0] = NULL;
+	m_queues[1] = NULL;
+	m_queues[2] = NULL;
+	m_queues[3] = NULL;
 }
 
 HostAvchCleanupParam::HostAvchCleanupParam(HostAvchCleanupSaveCallback saveCb, void *saveArg)
@@ -390,14 +396,14 @@ HostAvchBrowseParam::HostAvchBrowseParam()
 }
 
 HostAvchQueryParam::HostAvchQueryParam()
-	: m_ohfi((SceUInt64)-1), m_offset(0), m_count(-2), m_flags(0), m_itemCb(NULL),
+	: m_ohfi((SceUInt64)-1), m_offset(0), m_count(-2), m_rawItemCb(NULL), m_itemCb(NULL),
 	  m_itemArg(NULL), m_cancelCb(NULL), m_cancelArg(NULL), m_countOnly(false),
 	  m_excludeFolders(false), m_refresh(false)
 {
 }
 
 HostAvchQueryParam::HostAvchQueryParam(SceUInt64 ohfi, int offset, int count)
-	: m_ohfi(ohfi), m_offset(offset), m_count(count), m_flags(0), m_itemCb(NULL),
+	: m_ohfi(ohfi), m_offset(offset), m_count(count), m_rawItemCb(NULL), m_itemCb(NULL),
 	  m_itemArg(NULL), m_cancelCb(NULL), m_cancelArg(NULL), m_countOnly(false),
 	  m_excludeFolders(false), m_refresh(false)
 {
@@ -413,7 +419,7 @@ HostAvchBrowseParam::HostAvchBrowseParam(const HostAvchBrowseParam &other)
 
 HostAvchQueryParam::HostAvchQueryParam(const HostAvchQueryParam &other)
 	: m_ohfi(other.m_ohfi), m_offset(other.m_offset), m_count(other.m_count),
-	  m_flags(other.m_flags), m_itemCb(other.m_itemCb), m_itemArg(other.m_itemArg),
+	  m_rawItemCb(other.m_rawItemCb), m_itemCb(other.m_itemCb), m_itemArg(other.m_itemArg),
 	  m_cancelCb(other.m_cancelCb), m_cancelArg(other.m_cancelArg), m_browse(other.m_browse),
 	  m_countOnly(other.m_countOnly), m_excludeFolders(other.m_excludeFolders),
 	  m_refresh(other.m_refresh)

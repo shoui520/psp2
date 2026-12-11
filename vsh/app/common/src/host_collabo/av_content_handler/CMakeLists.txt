@@ -7,6 +7,7 @@ set(MODULE_IMPORT_NAMES
 	sys/internal/usermode/src/ini_file_processor/exports.yml
 	vsh/app/common/src/dbutil/exports.yml
 	vsh/app/common/src/meta_gen/MDGenerator/exports.yml
+	sys/internal/usermode/src/bXCe/exports.yml
 )
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/av_content_handler.cpp
@@ -16,7 +17,9 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/avch_metadata_dumper.cpp
 	src/avch_item.cpp
 	src/avch_metagen_session.cpp
+	src/avch_metadata_parser.cpp
 	src/avch_mtp_client_manager.cpp
+	src/avch_host_info.cpp
 	src/avch_music_handler.cpp
 	src/avch_photo_handler.cpp
 	src/avch_status_mgr.cpp

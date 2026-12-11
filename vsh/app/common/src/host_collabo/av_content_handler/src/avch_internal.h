@@ -23,6 +23,7 @@
 #include <common/shared_ptr.h>
 #include <common/ref_obj.h>
 #include <libkernel/libkernel.h>
+#include <mtp_client/mtp_client_lib.h>
 
 /* avch_module.cpp */
 int avchGetDeviceSize(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
@@ -36,6 +37,14 @@ inline void avchFree(void *heap, void *buffer)
 		static_cast<paf::memory::HeapAllocator *>(heap)->sce_paf_free(buffer);
 	else
 		delete[] static_cast<char *>(buffer);
+}
+
+/* ... and allocates one the same way (name ours) */
+inline void *avchAlloc(void *heap, SceSize size)
+{
+	if (heap != NULL)
+		return static_cast<paf::memory::HeapAllocator *>(heap)->sce_paf_malloc(size);
+	return new char[size];
 }
 
 /* avch_property.cpp: the UTF-8 name helpers */
@@ -52,17 +61,51 @@ int avchGetUtf8CharCount(const paf::string &str, int maxChars, SceUInt32 *byteSi
 int avchTruncateUtf8(const paf::string &str, paf::string *out, int maxChars);
 int avchCopyUtf8(const char *src, paf::string *out, SceSize maxSize);
 
-/* whether id is a property the host knows (0..77; not written yet, 0x81012A90; name ours) */
+/* whether id is a property the host knows, 0..77 (avch_item.cpp; name ours) */
 bool avchIsValidPropertyId(int id);
-/* whether id is one of the thumbnail's properties, 1 or 60..65 (0x81012A74; not written yet; name ours) */
+/* whether id is one of the thumbnail's properties, 1 or 60..65 (avch_item.cpp; name ours) */
 bool avchIsThumbnailPropertyId(int id);
-/* whether id is a property other than the thumbnail's (0x81016BF8; not written yet; name ours) */
-bool avchIsMetadataPropertyId(int id);
+
+/* avch_host_info.cpp: a property as an old host names it */
+struct HostAvchLegacyProperty {
+	const char *name;
+	int legacyId;
+	int type;
+	int id;
+};
+
+class MtpClientManager;
+
 /*
- * Creates the 116-byte object at 0x81040324 on first use and returns it; what it holds is not
- * known yet (0x81016B3A; not written yet; name ours).
+ * avch_host_info.cpp: the host the handler is connected to, made on first use. A host whose
+ * protocol is older than 5.02.30 sends metadata in its old names (the names are ours).
  */
-void *avchGetMetadataTable(void);
+class HostAvchHostInfo {
+public:
+	HostAvchHostInfo() : m_mtpClientManager(NULL), m_majorVersion(0), m_minorVersion(0) {}
+
+	static HostAvchHostInfo *GetInstance();
+	static void Release();
+	void SetMtpClientManager(MtpClientManager *manager);
+	/* the host's version is read once, from the first connection that answers */
+	bool IsLegacyHost();
+	/* whether id is a property other than the thumbnail's */
+	static bool IsMetadataPropertyId(int id);
+	/* the old host's id for property id, 0 for one it does not know */
+	static int GetLegacyPropertyId(int id);
+
+	MtpClientManager *m_mtpClientManager;
+	int m_majorVersion;
+	int m_minorVersion;
+	MtpClientStatus m_status;
+};
+
+/* the host's folder type flags as the database's folder type; sets *titleReplacementRequired
+   for the folders whose title the console names */
+int avchConvertHostFolderType(int flags, bool *titleReplacementRequired);
+/* the host's codec and file format numbers as the database's */
+int avchConvertHostCodecType(int type);
+int avchConvertHostFileFormatType(int type);
 
 /*
  * What the handler's calls return. The names are the module's own: its error-name table
@@ -116,14 +159,60 @@ enum HostAvchPropertyType {
 	HOST_AVCH_PROPERTY_TYPE_UINT64 = 8
 };
 
-/* the properties the module looks at by id (the rest are in the property table) */
+/*
+ * The properties the module looks at by id, named after the property table's names; 73..76
+ * are the database's own (names ours).
+ */
 enum HostAvchPropertyId {
+	HOST_AVCH_PROPERTY_THUMBNAIL = 1,
 	HOST_AVCH_PROPERTY_TITLE = 2,
+	HOST_AVCH_PROPERTY_SUBTITLE = 3,
+	HOST_AVCH_PROPERTY_PARENTAL_LEVEL = 4,
+	HOST_AVCH_PROPERTY_TIME_CREATED = 5,
+	HOST_AVCH_PROPERTY_TIME_MODIFIED = 6,
+	HOST_AVCH_PROPERTY_DESCRIPTION = 7,
+	HOST_AVCH_PROPERTY_CONTENT_SIZE = 8,
+	HOST_AVCH_PROPERTY_CONTENT_STATUS = 9,
+	HOST_AVCH_PROPERTY_DURATION = 10,
+	HOST_AVCH_PROPERTY_WIDTH = 11,
+	HOST_AVCH_PROPERTY_HEIGHT = 12,
+	HOST_AVCH_PROPERTY_TIME_START = 13,
+	HOST_AVCH_PROPERTY_TIME_LIMIT = 14,
+	HOST_AVCH_PROPERTY_COPYRIGHT = 15,
+	HOST_AVCH_PROPERTY_TIME_RELEASED = 16,
+	HOST_AVCH_PROPERTY_OHFI_PARENT = 17,
+	HOST_AVCH_PROPERTY_ORIENTATION = 18,
+	HOST_AVCH_PROPERTY_FOLDER_TOTAL_NUM_OF_CONTENTS = 19,
 	HOST_AVCH_PROPERTY_FOLDER_NUM_OF_CHILD_FOLDERS = 21,
+	HOST_AVCH_PROPERTY_FORMAT = 23,
+	HOST_AVCH_PROPERTY_CODEC = 24,
+	HOST_AVCH_PROPERTY_ARTIST = 25,
+	HOST_AVCH_PROPERTY_ALBUM = 26,
 	HOST_AVCH_PROPERTY_HOST_FILE_NAME = 41,
+	HOST_AVCH_PROPERTY_HAS_LICENSE = 44,
+	HOST_AVCH_PROPERTY_LICENSE_TYPE = 45,
+	HOST_AVCH_PROPERTY_HAS_PLAYED = 46,
+	HOST_AVCH_PROPERTY_DURATION_AVAILABLE = 47,
 	HOST_AVCH_PROPERTY_IS_TITLE_REPLACEMENT_REQUIRED = 48,
 	HOST_AVCH_PROPERTY_FOLDER_TYPE = 49,
-	HOST_AVCH_PROPERTY_ID_MAX = 67
+	HOST_AVCH_PROPERTY_IS_DRM = 50,
+	HOST_AVCH_PROPERTY_IS_COPY_PROHIBITED = 51,
+	HOST_AVCH_PROPERTY_THUMBNAIL_SOURCE_TYPE = 60,
+	HOST_AVCH_PROPERTY_THUMBNAIL_ORIENTATION = 61,
+	HOST_AVCH_PROPERTY_THUMBNAIL_WIDTH = 62,
+	HOST_AVCH_PROPERTY_THUMBNAIL_HEIGHT = 63,
+	HOST_AVCH_PROPERTY_THUMBNAIL_CODEC = 64,
+	HOST_AVCH_PROPERTY_THUMBNAIL_ASPECT_RATIO = 65,
+	HOST_AVCH_PROPERTY_VITA_MOVIE_PROFILE = 66,
+	HOST_AVCH_PROPERTY_ID_MAX = 67,
+	HOST_AVCH_PROPERTY_LICENSE_ID = 68,
+	HOST_AVCH_PROPERTY_MARLIN_ID = 69,
+	HOST_AVCH_PROPERTY_AVCH_ID = 70,
+	HOST_AVCH_PROPERTY_CC_FILE_ID = 71,
+	HOST_AVCH_PROPERTY_CONTENT_PATH = 73,
+	HOST_AVCH_PROPERTY_ICON_PATH = 74,
+	HOST_AVCH_PROPERTY_ICON_OFFSET = 75,
+	HOST_AVCH_PROPERTY_ICON_SIZE = 76
 };
 
 /* an entry of the property table: the name the host knows a property by */
@@ -166,7 +255,13 @@ public:
 	int m_type;
 };
 
+/* Sony calls a property list's clear out of line */
+PAF_VECTOR_NOINLINE_CLEAR(HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue>)
+
 /* the properties of an object */
+typedef paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue> >
+	HostAvchPropertyValueList;
+
 class HostAvchPropertyList {
 public:
 	int Get(int id, HostAvchPropertyValue *value) const;
@@ -343,7 +438,86 @@ public:
 	bool m_hasFolderType;
 };
 
+/*
+ * An object's ohfi carries its kind in its high word, and the group of the folder it was listed
+ * from: the folder's type 1, 2 or 7 (names ours).
+ */
+#define HOST_AVCH_OHFI_FOLDER		0x0000000200000000ULL
+#define HOST_AVCH_OHFI_PHOTO		0x0000000400000000ULL
+#define HOST_AVCH_OHFI_MUSIC		0x0000000800000000ULL
+#define HOST_AVCH_OHFI_VIDEO		0x0000001000000000ULL
+#define HOST_AVCH_OHFI_GROUP_1		0x0000002000000000ULL
+#define HOST_AVCH_OHFI_GROUP_2		0x0000004000000000ULL
+#define HOST_AVCH_OHFI_GROUP_3		0x0000008000000000ULL
+#define HOST_AVCH_OHFI_DRM		0x0001000000000000ULL
+#define HOST_AVCH_OHFI_CC		0x0002000000000000ULL
+
+/* the group bits of ohfi as 1..3, 0 for none (avch_item.cpp; name ours) */
+int avchGetOhfiGroup(SceUInt64 ohfi);
+
+/*
+ * avch_item.cpp: the object the metadata parser fills from a document's element, with the
+ * element's type attribute (names ours)
+ */
+class HostAvchMetadataObject : public HostAvchObjectInfo {
+public:
+	HostAvchMetadataObject() : m_type(0) {}
+
+	void Clear();
+
+	int m_type;
+};
+
+/* the param element type that sets a value, and the origin of the power settings */
+#define AVCH_HOST_PARAM_TYPE_SET	1
+#define AVCH_HOST_PARAM_POWER		3
+
+/* avch_item.cpp: a host setting a document's param element gives (names ours) */
+class HostAvchHostParam {
+public:
+	HostAvchHostParam(int type, int id, int index, int value);
+
+	int m_id;
+	int m_index;
+	SceUInt64 m_value;
+};
+
+/*
+ * avch_item.cpp: the settings the host's param elements give, by the param's origin. Only the
+ * power settings (origin 3) and the setting override (origin 9, which the MTP setting query
+ * answers with "on" without asking the host) are read; the other names are ours, from the
+ * values' layout and defaults. Origin 6 has no param that sets it.
+ */
+class HostAvchHostConfig {
+public:
+	HostAvchHostConfig();
+
+	int m_powerMode;		/* 1: copy on battery, 2: never on battery, else by level */
+	int m_powerSubMode;
+	int m_minBatteryLevel;		/* percent */
+	int m_timeoutMode;		/* origin 1 */
+	int m_timeout;			/* 15000 by default */
+	int m_notifyMode;		/* origin 2 */
+	int m_notifyLevel;
+	int m_retryMode;		/* origin 4 */
+	int m_retryTimeout;		/* 15000 by default */
+	SceUInt64 m_reservedSize;	/* origin 5 */
+	SceUInt64 m_reservedLimit;
+	int m_option;			/* origin 7 */
+	int m_flags;			/* origin 8 */
+	int m_settingOverride;		/* origin 9 */
+};
+
+/* av_content_handler_base.cpp: the host's settings, and a param element's setting */
+HostAvchHostConfig *avchGetHostConfig();
+int avchSetHostParam(const HostAvchHostParam &param);
+
+/* whether ohfi carries a group, the export 303CF92B (avch_item.cpp; name ours) */
+bool avchHasOhfiGroup(SceUInt64 ohfi);
+
 typedef void (*HostAvchItemCallback)(const HostAvchObjectInfo &item, void *userdata);
+/* what the metadata parser hands each object to; the receiver may fill in its parent */
+typedef void (*HostAvchObjectCallback)(HostAvchObjectInfo &object, void *userdata);
 typedef bool (*HostAvchCancelCallback)(void *userdata);
 
 /* how a folder's contents are browsed (the field names are guesses: PLACEHOLDER) */
@@ -364,6 +538,26 @@ public:
 	HostAvchFolderInfo m_target;
 };
 
+/*
+ * An object as a query's raw item callback is handed it: its kind, handles and title only
+ * (vtable 0x8103EC38). The class name is ours.
+ */
+class HostAvchItemInfo {
+public:
+	HostAvchItemInfo(int kind, SceUInt64 ohfi, SceUInt64 ohfiParent, const paf::string &title);
+
+	virtual ~HostAvchItemInfo()
+	{
+	}
+
+	int m_kind;
+	SceUInt64 m_ohfi;
+	SceUInt64 m_ohfiParent;
+	paf::string m_title;
+};
+
+typedef void (*HostAvchRawItemCallback)(const HostAvchItemInfo *item, void *userdata);
+
 /* what a cell source asks the host for */
 class HostAvchQueryParam {
 public:
@@ -374,7 +568,7 @@ public:
 	SceUInt64 m_ohfi;
 	int m_offset;
 	int m_count;
-	int m_flags;
+	HostAvchRawItemCallback m_rawItemCb;
 	HostAvchItemCallback m_itemCb;
 	void *m_itemArg;
 	HostAvchCancelCallback m_cancelCb;
@@ -475,10 +669,10 @@ class HostAvchJobQueueParam {
 public:
 	HostAvchJobQueueParam();
 
-	bool m_enable;
+	bool m_createQueues;			/* false: the queues below are used where given */
 	int m_priority[4];
 	SceSize m_stackSize[4];
-	int m_cpuAffinityMask[4];
+	paf::job::JobQueue *m_queues[4];	/* the caller's own */
 };
 
 /*
@@ -508,7 +702,6 @@ public:
 	HostAvchCleanupParam m_cleanup;
 };
 
-class MtpClientManager;
 /* the content cache ("SceHostContentCacheMgr", 168 bytes; its members are not declared yet) */
 /* which cached object to wait for, and how long: timeout per wait, retryCount waits at most */
 struct HostContentCacheRequest {
@@ -529,6 +722,7 @@ public:
 /* the method names are ours; none of these is written yet */
 class HostContentCacheMgr {
 public:
+	explicit HostContentCacheMgr(const HostAvchRetryParam &param);
 	~HostContentCacheMgr();
 
 	/* waits until the cache has read the object request names (0x8100F1D2) */
@@ -545,12 +739,17 @@ public:
 
 class MetagenSession;
 
-typedef void (*HostAvchRawItemCallback)(const void *objectInfo, void *userdata);
-
 /* what the handler reaches the host through (vtable 0x8103EC60) */
 class HostAvchHostConnection {
 public:
-	virtual ~HostAvchHostConnection();
+	explicit HostAvchHostConnection(MtpClientManager *mtpClientManager)
+		: m_mtpClientManager(mtpClientManager)
+	{
+	}
+
+	virtual ~HostAvchHostConnection()
+	{
+	}
 
 	MtpClientManager *m_mtpClientManager;
 };
@@ -939,6 +1138,17 @@ public:
 				     HostAvchPropertyList *list, HostAvchStatusMgr *status);
 	int getThumbnail(SceUInt64 ohfi, int type, HostAvchPropertyValue *value,
 			 HostAvchPropertyList *list);
+	/* feeds the metadata the host sends to a parser that hands each object to callback */
+	int parseRecvMetadata(HostAvchObjectCallback callback, void *userdata,
+			      HostAvchStatusMgr *status, SceUInt64 ohfi);
+	/* whether a query run other than here (mode 1) was canceled (name ours) */
+	__attribute__((noinline)) bool isQueryCanceled(const HostAvchQueryParam &query, int mode);
+	/* the objects' metadata and the properties' values as the parser gives them */
+	static void mtpNotifyRecvHostObjectInfoAdapter(HostAvchObjectInfo &object, void *userdata);
+	static void mtpNotifyGetSpecifiedMeta(HostAvchObjectInfo &object, void *userdata);
+	static void mtpNotifyGetThumbnailMeta(HostAvchObjectInfo &object, void *userdata);
+	/* the size of the data the host sends next (name ours) */
+	__attribute__((noinline)) int getRecvDataSize(SceUInt64 *size, SceUInt32 maxSize);
 	/* the names of these two are ours */
 	int addThumbnail(const HostAvchMetadataRequest &request, int type,
 			 HostAvchPropertyList *list);
@@ -952,6 +1162,10 @@ public:
 	int initialize(const HostAvchInitParam *param);
 	int setMtpClientManager(MtpClientManager *mtpClientManager);
 	int finalize();
+	/* initialize()'s steps (names ours) */
+	void getTempDir(paf::string *path);
+	int openConnection();
+	static int createJobQueues(const HostAvchJobQueueParam &param);
 	void initSubtypeMap();
 	void clearCancel();
 	bool isCanceled() const;
@@ -979,8 +1193,8 @@ public:
 	paf::thread::RMutex *m_pauseLock;	/* "SceHostAvchPauseLock" */
 	paf::vector<SceUInt64> m_targets;
 	HostAvchFolderHandler *m_folderHandler;	/* export CCCBF05D sets it */
-	HostAvchItemCallback m_itemCb;		/* mtpNotifyRecvHostObjectInfoAdapter calls them */
-	HostAvchRawItemCallback m_rawItemCb;
+	HostAvchRawItemCallback m_rawItemCb;	/* mtpNotifyRecvHostObjectInfoAdapter calls them */
+	HostAvchItemCallback m_itemCb;
 	void *m_itemArg;
 	HostAvchCurrentParam m_currentParam;
 	paf::map<SceUInt64, HostAvchFileRecord> m_importedFiles;
@@ -988,8 +1202,8 @@ public:
 	int m_notSetByCtor[3];
 	bool m_sharedConnection;		/* m_initParam.m_connection was handed in */
 	int m_cancelCount;			/* cancel requests since clearCancel() */
-	SceUInt64 m_storageId;
-	SceUInt64 m_listId;
+	SceUInt64 m_queriedParent;		/* the folder queryObjects() last listed */
+	SceUInt64 m_deviceId;			/* ux0:'s, read at init */
 	int m_numOfObjects;			/* getNumOfObjects()'s last count */
 	SceUInt64 m_numOfObjectsParent;		/* ... and the object it counted under */
 	SceUID m_sema;

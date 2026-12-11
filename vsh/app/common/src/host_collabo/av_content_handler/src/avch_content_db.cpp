@@ -14,17 +14,6 @@
 #include <dbutil/statement.h>
 #include "avch_internal.h"
 
-/* the properties the database answers besides those of the property table (names ours) */
-enum {
-	HOST_AVCH_PROPERTY_LICENSE_TYPE = 45,	/* "licenseType" */
-	HOST_AVCH_PROPERTY_IS_DRM = 50,		/* "isDrm" */
-	HOST_AVCH_PROPERTY_MARLIN_ID = 69,	/* "marlinId" */
-	HOST_AVCH_PROPERTY_CONTENT_PATH = 73,
-	HOST_AVCH_PROPERTY_ICON_PATH = 74,
-	HOST_AVCH_PROPERTY_ICON_OFFSET = 75,
-	HOST_AVCH_PROPERTY_ICON_SIZE = 76
-};
-
 /* the text was cut to the size the caller allows */
 #define AVCH_INFO_TRUNCATED	((int)0x00103406)
 

@@ -8,13 +8,39 @@
 #include <scetypes.h>
 #include <thread/thread.h>
 #include <module/module.h>
+#include <dir/dir.h>
+#include <job/job.h>
 #include <std/algorithm>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
+#include "avch_metadata_parser.h"
 #include <content_operation/content_operation.h>
 
 /* the handle the host knows its storage root by */
 #define AVCH_ROOT_OHFI		170
+
+/* the database's open flags, as the metagen session's */
+#define AVCH_DB_OPEN_FLAGS		0x10000006
+
+/* sceIoDevctl: the id of the device ux0: is on (name ours) */
+#define AVCH_DEVCTL_GET_DEVICE_ID	0x80000001
+
+/* the most of the host's metadata read at once */
+#define AVCH_RECV_BUFFER_SIZE		0x4000
+
+/* what the host is told of a data phase that failed (MTP response; name ours) */
+#define AVCH_MTP_RESPONSE_DATA_FAILED	0xA004
+
+/* getThumbnail(): the most a thumbnail may be, what is read at once, the room left over and
+   the reads that may leave data to come */
+#define AVCH_THUMBNAIL_MAX_SIZE		0x100000
+#define AVCH_RECV_UNIT_SIZE		0xFE00
+#define AVCH_RECV_BUFFER_MARGIN		128
+#define AVCH_RECV_RETRY_COUNT		100
+
+/* queryObjects(): the mode that is not to be canceled, and the count that asks for all */
+#define AVCH_QUERY_MODE_DIRECT		1
+#define AVCH_QUERY_COUNT_ALL		(-2)
 
 /* GetNumOfObject's flag that makes the host count again */
 #define AVCH_OBJECT_FLAG_REFRESH	0x100
@@ -73,9 +99,9 @@ AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
 	  m_lock(new paf::thread::RMutex("SceHostAvchLock", 0)),
 	  m_cancelLock(new paf::thread::RMutex("SceHostAvchCancelLock", 0)),
 	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
-	  m_folderHandler(NULL), m_itemCb(NULL), m_rawItemCb(NULL), m_itemArg(NULL),
+	  m_folderHandler(NULL), m_rawItemCb(NULL), m_itemCb(NULL), m_itemArg(NULL),
 	  m_currentParam(isCanceledCallback, this), m_copyMode(1), m_sharedConnection(false),
-	  m_cancelCount(0), m_storageId(-1), m_listId(0), m_numOfObjects(0),
+	  m_cancelCount(0), m_queriedParent(-1), m_deviceId(0), m_numOfObjects(0),
 	  m_numOfObjectsParent(-1), m_sema(-1), m_accessCount(0), m_paused(false),
 	  m_contentOperation(NULL), m_metagen(NULL), m_hostConnection(NULL)
 {
@@ -96,6 +122,157 @@ AvContentHandlerBase::~AvContentHandlerBase()
 	s_instanceMarker = NULL;
 	delete s_contentCacheMgr;
 	s_contentCacheMgr = NULL;
+}
+
+/* the triggers older firmware left on the content table; init drops them */
+static const char *s_dropTriggerSql[2] = {
+	"DROP TRIGGER IF EXISTS increment_order_of_item_avcontentitem",
+	"DROP TRIGGER IF EXISTS decrement_order_of_item_avcontentitem"
+};
+
+/* undoes initialize(); every step may be undone without the others */
+int AvContentHandlerBase::finalize()
+{
+	onFinalize();
+	if (!m_sharedConnection && m_initParam.m_connection != NULL) {
+		m_initParam.m_connection->Close();
+		delete m_initParam.m_connection;
+		m_initParam.m_connection = NULL;
+	}
+	for (int i = 0; i < 4; ++i) {
+		if (s_jobQueues[i] != NULL) {
+			delete s_jobQueues[i];
+			s_jobQueues[i] = NULL;
+		}
+	}
+	HostAvchHostInfo::GetInstance()->Release();
+	if (m_hostConnection != NULL) {
+		delete m_hostConnection;
+		m_hostConnection = NULL;
+	}
+	if (m_sema != -1)
+		sceKernelDeleteSema(m_sema);
+	return 0;
+}
+
+/* "<content root>temp/avch/": what the handler receives into first (name ours) */
+void AvContentHandlerBase::getTempDir(paf::string *path)
+{
+	*path = getContentRootPath();
+	*path += "temp/avch";
+	*path += "/";
+}
+
+/* the content database, unless the init call handed one in (name ours) */
+int AvContentHandlerBase::openConnection()
+{
+	int ret = 0;
+
+	if (m_initParam.m_connection != NULL) {
+		m_sharedConnection = true;
+	} else {
+		dbutil::Connection *connection = new dbutil::Connection();
+
+		if (connection == NULL) {
+			ret = SCE_AVCH_ERROR_NO_MEMORY;
+		} else {
+			ret = connection->Open(getDatabasePath(), AVCH_DB_OPEN_FLAGS);
+			if (ret != 0)
+				delete connection;
+			else
+				m_initParam.m_connection = connection;
+		}
+	}
+	return ret;
+}
+
+/* the four job queues: the caller's where it gives them, else "SceAvchJobQueue%u" (name ours) */
+int AvContentHandlerBase::createJobQueues(const HostAvchJobQueueParam &param)
+{
+	int ret = 0;
+	paf::job::JobQueue::Option option;
+
+	for (SceUInt32 i = 0; i < 4; ++i) {
+		char name[32];
+
+		sce_paf_snprintf(name, sizeof(name), "SceAvchJobQueue%u", i);
+		option.priority = param.m_priority[i];
+		option.stackSize = param.m_stackSize[i];
+		if (!param.m_createQueues && param.m_queues[i] != NULL) {
+			s_jobQueues[i] = param.m_queues[i];
+		} else {
+			s_jobQueues[i] = new paf::job::JobQueue(name, &option);
+			if (s_jobQueues[i] == NULL) {
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+				break;
+			}
+		}
+	}
+	return ret;
+}
+
+/*
+ * The init export's step: keeps param, opens the database, creates the job queues and the
+ * content cache and empties the temporary folder. A failure undoes it all.
+ */
+int AvContentHandlerBase::initialize(const HostAvchInitParam *param)
+{
+	int ret;
+
+	m_initParam = *param;
+	static_cast<HostAvchInitParam &>(m_currentParam) = *param;
+	m_copiedFiles.clear();
+	if (s_instanceMarker == NULL) {
+		ret = SCE_AVCH_ERROR_NO_MEMORY;
+	} else {
+		if (sceIoDevctl("ux0:", AVCH_DEVCTL_GET_DEVICE_ID, NULL, 0, &m_deviceId,
+				sizeof(m_deviceId)) != 0)
+			m_deviceId = (SceUInt64)-1;
+		ret = createJobQueues(param->m_jobQueue);
+		if (ret == 0)
+			ret = openConnection();
+		if (ret == 0) {
+			for (int i = 0; i < 2; ++i) {
+				int sqlRet = m_initParam.m_connection->Execute(s_dropTriggerSql[i], 0, NULL,
+									       NULL, NULL, NULL);
+
+				if (sqlRet != 0)
+					sceClibPrintf("AVCH: error.ret= %d, SQL Failed: %s\n", sqlRet,
+						      s_dropTriggerSql[i]);
+			}
+			ret = onInitialize();
+		}
+		if (ret == 0) {
+			HostAvchRetryParam cacheParam = param->m_cacheParam;
+
+			/* the photo handler's cache waits longer, less often, unless told otherwise */
+			if (cacheParam.m_interval == 100 && cacheParam.m_count == 5 &&
+			    param->m_contentType == 1) {
+				cacheParam.m_interval = 120;
+				cacheParam.m_count = 4;
+			}
+			s_contentCacheMgr = new HostContentCacheMgr(cacheParam);
+			if (s_contentCacheMgr == NULL) {
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+			} else {
+				{
+					paf::string tempDir;
+
+					if (param->m_removeTempDir) {
+						getTempDir(&tempDir);
+						paf::Dir::RemoveRecursive(tempDir.c_str());
+					}
+				}
+				ret = sceKernelCreateSema("SceHostcollaboAvchPauseSema", 0, 0, 1, NULL);
+				if (ret >= 0) {
+					m_sema = ret;
+					return 0;
+				}
+			}
+		}
+	}
+	finalize();
+	return ret;
 }
 
 int AvContentHandlerBase::getNumOfObjects(SceUInt64 parent, int offset,
@@ -132,6 +309,460 @@ bool AvContentHandlerBase::isCanceled(HostAvchStatusMgr *status)
 			canceled = true;
 	}
 	return canceled;
+}
+
+/*
+ * Receives the metadata the host sends for the call begun before, in pieces of at most 16 KiB,
+ * and parses it as it comes. A piece that leaves as much to come as the one before ends it. A
+ * failure tells the host the data phase failed.
+ */
+int AvContentHandlerBase::parseRecvMetadata(HostAvchObjectCallback callback, void *userdata,
+					    HostAvchStatusMgr *status, SceUInt64 ohfi)
+{
+	HostAvchMetadataParser parser(m_initParam.m_heap);
+	SceSize received = 0;
+	char *buffer = NULL;
+	SceUInt64 leftSize = 0;
+	int ret;
+
+	if (m_mtpClientManager == NULL) {
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	} else {
+		ret = m_mtpClientManager->RecvData(NULL, 0, &received, &leftSize);
+#line 3268
+		AVCH_ASSERT(leftSize != (uint64_t)-1);
+		if (ret >= 0) {
+			if (leftSize == 0) {
+				ret = SCE_AVCH_ERROR_INVALID_CONTENT;
+			} else {
+				SceSize bufferSize = AVCH_RECV_BUFFER_SIZE;
+
+				if (leftSize <= AVCH_RECV_BUFFER_SIZE)
+					bufferSize = (SceSize)leftSize;
+				ret = parser.Initialize(callback, userdata, avchGetOhfiGroup(ohfi));
+				if (ret >= 0) {
+					buffer = static_cast<char *>(avchAlloc(m_initParam.m_heap,
+									       bufferSize));
+					if (buffer == NULL) {
+						ret = SCE_AVCH_ERROR_NO_MEMORY;
+					} else {
+						SceUInt64 lastLeftSize = 0;
+
+						for (;;) {
+							received = 0;
+							leftSize = 0;
+							ret = m_mtpClientManager->RecvData(buffer, bufferSize,
+											   &received,
+											   &leftSize);
+#line 3307
+							AVCH_ASSERT(leftSize != (uint64_t)-1);
+							if (isCanceled(status)) {
+								m_mtpClientManager->RequestCancel();
+								ret = SCE_AVCH_ERROR_ABORTED;
+								break;
+							}
+							if (ret < 0)
+								break;
+							ret = parser.Parse(buffer, received, leftSize == 0);
+							if (ret < 0 || leftSize == 0)
+								break;
+							if (leftSize == lastLeftSize) {
+								ret = SCE_AVCH_ERROR_INVALID_CONTENT;
+								break;
+							}
+							lastLeftSize = leftSize;
+						}
+					}
+				}
+			}
+		}
+	}
+	if (ret != 0)
+		m_mtpClientManager->SetDataPhaseResult(AVCH_MTP_RESPONSE_DATA_FAILED);
+	avchFree(m_initParam.m_heap, buffer);
+	parser.Terminate();
+	return ret;
+}
+
+/* the connection the handler reaches the host through, and the host info's */
+int AvContentHandlerBase::setMtpClientManager(MtpClientManager *mtpClientManager)
+{
+	m_mtpClientManager = mtpClientManager;
+	HostAvchHostInfo::GetInstance()->SetMtpClientManager(mtpClientManager);
+	m_hostConnection = new HostAvchHostConnection(mtpClientManager);
+	if (m_hostConnection == NULL)
+		return SCE_AVCH_ERROR_NO_MEMORY;
+	return 0;
+}
+
+bool AvContentHandlerBase::isQueryCanceled(const HostAvchQueryParam &query, int mode)
+{
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+	bool canceled = false;
+
+	if (ret == 0 && mode != AVCH_QUERY_MODE_DIRECT) {
+		if (m_cancelCount != 0)
+			canceled = true;
+		else if (query.m_cancelCb != NULL && query.m_cancelCb(query.m_cancelArg))
+			canceled = true;
+	}
+	return canceled;
+}
+
+/* what the query's objects are handed on with (name ours) */
+struct HostAvchQueryContext {
+	const HostAvchQueryParam *query;
+	AvContentHandlerBase *handler;
+};
+
+int AvContentHandlerBase::queryObjects(const HostAvchQueryParam &query, int mode,
+				       HostAvchStatusMgr *status, int option)
+{
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+
+	int flags = m_objectFlags;
+	HostAvchQueryParam param(query);
+	int handle = toMtpHandle(param.m_ohfi);
+
+	if (isQueryCanceled(param, mode)) {
+		m_mtpClientManager->RequestCancel();
+		ret = SCE_AVCH_ERROR_ABORTED;
+	} else {
+		int count;
+
+		if (!param.m_refresh && m_numOfObjectsParent == param.m_ohfi) {
+			count = m_numOfObjects;
+		} else {
+			ret = getNumOfObjects(param.m_ohfi, mode, param.m_refresh);
+			if (ret < 0)
+				goto out;
+			count = ret;
+			ret = 0;
+		}
+		if (param.m_refresh)
+			flags |= AVCH_OBJECT_FLAG_REFRESH;
+		if (param.m_rawItemCb == NULL && param.m_itemCb == NULL) {
+			ret = SCE_AVCH_ERROR_INVALID_ARGUMENT;
+		} else {
+			m_rawItemCb = param.m_rawItemCb;
+			m_itemCb = param.m_itemCb;
+			m_itemArg = param.m_itemArg;
+			if (param.m_count == AVCH_QUERY_COUNT_ALL ||
+			    (SceUInt32)count < (SceUInt32)param.m_count)
+				param.m_count = count;
+		}
+	}
+out:
+	if (ret != 0)
+		return ret;
+
+	if (isQueryCanceled(param, mode)) {
+		m_mtpClientManager->RequestCancel();
+		ret = SCE_AVCH_ERROR_ABORTED;
+	} else {
+		ret = m_mtpClientManager->BeginGetObjectMetadata(handle, param.m_offset, param.m_count,
+								 flags);
+		if (ret >= 0) {
+			if (isQueryCanceled(param, mode)) {
+				m_mtpClientManager->RequestCancel();
+				ret = SCE_AVCH_ERROR_ABORTED;
+			} else {
+				HostAvchQueryContext context;
+
+				context.query = &param;
+				context.handler = this;
+				ret = parseRecvMetadata(mtpNotifyRecvHostObjectInfoAdapter, &context, status,
+							param.m_ohfi);
+				if (ret == 0)
+					m_queriedParent = param.m_ohfi;
+			}
+		}
+	}
+
+	int endRet = m_mtpClientManager->EndGetObjectMetadata();
+
+	if (endRet != 0) {
+		int error = endRet;
+		int converted = avchConvertError(&error, NULL);
+
+		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
+		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
+		    converted == SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED ||
+		    converted == SCE_AVCH_INFO_EMPTY_DATA || converted == SCE_AVCH_ERROR_BUSY)
+			ret = endRet;
+	}
+	return ret;
+}
+
+/* what the specified properties are collected with (name ours) */
+struct HostAvchSpecifiedContext {
+	const paf::vector<int> *propertyIds;
+	HostAvchPropertyList *list;
+	AvContentHandlerBase *handler;
+};
+
+/*
+ * Reads the properties request names from the host into list. The ids are the old hosts' ones;
+ * an id they do not know is left out.
+ */
+int AvContentHandlerBase::receiveSpecifiedMetadata(const HostAvchMetadataRequest &request,
+						   HostAvchPropertyList *list,
+						   HostAvchStatusMgr *status)
+{
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+
+	int handle = toMtpHandle(request.m_ohfi);
+	SceSize count = request.m_propertyIds.size();
+	int *legacyIds = NULL;
+
+	if (count != 0) {
+		if (isCanceled(status)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+		} else {
+			legacyIds = static_cast<int *>(avchAlloc(m_initParam.m_heap,
+								 count * sizeof(int)));
+			if (legacyIds == NULL) {
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+			} else {
+				HostAvchSpecifiedContext context;
+				int *out = legacyIds;
+				paf::vector<int>::iterator it = request.m_propertyIds.ptr;
+				SceSize legacyCount = request.m_propertyIds.size();
+				paf::vector<int>::iterator end = request.m_propertyIds.ptr + legacyCount;
+
+				context.propertyIds = &request.m_propertyIds;
+				context.list = list;
+				context.handler = this;
+				if (legacyCount != 0) {
+					HostAvchHostInfo::GetInstance();
+					for (; it != end; ++it) {
+						int legacyId = HostAvchHostInfo::GetLegacyPropertyId(*it);
+
+						if (legacyId != 0)
+							*out++ = legacyId;
+						else
+							legacyCount--;
+					}
+					if (legacyCount != 0) {
+						ret = m_mtpClientManager->BeginGetSpecifiedMetadata(
+							handle, legacyIds, legacyCount);
+						if (ret >= 0)
+							ret = parseRecvMetadata(mtpNotifyGetSpecifiedMeta,
+										&context, status,
+										request.m_ohfi);
+					}
+				}
+			}
+		}
+	}
+
+	int endRet = m_mtpClientManager->EndGetSpecifiedMetadata();
+
+	if (endRet != 0) {
+		int error = endRet;
+		int converted = avchConvertError(&error, NULL);
+
+		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
+		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
+		    converted == SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED ||
+		    converted == SCE_AVCH_INFO_EMPTY_DATA || converted == SCE_AVCH_ERROR_BUSY)
+			ret = endRet;
+	}
+	avchFree(m_initParam.m_heap, legacyIds);
+	return ret;
+}
+
+/*
+ * The size of the data the host is about to send, read without taking any of it. Data of
+ * none is no error; more than maxSize is one, and tells the host the data phase failed.
+ */
+int AvContentHandlerBase::getRecvDataSize(SceUInt64 *size, SceUInt32 maxSize)
+{
+#line 1020
+	AVCH_ASSERT(m_mtpClientManager);
+
+	SceSize received = 0;
+	char buffer[64];
+	int ret = m_mtpClientManager->RecvData(buffer, 0, &received, size);
+
+	if (ret >= 0) {
+		if (*size == 0)
+			return SCE_AVCH_INFO_EMPTY_DATA;
+		if (*size == (SceUInt32)-1 || *size > maxSize)
+			ret = SCE_AVCH_ERROR_TOO_LARGE_SIZE;
+	}
+	if (ret < 0)
+		m_mtpClientManager->SetDataPhaseResult(AVCH_MTP_RESPONSE_DATA_FAILED);
+	return ret;
+}
+
+/*
+ * Reads the thumbnail of type into value. The host sends the thumbnail's properties first:
+ * into list when there is one, else they are read and dropped.
+ */
+int AvContentHandlerBase::getThumbnail(SceUInt64 ohfi, int type, HostAvchPropertyValue *value,
+				       HostAvchPropertyList *list)
+{
+	char *buffer = NULL;
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+
+	if (m_mtpClientManager == NULL)
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	else
+		ret = m_mtpClientManager->BeginGetObjectThumbnail(toMtpHandle(ohfi), type);
+
+	bool readData = false;
+
+	if (ret >= 0 && list != NULL) {
+		paf::vector<int> propertyIds;
+		HostAvchSpecifiedContext context;
+
+		context.propertyIds = &propertyIds;
+		context.list = list;
+		context.handler = NULL;
+		ret = parseRecvMetadata(mtpNotifyGetThumbnailMeta, &context, NULL, (SceUInt64)-1);
+		readData = ret == 0;
+	} else if (ret >= 0) {
+		SceSize recvSize = 0;
+		SceUInt64 leftSize = 0;
+		SceUInt64 dataSize = 0;
+		int retry = AVCH_RECV_RETRY_COUNT;
+
+		ret = getRecvDataSize(&dataSize, AVCH_THUMBNAIL_MAX_SIZE);
+		if (ret == 0) {
+			SceSize readUnitSize = AVCH_RECV_UNIT_SIZE;
+
+			if (dataSize <= AVCH_RECV_UNIT_SIZE)
+				readUnitSize = (SceSize)dataSize;
+
+			SceSize bufferSize = (SceSize)dataSize + AVCH_RECV_BUFFER_MARGIN;
+
+			buffer = static_cast<char *>(avchAlloc(m_initParam.m_heap, bufferSize));
+			if (buffer == NULL) {
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+			} else {
+				SceSize offset = 0;
+
+				for (;;) {
+					if (offset + readUnitSize > bufferSize)
+						readUnitSize = bufferSize - offset;
+					ret = m_mtpClientManager->RecvData(buffer + offset, readUnitSize,
+									   &recvSize, &leftSize);
+#line 1178
+					AVCH_ASSERT(leftSize != (uint64_t)-1);
+					if (ret < 0)
+						break;
+#line 1184
+					AVCH_ASSERT(recvSize <= readUnitSize);
+					offset += recvSize;
+					if (offset >= bufferSize) {
+						leftSize = 0;
+						ret = SCE_AVCH_ERROR_TOO_LARGE_SIZE;
+						break;
+					}
+					if (leftSize == 0)
+						break;
+					if (--retry <= 0) {
+						ret = SCE_AVCH_ERROR_INVALID_CONTENT;
+						break;
+					}
+				}
+				avchFree(m_initParam.m_heap, buffer);
+				buffer = NULL;
+				readData = ret >= 0;
+			}
+		}
+	}
+	if (readData) {
+		SceSize recvSize = 0;
+		SceUInt64 leftSize = 0;
+		SceUInt64 dataSize = 0;
+		int retry = AVCH_RECV_RETRY_COUNT;
+
+		ret = getRecvDataSize(&dataSize, AVCH_THUMBNAIL_MAX_SIZE);
+		if (ret == 0) {
+			SceSize readUnitSize = AVCH_RECV_UNIT_SIZE;
+
+			if (dataSize <= AVCH_RECV_UNIT_SIZE)
+				readUnitSize = (SceSize)dataSize;
+
+			SceSize bufferSize = (SceSize)dataSize + AVCH_RECV_BUFFER_MARGIN;
+
+			buffer = static_cast<char *>(avchAlloc(m_initParam.m_heap, bufferSize));
+			if (buffer == NULL) {
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+			} else {
+				SceSize offset = 0;
+
+				for (;;) {
+					if (offset + readUnitSize > bufferSize)
+						readUnitSize = bufferSize - offset;
+					ret = m_mtpClientManager->RecvData(buffer + offset, readUnitSize,
+									   &recvSize, &leftSize);
+	#line 1277
+					AVCH_ASSERT(leftSize != (uint64_t)-1);
+					if (ret < 0)
+						break;
+	#line 1282
+					AVCH_ASSERT(recvSize <= readUnitSize);
+					offset += recvSize;
+					if (offset >= bufferSize) {
+						leftSize = 0;
+						ret = SCE_AVCH_ERROR_TOO_LARGE_SIZE;
+						break;
+					}
+					if (leftSize == 0) {
+						if (offset == 0) {
+							ret = SCE_AVCH_INFO_EMPTY_DATA;
+							break;
+						}
+						if (value->m_binary.capacity() < offset)
+							value->m_binary.reserve(offset);
+						value->m_binary.resize(offset);
+						sce_paf_memcpy(value->m_binary.ptr, buffer, offset);
+						value->m_id = HOST_AVCH_PROPERTY_THUMBNAIL;
+						value->m_type = HOST_AVCH_PROPERTY_TYPE_BINARY;
+						break;
+					}
+					if (--retry <= 0) {
+						ret = SCE_AVCH_ERROR_INVALID_CONTENT;
+						break;
+					}
+				}
+			}
+		}
+	}
+	if (ret < 0)
+		m_mtpClientManager->SetDataPhaseResult(AVCH_MTP_RESPONSE_DATA_FAILED);
+
+	int endRet = m_mtpClientManager->EndGetObjectThumbnail();
+
+	if (endRet != 0) {
+		int error = endRet;
+		int converted = avchConvertError(&error, NULL);
+
+		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
+		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
+		    converted == SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED ||
+		    converted == SCE_AVCH_INFO_EMPTY_DATA || converted == SCE_AVCH_ERROR_BUSY)
+			ret = endRet;
+	}
+	avchFree(m_initParam.m_heap, buffer);
+	return ret;
 }
 
 int AvContentHandlerBase::unloadHelper(int kind)
@@ -493,10 +1124,11 @@ int AvContentHandlerBase::getSpecifiedMetadata(const HostAvchMetadataRequest &re
 	HostAvchMetadataRequest metadataRequest(request.m_ohfi);
 	bool metadataOnly = true;
 	bool hasThumbnail = false;
+	HostAvchHostInfo *hostInfo;
 
 	if (list->m_values.capacity() < request.m_propertyIds.size())
 		list->m_values.reserve(request.m_propertyIds.size());
-	avchGetMetadataTable();
+	hostInfo = HostAvchHostInfo::GetInstance();
 	for (; it != end; ++it) {
 		int id = *it;
 
@@ -508,7 +1140,7 @@ int AvContentHandlerBase::getSpecifiedMetadata(const HostAvchMetadataRequest &re
 		} else {
 			metadataRequest.m_propertyIds.push_back(id);
 		}
-		if (!avchIsMetadataPropertyId(id))
+		if (!hostInfo->IsMetadataPropertyId(id))
 			metadataOnly = false;
 	}
 
@@ -728,9 +1360,59 @@ paf::job::JobQueue *AvContentHandlerBase::getJobQueue(int index)
 
 int g_avchMode;
 
+/* the host's settings, as its param elements leave them */
+static HostAvchHostConfig s_hostConfig;
+
 void avchSetMode(int mode)
 {
 	g_avchMode = mode;
+}
+
+HostAvchHostConfig *avchGetHostConfig()
+{
+	return &s_hostConfig;
+}
+
+int avchSetHostParam(const HostAvchHostParam &param)
+{
+	HostAvchHostConfig *config = &s_hostConfig;
+	int ret = 0;
+
+	switch (param.m_id) {
+	case AVCH_HOST_PARAM_POWER:
+		config->m_powerMode = param.m_value & 0xF;
+		config->m_powerSubMode = (param.m_value & 0xF0) >> 8;
+		config->m_minBatteryLevel = (param.m_value & 0xFF00) >> 16;
+		break;
+	case 1:
+		config->m_timeoutMode = param.m_value & 0xF;
+		config->m_timeout = (param.m_value >> 8) & 0xFF;
+		break;
+	case 2:
+		config->m_notifyMode = param.m_value & 0xFF;
+		config->m_notifyLevel = (param.m_value & 0xFF00) >> 16;
+		break;
+	case 4:
+		config->m_retryMode = param.m_value & 0xFF;
+		config->m_retryTimeout = (param.m_value & 0xFF00) >> 16;
+		break;
+	case 5:
+		config->m_reservedSize = param.m_value;
+		break;
+	case 7:
+		config->m_option = param.m_value;
+		break;
+	case 8:
+		config->m_flags = param.m_value;
+		break;
+	case 9:
+		config->m_settingOverride = param.m_value;
+		break;
+	default:
+		ret = SCE_AVCH_ERROR_INVALID_ARGUMENT;
+		break;
+	}
+	return ret;
 }
 
 int AvContentHandlerBase::isExportSupported()
@@ -747,6 +1429,140 @@ SceUInt64 AvContentHandlerBase::toObjectHandle(SceUInt32 handle)
 		return AVCH_ROOT_OHFI;
 	default:
 		return handle;
+	}
+}
+
+/* each object the query lists, to the query's item callbacks */
+void AvContentHandlerBase::mtpNotifyRecvHostObjectInfoAdapter(HostAvchObjectInfo &object,
+							      void *userdata)
+{
+#line 457
+	AVCH_ASSERT(userdata);
+
+	HostAvchQueryContext *context = static_cast<HostAvchQueryContext *>(userdata);
+	AvContentHandlerBase *handler = context->handler;
+
+	if (handler->m_itemCb != NULL)
+		handler->m_itemCb(object, handler->m_itemArg);
+	if (handler->m_rawItemCb != NULL) {
+		HostAvchItemInfo item(object.m_kind, object.m_ohfi, object.m_ohfiParent, object.m_title);
+
+		handler->m_rawItemCb(&item, handler->m_itemArg);
+	}
+}
+
+/*
+ * The properties asked for, from the object the host sent, into the list. The handles, title,
+ * status and copy flag come from the object's own fields, the others from its properties.
+ */
+void AvContentHandlerBase::mtpNotifyGetSpecifiedMeta(HostAvchObjectInfo &object, void *userdata)
+{
+#line 827
+	AVCH_ASSERT(userdata);
+
+	HostAvchSpecifiedContext *context = static_cast<HostAvchSpecifiedContext *>(userdata);
+	const paf::vector<int> &propertyIds = *context->propertyIds;
+
+	if (propertyIds.size() == 0)
+		return;
+
+	paf::vector<int>::iterator end = propertyIds.ptr + propertyIds.size();
+
+	for (paf::vector<int>::iterator it = propertyIds.ptr; it != end; ++it) {
+		int id = *it;
+
+		switch (id) {
+		case HOST_AVCH_PROPERTY_TITLE:
+			if (object.m_title.length() != 0) {
+				HostAvchPropertyVar var;
+
+				var.SetString(HOST_AVCH_PROPERTY_TITLE, object.m_title);
+				context->list->m_values.push_back(var.m_value);
+			}
+			break;
+		case HOST_AVCH_PROPERTY_CONTENT_STATUS:
+			if (object.m_status != 0) {
+				HostAvchPropertyVar var;
+
+				var.SetInt(HOST_AVCH_PROPERTY_CONTENT_STATUS, object.m_status);
+				context->list->m_values.push_back(var.m_value);
+			}
+			break;
+		case HOST_AVCH_PROPERTY_OHFI_PARENT:
+			if (object.m_ohfiParent == (SceUInt64)-1) {
+				/* over USB the parent is the folder last listed */
+				if (context->handler == NULL)
+					break;
+
+				MtpClientStatus hostStatus;
+
+				context->handler->m_mtpClientManager->GetHostStatus(&hostStatus);
+				if (hostStatus.transport != 1 && hostStatus.transport != 10)
+					break;
+				object.m_ohfiParent = context->handler->m_queriedParent;
+			}
+			{
+				HostAvchPropertyVar var;
+
+				var.SetOhfi(HOST_AVCH_PROPERTY_OHFI_PARENT, object.m_ohfiParent);
+				context->list->m_values.push_back(var.m_value);
+			}
+			break;
+		case HOST_AVCH_PROPERTY_IS_COPY_PROHIBITED: {
+			HostAvchPropertyVar var;
+
+			/* Sony's: the answer goes out as the content status */
+			var.SetBool(HOST_AVCH_PROPERTY_CONTENT_STATUS, !object.m_isNew);
+			context->list->m_values.push_back(var.m_value);
+			break;
+		}
+		case HOST_AVCH_PROPERTY_AVCH_ID:
+			if (object.m_ohfi != (SceUInt64)-1) {
+				HostAvchPropertyVar var;
+
+				var.SetOhfi(HOST_AVCH_PROPERTY_AVCH_ID, object.m_ohfi);
+				context->list->m_values.push_back(var.m_value);
+			}
+			break;
+		case HOST_AVCH_PROPERTY_IS_DRM: {
+			HostAvchPropertyVar var;
+
+			if (object.m_properties.Get(HOST_AVCH_PROPERTY_IS_DRM, &var.m_value) != 0 ||
+			    !var.m_value.m_bool)
+				var.SetBool(HOST_AVCH_PROPERTY_IS_DRM, false);
+			else
+				var.SetBool(HOST_AVCH_PROPERTY_IS_DRM, true);
+			context->list->m_values.push_back(var.m_value);
+			break;
+		}
+		default: {
+			HostAvchPropertyValue value;
+
+			if (object.m_properties.Get(id, &value) == 0)
+				context->list->m_values.push_back(value);
+			break;
+		}
+		}
+	}
+}
+
+/* the properties of the thumbnail, from the object the host sent before it */
+void AvContentHandlerBase::mtpNotifyGetThumbnailMeta(HostAvchObjectInfo &object, void *userdata)
+{
+#line 1059
+	AVCH_ASSERT(userdata);
+
+	HostAvchSpecifiedContext *context = static_cast<HostAvchSpecifiedContext *>(userdata);
+
+	if (object.m_properties.m_values.size() == 0)
+		return;
+
+	HostAvchPropertyValueList::iterator end = object.m_properties.m_values.ptr +
+					     object.m_properties.m_values.size();
+
+	for (HostAvchPropertyValueList::iterator it = object.m_properties.m_values.ptr; it != end; ++it) {
+		if (avchIsThumbnailPropertyId(it->m_id))
+			context->list->m_values.push_back(*it);
 	}
 }
 

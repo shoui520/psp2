@@ -15,7 +15,7 @@ MtpClientManager *g_mtpClientManager;
 AvContentHandlerBase *g_avContentHandler;
 
 /* the last known host connection (0x81040F18, kept by the MTP status callback) */
-class HostAvchHostInfo {
+class HostAvchConnectionInfo {
 public:
 	MtpClientStatus status;
 	MtpClientHostVersion version;
@@ -51,7 +51,7 @@ void avchOnMtpStatus(int event, const void *data);
 void avchOnMtpNotify(const void *data);
 int avchUpdateHostInfo(const MtpClientStatus *status);
 
-static HostAvchHostInfo s_hostInfo;
+static HostAvchConnectionInfo s_hostInfo;
 
 /* set while a host connection this module asked for is under way */
 static bool s_connectRequested;
