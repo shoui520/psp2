@@ -498,8 +498,10 @@ public:
 			sceClibMemset(data + m_capacity, 0, sizeof(T) * (num - m_capacity));
 			m_data = data;
 			m_capacity = num;
+		} else {
+			data = m_data;
 		}
-		if (!copy(src, num, m_data))
+		if (!copy(src, num, data))
 			return false;
 		m_num = num;
 		return true;
@@ -4046,6 +4048,42 @@ public:
 };
 
 /* reports a lobby or room joined, left, closed or updated back to the server */
+/* searches the rooms of a world or lobby */
+class SearchRoomHandler : public RequestHandler {
+public:
+	/* the attribute ids asked for */
+	class AttributeIdSet {
+	public:
+		enum { MAX = 12 };
+
+		AttributeIdSet(void);
+		~AttributeIdSet();
+		int add(SceNpMatching2AttributeId attrId);
+
+		SceNpMatching2AttributeId m_attrId[MAX];
+		SceUShort16 m_num;
+	};
+
+	SearchRoomHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SearchRoomHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SearchRoomRequest *param);
+
+	int m_option;			/* SCE_NP_MATCHING2_SEARCH_ROOM_OPTION_* */
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2LobbyNumber m_lobbyNumber;
+	struct NpMatching2ListRange m_range;
+	SceNpMatching2FlagAttr m_flagFilter;
+	SceNpMatching2FlagAttr m_flagAttr;
+	Array<SceNpMatching2IntSearchFilter> m_intFilter;
+	BinSearchFilterArray m_binFilter;
+	AttributeIdSet m_attrId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
 /* sets the external data of a room */
 class SetRoomDataExternalHandler : public RequestHandler {
 public:
@@ -4264,6 +4302,68 @@ public:
 	SceUChar8 m_memberSlotMask[16];	/* the members it goes to, unless broadcast */
 	struct NpMatching2OptionElement m_option;	/* data: the cast type */
 	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/*
+ * sets the internal data of the room, or its signaling option; sent after the session's
+ * room update so that the reply is decoded with the server data that update brought
+ */
+class SetRoomDataInternalHandler : public RequestHandler {
+public:
+	SetRoomDataInternalHandler(SceNpMatching2Event event, LinkedPtr<SessionMessage> &message,
+		MessageContext *context);
+	virtual ~SetRoomDataInternalHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SetRoomDataInternalRequest *param);
+	bool setParam(const SceNpMatching2SetSignalingOptParamRequest *param);
+
+	SceNpMatching2FlagAttr m_flagFilter;
+	SceNpMatching2FlagAttr m_flagAttr;
+	BinAttrArray m_binAttr;
+	SceNpMatching2RoomPasswordSlotMask m_passwordSlotMask;
+	bool m_hasPasswordSlotMask;
+	struct NpMatching2RoomOptData m_optData;	/* sent when its size is not 0 */
+	RoomMemberIdList m_ownerPrivilegeRank;
+	LinkedPtr<SessionMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* leaves the lobby the session is in; the session is gone either way */
+class LeaveLobbyHandler : public RequestHandler {
+public:
+	LeaveLobbyHandler(SceNpMatching2LobbyId lobbyId, LinkedPtr<SessionMessage> &message,
+		MessageContext *context);
+	virtual ~LeaveLobbyHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	bool setParam(const SceNpMatching2PresenceOptionData *optData);
+
+	SceNpMatching2LobbyId m_lobbyId;
+	SceNpMatching2PresenceOptionData m_optData;
+	LinkedPtr<SessionMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* leaves the room the session is in; the session is gone either way */
+class LeaveRoomHandler : public RequestHandler {
+public:
+	LeaveRoomHandler(SceNpMatching2RoomId roomId, LinkedPtr<SessionMessage> &message,
+		MessageContext *context);
+	virtual ~LeaveRoomHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	bool setParam(const SceNpMatching2PresenceOptionData *optData);
+
+	SceNpMatching2RoomId m_roomId;
+	SceNpMatching2PresenceOptionData m_optData;
+	LinkedPtr<SessionMessage> m_message;
 	MessageContext *m_context;
 };
 
