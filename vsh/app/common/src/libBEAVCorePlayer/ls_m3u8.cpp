@@ -2794,7 +2794,7 @@ int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3
 	if (g_lsGlobals.cache != 0) {
 		LsSession *session = playlist->session;
 
-		if (session->keyed && (g_lsGlobals.flags & LS_FLAG_CACHE_PLAYLISTS) &&
+		if (session->cacheAllowed && (g_lsGlobals.flags & LS_FLAG_CACHE_PLAYLISTS) &&
 			!(session->flags & LS_SESSION_FLAG_NO_CACHE))
 			parser.local = 1;
 	}
@@ -4521,7 +4521,7 @@ int lsPlaylistGetVariantIndex(LsPlaylist *playlist, SceUInt32 *index)
 	return result;
 }
 
-int lsPlaylistGetReloadCount(LsPlaylist *playlist, int *count)
+int lsPlaylistGetReloadCount(LsPlaylist *playlist, SceUInt32 *count)
 {
 	int result = LS_M3U8_ERROR_FAILED;
 	LsM3u8Program *program;
@@ -4816,7 +4816,7 @@ int lsPlaylistRecordSegment(LsPlaylist *playlist, int number, int recordedNumber
 	}
 	session = playlist->session;
 	result = 0;
-	if (!session->keyed || (session->flags & LS_SESSION_FLAG_NO_CACHE)) {
+	if (!session->cacheAllowed || (session->flags & LS_SESSION_FLAG_NO_CACHE)) {
 		lsMutexUnlock(g_lsM3u8Lock);
 		return result;
 	}

@@ -473,3 +473,26 @@ void lsFindSessionHook(const char *url, const void **hook, void **arg)
 	*hook = found;
 	*arg = foundArg;
 }
+
+/* Calls a session hook with the globals unlocked, counting the time in the session's callback time. */
+int lsCallSessionHook(LsStream *stream, LsSession *session, LsSessionHook hook, void *arg, const char *url,
+	const char *method, const SceUInt8 *iv, SceSize ivSize, void *key, SceSize keySize)
+{
+	int result = 0;
+	SceUInt64 start = 0;
+
+	if (session != 0)
+		start = sceKernelGetProcessTimeWide();
+	if (hook != 0) {
+		if (stream != 0)
+			stream->inSessionHook = 1;
+		lsMutexUnlock(g_lsGlobals.mutex);
+		result = hook(url, method, iv, ivSize, arg, key, keySize);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+		if (stream != 0)
+			stream->inSessionHook = 0;
+	}
+	if (session != 0)
+		session->callbackTime += sceKernelGetProcessTimeWide() - start;
+	return result;
+}

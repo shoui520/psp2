@@ -47,6 +47,19 @@
 #define LS_ERROR_NO_SESSION		((int)0x80040004)	/* the stream runs no session */
 #define LS_ERROR_SESSION		((int)0x80080000)	/* the cached segment could not be repositioned */
 #define LS_ERROR_ABORTED		((int)0x80080001)
+#define LS_ERROR_KEY_FAILED		((int)0x8008000A)
+#define LS_ERROR_KEY_TIMEOUT		((int)0x80080012)
+#define LS_ERROR_KEY_REFUSED		((int)0x80080017)
+#define LS_ERROR_KEY_ABORTED		((int)0x80080018)
+#define LS_ERROR_TRANSFER_ABORTED	((int)0x80400001)	/* nothing in this build returns it */
+#define LS_ERROR_OPEN_REFUSED		((int)0x80080010)	/* the master playlist's server refused it */
+#define LS_ERROR_NO_VARIANT		((int)0x80080006)	/* a program lists no variant */
+#define LS_ERROR_PLAYLIST_FAILED	((int)0x80080014)
+#define LS_ERROR_BAD_MASTER_PLAYLIST	((int)0xC0080002)	/* invalid, or listing no program */
+#define LS_ERROR_NO_PLAYABLE_VARIANT	((int)0xC0080004)
+#define LS_ERROR_OPEN_FAILED		((int)0xC0080008)	/* the master playlist could not be loaded */
+#define LS_ERROR_VARIANT_NOT_FOUND	((int)0xC008000C)
+#define LS_ERROR_OPEN_CANCELLED		((int)0xC0080015)
 #define LS_ERROR_NOT_RECORDED		((int)0x8008000B)	/* the recorded segment cannot be played from the cache */
 #define LS_ERROR_REFUSED		((int)0x80080013)
 #define LS_ERROR_SESSION_RESET		((int)0x80080003)
@@ -77,6 +90,7 @@
 
 /* lsInitialize's flags (names ours). */
 #define LS_FLAG_PTS		0x00000001	/* sessions track PTS: time seeks, the first PTS */
+#define LS_FLAG_CACHE_ALWAYS	0x00000002	/* cache whatever #EXT-X-ALLOW-CACHE says */
 #define LS_FLAG_CACHE_KEYS	0x00000004	/* the cache keeps segment keys */
 #define LS_FLAG_CACHE_PLAYLISTS	0x00000008	/* the cache keeps playlists */
 #define LS_FLAG_CACHE_SEGMENTS	0x00000010	/* the cache keeps segments */
@@ -86,7 +100,9 @@
 #define LS_FLAG_MEDIA_TIMES	0x00000800	/* media playlists keep their #EXT-X-PROGRAM-DATE-TIMEs */
 #define LS_FLAG_MASTER_TIMES	0x00001000	/* master playlists keep them */
 #define LS_FLAG_SWITCH_BY_SEQUENCE	0x00002000	/* a variant switch finds its segment by sequence, not time */
+#define LS_FLAG_UNSCALED_REPORT	0x00004000	/* a restart starts below the reported bandwidth, not below it over pi */
 #define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
+#define LS_FLAG_SKIP_MIXED_END	0x00040000	/* the first open sets aside a variant that ends unlike the one before */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
 #define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */
@@ -234,6 +250,9 @@ typedef void (*LsEventCallback)(int event, struct LsPlayer *player, struct LsStr
 	void *arg);
 
 /* A request hook fetches a URL itself instead of the I/O plugins. */
+/* Fetches a segment key into key, at most keySize bytes. */
+typedef int (*LsSessionHook)(const char *url, const char *method, const SceUInt8 *iv, SceSize ivSize, void *arg,
+	void *key, SceSize keySize);
 typedef int (*LsRequestHook)(const char *url, void *arg, void **data, SceUInt32 *size, const char *abort);
 
 typedef struct LsGlobals {
@@ -345,6 +364,8 @@ LsRequestHook lsFindRequestHook(const char *url, void **arg);
 int lsCallRequestHook(LsRequestHook hook, void *arg, const char *url, void **data, SceUInt32 *size,
 	const char *abort);
 void lsFindSessionHook(const char *url, const void **hook, void **arg);
+int lsCallSessionHook(struct LsStream *stream, struct LsSession *session, LsSessionHook hook, void *arg,
+	const char *url, const char *method, const SceUInt8 *iv, SceSize ivSize, void *key, SceSize keySize);
 
 /* ls_os.cpp: the plugins' calls; a failure answers 0 for an object */
 LsThread *lsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize stackSize, const char *name);

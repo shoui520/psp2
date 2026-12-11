@@ -80,6 +80,7 @@ typedef struct LsBufferSpan {
 #define LS_EVENT_STREAM_END		0x00040001
 #define LS_EVENT_VARIANT_SWITCHING	0x00040002
 #define LS_EVENT_VARIANT_SWITCHED	0x00040003
+#define LS_EVENT_SESSION_OPENED		0x00080000	/* the master playlist listed its programs */
 #define LS_EVENT_SESSION_START		0x00080001
 #define LS_EVENT_BUFFER_DATA		0x00100001	/* data was written into the buffer */
 #define LS_EVENT_BUFFER_FULL		0x00100002
@@ -219,7 +220,7 @@ typedef struct LsStream {
 	char inCallback;		/* in the stream callback */
 	char inErrorCallback;
 	char inEventCallback;
-	char inOtherCallback;		/* checked with the two above; no user sets it in this build */
+	char inSessionHook;		/* in a session hook fetching a key */
 	char bandwidthChanged;
 	char variantChanged;
 	char queueWaiting;

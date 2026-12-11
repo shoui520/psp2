@@ -1607,7 +1607,7 @@ int lsStreamGetSpeed(LsStream *stream, int *speed)
 int lsStreamFinishClose(LsStream *stream)
 {
 	lsStreamBufferReset(stream);
-	if (!stream->inErrorCallback && !stream->inEventCallback && !stream->inOtherCallback &&
+	if (!stream->inErrorCallback && !stream->inEventCallback && !stream->inSessionHook &&
 		!g_lsGlobals.inRequestHook)
 		lsStreamFlushQueue(stream);
 	stream->closing = 0;

@@ -101,7 +101,7 @@ typedef struct LsSegmentHost {
 /* What a session reports through lsGetSessionInfo. */
 typedef struct LsSessionInfo {
 	int variant;			/* the variant being read */
-	int bandwidth;
+	int segmentNumber;		/* of the segment being read */
 	SceUInt32 segmentSize;		/* of the last segment opened through a transport */
 	int segmentCount;
 	float bufferedSeconds;
@@ -180,6 +180,7 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_SEEK_PCR		4	/* the seek waits for the PCR index */
 #define LS_SESSION_QUERY_SHARED		0	/* also for playlists with LS_SESSION_FLAG_QUERY_PLAYLIST */
 #define LS_SESSION_QUERY_PLAYLIST	1
+#define LS_SESSION_QUERY_KEY		2	/* appended to key URLs; else the segment or shared query, by the flags */
 #define LS_SESSION_ERROR_STALLED	(-12)	/* nothing delivered for the stall timeout */
 #define LS_TS_PACKET_SIZE		188
 
@@ -204,9 +205,12 @@ typedef struct LsRecordIndex {
 #define LS_SESSION_FLAG_QUERY_SEGMENT	0x00000004
 #define LS_SESSION_FLAG_LOCAL		0x00000008
 #define LS_SESSION_FLAG_COUNT_HOSTS	0x00000010
+#define LS_SESSION_FLAG_SPLIT_SEGMENTS	0x00000020	/* no segment is read as continuing the one before */
 #define LS_SESSION_FLAG_NO_CACHE	0x00000040
 #define LS_SESSION_FLAG_TIMESHIFT	0x00000080	/* records the segments played into the cache with a PTS index */
 #define LS_SESSION_FLAG_RECORDING	0x00000100
+#define LS_SESSION_FLAG_WAIT_RELOAD	0x00000800	/* a live playlist without new segments is waited for past the deadline */
+#define LS_SESSION_FLAG_SPLIT_CATCH_UP	0x00001000	/* the same while catching up with a live playlist */
 #define LS_SESSION_FLAG_LIVE_EDGE	0x00002000	/* a live start one segment nearer the end */
 /* What a session is asked to do next. */
 #define LS_SESSION_REQUEST_START	1
@@ -307,7 +311,7 @@ typedef struct LsSession {
 	SceInt64 audioLimitPts;
 	SceUInt64 lastReadTime;
 	SceUInt64 switchDuration;	/* microseconds the last variant switch took */
-	SceUInt64 receivedSize;
+	SceUInt64 nextSegmentTime;	/* when the next segment is due, microseconds */
 	SceInt64 trickPts;		/* of the index entry a trick play starts at */
 	SceUInt64 trickPosition;	/* its packet's offset in the segment */
 	struct LsSession *streamPrev;	/* in the stream's queue */
@@ -437,7 +441,7 @@ typedef struct LsSession {
 	SceUInt32 nextDuration;		/* of the segment after it */
 	SceUInt32 segmentCountTotal;
 	int fatalError;
-	int keyMethod;
+	SceSize ivSize;			/* of iv, 0 when the segments have none */
 	SceSize keySize;		/* of key, 0 before it is known */
 	int keyPending;			/* nothing in this build touches it */
 	SceInt64 demuxPts;
@@ -461,8 +465,9 @@ typedef struct LsSession {
 	SceUInt16 audioPid;
 	SceUInt16 pcrPid;
 	SceUInt16 savedProgramNumber;
-	SceUInt8 continuity[20];
-	SceUInt8 iv[LS_M3U8_IV_SIZE];
+	SceUInt8 iv[LS_M3U8_IV_SIZE];	/* the playlist's IV of the segment */
+	SceUInt8 ivSpare[4];		/* nothing in this build touches it */
+	SceUInt8 nextIv[LS_M3U8_IV_SIZE];	/* the IV the next decryption continues from */
 	SceUInt8 ivState[4];		/* nothing in this build touches it */
 	SceUInt8 key[LS_KEY_SIZE];
 	SceUInt8 keyState[6];		/* nothing in this build touches it */
@@ -480,7 +485,7 @@ typedef struct LsSession {
 	char started;
 	char paused;
 	char endOfStream;
-	char keyed;			/* reads go through the key cache */
+	char cacheAllowed;		/* the playlist allows caching its segments and keys */
 	char switching;
 	char seekState;			/* LS_SESSION_SEEK_*, 0: none */
 	char seeking;
@@ -524,6 +529,8 @@ int lsIoGetFile(LsSession *session, const char *url, char **buffer, SceUInt32 *s
 	LsIoStats *stats, struct LsIoNode **io, LsHttpHandle **handle);
 void lsSessionClearKey(LsSession *session);
 void lsSessionResetKey(LsSession *session);
+int lsSessionLoadKey(LsSession *session, const char *url, const char *method, const SceUInt8 *iv, SceSize ivSize);
+int lsSessionSetIv(LsSession *session, const SceUInt8 *iv, SceSize size);
 void lsSessionCloseCrypto(LsSession *session);
 
 /* ls_segment.cpp */
@@ -569,7 +576,17 @@ int lsSessionWriteRecord(LsSession *session, const char *data, SceUInt32 size);
 int lsSessionSeekRecord(LsSession *session, SceUInt64 position);
 void lsSessionSetRecordedDuration(LsSession *session);
 int lsSessionFindRequestedProgram(const LsStream *stream, const LsSession *session, SceUInt32 *index);
+LsPlaylist *lsSessionOpenPlaylist(LsSession *session, char first, const char *url, const char *abort);
+int lsSessionStart(LsStream *stream, LsSession *session);
+int lsSessionGetNextSegment(LsSession *session, char *url, SceSize urlSize, char live, SceUInt32 *wait);
 int lsSessionCheckRequestedVariant(const LsStream *stream, const LsSession *session);
+char lsSessionNextSegmentContinues(LsSession *session);
+void lsSessionPlaylistListener(SceUInt32 programId, SceUInt32 variant, int bandwidth, int sequence, int number,
+	int firstSequence, int firstNumber, int lastNumber, LsSession *session);
+int lsSessionApplyQuery(LsSession *session, int index, char **url);
+void lsSessionSetStartPosition(LsSession *session, int position);
+void lsStreamFinishVariantSwitch(LsStream *stream, LsSession *session, SceUInt32 bandwidth);
+SceUInt32 lsSessionVariantForBandwidth(const LsSession *session, SceUInt32 bandwidth);
 int lsStreamSetProgram(LsStream *stream, int program);
 int lsStreamSetVariant(LsStream *stream, int variant);
 int lsStreamFindVariant(LsStream *stream, int variant, struct LsPlaylist **playlist, int *programId, int *index);

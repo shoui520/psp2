@@ -333,12 +333,16 @@ int lsPlaylistGetDateTime(LsPlaylist *playlist, SceUInt32 number, char *text, Sc
 int lsPlaylistDescribeSegment(LsPlaylist *playlist, int number, char bySequence, LsM3u8SegmentDesc *desc,
 	char *url, SceSize *urlSize, char *keyUrl, SceSize *keyUrlSize, char recorded);
 int lsPlaylistGetVariantIndex(LsPlaylist *playlist, SceUInt32 *index);
-int lsPlaylistGetReloadCount(LsPlaylist *playlist, int *count);
+int lsPlaylistGetReloadCount(LsPlaylist *playlist, SceUInt32 *count);
 int lsPlaylistGetFailureCount(LsPlaylist *playlist, SceUInt32 *count);
 int lsPlaylistSelectVariant(LsPlaylist *playlist, int programId, int index, int load, char *query);
 int lsPlaylistGetDateTimeOffset(LsPlaylist *playlist, int programId, SceUInt64 *offset);
 int lsPlaylistGetVariantInfo(LsPlaylist *playlist, int programId, int index, char *uri, SceSize *uriSize,
 	int *bandwidth, char *codecs, SceSize *codecsSize, int *width, int *height);
+int lsPlaylistOpen(const char *url, SceUInt32 flags, LsPlaylist **playlist, struct LsSession *session,
+	LsPlaylistListener listener);
+int lsPlaylistGetProgramIds(LsPlaylist *playlist, SceUInt32 *count, int **ids);
+int lsPlaylistGetBandwidths(LsPlaylist *playlist, int programId, SceUInt32 *count, int **bandwidths);
 int lsPlaylistAddListener(const char *url, LsPlaylist **playlist, struct LsSession *session,
 	LsPlaylistListener listener);
 int lsPlaylistCanPlayRecorded(LsPlaylist *playlist, int number, bool *playable);

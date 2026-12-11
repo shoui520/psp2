@@ -20,7 +20,7 @@ int lsSessionOpenRecord(LsSession *session, const SceUInt64 *position, const int
 	int result = 0;
 	char keepKey = 0;
 
-	if (g_lsGlobals.cache != 0 && session->keyed) {
+	if (g_lsGlobals.cache != 0 && session->cacheAllowed) {
 		SceUInt32 flags = session->flags;
 
 		if (!(flags & LS_SESSION_FLAG_NO_CACHE) && !(flags & LS_SESSION_FLAG_RECORDING) &&
@@ -259,7 +259,7 @@ int lsSessionOpenSegment(LsSession *session, const char *url)
 	char timeshift = (flags & LS_SESSION_FLAG_TIMESHIFT) != 0;
 	char cached = 0;
 
-	if (g_lsGlobals.cache != 0 && session->keyed && (recording || !session->recordFailed) && !timeshift) {
+	if (g_lsGlobals.cache != 0 && session->cacheAllowed && (recording || !session->recordFailed) && !timeshift) {
 		LsCache *cache;
 		int number;
 		int error;

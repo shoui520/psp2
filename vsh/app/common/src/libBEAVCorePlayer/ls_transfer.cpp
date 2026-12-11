@@ -78,6 +78,10 @@ SceUInt32 lsStreamClampBandwidth(const LsStream *stream, SceUInt32 bandwidth)
 	return bandwidth;
 }
 
+/* The last next-segment lookup, for debugging (nothing reads them). */
+static int s_lsLastSegmentStatus = 0;
+static int s_lsLastSegmentSequence = -1;
+
 /* When the variant chosen is set aside, the program's first variant that is not, else the first. */
 static inline void lsSessionSkipDisabledVariant(LsSession *session, const int *bandwidths, SceUInt32 count)
 {
@@ -363,6 +367,846 @@ int lsSessionLoadVariant(int variant, LsPlayer *player, LsStream *stream, LsSess
 	return result;
 }
 
+/* A variant bandwidth's magnitude: one set aside is kept negated. */
+static inline SceUInt32 lsBandwidthMagnitude(int bandwidth)
+{
+	return bandwidth < 0 ? -bandwidth : bandwidth;
+}
+
+/* The session error a failed playlist load at the open is reported with. */
+static inline int lsOpenError(int status)
+{
+	int error = LS_ERROR_OPEN_FAILED;
+
+	switch (status) {
+	case LS_M3U8_ERROR_CANCELLED:
+		error = LS_ERROR_OPEN_CANCELLED;
+		break;
+	case LS_M3U8_ERROR_REFUSED:
+		error = LS_ERROR_OPEN_REFUSED;
+		break;
+	case LS_M3U8_ERROR_MEMORY:
+		error = LS_ERROR_NO_MEMORY;
+		break;
+	case LS_M3U8_ERROR_TIMEOUT:
+		error = LS_ERROR_HOOK_NOT_FOUND_URL;
+		break;
+	case LS_M3U8_ERROR_NOT_FOUND:
+		error = LS_ERROR_OPEN_FAILED;
+		break;
+	case LS_M3U8_ERROR_INVALID:
+		error = LS_ERROR_BAD_MASTER_PLAYLIST;
+		break;
+	}
+	return error;
+}
+
+/*
+ * Opens the session's playlist. The first open retries until the reload timeout, lists the
+ * programs and their variants' bandwidths, clamped to the stream's limits, and with
+ * LS_FLAG_KEEP_VARIANTS loads every variant once to set aside live ones far from the others.
+ * Then loads the variant to start with, trying the others when it fails, and reads the target
+ * duration and whether the playlist may be cached. Answers the playlist, or 0 with the session's
+ * fatal error set.
+ */
+LsPlaylist *lsSessionOpenPlaylist(LsSession *session, char first, const char *url, const char *abort)
+{
+	LsStream *stream = session->stream;
+	LsPlayer *player = stream->player;
+	LsPlaylist *playlist = session->playlist;
+	SceUInt32 variantCount;
+	SceUInt32 loaded;
+	int status;
+	int zero;
+	SceUInt64 since;
+
+	if (*abort)
+		return 0;
+	zero = 0;
+	if (first) {
+		int index;
+		SceUInt32 program;
+
+		for (index = 0; index < LS_SESSION_VARIANTS; index++) {
+			session->variantFirstSequences[index] = -1;
+			session->variantSequences[index] = -1;
+			session->variantFirstNumbers[index] = -1;
+			session->variantNumbers[index] = -1;
+			session->variantLastNumbers[index] = -1;
+			session->variantCounters[index] = 0;
+		}
+		lsSessionResetKey(session);
+		lsKeyCacheClear();
+		since = sceKernelGetProcessTimeWide();
+		if (session->playlist != 0) {
+			lsSessionCloseTransfers(session, 0);
+			playlist = 0;
+		}
+		while (playlist == 0 && !session->abort && !*abort && session->fatalError == 0) {
+			int error = zero;
+
+			if (session->playlist != 0) {
+				lsSessionCloseTransfers(session, 0);
+				playlist = 0;
+			}
+			if (session->hasQuery[LS_SESSION_QUERY_SHARED] == 1) {
+				int applied;
+
+				session->hasQuery[LS_SESSION_QUERY_SHARED] = 0;
+				applied = lsSessionApplyQuery(session, LS_SESSION_QUERY_SHARED, &session->url);
+				url = session->url;
+				if (applied != 0) {
+					error = LS_M3U8_ERROR_MEMORY;
+					session->fatalError = applied;
+				}
+			}
+			if (error == 0) {
+				SceUInt32 flags = session->flags;
+
+				lsMutexUnlock(g_lsGlobals.mutex);
+				if (flags & LS_SESSION_FLAG_RECORDING) {
+					while (!session->abort) {
+						error = lsPlaylistAddListener(url, &playlist, session, lsSessionPlaylistListener);
+						if (error == 0 || session->abort)
+							break;
+						lsThreadSleep(100000);
+					}
+				} else {
+					error = lsPlaylistOpen(url, flags, &playlist, session, lsSessionPlaylistListener);
+				}
+				lsMutexLock(g_lsGlobals.mutex, 0);
+			}
+			if (playlist != 0)
+				session->playlist = playlist;
+			if (*abort || session->abort)
+				return 0;
+			if (error == LS_M3U8_ERROR_NO_SESSION)
+				return 0;
+			if (error != 0 || playlist == 0) {
+				int report = LS_ERROR_OPEN_FAILED;
+
+				if (error == 0)
+					error = LS_M3U8_ERROR_LOAD;
+				if (error == LS_M3U8_ERROR_NOT_FOUND || error == LS_M3U8_ERROR_INVALID ||
+					error == LS_M3U8_ERROR_TIMEOUT || error == LS_M3U8_ERROR_MEMORY ||
+					error == LS_M3U8_ERROR_REFUSED || error == LS_M3U8_ERROR_CANCELLED) {
+					report = lsReportError(lsOpenError(error), player, stream, session);
+					if (*abort)
+						return 0;
+					if (error != LS_M3U8_ERROR_MEMORY && report == 0) {
+						since = sceKernelGetProcessTimeWide();
+						error = zero;
+					}
+					if (session->fatalError == 0 && report != LS_ERROR_HOOK_NOT_FOUND_URL)
+						session->fatalError = report;
+				}
+				if (error == LS_M3U8_ERROR_NOT_FOUND)
+					return 0;
+				if (error == LS_M3U8_ERROR_MEMORY)
+					return 0;
+				if (g_lsGlobals.reloadTimeoutUs != LS_INFINITE &&
+					sceKernelGetProcessTimeWide() - since >= g_lsGlobals.reloadTimeoutUs) {
+					if (session->fatalError == 0)
+						session->fatalError = report;
+					return 0;
+				}
+				if (lsSleepUnlessAborted((const SceUInt8 *)abort, g_lsGlobals.retryDelayUs, 100000) != 0)
+					return 0;
+			}
+		}
+		if (session->abort || *abort)
+			return 0;
+		{
+			SceUInt32 count = zero;
+			int *ids = 0;
+			SceSize size;
+
+			lsMutexUnlock(g_lsGlobals.mutex);
+			lsPlaylistGetProgramIds(playlist, &count, &ids);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			session->programIds = ids;
+			session->listedPrograms = count;
+			if (session->abort || *abort)
+				return 0;
+			if (count == 0) {
+				session->fatalError = LS_ERROR_BAD_MASTER_PLAYLIST;
+				lsSessionCloseTransfers(session, 0);
+				return 0;
+			}
+			session->variantMasks = (SceUInt32 *)lsAlloc(4, 4 * count);
+			if (session->variantMasks == 0) {
+				session->fatalError = LS_ERROR_NO_MEMORY;
+				lsSessionCloseTransfers(session, 0);
+				return 0;
+			}
+			sceClibMemset(session->variantMasks, 0, 4 * session->listedPrograms);
+			size = 4 * session->listedPrograms;
+			session->variantBandwidths = (int **)lsAlloc(4, size);
+			if (session->variantBandwidths == 0) {
+				session->fatalError = LS_ERROR_NO_MEMORY;
+				lsSessionCloseTransfers(session, 0);
+				return 0;
+			}
+			sceClibMemset(session->variantBandwidths, 0, size);
+			size = 4 * session->listedPrograms;
+			session->variantCounts = (SceUInt32 *)lsAlloc(4, size);
+			if (session->variantCounts == 0) {
+				session->fatalError = LS_ERROR_NO_MEMORY;
+				lsSessionCloseTransfers(session, 0);
+				return 0;
+			}
+			sceClibMemset(session->variantCounts, 0, size);
+		}
+		for (program = 0; program < session->listedPrograms; program++) {
+			int *bandwidths;
+			SceUInt32 count;
+			int result;
+
+			if (session->variantBandwidths[program] != 0)
+				lsFree(session->variantBandwidths[program]);
+			session->variantCounts[program] = zero;
+			count = zero;
+			bandwidths = 0;
+			lsMutexUnlock(g_lsGlobals.mutex);
+			result = lsPlaylistGetBandwidths(playlist, session->programIds[program], &count, &bandwidths);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			session->variantCounts[program] = count;
+			session->variantBandwidths[program] = bandwidths;
+			if (bandwidths != 0) {
+				SceUInt32 variant;
+				int *entry = bandwidths;
+
+				for (variant = 0; variant < count; variant++, entry++) {
+					int bandwidth = *entry;
+					SceUInt32 minimum = stream->minimumBandwidth;
+					SceUInt32 maximum = stream->maximumBandwidth;
+					SceUInt32 limit = stream->bandwidthLimit;
+					int magnitude = bandwidth < 0 ? -bandwidth : bandwidth;
+					SceUInt32 kbps = magnitude / 1000;
+					SceUInt32 clamped = kbps;
+
+					if (minimum != 0 && kbps < minimum)
+						clamped = minimum;
+					if (maximum != 0 && clamped > maximum)
+						clamped = maximum;
+					if (limit != 0 && clamped > limit)
+						clamped = limit;
+					if ((clamped != kbps && bandwidth >= 0) || (clamped == kbps && bandwidth < 0))
+						*entry = -bandwidth;
+				}
+			}
+			if (session->abort || *abort)
+				return 0;
+			if (result != 0) {
+				session->fatalError = LS_ERROR_BAD_MASTER_PLAYLIST;
+				lsSessionCloseTransfers(session, 0);
+				return 0;
+			}
+			if (session->variantCounts[program] == 0) {
+				session->fatalError = LS_ERROR_NO_VARIANT;
+				lsSessionCloseTransfers(session, 0);
+				return 0;
+			}
+		}
+		lsReportEvent(LS_EVENT_SESSION_OPENED, stream->player, stream, session);
+		if (session->abort || *abort)
+			return 0;
+	}
+	if (session->flags & LS_SESSION_FLAG_RECORDING) {
+		int bandwidth = 0;
+		int result;
+
+		lsMutexUnlock(g_lsGlobals.mutex);
+		result = lsPlaylistGetRecordedBandwidth(playlist, &bandwidth);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+		if (result == 0) {
+			SceUInt32 variant = lsSessionVariantForBandwidth(session, bandwidth);
+
+			session->previousVariant = variant;
+			session->switchVariant = variant;
+			session->switchBandwidth = bandwidth;
+			session->variantIndex = variant;
+		}
+		status = 0;
+	} else {
+		int *bandwidths;
+		SceUInt32 mask;
+		SceUInt64 now;
+
+		lsSessionSelectRequestedProgram(stream, session);
+		bandwidths = session->variantBandwidths[session->programIndex];
+		variantCount = session->variantCounts[session->programIndex];
+		if (bandwidths != 0) {
+			SceUInt32 variant;
+
+			mask = session->variantMasks[session->programIndex];
+			for (variant = 0; variant < variantCount; variant++, bandwidths++) {
+				int bandwidth = *bandwidths;
+
+				if (bandwidth >= 0 && ((1 << variant) & mask) != 0)
+					*bandwidths = bandwidth != 0 ? -bandwidth : -1;
+			}
+		}
+		status = zero;
+		loaded = variantCount;
+		if (first && (g_lsGlobals.flags & LS_FLAG_KEEP_VARIANTS)) {
+			int *list = session->variantBandwidths[session->programIndex];
+
+			if (list != 0 && variantCount > 1) {
+				SceUInt32 previous = 0;
+				char previousEnded = 1;
+				SceUInt32 previousDuration = 0;
+				SceUInt32 previousCount = 0;
+
+				loaded = 0;
+				do {
+					int *entry = list;
+					SceUInt32 variant;
+
+					now = sceKernelGetProcessTimeWide();
+					session->switchTime = now;
+					since = now;
+					for (variant = zero; variant < variantCount; variant++, entry++) {
+						SceUInt32 duration = zero;
+						SceUInt32 safeDuration = zero;
+						SceUInt32 target = zero;
+						char ended = 1;
+						char jumped = 1;
+						SceUInt32 count = zero;
+						SceUInt32 minutes;
+						SceUInt32 seconds;
+
+						if (*entry < 0)
+							continue;
+						status = lsSessionLoadVariant(variant, player, stream, session, since, 1);
+						if (session->abort || *abort)
+							return 0;
+						if (status == LS_M3U8_ERROR_TIMEOUT || status == LS_M3U8_ERROR_MEMORY)
+							break;
+						since = sceKernelGetProcessTimeWide();
+						if (status != 0 || *entry < 0)
+							continue;
+						loaded++;
+						lsMutexUnlock(g_lsGlobals.mutex);
+						lsPlaylistGetDuration(playlist, &duration, &safeDuration, &ended, &jumped, 0, 0, 0, 0, &count, 0);
+						lsPlaylistGetTargetDuration(playlist, &target);
+						lsMutexLock(g_lsGlobals.mutex, 0);
+						if (session->abort || *abort)
+							return 0;
+						seconds = duration / 1000;
+						minutes = seconds / 60;
+						if (g_lsGlobals.liveEdgeMinutes != 0 && minutes > g_lsGlobals.liveEdgeMinutes && *entry > 0)
+							*entry = -*entry;
+						if (loaded > 1 && *entry >= 0) {
+							SceUInt32 previousSeconds = previousDuration / 1000;
+							int previousBandwidth = list[previous];
+
+							if ((g_lsGlobals.flags & LS_FLAG_SKIP_MIXED_END) && ended != previousEnded &&
+								previousEnded != 0) {
+								if (previousBandwidth > 0)
+									list[previous] = -previousBandwidth;
+							} else if (previousBandwidth > 0 &&
+								(ended || (!jumped && (previousCount > 10 || count > 10))) &&
+								seconds != previousSeconds && g_lsGlobals.seekWindow != 0) {
+								if (previousSeconds <= seconds || previousCount <= count) {
+									if (100 * previousSeconds / seconds < 75)
+										list[previous] = -previousBandwidth;
+								} else if (100 * seconds / previousSeconds < g_lsGlobals.seekWindow && *entry > 0) {
+									*entry = -*entry;
+								}
+							}
+						}
+						previousEnded = ended;
+						previous = variant;
+						previousDuration = duration;
+						previousCount = count;
+					}
+				} while (loaded == 0 && status == LS_M3U8_ERROR_RETRY &&
+					!(g_lsGlobals.stallTimeoutUs != LS_INFINITE &&
+					sceKernelGetProcessTimeWide() - session->switchTime > g_lsGlobals.stallTimeoutUs));
+			}
+		}
+		if (loaded != 0 && status != LS_M3U8_ERROR_TIMEOUT && status != LS_M3U8_ERROR_MEMORY) {
+			int requested;
+			int **bandwidthLists;
+			SceUInt32 *counts;
+			SceUInt32 program;
+			int variant;
+
+			now = sceKernelGetProcessTimeWide();
+			requested = stream->requestedVariant;
+			session->switchTime = now;
+			bandwidthLists = session->variantBandwidths;
+			counts = session->variantCounts;
+			program = session->programIndex;
+			if (requested < 0 && stream->requestedBandwidth == 0 && session->request && stream->reportedBandwidth != 0) {
+				SceUInt32 bandwidth = session->variantBandwidth;
+
+				if (bandwidth == 0)
+					bandwidth = stream->reportedBandwidth;
+				if (!(g_lsGlobals.flags & LS_FLAG_UNSCALED_REPORT))
+					bandwidth = (SceUInt64)stream->reportedBandwidth * 1000000 / 3141592;
+				if (bandwidth != 0) {
+					lsSessionSelectVariantBelow(session, bandwidth);
+				} else {
+					SceUInt32 count = counts[program];
+
+					variant = session->variantIndex;
+					if ((SceUInt32)variant < count) {
+						int *list = bandwidthLists[program];
+
+						if (list[variant] <= 0) {
+							SceUInt32 next = zero;
+
+							do {
+								if (next >= count)
+									break;
+								next++;
+							} while (list[next] <= 0);
+							session->previousVariant = variant;
+							if (next >= counts[program])
+								session->variantIndex = zero;
+							else
+								session->variantIndex = next;
+						}
+					}
+				}
+			} else if (requested < 0 && counts[program] != 0 &&
+				(stream->requestedBandwidth != 0 || player->adaptive != 0)) {
+				if (stream->requestedBandwidth != 0) {
+					lsSessionSelectVariantBelow(session, stream->requestedBandwidth);
+				} else {
+					switch (player->variantMode) {
+					case 0:
+						lsSessionSelectVariantAbove(session, 0);
+						break;
+					case 1:
+						lsSessionSelectVariantBelow(session, 100000);
+						break;
+					case 3:
+						lsSessionSelectVariantBelow(session, player->variantArg);
+						break;
+					default:
+						session->previousVariant = session->variantIndex;
+						session->variantIndex = zero;
+						break;
+					}
+				}
+			} else if (requested < 0) {
+				session->previousVariant = session->variantIndex;
+				session->variantIndex = zero;
+			} else {
+				lsSessionSelectRequestedVariant(stream, session);
+			}
+			status = lsSessionLoadVariant(session->variantIndex, player, stream, session, now, 0);
+			if (session->abort || *abort || status == LS_M3U8_ERROR_NO_SESSION)
+				return 0;
+			if (status != 0 && status != LS_M3U8_ERROR_TIMEOUT && status != LS_M3U8_ERROR_MEMORY && loaded != 0) {
+				SceUInt32 remaining = variantCount;
+				int *list = session->variantBandwidths[session->programIndex];
+				int candidate = session->switchVariant;
+
+				do {
+					int error = LS_ERROR_NOT_FOUND;
+
+					switch (status) {
+					case LS_M3U8_ERROR_CANCELLED:
+						error = LS_ERROR_PLAYLIST_CANCELLED;
+						break;
+					case LS_M3U8_ERROR_REFUSED:
+						error = LS_ERROR_PLAYLIST_REFUSED;
+						break;
+					case LS_M3U8_ERROR_NOT_FOUND:
+						error = LS_ERROR_PLAYLIST_NOT_FOUND;
+						break;
+					case LS_M3U8_ERROR_INVALID:
+					case LS_M3U8_ERROR_END:
+						error = LS_ERROR_INVALID_PLAYLIST;
+						break;
+					case LS_M3U8_ERROR_LOAD:
+					case LS_M3U8_ERROR_FAILED:
+						error = LS_ERROR_PLAYLIST_FAILED;
+						break;
+					case LS_M3U8_ERROR_NOT_LOADED:
+						error = LS_ERROR_SESSION_RESET;
+						break;
+					}
+					if (candidate != 0)
+						candidate--;
+					else
+						candidate = variantCount - 1;
+					session->switchVariant = candidate;
+					remaining--;
+					if (list[candidate] >= 0) {
+						int bandwidth;
+
+						lsStreamNotify(session->stream->player, session->stream, session, session->variantIndex, error,
+							&session->switchVariant);
+						bandwidth = list[session->switchVariant];
+						if (bandwidth < 0)
+							list[session->switchVariant] = -bandwidth;
+						now = sceKernelGetProcessTimeWide();
+						session->variantIndex = session->switchVariant;
+						status = lsSessionLoadVariant(session->switchVariant, player, stream, session, now, 0);
+						if (session->abort || *abort)
+							return 0;
+						if (status == LS_M3U8_ERROR_TIMEOUT || status == LS_M3U8_ERROR_MEMORY ||
+							status == LS_SESSION_ERROR_STALLED)
+							break;
+						candidate = session->variantIndex;
+						if (status == LS_M3U8_ERROR_NOT_FOUND && list[candidate] > 0) {
+							list[candidate] = -list[candidate];
+							candidate = session->variantIndex;
+						}
+						session->switchVariant = candidate;
+					}
+				} while (remaining != 0 && status != 0);
+			}
+		}
+		if ((loaded | status) == 0)
+			status = LS_M3U8_ERROR_NOT_FOUND;
+		if (status != 0) {
+			if (session->fatalError == 0) {
+				int error;
+
+				switch (status) {
+				case LS_M3U8_ERROR_CANCELLED:
+					error = LS_ERROR_PLAYLIST_CANCELLED;
+					break;
+				case LS_M3U8_ERROR_REFUSED:
+					error = LS_ERROR_PLAYLIST_REFUSED;
+					break;
+				case LS_SESSION_ERROR_STALLED:
+				case LS_M3U8_ERROR_NOT_FOUND:
+					error = LS_ERROR_VARIANT_NOT_FOUND;
+					break;
+				case LS_M3U8_ERROR_MEMORY:
+					error = LS_ERROR_NO_MEMORY;
+					break;
+				case LS_M3U8_ERROR_INVALID:
+					error = LS_ERROR_INVALID_PLAYLIST;
+					break;
+				default:
+					error = LS_ERROR_NO_PLAYABLE_VARIANT;
+					break;
+				}
+				session->fatalError = error;
+				if (error != LS_ERROR_NO_PLAYABLE_VARIANT)
+					lsReportError(error, player, stream, session);
+			}
+			return 0;
+		}
+	}
+	{
+		SceUInt32 *counts = session->variantCounts;
+		LsPlaylist *opened = session->playlist;
+		SceUInt32 target;
+		char allowed;
+
+		session->variantBandwidth = 0;
+		if (counts != 0) {
+			SceUInt32 count = counts[session->programIndex];
+
+			if (count != 0 && session->variantBandwidths != 0) {
+				int *list = session->variantBandwidths[session->programIndex];
+
+				if (list != 0 && (SceUInt32)session->variantIndex < count) {
+					SceUInt32 bandwidth = lsBandwidthMagnitude(list[session->variantIndex]);
+
+					session->variantBandwidth = bandwidth / 1000;
+					session->switchBandwidth = bandwidth / 1000;
+				}
+			}
+		}
+		target = 10000;
+		lsMutexUnlock(g_lsGlobals.mutex);
+		lsPlaylistGetTargetDuration(opened, &target);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+		if (target == 0)
+			target = 10000;
+		session->targetDuration = target;
+		if (session->abort || *abort)
+			return 0;
+		lsSessionUpdateDuration(session, 1);
+		if (g_lsGlobals.flags & LS_FLAG_CACHE_ALWAYS) {
+			session->cacheAllowed = 1;
+		} else {
+			int result;
+
+			session->cacheAllowed = 0;
+			allowed = 0;
+			lsMutexUnlock(g_lsGlobals.mutex);
+			result = lsPlaylistIsCacheAllowed(opened, &allowed);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			if (session->abort || *abort)
+				return 0;
+			if (result != LS_M3U8_ERROR_LOAD && result != LS_M3U8_ERROR_INVALID)
+				session->cacheAllowed = allowed;
+		}
+		session->programCount = 1;
+		lsReportEvent(LS_EVENT_SESSION_READY, stream->player, stream, session);
+		if (!session->abort && !*abort)
+			return playlist;
+		return 0;
+	}
+}
+
+/*
+ * Starts the session: resets it when it has no playlist or programs yet, opens its playlist and
+ * moves to the position its request asks for.
+ */
+int lsSessionStart(LsStream *stream, LsSession *session)
+{
+	LsPlaylist *playlist = session->playlist;
+	char first = 1;
+	LsPlaylist *opened;
+
+	if (playlist != 0 && session->programCount != 0) {
+		first = 0;
+	} else {
+		if (!session->request)
+			stream->reportedBandwidth = 0;
+		if (playlist != 0)
+			lsSessionCloseTransfers(session, 0);
+		session->targetDuration = 10000;
+		session->duration = 0;
+		stream->reservedMeasure = 0;
+		stream->measuredBandwidth = 0;
+		stream->reservedBandwidth = 0;
+		stream->bandwidth = 0;
+		session->live = 1;
+		session->switching = 0;
+		session->cacheAllowed = 0;
+		session->safeDuration = 0;
+		session->programCount = 0;
+		session->programIndex = 0;
+		session->variantIndex = 0;
+		session->currentNumber = 0;
+		session->segmentNumber = 0;
+		session->segmentSequence = 0;
+		session->currentSequence = 0;
+		lsStreamClearStats(stream);
+		session->switchTime = sceKernelGetProcessTimeWide();
+	}
+	lsReportEvent(LS_EVENT_PLAYLIST_LOADING, stream->player, stream, session);
+	opened = lsSessionOpenPlaylist(session, first, session->url, &session->abort);
+	if (session->abort)
+		return LS_ERROR_ABORTED;
+	if (session->playlist == 0 || opened == 0) {
+		lsSessionCloseTransfers(session, 0);
+		if (session->fatalError != 0)
+			return session->fatalError;
+		return LS_ERROR_OPEN_FAILED;
+	}
+	if (!first && !session->request && session->startPosition == 0)
+		return 0;
+	switch (session->request) {
+	case 0:
+		if (session->startPosition != 0)
+			lsSessionSetStartPosition(session, session->startPosition);
+		break;
+	case LS_SESSION_REQUEST_SEEK:
+		lsSessionSetStartNumber(session, session->requestTarget, 0);
+		break;
+	case LS_SESSION_REQUEST_SEEK_LIVE:
+		lsSessionSetStartNumber(session, session->requestTarget, 1);
+		break;
+	default:
+		lsSessionSetStartPosition(session, session->startPosition);
+		break;
+	}
+	return 0;
+}
+
+/* The name of a key method for the crypto plugins. */
+static inline const char *lsKeyMethodName(int method)
+{
+	return method == LS_M3U8_METHOD_AES_128 ? "AES-128" : "NONE";
+}
+
+/*
+ * Gets the URL of the session's next segment from its variant's playlist and loads the segment's
+ * key, moving the session past it. A live playlist that stays without a new segment while the
+ * stream runs dry ends the session.
+ */
+int lsSessionGetNextSegment(LsSession *session, char *url, SceSize urlSize, char live, SceUInt32 *wait)
+{
+	LsStream *stream = session->stream;
+
+	for (;;) {
+		bool discontinuity;
+		int sequence;
+		int keyMethod;
+		const char *keyUrl;
+		int bandwidth;
+		int number;
+		SceUInt8 iv[LS_M3U8_IV_SIZE];
+		int status;
+		char recording;
+		SceUInt32 flags;
+		int first;
+		LsPlaylist *playlist;
+		int direction;
+		char nearEdge;
+		int result;
+
+		*url = '\0';
+		sequence = 0;
+		keyMethod = 0;
+		flags = session->flags;
+		keyUrl = 0;
+		discontinuity = 0;
+		bandwidth = -1;
+		number = session->currentSequence;
+		first = session->variantFirstNumbers[session->variantIndex];
+		playlist = session->playlist;
+		direction = session->speed;
+		recording = (flags & LS_SESSION_FLAG_RECORDING) != 0;
+		if (first >= 0 && number < first) {
+			number = first;
+			session->currentSequence = first;
+		} else {
+			int last = session->variantLastNumbers[session->variantIndex];
+
+			if (last >= 0 && number > last + 1) {
+				number = last + 1;
+				session->currentSequence = number;
+			}
+		}
+		lsMutexUnlock(g_lsGlobals.mutex);
+		nearEdge = 0;
+		if ((g_lsGlobals.flags & LS_FLAG_LIVE_EDGE) || (session->flags & LS_SESSION_FLAG_LIVE_EDGE))
+			nearEdge = 1;
+		status = lsPlaylistGetSegment(playlist, &number, live, url, urlSize, &sequence, &keyMethod, &keyUrl, iv,
+			&discontinuity, wait, recording, &bandwidth, direction, nearEdge);
+		lsMutexLock(g_lsGlobals.mutex, 0);
+		session->info.variant = (SceUInt8)session->variantIndex;
+		session->info.segmentNumber = number;
+		if (session->abort)
+			return -1;
+		switch (status) {
+		case LS_M3U8_ERROR_END:
+			session->currentSequence = 0;
+			break;
+		case LS_M3U8_ERROR_NOT_LOADED: {
+			SceUInt64 now = sceKernelGetProcessTimeWide();
+
+			if (!session->live || number <= session->variantLastNumbers[session->variantIndex])
+				break;
+			if ((recording | stream->bufferedBytes) != 0 ||
+				(stream->deliverDeadline != 0 &&
+				((session->flags & LS_SESSION_FLAG_WAIT_RELOAD) || now <= stream->deliverDeadline) &&
+				!session->endOfStream && !stream->stalled)) {
+				session->switchTime = now;
+			} else {
+				SceUInt32 reloads = 0;
+				SceUInt32 failures = 1;
+				int reloadError;
+				int failureError;
+
+				lsMutexUnlock(g_lsGlobals.mutex);
+				reloadError = lsPlaylistGetReloadCount(playlist, &reloads);
+				failureError = lsPlaylistGetFailureCount(playlist, &failures);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				if (session->abort)
+					return -1;
+				now = sceKernelGetProcessTimeWide();
+				if ((reloadError | failureError) == 0 && reloads >= 3 && failures == 0 &&
+					g_lsGlobals.stallTimeoutUs != LS_INFINITE &&
+					now - session->switchTime > g_lsGlobals.stallTimeoutUs) {
+					session->started = 1;
+					status = LS_M3U8_ERROR_END;
+				}
+			}
+			break;
+		}
+		default:
+			break;
+		}
+		s_lsLastSegmentSequence = session->currentSequence;
+		s_lsLastSegmentStatus = status;
+		if (status != 0)
+			return status;
+		session->nextSegmentTime = sceKernelGetProcessTimeWide() + *wait;
+		session->segmentNumber = number;
+		session->segmentSequence = sequence;
+		session->currentSequence = number;
+		session->currentNumber = sequence;
+		session->switching = discontinuity;
+		switch (keyMethod) {
+		case 0:
+			lsSessionClearKey(session);
+			break;
+		case LS_M3U8_METHOD_AES_128:
+			switch (lsSessionLoadKey(session, keyUrl, lsKeyMethodName(keyMethod), iv, LS_M3U8_IV_SIZE)) {
+			case 0:
+				if (lsSessionSetIv(session, iv, LS_M3U8_IV_SIZE) != 0)
+					return -1;
+				break;
+			case LS_ERROR_NO_MEMORY:
+				return -9;
+			case LS_ERROR_TRANSFER_ABORTED:
+			case LS_ERROR_KEY_ABORTED:
+			case LS_ERROR_KEY_REFUSED:
+				return -11;
+			case LS_ERROR_KEY_FAILED:
+				return -10;
+			case LS_ERROR_HOOK_TIMEOUT:
+				return -14;
+			case LS_ERROR_HOOK_NOT_FOUND_URL:
+				return -7;
+			default:
+				return -1;
+			}
+			break;
+		default:
+			break;
+		}
+		if (*url != '\0') {
+			session->currentSequence++;
+			session->currentNumber++;
+			if (recording) {
+				session->segmentDone = 0;
+				session->variantDone = 0;
+				if (bandwidth >= 0 && session->variantBandwidth != (SceUInt32)bandwidth) {
+					SceUInt32 variant = lsSessionVariantForBandwidth(session, bandwidth);
+
+					session->switchVariant = variant;
+					if (session->segmentNumber <= 0) {
+						session->variantBandwidth = bandwidth;
+						session->switchBandwidth = bandwidth;
+						session->variantIndex = variant;
+						session->previousVariant = variant;
+					} else {
+						lsStreamFinishVariantSwitch(stream, session, bandwidth);
+					}
+				}
+			} else {
+				char continues = lsSessionNextSegmentContinues(session);
+
+				session->variantDone = continues;
+				if (session->catchingUp) {
+					if (session->flags & LS_SESSION_FLAG_SPLIT_CATCH_UP)
+						session->segmentDone = 0;
+					else
+						session->segmentDone = continues;
+				} else if (session->flags & LS_SESSION_FLAG_SPLIT_SEGMENTS) {
+					session->segmentDone = 0;
+				} else {
+					session->segmentDone = continues;
+				}
+			}
+		} else {
+			session->currentSequence = 0;
+			session->currentNumber = 0;
+			session->segmentDone = 0;
+			session->variantDone = 0;
+		}
+		if (*url != '\0')
+			return 0;
+	}
+}
+
 /* Whether the variant the player asked for is one of the program's; none asked for passes. */
 int lsSessionCheckRequestedVariant(const LsStream *stream, const LsSession *session)
 {
@@ -373,12 +1217,6 @@ int lsSessionCheckRequestedVariant(const LsStream *stream, const LsSession *sess
 	if ((SceUInt32)variant >= session->variantCounts[session->programIndex])
 		return LS_ERROR_NOT_FOUND;
 	return 0;
-}
-
-/* A variant bandwidth's magnitude: one set aside is kept negated. */
-static inline SceUInt32 lsBandwidthMagnitude(int bandwidth)
-{
-	return bandwidth < 0 ? -bandwidth : bandwidth;
 }
 
 /*
@@ -1755,7 +2593,7 @@ void lsSessionResetDemux(LsSession *session, char full)
  * global flag, the session not demuxing yet and the segment neither past a live playlist's end
  * nor after a discontinuity.
  */
-char lsSessionNextSegmentContinues(LsSession *session)
+__attribute__((noinline)) char lsSessionNextSegmentContinues(LsSession *session)
 {
 	char continues = 0;
 
@@ -1903,7 +2741,7 @@ int lsSessionDisableFailingVariant(LsSession *session, int variant)
 }
 
 /* Makes the variant switched to the playing one and tells the player. */
-void lsStreamFinishVariantSwitch(LsStream *stream, LsSession *session, SceUInt32 bandwidth)
+__attribute__((noinline)) void lsStreamFinishVariantSwitch(LsStream *stream, LsSession *session, SceUInt32 bandwidth)
 {
 	SceUInt64 now = sceKernelGetProcessTimeWide();
 	int previous = session->variantIndex;
