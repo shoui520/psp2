@@ -1794,9 +1794,32 @@ int AvContentHandlerBase::checkCopyResult(HostAvchCopyItem *item)
 	return ret;
 }
 
+int AvContentHandlerBase::exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item)
+{
+	SceIoStat stat;
+
+	sce_paf_strncpy(info->path, item->m_record.m_contentPath.c_str(),
+			item->m_record.m_contentPath.length() + 1);
+
+	int ret = sceIoGetstat(item->m_record.m_contentPath.c_str(), &stat);
+
+	if (ret == 0) {
+		info->size = stat.st_size;
+		item->m_size = stat.st_size;
+		info->created = stat.st_ctime;
+		info->modified = stat.st_mtime;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::getItemPath(HostAvchContentDb *db, HostAvchExportItem *item)
+{
+	return db->getContentPath(item->m_ohfi, &item->m_record);
+}
+
 int AvContentHandlerBase::getObjectFormat(const paf::string &fileName)
 {
-	return 0x3000;
+	return AVCH_MTP_FORMAT_UNDEFINED;
 }
 
 bool AvContentHandlerBase::notCanceledCallback(void *userdata)

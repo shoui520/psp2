@@ -1042,6 +1042,8 @@ public:
 	int m_count;
 };
 
+class HostAvchContentRecord;
+
 /*
  * avch_content_db.cpp: the handler's table in the content database, read through the
  * connection the handler was set up with (16 bytes; the class, method and file names are ours)
@@ -1060,6 +1062,12 @@ public:
 	 */
 	int queryProperty(const paf::string &sql, int id, HostAvchPropertyList *list,
 			  SceSize maxSize);
+	/* the content_path of row mrid into record's path, on music0: for a music file */
+	int getContentPath(SceUInt64 mrid, HostAvchContentRecord *record);
+	/* the Marlin id tbl_video keeps for base_id into record's */
+	int getMarlinId(SceUInt64 baseId, HostAvchContentRecord *record);
+	/* the base_id of the tbl_video row whose Marlin id begins with marlinId */
+	int findMarlinId(const paf::string &marlinId, SceUInt64 *baseId);
 
 	dbutil::Connection *m_connection;
 	paf::string m_tableName;
@@ -1072,6 +1080,8 @@ int avchToMusicDevicePath(paf::string *path);
 class HostAvchStatusMgr;
 class HostAvchItem;
 class HostAvchCopyItem;
+class HostAvchExportItem;
+struct MtpClientObjectData;
 class AvContentHandlerBase;
 /* the bytes an object is saved to between calls */
 typedef paf::vector<SceUInt8, dbutil::Allocator<SceUInt8> > HostAvchSerialBuffer;
@@ -1090,6 +1100,40 @@ public:
 	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const = 0;
 	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset) = 0;
 };
+
+/*
+ * avch_content_db.cpp: what the handler reads of one row of its table (vtable 0x8103EE38, 64
+ * bytes; names ours). Clear() empties it; the values marked unused are only cleared, saved and
+ * loaded here.
+ */
+class HostAvchContentRecord : public HostAvchSerializable {
+public:
+	HostAvchContentRecord()
+	{
+		Clear();
+	}
+
+	virtual ~HostAvchContentRecord()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+	void Clear();
+
+	SceUInt64 m_unusedId;
+	int m_unusedKind;
+	paf::string m_contentPath;	/* content_path */
+	paf::string m_unusedText;
+	int m_unusedValues[2];
+	paf::string m_marlinId;		/* tbl_video's marlin_id */
+};
+
+/* the MTP object format codes the handlers give the host (the MTP specification's names) */
+#define AVCH_MTP_FORMAT_UNDEFINED		0x3000
+#define AVCH_MTP_FORMAT_UNDEFINED_IMAGE		0x3800
+#define AVCH_MTP_FORMAT_UNDEFINED_AUDIO		0xB900
+#define AVCH_MTP_FORMAT_UNDEFINED_VIDEO		0xB980
 
 /* the background copy service's data blocks start with it */
 #define HOST_AVCH_BGCOPY_DATA_MAGIC	0xFEDCBA98
@@ -1459,6 +1503,27 @@ public:
 	bool m_fileNameSet;
 };
 
+/*
+ * One object an export sends to the host (vtable 0x8103F83C, 184 bytes). The member names are
+ * ours, from their users.
+ */
+class HostAvchExportItem : public HostAvchItem {
+public:
+	virtual ~HostAvchExportItem()
+	{
+	}
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+
+	SceUInt64 m_ohfi;		/* the object on the console (its mrid) */
+	SceUInt64 m_dstOhfi;		/* the same-named object on the host, -1 for none */
+	SceUInt64 m_hostOhfi;		/* the host's object for the file, -3 before it is known */
+	HostAvchContentRecord m_record;	/* the object's row */
+	int m_rootHandle;		/* the host folder it goes to, -4 for none */
+	bool m_restored;		/* loaded back from the background copy service */
+};
+
 namespace paf {
 namespace job {
 class JobQueue;
@@ -1551,7 +1616,7 @@ public:
 	virtual int exportSendObjectInfo(SceInt64 *handle, HostAvchCopyItem *item);
 	virtual int exportCheckItem(HostAvchCopyItem *item);
 	virtual int exportSendItem(HostAvchCopyItem *item);
-	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual int cancelTransfer();
 	virtual int exportRegisterContent(HostAvchCopyItem *item, SceUInt64 ohfi);
 	virtual void exportFinishItem(HostAvchCopyItem *item);
@@ -1588,7 +1653,8 @@ public:
 	/* STUB 72..74 */
 	virtual int checkCopyResult(HostAvchCopyItem *item);
 	virtual int copyItem(HostAvchCopyItem *item);
-	virtual int getItemPath(HostAvchCopyItem *item);
+	/* the item's row: its content path (and the video handler's Marlin id) */
+	virtual int getItemPath(HostAvchContentDb *db, HostAvchExportItem *item);
 	/* the MTP object format code for a file name (0x3000, undefined, unless overridden) */
 	virtual int getObjectFormat(const paf::string &fileName);
 	virtual int getRootHandle(int *handle);
@@ -1783,7 +1849,7 @@ public:
 	{
 		return 1;
 	}
-	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual paf::string getDatabasePath() const
 	{
 		return "ux0:/mms/music/AVContent.db";
@@ -1838,7 +1904,7 @@ public:
 	virtual int importRegisterContents(HostAvchCopyItem **items, int count);
 	virtual int onImportItemEnd(HostAvchCopyItem *item);
 	virtual void normalizePath(paf::string *path);
-	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual void onExportEnd(HostAvchCopyItem *item);
 	virtual int isExportSupported();
 	virtual paf::string getDatabasePath() const
@@ -1928,7 +1994,7 @@ public:
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
 	virtual int exportCheckItem(HostAvchCopyItem *item);
 	virtual int exportSendItem(HostAvchCopyItem *item);
-	virtual int exportFillObjectInfo(void *objectInfo, HostAvchCopyItem *item);
+	virtual int exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
 				   HostAvchStatusMgr *status);
 	virtual paf::string getDatabasePath() const
@@ -1954,7 +2020,8 @@ public:
 		return "video";
 	}
 	virtual int copyItem(HostAvchCopyItem *item);
-	virtual int getItemPath(HostAvchCopyItem *item);
+	/* the item's row: its content path (and the video handler's Marlin id) */
+	virtual int getItemPath(HostAvchContentDb *db, HostAvchExportItem *item);
 	virtual int getObjectFormat(const paf::string &fileName);
 };
 

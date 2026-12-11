@@ -28,6 +28,18 @@ struct MtpClientContextProgress {
 	SceUInt64 reserved;
 };
 
+/*
+ * An object's data as AddObjectData and GetObjectData pass it (1329 bytes, packed; the name and
+ * the member names are ours). What follows the path is not known.
+ */
+struct MtpClientObjectData {
+	SceUInt64 size;
+	SceUInt16 format;		/* the MTP object format code */
+	SceDateTime created;
+	SceDateTime modified;
+	char path[1287];		/* the local file */
+} __attribute__((packed));
+
 class HostAvchCapability;
 
 /* what the background copy service is asked or told about a copy (names ours) */

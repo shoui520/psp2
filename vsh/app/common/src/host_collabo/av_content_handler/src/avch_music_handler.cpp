@@ -7,6 +7,7 @@
 #include <scetypes.h>
 #include <std/string>
 #include "avch_internal.h"
+#include "avch_mtp_client_manager.h"
 
 AvContentHandlerMusic::AvContentHandlerMusic()
 {
@@ -19,4 +20,10 @@ AvContentHandlerMusic::~AvContentHandlerMusic()
 paf::string AvContentHandlerMusic::getContentRootPath() const
 {
 	return "ux0:/music/";
+}
+
+int AvContentHandlerMusic::exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item)
+{
+	info->format = AVCH_MTP_FORMAT_UNDEFINED_AUDIO;
+	return AvContentHandlerBase::exportFillObjectInfo(info, item);
 }

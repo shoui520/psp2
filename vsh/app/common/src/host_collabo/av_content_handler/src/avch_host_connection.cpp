@@ -254,3 +254,32 @@ int HostAvchHostConnection::readResult(bool *done, int *result)
 	sce_paf_memcpy(result, &data.at(5), sizeof(*result));
 	return 0;
 }
+
+SceUInt32 HostAvchExportItem::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const
+{
+	offset = HostAvchItem::Serialize(buffer, offset);
+
+	SceUInt32 size = buffer->capacity() + 28;
+
+	if (buffer->capacity() < size)
+		buffer->reserve(size);
+	buffer->resize(size);
+	sce_paf_memcpy(&buffer->at(offset), &m_ohfi, sizeof(m_ohfi));
+	sce_paf_memcpy(&buffer->at(offset + 8), &m_dstOhfi, sizeof(m_dstOhfi));
+	sce_paf_memcpy(&buffer->at(offset + 16), &m_hostOhfi, sizeof(m_hostOhfi));
+	offset = m_record.HostAvchContentRecord::Serialize(buffer, offset + 24);
+	sce_paf_memcpy(&buffer->at(offset), &m_rootHandle, sizeof(m_rootHandle));
+	return offset + 4;
+}
+
+SceUInt32 HostAvchExportItem::Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset)
+{
+	offset = HostAvchItem::Deserialize(buffer, offset);
+	sce_paf_memcpy(&m_ohfi, &buffer.at(offset), sizeof(m_ohfi));
+	sce_paf_memcpy(&m_dstOhfi, &buffer.at(offset + 8), sizeof(m_dstOhfi));
+	sce_paf_memcpy(&m_hostOhfi, &buffer.at(offset + 16), sizeof(m_hostOhfi));
+	offset = m_record.HostAvchContentRecord::Deserialize(buffer, offset + 24);
+	sce_paf_memcpy(&m_rootHandle, &buffer.at(offset), sizeof(m_rootHandle));
+	m_restored = true;
+	return offset + 4;
+}

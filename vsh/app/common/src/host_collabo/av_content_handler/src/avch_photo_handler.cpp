@@ -10,6 +10,7 @@
 #include <sysmodule/sysmodule_ids.h>
 #include <libScePhotoExport/photo_export.h>
 #include "avch_internal.h"
+#include "avch_mtp_client_manager.h"
 
 /* what ScePhotoExport answers when the cancel check stops it (name ours) */
 #define AVCH_PHOTO_EXPORT_ERROR_CANCELED	((int)0x80103F20)
@@ -321,4 +322,10 @@ int AvContentHandlerPhoto::getThumbnailType(int callType)
 	if (callType == 4 || callType == 8)
 		return 3;
 	return 1;
+}
+
+int AvContentHandlerPhoto::exportFillObjectInfo(MtpClientObjectData *info, HostAvchExportItem *item)
+{
+	info->format = AVCH_MTP_FORMAT_UNDEFINED_IMAGE;
+	return AvContentHandlerBase::exportFillObjectInfo(info, item);
 }
