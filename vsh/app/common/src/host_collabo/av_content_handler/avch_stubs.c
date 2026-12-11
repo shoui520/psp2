@@ -21,7 +21,6 @@ STUB(_ZN20AvContentHandlerBase12registerFileERKN3paf12basic_stringIcNS0_11char_t
 /* the content cache's calls the cell source makes */
 
 /* the init export's steps, the cleanup job and the handler subclasses' overrides not written yet */
-STUB(_ZN21AvContentHandlerMedia11prepareCopyEPKvP17HostAvchStatusMgr)
 STUB(_ZN21AvContentHandlerMedia17registerGroupFileERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEEyP17HostAvchStatusMgr)
 STUB(_ZN21AvContentHandlerVideo19receiveListMetadataERKN3paf6vectorIyNS0_9allocatorIyEEEEP17HostAvchStatusMgr)
 /* the photo import's callees not written yet */

@@ -7,8 +7,14 @@
 #include <scetypes.h>
 #include <std/string>
 #include <file/localfile.h>
+#include <common/string_util.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
+#include <content_operation/content_operation.h>
+
+/* the copies of a folder state and a property request call the copy constructors out of line */
+PAF_VECTOR_NOINLINE_COPY(SceUInt64)
+PAF_VECTOR_NOINLINE_COPY(int)
 
 AvContentHandlerMedia::AvContentHandlerMedia() : AvContentHandlerBase(NULL)
 {
@@ -16,6 +22,659 @@ AvContentHandlerMedia::AvContentHandlerMedia() : AvContentHandlerBase(NULL)
 
 AvContentHandlerMedia::~AvContentHandlerMedia()
 {
+}
+
+/* a commit of metagen's transaction (names ours) */
+#define AVCH_STATE_METAGEN_COMMITTING		15
+#define AVCH_STATE_METAGEN_COMMITTED		16
+
+/* the folder handler's calls for a folder a copy goes into (names ours) */
+#define AVCH_STATE_FOLDER_SKIPPED		59
+#define AVCH_STATE_FOLDER_ENTERING		64
+#define AVCH_STATE_FOLDER_ENTERED		65
+#define AVCH_STATE_FOLDER_CHECKING		68
+#define AVCH_STATE_FOLDER_CHECKED		69
+
+/* what avchGetOhfiStorage() says of an object a folder copy meets (names ours) */
+#define AVCH_OHFI_STORAGE_FOLDER	1
+#define AVCH_OHFI_STORAGE_GROUPED	2
+
+/*
+ * copyObjects() for the objects of one folder of a folder copy: each item files under state's
+ * folder, and *listId follows the list the folder handler gives the folder. A paused background
+ * copy resumes in the folder it stopped in.
+ */
+int AvContentHandlerMedia::copyFolderObjects(const HostAvchOhfiList *objects,
+					     HostAvchStatusMgr *status, HostAvchFolderState *state,
+					     SceUInt64 *listId)
+{
+	int ret = SCE_OK;
+	paf::vector<paf::common::SharedPtr<HostAvchItem> > items;
+
+	items.reserve(AVCH_COPY_ITEM_RING);
+	items.resize(AVCH_COPY_ITEM_RING);
+	m_registerItems.clear();
+
+	HostAvchOhfiList::iterator it(objects->ptr);
+	HostAvchOhfiList::iterator end(objects->ptr + objects->count);
+	paf::vector<paf::common::SharedPtr<HostAvchItem> >::iterator slot = items.begin();
+
+	status->m_groupOhfi = (SceUInt64)-1;
+	status->m_groupProperties->m_values.clear();
+	if (g_avchMode == 1) {
+		slot->reset(new HostAvchCopyItem(status, (SceUInt64)-1));
+		m_hostConnection->readItem(*slot);
+	}
+	if (g_avchMode == 1 && *listId != (SceUInt64)-1 && slot->get() != NULL &&
+	    copyItemOf(*slot)->m_folderState->m_listId == *listId) {
+		for (; slot != items.end(); ++slot) {
+			int error = (*slot)->m_error;
+
+			avchConvertError(&error, NULL);
+			if (error == SCE_AVCH_ERROR_PAUSED)
+				break;
+		}
+		if (slot == items.end())
+			ret = SCE_AVCH_ERROR_INTERNAL_ERROR;
+		for (; it != HostAvchOhfiList::iterator(objects->ptr + objects->count); ++it) {
+			if (*it == copyItemOf(*slot)->m_srcHandle)
+				break;
+		}
+	}
+	status->m_atLastObject = false;
+
+	SceUInt64 last = (SceUInt64)-1;
+
+	if (objects->size() != 0)
+		last = (*objects)[objects->size() - 1];
+
+	SceUInt32 count = 0;
+
+	if (it != end) {
+		do {
+			status->SetState(AVCH_STATE_COPY_OBJECT, NULL);
+
+			SceUInt64 ohfi = *it;
+
+			if (ohfi == last)
+				status->m_atLastObject = true;
+			if (status->m_groupOhfi != (SceUInt64)-1) {
+				ohfi = status->m_groupOhfi;
+				status->m_groupOhfi = (SceUInt64)-1;
+			}
+
+			int error;
+
+			if (slot->get() != NULL && (error = (*slot)->m_error,
+						    avchConvertError(&error, NULL),
+						    error == SCE_AVCH_ERROR_PAUSED) &&
+			    *listId != (SceUInt64)-1 &&
+			    copyItemOf(*slot)->m_folderState->m_listId == *listId) {
+				(*slot)->m_error = SCE_OK;
+			} else {
+				slot->reset(new HostAvchCopyItem(status, ohfi));
+
+				HostAvchFolderState *folder = new HostAvchFolderState();
+
+				*folder = *state;
+				copyItemOf(*slot)->m_folderState.reset(folder);
+				copyItemOf(*slot)->m_folderState->m_listId = *listId;
+			}
+
+			/* metagen commits every m_metagenManualTx objects */
+			if (m_initParam.m_metagenManualTx != 0 &&
+			    count % m_initParam.m_metagenManualTx == 0) {
+				if ((*slot)->m_statusMgr->isInTransaction() && m_metagen != NULL)
+					(*slot)->m_statusMgr->setCommitTransaction(true);
+				if (m_metagen != NULL)
+					(*slot)->m_statusMgr->setBeginTransaction(true);
+			}
+			ret = receiveObjectInfo(copyItemOf(*slot)), count++;
+			*state = *copyItemOf(*slot)->m_folderState;
+			if (m_paused) {
+				(*slot)->m_error = SCE_AVCH_ERROR_PAUSED;
+				m_hostConnection->writeItem(*slot);
+				ret = SCE_AVCH_ERROR_PAUSED;
+				break;
+			}
+			if (ret != SCE_OK) {
+				if ((SceUInt8)status->reportError(0, ohfi, (SceUInt64)-1, ret, NULL,
+								  HostAvchObjectRef(ohfi)) ==
+				    HOST_AVCH_STATUS_ERROR) {
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				if ((*slot)->m_path.find(".part") != paf::string::npos)
+					avchRemoveFileAndDir((*slot)->m_path.c_str(), NULL);
+				ret = SCE_OK;
+			}
+			if (copyItemOf(*slot)->m_folderState->m_listId != *listId)
+				*listId = copyItemOf(*slot)->m_folderState->m_listId;
+			if ((*slot)->m_conflictOption == 4)
+				break;
+			if ((*slot)->m_conflictResult != AVCH_CONFLICT_SKIP)
+				++slot;
+			/* the group's object is copied before the list's next */
+			if (status->m_groupOhfi != (SceUInt64)-1)
+				--it;
+			if (slot == items.end())
+				slot = items.begin();
+			++it;
+		} while (it != end);
+	}
+
+	int error = ret;
+
+	avchConvertError(&error, NULL);
+	if (error == SCE_AVCH_ERROR_ABORTED) {
+		paf::vector<paf::common::SharedPtr<HostAvchItem> >::iterator item = items.begin();
+
+		commitItemTransaction(copyItemOf(*item));
+		for (; item != items.end(); ++item) {
+			HostAvchCopyItem *copy = copyItemOf(*item);
+
+			if (copy == NULL)
+				break;
+			if (copy->m_conflictResult == AVCH_CONFLICT_OVERWRITE && copy->m_hasBackup) {
+				paf::string path = copyItemOf(*item)->m_dir + '/' +
+						    paf::common::StripFilename(
+							    copyItemOf(*item)->m_backupPath, "FE");
+
+				avchRemoveFileAndDir(path.c_str(), NULL);
+				copyItemOf(*item)->m_backupPath.assign(NULL, 0);
+				copyItemOf(*item)->m_hasBackup = false;
+			}
+
+			int itemError = (*item)->m_error;
+
+			avchConvertError(&itemError, NULL);
+			if (itemError == SCE_AVCH_ERROR_ABORTED) {
+				if (copyItemOf(*item)->m_conflictResult != AVCH_CONFLICT_OVERWRITE)
+					exportFinishItem(copyItemOf(*item));
+				if ((*item)->m_statusMgr->isInTransaction() && m_metagen != NULL) {
+					(*item)->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTING, NULL);
+					m_metagen->endTransaction(METAGEN_SESSION_ROLLBACK);
+					(*item)->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTED, NULL);
+					(*item)->m_statusMgr->setInTransaction(false);
+				}
+			}
+		}
+	}
+	for (paf::vector<paf::common::SharedPtr<HostAvchItem> >::iterator item = items.begin();
+	     item != items.end(); ++item)
+		item->reset();
+	return ret;
+}
+
+/* a folder query's object callback: takes the objects other than folders, up to the limit */
+static void collectFolderObject(const HostAvchObjectInfo &object, void *userdata)
+{
+	HostAvchFolderPath *path = static_cast<HostAvchFolderPath *>(userdata);
+
+	if (avchGetOhfiStorage(object.m_ohfi) == AVCH_OHFI_STORAGE_FOLDER)
+		return;
+	if (path->m_limit > path->m_count) {
+		path->m_ohfis.push_back(object.m_ohfi);
+		path->m_count++;
+	}
+}
+
+/*
+ * Where a folder copy goes into folder ohfi: the folder handler is asked for the list the
+ * folder's items go to and, unless the caller skips or keeps the folder, told it is entered.
+ * objects gets what is copied: the folder itself when the handler takes it whole, else its
+ * objects other than folders, up to the handler's maximum.
+ */
+int AvContentHandlerMedia::enterFolder(HostAvchFolderState *state, SceUInt64 ohfi,
+				       SceUInt64 *listId, HostAvchStatusMgr *status,
+				       HostAvchOhfiList *objects)
+{
+	state->m_parentListId = ohfi;
+
+	HostAvchMetadataRequest request(ohfi);
+
+	request.m_propertyIds = status->m_folderIndices;
+
+	HostAvchPropertyList list;
+	int ret = getSpecifiedMetadata(request, &list, status);
+
+	if (ret != SCE_OK)
+		return ret;
+
+	HostAvchFolderLookupInfo lookup;
+	SceInt64 folderListId = -1;
+
+	lookup.m_ohfi = ohfi;
+	lookup.m_kind = 1;
+	lookup.m_properties = list.m_values;
+	status->SetState(AVCH_STATE_FOLDER_CHECKING, NULL);
+
+	int answer = m_folderHandler->onFolderConflictCheck(&lookup, &folderListId);
+
+	status->SetState(AVCH_STATE_FOLDER_CHECKED, NULL);
+	if (answer == HOST_AVCH_STATUS_ERROR)
+		return SCE_AVCH_ERROR_ABORTED;
+	if (folderListId != -1) {
+		state->m_folderOhfi = folderListId;
+		*listId = folderListId;
+
+		HostAvchCopyItem item(status, ohfi);
+
+		item.m_folderState.reset(new HostAvchFolderState(*state));
+		item.m_dstOhfi = state->m_folderOhfi;
+		answer = (SceUInt8)status->reportConflict(0, (SceUInt64)-1, ret, &item);
+		state->m_folderStatus = answer;
+		item.m_folderState->m_folderStatus = answer;
+		if (answer == HOST_AVCH_STATUS_OK) {
+			item.m_parentOhfi = ohfi;
+			status->SetState(AVCH_STATE_FOLDER_SKIPPED, &item);
+			return SCE_OK;
+		}
+		if (state->m_folderStatus == HOST_AVCH_STATUS_ERROR)
+			return SCE_AVCH_ERROR_ABORTED;
+		if (state->m_folderStatus != AVCH_CONFLICT_OVERWRITE &&
+		    state->m_folderStatus != AVCH_CONFLICT_RENAME)
+			return SCE_OK;
+	}
+
+	SceUInt32 count = avchGetNumOfObjects(ohfi);
+
+	if (count == 0)
+		return SCE_AVCH_INFO_EMPTY_DATA;
+
+	HostAvchFolderPrepareInfo prepare;
+	HostAvchFolderPrepareOption option;
+
+	prepare.m_itemCount = count;
+	prepare.m_ohfi = ohfi;
+	answer = m_folderHandler->onFolderEntered(&prepare, &option);
+	if (answer != HOST_AVCH_STATUS_OK && answer != HOST_AVCH_STATUS_SKIP)
+		return SCE_AVCH_ERROR_ABORTED;
+	state->m_path.m_limit = count < option.m_maxItemCount ? count : option.m_maxItemCount;
+	status->SetState(AVCH_STATE_FOLDER_ENTERING, NULL);
+	state->m_quiet = option.m_whole;
+	status->SetState(AVCH_STATE_FOLDER_ENTERED, NULL);
+	if (state->m_quiet) {
+		HostAvchOhfiList folder;
+
+		folder.push_back(ohfi);
+		ret = importExpandIds(&folder, objects, status);
+		if (ret != SCE_OK)
+			return ret;
+	} else {
+		state->m_path.m_ohfis.clear();
+
+		HostAvchQueryParam query(ohfi, 0, AVCH_QUERY_COUNT_ALL);
+
+		query.m_itemCb = collectFolderObject;
+		query.m_itemArg = &state->m_path;
+		ret = queryObjects(query, 0, NULL, 0);
+		if (ret != SCE_OK)
+			return ret;
+		HostAvchOhfiList::iterator end = state->m_path.m_ohfis.end();
+
+		for (HostAvchOhfiList::iterator it = state->m_path.m_ohfis.begin(); it != end; ++it)
+			objects->push_back(*it);
+	}
+	return ret;
+}
+
+/*
+ * Copies the objects of folder ohfi under state: the folder handler is asked where the folder's
+ * items go (enterFolder), and they are copied unless it takes the folder itself or skips it.
+ */
+int AvContentHandlerMedia::copyFolder(SceUInt64 ohfi, HostAvchFolderState *state,
+				      HostAvchStatusMgr *status)
+{
+	HostAvchOhfiList objects;
+	SceUInt64 listId = (SceUInt64)-1;
+	int ret = enterFolder(state, ohfi, &listId, status, &objects);
+
+	if (ret == SCE_AVCH_INFO_EMPTY_DATA)
+		return SCE_OK;
+	if (ret != SCE_OK)
+		return ret;
+	if (state->m_folderStatus == HOST_AVCH_STATUS_SKIP ||
+	    state->m_folderStatus == HOST_AVCH_STATUS_OK)
+		return SCE_OK;
+	ret = copyFolderObjects(&objects, status, state, &listId);
+	if (ret != SCE_OK) {
+		int error = ret;
+
+		avchConvertError(&error, NULL);
+		return ret;
+	}
+	return ret;
+}
+
+/* the loose objects copied together (name ours) */
+#define AVCH_LOOSE_OBJECT_BATCH		10
+
+/*
+ * Copies request: its folders one by one first, then the other objects in batches, grouped
+ * ones up to ten at a time. A paused copy saves the pass and the position it stopped at; a
+ * resumed one skips what was copied before.
+ */
+int AvContentHandlerMedia::copyFolders(const HostAvchOhfiList *request, HostAvchStatusMgr *status)
+{
+	bool inFolders = true;
+	int resumeIndex = 0;
+	int ret = SCE_OK;
+	SceUInt32 index = 0;
+
+	if (g_avchMode == 1)
+		m_hostConnection->readResult(&inFolders, &resumeIndex);
+
+	SceUInt32 count = request->size();
+	SceUInt32 lastLoose = 0;
+
+	for (; index < count; index++) {
+		if (g_avchMode == 1) {
+			if (!inFolders)
+				break;
+			if (index < (SceUInt32)resumeIndex)
+				continue;
+		}
+
+		SceUInt64 ohfi = request->at(index);
+
+		if (avchGetOhfiStorage(ohfi) != AVCH_OHFI_STORAGE_FOLDER) {
+			lastLoose = index;
+			continue;
+		}
+
+		HostAvchFolderState state;
+
+		ret = copyFolder(ohfi, &state, status);
+		if (ret != SCE_OK)
+			break;
+		if (state.m_folderStatus == HOST_AVCH_STATUS_SKIP ||
+		    state.m_folderStatus == HOST_AVCH_STATUS_OK)
+			continue;
+	}
+	if (ret != SCE_OK) {
+		int error = ret;
+
+		avchConvertError(&error, NULL);
+		if (error == SCE_AVCH_ERROR_PAUSED)
+			m_hostConnection->writeResult(true, index);
+		return ret;
+	}
+
+	HostAvchOhfiList batch;
+	HostAvchFolderState state;
+
+	for (SceUInt32 i = 0; i < count; i++) {
+		if (g_avchMode == 1 && !inFolders && i < (SceUInt32)resumeIndex)
+			continue;
+
+		SceUInt64 ohfi = request->at(i);
+
+		if (avchGetOhfiStorage(ohfi) == AVCH_OHFI_STORAGE_FOLDER)
+			continue;
+		if (avchGetOhfiStorage(ohfi) == AVCH_OHFI_STORAGE_GROUPED) {
+			batch.push_back(ohfi);
+			if (batch.size() == AVCH_LOOSE_OBJECT_BATCH || i == count - 1 || i == lastLoose) {
+				ret = copyLooseObjects(&batch, &state, status);
+				batch.clear();
+				if (ret != SCE_OK)
+					break;
+			}
+		} else {
+			batch.push_back(ohfi);
+			ret = copyLooseObjects(&batch, &state, status);
+			batch.clear();
+			if (ret != SCE_OK)
+				break;
+		}
+	}
+	if (ret != SCE_OK) {
+		int error = ret;
+
+		avchConvertError(&error, NULL);
+		if (error == SCE_AVCH_ERROR_PAUSED)
+			m_hostConnection->writeResult(false, index);
+		return ret;
+	}
+	return ret;
+}
+
+/*
+ * Files loose objects under parent, the folder they are in on the host: the folder handler is
+ * asked for the list the folder's items go to, and told the folder is entered. A folder the
+ * caller skips as a whole is reported done.
+ */
+int AvContentHandlerMedia::registerLooseFolder(SceUInt64 parent, HostAvchFolderState *state,
+					       SceUInt64 *listId, HostAvchStatusMgr *status)
+{
+	HostAvchMetadataRequest request(parent);
+
+	request.m_propertyIds = status->m_folderIndices;
+
+	HostAvchPropertyList list;
+	int ret = getSpecifiedMetadata(request, &list, status);
+
+	if (ret != SCE_OK)
+		return ret;
+
+	HostAvchFolderLookupInfo lookup;
+	SceInt64 folderListId = -1;
+
+	lookup.m_ohfi = parent;
+	lookup.m_kind = 0;
+	lookup.m_properties = list.m_values;
+	status->SetState(AVCH_STATE_FOLDER_CHECKING, NULL);
+
+	int answer = m_folderHandler->onFolderConflictCheck(&lookup, &folderListId);
+
+	status->SetState(AVCH_STATE_FOLDER_CHECKED, NULL);
+	if (answer == HOST_AVCH_STATUS_ERROR)
+		return SCE_AVCH_ERROR_ABORTED;
+	state->m_folderOhfi = folderListId;
+	if (folderListId != -1) {
+		*listId = folderListId;
+
+		HostAvchCopyItem item(status, parent);
+
+		item.m_folderState.reset(new HostAvchFolderState(*state));
+		item.m_dstOhfi = state->m_folderOhfi;
+		answer = (SceUInt8)status->reportConflict(0, (SceUInt64)-1, ret, &item);
+		state->m_folderStatus = answer;
+		item.m_folderState->m_folderStatus = answer;
+		if (answer == HOST_AVCH_STATUS_OK) {
+			item.m_parentOhfi = parent;
+			status->SetState(AVCH_STATE_FOLDER_SKIPPED, &item);
+			return ret;
+		}
+		if (state->m_folderStatus == HOST_AVCH_STATUS_ERROR)
+			return SCE_AVCH_ERROR_ABORTED;
+	}
+
+	HostAvchFolderPrepareInfo prepare;
+	HostAvchFolderPrepareOption option;
+
+	prepare.m_itemCount = 1;
+	prepare.m_ohfi = parent;
+	prepare.m_properties = list.m_values;
+	status->SetState(AVCH_STATE_FOLDER_ENTERING, NULL);
+	answer = m_folderHandler->onFolderEntered(&prepare, &option);
+	status->SetState(AVCH_STATE_FOLDER_ENTERED, NULL);
+	if (answer == HOST_AVCH_STATUS_OK || answer == HOST_AVCH_STATUS_SKIP)
+		return ret;
+	return SCE_AVCH_ERROR_ABORTED;
+}
+
+/* the folder ohfi is in on the host: its parent property, as a folder handle */
+int AvContentHandlerMedia::readParentFolder(SceUInt64 ohfi, SceUInt64 *parent,
+					    HostAvchStatusMgr *status)
+{
+	HostAvchMetadataRequest request(ohfi);
+
+	request.m_propertyIds.push_back(HOST_AVCH_PROPERTY_OHFI_PARENT);
+
+	HostAvchPropertyList list;
+	int ret = getSpecifiedMetadata(request, &list, status);
+
+	if (ret != SCE_OK)
+		return ret;
+
+	HostAvchPropertyValue value;
+
+	ret = list.Get(HOST_AVCH_PROPERTY_OHFI_PARENT, &value);
+	if (ret == SCE_OK)
+		*parent = (SceUInt64)value.m_int64 | (1ULL << (AVCH_OHFI_STORAGE_FOLDER + 32));
+	return ret;
+}
+
+/*
+ * Copies loose objects, all in the folder of the first: the folder is filed with the folder
+ * handler the first time, then the objects go to the list it gave.
+ */
+int AvContentHandlerMedia::copyLooseObjects(const HostAvchOhfiList *objects,
+					    HostAvchFolderState *state, HostAvchStatusMgr *status)
+{
+	SceUInt64 listId = (SceUInt64)-1;
+
+	if (!state->m_registered) {
+		int ret = readParentFolder(objects->at(0), &state->m_parentListId, status);
+
+		if (ret != SCE_OK)
+			return ret;
+		registerLooseFolder(state->m_parentListId, state, &listId, status);
+	} else {
+		listId = state->m_listId;
+	}
+	return copyFolderObjects(objects, status, state, &listId);
+}
+
+/* the folder handler's calls before a folder copy (names ours) */
+#define AVCH_STATE_FOLDER_INITIALIZING		62
+#define AVCH_STATE_FOLDER_INITIALIZED		63
+#define AVCH_STATE_FOLDER_COUNTING		66
+#define AVCH_STATE_FOLDER_COUNTED		67
+
+/*
+ * Starts the folder handler for a copy of request: it is given the database and may add to the
+ * properties the copy reads, then says how many items the copy makes in all.
+ */
+int AvContentHandlerMedia::initFolderHandler(const HostAvchOhfiList *request,
+					     HostAvchStatusMgr *status)
+{
+	if (m_folderHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	HostAvchHandlerInitInfo info;
+	HostAvchPropertyRequest properties;
+
+	properties.m_folderIndices = &status->m_folderIndices;
+	properties.m_itemIndices = &status->m_itemIndices;
+	info.m_connection = m_initParam.m_connection;
+	status->SetState(AVCH_STATE_FOLDER_INITIALIZING, NULL);
+
+	int answer = m_folderHandler->onFolderInitialize(&info, &properties);
+
+	status->SetState(AVCH_STATE_FOLDER_INITIALIZED, NULL);
+	if (answer == HOST_AVCH_STATUS_ERROR)
+		return SCE_AVCH_ERROR_ABORTED;
+
+	HostAvchFolderCountInfo countInfo;
+	int count;
+
+	countInfo.m_objects = request;
+	count = 0;
+	status->SetState(AVCH_STATE_FOLDER_COUNTING, NULL);
+	answer = m_folderHandler->getNumOfOverallCopyItems(&countInfo, &count);
+	status->SetState(AVCH_STATE_FOLDER_COUNTED, NULL);
+	switch (answer) {
+	case HOST_AVCH_STATUS_OK:
+		if (status->m_totalCount != (SceUInt32)count)
+			status->growTotalCount(count);
+		break;
+	case HOST_AVCH_STATUS_DEFAULT:
+		status->m_totalCount = status->m_itemCount;
+		break;
+	default:
+		return SCE_AVCH_ERROR_ABORTED;
+	}
+	return SCE_OK;
+}
+
+/* the copy of request's objects starts (name ours) */
+#define AVCH_STATE_COPYING			8
+
+/*
+ * A copy where the folder handler files the items: request's folders are copied folder by
+ * folder, under the lists the handler gives them. A paused copy saves where it stopped.
+ */
+int AvContentHandlerMedia::prepareCopy(const void *request, HostAvchStatusMgr *status)
+{
+	HostAvchOhfiList ids;
+	int ret = prepareRegister(static_cast<const HostAvchOhfiList *>(request), status, &ids);
+
+	if (ret == SCE_OK) {
+		ret = initFolderHandler(static_cast<const HostAvchOhfiList *>(request), status);
+		if (ret == SCE_OK) {
+			if (isCanceled(status)) {
+				m_mtpClientManager->RequestCancel();
+				ret = SCE_AVCH_ERROR_ABORTED;
+			} else {
+				ContentOperation operation;
+
+				SceContentOperation_668CB1E5(&operation);
+				m_contentOperation = &operation;
+				ret = SceContentOperation_1A67467D(&operation, m_initParam.m_connection,
+								   NULL);
+				if (ret != SCE_OK) {
+					SceContentOperation_AF89DF37(&operation);
+				} else {
+					status->SetState(AVCH_STATE_COPYING, NULL);
+					ret = copyFolders(static_cast<const HostAvchOhfiList *>(request),
+							  status);
+					SceContentOperation_AF89DF37(&operation);
+				}
+			}
+		}
+	}
+
+	int error = ret;
+
+	avchConvertError(&error, NULL);
+	if (error == SCE_AVCH_ERROR_PAUSED) {
+		HostAvchBgCopyResume resume = { HOST_AVCH_BGCOPY_RESUME_COPY };
+
+		resume.m_contentType = status->m_contentType;
+		resume.m_copyOhfis = (HostAvchOhfiList *)request;
+		m_hostConnection->writeResume(&resume);
+	}
+
+	HostAvchHandlerTermInfo term;
+
+	m_folderHandler->onFolderTerminate(&term);
+	if (ret != SCE_OK) {
+		if ((SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1, ret, NULL) ==
+		    HOST_AVCH_STATUS_ERROR) {
+			ret = SCE_AVCH_ERROR_ABORTED;
+		} else {
+			int converted = ret;
+
+			avchConvertError(&converted, NULL);
+			if (converted != SCE_AVCH_ERROR_PAUSED)
+				ret = SCE_OK;
+		}
+	}
+	if (status->isInTransaction() && m_metagen != NULL) {
+		int err;
+
+		status->SetState(AVCH_STATE_METAGEN_COMMITTING, NULL);
+		err = m_metagen->endTransaction(METAGEN_SESSION_COMMIT);
+		status->SetState(AVCH_STATE_METAGEN_COMMITTED, NULL);
+		status->setInTransaction(false);
+		if (err != SCE_OK &&
+		    (SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1, err, NULL) ==
+		    HOST_AVCH_STATUS_ERROR)
+			ret = SCE_AVCH_ERROR_ABORTED;
+	}
+	return ret;
 }
 
 /* the call state after a skipped item's open transaction was committed */

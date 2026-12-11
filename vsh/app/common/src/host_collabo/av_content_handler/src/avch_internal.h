@@ -742,6 +742,8 @@ enum HostAvchHandlerStatus {
 
 /* how many items a folder handler takes at once when it does not say */
 #define HOST_AVCH_DEFAULT_MAX_ITEM_COUNT	10
+/* what onFolderEntered's maximum holds until the handler sets it (name ours) */
+#define HOST_AVCH_MAX_ITEM_COUNT_UNSET		0xFFFFFFFEu
 
 /*
  * HostAvchItem::m_conflictResult: the item is skipped, kept beside the same-named object
@@ -754,10 +756,75 @@ enum HostAvchHandlerStatus {
 /* a folder's status before the folder handler was asked about it (name ours) */
 #define HOST_AVCH_FOLDER_STATUS_UNKNOWN		0x102
 
-class HostAvchHandlerInitInfo;
-class HostAvchFolderPrepareInfo;
-class HostAvchFolderCountInfo;
-class HostAvchFolderLookupInfo;
+
+/* what onFolderInitialize is told (names ours) */
+class HostAvchHandlerInitInfo {
+public:
+	dbutil::Connection *m_connection;	/* the handler's database */
+};
+
+/* the property indices a copy reads, which onFolderInitialize may add to (names ours) */
+class HostAvchPropertyRequest {
+public:
+	paf::vector<int> *m_folderIndices;
+	paf::vector<int> *m_itemIndices;
+};
+
+/* what onFolderConflictCheck is told about a folder a copy files items in (names ours) */
+class HostAvchFolderLookupInfo {
+public:
+	HostAvchFolderLookupInfo() : m_ohfi((SceUInt64)-1), m_kind(1)
+	{
+	}
+
+	~HostAvchFolderLookupInfo()
+	{
+	}
+
+	SceUInt64 m_ohfi;
+	int m_kind;				/* 1: a folder of the request, 0: a loose object's */
+	HostAvchPropertyValueList m_properties;	/* the folder's, those the status reports */
+};
+
+/* what onFolderEntered is told about a folder a copy goes into (names ours) */
+class HostAvchFolderPrepareInfo {
+public:
+	HostAvchFolderPrepareInfo() : m_ohfi((SceUInt64)-1), m_kind(1), m_itemCount(0)
+	{
+	}
+
+	~HostAvchFolderPrepareInfo()
+	{
+	}
+
+	SceUInt64 m_ohfi;
+	int m_kind;
+	SceUInt32 m_itemCount;			/* the objects the folder holds */
+	HostAvchPropertyValueList m_properties;
+};
+
+/* what onFolderEntered answers besides its status (names ours) */
+class HostAvchFolderPrepareOption {
+public:
+	HostAvchFolderPrepareOption() : m_maxItemCount(HOST_AVCH_MAX_ITEM_COUNT_UNSET), m_whole(false)
+	{
+	}
+
+	SceUInt32 m_maxItemCount;	/* a folder holding more is copied as one object */
+	bool m_whole;			/* the folder is copied as one object */
+};
+
+/* what onFolderTerminate is given; the module fills nothing in (names ours) */
+class HostAvchHandlerTermInfo {
+public:
+	int m_reserved;
+};
+
+/* what getNumOfOverallCopyItems is told (names ours) */
+class HostAvchFolderCountInfo {
+public:
+	const paf::vector<SceUInt64> *m_objects;	/* the copy's request */
+};
 
 /* what onFolderRegister is told about a folder a copy files items in (names ours) */
 class HostAvchFolderRegisterInfo {
@@ -818,8 +885,9 @@ public:
 	{
 	}
 
-	virtual int onFolderInitialize(const HostAvchHandlerInitInfo *info, void *request) = 0;
-	virtual int onFolderTerminate() = 0;
+	virtual int onFolderInitialize(const HostAvchHandlerInitInfo *info,
+				       HostAvchPropertyRequest *request) = 0;
+	virtual int onFolderTerminate(HostAvchHandlerTermInfo *info) = 0;
 };
 
 class HostAvchFolderHandler : public HostAvchBaseHandler {
@@ -828,7 +896,8 @@ public:
 	{
 	}
 
-	virtual int onFolderEntered(const HostAvchFolderPrepareInfo *info, SceUInt32 *maxItemCount);
+	virtual int onFolderEntered(const HostAvchFolderPrepareInfo *info,
+				    HostAvchFolderPrepareOption *option);
 	virtual int getNumOfOverallCopyItems(const HostAvchFolderCountInfo *info, int *count);
 	virtual int onFolderConflictCheck(const HostAvchFolderLookupInfo *info, SceInt64 *listId);
 	virtual int onContentConflictCheck(const HostAvchContentLookupInfo *info,
@@ -1420,7 +1489,7 @@ public:
 	SceUInt32 getRegisterCost();
 	static void cbJobFinishedLocal(paf::common::SlotJobItem *job, void *userdata);
 
-	paf::vector<HostAvchItem *> m_items;
+	paf::vector<int> m_folderIndices;	/* the folder properties a folder copy reads */
 	paf::vector<int> m_itemIndices;
 	SceUInt32 m_totalCount;
 	SceUInt32 m_itemCount;
@@ -1644,7 +1713,7 @@ public:
  */
 class HostAvchFolderPath : public HostAvchSerializable {
 public:
-	HostAvchFolderPath() : m_depth(0), m_index(0)
+	HostAvchFolderPath() : m_count(0), m_limit(0)
 	{
 	}
 
@@ -1655,9 +1724,9 @@ public:
 	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
 	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
 
-	int m_depth;
-	int m_index;
-	paf::vector<SceUInt64> m_ohfis;
+	SceUInt32 m_count;		/* the objects in m_ohfis */
+	SceUInt32 m_limit;		/* the most a folder copy takes of the folder */
+	paf::vector<SceUInt64> m_ohfis;	/* the folder's objects other than folders */
 };
 
 /*
@@ -1725,6 +1794,20 @@ public:
 	bool m_fileNameSet;
 	SceUInt64 m_resumeOffset;	/* what a partial file already holds; -1 before it is read */
 };
+
+/* the copy item a slot of a copy's item ring holds */
+static inline HostAvchCopyItem *copyItemOf(const paf::common::SharedPtr<HostAvchItem> &slot)
+{
+	return static_cast<HostAvchCopyItem *>(slot.get());
+}
+
+/* the items a copy keeps between calls, reused in turn (name ours) */
+#define AVCH_COPY_ITEM_RING		10
+/* one object of a copy list starts (name ours) */
+#define AVCH_STATE_COPY_OBJECT		11
+/* what MetagenSession::endTransaction() is told (names ours) */
+#define METAGEN_SESSION_COMMIT		0
+#define METAGEN_SESSION_ROLLBACK	1
 
 /*
  * One object an export sends to the host (vtable 0x8103F83C, 184 bytes). The member names are
@@ -2201,6 +2284,21 @@ public:
 	 */
 	__attribute__((noinline)) int registerItemFolder(HostAvchCopyItem *item, int kind);
 	__attribute__((noinline)) int notifyContentRegistered(HostAvchCopyItem *item, int kind);
+
+	/* a folder copy (0x81021E92..0x81023DB0, 0x81025130..; names ours) */
+	int copyFolderObjects(const HostAvchOhfiList *objects, HostAvchStatusMgr *status,
+			      HostAvchFolderState *state, SceUInt64 *listId);
+	__attribute__((noinline)) int enterFolder(HostAvchFolderState *state, SceUInt64 ohfi, SceUInt64 *listId,
+			HostAvchStatusMgr *status, HostAvchOhfiList *objects);
+	int copyFolder(SceUInt64 ohfi, HostAvchFolderState *state, HostAvchStatusMgr *status);
+	int copyFolders(const HostAvchOhfiList *request, HostAvchStatusMgr *status);
+	__attribute__((noinline)) int copyLooseObjects(const HostAvchOhfiList *objects,
+						       HostAvchFolderState *state,
+						       HostAvchStatusMgr *status);
+	int readParentFolder(SceUInt64 ohfi, SceUInt64 *parent, HostAvchStatusMgr *status);
+	int registerLooseFolder(SceUInt64 parent, HostAvchFolderState *state, SceUInt64 *listId,
+				HostAvchStatusMgr *status);
+	int initFolderHandler(const HostAvchOhfiList *request, HostAvchStatusMgr *status);
 };
 
 /* content type 2 (vtable 0x8103F094) */

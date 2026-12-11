@@ -410,8 +410,8 @@ SceUInt32 HostAvchFolderPath::Serialize(HostAvchSerialBuffer *buffer, SceUInt32 
 	if (buffer->capacity() < count)
 		buffer->reserve(count);
 	buffer->resize(count);
-	sce_paf_memcpy(&buffer->at(offset), &m_depth, sizeof(m_depth));
-	sce_paf_memcpy(&buffer->at(offset + 4), &m_index, sizeof(m_index));
+	sce_paf_memcpy(&buffer->at(offset), &m_count, sizeof(m_count));
+	sce_paf_memcpy(&buffer->at(offset + 4), &m_limit, sizeof(m_limit));
 	count = m_ohfis.size();
 	sce_paf_memcpy(&buffer->at(offset + 8), &count, sizeof(count));
 	offset += 12;
@@ -426,8 +426,8 @@ SceUInt32 HostAvchFolderPath::Deserialize(const HostAvchSerialBuffer &buffer, Sc
 {
 	SceUInt32 count = 0;
 
-	sce_paf_memcpy(&m_depth, &buffer.at(offset), sizeof(m_depth));
-	sce_paf_memcpy(&m_index, &buffer.at(offset + 4), sizeof(m_index));
+	sce_paf_memcpy(&m_count, &buffer.at(offset), sizeof(m_count));
+	sce_paf_memcpy(&m_limit, &buffer.at(offset + 4), sizeof(m_limit));
 	sce_paf_memcpy(&count, &buffer.at(offset + 8), sizeof(count));
 	offset += 12;
 	if (count != 0) {

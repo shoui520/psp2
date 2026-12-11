@@ -452,9 +452,9 @@ HostAvchCallback::HostAvchCallback(void *func, void *userdata)
 }
 
 int HostAvchFolderHandler::onFolderEntered(const HostAvchFolderPrepareInfo *info,
-				     SceUInt32 *maxItemCount)
+				     HostAvchFolderPrepareOption *option)
 {
-	*maxItemCount = HOST_AVCH_DEFAULT_MAX_ITEM_COUNT;
+	option->m_maxItemCount = HOST_AVCH_DEFAULT_MAX_ITEM_COUNT;
 	return HOST_AVCH_STATUS_SKIP;
 }
 

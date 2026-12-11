@@ -71,8 +71,6 @@
 #define AVCH_STATE_REGISTERED		26
 
 /* MetagenSession::endTransaction's commit */
-#define METAGEN_SESSION_COMMIT		0
-#define METAGEN_SESSION_ROLLBACK	1
 
 /* content_operation.suprx, loaded once for every handler */
 static paf::Module *s_contentOperationModule;
@@ -838,16 +836,6 @@ int AvContentHandlerBase::commitItemTransaction(HostAvchCopyItem *item)
 	return ret;
 }
 
-/* the items a copy keeps between calls, reused in turn (name ours) */
-#define AVCH_COPY_ITEM_RING		10
-/* one object of a copy list starts (name ours) */
-#define AVCH_STATE_COPY_OBJECT		11
-
-/* the copy item a ring slot holds */
-static inline HostAvchCopyItem *copyItemOf(const paf::common::SharedPtr<HostAvchItem> &slot)
-{
-	return static_cast<HostAvchCopyItem *>(slot.get());
-}
 
 /*
  * Copies the objects from *begin to *end of list, one item each, through receiveObjectInfo().
