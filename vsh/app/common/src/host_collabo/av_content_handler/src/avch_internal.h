@@ -476,6 +476,11 @@ int avchGetOhfiGroup(SceUInt64 ohfi);
 /* the lowest of bits 33..36 of ohfi as 1..4, 0 for none: the storage the object is on
    (avch_item.cpp; name ours) */
 int avchGetOhfiStorage(SceUInt64 ohfi);
+/* the handle the host knows its storage root by */
+#define AVCH_ROOT_OHFI		170
+
+/* the host's handle as an object: its storages are the root (name ours) */
+SceUInt64 avchHandleToOhfi(SceUInt32 handle);
 
 /*
  * avch_item.cpp: the object the metadata parser fills from a document's element, with the
@@ -640,6 +645,21 @@ public:
 	bool m_countOnly;		/* count the objects only; the content cache reads them */
 	bool m_excludeFolders;		/* the count leaves the folder's child folders out */
 	bool m_refresh;			/* the host lists the folder again first */
+};
+
+/* what avchSearchObject looks for: a name under an object (names ours) */
+class HostAvchSearchQuery {
+public:
+	SceUInt64 m_ohfi;
+	paf::string m_name;
+	int m_flags;		/* what the name is matched against: bits 0..6 */
+};
+
+/* what avchSearchObject found: the object, and how many (names ours) */
+class HostAvchSearchResult {
+public:
+	SceUInt64 m_ohfi;
+	int m_count;
 };
 
 /* a callback and its argument */
@@ -1660,11 +1680,14 @@ public:
 				  int option);
 	virtual int deleteImportedObject(SceUInt64 ohfi, int mode);
 	virtual int registerImportedObject(SceUInt64 ohfi, HostAvchStatusMgr *status);
-	virtual int searchObject(const void *query, void *result, HostAvchStatusMgr *status);
+	virtual int searchObject(const HostAvchSearchQuery *query, HostAvchSearchResult *result,
+				 HostAvchStatusMgr *status);
 	virtual int registerContents(const void *request, HostAvchStatusMgr *status);
 	virtual int registerContentOperation(const void *request, HostAvchStatusMgr *status);
 	virtual int prepareCopy(const void *request, HostAvchStatusMgr *status);
-	virtual int beginCopy(const void *request, HostAvchStatusMgr *status);
+	/* an imported file in an object group registered on the console (names ours) */
+	virtual int registerGroupFile(const paf::string &path, SceUInt64 ohfi,
+				      HostAvchStatusMgr *status);
 	/* STUB 14 */
 	virtual int copyObjects(const HostAvchOhfiList &list, const SceUInt64 **begin,
 				const SceUInt64 **end, int option, HostAvchStatusMgr *status);
@@ -1764,7 +1787,8 @@ public:
 	/* normalizePath's way back: the console's path for a path the host knows (name ours) */
 	virtual void denormalizePath(paf::string *path);
 	/* STUB 78, 79 */
-	virtual int exportObject(HostAvchCopyItem *item, int mode, SceUInt64 ohfi, int option);
+	/* an imported file registered on the console (name ours) */
+	virtual int registerFile(const paf::string &path, SceUInt64 ohfi, HostAvchStatusMgr *status);
 	virtual int removePartialFile(HostAvchCopyItem *item);
 	/* the thumbnail getThumbnail is to fetch for a call of type callType (names ours) */
 	virtual int getThumbnailType(int callType);
@@ -1941,7 +1965,8 @@ public:
 	virtual ~AvContentHandlerMedia();
 
 	virtual int prepareCopy(const void *request, HostAvchStatusMgr *status);
-	virtual int beginCopy(const void *request, HostAvchStatusMgr *status);
+	virtual int registerGroupFile(const paf::string &path, SceUInt64 ohfi,
+				      HostAvchStatusMgr *status);
 	virtual int importPrepareItem(HostAvchCopyItem *item);
 	virtual int importRegisterContent(HostAvchCopyItem *item);
 	virtual int onObjectInfoReceived(HostAvchCopyItem *item);

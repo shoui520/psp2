@@ -1863,7 +1863,8 @@ int avchSearchObject(const void *query, void *result)
 	ret = avchConnectWifiHost();
 	if (ret != 0)
 		return ret;
-	ret = g_avContentHandler->searchObject(query, result, NULL);
+	ret = g_avContentHandler->searchObject(static_cast<const HostAvchSearchQuery *>(query),
+					       static_cast<HostAvchSearchResult *>(result), NULL);
 	avchConvertError(&ret, 0);
 	return ret;
 }

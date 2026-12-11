@@ -347,6 +347,18 @@ HostAvchHostParam::HostAvchHostParam(int type, int id, int index, int value)
 	}
 }
 
+SceUInt64 avchHandleToOhfi(SceUInt32 handle)
+{
+	switch (handle) {
+	case 1:
+	case 2:
+	case 3:
+		return AVCH_ROOT_OHFI;
+	default:
+		return handle;
+	}
+}
+
 int avchGetOhfiStorage(SceUInt64 ohfi)
 {
 	SceUInt32 flags = (SceUInt32)(ohfi >> 32);

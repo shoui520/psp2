@@ -9,6 +9,7 @@
 #include <thread/thread.h>
 #include <module/module.h>
 #include <dir/dir.h>
+#include <common/string_util.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>
 #include <job/job.h>
@@ -18,9 +19,6 @@
 #include "avch_metadata_parser.h"
 #include <content_operation/content_operation.h>
 #include <rtc.h>
-
-/* the handle the host knows its storage root by */
-#define AVCH_ROOT_OHFI		170
 
 /* the database's open flags, as the metagen session's */
 #define AVCH_DB_OPEN_FLAGS		0x10000006
@@ -1801,6 +1799,152 @@ paf::string AvContentHandlerBase::getPreviewPath() const
 	return base + makeUniqueName();
 }
 
+/*
+ * whether the item is copied: with content operations, the caller may skip an item its stage
+ * has a filter for; an item with a same-named object takes the caller's answer
+ */
+int AvContentHandlerBase::importCheckItem(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+
+	if (m_contentOperation != NULL) {
+		HostAvchPropertyValue value;
+
+		if (item->m_properties.Get(HOST_AVCH_PROPERTY_AVCH_ID, &value) == 0 &&
+		    m_filters[item->m_storageIndex = avchGetOhfiStorage(value.m_int64)].m_callback.m_func !=
+			    NULL &&
+		    (SceUInt8)item->m_statusMgr->requestCopyDetermination(item) == HOST_AVCH_STATUS_SKIP) {
+			item->m_conflictResult = AVCH_CONFLICT_SKIP;
+		} else {
+			ret = importPrepareItem(item);
+			if (ret == SCE_OK && item->m_dstOhfi != (SceUInt64)-1) {
+				SceUInt8 answer =
+					item->m_statusMgr->reportConflict(0, (SceUInt64)-1, ret, item);
+
+				switch (answer) {
+				case HOST_AVCH_STATUS_OK:
+				case HOST_AVCH_STATUS_SKIP:
+					item->m_conflictResult = AVCH_CONFLICT_SKIP;
+					break;
+				case AVCH_CONFLICT_RENAME:
+					item->m_conflictResult = AVCH_CONFLICT_RENAME;
+					break;
+				case HOST_AVCH_STATUS_OVERWRITE:
+					item->m_conflictResult = AVCH_CONFLICT_OVERWRITE;
+					break;
+				case HOST_AVCH_STATUS_ERROR:
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				default:
+					break;
+				}
+			}
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::searchObject(const HostAvchSearchQuery *query,
+				       HostAvchSearchResult *result, HostAvchStatusMgr *status)
+{
+	int count = 0;
+	int handle = -1;
+	int flags = 0;
+	paf::thread::RMutexLock lock(m_lock);
+
+	if (m_mtpClientManager == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	if (query->m_name.length() == 0 || (query->m_flags & 0x7f) == 0)
+		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+	if (query->m_flags & 0x01)
+		flags = 0x01;
+	if (query->m_flags & 0x02)
+		flags |= 0x02;
+	if (query->m_flags & 0x04)
+		flags |= 0x04;
+	if (query->m_flags & 0x08)
+		flags |= 0x08;
+	if (query->m_flags & 0x10)
+		flags |= 0x10;
+	if (query->m_flags & 0x20)
+		flags |= 0x20;
+	if (query->m_flags & 0x40)
+		flags |= 0x40;
+
+	int ret = m_mtpClientManager->SearchObject(toMtpHandle(query->m_ohfi), query->m_name.c_str(),
+						   flags, &count, &handle);
+
+	if (ret < 0)
+		return ret;
+	result->m_ohfi = avchHandleToOhfi(handle);
+	result->m_count = count;
+	return 0;
+}
+
+/* the imported files' erase by iterator stays out of line */
+typedef paf::_Tmap_traits<SceUInt64, HostAvchFileRecord, paf::less<SceUInt64> > HostAvchFileTraits;
+
+namespace paf {
+template<>
+__attribute__((noinline)) void _Tree<HostAvchFileTraits>::erase(iterator where)
+{
+	if (where.node != NULL) {
+		_Node *node = _Find(HostAvchFileTraits::_Kfn(where.node->value));
+
+		if (node != NULL && !node->isnil)
+			_Erase(node);
+	}
+}
+}
+
+/* an imported file is removed (mode 0), never by the host (mode 1) */
+int AvContentHandlerBase::deleteImportedObject(SceUInt64 ohfi, int mode)
+{
+	switch (mode) {
+	case 0: {
+		paf::map<SceUInt64, HostAvchFileRecord>::iterator it = m_importedFiles.find(ohfi);
+
+		if (it == m_importedFiles.end())
+			return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+
+		paf::string file(it->second.m_path);
+		paf::string dir = paf::common::StripFilename(file, "P");
+
+		avchRemoveFileAndDir(file.c_str(), dir.c_str());
+		if (!paf::LocalFile::Exists(file.c_str()))
+			m_importedFiles.erase(it);
+		break;
+	}
+	case 1:
+		return SCE_AVCH_ERROR_NOT_SUPPORTED;
+	default:
+		break;
+	}
+	return 0;
+}
+
+/* an imported file is registered, in its object group if it has one */
+int AvContentHandlerBase::registerImportedObject(SceUInt64 ohfi, HostAvchStatusMgr *status)
+{
+	paf::string path;
+	paf::map<SceUInt64, HostAvchFileRecord>::iterator it = m_importedFiles.find(ohfi);
+
+	if (it == m_importedFiles.end())
+		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
+	path = it->second.m_path;
+
+	SceUInt64 fileOhfi = it->second.m_ohfi;
+	int ret;
+
+	if (avchHasOhfiGroup(fileOhfi))
+		ret = registerGroupFile(path, fileOhfi, status);
+	else
+		ret = registerFile(path, fileOhfi, status);
+	if (ret == SCE_OK)
+		m_importedFiles.erase(it);
+	return ret;
+}
+
 /* the call states around the finishing of an imported item */
 #define AVCH_STATE_ITEM_FINISHING	13
 #define AVCH_STATE_ITEM_FINISHED	14
@@ -2199,7 +2343,8 @@ int AvContentHandlerBase::getThumbnailType(int callType)
 	return 1;
 }
 
-int AvContentHandlerBase::beginCopy(const void *request, HostAvchStatusMgr *status)
+int AvContentHandlerBase::registerGroupFile(const paf::string &path, SceUInt64 ohfi,
+					    HostAvchStatusMgr *status)
 {
 	return 0;
 }
