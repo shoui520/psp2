@@ -1,6 +1,6 @@
 /*
  * SceAvContentHandler: the handler base (Sony's av_content_handler_base.cpp, 0x81003EB8..
- * 0x8100E640). Written so far: construction and destruction, the small virtual methods, the
+ * 0x8100D7E4). Written so far: construction and destruction, the small virtual methods, the
  * cancel state and the setters the exported API calls. The other virtual methods are
  * placeholders in avch_stubs.c.
  */
@@ -2315,16 +2315,9 @@ int AvContentHandlerBase::endRegister(HostAvchStatusMgr *status)
 /* notifyProgress's event once an object to export was sized (name ours) */
 #define AVCH_PROGRESS_EXPORT_SIZE	5
 
-/* an export step and the states the call goes through around it (names ours) */
-struct HostAvchExportStep {
-	int step;
-	int beginState;		/* 0 for none */
-	int endState;		/* 0 for none */
-};
-
 int AvContentHandlerBase::exportItem(HostAvchExportItem *item, HostAvchContentDb *db)
 {
-	HostAvchExportStep steps[] = {
+	HostAvchStep steps[] = {
 		{ AVCH_EXPORT_STEP_PATH, AVCH_STATE_PATH_READING, AVCH_STATE_PATH_READ },
 		{ AVCH_EXPORT_STEP_REQUEST, 0, 0 },
 		{ AVCH_EXPORT_STEP_METADATA, 0, 0 },
@@ -2333,7 +2326,7 @@ int AvContentHandlerBase::exportItem(HostAvchExportItem *item, HostAvchContentDb
 		{ AVCH_EXPORT_STEP_SEND, 0, 0 },
 		{ AVCH_EXPORT_STEP_END, 0, 0 },
 	};
-	HostAvchExportStep *step = steps;
+	HostAvchStep *step = steps;
 	int ret = SCE_OK;
 
 	/* an export the background copy service goes on with starts at the sending */
@@ -3042,28 +3035,6 @@ int AvContentHandlerBase::deleteImportedObject(SceUInt64 ohfi, int mode)
 	return 0;
 }
 
-/* an imported file is registered, in its object group if it has one */
-int AvContentHandlerBase::registerImportedObject(SceUInt64 ohfi, HostAvchStatusMgr *status)
-{
-	paf::string path;
-	paf::map<SceUInt64, HostAvchFileRecord>::iterator it = m_importedFiles.find(ohfi);
-
-	if (it == m_importedFiles.end())
-		return SCE_AVCH_ERROR_INVALID_ARGUMENT;
-	path = it->second.m_path;
-
-	SceUInt64 fileOhfi = it->second.m_ohfi;
-	int ret;
-
-	if (avchHasOhfiGroup(fileOhfi))
-		ret = registerGroupFile(path, fileOhfi, status);
-	else
-		ret = registerFile(path, fileOhfi, status);
-	if (ret == SCE_OK)
-		m_importedFiles.erase(it);
-	return ret;
-}
-
 /* the call states around the finishing of an imported item */
 #define AVCH_STATE_ITEM_FINISHING	13
 #define AVCH_STATE_ITEM_FINISHED	14
@@ -3384,12 +3355,6 @@ int AvContentHandlerBase::readItemSize(HostAvchCopyItem *item)
 	return ret;
 }
 
-/* what SceContentOperation reads an item's data back through, to tell it from a copy (name ours) */
-struct HostAvchCopyQuery {
-	HostAvchCopyItem *item;
-	AvContentHandlerBase *handler;
-};
-
 /* reads size bytes of the item's data from offset on: nonzero for an error */
 static int readCopyData(const ContentOperationReadParam *param, paf::vector<unsigned char> *data)
 {
@@ -3511,12 +3476,6 @@ void AvContentHandlerBase::prepareOverwrite(HostAvchCopyItem *item, bool deleteN
 	}
 }
 
-int AvContentHandlerBase::removePartialFile(HostAvchCopyItem *item)
-{
-	prepareOverwrite(item, false);
-	return 0;
-}
-
 /*
  * Registers an imported item. A failure while the handler is paused that comes down to an abort
  * leaves the item paused; any other failure undoes the item.
@@ -3584,10 +3543,4 @@ bool AvContentHandlerBase::isCanceledCallback(void *userdata)
 int AvContentHandlerBase::getThumbnailType(int callType)
 {
 	return 1;
-}
-
-int AvContentHandlerBase::registerGroupFile(const paf::string &path, SceUInt64 ohfi,
-					    HostAvchStatusMgr *status)
-{
-	return 0;
 }

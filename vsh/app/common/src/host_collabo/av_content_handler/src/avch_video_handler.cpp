@@ -30,6 +30,29 @@ AvContentHandlerVideo::~AvContentHandlerVideo()
 {
 }
 
+/* reads the metadata of each object of a copy before it starts; a cancel stops it */
+int AvContentHandlerVideo::receiveListMetadata(const HostAvchOhfiList &list,
+					       HostAvchStatusMgr *status)
+{
+	int ret = SCE_OK;
+	HostAvchOhfiList::iterator end(list.ptr + list.count);
+
+	for (HostAvchOhfiList::iterator it(list.ptr); it != end; ++it) {
+		if (isCanceled(status)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+			break;
+		}
+
+		HostAvchCopyItem item(status, *it);
+
+		ret = AvContentHandlerBase::receiveItemMetadata(&item);
+		if (ret != SCE_OK)
+			break;
+	}
+	return ret;
+}
+
 paf::string AvContentHandlerVideo::getContentRootPath() const
 {
 	return "ux0:/video/";

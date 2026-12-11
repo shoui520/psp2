@@ -1801,6 +1801,39 @@ static inline HostAvchCopyItem *copyItemOf(const paf::common::SharedPtr<HostAvch
 	return static_cast<HostAvchCopyItem *>(slot.get());
 }
 
+/*
+ * The item of a file registered on the console (vtable 0x8103EDD8, 220 bytes; names ours): a
+ * copy item that also holds the file the register moves into the import folder.
+ */
+class HostAvchRegisterItem : public HostAvchCopyItem {
+public:
+	HostAvchRegisterItem(HostAvchStatusMgr *statusMgr, SceUInt64 ohfi, const paf::string &file)
+		: HostAvchCopyItem(statusMgr, ohfi)
+	{
+		m_file = file;
+	}
+
+	virtual ~HostAvchRegisterItem()
+	{
+	}
+
+	paf::string m_file;
+};
+
+/* what SceContentOperation reads an item's data back through, to tell it from a copy (name ours) */
+struct HostAvchCopyQuery {
+	HostAvchCopyItem *item;
+	AvContentHandlerBase *handler;
+};
+
+/* a step of an item's export or register and the states the call goes through around it (names
+   ours) */
+struct HostAvchStep {
+	int step;
+	int beginState;		/* 0 for none */
+	int endState;		/* 0 for none */
+};
+
 /* the items a copy keeps between calls, reused in turn (name ours) */
 #define AVCH_COPY_ITEM_RING		10
 /* one object of a copy list starts (name ours) */
@@ -2157,6 +2190,10 @@ public:
 	__attribute__((noinline)) bool isCanceled(HostAvchStatusMgr *status);
 	/* the names of these four are ours */
 	void makeUniqueImportDir(HostAvchCopyItem *item, paf::string name);
+	/* the steps of registerFile(): the file to the import folder, its copy looked for (names ours) */
+	__attribute__((noinline)) int moveToImportDir(HostAvchRegisterItem *item);
+	int placeRegisterFile(HostAvchRegisterItem *item);
+	int registerCheckContent(HostAvchRegisterItem *item);
 	void addPartialExtension(paf::string &name);
 	int receiveItemData(HostAvchCopyItem *item);
 	int commitPartialFile(HostAvchCopyItem *item);
