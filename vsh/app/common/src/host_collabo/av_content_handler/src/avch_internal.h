@@ -280,6 +280,15 @@ typedef paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyVal
 
 class HostAvchPropertyList {
 public:
+	HostAvchPropertyList()
+	{
+	}
+
+	explicit HostAvchPropertyList(const dbutil::Allocator<HostAvchPropertyValue> &alloc)
+		: m_values(alloc)
+	{
+	}
+
 	int Get(int id, HostAvchPropertyValue *value) const;
 	int Add(const HostAvchPropertyValue &value);
 
@@ -1439,7 +1448,8 @@ public:
 	int m_linkKind;
 	int m_contentType;
 	paf::vector<int> m_propertyIds[5];
-	paf::common::SharedPtr<HostAvchSerialBuffer> m_buffer;
+	/* the properties of the item the photos of a group are registered under (names ours) */
+	paf::common::SharedPtr<HostAvchPropertyList> m_groupProperties;
 	SceUInt64 m_parentOhfi;
 	bool m_parentKnown;		/* m_parentOhfi holds the parent the items go to */
 	paf::string m_currentItemName;
@@ -2068,7 +2078,7 @@ public:
 	paf::thread::RMutex *m_lock;		/* "SceHostAvchLock" */
 	paf::thread::RMutex *m_cancelLock;	/* "SceHostAvchCancelLock" */
 	paf::thread::RMutex *m_pauseLock;	/* "SceHostAvchPauseLock" */
-	paf::vector<SceUInt64> m_targets;
+	paf::vector<HostAvchCopyItem *> m_registerItems;	/* registered together once there are ten */
 	HostAvchFolderHandler *m_folderHandler;	/* export CCCBF05D sets it */
 	HostAvchRawItemCallback m_rawItemCb;	/* mtpNotifyRecvHostObjectInfoAdapter calls them */
 	HostAvchItemCallback m_itemCb;

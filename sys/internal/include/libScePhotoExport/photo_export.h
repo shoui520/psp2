@@ -43,6 +43,8 @@ SceInt32 ScePhotoExport_2EFB7250(PhotoExportBatchItem *pItems, SceUInt32 count, 
 				 ScePhotoExportCancelFunc cancelFunc,
 				 void (*progressFunc)(void *, SceInt32), void *userdata,
 				 SceInt32 reserved, PhotoExportResult *pResults);
+/* stops the export the service is running */
+SceInt32 ScePhotoExport_16B1028E(void *workMemory);
 SceInt32 ScePhotoExport_76640642(const SceChar8 *photodataPath, const ScePhotoExportParam *param,
 				 SceInt32 reserved, void *workMemory,
 				 ScePhotoExportCancelFunc cancelFunc, void *userdata,

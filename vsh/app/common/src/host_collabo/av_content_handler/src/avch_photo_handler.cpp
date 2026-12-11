@@ -11,8 +11,18 @@
 #include <sysmodule/sysmodule_ids.h>
 #include <libScePhotoExport/photo_export.h>
 #include <common/path.h>
+#include <file/localfile.h>
+#include <kernel/iofilemgr.h>
+#include <libkernel/libkernel.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
+
+/* the states a photo reports when its data is not kept (names ours) */
+#define AVCH_STATE_PHOTO_FAILED		60
+#define AVCH_STATE_PHOTO_SKIPPED	61
+
+/* the most photos ScePhotoExport registers at once */
+#define AVCH_PHOTO_BATCH_MAX		10
 
 /* what ScePhotoExport answers when the cancel check stops it (name ours) */
 #define AVCH_PHOTO_EXPORT_ERROR_CANCELED	((int)0x80103F20)
@@ -228,6 +238,172 @@ int AvContentHandlerPhoto::beginMetagenSession(HostAvchStatusMgr *status)
 int AvContentHandlerPhoto::endMetagenSession(HostAvchStatusMgr *status)
 {
 	return 0;
+}
+
+/*
+ * The host sends a photo's objects one after another with the same handle; the check made for
+ * the first is kept for the rest. With no answer for every conflict given yet, a photo the size
+ * of one waiting to be registered starts a group under its own properties.
+ */
+int AvContentHandlerPhoto::importCheckContent(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+	SceUInt8 answer = 0;
+
+	if (m_lastSrcHandle == item->m_srcHandle) {
+		item->m_conflictResult = m_lastConflictResult;
+		item->m_dstOhfi = m_lastDstOhfi;
+		item->m_dstName = m_lastDstName;
+		readItemSize(item);
+		answer = item->m_statusMgr->m_conflictAnswer;
+		switch (answer) {
+		case 1:
+		case 5:
+			item->m_conflictResult = AVCH_CONFLICT_SKIP;
+			break;
+		case 2:
+			item->m_conflictResult = AVCH_CONFLICT_RENAME;
+			break;
+		case 3:
+			item->m_conflictResult = AVCH_CONFLICT_OVERWRITE;
+			break;
+		case 4:
+			item->m_conflictResult = 4;
+			break;
+		default:
+			break;
+		}
+	} else {
+		ret = AvContentHandlerBase::importCheckContent(item);
+		if (ret != SCE_OK)
+			return ret;
+		if (item->m_conflictResult != 0) {
+			m_lastSrcHandle = item->m_srcHandle;
+			m_lastConflictResult = item->m_conflictResult;
+			m_lastDstOhfi = item->m_dstOhfi;
+			m_lastDstName = item->m_dstName;
+		}
+	}
+	item->m_statusMgr->m_groupProperties->m_values.clear();
+	if (answer == 0) {
+		for (paf::vector<HostAvchCopyItem *>::iterator it = m_registerItems.begin();
+		     it != m_registerItems.end(); ++it) {
+			if ((*it)->m_size == item->m_size) {
+				*item->m_statusMgr->m_groupProperties = item->m_properties;
+				item->m_conflictResult = AVCH_CONFLICT_SKIP;
+				break;
+			}
+		}
+	}
+	return ret;
+}
+
+/*
+ * A photo whose data arrived waits with the rest of its group for the batch registration: its
+ * thumbnail goes to a file of its own, and the batch is registered once ten are waiting, the
+ * group's folder is known or the copy pauses. A failed copy registers what is waiting.
+ */
+int AvContentHandlerPhoto::onObjectInfoReceived(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+
+	if (item->m_conflictResult != AVCH_CONFLICT_SKIP) {
+		importFinishItem(item);
+		ret = importReceiveItem(item);
+		if (ret != SCE_OK && !m_paused) {
+			item->m_statusMgr->SetState(AVCH_STATE_PHOTO_FAILED, item);
+			item->m_conflictResult = AVCH_CONFLICT_SKIP;
+			item->m_error = SCE_AVCH_ERROR_ABORTED;
+			if (m_registerItems.size() != 0) {
+				sceClibPrintf("%s %d: Calling importRegisterContent_multi: %d\n",
+					      "importContent_TransferAndRegister", 773, m_registerItems.size());
+				importRegisterContents(m_registerItems.ptr, m_registerItems.size());
+				m_registerItems.clear();
+			}
+			return ret;
+		}
+
+		HostAvchPropertyValue thumbnail(m_initParam.m_heap);
+
+		if (item->m_properties.Get(HOST_AVCH_PROPERTY_THUMBNAIL, &thumbnail) == SCE_OK) {
+			const void *data = thumbnail.m_binary.ptr;
+			int size = thumbnail.m_binary.size();
+			char name[16];
+
+			sce_paf_snprintf(name, sizeof(name), "thumb%02d.thm", m_registerItems.size());
+
+			paf::string path("ux0:/picture/temp/avch/thumb/");
+
+			paf::Dir::CreateRecursive(path.c_str());
+			path.append(name);
+
+			int error;
+			paf::common::SharedPtr<paf::File> file = paf::LocalFile::Open(
+				path.c_str(), SCE_O_RDWR | SCE_O_CREAT | SCE_O_TRUNC, 0606, &error);
+
+			if (file.get() != NULL) {
+				int written = file->Write(data, size);
+
+				file->Close();
+				if (written == size)
+					item->m_tempPath = path;
+				else
+					sceIoRemove(path.c_str());
+			}
+			HostAvchPropertyValueList::iterator end = item->m_properties.m_values.end();
+
+			for (HostAvchPropertyValueList::iterator it = item->m_properties.m_values.begin();
+			     it != end; ++it) {
+				if (it->m_id == HOST_AVCH_PROPERTY_THUMBNAIL) {
+					item->m_properties.m_values.erase(it);
+					break;
+				}
+			}
+		}
+		ScePhotoExport_16B1028E(NULL);
+		m_registerItems.push_back(item);
+		if (m_registerItems.size() != AVCH_PHOTO_BATCH_MAX) {
+			HostAvchStatusMgr *status = item->m_statusMgr;
+
+			if ((!status->m_parentKnown || status->m_parentOhfi != (SceUInt64)-1) && !m_paused)
+				return ret;
+		}
+	} else {
+		item->m_statusMgr->SetState(AVCH_STATE_PHOTO_SKIPPED, item);
+
+		HostAvchStatusMgr *status = item->m_statusMgr;
+
+		if ((!status->m_parentKnown || status->m_parentOhfi != (SceUInt64)-1) &&
+		    status->m_groupProperties->m_values.size() == 0)
+			return ret;
+	}
+	if (m_registerItems.size() != 0) {
+		ret = importRegisterContents(m_registerItems.ptr, m_registerItems.size());
+		if (ret != SCE_OK) {
+			m_registerItems.clear();
+		} else {
+			HostAvchFolderState *state = item->m_folderState.get();
+
+			if (state != NULL)
+				state->m_registered = m_registerItems[0]->m_folderState->m_registered;
+			m_registerItems.clear();
+
+			HostAvchStatusMgr *status = item->m_statusMgr;
+
+			if (status->m_parentOhfi != (SceUInt64)-1 ||
+			    status->m_groupProperties->m_values.size() == 0)
+				return ret;
+
+			/* the group's folder is the one its first photo went to */
+			HostAvchPropertyValue value;
+
+			if (item->m_statusMgr->m_groupProperties->Get(HOST_AVCH_PROPERTY_AVCH_ID,
+								      &value) != SCE_OK)
+				return ret;
+			item->m_statusMgr->m_parentOhfi = value.m_int64;
+		}
+	}
+	return ret;
 }
 
 /* registers one imported photo through ScePhotoExport */

@@ -613,9 +613,10 @@ int HostAvchStatusMgr::start(void *heap)
 	m_timer = sceKernelCreateTimer("SceHostAvchStatusTimer", 256, NULL);
 	SetState(1, NULL);
 	if (heap != NULL)
-		m_buffer.reset(new HostAvchSerialBuffer(dbutil::Allocator<SceUInt8>(heap)));
+		m_groupProperties.reset(new HostAvchPropertyList(
+			dbutil::Allocator<HostAvchPropertyValue>(heap)));
 	else
-		m_buffer.reset(new HostAvchSerialBuffer());
+		m_groupProperties.reset(new HostAvchPropertyList());
 	return 0;
 }
 
