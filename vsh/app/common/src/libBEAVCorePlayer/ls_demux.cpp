@@ -323,22 +323,326 @@ void lsTsFindPids(SceUInt8 *data, SceSize size, SceUInt16 *pmtPid, SceUInt16 *vi
 /* Forgets where a resumed segment read stopped; without keepPids also the PIDs and key index. */
 void lsSessionClearResume(LsSession *session, char keepPids)
 {
-	session->resumePosition = -1;
+	session->framePts = -1;
 	if (!keepPids) {
 		session->recordPacketEnd = 0;
-		session->programNumber = 0xFFFF;
 		session->pmtPid = 0xFFFF;
+		session->audioPid = 0xFFFF;
 		session->videoPid = 0xFFFF;
 		session->recordPacketBase = 0;
 		session->recordPacketStart = 0;
 	}
-	session->resumeDiscontinuity = 0;
-	session->resumeKeyed = 0;
-	session->resumeRecorded = 0;
-	session->resumeLocal = 0;
-	session->resumeSeek = 0;
-	session->resumePending = 0;
-	session->resumeSegment = 0;
+	session->keyFrame = 0;
+	session->sliceSeen = 0;
+	session->spsSeen = 0;
+	session->ppsSeen = 0;
+	session->audSeen = 0;
+	session->keyFrameSeen = 0;
+	session->frameEntry = 0;
+}
+
+/* The smaller and the larger of two values; each argument may be evaluated twice. */
+#define LS_MIN(a, b)	((a) < (b) ? (a) : (b))
+#define LS_MAX(a, b)	((a) > (b) ? (a) : (b))
+
+/* H.264 NAL unit types the packet index looks for. */
+#define LS_NAL_SLICE	1
+#define LS_NAL_IDR	5
+#define LS_NAL_SPS	7
+#define LS_NAL_PPS	8
+#define LS_NAL_AUD	9
+
+/* Whether the bytes start with a start code (00 00 01). */
+static inline int lsTsStartCode(const SceUInt8 *data)
+{
+	return data[0] == 0 && data[1] == 0 && data[2] == 1;
+}
+
+/*
+ * Adds a PTS to an index that keeps its order across a single step back: an entry later than the
+ * new one moves up past it. The packet counts from the start of the segment read.
+ */
+static inline LsPtsEntry *lsSessionIndexAdd(LsSession *session, LsPtsEntry *index, SceUInt32 count, SceInt64 pts,
+	int position, SceUInt16 flags)
+{
+	LsPtsEntry *entry = &index[count];
+
+	if (count != 0 && lsPtsIsNewer(entry[-1].pts, pts)) {
+		entry[0] = entry[-1];
+		entry--;
+	}
+	entry->pts = pts;
+	entry->packet = (session->segmentEnd + position) / LS_TS_PACKET_SIZE;
+	entry->size = 0;
+	entry->flags = flags;
+	return entry;
+}
+
+/*
+ * Moves the access unit delimiter at aud, up to the next start code, in front of the SPS at sps
+ * before it, through a packet-sized copy.
+ */
+static inline void lsTsMoveAud(SceUInt8 *sps, SceUInt8 *aud, SceUInt8 *copy)
+{
+	int length = 5;
+	int index;
+
+	copy[0] = aud[0];
+	copy[1] = aud[1];
+	copy[2] = aud[2];
+	copy[3] = aud[3];
+	copy[4] = aud[4];
+	do {
+		if (lsTsStartCode(&aud[length]))
+			break;
+		copy[length] = aud[length];
+		length++;
+	} while (length < LS_TS_PACKET_SIZE);
+	for (index = aud - sps - 1; index >= 0; index--)
+		sps[index + length] = sps[index];
+	for (index = 0; index < length; index++)
+		sps[index] = copy[index];
+}
+
+/*
+ * Indexes the transport stream packets of a segment read: each audio PES's PTS goes into ptsIndex,
+ * each video frame's into keyIndex (with keyOnly only the key frames, whose spacing then averages
+ * into the seek window). Keeps the PTS ranges and the shortest audio and video steps, finds the
+ * PIDs while they are not known, and counts what it saw into the session's information.
+ */
+void lsSessionIndexPackets(LsSession *session, SceUInt8 *data, SceSize size, LsPtsEntry **ptsIndex,
+	SceUInt32 *ptsCount, LsPtsEntry **keyIndex, SceUInt32 *keyCount, char keyOnly)
+{
+	SceUInt8 copy[LS_TS_PACKET_SIZE];
+	SceUInt8 *packet;
+	SceSize left;
+	int position;
+	SceInt64 audioPts;
+	SceInt64 videoPts = LS_PTS_INVALID;
+	SceUInt32 unsynced = 0;
+	SceUInt32 keyFrames = 0;
+	SceUInt32 headerless = 0;
+	SceUInt32 keyFramePackets = 0;
+	SceUInt32 audioPes = 0;
+	SceUInt32 audioPesPackets = 0;
+	SceUInt32 others = 0;
+	LsPtsEntry *entry;
+
+	session->syncPts = LS_PTS_INVALID;
+	session->syncVideoPts = LS_PTS_INVALID;
+	if (session->audioPid == 0xFFFF || session->videoPid == 0xFFFF || session->pmtPid == 0xFFFF) {
+		SceUInt16 audioPid = 0xFFFF;
+		SceUInt16 videoPid = 0xFFFF;
+		SceUInt16 pmtPid = 0xFFFF;
+		SceUInt16 videoType = 0;
+
+		lsTsFindPids(data, size, &pmtPid, &videoPid, &videoType, &audioPid, &session->patSaved, session->pat,
+			&session->pmtSaved, session->pmt);
+		if (videoPid != 0xFFFF) {
+			session->videoPid = videoPid;
+			session->videoType = videoType;
+		}
+		if (audioPid != 0xFFFF)
+			session->audioPid = audioPid;
+		if (pmtPid != 0xFFFF)
+			session->pmtPid = pmtPid;
+	}
+	packet = data;
+	left = size;
+	position = 0;
+	audioPts = LS_PTS_INVALID;
+	while (left >= LS_TS_PACKET_SIZE) {
+		SceInt64 previousAudioPts = audioPts;
+		SceInt64 previousVideoPts = videoPts;
+		int offset = 4;
+
+		if (packet[0] == LS_TS_SYNC_BYTE) {
+			SceUInt16 pid = lsTsPid(packet);
+
+			if (pid != session->audioPid && pid != session->videoPid) {
+				if (pid != 0 && pid != session->pmtPid)
+					others++;
+			} else {
+				if (packet[3] & 0x20)
+					offset = packet[4] + 5;
+				if ((packet[3] & 0x10) && (lsTsStartCode(&packet[offset]) || pid == session->videoPid)) {
+					if ((packet[1] & 0x40) && lsTsStartCode(&packet[offset])) {
+						if (pid == session->audioPid && (packet[offset + 7] & 0x80)) {
+							SceUInt32 count;
+
+							audioPts = lsPesGetPts(packet, offset);
+							if (session->syncAudioPts == LS_PTS_INVALID)
+								session->syncAudioPts = audioPts;
+							audioPes++;
+							count = *ptsCount;
+							if (count < session->indexCapacity) {
+								lsSessionIndexAdd(session, *ptsIndex, count, audioPts, position,
+									LS_PTS_ENTRY_AUDIO);
+								(*ptsCount)++;
+							}
+							if (lsPtsIsNewer(session->segmentFirstPts, audioPts))
+								session->segmentFirstPts = audioPts;
+							if (lsPtsIsNewer(audioPts, session->segmentLastPts))
+								session->segmentLastPts = audioPts;
+							if (lsPtsIsNewer(session->videoPts, audioPts))
+								session->videoPts = audioPts;
+							if (lsPtsIsNewer(audioPts, session->audioPts))
+								session->audioPts = audioPts;
+							if (lsPtsIsNewer(session->syncPts, audioPts))
+								session->syncPts = audioPts;
+							if (lsPtsIsNewer(audioPts, session->syncVideoPts))
+								session->syncVideoPts = audioPts;
+							if (previousAudioPts != LS_PTS_INVALID && lsPtsIsNewer(audioPts, previousAudioPts)) {
+								if (session->ptsOffset == 0)
+									session->ptsOffset = lsPtsDifference(audioPts, previousAudioPts);
+								else
+									session->ptsOffset = LS_MIN((SceUInt64)lsPtsDifference(audioPts,
+										previousAudioPts), session->ptsOffset);
+							}
+						} else if (pid == session->videoPid && (packet[offset + 7] & 0x80)) {
+							session->keyFrame = 0;
+							session->sliceSeen = 0;
+							session->spsSeen = 0;
+							session->ppsSeen = 0;
+							session->frameEntry = 0;
+							videoPts = lsPesGetPts(packet, offset);
+							if (session->pcr == LS_PTS_INVALID)
+								session->pcr = videoPts;
+							if (lsPtsIsNewer(session->segmentFirstVideoPts, videoPts))
+								session->segmentFirstVideoPts = videoPts;
+							if (lsPtsIsNewer(videoPts, session->segmentLastVideoPts))
+								session->segmentLastVideoPts = videoPts;
+							if (lsPtsIsNewer(session->videoPts, videoPts))
+								session->videoPts = videoPts;
+							if (lsPtsIsNewer(videoPts, session->audioPts))
+								session->audioPts = videoPts;
+							if (lsPtsIsNewer(session->syncPts, videoPts))
+								session->syncPts = videoPts;
+							if (lsPtsIsNewer(videoPts, session->syncVideoPts))
+								session->syncVideoPts = videoPts;
+							session->framePts = videoPts;
+							if (previousVideoPts != LS_PTS_INVALID && lsPtsIsNewer(videoPts, previousVideoPts)) {
+								if (session->videoPtsBase == 0)
+									session->videoPtsBase = lsPtsDifference(videoPts, previousVideoPts);
+								else
+									session->videoPtsBase = LS_MIN((SceUInt64)lsPtsDifference(videoPts,
+										previousVideoPts), session->videoPtsBase);
+							}
+							offset += 14;
+						}
+					}
+					if (pid == session->videoPid) {
+						SceInt64 framePts = session->framePts;
+
+						if (framePts != LS_PTS_INVALID) {
+							SceUInt32 nalLeft = LS_TS_PACKET_SIZE - offset;
+							SceUInt8 *nal = &packet[offset];
+							SceUInt8 *sps = 0;
+
+							while (!session->keyFrame && nalLeft >= 4) {
+								if (lsTsStartCode(nal) && !(nal[3] & 0x80)) {
+									switch (nal[3] & 0x1F) {
+									case LS_NAL_SLICE:
+										session->sliceSeen = 1;
+										break;
+									case LS_NAL_IDR:
+										if (session->spsSeen && session->ppsSeen) {
+											keyFrames++;
+											session->keyFrame = 1;
+											session->keyFrameSeen = 1;
+										} else
+											headerless++;
+										break;
+									case LS_NAL_SPS:
+										sps = nal;
+										session->spsSeen = 1;
+										break;
+									case LS_NAL_PPS:
+										session->ppsSeen = 1;
+										break;
+									case LS_NAL_AUD:
+										session->audSeen = 1;
+										if (sps != 0 && (g_lsGlobals.flags & LS_FLAG_AUD_FIRST))
+											lsTsMoveAud(sps, nal, copy);
+										break;
+									default:
+										break;
+									}
+								}
+								nal++;
+								nalLeft--;
+							}
+							if (session->keyFrame && session->audSeen) {
+								SceUInt32 count;
+
+								session->audSeen = 0;
+								if (lsPtsIsNewer(session->deliveredAudioPts, framePts)) {
+									session->indexDropped = (session->segmentEnd + position) / LS_TS_PACKET_SIZE;
+									session->deliveredAudioPts = framePts;
+								}
+								if (lsPtsIsNewer(framePts, session->outputPts))
+									session->outputPts = framePts;
+								count = *keyCount;
+								if (count < session->indexCapacity) {
+									entry = lsSessionIndexAdd(session, *keyIndex, count, framePts, position,
+										LS_PTS_ENTRY_KEY);
+									session->frameEntry = entry;
+									if (keyOnly && *keyCount != 0 && lsPtsIsNewer(framePts, entry[-1].pts)) {
+										if (session->seekWindow != 0)
+											session->seekWindow = (session->seekWindow +
+												lsPtsDifference(framePts, entry[-1].pts)) / 2;
+										else
+											session->seekWindow = lsPtsDifference(framePts, entry[-1].pts);
+									}
+									(*keyCount)++;
+								}
+							} else if (!keyOnly && session->sliceSeen && session->audSeen) {
+								SceUInt32 count;
+
+								session->audSeen = 0;
+								count = *keyCount;
+								if (count < session->indexCapacity) {
+									session->frameEntry = lsSessionIndexAdd(session, *keyIndex, count, framePts,
+										position, 0);
+									(*keyCount)++;
+								}
+							}
+						}
+					}
+				}
+			}
+		} else {
+			unsynced++;
+			if (g_lsGlobals.flags & LS_FLAG_NULL_UNSYNCED)
+				lsTsMakeNullPacket(packet);
+		}
+		if (keyFrames == 1)
+			keyFramePackets++;
+		if (audioPes == 1)
+			audioPesPackets++;
+		packet += LS_TS_PACKET_SIZE;
+		left -= LS_TS_PACKET_SIZE;
+		if (session->frameEntry != 0)
+			session->frameEntry->size++;
+		position += LS_TS_PACKET_SIZE;
+	}
+	entry = session->frameEntry;
+	if (session->seekState != 1) {
+		if (audioPts != LS_PTS_INVALID)
+			session->pcrBase = audioPts;
+		if (videoPts != LS_PTS_INVALID)
+			session->pcrPosition = videoPts;
+	}
+	session->segmentEnd += size;
+	if (entry != 0 && (entry->flags & LS_PTS_ENTRY_KEY) && session->recordWritten < 192 &&
+		session->variantBandwidth != 0 && 100 * entry->size / session->variantBandwidth < 6)
+		entry->flags &= ~LS_PTS_ENTRY_KEY;
+	session->info.keyFrames += keyFrames;
+	session->info.headerlessKeyFrames += headerless;
+	session->info.otherPackets += others;
+	session->info.unsyncedPackets += unsynced;
+	session->info.keyFramePackets = LS_MAX(keyFramePackets, session->info.keyFramePackets);
+	session->info.audioPesPackets = LS_MAX(audioPesPackets, session->info.audioPesPackets);
 }
 
 /*
@@ -471,7 +775,7 @@ void lsPtsCopyIndex(LsPtsEntry *entries, SceUInt32 capacity, const LsPtsEntry *i
 		SceUInt32 i;
 
 		for (i = 0; i < count; i++, index++) {
-			if (index->flags & LS_PTS_ENTRY_RECORDED) {
+			if (index->flags & LS_PTS_ENTRY_KEY) {
 				found++;
 				*entries++ = *index;
 				if (found == capacity)

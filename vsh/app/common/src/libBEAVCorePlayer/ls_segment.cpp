@@ -795,7 +795,7 @@ int lsSessionRecordIndex(LsSession *session, const LsPtsEntry *entries, SceUInt3
 			int result;
 
 			for (i = 0; i < count; i++) {
-				if ((entry->flags & LS_PTS_ENTRY_RECORDED) && entry->packet >= session->recordPacketStart &&
+				if ((entry->flags & LS_PTS_ENTRY_KEY) && entry->packet >= session->recordPacketStart &&
 					(session->recordPacketEnd == 0 || entry->packet + entry->size <= session->recordPacketEnd))
 					kept++;
 				entry++;
@@ -823,7 +823,7 @@ int lsSessionRecordIndex(LsSession *session, const LsPtsEntry *entries, SceUInt3
 			out = index->entries;
 			i = 0;
 			do {
-				if ((entry->flags & LS_PTS_ENTRY_RECORDED) && entry->packet >= session->recordPacketStart &&
+				if ((entry->flags & LS_PTS_ENTRY_KEY) && entry->packet >= session->recordPacketStart &&
 					(session->recordPacketEnd == 0 || entry->packet + entry->size <= session->recordPacketEnd)) {
 					out->pts = entry->pts;
 					out->packet = entry->packet + session->recordPacketBase;

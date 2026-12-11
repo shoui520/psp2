@@ -30,7 +30,6 @@
 #define LS_ID3_VERSION_MAX		0x04FF
 #define LS_ID3_TAG_MIN			72	/* a header and the PRIV timestamp frame */
 #define LS_PRIV_SEARCH_SIZE		64	/* the timestamp frame ends the first tag */
-#define LS_PRIV_COMPARE_SIZE		54	/* of s_privTimestamp, the frame's size and flags not compared */
 #define LS_PRIV_TIMESTAMP_OFFSET	55	/* the frame header and the owner with its NUL */
 #define LS_PRIV_TIMESTAMP_SIZE		8
 #define LS_ADTS_HEADER_MIN		10	/* less than this cannot start another frame */

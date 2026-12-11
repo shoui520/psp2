@@ -1673,7 +1673,7 @@ LsSession *lsSessionCreate(LsStream *stream, const char *url, int variant, int m
 		session->firstPts = -1;
 		session->lastPts = -1;
 		session->startPosition = variant;
-		session->ready = 1;
+		session->state = LS_SESSION_STATE_START;
 		query = sceClibStrchr(url, '?');
 		if (query == 0)
 			query = sceClibStrchr(url, '&');
@@ -1782,9 +1782,63 @@ void lsSessionReset(LsSession *session)
 	lsStreamBufferReset(session->stream);
 	stream = session->stream;
 	session->abort = 0;
-	session->ready = 0;
+	session->state = LS_SESSION_STATE_IDLE;
 	stream->paused = 0;
 	stream->pausePending = 0;
+}
+
+/*
+ * Runs the session from where it stands: starts it (the playlist and the first segment) and then
+ * plays its segments. An abort resets the session; a fatal error is reported and stops it.
+ */
+int lsSessionRun(LsStream *stream, LsSession *session)
+{
+	int result = 0;
+
+	if (!session->abort) {
+		switch (session->state) {
+		case LS_SESSION_STATE_START:
+			session->fatalError = 0;
+			result = lsSessionStart(stream, session);
+			if (session->abort || result != 0 || session->fatalError != 0)
+				break;
+			lsSessionResetState(session);
+			session->state = LS_SESSION_STATE_PLAY;
+			/* fall through */
+		case LS_SESSION_STATE_PLAY:
+			if (session->playlist != 0)
+				result = lsSessionPlay(stream, session);
+			else {
+				session->state = LS_SESSION_STATE_START;
+				result = LS_ERROR_NOT_FOUND;
+			}
+			break;
+		}
+	}
+	if (session->abort) {
+		result = LS_ERROR_ABORTED;
+		lsReportError(LS_ERROR_ABORTED, stream->player, stream, session);
+		lsSessionReset(session);
+	}
+	if (session->fatalError != 0) {
+		lsReportError(LS_ERROR_NO_PLAYABLE_VARIANT, stream->player, stream, session);
+		if (stream->reading)
+			stream->flushed = 1;
+		if (stream->notEmptyWaiting) {
+			SceUID sema = stream->notEmptySema;
+
+			lsMutexUnlock(g_lsGlobals.mutex);
+			lsSemaSignal(sema);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+		}
+		lsSessionCloseTransfers(session, 0);
+		lsSessionResetState(session);
+		lsStreamBufferReset(stream);
+		result = session->fatalError;
+		session->state = LS_SESSION_STATE_IDLE;
+		session->abort = 0;
+	}
+	return result;
 }
 
 /*
@@ -2309,8 +2363,8 @@ int lsSessionSeekSwitchVariant(LsSession *session, const int *bandwidths)
 	int result;
 
 	session->seeking = 0;
-	session->switchReason = 0;
-	session->switchDirection = 0;
+	session->heldData = 0;
+	session->heldSize = 0;
 	session->writePosition = session->recordPosition;
 	if (state == 1 || state == 2) {
 		SceInt64 videoPts;
@@ -2452,11 +2506,11 @@ int lsSessionSeekSwitchVariant(LsSession *session, const int *bandwidths)
  * at the stream's limit (-1: up to the next PES header); the first packet kept goes to firstKept.
  * With the global flag, packets out of sync become null packets too.
  */
-void lsSessionDropBeforePts(LsSession *session, SceUInt8 *packets, SceUInt32 size, SceInt64 videoLimit,
-	SceInt64 audioLimit, SceUInt16 videoPid, SceUInt16 audioPid, SceUInt8 **firstKept)
+void lsSessionDropBeforePts(LsSession *session, SceUInt8 *packets, SceUInt32 size, SceInt64 firstLimit,
+	SceInt64 secondLimit, SceUInt16 firstPid, SceUInt16 secondPid, SceUInt8 **firstKept)
 {
-	char dropVideo = 1;
-	char dropAudio = 1;
+	char dropFirst = 1;
+	char dropSecond = 1;
 
 	for (; size >= LS_TS_PACKET_SIZE; size -= LS_TS_PACKET_SIZE, packets += LS_TS_PACKET_SIZE) {
 		int offset = 4;
@@ -2468,7 +2522,7 @@ void lsSessionDropBeforePts(LsSession *session, SceUInt8 *packets, SceUInt32 siz
 			continue;
 		}
 		pid = packets[2] | (packets[1] & 0x1F) << 8;
-		if (pid != videoPid && pid != audioPid)
+		if (pid != firstPid && pid != secondPid)
 			continue;
 		if (packets[3] & 0x20)
 			offset = packets[4] + 5;
@@ -2476,12 +2530,12 @@ void lsSessionDropBeforePts(LsSession *session, SceUInt8 *packets, SceUInt32 siz
 			packets[offset] == 0 && packets[offset + 1] == 0 && packets[offset + 2] == 1) {
 			SceInt64 pts = lsPesGetPts(packets, offset);
 
-			if (pid == videoPid)
-				dropVideo = videoLimit == LS_PTS_INVALID || lsPtsIsNewer(videoLimit, pts);
-			else if (pid == audioPid)
-				dropAudio = audioLimit == LS_PTS_INVALID || lsPtsIsNewer(audioLimit, pts);
+			if (pid == firstPid)
+				dropFirst = firstLimit == LS_PTS_INVALID || lsPtsIsNewer(firstLimit, pts);
+			else if (pid == secondPid)
+				dropSecond = secondLimit == LS_PTS_INVALID || lsPtsIsNewer(secondLimit, pts);
 		}
-		if ((pid == videoPid && dropVideo) || (pid == audioPid && dropAudio))
+		if ((pid == firstPid && dropFirst) || (pid == secondPid && dropSecond))
 			lsTsMakeNullPacket(packets);
 		else if (firstKept != 0 && *firstKept == 0)
 			*firstKept = packets;
@@ -2490,13 +2544,14 @@ void lsSessionDropBeforePts(LsSession *session, SceUInt8 *packets, SceUInt32 siz
 
 /*
  * Turns the packets of two elementary streams into null packets from the PES header that gives a
- * PTS at or past the stream's limit (-1: from the next PES header) on.
+ * PTS at or past the stream's limit (-1: from the next PES header) on. The callers pass the audio
+ * PID first.
  */
-void lsSessionDropFromPts(LsSession *session, SceUInt8 *packets, SceUInt32 size, SceInt64 videoLimit,
-	SceInt64 audioLimit, SceUInt16 videoPid, SceUInt16 audioPid)
+void lsSessionDropFromPts(LsSession *session, SceUInt8 *packets, SceUInt32 size, SceInt64 firstLimit,
+	SceInt64 secondLimit, SceUInt16 firstPid, SceUInt16 secondPid)
 {
-	char dropVideo = 0;
-	char dropAudio = 0;
+	char dropFirst = 0;
+	char dropSecond = 0;
 
 	for (; size >= LS_TS_PACKET_SIZE; size -= LS_TS_PACKET_SIZE, packets += LS_TS_PACKET_SIZE) {
 		int offset = 4;
@@ -2505,7 +2560,7 @@ void lsSessionDropFromPts(LsSession *session, SceUInt8 *packets, SceUInt32 size,
 		if (packets[0] != LS_TS_SYNC_BYTE)
 			continue;
 		pid = packets[2] | (packets[1] & 0x1F) << 8;
-		if (pid != videoPid && pid != audioPid)
+		if (pid != firstPid && pid != secondPid)
 			continue;
 		if (packets[3] & 0x20)
 			offset = packets[4] + 5;
@@ -2513,12 +2568,12 @@ void lsSessionDropFromPts(LsSession *session, SceUInt8 *packets, SceUInt32 size,
 			packets[offset] == 0 && packets[offset + 1] == 0 && packets[offset + 2] == 1) {
 			SceInt64 pts = lsPesGetPts(packets, offset);
 
-			if (pid == videoPid)
-				dropVideo = videoLimit == LS_PTS_INVALID || lsPtsIsNewerOrSame(pts, videoLimit);
-			else if (pid == audioPid)
-				dropAudio = audioLimit == LS_PTS_INVALID || lsPtsIsNewerOrSame(pts, audioLimit);
+			if (pid == firstPid)
+				dropFirst = firstLimit == LS_PTS_INVALID || lsPtsIsNewerOrSame(pts, firstLimit);
+			else if (pid == secondPid)
+				dropSecond = secondLimit == LS_PTS_INVALID || lsPtsIsNewerOrSame(pts, secondLimit);
 		}
-		if ((pid == videoPid && dropVideo) || (pid == audioPid && dropAudio))
+		if ((pid == firstPid && dropFirst) || (pid == secondPid && dropSecond))
 			lsTsMakeNullPacket(packets);
 	}
 }
@@ -2564,7 +2619,7 @@ int lsSessionSeekData(LsSession *session, char *data, SceSize size, SceSize *kep
 			session->segmentInfo.pts = session->videoKeyPts;
 			if (g_lsGlobals.flags & LS_FLAG_PTS_SWITCH)
 				lsSessionDropBeforePts(session, (SceUInt8 *)data, size, session->videoKeyPts,
-					session->videoKeyPts, session->pmtPid, session->videoPid, &first);
+					session->videoKeyPts, session->audioPid, session->videoPid, &first);
 		}
 	} else if (state == LS_SESSION_SEEK_RESTART) {
 		result = lsSessionRestartSwitch(session);
@@ -2780,8 +2835,8 @@ int lsSessionSeekData(LsSession *session, char *data, SceSize size, SceSize *kep
 					if ((result != 0 && result != LS_CACHE_ERROR_END) || chunk < LS_TS_PACKET_SIZE)
 						return lsSessionSeekFailed(session);
 					lsSessionDropFromPts(session, (SceUInt8 *)stream->spareChunks[2], chunk,
-						session->previousFirstVideoPts, session->previousLastVideoPts, session->pcrPid,
-						session->audioPid);
+						session->previousFirstVideoPts, session->previousLastVideoPts, session->previousAudioPid,
+						session->previousVideoPid);
 					if (lsSessionSeekRecord(session, offset) != 0)
 						return lsSessionSeekFailed(session);
 					if (lsSessionWriteRecord(session, stream->spareChunks[2], chunk, session->writePosition) != 0)
@@ -2865,7 +2920,7 @@ int lsSessionSeekData(LsSession *session, char *data, SceSize size, SceSize *kep
 			session->firstAudioPts != session->previousLastVideoPts) {
 			if (g_lsGlobals.flags & LS_FLAG_PTS_SWITCH)
 				lsSessionDropBeforePts(session, (SceUInt8 *)data + skip, size - skip, startPts, endPts,
-					session->pmtPid, session->videoPid, 0);
+					session->audioPid, session->videoPid, 0);
 		} else if (startOffset == 0 && endOffset == 0) {
 			stream->sessionBytes = 0;
 		}
@@ -2892,7 +2947,7 @@ int lsSessionSeekData(LsSession *session, char *data, SceSize size, SceSize *kep
 		session->audioLimitPts = LS_PTS_INVALID;
 		if (pending != 0)
 			lsSessionDropFromPts(session, (SceUInt8 *)stream->spareChunks[2], pending, previousFirst, previousLast,
-				session->pcrPid, session->audioPid);
+				session->previousAudioPid, session->previousVideoPid);
 		return 0;
 	}
 

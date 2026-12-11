@@ -114,6 +114,8 @@ typedef struct LsBufferSpan {
 #define LS_EVENT_SESSION_READY		0x00080003	/* a request from its callback does not abort the session */
 #define LS_EVENT_PLAYLIST_UPDATED	0x00080004	/* a live playlist reloaded */
 #define LS_EVENT_PLAYLIST_LOADING	0x00080009
+#define LS_EVENT_PLAYLIST_END		0x00080005	/* a finished playlist has no segment left */
+#define LS_EVENT_FIRST_PTS		0x00080006	/* the session's first PTS is known */
 #define LS_EVENT_TRICK_PLAY_END		0x00080007	/* a trick play reached the playlist's end */
 
 struct LsStream;
@@ -152,7 +154,7 @@ typedef struct LsStreamStats {
 	SceUInt32 reservedDelivery;		/* no user found */
 	SceUInt32 deliveryErrors;	/* reported as 0x80080019 */
 	SceUInt32 retries;
-	SceUInt32 reservedRate;		/* no user found */
+	SceUInt32 timeouts;		/* key loads and segment opens that timed out (0x80080012, 0x80080013) */
 	SceUInt32 segmentSizeMinimum;	/* bytes, of the segments opened through a transport */
 	SceUInt32 segmentSizeMaximum;
 	SceUInt32 segmentSizeAverage;
@@ -234,7 +236,8 @@ typedef struct LsStream {
 	SceUInt32 startPosition;
 	SceUInt32 startThreshold;	/* the player's start or restart threshold */
 	int events[LS_STREAM_EVENT_SLOTS];	/* being reported, by lsThreadIsCurrent(thread) */
-	SceUInt32 reservedEvents[2];		/* no user found */
+	SceUInt32 reservedEvent;		/* no user found */
+	SceSize urlLength;		/* of the segment URL in readBuffer, before an appended query */
 	char *readBuffer;		/* g_lsGlobals.readBufferSize bytes after the spans */
 	char reading;
 	char writing;
@@ -259,7 +262,7 @@ typedef struct LsStream {
 	char pausePending;
 	char stopped;
 	char reservedFlag;			/* no user found */
-	char local;			/* its segments are read from local storage (LS_M3U8_SEGMENT_LOCAL) */
+	SceUInt8 local;			/* its segments are read from local storage (LS_M3U8_SEGMENT_LOCAL) */
 	char data[] __attribute__((aligned(8)));	/* the buffer, the spans, the read buffer */
 } LsStream;
 

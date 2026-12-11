@@ -1867,6 +1867,67 @@ void lsStreamClose(LsStream *stream)
 		lsMutexUnlock(mutex);
 }
 
+/*
+ * Runs the stream's queued sessions in turn. A session that ended waits for its successor to
+ * start, or until a second past the delivery deadline, before it is taken off the queue; an
+ * aborted session with a request runs again from its start.
+ */
+int lsStreamRunQueue(LsStream *stream)
+{
+	LsSession *session = stream->session;
+	int result;
+
+	if (session != 0 && !session->abort && !stream->closing)
+		lsReportEvent(LS_EVENT_STREAM_START, stream->player, stream, session);
+	result = 0;
+	while (session != 0) {
+		result = lsSessionRun(stream, session);
+		if (stream->closing)
+			break;
+		if (result == LS_ERROR_ABORTED && session->request) {
+			session->state = LS_SESSION_STATE_START;
+			continue;
+		}
+		if (result == 0) {
+			while (!session->started && !session->endOfStream && !stream->closing && !session->abort) {
+				stream->queueWaiting = 1;
+				lsMutexUnlock(g_lsGlobals.mutex);
+				lsSemaWait(stream->queueSema, 2000);
+				lsMutexLock(g_lsGlobals.mutex, 0);
+				stream->queueWaiting = 0;
+				if (!session->endOfStream && !stream->closing && !session->abort &&
+					(stream->deliverDeadline == 0 || sceKernelGetProcessTimeWide() > stream->deliverDeadline + 1000000))
+					break;
+			}
+			if (stream->closing)
+				break;
+		}
+		if (!session->abort) {
+			LsSession *next = session->streamNext;
+
+			if (result == LS_ERROR_ABORTED) {
+				lsStreamUnqueue(stream, session);
+				lsSessionDestroy(session);
+				break;
+			}
+			lsStreamUnqueue(stream, session);
+			lsSessionDestroy(session);
+			session = next;
+			stream->session = next;
+		}
+	}
+	if (stream->closing) {
+		lsStreamFinishClose(stream);
+		return LS_ERROR_SESSION_ABORTED;
+	}
+	if (result != 0 || stream->session != 0)
+		return 0;
+	if (stream->notEmptyWaiting)
+		lsSemaSignal(stream->notEmptySema);
+	lsReportEvent(LS_EVENT_STREAM_END, stream->player, stream, session);
+	return LS_ERROR_NO_SESSION;
+}
+
 /* The streamlist thread: runs the queued sessions, waiting for one when the queue is empty. */
 int lsStreamThread(void *arg)
 {

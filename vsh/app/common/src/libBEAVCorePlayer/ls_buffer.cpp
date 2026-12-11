@@ -1470,10 +1470,10 @@ int lsStreamBufferWaitSpace(LsStream *stream, LsSession *session, SceUInt32 time
 				if (keySize != 0) {
 					SceUInt32 partial = pending % keySize;
 
-					session->retryCount = partial;
+					session->decryptSkip = partial;
 					session->deliveredPosition = pending - partial;
 				} else {
-					session->retryCount = 0;
+					session->decryptSkip = 0;
 				}
 			} else {
 				session->deliveredPosition = 0;

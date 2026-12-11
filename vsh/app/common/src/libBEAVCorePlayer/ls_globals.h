@@ -47,6 +47,7 @@
 #define LS_ERROR_NO_SESSION		((int)0x80040004)	/* the stream runs no session */
 #define LS_ERROR_SESSION		((int)0x80080000)	/* the cached segment could not be repositioned */
 #define LS_ERROR_ABORTED		((int)0x80080001)
+#define LS_ERROR_DECRYPT		((int)0x80400000)	/* a segment block did not decrypt */
 #define LS_ERROR_KEY_FAILED		((int)0x8008000A)
 #define LS_ERROR_KEY_TIMEOUT		((int)0x80080012)
 #define LS_ERROR_KEY_REFUSED		((int)0x80080017)
@@ -63,8 +64,10 @@
 #define LS_ERROR_NOT_RECORDED		((int)0x8008000B)	/* the recorded segment cannot be played from the cache */
 #define LS_ERROR_REFUSED		((int)0x80080013)
 #define LS_ERROR_SESSION_RESET		((int)0x80080003)
+#define LS_ERROR_SEGMENT_SKIPPED	((int)0x80080019)	/* a segment that kept failing was left out */
 #define LS_ERROR_END_OF_STREAM		((int)0x80080005)
 #define LS_ERROR_EMPTY_SEGMENT		((int)0x80800000)
+#define LS_ERROR_SEGMENT_FAILED		((int)0x80800002)	/* a segment read failed */
 #define LS_ERROR_SEGMENT_RETRY		((int)0x80800005)	/* the read failed in a way worth retrying */
 #define LS_ERROR_SEGMENT_SHORT		((int)0x80800006)	/* the segment ended before its length */
 #define LS_ERROR_POSITION_PENDING	((int)0x80800004)	/* the segment being read has no position yet */
@@ -111,6 +114,7 @@
 #define LS_FLAG_SEEK_BY_TIME	0x00020000	/* a switch that missed the PTS looks its next segment up by time */
 #define LS_FLAG_SKIP_MIXED_END	0x00040000	/* the first open sets aside a variant that ends unlike the one before */
 #define LS_FLAG_SPLIT_FAILOVER	0x00080000	/* a failover switch does not continue the segment run */
+#define LS_FLAG_AUD_FIRST	0x00100000	/* an access unit delimiter after an SPS moves in front of it */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
 #define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */

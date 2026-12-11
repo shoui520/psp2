@@ -108,7 +108,7 @@ typedef struct LsSessionInfo {
 	float lastRate;			/* kbit/s */
 	float sessionRate;
 	float segmentRate;
-	int lastError;			/* nothing in this build sets it */
+	SceUInt32 retryWaits;		/* waits before retrying a segment */
 	int openError;			/* with the plugin's error of the same failure */
 	int openPluginError;
 	int lengthError;
@@ -120,21 +120,17 @@ typedef struct LsSessionInfo {
 	int segmentPluginError;
 	int parseError;
 	int decryptError;
-	int switchFrom;			/* the last variant switch: from, to, and what decided it */
-	int switchTo;
-	int switchBandwidth;
-	int switchBuffered;
-	int switchSegment;
-	int switchRate;
-	int switchSequence;
-	int switchNumber;
-	float switchSeconds;
-	SceUInt32 deliveredSegments;	/* lsDeliver's */
-	SceUInt32 deliveredBytes;
-	SceUInt32 deliveredPackets;
-	SceUInt32 droppedPackets;	/* nothing in this build sets it */
-	SceUInt32 discontinuities;
-	SceUInt32 continuityErrors;
+	SceInt64 firstVideoPts;		/* the last segment read: its video PTS range */
+	SceInt64 lastVideoPts;
+	SceInt64 firstPts;		/* and its whole PTS range */
+	SceInt64 lastPts;
+	float videoDuration;		/* milliseconds, of its video */
+	SceUInt32 keyFrames;		/* lsSessionIndexPackets' counts */
+	SceUInt32 keyFramePackets;	/* the most packets from a scan's first key frame to its next */
+	SceUInt32 audioPesPackets;	/* the most packets from a scan's first audio PES to its next */
+	SceUInt32 headerlessKeyFrames;	/* IDR slices without an SPS and a PPS before them */
+	SceUInt32 otherPackets;		/* packets of PIDs not followed */
+	SceUInt32 unsyncedPackets;
 	float seekStartOffset;		/* milliseconds the matched switch started after the old variant's first PTS */
 	float seekEndOffset;		/* and its key frame after the old variant's last PTS */
 	int seekRetries;		/* the segments the matched switch moved by */
@@ -170,7 +166,8 @@ typedef struct LsPtsEntry {
 	SceUInt16 flags;		/* LS_PTS_ENTRY_* */
 } LsPtsEntry;
 
-#define LS_PTS_ENTRY_RECORDED		0x0002	/* the entry may go into a recorded segment's index */
+#define LS_PTS_ENTRY_AUDIO		0x0001	/* an audio PES */
+#define LS_PTS_ENTRY_KEY		0x0002	/* a key frame, which may go into a recorded segment's index */
 
 #define LS_SESSION_PTS_ENTRIES		2048
 #define LS_SESSION_PTS_TABLES		4	/* after the session, before its read buffer */
@@ -185,6 +182,7 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_QUERY_SHARED		0	/* also for playlists with LS_SESSION_FLAG_QUERY_PLAYLIST */
 #define LS_SESSION_QUERY_PLAYLIST	1
 #define LS_SESSION_QUERY_KEY		2	/* appended to key URLs; else the segment or shared query, by the flags */
+#define LS_SESSION_QUERY_SEGMENT	3	/* appended to segment URLs without a query; else the same */
 #define LS_SESSION_ERROR_STALLED	(-12)	/* nothing delivered for the stall timeout */
 #define LS_TS_PACKET_SIZE		188
 
@@ -211,6 +209,8 @@ typedef struct LsPackedAudio {
 #define LS_PACKED_AUDIO_STATE_TABLES	4	/* sending the PAT, PMT and first PES */
 #define LS_PACKED_AUDIO_STATE_FRAMES	5
 
+#define LS_PRIV_COMPARE_SIZE		54	/* of s_privTimestamp, the frame's size and flags not compared */
+
 /* Where the timestamp search stopped when a read ended inside it. */
 typedef struct LsPackedAudioStatus {
 	int error;			/* LS_ERROR_AUDIO_INCOMPLETE while incomplete */
@@ -235,6 +235,12 @@ typedef struct LsRecordIndex {
 
 
 /* Session flags (from the stream's open call). */
+#define LS_SESSION_STATE_IDLE		0
+#define LS_SESSION_STATE_START		1	/* to open the playlist and its first segment */
+#define LS_SESSION_STATE_PLAY		2
+
+#define LS_SESSION_READ_MAX	(512 * LS_TS_PACKET_SIZE)	/* the most one read asks a transport for */
+
 #define LS_SESSION_FLAG_QUERY_PLAYLIST	0x00000002	/* append the stream's queries to key URLs */
 #define LS_SESSION_FLAG_QUERY_SEGMENT	0x00000004
 #define LS_SESSION_FLAG_LOCAL		0x00000008
@@ -283,14 +289,14 @@ typedef struct LsSession {
 	SceUInt64 segmentEnd;
 	SceUInt64 deliveredPosition;
 	SceUInt64 openPosition;		/* where the segment was opened, 0 at its start */
-	SceInt64 resumePosition;	/* -1: none */
-	SceUInt32 resumeSegment;
-	char resumePending;
-	char resumeDiscontinuity;
-	char resumeKeyed;
-	char resumeRecorded;
-	char resumeLocal;
-	char resumeSeek;
+	SceInt64 framePts;		/* the video frame being indexed; -1: none */
+	LsPtsEntry *frameEntry;		/* its index entry, which counts its packets */
+	char keyFrameSeen;
+	char keyFrame;			/* the frame has an IDR slice after an SPS and a PPS */
+	char sliceSeen;			/* the frame's NAL units seen so far */
+	char spsSeen;
+	char ppsSeen;
+	char audSeen;
 	int deliverMode;
 	/* the PTS bookkeeping of the transport streams, -1 before */
 	SceInt64 videoPts;
@@ -327,9 +333,9 @@ typedef struct LsSession {
 	SceInt64 outputVideoPts;
 	SceInt64 outputAudioPts;
 	SceUInt64 seekWindow;		/* 90 kHz, how near a PCR entry places a seek; 0: a second */
-	SceInt64 ptsOffset;
+	SceUInt64 ptsOffset;		/* the shortest step between audio PES, 90 kHz */
 	SceInt64 segmentPtsOffset;
-	SceInt64 videoPtsBase;
+	SceUInt64 videoPtsBase;		/* and between video PES */
 	SceInt64 previousPtsBase;
 	SceInt64 firstPcr;
 	SceUInt64 videoPosition;	/* bytes, whole packets */
@@ -367,9 +373,9 @@ typedef struct LsSession {
 	SceUInt32 segmentBytes;
 	SceUInt32 lastReadRate;
 	SceUInt32 lastReadSize;
-	int retryCount;
+	SceUInt32 decryptSkip;		/* leading bytes of the next decrypted block already delivered */
 	int startPosition;		/* milliseconds to start at, negative: the playlist's default */
-	int ready;
+	int state;			/* LS_SESSION_STATE_* */
 	int requestedVariant;
 	int requestTarget;		/* for LS_SESSION_REQUEST_SEEK and _SEEK_LIVE */
 	int mode;
@@ -387,8 +393,8 @@ typedef struct LsSession {
 	SceUInt32 *variantMasks;	/* per program, variant n's bit set by lsStreamDisableVariant */
 	int **variantBandwidths;	/* per program, its variants' bandwidths in bit/s (the magnitude) */
 	SceUInt32 *variantCounts;
-	int switchReason;
-	int switchDirection;
+	const char *heldData;		/* a block held back while the old variant ends with LS_FLAG_PTS_SWITCH */
+	SceSize heldSize;
 	int previousSequence;
 	int previousBandwidth;
 	SceUInt32 variantBandwidth;	/* kbit/s, of the variant playing */
@@ -480,13 +486,13 @@ typedef struct LsSession {
 	int keyPending;			/* nothing in this build touches it */
 	LsPackedAudio audioConverter;
 	LsPackedAudioStatus audioStatus;
-	SceUInt16 demuxPid;		/* nothing in this build touches it */
+	SceUInt16 videoType;		/* the PMT's stream type of the video */
 	SceUInt16 videoPid;		/* 0xFFFF before the PMT gives it */
-	SceUInt16 pmtPid;
-	SceUInt16 programNumber;
 	SceUInt16 audioPid;
-	SceUInt16 pcrPid;
-	SceUInt16 savedProgramNumber;
+	SceUInt16 pmtPid;
+	SceUInt16 previousVideoPid;	/* the PIDs of the segment before */
+	SceUInt16 previousAudioPid;
+	SceUInt16 previousPmtPid;
 	SceUInt8 iv[LS_M3U8_IV_SIZE];	/* the playlist's IV of the segment */
 	SceUInt8 ivSpare[4];		/* nothing in this build touches it */
 	SceUInt8 nextIv[LS_M3U8_IV_SIZE];	/* the IV the next decryption continues from */
@@ -559,6 +565,8 @@ void lsSessionCloseCrypto(LsSession *session);
 int lsSessionCloseSegment(LsSession *session, char keep, char truncate);
 int lsSessionRemoveRecorded(LsSession *session, const char *url, int number);
 void lsSessionClearResume(LsSession *session, char keepPids);
+void lsSessionIndexPackets(LsSession *session, SceUInt8 *data, SceSize size, LsPtsEntry **ptsIndex,
+	SceUInt32 *ptsCount, LsPtsEntry **keyIndex, SceUInt32 *keyCount, char keyOnly);
 void lsPtsCopyIndex(LsPtsEntry *entries, SceUInt32 capacity, const LsPtsEntry *index, SceUInt32 count,
 	char recordedOnly, SceUInt32 *copied);
 int lsSessionRecordIndex(LsSession *session, const LsPtsEntry *entries, SceUInt32 count, SceInt64 firstPts,
@@ -629,11 +637,15 @@ LsSession *lsSessionCreate(LsStream *stream, const char *url, int variant, int m
 void lsSessionCloseTransfers(LsSession *session, char all);
 void lsSessionDestroy(LsSession *session);
 void lsSessionReset(LsSession *session);
+int lsSessionRun(LsStream *stream, LsSession *session);
 void lsSessionAbort(LsSession *session);
 SceUInt32 lsStreamClampBandwidth(const LsStream *stream, SceUInt32 bandwidth);
 int lsSessionSelectVariantBelow(LsSession *session, SceUInt32 bandwidth);
 int lsSessionEndSeek(LsSession *session, char success, char reload);
 int lsSessionSwitchVariant(LsSession *session, char seek);
+int lsSessionUpdateDuration(LsSession *session, char withSegment);
+void lsSessionCancelSeek(LsSession *session, char reload);
+int lsSessionDisableFailingVariant(LsSession *session, int variant);
 
 /* ls_variant.cpp */
 int lsSessionAdaptVariant(LsSession *session, SceUInt32 bandwidth, char jump, char hold, char seek);
@@ -648,6 +660,11 @@ char lsSessionAdaptsBandwidth(const LsSession *session);
 /* ls_session_loop.cpp */
 void lsSessionResetState(LsSession *session);
 int lsSessionFailOver(LsSession *session, int error);
+void lsSessionResetDemux(LsSession *session, char full);
+SceUInt64 lsSessionReadTime(const LsSession *session);
+SceUInt64 lsStreamMeasureBandwidth(LsStream *stream, LsSession *session);
+SceUInt32 lsSessionTransferRate(const LsSession *session);
+SceUInt32 lsSessionFindVariantBelow(const LsSession *session, SceUInt32 bandwidth, SceUInt32 *index);
 void lsStreamLimitRate(const LsStream *stream, SceUInt32 *rate);
 int lsSessionThrottle(LsStream *stream, LsSession *session);
 SceUInt64 lsSessionTransferTime(const LsStream *stream, const LsSession *session);
@@ -658,9 +675,14 @@ int lsSessionWriteDemuxed(LsStream *stream, LsSession *session, const char **dat
 int lsSessionWriteSegmentData(LsStream *stream, LsSession *session, const char **data, SceSize *size, char commit);
 int lsSessionDeliverBlock(LsStream *stream, LsSession *session, const char *data, SceSize size, char last,
 	char keepSpan);
+int lsSessionProcessEncrypted(LsSession *session, char *data, SceSize size);
+int lsSessionProcessData(LsSession *session, char *data, SceSize size);
+int lsSessionPlay(LsStream *stream, LsSession *session);
+int lsSessionWriteProgramTables(LsStream *stream, LsSession *session);
 char lsSessionIsStalled(LsStream *stream, LsSession *session, SceUInt64 now, SceUInt32 timeout, int slack,
 	char withStalls);
 char lsSessionNextTrickSegment(LsStream *stream, LsSession *session);
+int lsSessionOpenNextSegment(LsStream *stream, LsSession *session, char reload, char *done);
 char lsSessionWaitWhilePaused(LsStream *stream, LsSession *session);
 SceUInt32 lsSessionReadSize(LsStream *stream, LsSession *session, char *whole);
 void lsSessionAlignReadSize(const LsStream *stream, const LsSession *session, SceUInt32 *size, char **buffer);
