@@ -224,7 +224,142 @@ SetUserInfoRequest::~SetUserInfoRequest()
 {
 }
 
-STUB_FUNC(int, CreateJoinRoomRequest::run, (void))
+int CreateJoinRoomRequest::run(void)
+{
+	LinkedPtr<JoinMessage> message(new JoinMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	MessageContext *context = message.get();
+	AutoPtr<Transaction> connect(makeConnectTransaction(message, context));
+
+	if (connect.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> create(makeCreateTransaction(message, context, connect));
+
+	if (create.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> getHostList(makeGetHostListTransaction(message, context, create));
+
+	if (getHostList.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> join(makeJoinTransaction(message, context, getHostList));
+
+	if (join.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	return m_server->send(join);
+}
+
+AutoPtr<Transaction> CreateJoinRoomRequest::makeConnectTransaction(
+	LinkedPtr<JoinMessage> &message, MessageContext *context)
+{
+	ConnectRoomHandler *handler = new ConnectRoomHandler(message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (!handler->setParam(m_param->roomSearchableIntAttrExternal,
+		m_param->roomSearchableIntAttrExternalNum, m_param->roomBinAttrExternal,
+		m_param->roomBinAttrExternalNum, m_param->roomSearchableBinAttrExternal,
+		m_param->roomSearchableBinAttrExternalNum))
+		return AutoPtr<Transaction>();
+
+	/* the reply's session key is what the room is connected to with */
+	message->m_serverData = &handler->m_sessionKey;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	setupTransaction(transaction);
+	return transaction;
+}
+
+AutoPtr<Transaction> CreateJoinRoomRequest::makeCreateTransaction(
+	LinkedPtr<JoinMessage> &message, MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	CreateJoinRoomHandler *handler = new CreateJoinRoomHandler(message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (!handler->setParam(m_param))
+		return AutoPtr<Transaction>();
+
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new ServerTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	Transaction *transaction = new Transaction(sender, parent, replyHandler);
+
+	if (transaction == NULL)
+		return AutoPtr<Transaction>();
+	return AutoPtr<Transaction>(transaction);
+}
+
+AutoPtr<Transaction> CreateJoinRoomRequest::makeGetHostListTransaction(
+	LinkedPtr<JoinMessage> &message, MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	GetHostListHandler *handler = new GetHostListHandler(SESSION_KIND_ROOM,
+		SCE_NP_MATCHING2_REQUEST_EVENT_CREATE_JOIN_ROOM, message.get(), context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new SessionTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	Transaction *transaction = new Transaction(sender, parent, replyHandler);
+
+	if (transaction == NULL)
+		return AutoPtr<Transaction>();
+	return AutoPtr<Transaction>(transaction);
+}
+
+AutoPtr<Transaction> CreateJoinRoomRequest::makeJoinTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	JoinRoomHandler *handler = new JoinRoomHandler(SCE_NP_MATCHING2_REQUEST_EVENT_CREATE_JOIN_ROOM,
+		message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	/* the room number is not known before the reply */
+	handler->m_worldNumber = (SceNpMatching2WorldNumber)m_param->worldId;
+	handler->m_lobbyNumber = NP_MATCHING2_ID_LOBBY(m_param->lobbyId);
+	handler->m_roomNumber = 0;
+
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new SessionTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	Transaction *transaction = new Transaction(sender, parent, replyHandler);
+
+	if (transaction == NULL)
+		return AutoPtr<Transaction>();
+	return AutoPtr<Transaction>(transaction);
+}
 int GetLobbyInfoListRequest::run(void)
 {
 	AutoPtr<Message> message(new RequestMessage);
@@ -470,8 +605,207 @@ int GrantRoomOwnerRequest::run(void)
 	setupTransaction(transaction);
 	return static_cast<AbstractSession *>(m_target)->send(transaction);
 }
-STUB_FUNC(int, JoinLobbyRequest::run, (void))
-STUB_FUNC(int, JoinRoomRequest::run, (void))
+int JoinLobbyRequest::run(void)
+{
+	LinkedPtr<JoinMessage> message(new JoinMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	MessageContext *context = message.get();
+	AutoPtr<Transaction> first(makeConnectTransaction(message, context));
+
+	if (first.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> enter(makeEnterTransaction(message, context, first));
+
+	if (enter.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> join(makeJoinTransaction(message, context, enter));
+
+	if (join.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	return m_server->send(join);
+}
+
+AutoPtr<Transaction> JoinLobbyRequest::makeConnectTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context)
+{
+	ConnectLobbyHandler *handler = new ConnectLobbyHandler(message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	/* the reply's ticket is what the session is entered with */
+	message->m_serverData = &handler->m_ticket;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	setupTransaction(transaction);
+	return transaction;
+}
+
+AutoPtr<Transaction> JoinLobbyRequest::makeEnterTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	EnterLobbyHandler *handler = new EnterLobbyHandler(message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (!handler->setParam(m_param))
+		return AutoPtr<Transaction>();
+
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new ServerTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	Transaction *transaction = new Transaction(sender, parent, replyHandler);
+
+	if (transaction == NULL)
+		return AutoPtr<Transaction>();
+	return AutoPtr<Transaction>(transaction);
+}
+
+AutoPtr<Transaction> JoinLobbyRequest::makeJoinTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	JoinLobbyHandler *handler = new JoinLobbyHandler(SCE_NP_MATCHING2_REQUEST_EVENT_JOIN_LOBBY,
+		message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	handler->m_worldNumber = NP_MATCHING2_ID_WORLD(m_param->lobbyId);
+	handler->m_lobbyNumber = NP_MATCHING2_ID_LOBBY(m_param->lobbyId);
+
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new SessionTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	Transaction *transaction = new Transaction(sender, parent, replyHandler);
+
+	if (transaction == NULL)
+		return AutoPtr<Transaction>();
+	return AutoPtr<Transaction>(transaction);
+}
+int JoinRoomRequest::run(void)
+{
+	LinkedPtr<JoinMessage> message(new JoinMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	MessageContext *context = message.get();
+	AutoPtr<Transaction> first(makeJoinedTransaction(message, context));
+
+	if (first.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> enter(makeEnterTransaction(message, context, first));
+
+	if (enter.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> join(makeJoinTransaction(message, context, enter));
+
+	if (join.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	return m_server->send(join);
+}
+
+AutoPtr<Transaction> JoinRoomRequest::makeJoinedTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context)
+{
+	RoomJoinedHandler *handler = new RoomJoinedHandler(message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	/* the reply's session key is what the session is entered with */
+	message->m_serverData = &handler->m_sessionKey;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	return transaction;
+}
+
+AutoPtr<Transaction> JoinRoomRequest::makeEnterTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	EnterRoomHandler *handler = new EnterRoomHandler(message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (!handler->setParam(m_param))
+		return AutoPtr<Transaction>();
+
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new ServerTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<Transaction> transaction(new Transaction(sender, parent, replyHandler));
+
+	if (transaction.get() == NULL)
+		return AutoPtr<Transaction>();
+	setupTransaction(transaction);
+	return transaction;
+}
+
+AutoPtr<Transaction> JoinRoomRequest::makeJoinTransaction(LinkedPtr<JoinMessage> &message,
+	MessageContext *context, AutoPtr<Transaction> &parent)
+{
+	JoinRoomHandler *handler = new JoinRoomHandler(SCE_NP_MATCHING2_REQUEST_EVENT_JOIN_ROOM,
+		message, context);
+
+	if (handler == NULL)
+		return AutoPtr<Transaction>();
+
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	handler->m_worldNumber = NP_MATCHING2_ID_WORLD(m_param->roomId);
+	handler->m_lobbyNumber = NP_MATCHING2_ID_LOBBY(m_param->roomId);
+	handler->m_roomNumber = NP_MATCHING2_ID_ROOM(m_param->roomId);
+
+	MessageSender *messageSender = message.get();
+	AutoPtr<TransactionSender> sender(new SessionTransactionSender(messageSender));
+
+	if (sender.get() == NULL)
+		return AutoPtr<Transaction>();
+
+	Transaction *transaction = new Transaction(sender, parent, replyHandler);
+
+	if (transaction == NULL)
+		return AutoPtr<Transaction>();
+	return AutoPtr<Transaction>(transaction);
+}
 int KickoutRoomMemberRequest::run(void)
 {
 	AutoPtr<Message> message(new RequestMessage);

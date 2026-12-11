@@ -266,6 +266,8 @@ class Lobby;
 class Room;
 class Ticket;
 class ServerDataSet;
+class JoinMessage;
+class MessageContext;
 
 /* owns one object; the owner of a copy source loses it */
 template <class T> class AutoPtr {
@@ -908,6 +910,16 @@ public:
 	virtual ~CreateJoinRoomRequest();
 	virtual int run(void);
 
+	/* the steps of the create and join, each the parent of the next (names ours) */
+	AutoPtr<Transaction> makeConnectTransaction(LinkedPtr<JoinMessage> &message,
+		MessageContext *context);
+	AutoPtr<Transaction> makeCreateTransaction(LinkedPtr<JoinMessage> &message,
+		MessageContext *context, AutoPtr<Transaction> &parent);
+	AutoPtr<Transaction> makeGetHostListTransaction(LinkedPtr<JoinMessage> &message,
+		MessageContext *context, AutoPtr<Transaction> &parent);
+	AutoPtr<Transaction> makeJoinTransaction(LinkedPtr<JoinMessage> &message,
+		MessageContext *context, AutoPtr<Transaction> &parent);
+
 	const SceNpMatching2CreateJoinRoomRequest *m_param;
 };
 
@@ -925,6 +937,13 @@ public:
 	JoinRoomRequest(const SceNpMatching2JoinRoomRequest *param);
 	virtual ~JoinRoomRequest();
 	virtual int run(void);
+
+	/* the steps of the join, each the parent of the next (names ours) */
+	AutoPtr<Transaction> makeJoinedTransaction(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	AutoPtr<Transaction> makeEnterTransaction(LinkedPtr<JoinMessage> &message, MessageContext *context,
+		AutoPtr<Transaction> &parent);
+	AutoPtr<Transaction> makeJoinTransaction(LinkedPtr<JoinMessage> &message, MessageContext *context,
+		AutoPtr<Transaction> &parent);
 
 	const SceNpMatching2JoinRoomRequest *m_param;
 };
@@ -1066,6 +1085,13 @@ public:
 	JoinLobbyRequest(const SceNpMatching2JoinLobbyRequest *param);
 	virtual ~JoinLobbyRequest();
 	virtual int run(void);
+
+	/* the steps of the join, each the parent of the next (names ours) */
+	AutoPtr<Transaction> makeConnectTransaction(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	AutoPtr<Transaction> makeEnterTransaction(LinkedPtr<JoinMessage> &message, MessageContext *context,
+		AutoPtr<Transaction> &parent);
+	AutoPtr<Transaction> makeJoinTransaction(LinkedPtr<JoinMessage> &message, MessageContext *context,
+		AutoPtr<Transaction> &parent);
 
 	const SceNpMatching2JoinLobbyRequest *m_param;
 };
@@ -3982,6 +4008,136 @@ public:
 	SceNpMatching2WorldNumber m_worldNumber;
 	SceNpMatching2LobbyNumber m_lobbyNumber;
 	SceUShort16 m_type;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/*
+ * the first step of joining a lobby (name ours): connects to the lobby server with the ticket
+ * the reply brings, or, once the session has its notify type, reports the lobby joined
+ */
+class ConnectLobbyHandler : public RequestHandler {
+public:
+	ConnectLobbyHandler(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	virtual ~ConnectLobbyHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	Ticket m_ticket;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* enters the lobby on its server, or enters it again (name ours) */
+class EnterLobbyHandler : public RequestHandler {
+public:
+	EnterLobbyHandler(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	virtual ~EnterLobbyHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2JoinLobbyRequest *param);
+
+	struct NpMatching2JoinedSessionElement m_joinedSession;
+	bool m_hasJoinedSession;
+	BinAttrArray m_binAttr;
+	SceNpMatching2PresenceOptionData m_optData;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* the first step of joining a room (name ours): reports the room joined with its session key */
+class RoomJoinedHandler : public RequestHandler {
+public:
+	RoomJoinedHandler(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	virtual ~RoomJoinedHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	SessionKeyData m_sessionKey;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* enters the room on its server (name ours) */
+class EnterRoomHandler : public RequestHandler {
+public:
+	EnterRoomHandler(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	virtual ~EnterRoomHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	bool setParam(const SceNpMatching2JoinRoomRequest *param);
+
+	SceNpMatching2SessionPassword m_password;
+	bool m_hasPassword;
+	OnlineIdList m_blockedUser;
+	SceNpMatching2TeamId m_teamId;
+	BinAttrArray m_binAttr;
+	struct NpMatching2MappedAddrElement m_mappedAddr;	/* sent when its size is not 0 */
+	SceNpMatching2GroupLabel m_groupLabel;
+	bool m_hasGroupLabel;
+	SceNpMatching2PresenceOptionData m_optData;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/* creates a room and joins it on the room server (name ours) */
+class CreateJoinRoomHandler : public RequestHandler {
+public:
+	CreateJoinRoomHandler(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	virtual ~CreateJoinRoomHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	bool setParam(const SceNpMatching2CreateJoinRoomRequest *param);
+
+	SceNpMatching2FlagAttr m_flagAttr;
+	SceUInt32 m_maxSlot;
+	SceUChar8 m_groupSlot[32];	/* the group of each slot, four bits a slot */
+	bool m_hasGroup;
+	BinAttrArray m_binAttr;
+	SceNpMatching2SessionPassword m_password;
+	bool m_hasPassword;
+	SceNpMatching2RoomPasswordSlotMask m_passwordSlotMask;
+	struct NpMatching2GroupLabelElement *m_groupConfig;
+	int m_groupConfigNum;
+	OnlineIdList m_allowedUser;
+	OnlineIdList m_blockedUser;
+	struct NpMatching2RoomOptData m_optData;	/* sent when its size is not 0 */
+	SceNpMatching2TeamId m_teamId;
+	BinAttrArray m_memberBinAttr;
+	struct NpMatching2MappedAddrElement m_mappedAddr;	/* sent when its size is not 0 */
+	SceNpMatching2GroupLabel m_joinGroupLabel;
+	bool m_hasJoinGroupLabel;
+	LinkedPtr<JoinMessage> m_message;
+	MessageContext *m_context;
+};
+
+/*
+ * connects to the server of the room just created (name ours): sends the room's searchable and
+ * external attributes, and the peer address the room's members reach the console at
+ */
+class ConnectRoomHandler : public RequestHandler {
+public:
+	ConnectRoomHandler(LinkedPtr<JoinMessage> &message, MessageContext *context);
+	virtual ~ConnectRoomHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+	virtual void fail(int errorCode);
+
+	bool setParam(const SceNpMatching2IntAttr *intAttr, SceUInt32 intAttrNum,
+		const SceNpMatching2BinAttr *binAttr, SceUInt32 binAttrNum,
+		const SceNpMatching2BinAttr *searchableBinAttr, SceUInt32 searchableBinAttrNum);
+
+	Array<SceNpMatching2IntAttr> m_intAttr;
+	BinAttrArray m_binAttr;
+	struct NpMatching2RoomOptData m_peerAddr;	/* a NpMatching2PeerAddr; sent when set */
+	SessionKeyData m_sessionKey;
 	LinkedPtr<JoinMessage> m_message;
 	MessageContext *m_context;
 };

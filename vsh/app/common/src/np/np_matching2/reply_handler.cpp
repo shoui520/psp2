@@ -572,6 +572,263 @@ int SessionUpdateHandler::decode(const void *data, SceSize size)
 	}
 }
 
+ConnectRoomHandler::ConnectRoomHandler(LinkedPtr<JoinMessage> &message, MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_CREATE_JOIN_ROOM), m_message(message),
+	  m_context(context)
+{
+	sceClibMemset(&m_peerAddr, 0, sizeof(m_peerAddr));
+}
+
+ConnectRoomHandler::~ConnectRoomHandler()
+{
+}
+
+bool ConnectRoomHandler::setParam(const SceNpMatching2IntAttr *intAttr, SceUInt32 intAttrNum,
+	const SceNpMatching2BinAttr *binAttr, SceUInt32 binAttrNum,
+	const SceNpMatching2BinAttr *searchableBinAttr, SceUInt32 searchableBinAttrNum)
+{
+	if (!m_intAttr.set(intAttr, intAttrNum))
+		return false;
+	if (searchableBinAttrNum + binAttrNum != 0) {
+		if (!m_binAttr.reserve(searchableBinAttrNum + binAttrNum))
+			return false;
+		if (binAttrNum != 0) {
+			if (!m_binAttr.set(binAttr, binAttrNum))
+				return false;
+		}
+		if (searchableBinAttrNum != 0) {
+			if (!m_binAttr.append(searchableBinAttr, searchableBinAttrNum))
+				return false;
+		}
+	}
+	return true;
+}
+
+int ConnectRoomHandler::encode(void *buf, SceSize size)
+{
+	struct NpMatching2PeerAddr *peerAddr = (struct NpMatching2PeerAddr *)m_peerAddr.data;
+	SceNetCtlInfo info;
+
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (m_context->getMappedAddr() != NULL) {
+		peerAddr->addr = *m_context->getMappedAddr();
+		peerAddr->port = 0;
+		m_peerAddr.size = sizeof(*peerAddr);
+	}
+	if (sceNetCtlInetGetInfo(SCE_NET_CTL_INFO_IP_ADDRESS, &info) == 0) {
+		sceNetInetPton(SCE_NET_AF_INET, info.ip_address, &peerAddr->mappedAddr);
+		peerAddr->mappedPort = 0;
+		m_peerAddr.size = sizeof(*peerAddr);
+	}
+	return npMatching2EncodeConnectRoomRequest(buf, size, getRequestId(), m_message->getUserId(),
+		m_message->getServerSessionKey(), &m_sessionKey.m_data, m_intAttr.m_data,
+		m_intAttr.m_num, m_binAttr.m_data, m_binAttr.m_num,
+		m_peerAddr.size != 0 ? &m_peerAddr : NULL);
+}
+
+int ConnectRoomHandler::decode(const void *data, SceSize size)
+{
+	SceNpMatching2RoomDataInternal *room = NULL;
+	SceNpMatching2CreateJoinRoomResponse response;
+	int ret;
+
+	sceClibMemset(&response, 0, sizeof(response));
+	ret = m_message->handleConnectReply(data, size, m_context->getServerId(), (void **)&room,
+		NULL);
+	if (ret < 0)
+		return ret;
+	response.roomDataInternal = room;
+	complete(&response);
+	if (room != NULL)
+		npMatching2FreeRoomDataInternal(room, 1);
+	return 0;
+}
+
+void ConnectRoomHandler::fail(int errorCode)
+{
+	m_message->closeSession();
+}
+
+ConnectLobbyHandler::ConnectLobbyHandler(LinkedPtr<JoinMessage> &message, MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_JOIN_LOBBY), m_message(message),
+	  m_context(context)
+{
+}
+
+ConnectLobbyHandler::~ConnectLobbyHandler()
+{
+}
+
+int ConnectLobbyHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (m_message->getNotifyType() != 0)
+		return npMatching2EncodeLobbyJoinedRequest(buf, size, getRequestId(),
+			m_context->getUserId(), m_context->getServerSessionKey(), &m_ticket.m_data);
+	return npMatching2EncodeConnectLobbyRequest(buf, size, getRequestId(), m_context->getUserId(),
+		m_context->getServerSessionKey(), &m_ticket.m_data, NULL, 0);
+}
+
+int ConnectLobbyHandler::decode(const void *data, SceSize size)
+{
+	SceNpMatching2LobbyDataInternal *lobby = NULL;
+	SceNpMatching2JoinLobbyResponse response;
+	int ret;
+
+	sceClibMemset(&response, 0, sizeof(response));
+	if (m_message->getNotifyType() != 0) {
+		ret = npMatching2DecodeLobbyJoinedReply();
+		if (ret >= 0)
+			return 0;
+	} else {
+		ret = m_message->handleConnectReply(data, size, m_context->getServerId(), NULL,
+			(void **)&lobby);
+		if (ret >= 0) {
+			response.lobbyDataInternal = lobby;
+			complete(&response);
+			if (lobby != NULL)
+				npMatching2FreeLobbyDataInternal(lobby, 1);
+		}
+	}
+	return ret;
+}
+
+void ConnectLobbyHandler::fail(int errorCode)
+{
+	if (m_message->getNotifyType() == 0)
+		m_message->closeSession();
+	else
+		m_message->abortSession(errorCode);
+}
+
+RoomJoinedHandler::RoomJoinedHandler(LinkedPtr<JoinMessage> &message, MessageContext *context)
+	: RequestHandler(0), m_message(message), m_context(context)
+{
+}
+
+RoomJoinedHandler::~RoomJoinedHandler()
+{
+}
+
+int RoomJoinedHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeRoomJoinedRequest(buf, size, getRequestId(), m_context->getUserId(),
+		m_context->getServerSessionKey(), &m_sessionKey.m_data);
+}
+
+int RoomJoinedHandler::decode(const void *data, SceSize size)
+{
+	int ret;
+
+	ret = npMatching2DecodeRoomJoinedReply();
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+void RoomJoinedHandler::fail(int errorCode)
+{
+	m_message->abortSession(errorCode);
+}
+
+CreateJoinRoomHandler::CreateJoinRoomHandler(LinkedPtr<JoinMessage> &message,
+	MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_CREATE_JOIN_ROOM), m_flagAttr(0), m_maxSlot(0),
+	  m_hasGroup(false), m_hasPassword(false), m_groupConfig(NULL), m_groupConfigNum(0),
+	  m_teamId(0), m_hasJoinGroupLabel(false), m_message(message), m_context(context)
+{
+	sceClibMemset(m_groupSlot, 0, sizeof(m_groupSlot));
+	sceClibMemset(&m_optData, 0, sizeof(m_optData));
+	sceClibMemset(&m_mappedAddr, 0, sizeof(m_mappedAddr));
+	sceClibMemset(&m_joinGroupLabel, 0, sizeof(m_joinGroupLabel));
+	sceClibMemset(&m_passwordSlotMask, 0, sizeof(m_passwordSlotMask));
+}
+
+CreateJoinRoomHandler::~CreateJoinRoomHandler()
+{
+	if (m_groupConfig != NULL)
+		npMatching2Free(m_groupConfig);
+}
+
+int CreateJoinRoomHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (m_context->getMappedAddr() != NULL) {
+		sceClibMemcpy_safe(m_mappedAddr.data, m_context->getMappedAddr(), sizeof(SceNetInAddr));
+		m_mappedAddr.size = sizeof(SceNetInAddr);
+	}
+	return npMatching2EncodeCreateJoinRoomRequest(buf, size, getRequestId(),
+		m_message->getUserId(), m_message->getServerSessionKey(), m_message->getSessionData(),
+		m_message->getKeepAliveData(), &m_message->m_sessionKey, m_flagAttr, 1, m_maxSlot,
+		m_hasGroup ? m_groupSlot : NULL, m_binAttr.m_data, m_binAttr.m_num,
+		m_hasPassword ? &m_password : NULL, m_hasPassword ? &m_passwordSlotMask : NULL,
+		(const struct NpMatching2GroupConfigElement *)m_groupConfig, m_groupConfigNum,
+		m_allowedUser.m_onlineId, m_allowedUser.m_num, m_blockedUser.m_onlineId,
+		m_blockedUser.m_num, m_optData.size != 0 ? &m_optData : NULL, m_teamId,
+		m_context->getNatType(), m_memberBinAttr.m_num != 0 ? m_memberBinAttr.m_data : NULL,
+		m_mappedAddr.size != 0 ? &m_mappedAddr : NULL,
+		m_hasJoinGroupLabel ? &m_joinGroupLabel : NULL);
+}
+
+int CreateJoinRoomHandler::decode(const void *data, SceSize size)
+{
+	int ret;
+
+	ret = m_message->handleCreateJoinReply(data, size);
+	if (ret < 0)
+		return ret;
+	return 0;
+}
+
+bool CreateJoinRoomHandler::setParam(const SceNpMatching2CreateJoinRoomRequest *param)
+{
+	m_flagAttr = param->flagAttr;
+	m_maxSlot = param->maxSlot;
+	if (!m_binAttr.set(param->roomBinAttrInternal, param->roomBinAttrInternalNum))
+		return false;
+	if (param->roomPassword != NULL) {
+		sceClibMemcpy_safe(&m_password, param->roomPassword, sizeof(m_password));
+		m_hasPassword = true;
+	}
+	if (param->passwordSlotMask != NULL)
+		sceClibMemcpy_safe(&m_passwordSlotMask, param->passwordSlotMask,
+			sizeof(m_passwordSlotMask));
+	if (param->groupConfig != NULL && param->groupConfigNum != 0) {
+		if (npMatching2MakeRoomGroupConfig(param->groupConfig, param->groupConfigNum, m_groupSlot,
+			&m_passwordSlotMask, &m_groupConfig, &m_groupConfigNum) < 0)
+			return false;
+		m_hasGroup = true;
+	}
+	if (!m_allowedUser.set(param->allowedUser, param->allowedUserNum))
+		return false;
+	if (!m_blockedUser.set(param->blockedUser, param->blockedUserNum))
+		return false;
+	if (param->sigOptParam != NULL) {
+		sceClibMemcpy_safe(m_optData.data, param->sigOptParam, sizeof(*param->sigOptParam));
+		m_optData.size = sizeof(*param->sigOptParam);
+	}
+	m_teamId = param->teamId;
+	if (!m_memberBinAttr.set(param->roomMemberBinAttrInternal,
+		param->roomMemberBinAttrInternalNum))
+		return false;
+	if (param->joinRoomGroupLabel != NULL) {
+		sceClibMemcpy_safe(&m_joinGroupLabel, param->joinRoomGroupLabel,
+			sizeof(m_joinGroupLabel));
+		m_hasJoinGroupLabel = true;
+	}
+	return true;
+}
+
+void CreateJoinRoomHandler::fail(int errorCode)
+{
+	m_message->removeSession();
+}
+
 SearchRoomHandler::SearchRoomHandler(AutoPtr<Message> &message, MessageContext *context)
 	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_SEARCH_ROOM), m_option(0), m_worldNumber(0),
 	  m_lobbyNumber(0), m_flagFilter(0), m_flagAttr(0), m_message(message), m_context(context)
@@ -958,6 +1215,140 @@ int GrantRoomOwnerHandler::decode(const void *data, SceSize size)
 	if (ret >= 0)
 		complete(NULL);
 	return ret;
+}
+
+EnterLobbyHandler::EnterLobbyHandler(LinkedPtr<JoinMessage> &message, MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_JOIN_LOBBY), m_hasJoinedSession(false),
+	  m_message(message), m_context(context)
+{
+	sceClibMemset(&m_joinedSession, 0, sizeof(m_joinedSession));
+	sceClibMemset(&m_optData, 0, sizeof(m_optData));
+}
+
+EnterLobbyHandler::~EnterLobbyHandler()
+{
+}
+
+int EnterLobbyHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	if (m_message->getNotifyType() != 0)
+		return npMatching2EncodeReenterLobbyRequest(buf, size, getRequestId(),
+			m_context->getNotifyType(), m_context->getServerSessionKey(),
+			m_context->getSessionData(), m_context->getKeepAliveData(), NULL, m_binAttr.m_data,
+			NULL, &m_message->m_sessionKey, &m_optData);
+	return npMatching2EncodeEnterLobbyRequest(buf, size, getRequestId(), m_context->getUserId(),
+		m_context->getServerSessionKey(), m_context->getSessionData(),
+		m_context->getKeepAliveData(), &m_message->m_sessionKey, 0, 0, 0, NULL, 0,
+		m_binAttr.m_data, m_hasJoinedSession ? &m_joinedSession : NULL);
+}
+
+int EnterLobbyHandler::decode(const void *data, SceSize size)
+{
+	SceNpMatching2LobbyDataInternal *lobby = NULL;
+	SceNpMatching2JoinLobbyResponse response;
+	int ret;
+
+	sceClibMemset(&response, 0, sizeof(response));
+	if (m_message->getNotifyType() == 0)
+		return m_message->handleCreateJoinReply(data, size);
+	ret = m_message->handleEnterReply(data, size, NULL, (void **)&lobby);
+	if (ret < 0)
+		return ret;
+	response.lobbyDataInternal = lobby;
+	complete(&response);
+	if (lobby != NULL)
+		npMatching2FreeLobbyDataInternal(lobby, 1);
+	return 0;
+}
+
+bool EnterLobbyHandler::setParam(const SceNpMatching2JoinLobbyRequest *param)
+{
+	const SceNpMatching2JoinedSessionInfo *joined;
+
+	if (!m_binAttr.set(param->lobbyMemberBinAttrInternal, param->lobbyMemberBinAttrInternalNum))
+		return false;
+	joined = param->joinedSessionInfo;
+	if (joined != NULL) {
+		m_joinedSession.joinDate = joined->joinDate;
+		m_joinedSession.lobbyNumber = NP_MATCHING2_ID_LOBBY(joined->lobbyId);
+		m_joinedSession.roomNumber = NP_MATCHING2_ID_ROOM(joined->roomId);
+		m_joinedSession.serverId = joined->serverId;
+		m_joinedSession.worldNumber = (SceNpMatching2WorldNumber)joined->worldId;
+		m_joinedSession.sessionType = joined->sessionType;
+		m_hasJoinedSession = true;
+	}
+	sceClibMemcpy_safe(&m_optData, &param->optData, sizeof(m_optData));
+	return true;
+}
+
+EnterRoomHandler::EnterRoomHandler(LinkedPtr<JoinMessage> &message, MessageContext *context)
+	: RequestHandler(SCE_NP_MATCHING2_REQUEST_EVENT_JOIN_ROOM), m_hasPassword(false),
+	  m_teamId(0), m_hasGroupLabel(false), m_message(message), m_context(context)
+{
+	sceClibMemset(&m_mappedAddr, 0, sizeof(m_mappedAddr));
+	sceClibMemset(&m_groupLabel, 0, sizeof(m_groupLabel));
+	sceClibMemset(&m_optData, 0, sizeof(m_optData));
+}
+
+EnterRoomHandler::~EnterRoomHandler()
+{
+}
+
+int EnterRoomHandler::encode(void *buf, SceSize size)
+{
+	if (buf == NULL)
+		return NP_MATCHING2_ERROR_NULL_POINTER;
+	return npMatching2EncodeEnterRoomRequest(buf, size, getRequestId(), m_context->getNotifyType(),
+		m_context->getServerSessionKey(), m_context->getSessionData(),
+		m_context->getKeepAliveData(), NULL, m_teamId, m_context->getNatType(), m_binAttr.m_data,
+		m_mappedAddr.size != 0 ? &m_mappedAddr : NULL, m_hasPassword ? &m_password : NULL,
+		m_hasGroupLabel ? &m_groupLabel : NULL, &m_message->m_sessionKey, &m_optData,
+		m_blockedUser.m_onlineId, m_blockedUser.m_num);
+}
+
+int EnterRoomHandler::decode(const void *data, SceSize size)
+{
+	SceNpMatching2RoomDataInternal *room = NULL;
+	SceNpMatching2JoinRoomResponse response;
+	int ret;
+
+	sceClibMemset(&response, 0, sizeof(response));
+	ret = m_message->handleEnterReply(data, size, (void **)&room, NULL);
+	if (ret < 0)
+		return ret;
+	response.roomDataInternal = room;
+	complete(&response);
+	if (room != NULL)
+		npMatching2FreeRoomDataInternal(room, 1);
+	return 0;
+}
+
+bool EnterRoomHandler::setParam(const SceNpMatching2JoinRoomRequest *param)
+{
+	if (param->roomPassword != NULL) {
+		sceClibMemcpy_safe(&m_password, param->roomPassword, sizeof(m_password));
+		m_hasPassword = true;
+	}
+	if (!m_blockedUser.set(param->blockedUser, param->blockedUserNum))
+		return false;
+	m_teamId = param->teamId;
+	if (!m_binAttr.set(param->roomMemberBinAttrInternal, param->roomMemberBinAttrInternalNum))
+		return false;
+	sceClibMemcpy_safe(m_mappedAddr.data, m_context->getMappedAddr(), sizeof(SceNetInAddr));
+	m_mappedAddr.size = sizeof(SceNetInAddr);
+	if (param->joinRoomGroupLabel != NULL) {
+		sceClibMemcpy_safe(&m_groupLabel, param->joinRoomGroupLabel, sizeof(m_groupLabel));
+		m_hasGroupLabel = true;
+	}
+	sceClibMemcpy_safe(&m_optData, &param->optData, sizeof(m_optData));
+	return true;
+}
+
+void EnterRoomHandler::fail(int errorCode)
+{
+	m_message->removeSession();
 }
 
 KickoutRoomMemberHandler::KickoutRoomMemberHandler(AutoPtr<Message> &message,
