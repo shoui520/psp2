@@ -1292,8 +1292,8 @@ struct HostAvchStepTime {
  * progress callback. The class, member and method names are ours, from their users.
  */
 /*
- * An object and its parent, by value: reportError's callers pass none (-1) or object 0, and
- * reportError does not read it (names ours).
+ * An object and its parent: reportError's callers pass none (-1) or object 0, and reportError does
+ * not read it; getObjectSize reads the object only (names ours).
  */
 class HostAvchObjectRef {
 public:
@@ -1342,7 +1342,7 @@ public:
 	virtual int requestCopyDetermination(HostAvchCopyItem *ctx);
 	virtual SceUInt32 setItemCount(SceUInt32 count, SceUInt64 totalSize);
 	virtual void setTotalCount(SceUInt32 count);
-	virtual SceUInt64 getObjectSize(const SceUInt64 *ohfi)
+	virtual SceUInt64 getObjectSize(const HostAvchObjectRef *object)
 	{
 		return 0;
 	}
@@ -1473,7 +1473,7 @@ public:
 
 	virtual int start(const HostAvchOhfiList &list);
 	virtual SceUInt32 setItemCount(SceUInt32 count, SceUInt64 totalSize);
-	virtual SceUInt64 getObjectSize(const SceUInt64 *ohfi);
+	virtual SceUInt64 getObjectSize(const HostAvchObjectRef *object);
 	virtual void updateRate();
 	virtual int getUsageId(int contentType, int hostKind);
 };

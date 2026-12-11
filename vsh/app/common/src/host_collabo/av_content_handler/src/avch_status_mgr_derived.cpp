@@ -88,12 +88,12 @@ int HostAvchRegisterStatusMgr::start(const HostAvchOhfiList &list)
 	return HostAvchStatusMgr::start(NULL);
 }
 
-SceUInt64 HostAvchRegisterStatusMgr::getObjectSize(const SceUInt64 *ohfi)
+SceUInt64 HostAvchRegisterStatusMgr::getObjectSize(const HostAvchObjectRef *object)
 {
 	SceUInt64 size = 0;
 
-	if (m_files != NULL && *ohfi != (SceUInt64)-1) {
-		paf::map<SceUInt64, HostAvchFileRecord>::iterator it = m_files->find(*ohfi);
+	if (m_files != NULL && object->m_ohfi != (SceUInt64)-1) {
+		paf::map<SceUInt64, HostAvchFileRecord>::iterator it = m_files->find(object->m_ohfi);
 
 		if (it != m_files->end())
 			size = it->second.m_size;

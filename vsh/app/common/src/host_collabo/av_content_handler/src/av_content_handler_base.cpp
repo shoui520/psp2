@@ -1613,6 +1613,44 @@ void AvContentHandlerBase::addPartialExtension(paf::string &name)
 	name = partialName;
 }
 
+/* the suffixed folders makeUniqueImportDir() tries */
+#define AVCH_IMPORT_DIR_MAX	500
+
+/*
+ * A new or renamed item goes to a folder no file of its name is in yet: m_dir, else m_dir with
+ * the first free three-digit suffix. An overwrite without a backup writes to the overwritten
+ * file's folder.
+ */
+void AvContentHandlerBase::makeUniqueImportDir(HostAvchCopyItem *item, paf::string name)
+{
+	int result = item->m_conflictResult;
+
+	if (result == AVCH_CONFLICT_RENAME || result == 0 ||
+	    (result == AVCH_CONFLICT_OVERWRITE && item->m_hasBackup)) {
+		paf::string dir = item->m_dir + '/';
+
+		for (int index = 0; index < AVCH_IMPORT_DIR_MAX; index++) {
+			paf::string path = item->m_dir + '/';
+
+			path.append(name);
+			if (!paf::LocalFile::IsFile(path.c_str())) {
+				if (!paf::Dir::IsExist(item->m_dir.c_str()))
+					paf::Dir::CreateRecursive(item->m_dir.c_str());
+				break;
+			}
+
+			char suffix[16];
+
+			sce_paf_snprintf(suffix, sizeof(suffix), "%03x", index);
+			item->m_dir = dir;
+			item->m_dir += suffix;
+		}
+	} else if (result == AVCH_CONFLICT_OVERWRITE && !item->m_hasBackup &&
+		   item->m_dir.length() != 0) {
+		item->m_dir = paf::common::StripFilename(item->m_dstName, "P");
+	}
+}
+
 void AvContentHandlerBase::exportRemoveItem(HostAvchCopyItem *item)
 {
 	avchRemoveFileAndDir(item->m_path.c_str(), item->m_dir.c_str());
@@ -2782,6 +2820,32 @@ void AvContentHandlerBase::importFinishItem(HostAvchCopyItem *item)
 	item->m_statusMgr->SetState(AVCH_STATE_ITEM_FINISHED, NULL);
 }
 
+/* drops the .part extension from the item's file once all its data is in */
+int AvContentHandlerBase::commitPartialFile(HostAvchCopyItem *item)
+{
+	paf::string path = item->m_path;
+	paf::string::size_type pos = path.find(".part");
+	int ret = SCE_OK;
+
+	if (pos != paf::string::npos) do {
+		paf::string complete = path.substr(0, pos);
+
+		ret = paf::LocalFile::RenameFile(item->m_path.c_str(), complete.c_str());
+		if (ret != SCE_OK)
+			break;
+		item->m_path = complete;
+
+		paf::string name = item->m_fileName;
+
+		pos = name.find(".part");
+		if (pos == paf::string::npos)
+			break;
+		name = name.substr(0, pos);
+		item->m_fileName = name;
+	} while (0);
+	return ret;
+}
+
 /* a new folder under the content root for what is imported */
 paf::string AvContentHandlerBase::getImportDir(SceUInt64 parentOhfi) const
 {
@@ -3017,6 +3081,104 @@ int AvContentHandlerBase::readItemSize(HostAvchCopyItem *item)
 		item->m_size = value.m_int64;
 		item->m_statusMgr->m_partSize = value.m_int64;
 	}
+	return ret;
+}
+
+/* what SceContentOperation reads an item's data back through, to tell it from a copy (name ours) */
+struct HostAvchCopyQuery {
+	HostAvchCopyItem *item;
+	AvContentHandlerBase *handler;
+};
+
+/* reads size bytes of the item's data from offset on: nonzero for an error */
+static int readCopyData(const ContentOperationReadParam *param, paf::vector<unsigned char> *data)
+{
+	int ret;
+	SceUInt32 size = param->size;
+	HostAvchCopyQuery *copy = static_cast<HostAvchCopyQuery *>(param->arg);
+
+	if (size != 0 && copy != NULL) {
+		if (data->capacity() < size)
+			data->reserve(size);
+
+		HostAvchPartialContent content(copy->item->m_srcHandle, data->ptr, param->size);
+
+		content.m_offset = param->offset;
+		ret = copy->handler->getPartialContent(&content) != SCE_OK;
+	} else {
+		ret = 2;
+	}
+	return ret;
+}
+
+/*
+ * Sizes the item and looks for a copy of it among the contents already registered; one found is
+ * the object the item conflicts with. A rename answered for every conflict needs no look.
+ */
+int AvContentHandlerBase::importPrepareItem(HostAvchCopyItem *item)
+{
+	int ret = readItemSize(item);
+	HostAvchStatusMgr *status = item->m_statusMgr;
+
+	if (ret != SCE_OK || item->m_size == 0) {
+		HostAvchObjectRef object(item->m_srcHandle);
+
+		item->m_size = status->getObjectSize(&object);
+		status = item->m_statusMgr;
+	}
+	if ((SceUInt8)status->m_conflictAnswer == 2) {
+		item->m_conflictResult = AVCH_CONFLICT_RENAME;
+		return ret;
+	}
+
+	int type = avchGetCollaboContentType(getStorageType());
+
+	if (type == 0)
+		return SCE_AVCH_ERROR_INVALID_CONTENT;
+	if (item->m_size == 0)
+		return ret;
+
+	HostAvchCopyQuery copy;
+	ContentOperationQuery query;
+
+	copy.item = item;
+	copy.handler = this;
+	query.type = type;
+	query.size = item->m_size;
+	query.read = NULL;
+	query.readArg = &copy;
+	query.listId = 0;
+	query.maxCount = 100;
+	query.codecType = 0;
+	if (isExportSupported(item))
+		query.read = readCopyData;
+	else
+		query.maxCount = 1;
+	if (type == CONTENT_OPERATION_TYPE_PHOTO) {
+		HostAvchPropertyValue value;
+
+		if (item->m_properties.Get(HOST_AVCH_PROPERTY_CODEC, &value) == SCE_OK) {
+			paf::map<int, int>::iterator it = m_subtypeMap.find(value.m_int);
+
+			if (it != m_subtypeMap.end())
+				query.codecType = it->second;
+			else
+				query.codecType = 0;
+		}
+	}
+
+	ContentOperationEntry entry;
+
+	ret = SceContentOperation_52DCED70(m_contentOperation, &query, &entry);
+	if (ret != SCE_OK)
+		return SCE_OK;
+	if (entry.id == 0) {
+		item->m_dstOhfi = (SceUInt64)-1;
+		item->m_dstName.assign(NULL, 0);
+		return ret;
+	}
+	item->m_dstOhfi = entry.id;
+	item->m_dstName = entry.path;
 	return ret;
 }
 
