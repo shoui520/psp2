@@ -66,10 +66,7 @@ STUB(_Z21avchToMusicDevicePathPN3paf12basic_stringIcNS_11char_traitsIcEENS_9allo
  * The handler's virtual methods (av_content_handler_base.cpp) and the content cache's
  * destructor that are not written yet, under their C++ names so the handler's vtable links.
  */
-STUB(_ZN19HostContentCacheMgrC1ERK18HostAvchRetryParam)
-STUB(_ZN19HostContentCacheMgrD1Ev)
 /* the content cache's wait for one object */
-STUB(_ZN19HostContentCacheMgr13waitForObjectERK23HostContentCacheRequest)
 STUB(_ZN17HostAvchStatusMgr10isCanceledEv)
 STUB(_ZN20AvContentHandlerBase13importObjectsEPKvPvP17HostAvchStatusMgri)
 STUB(_ZN20AvContentHandlerBase20deleteImportedObjectEyi)
@@ -108,10 +105,6 @@ STUB(_ZN20AvContentHandlerBase22registerImportedObjectEyi)
 STUB(_ZN20AvContentHandlerBase12exportObjectEP16HostAvchCopyItemiyi)
 STUB(_ZN20AvContentHandlerBase17removePartialFileEP16HostAvchCopyItem)
 /* the content cache's calls the cell source makes */
-STUB(_ZN19HostContentCacheMgr9setParentEyb)
-STUB(_ZN19HostContentCacheMgr8setCountEyi)
-STUB(_ZN19HostContentCacheMgr13requestObjectEyii)
-STUB(_ZN19HostContentCacheMgr10findObjectEyi)
 
 /* the init export's steps, the cleanup job and the handler subclasses' overrides not written yet */
 STUB(_Z15avchLoadModulesPK17HostAvchInitParam)

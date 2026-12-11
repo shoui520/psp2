@@ -116,7 +116,7 @@ SceAvContentHandler:
         - SceHostAvch_9A36B822: 0x9A36B822
         - SceHostAvch_9C1353ED: 0x9C1353ED
         - _ZN18HostAvchObjectInfoC2ERKS_: 0x9C6926E3
-        - _ZN18HostAvchRetryParamC1Ev: 0x9DBEF183
+        - _ZN18HostAvchCacheParamC1Ev: 0x9DBEF183
         - _ZN18HostAvchCellSourceC2EN3paf6common9SharedPtrI25HostAvchVisualizerFactoryEERK18HostAvchQueryParam: 0x9E0AC740
         - SceHostAvch_9E52E994: 0x9E52E994
         - _ZN18HostAvchCellSource12OnJobRemovedEjN3paf6common9SharedPtrINS0_3job7JobItemEEE: 0x9FABAD39

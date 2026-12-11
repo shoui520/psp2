@@ -38,9 +38,8 @@
 #define AVCH_RECV_BUFFER_MARGIN		128
 #define AVCH_RECV_RETRY_COUNT		100
 
-/* queryObjects(): the mode that is not to be canceled, and the count that asks for all */
+/* queryObjects(): the mode that is not to be canceled */
 #define AVCH_QUERY_MODE_DIRECT		1
-#define AVCH_QUERY_COUNT_ALL		(-2)
 
 /* GetNumOfObject's flag that makes the host count again */
 #define AVCH_OBJECT_FLAG_REFRESH	0x100
@@ -243,13 +242,14 @@ int AvContentHandlerBase::initialize(const HostAvchInitParam *param)
 			ret = onInitialize();
 		}
 		if (ret == 0) {
-			HostAvchRetryParam cacheParam = param->m_cacheParam;
+			HostAvchCacheParam cacheParam = param->m_cacheParam;
 
-			/* the photo handler's cache waits longer, less often, unless told otherwise */
-			if (cacheParam.m_interval == 100 && cacheParam.m_count == 5 &&
+			/* the photo handler's cache holds bigger blocks, fewer of them, unless told
+			   otherwise */
+			if (cacheParam.m_blockSize == 100 && cacheParam.m_numBlocks == 5 &&
 			    param->m_contentType == 1) {
-				cacheParam.m_interval = 120;
-				cacheParam.m_count = 4;
+				cacheParam.m_blockSize = 120;
+				cacheParam.m_numBlocks = 4;
 			}
 			s_contentCacheMgr = new HostContentCacheMgr(cacheParam);
 			if (s_contentCacheMgr == NULL) {

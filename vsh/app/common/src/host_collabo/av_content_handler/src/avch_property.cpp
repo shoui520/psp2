@@ -205,7 +205,7 @@ HostAvchMetadataRequest::HostAvchMetadataRequest(SceUInt64 ohfi) : m_ohfi(ohfi)
 {
 }
 
-HostAvchRetryParam::HostAvchRetryParam() : m_interval(100), m_count(5)
+HostAvchCacheParam::HostAvchCacheParam() : m_blockSize(100), m_numBlocks(5)
 {
 }
 

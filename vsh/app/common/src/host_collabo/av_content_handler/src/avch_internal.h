@@ -15,6 +15,9 @@
 #include <datetime/datetime.h>
 #include <std/map>
 #include <thread/thread.h>
+#include <std/list>
+#include <std/memory>
+#include <common/job_slots.h>
 #include <job/job.h>
 #include <dbutil/value.h>
 #include <dbutil/connection.h>
@@ -24,6 +27,15 @@
 #include <common/ref_obj.h>
 #include <libkernel/libkernel.h>
 #include <mtp_client/mtp_client_lib.h>
+
+/* a query's count that asks for all the objects */
+#define AVCH_QUERY_COUNT_ALL		(-2)
+
+/* the debug build's trace of the content cache; the release build keeps its loops only */
+inline void avchCacheTrace(const char *format, ...)
+{
+}
+#define AVCH_CACHE_TRACE(args)	avchCacheTrace args
 
 /* avch_module.cpp */
 int avchGetDeviceSize(const char *device, SceUInt64 *maxSize, SceUInt64 *freeSize);
@@ -380,13 +392,13 @@ public:
 	HostAvchCallbackParam m_callback;
 };
 
-/* how often a busy call is tried again */
-class HostAvchRetryParam {
+/* the content cache's size: objects per block, and blocks (names ours) */
+class HostAvchCacheParam {
 public:
-	HostAvchRetryParam();
+	HostAvchCacheParam();
 
-	int m_interval;
-	int m_count;
+	SceUInt32 m_blockSize;
+	SceUInt32 m_numBlocks;
 };
 
 /* the content kinds a call covers, and how */
@@ -695,14 +707,13 @@ public:
 	bool m_removeTempDir;			/* "<root>temp/avch/" at init */
 	bool m_runCleanup;			/* starts "SceAvchCleanupJob" */
 	void *m_heap;				/* the context scePafMallocWithContext takes */
-	HostAvchRetryParam m_cacheParam;	/* the content cache manager's */
+	HostAvchCacheParam m_cacheParam;	/* the content cache manager's */
 	HostAvchJobQueueParam m_jobQueue;
 	int m_metagenManualTx;			/* metagen SessionConfig: manual transactions */
 	int m_option;				/* 0 by default; no reader found */
 	HostAvchCleanupParam m_cleanup;
 };
 
-/* the content cache ("SceHostContentCacheMgr", 168 bytes; its members are not declared yet) */
 /* which cached object to wait for, and how long: timeout per wait, retryCount waits at most */
 struct HostContentCacheRequest {
 	SceUInt64 parentOhfi;
@@ -716,13 +727,122 @@ struct HostContentCacheRequest {
 /* an object the content cache read from the host (name ours) */
 class HostContentCacheObject : public paf::common::RefObj {
 public:
+	explicit HostContentCacheObject(const HostAvchObjectInfo &info) : m_info(info), m_cached(true)
+	{
+	}
+
+	virtual ~HostContentCacheObject()
+	{
+	}
+
 	HostAvchObjectInfo m_info;
+	bool m_cached;
 };
 
-/* the method names are ours; none of these is written yet */
+PAF_VECTOR_INLINE_DTOR(paf::intrusive_ptr<HostContentCacheObject>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::intrusive_ptr<HostContentCacheObject>,
+			      paf::allocator<paf::intrusive_ptr<HostContentCacheObject> >)
+
+/* a folder position the content cache reads from: the folder and an index in it (name ours) */
+struct HostContentCacheKey {
+	bool operator==(const HostContentCacheKey &other) const
+	{
+		return folder == other.folder && index == other.index;
+	}
+
+	SceUInt64 folder;
+	SceUInt32 index;
+};
+
+/*
+ * One block of the content cache: blockSize objects of one folder from m_start on
+ * ("SceHostContentCacheBlk"). Only m_targetFolder is Sony's name (an assert prints it).
+ */
+class HostContentCacheBlock : public paf::common::RefObj {
+public:
+	enum State {
+		STATE_EMPTY = 0,
+		STATE_LOADING = 1,
+		STATE_CANCELED = 2,
+		STATE_DONE = 3
+	};
+
+	HostContentCacheBlock(int id, const HostAvchCacheParam &param);
+	virtual ~HostContentCacheBlock();
+
+	void clear();
+	/* object is the one at index of folder; -1 once the block is full */
+	int insert(SceUInt64 folder, SceUInt32 index,
+		   paf::intrusive_ptr<HostContentCacheObject> object);
+	paf::intrusive_ptr<HostContentCacheObject> get(SceUInt32 index);
+
+	/* the job reading the block stopped; the waiters may look again */
+	void finish(int state)
+	{
+		paf::thread::MutexLock lock(&m_mutex);
+		int newState = STATE_EMPTY;
+
+		if (m_objects.size() != 0) {
+			m_ready = true;
+			newState = state;
+		}
+		m_state = newState;
+		m_cond.Notify();
+	}
+
+	void setStart(SceUInt32 start)
+	{
+		paf::thread::MutexLock lock(&m_mutex);
+
+		m_start = start;
+	}
+
+	int m_id;
+	bool m_ready;
+	SceUInt32 m_start;
+	SceUInt32 m_last;
+	paf::vector<paf::intrusive_ptr<HostContentCacheObject> > m_objects;
+	paf::thread::Mutex m_mutex;
+	paf::thread::Cond m_cond;
+	SceUInt32 m_size;
+	SceUInt64 m_targetFolder;
+	int m_state;
+};
+
+PAF_LIST_INLINE_DTOR(paf::intrusive_ptr<HostContentCacheBlock>)
+/* the cache's block list erases inline (getBlock); Sony kept no copy of it */
+namespace paf {
+template<> __attribute__((always_inline)) inline
+list<intrusive_ptr<HostContentCacheBlock>, allocator<intrusive_ptr<HostContentCacheBlock> > >::iterator
+list<intrusive_ptr<HostContentCacheBlock>, allocator<intrusive_ptr<HostContentCacheBlock> > >::erase(
+	iterator where)
+{
+	_Node *node = where.node;
+	_Node *next = node->next;
+
+	node->next->prev = node->prev;
+	node->prev->next = node->next;
+	destroy(&node->value);
+	PAF_NODE_FREE(node);
+	--count;
+	return iterator(next);
+}
+}
+PAF_LIST_INLINE_DTOR(HostContentCacheKey)
+PAF_LIST_INLINE_DTOR(int)
+
+class HostContentCacheJob;
+
+/*
+ * The content cache ("SceHostContentCacheMgr"): a few blocks of host objects around what the
+ * application shows, the least used one read again from the host when it asks for another
+ * part of the folder. Only checkUpdating and cbJobCancelled are Sony's names (asserts).
+ */
 class HostContentCacheMgr {
 public:
-	explicit HostContentCacheMgr(const HostAvchRetryParam &param);
+	typedef paf::list<paf::intrusive_ptr<HostContentCacheBlock> > BlockList;
+
+	explicit HostContentCacheMgr(const HostAvchCacheParam &param);
 	~HostContentCacheMgr();
 
 	/* waits until the cache has read the object request names (0x8100F1D2) */
@@ -735,6 +855,50 @@ public:
 	void requestObject(SceUInt64 parentOhfi, int count, int index);
 	/* the object at index in parentOhfi once read, else NULL */
 	paf::intrusive_ptr<HostContentCacheObject> findObject(SceUInt64 parentOhfi, int index);
+	/* the cache no longer lists a folder */
+	void clearParent();
+
+	static void cbJobCancelled(HostContentCacheJob *job, void *userdata);
+	static void cbJobRemoved(uint32_t slot, paf::common::SharedPtr<paf::job::JobItem> job,
+				 void *userdata);
+
+private:
+	int createBlocks();
+	void clear();
+	int startJob(SceUInt64 folder, SceUInt32 index,
+		     paf::intrusive_ptr<HostContentCacheBlock> block);
+	/* a job reads the block of index already */
+	bool isRequested(SceUInt64 folder, SceUInt32 index);
+	/* from it on: the position of the block holding index, -1 (it at the end) without one */
+	int findBlock(SceUInt64 folder, SceUInt32 index, BlockList::iterator &it);
+	/* reads key's block into victim unless a block has it or a job reads it */
+	int checkUpdating(const HostContentCacheKey &key, BlockList::iterator &victim);
+	__attribute__((noinline)) void dumpBlocks();
+	void dumpRequests()
+	{
+		paf::list<HostContentCacheKey>::iterator end = m_requests.end();
+
+		for (paf::list<HostContentCacheKey>::iterator it = m_requests.begin(); it != end;
+		     ++it)
+			AVCH_CACHE_TRACE(("request %llx %u\n", it->folder, it->index));
+	}
+	/* the block holding index, moved to the front; a block read for it without one */
+	paf::intrusive_ptr<HostContentCacheBlock> getBlock(SceUInt64 folder, SceUInt32 index);
+	int waitForBlock(const HostContentCacheRequest &request,
+			 paf::intrusive_ptr<HostContentCacheBlock> block);
+
+	paf::thread::RMutex m_lock;
+	int m_direction;		/* 1 while the application moves down the folder, else -1 */
+	SceUInt32 m_lastIndex;
+	int m_count;
+	SceUInt64 m_parent;
+	BlockList m_blocks;		/* the most recently used first */
+	paf::list<HostContentCacheKey> m_requests;	/* the blocks jobs read now */
+	HostAvchCacheParam m_param;
+	paf::common::JobSlots m_jobSlots;
+	SceUInt64 m_unusedFolder;	/* nothing reads these two */
+	paf::list<int> m_unusedList;
+	paf::thread::RMutex m_accessLock;	/* "SceHostContentCacheAccess"; nothing takes it */
 };
 
 class MetagenSession;

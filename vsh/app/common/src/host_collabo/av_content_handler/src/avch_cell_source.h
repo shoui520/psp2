@@ -102,7 +102,7 @@ public:
 	int m_waitTimeout;		/* ms to wait while the host is busy */
 	SceUInt32 m_retryCount;		/* busy answers before the job gives up */
 
-private:
+protected:
 	int getChildFolderCount();
 	int count();
 	int query();
