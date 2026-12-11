@@ -76,6 +76,8 @@ typedef struct LsBufferSpan {
 #define LS_EVENT_STREAM_END		0x00040001
 #define LS_EVENT_SESSION_START		0x00080001
 #define LS_EVENT_SESSION_READY		0x00080003	/* a request from its callback does not abort the session */
+#define LS_EVENT_PLAYLIST_UPDATED	0x00080004	/* a live playlist reloaded */
+#define LS_EVENT_PLAYLIST_LOADING	0x00080009
 
 struct LsStream;
 
@@ -105,7 +107,12 @@ typedef struct LsStream {
 	LsThread *thread;		/* the streamlist thread, with LS_VERSION 2 */
 	SceUInt32 reservedQueue[3];		/* no user found */
 	SceUInt32 segmentCount;
-	SceUInt32 reservedCounters[14];	/* no user found */
+	SceUInt32 reservedCounters[6];	/* no user found */
+	SceUInt32 playlistLoads;
+	SceUInt32 reservedLoadCounters[3];	/* no user found */
+	SceUInt32 playlistsMissing;	/* loads the server had no playlist for */
+	SceUInt32 playlistsInvalid;
+	SceUInt32 reservedErrorCounters[2];	/* no user found */
 	SceUInt32 deliveredSegments;
 	SceUInt32 deliveredLocalSegments;
 	SceUInt32 reservedDelivery;		/* no user found */
@@ -120,7 +127,7 @@ typedef struct LsStream {
 	SceUInt32 reservedCallback[2];		/* no user found */
 	LsStreamCallback callback;
 	void *callbackArg;
-	SceUInt32 reservedCallbackState;		/* no user found */
+	int requestedProgram;		/* program ID the player asked for */
 	int requestedVariant;		/* -1: none */
 	int requestedBandwidth;
 	SceUInt32 minimumBandwidth;	/* the player's, when the stream was created */
@@ -132,7 +139,8 @@ typedef struct LsStream {
 	SceUInt32 bandwidth;
 	SceUInt32 bandwidthHistory[LS_BANDWIDTH_HISTORY_MAX];
 	SceUInt32 bandwidthSamples;
-	SceUInt32 reservedSemas[2];		/* no user found */
+	SceUInt32 reservedSema;		/* no user found */
+	SceUInt32 duration;		/* milliseconds, the session's playlist duration */
 	SceUID notEmptySema;
 	SceUID notFullSema;
 	char *spareChunks[3];		/* the buffer's last three chunks */

@@ -16,7 +16,7 @@
  */
 int lsSessionCloseSegment(LsSession *session, char keep, char truncate)
 {
-	if (!keep && !session->draining && !session->recordPending && session->recording) {
+	if (!keep && !session->draining && !session->seekState && session->recording) {
 		SceUInt64 position = session->recordPosition;
 		LsStream *stream = session->stream;
 

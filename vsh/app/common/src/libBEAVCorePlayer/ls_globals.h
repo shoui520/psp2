@@ -14,6 +14,8 @@
 #include "ls_plugin.h"
 #include "ls_util.h"
 
+#define LS_INFINITE			0xFFFFFFFF	/* a timeout or share that is off */
+
 #define LS_ERROR_NOT_FOUND		((int)0x80010001)
 #define LS_ERROR_INVALID_ARGUMENT	((int)0x80010002)
 #define LS_ERROR_INVALID_PLUGIN		((int)0x80010008)	/* a plugin table with an empty slot */
@@ -45,6 +47,10 @@
 #define LS_ERROR_ABORTED		((int)0x80080001)
 #define LS_ERROR_NO_PROGRAMS		((int)0x8008000D)	/* the session has no program list */
 #define LS_ERROR_INVALID_VARIANT	((int)0x8008000E)
+#define LS_ERROR_PLAYLIST_NOT_FOUND	((int)0x80080009)
+#define LS_ERROR_INVALID_PLAYLIST	((int)0x8008000F)
+#define LS_ERROR_PLAYLIST_REFUSED	((int)0x80080011)
+#define LS_ERROR_PLAYLIST_CANCELLED	((int)0xC0080016)
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
@@ -67,6 +73,7 @@
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
 #define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */
+#define LS_FLAG_LIVE_EDGE	0x01000000	/* live starts one segment nearer the end */
 
 /* The tables a system plugin's size is checked against: every slot must be set. */
 #define LS_THREAD_PLUGIN_SIZE	24

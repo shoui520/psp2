@@ -276,9 +276,12 @@ typedef struct LsM3u8SegmentDesc {
 #define LS_M3U8_ERROR_END		(-3)	/* past the end of a finished playlist */
 #define LS_M3U8_ERROR_LOAD		(-4)
 #define LS_M3U8_ERROR_INVALID		(-5)	/* a bad playlist, or a URL too long */
+#define LS_M3U8_ERROR_NOT_FOUND		(-6)	/* the server has no such playlist */
 #define LS_M3U8_ERROR_TIMEOUT		(-7)
 #define LS_M3U8_ERROR_NO_SESSION	(-8)
 #define LS_M3U8_ERROR_MEMORY		(-9)
+#define LS_M3U8_ERROR_REFUSED		(-13)
+#define LS_M3U8_ERROR_CANCELLED		(-15)
 #define LS_M3U8_ERROR_RETRY		(-16)	/* a load to retry at once */
 #define LS_M3U8_ERROR_STRING_TOO_LONG	(-17)
 
@@ -328,6 +331,7 @@ int lsPlaylistDescribeSegment(LsPlaylist *playlist, int number, char bySequence,
 int lsPlaylistGetVariantIndex(LsPlaylist *playlist, SceUInt32 *index);
 int lsPlaylistGetReloadCount(LsPlaylist *playlist, int *count);
 int lsPlaylistGetFailureCount(LsPlaylist *playlist, SceUInt32 *count);
+int lsPlaylistSelectVariant(LsPlaylist *playlist, int programId, int index, int load, char *query);
 int lsPlaylistGetDateTimeOffset(LsPlaylist *playlist, int programId, SceUInt64 *offset);
 int lsPlaylistGetVariantInfo(LsPlaylist *playlist, int programId, int index, char *uri, SceSize *uriSize,
 	int *bandwidth, char *codecs, SceSize *codecsSize, int *width, int *height);

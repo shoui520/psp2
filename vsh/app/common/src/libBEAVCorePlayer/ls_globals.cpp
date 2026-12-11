@@ -11,7 +11,6 @@
 
 #define LS_US_PER_SEC	1000000
 #define LS_US_PER_MS	1000
-#define LS_INFINITE	0xFFFFFFFF
 
 LsGlobals g_lsGlobals;
 

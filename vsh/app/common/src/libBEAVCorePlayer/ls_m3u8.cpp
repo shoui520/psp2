@@ -2937,14 +2937,14 @@ int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant
 	} else {
 		switch (error) {
 		case -23:
-			result = -13;
+			result = LS_M3U8_ERROR_REFUSED;
 			break;
 		case -18:
 		case -10:
 			result = LS_M3U8_ERROR_RETRY;
 			break;
 		case -16:
-			result = -15;
+			result = LS_M3U8_ERROR_CANCELLED;
 			break;
 		case -14:
 			result = LS_M3U8_ERROR_TIMEOUT;
@@ -2957,7 +2957,7 @@ int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant
 			break;
 		case -9:
 		case -7:
-			result = -6;
+			result = LS_M3U8_ERROR_NOT_FOUND;
 			break;
 		default:
 			result = LS_M3U8_ERROR_LOAD;

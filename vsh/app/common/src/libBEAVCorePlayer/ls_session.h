@@ -149,6 +149,11 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_PTS_TABLES		4	/* after the session, before its read buffer */
 #define LS_SESSION_VARIANTS		32	/* the variants a session tracks per program */
 #define LS_SESSION_QUERIES		4
+#define LS_SESSION_MODE_EXACT		1	/* start at the time asked for, not its segment */
+#define LS_SESSION_SEEK_PCR		4	/* the seek waits for the PCR index */
+#define LS_SESSION_QUERY_SHARED		0	/* also for playlists with LS_SESSION_FLAG_QUERY_PLAYLIST */
+#define LS_SESSION_QUERY_PLAYLIST	1
+#define LS_SESSION_ERROR_STALLED	(-12)	/* nothing delivered for the stall timeout */
 #define LS_TS_PACKET_SIZE		188
 
 /* A recording session's index of a recorded segment: its PTS range, the PAT and PMT to start it
@@ -182,6 +187,7 @@ typedef struct LsRecordIndex {
 #define LS_SESSION_FLAG_NO_CACHE	0x00000040
 #define LS_SESSION_FLAG_FIXED_VARIANT	0x00000080
 #define LS_SESSION_FLAG_RECORDING	0x00000100
+#define LS_SESSION_FLAG_LIVE_EDGE	0x00002000	/* a live start one segment nearer the end */
 /* What a session is asked to do next. */
 #define LS_SESSION_REQUEST_START	1
 #define LS_SESSION_REQUEST_SEEK		2
@@ -262,8 +268,7 @@ typedef struct LsSession {
 	SceInt64 outputPts;
 	SceInt64 outputVideoPts;
 	SceInt64 outputAudioPts;
-	SceUInt32 videoWrap;
-	SceUInt32 audioWrap;
+	SceUInt64 seekWindow;		/* 90 kHz, how near a PCR entry places a seek; 0: a second */
 	SceInt64 ptsOffset;
 	SceInt64 segmentPtsOffset;
 	SceInt64 videoPtsBase;
@@ -305,7 +310,7 @@ typedef struct LsSession {
 	SceUInt32 segmentPackets;
 	SceUInt32 segmentReads;
 	int retryCount;
-	int initialVariant;
+	int startPosition;		/* milliseconds to start at, negative: the playlist's default */
 	int ready;
 	int requestedVariant;
 	int requestTarget;		/* for LS_SESSION_REQUEST_SEEK and _SEEK_LIVE */
@@ -313,8 +318,8 @@ typedef struct LsSession {
 	SceUInt32 flags;		/* LS_SESSION_FLAG_* */
 	SceUInt32 sequence;
 	SceUInt32 targetDuration;	/* seconds, of the current variant */
-	int bufferedSegments;
-	int segmentsAhead;
+	SceUInt32 duration;		/* milliseconds, of the playlist's segments */
+	SceUInt32 safeDuration;		/* of those a live stream can still start in */
 	struct LsPlaylist *playlist;
 	int programCount;
 	int pendingProgram;
@@ -331,7 +336,7 @@ typedef struct LsSession {
 	int lastSequence;
 	SceUInt32 lastBandwidth;
 	int variantIndex;		/* of the program's variants, the one playing */
-	int nextVariant;
+	int previousVariant;		/* before the last variant selection */
 	int lastVariant;
 	SceUInt32 programIndex;		/* into the per-program lists; 0 when past their end */
 	int seekSequence;
@@ -407,9 +412,9 @@ typedef struct LsSession {
 	int retryErrors;
 	int retryTimeouts;
 	int seekDirection;
-	int bandwidth;			/* bits/s of the current variant */
+	int segmentStart;		/* milliseconds, of the segment before the current one */
 	SceUInt32 segmentDuration;	/* milliseconds */
-	SceUInt32 measuredBandwidth;
+	SceUInt32 nextDuration;		/* of the segment after it */
 	SceUInt32 segmentCountTotal;
 	int fatalError;
 	int keyMethod;
@@ -449,15 +454,15 @@ typedef struct LsSession {
 	SceUInt8 savedPmt[LS_TS_PACKET_SIZE];
 	char abort;			/* the session is being closed */
 	char request;			/* LS_SESSION_REQUEST_*, 0: none */
-	char active;
-	char discontinuity;
+	char live;			/* the playlist has no end tag */
+	char numberJumped;		/* the playlist skipped segment numbers */
 	char reset;
 	char started;
 	char paused;
 	char endOfStream;
 	char keyed;			/* reads go through the key cache */
 	char switching;
-	char recordPending;
+	char seekState;			/* LS_SESSION_SEEK_*, 0: none */
 	char seeking;
 	char segmentDone;
 	char variantDone;

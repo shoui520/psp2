@@ -540,10 +540,10 @@ int lsStreamGetBufferedSegments(LsStream *stream, int *segments)
 	lsMutexLock(mutex, 0);
 	session = stream->session;
 	if (session != 0) {
-		if (session->active)
-			count = session->segmentsAhead;
+		if (session->live)
+			count = session->safeDuration;
 		else
-			count = session->bufferedSegments;
+			count = session->duration;
 		result = 0;
 	} else {
 		count = 0;
@@ -570,7 +570,7 @@ int lsStreamIsActive(LsStream *stream, char *active)
 	lsMutexLock(mutex, 0);
 	if (stream->session != 0) {
 		result = 0;
-		*active = stream->session->active;
+		*active = stream->session->live;
 	} else {
 		*active = 0;
 	}
@@ -596,8 +596,8 @@ int lsStreamGetDiscontinuity(LsStream *stream, char *discontinuity)
 	lsMutexLock(mutex, 0);
 	session = stream->session;
 	if (session != 0) {
-		if (session->active)
-			*discontinuity = session->discontinuity;
+		if (session->live)
+			*discontinuity = session->numberJumped;
 		else
 			*discontinuity = 0;
 		result = 0;
