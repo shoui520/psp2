@@ -59,6 +59,7 @@
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
+#define LS_ERROR_NO_HOST		((int)0xC0200003)	/* no host record at the index */
 #define LS_ERROR_THREAD			((int)0xC001000E)	/* a thread could not be created */
 #define LS_ERROR_NO_RESOURCES		((int)0xC001000F)
 #define LS_ERROR_SEMA			((int)0xC0010010)	/* a semaphore could not be created */

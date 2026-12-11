@@ -44,7 +44,6 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	ls_http_plugin.cpp
 	simple_vita_http.cpp
 	ls_globals.cpp
-	ls_pts.cpp
 	ls_demux.cpp
 	ls_keycache.cpp
 	ls_init.cpp

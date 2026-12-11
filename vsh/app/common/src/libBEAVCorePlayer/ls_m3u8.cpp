@@ -66,6 +66,25 @@ static LsM3u8Tag s_lsM3u8Attributes[] = {
 	{0, 0, LS_M3U8_ATTRIBUTE_NONE}
 };
 
+/* Whether the playlist is one of the library's loaded playlists. */
+int lsPlaylistExists(const LsPlaylist *playlist)
+{
+	const LsPlaylist *loaded;
+
+	if (playlist == 0)
+		return 0;
+	loaded = g_lsPlaylistHead;
+	if (loaded == 0)
+		return 0;
+	for (;;) {
+		if (playlist == loaded)
+			return 1;
+		loaded = loaded->next;
+		if (loaded == 0)
+			return 0;
+	}
+}
+
 /*
  * Fetches a playlist: through the URL's request hook when one is registered, or the I/O plugins
  * when there is none or the hook leaves the URL to them. Runs with the playlist lock released and

@@ -5,6 +5,7 @@
 #include <kernel/processmgr.h>
 #include <libkernel/libkernel.h>
 #include "ls_globals.h"
+#include "ls_m3u8.h"
 #include "ls_pts.h"
 #include "ls_session.h"
 #include "ls_stream.h"
@@ -798,6 +799,198 @@ int lsStreamGetKeptStartTime(LsStream *stream, SceUInt32 time, SceUInt32 *start)
 		}
 	}
 	lsMutexUnlock(mutex);
+	return result;
+}
+
+/*
+ * Moves the reader back into the kept data to the segment the session's playlist has for time.
+ * With LS_FLAG_PTS and mode 1 the read starts at that segment's key frame nearest to the time.
+ * start receives the time the read starts at. The library mutex is held.
+ */
+int lsStreamBufferSeekKept(LsStream *stream, int time, int mode, SceUInt32 *start)
+{
+	int result = LS_ERROR_NO_SESSION;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	session = stream->session;
+	if (session != 0) {
+		LsPlaylist *playlist;
+
+		result = LS_ERROR_NO_PLAYLIST;
+		playlist = session->playlist;
+		if (playlist != 0 && session->programCount != 0) {
+			int failed = LS_ERROR_NO_PLAYLIST;
+			int number = 0;
+			SceUInt32 offset = 0;
+			int segmentStart = 0;
+			float fraction = 0;
+			char recorded;
+			int found;
+
+			lsMutexUnlock(g_lsGlobals.mutex);
+			recorded = (session->flags & LS_SESSION_FLAG_RECORDING) != 0;
+			found = lsPlaylistFindTime(playlist, time, &number, 0, &segmentStart, &offset, &fraction, 0, recorded);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			result = failed;
+			if (found == 0) {
+				LsBufferSpan *current;
+
+				result = LS_BUFFER_ERROR_NOT_FOUND;
+				current = stream->spanCurrent;
+				if (current != 0) {
+					LsBufferSpan *span = current;
+					SceUInt64 budget = stream->bufferSize;
+					SceUInt64 written = current->writtenBytes;
+					SceUInt32 count = 0;
+
+					for (;;) {
+						count++;
+						if (span->start != 0 && written != 0 && span->duration != 0 && span->info.number == number)
+							break;
+						if (written >= budget || span == stream->spanKept)
+							return result;
+						span--;
+						budget -= written;
+						if (span < stream->spans)
+							span = stream->spansEnd - 1;
+						if (span == current)
+							return result;
+						written = span->writtenBytes;
+						if (written == 0 || span == 0)
+							return result;
+					}
+					if (count != 0) {
+						SceUInt32 elapsed;
+						char *data;
+						SceUInt64 target = 0;
+						SceUInt32 position = 0;
+						SceInt64 pts = 0;
+						SceUInt32 startTime;
+						SceUInt32 skip;
+						char *read;
+						char *write;
+						SceSize size;
+						SceUInt32 used;
+						SceUInt32 free;
+						SceUInt32 flags;
+						char reading;
+						char notEmptyWaiting;
+						SceSize buffered;
+						SceUInt32 n;
+
+						span = current;
+						current->readBytes = 0;
+						for (n = 1; n < count; n++) {
+							span--;
+							if (span < stream->spans)
+								span = stream->spansEnd - 1;
+							span->readBytes = 0;
+						}
+						stream->spanRead = span;
+						elapsed = time - span->startTime;
+						data = span->start;
+						if (elapsed < span->duration)
+							target = (SceUInt32)(90 * elapsed);
+						if (target != 0 && (g_lsGlobals.flags & LS_FLAG_PTS) && mode == 1) {
+							SceSize toEnd = stream->bufferEnd - data;
+							SceUInt64 distance = 0;
+							SceUInt64 spanBytes = span->writtenBytes;
+
+							if (toEnd >= spanBytes) {
+								lsTsFindKeyFrame((SceUInt8 *)data, spanBytes, target, &position, &distance, &pts);
+							} else {
+								SceUInt32 wrappedPosition;
+								SceUInt64 wrappedDistance;
+								SceInt64 wrappedPts;
+
+								lsTsFindKeyFrame((SceUInt8 *)data, toEnd, target, &position, &distance, &pts);
+								wrappedPosition = 0;
+								wrappedDistance = 0;
+								wrappedPts = 0;
+								lsTsFindKeyFrame((SceUInt8 *)stream->buffer, span->writtenBytes - toEnd, target,
+									&wrappedPosition, &wrappedDistance, &wrappedPts);
+								if (distance > wrappedDistance) {
+									position = stream->bufferEnd - data + wrappedPosition;
+									distance = wrappedDistance;
+									pts = wrappedPts;
+								}
+							}
+							startTime = span->startTime + (SceUInt32)((SceUInt64)pts / 90);
+							skip = position;
+						} else {
+							startTime = span->startTime;
+							skip = 0;
+						}
+						*start = startTime;
+						span->readBytes = skip;
+						read = data + position;
+						stream->readPointer = read;
+						write = stream->writePointer;
+						size = stream->bufferSize;
+						used = stream->spansUsed;
+						free = stream->spansFree;
+						flags = span->info.flags;
+						reading = stream->reading;
+						notEmptyWaiting = stream->notEmptyWaiting;
+						if (read >= stream->bufferEnd) {
+							read = stream->buffer + (read - stream->bufferEnd);
+							stream->readPointer = read;
+						}
+						if (count > free)
+							count = free;
+						stream->spansUsed = count + used;
+						stream->spansFree = free - count;
+						if (read <= write) {
+							buffered = size;
+							if (read < write)
+								buffered = write - read;
+						} else {
+							buffered = stream->bufferEnd - read + (write - stream->buffer);
+						}
+						stream->bufferedBytes = buffered;
+						stream->freeBytes = size - buffered;
+						span->info.flags = flags | LS_SEGMENT_INFO_NEW;
+						if (reading) {
+							stream->flushed = 1;
+							stream->reading = 0;
+							stream->readStart = 0;
+							stream->readSize = 0;
+						}
+						if (notEmptyWaiting)
+							lsSemaSignal(stream->notEmptySema);
+						if (stream->freeBytes != 0 && stream->notFullWaiting)
+							lsSemaSignal(stream->notFullSema);
+						if (stream->spanKept != 0)
+							lsStreamBufferTrimKept(stream, startTime);
+						result = 0;
+					}
+				}
+			}
+		}
+	}
+	return result;
+}
+
+/* Moves the reader back into the kept data to time (lsStreamBufferSeekKept) and reports it. */
+int lsStreamSeekKept(LsStream *stream, int time, int mode, SceUInt32 *start)
+{
+	int result;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (start == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	result = lsStreamBufferSeekKept(stream, time, mode, start);
+	if (result == 0)
+		lsReportEvent(LS_EVENT_BUFFER_SEEK, stream->player, stream, stream->session);
+	lsMutexUnlock(g_lsGlobals.mutex);
 	return result;
 }
 

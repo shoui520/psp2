@@ -230,10 +230,107 @@ LsHost *lsSessionFindPlaylistHost(LsSession *session, const char *url)
 	return host;
 }
 
+/* The length of the URL's "scheme://host" part; the whole URL when it has no path. */
+static inline SceSize lsSessionHostLength(const char *url)
+{
+	const char *name;
+	const char *end;
+	char character;
+	SceSize length;
+
+	name = sceClibStrchr(url, ':');
+	if (name != 0) {
+		character = name[1];
+		name++;
+	} else {
+		name = url;
+		character = *url;
+	}
+	if (character == '/') {
+		character = name[1];
+		name++;
+	}
+	if (character == '/')
+		name++;
+	end = sceClibStrchr(name, '/');
+	if (end == 0)
+		end = url;
+	length = end - url;
+	if (sceClibStrchr(end, '/') == 0)
+		length = lsUtilStrlen(url);
+	return length;
+}
+
+/* The key host record for the URL's "scheme://host" part, added when there is none for it yet. */
+LsKeyHost *lsSessionFindKeyHost(LsSession *session, const char *url)
+{
+	LsKeyHost *host = session->keyHostHead;
+	LsKeyHost *head;
+	SceSize length;
+
+	length = lsSessionHostLength(url);
+	for (; host != 0; host = host->next) {
+		if (sceClibStrncasecmp(url, host->name, length) == 0)
+			break;
+	}
+	if (host == 0) {
+		host = (LsKeyHost *)lsAlloc(4, sizeof(LsKeyHost) + length + 1);
+		if (host == 0) {
+			session->fatalError = LS_ERROR_NO_MEMORY;
+			return 0;
+		}
+		sceClibMemset(host, 0, sizeof(LsKeyHost) + length + 1);
+		host->name = host->data;
+		sceClibMemcpy_safe(host->data, url, length);
+		head = session->keyHostHead;
+		host->firstSegment = session->segmentNumber;
+		if (head != 0)
+			session->keyHostTail->next = host;
+		else
+			session->keyHostHead = host;
+		session->keyHostTail = host;
+	}
+	return host;
+}
+
+/* The segment host record for the URL, added when there is none yet; it becomes the current one. */
+LsSegmentHost *lsSessionFindSegmentHost(LsSession *session, const char *url)
+{
+	LsSegmentHost *host = session->segmentHostHead;
+	LsSegmentHost *head;
+	SceSize length;
+
+	length = lsSessionHostLength(url);
+	for (; host != 0; host = host->next) {
+		if (sceClibStrncasecmp(url, host->name, length) == 0)
+			break;
+	}
+	if (host == 0) {
+		host = (LsSegmentHost *)lsAlloc(4, sizeof(LsSegmentHost) + length + 1);
+		if (host == 0) {
+			session->fatalError = LS_ERROR_NO_MEMORY;
+			return 0;
+		}
+		sceClibMemset(host, 0, sizeof(LsSegmentHost) + length + 1);
+		host->name = host->data;
+		sceClibMemcpy_safe(host->data, url, length);
+		head = session->segmentHostHead;
+		host->firstSegment = session->segmentNumber;
+		if (head != 0)
+			session->segmentHostTail->next = host;
+		else
+			session->segmentHostHead = host;
+		session->segmentHostTail = host;
+	}
+	session->segmentHost = host;
+	return host;
+}
+
 /* Frees the session's host records. */
 void lsSessionFreeHosts(LsSession *session)
 {
 	LsHost *host;
+	LsKeyHost *keyHost;
 	LsSegmentHost *segmentHost;
 
 	for (host = session->playlistHostHead; host != 0;) {
@@ -244,11 +341,11 @@ void lsSessionFreeHosts(LsSession *session)
 	}
 	session->playlistHostHead = 0;
 	session->playlistHostTail = 0;
-	for (host = session->keyHostHead; host != 0;) {
-		LsHost *next = host->next;
+	for (keyHost = session->keyHostHead; keyHost != 0;) {
+		LsKeyHost *next = keyHost->next;
 
-		lsFree(host);
-		host = next;
+		lsFree(keyHost);
+		keyHost = next;
 	}
 	session->keyHostHead = 0;
 	session->keyHostTail = 0;
@@ -645,4 +742,300 @@ SceUInt32 lsPlayerGetMaximumBandwidth(const LsPlayer *player)
 SceUInt32 lsPlayerGetBandwidthLimit(const LsPlayer *player)
 {
 	return player->bandwidthLimit;
+}
+
+/* The transfer statistics of the I/O plugin registered for the scheme. */
+int lsGetIoStats(const char *scheme, LsIoStats *stats)
+{
+	LsIoNode *node;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (scheme == 0 || stats == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	node = static_cast<LsIoNode *>(lsListFind(scheme, g_lsGlobals.ioPlugins.head));
+	if (node == 0)
+		return LS_ERROR_HOOK_FALLBACK;
+	sceClibMemcpy_safe(stats, &node->stats, sizeof(LsIoStats));
+	return 0;
+}
+
+int lsStreamGetStats(LsStream *stream, LsStreamStats *stats)
+{
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (stats == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	sceClibMemcpy_safe(stats, &stream->stats, sizeof(LsStreamStats));
+	return 0;
+}
+
+int lsStreamClearStats(LsStream *stream)
+{
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	sceClibMemset(&stream->stats, 0, sizeof(LsStreamStats));
+	return 0;
+}
+
+int lsStreamGetSessionInfo(LsStream *stream, LsSessionInfo *info)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (info == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		sceClibMemcpy_safe(info, &session->info, sizeof(LsSessionInfo));
+		result = 0;
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+int lsStreamGetPlaylistHostCount(LsStream *stream, SceUInt32 *count)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (count == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_NO_TIME;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			LsHost *host = session->playlistHostHead;
+			SceUInt32 hosts = 0;
+
+			for (result = 0; host != 0; hosts++)
+				host = host->next;
+			*count = hosts;
+		}
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+int lsStreamGetPlaylistHost(LsStream *stream, SceUInt32 index, LsHost **host)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (host == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_NO_TIME;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			LsHost *found = session->playlistHostHead;
+			SceUInt32 i = 0;
+
+			result = LS_ERROR_NO_HOST;
+			if (found != 0) {
+				for (;;) {
+					if (i == index) {
+						*host = found;
+						result = 0;
+						break;
+					}
+					found = found->next;
+					i++;
+					if (found == 0)
+						break;
+				}
+			}
+		}
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+int lsStreamGetKeyHostCount(LsStream *stream, SceUInt32 *count)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (count == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_NO_TIME;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			LsKeyHost *host = session->keyHostHead;
+			SceUInt32 hosts = 0;
+
+			for (result = 0; host != 0; hosts++)
+				host = host->next;
+			*count = hosts;
+		}
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+int lsStreamGetKeyHost(LsStream *stream, SceUInt32 index, LsKeyHost **host)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (host == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_NO_TIME;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			LsKeyHost *found = session->keyHostHead;
+			SceUInt32 i = 0;
+
+			result = LS_ERROR_NO_HOST;
+			if (found != 0) {
+				for (;;) {
+					if (i == index) {
+						*host = found;
+						result = 0;
+						break;
+					}
+					found = found->next;
+					i++;
+					if (found == 0)
+						break;
+				}
+			}
+		}
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+int lsStreamGetSegmentHostCount(LsStream *stream, SceUInt32 *count)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (count == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_NO_TIME;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			LsSegmentHost *host = session->segmentHostHead;
+			SceUInt32 hosts = 0;
+
+			for (result = 0; host != 0; hosts++)
+				host = host->next;
+			*count = hosts;
+		}
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+int lsStreamGetSegmentHost(LsStream *stream, SceUInt32 index, LsSegmentHost **host)
+{
+	LsMutex *mutex;
+	int result;
+	LsSession *session;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (host == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	mutex = g_lsGlobals.mutex;
+	result = LS_ERROR_NO_SESSION;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		result = LS_ERROR_NO_TIME;
+		if (session->flags & LS_SESSION_FLAG_COUNT_HOSTS) {
+			LsSegmentHost *found = session->segmentHostHead;
+			SceUInt32 i = 0;
+
+			result = LS_ERROR_NO_HOST;
+			if (found != 0) {
+				for (;;) {
+					if (i == index) {
+						*host = found;
+						result = 0;
+						break;
+					}
+					found = found->next;
+					i++;
+					if (found == 0)
+						break;
+				}
+			}
+		}
+	}
+	lsMutexUnlock(mutex);
+	return result;
+}
+
+/* Not supported by this version of the library. */
+int lsStreamGetTransportInfo(LsStream *stream, void *info)
+{
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0 || info == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	return LS_ERROR_VERSION;
+}
+
+void lsSessionInfoInit(LsSessionInfo *info)
+{
+	sceClibMemset(info, 0, sizeof(LsSessionInfo));
 }

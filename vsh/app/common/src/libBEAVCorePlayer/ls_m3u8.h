@@ -306,6 +306,7 @@ int lsM3u8ParseHex(const char *text, SceUInt8 *bytes);
 int lsM3u8SkipSpace(const char *buffer, int *position);
 int lsM3u8ParseQuoted(const char *buffer, int *position, char **string, SceSize size, SceSize *length);
 int lsPlaylistDestroy(struct LsPlaylist *playlist);
+int lsPlaylistExists(const LsPlaylist *playlist);
 int lsPlaylistFetch(const char *url, char **data, SceUInt32 *size, char *freeData, struct LsIoNode **io,
 	LsHttpHandle **handle, struct LsSession *session, LsPlaylist *playlist);
 int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3u8Variant *variant, SceUInt64 now);

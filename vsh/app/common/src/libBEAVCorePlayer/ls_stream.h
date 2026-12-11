@@ -101,23 +101,8 @@ typedef void (*LsStreamCallback)(struct LsPlayer *player, struct LsStream *strea
 
 #define LS_ERROR_PLAYER_CLOSING		((int)0x80020001)	/* lsPlayerPoll: the player was being closed */
 
-typedef struct LsStream {
-	SceUInt64 reservedTime;		/* no user found */
-	SceUInt64 readPosition;		/* in the current span, 0 with the ring empty */
-	SceUInt64 deliverInterval;	/* microseconds between deliveries, 0: 10 seconds */
-	SceUInt64 deliverDeadline;	/* 0: none */
-	SceUInt64 playTimeStamp;	/* when playTime was set */
-	SceUInt64 stallStart;		/* when the reader last stalled */
-	SceUInt64 stallDuration;	/* how long that stall lasted */
-	SceUInt64 waitTime;		/* spent waiting on the buffer, microseconds */
-	struct LsStream *prev;		/* in the player's list */
-	struct LsStream *next;
-	LsPlayer *player;		/* the callbacks' id */
-	struct LsSession *sessionHead;	/* queued for the streamlist thread */
-	struct LsSession *sessionTail;
-	struct LsSession *session;	/* being run */
-	SceUID queueSema;
-	LsThread *thread;		/* the streamlist thread, with LS_VERSION 2 */
+/* What lsStreamGetStats reports of a stream (names ours). */
+typedef struct LsStreamStats {
 	/* the bandwidth measured from segment reads, kbit/s, and as a share of the player's */
 	float rateMin;
 	float rateMax;
@@ -147,6 +132,26 @@ typedef struct LsStream {
 	float bufferPeakPercent;
 	float bufferAveragePercent;
 	SceUInt32 reservedCallback[2];		/* no user found */
+} LsStreamStats;
+
+typedef struct LsStream {
+	SceUInt64 reservedTime;		/* no user found */
+	SceUInt64 readPosition;		/* in the current span, 0 with the ring empty */
+	SceUInt64 deliverInterval;	/* microseconds between deliveries, 0: 10 seconds */
+	SceUInt64 deliverDeadline;	/* 0: none */
+	SceUInt64 playTimeStamp;	/* when playTime was set */
+	SceUInt64 stallStart;		/* when the reader last stalled */
+	SceUInt64 stallDuration;	/* how long that stall lasted */
+	SceUInt64 waitTime;		/* spent waiting on the buffer, microseconds */
+	struct LsStream *prev;		/* in the player's list */
+	struct LsStream *next;
+	LsPlayer *player;		/* the callbacks' id */
+	struct LsSession *sessionHead;	/* queued for the streamlist thread */
+	struct LsSession *sessionTail;
+	struct LsSession *session;	/* being run */
+	SceUID queueSema;
+	LsThread *thread;		/* the streamlist thread, with LS_VERSION 2 */
+	LsStreamStats stats;
 	LsStreamCallback callback;
 	void *callbackArg;
 	int requestedProgram;		/* program ID the player asked for */
@@ -342,6 +347,8 @@ typedef struct LsPtsRange {
 } LsPtsRange;
 
 int lsStreamBufferNextReadSpan(LsStream *stream, char reset);
+int lsStreamBufferSeekKept(LsStream *stream, int time, int mode, SceUInt32 *start);
+int lsStreamSeekKept(LsStream *stream, int time, int mode, SceUInt32 *start);
 int lsStreamBufferReset(LsStream *stream);
 int lsStreamBufferInit(LsStream *stream);
 int lsStreamBufferRewindSpan(LsStream *stream);

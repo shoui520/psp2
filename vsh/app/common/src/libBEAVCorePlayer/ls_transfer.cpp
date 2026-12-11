@@ -288,11 +288,11 @@ int lsSessionLoadVariant(int variant, LsPlayer *player, LsStream *stream, LsSess
 
 				switch (status) {
 				case LS_M3U8_ERROR_NOT_FOUND:
-					stream->playlistsMissing++;
+					stream->stats.playlistsMissing++;
 					error = LS_ERROR_PLAYLIST_NOT_FOUND;
 					break;
 				case LS_M3U8_ERROR_INVALID:
-					stream->playlistsInvalid++;
+					stream->stats.playlistsInvalid++;
 					error = LS_ERROR_INVALID_PLAYLIST;
 					break;
 				case LS_M3U8_ERROR_TIMEOUT:
@@ -353,7 +353,7 @@ int lsSessionLoadVariant(int variant, LsPlayer *player, LsStream *stream, LsSess
 				break;
 			}
 		} else {
-			stream->playlistLoads++;
+			stream->stats.playlistLoads++;
 		}
 		if (status == 0) {
 			result = 0;
@@ -1803,12 +1803,12 @@ SceUInt64 lsStreamMeasureBandwidth(LsStream *stream, LsSession *session)
 		SceUInt32 rate = (end - start) * 1000000 / elapsed * 8 / 1000;
 		SceUInt32 measured = stream->measuredBandwidth;
 		SceUInt32 limit = stream->bandwidthLimit;
-		float measuredMin = stream->measuredMin;
-		float measuredMax = stream->measuredMax;
-		float rateMin = stream->rateMin;
-		float rateMax = stream->rateMax;
-		float shareMin = stream->sharePercentMin;
-		float shareMax = stream->sharePercentMax;
+		float measuredMin = stream->stats.measuredMin;
+		float measuredMax = stream->stats.measuredMax;
+		float rateMin = stream->stats.rateMin;
+		float rateMax = stream->stats.rateMax;
+		float shareMin = stream->stats.sharePercentMin;
+		float shareMax = stream->stats.sharePercentMax;
 		float measuredRate = (float)measured;
 		float target;
 		float current;
@@ -1832,28 +1832,28 @@ SceUInt64 lsStreamMeasureBandwidth(LsStream *stream, LsSession *session)
 			share = current / target;
 		if (share > 1)
 			share = 1;
-		stream->measuredLast = measuredRate;
+		stream->stats.measuredLast = measuredRate;
 		if (measuredMin == 0 || measuredRate <= measuredMin)
 			measuredMin = (float)measured;
-		stream->measuredMin = measuredMin;
+		stream->stats.measuredMin = measuredMin;
 		if (measuredRate >= measuredMax)
 			measuredMax = (float)measured;
-		stream->measuredMax = measuredMax;
-		stream->rate = current;
+		stream->stats.measuredMax = measuredMax;
+		stream->stats.rate = current;
 		if (rateMin == 0 || current <= rateMin)
 			rateMin = current;
-		stream->rateMin = rateMin;
+		stream->stats.rateMin = rateMin;
 		if (current >= rateMax)
 			rateMax = current;
-		stream->rateMax = rateMax;
+		stream->stats.rateMax = rateMax;
 		percent = share * 100;
-		stream->sharePercent = percent;
+		stream->stats.sharePercent = percent;
 		if (shareMin == 0 || percent <= shareMin)
 			shareMin = percent;
-		stream->sharePercentMin = shareMin;
+		stream->stats.sharePercentMin = shareMin;
 		if (percent >= shareMax)
 			shareMax = percent;
-		stream->sharePercentMax = shareMax;
+		stream->stats.sharePercentMax = shareMax;
 	}
 	return elapsed;
 }
@@ -1915,7 +1915,7 @@ void lsStreamFinishVariantSwitch(LsStream *stream, LsSession *session, SceUInt32
 	session->switchBandwidth = bandwidth;
 	session->segmentCountTotal = 0;
 	session->seekTime = now;
-	stream->segmentCount++;
+	stream->stats.segmentCount++;
 	lsReportEvent(LS_EVENT_VARIANT_SWITCHED, stream->player, stream, session);
 }
 
@@ -1989,7 +1989,7 @@ int lsSessionLoadSwitchVariant(LsSession *session, const int *bandwidths)
 		}
 	}
 	if (result == 0) {
-		stream->playlistLoads++;
+		stream->stats.playlistLoads++;
 		if (found != 0) {
 			if (g_lsGlobals.flags & LS_FLAG_NUMBER_BY_TIME) {
 				foundSequence = sequence;
@@ -2026,9 +2026,9 @@ int lsSessionLoadSwitchVariant(LsSession *session, const int *bandwidths)
 			return LS_ERROR_NO_MEMORY;
 		}
 		if (result == LS_M3U8_ERROR_NOT_FOUND)
-			stream->playlistsMissing++;
+			stream->stats.playlistsMissing++;
 		if (result == LS_M3U8_ERROR_NOT_LOADED)
-			stream->playlistsNotLoaded++;
+			stream->stats.playlistsNotLoaded++;
 		session->variantCounters[variant]++;
 		lsSessionDisableFailingVariant(session, variant);
 		session->switchVariant = session->variantIndex;
@@ -2048,7 +2048,7 @@ int lsSessionLoadSwitchVariant(LsSession *session, const int *bandwidths)
 		session->switchBandwidth = switchBandwidth;
 		session->segmentCountTotal = 0;
 		session->seekTime = now;
-		stream->segmentCount++;
+		stream->stats.segmentCount++;
 		lsReportEvent(LS_EVENT_VARIANT_SWITCHED, stream->player, stream, session);
 	}
 	return 0;

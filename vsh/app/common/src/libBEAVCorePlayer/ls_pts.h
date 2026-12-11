@@ -20,5 +20,11 @@ SceInt64 lsPtsDifference(SceInt64 pts, SceInt64 reference);
 SceInt64 lsPtsAdd(SceInt64 pts, SceInt64 duration);
 SceInt64 lsPesGetPts(const SceUInt8 *buffer, int offset);
 void lsTsMakeNullPacket(SceUInt8 *packet);
+void lsTsFindPmtPids(SceUInt8 *data, SceSize size, char *pmtSaved, void *pmtCopy, SceUInt16 pmtPid,
+	SceUInt16 *audioPid, SceUInt16 *videoPid, SceUInt16 *videoType);
+void lsTsFindPids(SceUInt8 *data, SceSize size, SceUInt16 *pmtPid, SceUInt16 *videoPid, SceUInt16 *videoType,
+	SceUInt16 *audioPid, char *patSaved, void *patCopy, char *pmtSaved, void *pmtCopy);
+void lsTsFindKeyFrame(SceUInt8 *data, SceSize size, SceInt64 target, SceUInt32 *position, SceUInt64 *distance,
+	SceInt64 *pts);
 
 #endif

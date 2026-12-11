@@ -254,6 +254,17 @@ int lsUtilParseDecimal(const char *string, int length, int *value)
 	return 0;
 }
 
+/* base to the power of a positive exponent; 0 for no exponent. */
+double lsUtilPow(double base, int exponent)
+{
+	double result = 0.0;
+	int i;
+
+	for (i = 0; i < exponent; i++)
+		result = result == 0.0 ? base : base * result;
+	return result;
+}
+
 /*
  * Converts a decimal (or "0x" hex) number with an optional fraction and exponent; each digit run
  * holds at most LS_UTIL_DECIMAL_MAX characters. The length is not used.

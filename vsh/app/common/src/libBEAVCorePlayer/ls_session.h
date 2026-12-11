@@ -68,6 +68,27 @@ typedef struct LsHost {
 	char data[] __attribute__((aligned(4)));
 } LsHost;
 
+/* The statistics of one host keys came from (names ours). */
+typedef struct LsKeyHost {
+	LsIoStats stats;
+	char *name;			/* the scheme and host part of the URL */
+	SceUInt32 hookRequests;		/* through a request hook */
+	SceUInt32 hookFailures;
+	SceUInt32 hookErrors;
+	SceUInt32 hookBadStatus;
+	SceUInt32 hookNotFound;
+	SceUInt32 hookForbidden;
+	SceUInt32 hookTimeouts;
+	SceUInt32 hookAborted;
+	SceUInt32 hookRefused;
+	float hookRateMinimum;
+	float hookRateMaximum;
+	float hookRateAverage;
+	struct LsKeyHost *next;
+	int firstSegment;		/* the segment number it was first reached for */
+	char data[] __attribute__((aligned(4)));
+} LsKeyHost;
+
 /* The statistics of one host segments came from (names ours). */
 typedef struct LsSegmentHost {
 	LsIoStats stats;
@@ -123,21 +144,23 @@ typedef struct LsSessionInfo {
 
 /* The parameters the cache thread opens a recording with. */
 typedef struct LsRecordParam {
-	int type;			/* 4: a segment */
+	int type;			/* LS_RECORD_TYPE_* */
 	int flags;			/* nothing in this build sets it */
-	int bandwidth;
-	int sequence;
+	int startTime;			/* milliseconds, of the segment in the playlist */
+	int reservedTime;			/* always 0 */
 	const char *url;
-	int keyMethod;
+	int keyMethod;			/* 0: the data is recorded decrypted */
 	const void *key;
 	const void *iv;
 	int discontinuity;
+	int bandwidth;			/* the variant's */
+	int sequence;			/* the media sequence, or the recorded index in a timeshift */
 	int duration;			/* milliseconds */
-	int number;
-	int targetDuration;
-	int programDateTime;
+	int dateTime;			/* always 0 */
 	SceUInt32 reserved[5];		/* nothing in this build touches them */
 } LsRecordParam;
+
+#define LS_RECORD_TYPE_SEGMENT	4
 
 /* A PTS with the stream position of the packet that carried it. */
 typedef struct LsPtsEntry {
@@ -293,8 +316,8 @@ typedef struct LsSession {
 	/* hosts reached, by what was fetched (LS_SESSION_FLAG_COUNT_HOSTS) */
 	LsHost *playlistHostHead;
 	LsHost *playlistHostTail;
-	LsHost *keyHostHead;
-	LsHost *keyHostTail;
+	LsKeyHost *keyHostHead;
+	LsKeyHost *keyHostTail;
 	LsSegmentHost *segmentHostHead;
 	LsSegmentHost *segmentHostTail;
 	LsSegmentHost *segmentHost;	/* of the segment being read */
@@ -507,6 +530,8 @@ void lsSessionCloseCrypto(LsSession *session);
 int lsSessionCloseSegment(LsSession *session, char keep, char truncate);
 int lsSessionRemoveRecorded(LsSession *session, const char *url, int number);
 void lsSessionClearResume(LsSession *session, char keepPids);
+void lsPtsCopyIndex(LsPtsEntry *entries, SceUInt32 capacity, const LsPtsEntry *index, SceUInt32 count,
+	char recordedOnly, SceUInt32 *copied);
 int lsSessionRecordIndex(LsSession *session, const LsPtsEntry *entries, SceUInt32 count, SceInt64 firstPts,
 	SceInt64 lastPts, SceInt64 base, const SceUInt8 *pat, const SceUInt8 *pmt, int bandwidth, int sequence);
 int lsSessionRecordSegment(LsSession *session, char previous);
@@ -516,6 +541,32 @@ int lsSessionLoadSwitchVariant(LsSession *session, const int *bandwidths);
 int lsSessionStart(int priority);
 void lsSessionStopThread(void);
 LsHost *lsSessionFindPlaylistHost(LsSession *session, const char *url);
+LsKeyHost *lsSessionFindKeyHost(LsSession *session, const char *url);
+LsSegmentHost *lsSessionFindSegmentHost(LsSession *session, const char *url);
+void lsSessionInfoInit(LsSessionInfo *info);
+int lsGetIoStats(const char *scheme, LsIoStats *stats);
+int lsStreamGetStats(LsStream *stream, LsStreamStats *stats);
+int lsStreamClearStats(LsStream *stream);
+int lsStreamGetSessionInfo(LsStream *stream, LsSessionInfo *info);
+int lsStreamGetPlaylistHostCount(LsStream *stream, SceUInt32 *count);
+int lsStreamGetPlaylistHost(LsStream *stream, SceUInt32 index, LsHost **host);
+int lsStreamGetKeyHostCount(LsStream *stream, SceUInt32 *count);
+int lsStreamGetKeyHost(LsStream *stream, SceUInt32 index, LsKeyHost **host);
+int lsStreamGetSegmentHostCount(LsStream *stream, SceUInt32 *count);
+int lsStreamGetSegmentHost(LsStream *stream, SceUInt32 index, LsSegmentHost **host);
+int lsStreamGetTransportInfo(LsStream *stream, void *info);
+int lsSessionOpenRecord(LsSession *session, const SceUInt64 *position, const int *start, const SceUInt32 *duration);
+void lsSessionWaitRecord(LsSession *session, const char *data, SceUInt32 size);
+int lsSessionCloseRecord(LsSession *session);
+int lsSessionTruncateRecord(LsSession *session, SceUInt64 length);
+int lsSessionFindRequestedProgram(const LsStream *stream, const LsSession *session, SceUInt32 *index);
+int lsSessionCheckRequestedVariant(const LsStream *stream, const LsSession *session);
+int lsStreamSetProgram(LsStream *stream, int program);
+int lsStreamSetVariant(LsStream *stream, int variant);
+int lsStreamFindVariant(LsStream *stream, int variant, struct LsPlaylist **playlist, int *programId, int *index);
+int lsStreamGetVariantUri(LsStream *stream, int variant, char *uri, SceSize *size);
+int lsStreamGetVariantResolution(LsStream *stream, int variant, int *width, int *height);
+int lsStreamGetVariantCodecs(LsStream *stream, int variant, char *codecs, SceSize *size);
 void lsSessionFreeHosts(LsSession *session);
 
 /* ls_transfer.cpp */

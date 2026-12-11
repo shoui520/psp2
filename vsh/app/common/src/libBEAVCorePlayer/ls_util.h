@@ -20,6 +20,7 @@ int lsUtilIsDigit(char character);
 int lsUtilIsHexDigit(char character);
 int lsUtilIsAlnum(char character);
 int lsUtilParseDecimal(const char *string, int length, int *value);
+double lsUtilPow(double base, int exponent);
 int lsUtilAtof(const char *string, int length, float *value);
 
 #endif

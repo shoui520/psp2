@@ -5,6 +5,7 @@
 #include <kernel/processmgr.h>
 #include <libkernel/libkernel.h>
 #include "ls_globals.h"
+#include "ls_m3u8.h"
 #include "ls_mem.h"
 #include "ls_session.h"
 #include "ls_stream.h"
@@ -369,6 +370,52 @@ int lsStreamEndSession(LsStream *stream, LsSession *session)
 		session->endOfStream = 1;
 		if (stream->queueWaiting)
 			lsSemaSignal(stream->queueSema);
+	}
+	lsMutexUnlock(mutex);
+	return 0;
+}
+
+/* Asks the stream's sessions for a program; fails when the session's program list lacks it. */
+int lsStreamSetProgram(LsStream *stream, int program)
+{
+	LsMutex *mutex;
+	LsSession *session;
+	SceUInt32 index;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	mutex = g_lsGlobals.mutex;
+	lsMutexLock(mutex, 0);
+	session = stream->session;
+	stream->requestedProgram = program;
+	if (session != 0 && (index = 0, lsSessionFindRequestedProgram(stream, session, &index) != 0)) {
+		lsMutexUnlock(mutex);
+		return LS_ERROR_NO_PROGRAMS;
+	}
+	lsMutexUnlock(mutex);
+	return 0;
+}
+
+/* Asks the stream's sessions for a variant by index; a variant drops a requested bandwidth. */
+int lsStreamSetVariant(LsStream *stream, int variant)
+{
+	LsMutex *mutex;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	mutex = g_lsGlobals.mutex;
+	lsMutexLock(mutex, 0);
+	if (stream->requestedVariant != variant)
+		stream->variantChanged = 1;
+	stream->requestedVariant = variant;
+	if (variant >= 0 && (stream->requestedBandwidth = 0, stream->session != 0) &&
+		lsSessionCheckRequestedVariant(stream, stream->session) != 0) {
+		lsMutexUnlock(mutex);
+		return LS_ERROR_INVALID_VARIANT;
 	}
 	lsMutexUnlock(mutex);
 	return 0;
@@ -1097,6 +1144,126 @@ int lsStreamGetVariantBandwidths(LsStream *stream, SceUInt32 *kbps, SceSize size
 		result = 0;
 	}
 	lsMutexUnlock(mutex);
+	return result;
+}
+
+/*
+ * The playlist, program id and variant index a variant query reads: the playing variant when
+ * variant is negative.
+ */
+int lsStreamFindVariant(LsStream *stream, int variant, LsPlaylist **playlist, int *programId, int *index)
+{
+	int result = LS_ERROR_NO_SESSION;
+	LsSession *session;
+
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	session = stream->session;
+	if (session != 0) {
+		LsPlaylist *found = session->playlist;
+
+		if (found != 0) {
+			SceUInt32 program = session->programIndex;
+			SceUInt32 *counts;
+
+			result = LS_ERROR_INVALID_VARIANT;
+			counts = session->variantCounts;
+			if (program >= session->listedPrograms)
+				program = 0;
+			if (counts != 0 && counts[program] != 0) {
+				SceUInt32 current = session->variantIndex;
+
+				*index = current;
+				if (variant >= 0) {
+					*index = variant;
+					current = variant;
+				}
+				if (session->variantBandwidths[program] != 0 && current < counts[program]) {
+					*playlist = found;
+					result = 0;
+					*programId = session->programIds[program];
+				}
+			}
+		} else {
+			result = LS_ERROR_NO_PLAYLIST;
+		}
+	}
+	lsMutexUnlock(g_lsGlobals.mutex);
+	return result;
+}
+
+/* A variant's URI from the master playlist. */
+int lsStreamGetVariantUri(LsStream *stream, int variant, char *uri, SceSize *size)
+{
+	LsPlaylist *playlist = 0;
+	int programId = 0;
+	int index = 0;
+	int result;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (size == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	result = lsStreamFindVariant(stream, variant, &playlist, &programId, &index);
+	if (result == 0) {
+		int found = lsPlaylistGetVariantInfo(playlist, programId, index, uri, size, 0, 0, 0, 0, 0);
+
+		if (found == LS_M3U8_ERROR_NOT_LOADED)
+			result = LS_ERROR_NO_PLAYLIST;
+		else if (found == LS_M3U8_ERROR_FAILED)
+			result = LS_ERROR_INVALID_BUFFER;
+	}
+	return result;
+}
+
+/* A variant's RESOLUTION attribute. */
+int lsStreamGetVariantResolution(LsStream *stream, int variant, int *width, int *height)
+{
+	LsPlaylist *playlist = 0;
+	int programId = 0;
+	int index = 0;
+	int result;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (width == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	if (height == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	result = lsStreamFindVariant(stream, variant, &playlist, &programId, &index);
+	if (result == 0 && lsPlaylistGetVariantInfo(playlist, programId, index, 0, 0, 0, 0, 0, width, height) != 0)
+		result = LS_ERROR_NO_PLAYLIST;
+	return result;
+}
+
+/* A variant's CODECS attribute. */
+int lsStreamGetVariantCodecs(LsStream *stream, int variant, char *codecs, SceSize *size)
+{
+	LsPlaylist *playlist = 0;
+	int programId = 0;
+	int index = 0;
+	int result;
+
+	if (!g_lsGlobals.initialized)
+		return LS_ERROR_NOT_INITIALIZED;
+	if (stream == 0)
+		return LS_ERROR_INVALID_HANDLE;
+	if (codecs == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	if (size == 0)
+		return LS_ERROR_INVALID_ARGUMENT;
+	result = lsStreamFindVariant(stream, variant, &playlist, &programId, &index);
+	if (result == 0) {
+		int found = lsPlaylistGetVariantInfo(playlist, programId, index, 0, 0, 0, codecs, size, 0, 0);
+
+		if (found == LS_M3U8_ERROR_NOT_LOADED)
+			result = LS_ERROR_NO_PLAYLIST;
+		else if (found == LS_M3U8_ERROR_FAILED)
+			result = LS_ERROR_INVALID_BUFFER;
+	}
 	return result;
 }
 

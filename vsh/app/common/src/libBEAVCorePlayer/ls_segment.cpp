@@ -12,6 +12,140 @@
 #include "ls_pts.h"
 
 /*
+ * Starts recording the segment being read into the cache, unless the session keeps nothing or
+ * the playlist has it recorded already. position, start and duration override the session's.
+ */
+int lsSessionOpenRecord(LsSession *session, const SceUInt64 *position, const int *start, const SceUInt32 *duration)
+{
+	int result = 0;
+	char keepKey = 0;
+
+	if (g_lsGlobals.cache != 0 && session->keyed) {
+		SceUInt32 flags = session->flags;
+
+		if (!(flags & LS_SESSION_FLAG_NO_CACHE) && !(flags & LS_SESSION_FLAG_RECORDING) &&
+			(g_lsGlobals.flags & LS_FLAG_CACHE_SEGMENTS) && !session->abort && !session->recording &&
+			!session->seekState) {
+			int index = session->segmentIndex;
+			LsPlaylist *playlist = session->playlist;
+			bool recorded = 0;
+
+			lsMutexUnlock(g_lsGlobals.mutex);
+			lsPlaylistIsRecorded(playlist, index, &recorded);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			flags = session->flags;
+			if (!recorded) {
+				char *full = 0;
+				int sequence;
+				SceUInt32 length;
+				char segmentRead;
+				LsStream *stream;
+				SceUInt64 end;
+				SceUInt64 size;
+				int error;
+
+				session->recordParam.type = LS_RECORD_TYPE_SEGMENT;
+				session->recordParam.url = session->url;
+				session->recordParam.startTime = start != 0 ? *start : session->segmentStart;
+				session->recordParam.reservedTime = 0;
+				session->recordParam.keyMethod = 0;
+				session->recordParam.key = 0;
+				session->recordParam.iv = 0;
+				session->recordParam.discontinuity = 0;
+				session->recordParam.bandwidth = session->variantBandwidth;
+				session->recordParam.duration = duration != 0 ? *duration : session->segmentDuration;
+				session->recordParam.dateTime = 0;
+				sequence = index;
+				if (!(flags & LS_SESSION_FLAG_TIMESHIFT))
+					sequence = session->segmentSequence;
+				session->recordParam.sequence = sequence;
+				error = 0;
+				segmentRead = session->segmentRead;
+				stream = session->stream;
+				end = position != 0 ? *position : session->segmentPosition;
+				if (segmentRead) {
+					size = 0;
+				} else {
+					SceUInt32 packet;
+
+					if (session->keySize == 0 || (flags & LS_SESSION_FLAG_UNALIGNED))
+						packet = LS_TS_PACKET_SIZE;
+					else
+						packet = session->keySize;
+					size = end - end % packet;
+				}
+				session->recordError = error;
+				result = lsCacheRequestCreate(stream, stream->readBuffer, size, &session->recordParam,
+					&session->recordHandle, &session->recordError);
+				if (result == 0) {
+					int number;
+
+					length = session->keySize;
+					session->recordPosition = 0;
+					session->recordStart = 0;
+					session->recording = 1;
+					if (length != 0 && !(session->flags & LS_SESSION_FLAG_UNALIGNED))
+						keepKey = 1;
+					number = session->segmentNumber;
+					lsMutexUnlock(g_lsGlobals.mutex);
+					lsPlaylistRecordSegment(playlist, number, index, keepKey, 1, full);
+					lsMutexLock(g_lsGlobals.mutex, 0);
+				}
+			}
+		}
+	}
+	return result;
+}
+
+/* Waits for the recording's writes: those of data when given, else all of them. */
+void lsSessionWaitRecord(LsSession *session, const char *data, SceUInt32 size)
+{
+	if (session->recording && !session->abort) {
+		SceUInt64 start = sceKernelGetProcessTimeWide();
+		LsStream *stream = session->stream;
+
+		if (data != 0)
+			lsCacheWaitWrites(stream, data, size);
+		else
+			lsCacheWaitHandle(stream, &session->recordHandle);
+		session->recordTime += sceKernelGetProcessTimeWide() - start;
+	}
+}
+
+/* Closes the recording, waiting for its writes. */
+int lsSessionCloseRecord(LsSession *session)
+{
+	int result = lsCacheRequestClose(session->stream, &session->recordHandle);
+
+	if (result == 0) {
+		if (session->recording && !session->abort) {
+			SceUInt64 start = sceKernelGetProcessTimeWide();
+
+			lsCacheWaitHandle(session->stream, &session->recordHandle);
+			session->recordTime += sceKernelGetProcessTimeWide() - start;
+		}
+		session->recording = 0;
+		session->recordHandle = 0;
+	}
+	return result;
+}
+
+/* Cuts the recording back to length bytes. */
+int lsSessionTruncateRecord(LsSession *session, SceUInt64 length)
+{
+	int result = 0;
+
+	if (session->recording && !session->abort && length <= session->recordPosition) {
+		result = lsCacheRequestTruncate(session->stream, &session->recordHandle, length, &session->recordError);
+		if (result == 0) {
+			session->recordPosition = length;
+			session->recordStart = length;
+		}
+	}
+	return result;
+}
+
+/*
  * Ends the segment being read. Unless keep is set, the recording of it is closed, cut back to
  * whole packets first when truncate is set and it stopped short of the segment's end; then the
  * cached copy and the transport handle are closed.
