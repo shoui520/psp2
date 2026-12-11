@@ -1875,7 +1875,7 @@ int lsSessionSettleSegmentPts(LsSession *session)
 	SceInt64 pcr;
 	SceUInt32 duration;
 
-	if (session->demuxStarted) {
+	if (session->packedAudio) {
 		if (videoPts == LS_PTS_INVALID)
 			return LS_ERROR_NO_PLAYLIST;
 		duration = 90 * session->segmentDuration;
@@ -1998,7 +1998,7 @@ int lsSessionMatchSwitchPts(LsSession *session)
 		videoTarget = session->audioIndex->pts;
 	pcrMatched = pcrTarget;
 	videoMatched = videoTarget;
-	if (!session->demuxStarted) {
+	if (!session->packedAudio) {
 		if (session->audioLimitPts != 0) {
 			SceUInt32 read = session->videoIndexRead;
 			SceUInt32 left = session->pcrIndexCount - read;
@@ -2139,7 +2139,7 @@ int lsSessionMatchSwitchPts(LsSession *session)
 	} else {
 		videoDistance = 0;
 	}
-	if (session->demuxStarted) {
+	if (session->packedAudio) {
 		session->videoKeyPts = session->firstPcr;
 		session->videoKeyPosition = session->videoPosition;
 		session->audioKeyPosition = session->audioPosition;
@@ -2319,8 +2319,8 @@ int lsSessionSeekSwitchVariant(LsSession *session, const int *bandwidths)
 		if ((state == 1 && (result = lsSessionSettleSegmentPts(session), state = session->seekState, result != 0)) ||
 			(videoPts = session->lastVideoPts) == LS_PTS_INVALID ||
 			(audioPts = session->lastAudioPts) == LS_PTS_INVALID ||
-			((session->demuxStarted || session->previousIndexCount == 0) &&
-				(!session->demuxStarted || session->audioIndexCount == 0))) {
+			((session->packedAudio || session->previousIndexCount == 0) &&
+				(!session->packedAudio || session->audioIndexCount == 0))) {
 			session->demuxReset = 0;
 			session->liveEdge = 0;
 			if ((g_lsGlobals.flags & LS_FLAG_CONTINUOUS) && state)
@@ -2352,7 +2352,7 @@ int lsSessionSeekSwitchVariant(LsSession *session, const int *bandwidths)
 		SceInt64 lastAudioPts;
 		SceInt64 videoPts;
 
-		if (session->stream->sessionBytes != 0 && !session->demuxStarted && session->previousIndexCount != 0) {
+		if (session->stream->sessionBytes != 0 && !session->packedAudio && session->previousIndexCount != 0) {
 			LsPtsEntry *previous = session->previousIndex;
 			SceInt64 first;
 
@@ -2597,7 +2597,7 @@ __attribute__((noinline)) char lsSessionNextSegmentContinues(LsSession *session)
 {
 	char continues = 0;
 
-	if ((g_lsGlobals.flags & LS_FLAG_CONTINUOUS) && !session->demuxStarted) {
+	if ((g_lsGlobals.flags & LS_FLAG_CONTINUOUS) && !session->packedAudio) {
 		int number = session->currentSequence;
 
 		if (session->live && number >= session->variantLastNumbers[session->variantIndex]) {

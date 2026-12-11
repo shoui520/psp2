@@ -78,6 +78,9 @@
 #define LS_ERROR_SWITCH_PENDING		((int)0x9008001A)	/* the switched variant has not reached the old PTS yet */
 #define LS_ERROR_NOT_INITIALIZED	((int)0xC0010003)
 #define LS_ERROR_VERSION		((int)0xC0010007)
+#define LS_ERROR_AUDIO_INVALID		((int)0x80010016)	/* not what was looked for, or not enough of it */
+#define LS_ERROR_AUDIO_INCOMPLETE	((int)0x80010025)	/* the packed audio header continues in the next read */
+#define LS_ERROR_NO_AUDIO_FRAME		((int)0xC0800003)	/* the packed audio segment has no ADTS frame */
 #define LS_ERROR_NO_MEMORY		((int)0xC001000D)
 #define LS_SEGMENT_LENGTH_UNKNOWN	0x06400000	/* what a segment of no known length is taken to hold */
 #define LS_ERROR_NO_HOST		((int)0xC0200003)	/* no host record at the index */

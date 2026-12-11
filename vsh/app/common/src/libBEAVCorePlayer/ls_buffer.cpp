@@ -1082,7 +1082,7 @@ int lsStreamGetPcrIndex(LsStream *stream, LsPtsRange *range, LsPtsEntry *entries
 				SceInt64 first;
 				SceInt64 last;
 
-				if (!session->demuxStarted && (first = session->segmentFirstVideoPts) != LS_PTS_INVALID &&
+				if (!session->packedAudio && (first = session->segmentFirstVideoPts) != LS_PTS_INVALID &&
 					(last = session->segmentLastVideoPts) != LS_PTS_INVALID) {
 					range->first = first;
 					range->last = last;
@@ -1317,12 +1317,12 @@ int lsStreamBufferBeginWrite(LsStream *stream, LsSession *session, SceSize size,
 			span->info.number == session->segmentInfo.number &&
 			span->info.bandwidth == session->segmentInfo.bandwidth &&
 			!((session->segmentInfo.flags ^ span->info.flags) & LS_SEGMENT_INFO_KEYED)) {
-			span->limit = session->segmentPosition + (SceUInt32)session->packetCount;
+			span->limit = session->segmentPosition + (SceUInt32)session->audioOverhead;
 		} else if (lsStreamBufferNextSpan(stream) != 0) {
 			span = 0;
 		} else {
 			span = stream->spanCurrent;
-			span->limit = session->segmentPosition + (SceUInt32)session->packetCount;
+			span->limit = session->segmentPosition + (SceUInt32)session->audioOverhead;
 			span->readBytes = 0;
 			span->writtenBytes = 0;
 			span->startTime = session->segmentStart;
@@ -1390,7 +1390,7 @@ int lsStreamBufferEndWrite(LsStream *stream, LsSession *session, SceSize written
 			if (keySize != 0)
 				block = (keySize + LS_TS_PACKET_SIZE - 1) / keySize * keySize;
 			if (paced && keySize != 0 && session->recordWritten < block &&
-				total >= session->segmentLength + (SceUInt32)session->packetCount)
+				total >= session->segmentLength + (SceUInt32)session->audioOverhead)
 				span->limit = total;
 		}
 		buffered = stream->bufferedBytes + written;

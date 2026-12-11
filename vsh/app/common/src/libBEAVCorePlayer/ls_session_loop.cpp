@@ -336,12 +336,12 @@ int lsSessionDeliverBlock(LsStream *stream, LsSession *session, const char *data
 		session->audioDts = session->audioPts;
 		session->seekPts = session->pcrBase;
 		session->seekVideoPts = session->pcrPosition;
-		if (session->demuxStarted) {
-			if (session->indexLast != 0) {
-				size -= session->indexLast;
+		if (session->packedAudio) {
+			if (session->metadataBytes != 0) {
+				size -= session->metadataBytes;
 				session->segmentInfo.flags |= LS_SEGMENT_INFO_DATA;
-				session->segmentInfo.dataIndex = session->indexFirst;
-				lsSessionWriteDemuxed(stream, session, &data, &session->indexLast, 0);
+				session->segmentInfo.dataIndex = session->metadataSize;
+				lsSessionWriteDemuxed(stream, session, &data, &session->metadataBytes, 0);
 				if (!keepSpan)
 					lsStreamBufferRewindSpan(stream);
 				session->segmentInfo.dataIndex = 0;
@@ -384,7 +384,7 @@ void lsSessionResetState(LsSession *session)
 	session->cryptoHandle = 0;
 	session->segmentPosition = 0;
 	session->segmentSize = 0;
-	session->packetCount = 0;
+	session->audioOverhead = 0;
 	session->recordWritten = 0;
 	session->segmentLength = 0;
 	session->segmentEnd = 0;
@@ -439,9 +439,9 @@ void lsSessionResetState(LsSession *session)
 	session->videoIndexRead = 0;
 	session->videoIndexWrite = 0;
 	session->videoIndexCount = 0;
-	session->indexLast = 0;
-	session->indexSeek = -1;
-	session->indexFirst = 0;
+	session->metadataBytes = 0;
+	session->metadataCrc = 0xFFFFFFFF;
+	session->metadataSize = 0;
 	session->resyncPending = 0;
 	session->segmentCountTotal = 0;
 	session->pcrFound = 0;
@@ -659,7 +659,7 @@ void lsSessionAlignReadSize(const LsStream *stream, const LsSession *session, Sc
 	keySize = session->keySize;
 	want = *size;
 	if (keySize != 0) {
-		if (session->demuxStarted) {
+		if (session->packedAudio) {
 			if (want > stream->chunkBytes / 2)
 				*size = stream->chunkBytes / 2;
 		} else if (want < session->recordWritten) {
@@ -674,7 +674,7 @@ void lsSessionAlignReadSize(const LsStream *stream, const LsSession *session, Sc
 		} else {
 			*size = (SceUInt32)session->recordWritten;
 		}
-	} else if (session->demuxStarted) {
+	} else if (session->packedAudio) {
 		if (want > stream->chunkBytes / 2)
 			*size = stream->chunkBytes / 2;
 	} else if (session->recordWritten != want && want > LS_TS_PACKET_SIZE) {

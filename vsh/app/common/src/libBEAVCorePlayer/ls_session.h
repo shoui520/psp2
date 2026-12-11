@@ -186,6 +186,36 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_ERROR_STALLED	(-12)	/* nothing delivered for the stall timeout */
 #define LS_TS_PACKET_SIZE		188
 
+/*
+ * The conversion of a packed audio segment (ID3 tags, the first with Apple's PRIV timestamp, then
+ * ADTS frames) to a transport stream, kept between reads.
+ */
+typedef struct LsPackedAudio {
+	SceInt64 pts;			/* 90 kHz, of the next PES */
+	double frameDuration;		/* microseconds, of the frames gathered for the next PES */
+	const SceUInt8 *metadata;	/* the ID3 APIC frame still to send */
+	SceUInt32 metadataLeft;		/* its bytes still to send */
+	SceUInt32 metadataHeader;	/* the bytes before the picture */
+	SceUInt32 metadataCrc;		/* of the picture */
+	char state;			/* LS_PACKED_AUDIO_STATE_* */
+	char timestampFound;
+	char syncFound;			/* an ADTS frame was found */
+} LsPackedAudio;
+
+#define LS_PACKED_AUDIO_STATE_START	0
+#define LS_PACKED_AUDIO_STATE_TIMESTAMP	1	/* looking for the timestamp */
+#define LS_PACKED_AUDIO_STATE_METADATA	2	/* sending the picture */
+#define LS_PACKED_AUDIO_STATE_FIRST	3	/* looking for the first frame */
+#define LS_PACKED_AUDIO_STATE_TABLES	4	/* sending the PAT, PMT and first PES */
+#define LS_PACKED_AUDIO_STATE_FRAMES	5
+
+/* Where the timestamp search stopped when a read ended inside it. */
+typedef struct LsPackedAudioStatus {
+	int error;			/* LS_ERROR_AUDIO_INCOMPLETE while incomplete */
+	SceUInt32 privLeft;		/* of the PRIV frame's header still to compare */
+	SceUInt32 skip;			/* of the ID3 tag still to skip */
+} LsPackedAudioStatus;
+
 /* A recording session's index of a recorded segment: its PTS range, the PAT and PMT to start it
  * with, and its entries (LsRecordIndexEntry), freed with the segment. */
 typedef struct LsRecordIndex {
@@ -406,10 +436,10 @@ typedef struct LsSession {
 	int indexCount;
 	SceUInt32 indexDropped;
 	SceUInt32 indexSkipped;
-	int packetCount;
-	SceUInt32 indexFirst;
-	SceUInt32 indexLast;
-	int indexSeek;
+	int audioOverhead;		/* what converting packed audio added to the segment's bytes */
+	SceUInt32 metadataSize;		/* of the ID3 picture sent ahead of a packed audio segment */
+	SceUInt32 metadataBytes;	/* of the transport packets carrying it */
+	SceUInt32 metadataCrc;		/* of the last picture sent, to send each one once; -1 for none */
 	/* PTS tables, LS_SESSION_PTS_ENTRIES each, after the session */
 	LsPtsEntry *pcrIndex;
 	LsPtsEntry *videoIndex;
@@ -446,20 +476,8 @@ typedef struct LsSession {
 	SceSize ivSize;			/* of iv, 0 when the segments have none */
 	SceSize keySize;		/* of key, 0 before it is known */
 	int keyPending;			/* nothing in this build touches it */
-	SceInt64 demuxPts;
-	SceUInt32 demuxSize;
-	SceUInt32 demuxCount;
-	SceUInt32 demuxPackets;
-	SceUInt32 demuxBytes;
-	SceUInt32 demuxSkipped;
-	SceUInt32 demuxErrors;
-	SceUInt8 demuxState;
-	SceUInt8 demuxVideo;
-	SceUInt8 demuxAudio;
-	int demuxFlags;
-	int demuxError;
-	int demuxLast;
-	SceUInt32 demuxCounter;
+	LsPackedAudio audioConverter;
+	LsPackedAudioStatus audioStatus;
 	SceUInt16 demuxPid;		/* nothing in this build touches it */
 	SceUInt16 videoPid;		/* 0xFFFF before the PMT gives it */
 	SceUInt16 pmtPid;
@@ -504,8 +522,8 @@ typedef struct LsSession {
 	char pcrFound;
 	char repositioned;		/* restarts from a set number, with the restart threshold */
 	char syncDone;
-	char demuxStarted;
-	char indexValid;
+	char packedAudio;		/* the segments are ADTS audio with ID3 timestamps, converted to TS */
+	char metadataSent;
 	char demuxReset;
 	char liveEdge;
 	char failingOver;		/* lsSessionFailOver is trying other variants */
@@ -634,5 +652,9 @@ char lsSessionNextTrickSegment(LsStream *stream, LsSession *session);
 char lsSessionWaitWhilePaused(LsStream *stream, LsSession *session);
 SceUInt32 lsSessionReadSize(LsStream *stream, LsSession *session, char *whole);
 void lsSessionAlignReadSize(const LsStream *stream, const LsSession *session, SceUInt32 *size, char **buffer);
+
+/* ls_packed_audio.cpp */
+int lsSessionConvertPackedAudio(LsSession *session, const SceUInt8 *data, SceSize size, SceUInt8 *out,
+	SceSize *written);
 
 #endif

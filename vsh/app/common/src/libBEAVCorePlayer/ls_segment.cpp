@@ -413,7 +413,7 @@ int lsSessionOpenSegment(LsSession *session, const char *url)
 			host = lsSessionFindSegmentHost(session, url);
 			io = session->io;
 		}
-		if (session->demuxStarted || session->deliveredPosition == 0) {
+		if (session->packedAudio || session->deliveredPosition == 0) {
 			error = lsIoOpen(session, io, url, 0, g_lsGlobals.openTimeoutMs, &session->handle, &host->stats);
 			session->openPosition = 0;
 		} else {
@@ -525,7 +525,7 @@ int lsSessionOpenSegment(LsSession *session, const char *url)
 			length -= length % LS_TS_PACKET_SIZE;
 		session->segmentPosition = length;
 		session->recordWritten = length;
-		session->packetCount = 0;
+		session->audioOverhead = 0;
 		session->segmentLength = 0;
 		session->segmentEnd = 0;
 		session->segmentOffset = 0;
@@ -747,7 +747,7 @@ void lsSessionSetRecordedDuration(LsSession *session)
 	SceUInt32 duration;
 	LsPlaylist *playlist;
 
-	if (session->demuxStarted) {
+	if (session->packedAudio) {
 		if (session->segmentLastPts == LS_PTS_INVALID || session->segmentFirstPts == LS_PTS_INVALID ||
 			session->ptsOffset == 0)
 			return;
