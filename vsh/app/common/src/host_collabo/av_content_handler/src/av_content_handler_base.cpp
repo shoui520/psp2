@@ -10,6 +10,7 @@
 #include <module/module.h>
 #include <dir/dir.h>
 #include <common/string_util.h>
+#include <common/path.h>
 #include <file/localfile.h>
 #include <kernel/iofilemgr.h>
 #include <job/job.h>
@@ -20,6 +21,9 @@
 #include <content_operation/content_operation.h>
 #include <rtc.h>
 #include <power/power.h>
+
+/* importObjects() calls the copy of a property request out of line */
+PAF_VECTOR_NOINLINE_COPY(int)
 
 /* the database's open flags, as the metagen session's */
 #define AVCH_DB_OPEN_FLAGS		0x10000006
@@ -101,7 +105,7 @@ AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
 	  m_cancelLock(new paf::thread::RMutex("SceHostAvchCancelLock", 0)),
 	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
 	  m_folderHandler(NULL), m_rawItemCb(NULL), m_itemCb(NULL), m_itemArg(NULL),
-	  m_currentParam(isCanceledCallback, this), m_copyMode(1), m_sharedConnection(false),
+	  m_currentParam(isCanceledCallback, this), m_nextImportId(1), m_sharedConnection(false),
 	  m_cancelCount(0), m_queriedParent(-1), m_maxFileSize(0), m_numOfObjects(0),
 	  m_numOfObjectsParent(-1), m_sema(-1), m_accessCount(0), m_paused(false),
 	  m_contentOperation(NULL), m_metagen(NULL), m_hostConnection(NULL)
@@ -1719,6 +1723,182 @@ int AvContentHandlerBase::getPropertyValue(const int *propertyId, SceUInt64 ohfi
 		ret = getThumbnail(ohfi, 1, value, NULL);
 	else
 		ret = readMetadataProperty(this, propertyId, ohfi, value);
+	return ret;
+}
+
+/* SceMtpClient's answer to an import the host had sent already: the object is there (name ours) */
+#define AVCH_MTP_ERROR_ALREADY_IMPORTED	((int)0x80540011)
+
+/*
+ * Receives an item's data into its import folder: a part file left by a paused copy is resumed
+ * from its size. A file whose name is all extension is renamed to "<folder>-<extension>".
+ */
+int AvContentHandlerBase::receiveItemData(HostAvchCopyItem *item)
+{
+	if (m_mtpClientManager == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	SceUInt64 importedOhfi = (SceUInt64)-3;
+	paf::string path = item->m_dir + "/" + item->m_fileName;
+	int ret;
+
+	item->m_statusMgr->m_partPath = path;
+
+	bool partFound = paf::LocalFile::IsFile(path.c_str());
+
+	if (item->m_fileNameSet && partFound) {
+		paf::LocalFileStat stat;
+
+		item->m_resumeOffset = (SceUInt64)-1;
+		if (paf::LocalFile::Getstat(path.c_str(), &stat) == 0)
+			item->m_resumeOffset = stat.st_size;
+
+		SceUInt64 size = item->m_size - item->m_resumeOffset;
+
+		if (!(size > 0))
+			return SCE_OK;
+		ret = m_mtpClientManager->ResumeImportObject(toMtpHandle(item->m_srcHandle),
+							     item->m_resumeOffset, size, path.c_str(),
+							     &importedOhfi);
+	} else {
+		ret = m_mtpClientManager->ImportObject(toMtpHandle(item->m_srcHandle),
+						       item->m_dir.c_str(), item->m_dir.length() + 1,
+						       &importedOhfi, item->m_fileName.c_str());
+	}
+	if (ret != SCE_OK && ret != AVCH_MTP_ERROR_ALREADY_IMPORTED) {
+		item->m_path = item->m_dir + "/" + item->m_fileName;
+		return ret;
+	}
+
+	MtpClientObjectData data;
+
+	ret = m_mtpClientManager->GetObjectData(importedOhfi, &data);
+	if (ret != SCE_OK)
+		return ret;
+	item->m_path = data.path;
+
+	paf::string dir;
+	paf::string name;
+	paf::string ext;
+	paf::string oldPath;
+
+	paf::common::path::Split(item->m_path, dir, name);
+	paf::common::path::SplitExt(item->m_path, dir, ext);
+	if (name == ext) {
+		oldPath = item->m_path;
+		item->m_path = dir + "-" + ext;
+		ret = sceIoRename(oldPath.c_str(), item->m_path.c_str());
+		if (ret != SCE_OK)
+			return ret;
+	}
+	return ret;
+}
+
+/* the high word of an imported file's id; the low word counts the imports (name ours) */
+#define AVCH_IMPORT_ID_TAG	0x1234
+/* the longest name an imported file is given */
+#define AVCH_IMPORT_NAME_MAX	192
+
+/*
+ * Copies one object from the host into the preview folder, outside the database: the file is
+ * remembered under a new id that deleteImportedObject() and registerImportedObject() take.
+ */
+int AvContentHandlerBase::importObjects(const void *request, void *result, HostAvchStatusMgr *status,
+					int option)
+{
+	const HostAvchObjectRequest *object = static_cast<const HostAvchObjectRequest *>(request);
+	HostAvchImportResult *imported = static_cast<HostAvchImportResult *>(result);
+	int ret;
+
+	status->start(NULL);
+	status->startNotifier(this);
+
+	paf::string dir = getPreviewPath();
+
+	paf::Dir::CreateRecursive(dir.c_str());
+	m_mtpClientManager->BeginLargeBuffer();
+	status->SetState(7, NULL);
+	do {
+		HostAvchMetadataRequest metadata(object->m_ohfi);
+		paf::vector<int> ids;
+
+		ids.push_back(HOST_AVCH_PROPERTY_CONTENT_SIZE);
+		ids.push_back(HOST_AVCH_PROPERTY_HOST_FILE_NAME);
+		metadata.m_propertyIds = ids;
+
+		HostAvchPropertyList list;
+
+		ret = getSpecifiedMetadata(metadata, &list, status);
+		if (ret != SCE_OK)
+			break;
+
+		HostAvchPropertyValue sizeValue;
+		HostAvchPropertyValue nameValue;
+
+		ret = list.Get(HOST_AVCH_PROPERTY_CONTENT_SIZE, &sizeValue);
+		if (ret != SCE_OK)
+			break;
+		if (m_maxFileSize > 0 && sizeValue.m_int64 > m_maxFileSize) {
+			ret = SCE_AVCH_ERROR_TOO_LARGE_SIZE;
+			break;
+		}
+		ret = list.Get(HOST_AVCH_PROPERTY_HOST_FILE_NAME, &nameValue);
+		if (ret != SCE_OK)
+			break;
+		status->SetState(8, NULL);
+
+		SceUInt32 size = sizeValue.m_int64;
+
+		status->setItemCount(1, size);
+		if (isCanceled(status)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+			break;
+		}
+
+		HostAvchCopyItem item(status, object->m_ohfi);
+
+		item.m_dir = dir;
+		item.m_size = size;
+
+		paf::string fileName;
+
+		if (nameValue.m_string.size() > AVCH_IMPORT_NAME_MAX)
+			avchTruncateFileName(nameValue.m_string, &fileName, AVCH_IMPORT_NAME_MAX,
+					     AVCH_IMPORT_NAME_MAX);
+		else
+			fileName = nameValue.m_string;
+		item.m_fileName = fileName;
+		status->SetState(23, &item);
+		ret = receiveItemData(&item);
+		status->SetState(24, &item);
+		if (ret != SCE_OK) {
+			avchRemoveFileAndDir(item.m_path.c_str(), NULL);
+			break;
+		}
+		imported->m_path = item.m_path;
+
+		HostAvchFileRecord record;
+
+		record.m_ohfi = object->m_ohfi;
+		record.m_path = item.m_path;
+		record.m_size = 0;
+
+		SceUInt64 id = ((SceUInt64)AVCH_IMPORT_ID_TAG << 32) | m_nextImportId;
+
+		paf::pair<SceUInt64, HostAvchFileRecord> entry(id, record);
+
+		m_importedFiles.insert(entry);
+		if (m_nextImportId == 0xFFFFFFFF)
+			m_nextImportId = 1;
+		else
+			m_nextImportId++;
+		imported->m_id = id;
+	} while (0);
+	if (ret == SCE_OK)
+		status->SetState(39, NULL);
+	status->stopNotifier();
+	m_mtpClientManager->EndLargeBuffer();
 	return ret;
 }
 

@@ -8,6 +8,7 @@
 #include <std/string>
 #include <file/localfile.h>
 #include <common/string_util.h>
+#include <kernel/iofilemgr.h>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 #include <content_operation/content_operation.h>
@@ -755,6 +756,217 @@ int AvContentHandlerMedia::registerItemFolder(HostAvchCopyItem *item, int kind)
 			ret = SCE_AVCH_ERROR_ABORTED;
 		}
 	}
+	return ret;
+}
+
+/* the steps of a group file's register (names ours) */
+#define AVCH_GROUP_STEP_START		0
+#define AVCH_GROUP_STEP_PROPERTIES	1
+#define AVCH_GROUP_STEP_FOLDER		2
+#define AVCH_GROUP_STEP_CHECK		3
+#define AVCH_GROUP_STEP_MOVE		4
+#define AVCH_GROUP_STEP_REGISTER	5
+#define AVCH_GROUP_STEP_NOTIFY		6
+#define AVCH_GROUP_STEP_FINISH		7
+#define AVCH_GROUP_STEP_END		8
+
+/* the call states of a group file's register (names ours) */
+#define AVCH_STATE_REGISTER_STARTED		2
+#define AVCH_STATE_REGISTER_OPENING		7
+#define AVCH_STATE_OBJECT_INFO_RECEIVED		12
+#define AVCH_STATE_REGISTER_ENDING		31
+#define AVCH_STATE_REGISTER_DONE		39
+#define AVCH_STATE_FILE_MOVING			56
+#define AVCH_STATE_FILE_MOVED			57
+
+/* the folder handler is told what the item is not given for */
+#define AVCH_FOLDER_KIND_NONE			0
+
+/*
+ * Registers a local file as the host's object ohfi, filed by the folder handler under the list
+ * of the object's folder on the host. The file is moved back where it was if the register
+ * fails after the move.
+ */
+int AvContentHandlerMedia::registerGroupFile(const paf::string &path, SceUInt64 ohfi,
+					     HostAvchStatusMgr *status)
+{
+	HostAvchStep steps[] = {
+		{ AVCH_GROUP_STEP_START, 0, AVCH_STATE_REGISTER_STARTED },
+		{ AVCH_GROUP_STEP_PROPERTIES, AVCH_STATE_REGISTER_OPENING, AVCH_STATE_COPYING },
+		{ AVCH_GROUP_STEP_FOLDER, AVCH_STATE_COPY_OBJECT, 0 },
+		{ AVCH_GROUP_STEP_CHECK, 0, AVCH_STATE_OBJECT_INFO_RECEIVED },
+		{ AVCH_GROUP_STEP_MOVE, AVCH_STATE_FILE_MOVING, AVCH_STATE_FILE_MOVED },
+		{ AVCH_GROUP_STEP_REGISTER, 0, 0 },
+		{ AVCH_GROUP_STEP_NOTIFY, 0, 0 },
+		{ AVCH_GROUP_STEP_FINISH, 0, 0 },
+		{ AVCH_GROUP_STEP_END, 0, 0 },
+	};
+	bool folderStarted = false;
+	int ret;
+
+	if (status == NULL) {
+		ret = SCE_AVCH_ERROR_INVALID_ARGUMENT;
+	} else if (path.length() == 0) {
+		ret = SCE_AVCH_INFO_EMPTY_DATA;
+	} else {
+		do {
+			HostAvchOhfiList objects;
+			HostAvchOhfiList ids;
+
+			objects.push_back(ohfi);
+			ret = prepareRegister(&objects, status, &ids);
+			if (ret != SCE_OK)
+				break;
+			ret = initFolderHandler(&objects, status);
+			if (ret != SCE_OK)
+				break;
+
+			HostAvchRegisterItem item(status, ohfi, path);
+
+			item.m_folderState.reset(new HostAvchFolderState());
+			item.m_statusMgr->m_countAll = true;
+			folderStarted = true;
+
+			HostAvchStep *step = steps;
+
+			for (; step->step < AVCH_GROUP_STEP_END; step++) {
+				if (isCanceled(status)) {
+					m_mtpClientManager->RequestCancel();
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				if (step->beginState != 0)
+					status->SetState(step->beginState, &item);
+				switch (step->step) {
+				case AVCH_GROUP_STEP_START:
+					ret = status->start(NULL);
+					if (ret == SCE_OK)
+						status->startNotifier(this);
+					break;
+				case AVCH_GROUP_STEP_PROPERTIES: {
+					HostAvchMetadataRequest request(ohfi);
+					paf::vector<int> propertyIds;
+					paf::vector<int> &indices = item.m_statusMgr->m_itemIndices;
+
+					for (paf::vector<int>::iterator it = indices.begin(), end = indices.end();
+					     it != end; ++it)
+						propertyIds.push_back(*it);
+					propertyIds.push_back(HOST_AVCH_PROPERTY_CONTENT_SIZE);
+					propertyIds.push_back(HOST_AVCH_PROPERTY_THUMBNAIL);
+					request.m_propertyIds = propertyIds;
+
+					HostAvchPropertyList list;
+
+					ret = getSpecifiedMetadata(request, &list, status);
+					if (ret != SCE_OK)
+						break;
+
+					HostAvchPropertyValue thumbnail(m_initParam.m_heap);
+
+					if (list.Get(HOST_AVCH_PROPERTY_THUMBNAIL, &thumbnail) == 0) {
+						item.m_properties.m_values.push_back(thumbnail);
+					} else {
+						HostAvchPropertyValue none;
+
+						item.m_properties.m_values.push_back(none);
+					}
+					propertyIds.pop_back();
+					for (paf::vector<int>::iterator it = propertyIds.begin(),
+					     end = propertyIds.end(); it != end; ++it) {
+						HostAvchPropertyValue value;
+
+						list.Get(*it, &value);
+						item.m_properties.m_values.push_back(value);
+					}
+					break;
+				}
+				case AVCH_GROUP_STEP_FOLDER: {
+					SceUInt64 parent = (SceUInt64)-1;
+					SceUInt64 listId = (SceUInt64)-1;
+
+					ret = readParentFolder(ohfi, &parent, status);
+					if (ret != SCE_OK)
+						break;
+					item.m_folderState->m_parentListId = parent;
+					ret = registerLooseFolder(parent, item.m_folderState.get(), &listId,
+								  status);
+					break;
+				}
+				case AVCH_GROUP_STEP_CHECK:
+					ret = importPrepareItem(&item);
+					if (ret != SCE_OK || item.m_dstOhfi == (SceUInt64)-1)
+						break;
+					switch ((SceUInt8)item.m_statusMgr->reportConflict(0, (SceUInt64)-1, ret,
+											    &item)) {
+					case HOST_AVCH_STATUS_ERROR:
+						ret = SCE_AVCH_ERROR_ABORTED;
+						break;
+					case HOST_AVCH_STATUS_OK:
+					case HOST_AVCH_STATUS_SKIP:
+						item.m_conflictResult = AVCH_CONFLICT_SKIP;
+						break;
+					case HOST_AVCH_STATUS_OVERWRITE:
+						item.m_conflictResult = AVCH_CONFLICT_OVERWRITE;
+						break;
+					case AVCH_CONFLICT_RENAME:
+						item.m_conflictResult = AVCH_CONFLICT_RENAME;
+						break;
+					default:
+						break;
+					}
+					break;
+				case AVCH_GROUP_STEP_MOVE:
+					ret = placeRegisterFile(&item);
+					break;
+				case AVCH_GROUP_STEP_REGISTER:
+					ret = importRegisterContent(&item);
+					break;
+				case AVCH_GROUP_STEP_NOTIFY:
+					ret = registerItemFolder(&item, AVCH_FOLDER_KIND_NONE);
+					if (ret == SCE_OK)
+						ret = notifyContentRegistered(&item, AVCH_FOLDER_KIND_NONE);
+					break;
+				case AVCH_GROUP_STEP_FINISH:
+					ret = onImportItemEnd(&item);
+					break;
+				default:
+					break;
+				}
+				if (step->endState != 0)
+					status->SetState(step->endState, &item);
+				if (ret != SCE_OK) {
+					item.m_error = ret;
+					break;
+				}
+				if (item.m_conflictResult == AVCH_CONFLICT_SKIP)
+					break;
+			}
+			if (ret != SCE_OK) {
+				if (step->step > AVCH_GROUP_STEP_MOVE) {
+					sceIoRename(item.m_path.c_str(), item.m_file.c_str());
+
+					paf::string dir = paf::common::StripFilename(item.m_path, "P");
+
+					avchRemoveFileAndDir(NULL, dir.c_str());
+				}
+			} else {
+				paf::string dir = paf::common::StripFilename(item.m_file, "P");
+
+				avchRemoveFileAndDir(item.m_file.c_str(), dir.c_str());
+			}
+			status->SetState(AVCH_STATE_ITEM_DONE, &item);
+		} while (0);
+	}
+	if (m_folderHandler != NULL && folderStarted) {
+		HostAvchHandlerTermInfo term;
+
+		m_folderHandler->onFolderTerminate(&term);
+	}
+	status->SetState(AVCH_STATE_REGISTER_ENDING, NULL);
+	endContentOperation(status);
+	if (ret == SCE_OK)
+		status->SetState(AVCH_STATE_REGISTER_DONE, NULL);
+	endRegister(status);
 	return ret;
 }
 

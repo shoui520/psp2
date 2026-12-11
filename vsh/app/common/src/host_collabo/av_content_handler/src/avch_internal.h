@@ -406,6 +406,13 @@ public:
 	HostAvchCallbackParam m_callback;
 };
 
+/* what importObjects() gives back: the imported file's id and where it was put (names ours) */
+class HostAvchImportResult {
+public:
+	SceUInt64 m_id;
+	paf::string m_path;
+};
+
 /* the content cache's size: objects per block, and blocks (names ours) */
 class HostAvchCacheParam {
 public:
@@ -1135,14 +1142,12 @@ private:
 class MetagenSession;
 
 /*
- * A file the handler wrote for an id (the maps' values; slots 7 and 8 remove or register it).
- * Only m_path and m_ohfi are read anywhere; the map cleanup destroys m_path alone, so the
- * bytes between them hold no object (the two names there are guesses).
+ * A file the handler wrote for an id (the maps' values; slots 7 and 8 remove or register it):
+ * importObjects() stores the file, a zero size and the host object it came from.
  */
 class HostAvchFileRecord {
 public:
 	paf::string m_path;
-	int m_type;
 	SceUInt64 m_size;
 	SceUInt64 m_ohfi;
 };
@@ -1485,7 +1490,7 @@ public:
 	void saveRate();
 	void wakeNotifier();
 	void fillProgressInfo(HostAvchProgressInfo *info);
-	SceUInt32 getListCost();
+	__attribute__((noinline)) SceUInt32 getListCost();
 	SceUInt32 getRegisterCost();
 	static void cbJobFinishedLocal(paf::common::SlotJobItem *job, void *userdata);
 
@@ -2240,7 +2245,7 @@ public:
 	void *m_itemArg;
 	HostAvchCurrentParam m_currentParam;
 	paf::map<SceUInt64, HostAvchFileRecord> m_importedFiles;
-	int m_copyMode;				/* 1 by default */
+	SceUInt32 m_nextImportId;		/* the low word of the next imported file's id; from 1 */
 	int m_notSetByCtor[3];
 	bool m_sharedConnection;		/* m_initParam.m_connection was handed in */
 	int m_cancelCount;			/* cancel requests since clearCancel() */

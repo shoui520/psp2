@@ -15,7 +15,6 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/avch_register_file.cpp
 	src/avch_content_cache.cpp
 	src/avch_usage.cpp
-	avch_stubs.c
 	src/avch_content_db.cpp
 	src/avch_metadata_dumper.cpp
 	src/avch_item.cpp
