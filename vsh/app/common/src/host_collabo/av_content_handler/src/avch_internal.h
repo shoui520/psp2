@@ -955,21 +955,6 @@ private:
 
 class MetagenSession;
 
-/* what the handler reaches the host through (vtable 0x8103EC60) */
-class HostAvchHostConnection {
-public:
-	explicit HostAvchHostConnection(MtpClientManager *mtpClientManager)
-		: m_mtpClientManager(mtpClientManager)
-	{
-	}
-
-	virtual ~HostAvchHostConnection()
-	{
-	}
-
-	MtpClientManager *m_mtpClientManager;
-};
-
 /*
  * A file the handler wrote for an id (the maps' values; slots 7 and 8 remove or register it).
  * Only m_path and m_ohfi are read anywhere; the map cleanup destroys m_path alone, so the
@@ -1104,6 +1089,50 @@ public:
 
 	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const = 0;
 	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset) = 0;
+};
+
+/* the background copy service's data blocks start with it */
+#define HOST_AVCH_BGCOPY_DATA_MAGIC	0xFEDCBA98
+/* the background copy service's data channels (names ours) */
+#define HOST_AVCH_BGCOPY_DATA_RESUME	2
+#define HOST_AVCH_BGCOPY_DATA_OBJECT	3
+#define HOST_AVCH_BGCOPY_DATA_RESULT	4
+
+/* the kinds of HostAvchBgCopyResume */
+#define HOST_AVCH_BGCOPY_RESUME_COPY	1
+#define HOST_AVCH_BGCOPY_RESUME_EXPORT	2
+
+/* what a paused copy or export leaves the background copy service to go on with (names ours) */
+struct HostAvchBgCopyResume {
+	int m_type;				/* HOST_AVCH_BGCOPY_RESUME_* */
+	int m_contentType;
+	paf::vector<SceUInt64> *m_copyOhfis;	/* a copy's objects */
+	paf::vector<SceUInt64> *m_exportOhfis;	/* an export's objects */
+};
+
+/* what the handler reaches the host through (vtable 0x8103EC60) */
+class HostAvchHostConnection {
+public:
+	explicit HostAvchHostConnection(MtpClientManager *mtpClientManager)
+		: m_mtpClientManager(mtpClientManager)
+	{
+	}
+
+	virtual ~HostAvchHostConnection()
+	{
+	}
+
+	int writeResume(const HostAvchBgCopyResume *resume);
+	int writeItem(const paf::common::SharedPtr<HostAvchItem> &item);
+	int writeResult(bool done, int result);
+	int writeObject(const HostAvchSerializable *object);
+	int readData(HostAvchSerialBuffer *data, int channel);
+	int readItem(const paf::common::SharedPtr<HostAvchItem> &item);
+	int readObject(HostAvchSerializable *object);
+	int readResume(HostAvchBgCopyResume *resume);
+	int readResult(bool *done, int *result);
+
+	MtpClientManager *m_mtpClientManager;
 };
 
 /*
@@ -1588,6 +1617,7 @@ public:
 	void clearCancel();
 	bool isCanceled() const;
 	int getContentType() const;
+	int readBgCopyResume(HostAvchBgCopyResume *resume);
 	void setAccessing(bool accessing);
 	/* a setAccessing(true) call is not yet undone */
 	bool isAccessing();
@@ -2047,6 +2077,7 @@ int avchHandover(const void *handover);
 int avchGetDeviceId(void *deviceId);
 int avchUpdateHostParam(const HostAvchHostParam &param);
 int avchGetCapability(int id, HostAvchCapability *info);
+int avchGetBgCopyResume(HostAvchBgCopyResume *resume);
 /* 770334A5 sets the module and a handler up, 34940511 tears them down */
 int avchInitialize(const HostAvchInitParam *param);
 int avchFinalize(void);

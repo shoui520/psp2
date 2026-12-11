@@ -30,6 +30,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/avch_property.cpp
 	src/avch_video_handler.cpp
 	src/avch_cleanup.cpp
+	src/avch_host_connection.cpp
 	src/avch_media_handler.cpp
 	src/avch_video_base_handler.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_context.c

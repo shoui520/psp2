@@ -1104,6 +1104,11 @@ int AvContentHandlerBase::getContentType() const
 	return m_initParam.m_contentType;
 }
 
+int AvContentHandlerBase::readBgCopyResume(HostAvchBgCopyResume *resume)
+{
+	return m_hostConnection->readResume(resume);
+}
+
 int AvContentHandlerBase::getHostStorageSize(int storageId, void *info)
 {
 	paf::thread::RMutexLock lock(m_lock);

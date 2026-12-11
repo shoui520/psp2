@@ -1930,6 +1930,14 @@ int avchStopBgCopyNotify(int notification)
 	return ret;
 }
 
+/* what a paused copy or export left the background copy service to go on with (name ours) */
+int avchGetBgCopyResume(HostAvchBgCopyResume *resume)
+{
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	return g_avContentHandler->readBgCopyResume(resume);
+}
+
 /* whether the host takes a background copy: a PC or PS3 from 3.30, a nasne from 2.50 */
 static __attribute__((noinline)) bool avchHostTakesBgCopy(void)
 {

@@ -73,7 +73,7 @@ SceAvContentHandler:
         - _ZN18HostAvchCapabilityaSERKS_: 0x5806700C
         - _ZNK20HostAvchProgressInfo11GetPropertyEiP21HostAvchPropertyValue: 0x5A669157
         - SceHostAvch_5BD199B4: 0x5BD199B4
-        - SceHostAvch_5D28DC20: 0x5D28DC20
+        - _Z19avchGetBgCopyResumeP20HostAvchBgCopyResume: 0x5D28DC20
         - _ZN13HostAvchFlags3SetEj: 0x5F39B937
         - _Z19avchGetNumOfObjectsy: 0x602684B6
         - _ZN18HostAvchCapabilityC1ERKS_: 0x604F3EB1
