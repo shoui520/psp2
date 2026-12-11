@@ -74,6 +74,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_stream_info.cpp
 	be_message.cpp
 	be_auman_property.cpp
+	be_cc_component.cpp
 	be_cc_property.cpp
 	be_aacdec_property.cpp
 	be_dec_property.cpp
@@ -83,19 +84,22 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_tsdec_property.cpp
 	be_stream_kind.cpp
 	be_plugin.cpp
+	be_auman.cpp
 	be_component_info.cpp
 	be_object_manager.cpp
 	be_component_desc.cpp
 )
-# the registries inline their hash map's destructor
-set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_info.cpp be_object_manager.cpp be_component_desc.cpp PROPERTIES
-	COMPILE_OPTIONS -Xinlinesize=200)
 # the ticket table's constructor and destructor variants carry their own copies of the body
 set_source_files_properties(be_au_ticket.cpp PROPERTIES
 	COMPILE_OPTIONS "-Xinlinesize=200;-Xautoinlinesize=100")
-# the H.264 filter's destructor variants and constructors carry their own copies of the body
-set_source_files_properties(be_plugin.cpp PROPERTIES
-	COMPILE_OPTIONS "-Xinlinesize=200;-Xautoinlinesize=50")
+# built at -O3: its block layout (one block per return statement, failure paths kept in line)
+# and its larger inlining limits show in the registries, which inline their hash map's
+# destructor, in the components' and ports' constructor and destructor variants, which carry
+# their own copies of the body, and in the property set and the closed-caption data queue
+set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_info.cpp
+	be_object_manager.cpp be_component_desc.cpp be_plugin.cpp be_cc_component.cpp be_auman.cpp
+	be_property.cpp be_cc_data_queue.cpp PROPERTIES
+	COMPILE_OPTIONS -O3)
 
 # the components at 0x81070000..0x81090000: events, the closed-caption data queue, player
 # parameters and buffer allocators

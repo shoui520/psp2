@@ -12,6 +12,26 @@
 
 #define BE_MESSAGE_KIND		40000
 
+/*
+ * Commands (ids up to BE_MESSAGE_COMMAND_MAX) a component takes once per serial and passes on
+ * through its output ports. The names are ours, from what the AU manager does with them.
+ */
+#define BE_COMMAND_PLAY		1
+#define BE_COMMAND_PAUSE	2
+#define BE_COMMAND_PREPARE	3
+#define BE_COMMAND_DISCARD	4
+#define BE_COMMAND_FLUSH	5
+#define BE_COMMAND_SEEK		6
+
+/* Messages between components; the names are ours. */
+#define BE_MESSAGE_AU_TICKET		1006	/* take a ticket for the next AU */
+#define BE_MESSAGE_BUFFER_QUERY		3000	/* how much the receiving port's stream holds */
+#define BE_MESSAGE_FEED			3001	/* start or stop feeding the sender */
+#define BE_MESSAGE_END_OF_STREAM	15000
+
+/* The serial the next message takes. */
+extern int g_beMessageSerial;
+
 class BeMessage : public BeNamedObject {
 public:
 	BeMessage();
@@ -38,7 +58,7 @@ public:
 		return true;
 	}
 
-	int GetId()
+	SceUInt32 GetId()
 	{
 		return m_id;
 	}
@@ -53,9 +73,55 @@ public:
 	void Release();
 
 protected:
+	/* Makes the message a new one of id: one reference and the next serial. */
+	void Renew(int id)
+	{
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_serial = g_beMessageSerial++;
+		if (g_beMessageSerial == -1)
+			g_beMessageSerial = 0;
+		m_id = id;
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
 	int m_id;
 	int m_serial;
 	volatile uint32_t m_refCount;
+};
+
+/* A command, or any message that carries nothing but its id. */
+class BeCommandMessage : public BeMessage {
+public:
+	BeCommandMessage(int id)
+	{
+		Renew(id);
+	}
+
+	SceUInt64 m_argument;	/* left unset by every sender of a plain command */
+};
+
+/* Sent on through the output ports when the input reached its end. */
+class BeEndOfStreamMessage : public BeMessage {
+public:
+	BeEndOfStreamMessage()
+	{
+		Renew(BE_MESSAGE_END_OF_STREAM);
+		m_position = 0;
+	}
+
+	SceUInt64 m_position;
+};
+
+/* Tells the receiving port's component whether to keep sending payloads. */
+class BeFeedMessage : public BeMessage {
+public:
+	BeFeedMessage(bool feed)
+	{
+		Renew(BE_MESSAGE_FEED);
+		m_feed = feed;
+	}
+
+	bool m_feed;
 };
 
 #endif

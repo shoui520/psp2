@@ -173,25 +173,29 @@ public:
 	/* The index of item, searching from both ends at once; -1 when the array lacks it. */
 	int IndexOf(T item)
 	{
+		T *items;
 		int index;
 		int last;
 		int count;
 
 		Lock();
-		if (m_items != 0 && item != 0) {
-			count = Count();
-			last = count - 1;
-			for (index = 0; index < count; index++, last--) {
-				if (index > last)
-					break;
-				if (m_items[index] == item) {
-					Unlock();
-					return index;
-				}
-				if (m_items[last] == item) {
-					Unlock();
-					return last;
-				}
+		if (m_items == 0 || item == 0) {
+			Unlock();
+			return -1;
+		}
+		count = Count();
+		items = m_items;
+		last = count - 1;
+		for (index = 0; index < count; index++, last--) {
+			if (index > last)
+				break;
+			if (item == items[index]) {
+				Unlock();
+				return index;
+			}
+			if (item == items[last]) {
+				Unlock();
+				return last;
 			}
 		}
 		Unlock();
@@ -684,6 +688,46 @@ public:
 
 private:
 	BeArray<BeProperty *> m_properties;
+};
+
+/* A component thread's priority ("thread-prio"). */
+class BeThreadPrioProperty : public BeProperty {
+public:
+	BeThreadPrioProperty()
+	{
+		m_name = "thread-prio";
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeThreadPrioProperty()
+	{
+		Clear();
+	}
+
+	virtual BeProperty *Create()
+	{
+		return new BeThreadPrioProperty;
+	}
+};
+
+/* A component thread's stack size ("thread-stacksize"). */
+class BeThreadStackSizeProperty : public BeProperty {
+public:
+	BeThreadStackSizeProperty()
+	{
+		m_name = "thread-stacksize";
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeThreadStackSizeProperty()
+	{
+		Clear();
+	}
+
+	virtual BeProperty *Create()
+	{
+		return new BeThreadStackSizeProperty;
+	}
 };
 
 #endif

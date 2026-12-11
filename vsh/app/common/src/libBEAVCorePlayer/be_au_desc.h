@@ -19,13 +19,16 @@
 
 /*
  * An access unit's times as its source gives them; a field equal to invalidTime (all ones by
- * default) carries no time. The meaning of the last field is not established.
+ * default) carries no time. Times count timescale ticks a second and wrap after ptsBits bits; no
+ * code we have reads the reserved field.
  */
 typedef struct BeAuTimes {
 	SceUInt64 pts;
 	SceUInt64 dts;
 	SceUInt64 invalidTime;
-	SceUInt64 duration;
+	SceUInt32 timescale;
+	uint16_t reserved;
+	uint16_t ptsBits;
 } BeAuTimes;
 
 /* The data of BE_DESC_KIND_AU: the unit's times and the kind and id of its stream. */

@@ -8,6 +8,9 @@
 
 #include "be_property.h"
 
+#define BE_AVDATAID_AVSTREAM	0x617673747265616DULL	/* "avstream" */
+#define BE_AVDATAID_ESSTREAM	0x657373747265616DULL	/* "esstream" */
+
 /* A media port's direction ("mportkind"). */
 enum BeMportKind {
 	BE_MPORT_KIND_INPUT = 0,

@@ -19,6 +19,8 @@ class BeClosedCaptionProperty : public BeProperty {
 public:
 	virtual ~BeClosedCaptionProperty();
 	BeClosedCaptionProperty();
+	/* The id is set on construction: nothing more to support. */
+	bool SetSupported();
 
 	virtual BeProperty *Create()
 	{

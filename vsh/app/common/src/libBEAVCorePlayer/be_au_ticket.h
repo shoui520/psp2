@@ -81,4 +81,16 @@ extern BeAuTicketTable *g_beAuTicketTable;
 /* Makes the table unless it exists. */
 bool beAuTicketTableCreate(void);
 
+/* The table, made on first use; 0 when it cannot be made. */
+static inline BeAuTicketTable *beAuTicketTableGet(void)
+{
+	BeAuTicketTable *table = g_beAuTicketTable;
+
+	if (table == 0) {
+		beAuTicketTableCreate();
+		table = g_beAuTicketTable;
+	}
+	return table;
+}
+
 #endif

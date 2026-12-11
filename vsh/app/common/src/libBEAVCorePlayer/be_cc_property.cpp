@@ -18,3 +18,8 @@ BeClosedCaptionProperty::BeClosedCaptionProperty()
 	value.value.uint64Value = BE_DECODER_ID_CCDATA;
 	BeProperty::Set("closed-caption", BE_PROPERTY_KIND_VALUE, &value, 1);
 }
+
+bool BeClosedCaptionProperty::SetSupported()
+{
+	return true;
+}

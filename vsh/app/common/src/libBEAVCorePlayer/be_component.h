@@ -61,7 +61,8 @@ public:
 	virtual bool OnPortMessage(BePortBase *port) = 0;
 	/* The port described by properties ("mportkind", "mportno"), made and opened. */
 	virtual BePortBase *CreatePort(BePropertySet *properties) = 0;
-	virtual bool DestroyPort(BePropertySet *properties) = 0;
+	/* The open port numbered by properties, when its properties accept them all. */
+	virtual BePortBase *GetPort(BePropertySet *properties) = 0;
 
 	virtual bool GetInfo(BeComponentInfo *info)
 	{

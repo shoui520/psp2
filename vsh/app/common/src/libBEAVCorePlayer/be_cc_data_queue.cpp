@@ -67,7 +67,7 @@ void BeCcDataQueue::Init()
 	m_spareNodes = BE_CC_DATA_SPARE_NODES;
 	m_nextId = 1;
 	m_mutex = new BeMutex;
-	if (m_mutex == 0 || m_mutex->Create())
+	if (m_mutex == 0 || m_mutex->Create() >= 0)
 		return;
 	if (m_mutex != 0) {
 		delete m_mutex;

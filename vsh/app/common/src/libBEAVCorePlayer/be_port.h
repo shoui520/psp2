@@ -22,13 +22,11 @@
 #include "be_message.h"
 #include "be_payload.h"
 #include "be_property.h"
+#include "be_mport_property.h"
 
 #define BE_PORT_KIND		30000
 
 /* The "mportkind" values. */
-#define BE_MPORT_KIND_INPUT	0
-#define BE_MPORT_KIND_OUTPUT	1
-
 /* The messages that pause and resume the port they pass through. */
 #define BE_MESSAGE_PAUSE	100
 #define BE_MESSAGE_RESUME	101
@@ -71,14 +69,15 @@ public:
 	/* Hands message to the port's component: commands once per serial, the rest as messages. */
 	bool Deliver(BeMessage *message)
 	{
+		BeComponent *component = m_component;
 		bool result;
 
 		if (message == 0 || message->GetId() == 0 || message->GetId() > BE_MESSAGE_COMMAND_MAX)
-			return m_component->HandleMessage(message, this);
+			return component->HandleMessage(message, this);
 		result = true;
-		if (message->GetSerial() != m_component->m_lastSerial) {
-			result = m_component->HandleCommand(message);
-			m_component->m_lastSerial = message->GetSerial();
+		if (message->GetSerial() != component->m_lastSerial) {
+			result = component->HandleCommand(message);
+			component->m_lastSerial = message->GetSerial();
 		}
 		return result;
 	}
@@ -334,6 +333,32 @@ public:
 
 	BePropertySet *m_properties;
 	BePayload *m_payload;
+};
+
+/* The data of BE_EVENT_PORT_TO_CONNECT: the new port and the kind of descriptor it carries. */
+class BePortEventData {
+public:
+	BePortEventData()
+	{
+		port = 0;
+		descKind = 0;
+	}
+
+	virtual ~BePortEventData() {}
+
+	BePortBase *port;
+	int descKind;
+};
+
+class BePortEvent : public BeEvent {
+public:
+	BePortEvent()
+	{
+		m_id = BE_EVENT_PORT_TO_CONNECT;
+		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	BePortEventData m_data;
 };
 
 #endif

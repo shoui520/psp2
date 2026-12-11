@@ -16,9 +16,9 @@ class BeMutex : public BeNamedObject {
 public:
 	BeMutex()
 	{
+		m_mutex = -1;
 		m_conds = 0;
 		m_condCount = 0;
-		m_mutex = -1;
 		m_created = false;
 		m_locked = false;
 		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
@@ -29,20 +29,76 @@ public:
 		Delete();
 	}
 
-	/* Creates the mutex; false when it exists already or the OS has none left. */
-	bool Create()
+	/* Creates the mutex; 0, or negative when it exists already or the OS has none left. */
+	int Create()
 	{
 		if (m_created)
-			return false;
+			return -1;
 		m_mutex = beOsMutexCreate();
 		if (m_mutex < 0) {
 			m_mutex = -1;
-			return false;
+			return -1;
 		}
 		m_condCount = 0;
 		m_created = true;
 		m_locked = false;
-		return true;
+		return 0;
+	}
+
+	/* Creates the mutex and count condition variables on it; 0, or negative when any fails. */
+	int Create(SceUInt32 count)
+	{
+		SceUInt32 index;
+		SceUInt32 made;
+
+		if (m_created)
+			return -1;
+		m_mutex = beOsMutexCreate();
+		if (m_mutex < 0) {
+			m_mutex = -1;
+			return -1;
+		}
+		if (m_conds != 0) {
+			beFree(m_conds);
+			m_conds = 0;
+		}
+		m_conds = (int *)beMalloc(count * sizeof(int));
+		if (m_conds == 0) {
+			beOsMutexDelete(m_mutex);
+			m_mutex = -1;
+			return -1;
+		}
+		for (made = 0; made < count; made++) {
+			m_conds[made] = beOsCondCreate(m_mutex);
+			if (m_conds[made] < 0) {
+				for (index = 0; index < made; index++)
+					beOsCondDelete(m_conds[index]);
+				beOsMutexDelete(m_mutex);
+				m_mutex = -1;
+				if (m_conds != 0) {
+					beFree(m_conds);
+					m_conds = 0;
+				}
+				return -1;
+			}
+		}
+		m_created = true;
+		m_locked = false;
+		m_condCount = count;
+		return 0;
+	}
+
+	/* Waits on condition variable index, which the caller holds the mutex for. */
+	void Wait(SceUInt32 index, unsigned int timeoutMs)
+	{
+		if (m_condCount > index)
+			beOsCondTimedWait(m_conds[index], m_mutex, timeoutMs);
+	}
+
+	void Signal(SceUInt32 index)
+	{
+		if (m_condCount > index)
+			beOsCondSignal(m_conds[index]);
 	}
 
 	/* Deletes the condition variables and the mutex. */
