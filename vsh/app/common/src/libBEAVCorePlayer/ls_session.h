@@ -177,7 +177,9 @@ typedef struct LsPtsEntry {
 #define LS_SESSION_VARIANTS		32	/* the variants a session tracks per program */
 #define LS_SESSION_QUERIES		4
 #define LS_SESSION_MODE_EXACT		1	/* start at the time asked for, not its segment */
+#define LS_SESSION_SEEK_MATCH		2	/* the new variant is read for the PTS range the old one played */
 #define LS_SESSION_SEEK_PCR		4	/* the seek waits for the PCR index */
+#define LS_SESSION_SEEK_READ_SIZE	(384 * LS_TS_PACKET_SIZE)	/* the reads while matching */
 #define LS_SESSION_QUERY_SHARED		0	/* also for playlists with LS_SESSION_FLAG_QUERY_PLAYLIST */
 #define LS_SESSION_QUERY_PLAYLIST	1
 #define LS_SESSION_QUERY_KEY		2	/* appended to key URLs; else the segment or shared query, by the flags */
@@ -340,7 +342,7 @@ typedef struct LsSession {
 	int requestTarget;		/* for LS_SESSION_REQUEST_SEEK and _SEEK_LIVE */
 	int mode;
 	SceUInt32 flags;		/* LS_SESSION_FLAG_* */
-	SceUInt32 sequence;
+	SceUInt32 deliveredTime;	/* milliseconds of media delivered to the stream */
 	SceUInt32 targetDuration;	/* seconds, of the current variant */
 	SceUInt32 duration;		/* milliseconds, of the playlist's segments */
 	SceUInt32 safeDuration;		/* of those a live stream can still start in */
@@ -363,10 +365,10 @@ typedef struct LsSession {
 	int previousVariant;		/* before the last variant selection */
 	int switchVariant;		/* the variant to switch to; variantIndex when none */
 	SceUInt32 programIndex;		/* into the per-program lists; 0 when past their end */
-	int seekSequence;
-	int seekNumber;
-	int seekPending;
-	int seekResult;
+	int failoverVariant;		/* the variant lsSessionFailOver tries next */
+	int failoverDirection;		/* 1: up the program's variants, -1: down, 0: not chosen yet */
+	int failoverTries;		/* variants left to try */
+	int failoverCount;		/* failovers since the start */
 	/* per variant of the program: what the last playlist listener call reported */
 	int variantFirstSequences[LS_SESSION_VARIANTS];
 	int variantSequences[LS_SESSION_VARIANTS];	/* of the segment to start from */
@@ -506,9 +508,9 @@ typedef struct LsSession {
 	char indexValid;
 	char demuxReset;
 	char liveEdge;
-	char clipped;
+	char failingOver;		/* lsSessionFailOver is trying other variants */
 	char catchingUp;
-	char behind;
+	char failoverExhausted;	/* every variant was tried */
 	char segmentRead;
 	char recordFailed;
 	char segmentOpen;
@@ -608,6 +610,29 @@ void lsSessionCloseTransfers(LsSession *session, char all);
 void lsSessionDestroy(LsSession *session);
 void lsSessionReset(LsSession *session);
 void lsSessionAbort(LsSession *session);
+SceUInt32 lsStreamClampBandwidth(const LsStream *stream, SceUInt32 bandwidth);
+int lsSessionEndSeek(LsSession *session, char success, char reload);
+int lsSessionSwitchVariant(LsSession *session, char seek);
+void lsSessionClearCatchUp(LsSession *session);
+
+/* ls_session_loop.cpp */
 void lsSessionResetState(LsSession *session);
+int lsSessionFailOver(LsSession *session, int error);
+void lsStreamLimitRate(const LsStream *stream, SceUInt32 *rate);
+int lsSessionThrottle(LsStream *stream, LsSession *session);
+SceUInt64 lsSessionTransferTime(const LsStream *stream, const LsSession *session);
+void lsStreamSyncPlayTime(LsStream *stream, const LsSession *session, SceUInt64 now);
+char lsStreamReadMissesDeadline(LsStream *stream, LsSession *session, SceUInt32 bandwidth, SceUInt32 duration,
+	SceUInt32 size, SceUInt64 now, float margin);
+int lsSessionWriteDemuxed(LsStream *stream, LsSession *session, const char **data, SceSize *size, char span);
+int lsSessionWriteSegmentData(LsStream *stream, LsSession *session, const char **data, SceSize *size, char commit);
+int lsSessionDeliverBlock(LsStream *stream, LsSession *session, const char *data, SceSize size, char last,
+	char keepSpan);
+char lsSessionIsStalled(LsStream *stream, LsSession *session, SceUInt64 now, SceUInt32 timeout, int slack,
+	char withStalls);
+char lsSessionNextTrickSegment(LsStream *stream, LsSession *session);
+char lsSessionWaitWhilePaused(LsStream *stream, LsSession *session);
+SceUInt32 lsSessionReadSize(LsStream *stream, LsSession *session, char *whole);
+void lsSessionAlignReadSize(const LsStream *stream, const LsSession *session, SceUInt32 *size, char **buffer);
 
 #endif

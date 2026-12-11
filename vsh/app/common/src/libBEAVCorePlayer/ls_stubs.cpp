@@ -6,5 +6,4 @@
 #include "ls_m3u8.h"
 #include "ls_session.h"
 
-STUB_FUNC(void, lsSessionResetState, (LsSession *session))
 STUB_FUNC(int, lsStreamRunQueue, (LsStream *stream))

@@ -972,7 +972,7 @@ int lsSessionStart(LsStream *stream, LsSession *session)
 		session->duration = 0;
 		stream->reservedMeasure = 0;
 		stream->measuredBandwidth = 0;
-		stream->reservedBandwidth = 0;
+		stream->estimatedBandwidth = 0;
 		stream->bandwidth = 0;
 		session->live = 1;
 		session->switching = 0;
@@ -3098,12 +3098,12 @@ char lsSessionIsLowestVariant(const LsSession *session)
 /* Ends catching up with a live playlist. */
 void lsSessionClearCatchUp(LsSession *session)
 {
-	session->clipped = 0;
+	session->failingOver = 0;
 	session->catchingUp = 0;
-	session->behind = 0;
-	session->seekNumber = 0;
-	session->seekPending = 0;
-	session->seekResult = 0;
+	session->failoverExhausted = 0;
+	session->failoverDirection = 0;
+	session->failoverTries = 0;
+	session->failoverCount = 0;
 }
 
 /* Whether the session may switch variants by bandwidth: no fixed variant or bandwidth asked for. */
@@ -3116,5 +3116,5 @@ char lsSessionAdaptsBandwidth(const LsSession *session)
 	stream = session->stream;
 	if (stream->requestedBandwidth != 0 || stream->requestedVariant != -1)
 		return 0;
-	return !session->behind && (session->seekResult == 0 || session->seekPending != 0);
+	return !session->failoverExhausted && (session->failoverCount == 0 || session->failoverTries != 0);
 }

@@ -49,7 +49,7 @@ typedef struct LsSegmentInfo {
 	SceUInt32 flags;		/* LS_SEGMENT_INFO_* */
 	int bandwidth;			/* the variant's */
 	int bitrate;			/* measured from the segment when LS_SEGMENT_INFO_BITRATE */
-	int discontinuity;
+	int dataIndex;			/* the demuxer's first index entry, in LS_SEGMENT_INFO_DATA spans */
 } LsSegmentInfo;
 
 #define LS_SEGMENT_NONE			0x0FFFFFFF	/* a span's sequence and number before it is written */
@@ -90,6 +90,7 @@ typedef struct LsBufferSpan {
 #define LS_EVENT_SESSION_READY		0x00080003	/* a request from its callback does not abort the session */
 #define LS_EVENT_PLAYLIST_UPDATED	0x00080004	/* a live playlist reloaded */
 #define LS_EVENT_PLAYLIST_LOADING	0x00080009
+#define LS_EVENT_TRICK_PLAY_END		0x00080007	/* a trick play reached the playlist's end */
 
 struct LsStream;
 
@@ -117,7 +118,8 @@ typedef struct LsStreamStats {
 	float sharePercent;
 	SceUInt32 playlistLoads;
 	SceUInt32 playlistsNotLoaded;
-	SceUInt32 reservedLoadCounters[2];	/* no user found */
+	SceUInt32 reservedLoadCounter;		/* no user found */
+	SceUInt32 variantFailovers;	/* variants a failing one was left for */
 	SceUInt32 playlistsMissing;	/* loads the server had no playlist for */
 	SceUInt32 playlistsInvalid;
 	SceUInt32 reservedErrorCounters[2];	/* no user found */
@@ -167,7 +169,7 @@ typedef struct LsStream {
 	SceUInt32 bandwidthLimit;
 	SceUInt32 reservedMeasure;		/* no user found */
 	SceUInt32 measuredBandwidth;
-	SceUInt32 reservedBandwidth;		/* no user found */
+	SceUInt32 estimatedBandwidth;	/* kbit/s, preferred for transfer time estimates */
 	SceUInt32 bandwidth;
 	SceUInt32 bandwidthHistory[LS_BANDWIDTH_HISTORY_MAX];
 	SceUInt32 bandwidthSamples;
@@ -203,7 +205,8 @@ typedef struct LsStream {
 	SceUInt32 keepTime;		/* milliseconds of played data kept for rewinding, 0: none */
 	SceUInt32 reservedKeep;		/* no user found */
 	SceUInt32 playTime;		/* milliseconds, the player's position */
-	SceUInt32 reservedStart[2];		/* no user found */
+	SceUInt32 syncedPlayTime;	/* the playTime and the session's deliveredTime the deadline was last set from */
+	SceUInt32 syncedDeliveredTime;
 	SceUInt32 startPosition;
 	SceUInt32 startThreshold;	/* the player's start or restart threshold */
 	int events[LS_STREAM_EVENT_SLOTS];	/* being reported, by lsThreadIsCurrent(thread) */

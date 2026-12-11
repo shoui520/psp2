@@ -103,6 +103,7 @@
 #define LS_FLAG_UNSCALED_REPORT	0x00004000	/* a restart starts below the reported bandwidth, not below it over pi */
 #define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
 #define LS_FLAG_SKIP_MIXED_END	0x00040000	/* the first open sets aside a variant that ends unlike the one before */
+#define LS_FLAG_SPLIT_FAILOVER	0x00080000	/* a failover switch does not continue the segment run */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */
 #define LS_FLAG_CHECK_VERSION	0x00800000	/* playlists newer than version 3 fail */
