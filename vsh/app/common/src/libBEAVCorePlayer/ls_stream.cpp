@@ -101,7 +101,7 @@ int lsStreamCreate(LsPlayer *player, SceSize chunkSize, SceUInt32 chunkCount, Ls
 	created->bufferEnd = &created->data[words * 4];
 	created->bufferSize = words * 4;
 	created->spansEnd = &spans[3 * chunkCount];
-	created->spanWrite = spans;
+	created->spanRead = spans;
 	created->chunkBytes = 16 * LS_TS_PACKET_SIZE * (chunkSize / (16 * LS_TS_PACKET_SIZE));
 	created->spanCurrent = 0;
 	created->spanCount = 3 * chunkCount;

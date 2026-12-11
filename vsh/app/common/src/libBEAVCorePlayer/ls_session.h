@@ -353,7 +353,7 @@ typedef struct LsSession {
 	int segmentSequence;
 	int switchSegment;
 	int segmentIndex;
-	int requestedSegment;
+	int underrunNumber;		/* the segment a reader underrun started at, -1: none */
 	int seekOriginSequence;		/* where the seek started: the sequence and the variant */
 	int seekOriginVariant;
 	int seekOriginPrevious;		/* previousVariant when the seek started */
@@ -402,7 +402,7 @@ typedef struct LsSession {
 	int direction;
 	SceUInt32 packetSize;
 	SceUInt32 packetBytes;
-	SceUInt32 decodedSize;
+	SceUInt32 stallCount;		/* the reader stalled */
 	SceUInt32 decodedCount;
 	int lastPluginError;		/* of the last plugin call that failed */
 	int retries;

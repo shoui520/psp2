@@ -127,6 +127,8 @@ struct LsCacheRequest {
 	};
 };
 
+int lsCacheInitUnlocked(LsCache *cache, const LsCacheParam *param);
+int lsCacheTermUnlocked(LsCache *cache);
 int lsCacheRegisterPlugin(const LsCachePlugin *plugin, const LsCacheParam *param);
 int lsCacheOpenUnlocked(LsSession *session, LsCache *cache, const char *url, SceUInt64 offset,
 	SceUInt32 timeoutMs, void **handle);

@@ -45,6 +45,9 @@
 #define LS_ERROR_SESSION_ABORTED	((int)0x80040001)	/* the stream or its session is being closed */
 #define LS_ERROR_NO_SESSION		((int)0x80040004)	/* the stream runs no session */
 #define LS_ERROR_ABORTED		((int)0x80080001)
+#define LS_ERROR_SESSION_RESET		((int)0x80080003)
+#define LS_ERROR_END_OF_STREAM		((int)0x80080005)
+#define LS_ERROR_POSITION_PENDING	((int)0x80800004)	/* the segment being read has no position yet */
 #define LS_ERROR_NO_PROGRAMS		((int)0x8008000D)	/* the session has no program list */
 #define LS_ERROR_INVALID_VARIANT	((int)0x8008000E)
 #define LS_ERROR_SEEK_FAILED		((int)0x80080007)

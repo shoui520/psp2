@@ -5,6 +5,7 @@
 #include <kernel/processmgr.h>
 #include "ls_globals.h"
 #include "ls_mem.h"
+#include "ls_session.h"
 #include "ls_stream.h"
 #include "ls_cache.h"
 
@@ -13,6 +14,27 @@
 #define LS_CACHE_SEMA_MAX	256
 
 static int lsCacheThread(void *arg);
+
+/* The plugin's init and term with the globals lock dropped. */
+int lsCacheInitUnlocked(LsCache *cache, const LsCacheParam *param)
+{
+	int result;
+
+	lsMutexUnlock(g_lsGlobals.mutex);
+	result = cache->plugin->init(param);
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	return result;
+}
+
+int lsCacheTermUnlocked(LsCache *cache)
+{
+	int result;
+
+	lsMutexUnlock(g_lsGlobals.mutex);
+	result = cache->plugin->term();
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	return result;
+}
 
 /* Registers the cache plugin with its parameters; a null plugin terminates and removes it. */
 int lsCacheRegisterPlugin(const LsCachePlugin *plugin, const LsCacheParam *param)
@@ -1183,5 +1205,33 @@ static int lsCacheThread(void *arg)
 	}
 	g_lsGlobals.cacheThreadExit = 0;
 	lsThreadExit(0);
+	return 0;
+}
+
+/*
+ * Whether reads may go on after the reader ran dry: a recording session must first get two segments
+ * past the one the underrun started at; any other session at once.
+ */
+int lsStreamUnderrunOver(LsStream *stream)
+{
+	LsSession *session = stream->session;
+
+	if (session != 0) {
+		if (session->flags & LS_SESSION_FLAG_RECORDING) {
+			int start = session->underrunNumber;
+			int last = session->variantLastNumbers[session->variantIndex];
+
+			if (start < 0) {
+				start = session->segmentNumber;
+				session->underrunNumber = start;
+			}
+			if (last >= 0 && last - start >= 2) {
+				session->underrunNumber = -1;
+				return 1;
+			}
+		} else {
+			return 1;
+		}
+	}
 	return 0;
 }

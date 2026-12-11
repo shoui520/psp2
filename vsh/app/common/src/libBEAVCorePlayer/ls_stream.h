@@ -60,6 +60,7 @@ typedef struct LsSegmentInfo {
 #define LS_SEGMENT_INFO_NEW		0x08	/* starts a new run of segments */
 #define LS_SEGMENT_INFO_LOCAL		0x10
 #define LS_SEGMENT_INFO_SEEK		0x20
+#define LS_SEGMENT_INFO_DATA		0x40	/* a span of data packets, not media */
 #define LS_SEGMENT_INFO_BITRATE		0x80
 
 /* One span of the stream buffer, kept in a ring after the buffer (72 bytes). */
@@ -82,6 +83,9 @@ typedef struct LsBufferSpan {
 #define LS_EVENT_SESSION_START		0x00080001
 #define LS_EVENT_BUFFER_DATA		0x00100001	/* data was written into the buffer */
 #define LS_EVENT_BUFFER_FULL		0x00100002
+#define LS_EVENT_BUFFER_EMPTY		0x00100003	/* the reader took the last data */
+#define LS_EVENT_BUFFER_SEEK		0x00100004	/* the reader moved back into kept data */
+#define LS_EVENT_SEGMENT_INDEXED	0x00080002	/* a segment's PCRs were indexed */
 #define LS_EVENT_SESSION_READY		0x00080003	/* a request from its callback does not abort the session */
 #define LS_EVENT_PLAYLIST_UPDATED	0x00080004	/* a live playlist reloaded */
 #define LS_EVENT_PLAYLIST_LOADING	0x00080009
@@ -102,7 +106,9 @@ typedef struct LsStream {
 	SceUInt64 readPosition;		/* in the current span, 0 with the ring empty */
 	SceUInt64 deliverInterval;	/* microseconds between deliveries, 0: 10 seconds */
 	SceUInt64 deliverDeadline;	/* 0: none */
-	SceUInt32 reservedTimes[6];		/* no user found */
+	SceUInt64 playTimeStamp;	/* when playTime was set */
+	SceUInt64 stallStart;		/* when the reader last stalled */
+	SceUInt64 stallDuration;	/* how long that stall lasted */
 	SceUInt64 waitTime;		/* spent waiting on the buffer, microseconds */
 	struct LsStream *prev;		/* in the player's list */
 	struct LsStream *next;
@@ -163,28 +169,30 @@ typedef struct LsStream {
 	char *buffer;
 	char *bufferEnd;		/* after the last whole transport packet */
 	char *writePointer;
-	char *writeLimit;
-	char *spanEnd;			/* the current span's end, 0: none */
+	char *readPointer;		/* where the reader reads next */
+	char *keptStart;		/* the oldest byte kept for rewinding, 0: none */
 	char *writeStart;		/* the room lsStreamBufferBeginWrite gave out */
-	SceUInt32 wrapped;
+	char *readStart;		/* the data lsStreamBufferBeginRead gave out */
 	LsBufferSpan *spans;
 	LsBufferSpan *spansEnd;
-	LsBufferSpan *spanWrite;
-	LsBufferSpan *spanCurrent;
 	LsBufferSpan *spanRead;
+	LsBufferSpan *spanCurrent;
+	LsBufferSpan *spanKept;
 	SceUInt32 sessionBytes;		/* cleared by the session reset */
 	SceSize chunkBytes;		/* a whole number of 16-packet groups */
 	SceSize bufferSize;
 	SceSize bufferedBytes;
 	SceSize freeBytes;
-	SceUInt32 readCount;
+	SceSize keptBytes;
 	SceSize writeSize;
-	SceUInt32 writeCount;
+	SceSize readSize;
 	SceUInt32 spanCount;
 	SceUInt32 spansUsed;
 	SceUInt32 spansFree;
-	SceUInt32 reservedSpans[3];		/* no user found */
-	SceUInt32 lowWater;
+	SceUInt32 reservedSpans;		/* no user found */
+	SceUInt32 keepTime;		/* milliseconds of played data kept for rewinding, 0: none */
+	SceUInt32 reservedKeep;		/* no user found */
+	SceUInt32 playTime;		/* milliseconds, the player's position */
 	SceUInt32 reservedStart[2];		/* no user found */
 	SceUInt32 startPosition;
 	SceUInt32 startThreshold;	/* the player's start or restart threshold */
@@ -206,10 +214,10 @@ typedef struct LsStream {
 	char bandwidthChanged;
 	char variantChanged;
 	char queueWaiting;
-	char started;
-	char measuring;
-	char noStartTime;
-	char restarting;
+	char buffering;			/* reads wait until the buffer fills to the start level */
+	char playTimeSet;
+	char stalled;			/* the player reported running dry */
+	char underrun;			/* reads wait until the session is two segments ahead */
 	char sharedWorkers;		/* holds a reference on the shared worker thread */
 	char pausePending;
 	char stopped;
@@ -307,12 +315,31 @@ int lsStreamSetLocal(LsStream *stream, char local);
 
 /* ls_cache.cpp */
 void lsStreamReleaseCache(LsStream *stream);
+int lsStreamUnderrunOver(LsStream *stream);
 
 /* ls_buffer.cpp */
+#define LS_BUFFER_ERROR_NO_SPAN		((int)0x80100000)	/* nothing was written yet */
 #define LS_BUFFER_ERROR_ABORTED		((int)0x80100001)
 #define LS_BUFFER_ERROR_NO_SPACE	((int)0x80100002)
+#define LS_BUFFER_ERROR_EMPTY		((int)0x80100003)	/* no data to read yet */
 #define LS_BUFFER_ERROR_BUSY		((int)0x80100004)
-#define LS_BUFFER_ERROR_NOT_WRITING	((int)0x80100005)
+#define LS_BUFFER_ERROR_NOT_PENDING	((int)0x80100005)	/* no read or write is under way */
+#define LS_BUFFER_ERROR_TOO_SMALL	((int)0x80100007)
+#define LS_BUFFER_ERROR_NO_KEEP		((int)0x80100009)	/* the stream keeps no played data */
+#define LS_BUFFER_ERROR_NOT_KEPT	((int)0x8010000A)
+#define LS_BUFFER_ERROR_NOT_DATA	((int)0x8010000B)	/* the span holds no data packets */
+#define LS_BUFFER_ERROR_NOT_FOUND	((int)0x8010000C)
+
+/* A read's LsSegmentInfo flags: bits 0 and 1 tell where in its span the read is. */
+#define LS_READ_INFO_SPAN_START		0x01
+#define LS_READ_INFO_SPAN_END		0x02
+
+/* The PTS range lsStreamGetPcrIndex reports. */
+typedef struct LsPtsRange {
+	SceInt64 first;
+	SceInt64 last;
+	SceInt64 time;			/* last - first, plus the session's PTS offset */
+} LsPtsRange;
 
 int lsStreamBufferNextReadSpan(LsStream *stream, char reset);
 int lsStreamBufferReset(LsStream *stream);
@@ -323,6 +350,30 @@ int lsStreamBufferAbort(LsStream *stream);
 int lsStreamBufferBeginWrite(LsStream *stream, struct LsSession *session, SceSize size, char **start, SceSize *available);
 int lsStreamBufferEndWrite(LsStream *stream, struct LsSession *session, SceSize written, char paced);
 int lsStreamBufferWaitSpace(LsStream *stream, struct LsSession *session, SceUInt32 timeoutMs);
+void lsStreamBufferDropKept(LsStream *stream);
+int lsStreamPeekRead(LsStream *stream, LsSegmentInfo *info);
+int lsStreamBufferBeginRead(LsStream *stream, SceSize size, char **start, LsSegmentInfo *info, SceSize *available);
+int lsStreamBeginRead(LsStream *stream, SceSize size, char **start, LsSegmentInfo *info, SceSize *available);
+int lsStreamBufferEndRead(LsStream *stream);
+int lsStreamEndRead(LsStream *stream);
+int lsStreamRead(LsStream *stream, void *buffer, SceSize size, LsSegmentInfo *info, SceSize *read);
+int lsStreamBufferWaitData(LsStream *stream);
+int lsStreamWaitData(LsStream *stream);
+int lsStreamGetSegmentPosition(LsStream *stream, SceUInt64 *position);
+int lsStreamGetRecordedBytes(LsStream *stream, SceUInt64 *bytes);
+int lsStreamGetSegmentNumber(LsStream *stream, int *number);
+int lsStreamGetSegmentSequence(LsStream *stream, int *sequence);
+int lsStreamGetDateTime(LsStream *stream, char *text, SceSize size);
+int lsStreamGetBufferPercent(LsStream *stream, float *percent);
+int lsStreamSetKeepTime(LsStream *stream, SceUInt32 time);
+int lsStreamGetKeptStartTime(LsStream *stream, SceUInt32 time, SceUInt32 *start);
+int lsStreamGetProgramTables(LsStream *stream, void *pat, SceSize *patSize, void *pmt, SceSize *pmtSize);
+int lsStreamGetPcrIndex(LsStream *stream, LsPtsRange *range, struct LsPtsEntry *entries, SceUInt32 count, SceUInt32 *needed);
+int lsStreamSetPlayTime(LsStream *stream, SceUInt32 time);
+int lsStreamSetStalled(LsStream *stream, char stalled);
+int lsStreamSeekSegment(LsStream *stream, int number, char bySequence);
+int lsStreamBufferCancelRead(LsStream *stream);
+int lsStreamReadData(LsStream *stream, char *buffer, SceSize size, SceSize *read, char *name, char *type);
 
 /* ls_globals.cpp */
 int lsReportError(int error, LsPlayer *player, LsStream *stream, struct LsSession *session);
