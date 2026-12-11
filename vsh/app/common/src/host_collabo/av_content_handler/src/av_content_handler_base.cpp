@@ -9,6 +9,8 @@
 #include <thread/thread.h>
 #include <module/module.h>
 #include <dir/dir.h>
+#include <file/localfile.h>
+#include <kernel/iofilemgr.h>
 #include <job/job.h>
 #include <std/algorithm>
 #include "avch_internal.h"
@@ -46,6 +48,8 @@
 
 /* SceMtpClient: the host has no thumbnail for the object ("MTP NO_THUMBNAIL") */
 #define AVCH_MTP_ERROR_NO_THUMBNAIL	((int)0x8054003F)
+/* what the background copy service is told when a copy stops (SceMtp BGCOPY REFUSED) */
+#define AVCH_MTP_ERROR_BGCOPY_REFUSED	((int)0x80546620)
 
 /* what loadHelper() and unloadHelper() load */
 #define AVCH_HELPER_METAGEN		1
@@ -488,7 +492,7 @@ out:
 
 	if (endRet != 0) {
 		int error = endRet;
-		int converted = avchConvertError(&error, NULL);
+		int converted = avchConvertError(&error, 0);
 
 		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
 		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
@@ -570,7 +574,7 @@ int AvContentHandlerBase::receiveSpecifiedMetadata(const HostAvchMetadataRequest
 
 	if (endRet != 0) {
 		int error = endRet;
-		int converted = avchConvertError(&error, NULL);
+		int converted = avchConvertError(&error, 0);
 
 		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
 		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
@@ -753,7 +757,7 @@ int AvContentHandlerBase::getThumbnail(SceUInt64 ohfi, int type, HostAvchPropert
 
 	if (endRet != 0) {
 		int error = endRet;
-		int converted = avchConvertError(&error, NULL);
+		int converted = avchConvertError(&error, 0);
 
 		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
 		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
@@ -809,6 +813,11 @@ int AvContentHandlerBase::loadHelper(int kind)
 }
 
 int AvContentHandlerBase::prepareCopy(const void *request, HostAvchStatusMgr *status)
+{
+	return 0;
+}
+
+int AvContentHandlerBase::flushRegister(HostAvchStatusMgr *status)
 {
 	return 0;
 }
@@ -888,7 +897,7 @@ int AvContentHandlerBase::cancel()
 	m_cancelCount++;
 	if (m_mtpClientManager != NULL) {
 		ret = m_mtpClientManager->CancelExecution();
-		avchConvertError(&ret, NULL);
+		avchConvertError(&ret, 0);
 	} else {
 		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
 	}
@@ -925,6 +934,174 @@ void AvContentHandlerBase::clearCancel()
 		m_cancelCount = 0;
 		m_lock->Unlock();
 	}
+}
+
+int AvContentHandlerBase::resumeExport()
+{
+	int ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	if (m_mtpClientManager != NULL) {
+		int error = m_mtpClientManager->ResumeExportObject();
+
+		avchConvertError(&error, 0);
+		ret = error;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::getTransferProgress(SceUInt64 *done, SceUInt64 *total)
+{
+	MtpClientContextProgress progress;
+	int ret = m_mtpClientManager->GetContextProgress(&progress);
+
+	if (ret != 0) {
+		*total = 0;
+		*done = 0;
+	} else {
+		*done = progress.done;
+		*total = progress.total;
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::findFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi)
+{
+	HostAvchFolderFinder finder(m_mtpClientManager, this);
+	int ret = finder.find(param);
+
+	if (ret == 0)
+		*ohfi = finder.getFound(0);
+	return ret;
+}
+
+int AvContentHandlerBase::trimBgCopyContents(HostAvchStatusMgr *status)
+{
+	MtpBgCopyTaskInfo info;
+	paf::LocalFileStat partStat;
+
+	paf::LocalFile::Getstat(paf::string(status->m_partPath).c_str(), &partStat);
+
+	SceInt64 left = status->m_totalSize - status->m_received;
+
+	if ((SceUInt64)partStat.st_size < status->m_partSize)
+		left -= partStat.st_size;
+
+	int ret = m_mtpClientManager->BgCopyGetTaskInfo(&info);
+
+	if (ret != 0)
+		return ret;
+
+	paf::string path = info.path + "/" + "mtp_contents.bin";
+	paf::LocalFileStat stat;
+
+	ret = paf::LocalFile::Getstat(path.c_str(), &stat);
+	if (ret != 0)
+		return ret;
+	if (left == stat.st_size)
+		return 0;
+	if (left > 0) {
+		stat.st_size = left;
+		return paf::LocalFile::Chstat(path.c_str(), &stat, SCE_CST_SIZE);
+	}
+	return 0;
+}
+
+int AvContentHandlerBase::stopBgCopy(HostAvchStatusMgr *status, int notification)
+{
+	int type = 0;
+
+	if (status == NULL)
+		return SCE_AVCH_ERROR_INVALID_PROCEDURE;
+
+	int statusType = status->m_type;
+
+	if (statusType != 4 && statusType != 5)
+		return SCE_AVCH_ERROR_INVALID_PROCEDURE;
+	if (status->m_receiving != 1)
+		return SCE_AVCH_ERROR_INVALID_PROCEDURE;
+	status->m_quiet = true;
+	m_paused = true;
+	int contentType = status->m_contentType;
+
+	if (contentType != 0) {
+		if (contentType == 1)
+			type = 1;
+		else if (contentType == 2)
+			type = 2;
+		else if (contentType == 3)
+			type = 3;
+	}
+
+	MtpBgCopyTaskReq req;
+	paf::string path;
+
+	req.type = type;
+	if (statusType == 4) {
+		paf::LocalFileStat stat;
+
+		paf::LocalFile::Getstat(paf::string(status->m_partPath).c_str(), &stat);
+
+		SceUInt64 left = status->m_totalSize - status->m_received + stat.st_size;
+
+		if ((SceUInt64)stat.st_size < status->m_partSize)
+			left -= stat.st_size;
+		req.size = left;
+	} else {
+		req.size = 0;
+	}
+	req.name = paf::string(status->m_currentItemName);
+	req.doneCount = status->m_doneCount;
+	req.totalCount = status->m_itemCount;
+	req.progress = status->getProgress() / 10;
+	req.remainingTime = status->m_timeLeft;
+	if (g_avchMode != 0) {
+		req.status = AVCH_MTP_ERROR_BGCOPY_REFUSED;
+		m_mtpClientManager->BgCopyNotifyTask(notification, &req);
+	} else {
+		m_mtpClientManager->BgCopyRequestTask(&req, &path);
+	}
+
+	int ret;
+
+	switch (statusType) {
+	case 4:
+		if (m_mtpClientManager == NULL) {
+			ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+		} else {
+			int error = m_mtpClientManager->CancelExecution();
+
+			avchConvertError(&error, 0);
+			ret = error;
+		}
+		break;
+	case 5:
+		if (m_mtpClientManager == NULL) {
+			ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+		} else {
+			int error = m_mtpClientManager->PauseExportObject();
+
+			avchConvertError(&error, 0);
+			ret = error;
+		}
+		break;
+	default:
+		return SCE_AVCH_ERROR_INVALID_PROCEDURE;
+	}
+	if (ret != 0)
+		return ret;
+
+	SceUInt32 timeout = 10000000;
+
+	sceKernelWaitSema(m_sema, 1, &timeout);
+	if (statusType == 4)
+		trimBgCopyContents(status);
+	m_mtpClientManager->BgCopyEndTask();
+	return ret;
+}
+
+int AvContentHandlerBase::getContentType() const
+{
+	return m_initParam.m_contentType;
 }
 
 int AvContentHandlerBase::getHostStorageSize(int storageId, void *info)
@@ -1023,7 +1200,7 @@ int AvContentHandlerBase::cancelTransfer()
 	if (ret != 0)
 		return ret;
 	ret = m_mtpClientManager->CancelExecution();
-	avchConvertError(&ret, NULL);
+	avchConvertError(&ret, 0);
 	return ret;
 }
 
@@ -1169,7 +1346,7 @@ int AvContentHandlerBase::getSpecifiedMetadata(const HostAvchMetadataRequest &re
 
 			if (thumbnailRet != AVCH_MTP_ERROR_NO_THUMBNAIL) {
 				int error = thumbnailRet;
-				int converted = avchConvertError(&error, NULL);
+				int converted = avchConvertError(&error, 0);
 
 				if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
 				    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||

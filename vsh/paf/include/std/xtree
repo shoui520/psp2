@@ -10,6 +10,14 @@
 #include <std/allocator>
 #include <std/stdlib.h>
 
+#ifndef PAF_NODE_ALLOC
+#define PAF_NODE_ALLOC(size)	operator new(size)
+#define PAF_NODE_FREE(ptr)	operator delete(ptr)
+#endif
+#ifndef PAF_NODE_REPORT_FAILURE
+#define PAF_NODE_REPORT_FAILURE()	ScePafStdc_D608246A()
+#endif
+
 namespace paf {
 
 template<class _Traits>
@@ -166,10 +174,10 @@ public:
 #else
 	_Tree() : count(0)
 	{
-		_Node *node = (_Node *)operator new(sizeof(_Node));
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 		if (node == NULL)
-			ScePafStdc_D608246A();
+			PAF_NODE_REPORT_FAILURE();
 		head = node;
 		if (node != NULL) {
 			node->parent = node;
@@ -208,7 +216,7 @@ public:
 	{
 		_Tidy();
 		if (head != NULL)
-			operator delete(head);
+			PAF_NODE_FREE(head);
 #ifndef PAF_BUILD_2014
 		head = (_Node *)-1;
 		count = (size_type)-1;
@@ -243,6 +251,24 @@ public:
 	iterator find(const key_type &key);
 
 	iterator find(const key_type &key) const;
+#ifdef PAF_TREE_NOINLINE_LOWER_BOUND
+	__attribute__((noinline)) iterator lower_bound(const key_type &key)
+	{
+		_Node *where = head;
+		if (head != NULL) {
+			_Node *node = head->parent;
+			while (!node->isnil) {
+				if (comp(_Traits::_Kfn(node->value), key)) {
+					node = node->right;
+				} else {
+					where = node;
+					node = node->left;
+				}
+			}
+		}
+		return iterator(where);
+	}
+#endif
 	void erase(const key_type &key);
 	void erase(iterator first, iterator last);
 	void _Tidy();
@@ -343,7 +369,7 @@ private:
 template<class _Traits>
 __attribute__((noinline)) _Tree<_Traits>::_Tree() : count(0)
 {
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	head = node;
 	node->parent = node;
@@ -357,11 +383,11 @@ __attribute__((noinline)) _Tree<_Traits>::_Tree() : count(0)
 template<class _Traits>
 _Tree<_Traits>::_Tree(const _Tree &src) : count(0)
 {
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 #ifndef PAF_BUILD_2014
 	if (node == NULL)
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 #endif
 	head = node;
 #ifndef PAF_BUILD_2014
@@ -409,11 +435,11 @@ _Tree<_Traits>::_Tree(const _Tree &src) : count(0)
 template<class _Traits>
 typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Copy(_Node *parent, const _Node *src)
 {
-	_Node *node = (_Node *)operator new(sizeof(_Node));
+	_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 	if (node == NULL) {
 #ifndef PAF_BUILD_2014
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 #endif
 		return head;
 	}
@@ -507,11 +533,11 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 		}
 	}
 
-	_Node *newnode = (_Node *)operator new(sizeof(_Node));
+	_Node *newnode = (_Node *)PAF_NODE_ALLOC(sizeof(_Node));
 
 #ifndef PAF_BUILD_2014
 	if (newnode == NULL)
-		ScePafStdc_D608246A();
+		PAF_NODE_REPORT_FAILURE();
 	if (newnode == NULL)
 		return head;
 #endif
@@ -538,7 +564,11 @@ typename _Tree<_Traits>::_Node *_Tree<_Traits>::_Insert(const value_type &val, b
 	return newnode;
 }
 
+/* PAF_TREE_INLINE_FIND: find is inlined into its callers (av_content_handler) */
 template<class _Traits>
+#ifdef PAF_TREE_INLINE_FIND
+inline
+#endif
 typename _Tree<_Traits>::iterator _Tree<_Traits>::find(const key_type &key)
 {
 	return iterator(_Find(key));
@@ -577,7 +607,7 @@ void _Tree<_Traits>::_Tidy()
 					parent->right = head;
 			}
 			node->value.~value_type();
-			operator delete(node);
+			PAF_NODE_FREE(node);
 			node = parent;
 		}
 	}
@@ -738,7 +768,7 @@ void _Tree<_Traits>::_Erase(_Node *erasednode)
 		nil->right = node;
 	}
 	erasednode->value.~value_type();
-	operator delete(erasednode);
+	PAF_NODE_FREE(erasednode);
 	--count;
 }
 
@@ -786,7 +816,7 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 	namespace paf { \
 	template<> inline __attribute__((always_inline)) _Tree<__VA_ARGS__ >::_Tree() : count(0) \
 	{ \
-		_Node *node = (_Node *)operator new(sizeof(_Node)); \
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node)); \
 		head = node; \
 		node->parent = node; \
 		node->left = node; \
@@ -800,7 +830,7 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 	namespace paf { \
 	template<> inline __attribute__((always_inline)) _Tree<__VA_ARGS__ >::_Tree() : count(0) \
 	{ \
-		_Node *node = (_Node *)operator new(sizeof(_Node)); \
+		_Node *node = (_Node *)PAF_NODE_ALLOC(sizeof(_Node)); \
 		head = node; \
 		if (node != NULL) { \
 			node->parent = node; \
@@ -834,7 +864,7 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 #define PAF_TREE_INSERT_DUP_FALSE(inserted)
 #define PAF_TREE_INSERT_NEWNODE_CHECK(newnode) \
 		if ((newnode) == NULL) \
-			ScePafStdc_D608246A(); \
+			PAF_NODE_REPORT_FAILURE(); \
 		if ((newnode) == NULL) \
 			return head;
 #endif
@@ -956,7 +986,7 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 			nil->right = node; \
 		} \
 		erasednode->value.~value_type(); \
-		operator delete(erasednode); \
+		PAF_NODE_FREE(erasednode); \
 		--count; \
 	} \
 	}
@@ -985,7 +1015,7 @@ void _Tree<_Traits>::erase(iterator first, iterator last)
 				return node; \
 			} \
 		} \
-		_Node *newnode = (_Node *)operator new(sizeof(_Node)); \
+		_Node *newnode = (_Node *)PAF_NODE_ALLOC(sizeof(_Node)); \
 		PAF_TREE_INSERT_NEWNODE_CHECK(newnode) \
 		new (newnode) _Node(where, head, head, val); \
 		if (dir == 0) { \

@@ -385,14 +385,13 @@ bool HostAvchFolderInfo::HasFolderType() const
 
 HostAvchBrowseParam::HostAvchBrowseParam()
 {
-	m_sortType = 170;
+	m_ohfi = 170;
 	m_offset = 0;
-	m_limit = 0;
-	m_pageSize = 50;
+	m_count = 50;
 	m_retryCount = 5;
-	m_filterCb = NULL;
-	m_filterArg = NULL;
-	m_depth = 1;
+	m_cancelCb = NULL;
+	m_cancelArg = NULL;
+	m_maxCount = 1;
 }
 
 HostAvchQueryParam::HostAvchQueryParam()
@@ -410,9 +409,9 @@ HostAvchQueryParam::HostAvchQueryParam(SceUInt64 ohfi, int offset, int count)
 }
 
 HostAvchBrowseParam::HostAvchBrowseParam(const HostAvchBrowseParam &other)
-	: m_sortType(other.m_sortType), m_offset(other.m_offset), m_limit(other.m_limit),
-	  m_pageSize(other.m_pageSize), m_retryCount(other.m_retryCount),
-	  m_filterCb(other.m_filterCb), m_filterArg(other.m_filterArg), m_depth(other.m_depth),
+	: m_ohfi(other.m_ohfi), m_offset(other.m_offset), m_count(other.m_count),
+	  m_retryCount(other.m_retryCount), m_cancelCb(other.m_cancelCb),
+	  m_cancelArg(other.m_cancelArg), m_maxCount(other.m_maxCount),
 	  m_target(other.m_target)
 {
 }
@@ -465,14 +464,13 @@ int HostAvchFolderHandler::onContentRegistered(const HostAvchCopiedItemInfo *inf
 
 HostAvchBrowseParam::HostAvchBrowseParam(const HostAvchFolderInfo &target)
 {
-	m_sortType = 170;
+	m_ohfi = 170;
 	m_offset = 0;
-	m_limit = 0;
-	m_pageSize = 50;
+	m_count = 50;
 	m_retryCount = 5;
-	m_filterCb = NULL;
-	m_filterArg = NULL;
-	m_depth = 1;
+	m_cancelCb = NULL;
+	m_cancelArg = NULL;
+	m_maxCount = 1;
 	m_target = target;
 }
 

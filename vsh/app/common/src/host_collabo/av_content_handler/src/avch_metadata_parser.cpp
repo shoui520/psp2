@@ -30,12 +30,6 @@
 /* a year a date property may carry */
 #define AVCH_YEAR_MAX			9999
 
-/* the object kinds, as HostAvchObjectInfo::m_kind */
-#define AVCH_KIND_FOLDER		1
-#define AVCH_KIND_PHOTO			2
-#define AVCH_KIND_MUSIC			3
-#define AVCH_KIND_VIDEO			4
-
 /* the status types: 0 is a new object, anything else one the console has */
 #define AVCH_STATUS_EXISTING		1
 #define AVCH_STATUS_NEW			2

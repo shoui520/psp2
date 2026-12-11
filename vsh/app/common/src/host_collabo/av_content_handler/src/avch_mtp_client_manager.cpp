@@ -654,6 +654,117 @@ int MtpClientManager::MarlinSharedInfoAcq(const char *path, int option, int *res
 	return SceMtpClient_916AB0C9(m_client, path, option, result);
 }
 
+/* what SceMtpClient answers a capability with (name ours) */
+class MtpClientCapabilityValue {
+public:
+	MtpClientCapabilityValue() : m_int64(0), m_dateTime(0, 0, 0, 0, 0, 0, 0)
+	{
+		m_dateTime.m_parse_failed = true;
+	}
+
+	union {
+		SceInt64 m_int64;
+		SceInt32 m_int;
+		bool m_bool;
+	};
+	paf::datetime::DateTime m_dateTime;
+};
+
+/* a capability asked per content type: its id with the type's bit */
+static inline int avchCapabilityForContent(int id, int contentType)
+{
+	switch (contentType) {
+	case 1:
+		return 0x10000 | id;
+	case 2:
+		return 0x40000 | id;
+	case 3:
+		return 0x20000 | id;
+	default:
+		return id;
+	}
+}
+
+int MtpClientManager::GetCapability(HostAvchCapability *info, int contentType)
+{
+	int id = 0;
+	MtpClientCapabilityValue value;
+
+	switch (info->m_id) {
+	case 1:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 1;
+		break;
+	case 2:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 2;
+		break;
+	case 3:
+		id = 3;
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		break;
+	case 4:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 4;
+		break;
+	case 5:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 5;
+		break;
+	case 6:
+		id = avchCapabilityForContent(6, contentType);
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		break;
+	case 7:
+		id = avchCapabilityForContent(7, contentType);
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		break;
+	case 8:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 8;
+		break;
+	case 9:
+		id = avchCapabilityForContent(9, contentType);
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		if (avchGetHostConfig()->m_settingOverride != 0) {
+			info->m_bool = true;
+			return 0;
+		}
+		break;
+	case 11:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 10;
+		break;
+	case 12:
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		id = 11;
+		break;
+	default:
+		info->m_type = HOST_AVCH_CAPABILITY_NONE;
+		break;
+	}
+
+	int ret = SceMtpClient_51AC1C9D(m_client, id, &value);
+
+	if (ret == 0) {
+		switch (info->m_type) {
+		case HOST_AVCH_CAPABILITY_INT:
+			info->m_int = value.m_int;
+			break;
+		case HOST_AVCH_CAPABILITY_INT64:
+			info->m_int64 = value.m_int64;
+			break;
+		case HOST_AVCH_CAPABILITY_BOOL:
+			info->m_bool = value.m_bool;
+			break;
+		case HOST_AVCH_CAPABILITY_DATE_TIME:
+			info->m_dateTime = value.m_dateTime;
+			break;
+		}
+	}
+	return ret;
+}
+
 int MtpClientManager::SearchObject(int ohfi, const char *name, int searchFlags, int *result,
 				   int *status)
 {
@@ -724,7 +835,7 @@ int MtpClientManager::BgCopyReadData(void *buf, int request, SceSize size, int o
 	return SceMtpClient_4FF4AB63(m_client, buf, request, size, option, read);
 }
 
-int MtpClientManager::BgCopyNotifyTask(int notification, const MtpBgCopyNotifyInfo *info)
+int MtpClientManager::BgCopyNotifyTask(int notification, const MtpBgCopyTaskReq *info)
 {
 	return SceMtpClient_513E056C(m_client, notification, info);
 }

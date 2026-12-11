@@ -291,6 +291,7 @@ class HostAvchPropertyVar {
 public:
 	HostAvchPropertyVar();
 
+	void Clear();
 	void SetInt(int id, SceInt32 value);
 	void SetInt64(int id, SceInt64 value);
 	void SetString(int id, const paf::string &value);
@@ -357,20 +358,20 @@ public:
 };
 
 typedef int (*HostAvchProgressCallback)(int event, int arg, HostAvchProgressInfo *info);
-typedef int (*HostAvchDoneCallback)(void *userdata);
+typedef bool (*HostAvchCancelCallback)(void *userdata);
 
-/* the callbacks of a call that runs in the background */
+/* the callbacks of a call that runs in the background: its progress, and whether to stop */
 class HostAvchCallbackParam {
 public:
-	HostAvchCallbackParam() : m_progressCb(NULL), m_progressArg(NULL), m_doneCb(NULL),
-				  m_doneArg(NULL)
+	HostAvchCallbackParam() : m_progressCb(NULL), m_progressArg(NULL), m_cancelCb(NULL),
+				  m_cancelArg(NULL)
 	{
 	}
 
 	HostAvchProgressCallback m_progressCb;
 	void *m_progressArg;
-	HostAvchDoneCallback m_doneCb;
-	void *m_doneArg;
+	HostAvchCancelCallback m_cancelCb;
+	void *m_cancelArg;
 };
 
 /* asks the host for an object's properties */
@@ -415,6 +416,12 @@ public:
 
 	SceUInt32 m_bits;
 };
+
+/* the object kinds, as HostAvchObjectInfo::m_kind */
+#define AVCH_KIND_FOLDER		1
+#define AVCH_KIND_PHOTO			2
+#define AVCH_KIND_MUSIC			3
+#define AVCH_KIND_VIDEO			4
 
 /* an object on the host: what it is, where it is and its properties */
 class HostAvchObjectInfo {
@@ -466,6 +473,9 @@ public:
 
 /* the group bits of ohfi as 1..3, 0 for none (avch_item.cpp; name ours) */
 int avchGetOhfiGroup(SceUInt64 ohfi);
+/* the lowest of bits 33..36 of ohfi as 1..4, 0 for none: the storage the object is on
+   (avch_item.cpp; name ours) */
+int avchGetOhfiStorage(SceUInt64 ohfi);
 
 /*
  * avch_item.cpp: the object the metadata parser fills from a document's element, with the
@@ -485,6 +495,49 @@ public:
 #define AVCH_HOST_PARAM_POWER		3
 
 /* avch_item.cpp: a host setting a document's param element gives (names ours) */
+/* the types of HostAvchCapability's value (names ours) */
+#define HOST_AVCH_CAPABILITY_NONE	0
+#define HOST_AVCH_CAPABILITY_INT	1
+#define HOST_AVCH_CAPABILITY_INT64	2
+#define HOST_AVCH_CAPABILITY_BOOL	3
+#define HOST_AVCH_CAPABILITY_DATE_TIME	4
+/* the capability avchGetCapability answers itself: the host takes the background copy */
+#define HOST_AVCH_CAPABILITY_BG_COPY	10
+
+/* one capability of the host avchGetCapability answers (names ours) */
+class HostAvchCapability {
+public:
+	HostAvchCapability();
+	HostAvchCapability(const HostAvchCapability &other);
+	HostAvchCapability &operator=(const HostAvchCapability &other);
+
+	int m_id;
+	int m_type;			/* HOST_AVCH_CAPABILITY_* */
+	union {
+		SceInt64 m_int64;
+		SceInt32 m_int;
+		bool m_bool;
+	};
+	paf::datetime::DateTime m_dateTime;
+};
+
+/* the 16 bytes that name this console to the host (export D27FCD3B; name ours) */
+class HostAvchDeviceId {
+public:
+	HostAvchDeviceId();
+
+	SceUInt8 m_data[16];
+};
+
+/* a four-byte value the application copies (exports 4608ED6B, 3F5884F9; name ours) */
+class HostAvchVersion {
+public:
+	HostAvchVersion(const HostAvchVersion &other);
+	HostAvchVersion &operator=(const HostAvchVersion &other);
+
+	SceUInt8 m_data[4];
+};
+
 class HostAvchHostParam {
 public:
 	HostAvchHostParam(int type, int id, int index, int value);
@@ -530,7 +583,6 @@ bool avchHasOhfiGroup(SceUInt64 ohfi);
 typedef void (*HostAvchItemCallback)(const HostAvchObjectInfo &item, void *userdata);
 /* what the metadata parser hands each object to; the receiver may fill in its parent */
 typedef void (*HostAvchObjectCallback)(HostAvchObjectInfo &object, void *userdata);
-typedef bool (*HostAvchCancelCallback)(void *userdata);
 
 /* how a folder's contents are browsed (the field names are guesses: PLACEHOLDER) */
 class HostAvchBrowseParam {
@@ -539,15 +591,14 @@ public:
 	explicit HostAvchBrowseParam(const HostAvchFolderInfo &target);
 	HostAvchBrowseParam(const HostAvchBrowseParam &other);
 
-	int m_sortType;
+	SceUInt64 m_ohfi;		/* the folder the search starts from, 170 by default */
 	int m_offset;
-	int m_limit;
-	int m_pageSize;
+	int m_count;			/* the objects one query lists */
 	int m_retryCount;
-	HostAvchItemCallback m_filterCb;
-	void *m_filterArg;
-	int m_depth;
-	HostAvchFolderInfo m_target;
+	HostAvchCancelCallback m_cancelCb;
+	void *m_cancelArg;
+	int m_maxCount;			/* the search stops once this many are found */
+	HostAvchFolderInfo m_target;	/* the folder searched for: its folder type (49) */
 };
 
 /*
@@ -1034,6 +1085,8 @@ int avchToMusicDevicePath(paf::string *path);
 
 class HostAvchStatusMgr;
 class HostAvchItem;
+class HostAvchCopyItem;
+class AvContentHandlerBase;
 /* the bytes an object is saved to between calls */
 typedef paf::vector<SceUInt8, dbutil::Allocator<SceUInt8> > HostAvchSerialBuffer;
 
@@ -1053,41 +1106,226 @@ public:
 };
 
 /*
- * The status of a running call (vtable 0x8103F4D0, 1640 bytes; not written yet, so only the
- * members up to +73 are declared). The member names are ours, from their users.
+ * avch_status_mgr.cpp: what one step of a call is estimated to take (the tables at
+ * 0x81040590..0x81040B38; names ours). A table ends with state AVCH_STEP_END.
+ */
+/* the rate a transfer starts from, in bytes a millisecond (over USB; Wi-Fi divides it by 8) */
+#define AVCH_DEFAULT_RATE	0x800000ULL
+#define AVCH_STEP_END		65
+
+struct HostAvchStepCost {
+	int state;	/* the step, as HostAvchStatusMgr::m_state counts them */
+	int cost;	/* its time in ms */
+	int count;	/* 0: once for the call; 1 or 2: that many times for each item */
+};
+
+/* the time one item's slot in HostAvchStatusMgr::m_stepTimes adds up (name ours) */
+struct HostAvchStepTime {
+	SceUInt64 time;
+	int count;
+};
+
+/*
+ * avch_status_mgr.cpp: the status of a running call (vtable 0x8103F4D0, 1640 bytes). It works
+ * the call's progress out from the time each step is estimated to take and tells the caller's
+ * progress callback. The class, member and method names are ours, from their users.
  */
 class HostAvchStatusMgr : public HostAvchSerializable {
 public:
-	void SetState(int state, HostAvchItem *item);
-	/* whether the call was canceled (0x8101A7F6; not written yet; name ours) */
-	bool isCanceled();
-	/* item's name (property 2) as the one in progress (0x81019C74; not written yet; name ours) */
+	HostAvchStatusMgr(const HostAvchCallbackParam &callback, int contentType);
+	virtual ~HostAvchStatusMgr();
+
+	virtual SceUInt32 Serialize(HostAvchSerialBuffer *buffer, SceUInt32 offset) const;
+	virtual SceUInt32 Deserialize(const HostAvchSerialBuffer &buffer, SceUInt32 offset);
+	virtual int resume(const void *request)
+	{
+		return SCE_AVCH_ERROR_NOT_SUPPORTED;
+	}
+
+	virtual int start(const HostAvchOhfiList &list)
+	{
+		return SCE_AVCH_ERROR_NOT_SUPPORTED;
+	}
+
+	virtual int start(const HostAvchOhfiList &list, HostAvchContentDb *db)
+	{
+		return SCE_AVCH_ERROR_NOT_SUPPORTED;
+	}
+
+	virtual SceUInt64 getProgress();
+	virtual void notifyProgress();
+	/* the call failed with error: asks the caller what to do (4: stop) */
+	virtual int reportError(int reserved, SceUInt64 ohfi, SceUInt64 parent, int error,
+				void *detail);
+	/* item's name is taken where it goes: asks the caller what to do */
+	virtual int reportConflict(int reserved, SceUInt64 ohfi, int error, HostAvchCopyItem *ctx);
+	virtual int reportEnd(int result);
+	virtual int requestCopyDetermination(HostAvchCopyItem *ctx);
+	virtual SceUInt32 setItemCount(SceUInt32 count, SceUInt64 totalSize);
+	virtual void setTotalCount(SceUInt32 count);
+	virtual SceUInt64 getObjectSize(const SceUInt64 *ohfi)
+	{
+		return 0;
+	}
+
+	virtual void recordUsage(int contentType);
+	virtual SceUInt64 getRemainingTime();
+	virtual SceUInt32 updateProgress(HostAvchItem *item);
+	virtual void onTransferProgress(HostAvchItem *item, SceUInt64 done, SceUInt64 total);
+	virtual SceUInt32 getStepCost(int state, HostAvchItem *item);
+	virtual SceUInt32 getItemStepsCost(int state, HostAvchItem *item);
+	virtual void updateRate();
+	virtual int getUsageId(int contentType, int hostKind);
+
+	int SetState(int event, HostAvchItem *item);
+	int start(void *heap);
+	/* item's name (property 2) as the one in progress */
 	void setCurrentItemName(HostAvchItem *item);
+	int isCanceled();
+	const HostAvchStepCost *getStepTable();
+	void computeItemCost(int kind);
+	SceUInt32 computeTotalCost();
+	void startNotifier(AvContentHandlerBase *handler);
+	void stopNotifier();
+	SceUInt32 addItemCost(int kind);
+	void setPropertyIds(int kind, const paf::vector<int> &ids);
+	void addPropertyIds(int kind, paf::vector<int> *ids);
+	void addItemIndices(paf::vector<int> *indices);
 	void setRegisterCount(int count);
-	/* the metagen transaction flags (0x8101B05E..0x8101B0B0; names ours) */
+	/* the metagen transaction flags */
 	void setBeginTransaction(bool on);
 	bool isBeginTransaction();
 	void setCommitTransaction(bool on);
 	bool isCommitTransaction();
 	void setInTransaction(bool on);
 	bool isInTransaction();
+	SceUInt32 growTotalCount(SceUInt32 count);
+
+	static bool isValidRate(SceUInt64 rate);
+	void saveRate();
+	void wakeNotifier();
+	void fillProgressInfo(HostAvchProgressInfo *info);
+	SceUInt32 getListCost();
+	SceUInt32 getRegisterCost();
+	static void cbJobFinishedLocal(paf::common::SlotJobItem *job, void *userdata);
 
 	paf::vector<HostAvchItem *> m_items;
 	paf::vector<int> m_itemIndices;
-	int m_totalCount;
-	int m_itemCount;
-	int m_type;			/* 4, 6, 7 or 8 */
-	int m_updateMode;		/* 1 skips the progress update of 0x8101B0B2 */
+	SceUInt32 m_totalCount;
+	SceUInt32 m_itemCount;
+	int m_type;			/* 4..8 */
+	int m_updateMode;		/* 1: never canceled */
 	int m_state;
 	int m_prevState;
 	int m_registerCount;		/* 1 by default, set before state 25 */
-	int m_doneCount;
+	SceUInt32 m_doneCount;
 	bool m_beginTransaction;	/* a metagen transaction is to be started */
 	bool m_commitTransaction;	/* the open transaction is to be committed */
 	bool m_inTransaction;
 	bool m_countAll;		/* the done count runs to m_totalCount, not m_itemCount */
 	bool m_itemReceived;		/* the current item's data arrived */
 	bool m_quiet;			/* no progress callbacks */
+	paf::string m_partPath;		/* the file the item's data goes to as it arrives */
+	SceUInt64 m_partSize;		/* the size that file reaches once complete */
+	SceUInt32 m_progress;		/* the cost done so far */
+	SceUInt32 m_copiedCount;	/* items copied without an error */
+	SceUInt32 m_childCount;
+	int m_unusedCount;		/* zeroed by the constructor; no code of the module reads it */
+	SceUInt32 m_receiveProgress;	/* m_progress when the data started to arrive */
+	SceUInt32 m_totalCost;
+	SceUInt32 m_stepBase;		/* m_progress when the step started */
+	SceUInt32 m_stepEnd;		/* what m_progress may reach in the step */
+	HostAvchCallbackParam m_callback;
+	bool m_multiple;		/* more than one item */
+	paf::map<SceUInt64, HostAvchFileRecord> *m_files;
+	SceUInt64 m_stateTick;		/* when m_state was entered */
+	SceUInt64 m_transferTick;	/* the last transfer progress */
+	SceUInt64 m_totalSize;
+	HostAvchStepTime m_stepTimes[AVCH_STEP_END];
+	SceUInt64 m_startTick;
+	SceUInt64 m_receiveTick;	/* when the data started to arrive (no timer) */
+	SceUID m_timer;
+	SceUInt64 m_receiveTime;	/* the timer's time when the data started to arrive */
+	int m_conflictAnswer;		/* what the caller said to every conflict */
+	int m_errorAnswer;		/* what the caller said to every error */
+	paf::thread::RMutex m_notifyLock;	/* held while the caller is told */
+	paf::thread::Mutex m_lock;
+	paf::thread::Cond *m_notifierDone;
+	bool m_canceled;
+	int m_receiving;
+	SceUInt64 m_rate;		/* bytes a millisecond */
+	SceUInt64 m_received;		/* bytes of data that arrived */
+	SceUInt64 m_rateUnit;		/* 8 over Wi-Fi, else 1 */
+	HostAvchItem *m_currentItem;
+	const HostAvchStepCost *m_steps;
+	int m_unusedStep;		/* zeroed by the constructor; no code of the module reads it */
+	int (*m_costCb)(HostAvchStatusMgr *status, void *arg);
+	void *m_costArg;
+	SceUInt32 m_itemCost[5];	/* the cost of one item, by kind */
+	SceUInt32 m_itemTransferCost[5];
+	paf::common::JobSlots m_notifier;
+	HostAvchProgressInfo m_progressInfo;
+	int m_hostIndex;		/* 1 over Wi-Fi */
+	int m_linkKind;
+	int m_contentType;
+	paf::vector<int> m_propertyIds[5];
+	paf::common::SharedPtr<HostAvchSerialBuffer> m_buffer;
+	SceUInt64 m_parentOhfi;
+	bool m_parentKnown;		/* m_parentOhfi holds the parent the items go to */
+	paf::string m_currentItemName;
+	SceUInt32 m_baseCount;		/* items done before the call */
+	SceUInt64 m_estimateTime;	/* when the time left was worked out last, in seconds */
+	SceUInt64 m_timeLeft;		/* in ms */
+	SceUInt64 m_hostProgress;	/* what the host says is left */
+};
+
+/*
+ * The status of a register call (vtable 0x8103F468; type 4), and the base of the import,
+ * browse and registered-import calls' (names ours).
+ */
+class HostAvchRegisterStatusMgr : public HostAvchStatusMgr {
+public:
+	HostAvchRegisterStatusMgr(const HostAvchCallbackParam &callback, int contentType);
+
+	virtual ~HostAvchRegisterStatusMgr()
+	{
+	}
+
+	virtual int start(const HostAvchOhfiList &list);
+	virtual SceUInt32 setItemCount(SceUInt32 count, SceUInt64 totalSize);
+	virtual SceUInt64 getObjectSize(const SceUInt64 *ohfi);
+	virtual void updateRate();
+	virtual int getUsageId(int contentType, int hostKind);
+};
+
+/* an import's (vtable 0x8103EA98; type 7) */
+class HostAvchImportStatusMgr : public HostAvchRegisterStatusMgr {
+public:
+	HostAvchImportStatusMgr(const HostAvchCallbackParam &callback, int contentType);
+
+	virtual ~HostAvchImportStatusMgr()
+	{
+	}
+};
+
+/* a browse's (vtable 0x8103EB00; type 6) */
+class HostAvchBrowseStatusMgr : public HostAvchRegisterStatusMgr {
+public:
+	HostAvchBrowseStatusMgr(const HostAvchCallbackParam &callback, int contentType);
+
+	virtual ~HostAvchBrowseStatusMgr()
+	{
+	}
+};
+
+/* the registering of an imported object's (vtable 0x8103EB68; type 8) */
+class HostAvchRegisterImportedStatusMgr : public HostAvchRegisterStatusMgr {
+public:
+	HostAvchRegisterImportedStatusMgr(const HostAvchCallbackParam &callback, int contentType);
+
+	virtual ~HostAvchRegisterImportedStatusMgr()
+	{
+	}
 };
 
 /* the 28-byte record an item may carry (vtable 0x8103EFD8; not written yet; name ours) */
@@ -1185,7 +1423,7 @@ public:
 	virtual int importObjects(const void *request, void *result, HostAvchStatusMgr *status,
 				  int option);
 	virtual int deleteImportedObject(SceUInt64 ohfi, int mode);
-	virtual int registerImportedObject(SceUInt64 ohfi, int mode);
+	virtual int registerImportedObject(SceUInt64 ohfi, HostAvchStatusMgr *status);
 	virtual int searchObject(const void *query, void *result, HostAvchStatusMgr *status);
 	virtual int registerContents(const void *request, HostAvchStatusMgr *status);
 	virtual int registerContentOperation(const void *request, HostAvchStatusMgr *status);
@@ -1297,6 +1535,18 @@ public:
 	int commitItemTransaction(HostAvchCopyItem *item);
 
 	static HostContentCacheMgr *getContentCacheMgr();
+	/* an export the host paused goes on (0x81009720; name ours) */
+	int resumeExport();
+	/* the register call 7692F67B makes: nothing to do here (0x81007A14; name ours) */
+	int flushRegister(HostAvchStatusMgr *status);
+	/* the bytes of the transfer under way done and in all (0x81009C4A; name ours) */
+	int getTransferProgress(SceUInt64 *done, SceUInt64 *total);
+	/* the first folder param's search finds (0x81009B9A; name ours) */
+	int findFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi);
+	/* the background copy's contents file is cut to what is left (0x81009CEC; name ours) */
+	int trimBgCopyContents(HostAvchStatusMgr *status);
+	/* stops the background copy of a register or export status (0x8100A112; name ours) */
+	int stopBgCopy(HostAvchStatusMgr *status, int notification);
 	static paf::job::JobQueue *getJobQueue(int index);
 	/* the names of these two are ours */
 	int receiveSpecifiedMetadata(const HostAvchMetadataRequest &request,
@@ -1683,12 +1933,44 @@ public:
 	int m_result;
 };
 
+/*
+ * avch_usage.cpp: walks the host's folders from a browse parameter's folder down, level by level,
+ * for the folders of its target's folder type (vtable 0x8103EDC4; names ours)
+ */
+class HostAvchFolderFinder {
+public:
+	HostAvchFolderFinder(MtpClientManager *mtpClientManager, AvContentHandlerBase *handler);
+
+	virtual ~HostAvchFolderFinder()
+	{
+	}
+
+	/* query lists count objects */
+	virtual void onListed(int count)
+	{
+	}
+
+	int browseContents(const HostAvchQueryParam &query, HostAvchObjectCallback callback);
+	int find(const HostAvchBrowseParam &param);
+	/* the index'th folder found, (SceUInt64)-1 past the last */
+	SceUInt64 getFound(SceUInt32 index);
+	static void onObject(HostAvchObjectInfo &info, void *userdata);
+
+	MtpClientManager *m_mtpClientManager;
+	AvContentHandlerBase *m_handler;
+	int m_reserved;
+	paf::vector<SceUInt64> m_found;
+	paf::vector<SceUInt64> m_pending;	/* the folders to list next */
+	bool m_canceled;			/* enough folders were found */
+	HostAvchBrowseParam m_browse;
+};
+
 /* av_content_handler.cpp: the module's handler and MTP client, NULL until initialised */
 extern MtpClientManager *g_mtpClientManager;
 extern AvContentHandlerBase *g_avContentHandler;
 
 /* avch_error.cpp: an SceMtpClient/kernel error as the handler's own (caller is NULL throughout) */
-int avchConvertError(int *error, const char *caller);
+int avchConvertError(int *error, int option);
 int avchConvertError(int error);
 int avchSyncSecureClock(void);
 
@@ -1719,6 +2001,22 @@ int avchCancel(void);
 int avchFindFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi);
 /* the properties request asks for (6D03050B, not written yet) */
 int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPropertyList *list);
+/* the exports below that start a call with a status manager (names ours) */
+int avchBrowseObjects(const HostAvchQueryParam &query);
+int avchRegisterContents(const void *request, HostAvchCallbackParam callback);
+int avchImportObjects(const HostAvchObjectRequest &request, void *result);
+int avchRegisterImportedObject(SceUInt64 ohfi, HostAvchCallbackParam callback);
+int avchSearchObject(const void *query, void *result);
+int avchResumeExport(void);
+int avchFlushRegister(void);
+int avchStopBgCopy(void);
+int avchStopBgCopyNotify(int notification);
+int avchStartInterface(void);
+int avchStopInterface(void);
+int avchHandover(const void *handover);
+int avchGetDeviceId(void *deviceId);
+int avchUpdateHostParam(const HostAvchHostParam &param);
+int avchGetCapability(int id, HostAvchCapability *info);
 /* 770334A5 sets the module and a handler up, 34940511 tears them down */
 int avchInitialize(const HostAvchInitParam *param);
 int avchFinalize(void);
@@ -1758,6 +2056,14 @@ int avchCheckHostReset(void);
  * the host's details and the photo import falls back to the global heap (names ours)
  */
 extern int g_avchMode;
+/* avch_status_mgr.cpp: the rates the last calls measured, by link (USB, Wi-Fi) and call type */
+extern SceUInt64 g_avchRates[2][9];
+/* av_content_handler.cpp: the kind of host the link goes to (name ours) */
+int avchGetLinkedHostKind(void);
+/* avch_usage.cpp: moves a link's first usage counter to the content type's */
+void avchAddContentOffset(int *id, int contentType);
+/* the shell's console info store, linked in: adds to a usage counter */
+int consoleInfoFileAddInt(int index, SceUInt32 value, int mode);
 void avchSetMode(int mode);
 /* the cell source's calls: the number of objects under parent, and the listing of query */
 __attribute__((noinline)) int avchCountObjects(SceUInt64 parent, bool refresh);

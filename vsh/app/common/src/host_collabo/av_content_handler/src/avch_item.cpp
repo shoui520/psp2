@@ -9,6 +9,11 @@
 #include <std/stdlib.h>
 #include "avch_internal.h"
 
+void HostAvchPropertyVar::Clear()
+{
+	m_value.Clear();
+}
+
 HostAvchPropertyVar::HostAvchPropertyVar()
 {
 	m_value.Clear();
@@ -128,6 +133,17 @@ HostAvchHostParam::HostAvchHostParam(int type, int id, int index, int value)
 		m_index = index;
 		m_value = value;
 	}
+}
+
+int avchGetOhfiStorage(SceUInt64 ohfi)
+{
+	SceUInt32 flags = (SceUInt32)(ohfi >> 32);
+
+	for (int i = 1; i <= 4; i++) {
+		if ((flags & (1ULL << i)) != 0)
+			return i;
+	}
+	return 0;
 }
 
 int avchGetOhfiGroup(SceUInt64 ohfi)

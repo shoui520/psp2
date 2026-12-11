@@ -15,6 +15,10 @@
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 #include "avch_cell_source.h"
+#include <std/stdlib.h>
+
+/* SceMtpClient: no host is linked */
+#define SCE_MTP_ERROR_NO_HOST	((int)0x8054001B)
 
 MtpClientManager *g_mtpClientManager;
 AvContentHandlerBase *g_avContentHandler;
@@ -529,7 +533,7 @@ int HostAvchQueryJob::count()
 
 						ret = getChildFolderCount();
 						error = ret;
-						avchConvertError(&error, NULL);
+						avchConvertError(&error, 0);
 						if (error == SCE_AVCH_ERROR_ABORTED)
 							break;
 						if (ret >= 0 && total > ret) {
@@ -734,7 +738,7 @@ int avchSetFilter(int stage, const HostAvchCallback &filter)
 	if (g_avContentHandler == NULL)
 		return SCE_AVCH_ERROR_NOT_INITIALIZED;
 	ret = g_avContentHandler->setFilter(stage, filter);
-	avchConvertError(&ret, NULL);
+	avchConvertError(&ret, 0);
 	return ret;
 }
 
@@ -772,6 +776,22 @@ static int avchClassifyHost(const MtpClientStatus *status, const MtpClientHostVe
 		break;
 	}
 	return kind;
+}
+
+/* the kind of an assigned network host, as avchClassifyHost() numbers them (name ours) */
+static __attribute__((noinline)) int avchClassifyNetHost(const MtpClientNetHost *host)
+{
+	switch (host->hostType) {
+	case 1:
+	case 2:
+		return 2;
+	case 3:
+		return 4;
+	case 4:
+		return 1;
+	default:
+		return 0;
+	}
 }
 
 int avchGetHostKind(void)
@@ -837,6 +857,43 @@ int avchGetCurrentHostKind(void)
 	if (s_hostInfo.status.transport == 8)
 		return 2;
 	return kind;
+}
+
+HostAvchCapability::HostAvchCapability()
+	: m_id(0), m_type(0), m_int64(0), m_dateTime(0, 0, 0, 0, 0, 0, 0)
+{
+	m_dateTime.m_parse_failed = true;
+}
+
+HostAvchCapability::HostAvchCapability(const HostAvchCapability &other)
+	: m_id(other.m_id), m_type(other.m_type), m_int64(other.m_int64),
+	  m_dateTime(other.m_dateTime)
+{
+}
+
+HostAvchCapability &HostAvchCapability::operator=(const HostAvchCapability &other)
+{
+	m_int64 = other.m_int64;
+	m_dateTime = other.m_dateTime;
+	m_id = other.m_id;
+	m_type = other.m_type;
+	return *this;
+}
+
+HostAvchDeviceId::HostAvchDeviceId()
+{
+	sce_paf_memset(this, 0, sizeof(*this));
+}
+
+HostAvchVersion::HostAvchVersion(const HostAvchVersion &other)
+{
+	sce_paf_memcpy(this, &other, sizeof(*this));
+}
+
+HostAvchVersion &HostAvchVersion::operator=(const HostAvchVersion &other)
+{
+	sce_paf_memcpy(this, &other, sizeof(*this));
+	return *this;
 }
 
 /* what the host session is, from the link state (name ours) */
@@ -1218,6 +1275,33 @@ int avchUpdateHostInfo(const MtpClientStatus *status)
 	return avchStoreMtpStatus(status);
 }
 
+__attribute__((noinline)) int avchFindFolder(const HostAvchBrowseParam &param, SceUInt64 *ohfi)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = g_avContentHandler->findFolder(param, ohfi);
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+/* hands the host parameters on while a handler is up (name ours) */
+int avchUpdateHostParam(const HostAvchHostParam &param)
+{
+	int ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	if (g_avContentHandler != NULL) {
+		ret = 0;
+		ret = avchSetHostParam(param);
+	}
+	return avchConvertError(&ret, 0);
+}
+
 /* undoes avchLoadModules (name ours) */
 static __attribute__((noinline)) void avchUnloadModules(void)
 {
@@ -1472,7 +1556,7 @@ int avchFinalize(void)
 		delete g_avchHostInfoCbLock;
 		g_avchHostInfoCbLock = NULL;
 	}
-	return avchConvertError(&ret, NULL);
+	return avchConvertError(&ret, 0);
 }
 
 /*
@@ -1532,7 +1616,7 @@ int avchInitialize(const HostAvchInitParam *param)
 	}
 	if (ret != 0)
 		avchFinalize();
-	return avchConvertError(&ret, NULL);
+	return avchConvertError(&ret, 0);
 }
 
 int avchGetNumOfObjects(SceUInt64 parent)
@@ -1575,6 +1659,34 @@ int avchCountObjects(SceUInt64 parent, bool refresh)
 	return ret;
 }
 
+/* lists query's objects as a background call does, with a browse status (name ours) */
+int avchBrowseObjects(const HostAvchQueryParam &query)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret != 0)
+		return ret;
+
+	HostAvchCallbackParam callback;
+
+	callback.m_progressCb = NULL;
+	callback.m_progressArg = NULL;
+	callback.m_cancelCb = query.m_cancelCb;
+	callback.m_cancelArg = query.m_cancelArg;
+
+	HostAvchBrowseStatusMgr status(callback, s_contentType);
+
+	ret = g_avContentHandler->queryObjects(query, 0, &status, 0);
+	return avchConvertError(&ret, 0);
+}
+
 int avchQueryObjects(const HostAvchQueryParam &query)
 {
 	paf::thread::RMutexLock lock(g_avchApiLock);
@@ -1587,7 +1699,7 @@ int avchQueryObjects(const HostAvchQueryParam &query)
 	if (ret != 0)
 		return ret;
 	ret = g_avContentHandler->queryObjects(query, 1, NULL, 0);
-	return avchConvertError(&ret, NULL);
+	return avchConvertError(&ret, 0);
 }
 
 int avchGetPropertyValue(const int *propertyId, SceUInt64 ohfi, HostAvchPropertyValue *value)
@@ -1604,7 +1716,54 @@ int avchGetPropertyValue(const int *propertyId, SceUInt64 ohfi, HostAvchProperty
 	if (ret != 0)
 		return ret;
 	ret = g_avContentHandler->getPropertyValue(propertyId, ohfi, value);
-	return avchConvertError(&ret, NULL);
+	return avchConvertError(&ret, 0);
+}
+
+int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPropertyList *list)
+{
+	int ret = 0;
+
+	{
+		HostAvchTryLock lock(g_avchApiLock);
+
+		ret = lock.getResult();
+		if (ret == 0) {
+			if (g_avContentHandler == NULL) {
+				ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+			} else {
+				g_avContentHandler->clearCancel();
+				ret = avchConnectWifiHost();
+				if (ret != 0)
+					return ret;
+
+				HostAvchBrowseStatusMgr status(request.m_callback, s_contentType);
+
+				ret = g_avContentHandler->getSpecifiedMetadata(request, list, &status, 0);
+			}
+		}
+	}
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+/* registers the contents request names; the status lives on for the background copy */
+int avchRegisterContents(const void *request, HostAvchCallbackParam callback)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret != 0)
+		return ret;
+	s_statusMgr.reset(new HostAvchRegisterStatusMgr(callback, s_contentType));
+	ret = g_avContentHandler->registerContents(request, s_statusMgr.get());
+	avchConvertError(&ret, 0);
+	return ret;
 }
 
 int avchPause(void)
@@ -1617,7 +1776,7 @@ int avchPause(void)
 	if (g_avContentHandler == NULL)
 		return SCE_AVCH_ERROR_NOT_INITIALIZED;
 	ret = g_avContentHandler->pause();
-	return avchConvertError(&ret, NULL);
+	return avchConvertError(&ret, 0);
 }
 
 /* wakes a connect wait first, then cancels what the handler is doing (takes no API lock) */
@@ -1630,7 +1789,30 @@ int avchCancel(void)
 	ret = 0;
 	sceKernelSetEventFlag(g_avchConnectEventFlag, AVCH_CONNECT_EVENT_CANCELED);
 	ret = g_avContentHandler->cancel();
-	avchConvertError(&ret, NULL);
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+int avchImportObjects(const HostAvchObjectRequest &request, void *result)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret != 0)
+		return ret;
+
+	HostAvchImportStatusMgr status(request.m_callback, s_contentType);
+
+	ret = g_avContentHandler->importObjects(&request, result, &status, 0);
+	avchConvertError(&ret, 0);
+	if (ret == 0)
+		g_avContentHandler->setAccessing(true);
 	return ret;
 }
 
@@ -1647,5 +1829,206 @@ int avchDeleteImportedObject(SceUInt64 ohfi, int mode)
 	ret = g_avContentHandler->deleteImportedObject(ohfi, mode);
 	if (ret == 0)
 		g_avContentHandler->setAccessing(false);
-	return avchConvertError(&ret, NULL);
+	return avchConvertError(&ret, 0);
+}
+
+int avchRegisterImportedObject(SceUInt64 ohfi, HostAvchCallbackParam callback)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	HostAvchRegisterImportedStatusMgr status(callback, s_contentType);
+
+	ret = g_avContentHandler->registerImportedObject(ohfi, &status);
+	if (ret == 0)
+		g_avContentHandler->setAccessing(false);
+	return avchConvertError(&ret, 0);
+}
+
+int avchSearchObject(const void *query, void *result)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret != 0)
+		return ret;
+	ret = g_avContentHandler->searchObject(query, result, NULL);
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+int avchResumeExport(void)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = g_avContentHandler->resumeExport();
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+int avchFlushRegister(void)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+
+	HostAvchCallbackParam callback;
+	HostAvchRegisterStatusMgr status(callback, s_contentType);
+
+	ret = g_avContentHandler->flushRegister(&status);
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+/* stops the background copy avchRegisterContents started (name ours) */
+int avchStopBgCopy(void)
+{
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	int ret = 0;
+
+	g_avContentHandler->clearCancel();
+	ret = g_avContentHandler->stopBgCopy(s_statusMgr.get(), 0);
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+/* the same, telling the background copy service notification (name ours) */
+int avchStopBgCopyNotify(int notification)
+{
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+
+	int ret = 0;
+
+	g_avContentHandler->clearCancel();
+	ret = g_avContentHandler->stopBgCopy(s_statusMgr.get(), notification);
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
+/* whether the host takes a background copy: a PC or PS3 from 3.30, a nasne from 2.50 */
+static __attribute__((noinline)) bool avchHostTakesBgCopy(void)
+{
+	bool takes = false;
+	int ifMode = 0;
+	MtpClientStatus status;
+	MtpClientHostVersion version;
+
+	sce_paf_memset(&status, 0, sizeof(status));
+	sce_paf_memset(&version, 0, sizeof(version));
+	if (g_mtpClientManager->GetHostStatus(&status) != 0 ||
+	    g_mtpClientManager->GetHostVersion(&version) != 0 ||
+	    g_mtpClientManager->GetCurrentInterface(&ifMode) != 0)
+		return false;
+
+	int kind;
+
+	if (ifMode == 2) {
+		MtpClientNetHost host;
+
+		sce_paf_memset(&host, 0, sizeof(host));
+		if (g_mtpClientManager->GetAssignedHost(&host) != 0)
+			return false;
+		kind = avchClassifyNetHost(&host);
+	} else {
+		kind = avchClassifyHost(&status, &version);
+		if (status.transport == 8)
+			kind = 2;
+	}
+	switch (kind) {
+	case 1:
+		takes = true;
+		break;
+	case 2:
+	case 3:
+		if (sce_paf_atof(version.version) >= 3.3)
+			takes = true;
+		break;
+	case 4:
+		if (sce_paf_atof(status.hostVersion) >= 2.5)
+			takes = true;
+		break;
+	}
+	return takes;
+}
+
+/* the capability id of the content handler's host */
+static inline int getCapability(int id, HostAvchCapability *info)
+{
+	int contentType = g_avContentHandler->getContentType();
+
+	info->m_id = id;
+
+	int ret = g_mtpClientManager->GetCapability(info, contentType);
+
+#line 2300
+	AVCH_ASSERT(ret!=SCE_MTP_ERROR_NO_HOST);
+	return ret;
+}
+
+int avchGetCapability(int id, HostAvchCapability *info)
+{
+	if (id == HOST_AVCH_CAPABILITY_BG_COPY) {
+		info->m_id = id;
+		info->m_type = HOST_AVCH_CAPABILITY_BOOL;
+		info->m_bool = avchHostTakesBgCopy();
+		return 0;
+	}
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	return getCapability(id, info);
+}
+
+int avchStartInterface(void)
+{
+	return g_mtpClientManager->StartInterface();
+}
+
+int avchStopInterface(void)
+{
+	int ret = g_mtpClientManager->StopInterface();
+
+	return avchConvertError(&ret, 0);
+}
+
+int avchHandover(const void *handover)
+{
+	SceUInt8 copy[16];
+
+	sce_paf_memcpy(copy, handover, sizeof(copy));
+	return g_mtpClientManager->Handover(copy);
+}
+
+int avchGetDeviceId(void *deviceId)
+{
+	SceUInt8 id[16];
+	int ret = g_mtpClientManager->GetDeviceId(id);
+
+	if (ret == 0)
+		sce_paf_memcpy(deviceId, id, sizeof(id));
+	return ret;
 }

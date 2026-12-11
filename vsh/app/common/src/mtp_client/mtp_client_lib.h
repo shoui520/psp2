@@ -42,7 +42,7 @@ struct MtpClientStatus {
 	char hostName[64];
 	int flags;			/* 1: host busy */
 	int kind;			/* the object's kind: 1 (PC), 2 (PS3) */
-	int reserved2[2];
+	char hostVersion[8];		/* a nasne's software version, "2.50" */
 	int reason;			/* 0, 3, 8: disconnected/timeout */
 	int registered;			/* 1: the host is registered with this console */
 };

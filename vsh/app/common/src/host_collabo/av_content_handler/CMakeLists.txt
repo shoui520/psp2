@@ -13,6 +13,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/av_content_handler.cpp
 	src/av_content_handler_base.cpp
 	src/avch_content_cache.cpp
+	src/avch_usage.cpp
 	avch_stubs.c
 	src/avch_content_db.cpp
 	src/avch_metadata_dumper.cpp
@@ -23,6 +24,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/avch_host_info.cpp
 	src/avch_music_handler.cpp
 	src/avch_photo_handler.cpp
+	src/avch_status_mgr_derived.cpp
 	src/avch_status_mgr.cpp
 	src/avch_error.cpp
 	src/avch_property.cpp
@@ -81,7 +83,7 @@ target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/sys/internal/usermode/src"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED CONSOLE_INFO_ENABLE_READ
-	PAF_VECTOR_NOINLINE_RESERVE DBUTIL_IMPORT_ADDREF)
+	PAF_VECTOR_NOINLINE_RESERVE DBUTIL_IMPORT_ADDREF PAF_TREE_INLINE_FIND)
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
 	-Wl,--undefined=__aeabi_unwind_cpp_pr0
@@ -136,7 +138,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN16MtpClientManager13BgCopyEndTaskEv
 	-Wl,--undefined=_ZN16MtpClientManager15BgCopyWriteDataEPKvji
 	-Wl,--undefined=_ZN16MtpClientManager14BgCopyReadDataEPvijiPj
-	-Wl,--undefined=_ZN16MtpClientManager16BgCopyNotifyTaskEiPK19MtpBgCopyNotifyInfo
+	-Wl,--undefined=_ZN16MtpClientManager16BgCopyNotifyTaskEiPK16MtpBgCopyTaskReq
 	-Wl,--undefined=_ZN16MtpClientManager17BgCopyGetTaskInfoEP17MtpBgCopyTaskInfo
 	# TEMPORARY: keep the content database linked until its caller (the export path of the
 	# content handler base, 0x81008818/0x81008B82) is written; remove once it exists

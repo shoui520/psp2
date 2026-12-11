@@ -9,7 +9,7 @@
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
 
-int avchConvertError(int *error, const char *caller)
+int avchConvertError(int *error, int option)
 {
 	int ret = *error;
 
@@ -134,7 +134,7 @@ int avchConvertError(int *error, const char *caller)
 
 int avchConvertError(int error)
 {
-	return avchConvertError(&error, NULL);
+	return avchConvertError(&error, 0);
 }
 
 /* sets the secure clock from the host's NP DRM time when the console's own is unset */

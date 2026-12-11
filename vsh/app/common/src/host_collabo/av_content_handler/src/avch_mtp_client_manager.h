@@ -21,9 +21,41 @@ struct MtpClientHostVersion {
 	char version[16];
 };
 
-struct MtpBgCopyTaskReq;
-struct MtpBgCopyTaskInfo;
-struct MtpBgCopyNotifyInfo;
+/* what SceMtpClient_84B9E2B5 fills: the transfer under way (24 bytes; names ours) */
+struct MtpClientContextProgress {
+	SceUInt64 done;
+	SceUInt64 total;
+	SceUInt64 reserved;
+};
+
+class HostAvchCapability;
+
+/* what the background copy service is asked or told about a copy (names ours) */
+struct MtpBgCopyTaskReq {
+	MtpBgCopyTaskReq() : status(0), progress(0), doneCount(0), totalCount(0), remainingTime(0)
+	{
+	}
+
+	~MtpBgCopyTaskReq()
+	{
+	}
+
+	int type;			/* 1..3: the kind of content */
+	SceUInt64 size;			/* bytes left to copy */
+	int status;			/* an error to report, else 0 */
+	paf::string name;
+	int progress;			/* in tenths */
+	int doneCount;
+	int totalCount;
+	int remainingTime;
+};
+
+/* the copy the background copy service runs */
+struct MtpBgCopyTaskInfo {
+	int type;
+	paf::string path;		/* the folder its contents go to */
+};
+
 
 extern "C" {
 int SceMtpClient_0456BF30(MtpClient *self);
@@ -42,7 +74,7 @@ int SceMtpClient_4CFAD42B(MtpClient *self, SceUInt64 ohfi, int destination, int 
 			  int *outHandle, int check);
 int SceMtpClient_4FF4AB63(MtpClient *self, void *buf, int request, SceSize size, int option,
 			  SceSize *outRead);
-int SceMtpClient_513E056C(MtpClient *self, int notification, const MtpBgCopyNotifyInfo *info);
+int SceMtpClient_513E056C(MtpClient *self, int notification, const MtpBgCopyTaskReq *info);
 int SceMtpClient_51AC1C9D(MtpClient *self, int capability, void *value);
 int SceMtpClient_55E889EB(MtpStatusObserver *self, void (*onConnect)(bool, const MtpClientStatus *),
 			  void (*onStatus)(const MtpClientStatus *));
@@ -153,6 +185,8 @@ public:
 	int MarlinLicenseCopy(const char *path, int option, int flags, int *result);
 	int MarlinLicenseCheck(const char *path, int option, int flags, int *result);
 	int MarlinSharedInfoAcq(const char *path, int option, int *result);
+	/* the host capability info->m_id names, read into info as its type says (name ours) */
+	int GetCapability(HostAvchCapability *info, int contentType);
 	int SearchObject(int ohfi, const char *name, int searchFlags, int *result, int *status);
 	void RequestCancel();
 	int SetStatusCallback(void (*onConnect)(bool, const MtpClientStatus *),
@@ -164,7 +198,7 @@ public:
 	int BgCopyEndTask();
 	int BgCopyWriteData(const void *buf, SceSize size, int option);
 	int BgCopyReadData(void *buf, int request, SceSize size, int option, SceSize *read);
-	int BgCopyNotifyTask(int notification, const MtpBgCopyNotifyInfo *info);
+	int BgCopyNotifyTask(int notification, const MtpBgCopyTaskReq *info);
 	int BgCopyGetTaskInfo(MtpBgCopyTaskInfo *info);
 
 	MtpClient *m_client;
