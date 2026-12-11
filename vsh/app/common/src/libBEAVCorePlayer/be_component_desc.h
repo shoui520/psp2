@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include "be_object.h"
+#include "be_hash_map.h"
 
 #define BE_COMPONENT_DESC_KIND	20000
 #define BE_COMPONENT_LINK_KIND	90000
@@ -57,6 +58,65 @@ public:
 	BeComponentDesc *m_desc;
 	BeComponentLink *m_next;
 };
+
+/* Makes a descriptor for a component of the given kind. */
+typedef BeComponentDesc *(*BeComponentDescCreator)(int kind);
+
+#define BE_COMPONENT_DESC_REGISTRY_KIND		1000005
+#define BE_COMPONENT_DESC_REGISTRY_BUCKETS	32
+
+/*
+ * The descriptor creators the host registers per component kind, shared through the object
+ * manager under BE_COMPONENT_DESC_REGISTRY_KIND.
+ */
+class BeComponentDescRegistry : public BeNamedObject {
+public:
+	BeComponentDescRegistry();
+	virtual ~BeComponentDescRegistry();
+
+	static int GetVersion()
+	{
+		return 1;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_COMPONENT_DESC_REGISTRY_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_COMPONENT_DESC_REGISTRY_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
+	/* A descriptor from the creator registered for kind; 0 without one. */
+	BeComponentDesc *Create(int kind);
+	bool Register(int kind, BeComponentDescCreator creator);
+	bool Unregister(int kind);
+
+	/* The map's delete function: creators are functions. */
+	static void ReleaseCreator(BeComponentDescCreator creator)
+	{
+	}
+
+	int m_interfaceKind;
+	BeHashMap<int, BeComponentDescCreator> m_creators;
+};
+
+/* The library's registry, 0 before beComponentDescRegistryCreate. */
+extern BeComponentDescRegistry *g_beComponentDescRegistry;
+/* Whether the registry is the host's (the library then leaves it alone). */
+extern SceUChar8 g_beComponentDescRegistryIsShared;
+
+/* Takes the host's registry from the object manager, otherwise makes the library's own. */
+bool beComponentDescRegistryCreate(void);
+bool beComponentDescRegistryDestroy(void);
 
 /*
  * A new descriptor for a component of the given BeKind: the registered creator for the kind when

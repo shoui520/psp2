@@ -11,80 +11,13 @@
 
 #include <stdint.h>
 #include <scetypes.h>
-#include "be_property.h"
+#include "be_hash_map.h"
 
 #define BE_STREAM_KIND_TABLE_KIND	1000999
 
 /* The categories the table files stream kinds under. */
 #define BE_STREAM_KIND_CATEGORY_SOURCE		0
 #define BE_STREAM_KIND_CATEGORY_DEMUX		10000
-
-/* One key and its value in a BeHashMap bucket. */
-template <typename K, typename V>
-class BeHashMapEntry : public BeNamedObject {
-public:
-	K m_key;
-	V m_value;
-};
-
-/*
- * A hash map of keys to values: the hash function picks one of m_bucketCount spin-locked arrays
- * of entries, and the map takes its own spin lock around each access. A template in Sony's
- * binary like BeArray.
- */
-template <typename K, typename V>
-class BeHashMap : public BeNamedObject {
-public:
-	typedef BeHashMapEntry<K, V> Entry;
-	typedef uint32_t (*HashFunc)(const K &key);
-	typedef void (*DeleteFunc)(Entry *entry);
-
-	void Lock()
-	{
-		while (beOsAtomicCompareAndSwap32(&m_lock, 0, 1) == 1)
-			beOsSleepUs(10);
-	}
-
-	void Unlock()
-	{
-		beOsAtomicCompareAndSwap32(&m_lock, 1, 0);
-	}
-
-	/* The value stored under key, or 0. */
-	V Get(K key)
-	{
-		V value = 0;
-		uint32_t bucket;
-		int count;
-		int index;
-
-		if (m_buckets == 0 || m_hash == 0)
-			return value;
-		Lock();
-		bucket = m_hash(key);
-		if (bucket >= m_bucketCount) {
-			Unlock();
-			return value;
-		}
-		count = m_buckets[bucket].Count();
-		for (index = 0; index < count; index++) {
-			Entry *entry = m_buckets[bucket].Get(index);
-
-			if (entry != 0 && entry->m_key == key) {
-				value = entry->m_value;
-				break;
-			}
-		}
-		Unlock();
-		return value;
-	}
-
-	HashFunc m_hash;
-	DeleteFunc m_deleteFunc;
-	uint32_t m_bucketCount;
-	BeArray<Entry *> *m_buckets;
-	volatile uint32_t m_lock;
-};
 
 /* A stream kind the table knows and its category. */
 class BeStreamKindInfo : public BeNamedObject {

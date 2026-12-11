@@ -170,6 +170,73 @@ public:
 		return true;
 	}
 
+	/* The index of item, searching from both ends at once; -1 when the array lacks it. */
+	int IndexOf(T item)
+	{
+		int index;
+		int last;
+		int count;
+
+		Lock();
+		if (m_items != 0) {
+			count = Count();
+			last = count - 1;
+			for (index = 0; index < count; index++, last--) {
+				if (index > last)
+					break;
+				if (m_items[index] == item) {
+					Unlock();
+					return index;
+				}
+				if (m_items[last] == item) {
+					Unlock();
+					return last;
+				}
+			}
+		}
+		Unlock();
+		return -1;
+	}
+
+	/* Drops item, passing it to the delete function, and closes the gap. */
+	bool Remove(T item)
+	{
+		bool removed = false;
+		int index = IndexOf(item);
+		int count;
+
+		if (index >= 0)
+			removed = true;
+		Lock();
+		count = Count();
+		if (removed) {
+			if (m_deleteFunc != 0)
+				m_deleteFunc(m_items[index]);
+			g_beOsClib.memmove(&m_items[index], &m_items[index + 1], (count - index - 1) * sizeof(T));
+			beOsAtomicDecrement32(&m_count);
+			m_items[count - 1] = 0;
+		}
+		Unlock();
+		return removed;
+	}
+
+	/* Takes the last item out of the array; 0 when it is empty. */
+	T RemoveLast()
+	{
+		T item = 0;
+		int count;
+
+		Lock();
+		count = Count();
+		if (count > 0 && m_items != 0) {
+			item = m_items[count - 1];
+			beOsAtomicDecrement32(&m_count);
+			m_items[count - 1] = 0;
+		}
+		Unlock();
+		return item;
+	}
+
 	T *m_items;
 	volatile uint32_t m_capacity;
 	volatile uint32_t m_count;
