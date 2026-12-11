@@ -1,12 +1,61 @@
 /*
- * SceAvContentHandler: the status managers of the register, import, browse and
- * register-imported calls (0x81018D04..0x810190AE). The file name is ours; Sony's file starts
- * with the export call's (0x81018AE8), not written yet.
+ * SceAvContentHandler: the status managers of the export, register, import, browse and
+ * register-imported calls (0x81018AE8..0x810190AE). The file name is ours.
  */
 
 #include <stddef.h>
 #include <scetypes.h>
+#include <kernel/iofilemgr.h>
 #include "avch_internal.h"
+
+/* the rate an export starts from with no saved one, in bytes a millisecond */
+#define AVCH_EXPORT_DEFAULT_RATE	0x500000ULL
+
+HostAvchExportStatusMgr::HostAvchExportStatusMgr(const HostAvchCallbackParam &callback,
+						 int contentType)
+	: HostAvchStatusMgr(callback, contentType)
+{
+	m_type = 5;
+
+	/* the saved rate, else an export's own default */
+	SceUInt64 rate = g_avchRates[m_hostIndex][m_type];
+
+	if (isValidRate(rate))
+		m_rate = rate;
+	else
+		m_rate = AVCH_EXPORT_DEFAULT_RATE / m_rateUnit;
+}
+
+int HostAvchExportStatusMgr::start(const HostAvchOhfiList &list, HostAvchContentDb *db)
+{
+	HostAvchContentRecord record;
+	SceUInt64 totalSize = 0;
+	int ret = SCE_OK;
+
+	HostAvchOhfiList::iterator last(list.ptr + list.count);
+
+	for (HostAvchOhfiList::iterator it(list.ptr); it != last; ++it) {
+		if (isCanceled()) {
+			ret = SCE_AVCH_ERROR_ABORTED;
+			break;
+		}
+		ret = db->getContentPath(*it, &record);
+
+		SceIoStat stat;
+
+		if (ret == SCE_OK && sceIoGetstat(record.m_contentPath.c_str(), &stat) == SCE_OK &&
+		    stat.st_size != 0)
+			totalSize += stat.st_size;
+	}
+	if (ret != SCE_OK)
+		return ret;
+	m_itemCount = list.count;
+	m_totalSize = totalSize;
+	if (list.count > 1)
+		m_multiple = true;
+	computeTotalCost();
+	return HostAvchStatusMgr::start(NULL);
+}
 
 void HostAvchRegisterStatusMgr::updateRate()
 {

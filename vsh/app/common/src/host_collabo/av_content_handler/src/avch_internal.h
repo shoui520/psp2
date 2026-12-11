@@ -1459,6 +1459,21 @@ public:
 	virtual int getUsageId(int contentType, int hostKind);
 };
 
+/* an export's (vtable 0x8103F400; type 5): sizes the objects from their files first */
+class HostAvchExportStatusMgr : public HostAvchStatusMgr {
+public:
+	HostAvchExportStatusMgr(const HostAvchCallbackParam &callback, int contentType);
+
+	virtual ~HostAvchExportStatusMgr()
+	{
+	}
+
+	virtual int start(const HostAvchOhfiList &list, HostAvchContentDb *db);
+	virtual int getUsageId(int contentType, int hostKind);
+
+	paf::vector<SceUInt64> m_unusedList;	/* no code of the module fills it */
+};
+
 /* an import's (vtable 0x8103EA98; type 7) */
 class HostAvchImportStatusMgr : public HostAvchRegisterStatusMgr {
 public:
@@ -1535,12 +1550,21 @@ public:
 	HostAvchPropertyValue m_value;
 };
 
+/* the kinds of HostAvchItem (names ours) */
+#define HOST_AVCH_ITEM_EXPORT	2
+
 /*
  * One object a call works through (vtable 0x8103EFF0). The status manager reads it while the
  * call runs and saves it with the call. The class and member names are ours, from their users.
  */
 class HostAvchItem : public HostAvchSerializable {
 public:
+	HostAvchItem(int type, HostAvchStatusMgr *statusMgr)
+		: m_type(type), m_statusMgr(statusMgr), m_conflictResult(0), m_conflictOption(0),
+		  m_size(0), m_state(0), m_error(0), m_storageIndex(0), m_parentOhfi(0)
+	{
+	}
+
 	virtual ~HostAvchItem()
 	{
 	}
@@ -1647,6 +1671,14 @@ public:
  */
 class HostAvchExportItem : public HostAvchItem {
 public:
+	HostAvchExportItem(HostAvchStatusMgr *statusMgr, SceUInt64 ohfi, int rootHandle)
+		: HostAvchItem(HOST_AVCH_ITEM_EXPORT, statusMgr), m_ohfi(ohfi),
+		  m_dstOhfi((SceUInt64)-1), m_hostOhfi((SceUInt64)-3), m_rootHandle(rootHandle),
+		  m_restored(false)
+	{
+		m_record.Clear();
+	}
+
 	virtual ~HostAvchExportItem()
 	{
 	}
@@ -1926,6 +1958,12 @@ public:
 	static HostContentCacheMgr *getContentCacheMgr();
 	/* an export the host paused goes on (0x81009720; name ours) */
 	int resumeExport();
+	/* sends the objects of list to the host (0x81008B82; names ours) */
+	int exportObjects(HostAvchOhfiList &list, HostAvchStatusMgr *status);
+	/* works through the steps of one object's export (0x81008818) */
+	int exportItem(HostAvchExportItem *item, HostAvchContentDb *db);
+	/* asks the caller on when the host lacks the room for the export (0x81008A3C) */
+	int checkHostFreeSpace(HostAvchStatusMgr *status, int storageId);
 	/* reads content->m_size bytes of an object from content->m_offset on (0x81009766) */
 	int getPartialContent(HostAvchPartialContent *content);
 	/* the register call 7692F67B makes: nothing to do here (0x81007A14; name ours) */

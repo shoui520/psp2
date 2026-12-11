@@ -45,7 +45,7 @@ SceAvContentHandler:
         - _ZNK20HostAvchPropertyList3GetEiP21HostAvchPropertyValue: 0x333341C0
         - _Z12avchFinalizev: 0x34940511
         - _ZN12HostAvchFileD0Ev: 0x36713A62
-        - SceHostAvch_371FDBBF: 0x371FDBBF
+        - _Z17avchExportObjectsRN3paf6vectorIyNS_9allocatorIyEEEE21HostAvchCallbackParam: 0x371FDBBF
         - _Z10avchCancelv: 0x3786DEE5
         - _ZN21HostAvchFolderHandler16onFolderRegisterEPKvPx: 0x37FDAA1D
         - _ZN20HostAvchCleanupParamC1EPFvPKvPvES2_: 0x380EE8B7

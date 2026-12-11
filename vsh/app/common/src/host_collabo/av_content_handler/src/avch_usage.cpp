@@ -59,6 +59,30 @@ int HostAvchRegisterStatusMgr::getUsageId(int contentType, int hostKind)
 	return id;
 }
 
+int HostAvchExportStatusMgr::getUsageId(int contentType, int hostKind)
+{
+	int id;
+
+	switch (hostKind) {
+	case 1:
+		id = 103;
+		break;
+	case 2:
+		id = 115;
+		break;
+	case 3:
+		id = 127;
+		break;
+	case 4:
+		id = 208;
+		break;
+	default:
+		return 0;
+	}
+	avchAddContentOffset(&id, contentType);
+	return id;
+}
+
 HostAvchFolderFinder::HostAvchFolderFinder(MtpClientManager *mtpClientManager,
 					   AvContentHandlerBase *handler)
 	: m_mtpClientManager(mtpClientManager), m_handler(handler), m_canceled(false)

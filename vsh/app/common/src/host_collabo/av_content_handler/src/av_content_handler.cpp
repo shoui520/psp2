@@ -1746,6 +1746,26 @@ int avchGetSpecifiedMetadata(const HostAvchMetadataRequest &request, HostAvchPro
 	return ret;
 }
 
+/* sends the objects of list to the host; the status lives on for the background copy */
+int avchExportObjects(HostAvchOhfiList &list, HostAvchCallbackParam callback)
+{
+	HostAvchTryLock lock(g_avchApiLock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (g_avContentHandler == NULL)
+		return SCE_AVCH_ERROR_NOT_INITIALIZED;
+	g_avContentHandler->clearCancel();
+	ret = avchConnectWifiHost();
+	if (ret == 0) {
+		s_statusMgr.reset(new HostAvchExportStatusMgr(callback, s_contentType));
+		ret = g_avContentHandler->exportObjects(list, s_statusMgr.get());
+	}
+	avchConvertError(&ret, 0);
+	return ret;
+}
+
 /* registers the contents request names; the status lives on for the background copy */
 int avchRegisterContents(const void *request, HostAvchCallbackParam callback)
 {

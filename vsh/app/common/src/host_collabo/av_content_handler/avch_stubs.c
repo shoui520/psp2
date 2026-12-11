@@ -7,7 +7,6 @@
 #include <skeleton.h>
 
 
-STUB(SceHostAvch_371FDBBF)
 STUB(SceHostAvch_CE46651F)
 STUB(SceHostAvch_F3B93F63)
 

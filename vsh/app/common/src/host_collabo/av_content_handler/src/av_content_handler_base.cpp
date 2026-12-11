@@ -1933,6 +1933,360 @@ int AvContentHandlerBase::endRegister(HostAvchStatusMgr *status)
 	return 0;
 }
 
+/* the steps of an item's export (names ours) */
+#define AVCH_EXPORT_STEP_PATH		6
+#define AVCH_EXPORT_STEP_REQUEST	7
+#define AVCH_EXPORT_STEP_METADATA	8
+#define AVCH_EXPORT_STEP_PREPARE	9
+#define AVCH_EXPORT_STEP_CHECK		10
+#define AVCH_EXPORT_STEP_SEND		11
+#define AVCH_EXPORT_STEP_END		12
+
+/* the call states around the export steps (names ours) */
+#define AVCH_STATE_PATH_READING		5
+#define AVCH_STATE_PATH_READ		6
+#define AVCH_STATE_HOST_CHECKING	11
+#define AVCH_STATE_HOST_CHECKED		12
+#define AVCH_STATE_EXPORT_PREPARING	25
+#define AVCH_STATE_EXPORT_PREPARED	26
+#define AVCH_STATE_EXPORTING		8
+#define AVCH_STATE_EXPORT_ENDING	31
+#define AVCH_STATE_EXPORT_DONE		39
+#define AVCH_STATE_EXPORT_ITEM_DONE	35
+
+/* what the setup*Request calls are told the request is for (names ours) */
+#define AVCH_REQUEST_EXPORT_SIZE	5
+#define AVCH_REQUEST_EXPORT_ITEM	8
+
+/* notifyProgress's event once an object to export was sized (name ours) */
+#define AVCH_PROGRESS_EXPORT_SIZE	5
+
+/* an export step and the states the call goes through around it (names ours) */
+struct HostAvchExportStep {
+	int step;
+	int beginState;		/* 0 for none */
+	int endState;		/* 0 for none */
+};
+
+int AvContentHandlerBase::exportItem(HostAvchExportItem *item, HostAvchContentDb *db)
+{
+	HostAvchExportStep steps[] = {
+		{ AVCH_EXPORT_STEP_PATH, AVCH_STATE_PATH_READING, AVCH_STATE_PATH_READ },
+		{ AVCH_EXPORT_STEP_REQUEST, 0, 0 },
+		{ AVCH_EXPORT_STEP_METADATA, 0, 0 },
+		{ AVCH_EXPORT_STEP_PREPARE, AVCH_STATE_EXPORT_PREPARING, AVCH_STATE_EXPORT_PREPARED },
+		{ AVCH_EXPORT_STEP_CHECK, AVCH_STATE_HOST_CHECKING, AVCH_STATE_HOST_CHECKED },
+		{ AVCH_EXPORT_STEP_SEND, 0, 0 },
+		{ AVCH_EXPORT_STEP_END, 0, 0 },
+	};
+	HostAvchExportStep *step = steps;
+	int ret = SCE_OK;
+
+	/* an export the background copy service goes on with starts at the sending */
+	if (g_avchMode == 1 && item->m_statusMgr->m_state == 19) {
+		while (step->step != AVCH_EXPORT_STEP_END && step->step != AVCH_EXPORT_STEP_SEND)
+			step++;
+	}
+
+	HostAvchMetadataRequest request((SceUInt64)-1);
+	HostAvchPropertyList properties;
+
+	for (; step->step != AVCH_EXPORT_STEP_END; step++) {
+		if (isCanceled(item->m_statusMgr)) {
+			m_mtpClientManager->RequestCancel();
+			return SCE_AVCH_ERROR_ABORTED;
+		}
+		if (step->beginState != 0)
+			item->m_statusMgr->SetState(step->beginState, item);
+		switch (step->step) {
+		case AVCH_EXPORT_STEP_PATH:
+			ret = getItemPath(db, item);
+			break;
+		case AVCH_EXPORT_STEP_REQUEST:
+			ret = setupExportRequest(&request, AVCH_REQUEST_EXPORT_ITEM);
+			break;
+		case AVCH_EXPORT_STEP_METADATA: {
+			ret = db->getMetadata(item->m_ohfi, &request, &properties);
+			{
+				HostAvchPropertyList saved(item->m_properties);
+
+				item->m_properties = properties;
+				properties = saved;
+			}
+			item->m_statusMgr->setCurrentItemName(item);
+			break;
+		}
+		case AVCH_EXPORT_STEP_PREPARE:
+			ret = exportPrepareItem(item);
+			break;
+		case AVCH_EXPORT_STEP_CHECK:
+			ret = exportCheckItem(item);
+			break;
+		case AVCH_EXPORT_STEP_SEND:
+			if (item->m_conflictResult != 1)
+				ret = exportSendItem(item);
+			break;
+		default:
+			break;
+		}
+		if (step->endState != 0)
+			item->m_statusMgr->SetState(step->endState, item);
+		if (ret != SCE_OK) {
+			item->m_error = ret;
+			break;
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::checkHostFreeSpace(HostAvchStatusMgr *status, int storageId)
+{
+	paf::thread::RMutexLock lock(m_lock);
+	int ret;
+
+	do {
+		if (m_mtpClientManager == NULL) {
+			ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+			break;
+		}
+
+		MtpClientStorageSize size;
+
+		ret = getHostStorageSize(storageId, &size);
+		if (ret != SCE_OK)
+			break;
+
+		SceUInt64 freeSpace = s_hostConfig.m_reservedSize;
+
+		if (freeSpace == 0)
+			freeSpace = size.freeSpace;
+		if (status->m_totalSize >= freeSpace) {
+			SceUInt64 shortage = status->m_totalSize - freeSpace;
+
+			if ((SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1,
+							  SCE_AVCH_ERROR_NO_FREE_SPACE, &shortage) ==
+			    HOST_AVCH_STATUS_ERROR) {
+				ret = SCE_AVCH_ERROR_ABORTED;
+				break;
+			}
+			ret = SCE_OK;
+		}
+		if (size.maxObjects <= size.objectCount + status->m_itemCount) {
+			if ((SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1,
+							  SCE_AVCH_ERROR_ITEMCOUNT_LIMIT_EXCEEDED,
+							  NULL) == HOST_AVCH_STATUS_ERROR) {
+				ret = SCE_AVCH_ERROR_ABORTED;
+				break;
+			}
+			ret = SCE_OK;
+		}
+	} while (0);
+	return ret;
+}
+
+int AvContentHandlerBase::exportObjects(HostAvchOhfiList &list, HostAvchStatusMgr *status)
+{
+	HostAvchContentDb db(m_initParam.m_connection, getTableName());
+	int rootHandle = -4;
+	ContentOperation operation;
+	int ret;
+
+	SceContentOperation_668CB1E5(&operation);
+	do {
+		if (m_mtpClientManager == NULL) {
+			ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+			break;
+		}
+		if (list.count == 0) {
+			ret = SCE_AVCH_INFO_EMPTY_DATA;
+			break;
+		}
+		ret = SceContentOperation_1A67467D(&operation, m_initParam.m_connection, NULL);
+		if (ret != SCE_OK)
+			break;
+		m_contentOperation = &operation;
+		ret = status->start(NULL);
+		if (ret != SCE_OK)
+			break;
+		status->startNotifier(this);
+		ret = checkBattery(status);
+		if (ret != SCE_OK)
+			break;
+
+		HostAvchContentRecord record;
+		SceUInt64 totalSize = 0;
+
+		/* the objects' properties and sizes first; an object the caller drops leaves the list */
+		for (HostAvchOhfiList::iterator it(list.ptr); it < list.end();) {
+			SceUInt64 ohfi = *it;
+			HostAvchMetadataRequest request(ohfi);
+			HostAvchPropertyList properties;
+			bool erased = false;
+
+			for (int step = 0; step < 3; step++) {
+				switch (step) {
+				case 0:
+					ret = setupExportRequest(&request, AVCH_REQUEST_EXPORT_SIZE);
+					break;
+				case 1:
+					ret = db.getMetadata(ohfi, &request, &properties);
+					break;
+				case 2: {
+					HostAvchPropertyValue path;
+
+					ret = properties.Get(HOST_AVCH_PROPERTY_CONTENT_PATH, &path);
+					if (ret != SCE_OK)
+						break;
+
+					SceIoStat stat;
+
+					ret = sceIoGetstat(path.m_string.c_str(), &stat);
+					if (ret != SCE_OK)
+						break;
+					notifyProgress(AVCH_PROGRESS_EXPORT_SIZE, &properties, status);
+					totalSize += stat.st_size;
+					break;
+				}
+				}
+				if (isCanceled(status)) {
+					m_mtpClientManager->RequestCancel();
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				if (ret != SCE_OK) {
+					SceUInt8 answer = status->reportError(0, ohfi, (SceUInt64)-1, ret,
+									      NULL, HostAvchObjectRef(ohfi));
+
+					if (answer == HOST_AVCH_STATUS_ERROR) {
+						ret = SCE_AVCH_ERROR_ABORTED;
+						break;
+					}
+					if (answer == HOST_AVCH_STATUS_OK) {
+						it = list.erase(it);
+						erased = true;
+						ret = SCE_OK;
+						if (list.count == 0)
+							ret = SCE_AVCH_INFO_EMPTY_DATA;
+						break;
+					}
+					ret = SCE_OK;
+				}
+			}
+			if (ret != SCE_OK)
+				break;
+			if (!erased)
+				++it;
+		}
+		if (ret != SCE_OK)
+			break;
+		status->setItemCount(list.count, totalSize);
+		ret = getRootHandle(&rootHandle);
+		if (ret < 0)
+			break;
+		ret = checkHostFreeSpace(status, rootHandle);
+		if (ret != SCE_OK) {
+			if ((SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1, ret, NULL) ==
+			    HOST_AVCH_STATUS_ERROR) {
+				ret = SCE_AVCH_ERROR_ABORTED;
+				break;
+			}
+			ret = SCE_OK;
+		}
+		status->SetState(AVCH_STATE_EXPORTING, NULL);
+
+		/* a paused export goes on from the object it stopped at */
+		HostAvchOhfiList::iterator it(list.ptr);
+		HostAvchExportItem *restored = NULL;
+
+		if (g_avchMode == 1) {
+			restored = new HostAvchExportItem(status, (SceUInt64)-1, -4);
+			if (restored == NULL) {
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+				break;
+			}
+			m_hostConnection->readObject(restored);
+			for (; it < list.end(); ++it) {
+				if (*it == restored->m_ohfi)
+					break;
+			}
+		}
+		for (; it < list.end(); ++it) {
+			SceUInt64 ohfi = *it;
+			HostAvchExportItem *item = NULL;
+
+			if (g_avchMode == 1 && restored != NULL) {
+				item = new HostAvchExportItem(*restored);
+				delete restored;
+				restored = NULL;
+			}
+			if (item == NULL) {
+				item = new HostAvchExportItem(status, ohfi, rootHandle);
+				if (item == NULL) {
+					ret = SCE_AVCH_ERROR_NO_MEMORY;
+					break;
+				}
+			}
+			if (!m_paused)
+				ret = exportItem(item, &db);
+			if (m_paused) {
+				item->m_error = SCE_AVCH_ERROR_PAUSED;
+				ret = SCE_AVCH_ERROR_PAUSED;
+				status->reportError(0, ohfi, (SceUInt64)-1, SCE_AVCH_ERROR_PAUSED, NULL,
+						    HostAvchObjectRef(ohfi));
+
+				HostAvchBgCopyResume resume = { HOST_AVCH_BGCOPY_RESUME_EXPORT };
+
+				resume.m_contentType = item->m_statusMgr->m_contentType;
+				resume.m_exportOhfis = &list;
+				m_hostConnection->writeResume(&resume);
+				m_hostConnection->writeObject(item);
+				delete item;
+				break;
+			}
+			if (ret != SCE_OK) {
+				int error = ret;
+
+				avchConvertError(&error, 0);
+				if (error == SCE_AVCH_ERROR_PAUSED) {
+					delete item;
+					ret = SCE_AVCH_ERROR_PAUSED;
+					break;
+				}
+
+				SceUInt8 answer = status->reportError((int)ohfi, ohfi, (SceUInt64)-1, ret,
+								      NULL, HostAvchObjectRef(ohfi));
+
+				if (answer == HOST_AVCH_STATUS_ERROR) {
+					delete item;
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				if (answer == HOST_AVCH_STATUS_OK)
+					item->m_conflictOption = 1;
+				delete item;
+				item = NULL;
+				ret = SCE_OK;
+			}
+			status->SetState(AVCH_STATE_EXPORT_ITEM_DONE, item);
+		}
+		delete restored;
+	} while (0);
+	m_contentOperation = NULL;
+	status->SetState(AVCH_STATE_EXPORT_ENDING, NULL);
+	if (ret == SCE_OK)
+		status->SetState(AVCH_STATE_EXPORT_DONE, NULL);
+	else
+		ret = (SceUInt8)status->reportError(-1, (SceUInt64)-1, (SceUInt64)-1, ret, NULL) ==
+		      HOST_AVCH_STATUS_ERROR ? SCE_AVCH_ERROR_ABORTED : SCE_OK;
+	endRegister(status);
+	if (m_paused) {
+		sceKernelSignalSema(m_sema, 1);
+		m_paused = false;
+	}
+	SceContentOperation_AF89DF37(&operation);
+	return ret;
+}
+
 int AvContentHandlerBase::registerContents(const void *request, HostAvchStatusMgr *status)
 {
 	const HostAvchOhfiList *ohfis = static_cast<const HostAvchOhfiList *>(request);
