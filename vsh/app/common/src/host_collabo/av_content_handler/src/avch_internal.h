@@ -1272,12 +1272,16 @@ struct HostAvchStepTime {
  * progress callback. The class, member and method names are ours, from their users.
  */
 /*
- * An object and its parent, by value: reportError's callers all pass the default (none) and
+ * An object and its parent, by value: reportError's callers pass none (-1) or object 0, and
  * reportError does not read it (names ours).
  */
 class HostAvchObjectRef {
 public:
 	HostAvchObjectRef() : m_ohfi((SceUInt64)-1), m_parent((SceUInt64)-1)
+	{
+	}
+
+	explicit HostAvchObjectRef(SceUInt64 ohfi) : m_ohfi(ohfi), m_parent((SceUInt64)-1)
 	{
 	}
 
@@ -1837,6 +1841,10 @@ public:
 	int prepareRegister(const HostAvchOhfiList *request, HostAvchStatusMgr *status,
 			    HostAvchOhfiList *ids);
 	int endRegister(HostAvchStatusMgr *status);
+	/* the host's handles as objects of the handler's storage (flagged by the host's link
+	   when grouped), added to ids (name ours) */
+	void addHostHandles(const SceUInt32 *handles, SceUInt32 count, HostAvchOhfiList *ids,
+			    bool grouped);
 	/* the item's metagen transaction begun when its status asks for one (0x8100CFA2; name
 	   ours) */
 	int beginItemTransaction(HostAvchCopyItem *item);

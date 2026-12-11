@@ -32,6 +32,8 @@
 
 /* what the host is told of a data phase that failed (MTP response; name ours) */
 #define AVCH_MTP_RESPONSE_DATA_FAILED	0xA004
+/* a host warning, not an error: avchConvertError makes it info 0x00103404 */
+#define AVCH_MTP_WARNING		((int)0x80540081)
 
 /* getThumbnail(): the most a thumbnail may be, what is read at once, the room left over and
    the reads that may leave data to come */
@@ -2035,6 +2037,152 @@ int AvContentHandlerBase::registerContentOperation(const void *request, HostAvch
 		    HOST_AVCH_STATUS_ERROR)
 			ret = SCE_AVCH_ERROR_ABORTED;
 	}
+	return ret;
+}
+
+void AvContentHandlerBase::addHostHandles(const SceUInt32 *handles, SceUInt32 count,
+					  HostAvchOhfiList *ids, bool grouped)
+{
+	for (SceUInt32 i = 0; i < count; i++, handles++) {
+		SceUInt64 ohfi = toObjectHandle(*handles) | (1ULL << (getStorageType() + 32));
+
+		if (grouped) {
+			int kind = avchGetHostLinkKind();
+
+			if (kind == 1)
+				ohfi |= (SceUInt64)(getStorageType() == 3 ? 0x80 : 0x20) << 32;
+			else if (kind == 2)
+				ohfi |= (SceUInt64)(getStorageType() == 3 ? 0x80 : 0x40) << 32;
+		}
+		ids->push_back(ohfi);
+	}
+}
+
+int AvContentHandlerBase::importExpandIds(const HostAvchOhfiList *request, HostAvchOhfiList *ids,
+					  HostAvchStatusMgr *status)
+{
+	int count = 0;
+	void *buffer = NULL;
+	SceUInt64 totalSize = 0;
+	int ret;
+
+	if (m_mtpClientManager == NULL) {
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	} else do {
+		paf::vector<SceUInt32> handles;
+
+		if (handles.capacity() < request->size())
+			handles.reserve(request->size());
+
+		HostAvchOhfiList::iterator src(request->ptr);
+		HostAvchOhfiList::iterator last(request->ptr + request->count);
+		paf::vector<SceUInt32>::iterator dst = handles.begin();
+
+		while (src != last)
+			*dst++ = (SceUInt32)*src++;
+		ret = m_mtpClientManager->BeginGetTotalObjectSize(handles.ptr, request->size());
+		if (ret < 0)
+			break;
+		{
+			SceSize received = 0;
+			SceUInt64 leftSize = 0;
+			SceUInt64 toRecvSize = 0;
+			int retries = 100;
+
+			ret = m_mtpClientManager->RecvData(&buffer, 0, &received, &toRecvSize);
+#line 4169
+			AVCH_ASSERT(leftSize != (uint64_t)-1);
+			if (ret < 0)
+				break;
+			{
+#line 4172
+				AVCH_ASSERT(toRecvSize % 4 == 0);
+				count = (int)(toRecvSize / 4);
+				if (ids->capacity() < (SceUInt32)count)
+					ids->reserve(count);
+
+				SceUInt32 maxCount = count;
+				SceSize maxSize = maxCount * 4;
+				SceSize recvSize = toRecvSize > 0x2000 ? 0x2000 : (SceSize)toRecvSize;
+
+				buffer = avchAlloc(m_initParam.m_heap, recvSize);
+				if (buffer == NULL) {
+					ret = SCE_AVCH_ERROR_NO_MEMORY;
+					break;
+				}
+				{
+					SceUInt32 done = 0;
+					SceSize offset = 0;
+					int result;
+
+					for (;;) {
+						if (offset + recvSize > maxSize)
+							recvSize = maxCount * 4 - offset;
+						result = m_mtpClientManager->RecvData(buffer, recvSize, &received,
+										      &leftSize);
+						if (result < 0)
+							break;
+						if (recvSize < received || (received & 3) != 0) {
+							result = SCE_AVCH_ERROR_INVALID_CONTENT;
+							break;
+						}
+						if (maxSize < received + offset) {
+							leftSize = 0;
+							result = SCE_AVCH_ERROR_INVALID_CONTENT;
+							break;
+						}
+						addHostHandles(static_cast<SceUInt32 *>(buffer), received >> 2, ids,
+							       status->m_countAll);
+						done += received >> 2;
+						offset += received;
+						ids->resize(done, 0);
+						if (leftSize == 0)
+							break;
+						if (--retries <= 0) {
+							result = SCE_AVCH_ERROR_INVALID_CONTENT;
+							break;
+						}
+					}
+					ret = result;
+					avchFree(m_initParam.m_heap, buffer);
+					buffer = NULL;
+					if (ret != SCE_OK)
+						m_mtpClientManager->SetDataPhaseResult(AVCH_MTP_RESPONSE_DATA_FAILED);
+				}
+			}
+		}
+	} while (0);
+
+	int err = m_mtpClientManager->EndGetTotalObjectSize(&count, &totalSize);
+
+	if (err == SCE_OK || err == AVCH_MTP_WARNING) {
+		if (!status->m_countAll || status->m_totalCount == 0) {
+			status->setItemCount(count, totalSize);
+
+			SceUInt8 answer = status->reportEnd(count);
+
+			if (err != SCE_OK)
+				return (SceUInt8)status->reportError(0, 0, (SceUInt64)-1, err, NULL,
+								     HostAvchObjectRef(0)) ==
+				       HOST_AVCH_STATUS_ERROR ? SCE_AVCH_ERROR_ABORTED : SCE_OK;
+			if (count == 0)
+				return SCE_OK;
+			if (answer == HOST_AVCH_STATUS_ERROR)
+				ret = SCE_AVCH_ERROR_ABORTED;
+		}
+	} else {
+		int error = err;
+
+		int converted = avchConvertError(&error, 0);
+
+		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
+		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
+		    converted == SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED ||
+		    converted == SCE_AVCH_INFO_EMPTY_DATA || converted == SCE_AVCH_ERROR_BUSY)
+			ret = err;
+	}
+	if (ret == SCE_OK && ids->size() == 0)
+		ret = count != 0 ? SCE_AVCH_ERROR_INTERNAL_ERROR : SCE_AVCH_INFO_EMPTY_DATA;
 	return ret;
 }
 
