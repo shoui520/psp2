@@ -882,6 +882,75 @@ int AvContentHandlerBase::receiveListMetadata(const HostAvchOhfiList &list,
 	return 0;
 }
 
+int AvContentHandlerBase::getPartialContent(HostAvchPartialContent *content)
+{
+	HostAvchTryLock lock(m_lock);
+	int ret = lock.getResult();
+
+	if (ret != 0)
+		return ret;
+	if (m_mtpClientManager == NULL) {
+		ret = SCE_AVCH_ERROR_NOT_INITIALIZED;
+	} else if (content->m_buffer == NULL) {
+		ret = SCE_AVCH_ERROR_INVALID_ARGUMENT;
+	} else {
+		ret = m_mtpClientManager->BeginReadObject(toMtpHandle(content->m_ohfi),
+							  content->m_offset, content->m_size);
+		if (ret >= 0) {
+			SceSize recvSize = 0;
+			SceUInt64 leftSize = 0;
+			SceSize size = content->m_size;
+			SceSize readUnitSize = size > 0x10000 ? 0x10000 : size;
+			SceUInt64 retries = 819200;
+			SceSize done = 0;
+			char *data = static_cast<char *>(content->m_buffer);
+			char *buffer = data;
+
+			for (;;) {
+				if (done + readUnitSize > (SceUInt64)size)
+					readUnitSize = size - done;
+				ret = m_mtpClientManager->RecvData(buffer, readUnitSize, &recvSize,
+								   &leftSize);
+				if (ret < 0)
+					break;
+#line 4544
+				AVCH_ASSERT(recvSize <= readUnitSize);
+				done += recvSize;
+				if ((SceUInt64)size < done) {
+					leftSize = 0;
+					ret = SCE_AVCH_ERROR_TOO_LARGE_SIZE;
+					break;
+				}
+				if (leftSize == 0) {
+					content->m_received = done;
+					break;
+				}
+				if (--retries == 0) {
+					ret = SCE_AVCH_ERROR_INVALID_CONTENT;
+					break;
+				}
+				buffer = data + done;
+			}
+		}
+	}
+	if (ret < 0)
+		m_mtpClientManager->SetDataPhaseResult(AVCH_MTP_RESPONSE_DATA_FAILED);
+
+	int err = m_mtpClientManager->EndReadObject();
+
+	if (err != 0) {
+		int error = err;
+		int converted = avchConvertError(&error, 0);
+
+		if (converted == SCE_AVCH_ERROR_HOST_NOT_FOUND ||
+		    converted == SCE_AVCH_ERROR_WIFI_UNAVAILABLE ||
+		    converted == SCE_AVCH_ERROR_HOST_STORAGE_DISCONNECTED ||
+		    converted == SCE_AVCH_INFO_EMPTY_DATA || converted == SCE_AVCH_ERROR_BUSY)
+			ret = err;
+	}
+	return ret;
+}
+
 int AvContentHandlerBase::pause()
 {
 	return 0;

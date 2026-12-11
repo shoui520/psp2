@@ -7,28 +7,9 @@
 #include <skeleton.h>
 
 
-STUB(SceHostAvch_14C05D27)
-STUB(SceHostAvch_1500E55E)
-STUB(SceHostAvch_21B2DD45)
-STUB(SceHostAvch_36713A62)
 STUB(SceHostAvch_371FDBBF)
-STUB(SceHostAvch_52197980)
-STUB(SceHostAvch_5687D368)
-STUB(SceHostAvch_56AF04B6)
-STUB(SceHostAvch_5BD199B4)
-STUB(SceHostAvch_626F0391)
-STUB(SceHostAvch_9C1353ED)
-STUB(SceHostAvch_9E52E994)
-STUB(SceHostAvch_A62F297E)
-STUB(SceHostAvch_B6A07BA1)
-STUB(SceHostAvch_C06391ED)
 STUB(SceHostAvch_CE46651F)
-STUB(SceHostAvch_D7593947)
-STUB(SceHostAvch_E0186AAB)
-STUB(SceHostAvch_E422F202)
-STUB(SceHostAvch_EEE73FA5)
 STUB(SceHostAvch_F3B93F63)
-STUB(SceHostAvch_F9B44AA1)
 
 /* the content database's path helper (avch_content_db.cpp calls it; 0x8101FC8A) */
 

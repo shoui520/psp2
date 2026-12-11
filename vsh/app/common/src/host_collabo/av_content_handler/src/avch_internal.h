@@ -15,6 +15,8 @@
 #include <datetime/datetime.h>
 #include <std/map>
 #include <thread/thread.h>
+#include <file/localfile.h>
+#include <memory/heap_allocator.h>
 #include <std/list>
 #include <std/memory>
 #include <common/job_slots.h>
@@ -1690,6 +1692,76 @@ inline paf::string avchToLower(const paf::string &str)
 	return lower;
 }
 
+/* a part of an object's data read from the host into a buffer (names ours) */
+class HostAvchPartialContent {
+public:
+	HostAvchPartialContent(SceUInt64 ohfi, void *buffer, SceSize size)
+		: m_ohfi(ohfi), m_offset(0), m_buffer(buffer), m_size(size), m_received(0)
+	{
+	}
+
+	SceUInt64 m_ohfi;
+	SceUInt64 m_offset;
+	void *m_buffer;
+	SceSize m_size;
+	SceSize m_received;
+};
+
+/*
+ * avch_host_file.cpp: a host object read as a file, through AvContentHandlerBase::getPartialContent
+ * (the SceHostAvch exports 0x8101EFB4..0x8101FA90). The lock's name "SceHostFileLock" is Sony's; the
+ * class and its members are ours, after paf::LocalFile's split into a file and its implementation.
+ */
+class HostAvchFileImpl {
+public:
+	explicit HostAvchFileImpl(paf::memory::HeapAllocator *allocator)
+		: m_allocator(allocator), m_ohfi((SceUInt64)-1), m_position(0), m_isAsync(false),
+		  m_isEof(false), m_lock("SceHostFileLock", 0), m_asyncResult(0)
+	{
+		sce_paf_memset(&m_stat, 0, sizeof(m_stat));
+	}
+
+	paf::memory::HeapAllocator *m_allocator;
+	SceUInt64 m_ohfi;			/* -1 while closed */
+	SceInt64 m_position;
+	bool m_isAsync;				/* never set in this module */
+	bool m_isEof;				/* never set in this module */
+	paf::thread::RMutex m_lock;
+	int m_asyncResult;			/* never set in this module */
+	paf::LocalFileStat m_stat;		/* the size and times of the open object */
+};
+
+class HostAvchFile {
+public:
+	/* what Open() takes */
+	class OpenArg {
+	public:
+		OpenArg();
+
+		SceUInt32 m_fileType;
+		SceUInt64 m_ohfi;
+		SceSize m_readUnitSize;
+	};
+
+	HostAvchFile();
+	explicit HostAvchFile(paf::memory::HeapAllocator *allocator);
+	virtual ~HostAvchFile();
+	virtual int Open(SceUInt64 ohfi);
+	virtual int Open(const OpenArg *param);
+	virtual int Close();
+	virtual bool IsOpened() const;
+	virtual bool IsEof() const;
+	virtual int Abort();
+	virtual int Read(void *buf, SceSize nbyte);
+	virtual SceInt64 Seek(SceInt64 offset, int whence);
+	virtual int Getstat(paf::LocalFileStat *stat);
+	virtual SceInt64 GetFileSize() const;
+
+private:
+	HostAvchFileImpl *m_pimpl;
+	paf::memory::HeapAllocator *m_allocator;
+};
+
 class AvContentHandlerBase {
 public:
 	explicit AvContentHandlerBase(MtpClientManager *mtpClientManager);
@@ -1854,6 +1926,8 @@ public:
 	static HostContentCacheMgr *getContentCacheMgr();
 	/* an export the host paused goes on (0x81009720; name ours) */
 	int resumeExport();
+	/* reads content->m_size bytes of an object from content->m_offset on (0x81009766) */
+	int getPartialContent(HostAvchPartialContent *content);
 	/* the register call 7692F67B makes: nothing to do here (0x81007A14; name ours) */
 	int flushRegister(HostAvchStatusMgr *status);
 	/* the bytes of the transfer under way done and in all (0x81009C4A; name ours) */
