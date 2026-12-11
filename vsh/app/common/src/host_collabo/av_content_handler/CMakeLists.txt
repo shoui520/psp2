@@ -53,9 +53,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/sha1.c
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
+	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
-	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
+	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
 )
 # the SDK's SHA-1 and HMAC libraries (built with GCC 4.8 and GNU AS)
 set_source_files_properties(
@@ -64,10 +65,14 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/hmac/libhmac.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
-# the SDK's SceVshBridge stub wrapper (GCC 4.8, no stack guard)
+# the SDK's SceVshBridge stub wrappers (GCC 4.8, no stack guard); the library's objects hold one
+# wrapper each, so only the NVS read of the format wrappers is linked
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_rtc_stub.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_format_stub.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
@@ -92,6 +97,9 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
 	-Wl,--undefined=__aeabi_unwind_cpp_pr0
 	-Wl,--undefined=__aeabi_unwind_cpp_pr1
+	# linked whole although nothing of the module calls them: the SFMT generator and the NVS read
+	-Wl,--undefined=sceSfmt19937GenRand32
+	-Wl,--undefined=vshSblSsGetNvsData
 	# SceMtpClient exports this constructor by NID only
 	-Wl,--defsym=_ZN17MtpStatusObserverC1Ev=SceMtpClient_514EA2F6
 	# TEMPORARY: keep MtpClientManager linked until its callers (status manager,
