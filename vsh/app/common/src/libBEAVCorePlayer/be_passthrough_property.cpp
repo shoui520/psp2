@@ -9,7 +9,7 @@ BePassThroughProperty::BePassThroughProperty()
 	BePropertyValue value;
 
 	m_name = "pass-through";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_UINT64;
 	value.value.uint64Value = BE_PASSTHROUGH_ID;
 	BeProperty::Set("pass-through", BE_PROPERTY_KIND_VALUE, &value, 1);
@@ -18,7 +18,7 @@ BePassThroughProperty::BePassThroughProperty()
 BePassThroughElemIdProperty::BePassThroughElemIdProperty()
 {
 	m_name = "passthrough-elemid";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BePassThroughElemIdProperty::SetSupported()
@@ -42,7 +42,7 @@ bool BePassThroughElemIdProperty::Set(int id)
 BePassThroughElemKindProperty::BePassThroughElemKindProperty()
 {
 	m_name = "passthrough-elemkind";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BePassThroughElemKindProperty::SetSupported()
@@ -103,7 +103,7 @@ bool BePassThroughElemKindProperty::Set(int kind)
 BePassThroughRChunkSizeProperty::BePassThroughRChunkSizeProperty()
 {
 	m_name = "passthrough-rchunksize";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BePassThroughRChunkSizeProperty::SetSupported()

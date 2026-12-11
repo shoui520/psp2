@@ -42,7 +42,7 @@ bool BeHttpStream::Open(const char *url, int perm, const BeStreamOption *option)
 	if (m_opened)
 		return false;
 	if (option != 0) {
-		g_beOsClib.memcpy(&m_option, option, sizeof(m_option));
+		g_beClibMemcpy(&m_option, option, sizeof(m_option));
 	} else {
 		m_option.listenerId = 0;
 		m_option.listener = 0;
@@ -50,14 +50,14 @@ bool BeHttpStream::Open(const char *url, int perm, const BeStreamOption *option)
 	}
 	if (perm != BE_STREAM_PERM_READ)
 		return false;
-	if (g_beOsClib.strncasecmp(url, "http://", 7) != 0 && g_beOsClib.strncasecmp(url, "https://", 8) != 0)
+	if (g_beClibStrncasecmp(url, "http://", 7) != 0 && g_beClibStrncasecmp(url, "https://", 8) != 0)
 		return false;
 	m_http = new SimpleVITAHttp();
 	if (m_http != 0) {
 		m_opened = m_http->Open(url, m_option.listener, m_option.listenerId, m_option.httpConfig);
 		if (m_opened) {
 			m_openMode = BE_STREAM_RANDOM_ACCESS | BE_STREAM_READ;
-			g_beOsClib.strncpy(m_url, url, sizeof(m_url));
+			g_beClibStrncpy(m_url, url, sizeof(m_url));
 			return true;
 		}
 		if (m_http != 0) {
@@ -123,7 +123,7 @@ SceInt64 BeHttpStream::ReadAt(void *buffer, SceUInt32 size, SceInt64 offset)
 
 BeHttpStream *BeHttpStream::Create(const char *url)
 {
-	if (g_beOsClib.strncasecmp(url, "http://", 7) == 0 || g_beOsClib.strncasecmp(url, "https://", 8) == 0)
+	if (g_beClibStrncasecmp(url, "http://", 7) == 0 || g_beClibStrncasecmp(url, "https://", 8) == 0)
 		return new BeHttpStream();
 	return 0;
 }

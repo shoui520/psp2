@@ -1,7 +1,8 @@
 /*
  * The component descriptors that travel with the access units a source or demultiplexer hands on
  * in its payloads: the unit's times and stream (BE_DESC_KIND_AU, the head of the payload's
- * chain), the sequence number the unit belongs to and the mark of a stream's first unit. Each
+ * chain), the audio format that changes with the unit, the sequence number the unit belongs to
+ * and the mark of a stream's first unit. Each
  * descriptor holds its data in a member object of its own class.
  *
  * The class, member, function and constant names are ours: Sony's binary carries none.
@@ -14,6 +15,7 @@
 #include "be_component_desc.h"
 
 #define BE_DESC_KIND_AU			15000
+#define BE_DESC_KIND_AU_AUDIO_FORMAT	15002
 #define BE_DESC_KIND_AU_SEQUENCE	15010
 #define BE_DESC_KIND_AU_FIRST		15011
 
@@ -56,12 +58,48 @@ public:
 		m_upstream = 0;
 		beOsAtomicExchange32(&m_refCount, 1);
 		m_kind = BE_DESC_KIND_AU;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeAuDesc() {}
 
 	BeAuData m_data;
+};
+
+/* BeAuAudioFormatData's fields: which of the values the unit changes. */
+#define BE_AU_AUDIO_FORMAT_SAMPLE_RATE	0x1
+#define BE_AU_AUDIO_FORMAT_CHANNELS	0x2
+
+/* The data of BE_DESC_KIND_AU_AUDIO_FORMAT: the format the stream has from the unit on. */
+class BeAuAudioFormatData {
+public:
+	BeAuAudioFormatData()
+	{
+		fields = 0;
+		sampleRate = 0;
+		channels = 0;
+	}
+
+	virtual ~BeAuAudioFormatData() {}
+
+	SceUInt32 fields;
+	SceUInt32 sampleRate;
+	SceUInt32 channels;
+};
+
+class BeAuAudioFormatDesc : public BeComponentDesc {
+public:
+	BeAuAudioFormatDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_AU_AUDIO_FORMAT;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeAuAudioFormatDesc() {}
+
+	BeAuAudioFormatData m_data;
 };
 
 /* The data of BE_DESC_KIND_AU_SEQUENCE: the sequence number of the unit. */
@@ -84,7 +122,7 @@ public:
 		m_upstream = 0;
 		beOsAtomicExchange32(&m_refCount, 1);
 		m_kind = BE_DESC_KIND_AU_SEQUENCE;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeAuSequenceDesc() {}
@@ -105,7 +143,7 @@ public:
 		m_upstream = 0;
 		beOsAtomicExchange32(&m_refCount, 1);
 		m_kind = BE_DESC_KIND_AU_FIRST;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeAuFirstDesc() {}

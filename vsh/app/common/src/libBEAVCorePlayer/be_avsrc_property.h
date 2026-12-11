@@ -27,7 +27,7 @@ public:
 		bool result = false;
 
 		if (BeProperty::Accepts(other) &&
-		    g_beOsClib.strncmp(m_name, "avsrc", g_beOsClib.strlen("avsrc")) == 0 &&
+		    g_beClibStrncmp(m_name, "avsrc", g_beClibStrlen("avsrc")) == 0 &&
 		    m_values.Get(0)->value.uint64Value == BE_AVDATAID_ISTREAM)
 			result = true;
 		return result;

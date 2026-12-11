@@ -81,7 +81,7 @@ class BePlugin : public BeNamedObject {
 public:
 	BePlugin()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual void SetParam(const BePluginParam *param) = 0;
@@ -126,7 +126,7 @@ public:
 	{
 		m_started = false;
 		m_streamKind = -1;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual void SetParam(const BePluginParam *param)
@@ -163,7 +163,7 @@ public:
 			if (desc != 0) {
 				desc->m_data.streamKind = m_streamKind;
 				desc->m_data.streamId = input->streamId;
-				g_beOsClib.memcpy(&desc->m_data.times, &input->times, sizeof(desc->m_data.times));
+				g_beClibMemcpy(&desc->m_data.times, &input->times, sizeof(desc->m_data.times));
 			}
 			if (input->hasSequence) {
 				next = registry->Create(BE_DESC_KIND_AU_SEQUENCE);
@@ -217,7 +217,7 @@ public:
 	{
 		m_started = false;
 		m_streamKind = -1;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual void SetParam(const BePluginParam *param)

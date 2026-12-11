@@ -19,7 +19,7 @@ BeStreamKindTable::~BeStreamKindTable()
 
 BeStreamKindTable::BeStreamKindTable()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_kinds.Init(BE_STREAM_KIND_BUCKETS, beStreamKindHash, DeleteInfo);
 	m_interfaceKind = BE_STREAM_KIND_TABLE_KIND;
 	if (g_beObjectManager != 0)

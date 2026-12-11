@@ -9,32 +9,31 @@
 #include <stdint.h>
 #include <scetypes.h>
 
-/* The C library the player calls through: SceLibKernel's sceClib functions and small wrappers. */
-typedef struct BeOsClib {
-	int (*printf)(const char *format, ...);
-	int (*snprintf)(char *destination, SceSize size, const char *format, ...);
-	int (*vprintf)(const char *format, va_list arguments);
-	int (*vsnprintf)(char *destination, SceSize size, const char *format, va_list arguments);
-	void (*flush)(void);
-	void *(*memcpy)(void *destination, const void *source, SceSize size);
-	void *(*memmove)(void *destination, const void *source, SceSize size);
-	void *(*memset)(void *destination, int value, SceSize size);
-	int (*memcmp)(const void *left, const void *right, SceSize size);
-	int (*strcmp)(const char *left, const char *right);
-	int (*strncmp)(const char *left, const char *right, SceSize count);
-	char *(*strncpy)(char *destination, const char *source, SceSize count);
-	char *(*strncat)(char *destination, const char *source, SceSize count);
-	SceSize (*strlen)(const char *string);
-	int (*strncasecmp)(const char *left, const char *right, SceSize count);
-	char *(*strchr)(const char *string, int value);
-	char *(*strrchr)(const char *string, int value);
-	int (*atoi)(const char *string);
-	int (*islower)(int value);
-	int (*toupper)(int value);
-	int (*abs)(int value);
-} BeOsClib;
-
-extern BeOsClib g_beOsClib;
+/*
+ * The C library the player calls through, one pointer a function: SceLibKernel's sceClib
+ * functions and small wrappers.
+ */
+extern int (*g_beClibPrintf)(const char *format, ...);
+extern int (*g_beClibSnprintf)(char *destination, SceSize size, const char *format, ...);
+extern int (*g_beClibVprintf)(const char *format, va_list arguments);
+extern int (*g_beClibVsnprintf)(char *destination, SceSize size, const char *format, va_list arguments);
+extern void (*g_beClibFlush)(void);
+extern void *(*g_beClibMemcpy)(void *destination, const void *source, SceSize size);
+extern void *(*g_beClibMemmove)(void *destination, const void *source, SceSize size);
+extern void *(*g_beClibMemset)(void *destination, int value, SceSize size);
+extern int (*g_beClibMemcmp)(const void *left, const void *right, SceSize size);
+extern int (*g_beClibStrcmp)(const char *left, const char *right);
+extern int (*g_beClibStrncmp)(const char *left, const char *right, SceSize count);
+extern char *(*g_beClibStrncpy)(char *destination, const char *source, SceSize count);
+extern char *(*g_beClibStrncat)(char *destination, const char *source, SceSize count);
+extern SceSize (*g_beClibStrlen)(const char *string);
+extern int (*g_beClibStrncasecmp)(const char *left, const char *right, SceSize count);
+extern char *(*g_beClibStrchr)(const char *string, int value);
+extern char *(*g_beClibStrrchr)(const char *string, int value);
+extern int (*g_beClibAtoi)(const char *string);
+extern int (*g_beClibIslower)(int value);
+extern int (*g_beClibToupper)(int value);
+extern int (*g_beClibAbs)(int value);
 
 /* The calendar time beOsGetLocalTime fills. */
 typedef struct BeOsDateTime {

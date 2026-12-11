@@ -8,7 +8,7 @@ BeAuTicketTable *g_beAuTicketTable;
 
 BeAuTicketTable::BeAuTicketTable()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_interfaceKind = BE_AU_TICKET_TABLE_KIND;
 	if (g_beObjectManager != 0)
 		g_beObjectManager->Register(BE_AU_TICKET_TABLE_KIND, this);

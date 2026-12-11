@@ -13,7 +13,7 @@ BeMp3AdecProperty::BeMp3AdecProperty()
 	BePropertyValue value;
 
 	m_name = "adec";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_UINT64;
 	value.value.uint64Value = BE_DECODER_ID_MP3DEC;
 	BeProperty::Set("adec", BE_PROPERTY_KIND_VALUE, &value, 1);
@@ -27,7 +27,7 @@ BeMp3VersionProperty::~BeMp3VersionProperty()
 BeMp3VersionProperty::BeMp3VersionProperty()
 {
 	m_name = "mp3-version";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeMp3VersionProperty::SetSupported()

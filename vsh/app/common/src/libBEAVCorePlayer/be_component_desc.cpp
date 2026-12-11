@@ -14,7 +14,7 @@ static uint32_t beComponentDescHash(const int &kind);
 BeComponentDesc::BeComponentDesc()
 {
 	m_kind = 0;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_upstream = 0;
 	beOsAtomicExchange32(&m_refCount, 1);
 }
@@ -50,7 +50,7 @@ BeComponentLink::BeComponentLink()
 {
 	m_desc = 0;
 	m_next = 0;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 BeComponentDescRegistry::~BeComponentDescRegistry()
@@ -75,7 +75,7 @@ BeComponentDescRegistry::~BeComponentDescRegistry()
 
 BeComponentDescRegistry::BeComponentDescRegistry()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_descs.Init(BE_ARRAY_DEFAULT_GROWTH, 0);
 	m_creators.Init(BE_COMPONENT_DESC_REGISTRY_BUCKETS, beComponentDescHash, ReleaseCreator);
 	m_mutex = new BeMutex;

@@ -56,7 +56,7 @@ const char *beGetEventName(uint32_t id)
 			char *name = s_eventNames[index].name;
 
 			if (key == BE_EVENT_USERDEF)
-				g_beOsClib.snprintf(name, BE_EVENT_NAME_MAX, "USERDEF_%u", id);
+				g_beClibSnprintf(name, BE_EVENT_NAME_MAX, "USERDEF_%u", id);
 			return name;
 		}
 	}
@@ -66,5 +66,5 @@ const char *beGetEventName(uint32_t id)
 BeEvent::BeEvent()
 {
 	m_id = 0;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }

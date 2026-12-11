@@ -11,7 +11,7 @@ BeMp3InitWithUnmapMemProperty::~BeMp3InitWithUnmapMemProperty()
 BeMp3InitWithUnmapMemProperty::BeMp3InitWithUnmapMemProperty()
 {
 	m_name = "mp3-initwith-unmapmem";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeMp3InitWithUnmapMemProperty::SetSupported()

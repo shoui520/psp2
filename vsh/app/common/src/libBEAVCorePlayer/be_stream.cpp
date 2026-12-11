@@ -7,7 +7,7 @@
 BeStream::BeStream()
 {
 	m_capabilities = 0;
-	g_beOsClib.memset(m_url, 0, sizeof(m_url));
+	g_beClibMemset(m_url, 0, sizeof(m_url));
 }
 
 BeStream::~BeStream()

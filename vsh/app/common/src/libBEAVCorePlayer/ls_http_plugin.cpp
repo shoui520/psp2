@@ -119,7 +119,7 @@ int lsHttpOpenWithEncoding(const char *url, SceUInt64 offset, SceUInt32 timeoutM
 			break;
 		opened->requestId = ret;
 		if (offset > 0) {
-			g_beOsClib.snprintf(range, sizeof(range), "bytes=%lld-", offset);
+			g_beClibSnprintf(range, sizeof(range), "bytes=%lld-", offset);
 			opened->lastError = sceHttpAddRequestHeader(opened->requestId, "Range", range, SCE_HTTP_HEADER_ADD);
 			if (opened->lastError != 0) {
 				result = -20;
@@ -404,7 +404,7 @@ int lsHttpPluginInit(int *version)
 	if (version == 0)
 		return -1;
 	*version = LS_HTTP_PLUGIN_VERSION;
-	g_beOsClib.memset(s_userAgent, 0, sizeof(s_userAgent));
+	g_beClibMemset(s_userAgent, 0, sizeof(s_userAgent));
 	return 0;
 }
 
@@ -478,10 +478,10 @@ int lsHttpGetFile(const char *url, SceUInt32 maxSize, char **buffer, SceUInt32 *
 
 int lsHttpSetUserAgent(const char *userAgent)
 {
-	if (userAgent == 0 || g_beOsClib.strlen(userAgent) >= sizeof(s_userAgent))
+	if (userAgent == 0 || g_beClibStrlen(userAgent) >= sizeof(s_userAgent))
 		return 0;
-	g_beOsClib.memset(s_userAgent, 0, sizeof(s_userAgent));
-	g_beOsClib.memcpy(s_userAgent, userAgent, g_beOsClib.strlen(userAgent));
+	g_beClibMemset(s_userAgent, 0, sizeof(s_userAgent));
+	g_beClibMemcpy(s_userAgent, userAgent, g_beClibStrlen(userAgent));
 	return 1;
 }
 

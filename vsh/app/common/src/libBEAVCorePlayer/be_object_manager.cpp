@@ -90,7 +90,7 @@ BeObjectManager::BeObjectManager()
 	m_reserved = false;
 	m_freeFunc = 0;
 	m_eventHandler = 0;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_objects.Init(BE_OBJECT_MANAGER_BUCKETS, beObjectManagerHash, ReleaseObject);
 }
 

@@ -112,7 +112,7 @@ int lsOsThreadCreate(LsThreadFunc func, void *arg, int priority, SceSize stackSi
 		priority = sceKernelGetThreadCurrentPriority();
 		break;
 	}
-	g_beOsClib.snprintf(threadName, sizeof(threadName), "SceBe%s", name);
+	g_beClibSnprintf(threadName, sizeof(threadName), "SceBe%s", name);
 	created->id = beOsThreadCreate(threadName, lsOsThreadEntry, created, stackSize);
 	if (created->id < 0) {
 		beFree(created);
@@ -218,7 +218,7 @@ int lsOsSemaCreate(int maxCount, const char *name, SceUID *sema)
 		return -2;
 	if (sema == 0)
 		return -3;
-	g_beOsClib.snprintf(semaName, sizeof(semaName), "SceBe%s", name);
+	g_beClibSnprintf(semaName, sizeof(semaName), "SceBe%s", name);
 	created = sceKernelCreateSema(semaName, 0, 0, maxCount, 0);
 	if (created <= 0)
 		return -1;

@@ -243,29 +243,27 @@ uint64_t beOsAtomicCompareAndSwap64(volatile uint64_t *pointer, uint64_t compare
 	return old;
 }
 
-BeOsClib g_beOsClib = {
-	sceClibPrintf,
-	sceClibSnprintf,
-	sceClibVprintf,
-	sceClibVsnprintf,
-	beOsFlush,
-	sceClibMemcpy_safe,
-	sceClibMemmove,
-	sceClibMemset,
-	sceClibMemcmp,
-	sceClibStrcmp,
-	sceClibStrncmp,
-	sceClibStrncpy,
-	sceClibStrncat,
-	beOsStrlen,
-	sceClibStrncasecmp,
-	sceClibStrchr,
-	sceClibStrrchr,
-	beOsAtoi,
-	beOsIslower,
-	beOsToupper,
-	beOsAbs,
-};
+int (*g_beClibPrintf)(const char *format, ...) = sceClibPrintf;
+int (*g_beClibSnprintf)(char *destination, SceSize size, const char *format, ...) = sceClibSnprintf;
+int (*g_beClibVprintf)(const char *format, va_list arguments) = sceClibVprintf;
+int (*g_beClibVsnprintf)(char *destination, SceSize size, const char *format, va_list arguments) = sceClibVsnprintf;
+void (*g_beClibFlush)(void) = beOsFlush;
+void *(*g_beClibMemcpy)(void *destination, const void *source, SceSize size) = sceClibMemcpy_safe;
+void *(*g_beClibMemmove)(void *destination, const void *source, SceSize size) = sceClibMemmove;
+void *(*g_beClibMemset)(void *destination, int value, SceSize size) = sceClibMemset;
+int (*g_beClibMemcmp)(const void *left, const void *right, SceSize size) = sceClibMemcmp;
+int (*g_beClibStrcmp)(const char *left, const char *right) = sceClibStrcmp;
+int (*g_beClibStrncmp)(const char *left, const char *right, SceSize count) = sceClibStrncmp;
+char *(*g_beClibStrncpy)(char *destination, const char *source, SceSize count) = sceClibStrncpy;
+char *(*g_beClibStrncat)(char *destination, const char *source, SceSize count) = sceClibStrncat;
+SceSize (*g_beClibStrlen)(const char *string) = beOsStrlen;
+int (*g_beClibStrncasecmp)(const char *left, const char *right, SceSize count) = sceClibStrncasecmp;
+char *(*g_beClibStrchr)(const char *string, int value) = sceClibStrchr;
+char *(*g_beClibStrrchr)(const char *string, int value) = sceClibStrrchr;
+int (*g_beClibAtoi)(const char *string) = beOsAtoi;
+int (*g_beClibIslower)(int value) = beOsIslower;
+int (*g_beClibToupper)(int value) = beOsToupper;
+int (*g_beClibAbs)(int value) = beOsAbs;
 
 static char s_condPoolFirst = 1;
 static char s_mutexPoolFirst = 1;

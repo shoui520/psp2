@@ -13,7 +13,7 @@ BeFramebufProperty::BeFramebufProperty()
 	BePropertyValue value;
 
 	m_name = "framebuf";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_UINT64;
 	value.value.uint64Value = BE_AVDATAID_AFRMBUF;
 	BeProperty::Set("framebuf", BE_PROPERTY_KIND_VALUE, &value, 1);
@@ -27,7 +27,7 @@ BeAframebufCountProperty::~BeAframebufCountProperty()
 BeAframebufCountProperty::BeAframebufCountProperty()
 {
 	m_name = "aframebuf-count";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAframebufCountProperty::SetSupported()
@@ -60,7 +60,7 @@ BeAframebufHoldCountProperty::~BeAframebufHoldCountProperty()
 BeAframebufHoldCountProperty::BeAframebufHoldCountProperty()
 {
 	m_name = "aframebuf-hold-cnt";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAframebufHoldCountProperty::SetSupported()
@@ -93,7 +93,7 @@ BeAframebufSizeProperty::~BeAframebufSizeProperty()
 BeAframebufSizeProperty::BeAframebufSizeProperty()
 {
 	m_name = "aframebuf-size";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAframebufSizeProperty::SetSupported()
@@ -126,7 +126,7 @@ BeAframebufAlignProperty::~BeAframebufAlignProperty()
 BeAframebufAlignProperty::BeAframebufAlignProperty()
 {
 	m_name = "aframebuf-align";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAframebufAlignProperty::SetSupported()
@@ -157,7 +157,7 @@ BeAframebufExtBufProperty::~BeAframebufExtBufProperty()
 BeAframebufExtBufProperty::BeAframebufExtBufProperty()
 {
 	m_name = "aframebuf-extbuf";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAframebufExtBufProperty::Accepts(BeProperty *other)

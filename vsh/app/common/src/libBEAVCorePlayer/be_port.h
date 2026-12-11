@@ -39,7 +39,7 @@ public:
 		m_isInput = false;
 		m_component = 0;
 		m_peer = 0;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BePortBase() {}
@@ -139,7 +139,7 @@ public:
 	{
 		m_properties = 0;
 		m_payload = 0;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeMport()
@@ -355,7 +355,7 @@ public:
 	BePortEvent()
 	{
 		m_id = BE_EVENT_PORT_TO_CONNECT;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	BePortEventData m_data;

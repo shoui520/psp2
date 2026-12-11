@@ -14,7 +14,7 @@ BeMessage::BeMessage()
 	m_serial = g_beMessageSerial++;
 	if (g_beMessageSerial == -1)
 		g_beMessageSerial = 0;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 BeMessage *BeMessage::AddRef()

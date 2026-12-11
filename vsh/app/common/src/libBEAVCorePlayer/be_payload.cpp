@@ -30,7 +30,7 @@ bool BePayload::Set(const void *data, uint32_t size, uint16_t flags, SceUInt64 t
 		char tagName[8];
 
 		/* the tag's characters, for a message the release build leaves out */
-		g_beOsClib.memcpy(tagName, &tag, sizeof(tagName));
+		g_beClibMemcpy(tagName, &tag, sizeof(tagName));
 		return false;
 	} else if ((flags & BE_PAYLOAD_FLAG_BORROWED) != 0) {
 		m_data = (void *)data;
@@ -38,7 +38,7 @@ bool BePayload::Set(const void *data, uint32_t size, uint16_t flags, SceUInt64 t
 		m_data = beMalloc(size);
 		if (m_data == 0)
 			return false;
-		g_beOsClib.memcpy(m_data, data, size);
+		g_beClibMemcpy(m_data, data, size);
 	}
 	m_size = size;
 	m_offset = 0;
@@ -58,5 +58,5 @@ BePayload::BePayload()
 	m_flags = 0;
 	m_owner = 0;
 	m_tag = BE_PAYLOAD_TAG_RAWDATA;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }

@@ -81,7 +81,7 @@ protected:
 		if (g_beMessageSerial == -1)
 			g_beMessageSerial = 0;
 		m_id = id;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	int m_id;
@@ -123,5 +123,25 @@ public:
 
 	bool m_feed;
 };
+
+/* What BE_COMMAND_SEEK carries. */
+class BeSeekRequest {
+public:
+	virtual ~BeSeekRequest() {}
+
+	SceUInt32 fields;		/* which of the next two the command carries */
+	int mode;
+	int timeMs;
+};
+
+class BeSeekMessage : public BeMessage {
+public:
+	BeSeekRequest m_seek;
+};
+
+#define BE_SEEK_HAS_MODE	0x1
+#define BE_SEEK_HAS_TIME	0x2
+/* a third mark the decoders take like the other two; no field goes with it */
+#define BE_SEEK_HAS_OTHER	0x4
 
 #endif

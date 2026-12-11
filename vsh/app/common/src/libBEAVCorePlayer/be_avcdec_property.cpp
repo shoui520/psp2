@@ -11,7 +11,7 @@ BeAvcMemBlockTypeProperty::~BeAvcMemBlockTypeProperty()
 BeAvcMemBlockTypeProperty::BeAvcMemBlockTypeProperty()
 {
 	m_name = "avc-memblock-type";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAvcMemBlockTypeProperty::SetSupported()
@@ -42,7 +42,7 @@ BeAvcInitWithUnmapMemProperty::~BeAvcInitWithUnmapMemProperty()
 BeAvcInitWithUnmapMemProperty::BeAvcInitWithUnmapMemProperty()
 {
 	m_name = "avc-initwith-unmapmem";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAvcInitWithUnmapMemProperty::SetSupported()
@@ -73,7 +73,7 @@ BeAvcAuInsertWaitProperty::~BeAvcAuInsertWaitProperty()
 BeAvcAuInsertWaitProperty::BeAvcAuInsertWaitProperty()
 {
 	m_name = "avc-au-insert-wait";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAvcAuInsertWaitProperty::SetSupported()

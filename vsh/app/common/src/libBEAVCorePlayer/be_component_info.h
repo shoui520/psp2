@@ -23,7 +23,7 @@ public:
 	BeComponentInfo()
 	{
 		m_kind = 0;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	static int GetVersion()
@@ -55,7 +55,7 @@ class BeRingbufInfo : public BeComponentInfo {
 public:
 	BeRingbufInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_size = 0;
 		m_level = 0;
 		m_kind = BE_KIND_RINGBUF;
@@ -77,7 +77,7 @@ class BeTsdecInfo : public BeComponentInfo {
 public:
 	BeTsdecInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_bitrate = 0;
 		m_streamKbps[0] = 0;
 		m_kind = BE_KIND_TSDEC;
@@ -95,7 +95,7 @@ class BeMp4decInfo : public BeComponentInfo {
 public:
 	BeMp4decInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_bitrate = 0;
 		m_kind = BE_KIND_MP4DEC;
 	}
@@ -108,7 +108,7 @@ class BeIsobmfdecInfo : public BeComponentInfo {
 public:
 	BeIsobmfdecInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_bitrate = 0;
 		m_kind = BE_KIND_ISOBMFDEC;
 	}
@@ -121,7 +121,7 @@ class BeAubufInfo : public BeComponentInfo {
 public:
 	BeAubufInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_capacity = 0;
 		m_dataSize = 0;
 		m_kind = BE_KIND_AUBUF;
@@ -143,7 +143,7 @@ class BeAvcdecInfo : public BeComponentInfo {
 public:
 	BeAvcdecInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_bitrate = 0;
 		m_kind = BE_KIND_AVCDEC;
 	}
@@ -156,7 +156,7 @@ class BeVframebufInfo : public BeComponentInfo {
 public:
 	BeVframebufInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_frameSize = 0;
 		m_frameCount = 0;
 		m_kind = BE_KIND_VFRAMEBUF;
@@ -177,7 +177,7 @@ class BeAframebufInfo : public BeComponentInfo {
 public:
 	BeAframebufInfo()
 	{
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		m_frameSize = 0;
 		m_frameCount = 0;
 		m_kind = BE_KIND_AFRAMEBUF;

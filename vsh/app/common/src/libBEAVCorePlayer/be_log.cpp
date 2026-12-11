@@ -13,6 +13,6 @@ void beLog(int level, const char *format, ...)
 
 	va_start(arguments, format);
 	if ((level & g_beLogMask) != 0)
-		g_beOsClib.vprintf(format, arguments);
+		g_beClibVprintf(format, arguments);
 	va_end(arguments);
 }

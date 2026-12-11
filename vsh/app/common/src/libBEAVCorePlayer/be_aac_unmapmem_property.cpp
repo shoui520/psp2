@@ -11,7 +11,7 @@ BeAacInitWithUnmapMemProperty::~BeAacInitWithUnmapMemProperty()
 BeAacInitWithUnmapMemProperty::BeAacInitWithUnmapMemProperty()
 {
 	m_name = "aac-initwith-unmapmem";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAacInitWithUnmapMemProperty::SetSupported()

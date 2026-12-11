@@ -140,14 +140,14 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 	m_index = index;
 	m_decoder = decoder;
 
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/tkhd", index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/tkhd", index);
 	if (m_decoder->Query(command) != 1) {
 		Reset();
 		return false;
 	}
 	m_trackHeader = m_decoder->GetQueryResult();
 
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/mdhd", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/mdhd", m_index);
 	if (m_decoder->Query(command) != 1) {
 		Reset();
 		return false;
@@ -159,7 +159,7 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 	else
 		m_duration = *(SceUInt64 *)SceBeisobmf_B0208E0C(m_mediaHeader, "duration");
 
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/hdlr", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/hdlr", m_index);
 	if (m_decoder->Query(command) != 1) {
 		Reset();
 		return false;
@@ -177,7 +177,7 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 	else if (isHandlerType(handlerType, 's', 'b', 't', 'l') || isHandlerType(handlerType, 't', 'e', 'x', 't'))
 		m_type = BE_ISOBMF_TRACK_TEXT;
 
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd", m_index);
 	if (m_decoder->Query(command) != 1) {
 		Reset();
 		return false;
@@ -189,7 +189,7 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 			return false;
 		}
 		/* the media must be in this file */
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/dinf/dref", m_index);
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/dinf/dref", m_index);
 		if (m_decoder->Query(command) == 0) {
 			Reset();
 			return false;
@@ -214,11 +214,11 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 			return false;
 		}
 
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/avc1",
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/avc1",
 			m_index);
 		if (m_decoder->Query(command) == 1) {
 			m_sampleEntry = m_decoder->GetQueryResult();
-			g_beOsClib.snprintf(command, sizeof(command),
+			g_beClibSnprintf(command, sizeof(command),
 				"GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/avc1/avcC", m_index);
 			if (m_decoder->Query(command) != 1) {
 				Reset();
@@ -228,11 +228,11 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 			m_decoderConfig = m_decoder->GetQueryResult();
 			m_sampleEntryIndex = 0;
 		}
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/mp4a",
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/mp4a",
 			m_index);
 		if (m_decoder->Query(command) == 1) {
 			m_sampleEntry = m_decoder->GetQueryResult();
-			g_beOsClib.snprintf(command, sizeof(command),
+			g_beClibSnprintf(command, sizeof(command),
 				"GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/mp4a/esds", m_index);
 			if (m_decoder->Query(command) != 1) {
 				Reset();
@@ -256,14 +256,14 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 				break;
 			}
 		}
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/ac-3",
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/ac-3",
 			m_index);
 		if (m_decoder->Query(command) == 1) {
 			m_sampleEntry = m_decoder->GetQueryResult();
 			m_decoderConfig = 0;
 			m_type = BE_ISOBMF_TRACK_AC3;
 		}
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/ec-3",
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/ec-3",
 			m_index);
 		if (m_decoder->Query(command) == 1) {
 			m_sampleEntry = m_decoder->GetQueryResult();
@@ -272,26 +272,26 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 		}
 	}
 
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stts", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stts", m_index);
 	if (m_decoder->Query(command) != 1) {
 		Reset();
 		return false;
 	}
 	m_timeToSample = m_decoder->GetQueryResult();
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/ctts", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/ctts", m_index);
 	if (m_decoder->Query(command) == 1)
 		m_compositionOffset = m_decoder->GetQueryResult();
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsc", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsc", m_index);
 	if (m_decoder->Query(command) != 1) {
 		Reset();
 		return false;
 	}
 	m_sampleToChunk = m_decoder->GetQueryResult();
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsz", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stsz", m_index);
 	if (m_decoder->Query(command) == 1) {
 		m_sampleSize = m_decoder->GetQueryResult();
 	} else {
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stz2",
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stz2",
 			m_index);
 		if (m_decoder->Query(command) != 1) {
 			Reset();
@@ -313,11 +313,11 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 		}
 	}
 
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stco", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stco", m_index);
 	if (m_decoder->Query(command) == 1) {
 		m_chunkOffset = m_decoder->GetQueryResult();
 	} else {
-		g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/co64",
+		g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/co64",
 			m_index);
 		if (m_decoder->Query(command) != 1) {
 			Reset();
@@ -325,7 +325,7 @@ bool BeIsobmfTrack::Init(BeIsobmfDecoder *decoder, int index)
 		}
 		m_chunkOffset = m_decoder->GetQueryResult();
 	}
-	g_beOsClib.snprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stss", m_index);
+	g_beClibSnprintf(command, sizeof(command), "GetBox path /moov/trak:%d/mdia/minf/stbl/stss", m_index);
 	if (m_decoder->Query(command) == 1)
 		m_syncSample = m_decoder->GetQueryResult();
 	return true;
@@ -366,7 +366,7 @@ bool BeIsobmfTrack::GetLanguage(char *language)
 {
 	uint16_t code;
 
-	g_beOsClib.memset(language, 0, BE_ISOBMF_LANGUAGE_SIZE);
+	g_beClibMemset(language, 0, BE_ISOBMF_LANGUAGE_SIZE);
 	if (m_mediaHeader == 0 || SceBeisobmf_B0208E0C(m_mediaHeader, "pad_language") == 0)
 		return false;
 	/* ISO 639-2/T: three letters of five bits each, less 0x60 */
@@ -448,11 +448,11 @@ bool BeIsobmfTrack::UpdateSampleEntry()
 				index = entry->sampleDescriptionIndex;
 				if (index > 0 && (SceUInt32)m_sampleEntryIndex + 1 != index) {
 					m_sampleEntryIndex = index - 1;
-					g_beOsClib.snprintf(command, sizeof(command),
+					g_beClibSnprintf(command, sizeof(command),
 						"GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/avc1:%d", m_index, index - 1);
 					if (m_decoder->Query(command) == 1) {
 						m_sampleEntry = m_decoder->GetQueryResult();
-						g_beOsClib.snprintf(command, sizeof(command),
+						g_beClibSnprintf(command, sizeof(command),
 							"GetBox path /moov/trak:%d/mdia/minf/stbl/stsd/avc1:%d/avcC", m_index,
 							m_sampleEntryIndex);
 						if (m_decoder->Query(command) == 1) {

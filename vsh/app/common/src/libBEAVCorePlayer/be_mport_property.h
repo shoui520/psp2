@@ -50,7 +50,7 @@ public:
 		bool result = false;
 
 		if (BeProperty::Accepts(other) &&
-		    g_beOsClib.strncmp(m_name, "mportno", g_beOsClib.strlen("mportno")) == 0)
+		    g_beClibStrncmp(m_name, "mportno", g_beClibStrlen("mportno")) == 0)
 			result = true;
 		return result;
 	}

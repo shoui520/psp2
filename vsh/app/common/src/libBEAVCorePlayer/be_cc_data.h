@@ -44,7 +44,7 @@ public:
 	BeCcDataEvent()
 	{
 		m_id = BE_EVENT_CC_DATA_READY;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	BeCcData m_ccData;

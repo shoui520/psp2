@@ -34,7 +34,7 @@ BeAuman::BeAuman()
 	m_feeding = false;
 	m_ticketPending = false;
 	m_kind = BE_KIND_AUMAN;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAuman::Close()
@@ -177,12 +177,12 @@ bool BeAuman::OnPortMessage(BePortBase *port)
 
 BeAuManOutPort::BeAuManOutPort()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 BeAuManInPort::BeAuManInPort()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 BePortBase *BeAuman::CreatePort(BePropertySet *properties)
@@ -1105,11 +1105,11 @@ void BeAuman::Run()
 							}
 						}
 						if (behind)
-							g_beOsClib.memcpy(&reference, &stream->m_times, sizeof(reference));
+							g_beClibMemcpy(&reference, &stream->m_times, sizeof(reference));
 					}
 					stream->m_bufferedDuration = query.m_status.duration;
 					stream->m_bufferedCount = query.m_status.count;
-					g_beOsClib.memcpy(&stream->m_times, &query.m_status.times, sizeof(stream->m_times));
+					g_beClibMemcpy(&stream->m_times, &query.m_status.times, sizeof(stream->m_times));
 				}
 				m_mutex->Unlock();
 			}
@@ -1131,7 +1131,7 @@ void BeAuman::Run()
 							pulled++;
 							continue;
 						}
-						absSpeed = g_beOsClib.abs(m_speed);
+						absSpeed = g_beClibAbs(m_speed);
 						flags = m_flags;
 						send = true;
 						speed = m_speed;
@@ -1182,7 +1182,7 @@ void BeAuman::Run()
 									input.hasTimes = request.m_au.hasTimes;
 									input.port = stream->m_port;
 									input.streamId = stream->m_info.id;
-									g_beOsClib.memcpy(&input.times, &request.m_au.times, sizeof(input.times));
+									g_beClibMemcpy(&input.times, &request.m_au.times, sizeof(input.times));
 									input.hasSequence = false;
 									input.sequence = -1;
 									if (m_ticketPending) {
@@ -1219,7 +1219,7 @@ void BeAuman::Run()
 									notice.m_au.streamKind = request.m_au.streamKind;
 									notice.m_au.position = request.m_au.position;
 									notice.m_au.size = request.m_au.size;
-									g_beOsClib.memcpy(&notice.m_au.times, &request.m_au.times,
+									g_beClibMemcpy(&notice.m_au.times, &request.m_au.times,
 											  sizeof(notice.m_au.times));
 									component = m_inPort->m_component;
 									if (component != 0) {

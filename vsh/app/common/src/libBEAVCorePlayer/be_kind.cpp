@@ -55,7 +55,7 @@ const char *beGetKindName(uint32_t kind)
 			char *name = s_kindNames[index].name;
 
 			if (key == BE_KIND_USERDEF)
-				g_beOsClib.snprintf(name, BE_KIND_NAME_MAX, "USERDEF_%u", kind);
+				g_beClibSnprintf(name, BE_KIND_NAME_MAX, "USERDEF_%u", kind);
 			return name;
 		}
 	}

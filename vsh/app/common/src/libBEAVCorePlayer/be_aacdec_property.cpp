@@ -13,7 +13,7 @@ BeAacAdecProperty::BeAacAdecProperty()
 	BePropertyValue value;
 
 	m_name = "adec";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_UINT64;
 	value.value.uint64Value = BE_DECODER_ID_AACDEC;
 	BeProperty::Set("adec", BE_PROPERTY_KIND_VALUE, &value, 1);
@@ -27,7 +27,7 @@ BeAacAdtsFlagProperty::~BeAacAdtsFlagProperty()
 BeAacAdtsFlagProperty::BeAacAdtsFlagProperty()
 {
 	m_name = "aac-adts-flag";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAacAdtsFlagProperty::SetSupported()
@@ -58,7 +58,7 @@ BeAacInitWithSbrFlagProperty::~BeAacInitWithSbrFlagProperty()
 BeAacInitWithSbrFlagProperty::BeAacInitWithSbrFlagProperty()
 {
 	m_name = "aac-initwith-sbrflag";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAacInitWithSbrFlagProperty::SetSupported()

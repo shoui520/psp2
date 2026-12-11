@@ -67,7 +67,7 @@ BePlugin *beCreatePlugin(int kind, SceUInt64 tag)
 
 BePluginRegistry::BePluginRegistry()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_interfaceKind = BE_PLUGIN_REGISTRY_KIND;
 	m_kinds.Init(BE_PLUGIN_REGISTRY_BUCKETS, bePluginKindHash, DeleteTags);
 	if (g_beObjectManager != 0)
@@ -188,7 +188,7 @@ bool BeIgnboundPlugin::Run(BePluginInput *input)
 			if (desc != 0) {
 				desc->m_data.streamKind = m_streamKind;
 				desc->m_data.streamId = input->streamId;
-				g_beOsClib.memcpy(&desc->m_data.times, &input->times, sizeof(desc->m_data.times));
+				g_beClibMemcpy(&desc->m_data.times, &input->times, sizeof(desc->m_data.times));
 			}
 			if (input->hasSequence) {
 				next = registry->Create(BE_DESC_KIND_AU_SEQUENCE);
@@ -272,14 +272,14 @@ void BeAvcBsfPlugin::SetParam(const BePluginParam *param)
 
 				if (config != 0) {
 					m_config = config;
-					g_beOsClib.memcpy(config, bsf->config, bsf->configSize);
+					g_beClibMemcpy(config, bsf->config, bsf->configSize);
 					m_configSize = bsf->configSize;
 					m_configCapacity = bsf->configSize;
 					if (old != 0)
 						beFree(old);
 				}
 			} else {
-				g_beOsClib.memcpy(m_config, bsf->config, bsf->configSize);
+				g_beClibMemcpy(m_config, bsf->config, bsf->configSize);
 				m_configSize = bsf->configSize;
 			}
 		} else if (param->tag == BE_PLUGIN_PARAM_AVCCMP4 && param->size == sizeof(IsoBox *) &&
@@ -312,17 +312,17 @@ void BeAvcBsfPlugin::SetParam(const BePluginParam *param)
 			for (index = 0; index < spsCount && offset < size; index++) {
 				int length = 0;
 
-				g_beOsClib.memcpy(&m_config[offset], startCode, sizeof(startCode));
+				g_beClibMemcpy(&m_config[offset], startCode, sizeof(startCode));
 				offset += sizeof(startCode);
-				g_beOsClib.memcpy(&m_config[offset], avc.GetSps(index, &length), length);
+				g_beClibMemcpy(&m_config[offset], avc.GetSps(index, &length), length);
 				offset += length;
 			}
 			for (index = 0; index < ppsCount && offset < size; index++) {
 				int length = 0;
 
-				g_beOsClib.memcpy(&m_config[offset], startCode, sizeof(startCode));
+				g_beClibMemcpy(&m_config[offset], startCode, sizeof(startCode));
 				offset += sizeof(startCode);
-				g_beOsClib.memcpy(&m_config[offset], avc.GetPps(index, &length), length);
+				g_beClibMemcpy(&m_config[offset], avc.GetPps(index, &length), length);
 				offset += length;
 			}
 			m_configSize = offset;
@@ -361,7 +361,7 @@ bool BeAvcBsfPlugin::Run(BePluginInput *input)
 		inOffset = 0;
 		do {
 			length.value = 0;
-			g_beOsClib.memcpy(&length.bytes[sizeof(length) - lengthSize], &input->data[inOffset],
+			g_beClibMemcpy(&length.bytes[sizeof(length) - lengthSize], &input->data[inOffset],
 				lengthSize);
 			beNalLengthToHost(&length);
 			lengthSize = m_nalLengthSize;
@@ -393,16 +393,16 @@ bool BeAvcBsfPlugin::Run(BePluginInput *input)
 		uint32_t prefix = 0;
 
 		length.value = 0;
-		g_beOsClib.memcpy(&length.bytes[sizeof(length) - m_nalLengthSize], input->data, m_nalLengthSize);
+		g_beClibMemcpy(&length.bytes[sizeof(length) - m_nalLengthSize], input->data, m_nalLengthSize);
 		beNalLengthToHost(&length);
 		lengthSize = m_nalLengthSize;
 		if ((input->data[lengthSize] & BE_AVC_NAL_TYPE_MASK) == BE_AVC_NAL_AUD) {
-			g_beOsClib.memcpy(m_buffer, startCode, sizeof(startCode));
-			g_beOsClib.memcpy(&m_buffer[sizeof(startCode)], &input->data[lengthSize], length.value);
+			g_beClibMemcpy(m_buffer, startCode, sizeof(startCode));
+			g_beClibMemcpy(&m_buffer[sizeof(startCode)], &input->data[lengthSize], length.value);
 			prefix = length.value + sizeof(startCode);
 			inOffset = length.value + lengthSize;
 		}
-		g_beOsClib.memcpy(&m_buffer[prefix], m_config, m_configSize);
+		g_beClibMemcpy(&m_buffer[prefix], m_config, m_configSize);
 		m_configSent = true;
 		outOffset = prefix + m_configSize;
 	}
@@ -410,15 +410,15 @@ bool BeAvcBsfPlugin::Run(BePluginInput *input)
 		uint32_t start;
 
 		length.value = 0;
-		g_beOsClib.memcpy(&length.bytes[sizeof(length) - m_nalLengthSize],
+		g_beClibMemcpy(&length.bytes[sizeof(length) - m_nalLengthSize],
 			&input->data[inOffset], m_nalLengthSize);
 		beNalLengthToHost(&length);
 		start = inOffset + m_nalLengthSize;
-		g_beOsClib.memcpy(&m_buffer[outOffset], startCode, sizeof(startCode));
+		g_beClibMemcpy(&m_buffer[outOffset], startCode, sizeof(startCode));
 		outOffset += sizeof(startCode);
 		if (start + length.value > input->size)
 			length.value = input->size - start;
-		g_beOsClib.memcpy(&m_buffer[outOffset], &input->data[start], length.value);
+		g_beClibMemcpy(&m_buffer[outOffset], &input->data[start], length.value);
 		inOffset = start + length.value;
 		outOffset += length.value;
 	}
@@ -442,7 +442,7 @@ bool BeAvcBsfPlugin::Run(BePluginInput *input)
 						if (desc != 0) {
 							desc->m_data.streamKind = BE_PLUGIN_STREAM_AVC;
 							desc->m_data.streamId = input->streamId;
-							g_beOsClib.memcpy(&desc->m_data.times, &input->times,
+							g_beClibMemcpy(&desc->m_data.times, &input->times,
 								sizeof(desc->m_data.times));
 						}
 						if (input->hasSequence) {
@@ -496,5 +496,5 @@ BeAvcBsfPlugin::BeAvcBsfPlugin()
 	m_bufferCapacity = 0;
 	m_configSent = false;
 	m_started = false;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }

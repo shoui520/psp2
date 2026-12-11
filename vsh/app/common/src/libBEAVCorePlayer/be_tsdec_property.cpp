@@ -14,7 +14,7 @@ BeTsSdecProperty::BeTsSdecProperty()
 	BePropertyValue value;
 
 	m_name = "sdec";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_UINT64;
 	value.value.uint64Value = BE_DECODER_ID_MPEG2TS;
 	BeProperty::Set("sdec", BE_PROPERTY_KIND_VALUE, &value, 1);
@@ -28,7 +28,7 @@ BeTsdecRbufPacketSizeProperty::~BeTsdecRbufPacketSizeProperty()
 BeTsdecRbufPacketSizeProperty::BeTsdecRbufPacketSizeProperty()
 {
 	m_name = "tsdec-rbufpktsize";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeTsdecRbufPacketSizeProperty::SetSupported()
@@ -56,7 +56,7 @@ bool BeTsdecRbufPacketSizeProperty::Set(uint32_t size)
 BeTsdecOutportPidProperty::BeTsdecOutportPidProperty()
 {
 	m_name = "tsdec-outport-pid";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeTsdecOutportPidProperty::SetSupported()
@@ -84,7 +84,7 @@ bool BeTsdecOutportPidProperty::Set(uint16_t pid)
 BeTsdecOutportStreamKindProperty::BeTsdecOutportStreamKindProperty()
 {
 	m_name = "tsdec-outport-streamkind";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeTsdecOutportStreamKindProperty::SetSupported()

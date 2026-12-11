@@ -113,7 +113,7 @@ int lsAesDecrypt(int handle, const SceUInt8 *source, SceUInt32 size, const void 
 		*decryptedSize = length;
 	}
 	if (nextIv != 0)
-		g_beOsClib.memcpy(nextIv, source + length - nextIvSize, nextIvSize);
+		g_beClibMemcpy(nextIv, source + length - nextIvSize, nextIvSize);
 	return 0;
 }
 

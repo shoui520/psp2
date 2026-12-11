@@ -11,7 +11,7 @@ BeVdecPixelTypeProperty::~BeVdecPixelTypeProperty()
 BeVdecPixelTypeProperty::BeVdecPixelTypeProperty()
 {
 	m_name = "vdec-pixeltype";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeVdecPixelTypeProperty::SetSupported()
@@ -46,7 +46,7 @@ BeVdecMaxFrameRateProperty::~BeVdecMaxFrameRateProperty()
 BeVdecMaxFrameRateProperty::BeVdecMaxFrameRateProperty()
 {
 	m_name = "vdec-max-frate";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeVdecMaxFrameRateProperty::SetSupported()
@@ -99,7 +99,7 @@ BeAudioChannelCountProperty::~BeAudioChannelCountProperty()
 BeAudioChannelCountProperty::BeAudioChannelCountProperty()
 {
 	m_name = "a-chcnt";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAudioChannelCountProperty::SetSupported()
@@ -130,7 +130,7 @@ BeAudioSampleRateProperty::~BeAudioSampleRateProperty()
 BeAudioSampleRateProperty::BeAudioSampleRateProperty()
 {
 	m_name = "a-smplrate";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAudioSampleRateProperty::SetSupported()
@@ -175,7 +175,7 @@ BeAudioSampleSizeProperty::~BeAudioSampleSizeProperty()
 BeAudioSampleSizeProperty::BeAudioSampleSizeProperty()
 {
 	m_name = "a-smplsize";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAudioSampleSizeProperty::SetSupported()
@@ -206,7 +206,7 @@ BeAudioBitstreamBypassProperty::~BeAudioBitstreamBypassProperty()
 BeAudioBitstreamBypassProperty::BeAudioBitstreamBypassProperty()
 {
 	m_name = "a-bs-bypass";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAudioBitstreamBypassProperty::Accepts(BeProperty *other)

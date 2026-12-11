@@ -15,7 +15,7 @@ static void beComponentDeleteClass(BeComponentClass *componentClass);
 
 BeComponentRegistry::BeComponentRegistry()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_classes.Init(BE_COMPONENT_REGISTRY_BUCKETS, beComponentHash, beComponentDeleteClass);
 	m_interfaceKind = BE_COMPONENT_REGISTRY_KIND;
 	if (g_beObjectManager != 0)

@@ -47,7 +47,7 @@ void BeCcDataQueue::AllocNodes(int count)
 
 	while (count != 0) {
 		node = (BeCcDataNode *)beMalloc(sizeof(BeCcDataNode));
-		g_beOsClib.memset(node, 0, sizeof(BeCcDataNode));
+		g_beClibMemset(node, 0, sizeof(BeCcDataNode));
 		if (node == 0)
 			break;
 		count--;
@@ -195,7 +195,7 @@ void BeCcDataQueue::Push(const void *data, uint8_t size)
 			node->id = m_nextId;
 			node->size = size;
 			node->age = 0;
-			g_beOsClib.memcpy(node->data, data, size);
+			g_beClibMemcpy(node->data, data, size);
 			if (m_nextId == 0xFFFF)
 				m_nextId = 1;
 			else

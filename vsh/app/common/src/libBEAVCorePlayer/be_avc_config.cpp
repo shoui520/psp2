@@ -55,7 +55,7 @@ int BeAvcConfig::GetSpsLength(int index)
 
 	count = GetSpsCount();
 	if (m_box != 0 && count > 0 && index >= 0 && index < count) {
-		g_beOsClib.snprintf(name, sizeof(name), "sequenceParameterSetLength_%d", index);
+		g_beClibSnprintf(name, sizeof(name), "sequenceParameterSetLength_%d", index);
 		if (SceBeisobmf_B0208E0C(m_box, name) != 0)
 			return *(uint16_t *)SceBeisobmf_B0208E0C(m_box, name);
 	}
@@ -85,7 +85,7 @@ const uint8_t *BeAvcConfig::GetSps(int index, int *length)
 	count = GetSpsCount();
 	*length = 0;
 	if (m_box != 0 && count > 0 && index >= 0 && index < count) {
-		g_beOsClib.snprintf(name, sizeof(name), "sequenceParameterSetNALUnit_%d", index);
+		g_beClibSnprintf(name, sizeof(name), "sequenceParameterSetNALUnit_%d", index);
 		if (SceBeisobmf_B0208E0C(m_box, name) != 0) {
 			*length = GetSpsLength(index);
 			return (const uint8_t *)SceBeisobmf_B0208E0C(m_box, name);
@@ -108,7 +108,7 @@ int BeAvcConfig::GetPpsLength(int index)
 
 	count = GetPpsCount();
 	if (m_box != 0 && count > 0 && index >= 0 && index < count) {
-		g_beOsClib.snprintf(name, sizeof(name), "PictureParameterSetLength_%d", index);
+		g_beClibSnprintf(name, sizeof(name), "PictureParameterSetLength_%d", index);
 		if (SceBeisobmf_B0208E0C(m_box, name) != 0)
 			return *(uint16_t *)SceBeisobmf_B0208E0C(m_box, name);
 	}
@@ -138,7 +138,7 @@ const uint8_t *BeAvcConfig::GetPps(int index, int *length)
 	count = GetPpsCount();
 	*length = 0;
 	if (m_box != 0 && count > 0 && index >= 0 && index < count) {
-		g_beOsClib.snprintf(name, sizeof(name), "PictureParameterSetNALUnit_%d", index);
+		g_beClibSnprintf(name, sizeof(name), "PictureParameterSetNALUnit_%d", index);
 		if (SceBeisobmf_B0208E0C(m_box, name) != 0) {
 			*length = GetPpsLength(index);
 			return (const uint8_t *)SceBeisobmf_B0208E0C(m_box, name);

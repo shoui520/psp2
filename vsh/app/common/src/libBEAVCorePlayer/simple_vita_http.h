@@ -51,7 +51,7 @@ private:
 		m_sendTimeout = DEFAULT_TIMEOUT;
 		m_connectTimeout = DEFAULT_TIMEOUT;
 		m_method = 0;
-		g_beOsClib.memset(m_userAgent, 0, sizeof(m_userAgent));
+		g_beClibMemset(m_userAgent, 0, sizeof(m_userAgent));
 		m_postData = 0;
 		m_contentType = 0;
 		m_postDataSize = 0;

@@ -36,7 +36,7 @@ public:
 		m_items = 0;
 		m_growth = 0;
 		m_deleteFunc = 0;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		beOsAtomicExchange32(&m_capacity, 0);
 		beOsAtomicExchange32(&m_count, 0);
 		beOsAtomicExchange32(&m_lock, 0);
@@ -76,7 +76,7 @@ public:
 		if (m_items == 0)
 			return false;
 		Lock();
-		g_beOsClib.memset(m_items, 0, capacity * sizeof(T));
+		g_beClibMemset(m_items, 0, capacity * sizeof(T));
 		beOsAtomicExchange32(&m_capacity, capacity);
 		m_growth = capacity;
 		beOsAtomicExchange32(&m_count, 0);
@@ -97,7 +97,7 @@ public:
 			for (index = 0; index < count; index++)
 				m_deleteFunc(m_items[index]);
 		}
-		g_beOsClib.memset(m_items, 0, m_capacity * sizeof(T));
+		g_beClibMemset(m_items, 0, m_capacity * sizeof(T));
 		Unlock();
 	}
 
@@ -155,7 +155,7 @@ public:
 					Unlock();
 					return false;
 				}
-				g_beOsClib.memset(items, 0, newCapacity * sizeof(T));
+				g_beClibMemset(items, 0, newCapacity * sizeof(T));
 				for (copied = 0; copied < oldCapacity; copied++)
 					items[copied] = oldItems[copied];
 				m_items = items;
@@ -219,7 +219,7 @@ public:
 		if (removed) {
 			if (deleteItem && m_deleteFunc != 0)
 				m_deleteFunc(m_items[index]);
-			g_beOsClib.memmove(&m_items[index], &m_items[index + 1], (count - index - 1) * sizeof(T));
+			g_beClibMemmove(&m_items[index], &m_items[index + 1], (count - index - 1) * sizeof(T));
 			beOsAtomicDecrement32(&m_count);
 			m_items[count - 1] = 0;
 		}
@@ -379,10 +379,10 @@ public:
 
 		if (this == 0 || other == 0)
 			return false;
-		length = g_beOsClib.strlen(m_name);
-		if (g_beOsClib.strlen(other->m_name) != length)
+		length = g_beClibStrlen(m_name);
+		if (g_beClibStrlen(other->m_name) != length)
 			return false;
-		if (g_beOsClib.strncmp(m_name, other->m_name, length) != 0)
+		if (g_beClibStrncmp(m_name, other->m_name, length) != 0)
 			return false;
 		return true;
 	}
@@ -393,7 +393,7 @@ public:
 		int required;
 		int index;
 
-		if (m_name == 0 || g_beOsClib.strlen(m_name) == 0)
+		if (m_name == 0 || g_beClibStrlen(m_name) == 0)
 			return false;
 		switch (m_kind) {
 		case BE_PROPERTY_KIND_VALUE:
@@ -622,9 +622,9 @@ protected:
 	{
 		bool equal = false;
 
-		if (g_beOsClib.strlen(left->value.string) == g_beOsClib.strlen(right->value.string))
-			equal = g_beOsClib.strncmp(left->value.string, right->value.string,
-				g_beOsClib.strlen(left->value.string)) == 0;
+		if (g_beClibStrlen(left->value.string) == g_beClibStrlen(right->value.string))
+			equal = g_beClibStrncmp(left->value.string, right->value.string,
+				g_beClibStrlen(left->value.string)) == 0;
 		return equal;
 	}
 
@@ -634,7 +634,7 @@ protected:
 		bool equal = false;
 
 		if (left->value.binary.size == right->value.binary.size)
-			equal = g_beOsClib.memcmp(left->value.binary.data, left->value.binary.data,
+			equal = g_beClibMemcmp(left->value.binary.data, left->value.binary.data,
 				left->value.binary.size) == 0;
 		return equal;
 	}
@@ -696,7 +696,7 @@ public:
 	BeThreadPrioProperty()
 	{
 		m_name = "thread-prio";
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeThreadPrioProperty()
@@ -716,7 +716,7 @@ public:
 	BeThreadStackSizeProperty()
 	{
 		m_name = "thread-stacksize";
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeThreadStackSizeProperty()

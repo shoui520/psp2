@@ -13,7 +13,7 @@ BeAvsrcProperty::BeAvsrcProperty()
 	BePropertyValue value;
 
 	m_name = "avsrc";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_UINT64;
 	value.value.uint64Value = BE_AVDATAID_ISTREAM;
 	BeProperty::Set("avsrc", BE_PROPERTY_KIND_VALUE, &value, 1);
@@ -27,7 +27,7 @@ BeIstreamUrlProperty::~BeIstreamUrlProperty()
 BeIstreamUrlProperty::BeIstreamUrlProperty()
 {
 	m_name = "istreamurl";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeIstreamUrlProperty::Accepts(BeProperty *other)
@@ -73,7 +73,7 @@ BeIstreamPermProperty::~BeIstreamPermProperty()
 BeIstreamPermProperty::BeIstreamPermProperty()
 {
 	m_name = "istreamperm";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeIstreamPermProperty::Accepts(BeProperty *other)
@@ -117,7 +117,7 @@ BeIstreamOptionProperty::~BeIstreamOptionProperty()
 BeIstreamOptionProperty::BeIstreamOptionProperty()
 {
 	m_name = "istreamoption";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeIstreamOptionProperty::Accepts(BeProperty *other)
@@ -163,7 +163,7 @@ BeIstreamInstanceProperty::~BeIstreamInstanceProperty()
 BeIstreamInstanceProperty::BeIstreamInstanceProperty()
 {
 	m_name = "istreaminstance";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeIstreamInstanceProperty::Accepts(BeProperty *other)
@@ -209,7 +209,7 @@ BeIstreamCloseOptProperty::~BeIstreamCloseOptProperty()
 BeIstreamCloseOptProperty::BeIstreamCloseOptProperty()
 {
 	m_name = "istreamcloseopt";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeIstreamCloseOptProperty::SetSupported()

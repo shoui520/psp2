@@ -26,7 +26,7 @@ BePgdnMp4Stream::BePgdnMp4Stream()
 	m_readerOption = 0;
 	m_writerOptionSize = 0;
 	m_readerOptionSize = 0;
-	g_beOsClib.memset(m_cachePath, 0, sizeof(m_cachePath));
+	g_beClibMemset(m_cachePath, 0, sizeof(m_cachePath));
 	m_newCache = false;
 	m_threadPriority = BE_PGDN_MP4_THREAD_PRIORITY;
 	m_threadStackSize = BE_PGDN_MP4_THREAD_STACK_SIZE;
@@ -59,7 +59,7 @@ void BePgdnMp4Stream::ClearOption()
 	m_readerOption = 0;
 	m_writerOptionSize = 0;
 	m_readerOptionSize = 0;
-	g_beOsClib.memset(m_cachePath, 0, sizeof(m_cachePath));
+	g_beClibMemset(m_cachePath, 0, sizeof(m_cachePath));
 	m_newCache = false;
 	m_listener = 0;
 	m_threadPriority = BE_PGDN_MP4_THREAD_PRIORITY;
@@ -119,7 +119,7 @@ bool BePgdnMp4Stream::SetOption(const BePgdnMp4Option *option)
 	m_readerOption = 0;
 	m_writerOptionSize = 0;
 	m_readerOptionSize = 0;
-	g_beOsClib.memset(m_cachePath, 0, sizeof(m_cachePath));
+	g_beClibMemset(m_cachePath, 0, sizeof(m_cachePath));
 	m_newCache = false;
 	m_threadPriority = BE_PGDN_MP4_THREAD_PRIORITY;
 	m_threadStackSize = BE_PGDN_MP4_THREAD_STACK_SIZE;
@@ -129,7 +129,7 @@ bool BePgdnMp4Stream::SetOption(const BePgdnMp4Option *option)
 		m_sourceOptionCopy = new char[m_sourceOptionSize];
 		if (m_sourceOptionCopy == 0)
 			return false;
-		g_beOsClib.memcpy(m_sourceOptionCopy, option->sourceOption, m_sourceOptionSize);
+		g_beClibMemcpy(m_sourceOptionCopy, option->sourceOption, m_sourceOptionSize);
 		m_sourceOption = m_sourceOptionCopy;
 	}
 	m_readerOptionSize = option->readerOptionSize;
@@ -137,7 +137,7 @@ bool BePgdnMp4Stream::SetOption(const BePgdnMp4Option *option)
 		m_readerOptionCopy = new char[m_readerOptionSize];
 		if (m_readerOptionCopy == 0)
 			return false;
-		g_beOsClib.memcpy(m_readerOptionCopy, option->readerOption, m_readerOptionSize);
+		g_beClibMemcpy(m_readerOptionCopy, option->readerOption, m_readerOptionSize);
 		m_readerOption = m_readerOptionCopy;
 	}
 	m_writerOptionSize = option->writerOptionSize;
@@ -145,10 +145,10 @@ bool BePgdnMp4Stream::SetOption(const BePgdnMp4Option *option)
 		m_writerOptionCopy = new char[m_writerOptionSize];
 		if (m_writerOptionCopy == 0)
 			return false;
-		g_beOsClib.memcpy(m_writerOptionCopy, option->writerOption, m_writerOptionSize);
+		g_beClibMemcpy(m_writerOptionCopy, option->writerOption, m_writerOptionSize);
 		m_writerOption = m_writerOptionCopy;
 	}
-	g_beOsClib.strncpy(m_cachePath, option->cachePath, sizeof(m_cachePath));
+	g_beClibStrncpy(m_cachePath, option->cachePath, sizeof(m_cachePath));
 	m_threadPriority = option->threadPriority;
 	m_newCache = option->newCache;
 	m_threadStackSize = option->threadStackSize;
@@ -158,7 +158,7 @@ bool BePgdnMp4Stream::SetOption(const BePgdnMp4Option *option)
 
 bool BePgdnMp4Stream::IsPgdnMp4Url(const char *url)
 {
-	return g_beOsClib.strncmp(url, BE_PGDN_MP4_SCHEME, g_beOsClib.strlen(BE_PGDN_MP4_SCHEME)) == 0;
+	return g_beClibStrncmp(url, BE_PGDN_MP4_SCHEME, g_beClibStrlen(BE_PGDN_MP4_SCHEME)) == 0;
 }
 
 bool BePgdnMp4Stream::Open(const char *url, int perm, const BeStreamOption *option)
@@ -170,7 +170,7 @@ bool BePgdnMp4Stream::Open(const char *url, int perm, const BeStreamOption *opti
 
 	if (m_opened)
 		return false;
-	if (g_beOsClib.strncmp(url, BE_PGDN_MP4_SCHEME, g_beOsClib.strlen(BE_PGDN_MP4_SCHEME)) != 0 || pgdnOption == 0)
+	if (g_beClibStrncmp(url, BE_PGDN_MP4_SCHEME, g_beClibStrlen(BE_PGDN_MP4_SCHEME)) != 0 || pgdnOption == 0)
 		return false;
 	beOsMutexLock(m_mutex);
 	if (!SetOption(pgdnOption)) {
@@ -178,7 +178,7 @@ bool BePgdnMp4Stream::Open(const char *url, int perm, const BeStreamOption *opti
 		beOsMutexUnlock(m_mutex);
 		return false;
 	}
-	sourceUrl = url + g_beOsClib.strlen(BE_PGDN_MP4_SCHEME);
+	sourceUrl = url + g_beClibStrlen(BE_PGDN_MP4_SCHEME);
 	stream = (BeRandomAccessStream *)beStreamCreate(sourceUrl);
 	if (stream == 0 || (stream->GetCapabilities() & BE_STREAM_RANDOM_ACCESS) == 0) {
 		beLog(BE_PGDN_MP4_LOG_ERROR,
@@ -249,7 +249,7 @@ bool BePgdnMp4Stream::Open(const char *url, int perm, const BeStreamOption *opti
 	m_openMode = perm | BE_STREAM_RANDOM_ACCESS;
 	m_capabilities = perm | BE_STREAM_RANDOM_ACCESS;
 	m_capabilities = perm | BE_STREAM_RANDOM_ACCESS | m_reader->GetCapabilities();
-	g_beOsClib.strncpy(m_url, url, sizeof(m_url));
+	g_beClibStrncpy(m_url, url, sizeof(m_url));
 	m_thread = beOsThreadCreate("SceBePgdnMp4Thread", DownloadThreadEntry, this, m_threadStackSize);
 	if (m_thread < 0) {
 		beOsMutexUnlock(m_mutex);
@@ -362,7 +362,7 @@ SceInt64 BePgdnMp4Stream::Seek(SceInt64 offset, int whence)
 
 BePgdnMp4Stream *BePgdnMp4Stream::Create(const char *url)
 {
-	if (g_beOsClib.strncmp(url, BE_PGDN_MP4_SCHEME, g_beOsClib.strlen(BE_PGDN_MP4_SCHEME)) != 0)
+	if (g_beClibStrncmp(url, BE_PGDN_MP4_SCHEME, g_beClibStrlen(BE_PGDN_MP4_SCHEME)) != 0)
 		return 0;
 	return new BePgdnMp4Stream();
 }

@@ -14,7 +14,7 @@ BeRingbufProperty::BeRingbufProperty()
 	BePropertyValue value;
 
 	m_name = "ringbuf";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	value.type = BE_PROPERTY_TYPE_NONE;
 	BeProperty::Set("ringbuf", BE_PROPERTY_KIND_VALUE, &value, 1);
 }
@@ -27,7 +27,7 @@ BeRingbufReadChunkSizeProperty::~BeRingbufReadChunkSizeProperty()
 BeRingbufReadChunkSizeProperty::BeRingbufReadChunkSizeProperty()
 {
 	m_name = "ringbuf-rchunksize";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeRingbufReadChunkSizeProperty::SetSupported()
@@ -60,7 +60,7 @@ BeRingbufSizeProperty::~BeRingbufSizeProperty()
 BeRingbufSizeProperty::BeRingbufSizeProperty()
 {
 	m_name = "ringbuf-size";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeRingbufSizeProperty::SetSupported()
@@ -93,7 +93,7 @@ BeRingbufCenterProperty::~BeRingbufCenterProperty()
 BeRingbufCenterProperty::BeRingbufCenterProperty()
 {
 	m_name = "ringbuf-center";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeRingbufCenterProperty::SetSupported()
@@ -126,7 +126,7 @@ BeRingbufTempPurlProperty::~BeRingbufTempPurlProperty()
 BeRingbufTempPurlProperty::BeRingbufTempPurlProperty()
 {
 	m_name = "ringbuf-temppurl";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeRingbufTempPurlProperty::Accepts(BeProperty *other)
@@ -174,7 +174,7 @@ BeRingbufFlushWaitProperty::~BeRingbufFlushWaitProperty()
 BeRingbufFlushWaitProperty::BeRingbufFlushWaitProperty()
 {
 	m_name = "ringbuf-flushwait";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeRingbufFlushWaitProperty::SetSupported()

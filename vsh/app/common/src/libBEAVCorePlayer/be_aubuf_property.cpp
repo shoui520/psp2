@@ -12,7 +12,7 @@ BeAubufProperty::~BeAubufProperty()
 BeAubufProperty::BeAubufProperty()
 {
 	m_name = "aubuf";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAubufProperty::SetSupported()
@@ -45,7 +45,7 @@ BeAubufElemTypeProperty::~BeAubufElemTypeProperty()
 BeAubufElemTypeProperty::BeAubufElemTypeProperty()
 {
 	m_name = "aubuf-elemtype";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAubufElemTypeProperty::SetSupported()
@@ -111,7 +111,7 @@ BeAubufSizeProperty::~BeAubufSizeProperty()
 BeAubufSizeProperty::BeAubufSizeProperty()
 {
 	m_name = "aubuf-size";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAubufSizeProperty::SetSupported()
@@ -144,7 +144,7 @@ BeAubufAlignProperty::~BeAubufAlignProperty()
 BeAubufAlignProperty::BeAubufAlignProperty()
 {
 	m_name = "aubuf-align";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAubufAlignProperty::SetSupported()
@@ -175,7 +175,7 @@ BeAubufExtBufProperty::~BeAubufExtBufProperty()
 BeAubufExtBufProperty::BeAubufExtBufProperty()
 {
 	m_name = "aubuf-extbuf";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAubufExtBufProperty::Accepts(BeProperty *other)
@@ -223,7 +223,7 @@ BeAubufProcAuMaxRecurProperty::~BeAubufProcAuMaxRecurProperty()
 BeAubufProcAuMaxRecurProperty::BeAubufProcAuMaxRecurProperty()
 {
 	m_name = "aubuf-procau-maxrecur";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAubufProcAuMaxRecurProperty::SetSupported()

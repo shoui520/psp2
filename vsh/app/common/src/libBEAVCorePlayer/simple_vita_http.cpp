@@ -87,7 +87,7 @@ bool SimpleVITAHttp::Open(const char *url, LsEventListener *listener, int listen
 	LsEvent errorEvent;
 
 	if (config != 0) {
-		g_beOsClib.memcpy(m_userAgent, config->userAgent, sizeof(m_userAgent));
+		g_beClibMemcpy(m_userAgent, config->userAgent, sizeof(m_userAgent));
 		m_recvTimeout = config->recvTimeout;
 		m_sendTimeout = config->sendTimeout;
 		m_connectTimeout = config->connectTimeout;
@@ -97,13 +97,13 @@ bool SimpleVITAHttp::Open(const char *url, LsEventListener *listener, int listen
 		m_expectedStatus = config->expectedStatus;
 		if (config->postData != 0) {
 			m_postData = new char[config->postDataSize + 1];
-			g_beOsClib.memset(m_postData, 0, config->postDataSize + 1);
-			g_beOsClib.memcpy(m_postData, config->postData, config->postDataSize);
+			g_beClibMemset(m_postData, 0, config->postDataSize + 1);
+			g_beClibMemcpy(m_postData, config->postData, config->postDataSize);
 			m_postDataSize = config->postDataSize;
 		}
 		if (config->contentType != 0) {
-			m_contentType = new char[g_beOsClib.strlen(config->contentType) + 1];
-			g_beOsClib.strncpy(m_contentType, config->contentType, g_beOsClib.strlen(config->contentType) + 1);
+			m_contentType = new char[g_beClibStrlen(config->contentType) + 1];
+			g_beClibStrncpy(m_contentType, config->contentType, g_beClibStrlen(config->contentType) + 1);
 		}
 	} else {
 		ResetConfig();
@@ -112,11 +112,11 @@ bool SimpleVITAHttp::Open(const char *url, LsEventListener *listener, int listen
 		delete[] m_url;
 		m_url = 0;
 	}
-	m_url = new char[g_beOsClib.strlen(url) + 1];
+	m_url = new char[g_beClibStrlen(url) + 1];
 	if (m_url == 0)
 		return false;
-	g_beOsClib.memset(m_url, 0, g_beOsClib.strlen(url) + 1);
-	g_beOsClib.memcpy(m_url, url, g_beOsClib.strlen(url));
+	g_beClibMemset(m_url, 0, g_beClibStrlen(url) + 1);
+	g_beClibMemcpy(m_url, url, g_beClibStrlen(url));
 	Lock();
 	do {
 		ret = sceHttpCreateTemplate(m_userAgent, SCE_HTTP_VERSION_1_1, SCE_TRUE);
@@ -233,7 +233,7 @@ SceInt64 SimpleVITAHttp::Seek(SceInt64 offset, int whence)
 		return ret;
 	}
 	m_requestId = ret;
-	g_beOsClib.snprintf(range, sizeof(range), "bytes=%llu-", target);
+	g_beClibSnprintf(range, sizeof(range), "bytes=%llu-", target);
 	ret = sceHttpAddRequestHeader(m_requestId, "Range", range, SCE_HTTP_HEADER_OVERWRITE);
 	if (ret < 0) {
 		Unlock();
@@ -318,11 +318,11 @@ int SimpleVITAHttp::Read(void *buffer, SceUInt32 size)
 		} while (ret < 0);
 	}
 	if (ret == SCE_HTTP_ERROR_SSL) {
-		g_beOsClib.printf("SimpleVITAHttp::Read SCE_HTTP_ERROR_SSL\n");
+		g_beClibPrintf("SimpleVITAHttp::Read SCE_HTTP_ERROR_SSL\n");
 		errNum = 0;
 		detail = 0;
 		if (sceHttpsGetSslError(m_requestId, &errNum, &detail) == 0) {
-			g_beOsClib.printf("SimpleVITAHttp::Read ssl_error(0x%x),detail(0x%x)\n", errNum, detail);
+			g_beClibPrintf("SimpleVITAHttp::Read ssl_error(0x%x),detail(0x%x)\n", errNum, detail);
 			if (detail == SIMPLE_VITA_HTTP_SSL_DETAIL_RETRY) {
 				for (retry = 0; ret < 0 && retry < RETRY_MAX && m_opened; retry++)
 					ret = Reconnect(buffer, size, SIMPLE_VITA_HTTP_SEEK_SET);
@@ -364,7 +364,7 @@ int SimpleVITAHttp::GetResponseHeader(char *buffer, SceSize size, const char *na
 	Lock();
 	if (IsConnected() && sceHttpGetAllResponseHeaders(m_requestId, &header, &headerSize) >= 0
 		&& sceHttpParseResponseHeader(header, headerSize, name, &value, &length) >= 0 && length + 1 < size) {
-		g_beOsClib.strncpy(buffer, value, length);
+		g_beClibStrncpy(buffer, value, length);
 		result = length;
 		buffer[length] = '\0';
 	}

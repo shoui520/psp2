@@ -52,7 +52,7 @@ BeComponentInfo *beCreateComponentInfo(int kind)
 
 BeComponentInfoRegistry::BeComponentInfoRegistry()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_interfaceKind = BE_COMPONENT_INFO_REGISTRY_KIND;
 	m_creators.Init(BE_COMPONENT_INFO_REGISTRY_BUCKETS, beComponentInfoHash, ReleaseCreator);
 	if (g_beObjectManager != 0)

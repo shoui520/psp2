@@ -7,7 +7,7 @@ BeProperty::BeProperty()
 {
 	m_name = "";
 	m_kind = BE_PROPERTY_KIND_NONE;
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	m_values.Init(BE_ARRAY_DEFAULT_GROWTH, FreeValue);
 }
 
@@ -87,10 +87,10 @@ bool BeProperty::CopyValue(BePropertyValue *destination, const BePropertyValue *
 		break;
 	case BE_PROPERTY_TYPE_STRING:
 		if (source->value.string != 0) {
-			destination->value.string = (char *)beMalloc(g_beOsClib.strlen(source->value.string) + 1);
+			destination->value.string = (char *)beMalloc(g_beClibStrlen(source->value.string) + 1);
 			if (destination->value.string != 0)
-				g_beOsClib.strncpy(destination->value.string, source->value.string,
-					g_beOsClib.strlen(source->value.string) + 1);
+				g_beClibStrncpy(destination->value.string, source->value.string,
+					g_beClibStrlen(source->value.string) + 1);
 			else
 				result = false;
 		} else {
@@ -103,7 +103,7 @@ bool BeProperty::CopyValue(BePropertyValue *destination, const BePropertyValue *
 		if (source->value.binary.size != 0) {
 			destination->value.binary.data = beMalloc(source->value.binary.size);
 			if (destination->value.binary.data != 0) {
-				g_beOsClib.memcpy(destination->value.binary.data, source->value.binary.data,
+				g_beClibMemcpy(destination->value.binary.data, source->value.binary.data,
 					source->value.binary.size);
 				destination->value.binary.size = source->value.binary.size;
 			} else {
@@ -196,7 +196,7 @@ bool BeProperty::Copy(BeProperty *source)
 			m_values.Empty();
 			return false;
 		}
-		g_beOsClib.memset(value, 0, sizeof(*value));
+		g_beClibMemset(value, 0, sizeof(*value));
 		if (!CopyValue(value, source->m_values.Get(index)) || !m_values.Add(value)) {
 			FreeValue(value);
 			m_values.Empty();
@@ -212,11 +212,11 @@ bool BeProperty::Set(const char *name, uint8_t kind, const BePropertyValue *valu
 	int required;
 	int index;
 
-	if (name == 0 || g_beOsClib.strlen(name) == 0)
+	if (name == 0 || g_beClibStrlen(name) == 0)
 		return false;
-	if (g_beOsClib.strlen(name) != g_beOsClib.strlen(m_name))
+	if (g_beClibStrlen(name) != g_beClibStrlen(m_name))
 		return false;
-	if (g_beOsClib.strncmp(name, m_name, g_beOsClib.strlen(name)) != 0)
+	if (g_beClibStrncmp(name, m_name, g_beClibStrlen(name)) != 0)
 		return false;
 	switch (kind) {
 	case BE_PROPERTY_KIND_VALUE:
@@ -259,7 +259,7 @@ bool BeProperty::Set(const char *name, uint8_t kind, const BePropertyValue *valu
 			m_values.Empty();
 			return false;
 		}
-		g_beOsClib.memset(value, 0, sizeof(*value));
+		g_beClibMemset(value, 0, sizeof(*value));
 		if (!CopyValue(value, &values[index]) || !m_values.Add(value)) {
 			FreeValue(value);
 			m_values.Empty();
@@ -272,7 +272,7 @@ bool BeProperty::Set(const char *name, uint8_t kind, const BePropertyValue *valu
 
 BePropertySet::BePropertySet()
 {
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 void BePropertySet::Clear()
@@ -297,11 +297,11 @@ BeProperty *BePropertySet::Find(const char *name)
 	if (!m_properties.IsInitialized())
 		return 0;
 	for (index = 0; index < m_properties.Count(); index++) {
-		SceSize length = g_beOsClib.strlen(name);
+		SceSize length = g_beClibStrlen(name);
 
 		if (m_properties.Get(index) != 0 && m_properties.Get(index)->IsValid() &&
-		    g_beOsClib.strncmp(m_properties.Get(index)->GetName(), name, length) == 0 &&
-		    g_beOsClib.strlen(m_properties.Get(index)->GetName()) == length)
+		    g_beClibStrncmp(m_properties.Get(index)->GetName(), name, length) == 0 &&
+		    g_beClibStrlen(m_properties.Get(index)->GetName()) == length)
 			return m_properties.Get(index);
 	}
 	return 0;

@@ -13,7 +13,7 @@ BeAvDataIdProperty::~BeAvDataIdProperty()
 BeAvDataIdProperty::BeAvDataIdProperty()
 {
 	m_name = "avdataid";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 /* A stream id matches itself, and the raw-data id matches any stream. */
@@ -51,7 +51,7 @@ BeMportNoProperty::~BeMportNoProperty()
 BeMportNoProperty::BeMportNoProperty()
 {
 	m_name = "mportno";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeMportNoProperty::Set(uint32_t number)
@@ -82,7 +82,7 @@ BeMportKindProperty::~BeMportKindProperty()
 BeMportKindProperty::BeMportKindProperty()
 {
 	m_name = "mportkind";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeMportKindProperty::Set(uint32_t kind)
@@ -115,7 +115,7 @@ BeMportDataCapProperty::~BeMportDataCapProperty()
 BeMportDataCapProperty::BeMportDataCapProperty()
 {
 	m_name = "mportdatacap";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeMportDataCapProperty::Set(uint32_t capability)

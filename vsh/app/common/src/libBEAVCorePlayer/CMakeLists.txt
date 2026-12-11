@@ -76,10 +76,12 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_auman_property.cpp
 	be_cc_component.cpp
 	be_cc_property.cpp
+	be_aacdec_port.cpp
 	be_aacdec_property.cpp
 	be_dec_property.cpp
 	be_mp3dec_property.cpp
 	be_au_ticket.cpp
+	be_aacdec.cpp
 	be_aac_unmapmem_property.cpp
 	be_tsdec_property.cpp
 	be_stream_kind.cpp
@@ -98,7 +100,7 @@ set_source_files_properties(be_au_ticket.cpp PROPERTIES
 # their own copies of the body, and in the property set and the closed-caption data queue
 set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_info.cpp
 	be_object_manager.cpp be_component_desc.cpp be_plugin.cpp be_cc_component.cpp be_auman.cpp
-	be_property.cpp be_cc_data_queue.cpp PROPERTIES
+	be_property.cpp be_cc_data_queue.cpp be_aacdec_port.cpp be_aacdec.cpp PROPERTIES
 	COMPILE_OPTIONS -O3)
 
 # the components at 0x81070000..0x81090000: events, the closed-caption data queue, player

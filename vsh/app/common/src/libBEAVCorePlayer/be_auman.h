@@ -316,23 +316,6 @@ public:
 	BeAuTicketRequest m_ticket;
 };
 
-class BeSeekRequest {
-public:
-	virtual ~BeSeekRequest() {}
-
-	SceUInt32 fields;		/* which of the next two the command carries */
-	int mode;
-	int timeMs;
-};
-
-class BeSeekMessage : public BeMessage {
-public:
-	BeSeekRequest m_seek;
-};
-
-#define BE_SEEK_HAS_MODE	0x1
-#define BE_SEEK_HAS_TIME	0x2
-
 /* The capabilities of the component and of its ports. */
 extern BePropertySet *g_beAumanCapabilities;
 extern BePropertySet *g_beAumanInportCapabilities;

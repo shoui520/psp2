@@ -7,7 +7,7 @@
 BeAumanPolicyAuAccumulateProperty::BeAumanPolicyAuAccumulateProperty()
 {
 	m_name = "auman-policy-au-accumulate";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAumanPolicyAuAccumulateProperty::SetSupported()
@@ -35,7 +35,7 @@ bool BeAumanPolicyAuAccumulateProperty::Set(uint32_t accumulate)
 BeAumanPolicyAuAccumulateTimeGapProperty::BeAumanPolicyAuAccumulateTimeGapProperty()
 {
 	m_name = "auman-policy-au-accumulate-time-gap";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAumanPolicyAuAccumulateTimeGapProperty::SetSupported()
@@ -61,7 +61,7 @@ bool BeAumanPolicyAuAccumulateTimeGapProperty::Set(uint32_t gap)
 BeAumanPolicyAuBufferingProperty::BeAumanPolicyAuBufferingProperty()
 {
 	m_name = "auman-policy-au-buffering";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAumanPolicyAuBufferingProperty::SetSupported()
@@ -89,7 +89,7 @@ bool BeAumanPolicyAuBufferingProperty::Set(uint32_t buffering)
 BeAumanPolicyAuBufferingValProperty::BeAumanPolicyAuBufferingValProperty()
 {
 	m_name = "auman-policy-au-buffering-val";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAumanPolicyAuBufferingValProperty::SetSupported()
@@ -113,7 +113,7 @@ bool BeAumanPolicyAuBufferingValProperty::Set(uint32_t buffering)
 BeAumanOutportIdProperty::BeAumanOutportIdProperty()
 {
 	m_name = "auman-outport-id";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAumanOutportIdProperty::SetSupported()
@@ -137,7 +137,7 @@ bool BeAumanOutportIdProperty::Set(uint32_t id)
 BeAumanOutportStreamKindProperty::BeAumanOutportStreamKindProperty()
 {
 	m_name = "auman-outport-streamkind";
-	g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 }
 
 bool BeAumanOutportStreamKindProperty::SetSupported()

@@ -21,7 +21,7 @@ public:
 		m_condCount = 0;
 		m_created = false;
 		m_locked = false;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	virtual ~BeMutex()

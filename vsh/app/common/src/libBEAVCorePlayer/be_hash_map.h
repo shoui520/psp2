@@ -19,7 +19,7 @@ public:
 	{
 		m_key = 0;
 		m_value = 0;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
 	K m_key;
@@ -44,7 +44,7 @@ public:
 		m_deleteFunc = 0;
 		m_buckets = 0;
 		m_bucketCount = 0;
-		g_beOsClib.memset(m_objectName, 0, sizeof(m_objectName));
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 		beOsAtomicExchange32(&m_lock, 0);
 	}
 
