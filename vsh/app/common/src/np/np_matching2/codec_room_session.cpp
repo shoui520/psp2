@@ -886,7 +886,7 @@ void npMatching2FreeRoomMemberDataInternal(struct NpMatching2RoomMemberDataInter
 int npMatching2EncodeSendRoomChatMessageRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
-	SceUShort16 msgLen, const struct NpMatching2OptionElement *option)
+	SceSize msgLen, const struct NpMatching2OptionElement *option)
 {
 	union NpMatching2MessageUser user;
 	SceUChar8 *p;
@@ -1008,7 +1008,7 @@ int npMatching2DecodeRoomChatMessageNotify(const void *data, SceSize size,
 int npMatching2EncodeSendRoomMessageRequest(void *buf, SceSize size, bool flag,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
-	SceUShort16 msgLen, const struct NpMatching2OptionElement *option)
+	SceSize msgLen, const struct NpMatching2OptionElement *option)
 {
 	union NpMatching2MessageUser user;
 	SceUChar8 *p;

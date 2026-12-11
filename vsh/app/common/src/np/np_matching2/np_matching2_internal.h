@@ -482,6 +482,54 @@ public:
 		}
 	}
 
+	/* false: out of memory */
+	bool set(const T *src, SceUInt32 num)
+	{
+		T *data;
+
+		destroy(m_data, m_num);
+		m_num = 0;
+		if (src == NULL || num == 0)
+			return true;
+		if (m_capacity < num) {
+			data = (T *)npMatching2Realloc(m_data, sizeof(T) * num);
+			if (data == NULL)
+				return false;
+			sceClibMemset(data + m_capacity, 0, sizeof(T) * (num - m_capacity));
+			m_data = data;
+			m_capacity = num;
+		}
+		if (!copy(src, num, m_data))
+			return false;
+		m_num = num;
+		return true;
+	}
+	/* room for num elements in all; false: out of memory */
+	bool reserve(SceUInt32 num)
+	{
+		T *data;
+
+		if (m_capacity < num) {
+			data = (T *)npMatching2Realloc(m_data, sizeof(T) * num);
+			if (data == NULL)
+				return false;
+			sceClibMemset(data + m_capacity, 0, sizeof(T) * (num - m_capacity));
+			m_data = data;
+			m_capacity = num;
+		}
+		return true;
+	}
+	/* src after the elements already held; false: out of memory */
+	bool append(const T *src, SceUInt32 num)
+	{
+		if (!reserve(m_num + num))
+			return false;
+		if (!copy(src, num, m_data + m_num))
+			return false;
+		m_num += num;
+		return true;
+	}
+
 	T *m_data;
 	SceUInt32 m_num;
 	SceUInt32 m_capacity;
@@ -2483,6 +2531,10 @@ struct NpMatching2LobbyMemberDataInternalElement {
 };
 /* the members a lobby chat message is for */
 #define NP_MATCHING2_MESSAGE_DESTINATION_SIZE	64
+/* the members of a lobby a message goes to, a bit each (name ours) */
+struct NpMatching2LobbyMessageDestination {
+	SceUChar8 memberSlot[NP_MATCHING2_MESSAGE_DESTINATION_SIZE];
+};
 int npMatching2EncodeEnterLobbyRequest(void *buf, SceSize size, SceNpMatching2RequestId requestId,
 	SceUInt32 userId, const NpMatching2ServerData *sessionKey,
 	const NpMatching2ServerData *sessionData, const NpMatching2ServerData *keepAliveData,
@@ -2519,7 +2571,7 @@ void npMatching2FreeLobbyMemberDataInternal(struct NpMatching2LobbyMemberDataInt
 int npMatching2EncodeSendLobbyChatMessageRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
-	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
+	SceSize msgLen, const struct NpMatching2OptionElement *option);
 int npMatching2DecodeSendLobbyChatMessageReply(const void *data, SceSize size, void *destination,
 	SceUChar8 *filtered);
 /* the message in a block of its own, *msg, to be freed with npMatching2Free */
@@ -2554,6 +2606,10 @@ int npMatching2DecodeGetHostListReply(const void *data, SceSize size,
 
 /* codec_room_session.cpp */
 #define NP_MATCHING2_ROOM_MESSAGE_DESTINATION_SIZE	16
+/* the members of a room a message goes to, a bit each (name ours) */
+struct NpMatching2RoomMessageDestination {
+	SceUChar8 memberSlot[NP_MATCHING2_ROOM_MESSAGE_DESTINATION_SIZE];
+};
 /* a room's internal data as the decoders leave it; slot: as in the external data */
 struct NpMatching2RoomDataInternalElement {
 	SceUShort16 notifyType;
@@ -2571,7 +2627,7 @@ struct NpMatching2RoomDataInternalElement {
 /* a member's mapped address as the protocol sends it */
 struct NpMatching2MappedAddrElement {
 	SceSize size;
-	SceUChar8 data[12];
+	SceUChar8 data[8];
 };
 /* a room member's internal data as the decoders leave it */
 struct NpMatching2RoomMemberDataInternalElement {
@@ -2659,7 +2715,7 @@ void npMatching2FreeRoomMemberDataInternal(struct NpMatching2RoomMemberDataInter
 int npMatching2EncodeSendRoomChatMessageRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
-	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
+	SceSize msgLen, const struct NpMatching2OptionElement *option);
 int npMatching2DecodeSendRoomChatMessageReply(const void *data, SceSize size, void *destination,
 	SceUChar8 *filtered);
 /* the message in its own block, *msg, to be freed with npMatching2Free */
@@ -2669,7 +2725,7 @@ int npMatching2DecodeRoomChatMessageNotify(const void *data, SceSize size,
 int npMatching2EncodeSendRoomMessageRequest(void *buf, SceSize size, bool flag,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
-	SceUShort16 msgLen, const struct NpMatching2OptionElement *option);
+	SceSize msgLen, const struct NpMatching2OptionElement *option);
 int npMatching2DecodeSendRoomMessageReply(const void *data, SceSize size, void *destination);
 int npMatching2DecodeRoomMessageNotify(const void *data, SceSize size,
 	SceNpMatching2RoomMemberId *memberId, void *destination, int *withDestination, void **msg,
@@ -3370,7 +3426,8 @@ public:
 	OnlineIdList(void);
 	~OnlineIdList();
 	void clear(void);
-	bool set(const SceNpId *npId, SceUInt32 num);
+	/* 1: done, 0: out of memory */
+	int set(const SceNpId *npId, SceUInt32 num);
 
 	SceNpOnlineId *m_onlineId;
 	SceUInt32 m_num;
@@ -3989,6 +4046,248 @@ public:
 };
 
 /* reports a lobby or room joined, left, closed or updated back to the server */
+/* sets the external data of a room */
+class SetRoomDataExternalHandler : public RequestHandler {
+public:
+	SetRoomDataExternalHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SetRoomDataExternalHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SetRoomDataExternalRequest *param);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	Array<SceNpMatching2IntAttr> m_intAttr;
+	BinAttrArray m_binAttr;			/* the searchable ones first */
+	NpMatching2RoomOptData m_optData;	/* sent when its size is not 0 */
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* sets the title's own binary attributes */
+class SetUserInfoHandler : public RequestHandler {
+public:
+	SetUserInfoHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SetUserInfoHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SetUserInfoRequest *param);
+
+	BinAttrArray m_userBinAttr;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* the event of the request GetRoomPeerAddr sends: not one of the title's (name ours) */
+#define NP_MATCHING2_REQUEST_EVENT_GET_ROOM_PEER_ADDR	0xFF01
+
+/* a room's peer address: the optional data of its external data */
+class GetRoomPeerAddrHandler : public RequestHandler {
+public:
+	GetRoomPeerAddrHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~GetRoomPeerAddrHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(SceNpMatching2RoomId roomId);
+
+	SceNpMatching2WorldNumber m_worldNumber;
+	SceNpMatching2RoomNumber m_roomNumber;
+	SceNpMatching2AttributeId m_attrId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* other users' information */
+class GetUserInfoListHandler : public RequestHandler {
+public:
+	GetUserInfoListHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~GetUserInfoListHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GetUserInfoListRequest *param);
+
+	AttributeIdList m_attrId;
+	OnlineIdList m_onlineId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* the internal data of the room the title is in */
+class GetRoomDataInternalHandler : public RequestHandler {
+public:
+	/* the attribute ids asked for */
+	class AttributeIdSet {
+	public:
+		enum { MAX = 2 };
+
+		AttributeIdSet(void);
+		~AttributeIdSet();
+		int add(SceNpMatching2AttributeId attrId);
+
+		SceNpMatching2AttributeId m_attrId[MAX];
+		SceUShort16 m_num;
+	};
+
+	GetRoomDataInternalHandler(SceNpMatching2RoomId roomId, AutoPtr<Message> &message,
+		MessageContext *context);
+	virtual ~GetRoomDataInternalHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GetRoomDataInternalRequest *param);
+
+	SceNpMatching2RoomId m_roomId;
+	AttributeIdSet m_attrId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* the internal data of a member of the room the title is in */
+class GetRoomMemberDataInternalHandler : public RequestHandler {
+public:
+	/* the attribute ids asked for */
+	class AttributeIdSet {
+	public:
+		enum { MAX = 2 };
+
+		AttributeIdSet(void);
+		~AttributeIdSet();
+		int add(SceNpMatching2AttributeId attrId);
+
+		SceNpMatching2AttributeId m_attrId[MAX];
+		SceUShort16 m_num;
+	};
+
+	GetRoomMemberDataInternalHandler(const struct NpMatching2RoomDataInternalElement *room,
+		AutoPtr<Message> &message, MessageContext *context);
+	virtual ~GetRoomMemberDataInternalHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GetRoomMemberDataInternalRequest *param);
+
+	const struct NpMatching2RoomDataInternalElement *m_room;	/* for the member's group */
+	SceNpMatching2RoomMemberId m_memberId;
+	AttributeIdSet m_attrId;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* hands the room's ownership to another member */
+class GrantRoomOwnerHandler : public RequestHandler {
+public:
+	GrantRoomOwnerHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~GrantRoomOwnerHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2GrantRoomOwnerRequest *param);
+
+	SceNpMatching2RoomMemberId m_newOwner;
+	SceNpMatching2PresenceOptionData m_optData;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* kicks a member out of the room */
+class KickoutRoomMemberHandler : public RequestHandler {
+public:
+	KickoutRoomMemberHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~KickoutRoomMemberHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2KickoutRoomMemberRequest *param);
+
+	SceNpMatching2RoomMemberId m_target;
+	SceNpMatching2BlockKickFlag m_blockKickFlag;
+	SceNpMatching2PresenceOptionData m_optData;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* sends a chat message to the members of a lobby */
+class SendLobbyChatMessageHandler : public RequestHandler {
+public:
+	SendLobbyChatMessageHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SendLobbyChatMessageHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SendLobbyChatMessageRequest *param);
+
+	void *m_msg;
+	SceSize m_msgLen;
+	SceUChar8 m_memberSlotMask[64];	/* the members it goes to, unless broadcast */
+	struct NpMatching2OptionElement m_option;	/* data: the cast type */
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* sends a chat message to the members of a room */
+class SendRoomChatMessageHandler : public RequestHandler {
+public:
+	SendRoomChatMessageHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SendRoomChatMessageHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SendRoomChatMessageRequest *param,
+		List<RoomMemberElementPtr> *member);
+
+	void *m_msg;
+	SceSize m_msgLen;
+	SceUChar8 m_memberSlotMask[16];	/* the members it goes to, unless broadcast */
+	struct NpMatching2OptionElement m_option;	/* data: the cast type */
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* sends a message to the members of a room */
+class SendRoomMessageHandler : public RequestHandler {
+public:
+	SendRoomMessageHandler(SceUInt8 internal, AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SendRoomMessageHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SendRoomMessageRequest *param,
+		List<RoomMemberElementPtr> *member);
+
+	SceUInt8 m_internal;		/* who sent it: NP_MATCHING2_REQUEST_SOURCE_* */
+	void *m_msg;
+	SceSize m_msgLen;
+	SceUChar8 m_memberSlotMask[16];	/* the members it goes to, unless broadcast */
+	struct NpMatching2OptionElement m_option;	/* data: the cast type */
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
+/* sets the internal data of a member of the room, the title's own by default */
+class SetRoomMemberDataInternalHandler : public RequestHandler {
+public:
+	SetRoomMemberDataInternalHandler(AutoPtr<Message> &message, MessageContext *context);
+	virtual ~SetRoomMemberDataInternalHandler();
+	virtual int encode(void *buf, SceSize size);
+	virtual int decode(const void *data, SceSize size);
+
+	bool setParam(const SceNpMatching2SetRoomMemberDataInternalRequest *param);
+
+	SceNpMatching2FlagAttr m_flagFilter;
+	SceNpMatching2FlagAttr m_flagAttr;
+	SceNpMatching2RoomMemberId m_memberId;	/* 0: the title's own */
+	SceNpMatching2TeamId m_teamId;
+	SceNpMatching2NatType m_natType;
+	struct NpMatching2MappedAddrElement m_mappedAddr;	/* sent when its size is not 0 */
+	BinAttrArray m_binAttr;
+	AutoPtr<Message> m_message;
+	MessageContext *m_context;
+};
+
 class SessionUpdateHandler : public RequestHandler {
 public:
 	SessionUpdateHandler(SceUShort16 command, LinkedPtr<SessionMessage> &message,

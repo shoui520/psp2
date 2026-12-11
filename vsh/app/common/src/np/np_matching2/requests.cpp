@@ -225,23 +225,22 @@ SetUserInfoRequest::~SetUserInfoRequest()
 }
 
 STUB_FUNC(int, CreateJoinRoomRequest::run, (void))
-STUB_FUNC(int, GetLobbyInfoListRequest::run, (void))
-STUB_FUNC(int, GetRoomDataInternalRequest::run, (void))
-STUB_FUNC(int, GetRoomDataExternalListRequest::run, (void))
-STUB_FUNC(int, GetRoomMemberDataInternalRequest::run, (void))
-
-int GetRoomMemberDataExternalListRequest::run(void)
+int GetLobbyInfoListRequest::run(void)
 {
 	AutoPtr<Message> message(new RequestMessage);
 
 	if (message.get() == NULL)
 		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
 	message->setCtx(m_ctx);
 	message->setServer(m_server);
 	message->setTarget(static_cast<AbstractSession *>(m_target));
 
-	GetRoomMemberDataExternalListHandler *handler =
-		new GetRoomMemberDataExternalListHandler(message, message.get());
+	GetLobbyInfoListHandler *handler =
+		new GetLobbyInfoListHandler(m_server->getServerId(),
+			(SceNpMatching2WorldNumber)m_param->worldId, message, context);
 	AutoPtr<ReplyHandler> replyHandler(handler);
 
 	if (handler == NULL)
@@ -257,22 +256,436 @@ int GetRoomMemberDataExternalListRequest::run(void)
 	setupTransaction(transaction);
 	return m_server->send(transaction);
 }
-STUB_FUNC(int, GetRoomPeerAddrRequest::run, (void))
-STUB_FUNC(int, GetUserInfoListRequest::run, (void))
-STUB_FUNC(int, GrantRoomOwnerRequest::run, (void))
+int GetRoomDataInternalRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GetRoomDataInternalHandler *handler =
+		new GetRoomDataInternalHandler(m_param->roomId, message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
+int GetRoomDataExternalListRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GetRoomDataExternalListHandler *handler =
+		new GetRoomDataExternalListHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
+int GetRoomMemberDataInternalRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	Room *room = static_cast<Room *>(m_target);
+
+	GetRoomMemberDataInternalHandler *handler =
+		new GetRoomMemberDataInternalHandler(&room->m_room,
+			message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
+
+int GetRoomMemberDataExternalListRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GetRoomMemberDataExternalListHandler *handler =
+		new GetRoomMemberDataExternalListHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
+int GetRoomPeerAddrRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GetRoomPeerAddrHandler *handler =
+		new GetRoomPeerAddrHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_roomId))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
+int GetUserInfoListRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GetUserInfoListHandler *handler =
+		new GetUserInfoListHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
+int GrantRoomOwnerRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	GrantRoomOwnerHandler *handler =
+		new GrantRoomOwnerHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
 STUB_FUNC(int, JoinLobbyRequest::run, (void))
 STUB_FUNC(int, JoinRoomRequest::run, (void))
-STUB_FUNC(int, KickoutRoomMemberRequest::run, (void))
+int KickoutRoomMemberRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	KickoutRoomMemberHandler *handler =
+		new KickoutRoomMemberHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
 STUB_FUNC(int, LeaveLobbyRequest::run, (void))
 STUB_FUNC(int, LeaveRoomRequest::run, (void))
 STUB_FUNC(int, SearchRoomRequest::run, (void))
-STUB_FUNC(int, SendLobbyChatMessageRequest::run, (void))
-STUB_FUNC(int, SendRoomChatMessageRequest::run, (void))
-STUB_FUNC(int, SendRoomMessageRequest::run, (void))
+int SendLobbyChatMessageRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	SendLobbyChatMessageHandler *handler =
+		new SendLobbyChatMessageHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
+int SendRoomChatMessageRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	SendRoomChatMessageHandler *handler =
+		new SendRoomChatMessageHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param, &static_cast<Room *>(m_target)->m_member))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
+int SendRoomMessageRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	SendRoomMessageHandler *handler =
+		new SendRoomMessageHandler(m_internal, message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param, &static_cast<Room *>(m_target)->m_member))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
 STUB_FUNC(int, SetRoomDataInternalRequest::run, (void))
-STUB_FUNC(int, SetRoomDataExternalRequest::run, (void))
-STUB_FUNC(int, SetRoomMemberDataInternalRequest::run, (void))
-STUB_FUNC(int, SetUserInfoRequest::run, (void))
+int SetRoomDataExternalRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	SetRoomDataExternalHandler *handler =
+		new SetRoomDataExternalHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
+int SetRoomMemberDataInternalRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	SetRoomMemberDataInternalHandler *handler =
+		new SetRoomMemberDataInternalHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return static_cast<AbstractSession *>(m_target)->send(transaction);
+}
+int SetUserInfoRequest::run(void)
+{
+	AutoPtr<Message> message(new RequestMessage);
+
+	if (message.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
+	message->setCtx(m_ctx);
+	message->setServer(m_server);
+	message->setTarget(static_cast<AbstractSession *>(m_target));
+
+	SetUserInfoHandler *handler =
+		new SetUserInfoHandler(message, context);
+	AutoPtr<ReplyHandler> replyHandler(handler);
+
+	if (handler == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	if (!handler->setParam(m_param))
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	AutoPtr<Transaction> transaction(new Transaction(AutoPtr<TransactionSender>(),
+		AutoPtr<Transaction>(), replyHandler));
+
+	if (transaction.get() == NULL)
+		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+	setupTransaction(transaction);
+	return m_server->send(transaction);
+}
 
 /* the ping information comes from the peer address queue, not from the server */
 int SignalingGetPingInfoRequest::run(void)
@@ -298,13 +711,16 @@ int GetWorldInfoListRequest::run(void)
 
 	if (message.get() == NULL)
 		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;
+
+	MessageContext *context = message.get();
+
 	message->setCtx(m_ctx);
 	message->setServer(m_server);
 	/* the lobby or room the query found, as a session */
 	message->setTarget(static_cast<AbstractSession *>(m_target));
 
 	AutoPtr<ReplyHandler> handler(new GetWorldInfoListHandler(m_server->getServerId(), message,
-		message.get()));
+		context));
 
 	if (handler.get() == NULL)
 		return SCE_NP_MATCHING2_ERROR_OUT_OF_MEMORY;

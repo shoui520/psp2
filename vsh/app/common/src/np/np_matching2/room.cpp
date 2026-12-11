@@ -112,7 +112,7 @@ int Room::handleMemberDataInternalUpdated(const void *data, SceSize size)
 	sceClibMemset(binAttr, 0, sizeof(binAttr));
 	binAttrNum = 0;
 	sceClibMemset(updated, 0, sizeof(updated));
-	sceClibMemset(&mappedAddr, 0, sizeof(mappedAddr.data));
+	sceClibMemset(&mappedAddr, 0, sizeof(mappedAddr));
 	node = m_member.m_head;
 	teamId = 0;
 	natType = 0;

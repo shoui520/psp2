@@ -396,7 +396,7 @@ void npMatching2FreeLobbyMemberDataInternal(struct NpMatching2LobbyMemberDataInt
 int npMatching2EncodeSendLobbyChatMessageRequest(void *buf, SceSize size,
 	SceNpMatching2RequestId requestId, SceUShort16 notifyType, SceUShort16 requestType,
 	const NpMatching2ServerData *sessionKey, const void *destination, const void *msg,
-	SceUShort16 msgLen, const struct NpMatching2OptionElement *option)
+	SceSize msgLen, const struct NpMatching2OptionElement *option)
 {
 	union NpMatching2MessageUser user;
 	SceUChar8 *p;

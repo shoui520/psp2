@@ -115,20 +115,20 @@ void OnlineIdList::clear(void)
 	}
 }
 
-bool OnlineIdList::set(const SceNpId *npId, SceUInt32 num)
+int OnlineIdList::set(const SceNpId *npId, SceUInt32 num)
 {
 	SceUInt32 i;
 
 	clear();
 	if (npId == NULL || num == 0)
-		return true;
+		return 1;
 	m_onlineId = (SceNpOnlineId *)npMatching2Malloc(sizeof(SceNpOnlineId) * num);
 	if (m_onlineId == NULL)
-		return false;
+		return 0;
 	for (i = 0; i < num; i++)
 		sceClibMemcpy_safe(&m_onlineId[i], &npId[i].handle, sizeof(SceNpOnlineId));
 	m_num = num;
-	return true;
+	return 1;
 }
 
 AttributeIdList::AttributeIdList(void)
