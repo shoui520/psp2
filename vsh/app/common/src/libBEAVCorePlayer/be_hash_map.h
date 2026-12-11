@@ -200,7 +200,7 @@ public:
 	}
 
 	/* The value stored under key, or 0. */
-	V Get(K key)
+	V Get(const K &key)
 	{
 		V value = 0;
 		uint32_t bucket;
@@ -226,6 +226,25 @@ public:
 		}
 		Unlock();
 		return value;
+	}
+
+	/* Whether no bucket holds an entry. */
+	bool IsEmpty()
+	{
+		bool empty = true;
+		uint32_t bucket;
+
+		if (m_buckets == 0)
+			return empty;
+		Lock();
+		for (bucket = 0; bucket < m_bucketCount; bucket++) {
+			if (m_buckets[bucket].Count() > 0) {
+				empty = false;
+				break;
+			}
+		}
+		Unlock();
+		return empty;
 	}
 
 	HashFunc m_hash;
