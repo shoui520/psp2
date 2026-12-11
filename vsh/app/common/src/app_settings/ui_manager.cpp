@@ -676,12 +676,13 @@ int UIManager::buildPage()
 		param.transition_type = paf::Plugin::TransitionType_SlideFromBottom;
 	paf::ui::Scene *scene = pageGetPlugin()->PageOpen(
 		paf::IDParam(SceAppSettings_EECA5057(page->m_elements[0], "id")->c_str()), param);
-	if (scene == NULL) {
+	if (scene != NULL) {
+		page->m_pageId = SceAppSettings_EECA5057(page->m_elements[0], "id")->c_str();
+	} else {
 		m_pageStack->pop();
 		unlockInput(s_instance->m_inputLock);
 		return SCE_APP_SETTINGS_ERROR_UI_PAGE_OPEN;
 	}
-	page->m_pageId = SceAppSettings_EECA5057(page->m_elements[0], "id")->c_str();
 #if FW_DEVKIT
 	ScePafAutoTestTty_9E10E873(UI_AUTOTEST_TTY_TEXT, "%s", m_pageStack->getPath().c_str());
 #endif
@@ -955,35 +956,31 @@ int UIManager::buildPage()
 	}
 
 	switch (page->m_footerState) {
-	case PAGE_FOOTER_BACK_BUTTON:
-		if (prev != NULL) {
-			if (prev->m_footerState == page->m_footerState) {
-				setBackButtonVisible(scene, true, false, NULL);
-				setBackButtonVisible(prevScene, false, false, NULL);
-			} else {
-				setBackButtonVisible(scene, true, true, NULL);
-				setFooterVisible(prevScene, false, true);
-			}
-		} else {
-			setBackButtonVisible(scene, true, false, NULL);
-		}
-		setFooterVisible(scene, false, false);
-		fitPageContent(false);
-		break;
 	case PAGE_FOOTER_SHOWN:
-		if (prev != NULL) {
-			if (prev->m_footerState == page->m_footerState) {
-				setFooterVisible(scene, true, false);
-				setFooterVisible(prevScene, false, false);
-			} else {
-				setFooterVisible(scene, true, true);
-				setBackButtonVisible(prevScene, false, true, NULL);
-			}
-		} else {
+		if (prev == NULL) {
 			setFooterVisible(scene, true, false);
+		} else if (prev->m_footerState == page->m_footerState) {
+			setFooterVisible(scene, true, false);
+			setFooterVisible(prevScene, false, false);
+		} else {
+			setFooterVisible(scene, true, true);
+			setBackButtonVisible(prevScene, false, true, NULL);
 		}
 		setBackButtonVisible(scene, false, false, NULL);
 		fitPageContent(true);
+		break;
+	case PAGE_FOOTER_BACK_BUTTON:
+		if (prev == NULL) {
+			setBackButtonVisible(scene, true, false, NULL);
+		} else if (prev->m_footerState == page->m_footerState) {
+			setBackButtonVisible(scene, true, false, NULL);
+			setBackButtonVisible(prevScene, false, false, NULL);
+		} else {
+			setBackButtonVisible(scene, true, true, NULL);
+			setFooterVisible(prevScene, false, true);
+		}
+		setFooterVisible(scene, false, false);
+		fitPageContent(false);
 		break;
 	default:
 		if (prev != NULL) {
