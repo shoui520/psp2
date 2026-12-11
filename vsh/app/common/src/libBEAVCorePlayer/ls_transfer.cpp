@@ -995,3 +995,707 @@ void lsSessionAbort(LsSession *session)
 		lsSemaSignal(stream->queueSema);
 	lsMutexUnlock(mutex);
 }
+
+/*
+ * Puts the session's query (index LS_SESSION_QUERY_*) on a URL in place of the URL's own; without
+ * a query the URL's own is cut off.
+ */
+int lsSessionApplyQuery(LsSession *session, int index, char **url)
+{
+	int result = 0;
+	char *mark = sceClibStrchr(*url, '?');
+	SceSize length;
+
+	if (mark == 0)
+		mark = sceClibStrchr(*url, '&');
+	length = mark - *url;
+	if (mark == 0)
+		length = lsUtilStrlen(*url);
+	if (session->queries[index] != 0) {
+		char *joined = (char *)lsAlloc(1, length + session->queryLengths[index]);
+
+		if (joined == 0)
+			return LS_ERROR_NO_MEMORY;
+		sceClibMemcpy_safe(joined, *url, length);
+		sceClibMemcpy_safe(joined + length, session->queries[index], session->queryLengths[index]);
+		lsFree(*url);
+		*url = joined;
+	} else if (mark != 0) {
+		*mark = 0;
+	}
+	return result;
+}
+
+/*
+ * Settles the PTS range of the segment just read: where the previous one ended and this one
+ * starts, from what the demuxer saw, and its end from the segment duration.
+ */
+int lsSessionSettleSegmentPts(LsSession *session)
+{
+	SceInt64 videoPts = session->videoPts;
+	SceInt64 first;
+	SceInt64 pcr;
+	SceUInt32 duration;
+
+	if (session->demuxStarted) {
+		if (videoPts == LS_PTS_INVALID)
+			return LS_ERROR_NO_PLAYLIST;
+		duration = 90 * session->segmentDuration;
+		first = session->syncAudioPts;
+		session->pcr = first;
+		session->previousLastVideoPts = session->previousFirstVideoPts;
+		session->deliveredAudioPts = session->segmentFirstPts;
+		session->outputPts = session->segmentLastPts;
+		pcr = first;
+	} else {
+		SceInt64 segmentFirst = session->segmentFirstPts;
+		SceInt64 previous;
+		SceInt64 delivered;
+
+		pcr = session->pcr;
+		first = session->syncAudioPts;
+		if (pcr == LS_PTS_INVALID) {
+			session->previousLastVideoPts = videoPts;
+			previous = videoPts;
+		} else {
+			session->previousLastVideoPts = pcr;
+			previous = pcr;
+		}
+		if (first == LS_PTS_INVALID)
+			session->previousFirstVideoPts = previous;
+		else
+			session->previousFirstVideoPts = first;
+		delivered = session->deliveredAudioPts;
+		if (delivered == LS_PTS_INVALID) {
+			if (segmentFirst == LS_PTS_INVALID) {
+				if (videoPts == LS_PTS_INVALID)
+					return LS_ERROR_NO_PLAYLIST;
+				session->deliveredAudioPts = videoPts;
+				delivered = videoPts;
+				session->outputPts = session->audioPts;
+			} else {
+				session->deliveredAudioPts = segmentFirst;
+				delivered = segmentFirst;
+				session->outputPts = session->segmentLastPts;
+			}
+		}
+		duration = 90 * session->segmentDuration;
+		if (segmentFirst == LS_PTS_INVALID) {
+			session->segmentFirstPts = delivered;
+			session->segmentLastPts = session->outputPts;
+		}
+	}
+	session->firstVideoPts = first;
+	session->firstAudioPts = pcr;
+	session->lastVideoPts = videoPts;
+	session->lastAudioPts = lsPtsAdd(videoPts, duration);
+	if (lsPtsIsNewer(session->audioPts, session->lastAudioPts))
+		session->lastAudioPts = session->audioPts;
+	return 0;
+}
+
+/*
+ * Turns the packets of two elementary streams into null packets until a PES header gives a PTS
+ * at the stream's limit (-1: up to the next PES header); the first packet kept goes to firstKept.
+ * With the global flag, packets out of sync become null packets too.
+ */
+void lsSessionDropBeforePts(LsSession *session, SceUInt8 *packets, SceUInt32 size, SceInt64 videoLimit,
+	SceInt64 audioLimit, SceUInt16 videoPid, SceUInt16 audioPid, SceUInt8 **firstKept)
+{
+	char dropVideo = 1;
+	char dropAudio = 1;
+
+	for (; size >= LS_TS_PACKET_SIZE; size -= LS_TS_PACKET_SIZE, packets += LS_TS_PACKET_SIZE) {
+		int offset = 4;
+		SceUInt16 pid;
+
+		if (packets[0] != LS_TS_SYNC_BYTE) {
+			if (g_lsGlobals.flags & LS_FLAG_NULL_UNSYNCED)
+				lsTsMakeNullPacket(packets);
+			continue;
+		}
+		pid = packets[2] | (packets[1] & 0x1F) << 8;
+		if (pid != videoPid && pid != audioPid)
+			continue;
+		if (packets[3] & 0x20)
+			offset = packets[4] + 5;
+		if ((packets[3] & 0x10) && (packets[1] & 0x40) && (packets[offset + 7] & 0x80) &&
+			packets[offset] == 0 && packets[offset + 1] == 0 && packets[offset + 2] == 1) {
+			SceInt64 pts = lsPesGetPts(packets, offset);
+
+			if (pid == videoPid)
+				dropVideo = videoLimit == LS_PTS_INVALID || lsPtsIsNewer(videoLimit, pts);
+			else if (pid == audioPid)
+				dropAudio = audioLimit == LS_PTS_INVALID || lsPtsIsNewer(audioLimit, pts);
+		}
+		if ((pid == videoPid && dropVideo) || (pid == audioPid && dropAudio))
+			lsTsMakeNullPacket(packets);
+		else if (firstKept != 0 && *firstKept == 0)
+			*firstKept = packets;
+	}
+}
+
+/*
+ * Turns the packets of two elementary streams into null packets from the PES header that gives a
+ * PTS at or past the stream's limit (-1: from the next PES header) on.
+ */
+void lsSessionDropFromPts(LsSession *session, SceUInt8 *packets, SceUInt32 size, SceInt64 videoLimit,
+	SceInt64 audioLimit, SceUInt16 videoPid, SceUInt16 audioPid)
+{
+	char dropVideo = 0;
+	char dropAudio = 0;
+
+	for (; size >= LS_TS_PACKET_SIZE; size -= LS_TS_PACKET_SIZE, packets += LS_TS_PACKET_SIZE) {
+		int offset = 4;
+		SceUInt16 pid;
+
+		if (packets[0] != LS_TS_SYNC_BYTE)
+			continue;
+		pid = packets[2] | (packets[1] & 0x1F) << 8;
+		if (pid != videoPid && pid != audioPid)
+			continue;
+		if (packets[3] & 0x20)
+			offset = packets[4] + 5;
+		if ((packets[3] & 0x10) && (packets[1] & 0x40) && (packets[offset + 7] & 0x80) &&
+			packets[offset] == 0 && packets[offset + 1] == 0 && packets[offset + 2] == 1) {
+			SceInt64 pts = lsPesGetPts(packets, offset);
+
+			if (pid == videoPid)
+				dropVideo = videoLimit == LS_PTS_INVALID || lsPtsIsNewerOrSame(pts, videoLimit);
+			else if (pid == audioPid)
+				dropAudio = audioLimit == LS_PTS_INVALID || lsPtsIsNewerOrSame(pts, audioLimit);
+		}
+		if ((pid == videoPid && dropVideo) || (pid == audioPid && dropAudio))
+			lsTsMakeNullPacket(packets);
+	}
+}
+
+/*
+ * Drops what the demuxer kept for the next segment; full also forgets the PTS seen and starts
+ * the demuxer over. Draining sessions keep their state.
+ */
+void lsSessionResetDemux(LsSession *session, char full)
+{
+	if (session->draining && !full) {
+		session->pcrPts = session->pcrBase;
+		session->deliveredVideoPts = session->pcrPosition;
+		return;
+	}
+	if (!session->draining && !full && session->recordOpen != 0) {
+		lsSessionClearResume(session, 1);
+	} else {
+		session->videoPts = LS_PTS_INVALID;
+		session->audioPts = LS_PTS_INVALID;
+		session->syncAudioPts = LS_PTS_INVALID;
+		session->pcr = LS_PTS_INVALID;
+		session->segmentFirstPts = LS_PTS_INVALID;
+		session->segmentLastPts = LS_PTS_INVALID;
+		session->segmentFirstVideoPts = LS_PTS_INVALID;
+		session->segmentLastVideoPts = LS_PTS_INVALID;
+		session->deliveredAudioPts = LS_PTS_INVALID;
+		session->outputPts = LS_PTS_INVALID;
+		session->pcrIndexCount = 0;
+		session->videoIndexWrite = 0;
+		lsSessionClearResume(session, 0);
+	}
+	session->indexDropped = 0;
+	session->videoIndexCount = 0;
+	session->videoIndexRead = 0;
+	if (full) {
+		session->firstPcr = LS_PTS_INVALID;
+		session->previousFirstVideoPts = LS_PTS_INVALID;
+		session->videoPosition = 0;
+		session->audioPosition = 0;
+		session->videoKeyPts = LS_PTS_INVALID;
+		session->videoKeyPosition = 0;
+		session->previousLastVideoPts = LS_PTS_INVALID;
+		session->audioKeyPosition = 0;
+		session->pcrPts = LS_PTS_INVALID;
+		session->deliveredVideoPts = LS_PTS_INVALID;
+		session->pcrPosition = LS_PTS_INVALID;
+		session->pcrBase = LS_PTS_INVALID;
+		session->audioFound = 0;
+		session->videoFound = 0;
+		session->syncDone = 0;
+		session->flushPending = 0;
+		session->ptsValid = 0;
+		session->videoLimitPts = LS_PTS_INVALID;
+		session->indexCount = 0;
+		session->audioLimitPts = LS_PTS_INVALID;
+		session->seekWindow = 0;
+		session->ptsOffset = 0;
+		session->videoPtsBase = 0;
+		session->videoIndexCount = 0;
+		session->videoIndexRead = 0;
+		session->resyncPending = 1;
+		session->segmentCountTotal = 0;
+		return;
+	}
+	session->pcrPts = session->pcrBase;
+	session->deliveredVideoPts = session->pcrPosition;
+}
+
+/*
+ * Whether the next segment continues the current one, so the demuxer may keep its state: with the
+ * global flag, the session not demuxing yet and the segment neither past a live playlist's end
+ * nor after a discontinuity.
+ */
+char lsSessionNextSegmentContinues(LsSession *session)
+{
+	char continues = 0;
+
+	if ((g_lsGlobals.flags & LS_FLAG_CONTINUOUS) && !session->demuxStarted) {
+		int number = session->currentSequence;
+
+		if (session->live && number >= session->variantLastNumbers[session->variantIndex]) {
+			continues = 1;
+		} else {
+			LsPlaylist *playlist = session->playlist;
+			LsM3u8SegmentDesc desc;
+			char url[1024];
+			SceSize urlSize = sizeof(url);
+			int result;
+
+			lsMutexUnlock(g_lsGlobals.mutex);
+			result = lsPlaylistDescribeSegment(playlist, number, 0, &desc, url, &urlSize, 0, 0, 0);
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			if (result == 0 && !session->stream->local && !desc.discontinuity)
+				continues = 1;
+		}
+	}
+	return continues;
+}
+
+/* Microseconds the session spent reading, less its waits. */
+SceUInt64 lsSessionReadTime(const LsSession *session)
+{
+	return sceKernelGetProcessTimeWide() - session->loopTime - session->stallTime - session->deliverTime -
+		session->recordTime - session->callbackTime;
+}
+
+/*
+ * Measures the bandwidth of the segment just read (kbit/s) into the stream, held to at least 80%
+ * of the player's measurement and to its limit, and keeps the range of each figure.
+ */
+SceUInt64 lsStreamMeasureBandwidth(LsStream *stream, LsSession *session)
+{
+	SceUInt64 elapsed = lsSessionReadTime(session);
+	SceUInt64 start = session->recordWritten;
+	SceUInt64 end = session->segmentPosition;
+
+	session->readTime = elapsed;
+	if (start < end) {
+		SceUInt32 rate = (end - start) * 1000000 / elapsed * 8 / 1000;
+		SceUInt32 measured = stream->measuredBandwidth;
+		SceUInt32 limit = stream->bandwidthLimit;
+		float measuredMin = stream->measuredMin;
+		float measuredMax = stream->measuredMax;
+		float rateMin = stream->rateMin;
+		float rateMax = stream->rateMax;
+		float shareMin = stream->sharePercentMin;
+		float shareMax = stream->sharePercentMax;
+		float measuredRate = (float)measured;
+		float target;
+		float current;
+		float share;
+		float percent;
+
+		if (rate < measured && 100 * rate / measured < 80)
+			rate = 80 * measured / 100;
+		if (limit != 0 && rate > limit)
+			rate = limit;
+		if (rate != 0) {
+			stream->bandwidth = rate;
+			stream->reportedBandwidth = rate;
+		}
+		target = (float)measured;
+		current = (float)stream->bandwidth;
+		if (limit != 0 && measured > limit)
+			target = (float)limit;
+		share = 0;
+		if (target > 0)
+			share = current / target;
+		if (share > 1)
+			share = 1;
+		stream->measuredLast = measuredRate;
+		if (measuredMin == 0 || measuredRate <= measuredMin)
+			measuredMin = (float)measured;
+		stream->measuredMin = measuredMin;
+		if (measuredRate >= measuredMax)
+			measuredMax = (float)measured;
+		stream->measuredMax = measuredMax;
+		stream->rate = current;
+		if (rateMin == 0 || current <= rateMin)
+			rateMin = current;
+		stream->rateMin = rateMin;
+		if (current >= rateMax)
+			rateMax = current;
+		stream->rateMax = rateMax;
+		percent = share * 100;
+		stream->sharePercent = percent;
+		if (shareMin == 0 || percent <= shareMin)
+			shareMin = percent;
+		stream->sharePercentMin = shareMin;
+		if (percent >= shareMax)
+			shareMax = percent;
+		stream->sharePercentMax = shareMax;
+	}
+	return elapsed;
+}
+
+/* The bandwidth (kbit/s) the current transfer is reading at, 0 without one. */
+SceUInt32 lsSessionTransferRate(const LsSession *session)
+{
+	if (session->io != 0)
+		return (SceUInt64)(8 * session->segmentBytes) * 1000000 / session->receiveTime / 1000;
+	return 0;
+}
+
+/*
+ * Sets a variant (negative: the playing one) of a finished playlist aside once it failed more
+ * often than the global limit.
+ */
+int lsSessionDisableFailingVariant(LsSession *session, int variant)
+{
+	int *bandwidths;
+	SceUInt32 *counts;
+	SceUInt32 program;
+	SceUInt32 count;
+
+	if (variant < 0)
+		variant = session->variantIndex;
+	if (session->live)
+		return 0;
+	if (g_lsGlobals.switchDownSegments == 0)
+		return 0;
+	if (session->variantCounters[variant] <= g_lsGlobals.switchDownSegments)
+		return 0;
+	if (session->variantBandwidths == 0 || (counts = session->variantCounts) == 0)
+		return LS_ERROR_NOT_FOUND;
+	program = session->programIndex;
+	if (program >= session->listedPrograms)
+		return LS_ERROR_NOT_FOUND;
+	bandwidths = session->variantBandwidths[program];
+	if (bandwidths == 0)
+		return LS_ERROR_NOT_FOUND;
+	count = counts[program];
+	if (count == 0 || count <= (SceUInt32)variant)
+		return LS_ERROR_NOT_FOUND;
+	if (bandwidths[variant] <= 0)
+		return LS_ERROR_NOT_FOUND;
+	bandwidths[variant] = -bandwidths[variant];
+	return 0;
+}
+
+/* Makes the variant switched to the playing one and tells the player. */
+void lsStreamFinishVariantSwitch(LsStream *stream, LsSession *session, SceUInt32 bandwidth)
+{
+	SceUInt64 now = sceKernelGetProcessTimeWide();
+	int previous = session->variantIndex;
+
+	session->resyncPending = 1;
+	session->variantIndex = session->switchVariant;
+	session->previousVariant = previous;
+	session->variantBandwidth = bandwidth;
+	session->switchBandwidth = bandwidth;
+	session->segmentCountTotal = 0;
+	session->seekTime = now;
+	stream->segmentCount++;
+	lsReportEvent(LS_EVENT_VARIANT_SWITCHED, stream->player, stream, session);
+}
+
+/*
+ * Loads the playlist of the variant the session switches to and finds its segment that continues
+ * the current one, with the mutex dropped meanwhile.
+ */
+int lsSessionLoadSwitchVariant(LsSession *session, const int *bandwidths)
+{
+	LsStream *stream = session->stream;
+	LsPlaylist *playlist = session->playlist;
+	int programId = session->programIds[session->programIndex];
+	int variant = session->switchVariant;
+	int bandwidth = bandwidths[variant];
+	int sequence = session->currentSequence;
+	SceUInt32 number = session->currentNumber;
+	int foundSequence = sequence;
+	SceUInt32 foundNumber = number;
+	char *query = session->queries[LS_SESSION_QUERY_PLAYLIST];
+	int start = 0;
+	SceUInt32 offset = 0;
+	float fraction = 0;
+	int foundStart = 0;
+	int found = -1;
+	SceUInt32 switchBandwidth;
+	SceUInt64 begin;
+	SceUInt64 waitStart;
+	int result;
+
+	if (bandwidth < 0)
+		bandwidth = -bandwidth;
+	switchBandwidth = (SceUInt32)bandwidth / 1000;
+	session->switchBandwidth = switchBandwidth;
+	session->lastVideoPts = session->videoPts;
+	session->lastAudioPts = session->audioPts;
+	session->switchSequence = sequence;
+	if (query == 0 && (session->flags & LS_SESSION_FLAG_QUERY_PLAYLIST))
+		query = session->queries[LS_SESSION_QUERY_SHARED];
+	begin = sceKernelGetProcessTimeWide();
+	lsMutexUnlock(g_lsGlobals.mutex);
+	lsPlaylistAbort(playlist);
+	if (!(g_lsGlobals.flags & LS_FLAG_SWITCH_BY_SEQUENCE)) {
+		found = lsPlaylistGetSegmentStart(playlist, sequence, &start);
+		if (found != 0) {
+			start = session->segmentStart + session->segmentDuration * (sequence - session->segmentNumber);
+			found = 0;
+		}
+	}
+	waitStart = sceKernelGetProcessTimeWide();
+	for (;;) {
+		result = lsPlaylistSelectVariant(playlist, programId, variant, 1, query);
+		if (result != LS_M3U8_ERROR_RETRY ||
+			sceKernelGetProcessTimeWide() - waitStart >= 1000 * session->targetDuration)
+			break;
+		if (session->abort) {
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			return LS_ERROR_ABORTED;
+		}
+		if (session->fatalError != 0) {
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			return session->fatalError;
+		}
+		lsThreadSleep(100000);
+		if (session->abort) {
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			return LS_ERROR_ABORTED;
+		}
+		if (session->fatalError != 0) {
+			lsMutexLock(g_lsGlobals.mutex, 0);
+			return session->fatalError;
+		}
+	}
+	if (result == 0) {
+		stream->playlistLoads++;
+		if (found != 0) {
+			if (g_lsGlobals.flags & LS_FLAG_NUMBER_BY_TIME) {
+				foundSequence = sequence;
+				if (sequence > session->variantLastNumbers[session->switchVariant])
+					foundSequence = session->variantLastNumbers[session->switchVariant];
+			} else {
+				found = lsPlaylistFindSequence(playlist, number, &foundNumber, &foundSequence, &foundStart);
+				if (found != 0 && found != LS_M3U8_ERROR_NOT_LOADED)
+					result = found;
+			}
+		} else {
+			int segmentStart = 0;
+
+			found = lsPlaylistFindTime(playlist, start, &foundSequence, 0, &segmentStart, &offset, &fraction, 1, 0);
+			if (found != 0 && found != LS_M3U8_ERROR_NOT_LOADED)
+				result = found;
+		}
+		if (found == LS_M3U8_ERROR_NOT_LOADED)
+			foundSequence = sequence;
+	}
+	lsMutexLock(g_lsGlobals.mutex, 0);
+	variant = session->switchVariant;
+	if (session->abort)
+		return LS_ERROR_ABORTED;
+	if (session->fatalError != 0)
+		return session->fatalError;
+	if (result != 0) {
+		switch (result) {
+		case LS_M3U8_ERROR_NO_SESSION:
+			return LS_ERROR_HOOK_CANCELLED;
+		case LS_M3U8_ERROR_TIMEOUT:
+			return LS_ERROR_HOOK_NOT_FOUND_URL;
+		case LS_M3U8_ERROR_MEMORY:
+			return LS_ERROR_NO_MEMORY;
+		}
+		if (result == LS_M3U8_ERROR_NOT_FOUND)
+			stream->playlistsMissing++;
+		if (result == LS_M3U8_ERROR_NOT_LOADED)
+			stream->playlistsNotLoaded++;
+		session->variantCounters[variant]++;
+		lsSessionDisableFailingVariant(session, variant);
+		session->switchVariant = session->variantIndex;
+		return LS_ERROR_PLAYLIST_NOT_FOUND;
+	}
+	session->currentSequence = foundSequence;
+	session->switchDuration = sceKernelGetProcessTimeWide() - begin;
+	session->resyncPending = 0;
+	if (session->switchVariant != session->variantIndex) {
+		SceUInt64 now = sceKernelGetProcessTimeWide();
+		int previous = session->variantIndex;
+
+		session->resyncPending = 1;
+		session->variantIndex = session->switchVariant;
+		session->previousVariant = previous;
+		session->variantBandwidth = switchBandwidth;
+		session->switchBandwidth = switchBandwidth;
+		session->segmentCountTotal = 0;
+		session->seekTime = now;
+		stream->segmentCount++;
+		lsReportEvent(LS_EVENT_VARIANT_SWITCHED, stream->player, stream, session);
+	}
+	return 0;
+}
+
+/* How many variants the playing program has. */
+SceUInt32 lsSessionVariantCount(const LsSession *session)
+{
+	SceUInt32 *counts = session->variantCounts;
+	SceUInt32 program;
+
+	if (counts == 0)
+		return 0;
+	program = session->programIndex;
+	if (program < session->listedPrograms)
+		return counts[program];
+	return 0;
+}
+
+/* How many of the playing program's first variants (0: all) are not set aside; recording: 1. */
+SceUInt32 lsSessionEnabledVariantCount(const LsSession *session, SceUInt32 limit)
+{
+	SceUInt32 *counts;
+	SceUInt32 program;
+	const int *bandwidths;
+	SceUInt32 count;
+	SceUInt32 index;
+	SceUInt32 enabled;
+
+	if (session->flags & LS_SESSION_FLAG_RECORDING)
+		return 1;
+	counts = session->variantCounts;
+	if (counts == 0)
+		return 0;
+	program = session->programIndex;
+	if (program >= session->listedPrograms)
+		return 0;
+	bandwidths = session->variantBandwidths[program];
+	if (bandwidths == 0)
+		return 0;
+	count = counts[program];
+	if (limit != 0)
+		count = limit;
+	for (index = 0, enabled = 0; index < count; bandwidths++) {
+		if (*bandwidths > 0)
+			enabled++;
+		index++;
+	}
+	return enabled;
+}
+
+/* The playing program's first variant of at least a bandwidth (kbit/s), else its last. */
+SceUInt32 lsSessionVariantForBandwidth(const LsSession *session, SceUInt32 bandwidth)
+{
+	SceUInt32 *counts = session->variantCounts;
+	SceUInt32 program;
+	const int *bandwidths;
+	SceUInt32 count;
+	SceUInt32 index;
+
+	if (counts == 0)
+		return 0;
+	program = session->programIndex;
+	if (program >= session->listedPrograms)
+		return 0;
+	bandwidths = session->variantBandwidths[program];
+	if (bandwidths == 0)
+		return 0;
+	count = counts[program];
+	index = 0;
+	if (count != 0) {
+		SceUInt32 current;
+
+		do {
+			int magnitude = *bandwidths;
+
+			current = index;
+			if (magnitude < 0)
+				magnitude = -magnitude;
+			if (bandwidth <= (SceUInt32)(magnitude / 1000))
+				break;
+			index++;
+			bandwidths++;
+		} while (count > current + 1);
+	}
+	return index;
+}
+
+/* A variant's bandwidth in kbit/s, of the playing program's last variant past its end. */
+SceUInt32 lsSessionVariantBandwidth(const LsSession *session, SceUInt32 variant)
+{
+	SceUInt32 *counts = session->variantCounts;
+	SceUInt32 program;
+	const int *bandwidths;
+	SceUInt32 count;
+	int magnitude;
+
+	if (counts == 0)
+		return 0;
+	program = session->programIndex;
+	if (program >= session->listedPrograms)
+		return 0;
+	bandwidths = session->variantBandwidths[program];
+	if (bandwidths == 0)
+		return 0;
+	count = counts[program];
+	if (count <= variant)
+		variant = count - 1;
+	magnitude = bandwidths[variant];
+	if (magnitude < 0)
+		magnitude = -magnitude;
+	return magnitude / 1000;
+}
+
+/* Whether every variant below the playing one is set aside (or none is listed). */
+char lsSessionIsLowestVariant(const LsSession *session)
+{
+	SceUInt32 variant = session->variantIndex;
+	SceUInt32 program;
+	const int *bandwidths;
+	SceUInt32 index;
+
+	if (variant == 0 || session->variantCounts == 0)
+		return 1;
+	program = session->programIndex;
+	if (program >= session->listedPrograms)
+		return 0;
+	bandwidths = session->variantBandwidths[program];
+	if (bandwidths == 0)
+		return 1;
+	index = 0;
+	do {
+		if (*bandwidths >= 0)
+			break;
+		index++;
+		bandwidths++;
+	} while (index < variant);
+	if (index >= variant)
+		return 1;
+	return 0;
+}
+
+/* Ends catching up with a live playlist. */
+void lsSessionClearCatchUp(LsSession *session)
+{
+	session->clipped = 0;
+	session->catchingUp = 0;
+	session->behind = 0;
+	session->seekNumber = 0;
+	session->seekPending = 0;
+	session->seekResult = 0;
+}
+
+/* Whether the session may switch variants by bandwidth: no fixed variant or bandwidth asked for. */
+char lsSessionAdaptsBandwidth(const LsSession *session)
+{
+	const LsStream *stream;
+
+	if (session->flags & LS_SESSION_FLAG_RECORDING)
+		return 0;
+	stream = session->stream;
+	if (stream->requestedBandwidth != 0 || stream->requestedVariant != -1)
+		return 0;
+	return !session->behind && (session->seekResult == 0 || session->seekPending != 0);
+}

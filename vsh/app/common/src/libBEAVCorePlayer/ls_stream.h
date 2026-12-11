@@ -74,6 +74,7 @@ typedef struct LsBufferSpan {
 /* Events a stream reports (values from Sony's code, names ours). */
 #define LS_EVENT_STREAM_START		0x00040000
 #define LS_EVENT_STREAM_END		0x00040001
+#define LS_EVENT_VARIANT_SWITCHED	0x00040003
 #define LS_EVENT_SESSION_START		0x00080001
 #define LS_EVENT_SESSION_READY		0x00080003	/* a request from its callback does not abort the session */
 #define LS_EVENT_PLAYLIST_UPDATED	0x00080004	/* a live playlist reloaded */
@@ -105,11 +106,20 @@ typedef struct LsStream {
 	struct LsSession *session;	/* being run */
 	SceUID queueSema;
 	LsThread *thread;		/* the streamlist thread, with LS_VERSION 2 */
-	SceUInt32 reservedQueue[3];		/* no user found */
+	/* the bandwidth measured from segment reads, kbit/s, and as a share of the player's */
+	float rateMin;
+	float rateMax;
+	float rate;
 	SceUInt32 segmentCount;
-	SceUInt32 reservedCounters[6];	/* no user found */
+	float measuredMin;
+	float measuredMax;
+	float measuredLast;
+	float sharePercentMin;
+	float sharePercentMax;
+	float sharePercent;
 	SceUInt32 playlistLoads;
-	SceUInt32 reservedLoadCounters[3];	/* no user found */
+	SceUInt32 playlistsNotLoaded;
+	SceUInt32 reservedLoadCounters[2];	/* no user found */
 	SceUInt32 playlistsMissing;	/* loads the server had no playlist for */
 	SceUInt32 playlistsInvalid;
 	SceUInt32 reservedErrorCounters[2];	/* no user found */
@@ -139,7 +149,7 @@ typedef struct LsStream {
 	SceUInt32 bandwidth;
 	SceUInt32 bandwidthHistory[LS_BANDWIDTH_HISTORY_MAX];
 	SceUInt32 bandwidthSamples;
-	SceUInt32 reservedSema;		/* no user found */
+	SceUInt32 reportedBandwidth;	/* kbit/s, of the last segment read */
 	SceUInt32 duration;		/* milliseconds, the session's playlist duration */
 	SceUID notEmptySema;
 	SceUID notFullSema;

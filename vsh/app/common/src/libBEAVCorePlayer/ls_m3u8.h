@@ -310,7 +310,10 @@ int lsPlaylistFetch(const char *url, char **data, SceUInt32 *size, char *freeDat
 	LsHttpHandle **handle, struct LsSession *session, LsPlaylist *playlist);
 int lsPlaylistParse(const char *buffer, SceSize size, LsPlaylist *playlist, LsM3u8Variant *variant, SceUInt64 now);
 int lsPlaylistLoad(const char *url, LsPlaylist *playlist, LsM3u8Variant *variant);
+void lsPlaylistAbort(LsPlaylist *playlist);
 void lsPlaylistAbortIo(LsPlaylist *playlist);
+int lsPlaylistFindSequence(LsPlaylist *playlist, SceUInt32 sequence, SceUInt32 *found, int *number, int *start);
+int lsPlaylistGetSegmentStart(LsPlaylist *playlist, int number, int *start);
 int lsPlaylistClose(LsPlaylist *playlist, struct LsSession *session);
 int lsPlaylistFindTime(LsPlaylist *playlist, int time, int *number, int *sequence, int *start, SceUInt32 *offset,
 	float *fraction, char extrapolate, char recorded);

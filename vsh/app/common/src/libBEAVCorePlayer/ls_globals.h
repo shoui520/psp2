@@ -67,8 +67,11 @@
 #define LS_FLAG_CACHE_PLAYLISTS	0x00000008	/* the cache keeps playlists */
 #define LS_FLAG_CACHE_SEGMENTS	0x00000010	/* the cache keeps segments */
 #define LS_FLAG_KEEP_VARIANTS	0x00000040	/* keep every loaded variant's segments */
+#define LS_FLAG_CONTINUOUS	0x00000080	/* segments without a discontinuity keep the demuxer's state */
+#define LS_FLAG_NULL_UNSYNCED	0x00000200	/* packets out of sync become null packets */
 #define LS_FLAG_MEDIA_TIMES	0x00000800	/* media playlists keep their #EXT-X-PROGRAM-DATE-TIMEs */
 #define LS_FLAG_MASTER_TIMES	0x00001000	/* master playlists keep them */
+#define LS_FLAG_SWITCH_BY_SEQUENCE	0x00002000	/* a variant switch finds its segment by sequence, not time */
 #define LS_FLAG_NUMBER_BY_TIME	0x00010000	/* a new variant's numbers follow from the elapsed time */
 #define LS_FLAG_SEQUENCE_NUMBERS	0x00200000	/* the library's numbers follow the media sequence */
 #define LS_FLAG_RELOAD_MINIMUM	0x00400000	/* reload no later than the playlist's minimum */

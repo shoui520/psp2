@@ -200,7 +200,7 @@ typedef struct LsSession {
 	SceUInt64 stallTime;
 	SceUInt64 callbackTime;		/* in the error and event callbacks */
 	SceUInt64 recordTime;		/* in the recording calls */
-	SceUInt64 bufferedDuration;
+	SceUInt64 readTime;		/* microseconds spent reading, less the waits */
 	SceUInt64 deliverTime;
 	SceUInt64 loopTime;		/* when the session thread last ran */
 	SceUInt64 parseTime;
@@ -209,7 +209,7 @@ typedef struct LsSession {
 	SceUInt64 copyTime;
 	SceUInt64 seekTime;
 	SceUInt64 switchTime;		/* when the variant last changed */
-	SceUInt64 receivedBytes;
+	SceUInt64 receiveTime;		/* microseconds the current segment took */
 	SceUInt64 startTime;
 	SceInt64 firstPts;		/* -1 before */
 	SceInt64 lastPts;
@@ -286,7 +286,7 @@ typedef struct LsSession {
 	SceInt64 videoLimitPts;
 	SceInt64 audioLimitPts;
 	SceUInt64 decryptedBytes;
-	SceUInt64 stallCount;
+	SceUInt64 switchDuration;	/* microseconds the last variant switch took */
 	SceUInt64 receivedSize;
 	SceUInt64 packetPosition;
 	SceUInt64 packetLimit;
@@ -333,11 +333,11 @@ typedef struct LsSession {
 	int switchDirection;
 	int switchUpCount;
 	int switchDownCount;
-	int lastSequence;
-	SceUInt32 lastBandwidth;
+	SceUInt32 variantBandwidth;	/* kbit/s, of the variant playing */
+	SceUInt32 switchBandwidth;	/* kbit/s, of the variant switched to */
 	int variantIndex;		/* of the program's variants, the one playing */
 	int previousVariant;		/* before the last variant selection */
-	int lastVariant;
+	int switchVariant;		/* the variant to switch to; variantIndex when none */
 	SceUInt32 programIndex;		/* into the per-program lists; 0 when past their end */
 	int seekSequence;
 	int seekNumber;
@@ -411,7 +411,7 @@ typedef struct LsSession {
 	int retries;
 	int retryErrors;
 	int retryTimeouts;
-	int seekDirection;
+	int switchSequence;		/* the sequence number the last switch started from */
 	int segmentStart;		/* milliseconds, of the segment before the current one */
 	SceUInt32 segmentDuration;	/* milliseconds */
 	SceUInt32 nextDuration;		/* of the segment after it */
@@ -509,6 +509,7 @@ void lsSessionCloseCrypto(LsSession *session);
 /* ls_segment.cpp */
 int lsSessionCloseSegment(LsSession *session, char keep, char truncate);
 int lsSessionRemoveRecorded(LsSession *session, const char *url, int number);
+void lsSessionClearResume(LsSession *session, char keepPids);
 
 /* ls_session.cpp */
 int lsSessionStart(int priority);
