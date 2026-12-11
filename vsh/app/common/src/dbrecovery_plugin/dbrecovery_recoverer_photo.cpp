@@ -117,10 +117,10 @@ int DbPhotoRecoverer::Rebuild(int count, int total)
 	dbutil::Connection *connection = NULL;
 	metagen::MDGenerator *generator = NULL;
 	metagen::Session *session = NULL;
-	metagen::DbConnectionParam connParam = { NULL };
+	metagen::DbConnectionParam connParam;
 	int videoExtra;
 	int videoKind;
-	metagen::SessionConfig config = { 0 };
+	metagen::SessionConfig config;
 	metagen::GenerateDirParam param;
 	DbPhotoUserData userData = { NULL, 0, NULL, 0 };
 
@@ -159,8 +159,8 @@ int DbPhotoRecoverer::ImportScreenshots(dbutil::Connection *connection)
 
 	metagen::MDGenerator *generator = NULL;
 	metagen::Session *session = NULL;
-	metagen::DbConnectionParam connParam = { NULL };
-	metagen::SessionConfig config = { 0 };
+	metagen::DbConnectionParam connParam;
+	metagen::SessionConfig config;
 	metagen::GenerateDirParam param;
 	DbPhotoUserData userData = { NULL, 0, NULL, 0 };
 	metagen::PhotoPromoteOptions *options;

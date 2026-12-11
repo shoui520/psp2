@@ -6,6 +6,7 @@ set(MODULE_IMPORT_NAMES
 	vsh/paf/fw/3.650.011-CEX.exports.yml
 	sys/internal/usermode/src/ini_file_processor/exports.yml
 	vsh/app/common/src/dbutil/exports.yml
+	vsh/app/common/src/meta_gen/MDGenerator/exports.yml
 )
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/av_content_handler.cpp
@@ -14,6 +15,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/avch_content_db.cpp
 	src/avch_metadata_dumper.cpp
 	src/avch_item.cpp
+	src/avch_metagen_session.cpp
 	src/avch_mtp_client_manager.cpp
 	src/avch_music_handler.cpp
 	src/avch_photo_handler.cpp
@@ -137,4 +139,10 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN17HostAvchContentDbC1EPN6dbutil10ConnectionERKN3paf12basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE
 	-Wl,--undefined=_ZN17HostAvchContentDbD1Ev
 	-Wl,--undefined=_ZN17HostAvchContentDb11getMetadataEyPK23HostAvchMetadataRequestP20HostAvchPropertyList
+	# TEMPORARY: keep the metagen session's flag setters and the invalid-value warning linked
+	# until their callers (the video and media handlers' receive and finish steps, the status
+	# manager's state checks) are written
+	-Wl,--undefined=_ZN14MetagenSession16setReceivingItemEb
+	-Wl,--undefined=_ZN14MetagenSession16setFinishingCopyEb
+	-Wl,--undefined=_Z20avchWarnInvalidValuev
 )

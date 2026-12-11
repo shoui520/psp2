@@ -18,6 +18,8 @@
 #include <job/job.h>
 #include <dbutil/value.h>
 #include <dbutil/connection.h>
+#include <module/module.h>
+#include <meta_gen/MDGenerator/md_generator.h>
 #include <common/shared_ptr.h>
 #include <common/ref_obj.h>
 #include <libkernel/libkernel.h>
@@ -38,6 +40,9 @@ inline void avchFree(void *heap, void *buffer)
 
 /* avch_property.cpp: the UTF-8 name helpers */
 void avchRemoveFileAndDir(const char *file, const char *dir);
+/* "Invalid value returned. Considering to make assertion": a five-second countdown, no assertion
+   (0x81012AA4; name ours) */
+void avchWarnInvalidValue();
 int avchGetCollaboContentType(int type);
 int avchTruncateFileName(const paf::string &name, paf::string *out, SceSize outSize,
 			 SceSize maxSize);
@@ -179,8 +184,13 @@ class HostAvchPropertyVar {
 public:
 	HostAvchPropertyVar();
 
+	void SetInt(int id, SceInt32 value);
+	void SetInt64(int id, SceInt64 value);
 	void SetString(int id, const paf::string &value);
 	void SetBool(int id, bool value);
+	void SetDateTime(int id, const paf::datetime::DateTime &value);
+	void SetOhfi(int id, SceUInt64 value);
+	void SetUInt64(int id, SceUInt64 value);
 
 	HostAvchPropertyValue m_value;
 };
@@ -558,10 +568,6 @@ public:
 	SceUInt64 m_ohfi;
 };
 
-/* the parameters of the call in progress: a copy of the init parameters */
-class HostAvchCurrentParam : public HostAvchInitParam {
-};
-
 /* a cancel check and its argument, as the handler hands it to its jobs */
 class HostAvchCancelCheck {
 public:
@@ -572,6 +578,61 @@ public:
 
 	HostAvchCancelCallback m_func;
 	void *m_userdata;
+};
+
+/*
+ * The parameters of the call in progress: a copy of the init parameters, and the cancel check
+ * the handler's jobs get (the metagen session copies both, 0x81012ADC)
+ */
+class HostAvchCurrentParam : public HostAvchInitParam {
+public:
+	HostAvchCurrentParam(HostAvchCancelCallback func, void *userdata) : m_cancelCheck(func, userdata)
+	{
+	}
+
+	HostAvchCancelCheck m_cancelCheck;	/* isCanceledCallback with the handler */
+};
+
+/*
+ * The handler's session on SceMetaGen (0x81012ADC..0x81012F4C; 1184 bytes): the content database
+ * it puts the files the handler wrote into, through vs0:vsh/common/mms/meta_gen.suprx. The class
+ * and member names are ours.
+ */
+class MetagenSession {
+public:
+	explicit MetagenSession(const HostAvchCurrentParam &param);
+	~MetagenSession();
+
+	/* the database at dbPath opened (unless the handler's is shared) and a session on it
+	   created for storageType's files */
+	int open(const paf::string &dbPath, int storageType);
+	/* the session, its configuration and the database (unless shared) closed */
+	int close();
+	/* SceMetaGen's session on the database, its transactions manual when the handler asks */
+	int createSession();
+	/* the file at path put into the database; *mrid (when given) is the row to update, and
+	   then the row it was put in */
+	int generateFile(const paf::string &path, SceUInt64 *mrid);
+	int beginTransaction();
+	/* the transaction committed when status is 0, rolled back when it is 1 */
+	int endTransaction(int status);
+
+	/* while either is set, a generation is not canceled by the handler's cancel check */
+	static void setReceivingItem(bool on);
+	static void setFinishingCopy(bool on);
+
+	dbutil::Connection *m_connection;
+	metagen::MDGenerator *m_generator;
+	metagen::Session *m_session;
+	metagen::DbConnectionParam *m_connectionParam;
+	metagen::SessionConfig *m_config;
+	int m_storageType;
+	paf::Module *m_module;			/* meta_gen.suprx, when the parameters ask for it */
+	bool m_sharedConnection;		/* the parameters' database is used, not opened */
+	bool m_ready;
+	HostAvchCurrentParam m_param;
+	SceUInt64 m_lastRowId;			/* the row the last generation put the file in */
+	int m_lastStatus;			/* ... and its status */
 };
 
 /* the object ids a copy works through */
@@ -639,6 +700,13 @@ public:
 	/* item's name (property 2) as the one in progress (0x81019C74; not written yet; name ours) */
 	void setCurrentItemName(HostAvchItem *item);
 	void setRegisterCount(int count);
+	/* the metagen transaction flags (0x8101B05E..0x8101B0B0; names ours) */
+	void setBeginTransaction(bool on);
+	bool isBeginTransaction();
+	void setCommitTransaction(bool on);
+	bool isCommitTransaction();
+	void setInTransaction(bool on);
+	bool isInTransaction();
 
 	paf::vector<HostAvchItem *> m_items;
 	paf::vector<int> m_itemIndices;
@@ -854,6 +922,16 @@ public:
 	/* the thumbnail getThumbnail is to fetch for a call of type callType (names ours) */
 	virtual int getThumbnailType(int callType);
 
+	/* what the handler loads on demand: its metagen session, or content_operation.suprx
+	   (names ours) */
+	int loadHelper(int kind);
+	int unloadHelper(int kind);
+	/* the item's metagen transaction begun when its status asks for one (0x8100CFA2; name
+	   ours) */
+	int beginItemTransaction(HostAvchCopyItem *item);
+	/* ... and committed when its status asks for that (0x81007A18; name ours) */
+	int commitItemTransaction(HostAvchCopyItem *item);
+
 	static HostContentCacheMgr *getContentCacheMgr();
 	static paf::job::JobQueue *getJobQueue(int index);
 	/* the names of these two are ours */
@@ -905,7 +983,6 @@ public:
 	HostAvchRawItemCallback m_rawItemCb;
 	void *m_itemArg;
 	HostAvchCurrentParam m_currentParam;
-	HostAvchCancelCheck m_jobCallback;	/* isCanceledCallback with this */
 	paf::map<SceUInt64, HostAvchFileRecord> m_importedFiles;
 	int m_copyMode;				/* 1 by default */
 	int m_notSetByCtor[3];

@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <thread/thread.h>
+#include <module/module.h>
 #include <std/algorithm>
 #include "avch_internal.h"
 #include "avch_mtp_client_manager.h"
@@ -20,6 +21,32 @@
 
 /* SceMtpClient: the host has no thumbnail for the object ("MTP NO_THUMBNAIL") */
 #define AVCH_MTP_ERROR_NO_THUMBNAIL	((int)0x8054003F)
+
+/* what loadHelper() and unloadHelper() load */
+#define AVCH_HELPER_METAGEN		1
+#define AVCH_HELPER_CONTENT_OPERATION	2
+
+#define AVCH_CONTENT_OPERATION_PATH	"vs0:vsh/common/content_operation.suprx"
+
+/* the call states around the metagen session's steps (HostAvchStatusMgr::SetState) */
+#define AVCH_STATE_METAGEN_OPENING	3
+#define AVCH_STATE_METAGEN_OPENED	4
+#define AVCH_STATE_METAGEN_COMMITTING	15
+#define AVCH_STATE_METAGEN_COMMITTED	16
+#define AVCH_STATE_METAGEN_CLOSING	33
+#define AVCH_STATE_METAGEN_CLOSED	34
+
+#define AVCH_STATE_REGISTERING		25
+#define AVCH_STATE_REGISTERED		26
+
+/* HostAvchItem::m_conflictResult: the same-named object is overwritten */
+#define AVCH_CONFLICT_OVERWRITE		3
+
+/* MetagenSession::endTransaction's commit */
+#define METAGEN_SESSION_COMMIT		0
+
+/* content_operation.suprx, loaded once for every handler */
+static paf::Module *s_contentOperationModule;
 
 HostContentCacheMgr *AvContentHandlerBase::s_contentCacheMgr;
 HostAvchInstanceMarker *AvContentHandlerBase::s_instanceMarker;
@@ -47,7 +74,7 @@ AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
 	  m_cancelLock(new paf::thread::RMutex("SceHostAvchCancelLock", 0)),
 	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
 	  m_folderHandler(NULL), m_itemCb(NULL), m_rawItemCb(NULL), m_itemArg(NULL),
-	  m_jobCallback(isCanceledCallback, this), m_copyMode(1), m_sharedConnection(false),
+	  m_currentParam(isCanceledCallback, this), m_copyMode(1), m_sharedConnection(false),
 	  m_cancelCount(0), m_storageId(-1), m_listId(0), m_numOfObjects(0),
 	  m_numOfObjectsParent(-1), m_sema(-1), m_accessCount(0), m_paused(false),
 	  m_contentOperation(NULL), m_metagen(NULL), m_hostConnection(NULL)
@@ -107,9 +134,68 @@ bool AvContentHandlerBase::isCanceled(HostAvchStatusMgr *status)
 	return canceled;
 }
 
+int AvContentHandlerBase::unloadHelper(int kind)
+{
+	switch (kind) {
+	case AVCH_HELPER_METAGEN:
+		delete m_metagen;
+		m_metagen = NULL;
+		break;
+	case AVCH_HELPER_CONTENT_OPERATION:
+		if (m_initParam.m_loadContentOperation) {
+			delete s_contentOperationModule;
+			s_contentOperationModule = NULL;
+		}
+		break;
+	}
+	return SCE_OK;
+}
+
+int AvContentHandlerBase::loadHelper(int kind)
+{
+	int ret = SCE_OK;
+
+	switch (kind) {
+	case AVCH_HELPER_METAGEN:
+		if (m_metagen == NULL) {
+			m_metagen = new MetagenSession(m_currentParam);
+			if (m_metagen == NULL)
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+		}
+		break;
+	case AVCH_HELPER_CONTENT_OPERATION:
+		if (m_initParam.m_loadContentOperation && s_contentOperationModule == NULL) {
+			paf::Module::ExtraOption option;
+
+			s_contentOperationModule = new paf::Module(AVCH_CONTENT_OPERATION_PATH, NULL, 0,
+								   &option);
+			if (s_contentOperationModule == NULL)
+				ret = SCE_AVCH_ERROR_NO_MEMORY;
+		}
+		break;
+	}
+	return ret;
+}
+
 int AvContentHandlerBase::prepareCopy(const void *request, HostAvchStatusMgr *status)
 {
 	return 0;
+}
+
+int AvContentHandlerBase::commitItemTransaction(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+
+	if (item->m_statusMgr->isCommitTransaction() && item->m_statusMgr->isInTransaction()) {
+		item->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTING, item);
+		ret = m_metagen->endTransaction(METAGEN_SESSION_COMMIT);
+		item->m_statusMgr->SetState(AVCH_STATE_METAGEN_COMMITTED, item);
+		if (ret == SCE_OK) {
+			item->m_statusMgr->setCommitTransaction(false);
+			item->m_statusMgr->setInTransaction(false);
+		}
+	}
+	return ret;
 }
 
 int AvContentHandlerBase::getCopyRange(const SceUInt64 **begin, const SceUInt64 **end,
@@ -249,6 +335,34 @@ int AvContentHandlerBase::onInitialize()
 int AvContentHandlerBase::onFinalize()
 {
 	return 0;
+}
+
+int AvContentHandlerBase::beginMetagenSession(HostAvchStatusMgr *status)
+{
+	int ret;
+
+	status->SetState(AVCH_STATE_METAGEN_OPENING, NULL);
+	MetagenSession *session = m_metagen;
+	if (session == NULL) {
+		ret = loadHelper(AVCH_HELPER_METAGEN);
+		if (ret != SCE_OK)
+			return ret;
+		session = m_metagen;
+	}
+	ret = session->open(getDatabasePath(), getStorageType());
+	status->SetState(AVCH_STATE_METAGEN_OPENED, NULL);
+	return ret;
+}
+
+int AvContentHandlerBase::endMetagenSession(HostAvchStatusMgr *status)
+{
+	if (m_metagen != NULL) {
+		status->SetState(AVCH_STATE_METAGEN_CLOSING, NULL);
+		m_metagen->close();
+		unloadHelper(AVCH_HELPER_METAGEN);
+		status->SetState(AVCH_STATE_METAGEN_CLOSED, NULL);
+	}
+	return SCE_OK;
 }
 
 int AvContentHandlerBase::importRegisterContents(HostAvchCopyItem **items, int count)
@@ -553,6 +667,41 @@ int AvContentHandlerBase::importReceiveItem(HostAvchCopyItem *item)
 	return ret;
 }
 
+/* the received file put into the database; an overwrite keeps the replaced object's id */
+int AvContentHandlerBase::importRegisterContent(HostAvchCopyItem *item)
+{
+	int ret;
+
+#line 1974
+	AVCH_ASSERT(m_metagen);
+	item->m_statusMgr->SetState(AVCH_STATE_REGISTERING, item);
+	int conflict = item->m_conflictResult;
+	HostAvchStatusMgr *status = item->m_statusMgr;
+	SceUInt64 mrid = 0;
+	if (conflict == AVCH_CONFLICT_OVERWRITE)
+		mrid = item->m_dstOhfi;
+	if (item->m_record.get() == NULL && isCanceled(status)) {
+		m_mtpClientManager->RequestCancel();
+		return SCE_AVCH_ERROR_ABORTED;
+	}
+	ret = m_metagen->generateFile(item->m_path, &mrid);
+	if (ret != SCE_OK) {
+		if (mrid != 0)
+			item->m_registeredOhfi = mrid;
+	} else {
+		if (item->m_conflictResult == AVCH_CONFLICT_OVERWRITE && item->m_hasBackup) {
+			avchRemoveFileAndDir(item->m_backupPath.c_str(), NULL);
+			item->m_hasBackup = false;
+		}
+		if (item->m_conflictResult == AVCH_CONFLICT_OVERWRITE)
+			item->m_registeredOhfi = item->m_dstOhfi;
+		else if (mrid != 0)
+			item->m_registeredOhfi = mrid;
+		item->m_statusMgr->SetState(AVCH_STATE_REGISTERED, item);
+	}
+	return ret;
+}
+
 /* name becomes the name of the file the data is received into */
 void AvContentHandlerBase::addPartialExtension(paf::string &name)
 {
@@ -604,6 +753,42 @@ SceUInt64 AvContentHandlerBase::toObjectHandle(SceUInt32 handle)
 int AvContentHandlerBase::onObjectInfoReceived()
 {
 	return 0;
+}
+
+int AvContentHandlerBase::beginItemTransaction(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+
+	if (item->m_statusMgr->isBeginTransaction() && !item->m_statusMgr->isInTransaction()) {
+		ret = m_metagen->beginTransaction();
+		if (ret == SCE_OK) {
+			item->m_statusMgr->setBeginTransaction(false);
+			item->m_statusMgr->setInTransaction(true);
+		}
+	}
+	return ret;
+}
+
+int AvContentHandlerBase::checkCopyResult(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+
+	if (item->m_conflictResult == 1) {
+		commitItemTransaction(item);
+	} else {
+		importFinishItem(item);
+		commitItemTransaction(item);
+		ret = importReceiveItem(item);
+		if (ret == SCE_OK) {
+			if (item->m_conflictOption != 0)
+				return ret;
+			ret = beginItemTransaction(item);
+			if (ret == SCE_OK)
+				return ret;
+		}
+		item->m_error = ret;
+	}
+	return ret;
 }
 
 int AvContentHandlerBase::getObjectFormat(const paf::string &fileName)

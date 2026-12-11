@@ -77,8 +77,8 @@ int DbVideoRecoverer::Count(int *outCount, int *outTotal)
 	dbutil::Connection *connection = NULL;
 	metagen::MDGenerator *generator = NULL;
 	metagen::Session *session = NULL;
-	metagen::DbConnectionParam connParam = { NULL };
-	metagen::SessionConfig config = { 0 };
+	metagen::DbConnectionParam connParam;
+	metagen::SessionConfig config;
 	int err = OpenGenerator(&connection, &generator, &session, &connParam, &config);
 
 	if (err == 0) {
@@ -123,8 +123,8 @@ int DbVideoRecoverer::Rebuild(int count, int total)
 	dbutil::Connection *connection = NULL;
 	metagen::MDGenerator *generator = NULL;
 	metagen::Session *session = NULL;
-	metagen::DbConnectionParam connParam = { NULL };
-	metagen::SessionConfig config = { 0 };
+	metagen::DbConnectionParam connParam;
+	metagen::SessionConfig config;
 	int err = OpenGenerator(&connection, &generator, &session, &connParam, &config);
 
 	if (err != 0) {

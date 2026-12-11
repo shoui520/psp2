@@ -149,8 +149,8 @@ int DbMediaRecoverer::Count(int *outCount, int *outTotal)
 	SceUInt32 count = 0;
 	metagen::MDGenerator *generator = NULL;
 	metagen::Session *session = NULL;
-	metagen::DbConnectionParam connParam = { NULL };
-	metagen::SessionConfig config = { 0 };
+	metagen::DbConnectionParam connParam;
+	metagen::SessionConfig config;
 	int ret = OpenGenerator(NULL, &generator, &session, &connParam, &config);
 
 	if (ret == 0) {
@@ -185,8 +185,8 @@ int DbMediaRecoverer::Rebuild(int count, int total)
 	dbutil::Connection *connection = NULL;
 	metagen::MDGenerator *generator = NULL;
 	metagen::Session *session = NULL;
-	metagen::DbConnectionParam connParam = { NULL };
-	metagen::SessionConfig config = { 0 };
+	metagen::DbConnectionParam connParam;
+	metagen::SessionConfig config;
 	metagen::GenerateDirParam param;
 	int ret = OpenGenerator(&connection, &generator, &session, &connParam, &config);
 

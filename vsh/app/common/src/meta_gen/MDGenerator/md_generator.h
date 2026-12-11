@@ -115,6 +115,10 @@ struct CancelContext {
 
 /* Transaction configuration passed to CreateSession (16 bytes) */
 struct SessionConfig {
+	SessionConfig() : txMode(0), batchLimit(0), flushCb(NULL), flushArg(NULL)
+	{
+	}
+
 	int32_t txMode;			/* +0x00: 1=auto batch, 2=manual */
 	uint32_t batchLimit;		/* +0x04: max ops per auto tx (default 100) */
 	TxFlushDecideCallback flushCb;	/* +0x08: returns non-zero to commit, 0 to rollback */
@@ -123,6 +127,10 @@ struct SessionConfig {
 
 /* Database connection holder passed to CreateSession (4 bytes) */
 struct DbConnectionParam {
+	DbConnectionParam() : connection(NULL)
+	{
+	}
+
 	dbutil::Connection *connection;	/* +0x00 */
 };
 
