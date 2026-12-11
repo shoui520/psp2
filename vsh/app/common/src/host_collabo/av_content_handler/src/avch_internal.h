@@ -774,6 +774,37 @@ public:
 	SceUInt64 m_ohfi;		/* the object the copy registered, or the one a skipped item left */
 	SceUInt64 m_listId;
 };
+
+/* what onContentConflictCheck is told about an item a folder copy files (names ours) */
+class HostAvchContentLookupInfo {
+public:
+	HostAvchContentLookupInfo() : m_srcHandle((SceUInt64)-1), m_kind(1)
+	{
+	}
+
+	~HostAvchContentLookupInfo()
+	{
+	}
+
+	SceUInt64 m_srcHandle;
+	int m_kind;				/* as HostAvchFolderRegisterInfo's */
+	HostAvchPropertyValueList m_properties;	/* the item's, those the status reports */
+};
+
+/* what onContentConflictCheck answers: the content the item is a copy of (names ours) */
+class HostAvchContentConflict {
+public:
+	HostAvchContentConflict() : m_ohfi((SceUInt64)-1)
+	{
+	}
+
+	~HostAvchContentConflict()
+	{
+	}
+
+	SceUInt64 m_ohfi;			/* -1: none */
+	paf::string m_name;
+};
 struct ContentOperationEntry;
 struct ContentOperation;
 
@@ -800,7 +831,8 @@ public:
 	virtual int onFolderEntered(const HostAvchFolderPrepareInfo *info, SceUInt32 *maxItemCount);
 	virtual int getNumOfOverallCopyItems(const HostAvchFolderCountInfo *info, int *count);
 	virtual int onFolderConflictCheck(const HostAvchFolderLookupInfo *info, SceInt64 *listId);
-	virtual int onContentConflictCheck(const SceUInt64 *ohfi, ContentOperationEntry *entry);
+	virtual int onContentConflictCheck(const HostAvchContentLookupInfo *info,
+					   HostAvchContentConflict *conflict);
 	virtual int onFolderRegister(const HostAvchFolderRegisterInfo *info, SceInt64 *listId);
 	virtual int onContentRegistered(const HostAvchCopiedItemInfo *info, SceInt64 *itemId);
 };
@@ -2090,7 +2122,7 @@ public:
 	bool m_sharedConnection;		/* m_initParam.m_connection was handed in */
 	int m_cancelCount;			/* cancel requests since clearCancel() */
 	SceUInt64 m_queriedParent;		/* the folder queryObjects() last listed */
-	SceUInt64 m_deviceId;			/* ux0:'s, read at init */
+	SceInt64 m_maxFileSize;			/* the largest file ux0: takes (-1: none), read at init */
 	int m_numOfObjects;			/* getNumOfObjects()'s last count */
 	SceUInt64 m_numOfObjectsParent;		/* ... and the object it counted under */
 	SceUID m_sema;

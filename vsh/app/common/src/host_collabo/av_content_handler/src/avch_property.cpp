@@ -468,7 +468,8 @@ int HostAvchFolderHandler::onFolderConflictCheck(const HostAvchFolderLookupInfo 
 	return HOST_AVCH_STATUS_OK;
 }
 
-int HostAvchFolderHandler::onContentConflictCheck(const SceUInt64 *ohfi, ContentOperationEntry *entry)
+int HostAvchFolderHandler::onContentConflictCheck(const HostAvchContentLookupInfo *info,
+						   HostAvchContentConflict *conflict)
 {
 	return HOST_AVCH_STATUS_DEFAULT;
 }

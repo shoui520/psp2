@@ -78,7 +78,7 @@ SceAvContentHandler:
         - _Z19avchGetNumOfObjectsy: 0x602684B6
         - _ZN18HostAvchCapabilityC1ERKS_: 0x604F3EB1
         - _ZN18HostAvchCellSource14NotifyFinishedEi: 0x6099D84A
-        - _ZN21HostAvchFolderHandler22onContentConflictCheckEPKyP21ContentOperationEntry: 0x60ADA24E
+        - _ZN21HostAvchFolderHandler22onContentConflictCheckEPK25HostAvchContentLookupInfoP23HostAvchContentConflict: 0x60ADA24E
         - _ZN18HostAvchCellSource8TypeNameEv: 0x6136A490
         - _ZN12HostAvchFile4ReadEPvj: 0x626F0391
         - _Z9avchPausev: 0x63EE3BBA

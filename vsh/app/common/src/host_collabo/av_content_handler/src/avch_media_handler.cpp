@@ -35,6 +35,8 @@ AvContentHandlerMedia::~AvContentHandlerMedia()
 #define AVCH_STATE_COPY_STARTED			20
 #define AVCH_STATE_ITEM_DONE			35
 #define AVCH_STATE_ITEM_FAILED			60
+#define AVCH_STATE_CONTENT_CHECKING		70
+#define AVCH_STATE_CONTENT_CHECKED		71
 
 /* what HostAvchFolderRegisterInfo::m_kind gives */
 #define AVCH_FOLDER_KIND_IMPORT			1
@@ -162,6 +164,56 @@ int AvContentHandlerMedia::copyItem(HostAvchCopyItem *item)
 		ret = AvContentHandlerBase::copyItem(item);
 		if (ret != SCE_OK)
 			item->m_error = ret;
+	}
+	return ret;
+}
+
+/*
+ * In a folder copy the folder handler says what the item conflicts with, from the properties the
+ * status reports; left to the handler, the item is checked as any other.
+ */
+int AvContentHandlerMedia::importPrepareItem(HostAvchCopyItem *item)
+{
+	int ret;
+
+	if (item->m_statusMgr->m_countAll) {
+		HostAvchContentLookupInfo info;
+		HostAvchContentConflict conflict;
+
+		info.m_srcHandle = item->m_srcHandle;
+		info.m_kind = AVCH_FOLDER_KIND_COPY;
+
+		paf::vector<int>::iterator it = item->m_statusMgr->m_itemIndices.begin();
+		paf::vector<int>::iterator end = item->m_statusMgr->m_itemIndices.end();
+		HostAvchPropertyValue value;
+
+		for (; it != end; ++it) {
+			if (item->m_properties.Get(*it, &value) == SCE_OK)
+				info.m_properties.push_back(value);
+		}
+		item->m_statusMgr->SetState(AVCH_STATE_CONTENT_CHECKING, NULL);
+
+		int answer = m_folderHandler->onContentConflictCheck(&info, &conflict);
+
+		item->m_statusMgr->SetState(AVCH_STATE_CONTENT_CHECKED, NULL);
+		if (answer == HOST_AVCH_STATUS_ERROR || answer == HOST_AVCH_STATUS_SKIP)
+			return SCE_AVCH_ERROR_ABORTED;
+		if (answer == HOST_AVCH_STATUS_DEFAULT) {
+			ret = AvContentHandlerBase::importPrepareItem(item);
+			if (item->m_dstOhfi != (SceUInt64)-1)
+				item->m_registeredOhfi = item->m_dstOhfi;
+			return ret;
+		}
+		ret = readItemSize(item);
+		if (ret != SCE_OK)
+			return ret;
+		if (conflict.m_ohfi == (SceUInt64)-1)
+			return SCE_OK;
+		item->m_dstOhfi = conflict.m_ohfi;
+		item->m_dstName = conflict.m_name;
+		return SCE_OK;
+	} else {
+		ret = AvContentHandlerBase::importPrepareItem(item);
 	}
 	return ret;
 }

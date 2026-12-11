@@ -25,7 +25,7 @@
 #define AVCH_DB_OPEN_FLAGS		0x10000006
 
 /* sceIoDevctl: the id of the device ux0: is on (name ours) */
-#define AVCH_DEVCTL_GET_DEVICE_ID	0x80000001
+#define AVCH_DEVCTL_GET_MAX_FILE_SIZE	0x80000001
 
 /* the most of the host's metadata read at once */
 #define AVCH_RECV_BUFFER_SIZE		0x4000
@@ -103,7 +103,7 @@ AvContentHandlerBase::AvContentHandlerBase(MtpClientManager *mtpClientManager)
 	  m_pauseLock(new paf::thread::RMutex("SceHostAvchPauseLock", 0)),
 	  m_folderHandler(NULL), m_rawItemCb(NULL), m_itemCb(NULL), m_itemArg(NULL),
 	  m_currentParam(isCanceledCallback, this), m_copyMode(1), m_sharedConnection(false),
-	  m_cancelCount(0), m_queriedParent(-1), m_deviceId(0), m_numOfObjects(0),
+	  m_cancelCount(0), m_queriedParent(-1), m_maxFileSize(0), m_numOfObjects(0),
 	  m_numOfObjectsParent(-1), m_sema(-1), m_accessCount(0), m_paused(false),
 	  m_contentOperation(NULL), m_metagen(NULL), m_hostConnection(NULL)
 {
@@ -227,9 +227,9 @@ int AvContentHandlerBase::initialize(const HostAvchInitParam *param)
 	if (s_instanceMarker == NULL) {
 		ret = SCE_AVCH_ERROR_NO_MEMORY;
 	} else {
-		if (sceIoDevctl("ux0:", AVCH_DEVCTL_GET_DEVICE_ID, NULL, 0, &m_deviceId,
-				sizeof(m_deviceId)) != 0)
-			m_deviceId = (SceUInt64)-1;
+		if (sceIoDevctl("ux0:", AVCH_DEVCTL_GET_MAX_FILE_SIZE, NULL, 0, &m_maxFileSize,
+				sizeof(m_maxFileSize)) != 0)
+			m_maxFileSize = -1;
 		ret = createJobQueues(param->m_jobQueue);
 		if (ret == 0)
 			ret = openConnection();
@@ -1876,6 +1876,117 @@ void AvContentHandlerBase::mtpNotifyGetThumbnailMeta(HostAvchObjectInfo &object,
 	}
 }
 
+/* the states of an item's object info (names ours) */
+#define AVCH_STATE_COPYING			8
+#define AVCH_STATE_OBJECT_INFO_RECEIVED		12
+#define AVCH_STATE_ITEM_METADATA_READING	19
+#define AVCH_STATE_ITEM_METADATA_READ		20
+#define AVCH_STATE_ITEM_FAILED			60
+
+/* what setupImportRequest() is told a copy's request is for (name ours) */
+#define AVCH_REQUEST_COPY_METADATA		8
+
+/*
+ * An item's object info arrived: during a copy its metadata is read (or taken from the group it
+ * belongs to) and checked against what is there, then the handler is told. A failed item has
+ * what is waiting to be registered registered.
+ */
+int AvContentHandlerBase::receiveObjectInfo(HostAvchCopyItem *item)
+{
+	int ret = SCE_OK;
+	int infoRet = SCE_OK;
+	HostAvchMetadataRequest request(item->m_srcHandle);
+	HostAvchStatusMgr *status = item->m_statusMgr;
+
+	do {
+		if (status->m_state == AVCH_STATE_COPYING) {
+			if (isCanceled(item->m_statusMgr)) {
+				m_mtpClientManager->RequestCancel();
+				ret = SCE_AVCH_ERROR_ABORTED;
+				break;
+			}
+
+			bool readMetadata = true;
+
+			if (item->m_statusMgr->m_groupProperties.get() != NULL) {
+				HostAvchPropertyValue value;
+
+				infoRet = item->m_statusMgr->m_groupProperties->Get(HOST_AVCH_PROPERTY_AVCH_ID,
+										    &value);
+				if (infoRet == SCE_OK)
+					readMetadata = value.m_int64 != item->m_srcHandle;
+			}
+			if (readMetadata) {
+				ret = setupImportRequest(&request, AVCH_REQUEST_COPY_METADATA);
+				if (ret != SCE_OK)
+					break;
+				if (isCanceled(item->m_statusMgr)) {
+					m_mtpClientManager->RequestCancel();
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				for (int stage = 1; stage <= 4; stage++) {
+					if (m_filters[stage].m_callback.m_func != NULL)
+						item->m_statusMgr->addPropertyIds(stage, &request.m_propertyIds);
+				}
+				if (item->m_statusMgr->m_countAll)
+					item->m_statusMgr->addItemIndices(&request.m_propertyIds);
+				if (isCanceled(item->m_statusMgr)) {
+					m_mtpClientManager->RequestCancel();
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+				item->m_statusMgr->SetState(AVCH_STATE_ITEM_METADATA_READING, NULL);
+				ret = importReceiveMetadata(&request, item);
+				item->m_statusMgr->SetState(AVCH_STATE_ITEM_METADATA_READ, NULL);
+				if (ret != SCE_OK)
+					break;
+
+				HostAvchPropertyValue size;
+
+				ret = item->m_properties.Get(HOST_AVCH_PROPERTY_CONTENT_SIZE, &size);
+				if (ret != SCE_OK)
+					break;
+				if (m_maxFileSize > 0 && size.m_int64 > m_maxFileSize) {
+					ret = SCE_AVCH_ERROR_TOO_LARGE_SIZE;
+					break;
+				}
+				if (m_registerItems.size() == 0)
+					item->m_statusMgr->setCurrentItemName(item);
+				if (isCanceled(item->m_statusMgr)) {
+					m_mtpClientManager->RequestCancel();
+					ret = SCE_AVCH_ERROR_ABORTED;
+					break;
+				}
+			} else {
+				/* the group's first item: its properties were kept */
+				item->m_properties = *item->m_statusMgr->m_groupProperties;
+			}
+			ret = importCheckContent(item);
+			if (ret != SCE_OK)
+				break;
+			status = item->m_statusMgr;
+		}
+		status->SetState(AVCH_STATE_OBJECT_INFO_RECEIVED, NULL);
+		if (isCanceled(item->m_statusMgr)) {
+			m_mtpClientManager->RequestCancel();
+			ret = SCE_AVCH_ERROR_ABORTED;
+			break;
+		}
+		infoRet = onObjectInfoReceived(item);
+	} while (0);
+	if (ret != SCE_OK) {
+		item->m_statusMgr->SetState(AVCH_STATE_ITEM_FAILED, item);
+		if (m_registerItems.size() != 0) {
+			importRegisterContents(m_registerItems.ptr, m_registerItems.size());
+			m_registerItems.clear();
+		}
+	} else if (infoRet != SCE_OK) {
+		ret = infoRet;
+	}
+	return ret;
+}
+
 int AvContentHandlerBase::onObjectInfoReceived(HostAvchCopyItem *item)
 {
 	return 0;
@@ -1972,7 +2083,6 @@ int AvContentHandlerBase::importCheckContent(HostAvchCopyItem *item)
 }
 
 /* the states around a register (names ours) */
-#define AVCH_STATE_COPYING		8
 #define AVCH_STATE_REGISTER_ENDING	31
 #define AVCH_STATE_REGISTER_DONE	39
 
