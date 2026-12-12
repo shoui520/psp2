@@ -8,7 +8,7 @@
 #include "../osal/sw_osal_cpp.h"
 #include "../sdi/sw_sdi.h"
 
-/* ---- SwDeviceId (5-byte DTCP Device ID, obfuscated in memory with XOR 0x13) ---- */
+/* ---- SwDeviceId (5-byte DTCP Device ID, masked in memory with XOR 0x13) ---- */
 class SwDeviceId {
 public:
 	SwDeviceId();
@@ -24,13 +24,10 @@ public:
 	SwString toHexString() const;
 
 	bool operator==(const SwDeviceId &other) const { return equals(other); }
-	bool operator!=(const SwDeviceId &other) const { return !equals(other); }
+	bool operator!=(const SwDeviceId &other) const;
 
 private:
-	static void xorCopy5(const uint8_t *src, uint8_t *dst);
-
 	uint8_t m_masked[5];
-	uint8_t m_reserved[3];
 };
 
 /* ---- SwPubKey (40-byte ECC public key) ---- */

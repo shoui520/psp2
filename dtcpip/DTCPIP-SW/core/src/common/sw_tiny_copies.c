@@ -22,18 +22,3 @@ void swNoopVoid0Copy1(void)
 {
 }
 
-void swNoopVoid0Copy2(void)
-{
-}
-
-int swReturnZero0Copy1(void)
-{
-	return 0;
-}
-
-int swReturnZero2Copy1(void *a, void *b)
-{
-	(void)a;
-	(void)b;
-	return 0;
-}

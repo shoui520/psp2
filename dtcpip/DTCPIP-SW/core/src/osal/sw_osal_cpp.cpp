@@ -1364,6 +1364,12 @@ int SwThread::join()
 	return 0;
 }
 
+/* a no-op here: the priority comes from the thread type at spawn time */
+int SwThread::setPriority(int priority)
+{
+	return 0;
+}
+
 /* ---- Utility helpers ---- */
 
 /* SceLibc character-class and case-conversion tables. */
@@ -1479,32 +1485,16 @@ uint16_t swNtohs(uint16_t val)
 	return (uint16_t)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
 }
 
-extern "C" int swSleepMsCopy(int ms)
+static int swOsalSleepMs(int ms)
 {
 	return sceKernelDelayThread((SceUInt32)(1000 * ms));
 }
 
 extern "C" int g_swTimeoutPollMs = 50;
 
-extern "C" int __aeabi_atexit(void *object, void (*destructor)(void *),
-			     void *dso_handle);
-extern "C" void *__dso_handle;
-extern "C" int *swReturnZeroFlagCopy(int *out);
-extern "C" void *swConditionalNoopCopy(void *self);
-
-static int g_swStaticFlag;
-
-extern "C" int swFlagStaticInitCopy(void)
-{
-	swReturnZeroFlagCopy(&g_swStaticFlag);
-	return __aeabi_atexit(&g_swStaticFlag,
-			      (void (*)(void *))swConditionalNoopCopy,
-			      &__dso_handle);
-}
-
 int swSleepMs(int ms)
 {
-	return swSleepMsCopy(ms);
+	return swOsalSleepMs(ms);
 }
 
 int swYield(void)
@@ -1545,18 +1535,52 @@ void swFormatTimestamp(SwString &out)
 	out.assign(buf);
 }
 
-uint32_t swGetTickMs(void)
+static uint32_t swOsalGetTickMs(void)
 {
 	SceRtcTick tick;
 	sceRtcGetCurrentTick(&tick);
 	return (uint32_t)(tick.tick / 1000ULL);
 }
 
-/* the out-of-line length accessor SNC emits next to SwStringBuf */
-extern "C" unsigned int swGetTickMsCopy01(void *unused)
+uint32_t swGetTickMs(void)
 {
-	(void)unused;
-	return swGetTickMs();
+	uint32_t ms = swOsalGetTickMs();
+
+	return ms;
+}
+
+/* platform layer start-up and shutdown, run by a static object */
+int swOsalInit(void);
+void swOsalTerm(void);
+
+class SwOsalInitializer {
+public:
+	SwOsalInitializer()
+	{
+		m_initialized = 1;
+		if (swOsalInit() != 0)
+			m_initialized = 0;
+	}
+
+	~SwOsalInitializer()
+	{
+		if (m_initialized)
+			swOsalTerm();
+	}
+
+private:
+	int m_initialized;
+};
+
+static SwOsalInitializer s_swOsalInitializer;
+
+int swOsalInit(void)
+{
+	return 0;
+}
+
+void swOsalTerm(void)
+{
 }
 
 /* timeout table: 12 start/end pairs with a per-slot enable byte */

@@ -3,6 +3,7 @@
  */
 
 #include "sw_cert_srm.h"
+#include "../ake/sw_ake_packet.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -34,47 +35,56 @@ extern "C" void swSetBufferFactory(SdiBufferFactoryBase *factory)
 
 /* ---- SwDeviceId ---- */
 
-extern "C" const unsigned char g_swDeviceIdXorKey = 0x13;
-
-void SwDeviceId::xorCopy5(const uint8_t *src, uint8_t *dst)
-{
-	for (unsigned int i = 0; i < 5; ++i)
-		dst[i] = (uint8_t)(src[i] ^ 0x13u);
-}
-
 SwDeviceId::SwDeviceId()
 {
 	memset(m_masked, 0, sizeof(m_masked));
-	memset(m_reserved, 0, sizeof(m_reserved));
 }
 
 SwDeviceId::SwDeviceId(const SwDeviceId &other)
 {
 	memcpy(m_masked, other.m_masked, 5);
-	memset(m_reserved, 0, sizeof(m_reserved));
 }
 
 SwDeviceId::~SwDeviceId() {}
+
+/*
+ * stores a raw ID in its masked in-memory form; the mask byte is the
+ * CONT_KEY_CONF subfunction constant (0x13)
+ */
+static void swDeviceIdMask(const uint8_t *raw, uint8_t *masked)
+{
+	for (unsigned int i = 0; i < 5; ++i)
+		masked[i] = raw[i] ^ SwAkeContKeyConfCmd::SUBFUNCTION;
+}
 
 int SwDeviceId::set(const uint8_t *raw5)
 {
 	if (!raw5)
 		return 5;
-	xorCopy5(raw5, m_masked);
+	swDeviceIdMask(raw5, m_masked);
 	return 0;
+}
+
+int SwDeviceId::compare(uint8_t *outSame, const SwDeviceId &other) const
+{
+	*outSame = 0;
+	if (memcmp(m_masked, other.m_masked, 5) == 0)
+		*outSame = 1;
+	return 0;
+}
+
+/* recovers the raw ID from its masked in-memory form */
+static void swDeviceIdUnmask(const uint8_t *masked, uint8_t *raw)
+{
+	for (unsigned int i = 0; i < 5; ++i)
+		raw[i] = masked[i] ^ SwAkeContKeyConfCmd::SUBFUNCTION;
 }
 
 int SwDeviceId::get(uint8_t *out5) const
 {
 	if (!out5)
 		return 5;
-	xorCopy5(m_masked, out5);
-	return 0;
-}
-
-int SwDeviceId::compare(uint8_t *outSame, const SwDeviceId &other) const
-{
-	*outSame = (memcmp(m_masked, other.m_masked, 5) == 0) ? 1 : 0;
+	swDeviceIdUnmask(m_masked, out5);
 	return 0;
 }
 
@@ -90,7 +100,7 @@ SwString SwDeviceId::toHexString() const
 	uint8_t raw[5];
 	char hex[3];
 
-	xorCopy5(m_masked, raw);
+	swDeviceIdUnmask(m_masked, raw);
 	for (unsigned int i = 0; i < 5; ++i) {
 		snprintf(hex, sizeof(hex), "%02x", raw[i]);
 		hex[2] = '\0';
@@ -104,6 +114,11 @@ bool SwDeviceId::equals(const SwDeviceId &other) const
 	if (this == &other)
 		return true;
 	return memcmp(m_masked, other.m_masked, 5) == 0;
+}
+
+bool SwDeviceId::operator!=(const SwDeviceId &other) const
+{
+	return !equals(other);
 }
 
 /* ---- SwPubKey ---- */

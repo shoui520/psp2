@@ -8,26 +8,7 @@
 #include <string.h>
 #include <new>
 
-extern "C" int swTimerStopCopy(SwTimer *timer);
 int swSleepMs(int ms);
-
-extern "C" int swTimerStopAt8CCopy(void *self)
-{
-	SwAkeCmdTimerThread *timer = (SwAkeCmdTimerThread *)self;
-
-	return swTimerStopCopy(&timer->m_timer);
-}
-
-extern "C" int swTimerExpiredAt8CCopy(void *self)
-{
-	SwAkeCmdTimerThread *timer = (SwAkeCmdTimerThread *)self;
-
-	if (timer->m_timer.isRunning() != 0) {
-		timer->m_timer.stop();
-		return 1;
-	}
-	return 0;
-}
 
 SwMwEventObserver::SwMwEventObserver()
 {
@@ -50,6 +31,12 @@ SwTimer::SwTimer()
 }
 
 SwTimer::~SwTimer() {}
+
+int SwTimer::init()
+{
+	stop();
+	return 0;
+}
 
 void SwTimer::start(uint32_t durationMs)
 {
@@ -97,6 +84,21 @@ int SwAkeCmdTimerThread::startTimer(uint32_t timeoutMs)
 		return 0;
 	m_timer.start(timeoutMs);
 	return 1;
+}
+
+/* a response arrived: accept it only while its command timer runs */
+int SwAkeCmdTimerThread::acceptResponse()
+{
+	if (m_timer.isRunning() != 0) {
+		m_timer.stop();
+		return 1;
+	}
+	return 0;
+}
+
+int SwAkeCmdTimerThread::init()
+{
+	return m_timer.init();
 }
 
 int SwAkeCmdTimerThread::stopTimer()
@@ -2496,12 +2498,6 @@ SwSinkAuthThread *SwAkeSessionEntry::takeSession()
 
 	m_session = NULL;
 	return session;
-}
-
-extern "C" int swTimerStopCopy(SwTimer *timer)
-{
-	timer->stop();
-	return 0;
 }
 
 extern "C" const uint32_t g_swTimeoutDurations[12] = {

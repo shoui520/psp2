@@ -16,6 +16,7 @@ public:
 	SwTimer();
 	virtual ~SwTimer();
 
+	int init();
 	void start(uint32_t durationMs);
 	void stop();
 	bool isExpired() const;
@@ -35,8 +36,10 @@ public:
 	explicit SwAkeCmdTimerThread(void *owner);
 	virtual ~SwAkeCmdTimerThread();
 
+	int init();
 	int startTimer(uint32_t timeoutMs);
 	int stopTimer();
+	int acceptResponse();
 
 	virtual int run();
 

@@ -95,38 +95,50 @@ SwTripleOwner::~SwTripleOwner()
 
 int SwTripleOwner::init()
 {
-	delete m_timer;
-	m_timer = NULL;
-	delete m_aux;
-	m_aux = NULL;
-	delete m_unit;
-	m_unit = NULL;
+	if (m_timer != NULL) {
+		delete m_timer;
+		m_timer = NULL;
+	}
+	if (m_aux != NULL) {
+		delete m_aux;
+		m_aux = NULL;
+	}
+	if (m_unit != NULL) {
+		delete m_unit;
+		m_unit = NULL;
+	}
 	m_unit = new (std::nothrow) SwAkeSessionUnit(m_channel);
 	m_aux = new (std::nothrow) SwAkeSessionUnitAux(m_channel);
 	m_timer = new (std::nothrow) SwAkeCmdTimerThread(this);
-	if (m_unit == NULL || m_aux == NULL || m_timer == NULL) {
-		delete m_timer;
-		m_timer = NULL;
-		delete m_aux;
-		m_aux = NULL;
-		delete m_unit;
-		m_unit = NULL;
-		return 2;
+
+	int err;
+
+	if (m_unit != NULL && m_aux != NULL && m_timer != NULL) {
+		err = m_unit->init();
+		if (err == 0) {
+			err = m_aux->init();
+			if (err == 0) {
+				err = m_timer->init();
+				if (err == 0)
+					m_timer->start();
+			}
+		}
+	} else {
+		err = 2;
 	}
-	int err = m_unit->init();
-	if (err == 0)
-		err = m_aux->init();
-	if (err == 0)
-		err = m_timer->stopTimer();
-	if (err == 0)
-		m_timer->start();
 	if (err != 0) {
-		delete m_timer;
-		m_timer = NULL;
-		delete m_aux;
-		m_aux = NULL;
-		delete m_unit;
-		m_unit = NULL;
+		if (m_timer != NULL) {
+			delete m_timer;
+			m_timer = NULL;
+		}
+		if (m_aux != NULL) {
+			delete m_aux;
+			m_aux = NULL;
+		}
+		if (m_unit != NULL) {
+			delete m_unit;
+			m_unit = NULL;
+		}
 	}
 	return err;
 }
@@ -164,7 +176,6 @@ int SwTripleOwner::sendControlFrame(uint8_t *data, uint32_t size)
 /* receive one raw frame on the auxiliary unit, parse it, and answer
  * unsupported commands / expired responses (0x8102BBFC) */
 extern "C" int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags);
-extern "C" int swTimerExpiredAt8CCopy(void *self);
 
 int SwTripleOwner::recvPacket(SwAkeFrameBase **out)
 {
@@ -188,7 +199,7 @@ int SwTripleOwner::recvPacket(SwAkeFrameBase **out)
 				uint8_t expected = 1;
 
 				if ((*out)->isResponseType())
-					expected = swTimerExpiredAt8CCopy(m_timer);
+					expected = m_timer->acceptResponse();
 				if (!expected) {
 					SwAkeFrameBase *frame = *out;
 

@@ -630,6 +630,7 @@ public:
 
 	int start();
 	static int joinNative(SwThreadStartArg *arg);
+	int setPriority(int priority);
 
 protected:
 	static int threadMain(void *self);

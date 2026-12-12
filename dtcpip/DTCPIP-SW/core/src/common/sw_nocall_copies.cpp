@@ -14,8 +14,6 @@
 extern "C" {
 
 void *swIdentityCopy(void *self);
-void swNoopVoid0Copy2(void);
-int swReturnZero0Copy1(void);
 
 
 
@@ -77,14 +75,6 @@ unsigned char g_swAkeStatusGateRelaxed;
 
 extern int _ZNK11SwAkePacket18isVersionSupportedEv(void *self);
 
-int *swReturnZeroFlagCopy(int *out)
-{
-	*out = 1;
-	if (swReturnZero0Copy1() != 0)
-		*out = 0;
-	return out;
-}
-
 char *swStrStrCopy(const char *haystack, const char *needle)
 {
 	return strstr(haystack, needle);
@@ -95,19 +85,6 @@ void *swMallocArg3Copy(int unused1, int unused2, size_t size)
 	(void)unused1;
 	(void)unused2;
 	return malloc(size);
-}
-
-struct SwPtrValueView {
-	void *value;
-};
-
-void *swConditionalNoopCopy(void *self)
-{
-	struct SwPtrValueView *view = (struct SwPtrValueView *)self;
-
-	if (view->value != 0)
-		swNoopVoid0Copy2();
-	return self;
 }
 
 /* per-TU free wrappers */
@@ -134,13 +111,6 @@ extern const unsigned long long g_swAkeRejectResponseMask;
 extern const unsigned long long g_swAkeMoveTypeMask;
 
 
-int swSdiDeviceStartCopy(void *self, int value)
-{
-	SwMwTransferBase *transfer = (SwMwTransferBase *)self;
-
-	return transfer->setMediaFormat((SceUInt32)value) == 0;
-}
-
 int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags)
 {
 	SwAkeSessionUnitAux *aux = (SwAkeSessionUnitAux *)self;
@@ -156,17 +126,6 @@ int swTrackerMaskPredCopy03(void *self);
 int swReturnLocalZeroCopy3(void *arg);
 
 
-
-extern const unsigned char g_swDeviceIdXorKey;
-
-unsigned int swDeviceIdXorCopy(const unsigned char *src, unsigned char *dst)
-{
-	unsigned int i;
-
-	for (i = 0; i < 5; ++i)
-		dst[i] = src[i] ^ g_swDeviceIdXorKey;
-	return i;
-}
 
 int swSessionSendPacketForwardCopy(void *self, void *pkt);
 
