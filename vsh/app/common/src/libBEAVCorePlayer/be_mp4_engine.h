@@ -254,6 +254,9 @@ public:
 	bool NextAudioTrack();
 	/* Switches to the audio track and the caption track (0: none). */
 	bool SetTracks(int audioId, int captionId);
+	const BeMp4EngineTrack *GetTracks() const { return m_tracks; }
+	int GetTrackCount() const { return m_trackCount; }
+	int GetCaptionTrackId() const { return m_captionEnabled ? m_captionTrack : -1; }
 	int GetCaptionDelay() const { return m_captionDelayMs; }
 	void SetCaptionDelay(int delayMs) { m_captionDelayMs = delayMs; }
 

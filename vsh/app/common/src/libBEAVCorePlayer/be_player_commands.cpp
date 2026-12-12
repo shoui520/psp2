@@ -444,3 +444,30 @@ int bePlayerSetTracks(BeCorePlayer *player, BePlayerTracks *command)
 	command->success = player->SetTracks(command->audioId, command->captionId);
 	return 0;
 }
+
+int bePlayerGetCaptionTracks(BeCorePlayer *player, BePlayerCaptionList *command)
+{
+	if (!player || !command || !command->tracks || command->count <= 0)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	BePlayerCaptionTrack *tracks = new BePlayerCaptionTrack[command->count];
+	if (!tracks)
+		return -1;
+
+	int count = player->GetCaptionTracks(tracks, command->count);
+	for (int i = 0; i < count; ++i) {
+		command->tracks[i].id = tracks[i].id;
+		g_beClibMemcpy(command->tracks[i].language, tracks[i].language, sizeof(tracks[i].language));
+		command->tracks[i].selected = tracks[i].selected;
+	}
+	command->count = count;
+	delete[] tracks;
+	return 0;
+}
+
+int bePlayerGetCaptionTrackCount(BeCorePlayer *player, int *count)
+{
+	if (!player || !count)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*count = player->GetCaptionTrackCount();
+	return 0;
+}

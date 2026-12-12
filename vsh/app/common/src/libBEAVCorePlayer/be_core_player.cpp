@@ -608,3 +608,43 @@ bool BeCorePlayer::SetCaptionDelay(int delayMs)
 	static_cast<BeMp4Engine *>(m_fileEngine)->SetCaptionDelay(delayMs);
 	return true;
 }
+
+int BeCorePlayer::GetCaptionTrackCount()
+{
+	int count = 0;
+	if (m_type == 2 && m_fileEngine) {
+		BeMp4Engine *engine = static_cast<BeMp4Engine *>(m_fileEngine);
+		const BeMp4EngineTrack *tracks = engine->GetTracks();
+		int total = engine->GetTrackCount();
+		if (tracks && total > 0) {
+			for (int i = 0; i < total; ++i)
+				if (tracks[i].streamKind == BE_MP4_ENGINE_CAPTION_KIND)
+					++count;
+		}
+	}
+	return count;
+}
+
+int BeCorePlayer::GetCaptionTracks(BePlayerCaptionTrack *out, int capacity)
+{
+	int count = 0;
+	if (!out || capacity <= 0)
+		return -1;
+	if (m_type == 2 && m_fileEngine) {
+		BeMp4Engine *engine = static_cast<BeMp4Engine *>(m_fileEngine);
+		int selected = engine->GetCaptionTrackId();
+		const BeMp4EngineTrack *tracks = engine->GetTracks();
+		int total = engine->GetTrackCount();
+		if (tracks && total > 0) {
+			for (int i = 0; i < total && count < capacity; ++i) {
+				if (tracks[i].streamKind == BE_MP4_ENGINE_CAPTION_KIND) {
+					out[count].id = tracks[i].id;
+					g_beClibMemcpy(out[count].language, tracks[i].language, sizeof(out[count].language));
+					out[count].selected = out[count].id == selected;
+					++count;
+				}
+			}
+		}
+	}
+	return count;
+}

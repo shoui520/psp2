@@ -137,6 +137,17 @@ struct BePlayerSeek {
 	bool success;
 };
 
+struct BePlayerCaptionTrack {
+	int id;
+	char language[4];
+	bool selected;
+};
+
+struct BePlayerCaptionList {
+	BePlayerCaptionTrack *tracks;
+	int count;
+};
+
 struct BePlayerCaptionDelay {
 	int delayMs;
 	bool success;
@@ -193,6 +204,8 @@ public:
 	static int SetStreamListener(BeCorePlayer *player, BeListenerRequest<void> *request);
 	static int SetProfileListener(BeCorePlayer *player, BeListenerRequest<BeAvcProfileListener> *request);
 
+	int GetCaptionTrackCount();
+	int GetCaptionTracks(BePlayerCaptionTrack *out, int capacity);
 	bool SetTracks(int audioId, int captionId);
 	int GetCaptionDelay();
 	bool SetCaptionDelay(int delayMs);
