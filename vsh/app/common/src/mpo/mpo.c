@@ -74,7 +74,7 @@ typedef struct MpoTagEntry {
 	union {
 		uint8_t bytes[4];
 		uint16_t shorts[2];
-		uint32_t u32;
+		uint32_t valueOffset;
 	} value;
 } MpoTagEntry;
 
@@ -603,7 +603,7 @@ static __attribute__((noinline)) int mpoReadTagEntry(MpoHandle *mpo, int index, 
 			entry->value.shorts[1] = (uint16_t)mpoReadU16(p + 12, seg->byteOrder);
 			break;
 		case 4:
-			entry->value.u32 = mpoReadU32(p + 10, seg->byteOrder);
+			entry->value.valueOffset = mpoReadU32(p + 10, seg->byteOrder);
 			break;
 		default:
 			return -3;
@@ -614,7 +614,7 @@ static __attribute__((noinline)) int mpoReadTagEntry(MpoHandle *mpo, int index, 
 	if (buf == NULL) {
 		if (entry->tag == MPO_TAG_MAKERNOTE && entry->type == 7) {
 			off = mpoReadU32(p + 10, seg->byteOrder);
-			entry->value.u32 = off;
+			entry->value.valueOffset = off;
 			if ((int)off + byteSize > mpo->selectedSeg->tiffSize)
 				return -17;
 		}
@@ -623,7 +623,7 @@ static __attribute__((noinline)) int mpoReadTagEntry(MpoHandle *mpo, int index, 
 
 	copySize = (size < byteSize) ? size : byteSize;
 	off = mpoReadU32(p + 10, seg->byteOrder);
-	entry->value.u32 = off;
+	entry->value.valueOffset = off;
 	if ((int)off + copySize > mpo->selectedSeg->tiffSize)
 		return -17;
 
@@ -874,28 +874,28 @@ static __attribute__((noinline)) int mpoScanSegments(MpoHandle *mpo)
 		if ((marker & 0xFF00) != 0xFF00)
 			return -5;
 		if (marker < MPO_MARKER_RST0 || marker > MPO_MARKER_EOI) {
-			int n2;
+			int lengthRead;
 			int payloadLen;
-			int n3;
+			int payloadRead;
 
-			n2 = mpoRead(mpo, filePos, 2, mpo->readBuf + n);
-			if (n2 < 2)
+			lengthRead = mpoRead(mpo, filePos, 2, mpo->readBuf + n);
+			if (lengthRead < 2)
 				return -2;
 			payloadLen = (int)mpoReadU16(mpo->readBuf + segLen, 1);
 			if (payloadLen > MPO_SEG_BUF_SIZE || payloadLen < 2)
 				return -6;
-			segLen += n2;
-			filePos += n2;
-			n3 = mpoRead(mpo, filePos, payloadLen - 2, mpo->readBuf + segLen);
-			if (n3 < payloadLen - 2)
+			segLen += lengthRead;
+			filePos += lengthRead;
+			payloadRead = mpoRead(mpo, filePos, payloadLen - 2, mpo->readBuf + segLen);
+			if (payloadRead < payloadLen - 2)
 				return -2;
 			if ((marker == MPO_MARKER_SOF0 || marker == MPO_MARKER_SOF2) &&
 			    mpo->readBuf[segLen] == 8) {
 				mpo->height = (int)mpoReadU16(mpo->readBuf + segLen + 1, 1);
 				mpo->width = (int)mpoReadU16(mpo->readBuf + segLen + 3, 1);
 			}
-			segLen += n3;
-			filePos += n3;
+			segLen += payloadRead;
+			filePos += payloadRead;
 		}
 		seg = &mpo->segments[mpo->segmentCount];
 		seg->marker = marker;
@@ -962,7 +962,7 @@ static __attribute__((noinline)) int mpoParseMpIndex(MpoHandle *mpo)
 		mpo->selectedSeg->hasTiff = 0;
 		return 1;
 	}
-	numImages = (int)entry.value.u32;
+	numImages = (int)entry.value.valueOffset;
 	if (numImages <= 0) {
 		mpo->selectedSeg->hasTiff = 0;
 		return 1;

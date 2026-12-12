@@ -6,22 +6,22 @@
  * the object or the callees; the names are ours.
  */
 
-extern int sceUnlinkedForward(int a0, int a1, int a2, int flag) __attribute__((weak));
+extern int sceUnlinkedForward(int first, int second, int third, int flag) __attribute__((weak));
 
-int screenShotForwardOff(int a0, int a1, int a2)
+int screenShotForwardOff(int first, int second, int third)
 {
 	if (sceUnlinkedForward == 0)
 		return 9;
-	return sceUnlinkedForward(a0, a1, a2, 0);
+	return sceUnlinkedForward(first, second, third, 0);
 }
 
 #ifdef SNC_WEAK_CALLS_ON
-extern int sceUnlinkedForward2(int a0, int a1, int a2, int flag) __attribute__((weak));
+extern int sceUnlinkedForward2(int first, int second, int third, int flag) __attribute__((weak));
 
-int screenShotForwardOn(int a0, int a1, int a2)
+int screenShotForwardOn(int first, int second, int third)
 {
 	if (sceUnlinkedForward2 == 0)
 		return 9;
-	return sceUnlinkedForward2(a0, a1, a2, 1);
+	return sceUnlinkedForward2(first, second, third, 1);
 }
 #endif

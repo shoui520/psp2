@@ -5,19 +5,19 @@
  * debug record for the object or the callee; the names are ours.
  */
 
-extern int sceUnlinkedForward(int a0, int a1, int a2, int flag) __attribute__((weak));
-extern int sceUnlinkedForward2(int a0, int a1, int a2, int flag) __attribute__((weak));
+extern int sceUnlinkedForward(int first, int second, int third, int flag) __attribute__((weak));
+extern int sceUnlinkedForward2(int first, int second, int third, int flag) __attribute__((weak));
 
-int photoExportForwardOff(int a0, int a1, int a2)
+int photoExportForwardOff(int first, int second, int third)
 {
 	if (sceUnlinkedForward == 0)
 		return 9;
-	return sceUnlinkedForward(a0, a1, a2, 0);
+	return sceUnlinkedForward(first, second, third, 0);
 }
 
-int photoExportForwardOn(int a0, int a1, int a2)
+int photoExportForwardOn(int first, int second, int third)
 {
 	if (sceUnlinkedForward2 == 0)
 		return 9;
-	return sceUnlinkedForward2(a0, a1, a2, 1);
+	return sceUnlinkedForward2(first, second, third, 1);
 }

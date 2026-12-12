@@ -231,7 +231,7 @@ SceInt32 sceSfmt19937InitGenRand(SceSfmt19937Context *pCtx, SceUInt32 seed)
 SceInt32 sceSfmt19937InitByArray(SceSfmt19937Context *pCtx, const SceUInt32 initkey[],
 				 SceUInt32 keylength)
 {
-	SceUInt32 *state, *p0, *p1, *p2, *p3, *end, r;
+	SceUInt32 *state, *cur, *mid, *prev, *midLag, *end, r;
 	int count, done, i, k;
 
 	if (pCtx == NULL || initkey == NULL)
@@ -239,20 +239,20 @@ SceInt32 sceSfmt19937InitByArray(SceSfmt19937Context *pCtx, const SceUInt32 init
 	pCtx->idx = SFMT_N32;
 	state = &pCtx->sfmt[0][0];
 	end = state + SFMT_N32;
-	for (p0 = state; p0 != end; p0++)
-		*p0 = 0x8b8b8b8b;
+	for (cur = state; cur != end; cur++)
+		*cur = 0x8b8b8b8b;
 	count = (int)keylength + 1 > SFMT_N32 ? (int)keylength + 1 : SFMT_N32;
 	/* lag 11, mid 306 (the upstream's 623-word variant) */
-	p0 = state;
-	p1 = state + 306;
-	p2 = state + 623;
-	p3 = state + 317;
+	cur = state;
+	mid = state + 306;
+	prev = state + 623;
+	midLag = state + 317;
 	i = 0;
 	done = -1;
 	do {
-		r = *p0 ^ *p1 ^ *p2;
+		r = *cur ^ *mid ^ *prev;
 		r = 1664525U * (r ^ (r >> 27));
-		*p1 += r;
+		*mid += r;
 		if (initkey != NULL) {
 			if (i == 0) {
 				r += keylength;
@@ -263,47 +263,47 @@ SceInt32 sceSfmt19937InitByArray(SceSfmt19937Context *pCtx, const SceUInt32 init
 			}
 		}
 		r += i;
-		*p0 = r;
-		*p3 += r;
+		*cur = r;
+		*midLag += r;
 		i++;
 		done++;
-		p0++;
-		p1++;
-		p2++;
-		p3++;
+		cur++;
+		mid++;
+		prev++;
+		midLag++;
 		if (i >= SFMT_N32)
 			i = 0;
-		if (p0 == end)
-			p0 = state;
-		if (p1 == end)
-			p1 = state;
-		if (p2 == end)
-			p2 = state;
-		if (p3 == end)
-			p3 = state;
+		if (cur == end)
+			cur = state;
+		if (mid == end)
+			mid = state;
+		if (prev == end)
+			prev = state;
+		if (midLag == end)
+			midLag = state;
 	} while (done != count - 1);
 	for (k = SFMT_N32; k != 0; k--) {
-		r = *p0 + *p1 + *p2;
+		r = *cur + *mid + *prev;
 		r = 1566083941U * (r ^ (r >> 27));
-		*p1 ^= r;
+		*mid ^= r;
 		r -= i;
-		*p0 = r;
-		*p3 ^= r;
+		*cur = r;
+		*midLag ^= r;
 		i++;
-		p0++;
-		p1++;
-		p2++;
-		p3++;
+		cur++;
+		mid++;
+		prev++;
+		midLag++;
 		if (i >= SFMT_N32)
 			i = 0;
-		if (p0 == end)
-			p0 = state;
-		if (p1 == end)
-			p1 = state;
-		if (p2 == end)
-			p2 = state;
-		if (p3 == end)
-			p3 = state;
+		if (cur == end)
+			cur = state;
+		if (mid == end)
+			mid = state;
+		if (prev == end)
+			prev = state;
+		if (midLag == end)
+			midLag = state;
 	}
 	_sceSfmt19937PeriodCheck(pCtx);
 	return 0;

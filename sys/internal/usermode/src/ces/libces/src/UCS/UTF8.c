@@ -44,7 +44,7 @@ static int cesUtf8ToUcs4(const uint8_t *utf8buf, uint32_t bufsize, uint32_t *con
 {
 	const uint8_t *utf8;
 	uint32_t code;
-	uint8_t c1, c2, c3, c4, c5;
+	uint8_t trail1, trail2, trail3, trail4, trail5;
 	int ret;
 
 	utf8 = utf8buf;
@@ -72,82 +72,82 @@ static int cesUtf8ToUcs4(const uint8_t *utf8buf, uint32_t bufsize, uint32_t *con
 	} else if (code < 0xe0) {
 		if (bufsize < 2)
 			return cesUtf8Truncated(utf8buf, bufsize, 2, convSize, ucs4);
-		c1 = *++utf8;
-		if (!UTF8_IS_TRAIL(c1))
+		trail1 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail1))
 			goto invalid;
-		code = (code & 0x1f) << 6 | (c1 & 0x3f);
+		code = (code & 0x1f) << 6 | (trail1 & 0x3f);
 		if (convSize != NULL)
 			*convSize = 2;
 		ret = code < 0x80 ? SCE_CES_ERROR_ILLEGAL_CODE : SCE_CES_OK;
 	} else if (code < 0xf0) {
 		if (bufsize < 3)
 			return cesUtf8Truncated(utf8buf, bufsize, 3, convSize, ucs4);
-		c1 = *++utf8;
-		if (!UTF8_IS_TRAIL(c1))
+		trail1 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail1))
 			goto invalid;
-		c2 = *++utf8;
-		if (!UTF8_IS_TRAIL(c2))
+		trail2 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail2))
 			goto invalid;
-		code = ((code & 0x0f) << 6 | (c1 & 0x3f)) << 6 | (c2 & 0x3f);
+		code = ((code & 0x0f) << 6 | (trail1 & 0x3f)) << 6 | (trail2 & 0x3f);
 		if (convSize != NULL)
 			*convSize = 3;
 		ret = code < 0x800 || (code >= 0xd800 && code <= 0xdfff) ? SCE_CES_ERROR_ILLEGAL_CODE : SCE_CES_OK;
 	} else if (code < 0xf8) {
 		if (bufsize < 4)
 			return cesUtf8Truncated(utf8buf, bufsize, 4, convSize, ucs4);
-		c1 = *++utf8;
-		if (!UTF8_IS_TRAIL(c1))
+		trail1 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail1))
 			goto invalid;
-		c2 = *++utf8;
-		if (!UTF8_IS_TRAIL(c2))
+		trail2 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail2))
 			goto invalid;
-		c3 = *++utf8;
-		if (!UTF8_IS_TRAIL(c3))
+		trail3 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail3))
 			goto invalid;
-		code = (((code & 0x07) << 6 | (c1 & 0x3f)) << 6 | (c2 & 0x3f)) << 6 | (c3 & 0x3f);
+		code = (((code & 0x07) << 6 | (trail1 & 0x3f)) << 6 | (trail2 & 0x3f)) << 6 | (trail3 & 0x3f);
 		if (convSize != NULL)
 			*convSize = 4;
 		ret = code < 0x10000 ? SCE_CES_ERROR_ILLEGAL_CODE : SCE_CES_OK;
 	} else if (code < 0xfc) {
 		if (bufsize < 5)
 			return cesUtf8Truncated(utf8buf, bufsize, 5, convSize, ucs4);
-		c1 = *++utf8;
-		if (!UTF8_IS_TRAIL(c1))
+		trail1 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail1))
 			goto invalid;
-		c2 = *++utf8;
-		if (!UTF8_IS_TRAIL(c2))
+		trail2 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail2))
 			goto invalid;
-		c3 = *++utf8;
-		if (!UTF8_IS_TRAIL(c3))
+		trail3 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail3))
 			goto invalid;
-		c4 = *++utf8;
-		if (!UTF8_IS_TRAIL(c4))
+		trail4 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail4))
 			goto invalid;
-		code = ((((code & 0x03) << 6 | (c1 & 0x3f)) << 6 | (c2 & 0x3f)) << 6 | (c3 & 0x3f)) << 6
-		       | (c4 & 0x3f);
+		code = ((((code & 0x03) << 6 | (trail1 & 0x3f)) << 6 | (trail2 & 0x3f)) << 6 | (trail3 & 0x3f)) << 6
+		       | (trail4 & 0x3f);
 		if (convSize != NULL)
 			*convSize = 5;
 		ret = code < 0x200000 ? SCE_CES_ERROR_ILLEGAL_CODE : SCE_CES_OK;
 	} else if (code < 0xfe) {
 		if (bufsize < 6)
 			return cesUtf8Truncated(utf8buf, bufsize, 6, convSize, ucs4);
-		c1 = *++utf8;
-		if (!UTF8_IS_TRAIL(c1))
+		trail1 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail1))
 			goto invalid;
-		c2 = *++utf8;
-		if (!UTF8_IS_TRAIL(c2))
+		trail2 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail2))
 			goto invalid;
-		c3 = *++utf8;
-		if (!UTF8_IS_TRAIL(c3))
+		trail3 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail3))
 			goto invalid;
-		c4 = *++utf8;
-		if (!UTF8_IS_TRAIL(c4))
+		trail4 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail4))
 			goto invalid;
-		c5 = *++utf8;
-		if (!UTF8_IS_TRAIL(c5))
+		trail5 = *++utf8;
+		if (!UTF8_IS_TRAIL(trail5))
 			goto invalid;
-		code = (((((code & 0x01) << 6 | (c1 & 0x3f)) << 6 | (c2 & 0x3f)) << 6 | (c3 & 0x3f)) << 6
-			| (c4 & 0x3f)) << 6 | (c5 & 0x3f);
+		code = (((((code & 0x01) << 6 | (trail1 & 0x3f)) << 6 | (trail2 & 0x3f)) << 6 | (trail3 & 0x3f)) << 6
+			| (trail4 & 0x3f)) << 6 | (trail5 & 0x3f);
 		if (convSize != NULL)
 			*convSize = 6;
 		ret = code < 0x4000000 ? SCE_CES_ERROR_ILLEGAL_CODE : SCE_CES_OK;

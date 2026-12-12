@@ -28,7 +28,6 @@ struct LsdbAddAsyncHeader {
 	float metaFloat;
 	SceUInt32 outFlags;
 	SceUInt8 notify;
-	SceUInt8 pad1[3];
 };
 
 static size_t cstrLenPlusOne(const char *s)

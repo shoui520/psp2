@@ -19,10 +19,10 @@ struct SceEmailEngineInitParam {
 	const char *workDir;
 	SceUInt32 reserved08;
 	SceUInt32 reserved0c;
-	SceUInt32 param10;
-	SceUInt32 param14;
-	SceUInt32 param18;
-	SceUInt32 param1c;
+	SceUInt32 syncMessageCount;	/* engine default 50 */
+	SceUInt32 moreMessageCount;	/* RequestMoreMessageList fetch step */
+	SceUInt32 maxMessageCount;	/* bound to :MaxMessageCount */
+	SceUInt32 maxListMessageCount;	/* cap RequestMoreMessageList keeps */
 	SceUInt32 reserved20;
 	SceUInt32 reserved24;
 	SceUInt32 reserved28;
@@ -33,25 +33,21 @@ struct SceEmailEngineInitParam {
 	SceInt32 defaultThreadPriority;
 	SceInt32 defaultThreadCpuMask;
 	SceUInt8 workerEnabled;
-	SceUInt8 pad45[3];
 	const char *workerThreadName;
 	SceSize workerThreadStackSize;
 	SceInt32 workerThreadPriority;
 	SceInt32 workerThreadCpuMask;
 	SceUInt8 requestEnabled;
-	SceUInt8 pad59[3];
 	const char *requestThreadName;
 	SceSize requestThreadStackSize;
 	SceInt32 requestThreadPriority;
 	SceInt32 requestThreadCpuMask;
 	SceUInt8 receiveEnabled;
-	SceUInt8 pad6d[3];
 	const char *receiveThreadName;
 	SceSize receiveThreadStackSize;
 	SceInt32 receiveThreadPriority;
 	SceInt32 receiveThreadCpuMask;
 	SceUInt8 taskEnabled;
-	SceUInt8 pad81[3];
 	const char *taskThreadName;
 	SceSize taskThreadStackSize;
 	SceInt32 taskThreadPriority;
@@ -99,6 +95,9 @@ SceInt32 SceEmailEngine_4B3D6CEC(void *account);
 SceInt32 SceEmailEngine_32FC88E4(void *account);
 SceInt32 SceEmailEngine_5D97FFED(void *account);
 }
+
+/* Sony keeps the account list's push_back out of line */
+PAF_VECTOR_NOINLINE_PUSH_BACK(EmailAccountInfo, paf::allocator<EmailAccountInfo>)
 
 static EmailEngineClient *s_engineClientInstance = NULL;
 static volatile SceUInt32 s_nextRequestId = 0;
@@ -328,10 +327,10 @@ int EmailEngineClient::Initialize(paf::memory::HeapAllocator *heap, const char *
 	SceEmailEngine_D9BEFA1E(&param, workDir, basePriority, 184);
 	param.allocator = heap;
 	param.workDir = workDir;
-	param.param10 = 25;
-	param.param14 = 25;
-	param.param18 = 1000;
-	param.param1c = 1000;
+	param.syncMessageCount = 25;
+	param.moreMessageCount = 25;
+	param.maxMessageCount = 1000;
+	param.maxListMessageCount = 1000;
 	param.maxCacheSize = 0x200000;
 	param.defaultThreadName = "SceEmailEngineDefaultThr";
 	param.defaultThreadStackSize = 0x4000;
