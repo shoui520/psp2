@@ -197,8 +197,8 @@ struct GenerateFileParam : public RequestHeader {
 struct GenerateByNameParam : public RequestHeader {
 	const char *filePath;			/* +0x30 */
 	const char *promoterName;		/* +0x34 */
-	uint32_t extraArg1;			/* +0x38 */
-	uint32_t extraArg2;			/* +0x3C */
+	const void *promoterArg;		/* +0x38: the video player passes an int, size 4 */
+	uint32_t promoterArgSize;		/* +0x3C */
 };
 
 /* Recursive directory promotion request (56 bytes) */
@@ -233,8 +233,8 @@ struct PromoterGroupContext {
 	int32_t configVersion;			/* +0x10 */
 	const char *filePath;			/* +0x14 */
 	const char *promoterName;		/* +0x18 */
-	uint32_t extraArg1;			/* +0x1C */
-	uint32_t extraArg2;			/* +0x20 */
+	const void *promoterArg;		/* +0x1C: the request's, for the promoter */
+	uint32_t promoterArgSize;		/* +0x20 */
 	int (*promoteFileCb)(DbContext *dbCtx, PromoterGroupContext *grpCtx); /* +0x24 */
 };
 
@@ -325,7 +325,7 @@ public:
 	DbAdapter *m_dbAdapter;			/* +0x34 */
 	DbCallbacks m_callbacks;		/* +0x38..+0x43 */
 	bool m_skipFlush;			/* +0x44 */
-	int32_t m_reserved2;			/* +0x48 */
+	int32_t m_reserved;			/* +0x48: cleared by the constructor, read nowhere here */
 	PromoterLoader *m_loader;		/* +0x4C */
 	int32_t m_configVersion;		/* +0x50 */
 };

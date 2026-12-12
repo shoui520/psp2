@@ -52,7 +52,7 @@ Session::Session(const DbConnectionParam *connParam, const SessionConfig *cfg,
 		 bool useBuiltinPromoters, PromoterLoader *loader)
 	: m_dbCtx(NULL), m_cancelCtx(NULL), m_txCount(0),
 	  m_conn(connParam->connection), m_promoters(), m_useBuiltins(useBuiltinPromoters),
-	  m_dbAdapter(NULL), m_skipFlush(false), m_reserved2(0),
+	  m_dbAdapter(NULL), m_skipFlush(false), m_reserved(0),
 	  m_loader(loader), m_configVersion(-1)
 {
 	m_cfg = *cfg;
@@ -573,8 +573,8 @@ int Session::PromoteByName(Session *self, const GenerateByNameParam *param)
 		grpCtx.extraFlags = param->extraFlags;
 	grpCtx.filePath = param->filePath;
 	grpCtx.promoterName = param->promoterName;
-	grpCtx.extraArg1 = param->extraArg1;
-	grpCtx.extraArg2 = param->extraArg2;
+	grpCtx.promoterArg = param->promoterArg;
+	grpCtx.promoterArgSize = param->promoterArgSize;
 	grpCtx.promoteFileCb = &Session::PromoteFileCallback;
 
 	int32_t cfgVer = m_configVersion;
