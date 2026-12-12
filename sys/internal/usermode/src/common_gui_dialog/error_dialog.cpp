@@ -544,14 +544,14 @@ void ErrorDialogParam::Fill(CommonGuiMessageDialogOpenHandler *openHandler)
 	uint32_t i;
 
 	for (i = 0; i < items.size(); i++) {
-		if (items[i].text.format.empty() && i < messageIds.size()) {
+		if (items[i].format.empty() && i < messageIds.size()) {
 			SceUInt32 id = messageIds[i];
 
 			if (id != 0)
-				items[i].text.format = GetMessage(plugin,
+				items[i].format = GetMessage(plugin,
 								  ModelMessageId(s_dolceDetailIds, id));
 		}
-		FormatMessage(&items[i].text.format, items[i].text);
+		FormatMessage(&items[i].format, items[i]);
 	}
 }
 
@@ -700,17 +700,17 @@ int SceCommonGuiDialog_5F13DF1F(const CommonGuiMessageDetailsParam *param)
 	uint32_t i;
 
 	for (i = 0; i < items.size(); i++) {
-		if (items[i].text.format.empty() && i < param->itemIds.size()) {
+		if (items[i].format.empty() && i < param->itemIds.size()) {
 			SceUInt32 id = param->itemIds[i];
 
 			if (id != 0)
-				items[i].text.format = GetMessage(param->resourcePlugin,
+				items[i].format = GetMessage(param->resourcePlugin,
 								  ModelMessageId(s_dolceDetailIds, id));
 		}
 
 		wstring text;
 
-		FormatMessage(&text, items[i].text);
+		FormatMessage(&text, items[i]);
 		list.items[i].text += L"\n";
 		list.items[i + 1].text = text;
 		if (!items[i].buttonLabel.empty()) {

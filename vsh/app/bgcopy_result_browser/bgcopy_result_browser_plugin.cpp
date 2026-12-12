@@ -82,6 +82,24 @@ struct BgCopyErrorEntry {
 
 class BgCopyResultBrowserView;
 
+/*
+ * The name is converted through two inline helpers, a call of paf::common::Utf8ToUtf16 with the
+ * string to fill first and the converted string returned by value (out of line in Sony's -O0
+ * build at 0x81002B1C and 0x81002B34; names ours).
+ */
+inline int Utf8ToUtf16Into(wstring *dst, const string &src, int flags)
+{
+	return common::Utf8ToUtf16(src, dst, flags);
+}
+
+inline wstring Utf8ToUtf16String(const string &src, int flags)
+{
+	wstring dst;
+
+	Utf8ToUtf16Into(&dst, src, flags);
+	return dst;
+}
+
 typedef void (*BgCopyLogLoadedCallback)(int32_t result, BgCopyResultBrowserView *view);
 
 class GetBdglErrorLogJob : public job::JobItem {
@@ -98,7 +116,19 @@ private:
 	BgCopyLogLoadedCallback m_callback;
 };
 
-class BgCopyResultDialogHandler : public CommonGuiDialogHandler {
+/*
+ * Sony's handler sits on an abstract class of its own between it and CommonGuiDialogHandler (the
+ * binary carries a second vtable with the pure operator(), and constructor and destructor chains
+ * through it); its name is not known.
+ */
+class BgCopyDialogHandler : public CommonGuiDialogHandler {
+public:
+	virtual ~BgCopyDialogHandler()
+	{
+	}
+};
+
+class BgCopyResultDialogHandler : public BgCopyDialogHandler {
 public:
 	BgCopyResultDialogHandler(BgCopyResultBrowserView *owner)
 		: m_owner(owner)
@@ -288,9 +318,9 @@ void BgCopyResultBrowserView::OnLogLoaded(int32_t result, BgCopyResultBrowserVie
 		return;
 	}
 
+	vector<BgCopyErrorEntry>::iterator it;
 	uint32_t idx = 0;
-	for (vector<BgCopyErrorEntry>::iterator it = view->m_entries.begin();
-	     it != view->m_entries.end(); it++) {
+	for (it = view->m_entries.begin(); it != view->m_entries.end(); it++) {
 		BgCopyErrorEntry entry = view->m_entries.at(idx);
 		(void)entry;
 		idx++;
@@ -387,9 +417,7 @@ ui::ListItem *BgCopyErrorListFactory::Create(CreateParam &param)
 			ui::Widget *nameWidget = box->FindChild(IDParam(RES_WIDGET_ITEM_NAME), 0);
 			if (nameWidget != NULL) {
 				string utf8Name(it->name);
-				wstring utf16Name;
-				common::Utf8ToUtf16(utf8Name, &utf16Name, 0);
-				nameWidget->SetString(utf16Name);
+				nameWidget->SetString(Utf8ToUtf16String(utf8Name, 0));
 			}
 
 			ui::Widget *errWidget = box->FindChild(IDParam(RES_WIDGET_ITEM_ERROR), 0);

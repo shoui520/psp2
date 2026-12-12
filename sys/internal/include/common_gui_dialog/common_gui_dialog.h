@@ -194,9 +194,9 @@ struct CommonGuiMessageDialogText {
 
 /* a line of an error dialog's details, with a button when its label is not empty, whose value
    the details dialog closes with */
-struct CommonGuiMessageDialogItem {
-	/* the line; the resource ID at its index in the parameters' item IDs when empty */
-	CommonGuiMessageDialogText text;
+struct CommonGuiMessageDialogItem : CommonGuiMessageDialogText {
+	/* the line is the base text; the resource ID at its index in the parameters' item IDs when
+	   empty (Sony's destructor calls the text's base-object destructor) */
 	paf::wstring buttonLabel;
 	SceUInt32 buttonValue;
 };

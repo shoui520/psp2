@@ -1524,6 +1524,13 @@ public:
 	   0x8141A66C and 0x8141A5FC; names ours) */
 	inline void Show(uint8_t type, Timer *t, AnimCB cb_fin, float delay);
 	inline void Hide(uint8_t type, Timer *t, AnimCB cb_fin, float delay);
+	/* Show's transition: started once (0 when it already was) with the transition (0xff: the
+	   widget's own) after the delay, at once with set; returns when it ends (out of line in
+	   bgcopy_result_browser's -O0 build at 0x81002738, which defines
+	   PAF_WIDGET_SHOW_START_TRANSITION; name ours) */
+#ifdef PAF_WIDGET_SHOW_START_TRANSITION
+	inline float StartTransition(uint8_t type, float delay, bool set);
+#endif
 	/* shown or hidden over a timer of the time after the delay, or at once when both are 0
 	   (out of line in Sony's callers, shell's 0x814355E0 and 0x8141BF74) */
 	inline void Show(float time, float delay);
@@ -2491,6 +2498,9 @@ inline __attribute__((noinline)) void paf::ui::Widget::Show(uint8_t type, Timer 
 inline void paf::ui::Widget::Show(uint8_t type, Timer *t, AnimCB cb_fin, float delay)
 #endif
 {
+#ifdef PAF_WIDGET_SHOW_START_TRANSITION
+	StartTransition(type, delay, true);
+#else
 	if (!m_transition_complete) {
 #ifndef PAF_BUILD_2014
 		m_transition = type;
@@ -2501,8 +2511,24 @@ inline void paf::ui::Widget::Show(uint8_t type, Timer *t, AnimCB cb_fin, float d
 		else
 			ScePafCommon_6CF3A3C8(delay, this, (common::transition::Type)type, false, true);
 	}
+#endif
 	ScePafWidget_FF5BC957(this, t, 2, delay, cb_fin);
 }
+
+#ifdef PAF_WIDGET_SHOW_START_TRANSITION
+inline float paf::ui::Widget::StartTransition(uint8_t type, float delay, bool set)
+{
+	if (m_transition_complete)
+		return 0.0f;
+	m_transition_complete = true;
+#ifndef PAF_BUILD_2014
+	m_transition = type;
+#endif
+	if (type == 0xff)
+		return DoTransition_core(delay, set);
+	return ScePafCommon_6CF3A3C8(delay, this, (common::transition::Type)type, false, set);
+}
+#endif
 
 #ifdef PAF_WIDGET_NOINLINE_HIDE
 inline __attribute__((noinline)) void paf::ui::Widget::Hide(uint8_t type, Timer *t, AnimCB cb_fin, float delay)

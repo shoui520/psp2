@@ -24,6 +24,10 @@ struct char_traits<char> {
 		return sce_paf_strlen(str);
 	}
 
+	/* inline in bgcopy_result_browser's -O0 build, out of line in av_content_copy's */
+#ifdef PAF_STRING_INLINE_CHAR_COPY
+	__attribute__((always_inline))
+#endif
 	static char_type *copy(char_type *dst, const char_type *src, size_t count)
 	{
 		return (char_type *)sce_paf_memcpy(dst, src, count);

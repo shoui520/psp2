@@ -9,6 +9,12 @@ namespace paf {
 
 template<class _Ty>
 struct less {
+#ifdef PAF_TREE_EXACT_O0
+	~less()
+	{
+	}
+
+#endif
 	bool operator()(const _Ty &left, const _Ty &right) const
 	{
 		return left < right;

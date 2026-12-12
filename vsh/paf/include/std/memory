@@ -9,6 +9,16 @@
 
 namespace paf {
 
+#ifdef PAF_INTRUSIVE_PTR_RELEASE_FN
+/* the object's reference given back, as boost's intrusive_ptr does it (out of line in
+   bgcopy_result_browser's -O0 build, 0x81002B84 and 0x81002B94) */
+template<class T>
+inline void intrusive_ptr_release(T *ptr)
+{
+	ptr->Release();
+}
+#endif
+
 template<class T>
 class intrusive_ptr {
 public:
@@ -40,7 +50,11 @@ public:
 	~intrusive_ptr()
 	{
 		if (m_ptr != NULL)
+#ifdef PAF_INTRUSIVE_PTR_RELEASE_FN
+			intrusive_ptr_release(m_ptr);
+#else
 			m_ptr->Release();
+#endif
 	}
 
 	intrusive_ptr &operator=(const intrusive_ptr &src)

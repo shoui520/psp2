@@ -8,6 +8,8 @@
  * The application's settings, from its build:
  *   PAF_PRX_LOADER_HEAP_SIZE		the global heap's size
  *   PAF_PRX_LOADER_RESERVED0/1		ScePafInit's reserved words
+ *   PAF_PRX_LOADER_STUB_SYSMODULE	the sysmodule call taken from libSceSysmodule_stub's
+ *					wrapper (built with the module) instead of a header copy
  */
 #include <stddef.h>
 #include <scetypes.h>
@@ -15,6 +17,9 @@
 #include <libkernel/libkernel.h>
 
 #include "module.h"
+#ifdef PAF_PRX_LOADER_STUB_SYSMODULE
+#include "sysmodule_internal_arg.h"
+#endif
 
 #ifndef PAF_PRX_LOADER_HEAP_SIZE
 #define PAF_PRX_LOADER_HEAP_SIZE	0x500000
@@ -39,6 +44,7 @@ SceInt32 pafPrxLoaderReserved1 = PAF_PRX_LOADER_RESERVED1;
 SceInt32 pafPrxLoaderHeapAlignment;
 SceInt32 pafPrxLoaderHeapDisableAssertOnAllocFailure;
 
+#ifndef PAF_PRX_LOADER_STUB_SYSMODULE
 /* the sysmodule call with the module's status: a header function, out of line */
 __attribute__((noinline)) inline int pafPrxLoaderLoadModule(SceUInt32 id, SceSize args, void *argp,
 							   SceUInt32 flags, int *status)
@@ -62,6 +68,7 @@ __attribute__((noinline)) int pafPrxLoaderUnloadModule(SceUInt32 id, SceSize arg
 	return sceSysmoduleUnloadModuleInternalWithArg(id, args, argp, &opt);
 }
 #endif
+#endif
 
 class PafPrxLoader {
 public:
@@ -79,8 +86,13 @@ public:
 		init.global_heap_disable_assert_on_alloc_failure =
 			pafPrxLoaderHeapDisableAssertOnAllocFailure;
 		status = (int)PAF_PRX_LOADER_STATUS_UNSET;
+#ifdef PAF_PRX_LOADER_STUB_SYSMODULE
+		ret = sceSysmoduleLoadModuleInternalWithArgUser(SCE_SYSMODULE_INTERNAL_PAF, sizeof(init),
+								&init, 0, &status);
+#else
 		ret = pafPrxLoaderLoadModule(SCE_SYSMODULE_INTERNAL_PAF, sizeof(init), &init, 0,
 					     &status);
+#endif
 		if ((ret | status) != 0) {
 			sceClibPrintf("[PAF PRX Loader] Failed to load the PAF prx. (return value 0x%x, result code 0x%x)\n",
 				      ret, status);

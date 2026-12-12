@@ -216,7 +216,11 @@ public:
 	{
 		_Tidy();
 		if (head != NULL)
+#ifdef PAF_TREE_EXACT_O0
+			alloc.deallocate(head, 1);
+#else
 			PAF_NODE_FREE(head);
+#endif
 #ifndef PAF_BUILD_2014
 		head = (_Node *)-1;
 		count = (size_type)-1;
@@ -286,6 +290,25 @@ public:
 	/* the node itself unlinked and deleted (libpaf_web_map_view's location answers call it
 	   for an iterator's node) */
 	void _Erase(_Node *erasednode);
+
+#ifdef PAF_TREE_EXACT_O0
+	/* the head's links: the root, the leftmost and the rightmost node (out of line in Sony's
+	   -O0 builds, bgcopy_result_browser's 0x81002DB4..0x81002DD0) */
+	_Node *&_Root()
+	{
+		return head->parent;
+	}
+
+	_Node *&_Lmost()
+	{
+		return head->left;
+	}
+
+	_Node *&_Rmost()
+	{
+		return head->right;
+	}
+#endif
 
 	_Node *head;
 	size_type count;
@@ -590,6 +613,32 @@ void _Tree<_Traits>::_Tidy()
 		return;
 #endif
 
+#ifdef PAF_TREE_EXACT_O0
+	_Node *node = _Lmost();
+
+	while (!node->isnil) {
+		if (!node->left->isnil) {
+			node = node->left;
+		} else if (!node->right->isnil) {
+			node = node->right;
+		} else {
+			_Node *parent = node->parent;
+
+			if (!node->parent->isnil) {
+				if (node->parent->left == node)
+					node->parent->left = head;
+				else
+					node->parent->right = head;
+			}
+			alloc.destroy(node);
+			alloc.deallocate(node, 1);
+			node = parent;
+		}
+	}
+	_Root() = head;
+	_Lmost() = head;
+	_Rmost() = head;
+#else
 	_Node *node = head->left;
 
 	while (!node->isnil) {
@@ -614,6 +663,7 @@ void _Tree<_Traits>::_Tidy()
 	head->parent = head;
 	head->left = head;
 	head->right = head;
+#endif
 	count = 0;
 }
 
