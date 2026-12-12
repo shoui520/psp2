@@ -22,13 +22,14 @@ class BeEvent;
 class BePortBase;
 
 /*
- * Answers a factory's request for a setting by name; component and port are the upstream ones the
- * new component is to connect to, or 0. False when the setting has no value.
+ * Answers a factory's request for a setting by name; component is the upstream one the new
+ * component is to connect to and event the event that asks for it, or 0. False when the setting
+ * has no value.
  */
 class BeParamProvider {
 public:
 	virtual ~BeParamProvider() {}
-	virtual bool GetParam(const char *name, BeAvComponent *component, BePortBase *port,
+	virtual bool GetParam(const char *name, BeAvComponent *component, BeEvent *event,
 		BePropertyValue *value) = 0;
 };
 
@@ -71,31 +72,31 @@ public:
 #define BE_FACTORY_STACK_SIZE_MIN	0x2000
 #define BE_FACTORY_STACK_SIZE_MAX	0x40000
 
-BeAvComponent *beFactoryCreateIstreamsrc(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateIstreamsrc(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateIstreamsrcPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateRingbuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateRingbuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateRingbufPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateTsdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateTsdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateTsdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateIsobmfdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateIsobmfdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateIsobmfdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateAuman(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAuman(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateAumanPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateAubuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAubuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateAubufPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateAvcdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAvcdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 /* The input port every decoder's port function makes: one taking coded access units. */
 BePortBase *beFactoryCreateDecoderPort(BeAvComponent *component, BeAvComponent *peer,
@@ -103,55 +104,55 @@ BePortBase *beFactoryCreateDecoderPort(BeAvComponent *component, BeAvComponent *
 BePortBase *beFactoryCreateAvcdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
 /* BECore has no MPEG-2 video decoder: its creator makes nothing. */
-BeAvComponent *beFactoryCreateM2vdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateM2vdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateM2vdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
 
-BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateAacdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateMp3decPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
 
 /* BECore has no AC-3, E-AC-3 or M2BC decoder: their creators make nothing. */
-BeAvComponent *beFactoryCreateAc3dec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAc3dec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateAc3decPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateDdpdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateDdpdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateDdpdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateM2bcdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateM2bcdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateM2bcdecPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 
 BePortBase *beFactoryCreateVframebufPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
-BeAvComponent *beFactoryCreateAframebuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAframebuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateAframebufPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
 
-BeAvComponent *beFactoryCreateAvsync(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAvsync(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 /* Input ports for the video and audio frames, output ports for the streams it got ready. */
 BePortBase *beFactoryCreateAvsyncPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
 
-BeAvComponent *beFactoryCreateClosedCaption(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateClosedCaption(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 BePortBase *beFactoryCreateClosedCaptionPort(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);
 
-typedef BeAvComponent *(*BeFactoryCreator)(BeAvComponent *component, BePortBase *port,
+typedef BeAvComponent *(*BeFactoryCreator)(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider);
 typedef BePortBase *(*BeFactoryPortCreator)(BeAvComponent *component, BeAvComponent *peer,
 	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind);

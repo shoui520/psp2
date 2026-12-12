@@ -24,7 +24,7 @@
 #include "be_vdec.h"
 #include "be_vframebuf_property.h"
 
-BeAvComponent *beFactoryCreateIstreamsrc(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateIstreamsrc(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *source = 0;
@@ -53,12 +53,12 @@ BeAvComponent *beFactoryCreateIstreamsrc(BeAvComponent *component, BePortBase *p
 			BeIstreamCloseOptProperty *closeProperty;
 
 			if (!properties->Init() ||
-			    !provider->GetParam("istreamurl", component, port, &url) ||
-			    !provider->GetParam("istreamperm", component, port, &permission) ||
-			    !provider->GetParam("istreamoption", component, port, &option) ||
-			    !provider->GetParam("istreaminstance", component, port, &instance))
+			    !provider->GetParam("istreamurl", component, event, &url) ||
+			    !provider->GetParam("istreamperm", component, event, &permission) ||
+			    !provider->GetParam("istreamoption", component, event, &option) ||
+			    !provider->GetParam("istreaminstance", component, event, &instance))
 				break;
-			found = provider->GetParam("istreamcloseopt", component, port, &closeOption);
+			found = provider->GetParam("istreamcloseopt", component, event, &closeOption);
 			urlValue = url.value.string;
 			optionData = option.value.binary.data;
 			permissionValue = permission.value.uint32Value;
@@ -181,7 +181,7 @@ BePortBase *beFactoryCreateIstreamsrcPort(BeAvComponent *component, BeAvComponen
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateRingbuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateRingbuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *ringbuf = 0;
@@ -226,12 +226,12 @@ BeAvComponent *beFactoryCreateRingbuf(BeAvComponent *component, BePortBase *port
 				break;
 			tempUrl.value.string = 0;
 			tempUrl.type = BE_PROPERTY_TYPE_STRING;
-			if (!provider->GetParam("ringbuf-rchunksize", component, port, &chunkSize) ||
-			    !provider->GetParam("ringbuf-size", component, port, &size) ||
-			    !provider->GetParam("ringbuf-center", component, port, &center) ||
-			    !provider->GetParam("ringbuf-flushwait", component, port, &flushWait))
+			if (!provider->GetParam("ringbuf-rchunksize", component, event, &chunkSize) ||
+			    !provider->GetParam("ringbuf-size", component, event, &size) ||
+			    !provider->GetParam("ringbuf-center", component, event, &center) ||
+			    !provider->GetParam("ringbuf-flushwait", component, event, &flushWait))
 				break;
-			provider->GetParam("ringbuf-temppurl", component, port, &tempUrl);
+			provider->GetParam("ringbuf-temppurl", component, event, &tempUrl);
 			chunkSizeValue = chunkSize.value.uint32Value;
 			property = 0;
 			sizeValue = size.value.uint32Value;
@@ -367,7 +367,7 @@ BePortBase *beFactoryCreateRingbufPort(BeAvComponent *component, BeAvComponent *
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateTsdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateTsdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *tsdec = 0;
@@ -403,7 +403,7 @@ BeAvComponent *beFactoryCreateTsdec(BeAvComponent *component, BePortBase *port,
 			BePropertyValue priorityValue;
 
 			if (!properties->Init() ||
-			    !provider->GetParam("tsdecopt", component, port, &option))
+			    !provider->GetParam("tsdecopt", component, event, &option))
 				break;
 			optionValue = (BeTsdecOption *)option.value.binary.data;
 
@@ -508,7 +508,7 @@ BePortBase *beFactoryCreateTsdecPort(BeAvComponent *component, BeAvComponent *pe
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateIsobmfdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateIsobmfdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *isobmfdec = 0;
@@ -564,8 +564,8 @@ BeAvComponent *beFactoryCreateIsobmfdec(BeAvComponent *component, BePortBase *po
 			BePropertyValue priorityValue;
 
 			if (!properties->Init() ||
-			    !provider->GetParam("isobmf-pagesize", component, port, &pageSize) ||
-			    !provider->GetParam("isobmfdec-auto-rewind", component, port, &autoRewind))
+			    !provider->GetParam("isobmf-pagesize", component, event, &pageSize) ||
+			    !provider->GetParam("isobmfdec-auto-rewind", component, event, &autoRewind))
 				break;
 			pageSizeValue = pageSize.value.uint32Value;
 			autoRewindValue = autoRewind.value.uint8Value;
@@ -688,7 +688,7 @@ BePortBase *beFactoryCreateIsobmfdecPort(BeAvComponent *component, BeAvComponent
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateAuman(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAuman(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *auman = 0;
@@ -718,11 +718,11 @@ BeAvComponent *beFactoryCreateAuman(BeAvComponent *component, BePortBase *port,
 			BePropertyValue priorityValue;
 
 			if (!properties->Init() ||
-			    !provider->GetParam("auman-policy-au-accumulate", component, port, &accumulate) ||
-			    !provider->GetParam("auman-policy-au-accumulate-time-gap", component, port,
+			    !provider->GetParam("auman-policy-au-accumulate", component, event, &accumulate) ||
+			    !provider->GetParam("auman-policy-au-accumulate-time-gap", component, event,
 				    &accumulateTimeGap) ||
-			    !provider->GetParam("auman-policy-au-buffering", component, port, &buffering) ||
-			    !provider->GetParam("auman-policy-au-buffering-val", component, port,
+			    !provider->GetParam("auman-policy-au-buffering", component, event, &buffering) ||
+			    !provider->GetParam("auman-policy-au-buffering-val", component, event,
 				    &bufferingValue))
 				break;
 			property = 0;
@@ -843,7 +843,7 @@ BePortBase *beFactoryCreateAumanPort(BeAvComponent *component, BeAvComponent *pe
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateAubuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAubuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *aubuf = 0;
@@ -859,8 +859,8 @@ BeAvComponent *beFactoryCreateAubuf(BeAvComponent *component, BePortBase *port,
 		return 0;
 	size = 0;
 	maxRecursion = 50;
-	if (!provider->GetParam("aubuf-elemtype", component, port, &elemType) ||
-	    !provider->GetParam("aubuf", component, port, &aubufId))
+	if (!provider->GetParam("aubuf-elemtype", component, event, &elemType) ||
+	    !provider->GetParam("aubuf", component, event, &aubufId))
 		return 0;
 	if (beStreamKindIsDemux(elemType.value.int32Value)) {
 		param = beParamGet(BE_PARAM_DEMUX_BUFFER_SIZE);
@@ -991,7 +991,7 @@ BePortBase *beFactoryCreateAubufPort(BeAvComponent *component, BeAvComponent *pe
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateAvcdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAvcdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *avcdec = 0;
@@ -1030,16 +1030,16 @@ BeAvComponent *beFactoryCreateAvcdec(BeAvComponent *component, BePortBase *port,
 	param = beParamGet(BE_PARAM_AVCDEC_AU_INSERT_WAIT);
 	if (param != 0)
 		auInsertWait = param->value;
-	if (!provider->GetParam("avc-refframes", component, port, &refFrames) ||
-	    !provider->GetParam("avc-max-width", component, port, &maxWidth) ||
-	    !provider->GetParam("avc-max-height", component, port, &maxHeight))
+	if (!provider->GetParam("avc-refframes", component, event, &refFrames) ||
+	    !provider->GetParam("avc-max-width", component, event, &maxWidth) ||
+	    !provider->GetParam("avc-max-height", component, event, &maxHeight))
 		return 0;
 	/* The decoder's memory is the engine's to give; it defaults to none. */
-	if (!provider->GetParam("avc-dmem-offset", component, port, &dmemOffset)) {
+	if (!provider->GetParam("avc-dmem-offset", component, event, &dmemOffset)) {
 		dmemOffset.type = BE_PROPERTY_TYPE_INT64;
 		dmemOffset.value.int64Value = 0;
 	}
-	if (!provider->GetParam("avc-dmem-size", component, port, &dmemSize)) {
+	if (!provider->GetParam("avc-dmem-size", component, event, &dmemSize)) {
 		dmemSize.type = BE_PROPERTY_TYPE_UINT64;
 		dmemSize.value.uint64Value = 0;
 	}
@@ -1199,7 +1199,7 @@ BePortBase *beFactoryCreateAvcdecPort(BeAvComponent *component, BeAvComponent *p
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateM2vdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateM2vdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	return 0;
@@ -1211,7 +1211,7 @@ BePortBase *beFactoryCreateM2vdecPort(BeAvComponent *component, BeAvComponent *p
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *aacdec = 0;
@@ -1239,9 +1239,9 @@ BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BePortBase *port,
 	/* Whether to pass the bitstream through is asked for but not used. */
 	bypass.value.uint32Value = 0;
 	bypass.type = BE_PROPERTY_TYPE_UINT32;
-	provider->GetParam("a-bs-bypass", component, port, &bypass);
-	if (!provider->GetParam("aac-adts-flag", component, port, &adtsFlag) ||
-	    !provider->GetParam("aac-initwith-sbrflag", component, port, &sbrFlag))
+	provider->GetParam("a-bs-bypass", component, event, &bypass);
+	if (!provider->GetParam("aac-adts-flag", component, event, &adtsFlag) ||
+	    !provider->GetParam("aac-initwith-sbrflag", component, event, &sbrFlag))
 		return 0;
 	properties = new BePropertySet;
 	if (properties != 0) {
@@ -1337,7 +1337,7 @@ BePortBase *beFactoryCreateAacdecPort(BeAvComponent *component, BeAvComponent *p
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *mp3dec = 0;
@@ -1364,8 +1364,8 @@ BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BePortBase *port,
 	/* Whether to pass the bitstream through is asked for but not used. */
 	bypass.value.uint32Value = 0;
 	bypass.type = BE_PROPERTY_TYPE_UINT32;
-	provider->GetParam("a-bs-bypass", component, port, &bypass);
-	if (!provider->GetParam("mp3-version", component, port, &version))
+	provider->GetParam("a-bs-bypass", component, event, &bypass);
+	if (!provider->GetParam("mp3-version", component, event, &version))
 		return 0;
 	properties = new BePropertySet;
 	if (properties != 0) {
@@ -1446,7 +1446,7 @@ BePortBase *beFactoryCreateMp3decPort(BeAvComponent *component, BeAvComponent *p
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateAc3dec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAc3dec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	return 0;
@@ -1458,7 +1458,7 @@ BePortBase *beFactoryCreateAc3decPort(BeAvComponent *component, BeAvComponent *p
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateDdpdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateDdpdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	return 0;
@@ -1470,7 +1470,7 @@ BePortBase *beFactoryCreateDdpdecPort(BeAvComponent *component, BeAvComponent *p
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateM2bcdec(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateM2bcdec(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	return 0;
@@ -1482,7 +1482,7 @@ BePortBase *beFactoryCreateM2bcdecPort(BeAvComponent *component, BeAvComponent *
 	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
-BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *vframebuf = 0;
@@ -1508,10 +1508,10 @@ BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BePortBase *po
 			BeVframebufAlignProperty *alignProperty;
 
 			if (!properties->Init() ||
-			    !provider->GetParam("vframebuf-size", component, port, &size) ||
-			    !provider->GetParam("vframebuf-count", component, port, &count) ||
-			    !provider->GetParam("vframebuf-hold-cnt", component, port, &holdCount) ||
-			    !provider->GetParam("vframebuf-extbuf", component, port, &extBuf))
+			    !provider->GetParam("vframebuf-size", component, event, &size) ||
+			    !provider->GetParam("vframebuf-count", component, event, &count) ||
+			    !provider->GetParam("vframebuf-hold-cnt", component, event, &holdCount) ||
+			    !provider->GetParam("vframebuf-extbuf", component, event, &extBuf))
 				break;
 			/* The engine hands over its own "vframebuf-extbuf" property, which the set takes. */
 			if (extBuf.type == BE_PROPERTY_TYPE_OBJECT && extBuf.value.object != 0 &&
@@ -1617,7 +1617,7 @@ BePortBase *beFactoryCreateVframebufPort(BeAvComponent *component, BeAvComponent
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateAframebuf(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAframebuf(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *aframebuf = 0;
@@ -1633,8 +1633,8 @@ BeAvComponent *beFactoryCreateAframebuf(BeAvComponent *component, BePortBase *po
 	param = beParamGet(BE_PARAM_AFRAMEBUF_SIZE);
 	if (param != 0)
 		size = param->value;
-	if (!provider->GetParam("aframebuf-count", component, port, &count) ||
-	    !provider->GetParam("aframebuf-hold-cnt", component, port, &holdCount))
+	if (!provider->GetParam("aframebuf-count", component, event, &count) ||
+	    !provider->GetParam("aframebuf-hold-cnt", component, event, &holdCount))
 		return 0;
 	properties = new BePropertySet;
 	if (properties != 0) {
@@ -1759,7 +1759,7 @@ BePortBase *beFactoryCreateAframebufPort(BeAvComponent *component, BeAvComponent
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateAvsync(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateAvsync(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *avsync = 0;
@@ -1938,7 +1938,7 @@ BePortBase *beFactoryCreateAvsyncPort(BeAvComponent *component, BeAvComponent *p
 	return 0;
 }
 
-BeAvComponent *beFactoryCreateClosedCaption(BeAvComponent *component, BePortBase *port,
+BeAvComponent *beFactoryCreateClosedCaption(BeAvComponent *component, BeEvent *event,
 	BeEventListener *owner, BeParamProvider *provider)
 {
 	BeAvComponent *closedCaption = 0;

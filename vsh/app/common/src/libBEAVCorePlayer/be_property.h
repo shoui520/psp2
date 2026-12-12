@@ -214,6 +214,30 @@ public:
 		return true;
 	}
 
+	/* The index of item, searching from the front; -1 when the array lacks it. */
+	int Find(T item)
+	{
+		T *items;
+		int index;
+		int count;
+
+		Lock();
+		if (m_items == 0 || item == 0) {
+			Unlock();
+			return -1;
+		}
+		count = Count();
+		items = m_items;
+		for (index = 0; index < count; index++) {
+			if (item == items[index]) {
+				Unlock();
+				return index;
+			}
+		}
+		Unlock();
+		return -1;
+	}
+
 	/* The index of item, searching from both ends at once; -1 when the array lacks it. */
 	int IndexOf(T item)
 	{

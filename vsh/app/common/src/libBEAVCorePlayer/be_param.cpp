@@ -4,6 +4,7 @@
  */
 #include <stdarg.h>
 #include "be_param.h"
+#include "be_player_engine.h"
 
 static BeParam s_params[BE_PARAM_COUNT];
 static bool s_paramsInitialized;
@@ -83,6 +84,32 @@ static BeBufferAllocFunc s_bufferAllocFunc[2] = { 0, 0 };
 static BeFreeFunc s_bufferFreeFunc[2] = { 0, 0 };
 static BeBufferAllocOverrideFunc s_bufferAllocOverride[2] = { 0, 0 };
 static BeBufferFreeOverrideFunc s_bufferFreeOverride[2] = { 0, 0 };
+
+void beAvpNotifyCompInitFail(BePlayerEngine *engine, BePlayerEngineObserver *observer,
+	int streamKind, int descKind, SceInt64 value)
+{
+	if (observer != 0 && engine != 0) {
+		BeAvpCompInitFailEvent event;
+
+		event.m_data.streamKind = streamKind;
+		event.m_data.descKind = descKind;
+		event.m_data.value = value;
+		observer->OnEvent(engine, &event);
+	}
+}
+
+void beAvpNotifyPlugMportFail(BePlayerEngine *engine, BePlayerEngineObserver *observer, int kind,
+	int descKind, int reason)
+{
+	if (observer != 0 && engine != 0) {
+		BeAvpPlugMportFailEvent event;
+
+		event.m_data.kind = kind;
+		event.m_data.descKind = descKind;
+		event.m_data.reason = reason;
+		observer->OnEvent(engine, &event);
+	}
+}
 
 void beSetBufferAllocator(BeBufferAllocFunc allocFunc, BeFreeFunc freeFunc)
 {

@@ -237,20 +237,65 @@ public:
 /* The clock's times and the real time they were taken at. */
 class BeAvsyncClock {
 public:
+	BeAvsyncClock()
+	{
+		times.pts = (SceUInt64)-1;
+		times.dts = (SceUInt64)-1;
+		times.invalidTime = (SceUInt64)-1;
+		realTime = 0;
+	}
+
 	virtual ~BeAvsyncClock() {}
 
 	BeAuTimes times;
 	SceUInt64 realTime;
 };
 
+/* BE_AVSYNC_MESSAGE_SET_CLOCK, or BE_AVSYNC_MESSAGE_GET_CLOCK to read the clock back. */
 class BeAvsyncClockMessage : public BeMessage {
 public:
+	BeAvsyncClockMessage()
+	{
+		Renew(BE_AVSYNC_MESSAGE_GET_CLOCK);
+	}
+
 	BeAvsyncClock m_clock;
+};
+
+/* What BE_AVSYNC_MESSAGE_GET_START_TIMES fills: the times the streams started at. */
+class BeAvsyncStartTimes {
+public:
+	BeAvsyncStartTimes()
+	{
+		times.pts = (SceUInt64)-1;
+		times.dts = (SceUInt64)-1;
+		times.invalidTime = (SceUInt64)-1;
+	}
+
+	virtual ~BeAvsyncStartTimes() {}
+
+	BeAuTimes times;
+};
+
+class BeAvsyncStartTimesMessage : public BeMessage {
+public:
+	BeAvsyncStartTimesMessage()
+	{
+		Renew(BE_AVSYNC_MESSAGE_GET_START_TIMES);
+	}
+
+	BeAvsyncStartTimes m_request;
 };
 
 /* A video renderer's question: whether to show the next frame of its stream. */
 class BeAvsyncVideoRequest {
 public:
+	BeAvsyncVideoRequest()
+	{
+		streamId = -1;
+		playedTime = 0;
+	}
+
 	virtual ~BeAvsyncVideoRequest() {}
 
 	int streamId;
@@ -260,12 +305,25 @@ public:
 
 class BeAvsyncVideoMessage : public BeMessage {
 public:
+	BeAvsyncVideoMessage()
+	{
+		Renew(BE_AVSYNC_MESSAGE_SYNC_VIDEO);
+	}
+
 	BeAvsyncVideoRequest m_request;
 };
 
 /* An audio renderer's question: whether to play the next frame of its stream. */
 class BeAvsyncAudioRequest {
 public:
+	BeAvsyncAudioRequest()
+	{
+		streamId = -1;
+		reserved[0] = 0;
+		reserved[1] = 0;
+		playedTime = 0;
+	}
+
 	virtual ~BeAvsyncAudioRequest() {}
 
 	int streamId;
@@ -276,6 +334,11 @@ public:
 
 class BeAvsyncAudioMessage : public BeMessage {
 public:
+	BeAvsyncAudioMessage()
+	{
+		Renew(BE_AVSYNC_MESSAGE_SYNC_AUDIO);
+	}
+
 	BeAvsyncAudioRequest m_request;
 };
 

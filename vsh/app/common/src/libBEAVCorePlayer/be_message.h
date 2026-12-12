@@ -106,6 +106,19 @@ public:
 	SceUInt64 m_argument;	/* left unset by every sender of a plain command */
 };
 
+/*
+ * A message that carries nothing but its id, one class for each id: the commands the engines
+ * send their source and the messages that pause and resume the ports.
+ */
+template <int ID>
+class BeIdMessage : public BeMessage {
+public:
+	BeIdMessage()
+	{
+		Renew(ID);
+	}
+};
+
 /* Sent on through the output ports when the input reached its end. */
 class BeEndOfStreamMessage : public BeMessage {
 public:
@@ -133,6 +146,14 @@ public:
 /* What BE_COMMAND_SEEK carries. */
 class BeSeekRequest {
 public:
+	BeSeekRequest()
+	{
+		fields = 0;
+		mode = 100;
+		timeMs = -1;
+		offsetMs = 0;
+	}
+
 	virtual ~BeSeekRequest() {}
 
 	SceUInt32 fields;		/* which of the next three the command carries */
@@ -143,6 +164,11 @@ public:
 
 class BeSeekMessage : public BeMessage {
 public:
+	BeSeekMessage()
+	{
+		Renew(BE_COMMAND_SEEK);
+	}
+
 	BeSeekRequest m_seek;
 };
 

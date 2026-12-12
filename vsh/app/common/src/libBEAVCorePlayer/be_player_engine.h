@@ -11,6 +11,8 @@
 
 #include <scetypes.h>
 #include "be_object.h"
+#include "be_event.h"
+#include "be_os.h"
 
 /* The interface kind an engine answers GetInterface with. */
 #define BE_PLAYER_ENGINE_KIND		80000000
@@ -26,6 +28,8 @@
 #define BE_PLAYER_ENGINE_STATE_PLAYING	0x04
 #define BE_PLAYER_ENGINE_STATE_PAUSED	0x02
 #define BE_PLAYER_ENGINE_STATE_STOPPED	0x01
+/* the last frame came out: set with STOPPED, kept by Stop */
+#define BE_PLAYER_ENGINE_STATE_ENDED	0x20
 #define BE_PLAYER_ENGINE_STATE_SUSPENDED 0x40
 
 /* The play speed in percent GetPlaySpeed returns for normal playback. */
@@ -36,7 +40,25 @@ struct BeStreamOption;
 struct BePlayerVideoInfo;
 class BePayload;
 struct BePlayerCaptionInfo;
-struct BePlayerTrackInfo;
+
+class BePlayerEngine;
+class BeEvent;
+class BeParamProvider;
+class BePropertySet;
+
+/*
+ * The owner an engine reports to: its play state whenever it changes, and the events of
+ * beAvpNotifyCompInitFail and beAvpNotifyPlugMportFail. Slots 3 and 4 are never called in this
+ * library; their signatures are unknown and only their places are kept.
+ */
+class BePlayerEngineObserver {
+public:
+	virtual ~BePlayerEngineObserver() {}
+	virtual void OnStateChanged(BePlayerEngine *engine, int state) = 0;
+	virtual void ReservedSlot3() = 0;
+	virtual void ReservedSlot4() = 0;
+	virtual void OnEvent(BePlayerEngine *engine, BeEvent *event) = 0;
+};
 
 /*
  * The settings an engine is opened with. Each engine takes a parameter object of its own class
@@ -45,41 +67,65 @@ struct BePlayerTrackInfo;
  */
 class BePlayerEngineParam {
 public:
+	BePlayerEngineParam()
+	{
+		audioEnabled = true;
+		captionEnabled = false;
+		audioOutput = false;
+		aframebufCount = 48;
+		vframebufHoldCount = 1;
+		aframebufHoldCount = 1;
+		frameBufferMemory = 0;
+		frameBuffers = 0;
+		streamOption = 0;
+		streamOptionSize = 0;
+		observer = 0;
+		maxDecodeWidth = -1;
+		maxDecodeHeight = -1;
+		maxFrameRate = -1;
+		avcProfileLevel = -1;
+		m2vProfileLevel = -1;
+		paramProvider = 0;
+		decoderMemoryOffset = 0;
+		decoderMemorySize = 0;
+		bufferTime = 0;
+	}
+
 	virtual ~BePlayerEngineParam() {}
 
-	bool videoEnabled;		/* +4, the player's default 1 */
-	bool audioOnly;			/* +5 */
-	bool audioEnabled;		/* +6, the player's default 1 */
+	bool audioEnabled;		/* +4: play the audio track */
+	bool captionEnabled;		/* +5: decode the caption track */
+	bool audioOutput;		/* +6: the host plays audio; without it audio cannot start */
 	SceUInt16 maxWidth;		/* the video frame buffers' size */
 	SceUInt16 maxHeight;
-	SceUInt8 frameBufferCount;
-	SceUInt8 frameBufferAlignment;	/* the player's default 48 */
-	bool syncEnabled;		/* +14, the player's default 1 */
-	bool decodeEnabled;		/* +15, the player's default 1 */
-	void *frameBufferMemory;	/* the host's frame buffers, or 0 */
-	void **frameBuffers;		/* frameBufferCount buffers, or 0 */
+	SceInt8 vframebufCount;
+	SceInt8 aframebufCount;	/* the player's default 48 */
+	SceInt8 vframebufHoldCount;	/* the player's default 1 */
+	SceInt8 aframebufHoldCount;	/* the player's default 1 */
+	void *frameBufferMemory;	/* the host's frame buffers in one block, or 0 */
+	void **frameBuffers;		/* vframebufCount buffers, or 0 */
 	const BeStreamOption *streamOption;
 	int streamOptionSize;
-	int streamFlags;
-	SceUInt16 videoProgram;		/* program and elementary ids, 0xFFFF for the first one */
-	SceUInt16 videoStream;
-	SceUInt16 audioStream;
-	int videoTrack;			/* track ids, -1 for the first one */
-	int audioTrack;
-	int startFlags;
-	SceInt64 startTime;		/* microseconds */
-	SceInt64 endTime;
+	BePlayerEngineObserver *observer;
+	SceInt16 maxDecodeWidth;	/* the decoders' limits, -1 when the host sets none */
+	SceInt16 maxDecodeHeight;
+	SceInt16 maxFrameRate;		/* frames a second */
+	int avcProfileLevel;		/* profile_idc << 16 | level_idc, or -1 */
+	int m2vProfileLevel;		/* the same for MPEG-2 video */
+	BeParamProvider *paramProvider;	/* asked first for the components' settings, or 0 */
+	SceUInt64 decoderMemoryOffset;	/* the decoders' memory block, or 0 */
+	SceUInt64 decoderMemorySize;
 	SceInt64 bufferTime;
 	int type;			/* BE_PLAYER_ENGINE_TYPE_* */
 };
 
 /*
- * The interface of an engine. Every engine is a BeObject of kind BE_PLAYER_ENGINE_KIND; the
- * methods with bodies are the defaults of the engines that do not override them.
+ * The interface of an engine. Every engine is a BeObject of kind BE_PLAYER_ENGINE_KIND. The
+ * interface has no code of its own: the MP4 and TS engines override every method.
  */
 class BePlayerEngine : public BeObject {
 public:
-	virtual ~BePlayerEngine() {}
+	virtual ~BePlayerEngine() = 0;
 
 	static int GetVersion()
 	{
@@ -91,22 +137,10 @@ public:
 		return kind == BE_PLAYER_ENGINE_KIND;
 	}
 
-	virtual bool GetInterface(BeInterface *iface)
-	{
-		if (this == 0 || iface == 0)
-			return false;
-		iface->object = this;
-		iface->kind = BE_PLAYER_ENGINE_KIND;
-		iface->getVersion = GetVersion;
-		iface->isKindOf = IsKindOf;
-		return true;
-	}
+	virtual bool GetInterface(BeInterface *iface) = 0;
 
 	/* BE_PLAYER_ENGINE_TYPE_* */
-	virtual int GetType()
-	{
-		return BE_PLAYER_ENGINE_TYPE_NONE;
-	}
+	virtual int GetType() = 0;
 
 	virtual bool Open(const char *url, const BePlayerEngineParam *param) = 0;
 	/* Opens an already opened stream; with closeStream, Close closes the stream too. */
@@ -118,39 +152,21 @@ public:
 	virtual bool Stop() = 0;
 
 	/* Mutes or unmutes the audio of a track (only track 0 exists). */
-	virtual bool SetMute(int track, bool mute)
-	{
-		return false;
-	}
+	virtual bool SetMute(int track, bool mute) = 0;
 
 	/* Plays at speed percent from position (milliseconds, -1 for the current one). */
-	virtual bool SetPlaySpeed(int speed, int position)
-	{
-		return false;
-	}
+	virtual bool SetPlaySpeed(int speed, int position) = 0;
 
-	virtual int GetPlaySpeed()
-	{
-		return BE_PLAYER_ENGINE_SPEED_NORMAL;
-	}
+	virtual int GetPlaySpeed() = 0;
 
 	/* Seeks at the current speed; the position in seconds. */
-	virtual bool SeekSeconds(int seconds)
-	{
-		return false;
-	}
+	virtual bool SeekSeconds(int seconds) = 0;
 
 	/* Seeks at the current speed and stops there; the position in milliseconds. */
-	virtual bool SeekStopped(int position)
-	{
-		return false;
-	}
+	virtual bool SeekStopped(int position) = 0;
 
 	/* Whether the opened source can be played. */
-	virtual bool IsPlayable()
-	{
-		return true;
-	}
+	virtual bool IsPlayable() = 0;
 
 	virtual int GetState() = 0;
 	virtual bool GetVideoInfo(BePlayerVideoInfo *info) = 0;
@@ -158,59 +174,102 @@ public:
 	virtual BePayload *GetAudioInfo() = 0;
 
 	/* Sets or clears BE_PLAYER_ENGINE_STATE_SUSPENDED. */
-	virtual bool SetSuspended(bool suspended)
-	{
-		return false;
-	}
+	virtual bool SetSuspended(bool suspended) = 0;
 
-	/* The video and audio tracks' descriptions and start times. */
-	virtual bool GetVideoTrack(BePlayerTrackInfo *info, SceInt64 *startTime)
-	{
-		return false;
-	}
+	/* The last video and audio frames' descriptions and the play position they were taken at. */
+	virtual bool GetVideoTrack(BePlayerVideoInfo *info, SceInt64 *position) = 0;
 
-	virtual bool GetAudioTrack(BePlayerTrackInfo *info, SceInt64 *startTime)
-	{
-		return false;
-	}
+	virtual bool GetAudioTrack(BePlayerVideoInfo *info, SceInt64 *position) = 0;
 
-	/* The opened stream's event source (its second base), or 0. */
-	virtual BeObject *GetStreamEventSource() = 0;
+	/* The opened stream's URL, or 0. */
+	virtual const char *GetUrl() = 0;
 	virtual int GetWidth() = 0;
 	virtual int GetHeight() = 0;
 	/* The play position and the duration in microseconds. */
-	virtual SceInt64 GetPosition() = 0;
+	virtual SceUInt64 GetPosition() = 0;
 
-	virtual SceInt64 GetDuration()
-	{
-		return 0;
-	}
+	virtual SceUInt64 GetDuration() = 0;
 
-	virtual int GetVideoTrackId()
-	{
-		return -1;
-	}
+	virtual int GetVideoTrackId() = 0;
 
-	virtual int GetAudioTrackId()
-	{
-		return -1;
-	}
+	virtual int GetAudioTrackId() = 0;
 
-	virtual BeStream *GetStream()
-	{
-		return 0;
-	}
+	virtual BeStream *GetStream() = 0;
 
-	/* The engine's component of a BeKind, with name when name is not 0; 0 if there is none. */
-	virtual BeObject *FindComponent(int kind, int index, const char *name)
-	{
-		return 0;
-	}
+	/* The engine's component of a BeKind whose properties match, or 0 if there is none. */
+	virtual BeObject *FindComponent(int kind, int index, BePropertySet *properties) = 0;
 
-	virtual bool HasComponent(BeObject *component)
-	{
-		return false;
-	}
+	virtual bool HasComponent(BeObject *component) = 0;
 };
+
+inline BePlayerEngine::~BePlayerEngine()
+{
+}
+
+/* The data of BE_EVENT_AVP_COMP_INIT_FAIL: the engine could not make a component. */
+class BeAvpCompInitFail {
+public:
+	BeAvpCompInitFail()
+	{
+		streamKind = -1;
+		descKind = 0;
+		value = 0;
+	}
+
+	virtual ~BeAvpCompInitFail() {}
+
+	int streamKind;			/* the stream the decoder was for, -1 for other components */
+	int descKind;			/* the descriptor kind of the port that asked for it */
+	SceInt64 value;
+};
+
+class BeAvpCompInitFailEvent : public BeEvent {
+public:
+	BeAvpCompInitFailEvent()
+	{
+		m_id = BE_EVENT_AVP_COMP_INIT_FAIL;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	BeAvpCompInitFail m_data;
+};
+
+/* Why a port could not be plugged in (BeAvpPlugMportFail::reason). */
+#define BE_AVP_PLUG_NO_PORT		1	/* the new component made no input port */
+#define BE_AVP_PLUG_NOT_CONNECTED	2	/* the ports would not connect */
+
+/* The data of BE_EVENT_AVP_PLUG_MPORT_FAIL: a component's port could not be plugged in. */
+class BeAvpPlugMportFail {
+public:
+	BeAvpPlugMportFail()
+	{
+		kind = 0;
+		descKind = 0;
+		reason = 0;
+	}
+
+	virtual ~BeAvpPlugMportFail() {}
+
+	int kind;			/* the BeKind of the component whose port it was */
+	int descKind;
+	int reason;			/* BE_AVP_PLUG_* */
+};
+
+class BeAvpPlugMportFailEvent : public BeEvent {
+public:
+	BeAvpPlugMportFailEvent()
+	{
+		m_id = BE_EVENT_AVP_PLUG_MPORT_FAIL;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	BeAvpPlugMportFail m_data;
+};
+
+/* Tell the observer, if there is one, that the engine could not build its graph. */
+void beAvpNotifyCompInitFail(BePlayerEngine *engine, BePlayerEngineObserver *observer,
+	int streamKind, int descKind, SceInt64 value);
+void beAvpNotifyPlugMportFail(BePlayerEngine *engine, BePlayerEngineObserver *observer, int kind,
+	int descKind, int reason);
 
 #endif

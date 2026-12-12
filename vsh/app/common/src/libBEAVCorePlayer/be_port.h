@@ -82,6 +82,16 @@ public:
 		return result;
 	}
 
+	/* Joins an output port to an input port; false unless they are that. */
+	static bool Connect(BePortBase *output, BePortBase *input)
+	{
+		if (output == 0 || output->m_isInput || input->m_isInput != true)
+			return false;
+		output->m_peer = input;
+		input->m_peer = output;
+		return true;
+	}
+
 	/* Pauses or resumes the port for messages 100 and 101 and sends message through it. */
 	static bool SendThrough(BePortBase *port, BeMessage *message)
 	{
@@ -443,7 +453,7 @@ public:
 	virtual ~BePortEventData() {}
 
 	BePortBase *port;
-	int descKind;
+	SceUInt32 descKind;
 };
 
 class BePortEvent : public BeEvent {

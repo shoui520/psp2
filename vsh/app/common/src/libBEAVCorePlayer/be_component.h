@@ -19,6 +19,7 @@
 #include "be_object.h"
 #include "be_event.h"
 #include "be_hash_map.h"
+#include "be_message.h"
 
 #define BE_COMPONENT_KIND		10000
 #define BE_COMPONENT_REGISTRY_KIND	1000001
@@ -28,7 +29,6 @@
 #define BE_MESSAGE_COMMAND_MIN	1
 #define BE_MESSAGE_COMMAND_MAX	1000
 
-class BeMessage;
 class BePortBase;
 class BePropertySet;
 class BeComponentInfo;
@@ -72,6 +72,22 @@ public:
 
 	virtual bool HandleMessage(BeMessage *message, BePortBase *port) = 0;
 	virtual bool HandleCommand(BeMessage *message) = 0;
+
+	/* Hands message to the component from no port: commands once per serial, the rest as messages. */
+	bool Dispatch(BeMessage *message)
+	{
+		bool result = true;
+
+		if (message->GetId() >= BE_MESSAGE_COMMAND_MIN && message->GetId() <= BE_MESSAGE_COMMAND_MAX) {
+			if (message->GetSerial() != m_lastSerial) {
+				result = HandleCommand(message);
+				m_lastSerial = message->GetSerial();
+			}
+		} else {
+			result = HandleMessage(message, 0);
+		}
+		return result;
+	}
 
 	int m_kind;
 	BePropertySet *m_properties;

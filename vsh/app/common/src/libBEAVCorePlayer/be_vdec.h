@@ -30,11 +30,13 @@
 #define BE_DESC_KIND_AU_VIDEO_SIZE	16004
 #define BE_DESC_KIND_VFRAME_CROP	16005
 #define BE_DESC_KIND_AU_CODEC_CONFIG	16500
+#define BE_DESC_KIND_VFRAME_REPEAT	19000
 
 /* Asks the component after a decoder for the buffer the next frame goes to. */
 #define BE_MESSAGE_VFRAME_BUFFER	15001
 
-/* The stream kind video decode errors are reported for. */
+/* The video stream kinds: decode errors and failed decoders are reported with them. */
+#define BE_STREAM_KIND_MPEG2_VIDEO	2
 #define BE_STREAM_KIND_AVC	4
 
 /* BeAuPictureData's picture types. */
@@ -288,6 +290,47 @@ public:
 	virtual ~BeVframeSizeDesc() {}
 
 	BeVframeSizeData m_data;
+};
+
+/*
+ * The data of BE_DESC_KIND_VFRAME_REPEAT: a frame handed out more than once, which of its count
+ * outputs the payload is and the time it is shown at (equal to invalidTime when it has none).
+ */
+class BeVframeRepeatData {
+public:
+	BeVframeRepeatData()
+	{
+		index = 0;
+		count = 0;
+		repeated = false;
+		dts = (SceUInt64)-1;
+		pts = (SceUInt64)-1;
+		invalidTime = (SceUInt64)-1;
+	}
+
+	virtual ~BeVframeRepeatData() {}
+
+	uint8_t index;
+	uint8_t count;
+	bool repeated;
+	SceUInt64 pts;
+	SceUInt64 dts;
+	SceUInt64 invalidTime;
+};
+
+class BeVframeRepeatDesc : public BeComponentDesc {
+public:
+	BeVframeRepeatDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_VFRAME_REPEAT;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeVframeRepeatDesc() {}
+
+	BeVframeRepeatData m_data;
 };
 
 /* The data of BE_DESC_KIND_AU_VIDEO_SIZE: the size the access units' sequence codes, in pixels. */

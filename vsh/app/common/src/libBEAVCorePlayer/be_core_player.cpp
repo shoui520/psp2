@@ -66,7 +66,7 @@ BePayload *BeCorePlayer::GetAudioInfo()
 SceUInt32 BeCorePlayer::GetPositionMs()
 {
 	if (m_engine)
-		return (SceUInt64)m_engine->GetPosition() / 1000;
+		return m_engine->GetPosition() / 1000;
 	if (HasStreamPlayer())
 		return (SceUInt64)m_streamPlayer->GetPosition() / 1000;
 	return 0;
@@ -75,7 +75,7 @@ SceUInt32 BeCorePlayer::GetPositionMs()
 SceUInt32 BeCorePlayer::GetDurationMs()
 {
 	if (m_engine)
-		return (SceUInt64)m_engine->GetDuration() / 1000;
+		return m_engine->GetDuration() / 1000;
 	if (HasStreamPlayer())
 		return (SceUInt64)m_streamPlayer->GetDuration() / 1000;
 	return 0;

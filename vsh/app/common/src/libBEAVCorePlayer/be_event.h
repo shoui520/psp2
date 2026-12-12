@@ -12,6 +12,8 @@
 #include "be_object.h"
 
 #define BE_EVENT_INTERFACE_KIND	100000
+/* The interface kind of an object that listens for events. */
+#define BE_EVENT_LISTENER_KIND	110000
 
 enum BeEventId {
 	BE_EVENT_INVALID = 0,
@@ -81,7 +83,12 @@ public:
 /* An object events are sent to, with the object that sends them. */
 class BeEventListener : public BeObject {
 public:
+	virtual ~BeEventListener() = 0;
 	virtual bool OnEvent(BeObject *sender, BeEvent *event) = 0;
 };
+
+inline BeEventListener::~BeEventListener()
+{
+}
 
 #endif

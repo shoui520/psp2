@@ -29,9 +29,12 @@
 /* Asks the component after a decoder for the buffer the next frame goes to. */
 #define BE_MESSAGE_AFRAME_BUFFER	15002
 
-/* The stream kinds decode errors are reported for. */
+/* The audio stream kinds: decode errors and failed decoders are reported with them. */
+#define BE_STREAM_KIND_AC3	10001
+#define BE_STREAM_KIND_M2BC	10006
 #define BE_STREAM_KIND_MP3	10007
 #define BE_STREAM_KIND_AAC	10008
+#define BE_STREAM_KIND_DDP	10010
 
 /* A decoder component; each component kind has its own. */
 template <int kind>
