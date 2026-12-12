@@ -171,8 +171,23 @@ struct HostAvchPropertyValue {
 	int reserved[2];
 };
 
+/* a property of one object, as avchGetPropertyValue gives it */
+struct HostAvchObjectProperty {
+	HostAvchPropertyValue value;
+};
+
 typedef paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyValue> >
-	HostAvchPropertyList;
+	HostAvchPropertyValueVector;
+
+/* an object's properties; the service sees the list as the vector it is */
+class HostAvchPropertyList : public HostAvchPropertyValueVector {
+public:
+	/* over heap, or the default heap without one */
+	explicit HostAvchPropertyList(void *heap)
+		: HostAvchPropertyValueVector(dbutil::Allocator<HostAvchPropertyValue>(heap))
+	{
+	}
+};
 
 struct HostAvchPropertyRequest {
 	paf::vector<SceUInt32> *folderProps;
@@ -195,18 +210,21 @@ struct HostAvchFlags {
 	SceUInt32 bits;
 };
 
+/* what avchInitialize sets the handler up with (field names as SceHostAvch reads them) */
 struct HostAvchInitParam {
-	int contentType;
-	dbutil::Connection *connection;
-	bool flag0;
-	bool flag1;
-	bool flag2;
-	bool flag3;
-	bool flag4;
-	bool flag5;
-	SceUInt8 pad[6];
-	int reserved0;
-	SceUInt8 extra[0x450];
+	int m_contentType;
+	dbutil::Connection *m_connection;	/* a database already open, else NULL */
+	bool m_loadSqlite;
+	bool m_loadDbutil;
+	bool m_loadBxce;
+	bool m_useMetagen;
+	bool m_loadMtpClient;
+	bool m_loadContentOperation;
+	bool m_loadNp;
+	bool m_removeTempDir;
+	bool m_runCleanup;
+	void *m_heap;
+	SceUInt8 m_settings[0x450];		/* cache, job queue and cleanup settings */
 };
 
 struct HostAvchTransferList {
@@ -290,23 +308,26 @@ struct HostAvchDuplicateEntry {
 	int pad;
 };
 
-struct HostAvchFileOpenParam {
-	SceUInt8 header[8];
-	SceUInt64 ohfi;
-	SceUInt8 tail[8];
-};
-
-class HostAvchFileStream {
+/* a file on the host, read through SceHostAvch (its HostAvchFile) */
+class HostAvchFile {
 public:
-	virtual ~HostAvchFileStream();
-	virtual int Reserved2() = 0;
-	virtual int Open(const HostAvchFileOpenParam *param) = 0;
-	virtual int Reserved4() = 0;
-	virtual int Reserved5() = 0;
-	virtual int Reserved6() = 0;
-	virtual int Reserved7() = 0;
-	virtual int Read(void *buf, SceSize size) = 0;
-	virtual SceInt64 Seek(SceInt64 offset, int whence) = 0;
+	/* what Open() takes */
+	class OpenArg {
+	public:
+		SceUInt32 m_fileType;
+		SceUInt64 m_ohfi;
+		SceSize m_readUnitSize;
+	};
+
+	virtual ~HostAvchFile();
+	virtual int Open(SceUInt64 ohfi);
+	virtual int Open(const OpenArg *param);
+	virtual int Close();
+	virtual bool IsOpened() const;
+	virtual bool IsEof() const;
+	virtual int Abort();
+	virtual int Read(void *buf, SceSize nbyte);
+	virtual SceInt64 Seek(SceInt64 offset, int whence);
 };
 
 /* Base handler hierarchy matching SceHostAvch ABI */
@@ -355,8 +376,8 @@ int SceHostAvch_8B39FF4E(const HostAvchPropertyFilter *filter, SceUInt64 ohfi,
 			 HostAvchPropertyValue *out);
 int SceHostAvch_333341C0(const HostAvchPropertyList *props, int propId,
 			 HostAvchPropertyValue *out);
-HostAvchFileStream *SceHostAvch_F9B44AA1(HostAvchFileStream *mem);
-void SceHostAvch_56AF04B6(HostAvchFileOpenParam *param);
+HostAvchFile *SceHostAvch_F9B44AA1(HostAvchFile *mem);
+void SceHostAvch_56AF04B6(HostAvchFile::OpenArg *param);
 }
 
 /* AVContent.db wrapper & static sort-key helpers (av_content_db.cpp) */

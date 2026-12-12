@@ -15,6 +15,18 @@ namespace paf {
 
 class FileStat {
 public:
+#ifdef PAF_LOCALFILESTAT_BASE
+	FileStat()
+		: st_ctime(0, 0, 0, 0, 0, 0, 0), st_atime(0, 0, 0, 0, 0, 0, 0),
+		  st_mtime(0, 0, 0, 0, 0, 0, 0)
+	{
+	}
+
+	~FileStat()
+	{
+	}
+
+#endif
 	uint16_t st_mode;
 	uint32_t st_attr;
 	int64_t st_size;

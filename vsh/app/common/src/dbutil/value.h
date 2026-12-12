@@ -56,10 +56,23 @@ public:
 	{
 	}
 
+#ifdef DBUTIL_ALLOCATOR_DTOR
+	~Allocator()
+	{
+	}
+#endif
+
 	_Ty *allocate(size_t count)
 	{
 		return (_Ty *)m_heap->sce_paf_malloc(count * sizeof(_Ty));
 	}
+
+#ifdef PAF_VECTOR_COPY_ALLOCATE_HINT
+	_Ty *allocate(size_t count, const void *)
+	{
+		return (_Ty *)m_heap->sce_paf_malloc(count * sizeof(_Ty));
+	}
+#endif
 
 	void deallocate(_Ty *ptr, size_t)
 	{

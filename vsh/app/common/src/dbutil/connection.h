@@ -219,6 +219,13 @@ class Connection {
 public:
 	/* told of every SQLite error (Connection::SetErrorHandler) */
 	struct ErrorHandler {
+#ifdef DBUTIL_ERROR_HANDLER_CTOR
+		ErrorHandler(void (*callback)(void *arg, int result), void *arg)
+			: callback(callback), arg(arg)
+		{
+		}
+
+#endif
 		void (*callback)(void *arg, int result);
 		void *arg;
 	};

@@ -352,15 +352,15 @@ int AvCopyTask::InitAvch()
 	if (avchType == 0)
 		return HOST_AVCH_ERROR_INVALID_TYPE;
 
-	param.contentType = avchType;
-	param.flag0 = false;
-	param.flag1 = false;
-	param.flag2 = false;
-	param.flag4 = false;
-	param.flag5 = false;
-	param.flag3 = false;
-	param.reserved0 = 0;
-	param.connection = m_db->GetConnection();
+	param.m_contentType = avchType;
+	param.m_loadSqlite = false;
+	param.m_loadDbutil = false;
+	param.m_loadBxce = false;
+	param.m_loadMtpClient = false;
+	param.m_loadContentOperation = false;
+	param.m_useMetagen = false;
+	param.m_heap = NULL;
+	param.m_connection = m_db->GetConnection();
 
 	int ret = SceHostAvch_770334A5(&param);
 	if (ret == 0)

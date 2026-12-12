@@ -171,6 +171,18 @@ public:
 
 #ifdef PAF_BUILD_2014
 	_Tree();
+#elif defined(PAF_TREE_ALLOCATE_HINT)
+	_Tree() : count(0)
+	{
+		head = alloc.allocate(1, 0);
+		if (head != NULL) {
+			head->parent = head;
+			head->left = head;
+			head->right = head;
+			head->color = _Black;
+			head->isnil = true;
+		}
+	}
 #else
 	_Tree() : count(0)
 	{

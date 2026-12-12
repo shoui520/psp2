@@ -28,6 +28,17 @@ public:
 		return (pointer)operator new(count * sizeof(_Ty));
 	}
 
+#ifdef PAF_TREE_ALLOCATE_HINT
+	pointer allocate(size_type count, const void *)
+	{
+		pointer ptr = (pointer)operator new(count * sizeof(_Ty));
+
+		if (ptr == NULL)
+			report_failure();
+		return ptr;
+	}
+#endif
+
 	void deallocate(pointer ptr, size_type)
 	{
 		operator delete(ptr);

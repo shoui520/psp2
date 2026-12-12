@@ -92,6 +92,15 @@ typedef int (*ContentOperationReadFunc)(const ContentOperationReadParam *param,
 
 /* the content to find a copy of (SceContentOperation_52DCED70) */
 typedef struct ContentOperationQuery {
+#ifdef CONTENT_OPERATION_QUERY_CTOR
+	ContentOperationQuery(int type = 0, SceUInt64 size = 0, ContentOperationReadFunc read = NULL,
+			      void *readArg = NULL, SceInt64 listId = 0, int codecType = 0)
+		: type(type), size(size), read(read), readArg(readArg), listId(listId),
+		  maxCount(100), codecType(codecType)
+	{
+	}
+
+#endif
 	int type;			/* CONTENT_OPERATION_TYPE_* */
 	SceUInt64 size;			/* the content's bytes */
 	ContentOperationReadFunc read;	/* NULL: the first content of the size is taken */

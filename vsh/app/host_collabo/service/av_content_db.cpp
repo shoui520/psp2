@@ -54,9 +54,7 @@ int AvContentDb::Open()
 	m_isOpen = true;
 	m_connection->SetBusyTimeout(30000);
 
-	dbutil::Connection::ErrorHandler handler;
-	handler.callback = OnDbError;
-	handler.arg = this;
+	dbutil::Connection::ErrorHandler handler(OnDbError, this);
 	m_connection->SetErrorHandler(&handler);
 	return 0;
 }

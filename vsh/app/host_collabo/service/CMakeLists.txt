@@ -20,6 +20,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	video_copy_handler.cpp
 	av_content_db.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
@@ -67,6 +68,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/SBCS/ces_sbcs_profile.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/JIS/jis2004_FromUcs.c
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}"
@@ -79,6 +81,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
+	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
@@ -97,14 +100,19 @@ set_source_files_properties(
 	video_copy_handler.cpp
 	av_content_db.cpp
 	PROPERTIES COMPILE_OPTIONS "-O0"
+	COMPILE_DEFINITIONS "PAF_SHARED_PTR_EXACT_O0;PAF_VECTOR_EXACT_ITERATOR;PAF_TREE_EXACT_O0;PAF_INTRUSIVE_PTR_RELEASE_FN;PAF_LOCALFILESTAT_BASE;_SCE_ATOMIC_DEFAULT_ACQREL;DBUTIL_REFPTR_CHECK_NULL;CONTENT_OPERATION_QUERY_CTOR;DBUTIL_ERROR_HANDLER_CTOR;PAF_STRING_PLUS_ADD_ASSIGN;PAF_TREE_ALLOCATE_HINT;DBUTIL_ALLOCATOR_DTOR;PAF_VECTOR_COPY_ALLOCATE_HINT;PAF_STRING_INLINE_CHAR_COPY"
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row16_84.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=400
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
-	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x200000;PAF_PRX_LOADER_KEEP_UNLOAD"
+	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x200000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
+# the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )
@@ -136,10 +144,13 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--defsym=SceHostAvch_CCCBF05D=_Z20avchSetFolderHandlerP21HostAvchFolderHandler
 	-Wl,--defsym=SceHostAvch_DEC95982=_Z20avchRegisterContentsPKv21HostAvchCallbackParam
 	-Wl,--defsym=SceHostAvch_F9B44AA1=_ZN12HostAvchFileC1Ev
-	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
 	-Wl,--undefined=__aeabi_unwind_cpp_pr0
 	-Wl,--undefined=__aeabi_unwind_cpp_pr1
 )
+# this module's libsnc was built with every function guarded
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	PROPERTIES COMPILE_OPTIONS -Xssp=all)

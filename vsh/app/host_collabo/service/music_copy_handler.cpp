@@ -78,14 +78,14 @@ int MusicCopyHandler::OnCountItems(const HostAvchFolderCountInfo *info, int *out
 
 int MusicCopyHandler::OnFindFolder(const HostAvchFolderLookupInfo *info, SceInt64 *outListId)
 {
-	HostAvchPropertyValue titleProp;
+	HostAvchObjectProperty titleProp;
 	HostAvchPropertyFilter filter(0);
 	filter.propertyId = 2;
 
-	SceHostAvch_8B39FF4E(&filter, info->ohfi, &titleProp);
-	m_folderTitle = titleProp.strVal;
+	SceHostAvch_8B39FF4E(&filter, info->ohfi, &titleProp.value);
+	m_folderTitle = titleProp.value.strVal;
 	m_existingListId = -1;
-	if (FindListByTitle(titleProp.strVal, outListId) == 0)
+	if (FindListByTitle(titleProp.value.strVal, outListId) == 0)
 		m_existingListId = *outListId;
 
 	return HOST_AVCH_STATUS_OK;
@@ -144,7 +144,7 @@ int MusicCopyHandler::FindListByTitle(const paf::string &title, SceInt64 *outLis
 		}
 	}
 
-	if (stmt.Get() != NULL)
+	if (stmt.CheckNull() != -1)
 		stmt->Finalize();
 	return ret;
 }
@@ -196,7 +196,7 @@ int MusicCopyHandler::InsertList(const paf::string &title, SceInt64 *outListId)
 
 	if (dbErr != 0)
 		result = dbErr;
-	if (stmt.Get() != NULL)
+	if (stmt.CheckNull() != -1)
 		stmt->Finalize();
 	return result;
 }
@@ -252,7 +252,7 @@ int MusicCopyHandler::InsertListItem(SceInt64 listId, SceInt64 itemId, int order
 
 	if (dbErr != 0)
 		result = dbErr;
-	if (stmt.Get() != NULL)
+	if (stmt.CheckNull() != -1)
 		stmt->Finalize();
 	return result;
 }
@@ -277,7 +277,7 @@ int MusicCopyHandler::GetMaxOrderIndex(int *outIndex)
 		}
 	}
 
-	if (stmt.Get() != NULL)
+	if (stmt.CheckNull() != -1)
 		stmt->Finalize();
 	return ret;
 }

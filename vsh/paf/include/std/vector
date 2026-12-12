@@ -340,6 +340,20 @@ public:
 	_Ax alloc;
 };
 
+#ifdef PAF_VECTOR_COPY_ALLOCATE_HINT
+/* the copy allocates with a hint and leaves a failure unreported */
+template<class _Ty, class _Ax>
+vector<_Ty, _Ax>::vector(const _Myt &src) : count(0), limit(0), alloc(src.alloc)
+{
+	ptr = alloc.allocate(src.limit, 0);
+	if (ptr != NULL) {
+		count = src.count;
+		limit = src.limit;
+		for (size_type i = 0; i < count; ++i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], _Ty, src.ptr[i]);
+	}
+}
+#else
 template<class _Ty, class _Ax>
 vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 {
@@ -366,6 +380,7 @@ vector<_Ty, _Ax>::vector(const _Myt &src) : alloc(src.alloc)
 	}
 #endif
 }
+#endif
 
 /* the destructor body; also the inline destructor of the element types Sony keeps no
    out-of-line copy for (PAF_VECTOR_INLINE_DTOR) */

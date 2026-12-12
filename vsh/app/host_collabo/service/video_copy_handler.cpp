@@ -19,7 +19,7 @@ static inline int getRowidCount(const dbutil::RowidResult &result)
 
 VideoCopyHandler::VideoCopyHandler()
 	: m_connection(NULL), m_foundExistingList(false), m_duplicateMode(1),
-	  m_reservedFlag(1), m_folderProps(dbutil::Allocator<HostAvchPropertyValue>(NULL)),
+	  m_reservedFlag(1), m_folderProps(NULL),
 	  m_unknownFolderName((const char *)NULL)
 {
 	SceContentOperation_668CB1E5(&m_contentOp);
@@ -94,17 +94,15 @@ int VideoCopyHandler::OnCheckDuplicate(const SceUInt64 *ohfi, ContentOperationEn
 	if (SceContentOperation_CDCC7DBD(&m_contentOp, title, &listId) == 0) {
 		HostAvchPropertyFilter filter(0);
 		filter.propertyId = 8;
-		HostAvchPropertyValue sizeProp;
-		SceHostAvch_8B39FF4E(&filter, *ohfi, &sizeProp);
+		HostAvchObjectProperty sizeProp;
+		SceHostAvch_8B39FF4E(&filter, *ohfi, &sizeProp.value);
 
 		ContentOperationQuery query;
 		query.type = CONTENT_OPERATION_TYPE_VIDEO;
-		query.size = sizeProp.intVal;
+		query.size = sizeProp.value.intVal;
+		query.listId = listId;
 		query.read = ReadDuplicateData;
 		query.readArg = this;
-		query.listId = listId;
-		query.maxCount = 100;
-		query.codecType = 0;
 
 		ContentOperationEntry found;
 		if (SceContentOperation_52DCED70(&m_contentOp, &query, &found) == 0) {
@@ -323,13 +321,13 @@ int VideoCopyHandler::ReadDuplicateData(const ContentOperationReadParam *param,
 	if (self == NULL)
 		return 1;
 
-	HostAvchFileStream *stream = (HostAvchFileStream *)operator new(12);
+	HostAvchFile *stream = (HostAvchFile *)operator new(12);
 	if (stream != NULL)
 		stream = SceHostAvch_F9B44AA1(stream);
 
-	HostAvchFileOpenParam openParam;
+	HostAvchFile::OpenArg openParam;
 	SceHostAvch_56AF04B6(&openParam);
-	openParam.ohfi = self->m_currentOhfi;
+	openParam.m_ohfi = self->m_currentOhfi;
 
 	int openRet = 0;
 	for (int i = 0; ; i++) {

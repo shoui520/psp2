@@ -6,7 +6,7 @@
 #include "host_collabo_service.h"
 
 PhotoCopyHandler::PhotoCopyHandler()
-	: m_contentOp(NULL), m_folderProps(dbutil::Allocator<HostAvchPropertyValue>(NULL)),
+	: m_contentOp(NULL), m_folderProps(NULL),
 	  m_dupEntries(), m_pendingList(), m_connection(NULL)
 {
 }
@@ -98,18 +98,16 @@ int PhotoCopyHandler::OnCheckDuplicate(const SceUInt64 *ohfi, ContentOperationEn
 	if (ret == 0) {
 		HostAvchPropertyFilter filter(0);
 		filter.propertyId = 8;
-		HostAvchPropertyValue sizeProp;
+		HostAvchObjectProperty sizeProp;
 		m_currentOhfi = *ohfi;
-		SceHostAvch_8B39FF4E(&filter, *ohfi, &sizeProp);
+		SceHostAvch_8B39FF4E(&filter, *ohfi, &sizeProp.value);
 
 		ContentOperationQuery query;
 		query.type = CONTENT_OPERATION_TYPE_PHOTO;
-		query.size = sizeProp.intVal;
+		query.size = sizeProp.value.intVal;
+		query.listId = listId;
 		query.read = ReadDuplicateData;
 		query.readArg = this;
-		query.listId = listId;
-		query.maxCount = 100;
-		query.codecType = 0;
 
 		ContentOperationEntry found;
 		if (SceContentOperation_52DCED70(m_contentOp, &query, &found) == 0) {
@@ -233,13 +231,13 @@ int PhotoCopyHandler::ReadDuplicateData(const ContentOperationReadParam *param,
 	if (self == NULL)
 		return 1;
 
-	HostAvchFileStream *stream = (HostAvchFileStream *)operator new(12);
+	HostAvchFile *stream = (HostAvchFile *)operator new(12);
 	if (stream != NULL)
 		stream = SceHostAvch_F9B44AA1(stream);
 
-	HostAvchFileOpenParam openParam;
+	HostAvchFile::OpenArg openParam;
 	SceHostAvch_56AF04B6(&openParam);
-	openParam.ohfi = self->m_currentOhfi;
+	openParam.m_ohfi = self->m_currentOhfi;
 
 	int openRet = 0;
 	for (int i = 0; ; i++) {

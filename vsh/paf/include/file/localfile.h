@@ -13,6 +13,18 @@ class HeapAllocator;
 }
 
 /* A path's status: what LocalFile::Getstat and Chstat take. */
+#ifdef PAF_LOCALFILESTAT_BASE
+class LocalFileStat : public FileStat {
+public:
+	LocalFileStat()
+	{
+	}
+
+	~LocalFileStat()
+	{
+	}
+};
+#else
 class LocalFileStat {
 public:
 	LocalFileStat()
@@ -32,6 +44,7 @@ public:
 	datetime::DateTime st_atime;
 	datetime::DateTime st_mtime;
 };
+#endif
 
 /* The platform's side of a LocalFile (LocalFilePsp2Impl on the Vita). */
 class LocalFileImpl {

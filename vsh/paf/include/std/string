@@ -240,6 +240,13 @@ public:
 		return append(src);
 	}
 
+#ifdef PAF_STRING_PLUS_ADD_ASSIGN
+	_Myt &operator+=(const _Myt &src)
+	{
+		return append(src);
+	}
+#endif
+
 #ifdef PAF_BUILD_2014
 	inline __attribute__((always_inline)) _Myt &append(size_type len, _Elem ch);
 #else
@@ -1001,9 +1008,13 @@ template<class _Elem, class _Traits, class _Ax>
 inline basic_string<_Elem, _Traits, _Ax>
 operator+(const basic_string<_Elem, _Traits, _Ax> &left, const basic_string<_Elem, _Traits, _Ax> &right)
 {
+#ifdef PAF_STRING_PLUS_ADD_ASSIGN
+	return basic_string<_Elem, _Traits, _Ax>(left) += right;
+#else
 	basic_string<_Elem, _Traits, _Ax> result(left);
 
 	return result.append(right);
+#endif
 }
 
 template<class _Elem, class _Traits, class _Ax>
