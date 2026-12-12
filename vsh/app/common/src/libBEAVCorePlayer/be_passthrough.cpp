@@ -23,3 +23,23 @@ void bePassThroughUnregister()
 		g_bePassThroughOutputProperties = 0;
 	}
 }
+
+BePassThroughInPort::BePassThroughInPort()
+{
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+}
+
+BePassThroughInPort::~BePassThroughInPort()
+{
+	Close();
+}
+
+BePassThroughOutPort::BePassThroughOutPort()
+{
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+}
+
+BePassThroughOutPort::~BePassThroughOutPort()
+{
+	Close();
+}
