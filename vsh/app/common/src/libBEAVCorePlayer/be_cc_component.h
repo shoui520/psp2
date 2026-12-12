@@ -84,8 +84,15 @@ public:
 
 	virtual ~BeCcDataRefData() {}
 
-	uint16_t number;
-	BeComponent *component;
+	/* Before queueing, the parser supplies the caption bytes and their length. */
+	union {
+		uint16_t number;
+		uint16_t size;
+	};
+	union {
+		BeComponent *component;
+		const uint8_t *data;
+	};
 };
 
 class BeCcDataRefDesc : public BeComponentDesc {

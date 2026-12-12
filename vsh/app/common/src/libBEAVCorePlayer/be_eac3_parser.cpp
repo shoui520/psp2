@@ -1,5 +1,5 @@
 /* Enhanced AC-3 independent and dependent substreams. */
-#include "be_audio_parser.h"
+#include "be_frame_parser.h"
 
 static const int s_eac3BitRates[] = {
 	32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 576, 640
@@ -60,11 +60,11 @@ BeEac3FrameParser::~BeEac3FrameParser()
 {
 }
 
-void BeEac3FrameParser::Reset()
+void BeEac3FrameParser::Reset(const BeFrameParserOption *option)
 {
 }
 
-int BeEac3FrameParser::Parse(BeAudioFrame *frame, bool final)
+int BeEac3FrameParser::Parse(BeMediaFrame *frame, bool final)
 {
 	const uint8_t *start = frame->data;
 	unsigned int length = frame->size;
@@ -129,7 +129,7 @@ int BeEac3FrameParser::Parse(BeAudioFrame *frame, bool final)
 			return 1;
 		}
 		frame->size = size;
-		frame->type = BE_AUDIO_FRAME_INTRA;
+		frame->type = BE_FRAME_INTRA;
 		if (header.bitstreamId <= 8 || header.streamType == 2)
 			return 0;
 	}
@@ -149,14 +149,14 @@ BeEac3UnitParser::~BeEac3UnitParser()
 {
 }
 
-void BeEac3UnitParser::Reset()
+void BeEac3UnitParser::Reset(const BeFrameParserOption *option)
 {
 }
 
-int BeEac3UnitParser::Parse(BeAudioFrame *frame, bool final)
+int BeEac3UnitParser::Parse(BeMediaFrame *frame, bool final)
 {
 	if (final) {
-		frame->type = BE_AUDIO_FRAME_INTRA;
+		frame->type = BE_FRAME_INTRA;
 		return 0;
 	}
 	frame->type = 'U';

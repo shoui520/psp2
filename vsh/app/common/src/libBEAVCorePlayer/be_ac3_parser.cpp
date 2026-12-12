@@ -1,5 +1,5 @@
 /* AC-3 frames in a byte stream and in an already delimited access unit. */
-#include "be_audio_parser.h"
+#include "be_frame_parser.h"
 
 static const int s_ac3BitRates[] = {
 	32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384, 448, 512, 576, 640
@@ -41,7 +41,7 @@ struct BeAc3SyncInfo {
 		}
 	}
 
-	void SetFormat(BeAudioFrame *frame) const
+	void SetFormat(BeMediaFrame *frame) const
 	{
 		BeComponentDescRegistry *registry = g_beComponentDescRegistry;
 		if (!registry)
@@ -72,11 +72,11 @@ BeAc3FrameParser::~BeAc3FrameParser()
 {
 }
 
-void BeAc3FrameParser::Reset()
+void BeAc3FrameParser::Reset(const BeFrameParserOption *option)
 {
 }
 
-int BeAc3FrameParser::Parse(BeAudioFrame *frame, bool final)
+int BeAc3FrameParser::Parse(BeMediaFrame *frame, bool final)
 {
 	const uint8_t *data = frame->data;
 	if (frame->size <= 5)
@@ -94,7 +94,7 @@ int BeAc3FrameParser::Parse(BeAudioFrame *frame, bool final)
 			return 1;
 		}
 		frame->size = size;
-		frame->type = BE_AUDIO_FRAME_INTRA;
+		frame->type = BE_FRAME_INTRA;
 		header.SetFormat(frame);
 		return 0;
 	}
@@ -111,18 +111,18 @@ BeAc3UnitParser::~BeAc3UnitParser()
 {
 }
 
-void BeAc3UnitParser::Reset()
+void BeAc3UnitParser::Reset(const BeFrameParserOption *option)
 {
 }
 
-int BeAc3UnitParser::Parse(BeAudioFrame *frame, bool final)
+int BeAc3UnitParser::Parse(BeMediaFrame *frame, bool final)
 {
 	if (frame->data[0] == 0x0b && frame->data[1] == 0x77) {
 		BeAc3SyncInfo header;
 		header.Read(frame->data);
 		if (header.FrameSize() <= frame->size) {
 			header.SetFormat(frame);
-			frame->type = BE_AUDIO_FRAME_INTRA;
+			frame->type = BE_FRAME_INTRA;
 			return 0;
 		}
 	}

@@ -78,6 +78,8 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_stream_info.cpp
 	be_ac3_parser.cpp
 	be_eac3_parser.cpp
+	be_mpeg_video_parser.cpp
+	be_mp3_parser.cpp
 	be_message.cpp
 	be_auman_property.cpp
 	be_cc_component.cpp
@@ -109,7 +111,7 @@ set_source_files_properties(be_au_ticket.cpp PROPERTIES
 set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_info.cpp
 	be_object_manager.cpp be_component_desc.cpp be_plugin.cpp be_cc_component.cpp be_auman.cpp
 	be_property.cpp be_cc_data_queue.cpp be_aacdec_port.cpp be_aacdec.cpp
-	be_mp3dec_port.cpp be_mp3dec.cpp be_ringbuf.cpp be_stream.cpp be_avcdec_port.cpp be_avcdec.cpp
+	be_mp3dec_port.cpp be_mp3dec.cpp be_ringbuf.cpp be_mpeg_video_parser.cpp be_stream.cpp be_avcdec_port.cpp be_avcdec.cpp
 	PROPERTIES
 	COMPILE_OPTIONS -O3)
 
