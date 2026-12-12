@@ -115,7 +115,7 @@ set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_inf
 	be_object_manager.cpp be_component_desc.cpp be_plugin.cpp be_cc_component.cpp be_auman.cpp
 	be_property.cpp be_cc_data_queue.cpp be_aacdec_port.cpp be_aacdec.cpp
 	be_mp3dec_port.cpp be_mp3dec.cpp be_ringbuf.cpp be_mpeg_video_parser.cpp be_stream.cpp be_avcdec_port.cpp be_avcdec.cpp
-	be_isobmfdec.cpp be_isobmfdec_sample.cpp be_component_factory.cpp be_avsync.cpp
+	be_isobmfdec.cpp be_isobmfdec_sample.cpp be_component_factory.cpp be_avsync.cpp be_ts_index.cpp
 	PROPERTIES
 	COMPILE_OPTIONS -O3)
 
@@ -157,6 +157,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_isobmf.cpp
 	be_isobmf_track.cpp
 	be_sequence_mark.cpp
+	be_ts_index.cpp
 	be_list.cpp
 	be_file.cpp
 	be_ts_demuxer.cpp
