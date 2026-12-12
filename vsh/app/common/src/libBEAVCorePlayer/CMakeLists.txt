@@ -125,7 +125,6 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_cc_data_queue.cpp
 	be_path.cpp
 	be_param.cpp
-	be_stubs_w7.cpp
 )
 # the payload's destructor variants carry their own copies of its body
 set_source_files_properties(be_payload.cpp PROPERTIES

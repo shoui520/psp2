@@ -26,6 +26,12 @@ static void *beHostBufferAlloc(SceSize size, SceSize alignment)
 	return s_hostMemalign(alignment, size);
 }
 
+/* Primary player interface. Only the virtual destructor is needed by the release export. */
+class BeCorePlayer {
+public:
+	virtual ~BeCorePlayer();
+};
+
 extern "C" {
 
 int module_start(SceSize arglen, const void *argp)
@@ -84,7 +90,10 @@ void SceBEAVCorePlayer_14FF6F85(int affinity)
 
 STUB(SceBEAVCorePlayer_1D8CF5C8)
 STUB(SceBEAVCorePlayer_55D39AE7)
-STUB(SceBEAVCorePlayer_B7CB37ED)
+void SceBEAVCorePlayer_B7CB37ED(BeCorePlayer *player)
+{
+	delete player;
+}
 STUB(SceBEAVCorePlayer_CC146E6F)
 STUB(SceBEAVCorePlayer_EC2E1931)
 
