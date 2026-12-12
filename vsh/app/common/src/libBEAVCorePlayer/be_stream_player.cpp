@@ -1,5 +1,14 @@
 #include "be_core_player.h"
 #include "be_component.h"
+#include "be_adec.h"
+#include "be_aubuf_property.h"
+#include "be_mp3_unmapmem_property.h"
+#include "be_stream_kind.h"
+#include "be_aframebuf_property.h"
+#include "be_avsync_property.h"
+#include "be_codec_property.h"
+#include "be_component_factory.h"
+#include "be_param.h"
 #include "be_avsync.h"
 #include "be_avstream_desc.h"
 #include "be_stream.h"
@@ -217,7 +226,8 @@ SceInt64 BeStreamPlayer::GetDuration()
 	return (SceInt64)m_stream->GetLiveControl()->GetDuration() * 1000;
 }
 
-static inline BePortBase *beCreateStreamPort(BeAvComponent *component, SceUInt32 kind)
+static inline BePortBase *beCreateStreamPort(BeAvComponent *component, SceUInt32 kind,
+					    SceUInt64 dataId = BE_AVDATAID_AVSTREAM, bool reuse = false)
 {
 	BePropertySet *properties = new BePropertySet;
 	if (!properties)
@@ -230,7 +240,7 @@ static inline BePortBase *beCreateStreamPort(BeAvComponent *component, SceUInt32
 			    !properties->Add(property))
 				break;
 			property = new BeAvDataIdProperty;
-			if (!property || !static_cast<BeAvDataIdProperty *>(property)->Set(BE_AVDATAID_AVSTREAM) ||
+			if (!property || !static_cast<BeAvDataIdProperty *>(property)->Set(dataId) ||
 			    !properties->Add(property))
 				break;
 			property = new BeMportDataCapProperty;
@@ -239,6 +249,11 @@ static inline BePortBase *beCreateStreamPort(BeAvComponent *component, SceUInt32
 				break;
 			property = 0;
 			BePortBase *port = component->CreatePort(properties);
+			if (!port && reuse) {
+				BeMportNoProperty *number = new BeMportNoProperty;
+				if (number && number->Set(0) && properties->Add(number))
+					port = component->GetPort(properties);
+			}
 			if (port) {
 				delete properties;
 				return port;
@@ -464,4 +479,427 @@ bool BeStreamPlayer::Open(BeStream *stream, bool closeStream)
 	CloseComponents();
 	m_source = CreateSource(stream, closeStream, this, 0, 0);
 	return ConnectSource(closeStream);
+}
+
+BePortBase *BeStreamPlayer::CreateAvsyncPort(BeAvComponent *avsync, SceUInt64 dataId)
+{
+	return beCreateStreamPort(avsync, BE_MPORT_KIND_INPUT, dataId);
+}
+
+BePortBase *BeStreamPlayer::CreateAframebufPort(BeAvComponent *aframebuf)
+{
+	return beCreateStreamPort(aframebuf, BE_MPORT_KIND_INPUT, BE_AVDATAID_AFRAME);
+}
+
+BePortBase *BeStreamPlayer::CreateDecoderPort(BeAvComponent *decoder)
+{
+	return beCreateStreamPort(decoder, BE_MPORT_KIND_INPUT, BE_AVDATAID_ACESUNIT);
+}
+
+BePortBase *BeStreamPlayer::CreateAubufPort(BeAvComponent *aubuf)
+{
+	return beCreateStreamPort(aubuf, BE_MPORT_KIND_INPUT, BE_AVDATAID_ESSTREAM, true);
+}
+
+BeAvComponent *BeStreamPlayer::CreateAvsync(BeEventListener *owner)
+{
+	BeAvComponent *component = 0;
+	BePropertySet *properties = new BePropertySet;
+	if (!properties)
+		return 0;
+	if (properties->Init()) {
+		BeProperty *property;
+		do {
+			property = new BeAvsyncProperty;
+			if (!property || !properties->Add(property))
+				break;
+			property = new BeAvsyncRtcProperty;
+			if (!property || !static_cast<BeAvsyncRtcProperty *>(property)->Set(0) ||
+			    !properties->Add(property))
+				break;
+			property = 0;
+			component = beCreateComponent(BE_KIND_AVSYNC, properties);
+			if (!component || !component->Open(properties, owner))
+				break;
+			delete properties;
+			m_components.Add(component);
+			return component;
+		} while (0);
+		delete property;
+	}
+	delete properties;
+	if (component) {
+		component->Close();
+		delete component;
+	}
+	return 0;
+}
+
+BeAvComponent *BeStreamPlayer::CreateAframebuf(SceUInt32 count, SceUInt32 holdCount, BeEventListener *owner)
+{
+	SceUInt32 size = 0x2000;
+	BeParam *param = beParamGet(BE_PARAM_AFRAMEBUF_SIZE);
+	if (param)
+		size = param->value;
+	BeAvComponent *component = 0;
+	BePropertySet *properties = new BePropertySet;
+	if (!properties)
+		return 0;
+	if (properties->Init()) {
+		BeProperty *property;
+		do {
+			property = new BeFramebufProperty;
+			if (!property || !properties->Add(property))
+				break;
+			property = new BeAframebufSizeProperty;
+			if (!property || !static_cast<BeAframebufSizeProperty *>(property)->Set(size) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAframebufCountProperty;
+			if (!property || !static_cast<BeAframebufCountProperty *>(property)->Set(count) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAframebufHoldCountProperty;
+			if (!property || !static_cast<BeAframebufHoldCountProperty *>(property)->Set(holdCount) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAudioChannelCountProperty;
+			if (!property || !static_cast<BeAudioChannelCountProperty *>(property)->Set(2) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAudioSampleSizeProperty;
+			if (!property || !static_cast<BeAudioSampleSizeProperty *>(property)->Set(16) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAframebufAlignProperty;
+			if (!property || !static_cast<BeAframebufAlignProperty *>(property)->Set(0x100) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAframebufExtBufProperty;
+			if (!property || !static_cast<BeAframebufExtBufProperty *>(property)->Set(0) ||
+			    !properties->Add(property))
+				break;
+			property = 0;
+			component = beCreateComponent(BE_KIND_AFRAMEBUF, properties);
+			if (!component || !component->Open(properties, owner))
+				break;
+			delete properties;
+			m_components.Add(component);
+			return component;
+		} while (0);
+		delete property;
+	}
+	delete properties;
+	if (component) {
+		component->Close();
+		delete component;
+	}
+	return 0;
+}
+
+BeAvComponent *BeStreamPlayer::CreateAubuf(int kind, SceUInt64 id, BeEventListener *owner)
+{
+	SceUInt32 size = 0;
+	SceUInt32 maxRecursion = 50;
+	BeParam *param;
+	if (beStreamKindIsDemux(kind)) {
+		param = beParamGet(BE_PARAM_DEMUX_BUFFER_SIZE);
+		if (param != 0)
+			size = param->value;
+	} else if (beStreamKindIsSource(kind)) {
+		param = beParamGet(BE_PARAM_SOURCE_BUFFER_SIZE);
+		if (param != 0)
+			size = param->value;
+	} else {
+		return 0;
+	}
+	param = beParamGet(BE_PARAM_AUBUF_PROC_AU_MAX_RECUR);
+	if (param != 0)
+		maxRecursion = param->value;
+	if (size < BE_AUBUF_SIZE_MIN)
+		size = BE_AUBUF_SIZE_MIN;
+	else if (size > BE_AUBUF_SIZE_MAX)
+		size = BE_AUBUF_SIZE_MAX;
+	BeAvComponent *component = 0;
+	BePropertySet *properties = new BePropertySet;
+	if (!properties)
+		return 0;
+	if (properties->Init()) {
+		BeProperty *property;
+		do {
+			property = new BeAubufProperty;
+			if (!property || !static_cast<BeAubufProperty *>(property)->Set(id) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAubufElemTypeProperty;
+			if (!property || !static_cast<BeAubufElemTypeProperty *>(property)->Set(kind) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAubufSizeProperty;
+			if (!property || !static_cast<BeAubufSizeProperty *>(property)->Set(size) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAubufAlignProperty;
+			if (!property || !static_cast<BeAubufAlignProperty *>(property)->Set(0x100) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAubufExtBufProperty;
+			if (!property || !static_cast<BeAubufExtBufProperty *>(property)->Set(0) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAubufProcAuMaxRecurProperty;
+			if (!property || !static_cast<BeAubufProcAuMaxRecurProperty *>(property)->Set(maxRecursion) ||
+			    !properties->Add(property))
+				break;
+			property = 0;
+			component = beCreateComponent(BE_KIND_AUBUF, properties);
+			if (!component || !component->Open(properties, owner))
+				break;
+			delete properties;
+			m_components.Add(component);
+			return component;
+		} while (0);
+		delete property;
+	}
+	delete properties;
+	if (component) {
+		component->Close();
+		delete component;
+	}
+	return 0;
+}
+
+BeAvComponent *BeStreamPlayer::CreateMp3Dec(SceUInt32 version, BeEventListener *owner)
+{
+	int threadPriority = 170;
+	SceUInt32 threadStackSize = 0x4000;
+	bool unmap = false;
+	BeParam *param = beParamGet(BE_PARAM_MP3DEC_THREAD_PRIORITY);
+	if (param)
+		threadPriority = param->value;
+	param = beParamGet(BE_PARAM_MP3DEC_THREAD_STACK_SIZE);
+	if (param)
+		threadStackSize = param->value;
+	param = beParamGet(BE_PARAM_MP3DEC_INIT_WITH_UNMAP_MEM);
+	if (param)
+		unmap = param->flag != 0;
+	BePropertyValue stackSize, priority;
+	BeAvComponent *component = 0;
+	BePropertySet *properties = new BePropertySet;
+	if (!properties)
+		return 0;
+	if (properties->Init()) {
+		BeProperty *property;
+		do {
+			property = new BeMp3AdecProperty;
+			if (!property || !properties->Add(property))
+				break;
+			property = new BeAudioChannelCountProperty;
+			if (!property || !static_cast<BeAudioChannelCountProperty *>(property)->Set(2) ||
+			    !properties->Add(property))
+				break;
+			property = new BeMp3VersionProperty;
+			if (!property || !static_cast<BeMp3VersionProperty *>(property)->Set(version) ||
+			    !properties->Add(property))
+				break;
+			property = new BeThreadPrioProperty;
+			if (!property)
+				break;
+			priority.type = BE_PROPERTY_TYPE_INT32;
+			priority.value.int32Value = threadPriority;
+			if (!property->Set("thread-prio", BE_PROPERTY_KIND_VALUE, &priority, 1) ||
+			    !properties->Add(property))
+				break;
+			property = new BeThreadStackSizeProperty;
+			if (!property)
+				break;
+			stackSize.type = BE_PROPERTY_TYPE_UINT32;
+			stackSize.value.uint32Value = threadStackSize;
+			if (threadStackSize < BE_FACTORY_STACK_SIZE_MIN || threadStackSize > BE_FACTORY_STACK_SIZE_MAX ||
+			    !property->Set("thread-stacksize", BE_PROPERTY_KIND_VALUE, &stackSize, 1) ||
+			    !properties->Add(property))
+				break;
+			property = new BeMp3InitWithUnmapMemProperty;
+			if (!property || !static_cast<BeMp3InitWithUnmapMemProperty *>(property)->Set(unmap) ||
+			    !properties->Add(property))
+				break;
+			property = 0;
+			component = beCreateComponent(BE_KIND_MP3DEC, properties);
+			if (!component || !component->Open(properties, owner))
+				break;
+			delete properties;
+			m_components.Add(component);
+			return component;
+		} while (0);
+		delete property;
+	}
+	delete properties;
+	if (component) {
+		component->Close();
+		delete component;
+	}
+	return 0;
+}
+
+BeAvComponent *BeStreamPlayer::CreateAacDec(SceUInt32 adts, BeEventListener *owner)
+{
+	int threadPriority = 170;
+	SceUInt32 threadStackSize = 0x4000;
+	bool unmap = false;
+	BeParam *param = beParamGet(BE_PARAM_AACDEC_THREAD_PRIORITY);
+	if (param)
+		threadPriority = param->value;
+	param = beParamGet(BE_PARAM_AACDEC_THREAD_STACK_SIZE);
+	if (param)
+		threadStackSize = param->value;
+	param = beParamGet(BE_PARAM_AACDEC_INIT_WITH_UNMAP_MEM);
+	if (param)
+		unmap = param->flag != 0;
+	BePropertyValue stackSize, priority;
+	BeAvComponent *component = 0;
+	BePropertySet *properties = new BePropertySet;
+	if (!properties)
+		return 0;
+	if (properties->Init()) {
+		BeProperty *property;
+		do {
+			property = new BeAacAdecProperty;
+			if (!property || !properties->Add(property))
+				break;
+			property = new BeAacAdtsFlagProperty;
+			if (!property || !static_cast<BeAacAdtsFlagProperty *>(property)->Set(adts) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAudioChannelCountProperty;
+			if (!property || !static_cast<BeAudioChannelCountProperty *>(property)->Set(2) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAudioSampleRateProperty;
+			if (!property || !static_cast<BeAudioSampleRateProperty *>(property)->Set(48000) ||
+			    !properties->Add(property))
+				break;
+			property = new BeThreadPrioProperty;
+			if (!property)
+				break;
+			priority.type = BE_PROPERTY_TYPE_INT32;
+			priority.value.int32Value = threadPriority;
+			if (!property->Set("thread-prio", BE_PROPERTY_KIND_VALUE, &priority, 1) ||
+			    !properties->Add(property))
+				break;
+			property = new BeThreadStackSizeProperty;
+			if (!property)
+				break;
+			stackSize.type = BE_PROPERTY_TYPE_UINT32;
+			stackSize.value.uint32Value = threadStackSize;
+			if (threadStackSize < BE_FACTORY_STACK_SIZE_MIN || threadStackSize > BE_FACTORY_STACK_SIZE_MAX ||
+			    !property->Set("thread-stacksize", BE_PROPERTY_KIND_VALUE, &stackSize, 1) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAacInitWithUnmapMemProperty;
+			if (!property || !static_cast<BeAacInitWithUnmapMemProperty *>(property)->Set(unmap) ||
+			    !properties->Add(property))
+				break;
+			property = new BeAacInitWithSbrFlagProperty;
+			if (!property || !static_cast<BeAacInitWithSbrFlagProperty *>(property)->Set(false) ||
+			    !properties->Add(property))
+				break;
+			property = 0;
+			component = beCreateComponent(BE_KIND_AACDEC, properties);
+			if (!component || !component->Open(properties, owner))
+				break;
+			delete properties;
+			m_components.Add(component);
+			return component;
+		} while (0);
+		delete property;
+	}
+	delete properties;
+	if (component) {
+		component->Close();
+		delete component;
+	}
+	return 0;
+}
+
+BePortBase *BeStreamPlayer::CreateAvsyncOutputPort(BeAvComponent *component, BeAvsyncReady *ready)
+{
+	BePropertySet *properties;
+	BeProperty *dataIdProperty;
+	BeMportKindProperty *kindProperty;
+	BeAvDataIdProperty *dataId;
+	BeMportDataCapProperty *dataCap;
+	BeProperty *property;
+	uint64_t dataIdValue;
+	BePortBase *port;
+	int streamKind;
+	int streamId;
+	BePortBase *input;
+
+	if (ready == 0 || ready->port == 0)
+		return 0;
+	dataIdProperty = ready->port->GetProperties()->Find("avdataid");
+	if (dataIdProperty == 0)
+		return 0;
+	dataIdValue = dataIdProperty->GetValue(0)->value.uint64Value;
+	properties = new BePropertySet;
+	if (properties == 0)
+		return 0;
+	do {
+		BeAvsyncElemIdProperty *elemId;
+		BeAvsyncElemKindProperty *elemKind;
+		BeAvsyncInportPtrProperty *inport;
+
+		if (!properties->Init())
+			break;
+		streamKind = ready->streamKind;
+		streamId = ready->streamId;
+		input = ready->port;
+		kindProperty = new BeMportKindProperty;
+		if (kindProperty == 0)
+			break;
+		if (!kindProperty->Set(BE_MPORT_KIND_OUTPUT) || !properties->Add(kindProperty)) {
+			delete kindProperty;
+			break;
+		}
+		dataId = new BeAvDataIdProperty;
+		if (dataId == 0)
+			break;
+		if (!dataId->Set(dataIdValue) || !properties->Add(dataId)) {
+			delete dataId;
+			break;
+		}
+		dataCap = new BeMportDataCapProperty;
+		if (dataCap == 0)
+			break;
+		property = dataCap;
+		if (dataCap->Set(0) && properties->Add(dataCap)) {
+			elemId = new BeAvsyncElemIdProperty;
+			property = elemId;
+			if (elemId != 0 && elemId->Set(streamId) && properties->Add(elemId)) {
+				elemKind = new BeAvsyncElemKindProperty;
+				property = elemKind;
+				if (elemKind != 0 && elemKind->Set(streamKind) && properties->Add(elemKind)) {
+					inport = new BeAvsyncInportPtrProperty;
+					property = inport;
+					if (inport != 0 && inport->Set(static_cast<BeMport *>(input)) &&
+					    properties->Add(inport)) {
+						port = component->CreatePort(properties);
+						if (port == 0)
+							break;
+						delete properties;
+						BeAvsyncPortMessage enable(BE_AVSYNC_MESSAGE_ENABLE);
+
+						enable.m_request.port = port;
+						beComponentDeliver(component, &enable);
+						return port;
+					}
+				}
+			}
+			if (property == 0)
+				break;
+		}
+		delete property;
+	} while (0);
+	delete properties;
+	return 0;
 }

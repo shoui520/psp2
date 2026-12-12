@@ -108,6 +108,8 @@ struct BePlayerVideoSignal {
 
 
 /* The alternate playback path has a separate event-listener vtable. */
+class BeAvsyncReady;
+
 class BeStreamPlayer : public BeEventListener {
 public:
 	virtual ~BeStreamPlayer();
@@ -134,6 +136,16 @@ private:
 	bool CloseComponents();
 	BePortBase *CreateSourcePort(BeAvComponent *source);
 	BePortBase *CreateDemuxPort(BeAvComponent *demux);
+	BePortBase *CreateAvsyncOutputPort(BeAvComponent *component, BeAvsyncReady *ready);
+	BePortBase *CreateAvsyncPort(BeAvComponent *avsync, SceUInt64 dataId);
+	BePortBase *CreateAframebufPort(BeAvComponent *aframebuf);
+	BePortBase *CreateDecoderPort(BeAvComponent *decoder);
+	BePortBase *CreateAubufPort(BeAvComponent *aubuf);
+	BeAvComponent *CreateAvsync(BeEventListener *owner);
+	BeAvComponent *CreateAframebuf(SceUInt32 count, SceUInt32 holdCount, BeEventListener *owner);
+	BeAvComponent *CreateAubuf(int kind, SceUInt64 id, BeEventListener *owner);
+	BeAvComponent *CreateMp3Dec(SceUInt32 version, BeEventListener *owner);
+	BeAvComponent *CreateAacDec(SceUInt32 adts, BeEventListener *owner);
 	BeAvComponent *CreateDemux(BeEventListener *owner);
 	BeAvComponent *CreateSource(const char *url, SceUInt32 permission, BeEventListener *owner,
 				    void *option, SceSize size);
