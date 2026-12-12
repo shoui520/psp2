@@ -96,39 +96,6 @@ int swFourArgByteStubCopy(void *self, unsigned char first,
 	return result;
 }
 
-void swInit30Copy(void *self)
-{
-	SwDepAesEndReq *end = (SwDepAesEndReq *)self;
-
-	end->srcMsg = NULL;
-	end->srcLen = 0;
-	end->dstMsg = NULL;
-	end->dst = NULL;
-	end->dstLen = 0;
-	end->totalOut = 0;
-	end->req = NULL;
-	end->reqDst = NULL;
-	end->reqLen = 0;
-	end->reqPadding = 0;
-	end->toTmpDst = 0;
-	end->markFirst = 1;
-}
-
-void swTransferAccountCopy(void *self, unsigned int amount)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	SwDepAesReq *req = add->curReq;
-
-	req->src = add->src;
-	req->dst = add->dst;
-	req->len = amount;
-	add->chunkLen += amount;
-	add->src += amount;
-	add->srcLen -= amount;
-	add->dst += amount;
-	add->dstLen -= amount;
-}
-
 void swRingHeadRetreatCopy(void *self)
 {
 	SwDepAesReqRing *ring = (SwDepAesReqRing *)self;
@@ -162,103 +129,6 @@ int *swReturnZeroFlagCopy(int *out)
 	return out;
 }
 
-void swInitAesReqCopy(void *dst, void *src)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)dst;
-	const unsigned char *cfg = (const unsigned char *)src;
-
-	add->cci = cfg[8];
-	add->isEos = 0;
-	add->isEosMsg = 0;
-	add->isHdrActive = 0;
-	add->hdrSrc = NULL;
-	add->hdrSrcLen = 0;
-	add->curReq = NULL;
-	add->srcMsg = NULL;
-	add->src = NULL;
-	add->srcLen = 0;
-	add->dstMsg = NULL;
-	add->dst = NULL;
-	add->dstLen = 0;
-	add->nextDstMsg = NULL;
-	add->tmpSrc = NULL;
-	add->tmpSrcLen = 0;
-	add->tmpDst = NULL;
-	add->tmpDstLen = 0;
-	add->maxLen = 0;
-	add->srcLimit = 0;
-	add->dstLimit = 0;
-	add->chunkLen = 0;
-}
-
-void swAesRingFill70Copy(void *self)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	SwDepAesReq *slot = add->curReq;
-	unsigned int count = 0x10;
-	unsigned int n;
-
-	slot->src = slot->tmpSrcBuf;
-	slot->dst = add->dst;
-	slot->len = count;
-	if (slot->padding != 0) {
-		n = count - slot->padding;
-	} else {
-		n = count;
-		if (add->chunkLen + n > add->maxLen)
-			n = add->maxLen - add->chunkLen;
-		slot->padding = (unsigned char)(count - n);
-	}
-	add->chunkLen += n;
-	add->dst += n;
-	add->dstLen -= n;
-	add->tmpSrcLen = 0;
-}
-
-void swAesRingFillSlotCopy(void *self)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	SwDepAesReq *slot = add->curReq;
-	unsigned int count = 0x10;
-	unsigned int n;
-
-	slot->src = slot->tmpSrcBuf;
-	slot->dst = slot->tmpDstBuf;
-	slot->len = count;
-	if (slot->padding != 0) {
-		n = count - slot->padding;
-	} else {
-		n = count;
-		if (add->chunkLen + n > add->maxLen) {
-			n = add->maxLen - add->chunkLen;
-			slot->padding = (unsigned char)(count - n);
-		}
-	}
-	add->chunkLen += n;
-	add->tmpSrcLen = 0;
-	add->tmpDstLen = n;
-}
-
-void swAesRingAdvance64Copy(void *self)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	SwDepAesReq *slot = add->curReq;
-	unsigned int count = 0x10;
-	unsigned int n = count;
-
-	slot->src = add->src;
-	slot->dst = slot->tmpDstBuf;
-	slot->len = count;
-	add->src += count;
-	add->srcLen -= count;
-	if (add->chunkLen + n > add->maxLen) {
-		n = add->maxLen - add->chunkLen;
-		slot->padding = (unsigned char)(count - n);
-	}
-	add->chunkLen += n;
-	add->tmpDstLen = n;
-}
-
 int swStoreInlinePayloadCopy(void *self, const void *source, unsigned int length)
 {
 	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
@@ -268,39 +138,6 @@ int swStoreInlinePayloadCopy(void *self, const void *source, unsigned int length
 	add->hdrSrcLen = length;
 	add->isHdrActive = 1;
 	return 1;
-}
-
-/* flush the remaining bytes of the current 16-byte AES block */
-int swAesFlushCopy(void *self)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	SwDepAesReq *slot = add->curReq;
-	unsigned int amount = 16 - add->tmpSrcLen;
-
-	memset(add->tmpSrc, 0, amount);
-	add->tmpSrc += amount;
-	add->tmpSrcLen += amount;
-	slot->padding = (unsigned char)amount;
-	return (int)amount;
-}
-
-/* copy the next block of AES input into the current 16-byte slot */
-unsigned int swAesRingCopyInCopy(void *self, unsigned int amount)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	unsigned int space = 16 - add->tmpSrcLen;
-	unsigned int n = amount;
-	unsigned int result;
-
-	if (space < amount)
-		n = space;
-	memcpy(add->tmpSrc, add->src, n);
-	add->src += n;
-	add->srcLen -= n;
-	add->tmpSrc += n;
-	result = add->tmpSrcLen + n;
-	add->tmpSrcLen = result;
-	return result;
 }
 
 char *swStrStrCopy(const char *haystack, const char *needle)

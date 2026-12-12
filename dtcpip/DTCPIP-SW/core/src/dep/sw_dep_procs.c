@@ -1984,14 +1984,6 @@ static void swDepAesReqRingInit(struct SwDepAesReqRing *ring)
 	ring->count = 0;
 }
 
-void swDepAesReqRingInitCopy01(struct SwDepAesReqRing *ring)
-{
-	ring->head = ring->items;
-	ring->tail = ring->head;
-	ring->end = ring->items + 16;
-	ring->count = 0;
-}
-
 static void swDepAesAddReqInit(struct SwDepAesAddReq *add, struct SwDepAesProc *owner)
 {
 	memset(add, 0, sizeof(*add));
@@ -2019,26 +2011,85 @@ static void swDepAesEngineInit(struct SwDepAesProc *eng, struct SwDepProc *proc,
 	eng->proc = proc;
 }
 
-int swDepAesEngineTeardown(struct SwDepAesProc *eng)
+static void swDepAesEndReqFini(struct SwDepAesEndReq *end)
 {
-	swDepStreamTraceNoopCopy5(&eng->endReq);
-	swDepStreamTraceNoopCopy6(&eng->addReq);
-	swDepStreamTraceNoopCopy7(&eng->ring);
-	swDepStreamTraceNoopCopy8(&eng->hw);
-	swDepMsgQueueFini(&eng->srcQueue);
-	swDepMsgQueueFini(&eng->reqSrcQ);
-	return swDepMsgQueueFini(&eng->reqDstQ);
+	(void)(end);
+}
+
+static void swDepAesAddReqFini(struct SwDepAesAddReq *add)
+{
+	(void)(add);
+}
+
+static void swDepAesReqRingFini(struct SwDepAesReqRing *ring)
+{
+	(void)(ring);
 }
 
 static int swDepAesEngineFini(struct SwDepAesProc *eng)
 {
+	swDepAesEndReqFini(&eng->endReq);
+	swDepAesAddReqFini(&eng->addReq);
+	swDepAesReqRingFini(&eng->ring);
 	swDepAesHwFini(&eng->hw);
 	return swDepMutexDelete(&eng->mutex);
 }
 
-static int swDepAesEngineOpen(struct SwDepAesProc *eng, unsigned char dstQueueId, void *config)
+static void swDepAesReqRingOpen(struct SwDepAesReqRing *ring)
+{
+	ring->head = ring->items;
+	ring->tail = ring->head;
+	ring->end = ring->items + 16;
+	ring->count = 0;
+}
+
+static void swDepAesAddReqOpen(struct SwDepAesAddReq *add, void *config)
 {
 	const unsigned char *cfg = (const unsigned char *)config;
+
+	add->cci = cfg[8];
+	add->isEos = 0;
+	add->isEosMsg = 0;
+	add->isHdrActive = 0;
+	add->hdrSrc = NULL;
+	add->hdrSrcLen = 0;
+	add->curReq = NULL;
+	add->srcMsg = NULL;
+	add->src = NULL;
+	add->srcLen = 0;
+	add->dstMsg = NULL;
+	add->dst = NULL;
+	add->dstLen = 0;
+	add->nextDstMsg = NULL;
+	add->tmpSrc = NULL;
+	add->tmpSrcLen = 0;
+	add->tmpDst = NULL;
+	add->tmpDstLen = 0;
+	add->maxLen = 0;
+	add->srcLimit = 0;
+	add->dstLimit = 0;
+	add->chunkLen = 0;
+}
+
+static void swDepAesEndReqOpen(struct SwDepAesEndReq *end, void *config)
+{
+	(void)config;
+	end->srcMsg = NULL;
+	end->srcLen = 0;
+	end->dstMsg = NULL;
+	end->dst = NULL;
+	end->dstLen = 0;
+	end->totalOut = 0;
+	end->req = NULL;
+	end->reqDst = NULL;
+	end->reqLen = 0;
+	end->reqPadding = 0;
+	end->toTmpDst = 0;
+	end->markFirst = 1;
+}
+
+static int swDepAesEngineOpen(struct SwDepAesProc *eng, unsigned char dstQueueId, void *config)
+{
 	int status;
 
 	eng->dstQueueId = dstQueueId;
@@ -2051,42 +2102,36 @@ static int swDepAesEngineOpen(struct SwDepAesProc *eng, unsigned char dstQueueId
 	status = swDepAesHwOpen(&eng->hw);
 	if (status != 0)
 		return status;
-	swDepAesReqRingInit(&eng->ring);
-	eng->addReq.cci = cfg[8];
-	eng->addReq.isEos = 0;
-	eng->addReq.isEosMsg = 0;
-	eng->addReq.isHdrActive = 0;
-	eng->addReq.hdrSrc = NULL;
-	eng->addReq.hdrSrcLen = 0;
-	eng->addReq.curReq = NULL;
-	eng->addReq.srcMsg = NULL;
-	eng->addReq.src = NULL;
-	eng->addReq.srcLen = 0;
-	eng->addReq.dstMsg = NULL;
-	eng->addReq.dst = NULL;
-	eng->addReq.dstLen = 0;
-	eng->addReq.nextDstMsg = NULL;
-	eng->addReq.tmpSrc = NULL;
-	eng->addReq.tmpSrcLen = 0;
-	eng->addReq.tmpDst = NULL;
-	eng->addReq.tmpDstLen = 0;
-	eng->addReq.maxLen = 0;
-	eng->addReq.srcLimit = 0;
-	eng->addReq.dstLimit = 0;
-	eng->addReq.chunkLen = 0;
-	eng->endReq.srcMsg = NULL;
-	eng->endReq.srcLen = 0;
-	eng->endReq.dstMsg = NULL;
-	eng->endReq.dst = NULL;
-	eng->endReq.dstLen = 0;
-	eng->endReq.totalOut = 0;
-	eng->endReq.req = NULL;
-	eng->endReq.reqDst = NULL;
-	eng->endReq.reqLen = 0;
-	eng->endReq.reqPadding = 0;
-	eng->endReq.toTmpDst = 0;
-	eng->endReq.markFirst = 1;
+	swDepAesReqRingOpen(&eng->ring);
+	swDepAesAddReqOpen(&eng->addReq, config);
+	swDepAesEndReqOpen(&eng->endReq, config);
 	return 0;
+}
+
+static void swDepAesEndReqClose(struct SwDepAesEndReq *end)
+{
+	(void)(end);
+}
+
+static void swDepAesAddReqClose(struct SwDepAesAddReq *add)
+{
+	(void)(add);
+}
+
+static void swDepAesReqRingClose(struct SwDepAesReqRing *ring)
+{
+	(void)(ring);
+}
+
+int swDepAesEngineTeardown(struct SwDepAesProc *eng)
+{
+	swDepAesEndReqClose(&eng->endReq);
+	swDepAesAddReqClose(&eng->addReq);
+	swDepAesReqRingClose(&eng->ring);
+	swDepAesHwClose(&eng->hw);
+	swDepMsgQueueFini(&eng->srcQueue);
+	swDepMsgQueueFini(&eng->reqSrcQ);
+	return swDepMsgQueueFini(&eng->reqDstQ);
 }
 
 static void swDepAesEngineSetKey(struct SwDepAesProc *eng, unsigned char enabled,
@@ -2430,6 +2475,54 @@ static void swDepAesAddReqSetSrc(struct SwDepAesAddReq *add, struct SwDepMsg *ms
 	}
 }
 
+/* encrypt the full 16-byte temporary source block straight into the destination */
+static void swDepAesAddReqFillDst(struct SwDepAesAddReq *add)
+{
+	struct SwDepAesReq *slot = add->curReq;
+	unsigned int count = 0x10;
+	unsigned int n;
+
+	slot->src = slot->tmpSrcBuf;
+	slot->dst = add->dst;
+	slot->len = count;
+	if (slot->padding != 0) {
+		n = count - slot->padding;
+	} else {
+		n = count;
+		if (add->chunkLen + n > add->maxLen)
+			n = add->maxLen - add->chunkLen;
+		slot->padding = (unsigned char)(count - n);
+	}
+	add->chunkLen += n;
+	add->dst += n;
+	add->dstLen -= n;
+	add->tmpSrcLen = 0;
+}
+
+/* encrypt the full 16-byte temporary source block into the temporary destination */
+static void swDepAesAddReqFillTmpDst(struct SwDepAesAddReq *add)
+{
+	struct SwDepAesReq *slot = add->curReq;
+	unsigned int count = 0x10;
+	unsigned int n;
+
+	slot->src = slot->tmpSrcBuf;
+	slot->dst = slot->tmpDstBuf;
+	slot->len = count;
+	if (slot->padding != 0) {
+		n = count - slot->padding;
+	} else {
+		n = count;
+		if (add->chunkLen + n > add->maxLen) {
+			n = add->maxLen - add->chunkLen;
+			slot->padding = (unsigned char)(count - n);
+		}
+	}
+	add->chunkLen += n;
+	add->tmpSrcLen = 0;
+	add->tmpDstLen = n;
+}
+
 static void swDepAesAddReqClearDst(struct SwDepAesAddReq *add)
 {
 	if (add->dstMsg != NULL) {
@@ -2454,151 +2547,143 @@ static void swDepAesAddReqConsumeTmpDst(struct SwDepAesAddReq *add)
 	add->tmpDstLen -= take;
 }
 
+/* gather source bytes into the temporary 16-byte source block */
+static unsigned int swDepAesAddReqCopyToTmpSrc(struct SwDepAesAddReq *add, unsigned int amount)
+{
+	unsigned int space = 16 - add->tmpSrcLen;
+	unsigned int n = amount;
+	unsigned int result;
+
+	if (space < amount)
+		n = space;
+	memcpy(add->tmpSrc, add->src, n);
+	add->src += n;
+	add->srcLen -= n;
+	add->tmpSrc += n;
+	result = add->tmpSrcLen + n;
+	add->tmpSrcLen = result;
+	return result;
+}
+
+/* zero-pad the rest of the temporary source block */
+static int swDepAesAddReqPadTmpSrc(struct SwDepAesAddReq *add)
+{
+	struct SwDepAesReq *slot = add->curReq;
+	unsigned int amount = 16 - add->tmpSrcLen;
+
+	memset(add->tmpSrc, 0, amount);
+	add->tmpSrc += amount;
+	add->tmpSrcLen += amount;
+	slot->padding = (unsigned char)amount;
+	return (int)amount;
+}
+
+/* encrypt whole blocks straight from the source into the destination */
+static void swDepAesAddReqSetDirect(struct SwDepAesAddReq *add, unsigned int amount)
+{
+	struct SwDepAesReq *req = add->curReq;
+
+	req->src = add->src;
+	req->dst = add->dst;
+	req->len = amount;
+	add->chunkLen += amount;
+	add->src += amount;
+	add->srcLen -= amount;
+	add->dst += amount;
+	add->dstLen -= amount;
+}
+
+/* encrypt one 16-byte source block into the temporary destination */
+static void swDepAesAddReqFillFromSrc(struct SwDepAesAddReq *add)
+{
+	struct SwDepAesReq *slot = add->curReq;
+	unsigned int count = 0x10;
+	unsigned int n = count;
+
+	slot->src = add->src;
+	slot->dst = slot->tmpDstBuf;
+	slot->len = count;
+	add->src += count;
+	add->srcLen -= count;
+	if (add->chunkLen + n > add->maxLen) {
+		n = add->maxLen - add->chunkLen;
+		slot->padding = (unsigned char)(count - n);
+	}
+	add->chunkLen += n;
+	add->tmpDstLen = n;
+}
+
 static int swDepAesAddReqBuildOne(struct SwDepAesAddReq *add)
 {
 	struct SwDepAesProc *eng = add->owner;
-	unsigned int dstRem = add->dstLimit - add->chunkLen;
-	unsigned int srcRem = add->srcLimit - add->chunkLen - add->tmpSrcLen;
-	unsigned int srcAvail = (srcRem >= add->srcLen) ? add->srcLen : srcRem;
-	unsigned int dstAvail = (dstRem >= add->dstLen) ? add->dstLen : dstRem;
-	int needPad = 0;
+	int result = 1;
+	unsigned int srcSpace = add->srcLimit - add->chunkLen - add->tmpSrcLen;
+	unsigned int dstSpace = add->dstLimit - add->chunkLen;
+	unsigned int srcAvail = srcSpace >= add->srcLen ? add->srcLen : srcSpace;
+	unsigned int dstAvail = dstSpace >= add->dstLen ? add->dstLen : dstSpace;
+	int eosPending = add->srcLen == 0 && add->isEosMsg != 0;
+	int needPad = eosPending || (eng->isEncrypt != 0 && eng->isPcp != 0 && srcSpace == 0);
+	unsigned int blocks;
 
-	if ((add->srcLen == 0 && add->isEosMsg != 0) ||
-	    (eng->isEncrypt != 0 && eng->isPcp != 0 && add->srcLimit - add->chunkLen == add->tmpSrcLen))
-		needPad = 1;
-
-	if (add->tmpSrcLen == 16u) {
-		struct SwDepAesReq *req = add->curReq;
-
-		if (dstAvail < 16u) {
-			unsigned int valid;
-
+	if (add->tmpSrcLen == 16) {
+		if (dstAvail < 16) {
 			if (dstAvail == 0)
 				return 0;
-			if (dstAvail != dstRem && add->nextDstMsg == NULL)
-				return 0;
-			req->src = req->tmpSrcBuf;
-			req->dst = req->tmpDstBuf;
-			req->len = 16u;
-			if (req->padding != 0) {
-				valid = 16u - req->padding;
-			} else {
-				valid = 16u;
-				if (add->chunkLen + 16u > add->maxLen) {
-					valid = add->maxLen - add->chunkLen;
-					req->padding = (unsigned char)(16u - valid);
-				}
-			}
-			add->chunkLen += valid;
-			add->tmpSrcLen = 0;
-			add->tmpDstLen = valid;
-			swDepAesAddReqConsumeTmpDst(add);
-			if (dstAvail != dstRem) {
+			if (dstAvail == dstSpace) {
+				swDepAesAddReqFillTmpDst(add);
+				swDepAesAddReqConsumeTmpDst(add);
+			} else if (add->nextDstMsg != NULL) {
+				swDepAesAddReqFillTmpDst(add);
+				swDepAesAddReqConsumeTmpDst(add);
 				swDepAesAddReqClearDst(add);
 				swDepAesAddReqEnsureDst(add);
 				swDepAesAddReqConsumeTmpDst(add);
+			} else {
+				return 0;
 			}
 		} else {
-			unsigned int valid;
-
-			req->src = req->tmpSrcBuf;
-			req->dst = add->dst;
-			req->len = 16u;
-			if (req->padding != 0) {
-				valid = 16u - req->padding;
-			} else {
-				valid = 16u;
-				if (add->chunkLen + 16u > add->maxLen)
-					valid = add->maxLen - add->chunkLen;
-				req->padding = (unsigned char)(16u - valid);
-			}
-			add->chunkLen += valid;
-			add->dst += valid;
-			add->dstLen -= valid;
-			add->tmpSrcLen = 0;
+			swDepAesAddReqFillDst(add);
 		}
-		return 1;
+		return result;
 	}
-
 	if (add->tmpSrcLen != 0) {
 		if (srcAvail != 0) {
-			unsigned int take = (16u - add->tmpSrcLen >= srcAvail) ?
-				srcAvail : (16u - add->tmpSrcLen);
-
-			memcpy(add->tmpSrc, add->src, take);
-			add->src += take;
-			add->srcLen -= take;
-			add->tmpSrc += take;
-			add->tmpSrcLen += take;
-			return 1;
+			swDepAesAddReqCopyToTmpSrc(add, srcAvail);
+			return result;
 		}
-		if (needPad != 0) {
-			unsigned int padLen = 16u - add->tmpSrcLen;
-
-			memset(add->tmpSrc, 0, padLen);
-			add->tmpSrc += padLen;
-			add->tmpSrcLen += padLen;
-			add->curReq->padding = (unsigned char)padLen;
-			return 1;
-		}
-		return 0;
-	}
-
-	if (srcAvail < 16u) {
-		unsigned int take;
-
-		if (srcAvail == 0)
+		if (needPad != 0)
+			swDepAesAddReqPadTmpSrc(add);
+		else
 			return 0;
-		take = (16u - add->tmpSrcLen >= srcAvail) ? srcAvail : (16u - add->tmpSrcLen);
-		memcpy(add->tmpSrc, add->src, take);
-		add->src += take;
-		add->srcLen -= take;
-		add->tmpSrc += take;
-		add->tmpSrcLen += take;
-		return 1;
-	}
-
-	if (dstAvail < 16u) {
-		struct SwDepAesReq *req = add->curReq;
-		unsigned int valid = 16u;
-
-		if (dstAvail != dstRem && add->nextDstMsg == NULL)
-			return 0;
-		req->src = add->src;
-		req->dst = req->tmpDstBuf;
-		req->len = 16u;
-		add->src += 16u;
-		add->srcLen -= 16u;
-		if (add->chunkLen + 16u > add->maxLen) {
-			valid = add->maxLen - add->chunkLen;
-			req->padding = (unsigned char)(16u - valid);
+	} else {
+		if (srcAvail < 16) {
+			if (srcAvail == 0)
+				return 0;
+			swDepAesAddReqCopyToTmpSrc(add, srcAvail);
+			return result;
 		}
-		add->chunkLen += valid;
-		add->tmpDstLen = valid;
-		swDepAesAddReqConsumeTmpDst(add);
-		if (dstAvail != dstRem) {
-			swDepAesAddReqClearDst(add);
-			swDepAesAddReqEnsureDst(add);
-			swDepAesAddReqConsumeTmpDst(add);
+		if (dstAvail < 16) {
+			if (dstAvail == dstSpace) {
+				swDepAesAddReqFillFromSrc(add);
+				swDepAesAddReqConsumeTmpDst(add);
+			} else if (add->nextDstMsg != NULL) {
+				swDepAesAddReqFillFromSrc(add);
+				swDepAesAddReqConsumeTmpDst(add);
+				swDepAesAddReqClearDst(add);
+				swDepAesAddReqEnsureDst(add);
+				swDepAesAddReqConsumeTmpDst(add);
+			} else {
+				return 0;
+			}
+		} else {
+			if (16 * (dstAvail >> 4) <= 16 * (srcAvail >> 4))
+				blocks = 16 * (dstAvail >> 4);
+			else
+				blocks = 16 * (srcAvail >> 4);
+			swDepAesAddReqSetDirect(add, blocks);
 		}
-		return 1;
 	}
-
-	{
-		unsigned int blocks = ((dstAvail >> 4) <= (srcAvail >> 4)) ?
-			((dstAvail >> 4) << 4) : ((srcAvail >> 4) << 4);
-		struct SwDepAesReq *req = add->curReq;
-
-		req->src = add->src;
-		req->dst = add->dst;
-		req->len = blocks;
-		add->chunkLen += blocks;
-		add->src += blocks;
-		add->srcLen -= blocks;
-		add->dst += blocks;
-		add->dstLen -= blocks;
-	}
-	return 1;
+	return result;
 }
 
 static void swDepAesAddReqPump(struct SwDepAesAddReq *add, int *cont)
