@@ -33,6 +33,27 @@ public:
 	/* The sampling frequency in Hz the frequency index names (48 kHz for an invalid index). */
 	int GetSamplingFrequency();
 
+	uint32_t GetMaxBitrate()
+	{
+		return m_maxBitrate;
+	}
+
+	uint32_t GetAvgBitrate()
+	{
+		return m_avgBitrate;
+	}
+
+	uint8_t GetChannelConfiguration()
+	{
+		return m_channelConfiguration;
+	}
+
+	/* Whether the configuration signals SBR. */
+	bool HasSbr()
+	{
+		return m_sbrPresent == 1;
+	}
+
 private:
 	int m_bufferSize;		/* left as the constructors set it */
 	uint32_t m_maxBitrate;

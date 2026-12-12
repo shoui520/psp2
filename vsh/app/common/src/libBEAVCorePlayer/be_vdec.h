@@ -23,6 +23,7 @@
 
 #define BE_DESC_KIND_AU_PICTURE		15001
 #define BE_DESC_KIND_VFRAME		16000
+#define BE_DESC_KIND_VFRAME_SIZE	16001
 #define BE_DESC_KIND_VFRAME_SIGNAL	16002
 #define BE_DESC_KIND_VFRAME_FIELDS	16003
 #define BE_DESC_KIND_VFRAME_CROP	16005
@@ -254,6 +255,36 @@ public:
 	virtual ~BeVideoCropDesc() {}
 
 	BeVideoCropData m_data;
+};
+
+/* The data of BE_DESC_KIND_VFRAME_SIZE: the size of the frames the stream decodes to. */
+class BeVframeSizeData {
+public:
+	BeVframeSizeData()
+	{
+		width = 0;
+		height = 0;
+	}
+
+	virtual ~BeVframeSizeData() {}
+
+	uint16_t width;
+	uint16_t height;
+};
+
+class BeVframeSizeDesc : public BeComponentDesc {
+public:
+	BeVframeSizeDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_VFRAME_SIZE;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeVframeSizeDesc() {}
+
+	BeVframeSizeData m_data;
 };
 
 /* What BE_MESSAGE_VFRAME_BUFFER asks for and where the answer goes. */

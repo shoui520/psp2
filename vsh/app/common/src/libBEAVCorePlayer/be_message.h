@@ -170,6 +170,13 @@ public:
 /* What BE_MESSAGE_STREAM_READ_AT asks for: the same from a stream offset. */
 class BeStreamReadAtRequest {
 public:
+	BeStreamReadAtRequest()
+	{
+		offset = 0;
+		size = 0;
+		buffer = 0;
+	}
+
 	virtual ~BeStreamReadAtRequest() {}
 
 	SceInt64 offset;
@@ -179,6 +186,11 @@ public:
 
 class BeStreamReadAtMessage : public BeMessage {
 public:
+	BeStreamReadAtMessage()
+	{
+		Renew(BE_MESSAGE_STREAM_READ_AT);
+	}
+
 	BeStreamReadAtRequest m_request;
 };
 

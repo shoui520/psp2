@@ -36,6 +36,8 @@ uint32_t SceBeisobmf_F9EA95DA(IsoBox *box);
 uint32_t SceBeisobmf_18B99048(IsoBox *box);
 /* the box's offset in the file */
 uint64_t SceBeisobmf_D643E393(IsoBox *box);
+/* how far the box is read (BE_ISOBMF_BOX_PARTIAL, BE_ISOBMF_BOX_COMPLETE) */
+int SceBeisobmf_72F99D98(IsoBox *box);
 /* a new parser */
 IsoParser *SceBeisobmf_82FDC702(void);
 /* deletes the parser */
@@ -96,6 +98,11 @@ private:
 
 /* The field types the parser reports (isobmf_box_getmember_type). */
 #define BE_ISOBMF_FIELD_UINT32	8
+#define BE_ISOBMF_FIELD_UINT64	10
+
+/* SceBeisobmf_72F99D98: a box the parser has read part of, and one it has read whole. */
+#define BE_ISOBMF_BOX_PARTIAL	2
+#define BE_ISOBMF_BOX_COMPLETE	3
 
 /* The first child of parent of the given kind; 0 when there is none. */
 static inline IsoBox *beIsobmfFindChild(IsoBox *parent, uint32_t kind)

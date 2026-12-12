@@ -23,15 +23,15 @@
 
 /*
  * An access unit's times as its source gives them; a field equal to invalidTime (all ones by
- * default) carries no time. Times count timescale ticks a second and wrap after ptsBits bits; no
- * code we have reads the reserved field.
+ * default) carries no time. Times count timescale ticks a second and wrap after ptsBits bits.
  */
 typedef struct BeAuTimes {
 	SceUInt64 pts;
 	SceUInt64 dts;
 	SceUInt64 invalidTime;
 	SceUInt32 timescale;
-	uint16_t reserved;
+	uint8_t valid;		/* the ISOBMF demultiplexer sets it with its times */
+	uint8_t reserved;
 	uint16_t ptsBits;
 } BeAuTimes;
 

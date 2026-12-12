@@ -86,6 +86,13 @@ typedef BeIsobmfTable<BeIsobmfSampleToChunkEntry> BeIsobmfSampleToChunk;
 
 /* A track's chunk offsets, as its stco or co64 box holds them. */
 typedef struct BeIsobmfChunkOffsets {
+	BeIsobmfChunkOffsets()
+	{
+		entries = 0;
+		count = 0;
+		is64 = false;
+	}
+
 	const void *entries;
 	int count;
 	bool is64;
@@ -300,6 +307,27 @@ static inline bool beIsobmfIsVideoTrack(int type)
 	}
 }
 
+/* Whether a track of type is an audio track. */
+static inline bool beIsobmfIsAudioTrack(int type)
+{
+	switch (type) {
+	case 10001:
+	case 10002:
+	case 10003:
+	case 10004:
+	case 10005:
+	case 10006:
+	case 10007:
+	case 10008:
+	case 10009:
+	case 10010:
+	case 10011:
+		return true;
+	default:
+		return g_beIsDemuxStreamKind != 0 && g_beIsDemuxStreamKind(type);
+	}
+}
+
 class BeIsobmfTrack {
 public:
 	BeIsobmfTrack();
@@ -328,6 +356,26 @@ public:
 	bool UpdateSampleEntry();
 	/* The number of samples the sample size box counts. */
 	int GetSampleCount();
+	/* BE_ISOBMF_TRACK_* */
+	int GetType()
+	{
+		return m_type;
+	}
+	/* The largest sample's size in bytes. */
+	SceUInt32 GetMaxSampleSize()
+	{
+		return m_maxSampleSize;
+	}
+	/* The avcC or esds box of the current sample description. */
+	IsoBox *GetDecoderConfig()
+	{
+		return m_decoderConfig;
+	}
+	/* The stco or co64 box. */
+	IsoBox *GetChunkOffsetBox()
+	{
+		return m_chunkOffset;
+	}
 	/* Moves the cursor to sample (from 0). */
 	bool SetSample(int sample);
 	/* The sample whose composition time is the last one at or before timeUs (or the sync sample

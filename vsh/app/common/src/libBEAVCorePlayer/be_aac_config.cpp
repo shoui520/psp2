@@ -2,6 +2,7 @@
  * An MP4 audio track's MPEG-4 audio configuration, read from its esds box.
  */
 #include "be_aac_config.h"
+#include "be_bit_reader.h"
 
 BeAacConfig::BeAacConfig()
 {
@@ -68,52 +69,9 @@ static inline uint32_t readDescriptorSize(const uint8_t *data, uint32_t length, 
 }
 
 /* The decoder configuration and AudioSpecificConfig are both MSB first. */
-class BeAacBits {
+class BeAacBits : public BeBitReader {
 public:
-	BeAacBits(const uint8_t *data, uint32_t size)
-		: m_current(data), m_end(data + size), m_available(8) {}
-
-	uint32_t Read(int count)
-	{
-		uint32_t value = 0;
-		while (m_current < m_end && count > 0) {
-			int left = m_available - count;
-			if (left >= 0) {
-				value |= (*m_current >> left) & s_mask[count];
-				m_available = left;
-				if (!left) {
-					++m_current;
-					m_available = 8;
-				}
-				break;
-			}
-			value |= (*m_current++ & s_mask[m_available]) << -left;
-			count -= m_available;
-			m_available = 8;
-		}
-		return value;
-	}
-
-	uint32_t Peek(int count) const
-	{
-		BeAacBits copy = *this;
-		return copy.Read(count);
-	}
-
-	void Skip(int count)
-	{
-		m_available -= count;
-		if (m_available <= 0) {
-			int bytes = (8 - m_available) / 8;
-			m_current += bytes;
-			m_available += bytes * 8;
-		}
-	}
-
-	int Remaining() const
-	{
-		return m_available + 8 * (m_end - m_current);
-	}
+	BeAacBits(const uint8_t *data, uint32_t size) : BeBitReader(data, size) {}
 
 	void ReadObjectType(uint8_t &type)
 	{
@@ -128,15 +86,9 @@ public:
 		if (index == BE_AAC_CONFIG_EXPLICIT_FREQUENCY)
 			frequency = Read(24);
 	}
-
-private:
-	const uint8_t *m_current;
-	const uint8_t *m_end;
-	int m_available;
-	static const uint32_t s_mask[33];
 };
 
-const uint32_t BeAacBits::s_mask[33] = {
+const uint32_t BeBitReader::s_mask[33] = {
 	0, 1, 3, 7, 15, 31, 63, 127, 255, 511, 1023, 2047, 4095, 8191, 16383, 32767,
 	0xffff, 0x1ffff, 0x3ffff, 0x7ffff, 0xfffff, 0x1fffff, 0x3fffff, 0x7fffff,
 	0xffffff, 0x1ffffff, 0x3ffffff, 0x7ffffff, 0xfffffff, 0x1fffffff, 0x3fffffff,

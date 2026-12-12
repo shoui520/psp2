@@ -16,6 +16,22 @@
 /* The size of the field names the parameter sets are read by. */
 #define BE_AVC_CONFIG_FIELD_NAME_SIZE	40
 
+/* GetProfileClass: what keeps the stream from being decoded, if anything. */
+#define BE_AVC_CONFIG_SUPPORTED		0
+#define BE_AVC_CONFIG_BAD_PROFILE	1	/* not Baseline, Main or High */
+#define BE_AVC_CONFIG_BAD_WIDTH		2
+#define BE_AVC_CONFIG_BAD_HEIGHT	3
+
+/* profile_idc */
+#define BE_AVC_PROFILE_BASELINE		66
+#define BE_AVC_PROFILE_MAIN		77
+#define BE_AVC_PROFILE_HIGH		100
+
+/* The picture sizes the player decodes, in macroblocks less one: 64x64 to 1280x720. */
+#define BE_AVC_CONFIG_MIN_MBS_MINUS1			3
+#define BE_AVC_CONFIG_MAX_WIDTH_MBS_MINUS1		79
+#define BE_AVC_CONFIG_MAX_HEIGHT_MAP_UNITS_MINUS1	44
+
 class BeAvcConfig {
 public:
 	BeAvcConfig();
@@ -45,6 +61,8 @@ public:
 	int GetPpsTotalLength();
 	/* The picture parameter set's NAL unit and its length; 0 when there is none. */
 	const uint8_t *GetPps(int index, int *length);
+	/* Whether the player can decode the sequence parameter sets: BE_AVC_CONFIG_* */
+	int GetProfileClass();
 
 private:
 	IsoBox *m_box;

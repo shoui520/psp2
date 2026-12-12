@@ -27,6 +27,7 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	be_ringbuf.cpp
 	ls_util.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
@@ -40,6 +41,7 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # this libsnc's 64-bit helpers carry stack guards
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
 # the stream library's plugins, SimpleVITAHttp and the player's HTTP stream
@@ -112,6 +114,7 @@ set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_inf
 	be_object_manager.cpp be_component_desc.cpp be_plugin.cpp be_cc_component.cpp be_auman.cpp
 	be_property.cpp be_cc_data_queue.cpp be_aacdec_port.cpp be_aacdec.cpp
 	be_mp3dec_port.cpp be_mp3dec.cpp be_ringbuf.cpp be_mpeg_video_parser.cpp be_stream.cpp be_avcdec_port.cpp be_avcdec.cpp
+	be_isobmfdec.cpp be_isobmfdec_sample.cpp
 	PROPERTIES
 	COMPILE_OPTIONS -O3)
 
@@ -120,12 +123,14 @@ set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_inf
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_event.cpp
 	be_payload.cpp
+	be_isobmfdec.cpp
 	be_cc_data_buffer.cpp
 	be_avc_property.cpp
 	be_cc_data_queue.cpp
 	be_isobmfdec_property.cpp
 	be_path.cpp
 	be_param.cpp
+	be_isobmfdec_sample.cpp
 )
 # the payload's destructor variants carry their own copies of its body
 set_source_files_properties(be_payload.cpp PROPERTIES
@@ -140,7 +145,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp
 )
-set_source_files_properties(be_pgdn_mp4_stream.cpp PROPERTIES
+set_source_files_properties(be_pgdn_mp4_stream.cpp be_isobmfdec.cpp PROPERTIES
 	COMPILE_DEFINITIONS "sceKernelExitThread=SceThreadmgrCoredumpTime_sceKernelExitThread")
 
 # the components at 0x81090000..0x810b0000: the MP4 tracks' codec configurations
