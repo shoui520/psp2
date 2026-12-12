@@ -27,7 +27,6 @@ extern "C" int swTimeoutInitCopy02(void *self);
 extern "C" int swThreadClearActiveCopy(void *self);
 extern "C" int swWord1CTake2Copy(void *self, void **out);
 extern "C" int swByte18StoreCopy(void *self, unsigned char value);
-extern "C" int swNetAddressEqualCopy(void *self, void *other);
 extern "C" unsigned char swByteGet18Copy2(void *self);
 extern "C" unsigned char swByteGet18Copy1(void *self);
 extern "C" int swByteGateCompareCopy(void *self, unsigned char *other);
@@ -57,55 +56,6 @@ extern "C" int swTimerExpiredAt8CCopy(void *self)
 		return 1;
 	}
 	return 0;
-}
-
-/* destructor thunks */
-struct SwTimerDtorThunk {
-	SwTimer timer;
-	~SwTimerDtorThunk();
-};
-SwTimerDtorThunk::~SwTimerDtorThunk() {}
-
-struct SwNetAddressDtorThunk {
-	SwNetAddress address;
-	~SwNetAddressDtorThunk();
-};
-SwNetAddressDtorThunk::~SwNetAddressDtorThunk() {}
-
-struct SwAkeSessionEntryDtorThunk {
-	SwAkeSessionEntry entry;
-	~SwAkeSessionEntryDtorThunk();
-};
-SwAkeSessionEntryDtorThunk::~SwAkeSessionEntryDtorThunk() {}
-
-/* base-object construction thunks */
-struct SwAkeTcpChannelThunk {
-	SwAkeTcpChannel channel;
-	SwAkeTcpChannelThunk();
-};
-SwAkeTcpChannelThunk::SwAkeTcpChannelThunk() {}
-
-struct SwTimerThunk {
-	SwTimer timer;
-	SwTimerThunk();
-};
-SwTimerThunk::SwTimerThunk() {}
-
-struct SwNetAddressThunk {
-	SwNetAddress address;
-	SwNetAddressThunk();
-};
-SwNetAddressThunk::SwNetAddressThunk() {}
-
-
-/* base-object construction/destruction thunks */
-struct SwAkeSessionEntryThunk {
-	SwAkeSessionEntry entry;
-	SwAkeSessionEntryThunk();
-};
-
-SwAkeSessionEntryThunk::SwAkeSessionEntryThunk()
-{
 }
 
 SwAkeSessionEntry::SwAkeSessionEntry(void *ownerPtr)
@@ -1062,7 +1012,7 @@ extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0)
+			    *addr == peer)
 				result = 101;
 		}
 	}
@@ -1139,7 +1089,7 @@ extern "C" int swAkeSessionFindByAddrCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				result = 0;
 				*outLabel = swByteGet18Copy2(entry);
 				swWord1CTake2Copy(entry, outSession);
@@ -1168,7 +1118,7 @@ extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    *addr == peer &&
 			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
 				result = 0;
 				*outLabel = swByteGet18Copy2(entry);
@@ -1252,7 +1202,7 @@ extern "C" int swAkeSessionReleaseByAddrCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				result = 0;
 				pos = it;
 				void *session = NULL;
@@ -1301,7 +1251,7 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				result = 0;
 				pos = it;
 				void *session = NULL;
@@ -1361,7 +1311,7 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				result = 0;
 				erase = 1;
 				pos = it;
@@ -1410,7 +1360,7 @@ extern "C" int swAkeSessionReleaseByAddrByteGateCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				result = 0;
 				pos = it;
 				void *session = NULL;
@@ -1707,7 +1657,7 @@ extern "C" int swAkeSessionSetLabelByAddrCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				swByte18StoreCopy(entry, label);
 				result = 0;
 			}
@@ -1729,7 +1679,7 @@ extern "C" int swAkeSessionHasAddressCopy(void *selfPtr,
 			SwNetAddress *peer = (SwNetAddress *)*it;
 
 			if (peer != NULL &&
-			    swNetAddressEqualCopy((void *)addr, peer) != 0)
+			    *addr == *peer)
 				found = 1;
 		}
 		for (SwListIterator it = addrs.begin(); it != addrs.end(); ++it) {
@@ -1759,7 +1709,7 @@ extern "C" int swAkeSessionSetLabelByAddrGateCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    *addr == peer &&
 			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
 				swByte18StoreCopy(entry, label);
 				result = 0;
@@ -1889,7 +1839,7 @@ extern "C" int swAkeSessionAttachByAddrCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0) {
+			    *addr == peer) {
 				attachResult = swAkeSessionEntryAttachCopy(
 					entry, session);
 				result = 0;
@@ -1918,7 +1868,7 @@ extern "C" int swAkeSessionAttachByAddrGateCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    *addr == peer &&
 			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
 				attachResult = swAkeSessionEntryAttachCopy(
 					entry, session);
@@ -1948,7 +1898,7 @@ extern "C" int swAkeSessionDeactivateByAddrCopy(void *selfPtr,
 			SwNetAddress peer;
 
 			if (entry->getPeerAddr(&peer) == 0 &&
-			    swNetAddressEqualCopy((void *)addr, &peer) != 0 &&
+			    *addr == peer &&
 			    swByteGateCompareCopy(selfPtr, &gate) != 0) {
 				objectList->m_flagC = 0;
 				result = 0;

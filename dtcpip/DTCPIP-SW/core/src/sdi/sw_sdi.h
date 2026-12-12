@@ -61,8 +61,8 @@ struct SdiStreamParams {
 /* ---- SwTtlProbe ---- */
 class SwTtlProbe {
 public:
-	SwTtlProbe() : m_handle(0) {}
-	virtual ~SwTtlProbe() { close(); }
+	SwTtlProbe();
+	virtual ~SwTtlProbe();
 
 	bool openSink(int sock);
 	int openSource(int sock);

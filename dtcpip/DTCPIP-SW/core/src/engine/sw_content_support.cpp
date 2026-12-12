@@ -256,8 +256,8 @@ int SwContent::findActiveMoveSession(SwSinkAkeSession **outSession,
 		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		if (th == NULL || !th->isRunning())
 			continue;
-		if (th->peerAddress().host().compare(addr.host()) == 0 &&
-		    th->peerAddress().port() == addr.port()) {
+		SwNetAddress peer = th->peerAddress();
+		if (addr == peer) {
 			SwSinkAkeSession *sess = th->session();
 			uint8_t activeLabel = 0;
 			if (sess != NULL && sess->isActive() &&

@@ -47,18 +47,6 @@ private:
 	SdiBuffer *m_buf;
 };
 
-struct SwTtlProbeDtorThunk {
-	SwTtlProbe probe;
-	~SwTtlProbeDtorThunk();
-};
-SwTtlProbeDtorThunk::~SwTtlProbeDtorThunk() {}
-
-struct SwTtlProbeThunk {
-	SwTtlProbe probe;
-	SwTtlProbeThunk();
-};
-SwTtlProbeThunk::SwTtlProbeThunk() {}
-
 /* ---- SdiBuffer ---- */
 
 SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)

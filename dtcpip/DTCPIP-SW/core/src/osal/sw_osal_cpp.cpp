@@ -486,37 +486,6 @@ SwNetAddress::~SwNetAddress()
 {
 }
 
-/* out-of-line copy-construction thunk for SwNetAddress */
-struct SwNetAddressCtorThunk {
-	SwNetAddress address;
-	SwNetAddressCtorThunk(const SwNetAddress &other);
-};
-
-SwNetAddressCtorThunk::SwNetAddressCtorThunk(const SwNetAddress &other)
-	: address(other)
-{
-}
-
-struct SwMutexDtorThunk {
-	SwMutex mutex;
-	~SwMutexDtorThunk();
-};
-SwMutexDtorThunk::~SwMutexDtorThunk() {}
-
-struct SwStringCtorThunk {
-	SwString text;
-	SwStringCtorThunk();
-};
-SwStringCtorThunk::SwStringCtorThunk() {}
-
-/* base-object construction thunks */
-struct SwMutexThunk {
-	SwMutex mutex;
-	SwMutexThunk();
-};
-SwMutexThunk::SwMutexThunk() {}
-
-
 struct SwStringBufThunk {
 	SwStringBuf buf;
 	SwStringBufThunk(size_t cap, const char *src, size_t len);
@@ -2453,15 +2422,12 @@ extern "C" size_t SwListBaseSizeAt8(void *object)
 	return ((SwListOwnerAt8 *)object)->list.size();
 }
 
-extern "C" int swNetAddressEqualCopy(void *self, void *other)
+bool SwNetAddress::operator==(const SwNetAddress &other) const
 {
-	const SwNetAddress *mine = (const SwNetAddress *)self;
-	const SwNetAddress *theirs = (const SwNetAddress *)other;
 	unsigned char result = 1;
 
-	if (self != other) {
-		if (mine->port() != theirs->port() ||
-		    mine->host().compare(theirs->host()) != 0)
+	if (this != &other) {
+		if (m_port != other.m_port || m_host.compare(other.m_host) != 0)
 			return 0;
 	}
 	return result;

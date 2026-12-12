@@ -8,6 +8,16 @@
 
 /* ---- SwTtlProbe ---- */
 
+SwTtlProbe::SwTtlProbe()
+	: m_handle(0)
+{
+}
+
+SwTtlProbe::~SwTtlProbe()
+{
+	close();
+}
+
 bool SwTtlProbe::openSink(int sock)
 {
 	return swTtlOpenSink(&m_handle, sock) == 0;

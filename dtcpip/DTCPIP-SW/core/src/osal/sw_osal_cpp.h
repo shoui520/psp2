@@ -145,11 +145,12 @@ public:
 	__attribute__((always_inline)) SwNetAddress(const SwString &host,
 						    uint16_t port)
 		: m_host(host), m_port(port) {}
-	__attribute__((always_inline)) SwNetAddress(const SwNetAddress &other)
+	SwNetAddress(const SwNetAddress &other)
 		: m_host(other.m_host), m_port(other.m_port) {}
 	virtual ~SwNetAddress();
 
 	SwNetAddress &operator=(const SwNetAddress &other);
+	bool operator==(const SwNetAddress &other) const;
 
 	int set(const SwString &host, uint16_t port);
 	int get(SwString &outHost, uint16_t &outPort) const;

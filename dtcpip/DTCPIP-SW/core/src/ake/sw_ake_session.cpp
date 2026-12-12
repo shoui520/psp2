@@ -8,48 +8,6 @@
 #include <string.h>
 #include <new>
 
-/* base-object construction thunk for SwAkeStateMask */
-struct SwAkeStateMaskThunk {
-	SwAkeStateMask mask;
-	explicit SwAkeStateMaskThunk(uint64_t value);
-};
-
-SwAkeStateMaskThunk::SwAkeStateMaskThunk(uint64_t value) : mask(value)
-{
-}
-
-/* destructor thunks */
-struct SwAkeProcedureInfoDtorThunk {
-	SwAkeProcedureInfo info;
-	~SwAkeProcedureInfoDtorThunk();
-};
-SwAkeProcedureInfoDtorThunk::~SwAkeProcedureInfoDtorThunk() {}
-
-struct SwAkeStateMaskDtorThunk {
-	SwAkeStateMask mask;
-	~SwAkeStateMaskDtorThunk();
-};
-SwAkeStateMaskDtorThunk::~SwAkeStateMaskDtorThunk() {}
-
-/* base-object construction thunks */
-struct SwAkeProcedureInfoThunk {
-	SwAkeProcedureInfo info;
-	SwAkeProcedureInfoThunk();
-};
-SwAkeProcedureInfoThunk::SwAkeProcedureInfoThunk() {}
-
-/* base-object construction thunk for SwAkeStateTracker */
-struct SwAkeStateTrackerThunk {
-	SwAkeStateTracker tracker;
-	explicit SwAkeStateTrackerThunk(SwAkePhase phase);
-};
-
-SwAkeStateTrackerThunk::SwAkeStateTrackerThunk(SwAkePhase phase)
-	: tracker(phase)
-{
-}
-
-
 /* ---- SwAkeConfig ---- */
 
 SwAkeConfig::SwAkeConfig(uint8_t akeProc, uint8_t exchKeyType, uint8_t versionFlag)
@@ -161,6 +119,15 @@ extern "C" void swAkeStateMaskDebugDump(SwAkeStateMask *mask, void *unused)
 	}
 	_ZN8SwStringD1Ev(&low);
 	_ZN8SwStringD1Ev(&high);
+}
+
+SwAkeStateMask::SwAkeStateMask(uint64_t mask)
+	: m_mask(mask)
+{
+}
+
+SwAkeStateMask::~SwAkeStateMask()
+{
 }
 
 uint64_t SwAkeStateMask::mask() const

@@ -122,8 +122,8 @@ class SwAkeStateMask {
 public:
 	friend class SwAkeStateTracker;
 
-	explicit SwAkeStateMask(uint64_t mask = 0) : m_mask(mask) {}
-	virtual ~SwAkeStateMask() {}
+	explicit SwAkeStateMask(uint64_t mask = 0);
+	virtual ~SwAkeStateMask();
 
 	uint64_t mask() const;
 	__attribute__((always_inline)) uint64_t rawMask() const { return m_mask; }
