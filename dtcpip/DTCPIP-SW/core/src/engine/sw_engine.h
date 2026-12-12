@@ -432,9 +432,9 @@ private:
 /* ---- SwSinkCkcThread (periodic Content Key Confirmation worker thread) ---- */
 class SwSinkCkcThread : public SwThread {
 public:
-	SwSinkCkcThread(SwTransfer *owner, uint32_t addr,
-			const SwAkeConfig *config, uint32_t iface, SwFlagPair *flags, uint8_t isMove,
-			uint8_t moveLabel);
+	SwSinkCkcThread(SwTransfer *owner, const SwNetAddress *peerAddress,
+			const SwAkeConfig *config, uint32_t sessionId, SwFlagPair *flags,
+			uint8_t isMove, uint8_t moveLabel);
 	virtual ~SwSinkCkcThread();
 
 	int init();
@@ -442,26 +442,30 @@ public:
 	virtual int run();
 	virtual int getSessionData(int *out);
 
-	int step();
-	int nextCounter();
-	__attribute__((always_inline)) bool isRunning() const { return m_running != 0; }
-	__attribute__((always_inline)) bool isBusy() const { return m_busy != 0; }
-	__attribute__((always_inline)) uint8_t *counter() { return m_counter; }
-
-public:
 	int configureStream();
+	int step();
+	int abortWithError(int error);
+	void setBusy();
+	bool isActive();
+	int onHostError(int error);
+	uint8_t *counter();
+	void nextCounter();
+	void clearBusy();
+	uint8_t isBusy();
+	volatile uint8_t &running();
 
-	SwTransfer *m_owner;		/* +0x84 */
-	uint32_t m_addr;		/* +0x88 */
-	const SwAkeConfig *m_config;	/* +0x8C */
-	uint32_t m_iface;		/* +0x90 */
-	SwFlagPair *m_flags;		/* +0x94 */
-	SwAkeProtocolHost *m_host;	/* +0x98 */
-	volatile uint8_t m_running;	/* +0x9C */
-	uint8_t m_busy;			/* +0x9D */
-	uint8_t m_isMove;		/* +0x9E */
-	uint8_t m_moveLabel;		/* +0x9F */
-	uint8_t m_counter[8];		/* +0xA0 */
+private:
+	SwTransfer *m_owner;			/* +0x84 */
+	const SwNetAddress *m_peerAddress;	/* +0x88 */
+	const SwAkeConfig *m_config;		/* +0x8C */
+	uint32_t m_sessionId;			/* +0x90 */
+	SwFlagPair *m_flags;			/* +0x94 */
+	SwAkeProtocolHost *m_host;		/* +0x98 */
+	volatile uint8_t m_running;		/* +0x9C */
+	uint8_t m_busy;				/* +0x9D */
+	uint8_t m_isMove;			/* +0x9E */
+	uint8_t m_moveLabel;			/* +0x9F */
+	uint8_t m_counter[8];			/* +0xA0 */
 };
 
 /* ---- SwContent (implements SwMwContent 14-slot interface) ---- */
@@ -523,6 +527,7 @@ public:
 	virtual int setParameter(int parameter);
 	virtual void *linkSetIfClear(void *value);
 	virtual int linkInit(void *source, void *value);
+	int rxSessionId(int *out);
 
 	void *m_linkPrev;
 	uint32_t m_streamId;
@@ -582,18 +587,6 @@ public:
 	virtual int startMove(int value);
 
 private:
-	__attribute__((always_inline)) int sessionIdForCkc(int *out)
-	{
-		if (m_rxStarted) {
-			if (out != NULL)
-				*out = (int)m_sessionId;
-			return 1;
-		}
-		if (out != NULL)
-			*out = 0;
-		return 0;
-	}
-
 	int prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc);
 	int propagateBufferError();
 

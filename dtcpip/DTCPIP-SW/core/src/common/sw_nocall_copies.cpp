@@ -17,19 +17,6 @@ void *swIdentityCopy(void *self);
 void swNoopVoid0Copy2(void);
 int swReturnZero0Copy1(void);
 
-/* the CKC worker's busy latch */
-int swByteClearCopy01(void *self)
-{
-	((SwSinkCkcThread *)self)->m_busy = 0;
-	return 0;
-}
-
-
-int swByteSetCopy01(void *self)
-{
-	((SwSinkCkcThread *)self)->m_busy = 1;
-	return 1;
-}
 
 
 /* a 16-bit truncation through a local */
@@ -111,21 +98,6 @@ SW_BYTE_ARG3_NOOP_COPY(3)
 
 SW_BYTE_ARG4_NOOP_COPY(1)
 SW_BYTE_ARG4_NOOP_COPY(2)
-
-/* address-of-subobject getters */
-#define SW_TAIL_GETTER(n, offset)					\
-	struct SwTail##n {						\
-		unsigned char prefix[offset];				\
-		unsigned char tail[];					\
-	};								\
-									\
-	void *swTail##n##Copy(void *self)				\
-	{								\
-		return ((struct SwTail##n *)self)->tail;		\
-	}
-
-SW_TAIL_GETTER(A0, 0xa0)
-SW_TAIL_GETTER(9C, 0x9c)
 
 /* identity and constant returns */
 void *swIdentityCopy(void *self)
@@ -256,11 +228,6 @@ int *swReturnZeroFlagCopy(int *out)
 	return out;
 }
 
-unsigned char swByteGet9DCopy(void *self)
-{
-	return ((SwSinkCkcThread *)self)->m_busy;
-}
-
 void swInitAesReqCopy(void *dst, void *src)
 {
 	SwDepAesAddReq *add = (SwDepAesAddReq *)dst;
@@ -356,16 +323,6 @@ void swAesRingAdvance64Copy(void *self)
 	}
 	add->chunkLen += n;
 	add->tmpDstLen = n;
-}
-
-int swByte160GateCopy(void *self)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-	unsigned char result = 0;
-
-	if (host->m_unit != NULL)
-		return host->m_unit->readerIsRunning();
-	return result;
 }
 
 int swStoreInlinePayloadCopy(void *self, const void *source, unsigned int length)
@@ -504,21 +461,6 @@ int swCallbackInvokeCopy(void *self, int value)
 	return hw->notify(hw, value, hw->notifyCtx);
 }
 
-int swSessionErrorNotifyCopy(void *self)
-{
-	SwSinkCkcThread *thread = (SwSinkCkcThread *)self;
-
-	thread->m_running = 0;
-	return thread->m_owner->startMove(1501);
-}
-
-int swSessionErrorNotifyForwardCopy(void *self, int status)
-{
-	(void)status;
-	return swSessionErrorNotifyCopy(self);
-}
-
-typedef int (*SwStateActionFn)(void *self);
 
 int swSdiDeviceStartCopy(void *self, int value)
 {
@@ -537,113 +479,11 @@ int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags)
 }
 
 /* session/thread state helpers used by the sink AKE thread's per-TU copies */
-int swByteClearCopy01(void *self);
 int swTrackerMaskPredCopy02(void *self);
 int swTrackerMaskPredCopy03(void *self);
 int swReturnLocalZeroCopy3(void *arg);
-int swSessionErrorNotifyForwardCopy(void *self, int status);
-
-int swSessionLockReleaseCopy(void *self)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-	int result = (int)(uintptr_t)host->m_unit;
-
-	if (result != 0)
-		return host->m_unit->readerStop();
-	return result;
-}
-
-int swSessionStateClearCopy(void *self)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-	int result;
-
-	swByteClearCopy01((void *)(uintptr_t)host->m_d);
-	result = (int)(uintptr_t)host->m_unit;
-	if (result != 0)
-		return host->m_unit->readerStop();
-	return result;
-}
-
-int swSessionStateClearForwardCopy(void *self)
-{
-	return swSessionStateClearCopy(self);
-}
-
-int swSessionClearAndNotifyCopy(void *self, int status)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-
-	swSessionStateClearCopy(self);
-	return swSessionErrorNotifyForwardCopy((void *)(uintptr_t)host->m_d,
-					       status);
-}
-
-int swSessionFlagReleaseCopy(void *self)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-
-	host->m_flags = 1;
-	return swSessionLockReleaseCopy(self);
-}
-
-int swSessionPhaseReleaseCopy(void *self, int status)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-	int result = (int)(uintptr_t)host->m_tracker;
-
-	if (result != 0) {
-		result = (int)(uintptr_t)host->m_r3;
-		if (result != 0) {
-			host->m_tracker->setStateMask(host->m_r3);
-			return swSessionClearAndNotifyCopy(self, status);
-		}
-	}
-	return result;
-}
-
-int swSessionPhaseBeginCopy(void *self)
-{
-	SwAkeProtocolHost *host = (SwAkeProtocolHost *)self;
-	int result;
-
-	if (host->m_tracker == NULL || host->m_r0 == NULL)
-		return 1;
-	result = 0;
-	if (host->m_flags != 0)
-		return 1501;
-	host->m_tracker->setStateMask(host->m_r0);
-	swSessionFlagReleaseCopy(self);
-	return result;
-}
-
-int swSessionPhaseBeginOrReleaseCopy(void *self, int status)
-{
-	int result = swSessionPhaseBeginCopy(self);
-
-	if (result != 0)
-		return swSessionPhaseReleaseCopy(self, status);
-	return result;
-}
 
 
-
-int swSessionReleaseObjectCopy(void *self, void **slot)
-{
-	(void)self;
-	if (slot == NULL)
-		return 0;
-	if (*slot == NULL)
-		return 0;
-	delete (SwThread *)*slot;
-	*slot = NULL;
-	return 0;
-}
-
-int swSessionIsIdleCopy(void *self)
-{
-	return ((SwThread *)self)->isStopped() == 0;
-}
 
 extern const unsigned char g_swDeviceIdXorKey;
 

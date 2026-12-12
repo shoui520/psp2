@@ -21,20 +21,16 @@ public:
 };
 
 static SwDefaultBufferFactory g_defaultBufferFactory;
-static SdiBufferFactoryBase *g_activeBufferFactory = &g_defaultBufferFactory;
+SdiBufferFactoryBase *g_swBufferFactory = &g_defaultBufferFactory;
 
 extern "C" void swSetBufferFactory(SdiBufferFactoryBase *factory)
 {
 	if (factory)
-		g_activeBufferFactory = factory;
+		g_swBufferFactory = factory;
 	else
-		g_activeBufferFactory = &g_defaultBufferFactory;
+		g_swBufferFactory = &g_defaultBufferFactory;
 }
 
-SdiBufferFactoryBase *swGetBufferFactory()
-{
-	return g_activeBufferFactory ? g_activeBufferFactory : &g_defaultBufferFactory;
-}
 
 /* ---- SwDeviceId ---- */
 

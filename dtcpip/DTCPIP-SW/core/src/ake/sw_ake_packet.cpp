@@ -9071,10 +9071,6 @@ SwString SwAkeControlFrame::toString(uint8_t indent) const
 	return SwString();
 }
 
-extern "C" int swSessionPhaseReleaseCopy(void *self, int error);
-extern "C" int swSessionProcessPacketVariantAndReleaseCopy(void *self,
-							   void *source);
-extern "C" int swSessionProcessPacketAndReleaseCopy(void *self, void *source);
 
 /* route one received frame: commands the state expects are checked and
  * handed to the host, unexpected ones answered with a control frame or a
@@ -9166,13 +9162,13 @@ __attribute__((used)) void SwAkeProtocolUnit::run(SwAkeFrameBase *frame)
 							if (packet->isMvContKeyConfResponse()) {
 								SwAkePacket *move = response;
 
-								swSessionProcessPacketVariantAndReleaseCopy(
-									m_host, move);
+								m_host->handleMvContKeyConfResponse(
+									move);
 							} else {
 								SwAkePacket *confirm = response;
 
-								swSessionProcessPacketAndReleaseCopy(
-									m_host, confirm);
+								m_host->handleContKeyConfResponse(
+									confirm);
 							}
 						} else {
 							m_host->dispatchPacketWithPhase(response);
@@ -9215,12 +9211,11 @@ __attribute__((used)) void SwAkeProtocolUnit::run(SwAkeFrameBase *frame)
 		m_host->releasePacket(frame);
 	}
 	if (err != 0)
-		swSessionPhaseReleaseCopy(m_host, err);
+		m_host->fail(err);
 }
 
 extern "C" int swTrackerMaskPredCopy02(void *self);
 extern "C" int swTrackerMaskPredCopy03(void *self);
-extern "C" int swSessionPhaseBeginOrReleaseCopy(void *self, int status);
 
 /* a channel error ends the host's phase unless it is already over
  * (0x810210E2) */
@@ -9228,12 +9223,12 @@ void SwAkeProtocolUnit::onChannelError(int error)
 {
 	if (!swTrackerMaskPredCopy02(m_tracker) &&
 	    !swTrackerMaskPredCopy03(m_tracker))
-		swSessionPhaseReleaseCopy(m_host, error);
+		m_host->fail(error);
 }
 
 void SwAkeProtocolUnit::onTimeout(int error)
 {
-	swSessionPhaseBeginOrReleaseCopy(m_host, error);
+	m_host->waitOrFail(error);
 }
 
 /* route one received frame to the session: frames the state expects are

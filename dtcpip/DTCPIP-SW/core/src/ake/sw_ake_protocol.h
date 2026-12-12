@@ -20,6 +20,8 @@ class SwAkePacket;
 class SwAkeTcpChannel;
 class SwAkeCmdTimerThread;
 class SwAkeConfig;
+class SwSinkCkcThread;
+class SwNetAddress;
 class SwAkeProtocolHost;
 class SwAkeFrameBase;
 
@@ -181,49 +183,74 @@ private:
 	SwAkeProtocolHost *m_host;	/* +0x1C */
 };
 
-/* 0xA4-byte protocol host: four words, five zero words, two mutexes, state
- * and mode bytes and three trailing words (vtable 0x8109AB6C). The five
- * virtuals are the unit's protocol entry points (0x8101F6E2/0x8101F774/
- * 0x8101F884/0x8101FD9C/0x8101FDD8); name ours. */
+/* 0xA4-byte sink content-key-confirmation (CKC) protocol host owned by
+ * SwSinkCkcThread (vtable 0x8109AB6C: process, startUnit, stopUnit, D1, D0):
+ * it opens the TCP channel to the source, runs a protocol unit over it and
+ * sends CONT_KEY_CONF / MV_CONT_KEY_CONF commands; name ours. */
 class SwAkeProtocolHost {
 public:
-	SwAkeProtocolHost(uint32_t a, const SwAkeConfig *config, uint32_t c,
-			  uint32_t d, uint8_t mode, uint8_t kind);
-	virtual ~SwAkeProtocolHost();
+	SwAkeProtocolHost(uint32_t sessionId, const SwAkeConfig *config,
+			  const SwNetAddress *peerAddress, SwSinkCkcThread *owner,
+			  uint8_t isMove, uint8_t moveLabel);
 
 	virtual int process();
 	virtual int startUnit();
 	virtual int stopUnit();
+	virtual ~SwAkeProtocolHost();
 
-	int startSession();
+	int init();
 	int runStep();
-	int sendMoveKey();
-	int sendRttSetup(SwAkePacket *pkt);
+	void abort();
+	uint8_t isReaderRunning();
+
 	void dispatchStatusPacket(SwAkePacket *pkt);
 	void dispatchPacketWithPhase(SwAkeFrameBase *frame);
-	int handleMovePacket(SwAkePacket *pkt);
 	void dispatchMovePacket(SwAkePacket *pkt);
+	void handleContKeyConfResponse(SwAkePacket *response);
+	void handleMvContKeyConfResponse(SwAkePacket *response);
 	void releasePacket(SwAkeFrameBase *frame);
+	int fail(int error);
+	int waitOrFail(int error);
 
-public:
-	uint32_t m_a;			/* +0x04 */
-	const SwAkeConfig *m_config;	/* +0x08 */
-	uint32_t m_c;			/* +0x0C */
-	uint32_t m_d;			/* +0x10 */
-	uint8_t m_flags;		/* +0x14 */
-	SwAkeStateMask *m_r0;		/* +0x18 */
-	SwAkeStateMask *m_r1;		/* +0x1C */
-	SwAkeStateMask *m_r2;		/* +0x20 */
-	SwAkeStateMask *m_r3;		/* +0x24 */
-	SwAkeStateMask *m_r4;		/* +0x28 */
-	SwMutex m_mutex1;		/* +0x30 */
-	SwMutex m_mutex2;		/* +0x60 */
-	SwCondition *m_cond;		/* +0x90 */
-	uint8_t m_mode;			/* +0x94 */
-	uint8_t m_kind;			/* +0x95 */
-	SwAkeStateTracker *m_tracker;	/* +0x98 */
-	SwAkeTcpChannel *m_channel;	/* +0x9C */
-	SwAkeProtocolBase *m_unit;	/* +0xA0 */
+private:
+	SwAkeStateMask *createStateMask(SwAkeStateMask **slot, uint64_t mask);
+	int createStateMasks();
+	int releaseStateMask(SwAkeStateMask **slot);
+	int releaseStateMasks();
+	int releaseObjects();
+	int closeChannel();
+	int finish();
+	int notifyError(int error);
+	int setWaiting();
+	int stopSession();
+	int stopReader();
+	int startSession();
+	void processContKeyConfResponse(SwAkePacket *response);
+	void processMvContKeyConfResponse(SwAkePacket *response);
+	int sendRttSetup(SwAkePacket *pkt);
+	void handleMovePacket(SwAkePacket *pkt);
+	int startWait();
+	void releaseUnit();
+	int sendMoveKey();
+
+	uint32_t m_sessionId;			/* +0x04 */
+	const SwAkeConfig *m_config;		/* +0x08 */
+	const SwNetAddress *m_peerAddress;	/* +0x0C */
+	SwSinkCkcThread *m_owner;		/* +0x10 */
+	uint8_t m_waiting;			/* +0x14 */
+	SwAkeStateMask *m_stateWait;		/* +0x18 */
+	SwAkeStateMask *m_stateConfirm;		/* +0x1C */
+	SwAkeStateMask *m_stateDone;		/* +0x20 */
+	SwAkeStateMask *m_stateError;		/* +0x24 */
+	SwAkeStateMask *m_stateMoveConfirm;	/* +0x28 */
+	SwMutex m_unitMutex;			/* +0x30 */
+	SwMutex m_waitMutex;			/* +0x60 */
+	SwCondition *m_waitCond;		/* +0x90 */
+	uint8_t m_isMove;			/* +0x94 */
+	uint8_t m_moveLabel;			/* +0x95 */
+	SwAkeStateTracker *m_tracker;		/* +0x98 */
+	SwAkeTcpChannel *m_channel;		/* +0x9C */
+	SwAkeProtocolBase *m_unit;		/* +0xA0 */
 };
 
 #endif /* SW_AKE_PROTOCOL_H */

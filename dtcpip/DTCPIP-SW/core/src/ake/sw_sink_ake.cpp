@@ -24,6 +24,12 @@ extern "C" int swAkeMaskPredMove(void *self);
 static SwAkeConfig s_swSinkDefaultConfig(4, 8, 1);
 
 extern "C" uint32_t g_swDescriptorTable[170];
+extern "C" unsigned long long g_swMaskEfd0;
+extern "C" unsigned long long g_swMaskEfd8;
+extern "C" unsigned long long g_swMaskEfe0;
+extern "C" unsigned long long g_swMaskEfe8;
+extern "C" unsigned long long g_swMaskEe90;
+extern "C" int SwMwContentSupportCreate(SwMwContentSupport **out);
 extern "C" uint32_t swDescriptorTableInit(void);
 
 static inline __attribute__((always_inline)) uint64_t swDescriptorMask(uint32_t index)
@@ -2031,11 +2037,12 @@ void SwSinkAkeSession::resetAndStopMove()
 	}
 }
 
-/* second copy of the state-mask creator (0x8101ED70) */
-SwAkeStateMask *swAkeMaskCreateCopy(void *owner, SwAkeStateMask **slot,
-				    uint64_t mask)
+/* ---- SwAkeProtocolHost (0x8101ED70..0x81020A70) ---- */
+
+/* replace one state mask with a new one for the given mask value */
+SwAkeStateMask *SwAkeProtocolHost::createStateMask(SwAkeStateMask **slot,
+						   uint64_t mask)
 {
-	(void)owner;
 	if (slot == NULL)
 		return reinterpret_cast<SwAkeStateMask *>(slot);
 	if (*slot != NULL) {
@@ -2047,91 +2054,261 @@ SwAkeStateMask *swAkeMaskCreateCopy(void *owner, SwAkeStateMask **slot,
 	return created;
 }
 
-/* protocol host constructor (0x8101FC76): four words, five zero dwords, two
- * mutexes, state/mode/kind and three zero words */
-SwAkeProtocolHost::SwAkeProtocolHost(uint32_t a, const SwAkeConfig *config,
-				     uint32_t c, uint32_t d, uint8_t mode,
-				     uint8_t kind)
-	: m_a(a), m_config(config), m_c(c), m_d(d), m_flags(0), m_r0(0), m_r1(0),
-	  m_r2(0), m_r3(0), m_r4(0), m_mutex1(), m_mutex2(), m_cond(NULL),
-	  m_mode(mode), m_kind(kind),
-	  m_tracker(0), m_channel(0), m_unit(0)
-{
-}
-
-extern "C" void swSessionReleaseObjectsCopy(void *self);
-extern "C" void swSessionReleaseFieldsCopy(void *self);
-
-SwAkeProtocolHost::~SwAkeProtocolHost()
-{
-	swSessionReleaseObjectsCopy(this);
-	swSessionReleaseFieldsCopy(this);
-}
-
-extern "C" void swSessionLockedReleaseCopy(void *self);
-
-/* host entry: (re)create the TCP channel and connect it to the host's
- * peer address (0x8101F6E2) */
-__attribute__((used)) int SwAkeProtocolHost::process()
-{
-	if (m_channel != 0) {
-		delete m_channel;
-		m_channel = 0;
-	}
-	SwAkeTcpChannel *channel = new (std::nothrow) SwAkeTcpChannel();
-
-	m_channel = channel;
-	if (channel == NULL)
-		return 2;
-	return channel->connectTo(*(const SwNetAddress *)(uintptr_t)m_c);
-}
-
-__attribute__((used)) int SwAkeProtocolHost::stopUnit()
+int SwAkeProtocolHost::createStateMasks()
 {
 	int result = 0;
-	SwMwContentSupport *support = NULL;
-	int err = SwMwContentSupportCreate(&support);
 
-	if (support != NULL) {
-		SwContent *content = NULL;
-
-		if (err == 0)
-			content = ((SwContentSupport *)support)->content();
-		if (content != NULL) {
-			int sock = 0;
-
-			if (m_channel != 0)
-				err = m_channel
-					      ->getSocketFd(&sock);
-			else
-				err = 1;
-			if (err != 0) {
-				result = 1;
-			} else {
-				SwSinkObserver *observer = content->observer();
-
-				if (!observer->isValidConnection(sock))
-					result = 1026;
-			}
-		} else {
-			result = 1;
-		}
-	} else {
-		result = 1;
-	}
+	createStateMask(&m_stateWait, g_swMaskEfd0);
+	createStateMask(&m_stateConfirm, g_swMaskEfd8);
+	createStateMask(&m_stateDone, g_swMaskEfe0);
+	createStateMask(&m_stateError, g_swMaskEfe8);
+	createStateMask(&m_stateMoveConfirm, g_swMaskEe90);
+	if (m_stateWait == NULL || m_stateConfirm == NULL || m_stateDone == NULL ||
+	    m_stateError == NULL || m_stateMoveConfirm == NULL)
+		return 2;
 	return result;
 }
 
-/* answer an AKE status command through the unit: the status comes from the
- * config's version flag, then from the tracker's state (0x8101F452) */
-extern "C" int swSessionClearAndNotifyCopy(void *self, int error);
+int SwAkeProtocolHost::releaseStateMask(SwAkeStateMask **slot)
+{
+	if (slot == NULL)
+		return 0;
+	if (*slot == NULL)
+		return 0;
+	delete *slot;
+	*slot = NULL;
+	return 0;
+}
 
-__attribute__((used)) int SwAkeProtocolHost::sendRttSetup(SwAkePacket *pkt)
+int SwAkeProtocolHost::releaseStateMasks()
+{
+	releaseStateMask(&m_stateMoveConfirm);
+	releaseStateMask(&m_stateError);
+	releaseStateMask(&m_stateDone);
+	releaseStateMask(&m_stateConfirm);
+	return releaseStateMask(&m_stateWait);
+}
+
+/* release the unit, the tracker, the channel and the wait condition */
+int SwAkeProtocolHost::releaseObjects()
+{
+	releaseUnit();
+	if (m_tracker != NULL) {
+		delete m_tracker;
+		m_tracker = NULL;
+	}
+	if (m_channel != NULL) {
+		closeChannel();
+		delete m_channel;
+		m_channel = NULL;
+	}
+	if (m_waitCond != NULL) {
+		delete m_waitCond;
+		m_waitCond = NULL;
+		return 0;
+	}
+	return 0;
+}
+
+int SwAkeProtocolHost::closeChannel()
+{
+	int result;
+
+	if (m_channel == NULL)
+		return 4;
+	m_channel->abort();
+	result = m_channel->disconnectSocket();
+	if (result == 0)
+		return m_channel->close();
+	return result;
+}
+
+int SwAkeProtocolHost::finish()
+{
+	return stopSession();
+}
+
+int SwAkeProtocolHost::notifyError(int error)
+{
+	stopSession();
+	return m_owner->onHostError(error);
+}
+
+int SwAkeProtocolHost::setWaiting()
+{
+	m_waiting = 1;
+	return stopReader();
+}
+
+int SwAkeProtocolHost::stopSession()
+{
+	m_owner->clearBusy();
+	if (m_unit != NULL)
+		return m_unit->readerStop();
+	return 0;
+}
+
+int SwAkeProtocolHost::stopReader()
+{
+	if (m_unit != NULL)
+		return m_unit->readerStop();
+	return 0;
+}
+
+/* open the channel, start the unit, check the connection and send the key
+ * confirmation, then wait for the answer in the confirm state */
+int SwAkeProtocolHost::startSession()
+{
+	if (m_tracker == NULL || m_stateConfirm == NULL ||
+	    m_stateMoveConfirm == NULL)
+		return 1;
+	releaseUnit();
+	if (m_channel != NULL) {
+		delete m_channel;
+		m_channel = NULL;
+	}
+	int err = process();
+	if (err == 0)
+		err = startUnit();
+	if (err == 0)
+		err = stopUnit();
+	if (err == 0)
+		err = sendMoveKey();
+	if (err != 0)
+		return err;
+	if (m_unit == NULL)
+		return 1;
+	if (m_isMove)
+		m_tracker->setStateMask(m_stateMoveConfirm);
+	else
+		m_tracker->setStateMask(m_stateConfirm);
+	return m_unit->readerRun();
+}
+
+/* check the source's CONT_KEY_CONF answer: a confirmed key ends the
+ * session, an unconfirmed one waits for the next confirmation */
+void SwAkeProtocolHost::processContKeyConfResponse(SwAkePacket *response)
+{
+	if (m_tracker == NULL || m_stateError == NULL) {
+		notifyError(1);
+		return;
+	}
+	const uint8_t *data = NULL;
+	uint32_t size = 0;
+	int err = response->getBody(&data, &size);
+
+	if (err == 0) {
+		uint8_t counter[8];
+		uint8_t contentNonce[8];
+		uint8_t mac[10];
+		uint8_t confirmed;
+
+		memset(counter, 0, sizeof(counter));
+		memset(contentNonce, 0, sizeof(contentNonce));
+		memset(mac, 0, sizeof(mac));
+		confirmed = 0;
+		if (data != NULL) {
+			SdiDevice *device;
+
+			memcpy(counter, data, sizeof(counter));
+			memcpy(contentNonce, data + 8, sizeof(contentNonce));
+			memcpy(mac, data + 8 + 8, sizeof(mac));
+			device = SdiDevice::instance();
+			if (device != NULL)
+				err = device->verifyMoveMac(&confirmed,
+							    m_sessionId,
+							    counter, contentNonce,
+							    mac);
+			else
+				err = 1;
+		} else {
+			err = 1;
+		}
+		if (err == 0) {
+			if (confirmed != 0) {
+				m_tracker->setStateMask(m_stateDone);
+				finish();
+			} else {
+				err = startWait();
+			}
+		}
+	}
+	if (err != 0) {
+		m_tracker->setStateMask(m_stateError);
+		notifyError(err);
+	}
+}
+
+void SwAkeProtocolHost::processMvContKeyConfResponse(SwAkePacket *response)
+{
+	if (m_tracker == NULL || m_stateError == NULL) {
+		notifyError(1);
+		return;
+	}
+	const uint8_t *data = NULL;
+	uint32_t size = 0;
+	int err = response->getBody(&data, &size);
+
+	if (err == 0) {
+		uint8_t counter[8];
+		uint8_t contentNonce[8];
+		uint8_t mac[10];
+		uint8_t confirmed;
+		uint8_t moveFlag;
+
+		memset(counter, 0, sizeof(counter));
+		memset(contentNonce, 0, sizeof(contentNonce));
+		memset(mac, 0, sizeof(mac));
+		moveFlag = 0;
+		confirmed = 0;
+		if (data != NULL) {
+			SdiDevice *device;
+
+			memcpy(counter, data, sizeof(counter));
+			memcpy(contentNonce,
+			       data + SwAkeMvContKeyConfRsp::COUNTER_SIZE,
+			       sizeof(contentNonce));
+			memcpy(mac,
+			       data + SwAkeMvContKeyConfRsp::COUNTER_SIZE +
+				       SwAkeMvContKeyConfRsp::CONTENT_NONCE_SIZE,
+			       sizeof(mac));
+			moveFlag = *(data + SwAkeMvContKeyConfRsp::COUNTER_SIZE +
+				     SwAkeMvContKeyConfRsp::CONTENT_NONCE_SIZE +
+				     SwAkeMvContKeyConfRsp::MAC_SIZE);
+			device = SdiDevice::instance();
+			if (device != NULL)
+				err = device->verifyMoveMac(&confirmed,
+							    m_sessionId,
+							    counter, contentNonce,
+							    mac);
+			else
+				err = 1;
+		} else {
+			err = 1;
+		}
+		if (err == 0) {
+			if (confirmed != 0) {
+				m_tracker->setStateMask(m_stateDone);
+				finish();
+			} else {
+				err = startWait();
+			}
+		}
+	}
+	if (err != 0) {
+		m_tracker->setStateMask(m_stateError);
+		notifyError(err);
+	}
+}
+
+/* answer an AKE status command through the unit: the status comes from the
+ * config's version flag, then from the tracker's state */
+int SwAkeProtocolHost::sendRttSetup(SwAkePacket *pkt)
 {
 	int err = 0;
 
 	if (m_tracker == NULL || m_unit == NULL)
-		return swSessionClearAndNotifyCopy(this, 1);
+		return notifyError(1);
 
 	uint8_t status = SwAkeStatusRsp::STATUS_NONE;
 
@@ -2143,16 +2320,339 @@ __attribute__((used)) int SwAkeProtocolHost::sendRttSetup(SwAkePacket *pkt)
 		status = SwAkeStatusRsp::STATUS;
 	err = m_unit->sendRttSetupResponse(pkt, status);
 	if (err != 0)
-		return swSessionClearAndNotifyCopy(this, err);
+		return notifyError(err);
 	return err;
 }
 
-extern "C" int swSessionPhaseBeginCopy(void *self);
+/* MV_CANCEL: a cancel for one of our move sessions goes to the unit and the
+ * observer, any other one is answered with a status response */
+void SwAkeProtocolHost::handleMovePacket(SwAkePacket *pkt)
+{
+	if (m_unit == NULL) {
+		notifyError(1);
+		return;
+	}
+	SwMwContentSupport *support = NULL;
+	int err = SwMwContentSupportCreate(&support);
+
+	if (support == NULL) {
+		notifyError(1);
+		return;
+	}
+	SwContent *content = NULL;
+
+	if (err != 0) {
+		notifyError(1);
+		return;
+	}
+	content = ((SwContentSupport *)support)->content();
+	if (content == NULL) {
+		notifyError(1);
+		return;
+	}
+	SwSinkObserver *observer = content->observer();
+
+	if (observer == NULL) {
+		notifyError(1);
+		return;
+	}
+	int result = 0;
+	bool isMove = false;
+	uint8_t label = 0;
+
+	result = static_cast<SwAkeMvCancelCmd *>(pkt)->getCancelCode(&label);
+	if (result == 0) {
+		bool notMove = false;
+
+		/* 100: no session found yet; only the move table is searched */
+		result = 100;
+		if (result == 100) {
+			uint8_t found = 0;
+
+			result = content->getMoveState(&found, *m_peerAddress, label);
+			if (result == 0)
+				notMove = !found;
+		}
+		if (result == 0) {
+			if (notMove)
+				isMove = false;
+			else
+				isMove = true;
+		}
+	}
+	if (isMove)
+		result = m_unit->handlePacket(pkt, 1, 0);
+	else
+		result = m_unit->sendStatusResponse(
+			pkt, SwAkeRejectedRsp::ANY_OTHER_ERROR);
+	if (result != 0) {
+		notifyError(1);
+		return;
+	}
+	if (isMove)
+		observer->onMoveCancelReceived(*m_peerAddress, label);
+}
+
+/* enter the wait state once; a second confirmation request fails */
+int SwAkeProtocolHost::startWait()
+{
+	int result;
+
+	if (m_tracker == NULL || m_stateWait == NULL)
+		return 1;
+	result = 0;
+	if (m_waiting != 0)
+		return 1501;
+	m_tracker->setStateMask(m_stateWait);
+	setWaiting();
+	return result;
+}
+
+/* (re)create the TCP channel and connect it to the source */
+int SwAkeProtocolHost::process()
+{
+	if (m_channel != NULL) {
+		delete m_channel;
+		m_channel = NULL;
+	}
+	m_channel = new (std::nothrow) SwAkeTcpChannel();
+	if (m_channel != NULL)
+		return m_channel->connectTo(*m_peerAddress);
+	return 2;
+}
+
+int SwAkeProtocolHost::startUnit()
+{
+	if (m_channel == NULL || m_tracker == NULL)
+		return 1;
+	releaseUnit();
+	m_unit = new (std::nothrow) SwAkeProtocolUnit(this, m_channel, m_config,
+						      m_tracker);
+	if (m_unit != NULL)
+		return m_unit->process();
+	return 2;
+}
+
+void SwAkeProtocolHost::releaseUnit()
+{
+	SwScopedLock lock;
+
+	if (lock.lock(m_unitMutex) != 0 && m_unit != NULL) {
+		delete m_unit;
+		m_unit = NULL;
+	}
+}
+
+/* the connection must still be one the content's observer accepts */
+int SwAkeProtocolHost::stopUnit()
+{
+	int result = 0;
+	SwMwContentSupport *support = NULL;
+	int err = SwMwContentSupportCreate(&support);
+
+	if (support == NULL)
+		return 1;
+	SwContent *content = NULL;
+
+	if (err == 0)
+		content = ((SwContentSupport *)support)->content();
+	if (content == NULL)
+		result = 1;
+	if (content != NULL) {
+		int sock = 0;
+
+		if (m_channel == NULL)
+			err = 1;
+		else
+			err = m_channel->getSocketFd(&sock);
+		if (err != 0) {
+			result = 1;
+		} else {
+			SwSinkObserver *observer = content->observer();
+			uint8_t valid = observer->isValidConnection(sock);
+
+			if (!valid)
+				result = 1026;
+		}
+	}
+	return result;
+}
+
+/* send CONT_KEY_CONF (or MV_CONT_KEY_CONF) with the next counter value */
+int SwAkeProtocolHost::sendMoveKey()
+{
+	if (m_unit == NULL)
+		return 1;
+	int sessionId = 0;
+	uint8_t haveSession = (uint8_t)m_owner->getSessionData(&sessionId);
+
+	if (haveSession == 0)
+		return 1;
+	m_owner->nextCounter();
+
+	uint8_t mac[10];
+	uint8_t nonce[8];
+	int err;
+
+	memset(mac, 0, sizeof(mac));
+	memset(nonce, 0, sizeof(nonce));
+
+	SdiDevice *device = SdiDevice::instance();
+
+	if (device != NULL)
+		err = device->genMoveKey(mac, nonce, sessionId,
+					 m_owner->counter());
+	else
+		err = 1;
+	if (err == 0) {
+		if (m_isMove) {
+			SwAkeMvContKeyConfCmd command(nonce, m_owner->counter(), mac,
+						      m_moveLabel);
+
+			err = command.build();
+			if (err == 0) {
+				err = m_unit->ownerRun(&command);
+				if (err != 0)
+					err = 1503;
+			}
+		} else {
+			SwAkeContKeyConfCmd command(nonce, m_owner->counter(), mac);
+
+			err = command.build();
+			if (err == 0) {
+				err = m_unit->ownerRun(&command);
+				if (err != 0)
+					err = 1502;
+			}
+		}
+	}
+	return err;
+}
+
+SwAkeProtocolHost::SwAkeProtocolHost(uint32_t sessionId,
+				     const SwAkeConfig *config,
+				     const SwNetAddress *peerAddress,
+				     SwSinkCkcThread *owner, uint8_t isMove,
+				     uint8_t moveLabel)
+	: m_sessionId(sessionId), m_config(config), m_peerAddress(peerAddress),
+	  m_owner(owner), m_waiting(0), m_stateWait(NULL), m_stateConfirm(NULL),
+	  m_stateDone(NULL), m_stateError(NULL), m_stateMoveConfirm(NULL),
+	  m_unitMutex(), m_waitMutex(), m_waitCond(NULL), m_isMove(isMove),
+	  m_moveLabel(moveLabel), m_tracker(NULL), m_channel(NULL), m_unit(NULL)
+{
+}
+
+SwAkeProtocolHost::~SwAkeProtocolHost()
+{
+	releaseObjects();
+	releaseStateMasks();
+}
+
+/* (re)create the state masks, the wait condition and the tracker */
+int SwAkeProtocolHost::init()
+{
+	int result;
+
+	releaseObjects();
+	releaseStateMasks();
+	result = createStateMasks();
+	if (result == 0) {
+		result = m_waitMutex.createCondition(&m_waitCond);
+		if (result == 0)
+			result = (m_waitCond == NULL);
+	}
+	if (result == 0) {
+		if (m_stateWait != NULL) {
+			if (m_tracker != NULL) {
+				delete m_tracker;
+				m_tracker = NULL;
+			}
+			m_tracker = new (std::nothrow) SwAkeStateTracker(m_stateWait);
+			if (m_tracker == NULL)
+				result = 2;
+		} else {
+			result = 1;
+		}
+	}
+	if (result != 0) {
+		releaseObjects();
+		releaseStateMasks();
+	}
+	return result;
+}
+
+int SwAkeProtocolHost::fail(int error)
+{
+	if (m_tracker != NULL && m_stateError != NULL) {
+		m_tracker->setStateMask(m_stateError);
+		return notifyError(error);
+	}
+	return 0;
+}
+
+/* one confirmation round; a source that asked us to wait gets one more
+ * round after the wait (up to 60 s) */
+int SwAkeProtocolHost::runStep()
+{
+	int err = 0;
+
+	err = startSession();
+	if (err == 0 && m_waiting != 0) {
+		int waitErr = 0;
+		uint8_t locked = m_waitMutex.lock();
+
+		if (locked == 0) {
+			waitErr = 1;
+		} else {
+			if (m_waitCond == NULL) {
+				waitErr = 1;
+			} else if (m_owner->running() != 0) {
+				waitErr = m_waitCond->wait(60000);
+				if (waitErr != 0 && waitErr == 9)
+					waitErr = 0;
+			}
+			locked = m_waitMutex.unlock();
+			if (locked == 0)
+				waitErr = 1;
+		}
+		if (m_owner->isBusy() != 0)
+			err = startSession();
+	}
+	return err;
+}
+
+/* handle an MV_CANCEL command; anything else is released and fails the
+ * session */
+void SwAkeProtocolHost::dispatchMovePacket(SwAkePacket *pkt)
+{
+	uint64_t type = pkt->typeMask();
+
+	if (type == SW_AKE_MV_CANCEL_CMD) {
+		handleMovePacket(pkt);
+		delete pkt;
+	} else {
+		releasePacket(pkt);
+		notifyError(1);
+	}
+}
+
+void SwAkeProtocolHost::handleContKeyConfResponse(SwAkePacket *response)
+{
+	processContKeyConfResponse(response);
+	if (response != NULL)
+		delete response;
+}
+
+void SwAkeProtocolHost::handleMvContKeyConfResponse(SwAkePacket *response)
+{
+	processMvContKeyConfResponse(response);
+	if (response != NULL)
+		delete response;
+}
 
 /* answer an AKE status command; anything else is released and fails the
- * session (0x8102005E) */
-__attribute__((used)) void SwAkeProtocolHost::dispatchStatusPacket(
-	SwAkePacket *pkt)
+ * session */
+void SwAkeProtocolHost::dispatchStatusPacket(SwAkePacket *pkt)
 {
 	uint64_t type = pkt->typeMask();
 
@@ -2161,25 +2661,23 @@ __attribute__((used)) void SwAkeProtocolHost::dispatchStatusPacket(
 		delete pkt;
 	} else {
 		releasePacket(pkt);
-		swSessionClearAndNotifyCopy(this, 1);
+		notifyError(1);
 	}
 }
 
-/* end the current phase with a received frame: a failed phase start resets
- * the tracker and fails the session; the frame is released either way
- * (0x810200B8) */
-__attribute__((used)) void SwAkeProtocolHost::dispatchPacketWithPhase(
-	SwAkeFrameBase *frame)
+/* end the current phase with a received frame: a failed wait resets the
+ * tracker and fails the session; the frame is released either way */
+void SwAkeProtocolHost::dispatchPacketWithPhase(SwAkeFrameBase *frame)
 {
 	int err = 0;
 
-	if (m_tracker == NULL || m_r3 == NULL)
+	if (m_tracker == NULL || m_stateError == NULL)
 		err = 1;
 	else
-		err = swSessionPhaseBeginCopy(this);
+		err = startWait();
 	if (err != 0) {
-		m_tracker->setStateMask(m_r3);
-		swSessionClearAndNotifyCopy(this, err);
+		m_tracker->setStateMask(m_stateError);
+		notifyError(err);
 	}
 	releasePacket(frame);
 }
@@ -2390,96 +2888,40 @@ void SwAkeProtocolHost::releasePacket(SwAkeFrameBase *frame)
 	}
 }
 
-/* move-packet handler: find the content/observer, test the session table by
- * address+label, then route through the unit dispatcher or a status response
- * (0x8101F4F4) */
-extern "C" int SwMwContentSupportCreate(SwMwContentSupport **out);
-extern "C" int _ZN17SwAkeProtocolBase18sendStatusResponseEP11SwAkePacketh(
-	void *self, SwAkePacket *pkt, unsigned char procedureFlags);
-
-__attribute__((used)) int SwAkeProtocolHost::handleMovePacket(SwAkePacket *pkt)
+uint8_t SwAkeProtocolHost::isReaderRunning()
 {
-	if (m_unit == 0) {
-		swSessionClearAndNotifyCopy(this, 1);
-		return 0;
-	}
-	SwMwContentSupport *support = NULL;
-	int err = SwMwContentSupportCreate(&support);
+	uint8_t result = 0;
 
-	if (support == NULL || err != 0) {
-		swSessionClearAndNotifyCopy(this, 1);
-		return 0;
-	}
-	SwContent *content = ((SwContentSupport *)support)->content();
-	if (content == NULL) {
-		swSessionClearAndNotifyCopy(this, 1);
-		return 0;
-	}
-	SwSinkObserver *observer = content->observer();
-	if (observer == NULL) {
-		swSessionClearAndNotifyCopy(this, 1);
-		return 0;
-	}
-	int isMove = 0;
-	uint8_t label = 0;
-
-	if (static_cast<SwAkeMvCancelCmd *>(pkt)->getCancelCode(&label) == 0) {
-		uint8_t found = 0;
-
-		if (content->getMoveState(
-			    &found,
-			    *(const SwNetAddress *)(uintptr_t)m_c,
-			    label) == 0)
-			isMove = found != 0;
-	}
-	int result;
-
-	if (isMove)
-		result = static_cast<SwAkeProtocolUnit *>(m_unit)
-				 ->handlePacket(pkt, 1, 0);
-	else
-		result = _ZN17SwAkeProtocolBase18sendStatusResponseEP11SwAkePacketh(
-			(void *)m_unit, pkt, 7);
-	if (result != 0) {
-		swSessionClearAndNotifyCopy(this, 1);
-	} else if (isMove) {
-		observer->onMoveCancelReceived(
-			*(const SwNetAddress *)(uintptr_t)m_c, label);
-	}
-	return 0;
+	if (m_unit != NULL)
+		return m_unit->readerIsRunning();
+	return result;
 }
 
-/* handle an MV_CANCEL command; anything else is released and fails the
- * session (0x8101FFC0) */
-__attribute__((used)) void SwAkeProtocolHost::dispatchMovePacket(
-	SwAkePacket *pkt)
+/* stop the session: cancel the channel and wake a waiting round */
+void SwAkeProtocolHost::abort()
 {
-	uint64_t type = pkt->typeMask();
+	SwScopedLock lock;
 
-	if (type == SW_AKE_MV_CANCEL_CMD) {
-		handleMovePacket(pkt);
-		delete pkt;
-	} else {
-		releasePacket(pkt);
-		swSessionClearAndNotifyCopy(this, 1);
+	if (lock.lock(m_unitMutex)) {
+		m_owner->clearBusy();
+		if (m_channel != NULL)
+			m_channel->cancel();
+		char locked = m_waitMutex.lock();
+
+		if (m_waitCond != NULL)
+			m_waitCond->signal();
+		if (locked != 0)
+			m_waitMutex.unlock();
 	}
 }
 
-__attribute__((used)) int SwAkeProtocolHost::startUnit()
+int SwAkeProtocolHost::waitOrFail(int error)
 {
-	if (m_channel == NULL || m_tracker == NULL)
-		return 1;
-	swSessionLockedReleaseCopy(this);
+	int result = startWait();
 
-	int err = 0;
-
-	m_unit = new (std::nothrow) SwAkeProtocolUnit(this, m_channel, m_config,
-						      m_tracker);
-	if (m_unit == NULL)
-		err = 2;
-	else
-		err = m_unit->process();
-	return err;
+	if (result != 0)
+		return fail(error);
+	return result;
 }
 
 /* ---- SwSinkAuthThread ---- */
@@ -2679,7 +3121,7 @@ int SwSinkAuthThread::run()
 						m_isMoveSubOp, m_isMoveFinalize,
 						m_sessionId, m_config, m_channel,
 						m_content,
-						(uint8_t)m_sessionId, 0);
+						m_sessionId, 0);
 				} else {
 					m_session = new (std::nothrow) SwSinkAkeSession(
 						m_isMoveSubOp, m_isMoveFinalize,
@@ -2753,129 +3195,7 @@ int SwSinkAuthThread::run()
 	return err;
 }
 
-/* ---- SwAkeProtocolHost state machine entries (0x8101F074/0x8101F946/0x8101FF0C) ---- */
-
-extern "C" int swSessionStateReinitCopy(void *self);
-extern "C" void swSessionAbortBroadcastCopy(void *self);
-
-__attribute__((used)) int SwAkeProtocolHost::startSession()
-{
-	if (m_tracker == 0 || m_r1 == 0 || m_r4 == 0)
-		return 1;
-	swSessionLockedReleaseCopy(this);
-	if (m_channel != 0) {
-		delete m_channel;
-		m_channel = 0;
-	}
-	int err = process();
-	if (err == 0)
-		err = startUnit();
-	if (err == 0)
-		err = stopUnit();
-	if (err == 0)
-		err = sendMoveKey();
-	if (err != 0)
-		return err;
-	if (m_unit == 0)
-		return 1;
-	if (m_mode != 0)
-		m_tracker->setStateMask(m_r4);
-	else
-		m_tracker->setStateMask(m_r1);
-	return m_unit->readerRun();
-}
-
-__attribute__((used)) int SwAkeProtocolHost::runStep()
-{
-	int err = startSession();
-
-	if (err == 0 && m_flags != 0) {
-		SwSinkCkcThread *outer = (SwSinkCkcThread *)(uintptr_t)m_d;
-
-		if (m_mutex2.lock()) {
-			if (m_cond != NULL && outer->isRunning())
-				m_cond->wait(60000);
-			m_mutex2.unlock();
-		}
-		if (outer->isBusy())
-			return startSession();
-	}
-	return err;
-}
-
-__attribute__((used)) int SwAkeProtocolHost::sendMoveKey()
-{
-	if (m_unit == 0)
-		return 1;
-	SwSinkCkcThread *outer = (SwSinkCkcThread *)(uintptr_t)m_d;
-	int sessionId = 0;
-	uint8_t haveSession = (uint8_t)outer->getSessionData(&sessionId);
-
-	if (haveSession == 0)
-		return 0;
-	outer->nextCounter();
-
-	uint8_t mac10[10];
-	uint8_t nonce8[8];
-	memset(mac10, 0, sizeof(mac10));
-	memset(nonce8, 0, sizeof(nonce8));
-
-	SdiDevice *dev = SdiDevice::instance();
-	if (dev == NULL)
-		return 1;
-	int err = dev->genMoveKey(mac10, nonce8, (uint8_t)sessionId,
-				  outer->counter());
-	if (err != 0)
-		return err;
-
-	SwAkeProtocolBase *unit = m_unit;
-	const uint8_t *counter = outer->counter();
-
-	if (m_mode != 0) {
-		SwAkeMvContKeyConfCmd command(nonce8, counter, mac10, m_kind);
-
-		err = command.build();
-		if (err == 0) {
-			err = unit->ownerRun(&command);
-			if (err != 0)
-				err = 1503;
-		}
-	} else {
-		SwAkeContKeyConfCmd command(nonce8, counter, mac10);
-
-		err = command.build();
-		if (err == 0) {
-			err = unit->ownerRun(&command);
-			if (err != 0)
-				err = 1502;
-		}
-	}
-	return err;
-}
-
-/* ---- SwSinkCkcThread ---- */
-
-SwSinkCkcThread::SwSinkCkcThread(SwTransfer *owner, uint32_t addr,
-				 const SwAkeConfig *config, uint32_t iface,
-				 SwFlagPair *flags, uint8_t isMove,
-				 uint8_t moveLabel)
-	: SwThread(TYPE_SINK_CKC), m_owner(owner), m_addr(addr),
-	  m_config(config), m_iface(iface), m_flags(flags), m_host(NULL),
-	  m_running(1), m_busy(0), m_isMove(isMove), m_moveLabel(moveLabel)
-{
-	memset(m_counter, 0, sizeof(m_counter));
-}
-
-SwSinkCkcThread::~SwSinkCkcThread()
-{
-	if (!isStopped())
-		stopCkc();
-	join();
-	if (m_host != NULL) {
-		delete m_host;
-		m_host = NULL;
-	}
-}
+/* ---- SwSinkCkcThread (0x8101D840..0x8101E030) ---- */
 
 int SwSinkCkcThread::configureStream()
 {
@@ -2886,6 +3206,63 @@ int SwSinkCkcThread::configureStream()
 	return dev->getRandom(m_counter, sizeof(m_counter));
 }
 
+/* one confirmation round through the host */
+int SwSinkCkcThread::step()
+{
+	int err;
+
+	if (m_running) {
+		setBusy();
+		if (m_host != NULL) {
+			err = m_host->init();
+			if (err == 0)
+				err = m_host->runStep();
+		} else {
+			err = 4;
+		}
+	} else {
+		err = 8;
+	}
+	if (err != 0 && m_host != NULL)
+		m_host->abort();
+	return err;
+}
+
+/* stop confirming and fail the transfer's move */
+int SwSinkCkcThread::abortWithError(int error)
+{
+	m_running = 0;
+	return m_owner->startMove(1501);
+}
+
+void SwSinkCkcThread::setBusy()
+{
+	m_busy = 1;
+}
+
+SwSinkCkcThread::SwSinkCkcThread(SwTransfer *owner,
+				 const SwNetAddress *peerAddress,
+				 const SwAkeConfig *config, uint32_t sessionId,
+				 SwFlagPair *flags, uint8_t isMove,
+				 uint8_t moveLabel)
+	: SwThread(TYPE_SINK_CKC), m_owner(owner), m_peerAddress(peerAddress),
+	  m_config(config), m_sessionId(sessionId), m_flags(flags), m_host(NULL),
+	  m_running(1), m_busy(0), m_isMove(isMove), m_moveLabel(moveLabel)
+{
+	memset(m_counter, 0, sizeof(m_counter));
+}
+
+SwSinkCkcThread::~SwSinkCkcThread()
+{
+	if (isActive())
+		stopCkc();
+	join();
+	if (m_host != NULL) {
+		delete m_host;
+		m_host = NULL;
+	}
+}
+
 int SwSinkCkcThread::init()
 {
 	if (m_host != NULL) {
@@ -2893,70 +3270,15 @@ int SwSinkCkcThread::init()
 		m_host = NULL;
 	}
 	m_host = new (std::nothrow) SwAkeProtocolHost(
-		m_iface, m_config, m_addr, (uint32_t)(uintptr_t)this,
-		m_isMove, m_moveLabel);
-	if (m_host == NULL)
-		return 2;
-	return configureStream();
-}
-
-void SwSinkCkcThread::stopCkc()
-{
-	m_running = 0;
+		m_sessionId, m_config, m_peerAddress, this, m_isMove,
+		m_moveLabel);
 	if (m_host != NULL)
-		swSessionAbortBroadcastCopy(m_host);
-	if (m_condMutex.lock()) {
-		if (m_cond != NULL)
-			m_cond->signal();
-		m_condMutex.unlock();
-	}
+		return configureStream();
+	return 2;
 }
 
-int SwSinkCkcThread::nextCounter()
-{
-	for (int i = 7; i >= 0; --i) {
-		if (m_counter[i] != 0xFF) {
-			++m_counter[i];
-			break;
-		}
-		m_counter[i] = 0;
-	}
-	return 0;
-}
-
-int SwSinkCkcThread::getSessionData(int *out)
-{
-	SwTransfer *owner = m_owner;
-
-	if (owner == NULL) {
-		if (out != NULL)
-			*out = 0;
-		return 0;
-	}
-	return owner->sessionIdForCkc(out);
-}
-
-int SwSinkCkcThread::step()
-{
-	int err;
-
-	if (!m_running) {
-		err = 8;
-	} else {
-		m_busy = 1;
-		if (m_host == NULL) {
-			err = 4;
-		} else {
-			err = swSessionStateReinitCopy(m_host);
-			if (err == 0)
-				err = m_host->runStep();
-		}
-	}
-	if (err != 0 && m_host != NULL)
-		swSessionAbortBroadcastCopy(m_host);
-	return err;
-}
-
+/* run a confirmation round whenever the transfer raises one of its flags,
+ * otherwise sleep 50 ms on the thread condition */
 int SwSinkCkcThread::run()
 {
 	uint8_t first = 0;
@@ -2964,10 +3286,10 @@ int SwSinkCkcThread::run()
 	int err = 0;
 
 	while (m_running) {
-		if (m_flags != NULL && m_flags->first()) {
+		if (m_flags->first()) {
 			m_flags->clearFirst();
 			first = 1;
-		} else if (m_flags != NULL && m_flags->second()) {
+		} else if (m_flags->second()) {
 			m_flags->clearSecond();
 			second = 1;
 		}
@@ -2976,27 +3298,27 @@ int SwSinkCkcThread::run()
 			second = 0;
 			err = step();
 			if (err != 0) {
-				if (m_running) {
-					m_running = 0;
-					if (m_owner != NULL)
-						m_owner->startMove(1501);
-				} else {
+				if (m_running)
+					abortWithError(err);
+				else
 					err = 0;
-				}
 			}
 		} else if (err == 0) {
-			if (m_condMutex.lock()) {
-				if (m_cond != NULL) {
-					err = m_cond->wait(50);
-					if (err == 9)
-						err = 0;
-				} else {
-					err = 1;
-				}
-				if (!m_condMutex.unlock())
-					err = 1;
-			} else {
+			uint8_t locked = m_condMutex.lock();
+
+			if (!locked) {
 				err = 1;
+			} else {
+				if (m_cond == NULL) {
+					err = 1;
+				} else if (m_running) {
+					err = m_cond->wait(50);
+					if (err != 0 && err == 9)
+						err = 0;
+				}
+				locked = m_condMutex.unlock();
+				if (!locked)
+					err = 1;
 			}
 			if (err != 0)
 				m_running = 0;
@@ -3004,4 +3326,122 @@ int SwSinkCkcThread::run()
 	}
 	m_result = err;
 	return err;
+}
+
+bool SwSinkCkcThread::isActive()
+{
+	bool result = false;
+
+	if (isStopped() == 0)
+		result = true;
+	return result;
+}
+
+void SwSinkCkcThread::stopCkc()
+{
+	m_running = 0;
+	if (m_host != NULL)
+		m_host->abort();
+	if (m_condMutex.lock()) {
+		if (m_cond != NULL)
+			m_cond->signal();
+		m_condMutex.unlock();
+	}
+}
+
+int SwSinkCkcThread::onHostError(int error)
+{
+	return abortWithError(error);
+}
+
+uint8_t *SwSinkCkcThread::counter()
+{
+	return m_counter;
+}
+
+/* big-endian increment of the 8-byte confirmation counter */
+void SwSinkCkcThread::nextCounter()
+{
+	if (m_counter[7] == 0xFF) {
+		if (m_counter[6] == 0xFF) {
+			if (m_counter[5] == 0xFF) {
+				if (m_counter[4] == 0xFF) {
+					if (m_counter[3] == 0xFF) {
+						if (m_counter[2] == 0xFF) {
+							if (m_counter[1] == 0xFF) {
+								if (m_counter[0] == 0xFF)
+									m_counter[0] = 0;
+								else
+									++m_counter[0];
+								m_counter[1] = 0;
+								m_counter[2] = 0;
+								m_counter[3] = 0;
+								m_counter[4] = 0;
+								m_counter[5] = 0;
+								m_counter[6] = 0;
+								m_counter[7] = 0;
+							} else {
+								++m_counter[1];
+								m_counter[2] = 0;
+								m_counter[3] = 0;
+								m_counter[4] = 0;
+								m_counter[5] = 0;
+								m_counter[6] = 0;
+								m_counter[7] = 0;
+							}
+						} else {
+							++m_counter[2];
+							m_counter[3] = 0;
+							m_counter[4] = 0;
+							m_counter[5] = 0;
+							m_counter[6] = 0;
+							m_counter[7] = 0;
+						}
+					} else {
+						++m_counter[3];
+						m_counter[4] = 0;
+						m_counter[5] = 0;
+						m_counter[6] = 0;
+						m_counter[7] = 0;
+					}
+				} else {
+					++m_counter[4];
+					m_counter[5] = 0;
+					m_counter[6] = 0;
+					m_counter[7] = 0;
+				}
+			} else {
+				++m_counter[5];
+				m_counter[6] = 0;
+				m_counter[7] = 0;
+			}
+		} else {
+			++m_counter[6];
+			m_counter[7] = 0;
+		}
+	} else {
+		++m_counter[7];
+	}
+}
+
+void SwSinkCkcThread::clearBusy()
+{
+	m_busy = 0;
+}
+
+uint8_t SwSinkCkcThread::isBusy()
+{
+	return m_busy;
+}
+
+int SwSinkCkcThread::getSessionData(int *out)
+{
+	SwTransferLinkControl *link = m_owner;
+
+	return link->rxSessionId(out);
+}
+
+volatile uint8_t &SwSinkCkcThread::running()
+{
+	return m_running;
 }

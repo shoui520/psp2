@@ -103,6 +103,16 @@ int SwTransferLinkControl::linkInit(void *source, void *value)
 	return 0;
 }
 
+/* the receive session id, once the stream is receiving (0x8102C03A) */
+int SwTransferLinkControl::rxSessionId(int *out)
+{
+	if (m_rxStarted)
+		*out = (int)m_sessionId;
+	else
+		*out = 0;
+	return m_rxStarted;
+}
+
 /* ---- SwTransfer ---- */
 
 SwTransfer::SwTransfer(void *extMem, uint32_t bufferSize)
@@ -177,7 +187,7 @@ int SwTransfer::prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc)
 						m_ckcThread = NULL;
 					}
 					m_ckcThread = new (std::nothrow) SwSinkCkcThread(
-						this, (uint32_t)(uintptr_t)&m_peerAddr,
+						this, &m_peerAddr,
 						&s_swAkeDefaultConfig, m_sessionId,
 						&m_flags, m_isMove, m_moveLabel);
 					if (m_ckcThread == NULL)
@@ -214,9 +224,7 @@ int SwTransfer::transfer(int *outLifetimeSec)
 	if (dev == NULL)
 		return 1;
 
-	SdiBufferFactoryBase *factory = swGetBufferFactory();
-	if (factory == NULL)
-		return 1;
+	SdiBufferFactoryBase *factory = g_swBufferFactory;
 
 	SwString label("SdiBuffer");
 	SdiBuffer *rawBuf = factory->create(m_extMem, m_bufferSize, label);

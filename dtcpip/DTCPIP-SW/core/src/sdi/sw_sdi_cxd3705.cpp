@@ -433,7 +433,7 @@ int SdiDeviceCXD3705::computeRttMac(void *outMac20, uint8_t sessionId, uint8_t r
 	return 1;
 }
 
-int SdiDeviceCXD3705::genMoveKey(void *outMac10, void *outNonce8, uint8_t sessionId,
+int SdiDeviceCXD3705::genMoveKey(void *outMac10, void *outNonce8, uint32_t sessionId,
 				 const void *inNonce8)
 {
 	if (!outMac10 || !outNonce8 || !inNonce8)
@@ -467,7 +467,7 @@ int SdiDeviceCXD3705::genMoveKey(void *outMac10, void *outNonce8, uint8_t sessio
 	return 1;
 }
 
-int SdiDeviceCXD3705::verifyMoveMac(uint8_t *outOk, uint8_t sessionId,
+int SdiDeviceCXD3705::verifyMoveMac(uint8_t *outOk, uint32_t sessionId,
 				    const void *nonceA8, const void *nonceB8,
 				    const void *mac10)
 {

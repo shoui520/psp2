@@ -411,9 +411,9 @@ public:
 	virtual int checkSessionRevoked(uint8_t *outOk, uint8_t sessionId) = 0;
 	virtual int computeRttMac(void *outMac20, uint8_t sessionId, uint8_t role,
 				  uint16_t nVal, uint8_t mode) = 0;
-	virtual int genMoveKey(void *outMac10, void *outNonce8, uint8_t sessionId,
+	virtual int genMoveKey(void *outMac10, void *outNonce8, uint32_t sessionId,
 			       const void *inNonce8) = 0;
-	virtual int verifyMoveMac(uint8_t *outOk, uint8_t sessionId, const void *nonceA8,
+	virtual int verifyMoveMac(uint8_t *outOk, uint32_t sessionId, const void *nonceA8,
 				  const void *nonceB8, const void *mac10) = 0;
 	virtual int computeMoveCompleteMac(void *outMac10, uint8_t sessionId,
 					   const void *nonceA8, const void *nonceB8,
@@ -509,9 +509,9 @@ public:
 	virtual int checkSessionRevoked(uint8_t *outOk, uint8_t sessionId);
 	virtual int computeRttMac(void *outMac20, uint8_t sessionId, uint8_t role,
 				  uint16_t nVal, uint8_t mode);
-	virtual int genMoveKey(void *outMac10, void *outNonce8, uint8_t sessionId,
+	virtual int genMoveKey(void *outMac10, void *outNonce8, uint32_t sessionId,
 			       const void *inNonce8);
-	virtual int verifyMoveMac(uint8_t *outOk, uint8_t sessionId, const void *nonceA8,
+	virtual int verifyMoveMac(uint8_t *outOk, uint32_t sessionId, const void *nonceA8,
 				  const void *nonceB8, const void *mac10);
 	virtual int computeMoveCompleteMac(void *outMac10, uint8_t sessionId,
 					   const void *nonceA8, const void *nonceB8,

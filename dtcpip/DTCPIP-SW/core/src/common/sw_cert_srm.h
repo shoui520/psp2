@@ -129,8 +129,8 @@ private:
 	uint8_t *m_sig;		/* +0x14 */
 };
 
-/* ---- Global buffer factory access ---- */
-SdiBufferFactoryBase *swGetBufferFactory();
+/* ---- the active buffer factory, set by swSetBufferFactory ---- */
+extern SdiBufferFactoryBase *g_swBufferFactory;
 
 /* the AP flag of this device's own certificate (name ours) */
 inline int swGetDeviceApFlag(uint8_t *outFlag)

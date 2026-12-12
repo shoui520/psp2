@@ -1721,6 +1721,11 @@ public:
 	static const uint8_t EXCHANGE_KEY;
 	static const uint8_t DEPENDENT;
 	static const uint8_t AKE_LABEL;
+	static const uint32_t BODY_LENGTH;
+	static const uint32_t COUNTER_SIZE;
+	static const uint32_t CONTENT_NONCE_SIZE;
+	static const uint32_t MAC_SIZE;
+	static const uint32_t MOVE_FLAG_SIZE;
 
 private:
 	const uint8_t *m_counter;
