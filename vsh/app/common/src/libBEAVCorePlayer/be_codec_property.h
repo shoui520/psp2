@@ -21,8 +21,9 @@ class BeClosedCaptionProperty : public BeProperty {
 public:
 	virtual ~BeClosedCaptionProperty();
 	BeClosedCaptionProperty();
-	/* The id is set on construction: nothing more to support. */
+	/* The id is set on construction: nothing more to support or set. */
 	bool SetSupported();
+	bool Set();
 
 	virtual BeProperty *Create()
 	{
@@ -207,6 +208,30 @@ public:
 	virtual BeProperty *Create()
 	{
 		return new BeTsSdecProperty;
+	}
+};
+
+class BeStreamInfo;
+
+/* What the demultiplexer is opened with ("tsdecopt"); copied into its BeTsDemuxerParam. */
+typedef struct BeTsdecOption {
+	void *userData;
+	int32_t extraHeaderSize;	/* bytes before each packet's sync byte; never negative */
+	bool extraHeaderBeforeSync;
+	BeStreamInfo *streamInfo;
+} BeTsdecOption;
+
+class BeTsdecOptProperty : public BeProperty {
+public:
+	virtual ~BeTsdecOptProperty();
+	BeTsdecOptProperty();
+	virtual bool Accepts(BeProperty *other);
+	bool SetSupported();
+	bool Set(BeTsdecOption *option);
+
+	virtual BeProperty *Create()
+	{
+		return new BeTsdecOptProperty;
 	}
 };
 

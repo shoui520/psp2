@@ -100,7 +100,7 @@ public:
 	virtual ~BeIstreamCloseOptProperty();
 	BeIstreamCloseOptProperty();
 	bool SetSupported();
-	bool Set(uint8_t close);
+	bool Set(bool close);
 
 	virtual BeProperty *Create()
 	{

@@ -14,7 +14,7 @@
 /* A parameter: most hold a number, a few a flag. */
 typedef union BeParam {
 	int value;
-	bool flag;
+	SceUChar8 flag;
 } BeParam;
 
 void beParamInit(void);

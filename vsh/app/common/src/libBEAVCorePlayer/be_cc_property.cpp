@@ -23,3 +23,8 @@ bool BeClosedCaptionProperty::SetSupported()
 {
 	return true;
 }
+
+bool BeClosedCaptionProperty::Set()
+{
+	return true;
+}

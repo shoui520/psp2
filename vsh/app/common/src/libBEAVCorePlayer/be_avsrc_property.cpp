@@ -223,7 +223,7 @@ bool BeIstreamCloseOptProperty::SetSupported()
 	return BeProperty::Set("istreamcloseopt", BE_PROPERTY_KIND_LIST, values, 2);
 }
 
-bool BeIstreamCloseOptProperty::Set(uint8_t close)
+bool BeIstreamCloseOptProperty::Set(bool close)
 {
 	BePropertyValue value;
 

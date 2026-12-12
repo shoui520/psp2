@@ -99,6 +99,43 @@ bool beIsSourceStreamKind(int kind);
 bool beIsDemuxStreamKind(int kind);
 bool beIsKnownStreamKind(int kind);
 
+/* Whether kind is a demultiplexer's stream kind: BECore's own or one the hook knows. */
+static inline bool beStreamKindIsDemux(int kind)
+{
+	switch (kind) {
+	case 10001:
+	case 10002:
+	case 10003:
+	case 10004:
+	case 10005:
+	case 10006:
+	case 10007:
+	case 10008:
+	case 10009:
+	case 10010:
+	case 10011:
+		return true;
+	default:
+		break;
+	}
+	return g_beIsDemuxStreamKind != 0 && g_beIsDemuxStreamKind(kind);
+}
+
+/* Whether kind is a source's stream kind: BECore's own or one the hook knows. */
+static inline bool beStreamKindIsSource(int kind)
+{
+	switch (kind) {
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+		return true;
+	default:
+		break;
+	}
+	return g_beIsSourceStreamKind != 0 && g_beIsSourceStreamKind(kind);
+}
+
 /* Whether kind is one of BECore's own stream kinds or one the table knows. */
 static inline bool beIsValidStreamKind(int kind)
 {
