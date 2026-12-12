@@ -1412,25 +1412,53 @@ extern "C" int SwMwManagerMapDownloadStatus(int status)
 /* filter key-manager status codes for session init */
 extern "C" int SwMwManagerFilterKeyStatus(int status)
 {
+	int result;
+
 	switch (status) {
 	case 0:
-		return 0;
+		result = 0;
+		break;
 	case 13001:
+		result = 13001;
+		break;
 	case 13002:
-	case 13003:
+		result = 13002;
+		break;
 	case 13004:
+		result = 13004;
+		break;
+	case 13003:
+		result = 13003;
+		break;
 	case 13005:
+		result = 13005;
+		break;
 	case 13008:
+		result = 13008;
+		break;
 	case 13009:
+		result = 13009;
+		break;
 	case 13011:
+		result = 13011;
+		break;
 	case 13012:
+		result = 13012;
+		break;
 	case 13017:
+		result = 13017;
+		break;
 	case 13018:
+		result = 13018;
+		break;
 	case 13019:
-		return status;
+		result = 13019;
+		break;
 	default:
-		return 12001;
+		result = 12001;
+		break;
 	}
+	return result;
 }
 
 /* clear the manager's sink slots and release content/manager objects */
