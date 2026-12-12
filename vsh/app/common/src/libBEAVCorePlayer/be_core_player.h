@@ -110,40 +110,58 @@ struct BePlayerVideoSignal {
 /* The alternate playback path has a separate event-listener vtable. */
 class BeStreamPlayer : public BeEventListener {
 public:
-	virtual bool Open(const char *url, const BePlayerEngineParam *param) = 0;
-	virtual bool Open(BeStream *stream, bool closeStream) = 0;
-	virtual bool Start() = 0;
-	virtual bool Close() = 0;
-	virtual bool Pause() = 0;
-	virtual bool Resume() = 0;
-	virtual bool Stop() = 0;
-	virtual bool SetMute(int track, bool mute) = 0;
+	virtual ~BeStreamPlayer();
+	virtual bool Open(const char *url, const BePlayerEngineParam *param);
+	virtual bool Open(BeStream *stream, bool closeStream);
+	virtual bool Start();
+	virtual bool Close();
+	virtual bool Pause();
+	virtual bool Resume();
+	virtual bool Stop();
+	virtual bool SetMute(int track, bool mute);
 	virtual bool IsPlayable() = 0;
 	virtual int GetState() = 0;
-	virtual BePayload *GetAudioInfo() = 0;
+	virtual BePayload *GetAudioInfo();
 	virtual BeObject *GetStreamEventSource() = 0;
 	virtual SceInt64 GetPosition() = 0;
-	virtual SceInt64 GetDuration() = 0;
+	virtual SceInt64 GetDuration();
 	virtual BeStream *GetStream() = 0;
 	bool GetDemuxInfo(BeComponentInfo *info);
 	bool GetAubufInfo(BeComponentInfo *info);
 	bool GetAframebufInfo(BeComponentInfo *info);
 
 private:
+	bool CloseComponents();
+	BePortBase *CreateSourcePort(BeAvComponent *source);
+	BePortBase *CreateDemuxPort(BeAvComponent *demux);
+	BeAvComponent *CreateDemux(BeEventListener *owner);
+	BeAvComponent *CreateSource(const char *url, SceUInt32 permission, BeEventListener *owner,
+				    void *option, SceSize size);
+	BeAvComponent *CreateSource(BeStream *stream, bool closeStream, BeEventListener *owner,
+				    void *option, SceSize size);
+	bool ConnectSource(bool closeStream);
+	enum { AUDIO_STREAM_ID = 123 };
+
 	BeStream *m_stream;
 	SceUID m_stateMutex;
 	SceUID m_mutex;
 	int m_state;
 	bool m_opened;
-	bool m_audioEnabled;
+	bool m_closeStream;
 	BePlayerEngineParam m_params;
-	bool m_useBuffer;
+	bool m_discarded;
 	SceInt64 m_position;
 	BeAvComponent *m_source;
 	BeAvComponent *m_demux;
 	BeAvComponent *m_aubuf;
 	BeAvComponent *m_decoder;
 	BeAvComponent *m_aframebuf;
+	BeAvComponent *m_avsync;
+	BePortBase *m_sourcePort;
+	BePortBase *m_audioPort;
+	BePayload *m_audioFrame;
+	BeArray<BeAvComponent *> m_components;
+	int m_streamKind;
 };
 
 class BeAuEngine : public BePlayerEngine, public BeEventListener, public BeParamProvider {
