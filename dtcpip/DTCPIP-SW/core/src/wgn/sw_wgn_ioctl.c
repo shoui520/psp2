@@ -4,6 +4,7 @@
  * DMA completion callbacks, and memory accounting.
  */
 #include "sw_wgn_internal.h"
+#include "sw_wgn_ioctl.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -13,22 +14,6 @@ struct SwDeviceSlot {
 	struct SwWgnInfo *info;
 	int openCount;
 };
-
-/* start_transfer ioctl argument (STT_TRANS) */
-struct SwWgnStartTransParam {
-	uint8_t leadByte;	/* +0x00 */
-	uint8_t gap1[3];
-	uint8_t modeByte;	/* +0x04 */
-	uint8_t paramBytes[8];	/* +0x05 */
-	uint8_t gap13[11];
-	uint32_t syncLen;	/* +0x18 */
-	uint8_t gap28[36];
-	uint32_t route;		/* +0x40 */
-	uint8_t gap68[4];
-	uint8_t streamId;	/* +0x48 output */
-	uint8_t gap73[20];
-	uint8_t tailByte;	/* +0x5D */
-} __attribute__((packed));
 
 /* command block the start_transfer ioctl forwards to the driver */
 struct SwWgnPreReq {
@@ -40,25 +25,6 @@ struct SwWgnPreReq {
 	uint32_t route;		/* +0x0C */
 	uint32_t syncLen;	/* +0x10 */
 	uint8_t statusByte;	/* +0x14 */
-} __attribute__((packed));
-
-/* sync_trans ioctl argument */
-struct SwWgnSyncParam {
-	uint32_t streamId;	/* +0x00 */
-	int timeoutMs;		/* +0x04 */
-	uint32_t doneAddr;	/* +0x08 */
-	uint32_t doneLength;	/* +0x0C */
-	uint8_t portSelect;	/* +0x10 */
-	uint8_t gap17[56];
-	uint8_t doneFlag;	/* +0x49 */
-} __attribute__((packed));
-
-/* mov_endp ioctl argument */
-struct SwWgnMovEndpParam {
-	uint32_t streamId;	/* +0x00 */
-	uint8_t portIdx;	/* +0x04 */
-	uint8_t gap5[3];
-	uint32_t offset;	/* +0x08 */
 } __attribute__((packed));
 
 static struct SwDeviceSlot g_swDevices[1];
@@ -619,8 +585,8 @@ void swMarkPortDone(struct SwWgnInfo *info, unsigned char streamId, int portIdx,
 
 static int swCheckStartTransParam(struct SwWgnInfo *info, unsigned char *param)
 {
-	struct SwWgnStartTransParam *req = (struct SwWgnStartTransParam *)param;
-	uint32_t route = req->route;
+	struct SdiStreamStartReq *req = (struct SdiStreamStartReq *)param;
+	uint32_t route = req->streamType;
 	int tsif = 0;
 
 	if ((route & 0x10000000u) == 0) {
@@ -660,7 +626,7 @@ static int swCheckStartTransParam(struct SwWgnInfo *info, unsigned char *param)
 			swMwTrace("sw: WAGNER_IOC_STT_TRANS illegal route(0x%08x)\n", route);
 			return 11;
 		}
-		req->route = route;
+		req->streamType = route;
 	} else if (!SW_IS_VALID_ROUTE(route)) {
 		swMwTrace("sw: WAGNER_IOC_STT_TRANS illegal route(0x%08x)\n", route);
 		return 11;
@@ -744,9 +710,9 @@ static int swCheckStartTransParam(struct SwWgnInfo *info, unsigned char *param)
 		case 0x0A:
 		case 0x0C:
 		case 0xFF:
-			if ((int)req->syncLen > 0x08000000) {
+			if ((int)req->port[0].syncLen > 0x08000000) {
 				swMwTrace("sw: WAGNER_IOC_STT_TRANS, illegal sync_len(0x%08x)\n",
-					  req->syncLen);
+					  req->port[0].syncLen);
 				return 11;
 			}
 			break;
@@ -767,7 +733,7 @@ static int swIoctlStartTransfer(struct SwWgnInfo *info, struct SwFilePrivate *pr
 {
 	int tsif;
 	unsigned char preReq[24];
-	struct SwWgnStartTransParam *req = (struct SwWgnStartTransParam *)param;
+	struct SdiStreamStartReq *req = (struct SdiStreamStartReq *)param;
 	struct SwWgnPreReq *pre = (struct SwWgnPreReq *)preReq;
 	int cmdStatus = 0;
 	unsigned char streamId;
@@ -779,13 +745,13 @@ static int swIoctlStartTransfer(struct SwWgnInfo *info, struct SwFilePrivate *pr
 		return tsif;
 
 	memset(preReq, 0, sizeof(preReq));
-	pre->leadByte = req->leadByte;
-	pre->modeByte = req->modeByte;
+	pre->leadByte = req->sessionId;
+	pre->modeByte = req->hasIv;
 	if (pre->modeByte != 0)
-		memcpy(pre->paramBytes, req->paramBytes, 8);
-	pre->route = req->route;
-	pre->syncLen = req->syncLen;
-	pre->statusByte = req->tailByte;
+		memcpy(pre->paramBytes, req->iv, 8);
+	pre->route = req->streamType;
+	pre->syncLen = req->port[0].syncLen;
+	pre->statusByte = req->cciInfo[1];
 
 	swExecCommand(info, 0xC4B07814u, preReq, sizeof(preReq), &cmdStatus);
 	if (cmdStatus != 0) {
@@ -796,13 +762,13 @@ static int swIoctlStartTransfer(struct SwWgnInfo *info, struct SwFilePrivate *pr
 		return 11;
 	}
 
-	req->streamId = pre->resultCode;
+	req->lifetimeMin = pre->resultCode;
 	streamId = pre->streamId;
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: start_transfer %d\n", streamId);
 
 	st = &info->stream[streamId];
-	st->route = req->route;
+	st->route = req->streamType;
 	st->lastCount = 0;
 	st->flags = 0;
 	for (p = 0; p < 2; ++p)
@@ -1254,6 +1220,14 @@ int swRxErrCallbackEntry(struct SwWgnCallbackContext *context,
 	return swRxErrCallback(context->info, streamId);
 }
 
+/* the allocation counter, updated under the device's memory mutex */
+static int swMutexCounterAddCopy04(struct SwWgnInfo *info, int amount)
+{
+	swDepMutexLockRawCopy04(&info->stats.memMutex);
+	info->stats.allocBytes += amount;
+	return swDepMutexUnlockRawCopy04(&info->stats.memMutex);
+}
+
 void *swAllocMem(struct SwWgnInfo *info, size_t size, int unused)
 {
 	void *ptr;
@@ -1263,9 +1237,7 @@ void *swAllocMem(struct SwWgnInfo *info, size_t size, int unused)
 	if (ptr != NULL) {
 		memset(ptr, 0, size);
 		if (info != NULL) {
-			swLockMtx(&info->stats.memMutex);
-			info->stats.allocBytes += (int)size;
-			swUnlockMtx(&info->stats.memMutex);
+			swMutexCounterAddCopy04(info, (int)size);
 		} else {
 			struct SwWgnInfo *self = (struct SwWgnInfo *)ptr;
 
@@ -1276,15 +1248,22 @@ void *swAllocMem(struct SwWgnInfo *info, size_t size, int unused)
 	return ptr;
 }
 
+static int swMutexCounterSubCopy04(struct SwWgnInfo *info, int amount)
+{
+	swDepMutexLockRawCopy04(&info->stats.memMutex);
+	info->stats.allocBytes -= amount;
+	return swDepMutexUnlockRawCopy04(&info->stats.memMutex);
+}
+
 void swFreeMem(struct SwWgnInfo *info, void *ptr, int size)
 {
-	swLockMtx(&info->stats.memMutex);
-	info->stats.allocBytes -= size;
-	swUnlockMtx(&info->stats.memMutex);
+	struct SwWgnStats *stats = &info->stats;
+
+	swMutexCounterSubCopy04(info, size);
 	if ((void *)info == ptr) {
-		if (info->stats.allocBytes != 0)
-			swMwTrace("sw: possible memory leak(%d byte)\n", info->stats.allocBytes);
-		swDeleteMtx(&info->stats.memMutex);
+		if (stats->allocBytes != 0)
+			swMwTrace("sw: possible memory leak(%d byte)\n", stats->allocBytes);
+		swDeleteMtx(&stats->memMutex);
 	}
 	free(ptr);
 }
@@ -1337,11 +1316,11 @@ static void swBuildSyncStatus(struct SwDmaPort *port, uint32_t streamBits,
 }
 
 #define SW_FINISH_SYNC_RESPONSE(info, st, port, portIdx, arg, priv, hasData) do { \
-	struct SwWgnSyncParam *_sync = (struct SwWgnSyncParam *)(arg); \
+	struct SdiStreamSyncReq *_sync = (struct SdiStreamSyncReq *)(arg); \
 	uint32_t _savedFlags; \
 	if (hasData) { \
-		_sync->doneAddr = (uint32_t)(port)->doneHead->addr; \
-		_sync->doneLength = (port)->doneHead->length; \
+		_sync->addr = (uint32_t)(port)->doneHead->addr; \
+		_sync->len = (port)->doneHead->length; \
 		(port)->lastSyncPos = (port)->doneHead->pos; \
 		if ((port)->doneHead == (port)->doneTail) { \
 			(port)->doneHead->addr += (port)->doneHead->length; \
@@ -1353,8 +1332,8 @@ static void swBuildSyncStatus(struct SwDmaPort *port, uint32_t streamBits,
 		} \
 	} else { \
 		uint32_t _addr = ((port)->doneHead != NULL) ? (uint32_t)(port)->doneHead->addr : 0; \
-		_sync->doneAddr = _addr; \
-		_sync->doneLength = 0; \
+		_sync->addr = _addr; \
+		_sync->len = 0; \
 	} \
 	_savedFlags = (port)->stateFlags; \
 	if ((_savedFlags & 0x113000u) != 0) \
@@ -1374,7 +1353,7 @@ static void swBuildSyncStatus(struct SwDmaPort *port, uint32_t streamBits,
 
 static int swIoctlSyncTrans(struct SwWgnInfo *info, unsigned char *arg, struct SwFilePrivate *priv)
 {
-	struct SwWgnSyncParam *sync = (struct SwWgnSyncParam *)arg;
+	struct SdiStreamSyncReq *sync = (struct SdiStreamSyncReq *)arg;
 	unsigned char streamId = (unsigned char)sync->streamId;
 	struct SwStreamState *st;
 	int portIdx;
@@ -1499,10 +1478,10 @@ static int swIoctlSyncTrans(struct SwWgnInfo *info, unsigned char *arg, struct S
 
 static int swIoctlMovEndp(struct SwWgnInfo *info, const unsigned char *arg)
 {
-	const struct SwWgnMovEndpParam *req = (const struct SwWgnMovEndpParam *)arg;
+	const struct SdiStreamMovEndpReq *req = (const struct SdiStreamMovEndpReq *)arg;
 	unsigned char streamId = (unsigned char)req->streamId;
-	uint32_t portIdx = req->portIdx;
-	uint32_t offset = req->offset;
+	uint32_t portIdx = req->dirFlag;
+	uint32_t offset = req->pos;
 	struct SwStreamState *st;
 	struct SwDmaPort *port;
 	struct SwDmaSgl *wsgl;

@@ -82,6 +82,12 @@ int SwDeviceId::compare(uint8_t *outSame, const SwDeviceId &other) const
 	return 0;
 }
 
+/* hands this ID's stored bytes to another ID's set() */
+int SwDeviceId::copyTo(SwDeviceId *deviceId) const
+{
+	return deviceId->set(m_masked);
+}
+
 void SwDeviceId::toHexString(SwString &out) const
 {
 	uint8_t raw[5];
@@ -600,16 +606,4 @@ int SwSrm::isDeviceRevokedRaw(uint8_t *outRevoked, uint8_t highByte, uint32_t lo
 		genPtr = cur + 40;
 	}
 	return err;
-}
-
-struct SwDeviceIdSourceView {
-	unsigned char gap[4];
-	unsigned char raw[5];
-};
-
-extern "C" int swDeviceIdSetAt04Copy(void *self, SwDeviceId *deviceId)
-{
-	struct SwDeviceIdSourceView *view = (struct SwDeviceIdSourceView *)self;
-
-	return deviceId->set(view->raw);
 }

@@ -500,6 +500,11 @@ int swTxCompCallback(struct SwWgnInfo *info, unsigned char streamId);
 int swTxErrCallback(struct SwWgnInfo *info, unsigned char streamId);
 int swRxCompCallback(struct SwWgnInfo *info, unsigned char streamId, uint32_t contentLen);
 int swRxErrCallback(struct SwWgnInfo *info, unsigned char streamId);
+/* the raw lwmutex copies the allocation counters lock with (sw_dep_vita.c) */
+int swDepMutexLockRawCopy04(SceKernelLwMutexWork *mutex);
+int swDepMutexUnlockRawCopy04(SceKernelLwMutexWork *mutex);
+int swDepMutexLockRawCopy17(SceKernelLwMutexWork *mutex);
+int swDepMutexUnlockRawCopy17(SceKernelLwMutexWork *mutex);
 void *swAllocMem(struct SwWgnInfo *info, size_t size, int unused);
 void swFreeMem(struct SwWgnInfo *info, void *ptr, int size);
 int swInitWgnInfo(struct SwWgnInfo *info);

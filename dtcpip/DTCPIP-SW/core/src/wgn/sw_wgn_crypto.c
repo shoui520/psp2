@@ -8,9 +8,9 @@
 /* command block shared by the Wagner commands: cdev, status, 32-bit value, payload */
 struct SwWgnCmdPbuf {
 	uint8_t cdevId;		/* +0x00 */
-	uint8_t gap1;
+	uint8_t param;		/* +0x01 */
 	uint8_t status;		/* +0x02 */
-	uint8_t gap3;
+	uint8_t reserved;	/* +0x03 */
 	uint32_t value;		/* +0x04 */
 	unsigned char data[];	/* +0x08 */
 } __attribute__((packed));
@@ -1352,24 +1352,35 @@ void swDmaUnmapSg(struct SwScatterEntry *sgList, int count, int dir)
 	(void)dir;
 }
 
+/* the allocation counter, updated under the device's memory mutex */
+static int swMutexCounterAddCopy17(struct SwWgnInfo *info, int amount)
+{
+	swDepMutexLockRawCopy17(&info->stats.memMutex);
+	info->stats.allocBytes += amount;
+	return swDepMutexUnlockRawCopy17(&info->stats.memMutex);
+}
+
 void *swDmaAllocZero(struct SwWgnInfo *info, size_t size)
 {
 	void *ptr = malloc(size);
 
 	if (ptr != NULL) {
 		memset(ptr, 0, size);
-		swLockMtx(&info->stats.memMutex);
-		info->stats.allocBytes += (int)size;
-		swUnlockMtx(&info->stats.memMutex);
+		swMutexCounterAddCopy17(info, (int)size);
 	}
 	return ptr;
 }
 
+static int swMutexCounterSubCopy17(struct SwWgnInfo *info, int amount)
+{
+	swDepMutexLockRawCopy17(&info->stats.memMutex);
+	info->stats.allocBytes -= amount;
+	return swDepMutexUnlockRawCopy17(&info->stats.memMutex);
+}
+
 void swDmaFreeZero(struct SwWgnInfo *info, void *ptr, int size)
 {
-	swLockMtx(&info->stats.memMutex);
-	info->stats.allocBytes -= size;
-	swUnlockMtx(&info->stats.memMutex);
+	swMutexCounterSubCopy17(info, size);
 	free(ptr);
 }
 

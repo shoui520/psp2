@@ -4,6 +4,7 @@
 
 #include "sw_sdi.h"
 #include "../common/sw_cert_srm.h"
+#include "../wgn/sw_wgn_ioctl.h"
 
 #include <string.h>
 
@@ -97,9 +98,9 @@ int SdiDeviceCXD3705::openSourceSession(uint32_t *outSessionId, uint8_t *outLabe
 
 	struct {
 		uint8_t sessionId;
-		uint8_t gap1;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t isFull;
 		uint8_t flags;
 		uint8_t isMove;
@@ -156,13 +157,13 @@ int SdiDeviceCXD3705::openSinkSession(uint32_t *outSessionId, const SwNetAddress
 
 	struct {
 		uint8_t sessionId;
-		uint8_t gap1;
+		uint8_t param;
 		uint8_t status;
 		uint8_t isFull;
 		uint8_t peerAddr[20];
 		uint8_t isSink;
 		uint8_t isMove;
-		uint8_t gap2[2];
+		uint8_t reserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 
@@ -258,7 +259,10 @@ int SdiDeviceCXD3705::isAkeTypeSupported(uint8_t akeType)
 uint32_t SdiDeviceCXD3705::getHwCapabilities() const
 {
 	struct {
-		uint32_t gap;
+		uint8_t sessionId;
+		uint8_t param;
+		uint8_t status;
+		uint8_t reserved;
 		uint32_t caps;
 	} req;
 	memset(&req, 0, sizeof(req));
@@ -275,10 +279,10 @@ int SdiDeviceCXD3705::getRandom(void *outBuf, size_t len)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t len;
 		uint8_t data[20];
 	} req;
@@ -305,14 +309,14 @@ int SdiDeviceCXD3705::verifySignature(const void *msg, size_t msgLen,
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t msgLen;
 		uint8_t msg[3088];
 		uint8_t hasPubKey;
-		uint8_t gap4[3];
+		uint8_t pubKeyReserved[3];
 		uint8_t sig[40];
 		uint8_t pubKey[40];
 	} req;
@@ -347,10 +351,10 @@ int SdiDeviceCXD3705::genKeyPair(void *outPub40, void *outPriv20)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t priv[20];
 		uint8_t pub[40];
 	} req;
@@ -379,10 +383,10 @@ int SdiDeviceCXD3705::signData(void *outSig40, const void *msg, size_t msgLen)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t msgLen;
 		uint8_t msg[3088];
 		uint8_t sig[40];
@@ -415,10 +419,10 @@ int SdiDeviceCXD3705::computeRttMac(void *outMac20, uint8_t sessionId, uint8_t r
 		uint8_t sessionId;
 		uint8_t role;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint16_t nVal;
 		uint8_t modeFlag;
-		uint8_t gap7;
+		uint8_t modeReserved;
 		uint8_t mac[20];
 	} req;
 	memset(&req, 0, sizeof(req));
@@ -450,11 +454,11 @@ int SdiDeviceCXD3705::genMoveKey(void *outMac10, void *outNonce8, uint8_t sessio
 	struct {
 		uint8_t sessionId;
 		uint8_t status;
-		uint8_t gap2[2];
+		uint8_t reserved[2];
 		uint8_t inNonce[8];
 		uint8_t outNonce[8];
 		uint8_t outMac[10];
-		uint8_t gap3[2];
+		uint8_t tailReserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	req.sessionId = sessionId;
@@ -485,11 +489,11 @@ int SdiDeviceCXD3705::verifyMoveMac(uint8_t *outOk, uint8_t sessionId,
 	struct {
 		uint8_t sessionId;
 		uint8_t status;
-		uint8_t gap2[2];
+		uint8_t reserved[2];
 		uint8_t nonceB[8];
 		uint8_t nonceA[8];
 		uint8_t mac[10];
-		uint8_t gap3[2];
+		uint8_t tailReserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	req.sessionId = sessionId;
@@ -523,7 +527,7 @@ int SdiDeviceCXD3705::computeMoveCompleteMac(void *outMac10, uint8_t sessionId,
 	struct {
 		uint8_t sessionId;
 		uint8_t status;
-		uint8_t gap2[2];
+		uint8_t reserved[2];
 		uint8_t nonceB[8];
 		uint8_t nonceA[8];
 		uint8_t inMac[10];
@@ -576,7 +580,7 @@ int SdiDeviceCXD3705::setRemoteKey(uint8_t sessionId, uint8_t keyType,
 		uint8_t sessionId;
 		uint8_t keyType;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t pub[20];
 		uint8_t sig[40];
 	} req;
@@ -609,11 +613,11 @@ int SdiDeviceCXD3705::setExchangeKey(uint8_t sessionId, uint8_t keyType, int unu
 		uint8_t sessionId;
 		uint8_t keyType;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t kx[12];
 		uint8_t label;
 		uint8_t flags;
-		uint8_t gap4[2];
+		uint8_t tailReserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	req.sessionId = sessionId;
@@ -658,10 +662,10 @@ int SdiDeviceCXD3705::verifyRemoteCert(uint32_t *outResult, uint8_t sessionId,
 		uint8_t sessionId;
 		uint8_t outVal;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t deviceId[5];
 		uint8_t flags;
-		uint8_t gap4[2];
+		uint8_t tailReserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	req.sessionId = sessionId;
@@ -694,7 +698,7 @@ int SdiDeviceCXD3705::computeSharedSecret(uint8_t sessionId, uint8_t keyType,
 		uint8_t sessionId;
 		uint8_t keyType;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t pub[20];
 		uint8_t sig[40];
 	} req;
@@ -726,11 +730,11 @@ int SdiDeviceCXD3705::getExchangeKey(void *outKx12, uint8_t *outLabel, uint8_t *
 		uint8_t sessionId;
 		uint8_t keyType;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t kx[12];
 		uint8_t label;
 		uint8_t flags;
-		uint8_t gap4[2];
+		uint8_t tailReserved[2];
 	} req;
 	memset(&req, 0, sizeof(req));
 	req.sessionId = sessionId;
@@ -771,12 +775,12 @@ int SdiDeviceCXD3705::checkCertRevoked(uint8_t *outRevoked, const void *certObj)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t deviceId[5];
-		uint8_t gap4[3];
+		uint8_t tailReserved[3];
 	} req;
 	memset(&req, 0, sizeof(req));
 	int err = static_cast<const SwDeviceId *>(certObj)->get(req.deviceId);
@@ -805,10 +809,10 @@ int SdiDeviceCXD3705::getSrm(void *srmObj)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t len;
 		uint8_t data[2048];
 	} req;
@@ -844,10 +848,10 @@ int SdiDeviceCXD3705::setSrm(const void *srmObj)
 		return 1014;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t len;
 		uint8_t data[2048];
 	} req;
@@ -871,42 +875,6 @@ int SdiDeviceCXD3705::setSrm(const void *srmObj)
 
 /* ---- Stream start / stop / ioctl helpers ---- */
 
-struct SdiStreamStartReq {
-	uint8_t sessionId;		/* +0x00 */
-	uint8_t streamId;		/* +0x01 */
-	uint8_t gap2;		/* +0x02 */
-	uint8_t gap3;		/* +0x03 */
-	uint8_t hasIv;			/* +0x04 */
-	uint8_t iv[11];			/* +0x05 */
-	uint32_t inAddr;		/* +0x10 */
-	uint32_t inSize;		/* +0x14 */
-	uint32_t inUnit;		/* +0x18 */
-	uint32_t gap1c[3];		/* +0x1C */
-	uint32_t outAddr;		/* +0x28 */
-	uint32_t outSize;		/* +0x2C */
-	uint32_t outUnit;		/* +0x30 */
-	uint32_t chunkMax;		/* +0x34 */
-	uint32_t chunkAlign;		/* +0x38 */
-	uint32_t gap3c;		/* +0x3C */
-	uint32_t streamType;		/* +0x40 */
-	uint32_t packetSize;		/* +0x44 */
-	uint8_t lifetimeMin;		/* +0x48 */
-	uint8_t hasTimestamp;		/* +0x49 */
-	uint8_t isPcpMode;		/* +0x4A */
-	uint8_t gap4b;		/* +0x4B */
-	uint32_t gap4c;		/* +0x4C */
-	uint32_t syncPattern;		/* +0x50 */
-	uint32_t syncMask;		/* +0x54 */
-	uint8_t gap58;		/* +0x58 */
-	uint8_t mediaFormat;		/* +0x59 */
-	uint8_t extFlag;		/* +0x5A */
-	uint8_t sacChannelId;		/* +0x5B */
-	uint8_t cciInfo[48];		/* +0x5C */
-	uint8_t extKeyA[16];		/* +0x8C */
-	uint8_t extKeyB[16];		/* +0x9C */
-	uint32_t extKeyMode;		/* +0xAC */
-	uint8_t optionData[1024];	/* +0xB0 */
-};
 
 #define swIsTxDirectOnly(t) ( \
 	(t) == 0x10040002u || (t) == 0x10080002u || (t) == 0x10100002u || (t) == 0x10200002u || \
@@ -977,11 +945,11 @@ int SdiDeviceCXD3705::startTxStream(uint32_t *outStreamId, uint8_t sessionId,
 	uint32_t memSize = 0;
 
 	if (swIsTxDirectOnly(st)) {
-		req.inAddr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
-		req.inSize = memSize;
+		req.port[0].addr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
+		req.port[0].bufLen = memSize;
 		if (chunkSize < (int)(req.packetSize + 4u * req.hasTimestamp))
 			return 5;
-		req.inUnit = (uint32_t)(chunkSize - (chunkSize % 4));
+		req.port[0].syncLen = (uint32_t)(chunkSize - (chunkSize % 4));
 	} else if (params->extKeyMode != 0) {
 		req.extFlag = params->extFlag;
 		memcpy(req.extKeyA, params->extKeyA, 16);
@@ -992,22 +960,22 @@ int SdiDeviceCXD3705::startTxStream(uint32_t *outStreamId, uint8_t sessionId,
 	}
 
 	if (swIsTxOutOnly(st)) {
-		req.inAddr = 0;
-		req.inSize = 0;
+		req.port[0].addr = 0;
+		req.port[0].bufLen = 0;
 		params->auxBuffer = NULL;
-		req.outAddr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
-		req.outSize = memSize;
+		req.port[1].addr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
+		req.port[1].bufLen = memSize;
 		if (chunkSize < (int)(req.packetSize + 4u * req.hasTimestamp))
 			return 5;
-		req.outUnit = (uint32_t)(chunkSize - (chunkSize % 4));
+		req.port[1].syncLen = (uint32_t)(chunkSize - (chunkSize % 4));
 	}
 
 	if (swIsTxDualBuf(st)) {
-		req.inAddr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
-		req.inSize = memSize;
+		req.port[0].addr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
+		req.port[0].bufLen = memSize;
 		if (chunkSize < (int)(req.packetSize + 4u * req.hasTimestamp))
 			return 5;
-		req.inUnit = (uint32_t)(chunkSize - (chunkSize % 4));
+		req.port[0].syncLen = (uint32_t)(chunkSize - (chunkSize % 4));
 
 		void *memPtr = params->customMem;
 		uint32_t memCap = params->customMemSize;
@@ -1027,21 +995,21 @@ int SdiDeviceCXD3705::startTxStream(uint32_t *outStreamId, uint8_t sessionId,
 				return 5;
 			if (co + 4u > ca)
 				return 5;
-			req.chunkMax = cm;
-			req.chunkAlign = ca;
-			req.outUnit = cm - (cm % 4);
+			req.port[1].unitLen = cm;
+			req.port[1].unitHdrLen = ca;
+			req.port[1].syncLen = cm - (cm % 4);
 			auxBuf = static_cast<SdiBufferCXD3705 *>(
 				g_sdiBufferFactory.createWithChunks(&cm, &ca, &co, memPtr, memCap, emptyName));
 		} else {
-			req.outUnit = g_sdiTransferUnit;
+			req.port[1].syncLen = g_sdiTransferUnit;
 			auxBuf = static_cast<SdiBufferCXD3705 *>(
 				g_sdiBufferFactory.create(memPtr, memCap, emptyName));
 		}
 		if (!auxBuf)
 			return 2;
 		params->auxBuffer = auxBuf;
-		req.outAddr = (uint32_t)(uintptr_t)auxBuf->bindMemory(&memSize);
-		req.outSize = memSize;
+		req.port[1].addr = (uint32_t)(uintptr_t)auxBuf->bindMemory(&memSize);
+		req.port[1].bufLen = memSize;
 
 		if (params->sacSession) {
 			uint8_t chId = 0;
@@ -1153,9 +1121,9 @@ int SdiDeviceCXD3705::startRxStream(uint32_t *outStreamId, uint8_t sessionId,
 	uint32_t memSize = 0;
 
 	if (swIsRxInOnly(st)) {
-		req.inAddr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
-		req.inSize = memSize;
-		req.inUnit = (memSize < g_sdiTransferUnit) ? memSize : g_sdiTransferUnit;
+		req.port[0].addr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
+		req.port[0].bufLen = memSize;
+		req.port[0].syncLen = (memSize < g_sdiTransferUnit) ? memSize : g_sdiTransferUnit;
 	} else if (params->extKeyMode != 0) {
 		req.extKeyMode = params->extKeyMode;
 		req.extFlag = params->extFlag;
@@ -1166,19 +1134,19 @@ int SdiDeviceCXD3705::startRxStream(uint32_t *outStreamId, uint8_t sessionId,
 	}
 
 	if (swIsRxOutOnly(st)) {
-		req.inAddr = 0;
-		req.inSize = 0;
+		req.port[0].addr = 0;
+		req.port[0].bufLen = 0;
 		params->auxBuffer = NULL;
-		req.outAddr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
-		req.outSize = memSize;
-		req.outUnit = g_sdiTransferUnit;
+		req.port[1].addr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
+		req.port[1].bufLen = memSize;
+		req.port[1].syncLen = g_sdiTransferUnit;
 	}
 
 	if (swIsRxDualBuf(st)) {
-		req.inAddr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
-		req.inSize = memSize;
-		req.inUnit = (memSize < g_sdiTransferUnit) ? memSize : g_sdiTransferUnit;
-		req.outUnit = g_sdiTransferUnit;
+		req.port[0].addr = (uint32_t)(uintptr_t)buf->bindMemory(&memSize);
+		req.port[0].bufLen = memSize;
+		req.port[0].syncLen = (memSize < g_sdiTransferUnit) ? memSize : g_sdiTransferUnit;
+		req.port[1].syncLen = g_sdiTransferUnit;
 
 		void *memPtr = params->customMem;
 		uint32_t memCap = params->customMemSize;
@@ -1192,8 +1160,8 @@ int SdiDeviceCXD3705::startRxStream(uint32_t *outStreamId, uint8_t sessionId,
 		if (!auxBuf)
 			return 2;
 		params->auxBuffer = auxBuf;
-		req.outAddr = (uint32_t)(uintptr_t)auxBuf->bindMemory(&memSize);
-		req.outSize = memSize;
+		req.port[1].addr = (uint32_t)(uintptr_t)auxBuf->bindMemory(&memSize);
+		req.port[1].bufLen = memSize;
 
 		if (params->sacSession) {
 			uint8_t chId = 0;
@@ -1371,12 +1339,7 @@ int SdiDeviceCXD3705::updateStreamPos(int drvFd, int sessionId, uint8_t streamId
 	(void)sessionId;
 	if (drvFd < 0)
 		return 5;
-	struct {
-		uint32_t streamId;
-		uint8_t dirFlag;
-		uint8_t gap[3];
-		uint32_t pos;
-	} req;
+	SdiStreamMovEndpReq req;
 	memset(&req, 0, sizeof(req));
 	req.streamId = streamId;
 	req.dirFlag = dirFlag;
@@ -1393,18 +1356,7 @@ int SdiDeviceCXD3705::getStreamStatus(int drvFd, int sessionId, uint8_t streamId
 	if (drvFd < 0)
 		return 5;
 
-	struct {
-		uint32_t streamId;
-		int timeoutMs;
-		uint32_t addr;
-		uint32_t len;
-		uint8_t dirFlag;
-		uint8_t cciInfo[48];
-		uint8_t iv[8];
-		uint8_t state;
-		uint8_t gap[2];
-		int flags;
-	} req;
+	SdiStreamSyncReq req;
 	memset(&req, 0, sizeof(req));
 	req.streamId = streamId;
 	req.timeoutMs = timeoutMs;
@@ -1483,10 +1435,10 @@ int SdiDeviceCXD3705::getDeviceCert(void *certObj)
 		return 13;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t len;
 		uint8_t data[132];
 	} req;
@@ -1510,14 +1462,14 @@ int SdiDeviceCXD3705::getCkcInfo(void *outNonce8, bool *outFlag, uint8_t *outA,
 
 	struct {
 		uint8_t sessionId;
-		uint8_t gap1;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t nonce[8];
 		uint8_t valA;
 		uint8_t valB;
 		uint8_t flag;
-		uint8_t gap4;
+		uint8_t tailReserved;
 	} req;
 	memset(&req, 0, sizeof(req));
 	req.sessionId = sessionId;
@@ -1600,10 +1552,10 @@ int SdiDeviceCXD3705::setOptionData(size_t len, const void *data)
 		return 5;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint32_t len;
 		uint8_t data[256];
 	} req;
@@ -1636,9 +1588,9 @@ int SdiDeviceCXD3705::computeMoveAuth(void *outMac20, uint8_t sessionId, const v
 
 	struct {
 		uint8_t sessionId;
-		uint8_t gap1;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t nonce[8];
 		uint8_t mac[20];
 	} req;
@@ -1662,12 +1614,12 @@ int SdiDeviceCXD3705::getDeviceId(uint8_t *outValid, uint8_t *outFlag, void *out
 		return 5;
 
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t flags;
-		uint8_t gap5[3];
+		uint8_t flagsReserved[3];
 		uint8_t devId[12];
 	} req;
 	memset(&req, 0, sizeof(req));
@@ -1692,12 +1644,12 @@ int SdiDeviceCXD3705::getDeviceId(uint8_t *outValid, uint8_t *outFlag, void *out
 int SdiDeviceCXD3705::getCertExpire(uint32_t *outExpire)
 {
 	struct {
-		uint8_t gap0;
-		uint8_t gap1;
+		uint8_t sessionId;
+		uint8_t param;
 		uint8_t status;
-		uint8_t gap3;
+		uint8_t reserved;
 		uint8_t flags;
-		uint8_t gap5[11];
+		uint8_t flagsReserved[11];
 		uint32_t expire;
 	} req;
 	memset(&req, 0, sizeof(req));

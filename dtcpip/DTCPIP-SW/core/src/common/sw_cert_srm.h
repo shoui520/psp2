@@ -20,6 +20,7 @@ public:
 	int set(const uint8_t *raw5);
 	int get(uint8_t *out5) const;
 	int compare(uint8_t *outSame, const SwDeviceId &other) const;
+	int copyTo(SwDeviceId *deviceId) const;
 	void toHexString(SwString &out) const;
 
 	bool operator==(const SwDeviceId &other) const { return equals(other); }

@@ -33,7 +33,7 @@ struct SwDepWorker {
 	struct SwDepThread thread;	/* 0x00 (12 B) */
 	unsigned int pad;		/* 0x0C (4 B) */
 	struct SwDepEvent event;	/* 0x10 (56 B) */
-	unsigned char gap[32];		/* 0x48 (32 B -> 0x68) */
+	char name[32];			/* 0x48: never filled in this build (Start ignores its name) */
 	int stopRequested;		/* 0x68 */
 	int running;			/* 0x6C */
 	int stopped;			/* 0x70 */
