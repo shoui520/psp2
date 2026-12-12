@@ -229,20 +229,20 @@ public:
 	int collectAddresses(uint32_t id, SwListBase &out);
 	int setLabel(uint32_t id, const SwNetAddress &addr, uint8_t label);
 	int attach(uint32_t id, const SwNetAddress &addr, SwSinkAuthThread *session);
-	int collectIds(SwListBase &out);
+	int collectIds(SwListBase &out) const;
 	int remove(const SwNetAddress &addr);
-	virtual int clearSessions();
-	int releaseSession(SwSinkAuthThread *session);
+	virtual int clearSessions() const;
+	int releaseSession(SwSinkAuthThread *session) const;
 	int isLoopback(uint32_t id, uint8_t *outLoopback);
-	int findIds(const SwNetAddress &addr, SwListBase &out);
+	int findIds(const SwNetAddress &addr, SwListBase &out) const;
 
 private:
-	void abortSessions();
-	int allStopped();
+	void abortSessions() const;
+	int allStopped() const;
 	static SwObjectList *findGroup(uint32_t id, const SwListBase &groups);
 
 	SwListBase m_groups;	/* +0x04 */
-	SwMutex m_mutex;	/* +0x10 */
+	mutable SwMutex m_mutex;	/* +0x10 */
 };
 
 /* the authenticated move sessions, one SwObjectList per id with its move
@@ -261,27 +261,27 @@ public:
 		     uint8_t entryLabel);
 	int attach(uint32_t id, const SwNetAddress &addr, uint8_t label,
 		   SwSinkAuthThread *session);
-	int collectIds(SwListBase &out);
+	int collectIds(SwListBase &out) const;
 	int removeIfKeyExpire(const SwNetAddress &addr, const uint32_t &keyExpire);
 	int remove(const SwNetAddress &addr);
 	int removeIfLabel(const SwNetAddress &addr, uint8_t label);
-	virtual int clearSessions();
+	virtual int clearSessions() const;
 	int isLoopback(uint32_t id, uint8_t *outLoopback);
-	int findIds(const SwNetAddress &addr, SwListBase &out);
+	int findIds(const SwNetAddress &addr, SwListBase &out) const;
 	int findIdsIfKeyExpire(const SwNetAddress &addr, const uint32_t &keyExpire,
-			       SwListBase &out);
+			       SwListBase &out) const;
 	int getId(uint32_t *outId, const SwNetAddress &addr, uint8_t label,
-		  uint32_t filter);
-	int getState(uint8_t *outState, const SwNetAddress &addr, uint8_t label);
-	int deactivate(const SwNetAddress &addr, uint8_t label);
+		  uint32_t filter) const;
+	int getState(uint8_t *outState, const SwNetAddress &addr, uint8_t label) const;
+	int deactivate(const SwNetAddress &addr, uint8_t label) const;
 
 private:
-	void abortSessions();
-	int allStopped();
+	void abortSessions() const;
+	int allStopped() const;
 	static SwObjectList *findGroup(uint32_t id, const SwListBase &groups);
 
 	SwListBase m_groups;	/* +0x04 */
-	SwMutex m_mutex;	/* +0x10 */
+	mutable SwMutex m_mutex;	/* +0x10 */
 };
 
 #endif /* SW_AKE_TRANSPORT_H */

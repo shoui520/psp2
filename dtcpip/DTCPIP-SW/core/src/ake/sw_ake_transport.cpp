@@ -630,11 +630,11 @@ int SwAkeTcpChannel::close()
 
 /* ---- SwAkeSessionList: authenticated sink sessions grouped by id ---- */
 
-void SwAkeSessionList::abortSessions()
+void SwAkeSessionList::abortSessions() const
 {
 	SwListConstIterator it = m_groups.begin();
 
-	while (it != m_groups.end()) {
+	while (m_groups.end() != it) {
 		SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 		if (group != NULL)
@@ -643,12 +643,12 @@ void SwAkeSessionList::abortSessions()
 	}
 }
 
-int SwAkeSessionList::allStopped()
+int SwAkeSessionList::allStopped() const
 {
 	int stopped = 1;
 	SwListConstIterator it = m_groups.begin();
 
-	while (stopped != 0 && it != m_groups.end()) {
+	while (stopped != 0 && m_groups.end() != it) {
 		SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 		if (group != NULL)
@@ -682,7 +682,7 @@ SwAkeSessionList::~SwAkeSessionList()
 	if (&m_groups != NULL) {
 		SwListIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			if (*it != 0) {
 				SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
@@ -700,7 +700,7 @@ SwObjectList *SwAkeSessionList::findGroup(uint32_t id, const SwListBase &groups)
 	SwObjectList *found = NULL;
 	SwListConstIterator it = groups.begin();
 
-	while (it != groups.end() && found == NULL) {
+	while (groups.end() != it && found == NULL) {
 		SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 		if (group != NULL && id == group->id())
@@ -813,7 +813,7 @@ int SwAkeSessionList::attach(uint32_t id, const SwNetAddress &addr,
 	return result;
 }
 
-int SwAkeSessionList::collectIds(SwListBase &out)
+int SwAkeSessionList::collectIds(SwListBase &out) const
 {
 	SwScopedLock lock;
 	int result;
@@ -822,7 +822,7 @@ int SwAkeSessionList::collectIds(SwListBase &out)
 		result = 0;
 		SwListConstIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL) {
@@ -859,7 +859,7 @@ int SwAkeSessionList::remove(const SwNetAddress &addr)
 		retry = false;
 		SwListIterator it = m_groups.begin();
 
-		while ((result == 0 || result == 100) && it != m_groups.end()) {
+		while ((result == 0 || result == 100) && m_groups.end() != it) {
 			SwListIterator pos = m_groups.end();
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
@@ -873,7 +873,7 @@ int SwAkeSessionList::remove(const SwNetAddress &addr)
 					pos = it;
 			}
 			it++;
-			if (pos != m_groups.end()) {
+			if (m_groups.end() != pos) {
 				if (group != NULL) {
 					delete group;
 					*pos = 0;
@@ -891,7 +891,7 @@ int SwAkeSessionList::remove(const SwNetAddress &addr)
 	return result;
 }
 
-int SwAkeSessionList::clearSessions()
+int SwAkeSessionList::clearSessions() const
 {
 	SwScopedLock lock;
 	int total;
@@ -900,7 +900,7 @@ int SwAkeSessionList::clearSessions()
 		total = 0;
 		SwListConstIterator it = m_groups.begin();
 
-		while (total != -1 && it != m_groups.end()) {
+		while (total != -1 && m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL) {
@@ -920,7 +920,7 @@ int SwAkeSessionList::clearSessions()
 	return total;
 }
 
-int SwAkeSessionList::releaseSession(SwSinkAuthThread *session)
+int SwAkeSessionList::releaseSession(SwSinkAuthThread *session) const
 {
 	SwScopedLock lock;
 	int result;
@@ -929,7 +929,7 @@ int SwAkeSessionList::releaseSession(SwSinkAuthThread *session)
 		result = 100;
 		SwListConstIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL) {
@@ -955,7 +955,7 @@ int SwAkeSessionList::isLoopback(uint32_t id, uint8_t *outLoopback)
 		*outLoopback = 0;
 		SwListIterator it = addrs.begin();
 
-		while (it != addrs.end() && *outLoopback == 0) {
+		while (addrs.end() != it && *outLoopback == 0) {
 			SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
 
 			if (peer != NULL)
@@ -966,7 +966,7 @@ int SwAkeSessionList::isLoopback(uint32_t id, uint8_t *outLoopback)
 	if (&addrs != NULL) {
 		SwListIterator it = addrs.begin();
 
-		while (it != addrs.end()) {
+		while (addrs.end() != it) {
 			if (*it != 0) {
 				SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
 
@@ -980,7 +980,7 @@ int SwAkeSessionList::isLoopback(uint32_t id, uint8_t *outLoopback)
 	return result;
 }
 
-int SwAkeSessionList::findIds(const SwNetAddress &addr, SwListBase &out)
+int SwAkeSessionList::findIds(const SwNetAddress &addr, SwListBase &out) const
 {
 	SwScopedLock lock;
 	int result;
@@ -989,7 +989,7 @@ int SwAkeSessionList::findIds(const SwNetAddress &addr, SwListBase &out)
 		result = 100;
 		SwListConstIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL && group->contains(addr) && !group->isActive()) {
@@ -1008,11 +1008,11 @@ int SwAkeSessionList::findIds(const SwNetAddress &addr, SwListBase &out)
 
 /* ---- SwAkeMoveSessionList: authenticated move sessions grouped by id ---- */
 
-void SwAkeMoveSessionList::abortSessions()
+void SwAkeMoveSessionList::abortSessions() const
 {
 	SwListConstIterator it = m_groups.begin();
 
-	while (it != m_groups.end()) {
+	while (m_groups.end() != it) {
 		SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 		if (group != NULL)
@@ -1021,12 +1021,12 @@ void SwAkeMoveSessionList::abortSessions()
 	}
 }
 
-int SwAkeMoveSessionList::allStopped()
+int SwAkeMoveSessionList::allStopped() const
 {
 	int stopped = 1;
 	SwListConstIterator it = m_groups.begin();
 
-	while (stopped != 0 && it != m_groups.end()) {
+	while (stopped != 0 && m_groups.end() != it) {
 		SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 		if (group != NULL)
@@ -1060,7 +1060,7 @@ SwAkeMoveSessionList::~SwAkeMoveSessionList()
 	if (&m_groups != NULL) {
 		SwListIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			if (*it != 0) {
 				SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
@@ -1078,7 +1078,7 @@ SwObjectList *SwAkeMoveSessionList::findGroup(uint32_t id, const SwListBase &gro
 	SwObjectList *found = NULL;
 	SwListConstIterator it = groups.begin();
 
-	while (it != groups.end() && found == NULL) {
+	while (groups.end() != it && found == NULL) {
 		SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 		if (group != NULL && id == group->id())
@@ -1194,7 +1194,7 @@ int SwAkeMoveSessionList::attach(uint32_t id, const SwNetAddress &addr,
 	return result;
 }
 
-int SwAkeMoveSessionList::collectIds(SwListBase &out)
+int SwAkeMoveSessionList::collectIds(SwListBase &out) const
 {
 	SwScopedLock lock;
 	int result;
@@ -1203,7 +1203,7 @@ int SwAkeMoveSessionList::collectIds(SwListBase &out)
 		result = 0;
 		SwListConstIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL) {
@@ -1241,7 +1241,7 @@ int SwAkeMoveSessionList::removeIfKeyExpire(const SwNetAddress &addr,
 		retry = false;
 		SwListIterator it = m_groups.begin();
 
-		while ((result == 0 || result == 100) && it != m_groups.end()) {
+		while ((result == 0 || result == 100) && m_groups.end() != it) {
 			SwListIterator pos = m_groups.end();
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
@@ -1256,7 +1256,7 @@ int SwAkeMoveSessionList::removeIfKeyExpire(const SwNetAddress &addr,
 					pos = it;
 			}
 			it++;
-			if (pos != m_groups.end()) {
+			if (m_groups.end() != pos) {
 				if (group != NULL) {
 					delete group;
 					*pos = 0;
@@ -1288,7 +1288,7 @@ int SwAkeMoveSessionList::remove(const SwNetAddress &addr)
 		retry = false;
 		SwListIterator it = m_groups.begin();
 
-		while ((result == 0 || result == 100) && it != m_groups.end()) {
+		while ((result == 0 || result == 100) && m_groups.end() != it) {
 			SwListIterator pos = m_groups.end();
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
@@ -1302,7 +1302,7 @@ int SwAkeMoveSessionList::remove(const SwNetAddress &addr)
 					pos = it;
 			}
 			it++;
-			if (pos != m_groups.end()) {
+			if (m_groups.end() != pos) {
 				if (group != NULL) {
 					delete group;
 					*pos = 0;
@@ -1334,7 +1334,7 @@ int SwAkeMoveSessionList::removeIfLabel(const SwNetAddress &addr, uint8_t label)
 		retry = false;
 		SwListIterator it = m_groups.begin();
 
-		while ((result == 0 || result == 100) && it != m_groups.end()) {
+		while ((result == 0 || result == 100) && m_groups.end() != it) {
 			SwListIterator pos = m_groups.end();
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
@@ -1348,7 +1348,7 @@ int SwAkeMoveSessionList::removeIfLabel(const SwNetAddress &addr, uint8_t label)
 					pos = it;
 			}
 			it++;
-			if (pos != m_groups.end()) {
+			if (m_groups.end() != pos) {
 				if (group != NULL) {
 					delete group;
 					*pos = 0;
@@ -1366,7 +1366,7 @@ int SwAkeMoveSessionList::removeIfLabel(const SwNetAddress &addr, uint8_t label)
 	return result;
 }
 
-int SwAkeMoveSessionList::clearSessions()
+int SwAkeMoveSessionList::clearSessions() const
 {
 	SwScopedLock lock;
 	int total;
@@ -1375,7 +1375,7 @@ int SwAkeMoveSessionList::clearSessions()
 		total = 0;
 		SwListConstIterator it = m_groups.begin();
 
-		while (total != -1 && it != m_groups.end()) {
+		while (total != -1 && m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL) {
@@ -1404,7 +1404,7 @@ int SwAkeMoveSessionList::isLoopback(uint32_t id, uint8_t *outLoopback)
 		*outLoopback = 0;
 		SwListIterator it = addrs.begin();
 
-		while (it != addrs.end() && *outLoopback == 0) {
+		while (addrs.end() != it && *outLoopback == 0) {
 			SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
 
 			if (peer != NULL)
@@ -1415,7 +1415,7 @@ int SwAkeMoveSessionList::isLoopback(uint32_t id, uint8_t *outLoopback)
 	if (&addrs != NULL) {
 		SwListIterator it = addrs.begin();
 
-		while (it != addrs.end()) {
+		while (addrs.end() != it) {
 			if (*it != 0) {
 				SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
 
@@ -1429,7 +1429,7 @@ int SwAkeMoveSessionList::isLoopback(uint32_t id, uint8_t *outLoopback)
 	return result;
 }
 
-int SwAkeMoveSessionList::findIds(const SwNetAddress &addr, SwListBase &out)
+int SwAkeMoveSessionList::findIds(const SwNetAddress &addr, SwListBase &out) const
 {
 	SwScopedLock lock;
 	int result;
@@ -1438,7 +1438,7 @@ int SwAkeMoveSessionList::findIds(const SwNetAddress &addr, SwListBase &out)
 		result = 100;
 		SwListConstIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL && group->contains(addr) && group->isActive()) {
@@ -1457,7 +1457,7 @@ int SwAkeMoveSessionList::findIds(const SwNetAddress &addr, SwListBase &out)
 
 int SwAkeMoveSessionList::findIdsIfKeyExpire(const SwNetAddress &addr,
 					     const uint32_t &keyExpire,
-					     SwListBase &out)
+					     SwListBase &out) const
 {
 	SwScopedLock lock;
 	int result;
@@ -1466,7 +1466,7 @@ int SwAkeMoveSessionList::findIdsIfKeyExpire(const SwNetAddress &addr,
 		result = 100;
 		SwListConstIterator it = m_groups.begin();
 
-		while (it != m_groups.end()) {
+		while (m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL && group->contains(addr) && group->isActive() &&
@@ -1485,7 +1485,7 @@ int SwAkeMoveSessionList::findIdsIfKeyExpire(const SwNetAddress &addr,
 }
 
 int SwAkeMoveSessionList::getId(uint32_t *outId, const SwNetAddress &addr,
-				uint8_t label, uint32_t filter)
+				uint8_t label, uint32_t filter) const
 {
 	SwScopedLock lock;
 	int result;
@@ -1495,7 +1495,7 @@ int SwAkeMoveSessionList::getId(uint32_t *outId, const SwNetAddress &addr,
 		bool found = false;
 		SwListConstIterator it = m_groups.begin();
 
-		while (!found && it != m_groups.end()) {
+		while (!found && m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL && group->contains(addr) &&
@@ -1515,7 +1515,7 @@ int SwAkeMoveSessionList::getId(uint32_t *outId, const SwNetAddress &addr,
 }
 
 int SwAkeMoveSessionList::getState(uint8_t *outState, const SwNetAddress &addr,
-				   uint8_t label)
+				   uint8_t label) const
 {
 	SwScopedLock lock;
 	int result;
@@ -1525,7 +1525,7 @@ int SwAkeMoveSessionList::getState(uint8_t *outState, const SwNetAddress &addr,
 		bool found = false;
 		SwListConstIterator it = m_groups.begin();
 
-		while (!found && it != m_groups.end()) {
+		while (!found && m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL && group->contains(addr) &&
@@ -1542,7 +1542,7 @@ int SwAkeMoveSessionList::getState(uint8_t *outState, const SwNetAddress &addr,
 	return result;
 }
 
-int SwAkeMoveSessionList::deactivate(const SwNetAddress &addr, uint8_t label)
+int SwAkeMoveSessionList::deactivate(const SwNetAddress &addr, uint8_t label) const
 {
 	SwScopedLock lock;
 	int result;
@@ -1552,7 +1552,7 @@ int SwAkeMoveSessionList::deactivate(const SwNetAddress &addr, uint8_t label)
 		bool found = false;
 		SwListConstIterator it = m_groups.begin();
 
-		while (!found && it != m_groups.end()) {
+		while (!found && m_groups.end() != it) {
 			SwObjectList *group = reinterpret_cast<SwObjectList *>(*it);
 
 			if (group != NULL) {
@@ -1596,7 +1596,7 @@ SwObjectList::~SwObjectList()
 	if (&m_entries != NULL) {
 		SwListIterator it = m_entries.begin();
 
-		while (it != m_entries.end()) {
+		while (m_entries.end() != it) {
 			if (*it != 0) {
 				SwAkeSessionEntry *entry =
 					reinterpret_cast<SwAkeSessionEntry *>(*it);
@@ -1621,7 +1621,7 @@ int SwObjectList::add(const SwNetAddress &addr, uint8_t label,
 	int result = 0;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 0 && it != m_entries.end()) {
+	while (result == 0 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -1693,7 +1693,7 @@ int SwObjectList::release(const SwNetAddress &addr)
 	int result = 100;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwListIterator pos = m_entries.end();
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
@@ -1715,7 +1715,7 @@ int SwObjectList::release(const SwNetAddress &addr)
 			pos = it;
 		}
 		it++;
-		if (pos != m_entries.end() && result == 0) {
+		if (m_entries.end() != pos && result == 0) {
 			if (entry != NULL) {
 				delete entry;
 				*pos = 0;
@@ -1732,7 +1732,7 @@ int SwObjectList::releaseIfKeyExpire(const SwNetAddress &addr,
 	int result = 100;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwListIterator pos = m_entries.end();
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
@@ -1760,7 +1760,7 @@ int SwObjectList::releaseIfKeyExpire(const SwNetAddress &addr,
 			result = 0;
 		}
 		it++;
-		if (pos != m_entries.end() && result == 0) {
+		if (m_entries.end() != pos && result == 0) {
 			if (entry != NULL) {
 				delete entry;
 				*pos = 0;
@@ -1778,7 +1778,7 @@ int SwObjectList::releaseFirst(const SwNetAddress &addr)
 	bool scan = true;
 
 	it = m_entries.begin();
-	while (scan && it != m_entries.end()) {
+	while (scan && m_entries.end() != it) {
 		SwListIterator pos = m_entries.end();
 		bool erase = false;
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
@@ -1805,7 +1805,7 @@ int SwObjectList::releaseFirst(const SwNetAddress &addr)
 			erase = true;
 		}
 		it++;
-		if (pos != m_entries.end() && erase) {
+		if (m_entries.end() != pos && erase) {
 			if (entry != NULL) {
 				delete entry;
 				*pos = 0;
@@ -1821,7 +1821,7 @@ int SwObjectList::releaseIfLabel(const SwNetAddress &addr, const uint8_t &label)
 	int result = 100;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwListIterator pos = m_entries.end();
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
@@ -1849,7 +1849,7 @@ int SwObjectList::releaseIfLabel(const SwNetAddress &addr, const uint8_t &label)
 			result = 0;
 		}
 		it++;
-		if (pos != m_entries.end() && result == 0) {
+		if (m_entries.end() != pos && result == 0) {
 			if (entry != NULL) {
 				delete entry;
 				*pos = 0;
@@ -1866,7 +1866,7 @@ int SwObjectList::find(const SwNetAddress &addr, uint8_t *outLabel,
 	int result = 100;
 	SwListConstIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -1889,7 +1889,7 @@ int SwObjectList::findIfLabel(const SwNetAddress &addr, uint8_t label,
 	int result = 100;
 	SwListConstIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -1916,7 +1916,7 @@ int SwObjectList::collectAddresses(SwListBase &out) const
 {
 	SwListConstIterator it = m_entries.begin();
 
-	while (it != m_entries.end()) {
+	while (m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -1941,7 +1941,7 @@ int SwObjectList::setLabel(const SwNetAddress &addr, uint8_t label)
 	int result = 100;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -1963,7 +1963,7 @@ int SwObjectList::setLabelIfLabel(const SwNetAddress &addr, uint8_t label,
 	int result = 100;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -1986,7 +1986,7 @@ int SwObjectList::attach(const SwNetAddress &addr, SwSinkAuthThread *session)
 	int attached = 0;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -2011,7 +2011,7 @@ int SwObjectList::attachIfLabel(const SwNetAddress &addr, uint8_t label,
 	int attached = 0;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -2035,7 +2035,7 @@ int SwObjectList::deactivate(const SwNetAddress &addr, uint8_t label)
 	int result = 100;
 	SwListIterator it = m_entries.begin();
 
-	while (result == 100 && it != m_entries.end()) {
+	while (result == 100 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -2056,7 +2056,7 @@ int SwObjectList::detachAll()
 {
 	SwListIterator it = m_entries.begin();
 
-	while (it != m_entries.end()) {
+	while (m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL)
@@ -2074,7 +2074,7 @@ bool SwObjectList::contains(const SwNetAddress &addr) const
 	if (collectAddresses(addrs) == 0 && addrs.size() != 0) {
 		SwListIterator it = addrs.begin();
 
-		while (!found && it != addrs.end()) {
+		while (!found && addrs.end() != it) {
 			SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
 
 			if (peer != NULL && addr == *peer)
@@ -2085,7 +2085,7 @@ bool SwObjectList::contains(const SwNetAddress &addr) const
 	if (&addrs != NULL) {
 		SwListIterator it = addrs.begin();
 
-		while (it != addrs.end()) {
+		while (addrs.end() != it) {
 			if (*it != 0) {
 				SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
 
@@ -2104,7 +2104,7 @@ int SwObjectList::sum() const
 	int total = 0;
 	SwListConstIterator it = m_entries.begin();
 
-	while (total != -1 && it != m_entries.end()) {
+	while (total != -1 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -2129,7 +2129,7 @@ int SwObjectList::releaseSession(SwSinkAuthThread *session) const
 	int result = 100;
 	SwListConstIterator it = m_entries.begin();
 
-	while (it != m_entries.end()) {
+	while (m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -2149,7 +2149,7 @@ void SwObjectList::abortSessions() const
 {
 	SwListConstIterator it = m_entries.begin();
 
-	while (it != m_entries.end()) {
+	while (m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
@@ -2168,7 +2168,7 @@ int SwObjectList::allStopped() const
 	int stopped = 1;
 	SwListConstIterator it = m_entries.begin();
 
-	while (stopped != 0 && it != m_entries.end()) {
+	while (stopped != 0 && m_entries.end() != it) {
 		SwAkeSessionEntry *entry = reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
