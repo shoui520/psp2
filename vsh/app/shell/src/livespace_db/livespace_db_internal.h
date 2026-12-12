@@ -832,46 +832,9 @@ struct AppInfoQClient {
 
 #define LSDB_ERROR_NO_EVENT_KEY		0x80101008	/* an event without its IDs or rowid */
 
-/* a new event's row: by its rowid, else by its title's and item's IDs */
-struct LsdbNewEventKey {
-	inline __attribute__((always_inline)) LsdbNewEventKey() : rowid(0)
-	{
-	}
-
-	paf::string titleId;		/* id_title_id */
-	paf::string itemId;		/* id_item_id */
-	SceInt64 rowid;
-};
+#include "lsdb_new_event.h"
 
 PAF_VECTOR_NOINLINE_PUSH_BACK(LsdbNewEventKey, paf::allocator<LsdbNewEventKey>)
-
-/* a row of tbl_newevent */
-struct LsdbNewEvent : LsdbNewEventKey {
-	LsdbNewEvent()
-		: msgType(256), actType(0), newFlag(false), popupNo(true), iconData(NULL),
-		  iconDataSize(0), execMode(0), seId(0), seVolume(0), hash(0), notifyFlags(0)
-	{
-	}
-
-	SceInt64 msgType;
-	int actType;			/* act_type's low word */
-	bool newFlag;
-	bool popupNo;			/* to pop up */
-	paf::string iconPath;		/* empty for an application's own icon0.png in vs0 */
-	const void *iconData;		/* the icon_data to write; NULL when read */
-	int iconDataSize;		/* length(icon_data) */
-	paf::string msgArg[9];
-	paf::string title;
-	paf::string desc;
-	int execMode;
-	paf::string execTitleId;
-	paf::string execArg;
-	paf::string timeUpdated;	/* "YYYY-MM-DD HH:MM:SS" */
-	int seId;
-	float seVolume;
-	int hash;
-	unsigned int notifyFlags;	/* act_type's high word */
-};
 
 typedef paf::common::SharedPtr<LsdbNewEvent> LsdbNewEventPtr;
 
