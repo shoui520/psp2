@@ -175,8 +175,8 @@ typedef paf::vector<HostAvchPropertyValue, dbutil::Allocator<HostAvchPropertyVal
 	HostAvchPropertyList;
 
 struct HostAvchPropertyRequest {
-	paf::vector<int> *folderProps;
-	paf::vector<int> *itemProps;
+	paf::vector<SceUInt32> *folderProps;
+	paf::vector<SceUInt32> *itemProps;
 };
 
 struct HostAvchObjectHandle {
@@ -242,7 +242,7 @@ struct HostAvchCallbackParam {
 struct HostAvchFilterCallbackArg {
 	int reserved;
 	int stage;
-	paf::vector<int> *propIds;
+	paf::vector<SceUInt32> *propIds;
 };
 
 typedef void (*HostAvchFilterFunc)(HostAvchFilterCallbackArg *arg);

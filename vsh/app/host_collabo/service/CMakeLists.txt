@@ -111,10 +111,31 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROP
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
 	-Wl,--defsym=sceProcessParam=__sce_process_param
-	-Wl,--defsym=_ZTV21HostAvchFolderHandler=SceHostAvch_4C3A3F7E
-	-Wl,--defsym=_ZN21HostAvchFolderHandler12OnCountItemsEPK23HostAvchFolderCountInfoPi=SceHostAvch_2D3F29F3
-	-Wl,--defsym=_ZN21HostAvchFolderHandler16OnCheckDuplicateEPKyP21ContentOperationEntry=SceHostAvch_60ADA24E
+	-Wl,--defsym=_ZN21HostAvchFolderHandler12OnCountItemsEPK23HostAvchFolderCountInfoPi=_ZN21HostAvchFolderHandler24getNumOfOverallCopyItemsEPK23HostAvchFolderCountInfoPi
+	-Wl,--defsym=_ZN21HostAvchFolderHandler16OnCheckDuplicateEPKyP21ContentOperationEntry=_ZN21HostAvchFolderHandler22onContentConflictCheckEPK25HostAvchContentLookupInfoP23HostAvchContentConflict
 	-Wl,--defsym=_ZN9MtpClientD1Ev=SceMtpClient_90A60690
+	# SceHostAvch exports by name; this module calls its imports by NID
+	-Wl,--defsym=SceHostAvch_08734B08=_ZN21HostAvchPropertyValueC1ERKS_
+	-Wl,--defsym=SceHostAvch_164C49FE=_ZN16HostAvchCallbackC1EPvS0_
+	-Wl,--defsym=SceHostAvch_2B38AEB4=_Z13avchSetFilteriRK16HostAvchCallback
+	-Wl,--defsym=SceHostAvch_303CF92B=_Z16avchHasOhfiGroupy
+	-Wl,--defsym=SceHostAvch_333341C0=_ZNK20HostAvchPropertyList3GetEiP21HostAvchPropertyValue
+	-Wl,--defsym=SceHostAvch_34940511=_Z12avchFinalizev
+	-Wl,--defsym=SceHostAvch_371FDBBF=_Z17avchExportObjectsRN3paf6vectorIyNS_9allocatorIyEEEE21HostAvchCallbackParam
+	-Wl,--defsym=SceHostAvch_3786DEE5=_Z10avchCancelv
+	-Wl,--defsym=SceHostAvch_56AF04B6=_ZN12HostAvchFile7OpenArgC1Ev
+	-Wl,--defsym=SceHostAvch_5A669157=_ZNK20HostAvchProgressInfo11GetPropertyEiP21HostAvchPropertyValue
+	-Wl,--defsym=SceHostAvch_5D28DC20=_Z19avchGetBgCopyResumeP20HostAvchBgCopyResume
+	-Wl,--defsym=SceHostAvch_602684B6=_Z19avchGetNumOfObjectsy
+	-Wl,--defsym=SceHostAvch_6A9AF66A=_Z11avchSetModei
+	-Wl,--defsym=SceHostAvch_770334A5=_Z14avchInitializePK17HostAvchInitParam
+	-Wl,--defsym=SceHostAvch_88597E68=_Z14avchStopBgCopyv
+	-Wl,--defsym=SceHostAvch_8B39FF4E=_Z20avchGetPropertyValuePKiyP21HostAvchPropertyValue
+	-Wl,--defsym=SceHostAvch_8D82A702=_ZN21HostAvchPropertyValueC1Ev
+	-Wl,--defsym=SceHostAvch_99879AA8=_ZN17HostAvchInitParamC1Ev
+	-Wl,--defsym=SceHostAvch_CCCBF05D=_Z20avchSetFolderHandlerP21HostAvchFolderHandler
+	-Wl,--defsym=SceHostAvch_DEC95982=_Z20avchRegisterContentsPKv21HostAvchCallbackParam
+	-Wl,--defsym=SceHostAvch_F9B44AA1=_ZN12HostAvchFileC1Ev
 	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
