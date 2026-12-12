@@ -24,6 +24,7 @@
 #include "../near_common/near_db_helpers.h"
 #include "../near_common/near_db_manager.h"
 #include "../near_common/near_gift_path.h"
+#include "../../shell/src/livespace_db/lsdb_keys.h"
 
 using namespace near_common;
 

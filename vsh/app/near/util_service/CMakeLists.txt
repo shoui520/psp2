@@ -11,10 +11,12 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	near_util_ipmi_server.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
 	../near_common/near_gift_path.cpp
+	../near_common/title_app_data_mount.cpp
 	../near_common/near_common_util.cpp
 	../near_common/near_common_ext.cpp
 	../near_common/near_db_helpers.cpp
 	../near_common/near_db_manager.cpp
+	../near_common/near_db_migrator.cpp
 	${PSP2_SRC}/sys/sdk/target/src/base64/base64.c
 	${PSP2_SRC}/vsh/app/common/src/dbsetup/dbsetup.cpp
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
@@ -50,6 +52,9 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=getargv
 	-Wl,--undefined=sceBase64Encoder
 	-Wl,--undefined=sceBase64Decoder
+	-Wl,--undefined=_ZN11near_common12AppDataMount15ReleaseInstanceEv
+	-Wl,--undefined=_ZN11near_common17TitleAppDataMount15ReleaseInstanceEv
+	-Wl,--undefined=_ZN11near_common16logSqlWithParamsERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERKNS0_6vectorIN6dbutil5ValueENS4_ISB_EEEE
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x100000;PAF_PRX_LOADER_KEEP_UNLOAD"
