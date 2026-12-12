@@ -1569,7 +1569,7 @@ int SdiDeviceCXD3705::setMoveMode(int mode)
 	return (req[2] == 25) ? 1020 : 1;
 }
 
-int SdiDeviceCXD3705::computeMoveAuth(void *outMac20, uint8_t sessionId, const void *nonce8)
+int SdiDeviceCXD3705::computeMoveAuth(void *outMac20, uint32_t sessionId, const void *nonce8)
 {
 	if (!outMac20 || !nonce8)
 		return 5;

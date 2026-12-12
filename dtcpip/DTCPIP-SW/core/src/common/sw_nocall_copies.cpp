@@ -124,28 +124,6 @@ int swWord30CEq10Copy(void *self)
 }
 
 
-/* clear the two flag bytes at +0xdc / +0xdd */
-int swClearDcDdCopy(void *self)
-{
-	SwSinkAuthThread *thread = (SwSinkAuthThread *)self;
-
-	thread->m_moveCompleteLabel = 0;
-	thread->m_hasMoveCompleteLabel = 0;
-	return 0;
-}
-
-/* +0xdc gate that latches a byte at +0xdd */
-void swByteDcLatchCopy(void *self, unsigned char value)
-{
-	unsigned char local = value;
-	SwSinkAuthThread *thread = (SwSinkAuthThread *)self;
-
-	if (thread->m_hasMoveCompleteLabel == 0) {
-		thread->m_moveCompleteLabel = local;
-		thread->m_hasMoveCompleteLabel = 1;
-	}
-}
-
 /* four-argument byte stub returning a zero local */
 int swFourArgByteStubCopy(void *self, unsigned char first,
 			  unsigned char second, unsigned char third)
@@ -348,36 +326,6 @@ int swAesFlushCopy(void *self)
 	add->tmpSrcLen += amount;
 	slot->padding = (unsigned char)amount;
 	return (int)amount;
-}
-
-int swClearB0FieldsCopy(void *self)
-{
-	SwSinkAuthThread *thread = (SwSinkAuthThread *)self;
-
-	thread->m_moveMsg.label = 0;
-	memset(thread->m_moveMsg.key, 0, 8);
-	memset(thread->m_moveMsg.first, 0, 10);
-	memset(thread->m_moveMsg.second, 0, 10);
-	thread->m_hasMoveMsg = 0;
-	return 0;
-}
-
-int swCopyIntoB0Copy(void *self, void *source)
-{
-	SwSinkAuthThread *thread = (SwSinkAuthThread *)self;
-	const struct SwMwMoveMessage *src =
-		(const struct SwMwMoveMessage *)source;
-	int result = thread->m_hasMoveMsg;
-
-	if (result == 0) {
-		thread->m_moveMsg.label = src->label;
-		memcpy(thread->m_moveMsg.key, src->key, 8);
-		memcpy(thread->m_moveMsg.first, src->first, 10);
-		memcpy(thread->m_moveMsg.second, src->second, 10);
-		thread->m_hasMoveMsg = 1;
-		return 1;
-	}
-	return result;
 }
 
 /* copy the next block of AES input into the current 16-byte slot */

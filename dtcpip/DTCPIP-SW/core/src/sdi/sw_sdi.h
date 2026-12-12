@@ -422,7 +422,7 @@ public:
 	virtual int getStreamIv(void *outIv8, int unusedArg, SdiBufferCXD3705 *buf) = 0;
 	virtual int setOptionData(size_t len, const void *data) = 0;
 	virtual int setMoveMode(int mode) = 0;
-	virtual int computeMoveAuth(void *outMac20, uint8_t sessionId, const void *nonce8) = 0;
+	virtual int computeMoveAuth(void *outMac20, uint32_t sessionId, const void *nonce8) = 0;
 	virtual int getDeviceId(uint8_t *outValid, uint8_t *outFlag, void *outId5) = 0;
 	virtual int getCertExpire(uint32_t *outExpire) = 0;
 };
@@ -520,7 +520,7 @@ public:
 	virtual int getStreamIv(void *outIv8, int unusedArg, SdiBufferCXD3705 *buf);
 	virtual int setOptionData(size_t len, const void *data);
 	virtual int setMoveMode(int mode);
-	virtual int computeMoveAuth(void *outMac20, uint8_t sessionId, const void *nonce8);
+	virtual int computeMoveAuth(void *outMac20, uint32_t sessionId, const void *nonce8);
 	virtual int getDeviceId(uint8_t *outValid, uint8_t *outFlag, void *outId5);
 	virtual int getCertExpire(uint32_t *outExpire);
 

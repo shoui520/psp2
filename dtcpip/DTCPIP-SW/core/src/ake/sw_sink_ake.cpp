@@ -8,8 +8,6 @@
 #include <string.h>
 #include <new>
 
-extern "C" int swClearB0FieldsCopy(void *self);
-extern "C" int swClearDcDdCopy(void *self);
 extern "C" int swTrackerMaskPredCopy04(void *self);
 extern "C" int swTrackerMaskPredCopy09(void *self);
 extern "C" int swTrackerMaskPredCopy10(void *self);
@@ -21,7 +19,6 @@ extern "C" int swAkeMaskPredAuth(void *self);
 extern "C" int swAkeMaskPredSrm(void *self);
 extern "C" int swAkeMaskPredMove(void *self);
 
-static SwAkeConfig s_swSinkDefaultConfig(4, 8, 1);
 
 extern "C" uint32_t g_swDescriptorTable[170];
 extern "C" unsigned long long g_swMaskEfd0;
@@ -2928,28 +2925,28 @@ int SwAkeProtocolHost::waitOrFail(int error)
 
 SwSinkAuthThread::SwSinkAuthThread()
 	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
-	  m_config(s_swSinkDefaultConfig), m_channel(NULL), m_session(NULL), m_keepRunning(1),
+	  m_config(g_swDefaultAkeConfig), m_channel(NULL), m_session(NULL), m_keepRunning(1),
 	  m_isMoveAuth(0), m_isMoveSubOp(0), m_isMoveFinalize(0), m_hasMoveMsg(0),
 	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
 	  m_sessionId(0xFFFFFFFFu), m_lock()
 {
 	SwMwMoveMessageInit(&m_moveMsg);
-	swClearB0FieldsCopy(this);
-	swClearDcDdCopy(this);
+	clearMoveMessage();
+	clearMoveCompleteLabel();
 }
 
 SwSinkAuthThread::SwSinkAuthThread(uint8_t isMoveAuth, uint8_t isMoveSubOp,
 				   uint8_t isMoveFinalize)
 	: SwWorkerThreadBase(TYPE_SINK_AUTH), m_content(NULL), m_peerAddr(), m_mode(0),
-	  m_config(s_swSinkDefaultConfig), m_channel(NULL), m_session(NULL), m_keepRunning(1),
+	  m_config(g_swDefaultAkeConfig), m_channel(NULL), m_session(NULL), m_keepRunning(1),
 	  m_isMoveAuth(isMoveAuth), m_isMoveSubOp(isMoveSubOp),
 	  m_isMoveFinalize(isMoveFinalize), m_hasMoveMsg(0),
 	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
 	  m_sessionId(0xFFFFFFFFu), m_lock()
 {
 	SwMwMoveMessageInit(&m_moveMsg);
-	swClearB0FieldsCopy(this);
-	swClearDcDdCopy(this);
+	clearMoveMessage();
+	clearMoveCompleteLabel();
 }
 
 SwSinkAuthThread::~SwSinkAuthThread()
@@ -2999,6 +2996,48 @@ bool SwSinkAuthThread::matchesSessionId(const uint32_t *id) const
 uint8_t SwSinkAuthThread::isMoveAuth() const
 {
 	return m_isMoveAuth;
+}
+
+int SwSinkAuthThread::setMoveMessage(const struct SwMwMoveMessage *msg)
+{
+	int result = m_hasMoveMsg;
+
+	if (result == 0) {
+		m_moveMsg.label = msg->label;
+		memcpy(m_moveMsg.key, msg->key, 8);
+		memcpy(m_moveMsg.first, msg->first, 10);
+		memcpy(m_moveMsg.second, msg->second, 10);
+		m_hasMoveMsg = 1;
+		return 1;
+	}
+	return result;
+}
+
+int SwSinkAuthThread::clearMoveMessage()
+{
+	m_moveMsg.label = 0;
+	memset(m_moveMsg.key, 0, 8);
+	memset(m_moveMsg.first, 0, 10);
+	memset(m_moveMsg.second, 0, 10);
+	m_hasMoveMsg = 0;
+	return 0;
+}
+
+void SwSinkAuthThread::setMoveCompleteLabel(uint8_t label)
+{
+	uint8_t local = label;
+
+	if (m_hasMoveCompleteLabel == 0) {
+		m_moveCompleteLabel = local;
+		m_hasMoveCompleteLabel = 1;
+	}
+}
+
+int SwSinkAuthThread::clearMoveCompleteLabel()
+{
+	m_moveCompleteLabel = 0;
+	m_hasMoveCompleteLabel = 0;
+	return 0;
 }
 
 void SwSinkAuthThread::cleanupChannelAndSession()
@@ -3057,10 +3096,7 @@ int SwSinkAuthThread::configureMoveFinalize(SwContent *content, const SwNetAddre
 					    uint32_t mode, const SwAkeConfig &config,
 					    const struct SwMwMoveMessage *msg)
 {
-	if (msg != NULL) {
-		m_moveMsg = *msg;
-		m_hasMoveMsg = 1;
-	}
+	setMoveMessage(msg);
 	return configure(content, addr, mode, config);
 }
 
@@ -3068,8 +3104,7 @@ int SwSinkAuthThread::configureMoveComplete(SwContent *content, const SwNetAddre
 					    uint32_t mode, const SwAkeConfig &config,
 					    uint8_t label)
 {
-	m_moveCompleteLabel = label;
-	m_hasMoveCompleteLabel = 1;
+	setMoveCompleteLabel(label);
 	return configure(content, addr, mode, config);
 }
 

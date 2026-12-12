@@ -72,6 +72,8 @@ private:
 	uint8_t m_versionFlag;
 };
 
+extern SwAkeConfig g_swDefaultAkeConfig;
+
 /* ---- SwAkeProcedureInfo (negotiated AKE procedure + label state) ---- */
 class SwAkeProcedureInfo {
 public:
@@ -385,6 +387,10 @@ public:
 	__attribute__((always_inline)) uint32_t sessionId() const { return m_sessionId; }
 
 public:
+	int setMoveMessage(const struct SwMwMoveMessage *msg);
+	int clearMoveMessage();
+	void setMoveCompleteLabel(uint8_t label);
+	int clearMoveCompleteLabel();
 	void cleanupChannelAndSession();
 
 	SwContent *m_content;
