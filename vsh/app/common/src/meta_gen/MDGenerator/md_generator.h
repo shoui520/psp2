@@ -109,6 +109,10 @@ struct ErrorInfo {
 
 /* Session-level cancel/error context (8 bytes at Session::m_cancelCtx) */
 struct CancelContext {
+	CancelContext() : userData(NULL), errInfo(NULL)
+	{
+	}
+
 	void *userData;			/* +0x00 */
 	ErrorInfo *errInfo;		/* +0x04 */
 };

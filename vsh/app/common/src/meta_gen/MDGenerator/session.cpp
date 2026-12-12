@@ -50,15 +50,11 @@ static const PromoterDesc s_builtinPromoters[9] = {
 
 Session::Session(const DbConnectionParam *connParam, const SessionConfig *cfg,
 		 bool useBuiltinPromoters, PromoterLoader *loader)
-	: m_dbCtx(NULL), m_cancelCtx(NULL), m_txCount(0),
+	: m_dbCtx(NULL), m_cancelCtx(NULL), m_cfg(*cfg), m_txCount(0),
 	  m_conn(connParam->connection), m_promoters(), m_useBuiltins(useBuiltinPromoters),
-	  m_dbAdapter(NULL), m_skipFlush(false), m_reserved(0),
+	  m_dbAdapter(NULL), m_callbacks(), m_skipFlush(false), m_reserved(0),
 	  m_loader(loader), m_configVersion(-1)
 {
-	m_cfg = *cfg;
-	m_callbacks.upsertRow = NULL;
-	m_callbacks.deleteRow = NULL;
-	m_callbacks.checkCancel = NULL;
 
 	if (useBuiltinPromoters) {
 		for (int i = 0; i < 9; i++)
@@ -86,10 +82,6 @@ Session::Session(const DbConnectionParam *connParam, const SessionConfig *cfg,
 	m_dbCtx->cfgPtr = &m_cfg;
 
 	m_cancelCtx = new CancelContext();
-	if (m_cancelCtx != NULL) {
-		m_cancelCtx->userData = NULL;
-		m_cancelCtx->errInfo = NULL;
-	}
 	if (m_cancelCtx == NULL) {
 		if (m_dbAdapter != NULL) {
 			delete m_dbAdapter;
@@ -484,6 +476,12 @@ int Session::PromoteByGuid(Session *self, const GenerateFileParam *param,
 
 		fileCtx->cancelCtx = self->m_cancelCtx;
 		ret = RunPromoter(iface, self, fileCtx);
+		if (ret != 0) {
+			/* a failed promoter is unloaded before the error goes back */
+			if (iface != NULL && m_loader != NULL)
+				m_loader->MaybeUnload();
+			return ret;
+		}
 		if (iface != NULL && m_loader != NULL)
 			m_loader->MaybeUnload();
 	}
@@ -496,12 +494,13 @@ int Session::PromoteFile(Session *self, const GenerateFileParam *param)
 	if (self == NULL || param == NULL || param->filePath == NULL)
 		return SCE_METAGEN_ERROR_INVALID_ARG;
 
-	bool validPath;
+	bool validPath = true;
 	{
 		paf::string pathStr(param->filePath);
 		size_t dotPos = pathStr.rfind(".", paf::string::npos, sce_paf_strlen("."));
 		size_t slashPos = pathStr.rfind("/", paf::string::npos, sce_paf_strlen("/"));
-		validPath = ((int)(dotPos - slashPos) > 1);
+		if ((int)(dotPos - slashPos) <= 1)
+			validPath = false;
 	}
 	if (!validPath)
 		return SCE_METAGEN_ERROR_INVALID_PATH;
@@ -554,12 +553,13 @@ int Session::PromoteByName(Session *self, const GenerateByNameParam *param)
 	if (self == NULL || param == NULL || param->filePath == NULL)
 		return SCE_METAGEN_ERROR_INVALID_ARG;
 
-	bool validPath;
+	bool validPath = true;
 	{
 		paf::string pathStr(param->filePath);
 		size_t dotPos = pathStr.rfind(".", paf::string::npos, sce_paf_strlen("."));
 		size_t slashPos = pathStr.rfind("/", paf::string::npos, sce_paf_strlen("/"));
-		validPath = ((int)(dotPos - slashPos) > 1);
+		if ((int)(dotPos - slashPos) <= 1)
+			validPath = false;
 	}
 	if (!validPath)
 		return SCE_METAGEN_ERROR_INVALID_PATH;
