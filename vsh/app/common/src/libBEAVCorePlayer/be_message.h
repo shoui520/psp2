@@ -25,7 +25,9 @@
 
 /* Messages between components; the names are ours. */
 #define BE_MESSAGE_STREAM_READ		1001	/* the stream's next bytes */
+#define BE_MESSAGE_STREAM_WRITE		1002	/* the input port's payload, written on */
 #define BE_MESSAGE_STREAM_READ_AT	1003	/* the stream's bytes at an offset */
+#define BE_MESSAGE_STREAM_WRITE_AT	1004	/* the input port's payload, written at an offset */
 #define BE_MESSAGE_STREAM_SEEK		1005	/* move the stream's read position */
 #define BE_MESSAGE_AU_TICKET		1006	/* take a ticket for the next AU */
 #define BE_MESSAGE_BUFFER_QUERY		3000	/* how much the receiving port's stream holds */
@@ -193,6 +195,33 @@ public:
 	}
 
 	BeStreamReadAtRequest m_request;
+};
+
+/* What BE_MESSAGE_STREAM_WRITE carries: the size of the payload waiting in the input port. */
+class BeStreamWriteRequest {
+public:
+	virtual ~BeStreamWriteRequest() {}
+
+	SceUInt32 size;
+};
+
+class BeStreamWriteMessage : public BeMessage {
+public:
+	BeStreamWriteRequest m_request;
+};
+
+/* What BE_MESSAGE_STREAM_WRITE_AT carries: the same, and where in the stream it goes. */
+class BeStreamWriteAtRequest {
+public:
+	virtual ~BeStreamWriteAtRequest() {}
+
+	SceInt64 offset;
+	SceUInt32 size;
+};
+
+class BeStreamWriteAtMessage : public BeMessage {
+public:
+	BeStreamWriteAtRequest m_request;
 };
 
 /* BeStreamSeekRequest's origins. */

@@ -31,7 +31,6 @@ typedef struct BeAuTimes {
 	SceUInt64 invalidTime;
 	SceUInt32 timescale;
 	uint8_t valid;		/* the ISOBMF demultiplexer sets it with its times */
-	uint8_t reserved;
 	uint16_t ptsBits;
 } BeAuTimes;
 

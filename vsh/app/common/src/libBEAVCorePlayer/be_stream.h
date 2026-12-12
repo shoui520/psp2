@@ -31,6 +31,7 @@ class LsEventListener;
 class BeLiveControl;
 class BeLiveStats;
 class BeIndexedStream;
+class BeAuSource;
 struct SimpleVITAHttpConfig;
 class SimpleVITAHttp;
 
@@ -96,7 +97,8 @@ public:
 	{
 		return 0;
 	}
-	virtual int Resume()
+	/* The stream's own access units, when it carries them already split. */
+	virtual BeAuSource *GetAuSource()
 	{
 		return 0;
 	}
@@ -109,6 +111,11 @@ public:
 	SceUInt32 GetCapabilities() const
 	{
 		return m_capabilities;
+	}
+
+	const char *GetUrl() const
+	{
+		return m_url;
 	}
 
 	/* The permission bits the stream was opened with; the name is ours. */
@@ -197,6 +204,24 @@ public:
 	virtual int GetCurrentTime() = 0;
 	virtual int GetDuration() = 0;
 	virtual int GetTimeAtOffset(SceUInt64 offset) = 0;
+};
+
+struct BeAuTimes;
+
+/*
+ * The access units of a stream that carries them already split, for the AV source to answer the
+ * AU manager with. No stream of the library has them; the names are ours.
+ */
+class BeAuSource : public BeObject {
+public:
+	/* The next AU of the stream: its times, where it sits in the stream and its size. */
+	virtual bool GetAu(int streamId, int streamKind, BeAuTimes *times, SceUInt64 *position,
+		SceUInt32 *size, bool *isKey, bool *hasTimes) = 0;
+	/* The AU went to no decoder. */
+	virtual void PutBackAu(int streamId, int streamKind, BeAuTimes times, SceUInt64 position,
+		SceUInt32 size) = 0;
+	/* The stream ended at times. */
+	virtual bool EndStream(int streamId, int streamKind, BeAuTimes *times) = 0;
 };
 
 class BeLiveStats {
