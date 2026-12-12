@@ -767,3 +767,107 @@ int BeCorePlayer::GetAudioTracks(BePlayerAudioTrack *out, int capacity)
 	}
 	return count;
 }
+
+BeRingbufInfo *BeCorePlayer::GetRingbufInfo()
+{
+	switch (m_type) {
+	case 1:
+		if (m_tsEngine && m_tsEngine->GetRingbufInfo(m_ringbufInfo))
+			return m_ringbufInfo;
+		break;
+	case 2:
+		if (m_fileEngine && static_cast<BeMp4Engine *>(m_fileEngine)->GetRingbufInfo(m_ringbufInfo))
+			return m_ringbufInfo;
+		break;
+	}
+	return 0;
+}
+
+BeComponentInfo *BeCorePlayer::GetDemuxInfo()
+{
+	switch (m_type) {
+	case 1:
+		if (m_tsEngine && m_tsEngine->GetDemuxInfo(m_tsInfo))
+			return m_tsInfo;
+		break;
+	case 2:
+		if (m_fileEngine && static_cast<BeMp4Engine *>(m_fileEngine)->GetDemuxInfo(m_mp4Info))
+			return m_mp4Info;
+		break;
+	case 3:
+	case 4:
+		if (m_streamPlayer && m_streamPlayer->GetDemuxInfo(m_streamDemuxInfo))
+			return m_streamDemuxInfo;
+		break;
+	}
+	return 0;
+}
+
+BeAubufInfo *BeCorePlayer::GetAubufInfo(int index)
+{
+	if (index < 0 || index >= 2)
+		return 0;
+	switch (m_type) {
+	case 1:
+		if (m_tsEngine && m_tsEngine->GetAubufInfo(index, m_aubufInfo[index]))
+			return m_aubufInfo[index];
+		break;
+	case 2:
+		if (m_fileEngine && static_cast<BeMp4Engine *>(m_fileEngine)->GetAubufInfo(index, m_aubufInfo[index]))
+			return m_aubufInfo[index];
+		break;
+	case 3:
+	case 4:
+		if (m_streamPlayer && index == 0 && m_streamPlayer->GetAubufInfo(m_aubufInfo[index]))
+			return m_aubufInfo[index];
+		break;
+	case 5:
+		if (m_mp4Engine && m_mp4Engine->GetAubufInfo(index, m_aubufInfo[index]))
+			return m_aubufInfo[index];
+		break;
+	}
+	return 0;
+}
+
+BeVframebufInfo *BeCorePlayer::GetVframebufInfo()
+{
+	switch (m_type) {
+	case 1:
+		if (m_tsEngine && m_tsEngine->GetVframebufInfo(m_vframebufInfo))
+			return m_vframebufInfo;
+		break;
+	case 2:
+		if (m_fileEngine && static_cast<BeMp4Engine *>(m_fileEngine)->GetVframebufInfo(m_vframebufInfo))
+			return m_vframebufInfo;
+		break;
+	case 5:
+		if (m_mp4Engine && m_mp4Engine->GetVframebufInfo(m_vframebufInfo))
+			return m_vframebufInfo;
+		break;
+	}
+	return 0;
+}
+
+BeAframebufInfo *BeCorePlayer::GetAframebufInfo()
+{
+	switch (m_type) {
+	case 1:
+		if (m_tsEngine && m_tsEngine->GetAframebufInfo(m_aframebufInfo))
+			return m_aframebufInfo;
+		break;
+	case 2:
+		if (m_fileEngine && static_cast<BeMp4Engine *>(m_fileEngine)->GetAframebufInfo(m_aframebufInfo))
+			return m_aframebufInfo;
+		break;
+	case 3:
+	case 4:
+		if (m_streamPlayer && m_streamPlayer->GetAframebufInfo(m_aframebufInfo))
+			return m_aframebufInfo;
+		break;
+	case 5:
+		if (m_mp4Engine && m_mp4Engine->GetAframebufInfo(m_aframebufInfo))
+			return m_aframebufInfo;
+		break;
+	}
+	return 0;
+}

@@ -145,6 +145,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_path.cpp
 	be_param.cpp
 	be_isobmfdec_sample.cpp
+	be_au_engine.cpp
 	be_mp4_engine.cpp
 )
 # the payload's destructor variants carry their own copies of its body
@@ -156,6 +157,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_ls_stream.cpp
 	be_core_player.cpp
 	be_player_commands.cpp
+	be_stream_player.cpp
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp
 )

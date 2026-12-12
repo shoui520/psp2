@@ -499,3 +499,96 @@ int bePlayerGetAudioTrackCount(BeCorePlayer *player, int *count)
 	*count = player->GetAudioTrackCount();
 	return 0;
 }
+
+int BeCorePlayer::QueryComponent(BeCorePlayer *player, BePlayerComponentQuery *query)
+{
+	if (!player || !query || !query->result)
+		return BE_PLAYER_INVALID_ARGUMENT;
+
+	void *result = query->result;
+	switch (query->kind) {
+	case BePlayerComponentQuery::Ringbuf: {
+		BeRingbufInfo *info = player->GetRingbufInfo();
+		if (!info)
+			return -1;
+		BePlayerRingbufInfo *out = static_cast<BePlayerRingbufInfo *>(result);
+		out->windowOffset = info->m_windowOffset;
+		out->size = info->m_size;
+		out->position = info->m_position;
+		out->level = info->m_level;
+		out->bitrate = info->m_bitrate;
+		out->averageBitrate = info->m_averageBitrate;
+		return 0;
+	}
+	case BePlayerComponentQuery::Demux: {
+		BeComponentInfo *info = player->GetDemuxInfo();
+		if (!info)
+			return -1;
+		SceInt64 *rate = static_cast<SceInt64 *>(result);
+		switch (player->m_type) {
+		case 1:
+			*rate = static_cast<BeTsdecInfo *>(info)->m_bitrate;
+			return 0;
+		case 2:
+			*rate = static_cast<BeIsobmfdecInfo *>(info)->m_bitrate;
+			return 0;
+		case 3:
+		case 4:
+			*rate = static_cast<BeStreamDemuxInfo *>(info)->m_bitrate;
+			return 0;
+		default:
+			return -1;
+		}
+	}
+	case BePlayerComponentQuery::AudioAu: {
+		BeAubufInfo *info = player->GetAubufInfo(0);
+		if (!info)
+			return -1;
+		BePlayerAuBufferInfo *out = static_cast<BePlayerAuBufferInfo *>(result);
+		out->capacity = info->m_capacity;
+		out->readOffset = info->m_readOffset;
+		out->sentOffset = info->m_sentOffset;
+		out->dataSize = info->m_dataSize;
+		out->queued = info->m_queued;
+		return 0;
+	}
+	case BePlayerComponentQuery::VideoAu: {
+		BeAubufInfo *info = player->GetAubufInfo(1);
+		if (!info)
+			return -1;
+		BePlayerAuBufferInfo *out = static_cast<BePlayerAuBufferInfo *>(result);
+		out->capacity = info->m_capacity;
+		out->readOffset = info->m_readOffset;
+		out->sentOffset = info->m_sentOffset;
+		out->dataSize = info->m_dataSize;
+		out->queued = info->m_queued;
+		return 0;
+	}
+	case BePlayerComponentQuery::AudioFrames: {
+		BeAframebufInfo *info = player->GetAframebufInfo();
+		if (!info)
+			return -1;
+		BePlayerFrameBufferInfo *out = static_cast<BePlayerFrameBufferInfo *>(result);
+		out->frameSize = info->m_frameSize;
+		out->frameCount = info->m_frameCount;
+		out->holdCount = info->m_holdCount;
+		out->freeCount = info->m_freeCount;
+		out->usedCount = info->m_usedCount;
+		return 0;
+	}
+	case BePlayerComponentQuery::VideoFrames: {
+		BeVframebufInfo *info = player->GetVframebufInfo();
+		if (!info)
+			return -1;
+		BePlayerFrameBufferInfo *out = static_cast<BePlayerFrameBufferInfo *>(result);
+		out->frameSize = info->m_frameSize;
+		out->frameCount = info->m_frameCount;
+		out->holdCount = info->m_holdCount;
+		out->freeCount = info->m_freeCount;
+		out->usedCount = info->m_usedCount;
+		return 0;
+	}
+	default:
+		return BE_PLAYER_INVALID_ARGUMENT;
+	}
+}

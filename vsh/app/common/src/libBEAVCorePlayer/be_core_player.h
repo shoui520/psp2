@@ -4,6 +4,7 @@
 
 #include "be_player_engine.h"
 #include "be_event.h"
+#include "be_component_info.h"
 #include "be_ts_engine.h"
 #include "be_mp4_engine.h"
 #include "be_pgdn_mp4_stream.h"
@@ -124,6 +125,74 @@ public:
 	virtual SceInt64 GetPosition() = 0;
 	virtual SceInt64 GetDuration() = 0;
 	virtual BeStream *GetStream() = 0;
+	bool GetDemuxInfo(BeComponentInfo *info);
+	bool GetAubufInfo(BeComponentInfo *info);
+	bool GetAframebufInfo(BeComponentInfo *info);
+
+private:
+	BeStream *m_stream;
+	SceUID m_stateMutex;
+	SceUID m_mutex;
+	int m_state;
+	bool m_opened;
+	bool m_audioEnabled;
+	BePlayerEngineParam m_params;
+	bool m_useBuffer;
+	SceInt64 m_position;
+	BeAvComponent *m_source;
+	BeAvComponent *m_demux;
+	BeAvComponent *m_aubuf;
+	BeAvComponent *m_decoder;
+	BeAvComponent *m_aframebuf;
+};
+
+class BeAuEngine : public BePlayerEngine, public BeEventListener, public BeParamProvider {
+public:
+	bool GetAubufInfo(int index, BeComponentInfo *info);
+	bool GetVframebufInfo(BeComponentInfo *info);
+	bool GetAframebufInfo(BeComponentInfo *info);
+
+private:
+	struct Track {
+		int id;
+		int streamKind;
+		unsigned char streamParameters[12];
+		BeAvComponent *aubuf;
+		BeAvComponent *decoder;
+		BeAvComponent *framebuf;
+	};
+
+	void *m_sourceInfo;
+	Track *m_video;
+	Track *m_audio;
+};
+
+class BeStreamDemuxInfo : public BeComponentInfo {
+public:
+	SceInt64 m_bitrate;
+};
+
+struct BePlayerRingbufInfo {
+	int size;
+	int level;
+	SceInt64 windowOffset;
+	SceInt64 position;
+	SceInt64 bitrate;
+	SceInt64 averageBitrate;
+};
+
+struct BePlayerAuBufferInfo {
+	int capacity, readOffset, sentOffset, dataSize, queued;
+};
+
+struct BePlayerFrameBufferInfo {
+	int frameSize, frameCount, holdCount, freeCount, usedCount;
+};
+
+struct BePlayerComponentQuery {
+	enum Kind { Ringbuf, Demux, AudioAu, VideoAu, AudioFrames, VideoFrames };
+	Kind kind;
+	void *result;
 };
 
 struct BePlayerBufferRange {
@@ -254,6 +323,12 @@ public:
 	bool TogglePause();
 
 	static int SetRefFrames(BeCorePlayer *player, const int *frames);
+	static int QueryComponent(BeCorePlayer *player, BePlayerComponentQuery *query);
+	BeRingbufInfo *GetRingbufInfo();
+	BeComponentInfo *GetDemuxInfo();
+	BeAubufInfo *GetAubufInfo(int index);
+	BeAframebufInfo *GetAframebufInfo();
+	BeVframebufInfo *GetVframebufInfo();
 	static int QueryType(BeCorePlayer *player, int *type);
 	static int QueryBufferEnd(BeCorePlayer *player, SceUInt64 *end);
 	static int QueryBufferRange(BeCorePlayer *player, BePlayerBufferRange *range);
@@ -286,7 +361,7 @@ private:
 	BeTsEngine *m_tsEngine;
 	BePlayerEngine *m_fileEngine;
 	BeStreamPlayer *m_streamPlayer;
-	BePlayerEngine *m_mp4Engine;
+	BeAuEngine *m_mp4Engine;
 	BeIsobmfdecDataMap *m_dataMap;
 	bool m_buffering;
 	bool m_pauseRequested;
@@ -305,7 +380,13 @@ private:
 	int m_averageRate;
 	int m_lastRate;
 	BeStreamInfo *m_streamInfo;
-	BeComponentInfo *m_componentInfo[8];
+	BeRingbufInfo *m_ringbufInfo;
+	BeTsdecInfo *m_tsInfo;
+	BeIsobmfdecInfo *m_mp4Info;
+	BeStreamDemuxInfo *m_streamDemuxInfo;
+	BeAubufInfo *m_aubufInfo[2];
+	BeAframebufInfo *m_aframebufInfo;
+	BeVframebufInfo *m_vframebufInfo;
 	LsEventListener *m_eventListener;
 	void *m_streamListener;
 	BeAvcProfileListener *m_profileListener;
