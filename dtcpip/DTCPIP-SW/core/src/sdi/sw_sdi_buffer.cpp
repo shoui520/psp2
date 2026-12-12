@@ -49,12 +49,17 @@ private:
 
 /* ---- SdiBuffer ---- */
 
+/* buffer memory the SdiBuffer allocates itself */
+static void *sdiBufferAllocMem(uint32_t size)
+{
+	return malloc(size);
+}
+
 SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)
 	: m_ownsMem(extMem == NULL ? 1 : 0),
 	  m_mem(static_cast<uint8_t *>(extMem)),
 	  m_capacity(capacity),
 	  m_name("SdiBuffer("),
-	  m_alignPad(0),
 	  m_mutex(),
 	  m_writePos(0),
 	  m_readPos(0),
@@ -64,40 +69,51 @@ SdiBuffer::SdiBuffer(void *extMem, uint32_t capacity, const SwString &label)
 	  m_writeVec(NULL),
 	  m_error(0)
 {
-	m_reserved[0] = 0; m_reserved[1] = 0; m_reserved[2] = 0;
-	m_readReserved[0] = 0; m_readReserved[1] = 0;
-
 	if (label.empty())
 		m_name.append("12:04:36");
 	else
-		m_name.append(label.c_str());
+		m_name.append(label.data());
 	m_name.append(") ");
 
 	if (m_capacity == 0xFFFFFFFFu)
 		--m_capacity;
 	if (!m_mem) {
-		m_mem = static_cast<uint8_t *>(malloc(m_capacity));
+		m_mem = static_cast<uint8_t *>(sdiBufferAllocMem(m_capacity));
 		if (!m_mem)
 			m_capacity = 0;
 	}
 
 	m_readVec = new (std::nothrow) SdiBufferChunk[2];
-	if (m_readVec)
-		memset(m_readVec, 0, sizeof(SdiBufferChunk) * 2);
+	m_readVec[0].ptr = NULL;
+	m_readVec[0].size = 0;
+	m_readVec[1].ptr = NULL;
+	m_readVec[1].size = 0;
 	m_writeVec = new (std::nothrow) SdiBufferChunk[2];
-	if (m_writeVec)
-		memset(m_writeVec, 0, sizeof(SdiBufferChunk) * 2);
+	m_writeVec[0].ptr = NULL;
+	m_writeVec[0].size = 0;
+	m_writeVec[1].ptr = NULL;
+	m_writeVec[1].size = 0;
+}
+
+static void sdiBufferFreeMem(void *mem, uint32_t size)
+{
+	(void)size;
+	free(mem);
 }
 
 SdiBuffer::~SdiBuffer()
 {
 	if (m_mem && m_ownsMem)
-		free(m_mem);
+		sdiBufferFreeMem(m_mem, m_capacity);
 	m_mem = NULL;
-	delete[] m_readVec;
-	m_readVec = NULL;
-	delete[] m_writeVec;
-	m_writeVec = NULL;
+	if (m_readVec) {
+		delete[] m_readVec;
+		m_readVec = NULL;
+	}
+	if (m_writeVec) {
+		delete[] m_writeVec;
+		m_writeVec = NULL;
+	}
 }
 
 int SdiBuffer::lockBuffer()

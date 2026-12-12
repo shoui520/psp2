@@ -809,24 +809,38 @@ void swWgnSemFree(struct SwInfo *swInfo, SceKernelLwMutexWork *mtx)
 	swDeleteMtx(mtx);
 }
 
+/* platform shared memory: plain heap memory on this target */
+static void *swDepShmGet(const char *name, int index, size_t size, int create, uint32_t *outHandle)
+{
+	(void)name;
+	(void)index;
+	(void)create;
+	(void)outHandle;
+	return malloc(size);
+}
+
 void *swWgnShmGet(struct SwInfo *swInfo, const char *name, size_t size, int create,
 		  uint32_t *outHandle)
 {
-	(void)create;
-	(void)outHandle;
+	struct SwWgnInfo *wgnInfo = swInfo->wgnInfo;
+
 	if ((g_swWgnLogMask & 4u) != 0)
-		swMwTrace("sw: wgn_shmget: %s%d size=%d\n", name, swInfo->wgnInfo->devIndex,
-			  (int)size);
-	return malloc(size);
+		swMwTrace("sw: wgn_shmget: %s%d size=%d\n", name, wgnInfo->devIndex, (int)size);
+	return swDepShmGet(name, wgnInfo->devIndex, size, create, outHandle);
+}
+
+static void swDepShmFree(uint32_t *handle, void *ptr)
+{
+	(void)handle;
+	free(ptr);
 }
 
 void swWgnShmFree(struct SwInfo *swInfo, uint32_t *handle, void *ptr, int size)
 {
 	(void)swInfo;
-	(void)handle;
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: wgn_shmfree: size=%d\n", size);
-	free(ptr);
+	swDepShmFree(handle, ptr);
 }
 
 void *swWgnAllocTbl(struct SwInfo *swInfo, uint32_t magicId, int size)

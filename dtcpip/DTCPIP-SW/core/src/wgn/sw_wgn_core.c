@@ -637,7 +637,7 @@ void swSnkFreeCdev(struct SwWgnCtx *ctx, struct SwSnkCdev *cdev)
 		return;
 	}
 	swCoreLockMtx(&ctx->snkMutex);
-	swListRemoveNode(&cdev->link);
+	SW_LIST_DEL(&cdev->link);
 	swCoreLockMtx(&ctx->semCdev);
 	memset(cdev->shm, 0, sizeof(*cdev->shm));
 	cdev->shm->expired = 1;
@@ -645,7 +645,7 @@ void swSnkFreeCdev(struct SwWgnCtx *ctx, struct SwSnkCdev *cdev)
 	swSnkResetCdevFields(cdev);
 	if ((g_swWgnLogMask & 4u) != 0)
 		swMwTrace("sw: snk_free_cdev: kx discarded. cdev_id=%d\n", cdev->cdevId);
-	swListAddTail(&cdev->link, &ctx->snkFreeList);
+	SW_LIST_ADD_TAIL(&cdev->link, &ctx->snkFreeList);
 	swCoreUnlockMtx(&ctx->snkMutex);
 }
 
@@ -665,7 +665,7 @@ static void swSnkInitAll(struct SwWgnCtx *ctx)
 
 		cdev->cdevId = (unsigned char)(SW_MAX_SRC_CDEVS + i);
 		swSnkResetCdevFields(cdev);
-		swListAddTail(&cdev->link, &ctx->snkFreeList);
+		SW_LIST_ADD_TAIL(&cdev->link, &ctx->snkFreeList);
 	}
 }
 
@@ -739,10 +739,10 @@ static int swCmdGenSnkCdev(struct SwWgnCtx *ctx, unsigned char *arg)
 	if (ctx->snkFreeList.next != &ctx->snkFreeList) {
 		struct SwListNode *node = ctx->snkFreeList.next;
 
-		swListRemoveNode(node);
+		SW_LIST_DEL(node);
 		cdev = (struct SwSnkCdev *)node;
 		cdev->shm = &ctx->shmTbl->cdev[cdev->cdevId];
-		swListAddTail(&cdev->link, &ctx->snkUsedList);
+		SW_LIST_ADD_TAIL(&cdev->link, &ctx->snkUsedList);
 	}
 	swCoreUnlockMtx(&ctx->snkMutex);
 
@@ -1169,7 +1169,7 @@ static struct SwSrcSinkEntry *swSrcAllocSink(struct SwWgnCtx *ctx)
 	if (ctx->srcSinkFreeList.next != &ctx->srcSinkFreeList) {
 		struct SwListNode *node = ctx->srcSinkFreeList.next;
 
-		swListRemoveNode(node);
+		SW_LIST_DEL(node);
 		sink = (struct SwSrcSinkEntry *)node;
 	}
 	swCoreUnlockMtx(&ctx->srcMutex);
@@ -1187,9 +1187,9 @@ static void swSrcFreeSinkLocked(struct SwWgnCtx *ctx, struct SwSrcSinkEntry *sin
 {
 	unsigned char akeId = sink->akeId;
 
-	swListRemoveNode(&sink->link);
+	SW_LIST_DEL(&sink->link);
 	swSrcResetSink(sink, akeId);
-	swListAddTail(&sink->link, &ctx->srcSinkFreeList);
+	SW_LIST_ADD_TAIL(&sink->link, &ctx->srcSinkFreeList);
 }
 
 static void swSrcResetCdevFields(struct SwSrcCdev *cdev)
@@ -1212,7 +1212,7 @@ struct SwSrcCdev *swSrcGetCdev(struct SwWgnCtx *ctx, int cdevId)
 static void swSrcAttachSink(struct SwWgnCtx *ctx, struct SwSrcCdev *cdev, struct SwSrcSinkEntry *sink)
 {
 	swCoreLockMtx(&ctx->srcMutex);
-	swListAddTail(&sink->link, &ctx->srcSinkUsedList);
+	SW_LIST_ADD_TAIL(&sink->link, &ctx->srcSinkUsedList);
 	swCoreUnlockMtx(&ctx->srcMutex);
 	cdev->sinkCount++;
 }
@@ -1225,8 +1225,8 @@ static struct SwSrcCdev *swSrcAllocMoveCdev(struct SwWgnCtx *ctx)
 	if (ctx->srcFreeList.next != &ctx->srcFreeList) {
 		struct SwListNode *node = ctx->srcFreeList.next;
 
-		swListRemoveNode(node);
-		swListAddTail(node, &ctx->srcUsedList);
+		SW_LIST_DEL(node);
+		SW_LIST_ADD_TAIL(node, &ctx->srcUsedList);
 		cdev = (struct SwSrcCdev *)node;
 		cdev->shm = &ctx->shmTbl->cdev[cdev->cdevId];
 		cdev->shm->lifetime = 119;
@@ -1249,9 +1249,9 @@ void swSrcFreeCdev(struct SwWgnCtx *ctx, struct SwSrcCdev *cdev)
 
 	swCoreLockMtx(&ctx->srcMutex);
 	if (cdev->isMove != 0) {
-		swListRemoveNode(&cdev->link);
+		SW_LIST_DEL(&cdev->link);
 		ctx->kxmLabels[cdev->shm->kxLabel] = 1;
-		swListAddTail(&cdev->link, &ctx->srcFreeList);
+		SW_LIST_ADD_TAIL(&cdev->link, &ctx->srcFreeList);
 	}
 	if (cdev->shm->expired == 0) {
 		ctx->srcActiveCount--;
@@ -1297,7 +1297,7 @@ static void swSrcInitAll(struct SwWgnCtx *ctx)
 	for (i = 1; i < SW_MAX_SRC_CDEVS; i++) {
 		ctx->srcCdev[i].cdevId = (unsigned char)i;
 		swSrcResetCdevFields(&ctx->srcCdev[i]);
-		swListAddTail(&ctx->srcCdev[i].link, &ctx->srcFreeList);
+		SW_LIST_ADD_TAIL(&ctx->srcCdev[i].link, &ctx->srcFreeList);
 	}
 	memset(ctx->kxmLabels, 0, sizeof(ctx->kxmLabels));
 	ctx->kxmNextLabel = 0;
@@ -1311,7 +1311,7 @@ static void swSrcInitSinkList(struct SwWgnCtx *ctx)
 	ctx->srcSinkFreeList.next = &ctx->srcSinkFreeList;
 	ctx->srcSinkFreeList.prev = &ctx->srcSinkFreeList;
 	for (i = 0; i < ctx->shmNvp->sinkLimit; i++)
-		swListAddTail(&ctx->srcSinks[i].link, &ctx->srcSinkFreeList);
+		SW_LIST_ADD_TAIL(&ctx->srcSinks[i].link, &ctx->srcSinkFreeList);
 	ctx->srcSinkUsedList.next = &ctx->srcSinkUsedList;
 	ctx->srcSinkUsedList.prev = &ctx->srcSinkUsedList;
 }

@@ -40,26 +40,7 @@ char *swStrStrCopy(const char *haystack, const char *needle)
 	return strstr(haystack, needle);
 }
 
-void *swMallocArg3Copy(int unused1, int unused2, size_t size)
-{
-	(void)unused1;
-	(void)unused2;
-	return malloc(size);
-}
-
 /* per-TU free wrappers */
-void swFreeSelfCopy(void *self, void *unused)
-{
-	(void)unused;
-	free(self);
-}
-
-void swFreeIgnoredArgCopy(void *unused, void *self)
-{
-	(void)unused;
-	free(self);
-}
-
 
 /* 64-bit packet type-mask predicates at +0x18 */
 extern const unsigned long long g_swAkeStatusCommandMask;

@@ -761,11 +761,6 @@ int swDepThreadJoinRawCopy01(struct SwDepThread *thread)
 	return status;
 }
 
-void *swDepMallocCopy01(size_t size)
-{
-	return malloc(size);
-}
-
 /* heap wrappers */
 void *swDepMalloc(size_t size)
 {

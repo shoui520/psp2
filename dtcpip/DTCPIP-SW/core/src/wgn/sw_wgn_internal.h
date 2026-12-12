@@ -35,6 +35,19 @@ struct SwListNode {
 	struct SwListNode *prev;
 };
 
+/* open-coded list edits (the core sources use these; sw_wgn_ioctl.c has static function forms) */
+#define SW_LIST_DEL(node) do { \
+	(node)->prev->next = (node)->next; \
+	(node)->next->prev = (node)->prev; \
+} while (0)
+
+#define SW_LIST_ADD_TAIL(node, head) do { \
+	(node)->next = (head); \
+	(node)->prev = (head)->prev; \
+	(head)->prev->next = (node); \
+	(head)->prev = (node); \
+} while (0)
+
 /* lightweight condition-variable event (56 bytes) */
 struct SwWgnEvent {
 	SceKernelLwCondWork cond;
@@ -484,8 +497,6 @@ int swCheckFd(int fd);
 int swIoctl(int fd, uint32_t cmd, void *arg, uint32_t argLen);
 int swOpen(const char *devName);
 int swClose(int fd);
-void swListRemoveNode(struct SwListNode *node);
-void swListAddTail(struct SwListNode *node, struct SwListNode *head);
 int swResetWagner(struct SwWgnInfo *info, struct SwFilePrivate *priv);
 int swDispatchIoctl(struct SwFilePrivate *priv, uint32_t cmd, unsigned char *arg, uint32_t argLen);
 int swExecCommand(struct SwWgnInfo *info, uint32_t cmd, void *arg, uint32_t argLen, int *outStatus);

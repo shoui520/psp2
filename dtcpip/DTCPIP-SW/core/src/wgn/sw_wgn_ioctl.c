@@ -165,7 +165,7 @@ int swCheckFd(int fd)
 	return valid;
 }
 
-void swListRemoveNode(struct SwListNode *node)
+static void swListRemoveNode(struct SwListNode *node)
 {
 	struct SwListNode *prev = node->prev;
 	struct SwListNode *next = node->next;
@@ -174,7 +174,7 @@ void swListRemoveNode(struct SwListNode *node)
 	next->prev = prev;
 }
 
-void swListAddTail(struct SwListNode *node, struct SwListNode *head)
+static void swListAddTail(struct SwListNode *node, struct SwListNode *head)
 {
 	struct SwListNode *prev = head->prev;
 
