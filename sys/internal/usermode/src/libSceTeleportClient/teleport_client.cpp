@@ -13,7 +13,19 @@ static char *s_recvBuf = NULL;
 static int s_udpSocket = -1;
 static SceUID s_wolEventFlag = -1;
 static SceUID s_searchEventFlag = -1;
-static SceKernelLwMutexWork s_mutex;
+/*
+ * The original has a static initializer for this file that does nothing (bx lr at 0x81003660,
+ * after wolSendThread and listed in the init array after teleport_api's): a global of a class
+ * type with an empty inline constructor. The lightweight mutex is the file's only uninitialized
+ * object; the class's name is ours.
+ */
+class TeleportLwMutex : public SceKernelLwMutexWork
+{
+public:
+	TeleportLwMutex() {}
+};
+
+static TeleportLwMutex s_mutex;
 
 static int parseSignedDecimal(const char *str, SceSize maxLen)
 {

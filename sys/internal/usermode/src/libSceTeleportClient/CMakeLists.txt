@@ -51,7 +51,12 @@ target_include_directories(vs0_sys_external_libSceTeleportClient PRIVATE
 	"${PSP2_SRC}/sys/sdk/target/src/hmac"
 )
 target_compile_definitions(vs0_sys_external_libSceTeleportClient PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libSceTeleportClient PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_libSceTeleportClient PRIVATE -Wl,--gc-sections
+	# the original keeps both variants of these empty constructors and destructors
+	# (bx lr, bx lr under one unwind record) though only the complete ones are called
+	-Wl,--undefined=_ZN14TeleportClientC2Ev
+	-Wl,--undefined=_ZN14TeleportClientD2Ev
+	-Wl,--undefined=_ZN17TeleportXmlParserD2Ev)
 # The SDK's libSceHmac and libSceSha256, built by Sony with GCC and without stack guards
 set_source_files_properties(
 	../../../../sdk/target/src/hmac/sha256.c
@@ -62,6 +67,9 @@ set_source_files_properties(
 	../../../../sdk/target/src/sha256/libsha256.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
+# DocumentBuilderImpl's deleting destructor is a full copy of the complete one, then delete
+set_source_files_properties(../libSceXml/dom_document_builder_impl.cpp PROPERTIES
+	COMPILE_OPTIONS -Xautoinlinesize=200)
 set_source_files_properties(
 	../../../../sdk/target/src/sha256/sha256.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
