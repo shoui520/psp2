@@ -246,21 +246,6 @@ int SwTripleOwner::sendPacket(SwAkeFrameBase *frame)
 	return err;
 }
 
-/* session owners keep their triple owner at +8 and forward frames to it */
-extern "C" int swSessionSendPacketCopy(void *self, SwAkeFrameBase *frame)
-{
-	SwAkeSessionOwner *owner = (SwAkeSessionOwner *)self;
-
-	return owner->owner()->sendPacket(frame);
-}
-
-extern "C" int swSessionSendPacketForwardCopy(void *self, SwAkeFrameBase *frame)
-{
-	SwAkeSessionOwner *owner = (SwAkeSessionOwner *)self;
-
-	return owner->owner()->sendPacket(frame);
-}
-
 extern "C" void swAkeTimerNotify(void *owner, int error)
 {
 	SwTripleOwner *triple = static_cast<SwTripleOwner *>(owner);
@@ -322,6 +307,22 @@ __attribute__((used)) SwAkeSessionOwner::~SwAkeSessionOwner()
 __attribute__((used)) int SwAkeSessionOwner::init()
 {
 	return 0;
+}
+
+int SwAkeSessionOwner::sendPacket(SwAkeFrameBase *frame)
+{
+	int err = 0;
+
+	err = m_owner->sendPacket(frame);
+	return err;
+}
+
+int SwAkeSessionOwner::sendFrame(SwAkeFrameBase *frame)
+{
+	int err = 0;
+
+	err = m_owner->sendPacket(frame);
+	return err;
 }
 
 /* ---- SwAkeFrameReader ---- */
@@ -450,8 +451,16 @@ __attribute__((used)) int SwAkeProtocolUnit::process()
 
 /* answer a command the unit does not run itself: MV_CANCEL gets its own
  * response, every other known command a REJECTED response (0x81021128) */
-extern "C" int swSessionCheckAndSendAltCopy(void *self, SwAkePacket *packet,
-					    SwAkeSessionOwner *owner);
+/* build the packet and hand it to the session owner */
+int SwAkeProtocolUnit::buildAndSend(SwAkePacket *packet, SwAkeSessionOwner *owner)
+{
+	int err = 0;
+
+	err = packet->build();
+	if (err == 0)
+		err = owner->sendFrame(packet);
+	return err;
+}
 
 __attribute__((used)) int SwAkeProtocolUnit::handlePacket(
 	SwAkePacket *command, uint8_t dependentNone, uint8_t exchangeKeyNone)
@@ -491,7 +500,7 @@ __attribute__((used)) int SwAkeProtocolUnit::handlePacket(
 			SwAkeMvCancelRsp response(dependent, cancelCode);
 
 			responded = true;
-			err = swSessionCheckAndSendAltCopy(this, &response, m_owner);
+			err = buildAndSend(&response, m_owner);
 		}
 	} else if (type == SW_AKE_MV_FINALIZE_CMD ||
 		   type == SW_AKE_MV_COMPLETE_CMD) {
@@ -502,7 +511,7 @@ __attribute__((used)) int SwAkeProtocolUnit::handlePacket(
 		SwAkeRejectedRsp response(command, SwAkeRejectedRsp::ANY_OTHER_ERROR);
 
 		responded = true;
-		err = swSessionCheckAndSendAltCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	}
 	return err;
 }
@@ -577,7 +586,7 @@ __attribute__((used)) int SwAkeProtocolBase::ownerRun(void *arg)
 		return 1;
 	if (m_owner == NULL)
 		return 4;
-	return swSessionSendPacketCopy(m_owner, pkt);
+	return m_owner->sendPacket(pkt);
 }
 
 /* control-frame sender: answer the packet with a NOT IMPLEMENTED control
@@ -592,14 +601,22 @@ __attribute__((used)) int SwAkeProtocolBase::sendControlFrame(SwAkePacket *packe
 
 	err = frame.build();
 	if (err == 0)
-		err = swSessionSendPacketForwardCopy(m_owner, &frame);
+		err = m_owner->sendFrame(&frame);
 	if (err != 0)
 		err = 1039;
 	return err;
 }
 
-extern "C" int swSessionCheckAndSendCopy(void *self, SwAkePacket *packet,
-					 SwAkeSessionOwner *owner);
+/* build the packet and hand it to the session owner */
+int SwAkeProtocolBase::buildAndSend(SwAkePacket *packet, SwAkeSessionOwner *owner)
+{
+	int err = 0;
+
+	err = packet->build();
+	if (err == 0)
+		err = owner->sendFrame(packet);
+	return err;
+}
 
 /* MV_FINALIZE response with the finalize status, content nonce and MAC
  * (0x81023EC2) */
@@ -612,7 +629,7 @@ __attribute__((used)) int SwAkeProtocolBase::sendBytePairPacket(
 	int err = 0;
 	SwAkeMvFinalizeRsp response(value, first, second);
 
-	err = swSessionCheckAndSendCopy(this, &response, m_owner);
+	err = buildAndSend(&response, m_owner);
 	return err;
 }
 
@@ -630,7 +647,7 @@ __attribute__((used)) int SwAkeProtocolBase::sendMoveTriplePacket(
 	if (source->typeMask() == SW_AKE_MV_CONT_KEY_CONF_CMD) {
 		SwAkeMvContKeyConfRsp response(first, second, third, flags);
 
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else {
 		return 1;
 	}
@@ -660,7 +677,7 @@ __attribute__((used)) int SwAkeProtocolBase::sendRttSetupResponse(
 	if (err == 0) {
 		err = response->build();
 		if (err == 0)
-			err = swSessionSendPacketCopy(m_owner, response);
+			err = m_owner->sendPacket(response);
 	}
 	if (response != NULL) {
 		delete response;
@@ -681,7 +698,7 @@ __attribute__((used)) int SwAkeProtocolBase::sendStatusResponse(
 
 	err = response.build();
 	if (err == 0)
-		err = swSessionSendPacketCopy(m_owner, &response);
+		err = m_owner->sendPacket(&response);
 	if (err != 0)
 		err = 1038;
 	return err;
@@ -9449,7 +9466,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 					   akeLabel);
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_RESPONSE_CMD) {
 		uint8_t dependent = 0;
 
@@ -9462,14 +9479,14 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 					  m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_EXCHANGE_KEY_CMD) {
 		SwAkeExchangeKeyRsp response(m_procInfo->akeProcedure(),
 					     source->exchangeKey(),
 					     m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_SRM_CMD) {
 		uint8_t dependent = 0;
 
@@ -9480,7 +9497,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 		SwAkeSrmRsp response(dependent, m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_AKE_CANCEL_CMD) {
 		uint8_t dependent = 0;
 
@@ -9493,7 +9510,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 					m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_CONTENT_KEY_REQ_CMD) {
 		bool oddEven = false;
 		uint8_t exchangeKeyLabel = 0;
@@ -9511,7 +9528,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 						       nonce);
 
 			responded = true;
-			err = swSessionCheckAndSendCopy(this, &response, m_owner);
+			err = buildAndSend(&response, m_owner);
 		}
 	} else if (type == SW_AKE_RTT_READY_CMD) {
 		uint8_t exchangeKey = 0;
@@ -9531,7 +9548,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 					  m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_RTT_SETUP_CMD) {
 		uint16_t trialCount = 0;
 
@@ -9550,7 +9567,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 						  trialCount);
 
 			responded = true;
-			err = swSessionCheckAndSendCopy(this, &response, m_owner);
+			err = buildAndSend(&response, m_owner);
 		}
 	} else if (type == SW_AKE_RTT_TEST_CMD) {
 		SwAkePacket *response = m_session->rttTestResponse();
@@ -9574,7 +9591,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 		}
 		if (response != NULL) {
 			responded = true;
-			err = swSessionCheckAndSendCopy(this, response, m_owner);
+			err = buildAndSend(response, m_owner);
 		}
 	} else if (type == SW_AKE_RTT_VERIFY_CMD) {
 		uint8_t rttMac[10];
@@ -9592,7 +9609,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 						   m_procInfo->akeLabel(), rttMac);
 
 			responded = true;
-			err = swSessionCheckAndSendCopy(this, &response, m_owner);
+			err = buildAndSend(&response, m_owner);
 		}
 	} else if (type == SW_AKE_BG_RTT_INITIATE_CMD) {
 		uint8_t dependent = 0;
@@ -9604,7 +9621,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 		SwAkeBgRttInitiateRsp response(dependent, m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_CONT_KEY_CONF_CMD) {
 		SwAkeContKeyConfCmd *command =
 			static_cast<SwAkeContKeyConfCmd *>(source);
@@ -9628,7 +9645,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 							     responseMac);
 
 				responded = true;
-				err = swSessionCheckAndSendCopy(this, &response,
+				err = buildAndSend(&response,
 								m_owner);
 			}
 		}
@@ -9638,26 +9655,26 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 					   m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_CAPABILITY_REQ_CMD) {
 		SwAkeCapabilityReqRsp response;
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_MV_INITIATE_CMD) {
 		return 1;
 	} else if (type == SW_AKE_MV_INITIATE_RSP_CMD) {
 		SwAkeMvInitiateRspRsp response(source->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_MV_EXCHANGE_KEY_CMD) {
 		SwAkeMvExchangeKeyRsp response(m_procInfo->akeProcedure(),
 					       source->exchangeKey(),
 					       m_procInfo->akeLabel());
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	} else if (type == SW_AKE_MV_CONT_KEY_CONF_CMD) {
 		return 1;
 	} else if (type == SW_AKE_MV_CANCEL_CMD) {
@@ -9675,7 +9692,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 			SwAkeMvCancelRsp response(dependent, cancelCode);
 
 			responded = true;
-			err = swSessionCheckAndSendCopy(this, &response, m_owner);
+			err = buildAndSend(&response, m_owner);
 		}
 	} else if (type == SW_AKE_MV_FINALIZE_CMD) {
 		return 1;
@@ -9689,7 +9706,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 			SwAkeMvCompleteRsp response(completeStatus);
 
 			responded = true;
-			err = swSessionCheckAndSendCopy(this, &response, m_owner);
+			err = buildAndSend(&response, m_owner);
 		}
 	} else {
 		return 1;
@@ -9699,7 +9716,7 @@ int SwAkeProtocol::handlePacket(SwAkePacket *source, uint8_t dependentNone,
 		SwAkeRejectedRsp response(source, SwAkeRejectedRsp::ANY_OTHER_ERROR);
 
 		responded = true;
-		err = swSessionCheckAndSendCopy(this, &response, m_owner);
+		err = buildAndSend(&response, m_owner);
 	}
 	return err;
 }

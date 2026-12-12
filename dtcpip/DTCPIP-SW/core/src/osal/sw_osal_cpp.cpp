@@ -207,6 +207,11 @@ void swap(SwListBase &lhs, SwListBase &rhs)
 
 /* ---- SwListBase ---- */
 
+/* the list consistency check is empty in release builds */
+void SwListBase::checkConsistency()
+{
+}
+
 SwListNode *SwListBase::allocNode()
 {
 	SwListNode *node = new (std::nothrow) SwListNode();

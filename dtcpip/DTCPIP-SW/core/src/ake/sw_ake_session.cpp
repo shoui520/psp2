@@ -83,6 +83,15 @@ uint8_t SwAkeConfig::versionFlag() const
 	return m_versionFlag;
 }
 
+/* no configuration is checked against a peer's in this build */
+bool SwAkeConfig::isSupported(uint8_t akeProcedure, uint8_t exchangeKeyType,
+			      uint8_t versionFlag) const
+{
+	bool result = false;
+
+	return result;
+}
+
 SwAkeConfig &SwAkeConfig::operator=(const SwAkeConfig &other)
 {
 	if (this != &other) {
@@ -382,6 +391,11 @@ bool SwAkeStateTracker::allowsControlFrame(const SwAkeFrameBase *frame) const
 		}
 	}
 	return expected;
+}
+
+SwAkeStateMask *SwAkeStateTracker::getStateMask() const
+{
+	return m_stateMask;
 }
 
 bool SwAkeStateTracker::stateMaskBit0() const

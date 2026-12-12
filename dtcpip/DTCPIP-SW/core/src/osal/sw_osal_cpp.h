@@ -405,6 +405,7 @@ public:
 	bool lessOrEqual(const SwListBase &other) const;
 
 private:
+	static void checkConsistency();
 	SwListNode *allocNode();
 	void destroyNode(SwListNode *node, bool sentinel);
 	void linkSelf(SwListNode *node);

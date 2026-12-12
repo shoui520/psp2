@@ -61,6 +61,8 @@ public:
 	virtual ~SwAkeSessionOwner();
 
 	int init();
+	int sendPacket(SwAkeFrameBase *frame);
+	int sendFrame(SwAkeFrameBase *frame);
 	__attribute__((always_inline)) SwTripleOwner *owner() const
 	{
 		return m_owner;
@@ -116,6 +118,7 @@ public:
 				 uint8_t exchangeKeyNone) = 0;
 
 	int sendControlFrame(SwAkePacket *packet);
+	int buildAndSend(SwAkePacket *packet, SwAkeSessionOwner *owner);
 	int sendBytePairPacket(uint8_t value, const uint8_t *first,
 			       const uint8_t *second);
 	int sendMoveTriplePacket(SwAkePacket *source, const uint8_t *first,
@@ -170,6 +173,7 @@ public:
 	virtual void run(SwAkeFrameBase *frame);
 	virtual void onChannelError(int error);
 	virtual void onTimeout(int error);
+	int buildAndSend(SwAkePacket *packet, SwAkeSessionOwner *owner);
 	__attribute__((always_inline)) int controlFrame(void *pkt)
 	{
 		return sendControlFrame((SwAkePacket *)pkt);

@@ -30,6 +30,8 @@ public:
 	uint8_t akeProcedure() const;
 	uint8_t exchangeKeyType() const;
 	uint8_t versionFlag() const;
+	bool isSupported(uint8_t akeProcedure, uint8_t exchangeKeyType,
+			 uint8_t versionFlag) const;
 
 private:
 	uint8_t m_akeProcedure;
@@ -94,6 +96,7 @@ public:
 			   uint8_t versionFlag) const;
 	bool allowsRejected(const SwAkePacket *rejected) const;
 	bool allowsControlFrame(const SwAkeFrameBase *frame) const;
+	SwAkeStateMask *getStateMask() const;
 	bool stateMaskBit0() const;
 	bool isInAuth() const;
 	bool isInSrm() const;

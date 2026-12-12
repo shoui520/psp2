@@ -31,23 +31,6 @@ SwListNode *swListNodeUnlinkCopy(void *node)
 
 
 
-/* four-argument byte stub returning a zero local */
-int swFourArgByteStubCopy(void *self, unsigned char first,
-			  unsigned char second, unsigned char third)
-{
-	unsigned char localFirst = first;
-	unsigned char localSecond = second;
-	unsigned char localThird = third;
-	unsigned char result = 0;
-
-	(void)self;
-	(void)localFirst;
-	(void)localSecond;
-	(void)localThird;
-	return result;
-}
-
-
 unsigned char g_swAkeStatusGateRelaxed;
 
 extern int _ZNK11SwAkePacket18isVersionSupportedEv(void *self);
@@ -103,28 +86,5 @@ int swTrackerMaskPredCopy03(void *self);
 int swReturnLocalZeroCopy3(void *arg);
 
 
-
-int swSessionSendPacketForwardCopy(void *self, void *pkt);
-
-/* verify the packet through slot 3, then hand it to the session owner */
-int swSessionCheckAndSendCopy(void *unused, void *packet, void *owner)
-{
-	int err = ((SwAkePacket *)packet)->build();
-
-	(void)unused;
-	if (err == 0)
-		return swSessionSendPacketForwardCopy(owner, packet);
-	return err;
-}
-
-int swSessionCheckAndSendAltCopy(void *unused, void *packet, void *owner)
-{
-	int err = ((SwAkePacket *)packet)->build();
-
-	(void)unused;
-	if (err == 0)
-		return swSessionSendPacketForwardCopy(owner, packet);
-	return err;
-}
 
 } /* extern "C" */
