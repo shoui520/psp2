@@ -9,31 +9,6 @@
  *   rot = { tan(pi/8), tan(pi/16), tan(3*pi/16), -tan(3*pi/16) } in Q15
  *   diag = { cos(pi/4), -cos(pi/4), 128, 0 }
  */
-static const int16_t kIdctRot[4] = { 0x3505, 0x1976, 0x5587, (int16_t)0xAA79 };
-static const int16_t kIdctDiag[4] = { 0x5A82, (int16_t)0xA57E, 0x0080, 0x0000 };
-
-/* Prescale factors for 8x8 IDCT rows (left 4 columns and right 4 columns) */
-static const int16_t kPrescale0L[4] = { 0x1000, 0x1631, 0x14E8, 0x12D0 };
-static const int16_t kPrescale0R[4] = { 0x1000, 0x12D0, 0x14E8, 0x1631 };
-static const int16_t kPrescale1L[4] = { 0x1631, 0x1EC8, 0x1CFF, 0x1A19 };
-static const int16_t kPrescale1R[4] = { 0x1631, 0x1A19, 0x1CFF, 0x1EC8 };
-static const int16_t kPrescale2L[4] = { 0x14E8, 0x1CFF, 0x1B50, 0x1895 };
-static const int16_t kPrescale2R[4] = { 0x14E8, 0x1895, 0x1B50, 0x1CFF };
-static const int16_t kPrescale3L[4] = { 0x12D0, 0x1A19, 0x1895, 0x161F };
-static const int16_t kPrescale3R[4] = { 0x12D0, 0x161F, 0x1895, 0x1A19 };
-
-/* Prescale factors for 4x4 IDCT */
-static const int16_t kPrescale4x4Even[4] = { 0x1000, 0x14E8, 0x1000, 0x14E8 };
-static const int16_t kPrescale4x4Odd[4]  = { 0x14E8, 0x1B50, 0x14E8, 0x1B50 };
-
-/* JFIF YCbCr->RGBA conversion matrix in Q13 (with input chroma shifted left by 2):
- *   lane 0: +1.40200 (Cr -> R)
- *   lane 1: -0.34414 (Cb -> G)
- *   lane 2: -0.71414 (Cr -> G)
- *   lane 3: +1.77200 (Cb -> B)
- */
-static const int16_t kCscMatrix[4] = { 0x2CDD, (int16_t)0xF4FE, (int16_t)0xE927, 0x38B4 };
-
 static inline void transpose4x4_s16(int16x4_t *rowA, int16x4_t *rowB, int16x4_t *rowC, int16x4_t *rowD)
 {
 	int16x4x2_t termA = vtrn_s16(*rowA, *rowB);
@@ -50,8 +25,8 @@ static inline void transpose4x4_s16(int16x4_t *rowA, int16x4_t *rowB, int16x4_t 
 static inline void idct1d8(int16x4_t *valA, int16x4_t *valB, int16x4_t *valC, int16x4_t *valD,
 	int16x4_t *valE, int16x4_t *valF, int16x4_t *valG, int16x4_t *valH)
 {
-	int16x4_t rot = vld1_s16(kIdctRot);
-	int16x4_t diag = vld1_s16(kIdctDiag);
+	int16x4_t rot = { 0x3505, 0x1976, 0x5587, (int16_t)0xAA79 };
+	int16x4_t diag = { 0x5A82, (int16_t)0xA57E, 0x0080, 0x0000 };
 
 	/* Odd part */
 	int16x4_t oddH = vqadd_s16(*valB, vqrdmulh_lane_s16(*valH, rot, 1));
@@ -92,8 +67,8 @@ static inline void idct1d8(int16x4_t *valA, int16x4_t *valB, int16x4_t *valC, in
 static inline void idct1d8Half(int16x4_t *valA, int16x4_t *valB, int16x4_t *valC, int16x4_t *valD,
 	int16x4_t *valE, int16x4_t *valF, int16x4_t *valG, int16x4_t *valH)
 {
-	int16x4_t rot = vld1_s16(kIdctRot);
-	int16x4_t diag = vld1_s16(kIdctDiag);
+	int16x4_t rot = { 0x3505, 0x1976, 0x5587, (int16_t)0xAA79 };
+	int16x4_t diag = { 0x5A82, (int16_t)0xA57E, 0x0080, 0x0000 };
 
 	/* Only rows 0..3 are non-zero (valE..valH are 0) */
 	int16x4_t oddB = vqrdmulh_lane_s16(*valB, rot, 1);
@@ -127,27 +102,38 @@ static inline void storeIdctRow8(uint8_t *dst, int16x4_t lo, int16x4_t hi, int16
 {
 	int16x8_t row = vcombine_s16(lo, hi);
 	uint8x8_t pix = vqmovun_s16(vqaddq_s16(row, bias128));
-	vst1_u8(dst, pix);
+	*(uint8x8_t *)dst = pix;
 }
 
 void jpegArmIdct8x8(const int16_t *coef, const int16_t *quant, uint8_t *out, int stride)
 {
-	int16x4_t colA = vqrdmulh_s16(vld1_s16(kPrescale0L), vmul_s16(vld1_s16(coef + 0),  vld1_s16(quant + 0)));
-	int16x4_t rowA = vqrdmulh_s16(vld1_s16(kPrescale0R), vmul_s16(vld1_s16(coef + 4),  vld1_s16(quant + 4)));
-	int16x4_t colB = vqrdmulh_s16(vld1_s16(kPrescale1L), vmul_s16(vld1_s16(coef + 8),  vld1_s16(quant + 8)));
-	int16x4_t rowB = vqrdmulh_s16(vld1_s16(kPrescale1R), vmul_s16(vld1_s16(coef + 12), vld1_s16(quant + 12)));
-	int16x4_t colC = vqrdmulh_s16(vld1_s16(kPrescale2L), vmul_s16(vld1_s16(coef + 16), vld1_s16(quant + 16)));
-	int16x4_t rowC = vqrdmulh_s16(vld1_s16(kPrescale2R), vmul_s16(vld1_s16(coef + 20), vld1_s16(quant + 20)));
-	int16x4_t colD = vqrdmulh_s16(vld1_s16(kPrescale3L), vmul_s16(vld1_s16(coef + 24), vld1_s16(quant + 24)));
-	int16x4_t rowD = vqrdmulh_s16(vld1_s16(kPrescale3R), vmul_s16(vld1_s16(coef + 28), vld1_s16(quant + 28)));
-	int16x4_t colE = vqrdmulh_s16(vld1_s16(kPrescale0L), vmul_s16(vld1_s16(coef + 32), vld1_s16(quant + 32)));
-	int16x4_t rowE = vqrdmulh_s16(vld1_s16(kPrescale0R), vmul_s16(vld1_s16(coef + 36), vld1_s16(quant + 36)));
-	int16x4_t colF = vqrdmulh_s16(vld1_s16(kPrescale3L), vmul_s16(vld1_s16(coef + 40), vld1_s16(quant + 40)));
-	int16x4_t rowF = vqrdmulh_s16(vld1_s16(kPrescale3R), vmul_s16(vld1_s16(coef + 44), vld1_s16(quant + 44)));
-	int16x4_t colG = vqrdmulh_s16(vld1_s16(kPrescale2L), vmul_s16(vld1_s16(coef + 48), vld1_s16(quant + 48)));
-	int16x4_t rowG = vqrdmulh_s16(vld1_s16(kPrescale2R), vmul_s16(vld1_s16(coef + 52), vld1_s16(quant + 52)));
-	int16x4_t colH = vqrdmulh_s16(vld1_s16(kPrescale1L), vmul_s16(vld1_s16(coef + 56), vld1_s16(quant + 56)));
-	int16x4_t rowH = vqrdmulh_s16(vld1_s16(kPrescale1R), vmul_s16(vld1_s16(coef + 60), vld1_s16(quant + 60)));
+	const int16x4_t *c = (const int16x4_t *)coef;
+	const int16x4_t *q = (const int16x4_t *)quant;
+	int16x4_t p0L = { 0x1000, 0x1631, 0x14E8, 0x12D0 };
+	int16x4_t p0R = { 0x1000, 0x12D0, 0x14E8, 0x1631 };
+	int16x4_t p1L = { 0x1631, 0x1EC8, 0x1CFF, 0x1A19 };
+	int16x4_t p1R = { 0x1631, 0x1A19, 0x1CFF, 0x1EC8 };
+	int16x4_t p2L = { 0x14E8, 0x1CFF, 0x1B50, 0x1895 };
+	int16x4_t p2R = { 0x14E8, 0x1895, 0x1B50, 0x1CFF };
+	int16x4_t p3L = { 0x12D0, 0x1A19, 0x1895, 0x161F };
+	int16x4_t p3R = { 0x12D0, 0x161F, 0x1895, 0x1A19 };
+
+	int16x4_t colA = vqrdmulh_s16(p0L, vmul_s16(c[0],  q[0]));
+	int16x4_t rowA = vqrdmulh_s16(p0R, vmul_s16(c[1],  q[1]));
+	int16x4_t colB = vqrdmulh_s16(p1L, vmul_s16(c[2],  q[2]));
+	int16x4_t rowB = vqrdmulh_s16(p1R, vmul_s16(c[3],  q[3]));
+	int16x4_t colC = vqrdmulh_s16(p2L, vmul_s16(c[4],  q[4]));
+	int16x4_t rowC = vqrdmulh_s16(p2R, vmul_s16(c[5],  q[5]));
+	int16x4_t colD = vqrdmulh_s16(p3L, vmul_s16(c[6],  q[6]));
+	int16x4_t rowD = vqrdmulh_s16(p3R, vmul_s16(c[7],  q[7]));
+	int16x4_t colE = vqrdmulh_s16(p0L, vmul_s16(c[8],  q[8]));
+	int16x4_t rowE = vqrdmulh_s16(p0R, vmul_s16(c[9],  q[9]));
+	int16x4_t colF = vqrdmulh_s16(p3L, vmul_s16(c[10], q[10]));
+	int16x4_t rowF = vqrdmulh_s16(p3R, vmul_s16(c[11], q[11]));
+	int16x4_t colG = vqrdmulh_s16(p2L, vmul_s16(c[12], q[12]));
+	int16x4_t rowG = vqrdmulh_s16(p2R, vmul_s16(c[13], q[13]));
+	int16x4_t colH = vqrdmulh_s16(p1L, vmul_s16(c[14], q[14]));
+	int16x4_t rowH = vqrdmulh_s16(p1R, vmul_s16(c[15], q[15]));
 
 	/* Column pass */
 	idct1d8(&colA, &colB, &colC, &colD, &colE, &colF, &colG, &colH);
@@ -182,14 +168,25 @@ void jpegArmIdct8x8(const int16_t *coef, const int16_t *quant, uint8_t *out, int
 
 void jpegArmIdct8x8Half(const int16_t *coef, const int16_t *quant, uint8_t *out, int stride)
 {
-	int16x4_t colA = vqrdmulh_s16(vld1_s16(kPrescale0L), vmul_s16(vld1_s16(coef + 0),  vld1_s16(quant + 0)));
-	int16x4_t rowA = vqrdmulh_s16(vld1_s16(kPrescale0R), vmul_s16(vld1_s16(coef + 4),  vld1_s16(quant + 4)));
-	int16x4_t colB = vqrdmulh_s16(vld1_s16(kPrescale1L), vmul_s16(vld1_s16(coef + 8),  vld1_s16(quant + 8)));
-	int16x4_t rowB = vqrdmulh_s16(vld1_s16(kPrescale1R), vmul_s16(vld1_s16(coef + 12), vld1_s16(quant + 12)));
-	int16x4_t colC = vqrdmulh_s16(vld1_s16(kPrescale2L), vmul_s16(vld1_s16(coef + 16), vld1_s16(quant + 16)));
-	int16x4_t rowC = vqrdmulh_s16(vld1_s16(kPrescale2R), vmul_s16(vld1_s16(coef + 20), vld1_s16(quant + 20)));
-	int16x4_t colD = vqrdmulh_s16(vld1_s16(kPrescale3L), vmul_s16(vld1_s16(coef + 24), vld1_s16(quant + 24)));
-	int16x4_t rowD = vqrdmulh_s16(vld1_s16(kPrescale3R), vmul_s16(vld1_s16(coef + 28), vld1_s16(quant + 28)));
+	const int16x4_t *c = (const int16x4_t *)coef;
+	const int16x4_t *q = (const int16x4_t *)quant;
+	int16x4_t p0L = { 0x1000, 0x1631, 0x14E8, 0x12D0 };
+	int16x4_t p0R = { 0x1000, 0x12D0, 0x14E8, 0x1631 };
+	int16x4_t p1L = { 0x1631, 0x1EC8, 0x1CFF, 0x1A19 };
+	int16x4_t p1R = { 0x1631, 0x1A19, 0x1CFF, 0x1EC8 };
+	int16x4_t p2L = { 0x14E8, 0x1CFF, 0x1B50, 0x1895 };
+	int16x4_t p2R = { 0x14E8, 0x1895, 0x1B50, 0x1CFF };
+	int16x4_t p3L = { 0x12D0, 0x1A19, 0x1895, 0x161F };
+	int16x4_t p3R = { 0x12D0, 0x161F, 0x1895, 0x1A19 };
+
+	int16x4_t colA = vqrdmulh_s16(p0L, vmul_s16(c[0], q[0]));
+	int16x4_t rowA = vqrdmulh_s16(p0R, vmul_s16(c[1], q[1]));
+	int16x4_t colB = vqrdmulh_s16(p1L, vmul_s16(c[2], q[2]));
+	int16x4_t rowB = vqrdmulh_s16(p1R, vmul_s16(c[3], q[3]));
+	int16x4_t colC = vqrdmulh_s16(p2L, vmul_s16(c[4], q[4]));
+	int16x4_t rowC = vqrdmulh_s16(p2R, vmul_s16(c[5], q[5]));
+	int16x4_t colD = vqrdmulh_s16(p3L, vmul_s16(c[6], q[6]));
+	int16x4_t rowD = vqrdmulh_s16(p3R, vmul_s16(c[7], q[7]));
 	int16x4_t colE, colF, colG, colH;
 	int16x4_t rowE, rowF, rowG, rowH;
 
@@ -240,22 +237,28 @@ static inline void idct1d4(int16x4_t *valA, int16x4_t *valB, int16x4_t *valC, in
 
 void jpegArmIdct4x4(const int16_t *coef, const int16_t *quant, uint8_t *out, int stride)
 {
-	int16x4_t sEven = vld1_s16(kPrescale4x4Even);
-	int16x4_t sOdd  = vld1_s16(kPrescale4x4Odd);
+	const int16x4_t *c = (const int16x4_t *)coef;
+	const int16x4_t *q = (const int16x4_t *)quant;
+	int16x4_t sEven = { 0x1000, 0x14E8, 0x1000, 0x14E8 };
+	int16x4_t sOdd  = { 0x14E8, 0x1B50, 0x14E8, 0x1B50 };
 
-	int16x4_t rowA = vqrdmulh_s16(sEven, vmul_s16(vld1_s16(coef + 0),  vld1_s16(quant + 0)));
-	int16x4_t rowB = vqrdmulh_s16(sOdd,  vmul_s16(vld1_s16(coef + 8),  vld1_s16(quant + 8)));
-	int16x4_t rowC = vqrdmulh_s16(sEven, vmul_s16(vld1_s16(coef + 16), vld1_s16(quant + 16)));
-	int16x4_t rowD = vqrdmulh_s16(sOdd,  vmul_s16(vld1_s16(coef + 24), vld1_s16(quant + 24)));
+	int16x4_t rowA = vqrdmulh_s16(sEven, vmul_s16(c[0], q[0]));
+	int16x4_t rowB = vqrdmulh_s16(sOdd,  vmul_s16(c[2], q[2]));
+	int16x4_t rowC = vqrdmulh_s16(sEven, vmul_s16(c[4], q[4]));
+	int16x4_t rowD = vqrdmulh_s16(sOdd,  vmul_s16(c[6], q[6]));
 
 	idct1d4(&rowA, &rowB, &rowC, &rowD);
 	transpose4x4_s16(&rowA, &rowB, &rowC, &rowD);
 	idct1d4(&rowA, &rowB, &rowC, &rowD);
 	transpose4x4_s16(&rowA, &rowB, &rowC, &rowD);
 
-	int16x8_t bias128 = vdupq_n_s16(128);
-	uint8x8_t top = vqmovun_s16(vqaddq_s16(vcombine_s16(rowA, rowB), bias128));
-	uint8x8_t bot = vqmovun_s16(vqaddq_s16(vcombine_s16(rowC, rowD), bias128));
+	int16x4_t bias128 = vdup_n_s16(128);
+	rowA = vqadd_s16(rowA, bias128);
+	rowB = vqadd_s16(rowB, bias128);
+	rowC = vqadd_s16(rowC, bias128);
+	rowD = vqadd_s16(rowD, bias128);
+	uint8x8_t top = vqmovun_s16(vcombine_s16(rowA, rowB));
+	uint8x8_t bot = vqmovun_s16(vcombine_s16(rowC, rowD));
 
 	vst1_lane_u32((uint32_t *)(out + 0 * stride), vreinterpret_u32_u8(top), 0);
 	vst1_lane_u32((uint32_t *)(out + 1 * stride), vreinterpret_u32_u8(top), 1);
@@ -265,17 +268,27 @@ void jpegArmIdct4x4(const int16_t *coef, const int16_t *quant, uint8_t *out, int
 
 void jpegArmIdct2x2(const int16_t *coef, const int16_t *quant, uint8_t *out, int stride)
 {
-	int16x4_t rowA = vmul_s16(vld1_s16(coef + 0), vld1_s16(quant + 0));
-	int16x4_t rowB = vmul_s16(vld1_s16(coef + 8), vld1_s16(quant + 8));
+	const int16x4_t *c = (const int16x4_t *)coef;
+	const int16x4_t *q = (const int16x4_t *)quant;
+	int16x4_t rowA = vmul_s16(c[0], q[0]);
+	int16x4_t rowB = vmul_s16(c[2], q[2]);
 
-	int16x4x2_t termA = vtrn_s16(vqadd_s16(rowA, rowB), vqsub_s16(rowA, rowB));
-	int16x4_t a = termA.val[0];
-	int16x4_t b = termA.val[1];
-	int16x4x2_t termB = vtrn_s16(vqadd_s16(a, b), vqsub_s16(a, b));
+	int16x4_t sumA = vqadd_s16(rowA, rowB);
+	int16x4_t diffA = vqsub_s16(rowA, rowB);
+	int16x4x2_t trnA = vtrn_s16(sumA, diffA);
+	int16x4_t a = vreinterpret_s16_s32(vtrn_s32(vreinterpret_s32_s16(trnA.val[0]), vreinterpret_s32_s16(trnA.val[0])).val[0]);
+	int16x4_t b = vreinterpret_s16_s32(vtrn_s32(vreinterpret_s32_s16(trnA.val[1]), vreinterpret_s32_s16(trnA.val[1])).val[0]);
 
-	int16x8_t bias = vdupq_n_s16(1024);
-	int16x8_t combined = vcombine_s16(termB.val[0], termB.val[1]);
-	uint8x8_t pix = vqrshrun_n_s16(vqaddq_s16(combined, bias), 3);
+	int16x4_t sumB = vqadd_s16(a, b);
+	int16x4_t diffB = vqsub_s16(a, b);
+	int16x4x2_t trnB = vtrn_s16(sumB, diffB);
+	int16x4_t outA = vreinterpret_s16_s32(vtrn_s32(vreinterpret_s32_s16(trnB.val[0]), vreinterpret_s32_s16(trnB.val[0])).val[0]);
+	int16x4_t outB = vreinterpret_s16_s32(vtrn_s32(vreinterpret_s32_s16(trnB.val[1]), vreinterpret_s32_s16(trnB.val[1])).val[0]);
+
+	int16x4_t bias = vdup_n_s16(1024);
+	outA = vqadd_s16(outA, bias);
+	outB = vqadd_s16(outB, bias);
+	uint8x8_t pix = vqrshrun_n_s16(vcombine_s16(outA, outB), 3);
 
 	vst1_lane_u16((uint16_t *)(out + 0 * stride), vreinterpret_u16_u8(pix), 0);
 	vst1_lane_u16((uint16_t *)(out + 1 * stride), vreinterpret_u16_u8(pix), 2);
@@ -340,8 +353,10 @@ void jpegArmDequantAndIdctBlock(JpegArmDecoder *dec, int skipOutput)
 
 int jpegArmIdctProgressiveRowYCbCr(JpegArmDecoder *dec)
 {
-	uint32_t activeCols = (dec->curMcuRow < (int)dec->regionStartY) ? 0U : (uint32_t)dec->regionWidthMcu;
+	uint32_t activeCols = (uint32_t)dec->regionWidthMcu;
 	int col = dec->mcuColOffset;
+	if (dec->curMcuRow < (int)dec->regionStartY)
+		activeCols = 0U;
 
 	do {
 		jpegArmDequantAndIdctBlock(dec, (uint32_t)col >= activeCols);
@@ -355,9 +370,8 @@ int jpegArmIdctProgressiveRowYCbCr(JpegArmDecoder *dec)
 static inline void cscStore4Rgba(uint8_t *dst, int remaining,
 	int16x4_t yVec, int16x4_t cbVec, int16x4_t crVec, int16x4_t mat)
 {
-	int16x4_t minusHalfRange = vdup_n_s16(-128);
-	int16x4_t cb = vshl_n_s16(vadd_s16(cbVec, minusHalfRange), 2);
-	int16x4_t cr = vshl_n_s16(vadd_s16(crVec, minusHalfRange), 2);
+	int16x4_t cb = vshl_n_s16(cbVec - vdup_n_s16(128), 2);
+	int16x4_t cr = vshl_n_s16(crVec - vdup_n_s16(128), 2);
 
 	int16x4_t b = vqadd_s16(yVec, vqrdmulh_lane_s16(cb, mat, 3));
 	int16x4_t g = vqadd_s16(vqadd_s16(yVec, vqrdmulh_lane_s16(cb, mat, 1)), vqrdmulh_lane_s16(cr, mat, 2));
@@ -372,27 +386,35 @@ static inline void cscStore4Rgba(uint8_t *dst, int remaining,
 	tbl.val[0] = bg;
 	tbl.val[1] = ra;
 
-	static const uint8_t kPosA[8] = { 8, 4, 0, 12, 9, 5, 1, 13 };
-	static const uint8_t kPosB[8] = { 10, 6, 2, 14, 11, 7, 3, 15 };
-	uint8x8_t pairAB = vtbl2_u8(tbl, vld1_u8(kPosA));
-	uint8x8_t pairCD = vtbl2_u8(tbl, vld1_u8(kPosB));
+	uint8x8_t posA = vcreate_u8(0x0D0105090C000408ULL);
+	uint8x8_t posB = vcreate_u8(0x0F03070B0E02060AULL);
+	uint8x8_t pairAB = vtbl2_u8(tbl, posA);
+	uint8x8_t pairCD = vtbl2_u8(tbl, posB);
 
 	if (remaining >= 4) {
-		vst1_u8(dst, pairAB);
-		vst1_u8(dst + 8, pairCD);
+		uint8x8_t *pixels = (uint8x8_t *)dst;
+		pixels[0] = pairAB;
+		pixels[1] = pairCD;
 	} else {
-		uint32_t *out32 = (uint32_t *)dst;
-		out32[0] = vget_lane_u32(vreinterpret_u32_u8(pairAB), 0);
+		vst1_lane_u32((uint32_t *)dst, vreinterpret_u32_u8(pairAB), 0);
 		if (remaining >= 2) {
-			out32[1] = vget_lane_u32(vreinterpret_u32_u8(pairAB), 1);
+			vst1_lane_u32((uint32_t *)(dst + 4), vreinterpret_u32_u8(pairAB), 1);
 			if (remaining == 3)
-				out32[2] = vget_lane_u32(vreinterpret_u32_u8(pairCD), 0);
+				vst1_lane_u32((uint32_t *)(dst + 8), vreinterpret_u32_u8(pairCD), 0);
 		}
 	}
 }
 
 void jpegArmCscYCbCrH4ToRgba(JpegArmDecoder *dec)
 {
+	uint32_t yStride = dec->components[0].outStride;
+	uint32_t cStride = dec->components[1].outStride;
+	uint8_t *dstRow = dec->rgbaCurPtr;
+	int rowCount = dec->rgbaRowHeight;
+	uint8_t vMask = dec->vSampMask;
+	const uint8_t *yRow = dec->components[0].outPtr;
+	const uint8_t *cbRow = dec->components[1].outPtr;
+	const uint8_t *crRow = dec->components[2].outPtr;
 	int width = (int)dec->mcuPixelWidth;
 	int curX = (int)dec->rgbaCurX;
 	int totalWidth = (int)dec->rgbaWidth;
@@ -403,35 +425,33 @@ void jpegArmCscYCbCrH4ToRgba(JpegArmDecoder *dec)
 			return;
 	}
 
-	uint32_t yStride = dec->components[0].outStride;
-	uint32_t cStride = dec->components[1].outStride;
-	uint8_t *dstRow = dec->rgbaCurPtr;
-	int rowCount = dec->rgbaRowHeight;
-	uint8_t vMask = dec->vSampMask;
-	const uint8_t *yRow = dec->components[0].outPtr;
-	const uint8_t *cbRow = dec->components[1].outPtr;
-	const uint8_t *crRow = dec->components[2].outPtr;
-	int16x4_t mat = vld1_s16(kCscMatrix);
+	int16x4_t mat = vcreate_s16(0x38B4E927F4FE2CDDULL);
+	int16x4_t yHi = vdup_n_s16(0);
+	uint8x8_t dupU8ToS16 = vreinterpret_u8_u16(vdup_n_u16(0x2000));
 
-	for (int row = 0; row < rowCount; row++) {
-		int16x4_t yHi = vdup_n_s16(0);
+	int row = 0;
+	do {
 		int cIdx = 0;
 		uint8_t *dst = dstRow;
+		int x = 0;
 
-		for (int x = 0; x < width; x += 4, cIdx++, dst += 16) {
+		do {
 			int16x4_t yLo;
 			if ((x & 4) == 0) {
-				uint16x8_t luma16 = vmovl_u8(vld1_u8(yRow + x));
+				uint16x8_t luma16 = vmovl_u8(*(const uint8x8_t *)(yRow + x));
 				yLo = vreinterpret_s16_u16(vget_low_u16(luma16));
 				yHi = vreinterpret_s16_u16(vget_high_u16(luma16));
 			} else {
 				yLo = yHi;
 			}
 
-			int16x4_t cb = vdup_n_s16((int16_t)cbRow[cIdx]);
-			int16x4_t cr = vdup_n_s16((int16_t)crRow[cIdx]);
+			int16x4_t cb = vreinterpret_s16_u8(vtbl1_u8(vdup_n_u8(cbRow[cIdx]), dupU8ToS16));
+			int16x4_t cr = vreinterpret_s16_u8(vtbl1_u8(vdup_n_u8(crRow[cIdx]), dupU8ToS16));
 			cscStore4Rgba(dst, width - x, yLo, cb, cr, mat);
-		}
+			x += 4;
+			cIdx++;
+			dst += 16;
+		} while (x < width);
 
 		yRow += yStride;
 		if ((row & vMask) == vMask) {
@@ -439,7 +459,8 @@ void jpegArmCscYCbCrH4ToRgba(JpegArmDecoder *dec)
 			crRow += cStride;
 		}
 		dstRow += 4 * dec->rgbaWidth;
-	}
+		row++;
+	} while (row < rowCount);
 
 	dec->rgbaCurX += (uint32_t)width;
 	dec->rgbaCurPtr += 4 * width;
@@ -447,6 +468,14 @@ void jpegArmCscYCbCrH4ToRgba(JpegArmDecoder *dec)
 
 void jpegArmCscYCbCrH2ToRgba(JpegArmDecoder *dec)
 {
+	uint32_t yStride = dec->components[0].outStride;
+	uint32_t cStride = dec->components[1].outStride;
+	uint8_t *dstRow = dec->rgbaCurPtr;
+	int rowCount = dec->rgbaRowHeight;
+	uint8_t vMask = dec->vSampMask;
+	const uint8_t *yRow = dec->components[0].outPtr;
+	const uint8_t *cbRow = dec->components[1].outPtr;
+	const uint8_t *crRow = dec->components[2].outPtr;
 	int width = (int)dec->mcuPixelWidth;
 	int curX = (int)dec->rgbaCurX;
 	int totalWidth = (int)dec->rgbaWidth;
@@ -457,35 +486,35 @@ void jpegArmCscYCbCrH2ToRgba(JpegArmDecoder *dec)
 			return;
 	}
 
-	uint32_t yStride = dec->components[0].outStride;
-	uint32_t cStride = dec->components[1].outStride;
-	uint8_t *dstRow = dec->rgbaCurPtr;
-	int rowCount = dec->rgbaRowHeight;
-	uint8_t vMask = dec->vSampMask;
-	const uint8_t *yRow = dec->components[0].outPtr;
-	const uint8_t *cbRow = dec->components[1].outPtr;
-	const uint8_t *crRow = dec->components[2].outPtr;
-	int16x4_t mat = vld1_s16(kCscMatrix);
+	int16x4_t mat = vcreate_s16(0x38B4E927F4FE2CDDULL);
+	int16x4_t yHi = vdup_n_s16(0);
+	uint8x8_t dupH2ToS16 = vcreate_u8(0x2001200120002000ULL);
 
-	for (int row = 0; row < rowCount; row++) {
-		int16x4_t yHi = vdup_n_s16(0);
+	int row = 0;
+	do {
 		int cIdx = 0;
 		uint8_t *dst = dstRow;
+		int x = 0;
 
-		for (int x = 0; x < width; x += 4, cIdx += 2, dst += 16) {
+		do {
 			int16x4_t yLo;
 			if ((x & 4) == 0) {
-				uint16x8_t luma16 = vmovl_u8(vld1_u8(yRow + x));
+				uint16x8_t luma16 = vmovl_u8(*(const uint8x8_t *)(yRow + x));
 				yLo = vreinterpret_s16_u16(vget_low_u16(luma16));
 				yHi = vreinterpret_s16_u16(vget_high_u16(luma16));
 			} else {
 				yLo = yHi;
 			}
 
-			int16_t cbVals[4] = { cbRow[cIdx], cbRow[cIdx], cbRow[cIdx + 1], cbRow[cIdx + 1] };
-			int16_t crVals[4] = { crRow[cIdx], crRow[cIdx], crRow[cIdx + 1], crRow[cIdx + 1] };
-			cscStore4Rgba(dst, width - x, yLo, vld1_s16(cbVals), vld1_s16(crVals), mat);
-		}
+			uint16_t cbPair = *(const uint16_t *)(cbRow + cIdx);
+			uint16_t crPair = *(const uint16_t *)(crRow + cIdx);
+			int16x4_t cb = vreinterpret_s16_u8(vtbl1_u8(vreinterpret_u8_u16(vdup_n_u16(cbPair)), dupH2ToS16));
+			int16x4_t cr = vreinterpret_s16_u8(vtbl1_u8(vreinterpret_u8_u16(vdup_n_u16(crPair)), dupH2ToS16));
+			cscStore4Rgba(dst, width - x, yLo, cb, cr, mat);
+			x += 4;
+			cIdx += 2;
+			dst += 16;
+		} while (x < width);
 
 		yRow += yStride;
 		if ((row & vMask) == vMask) {
@@ -493,7 +522,8 @@ void jpegArmCscYCbCrH2ToRgba(JpegArmDecoder *dec)
 			crRow += cStride;
 		}
 		dstRow += 4 * dec->rgbaWidth;
-	}
+		row++;
+	} while (row < rowCount);
 
 	dec->rgbaCurX += (uint32_t)width;
 	dec->rgbaCurPtr += 4 * width;
@@ -501,6 +531,14 @@ void jpegArmCscYCbCrH2ToRgba(JpegArmDecoder *dec)
 
 void jpegArmCscYCbCrH1ToRgba(JpegArmDecoder *dec)
 {
+	uint32_t yStride = dec->components[0].outStride;
+	uint32_t cStride = dec->components[1].outStride;
+	uint8_t *dstRow = dec->rgbaCurPtr;
+	int rowCount = dec->rgbaRowHeight;
+	uint8_t vMask = dec->vSampMask;
+	const uint8_t *yRow = dec->components[0].outPtr;
+	const uint8_t *cbRow = dec->components[1].outPtr;
+	const uint8_t *crRow = dec->components[2].outPtr;
 	int width = (int)dec->mcuPixelWidth;
 	int curX = (int)dec->rgbaCurX;
 	int totalWidth = (int)dec->rgbaWidth;
@@ -511,28 +549,22 @@ void jpegArmCscYCbCrH1ToRgba(JpegArmDecoder *dec)
 			return;
 	}
 
-	uint32_t yStride = dec->components[0].outStride;
-	uint32_t cStride = dec->components[1].outStride;
-	uint8_t *dstRow = dec->rgbaCurPtr;
-	int rowCount = dec->rgbaRowHeight;
-	uint8_t vMask = dec->vSampMask;
-	const uint8_t *yRow = dec->components[0].outPtr;
-	const uint8_t *cbRow = dec->components[1].outPtr;
-	const uint8_t *crRow = dec->components[2].outPtr;
-	int16x4_t mat = vld1_s16(kCscMatrix);
+	int16x4_t mat = vcreate_s16(0x38B4E927F4FE2CDDULL);
+	int16x4_t yHi = vdup_n_s16(-128);
+	int16x4_t cbHi = vdup_n_s16(-128);
+	int16x4_t crHi = vdup_n_s16(-128);
 
-	for (int row = 0; row < rowCount; row++) {
-		int16x4_t yHi = vdup_n_s16(0);
-		int16x4_t cbHi = vdup_n_s16(0);
-		int16x4_t crHi = vdup_n_s16(0);
+	int row = 0;
+	do {
 		uint8_t *dst = dstRow;
+		int x = 0;
 
-		for (int x = 0; x < width; x += 4, dst += 16) {
+		do {
 			int16x4_t yLo, cbLo, crLo;
 			if ((x & 4) == 0) {
-				uint16x8_t luma16  = vmovl_u8(vld1_u8(yRow + x));
-				uint16x8_t cb16 = vmovl_u8(vld1_u8(cbRow + x));
-				uint16x8_t cr16 = vmovl_u8(vld1_u8(crRow + x));
+				uint16x8_t luma16 = vmovl_u8(*(const uint8x8_t *)(yRow + x));
+				uint16x8_t cb16 = vmovl_u8(*(const uint8x8_t *)(cbRow + x));
+				uint16x8_t cr16 = vmovl_u8(*(const uint8x8_t *)(crRow + x));
 				yLo  = vreinterpret_s16_u16(vget_low_u16(luma16));
 				yHi  = vreinterpret_s16_u16(vget_high_u16(luma16));
 				cbLo = vreinterpret_s16_u16(vget_low_u16(cb16));
@@ -546,7 +578,9 @@ void jpegArmCscYCbCrH1ToRgba(JpegArmDecoder *dec)
 			}
 
 			cscStore4Rgba(dst, width - x, yLo, cbLo, crLo, mat);
-		}
+			x += 4;
+			dst += 16;
+		} while (x < width);
 
 		yRow += yStride;
 		if ((row & vMask) == vMask) {
@@ -554,7 +588,8 @@ void jpegArmCscYCbCrH1ToRgba(JpegArmDecoder *dec)
 			crRow += cStride;
 		}
 		dstRow += 4 * dec->rgbaWidth;
-	}
+		row++;
+	} while (row < rowCount);
 
 	dec->rgbaCurX += (uint32_t)width;
 	dec->rgbaCurPtr += 4 * width;
@@ -564,7 +599,9 @@ int jpegArmIdctProgressiveRowRgba(JpegArmDecoder *dec)
 {
 	uint8_t mcuBuf[3076];
 	void (*cscFn)(JpegArmDecoder *);
-	uint32_t activeCols = (dec->curMcuRow < (int)dec->regionStartY) ? 0U : (uint32_t)dec->regionWidthMcu;
+	uint32_t activeCols = (uint32_t)dec->regionWidthMcu;
+	if (dec->curMcuRow < (int)dec->regionStartY)
+		activeCols = 0U;
 	int col = dec->mcuColOffset;
 
 	if (dec->hSampMask == 0)
@@ -574,19 +611,22 @@ int jpegArmIdctProgressiveRowRgba(JpegArmDecoder *dec)
 	else
 		cscFn = jpegArmCscYCbCrH4ToRgba;
 
-	uint8_t *plane0 = mcuBuf;
-	uint8_t *plane1 = plane0 + dec->components[0].outStride * dec->components[0].outHeight;
-	uint8_t *plane2 = plane1 + dec->components[1].outStride * dec->components[1].outHeight;
-	uint8_t *plane3 = plane2 + dec->components[2].outStride * dec->components[2].outHeight;
+	uint8_t *planes[4];
+	uint8_t *ptr = mcuBuf;
+	for (int i = 0; i < 3; i++) {
+		dec->components[i].outPtr = ptr;
+		planes[i] = ptr;
+		ptr += dec->components[i].outStride * dec->components[i].outHeight;
+	}
+	dec->components[3].outPtr = ptr;
+	planes[3] = ptr;
 
-	dec->components[0].outPtr = plane0;
-	dec->components[1].outPtr = plane1;
-	dec->components[2].outPtr = plane2;
-	dec->components[3].outPtr = plane3;
+	int rgbaH = (int)dec->rgbaHeight;
+	int rowHeight = (int)dec->components[0].outHeight;
+	int curY = (int)dec->rgbaCurY;
 
-	uint32_t rowHeight = dec->components[0].outHeight;
-	if (dec->rgbaCurY + rowHeight > dec->rgbaHeight)
-		rowHeight = dec->rgbaHeight - dec->rgbaCurY;
+	if (curY + rowHeight > rgbaH)
+		rowHeight = rgbaH - curY;
 	dec->rgbaRowHeight = (int16_t)rowHeight;
 
 	if (col + (int)dec->regionStartX == 0) {
@@ -596,10 +636,10 @@ int jpegArmIdctProgressiveRowRgba(JpegArmDecoder *dec)
 
 	do {
 		jpegArmDequantAndIdctBlock(dec, (uint32_t)col >= activeCols);
-		dec->components[0].outPtr = plane0;
-		dec->components[1].outPtr = plane1;
-		dec->components[2].outPtr = plane2;
-		dec->components[3].outPtr = plane3;
+		dec->components[0].outPtr = planes[0];
+		dec->components[1].outPtr = planes[1];
+		dec->components[2].outPtr = planes[2];
+		dec->components[3].outPtr = planes[3];
 		if (dec->rgbaRowHeight > 0)
 			cscFn(dec);
 		col++;

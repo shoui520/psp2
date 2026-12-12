@@ -56,10 +56,12 @@ static inline int decodeColorSpacePublic(uint32_t code)
 	uint32_t v = code & 3U;
 	if (v == 0U)
 		return 0;
-	if ((code & 0x0CU) == 0U || (code & 0xF0U) == 0U)
-		return (int)(code & 0xF0U);
+	if ((code & 0x0CU) == 0U)
+		return 0;
+	if ((code & 0xF0U) == 0U)
+		return 0;
 	uint32_t h = (code >> 2) & 3U;
-	return (int)(((code >> 4) << 16) | ((1U << (h - 1U)) << 8) | (1U << (v - 1U)));
+	return (int)((((code >> 4) & 0x0FU) << 16) | ((1U << (h - 1U)) << 8) | (1U << (v - 1U)));
 }
 
 static inline uint8_t makeDecodeFlags(int decodeMode, int isRgba)
@@ -98,24 +100,25 @@ static inline void resetDecoderTables(JpegArmDecoder *dec)
 	dec->restartCountdown = 0;
 	dec->coefBufBase = NULL;
 	for (int i = 0; i < 4; i++) {
-		dec->huffTables[i][0].valid = 0;
 		dec->huffTables[i][1].valid = 0;
-		dec->components[i].blocksPerMcu = 0;
+		dec->huffTables[i][0].valid = 0;
 	}
+	for (int i = 0; i < 4; i++)
+		dec->components[i].blocksPerMcu = 0;
 }
 
 static inline int findSoiMarker(const uint8_t *buf, SceSize size, SceSize *offsetOut)
 {
-	if (size <= 1U)
+	if (size == 1U)
 		return SCE_JPEGARM_ERROR_NO_SOI;
 
 	SceSize pos = 0;
-	while (buf[pos + 1] != 0xD8) {
-		pos += (buf[pos + 1] == 0xFF) ? 2U : 1U;
-		if (pos >= size - 1U)
+	for (uint8_t b = buf[1]; b != 0xD8; b = buf[pos + 1]) {
+		pos += (b == 0xFF) ? 2U : 1U;
+		if (size - 1U <= pos)
 			return SCE_JPEGARM_ERROR_NO_SOI;
 	}
-	if (buf[pos] != 0xFF || pos + 2U == size)
+	if (buf[pos] != 0xFF || size == pos + 2U)
 		return SCE_JPEGARM_ERROR_NO_SOI;
 
 	*offsetOut = pos + 2U;
@@ -124,32 +127,43 @@ static inline int findSoiMarker(const uint8_t *buf, SceSize size, SceSize *offse
 
 static inline void setupMcuBlockSteps(JpegArmDecoder *dec, uint32_t yStride, int blockSize, uint32_t *numYBlocksOut)
 {
-	uint32_t numY = dec->components[0].blocksPerMcu;
+	int numY;
 	switch (dec->colorSpaceCode & 0x0F) {
 	case 5:
 	case 9:
-	case 13:
-		for (uint32_t i = 0; i < numY; i++)
-			dec->mcuBlockSteps[i] = blockSize;
-		break;
-	case 10:
-		dec->mcuBlockSteps[0] = blockSize;
-		dec->mcuBlockSteps[1] = (int32_t)(blockSize * yStride) - blockSize;
-		dec->mcuBlockSteps[2] = blockSize;
-		dec->mcuBlockSteps[3] = blockSize - (int32_t)(blockSize * yStride);
-		break;
-	default:
-		if (numY > 1U) {
-			int32_t rowBytes = (int32_t)(blockSize * yStride);
-			for (uint32_t i = 0; i < numY - 1U; i++)
-				dec->mcuBlockSteps[i] = rowBytes;
-			dec->mcuBlockSteps[numY - 1U] = blockSize - rowBytes * (int32_t)(numY - 1U);
-		} else {
-			dec->mcuBlockSteps[0] = blockSize;
-		}
+	case 13: {
+		numY = (int)dec->components[0].blocksPerMcu;
+		int32_t *stepPtr = dec->mcuBlockSteps;
+		for (int i = 0; i < numY; i++)
+			*stepPtr++ = blockSize;
 		break;
 	}
-	*numYBlocksOut = numY;
+	case 10: {
+		uint32_t rowBytes = yStride * (uint32_t)blockSize;
+		dec->mcuBlockSteps[0] = blockSize;
+		dec->mcuBlockSteps[2] = blockSize;
+		dec->mcuBlockSteps[1] = (int32_t)(rowBytes - (uint32_t)blockSize);
+		dec->mcuBlockSteps[3] = (int32_t)((uint32_t)blockSize - rowBytes);
+		numY = (int)dec->components[0].blocksPerMcu;
+		break;
+	}
+	default: {
+		numY = (int)dec->components[0].blocksPerMcu;
+		int lastIdx = 0;
+		int32_t offset = 0;
+		if (numY > 1) {
+			int32_t rowBytes = (int32_t)(blockSize * (int)yStride);
+			for (int i = 0; i < numY - 1; i++) {
+				dec->mcuBlockSteps[i] = rowBytes;
+				offset += rowBytes;
+				lastIdx++;
+			}
+		}
+		dec->mcuBlockSteps[lastIdx] = blockSize - offset;
+		break;
+	}
+	}
+	*numYBlocksOut = (uint32_t)numY;
 }
 
 /* =========================================================================
@@ -159,10 +173,13 @@ static inline void setupMcuBlockSteps(JpegArmDecoder *dec, uint32_t yStride, int
 int sceJpegArmDecodeMJpegYCbCr(const SceUInt8 *pJpeg, SceSize isize, SceUInt8 *pYCbCr, SceSize osize,
 	int decodeMode, void *pCoefBuffer, SceSize coefBufferSize)
 {
+	int outColorSpace;
 	if (pYCbCr == NULL || pJpeg == NULL || (((uintptr_t)pYCbCr | (uintptr_t)pCoefBuffer) & 7U) != 0U)
 		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 	if (osize == 0U || isize == 0U)
 		return SCE_JPEGARM_ERROR_MEMORY_SIZE;
+
+	uint8_t flags = makeDecodeFlags(decodeMode, 0);
 	if ((decodeMode & 4) != 0)
 		return SCE_JPEGARM_ERROR_INVALID_COLOR_FORMAT;
 
@@ -171,28 +188,28 @@ int sceJpegArmDecodeMJpegYCbCr(const SceUInt8 *pJpeg, SceSize isize, SceUInt8 *p
 	if (err < 0)
 		return err;
 
-	uint8_t flags = makeDecodeFlags(decodeMode, 0);
 	return jpegArmDecodeFullFrame(pJpeg, isize, pYCbCr, osize, flags, downscale,
-		NULL, pCoefBuffer, coefBufferSize);
+		&outColorSpace, pCoefBuffer, coefBufferSize);
 }
 
 int sceJpegArmDecodeMJpeg(const SceUInt8 *pJpeg, SceSize isize, void *pRGBA, SceSize osize,
 	int decodeMode, void *pCoefBuffer, SceSize coefBufferSize)
 {
+	int outColorSpace;
 	if (pRGBA == NULL || pJpeg == NULL ||
 		(((uintptr_t)pRGBA & 3U) != 0U) || (((uintptr_t)pCoefBuffer & 7U) != 0U))
 		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 	if (osize == 0U || isize == 0U)
 		return SCE_JPEGARM_ERROR_MEMORY_SIZE;
 
+	uint8_t flags = makeDecodeFlags(decodeMode, 1);
 	int downscale;
 	int err = extractDownscale(decodeMode, &downscale);
 	if (err < 0)
 		return err;
 
-	uint8_t flags = makeDecodeFlags(decodeMode, 1);
 	return jpegArmDecodeFullFrame(pJpeg, isize, (uint8_t *)pRGBA, osize, flags, downscale,
-		NULL, pCoefBuffer, coefBufferSize);
+		&outColorSpace, pCoefBuffer, coefBufferSize);
 }
 
 int sceJpegArmGetOutputInfo(const SceUInt8 *pJpeg, SceSize isize, int outputFormat, int decodeMode,
@@ -204,6 +221,8 @@ int sceJpegArmGetOutputInfo(const SceUInt8 *pJpeg, SceSize isize, int outputForm
 		return SCE_JPEGARM_ERROR_MEMORY_SIZE;
 	if ((uint32_t)(outputFormat + 1) > 1U)
 		return SCE_JPEGARM_ERROR_INVALID_COLOR_FORMAT;
+
+	uint8_t flags = makeDecodeFlags(decodeMode, outputFormat == 0);
 	if ((decodeMode & 4) != 0 && outputFormat != 0)
 		return SCE_JPEGARM_ERROR_INVALID_COLOR_FORMAT;
 
@@ -212,7 +231,6 @@ int sceJpegArmGetOutputInfo(const SceUInt8 *pJpeg, SceSize isize, int outputForm
 	if (err < 0)
 		return err;
 
-	uint8_t flags = makeDecodeFlags(decodeMode, outputFormat == 0);
 	int ret = jpegArmGetOutputInfoInternal(pJpeg, isize, flags, downscale, outputFormat, pOutputInfo);
 	pOutputInfo->colorSpace = decodeColorSpacePublic((uint32_t)pOutputInfo->colorSpace);
 	return ret;
@@ -271,8 +289,8 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 			return SCE_JPEGARM_ERROR_INVALID_POINTER;
 	}
 
-	int ret;
-	SceSize coefSize = 0;
+	int ret = 0;
+	SceSize coefSize;
 
 	if (state <= 1U) {
 		int hdrRet;
@@ -288,6 +306,7 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 				return ret;
 
 			uint8_t flags = makeDecodeFlags(pCtrl->decodeMode, outputFormat == 0);
+			ret = 0;
 			hdrRet = jpegArmInitAndParseHeader(dec, streamBuf, pCtrl->streamBufferSize,
 				downscale, flags, 1, &coefSize);
 		} else {
@@ -309,6 +328,8 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 			hdrRet = jpegArmParseHeaderAndSos(dec, &coefSize);
 		}
 
+		int finalRet;
+		uint32_t nextState;
 		if (hdrRet < 0) {
 			if (hdrRet == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
 				ret = jpegArmGetSplitWriteBuffer(dec, &pCtrl->pWriteBuffer, &pCtrl->writeBufferSize);
@@ -316,249 +337,302 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 					pCtrl->state = 5;
 					return ret;
 				}
-				pCtrl->state = 1;
-				return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
+				nextState = 1;
+				finalRet = hdrRet;
+			} else {
+				pCtrl->outputInfo.colorSpace = dec->colorSpaceCode;
+				nextState = 5;
+				finalRet = hdrRet;
 			}
-			pCtrl->outputInfo.colorSpace = dec->colorSpaceCode;
-			pCtrl->state = 5;
-			if (hdrRet == SCE_JPEGARM_ERROR_UNSUPPORT_SAMPLING || hdrRet == SCE_JPEGARM_ERROR_UNSUPPORT_COLORSPACE)
-				pCtrl->outputInfo.colorSpace = decodeColorSpacePublic((uint32_t)pCtrl->outputInfo.colorSpace);
-			return hdrRet;
-		}
-
-		jpegArmFillOutputInfo(dec, outputFormat, (SceSize)hdrRet, coefSize, &pCtrl->outputInfo);
-		pCtrl->writeBufferSize = 0;
-		pCtrl->regionX = 0;
-		pCtrl->regionY = 0;
-
-		if (outputFormat != 0) {
-			uint16_t w = (uint16_t)pCtrl->outputInfo.pitch[0].x;
-			uint16_t h = (pCtrl->splitMode != 0)
-				? (uint16_t)(1U << ((dec->colorSpaceCode & 3U) + 2U - dec->components[0].downscaleShift))
-				: (uint16_t)pCtrl->outputInfo.pitch[0].y;
-			pCtrl->regionWidth = w;
-			pCtrl->regionHeight = h;
-			pCtrl->planeSize[0] = (SceSize)w * h;
-			uint32_t cw = w >> (((dec->colorSpaceCode >> 2) & 3U) - 1U);
-			uint32_t ch = h >> ((dec->colorSpaceCode & 3U) - 1U);
-			pCtrl->planeSize[1] = cw * ch;
-			pCtrl->planeSize[2] = cw * ch;
-			pCtrl->planeSize[3] = 0;
 		} else {
-			uint16_t w = (uint16_t)(pCtrl->outputInfo.pitch[0].x >> 2);
-			uint16_t h = (pCtrl->splitMode != 0)
-				? (uint16_t)dec->components[0].outHeight
-				: (uint16_t)pCtrl->outputInfo.pitch[0].y;
-			pCtrl->regionWidth = w;
-			pCtrl->regionHeight = h;
-			pCtrl->planeSize[0] = (SceSize)w * h * 4U;
-			pCtrl->planeSize[1] = 0;
-			pCtrl->planeSize[2] = 0;
-			pCtrl->planeSize[3] = 0;
+			jpegArmFillOutputInfo(dec, pCtrl->outputFormat, (SceSize)hdrRet, coefSize, &pCtrl->outputInfo);
+			pCtrl->writeBufferSize = 0;
+			pCtrl->regionX = 0;
+			pCtrl->regionY = 0;
+
+			if (pCtrl->outputFormat != 0) {
+				uint16_t w = (uint16_t)pCtrl->outputInfo.pitch[0].x;
+				uint16_t h = (pCtrl->splitMode != 0)
+					? (uint16_t)(1 << ((dec->colorSpaceCode & 3U) + 2U - dec->components[0].downscaleShift))
+					: (uint16_t)pCtrl->outputInfo.pitch[0].y;
+				pCtrl->regionWidth = w;
+				pCtrl->regionHeight = h;
+				pCtrl->planeSize[0] = (SceSize)w * h;
+				int cw = (int)w >> (((dec->colorSpaceCode >> 2) & 3U) - 1U);
+				int ch = (int)h >> ((dec->colorSpaceCode & 3U) - 1U);
+				pCtrl->planeSize[3] = 0;
+				pCtrl->planeSize[1] = (SceSize)(cw * ch);
+				pCtrl->planeSize[2] = (SceSize)(cw * ch);
+			} else {
+				uint16_t w = (uint16_t)(pCtrl->outputInfo.pitch[0].x >> 2);
+				uint16_t h = (pCtrl->splitMode != 0)
+					? (uint16_t)dec->components[0].outHeight
+					: (uint16_t)pCtrl->outputInfo.pitch[0].y;
+				pCtrl->regionWidth = w;
+				pCtrl->regionHeight = h;
+				pCtrl->planeSize[1] = 0;
+				pCtrl->planeSize[2] = 0;
+				pCtrl->planeSize[3] = 0;
+				pCtrl->planeSize[0] = (SceSize)w * h * 4U;
+			}
+
+			nextState = 2;
+			finalRet = SCE_JPEGARM_ERROR_HEADER_DONE;
 		}
 
-		pCtrl->state = 2;
-		pCtrl->outputInfo.colorSpace = decodeColorSpacePublic((uint32_t)pCtrl->outputInfo.colorSpace);
-		return SCE_JPEGARM_ERROR_HEADER_DONE;
+		pCtrl->state = nextState;
+		if (ret != 0) {
+			if (ret >= 0)
+				return ret;
+			finalRet = ret;
+		}
+		if (finalRet == SCE_JPEGARM_ERROR_UNSUPPORT_SAMPLING ||
+			finalRet == SCE_JPEGARM_ERROR_HEADER_DONE ||
+			finalRet == SCE_JPEGARM_ERROR_UNSUPPORT_COLORSPACE) {
+			pCtrl->outputInfo.colorSpace = decodeColorSpacePublic((uint32_t)pCtrl->outputInfo.colorSpace);
+		}
+		return finalRet;
 	}
 
 	/* States 2, 3, 4: decoding rows */
-	if (streamBuf != dec->streamBase)
-		return SCE_JPEGARM_ERROR_INVALID_POINTER;
+	uint32_t outState = state;
+	int outRet;
+	uint8_t *base = dec->streamBase;
+	const uint8_t *end = dec->streamEnd;
+	if (streamBuf != base) {
+		outRet = SCE_JPEGARM_ERROR_INVALID_POINTER;
+		goto state2_exit;
+	}
 
-	SceSize curSpan = (SceSize)(dec->streamEnd - dec->streamBase);
-	if (dec->splitState > 7U ? (pCtrl->streamBufferSize != curSpan) : (pCtrl->streamBufferSize < curSpan))
-		return SCE_JPEGARM_ERROR_INVALID_POINTER;
+	SceSize curSpan = (SceSize)(end - base);
+	if (dec->splitState > 7U ? (pCtrl->streamBufferSize != curSpan) : (pCtrl->streamBufferSize < curSpan)) {
+		outRet = SCE_JPEGARM_ERROR_INVALID_POINTER;
+		goto state2_exit;
+	}
 
 	uint8_t *outPlanes[4];
 	outPlanes[0] = (uint8_t *)pCtrl->pOutputBuffer;
+	outPlanes[3] = NULL;
 	outPlanes[1] = outPlanes[0] + pCtrl->planeSize[0];
 	outPlanes[2] = outPlanes[1] + pCtrl->planeSize[1];
-	outPlanes[3] = NULL;
 
+	int rowRet;
 	if (state == 2U) {
 		ret = jpegArmBeginDecodeOutput(dec, outPlanes[0], 0, 0, 0, 0, pCtrl->pCoefBuffer);
 		if (ret < 0) {
-			pCtrl->state = 5;
-			return ret;
+			outState = 5;
+			outRet = ret;
+			goto state2_exit;
 		}
-		if (pCtrl->splitMode != 0) {
-			ret = jpegArmSetOutputPointers(dec, outPlanes);
-			if (ret < 0) {
-				pCtrl->state = 5;
-				return ret;
-			}
+		if (pCtrl->splitMode == 0)
+			goto decode_all;
+		ret = jpegArmSetOutputPointers(dec, outPlanes);
+		if (ret < 0) {
+			outState = 5;
+			outRet = ret;
+			goto state2_exit;
 		}
 	} else if (state == 4U) {
 		ret = jpegArmSetOutputPointers(dec, outPlanes);
 		if (ret < 0) {
-			pCtrl->state = 5;
-			return ret;
+			outState = 5;
+			outRet = ret;
+			goto state2_exit;
 		}
 		pCtrl->regionY = (uint16_t)(pCtrl->regionY + pCtrl->regionHeight);
 	} else {
 		ret = jpegArmCommitSplitInput(dec, pCtrl->writeBufferSize, pCtrl->isEndOfStream);
 		if (ret < 0) {
-			pCtrl->state = 5;
-			return ret;
+			outState = 5;
+			outRet = ret;
+			goto state2_exit;
 		}
 	}
 
-	int rowRet;
 	if (pCtrl->splitMode == 0) {
+decode_all:
 		do {
 			rowRet = jpegArmDecodeMcuRow(dec);
 		} while (rowRet > 0);
 	} else if (pCtrl->splitMode == 1) {
 		if ((uint32_t)(dec->progPhase - 1U) <= 1U) {
-			do {
+			for (;;) {
 				rowRet = jpegArmDecodeMcuRow(dec);
-			} while (rowRet > 0 && dec->progPhase <= 2U);
+				if (rowRet <= 0)
+					break;
+				if (dec->progPhase > 2U) {
+					rowRet = jpegArmDecodeMcuRow(dec);
+					if (rowRet > 0) {
+						pCtrl->writeBufferSize = 0;
+						pCtrl->state = 4;
+						return 0;
+					}
+					break;
+				}
+			}
 		} else {
 			rowRet = jpegArmDecodeMcuRow(dec);
-		}
-		if (rowRet > 0) {
-			pCtrl->writeBufferSize = 0;
-			pCtrl->state = 4;
-			return 0;
+			if (rowRet > 0) {
+				pCtrl->writeBufferSize = 0;
+				pCtrl->state = 4;
+				return 0;
+			}
 		}
 	} else {
-		pCtrl->state = 5;
-		return SCE_JPEGARM_ERROR_INVALID_INIT_PARAM;
+		outState = 5;
+		outRet = SCE_JPEGARM_ERROR_INVALID_INIT_PARAM;
+		goto state2_exit;
 	}
 
+	int auxRet;
 	if (rowRet == 0) {
 		pCtrl->writeBufferSize = 0;
 		if (pCtrl->splitMode == 1 && (dec->flags & 0x0C) == 0x0C)
 			pCtrl->regionHeight = (uint16_t)dec->rgbaRowHeight;
-		int dims = jpegArmGetDecodedDimensions(dec);
-		pCtrl->state = 5;
-		return dims;
+		outRet = 0;
+		auxRet = jpegArmGetDecodedDimensions(dec);
+		outState = 5;
+		goto state2_merge;
 	}
 
 	if (rowRet == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
-		ret = jpegArmGetSplitWriteBuffer(dec, &pCtrl->pWriteBuffer, &pCtrl->writeBufferSize);
-		if (ret < 0) {
-			pCtrl->state = 5;
-			return ret;
+		auxRet = jpegArmGetSplitWriteBuffer(dec, &pCtrl->pWriteBuffer, &pCtrl->writeBufferSize);
+		if (auxRet < 0) {
+			outState = 5;
+			outRet = auxRet;
+			goto state2_exit;
 		}
-		pCtrl->state = 3;
-		return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
+		outState = 3;
+		outRet = SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
+		goto state2_merge;
 	}
 
-	pCtrl->state = 5;
-	return rowRet;
+	auxRet = ret;
+	outState = 5;
+	outRet = rowRet;
+state2_merge:
+	if (auxRet != 0)
+		outRet = auxRet;
+	pCtrl->state = outState;
+	return outRet;
+state2_exit:
+	pCtrl->state = outState;
+	return outRet;
 }
 
 /* =========================================================================
  * Output plane & coefficient buffer setup (0x81000710 .. 0x81000ea4)
  * ========================================================================= */
 
+__attribute__((noinline))
 int jpegArmSetupYCbCrPlanes(JpegArmDecoder *dec, uint8_t *outBuf)
 {
+	int regionW = (int)dec->regionWidthMcu;
+	int regionH = (int)dec->regionEndY - (int)dec->regionStartY;
 	if (((uintptr_t)outBuf & 7U) != 0U)
 		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 
-	uint32_t regionW = dec->regionWidthMcu;
-	uint32_t regionH = (uint32_t)dec->regionEndY - (uint32_t)dec->regionStartY;
 	uint32_t cs = dec->colorSpaceCode;
-	uint8_t dsShift = dec->components[0].downscaleShift;
-	uint32_t hCode = (cs >> 2) & 3U;
-	uint32_t vCode = cs & 3U;
+	int dsShift = (int)dec->components[0].downscaleShift;
+	int hCode = (int)((cs >> 2) & 3U);
+	int vCode = (int)(cs & 3U);
 	int blockSize = 8 >> dsShift;
 
-	uint32_t rawW = (regionW << (hCode + 2U)) >> dsShift;
-	uint32_t outH = (regionH << (vCode + 2U)) >> dsShift;
+	int rawW = (regionW << (hCode + 2)) >> dsShift;
+	int outH = (regionH << (vCode + 2)) >> dsShift;
 	uint32_t yStride;
 
-	if ((dec->flags & JPEGARM_FLAG_JFIF_ONLY) != 0) {
-		outH = (outH + 7U) & ~7U;
-		yStride = (rawW + 15U) & ~15U;
+	int jfifOnly = dec->flags & JPEGARM_FLAG_JFIF_ONLY;
+	if (jfifOnly != 0) {
+		outH = (outH + 7) & ~7;
+		yStride = (uint32_t)((rawW + 15) & ~15);
 	} else {
-		uint32_t align = 4U << hCode;
-		yStride = (rawW + align - 1U) & ~(align - 1U);
+		int align = 4 << hCode;
+		yStride = (uint32_t)((rawW + align - 1) & -align);
 	}
 
 	dec->components[0].outStride = yStride;
-	dec->components[0].outHeight = outH;
+	dec->components[0].outHeight = (uint32_t)outH;
 
 	uint32_t numYBlocks;
 	if (dec->isProgressive != 0) {
 		numYBlocks = 1;
 		dec->mcuBlockSteps[0] = blockSize;
-		dec->components[0].outRowStep = (int32_t)(blockSize * yStride - rawW);
+		dec->components[0].outRowStep = (int32_t)(blockSize * (int)yStride - rawW);
 	} else {
 		setupMcuBlockSteps(dec, yStride, blockSize, &numYBlocks);
-		dec->components[0].outRowStep = (int32_t)(yStride * (uint32_t)(blockSize << (vCode - 1U)) - rawW);
+		dec->components[0].outRowStep = (int32_t)((int)yStride * (blockSize << (vCode - 1)) - rawW);
 	}
 
-	uint32_t cRawW = (uint32_t)blockSize * regionW;
+	int cRawW = blockSize * regionW;
 	uint32_t cStride;
 	uint32_t cHeight;
-	if ((dec->flags & JPEGARM_FLAG_JFIF_ONLY) != 0) {
-		cHeight = outH >> (vCode - 1U);
-		cStride = (cRawW + 15U) & ~15U;
+	if (jfifOnly != 0) {
+		cHeight = (uint32_t)(outH >> (vCode - 1));
+		cStride = (uint32_t)((cRawW + 15) & ~15);
 	} else {
-		cStride = (cRawW + 7U) & ~7U;
-		cHeight = (uint32_t)blockSize * regionH;
+		cStride = (uint32_t)((cRawW + 7) & ~7);
+		cHeight = (uint32_t)(blockSize * regionH);
 	}
 
 	for (int i = 1; i < 4; i++) {
 		dec->mcuBlockSteps[numYBlocks + (uint32_t)(i - 1)] = blockSize;
 		dec->components[i].outStride = cStride;
 		dec->components[i].outHeight = cHeight;
-		dec->components[i].outRowStep = (int32_t)(cStride * (uint32_t)(8 >> dec->components[i].downscaleShift) - cRawW);
+		dec->components[i].outRowStep = (int32_t)((int)cStride * (8 >> dec->components[i].downscaleShift) - cRawW);
 	}
 
 	if (outBuf != NULL) {
-		dec->components[0].outPtr = outBuf;
-		uint8_t *partB = outBuf + dec->components[0].outStride * dec->components[0].outHeight;
-		uint8_t *partC = partB + dec->components[1].outStride * dec->components[1].outHeight;
-		uint8_t *partD = partC + dec->components[2].outStride * dec->components[2].outHeight;
-		dec->components[1].outPtr = partB;
-		dec->components[2].outPtr = partC;
-		dec->components[3].outPtr = partD;
+		uint8_t *ptr = outBuf;
+		for (int i = 0; i < 4; i++) {
+			dec->components[i].outPtr = ptr;
+			ptr += dec->components[i].outStride * dec->components[i].outHeight;
+		}
 	}
 
 	return 0;
 }
 
-int jpegArmSetupRgbaOutput(JpegArmDecoder *dec, uint8_t *outBuf)
+static inline int setupRgbaOutputInline(JpegArmDecoder *dec, uint8_t *outBuf, uint32_t *outW, uint32_t *outH)
 {
 	if (((uintptr_t)outBuf & 3U) != 0U)
 		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 
 	uint32_t cs = dec->colorSpaceCode;
-	uint8_t dsShift = dec->components[0].downscaleShift;
-	uint32_t hCode = (cs >> 2) & 3U;
-	uint32_t vCode = cs & 3U;
-	int blockSize = 8 >> dsShift;
-	uint32_t mcuW = (1U << (hCode + 2U)) >> dsShift;
-	uint32_t mcuH = (1U << (vCode + 2U)) >> dsShift;
-	uint32_t yStride = (mcuW + 7U) & ~7U;
-
 	dec->rgbaOutPtr = outBuf;
-	dec->mcuPixelWidth = mcuW;
-	dec->components[0].outStride = yStride;
-	dec->components[0].outHeight = mcuH;
-	dec->components[0].outRowStep = 0;
-	dec->hSampMask = (uint8_t)((1U << (hCode - 1U)) - 1U);
-	dec->vSampMask = (uint8_t)((1U << (vCode - 1U)) - 1U);
+	int dsShift = (int)dec->components[0].downscaleShift;
+	int hCode = (int)((cs >> 2) & 3U);
+	int vCode = (int)(cs & 3U);
+	int blockSize = 8 >> dsShift;
+	int mcuW = (1 << (hCode + 2)) >> dsShift;
+	int mcuH = (1 << (vCode + 2)) >> dsShift;
+	uint32_t yStride = (uint32_t)((mcuW + 7) & ~7);
 
+	dec->mcuPixelWidth = (uint32_t)mcuW;
+	dec->components[0].outHeight = (uint32_t)mcuH;
+	dec->components[0].outStride = yStride;
+	dec->components[0].outRowStep = 0;
+	dec->hSampMask = (uint8_t)((1 << (hCode - 1)) - 1);
+	dec->vSampMask = (uint8_t)((1 << (vCode - 1)) - 1);
+
+	int rgbaW;
+	int rgbaH;
 	if ((dec->flags & JPEGARM_FLAG_EXACT_SIZE) != 0) {
-		uint32_t ds = dec->components[0].downscale;
-		dec->rgbaWidth = ((uint32_t)dec->imageWidth + ds - 1U) >> dsShift;
-		dec->rgbaHeight = ((uint32_t)dec->imageHeight + ds - 1U) >> dsShift;
+		int ds = (int)dec->components[0].downscale;
+		rgbaW = ((int)dec->imageWidth + ds - 1) >> dsShift;
+		rgbaH = ((int)dec->imageHeight + ds - 1) >> dsShift;
 	} else {
-		dec->rgbaWidth = (uint32_t)dec->regionWidthMcu * mcuW;
-		dec->rgbaHeight = ((uint32_t)dec->regionEndY - (uint32_t)dec->regionStartY) * mcuH;
+		rgbaH = ((int)dec->regionEndY - (int)dec->regionStartY) * mcuH;
+		rgbaW = (int)dec->regionWidthMcu * mcuW;
 	}
+	dec->rgbaHeight = (uint32_t)rgbaH;
+	dec->rgbaWidth = (uint32_t)rgbaW;
 	dec->rgbaCurY = 0;
 
 	uint32_t numYBlocks;
 	setupMcuBlockSteps(dec, yStride, blockSize, &numYBlocks);
 
-	uint32_t cStride = ((uint32_t)blockSize + 7U) & ~7U;
+	uint32_t cStride = (uint32_t)((blockSize + 7) & ~7);
 	for (int i = 1; i < 4; i++) {
 		dec->mcuBlockSteps[numYBlocks + (uint32_t)(i - 1)] = blockSize;
 		dec->components[i].outStride = cStride;
@@ -566,9 +640,20 @@ int jpegArmSetupRgbaOutput(JpegArmDecoder *dec, uint8_t *outBuf)
 		dec->components[i].outRowStep = 0;
 	}
 
+	if (outW != NULL)
+		*outW = (uint32_t)rgbaW;
+	if (outH != NULL)
+		*outH = (uint32_t)rgbaH;
 	return 0;
 }
 
+__attribute__((noinline))
+int jpegArmSetupRgbaOutput(JpegArmDecoder *dec, uint8_t *outBuf)
+{
+	return setupRgbaOutputInline(dec, outBuf, NULL, NULL);
+}
+
+__attribute__((noinline))
 int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 {
 	uint64_t totalBytes;
@@ -648,7 +733,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 			dec->coefBlockSteps[0] = 128;
 		}
 
-		uint64_t mcuBlockBytes = ((uint64_t)mcuCols * mcuRows) << 7;
+		uint64_t mcuBlockBytes = ((uint64_t)(mcuCols * mcuRows)) << 7;
 		if ((mcuBlockBytes >> 31) != 0)
 			return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
 
@@ -663,7 +748,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 			totalBytes += compBytes;
 		}
 	} else {
-		uint64_t mcuBlockBytes = ((uint64_t)dec->mcuCols * dec->mcuRows) << 7;
+		uint64_t mcuBlockBytes = ((uint64_t)((uint32_t)dec->mcuCols * (uint32_t)dec->mcuRows)) << 7;
 		if ((mcuBlockBytes >> 31) != 0)
 			return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
 
@@ -688,26 +773,27 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
 {
 	const uint8_t *cur = dec->streamCur;
-	uint8_t *base = dec->streamBase;
-	const uint8_t *end = dec->streamEnd;
 
 	if (err == SCE_JPEGARM_ERROR_BAD_MARKER_LENGTH) {
 		if ((uint32_t)(dec->splitState - 2U) > 2U)
 			return err;
 
-		if (cur > base && cur + 1 < end) {
+		uint8_t *base = dec->streamBase;
+		if (cur > base && cur + 1 < dec->streamEnd) {
 			uint32_t segLen = ((uint32_t)cur[0] << 8) | cur[1];
 			if ((uint32_t)(cur[-1] - 0xE0U) <= 0x1EU && segLen != 0U) {
-				dec->skipBytes = (uint32_t)((cur + segLen) - end);
+				dec->skipBytes = (uint32_t)((cur + segLen) - dec->streamEnd);
 				dec->streamCur = base;
 				dec->splitState |= 8U;
 				return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
 			}
+			base = dec->streamBase;
 		}
 
 		const uint8_t *src = cur - 2;
 		if (src <= base)
 			return SCE_JPEGARM_ERROR_INPUT_DATA_TOO_BIG;
+		const uint8_t *end = dec->streamEnd;
 		if (src > end)
 			return err;
 
@@ -720,8 +806,10 @@ int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
 	}
 
 	if (err == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
+		uint8_t *base = dec->streamBase;
 		if (cur <= base)
 			return SCE_JPEGARM_ERROR_INPUT_DATA_TOO_BIG;
+		const uint8_t *end = dec->streamEnd;
 		if (cur <= end) {
 			SceSize rem = (SceSize)(end - cur);
 			for (SceSize i = 0; i < rem; i++)
@@ -738,77 +826,13 @@ int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
  * Progressive scan progression & frame/row drivers (0x810013f8 .. 0x810029d4)
  * ========================================================================= */
 
+__attribute__((noinline))
 int jpegArmAdvanceProgressiveScan(JpegArmDecoder *dec)
 {
-	for (;;) {
-		if (dec->progCoeffDone >= dec->totalCoeffCount) {
-			int total = dec->totalCoeffCount;
-			int done = dec->progCoeffDone;
+	int done = dec->progCoeffDone;
+	int total = dec->totalCoeffCount;
 
-			if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
-				if (total <= 0) {
-					if (dec->progErrorFlag == -1)
-						return SCE_JPEGARM_ERROR_DECODE_ERROR;
-					int m = jpegArmParseMarkers(dec);
-					if (m < 0) {
-						if (dec->splitState != 0) {
-							dec->splitState = 4;
-							return jpegArmSuspendSplitInput(dec, m);
-						}
-						return m;
-					}
-					if (m == 0xD9)
-						return 0;
-					dec->curMcuRow = -1;
-					return SCE_JPEGARM_ERROR_EOI_EXPECTED;
-				}
-			}
-
-			if (done == total) {
-				dec->progCoeffDone = 0;
-				dec->scanCoeffCount = -1;
-				dec->totalCoeffCount = (int16_t)(-(total / 64));
-				dec->progPhase = 3;
-				if (dec->totalCoeffCount >= 0) {
-					if (dec->progErrorFlag == -1)
-						return SCE_JPEGARM_ERROR_DECODE_ERROR;
-					int m = jpegArmParseMarkers(dec);
-					if (m < 0) {
-						if (dec->splitState != 0) {
-							dec->splitState = 4;
-							return jpegArmSuspendSplitInput(dec, m);
-						}
-						return m;
-					}
-					if (m == 0xD9)
-						return 0;
-					dec->curMcuRow = -1;
-					return SCE_JPEGARM_ERROR_EOI_EXPECTED;
-				}
-			} else if (total >= done) {
-				if (dec->progErrorFlag == -1)
-					return SCE_JPEGARM_ERROR_DECODE_ERROR;
-				int m = jpegArmParseMarkers(dec);
-				if (m < 0) {
-					if (dec->splitState != 0) {
-						dec->splitState = 4;
-						return jpegArmSuspendSplitInput(dec, m);
-					}
-					return m;
-				}
-				if (m == 0xD9)
-					return 0;
-				dec->curMcuRow = -1;
-				return SCE_JPEGARM_ERROR_EOI_EXPECTED;
-			}
-
-			jpegArmSetupProgressiveIdctPass(dec);
-			dec->curMcuRow = 0;
-			dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-			jpegArmSetupCoefBuffer(dec, dec->coefBufBase, NULL);
-			return 1;
-		}
-
+	if (done < total) {
 		dec->curMcuRow = 0;
 		dec->mcuColOffset = 0;
 		dec->progPhase = 1;
@@ -836,13 +860,55 @@ int jpegArmAdvanceProgressiveScan(JpegArmDecoder *dec)
 		}
 
 		dec->streamCur -= 2;
-		dec->progCoeffDone = dec->totalCoeffCount;
+		total = dec->totalCoeffCount;
+		done = total;
+		dec->progCoeffDone = (int16_t)total;
 	}
+
+	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
+		if (total <= 0)
+			goto check_eoi;
+		if (done != total)
+			goto check_more;
+	} else if (done != total) {
+check_more:
+		if (total >= done)
+			goto check_eoi;
+		goto setup_idct;
+	}
+
+	dec->progCoeffDone = 0;
+	dec->scanCoeffCount = -1;
+	dec->totalCoeffCount = (int16_t)(-(total / 64));
+	dec->progPhase = 3;
+	if (dec->totalCoeffCount >= 0) {
+check_eoi:
+		if ((uint8_t)dec->progErrorFlag == 0xFFU)
+			return SCE_JPEGARM_ERROR_DECODE_ERROR;
+		int m = jpegArmParseMarkers(dec);
+		if (m < 0) {
+			if (dec->splitState != 0) {
+				dec->splitState = 4;
+				return jpegArmSuspendSplitInput(dec, m);
+			}
+			return m;
+		}
+		if (m == 0xD9)
+			return 0;
+		dec->curMcuRow = -1;
+		return SCE_JPEGARM_ERROR_EOI_EXPECTED;
+	}
+
+setup_idct:
+	jpegArmSetupProgressiveIdctPass(dec);
+	dec->curMcuRow = 0;
+	dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
+	jpegArmSetupCoefBuffer(dec, dec->coefBufBase, NULL);
+	return 1;
 }
 
-int jpegArmDecodeMcuRow(void *ctxBuf)
+static inline int decodeMcuRowInline(JpegArmDecoder *dec)
 {
-	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
 	uint8_t splitState = dec->splitState;
 	if (splitState > 7U)
 		return SCE_JPEGARM_ERROR_INVALID_STATE;
@@ -865,7 +931,7 @@ int jpegArmDecodeMcuRow(void *ctxBuf)
 	}
 
 	if (dec->isProgressive == 0) {
-		if (dec->curMcuRow >= (int)dec->regionEndY || dec->streamCur >= dec->streamEnd)
+		if ((uint32_t)(int)dec->curMcuRow >= (uint32_t)dec->regionEndY || dec->streamCur >= dec->streamEnd)
 			return SCE_JPEGARM_ERROR_CANNOT_CONTINUE;
 
 		int ret = dec->decodeRowFn(dec);
@@ -897,18 +963,23 @@ int jpegArmDecodeMcuRow(void *ctxBuf)
 	}
 
 	/* Progressive path */
-	if (dec->curMcuRow >= (int)dec->scanMcuRows || dec->streamCur >= dec->streamEnd)
+	if ((uint32_t)(int)dec->curMcuRow >= (uint32_t)dec->scanMcuRows)
+		return SCE_JPEGARM_ERROR_CANNOT_CONTINUE;
+
+	const uint8_t *cur = dec->streamCur;
+	const uint8_t *end = dec->streamEnd;
+	if (cur >= end)
 		return SCE_JPEGARM_ERROR_CANNOT_CONTINUE;
 
 	if (dec->skipBytes != 0U) {
-		SceSize avail = (SceSize)(dec->streamEnd - dec->streamCur);
+		SceSize avail = (SceSize)(end - cur);
 		if (dec->skipBytes >= avail) {
 			dec->streamCur = dec->streamBase;
 			dec->skipBytes -= avail;
 			dec->splitState = splitState | 8U;
 			return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
 		}
-		dec->streamCur += dec->skipBytes;
+		dec->streamCur = cur + dec->skipBytes;
 		dec->skipBytes = 0;
 	}
 
@@ -944,6 +1015,13 @@ int jpegArmDecodeMcuRow(void *ctxBuf)
 	return 1;
 }
 
+__attribute__((noinline))
+int jpegArmDecodeMcuRow(void *ctxBuf)
+{
+	return decodeMcuRowInline(alignDecoderCtx(ctxBuf));
+}
+
+__attribute__((noinline))
 int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
@@ -975,8 +1053,8 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 
 	dec->regionStartX = 0;
 	dec->regionStartY = 0;
-	dec->regionWidthMcu = dec->mcuCols;
 	dec->regionEndY = dec->mcuRows;
+	dec->regionWidthMcu = dec->mcuCols;
 	dec->curMcuRow = 0;
 	dec->mcuColOffset = 0;
 
@@ -993,6 +1071,8 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 
 	uint8_t cs = dec->colorSpaceCode;
 	dec->scanColorSpaceCode = cs;
+	uint8_t ds = dec->downscaleFactor;
+	uint8_t dsShift = (uint8_t)(31 - __builtin_clz((unsigned int)ds));
 	uint8_t samp = cs & 0x0F;
 
 	if ((dec->flags & JPEGARM_FLAG_JFIF_ONLY) != 0) {
@@ -1005,8 +1085,6 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 	if ((cs & 3) == 0 || (cs & 0x0C) == 0 || samp == 11 || samp == 14 || samp == 15)
 		return SCE_JPEGARM_ERROR_UNSUPPORT_SAMPLING;
 
-	uint8_t ds = dec->downscaleFactor;
-	uint8_t dsShift = (uint8_t)(31 - __builtin_clz((unsigned int)ds));
 	for (int i = 0; i < 4; i++) {
 		dec->components[i].downscale = ds;
 		dec->components[i].downscaleShift = dsShift;
@@ -1024,7 +1102,7 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 		int err = jpegArmSetupCoefBuffer(dec, NULL, coefSizeOut);
 		if (err < 0)
 			return err;
-	} else if (coefSizeOut != NULL) {
+	} else {
 		*coefSizeOut = 0;
 	}
 
@@ -1032,7 +1110,7 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 	for (int i = 0; i < 4; i++) {
 		if (dec->components[i].blocksPerMcu == 0)
 			break;
-		ycbcrBytes += (uint64_t)dec->components[i].outStride * dec->components[i].outHeight;
+		ycbcrBytes += (uint32_t)(dec->components[i].outStride * dec->components[i].outHeight);
 	}
 	if ((ycbcrBytes >> 31) != 0)
 		return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
@@ -1045,8 +1123,9 @@ int jpegArmParseHeaderAndSos(void *ctxBuf, SceSize *coefSizeOut)
 	return (int)ycbcrBytes;
 }
 
+__attribute__((noinline))
 int jpegArmInitAndParseHeader(void *ctxBuf, const uint8_t *jpegBuf, SceSize jpegSize,
-	int downscale, uint8_t flags, int isSplit, SceSize *coefSizeOut)
+	int downscale, int flags, int isSplit, SceSize *coefSizeOut)
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
 	resetDecoderTables(dec);
@@ -1057,7 +1136,7 @@ int jpegArmInitAndParseHeader(void *ctxBuf, const uint8_t *jpegBuf, SceSize jpeg
 	if (err < 0)
 		return err;
 
-	dec->flags = flags;
+	dec->flags = (uint8_t)flags;
 	if (((downscale - 1) & downscale) != 0 || (uint32_t)(downscale - 1) > 7U)
 		return SCE_JPEGARM_ERROR_INVALID_DECODE_MODE;
 
@@ -1078,6 +1157,7 @@ int jpegArmInitAndParseHeader(void *ctxBuf, const uint8_t *jpegBuf, SceSize jpeg
 	return jpegArmParseHeaderAndSos(dec, coefSizeOut);
 }
 
+__attribute__((noinline))
 int jpegArmBeginDecodeOutput(void *ctxBuf, uint8_t *outBuf, int valA, int posYA, int valB, int posYB, void *coefBuf)
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
@@ -1094,29 +1174,45 @@ int jpegArmBeginDecodeOutput(void *ctxBuf, uint8_t *outBuf, int valA, int posYA,
 	if (dec->curMcuRow != 0 || (dec->splitState != 0 && dec->splitState != 3))
 		return SCE_JPEGARM_ERROR_INVALID_STATE;
 
-	if ((valA | posYA | valB | posYB) != 0) {
-		if ((valA | posYA) < 0 || valB > (int)dec->mcuCols || posYB > (int)dec->mcuRows || valA >= valB || posYA >= posYB)
+	if (valA != 0 || posYA != 0 || valB != 0 || posYB != 0) {
+		if (valA < 0 || posYA < 0 || valB > (int)dec->mcuCols || posYB > (int)dec->mcuRows || posYA >= posYB || valA >= valB)
 			return SCE_JPEGARM_ERROR_INVALID_REGION;
-		dec->regionStartX = (uint16_t)valA;
 		dec->regionStartY = (uint16_t)posYA;
+		dec->regionStartX = (uint16_t)valA;
 		dec->regionWidthMcu = (uint16_t)(valB - valA);
 		dec->regionEndY = (uint16_t)posYB;
-		dec->mcuColOffset = (dec->isProgressive != 0) ? 0 : (int16_t)(-valA);
+		if (dec->isProgressive == 0) {
+			dec->mcuColOffset = (int16_t)(-valA);
+			if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
+				goto do_rgba;
+			goto do_ycbcr;
+		}
+		dec->mcuColOffset = 0;
 	}
 
-	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
-		return jpegArmSetupRgbaOutput(dec, outBuf);
+	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
+do_rgba:
+		return setupRgbaOutputInline(dec, outBuf, NULL, NULL);
+	}
 
+do_ycbcr:;
 	int ret = jpegArmSetupYCbCrPlanes(dec, outBuf);
 	return (ret < 0) ? ret : 0;
 }
 
+static inline int getDecodedDimensionsInline(const JpegArmDecoder *dec)
+{
+	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
+		return (int)((dec->rgbaWidth << 16) | dec->rgbaHeight);
+	return (int)((dec->components[0].outStride << 16) + dec->components[0].outHeight);
+}
+
 int jpegArmDecodeFullFrame(const uint8_t *jpegBuf, SceSize jpegSize, uint8_t *outBuf, SceSize outSize,
-	uint8_t flags, int downscale, int *outColorSpace, void *coefBuf, SceSize coefSize)
+	int flags, int downscale, int *outColorSpace, void *coefBuf, SceSize coefSize)
 {
 	uint8_t ctxRaw[sizeof(JpegArmDecoder) + 128];
 	JpegArmDecoder *dec = alignDecoderCtx(ctxRaw);
-	SceSize reqCoefSize = 0;
+	SceSize reqCoefSize;
 
 	int ret = jpegArmInitAndParseHeader(dec, jpegBuf, jpegSize, downscale, flags, 0, &reqCoefSize);
 	if (ret < 0)
@@ -1126,7 +1222,7 @@ int jpegArmDecodeFullFrame(const uint8_t *jpegBuf, SceSize jpegSize, uint8_t *ou
 		ret = jpegArmSetupRgbaOutput(dec, outBuf);
 		if (ret < 0)
 			return ret;
-		int dims = jpegArmGetDecodedDimensions(dec);
+		int dims = getDecodedDimensionsInline(dec);
 		SceSize reqRgba = (SceSize)((dims >> 16) & 0xFFFF) * (SceSize)(dims & 0xFFFF) * 4U;
 		if (outSize < reqRgba)
 			return SCE_JPEGARM_ERROR_MEMORY_SIZE;
@@ -1149,17 +1245,19 @@ int jpegArmDecodeFullFrame(const uint8_t *jpegBuf, SceSize jpegSize, uint8_t *ou
 
 	int rowRet;
 	do {
-		rowRet = jpegArmDecodeMcuRow(dec);
+		rowRet = decodeMcuRowInline(dec);
 	} while (rowRet > 0);
 
 	if (rowRet < 0)
 		return rowRet;
 
+	int dims = getDecodedDimensionsInline(dec);
 	if (outColorSpace != NULL)
 		*outColorSpace = dec->colorSpaceCode;
-	return jpegArmGetDecodedDimensions(dec);
+	return dims;
 }
 
+__attribute__((noinline))
 int jpegArmGetSplitWriteBuffer(void *ctxBuf, uint8_t **writePtrOut, SceSize *writeSizeOut)
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
@@ -1173,6 +1271,7 @@ int jpegArmGetSplitWriteBuffer(void *ctxBuf, uint8_t **writePtrOut, SceSize *wri
 	return 0;
 }
 
+__attribute__((noinline))
 int jpegArmCommitSplitInput(void *ctxBuf, SceSize writtenSize, int isEndOfStream)
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
@@ -1195,27 +1294,102 @@ int jpegArmCommitSplitInput(void *ctxBuf, SceSize writtenSize, int isEndOfStream
 	return 0;
 }
 
-int jpegArmGetOutputInfoInternal(const uint8_t *jpegBuf, SceSize jpegSize, uint8_t flags,
+static inline int fillOutputInfoInline(JpegArmDecoder *dec, int outputFormat, SceSize ycbcrSize, SceSize coefSize,
+	SceJpegOutputInfo *info, int inlineRgba)
+{
+	if (inlineRgba) {
+		uint16_t imgW = dec->imageWidth;
+		uint8_t cs = dec->colorSpaceCode;
+		uint16_t imgH = dec->imageHeight;
+		info->coefBufferSize = coefSize;
+		info->colorSpace = cs;
+		info->imageWidth = imgW;
+		info->imageHeight = imgH;
+	} else {
+		info->colorSpace = dec->colorSpaceCode;
+		info->imageWidth = dec->imageWidth;
+		info->coefBufferSize = coefSize;
+		info->imageHeight = dec->imageHeight;
+	}
+
+	if (outputFormat < 0) {
+		info->outputBufferSize = ycbcrSize;
+		info->tempBufferSize = 0;
+		for (int i = 0; i < 4; i++) {
+			uint32_t px = 0;
+			uint32_t py = 0;
+			if (dec->components[i].blocksPerMcu != 0) {
+				px = dec->components[i].outStride;
+				py = dec->components[i].outHeight;
+			}
+			info->pitch[i].x = px;
+			info->pitch[i].y = py;
+		}
+		return 0;
+	}
+
+	uint32_t pitchX;
+	uint32_t pitchY;
+	SceSize tempSize;
+
+	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
+		if (inlineRgba) {
+			uint32_t rw, rh;
+			setupRgbaOutputInline(dec, NULL, &rw, &rh);
+			pitchX = rw * 4U;
+			pitchY = rh;
+		} else {
+			jpegArmSetupRgbaOutput(dec, NULL);
+			pitchX = dec->rgbaWidth * 4U;
+			pitchY = dec->rgbaHeight;
+		}
+		tempSize = 0;
+	} else {
+		pitchX = dec->components[0].outStride * 4U;
+		pitchY = dec->components[0].outHeight;
+		tempSize = ycbcrSize;
+	}
+
+	uint64_t total = (uint64_t)pitchX * pitchY;
+	uint32_t total32 = pitchX * pitchY;
+	info->pitch[0].x = pitchX;
+	info->pitch[0].y = pitchY;
+	info->tempBufferSize = tempSize;
+	info->outputBufferSize = (SceSize)total;
+	for (int i = 1; i < 4; i++) {
+		info->pitch[i].x = 0;
+		info->pitch[i].y = 0;
+	}
+
+	if (total != (uint64_t)total32)
+		return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
+	return 0;
+}
+
+int jpegArmGetOutputInfoInternal(const uint8_t *jpegBuf, SceSize jpegSize, int flags,
 	int downscale, int outputFormat, SceJpegOutputInfo *info)
 {
 	uint8_t ctxRaw[sizeof(JpegArmDecoder) + 128];
 	JpegArmDecoder *dec = alignDecoderCtx(ctxRaw);
-	SceSize coefSize = 0;
+	SceSize coefSize;
 
 	resetDecoderTables(dec);
 	dec->splitState = 0;
 
+	int ret;
 	SceSize soiEnd;
 	int err = findSoiMarker(jpegBuf, jpegSize, &soiEnd);
 	if (err < 0) {
+		ret = err;
+err_out:
 		info->colorSpace = dec->colorSpaceCode;
-		return err;
+		return ret;
 	}
 
-	dec->flags = flags;
+	dec->flags = (uint8_t)flags;
 	if (((downscale - 1) & downscale) != 0 || (uint32_t)(downscale - 1) > 7U) {
-		info->colorSpace = dec->colorSpaceCode;
-		return SCE_JPEGARM_ERROR_INVALID_DECODE_MODE;
+		ret = SCE_JPEGARM_ERROR_INVALID_DECODE_MODE;
+		goto err_out;
 	}
 
 	dec->streamCur = jpegBuf + soiEnd;
@@ -1232,76 +1406,29 @@ int jpegArmGetOutputInfoInternal(const uint8_t *jpegBuf, SceSize jpegSize, uint8
 
 	int ycbcrSize = jpegArmParseHeaderAndSos(dec, &coefSize);
 	if (ycbcrSize < 0) {
-		info->colorSpace = dec->colorSpaceCode;
-		return ycbcrSize;
+		ret = ycbcrSize;
+		goto err_out;
 	}
 
-	return jpegArmFillOutputInfo(dec, outputFormat, (SceSize)ycbcrSize, coefSize, info);
+	ret = fillOutputInfoInline(dec, outputFormat, (SceSize)ycbcrSize, coefSize, info, 0);
+	return ret;
 }
 
+__attribute__((noinline))
 int jpegArmFillOutputInfo(void *ctxBuf, int outputFormat, SceSize ycbcrSize, SceSize coefSize,
 	SceJpegOutputInfo *info)
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
-
-	info->colorSpace = dec->colorSpaceCode;
-	info->imageWidth = dec->imageWidth;
-	info->imageHeight = dec->imageHeight;
-	info->coefBufferSize = coefSize;
-
-	if (outputFormat < 0) {
-		info->outputBufferSize = ycbcrSize;
-		info->tempBufferSize = 0;
-		for (int i = 0; i < 4; i++) {
-			if (dec->components[i].blocksPerMcu != 0) {
-				info->pitch[i].x = dec->components[i].outStride;
-				info->pitch[i].y = dec->components[i].outHeight;
-			} else {
-				info->pitch[i].x = 0;
-				info->pitch[i].y = 0;
-			}
-		}
-		return 0;
-	}
-
-	uint32_t pitchX;
-	uint32_t pitchY;
-	SceSize tempSize;
-
-	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
-		jpegArmSetupRgbaOutput(dec, NULL);
-		pitchX = dec->rgbaWidth * 4U;
-		pitchY = dec->rgbaHeight;
-		tempSize = 0;
-	} else {
-		pitchX = dec->components[0].outStride * 4U;
-		pitchY = dec->components[0].outHeight;
-		tempSize = ycbcrSize;
-	}
-
-	uint64_t total = (uint64_t)pitchX * pitchY;
-	info->outputBufferSize = (SceSize)total;
-	info->tempBufferSize = tempSize;
-	info->pitch[0].x = pitchX;
-	info->pitch[0].y = pitchY;
-	for (int i = 1; i < 4; i++) {
-		info->pitch[i].x = 0;
-		info->pitch[i].y = 0;
-	}
-
-	if ((total >> 32) != 0)
-		return SCE_JPEGARM_ERROR_UNSUPPORT_IMAGE_SIZE;
-	return 0;
+	return fillOutputInfoInline(dec, outputFormat, ycbcrSize, coefSize, info, 1);
 }
 
+__attribute__((noinline))
 int jpegArmGetDecodedDimensions(void *ctxBuf)
 {
-	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
-	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
-		return (int)((dec->rgbaWidth << 16) | dec->rgbaHeight);
-	return (int)((dec->components[0].outStride << 16) + dec->components[0].outHeight);
+	return getDecodedDimensionsInline(alignDecoderCtx(ctxBuf));
 }
 
+__attribute__((noinline))
 int jpegArmSetOutputPointers(void *ctxBuf, uint8_t *planes[4])
 {
 	JpegArmDecoder *dec = alignDecoderCtx(ctxBuf);
@@ -1316,11 +1443,18 @@ int jpegArmSetOutputPointers(void *ctxBuf, uint8_t *planes[4])
 	}
 
 	uintptr_t mask = ((uintptr_t)8U >> dec->components[0].downscaleShift) - 1U;
-	for (int i = 0; i < 4; i++) {
-		if (((uintptr_t)planes[i] & mask) != 0U)
-			return SCE_JPEGARM_ERROR_INVALID_POINTER;
-		dec->components[i].outPtr = planes[i];
-	}
+	if (((uintptr_t)planes[0] & mask) != 0U)
+		return SCE_JPEGARM_ERROR_INVALID_POINTER;
+	dec->components[0].outPtr = planes[0];
+	if (((uintptr_t)planes[1] & mask) != 0U)
+		return SCE_JPEGARM_ERROR_INVALID_POINTER;
+	dec->components[1].outPtr = planes[1];
+	if (((uintptr_t)planes[2] & mask) != 0U)
+		return SCE_JPEGARM_ERROR_INVALID_POINTER;
+	dec->components[2].outPtr = planes[2];
+	if (((uintptr_t)planes[3] & mask) != 0U)
+		return SCE_JPEGARM_ERROR_INVALID_POINTER;
+	dec->components[3].outPtr = planes[3];
 	return 0;
 }
 
@@ -1437,16 +1571,18 @@ int jpegArmParseDht(JpegArmDecoder *dec, int markerLen)
  * Progressive IDCT pass setup, SOS parser, marker parser, memset
  * ========================================================================= */
 
+__attribute__((noinline))
 int jpegArmSetupProgressiveIdctPass(JpegArmDecoder *dec)
 {
 	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
 		int numY = dec->components[0].blocksPerMcu;
+		int i = 0;
+		do {
+			dec->mcuCompPtrs[i++] = &dec->components[0];
+		} while (i < numY);
 		int count = (numY < 1) ? 1 : numY;
-		for (int i = 0; i < count; i++)
-			dec->mcuCompPtrs[i] = &dec->components[0];
 		dec->mcuCompPtrs[count] = &dec->components[1];
-		dec->mcuCompPtrs[count + 1] = &dec->components[2];
-		dec->mcuCompPtrs[count + 2] = NULL;
+		dec->mcuCompPtrs[i + 1] = &dec->components[2];
 		dec->decodeRowFn = jpegArmIdctProgressiveRowRgba;
 		return 0;
 	}
@@ -1456,21 +1592,30 @@ int jpegArmSetupProgressiveIdctPass(JpegArmDecoder *dec)
 	int hShift = (int)((cs >> 2) & 3U) - 1;
 	int vShift = (int)(cs & 3U) - 1;
 
-	dec->mcuCompPtrs[0] = &dec->components[compIdx];
 	dec->mcuCompPtrs[1] = NULL;
+	dec->mcuCompPtrs[0] = &dec->components[compIdx];
 
 	if (compIdx == 0) {
-		dec->compMcuCols = (uint16_t)(dec->mcuCols << hShift);
-		dec->regionStartX = (uint16_t)(dec->regionStartX << hShift);
-		dec->regionWidthMcu = (uint16_t)(dec->regionWidthMcu << hShift);
-		dec->regionStartY = (uint16_t)(dec->regionStartY << vShift);
-		dec->regionEndY = (uint16_t)(dec->regionEndY << vShift);
+		uint16_t startX = (uint16_t)(dec->regionStartX << hShift);
+		uint16_t startY = (uint16_t)(dec->regionStartY << vShift);
+		uint16_t endY = (uint16_t)(dec->regionEndY << vShift);
+		uint16_t compCols = (uint16_t)(dec->mcuCols << hShift);
+		uint16_t widthMcu = (uint16_t)(dec->regionWidthMcu << hShift);
+		dec->compMcuCols = compCols;
+		dec->regionStartX = startX;
+		dec->regionWidthMcu = widthMcu;
+		dec->regionStartY = startY;
+		dec->regionEndY = endY;
 	} else if (compIdx == 1) {
+		uint16_t startX = (uint16_t)(dec->regionStartX >> hShift);
+		uint16_t widthMcu = (uint16_t)(dec->regionWidthMcu >> hShift);
+		uint16_t startY = (uint16_t)(dec->regionStartY >> vShift);
+		uint16_t endY = (uint16_t)(dec->regionEndY >> vShift);
 		dec->compMcuCols = dec->mcuCols;
-		dec->regionStartX = (uint16_t)(dec->regionStartX >> hShift);
-		dec->regionWidthMcu = (uint16_t)(dec->regionWidthMcu >> hShift);
-		dec->regionStartY = (uint16_t)(dec->regionStartY >> vShift);
-		dec->regionEndY = (uint16_t)(dec->regionEndY >> vShift);
+		dec->regionStartX = startX;
+		dec->regionWidthMcu = widthMcu;
+		dec->regionStartY = startY;
+		dec->regionEndY = endY;
 	}
 
 	dec->decodeRowFn = jpegArmIdctProgressiveRowYCbCr;

@@ -7,8 +7,7 @@
 
 static inline uint32_t ror32(uint32_t val, int shift)
 {
-	unsigned int s = (unsigned int)shift & 31U;
-	return (s == 0U) ? val : ((val >> s) | (val << (32U - s)));
+	return (val >> (shift & 31)) | (val << ((-shift) & 31));
 }
 
 static inline uint8_t clampByteScalar(int val)
@@ -22,29 +21,37 @@ static inline uint8_t clampByteScalar(int val)
 
 uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd, uint32_t curBits)
 {
+	union {
+		uint32_t word;
+		struct {
+			uint32_t byte0 : 8;
+			uint32_t byte1 : 8;
+			uint32_t byte2 : 8;
+			uint32_t byte3 : 8;
+		} b;
+	} bits;
 	const uint8_t *endMinus1 = streamEnd - 1;
 	const uint8_t *ptr = *streamCur;
-	uint32_t bits = curBits;
+	bits.word = curBits;
 
 	if (ptr >= endMinus1)
-		return bits;
+		return bits.word;
 
-	uint8_t byteA = ptr[0];
 	uint8_t byteB = ptr[1];
-	ptr++;
-	bits = (bits & 0xFFFF00FFU) | ((uint32_t)byteA << 8);
+	uint8_t byteA = *ptr++;
+	bits.b.byte1 = byteA;
 
 	if (byteA == 0xFF) {
 		if (byteB != 0x00) {
-			*streamCur = ptr - 1;
-			return bits;
+			ptr--;
+			goto done;
 		}
 		if (ptr < endMinus1)
 			ptr++;
 		byteB = *ptr;
 	}
 
-	bits = (bits & 0xFFFFFF00U) | (uint32_t)byteB;
+	bits.b.byte0 = byteB;
 	uint8_t byteC;
 	if (ptr >= endMinus1) {
 		byteC = byteB;
@@ -54,10 +61,8 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 	}
 
 	if (byteB == 0xFF) {
-		if (byteC != 0x00) {
-			*streamCur = ptr - 1;
-			return bits;
-		}
+		if (byteC != 0x00)
+			goto back_one;
 		if (ptr < endMinus1)
 			ptr++;
 		byteC = *ptr;
@@ -65,19 +70,22 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 
 	if (ptr < endMinus1)
 		ptr++;
-	bits = (bits & 0x00FFFFFFU) | ((uint32_t)byteC << 24);
+	bits.b.byte3 = byteC;
+	uint8_t byteD = *ptr;
 
 	if (byteC == 0xFF) {
-		if (*ptr == 0x00) {
+		if (byteD == 0x00) {
 			if (ptr < endMinus1)
 				ptr++;
 		} else {
+back_one:
 			ptr--;
 		}
 	}
 
+done:
 	*streamCur = ptr;
-	return bits;
+	return bits.word;
 }
 
 static inline uint32_t refillThreeBytes(const uint8_t **streamCur, const uint8_t *streamEnd, uint32_t curBits)
@@ -86,35 +94,46 @@ static inline uint32_t refillThreeBytes(const uint8_t **streamCur, const uint8_t
 	if (ptr + 8 >= streamEnd)
 		return jpegArmRefillBitBuf(streamCur, streamEnd, curBits);
 
-	uint32_t bits = (curBits & 0xFFFF00FFU) | ((uint32_t)ptr[0] << 8);
+	union {
+		uint32_t word;
+		struct {
+			uint32_t byte0 : 8;
+			uint32_t byte1 : 8;
+			uint32_t byte2 : 8;
+			uint32_t byte3 : 8;
+		} b;
+	} bits;
+	bits.word = curBits;
+
 	uint8_t byteB = ptr[1];
+	bits.b.byte1 = ptr[0];
 
 	if (ptr[0] == 0xFF) {
 		if (byteB != 0x00)
-			return bits;
+			return bits.word;
 		ptr++;
 		byteB = ptr[1];
 	}
 
-	bits = (bits & 0xFFFFFF00U) | (uint32_t)byteB;
+	bits.b.byte0 = byteB;
 	uint8_t byteC = ptr[2];
 
 	if (byteB == 0xFF) {
 		ptr++;
 		if (byteC != 0x00) {
 			*streamCur = ptr;
-			return bits;
+			return bits.word;
 		}
 		byteC = ptr[2];
 	}
 
-	bits = (bits & 0x00FFFFFFU) | ((uint32_t)byteC << 24);
+	bits.b.byte3 = byteC;
 	if (byteC == 0xFF) {
 		if (ptr[3] == 0x00)
 			ptr++;
 	}
 	*streamCur = ptr + 3;
-	return bits;
+	return bits.word;
 }
 
 static inline void ensureBits(uint32_t *bitBuf, int *bitCount, const uint8_t **streamCur, const uint8_t *streamEnd)
@@ -185,18 +204,18 @@ static inline void saveCheckpoint(const JpegArmDecoder *dec, JpegArmMcuCheckpoin
 	cp->bitBuf = dec->bitBuf;
 	cp->bitCount = dec->bitCount;
 	cp->eobRun = dec->progEobRun;
-	cp->dcPred0 = dec->components[0].dcPred;
-	cp->outPlaneA = dec->components[0].outPtr;
-	cp->coefPlaneA = dec->components[0].coefPtr;
-	cp->dcPred1 = dec->components[1].dcPred;
-	cp->outPlaneB = dec->components[1].outPtr;
-	cp->coefPlaneB = dec->components[1].coefPtr;
-	cp->dcPred2 = dec->components[2].dcPred;
-	cp->outPlaneC = dec->components[2].outPtr;
-	cp->coefPlaneC = dec->components[2].coefPtr;
-	cp->dcPred3 = dec->components[3].dcPred;
-	cp->outPlaneD = dec->components[3].outPtr;
-	cp->coefPlaneD = dec->components[3].coefPtr;
+	cp->comp[0].dcPred = dec->components[0].dcPred;
+	cp->comp[0].outPtr = dec->components[0].outPtr;
+	cp->comp[0].coefPtr = dec->components[0].coefPtr;
+	cp->comp[1].dcPred = dec->components[1].dcPred;
+	cp->comp[1].outPtr = dec->components[1].outPtr;
+	cp->comp[1].coefPtr = dec->components[1].coefPtr;
+	cp->comp[2].dcPred = dec->components[2].dcPred;
+	cp->comp[2].outPtr = dec->components[2].outPtr;
+	cp->comp[2].coefPtr = dec->components[2].coefPtr;
+	cp->comp[3].dcPred = dec->components[3].dcPred;
+	cp->comp[3].outPtr = dec->components[3].outPtr;
+	cp->comp[3].coefPtr = dec->components[3].coefPtr;
 }
 
 int jpegArmDecodeBlockBaseline(JpegArmDecoder *dec, int skipOutput)
@@ -354,8 +373,7 @@ int jpegArmDecodeBlockBaseline(JpegArmDecoder *dec, int skipOutput)
 	return 0;
 }
 
-__attribute__((noinline))
-int jpegArmRestoreMcuCheckpoint(JpegArmDecoder *dec, int err, int16_t mcuCol, const JpegArmMcuCheckpoint *cp)
+static inline int restoreMcuCheckpointInline(JpegArmDecoder *dec, int err, int16_t mcuCol, const JpegArmMcuCheckpoint *cp)
 {
 	if (err >= 0)
 		return err;
@@ -366,18 +384,18 @@ int jpegArmRestoreMcuCheckpoint(JpegArmDecoder *dec, int err, int16_t mcuCol, co
 			dec->bitBuf = cp->bitBuf;
 			dec->bitCount = cp->bitCount;
 			dec->progEobRun = cp->eobRun;
-			dec->components[0].dcPred = cp->dcPred0;
-			dec->components[0].outPtr = cp->outPlaneA;
-			dec->components[0].coefPtr = cp->coefPlaneA;
-			dec->components[1].dcPred = cp->dcPred1;
-			dec->components[1].outPtr = cp->outPlaneB;
-			dec->components[1].coefPtr = cp->coefPlaneB;
-			dec->components[2].dcPred = cp->dcPred2;
-			dec->components[2].outPtr = cp->outPlaneC;
-			dec->components[2].coefPtr = cp->coefPlaneC;
-			dec->components[3].dcPred = cp->dcPred3;
-			dec->components[3].outPtr = cp->outPlaneD;
-			dec->components[3].coefPtr = cp->coefPlaneD;
+			dec->components[0].dcPred = cp->comp[0].dcPred;
+			dec->components[0].outPtr = cp->comp[0].outPtr;
+			dec->components[0].coefPtr = cp->comp[0].coefPtr;
+			dec->components[1].dcPred = cp->comp[1].dcPred;
+			dec->components[1].outPtr = cp->comp[1].outPtr;
+			dec->components[1].coefPtr = cp->comp[1].coefPtr;
+			dec->components[2].dcPred = cp->comp[2].dcPred;
+			dec->components[2].outPtr = cp->comp[2].outPtr;
+			dec->components[2].coefPtr = cp->comp[2].coefPtr;
+			dec->components[3].dcPred = cp->comp[3].dcPred;
+			dec->components[3].outPtr = cp->comp[3].outPtr;
+			dec->components[3].coefPtr = cp->comp[3].coefPtr;
 			dec->mcuColOffset = mcuCol;
 		} else {
 			dec->curMcuRow = -1;
@@ -390,74 +408,142 @@ int jpegArmRestoreMcuCheckpoint(JpegArmDecoder *dec, int err, int16_t mcuCol, co
 	return err;
 }
 
+__attribute__((noinline))
+int jpegArmRestoreMcuCheckpoint(JpegArmDecoder *dec, int err, int16_t mcuCol, const JpegArmMcuCheckpoint *cp)
+{
+	return restoreMcuCheckpointInline(dec, err, mcuCol, cp);
+}
+
 int jpegArmHandleRestartMarker(JpegArmDecoder *dec, int mcuCol)
 {
 	const uint8_t *ptr = dec->streamCur;
 	const uint8_t *end = dec->streamEnd;
 	const uint8_t *limit = ptr + 1536;
 
-	while (ptr + 1 < end) {
-		if (*ptr == 0xFF) {
-			uint8_t marker = ptr[1];
-			if (marker == dec->nextRestartMarker) {
-				dec->components[0].dcPred = 0;
-				dec->components[1].dcPred = 0;
-				dec->components[2].dcPred = 0;
-				dec->components[3].dcPred = 0;
-				dec->progEobRun = 0;
-
-				const uint8_t *cur = ptr + 2;
-				uint32_t bits = 0;
-				int loaded = 0;
-
-				for (int i = 0; i < 4; i++) {
-					if (cur >= end)
-						break;
-					uint8_t byte = *cur;
-					if (byte == 0xFF) {
-						if (cur + 1 >= end) {
-							cur++;
-							break;
-						}
-						if (cur[1] != 0x00)
-							break;
-						cur++;
-					}
-					cur++;
-					bits |= (uint32_t)byte << (24 - i * 8);
-					loaded++;
-				}
-
-				dec->streamCur = cur;
-				dec->bitBuf = bits;
-				dec->bitCount = (int8_t)(8 - loaded * 8);
-
-				if (dec->splitState != 0 && (dec->bitCount > 0 || cur >= end)) {
-					dec->restartCountdown = 1;
-					return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
-				}
-
-				dec->nextRestartMarker = (uint8_t)((marker + 1) & 0xF7);
-				dec->restartCountdown = dec->restartInterval;
-				return 0;
-			}
-
-			if (marker == 0xD9) {
-				dec->streamCur = ptr;
-				return 0xD9;
-			}
-			if (dec->isProgressive != 0 &&
-				dec->curMcuRow + 1 >= (int)dec->scanMcuRows &&
-				mcuCol + 1 >= (int)dec->scanMcuCols) {
-				return 0;
-			}
+	for (;;) {
+		const uint8_t *next = ptr + 1;
+		if (next >= end)
+			goto missing;
+		if (*ptr == 0xFF)
 			break;
-		}
-		ptr++;
-		if (ptr == limit)
-			break;
+		if (next == limit)
+			goto missing;
+		ptr = next;
 	}
 
+	uint8_t marker = ptr[1];
+	if (marker == dec->nextRestartMarker) {
+		const uint8_t *cur = ptr + 2;
+		dec->components[0].dcPred = 0;
+		dec->components[1].dcPred = 0;
+		dec->components[2].dcPred = 0;
+		dec->components[3].dcPred = 0;
+		dec->progEobRun = 0;
+
+		if (cur >= end) {
+			dec->streamCur = cur;
+			dec->bitBuf = 0;
+			dec->bitCount = 8;
+			if (dec->splitState == 0)
+				goto done;
+			goto suspend;
+		}
+
+		uint32_t bits = 0;
+		int8_t bitOff;
+		uint8_t byte0 = *cur;
+		if (byte0 == 0xFF) {
+			if (cur + 1 >= end || cur[1] != 0x00) {
+				bitOff = 24;
+				goto short_done;
+			}
+			cur++;
+		}
+		cur++;
+		bits = (uint32_t)byte0 << 24;
+
+		if (cur >= end) {
+			bitOff = 16;
+			goto short_done;
+		}
+		uint8_t byte1 = *cur;
+		if (byte1 == 0xFF) {
+			if (cur + 1 >= end || cur[1] != 0x00) {
+				bitOff = 16;
+				goto short_done;
+			}
+			cur++;
+		}
+		cur++;
+		bits |= (uint32_t)byte1 << 16;
+
+		if (cur >= end) {
+			bitOff = 8;
+			goto short_done;
+		}
+		uint8_t byte2 = *cur;
+		if (byte2 == 0xFF) {
+			if (cur + 1 >= end || cur[1] != 0x00) {
+				bitOff = 8;
+				goto short_done;
+			}
+			cur++;
+		}
+		cur++;
+		bits |= (uint32_t)byte2 << 8;
+
+		if (cur >= end) {
+			bitOff = 0;
+			goto short_done;
+		}
+		uint8_t byte3 = *cur;
+		if (byte3 == 0xFF) {
+			if (cur + 1 >= end || cur[1] != 0x00) {
+				bitOff = 0;
+				goto short_done;
+			}
+			cur++;
+		}
+		cur++;
+		dec->streamCur = cur;
+		dec->bitBuf = bits | (uint32_t)byte3;
+		dec->bitCount = -24;
+		if (dec->splitState == 0)
+			goto done;
+		goto check_eof;
+
+short_done:
+		dec->streamCur = cur;
+		dec->bitCount = (int8_t)(bitOff - 16);
+		dec->bitBuf = bits;
+		if (dec->splitState == 0)
+			goto done;
+		if ((int8_t)(bitOff - 16) <= 0) {
+check_eof:
+			if (cur < end)
+				goto done;
+		}
+suspend:
+		dec->restartCountdown = 1;
+		return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
+
+done:
+		dec->nextRestartMarker = (uint8_t)((marker + 1) & 0xF7);
+		dec->restartCountdown = dec->restartInterval;
+		return 0;
+	}
+
+	if (marker == 0xD9) {
+		dec->streamCur = ptr;
+		return 0xD9;
+	}
+	if (dec->isProgressive != 0 &&
+		dec->curMcuRow + 1 >= (int)dec->scanMcuRows &&
+		mcuCol + 1 >= (int)dec->scanMcuCols) {
+		return 0;
+	}
+
+missing:
 	if (dec->splitState != 0) {
 		dec->restartCountdown = 1;
 		return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
@@ -712,11 +798,13 @@ int jpegArmDecodeRowProgressiveAcFirst(JpegArmDecoder *dec)
 int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 {
 	JpegArmMcuCheckpoint cp;
+	cp.streamCur = NULL;
+	cp.bitBuf = 0;
 	int col = dec->mcuColOffset;
 	int bitCount = dec->bitCount;
 	uint32_t bitBuf = dec->bitBuf;
 	uint8_t approxLow = dec->approxLow;
-	const uint8_t *streamEnd = dec->streamEnd;
+	int err;
 
 	for (;;) {
 		if (dec->splitState != 0)
@@ -726,20 +814,21 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 		int blockIdx = 0;
 		JpegArmComponent *comp = dec->mcuCompPtrs[0];
 
-		while (comp != NULL) {
+		do {
+			const uint8_t *streamEnd = dec->streamEnd;
 			uint32_t bit = readExtraBits(&bitBuf, &bitCount, 1, &streamCur, streamEnd);
 
 			if (dec->splitState != 0 && streamCur + 4 >= streamEnd) {
-				dec->mcuColOffset = 0;
-				return jpegArmRestoreMcuCheckpoint(dec, SCE_JPEGARM_ERROR_INPUT_SUSPENDED, (int16_t)col, &cp);
+				err = SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
+				goto restore_fail;
 			}
 
 			dec->streamCur = streamCur;
-			comp->coefPtr[0] = (int16_t)((uint16_t)comp->coefPtr[0] | (uint16_t)((bit & 1U) << approxLow));
+			comp->coefPtr[0] = (int16_t)((uint16_t)comp->coefPtr[0] | (uint16_t)(bit << approxLow));
 			comp->coefPtr = (int16_t *)((uint8_t *)comp->coefPtr + dec->coefBlockSteps[blockIdx]);
 			blockIdx++;
 			comp = dec->mcuCompPtrs[blockIdx];
-		}
+		} while (comp != NULL);
 
 		dec->bitBuf = bitBuf;
 		dec->bitCount = (int8_t)bitCount;
@@ -747,11 +836,9 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 		if (dec->restartCountdown != 0) {
 			dec->restartCountdown--;
 			if (dec->restartCountdown == 0) {
-				int rst = jpegArmHandleRestartMarker(dec, col);
-				if (rst != 0) {
-					dec->mcuColOffset = 0;
-					return jpegArmRestoreMcuCheckpoint(dec, rst, (int16_t)col, &cp);
-				}
+				err = jpegArmHandleRestartMarker(dec, col);
+				if (err != 0)
+					goto restore_fail;
 				bitCount = dec->bitCount;
 				bitBuf = dec->bitBuf;
 			}
@@ -765,23 +852,30 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 			return 0;
 		}
 	}
+
+restore_fail:
+	dec->mcuColOffset = 0;
+	return jpegArmRestoreMcuCheckpoint(dec, err, (int16_t)col, &cp);
 }
 
 int jpegArmDecodeRowBaselineYCbCr(JpegArmDecoder *dec)
 {
 	JpegArmMcuCheckpoint cp;
-	uint32_t activeCols = (dec->curMcuRow < (int)dec->regionStartY) ? 0U : (uint32_t)dec->regionWidthMcu;
+	cp.streamCur = NULL;
+	cp.bitBuf = 0;
+	uint32_t activeCols = (uint32_t)dec->regionWidthMcu;
+	if (dec->curMcuRow < (int)dec->regionStartY)
+		activeCols = 0U;
 	int col = dec->mcuColOffset;
+	int ret;
 
 	for (;;) {
 		if (dec->splitState != 0)
 			saveCheckpoint(dec, &cp);
 
-		int ret = jpegArmDecodeBlockBaseline(dec, (uint32_t)col >= activeCols);
-		if (ret < 0) {
-			dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-			return jpegArmRestoreMcuCheckpoint(dec, ret, (int16_t)col, &cp);
-		}
+		ret = jpegArmDecodeBlockBaseline(dec, (uint32_t)col >= activeCols);
+		if (ret < 0)
+			break;
 
 		if (dec->restartCountdown != 0) {
 			dec->restartCountdown--;
@@ -789,9 +883,9 @@ int jpegArmDecodeRowBaselineYCbCr(JpegArmDecoder *dec)
 				ret = jpegArmHandleRestartMarker(dec, 0);
 				if (ret != 0) {
 					dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-					if (ret < 0)
-						return jpegArmRestoreMcuCheckpoint(dec, ret, (int16_t)col, &cp);
-					return ret;
+					if (ret >= 0)
+						return ret;
+					goto restore_only;
 				}
 			}
 		}
@@ -802,6 +896,10 @@ int jpegArmDecodeRowBaselineYCbCr(JpegArmDecoder *dec)
 			return 0;
 		}
 	}
+
+	dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
+restore_only:
+	return restoreMcuCheckpointInline(dec, ret, (int16_t)col, &cp);
 }
 
 int jpegArmDecodeRowBaselineRgba(JpegArmDecoder *dec)
@@ -809,7 +907,11 @@ int jpegArmDecodeRowBaselineRgba(JpegArmDecoder *dec)
 	JpegArmMcuCheckpoint cp;
 	uint8_t mcuBuf[3076];
 	void (*cscFn)(JpegArmDecoder *);
-	uint32_t activeCols = (dec->curMcuRow < (int)dec->regionStartY) ? 0U : (uint32_t)dec->regionWidthMcu;
+	cp.streamCur = NULL;
+	cp.bitBuf = 0;
+	uint32_t activeCols = (uint32_t)dec->regionWidthMcu;
+	if (dec->curMcuRow < (int)dec->regionStartY)
+		activeCols = 0U;
 	int col = dec->mcuColOffset;
 
 	if (dec->hSampMask == 0)
@@ -819,19 +921,21 @@ int jpegArmDecodeRowBaselineRgba(JpegArmDecoder *dec)
 	else
 		cscFn = jpegArmCscYCbCrH4ToRgba;
 
-	uint8_t *plane0 = mcuBuf;
-	uint8_t *plane1 = plane0 + dec->components[0].outStride * dec->components[0].outHeight;
-	uint8_t *plane2 = plane1 + dec->components[1].outStride * dec->components[1].outHeight;
-	uint8_t *plane3 = plane2 + dec->components[2].outStride * dec->components[2].outHeight;
+	uint8_t *planes[4];
+	uint8_t *ptr = mcuBuf;
+	for (int i = 0; i < 3; i++) {
+		dec->components[i].outPtr = ptr;
+		planes[i] = ptr;
+		ptr += dec->components[i].outStride * dec->components[i].outHeight;
+	}
+	dec->components[3].outPtr = ptr;
+	planes[3] = ptr;
 
-	dec->components[0].outPtr = plane0;
-	dec->components[1].outPtr = plane1;
-	dec->components[2].outPtr = plane2;
-	dec->components[3].outPtr = plane3;
-
-	uint32_t rowHeight = dec->components[0].outHeight;
-	if (dec->rgbaCurY + rowHeight > dec->rgbaHeight)
-		rowHeight = dec->rgbaHeight - dec->rgbaCurY;
+	int rgbaH = (int)dec->rgbaHeight;
+	int rowHeight = (int)dec->components[0].outHeight;
+	int curY = (int)dec->rgbaCurY;
+	if (curY + rowHeight > rgbaH)
+		rowHeight = rgbaH - curY;
 	dec->rgbaRowHeight = (int16_t)rowHeight;
 
 	if (col + (int)dec->regionStartX == 0) {
@@ -839,31 +943,28 @@ int jpegArmDecodeRowBaselineRgba(JpegArmDecoder *dec)
 		dec->rgbaCurX = 0;
 	}
 
+	int ret;
 	for (;;) {
 		if (dec->splitState != 0)
 			saveCheckpoint(dec, &cp);
 
-		int ret = jpegArmDecodeBlockBaseline(dec, (uint32_t)col >= activeCols);
-		if (ret < 0) {
-			dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-			return jpegArmRestoreMcuCheckpoint(dec, ret, (int16_t)col, &cp);
-		}
+		ret = jpegArmDecodeBlockBaseline(dec, (uint32_t)col >= activeCols);
+		if (ret < 0)
+			break;
 
 		if (dec->restartCountdown != 0) {
 			dec->restartCountdown--;
 			if (dec->restartCountdown == 0) {
 				ret = jpegArmHandleRestartMarker(dec, 0);
-				if (ret < 0) {
-					dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-					return jpegArmRestoreMcuCheckpoint(dec, ret, (int16_t)col, &cp);
-				}
+				if (ret < 0)
+					break;
 			}
 		}
 
-		dec->components[0].outPtr = plane0;
-		dec->components[1].outPtr = plane1;
-		dec->components[2].outPtr = plane2;
-		dec->components[3].outPtr = plane3;
+		dec->components[0].outPtr = planes[0];
+		dec->components[1].outPtr = planes[1];
+		dec->components[2].outPtr = planes[2];
+		dec->components[3].outPtr = planes[3];
 		if (dec->rgbaRowHeight > 0)
 			cscFn(dec);
 
@@ -875,6 +976,9 @@ int jpegArmDecodeRowBaselineRgba(JpegArmDecoder *dec)
 			return 0;
 		}
 	}
+
+	dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
+	return restoreMcuCheckpointInline(dec, ret, (int16_t)col, &cp);
 }
 
 static inline void refineNonZeroCoeff(int16_t *slot, int16_t posBit, int16_t negBit,
