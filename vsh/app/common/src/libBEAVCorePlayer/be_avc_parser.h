@@ -84,6 +84,17 @@ public:
 	int PutSps(const uint8_t *nal, SceSize size, const uint8_t *payload, bool *changed);
 	int PutPps(const uint8_t *nal, SceSize size, const uint8_t *payload, bool *changed);
 
+	/* The parameter set with the id, or 0. */
+	BeAvcSps *GetSps(int id)
+	{
+		return m_spsMap.Get(id);
+	}
+
+	BeAvcPps *GetPps(int id)
+	{
+		return m_ppsMap.Get(id);
+	}
+
 	bool m_ready;
 	BeHashMap<int, BeAvcSps *> m_spsMap;
 	BeHashMap<int, BeAvcPps *> m_ppsMap;
