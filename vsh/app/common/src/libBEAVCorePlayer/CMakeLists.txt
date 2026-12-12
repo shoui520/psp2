@@ -157,6 +157,8 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_ls_stream.cpp
 	be_core_player.cpp
 	be_player_commands.cpp
+	be_player.cpp
+	be_passthrough.cpp
 	be_stream_player.cpp
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp

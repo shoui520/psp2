@@ -17,6 +17,7 @@
 #include "be_stream_info.h"
 #include "be_isobmf.h"
 #include "be_core_player.h"
+#include "be_player.h"
 
 /* the host's memalign, behind the buffer allocator (name ours) */
 static BeMemalignFunc s_hostMemalign;
@@ -89,7 +90,10 @@ void SceBEAVCorePlayer_B7CB37ED(BeCorePlayer *player)
 {
 	delete player;
 }
-STUB(SceBEAVCorePlayer_CC146E6F)
+void SceBEAVCorePlayer_CC146E6F(void)
+{
+	bePlayerTerm();
+}
 STUB(SceBEAVCorePlayer_EC2E1931)
 
 bool SceBEAVCorePlayer_F71D6812(int index, ...)
