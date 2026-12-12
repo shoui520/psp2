@@ -29,9 +29,6 @@ int SwMwCoreNotifyDevice(int device, int value);	/* */
 int SwMwCoreRegisterSink(int device, void *sink);	/* */
 void SwMwCoreUnregisterSink(int device, void *sink);	/* */
 
-/* the support library's base object around the URI */
-void *SwMwSinkBaseConstruct(void *sink);
-void *SwMwSinkBaseDestruct(void *sink);
 }
 
 /* the sink's lwmutex, "sce_sws_mutex" */
@@ -68,9 +65,7 @@ extern "C" int SwMwSinkCreate(int *out, int device)
 	int status;
 	int failed;
 
-	sink = (struct SwMwSink *)::operator new(sizeof(struct SwMwSink), std::nothrow);
-	if (sink != NULL)
-		sink = (struct SwMwSink *)SwMwSinkBaseConstruct(sink);
+	sink = new (std::nothrow) SwMwSink;
 	if (sink == NULL)
 		return 12008;
 	sink->device = device;
@@ -99,7 +94,7 @@ extern "C" int SwMwSinkCreate(int *out, int device)
 		}
 		SwMwSinkMutexDelete(&sink->mutex);
 	}
-	::operator delete(SwMwSinkBaseDestruct(sink));
+	delete sink;
 	return status;
 }
 
@@ -114,7 +109,7 @@ extern "C" int SwMwSinkDestroy(int handle)
 		SwMwCoreUnregisterSink(sink->device, sink);
 		SwMwSinkClose((int)sink, 1);
 		SwMwSinkMutexDelete(&sink->mutex);
-		::operator delete(SwMwSinkBaseDestruct(sink));
+		delete sink;
 	}
 	return 0;
 }
@@ -227,7 +222,6 @@ extern "C" int SwMwContentGetStatus(void *descriptor)
 extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 {
 	struct SwMwSink *sink = (struct SwMwSink *)handle;
-	struct SwMwUri text;
 	unsigned short length;
 	unsigned char address[32];
 	unsigned char parsed[4];
@@ -255,9 +249,11 @@ extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 			return 12202;
 		uriText = address;
 	}
-	SwMwUriInit(&text, (const char *)uriText);
-	status = SwMwUriSet(&sink->uri, &text, length);
-	SwMwUriDone(&text);
+	{
+		SwString text((const char *)uriText);
+
+		status = sink->uri.set(text, length);
+	}
 	failed = 0;
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_SINK_SOURCE, 96);
@@ -265,7 +261,7 @@ extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 	}
 	if (failed == 0) {
 		failed = 0;
-		if (SwMwUriIsSet(&sink->uri) == 0) {
+		if (!sink->uri.isValid()) {
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_SINK_SOURCE, 97);
 			failed = 1;
 		}
@@ -296,22 +292,6 @@ extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 	return SwMwStatus(status);
 }
 
-/* construct/destruct the sink's embedded URI */
-extern "C" void *SwMwSinkBaseConstruct(void *sinkPtr)
-{
-	struct SwMwSink *sink = (struct SwMwSink *)sinkPtr;
-
-	SwMwUriInit(&sink->uri, "");
-	return sink;
-}
-
-extern "C" void *SwMwSinkBaseDestruct(void *sinkPtr)
-{
-	struct SwMwSink *sink = (struct SwMwSink *)sinkPtr;
-
-	SwMwUriDone(&sink->uri);
-	return sink;
-}
 
 /* re-authenticate an existing sink session */
 extern "C" int SwMwSinkReauthenticate(int handle)

@@ -558,18 +558,18 @@ public:
 	virtual ~SwContent();
 
 	virtual int begin(void *uri, int value, int mode);
-	virtual int start(int *uriSet, struct SwMwUri *uri, int mode);
-	virtual int close(struct SwMwUri *uri);
+	virtual int start(int *uriSet, SwNetAddress *uri, int mode);
+	virtual int close(SwNetAddress *uri);
 	virtual int list(void *out);
-	virtual int setUri(int *uriSet, struct SwMwUri *uri, int mode);
-	virtual int operation(struct SwMwUri *uri, int *result);
-	virtual int request(struct SwMwUri *uri, unsigned char label,
+	virtual int setUri(int *uriSet, SwNetAddress *uri, int mode);
+	virtual int operation(SwNetAddress *uri, int *result);
+	virtual int request(SwNetAddress *uri, unsigned char label,
 			    struct SwMwMoveMessage *message, int value);
-	virtual int finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message);
-	virtual int complete(struct SwMwUri *uri, unsigned char state);
-	virtual int abort(struct SwMwUri *uri, unsigned char state);
+	virtual int finalize(SwNetAddress *uri, struct SwMwMoveMessage *message);
+	virtual int complete(SwNetAddress *uri, unsigned char state);
+	virtual int abort(SwNetAddress *uri, unsigned char state);
 	virtual int getState();
-	virtual int getStateResult(struct SwMwUri *uri, int mode);
+	virtual int getStateResult(SwNetAddress *uri, int mode);
 
 	void setObserver(SwSinkObserver *obs) { m_observer = obs; }
 	SwSinkObserver *observer() const { return m_observer; }
@@ -712,12 +712,12 @@ public:
 	explicit SwContentManager(SwContentSupport *support);
 	virtual ~SwContentManager();
 
-	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
+	virtual int createTransfer(struct SwMwTransferSws **transfer, SwNetAddress *uri,
 				   int mode, SwMwStreamListener *listener,
 				   int receiveSize, struct SwMwSinkWork *work,
 				   int sendBase);
 	virtual int releaseTransfer(struct SwMwTransfer *transfer);
-	virtual int createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
+	virtual int createTransferOn(struct SwMwTransferSws **transfer, SwNetAddress *uri,
 				     int mode, SwMwStreamListener *listener,
 				     unsigned char label, int receiveSize,
 				     struct SwMwSinkWork *work, int sendBase);

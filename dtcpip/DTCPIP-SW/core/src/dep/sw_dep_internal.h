@@ -12,6 +12,10 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct SwDepCore;
 struct SwDepStream;
 struct SwDepProc;
@@ -392,5 +396,9 @@ int swDepGetRxBuffWrapper(void *driverCtx, unsigned char streamId, void **outBuf
 			  unsigned int *outLen);
 int swDepRxOneWrapper(void *driverCtx, unsigned char streamId, void *buf,
 		      unsigned int len, int flags, int pktInfo);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* SW_DEP_INTERNAL_H */

@@ -15,7 +15,7 @@ struct SwMwMoveSink {
 	int dataLabel;			/* 0x04: the device's data label */
 	int manager;			/* 0x08: the device's move manager */
 	struct SwMwContent *content;	/* 0x0C: the content object */
-	struct SwMwUri uri;		/* 0x10: the move URI */
+	SwNetAddress uri;		/* 0x10: the move URI */
 	int moveStatus;			/* 0x24: the content's move status */
 	int moveState;			/* 0x28: the kxm label byte the move carries */
 	int moveResult;			/* 0x2C */

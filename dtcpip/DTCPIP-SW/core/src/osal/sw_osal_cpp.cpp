@@ -1,5 +1,5 @@
 /*
- * DTCPIP-SW OSAL C++ implementation: SwString, SwNetAddress, SwListBase,
+ * DTCPIP-SW OSAL C++ implementation: SwNetAddress, SwListBase,
  * SwMutex, SwCondition, SwSocket hierarchy, SwThread, and utilities.
  */
 
@@ -10,470 +10,29 @@
 #include <stdio.h>
 #include <string.h>
 
-/* ---- SwStringBuf ---- */
+/* ---- SwScopedArray ---- */
 
-SwStringBuf::SwStringBuf(const char *src, size_t len)
-	: m_capacity(0), m_length(0)
+template <typename T>
+SwScopedArray<T>::SwScopedArray(size_t count)
 {
-	m_heap = NULL;
-	init(len, src, len);
+	m_ptr = NULL;
+	m_ptr = new (std::nothrow) T[count];
 }
 
-SwStringBuf::SwStringBuf(size_t cap, const char *src, size_t len)
-	: m_capacity(0), m_length(0)
+template <typename T>
+SwScopedArray<T>::~SwScopedArray()
 {
-	m_heap = NULL;
-	init(cap, src, len);
+	if (m_ptr != NULL)
+		delete[] m_ptr;
 }
 
-int SwStringBuf::init(size_t cap, const char *src, size_t len)
+template <typename T>
+T *SwScopedArray<T>::get() const
 {
-	m_length = len;
-	if (cap > 15) {
-		m_capacity = cap;
-		m_heap = new (std::nothrow) char[m_capacity + 1];
-		if (!m_heap)
-			return 0;
-		if (src && m_length > 0)
-			memcpy(m_heap, src, m_length);
-		m_heap[m_length] = '\0';
-		return 0;
-	}
-	if (src && m_length > 0)
-		memcpy(m_inline, src, m_length);
-	m_inline[m_length] = '\0';
-	m_capacity = 15;
-	return 15;
+	return m_ptr;
 }
 
-SwStringBuf::~SwStringBuf()
-{
-	if (!isInline())
-		delete[] m_heap;
-}
-
-SwStringBuf *SwStringBuf::clone() const
-{
-	return new (std::nothrow) SwStringBuf(m_capacity, data(), m_length);
-}
-
-int SwStringBuf::assign(const char *src, size_t len)
-{
-	m_length = len;
-	if (isInline() && m_length <= 15) {
-		if (src && m_length > 0)
-			memcpy(m_inline, src, m_length);
-		m_inline[m_length] = '\0';
-		return 0;
-	}
-	if (m_length > m_capacity) {
-		if (!isInline())
-			delete[] m_heap;
-		m_capacity = m_length;
-		m_heap = new (std::nothrow) char[m_capacity + 1];
-	}
-	if (!m_heap)
-		return 0;
-	if (src && m_length > 0)
-		memcpy(m_heap, src, m_length);
-	m_heap[m_length] = '\0';
-	return 0;
-}
-
-/* ---- SwString ---- */
-
-SwString::SwString()
-	: m_buf(NULL), m_error(0)
-{
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
-	initFrom("", 0);
-}
-
-SwString::SwString(const char *src)
-	: m_buf(NULL), m_error(0)
-{
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
-	size_t len = src ? strlen(src) : 0;
-	initFrom(src, len);
-}
-
-SwString::SwString(const char *src, size_t len)
-	: m_buf(NULL), m_error(0)
-{
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
-	initFrom(src, len);
-}
-
-SwString::SwString(const SwString &other)
-	: m_buf(NULL), m_error(0)
-{
-	if (other.m_buf)
-		m_buf = other.m_buf->clone();
-}
-
-SwString::~SwString()
-{
-	delete m_buf;
-	m_buf = NULL;
-}
-
-int SwString::initFrom(const char *src, size_t len)
-{
-	if (!src) {
-		m_buf = NULL;
-		return 0;
-	}
-	m_buf = new (std::nothrow) SwStringBuf(src, len);
-	if (!m_buf || (!m_buf->isInline() && m_buf->data() == NULL)) {
-		delete m_buf;
-		m_buf = NULL;
-		m_error = 1;
-		return 0;
-	}
-	return 1;
-}
-
-int SwString::initFromCopy(SwString *self, const char *src, size_t len)
-{
-	if (!src) {
-		self->m_buf = NULL;
-		return 0;
-	}
-	self->m_buf = new (std::nothrow) SwStringBuf(src, len);
-	if (!self->m_buf || (!self->m_buf->isInline() && self->m_buf->data() == NULL)) {
-		delete self->m_buf;
-		self->m_buf = NULL;
-		self->m_error = 1;
-		return 0;
-	}
-	return 1;
-}
-
-int SwString::assignCStrCopy(SwString *self, const char *src)
-{
-	const char *data = src;
-	size_t len = 0;
-
-	if (src != NULL)
-		len = strlen(src);
-	return self->initFrom(data, len);
-}
-
-extern "C" size_t swStringLengthCopy(const SwString *self)
-{
-	return self->length();
-}
-
-bool SwString::hasBuf() const
-{
-	return m_buf != NULL;
-}
-
-const char *SwString::c_str() const
-{
-	if (!m_buf)
-		return NULL;
-	return m_buf->data();
-}
-
-size_t SwString::length() const
-{
-	if (!m_buf)
-		return 0;
-	return m_buf->length();
-}
-
-bool SwString::empty() const
-{
-	if (!m_buf)
-		return true;
-	return m_buf->length() == 0;
-}
-
-SwString &SwString::operator=(const SwString &other)
-{
-	if (this != &other && m_buf != other.m_buf) {
-		delete m_buf;
-		m_buf = other.m_buf ? other.m_buf->clone() : NULL;
-	}
-	return *this;
-}
-
-SwString &SwString::operator=(const char *src)
-{
-	assign(src);
-	return *this;
-}
-
-int SwString::assign(const SwString &other)
-{
-	if (this == &other)
-		return 0;
-	return assign(other.c_str(), other.length());
-}
-
-int SwString::assign(const char *src)
-{
-	if (!src)
-		return assign("", 0);
-	return assign(src, strlen(src));
-}
-
-int SwString::assign(const char *src, size_t len)
-{
-	if (!src) {
-		delete m_buf;
-		m_buf = NULL;
-		return 0;
-	}
-	if (!m_buf)
-		return initFrom(src, len) ? 0 : 1;
-	m_buf->assign(src, len);
-	return 0;
-}
-
-int SwString::append(const SwString &other)
-{
-	if (other.empty())
-		return 0;
-	return append(other.c_str(), other.length());
-}
-
-int SwString::append(const char *src)
-{
-	if (!src)
-		return 0;
-	return append(src, strlen(src));
-}
-
-int SwString::append(const char *src, size_t len)
-{
-	if (!src || len == 0)
-		return 0;
-	size_t oldLen = length();
-	size_t newLen = oldLen + len;
-	SwScopedArray<char> tmp(newLen + 1);
-	if (!tmp.get()) {
-		m_error = 1;
-		return 1;
-	}
-	if (oldLen > 0)
-		memcpy(tmp.get(), c_str(), oldLen);
-	memcpy(tmp.get() + oldLen, src, len);
-	tmp.get()[newLen] = '\0';
-	return assign(tmp.get(), newLen);
-}
-
-int SwString::append(char ch)
-{
-	return append(&ch, 1);
-}
-
-int SwString::erase(size_t pos, size_t count)
-{
-	size_t curLen = length();
-	if (pos >= curLen || count == 0)
-		return 0;
-	if (count > curLen - pos)
-		count = curLen - pos;
-	size_t newLen = curLen - count;
-	SwScopedArray<char> tmp(newLen + 1);
-	if (!tmp.get()) {
-		m_error = 1;
-		return 1;
-	}
-	if (pos > 0)
-		memcpy(tmp.get(), c_str(), pos);
-	if (pos + count < curLen)
-		memcpy(tmp.get() + pos, c_str() + pos + count, curLen - (pos + count));
-	tmp.get()[newLen] = '\0';
-	return assign(tmp.get(), newLen);
-}
-
-int SwString::replace(size_t pos, size_t count, const char *src)
-{
-	size_t curLen = length();
-	size_t repLen = src ? strlen(src) : 0;
-	if (pos > curLen)
-		return 1;
-	if (count > curLen - pos)
-		count = curLen - pos;
-	size_t newLen = curLen - count + repLen;
-	SwScopedArray<char> tmp(newLen + 1);
-	if (!tmp.get()) {
-		m_error = 1;
-		return 1;
-	}
-	if (pos > 0)
-		memcpy(tmp.get(), c_str(), pos);
-	if (repLen > 0)
-		memcpy(tmp.get() + pos, src, repLen);
-	if (pos + count < curLen)
-		memcpy(tmp.get() + pos + repLen, c_str() + pos + count,
-		       curLen - (pos + count));
-	tmp.get()[newLen] = '\0';
-	return assign(tmp.get(), newLen);
-}
-
-SwString SwString::substr(size_t pos, size_t count) const
-{
-	size_t curLen = length();
-	if (pos >= curLen)
-		return SwString("");
-	if (count > curLen - pos)
-		count = curLen - pos;
-	return SwString(c_str() + pos, count);
-}
-
-char &SwString::at(size_t pos)
-{
-	static char s_dummy = '\0';
-	if (!m_buf || pos >= m_buf->length())
-		return s_dummy;
-	return m_buf->mutableData()[pos];
-}
-
-char SwString::at(size_t pos) const
-{
-	if (!m_buf || pos >= m_buf->length())
-		return '\0';
-	return m_buf->data()[pos];
-}
-
-int SwString::find(const char *needle, size_t startPos) const
-{
-	if (!needle || !m_buf)
-		return -1;
-	size_t len = m_buf->length();
-	if (startPos > len)
-		return -1;
-	const char *found = strstr(m_buf->data() + startPos, needle);
-	if (!found)
-		return -1;
-	return (int)(found - m_buf->data());
-}
-
-/* locate a character from startPos */
-int swStringFindCharCopy(const SwString *self, char ch, size_t startPos)
-{
-	char needle[2];
-
-	needle[0] = ch;
-	needle[1] = '\0';
-	return self->find(needle, startPos);
-}
-
-/* src[pos : pos + count], count -1 keeps the tail */
-SwString swStringSubstrCopy(const SwString &src, int pos, int count)
-{
-	SwString out(src);
-
-	out.append("");
-	if (count != -1)
-		out.erase(pos + count, -1);
-	out.erase(0, pos);
-	return out;
-}
-
-/* replace [pos, pos+len) with src[subpos : subpos+sublen) */
-SwString *swStringReplaceRangeCopy(SwString *self, int pos, int len,
-				   const SwString &src, int subpos, int sublen)
-{
-	SwString head(swStringSubstrCopy(*self, 0, pos));
-	SwString tail(swStringSubstrCopy(*self, pos + len,
-					(int)self->length() - (pos + len)));
-	SwString mid(swStringSubstrCopy(src, subpos, sublen));
-
-	head.append(mid);
-	head.append(tail);
-	*self = head;
-	return self;
-}
-
-/* insert src before pos */
-SwString *swStringInsertCopy(SwString *self, int pos, const SwString &src)
-{
-	SwString head(swStringSubstrCopy(*self, 0, pos));
-	SwString tail(swStringSubstrCopy(*self, pos, (int)self->length() - pos));
-
-	head.append(src);
-	head.append(tail);
-	*self = head;
-	return self;
-}
-
-/* find needle at or before pos */
-int swStringFindStringCopy(const SwString *self, const SwString &needle, int pos)
-{
-	int result = -1;
-
-	if ((size_t)pos >= self->length() || pos == -1)
-		pos = (int)self->length();
-	if (needle.empty()) {
-		result = (int)self->length();
-		if ((int)self->length() != pos)
-			result = pos;
-	} else if (self->empty()) {
-		result = -1;
-	} else {
-		int start = pos;
-
-		while (start != -1 && result == -1) {
-			result = self->find(needle.c_str(), start);
-			if (result != -1 && pos < result)
-				result = -1;
-			--start;
-		}
-	}
-	return result;
-}
-
-int SwString::findChar(char ch, size_t startPos) const
-{
-	if (!m_buf)
-		return -1;
-	size_t len = m_buf->length();
-	if (startPos > len)
-		return -1;
-	const char *data = m_buf->data();
-	for (size_t i = startPos; i < len; ++i) {
-		if (data[i] == ch)
-			return (int)i;
-	}
-	return -1;
-}
-
-int SwString::compare(const SwString &other) const
-{
-	const char *lhs = c_str();
-	const char *rhs = other.c_str();
-	if (!lhs)
-		lhs = "";
-	if (!rhs)
-		rhs = "";
-	return strcmp(lhs, rhs);
-}
-
-int SwString::compare(const char *other) const
-{
-	const char *lhs = c_str();
-	if (!lhs)
-		lhs = "";
-	if (!other)
-		other = "";
-	return strcmp(lhs, other);
-}
-
-void SwString::clear()
-{
-	assign("", 0);
-}
+template class SwScopedArray<uint8_t>;
 
 /* ---- SwNetAddress ---- */
 
@@ -486,34 +45,9 @@ SwNetAddress::~SwNetAddress()
 {
 }
 
-struct SwStringBufThunk {
-	SwStringBuf buf;
-	SwStringBufThunk(size_t cap, const char *src, size_t len);
-};
-
-SwStringBufThunk::SwStringBufThunk(size_t cap, const char *src, size_t len)
-	: buf(cap, src, len)
-{
-}
-
-struct SwStringBufBaseThunk {
-	SwStringBuf buf;
-	SwStringBufBaseThunk(size_t cap, const char *src, size_t len);
-};
-SwStringBufBaseThunk::SwStringBufBaseThunk(size_t cap, const char *src, size_t len)
-	: buf(cap, src, len)
-{
-}
-
-extern "C" SwString *swStringAssignCopy(SwString *dest, const SwString *src)
-{
-	*dest = *src;
-	return dest;
-}
-
 SwNetAddress &SwNetAddress::operator=(const SwNetAddress &other)
 {
-	swStringAssignCopy(&m_host, &other.m_host);
+	m_host.assign(other.m_host);
 	m_port = other.m_port;
 	return *this;
 }
@@ -534,238 +68,72 @@ int SwNetAddress::get(SwString &outHost, uint16_t &outPort) const
 	return 0;
 }
 
-void SwNetAddress::toString(SwString &out) const
+SwString SwNetAddress::toString() const
 {
-	char portBuf[8];
-	out.assign(m_host);
-	out.append(":");
-	memset(portBuf, 0, sizeof(portBuf));
-	snprintf(portBuf, 6, "%hu", m_port);
-	out.append(portBuf);
+	SwString text(m_host);
+	char portText[6];
+
+	text.append(":");
+	memset(portText, 0, sizeof(portText));
+	snprintf(portText, sizeof(portText), "%hu", m_port);
+	text.append(portText);
+	return text;
+}
+
+int SwNetAddress::setHost(const SwString &host)
+{
+	if (host.empty())
+		return 5;
+	m_host.assign(host);
+	return 0;
+}
+
+int SwNetAddress::getHost(SwString &outHost) const
+{
+	outHost.assign(m_host);
+	return 0;
+}
+
+int SwNetAddress::setPort(uint16_t port)
+{
+	if (port == 0)
+		return 5;
+	m_port = port;
+	return 0;
+}
+
+int SwNetAddress::getPort(uint16_t &outPort) const
+{
+	outPort = m_port;
+	return 0;
+}
+
+bool SwNetAddress::isValid() const
+{
+	bool result = true;
+
+	if (m_port == 0 || m_host.empty())
+		return false;
+	return result;
 }
 
 bool SwNetAddress::isAnyHost() const
 {
-	return m_host.compare("0.0.0.0") == 0;
+	return m_host == "0.0.0.0";
 }
 
-/* ---- C bridge exports used by DTCPIP-MW ---- */
-
-extern "C" int SwMwUriInit(void *uri, const char *text)
+bool SwNetAddress::isLoopback() const
 {
-	SwString tmp(text);
-	memcpy(uri, &tmp, sizeof(SwString));
-	tmp.detachBuf();
-	return 0;
+	return m_host.find("127.", 0) == 0;
 }
 
-extern "C" int SwMwUriDone(void *uri)
+bool SwNetAddress::operator==(const SwNetAddress &other) const
 {
-	reinterpret_cast<SwString *>(uri)->~SwString();
-	return 0;
-}
+	bool result = true;
 
-extern "C" const char *SwMwUriTextGet(const void *text)
-{
-	return reinterpret_cast<const SwString *>(text)->c_str();
-}
-
-extern "C" unsigned int swStringLessCopy(const SwString *self, const char *other)
-{
-	if (!self->hasBuf() || other == NULL)
-		return 0;
-	return (unsigned int)strcmp(SwMwUriTextGet(self), other) >> 31;
-}
-
-extern "C" unsigned int swCStrLessCopy(const char *other, const SwString *self)
-{
-	if (other == NULL || !self->hasBuf())
-		return 0;
-	return (unsigned int)strcmp(other, SwMwUriTextGet(self)) >> 31;
-}
-
-extern "C" unsigned int swStringGreaterCopy(const SwString *self, const char *other)
-{
-	int cmp;
-
-	if (!self->hasBuf() || other == NULL)
-		return 0;
-	cmp = strcmp(SwMwUriTextGet(self), other);
-	return (unsigned int)((cmp >> 31) - cmp) >> 31;
-}
-
-extern "C" unsigned int swCStrGreaterCopy(const char *other, const SwString *self)
-{
-	int cmp;
-
-	if (other == NULL || !self->hasBuf())
-		return 0;
-	cmp = strcmp(other, SwMwUriTextGet(self));
-	return (unsigned int)((cmp >> 31) - cmp) >> 31;
-}
-
-extern "C" int SwMwUriSet(void *uri, const void *text, unsigned short port)
-{
-	return reinterpret_cast<SwNetAddress *>(uri)->set(
-		*reinterpret_cast<const SwString *>(text), port);
-}
-
-extern "C" int SwMwUriFormatText(void *outText, const void *uri)
-{
-	SwString tmp;
-	reinterpret_cast<const SwNetAddress *>(uri)->toString(tmp);
-	memcpy(outText, &tmp, sizeof(SwString));
-	tmp.detachBuf();
-	return 0;
-}
-
-extern "C" int SwMwUriIsSet(const void *uri)
-{
-	return reinterpret_cast<const SwNetAddress *>(uri)->isValid() ? 1 : 0;
-}
-
-static __attribute__((always_inline)) int swUriHasText(const void *self)
-{
-	return reinterpret_cast<const SwString *>(self)->hasBuf();
-}
-
-static __attribute__((always_inline)) const char *swUriText(const void *self)
-{
-	return SwMwUriTextGet(self);
-}
-
-extern "C" int swUriEqCStr(const void *self, const char *other)
-{
-	if (other == NULL && !swUriHasText(self))
-		return 1;
-	if (other == NULL || !swUriHasText(self))
-		return 0;
-	return strcmp(swUriText(self), other) == 0;
-}
-
-extern "C" int swCStrEqUri(const char *self, const void *uri)
-{
-	if (self == NULL && !swUriHasText(uri))
-		return 1;
-	if (self == NULL || !swUriHasText(uri))
-		return 0;
-	return strcmp(self, swUriText(uri)) == 0;
-}
-
-extern "C" int swUriNeCStr(const void *self, const char *other)
-{
-	if (other == NULL && !swUriHasText(self))
-		return 0;
-	if (other == NULL || !swUriHasText(self))
-		return 1;
-	return strcmp(swUriText(self), other) != 0;
-}
-
-extern "C" int swCStrNeUri(const char *self, const void *uri)
-{
-	if (self == NULL && !swUriHasText(uri))
-		return 0;
-	if (self == NULL || !swUriHasText(uri))
-		return 1;
-	return strcmp(self, swUriText(uri)) != 0;
-}
-
-extern "C" int swUriLtUri(const void *self, const void *other)
-{
-	if (!swUriHasText(self) || !swUriHasText(other))
-		return 0;
-	return strcmp(swUriText(self), swUriText(other)) < 0;
-}
-
-extern "C" int swUriLeUri(const void *self, const void *other)
-{
-	int cmp;
-
-	if (!swUriHasText(self) && !swUriHasText(other))
-		return 1;
-	if (!swUriHasText(self) || !swUriHasText(other))
-		return 0;
-	cmp = strcmp(swUriText(self), swUriText(other));
-	return (cmp | (cmp - 1)) >> 31;
-}
-
-extern "C" int swUriGtUri(const void *self, const void *other)
-{
-	int cmp;
-
-	if (!swUriHasText(self) || !swUriHasText(other))
-		return 0;
-	cmp = strcmp(swUriText(self), swUriText(other));
-	return ((cmp >> 31) - cmp) >> 31;
-}
-
-extern "C" int swUriGeUri(const void *self, const void *other)
-{
-	if (!swUriHasText(self) && !swUriHasText(other))
-		return 1;
-	if (!swUriHasText(self) || !swUriHasText(other))
-		return 0;
-	return strcmp(swUriText(self), swUriText(other)) >= 0;
-}
-
-extern "C" int swUriLeCStr(const void *self, const char *other)
-{
-	int cmp;
-
-	if (other == NULL && !swUriHasText(self))
-		return 1;
-	if (other == NULL || !swUriHasText(self))
-		return 0;
-	cmp = strcmp(swUriText(self), other);
-	return (cmp | (cmp - 1)) >> 31;
-}
-
-extern "C" int swCStrLeUri(const char *self, const void *uri)
-{
-	int cmp;
-
-	if (self == NULL && !swUriHasText(uri))
-		return 1;
-	if (self == NULL || !swUriHasText(uri))
-		return 0;
-	cmp = strcmp(self, swUriText(uri));
-	return (cmp | (cmp - 1)) >> 31;
-}
-
-extern "C" int swUriGeCStr(const void *self, const char *other)
-{
-	if (other == NULL && !swUriHasText(self))
-		return 1;
-	if (other == NULL || !swUriHasText(self))
-		return 0;
-	return strcmp(swUriText(self), other) >= 0;
-}
-
-extern "C" int swCStrGeUri(const char *self, const void *uri)
-{
-	if (self == NULL && !swUriHasText(uri))
-		return 1;
-	if (self == NULL || !swUriHasText(uri))
-		return 0;
-	return strcmp(self, swUriText(uri)) >= 0;
-}
-
-extern "C" int swStringMemberSet(void *self, const SwString *src)
-{
-	SwNetAddress *address = (SwNetAddress *)self;
-
-	if (src->empty())
-		return 5;
-	swStringAssignCopy(&address->mutableHost(), src);
-	return 0;
-}
-
-extern "C" int swStringMemberGet(void *self, SwString *out)
-{
-	SwNetAddress *address = (SwNetAddress *)self;
-
-	swStringAssignCopy(out, &address->mutableHost());
-	return 0;
+	if (this != &other && (m_port != other.m_port || m_host != other.m_host))
+		return false;
+	return result;
 }
 
 /* ---- SwListBase comparisons ---- */
@@ -828,6 +196,11 @@ bool SwListBase::lessOrEqual(const SwListBase &other) const
 bool SwListBase::greaterOrEqual(const SwListBase &other) const
 {
 	return less(other) == 0;
+}
+
+void swap(SwListBase &lhs, SwListBase &rhs)
+{
+	lhs.swap(rhs);
 }
 
 /* ---- SwListBase ---- */
@@ -1681,11 +1054,8 @@ int SwSocket::getLocalAddressString(SwString &out)
 {
 	SwNetAddress addr;
 	int ret = getLocalAddress(addr);
-	if (ret == 0) {
-		SwString formatted;
-		addr.toString(formatted);
-		out.assign(formatted);
-	}
+	if (ret == 0)
+		out.assign(addr.toString());
 	return ret;
 }
 
@@ -1708,11 +1078,8 @@ int SwSocket::getPeerAddressString(SwString &out)
 {
 	SwNetAddress addr;
 	int ret = getPeerAddress(addr);
-	if (ret == 0) {
-		SwString formatted;
-		addr.toString(formatted);
-		out.assign(formatted);
-	}
+	if (ret == 0)
+		out.assign(addr.toString());
 	return ret;
 }
 
@@ -2085,8 +1452,9 @@ extern "C" int swCharToUpperCopy(int ch)
 int swStringToUpper(SwString &str)
 {
 	char rep[2] = { 0, 0 };
-	for (size_t i = 0; i < swStringLengthCopy(&str); ++i) {
-		rep[0] = str.at(i);
+
+	for (size_t i = 0; i < str.size(); ++i) {
+		rep[0] = str[i];
 		if (swCharTestLowerCopy(rep[0]) != 0) {
 			rep[0] = (char)swCharToUpperCopy(rep[0]);
 			str.replace(i, 1, rep);
@@ -2098,8 +1466,9 @@ int swStringToUpper(SwString &str)
 int swStringToLower(SwString &str)
 {
 	char rep[2] = { 0, 0 };
-	for (size_t i = 0; i < swStringLengthCopy(&str); ++i) {
-		rep[0] = str.at(i);
+
+	for (size_t i = 0; i < str.size(); ++i) {
+		rep[0] = str[i];
 		if (swCharTestUpperCopy(rep[0]) != 0) {
 			rep[0] = (char)swCharToLowerCopy(rep[0]);
 			str.replace(i, 1, rep);
@@ -2110,24 +1479,28 @@ int swStringToLower(SwString &str)
 
 void swStringTrim(SwString &str)
 {
-	while (!str.empty()) {
-		size_t last = str.length() - 1;
-		char ch = str.at(last);
-		if (ch == ' ' || ch == '\t')
-			str.erase(last, 1);
-		else
-			break;
+	if (!str.empty()) {
+		int last = (int)str.size() - 1;
+		bool more = true;
+
+		do {
+			if (str[last] == ' ' || str[last] == '\t')
+				str.erase(last--, 1);
+			else
+				more = false;
+		} while (more);
 	}
 	if (!str.empty()) {
+		bool more = true;
 		size_t lead = 0;
-		while (lead < str.length()) {
-			char ch = str.at(lead);
-			if (ch == ' ' || ch == '\t')
+
+		while (more && lead < str.size()) {
+			if (str[lead] == ' ' || str[lead] == '\t')
 				++lead;
 			else
-				break;
+				more = false;
 		}
-		if (lead > 0)
+		if (lead != 0)
 			str.erase(0, lead);
 	}
 }
@@ -2155,23 +1528,13 @@ extern "C" int swSleepMsCopy(int ms)
 
 extern "C" int g_swTimeoutPollMs = 50;
 
-extern "C" void _ZN8SwStringC1EPKc(void *self, const char *text);
-extern "C" void _ZN8SwStringD1Ev(void *self);
 extern "C" int __aeabi_atexit(void *object, void (*destructor)(void *),
 			     void *dso_handle);
 extern "C" void *__dso_handle;
 extern "C" int *swReturnZeroFlagCopy(int *out);
 extern "C" void *swConditionalNoopCopy(void *self);
 
-static unsigned char g_swStaticString[sizeof(SwString)] __attribute__((aligned(4)));
 static int g_swStaticFlag;
-
-extern "C" int swStringStaticInitCopy(void)
-{
-	_ZN8SwStringC1EPKc(g_swStaticString, NULL);
-	return __aeabi_atexit(g_swStaticString, _ZN8SwStringD1Ev,
-			      &__dso_handle);
-}
 
 extern "C" int swFlagStaticInitCopy(void)
 {
@@ -2242,17 +1605,6 @@ struct SwListOwnerAt8 {
 extern "C" size_t SwListBaseSizeAt8(void *object)
 {
 	return ((SwListOwnerAt8 *)object)->list.size();
-}
-
-bool SwNetAddress::operator==(const SwNetAddress &other) const
-{
-	unsigned char result = 1;
-
-	if (this != &other) {
-		if (m_port != other.m_port || m_host.compare(other.m_host) != 0)
-			return 0;
-	}
-	return result;
 }
 
 extern "C" unsigned int swGetTickMsCopy01(void *unused)

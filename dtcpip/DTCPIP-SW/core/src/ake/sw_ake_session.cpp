@@ -93,8 +93,6 @@ SwAkeStateTracker::~SwAkeStateTracker() {}
 
 /* dead debug dump: render the 64-bit mask as two 32-bit "1"/"0" strings with
  * a space every 8 bits (0x81026760) */
-extern "C" void _ZN8SwStringD1Ev(void *self);
-
 extern "C" void swAkeStateMaskDebugDump(SwAkeStateMask *mask, void *unused)
 {
 	(void)unused;
@@ -104,21 +102,17 @@ extern "C" void swAkeStateMaskDebugDump(SwAkeStateMask *mask, void *unused)
 	unsigned char i;
 
 	for (i = 0; i < 0x20; i++) {
-		SwString::assignCStrCopy(
-			&high, (bit & mask->rawMask()) != 0 ? "1" : "0");
+		high.append((bit & mask->rawMask()) != 0 ? "1" : "0");
 		if (i + 1 == 8 * ((i + 1) >> 3))
-			SwString::assignCStrCopy(&high, " ");
+			high.append(" ");
 		bit >>= 1;
 	}
 	for (i = 0; i < 0x20; i++) {
-		SwString::assignCStrCopy(
-			&low, (bit & mask->rawMask()) != 0 ? "1" : "0");
+		low.append((bit & mask->rawMask()) != 0 ? "1" : "0");
 		if (i + 1 == 8 * ((i + 1) >> 3))
-			SwString::assignCStrCopy(&low, " ");
+			low.append(" ");
 		bit >>= 1;
 	}
-	_ZN8SwStringD1Ev(&low);
-	_ZN8SwStringD1Ev(&high);
 }
 
 SwAkeStateMask::SwAkeStateMask(uint64_t mask)

@@ -64,8 +64,6 @@ int SwMwManagerFlushRecords(struct SwMwManager *manager);
 int SwMwManagerCancelDownload(void);
 
 /* the SWS support library's URI text helpers (SwMwContent.h) */
-struct SwMwUriText;
-const char *SwMwUriTextGet(const struct SwMwUriText *text);
 int SwMwCoreRecordWrite(void *keyBin, void *data, int size, int type);
 
 /* the shared status mapper (SwMwContent.h) */
@@ -860,15 +858,12 @@ extern "C" int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 
 /* the SWS core's SRM update callback (vtable 's +0x18 slot): trace the
  * address and size, then flush the manager's records */
-extern "C" int SwMwManagerSrmUpdated(struct SwMwManagerSinkSlots *device, struct SwMwUri *uri,
+extern "C" int SwMwManagerSrmUpdated(struct SwMwManagerSinkSlots *device, SwNetAddress *uri,
 				     int unused, int size)
 {
 	int status;
-	struct SwMwUriText text;
 
-	SwMwUriFormatText(&text, uri);
-	swMwTrace("sw mw:SINK SRM UPDATED: %s, srm size = %d\n", SwMwUriTextGet(&text), size);
-	SwMwUriDone(&text);
+	swMwTrace("sw mw:SINK SRM UPDATED: %s, srm size = %d\n", uri->toString().c_str(), size);
 	status = SwMwManagerFlushRecords(device->owner);
 	if (status != 0) {
 		swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_MANAGER_SOURCE, 476);
@@ -1235,16 +1230,13 @@ extern "C" int SwMwManagerClearLabels(struct SwMwManager *manager)
 
 /* SWS sink authentication and move callbacks (vtable ) */
 extern "C" void SwMwManagerOnSinkAuthSuccess(struct SwMwManagerSinkSlots *device,
-					     struct SwMwUri *uri, struct SwMwUriText *info,
+					     SwNetAddress *uri, SwString *info,
 					     int authId)
 {
-	struct SwMwUriText text;
 	int i;
 
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:SINK AUTH SUCCESS: %s, %s, authid=%d\n",
-		  SwMwUriTextGet(&text), SwMwUriTextGet(info), authId);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), info->c_str(), authId);
 	for (i = 0; i < 35; ++i) {
 		if (device->sinks[i] != 0 && SwMwSinkGetUriState(device->sinks[i]) == authId) {
 			SwMwSinkSetStatus(device->sinks[i], SwMwStatus(0));
@@ -1254,15 +1246,12 @@ extern "C" void SwMwManagerOnSinkAuthSuccess(struct SwMwManagerSinkSlots *device
 }
 
 extern "C" void SwMwManagerOnSinkAuthFailed(struct SwMwManagerSinkSlots *device,
-					    struct SwMwUri *uri, int authId, int error)
+					    SwNetAddress *uri, int authId, int error)
 {
-	struct SwMwUriText text;
 	int i;
 
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:SINK AUTH FAILED: %s, error = %d, authid=%d\n",
-		  SwMwUriTextGet(&text), error, authId);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), error, authId);
 	for (i = 0; i < 35; ++i) {
 		if (device->sinks[i] != 0 && SwMwSinkGetUriState(device->sinks[i]) == authId) {
 			SwMwSinkSetStatus(device->sinks[i], SwMwStatus(error));
@@ -1272,29 +1261,23 @@ extern "C" void SwMwManagerOnSinkAuthFailed(struct SwMwManagerSinkSlots *device,
 }
 
 extern "C" void SwMwManagerOnSinkSrmTxFailed(struct SwMwManagerSinkSlots *device,
-					     struct SwMwUri *uri, int error)
+					     SwNetAddress *uri, int error)
 {
-	struct SwMwUriText text;
 
 	(void)device;
-	SwMwUriFormatText(&text, uri);
-	swMwTrace("sw mw:SINK SRM TXFAILED: %s, error = %d\n", SwMwUriTextGet(&text), error);
-	SwMwUriDone(&text);
+	swMwTrace("sw mw:SINK SRM TXFAILED: %s, error = %d\n", uri->toString().c_str(), error);
 }
 
 extern "C" void SwMwManagerOnMoveAuthSucceeded(struct SwMwManagerSinkSlots *device,
-					       struct SwMwUri *uri, struct SwMwUriText *info,
+					       SwNetAddress *uri, SwString *info,
 					       int kxmLabel, int authId)
 {
-	struct SwMwUriText text;
 	unsigned char labelByte;
 	int i;
 
 	labelByte = (unsigned char)kxmLabel;
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveAuthenticationSucceeded: %s, %s, kxm = 0x%x, authid=%d\n",
-		  SwMwUriTextGet(&text), SwMwUriTextGet(info), labelByte, authId);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), info->c_str(), labelByte, authId);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 
@@ -1306,15 +1289,12 @@ extern "C" void SwMwManagerOnMoveAuthSucceeded(struct SwMwManagerSinkSlots *devi
 }
 
 extern "C" void SwMwManagerOnMoveAuthFailed(struct SwMwManagerSinkSlots *device,
-					    struct SwMwUri *uri, int authId, int error)
+					    SwNetAddress *uri, int authId, int error)
 {
-	struct SwMwUriText text;
 	int i;
 
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveAuthenticationFailed: %s, error = %d, authid=%d\n",
-		  SwMwUriTextGet(&text), error, authId);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), error, authId);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 
@@ -1326,17 +1306,14 @@ extern "C" void SwMwManagerOnMoveAuthFailed(struct SwMwManagerSinkSlots *device,
 }
 
 extern "C" void SwMwManagerOnMoveFinalizeAccepted(struct SwMwManagerSinkSlots *device,
-						  struct SwMwUri *uri, int kxmLabel)
+						  SwNetAddress *uri, int kxmLabel)
 {
-	struct SwMwUriText text;
 	unsigned char labelByte;
 	int i;
 
 	labelByte = (unsigned char)kxmLabel;
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveFinalizeAcceptedReceived: %s, kxm_label = 0x%x\n",
-		  SwMwUriTextGet(&text), labelByte);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), labelByte);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 
@@ -1348,17 +1325,14 @@ extern "C" void SwMwManagerOnMoveFinalizeAccepted(struct SwMwManagerSinkSlots *d
 }
 
 extern "C" void SwMwManagerOnMoveFinalizeFailed(struct SwMwManagerSinkSlots *device,
-						struct SwMwUri *uri, int kxmLabel, int error)
+						SwNetAddress *uri, int kxmLabel, int error)
 {
-	struct SwMwUriText text;
 	unsigned char labelByte;
 	int i;
 
 	labelByte = (unsigned char)kxmLabel;
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveFinalizeFailed: %s, kxm_label = 0x%x, error = %d\n",
-		  SwMwUriTextGet(&text), labelByte, error);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), labelByte, error);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 
@@ -1370,17 +1344,14 @@ extern "C" void SwMwManagerOnMoveFinalizeFailed(struct SwMwManagerSinkSlots *dev
 }
 
 extern "C" void SwMwManagerOnMoveCompleteAccepted(struct SwMwManagerSinkSlots *device,
-						  struct SwMwUri *uri, int kxmLabel)
+						  SwNetAddress *uri, int kxmLabel)
 {
-	struct SwMwUriText text;
 	unsigned char labelByte;
 	int i;
 
 	labelByte = (unsigned char)kxmLabel;
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveCompleteAcceptedReceived: %s, kxm_label = 0x%x\n",
-		  SwMwUriTextGet(&text), labelByte);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), labelByte);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 
@@ -1392,17 +1363,14 @@ extern "C" void SwMwManagerOnMoveCompleteAccepted(struct SwMwManagerSinkSlots *d
 }
 
 extern "C" void SwMwManagerOnMoveCompleteFailed(struct SwMwManagerSinkSlots *device,
-						struct SwMwUri *uri, int kxmLabel, int error)
+						SwNetAddress *uri, int kxmLabel, int error)
 {
-	struct SwMwUriText text;
 	unsigned char labelByte;
 	int i;
 
 	labelByte = (unsigned char)kxmLabel;
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveCompleteFailed: %s, kxm_label = 0x%x, error = %d\n",
-		  SwMwUriTextGet(&text), labelByte, error);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), labelByte, error);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 
@@ -1414,17 +1382,14 @@ extern "C" void SwMwManagerOnMoveCompleteFailed(struct SwMwManagerSinkSlots *dev
 }
 
 extern "C" void SwMwManagerOnMoveCancelReceived(struct SwMwManagerSinkSlots *device,
-						struct SwMwUri *uri, int kxmLabel)
+						SwNetAddress *uri, int kxmLabel)
 {
-	struct SwMwUriText text;
 	unsigned char labelByte;
 	int i;
 
 	labelByte = (unsigned char)kxmLabel;
-	SwMwUriFormatText(&text, uri);
 	swMwTrace("sw mw:Sink MoveCancelReceived: %s, kxm_label = 0x%x\n",
-		  SwMwUriTextGet(&text), labelByte);
-	SwMwUriDone(&text);
+		  uri->toString().c_str(), labelByte);
 	for (i = 0; i < 35; ++i) {
 		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
 

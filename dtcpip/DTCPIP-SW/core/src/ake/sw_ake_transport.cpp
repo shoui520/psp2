@@ -379,7 +379,7 @@ extern "C" int swAkeSessionEntryAttachCopy(void *self, void *session)
 
 int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 {
-	if (SwMwUriIsSet((const struct SwMwUri *)&addr) == 0)
+	if (!addr.isValid())
 		return 5;
 	peerAddr = addr;
 	return 0;
@@ -387,7 +387,7 @@ int SwAkeSessionEntry::setPeerAddr(const SwNetAddress &addr)
 
 int SwAkeSessionEntry::getPeerAddr(SwNetAddress *out) const
 {
-	if (SwMwUriIsSet((const struct SwMwUri *)&peerAddr) == 0)
+	if (!peerAddr.isValid())
 		return 4;
 	*out = peerAddr;
 	return 0;
@@ -2065,14 +2065,12 @@ SwAkeSessionEntry *SwAkeSessionList::findByAddr(const SwNetAddress &addr)
 {
 	SwScopedLock lock;
 	lock.lock(m_mutex);
-	SwString target;
-	addr.toString(target);
+	SwString target = addr.toString();
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
 		SwAkeSessionEntry *e = reinterpret_cast<SwAkeSessionEntry *>(*it);
 		if (e) {
-			SwString cur;
-			e->peerAddr.toString(cur);
-			if (cur.compare(target) == 0)
+			SwString cur = e->peerAddr.toString();
+			if (cur == target)
 				return e;
 		}
 	}

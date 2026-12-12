@@ -9,36 +9,9 @@
 
 #include <scetypes.h>
 #include "SwMwStreamListener.h"
-
-/* the SWS support library's URI text base (0x0c bytes): its method table, the string
- * data and the ownership byte */
-struct SwMwUriText {
-	void *table;			/* 0x00 */
-	void *data;			/* 0x04 */
-	unsigned char owns;		/* 0x08 */
-	unsigned char reserved[3];	/* 0x09 */
-};
-
-/* the full 20-byte address value. It is ABI-compatible with the SWS support library's
- * SwNetAddress, whose constructor (0x81050730) lays it out as vptr +0x00, the host
- * SwString at +0x04 and the 16-bit port at +0x10, and whose set (0x810507BA) assigns
- * the host at +0x04 and stores the port at +0x10. The text base still overlays the
- * head of the object because SwMwUriInit (0x81052C04) builds a SwString there. */
-struct SwMwUri : SwMwUriText {
-	unsigned char hostError;	/* 0x0C: the host string's error byte */
-	unsigned char hostReserved[3];	/* 0x0D */
-	unsigned short port;		/* 0x10 */
-	unsigned short reserved;	/* 0x12 */
-};
+#include "../../../DTCPIP-SW/core/src/osal/sw_osal_cpp.h"
 
 extern "C" {
-int SwMwUriInit(struct SwMwUri *uri, const char *text);		/* */
-int SwMwUriDone(struct SwMwUriText *uri);				/* */
-int SwMwUriFormatText(struct SwMwUriText *text, const struct SwMwUri *uri); /* */
-const char *SwMwUriTextGet(const struct SwMwUriText *text);		/* */
-int SwMwUriSet(struct SwMwUri *uri, const struct SwMwUri *text,
-	       unsigned short size);					/* */
-int SwMwUriIsSet(const struct SwMwUri *uri);				/* */
 int SwMwNetParseAddress(int kind, const char *text, void *address);	/* */
 int SwMwNetResolveName(const char *text, unsigned short size, int kind,
 		       void *address);					/* */
@@ -110,7 +83,7 @@ struct SwSdiBuffer {
 	virtual int available();			/* 0x14 */
 	virtual int size();				/* 0x18 */
 	virtual int isEndOfStream();			/* 0x1c */
-	virtual int setName(const struct SwMwUri *uri);	/* 0x20 */
+	virtual int setName(const SwNetAddress *uri);	/* 0x20 */
 	virtual void reset();				/* 0x24 */
 	virtual int setSize(unsigned int size);		/* 0x28 */
 	virtual int read(void *buffer, unsigned int size);	/* 0x2c */
@@ -124,12 +97,12 @@ struct SwSdiBuffer {
 
 struct SwMwContentManager {
 	virtual ~SwMwContentManager() {}					/* 0x00/0x04 */
-	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
+	virtual int createTransfer(struct SwMwTransferSws **transfer, SwNetAddress *uri,
 				   int mode, SwMwStreamListener *listener,
 				   int receiveSize, struct SwMwSinkWork *work,
 				   int sendBase) = 0;				/* 0x08 */
 	virtual int releaseTransfer(struct SwMwTransfer *transfer) = 0;		/* 0x0c */
-	virtual int createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
+	virtual int createTransferOn(struct SwMwTransferSws **transfer, SwNetAddress *uri,
 				      int mode, SwMwStreamListener *listener,
 				      unsigned char label, int receiveSize,
 				      struct SwMwSinkWork *work, int sendBase) = 0;	/* 0x10 */
@@ -139,21 +112,21 @@ struct SwMwContentManager {
 struct SwMwContentBase {
 	virtual ~SwMwContentBase() {}				/* 0x00/0x04 */
 	virtual int begin(void *uri, int value, int mode) = 0;	/* 0x08 */
-	virtual int start(int *uriSet, struct SwMwUri *uri, int mode) = 0;	/* 0x0c */
-	virtual int close(struct SwMwUri *uri) = 0;		/* 0x10 */
+	virtual int start(int *uriSet, SwNetAddress *uri, int mode) = 0;	/* 0x0c */
+	virtual int close(SwNetAddress *uri) = 0;		/* 0x10 */
 	virtual int list(void *out) = 0;			/* 0x14 */
-	virtual int setUri(int *uriSet, struct SwMwUri *uri, int mode) = 0;	/* 0x18 */
-	virtual int operation(struct SwMwUri *uri, int *result) = 0;	/* 0x1c */
+	virtual int setUri(int *uriSet, SwNetAddress *uri, int mode) = 0;	/* 0x18 */
+	virtual int operation(SwNetAddress *uri, int *result) = 0;	/* 0x1c */
 };
 
 /* the content object: the six normal methods plus the move extension */
 struct SwMwContent : public SwMwContentBase {
 	virtual ~SwMwContent() {}				/* 0x00/0x04 */
-	virtual int request(struct SwMwUri *uri, unsigned char label,
+	virtual int request(SwNetAddress *uri, unsigned char label,
 			    struct SwMwMoveMessage *message, int value) = 0;	/* 0x20 */
-	virtual int finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message) = 0;	/* 0x24 */
-	virtual int complete(struct SwMwUri *uri, unsigned char state) = 0;		/* 0x28 */
-	virtual int abort(struct SwMwUri *uri, unsigned char state) = 0;	/* 0x2c */
+	virtual int finalize(SwNetAddress *uri, struct SwMwMoveMessage *message) = 0;	/* 0x24 */
+	virtual int complete(SwNetAddress *uri, unsigned char state) = 0;		/* 0x28 */
+	virtual int abort(SwNetAddress *uri, unsigned char state) = 0;	/* 0x2c */
 	virtual int getState() = 0;					/* 0x30 */
-	virtual int getStateResult(struct SwMwUri *uri, int mode) = 0;	/* 0x34 */
+	virtual int getStateResult(SwNetAddress *uri, int mode) = 0;	/* 0x34 */
 };

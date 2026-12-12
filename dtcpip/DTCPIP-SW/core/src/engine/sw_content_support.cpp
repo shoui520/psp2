@@ -320,14 +320,14 @@ int SwContent::begin(void *uri, int value, int mode)
 {
 	(void)mode;
 	int dummyId = 0;
-	return start(&dummyId, static_cast<struct SwMwUri *>(uri), value);
+	return start(&dummyId, static_cast<SwNetAddress *>(uri), value);
 }
 
-int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
+int SwContent::start(int *uriSet, SwNetAddress *uri, int mode)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (addr->isAnyHost()) {
 		SdiDevice *dev = SdiDevice::instance();
 		if (dev == NULL)
@@ -350,8 +350,7 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
 		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
 		if (th != NULL && th->isRunning() && !th->isMoveAuth() &&
-		    th->peerAddress().host().compare(addr->host()) == 0 &&
-		    th->peerAddress().port() == addr->port()) {
+		    *addr == SwNetAddress(th->peerAddress())) {
 			return 101;
 		}
 	}
@@ -374,11 +373,11 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 	return err;
 }
 
-int SwContent::close(struct SwMwUri *uri)
+int SwContent::close(SwNetAddress *uri)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (isSinkSessionInUse(*addr))
 		return 8;
 
@@ -392,8 +391,7 @@ int SwContent::close(struct SwMwUri *uri)
 		SwListIterator cur = it;
 		++it;
 		if (th != NULL &&
-		    th->peerAddress().host().compare(addr->host()) == 0 &&
-		    th->peerAddress().port() == addr->port()) {
+		    *addr == SwNetAddress(th->peerAddress())) {
 			th->cancel(1027);
 			delete th;
 			m_threads.erase(cur);
@@ -411,11 +409,11 @@ int SwContent::list(void *out)
 	return SwAkeSessionTable::list(out);
 }
 
-int SwContent::setUri(int *uriSet, struct SwMwUri *uri, int mode)
+int SwContent::setUri(int *uriSet, SwNetAddress *uri, int mode)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (!addr->isValid())
 		return 5;
 
@@ -440,11 +438,11 @@ int SwContent::setUri(int *uriSet, struct SwMwUri *uri, int mode)
 	return err;
 }
 
-int SwContent::operation(struct SwMwUri *uri, int *result)
+int SwContent::operation(SwNetAddress *uri, int *result)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	uint8_t label = (uint8_t)(uintptr_t)result;
 	if (isMoveSessionInUse(*addr, label))
 		return 8;
@@ -459,8 +457,7 @@ int SwContent::operation(struct SwMwUri *uri, int *result)
 		SwListIterator cur = it;
 		++it;
 		if (th != NULL && th->isMoveAuth() &&
-		    th->peerAddress().host().compare(addr->host()) == 0 &&
-		    th->peerAddress().port() == addr->port()) {
+		    *addr == SwNetAddress(th->peerAddress())) {
 			th->cancel(1027);
 			delete th;
 			m_threads.erase(cur);
@@ -473,13 +470,13 @@ int SwContent::operation(struct SwMwUri *uri, int *result)
 	return err;
 }
 
-int SwContent::request(struct SwMwUri *uri, unsigned char label,
+int SwContent::request(SwNetAddress *uri, unsigned char label,
 		       struct SwMwMoveMessage *message, int value)
 {
 	(void)value;
 	if (uri == NULL || message == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (!addr->isValid())
 		return 5;
 	SwSinkAkeSession *active = NULL;
@@ -488,11 +485,11 @@ int SwContent::request(struct SwMwUri *uri, unsigned char label,
 	return finalize(uri, message);
 }
 
-int SwContent::finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message)
+int SwContent::finalize(SwNetAddress *uri, struct SwMwMoveMessage *message)
 {
 	if (uri == NULL || message == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (!addr->isValid())
 		return 5;
 
@@ -513,11 +510,11 @@ int SwContent::finalize(struct SwMwUri *uri, struct SwMwMoveMessage *message)
 	return err;
 }
 
-int SwContent::complete(struct SwMwUri *uri, unsigned char state)
+int SwContent::complete(SwNetAddress *uri, unsigned char state)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (!addr->isValid())
 		return 5;
 
@@ -542,11 +539,11 @@ int SwContent::complete(struct SwMwUri *uri, unsigned char state)
 	return err;
 }
 
-int SwContent::abort(struct SwMwUri *uri, unsigned char state)
+int SwContent::abort(SwNetAddress *uri, unsigned char state)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (!addr->isValid())
 		return 5;
 
@@ -567,8 +564,7 @@ int SwContent::abort(struct SwMwUri *uri, unsigned char state)
 			m_threads.erase(cur);
 			continue;
 		}
-		if (th->peerAddress().host().compare(addr->host()) == 0 &&
-		    th->peerAddress().port() == addr->port()) {
+		if (*addr == SwNetAddress(th->peerAddress())) {
 			SwSinkAkeSession *sess = th->session();
 			uint8_t activeLabel = 0;
 			if (sess != NULL && sess->getActiveMoveLabel(&activeLabel) &&
@@ -587,11 +583,11 @@ int SwContent::getState()
 	return 0;
 }
 
-int SwContent::getStateResult(struct SwMwUri *uri, int mode)
+int SwContent::getStateResult(SwNetAddress *uri, int mode)
 {
 	if (uri == NULL)
 		return 5;
-	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+	const SwNetAddress *addr = uri;
 	if (!addr->isValid())
 		return 5;
 

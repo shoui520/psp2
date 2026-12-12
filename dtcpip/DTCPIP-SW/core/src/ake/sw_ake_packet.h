@@ -368,6 +368,8 @@ public:
  * 32-bit move flags, 5-byte device ID, 40-byte signature. */
 class SwAkeMoveInitPacket : public SwAkePacketVariant {
 public:
+	int getSrmVersion(uint16_t *out) const;
+
 	const uint8_t *m_publicKey;	/* +0x30: 40-byte public key */
 	uint16_t m_srmVersion;		/* +0x34: SRM version */
 	uint8_t m_reservedNibble;	/* +0x36: reserved high nibble */

@@ -15,7 +15,7 @@ struct SwMwSink {
 	int connected;			/* 0x08: the device was connected */
 	int uriSet;			/* 0x0C: the content has the URI */
 	struct SwMwContent *content;	/* 0x10: the content object */
-	struct SwMwUri uri;		/* 0x14: the URI value */
+	SwNetAddress uri;		/* 0x14: the URI value */
 	SceKernelLwMutexWork mutex;	/* 0x28: "sce_sws_mutex" */
 	int closed;			/* 0x48: close was asked */
 	int status;			/* 0x4C: the close status */

@@ -61,25 +61,102 @@ int SwsGetAffinity(void);
 
 } /* extern "C" */
 
+class SwStringBuf;
+
+/* ---- SwString (12 bytes) ---- */
+
+class SwString {
+public:
+	friend bool operator==(const SwString &lhs, const SwString &rhs);
+
+	SwString();
+	SwString(const char *src);
+	explicit SwString(size_t capacity);
+	SwString(const SwString &other);
+	virtual ~SwString();
+
+	SwString &assign(const SwString &other);
+	SwString &operator=(const char *src);
+	SwString &operator+=(const SwString &other);
+	SwString &operator+=(const char *src);
+	const char *data() const;
+	int reserve(size_t capacity);
+	void swap(SwString &other);
+	SwString &operator=(const SwString &other);
+	SwString &assign(const char *src);
+	SwString &assign(const char *src, size_t len);
+	SwString &append(const char *src);
+	SwString &append(const char *src, size_t len);
+	char &operator[](size_t pos);
+	const char &operator[](size_t pos) const;
+	SwString &erase(size_t pos, size_t count);
+	int compare(const char *other) const;
+	size_t find(const char *needle, size_t pos) const;
+	size_t find(char ch, size_t pos) const;
+	SwString substr(size_t pos, size_t count) const;
+	size_t find_last_of(const SwString &set, size_t pos) const;
+	SwString &replace(size_t pos, size_t count, const char *src);
+	SwString &replace(size_t pos, size_t count, const SwString &src,
+			  size_t subpos, size_t sublen);
+	SwString &insert(size_t pos, const SwString &src);
+	size_t rfind(const SwString &needle, size_t pos) const;
+
+	const char *c_str() const;
+	size_t length() const;
+	size_t size() const { return length(); }
+	bool empty() const;
+	bool hasBuf() const { return m_buf != NULL; }
+
+private:
+	void init(const char *src, size_t len);
+
+	SwStringBuf *m_buf;
+	char m_nul;
+};
+
+bool operator==(const SwString &lhs, const char *rhs);
+bool operator==(const char *lhs, const SwString &rhs);
+bool operator!=(const SwString &lhs, const SwString &rhs);
+bool operator!=(const SwString &lhs, const char *rhs);
+bool operator!=(const char *lhs, const SwString &rhs);
+bool operator<(const SwString &lhs, const SwString &rhs);
+bool operator<(const SwString &lhs, const char *rhs);
+bool operator<(const char *lhs, const SwString &rhs);
+bool operator<=(const SwString &lhs, const SwString &rhs);
+bool operator<=(const SwString &lhs, const char *rhs);
+bool operator<=(const char *lhs, const SwString &rhs);
+bool operator>(const SwString &lhs, const SwString &rhs);
+bool operator>(const SwString &lhs, const char *rhs);
+bool operator>(const char *lhs, const SwString &rhs);
+bool operator>=(const SwString &lhs, const SwString &rhs);
+bool operator>=(const SwString &lhs, const char *rhs);
+bool operator>=(const char *lhs, const SwString &rhs);
+SwString operator+(const SwString &lhs, const SwString &rhs);
+SwString operator+(const SwString &lhs, const char *rhs);
+SwString operator+(const char *lhs, const SwString &rhs);
+
 /* ---- SwStringBuf (28 bytes, 15-byte small-string optimization) ---- */
 
 class SwStringBuf {
+	friend class SwString;
+	friend bool operator==(const SwString &lhs, const SwString &rhs);
+
 public:
 	SwStringBuf(const char *src, size_t len);
 	SwStringBuf(size_t cap, const char *src, size_t len);
-	virtual ~SwStringBuf();
-
-	bool isInline() const { return m_capacity <= 15; }
-	const char *data() const { return isInline() ? m_inline : m_heap; }
-	__attribute__((always_inline)) char *mutableData() { return isInline() ? m_inline : m_heap; }
-	__attribute__((always_inline)) size_t length() const { return m_length; }
-	size_t capacity() const { return m_capacity; }
-	SwStringBuf *clone() const;
-	int assign(const char *src, size_t len);
 
 private:
-	int init(size_t cap, const char *src, size_t len);
+	void init(size_t cap, const char *src, size_t len);
 
+public:
+	virtual ~SwStringBuf();
+
+	SwStringBuf *clone() const;
+	void assign(const char *src, size_t len);
+	bool isInline() const { return m_capacity <= 15; }
+	char *data() const { return isInline() ? const_cast<char *>(m_inline) : m_heap; }
+
+private:
 	size_t m_capacity;
 	size_t m_length;
 	union {
@@ -88,57 +165,34 @@ private:
 	};
 };
 
-/* ---- SwString (12 bytes; ABI-compatible with SwMwUriText) ---- */
+inline const char *SwString::c_str() const
+{
+	const char *result = NULL;
 
-class SwString {
-public:
-	SwString();
-	SwString(const char *src);
-	SwString(const char *src, size_t len);
-	SwString(const SwString &other);
-	virtual ~SwString();
+	if (m_buf != NULL)
+		return m_buf->data();
+	return result;
+}
 
-	SwString &operator=(const SwString &other);
-	SwString &operator=(const char *src);
+inline size_t SwString::length() const
+{
+	size_t result = 0;
 
-	const char *c_str() const;
-	size_t length() const;
-	bool empty() const;
-	bool hasBuf() const;
-	bool hasError() const { return m_error != 0; }
+	if (m_buf != NULL)
+		return m_buf->m_length;
+	return result;
+}
 
-	int assign(const SwString &other);
-	int assign(const char *src);
-	int assign(const char *src, size_t len);
-	static int assignCStrCopy(SwString *self, const char *src);
-	int append(const SwString &other);
-	int append(const char *src);
-	int append(const char *src, size_t len);
-	int append(char ch);
-	int erase(size_t pos, size_t count);
-	int replace(size_t pos, size_t count, const char *src);
-	SwString substr(size_t pos, size_t count) const;
-	char &at(size_t pos);
-	char at(size_t pos) const;
-	int find(const char *needle, size_t startPos = 0) const;
-	int findChar(char ch, size_t startPos = 0) const;
-	int compare(const SwString &other) const;
-	int compare(const char *other) const;
-	bool equals(const char *other) const { return compare(other) == 0; }
-	void clear();
-	__attribute__((always_inline)) void detachBuf() { m_buf = NULL; }
+inline bool SwString::empty() const
+{
+	bool result = true;
 
-	static int initFromCopy(SwString *self, const char *src, size_t len);
+	if (m_buf != NULL)
+		return m_buf->m_length == 0;
+	return result;
+}
 
-private:
-	int initFrom(const char *src, size_t len);
-
-	SwStringBuf *m_buf;
-	uint8_t m_error;
-	uint8_t m_reserved[3];
-};
-
-/* ---- SwNetAddress (20 bytes; ABI-compatible with SwMwUri) ---- */
+/* ---- SwNetAddress (20 bytes) ---- */
 
 class SwNetAddress {
 public:
@@ -151,16 +205,20 @@ public:
 	virtual ~SwNetAddress();
 
 	SwNetAddress &operator=(const SwNetAddress &other);
-	bool operator==(const SwNetAddress &other) const;
 
 	int set(const SwString &host, uint16_t port);
 	int get(SwString &outHost, uint16_t &outPort) const;
-	void toString(SwString &out) const;
-	__attribute__((always_inline)) bool isValid() const { return m_port != 0 && !m_host.empty(); }
+	SwString toString() const;
+	int setHost(const SwString &host);
+	int getHost(SwString &outHost) const;
+	int setPort(uint16_t port);
+	int getPort(uint16_t &outPort) const;
+	bool isValid() const;
 	bool isAnyHost() const;
-	uint16_t port() const { return m_port; }
-	const SwString &host() const { return m_host; }
-	__attribute__((always_inline)) SwString &mutableHost() { return m_host; }
+	bool isLoopback() const;
+	bool operator==(const SwNetAddress &other) const;
+	__attribute__((always_inline)) uint16_t port() const { return m_port; }
+	__attribute__((always_inline)) const SwString &host() const { return m_host; }
 
 private:
 	SwString m_host;
@@ -173,28 +231,9 @@ private:
 template <typename T>
 class SwScopedArray {
 public:
-	explicit SwScopedArray(size_t count)
-		: m_ptr(new (std::nothrow) T[count]) {}
-	~SwScopedArray()
-	{
-		delete[] m_ptr;
-		m_ptr = NULL;
-	}
-	T *get() const { return m_ptr; }
-	T *release()
-	{
-		T *p = m_ptr;
-		m_ptr = NULL;
-		return p;
-	}
-	void reset(T *p = NULL)
-	{
-		if (m_ptr != p) {
-			delete[] m_ptr;
-			m_ptr = p;
-		}
-	}
-	T &operator[](size_t idx) const { return m_ptr[idx]; }
+	explicit SwScopedArray(size_t count);
+	~SwScopedArray();
+	T *get() const;
 
 private:
 	SwScopedArray(const SwScopedArray &);
@@ -373,6 +412,8 @@ private:
 
 	SwListNode *m_sentinel;	/* 0x04 */
 };
+
+void swap(SwListBase &lhs, SwListBase &rhs);
 
 /* owned-object list with a value word and three state flags (vtable 0x8109CB04) */
 class SwObjectList {

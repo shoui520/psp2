@@ -8,6 +8,11 @@
 
 #include <stddef.h>
 #include <string.h>
+/* the SDK's <new> asks std::size_t of the freestanding headers */
+namespace std {
+using ::size_t;
+}
+#include <new>
 #include <scetypes.h>
 #include "../Comm/vita/SwMwCommServer.h"
 #include "SwMwSync.h"

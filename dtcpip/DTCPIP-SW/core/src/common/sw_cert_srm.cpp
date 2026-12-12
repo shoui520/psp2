@@ -88,17 +88,19 @@ int SwDeviceId::copyTo(SwDeviceId *deviceId) const
 	return deviceId->set(m_masked);
 }
 
-void SwDeviceId::toHexString(SwString &out) const
+SwString SwDeviceId::toHexString() const
 {
+	SwString out;
 	uint8_t raw[5];
 	char hex[3];
-	out.clear();
+
 	xorCopy5(m_masked, raw);
 	for (unsigned int i = 0; i < 5; ++i) {
 		snprintf(hex, sizeof(hex), "%02x", raw[i]);
 		hex[2] = '\0';
 		out.append(hex);
 	}
+	return out;
 }
 
 bool SwDeviceId::equals(const SwDeviceId &other) const

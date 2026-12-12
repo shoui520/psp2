@@ -17,6 +17,7 @@ using ::size_t;
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include "SwMwSinkStream.h"
+#include "SwMwSink.h"
 #include "SwMwSync.h"
 
 #define SWMW_STREAM_SOURCE	"C:\\work\\svn\\psp2\\dtcpip\\trunk.365\\DTCPIP-MW\\Src\\Mw\\SwMwSinkStream.cpp"
@@ -496,7 +497,7 @@ extern "C" int SwMwSinkStreamGetInfo(struct SwMwSinkStream *stream, void *infoPt
 
 	started = stream->manager->createTransfer(
 		&stream->downloader,
-		(struct SwMwUri *)((unsigned char *)(uintptr_t)stream->sink + 20),
+		&((struct SwMwSink *)(uintptr_t)stream->sink)->uri,
 		0, &stream->event, stream->window.receiveSize, &stream->work,
 		(int)(uintptr_t)stream->window.sendBase);
 	stage = 0;

@@ -134,7 +134,7 @@ int SwMwManagerActivationThread(void *argument);
 int SwMwManagerParamTblThread(void *argument);
 int SwMwManagerDownloadParamTbl(void);
 int SwMwManagerEnsureSession(struct SwMwManager *manager, int mode);
-int SwMwManagerSrmUpdated(struct SwMwManagerSinkSlots *device, struct SwMwUri *uri,
+int SwMwManagerSrmUpdated(struct SwMwManagerSinkSlots *device, SwNetAddress *uri,
 			  int unused, int size);
 int SwMwManagerSyncKeyBin(struct SwMwManager *manager);
 int SwMwManagerCreate(struct SwMwManager **out, const int *config,

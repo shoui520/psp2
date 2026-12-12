@@ -3028,6 +3028,16 @@ extern "C" int swPtr4CTargetNibbleCopy(void *self, unsigned short *out,
 	return 0;
 }
 
+int SwAkeMoveInitPacket::getSrmVersion(uint16_t *out) const
+{
+	if (m_body == NULL)
+		return 4;
+	int result = 0;
+	memcpy(out, m_body + 0x28, 2);
+	*out = swSwap16Copy2(*out);
+	return result;
+}
+
 extern "C" int swSerializeHeadersCopy01(SwAkePacket *self, unsigned char *out,
 					     unsigned int *offset)
 {
@@ -5995,48 +6005,31 @@ extern "C" int swPacketParseExtraCopy24(void *self)
 }
 
 /* RTT_TEST command debug dump: build the multi-line trace text (0x81039E14) */
-extern "C" void _ZN8SwStringC1Ev(void *self);
-extern "C" void _ZN8SwString14assignCStrCopyEPS_PKc(void *self,
-						    const char *text);
-extern "C" void _ZN8SwStringD1Ev(void *self);
-extern "C" const char *_ZNK8SwString5c_strEv(const void *self);
-
-static __attribute__((always_inline)) const char *
-swAkeStringTempCStr(const SwString &value)
-{
-	return _ZNK8SwString5c_strEv(&value);
-}
-
 /* a 10-byte computed MAC */
 struct SwAkeMac {
 	unsigned char value[10];
 };
 
-extern "C" void swAkeRttTestDumpCopy(SwString *out, const void *packet,
-				     uint32_t mode)
+extern "C" SwString swAkeRttTestDumpCopy(const void *packet, uint32_t mode)
 {
 	struct SwAkeRttTestPacket *pkt =
 		(struct SwAkeRttTestPacket *)packet;
 	char buffer[104];
+	SwString out;
 
-	_ZN8SwStringC1Ev(out);
-	_ZN8SwString14assignCStrCopyEPS_PKc(
-		out, "(( pkt )) RTT_TEST cmd data is below !!\n");
+	out.append("(( pkt )) RTT_TEST cmd data is below !!\n");
 	if (mode != 0) {
 		SwString result = swAkeStringResultCopy01(packet,
 							 (uint8_t)mode);
 
-		_ZN8SwString14assignCStrCopyEPS_PKc(
-			out, _ZNK8SwString5c_strEv(&result));
-		_ZN8SwStringD1Ev(&result);
+		out.append(result.c_str());
 	}
 	if (pkt->m_body != NULL) {
 		struct SwAkeMac *info =
 			(struct SwAkeMac *)pkt->m_body;
 
 		memset(buffer, 0, 0x65u);
-		_ZN8SwString14assignCStrCopyEPS_PKc(out,
-						    "(( pkt )) AKE Info[10]\n");
+		out.append("(( pkt )) AKE Info[10]\n");
 		snprintf(buffer, 0x64u,
 			 "    mac_value[10]  :  %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X\n",
 			 info->value[0], info->value[1],
@@ -6044,9 +6037,9 @@ extern "C" void swAkeRttTestDumpCopy(SwString *out, const void *packet,
 			 info->value[4], info->value[5],
 			 info->value[6], info->value[7],
 			 info->value[8], info->value[9]);
-		_ZN8SwString14assignCStrCopyEPS_PKc(out, buffer);
+		out.append(buffer);
 		memset(buffer, 0, 0x65u);
-	}
+	}	return out;
 }
 
 /* challenge packet construction: the in-place chunk maps the 12 wide stack
@@ -7000,19 +6993,16 @@ extern "C" int swAkeSessionCheckGateCopy17(void *self, int value,
 }
 
 /* RTT Verify packet dump: the packet carries no AKE info block (0x8103A50E) */
-extern "C" void swAkeRttVerifyDumpCopy(SwString *out, const void *packet,
-				       unsigned char mode)
+extern "C" SwString swAkeRttVerifyDumpCopy(const void *packet,
+					   unsigned char mode)
 {
-	_ZN8SwStringC1Ev(out);
-	_ZN8SwString14assignCStrCopyEPS_PKc(
-		out, "(( pkt )) RTT_VERIFY cmd data is below !!\n");
+	SwString out;
+
+	out.append("(( pkt )) RTT_VERIFY cmd data is below !!\n");
 	if (mode != 0) {
-		_ZN8SwString14assignCStrCopyEPS_PKc(
-			out, swAkeStringTempCStr(swAkeStringResultCopy01(
-				     packet, mode)));
+		out.append(swAkeStringResultCopy01(packet, mode).c_str());
 	}
-	_ZN8SwString14assignCStrCopyEPS_PKc(
-		out, "(( pkt )) No AKE info as RTT_VERIFY cmd ...\n");
+	out.append("(( pkt )) No AKE info as RTT_VERIFY cmd ...\n");	return out;
 }
 
 /* per-type challenge creator 18: the AKE SRM packet (vtable 0x8109BCF8,

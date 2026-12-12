@@ -49,7 +49,7 @@ SwContentManager::~SwContentManager()
 	releaseAllOrOne(NULL);
 }
 
-int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
+int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, SwNetAddress *uri,
 				     int mode, SwMwStreamListener *listener,
 				     int receiveSize, struct SwMwSinkWork *work,
 				     int sendBase)
@@ -67,7 +67,7 @@ int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, struct S
 		err = 4;
 	uint32_t sessionId = 0;
 	if (err == 0) {
-		const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+		const SwNetAddress *addr = uri;
 		err = content->getSessionIdForUri(*addr, &sessionId);
 		if (err != 0)
 			err = 5;
@@ -91,7 +91,7 @@ int SwContentManager::releaseTransfer(struct SwMwTransfer *transfer)
 	return 0;
 }
 
-int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
+int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, SwNetAddress *uri,
 				       int mode, SwMwStreamListener *listener,
 				       unsigned char label, int receiveSize,
 				       struct SwMwSinkWork *work, int sendBase)
@@ -109,7 +109,7 @@ int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct
 		err = 4;
 	uint32_t sessionId = 0;
 	if (err == 0) {
-		const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
+		const SwNetAddress *addr = uri;
 		err = content->getMoveSessionId(*addr, label, &sessionId);
 		if (err != 0)
 			err = 1018;

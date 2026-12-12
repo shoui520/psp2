@@ -21,7 +21,7 @@ public:
 	int get(uint8_t *out5) const;
 	int compare(uint8_t *outSame, const SwDeviceId &other) const;
 	int copyTo(SwDeviceId *deviceId) const;
-	void toHexString(SwString &out) const;
+	SwString toHexString() const;
 
 	bool operator==(const SwDeviceId &other) const { return equals(other); }
 	bool operator!=(const SwDeviceId &other) const { return !equals(other); }

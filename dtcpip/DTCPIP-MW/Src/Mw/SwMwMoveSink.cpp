@@ -37,27 +37,8 @@ int SwMwMoveListFree(int manager, void *list);			/* */
 int SwMwMoveRecordBegin(int manager, int id, int mode);		/* */
 int SwMwMoveListRelease(int manager, int id);			/* */
 
-/* the support library's base object around the URI */
-void *SwMwMoveSinkBaseConstruct(void *sink);
-void *SwMwMoveSinkBaseDestruct(void *sink);
 }
 
-/* construct/destruct the move sink's embedded URI */
-extern "C" void *SwMwMoveSinkBaseConstruct(void *sinkPtr)
-{
-	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)sinkPtr;
-
-	SwMwUriInit(&sink->uri, "");
-	return sink;
-}
-
-extern "C" void *SwMwMoveSinkBaseDestruct(void *sinkPtr)
-{
-	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)sinkPtr;
-
-	SwMwUriDone(&sink->uri);
-	return sink;
-}
 
 /* the move sink's lwmutex, "sce_sws_mutex" */
 extern "C" int SwMwMoveSinkMutexCreate(SceKernelLwMutexWork *mutex)
@@ -97,9 +78,7 @@ extern "C" int SwMwMoveSinkCreate(int *out, int device)
 		return 12003;
 	if (SwMwCoreCheckMoveSink(device) == 0)
 		return 12003;
-	sink = (struct SwMwMoveSink *)::operator new(0x280, std::nothrow);
-	if (sink != NULL)
-		sink = (struct SwMwMoveSink *)SwMwMoveSinkBaseConstruct(sink);
+	sink = new (std::nothrow) SwMwMoveSink;
 	if (sink == NULL)
 		return 12008;
 	sink->device = device;
@@ -139,7 +118,7 @@ extern "C" int SwMwMoveSinkCreate(int *out, int device)
 		}
 		SwMwMoveSinkMutexDelete(&sink->mutex);
 	}
-	::operator delete(SwMwMoveSinkBaseDestruct(sink));
+	delete sink;
 	return status;
 }
 
@@ -155,7 +134,7 @@ extern "C" int SwMwMoveSinkDestroy(int handle)
 		SwMwCoreUnregisterMoveSink(sink->device, sink);
 		SwMwMoveSinkClose((int)sink, value, 1);
 		SwMwMoveSinkMutexDelete(&sink->mutex);
-		::operator delete(SwMwMoveSinkBaseDestruct(sink));
+		delete sink;
 	}
 	return 0;
 }
@@ -164,7 +143,6 @@ extern "C" int SwMwMoveSinkDestroy(int handle)
 extern "C" int SwMwMoveSinkSetUri(int handle, void *uriText, int size)
 {
 	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)handle;
-	struct SwMwUri text;
 	unsigned short length;
 	unsigned char address[32];
 	unsigned char parsed[4];
@@ -191,9 +169,11 @@ extern "C" int SwMwMoveSinkSetUri(int handle, void *uriText, int size)
 			return 12202;
 		uriText = address;
 	}
-	SwMwUriInit(&text, (const char *)uriText);
-	status = SwMwUriSet(&sink->uri, &text, length);
-	SwMwUriDone(&text);
+	{
+		SwString text((const char *)uriText);
+
+		status = sink->uri.set(text, length);
+	}
 	failed = 0;
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESINK_SOURCE, 122);
@@ -201,7 +181,7 @@ extern "C" int SwMwMoveSinkSetUri(int handle, void *uriText, int size)
 	}
 	if (failed == 0) {
 		failed = 0;
-		if (SwMwUriIsSet(&sink->uri) == 0) {
+		if (!sink->uri.isValid()) {
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESINK_SOURCE, 123);
 			failed = 1;
 		}
@@ -284,7 +264,6 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 {
 	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)handle;
 	struct SwMwMoveMessage unused;
-	struct SwMwUri text;
 	struct SwMwMoveMessage message;
 	unsigned char address[16];
 	unsigned char parsed[4];
@@ -315,9 +294,11 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 			failed = 1;
 		}
 		if (failed == 0) {
-			SwMwUriInit(&text, (const char *)address);
-			status = SwMwUriSet(&sink->uri, &text, length);
-			SwMwUriDone(&text);
+			{
+				SwString text((const char *)address);
+
+				status = sink->uri.set(text, length);
+			}
 			failed = 0;
 			if (status != 0) {
 				swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESINK_SOURCE, 376);
@@ -329,7 +310,7 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 				return status;
 			}
 			failed = 0;
-			if (SwMwUriIsSet(&sink->uri) == 0) {
+			if (!sink->uri.isValid()) {
 				swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESINK_SOURCE, 379);
 				failed = 1;
 			}
