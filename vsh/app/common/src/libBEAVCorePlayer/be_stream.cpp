@@ -324,3 +324,152 @@ BeStream *BeFileStream::Create(const char *url)
 		return new BeFileStream;
 	return 0;
 }
+
+BeNullStream::BeNullStream()
+{
+	m_open = false;
+	m_source = 0;
+	m_capabilities |= BE_STREAM_PERM_READ | BE_STREAM_PERM_WRITE | BE_STREAM_PERM_APPEND;
+}
+
+void BeNullStream::Close()
+{
+	m_open = false;
+	if (m_source) {
+		delete m_source;
+		m_source = 0;
+	}
+}
+
+BeNullStream::~BeNullStream()
+{
+	Close();
+}
+
+bool BeNullStream::Open(const char *url, int perm, const BeStreamOption *option)
+{
+	const BeStreamSource *source = reinterpret_cast<const BeStreamSource *>(option);
+
+	if (m_open)
+		return false;
+	if (g_beClibStrcmp(url, BE_NULL_STREAM_URL) != 0)
+		return false;
+	if (source && g_beClibStrlen(source->url)) {
+		m_source = beStreamCreate(source->url);
+		if (m_source && !m_source->Open(source->url, source->perm, source->option)) {
+			delete m_source;
+			m_source = 0;
+		}
+	}
+	g_beClibStrncpy(m_url, url, BE_STREAM_URL_SIZE);
+	m_openMode = perm;
+	m_open = true;
+	m_position = 0;
+	return true;
+}
+
+bool BeNullStream::IsOpen()
+{
+	if (m_source)
+		m_source->IsOpen();
+	return m_open;
+}
+
+SceInt64 BeNullStream::Read(void *buffer, SceUInt32 size)
+{
+	SceInt64 count = static_cast<int>(size);
+
+	if (m_source && (m_source->GetOpenMode() & BE_STREAM_PERM_READ))
+		count = m_source->Read(buffer, size);
+	if (count > 0)
+		m_position += count;
+	return count;
+}
+
+SceInt64 BeNullStream::Write(const void *buffer, SceUInt32 size)
+{
+	SceInt64 count = static_cast<int>(size);
+
+	if (m_source && (m_source->GetOpenMode() & BE_STREAM_PERM_WRITE))
+		count = m_source->Write(buffer, size);
+	if (count > 0)
+		m_position += count;
+	return count;
+}
+
+SceInt64 BeNullStream::GetSize()
+{
+	if (m_source)
+		return m_source->GetSize();
+	return m_position;
+}
+
+SceInt64 BeNullStream::GetPosition()
+{
+	return m_position;
+}
+
+SceInt64 BeNullStream::Seek(SceInt64 offset, int whence)
+{
+	if (m_source && (m_source->GetCapabilities() & BE_STREAM_RANDOM_ACCESS)) {
+		m_position = static_cast<BeRandomAccessStream *>(m_source)->Seek(offset, whence);
+	} else {
+		switch (whence) {
+		case BE_STREAM_SEEK_SET:
+			m_position = offset;
+			break;
+		case BE_STREAM_SEEK_CUR:
+		case BE_STREAM_SEEK_END:
+			m_position += offset;
+			break;
+		}
+	}
+	return m_position;
+}
+
+bool BeNullStream::IsAvailable()
+{
+	return m_open;
+}
+
+int BeNullStream::Flush()
+{
+	if (m_source && (m_source->GetOpenMode() & BE_STREAM_PERM_WRITE))
+		return m_source->Flush();
+	return 0;
+}
+
+int BeNullStream::Sync()
+{
+	if (m_source)
+		return m_source->Sync();
+	return 0;
+}
+
+bool BeNullStream::IsSeekable()
+{
+	if (m_source && (m_source->GetCapabilities() & BE_STREAM_RANDOM_ACCESS))
+		return static_cast<BeRandomAccessStream *>(m_source)->IsSeekable();
+	return false;
+}
+
+SceInt64 BeNullStream::ReadAt(void *buffer, SceUInt32 size, SceInt64 offset)
+{
+	if (IsSeekable())
+		return static_cast<BeRandomAccessStream *>(m_source)->ReadAt(buffer, size, offset);
+	return -1;
+}
+
+SceInt64 BeNullStream::WriteAt(const void *buffer, SceUInt32 size, SceInt64 offset)
+{
+	if (IsSeekable())
+		return static_cast<BeRandomAccessStream *>(m_source)->WriteAt(buffer, size, offset);
+	return -1;
+}
+
+BeStream *BeNullStream::Create(const char *url)
+{
+	if (g_beClibStrcmp(url, BE_NULL_STREAM_URL) == 0)
+		return new BeNullStream;
+	return 0;
+}

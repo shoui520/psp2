@@ -107,6 +107,12 @@ public:
 		return m_capabilities;
 	}
 
+	/* The permission bits the stream was opened with; the name is ours. */
+	SceUInt32 GetOpenMode() const
+	{
+		return m_openMode;
+	}
+
 protected:
 	char m_url[BE_STREAM_URL_SIZE];
 	SceUInt32 m_capabilities;
@@ -200,6 +206,62 @@ private:
 };
 
 typedef BeStream *(*BeStreamCreator)(const char *url);
+
+#define BE_NULL_STREAM_URL	"/NULLSTREAM/"
+#define BE_STREAM_SOURCE_URL_SIZE	1024
+
+/* What a null stream opens behind itself, passed in place of its BeStreamOption. */
+typedef struct BeStreamSource {
+	char url[BE_STREAM_SOURCE_URL_SIZE];
+	int perm;
+	const BeStreamOption *option;
+} BeStreamSource;
+
+/*
+ * The stream at BE_NULL_STREAM_URL: an empty stream counting the bytes passed through it, or,
+ * given a BeStreamSource, a stream forwarding to the stream opened from that source.
+ */
+class BeNullStream : public BeRandomAccessStream {
+public:
+	BeNullStream();
+	virtual ~BeNullStream();
+	static BeStream *Create(const char *url);
+	static int GetVersion() { return 2; }
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_STREAM_KIND_RANDOM_ACCESS || kind == BE_STREAM_KIND;
+	}
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (!this || !iface)
+			return false;
+		iface->object = this;
+		iface->kind = BE_STREAM_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+
+	virtual bool Open(const char *url, int perm, const BeStreamOption *option);
+	virtual void Close();
+	virtual bool IsOpen();
+	virtual SceInt64 Read(void *buffer, SceUInt32 size);
+	virtual SceInt64 Write(const void *buffer, SceUInt32 size);
+	virtual SceInt64 GetSize();
+	virtual SceInt64 GetPosition();
+	virtual bool IsAvailable();
+	virtual int Flush();
+	virtual int Sync();
+	virtual SceInt64 Seek(SceInt64 offset, int whence);
+	virtual bool IsSeekable();
+	virtual SceInt64 ReadAt(void *buffer, SceUInt32 size, SceInt64 offset);
+	virtual SceInt64 WriteAt(const void *buffer, SceUInt32 size, SceInt64 offset);
+
+private:
+	bool m_open;
+	SceInt64 m_position;
+	BeStream *m_source;
+};
 bool beStreamInit();
 bool beStreamTerm();
 bool beStreamRegister(BeStreamCreator creator);
