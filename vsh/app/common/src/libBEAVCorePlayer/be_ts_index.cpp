@@ -53,8 +53,8 @@ static inline void beTsIndexSwapHeader(BeTsIndexHeader *header)
 	beTsIndexSwap64(&header->lastPts);
 	beTsIndexSwap64(&header->markPts);
 	beTsIndexSwap64(&header->endOffset);
-	beTsIndexSwap64(&header->startTime);
-	beTsIndexSwap32(&header->streamInfo);
+	beTsIndexSwap64(&header->psiOffset);
+	beTsIndexSwap32(&header->psiSize);
 	beTsIndexSwap32(&header->reserved);
 }
 
@@ -1431,8 +1431,8 @@ BeTsIndexEntry *BeTsIndex::GetLast()
 	return 0;
 }
 
-bool BeTsIndex::WriteHeader(SceUInt64 firstPts, SceUInt64 markPts, SceUInt64 startTime,
-			    SceUInt32 streamInfo, SceUInt64 endOffset)
+bool BeTsIndex::WriteHeader(SceUInt64 firstPts, SceUInt64 markPts, SceUInt64 psiOffset,
+			    SceUInt32 psiSize, SceUInt64 endOffset)
 {
 	BeTsIndexHeader header;
 	SceInt64 written;
@@ -1451,8 +1451,8 @@ bool BeTsIndex::WriteHeader(SceUInt64 firstPts, SceUInt64 markPts, SceUInt64 sta
 	header.lastPts = ~0ULL;
 	header.markPts = markPts;
 	header.endOffset = endOffset;
-	header.startTime = startTime;
-	header.streamInfo = streamInfo;
+	header.psiOffset = psiOffset;
+	header.psiSize = psiSize;
 	header.reserved = 0;
 	beTsIndexSwapHeader(&header);
 

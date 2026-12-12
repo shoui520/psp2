@@ -73,45 +73,6 @@ int beLsTerminate(void)
 	return lsTerminate();
 }
 
-/* Interface and field names inferred from the live-stream vtables and library calls. */
-class BeLivePlayback {
-public:
-	virtual ~BeLivePlayback() {}
-	virtual int GetSpeed() = 0;
-	virtual int GetDirection() = 0;
-	virtual int GetMode() = 0;
-	virtual bool RequestStart(int variant) = 0;
-};
-
-class BeLiveControl : public BeLivePlayback, public BeObject {
-public:
-	virtual ~BeLiveControl() {}
-	static int GetVersion() { return 1; }
-	static bool IsKindOf(int kind) { return kind == 10020000; }
-	virtual bool GetInterface(BeInterface *iface)
-	{
-		if (!this || !iface)
-			return false;
-		iface->object = this;
-		iface->kind = 10020000;
-		iface->getVersion = GetVersion;
-		iface->isKindOf = IsKindOf;
-		return true;
-	}
-	virtual bool ResumePlayer() = 0;
-	virtual bool PausePlayer() = 0;
-	virtual int GetFirstSegment() = 0;
-	virtual int GetBufferedSegments() = 0;
-	virtual int GetLastSegment() = 0;
-};
-
-class BeLiveStats {
-public:
-	virtual ~BeLiveStats() {}
-	virtual int GetAverageBufferPercent() = 0;
-	virtual int GetSegmentStart() = 0;
-};
-
 class BeLsStream : public BeStream, public BeLiveControl, public BeLiveStats {
 public:
 	BeLsStream();
@@ -132,13 +93,13 @@ public:
 	virtual int ClosePlayer();
 	virtual bool ResumePlayer();
 	virtual bool PausePlayer();
-	virtual int GetFirstSegment();
-	virtual int GetBufferedSegments();
-	virtual int GetLastSegment();
+	virtual int GetCurrentTime();
+	virtual int GetDuration();
+	virtual int GetTimeAtOffset(SceUInt64 offset);
 	virtual int GetSpeed();
-	virtual int GetDirection();
-	virtual int GetMode();
-	virtual bool RequestStart(int variant);
+	virtual bool FastForward(int speed);
+	virtual bool Rewind(int speed);
+	virtual bool RequestStart(int position);
 	virtual int GetAverageBufferPercent();
 	virtual int GetSegmentStart();
 
@@ -316,9 +277,9 @@ bool BeLsStream::PausePlayer()
 	return lsStreamIsActive(m_stream, &active) != 0 || active != 1 || lsPlayerPause(m_player) == 0;
 }
 
-int BeLsStream::GetFirstSegment() { return -1; }
+int BeLsStream::GetCurrentTime() { return -1; }
 
-int BeLsStream::GetBufferedSegments()
+int BeLsStream::GetDuration()
 {
 	if (!m_opened)
 		return -1;
@@ -337,16 +298,16 @@ int BeLsStream::GetBufferedSegments()
 	return segments;
 }
 
-int BeLsStream::GetLastSegment() { return -1; }
+int BeLsStream::GetTimeAtOffset(SceUInt64 offset) { return -1; }
 int BeLsStream::GetSpeed() { return 100; }
-int BeLsStream::GetDirection() { return 0; }
-int BeLsStream::GetMode() { return 0; }
+bool BeLsStream::FastForward(int speed) { return false; }
+bool BeLsStream::Rewind(int speed) { return false; }
 
-bool BeLsStream::RequestStart(int variant)
+bool BeLsStream::RequestStart(int position)
 {
 	if (m_failed)
 		IsOpen();
-	return lsPlayerRequestStart(m_player, variant, 0) == 0;
+	return lsPlayerRequestStart(m_player, position, 0) == 0;
 }
 
 int BeLsStream::GetAverageBufferPercent()

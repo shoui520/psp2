@@ -119,6 +119,9 @@ set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_inf
 	be_isobmfdec.cpp be_isobmfdec_sample.cpp be_component_factory.cpp be_avsync.cpp be_ts_index.cpp be_tsdec.cpp
 	PROPERTIES
 	COMPILE_OPTIONS -O3)
+# the transport stream index streams' destructor variants carry their own copies of the body
+set_source_files_properties(be_tsidx_adapter.cpp be_tsidx_stream.cpp PROPERTIES
+	COMPILE_OPTIONS "-O3;-Xautoinlinesize=50")
 
 # the components at 0x81070000..0x81090000: events, the closed-caption data queue, player
 # parameters and buffer allocators
@@ -147,7 +150,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp
 )
-set_source_files_properties(be_pgdn_mp4_stream.cpp be_isobmfdec.cpp PROPERTIES
+set_source_files_properties(be_pgdn_mp4_stream.cpp be_isobmfdec.cpp be_tsidx_adapter.cpp PROPERTIES
 	COMPILE_DEFINITIONS "sceKernelExitThread=SceThreadmgrCoredumpTime_sceKernelExitThread")
 
 # the components at 0x81090000..0x810b0000: the MP4 tracks' codec configurations
@@ -155,6 +158,8 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_avc_config.cpp
 	be_aac_config.cpp
 	be_component_factory.cpp
+	be_tsidx_adapter.cpp
+	be_tsidx_stream.cpp
 	be_isobmf.cpp
 	be_isobmf_track.cpp
 	be_sequence_mark.cpp

@@ -61,7 +61,7 @@ typedef struct BeTsIndexEntry {
 
 /*
  * The index file's header; an unknown time is all ones. The marked time lies between the first
- * and last ones.
+ * and last ones. The PSI fields locate the PAT and PMT packets a reader parses before seeking.
  */
 typedef struct BeTsIndexHeader {
 	BeTsIndexHeader()
@@ -76,8 +76,8 @@ typedef struct BeTsIndexHeader {
 		lastPts = 0;
 		markPts = 0;
 		endOffset = 0;
-		startTime = ~0ULL;
-		streamInfo = 0;
+		psiOffset = ~0ULL;
+		psiSize = 0;
 		reserved = 0;
 	}
 
@@ -86,8 +86,8 @@ typedef struct BeTsIndexHeader {
 	SceUInt64 lastPts;
 	SceUInt64 markPts;
 	SceUInt64 endOffset;
-	SceUInt64 startTime;
-	SceUInt32 streamInfo;
+	SceUInt64 psiOffset;
+	SceUInt32 psiSize;
 	SceUInt32 reserved;
 } BeTsIndexHeader;
 #pragma pack()
@@ -275,8 +275,8 @@ public:
 	BeTsIndexEntry *SeekCursor(SceUInt64 offset);
 	BeTsIndexEntry *GetFirst();
 	BeTsIndexEntry *GetLast();
-	bool WriteHeader(SceUInt64 firstPts, SceUInt64 markPts, SceUInt64 startTime,
-			 SceUInt32 streamInfo, SceUInt64 endOffset);
+	bool WriteHeader(SceUInt64 firstPts, SceUInt64 markPts, SceUInt64 psiOffset,
+			 SceUInt32 psiSize, SceUInt64 endOffset);
 	/* Appends an entry; its fields are swapped in place while it is written. */
 	bool AddEntry(BeTsIndexEntry *entry);
 	/* Appends the terminator that marks the index complete. */
@@ -286,6 +286,11 @@ public:
 	bool SetLastPts(const SceUInt64 *pts);
 	/* Reads every entry once. */
 	void Preload();
+	/* Whether the terminator was read or written. */
+	bool IsComplete() const
+	{
+		return m_complete;
+	}
 
 private:
 	bool StoreHeader(BeTsIndexHeader *header);
