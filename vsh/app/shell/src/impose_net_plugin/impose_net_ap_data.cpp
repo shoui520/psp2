@@ -13,6 +13,10 @@
 #include <common/string_util.h>
 #include "impose_net_plugin.h"
 
+PAF_VECTOR_INLINE_DTOR(ImposeNetApEntry)
+PAF_VECTOR_NOINLINE_COPY(ImposeNetApEntry)
+PAF_VECTOR_NOINLINE_PUSH_BACK(ImposeNetApEntry, paf::allocator<ImposeNetApEntry>)
+
 using namespace paf;
 using namespace paf::common;
 

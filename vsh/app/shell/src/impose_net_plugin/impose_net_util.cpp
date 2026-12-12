@@ -318,10 +318,10 @@ Scene *ImposeNetUtilOpenKeyInputPage(
 
 	dimPlane->SetColor(dimColor, NULL, 65537, 0, 0.0f, NULL, NULL);
 
-	Plugin::TemplateOpenParam tmplParam1;
+	Plugin::TemplateOpenParam baseTemplateParam;
 
 	if (s_plugin->TemplateOpen(dimPlane, IDParam(IMPOSE_NET_ID_KEY_DLG_BASE_TMPL),
-				   tmplParam1) != 0)
+				   baseTemplateParam) != 0)
 		return NULL;
 
 	Widget *dlgWidget = scene->FindChild(IDParam(IMPOSE_NET_ID_KEY_DLG_WIDGET), 0);
@@ -329,10 +329,10 @@ Scene *ImposeNetUtilOpenKeyInputPage(
 	if (dlgWidget == NULL)
 		return NULL;
 
-	Plugin::TemplateOpenParam tmplParam2;
+	Plugin::TemplateOpenParam contentTemplateParam;
 
 	if (s_plugin->TemplateOpen(dlgWidget, IDParam(IMPOSE_NET_ID_KEY_DLG_CONTENT_TMPL),
-				   tmplParam2) != 0)
+				   contentTemplateParam) != 0)
 		return NULL;
 
 	if (!dlgWidget->IsInherit(Dialog::TypeName()))

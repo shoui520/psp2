@@ -10,6 +10,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../../../livespace_db/appinfo_sclient_g.cpp
 	../../../livespace_db/appinfo_sclient_impl_g.cpp
 	../../../livespace_db/appdb.cpp
+	../../../livespace_db/appinfo_listener.cpp
 	../../../livespace_db/module.c
 	../../../../../../../sys/sdk/target/src/libsnc/unwind_pr0.c
 )

@@ -526,7 +526,7 @@ void ImposeNetUi::SetApButtonsEnabled(bool enabled)
 	}
 }
 
-static uint32_t SelectSignalTextureHash(uint32_t rssi)
+static inline uint32_t SelectSignalTextureHash(uint32_t rssi)
 {
 	if (rssi == 0 || rssi <= 20)
 		return IMPOSE_NET_TEX_SIGNAL_1;

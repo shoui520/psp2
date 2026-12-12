@@ -17,21 +17,21 @@ namespace {
 
 struct AppMgrAppStatus {
 	int32_t appId;
-	uint8_t reserved04[8];
+	uint8_t headerReserved[8];
 	char titleId[16];
-	uint8_t reserved1C[24];
+	uint8_t bodyReserved[24];
 	int32_t pid;
-	uint8_t reserved38[76];
+	uint8_t tailReserved[76];
 };
 
 struct ShellAppLaunchOption {
 	int32_t size;
 	int32_t flags;
-	int32_t reserved08;
+	int32_t reserved;
 	int32_t priority;
 	int32_t cpuAffinity;
 	int32_t parentAppId;
-	int32_t reserved18[10];
+	int32_t reservedTail[10];
 };
 
 struct ShellAppActivatedPayload {
@@ -54,7 +54,7 @@ public:
 } /* namespace */
 
 ImposeNetAppLauncher::ImposeNetAppLauncher()
-	: m_status(0), m_phase(0), m_settingsPid(0), m_reserved0C(false),
+	: m_status(0), m_phase(0), m_settingsPid(0), m_eventRegistered(false),
 	  m_callback(NULL), m_userdata(NULL)
 {
 }

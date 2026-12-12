@@ -171,15 +171,15 @@ int LocationPermissionClient::GetAppNum(SceUInt32 *outCount)
 	cond.op = LSDB_QUERY_OP_BITS;
 	cond.mask = 3;
 
-	LsdbValue v2;
-	v2.type = 0;
-	v2.integer = 2;
-	cond.values.push_back(v2);
+	LsdbValue permDenied;
+	permDenied.type = 0;
+	permDenied.integer = 2;
+	cond.values.push_back(permDenied);
 
-	LsdbValue v3;
-	v3.type = 0;
-	v3.integer = 3;
-	cond.values.push_back(v3);
+	LsdbValue permAllowed;
+	permAllowed.type = 0;
+	permAllowed.integer = 3;
+	cond.values.push_back(permAllowed);
 
 	int ret = m_appInfoClient.FindTitles(&cond, &m_titleIds, 0);
 	if (ret == 0)

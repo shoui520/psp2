@@ -37,7 +37,7 @@ class WaitPrepareConnectJob : public JobItem {
 public:
 	WaitPrepareConnectJob(ImposeNetController *controller)
 		: JobItem("WaitPrepareConnectJob", NULL), m_controller(controller),
-		  m_active(true), m_unused24(0)
+		  m_active(true), m_userdata(NULL)
 	{
 	}
 
@@ -63,15 +63,14 @@ public:
 
 	virtual void Finish(int32_t result)
 	{
-		(void)result;
 		if (m_active)
-			m_controller->StartConnect();
+			m_controller->StartConnect(result, m_userdata);
 	}
 
 	ImposeNetController *m_controller;
 	bool m_active;
-	char m_pad21[3];
-	int32_t m_unused24;
+	char m_activeAlign[3];
+	void *m_userdata;
 };
 
 } /* namespace */
@@ -386,8 +385,10 @@ void ImposeNetController::OnUnloadImeTick(void *userdata)
 	MainThreadCallList::Unregister(OnUnloadImeTick, userdata);
 }
 
-void ImposeNetController::StartConnect(void)
+void ImposeNetController::StartConnect(int32_t result, void *userdata)
 {
+	(void)result;
+	(void)userdata;
 	m_prepareReady = false;
 	m_connectDialogShown = false;
 	m_network->StartPolling();

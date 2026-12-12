@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <std/string>
+#include <std/string.h>
 #include <std/vector>
 #include <plugin.h>
 #include <versatileparam/idparam.h>
@@ -16,6 +17,9 @@
 #include <widget/w_list_view.h>
 #include <common_gui_dialog/common_gui_dialog.h>
 #include <netctl/netctl_internal.h>
+
+/* Sony inlines vector<unsigned int>'s destructor everywhere in this module */
+PAF_VECTOR_INLINE_DTOR(unsigned int)
 
 /* SceImposeNet error codes (0x801024xx) */
 #define IMPOSE_NET_ERR_NO_MEMORY		((int32_t)0x80102400)
@@ -165,6 +169,21 @@ typedef void (*ImposeNetDoneCallback)(ImposeNetResult result, int32_t resultCode
 
 /* 200-byte Wi-Fi access point entry (scanned / registered / display) */
 struct ImposeNetApEntry {
+	ImposeNetApEntry()
+	{
+	}
+
+	/* a copy leaves regPath behind: SaveSelectedToRegistry sets it on the selected entry only */
+	ImposeNetApEntry(const ImposeNetApEntry &other)
+		: configId(other.configId), rssiPercentage(other.rssiPercentage),
+		  security(other.security), device(other.device), isRegistered(other.isRegistered),
+		  confType(other.confType), confSerialNo(other.confSerialNo), isInRange(other.isInRange)
+	{
+		sce_paf_memcpy(confName, other.confName, sizeof(confName));
+		sce_paf_memcpy(ssid, other.ssid, sizeof(ssid));
+		sce_paf_memcpy(securityKey, other.securityKey, sizeof(securityKey));
+	}
+
 	char confName[65];		/* +0x00 */
 	char ssid[33];			/* +0x41 */
 	char securityKey[65];		/* +0x62 */
@@ -373,7 +392,7 @@ public:
 	int32_t m_unused3C;				/* +0x3C */
 	bool m_scanWasBusy;				/* +0x40 */
 	bool m_pollRegistered;				/* +0x41 */
-	char m_pad42[2];				/* +0x42 */
+	char m_scanAlign[2];				/* +0x42 */
 	int32_t m_evPrevState;				/* +0x44 */
 	int32_t m_evNewState;				/* +0x48 */
 	int32_t m_evCode;				/* +0x4C */
@@ -381,7 +400,7 @@ public:
 	int32_t m_evReserved;				/* +0x54 */
 	bool m_isConnectingWifi;			/* +0x58 */
 	bool m_isConnectingEth;				/* +0x59 */
-	char m_pad5A[2];				/* +0x5A */
+	char m_connectAlign[2];				/* +0x5A */
 };
 
 /* ========================================================================= */
@@ -466,11 +485,11 @@ public:
 	int32_t m_ethWaitDlgId;				/* +0x30 */
 	int32_t m_displayedApCount;			/* +0x34 */
 	bool m_connectingCanceled;			/* +0x38 */
-	char m_pad39[3];				/* +0x39 */
+	char m_cancelAlign[3];				/* +0x39 */
 	int32_t m_keyEditState;				/* +0x3C */
 	paf::IDParam m_pendingErrorMsgId;		/* +0x40 */
 	int32_t m_pendingErrorCode;			/* +0x50 */
-	int32_t m_pad54;				/* +0x54 */
+	int32_t m_errorParamAlign;			/* +0x54 */
 	CommonGuiMessageDialogParam m_pendingErrorParam; /* +0x58 (align 8, size 192 -> 0x118) */
 };
 
@@ -495,10 +514,10 @@ public:
 
 	int32_t m_status;				/* +0x00 */
 	uint8_t m_phase;				/* +0x04 */
-	char m_pad05[3];				/* +0x05 */
+	char m_phaseAlign[3];				/* +0x05 */
 	int32_t m_settingsPid;				/* +0x08 */
-	bool m_reserved0C;				/* +0x0C */
-	char m_pad0D[3];				/* +0x0D */
+	bool m_eventRegistered;				/* +0x0C */
+	char m_eventAlign[3];				/* +0x0D */
 	ImposeNetAppLaunchCb m_callback;		/* +0x10 */
 	void *m_userdata;				/* +0x14 */
 };
@@ -525,7 +544,7 @@ public:
 	int32_t PrepareConnectionFlow(void);
 	void StartFlow(ImposeNetDoneCallback doneCb, void *userdata);
 	void OnImeLoadedInternal(void);
-	void StartConnect(void);
+	void StartConnect(int32_t result, void *userdata);
 	int32_t EnqueueWaitPrepareConnect(void);
 	void KillRescanTimer(void);
 	void KillConnectTimer(void);
@@ -575,11 +594,11 @@ public:
 	bool m_connectDialogShown;			/* +0x33 */
 	bool m_prepareReady;				/* +0x34 */
 	bool m_waitingConnect;				/* +0x35 */
-	char m_pad36[2];				/* +0x36 */
+	char m_flagsAlign[2];				/* +0x36 */
 	ImposeNetResult m_result;			/* +0x38..+0x43 */
 	int32_t m_imeLoadState;				/* +0x44: 0=none, 1=loading, 2=loaded, 3=pending_unload */
 	bool m_pendingSettingsLaunch;			/* +0x48 */
-	char m_pad49[3];				/* +0x49 */
+	char m_launchAlign[3];				/* +0x49 */
 };
 
 /* ========================================================================= */

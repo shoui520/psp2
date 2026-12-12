@@ -35,16 +35,35 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
 	POPUP_LIST_VIEW_INLINE_DTOR
+	POPUP_LIST_VIEW_INLINE_VECTOR_DTORS
+	POPUP_LIST_VIEW_THEME_POINTER
 )
 set_source_files_properties(
 	${PSP2_SRC}/vsh/app/shell/src/netctl/net_wlan.cpp
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections"
 )
+set_source_files_properties(
+	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600"
+)
+set_source_files_properties(
+	impose_net_ap_data.cpp
+	impose_net_app_launch.cpp
+	impose_net_network.cpp
+	impose_net_ui.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0"
+	COMPILE_DEFINITIONS PAF_VECTOR_INLINE_WSTRING_DTOR
+)
+set_source_files_properties(impose_net_controller.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=30"
+	COMPILE_DEFINITIONS "PAF_VECTOR_INLINE_WSTRING_DTOR;PAF_MAP_NOINLINE_INDEX"
+)
 target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--gc-sections
-	-Wl,--undefined=sceNetEthSetLinkMode
-	-Wl,--undefined=sceNetEthGetPromiscuous
-	-Wl,--undefined=sceNetEthSetPromiscuous
-	-Wl,--undefined=sceNetNotifyLinkState
+	# the original keeps these Ethernet wrappers though nothing calls them
+	-Wl,--undefined=_Z20sceNetEthSetLinkModeii
+	-Wl,--undefined=_Z23sceNetEthGetPromiscuousiPi
+	-Wl,--undefined=_Z23sceNetEthSetPromiscuousii
+	-Wl,--undefined=_Z21sceNetNotifyLinkStatei
 )
