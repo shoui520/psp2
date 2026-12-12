@@ -219,11 +219,29 @@ private:
 	int m_cancelFlag;		/* +0x428 */
 };
 
-/* callback observer base (vtable 0x81099F74): a virtual destructor only */
+/* callback observer base (vtable 0x81099F74): the sink authentication, SRM and move
+ * notifications the AKE engine raises, each a no-op unless the observer overrides it */
 class SwAkeObserverBase {
 public:
-	SwAkeObserverBase();
-	virtual ~SwAkeObserverBase();
+	SwAkeObserverBase() {}
+	virtual ~SwAkeObserverBase() {}
+
+	virtual void onLegacySinkAuthSuccess(const SwNetAddress &addr, const SwString &host) {}
+	virtual void onLegacySinkAuthFailed(const SwNetAddress &addr, int err) {}
+	virtual void onSinkSrmTxFailed(const SwNetAddress &addr, int err) {}
+	virtual bool isValidConnection(int sock) { return true; }
+	virtual void onSrmUpdated(const SwNetAddress &addr, const void *data, size_t len) {}
+	virtual void onMoveAuthSucceeded(const SwNetAddress &addr, const SwString &host,
+					 uint8_t label, uint32_t sessionId) {}
+	virtual void onMoveAuthFailed(const SwNetAddress &addr, uint32_t sessionId, int err) {}
+	virtual void onMoveFinalizeAccepted(const SwNetAddress &addr, uint8_t label) {}
+	virtual void onMoveFinalizeFailed(const SwNetAddress &addr, uint8_t label, int err) {}
+	virtual void onMoveCompleteAccepted(const SwNetAddress &addr, uint8_t label) {}
+	virtual void onMoveCompleteFailed(const SwNetAddress &addr, uint8_t label, int err) {}
+	virtual void onMoveCancelReceived(const SwNetAddress &addr, uint8_t label) {}
+	virtual void onSinkAuthSuccess(const SwNetAddress &addr, const SwString &host,
+				       uint32_t sessionId) {}
+	virtual void onSinkAuthFailed(const SwNetAddress &addr, uint32_t sessionId, int err) {}
 };
 
 /* ---- SwAkeSessionEntry, SwAkeSessionList & SwAkeMoveSessionList ---- */

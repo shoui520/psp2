@@ -26,8 +26,8 @@ int SwMwCoreCheckMoveSink(int device);		/* */
 int SwMwCoreDataLabel(int device);		/* */
 int SwMwCoreMoveManager(int device);		/* */
 void *SwMwCoreContent(int device);		/* */
-int SwMwCoreRegisterMoveSink(int device, void *sink);	/* */
-void SwMwCoreUnregisterMoveSink(int device, void *sink);	/* */
+int SwMwCoreRegisterMoveSink(int device, struct SwMwMoveSink *sink);	/* */
+void SwMwCoreUnregisterMoveSink(int device, struct SwMwMoveSink *sink);	/* */
 int SwMwCoreNotifyLabel(int device, int label, int value);	/* */
 int SwMwCoreNotifyDevice(int device, int event);		/* */
 

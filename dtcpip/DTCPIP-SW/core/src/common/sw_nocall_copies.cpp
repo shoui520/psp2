@@ -55,50 +55,6 @@ int swWord30StoreCopy(void *self)
 	return 1;
 }
 
-/* two-argument no-op with a discarded byte argument */
-#define SW_BYTE_ARG2_NOOP_COPY(n)					\
-	void swByteArg2NoopCopy##n(void *self, unsigned char value)	\
-	{								\
-		unsigned char local = value;				\
-									\
-		(void)self;						\
-		(void)local;						\
-	}
-
-SW_BYTE_ARG2_NOOP_COPY(1)
-
-/* three-argument no-op with a discarded byte argument (three copies) */
-#define SW_BYTE_ARG3_NOOP_COPY(n)					\
-	void swByteArg3NoopCopy##n(void *a, void *b,			\
-				  unsigned char value)			\
-	{								\
-		unsigned char local = value;				\
-									\
-		(void)a;						\
-		(void)b;						\
-		(void)local;						\
-	}
-
-SW_BYTE_ARG3_NOOP_COPY(1)
-SW_BYTE_ARG3_NOOP_COPY(2)
-SW_BYTE_ARG3_NOOP_COPY(3)
-
-/* four-argument no-op with a discarded byte argument (two copies) */
-#define SW_BYTE_ARG4_NOOP_COPY(n)					\
-	void swByteArg4NoopCopy##n(void *a, void *b, void *c,		\
-				  unsigned char value)			\
-	{								\
-		unsigned char local = value;				\
-									\
-		(void)a;						\
-		(void)b;						\
-		(void)c;						\
-		(void)local;						\
-	}
-
-SW_BYTE_ARG4_NOOP_COPY(1)
-SW_BYTE_ARG4_NOOP_COPY(2)
-
 /* identity and constant returns */
 void *swIdentityCopy(void *self)
 {

@@ -33,15 +33,7 @@ SwMwEventObserver::SwMwEventObserver()
 {
 }
 
-SwAkeObserverBase::SwAkeObserverBase()
-{
-}
-
 SwMwEventObserver::~SwMwEventObserver()
-{
-}
-
-SwAkeObserverBase::~SwAkeObserverBase()
 {
 }
 

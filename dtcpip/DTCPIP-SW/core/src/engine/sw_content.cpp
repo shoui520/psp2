@@ -73,7 +73,7 @@ int SwContentSupport::createContent(void **content, void *observer)
 		releaseContentLocked();
 		return err;
 	}
-	m_content->setObserver(static_cast<SwSinkObserver *>(observer));
+	m_content->setObserver(static_cast<SwAkeObserverBase *>(observer));
 	*content = reinterpret_cast<struct SwMwContent *>(m_content);
 	return 0;
 }

@@ -1,6 +1,5 @@
 /*
  * DTCPIP-SW core protocol engine:
- *   - SwSinkObserver (ABI-compatible with SwMwManagerSinkSlots vtable)
  *   - SwAkeConfig, SwAkeProcedureInfo, SwAkeStateMask, SwAkeStateTracker
  *   - SwAkeSessionTable (normal sink + move sink authenticated session registries)
  *   - SwAkeSessionBase, SwSinkAkeSession, SwSinkAuthThread, SwSinkCkcThread
@@ -19,40 +18,6 @@
 
 #include "../../../../DTCPIP-MW/Src/Mw/SwMwContent.h"
 #include "../../../../DTCPIP-MW/Src/Mw/SwMwManager.h"
-
-/* ---- SwSinkObserver (16-slot callback interface matching SwMwManagerSinkSlots) ---- */
-class SwSinkObserver {
-public:
-	virtual void destroy() = 0;							/* 0x00 */
-	virtual void dispose() = 0;							/* 0x04 */
-	virtual void onLegacySinkAuthSuccess(const SwNetAddress &addr,
-					     const SwString &host) = 0;			/* 0x08 */
-	virtual void onLegacySinkAuthFailed(const SwNetAddress &addr, int err) = 0;	/* 0x0C */
-	virtual void onSinkSrmTxFailed(const SwNetAddress &addr, int err) = 0;		/* 0x10 */
-	virtual bool isValidConnection(int sock) = 0;					/* 0x14 */
-	virtual void onSrmUpdated(const SwNetAddress &addr, const void *data,
-				  size_t len) = 0;					/* 0x18 */
-	virtual void onMoveAuthSucceeded(const SwNetAddress &addr,
-					 const SwString &host, uint8_t label,
-					 uint32_t sessionId) = 0;			/* 0x1C */
-	virtual void onMoveAuthFailed(const SwNetAddress &addr, uint32_t sessionId,
-				      int err) = 0;					/* 0x20 */
-	virtual void onMoveFinalizeAccepted(const SwNetAddress &addr,
-					    uint8_t label) = 0;				/* 0x24 */
-	virtual void onMoveFinalizeFailed(const SwNetAddress &addr, uint8_t label,
-					  int err) = 0;					/* 0x28 */
-	virtual void onMoveCompleteAccepted(const SwNetAddress &addr,
-					    uint8_t label) = 0;				/* 0x2C */
-	virtual void onMoveCompleteFailed(const SwNetAddress &addr, uint8_t label,
-					  int err) = 0;					/* 0x30 */
-	virtual void onMoveCancelReceived(const SwNetAddress &addr,
-					  uint8_t label) = 0;				/* 0x34 */
-	virtual void onSinkAuthSuccess(const SwNetAddress &addr,
-				       const SwString &host,
-				       uint32_t sessionId) = 0;			/* 0x38 */
-	virtual void onSinkAuthFailed(const SwNetAddress &addr, uint32_t sessionId,
-				      int err) = 0;					/* 0x3C */
-};
 
 /* ---- SwAkeConfig (AKE procedure/key-exchange configuration) ---- */
 class SwAkeConfig {
@@ -493,8 +458,8 @@ public:
 	virtual int getSessionId(SwNetAddress *uri, uint32_t *outSessionId);
 	virtual int getStateResult(SwNetAddress *uri, int mode);
 
-	void setObserver(SwSinkObserver *obs) { m_observer = obs; }
-	SwSinkObserver *observer() const { return m_observer; }
+	void setObserver(SwAkeObserverBase *obs) { m_observer = obs; }
+	SwAkeObserverBase *observer() const { return m_observer; }
 
 	int getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId);
 	int registerAuthenticatedSink(uint32_t sessionId, const SwNetAddress &addr,
@@ -512,7 +477,7 @@ private:
 				  uint8_t label);
 	int removeMoveSession(const SwNetAddress &addr, const uint32_t &sessionId);
 
-	SwSinkObserver *m_observer;
+	SwAkeObserverBase *m_observer;
 	SwListBase m_threads;
 	SwMutex m_threadsMutex;
 };

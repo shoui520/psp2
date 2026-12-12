@@ -18,52 +18,6 @@ uint32_t swWordAt04Copy4(void *arg)
 	return ((struct SwWordAt04 *)arg)->value;
 }
 
-void swEmpty3Copy1(void *a, void *b, void *c)
-{
-	(void)a;
-	(void)b;
-	(void)c;
-}
-
-void swEmpty3Copy2(void *a, void *b, void *c)
-{
-	(void)a;
-	(void)b;
-	(void)c;
-}
-
-void swEmpty4Copy1(void *a, void *b, void *c, void *d)
-{
-	(void)a;
-	(void)b;
-	(void)c;
-	(void)d;
-}
-
-void swEmpty4Copy2(void *a, void *b, void *c, void *d)
-{
-	(void)a;
-	(void)b;
-	(void)c;
-	(void)d;
-}
-
-void swEmpty4Copy3(void *a, void *b, void *c, void *d)
-{
-	(void)a;
-	(void)b;
-	(void)c;
-	(void)d;
-}
-
-void swEmpty4Copy4(void *a, void *b, void *c, void *d)
-{
-	(void)a;
-	(void)b;
-	(void)c;
-	(void)d;
-}
-
 void swNoopVoid0Copy1(void)
 {
 }
@@ -87,11 +41,4 @@ int swReturnZero2Copy1(void *a, void *b)
 	(void)a;
 	(void)b;
 	return 0;
-}
-
-int swReturnOne2Copy1(void *a, void *b)
-{
-	(void)a;
-	(void)b;
-	return 1;
 }

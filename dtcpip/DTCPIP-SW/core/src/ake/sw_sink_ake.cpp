@@ -1268,7 +1268,7 @@ void SwSinkAkeSession::handleMvExchangeKeyCommand(SwAkePacket *pkt)
 void SwSinkAkeSession::handleMvCancelCommand(SwAkePacket *pkt)
 {
 	if (m_state != NULL && m_protocol != NULL && m_content != NULL) {
-		SwSinkObserver *observer = m_content->observer();
+		SwAkeObserverBase *observer = m_content->observer();
 
 		if (observer != NULL) {
 			bool cancelable = false;
@@ -1340,7 +1340,7 @@ void SwSinkAkeSession::handleMvFinalizeResponse(SwAkePacket *pkt)
 {
 	if (m_state != NULL && m_sinkMasks[15] != NULL && m_timeout != NULL &&
 	    m_content != NULL) {
-		SwSinkObserver *observer = m_content->observer();
+		SwAkeObserverBase *observer = m_content->observer();
 
 		if (observer != NULL) {
 			uint8_t label = 0;
@@ -1380,7 +1380,7 @@ void SwSinkAkeSession::handleMvCompleteResponse(SwAkePacket *pkt)
 {
 	if (m_state != NULL && m_sinkMasks[18] != NULL && m_timeout != NULL &&
 	    m_content != NULL) {
-		SwSinkObserver *observer = m_content->observer();
+		SwAkeObserverBase *observer = m_content->observer();
 
 		if (observer != NULL) {
 			uint8_t label = 0;
@@ -2347,7 +2347,7 @@ void SwAkeProtocolHost::handleMovePacket(SwAkePacket *pkt)
 		notifyError(1);
 		return;
 	}
-	SwSinkObserver *observer = content->observer();
+	SwAkeObserverBase *observer = content->observer();
 
 	if (observer == NULL) {
 		notifyError(1);
@@ -2465,7 +2465,7 @@ int SwAkeProtocolHost::stopUnit()
 		if (err != 0) {
 			result = 1;
 		} else {
-			SwSinkObserver *observer = content->observer();
+			SwAkeObserverBase *observer = content->observer();
 			uint8_t valid = observer->isValidConnection(sock);
 
 			if (!valid)

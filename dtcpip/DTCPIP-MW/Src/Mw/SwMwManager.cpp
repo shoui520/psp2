@@ -59,7 +59,6 @@ int SwMwManagerCloseRecordC(int record);
 int SwMwManagerCloseRecordD(int record);
 int SwMwManagerClearSlots(void *slots);
 int SwMwManagerCloseKeyBin(void *keyBin);
-struct SwMwManager *SwMwManagerFree(struct SwMwManager *manager);
 int SwMwManagerFlushRecords(struct SwMwManager *manager);
 int SwMwManagerCancelDownload(void);
 
@@ -70,14 +69,12 @@ int SwMwCoreRecordWrite(void *keyBin, void *data, int size, int type);
 int SwMwStatus(int status);
 
 /* the manager's base constructor and the core/key-bin/session calls (the SWS library) */
-struct SwMwManager *SwMwManagerBaseConstruct(struct SwMwManager *manager);
 void SwMwCoreInitKey(void);
 int SwMwCoreKeyBinCreate(void **keyBin);
 int SwMwCoreKeyBinWrite(void *keyBin, const void *data, int size);
 int SwMwCoreKeyBinRead(void *keyBin, void *data, int size, int *stored);
 int SwMwCoreKeyBinReadBlock(void *keyBin, void *data, int size, int *outSize);
 int SwMwCoreKeyBinWriteBlock(void *keyBin, const void *data, int size);
-int SwMwSessionInit(struct SwMwManager *manager);
 int SwModNsCheckerIsValidConnection(int handle, int value);
 int SwMwManagerMapDownloadStatus(int status);
 int SwMwManagerFilterKeyStatus(int status);
@@ -247,12 +244,13 @@ extern "C" int SwMwManagerCancel(void)
 }
 
 /* give a move sink a slot in the device's move table */
-extern "C" int SwMwManagerRegisterMoveSink(struct SwMwManagerSinkSlots *slots, int sink)
+extern "C" int SwMwManagerRegisterMoveSink(struct SwMwManagerSinkSlots *slots,
+					   struct SwMwMoveSink *sink)
 {
 	int i;
 
 	for (i = 0; i < 35; ++i) {
-		if (slots->moveSinks[i] == 0) {
+		if (slots->moveSinks[i] == NULL) {
 			slots->moveSinks[i] = sink;
 			return 0;
 		}
@@ -261,13 +259,14 @@ extern "C" int SwMwManagerRegisterMoveSink(struct SwMwManagerSinkSlots *slots, i
 }
 
 /* free a move sink's slot in the device's move table */
-extern "C" int SwMwManagerUnregisterMoveSink(struct SwMwManagerSinkSlots *slots, int sink)
+extern "C" int SwMwManagerUnregisterMoveSink(struct SwMwManagerSinkSlots *slots,
+					     struct SwMwMoveSink *sink)
 {
 	int i;
 
 	for (i = 0; i < 35; ++i) {
 		if (slots->moveSinks[i] == sink) {
-			slots->moveSinks[i] = 0;
+			slots->moveSinks[i] = NULL;
 			return 0;
 		}
 	}
@@ -286,7 +285,7 @@ extern "C" int SwMwManagerSessionStart(struct SwMwManagerSinkSlots *slots, int m
 	slots->owner = (struct SwMwManager *)mode;
 	for (i = 0; i < 35; ++i) {
 		slots->sinks[i] = 0;
-		slots->moveSinks[i] = 0;
+		slots->moveSinks[i] = NULL;
 	}
 	status = SwMwContentSupportCreate((struct SwMwContentSupport **)&slots->support);
 	failed = 0;
@@ -532,8 +531,8 @@ extern "C" int SwMwManagerEnsureSession(struct SwMwManager *manager, int mode)
 	if (failed == 0)
 		return 0;
 	SwMwManagerClearSlots(&manager->slots);
-	if (manager->object != NULL)
-		manager->object->close();
+	if (manager->drv != NULL)
+		manager->drv->close();
 	if (manager->keyBin != 0)
 		SwMwManagerCloseKeyBin(manager->keyBin);
 	if (manager->started != 0)
@@ -546,7 +545,7 @@ extern "C" int SwMwManagerEnsureSession(struct SwMwManager *manager, int mode)
 		SwMwManagerCloseRecordC(manager->recordC);
 		SwMwManagerCloseRecordD(manager->recordD);
 	}
-	operator delete(SwMwManagerFree(manager));
+	delete manager;
 	return status;
 }
 
@@ -556,7 +555,7 @@ extern "C" int SwMwManagerTeardown(struct SwMwManager *manager)
 {
 	int status;
 
-	if (manager->object == NULL)
+	if (manager->drv == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1355);
 	if (manager->keyBin == 0)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1356);
@@ -576,8 +575,8 @@ extern "C" int SwMwManagerTeardown(struct SwMwManager *manager)
 	if (manager->started != 0)
 		SwMwManagerStopStarted(manager->started);
 	SwMwManagerClearSlots(&manager->slots);
-	if (manager->object != NULL)
-		manager->object->close();
+	if (manager->drv != NULL)
+		manager->drv->close();
 	if (manager->keyBin != 0)
 		SwMwManagerCloseKeyBin(manager->keyBin);
 	if (g_swMwParamTbl.state == 0) {
@@ -588,22 +587,22 @@ extern "C" int SwMwManagerTeardown(struct SwMwManager *manager)
 		status = SwMwManagerCheckParamTblDownloaded(0);
 		swMwTrace("sw mw:SwMwManagerCheckParamTblDownloaded err = %d\n", status);
 	}
-	::operator delete(SwMwManagerFree(manager));
+	delete manager;
 	g_swMwManager = NULL;
 	return 0;
 }
 
 /* write one record through the session */
-extern "C" int SwMwManagerWriteRecord(struct SwMwManager *manager, int value, int size)
+extern "C" int SwMwManagerWriteRecord(struct SwMwManager *manager, void *buffer, unsigned int size)
 {
 	int status;
 	int failed;
 
 	if (manager == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1454);
-	if (manager->object == NULL)
+	if (manager->drv == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1455);
-	status = manager->object->write(value, size);
+	status = manager->drv->getParamB(buffer, size);
 	failed = 0;
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MANAGER_SOURCE, 1458);
@@ -615,14 +614,14 @@ extern "C" int SwMwManagerWriteRecord(struct SwMwManager *manager, int value, in
 }
 
 /* write one record and mark it done */
-extern "C" int SwMwManagerWriteRecordDone(struct SwMwManager *manager, int value, int size,
-					  int *done)
+extern "C" int SwMwManagerWriteRecordDone(struct SwMwManager *manager, void *buffer,
+					  unsigned int size, int *done)
 {
 	int status;
 
-	if (manager->object == NULL)
+	if (manager->drv == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1432);
-	status = manager->object->write(value, size);
+	status = manager->drv->getParamB(buffer, size);
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MANAGER_SOURCE, 1435);
 		return SwMwStatus(status);
@@ -635,17 +634,17 @@ extern "C" int SwMwManagerWriteRecordDone(struct SwMwManager *manager, int value
 extern "C" int SwMwManagerExchangeRecord(struct SwMwManager *manager, void *buffer,
 					 unsigned int size, int *value)
 {
-	int local;
+	uint32_t local;
 	int status;
 	int failed;
 
 	if (manager == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1480);
-	if (manager->object == NULL)
+	if (manager->drv == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1481);
 	if (size < 0xC10)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1482);
-	status = manager->object->exchange(8, buffer, &local, manager);
+	status = manager->drv->getInfo(8, buffer, &local);
 	failed = 0;
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MANAGER_SOURCE, 1488);
@@ -708,10 +707,7 @@ extern "C" int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 	int i;
 	int j;
 
-	manager = (struct SwMwManager *)::operator new(sizeof(struct SwMwManager),
-						       std::nothrow);
-	if (manager != NULL)
-		manager = SwMwManagerBaseConstruct(manager);
+	manager = new (std::nothrow) SwMwManager;
 	failed = 0;
 	if (manager == NULL) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MANAGER_SOURCE, 1089);
@@ -805,7 +801,7 @@ extern "C" int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 		}
 	}
 	if (failed == 0) {
-		status = SwMwSessionInit(manager);
+		status = SwMwSessionInit(&manager->drv);
 		failed = 0;
 		if (status != 0) {
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MANAGER_SOURCE, 1171);
@@ -813,7 +809,7 @@ extern "C" int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 		}
 	}
 	if (failed == 0) {
-		status = manager->object->start();
+		status = manager->drv->open();
 		failed = 0;
 		if (status != 0) {
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MANAGER_SOURCE, 1176);
@@ -841,8 +837,8 @@ extern "C" int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 		return 0;
 	}
 	status = SwMwStatus(status);
-	if (manager->object != NULL)
-		manager->object->close();
+	if (manager->drv != NULL)
+		manager->drv->close();
 	if (manager->keyBin != 0)
 		SwMwManagerCloseKeyBin(manager->keyBin);
 	SwMwManagerStopStarted(manager->started);
@@ -852,23 +848,7 @@ extern "C" int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 		SwMwManagerCloseRecordC(manager->recordC);
 		SwMwManagerCloseRecordD(manager->recordD);
 	}
-	::operator delete(SwMwManagerFree(manager));
-	return status;
-}
-
-/* the SWS core's SRM update callback (vtable 's +0x18 slot): trace the
- * address and size, then flush the manager's records */
-extern "C" int SwMwManagerSrmUpdated(struct SwMwManagerSinkSlots *device, SwNetAddress *uri,
-				     int unused, int size)
-{
-	int status;
-
-	swMwTrace("sw mw:SINK SRM UPDATED: %s, srm size = %d\n", uri->toString().c_str(), size);
-	status = SwMwManagerFlushRecords(device->owner);
-	if (status != 0) {
-		swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_MANAGER_SOURCE, 476);
-		status = 1;
-	}
+	delete manager;
 	return status;
 }
 
@@ -988,9 +968,9 @@ extern "C" int SwMwManagerSetSrm(struct SwMwManager *manager, const void *srm, i
 
 	if (manager == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1512);
-	if (manager->object == NULL)
+	if (manager->drv == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MANAGER_SOURCE, 1513);
-	status = manager->object->setSrm(srm, (size_t)size);
+	status = manager->drv->setSrm(srm, (size_t)size);
 	if (status != 0 && status != 1015) {
 		swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_MANAGER_SOURCE, 1518);
 		return SwMwStatus(status);
@@ -1228,173 +1208,147 @@ extern "C" int SwMwManagerClearLabels(struct SwMwManager *manager)
 	return status != 0 ? status : 0;
 }
 
-/* SWS sink authentication and move callbacks (vtable ) */
-extern "C" void SwMwManagerOnSinkAuthSuccess(struct SwMwManagerSinkSlots *device,
-					     SwNetAddress *uri, SwString *info,
-					     int authId)
+/* SWS sink authentication and move notifications (vtable 0x81099FBC) */
+void SwMwManagerSinkSlots::onSinkAuthSuccess(const SwNetAddress &addr, const SwString &host,
+					     uint32_t sessionId)
 {
 	int i;
 
 	swMwTrace("sw mw:SINK AUTH SUCCESS: %s, %s, authid=%d\n",
-		  uri->toString().c_str(), info->c_str(), authId);
+		  addr.toString().c_str(), host.c_str(), sessionId);
 	for (i = 0; i < 35; ++i) {
-		if (device->sinks[i] != 0 && SwMwSinkGetUriState(device->sinks[i]) == authId) {
-			SwMwSinkSetStatus(device->sinks[i], SwMwStatus(0));
+		if (sinks[i] != 0 && SwMwSinkGetUriState(sinks[i]) == (int)sessionId) {
+			SwMwSinkSetStatus(sinks[i], SwMwStatus(0));
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnSinkAuthFailed(struct SwMwManagerSinkSlots *device,
-					    SwNetAddress *uri, int authId, int error)
+void SwMwManagerSinkSlots::onSinkAuthFailed(const SwNetAddress &addr, uint32_t sessionId,
+					    int err)
 {
 	int i;
 
 	swMwTrace("sw mw:SINK AUTH FAILED: %s, error = %d, authid=%d\n",
-		  uri->toString().c_str(), error, authId);
+		  addr.toString().c_str(), err, sessionId);
 	for (i = 0; i < 35; ++i) {
-		if (device->sinks[i] != 0 && SwMwSinkGetUriState(device->sinks[i]) == authId) {
-			SwMwSinkSetStatus(device->sinks[i], SwMwStatus(error));
+		if (sinks[i] != 0 && SwMwSinkGetUriState(sinks[i]) == (int)sessionId) {
+			SwMwSinkSetStatus(sinks[i], SwMwStatus(err));
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnSinkSrmTxFailed(struct SwMwManagerSinkSlots *device,
-					     SwNetAddress *uri, int error)
+void SwMwManagerSinkSlots::onSinkSrmTxFailed(const SwNetAddress &addr, int err)
 {
-
-	(void)device;
-	swMwTrace("sw mw:SINK SRM TXFAILED: %s, error = %d\n", uri->toString().c_str(), error);
+	swMwTrace("sw mw:SINK SRM TXFAILED: %s, error = %d\n", addr.toString().c_str(), err);
 }
 
-extern "C" void SwMwManagerOnMoveAuthSucceeded(struct SwMwManagerSinkSlots *device,
-					       SwNetAddress *uri, SwString *info,
-					       int kxmLabel, int authId)
+/* the SRM update: trace the address and size, then flush the manager's records */
+void SwMwManagerSinkSlots::onSrmUpdated(const SwNetAddress &addr, const void *data, size_t len)
 {
-	unsigned char labelByte;
+	int status;
+
+	swMwTrace("sw mw:SINK SRM UPDATED: %s, srm size = %d\n", addr.toString().c_str(), len);
+	status = SwMwManagerFlushRecords(owner);
+	if (status != 0)
+		swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_MANAGER_SOURCE, 476);
+}
+
+void SwMwManagerSinkSlots::onMoveAuthSucceeded(const SwNetAddress &addr, const SwString &host,
+					       uint8_t label, uint32_t sessionId)
+{
 	int i;
 
-	labelByte = (unsigned char)kxmLabel;
 	swMwTrace("sw mw:Sink MoveAuthenticationSucceeded: %s, %s, kxm = 0x%x, authid=%d\n",
-		  uri->toString().c_str(), info->c_str(), labelByte, authId);
+		  addr.toString().c_str(), host.c_str(), label, sessionId);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetAuthId(sink) == authId) {
-			SwMwMoveSinkOnAuthResult(sink, 0, labelByte);
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetAuthId(moveSinks[i]) == (int)sessionId) {
+			SwMwMoveSinkOnAuthResult(moveSinks[i], 0, label);
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnMoveAuthFailed(struct SwMwManagerSinkSlots *device,
-					    SwNetAddress *uri, int authId, int error)
+void SwMwManagerSinkSlots::onMoveAuthFailed(const SwNetAddress &addr, uint32_t sessionId, int err)
 {
 	int i;
 
 	swMwTrace("sw mw:Sink MoveAuthenticationFailed: %s, error = %d, authid=%d\n",
-		  uri->toString().c_str(), error, authId);
+		  addr.toString().c_str(), err, sessionId);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetAuthId(sink) == authId) {
-			SwMwMoveSinkOnAuthResult(sink, SwMwStatus(error), 0);
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetAuthId(moveSinks[i]) == (int)sessionId) {
+			SwMwMoveSinkOnAuthResult(moveSinks[i], SwMwStatus(err), 0);
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnMoveFinalizeAccepted(struct SwMwManagerSinkSlots *device,
-						  SwNetAddress *uri, int kxmLabel)
+void SwMwManagerSinkSlots::onMoveFinalizeAccepted(const SwNetAddress &addr, uint8_t label)
 {
-	unsigned char labelByte;
 	int i;
 
-	labelByte = (unsigned char)kxmLabel;
 	swMwTrace("sw mw:Sink MoveFinalizeAcceptedReceived: %s, kxm_label = 0x%x\n",
-		  uri->toString().c_str(), labelByte);
+		  addr.toString().c_str(), label);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetKxmLabel(sink) == labelByte) {
-			SwMwMoveSinkOnFinalizeResult(sink, 0);
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetKxmLabel(moveSinks[i]) == label) {
+			SwMwMoveSinkOnFinalizeResult(moveSinks[i], 0);
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnMoveFinalizeFailed(struct SwMwManagerSinkSlots *device,
-						SwNetAddress *uri, int kxmLabel, int error)
+void SwMwManagerSinkSlots::onMoveFinalizeFailed(const SwNetAddress &addr, uint8_t label, int err)
 {
-	unsigned char labelByte;
 	int i;
 
-	labelByte = (unsigned char)kxmLabel;
 	swMwTrace("sw mw:Sink MoveFinalizeFailed: %s, kxm_label = 0x%x, error = %d\n",
-		  uri->toString().c_str(), labelByte, error);
+		  addr.toString().c_str(), label, err);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetKxmLabel(sink) == labelByte) {
-			SwMwMoveSinkOnFinalizeResult(sink, SwMwStatus(error));
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetKxmLabel(moveSinks[i]) == label) {
+			SwMwMoveSinkOnFinalizeResult(moveSinks[i], SwMwStatus(err));
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnMoveCompleteAccepted(struct SwMwManagerSinkSlots *device,
-						  SwNetAddress *uri, int kxmLabel)
+void SwMwManagerSinkSlots::onMoveCompleteAccepted(const SwNetAddress &addr, uint8_t label)
 {
-	unsigned char labelByte;
 	int i;
 
-	labelByte = (unsigned char)kxmLabel;
 	swMwTrace("sw mw:Sink MoveCompleteAcceptedReceived: %s, kxm_label = 0x%x\n",
-		  uri->toString().c_str(), labelByte);
+		  addr.toString().c_str(), label);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetKxmLabel(sink) == labelByte) {
-			SwMwMoveSinkOnCompleteResult(sink, 0);
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetKxmLabel(moveSinks[i]) == label) {
+			SwMwMoveSinkOnCompleteResult(moveSinks[i], 0);
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnMoveCompleteFailed(struct SwMwManagerSinkSlots *device,
-						SwNetAddress *uri, int kxmLabel, int error)
+void SwMwManagerSinkSlots::onMoveCompleteFailed(const SwNetAddress &addr, uint8_t label, int err)
 {
-	unsigned char labelByte;
 	int i;
 
-	labelByte = (unsigned char)kxmLabel;
 	swMwTrace("sw mw:Sink MoveCompleteFailed: %s, kxm_label = 0x%x, error = %d\n",
-		  uri->toString().c_str(), labelByte, error);
+		  addr.toString().c_str(), label, err);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetKxmLabel(sink) == labelByte) {
-			SwMwMoveSinkOnCompleteResult(sink, SwMwStatus(error));
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetKxmLabel(moveSinks[i]) == label) {
+			SwMwMoveSinkOnCompleteResult(moveSinks[i], SwMwStatus(err));
 			break;
 		}
 	}
 }
 
-extern "C" void SwMwManagerOnMoveCancelReceived(struct SwMwManagerSinkSlots *device,
-						SwNetAddress *uri, int kxmLabel)
+void SwMwManagerSinkSlots::onMoveCancelReceived(const SwNetAddress &addr, uint8_t label)
 {
-	unsigned char labelByte;
 	int i;
 
-	labelByte = (unsigned char)kxmLabel;
 	swMwTrace("sw mw:Sink MoveCancelReceived: %s, kxm_label = 0x%x\n",
-		  uri->toString().c_str(), labelByte);
+		  addr.toString().c_str(), label);
 	for (i = 0; i < 35; ++i) {
-		struct SwMwMoveSink *sink = (struct SwMwMoveSink *)(uintptr_t)device->moveSinks[i];
-
-		if (sink != NULL && SwMwMoveSinkGetKxmLabel(sink) == labelByte) {
-			SwMwMoveSinkOnCancel(sink);
+		if (moveSinks[i] != NULL && SwMwMoveSinkGetKxmLabel(moveSinks[i]) == label) {
+			SwMwMoveSinkOnCancel(moveSinks[i]);
 			break;
 		}
 	}
@@ -1479,75 +1433,6 @@ extern "C" int SwMwManagerFilterKeyStatus(int status)
 	}
 }
 
-static void SwMwManagerSlotsDestroy(struct SwMwManagerSinkSlots *slots)
-{
-	slots->table = NULL;
-}
-
-static void SwMwManagerSlotsDispose(struct SwMwManagerSinkSlots *slots)
-{
-	SwMwManagerSlotsDestroy(slots);
-	::operator delete(slots);
-}
-
-static void SwMwManagerSlotsLegacyAuthNoop(void)
-{
-}
-
-extern "C" int SwMwCoreNotifyDevice(int device, int value);
-
-static int SwMwManagerSlotsIsValidConn(struct SwMwManagerSinkSlots *slots, int sock)
-{
-	if (slots->owner == NULL)
-		return 0;
-	return SwMwCoreNotifyDevice((int)(uintptr_t)slots->owner, sock) != 0;
-}
-
-/* observer callback table for SwMwManagerSinkSlots (16 slots) */
-static void *g_swMwManagerSlotsVtable[16] = {
-	(void *)SwMwManagerSlotsDestroy,
-	(void *)SwMwManagerSlotsDispose,
-	(void *)SwMwManagerSlotsLegacyAuthNoop,
-	(void *)SwMwManagerSlotsLegacyAuthNoop,
-	(void *)SwMwManagerOnSinkSrmTxFailed,
-	(void *)SwMwManagerSlotsIsValidConn,
-	(void *)SwMwManagerSrmUpdated,
-	(void *)SwMwManagerOnMoveAuthSucceeded,
-	(void *)SwMwManagerOnMoveAuthFailed,
-	(void *)SwMwManagerOnMoveFinalizeAccepted,
-	(void *)SwMwManagerOnMoveFinalizeFailed,
-	(void *)SwMwManagerOnMoveCompleteAccepted,
-	(void *)SwMwManagerOnMoveCompleteFailed,
-	(void *)SwMwManagerOnMoveCancelReceived,
-	(void *)SwMwManagerOnSinkAuthSuccess,
-	(void *)SwMwManagerOnSinkAuthFailed,
-};
-
-extern "C" void _ZN17SwAkeObserverBaseC2Ev(void *self);
-
-/* the sink-slots base constructor: the observer vptr and a null owner */
-extern "C" void *SwMwManagerSinkSlotsConstruct(struct SwMwManagerSinkSlots *slots)
-{
-	_ZN17SwAkeObserverBaseC2Ev(slots);
-	slots->table = g_swMwManagerSlotsVtable;
-	slots->owner = NULL;
-	return slots;
-}
-
-/* construct and tear down the SwMwManager base fields */
-extern "C" struct SwMwManager *SwMwManagerBaseConstruct(struct SwMwManager *manager)
-{
-	memset(manager, 0, sizeof(*manager));
-	manager->slots.table = g_swMwManagerSlotsVtable;
-	return manager;
-}
-
-extern "C" struct SwMwManager *SwMwManagerFree(struct SwMwManager *manager)
-{
-	manager->slots.table = NULL;
-	return manager;
-}
-
 /* clear the manager's sink slots and release content/manager objects */
 extern "C" int SwMwManagerClearSlots(void *slotsPtr)
 {
@@ -1626,7 +1511,7 @@ extern "C" int SwMwManagerInit(struct SwMwManager *manager, int mode)
 		swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_MANAGER_SOURCE, 1750);
 		status = SwMwManagerFilterKeyStatus(status);
 	} else {
-		status = SwMwManagerWriteRecordDone(manager, (int)(uintptr_t)buffer, size, &dirty);
+		status = SwMwManagerWriteRecordDone(manager, buffer, size, &dirty);
 		if (status != 0) {
 			swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_MANAGER_SOURCE, 1756);
 		} else {
@@ -1649,9 +1534,7 @@ extern "C" int SwMwManagerInit(struct SwMwManager *manager, int mode)
 						  SWMW_MANAGER_SOURCE, 1767);
 					status = SwMwManagerFilterKeyStatus(writeStatus);
 				} else {
-					status = SwMwManagerWriteRecord(manager,
-									(int)(uintptr_t)buffer,
-									size);
+					status = SwMwManagerWriteRecord(manager, buffer, size);
 					if (status != 0)
 						swMwTrace("[SWMW] Error %d in %s:%d\n", status,
 							  SWMW_MANAGER_SOURCE, 1772);
@@ -1706,18 +1589,18 @@ extern "C" void SwMwCoreUnregisterSink(int device, void *sink)
 	SwMwManagerUnregisterSink(&manager->slots, (int)(uintptr_t)sink);
 }
 
-extern "C" int SwMwCoreRegisterMoveSink(int device, void *sink)
+extern "C" int SwMwCoreRegisterMoveSink(int device, struct SwMwMoveSink *sink)
 {
 	struct SwMwManager *manager = (struct SwMwManager *)(uintptr_t)device;
 
-	return SwMwManagerRegisterMoveSink(&manager->slots, (int)(uintptr_t)sink);
+	return SwMwManagerRegisterMoveSink(&manager->slots, sink);
 }
 
-extern "C" void SwMwCoreUnregisterMoveSink(int device, void *sink)
+extern "C" void SwMwCoreUnregisterMoveSink(int device, struct SwMwMoveSink *sink)
 {
 	struct SwMwManager *manager = (struct SwMwManager *)(uintptr_t)device;
 
-	SwMwManagerUnregisterMoveSink(&manager->slots, (int)(uintptr_t)sink);
+	SwMwManagerUnregisterMoveSink(&manager->slots, sink);
 }
 
 extern "C" int SwMwCoreCheckMoveSink(int device)

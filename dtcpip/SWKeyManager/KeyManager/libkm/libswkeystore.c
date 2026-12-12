@@ -835,7 +835,9 @@ void *kmParamWriteByte(unsigned char *param, int offset, unsigned char value)
 /* write the 64-bit start time into paramA at offset 76 */
 void kmParamWriteStartTime(unsigned char *param, SceUInt64 startTime)
 {
-	memcpy(param + 76, &startTime, sizeof(startTime));
+	SceUInt64 *slot = (SceUInt64 *)&param[76];
+
+	*slot = startTime;
 }
 
 /* assemble the current paramA buffer from stat and param table */
@@ -995,7 +997,9 @@ unsigned char kmParamReadByte(const unsigned char *buf, int offset)
 /* read the 64-bit start time from paramA at offset 76 */
 void kmParamReadStartTime(SceUInt64 *outTime, const unsigned char *param)
 {
-	memcpy(outTime, param + 76, sizeof(*outTime));
+	const SceUInt64 *slot = (const SceUInt64 *)&param[76];
+
+	*outTime = *slot;
 }
 
 /* copy bytes out of a parameter buffer */

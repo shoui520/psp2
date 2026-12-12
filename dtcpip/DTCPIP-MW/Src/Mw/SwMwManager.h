@@ -7,28 +7,7 @@
 
 #include <scetypes.h>
 #include "SwMwContent.h"
-
-/* the session object the manager keeps in its first word (the SWS content session's
- * library class): start, close, the record write and exchange, and the three interface
- * operations the middleware does not call (their names are ours) */
-struct SwMwManagerObject {
-	virtual void destroy();				/* 0x00 */
-	virtual void dispose();				/* 0x04 */
-	virtual int start();				/* 0x08 */
-	virtual void close();				/* 0x0c */
-	virtual void discard();				/* 0x10 */
-	virtual void notify();				/* 0x14 */
-	virtual void poll();				/* 0x18 */
-	virtual int write(int value, int size);		/* 0x1c */
-	virtual int exchange(int size, void *buffer, int *value, void *owner);	/* 0x20 */
-	virtual int getDeviceProperty(void *out, int size);			/* 0x24 */
-	virtual int setOptionByte(int value);					/* 0x28 */
-	virtual int setTransferConfig(int first, int second, int third,
-				      int fourth, int fifth);			/* 0x2c */
-	virtual int setOptionWord(int value);					/* 0x30 */
-	virtual int getSrm(void *buffer, size_t *size);				/* 0x34 */
-	virtual int setSrm(const void *buffer, size_t size);			/* 0x38 */
-};
+#include "../../../DTCPIP-SW/core/src/ake/sw_ake_transport.h"
 
 /* content interface slice used by SwMwManagerSinkSlots::resetNetwork */
 struct SwMwManagerContentInterface {
@@ -64,14 +43,42 @@ struct SwMwManagerThread {
 };
 
 struct SwMwManager;
+struct SwMwMoveSink;
 
-/* the device object the manager keeps at +4: the SWS callback table the library calls
- * (vtable ), the two 35-entry session tables, the manager that owns it and the
- * SWS objects the session start builds */
-struct SwMwManagerSinkSlots {
-	void *table;			/* 0x000: the callback table */
+extern "C" int SwMwCoreNotifyDevice(int device, int value);
+
+/* the device object the manager keeps at +4 (vtable 0x81099FBC): the AKE observer the
+ * SWS library notifies, the two 35-entry session tables, the manager that owns it and
+ * the SWS objects the session start builds */
+class SwMwManagerSinkSlots : public SwAkeObserverBase {
+public:
+	SwMwManagerSinkSlots() { owner = NULL; }
+	virtual ~SwMwManagerSinkSlots() {}
+
+	virtual void onSinkSrmTxFailed(const SwNetAddress &addr, int err);
+	virtual bool isValidConnection(int sock)
+	{
+		bool valid = false;
+
+		if (SwMwCoreNotifyDevice((int)(uintptr_t)owner, sock) != 0)
+			valid = true;
+		return valid;
+	}
+	virtual void onSrmUpdated(const SwNetAddress &addr, const void *data, size_t len);
+	virtual void onMoveAuthSucceeded(const SwNetAddress &addr, const SwString &host,
+					 uint8_t label, uint32_t sessionId);
+	virtual void onMoveAuthFailed(const SwNetAddress &addr, uint32_t sessionId, int err);
+	virtual void onMoveFinalizeAccepted(const SwNetAddress &addr, uint8_t label);
+	virtual void onMoveFinalizeFailed(const SwNetAddress &addr, uint8_t label, int err);
+	virtual void onMoveCompleteAccepted(const SwNetAddress &addr, uint8_t label);
+	virtual void onMoveCompleteFailed(const SwNetAddress &addr, uint8_t label, int err);
+	virtual void onMoveCancelReceived(const SwNetAddress &addr, uint8_t label);
+	virtual void onSinkAuthSuccess(const SwNetAddress &addr, const SwString &host,
+				       uint32_t sessionId);
+	virtual void onSinkAuthFailed(const SwNetAddress &addr, uint32_t sessionId, int err);
+
 	int sinks[35];			/* 0x004: the sinks */
-	int moveSinks[35];		/* 0x090: the move sinks */
+	struct SwMwMoveSink *moveSinks[35];	/* 0x090: the move sinks */
 	struct SwMwManager *owner;	/* 0x11C: the manager, set at session start */
 	void *support;			/* 0x120: the content support */
 	void *content;			/* 0x124: the content object (the streams' manager) */
@@ -94,7 +101,16 @@ struct SwMwMoveRecord;
 /* the manager object: its first word, the device slots the session start uses, then the
  * key bin, the started flag, the four record handles and the two parameters */
 struct SwMwManager {
-	struct SwMwManagerObject *object;	/* 0x000 */
+	SwMwManager()
+		: drv(NULL), keyBin(NULL), started(0), recordA(0), recordB(0), recordC(0),
+		  recordD(0), lastNetCheckMs(0), unusedWord(0), parameter0(0), parameter1(0),
+		  sinkResumeList(NULL), sinkResumeCount(0), sourceResumeList(NULL),
+		  sourceResumeCount(0)
+	{
+	}
+	~SwMwManager() {}
+
+	SwDrv *drv;				/* 0x000: the SWS driver session */
 	struct SwMwManagerSinkSlots slots;	/* 0x004 */
 	void *keyBin;				/* 0x130: the SWS key bin object */
 	int started;				/* 0x134: network-state checker handle */
@@ -134,20 +150,20 @@ int SwMwManagerActivationThread(void *argument);
 int SwMwManagerParamTblThread(void *argument);
 int SwMwManagerDownloadParamTbl(void);
 int SwMwManagerEnsureSession(struct SwMwManager *manager, int mode);
-int SwMwManagerSrmUpdated(struct SwMwManagerSinkSlots *device, SwNetAddress *uri,
-			  int unused, int size);
 int SwMwManagerSyncKeyBin(struct SwMwManager *manager);
 int SwMwManagerCreate(struct SwMwManager **out, const int *config,
 		      struct SwMwManagerCertificate *certificate, int argument);
 int SwMwManagerTeardown(struct SwMwManager *manager);
-int SwMwManagerWriteRecord(struct SwMwManager *manager, int value, int size);
-int SwMwManagerWriteRecordDone(struct SwMwManager *manager, int value, int size, int *done);
+int SwMwManagerWriteRecord(struct SwMwManager *manager, void *buffer, unsigned int size);
+int SwMwManagerWriteRecordDone(struct SwMwManager *manager, void *buffer, unsigned int size,
+			       int *done);
 int SwMwManagerExchangeRecord(struct SwMwManager *manager, void *buffer, unsigned int size,
 			      int *value);
 int SwMwManagerThreadCreate(struct SwMwManagerThread *thread, int (*entry)(void *),
 			    void *argument, int type);
 int SwMwManagerSessionStart(struct SwMwManagerSinkSlots *slots, int mode);
 int SwMwContentSupportCreate(struct SwMwContentSupport **support);
-int SwMwManagerRegisterMoveSink(struct SwMwManagerSinkSlots *slots, int sink);
-int SwMwManagerUnregisterMoveSink(struct SwMwManagerSinkSlots *slots, int sink);
+int SwMwManagerRegisterMoveSink(struct SwMwManagerSinkSlots *slots, struct SwMwMoveSink *sink);
+int SwMwManagerUnregisterMoveSink(struct SwMwManagerSinkSlots *slots,
+				  struct SwMwMoveSink *sink);
 }
