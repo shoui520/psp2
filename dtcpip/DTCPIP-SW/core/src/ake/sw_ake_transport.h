@@ -8,6 +8,7 @@
 #include "../osal/sw_osal_cpp.h"
 #include "../sdi/sw_sdi.h"
 #include "sw_ake_packet.h"
+#include "../../../../DTCPIP-MW/Src/Mw/SwMwStreamListener.h"
 
 /* ---- SwTimer (monotonic millisecond expiration timer) ---- */
 class SwTimer {
@@ -192,13 +193,6 @@ class SwAkeObserverC {
 public:
 	SwAkeObserverC();
 	virtual ~SwAkeObserverC();
-};
-
-/* event observer base (vtable 0x8109A004): a virtual destructor only */
-class SwMwEventObserver {
-public:
-	SwMwEventObserver();
-	virtual ~SwMwEventObserver();
 };
 
 /* callback observer base (vtable 0x81099F74): a virtual destructor only */

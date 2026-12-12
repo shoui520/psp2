@@ -719,7 +719,7 @@ void SwContentManager::releaseAllOrOne(struct SwMwTransfer *target)
 }
 
 int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				     int mode, struct SwMwStreamEvent *event,
+				     int mode, SwMwStreamListener *listener,
 				     int receiveSize, struct SwMwSinkWork *work,
 				     int sendBase)
 {
@@ -741,7 +741,7 @@ int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, struct S
 		if (err != 0)
 			err = 5;
 		if (err == 0)
-			err = tr->setup(sessionId, mode, event, work, 0, 0);
+			err = tr->setup(sessionId, mode, listener, work, 0, 0);
 	}
 	if (err == 0) {
 		SwScopedLock guard;
@@ -761,7 +761,7 @@ int SwContentManager::releaseTransfer(struct SwMwTransfer *transfer)
 }
 
 int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				       int mode, struct SwMwStreamEvent *event,
+				       int mode, SwMwStreamListener *listener,
 				       unsigned char label, int receiveSize,
 				       struct SwMwSinkWork *work, int sendBase)
 {
@@ -783,7 +783,7 @@ int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct
 		if (err != 0)
 			err = 1018;
 		if (err == 0)
-			err = tr->setup(sessionId, mode, event, work, 1, label);
+			err = tr->setup(sessionId, mode, listener, work, 1, label);
 	}
 	if (err == 0) {
 		SwScopedLock guard;

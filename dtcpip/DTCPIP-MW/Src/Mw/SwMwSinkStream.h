@@ -34,15 +34,27 @@ struct SwMwStreamChunk {
 	int size;	/* 0x04 */
 };
 
-/* the event object the stream registers with its reader: the handler the reader calls,
- * its argument and the EEMI type the reader last reported */
-struct SwMwStreamEvent {
-	void *vtable;			/* 0x00 */
+/* the stream's handler for its reader's events: the stream, the message and the
+ * argument it registered */
+typedef void (*SwMwStreamHandler)(void *context, int *message, void *argument);
+
+/* the listener the stream registers with its reader: the handler the reader's events go
+ * to, its context and argument, and the EEMI type the reader last reported */
+class SwMwStreamEvent : public SwMwStreamListener {
+public:
+	SwMwStreamEvent() : context(NULL), handler(NULL), argument(NULL), eemi(0xFF) {}
+
+	void set(SwMwStreamHandler handler, void *context, void *argument);
+	unsigned char type() const { return eemi; }
+
+	virtual void onEemi(int eemi, int cci, unsigned char retention);
+	virtual void onTransitToDiscardStream(unsigned char reason);
+	virtual void onKeyBeingExpired();
+
 	void *context;			/* 0x04 */
-	void *handler;			/* 0x08 */
+	SwMwStreamHandler handler;	/* 0x08 */
 	void *argument;			/* 0x0C */
 	unsigned char eemi;		/* 0x10 */
-	unsigned char reserved[3];	/* 0x11 */
 };
 
 /* the library's per-transfer work area (0x498 bytes) the content factory builds in: the
@@ -72,6 +84,9 @@ struct SwMwSinkWork {
 /* the stream object (0x700 bytes): the sink it belongs to, the two objects that move its
  * data, the window it shares with the library and the per-transfer state */
 struct SwMwSinkStream {
+	SwMwSinkStream();
+	~SwMwSinkStream();
+
 	int state;			/* 0x000: 1 once init succeeded */
 	int sink;			/* 0x004: the sink that created the stream */
 	int contentId;			/* 0x008: the content the stream plays */
@@ -111,12 +126,6 @@ struct SwMwSinkStream {
 };
 
 extern "C" {
-/* construct and tear the object down (SwMwSinkStream.cpp's class methods) */
-struct SwMwSinkStream *SwMwSinkStreamConstruct(struct SwMwSinkStream *stream);
-struct SwMwSinkStream *SwMwSinkStreamConstructCopy(struct SwMwSinkStream *stream);
-struct SwMwSinkStream *SwMwSinkStreamDestruct(struct SwMwSinkStream *stream);
-struct SwMwSinkStream *SwMwSinkStreamDestructCopy(struct SwMwSinkStream *stream);
-
 /* the object the dispatcher holds: create/init/destroy and the gate the commands take */
 int SwMwSinkStreamCreate(struct SwMwSinkStream **stream, void *sink,
 			 const struct SwMwStreamWindow *window);
@@ -153,16 +162,10 @@ int SwMwSinkStreamSignal(struct SwMwSignal *signal);
 int SwMwSinkStreamStateLock(SceKernelLwMutexWork *mutex);
 int SwMwSinkStreamStateUnlock(SceKernelLwMutexWork *mutex);
 int SwMwSinkStreamSetFinished(struct SwMwSinkStream *stream, int status);
-int SwMwSinkStreamSetHandler(struct SwMwSinkStream *stream, void *handler, void *argument);
-int SwMwStreamEventSet(struct SwMwStreamEvent *event, void *handler, void *context,
-		       void *argument);
-int SwMwStreamEventType(const struct SwMwStreamEvent *event);
+void SwMwSinkStreamSetHandler(struct SwMwSinkStream *stream, SwMwStreamHandler handler,
+			      void *argument);
 int SwMwSinkStreamSetName(struct SwMwSinkStream *stream, const char *name);
 int SwMwSinkStreamNoop(void);
 
-/* the stream's event callbacks (the reader's virtual handlers) */
-void SwMwSinkStreamOnKeyExpired(struct SwMwStreamEvent *event);
-void SwMwSinkStreamOnDiscard(struct SwMwStreamEvent *event, int reason);
-void SwMwSinkStreamOnEemi(struct SwMwStreamEvent *event, int type, int value);
 int SwMwSinkStreamOnEvent(struct SwMwSinkStream *stream, int *message);
 }

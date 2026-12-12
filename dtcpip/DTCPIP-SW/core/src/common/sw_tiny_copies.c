@@ -33,11 +33,6 @@ unsigned char swByteAt10Copy2(void *arg)
 	return ((struct SwByteAt10 *)arg)->value;
 }
 
-unsigned char swByteAt10Copy3(void *arg)
-{
-	return ((struct SwByteAt10 *)arg)->value;
-}
-
 uint32_t swWordAt04Copy1(void *arg)
 {
 	return ((struct SwWordAt04 *)arg)->value;
@@ -364,12 +359,6 @@ void swNoopVoid1Copy1(void *a)
 }
 
 void swNoopVoid2Copy1(void *a, void *b)
-{
-	(void)a;
-	(void)b;
-}
-
-void swNoopVoid2Copy2(void *a, void *b)
 {
 	(void)a;
 	(void)b;

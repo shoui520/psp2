@@ -156,14 +156,6 @@ void swDepStreamTraceNoopCopy8(void *stream)
 {
 	(void)stream;
 }
-void swDepStreamTraceNoopCopy9(void *stream)
-{
-	(void)stream;
-}
-void swDepStreamTraceNoopCopy10(void *stream)
-{
-	(void)stream;
-}
 int swDepFiniCore(struct SwDepCore *core)
 {
 	swDepCoreFiniSubsystems(core);

@@ -35,9 +35,9 @@ int SwTransferMoveControl::getState()
 	return SwTransferLinkControl::getState();
 }
 
-int SwTransferMoveControl::setEvent(struct SwMwStreamEvent *event)
+int SwTransferMoveControl::setMediaFormat(SceUInt32 format)
 {
-	return SwTransferLinkControl::setEvent(event);
+	return SwTransferLinkControl::setMediaFormat(format);
 }
 
 int SwTransferMoveControl::setParameter(int parameter)
@@ -59,16 +59,16 @@ SwTransferLinkControl::~SwTransferLinkControl()
 {
 }
 
-int SwTransferLinkControl::setEvent(struct SwMwStreamEvent *event)
+int SwTransferLinkControl::setMediaFormat(SceUInt32 format)
 {
 	SdiDevice *device = NULL;
 	int err;
 
 	if ((device = SdiDevice::instance()) == NULL)
 		return 1;
-	err = device->isMediaFormatSupported((unsigned int)(uintptr_t)event);
+	err = device->isMediaFormatSupported(format);
 	if (err == 0)
-		m_mediaFmt = (uint32_t)(uintptr_t)event;
+		m_mediaFmt = format;
 	return err;
 }
 
@@ -103,20 +103,6 @@ int SwTransferLinkControl::linkInit(void *source, void *value)
 	return 0;
 }
 
-__attribute__((used)) SwMwObserverImpl2::SwMwObserverImpl2()
-	: m_context(NULL), m_handler(NULL), m_argument(NULL), m_eemi(0xFF)
-{
-}
-
-__attribute__((used)) SwMwObserverImpl::SwMwObserverImpl()
-	: m_context(NULL), m_handler(NULL), m_argument(NULL), m_eemi(0xFF)
-{
-}
-
-__attribute__((used)) SwMwObserverImpl::~SwMwObserverImpl()
-{
-}
-
 /* ---- SwTransfer ---- */
 
 SwTransfer::SwTransfer(void *extMem, uint32_t bufferSize)
@@ -149,7 +135,7 @@ SwTransfer::~SwTransfer()
 	}
 }
 
-int SwTransfer::setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *event,
+int SwTransfer::setup(uint32_t sessionId, int mediaFmt, SwMwStreamListener *event,
 		      void *workOrParams, uint8_t isMove, uint8_t moveLabel)
 {
 	m_sessionId = sessionId;
@@ -161,9 +147,9 @@ int SwTransfer::setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *
 	return 0;
 }
 
-int SwTransfer::setEvent(struct SwMwStreamEvent *event)
+int SwTransfer::setMediaFormat(SceUInt32 format)
 {
-	return SwTransferMoveControl::setEvent(event);
+	return SwTransferMoveControl::setMediaFormat(format);
 }
 
 int SwTransfer::prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc)

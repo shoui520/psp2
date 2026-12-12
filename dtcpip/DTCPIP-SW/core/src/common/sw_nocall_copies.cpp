@@ -310,14 +310,6 @@ SW_BYTE_RETURN_ONE_COPY(3)
 SW_BYTE_RETURN_ZERO_COPY(1)
 SW_BYTE_RETURN_ZERO_COPY(2)
 
-/* +0x18: no-op with a discarded byte argument and its local */
-void swByteArgNoopCopy(void *self, unsigned char value)
-{
-	unsigned char local = value;
-
-	(void)self;
-	(void)local;
-}
 
 int swWord30StoreCopy(void *self)
 {
@@ -325,7 +317,7 @@ int swWord30StoreCopy(void *self)
 	return 1;
 }
 
-/* two-argument no-op with a discarded byte argument (two copies) */
+/* two-argument no-op with a discarded byte argument */
 #define SW_BYTE_ARG2_NOOP_COPY(n)					\
 	void swByteArg2NoopCopy##n(void *self, unsigned char value)	\
 	{								\
@@ -336,7 +328,6 @@ int swWord30StoreCopy(void *self)
 	}
 
 SW_BYTE_ARG2_NOOP_COPY(1)
-SW_BYTE_ARG2_NOOP_COPY(2)
 
 /* three-argument no-op with a discarded byte argument (three copies) */
 #define SW_BYTE_ARG3_NOOP_COPY(n)					\
@@ -1499,8 +1490,7 @@ int swSdiDeviceStartCopy(void *self, int value)
 {
 	SwMwTransferBase *transfer = (SwMwTransferBase *)self;
 
-	return transfer->setEvent(
-		       (struct SwMwStreamEvent *)(uintptr_t)value) == 0;
+	return transfer->setMediaFormat((SceUInt32)value) == 0;
 }
 
 int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags)

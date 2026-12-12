@@ -8,6 +8,7 @@
 #pragma once
 
 #include <scetypes.h>
+#include "SwMwStreamListener.h"
 
 /* the SWS support library's URI text base (0x0c bytes): its method table, the string
  * data and the ownership byte */
@@ -62,7 +63,6 @@ int SwMwMoveMessageInit(struct SwMwMoveMessage *message);	/* */
 int SwMwMoveMessageDone(struct SwMwMoveMessage *message);	/* */
 }
 
-struct SwMwStreamEvent;
 
 /* the content library's transfer object (the downloader/reader pair's wrapper): its
  * interface in dispatch-table order. Only the calls the middleware makes are named; the
@@ -70,7 +70,7 @@ struct SwMwStreamEvent;
  * class; recorded in agent/namecheck). */
 struct SwMwTransferBase {
 	virtual ~SwMwTransferBase();
-	virtual int setEvent(struct SwMwStreamEvent *event) = 0;
+	virtual int setMediaFormat(SceUInt32 format) = 0;
 	virtual int start() = 0;
 	virtual int reset() = 0;
 	virtual int isReady() = 0;
@@ -78,7 +78,7 @@ struct SwMwTransferBase {
 	virtual int setParameter(int parameter) = 0;
 };
 
-struct SwMwTransfer : public SwMwTransferBase {
+struct SwMwTransfer : public virtual SwMwTransferBase {
 	virtual ~SwMwTransfer();
 	virtual int attach(int value) = 0;
 	virtual int transfer(int *outLifetimeSec) = 0;
@@ -92,10 +92,6 @@ struct SwMwTransferSws : public virtual SwMwTransfer {
 	virtual int getSessionData(int *out) = 0;
 	virtual int isKeyExpiring() = 0;
 };
-
-/* the SWS transfer's other interface: its dispatch table's negative words name the
- * offsets of the object's interfaces (the downloader class keeps them zero). A use site
- * writes the adjustment out: transfer + transfer->table[-word]. */
 
 /* the SWS content manager the core keeps behind a device (the 0x14-byte object at
  * device+0x12c, dispatch table ): its destructors, the plain transfer factory
@@ -130,12 +126,12 @@ struct SwMwContentManager {
 	virtual void destroy() = 0;						/* 0x00 */
 	virtual void dispose() = 0;						/* 0x04 */
 	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				   int mode, struct SwMwStreamEvent *event,
+				   int mode, SwMwStreamListener *listener,
 				   int receiveSize, struct SwMwSinkWork *work,
 				   int sendBase) = 0;				/* 0x08 */
 	virtual int releaseTransfer(struct SwMwTransfer *transfer) = 0;		/* 0x0c */
 	virtual int createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				      int mode, struct SwMwStreamEvent *event,
+				      int mode, SwMwStreamListener *listener,
 				      unsigned char label, int receiveSize,
 				      struct SwMwSinkWork *work, int sendBase) = 0;	/* 0x10 */
 };

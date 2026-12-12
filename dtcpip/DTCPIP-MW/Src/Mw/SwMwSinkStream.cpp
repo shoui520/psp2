@@ -27,10 +27,6 @@ int swMwTrace(const char *format, ...);
 /* the SWS core's content manager behind a device (the linked core's ) */
 int SwMwCoreContentManager(int device);
 
-/* the reader's event base object (the SWS support library, /) */
-void SwMwStreamEventConstruct(struct SwMwStreamEvent *event);
-void SwMwStreamEventDestruct(struct SwMwStreamEvent *event);
-
 /* the sink's re-authentication and certificate helpers (SwMwSink.cpp) */
 int SwMwSinkReauthenticate(int sink);
 void SwMwContentGetInfo(void *certificate, void *block);
@@ -152,20 +148,18 @@ extern "C" void SwMwSinkStreamGetWindow(struct SwMwSinkStream *stream, int *wind
 }
 
 /* register the reader's callback with its context */
-extern "C" int SwMwStreamEventSet(struct SwMwStreamEvent *event, void *handler, void *context,
-				  void *argument)
+void SwMwStreamEvent::set(SwMwStreamHandler handler, void *context, void *argument)
 {
-	event->context = context;
-	event->handler = handler;
-	event->argument = argument;
-	return (int)argument;
+	this->context = context;
+	this->handler = handler;
+	this->argument = argument;
 }
 
 /* register a handler with the stream's reader */
-extern "C" int SwMwSinkStreamSetHandler(struct SwMwSinkStream *stream, void *handler,
-					void *argument)
+extern "C" void SwMwSinkStreamSetHandler(struct SwMwSinkStream *stream,
+					 SwMwStreamHandler handler, void *argument)
 {
-	return SwMwStreamEventSet(&stream->event, handler, stream, argument);
+	stream->event.set(handler, stream, argument);
 }
 
 /* mark the stream finished with a status, once */
@@ -214,64 +208,26 @@ extern "C" int SwMwSinkStreamPoll(struct SwMwSinkStream *stream)
 }
 
 /* build the stream object */
-extern "C" struct SwMwSinkStream *SwMwSinkStreamConstruct(struct SwMwSinkStream *stream)
+SwMwSinkStream::SwMwSinkStream()
+	: state(0), sink(0), contentId(-1), downloader(NULL), reader(NULL), event(),
+	  manager(NULL), receiveChunks(NULL), receiveCount(0), receiveIndex(0),
+	  receiveConsumed(0), receiveHave(0), sendChunks(NULL), sendCount(0), sendIndex(0),
+	  sendConsumed(0), sendHave(0), sendTotal(0), sending(0), sendingMessage(0),
+	  receiving(0), releasing(0), endOfStream(0), empty(0), finished(0), connected(0),
+	  status(0), emptyStatus(12401), resume(0)
 {
-	stream->state = 0;
-	stream->sink = 0;
-	stream->contentId = -1;
-	stream->downloader = NULL;
-	stream->reader = NULL;
-	SwMwStreamEventConstruct(&stream->event);
-	stream->manager = NULL;
-	stream->receiveChunks = NULL;
-	stream->receiveCount = 0;
-	stream->receiveIndex = 0;
-	stream->receiveConsumed = 0;
-	stream->receiveHave = 0;
-	stream->sendChunks = NULL;
-	stream->sendCount = 0;
-	stream->sendIndex = 0;
-	stream->sendConsumed = 0;
-	stream->sendHave = 0;
-	stream->sendTotal = 0;
-	stream->sending = 0;
-	stream->sendingMessage = 0;
-	stream->receiving = 0;
-	stream->releasing = 0;
-	stream->endOfStream = 0;
-	stream->empty = 0;
-	stream->finished = 0;
-	stream->connected = 0;
-	stream->status = 0;
-	stream->emptyStatus = 12401;
-	stream->resume = 0;
-	SwMwGateInit(&stream->gate);
-	return stream;
-}
-
-/* the constructor's copy form */
-extern "C" struct SwMwSinkStream *SwMwSinkStreamConstructCopy(struct SwMwSinkStream *stream)
-{
-	return SwMwSinkStreamConstruct(stream);
+	SwMwGateInit(&gate);
 }
 
 /* tear the stream object down */
-extern "C" struct SwMwSinkStream *SwMwSinkStreamDestruct(struct SwMwSinkStream *stream)
+SwMwSinkStream::~SwMwSinkStream()
 {
-	if (stream->state != 0) {
-		stream->state = 0;
-		if (SwMwSinkStreamMutexDelete(&stream->mutex) != 0)
+	if (state != 0) {
+		state = 0;
+		if (SwMwSinkStreamMutexDelete(&mutex) != 0)
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 156);
 	}
-	SwMwGateDone(&stream->gate);
-	SwMwStreamEventDestruct(&stream->event);
-	return stream;
-}
-
-/* the destructor's copy form */
-extern "C" struct SwMwSinkStream *SwMwSinkStreamDestructCopy(struct SwMwSinkStream *stream)
-{
-	return SwMwSinkStreamDestruct(stream);
+	SwMwGateDone(&gate);
 }
 
 /* initialise a constructed stream on its sink and window */
@@ -293,7 +249,7 @@ extern "C" int SwMwSinkStreamInit(struct SwMwSinkStream *stream, void *sink,
 	}
 	if (failed != 0)
 		return 12009;
-	SwMwSinkStreamSetHandler(stream, (void *)SwMwSinkStreamOnEvent, NULL);
+	SwMwSinkStreamSetHandler(stream, (SwMwStreamHandler)SwMwSinkStreamOnEvent, NULL);
 	stream->state = 1;
 	return 0;
 }
@@ -306,10 +262,7 @@ extern "C" int SwMwSinkStreamCreate(struct SwMwSinkStream **stream, void *sink,
 	int status;
 	int failed;
 
-	object = (struct SwMwSinkStream *)::operator new(sizeof(struct SwMwSinkStream),
-							 std::nothrow);
-	if (object != NULL)
-		object = SwMwSinkStreamConstruct(object);
+	object = new (std::nothrow) SwMwSinkStream;
 	failed = 0;
 	if (object == NULL) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 205);
@@ -320,7 +273,7 @@ extern "C" int SwMwSinkStreamCreate(struct SwMwSinkStream **stream, void *sink,
 	status = SwMwSinkStreamInit(object, sink, window);
 	if (status != 0) {
 		if (object != NULL)
-			::operator delete(SwMwSinkStreamDestruct(object));
+			delete object;
 		return status;
 	}
 	*stream = object;
@@ -353,47 +306,42 @@ extern "C" int SwMwSinkStreamOnEvent(struct SwMwSinkStream *stream, int *message
 }
 
 /* the reader reported that its key is about to expire */
-extern "C" void SwMwSinkStreamOnKeyExpired(struct SwMwStreamEvent *event)
+void SwMwStreamEvent::onKeyBeingExpired()
 {
-	int message = 0;
-
 	swMwTrace("sw mw:KeyBeingExpired\n");
-	if (event->handler != NULL)
-		((void (*)(void *, int *, void *))event->handler)(event->context, &message,
-								  event->argument);
+	if (handler != NULL) {
+		int message = 0;
+
+		handler(context, &message, argument);
+	}
 }
 
 /* the reader asked for the stream to be discarded */
-extern "C" void SwMwSinkStreamOnDiscard(struct SwMwStreamEvent *event, int reason)
+void SwMwStreamEvent::onTransitToDiscardStream(unsigned char reason)
 {
-	unsigned char byte;
-	int message[3];
-
-	message[2] = reason;
-	byte = (unsigned char)reason;
 	swMwTrace("sw mw:TransitToDiscardStream\n");
-	message[0] = 1;
-	message[1] = byte;
-	if (event->handler != NULL)
-		((void (*)(void *, int *, void *))event->handler)(event->context, message,
-								  event->argument);
+	if (handler != NULL) {
+		int message[2];
+
+		message[0] = 1;
+		message[1] = reason;
+		handler(context, message, argument);
+	}
 }
 
-/* the reader reported the content's EEMI type */
-extern "C" void SwMwSinkStreamOnEemi(struct SwMwStreamEvent *event, int type, int value)
+/* the reader reported the content's EEMI: a move-only (C1) stream is discarded */
+void SwMwStreamEvent::onEemi(int eemi, int cci, unsigned char retention)
 {
-	int message[3];
-
-	message[2] = value;
-	event->eemi = (unsigned char)type;
-	if (type == 6) {
+	this->eemi = (unsigned char)eemi;
+	if (eemi == 6) {
 		swMwTrace("sw mw:detected EEMI is C1(Move)\n");
 		swMwTrace("sw mw:=> discard stream\n");
-		if (event->handler != NULL) {
+		if (handler != NULL) {
+			int message[2];
+
 			message[0] = 1;
 			message[1] = 1;
-			((void (*)(void *, int *, void *))event->handler)(event->context, message,
-									  event->argument);
+			handler(context, message, argument);
 		}
 	}
 }
@@ -456,45 +404,6 @@ extern "C" int SwMwSinkStreamAbort(struct SwMwSinkStream *stream)
 	return SwMwSinkStreamAbortBody(stream);
 }
 
-/* stream event vtable and lifecycle helpers */
-extern "C" void swMwStreamEventNoop(void) {}
-
-static void swMwStreamEventDelete(struct SwMwStreamEvent *event)
-{
-	SwMwStreamEventDestruct(event);
-	::operator delete(event);
-}
-
-static void *g_swMwStreamEventVtable[8] = {
-	(void *)SwMwStreamEventDestruct,
-	(void *)swMwStreamEventDelete,
-	(void *)swMwStreamEventNoop,
-	(void *)swMwStreamEventNoop,
-	(void *)swMwStreamEventNoop,
-	(void *)SwMwSinkStreamOnEemi,
-	(void *)SwMwSinkStreamOnDiscard,
-	(void *)SwMwSinkStreamOnKeyExpired,
-};
-
-extern "C" void SwMwStreamEventConstruct(struct SwMwStreamEvent *event)
-{
-	event->vtable = g_swMwStreamEventVtable;
-	event->context = NULL;
-	event->handler = NULL;
-	event->argument = NULL;
-	event->eemi = 0xFF;
-}
-
-extern "C" void SwMwStreamEventDestruct(struct SwMwStreamEvent *event)
-{
-	event->vtable = NULL;
-}
-
-extern "C" int SwMwStreamEventType(const struct SwMwStreamEvent *event)
-{
-	return (int)event->eemi;
-}
-
 /* destroy the sink stream and release its downloader */
 extern "C" int SwMwSinkStreamDestroy(struct SwMwSinkStream *stream)
 {
@@ -503,11 +412,10 @@ extern "C" int SwMwSinkStreamDestroy(struct SwMwSinkStream *stream)
 	if (stream != NULL) {
 		if (stream->downloader != NULL) {
 			struct SwMwTransfer *iface =
-				(struct SwMwTransfer *)((unsigned char *)stream->downloader +
-				(*(int **)(void *)stream->downloader)[-13]);
+				stream->downloader;
 			stream->manager->releaseTransfer(iface);
 		}
-		::operator delete(SwMwSinkStreamDestruct(stream));
+		delete stream;
 	}
 	return 0;
 }
@@ -597,9 +505,7 @@ extern "C" int SwMwSinkStreamGetInfo(struct SwMwSinkStream *stream, void *infoPt
 		stage = 1;
 	}
 	if (stage == 0) {
-		struct SwMwTransfer *base =
-			(struct SwMwTransfer *)((unsigned char *)stream->downloader +
-			(*(int **)(void *)stream->downloader)[-10]);
+		struct SwMwTransferBase *base = stream->downloader;
 		if (base->setParameter(20) != 0)
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 398);
 		if (info->resume != 0 && stream->resume != 0) {
@@ -629,8 +535,7 @@ extern "C" int SwMwSinkStreamGetInfo(struct SwMwSinkStream *stream, void *infoPt
 	}
 	if (stream->downloader != NULL) {
 		struct SwMwTransfer *iface =
-			(struct SwMwTransfer *)((unsigned char *)stream->downloader +
-			(*(int **)(void *)stream->downloader)[-13]);
+			stream->downloader;
 		stream->manager->releaseTransfer(iface);
 		stream->downloader = NULL;
 	}
@@ -663,8 +568,7 @@ extern "C" int SwMwSinkStreamAbortBody(struct SwMwSinkStream *stream)
 		stream->sendTotal += stream->sendConsumed;
 	}
 	swMwTrace("sw mw:SinkStreamSetEOS: %d bytes written\n", stream->sendTotal);
-	((struct SwMwTransfer *)((unsigned char *)stream->downloader +
-	 (*(int **)(void *)stream->downloader)[-10]))->reset();
+	stream->downloader->reset();
 	SwMwSinkStreamStateUnlock(&stream->mutex);
 	return 0;
 }
@@ -717,8 +621,7 @@ extern "C" int SwMwSinkStreamSetParameterBody(struct SwMwSinkStream *stream, int
 				if (stream->downloader->getSessionData((int *)(void *)&stream->connectData[0]) == 0)
 					stream->resume = 1;
 			}
-			iface = (struct SwMwTransfer *)((unsigned char *)stream->downloader +
-				(*(int **)(void *)stream->downloader)[-13]);
+			iface = stream->downloader;
 			relStatus = stream->manager->releaseTransfer(iface);
 			if (relStatus != 0)
 				swMwTrace("[SWMW] Error %d in %s:%d\n", relStatus,
@@ -785,7 +688,7 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 			stream->reader->consume(0);
 			*size = 0;
 			*offset = 0;
-			*type = (unsigned char)SwMwStreamEventType(&stream->event);
+			*type = stream->event.type();
 			SwMwSinkStreamStateLock(&stream->mutex);
 			stream->receiving = 0;
 			SwMwSinkStreamStateUnlock(&stream->mutex);
@@ -813,7 +716,7 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 	*size = stream->receiveChunks[stream->receiveIndex].size - stream->receiveConsumed;
 	if (*size == 0)
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 686);
-	*type = (unsigned char)SwMwStreamEventType(&stream->event);
+	*type = stream->event.type();
 	SwMwSinkStreamStateLock(&stream->mutex);
 	stream->receiving = 0;
 	SwMwSinkStreamStateUnlock(&stream->mutex);

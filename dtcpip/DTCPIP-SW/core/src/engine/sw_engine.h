@@ -606,7 +606,7 @@ public:
 	SwTransferLinkControl();
 	virtual ~SwTransferLinkControl();
 
-	virtual int setEvent(struct SwMwStreamEvent *event);
+	virtual int setMediaFormat(SceUInt32 format);
 	virtual int getState();
 	virtual int setParameter(int parameter);
 	virtual void *linkSetIfClear(void *value);
@@ -630,38 +630,15 @@ public:
 	virtual ~SwTransferMoveControl();
 
 	virtual int getState();
-	virtual int setEvent(struct SwMwStreamEvent *event);
+	virtual int setMediaFormat(SceUInt32 format);
 	virtual int setParameter(int parameter);
 
-	struct SwMwStreamEvent *m_event;
+	SwMwStreamListener *m_event;
 	uint32_t m_parameter;
 	uint8_t m_aborted;
 	uint8_t m_isMove;
 	uint8_t m_moveLabel;
 	uint8_t m_moveReserved;
-};
-
-/* second offset-0 transfer interface: the SWS-facing view over the two
- * transfer bases (Sony's construction helper 0x8107BE94). */
-/* removed unused */
-/* derived MW event observer (0x8107B690/B714 ctor-variant cluster) */
-class SwMwObserverImpl2 : public virtual SwMwEventObserver {
-public:
-	SwMwObserverImpl2();
-	void *m_context;		/* +0x04 */
-	void *m_handler;		/* +0x08 */
-	void *m_argument;		/* +0x0C */
-	uint8_t m_eemi;			/* +0x10: 0xFF until the reader reports a type */
-};
-
-class SwMwObserverImpl : public virtual SwMwEventObserver {
-public:
-	SwMwObserverImpl();
-	virtual ~SwMwObserverImpl();
-	void *m_context;		/* +0x04 */
-	void *m_handler;		/* +0x08 */
-	void *m_argument;		/* +0x0C */
-	uint8_t m_eemi;			/* +0x10: 0xFF until the reader reports a type */
 };
 
 /* ---- SwTransfer (implements SwMwTransfer via virtual inheritance) ---- */
@@ -672,11 +649,11 @@ public:
 	SwTransfer(void *extMem, uint32_t bufferSize);
 	virtual ~SwTransfer();
 
-	int setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *event,
+	int setup(uint32_t sessionId, int mediaFmt, SwMwStreamListener *event,
 		  void *workOrParams, uint8_t isMove, uint8_t moveLabel);
 	uint32_t sessionId() const;
 
-	virtual int setEvent(struct SwMwStreamEvent *event);
+	virtual int setMediaFormat(SceUInt32 format);
 	virtual int start();
 	virtual int reset();
 	virtual int isReady();
@@ -729,12 +706,12 @@ public:
 	virtual void destroy();
 	virtual void dispose();
 	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				   int mode, struct SwMwStreamEvent *event,
+				   int mode, SwMwStreamListener *listener,
 				   int receiveSize, struct SwMwSinkWork *work,
 				   int sendBase);
 	virtual int releaseTransfer(struct SwMwTransfer *transfer);
 	virtual int createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				     int mode, struct SwMwStreamEvent *event,
+				     int mode, SwMwStreamListener *listener,
 				     unsigned char label, int receiveSize,
 				     struct SwMwSinkWork *work, int sendBase);
 
