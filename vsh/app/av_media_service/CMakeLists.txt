@@ -26,7 +26,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
-	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
+	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
 )

@@ -35,7 +35,7 @@ extern "C" {
 class MusicMetaGenHelper {
 public:
 	MusicMetaGenHelper();
-	virtual ~MusicMetaGenHelper()
+	virtual __attribute__((noinline)) ~MusicMetaGenHelper()
 	{
 	}
 
@@ -186,7 +186,7 @@ MusicPromoteJob::MusicPromoteJob(AvMediaSession *session, int count,
 	}
 }
 
-MusicPromoteJob::~MusicPromoteJob()
+inline MusicPromoteJob::~MusicPromoteJob()
 {
 	if (m_results != NULL) {
 		delete[] m_results;

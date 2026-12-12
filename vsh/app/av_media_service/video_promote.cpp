@@ -92,7 +92,7 @@ public:
 class VideoMetaGenHelper {
 public:
 	VideoMetaGenHelper();
-	virtual ~VideoMetaGenHelper()
+	virtual __attribute__((noinline)) ~VideoMetaGenHelper()
 	{
 		if (m_mgvPromoter != NULL)
 			delete m_mgvPromoter;
@@ -644,7 +644,7 @@ VideoPromoteJob::VideoPromoteJob(AvMediaSession *session, int count,
 	}
 }
 
-VideoPromoteJob::~VideoPromoteJob()
+inline VideoPromoteJob::~VideoPromoteJob()
 {
 	if (m_results != NULL) {
 		delete[] m_results;
