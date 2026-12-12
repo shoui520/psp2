@@ -125,7 +125,7 @@ set_source_files_properties(be_component.cpp be_stream_kind.cpp be_component_inf
 	be_mp3dec_port.cpp be_mp3dec.cpp be_ringbuf.cpp be_mpeg_video_parser.cpp be_stream.cpp be_avcdec_port.cpp be_avcdec.cpp
 	be_isobmfdec.cpp be_isobmfdec_sample.cpp be_component_factory.cpp be_avsync.cpp be_ts_index.cpp be_tsdec.cpp
 	be_istreamsrc.cpp be_parser_registry.cpp be_avc_parser.cpp be_aubuf.cpp be_aframebuf.cpp be_vframebuf.cpp
-	be_mp4_engine.cpp
+	be_mp4_engine.cpp be_ts_engine.cpp
 	PROPERTIES
 	COMPILE_OPTIONS -O3)
 # the transport stream index streams' destructor variants carry their own copies of the body
@@ -156,7 +156,6 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_ls_stream.cpp
 	be_core_player.cpp
 	be_player_commands.cpp
-	be_ts_engine.cpp
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp
 )
@@ -170,6 +169,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_component_factory.cpp
 	be_tsidx_adapter.cpp
 	be_tsidx_stream.cpp
+	be_ts_engine.cpp
 	be_isobmf.cpp
 	be_isobmf_track.cpp
 	be_sequence_mark.cpp

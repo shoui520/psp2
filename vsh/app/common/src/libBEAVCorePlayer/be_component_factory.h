@@ -58,7 +58,10 @@ public:
 #define BE_PARAM_AFRAMEBUF_SIZE			21
 #define BE_PARAM_ISOBMFDEC_DMUX_ORDER		22
 #define BE_PARAM_ISOBMFDEC_START_TIMEOUT	26
+#define BE_PARAM_AUDIO_START_LEVEL		29	/* the TS engine's AU buffer levels to play from */
+#define BE_PARAM_VIDEO_START_LEVEL		30
 #define BE_PARAM_AVCDEC_AU_INSERT_WAIT		31
+#define BE_PARAM_AUDIO_WAIT_FOR_VIDEO		32	/* a flag: the TS engine drops audio before the video */
 
 /* The range the MP4 demultiplexer's stream buffer is kept in. */
 #define BE_STREAM_BUFFER_SIZE_MIN	0x40000

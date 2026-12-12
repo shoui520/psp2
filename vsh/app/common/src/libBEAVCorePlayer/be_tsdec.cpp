@@ -1089,14 +1089,18 @@ bool BeTsdec::HandleMessage(BeMessage *message, BePortBase *port)
 {
 	BeTsdecProgramRequest *program;
 	BeTsdecStreamCountRequest *count;
-	BeTsdecStreamListRequest *list;
+	BeTsdecStreamListRequest<BeTsdecStreamId> *pids;
+	BeTsdecStreamListRequest<BeTsdecStream> *streams;
 	BeMp2sysPidInfo *pidInfo;
 
 	if (message == 0)
 		return false;
 	program = &static_cast<BeTsdecProgramMessage *>(message)->m_request;
-	count = &static_cast<BeTsdecStreamCountMessage *>(message)->m_request;
-	list = &static_cast<BeTsdecStreamListMessage *>(message)->m_request;
+	count = &static_cast<BeTsdecStreamCountMessage<BE_MESSAGE_TSDEC_COUNT_VIDEO> *>(message)->m_request;
+	pids = &static_cast<BeTsdecStreamListMessage<BE_MESSAGE_TSDEC_GET_VIDEO_PIDS, BeTsdecStreamId> *>(
+		message)->m_request;
+	streams = &static_cast<BeTsdecStreamListMessage<BE_MESSAGE_TSDEC_GET_VIDEO_STREAMS, BeTsdecStream> *>(
+		message)->m_request;
 	switch (message->GetId()) {
 	case BE_MESSAGE_TSDEC_REPORT_PROGRAM:
 		if (m_pmtParsed && m_owner != 0 && program->pid != 0 && program->programNumber != 0) {
@@ -1115,23 +1119,19 @@ bool BeTsdec::HandleMessage(BeMessage *message, BePortBase *port)
 		break;
 	case BE_MESSAGE_TSDEC_GET_VIDEO_PIDS:
 		if (m_pmtParsed)
-			list->count = GetVideoPids(list->programNumber, (BeTsdecStreamId *)list->list,
-				list->max);
+			pids->count = GetVideoPids(pids->programNumber, pids->list, pids->max);
 		break;
 	case BE_MESSAGE_TSDEC_GET_AUDIO_PIDS:
 		if (m_pmtParsed)
-			list->count = GetAudioPids(list->programNumber, (BeTsdecStreamId *)list->list,
-				list->max);
+			pids->count = GetAudioPids(pids->programNumber, pids->list, pids->max);
 		break;
 	case BE_MESSAGE_TSDEC_GET_VIDEO_STREAMS:
 		if (m_pmtParsed)
-			list->count = GetVideoStreams(list->programNumber, (BeTsdecStream *)list->list,
-				list->max);
+			streams->count = GetVideoStreams(streams->programNumber, streams->list, streams->max);
 		break;
 	case BE_MESSAGE_TSDEC_GET_AUDIO_STREAMS:
 		if (m_pmtParsed)
-			list->count = GetAudioStreams(list->programNumber, (BeTsdecStream *)list->list,
-				list->max);
+			streams->count = GetAudioStreams(streams->programNumber, streams->list, streams->max);
 		break;
 	default:
 		break;
@@ -1310,7 +1310,7 @@ inline void BeTsdec::TakeSequenceMark(BeTsEngine *engine)
 	int first;
 	int last;
 
-	value = engine->m_defaultSequenceValue;
+	value = engine->m_params.defaultSequenceValue;
 	mark = engine->m_marks.FindByState(BE_SEQUENCE_MARK_NEW);
 	last = -1;
 	first = -1;
@@ -1324,7 +1324,7 @@ inline void BeTsdec::TakeSequenceMark(BeTsEngine *engine)
 			first = -1;
 		}
 		if (!mark->source->GetValue(mark->number, &value))
-			value = engine->m_defaultSequenceValue;
+			value = engine->m_params.defaultSequenceValue;
 	}
 	engine->m_markPending = false;
 	engine->m_sequenceValue = value;

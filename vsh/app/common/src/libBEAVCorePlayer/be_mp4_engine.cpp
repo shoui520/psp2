@@ -1875,26 +1875,6 @@ int BeMp4Engine::GetDpbMacroblocks()
 	return BE_MP4_ENGINE_DPB_MACROBLOCKS;
 }
 
-/* The decoders' "vdec-max-frate" of a frame rate: frames a 1001 seconds, or a 1000 for 24 and 25. */
-static inline SceUInt32 beMp4EngineMaxFrameRate(int rate)
-{
-	if (rate < 24)
-		return 23976;
-	if (rate < 25)
-		return 24000;
-	if (rate == 25)
-		return 25000;
-	if (rate < 30)
-		return 29971;
-	if (rate == 30)
-		return 30001;
-	if (rate <= 50)
-		return 50001;
-	if (rate < 60)
-		return 59971;
-	return 60001;
-}
-
 bool BeMp4Engine::GetComponentParam(const char *name, BeAvComponent *component, BePortEvent *event,
 	BePropertyValue *value)
 {
@@ -1938,7 +1918,7 @@ bool BeMp4Engine::GetComponentParam(const char *name, BeAvComponent *component, 
 		if (g_beClibStrcmp(name, "vdec-max-frate") == 0 && m_params.maxDecodeWidth > 0 &&
 		    m_params.maxFrameRate > 0 && m_params.maxDecodeHeight > 0) {
 			value->type = BE_PROPERTY_TYPE_UINT32;
-			value->value.uint32Value = beMp4EngineMaxFrameRate(m_params.maxFrameRate);
+			value->value.uint32Value = bePlayerEngineMaxFrameRate(m_params.maxFrameRate);
 			return true;
 		}
 		if (g_beClibStrcmp(name, "avc-profile") == 0 && m_params.avcProfileLevel != -1) {
@@ -1989,7 +1969,7 @@ bool BeMp4Engine::GetComponentParam(const char *name, BeAvComponent *component, 
 		if (g_beClibStrcmp(name, "vdec-max-frate") == 0 && m_params.maxDecodeWidth > 0 &&
 		    m_params.maxFrameRate > 0 && m_params.maxDecodeHeight > 0) {
 			value->type = BE_PROPERTY_TYPE_UINT32;
-			value->value.uint32Value = beMp4EngineMaxFrameRate(m_params.maxFrameRate);
+			value->value.uint32Value = bePlayerEngineMaxFrameRate(m_params.maxFrameRate);
 			return true;
 		}
 		if (g_beClibStrcmp(name, "m2v-profile") == 0 && m_params.m2vProfileLevel != -1) {

@@ -272,4 +272,24 @@ void beAvpNotifyCompInitFail(BePlayerEngine *engine, BePlayerEngineObserver *obs
 void beAvpNotifyPlugMportFail(BePlayerEngine *engine, BePlayerEngineObserver *observer, int kind,
 	int descKind, int reason);
 
+/* The decoders' "vdec-max-frate" of a frame rate: frames a 1001 seconds, or a 1000 for 24 and 25. */
+static inline SceUInt32 bePlayerEngineMaxFrameRate(int rate)
+{
+	if (rate < 24)
+		return 23976;
+	if (rate < 25)
+		return 24000;
+	if (rate == 25)
+		return 25000;
+	if (rate < 30)
+		return 29971;
+	if (rate == 30)
+		return 30001;
+	if (rate <= 50)
+		return 50001;
+	if (rate < 60)
+		return 59971;
+	return 60001;
+}
+
 #endif

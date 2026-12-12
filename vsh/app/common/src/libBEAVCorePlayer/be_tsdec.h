@@ -83,13 +83,18 @@ typedef struct BeTsdecProgram {
 	uint16_t pid;		/* of its PMT */
 } BeTsdecProgram;
 
-/* An elementary stream of a program's PMT; the listener sets enabled on the ones to play. */
+/*
+ * An elementary stream of a program's PMT; the engine sets enabled on the ones to play. In the
+ * copies a stream selector chooses from, the selector marks the stream it returns enabled and
+ * chosen.
+ */
 typedef struct BeTsdecStream {
 	uint16_t pid;
 	int avStreamType;
 	const uint8_t *descriptors;
 	int descriptorLength;
 	bool enabled;
+	bool chosen;
 } BeTsdecStream;
 
 /* An elementary stream's PID and type. */
@@ -229,6 +234,12 @@ public:
 /* What BE_MESSAGE_TSDEC_REPORT_PROGRAM asks for: the PMT event of a program sent again. */
 class BeTsdecProgramRequest {
 public:
+	BeTsdecProgramRequest()
+	{
+		programNumber = 0;
+		pid = 0;
+	}
+
 	virtual ~BeTsdecProgramRequest() {}
 
 	int programNumber;
@@ -237,20 +248,37 @@ public:
 
 class BeTsdecProgramMessage : public BeMessage {
 public:
+	BeTsdecProgramMessage()
+	{
+		Renew(BE_MESSAGE_TSDEC_REPORT_PROGRAM);
+	}
+
 	BeTsdecProgramRequest m_request;
 };
 
 /* What BE_MESSAGE_TSDEC_COUNT_* answer: the number of a program's video or audio streams. */
 class BeTsdecStreamCountRequest {
 public:
+	BeTsdecStreamCountRequest()
+	{
+		programNumber = 0;
+		count = 0;
+	}
+
 	virtual ~BeTsdecStreamCountRequest() {}
 
 	int programNumber;
 	int count;
 };
 
+template <int ID>
 class BeTsdecStreamCountMessage : public BeMessage {
 public:
+	BeTsdecStreamCountMessage()
+	{
+		Renew(ID);
+	}
+
 	BeTsdecStreamCountRequest m_request;
 };
 
@@ -258,19 +286,34 @@ public:
  * What BE_MESSAGE_TSDEC_GET_* fill: a program's video or audio streams, BeTsdecStreamId entries
  * for the PIDs, BeTsdecStream entries for the streams.
  */
+template <class T>
 class BeTsdecStreamListRequest {
 public:
+	BeTsdecStreamListRequest()
+	{
+		programNumber = 0;
+		list = 0;
+		max = 0;
+		count = 0;
+	}
+
 	virtual ~BeTsdecStreamListRequest() {}
 
 	int programNumber;
-	void *list;
+	T *list;
 	int max;
 	int count;
 };
 
+template <int ID, class T>
 class BeTsdecStreamListMessage : public BeMessage {
 public:
-	BeTsdecStreamListRequest m_request;
+	BeTsdecStreamListMessage()
+	{
+		Renew(ID);
+	}
+
+	BeTsdecStreamListRequest<T> m_request;
 };
 
 class BeTsEngine;
