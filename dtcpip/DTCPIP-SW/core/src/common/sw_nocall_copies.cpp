@@ -49,34 +49,10 @@ SwListNode *swListNodeUnlinkCopy(void *node)
 
 
 
-int swWord30StoreCopy(void *self)
-{
-	((SwDepAesEndReq *)self)->markFirst = 1;
-	return 1;
-}
-
 /* identity and constant returns */
 void *swIdentityCopy(void *self)
 {
 	return self;
-}
-
-int swWord30CCheckCopy(void *self)
-{
-	SwDepAesReqRing *ring = (SwDepAesReqRing *)self;
-
-	if (ring->count != 0)
-		return (int)(uintptr_t)ring->head;
-	return 0;
-}
-
-int swWord30CEq10Copy(void *self)
-{
-	SwDepAesReqRing *ring = (SwDepAesReqRing *)self;
-
-	if (ring->count == 0x10)
-		return 0;
-	return (int)(uintptr_t)ring->tail;
 }
 
 
@@ -96,26 +72,6 @@ int swFourArgByteStubCopy(void *self, unsigned char first,
 	return result;
 }
 
-void swRingHeadRetreatCopy(void *self)
-{
-	SwDepAesReqRing *ring = (SwDepAesReqRing *)self;
-
-	ring->count -= 1;
-	ring->head += 1;
-	if (ring->head == ring->end)
-		ring->head = ring->items;
-}
-
-void swRingTailAdvanceCopy(void *self)
-{
-	SwDepAesReqRing *ring = (SwDepAesReqRing *)self;
-
-	ring->count += 1;
-	ring->tail += 1;
-	if (ring->tail == ring->end)
-		ring->tail = ring->items;
-}
-
 
 unsigned char g_swAkeStatusGateRelaxed;
 
@@ -127,17 +83,6 @@ int *swReturnZeroFlagCopy(int *out)
 	if (swReturnZero0Copy1() != 0)
 		*out = 0;
 	return out;
-}
-
-int swStoreInlinePayloadCopy(void *self, const void *source, unsigned int length)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-
-	memcpy(add->hdrBuf, source, length);
-	add->hdrSrc = add->hdrBuf;
-	add->hdrSrcLen = length;
-	add->isHdrActive = 1;
-	return 1;
 }
 
 char *swStrStrCopy(const char *haystack, const char *needle)
@@ -187,20 +132,6 @@ extern const unsigned long long g_swAkeStatusResponseMask;
 extern const unsigned long long g_swAkeRejectResponseMask;
 
 extern const unsigned long long g_swAkeMoveTypeMask;
-
-uint32_t *swAkeEmptyWordAddressCopy(void)
-{
-	static uint32_t emptyWord;
-
-	return &emptyWord;
-}
-
-int swCallbackInvokeCopy(void *self, int value)
-{
-	SwDepAesHw *hw = (SwDepAesHw *)self;
-
-	return hw->notify(hw, value, hw->notifyCtx);
-}
 
 
 int swSdiDeviceStartCopy(void *self, int value)

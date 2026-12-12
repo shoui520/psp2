@@ -42,6 +42,8 @@ static void swDepAesEngineStepRun(struct SwDepAesProc *eng, int *cont);
 static void swDepAesEngineStepFlush(struct SwDepAesProc *eng, int flushDst, int *cont);
 static void swDepAesEngineStepEos(struct SwDepAesProc *eng, int *cont);
 static void swDepAesEngineDump(struct SwDepAesProc *eng);
+static int swDepAesHwCallNotify(struct SwDepAesHw *hw, int event);
+static const char *swDepAesEngineStateName(const struct SwDepAesProc *eng);
 
 /* ---- 1. AES Enc 1 processor ---- */
 
@@ -1972,8 +1974,18 @@ static int swDepAesHwSubmit(struct SwDepAesHw *hw, struct SwDepAesReq *req)
 	} else {
 		memcpy(req->dst, req->src, req->len);
 	}
-	hw->notify(hw, 1, hw->notifyCtx);
+	swDepAesHwCallNotify(hw, 1);
 	return status;
+}
+
+static int swDepAesHwCallNotify(struct SwDepAesHw *hw, int event)
+{
+	return hw->notify(hw, event, hw->notifyCtx);
+}
+
+void swDepAesHwDump(struct SwDepAesHw *hw)
+{
+	(void)hw;
 }
 
 static void swDepAesReqRingInit(struct SwDepAesReqRing *ring)
@@ -2249,18 +2261,29 @@ static void swDepAesEngineStepWaitHdr(struct SwDepAesProc *eng, int *cont)
 	}
 }
 
+static int swDepAesAddReqSetHdr(struct SwDepAesAddReq *add, const void *hdr, size_t hdrLen)
+{
+	memcpy(add->hdrBuf, hdr, hdrLen);
+	add->hdrSrc = add->hdrBuf;
+	add->hdrSrcLen = (unsigned int)hdrLen;
+	add->isHdrActive = 1;
+	return 1;
+}
+
+static int swDepAesEndReqMarkFirst(struct SwDepAesEndReq *end)
+{
+	end->markFirst = 1;
+	return 1;
+}
+
 static void swDepAesEngineStepStart(struct SwDepAesProc *eng, const void *hdr, size_t hdrLen,
 				    int *cont)
 {
 	(void)cont;
 	eng->state = 3;
-	if (hdrLen != 0) {
-		memcpy(eng->addReq.hdrBuf, hdr, hdrLen);
-		eng->addReq.hdrSrc = eng->addReq.hdrBuf;
-		eng->addReq.hdrSrcLen = (unsigned int)hdrLen;
-		eng->addReq.isHdrActive = 1;
-	}
-	eng->endReq.markFirst = 1;
+	if (hdrLen != 0)
+		swDepAesAddReqSetHdr(&eng->addReq, hdr, hdrLen);
+	swDepAesEndReqMarkFirst(&eng->endReq);
 }
 
 static int swDepAesAddReqIsHdrActive(const struct SwDepAesAddReq *add)
@@ -2344,6 +2367,13 @@ static int swDepAesAddReqCopyHdr(struct SwDepAesAddReq *add, int *cont)
 	return 1;
 }
 
+static struct SwDepAesReq *swDepAesReqRingFront(struct SwDepAesReqRing *ring)
+{
+	if (ring->count != 0)
+		return ring->head;
+	return NULL;
+}
+
 static void swDepAesEndReqEmitMsg(struct SwDepAesEndReq *end, struct SwDepMsg *msg)
 {
 	if (end->markFirst != 0) {
@@ -2351,6 +2381,14 @@ static void swDepAesEndReqEmitMsg(struct SwDepAesEndReq *end, struct SwDepMsg *m
 		end->markFirst = 0;
 	}
 	swDepProcPush(end->owner->proc->nextProc, msg);
+}
+
+static void swDepAesReqRingPop(struct SwDepAesReqRing *ring)
+{
+	ring->count -= 1;
+	ring->head += 1;
+	if (ring->head == ring->end)
+		ring->head = ring->items;
 }
 
 static void swDepAesEndReqDrain(struct SwDepAesEndReq *end)
@@ -2424,10 +2462,7 @@ static void swDepAesEndReqDrain(struct SwDepAesEndReq *end)
 			}
 			if (end->reqLen + end->reqPadding == 0) {
 				--eng->reqCount;
-				--ring->count;
-				++ring->head;
-				if (ring->head == ring->end)
-					ring->head = ring->items;
+				swDepAesReqRingPop(ring);
 			}
 		}
 
@@ -2437,7 +2472,7 @@ static void swDepAesEndReqDrain(struct SwDepAesEndReq *end)
 
 			--eng->notifyCount;
 			swDepMutexUnlock(&eng->mutex);
-			req = (ring->count != 0) ? ring->head : NULL;
+			req = swDepAesReqRingFront(ring);
 			end->req = req;
 			end->reqLen = req->len - req->padding;
 			end->reqDst = req->dst;
@@ -2476,6 +2511,13 @@ static void swDepAesAddReqSetSrc(struct SwDepAesAddReq *add, struct SwDepMsg *ms
 }
 
 /* encrypt the full 16-byte temporary source block straight into the destination */
+static struct SwDepAesReq *swDepAesReqRingNextFree(struct SwDepAesReqRing *ring)
+{
+	if (ring->count == 16)
+		return NULL;
+	return ring->tail;
+}
+
 static void swDepAesAddReqFillDst(struct SwDepAesAddReq *add)
 {
 	struct SwDepAesReq *slot = add->curReq;
@@ -2686,6 +2728,14 @@ static int swDepAesAddReqBuildOne(struct SwDepAesAddReq *add)
 	return result;
 }
 
+static void swDepAesReqRingPush(struct SwDepAesReqRing *ring)
+{
+	ring->count += 1;
+	ring->tail += 1;
+	if (ring->tail == ring->end)
+		ring->tail = ring->items;
+}
+
 static void swDepAesAddReqPump(struct SwDepAesAddReq *add, int *cont)
 {
 	struct SwDepAesProc *eng = add->owner;
@@ -2724,7 +2774,7 @@ static void swDepAesAddReqPump(struct SwDepAesAddReq *add, int *cont)
 		}
 		gotDst = swDepAesAddReqEnsureDst(add);
 		if (add->tmpDstLen == 0 && add->curReq == NULL) {
-			struct SwDepAesReq *slot = (ring->count == 16u) ? NULL : ring->tail;
+			struct SwDepAesReq *slot = swDepAesReqRingNextFree(ring);
 
 			if (slot == NULL) {
 				*cont = 0;
@@ -2758,10 +2808,7 @@ static void swDepAesAddReqPump(struct SwDepAesAddReq *add, int *cont)
 		if (add->curReq != NULL && add->curReq->len != 0) {
 			struct SwDepAesReq *submitted = add->curReq;
 
-			++ring->count;
-			++ring->tail;
-			if (ring->tail == ring->end)
-				ring->tail = ring->items;
+			swDepAesReqRingPush(ring);
 			swDepAesHwSubmit(&eng->hw, submitted);
 			++eng->reqCount;
 			add->curReq = NULL;
@@ -2856,7 +2903,7 @@ static void swDepAesEngineStepEos(struct SwDepAesProc *eng, int *cont)
 static void swDepAesEngineDump(struct SwDepAesProc *eng)
 {
 	swMwTrace("sw dep:<aesproc>\n");
-	swMwTrace("sw dep:  state          = %s\n", "");
+	swMwTrace("sw dep:  state          = %s\n", swDepAesEngineStateName(eng));
 	swMwTrace("sw dep:  req_count      = %d\n", eng->reqCount);
 	swMwTrace("sw dep:  notify_count   = %d\n", eng->notifyCount);
 	swMwTrace("sw dep:  <mqueue_src>\n");
@@ -2864,4 +2911,10 @@ static void swDepAesEngineDump(struct SwDepAesProc *eng)
 	swMwTrace("sw dep:  <mqueue_reqdst>\n");
 	swDepAesAddReqDump(&eng->addReq);
 	swDepAesEndReqDump(&eng->endReq);
+}
+
+static const char *swDepAesEngineStateName(const struct SwDepAesProc *eng)
+{
+	(void)eng;
+	return "";
 }

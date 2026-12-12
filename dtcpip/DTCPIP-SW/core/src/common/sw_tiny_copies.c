@@ -26,11 +26,6 @@ void swNoopVoid0Copy2(void)
 {
 }
 
-void swNoopVoid1Copy1(void *a)
-{
-	(void)a;
-}
-
 int swReturnZero0Copy1(void)
 {
 	return 0;
