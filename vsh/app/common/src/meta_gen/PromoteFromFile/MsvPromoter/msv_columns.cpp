@@ -37,9 +37,11 @@ int32_t MsvPromoter::LookupLangId(int32_t profilerLangId)
 int MsvPromoter::FillTitleContentId(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
 	(void)rowIdx;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(int64_t));
-	if (buf == NULL)
+	int64_t *buf = (int64_t *)g_msvHeapOps.malloc_fn(sizeof(int64_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(int64_t));
 	sce_paf_memcpy(buf, &m_contentId, sizeof(int64_t));
 	FillField(spec, outField, buf, sizeof(int64_t));
@@ -49,14 +51,15 @@ int MsvPromoter::FillTitleContentId(ColumnSpec spec, DbField *outField, uint32_t
 /* 0x81003eb8 */
 int MsvPromoter::FillTitleText(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	uint32_t len = (uint32_t)m_titles[rowIdx].title.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_titles[rowIdx].title.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_titles[rowIdx].title.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_titles[rowIdx].title.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_titles[rowIdx].title.size());
+		sce_paf_memcpy(buf, m_titles[rowIdx].title.c_str(), (uint32_t)m_titles[rowIdx].title.size());
+		FillField(spec, outField, buf, (uint32_t)m_titles[rowIdx].title.size());
 	}
 	return 0;
 }
@@ -64,9 +67,11 @@ int MsvPromoter::FillTitleText(ColumnSpec spec, DbField *outField, uint32_t rowI
 /* 0x81003fb8 */
 int MsvPromoter::FillTitleLangType(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_titles[rowIdx].langType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -76,14 +81,15 @@ int MsvPromoter::FillTitleLangType(ColumnSpec spec, DbField *outField, uint32_t 
 /* 0x810040a0 */
 int MsvPromoter::FillTitleLangExt(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	uint32_t len = (uint32_t)m_titles[rowIdx].langExt.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_titles[rowIdx].langExt.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_titles[rowIdx].langExt.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_titles[rowIdx].langExt.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_titles[rowIdx].langExt.size());
+		sce_paf_memcpy(buf, m_titles[rowIdx].langExt.c_str(), (uint32_t)m_titles[rowIdx].langExt.size());
+		FillField(spec, outField, buf, (uint32_t)m_titles[rowIdx].langExt.size());
 	}
 	return 0;
 }
@@ -95,14 +101,15 @@ int MsvPromoter::FillVpTitle(ColumnSpec spec, DbField *outField)
 {
 	if (m_titles.size() == 0)
 		return SCE_MSV_ERROR_INVALID_PARAM;
-	uint32_t len = (uint32_t)m_titles[m_selectedTitleIdx].title.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_titles[m_selectedTitleIdx].title.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_titles[m_selectedTitleIdx].title.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_titles[m_selectedTitleIdx].title.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_titles[m_selectedTitleIdx].title.size());
+		sce_paf_memcpy(buf, m_titles[m_selectedTitleIdx].title.c_str(), (uint32_t)m_titles[m_selectedTitleIdx].title.size());
+		FillField(spec, outField, buf, (uint32_t)m_titles[m_selectedTitleIdx].title.size());
 	}
 	return 0;
 }
@@ -119,9 +126,11 @@ int MsvPromoter::FillVpGenre(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpGenreType(ColumnSpec spec, DbField *outField)
 {
 	uint32_t val = (m_promoteMode == 3) ? m_genreType : 0;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -132,9 +141,11 @@ int MsvPromoter::FillVpGenreType(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpOrientationType(ColumnSpec spec, DbField *outField)
 {
 	uint32_t val = (m_promoteMode == 3) ? m_orientationType : 0;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -145,9 +156,11 @@ int MsvPromoter::FillVpOrientationType(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpImageSourceType(ColumnSpec spec, DbField *outField)
 {
 	uint32_t val = (m_promoteMode == 3) ? m_imageSourceType : 0;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -157,9 +170,11 @@ int MsvPromoter::FillVpImageSourceType(ColumnSpec spec, DbField *outField)
 /* 0x81004580 */
 int MsvPromoter::FillVpDuration(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_duration, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -179,8 +194,10 @@ int MsvPromoter::FillVpCreatedTime(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3) {
 		char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-		if (buf == NULL)
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_snprintf(buf, 24, "%04d-%02d-%02d %02d:%02d:%02d",
 				 m_fileStat.st_ctime.m_year, m_fileStat.st_ctime.m_month,
 				 m_fileStat.st_ctime.m_day, m_fileStat.st_ctime.m_hour,
@@ -191,8 +208,10 @@ int MsvPromoter::FillVpCreatedTime(ColumnSpec spec, DbField *outField)
 
 	if (m_hasMetaCreatedTime != 1) {
 		char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-		if (buf == NULL)
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_snprintf(buf, 24, "%04d-%02d-%02dT%02d:%02d:%02d",
 				 m_fileStat.st_ctime.m_year, m_fileStat.st_ctime.m_month,
 				 m_fileStat.st_ctime.m_day, m_fileStat.st_ctime.m_hour,
@@ -205,9 +224,11 @@ int MsvPromoter::FillVpCreatedTime(ColumnSpec spec, DbField *outField)
 	if (ts.size() > 10)
 		ts[10] = 'T';
 	if (ValidateIsoDateTime(ts.c_str(), (uint32_t)m_createdTimeStr.size())) {
-		void *buf = g_msvHeapOps.malloc_fn((uint32_t)ts.size());
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)ts.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, ts.size());
 		sce_paf_memcpy(buf, ts.c_str(), ts.size());
 		FillField(spec, outField, buf, (uint32_t)m_createdTimeStr.size());
@@ -219,13 +240,14 @@ int MsvPromoter::FillVpCreatedTime(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpCreatedTimeForSort(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_createdTimeStr.size() != 0) {
-		uint32_t len = (uint32_t)m_createdTimeStr.size();
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_createdTimeStr.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_createdTimeStr.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_createdTimeStr.size());
+		sce_paf_memcpy(buf, m_createdTimeStr.c_str(), (uint32_t)m_createdTimeStr.size());
+		FillField(spec, outField, buf, (uint32_t)m_createdTimeStr.size());
 	}
 	return 0;
 }
@@ -234,8 +256,10 @@ int MsvPromoter::FillVpCreatedTimeForSort(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpLastUpdatedTime(ColumnSpec spec, DbField *outField)
 {
 	char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-	if (buf == NULL)
+	if (buf == NULL) {
+		buf[0] = '\0';
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	const char *fmt = (m_promoteMode == 3)
 		? "%04d-%02d-%02dT%02d:%02d:%02d"
 		: "%04d-%02d-%02d %02d:%02d:%02d";
@@ -251,8 +275,10 @@ int MsvPromoter::FillVpLastUpdatedTime(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpImportedTime(ColumnSpec spec, DbField *outField)
 {
 	char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-	if (buf == NULL)
+	if (buf == NULL) {
+		buf[0] = '\0';
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	const char *fmt = (m_promoteMode == 3)
 		? "%04d-%02d-%02dT%02d:%02d:%02d"
 		: "%04d-%02d-%02d %02d:%02d:%02d";
@@ -267,9 +293,11 @@ int MsvPromoter::FillVpImportedTime(ColumnSpec spec, DbField *outField)
 /* 0x81004cec */
 int MsvPromoter::FillVpSize(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(int64_t));
-	if (buf == NULL)
+	int64_t *buf = (int64_t *)g_msvHeapOps.malloc_fn(sizeof(int64_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(int64_t));
 	sce_paf_memcpy(buf, &m_fileStat.st_size, sizeof(int64_t));
 	FillField(spec, outField, buf, sizeof(int64_t));
@@ -280,9 +308,11 @@ int MsvPromoter::FillVpSize(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpContentType(ColumnSpec spec, DbField *outField)
 {
 	uint32_t val = 5;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -293,9 +323,11 @@ int MsvPromoter::FillVpContentType(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpContainerType(ColumnSpec spec, DbField *outField)
 {
 	uint32_t val = 4;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -312,9 +344,11 @@ int MsvPromoter::FillVpContentPath(ColumnSpec spec, DbField *outField)
 		size_t pos = m_contentPath.find(":");
 		paf::string tail = m_contentPath.substr(pos + 1, paf::string::npos);
 		paf::string conv = paf::string() + "empr0:" + tail;
-		void *buf = g_msvHeapOps.malloc_fn((uint32_t)conv.size());
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)conv.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, conv.size());
 		sce_paf_memcpy(buf, conv.c_str(), conv.size());
 		FillField(spec, outField, buf, (uint32_t)conv.size());
@@ -322,13 +356,14 @@ int MsvPromoter::FillVpContentPath(ColumnSpec spec, DbField *outField)
 	}
 
 	if (m_promoteMode != 3) {
-		uint32_t len = (uint32_t)m_contentPath.size();
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_contentPath.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_contentPath.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_contentPath.size());
+		sce_paf_memcpy(buf, m_contentPath.c_str(), (uint32_t)m_contentPath.size());
+		FillField(spec, outField, buf, (uint32_t)m_contentPath.size());
 		return 0;
 	}
 
@@ -343,27 +378,29 @@ int MsvPromoter::FillVpContentPath(ColumnSpec spec, DbField *outField)
 		conv = m_contentPath;
 	}
 
-	uint32_t len = (uint32_t)sce_paf_strlen(conv.c_str());
-	void *buf = g_msvHeapOps.malloc_fn(len);
-	if (buf == NULL)
+	char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen(conv.c_str()));
+	if (buf == NULL) {
+		buf[0] = '\0';
 		return SCE_MSV_ERROR_NO_MEMORY;
-	sce_paf_memset(buf, 0, len);
-	sce_paf_memcpy(buf, conv.c_str(), len);
-	FillField(spec, outField, buf, len);
+	}
+	sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen(conv.c_str()));
+	sce_paf_memcpy(buf, conv.c_str(), (uint32_t)sce_paf_strlen(conv.c_str()));
+	FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(conv.c_str()));
 	return 0;
 }
 
 /* 0x81005684 */
 int MsvPromoter::FillVpContentPathExt(ColumnSpec spec, DbField *outField)
 {
-	uint32_t len = (uint32_t)m_contentPathExt.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_contentPathExt.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_contentPathExt.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_contentPathExt.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_contentPathExt.size());
+		sce_paf_memcpy(buf, m_contentPathExt.c_str(), (uint32_t)m_contentPathExt.size());
+		FillField(spec, outField, buf, (uint32_t)m_contentPathExt.size());
 	}
 	return 0;
 }
@@ -372,13 +409,14 @@ int MsvPromoter::FillVpContentPathExt(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpReleasedDate(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_releasedDateStr.size() != 0) {
-		uint32_t len = (uint32_t)m_releasedDateStr.size();
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_releasedDateStr.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_releasedDateStr.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_releasedDateStr.size());
+		sce_paf_memcpy(buf, m_releasedDateStr.c_str(), (uint32_t)m_releasedDateStr.size());
+		FillField(spec, outField, buf, (uint32_t)m_releasedDateStr.size());
 	}
 	return 0;
 }
@@ -394,14 +432,15 @@ int MsvPromoter::FillVpCopyright(ColumnSpec spec, DbField *outField)
 /* 0x81005862 */
 int MsvPromoter::FillVpDrmString(ColumnSpec spec, DbField *outField)
 {
-	uint32_t len = (uint32_t)m_drmString.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_drmString.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_drmString.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_drmString.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_drmString.size());
+		sce_paf_memcpy(buf, m_drmString.c_str(), (uint32_t)m_drmString.size());
+		FillField(spec, outField, buf, (uint32_t)m_drmString.size());
 	}
 	return 0;
 }
@@ -411,8 +450,10 @@ int MsvPromoter::FillVpStartTime(ColumnSpec spec, DbField *outField)
 {
 	if (m_hasStartTime == 1) {
 		char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-		if (buf == NULL)
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_snprintf(buf, 24, "%04d-%02d-%02d %02d:%02d:%02d",
 				 m_startTime.m_year, m_startTime.m_month, m_startTime.m_day,
 				 m_startTime.m_hour, m_startTime.m_minute, m_startTime.m_second);
@@ -426,8 +467,10 @@ int MsvPromoter::FillVpExpireTime(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_hasExpireTime == 1) {
 		char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-		if (buf == NULL)
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_snprintf(buf, 24, "%04d-%02d-%02d %02d:%02d:%02d",
 				 m_expireTime.m_year, m_expireTime.m_month, m_expireTime.m_day,
 				 m_expireTime.m_hour, m_expireTime.m_minute, m_expireTime.m_second);
@@ -439,9 +482,11 @@ int MsvPromoter::FillVpExpireTime(ColumnSpec spec, DbField *outField)
 /* 0x81005b64 */
 int MsvPromoter::FillVpParentalLevel(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_parentalLevel, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -451,9 +496,11 @@ int MsvPromoter::FillVpParentalLevel(ColumnSpec spec, DbField *outField)
 /* 0x81005c3e */
 int MsvPromoter::FillVpStatus(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_status, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -463,9 +510,11 @@ int MsvPromoter::FillVpStatus(ColumnSpec spec, DbField *outField)
 /* 0x81005d18 */
 int MsvPromoter::FillVpWidth(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_width, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -475,9 +524,11 @@ int MsvPromoter::FillVpWidth(ColumnSpec spec, DbField *outField)
 /* 0x81005df2 */
 int MsvPromoter::FillVpHeight(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_height, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -488,9 +539,11 @@ int MsvPromoter::FillVpHeight(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpIconWidth(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons.size() != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[m_selectedIconIdx].width, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -502,9 +555,11 @@ int MsvPromoter::FillVpIconWidth(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpIconHeight(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons.size() != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[m_selectedIconIdx].height, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -517,22 +572,24 @@ int MsvPromoter::FillVpIconProtect(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons[m_selectedIconIdx].protect == 1) {
 		if (sce_paf_strncmp(m_drmString.c_str(), "MGRSVR", sce_paf_strlen("MGRSVR")) == 0) {
-			uint32_t len = (uint32_t)sce_paf_strlen("MGV");
-			void *buf = g_msvHeapOps.malloc_fn(len);
-			if (buf == NULL)
+			char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen("MGV"));
+			if (buf == NULL) {
+				buf[0] = '\0';
 				return SCE_MSV_ERROR_NO_MEMORY;
-			sce_paf_memset(buf, 0, len);
-			sce_paf_memcpy(buf, "MGV", len);
-			FillField(spec, outField, buf, len);
+			}
+			sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen("MGV"));
+			sce_paf_memcpy(buf, "MGV", (uint32_t)sce_paf_strlen("MGV"));
+			FillField(spec, outField, buf, (uint32_t)sce_paf_strlen("MGV"));
 		} else if (sce_paf_strncmp(m_drmString.c_str(), "MARLINBB",
 					   sce_paf_strlen("MARLINBB")) == 0) {
-			uint32_t len = (uint32_t)sce_paf_strlen("MNV");
-			void *buf = g_msvHeapOps.malloc_fn(len);
-			if (buf == NULL)
+			char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen("MNV"));
+			if (buf == NULL) {
+				buf[0] = '\0';
 				return SCE_MSV_ERROR_NO_MEMORY;
-			sce_paf_memset(buf, 0, len);
-			sce_paf_memcpy(buf, "MNV", len);
-			FillField(spec, outField, buf, len);
+			}
+			sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen("MNV"));
+			sce_paf_memcpy(buf, "MNV", (uint32_t)sce_paf_strlen("MNV"));
+			FillField(spec, outField, buf, (uint32_t)sce_paf_strlen("MNV"));
 		}
 	}
 	return 0;
@@ -543,9 +600,11 @@ int MsvPromoter::FillVpIconDataType(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons.size() != 0 &&
 	    m_icons[m_selectedIconIdx].size != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[m_selectedIconIdx].dataType, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -561,13 +620,14 @@ int MsvPromoter::FillVpIconPath(ColumnSpec spec, DbField *outField)
 
 	paf::string &iconPath = m_icons[m_selectedIconIdx].path;
 	if (m_promoteMode != 2) {
-		uint32_t len = (uint32_t)sce_paf_strlen(iconPath.c_str());
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen(iconPath.c_str()));
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, iconPath.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen(iconPath.c_str()));
+		sce_paf_memcpy(buf, iconPath.c_str(), (uint32_t)sce_paf_strlen(iconPath.c_str()));
+		FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(iconPath.c_str()));
 		return 0;
 	}
 
@@ -579,9 +639,11 @@ int MsvPromoter::FillVpIconPath(ColumnSpec spec, DbField *outField)
 	if (!tail.empty())
 		conv = paf::string() + "empr0:" + tail;
 
-	void *buf = g_msvHeapOps.malloc_fn((uint32_t)conv.size());
-	if (buf == NULL)
+	char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)conv.size());
+	if (buf == NULL) {
+		buf[0] = '\0';
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, conv.size());
 	sce_paf_memcpy(buf, conv.c_str(), conv.size());
 	FillField(spec, outField, buf, (uint32_t)conv.size());
@@ -592,9 +654,11 @@ int MsvPromoter::FillVpIconPath(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpIconOffset(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons.size() != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[m_selectedIconIdx].offset, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -606,9 +670,11 @@ int MsvPromoter::FillVpIconOffset(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpIconSize(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons.size() != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[m_selectedIconIdx].size, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -620,9 +686,11 @@ int MsvPromoter::FillVpIconSize(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVpIconCodecType(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode != 3 && m_icons.size() != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[m_selectedIconIdx].codecType, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -676,8 +744,10 @@ int MsvPromoter::FillVpCreatedLocalMonth(ColumnSpec spec, DbField *outField)
 	}
 
 	char *buf = (char *)g_msvHeapOps.malloc_fn(24);
-	if (buf == NULL)
+	if (buf == NULL) {
+		buf[0] = '\0';
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_snprintf(buf, 24, "%04d-%02d-01", localDt.year, localDt.month);
 	FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(buf));
 	return 0;
@@ -688,9 +758,11 @@ int MsvPromoter::FillVpSupportedVersion(ColumnSpec spec, DbField *outField)
 {
 	if (m_promoteMode == 3) {
 		uint32_t val = 1600;
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -701,14 +773,15 @@ int MsvPromoter::FillVpSupportedVersion(ColumnSpec spec, DbField *outField)
 /* 0x81006f04 */
 int MsvPromoter::FillVpAppliTitleId(ColumnSpec spec, DbField *outField)
 {
-	uint32_t len = (uint32_t)m_appliTitleId.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_appliTitleId.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_appliTitleId.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_appliTitleId.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_appliTitleId.size());
+		sce_paf_memcpy(buf, m_appliTitleId.c_str(), (uint32_t)m_appliTitleId.size());
+		FillField(spec, outField, buf, (uint32_t)m_appliTitleId.size());
 	}
 	return 0;
 }
@@ -718,9 +791,11 @@ int MsvPromoter::FillVpAppliTitleId(ColumnSpec spec, DbField *outField)
 /* 0x81006fea */
 int MsvPromoter::FillVideoCodecType(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_videoCodecType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -730,9 +805,11 @@ int MsvPromoter::FillVideoCodecType(ColumnSpec spec, DbField *outField)
 /* 0x810070c4 */
 int MsvPromoter::FillVideoBitrate(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_videoAvgBitrate, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -742,9 +819,11 @@ int MsvPromoter::FillVideoBitrate(ColumnSpec spec, DbField *outField)
 /* 0x8100719e */
 int MsvPromoter::FillAudioCodecType(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_audioCodecType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -754,9 +833,11 @@ int MsvPromoter::FillAudioCodecType(ColumnSpec spec, DbField *outField)
 /* 0x81007278 */
 int MsvPromoter::FillAudioBitrate(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_audioAvgBitrate, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -766,9 +847,11 @@ int MsvPromoter::FillAudioBitrate(ColumnSpec spec, DbField *outField)
 /* 0x81007352 */
 int MsvPromoter::FillAudioChannelType(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_audioChannelType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -786,9 +869,11 @@ int MsvPromoter::FillVideoMarlinId(ColumnSpec spec, DbField *outField)
 /* 0x81007436 */
 int MsvPromoter::FillVideoProfileType(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_profileType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -798,9 +883,11 @@ int MsvPromoter::FillVideoProfileType(ColumnSpec spec, DbField *outField)
 /* 0x81007510 */
 int MsvPromoter::FillVideoProfileLevel(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_profileLevel, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -826,9 +913,11 @@ int MsvPromoter::FillVideoSeasonNum(ColumnSpec spec, DbField *outField)
 /* 0x810075fe */
 int MsvPromoter::FillVideoLicenceType(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_licenceType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -838,9 +927,11 @@ int MsvPromoter::FillVideoLicenceType(ColumnSpec spec, DbField *outField)
 /* 0x810076d8 */
 int MsvPromoter::FillVideoCci(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(int32_t));
-	if (buf == NULL)
+	int32_t *buf = (int32_t *)g_msvHeapOps.malloc_fn(sizeof(int32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(int32_t));
 	sce_paf_memcpy(buf, &m_cci, sizeof(int32_t));
 	FillField(spec, outField, buf, sizeof(int32_t));
@@ -850,9 +941,11 @@ int MsvPromoter::FillVideoCci(ColumnSpec spec, DbField *outField)
 /* 0x810077b2 */
 int MsvPromoter::FillVideoEditable(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_editable, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -862,9 +955,11 @@ int MsvPromoter::FillVideoEditable(ColumnSpec spec, DbField *outField)
 /* 0x8100788c */
 int MsvPromoter::FillVideoBaseId(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(int64_t));
-	if (buf == NULL)
+	int64_t *buf = (int64_t *)g_msvHeapOps.malloc_fn(sizeof(int64_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(int64_t));
 	sce_paf_memcpy(buf, &m_contentId, sizeof(int64_t));
 	FillField(spec, outField, buf, sizeof(int64_t));
@@ -883,13 +978,14 @@ int MsvPromoter::FillVideoBroadcastStation(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVideoDeviceId(ColumnSpec spec, DbField *outField)
 {
 	if (m_deviceId.size() != 0) {
-		uint32_t len = (uint32_t)sce_paf_strlen(m_deviceId.c_str());
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen(m_deviceId.c_str()));
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_deviceId.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen(m_deviceId.c_str()));
+		sce_paf_memcpy(buf, m_deviceId.c_str(), (uint32_t)sce_paf_strlen(m_deviceId.c_str()));
+		FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(m_deviceId.c_str()));
 	}
 	return 0;
 }
@@ -898,13 +994,14 @@ int MsvPromoter::FillVideoDeviceId(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillVideoAccountId(ColumnSpec spec, DbField *outField)
 {
 	if (m_accountId.size() != 0) {
-		uint32_t len = (uint32_t)sce_paf_strlen(m_accountId.c_str());
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen(m_accountId.c_str()));
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_accountId.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen(m_accountId.c_str()));
+		sce_paf_memcpy(buf, m_accountId.c_str(), (uint32_t)sce_paf_strlen(m_accountId.c_str()));
+		FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(m_accountId.c_str()));
 	}
 	return 0;
 }
@@ -915,9 +1012,11 @@ int MsvPromoter::FillVideoAccountId(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillIconContentId(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
 	(void)rowIdx;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(int64_t));
-	if (buf == NULL)
+	int64_t *buf = (int64_t *)g_msvHeapOps.malloc_fn(sizeof(int64_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(int64_t));
 	sce_paf_memcpy(buf, &m_contentId, sizeof(int64_t));
 	FillField(spec, outField, buf, sizeof(int64_t));
@@ -927,9 +1026,11 @@ int MsvPromoter::FillIconContentId(ColumnSpec spec, DbField *outField, uint32_t 
 /* 0x81007c4a */
 int MsvPromoter::FillIconWidth(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].width, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -939,9 +1040,11 @@ int MsvPromoter::FillIconWidth(ColumnSpec spec, DbField *outField, uint32_t rowI
 /* 0x81007d2c */
 int MsvPromoter::FillIconHeight(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].height, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -952,13 +1055,14 @@ int MsvPromoter::FillIconHeight(ColumnSpec spec, DbField *outField, uint32_t row
 int MsvPromoter::FillIconProtect(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
 	if (m_icons[rowIdx].protect == 1) {
-		uint32_t len = (uint32_t)sce_paf_strlen("MGV");
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen("MGV"));
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, "MGV", len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen("MGV"));
+		sce_paf_memcpy(buf, "MGV", (uint32_t)sce_paf_strlen("MGV"));
+		FillField(spec, outField, buf, (uint32_t)sce_paf_strlen("MGV"));
 	}
 	return 0;
 }
@@ -967,9 +1071,11 @@ int MsvPromoter::FillIconProtect(ColumnSpec spec, DbField *outField, uint32_t ro
 int MsvPromoter::FillIconDataType(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
 	if (m_icons.size() != 0 && m_icons[rowIdx].size != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_icons[rowIdx].dataType, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));
@@ -980,9 +1086,11 @@ int MsvPromoter::FillIconDataType(ColumnSpec spec, DbField *outField, uint32_t r
 /* 0x8100800a */
 int MsvPromoter::FillIconOffset(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].offset, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -1001,9 +1109,11 @@ int MsvPromoter::FillIconPath(ColumnSpec spec, DbField *outField, uint32_t rowId
 		paf::string conv;
 		if (!tail.empty())
 			conv = paf::string() + "empr0:" + tail;
-		void *buf = g_msvHeapOps.malloc_fn((uint32_t)conv.size());
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)conv.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, conv.size());
 		sce_paf_memcpy(buf, conv.c_str(), conv.size());
 		FillField(spec, outField, buf, (uint32_t)conv.size());
@@ -1011,13 +1121,14 @@ int MsvPromoter::FillIconPath(ColumnSpec spec, DbField *outField, uint32_t rowId
 	}
 
 	if (m_promoteMode != 3) {
-		uint32_t len = (uint32_t)sce_paf_strlen(iconPath.c_str());
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen(iconPath.c_str()));
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, iconPath.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen(iconPath.c_str()));
+		sce_paf_memcpy(buf, iconPath.c_str(), (uint32_t)sce_paf_strlen(iconPath.c_str()));
+		FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(iconPath.c_str()));
 		return 0;
 	}
 
@@ -1032,22 +1143,25 @@ int MsvPromoter::FillIconPath(ColumnSpec spec, DbField *outField, uint32_t rowId
 		conv = iconPath;
 	}
 
-	uint32_t len = (uint32_t)sce_paf_strlen(conv.c_str());
-	void *buf = g_msvHeapOps.malloc_fn(len);
-	if (buf == NULL)
+	char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)sce_paf_strlen(conv.c_str()));
+	if (buf == NULL) {
+		buf[0] = '\0';
 		return SCE_MSV_ERROR_NO_MEMORY;
-	sce_paf_memset(buf, 0, len);
-	sce_paf_memcpy(buf, conv.c_str(), len);
-	FillField(spec, outField, buf, len);
+	}
+	sce_paf_memset(buf, 0, (uint32_t)sce_paf_strlen(conv.c_str()));
+	sce_paf_memcpy(buf, conv.c_str(), (uint32_t)sce_paf_strlen(conv.c_str()));
+	FillField(spec, outField, buf, (uint32_t)sce_paf_strlen(conv.c_str()));
 	return 0;
 }
 
 /* 0x81008890 */
 int MsvPromoter::FillIconCodecType(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].codecType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -1057,9 +1171,11 @@ int MsvPromoter::FillIconCodecType(ColumnSpec spec, DbField *outField, uint32_t 
 /* 0x81008974 */
 int MsvPromoter::FillIconLangType(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].langType, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -1069,14 +1185,15 @@ int MsvPromoter::FillIconLangType(ColumnSpec spec, DbField *outField, uint32_t r
 /* 0x81008a58 */
 int MsvPromoter::FillIconLangExt(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	uint32_t len = (uint32_t)m_icons[rowIdx].langExt.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_icons[rowIdx].langExt.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_icons[rowIdx].langExt.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_icons[rowIdx].langExt.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_icons[rowIdx].langExt.size());
+		sce_paf_memcpy(buf, m_icons[rowIdx].langExt.c_str(), (uint32_t)m_icons[rowIdx].langExt.size());
+		FillField(spec, outField, buf, (uint32_t)m_icons[rowIdx].langExt.size());
 	}
 	return 0;
 }
@@ -1084,9 +1201,11 @@ int MsvPromoter::FillIconLangExt(ColumnSpec spec, DbField *outField, uint32_t ro
 /* 0x81008b52 */
 int MsvPromoter::FillIconSize(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].size, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -1104,9 +1223,11 @@ int MsvPromoter::FillIconData(ColumnSpec spec, DbField *outField, uint32_t rowId
 /* 0x81008cea */
 int MsvPromoter::FillIconAspectRatio(ColumnSpec spec, DbField *outField, uint32_t rowIdx)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(float));
-	if (buf == NULL)
+	float *buf = (float *)g_msvHeapOps.malloc_fn(sizeof(float));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(float));
 	sce_paf_memcpy(buf, &m_icons[rowIdx].aspectRatio, sizeof(float));
 	FillField(spec, outField, buf, sizeof(float));
@@ -1118,9 +1239,11 @@ int MsvPromoter::FillIconContentTableType(ColumnSpec spec, DbField *outField, ui
 {
 	(void)rowIdx;
 	uint32_t val = (m_promoteMode == 3) ? 4 : 0;
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-	if (buf == NULL)
+	uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(uint32_t));
 	sce_paf_memcpy(buf, &val, sizeof(uint32_t));
 	FillField(spec, outField, buf, sizeof(uint32_t));
@@ -1132,9 +1255,11 @@ int MsvPromoter::FillIconContentTableType(ColumnSpec spec, DbField *outField, ui
 /* 0x81008eb2 */
 int MsvPromoter::FillGpsContentId(ColumnSpec spec, DbField *outField)
 {
-	void *buf = g_msvHeapOps.malloc_fn(sizeof(int64_t));
-	if (buf == NULL)
+	int64_t *buf = (int64_t *)g_msvHeapOps.malloc_fn(sizeof(int64_t));
+	if (buf == NULL) {
+		*buf = 0;
 		return SCE_MSV_ERROR_NO_MEMORY;
+	}
 	sce_paf_memset(buf, 0, sizeof(int64_t));
 	sce_paf_memcpy(buf, &m_contentId, sizeof(int64_t));
 	FillField(spec, outField, buf, sizeof(int64_t));
@@ -1145,9 +1270,11 @@ int MsvPromoter::FillGpsContentId(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillGpsLatitude(ColumnSpec spec, DbField *outField)
 {
 	if ((m_gpsFlags & 0x02) != 0 && (m_gpsFlags & 0x04) != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(float));
-		if (buf == NULL)
+		float *buf = (float *)g_msvHeapOps.malloc_fn(sizeof(float));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(float));
 		sce_paf_memcpy(buf, &m_gpsLatitude, sizeof(float));
 		FillField(spec, outField, buf, sizeof(float));
@@ -1163,9 +1290,11 @@ int MsvPromoter::FillGpsLatitude(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillGpsLongitude(ColumnSpec spec, DbField *outField)
 {
 	if ((m_gpsFlags & 0x08) != 0 && (m_gpsFlags & 0x10) != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(float));
-		if (buf == NULL)
+		float *buf = (float *)g_msvHeapOps.malloc_fn(sizeof(float));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(float));
 		sce_paf_memcpy(buf, &m_gpsLongitude, sizeof(float));
 		FillField(spec, outField, buf, sizeof(float));
@@ -1182,9 +1311,11 @@ int MsvPromoter::FillGpsAltitude(ColumnSpec spec, DbField *outField)
 {
 	if ((m_gpsFlags & 0x20) != 0 && (m_gpsFlags & 0x40) != 0 &&
 	    m_hasGpsAltitude == 1) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(float));
-		if (buf == NULL)
+		float *buf = (float *)g_msvHeapOps.malloc_fn(sizeof(float));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(float));
 		sce_paf_memcpy(buf, &m_gpsAltitude, sizeof(float));
 		FillField(spec, outField, buf, sizeof(float));
@@ -1200,9 +1331,11 @@ int MsvPromoter::FillGpsAltitude(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillGpsAccuracy(ColumnSpec spec, DbField *outField)
 {
 	if (m_hasGpsAccuracy == 1) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(float));
-		if (buf == NULL)
+		float *buf = (float *)g_msvHeapOps.malloc_fn(sizeof(float));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(float));
 		sce_paf_memcpy(buf, &m_gpsAccuracy, sizeof(float));
 		FillField(spec, outField, buf, sizeof(float));
@@ -1217,14 +1350,15 @@ int MsvPromoter::FillGpsAccuracy(ColumnSpec spec, DbField *outField)
 /* 0x81009716 */
 int MsvPromoter::FillGpsMapDatum(ColumnSpec spec, DbField *outField)
 {
-	uint32_t len = (uint32_t)m_gpsMapDatum.size();
-	if (len != 0) {
-		void *buf = g_msvHeapOps.malloc_fn(len);
-		if (buf == NULL)
+	if (m_gpsMapDatum.size() != 0) {
+		char *buf = (char *)g_msvHeapOps.malloc_fn((uint32_t)m_gpsMapDatum.size());
+		if (buf == NULL) {
+			buf[0] = '\0';
 			return SCE_MSV_ERROR_NO_MEMORY;
-		sce_paf_memset(buf, 0, len);
-		sce_paf_memcpy(buf, m_gpsMapDatum.c_str(), len);
-		FillField(spec, outField, buf, len);
+		}
+		sce_paf_memset(buf, 0, (uint32_t)m_gpsMapDatum.size());
+		sce_paf_memcpy(buf, m_gpsMapDatum.c_str(), (uint32_t)m_gpsMapDatum.size());
+		FillField(spec, outField, buf, (uint32_t)m_gpsMapDatum.size());
 	}
 	return 0;
 }
@@ -1233,9 +1367,11 @@ int MsvPromoter::FillGpsMapDatum(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillGpsImgDirection(ColumnSpec spec, DbField *outField)
 {
 	if ((m_gpsFlags & 0x10000) != 0 && m_hasGpsImgDir == 1) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(float));
-		if (buf == NULL)
+		float *buf = (float *)g_msvHeapOps.malloc_fn(sizeof(float));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(float));
 		sce_paf_memcpy(buf, &m_gpsImgDir, sizeof(float));
 		FillField(spec, outField, buf, sizeof(float));
@@ -1251,9 +1387,11 @@ int MsvPromoter::FillGpsImgDirection(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillGpsImgDirectionRef(ColumnSpec spec, DbField *outField)
 {
 	if ((m_gpsFlags & 0x8000) != 0 && m_hasGpsImgDirRef == 1) {
-		void *buf = g_msvHeapOps.malloc_fn(sizeof(uint32_t));
-		if (buf == NULL)
+		uint32_t *buf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
+		if (buf == NULL) {
+			*buf = 0;
 			return SCE_MSV_ERROR_NO_MEMORY;
+		}
 		sce_paf_memset(buf, 0, sizeof(uint32_t));
 		sce_paf_memcpy(buf, &m_gpsImgDirRef, sizeof(uint32_t));
 		FillField(spec, outField, buf, sizeof(uint32_t));

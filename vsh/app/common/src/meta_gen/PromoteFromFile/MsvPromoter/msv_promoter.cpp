@@ -84,7 +84,7 @@ __attribute__((noinline))
 MsvHeapOps *InitMsvHeap(paf::memory::HeapAllocator *allocator)
 {
 	if (allocator == NULL)
-		allocator = (paf::memory::HeapAllocator *)GetGlobalHeapAllocator();
+		allocator = GetGlobalHeapAllocator();
 	s_msvAllocator = allocator;
 	g_msvHeapOps.malloc_fn = MsvHeapMalloc;
 	g_msvHeapOps.calloc_fn = MsvHeapCalloc;
@@ -966,7 +966,7 @@ int SceMsvPromoter_99B3CEC0(void *ctx, void *initParam)
 	metagen::MsvInitParam *param = (metagen::MsvInitParam *)initParam;
 	metagen::InitMsvHeap(param->allocator);
 	if (metagen::s_fflMp4Module != NULL && metagen::s_videoProfilerModule != NULL)
-		SceVideoProfiler_2DBE786B(metagen::g_msvHeapOps.get_allocator_fn());
+		VideoProfilerSetHeap(metagen::g_msvHeapOps.get_allocator_fn());
 	return 0;
 }
 
@@ -975,7 +975,7 @@ int SceMsvPromoter_1A72675C(void)
 {
 	metagen::InitMsvHeap(NULL);
 	if (metagen::s_fflMp4Module != NULL && metagen::s_videoProfilerModule != NULL)
-		SceVideoProfiler_2DBE786B(NULL);
+		VideoProfilerSetHeap(NULL);
 	return 0;
 }
 

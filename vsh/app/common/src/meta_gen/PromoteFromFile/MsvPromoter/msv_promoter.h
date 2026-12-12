@@ -33,15 +33,14 @@ extern "C" {
 #include <dbutil/statement.h>
 #include <dbutil/function.h>
 #include <dbutil/collation.h>
+#include <libvideoprofiler/videoprofiler_memory.h>
 
 extern "C" {
 
-void *GetGlobalHeapAllocator(void);
 void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *allocator);
 
 int sceRegMgrSystemParamGetBin(int id, void *buf, uint32_t size);
 
-void SceVideoProfiler_2DBE786B(void *allocator);
 int SceVideoProfiler_4DBB7596(uint32_t *handle, const char *path, void **outContent, int flags);
 int SceVideoProfiler_E5B10A6B(uint32_t *handle, void *content);
 

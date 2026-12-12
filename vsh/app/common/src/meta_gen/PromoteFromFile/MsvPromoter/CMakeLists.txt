@@ -33,6 +33,10 @@ target_link_options(vs0_vsh_common_mms_MsvPromoter PRIVATE -Wl,--gc-sections)
 set_source_files_properties(
 	../../../../../../../sys/sdk/target/src/hmac/sha1.c
 	../../../../../../../sys/sdk/target/src/hmac/libhmac.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder"
+)
+set_source_files_properties(
 	../../../../../../../sys/sdk/target/src/sha1/libsha1.c
 	../../../../../../../sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
