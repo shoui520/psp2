@@ -22,6 +22,11 @@ public:
 	struct PartsList {
 		int32_t index;
 		IDParam id;
+
+#ifdef PAF_DIALOG_PARTS_LIST_DTOR
+		/* destroyed through its own out-of-line destructor */
+		__attribute__((noinline)) ~PartsList() {}
+#endif
 	};
 
 	Dialog(Widget *parent);

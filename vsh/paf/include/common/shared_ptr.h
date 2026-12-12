@@ -486,6 +486,14 @@ public:
 		return m_ptr;
 	}
 
+	int CheckNull() const
+	{
+		int ret = 0;
+		if (m_ptr == NULL)
+			return -1;
+		return ret;
+	}
+
 	T *operator->() const
 	{
 		return m_ptr;
@@ -609,6 +617,19 @@ public:
 
 }
 }
+
+/* SharedPtr<T> taking a U * out of line, where the file otherwise builds that constructor in
+   place (PAF_SHARED_PTR_INLINE_CTOR). */
+#define PAF_SHARED_PTR_NOINLINE_CTOR_TYPE(T, U) \
+	namespace paf { \
+	namespace common { \
+	template<> template<> inline __attribute__((noinline)) \
+	SharedPtr<T>::SharedPtr(U *ptr) \
+	{ \
+		init(ptr, (void (*)(T *))&SharedPtr<U>::DefaultDeleter); \
+	} \
+	} \
+	}
 
 #define PAF_SHARED_PTR_NOINLINE_COPY_TYPE(T) \
 	namespace paf { \

@@ -140,6 +140,11 @@ public:
 		assign(src, pos, len);
 	}
 
+	/* PAF_STRING_DTOR_ALWAYS_INLINE: freed in place everywhere, even inside the destructors the
+	   compiler writes for the classes holding one */
+#ifdef PAF_STRING_DTOR_ALWAYS_INLINE
+	__attribute__((always_inline))
+#endif
 	~basic_string()
 	{
 		if (ptr != &empty_string)

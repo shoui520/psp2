@@ -17,6 +17,9 @@ using namespace paf::ui;
 
 typedef void (*WebCoreJobDoneCB)(void *job, void *userdata);
 
+/* The jobs' destructors call the base's out-of-line base-object destructor, which itself (like
+   its deleting destructor) holds the body in full. */
+#pragma control %push autoinlinesize=0
 class WebCoreInitJobBase : public JobItem {
 public:
 	WebCoreInitJobBase(int32_t kind, WebCoreJobDoneCB cb, void *userdata)
@@ -25,7 +28,7 @@ public:
 	{
 	}
 
-	__attribute__((noinline)) virtual ~WebCoreInitJobBase() {}
+	virtual ~WebCoreInitJobBase();
 	virtual int32_t Run() { return 0; }
 	virtual void Finish(int32_t result)
 	{
@@ -80,6 +83,9 @@ public:
 	void *m_webMapView;
 };
 
+/* the write job's pointer is built out of line where Sony's copy of the chunk is queued */
+PAF_SHARED_PTR_NOINLINE_CTOR_TYPE(job::JobItem, WebDownloadWriteJob)
+
 class WebDownloadPrepareJob : public WebCoreInitJobBase {
 public:
 	WebDownloadPrepareJob(WebDownloadContext *ctx, int32_t checkNet,
@@ -125,6 +131,13 @@ struct WebExportJobParam {
 	string title;
 };
 
+#pragma control %pop autoinlinesize
+
+WebCoreInitJobBase::~WebCoreInitJobBase()
+{
+}
+
+#pragma control %push autoinlinesize=0
 class WebDownloadExportJob : public WebCoreInitJobBase {
 public:
 	WebDownloadExportJob(WebDownloadContext *ctx, const WebExportJobParam &param,
@@ -209,6 +222,8 @@ public:
 	WebDownloadContext *m_ctx;
 	void *m_webMapView;
 };
+
+#pragma control %pop autoinlinesize
 
 /* ========================================================================= */
 /* WebDownloadManager (0x81000914..0x81001b7b)                               */
@@ -465,6 +480,7 @@ int WebDownloadManager::MarkCanceled()
 	return 0;
 }
 
+#pragma control %push inlinemaxsize=0
 int WebDownloadManager::EnqueueWriteChunk(int32_t mode, const void *data, SceSize size)
 {
 	int ret = WEB_UI_ERR_INVALID_ARG;
@@ -472,7 +488,8 @@ int WebDownloadManager::EnqueueWriteChunk(int32_t mode, const void *data, SceSiz
 	if (jq == NULL)
 		return ret;
 
-	if (mode == 0) {
+	switch (mode) {
+	case 0: {
 		uint8_t *copy = new uint8_t[size];
 		if (copy != NULL) {
 			sce_paf_memcpy(copy, data, size);
@@ -481,12 +498,14 @@ int WebDownloadManager::EnqueueWriteChunk(int32_t mode, const void *data, SceSiz
 				new WebDownloadWriteJob(&m_context, copy, size, m_webMapView,
 							JobCallback, this);
 			SharedPtr<JobItem> sp(job);
-			if (sp.get() != NULL)
+			if (sp.CheckNull() != -1)
 				jq->Enqueue(sp);
 		} else {
 			m_context.SetResult(WEB_DL_ERR_DIRECT_ABORT);
 		}
-	} else if (mode == 1) {
+		break;
+	}
+	case 1: {
 		ret = 0;
 		WebDownloadWriteJob *job =
 			new WebDownloadWriteJob(&m_context, data, size, m_webMapView,
@@ -494,9 +513,13 @@ int WebDownloadManager::EnqueueWriteChunk(int32_t mode, const void *data, SceSiz
 		SharedPtr<JobItem> sp(job);
 		if (sp.get() != NULL)
 			jq->Enqueue(sp);
+		break;
+	}
 	}
 	return ret;
 }
+
+#pragma control %pop inlinemaxsize
 
 int WebDownloadManager::UpdateProgressUi(int64_t receivedBytes)
 {

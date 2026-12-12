@@ -55,6 +55,13 @@ set_source_files_properties(web_ui_plugin.cpp download_manager.cpp bgdl_manager.
 # The extension rules are pushed through paf::allocator's construct, which copies them in place.
 set_property(SOURCE download_manager.cpp ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
 	PAF_VECTOR_PUSH_BACK_CONSTRUCT)
+# These three free their strings in place everywhere, even inside the destructors the compiler
+# writes for the classes holding one (ext_ui_manager.cpp keeps its wide strings' out of line);
+# the download progress dialog destroys its parts list through the list's own destructor.
+set_property(SOURCE download_manager.cpp select_manager.cpp ext_ui_manager.cpp APPEND PROPERTY
+	COMPILE_DEFINITIONS PAF_STRING_DTOR_ALWAYS_INLINE)
+set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_DIALOG_PARTS_LIST_DTOR
+	PAF_WSTRING_NOINLINE_DTOR)
 # StartDirectDownload is built without inlining, yet builds its job pointer in place.
 set_property(SOURCE download_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_SHARED_PTR_INLINE_CTOR)
 # The selection loop compares against the selection map's end() out of line.

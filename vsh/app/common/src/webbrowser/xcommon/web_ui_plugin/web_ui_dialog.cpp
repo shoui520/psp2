@@ -10,351 +10,6 @@ using namespace paf::math;
 using namespace paf::ui;
 
 /* ========================================================================= */
-/* EventListener & EventDispatcher                                           */
-/* ========================================================================= */
-
-#define WEB_EVENT_DISPATCHER_FRAME_MS	16.666666f
-
-WebEventListener::~WebEventListener()
-{
-}
-
-WebEventDispatcher::WebEventDispatcher() : m_registered(false)
-{
-}
-
-__attribute__((noinline)) void WebEventDispatcher::ClearTimers()
-{
-	while (m_timers.size() != 0) {
-		operator delete(m_timers.front().arg);
-		m_timers.pop_front();
-	}
-}
-
-WebEventDispatcher::~WebEventDispatcher()
-{
-	if (m_registered) {
-		WebUnregisterUpdateCallback(UpdateTimersCB, this);
-		m_registered = false;
-		ClearTimers();
-	}
-}
-
-void WebEventDispatcher::AddListener(WebEventListener *listener)
-{
-	m_listeners.push_back(listener);
-}
-
-void WebEventDispatcher::RemoveListener(WebEventListener *listener)
-{
-	list<WebEventListener *>::iterator it;
-
-	for (it = m_listeners.begin(); it != m_listeners.end(); ++it) {
-		if (*it == listener) {
-			m_listeners.erase(it);
-			return;
-		}
-	}
-}
-
-void WebEventDispatcher::Notify(int32_t event, void *arg)
-{
-	list<WebEventListener *> listeners(m_listeners);
-	list<WebEventListener *>::iterator it;
-
-	for (it = listeners.begin(); it != listeners.end(); it++)
-		(*it)->OnEvent(this, event, arg);
-}
-
-void WebEventDispatcher::UpdateTimers()
-{
-	list<TimerEntry>::iterator it = m_timers.begin();
-
-	while (it != m_timers.end()) {
-		list<TimerEntry>::iterator next = it;
-
-		++next;
-		it->remaining -= WEB_EVENT_DISPATCHER_FRAME_MS;
-		if (it->remaining < 0.0f) {
-			Notify(it->event, it->arg);
-			operator delete(it->arg);
-			m_timers.erase(it);
-		}
-		it = next;
-	}
-}
-
-void WebEventDispatcher::UpdateTimersCB(void *userdata)
-{
-	if (userdata != NULL)
-		((WebEventDispatcher *)userdata)->UpdateTimers();
-}
-
-/* ========================================================================= */
-/* WebDialogPage                                                             */
-/* ========================================================================= */
-
-/* a page whose root's meta alpha is under this counts as hidden */
-#define WEB_DIALOG_PAGE_VISIBLE_ALPHA	0.02f
-
-__attribute__((noinline)) WebDialogPage::WebDialogPage(Plugin *plugin, const IDParam &id,
-			     const Plugin::PageOpenParam &openParam,
-			     const Plugin::PageCloseParam &closeParam)
-	: m_plugin(plugin), m_id(id), m_openParam(openParam), m_closeParam(closeParam)
-{
-}
-
-WebDialogPage::~WebDialogPage()
-{
-}
-
-int WebDialogPage::OnCreate()
-{
-	return 0;
-}
-
-int WebDialogPage::OnDestroy()
-{
-	return 0;
-}
-
-int WebDialogPage::Open()
-{
-	Scene *scene = m_plugin->PageOpen(m_id, m_openParam);
-
-	if (scene != NULL) {
-		scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
-		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
-		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
-	}
-	return 0;
-}
-
-int WebDialogPage::Close()
-{
-	m_plugin->PageClose(m_id, m_closeParam);
-	return 0;
-}
-
-int WebDialogPage::Open(const Plugin::PageOpenParam &openParam)
-{
-	Scene *scene = m_plugin->PageOpen(m_id, openParam);
-
-	if (scene != NULL) {
-		scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
-		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
-		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
-	}
-	return 0;
-}
-
-int WebDialogPage::Close(const Plugin::PageCloseParam &closeParam)
-{
-	m_plugin->PageClose(m_id, closeParam);
-	return 0;
-}
-
-int WebDialogPage::Activate()
-{
-	m_plugin->PageActivate(m_id);
-	return 0;
-}
-
-int WebDialogPage::Inactivate()
-{
-	m_plugin->PageInactivate(m_id);
-	return 0;
-}
-
-Scene *WebDialogPage::GetRoot()
-{
-	if (m_plugin != NULL)
-		return m_plugin->PageRoot(m_id);
-	return NULL;
-}
-
-void WebDialogPage::FadeIn(float timeMs, float delayMs)
-{
-	Scene *scene;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
-		scene->Show(0xFF, new Timer(timeMs, 0, 0, -1, NULL), NULL, delayMs);
-}
-
-void WebDialogPage::FadeOut(float timeMs, float delayMs)
-{
-	Scene *scene;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
-		scene->Hide(0xFF, new Timer(timeMs, 0, 0, -1, NULL), NULL, delayMs);
-}
-
-void WebDialogPage::Hide(float timeMs)
-{
-	Scene *scene;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
-		scene->SetMetaAlpha(0.0f, new Timer(timeMs), Widget::ANIM_META_ALPHA, 2, 0.0f,
-				    HiddenCB, this);
-}
-
-bool WebDialogPage::IsOpen()
-{
-	return m_plugin != NULL && m_plugin->PageRoot(m_id) != NULL;
-}
-
-bool WebDialogPage::IsVisible()
-{
-	Scene *scene;
-
-	return m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
-	       scene->m_meta_alpha >= WEB_DIALOG_PAGE_VISIBLE_ALPHA;
-}
-
-Widget *WebDialogPage::FindChild(const IDParam &id, int32_t opt)
-{
-	Scene *scene;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
-		return scene->FindChild(id, opt);
-	return NULL;
-}
-
-void WebDialogPage::ListenDecide(const IDParam &id)
-{
-	Scene *scene;
-	Widget *widget;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
-	    (widget = scene->FindChild(id, 0)) != NULL)
-		widget->AddEventCallback(WEB_PAGE_EVENT_DECIDE, DecideCB, this);
-}
-
-void WebDialogPage::OnInit(int32_t type, Handler *self, Event *e)
-{
-	(void)type;
-	(void)self;
-	(void)e;
-}
-
-void WebDialogPage::OnPress(int32_t type, Handler *self, Event *e)
-{
-	(void)type;
-	(void)self;
-	(void)e;
-}
-
-void WebDialogPage::OnPressOut(int32_t type, Handler *self, Event *e)
-{
-	(void)type;
-	(void)self;
-	(void)e;
-}
-
-void WebDialogPage::OnCancel()
-{
-}
-
-void WebDialogPage::OnDecide(int32_t type, Handler *self, Event *e)
-{
-	(void)type;
-	(void)self;
-	(void)e;
-}
-
-void WebDialogPage::OnContextMenu()
-{
-}
-
-void WebDialogPage::OnSystemEvent()
-{
-}
-
-void WebDialogPage::OnKeyEvent()
-{
-}
-
-void WebDialogPage::OnTouchEvent()
-{
-}
-
-void WebDialogPage::OnFadeEnd(Timer *t, AnimListener *listener, void *argA, void *userdata,
-			      void *argC)
-{
-	(void)t;
-	(void)listener;
-	(void)argA;
-	(void)userdata;
-	(void)argC;
-}
-
-void WebDialogPage::OnHidden()
-{
-}
-
-void WebDialogPage::InitCB(int32_t type, Handler *self, Event *e, void *userdata)
-{
-	if (userdata != NULL)
-		((WebDialogPage *)userdata)->OnInit(type, self, e);
-}
-
-void WebDialogPage::PressCB(int32_t type, Handler *self, Event *e, void *userdata)
-{
-	if (userdata != NULL)
-		((WebDialogPage *)userdata)->OnPress(type, self, e);
-}
-
-void WebDialogPage::PressOutCB(int32_t type, Handler *self, Event *e, void *userdata)
-{
-	if (userdata != NULL)
-		((WebDialogPage *)userdata)->OnPressOut(type, self, e);
-}
-
-void WebDialogPage::DecideCB(int32_t type, Handler *self, Event *e, void *userdata)
-{
-	if (userdata != NULL)
-		((WebDialogPage *)userdata)->OnDecide(type, self, e);
-}
-
-void WebDialogPage::HiddenCB(Timer *t, AnimListener *listener, void *animObj,
-			     void *pageUserData, void *extraUserData)
-{
-	(void)t;
-	(void)listener;
-	(void)animObj;
-	(void)extraUserData;
-	if (pageUserData != NULL)
-		((WebDialogPage *)pageUserData)->OnHidden();
-}
-
-/* ========================================================================= */
-/* WebUiManagerBase                                                          */
-/* ========================================================================= */
-
-WebUiManagerBase::WebUiManagerBase() : m_plugin(NULL)
-{
-}
-
-WebUiManagerBase::~WebUiManagerBase()
-{
-}
-
-Plugin *WebUiManagerBase::GetPlugin()
-{
-	if (m_plugin != NULL)
-		m_plugin->Notify(0);
-	return m_plugin;
-}
-
-/* takes an update callback off again; Sony's copy is a stub that removes nothing (name ours) */
-__attribute__((noinline)) int WebUnregisterUpdateCallback(WebUpdateCallback func, void *userdata)
-{
-	(void)func;
-	(void)userdata;
-	return -1;
-}
-
-/* ========================================================================= */
 /* WebPopupListPage                                                          */
 /* ========================================================================= */
 
@@ -763,6 +418,353 @@ void WebGuiAuthDialog::OnResult(SceInt32 value, SceInt32 button)
 		WebGuiAuthNotifyArg arg(m_param.name, decided, userStr, passStr);
 		Notify(decided == 0 ? 1 : 0, &arg);
 	}
+}
+
+/* ========================================================================= */
+/* EventListener & EventDispatcher                                           */
+/* ========================================================================= */
+
+#define WEB_EVENT_DISPATCHER_FRAME_MS	16.666666f
+
+WebEventListener::~WebEventListener()
+{
+}
+
+WebEventDispatcher::WebEventDispatcher() : m_registered(false)
+{
+}
+
+__attribute__((noinline)) void WebEventDispatcher::ClearTimers()
+{
+	while (m_timers.size() != 0) {
+		operator delete(m_timers.front().arg);
+		m_timers.pop_front();
+	}
+}
+
+WebEventDispatcher::~WebEventDispatcher()
+{
+	if (m_registered) {
+		WebUnregisterUpdateCallback(UpdateTimersCB, this);
+		m_registered = false;
+		ClearTimers();
+	}
+}
+
+void WebEventDispatcher::AddListener(WebEventListener *listener)
+{
+	m_listeners.push_back(listener);
+}
+
+void WebEventDispatcher::RemoveListener(WebEventListener *listener)
+{
+	list<WebEventListener *>::iterator it;
+
+	for (it = m_listeners.begin(); it != m_listeners.end(); ++it) {
+		if (*it == listener) {
+			m_listeners.erase(it);
+			return;
+		}
+	}
+}
+
+/* the dialogs and the popup page above call this out of line (it is exported too); only
+   UpdateTimers below has its own copy inline */
+__attribute__((noinline)) void WebEventDispatcher::Notify(int32_t event, void *arg)
+{
+	list<WebEventListener *> listeners(m_listeners);
+	list<WebEventListener *>::iterator it;
+
+	for (it = listeners.begin(); it != listeners.end(); it++)
+		(*it)->OnEvent(this, event, arg);
+}
+
+void WebEventDispatcher::UpdateTimers()
+{
+	list<TimerEntry>::iterator it = m_timers.begin();
+
+	while (it != m_timers.end()) {
+		list<TimerEntry>::iterator next = it;
+
+		++next;
+		it->remaining -= WEB_EVENT_DISPATCHER_FRAME_MS;
+		if (it->remaining < 0.0f) {
+			Notify(it->event, it->arg);
+			operator delete(it->arg);
+			m_timers.erase(it);
+		}
+		it = next;
+	}
+}
+
+void WebEventDispatcher::UpdateTimersCB(void *userdata)
+{
+	if (userdata != NULL)
+		((WebEventDispatcher *)userdata)->UpdateTimers();
+}
+
+/* ========================================================================= */
+/* WebDialogPage                                                             */
+/* ========================================================================= */
+
+/* a page whose root's meta alpha is under this counts as hidden */
+#define WEB_DIALOG_PAGE_VISIBLE_ALPHA	0.02f
+
+__attribute__((noinline)) WebDialogPage::WebDialogPage(Plugin *plugin, const IDParam &id,
+			     const Plugin::PageOpenParam &openParam,
+			     const Plugin::PageCloseParam &closeParam)
+	: m_plugin(plugin), m_id(id), m_openParam(openParam), m_closeParam(closeParam)
+{
+}
+
+WebDialogPage::~WebDialogPage()
+{
+}
+
+int WebDialogPage::OnCreate()
+{
+	return 0;
+}
+
+int WebDialogPage::OnDestroy()
+{
+	return 0;
+}
+
+int WebDialogPage::Open()
+{
+	Scene *scene = m_plugin->PageOpen(m_id, m_openParam);
+
+	if (scene != NULL) {
+		scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+	}
+	return 0;
+}
+
+int WebDialogPage::Close()
+{
+	m_plugin->PageClose(m_id, m_closeParam);
+	return 0;
+}
+
+int WebDialogPage::Open(const Plugin::PageOpenParam &openParam)
+{
+	Scene *scene = m_plugin->PageOpen(m_id, openParam);
+
+	if (scene != NULL) {
+		scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+	}
+	return 0;
+}
+
+int WebDialogPage::Close(const Plugin::PageCloseParam &closeParam)
+{
+	m_plugin->PageClose(m_id, closeParam);
+	return 0;
+}
+
+int WebDialogPage::Activate()
+{
+	m_plugin->PageActivate(m_id);
+	return 0;
+}
+
+int WebDialogPage::Inactivate()
+{
+	m_plugin->PageInactivate(m_id);
+	return 0;
+}
+
+Scene *WebDialogPage::GetRoot()
+{
+	if (m_plugin != NULL)
+		return m_plugin->PageRoot(m_id);
+	return NULL;
+}
+
+void WebDialogPage::FadeIn(float timeMs, float delayMs)
+{
+	Scene *scene;
+
+	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
+		scene->Show(0xFF, new Timer(timeMs, 0, 0, -1, NULL), NULL, delayMs);
+}
+
+void WebDialogPage::FadeOut(float timeMs, float delayMs)
+{
+	Scene *scene;
+
+	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
+		scene->Hide(0xFF, new Timer(timeMs, 0, 0, -1, NULL), NULL, delayMs);
+}
+
+void WebDialogPage::Hide(float timeMs)
+{
+	Scene *scene;
+
+	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
+		scene->SetMetaAlpha(0.0f, new Timer(timeMs), Widget::ANIM_META_ALPHA, 2, 0.0f,
+				    HiddenCB, this);
+}
+
+bool WebDialogPage::IsOpen()
+{
+	return m_plugin != NULL && m_plugin->PageRoot(m_id) != NULL;
+}
+
+bool WebDialogPage::IsVisible()
+{
+	Scene *scene;
+
+	return m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
+	       scene->m_meta_alpha >= WEB_DIALOG_PAGE_VISIBLE_ALPHA;
+}
+
+Widget *WebDialogPage::FindChild(const IDParam &id, int32_t opt)
+{
+	Scene *scene;
+
+	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL)
+		return scene->FindChild(id, opt);
+	return NULL;
+}
+
+void WebDialogPage::ListenDecide(const IDParam &id)
+{
+	Scene *scene;
+	Widget *widget;
+
+	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
+	    (widget = scene->FindChild(id, 0)) != NULL)
+		widget->AddEventCallback(WEB_PAGE_EVENT_DECIDE, DecideCB, this);
+}
+
+void WebDialogPage::OnInit(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+}
+
+void WebDialogPage::OnPress(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+}
+
+void WebDialogPage::OnPressOut(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+}
+
+void WebDialogPage::OnCancel()
+{
+}
+
+void WebDialogPage::OnDecide(int32_t type, Handler *self, Event *e)
+{
+	(void)type;
+	(void)self;
+	(void)e;
+}
+
+void WebDialogPage::OnContextMenu()
+{
+}
+
+void WebDialogPage::OnSystemEvent()
+{
+}
+
+void WebDialogPage::OnKeyEvent()
+{
+}
+
+void WebDialogPage::OnTouchEvent()
+{
+}
+
+void WebDialogPage::OnFadeEnd(Timer *t, AnimListener *listener, void *argA, void *userdata,
+			      void *argC)
+{
+	(void)t;
+	(void)listener;
+	(void)argA;
+	(void)userdata;
+	(void)argC;
+}
+
+void WebDialogPage::OnHidden()
+{
+}
+
+void WebDialogPage::InitCB(int32_t type, Handler *self, Event *e, void *userdata)
+{
+	if (userdata != NULL)
+		((WebDialogPage *)userdata)->OnInit(type, self, e);
+}
+
+void WebDialogPage::PressCB(int32_t type, Handler *self, Event *e, void *userdata)
+{
+	if (userdata != NULL)
+		((WebDialogPage *)userdata)->OnPress(type, self, e);
+}
+
+void WebDialogPage::PressOutCB(int32_t type, Handler *self, Event *e, void *userdata)
+{
+	if (userdata != NULL)
+		((WebDialogPage *)userdata)->OnPressOut(type, self, e);
+}
+
+void WebDialogPage::DecideCB(int32_t type, Handler *self, Event *e, void *userdata)
+{
+	if (userdata != NULL)
+		((WebDialogPage *)userdata)->OnDecide(type, self, e);
+}
+
+void WebDialogPage::HiddenCB(Timer *t, AnimListener *listener, void *animObj,
+			     void *pageUserData, void *extraUserData)
+{
+	(void)t;
+	(void)listener;
+	(void)animObj;
+	(void)extraUserData;
+	if (pageUserData != NULL)
+		((WebDialogPage *)pageUserData)->OnHidden();
+}
+
+/* ========================================================================= */
+/* WebUiManagerBase                                                          */
+/* ========================================================================= */
+
+WebUiManagerBase::WebUiManagerBase() : m_plugin(NULL)
+{
+}
+
+WebUiManagerBase::~WebUiManagerBase()
+{
+}
+
+Plugin *WebUiManagerBase::GetPlugin()
+{
+	if (m_plugin != NULL)
+		m_plugin->Notify(0);
+	return m_plugin;
+}
+
+/* takes an update callback off again; Sony's copy is a stub that removes nothing (name ours) */
+__attribute__((noinline)) int WebUnregisterUpdateCallback(WebUpdateCallback func, void *userdata)
+{
+	(void)func;
+	(void)userdata;
+	return -1;
 }
 
 /* ========================================================================= */
