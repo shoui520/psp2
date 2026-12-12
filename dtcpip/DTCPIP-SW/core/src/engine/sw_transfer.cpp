@@ -178,7 +178,7 @@ int SwTransfer::prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc)
 					}
 					m_ckcThread = new (std::nothrow) SwSinkCkcThread(
 						this, (uint32_t)(uintptr_t)&m_peerAddr,
-						(uint32_t)(uintptr_t)&s_swAkeDefaultConfig, m_sessionId,
+						&s_swAkeDefaultConfig, m_sessionId,
 						&m_flags, m_isMove, m_moveLabel);
 					if (m_ckcThread == NULL)
 						return 2;

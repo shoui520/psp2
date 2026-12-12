@@ -210,7 +210,7 @@ int SwCert::setRaw(const void *data, uint32_t len)
 				m_sig = m_raw + 48;
 				if (len == 132) {
 					memcpy(&m_extInfo, m_raw + 88, 4);
-					m_extInfo = swSwap32(m_extInfo);
+					m_extInfo = swNtohl(m_extInfo);
 					m_extSig = m_raw + 92;
 				}
 			}
@@ -366,7 +366,7 @@ int SwSrm::parseGenerations(uint8_t *outGen, const uint8_t *data, size_t len)
 	for (;;) {
 		uint16_t genLenBe = 0;
 		memcpy(&genLenBe, p, 2);
-		uint16_t genLen = swSwap16(genLenBe);
+		uint16_t genLen = swHtons(genLenBe);
 		if (genLen < 0x2Cu) {
 			err = 1014;
 			break;
@@ -407,7 +407,7 @@ int SwSrm::setRaw(const void *data, size_t len, const SwCert *deviceCert)
 	m_genFlag = m_raw[1];
 	uint16_t verBe = 0;
 	memcpy(&verBe, m_raw + 2, 2);
-	m_version = swSwap16(verBe);
+	m_version = swHtons(verBe);
 	m_sig = m_raw + len - 40;
 
 	int err = parseGenerations(&m_generation, m_raw, m_len);
@@ -434,6 +434,21 @@ int SwSrm::getRaw(void **outPtr, size_t *outLen) const
 	if (outLen)
 		*outLen = m_len;
 	return 0;
+}
+
+size_t SwSrm::length() const
+{
+	return m_len;
+}
+
+uint16_t SwSrm::version() const
+{
+	return m_version;
+}
+
+uint8_t SwSrm::generation() const
+{
+	return m_generation;
 }
 
 int SwSrm::getMaxSrmSize(uint32_t *outSize, uint8_t certType)
@@ -537,7 +552,7 @@ int SwSrm::isDeviceRevoked(uint8_t *outRevoked, const SwDeviceId &devId) const
 	}
 	uint32_t lowBe = 0;
 	memcpy(&lowBe, raw + 1, 4);
-	return isDeviceRevokedRaw(outRevoked, raw[0], swSwap32(lowBe));
+	return isDeviceRevokedRaw(outRevoked, raw[0], swNtohl(lowBe));
 }
 
 int SwSrm::isDeviceRevokedRaw(uint8_t *outRevoked, uint8_t highByte, uint32_t lowWord) const
@@ -558,7 +573,7 @@ int SwSrm::isDeviceRevokedRaw(uint8_t *outRevoked, uint8_t highByte, uint32_t lo
 	while (totalPos != m_len && !done) {
 		uint16_t genLenBe = 0;
 		memcpy(&genLenBe, genPtr, 2);
-		uint16_t genLen = swSwap16(genLenBe);
+		uint16_t genLen = swHtons(genLenBe);
 		const uint8_t *cur = genPtr + 2;
 		totalPos += genLen;
 		uint16_t bodyLen = (uint16_t)(genLen - 42);
@@ -575,7 +590,7 @@ int SwSrm::isDeviceRevokedRaw(uint8_t *outRevoked, uint8_t highByte, uint32_t lo
 					uint8_t idHi = *cur++;
 					uint32_t idLoBe = 0;
 					memcpy(&idLoBe, cur, 4);
-					uint32_t idLo = swSwap32(idLoBe);
+					uint32_t idLo = swNtohl(idLoBe);
 					cur += 4;
 					off = (uint16_t)(off + 5);
 					if (idHi == highByte && idLo == lowWord) {
@@ -589,11 +604,11 @@ int SwSrm::isDeviceRevokedRaw(uint8_t *outRevoked, uint8_t highByte, uint32_t lo
 					uint8_t startHi = *cur++;
 					uint32_t startLoBe = 0;
 					memcpy(&startLoBe, cur, 4);
-					uint32_t startLo = swSwap32(startLoBe);
+					uint32_t startLo = swNtohl(startLoBe);
 					cur += 4;
 					uint16_t spanBe = 0;
 					memcpy(&spanBe, cur, 2);
-					uint16_t span = swSwap16(spanBe);
+					uint16_t span = swHtons(spanBe);
 					cur += 2;
 					off = (uint16_t)(off + 7);
 

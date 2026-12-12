@@ -18,39 +18,13 @@ unsigned char swByteAt10Copy1(void *arg);
 void swNoopVoid0Copy2(void);
 int swReturnZero0Copy1(void);
 
-/* the CKC worker's busy latch and the timeout thread's flag slots */
-#define SW_TIMEOUT_FLAG_CLEAR(n, index)					\
-	int swByteClearCopy##n(void *self)				\
-	{								\
-		((SwTimeoutThread *)self)->m_timeoutFlags[index] = 0;	\
-		return 0;						\
-	}
-
-#define SW_TIMEOUT_EXTRA_CLEAR(n, index)				\
-	int swByteClearCopy##n(void *self)				\
-	{								\
-		((SwTimeoutThread *)self)->m_timeoutExtra[index].flag = 0;	\
-		return 0;						\
-	}
-
+/* the CKC worker's busy latch */
 int swByteClearCopy01(void *self)
 {
 	((SwSinkCkcThread *)self)->m_busy = 0;
 	return 0;
 }
 
-SW_TIMEOUT_FLAG_CLEAR(02, 0)
-SW_TIMEOUT_FLAG_CLEAR(03, 1)
-SW_TIMEOUT_FLAG_CLEAR(04, 2)
-SW_TIMEOUT_FLAG_CLEAR(05, 3)
-SW_TIMEOUT_FLAG_CLEAR(06, 4)
-SW_TIMEOUT_FLAG_CLEAR(07, 5)
-SW_TIMEOUT_FLAG_CLEAR(08, 6)
-SW_TIMEOUT_FLAG_CLEAR(09, 7)
-SW_TIMEOUT_FLAG_CLEAR(10, 8)
-SW_TIMEOUT_EXTRA_CLEAR(11, 0)
-SW_TIMEOUT_EXTRA_CLEAR(12, 1)
-SW_TIMEOUT_EXTRA_CLEAR(13, 2)
 
 int swByteSetCopy01(void *self)
 {
@@ -58,100 +32,6 @@ int swByteSetCopy01(void *self)
 	return 1;
 }
 
-/* +0x88: move a "1" state to the "0x20" state */
-int swWord88AdvanceCopy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 1) {
-		timeout->m_value = 0x20;
-		return 0x20;
-	}
-	return result;
-}
-
-/* +0x88: 0x10000 -> 0x20000, disabling the first timeout slot */
-int swWord88Advance10000Copy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 0x10000) {
-		swByteClearCopy02(self);
-		timeout->m_value = 0x20000;
-		return 0x20000;
-	}
-	return result;
-}
-
-/* +0x88: 0x20000 -> 2, disabling the second timeout slot */
-int swWord88Advance20000Copy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 0x20000) {
-		swByteClearCopy03(self);
-		timeout->m_value = 2;
-		return 2;
-	}
-	return result;
-}
-
-/* +0x48 pointer: 8, 8, 10 bytes plus the byte at +26 */
-struct SwPtr48Triple {
-	unsigned char first[8];
-	unsigned char second[8];
-	unsigned char third[10];
-	unsigned char flag;
-};
-
-int swPtr48GetTriple10ByteCopy(void *self, void *out8a, void *out8b,
-			       void *out10, unsigned char *outFlag)
-{
-	SwAkeMoveTriplePacket *pkt = (SwAkeMoveTriplePacket *)self;
-	struct SwPtr48Triple *target;
-
-	if (out8a == 0 || out8b == 0 || out10 == 0 || outFlag == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	target = (struct SwPtr48Triple *)pkt->m_body;
-	memcpy(out8a, target->first, 8);
-	memcpy(out8b, target->second, 8);
-	memcpy(out10, target->third, 10);
-	*outFlag = target->flag;
-	return 0;
-}
-
-/* +0x08 gate, +0x11 payload, +0x12 armed flag */
-int swArmGateCopy(unsigned char *self, unsigned char value)
-{
-	int result = self[8];
-
-	if (result != 0) {
-		result = self[0x12];
-		if (result == 0) {
-			self[0x11] = value;
-			self[0x12] = 1;
-			return 1;
-		}
-	}
-	return result;
-}
-
-/* four-argument stub that sets a flag through the last pointer */
-int swFourArgFlagCopy(int a, int b, int c, unsigned char *flag)
-{
-	int result = 0;
-
-	(void)a;
-	(void)b;
-	(void)c;
-	*flag = 1;
-	return result;
-}
 
 /* a 16-bit truncation through a local */
 unsigned short swShortTruncateCopy(unsigned int value)
@@ -181,33 +61,6 @@ SwListNode *swListNodeUnlinkCopy(void *node)
 	return (SwListNode *)prev;
 }
 
-/* byte conversion and constant return with a stored local */
-#define SW_BYTE_RETURN_ONE_COPY(n)					\
-	int swByteReturnOneCopy##n(void *self, unsigned char value)	\
-	{								\
-		unsigned char local = value;				\
-									\
-		(void)self;						\
-		(void)local;						\
-		return 1;						\
-	}
-
-SW_BYTE_RETURN_ONE_COPY(1)
-SW_BYTE_RETURN_ONE_COPY(2)
-SW_BYTE_RETURN_ONE_COPY(3)
-
-#define SW_BYTE_RETURN_ZERO_COPY(n)					\
-	int swByteReturnZeroCopy##n(void *self, unsigned char value)	\
-	{								\
-		unsigned char local = value;				\
-									\
-		(void)self;						\
-		(void)local;						\
-		return 0;						\
-	}
-
-SW_BYTE_RETURN_ZERO_COPY(1)
-SW_BYTE_RETURN_ZERO_COPY(2)
 
 
 int swWord30StoreCopy(void *self)
@@ -274,55 +127,11 @@ SW_BYTE_ARG4_NOOP_COPY(2)
 
 SW_TAIL_GETTER(A0, 0xa0)
 SW_TAIL_GETTER(9C, 0x9c)
-SW_TAIL_GETTER(D8, 0xd8)
-SW_TAIL_GETTER(E2, 0xe2)
 
 /* identity and constant returns */
 void *swIdentityCopy(void *self)
 {
 	return self;
-}
-
-int swReturnOneArgCopy(void *self)
-{
-	(void)self;
-	return 1;
-}
-
-unsigned char swByteGet05Copy2(void *self)
-{
-	return ((SwAkeProcedureInfo *)self)->m_exchKeyType;
-}
-
-unsigned char swByteGet06Copy(void *self)
-{
-	return ((SwAkeProcedureInfo *)self)->m_akeLabel;
-}
-
-unsigned int swWordGet34Copy(void *self)
-{
-	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
-
-	return (unsigned int)(uintptr_t)session->m_cmdTimer;
-}
-
-unsigned int swWordGet60Copy(void *self)
-{
-	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
-
-	return (unsigned int)(uintptr_t)session->m_responsePacket;
-}
-
-unsigned int swWordGet0CCopy(void *self)
-{
-	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
-
-	return session->m_moveSessionId;
-}
-
-unsigned int swWordGet10Copy(void *self)
-{
-	return (unsigned int)((SwDepAesAddReq *)self)->isHdrActive;
 }
 
 int swWord30CCheckCopy(void *self)
@@ -343,235 +152,6 @@ int swWord30CEq10Copy(void *self)
 	return (int)(uintptr_t)ring->tail;
 }
 
-int swPtr3CEmitCopy1(void *self, unsigned char *out)
-{
-	SwAkeRttSetupPacket *pkt = (SwAkeRttSetupPacket *)self;
-
-	if (pkt->m_body == 0)
-		return 4;
-	*out = pkt->m_body[0];
-	return 0;
-}
-
-int swPtr3CEmitCopy2(void *self, unsigned char *out)
-{
-	SwAkeRttSetupPacket *pkt = (SwAkeRttSetupPacket *)self;
-
-	if (pkt->m_body == 0)
-		return 4;
-	*out = pkt->m_body[0];
-	return 0;
-}
-
-int swPtr40EmitCopy(void *self, unsigned char *out)
-{
-	SwAkeRttVerifyReadyRspPacket *pkt =
-		(SwAkeRttVerifyReadyRspPacket *)self;
-
-	if (pkt->m_body == 0)
-		return 4;
-	*out = pkt->m_body[0];
-	return 0;
-}
-
-int swDual40GetCopy(void *self, unsigned int *first, unsigned int *second)
-{
-	SwAkeSrmPacket *pkt = (SwAkeSrmPacket *)self;
-
-	if (first == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	*first = (unsigned int)(uintptr_t)pkt->m_body;
-	*second = pkt->m_bodyLength;
-	return 0;
-}
-
-int swDual44GetCopy(void *self, unsigned int *first, unsigned int *second)
-{
-	SwAkeGroup05Packet *pkt = (SwAkeGroup05Packet *)self;
-
-	if (first == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	*first = (unsigned int)(uintptr_t)pkt->m_body;
-	*second = pkt->m_bodyLength;
-	return 0;
-}
-
-int swDual3CGetCopy(void *self, unsigned int *first, unsigned int *second)
-{
-	SwAkeByteValuePacket *pkt = (SwAkeByteValuePacket *)self;
-
-	if (first == 0)
-		return 5;
-	*first = (unsigned int)(uintptr_t)pkt->m_body;
-	*second = 1;
-	return 0;
-}
-
-/* validate an out-pointer pair and clear both words */
-#define SW_CLEAR_PAIR_COPY(n)						\
-	int swClearPairCopy##n(void *unused, unsigned int *first,	\
-			      unsigned int *second)			\
-	{								\
-		(void)unused;						\
-		if (first == 0)						\
-			return 5;					\
-		*first = 0;						\
-		*second = 0;						\
-		return 0;						\
-	}
-
-SW_CLEAR_PAIR_COPY(01)
-
-SW_CLEAR_PAIR_COPY(02)
-
-SW_CLEAR_PAIR_COPY(03)
-
-SW_CLEAR_PAIR_COPY(04)
-
-SW_CLEAR_PAIR_COPY(05)
-
-SW_CLEAR_PAIR_COPY(06)
-
-SW_CLEAR_PAIR_COPY(07)
-
-SW_CLEAR_PAIR_COPY(08)
-
-SW_CLEAR_PAIR_COPY(09)
-
-SW_CLEAR_PAIR_COPY(10)
-
-SW_CLEAR_PAIR_COPY(11)
-
-SW_CLEAR_PAIR_COPY(12)
-
-SW_CLEAR_PAIR_COPY(13)
-
-SW_CLEAR_PAIR_COPY(14)
-
-SW_CLEAR_PAIR_COPY(15)
-
-SW_CLEAR_PAIR_COPY(16)
-
-SW_CLEAR_PAIR_COPY(17)
-
-SW_CLEAR_PAIR_COPY(18)
-
-SW_CLEAR_PAIR_COPY(19)
-
-SW_CLEAR_PAIR_COPY(20)
-
-/* test a byte argument for zero through a bool local */
-#define SW_IS_ZERO_COPY(n)						\
-	int swIsZeroCopy##n(void *unused, unsigned char value)		\
-	{								\
-		unsigned char local = value;				\
-		unsigned char result = 0;				\
-									\
-		(void)unused;						\
-		if (local == 0)						\
-			result = 1;					\
-		else							\
-			result = 0;					\
-		return result;						\
-	}
-
-SW_IS_ZERO_COPY(1)
-
-SW_IS_ZERO_COPY(2)
-
-SW_IS_ZERO_COPY(3)
-
-SW_IS_ZERO_COPY(4)
-
-SW_IS_ZERO_COPY(5)
-
-SW_IS_ZERO_COPY(6)
-
-SW_IS_ZERO_COPY(7)
-
-SW_IS_ZERO_COPY(8)
-
-/* additional one-return byte-local copies */
-int swByteReturnOneCopy4(void *self, unsigned char value)
-{
-	unsigned char local = value;
-
-	(void)self;
-	(void)local;
-	return 1;
-}
-
-int swByteReturnOneCopy5(void *self, unsigned char value)
-{
-	unsigned char local = value;
-
-	(void)self;
-	(void)local;
-	return 1;
-}
-
-int swByteReturnOneCopy6(void *self, unsigned char value)
-{
-	unsigned char local = value;
-
-	(void)self;
-	(void)local;
-	return 1;
-}
-
-/* body pointer + serialized body length per packet type */
-#define SW_WORD_GET_BODY_COPY(n, type, constant)			\
-	int swWordGetConstCopy##n(void *self, unsigned int *out,	\
-				  unsigned int *out2)			\
-	{								\
-		type *pkt = (type *)self;				\
-									\
-		if (out == 0)						\
-			return 5;					\
-		if (pkt->m_body == 0)					\
-			return 4;					\
-		*out = (unsigned int)(uintptr_t)pkt->m_body;		\
-		*out2 = constant;					\
-		return 0;						\
-	}
-
-SW_WORD_GET_BODY_COPY(01, SwAkeTriple26Packet, 26)
-SW_WORD_GET_BODY_COPY(02, SwAkeTriple26Packet, 26)
-SW_WORD_GET_BODY_COPY(03, SwAkeMoveTriplePacket, 27)
-SW_WORD_GET_BODY_COPY(04, SwAkeMoveTriplePacket, 27)
-SW_WORD_GET_BODY_COPY(05, SwAkeBytePairPacket, 19)
-SW_WORD_GET_BODY_COPY(06, SwAkeBytePairPacket, 19)
-SW_WORD_GET_BODY_COPY(07, SwAkeRttSetupPacket, 2)
-SW_WORD_GET_BODY_COPY(08, SwAkeRttSetupPacket, 2)
-SW_WORD_GET_BODY_COPY(09, SwAkeRttTestPacket, 10)
-SW_WORD_GET_BODY_COPY(10, SwAkeRttTestPacket, 10)
-SW_WORD_GET_BODY_COPY(11, SwAkeByte12Packet, 14)
-SW_WORD_GET_BODY_COPY(12, SwAkeByte12Packet, 14)
-
-/* additional zero-test copies (54- and 52-byte codegen) */
-#define SW_IS_ZERO_COPY2(n)						\
-	int swIsZeroCopy##n(void *unused, unsigned char value)		\
-	{								\
-		unsigned char local = value;				\
-		unsigned char result = 0;				\
-									\
-		(void)unused;						\
-		if (local == 0)						\
-			result = 1;					\
-		else							\
-			result = 0;					\
-		return result;						\
-	}
-
-SW_IS_ZERO_COPY2(9)
-SW_IS_ZERO_COPY2(10)
-SW_IS_ZERO_COPY2(11)
-SW_IS_ZERO_COPY2(12)
-SW_IS_ZERO_COPY2(13)
 
 /* clear the two flag bytes at +0xdc / +0xdd */
 int swClearDcDdCopy(void *self)
@@ -581,46 +161,6 @@ int swClearDcDdCopy(void *self)
 	thread->m_moveCompleteLabel = 0;
 	thread->m_hasMoveCompleteLabel = 0;
 	return 0;
-}
-
-/* arm the +0x428 word and clear the +0x418 byte */
-/* +0x88 state machine transitions */
-void swStateToOneCopy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	if (timeout->m_value == 1 || timeout->m_value == 0x20)
-		timeout->m_value = 1;
-}
-
-void swStateTo80Copy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	if (timeout->m_value == 1 || timeout->m_value == 0x80)
-		timeout->m_value = 0x80;
-}
-
-int swCompare988CCopy(void *self)
-{
-	SwDepAesAddReq *add = (SwDepAesAddReq *)self;
-	int result = 0;
-
-	if (add->chunkLen >= add->maxLen)
-		result = 1;
-	return result;
-}
-
-int swTestBit25Copy(void *self)
-{
-	const SwAkePacket *pkt = (const SwAkePacket *)self;
-	unsigned char result = 0;
-
-	if (pkt->rawExchangeKey() & 1)
-		result = 1;
-	else
-		result = 0;
-	return result;
 }
 
 /* +0xdc gate that latches a byte at +0xdd */
@@ -633,17 +173,6 @@ void swByteDcLatchCopy(void *self, unsigned char value)
 		thread->m_moveCompleteLabel = local;
 		thread->m_hasMoveCompleteLabel = 1;
 	}
-}
-
-int swPtr4CBitCopy(void *self, unsigned char *out)
-{
-	SwAkeMoveInitPacket *pkt = (SwAkeMoveInitPacket *)self;
-	int result = 0;
-
-	if (pkt->m_body == 0)
-		return 4;
-	*out = pkt->m_body[0x2E] & 1;
-	return result;
 }
 
 /* four-argument byte stub returning a zero local */
@@ -715,21 +244,6 @@ void swRingTailAdvanceCopy(void *self)
 		ring->tail = ring->items;
 }
 
-SW_WORD_GET_BODY_COPY(13, SwAkeByteValuePacket, 1)
-SW_WORD_GET_BODY_COPY(14, SwAkeMoveExtensionRspPacket, 4)
-SW_WORD_GET_BODY_COPY(15, SwAkeRttReadyRspPacket, 0xc)
-SW_WORD_GET_BODY_COPY(16, SwAkeFlags44Packet, 0x2c)
-SW_WORD_GET_BODY_COPY(17, SwAkeByteValuePacket, 1)
-SW_WORD_GET_BODY_COPY(18, SwAkeResponsePacket, 0x53)
-SW_WORD_GET_BODY_COPY(19, SwAkeMoveInitPacket, 0x5c)
-SW_WORD_GET_BODY_COPY(20, SwAkeByteCommandPacket, 1)
-SW_WORD_GET_BODY_COPY(21, SwAkeRttVerifyReadyRspPacket, 0xa)
-
-/* wrappers over the already-reproduced helpers */
-int swWord0CIsZeroCopy(void *self)
-{
-	return swWordGet0CCopy(self) == 0;
-}
 
 int swByte18GateCopy(void *self)
 {
@@ -743,91 +257,7 @@ int swByte18GateCopy(void *self)
 
 unsigned char g_swAkeStatusGateRelaxed;
 
-int swAkeStatusGateFifteenCopy(void *self)
-{
-	const SwAkePacket *pkt = (const SwAkePacket *)self;
-
-	return (pkt->rawExchKeyType() == 0 && pkt->rawSubfnParam() == 0x0F) ||
-	       g_swAkeStatusGateRelaxed == 0;
-}
-
-int swAkeStatusGateZeroCopy(void *self)
-{
-	const SwAkePacket *pkt = (const SwAkePacket *)self;
-
-	return (pkt->rawExchKeyType() == 0 && pkt->rawSubfnParam() == 0) ||
-	       g_swAkeStatusGateRelaxed == 0;
-}
-
 extern int _ZNK11SwAkePacket18isVersionSupportedEv(void *self);
-
-/* status gate at 0x810408AE: the three status bytes clear */
-int swAkeStatusBytesZeroCopy(void *self, unsigned char *ok, unsigned int *status)
-{
-	const SwAkePacket *pkt = (const SwAkePacket *)self;
-	int allZero;
-
-	*ok = 0;
-	*status = 0;
-	if (pkt->akeHeader() == NULL)
-		return 4;
-	if (_ZNK11SwAkePacket18isVersionSupportedEv(self) == 0)
-		return 0;
-	if (swAkeStatusGateZeroCopy(self) == 0)
-		return 0;
-	allZero = pkt->rawSubfunction() == 0;
-	if (pkt->rawAkeLabel() != 0)
-		allZero = 0;
-	if (pkt->rawExchangeKey() != 0)
-		allZero = 0;
-	*ok = (allZero || g_swAkeStatusGateRelaxed == 0) ? 1 : 0;
-	return 0;
-}
-
-int swAkeStatusGateFifteenAllCopy(void *self, unsigned char *ok,
-				  unsigned int *status)
-{
-	const SwAkePacket *pkt = (const SwAkePacket *)self;
-	int fifteen;
-
-	*ok = 0;
-	*status = 0;
-	if (pkt->akeHeader() == NULL)
-		return 4;
-	if (_ZNK11SwAkePacket18isVersionSupportedEv(self) == 0)
-		return 0;
-	fifteen = pkt->rawExchKeyType() == 0x0F;
-	if (pkt->rawExchangeKey() != 0xFF)
-		fifteen = 0;
-	if (pkt->rawAkeInfoFlag() != 0xFF)
-		fifteen = 0;
-	*ok = (fifteen || g_swAkeStatusGateRelaxed == 0) ? 1 : 0;
-	return 0;
-}
-
-int swAkeStatusAllZeroCopy(void *self, unsigned char *ok, unsigned int *status)
-{
-	const SwAkePacket *pkt = (const SwAkePacket *)self;
-	int allZero;
-
-	*ok = 0;
-	*status = 0;
-	if (pkt->akeHeader() == NULL)
-		return 4;
-	if (_ZNK11SwAkePacket18isVersionSupportedEv(self) == 0)
-		return 0;
-	if (swAkeStatusGateZeroCopy(self) == 0)
-		return 0;
-	allZero = pkt->rawSubfunction() == 0;
-	if (pkt->rawAkeLabel() != 0)
-		allZero = 0;
-	if (pkt->rawExchangeKey() != 0)
-		allZero = 0;
-	if (pkt->rawAkeInfoFlag() != 0)
-		allZero = 0;
-	*ok = (allZero || g_swAkeStatusGateRelaxed == 0) ? 1 : 0;
-	return 0;
-}
 
 int *swReturnZeroFlagCopy(int *out)
 {
@@ -840,13 +270,6 @@ int *swReturnZeroFlagCopy(int *out)
 unsigned char swByteGet9DCopy(void *self)
 {
 	return ((SwSinkCkcThread *)self)->m_busy;
-}
-
-unsigned int swWordGetD4Copy(void *self)
-{
-	SwAkeSessionBase *session = (SwAkeSessionBase *)self;
-
-	return (unsigned int)(uintptr_t)session->m_rttSetupPacket;
 }
 
 void swInitAesReqCopy(void *dst, void *src)
@@ -967,31 +390,6 @@ int swStoreInlinePayloadCopy(void *self, const void *source, unsigned int length
 	return 1;
 }
 
-int swPtr4CGet5Copy(void *self, void *out)
-{
-	SwAkeMoveInitPacket *pkt = (SwAkeMoveInitPacket *)self;
-
-	if (out == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	memcpy(out, pkt->m_body + 0x2F, 5);
-	return 0;
-}
-
-int swPtr44GetPairCopy(void *self, void *out4, void *out40)
-{
-	SwAkeRejectRspPacket *pkt = (SwAkeRejectRspPacket *)self;
-
-	if (out4 == 0 || out40 == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	memcpy(out4, pkt->m_body, 4);
-	memcpy(out40, pkt->m_body + 4, 0x28);
-	return 0;
-}
-
 /* flush the remaining bytes of the current 16-byte AES block */
 int swAesFlushCopy(void *self)
 {
@@ -1036,36 +434,6 @@ int swCopyIntoB0Copy(void *self, void *source)
 	return result;
 }
 
-int swPtr44GetTripleCopy1(void *self, unsigned char *outByte, void *out8,
-			  void *out10)
-{
-	SwAkeRejectRspPacket *pkt = (SwAkeRejectRspPacket *)self;
-
-	if (out8 == 0 || out10 == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	*outByte = pkt->m_body[0];
-	memcpy(out8, pkt->m_body + 1, 8);
-	memcpy(out10, pkt->m_body + 9, 10);
-	return 0;
-}
-
-int swPtr44GetTripleCopy2(void *self, unsigned char *outByte, void *out8,
-			  void *out10)
-{
-	SwAkeRejectRspPacket *pkt = (SwAkeRejectRspPacket *)self;
-
-	if (out8 == 0 || out10 == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	*outByte = pkt->m_body[0];
-	memcpy(out8, pkt->m_body + 1, 8);
-	memcpy(out10, pkt->m_body + 9, 10);
-	return 0;
-}
-
 /* copy the next block of AES input into the current 16-byte slot */
 unsigned int swAesRingCopyInCopy(void *self, unsigned int amount)
 {
@@ -1083,20 +451,6 @@ unsigned int swAesRingCopyInCopy(void *self, unsigned int amount)
 	result = add->tmpSrcLen + n;
 	add->tmpSrcLen = result;
 	return result;
-}
-
-int swPtr44GetTriple8Copy(void *self, void *out8a, void *out8b, void *out10)
-{
-	SwAkeRejectRspPacket *pkt = (SwAkeRejectRspPacket *)self;
-
-	if (out8a == 0 || out8b == 0 || out10 == 0)
-		return 5;
-	if (pkt->m_body == 0)
-		return 4;
-	memcpy(out8a, pkt->m_body, 8);
-	memcpy(out8b, pkt->m_body + 8, 8);
-	memcpy(out10, pkt->m_body + 16, 10);
-	return 0;
 }
 
 char *swStrStrCopy(const char *haystack, const char *needle)
@@ -1124,24 +478,6 @@ void *swConditionalNoopCopy(void *self)
 	return self;
 }
 
-/* byte getters at +0x24 and +0x25 */
-unsigned char swByteGet24Copy(void *self)
-{
-	return ((const SwAkePacket *)self)->rawAkeLabel();
-}
-
-unsigned char swByteGet25Copy(void *self)
-{
-	return ((const SwAkePacket *)self)->rawExchangeKey();
-}
-
-/* flag setter at +0x110 */
-int swByteSet110Copy(void *self)
-{
-	((SwAkeSessionBase *)self)->m_tailByte2 = 1;
-	return 1;
-}
-
 /* per-TU free wrappers */
 void swFreeSelfCopy(void *self, void *unused)
 {
@@ -1159,55 +495,11 @@ void swFreeIgnoredArgCopy(void *unused, void *self)
 /* 64-bit packet type-mask predicates at +0x18 */
 extern const unsigned long long g_swAkeStatusCommandMask;
 
-int swPacketTypeStatusCommandCopy(void *self)
-{
-	unsigned char result = 0;
-
-	if (((const SwAkePacket *)self)->rawTypeMask() == g_swAkeStatusCommandMask)
-		result = 1;
-	else
-		result = 0;
-	return result;
-}
-
 extern const unsigned long long g_swAkeStatusResponseMask;
-
-int swPacketTypeStatusResponseCopy(void *self)
-{
-	unsigned char result = 0;
-
-	if (((const SwAkePacket *)self)->rawTypeMask() == g_swAkeStatusResponseMask)
-		result = 1;
-	else
-		result = 0;
-	return result;
-}
 
 extern const unsigned long long g_swAkeRejectResponseMask;
 
-int swPacketTypeRejectResponseCopy(void *self)
-{
-	unsigned char result = 0;
-
-	if (((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRejectResponseMask)
-		result = 1;
-	else
-		result = 0;
-	return result;
-}
-
 extern const unsigned long long g_swAkeMoveTypeMask;
-
-int swPacketTypeMoveCopy(void *self)
-{
-	unsigned char result = 0;
-
-	if (((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveTypeMask)
-		result = 1;
-	else
-		result = 0;
-	return result;
-}
 
 uint32_t *swAkeEmptyWordAddressCopy(void)
 {
@@ -1262,24 +554,6 @@ int swSessionErrorNotifyForwardCopy(void *self, int status)
 
 typedef int (*SwStateActionFn)(void *self);
 
-int swState128CallCopy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	if (timeout->m_value == 128)
-		return timeout->resetTimeoutState();
-	return (int)timeout->m_value;
-}
-
-int swState800000CallCopy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	if (timeout->m_value == 0x800000)
-		return timeout->resetTimeoutState();
-	return (int)timeout->m_value;
-}
-
 int swSdiDeviceStartCopy(void *self, int value)
 {
 	SwMwTransferBase *transfer = (SwMwTransferBase *)self;
@@ -1298,7 +572,6 @@ int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags)
 
 /* session/thread state helpers used by the sink AKE thread's per-TU copies */
 int swByteClearCopy01(void *self);
-int swTrackerSetPhaseCopy(void *self, SwAkeStateMask *mask);
 int swTrackerMaskPredCopy02(void *self);
 int swTrackerMaskPredCopy03(void *self);
 int swReturnLocalZeroCopy3(void *arg);
@@ -1357,7 +630,7 @@ int swSessionPhaseReleaseCopy(void *self, int status)
 	if (result != 0) {
 		result = (int)(uintptr_t)host->m_r3;
 		if (result != 0) {
-			swTrackerSetPhaseCopy(host->m_tracker, host->m_r3);
+			host->m_tracker->setStateMask(host->m_r3);
 			return swSessionClearAndNotifyCopy(self, status);
 		}
 	}
@@ -1374,7 +647,7 @@ int swSessionPhaseBeginCopy(void *self)
 	result = 0;
 	if (host->m_flags != 0)
 		return 1501;
-	swTrackerSetPhaseCopy(host->m_tracker, host->m_r0);
+	host->m_tracker->setStateMask(host->m_r0);
 	swSessionFlagReleaseCopy(self);
 	return result;
 }
@@ -1388,36 +661,7 @@ int swSessionPhaseBeginOrReleaseCopy(void *self, int status)
 	return result;
 }
 
-int swSessionMaskPhaseCopy(void *self, int status)
-{
-	SwAkeProtocolUnit *unit = (SwAkeProtocolUnit *)self;
-	int result;
 
-	result = swTrackerMaskPredCopy02(unit->tracker());
-	if (result == 0) {
-		result = swTrackerMaskPredCopy03(unit->tracker());
-		if (result == 0)
-			return swSessionPhaseReleaseCopy(unit->unitHostValue(),
-							 status);
-	}
-	return result;
-}
-
-int swSessionForwardPhaseCopy(void *self, int status)
-{
-	SwAkeProtocolUnit *unit = (SwAkeProtocolUnit *)self;
-
-	return swSessionPhaseBeginOrReleaseCopy(unit->unitHostValue(), status);
-}
-
-int swSessionAdvanceStateCopy(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = swReturnLocalZeroCopy3(self);
-
-	timeout->clearTimeoutFlags();
-	return result;
-}
 
 int swSessionReleaseObjectCopy(void *self, void **slot)
 {

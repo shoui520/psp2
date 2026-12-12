@@ -9,22 +9,6 @@
 #include <new>
 
 extern "C" int swTimerStopCopy(SwTimer *timer);
-extern "C" int swByteClearCopy02(void *self);
-extern "C" int swByteClearCopy03(void *self);
-extern "C" int swByteClearCopy04(void *self);
-extern "C" int swByteClearCopy05(void *self);
-extern "C" int swByteClearCopy06(void *self);
-extern "C" int swByteClearCopy07(void *self);
-extern "C" int swByteClearCopy08(void *self);
-extern "C" int swByteClearCopy09(void *self);
-extern "C" int swByteClearCopy10(void *self);
-extern "C" int swByteClearCopy11(void *self);
-extern "C" int swByteClearCopy12(void *self);
-extern "C" int swByteClearCopy13(void *self);
-extern "C" int swReturnLocalZeroCopy3(void *self);
-extern "C" int swTimeoutInitCopy01(void *self);
-extern "C" int swTimeoutInitCopy02(void *self);
-extern "C" int swThreadClearActiveCopy(void *self);
 int swSleepMs(int ms);
 
 extern "C" int swTimerStopAt8CCopy(void *self)
@@ -169,153 +153,343 @@ int SwAkeCmdTimerThread::run()
 	return err;
 }
 
-/* ---- SwActiveThreadBase ---- */
+/* ---- SwTimeoutThread ---- */
 
-SwActiveThreadBase::SwActiveThreadBase(uint32_t arg, int threadType)
-	: SwThread(threadType), m_active(1), m_value(1), m_arg(arg)
-{
+extern "C" const uint32_t g_swTimeoutDurations[12];
+extern "C" const uint32_t g_swTimeoutUnit;
+
+#define SW_AKE_TIMER_WINDOW(Name, window, active, index)			\
+int SwTimeoutThread::start##Name()						\
+{									\
+	startWindow(&window.start, &window.end,				\
+		    &g_swTimeoutDurations[index], &g_swTimeoutUnit);	\
+	active = 1;							\
+	return 1;							\
+}									\
+									\
+int SwTimeoutThread::stop##Name()					\
+{									\
+	active = 0;							\
+	return 0;							\
+}									\
+									\
+bool SwTimeoutThread::is##Name##Expired()				\
+{									\
+	bool expired = false;						\
+									\
+	if (active)							\
+		return isOutsideWindow(&window.start, &window.end);	\
+	return expired;							\
 }
 
-SwActiveThreadBase::~SwActiveThreadBase()
+SW_AKE_TIMER_WINDOW(ChallengeWait, m_challengeWait, m_challengeWaitActive, 0)
+SW_AKE_TIMER_WINDOW(ResponseWait, m_responseWait, m_responseWaitActive, 1)
+SW_AKE_TIMER_WINDOW(ExchangeKeyWait, m_exchangeKeyWait, m_exchangeKeyWaitActive, 2)
+SW_AKE_TIMER_WINDOW(RttReadyWait, m_rttReadyWait, m_rttReadyWaitActive, 3)
+SW_AKE_TIMER_WINDOW(RttSetupWait, m_rttSetupWait, m_rttSetupWaitActive, 4)
+SW_AKE_TIMER_WINDOW(RttTestWait, m_rttTestWait, m_rttTestWaitActive, 5)
+SW_AKE_TIMER_WINDOW(RttVerifyWait, m_rttVerifyWait, m_rttVerifyWaitActive, 6)
+SW_AKE_TIMER_WINDOW(RttExchangeKeyWait, m_rttExchangeKeyWait,
+		    m_rttExchangeKeyWaitActive, 7)
+SW_AKE_TIMER_WINDOW(SrmWait, m_srmWait, m_srmWaitActive, 8)
+
+int SwTimeoutThread::stopTimers()
 {
-	if (m_active)
-		swThreadClearActiveCopy(this);
-	join();
+	stopChallengeWait();
+	stopResponseWait();
+	stopRttReadyWait();
+	stopExchangeKeyWait();
+	stopRttSetupWait();
+	stopRttTestWait();
+	stopRttVerifyWait();
+	stopRttExchangeKeyWait();
+	stopSrmWait();
+	stopMoveRttReadyWait();
+	stopMoveRttExchangeKeyWait();
+	return stopMoveSrmWait();
 }
 
-SwTimeoutThread::SwTimeoutThread(uint32_t arg)
-	: SwActiveThreadBase(arg, 4)
-{
-	m_timeoutWords[0] = 0;
-	m_timeoutWords[1] = 0;
-	m_timeoutWords[2] = 0;
-	m_timeoutWords[3] = 0;
-	m_timeoutWords[4] = 0;
-	m_timeoutWords[5] = 0;
-	m_timeoutWords[6] = 0;
-	m_timeoutWords[7] = 0;
-	m_timeoutWords[8] = 0;
-	m_timeoutWords[9] = 0;
-	m_timeoutWords[10] = 0;
-	m_timeoutWords[11] = 0;
-	m_timeoutWords[12] = 0;
-	m_timeoutWords[13] = 0;
-	m_timeoutWords[14] = 0;
-	m_timeoutWords[15] = 0;
-	m_timeoutWords[16] = 0;
-	m_timeoutWords[17] = 0;
-	m_timeoutFlags[0] = 0;
-	m_timeoutFlags[1] = 0;
-	m_timeoutFlags[2] = 0;
-	m_timeoutFlags[3] = 0;
-	m_timeoutFlags[4] = 0;
-	m_timeoutFlags[5] = 0;
-	m_timeoutFlags[6] = 0;
-	m_timeoutFlags[7] = 0;
-	m_timeoutFlags[8] = 0;
-	m_timeoutExtra[0].start = 0;
-	m_timeoutExtra[0].end = 0;
-	m_timeoutExtra[0].flag = 0;
-	m_timeoutExtra[1].start = 0;
-	m_timeoutExtra[1].end = 0;
-	m_timeoutExtra[1].flag = 0;
-	m_timeoutExtra[2].start = 0;
-	m_timeoutExtra[2].end = 0;
-	m_timeoutExtra[2].flag = 0;
-}
-
-extern "C" int swByteClearCopy11(void *self);
-extern "C" int swByteClearCopy12(void *self);
-extern "C" int swTimeoutInitCopy12(void *self);
-extern "C" int swByteClearCopy04(void *self);
-extern "C" int swByteClearCopy05(void *self);
-extern "C" int swByteClearCopy09(void *self);
-extern "C" int swTimeoutInitCopy09(void *self);
-extern "C" int g_swTimeoutPollMs;
-extern "C" int swTimeoutOutsideWindowCopy01(void *self);
-extern "C" int swTimeoutOutsideWindowCopy02(void *self);
-extern "C" int swTimeoutOutsideWindowCopy03(void *self);
-extern "C" int swTimeoutOutsideWindowCopy04(void *self);
-extern "C" int swTimeoutOutsideWindowCopy05(void *self);
-extern "C" int swTimeoutOutsideWindowCopy06(void *self);
-extern "C" int swTimeoutOutsideWindowCopy07(void *self);
-extern "C" int swTimeoutOutsideWindowCopy08(void *self);
-extern "C" int swTimeoutOutsideWindowCopy09(void *self);
-extern "C" int swTimeoutOutsideWindowCopy10(void *self);
-extern "C" int swTimeoutOutsideWindowCopy11(void *self);
-extern "C" int swTimeoutOutsideWindowCopy12(void *self);
-
-int SwTimeoutThread::run()
-{
-	m_result = 0;
-	while (m_active) {
-		if (swTimeoutOutsideWindowCopy01(this) != 0 ||
-		    swTimeoutOutsideWindowCopy02(this) != 0 ||
-		    swTimeoutOutsideWindowCopy03(this) != 0 ||
-		    swTimeoutOutsideWindowCopy04(this) != 0 ||
-		    swTimeoutOutsideWindowCopy05(this) != 0 ||
-		    swTimeoutOutsideWindowCopy06(this) != 0 ||
-		    swTimeoutOutsideWindowCopy07(this) != 0 ||
-		    swTimeoutOutsideWindowCopy08(this) != 0 ||
-		    swTimeoutOutsideWindowCopy10(this) != 0 ||
-		    swTimeoutOutsideWindowCopy11(this) != 0)
-			((SwTimeoutStateOps *)this)->handleTimeoutStateA();
-		if (swTimeoutOutsideWindowCopy09(this) != 0 ||
-		    swTimeoutOutsideWindowCopy12(this) != 0)
-			((SwTimeoutStateOps *)this)->handleTimeoutStateB();
-		if (m_result == 0)
-			swSleepMs(g_swTimeoutPollMs);
-	}
-	return m_active;
-}
-
-int SwTimeoutThread::resetTimeoutState()
+void SwTimeoutThread::onAuthTimeout()
 {
 	m_active = 0;
-	clearTimeoutFlags();
-	m_value = 1;
+	m_result = 1031;
+	stopTimers();
+	m_session->notifyAuthTimeout(m_result);
+}
+
+void SwTimeoutThread::onSrmTimeout()
+{
+	m_active = 0;
+	m_result = 1032;
+	stopTimers();
+	m_session->notifySrmTimeout(m_result);
+}
+
+int SwTimeoutThread::reset()
+{
+	m_active = 0;
+	stopTimers();
+	m_state = 1;
 	return 1;
 }
 
-int SwTimeoutThread::handleTimeoutStateAlt(uint32_t *message)
+SW_AKE_TIMER_WINDOW(MoveRttReadyWait, m_moveRttReadyWait,
+		    m_moveRttReadyWait.active, 9)
+SW_AKE_TIMER_WINDOW(MoveRttExchangeKeyWait, m_moveRttExchangeKeyWait,
+		    m_moveRttExchangeKeyWait.active, 10)
+SW_AKE_TIMER_WINDOW(MoveSrmWait, m_moveSrmWait, m_moveSrmWait.active, 11)
+
+#undef SW_AKE_TIMER_WINDOW
+
+SwTimeoutThread::SwTimeoutThread(SwAkeSessionBase *session)
+	: SwActiveThreadBase(session, 4)
 {
-	int result;
-
-	if (m_value == 0x2000000 || (result = (int)m_value) == 0x1000000) {
-		if (message[0] == 2) {
-			swByteClearCopy11(this);
-			swByteClearCopy04(this);
-			swByteClearCopy12(this);
-			swTimeoutInitCopy12(this);
-			return (int)(m_value = 0x800000);
-		}
-		return ((SwTimeoutStateOps *)this)->resetTimeoutState();
-	}
-	return result;
-}
-
-int SwTimeoutThread::handleTimeoutState(uint32_t *message)
-{
-	int result;
-
-	if (m_value == 0x400000 || (result = (int)m_value) == 0x40000) {
-		if (message[0] == 2) {
-			swByteClearCopy05(this);
-			swByteClearCopy04(this);
-			swByteClearCopy09(this);
-			swTimeoutInitCopy09(this);
-			return (int)(m_value = 0x800000);
-		}
-		return ((SwTimeoutStateOps *)this)->resetTimeoutState();
-	}
-	return result;
+	m_challengeWait.start = 0;
+	m_challengeWait.end = 0;
+	m_responseWait.start = 0;
+	m_responseWait.end = 0;
+	m_exchangeKeyWait.start = 0;
+	m_exchangeKeyWait.end = 0;
+	m_rttReadyWait.start = 0;
+	m_rttReadyWait.end = 0;
+	m_rttSetupWait.start = 0;
+	m_rttSetupWait.end = 0;
+	m_rttTestWait.start = 0;
+	m_rttTestWait.end = 0;
+	m_rttVerifyWait.start = 0;
+	m_rttVerifyWait.end = 0;
+	m_rttExchangeKeyWait.start = 0;
+	m_rttExchangeKeyWait.end = 0;
+	m_srmWait.start = 0;
+	m_srmWait.end = 0;
+	m_challengeWaitActive = 0;
+	m_responseWaitActive = 0;
+	m_exchangeKeyWaitActive = 0;
+	m_rttReadyWaitActive = 0;
+	m_rttSetupWaitActive = 0;
+	m_rttTestWaitActive = 0;
+	m_rttVerifyWaitActive = 0;
+	m_rttExchangeKeyWaitActive = 0;
+	m_srmWaitActive = 0;
+	m_moveRttReadyWait.start = 0;
+	m_moveRttReadyWait.end = 0;
+	m_moveRttReadyWait.active = 0;
+	m_moveRttExchangeKeyWait.start = 0;
+	m_moveRttExchangeKeyWait.end = 0;
+	m_moveRttExchangeKeyWait.active = 0;
+	m_moveSrmWait.start = 0;
+	m_moveSrmWait.end = 0;
+	m_moveSrmWait.active = 0;
 }
 
 SwTimeoutThread::~SwTimeoutThread()
 {
 	if (m_active)
-		swThreadClearActiveCopy(this);
+		deactivate();
 	join();
+}
+
+int SwTimeoutThread::run()
+{
+	m_result = 0;
+	while (m_active) {
+		if (isChallengeWaitExpired() || isResponseWaitExpired() ||
+		    isExchangeKeyWaitExpired() || isRttReadyWaitExpired() ||
+		    isRttSetupWaitExpired() || isRttTestWaitExpired() ||
+		    isRttVerifyWaitExpired() || isRttExchangeKeyWaitExpired() ||
+		    isMoveRttReadyWaitExpired() ||
+		    isMoveRttExchangeKeyWaitExpired())
+			onAuthTimeout();
+		if (isSrmWaitExpired() || isMoveSrmWaitExpired())
+			onSrmTimeout();
+		if (m_result == 0)
+			swSleepMs(50);
+	}
+	return m_active;
+}
+
+int SwTimeoutThread::prepare()
+{
+	int err = init();
+
+	stopTimers();
+	return err;
+}
+
+uint32_t SwTimeoutThread::onChallengeSent()
+{
+	if (m_state == 1) {
+		startChallengeWait();
+		startResponseWait();
+		m_state = 0x10000;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onChallengeReceived()
+{
+	if (m_state == 0x10000) {
+		stopChallengeWait();
+		m_state = 0x20000;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onResponseReceived()
+{
+	if (m_state == 0x20000) {
+		stopResponseWait();
+		m_state = 2;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onRttReadySent()
+{
+	if (m_state == 4) {
+		startRttSetupWait();
+		m_state = 0x80000;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onRttSetupReceived()
+{
+	if (m_state == 0x80000) {
+		stopRttSetupWait();
+		startRttTestWait();
+		m_state = 0x100000;
+	} else if (m_state == 0x200000) {
+		stopRttVerifyWait();
+		startRttTestWait();
+		m_state = 0x100000;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onRttTestReceived()
+{
+	if (m_state == 0x100000) {
+		stopRttTestWait();
+		startRttVerifyWait();
+		m_state = 0x200000;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onExchangeKeyReceived(const int *srmCheck)
+{
+	if (m_state == 0x400000 || m_state == 0x40000) {
+		if (*srmCheck == 2) {
+			stopRttReadyWait();
+			stopExchangeKeyWait();
+			stopRttExchangeKeyWait();
+			startSrmWait();
+			m_state = 0x800000;
+		} else {
+			return reset();
+		}
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onSrmReceived()
+{
+	if (m_state == 0x800000)
+		return reset();
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onMoveInitiateSent()
+{
+	if (m_state == 1)
+		m_state = 0x20;
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onMoveInitiateAccepted()
+{
+	if (m_state == 1 || m_state == 0x20)
+		m_state = 1;
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onMoveFinalizeSent()
+{
+	if (m_state == 1 || m_state == 0x80)
+		m_state = 0x80;
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onMoveCompleteSent()
+{
+	if (m_state == 0x80)
+		return reset();
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onResponseSent(uint8_t isMove)
+{
+	if (m_state == 2) {
+		if (isMove) {
+			startExchangeKeyWait();
+			startMoveRttReadyWait();
+			m_state = 0x1000000;
+		} else {
+			startExchangeKeyWait();
+			startRttReadyWait();
+			m_state = 0x40000;
+		}
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onRttReadyReceived(uint8_t isMove)
+{
+	if (isMove) {
+		if (m_state == 0x1000000) {
+			stopExchangeKeyWait();
+			stopMoveRttReadyWait();
+			m_state = 4;
+		}
+	} else if (m_state == 0x40000) {
+		stopExchangeKeyWait();
+		stopRttReadyWait();
+		m_state = 4;
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onRttVerifyReceived(uint8_t isMove)
+{
+	if (m_state == 0x200000) {
+		if (isMove) {
+			stopRttVerifyWait();
+			startMoveRttExchangeKeyWait();
+			m_state = 0x2000000;
+		} else {
+			stopRttVerifyWait();
+			startRttExchangeKeyWait();
+			m_state = 0x400000;
+		}
+	}
+	return m_state;
+}
+
+uint32_t SwTimeoutThread::onMvExchangeKeyReceived(const int *srmCheck)
+{
+	if (m_state == 0x2000000 || m_state == 0x1000000) {
+		if (*srmCheck == 2) {
+			stopMoveRttReadyWait();
+			stopExchangeKeyWait();
+			stopMoveRttExchangeKeyWait();
+			startMoveSrmWait();
+			m_state = 0x800000;
+		} else {
+			return reset();
+		}
+	}
+	return m_state;
 }
 
 /* ---- SwWorkerThreadBase ---- */
@@ -514,7 +688,7 @@ int SwAkeTcpChannel::recvRaw(void *outBuf, unsigned int *outLen,
 		uint8_t frameType = m_rxBuf[0];
 		uint16_t payloadLenBe = 0;
 		memcpy(&payloadLenBe, m_rxBuf + 1, 2);
-		uint16_t payloadLen = swSwap16(payloadLenBe);
+		uint16_t payloadLen = swHtons(payloadLenBe);
 		bool full = hasFullFrame(payloadLen);
 
 		if (!full && m_ttlEnabled != 0) {
@@ -562,11 +736,14 @@ int SwAkeTcpChannel::recvRaw(void *outBuf, unsigned int *outLen,
 	return err;
 }
 
-int SwAkeTcpChannel::getPeerTtl()
+int SwAkeTcpChannel::getPeerTtl(uint8_t *outTtl)
 {
-	if (!m_ttlEnabled)
-		return 1;
-	return m_ttlProbe.getPeerTtl();
+	int err;
+
+	*outTtl = 0;
+	err = 0;
+	*outTtl = m_ttlProbe.getPeerTtl();
+	return err;
 }
 
 int SwAkeTcpChannel::getLocalAddress(SwNetAddress &out)
@@ -2346,124 +2523,9 @@ extern "C" unsigned long long g_swMaskEfd8 = 0;
 extern "C" unsigned long long g_swMaskEfe0 = 0;
 extern "C" unsigned long long g_swMaskEfe8 = 0;
 extern "C" unsigned long long g_swMaskEfd0 = 0;
-extern "C" unsigned long long g_swMaskMoveExtension = 0x100000000000ull;
-extern "C" unsigned long long g_swMaskMvFinalize = 0x4000ull;
-extern "C" unsigned long long g_swMaskChallengeCmd = 0x1ull;
-extern "C" unsigned long long g_swMaskRttSetup = 0x1000ull;
-extern "C" unsigned long long g_swMaskMovePhase = 0x20ull;
-extern "C" unsigned long long g_swMaskMoveB = 0x800000000ull;
-extern "C" unsigned long long g_swMaskMoveC = 0x400000000ull;
-extern "C" unsigned long long g_swMaskMoveD = 0x2000000000ull;
-extern "C" unsigned long long g_swMaskMoveE = 0x200000000ull;
-extern "C" unsigned long long g_swMaskMoveF = 0x1000000000ull;
-extern "C" unsigned long long g_swMaskMoveA = 0x100000000ull;
-extern "C" unsigned long long g_swMaskResponseCmd = 0x2ull;
-extern "C" unsigned long long g_swMaskMvInit = 0x2000ull;
-extern "C" unsigned long long g_swMaskRttReady = 0x80ull;
-extern "C" unsigned long long g_swMaskRttSetupCmd = 0x100ull;
-extern "C" unsigned long long g_swMaskRttTest = 0x200ull;
-extern "C" unsigned long long g_swMaskRttVerify = 0x400ull;
-extern "C" unsigned long long g_swMaskSrm = 0x8ull;
-extern "C" unsigned long long g_swMaskBgSrmRsp = 0x20000000ull;
-extern "C" unsigned long long g_swMaskContentKeyReqRsp = 0x100000ull;
-extern "C" unsigned long long g_swMaskMoveExtensionRsp = 0x80000000ull;
-extern "C" unsigned long long g_swMaskChallengeRsp = 0x10000ull;
-extern "C" unsigned long long g_swMaskRejectRsp = 0x40000000ull;
-extern "C" unsigned long long g_swMaskRttReadyRsp = 0x200000ull;
-extern "C" unsigned long long g_swMaskExchangeKeyRsp = 0x40000ull;
-extern "C" unsigned long long g_swMaskMoveExtensionB = 0x20000000000ull;
-extern "C" unsigned long long g_swMaskMoveExtensionC = 0x10000000000ull;
-extern "C" unsigned long long g_swMaskMoveExtensionD = 0x80000000000ull;
-extern "C" unsigned long long g_swMaskMoveExtensionE = 0x8000000000ull;
-extern "C" unsigned long long g_swMaskMoveExtensionF = 0x40000000000ull;
-extern "C" unsigned long long g_swMaskCapabilityExch = 0x4000000000ull;
-extern "C" unsigned long long g_swMaskRttSetupRsp = 0x400000ull;
-extern "C" unsigned long long g_swMaskResponseRsp = 0x20000ull;
-extern "C" unsigned long long g_swMaskCapabilityExchRsp = 0x8000ull;
-extern "C" unsigned long long g_swMaskRttTestRsp = 0x2000000ull;
-extern "C" unsigned long long g_swMaskRttVerifyRsp = 0x4000000ull;
-extern "C" unsigned long long g_swMaskRttVerifyReadyRsp = 0x8000000ull;
-extern "C" unsigned long long g_swMaskCapabilityExchResponse = 0x10000000ull;
-extern "C" unsigned long long g_swMaskSrmRsp = 0x80000ull;
-extern "C" unsigned long long g_swMaskStatusRsp = 0x1000000ull;
-extern "C" unsigned long long g_swMaskStatusCmd = 0x40ull;
 extern "C" const uint32_t g_swChallengeBaseLen = 8;
 extern "C" unsigned long long g_swMaskEe90 = 0;
-extern "C" unsigned long long g_swMaskEeb8 = 0;
-extern "C" unsigned long long g_swMaskEe98 = 0;
-extern "C" unsigned long long g_swMaskEeb0 = 0;
-extern "C" unsigned long long g_swMaskEea8 = 0;
-extern "C" unsigned long long g_swMaskEec0 = 0;
-extern "C" unsigned long long g_swMaskEd68 = 0;
-extern "C" unsigned long long g_swMaskEe60 = 0;
-extern "C" unsigned long long g_swMaskEe58 = 0;
-extern "C" unsigned long long g_swMaskEfa8 = 0;
-extern "C" unsigned long long g_swMaskEe78 = 0;
-extern "C" unsigned long long g_swMaskEfc8 = 0;
-extern "C" unsigned long long g_swMaskEea0 = 0;
 
 /* mask literals for the per-type macro constructors */
-extern "C" unsigned long long g_swMaskCtor01 = 0x800ull;
 extern "C" unsigned char g_swAkeSubfnParamNone = 0xFF;
-extern "C" unsigned char g_swAkeStatusGateFlag = 0xFF;
 extern "C" unsigned char g_swAkeSubfnParamOne = 1;
-extern "C" const unsigned char g_swAkeBytePairProcedure = 1;
-extern "C" const unsigned short g_swAkeBytePairPayloadLen = 27;
-extern "C" const unsigned char g_swAkeBytePairStatus = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairFrameType = 9;
-extern "C" const unsigned char g_swAkeBytePairVersionHi = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairVersionLo = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairCtype = 34;
-extern "C" const unsigned char g_swAkeBytePairSubfunction = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairLabel = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairExchKey = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairInfoFlag = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairExchKeyType = 0xFF;
-extern "C" const unsigned char g_swAkeBytePairSubfnParam = 0xFF;
-extern "C" const unsigned short g_swAkeMoveTriplePayloadLen = 35;
-extern "C" const unsigned char g_swAkeMoveTripleCtype = 36;
-extern "C" const unsigned char g_swAkeUnitModeByte = 0xFF;
-extern "C" const unsigned char g_swAkeByteValueR3 = 1;
-extern "C" const unsigned short g_swAkeByteValuePayloadLen = 9;
-extern "C" const unsigned char g_swAkeByteValueCtype = 40;
-extern "C" unsigned long long g_swMaskCtor02 = 0x10ull;
-extern "C" unsigned long long g_swMaskCtor03 = 0x100000000000ull;
-extern "C" unsigned long long g_swMaskCtor04 = 0x4000ull;
-extern "C" unsigned long long g_swMaskCtor05 = 0x1ull;
-extern "C" unsigned long long g_swMaskCtor06 = 0x1000ull;
-extern "C" unsigned long long g_swMaskCtor07 = 0x20ull;
-extern "C" unsigned long long g_swMaskCtor08 = 0x4ull;
-extern "C" unsigned long long g_swMaskCtor09 = 0x800000000ull;
-extern "C" unsigned long long g_swMaskCtor10 = 0x400000000ull;
-extern "C" unsigned long long g_swMaskCtor11 = 0x2000000000ull;
-extern "C" unsigned long long g_swMaskCtor12 = 0x200000000ull;
-extern "C" unsigned long long g_swMaskCtor13 = 0x1000000000ull;
-extern "C" unsigned long long g_swMaskCtor14 = 0x100000000ull;
-extern "C" unsigned long long g_swMaskCtor15 = 0x2ull;
-extern "C" unsigned long long g_swMaskCtor16 = 0x2000ull;
-extern "C" unsigned long long g_swMaskCtor17 = 0x80ull;
-extern "C" unsigned long long g_swMaskCtor18 = 0x100ull;
-extern "C" unsigned long long g_swMaskCtor19 = 0x200ull;
-extern "C" unsigned long long g_swMaskCtor20 = 0x400ull;
-extern "C" unsigned long long g_swMaskCtor21 = 0x8ull;
-extern "C" unsigned long long g_swMaskCtor22 = 0x400000ull;
-extern "C" unsigned long long g_swMaskCtor23 = 0x20000000ull;
-extern "C" unsigned long long g_swMaskCtor24 = 0x100000ull;
-extern "C" unsigned long long g_swMaskCtor25 = 0x80000000ull;
-extern "C" unsigned long long g_swMaskCtor26 = 0x10000ull;
-extern "C" unsigned long long g_swMaskCtor27 = 0x40000000ull;
-extern "C" unsigned long long g_swMaskCtor28 = 0x200000ull;
-extern "C" unsigned long long g_swMaskCtor29 = 0x40000ull;
-extern "C" unsigned long long g_swMaskCtor30 = 0x20000000000ull;
-extern "C" unsigned long long g_swMaskCtor31 = 0x10000000000ull;
-extern "C" unsigned long long g_swMaskCtor32 = 0x80000000000ull;
-extern "C" unsigned long long g_swMaskCtor33 = 0x8000000000ull;
-extern "C" unsigned long long g_swMaskCtor34 = 0x40000000000ull;
-extern "C" unsigned long long g_swMaskCtor36 = 0x1000000ull;
-extern "C" unsigned long long g_swMaskCtor37 = 0x20000ull;
-extern "C" unsigned long long g_swMaskCtor38 = 0x8000ull;
-extern "C" unsigned long long g_swMaskCtor39 = 0x2000000ull;
-extern "C" unsigned long long g_swMaskCtor40 = 0x4000000ull;
-extern "C" unsigned long long g_swMaskCtor41 = 0x8000000ull;
-extern "C" unsigned long long g_swMaskCtor42 = 0x10000000ull;
-extern "C" unsigned long long g_swMaskCtor43 = 0x80000ull;

@@ -377,7 +377,7 @@ public:
 	virtual int getExchangeKeyLabel(uint32_t *outLabel, uint8_t sessionId) = 0;
 	virtual int setRemoteKey(uint8_t sessionId, uint8_t keyType,
 				 const void *pub20, const void *sig40) = 0;
-	virtual int setExchangeKey(uint8_t sessionId, uint8_t keyType, int unusedArg,
+	virtual int setExchangeKey(uint8_t sessionId, uint8_t keyType, const void *deviceIdObj,
 				   const void *kx12, uint8_t label, uint8_t flags) = 0;
 	virtual int clearSinkKey(uint8_t sessionId, uint8_t keyType) = 0;
 	virtual void deleteSinkKey(uint8_t sessionId, uint8_t keyType) = 0;
@@ -475,7 +475,7 @@ public:
 	virtual int getExchangeKeyLabel(uint32_t *outLabel, uint8_t sessionId);
 	virtual int setRemoteKey(uint8_t sessionId, uint8_t keyType,
 				 const void *pub20, const void *sig40);
-	virtual int setExchangeKey(uint8_t sessionId, uint8_t keyType, int unusedArg,
+	virtual int setExchangeKey(uint8_t sessionId, uint8_t keyType, const void *deviceIdObj,
 				   const void *kx12, uint8_t label, uint8_t flags);
 	virtual int clearSinkKey(uint8_t sessionId, uint8_t keyType);
 	virtual void deleteSinkKey(uint8_t sessionId, uint8_t keyType);

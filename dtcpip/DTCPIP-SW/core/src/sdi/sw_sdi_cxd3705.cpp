@@ -590,10 +590,10 @@ int SdiDeviceCXD3705::setRemoteKey(uint8_t sessionId, uint8_t keyType,
 	return (req.status != 0) ? 1 : 0;
 }
 
-int SdiDeviceCXD3705::setExchangeKey(uint8_t sessionId, uint8_t keyType, int unusedArg,
+int SdiDeviceCXD3705::setExchangeKey(uint8_t sessionId, uint8_t keyType, const void *deviceIdObj,
 				     const void *kx12, uint8_t label, uint8_t flags)
 {
-	(void)unusedArg;
+	(void)deviceIdObj;
 	if (!kx12)
 		return 5;
 

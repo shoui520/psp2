@@ -619,7 +619,7 @@ uint32_t SdiBufferCXD3705::scanPacketHeaders(uint32_t addr, uint32_t len, uint8_
 		if (m_hdrAccumLen >= 4) {
 			uint32_t raw = 0;
 			memcpy(&raw, m_hdrAccum, 4);
-			total += swSwap32(raw) + m_chunkAlign;
+			total += swNtohl(raw) + m_chunkAlign;
 			*outPartial = 0;
 			m_hdrAccumLen = 0;
 		}

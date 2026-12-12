@@ -577,7 +577,7 @@ int SwContent::request(SwNetAddress *uri, unsigned char label,
 		return 5;
 	SwSinkAkeSession *active = NULL;
 	if (findActiveMoveSession(&active, *addr, label) == 0 && active != NULL)
-		return active->sendMoveFinalizeOnActive(message);
+		return active->sendMoveFinalize(message);
 	return finalize(uri, message);
 }
 
@@ -616,7 +616,7 @@ int SwContent::complete(SwNetAddress *uri, unsigned char state)
 
 	SwSinkAkeSession *active = NULL;
 	if (findActiveMoveSession(&active, *addr, state) == 0 && active != NULL)
-		return active->sendMoveCompleteOnActive(state);
+		return active->sendMoveComplete(state);
 
 	SwScopedLock guard;
 

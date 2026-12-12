@@ -661,8 +661,10 @@ struct SwLocalTime {
 int swStringToUpper(SwString &str);
 int swStringToLower(SwString &str);
 void swStringTrim(SwString &str);
-uint32_t swSwap32(uint32_t val);
-uint16_t swSwap16(uint16_t val);
+uint32_t swHtonl(uint32_t val);
+uint16_t swHtons(uint16_t val);
+uint32_t swNtohl(uint32_t val);
+uint16_t swNtohs(uint16_t val);
 int swSleepMs(int ms);
 int swYield(void);
 void swSleepCancelable(int stepMs, unsigned int totalMs, const volatile uint8_t *runFlag);

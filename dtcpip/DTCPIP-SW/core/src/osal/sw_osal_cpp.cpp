@@ -5,6 +5,7 @@
 
 #include "sw_osal_cpp.h"
 #include "../ake/sw_ake_transport.h"
+#include "../ake/sw_ake_packet.h"
 
 #include <rtc.h>
 #include <stdio.h>
@@ -1029,7 +1030,7 @@ int SwSocket::getLocalAddress(SwNetAddress &out)
 		return 209;
 	SwMwNetFormatAddress(SCE_NET_AF_INET, &sa.in.sin_addr, ipStr, sizeof(ipStr));
 	SwString host(ipStr);
-	return out.set(host, swSwap16(sa.in.sin_port));
+	return out.set(host, swHtons(sa.in.sin_port));
 }
 
 int SwSocket::getPeerAddressString(SwString &out)
@@ -1053,7 +1054,7 @@ int SwSocket::getPeerAddress(SwNetAddress &out)
 		return 209;
 	SwMwNetFormatAddress(SCE_NET_AF_INET, &sa.in.sin_addr, ipStr, sizeof(ipStr));
 	SwString host(ipStr);
-	return out.set(host, swSwap16(sa.in.sin_port));
+	return out.set(host, swHtons(sa.in.sin_port));
 }
 
 bool SwSocket::setIpTtl(uint8_t ttl)
@@ -1128,7 +1129,7 @@ int SwTcpClientSocket::connect(const SwNetAddress &addr, const int *cancelFlag, 
 	if (SwMwNetParseAddress(SCE_NET_AF_INET, host.c_str(), &sa.in.sin_addr) != 0)
 		return 214;
 	sa.in.sin_family = SCE_NET_AF_INET;
-	sa.in.sin_port = swSwap16(port);
+	sa.in.sin_port = swHtons(port);
 	if (swNetSocketConnectTimeout(m_fd, &sa.generic, sizeof(sa.in),
 				      timeoutMs, m_epollId, cancelFlag) != 0)
 		return 205;
@@ -1152,7 +1153,7 @@ int SwTcpServerSocket::listen(const SwNetAddress &addr, uint8_t flag, int backlo
 	memset(&sa, 0, sizeof(sa));
 	if (addr.isAnyHost()) {
 		sa.in.sin_family = SCE_NET_AF_INET;
-		sa.in.sin_port = swSwap16(addr.port());
+		sa.in.sin_port = swHtons(addr.port());
 	} else {
 		SwString host;
 		uint16_t port = 0;
@@ -1363,13 +1364,6 @@ int SwThread::join()
 	return 0;
 }
 
-/* the shared activity-flag clear used by thread teardown paths (+0x84) */
-extern "C" int swThreadClearActiveCopy(void *self)
-{
-	((SwActiveThreadBase *)self)->m_active = 0;
-	return 0;
-}
-
 /* ---- Utility helpers ---- */
 
 /* SceLibc character-class and case-conversion tables. */
@@ -1463,20 +1457,26 @@ void swStringTrim(SwString &str)
 	}
 }
 
-uint32_t swSwap32(uint32_t val)
+uint32_t swHtonl(uint32_t val)
 {
 	return (val << 24) | ((val & 0x0000FF00u) << 8) |
 	       ((val & 0x00FF0000u) >> 8) | (val >> 24);
 }
 
-uint16_t swSwap16(uint16_t val)
+uint16_t swHtons(uint16_t val)
 {
 	return (uint16_t)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
 }
 
-extern "C" unsigned short swSwap16Copy2(unsigned short val)
+uint32_t swNtohl(uint32_t val)
 {
-	return (unsigned short)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
+	return (val << 24) | ((val & 0x0000FF00u) << 8) |
+	       ((val & 0x00FF0000u) >> 8) | (val >> 24);
+}
+
+uint16_t swNtohs(uint16_t val)
+{
+	return (uint16_t)(((val << 8) & 0xff00u) | ((val >> 8) & 0xffu));
 }
 
 extern "C" int swSleepMsCopy(int ms)
@@ -1559,461 +1559,295 @@ extern "C" unsigned int swGetTickMsCopy01(void *unused)
 	return swGetTickMs();
 }
 
-extern "C" int swTimeWindowInitCopy(void *unused, unsigned int *outNow,
-				    int *outEnd, unsigned int *addA,
-				    unsigned int *addB)
-{
-	int result;
-
-	*outNow = swGetTickMsCopy01(unused);
-	result = (int)(*outNow + *addA + *addB);
-	*outEnd = result;
-	return result;
-}
-
-extern "C" int swTimeOutsideWindowCopy(void *unused, unsigned int *start,
-				       unsigned int *end)
-{
-	unsigned char result = 0;
-	unsigned int now = swGetTickMsCopy01(NULL);
-
-	(void)unused;
-	if (*end >= *start) {
-		if (*start > now || now >= *end)
-			result = 1;
-	} else if (now >= *end && *start > now) {
-		result = 1;
-	}
-	return result;
-}
-
 /* timeout table: 12 start/end pairs with a per-slot enable byte */
 extern "C" const uint32_t g_swTimeoutDurations[12];
 extern "C" const uint32_t g_swTimeoutUnit;
 
-extern "C" int swByteClearCopy02(void *self);
-extern "C" int swByteClearCopy03(void *self);
-extern "C" int swByteClearCopy04(void *self);
-extern "C" int swByteClearCopy05(void *self);
-extern "C" int swByteClearCopy06(void *self);
-extern "C" int swByteClearCopy07(void *self);
-extern "C" int swByteClearCopy08(void *self);
-extern "C" int swByteClearCopy09(void *self);
-extern "C" int swByteClearCopy10(void *self);
-extern "C" int swByteClearCopy11(void *self);
-extern "C" int swByteClearCopy12(void *self);
-extern "C" int swByteClearCopy13(void *self);
 
-extern "C" int swTimeoutOutsideWindowCopy01(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[0] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[0], &timeout->m_timeoutWords[1]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy02(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[1] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[2], &timeout->m_timeoutWords[3]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy03(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[2] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[4], &timeout->m_timeoutWords[5]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy04(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[3] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[6], &timeout->m_timeoutWords[7]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy05(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[4] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[8], &timeout->m_timeoutWords[9]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy06(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[5] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[10], &timeout->m_timeoutWords[11]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy07(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[6] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[12], &timeout->m_timeoutWords[13]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy08(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[7] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[14], &timeout->m_timeoutWords[15]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy09(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutFlags[8] != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutWords[16], &timeout->m_timeoutWords[17]);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy10(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutExtra[0].flag != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutExtra[0].start, &timeout->m_timeoutExtra[0].end);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy11(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutExtra[1].flag != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutExtra[1].start, &timeout->m_timeoutExtra[1].end);
-	return result;
-}
-
-extern "C" int swTimeoutOutsideWindowCopy12(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	unsigned char result = 0;
-
-	if (timeout->m_timeoutExtra[2].flag != 0)
-		result = (unsigned char)swTimeOutsideWindowCopy(self,
-				&timeout->m_timeoutExtra[2].start, &timeout->m_timeoutExtra[2].end);
-	return result;
-}
-
-extern "C" const uint32_t g_swAkeFrameHeaderSize = 4;
+/* AKE frame and packet constants, in the order Sony laid them out */
+const uint16_t g_swAkeControlLength = 8;
 extern "C" const uint32_t g_swAkeAkeHeaderSize = 7;
+const uint32_t g_swAkeControlMinLength = 2;
+const uint64_t SW_AKE_CHALLENGE_CMD = 0x1ull;
+const uint64_t SW_AKE_RESPONSE_CMD = 0x2ull;
+const uint64_t SW_AKE_EXCHANGE_KEY_CMD = 0x4ull;
+const uint64_t SW_AKE_SRM_CMD = 0x8ull;
+const uint64_t SW_AKE_AKE_CANCEL_CMD = 0x10ull;
+const uint64_t SW_AKE_CONTENT_KEY_REQ_CMD = 0x20ull;
+const uint64_t SW_AKE_STATUS_CMD = 0x40ull;
+const uint64_t SW_AKE_RTT_READY_CMD = 0x80ull;
+const uint64_t SW_AKE_RTT_SETUP_CMD = 0x100ull;
+const uint64_t SW_AKE_RTT_TEST_CMD = 0x200ull;
+const uint64_t SW_AKE_RTT_VERIFY_CMD = 0x400ull;
+const uint64_t SW_AKE_BG_RTT_INITIATE_CMD = 0x800ull;
+const uint64_t SW_AKE_CONT_KEY_CONF_CMD = 0x1000ull;
+const uint64_t SW_AKE_CHALLENGE_RSP = 0x10000ull;
+const uint64_t SW_AKE_RESPONSE_RSP = 0x20000ull;
+const uint64_t SW_AKE_EXCHANGE_KEY_RSP = 0x40000ull;
+const uint64_t SW_AKE_SRM_RSP = 0x80000ull;
+const uint64_t SW_AKE_AKE_CANCEL_RSP = 0x100000ull;
+const uint64_t SW_AKE_CONTENT_KEY_REQ_RSP = 0x200000ull;
+const uint64_t SW_AKE_STATUS_RSP = 0x400000ull;
+const uint64_t SW_AKE_REJECTED_RSP = 0x1000000ull;
+const uint64_t SW_AKE_RTT_READY_RSP = 0x2000000ull;
+const uint64_t SW_AKE_RTT_SETUP_RSP = 0x4000000ull;
+const uint64_t SW_AKE_RTT_TEST_RSP = 0x8000000ull;
+const uint64_t SW_AKE_RTT_VERIFY_RSP = 0x10000000ull;
+const uint64_t SW_AKE_BG_RTT_INITIATE_RSP = 0x20000000ull;
+const uint64_t SW_AKE_CONT_KEY_CONF_RSP = 0x40000000ull;
+const uint64_t SW_AKE_RESPONSE2_CMD = 0x2000ull;
+const uint64_t SW_AKE_CAPABILITY_REQ_CMD = 0x4000ull;
+const uint64_t SW_AKE_RESPONSE2_RSP = 0x8000ull;
+const uint64_t SW_AKE_CAPABILITY_REQ_RSP = 0x80000000ull;
+const uint64_t SW_AKE_MV_INITIATE_RSP_CMD = 0x100000000ull;
+const uint64_t SW_AKE_MV_EXCHANGE_KEY_CMD = 0x200000000ull;
+const uint64_t SW_AKE_MV_CONT_KEY_CONF_CMD = 0x400000000ull;
+const uint64_t SW_AKE_MV_CANCEL_CMD = 0x800000000ull;
+const uint64_t SW_AKE_MV_FINALIZE_CMD = 0x1000000000ull;
+const uint64_t SW_AKE_MV_COMPLETE_CMD = 0x2000000000ull;
+const uint64_t SW_AKE_MV_INITIATE_RSP_RSP = 0x4000000000ull;
+const uint64_t SW_AKE_MV_EXCHANGE_KEY_RSP = 0x8000000000ull;
+const uint64_t SW_AKE_MV_CONT_KEY_CONF_RSP = 0x10000000000ull;
+const uint64_t SW_AKE_MV_CANCEL_RSP = 0x20000000000ull;
+const uint64_t SW_AKE_MV_FINALIZE_RSP = 0x40000000000ull;
+const uint64_t SW_AKE_MV_COMPLETE_RSP = 0x80000000000ull;
+const uint64_t SW_AKE_MV_INITIATE_CMD = 0x100000000000ull;
+const uint8_t SwAkeFrameBase::TYPE = 1;
+extern "C" const uint32_t g_swAkeFrameHeaderSize = 4;
+const uint8_t SwAkeCommand::STATUS = 0xf;
+const uint16_t SwAkeStatusCmd::LENGTH = 8;
+const uint8_t SwAkeStatusCmd::CTYPE = 1;
+const uint16_t SwAkeBgRttInitiateCmd::LENGTH = 8;
+const uint8_t SwAkeBgRttInitiateCmd::SUBFUNCTION = 0x90;
+const uint16_t SwAkeCancelCmd::LENGTH = 8;
+const uint8_t SwAkeCancelCmd::SUBFUNCTION = 0xc0;
+const uint16_t SwAkeMvInitiateCmd::LENGTH = 0x34;
+const uint8_t SwAkeMvInitiateCmd::SUBFUNCTION = 0x20;
+const uint16_t SwAkeCapabilityReqCmd::LENGTH = 8;
+const uint8_t SwAkeCapabilityReqCmd::SUBFUNCTION = 0x82;
+const uint16_t SwAkeChallengeCmd::LENGTH = 0x70;
+const uint8_t SwAkeChallengeCmd::SUBFUNCTION = 1;
+const uint32_t SwAkeChallengeCmd::BODY_LENGTH = 0x68;
+const uint16_t SwAkeContKeyConfCmd::LENGTH = 0x22;
+const uint8_t SwAkeContKeyConfCmd::SUBFUNCTION = 0x13;
+const uint32_t SwAkeContKeyConfCmd::BODY_LENGTH = 0x1a;
+const uint16_t SwAkeContentKeyReqCmd::LENGTH = 8;
+const uint8_t SwAkeContentKeyReqCmd::SUBFUNCTION = 0x80;
+const uint16_t SwAkeExchangeKeyCmd::LENGTH = 0x16;
+const uint8_t SwAkeExchangeKeyCmd::SUBFUNCTION = 3;
+const uint32_t SwAkeExchangeKeyCmd::LABEL_SIZE = 1;
+const uint32_t SwAkeExchangeKeyCmd::CIPHER_ALGORITHM_SIZE = 1;
+const uint32_t SwAkeExchangeKeyCmd::KEY_SIZE = 12;
+const uint32_t SwAkeExchangeKeyCmd::BODY_LENGTH = 0xe;
+const uint16_t SwAkeMvCancelCmd::LENGTH = 9;
+const uint8_t SwAkeMvCancelCmd::SUBFUNCTION = 0x28;
+const uint32_t SwAkeMvCancelCmd::BODY_LENGTH = 1;
+const uint16_t SwAkeMvContKeyConfCmd::LENGTH = 0x23;
+const uint8_t SwAkeMvContKeyConfCmd::SUBFUNCTION = 0x24;
+const uint32_t SwAkeMvContKeyConfCmd::BODY_LENGTH = 0x1b;
+const uint16_t SwAkeMvCompleteCmd::LENGTH = 9;
+const uint8_t SwAkeMvCompleteCmd::SUBFUNCTION = 0x23;
+const uint32_t SwAkeMvCompleteCmd::BODY_LENGTH = 1;
+const uint16_t SwAkeMvExchangeKeyCmd::LENGTH = 0x16;
+const uint8_t SwAkeMvExchangeKeyCmd::SUBFUNCTION = 0x21;
+const uint32_t SwAkeMvExchangeKeyCmd::LABEL_SIZE = 1;
+const uint32_t SwAkeMvExchangeKeyCmd::CIPHER_ALGORITHM_SIZE = 1;
+const uint32_t SwAkeMvExchangeKeyCmd::KEY_SIZE = 12;
+const uint32_t SwAkeMvExchangeKeyCmd::BODY_LENGTH = 0xe;
+const uint16_t SwAkeMvFinalizeCmd::LENGTH = 0x1b;
+const uint8_t SwAkeMvFinalizeCmd::SUBFUNCTION = 0x22;
+const uint32_t SwAkeMvFinalizeCmd::BODY_LENGTH = 0x13;
+const uint16_t SwAkeMvInitiateRspCmd::LENGTH = 8;
+const uint8_t SwAkeMvInitiateRspCmd::SUBFUNCTION = 0xa0;
+const uint16_t SwAkeResponseCmd::LENGTH = 0x5b;
+const uint8_t SwAkeResponseCmd::SUBFUNCTION = 2;
+const uint32_t SwAkeResponseCmd::BODY_LENGTH = 0x53;
+const uint16_t SwAkeResponse2Cmd::LENGTH = 0x64;
+const uint8_t SwAkeResponse2Cmd::SUBFUNCTION = 5;
+const uint32_t SwAkeResponse2Cmd::BODY_LENGTH = 0x5c;
+const uint16_t SwAkeRttReadyCmd::LENGTH = 8;
+const uint8_t SwAkeRttReadyCmd::SUBFUNCTION = 0x91;
+const uint16_t SwAkeRttSetupCmd::LENGTH = 0xa;
+const uint8_t SwAkeRttSetupCmd::SUBFUNCTION = 0x11;
+const uint32_t SwAkeRttSetupCmd::BODY_LENGTH = 2;
+const uint16_t SwAkeRttTestCmd::LENGTH = 0x12;
+const uint8_t SwAkeRttTestCmd::SUBFUNCTION = 0x12;
+const uint32_t SwAkeRttTestCmd::BODY_LENGTH = 0xa;
+const uint16_t SwAkeRttVerifyCmd::LENGTH = 8;
+const uint8_t SwAkeRttVerifyCmd::SUBFUNCTION = 0x92;
+const uint8_t SwAkeSrmCmd::SUBFUNCTION = 4;
+const uint8_t SwAkeResponse::CTYPE = 9;
+const uint16_t SwAkeStatusRsp::LENGTH = 8;
+const uint8_t SwAkeStatusRsp::CTYPE = 0xc;
+const uint8_t SwAkeStatusRsp::SUBFUNCTION = 0xff;
+const uint8_t SwAkeStatusRsp::DEPENDENT = 0xff;
+const uint8_t SwAkeStatusRsp::AKE_LABEL = 0xff;
+const uint8_t SwAkeStatusRsp::NUMBER = 0xf;
+const uint8_t SwAkeStatusRsp::STATUS = 1;
+const uint16_t SwAkeBgRttInitiateRsp::LENGTH = 8;
+const uint8_t SwAkeBgRttInitiateRsp::SUBFUNCTION = 0x90;
+const uint8_t SwAkeBgRttInitiateRsp::DEPENDENT = 1;
+const uint16_t SwAkeCancelRsp::LENGTH = 8;
+const uint8_t SwAkeCancelRsp::SUBFUNCTION = 0xc0;
+const uint8_t SwAkeCancelRsp::DEPENDENT = 1;
+const uint16_t SwAkeCapabilityReqRsp::LENGTH = 0xc;
+const uint8_t SwAkeCapabilityReqRsp::SUBFUNCTION = 0x82;
+const uint16_t SwAkeChallengeRsp::LENGTH = 8;
+const uint8_t SwAkeChallengeRsp::SUBFUNCTION = 1;
+const uint8_t SwAkeChallengeRsp::DEPENDENT = 1;
+const uint16_t SwAkeContKeyConfRsp::LENGTH = 0x22;
+const uint8_t SwAkeContKeyConfRsp::SUBFUNCTION = 0x13;
+const uint16_t SwAkeContentKeyReqRsp::LENGTH = 0x14;
+const uint8_t SwAkeContentKeyReqRsp::SUBFUNCTION = 0x80;
+const uint16_t SwAkeExchangeKeyRsp::LENGTH = 8;
+const uint8_t SwAkeExchangeKeyRsp::SUBFUNCTION = 3;
+const uint16_t SwAkeMvCancelRsp::LENGTH = 9;
+const uint8_t SwAkeMvCancelRsp::SUBFUNCTION = 0x28;
+const uint8_t SwAkeMvCancelRsp::DEPENDENT = 1;
+const uint16_t SwAkeMvContKeyConfRsp::LENGTH = 0x23;
+const uint8_t SwAkeMvContKeyConfRsp::SUBFUNCTION = 0x24;
+const uint16_t SwAkeMvCompleteRsp::LENGTH = 9;
+const uint8_t SwAkeMvCompleteRsp::SUBFUNCTION = 0x23;
+const uint16_t SwAkeMvExchangeKeyRsp::LENGTH = 8;
+const uint8_t SwAkeMvExchangeKeyRsp::SUBFUNCTION = 0x21;
+const uint16_t SwAkeMvFinalizeRsp::LENGTH = 0x1b;
+const uint8_t SwAkeMvFinalizeRsp::SUBFUNCTION = 0x22;
+const uint16_t SwAkeMvInitiateRspRsp::LENGTH = 8;
+const uint8_t SwAkeMvInitiateRspRsp::SUBFUNCTION = 0xa0;
+const uint8_t SwAkeControlFrame::CTYPE = 8;
+const uint16_t SwAkeRejectedRsp::LENGTH = 8;
+const uint8_t SwAkeRejectedRsp::CTYPE = 0xa;
+const uint8_t SwAkeRejectedRsp::ANY_OTHER_ERROR = 7;
+const uint8_t SwAkeRejectedRsp::NO_MORE_AUTHENTICATION = 1;
+const uint8_t SwAkeRejectedRsp::AUTHENTICATION_FAILED = 2;
+const uint8_t SwAkeRejectedRsp::NO_INFORMATION = 15;
+const uint16_t SwAkeResponseRsp::LENGTH = 8;
+const uint8_t SwAkeResponseRsp::SUBFUNCTION = 2;
+const uint8_t SwAkeResponseRsp::DEPENDENT = 1;
+const uint16_t SwAkeResponse2Rsp::LENGTH = 8;
+const uint8_t SwAkeResponse2Rsp::SUBFUNCTION = 5;
+const uint8_t SwAkeResponse2Rsp::DEPENDENT = 1;
+const uint16_t SwAkeRttReadyRsp::LENGTH = 8;
+const uint8_t SwAkeRttReadyRsp::SUBFUNCTION = 0x91;
+const uint8_t SwAkeRttReadyRsp::EXCHANGE_KEY = 8;
+const uint8_t SwAkeRttReadyRsp::DEPENDENT = 1;
+const uint16_t SwAkeRttSetupRsp::LENGTH = 0xa;
+const uint8_t SwAkeRttSetupRsp::SUBFUNCTION = 0x11;
+const uint8_t SwAkeRttSetupRsp::EXCHANGE_KEY = 8;
+const uint16_t SwAkeRttTestRsp::LENGTH = 0x12;
+const uint8_t SwAkeRttTestRsp::SUBFUNCTION = 0x12;
+const uint8_t SwAkeRttTestRsp::EXCHANGE_KEY = 8;
+const uint16_t SwAkeRttVerifyRsp::LENGTH = 0x12;
+const uint8_t SwAkeRttVerifyRsp::SUBFUNCTION = 0x92;
+const uint8_t SwAkeRttVerifyRsp::EXCHANGE_KEY = 8;
+const uint16_t SwAkeSrmRsp::LENGTH = 8;
+const uint8_t SwAkeSrmRsp::SUBFUNCTION = 4;
+const uint8_t SwAkeSrmRsp::AKE_PROCEDURE = 4;
+const uint8_t SwAkeSrmRsp::DEPENDENT = 1;
+const uint8_t SwAkePacket::CATEGORY = 0;
+const uint8_t SwAkePacket::AKE_ID = 0;
+uint8_t g_swAkeStrictCheck = 0;
+const uint64_t SW_AKE_NO_PACKET = 0;
+const uint8_t SwAkeFrameBase::RESERVED = 0;
+const uint8_t SwAkeCommand::CTYPE = 0;
+const uint8_t SwAkeCommand::NUMBER = 0;
+const uint32_t SwAkeStatusCmd::BODY_LENGTH = 0;
+const uint32_t SwAkeBgRttInitiateCmd::BODY_LENGTH = 0;
+const uint8_t SwAkeCancelCmd::DEPENDENT_HIGH = 0;
+const uint32_t SwAkeCancelCmd::BODY_LENGTH = 0;
+const uint32_t SwAkeCapabilityReqCmd::BODY_LENGTH = 0;
+const uint8_t SwAkeChallengeCmd::DEPENDENT_HIGH = 0;
+const uint8_t SwAkeContKeyConfCmd::AKE_PROCEDURE = 0;
+const uint8_t SwAkeContKeyConfCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeContKeyConfCmd::DEPENDENT = 0;
+const uint8_t SwAkeContKeyConfCmd::AKE_LABEL = 0;
+const uint8_t SwAkeMvCancelCmd::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvCancelCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvCancelCmd::DEPENDENT_HIGH = 0;
+const uint8_t SwAkeMvCancelCmd::AKE_LABEL = 0;
+const uint8_t SwAkeMvContKeyConfCmd::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvContKeyConfCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvContKeyConfCmd::DEPENDENT = 0;
+const uint8_t SwAkeMvContKeyConfCmd::AKE_LABEL = 0;
+const uint8_t SwAkeMvCompleteCmd::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvCompleteCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvCompleteCmd::DEPENDENT = 0;
+const uint8_t SwAkeMvCompleteCmd::AKE_LABEL = 0;
+const uint8_t SwAkeMvFinalizeCmd::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvFinalizeCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvFinalizeCmd::DEPENDENT = 0;
+const uint8_t SwAkeMvFinalizeCmd::AKE_LABEL = 0;
+const uint8_t SwAkeMvInitiateRspCmd::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvInitiateRspCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvInitiateRspCmd::DEPENDENT = 0;
+const uint32_t SwAkeMvInitiateRspCmd::BODY_LENGTH = 0;
+const uint8_t SwAkeResponseCmd::DEPENDENT_HIGH = 0;
+const uint8_t SwAkeResponseCmd::RESERVED_BITS = 0;
+const uint8_t SwAkeResponse2Cmd::DEPENDENT_HIGH = 0;
+const uint8_t SwAkeResponse2Cmd::RESERVED_BITS = 0;
+const uint32_t SwAkeResponse2Cmd::CAPABILITY_HIGH = 0;
+const uint8_t SwAkeRttReadyCmd::DEPENDENT_HIGH = 0;
+const uint32_t SwAkeRttReadyCmd::BODY_LENGTH = 0;
+const uint32_t SwAkeRttVerifyCmd::BODY_LENGTH = 0;
+const uint8_t SwAkeSrmCmd::EXCHANGE_KEY = 0;
+const uint8_t SwAkeSrmCmd::DEPENDENT_HIGH = 0;
+const uint8_t SwAkeResponse::NUMBER = 0;
+const uint8_t SwAkeResponse::STATUS = 0;
+const uint8_t SwAkeStatusRsp::STATUS_NONE = 0;
+const uint8_t SwAkeBgRttInitiateRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeBgRttInitiateRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeBgRttInitiateRsp::DEPENDENT_NONE = 0;
+const uint8_t SwAkeCancelRsp::DEPENDENT_NONE = 0;
+const uint8_t SwAkeCapabilityReqRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeCapabilityReqRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeCapabilityReqRsp::DEPENDENT_HIGH = 0;
+const uint8_t SwAkeCapabilityReqRsp::AKE_LABEL = 0;
+const uint32_t SwAkeCapabilityReqRsp::CAPABILITY_HIGH = 0;
+const uint8_t SwAkeChallengeRsp::DEPENDENT_NONE = 0;
+const uint8_t SwAkeContKeyConfRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeContKeyConfRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeContKeyConfRsp::DEPENDENT = 0;
+const uint8_t SwAkeContKeyConfRsp::AKE_LABEL = 0;
+const uint8_t SwAkeContentKeyReqRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeContentKeyReqRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeContentKeyReqRsp::DEPENDENT = 0;
+const uint8_t SwAkeContentKeyReqRsp::AKE_LABEL = 0;
+const uint8_t SwAkeContentKeyReqRsp::CIPHER_ALGORITHM = 0;
+const uint8_t SwAkeContentKeyReqRsp::RESERVED_BYTE = 0;
+const uint8_t SwAkeContentKeyReqRsp::RESERVED_FLAGS = 0;
+const uint8_t SwAkeExchangeKeyRsp::DEPENDENT = 0;
+const uint8_t SwAkeMvCancelRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvCancelRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvCancelRsp::DEPENDENT_NONE = 0;
+const uint8_t SwAkeMvCancelRsp::AKE_LABEL = 0;
+const uint8_t SwAkeMvContKeyConfRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvContKeyConfRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvContKeyConfRsp::DEPENDENT = 0;
+const uint8_t SwAkeMvContKeyConfRsp::AKE_LABEL = 0;
+const uint8_t SwAkeMvCompleteRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvCompleteRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvCompleteRsp::DEPENDENT = 0;
+const uint8_t SwAkeMvCompleteRsp::AKE_LABEL = 0;
+const uint8_t SwAkeMvExchangeKeyRsp::DEPENDENT = 0;
+const uint8_t SwAkeMvFinalizeRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvFinalizeRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvFinalizeRsp::DEPENDENT = 0;
+const uint8_t SwAkeMvFinalizeRsp::AKE_LABEL = 0;
+const uint8_t SwAkeMvInitiateRspRsp::AKE_PROCEDURE = 0;
+const uint8_t SwAkeMvInitiateRspRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeMvInitiateRspRsp::DEPENDENT = 0;
+const uint8_t SwAkeResponseRsp::DEPENDENT_NONE = 0;
+const uint8_t SwAkeRttReadyRsp::EXCHANGE_KEY_NONE = 0;
+const uint8_t SwAkeRttReadyRsp::DEPENDENT_NONE = 0;
+const uint8_t SwAkeRttSetupRsp::EXCHANGE_KEY_NONE = 0;
+const uint8_t SwAkeRttSetupRsp::DEPENDENT = 0;
+const uint8_t SwAkeRttTestRsp::EXCHANGE_KEY_NONE = 0;
+const uint8_t SwAkeRttTestRsp::DEPENDENT = 0;
+const uint8_t SwAkeRttVerifyRsp::EXCHANGE_KEY_NONE = 0;
+const uint8_t SwAkeRttVerifyRsp::DEPENDENT = 0;
+const uint8_t SwAkeSrmRsp::EXCHANGE_KEY = 0;
+const uint8_t SwAkeSrmRsp::DEPENDENT_NONE = 0;
 
-/* per-slot timeout window initializers */
-extern "C" int swTimeoutInitCopy01(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
 
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[0], (int *)&timeout->m_timeoutWords[1],
-			     (unsigned int *)&g_swTimeoutDurations[0],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[0] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy02(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[2], (int *)&timeout->m_timeoutWords[3],
-			     (unsigned int *)&g_swTimeoutDurations[1],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[1] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy03(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[4], (int *)&timeout->m_timeoutWords[5],
-			     (unsigned int *)&g_swTimeoutDurations[2],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[2] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy04(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[6], (int *)&timeout->m_timeoutWords[7],
-			     (unsigned int *)&g_swTimeoutDurations[3],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[3] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy05(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[8], (int *)&timeout->m_timeoutWords[9],
-			     (unsigned int *)&g_swTimeoutDurations[4],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[4] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy06(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[10], (int *)&timeout->m_timeoutWords[11],
-			     (unsigned int *)&g_swTimeoutDurations[5],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[5] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy07(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[12], (int *)&timeout->m_timeoutWords[13],
-			     (unsigned int *)&g_swTimeoutDurations[6],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[6] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy08(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[14], (int *)&timeout->m_timeoutWords[15],
-			     (unsigned int *)&g_swTimeoutDurations[7],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[7] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy09(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutWords[16], (int *)&timeout->m_timeoutWords[17],
-			     (unsigned int *)&g_swTimeoutDurations[8],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutFlags[8] = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy10(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutExtra[0].start, (int *)&timeout->m_timeoutExtra[0].end,
-			     (unsigned int *)&g_swTimeoutDurations[9],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutExtra[0].flag = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy11(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutExtra[1].start, (int *)&timeout->m_timeoutExtra[1].end,
-			     (unsigned int *)&g_swTimeoutDurations[10],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutExtra[1].flag = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutInitCopy12(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-
-	swTimeWindowInitCopy(self, &timeout->m_timeoutExtra[2].start, (int *)&timeout->m_timeoutExtra[2].end,
-			     (unsigned int *)&g_swTimeoutDurations[11],
-			     (unsigned int *)&g_swTimeoutUnit);
-	timeout->m_timeoutExtra[2].flag = 1;
-	return 1;
-}
-
-extern "C" int swTimeoutStateAdvanceCopy01(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 1) {
-		swTimeoutInitCopy01(self);
-		swTimeoutInitCopy02(self);
-		timeout->m_value = 0x10000;
-		return 0x10000;
-	}
-	return result;
-}
-
-
-extern "C" int swTimeoutStateAdvanceCopy02(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 4) {
-		swTimeoutInitCopy05(self);
-		timeout->m_value = 0x80000;
-		return 0x80000;
-	}
-	return result;
-}
-
-extern "C" int swTimeoutStateAdvanceCopy03(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 0x100000) {
-		swByteClearCopy07(self);
-		swTimeoutInitCopy07(self);
-		timeout->m_value = 0x200000;
-		return 0x200000;
-	}
-	return result;
-}
-
-extern "C" int swTimeoutStateAdvanceCopy04(void *self)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result;
-
-	if (timeout->m_value == 0x80000) {
-		swByteClearCopy06(self);
-		swTimeoutInitCopy06(self);
-		timeout->m_value = 0x100000;
-		return 0x100000;
-	}
-	result = (int)timeout->m_value;
-	if (result == 0x200000) {
-		swByteClearCopy08(self);
-		swTimeoutInitCopy06(self);
-		timeout->m_value = 0x100000;
-		return 0x100000;
-	}
-	return result;
-}
-
-extern "C" int swTimeoutStateAdvanceCopy05(void *self, unsigned char flag)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 2) {
-		if (flag != 0) {
-			swTimeoutInitCopy03(self);
-			swTimeoutInitCopy10(self);
-			timeout->m_value = 0x1000000;
-			return 0x1000000;
-		}
-		swTimeoutInitCopy03(self);
-		swTimeoutInitCopy04(self);
-		timeout->m_value = 0x40000;
-		return 0x40000;
-	}
-	return result;
-}
-
-extern "C" int swTimeoutStateAdvanceCopy06(void *self, unsigned char flag)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result = (int)timeout->m_value;
-
-	if (result == 0x200000) {
-		if (flag != 0) {
-			swByteClearCopy08(self);
-			swTimeoutInitCopy11(self);
-			timeout->m_value = 0x2000000;
-			return 0x2000000;
-		}
-		swByteClearCopy08(self);
-		swTimeoutInitCopy08(self);
-		timeout->m_value = 0x400000;
-		return 0x400000;
-	}
-	return result;
-}
-
-extern "C" int swTimeoutStateAdvanceCopy07(void *self, unsigned char flag)
-{
-	SwTimeoutThread *timeout = (SwTimeoutThread *)self;
-	int result;
-
-	if (flag != 0) {
-		result = (int)timeout->m_value;
-		if (result == 0x1000000) {
-			swByteClearCopy04(self);
-			swByteClearCopy11(self);
-			timeout->m_value = 4;
-			return 4;
-		}
-	} else {
-		result = (int)timeout->m_value;
-		if (result == 0x40000) {
-			swByteClearCopy04(self);
-			swByteClearCopy05(self);
-			timeout->m_value = 4;
-			return 4;
-		}
-	}
-	return result;
-}
-
-int SwTimeoutThread::clearTimeoutFlags()
-{
-	swByteClearCopy02(this);
-	swByteClearCopy03(this);
-	swByteClearCopy05(this);
-	swByteClearCopy04(this);
-	swByteClearCopy06(this);
-	swByteClearCopy07(this);
-	swByteClearCopy08(this);
-	swByteClearCopy09(this);
-	swByteClearCopy10(this);
-	swByteClearCopy11(this);
-	swByteClearCopy12(this);
-	return swByteClearCopy13(this);
-}
 
 extern const int g_swInvalidFd = -1;

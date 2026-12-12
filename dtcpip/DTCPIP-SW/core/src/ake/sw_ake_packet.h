@@ -11,571 +11,2239 @@
 #include <string.h>
 #include <new>
 
-/* ---- DTCP-IP AKE packet type bitmask flags (64-bit) ---- */
-enum SwAkePacketTypeBits {
-	SW_AKE_PKT_UNKNOWN              = 0,
-	SW_AKE_PKT_CHALLENGE_CMD        = 1,
-	SW_AKE_PKT_RESPONSE_CMD         = 2,
-	SW_AKE_PKT_EXCHANGE_KEY_CMD     = 4,
-	SW_AKE_PKT_SRM_CMD              = 8,
-	SW_AKE_PKT_CONTENT_KEY_REQ_CMD  = 16,
-	SW_AKE_PKT_RTT_READY_CMD        = 0x80,
-	SW_AKE_PKT_AKE_STATUS_CMD       = 0x40,
-	SW_AKE_PKT_RTT_SETUP_CMD        = 0x100,
-	SW_AKE_PKT_RTT_TEST_CMD         = 0x200,
-	SW_AKE_PKT_RTT_VERIFY_CMD       = 0x400,
-	SW_AKE_PKT_RTT_VERIFY_READY_CMD = 0x800,
-	SW_AKE_PKT_CAPABILITY_EXCH_CMD  = 0x8000,
-	SW_AKE_PKT_BG_SRM_CMD           = 0x200000000ULL,
-	SW_AKE_PKT_MV_INIT_CMD          = 0x2000,
-	SW_AKE_PKT_MV_FINALIZE_CMD      = 0x4000,
-	SW_AKE_PKT_CHALLENGE_RSP        = 0x10000,
-	SW_AKE_PKT_RESPONSE_RSP         = 0x20000,
-	SW_AKE_PKT_EXCHANGE_KEY_RSP     = 0x40000,
-	SW_AKE_PKT_SRM_RSP              = 0x80000,
-	SW_AKE_PKT_CONTENT_KEY_REQ_RSP  = 0x100000,
-	SW_AKE_PKT_RTT_READY_RSP        = 0x200000,
-	SW_AKE_PKT_RTT_SETUP_RSP        = 0x400000,
-	SW_AKE_PKT_AKE_STATUS_RSP       = 0x1000000,
-	SW_AKE_PKT_RTT_TEST_RSP         = 0x2000000,
-	SW_AKE_PKT_RTT_VERIFY_RSP       = 0x4000000,
-	SW_AKE_PKT_RTT_VERIFY_READY_RSP = 0x8000000,
-	SW_AKE_PKT_CAPABILITY_EXCH_RSP  = 0x10000000,
-	SW_AKE_PKT_BG_SRM_RSP           = 0x20000000,
-	SW_AKE_PKT_REJECT_RSP           = 0x40000000
-};
+/* ---- AKE packet type bits (SwAkePacket::typeMask) ----
+ * One bit per concrete packet class; commands and responses of the same
+ * subfunction have separate bits. */
+extern const uint64_t SW_AKE_NO_PACKET;		/* 0 */
+extern const uint64_t SW_AKE_CHALLENGE_CMD;		/* 0x1 */
+extern const uint64_t SW_AKE_RESPONSE_CMD;		/* 0x2 */
+extern const uint64_t SW_AKE_EXCHANGE_KEY_CMD;		/* 0x4 */
+extern const uint64_t SW_AKE_SRM_CMD;			/* 0x8 */
+extern const uint64_t SW_AKE_AKE_CANCEL_CMD;		/* 0x10 */
+extern const uint64_t SW_AKE_CONTENT_KEY_REQ_CMD;	/* 0x20 */
+extern const uint64_t SW_AKE_STATUS_CMD;		/* 0x40 */
+extern const uint64_t SW_AKE_RTT_READY_CMD;		/* 0x80 */
+extern const uint64_t SW_AKE_RTT_SETUP_CMD;		/* 0x100 */
+extern const uint64_t SW_AKE_RTT_TEST_CMD;		/* 0x200 */
+extern const uint64_t SW_AKE_RTT_VERIFY_CMD;		/* 0x400 */
+extern const uint64_t SW_AKE_BG_RTT_INITIATE_CMD;	/* 0x800 */
+extern const uint64_t SW_AKE_CONT_KEY_CONF_CMD;		/* 0x1000 */
+extern const uint64_t SW_AKE_RESPONSE2_CMD;		/* 0x2000 */
+extern const uint64_t SW_AKE_CAPABILITY_REQ_CMD;	/* 0x4000 */
+extern const uint64_t SW_AKE_RESPONSE2_RSP;		/* 0x8000 */
+extern const uint64_t SW_AKE_CHALLENGE_RSP;		/* 0x10000 */
+extern const uint64_t SW_AKE_RESPONSE_RSP;		/* 0x20000 */
+extern const uint64_t SW_AKE_EXCHANGE_KEY_RSP;		/* 0x40000 */
+extern const uint64_t SW_AKE_SRM_RSP;			/* 0x80000 */
+extern const uint64_t SW_AKE_AKE_CANCEL_RSP;		/* 0x100000 */
+extern const uint64_t SW_AKE_CONTENT_KEY_REQ_RSP;	/* 0x200000 */
+extern const uint64_t SW_AKE_STATUS_RSP;		/* 0x400000 */
+extern const uint64_t SW_AKE_REJECTED_RSP;		/* 0x1000000 */
+extern const uint64_t SW_AKE_RTT_READY_RSP;		/* 0x2000000 */
+extern const uint64_t SW_AKE_RTT_SETUP_RSP;		/* 0x4000000 */
+extern const uint64_t SW_AKE_RTT_TEST_RSP;		/* 0x8000000 */
+extern const uint64_t SW_AKE_RTT_VERIFY_RSP;		/* 0x10000000 */
+extern const uint64_t SW_AKE_BG_RTT_INITIATE_RSP;	/* 0x20000000 */
+extern const uint64_t SW_AKE_CONT_KEY_CONF_RSP;		/* 0x40000000 */
+extern const uint64_t SW_AKE_CAPABILITY_REQ_RSP;	/* 0x80000000 */
+extern const uint64_t SW_AKE_MV_INITIATE_RSP_CMD;	/* 0x100000000 */
+extern const uint64_t SW_AKE_MV_EXCHANGE_KEY_CMD;	/* 0x200000000 */
+extern const uint64_t SW_AKE_MV_CONT_KEY_CONF_CMD;	/* 0x400000000 */
+extern const uint64_t SW_AKE_MV_CANCEL_CMD;		/* 0x800000000 */
+extern const uint64_t SW_AKE_MV_FINALIZE_CMD;		/* 0x1000000000 */
+extern const uint64_t SW_AKE_MV_COMPLETE_CMD;		/* 0x2000000000 */
+extern const uint64_t SW_AKE_MV_INITIATE_RSP_RSP;	/* 0x4000000000 */
+extern const uint64_t SW_AKE_MV_EXCHANGE_KEY_RSP;	/* 0x8000000000 */
+extern const uint64_t SW_AKE_MV_CONT_KEY_CONF_RSP;	/* 0x10000000000 */
+extern const uint64_t SW_AKE_MV_CANCEL_RSP;		/* 0x20000000000 */
+extern const uint64_t SW_AKE_MV_FINALIZE_RSP;		/* 0x40000000000 */
+extern const uint64_t SW_AKE_MV_COMPLETE_RSP;		/* 0x80000000000 */
+extern const uint64_t SW_AKE_MV_INITIATE_CMD;		/* 0x100000000000 */
 
-/* ---- DTCP-IP AKE subfunction codes ---- */
+/* frame header, AKE header, header-only packet length and the shortest
+ * control-frame payload, in bytes */
+extern "C" const uint32_t g_swAkeFrameHeaderSize;
+extern "C" const uint32_t g_swAkeAkeHeaderSize;
+extern const uint16_t g_swAkeControlLength;
+extern const uint32_t g_swAkeControlMinLength;
+
+/* ---- AKE subfunction and ctype/response codes ---- */
 enum SwAkeSubfunction {
-	SW_AKE_SUBFN_CHALLENGE         = 0x01,
-	SW_AKE_SUBFN_RESPONSE          = 0x02,
-	SW_AKE_SUBFN_EXCHANGE_KEY      = 0x03,
-	SW_AKE_SUBFN_SRM               = 0x04,
-	SW_AKE_SUBFN_CONTENT_KEY_REQ   = 0x05,
-	SW_AKE_SUBFN_CAPABILITY_EXCH   = 0x06,
-	SW_AKE_SUBFN_RTT_READY         = 0x40,
-	SW_AKE_SUBFN_RTT_SETUP         = 0x41,
-	SW_AKE_SUBFN_RTT_TEST          = 0x42,
-	SW_AKE_SUBFN_RTT_VERIFY        = 0x43,
-	SW_AKE_SUBFN_RTT_VERIFY_READY  = 0x44,
-	SW_AKE_SUBFN_MV_INIT           = 0x48,
-	SW_AKE_SUBFN_MV_FINALIZE       = 0x49,
-	SW_AKE_SUBFN_MV_COMPLETE       = 0x4A,
-	SW_AKE_SUBFN_MV_CANCEL         = 0x4B,
-	SW_AKE_SUBFN_AKE_CANCEL        = 0x80,
-	SW_AKE_SUBFN_STATUS            = 0x81
+	SW_AKE_SUBFN_CHALLENGE		= 0x01,
+	SW_AKE_SUBFN_RESPONSE		= 0x02,
+	SW_AKE_SUBFN_EXCHANGE_KEY	= 0x03,
+	SW_AKE_SUBFN_SRM		= 0x04,
+	SW_AKE_SUBFN_RESPONSE2		= 0x05,
+	SW_AKE_SUBFN_RTT_SETUP		= 0x11,
+	SW_AKE_SUBFN_RTT_TEST		= 0x12,
+	SW_AKE_SUBFN_CONT_KEY_CONF	= 0x13,
+	SW_AKE_SUBFN_MV_INITIATE	= 0x20,
+	SW_AKE_SUBFN_MV_EXCHANGE_KEY	= 0x21,
+	SW_AKE_SUBFN_MV_FINALIZE	= 0x22,
+	SW_AKE_SUBFN_MV_COMPLETE	= 0x23,
+	SW_AKE_SUBFN_MV_CONT_KEY_CONF	= 0x24,
+	SW_AKE_SUBFN_MV_CANCEL		= 0x28,
+	SW_AKE_SUBFN_CONTENT_KEY_REQ	= 0x80,
+	SW_AKE_SUBFN_CAPABILITY_REQ	= 0x82,
+	SW_AKE_SUBFN_BG_RTT_INITIATE	= 0x90,
+	SW_AKE_SUBFN_RTT_READY		= 0x91,
+	SW_AKE_SUBFN_RTT_VERIFY		= 0x92,
+	SW_AKE_SUBFN_MV_INITIATE_RSP	= 0xA0,
+	SW_AKE_SUBFN_AKE_CANCEL		= 0xC0
 };
 
-/* ---- SwAkeFrameBase (3-byte DTCP-IP transport header: type + 16-bit big-endian length) ---- */
+enum SwAkeCtype {
+	SW_AKE_CTYPE_CONTROL		= 0x0,
+	SW_AKE_CTYPE_STATUS		= 0x1,
+	SW_AKE_RESPONSE_NOT_IMPLEMENTED	= 0x8,
+	SW_AKE_RESPONSE_ACCEPTED	= 0x9,
+	SW_AKE_RESPONSE_REJECTED	= 0xA,
+	SW_AKE_RESPONSE_STABLE		= 0xC
+};
+
+class SwAkeConfig;
+class SwAkeProcedureInfo;
+
+/* ---- SwAkeFrameBase: the 4-byte DTCP-IP frame header (type, big-endian
+ * length, reserved nibble and ctype/response nibble); vtable 0x8109ADC8 ---- */
 class SwAkeFrameBase {
 public:
-	SwAkeFrameBase(uint32_t frameKind, uint16_t payloadLen, uint8_t frameType,
-		       uint8_t akeProcedure, uint8_t statusCode);
+	SwAkeFrameBase(uint32_t kind, uint16_t length, uint8_t ctype,
+		       uint8_t type, uint8_t reserved);
+
+	virtual int parse() = 0;
 	virtual ~SwAkeFrameBase();
+	virtual int build() = 0;
+	virtual int getFrameHeader(void *out) const;
+	virtual uint8_t type() const;
+	virtual uint16_t length() const;
+	virtual uint8_t reserved() const;
+	virtual uint8_t ctype() const;
+	virtual int serialize(uint8_t *out, uint32_t *size) const = 0;
+	virtual bool isAkeFrame() const;
+	virtual bool isControlFrame() const;
+	virtual bool isCommandType() const;
+	virtual bool isResponseType() const;
+	virtual SwString toString(uint8_t indent) const;
 
-	virtual int serialize(uint8_t **outBuf, uint32_t *outLen);
-	virtual int build();
-
-	virtual int parse(const uint8_t *buf, uint32_t len);
-	virtual int getFrameHeader(void *out4, uint32_t *offset) const;
-	virtual uint16_t payloadLength() const { return m_payloadLen; }
-	virtual uint8_t frameType() const { return m_frameType; }
-	virtual uint8_t akeProcedure() const { return m_akeProcedure; }
-	virtual int serializeHeaders(uint8_t *out, uint32_t *offset) const = 0;
-	virtual bool isAkeFrame() const { return m_frameKind == 0; }
-	virtual bool isControlFrame() const { return m_frameKind == 1; }
-	virtual uint8_t statusCode() const { return m_statusCode; }
-
-	const uint8_t *wireData() const { return m_wireBuf; }
-	bool hasHdr4() const;
-
-	int parseFrameHeader(const uint8_t *buf, uint32_t len);
 	int buildFrameHeader();
+	int parseFrameHeader(const uint8_t *data, uint32_t size);
+	int getFrameHeader(void *out, uint32_t *offset) const;
+	bool hasFrameHeader() const;
+
+	static int create(SwAkeFrameBase **out, const uint8_t *data,
+			  uint32_t size);
+	static bool isValidCtype(uint8_t value);
+
+	static const uint8_t TYPE;
+	static const uint8_t RESERVED;
 
 protected:
-	__attribute__((always_inline)) void resetWire()
-	{
-		delete[] m_wireBuf;
-		m_wireBuf = NULL;
-	}
-
-	uint32_t m_frameKind;		/* +0x04 */
-	uint8_t m_frameType;		/* +0x08 */
-	uint8_t : 8;	/* +0x09 */
-	uint16_t m_payloadLen;		/* +0x0A */
-	uint8_t m_akeProcedure;		/* +0x0C */
-	uint8_t m_statusCode;		/* +0x0D */
-	uint8_t : 8;	/* +0x0E */
-	uint8_t : 8;	/* +0x0F */
-	uint8_t *m_hdr4;		/* +0x10 */
-	uint8_t *m_wireBuf;		/* +0x14 */
+	uint32_t m_kind;		/* +0x04: 0 AKE frame, 1 control frame */
+	uint8_t m_type;			/* +0x08 */
+	uint16_t m_length;		/* +0x0A */
+	uint8_t m_reserved;		/* +0x0C */
+	uint8_t m_ctype;		/* +0x0D */
+	uint8_t *m_frameHeader;		/* +0x10: built/parsed 4-byte header */
 };
 
-/* ---- SwAkeControlFrame (raw frame, vtable 0x8109C604) ----
- * The frame base's wire slot (+0x14) holds the source packet interface; the
- * derived words are the payload pointer/size the caller passed, the array the
- * build allocates and the serialized length. */
-class SwAkeControlFrame : public SwAkeFrameBase {
-public:
-	__attribute__((always_inline)) void *source() const
-	{
-		return m_wireBuf;
-	}
-	__attribute__((always_inline)) void setSource(void *source)
-	{
-		m_wireBuf = static_cast<uint8_t *>(source);
-	}
-
-	void *m_payload;		/* +0x18 */
-	void *m_payloadSize;		/* +0x1C */
-	uint8_t *m_payloadArray;	/* +0x20 */
-	uint32_t m_payloadLength;	/* +0x24 */
-};
-
-/* ---- SwAkePacket (7-byte AKE command/response header + optional payload) ---- */
-/* the payload word pair every concrete packet keeps at +0x30/+0x34; the parsed
- * per-type packets reuse the same two words for their body pointers/extents, so
- * the base accessors read them through SwAkePacketData (defined below) */
-class SwAkePacketData;
-
+/* ---- SwAkePacket: the 7-byte AKE header (category/AKE_ID, subfunction,
+ * AKE_procedure, exchange_key, subfunction-dependent, AKE_label,
+ * number/status) over the frame header; vtable 0x8109ABB4 ---- */
 class SwAkePacket : public SwAkeFrameBase {
 public:
-	SwAkePacket(uint64_t typeMask, uint16_t payloadLen, uint8_t frameType,
-		    uint8_t ctypeOrResponse, uint8_t subfunction, uint8_t akeLabel,
-		    uint8_t exchKey, uint8_t akeInfoLen, uint8_t exchKeyType,
-		    uint8_t subfnParam, uint8_t akeProcedure, uint8_t statusCode,
-		    uint8_t versionHi, uint8_t versionLo);
+	SwAkePacket(uint64_t typeMask, uint16_t length, uint8_t ctype,
+		    uint8_t subfunction, uint8_t akeProcedure,
+		    uint8_t exchangeKey, uint8_t dependent, uint8_t akeLabel,
+		    uint8_t number, uint8_t status, uint8_t type,
+		    uint8_t reserved, uint8_t category, uint8_t akeId);
 	virtual ~SwAkePacket();
 
-	virtual int build() = 0;
-	virtual int parse(const uint8_t *buf, uint32_t len) = 0;
-	virtual int serializeHeaders(uint8_t *out, uint32_t *offset) const;
-	virtual int getAkeHeader(void *out7) const;
-	int getAkeHeader(void *out7, uint32_t *offset) const;
-
-	/* per-TU out-of-line copies of build() */
-	static int buildCopy01(SwAkePacket *packet);
-	static int buildCopy02(SwAkePacket *packet);
-	static int buildCopy03(SwAkePacket *packet);
-	static int buildCopy04(SwAkePacket *packet);
-	static int buildCopy05(SwAkePacket *packet);
-	static int buildCopy06(SwAkePacket *packet);
-	static int buildCopy07(SwAkePacket *packet);
-	static int buildCopy08(SwAkePacket *packet);
-	static int buildCopy09(SwAkePacket *packet);
-	static int buildCopy10(SwAkePacket *packet);
-	static int buildCopy11(SwAkePacket *packet);
-	static int buildCopy12(SwAkePacket *packet);
-	static int buildCopy13(SwAkePacket *packet);
-	static int buildCopy14(SwAkePacket *packet);
-	static int buildCopy15(SwAkePacket *packet);
-	static int buildCopy16(SwAkePacket *packet);
-	static int buildCopy17(SwAkePacket *packet);
-	static int buildCopy18(SwAkePacket *packet);
-	static int buildCopy19(SwAkePacket *packet);
-
-	uint64_t typeMask() const { return m_typeMask; }
-	__attribute__((always_inline)) uint64_t rawTypeMask() const
-	{
-		return m_typeMask;
-	}
-	uint8_t versionHi() const { return m_versionHi; }
-	uint8_t versionLo() const { return m_versionLo; }
-	uint8_t ctype() const { return m_ctype; }
-	uint8_t subfunction() const { return m_subfunction; }
-	uint8_t akeLabel() const { return m_akeLabel; }
-	uint8_t exchangeKeyByte() const { return m_exchKey; }
-	uint8_t akeInfoFlag() const { return m_akeInfoFlag; }
-	uint8_t exchKeyType() const { return m_exchKeyType; }
-	uint8_t subfnParam() const { return m_subfnParam; }
-	__attribute__((always_inline)) const uint8_t *akeHeader() const
-	{
-		return m_akeHdr7;
-	}
-	__attribute__((always_inline)) uint8_t rawSubfunction() const
-	{
-		return m_subfunction;
-	}
-	__attribute__((always_inline)) uint8_t rawAkeLabel() const
-	{
-		return m_akeLabel;
-	}
-	__attribute__((always_inline)) uint8_t rawExchangeKey() const
-	{
-		return m_exchKey;
-	}
-	__attribute__((always_inline)) uint8_t rawAkeInfoFlag() const
-	{
-		return m_akeInfoFlag;
-	}
-	__attribute__((always_inline)) uint8_t rawCtype() const
-	{
-		return m_ctype;
-	}
-	__attribute__((always_inline)) uint8_t rawExchKeyType() const
-	{
-		return m_exchKeyType;
-	}
-	__attribute__((always_inline)) uint8_t rawSubfnParam() const
-	{
-		return m_subfnParam;
-	}
-	__attribute__((always_inline)) uint8_t rawVersionHi() const
-	{
-		return m_versionHi;
-	}
-	__attribute__((always_inline)) uint8_t rawVersionLo() const
-	{
-		return m_versionLo;
-	}
-
-	int isVersionSupported() const;
-	bool isCommand() const;
-	bool isResponse() const;
-	bool isStatusCommand() const;
-	bool isStatusResponse() const { return m_typeMask == SW_AKE_PKT_AKE_STATUS_RSP; }
-	bool isRejectResponse() const { return m_typeMask == SW_AKE_PKT_REJECT_RSP; }
-
-	__attribute__((always_inline)) const uint8_t *payload() const;
-	__attribute__((always_inline)) uint32_t payloadSize() const;
-	__attribute__((always_inline)) const uint8_t *body() const
-	{
-		const uint8_t *frame = payload();
-
-		return frame != NULL ? frame + 11 : NULL;
-	}
-	__attribute__((always_inline)) uint32_t bodySize() const
-	{
-		uint32_t size = payloadSize();
-
-		return size > 11 ? size - 11 : 0;
-	}
-
-	/* Convenience builders for standard DTCP-IP AKE packets */
-	static SwAkePacket *createMovePacket(uint8_t subfn, bool isResponse,
-					     uint8_t akeLabel, uint8_t kxmLabel,
-					     uint8_t akeProcedure, uint8_t status,
-					     const void *body, uint32_t bodyLen);
-
-	/* Factory: parse a complete framed DTCP-IP AKE packet from wire bytes */
-	static int parseFrame(SwAkePacket **outPkt, const uint8_t *buf, unsigned int len);
+	virtual int getBody(const uint8_t **body, uint32_t *size) const = 0;
+	virtual int getAkeHeader(void *out) const;
+	virtual uint64_t typeMask() const;
+	virtual uint8_t category() const;
+	virtual uint8_t akeId() const;
+	virtual uint8_t subfunction() const;
+	virtual uint8_t akeProcedure() const;
+	virtual uint8_t exchangeKey() const;
+	virtual uint8_t dependent() const;
+	virtual uint8_t akeLabel() const;
+	virtual uint8_t number() const;
+	virtual uint8_t status() const;
+	virtual bool isCommand() const;
+	virtual bool isStatusCommand() const;
+	virtual bool isResponse() const;
+	virtual bool isRejectedResponse() const;
+	virtual bool isContKeyConfResponse() const;
+	virtual bool isMvContKeyConfResponse() const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const = 0;
 
 	int buildAkeHeader();
-	int parseAkeHeader(const uint8_t *buf, uint32_t len);
+	int parseAkeHeader(const uint8_t *data, uint32_t size);
+	int getAkeHeader(void *out, uint32_t *offset) const;
+	bool isVersionSupported() const;
+
+	static bool isSingleBit(uint8_t value);
+
+	static const uint8_t CATEGORY;
+	static const uint8_t AKE_ID;
 
 protected:
-
-	uint64_t m_typeMask;
-	uint8_t m_versionHi;
-	uint8_t m_versionLo;
-	uint8_t m_ctype;
-	uint8_t m_subfunction;
-	uint8_t m_akeLabel;
-	uint8_t m_exchKey;
-	uint8_t m_akeInfoFlag;
-	uint8_t m_exchKeyType;
-	uint8_t m_subfnParam;
-	uint8_t *m_akeHdr7;
+	uint64_t m_typeMask;		/* +0x18 */
+	uint8_t m_category;		/* +0x20 */
+	uint8_t m_akeId;		/* +0x21 */
+	uint8_t m_subfunction;		/* +0x22 */
+	uint8_t m_akeProcedure;		/* +0x23 */
+	uint8_t m_exchangeKey;		/* +0x24 */
+	uint8_t m_dependent;		/* +0x25 */
+	uint8_t m_akeLabel;		/* +0x26 */
+	uint8_t m_number;		/* +0x27 */
+	uint8_t m_status;		/* +0x28 */
+	uint8_t *m_akeHeader;		/* +0x2C: built/parsed 7-byte header */
 };
 
-/* concrete packet carrying the payload in the per-type words at +0x30/+0x34 */
-class SwAkePacketData : public SwAkePacket {
+/* ---- SwAkeCommand: base of the 21 command packets; vtable 0x8109AF9C ---- */
+class SwAkeCommand : public SwAkePacket {
 public:
-	__attribute__((always_inline))
-	SwAkePacketData(uint64_t typeMask, uint16_t payloadLen, uint8_t frameType,
-			uint8_t ctypeOrResponse, uint8_t subfunction, uint8_t akeLabel,
-			uint8_t exchKey, uint8_t akeInfoFlag, uint8_t exchKeyType,
-			uint8_t subfnParam, uint8_t akeProcedure, uint8_t statusCode,
-			uint8_t versionHi, uint8_t versionLo)
-		: SwAkePacket(typeMask, payloadLen, frameType, ctypeOrResponse,
-			      subfunction, akeLabel, exchKey, akeInfoFlag,
-			      exchKeyType, subfnParam, akeProcedure, statusCode,
-			      versionHi, versionLo),
-		  m_payload(NULL), m_payloadSize(0) {}
-	virtual ~SwAkePacketData();
+	SwAkeCommand(uint64_t typeMask, uint16_t length, uint8_t subfunction,
+		     uint8_t akeProcedure, uint8_t exchangeKey,
+		     uint8_t dependent, uint8_t akeLabel, uint8_t type,
+		     uint8_t reserved, uint8_t ctype, uint8_t category,
+		     uint8_t akeId, uint8_t number, uint8_t status);
+	virtual ~SwAkeCommand();
 
+	/* the challenge reports the subfunction-dependent bit 0, the
+	 * MV_INITIATE response command reports true, the rest false */
+	virtual bool dependentFlag() const = 0;
+	virtual bool isMoveInitiateResponse() const = 0;
+	/* whether a peer in the given role (non-zero: sink) may send it */
+	virtual bool isAllowedFrom(uint8_t sinkRole) const = 0;
+
+	bool hasNoStatus() const;
+
+	static const uint8_t CTYPE;
+	static const uint8_t NUMBER;
+	static const uint8_t STATUS;
+};
+
+/* ---- SwAkeResponse: base of the 21 accepted responses; vtable 0x8109BD94 ---- */
+class SwAkeResponse : public SwAkePacket {
+public:
+	SwAkeResponse(uint64_t typeMask, uint16_t length, uint8_t subfunction,
+		      uint8_t akeProcedure, uint8_t exchangeKey,
+		      uint8_t dependent, uint8_t akeLabel, uint8_t type,
+		      uint8_t reserved, uint8_t ctype, uint8_t category,
+		      uint8_t akeId, uint8_t number, uint8_t status);
+	virtual ~SwAkeResponse();
+
+	bool hasNoError() const;
+
+	static const uint8_t CTYPE;
+	static const uint8_t NUMBER;
+	static const uint8_t STATUS;
+};
+
+/* acceptance checks are relaxed while this is clear (0x8109ED42) */
+extern uint8_t g_swAkeStrictCheck;
+
+/* ---- SwAkeStatusCmd: status (all fields 0xFF) command; vtable 0x8109B038 ---- */
+class SwAkeStatusCmd : public SwAkePacket {
+public:
+	SwAkeStatusCmd(uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t number,
+		uint8_t status);
+	SwAkeStatusCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeStatusCmd();
+
+	virtual int parse();
 	virtual int build();
-	virtual int parse(const uint8_t *buf, uint32_t len);
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
 
-	__attribute__((always_inline)) void clearPayload()
-	{
-		m_payload = NULL;
-		m_payloadSize = 0;
-	}
+	static const uint16_t LENGTH;
+	static const uint8_t CTYPE;
+	static const uint32_t BODY_LENGTH;
 
-	__attribute__((always_inline)) void setPayloadView(uint8_t *data,
-							  uint32_t len)
-	{
-		m_payload = data;
-		m_payloadSize = len;
-	}
-
-	__attribute__((always_inline)) int setPayload(const void *data, uint32_t len)
-	{
-		uint32_t bodyLen = (data != NULL) ? len : 0;
-
-		resetWire();
-		m_wireBuf = new (std::nothrow) uint8_t[11u + bodyLen];
-		if (!m_wireBuf)
-			return 2;
-		memset(m_wireBuf, 0, 11);
-		if (bodyLen != 0)
-			memcpy(m_wireBuf + 11, data, bodyLen);
-		m_payload = m_wireBuf;
-		m_payloadSize = 11u + bodyLen;
-		m_payloadLen = (uint16_t)(8u + bodyLen);
-		return 0;
-	}
-
-public:
-	uint8_t *m_payload;	/* +0x30 */
-	uint32_t m_payloadSize;	/* +0x34 */
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-__attribute__((always_inline)) inline const uint8_t *SwAkePacket::payload() const
-{
-	return static_cast<const SwAkePacketData *>(this)->m_payload;
-}
-
-__attribute__((always_inline)) inline uint32_t SwAkePacket::payloadSize() const
-{
-	return static_cast<const SwAkePacketData *>(this)->m_payloadSize;
-}
-
-/* fieldless derived packet variant (vtable 0x8109AF9C) */
-class SwAkePacketVariant : public SwAkePacket {
+/* ---- SwAkeBgRttInitiateCmd: BG-RTT_INITIATE command; vtable 0x8109B0C8 ---- */
+class SwAkeBgRttInitiateCmd : public SwAkeCommand {
 public:
-	virtual ~SwAkePacketVariant();
+	SwAkeBgRttInitiateCmd(uint8_t dependentLow,
+		uint8_t akeLabel,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependentHigh,
+		uint8_t number,
+		uint8_t status);
+	SwAkeBgRttInitiateCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeBgRttInitiateCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-/* ---- SwAkeResponsePacket: AKE Response (type mask 0x2, 83-byte body) ----
- * body layout: 40-byte public key, 16-bit SRM version, one SRM generation
- * byte (high nibble reserved, low nibble generation), 40-byte signature. */
-class SwAkeResponsePacket : public SwAkePacketVariant {
+/* ---- SwAkeCancelCmd: AKE_CANCEL command; vtable 0x8109B164 ---- */
+class SwAkeCancelCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_publicKey;	/* +0x30: 40-byte public key */
-	uint16_t m_srmVersion;		/* +0x34: SRM version */
-	uint8_t m_reservedNibble;	/* +0x36: reserved high nibble */
-	uint8_t m_srmGeneration;	/* +0x37: SRM generation (low nibble) */
-	const uint8_t *m_signature;	/* +0x38: 40-byte signature */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40: received frame length */
-	uint8_t *m_body;		/* +0x44: 83-byte serialized body */
+	SwAkeCancelCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependentLow,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeCancelCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeCancelCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT_HIGH;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-/* ---- SwAkeMoveInitPacket: AKE Move Init (type mask 0x2000, 92-byte body) ----
- * body layout: 40-byte public key, 16-bit SRM version, generation byte,
- * 32-bit move flags, 5-byte device ID, 40-byte signature. */
-class SwAkeMoveInitPacket : public SwAkePacketVariant {
+/* ---- SwAkeMvInitiateCmd: MV_INITIATE command; vtable 0x8109B200 ---- */
+class SwAkeMvInitiateCmd : public SwAkeCommand {
 public:
-	int getSrmVersion(uint16_t *out) const;
+	SwAkeMvInitiateCmd(uint8_t akeLabel,
+		const uint8_t *moveData,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t number,
+		uint8_t status,
+		uint8_t moveFlag,
+		uint32_t moveValue);
+	SwAkeMvInitiateCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvInitiateCmd();
 
-	const uint8_t *m_publicKey;	/* +0x30: 40-byte public key */
-	uint16_t m_srmVersion;		/* +0x34: SRM version */
-	uint8_t m_reservedNibble;	/* +0x36: reserved high nibble */
-	uint8_t m_srmGeneration;	/* +0x37: SRM generation (low nibble) */
-	uint32_t m_moveFlags;		/* +0x38: move flags */
-	const uint8_t *m_deviceId;	/* +0x3C: 5-byte device ID */
-	const uint8_t *m_signature;	/* +0x40: 40-byte signature */
-	const uint8_t *m_raw;		/* +0x44: received frame bytes */
-	uint32_t m_rawLength;		/* +0x48: received frame length */
-	uint8_t *m_body;		/* +0x4C: 92-byte serialized body */
-	uint32_t m_bodyCapacity;	/* +0x50 */
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	uint8_t moveFlag() const;
+	int getMoveInfo(void *value, void *data) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+
+private:
+	uint8_t m_moveFlag;
+	uint32_t m_moveValue;
+	const uint8_t *m_moveData;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeRttSetupPacket: AKE RTT Setup (type mask 0x100, 2-byte body) ---- */
-class SwAkeRttSetupPacket : public SwAkePacketVariant {
+/* ---- SwAkeCapabilityReqCmd: CAPABILITY_REQ command; vtable 0x8109B29C ---- */
+class SwAkeCapabilityReqCmd : public SwAkeCommand {
 public:
-	uint16_t m_rttValue;		/* +0x30: 16-bit RTT value */
-	const uint8_t *m_raw;		/* +0x34: received frame bytes */
-	uint32_t m_rawLength;		/* +0x38: received frame length */
-	uint8_t *m_body;		/* +0x3C: 2-byte serialized body */
+	SwAkeCapabilityReqCmd(uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependentHigh,
+		uint8_t dependentLow,
+		uint8_t akeLabel,
+		uint8_t number,
+		uint8_t status);
+	SwAkeCapabilityReqCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeCapabilityReqCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-/* ---- SwAkeRttTestPacket: AKE RTT Test (type mask 0x200, 10-byte body) ---- */
-class SwAkeRttTestPacket : public SwAkePacketVariant {
+/* ---- SwAkeChallengeCmd: CHALLENGE command; vtable 0x8109B338 ---- */
+class SwAkeChallengeCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_rttData;	/* +0x30: 10-byte RTT data */
-	const uint8_t *m_raw;		/* +0x34: received frame bytes */
-	uint32_t m_rawLength;		/* +0x38: received frame length */
-	uint8_t *m_body;		/* +0x3C: 10-byte serialized body */
+	SwAkeChallengeCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependentLow,
+		uint8_t akeLabel,
+		const uint8_t *nonce,
+		const uint8_t *certificate,
+		uint32_t certificateLength,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeChallengeCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeChallengeCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t DEPENDENT_HIGH;
+
+private:
+	const uint8_t *m_nonce;
+	const uint8_t *m_certificate;
+	uint32_t m_certificateLength;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+	uint32_t m_bodyLength;
 };
 
-/* ---- SwAkeSrmPacket: AKE SRM (type mask 0x8, variable-length body) ---- */
-class SwAkeSrmPacket : public SwAkePacketVariant {
+/* ---- SwAkeContKeyConfCmd: CONT_KEY_CONF command; vtable 0x8109B3D4 ---- */
+class SwAkeContKeyConfCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_source;	/* +0x30: body source */
-	uint32_t m_length;		/* +0x34: body length */
-	const uint8_t *m_raw;		/* +0x38: received frame bytes */
-	uint32_t m_rawLength;		/* +0x3C: received frame length */
-	uint8_t *m_body;		/* +0x40: serialized body */
-	uint32_t m_bodyLength;		/* +0x44: stored body length */
+	SwAkeContKeyConfCmd(const uint8_t *counter,
+		const uint8_t *contentNonce,
+		const uint8_t *mac,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeContKeyConfCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeContKeyConfCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getConfirmation(void *counter, void *contentNonce, void *mac) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	const uint8_t *m_counter;
+	const uint8_t *m_contentNonce;
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeMoveExtensionRspPacket: move-extension response (mask 0x80000000) ---- */
-class SwAkeMoveExtensionRspPacket : public SwAkePacketVariant {
+/* ---- SwAkeContentKeyReqCmd: CONTENT_KEY_REQ command; vtable 0x8109B470 ---- */
+class SwAkeContentKeyReqCmd : public SwAkeCommand {
 public:
-	uint32_t m_moveFlags;		/* +0x30: 32-bit move flags */
-	const uint8_t *m_raw;		/* +0x34: received frame bytes */
-	uint32_t m_rawLength;		/* +0x38: received frame length */
-	uint8_t *m_body;		/* +0x3C: 4-byte serialized body */
+	SwAkeContentKeyReqCmd(uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t number,
+		uint8_t status);
+	SwAkeContentKeyReqCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeContentKeyReqCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-/* ---- SwAkeRejectRspPacket: reject response (mask 0x40000000, 26-byte body) ---- */
-class SwAkeRejectRspPacket : public SwAkePacketVariant {
+/* ---- SwAkeExchangeKeyCmd: EXCHANGE_KEY command; vtable 0x8109B50C ---- */
+class SwAkeExchangeKeyCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_first;		/* +0x30: 8-byte body part */
-	const uint8_t *m_second;	/* +0x34: 8-byte body part */
-	const uint8_t *m_third;		/* +0x38: 10-byte body part */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40: received frame length */
-	uint8_t *m_body;		/* +0x44: 26-byte serialized body */
+	SwAkeExchangeKeyCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint8_t exchangeKeyLabel,
+		uint8_t reservedBits,
+		const uint8_t *scrambledKey,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t dependent,
+		uint8_t number,
+		uint8_t status,
+		uint8_t cipherAlgorithm);
+	SwAkeExchangeKeyCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeExchangeKeyCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t LABEL_SIZE;
+	static const uint32_t CIPHER_ALGORITHM_SIZE;
+	static const uint32_t KEY_SIZE;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	uint8_t m_exchangeKeyLabel;
+	uint8_t m_reservedBits;
+	uint8_t m_cipherAlgorithm;
+	const uint8_t *m_scrambledKey;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeRttReadyRspPacket: RTT-ready response (mask 0x200000, 12-byte body) ---- */
-class SwAkeRttReadyRspPacket : public SwAkePacketVariant {
+/* ---- SwAkeMvCancelCmd: MV_CANCEL command; vtable 0x8109B5A8 ---- */
+class SwAkeMvCancelCmd : public SwAkeCommand {
 public:
-	uint8_t m_bodyFirst;		/* +0x30: body[0] */
-	uint8_t m_nibbleHigh;		/* +0x31: body[1] high nibble */
-	uint8_t m_nibbleLow;		/* +0x32: body[1] low nibble */
-	uint8_t m_bodySecond;		/* +0x33: body[2] */
-	uint8_t m_bitsHigh;		/* +0x34: body[3] high 7 bits */
-	uint8_t m_bitLow;		/* +0x35: body[3] low bit */
-	const uint8_t *m_source;	/* +0x38: 8-byte body tail */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40: received frame length */
-	uint8_t *m_body;		/* +0x44: 12-byte serialized body */
+	SwAkeMvCancelCmd(uint8_t dependentLow,
+		uint8_t cancelCode,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeMvCancelCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvCancelCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getCancelCode(uint8_t *cancelCode) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT_HIGH;
+	static const uint8_t AKE_LABEL;
+
+private:
+	uint8_t m_cancelCode;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeByteValuePacket: one-byte-body packet (mask 0x20000000000) ---- */
-class SwAkeByteValuePacket : public SwAkePacketVariant {
+/* ---- SwAkeMvContKeyConfCmd: MV_CONT_KEY_CONF command; vtable 0x8109B644 ---- */
+class SwAkeMvContKeyConfCmd : public SwAkeCommand {
 public:
-	uint8_t m_value;		/* +0x30: 1-byte body */
-	const uint8_t *m_raw;		/* +0x34: received frame bytes */
-	uint32_t m_rawLength;		/* +0x38: received frame length */
-	uint8_t *m_body;		/* +0x3C: 1-byte serialized body */
+	SwAkeMvContKeyConfCmd(const uint8_t *counter,
+		const uint8_t *contentNonce,
+		const uint8_t *mac,
+		uint8_t moveFlag,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeMvContKeyConfCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvContKeyConfCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getConfirmation(void *counter, void *contentNonce, void *mac, uint8_t *moveFlag) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	const uint8_t *m_counter;
+	const uint8_t *m_contentNonce;
+	const uint8_t *m_mac;
+	uint8_t m_moveFlag;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeMoveTriplePacket: three-part move body (mask 0x10000000000, 27B) ---- */
-class SwAkeMoveTriplePacket : public SwAkePacketVariant {
+/* ---- SwAkeMvCompleteCmd: MV_COMPLETE command; vtable 0x8109B6E0 ---- */
+class SwAkeMvCompleteCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_first;		/* +0x30: 8-byte body part */
-	const uint8_t *m_second;	/* +0x34: 8-byte body part */
-	const uint8_t *m_third;		/* +0x38: 10-byte body part */
-	uint8_t m_flags;		/* +0x3C: body[26] */
-	const uint8_t *m_raw;		/* +0x40: received frame bytes */
-	uint32_t m_rawLength;		/* +0x44: received frame length */
-	uint8_t *m_body;		/* +0x48: 27-byte serialized body */
+	SwAkeMvCompleteCmd(uint8_t completeStatus,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeMvCompleteCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvCompleteCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getCompleteStatus(uint8_t *completeStatus) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	uint8_t m_completeStatus;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeByteCommandPacket: one-byte-body command (mask 0x80000000000) ---- */
-class SwAkeByteCommandPacket : public SwAkePacketVariant {
+/* ---- SwAkeMvExchangeKeyCmd: MV_EXCHANGE_KEY command; vtable 0x8109B77C ---- */
+class SwAkeMvExchangeKeyCmd : public SwAkeCommand {
 public:
-	uint8_t m_value;		/* +0x30: 1-byte body */
-	const uint8_t *m_raw __attribute__((aligned(8)));	/* +0x38 */
-	uint32_t m_rawLength;		/* +0x3C: received frame length */
-	uint8_t *m_body;		/* +0x40: 1-byte serialized body */
+	SwAkeMvExchangeKeyCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint8_t exchangeKeyLabel,
+		uint8_t reservedBits,
+		const uint8_t *scrambledKey,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t dependent,
+		uint8_t number,
+		uint8_t status,
+		uint8_t cipherAlgorithm);
+	SwAkeMvExchangeKeyCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvExchangeKeyCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t LABEL_SIZE;
+	static const uint32_t CIPHER_ALGORITHM_SIZE;
+	static const uint32_t KEY_SIZE;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	uint8_t m_exchangeKeyLabel;
+	uint8_t m_reservedBits;
+	uint8_t m_cipherAlgorithm;
+	const uint8_t *m_scrambledKey;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeBytePairPacket: byte + 8 + 10 body (mask 0x40000000000) ---- */
-class SwAkeBytePairPacket : public SwAkePacketVariant {
+/* ---- SwAkeMvFinalizeCmd: MV_FINALIZE command; vtable 0x8109B818 ---- */
+class SwAkeMvFinalizeCmd : public SwAkeCommand {
 public:
-	uint8_t m_value;		/* +0x30: body[0] */
-	const uint8_t *m_first;		/* +0x34: 8-byte body part */
-	const uint8_t *m_second;	/* +0x38: 10-byte body part */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40: received frame length */
-	uint8_t *m_body;		/* +0x44: 19-byte serialized body */
+	SwAkeMvFinalizeCmd(uint8_t finalizeStatus,
+		const uint8_t *contentNonce,
+		const uint8_t *mac,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeMvFinalizeCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvFinalizeCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getFinalize(uint8_t *finalizeStatus, void *contentNonce, void *mac) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	uint8_t m_finalizeStatus;
+	const uint8_t *m_contentNonce;
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- SwAkeRttVerifyReadyRspPacket: RTT verify-ready response (mask 0x8000000) ---- */
-class SwAkeRttVerifyReadyRspPacket : public SwAkePacketVariant {
+/* ---- SwAkeMvInitiateRspCmd: MV_INITIATE_RSP command; vtable 0x8109B8B4 ---- */
+class SwAkeMvInitiateRspCmd : public SwAkeCommand {
 public:
-	uint32_t m_state;		/* +0x30: not initialised by the ctor */
-	const uint8_t *m_source;	/* +0x34: 10-byte body source */
-	const uint8_t *m_raw;		/* +0x38: received frame bytes */
-	uint32_t m_rawLength;		/* +0x3C: received frame length */
-	uint8_t *m_body;		/* +0x40: 10-byte serialized body */
-	uint32_t m_bodyCapacity;	/* +0x44 */
+	SwAkeMvInitiateRspCmd(uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeMvInitiateRspCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvInitiateRspCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-/* ---- SwAkeStatusRspPacket: AKE status response (mask 0x1000000, 8B payload) ---- */
-class SwAkeStatusRspPacket : public SwAkePacket {
+/* ---- SwAkeResponseCmd: RESPONSE command; vtable 0x8109B950 ---- */
+class SwAkeResponseCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_raw;		/* +0x30: received frame bytes */
-	uint32_t m_rawLength;		/* +0x34: received frame length */
-	uint8_t *m_body;		/* +0x38: owned body buffer */
+	SwAkeResponseCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependentLow,
+		uint8_t akeLabel,
+		const uint8_t *publicKey,
+		uint16_t srmVersion,
+		uint8_t srmGeneration,
+		const uint8_t *signature,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS,
+		uint8_t reservedBits = RESERVED_BITS);
+	SwAkeResponseCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeResponseCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getSrmInfo(uint16_t *version, uint8_t *generation) const;
+	int getSrmVersion(uint16_t *version) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t DEPENDENT_HIGH;
+	static const uint8_t RESERVED_BITS;
+
+private:
+	const uint8_t *m_publicKey;
+	uint16_t m_srmVersion;
+	uint8_t m_reservedBits;
+	uint8_t m_srmGeneration;
+	const uint8_t *m_signature;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* ---- flag/triple/byte payload classes used by the (payload,size) wrappers ---- */
-class SwAkeFlags44Packet : public SwAkePacketVariant {
+/* ---- SwAkeResponse2Cmd: RESPONSE2 command; vtable 0x8109B9EC ---- */
+class SwAkeResponse2Cmd : public SwAkeCommand {
 public:
-	uint8_t m_highBitFlag;		/* +0x30 */
-	uint32_t m_keyWord;		/* +0x34 */
-	const uint8_t *m_source;	/* +0x38: 40-byte key source */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40 */
-	uint8_t *m_body;		/* +0x44: 44-byte serialized body */
+	SwAkeResponse2Cmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		const uint8_t *publicKey,
+		uint16_t srmVersion,
+		uint8_t srmGeneration,
+		uint8_t capabilityLow,
+		const uint8_t *deviceId,
+		const uint8_t *signature,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t dependentLow = 1,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS,
+		uint8_t reservedBits = RESERVED_BITS,
+		uint32_t capabilityHigh = CAPABILITY_HIGH);
+	SwAkeResponse2Cmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeResponse2Cmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getSrmInfo(uint16_t *version, uint8_t *generation) const;
+	int getSrmVersion(uint16_t *version) const;
+	int getCapabilityFlag(uint8_t *flag) const;
+	int getDeviceId(void *deviceId) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+	static const uint8_t DEPENDENT_HIGH;
+	static const uint8_t RESERVED_BITS;
+	static const uint32_t CAPABILITY_HIGH;
+
+private:
+	const uint8_t *m_publicKey;
+	uint16_t m_srmVersion;
+	uint8_t m_reservedBits;
+	uint8_t m_srmGeneration;
+	uint32_t m_capability;
+	const uint8_t *m_deviceId;
+	const uint8_t *m_signature;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-class SwAkeTriple26Packet : public SwAkePacketVariant {
+/* ---- SwAkeRttReadyCmd: RTT_READY command; vtable 0x8109BA88 ---- */
+class SwAkeRttReadyCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_first;		/* +0x30 */
-	const uint8_t *m_second;	/* +0x34 */
-	const uint8_t *m_third;		/* +0x38 */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40 */
-	uint8_t *m_body;		/* +0x44: 26-byte serialized body */
+	SwAkeRttReadyCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependentLow,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeRttReadyCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttReadyCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT_HIGH;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-class SwAkeByte12Packet : public SwAkePacketVariant {
+/* ---- SwAkeRttSetupCmd: RTT_SETUP command; vtable 0x8109BB24 ---- */
+class SwAkeRttSetupCmd : public SwAkeCommand {
 public:
-	uint8_t m_firstByte;		/* +0x30 */
-	uint8_t m_nibbleHigh;		/* +0x31 */
-	uint8_t m_nibbleLow;		/* +0x32 */
-	const uint8_t *m_source;	/* +0x34: 12-byte source */
-	const uint8_t *m_raw;		/* +0x38: received frame bytes */
-	uint32_t m_rawLength;		/* +0x3C */
-	uint8_t *m_body;		/* +0x40: 14-byte serialized body */
-	uint32_t m_bodyCapacity;	/* +0x44 */
+	SwAkeRttSetupCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint16_t trialCount,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t dependent,
+		uint8_t number,
+		uint8_t status);
+	SwAkeRttSetupCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttSetupCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	int getTrialCount(uint16_t *trialCount) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	uint16_t m_trialCount;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-class SwAkeGroup05Packet : public SwAkePacketVariant {
+/* ---- SwAkeRttTestCmd: RTT_TEST command; vtable 0x8109BBC0 ---- */
+class SwAkeRttTestCmd : public SwAkeCommand {
 public:
-	const uint8_t *m_head;		/* +0x30: 16-byte header block */
-	const uint8_t *m_bodySource;	/* +0x34: 88-byte body source */
-	uint32_t m_bodySourceLength;	/* +0x38 */
-	const uint8_t *m_raw;		/* +0x3C: received frame bytes */
-	uint32_t m_rawLength;		/* +0x40 */
-	uint8_t *m_body;		/* +0x44: 104-byte built body */
-	uint32_t m_bodyLength;		/* +0x48 */
+	SwAkeRttTestCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		const uint8_t *mac,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t dependent,
+		uint8_t number,
+		uint8_t status);
+	SwAkeRttTestCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttTestCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
 };
 
-/* second fieldless derived packet variant (vtable 0x8109BD94) */
-class SwAkePacketVariant2 : public SwAkePacket {
+/* ---- SwAkeRttVerifyCmd: RTT_VERIFY command; vtable 0x8109BC5C ---- */
+class SwAkeRttVerifyCmd : public SwAkeCommand {
 public:
-	virtual ~SwAkePacketVariant2();
+	SwAkeRttVerifyCmd(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint8_t type,
+		uint16_t length,
+		uint8_t reserved,
+		uint8_t ctype,
+		uint8_t category,
+		uint8_t akeId,
+		uint8_t subfunction,
+		uint8_t dependent,
+		uint8_t number,
+		uint8_t status);
+	SwAkeRttVerifyCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttVerifyCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint32_t BODY_LENGTH;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
 };
 
-/* ---- per-type creator tails patched after the generic header constructor ---- */
-
-/* move-extension response tail: the patched status byte, the masked version
- * word, the payload word and the raw/body words */
-class SwAkeMoveExtensionPacket : public SwAkePacketVariant {
+/* ---- SwAkeSrmCmd: SRM command; vtable 0x8109BCF8 ---- */
+class SwAkeSrmCmd : public SwAkeCommand {
 public:
-	uint8_t m_statusByte;		/* +0x30 */
-	uint32_t m_version;		/* +0x34 */
-	uint32_t m_payload;		/* +0x38 */
-	uint32_t m_raw;			/* +0x3C */
-	uint32_t m_rawLength;		/* +0x40 */
-	uint32_t m_body;		/* +0x44 */
+	SwAkeSrmCmd(uint8_t akeProcedure,
+		uint8_t dependentLow,
+		uint8_t akeLabel,
+		const uint8_t *srm,
+		uint32_t srmLength,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeCommand::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t number = SwAkeCommand::NUMBER,
+		uint8_t status = SwAkeCommand::STATUS);
+	SwAkeSrmCmd(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeSrmCmd();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+	virtual bool dependentFlag() const;
+	virtual bool isMoveInitiateResponse() const;
+	virtual bool isAllowedFrom(uint8_t sinkRole) const;
+
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT_HIGH;
+
+private:
+	const uint8_t *m_srm;
+	uint32_t m_srmLength;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+	uint32_t m_bodyLength;
 };
 
-/* move-finalize tail: the two words the creator clears */
-class SwAkeMoveFinalizePacket : public SwAkePacketVariant {
+/* ---- SwAkeStatusRsp: status (stable) response; vtable 0x8109BE24 ---- */
+class SwAkeStatusRsp : public SwAkePacket {
 public:
-	uint32_t m_flags;		/* +0x30 */
-	uint32_t m_payload;		/* +0x34 */
+	SwAkeStatusRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t status,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = NUMBER);
+	SwAkeStatusRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeStatusRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t CTYPE;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+	static const uint8_t NUMBER;
+	static const uint8_t STATUS;
+	static const uint8_t STATUS_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeBgRttInitiateRsp: BG-RTT_INITIATE response; vtable 0x8109BEB4 ---- */
+class SwAkeBgRttInitiateRsp : public SwAkeResponse {
+public:
+	SwAkeBgRttInitiateRsp(uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeBgRttInitiateRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeBgRttInitiateRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t DEPENDENT_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeCancelRsp: AKE_CANCEL response; vtable 0x8109BF44 ---- */
+class SwAkeCancelRsp : public SwAkeResponse {
+public:
+	SwAkeCancelRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeCancelRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeCancelRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t DEPENDENT_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeCapabilityReqRsp: CAPABILITY_REQ response; vtable 0x8109BFD4 ---- */
+class SwAkeCapabilityReqRsp : public SwAkeResponse {
+public:
+	SwAkeCapabilityReqRsp(uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependentHigh = DEPENDENT_HIGH,
+		uint8_t dependentLow = 1,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS,
+		uint32_t capabilityHigh = CAPABILITY_HIGH,
+		uint8_t capabilityLow = 1);
+	SwAkeCapabilityReqRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeCapabilityReqRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT_HIGH;
+	static const uint8_t AKE_LABEL;
+	static const uint32_t CAPABILITY_HIGH;
+
+private:
+	uint32_t m_capability;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeChallengeRsp: CHALLENGE response; vtable 0x8109C064 ---- */
+class SwAkeChallengeRsp : public SwAkeResponse {
+public:
+	SwAkeChallengeRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeChallengeRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeChallengeRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t DEPENDENT_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeContKeyConfRsp: CONT_KEY_CONF response; vtable 0x8109C0F4 ---- */
+class SwAkeContKeyConfRsp : public SwAkeResponse {
+public:
+	SwAkeContKeyConfRsp(const uint8_t *counter,
+		const uint8_t *contentNonce,
+		const uint8_t *mac,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeContKeyConfRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeContKeyConfRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	const uint8_t *m_counter;
+	const uint8_t *m_contentNonce;
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeContentKeyReqRsp: CONTENT_KEY_REQ response; vtable 0x8109C184 ---- */
+class SwAkeContentKeyReqRsp : public SwAkeResponse {
+public:
+	SwAkeContentKeyReqRsp(uint8_t exchangeKeyLabel,
+		uint8_t reservedBits,
+		uint8_t oddEven,
+		const uint8_t *nonce,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS,
+		uint8_t cipherAlgorithm = CIPHER_ALGORITHM,
+		uint8_t reservedByte = RESERVED_BYTE,
+		uint8_t reservedFlags = RESERVED_FLAGS);
+	SwAkeContentKeyReqRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeContentKeyReqRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+	static const uint8_t CIPHER_ALGORITHM;
+	static const uint8_t RESERVED_BYTE;
+	static const uint8_t RESERVED_FLAGS;
+
+private:
+	uint8_t m_exchangeKeyLabel;
+	uint8_t m_reservedBits;
+	uint8_t m_cipherAlgorithm;
+	uint8_t m_reservedByte;
+	uint8_t m_reservedFlags;
+	uint8_t m_oddEven;
+	const uint8_t *m_nonce;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeExchangeKeyRsp: EXCHANGE_KEY response; vtable 0x8109C214 ---- */
+class SwAkeExchangeKeyRsp : public SwAkeResponse {
+public:
+	SwAkeExchangeKeyRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeExchangeKeyRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeExchangeKeyRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeMvCancelRsp: MV_CANCEL response; vtable 0x8109C2A4 ---- */
+class SwAkeMvCancelRsp : public SwAkeResponse {
+public:
+	SwAkeMvCancelRsp(uint8_t dependent,
+		uint8_t cancelCode,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeMvCancelRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvCancelRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t DEPENDENT_NONE;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t AKE_LABEL;
+
+private:
+	uint8_t m_cancelCode;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeMvContKeyConfRsp: MV_CONT_KEY_CONF response; vtable 0x8109C334 ---- */
+class SwAkeMvContKeyConfRsp : public SwAkeResponse {
+public:
+	SwAkeMvContKeyConfRsp(const uint8_t *counter,
+		const uint8_t *contentNonce,
+		const uint8_t *mac,
+		uint8_t moveFlag,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeMvContKeyConfRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvContKeyConfRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	const uint8_t *m_counter;
+	const uint8_t *m_contentNonce;
+	const uint8_t *m_mac;
+	uint8_t m_moveFlag;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeMvCompleteRsp: MV_COMPLETE response; vtable 0x8109C3C4 ---- */
+class SwAkeMvCompleteRsp : public SwAkeResponse {
+public:
+	SwAkeMvCompleteRsp(uint8_t completeStatus,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeMvCompleteRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvCompleteRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	int getCompleteStatus(uint8_t *completeStatus) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	uint8_t m_completeStatus;
+	const uint8_t *m_data __attribute__((aligned(8)));
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeMvExchangeKeyRsp: MV_EXCHANGE_KEY response; vtable 0x8109C454 ---- */
+class SwAkeMvExchangeKeyRsp : public SwAkeResponse {
+public:
+	SwAkeMvExchangeKeyRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeMvExchangeKeyRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvExchangeKeyRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeMvFinalizeRsp: MV_FINALIZE response; vtable 0x8109C4E4 ---- */
+class SwAkeMvFinalizeRsp : public SwAkeResponse {
+public:
+	SwAkeMvFinalizeRsp(uint8_t finalizeStatus,
+		const uint8_t *contentNonce,
+		const uint8_t *mac,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t akeLabel = AKE_LABEL,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeMvFinalizeRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvFinalizeRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	int getFinalize(uint8_t *finalizeStatus, void *contentNonce, void *mac) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t AKE_LABEL;
+
+private:
+	uint8_t m_finalizeStatus;
+	const uint8_t *m_contentNonce;
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeMvInitiateRspRsp: MV_INITIATE_RSP response; vtable 0x8109C574 ---- */
+class SwAkeMvInitiateRspRsp : public SwAkeResponse {
+public:
+	SwAkeMvInitiateRspRsp(uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeMvInitiateRspRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeMvInitiateRspRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeRejectedRsp: rejected response; vtable 0x8109C64C ---- */
+class SwAkeRejectedRsp : public SwAkePacket {
+public:
+	SwAkeRejectedRsp(const SwAkePacket *command, uint8_t status);
+	SwAkeRejectedRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRejectedRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t CTYPE;
+	/* REJECTED status codes */
+	static const uint8_t ANY_OTHER_ERROR;
+	static const uint8_t NO_MORE_AUTHENTICATION;
+	static const uint8_t AUTHENTICATION_FAILED;
+	static const uint8_t NO_INFORMATION;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeResponseRsp: RESPONSE response; vtable 0x8109C6DC ---- */
+class SwAkeResponseRsp : public SwAkeResponse {
+public:
+	SwAkeResponseRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeResponseRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeResponseRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t DEPENDENT_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeResponse2Rsp: RESPONSE2 response; vtable 0x8109C76C ---- */
+class SwAkeResponse2Rsp : public SwAkeResponse {
+public:
+	SwAkeResponse2Rsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeResponse2Rsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeResponse2Rsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeRttReadyRsp: RTT_READY response; vtable 0x8109C7FC ---- */
+class SwAkeRttReadyRsp : public SwAkeResponse {
+public:
+	SwAkeRttReadyRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeRttReadyRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttReadyRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t EXCHANGE_KEY_NONE;
+	static const uint8_t DEPENDENT_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeRttSetupRsp: RTT_SETUP response; vtable 0x8109C88C ---- */
+class SwAkeRttSetupRsp : public SwAkeResponse {
+public:
+	SwAkeRttSetupRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		uint16_t trialCount,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeRttSetupRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttSetupRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	int getTrialCount(uint16_t *trialCount) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t EXCHANGE_KEY_NONE;
+
+private:
+	uint16_t m_trialCount;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeRttTestRsp: RTT_TEST response; vtable 0x8109C91C ---- */
+class SwAkeRttTestRsp : public SwAkeResponse {
+public:
+	SwAkeRttTestRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		const uint8_t *mac,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeRttTestRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttTestRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	const uint8_t *mac() const;
+	uint32_t testResult() const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t EXCHANGE_KEY_NONE;
+
+private:
+	uint32_t m_testResult;
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeRttVerifyRsp: RTT_VERIFY response; vtable 0x8109C9AC ---- */
+class SwAkeRttVerifyRsp : public SwAkeResponse {
+public:
+	SwAkeRttVerifyRsp(uint8_t akeProcedure,
+		uint8_t exchangeKey,
+		uint8_t akeLabel,
+		const uint8_t *mac,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t dependent = DEPENDENT,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeRttVerifyRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeRttVerifyRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	const uint8_t *mac() const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t DEPENDENT;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t EXCHANGE_KEY_NONE;
+
+private:
+	const uint8_t *m_mac;
+	const uint8_t *m_data;
+	uint32_t m_size;
+	uint8_t *m_body;
+};
+
+/* ---- SwAkeSrmRsp: SRM response; vtable 0x8109CA3C ---- */
+class SwAkeSrmRsp : public SwAkeResponse {
+public:
+	SwAkeSrmRsp(uint8_t dependent,
+		uint8_t akeLabel,
+		uint8_t type = SwAkeFrameBase::TYPE,
+		uint16_t length = LENGTH,
+		uint8_t reserved = SwAkeFrameBase::RESERVED,
+		uint8_t ctype = SwAkeResponse::CTYPE,
+		uint8_t category = SwAkePacket::CATEGORY,
+		uint8_t akeId = SwAkePacket::AKE_ID,
+		uint8_t subfunction = SUBFUNCTION,
+		uint8_t akeProcedure = AKE_PROCEDURE,
+		uint8_t exchangeKey = EXCHANGE_KEY,
+		uint8_t number = SwAkeResponse::NUMBER,
+		uint8_t status = SwAkeResponse::STATUS);
+	SwAkeSrmRsp(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeSrmRsp();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	virtual int getBody(const uint8_t **body, uint32_t *size) const;
+	virtual int check(const SwAkeConfig *config,
+			  const SwAkeProcedureInfo *procedure,
+			  uint8_t *accepted, uint32_t *error) const;
+
+	static const uint16_t LENGTH;
+	static const uint8_t SUBFUNCTION;
+	static const uint8_t AKE_PROCEDURE;
+	static const uint8_t EXCHANGE_KEY;
+	static const uint8_t DEPENDENT;
+	static const uint8_t DEPENDENT_NONE;
+
+private:
+	const uint8_t *m_data;
+	uint32_t m_size;
+};
+
+/* ---- SwAkeControlFrame: a frame answered with NOT IMPLEMENTED, built from a
+ * packet or parsed from raw bytes; vtable 0x8109C604 ---- */
+class SwAkeControlFrame : public SwAkeFrameBase {
+public:
+	SwAkeControlFrame(const SwAkePacket *packet);
+	SwAkeControlFrame(const uint8_t *data, uint32_t size);
+	virtual ~SwAkeControlFrame();
+
+	virtual int parse();
+	virtual int build();
+	virtual int serialize(uint8_t *out, uint32_t *size) const;
+	virtual SwString toString(uint8_t indent) const;
+	/* whether the payload length fits the subfunction it carries */
+	virtual bool hasValidLength(uint8_t *subfunction) const;
+
+	static const uint8_t CTYPE;
+
+private:
+	const SwAkePacket *m_packet;	/* +0x14 */
+	const uint8_t *m_data;		/* +0x18 */
+	uint32_t m_size;		/* +0x1C */
+	uint8_t *m_payload;		/* +0x20 */
+	uint32_t m_payloadLength;	/* +0x24 */
 };
 
 #endif /* SW_AKE_PACKET_H */

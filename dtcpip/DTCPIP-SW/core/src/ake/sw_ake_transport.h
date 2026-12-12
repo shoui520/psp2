@@ -29,11 +29,6 @@ private:
 };
 
 /* ---- SwAkeCmdTimerThread (fires callback on AKE command timeout) ---- */
-class SwAkeCmdTimerCallback {
-public:
-	virtual ~SwAkeCmdTimerCallback() {}
-	virtual void onAkeTimeout(int errorCode) = 0;
-};
 
 class SwAkeCmdTimerThread : public SwThread {
 public:
@@ -52,66 +47,132 @@ public:
 	SwTimer m_timer;
 };
 
-extern "C" int swAkeTimerNotify(void *owner, int error);
+extern "C" void swAkeTimerNotify(void *owner, int error);
 
-/* abstract worker base that tracks an activity flag before joining */
+class SwAkeSessionBase;
+
+/* the AKE timer thread base (vtable 0x8109AC98): the run flag, the timer
+ * state and the session it reports to, plus the time-window helpers */
 class SwActiveThreadBase : public SwThread {
 public:
-	SwActiveThreadBase(uint32_t arg, int threadType);
+	SwActiveThreadBase(SwAkeSessionBase *session, int threadType);
+	uint32_t startWindow(uint32_t *start, uint32_t *end,
+			     const uint32_t *duration, const uint32_t *margin);
+	bool isOutsideWindow(const uint32_t *start, const uint32_t *end);
 	virtual ~SwActiveThreadBase();
+	int init();
+	void deactivate();
 
 	virtual int run() = 0;
+	virtual int stopTimers() = 0;
+	virtual void onAuthTimeout() = 0;
+	virtual void onSrmTimeout() = 0;
+	virtual int reset() = 0;
 
-public:
-	uint8_t m_active;
-	uint8_t m_reserved[3];
-	uint32_t m_value;
-	uint32_t m_arg;
+	uint8_t m_active;			/* +0x84 */
+	uint32_t m_state;			/* +0x88 */
+	SwAkeSessionBase *m_session;		/* +0x8C */
 };
 
-/* Sony's timeout-worker operation table (vtable 0x8109AAF0): thread base
- * operations followed by the timeout-state slots the worker dispatches. */
-class SwTimeoutStateOps {
-public:
-	virtual ~SwTimeoutStateOps() = 0;
-	virtual int getResult() = 0;
-	virtual void stop() = 0;
-	virtual bool isStopped() = 0;
-	virtual int getState() = 0;
-	virtual int join() = 0;
-	virtual int run() = 0;
-	virtual int clearTimeoutState() = 0;
-	virtual int handleTimeoutStateA() = 0;
-	virtual int handleTimeoutStateB() = 0;
-	virtual int resetTimeoutState() = 0;
+/* one 32-bit tick window: the start and the end it expires at */
+struct SwAkeTimerWindow {
+	uint32_t start;
+	uint32_t end;
 };
 
-/* timeout/state worker (vtable 0x8109AAF0): twelve timeout slots, the first nine
- * kept as parallel word/flag arrays and the last three as slot records */
+/* a tick window with its own enable flag */
+struct SwAkeTimer {
+	uint32_t start;
+	uint32_t end;
+	uint8_t active;
+};
+
+/* the sink AKE timeout thread (vtable 0x8109AAF0): one timer per awaited
+ * AKE message, armed and disarmed by the session's protocol events */
 class SwTimeoutThread : public SwActiveThreadBase {
 public:
-	explicit SwTimeoutThread(uint32_t arg);
+	int startChallengeWait();
+	int stopChallengeWait();
+	bool isChallengeWaitExpired();
+	int startResponseWait();
+	int stopResponseWait();
+	bool isResponseWaitExpired();
+	int startExchangeKeyWait();
+	int stopExchangeKeyWait();
+	bool isExchangeKeyWaitExpired();
+	int startRttReadyWait();
+	int stopRttReadyWait();
+	bool isRttReadyWaitExpired();
+	int startRttSetupWait();
+	int stopRttSetupWait();
+	bool isRttSetupWaitExpired();
+	int startRttTestWait();
+	int stopRttTestWait();
+	bool isRttTestWaitExpired();
+	int startRttVerifyWait();
+	int stopRttVerifyWait();
+	bool isRttVerifyWaitExpired();
+	int startRttExchangeKeyWait();
+	int stopRttExchangeKeyWait();
+	bool isRttExchangeKeyWaitExpired();
+	int startSrmWait();
+	int stopSrmWait();
+	bool isSrmWaitExpired();
+	virtual int stopTimers();
+	virtual void onAuthTimeout();
+	virtual void onSrmTimeout();
+	virtual int reset();
+	int startMoveRttReadyWait();
+	int stopMoveRttReadyWait();
+	bool isMoveRttReadyWaitExpired();
+	int startMoveRttExchangeKeyWait();
+	int stopMoveRttExchangeKeyWait();
+	bool isMoveRttExchangeKeyWaitExpired();
+	int startMoveSrmWait();
+	int stopMoveSrmWait();
+	bool isMoveSrmWaitExpired();
+	explicit SwTimeoutThread(SwAkeSessionBase *session);
 	virtual ~SwTimeoutThread();
-
 	virtual int run();
-	virtual int clearTimeoutFlags();
+	virtual int prepare();
+	virtual uint32_t onChallengeSent();
+	virtual uint32_t onChallengeReceived();
+	virtual uint32_t onResponseReceived();
+	virtual uint32_t onRttReadySent();
+	virtual uint32_t onRttSetupReceived();
+	virtual uint32_t onRttTestReceived();
+	virtual uint32_t onExchangeKeyReceived(const int *srmCheck);
+	virtual uint32_t onSrmReceived();
+	virtual uint32_t onMoveInitiateSent();
+	virtual uint32_t onMoveInitiateAccepted();
+	virtual uint32_t onMoveFinalizeSent();
+	virtual uint32_t onMoveCompleteSent();
+	virtual uint32_t onResponseSent(uint8_t isMove);
+	virtual uint32_t onRttReadyReceived(uint8_t isMove);
+	virtual uint32_t onRttVerifyReceived(uint8_t isMove);
+	virtual uint32_t onMvExchangeKeyReceived(const int *srmCheck);
 
-	int resetTimeoutState();
-	int handleTimeoutState(uint32_t *message);
-	int handleTimeoutStateAlt(uint32_t *message);
-
-public:
-	struct TimeoutSlot {
-		uint32_t start;
-		uint32_t end;
-		uint8_t flag;
-		uint8_t padding[3];
-	};
-
-	uint32_t m_timeoutWords[18];	/* +0x90 */
-	uint8_t m_timeoutFlags[9];	/* +0xD8 */
-	uint8_t m_timeoutGap[3];	/* +0xE1 */
-	struct TimeoutSlot m_timeoutExtra[3];	/* +0xE4 */
+	SwAkeTimerWindow m_challengeWait;		/* +0x90 */
+	SwAkeTimerWindow m_responseWait;		/* +0x98 */
+	SwAkeTimerWindow m_exchangeKeyWait;		/* +0xA0 */
+	SwAkeTimerWindow m_rttReadyWait;		/* +0xA8 */
+	SwAkeTimerWindow m_rttSetupWait;		/* +0xB0 */
+	SwAkeTimerWindow m_rttTestWait;			/* +0xB8 */
+	SwAkeTimerWindow m_rttVerifyWait;		/* +0xC0 */
+	SwAkeTimerWindow m_rttExchangeKeyWait;		/* +0xC8 */
+	SwAkeTimerWindow m_srmWait;			/* +0xD0 */
+	uint8_t m_challengeWaitActive;			/* +0xD8 */
+	uint8_t m_responseWaitActive;			/* +0xD9 */
+	uint8_t m_exchangeKeyWaitActive;		/* +0xDA */
+	uint8_t m_rttReadyWaitActive;			/* +0xDB */
+	uint8_t m_rttSetupWaitActive;			/* +0xDC */
+	uint8_t m_rttTestWaitActive;			/* +0xDD */
+	uint8_t m_rttVerifyWaitActive;			/* +0xDE */
+	uint8_t m_rttExchangeKeyWaitActive;		/* +0xDF */
+	uint8_t m_srmWaitActive;			/* +0xE0 */
+	SwAkeTimer m_moveRttReadyWait;			/* +0xE4 */
+	SwAkeTimer m_moveRttExchangeKeyWait;		/* +0xF0 */
+	SwAkeTimer m_moveSrmWait;			/* +0xFC */
 };
 
 /* concrete thread base that forwards the thread type to SwThread */
@@ -132,30 +193,6 @@ public:
 	virtual int listenOn(const SwNetAddress &addr);
 	virtual int acceptChannel(SwAkeTcpChannel **outChannel);
 	virtual int waitReadable(int timeoutMs);
-	__attribute__((always_inline)) int sendPacket(SwAkePacket *pkt)
-	{
-		if (!pkt)
-			return 5;
-		if (!m_sock)
-			return 4;
-		uint8_t *wire = NULL;
-		uint32_t len = 0;
-		int err = pkt->serialize(&wire, &len);
-		if (err != 0)
-			return err;
-		uint32_t sentTotal = 0;
-		while (sentTotal < len) {
-			if (m_cancelFlag)
-				return 1024;
-			if (!m_sock->waitWritable(5000, &m_cancelFlag))
-				return 207;
-			int n = m_sock->send(wire + sentTotal, len - sentTotal);
-			if (n <= 0)
-				return 207;
-			sentTotal += (uint32_t)n;
-		}
-		return 0;
-	}
 	virtual int sendRaw(const void *buf, uint32_t len);
 	virtual int recvRaw(void *outBuf, unsigned int *outLen, int timeoutMs);
 	virtual int cancel();
@@ -164,7 +201,7 @@ public:
 	virtual int close();
 	virtual int getPeerAddress(SwNetAddress &out);
 	virtual int getLocalAddress(SwNetAddress &out);
-	virtual int getPeerTtl();
+	virtual int getPeerTtl(uint8_t *outTtl);
 	int getSocketFd(int *outFd);
 
 private:

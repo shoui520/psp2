@@ -2291,18 +2291,29 @@ static void swDepAesEngineStepIdle(struct SwDepAesProc *eng, int *cont)
 	}
 }
 
+static struct SwDepMsg *swDepAesAddReqSrcMsg(const struct SwDepAesAddReq *add)
+{
+	return add->srcMsg;
+}
+
+static int swDepAesAddReqIsEos(const struct SwDepAesAddReq *add)
+{
+	return add->isEos;
+}
+
 static void swDepAesEngineStepWaitHdr(struct SwDepAesProc *eng, int *cont)
 {
 	struct SwDepStream *stream = eng->proc->stream;
+	struct SwDepAesAddReq *add = &eng->addReq;
 	struct SwDepMsg *msg;
 
-	if (eng->addReq.srcMsg != NULL && (eng->isPcp == 0 || eng->isEncrypt != 0)) {
+	if (swDepAesAddReqSrcMsg(add) != NULL && (eng->isPcp == 0 || eng->isEncrypt != 0)) {
 		eng->state = 2;
 		return;
 	}
 	msg = swDepMsgQueuePeek(&eng->srcQueue);
 	if (msg == NULL) {
-		if (eng->addReq.isEos != 0)
+		if (swDepAesAddReqIsEos(add) != 0)
 			eng->state = 5;
 		else
 			*cont = 0;
@@ -2310,7 +2321,7 @@ static void swDepAesEngineStepWaitHdr(struct SwDepAesProc *eng, int *cont)
 	}
 	if (msg->type == 7u) {
 		msg = swDepMsgQueuePop(&eng->srcQueue);
-		eng->addReq.isEosMsg = 1;
+		add->isEosMsg = 1;
 		swDepMsgMgrFree(&stream->msgMgr, msg);
 		eng->state = 2;
 	} else if (msg->type == 1u) {
@@ -2334,6 +2345,11 @@ static void swDepAesEngineStepStart(struct SwDepAesProc *eng, const void *hdr, s
 		eng->addReq.isHdrActive = 1;
 	}
 	eng->endReq.markFirst = 1;
+}
+
+static int swDepAesAddReqIsHdrActive(const struct SwDepAesAddReq *add)
+{
+	return add->isHdrActive;
 }
 
 static void swDepAesAddReqSetDst(struct SwDepAesAddReq *add, struct SwDepMsg *msg)
@@ -2517,6 +2533,15 @@ static void swDepAesEndReqDrain(struct SwDepAesEndReq *end)
 			break;
 		}
 	}
+}
+
+static int swDepAesAddReqIsOpen(const struct SwDepAesAddReq *add)
+{
+	int open = 0;
+
+	if (swDepAesAddReqIsEos(add) == 0)
+		open = 1;
+	return open;
 }
 
 static void swDepAesAddReqSetSrc(struct SwDepAesAddReq *add, struct SwDepMsg *msg)
@@ -2799,16 +2824,28 @@ static void swDepAesAddReqPump(struct SwDepAesAddReq *add, int *cont)
 	*cont = 0;
 }
 
+static int swDepAesAddReqIsFull(const struct SwDepAesAddReq *add)
+{
+	int full = 0;
+
+	if (add->chunkLen >= add->maxLen)
+		full = 1;
+	return full;
+}
+
 static void swDepAesEngineStepRun(struct SwDepAesProc *eng, int *cont)
 {
+	struct SwDepAesAddReq *add = &eng->addReq;
+	struct SwDepAesEndReq *end = &eng->endReq;
+
 	do {
-		if (eng->addReq.isHdrActive != 0) {
-			swDepAesAddReqCopyHdr(&eng->addReq, cont);
+		if (swDepAesAddReqIsHdrActive(add) != 0) {
+			swDepAesAddReqCopyHdr(add, cont);
 		} else {
 			if (eng->notifyCount != 0)
-				swDepAesEndReqDrain(&eng->endReq);
-			if (eng->addReq.isEos == 0) {
-				swDepAesAddReqPump(&eng->addReq, cont);
+				swDepAesEndReqDrain(end);
+			if (swDepAesAddReqIsOpen(add) != 0) {
+				swDepAesAddReqPump(add, cont);
 				if (eng->notifyCount != 0)
 					*cont = 1;
 			} else {
@@ -2818,10 +2855,10 @@ static void swDepAesEngineStepRun(struct SwDepAesProc *eng, int *cont)
 	} while (*cont != 0);
 
 	if (eng->reqCount == 0) {
-		if (eng->addReq.isEos != 0) {
+		if (swDepAesAddReqIsEos(add) != 0) {
 			eng->state = 5;
 			*cont = 1;
-		} else if (eng->addReq.chunkLen >= eng->addReq.maxLen) {
+		} else if (swDepAesAddReqIsFull(add) != 0) {
 			eng->state = 4;
 			*cont = 1;
 		}

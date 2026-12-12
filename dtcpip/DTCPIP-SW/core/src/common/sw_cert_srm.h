@@ -93,9 +93,9 @@ public:
 	int setRaw(const void *data, size_t len, const SwCert *deviceCert = NULL);
 	int copyFrom(const SwSrm &other);
 	int getRaw(void **outPtr, size_t *outLen) const;
-	size_t length() const { return m_len; }
-	uint16_t version() const { return m_version; }
-	uint8_t generation() const { return m_generation; }
+	size_t length() const;
+	uint16_t version() const;
+	uint8_t generation() const;
 
 	int compareForExchange(int *outAction, void **outSendPtr, uint32_t *outSendLen,
 			       uint8_t *outRequestGen, uint16_t peerVer,

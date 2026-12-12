@@ -19,6 +19,9 @@ class SwAkeProtocolBase;
 class SwAkePacket;
 class SwAkeTcpChannel;
 class SwAkeCmdTimerThread;
+class SwAkeConfig;
+class SwAkeProtocolHost;
+class SwAkeFrameBase;
 
 /* 8-byte session unit: the channel pointer plus a virtual destructor */
 class SwAkeSessionUnit {
@@ -52,7 +55,7 @@ private:
 /* 12-byte session owner: session id and the triple owner */
 class SwAkeSessionOwner {
 public:
-	SwAkeSessionOwner(uint32_t sessionId, SwTripleOwner *owner);
+	SwAkeSessionOwner(SwAkeTcpChannel *channel, SwTripleOwner *owner);
 	virtual ~SwAkeSessionOwner();
 
 	int init();
@@ -62,7 +65,7 @@ public:
 	}
 
 private:
-	uint32_t m_sessionId;		/* +0x04 */
+	SwAkeTcpChannel *m_channel;	/* +0x04 */
 	SwTripleOwner *m_owner;		/* +0x08 */
 };
 
@@ -94,17 +97,20 @@ public:
 /* 28-byte base: three words, then the triple owner and two helpers */
 class SwAkeProtocolBase {
 public:
-	SwAkeProtocolBase(uint32_t a, uint32_t b, uint32_t c);
+	SwAkeProtocolBase(SwAkeTcpChannel *channel, const SwAkeConfig *config,
+			  SwAkeStateTracker *tracker);
 	virtual ~SwAkeProtocolBase();
 
 	virtual int readerRun();
 	virtual int process() = 0;
 	virtual int ownerRun(void *arg);
-	virtual int run(void *arg) = 0;
-	virtual int getStateMask();
-	virtual int onTimeout(int error) = 0;
+	virtual void run(SwAkeFrameBase *frame) = 0;
+	virtual void onChannelError(int error) = 0;
+	virtual void onTimeout(int error) = 0;
+	virtual int handlePacket(SwAkePacket *command, uint8_t dependentNone,
+				 uint8_t exchangeKeyNone) = 0;
 
-	int sendControlFrame(void *source);
+	int sendControlFrame(SwAkePacket *packet);
 	int sendBytePairPacket(uint8_t value, const uint8_t *first,
 			       const uint8_t *second);
 	int sendMoveTriplePacket(SwAkePacket *source, const uint8_t *first,
@@ -114,9 +120,9 @@ public:
 	int sendRttSetupResponse(SwAkePacket *source, uint8_t subfnParam);
 
 public:
-	uint32_t m_a;			/* +0x04 */
-	uint32_t m_b;			/* +0x08 */
-	uint32_t m_c;			/* +0x0C */
+	SwAkeTcpChannel *m_channel;	/* +0x04 */
+	const SwAkeConfig *m_config;	/* +0x08 */
+	SwAkeStateTracker *m_tracker;	/* +0x0C */
 	SwTripleOwner *m_triple;	/* +0x10 */
 	SwAkeSessionOwner *m_owner;	/* +0x14 */
 	SwAkeFrameReader *m_reader;	/* +0x18 */
@@ -128,14 +134,16 @@ class SwAkeProcedureInfo;
 class SwAkeProtocol : public SwAkeProtocolBase {
 public:
 	SwAkeProtocol(uint32_t sessionId, SwAkeSessionBase *session,
-		      uint32_t a, uint32_t b, uint32_t c, uint32_t d);
+		      SwAkeTcpChannel *channel, const SwAkeConfig *config,
+		      SwAkeStateTracker *tracker, SwAkeProcedureInfo *procInfo);
 	virtual ~SwAkeProtocol();
 
 	virtual int process();
-	virtual int run(void *arg);
-	virtual int onTimeout(int error);
-
-	int sendControlFrame(void *source, uint32_t frameFlags, uint32_t moveFlags);
+	virtual void run(SwAkeFrameBase *frame);
+	virtual void onChannelError(int error);
+	virtual void onTimeout(int error);
+	virtual int handlePacket(SwAkePacket *command, uint8_t dependentNone,
+				 uint8_t exchangeKeyNone);
 
 private:
 	uint32_t m_sessionId;		/* +0x1C */
@@ -147,27 +155,19 @@ private:
  * pointer/word at +0x1C */
 class SwAkeProtocolUnit : public SwAkeProtocolBase {
 public:
-	SwAkeProtocolUnit(uint32_t value, uint32_t a, uint32_t b, uint32_t c);
+	SwAkeProtocolUnit(SwAkeProtocolHost *host, SwAkeTcpChannel *channel,
+			  const SwAkeConfig *config, SwAkeStateTracker *tracker);
 	virtual ~SwAkeProtocolUnit();
 
 	virtual int process();
-	virtual int handlePacket(SwAkePacket *pkt, uint8_t mode, uint8_t arg);
-	virtual int run(void *arg);
-	__attribute__((always_inline)) void *unitHostValue() const
-	{
-		return (void *)(uintptr_t)m_value;
-	}
-	__attribute__((always_inline)) void *procedureInfo() const
-	{
-		return (void *)(uintptr_t)m_b;
-	}
-	__attribute__((always_inline)) void *tracker() const
-	{
-		return (void *)(uintptr_t)m_c;
-	}
+	virtual int handlePacket(SwAkePacket *command, uint8_t dependentNone,
+				 uint8_t exchangeKeyNone);
+	virtual void run(SwAkeFrameBase *frame);
+	virtual void onChannelError(int error);
+	virtual void onTimeout(int error);
 	__attribute__((always_inline)) int controlFrame(void *pkt)
 	{
-		return sendControlFrame(pkt);
+		return sendControlFrame((SwAkePacket *)pkt);
 	}
 	__attribute__((always_inline)) int statusResponse(void *pkt, uint8_t code)
 	{
@@ -175,7 +175,7 @@ public:
 	}
 
 private:
-	uint32_t m_value;		/* +0x1C */
+	SwAkeProtocolHost *m_host;	/* +0x1C */
 };
 
 /* 0xA4-byte protocol host: four words, five zero words, two mutexes, state
@@ -184,8 +184,8 @@ private:
  * 0x8101F884/0x8101FD9C/0x8101FDD8); name ours. */
 class SwAkeProtocolHost {
 public:
-	SwAkeProtocolHost(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
-			  uint8_t mode, uint8_t kind);
+	SwAkeProtocolHost(uint32_t a, const SwAkeConfig *config, uint32_t c,
+			  uint32_t d, uint8_t mode, uint8_t kind);
 	virtual ~SwAkeProtocolHost();
 
 	virtual int process();
@@ -196,14 +196,15 @@ public:
 	int runStep();
 	int sendMoveKey();
 	int sendRttSetup(SwAkePacket *pkt);
-	int dispatchStatusPacket(SwAkePacket *pkt);
-	int dispatchPacketWithPhase(SwAkePacket *pkt);
+	void dispatchStatusPacket(SwAkePacket *pkt);
+	void dispatchPacketWithPhase(SwAkeFrameBase *frame);
 	int handleMovePacket(SwAkePacket *pkt);
-	int dispatchMovePacket(SwAkePacket *pkt);
+	void dispatchMovePacket(SwAkePacket *pkt);
+	void releasePacket(SwAkeFrameBase *frame);
 
 public:
 	uint32_t m_a;			/* +0x04 */
-	uint32_t m_b;			/* +0x08 */
+	const SwAkeConfig *m_config;	/* +0x08 */
 	uint32_t m_c;			/* +0x0C */
 	uint32_t m_d;			/* +0x10 */
 	uint8_t m_flags;		/* +0x14 */
