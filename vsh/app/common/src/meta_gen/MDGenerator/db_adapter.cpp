@@ -252,179 +252,180 @@ int DbAdapter::UpsertRow(DbContext *ctx, const paf::string *table, MetadataField
 	SceInt64 existingRowid = 0;
 	bool noWhere = false;
 
-	if (ctx == NULL || ctx->connPtr == NULL || *ctx->connPtr == NULL || outRowid == NULL) {
-		ret = SCE_METAGEN_ERROR_INVALID_ARG;
-		goto done;
-	}
+	do {
+		if (ctx == NULL || ctx->connPtr == NULL || *ctx->connPtr == NULL || outRowid == NULL) {
+			ret = SCE_METAGEN_ERROR_INVALID_ARG;
+			break;
+		}
 
-	EnsureTx(ctx);
+		EnsureTx(ctx);
 
-	if (count == 0) {
-		ret = SCE_METAGEN_ERROR_NO_FIELDS;
-		goto done;
-	}
+		if (count == 0) {
+			ret = SCE_METAGEN_ERROR_NO_FIELDS;
+			break;
+		}
 
-	if (ctx->mrid != 0) {
-		if (sce_paf_strcmp(table->c_str(), paf::string("tbl_Music").c_str()) == 0 ||
-		    sce_paf_strcmp(table->c_str(), paf::string("tbl_VPContent").c_str()) == 0 ||
-		    sce_paf_strcmp(table->c_str(), paf::string("tbl_AVContentList").c_str()) == 0) {
-			paf::string mridWhere;
-			paf::string setClause;
+		if (ctx->mrid != 0) {
+			if (sce_paf_strcmp(table->c_str(), paf::string("tbl_Music").c_str()) == 0 ||
+			    sce_paf_strcmp(table->c_str(), paf::string("tbl_VPContent").c_str()) == 0 ||
+			    sce_paf_strcmp(table->c_str(), paf::string("tbl_AVContentList").c_str()) == 0) {
+				paf::string mridWhere;
+				paf::string setClause;
+				paf::string sql;
+
+				mridWhere = "mrid = ?";
+				int32_t total = count + 1;
+				MetadataField *tmpFields =
+					(MetadataField *)sce_paf_malloc(sizeof(MetadataField) * total);
+				if (tmpFields == NULL) {
+					ret = SCE_METAGEN_ERROR_NO_MEMORY;
+					break;
+				}
+
+				MetadataField mridField;
+				mridField.isKey = true;
+				mridField.type = 1;
+				mridField.name = "mrid";
+				mridField.data = &ctx->mrid;
+				mridField.size = sizeof(SceInt64);
+
+				sce_paf_memcpy(&tmpFields[0], &mridField, sizeof(MetadataField));
+				sce_paf_memcpy(&tmpFields[1], fields, sizeof(MetadataField) * count);
+				for (int32_t i = 0; i < count; i++)
+					tmpFields[i + 1].isKey = false;
+
+				allVals = (dbutil::Value *)sce_paf_malloc(sizeof(dbutil::Value) * total);
+				if (allVals == NULL) {
+					ret = SCE_METAGEN_ERROR_NO_MEMORY;
+					break;
+				}
+				sce_paf_memset(allVals, 0, sizeof(dbutil::Value) * total);
+
+				ret = BuildUpdateClause(total, tmpFields, &setClause, allVals);
+				if (ret != 0) {
+					if (tmpFields != NULL)
+						sce_paf_free(tmpFields);
+					break;
+				}
+
+				sql = paf::string("update ") + *table + " set " + setClause +
+				      " where " + mridWhere;
+
+				ret = (*ctx->connPtr)->Execute(sql, total, allVals, NULL, NULL, NULL);
+				if (ret == 0) {
+					*outRowid = ctx->mrid;
+					if (tmpFields != NULL)
+						sce_paf_free(tmpFields);
+					break;
+				}
+				sce_paf_free(allVals);
+			}
+		}
+
+		{
 			paf::string sql;
+			paf::string whereClause;
 
-			mridWhere = "mrid = ?";
-			int32_t total = count + 1;
-			MetadataField *tmpFields =
-				(MetadataField *)sce_paf_malloc(sizeof(MetadataField) * total);
-			if (tmpFields == NULL) {
-				ret = SCE_METAGEN_ERROR_NO_MEMORY;
-				goto done;
+			int32_t keyCount = 0;
+			for (int32_t i = 0; i < count; i++) {
+				if (fields[i].isKey)
+					keyCount++;
 			}
 
-			MetadataField mridField;
-			mridField.isKey = true;
-			mridField.type = 1;
-			mridField.name = "mrid";
-			mridField.data = &ctx->mrid;
-			mridField.size = sizeof(SceInt64);
+			whereVals = (dbutil::Value *)sce_paf_malloc(sizeof(dbutil::Value) * keyCount);
+			if (whereVals == NULL) {
+				ret = SCE_METAGEN_ERROR_NO_MEMORY;
+				allVals = NULL;
+				break;
+			}
+			sce_paf_memset(whereVals, 0, sizeof(dbutil::Value) * keyCount);
 
-			sce_paf_memcpy(&tmpFields[0], &mridField, sizeof(MetadataField));
-			sce_paf_memcpy(&tmpFields[1], fields, sizeof(MetadataField) * count);
-			for (int32_t i = 0; i < count; i++)
-				tmpFields[i + 1].isKey = false;
-
-			allVals = (dbutil::Value *)sce_paf_malloc(sizeof(dbutil::Value) * total);
+			allVals = (dbutil::Value *)sce_paf_malloc(sizeof(dbutil::Value) * count);
 			if (allVals == NULL) {
 				ret = SCE_METAGEN_ERROR_NO_MEMORY;
-				goto done;
+				break;
 			}
-			sce_paf_memset(allVals, 0, sizeof(dbutil::Value) * total);
+			sce_paf_memset(allVals, 0, sizeof(dbutil::Value) * count);
 
-			ret = BuildUpdateClause(total, tmpFields, &setClause, allVals);
-			if (ret != 0) {
-				if (tmpFields != NULL)
-					sce_paf_free(tmpFields);
-				goto done;
+			BuildWhereClause(count, fields, &whereClause, whereVals);
+
+			paf::string rowidCol;
+			rowidCol = " rowid ";
+
+			if (!whereClause.empty()) {
+				sql = paf::string("select ") + rowidCol + " from " + *table +
+				      " where " + whereClause;
+			} else {
+				noWhere = true;
 			}
 
-			sql = paf::string("update ") + *table + " set " + setClause +
-			      " where " + mridWhere;
+			bool isInsert = true;
+			if (!noWhere) {
+				dbutil::RowidResult res;
+				ret = (*ctx->connPtr)->Execute(sql, keyCount, whereVals, &res, NULL, NULL);
+				if (ret != 0)
+					break;
 
-			ret = (*ctx->connPtr)->Execute(sql, total, allVals, NULL, NULL, NULL);
-			if (ret == 0) {
-				*outRowid = ctx->mrid;
-				if (tmpFields != NULL)
-					sce_paf_free(tmpFields);
-				goto done;
-			}
-			sce_paf_free(allVals);
-		}
-	}
-
-	{
-		paf::string sql;
-		paf::string whereClause;
-
-		int32_t keyCount = 0;
-		for (int32_t i = 0; i < count; i++) {
-			if (fields[i].isKey)
-				keyCount++;
-		}
-
-		whereVals = (dbutil::Value *)sce_paf_malloc(sizeof(dbutil::Value) * keyCount);
-		if (whereVals == NULL) {
-			ret = SCE_METAGEN_ERROR_NO_MEMORY;
-			allVals = NULL;
-			goto done;
-		}
-		sce_paf_memset(whereVals, 0, sizeof(dbutil::Value) * keyCount);
-
-		allVals = (dbutil::Value *)sce_paf_malloc(sizeof(dbutil::Value) * count);
-		if (allVals == NULL) {
-			ret = SCE_METAGEN_ERROR_NO_MEMORY;
-			goto done;
-		}
-		sce_paf_memset(allVals, 0, sizeof(dbutil::Value) * count);
-
-		BuildWhereClause(count, fields, &whereClause, whereVals);
-
-		paf::string rowidCol;
-		rowidCol = " rowid ";
-
-		if (!whereClause.empty()) {
-			sql = paf::string("select ") + rowidCol + " from " + *table +
-			      " where " + whereClause;
-		} else {
-			noWhere = true;
-		}
-
-		bool isInsert = true;
-		if (!noWhere) {
-			dbutil::RowidResult res;
-			ret = (*ctx->connPtr)->Execute(sql, keyCount, whereVals, &res, NULL, NULL);
-			if (ret != 0)
-				goto done;
-
-			if (!res.m_rowids.empty()) {
-				for (int i = 0; i < (int)res.m_rowids.size(); i++) {
-					dbutil::RefPtr<dbutil::Record> rec;
-					if (res.OpenRecord(i, paf::string("*"), &rec) != 0)
-						break;
-					if (rec->m_rows.size() > 0)
-						existingRowid = rec->m_rows[0].rowid;
-					else
-						existingRowid = 0;
+				if (!res.m_rowids.empty()) {
+					for (int i = 0; i < (int)res.m_rowids.size(); i++) {
+						dbutil::RefPtr<dbutil::Record> rec;
+						if (res.OpenRecord(i, paf::string("*"), &rec) != 0)
+							break;
+						if (rec->m_rows.size() > 0)
+							existingRowid = rec->m_rows[0].rowid;
+						else
+							existingRowid = 0;
+					}
+					isInsert = false;
 				}
-				isInsert = false;
-			}
-			sql = (const char *)NULL;
-		}
-
-		if (isInsert || noWhere) {
-			paf::string colsClause;
-			paf::string valsClause;
-
-			ret = BuildInsertClause(count, fields, &colsClause, &valsClause, allVals);
-			if (ret != 0)
-				goto done;
-
-			sql = paf::string("insert into ") + *table + " " + colsClause +
-			      "  values " + valsClause;
-		} else {
-			paf::string setClause;
-
-			ret = BuildUpdateClause(count, fields, &setClause, allVals);
-			if (ret != 0)
-				goto done;
-
-			if (whereClause.empty()) {
-				ret = SCE_METAGEN_ERROR_NO_WHERE_CLAUSE;
-				goto done;
+				sql = (const char *)NULL;
 			}
 
-			sql = paf::string("update ") + *table + " set " + setClause +
-			      " where " + whereClause;
-		}
+			if (isInsert || noWhere) {
+				paf::string colsClause;
+				paf::string valsClause;
 
-		ret = (*ctx->connPtr)->Execute(sql, count, allVals, NULL, NULL, NULL);
-		if (ret == 0) {
-			SceInt64 rid;
-			if (isInsert)
-				rid = (*ctx->connPtr)->GetLastInsertRowid();
-			else
-				rid = existingRowid;
-			*outRowid = rid;
+				ret = BuildInsertClause(count, fields, &colsClause, &valsClause, allVals);
+				if (ret != 0)
+					break;
 
-			uint32_t hi = (uint32_t)((uint64_t)rid >> 32);
-			if (hi == 0x02000008U || hi == 0x02000001U ||
-			    hi == 0x03000008U || hi == 0x03000001U ||
-			    hi == 0x01000008U || hi == 0x01000004U) {
-				ctx->rowids->push_back(*outRowid);
+				sql = paf::string("insert into ") + *table + " " + colsClause +
+				      "  values " + valsClause;
+			} else {
+				paf::string setClause;
+
+				ret = BuildUpdateClause(count, fields, &setClause, allVals);
+				if (ret != 0)
+					break;
+
+				if (whereClause.empty()) {
+					ret = SCE_METAGEN_ERROR_NO_WHERE_CLAUSE;
+					break;
+				}
+
+				sql = paf::string("update ") + *table + " set " + setClause +
+				      " where " + whereClause;
+			}
+
+			ret = (*ctx->connPtr)->Execute(sql, count, allVals, NULL, NULL, NULL);
+			if (ret == 0) {
+				SceInt64 rid;
+				if (isInsert)
+					rid = (*ctx->connPtr)->GetLastInsertRowid();
+				else
+					rid = existingRowid;
+				*outRowid = rid;
+
+				uint32_t hi = (uint32_t)((uint64_t)rid >> 32);
+				if (hi == 0x02000008U || hi == 0x02000001U ||
+				    hi == 0x03000008U || hi == 0x03000001U ||
+				    hi == 0x01000008U || hi == 0x01000004U) {
+					ctx->rowids->push_back(*outRowid);
+				}
 			}
 		}
-	}
+	} while (0);
 
-done:
 	StepTxCount(ctx);
 	if (whereVals != NULL)
 		sce_paf_free(whereVals);

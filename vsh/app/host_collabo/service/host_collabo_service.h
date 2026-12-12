@@ -144,21 +144,10 @@ int SceMtpClient_93BF786F(MtpClient *self, const MtpBgCopySetInfo *info);
 /* SceHostAvch data structures (vs0:vsh/common/av_content_handler.suprx) */
 struct HostAvchPropertyValue;
 
-extern "C" {
-HostAvchPropertyValue *SceHostAvch_8D82A702(HostAvchPropertyValue *self);
-HostAvchPropertyValue *SceHostAvch_08734B08(HostAvchPropertyValue *self,
-					    const HostAvchPropertyValue *other);
-}
-
+/* both constructors are SceHostAvch exports (8D82A702, 08734B08) */
 struct HostAvchPropertyValue {
-	HostAvchPropertyValue()
-	{
-		SceHostAvch_8D82A702(this);
-	}
-	HostAvchPropertyValue(const HostAvchPropertyValue &other)
-	{
-		SceHostAvch_08734B08(this, &other);
-	}
+	HostAvchPropertyValue();
+	HostAvchPropertyValue(const HostAvchPropertyValue &other);
 	~HostAvchPropertyValue()
 	{
 	}
@@ -265,9 +254,13 @@ struct HostAvchFilterCallbackArg {
 
 typedef void (*HostAvchFilterFunc)(HostAvchFilterCallbackArg *arg);
 
-struct HostAvchFilterEntry {
-	HostAvchFilterFunc func;
-	void *userdata;
+/* a callback and its argument; the constructor is the SceHostAvch export 164C49FE */
+class HostAvchCallback {
+public:
+	HostAvchCallback(void *func, void *userdata);
+
+	void *m_func;
+	void *m_userdata;
 };
 
 struct HostAvchHandlerInitInfo {
@@ -359,15 +352,11 @@ void SceHostAvch_99879AA8(HostAvchInitParam *param);
 int SceHostAvch_770334A5(const HostAvchInitParam *param);
 int SceHostAvch_34940511(void);
 int SceHostAvch_5D28DC20(HostAvchTransferList *list);
-int SceHostAvch_303CF92B(SceUInt32 ohfiLo, SceUInt32 ohfiHi);
-HostAvchFilterEntry *SceHostAvch_164C49FE(HostAvchFilterEntry *entry,
-					  HostAvchFilterFunc func, void *userdata);
-int SceHostAvch_2B38AEB4(int stage, const HostAvchFilterEntry *entry);
+int SceHostAvch_303CF92B(SceUInt64 ohfi);
+int SceHostAvch_2B38AEB4(int stage, const HostAvchCallback &filter);
 int SceHostAvch_CCCBF05D(HostAvchFolderHandler *handler);
-int SceHostAvch_DEC95982(paf::vector<SceUInt64> list, HostAvchProgressCallback onProg,
-			 void *progArg, HostAvchDoneCallback onDone, void *doneArg);
-int SceHostAvch_371FDBBF(paf::vector<SceUInt64> list, HostAvchProgressCallback onProg,
-			 void *progArg, HostAvchDoneCallback onDone, void *doneArg);
+int SceHostAvch_DEC95982(paf::vector<SceUInt64> list, HostAvchCallbackParam callbacks);
+int SceHostAvch_371FDBBF(paf::vector<SceUInt64> list, HostAvchCallbackParam callbacks);
 int SceHostAvch_88597E68(void);
 int SceHostAvch_3786DEE5(void);
 int SceHostAvch_5A669157(HostAvchProgressInfo *info, int propId, HostAvchPropertyValue *out);

@@ -93,145 +93,130 @@ void AvCopyTask::UnloadModules()
 
 int AvCopyTask::Execute()
 {
+	int ret = 0;
 	VideoCopyHandler *videoHandler = NULL;
 	MusicCopyHandler *musicHandler = NULL;
 	PhotoCopyHandler *photoHandler = NULL;
-	HostAvchFilterEntry *filterEntry = NULL;
+	HostAvchCallback *filter = NULL;
 	bool hasFolder = false;
-	int ret = 0;
 
 	MtpCallbackObserver *observer = new MtpCallbackObserver();
 	if (observer == NULL)
 		return HOST_COLLABO_ERROR_NO_MEMORY;
 	SceMtpClient_8A307D8B(observer, m_mtpClient);
 
-	LoadModules();
-	ret = MountAndOpenDb();
-	if (ret == 0) {
+	do {
+		ret = LoadModules();
+		ret = MountAndOpenDb();
+		if (ret != 0)
+			break;
 		SceHostAvch_6A9AF66A(1);
 		ret = InitAvch();
-		if (ret == 0) {
-			HostAvchTransferList transfer;
-			ret = SceHostAvch_5D28DC20(&transfer);
-			if (ret == 0) {
-				if (transfer.mode == 1) {
-					paf::vector<SceUInt64>::iterator it;
-					for (it = transfer.hostList->begin();
-					     it != transfer.hostList->end(); it++) {
-						SceUInt64 ohfi = *it;
-						if (SceHostAvch_303CF92B((SceUInt32)ohfi,
-									 (SceUInt32)(ohfi >> 32)) != 0)
-							hasFolder = true;
-					}
-				} else if (transfer.mode == 2) {
-					paf::vector<SceUInt64>::iterator it;
-					for (it = transfer.localList->begin();
-					     it != transfer.localList->end(); it++) {
-						SceUInt64 ohfi = *it;
-						if (SceHostAvch_303CF92B((SceUInt32)ohfi,
-									 (SceUInt32)(ohfi >> 32)) != 0)
-							hasFolder = true;
-					}
-				} else {
-					goto cleanup;
-				}
+		if (ret != 0)
+			break;
 
-				switch (m_contentType) {
-				case HOST_COLLABO_CONTENT_VIDEO:
-					filterEntry = new HostAvchFilterEntry();
-					if (filterEntry != NULL)
-						SceHostAvch_164C49FE(filterEntry,
-								     OnVideoPropertyFilter, this);
-					ret = SceHostAvch_2B38AEB4(4, filterEntry);
-					if (ret != 0)
-						goto cleanup;
-					if (hasFolder) {
-						videoHandler = new VideoCopyHandler();
-						videoHandler->SetUnknownFolderName(paf::string("Unknown"));
-						ret = SceHostAvch_CCCBF05D(videoHandler);
-						if (ret != 0)
-							goto cleanup;
-					}
+		HostAvchTransferList transfer;
+		ret = SceHostAvch_5D28DC20(&transfer);
+		if (ret != 0)
+			break;
+
+		if (transfer.mode == 1) {
+			paf::vector<SceUInt64>::iterator it;
+			for (it = transfer.hostList->begin(); it != transfer.hostList->end(); it++) {
+				if (SceHostAvch_303CF92B(*it) != 0)
+					hasFolder = true;
+			}
+		} else if (transfer.mode == 2) {
+			paf::vector<SceUInt64>::iterator it;
+			for (it = transfer.localList->begin(); it != transfer.localList->end(); it++) {
+				if (SceHostAvch_303CF92B(*it) != 0)
+					hasFolder = true;
+			}
+		} else {
+			/* any other transfer mode copies nothing */
+			break;
+		}
+
+		if (m_contentType == HOST_COLLABO_CONTENT_VIDEO) {
+			filter = new HostAvchCallback((void *)OnVideoPropertyFilter, this);
+			ret = SceHostAvch_2B38AEB4(4, *filter);
+			if (ret != 0)
+				break;
+			if (hasFolder) {
+				videoHandler = new VideoCopyHandler();
+				videoHandler->SetUnknownFolderName(paf::string("Unknown"));
+				ret = SceHostAvch_CCCBF05D(videoHandler);
+				if (ret != 0)
 					break;
-
-				case HOST_COLLABO_CONTENT_MUSIC:
-					filterEntry = new HostAvchFilterEntry();
-					if (filterEntry != NULL)
-						SceHostAvch_164C49FE(filterEntry,
-								     OnMusicPropertyFilter, this);
-					ret = SceHostAvch_2B38AEB4(3, filterEntry);
-					if (ret != 0)
-						goto cleanup;
-					if (hasFolder) {
-						musicHandler = new MusicCopyHandler();
-						ret = SceHostAvch_CCCBF05D(musicHandler);
-						if (ret != 0)
-							goto cleanup;
-					}
+			}
+		} else if (m_contentType == HOST_COLLABO_CONTENT_MUSIC) {
+			filter = new HostAvchCallback((void *)OnMusicPropertyFilter, this);
+			ret = SceHostAvch_2B38AEB4(3, *filter);
+			if (ret != 0)
+				break;
+			if (hasFolder) {
+				musicHandler = new MusicCopyHandler();
+				ret = SceHostAvch_CCCBF05D(musicHandler);
+				if (ret != 0)
 					break;
-
-				case HOST_COLLABO_CONTENT_PHOTO:
-					filterEntry = new HostAvchFilterEntry();
-					if (filterEntry != NULL)
-						SceHostAvch_164C49FE(filterEntry,
-								     OnPhotoPropertyFilter, this);
-					ret = SceHostAvch_2B38AEB4(4, filterEntry);
-					if (ret != 0)
-						goto cleanup;
-					if (hasFolder) {
-						photoHandler = new PhotoCopyHandler();
-						ret = SceHostAvch_CCCBF05D(photoHandler);
-						if (ret != 0)
-							goto cleanup;
-					}
+			}
+		} else if (m_contentType == HOST_COLLABO_CONTENT_PHOTO) {
+			filter = new HostAvchCallback((void *)OnPhotoPropertyFilter, this);
+			ret = SceHostAvch_2B38AEB4(4, *filter);
+			if (ret != 0)
+				break;
+			if (hasFolder) {
+				photoHandler = new PhotoCopyHandler();
+				ret = SceHostAvch_CCCBF05D(photoHandler);
+				if (ret != 0)
 					break;
+			}
+		} else {
+			ret = HOST_COLLABO_ERROR_INVALID_STATE;
+			break;
+		}
 
-				default:
-					ret = HOST_COLLABO_ERROR_INVALID_STATE;
-					goto cleanup;
-				}
-
-				if (transfer.mode == 1) {
-					HostAvchCallbackParam cb(OnProgress, this, OnDone, this);
-					if (transfer.hostList != NULL &&
-					    transfer.hostList->size() != 0) {
-						ret = SceHostAvch_DEC95982(*transfer.hostList,
-									   cb.progressCb,
-									   cb.progressArg,
-									   cb.doneCb, cb.doneArg);
-						delete transfer.hostList;
-						transfer.hostList = NULL;
-					}
-				} else if (transfer.mode == 2) {
-					HostAvchCallbackParam cb(OnProgress, this, OnDone, this);
-					if (transfer.localList->size() != 0) {
-						ret = SceHostAvch_371FDBBF(*transfer.localList,
-									   cb.progressCb,
-									   cb.progressArg,
-									   cb.doneCb, cb.doneArg);
-						delete transfer.localList;
-						transfer.localList = NULL;
-					}
-				}
+		if (transfer.mode == 1) {
+			HostAvchCallbackParam callbacks(OnProgress, this, OnDone, this);
+			if (transfer.hostList != NULL && transfer.hostList->size() != 0) {
+				ret = SceHostAvch_DEC95982(*transfer.hostList, callbacks);
+				delete transfer.hostList;
+				transfer.hostList = NULL;
+			} else {
+				break;
+			}
+		} else if (transfer.mode == 2) {
+			HostAvchCallbackParam callbacks(OnProgress, this, OnDone, this);
+			if (transfer.localList->size() != 0) {
+				ret = SceHostAvch_371FDBBF(*transfer.localList, callbacks);
+				delete transfer.localList;
+				transfer.localList = NULL;
+			} else {
+				break;
 			}
 		}
-	}
+	} while (0);
 
-cleanup:
-	if (filterEntry != NULL) {
-		HostAvchFilterEntry emptyFilter;
-		SceHostAvch_164C49FE(&emptyFilter, NULL, NULL);
-		SceHostAvch_2B38AEB4(2, &emptyFilter);
-		SceHostAvch_2B38AEB4(4, &emptyFilter);
-		SceHostAvch_2B38AEB4(3, &emptyFilter);
-		delete filterEntry;
+	if (filter != NULL) {
+		HostAvchCallback none(NULL, NULL);
+		SceHostAvch_2B38AEB4(2, none);
+		SceHostAvch_2B38AEB4(4, none);
+		SceHostAvch_2B38AEB4(3, none);
+		delete filter;
+		filter = NULL;
 	}
-	if (photoHandler != NULL)
+	if (photoHandler != NULL) {
 		delete photoHandler;
-	if (videoHandler != NULL)
+		photoHandler = NULL;
+	}
+	if (videoHandler != NULL) {
 		delete videoHandler;
-	if (musicHandler != NULL)
+		videoHandler = NULL;
+	}
+	if (musicHandler != NULL) {
 		delete musicHandler;
+		musicHandler = NULL;
+	}
 
 	TermAvch();
 	CloseDbAndUnmount();
@@ -239,18 +224,16 @@ cleanup:
 	UnloadModules();
 
 	MtpBgCopySetInfo setInfo;
-	if (m_errorCode != 0) {
+	if (m_errorCode != 0)
 		setInfo.status = m_errorCode;
-	} else if (ret != 0) {
-		if (ret == HOST_AVCH_ERROR_CANCELED)
-			setInfo.status = HOST_COLLABO_ERROR_CANCELED;
-		else if (ret == HOST_AVCH_ERROR_NO_SPACE)
-			setInfo.status = HOST_COLLABO_ERROR_NO_SPACE;
-		else
-			setInfo.status = ret;
-	} else {
+	else if (ret == 0)
 		setInfo.status = HOST_COLLABO_ERROR_DONE;
-	}
+	else if (ret == HOST_AVCH_ERROR_CANCELED)
+		setInfo.status = HOST_COLLABO_ERROR_CANCELED;
+	else if (ret == HOST_AVCH_ERROR_NO_SPACE)
+		setInfo.status = HOST_COLLABO_ERROR_NO_SPACE;
+	else
+		setInfo.status = ret;
 	setInfo.path = "";
 	setInfo.progress = 0;
 	setInfo.copiedCount = 0;
