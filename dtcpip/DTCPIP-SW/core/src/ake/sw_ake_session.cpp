@@ -31,36 +31,12 @@ struct SwAkeStateMaskDtorThunk {
 };
 SwAkeStateMaskDtorThunk::~SwAkeStateMaskDtorThunk() {}
 
-struct SwPtrListSessionDtorThunk {
-	SwPtrList<SwAkeSessionEntry> list;
-	~SwPtrListSessionDtorThunk();
-};
-SwPtrListSessionDtorThunk::~SwPtrListSessionDtorThunk() {}
-
-struct SwPtrListSinkThreadDtorThunk {
-	SwPtrList<SwSinkAuthThread> list;
-	~SwPtrListSinkThreadDtorThunk();
-};
-SwPtrListSinkThreadDtorThunk::~SwPtrListSinkThreadDtorThunk() {}
-
 /* base-object construction thunks */
 struct SwAkeProcedureInfoThunk {
 	SwAkeProcedureInfo info;
 	SwAkeProcedureInfoThunk();
 };
 SwAkeProcedureInfoThunk::SwAkeProcedureInfoThunk() {}
-
-struct SwPtrListUintThunk {
-	SwPtrList<uint32_t> list;
-	SwPtrListUintThunk();
-};
-SwPtrListUintThunk::SwPtrListUintThunk() {}
-
-struct SwPtrListSinkThreadThunk {
-	SwPtrList<SwSinkAuthThread> list;
-	SwPtrListSinkThreadThunk();
-};
-SwPtrListSinkThreadThunk::SwPtrListSinkThreadThunk() {}
 
 /* base-object construction thunk for SwAkeStateTracker */
 struct SwAkeStateTrackerThunk {
@@ -391,7 +367,7 @@ int SwAkeSessionTable::getSinkSessionId(const SwNetAddress &addr, uint32_t *outS
 }
 
 int SwAkeSessionTable::findSinkSessionIds(const SwNetAddress &addr,
-					  SwPtrList<uint32_t> &outIds)
+					  SwListBase &outIds)
 {
 	SwAkeSessionEntry *entry = m_sinkSessions.findByAddr(addr);
 	if (entry == NULL)
@@ -399,7 +375,7 @@ int SwAkeSessionTable::findSinkSessionIds(const SwNetAddress &addr,
 	uint32_t *copy = new (std::nothrow) uint32_t(entry->sessionId);
 	if (copy == NULL)
 		return 2;
-	return outIds.pushBackPtr(copy);
+	return outIds.pushBack(reinterpret_cast<uintptr_t>(copy));
 }
 
 int SwAkeSessionTable::checkSinkSessionCkc(uint32_t sessionId, SwNetAddress *outAddr,
@@ -477,7 +453,7 @@ int SwAkeSessionTable::getMoveSessionId(const SwNetAddress &addr, uint8_t label,
 }
 
 int SwAkeSessionTable::findMoveSessionIds(const SwNetAddress &addr, uint8_t label,
-					  SwPtrList<uint32_t> &outIds)
+					  SwListBase &outIds)
 {
 	(void)addr;
 	SwAkeSessionEntry *entry = m_moveSessions.findByLabel(label);
@@ -486,7 +462,7 @@ int SwAkeSessionTable::findMoveSessionIds(const SwNetAddress &addr, uint8_t labe
 	uint32_t *copy = new (std::nothrow) uint32_t(entry->sessionId);
 	if (copy == NULL)
 		return 2;
-	return outIds.pushBackPtr(copy);
+	return outIds.pushBack(reinterpret_cast<uintptr_t>(copy));
 }
 
 int SwAkeSessionTable::hasMoveSession(uint8_t *outFound, const SwNetAddress &addr,

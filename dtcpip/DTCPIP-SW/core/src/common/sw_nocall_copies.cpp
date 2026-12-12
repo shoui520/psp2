@@ -188,41 +188,6 @@ void *swIdentityTailCopy(void *self)
 	return swIdentityCopy(local);
 }
 
-/* self-link the node's forward/back cursors */
-int swLinkSelfCopy(void *reserved, void *node)
-{
-	SwListNode *link = (SwListNode *)node;
-
-	(void)reserved;
-	link->next = link;
-	link->prev = link;
-	return (int)(uintptr_t)node;
-}
-
-/* swap the node's forward/back cursors */
-void *swLinkSwapCopy(int reserved, void *node)
-{
-	SwListNode *link = (SwListNode *)node;
-	SwListNode *saved = link->next;
-
-	(void)reserved;
-	link->next = link->prev;
-	link->prev = saved;
-	return saved;
-}
-
-/* swap the forward cursor of two nodes */
-void *swLinkSwapTwoCopy(void *first, void *second)
-{
-	SwListNode *firstNode = (SwListNode *)first;
-	SwListNode *secondNode = (SwListNode *)second;
-	SwListNode *saved = firstNode->next;
-
-	firstNode->next = secondNode->next;
-	secondNode->next = saved;
-	return saved;
-}
-
 /* unlink an intrusive link from a doubly-linked list */
 SwListNode *swListNodeUnlinkCopy(void *node)
 {
@@ -234,53 +199,6 @@ SwListNode *swListNodeUnlinkCopy(void *node)
 	next->prev = prev;
 	return (SwListNode *)prev;
 }
-
-#define SW_CURSOR_EQUAL_COPY(n)						\
-	int swCursorEqualCopy##n(void *self, void *other)		\
-	{								\
-		return ((SwListIterator *)self)->m_node ==		\
-		       ((SwListIterator *)other)->m_node;		\
-	}
-
-SW_CURSOR_EQUAL_COPY(1)
-SW_CURSOR_EQUAL_COPY(2)
-SW_CURSOR_EQUAL_COPY(3)
-
-#define SW_CURSOR_NOT_EQUAL_COPY(n)					\
-	int swCursorNotEqualCopy##n(void *self, void *other)		\
-	{								\
-		return ((SwListIterator *)self)->m_node !=		\
-		       ((SwListIterator *)other)->m_node;		\
-	}
-
-SW_CURSOR_NOT_EQUAL_COPY(1)
-SW_CURSOR_NOT_EQUAL_COPY(2)
-SW_CURSOR_NOT_EQUAL_COPY(3)
-
-#define SW_CURSOR_ASSIGN_COPY(n)					\
-	void *swCursorAssignCopy##n(void *self, void *other)		\
-	{								\
-		((SwListIterator *)self)->m_node =			\
-			((SwListIterator *)other)->m_node;		\
-		return self;						\
-	}
-
-SW_CURSOR_ASSIGN_COPY(1)
-SW_CURSOR_ASSIGN_COPY(2)
-
-/* advance the iterator to the next node */
-#define SW_CURSOR_PREV_COPY(n)						\
-	void *swCursorPrevCopy##n(void *self)				\
-	{								\
-		SwListIterator *it = (SwListIterator *)self;		\
-									\
-		it->m_node = it->m_node->next;				\
-		return self;						\
-	}
-
-SW_CURSOR_PREV_COPY(1)
-SW_CURSOR_PREV_COPY(2)
-SW_CURSOR_PREV_COPY(3)
 
 /* byte conversion and constant return with a stored local */
 #define SW_BYTE_RETURN_ONE_COPY(n)					\
@@ -377,13 +295,6 @@ SW_TAIL_GETTER(A0, 0xa0)
 SW_TAIL_GETTER(9C, 0x9c)
 SW_TAIL_GETTER(D8, 0xd8)
 SW_TAIL_GETTER(E2, 0xe2)
-
-void *swNodeTail0CCopy(void *self)
-{
-	SwListNode *node = ((SwListIterator *)self)->m_node;
-
-	return &node->value;
-}
 
 /* identity and constant returns */
 void *swIdentityCopy(void *self)
@@ -706,23 +617,6 @@ SW_WORD_GET_BODY_COPY(09, SwAkeRttTestPacket, 10)
 SW_WORD_GET_BODY_COPY(10, SwAkeRttTestPacket, 10)
 SW_WORD_GET_BODY_COPY(11, SwAkeByte12Packet, 14)
 SW_WORD_GET_BODY_COPY(12, SwAkeByte12Packet, 14)
-
-/* move the iterator back to the previous node */
-void *swCursorValueAdvanceCopy1(void *self)
-{
-	SwListIterator *cursor = (SwListIterator *)self;
-
-	cursor->m_node = cursor->m_node->prev;
-	return self;
-}
-
-void *swCursorValueAdvanceCopy2(void *self)
-{
-	SwListIterator *cursor = (SwListIterator *)self;
-
-	cursor->m_node = cursor->m_node->prev;
-	return self;
-}
 
 /* additional zero-test copies (54- and 52-byte codegen) */
 #define SW_IS_ZERO_COPY2(n)						\

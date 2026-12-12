@@ -202,8 +202,17 @@ private:
 
 /* ---- SwList<T> (doubly-linked circular sentinel list, pointer/uint32 elements) ---- */
 
-struct SwListNode {
-	void *vptr;		/* 0x00 */
+/* ---- SwListBase: doubly-linked circular list of words with a sentinel
+ * node, std::list-style, with four iterator classes. Everything is out of
+ * line in sw_osal_cpp.cpp except the implicit iterator copy constructors. ---- */
+
+/* list node (vtable 0x8109CED8) */
+class SwListNode {
+public:
+	SwListNode();
+	explicit SwListNode(const uintptr_t &value);
+	virtual ~SwListNode() {}
+
 	SwListNode *next;	/* 0x04 */
 	SwListNode *prev;	/* 0x08 */
 	uintptr_t value;	/* 0x0C */
@@ -215,50 +224,85 @@ struct SwListLink {
 	SwListLink *prev;	/* 0x04 */
 };
 
+/* iterator (vtable 0x8109CEF8) */
 class SwListIterator {
 public:
 	SwListIterator();
-	explicit SwListIterator(SwListNode *node) : m_node(node) {}
-	SwListIterator(const SwListIterator &other);
-	virtual ~SwListIterator() {}
+	explicit SwListIterator(SwListNode *node);
+	virtual ~SwListIterator();
 
-	SwListIterator &operator=(const SwListIterator &other)
-	{
-		m_node = other.m_node;
-		return *this;
-	}
-	bool operator==(const SwListIterator &other) const { return m_node == other.m_node; }
-	bool operator!=(const SwListIterator &other) const { return m_node != other.m_node; }
-	SwListIterator &operator++()
-	{
-		if (m_node)
-			m_node = m_node->next;
-		return *this;
-	}
-	SwListIterator operator++(int)
-	{
-		SwListIterator tmp(*this);
-		++(*this);
-		return tmp;
-	}
-	SwListIterator &operator--()
-	{
-		if (m_node)
-			m_node = m_node->prev;
-		return *this;
-	}
-	uintptr_t &operator*() const { return m_node->value; }
-	SwListNode *node() const { return m_node; }
-	void setNode(SwListNode *node) { m_node = node; }
-	SwListNode *nodeCopy() const;
+	bool operator==(const SwListIterator &other) const;
+	bool operator!=(const SwListIterator &other) const;
+	uintptr_t &operator*() const;
+	SwListIterator &operator++();
+	SwListIterator operator++(int);
+	SwListIterator &operator--();
+	SwListIterator operator--(int);
+	SwListIterator &operator=(const SwListIterator &other);
 
-public:
-	SwListNode *m_node;
-
-private:
-	friend class SwListBase;
+	SwListNode *m_node;	/* 0x04 */
 };
 
+/* const iterator (vtable 0x8109CF08) */
+class SwListConstIterator {
+public:
+	SwListConstIterator();
+	explicit SwListConstIterator(SwListNode *node);
+	SwListConstIterator(const SwListIterator &other);
+	virtual ~SwListConstIterator();
+
+	bool operator==(const SwListConstIterator &other) const;
+	bool operator!=(const SwListConstIterator &other) const;
+	const uintptr_t &operator*() const;
+	SwListConstIterator &operator++();
+	SwListConstIterator operator++(int);
+	SwListConstIterator &operator--();
+	SwListConstIterator operator--(int);
+	SwListConstIterator &operator=(const SwListConstIterator &other);
+
+	SwListNode *m_node;	/* 0x04 */
+};
+
+/* reverse iterator (vtable 0x8109CF18): ++ walks prev */
+class SwListReverseIterator {
+public:
+	SwListReverseIterator();
+	explicit SwListReverseIterator(SwListNode *node);
+	virtual ~SwListReverseIterator();
+
+	bool operator==(const SwListReverseIterator &other) const;
+	bool operator!=(const SwListReverseIterator &other) const;
+	uintptr_t &operator*() const;
+	SwListReverseIterator &operator++();
+	SwListReverseIterator operator++(int);
+	SwListReverseIterator &operator--();
+	SwListReverseIterator operator--(int);
+	SwListReverseIterator &operator=(const SwListReverseIterator &other);
+
+	SwListNode *m_node;	/* 0x04 */
+};
+
+/* const reverse iterator (vtable 0x8109CF28) */
+class SwListConstReverseIterator {
+public:
+	SwListConstReverseIterator();
+	explicit SwListConstReverseIterator(SwListNode *node);
+	SwListConstReverseIterator(const SwListReverseIterator &other);
+	virtual ~SwListConstReverseIterator();
+
+	bool operator==(const SwListConstReverseIterator &other) const;
+	bool operator!=(const SwListConstReverseIterator &other) const;
+	const uintptr_t &operator*() const;
+	SwListConstReverseIterator &operator++();
+	SwListConstReverseIterator operator++(int);
+	SwListConstReverseIterator &operator--();
+	SwListConstReverseIterator operator--(int);
+	SwListConstReverseIterator &operator=(const SwListConstReverseIterator &other);
+
+	SwListNode *m_node;	/* 0x04 */
+};
+
+/* list (vtable 0x8109CEE8) */
 class SwListBase {
 public:
 	SwListBase();
@@ -266,36 +310,42 @@ public:
 	explicit SwListBase(size_t count);
 	SwListBase(const SwListBase &other);
 	SwListBase(const SwListIterator &first, const SwListIterator &last);
-	SwListBase &operator=(const SwListBase &other);
 	virtual ~SwListBase();
+	SwListBase &operator=(const SwListBase &other);
 
+	void assign(size_t count, const uintptr_t &value);
+	void assign(const SwListIterator &first, const SwListIterator &last);
+	SwListIterator begin();
+	SwListConstIterator begin() const;
+	SwListIterator end();
+	SwListConstIterator end() const;
+	SwListReverseIterator rbegin();
+	SwListConstReverseIterator rbegin() const;
+	SwListReverseIterator rend();
+	SwListConstReverseIterator rend() const;
 	bool empty() const;
 	size_t size() const;
+	size_t maxSize() const;
+	void resize(int count, const uintptr_t &value);
+	void resize(int count);
+	uintptr_t &front();
+	const uintptr_t &front() const;
 	uintptr_t &back();
-	SwListIterator begin();
-	SwListIterator end();
+	const uintptr_t &back() const;
 	int pushFront(const uintptr_t &val);
+	int popFront();
 	int pushBack(const uintptr_t &val);
 	int popBack();
-	int popFront();
 	SwListIterator insert(const SwListIterator &pos, const uintptr_t &value);
 	void insertFill(const SwListIterator &pos, size_t count,
 			const uintptr_t &value);
 	void insertRange(const SwListIterator &pos, const SwListIterator &first,
 			 const SwListIterator &last);
-	void assign(size_t count, const uintptr_t &value);
-	void assign(const SwListIterator &first, const SwListIterator &last);
-	void resize(int count, const uintptr_t &value);
-	void resize(int count);
-	bool less(const SwListBase &other) const;
-	bool equals(const SwListBase &other) const;
-	bool notEquals(const SwListBase &other) const;
-	bool greater(const SwListBase &other) const;
-	bool greaterOrEqual(const SwListBase &other) const;
-	bool lessOrEqual(const SwListBase &other) const;
 	SwListIterator erase(SwListIterator &it);
 	SwListIterator eraseRange(SwListIterator first,
 				  const SwListIterator &last);
+	void swap(SwListBase &other);
+	void clear();
 	void splice(const SwListIterator &pos, SwListBase &other);
 	void splice(const SwListIterator &pos, SwListBase &other,
 		    const SwListIterator &it);
@@ -303,19 +353,23 @@ public:
 		    const SwListIterator &first, const SwListIterator &last);
 	void remove(const uintptr_t &value);
 	void unique();
+	void merge(SwListBase &other);
 	void reverse();
-	void clear();
+
+	bool less(const SwListBase &other) const;
+	bool equals(const SwListBase &other) const;
+	bool notEquals(const SwListBase &other) const;
+	bool greater(const SwListBase &other) const;
+	bool greaterOrEqual(const SwListBase &other) const;
+	bool lessOrEqual(const SwListBase &other) const;
 
 private:
-	SwListNode *m_sentinel;
-};
+	SwListNode *allocNode();
+	void destroyNode(SwListNode *node, bool sentinel);
+	void linkSelf(SwListNode *node);
+	void swapLinks(SwListNode *node);
 
-template <typename T>
-class SwPtrList : public SwListBase {
-public:
-	__attribute__((always_inline)) int pushFrontPtr(T *p) { return pushFront(reinterpret_cast<uintptr_t>(p)); }
-	__attribute__((always_inline)) int pushBackPtr(T *p) { return pushBack(reinterpret_cast<uintptr_t>(p)); }
-	static T *deref(const SwListIterator &it) { return reinterpret_cast<T *>(*it); }
+	SwListNode *m_sentinel;	/* 0x04 */
 };
 
 /* owned-object list with a value word and three state flags (vtable 0x8109CB04) */

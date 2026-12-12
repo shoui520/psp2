@@ -50,12 +50,12 @@ SdiDeviceCXD3705::~SdiDeviceCXD3705()
 {
 	if (!m_sourceSessions.empty()) {
 		for (SwListIterator it = m_sourceSessions.begin(); it != m_sourceSessions.end(); ++it)
-			delete SwPtrList<uint32_t>::deref(it);
+			delete reinterpret_cast<uint32_t *>(*it);
 		m_sourceSessions.clear();
 	}
 	if (!m_sinkSessions.empty()) {
 		for (SwListIterator it = m_sinkSessions.begin(); it != m_sinkSessions.end(); ++it)
-			delete SwPtrList<uint32_t>::deref(it);
+			delete reinterpret_cast<uint32_t *>(*it);
 		m_sinkSessions.clear();
 	}
 }
@@ -120,7 +120,7 @@ int SdiDeviceCXD3705::openSourceSession(uint32_t *outSessionId, uint8_t *outLabe
 	int res = 1;
 	if (g_sdiSessionListMutex.lock()) {
 		*slot = req.sessionId;
-		m_sourceSessions.pushBackPtr(slot);
+		m_sourceSessions.pushBack(reinterpret_cast<uintptr_t>(slot));
 		*outSessionId = req.sessionId;
 		*outLabel = req.label;
 		res = 0;
@@ -185,7 +185,7 @@ int SdiDeviceCXD3705::openSinkSession(uint32_t *outSessionId, const SwNetAddress
 	int res = 1;
 	if (g_sdiSessionListMutex.lock()) {
 		*slot = req.sessionId;
-		m_sinkSessions.pushBackPtr(slot);
+		m_sinkSessions.pushBack(reinterpret_cast<uintptr_t>(slot));
 		*outSessionId = req.sessionId;
 		res = 0;
 	} else {
@@ -205,7 +205,7 @@ int SdiDeviceCXD3705::closeSession(uint32_t sessionId)
 
 	if (!m_sourceSessions.empty()) {
 		for (SwListIterator it = m_sourceSessions.begin(); it != m_sourceSessions.end(); ++it) {
-			uint32_t *p = SwPtrList<uint32_t>::deref(it);
+			uint32_t *p = reinterpret_cast<uint32_t *>(*it);
 			if (p && *p == sessionId) {
 				delete p;
 				m_sourceSessions.erase(it);
@@ -216,7 +216,7 @@ int SdiDeviceCXD3705::closeSession(uint32_t sessionId)
 	}
 	if (!m_sinkSessions.empty()) {
 		for (SwListIterator it = m_sinkSessions.begin(); it != m_sinkSessions.end(); ++it) {
-			uint32_t *p = SwPtrList<uint32_t>::deref(it);
+			uint32_t *p = reinterpret_cast<uint32_t *>(*it);
 			if (p && *p == sessionId) {
 				delete p;
 				m_sinkSessions.erase(it);

@@ -497,64 +497,6 @@ SwNetAddressCtorThunk::SwNetAddressCtorThunk(const SwNetAddress &other)
 {
 }
 
-/* destructor thunks */
-struct SwListBaseDtorThunk {
-	SwListBase list;
-	~SwListBaseDtorThunk();
-};
-SwListBaseDtorThunk::~SwListBaseDtorThunk() {}
-
-struct SwListIteratorDtorThunk {
-	SwListIterator iter;
-	~SwListIteratorDtorThunk();
-};
-SwListIteratorDtorThunk::~SwListIteratorDtorThunk() {}
-
-/* three-pointer holder with a virtual destructor (vtable 0x8109CED8) */
-class SwTripleHolder {
-public:
-	SwTripleHolder();
-	explicit SwTripleHolder(void *arg);
-	virtual ~SwTripleHolder();
-
-private:
-	void *m_first;
-	void *m_second;
-	void *m_third;
-};
-
-SwTripleHolder::SwTripleHolder()
-	: m_first(NULL), m_second(NULL)
-{
-}
-
-struct SwPointerSource {
-	void *value;
-};
-
-SwTripleHolder::SwTripleHolder(void *arg)
-	: m_first(NULL), m_second(NULL),
-	  m_third(static_cast<SwPointerSource *>(arg)->value)
-{
-}
-
-SwTripleHolder::~SwTripleHolder()
-{
-}
-
-SwListNode *SwListIterator::nodeCopy() const
-{
-	return m_node;
-}
-
-SwListIterator::SwListIterator(const SwListIterator &other) : m_node(other.m_node)
-{
-}
-
-SwListIterator::SwListIterator() : m_node(NULL)
-{
-}
-
 struct SwMutexDtorThunk {
 	SwMutex mutex;
 	~SwMutexDtorThunk();
@@ -568,27 +510,12 @@ struct SwStringCtorThunk {
 SwStringCtorThunk::SwStringCtorThunk() {}
 
 /* base-object construction thunks */
-struct SwListBaseThunk {
-	SwListBase list;
-	SwListBaseThunk();
-};
-SwListBaseThunk::SwListBaseThunk() {}
-
 struct SwMutexThunk {
 	SwMutex mutex;
 	SwMutexThunk();
 };
 SwMutexThunk::SwMutexThunk() {}
 
-
-struct SwListIteratorThunk {
-	SwListIterator iter;
-	explicit SwListIteratorThunk(SwListNode *node);
-};
-
-SwListIteratorThunk::SwListIteratorThunk(SwListNode *node) : iter(node)
-{
-}
 
 struct SwStringBufThunk {
 	SwStringBuf buf;
@@ -881,43 +808,107 @@ extern "C" int swStringMemberGet(void *self, SwString *out)
 	return 0;
 }
 
+/* ---- SwListBase comparisons ---- */
+
+bool SwListBase::equals(const SwListBase &other) const
+{
+	SwListBase *self = const_cast<SwListBase *>(this);
+	SwListBase *rhs = const_cast<SwListBase *>(&other);
+	SwListIterator a = self->begin();
+	SwListIterator ae = self->end();
+	SwListIterator b = rhs->begin();
+	SwListIterator be = rhs->end();
+
+	while (a != ae) {
+		if (b == be)
+			break;
+		if (*a != *b)
+			break;
+		++a;
+		++b;
+	}
+	return a == ae && b == be;
+}
+
+bool SwListBase::notEquals(const SwListBase &other) const
+{
+	return equals(other) == 0;
+}
+
+bool SwListBase::less(const SwListBase &other) const
+{
+	SwListBase *self = const_cast<SwListBase *>(this);
+	SwListBase *rhs = const_cast<SwListBase *>(&other);
+	SwListIterator a = self->begin();
+	SwListIterator ae = self->end();
+	SwListIterator b = rhs->begin();
+	SwListIterator be = rhs->end();
+
+	while (a != ae && b != be) {
+		if (*a < *b)
+			return true;
+		if (*a > *b)
+			return false;
+		++a;
+		++b;
+	}
+	return a == ae && b != be;
+}
+
+bool SwListBase::greater(const SwListBase &other) const
+{
+	return less(other) == 0 && notEquals(other) != 0;
+}
+
+bool SwListBase::lessOrEqual(const SwListBase &other) const
+{
+	return less(other) != 0 || equals(other) != 0;
+}
+
+bool SwListBase::greaterOrEqual(const SwListBase &other) const
+{
+	return less(other) == 0;
+}
+
 /* ---- SwListBase ---- */
 
-extern "C" int swLinkSelfCopy(void *reserved, void *node);
-extern "C" void *swLinkSwapCopy(void *reserved, void *node);
-
-extern "C" SwListNode *swListAllocNodeCopy(void *owner)
+SwListNode *SwListBase::allocNode()
 {
-	SwListNode *node = new (std::nothrow) SwListNode;
-
-	(void)owner;
-	if (node != NULL) {
-		node->vptr = NULL;
-		node->next = NULL;
-		node->prev = NULL;
-	}
+	SwListNode *node = new (std::nothrow) SwListNode();
 	return node;
 }
 
-extern "C" int swListDestroyNodeCopy(void *owner, SwListNode *node, int flag)
+void SwListBase::destroyNode(SwListNode *node, bool sentinel)
 {
-	(void)owner;
-	(void)flag;
+	(void)sentinel;
 	delete node;
-	return 0;
+}
+
+void SwListBase::linkSelf(SwListNode *node)
+{
+	node->next = node;
+	node->prev = node;
+}
+
+void SwListBase::swapLinks(SwListNode *node)
+{
+	SwListNode *next = node->next;
+
+	node->next = node->prev;
+	node->prev = next;
 }
 
 SwListBase::SwListBase()
 	: m_sentinel(NULL)
 {
-	m_sentinel = swListAllocNodeCopy(this);
-	swLinkSelfCopy(this, m_sentinel);
+	m_sentinel = allocNode();
+	linkSelf(m_sentinel);
 }
 
 SwListBase::SwListBase(size_t count, uintptr_t value) : m_sentinel(NULL)
 {
-	m_sentinel = swListAllocNodeCopy(this);
-	swLinkSelfCopy(this, m_sentinel);
+	m_sentinel = allocNode();
+	linkSelf(m_sentinel);
 	SwListIterator endIt = end();
 
 	insertFill(endIt, count, value);
@@ -925,17 +916,36 @@ SwListBase::SwListBase(size_t count, uintptr_t value) : m_sentinel(NULL)
 
 SwListBase::SwListBase(size_t count) : m_sentinel(NULL)
 {
-	m_sentinel = swListAllocNodeCopy(this);
-	swLinkSelfCopy(this, m_sentinel);
+	m_sentinel = allocNode();
+	linkSelf(m_sentinel);
 	for (size_t i = 0; i < count; ++i)
 		pushBack(0);
 }
 
 SwListBase::SwListBase(const SwListBase &other) : m_sentinel(NULL)
 {
-	m_sentinel = swListAllocNodeCopy(this);
-	swLinkSelfCopy(this, m_sentinel);
+	m_sentinel = allocNode();
+	linkSelf(m_sentinel);
 	*this = other;
+}
+
+SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
+	: m_sentinel(NULL)
+{
+	m_sentinel = allocNode();
+	linkSelf(m_sentinel);
+	SwListIterator endIt = end();
+	SwListIterator firstCopy(first);
+	SwListIterator lastCopy(last);
+
+	insertRange(endIt, firstCopy, lastCopy);
+}
+
+SwListBase::~SwListBase()
+{
+	clear();
+	destroyNode(m_sentinel, true);
+	m_sentinel = NULL;
 }
 
 SwListBase &SwListBase::operator=(const SwListBase &other)
@@ -949,11 +959,17 @@ SwListBase &SwListBase::operator=(const SwListBase &other)
 	return *this;
 }
 
-SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
-	: m_sentinel(NULL)
+void SwListBase::assign(size_t count, const uintptr_t &value)
 {
-	m_sentinel = swListAllocNodeCopy(this);
-	swLinkSelfCopy(this, m_sentinel);
+	clear();
+	SwListIterator endIt = end();
+
+	insertFill(endIt, count, value);
+}
+
+void SwListBase::assign(const SwListIterator &first, const SwListIterator &last)
+{
+	clear();
 	SwListIterator endIt = end();
 	SwListIterator firstCopy(first);
 	SwListIterator lastCopy(last);
@@ -961,11 +977,44 @@ SwListBase::SwListBase(const SwListIterator &first, const SwListIterator &last)
 	insertRange(endIt, firstCopy, lastCopy);
 }
 
-SwListBase::~SwListBase()
+SwListIterator SwListBase::begin()
 {
-	clear();
-	swListDestroyNodeCopy(this, m_sentinel, 1);
-	m_sentinel = NULL;
+	return SwListIterator(m_sentinel->next);
+}
+
+SwListConstIterator SwListBase::begin() const
+{
+	return SwListConstIterator(m_sentinel->next);
+}
+
+SwListIterator SwListBase::end()
+{
+	return SwListIterator(m_sentinel);
+}
+
+SwListConstIterator SwListBase::end() const
+{
+	return SwListConstIterator(m_sentinel);
+}
+
+SwListReverseIterator SwListBase::rbegin()
+{
+	return SwListReverseIterator(m_sentinel->prev);
+}
+
+SwListConstReverseIterator SwListBase::rbegin() const
+{
+	return SwListConstReverseIterator(m_sentinel->prev);
+}
+
+SwListReverseIterator SwListBase::rend()
+{
+	return SwListReverseIterator(m_sentinel);
+}
+
+SwListConstReverseIterator SwListBase::rend() const
+{
+	return SwListConstReverseIterator(m_sentinel);
 }
 
 bool SwListBase::empty() const
@@ -983,24 +1032,57 @@ size_t SwListBase::size() const
 	return n;
 }
 
+size_t SwListBase::maxSize() const
+{
+	return (size_t)-1;
+}
+
+void SwListBase::resize(int count, const uintptr_t &value)
+{
+	int n = (int)size();
+
+	if (count >= 0 && n != count) {
+		if (n <= count) {
+			SwListIterator endIt = end();
+
+			insertFill(endIt, count - n, value);
+		} else {
+			for (int i = 0; i < n - count; ++i)
+				popBack();
+		}
+	}
+}
+
+void SwListBase::resize(int count)
+{
+	uintptr_t value = 0;
+
+	resize(count, value);
+}
+
+uintptr_t &SwListBase::front()
+{
+	return m_sentinel->next->value;
+}
+
+const uintptr_t &SwListBase::front() const
+{
+	return m_sentinel->next->value;
+}
+
 uintptr_t &SwListBase::back()
 {
 	return m_sentinel->prev->value;
 }
 
-SwListIterator SwListBase::begin()
+const uintptr_t &SwListBase::back() const
 {
-	return SwListIterator(m_sentinel->next);
-}
-
-SwListIterator SwListBase::end()
-{
-	return SwListIterator(m_sentinel);
+	return m_sentinel->prev->value;
 }
 
 int SwListBase::pushFront(const uintptr_t &val)
 {
-	SwListNode *node = swListAllocNodeCopy(this);
+	SwListNode *node = allocNode();
 	SwListNode *sentinel;
 	SwListNode *first;
 
@@ -1014,9 +1096,20 @@ int SwListBase::pushFront(const uintptr_t &val)
 	return 0;
 }
 
+int SwListBase::popFront()
+{
+	SwListNode *first = m_sentinel->next;
+	SwListNode *next = first->next;
+
+	next->prev = m_sentinel;
+	m_sentinel->next = next;
+	destroyNode(first, false);
+	return 0;
+}
+
 int SwListBase::pushBack(const uintptr_t &val)
 {
-	SwListNode *node = swListAllocNodeCopy(this);
+	SwListNode *node = allocNode();
 	SwListNode *last;
 	SwListNode *sentinel;
 
@@ -1030,17 +1123,6 @@ int SwListBase::pushBack(const uintptr_t &val)
 	return 0;
 }
 
-int SwListBase::popFront()
-{
-	SwListNode *first = m_sentinel->next;
-	SwListNode *next = first->next;
-
-	next->prev = m_sentinel;
-	m_sentinel->next = next;
-	swListDestroyNodeCopy(this, first, 0);
-	return 0;
-}
-
 int SwListBase::popBack()
 {
 	SwListNode *last = m_sentinel->prev;
@@ -1049,7 +1131,7 @@ int SwListBase::popBack()
 
 	prev->next = sentinel;
 	sentinel->prev = prev;
-	swListDestroyNodeCopy(this, last, 0);
+	destroyNode(last, false);
 	last = NULL;
 	return 0;
 }
@@ -1057,7 +1139,7 @@ int SwListBase::popBack()
 SwListIterator SwListBase::insert(const SwListIterator &pos,
 				  const uintptr_t &value)
 {
-	SwListNode *node = swListAllocNodeCopy(this);
+	SwListNode *node = allocNode();
 	SwListNode *current;
 	SwListNode *prev;
 
@@ -1111,7 +1193,7 @@ SwListIterator SwListBase::erase(SwListIterator &it)
 
 	prev->next = next;
 	next->prev = prev;
-	swListDestroyNodeCopy(this, it.m_node, 0);
+	destroyNode(it.m_node, false);
 	it.m_node = NULL;
 	return SwListIterator(next);
 }
@@ -1122,6 +1204,28 @@ SwListIterator SwListBase::eraseRange(SwListIterator first,
 	while (first != last)
 		first = erase(first);
 	return SwListIterator(last);
+}
+
+void SwListBase::swap(SwListBase &other)
+{
+	SwListNode *sentinel = m_sentinel;
+
+	m_sentinel = other.m_sentinel;
+	other.m_sentinel = sentinel;
+}
+
+void SwListBase::clear()
+{
+	SwListNode *cur = m_sentinel->next;
+
+	while (cur != m_sentinel) {
+		SwListNode *entry = cur;
+
+		cur = cur->next;
+		destroyNode(entry, false);
+		entry = NULL;
+	}
+	linkSelf(m_sentinel);
 }
 
 void SwListBase::splice(const SwListIterator &pos, SwListBase &other)
@@ -1187,6 +1291,12 @@ void SwListBase::unique()
 	}
 }
 
+/* empty in Sony's build; the name is inferred from its place between
+ * unique() and reverse() */
+void SwListBase::merge(SwListBase &)
+{
+}
+
 void SwListBase::reverse()
 {
 	if (size() < 2)
@@ -1196,127 +1306,286 @@ void SwListBase::reverse()
 
 	++it;
 	while (next != end()) {
-		swLinkSwapCopy(this, next.m_node);
+		swapLinks(next.m_node);
 		next = it;
 		++it;
 	}
 	SwListIterator last = end();
-	swLinkSwapCopy(this, last.m_node);
+	swapLinks(last.m_node);
 }
 
-bool SwListBase::less(const SwListBase &other) const
-{
-	SwListBase *self = const_cast<SwListBase *>(this);
-	SwListBase *rhs = const_cast<SwListBase *>(&other);
-	SwListIterator a = self->begin();
-	SwListIterator ae = self->end();
-	SwListIterator b = rhs->begin();
-	SwListIterator be = rhs->end();
+/* ---- SwListNode ---- */
 
-	while (a != ae && b != be) {
-		if (*a < *b)
-			return true;
-		if (*a > *b)
-			return false;
-		++a;
-		++b;
-	}
-	return a == ae && b != be;
+SwListNode::SwListNode()
+	: next(NULL), prev(NULL)
+{
 }
 
-bool SwListBase::equals(const SwListBase &other) const
+SwListNode::SwListNode(const uintptr_t &value)
+	: next(NULL), prev(NULL), value(value)
 {
-	SwListBase *self = const_cast<SwListBase *>(this);
-	SwListBase *rhs = const_cast<SwListBase *>(&other);
-	SwListIterator a = self->begin();
-	SwListIterator ae = self->end();
-	SwListIterator b = rhs->begin();
-	SwListIterator be = rhs->end();
-
-	while (a != ae) {
-		if (b == be)
-			break;
-		if (*a != *b)
-			break;
-		++a;
-		++b;
-	}
-	return a == ae && b == be;
 }
 
-bool SwListBase::notEquals(const SwListBase &other) const
+/* ---- SwListIterator ---- */
+
+SwListIterator::SwListIterator()
+	: m_node(NULL)
 {
-	return equals(other) == 0;
 }
 
-bool SwListBase::greater(const SwListBase &other) const
+SwListIterator::SwListIterator(SwListNode *node)
+	: m_node(node)
 {
-	return less(other) == 0 && notEquals(other) != 0;
 }
 
-bool SwListBase::greaterOrEqual(const SwListBase &other) const
+SwListIterator::~SwListIterator()
 {
-	return less(other) == 0;
 }
 
-bool SwListBase::lessOrEqual(const SwListBase &other) const
+bool SwListIterator::operator==(const SwListIterator &other) const
 {
-	return less(other) != 0 || equals(other) != 0;
+	return m_node == other.m_node;
 }
 
-void SwListBase::assign(size_t count, const uintptr_t &value)
+bool SwListIterator::operator!=(const SwListIterator &other) const
 {
-	clear();
-	SwListIterator endIt = end();
-
-	insertFill(endIt, count, value);
+	return m_node != other.m_node;
 }
 
-void SwListBase::assign(const SwListIterator &first, const SwListIterator &last)
+uintptr_t &SwListIterator::operator*() const
 {
-	clear();
-	SwListIterator endIt = end();
-	SwListIterator firstCopy(first);
-	SwListIterator lastCopy(last);
-
-	insertRange(endIt, firstCopy, lastCopy);
+	return m_node->value;
 }
 
-void SwListBase::resize(int count, const uintptr_t &value)
+SwListIterator &SwListIterator::operator++()
 {
-	int n = (int)size();
-
-	if (count >= 0 && n != count) {
-		if (n <= count) {
-			SwListIterator endIt = end();
-
-			insertFill(endIt, count - n, value);
-		} else {
-			for (int i = 0; i < n - count; ++i)
-				popBack();
-		}
-	}
+	m_node = m_node->next;
+	return *this;
 }
 
-void SwListBase::resize(int count)
+SwListIterator SwListIterator::operator++(int)
 {
-	uintptr_t value = 0;
-
-	resize(count, value);
+	SwListIterator tmp(*this);
+	++*this;
+	return tmp;
 }
 
-void SwListBase::clear()
+SwListIterator &SwListIterator::operator--()
 {
-	SwListNode *cur = m_sentinel->next;
+	m_node = m_node->prev;
+	return *this;
+}
 
-	while (cur != m_sentinel) {
-		SwListNode *entry = cur;
+SwListIterator SwListIterator::operator--(int)
+{
+	SwListIterator tmp(*this);
+	m_node = m_node->prev;
+	return tmp;
+}
 
-		cur = cur->next;
-		swListDestroyNodeCopy(this, entry, 0);
-		entry = NULL;
-	}
-	swLinkSelfCopy(this, m_sentinel);
+SwListIterator &SwListIterator::operator=(const SwListIterator &other)
+{
+	m_node = other.m_node;
+	return *this;
+}
+
+/* ---- SwListConstIterator ---- */
+
+SwListConstIterator::SwListConstIterator()
+	: m_node(NULL)
+{
+}
+
+SwListConstIterator::SwListConstIterator(SwListNode *node)
+	: m_node(node)
+{
+}
+
+SwListConstIterator::SwListConstIterator(const SwListIterator &other)
+	: m_node(other.m_node)
+{
+}
+
+SwListConstIterator::~SwListConstIterator()
+{
+}
+
+bool SwListConstIterator::operator==(const SwListConstIterator &other) const
+{
+	return m_node == other.m_node;
+}
+
+bool SwListConstIterator::operator!=(const SwListConstIterator &other) const
+{
+	return m_node != other.m_node;
+}
+
+const uintptr_t &SwListConstIterator::operator*() const
+{
+	return m_node->value;
+}
+
+SwListConstIterator &SwListConstIterator::operator++()
+{
+	m_node = m_node->next;
+	return *this;
+}
+
+SwListConstIterator SwListConstIterator::operator++(int)
+{
+	SwListConstIterator tmp(*this);
+	++*this;
+	return tmp;
+}
+
+SwListConstIterator &SwListConstIterator::operator--()
+{
+	m_node = m_node->prev;
+	return *this;
+}
+
+SwListConstIterator SwListConstIterator::operator--(int)
+{
+	SwListConstIterator tmp(*this);
+	m_node = m_node->prev;
+	return tmp;
+}
+
+SwListConstIterator &SwListConstIterator::operator=(const SwListConstIterator &other)
+{
+	m_node = other.m_node;
+	return *this;
+}
+
+/* ---- SwListReverseIterator ---- */
+
+SwListReverseIterator::SwListReverseIterator()
+	: m_node(NULL)
+{
+}
+
+SwListReverseIterator::SwListReverseIterator(SwListNode *node)
+	: m_node(node)
+{
+}
+
+SwListReverseIterator::~SwListReverseIterator()
+{
+}
+
+bool SwListReverseIterator::operator==(const SwListReverseIterator &other) const
+{
+	return m_node == other.m_node;
+}
+
+bool SwListReverseIterator::operator!=(const SwListReverseIterator &other) const
+{
+	return m_node != other.m_node;
+}
+
+uintptr_t &SwListReverseIterator::operator*() const
+{
+	return m_node->value;
+}
+
+SwListReverseIterator &SwListReverseIterator::operator++()
+{
+	m_node = m_node->prev;
+	return *this;
+}
+
+SwListReverseIterator SwListReverseIterator::operator++(int)
+{
+	SwListReverseIterator tmp(*this);
+	++*this;
+	return tmp;
+}
+
+SwListReverseIterator &SwListReverseIterator::operator--()
+{
+	m_node = m_node->next;
+	return *this;
+}
+
+SwListReverseIterator SwListReverseIterator::operator--(int)
+{
+	SwListReverseIterator tmp(*this);
+	--*this;
+	return tmp;
+}
+
+SwListReverseIterator &SwListReverseIterator::operator=(const SwListReverseIterator &other)
+{
+	m_node = other.m_node;
+	return *this;
+}
+
+/* ---- SwListConstReverseIterator ---- */
+
+SwListConstReverseIterator::SwListConstReverseIterator()
+	: m_node(NULL)
+{
+}
+
+SwListConstReverseIterator::SwListConstReverseIterator(SwListNode *node)
+	: m_node(node)
+{
+}
+
+SwListConstReverseIterator::SwListConstReverseIterator(const SwListReverseIterator &other)
+	: m_node(other.m_node)
+{
+}
+
+SwListConstReverseIterator::~SwListConstReverseIterator()
+{
+}
+
+bool SwListConstReverseIterator::operator==(const SwListConstReverseIterator &other) const
+{
+	return m_node == other.m_node;
+}
+
+bool SwListConstReverseIterator::operator!=(const SwListConstReverseIterator &other) const
+{
+	return m_node != other.m_node;
+}
+
+const uintptr_t &SwListConstReverseIterator::operator*() const
+{
+	return m_node->value;
+}
+
+SwListConstReverseIterator &SwListConstReverseIterator::operator++()
+{
+	m_node = m_node->prev;
+	return *this;
+}
+
+SwListConstReverseIterator SwListConstReverseIterator::operator++(int)
+{
+	SwListConstReverseIterator tmp(*this);
+	++*this;
+	return tmp;
+}
+
+SwListConstReverseIterator &SwListConstReverseIterator::operator--()
+{
+	m_node = m_node->next;
+	return *this;
+}
+
+SwListConstReverseIterator SwListConstReverseIterator::operator--(int)
+{
+	SwListConstReverseIterator tmp(*this);
+	m_node = m_node->next;
+	return tmp;
+}
+
+SwListConstReverseIterator &SwListConstReverseIterator::operator=(const SwListConstReverseIterator &other)
+{
+	m_node = other.m_node;
+	return *this;
 }
 
 /* ---- SwObjectList ---- */
@@ -2670,173 +2939,3 @@ int SwTimeoutThread::clearTimeoutFlags()
 }
 
 extern const int g_swInvalidFd = -1;
-
-/* word-level copies of the iterator (table pointer + node) */
-struct SwListIteratorWords {
-	void *m_table;
-	void *m_node;
-};
-
-extern "C" void *swListIteratorCopyDirect(void *self, const void *other)
-{
-	struct SwListIteratorWords *dst = (struct SwListIteratorWords *)self;
-	const struct SwListIteratorWords *src =
-		(const struct SwListIteratorWords *)other;
-
-	dst->m_table = src->m_table;
-	dst->m_node = src->m_node;
-	return self;
-}
-
-extern "C" void *swListIteratorCopyDirectForward(void *self, const void *other)
-{
-	return swListIteratorCopyDirect(self, other);
-}
-
-extern "C" void *swListIteratorCopyDirect2(void *self, const void *other)
-{
-	struct SwListIteratorWords *dst = (struct SwListIteratorWords *)self;
-	const struct SwListIteratorWords *src =
-		(const struct SwListIteratorWords *)other;
-
-	dst->m_table = src->m_table;
-	dst->m_node = src->m_node;
-	return self;
-}
-
-extern "C" void *swListIteratorCopyDirectForward2(void *self, const void *other)
-{
-	return swListIteratorCopyDirect2(self, other);
-}
-
-struct SwListNodeLink {
-	unsigned char m_prefix[8];
-	void *next;
-};
-
-struct SwListNodePrev {
-	unsigned char m_prefix[4];
-	void *prev;
-};
-
-extern "C" void _ZN14SwListIteratorC1ERKS_(void *self, const void *other);
-
-extern "C" void *swListIteratorIncrementCopy(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN14SwListIteratorC1ERKS_(self, other);
-	return ((struct SwListIteratorWords *)other)->m_node =
-		((struct SwListNodeLink *)
-		 ((struct SwListIteratorWords *)other)->m_node)->next;
-}
-
-struct SwListIteratorBaseThunk {
-	SwListIterator iter;
-	SwListIteratorBaseThunk(const SwListIterator &other);
-};
-SwListIteratorBaseThunk::SwListIteratorBaseThunk(const SwListIterator &other)
-	: iter(other)
-{
-}
-
-extern "C" void _ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(void *self, const void *other);
-
-extern "C" void *swListIteratorIncrementCopy2(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(self, other);
-	return ((struct SwListIteratorWords *)other)->m_node =
-		((struct SwListNodeLink *)
-		 ((struct SwListIteratorWords *)other)->m_node)->next;
-}
-
-struct SwListIteratorDecrementThunk {
-	SwListIterator iter;
-	SwListIteratorDecrementThunk(const SwListIterator &other);
-};
-SwListIteratorDecrementThunk::SwListIteratorDecrementThunk(const SwListIterator &other)
-	: iter(other)
-{
-}
-
-extern "C" void _ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(void *self, const void *other);
-
-extern "C" void *swListIteratorDecrementCopy(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(self, other);
-	return ((struct SwListIteratorWords *)other)->m_node =
-		((struct SwListNodePrev *)
-		 ((struct SwListIteratorWords *)other)->m_node)->prev;
-}
-
-struct SwListIteratorMiddleThunk {
-	SwListIterator iter;
-	SwListIteratorMiddleThunk(const SwListIterator &other);
-};
-SwListIteratorMiddleThunk::SwListIteratorMiddleThunk(const SwListIterator &other)
-	: iter(other)
-{
-}
-
-extern "C" void _ZN25SwListIteratorMiddleThunkC1ERK14SwListIterator(void *self, const void *other);
-extern "C" void *swCursorValueAdvanceCopy1(void *self);
-extern "C" void *swCursorValueAdvanceCopy2(void *self);
-extern "C" void *swCursorPrevCopy1(void *self);
-extern "C" void *swCursorPrevCopy2(void *self);
-
-extern "C" void *swListIteratorValueAdvanceCopy1(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN25SwListIteratorMiddleThunkC1ERK14SwListIterator(self, other);
-	return swCursorValueAdvanceCopy1(other);
-}
-
-extern "C" void *swListIteratorPrevCopy2(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN25SwListIteratorMiddleThunkC1ERK14SwListIterator(self, other);
-	return swCursorPrevCopy2(other);
-}
-
-extern "C" void *swListIteratorValueAdvanceCopy2(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN28SwListIteratorDecrementThunkC1ERK14SwListIterator(self, other);
-	return swCursorValueAdvanceCopy2(other);
-}
-
-extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag)
-{
-	(void)postOpTag;
-	_ZN23SwListIteratorBaseThunkC1ERK14SwListIterator(self, other);
-	return swCursorPrevCopy1(other);
-}
-
-struct SwListIteratorTailThunk {
-	SwListIterator iter;
-	SwListIteratorTailThunk(SwListNode *node);
-};
-SwListIteratorTailThunk::SwListIteratorTailThunk(SwListNode *node)
-	: iter(node)
-{
-}
-
-extern "C" void _ZN23SwListIteratorTailThunkC1EP10SwListNode(void *self, void *node);
-
-extern "C" void *swListIteratorFromValueCopy(void *self, void *other)
-{
-	struct SwListIteratorWords *it = (struct SwListIteratorWords *)other;
-	void *value = ((struct SwListNodeLink *)it->m_node)->next;
-
-	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, value);
-	return self;
-}
-
-extern "C" void *swListIteratorFromNodeCopy(void *self, void *other)
-{
-	struct SwListIteratorWords *it = (struct SwListIteratorWords *)other;
-
-	_ZN23SwListIteratorTailThunkC1EP10SwListNode(self, it->m_node);
-	return self;
-}

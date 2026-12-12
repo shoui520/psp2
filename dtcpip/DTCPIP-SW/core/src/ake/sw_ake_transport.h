@@ -183,18 +183,6 @@ private:
 	int m_cancelFlag;		/* +0x428 */
 };
 
-/* callback observer variants (vtables 0x8109A2BC/0x8109A2D8): virtual dtors only */
-class SwAkeObserverB {
-public:
-	virtual ~SwAkeObserverB();
-};
-
-class SwAkeObserverC {
-public:
-	SwAkeObserverC();
-	virtual ~SwAkeObserverC();
-};
-
 /* callback observer base (vtable 0x81099F74): a virtual destructor only */
 class SwAkeObserverBase {
 public:
@@ -241,9 +229,9 @@ public:
 
 	int add(SwAkeSessionEntry *entry);
 	int removeById(uint32_t sessionId);
-	int findIdsByAddr(const SwNetAddress &addr, SwPtrList<uint32_t> &outIds);
+	int findIdsByAddr(const SwNetAddress &addr, SwListBase &outIds);
 	int findIdsByAddrLabel(const SwNetAddress &addr, uint32_t label,
-			       SwPtrList<uint32_t> &outIds);
+			       SwListBase &outIds);
 	int getIdByAddrLabel(uint32_t *outId, const SwNetAddress &addr,
 			     uint8_t label, uint32_t filter);
 	int getLabelByAddrLabel(uint8_t *outLabel, const SwNetAddress &addr,
@@ -255,7 +243,7 @@ public:
 	void clearAll();
 
 public:
-	SwPtrList<SwAkeSessionEntry> m_entries;
+	SwListBase m_entries;
 	SwMutex m_mutex;
 };
 

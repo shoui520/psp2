@@ -123,8 +123,7 @@ struct SwSdiBuffer {
 };
 
 struct SwMwContentManager {
-	virtual void destroy() = 0;						/* 0x00 */
-	virtual void dispose() = 0;						/* 0x04 */
+	virtual ~SwMwContentManager() {}					/* 0x00/0x04 */
 	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				   int mode, SwMwStreamListener *listener,
 				   int receiveSize, struct SwMwSinkWork *work,

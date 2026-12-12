@@ -35,6 +35,7 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	DTCPIP-SW/core/src/ake/sw_ake_session.cpp
 	DTCPIP-SW/core/src/ake/sw_sink_ake.cpp
 	DTCPIP-SW/core/src/engine/sw_content_support.cpp
+	DTCPIP-SW/core/src/engine/sw_content_manager.cpp
 	DTCPIP-SW/core/src/engine/sw_transfer.cpp
 	DTCPIP-SW/core/src/sdi/sw_sdi_cxd3705.cpp
 	DTCPIP-SW/core/src/sdi/sw_sdi_drv.cpp

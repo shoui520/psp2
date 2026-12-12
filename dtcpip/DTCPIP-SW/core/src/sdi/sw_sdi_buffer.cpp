@@ -40,29 +40,12 @@ uint32_t g_sdiTransferUnit = 0x8000u;
 /* ---- Scoped lock helper for SdiBuffer ---- */
 class SdiBufferLock {
 public:
-	__attribute__((always_inline)) explicit SdiBufferLock(SdiBuffer *buf) : m_buf(buf) { m_buf->lockBuffer(); }
+	explicit SdiBufferLock(SdiBuffer *buf) : m_buf(buf) { m_buf->lockBuffer(); }
 	~SdiBufferLock() { m_buf->unlockBuffer(); }
 
 private:
 	SdiBuffer *m_buf;
 };
-
-/* out-of-line copies of the scoped buffer lock Sony emits per TU */
-struct SdiBufferLockThunk {
-	SdiBuffer *m_buf;
-	explicit SdiBufferLockThunk(SdiBuffer *buf);
-	~SdiBufferLockThunk();
-};
-
-SdiBufferLockThunk::SdiBufferLockThunk(SdiBuffer *buf) : m_buf(buf)
-{
-	m_buf->lockBuffer();
-}
-
-SdiBufferLockThunk::~SdiBufferLockThunk()
-{
-	m_buf->unlockBuffer();
-}
 
 struct SwTtlProbeDtorThunk {
 	SwTtlProbe probe;
@@ -75,36 +58,6 @@ struct SwTtlProbeThunk {
 	SwTtlProbeThunk();
 };
 SwTtlProbeThunk::SwTtlProbeThunk() {}
-
-/* base-object construction thunk for SwPtrList<SdiBufferChunk> */
-struct SwPtrListChunkThunk {
-	SwPtrList<SdiBufferChunk> list;
-	SwPtrListChunkThunk();
-};
-
-SwPtrListChunkThunk::SwPtrListChunkThunk()
-{
-}
-
-struct SwPtrListChunkArgThunk {
-	SwPtrList<SdiBufferChunk> list;
-	explicit SwPtrListChunkArgThunk(void *parent);
-};
-
-SwPtrListChunkArgThunk::SwPtrListChunkArgThunk(void *parent)
-{
-	(void)parent;
-}
-
-struct SwPtrListChunkArg2Thunk {
-	SwPtrList<SdiBufferChunk> list;
-	explicit SwPtrListChunkArg2Thunk(void *parent);
-};
-
-SwPtrListChunkArg2Thunk::SwPtrListChunkArg2Thunk(void *parent)
-{
-	(void)parent;
-}
 
 /* ---- SdiBuffer ---- */
 
@@ -495,7 +448,7 @@ SdiBufferCXD3705::~SdiBufferCXD3705()
 		m_lastIv = NULL;
 	}
 	for (SwListIterator it = m_chunks.begin(); it != m_chunks.end(); ++it)
-		delete SwPtrList<SdiBufferChunk>::deref(it);
+		delete reinterpret_cast<SdiBufferChunk *>(*it);
 	m_chunks.clear();
 }
 
@@ -782,7 +735,7 @@ int SdiBufferCXD3705::getReadChunkList(SdiBufferChunk **outList)
 			if (pollStream(info) != 3 && info[0] != 0 && info[1] != 0) {
 				chunk->ptr = (void *)(uintptr_t)info[0];
 				chunk->size = info[1];
-				m_chunks.pushBackPtr(chunk);
+				m_chunks.pushBack(reinterpret_cast<uintptr_t>(chunk));
 			} else {
 				delete chunk;
 			}
@@ -801,7 +754,7 @@ int SdiBufferCXD3705::getReadChunkList(SdiBufferChunk **outList)
 	unsigned int count = 0;
 	*outList = m_readVec;
 	while (count < 10 && it != m_chunks.end()) {
-		SdiBufferChunk *chunk = SwPtrList<SdiBufferChunk>::deref(it);
+		SdiBufferChunk *chunk = reinterpret_cast<SdiBufferChunk *>(*it);
 		if (chunk) {
 			m_readVec[count].ptr = chunk->ptr;
 			m_readVec[count].size = chunk->size;
@@ -824,11 +777,11 @@ int SdiBufferCXD3705::consume(unsigned int size)
 
 	uint32_t newReadPos = m_readPos;
 	unsigned int remain = size;
-	SwPtrList<SdiBufferChunk> backup;
+	SwListBase backup;
 	SwListIterator it = m_chunks.begin();
 
 	while (remain != 0 && it != m_chunks.end()) {
-		SdiBufferChunk *chunk = SwPtrList<SdiBufferChunk>::deref(it);
+		SdiBufferChunk *chunk = reinterpret_cast<SdiBufferChunk *>(*it);
 		if (!chunk) {
 			it = m_chunks.erase(it);
 			continue;
@@ -837,13 +790,13 @@ int SdiBufferCXD3705::consume(unsigned int size)
 		if (saved) {
 			saved->ptr = chunk->ptr;
 			saved->size = chunk->size;
-			backup.pushFrontPtr(saved);
+			backup.pushFront(reinterpret_cast<uintptr_t>(saved));
 		}
 		if (remain == chunk->size) {
 			SwListIterator nextIt = m_chunks.erase(it);
 			it = nextIt;
 			if (it != m_chunks.end()) {
-				SdiBufferChunk *nextChunk = SwPtrList<SdiBufferChunk>::deref(it);
+				SdiBufferChunk *nextChunk = reinterpret_cast<SdiBufferChunk *>(*it);
 				newReadPos = (uint32_t)((uintptr_t)nextChunk->ptr - (uintptr_t)m_mem);
 				if (newReadPos > m_capacity)
 					newReadPos = 0;
@@ -871,7 +824,7 @@ int SdiBufferCXD3705::consume(unsigned int size)
 	}
 
 	for (SwListIterator bi = backup.begin(); bi != backup.end(); ++bi) {
-		SdiBufferChunk *p = SwPtrList<SdiBufferChunk>::deref(bi);
+		SdiBufferChunk *p = reinterpret_cast<SdiBufferChunk *>(*bi);
 		delete p;
 	}
 	backup.clear();
@@ -897,7 +850,7 @@ int SdiBufferCXD3705::available()
 				if (chunk) {
 					chunk->ptr = (void *)(uintptr_t)info[0];
 					chunk->size = info[1];
-					m_chunks.pushBackPtr(chunk);
+					m_chunks.pushBack(reinterpret_cast<uintptr_t>(chunk));
 				}
 			}
 		}
@@ -1143,7 +1096,7 @@ int SdiBufferCXD3705::pollStream(uint32_t outAddrLen[2])
 					if (swIsTxStreamType(st)) {
 						bool updated = false;
 						for (SwListIterator it = m_chunks.begin(); it != m_chunks.end(); ++it) {
-							SdiBufferChunk *c = SwPtrList<SdiBufferChunk>::deref(it);
+							SdiBufferChunk *c = reinterpret_cast<SdiBufferChunk *>(*it);
 							if (c) {
 								m_readPos = (uint32_t)((uintptr_t)c->ptr - (uintptr_t)m_mem + c->size);
 								if (m_readPos == m_capacity)

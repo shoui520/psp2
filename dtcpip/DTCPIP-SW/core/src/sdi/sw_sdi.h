@@ -302,7 +302,7 @@ private:
 	uint8_t m_dirFlag;		/* +0x7C */
 	uint8_t m_bound;		/* +0x7D */
 	uint8_t m_boundReserved[2];	/* +0x7E */
-	SwPtrList<SdiBufferChunk> m_chunks; /* +0x80 (8B) */
+	SwListBase m_chunks; /* +0x80 (8B) */
 	uint8_t m_streamDone;		/* +0x88 */
 	uint8_t m_lastPacketSent;	/* +0x89 */
 	uint8_t m_stoppedRx;		/* +0x8A */
@@ -526,8 +526,8 @@ public:
 	virtual int getCertExpire(uint32_t *outExpire);
 
 private:
-	SwPtrList<uint32_t> m_sourceSessions;
-	SwPtrList<uint32_t> m_sinkSessions;
+	SwListBase m_sourceSessions;
+	SwListBase m_sinkSessions;
 	SwDrv *m_drv;
 };
 

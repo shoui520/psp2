@@ -3,20 +3,11 @@
  *   - SwMwContentSupportCreate (singleton factory)
  *   - SwContentSupport (content + content manager lifecycle, SRM update)
  *   - SwContent (sink & move-sink authentication and move command controller)
- *   - SwContentManager (SwTransfer lifecycle factory)
  */
 
 #include "sw_engine.h"
 
 #include <string.h>
-
-/* base-object constructor of the transfer pointer list (0x81052052) */
-extern "C" void _ZN9SwPtrListI10SwTransferEC1Ev(void *self);
-extern "C" void _ZN9SwPtrListI10SwTransferEC2Ev(void *self);
-extern "C" void _ZN9SwPtrListI10SwTransferEC2Ev(void *self)
-{
-	_ZN9SwPtrListI10SwTransferEC1Ev(self);
-}
 
 SwMwContentSupport::~SwMwContentSupport()
 {
@@ -281,21 +272,21 @@ int SwContent::findActiveMoveSession(SwSinkAkeSession **outSession,
 
 bool SwContent::isSinkSessionInUse(const SwNetAddress &addr)
 {
-	SwPtrList<uint32_t> ids;
+	SwListBase ids;
 	bool inUse = false;
 	if (findSinkSessionIds(addr, ids) == 0) {
 		struct SwMwContentSupport *supportBase = NULL;
 		if (SwMwContentSupportCreate(&supportBase) == 0 && supportBase != NULL) {
 			SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
 			for (SwListIterator it = ids.begin(); it != ids.end() && !inUse; ++it) {
-				uint32_t *idPtr = SwPtrList<uint32_t>::deref(it);
+				uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
 				if (idPtr != NULL)
 					inUse = support->isSessionInUse(*idPtr);
 			}
 		}
 	}
 	for (SwListIterator it = ids.begin(); it != ids.end(); ++it) {
-		uint32_t *idPtr = SwPtrList<uint32_t>::deref(it);
+		uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
 		delete idPtr;
 	}
 	ids.clear();
@@ -304,21 +295,21 @@ bool SwContent::isSinkSessionInUse(const SwNetAddress &addr)
 
 bool SwContent::isMoveSessionInUse(const SwNetAddress &addr, uint8_t label)
 {
-	SwPtrList<uint32_t> ids;
+	SwListBase ids;
 	bool inUse = false;
 	if (findMoveSessionIds(addr, label, ids) == 0) {
 		struct SwMwContentSupport *supportBase = NULL;
 		if (SwMwContentSupportCreate(&supportBase) == 0 && supportBase != NULL) {
 			SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
 			for (SwListIterator it = ids.begin(); it != ids.end() && !inUse; ++it) {
-				uint32_t *idPtr = SwPtrList<uint32_t>::deref(it);
+				uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
 				if (idPtr != NULL)
 					inUse = support->isSessionInUse(*idPtr);
 			}
 		}
 	}
 	for (SwListIterator it = ids.begin(); it != ids.end(); ++it) {
-		uint32_t *idPtr = SwPtrList<uint32_t>::deref(it);
+		uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
 		delete idPtr;
 	}
 	ids.clear();
@@ -671,139 +662,4 @@ int SwContent::checkMoveCkc(uint32_t sessionId, uint8_t label, SwNetAddress *out
 			    uint8_t *outNeedCkc)
 {
 	return checkMoveSessionCkc(sessionId, label, outAddr, outNeedCkc);
-}
-
-/* ---- SwContentManager ---- */
-
-SwContentManager::SwContentManager(SwContentSupport *support)
-	: m_transfers(), m_support(support), m_mutex()
-{
-}
-
-SwContentManager::~SwContentManager()
-{
-	destroy();
-}
-
-void SwContentManager::destroy()
-{
-	releaseAllOrOne(NULL);
-}
-
-void SwContentManager::dispose()
-{
-	delete this;
-}
-
-void SwContentManager::releaseAllOrOne(struct SwMwTransfer *target)
-{
-	SwScopedLock guard;
-	guard.lock(m_mutex);
-	SwListIterator it = m_transfers.begin();
-	while (it != m_transfers.end()) {
-		SwTransfer *tr = SwPtrList<SwTransfer>::deref(it);
-		SwListIterator cur = it;
-		++it;
-		if (target != NULL) {
-			if (static_cast<struct SwMwTransferSws *>(tr) == target) {
-				m_transfers.erase(cur);
-				delete tr;
-				return;
-			}
-		} else {
-			delete tr;
-		}
-	}
-	if (target == NULL)
-		m_transfers.clear();
-}
-
-int SwContentManager::createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				     int mode, SwMwStreamListener *listener,
-				     int receiveSize, struct SwMwSinkWork *work,
-				     int sendBase)
-{
-	if (transfer == NULL)
-		return 5;
-	SwTransfer *tr = new (std::nothrow) SwTransfer(
-		reinterpret_cast<void *>((uintptr_t)sendBase), (uint32_t)receiveSize);
-	if (tr == NULL)
-		return 2;
-
-	int err = 0;
-	SwContent *content = (m_support != NULL) ? m_support->content() : NULL;
-	if (content == NULL)
-		err = 4;
-	uint32_t sessionId = 0;
-	if (err == 0) {
-		const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
-		err = content->getSessionIdForUri(*addr, &sessionId);
-		if (err != 0)
-			err = 5;
-		if (err == 0)
-			err = tr->setup(sessionId, mode, listener, work, 0, 0);
-	}
-	if (err == 0) {
-		SwScopedLock guard;
-		guard.lock(m_mutex);
-		m_transfers.pushBackPtr(tr);
-		*transfer = static_cast<struct SwMwTransferSws *>(tr);
-	} else {
-		delete tr;
-	}
-	return err;
-}
-
-int SwContentManager::releaseTransfer(struct SwMwTransfer *transfer)
-{
-	releaseAllOrOne(transfer);
-	return 0;
-}
-
-int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
-				       int mode, SwMwStreamListener *listener,
-				       unsigned char label, int receiveSize,
-				       struct SwMwSinkWork *work, int sendBase)
-{
-	if (transfer == NULL)
-		return 5;
-	SwTransfer *tr = new (std::nothrow) SwTransfer(
-		reinterpret_cast<void *>((uintptr_t)sendBase), (uint32_t)receiveSize);
-	if (tr == NULL)
-		return 2;
-
-	int err = 0;
-	SwContent *content = (m_support != NULL) ? m_support->content() : NULL;
-	if (content == NULL)
-		err = 4;
-	uint32_t sessionId = 0;
-	if (err == 0) {
-		const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
-		err = content->getMoveSessionId(*addr, label, &sessionId);
-		if (err != 0)
-			err = 1018;
-		if (err == 0)
-			err = tr->setup(sessionId, mode, listener, work, 1, label);
-	}
-	if (err == 0) {
-		SwScopedLock guard;
-		guard.lock(m_mutex);
-		m_transfers.pushBackPtr(tr);
-		*transfer = static_cast<struct SwMwTransferSws *>(tr);
-	} else {
-		delete tr;
-	}
-	return err;
-}
-
-bool SwContentManager::isSessionInUse(uint32_t sessionId)
-{
-	SwScopedLock guard;
-	guard.lock(m_mutex);
-	for (SwListIterator it = m_transfers.begin(); it != m_transfers.end(); ++it) {
-		SwTransfer *tr = SwPtrList<SwTransfer>::deref(it);
-		if (tr != NULL && tr->sessionId() == sessionId)
-			return true;
-	}
-	return false;
 }

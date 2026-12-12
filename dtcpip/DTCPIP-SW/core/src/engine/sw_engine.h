@@ -186,7 +186,7 @@ public:
 	int addSinkSession(const SwNetAddress &addr, uint32_t sessionId, uint8_t flags);
 	int removeSinkSession(const SwNetAddress &addr);
 	int getSinkSessionId(const SwNetAddress &addr, uint32_t *outSessionId);
-	int findSinkSessionIds(const SwNetAddress &addr, SwPtrList<uint32_t> &outIds);
+	int findSinkSessionIds(const SwNetAddress &addr, SwListBase &outIds);
 	int checkSinkSessionCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outNeedCkc);
 
 	int addMoveSession(const SwNetAddress &addr, uint32_t sessionId, uint8_t label,
@@ -194,7 +194,7 @@ public:
 	int removeMoveSession(const SwNetAddress &addr, uint8_t label);
 	int getMoveSessionId(const SwNetAddress &addr, uint8_t label, uint32_t *outSessionId);
 	int findMoveSessionIds(const SwNetAddress &addr, uint8_t label,
-			       SwPtrList<uint32_t> &outIds);
+			       SwListBase &outIds);
 	int hasMoveSession(uint8_t *outFound, const SwNetAddress &addr, uint8_t label);
 	int checkMoveSessionCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
 				uint8_t *outNeedCkc);
@@ -697,14 +697,21 @@ private:
 
 class SwContentSupport;
 
-/* ---- SwContentManager (implements SwMwContentManager via virtual inheritance) ---- */
-class SwContentManager : public virtual SwMwContentManager {
+/* second virtual base of SwContentManager (vtable 0x8109A2D8): a virtual
+ * destructor only. Sony's name for it is not in the binary. */
+class SwContentManagerBase {
+public:
+	virtual ~SwContentManagerBase() {}
+};
+
+/* ---- SwContentManager: SwMwContentManager shares its vptr at +0, the
+ * second virtual base sits at +0x10 ---- */
+class SwContentManager : public virtual SwMwContentManager,
+			 public virtual SwContentManagerBase {
 public:
 	explicit SwContentManager(SwContentSupport *support);
-	~SwContentManager();
+	virtual ~SwContentManager();
 
-	virtual void destroy();
-	virtual void dispose();
 	virtual int createTransfer(struct SwMwTransferSws **transfer, struct SwMwUri *uri,
 				   int mode, SwMwStreamListener *listener,
 				   int receiveSize, struct SwMwSinkWork *work,
@@ -720,9 +727,8 @@ public:
 private:
 	void releaseAllOrOne(struct SwMwTransfer *target);
 
-	SwPtrList<SwTransfer> m_transfers;
-	SwContentSupport *m_support;
-	SwMutex m_mutex;
+	SwListBase m_transfers;	/* +0x04 */
+	SwContentSupport *m_support;		/* +0x0C */
 };
 
 /* second SwContentSupport base: virtual destructor plus two mutexes */

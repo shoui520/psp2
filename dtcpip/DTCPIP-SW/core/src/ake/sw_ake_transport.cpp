@@ -8,8 +8,6 @@
 #include <string.h>
 #include <new>
 
-static SwMutex s_swAkeSessionListMutex __attribute__((used));
-
 extern "C" int swTimerStopCopy(SwTimer *timer);
 extern "C" int swByteClearCopy02(void *self);
 extern "C" int swByteClearCopy03(void *self);
@@ -34,7 +32,6 @@ extern "C" unsigned char swByteGet18Copy2(void *self);
 extern "C" unsigned char swByteGet18Copy1(void *self);
 extern "C" int swByteGateCompareCopy(void *self, unsigned char *other);
 extern "C" int swWordGateCompareCopy(void *self, unsigned int *other);
-extern "C" void *swCursorAssignCopy1(void *self, void *other);
 extern "C" int swAkeSessionDetachListCopy(void *selfPtr);
 extern "C" int swAkeSessionHasAddressCopy(void *selfPtr,
 					  const SwNetAddress *addr);
@@ -43,7 +40,6 @@ extern "C" unsigned char swByteAt10Copy2(void *arg);
 int swSleepMs(int ms);
 extern "C" void *swWord1CTakeCopy(void *self);
 extern "C" uint32_t swWordAt04Copy3(void *arg);
-extern "C" void *swListIteratorPrevCopy1(void *self, void *other, int postOpTag);
 
 extern "C" int swTimerStopAt8CCopy(void *self)
 {
@@ -112,35 +108,6 @@ SwAkeSessionEntryThunk::SwAkeSessionEntryThunk()
 {
 }
 
-struct SwPtrListSessionThunk {
-	SwPtrList<SwAkeSessionEntry> list;
-	SwPtrListSessionThunk();
-};
-
-SwPtrListSessionThunk::SwPtrListSessionThunk()
-{
-}
-
-struct SwPtrListSessionArgThunk {
-	SwPtrList<SwAkeSessionEntry> list;
-	explicit SwPtrListSessionArgThunk(void *parent);
-};
-
-SwPtrListSessionArgThunk::SwPtrListSessionArgThunk(void *parent)
-{
-	(void)parent;
-}
-
-struct SwPtrListSessionArg2Thunk {
-	SwPtrList<SwAkeSessionEntry> list;
-	explicit SwPtrListSessionArg2Thunk(void *parent);
-};
-
-SwPtrListSessionArg2Thunk::SwPtrListSessionArg2Thunk(void *parent)
-{
-	(void)parent;
-}
-
 SwAkeSessionEntry::SwAkeSessionEntry(void *ownerPtr)
 	: peerAddr(), label(1), reserved(), session(NULL), owner(ownerPtr)
 {
@@ -168,16 +135,6 @@ SwMwEventObserver::SwMwEventObserver()
 }
 
 SwAkeObserverBase::SwAkeObserverBase()
-{
-}
-
-SwAkeObserverB::~SwAkeObserverB()
-{
-}
-
-SwAkeObserverC::SwAkeObserverC() {}
-
-SwAkeObserverC::~SwAkeObserverC()
 {
 }
 
@@ -210,15 +167,14 @@ extern "C" void swWorkerAbortAllItemsCopy(void *self)
 {
 	struct SwProtocolWorkerLayout *view =
 		(struct SwProtocolWorkerLayout *)self;
-	SwListIterator it = view->list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = view->list.begin();
 
 	while (it != view->list.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL)
 			swWorkerAbortItemsCopy(entry);
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 }
 
@@ -228,15 +184,14 @@ extern "C" int swWorkerProcessAllItemsCopy(void *self)
 	struct SwProtocolWorkerLayout *view =
 		(struct SwProtocolWorkerLayout *)self;
 	unsigned char state = 1;
-	SwListIterator it = view->list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = view->list.begin();
 
 	while (state != 0 && it != view->list.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL)
 			state = (unsigned char)swWorkerProcessItemsCopy(entry);
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return state;
 }
@@ -267,15 +222,14 @@ SwProtocolWorkerLayout::~SwProtocolWorkerLayout()
 		}
 	} while (cont != 0);
 	if (&list != NULL) { /* the original's sweep guard, always true */
-		SwListIterator it = list.begin();
-		SwListIterator scratch;
+		SwListConstIterator it = list.begin();
 
 		while (it != list.end()) {
 			void *entry = (void *)*it;
 
 			if (entry != NULL)
 				delete entry;
-			swListIteratorPrevCopy1(&scratch, &it, 0);
+			it++;
 		}
 		list.clear();
 	}
@@ -292,15 +246,14 @@ extern "C" void swProtocolWorkerDeleteCopy(void *self)
 extern "C" void swAkeSessionListAbortEntriesCopy(void *self)
 {
 	SwAkeSessionList *list = (SwAkeSessionList *)self;
-	SwListIterator it = list->m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = list->m_entries.begin();
 
 	while (it != list->m_entries.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL)
 			swWorkerAbortItemsCopy(entry);
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 }
 
@@ -309,15 +262,14 @@ extern "C" int swAkeSessionListProcessEntriesCopy(void *self)
 {
 	SwAkeSessionList *list = (SwAkeSessionList *)self;
 	unsigned char state = 1;
-	SwListIterator it = list->m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = list->m_entries.begin();
 
 	while (state != 0 && it != list->m_entries.end()) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL)
 			state = (unsigned char)swWorkerProcessItemsCopy(entry);
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return state;
 }
@@ -325,15 +277,14 @@ extern "C" int swAkeSessionListProcessEntriesCopy(void *self)
 extern "C" void *swWorkerFindItemByWordCopy(uint32_t key, SwListBase *list)
 {
 	void *found = NULL;
-	SwListIterator it = list->begin();
-	SwListIterator scratch;
+	SwListConstIterator it = list->begin();
 
 	while (it != list->end() && found == NULL) {
 		void *entry = (void *)*it;
 
 		if (entry != NULL && swWordAt04Copy3(entry) == key)
 			found = entry;
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return found;
 }
@@ -342,8 +293,7 @@ extern "C" int swWorkerReleaseItemByIdCopy(void *self, void *id)
 {
 	SwObjectList *objectList = (SwObjectList *)self;
 	int result = 100;
-	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = objectList->m_list.begin();
 
 	while (it != objectList->m_list.end()) {
 		void *entry = (void *)*it;
@@ -356,7 +306,7 @@ extern "C" int swWorkerReleaseItemByIdCopy(void *self, void *id)
 				result = 0;
 			}
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -365,8 +315,7 @@ extern "C" int swWorkerProcessItemsCopy(void *self)
 {
 	SwObjectList *objectList = (SwObjectList *)self;
 	int state = 1;
-	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = objectList->m_list.begin();
 
 	while (state != 0 && it != objectList->m_list.end()) {
 		void *entry = (void *)*it;
@@ -378,7 +327,7 @@ extern "C" int swWorkerProcessItemsCopy(void *self)
 				state = ((SwSinkAuthThread *)item)
 						->isStopped();
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return state;
 }
@@ -397,8 +346,7 @@ extern "C" int swAkeManagerCollectIdsCopy(void *self, SwListBase *outList)
 
 	if (lock.lock(worker->mutex)) {
 		result = 0;
-		SwListIterator it = worker->list.begin();
-		SwListIterator scratch;
+		SwListConstIterator it = worker->list.begin();
 
 		while (it != worker->list.end()) {
 			void *entry = (void *)*it;
@@ -411,17 +359,16 @@ extern "C" int swAkeManagerCollectIdsCopy(void *self, SwListBase *outList)
 					outList->pushBack(
 						reinterpret_cast<uintptr_t>(
 							word));
-					swListIteratorPrevCopy1(&scratch, &it,
-								0);
+					it++;
 				} else {
 					result = 2;
-					SwListIterator endPos =
+					SwListConstIterator endPos =
 						worker->list.end();
 
-					swCursorAssignCopy1(&it, &endPos);
+					it = endPos;
 				}
 			} else {
-				swListIteratorPrevCopy1(&scratch, &it, 0);
+				it++;
 			}
 		}
 	} else {
@@ -434,8 +381,7 @@ extern "C" int swAkeManagerCollectIdsCopy(void *self, SwListBase *outList)
 extern "C" void swWorkerAbortItemsCopy(void *self)
 {
 	SwObjectList *objectList = (SwObjectList *)self;
-	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = objectList->m_list.begin();
 
 	while (it != objectList->m_list.end()) {
 		void *entry = (void *)*it;
@@ -448,7 +394,7 @@ extern "C" void swWorkerAbortItemsCopy(void *self)
 			    !((SwSinkAuthThread *)item)->isStopped())
 				((SwSinkAuthThread *)item)->cancel(1025);
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 }
 
@@ -1077,7 +1023,7 @@ int SwAkeSessionList::add(SwAkeSessionEntry *entry)
 		return 5;
 	SwScopedLock lock;
 	lock.lock(m_mutex);
-	return m_entries.pushBackPtr(entry);
+	return m_entries.pushBack(reinterpret_cast<uintptr_t>(entry));
 }
 
 extern "C" int swAkeSessionEntryCreateCopy(void *selfPtr,
@@ -1110,7 +1056,7 @@ extern "C" int swAkeSessionEntryAddCopy(void *selfPtr,
 	for (SwListIterator it = objectList->m_list.begin();
 	     it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1167,7 +1113,7 @@ extern "C" int swAkeSessionDetachListCopy(void *selfPtr)
 	for (SwListIterator it = objectList->m_list.begin();
 	     it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL)
 			swAkeSessionEntryDetachCopy(entry);
@@ -1183,12 +1129,11 @@ extern "C" int swAkeSessionFindByAddrCopy(void *selfPtr,
 {
 	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = objectList->m_list.begin();
 
 	while (result == 100 && it != objectList->m_list.end()) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1200,7 +1145,7 @@ extern "C" int swAkeSessionFindByAddrCopy(void *selfPtr,
 				swWord1CTake2Copy(entry, outSession);
 			}
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -1213,12 +1158,11 @@ extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
 {
 	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
-	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = objectList->m_list.begin();
 
 	while (result == 100 && it != objectList->m_list.end()) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1231,7 +1175,7 @@ extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
 				swWord1CTake2Copy(entry, outSession);
 			}
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -1240,12 +1184,11 @@ extern "C" int swAkeSessionFindByAddrGateCopy(void *selfPtr,
 extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
 {
 	SwObjectList *objectList = (SwObjectList *)selfPtr;
-	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = objectList->m_list.begin();
 
 	while (it != objectList->m_list.end()) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress *peer = new (std::nothrow) SwNetAddress();
@@ -1259,7 +1202,7 @@ extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
 				}
 			}
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return 0;
 }
@@ -1268,12 +1211,11 @@ extern "C" int swAkeSessionCollectAddrsCopy(void *selfPtr, SwListBase *outList)
 int SwObjectList::sum()
 {
 	int total = 0;
-	SwListIterator it = m_list.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = m_list.begin();
 
 	while (total != -1 && it != m_list.end()) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			int count = entry->state();
@@ -1287,7 +1229,7 @@ int SwObjectList::sum()
 				total += count;
 			}
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return total;
 }
@@ -1300,12 +1242,11 @@ extern "C" int swAkeSessionReleaseByAddrCopy(void *selfPtr,
 	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
 
 	while (result == 100 && it != objectList->m_list.end()) {
 		SwListIterator pos = objectList->m_list.end();
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1329,7 +1270,7 @@ extern "C" int swAkeSessionReleaseByAddrCopy(void *selfPtr,
 		} else {
 			pos = it;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 		if (pos != objectList->m_list.end() && result == 0) {
 			if (entry != NULL) {
 				delete entry;
@@ -1350,12 +1291,11 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
 
 	while (result == 100 && it != objectList->m_list.end()) {
 		SwListIterator pos = objectList->m_list.end();
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1384,7 +1324,7 @@ extern "C" int swAkeSessionReleaseByAddrWordGateCopy(void *selfPtr,
 			pos = it;
 			result = 0;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 		if (pos != objectList->m_list.end() && result == 0) {
 			if (entry != NULL) {
 				delete entry;
@@ -1405,7 +1345,6 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 	int result = 100;
 	SwListIterator it = objectList->m_list.begin();
 	unsigned char cont = 1;
-	SwListIterator scratch;
 
 	{
 		SwListIterator beginAgain = objectList->m_list.begin();
@@ -1416,7 +1355,7 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 		SwListIterator pos = objectList->m_list.end();
 		unsigned char erase = 0;
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1441,7 +1380,7 @@ extern "C" int swAkeSessionReleaseByAddrContCopy(void *selfPtr,
 			pos = it;
 			erase = 1;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 		if (pos != objectList->m_list.end() && erase != 0) {
 			if (entry != NULL) {
 				delete entry;
@@ -1461,12 +1400,11 @@ extern "C" int swAkeSessionReleaseByAddrByteGateCopy(void *selfPtr,
 	SwObjectList *objectList = (SwObjectList *)selfPtr;
 	int result = 100;
 	SwListIterator it = objectList->m_list.begin();
-	SwListIterator scratch;
 
 	while (result == 100 && it != objectList->m_list.end()) {
 		SwListIterator pos = objectList->m_list.end();
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1495,7 +1433,7 @@ extern "C" int swAkeSessionReleaseByAddrByteGateCopy(void *selfPtr,
 			pos = it;
 			result = 0;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 		if (pos != objectList->m_list.end() && result == 0) {
 			if (entry != NULL) {
 				delete entry;
@@ -1519,8 +1457,7 @@ extern "C" int swAkeManagerSumDetachCopy(void *self)
 
 	if (lock.lock(worker->mutex)) {
 		int total = 0;
-		SwListIterator it = worker->list.begin();
-		SwListIterator scratch;
+		SwListConstIterator it = worker->list.begin();
 
 		while (total != -1 && it != worker->list.end()) {
 			void *entry = (void *)*it;
@@ -1535,7 +1472,7 @@ extern "C" int swAkeManagerSumDetachCopy(void *self)
 				else
 					total += count;
 			}
-			swListIteratorPrevCopy1(&scratch, &it, 0);
+			it++;
 		}
 		result = total;
 	} else {
@@ -1555,8 +1492,7 @@ extern "C" int swAkeManagerCollectIdsForwardCopy(void *self, SwListBase *outList
 
 	if (lock.lock(worker->mutex)) {
 		result = 0;
-		SwListIterator it = worker->list.begin();
-		SwListIterator scratch;
+		SwListConstIterator it = worker->list.begin();
 
 		while (it != worker->list.end()) {
 			void *entry = (void *)*it;
@@ -1569,17 +1505,16 @@ extern "C" int swAkeManagerCollectIdsForwardCopy(void *self, SwListBase *outList
 					outList->pushBack(
 						reinterpret_cast<uintptr_t>(
 							word));
-					swListIteratorPrevCopy1(&scratch, &it,
-								0);
+					it++;
 				} else {
 					result = 2;
-					SwListIterator endPos =
+					SwListConstIterator endPos =
 						worker->list.end();
 
-					swCursorAssignCopy1(&it, &endPos);
+					it = endPos;
 				}
 			} else {
-				swListIteratorPrevCopy1(&scratch, &it, 0);
+				it++;
 			}
 		}
 	} else {
@@ -1608,7 +1543,6 @@ extern "C" int swAkeTableReleaseWordGateLoopCopy(void *selfPtr,
 		}
 		again = 0;
 		SwListIterator it = worker->list.begin();
-		SwListIterator scratch;
 
 		while (result == 0 || result == 100) {
 			SwListIterator pos = worker->list.end();
@@ -1627,7 +1561,7 @@ extern "C" int swAkeTableReleaseWordGateLoopCopy(void *selfPtr,
 					pos = it;
 				}
 			}
-			swListIteratorPrevCopy1(&scratch, &it, 0);
+			it++;
 			if (pos != worker->list.end()) {
 				if (entry != NULL) {
 					delete (SwObjectList *)entry;
@@ -1663,7 +1597,6 @@ extern "C" int swAkeTableReleaseContLoopCopy(void *selfPtr,
 		}
 		again = 0;
 		SwListIterator it = worker->list.begin();
-		SwListIterator scratch;
 
 		while (result == 0 || result == 100) {
 			SwListIterator pos = worker->list.end();
@@ -1682,7 +1615,7 @@ extern "C" int swAkeTableReleaseContLoopCopy(void *selfPtr,
 					pos = it;
 				}
 			}
-			swListIteratorPrevCopy1(&scratch, &it, 0);
+			it++;
 			if (pos != worker->list.end()) {
 				if (entry != NULL) {
 					delete (SwObjectList *)entry;
@@ -1720,7 +1653,6 @@ extern "C" int swAkeTableReleaseByteGateLoopCopy(void *selfPtr,
 		}
 		again = 0;
 		SwListIterator it = worker->list.begin();
-		SwListIterator scratch;
 
 		while (result == 0 || result == 100) {
 			SwListIterator pos = worker->list.end();
@@ -1739,7 +1671,7 @@ extern "C" int swAkeTableReleaseByteGateLoopCopy(void *selfPtr,
 					pos = it;
 				}
 			}
-			swListIteratorPrevCopy1(&scratch, &it, 0);
+			it++;
 			if (pos != worker->list.end()) {
 				if (entry != NULL) {
 					delete (SwObjectList *)entry;
@@ -1769,7 +1701,7 @@ extern "C" int swAkeSessionSetLabelByAddrCopy(void *selfPtr,
 	for (SwListIterator it = objectList->m_list.begin();
 	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1821,7 +1753,7 @@ extern "C" int swAkeSessionSetLabelByAddrGateCopy(void *selfPtr,
 	for (SwListIterator it = objectList->m_list.begin();
 	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1849,9 +1781,7 @@ extern "C" void *swWorkerFindItemByWordReverseCopy(uint32_t key,
 
 		if (entry != NULL && swWordAt04Copy3(entry) == key)
 			found = entry;
-		SwListIterator scratch;
-
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return found;
 }
@@ -1879,9 +1809,7 @@ extern "C" int swWorkerReleaseItemByIdGateCopy(void *selfPtr, void *id)
 				    result == 100)
 					result = release;
 			}
-			SwListIterator scratch;
-
-			swListIteratorPrevCopy1(&scratch, &it, 0);
+			it++;
 		}
 	} else {
 		result = 1;
@@ -1955,7 +1883,7 @@ extern "C" int swAkeSessionAttachByAddrCopy(void *selfPtr,
 	for (SwListIterator it = objectList->m_list.begin();
 	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -1984,7 +1912,7 @@ extern "C" int swAkeSessionAttachByAddrGateCopy(void *selfPtr,
 	for (SwListIterator it = objectList->m_list.begin();
 	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -2014,7 +1942,7 @@ extern "C" int swAkeSessionDeactivateByAddrCopy(void *selfPtr,
 	for (SwListIterator it = objectList->m_list.begin();
 	     result == 100 && it != objectList->m_list.end(); ++it) {
 		SwAkeSessionEntry *entry =
-			SwPtrList<SwAkeSessionEntry>::deref(it);
+			reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (entry != NULL) {
 			SwNetAddress peer;
@@ -2035,7 +1963,7 @@ int SwAkeSessionList::removeById(uint32_t sessionId)
 	SwScopedLock lock;
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
-		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
+		SwAkeSessionEntry *e = reinterpret_cast<SwAkeSessionEntry *>(*it);
 		if (e && e->session != NULL && e->session->sessionId() == sessionId) {
 			delete e;
 			m_entries.erase(it);
@@ -2047,28 +1975,27 @@ int SwAkeSessionList::removeById(uint32_t sessionId)
 
 /* collect the ids of every address-matching authenticated unit (0x8102FA08) */
 int SwAkeSessionList::findIdsByAddr(const SwNetAddress &addr,
-				    SwPtrList<uint32_t> &outIds)
+				    SwListBase &outIds)
 {
 	SwScopedLock lock;
 
 	if (lock.lock(m_mutex) == 0)
 		return 1;
 	int result = 100;
-	SwListIterator it = m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = m_entries.begin();
 
 	while (it != m_entries.end()) {
-		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+		void *unit = (void *)reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
 		    swByteAt10Copy2(unit) != 0) {
 			uint32_t *copy = new (std::nothrow)
 				uint32_t(swWordAt04Copy3(unit));
 
-			outIds.pushBackPtr(copy);
+			outIds.pushBack(reinterpret_cast<uintptr_t>(copy));
 			result = 0;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -2076,18 +2003,17 @@ int SwAkeSessionList::findIdsByAddr(const SwNetAddress &addr,
 /* collect the ids of address- and word-label-matching units (0x8102FB1E) */
 int SwAkeSessionList::findIdsByAddrLabel(const SwNetAddress &addr,
 					 uint32_t label,
-					 SwPtrList<uint32_t> &outIds)
+					 SwListBase &outIds)
 {
 	SwScopedLock lock;
 
 	if (lock.lock(m_mutex) == 0)
 		return 1;
 	int result = 100;
-	SwListIterator it = m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = m_entries.begin();
 
 	while (it != m_entries.end()) {
-		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+		void *unit = (void *)reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
 		    swByteAt10Copy2(unit) != 0 &&
@@ -2095,10 +2021,10 @@ int SwAkeSessionList::findIdsByAddrLabel(const SwNetAddress &addr,
 			uint32_t *copy = new (std::nothrow)
 				uint32_t(swWordAt04Copy3(unit));
 
-			outIds.pushBackPtr(copy);
+			outIds.pushBack(reinterpret_cast<uintptr_t>(copy));
 			result = 0;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -2114,11 +2040,10 @@ int SwAkeSessionList::getIdByAddrLabel(uint32_t *outId,
 	if (lock.lock(m_mutex) == 0)
 		return 1;
 	int result = 100;
-	SwListIterator it = m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = m_entries.begin();
 
 	while (it != m_entries.end()) {
-		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+		void *unit = (void *)reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
 		    swByteGateCompareCopy(unit, &label) != 0) {
@@ -2130,7 +2055,7 @@ int SwAkeSessionList::getIdByAddrLabel(uint32_t *outId,
 				break;
 			}
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -2145,11 +2070,10 @@ int SwAkeSessionList::getLabelByAddrLabel(uint8_t *outLabel,
 	if (lock.lock(m_mutex) == 0)
 		return 1;
 	int result = 100;
-	SwListIterator it = m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = m_entries.begin();
 
 	while (it != m_entries.end()) {
-		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+		void *unit = (void *)reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (unit != NULL && swAkeSessionHasAddressCopy(unit, &addr) &&
 		    swByteGateCompareCopy(unit, &label) != 0) {
@@ -2157,7 +2081,7 @@ int SwAkeSessionList::getLabelByAddrLabel(uint8_t *outLabel,
 			result = 0;
 			break;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -2171,11 +2095,10 @@ int SwAkeSessionList::deactivateByAddr(const SwNetAddress &addr, uint8_t gate)
 	if (lock.lock(m_mutex) == 0)
 		return 1;
 	int result = 100;
-	SwListIterator it = m_entries.begin();
-	SwListIterator scratch;
+	SwListConstIterator it = m_entries.begin();
 
 	while (it != m_entries.end()) {
-		void *unit = (void *)SwPtrList<SwAkeSessionEntry>::deref(it);
+		void *unit = (void *)reinterpret_cast<SwAkeSessionEntry *>(*it);
 
 		if (unit != NULL) {
 			result = swAkeSessionDeactivateByAddrCopy(unit, &addr,
@@ -2183,7 +2106,7 @@ int SwAkeSessionList::deactivateByAddr(const SwNetAddress &addr, uint8_t gate)
 			if (result == 0)
 				break;
 		}
-		swListIteratorPrevCopy1(&scratch, &it, 0);
+		it++;
 	}
 	return result;
 }
@@ -2195,7 +2118,7 @@ SwAkeSessionEntry *SwAkeSessionList::findByAddr(const SwNetAddress &addr)
 	SwString target;
 	addr.toString(target);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
-		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
+		SwAkeSessionEntry *e = reinterpret_cast<SwAkeSessionEntry *>(*it);
 		if (e) {
 			SwString cur;
 			e->peerAddr.toString(cur);
@@ -2211,7 +2134,7 @@ SwAkeSessionEntry *SwAkeSessionList::findById(uint32_t sessionId)
 	SwScopedLock lock;
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
-		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
+		SwAkeSessionEntry *e = reinterpret_cast<SwAkeSessionEntry *>(*it);
 		if (e && e->session != NULL && e->session->sessionId() == sessionId)
 			return e;
 	}
@@ -2223,7 +2146,7 @@ SwAkeSessionEntry *SwAkeSessionList::findByLabel(uint8_t label)
 	SwScopedLock lock;
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it) {
-		SwAkeSessionEntry *e = SwPtrList<SwAkeSessionEntry>::deref(it);
+		SwAkeSessionEntry *e = reinterpret_cast<SwAkeSessionEntry *>(*it);
 		if (e && e->label == label)
 			return e;
 	}
@@ -2235,7 +2158,7 @@ void SwAkeSessionList::clearAll()
 	SwScopedLock lock;
 	lock.lock(m_mutex);
 	for (SwListIterator it = m_entries.begin(); it != m_entries.end(); ++it)
-		delete SwPtrList<SwAkeSessionEntry>::deref(it);
+		delete reinterpret_cast<SwAkeSessionEntry *>(*it);
 	m_entries.clear();
 }
 
