@@ -30,8 +30,49 @@ target_include_directories(vs0_sys_external_web_ui_plugin PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 )
 target_compile_definitions(vs0_sys_external_web_ui_plugin PRIVATE PSP2_STRIP_UNUSED
-	POPUP_LIST_VIEW_EMPTY_ITEM_HOOKS)
+	POPUP_LIST_VIEW_EMPTY_ITEM_HOOKS POPUP_LIST_VIEW_INLINE_DTOR LSDB_NEW_EVENT_KEY_OUTLINE_CTOR PAF_MAP_INLINE_INDEX PAF_LOCALFILESTAT_NOINLINE_DTOR PAF_V4_OP_ALWAYS_INLINE PAF_V4_INLINE_SETTERS PAF_EVENTCB_INLINE_CTOR PAF_WIDGET_NOINLINE_SHOW_TIMER PAF_WIDGET_NOINLINE_UNPACK_COLOR PAF_WIDGET_NOINLINE_ADJUST_PARAM
+	PAF_SHARED_PTR_COMMON_COUNTER POPUP_LIST_VIEW_THEME_POINTER)
 target_compile_options(vs0_sys_external_web_ui_plugin PRIVATE
-	$<$<COMPILE_LANGUAGE:CXX>:-Xautoinlinesize=0>
+	$<$<COMPILE_LANGUAGE:CXX>:-Os>
 )
 target_link_options(vs0_sys_external_web_ui_plugin PRIVATE -Wl,--gc-sections)
+# Sony built the manager sources -Os (their deleting destructors are 16-byte calls of the complete
+# destructor, and inline helpers are emitted out of line) and these three -O2 (their deleting
+# destructors hold a full copy of the complete destructor's body). web_ui_dialog.cpp inlines the
+# list helpers of its event dispatcher; the other two keep them out of line.
+set_source_files_properties(job/dl_job.cpp popup_list_view.cpp PROPERTIES
+	COMPILE_OPTIONS "-O2;-Xautoinlinesize=0")
+set_source_files_properties(web_ui_dialog.cpp web_ui_locale.cpp web_ui_utils.cpp PROPERTIES
+	COMPILE_OPTIONS "-O2")
+# Sony's managers keep even the small non-inline functions out of line (thunks such as
+# WebDownloadAnimPage::StartAnim, the dialog event handlers OnEvent dispatches to).
+set_source_files_properties(bgdl_manager.cpp ext_ui_manager.cpp select_manager.cpp PROPERTIES
+	COMPILE_OPTIONS "-Xautoinlinesize=0")
+# In the -Os sources every allocation goes through paf::allocator's allocate(count, hint), out of
+# line, which reports a failure itself.
+set_source_files_properties(web_ui_plugin.cpp download_manager.cpp bgdl_manager.cpp select_manager.cpp
+	ext_ui_manager.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_ALLOCATE_OUTLINE_HINT;PAF_VECTOR_ALLOCATOR_CTOR_OUTLINE")
+# The extension rules are pushed through paf::allocator's construct, which copies them in place.
+set_property(SOURCE download_manager.cpp ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+	PAF_VECTOR_PUSH_BACK_CONSTRUCT)
+# StartDirectDownload is built without inlining, yet builds its job pointer in place.
+set_property(SOURCE download_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_SHARED_PTR_INLINE_CTOR)
+# The selection loop compares against the selection map's end() out of line.
+set_property(SOURCE select_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS WEB_SELECT_TREE_NOINLINE_END)
+# The popup list's interval timer goes through Handler::SetIntervalEvent out of line; its item data
+# dtor is out of line, and its column and placement-rule vectors are freed inline.
+set_property(SOURCE popup_list_view.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_HANDLER_NOINLINE_INTERVAL
+	POPUP_LIST_VIEW_NOINLINE_ITEM_DTOR POPUP_LIST_VIEW_INLINE_VECTOR_DTORS)
+# The multi-select rows put their callbacks first through one out-of-line copy, build the
+# button's focus shape with its constructor and destructor out of line, and the list box sets
+# its parts' vertical adjust through one out-of-line helper.
+set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+	PAF_HANDLER_NOINLINE_SET_CB PAF_FOCUS_NOINLINE_SHAPE PAF_WIDGET_NOINLINE_SETADJUST_Y)
+# The progress dialog keeps its parameters by assignment, the base part member by member.
+set_property(SOURCE select_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS COMMON_GUI_DIALOG_PARAM_ASSIGN)
+# The download animation sizes its target from the texture through out-of-line getters.
+set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+	PAF_SURFACE_NOINLINE_SIZE)
+# The download manager calls the wide string's default constructor out of line (its constructor,
+# ResolveDestAppName); Sony's build still inlines it into the parameter constructors.
+set_property(SOURCE download_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_WSTRING_NOINLINE_DEFAULT)

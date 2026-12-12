@@ -19,6 +19,8 @@ public:
 	   string literal, pooled with the module's strings) */
 #ifdef PAF_BUILD_2014
 	__attribute__((always_inline)) IDParam() : m_id(""), m_idhash(0)
+#elif defined(PAF_IDPARAM_NOINLINE_DEFAULT)
+	__attribute__((noinline)) IDParam() : m_id(""), m_idhash(0)
 #else
 	IDParam() : m_id(""), m_idhash(0)
 #endif
@@ -45,19 +47,34 @@ public:
 #ifdef PAF_BUILD_2014
 	explicit __attribute__((always_inline)) IDParam(uint32_t idhash)
 		: m_id(s_empty_name), m_idhash(idhash)
+#elif defined(PAF_IDPARAM_NOINLINE_HASH)
+	explicit __attribute__((noinline)) IDParam(uint32_t idhash)
+		: m_id(""), m_idhash(idhash)
 #else
 	explicit IDParam(uint32_t idhash) : m_id(s_empty_name), m_idhash(idhash)
 #endif
 	{
 	}
 
-#ifdef PAF_BUILD_2014
+#if defined(PAF_BUILD_2014) || defined(PAF_IDPARAM_INLINE_COPY_DTOR)
 	__attribute__((always_inline)) ~IDParam()
 #else
 	~IDParam()
 #endif
 	{
 	}
+
+#ifdef PAF_IDPARAM_INLINE_COPY_DTOR
+	__attribute__((always_inline)) IDParam(const IDParam &other)
+		: m_id(other.m_id), m_idhash(other.m_idhash)
+	{
+	}
+#elif defined(PAF_IDPARAM_NOINLINE_COPY)
+	__attribute__((noinline)) IDParam(const IDParam &other)
+		: m_id(other.m_id), m_idhash(other.m_idhash)
+	{
+	}
+#endif
 
 	uint32_t ID2IDHash(const string &id);
 
@@ -84,6 +101,11 @@ public:
 	uint32_t GetIDHash() const
 	{
 		return m_idhash;
+	}
+
+	const string &GetID() const
+	{
+		return m_id;
 	}
 
 	/* IDs differ by their hash */

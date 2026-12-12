@@ -371,6 +371,9 @@ public:
 #endif
 	FocusShape()
 		: m_shape(0), m_offset(0.0f, 0.0f, 0.0f), m_size(0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
+#ifdef PAF_FOCUS_NOINLINE_SHAPE
+		  m_texture(NULL),
+#endif
 		  m_use_parts(false), m_changed(true)
 	{
 	}
@@ -1074,6 +1077,12 @@ public:
 					    uint32_t ax, uint32_t ay, uint32_t az);
 	/* its adjust parameters (at 0x210), made on first use */
 	virtual AdjustParam *GetHitRegion();
+	/* its adjust parameters, or the default ones where it has none (web_ui_plugin's out-of-line
+	   copy, 0x81012898 in 3.650.011-CEX; name ours) */
+#ifdef PAF_WIDGET_NOINLINE_ADJUST_PARAM
+	__attribute__((noinline))
+#endif
+	inline const AdjustParam &GetAdjustParam() const;
 	/* the adjust parameters set to the values (their reference count kept), made first where it
 	   has none (0x81221bbc) */
 	virtual int32_t SetHitRegion(const AdjustParam &param);
@@ -1535,6 +1544,15 @@ public:
 	   (out of line in Sony's callers, shell's 0x814355E0 and 0x8141BF74) */
 	inline void Show(float time, float delay);
 	inline void Hide(float time, float delay);
+	/* shown with its own transition over the timer, after the delay (out of line in the -Os
+	   callers, web_ui_plugin's 0x810137dc; no name found) */
+#ifdef PAF_WIDGET_NOINLINE_SHOW_TIMER
+	__attribute__((noinline))
+#endif
+	void Show(Timer *t, AnimCB cb_fin, float delay)
+	{
+		Show(0xff, t, cb_fin, delay);
+	}
 
 #ifdef PAF_WIDGET_NOINLINE_SETHITBOX
 	__attribute__((noinline))
@@ -1608,6 +1626,23 @@ public:
 	int32_t SetScale(const math::v4 &scale, Timer *t = NULL, int32_t id = ANIM_SCALE,
 			 int32_t opt = 0, float delay = 0.0f, AnimCB cb_fin = NULL,
 			 void *usrdata = NULL);
+	/* SetPos, SetSize and SetScale of the axes given apart, w 0 (out of line in the -Os
+	   callers, web_ui_plugin's 0x810134d8, 0x8101352c and 0x810136a0; no name found) */
+	int32_t SetPos(float x, float y, float z, Timer *t, int32_t id, int32_t opt, float delay,
+		       AnimCB cb_fin, void *usrdata)
+	{
+		return SetPos(math::v4(x, y, z, 0.0f), t, id, opt, delay, cb_fin, usrdata);
+	}
+	int32_t SetSize(float x, float y, float z, Timer *t, int32_t id, int32_t opt, float delay,
+			AnimCB cb_fin, void *usrdata)
+	{
+		return SetSize(math::v4(x, y, z, 0.0f), t, id, opt, delay, cb_fin, usrdata);
+	}
+	int32_t SetScale(float x, float y, float z, Timer *t, int32_t id, int32_t opt, float delay,
+			 AnimCB cb_fin, void *usrdata)
+	{
+		return SetScale(math::v4(x, y, z, 0.0f), t, id, opt, delay, cb_fin, usrdata);
+	}
 	int32_t SetQuat(const math::quaternion &quat, Timer *t = NULL, int32_t id = ANIM_QUAT,
 			int32_t opt = 0, float delay = 0.0f, AnimCB cb_fin = NULL,
 			void *usrdata = NULL);
@@ -1631,6 +1666,15 @@ public:
 	int32_t SetAdjust(uint32_t ax)
 	{
 		return SetAdjust(ax, m_adjust_y, m_adjust_z);
+	}
+	/* the vertical adjust alone (web_ui_plugin's out-of-line copy, 0x81013c18 in 3.650.011-CEX;
+	   name ours) */
+#ifdef PAF_WIDGET_NOINLINE_SETADJUST_Y
+	__attribute__((noinline))
+#endif
+	int32_t SetAdjustY(uint32_t ay)
+	{
+		return SetAdjust(m_adjust_x, ay, m_adjust_z);
 	}
 	int32_t SetPosCenter(const math::v4 &v);
 	/* the values of a resolution array kept (copied; num entries), the first three set at once
@@ -1764,14 +1808,31 @@ public:
 #endif
 	math::v4 GetColor() const
 	{
+#ifdef PAF_WIDGET_NOINLINE_UNPACK_COLOR
+		math::v4 color = UnpackColor(m_color);
+#else
 		uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(m_color)));
 		math::v4 color(sce::Vectormath::Simd::Aos::Vector4(
 			vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(rgba))),
 				  vdupq_n_f32(1.0f / 255.0f))));
+#endif
 
 		color.set_w(m_color_alpha);
 		return color;
 	}
+
+#ifdef PAF_WIDGET_NOINLINE_UNPACK_COLOR
+	/* RGBA bytes as four floats from 0 to 1 (web_ui_plugin's out-of-line copy, 0x81012940 in
+	   3.650.011-CEX, which GetColor calls; name ours) */
+	static __attribute__((noinline)) math::v4 UnpackColor(uint32_t rgba)
+	{
+		uint16x8_t wide = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(rgba)));
+
+		return math::v4(sce::Vectormath::Simd::Aos::Vector4(
+			vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(wide))),
+				  vdupq_n_f32(1.0f / 255.0f))));
+	}
+#endif
 
 	/* registers a delete callback (inline in Sony's callers; name ours) */
 	void AddDeleteCB(DeleteCB func, void *data)
@@ -2641,6 +2702,11 @@ int32_t ScePafWidget_B1C23134(paf::ui::Widget *widget, const paf::ui::AdjustPara
 
 namespace paf {
 namespace ui {
+
+inline const AdjustParam &Widget::GetAdjustParam() const
+{
+	return m_adjust_param != NULL ? *m_adjust_param : ScePafWidget_BE1CEA2E;
+}
 
 #ifndef PAF_BUILD_2014
 /* inline in Sony's header: the modules that derive from Widget carry their own copies

@@ -151,6 +151,25 @@ public:
 		outId = src.outId;
 		pageOption = src.pageOption;
 	}
+
+#ifdef COMMON_GUI_DIALOG_PARAM_ASSIGN
+	/* COMMON_GUI_DIALOG_PARAM_ASSIGN: assigned member by member too, out of line (web_ui_plugin) */
+	__attribute__((noinline)) CommonGuiDialogParam &operator=(const CommonGuiDialogParam &src)
+	{
+		resourcePlugin = src.resourcePlugin;
+		*(paf::math::v4 *)bgColor = *(const paf::math::v4 *)src.bgColor;
+		*(paf::math::v4 *)dimmerColor = *(const paf::math::v4 *)src.dimmerColor;
+		soundId = src.soundId;
+		dimmer = src.dimmer;
+		priority = src.priority;
+		waitTransition = src.waitTransition;
+		notifyClose = src.notifyClose;
+		dialogId = src.dialogId;
+		outId = src.outId;
+		pageOption = src.pageOption;
+		return *this;
+	}
+#endif
 #endif
 
 	paf::Plugin *resourcePlugin;
@@ -369,7 +388,7 @@ public:
 	/* the layout: 1 with an OK button, 2 without buttons, 3 with no and yes; else the panel's */
 	SceInt32 type;
 	/* the dialog is fitted to its lines */
-	bool fit;
+	SceUInt8 fit;
 	paf::wstring heading;
 	paf::math::v4 headingColor;
 	/* the call waits until the dialog closes, and returns its result */

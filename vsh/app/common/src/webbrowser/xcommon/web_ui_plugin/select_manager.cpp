@@ -87,15 +87,15 @@ int WebSelectUiManager::OpenSelect(int32_t kind, const WebMapViewSelectParam *pa
 			WebMultiSelectDialogParam dlgParam;
 			int32_t rowIdx = 0;
 
-			for (uint32_t g = 0; g < param->groupCount; ++g) {
-				const WebMapViewSelectGroup &grp = param->groups[g];
-				for (uint32_t o = 0; o < grp.optionCount; ++o) {
-					const WebMapViewSelectOption &opt = grp.options[o];
+			for (uint32_t g = 0; g < param->groups.size(); ++g) {
+				WebMapViewSelectGroup group = param->groups[g];
+				for (uint32_t o = 0; o < group.options.size(); ++o) {
+					WebMapViewSelectOption option = group.options[o];
 					WebMultiSelectItem item;
-					Utf8ToUtf16(opt.label, &item.label, 0);
-					item.disabled = opt.disabled;
-					if (opt.selected)
-						m_model->Select(0, rowIdx);
+					item.label = WebUtf8ToUtf16(option.label, 0);
+					item.disabled = option.disabled;
+					if (option.selected)
+						m_model->Select(rowIdx);
 					dlgParam.items.push_back(item);
 					++rowIdx;
 				}
@@ -108,18 +108,18 @@ int WebSelectUiManager::OpenSelect(int32_t kind, const WebMapViewSelectParam *pa
 		}
 	} else {
 		WebPopupListOption opt;
-		vector<WebSelectItemEntry> items;
 		int32_t idx = 0;
+		vector<WebSelectItemEntry> items((allocator<WebSelectItemEntry>()));
 
-		for (uint32_t g = 0; g < param->groupCount; ++g) {
-			const WebMapViewSelectGroup &grp = param->groups[g];
-			for (uint32_t o = 0; o < grp.optionCount; ++o) {
-				const WebMapViewSelectOption &srcOpt = grp.options[o];
+		for (uint32_t g = 0; g < param->groups.size(); ++g) {
+			WebMapViewSelectGroup group = param->groups[g];
+			for (uint32_t o = 0; o < group.options.size(); ++o) {
+				WebMapViewSelectOption option = group.options[o];
 				WebSelectItemEntry entry;
-				Utf8ToUtf16(srcOpt.label, &entry.text, 0);
-				entry.disabled = srcOpt.disabled;
+				entry.text = WebUtf8ToUtf16(option.label, 0);
+				entry.disabled = option.disabled;
 				items.push_back(entry);
-				if (srcOpt.selected)
+				if (option.selected)
 					opt.initialIndex = idx;
 				++idx;
 			}
@@ -149,9 +149,9 @@ void WebSelectUiManager::OnMultiListEvent(int32_t event, void *arg)
 
 			intrusive_ptr<WebMultiSelectModel> model = m_model;
 			if (model.get() != NULL) {
-				for (map<WebMultiSelectModel::Key, int32_t>::iterator it = model->m_selected.begin();
+				for (map<int64_t, int32_t>::iterator it = model->m_selected.begin();
 				     it != model->m_selected.end(); ++it) {
-					ScePafWebMapView_40B2CB4E(m_webMapView, it->first.row, 1, 0);
+					ScePafWebMapView_40B2CB4E(m_webMapView, (int32_t)it->first, 1, 0);
 				}
 				ScePafWebMapView_40B2CB4E(m_webMapView, 0, 1, 1);
 			}
@@ -316,18 +316,10 @@ void WebFormat3gLimitSize(string *outText)
 /* WebSelectPopupPage (0x8100490c..0x81004daf)                               */
 /* ========================================================================= */
 
-struct WebPopupTempItem {
-	WebPopupTempItem() : id(""), label(), disabled(false) {}
-
-	IDParam id;
-	wstring label;
-	bool disabled;
-};
-
 WebSelectPopupPage::WebSelectPopupPage(Plugin *plugin, const IDParam &id,
 				       const Plugin::PageOpenParam &openParam)
 	: WebPopupListPage(plugin, IDParam(WEB_RCO_PAGE_SELECT_POPUP), Plugin::PageOpenParam()),
-	  m_items(), m_opt(), m_maxTextWidth(0.0f), m_fontSize(0.0f)
+	  m_items(allocator<WebSelectItemEntry>()), m_opt(), m_maxTextWidth(0.0f), m_fontSize(0.0f)
 {
 	(void)id;
 	(void)openParam;
@@ -351,7 +343,7 @@ void WebSelectPopupPage::OnInit(int32_t type, Handler *self, Event *e)
 	if (m_items.empty())
 		return;
 
-	vector<WebPopupTempItem> tempItems;
+	vector<WebPopupTempItem> tempItems((allocator<WebPopupTempItem>()));
 	for (uint32_t i = 0; i < m_items.size(); ++i) {
 		WebPopupTempItem item;
 		item.label = m_items[i].text;
@@ -422,9 +414,7 @@ void WebSelectPopupPage::BindOptionRow(Widget *item, int32_t index, void *userda
 		textWidget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
 		textWidget->SetString(text);
 
-		AdjustParam adjustParam(textWidget->m_adjust_param != NULL
-					? *textWidget->m_adjust_param
-					: ScePafWidget_BE1CEA2E);
+		AdjustParam adjustParam(textWidget->GetAdjustParam());
 		adjustParam.m_left_margin = page->m_maxTextWidth;
 		adjustParam.m_right_margin = page->m_fontSize;
 		ScePafWidget_B1C23134(textWidget, adjustParam);
@@ -447,7 +437,7 @@ void WebSelectPopupPage::BindOptionRow(Widget *item, int32_t index, void *userda
 
 WebDownloadProgressDialog::WebDownloadProgressDialog()
 	: WebGuiDialog(&SceCommonGuiDialog_92752DE2), m_progressBar(NULL),
-	  m_baseParam(), m_titleText(), m_fileNameText(), m_totalSize(0)
+	  m_progressParam()
 {
 }
 
@@ -456,10 +446,7 @@ int WebDownloadProgressDialog::OpenProgress(const WebDownloadProgressParam &para
 	int dialogId = WebOpenDownloadProgressGuiDialog(&param, ResultCB, this);
 	if (dialogId >= 0) {
 		m_dialogId = dialogId;
-		sce_paf_memcpy(&m_baseParam, &param, sizeof(m_baseParam));
-		m_titleText = param.titleText;
-		m_fileNameText = param.fileNameText;
-		m_totalSize = param.totalSize;
+		m_progressParam = param;
 		m_progressBar = SceCommonGuiDialog_8947FC23(m_dialogId, 18);
 		return 0;
 	}
@@ -499,14 +486,14 @@ void WebDownloadProgressDialog::UpdateProgress(int64_t receivedBytes)
 	if (m_progressBar == NULL)
 		return;
 
-	float pct = (float)((double)(uint64_t)receivedBytes / (double)(uint64_t)m_totalSize)
+	float pct = (float)((double)(uint64_t)receivedBytes / (double)(uint64_t)m_progressParam.totalSize)
 		    * 100.0f;
 	((ProgressBar *)m_progressBar)->SetValue(pct, false, ProgressBar::BAR_FORE);
 	Widget *sizeText = SceCommonGuiDialog_8947FC23(m_dialogId, 23);
 	if (sizeText != NULL) {
 		string totalStr;
 		string recvStr;
-		WebFormatByteSize(&totalStr, m_totalSize);
+		WebFormatByteSize(&totalStr, m_progressParam.totalSize);
 		WebFormatByteSize(&recvStr, receivedBytes);
 		string joined = recvStr + string(" / ") + totalStr;
 		wstring wideJoined;

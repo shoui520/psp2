@@ -510,11 +510,8 @@ int WebDownloadContext::ExportVideo(const WebDownloadInfo &info, uint64_t *outCo
 	item.mode = 0;
 
 	int ret = sceVideoExportFromFile(&item, 1, NULL, NULL, NULL, NULL, 0, &res);
-	if (ret == 0) {
-		uint32_t *dst = (uint32_t *)outContentId;
-		dst[0] = (uint32_t)res.contentIdLow;
-		dst[1] = (uint32_t)res.contentIdHigh;
-	}
+	if (ret == 0)
+		*outContentId = res.contentId;
 	return ret;
 }
 
@@ -536,33 +533,36 @@ int WebDownloadContext::NotifyLiveArea(int32_t category, const string &title,
 				       int32_t unused, uint64_t contentId)
 {
 	(void)unused;
-	WebLsdbNewEventData ev;
+	LsdbNewEvent event;
 
-	ev.statusTag = "LOGSTATUS0";
-	ev.taskTag = "BROWSERTASK";
-	ev.title = title;
-	ev.eventType = 81;
-	ev.subType = 0;
-	ev.priority = 2;
-	ev.flag = true;
+	event.titleId = "LOGSTATUS0";
+	event.itemId = string("BROWSERTASK");
+	event.title = title;
+	event.msgType = 81;
+	event.actType = 2;
+	event.newFlag = true;
 
-	if (category == 0) {
-		ev.appTitleId = "NPXS10004";
-		ev.launchUri = "photo:browse?category=ALL";
-		ev.launchFlags = 0x20000;
-	} else if (category == 1) {
-		ev.appTitleId = "NPXS10009";
-		ev.launchUri = "music:browse?category=ALL";
-		ev.launchFlags = 0x20000;
-		AppendContentIdParam(0, contentId, &ev.launchUri);
-	} else if (category == 2) {
-		ev.appTitleId = "NPXS10010";
-		ev.launchUri = "video:browse?category=ALL";
-		ev.launchFlags = 0x20000;
-		AppendContentIdParam(0, contentId, &ev.launchUri);
+	switch (category) {
+	case 0:
+		event.execTitleId = "NPXS10004";
+		event.execArg = "photo:browse?category=ALL";
+		event.execMode = 0x20000;
+		break;
+	case 1:
+		event.execTitleId = "NPXS10009";
+		event.execArg = "music:browse?category=ALL";
+		event.execMode = 0x20000;
+		AppendContentIdParam(0, contentId, &event.execArg);
+		break;
+	case 2:
+		event.execTitleId = "NPXS10010";
+		event.execArg = "video:browse?category=ALL";
+		event.execMode = 0x20000;
+		AppendContentIdParam(0, contentId, &event.execArg);
+		break;
 	}
 
-	return WebLsdbSendNewEvent(&ev, 1);
+	return WebLsdbSendNewEvent(&event, true);
 }
 
 /* ========================================================================= */
@@ -593,36 +593,26 @@ bool WebMultiSelectModel::IsEnabled()
 	return m_enabled;
 }
 
-void WebMultiSelectModel::Select(int32_t section, int32_t row)
+void WebMultiSelectModel::Select(int64_t index)
 {
-	if (IsEnabled()) {
-		Key k;
-		k.section = section;
-		k.row = row;
-		m_selected[k] = 1;
-	}
+	if (IsEnabled())
+		m_selected[index] = 1;
 }
 
-void WebMultiSelectModel::Deselect(int32_t section, int32_t row)
+void WebMultiSelectModel::Deselect(int64_t index)
 {
 	if (IsEnabled()) {
-		Key k;
-		k.section = section;
-		k.row = row;
-		map<Key, int32_t>::iterator it = m_selected.find(k);
+		map<int64_t, int32_t>::iterator it = m_selected.find(index);
 		if (it != m_selected.end())
 			m_selected.erase(it);
 	}
 }
 
-int32_t WebMultiSelectModel::IsSelected(int32_t section, int32_t row)
+int32_t WebMultiSelectModel::IsSelected(int64_t index)
 {
 	if (!IsEnabled())
 		return -1;
-	Key k;
-	k.section = section;
-	k.row = row;
-	map<Key, int32_t>::iterator it = m_selected.find(k);
+	map<int64_t, int32_t>::iterator it = m_selected.find(index);
 	if (it != m_selected.end())
 		return it->second;
 	return 0;
@@ -638,6 +628,275 @@ int32_t WebMultiSelectModel::GetSelectedCount()
 void WebMultiSelectModel::Clear()
 {
 	m_selected.clear();
+}
+
+/* ========================================================================= */
+/* the selection map's tree (0x81012D90..0x810134B4)                         */
+/* ========================================================================= */
+
+typedef _Tree<_Tmap_traits<int64_t, int32_t, less<int64_t> > > WebSelectTree;
+
+/* Deletes every node but the head, children before their parents. */
+void WebSelectTree::_Tidy()
+{
+	if (head == NULL)
+		return;
+
+	_Node *node = _Lmost();
+
+	while (!node->isnil) {
+		if (!node->left->isnil) {
+			node = node->left;
+		} else if (!node->right->isnil) {
+			node = node->right;
+		} else {
+			_Node *parent = node->parent;
+
+			if (!parent->isnil) {
+				if (parent->left == node)
+					parent->left = head;
+				else
+					parent->right = head;
+			}
+			alnod.destroy(node);
+			alnod.deallocate(node, 1);
+			node = parent;
+		}
+	}
+	head->parent = head;
+	head->left = head;
+	head->right = head;
+	count = 0;
+}
+
+void WebSelectTree::_Rebalance(_Node *node)
+{
+	if (head == NULL)
+		return;
+
+	node->color = _Red;
+	while (node != _Root() && node->parent->color != _Black) {
+		if (node->parent == node->parent->parent->left) {
+			_Node *uncle = node->parent->parent->right;
+
+			if (uncle->color != _Black) {
+				node->parent->color = _Black;
+				uncle->color = _Black;
+				node->parent->parent->color = _Red;
+				node = node->parent->parent;
+			} else {
+				if (node == node->parent->right) {
+					node = node->parent;
+					_Lrotate(node);
+				}
+				node->parent->color = _Black;
+				node->parent->parent->color = _Red;
+				_Rrotate(node->parent->parent);
+			}
+		} else {
+			_Node *uncle = node->parent->parent->left;
+
+			if (uncle->color != _Black) {
+				node->parent->color = _Black;
+				uncle->color = _Black;
+				node->parent->parent->color = _Red;
+				node = node->parent->parent;
+			} else {
+				if (node == node->parent->left) {
+					node = node->parent;
+					_Rrotate(node);
+				}
+				node->parent->color = _Black;
+				node->parent->parent->color = _Red;
+				_Lrotate(node->parent->parent);
+			}
+		}
+	}
+	head->parent->color = _Black;
+}
+
+WebSelectTree::_Node *WebSelectTree::_Insert(const value_type &val, bool *inserted)
+{
+	if (head == NULL)
+		return NULL;
+
+	_Node *where = head;
+	_Node *node = _Root();
+	int dir = 0;
+
+	if (inserted != NULL)
+		*inserted = false;
+	while (!node->isnil) {
+		key_compare comp;
+
+		where = node;
+		if (comp(val.first, node->value.first)) {
+			node = node->left;
+			dir = -1;
+		} else if (comp(node->value.first, val.first)) {
+			node = node->right;
+			dir = 1;
+		} else {
+			return node;
+		}
+	}
+
+	_Node *newnode = alnod.allocate(1, NULL);
+
+	if (newnode == NULL)
+		return head;
+	new (newnode) _Node(where, head, head, val, _Red);
+	if (dir == 0) {
+		_Root() = newnode;
+		_Lmost() = newnode;
+		_Rmost() = newnode;
+	} else if (dir < 0) {
+		where->left = newnode;
+		if (where == _Lmost())
+			head->left = newnode;
+	} else {
+		where->right = newnode;
+		if (where == head->right)
+			head->right = newnode;
+	}
+	++count;
+	_Rebalance(newnode);
+	if (inserted != NULL)
+		*inserted = true;
+	return newnode;
+}
+
+/* Restores the red-black rules after a black node left fixnodeparent's subtree. */
+void WebSelectTree::_EraseFixup(_Node *fixnode, _Node *fixnodeparent)
+{
+	if (head == NULL)
+		return;
+
+	while (!fixnodeparent->isnil && _Isblack(fixnode)) {
+		if (fixnode == fixnodeparent->left) {
+			_Node *sibling = fixnodeparent->right;
+
+			if (sibling->color != _Black) {
+				sibling->color = _Black;
+				fixnodeparent->color = _Red;
+				sibling = sibling->left;
+				_Lrotate(fixnodeparent);
+			}
+			if (_Isblack(sibling->left) && _Isblack(sibling->right)) {
+				sibling->color = _Red;
+				fixnode = fixnodeparent;
+				fixnodeparent = fixnode->parent;
+			} else {
+				if (_Isblack(sibling->right)) {
+					sibling->left->color = _Black;
+					_Node *rotated = sibling;
+
+					sibling->color = _Red;
+					sibling = sibling->left;
+					_Rrotate(rotated);
+				}
+				sibling->color = fixnodeparent->color;
+				fixnodeparent->color = _Black;
+				sibling->right->color = _Black;
+				_Lrotate(fixnodeparent);
+				fixnode = _Root();
+				fixnodeparent = fixnode->parent;
+			}
+		} else {
+			_Node *sibling = fixnodeparent->left;
+
+			if (sibling->color != _Black) {
+				sibling->color = _Black;
+				fixnodeparent->color = _Red;
+				sibling = sibling->right;
+				_Rrotate(fixnodeparent);
+			}
+			if (sibling->left->color == _Black && sibling->right->color == _Black) {
+				sibling->color = _Red;
+				fixnode = fixnodeparent;
+				fixnodeparent = fixnode->parent;
+			} else {
+				if (sibling->left->color == _Black) {
+					sibling->right->color = _Black;
+					_Node *rotated = sibling;
+
+					sibling->color = _Red;
+					sibling = sibling->right;
+					_Lrotate(rotated);
+				}
+				sibling->color = fixnodeparent->color;
+				fixnodeparent->color = _Black;
+				sibling->left->color = _Black;
+				_Rrotate(fixnodeparent);
+				fixnode = head->parent;
+				fixnodeparent = fixnode->parent;
+			}
+		}
+	}
+	fixnode->color = _Black;
+}
+
+/*
+ * Unlinks erasednode, or its in-order successor when erasednode has two children (the
+ * successor then takes its place and color), and deletes it.
+ */
+void WebSelectTree::_Erase(_Node *erasednode)
+{
+	if (head == NULL)
+		return;
+
+	bool fixup = false;
+	_Node *pnode;
+	_Node *fixnodeparent;
+
+	if (erasednode->left->isnil || erasednode->right->isnil) {
+		pnode = erasednode;
+		fixnodeparent = pnode->parent;
+	} else if (erasednode->right->left->isnil) {
+		pnode = erasednode->right;
+		fixnodeparent = pnode;
+	} else {
+		pnode = _Inc(erasednode);
+		fixnodeparent = pnode->parent;
+	}
+
+	_Node *fixnode = !pnode->left->isnil ? pnode->left : pnode->right;
+
+	if (!fixnode->isnil)
+		fixnode->parent = pnode->parent;
+	if (pnode->parent->isnil)
+		_Root() = fixnode;
+	else if (pnode->parent->left == pnode)
+		pnode->parent->left = fixnode;
+	else
+		pnode->parent->right = fixnode;
+	if (_Isblack(pnode))
+		fixup = true;
+
+	if (pnode != erasednode) {
+		pnode->parent = erasednode->parent;
+		if (erasednode->parent->isnil)
+			_Root() = pnode;
+		else if (erasednode->parent->left == erasednode)
+			erasednode->parent->left = pnode;
+		else
+			erasednode->parent->right = pnode;
+		pnode->left = erasednode->left;
+		if (!erasednode->left->isnil)
+			erasednode->left->parent = pnode;
+		pnode->right = erasednode->right;
+		if (!erasednode->right->isnil)
+			erasednode->right->parent = pnode;
+		pnode->color = erasednode->color;
+	}
+	if (fixup)
+		_EraseFixup(fixnode, fixnodeparent);
+	if (head->left == erasednode)
+		head->left = !fixnode->isnil ? _Min(fixnode) : fixnodeparent;
+	if (head->right == erasednode)
+		head->right = !fixnode->isnil ? _Max(fixnode) : fixnodeparent;
+	alnod.heap->sce_paf_free(erasednode);
+	--count;
 }
 
 /* ========================================================================= */
@@ -662,92 +921,93 @@ void WebDownloadAnimPage::NotifyAnim(int32_t event)
 	Notify(event, NULL);
 }
 
-void WebDownloadAnimPage::StepEndCB(Timer *t, AnimListener *listener,
-				    void *animObj, void *pageUserData, void *extraUserData)
+void WebDownloadAnimPage::StepEndCB(int32_t type, Handler *self, Event *e, void *userdata)
 {
-	(void)t;
-	(void)listener;
-	(void)animObj;
-	(void)extraUserData;
-	WebDownloadAnimPage *page = (WebDownloadAnimPage *)pageUserData;
+	(void)type;
+	(void)self;
+	(void)e;
+	WebDownloadAnimPage *page = (WebDownloadAnimPage *)userdata;
 	++page->m_step;
 	page->AdvanceStep();
 }
 
 void WebDownloadAnimPage::AdvanceStep()
 {
-	if (m_step == 1) {
+	switch (m_step) {
+	case 1: {
 		Widget *icon = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_ICON), 0);
 		if (icon != NULL) {
-			icon->SetPos(v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, Widget::ANIM_MOVE, 0,
-				     0.0f, NULL, NULL);
-			icon->SetSize(v4(64.0f, 64.0f, 0.0f, 0.0f), NULL, Widget::ANIM_SIZE, 0,
-				      0.0f, NULL, NULL);
+			icon->SetPos(0.0f, 0.0f, 0.0f, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			icon->SetSize(200.0f, 200.0f, 0.0f, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 			icon->Hide(0xff, NULL, NULL, 0.0f);
 
 			float curveParam[2] = { 0.2f, -0.2f };
-			Timer2D *moveTimer = new Timer2D(500.0f, 0, 59, 0, -1, curveParam, NULL);
-			icon->SetPos(v4(440.0f, 232.0f, 0.0f, 0.0f), moveTimer, Widget::ANIM_MOVE,
-				     2, 0.0f, NULL, NULL);
-			icon->SetSize(v4(43.0f, 43.0f, 0.0f, 0.0f), new Timer(500.0f),
-				      Widget::ANIM_SIZE, 2, 0.0f, NULL, NULL);
-			icon->SetMetaAlpha(1.0f, new Timer(200.0f, 7), Widget::ANIM_META_ALPHA,
-					   2, 0.0f, NULL, NULL);
+			icon->SetPos(380.0f, 128.0f, 0.0f,
+				     new Timer2D(600.0f, 0, 59, 0, -1, NULL, curveParam),
+				     Widget::ANIM_MOVE, 2, 450.0f, NULL, NULL);
+			icon->SetSize(70.0f, 70.0f, 0.0f, new Timer(600.0f), Widget::ANIM_SIZE, 2,
+				      450.0f, NULL, NULL);
+			icon->Show(200.0f, 0.0f);
+			icon->SetMetaAlpha(0.0f, new Timer(180.0f, 7), Widget::ANIM_META_ALPHA, 2,
+					   870.0f, NULL, NULL);
 		}
 
 		Widget *target = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_TARGET), 0);
 		if (target != NULL) {
-			v4 startPos(-32.0f + 10.0f, -32.0f + 5.0f, 0.0f, 0.0f);
-			target->SetPos(startPos, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
-			target->SetScale(v4(1.0f, 1.0f, 1.0f, 1.0f), NULL, Widget::ANIM_SCALE,
-					 0, 0.0f, NULL, NULL);
+			target->SetPos(v4(0.0f, -32.0f, 0.0f, 0.0f) + v4(10.0f, 5.0f, 0.0f, 0.0f), NULL,
+				       Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			target->SetScale(0.95f, 0.95f, 0.0f, NULL, Widget::ANIM_SCALE, 0, 0.0f, NULL,
+					 NULL);
 			target->Hide(0xff, NULL, NULL, 0.0f);
+			target->Show(200.0f, 0.0f);
 
-			float scaleParam[4] = { 6.0f, 0.0f, 0.0f, 0.0f };
-			target->SetScale(v4(1.0f, 1.0f, 1.0f, 1.0f),
-					 new Timer(300.0f, 68, 0, 0, scaleParam),
+			float bounceParam[4] = { 6.0f, 0.0f, 0.0f, 0.0f };
+			target->SetScale(1.1f, 1.1f, 0.0f, new Timer(800.0f, 68, 0, 0, bounceParam),
 					 Widget::ANIM_SCALE, 2, 0.0f, NULL, NULL);
-			target->SetScale(v4(1.0f, 1.0f, 1.0f, 1.0f),
-					 new Timer(200.0f, 32), Widget::ANIM_SCALE,
-					 0, 0.0f, NULL, NULL);
+			float popStart = 250.0f;
+			float popLead = 100.0f;
+			float delay = popStart - popLead;
+			if (delay < 0.0f)
+				delay = 0.0f;
+			target->SetScale(1.4f, 1.4f, 0.0f, new Timer(350.0f, 32), Widget::ANIM_SCALE, 0,
+					 delay, NULL, NULL);
 		}
 
 		Scene *root = GetRoot();
 		if (root != NULL)
-			root->SetMetaAlpha(1.0f, new Timer(500.0f), Widget::ANIM_META_ALPHA,
-					   0, 0.0f, StepEndCB, this);
-	} else if (m_step == 2) {
+			root->SetTimeoutEvent(0, 1050.0f, StepEndCB, this);
+		break;
+	}
+	case 2: {
 		Widget *plane = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_PLANE), 0);
 		if (plane != NULL)
-			plane->Hide(200.0f, 0.0f);
+			plane->Hide(800.0f, 700.0f);
 
 		Widget *icon = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_ICON), 0);
 		Widget *target = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_TARGET), 0);
 		if (icon != NULL && target != NULL) {
 			icon->SetParent(target, NULL, 0);
-			icon->SetPos(v4(0.0f, 0.0f, 0.0f, 0.0f), NULL, Widget::ANIM_MOVE, 0,
-				     0.0f, NULL, NULL);
-			icon->SetSize(v4(64.0f, 64.0f, 0.0f, 0.0f), NULL, Widget::ANIM_SIZE, 0,
-				      0.0f, NULL, NULL);
-			icon->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
-			icon->SetMetaAlpha(1.0f, new Timer(200.0f, 21), Widget::ANIM_SIZE, 2,
-					   0.0f, NULL, NULL);
+			icon->SetPos(8.0f, 8.0f, 0.0f, NULL, Widget::ANIM_MOVE, 0, 0.0f, NULL, NULL);
+			icon->SetSize(20.0f, 20.0f, 0.0f, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+			icon->SetMetaAlpha(0.2f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
+			icon->SetMetaAlpha(0.8f, new Timer(200.0f, 21), Widget::ANIM_SIZE, 2, 0.0f,
+					   NULL, NULL);
 			icon->SetSize(v4(43.0f, 43.0f, 0.0f, 0.0f), new Timer(200.0f, 32),
 				      Widget::ANIM_SIZE, 2, 0.0f, NULL, NULL);
 		}
 
-		if (target != NULL) {
-			target->SetScale(v4(0.6f, 0.6f, 0.0f, 0.0f), new Timer(200.0f, 7),
-					 Widget::ANIM_SCALE, 0, 0.0f, NULL, NULL);
-			target->Hide(0xff, new Timer(200.0f), NULL, 0.0f);
-		}
+		target->SetScale(v4(0.6f, 0.6f, 0.0f, 0.0f), new Timer(200.0f, 7), Widget::ANIM_SCALE,
+				 0, 500.0f, NULL, NULL);
+		target->Hide(0xff, new Timer(140.0f), NULL, 800.0f);
 
 		Scene *root = GetRoot();
 		if (root != NULL)
-			root->SetMetaAlpha(1.0f, new Timer(300.0f), Widget::ANIM_META_ALPHA,
-					   0, 0.0f, StepEndCB, this);
-	} else if (m_step == 3) {
+			root->SetTimeoutEvent(0, 1500.0f, StepEndCB, this);
+		break;
+	}
+	case 3:
 		NotifyAnim(3);
+		break;
 	}
 }
 
@@ -763,7 +1023,7 @@ int WebDownloadAnimPage::Open()
 	Widget *plane = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_PLANE), 0);
 	if (plane != NULL) {
 		plane->Hide(0xff, NULL, NULL, 0.0f);
-		plane->Show(0xff, new Timer(200.0f, 7), NULL, 0.0f);
+		plane->Show(new Timer(240.0f, 7), NULL, 560.0f);
 	}
 
 	Widget *icon = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_ICON), 0);
@@ -772,15 +1032,15 @@ int WebDownloadAnimPage::Open()
 
 	intrusive_ptr<Surface> tex = m_plugin->GetTexture(IDParam(WEB_RCO_TEX_ANIM_BG));
 	Widget *target = FindChild(IDParam(WEB_RCO_WIDGET_ANIM_TARGET), 0);
-	if (target != NULL && tex.get() != NULL) {
+	if (target != NULL && WebCheckTexture(tex) != -1) {
 		uint32_t w = (uint32_t)tex->GetWidth();
 		uint32_t h = (uint32_t)tex->GetHeight();
-		uint32_t ml = tex->GetMarginLeft();
-		uint32_t mt = tex->GetMarginTop();
-		uint32_t mr = tex->GetMarginRight();
-		uint32_t mb = tex->GetMarginBottom();
-		uint32_t innerW = w - ml - mr;
-		uint32_t innerH = h - mb - mt;
+		uint32_t left, bottom, right, top;
+
+		tex->GetMargin(&left, &bottom, &right, &top);
+
+		uint32_t innerW = w - left - right;
+		uint32_t innerH = h - top - bottom;
 
 		target->Hide(0xff, NULL, NULL, 0.0f);
 		target->SetPos(v4(15.0f, 15.0f, 0.0f, 0.0f), NULL, Widget::ANIM_MOVE, 0,
@@ -802,14 +1062,14 @@ int WebDownloadAnimPage::Close()
 	return WebDialogPage::Close();
 }
 
-int WebDownloadAnimPage::Activate()
+int WebDownloadAnimPage::Open(const Plugin::PageOpenParam &openParam)
 {
-	return WebDialogPage::Activate();
+	return WebDialogPage::Open(openParam);
 }
 
-int WebDownloadAnimPage::Inactivate()
+int WebDownloadAnimPage::Close(const Plugin::PageCloseParam &closeParam)
 {
-	return WebDialogPage::Inactivate();
+	return WebDialogPage::Close(closeParam);
 }
 
 void WebDownloadAnimPage::OnInit(int32_t type, Handler *self, Event *e)
@@ -972,12 +1232,12 @@ int WebDownloadServiceClient::StartDownload(const WebBgdlRequestInfo *req,
 			if (req->referer.length() != 0)
 				sce_paf_strncpy(authBuf.referer, req->referer.c_str(), 0x3FFU);
 
-			string logId = string("***** SceDownloadServiceAuth auth.id\t\t= ") +
-				       string(authBuf.id) + string("\n");
-			string logPw = string("***** SceDownloadServiceAuth auth.passwd\t= ") +
-				       string(authBuf.passwd) + string("\n");
-			string logRef = string("***** SceDownloadServiceAuth auth.referer\t= ") +
-					string(authBuf.referer) + string("\n");
+			string logId = "***** SceDownloadServiceAuth auth.id\t\t= " +
+				       string(authBuf.id) + "\n";
+			string logPw = "***** SceDownloadServiceAuth auth.passwd\t= " +
+				       string(authBuf.passwd) + "\n";
+			string logRef = "***** SceDownloadServiceAuth auth.referer\t= " +
+					string(authBuf.referer) + "\n";
 			(void)logId;
 			(void)logPw;
 			(void)logRef;
@@ -1002,31 +1262,14 @@ int WebDownloadServiceClient::ResumeTask()
 /* Custom CommonGuiDialog builders (0x81007278..0x81007d4f)                  */
 /* ========================================================================= */
 
-class WebCustomDialogHandler : public CommonGuiDialogHandler {
-public:
-	WebCustomDialogHandler(Plugin *plugin, CommonGuiDialogFunction func, void *arg)
-		: m_plugin(plugin), m_func(func), m_arg(arg)
-	{
-	}
-
-	virtual void operator()(SceInt32 value, SceInt32 button)
-	{
-		if (m_func != NULL)
-			m_func(value, button, m_arg);
-	}
-
-	Plugin *m_plugin;
-	CommonGuiDialogFunction m_func;
-	void *m_arg;
-};
-
 int WebOpenCustomAlertGuiDialog(const WebCustomAlertParam *param,
 				CommonGuiDialogFunction cb, void *userdata)
 {
+	WEB_GUI_DIALOG_RESULT_HANDLER(ResultHandler);
 	CommonGuiLayoutDialogParam layoutParam;
 
 	layoutParam.resourcePlugin = param->resourcePlugin;
-	*(v4 *)layoutParam.bgColor = *(const v4 *)param->bgColor;
+	__builtin_memcpy(layoutParam.bgColor, param->bgColor, sizeof(layoutParam.bgColor));
 	*(v4 *)layoutParam.dimmerColor = *(const v4 *)param->dimmerColor;
 	layoutParam.soundId = param->soundId;
 	layoutParam.priority = param->priority;
@@ -1034,7 +1277,7 @@ int WebOpenCustomAlertGuiDialog(const WebCustomAlertParam *param,
 	layoutParam.dialogId = param->dialogId;
 	layoutParam.layout = SceCommonGuiDialog_AF75CA6D;
 	layoutParam.text = param->text;
-	layoutParam.handler = new WebCustomDialogHandler(param->resourcePlugin, cb, userdata);
+	layoutParam.handler = new ResultHandler(param->resourcePlugin, cb, userdata);
 
 	int dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
 	if (dialogId >= 0) {
@@ -1051,9 +1294,11 @@ int WebOpenCustomAlertGuiDialog(const WebCustomAlertParam *param,
 	return dialogId;
 }
 
+#pragma control %push inlinemaxsize=100
 int WebOpenDownloadProgressGuiDialog(const WebDownloadProgressParam *param,
 				     CommonGuiDialogFunction cb, void *userdata)
 {
+	WEB_GUI_DIALOG_RESULT_HANDLER(ResultHandler);
 	CommonGuiDialogPage page = {
 		{ WEB_RCO_DLG_PAGE_BASE, WEB_RCO_DLG_PAGE_STYLE, WEB_RCO_DLG_PAGE_PROGRESS }
 	};
@@ -1063,7 +1308,7 @@ int WebOpenDownloadProgressGuiDialog(const WebDownloadProgressParam *param,
 		{ 12, IDParam(WEB_RCO_DLG_PART_BTN1)     },
 		{ 18, IDParam(WEB_RCO_DLG_PART_PROGRESS) },
 		{ 23, IDParam(WEB_RCO_DLG_PART_SIZE)     },
-		{  0, IDParam("")                        }
+		{  0, IDParam()                          }
 	};
 
 	CommonGuiLayoutDialogParam layoutParam;
@@ -1077,18 +1322,18 @@ int WebOpenDownloadProgressGuiDialog(const WebDownloadProgressParam *param,
 	layoutParam.layout.page = &page;
 	layoutParam.layout.parts = parts;
 	layoutParam.layout.buttons = SceCommonGuiDialog_EF7F04DD.buttons;
-	layoutParam.handler = new WebCustomDialogHandler(param->resourcePlugin, cb, userdata);
+	layoutParam.handler = new ResultHandler(param->resourcePlugin, cb, userdata);
 
 	int dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
 	if (dialogId >= 0) {
-		Widget *titleWidget = SceCommonGuiDialog_8947FC23(dialogId, 1);
-		if (titleWidget != NULL && titleWidget->IsInherit(Text::TypeName())) {
+		if (SceCommonGuiDialog_8947FC23(dialogId, 1) != NULL &&
+		    SceCommonGuiDialog_8947FC23(dialogId, 1)->IsInherit(Text::TypeName())) {
 			Widget *titleText = SceCommonGuiDialog_8947FC23(dialogId, 1);
 			if (titleText != NULL)
 				titleText->SetString(param->titleText);
 		}
-		Widget *fileWidget = SceCommonGuiDialog_8947FC23(dialogId, 2);
-		if (fileWidget != NULL && fileWidget->IsInherit(Text::TypeName())) {
+		if (SceCommonGuiDialog_8947FC23(dialogId, 2) != NULL &&
+		    SceCommonGuiDialog_8947FC23(dialogId, 2)->IsInherit(Text::TypeName())) {
 			Widget *fileText = SceCommonGuiDialog_8947FC23(dialogId, 2);
 			if (fileText != NULL)
 				fileText->SetString(param->fileNameText);
@@ -1096,62 +1341,32 @@ int WebOpenDownloadProgressGuiDialog(const WebDownloadProgressParam *param,
 	}
 	return dialogId;
 }
+#pragma control %pop inlinemaxsize
 
 static void MultiListTextLayoutDoneCB(int32_t type, Handler *self, Event *e, void *userdata)
 {
 	WebFitTextWidgetFontSize(type, self, e, userdata);
 }
 
+class WebMultiListItemFactory;
+
 static void BindMultiListItem(Widget *item, int32_t index, bool disabled,
-			      const WebMultiSelectDialogParam *param)
-{
-	if (item == NULL || param == NULL)
-		return;
-
-	wstring label = param->items[index].label;
-	item->SetString(wstring(L" "));
-
-	Widget *parent = item->m_parent;
-	if (parent == NULL)
-		return;
-
-	param->resourcePlugin->TemplateOpen(parent, IDParam(WEB_RCO_TMPL_MULTI_ITEM),
-					    Plugin::TemplateOpenParam());
-
-	Text *textWidget = NULL;
-	Widget *child = parent->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_TEXT), 0);
-	if (child != NULL && child->IsInherit(Text::TypeName()))
-		textWidget = (Text *)parent->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_TEXT), 0);
-
-	if (textWidget != NULL) {
-		textWidget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f, NULL, NULL);
-		textWidget->SetString(label);
-		if (disabled) {
-			v4 curColor = textWidget->GetColor();
-			v4 halfColor = curColor * 0.5f;
-			textWidget->SetColor(halfColor, NULL, Widget::ANIM_COLOR, 0,
-					     0.0f, NULL, NULL);
-		}
-		textWidget->AddEventCallback(0x00100004, MultiListTextLayoutDoneCB, (void *)param);
-	}
-}
+			      const WebMultiListItemFactory *factory);
 
 static void ClearMultiListSelection(ListView *listView, intrusive_ptr<WebMultiSelectModel> model)
 {
 	if (listView == NULL || model.get() == NULL)
 		return;
 
-	uint32_t count = (uint32_t)listView->GetCellNum(0);
-	for (uint32_t i = 0; i < count; ++i) {
-		ListItem *cell = listView->GetListItem(0, (int32_t)i);
+	for (int32_t i = 0; i < listView->GetCellNum(0); ++i) {
+		ListItem *cell = listView->GetListItem(0, i);
 		Widget *cb = cell->FindChild(IDParam(WEB_RCO_WIDGET_CHECKBOX), 0);
 		if (cb != NULL)
-			((CheckBox *)cb)->SetCheck(false, 0.0f, true);
+			((CheckBox *)cb)->SetCheck(false, -0.1f, true);
 	}
 
-	uint32_t selCount = (uint32_t)model->GetSelectedCount();
-	for (uint32_t i = 0; i < selCount; ++i)
-		model->Deselect(0, (int32_t)i);
+	for (int32_t i = 0; i < model->GetSelectedCount(); ++i)
+		model->Deselect(i);
 }
 
 static void ToggleMultiListItem(ListItem *item, WebMultiSelectDialogParam *param, bool toggleCheck)
@@ -1168,19 +1383,19 @@ static void ToggleMultiListItem(ListItem *item, WebMultiSelectDialogParam *param
 	if (param->singleSelect)
 		ClearMultiListSelection(item->GetListView(), model);
 
-	model->IsSelected(0, cellIdx);
+	model->IsSelected(cellIdx);
 	if (toggleCheck) {
 		if (cb->m_is_checked)
-			model->Deselect(0, cellIdx);
+			model->Deselect(cellIdx);
 		else
-			model->Select(0, cellIdx);
-		cb->SetCheck(!cb->m_is_checked, 0.0f, true);
+			model->Select(cellIdx);
+		cb->SetCheck(!cb->m_is_checked, -0.1f, true);
 		cb->SetGlowAnim(5, false);
 	} else {
 		if (cb->m_is_checked)
-			model->Select(0, cellIdx);
+			model->Select(cellIdx);
 		else
-			model->Deselect(0, cellIdx);
+			model->Deselect(cellIdx);
 	}
 }
 
@@ -1207,21 +1422,23 @@ static void MultiListButtonCB(int32_t type, Handler *self, Event *e, void *userd
 	ToggleMultiListItem(item, (WebMultiSelectDialogParam *)userdata, true);
 }
 
+#pragma control %push inlinemaxsize=100
 static void ResizeBoxChildren(Widget *box, uint32_t adjustMode)
 {
 	Widget *boxTop = box->FindChild(IDParam(WEB_RCO_WIDGET_LIST_BOX_1), 0);
 	if (boxTop != NULL)
-		boxTop->SetAdjust(boxTop->m_adjust_x, adjustMode, boxTop->m_adjust_z);
+		boxTop->SetAdjustY(adjustMode);
 
 	Widget *boxMid = box->FindChild(IDParam(WEB_RCO_WIDGET_LIST_BOX_2), 0);
 	if (boxMid != NULL)
-		boxMid->SetAdjust(boxMid->m_adjust_x, adjustMode, boxMid->m_adjust_z);
+		boxMid->SetAdjustY(adjustMode);
 
 	IDParam listId("", WEB_RCO_WIDGET_LIST_VIEW);
 	Widget *listChild = box->FindChild(listId, 0);
 	if (listChild != NULL)
-		listChild->SetAdjust(listChild->m_adjust_x, adjustMode, listChild->m_adjust_z);
+		listChild->SetAdjustY(adjustMode);
 }
+#pragma control %pop inlinemaxsize
 
 class WebMultiListResizeListener : public EventListener {
 public:
@@ -1232,46 +1449,120 @@ public:
 	{
 		(void)type;
 		(void)e;
-		Widget *w = (Widget *)self;
-		if (w->m_adjust_y == 2) {
-			v4 sz = *w->GetSize(0);
-			w->SetSize(sz, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
+		ListView *listView = (ListView *)self;
+		if (listView->m_adjust_y == 2) {
+			v4 size = *listView->GetSize(0);
+			size.set_y(listView->m_view_box_size.extract_y());
+			listView->SetSize(size, NULL, Widget::ANIM_SIZE, 0, 0.0f, NULL, NULL);
 		}
 		return 0;
 	}
 };
 
+/* makes the rows of the multi-select list: each row a template with a check box and a button
+   across it, both toggling the row's selection */
 class WebMultiListItemFactory : public listview::ItemFactory {
 public:
 	explicit WebMultiListItemFactory(const WebMultiSelectDialogParam *param)
-		: m_param(*param)
+		: m_param(*param), m_itemCount(param->items.size())
 	{
 	}
 
-	virtual ~WebMultiListItemFactory() {}
+	virtual ~WebMultiListItemFactory();
 
 	virtual ListItem *Create(CreateParam &param)
 	{
-		ListItem *item = new ListItem(param.m_parent, NULL);
-		if (item != NULL) {
-			int32_t idx = param.m_cell;
-			bool disabled = m_param.items[idx].disabled;
-			BindMultiListItem(item, idx, disabled, &m_param);
-			Widget *cb = item->FindChild(IDParam(WEB_RCO_WIDGET_CHECKBOX), 0);
-			if (cb != NULL) {
-				bool checked = m_param.model->IsSelected(0, idx) > 0;
-				((CheckBox *)cb)->SetCheck(checked, 0.0f, false);
-				cb->AddEventCallback(WEB_PAGE_EVENT_DECIDE, MultiListCheckboxCB,
-						     &m_param);
-			}
-			item->AddEventCallback(WEB_PAGE_EVENT_DECIDE, MultiListButtonCB,
-					       &m_param);
+		Widget *parent = param.m_parent;
+		int32_t rowIndex = parent->m_children.size();
+		if (m_param.resourcePlugin->TemplateOpen(parent, IDParam(WEB_RCO_TMPL_MULTI_ROW),
+							 Plugin::TemplateOpenParam()) != 0)
+			return NULL;
+
+		Widget *row = parent->GetChild(rowIndex);
+		const WebMultiSelectItem &entry = m_param.items[param.m_cell];
+		Widget *button = NULL;
+		if (row != NULL) {
+			m_param.resourcePlugin->TemplateOpen(row, IDParam(WEB_RCO_TMPL_MULTI_ROW_BODY),
+							     Plugin::TemplateOpenParam());
+			if (row->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_BUTTON), 0) != NULL &&
+			    row->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_BUTTON), 0)
+				    ->IsInherit(Button::TypeName()))
+				button = row->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_BUTTON), 0);
 		}
-		return item;
+
+		CheckBox *checkBox = (CheckBox *)row->FindChild(IDParam(WEB_RCO_WIDGET_CHECKBOX), 0);
+		if (checkBox != NULL) {
+			checkBox->Hide(0xff, NULL, NULL, 0.0f);
+			checkBox->SetEventCallback(WEB_PAGE_EVENT_DECIDE, MultiListCheckboxCB, &m_param);
+			intrusive_ptr<WebMultiSelectModel> model = m_param.model;
+			if (model.get() != NULL && model->IsSelected(param.m_cell) == 1)
+				checkBox->SetCheck(true, -0.1f, false);
+			checkBox->EnableFocusEvent(false);
+		}
+
+		if (button != NULL) {
+			FocusShape shape;
+			shape.m_shape = 3;
+			ScePafWidget_13B246E0(button, &shape);
+			button->SetEventCallback(WEB_PAGE_EVENT_DECIDE, MultiListButtonCB, &m_param);
+		}
+
+		if (entry.disabled && checkBox != NULL && button != NULL) {
+			checkBox->Disable(false);
+			((Button *)button)->Disable(false);
+		}
+
+		BindMultiListItem(button, param.m_cell, entry.disabled, this);
+		if (checkBox != NULL)
+			checkBox->Show(150.0f, 0.0f);
+		return (ListItem *)row;
 	}
 
 	WebMultiSelectDialogParam m_param;
+	/* the rows the list was opened with (name ours) */
+	int32_t m_itemCount;
 };
+
+WebMultiListItemFactory::~WebMultiListItemFactory()
+{
+}
+
+static void BindMultiListItem(Widget *item, int32_t index, bool disabled,
+			      const WebMultiListItemFactory *factory)
+{
+	if (item != NULL && factory != NULL) {
+		const WebMultiSelectDialogParam *param = &factory->m_param;
+		wstring label = param->items[index].label;
+		item->SetString(wstring(L" "));
+
+		Widget *parent = item->m_parent;
+		if (parent != NULL) {
+			param->resourcePlugin->TemplateOpen(parent, IDParam(WEB_RCO_TMPL_MULTI_ITEM),
+							    Plugin::TemplateOpenParam());
+
+			Text *textWidget = NULL;
+			if (parent->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_TEXT), 0) != NULL &&
+			    parent->FindChild(IDParam(WEB_RCO_WIDGET_MULTI_TEXT), 0)
+				    ->IsInherit(Text::TypeName()))
+				textWidget = (Text *)parent->FindChild(
+					IDParam(WEB_RCO_WIDGET_MULTI_TEXT), 0);
+
+			if (textWidget != NULL) {
+				textWidget->SetMetaAlpha(0.0f, NULL, Widget::ANIM_META_ALPHA, 0, 0.0f,
+							 NULL, NULL);
+				textWidget->SetString(label);
+				if (disabled) {
+					v4 curColor = textWidget->GetColor();
+					v4 halfColor = curColor * 0.5f;
+					textWidget->SetColor(halfColor, NULL, Widget::ANIM_COLOR, 0,
+							     0.0f, NULL, NULL);
+				}
+				textWidget->AddEventCallback(0x00100004, MultiListTextLayoutDoneCB,
+							     (void *)factory);
+			}
+		}
+	}
+}
 
 static void AttachListResizeListener(Widget *listView)
 {
@@ -1301,9 +1592,11 @@ static void SetupMultiSelectListView(int dialogId, const WebMultiSelectDialogPar
 	lv->UnblockSync();
 }
 
+#pragma control %push inlinemaxsize=100
 int WebOpenMultiSelectGuiDialog(const WebMultiSelectDialogParam *param,
 				CommonGuiDialogFunction cb, void *userdata)
 {
+	WEB_GUI_DIALOG_RESULT_HANDLER(ResultHandler);
 	CommonGuiDialogPage page = {
 		{ WEB_RCO_DLG_PAGE_BASE, WEB_RCO_DLG_PAGE_STYLE, WEB_RCO_DLG_PAGE_LIST }
 	};
@@ -1311,7 +1604,7 @@ int WebOpenMultiSelectGuiDialog(const WebMultiSelectDialogParam *param,
 		{ 11, IDParam(WEB_RCO_WIDGET_LIST_VIEW) },
 		{ 12, IDParam(WEB_RCO_DLG_PART_BTN1)    },
 		{ 13, IDParam(WEB_RCO_DLG_PART_BTN2)    },
-		{  0, IDParam("")                       }
+		{  0, IDParam()                         }
 	};
 
 	int dialogId = -1;
@@ -1329,7 +1622,7 @@ int WebOpenMultiSelectGuiDialog(const WebMultiSelectDialogParam *param,
 		layoutParam.layout.page = &page;
 		layoutParam.layout.parts = parts;
 		layoutParam.layout.buttons = SceCommonGuiDialog_92752DE2.buttons;
-		layoutParam.handler = new WebCustomDialogHandler(param->resourcePlugin, cb,
+		layoutParam.handler = new ResultHandler(param->resourcePlugin, cb,
 								 userdata);
 
 		dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
@@ -1338,7 +1631,7 @@ int WebOpenMultiSelectGuiDialog(const WebMultiSelectDialogParam *param,
 			if (param->adjustBox) {
 				Widget *box = SceCommonGuiDialog_8947FC23(dialogId, 4);
 				if (box != NULL && box->IsInherit(Box::TypeName())) {
-					((Box *)box)->m_auto_show = false;
+					((Box *)box)->SetAutoShow(false);
 					((Box *)box)->SetChildrenAdjustY(Box::CHILDREN_ADJUST_NONE, 0.0f);
 					ResizeBoxChildren(box, 1);
 					v4 sz = *box->GetSize(0);
@@ -1351,6 +1644,7 @@ int WebOpenMultiSelectGuiDialog(const WebMultiSelectDialogParam *param,
 	}
 	return dialogId;
 }
+#pragma control %pop inlinemaxsize
 
 /* ========================================================================= */
 /* WebUploadFileSizeFilter (0x81007d50..0x81007f6f)                          */

@@ -88,122 +88,188 @@ void WebDlJob::Finish(int32_t result)
 #define SHELL_SVC_METHOD_LSDB_ADD_ASYNC	0x00070000U
 #define SHELL_SVC_METHOD_LSDB_ADD_RES	0x00070001U
 
-static RMutex s_lsdbNewEventMutex("SceLsdbNewEvtAccImplG", 0);
+/* an event's msg_arg0 to 8 */
+#define LSDB_NEW_EVENT_MSG_ARGS		9
+/* "YYYY-MM-DD HH:MM:SS" */
+#define LSDB_NEW_EVENT_TIME_LENGTH	19
 
-WebLsdbNewEventData::WebLsdbNewEventData()
-	: statusTag(), taskTag(), eventType(0), subType(0), priority(0), flag(false),
-	  title(), launchFlags(0), appTitleId(), launchUri()
-{
-	sce_paf_memset(hdrPadding, 0, sizeof(hdrPadding));
-	sce_paf_memset(titlePadding, 0, sizeof(titlePadding));
-	sce_paf_memset(bodyPadding, 0, sizeof(bodyPadding));
-	sce_paf_memset(tailPadding, 0, sizeof(tailPadding));
-}
-
-WebLsdbNewEventData::~WebLsdbNewEventData()
-{
-}
-
+/* what the LiveSpace DB service's add request starts with (SceShellSvc's NewEventAddReqHdr) */
 struct LsdbAddAsyncHeader {
-	uint64_t eventId;
-	uint32_t eventType;
-	uint32_t subType;
-	uint32_t priority;
-	uint8_t enabledFlag;
-	uint8_t secondaryFlag;
-	uint16_t hdrAlign;
-	uint32_t auxFlagsA;
-	uint32_t auxFlagsB;
-	uint32_t itemCount;
-	uint32_t launchFlags;
-	uint32_t metaWordA;
-	float metaFloat;
-	uint32_t metaWordB;
-	uint8_t notifyFlag;
-	uint8_t tailAlign[3];
+	SceInt64 rowid;
+	int msgType;
+	int actType;
+	SceUInt8 newFlag;
+	SceUInt8 popupNo;
+	SceUInt16 pad;
+	int iconDataSize;
+	SceUInt32 strCount;
+	SceUInt32 argCount;
+	int execMode;
+	int seId;
+	float seVolume;
+	unsigned int notifyFlags;
+	SceUInt8 popupFlag;
 };
 
+static RMutex s_lsdbNewEventMutex("SceLsdbNewEvtAccImplG", 0);
+
+static int LsdbSendNewEvent(LsdbNewEvent *event, bool popup);
+static int LsdbSendNewEventImpl(LsdbNewEvent *event, bool popup);
 static int LsdbInvokeAddAsync(IPMI::Client *client, int *outReqId,
-			      const IPMI::EventFlagInfo *evFlag,
-			      const WebLsdbNewEventData *data, uint8_t notifyFlag)
+			      const IPMI::EventFlagInfo *evFlag, const char *titleId,
+			      const char *itemId, SceInt64 rowid, int msgType, int actType,
+			      bool newFlag, bool popupNo, const char *iconPath,
+			      const void *iconData, int iconDataSize, const char **msgArgs,
+			      SceUInt32 msgArgCount, const char *title, const char *desc,
+			      int execMode, const char *execTitleId, const char *execArg,
+			      const char *timeUpdated, int seId, float seVolume,
+			      unsigned int notifyFlags, bool popup);
+static int LsdbGetAddResult(IPMI::Client *client, int reqId, SceInt64 *outRowid,
+			    int *outHash, unsigned int *outNotifyFlags);
+
+static inline SceSize LsdbStringSize(const char *str)
 {
-	LsdbAddAsyncHeader hdr;
-	sce_paf_memset(&hdr, 0, sizeof(hdr));
-	hdr.eventType = (uint32_t)data->eventType;
-	hdr.subType = (uint32_t)data->subType;
-	hdr.priority = (uint32_t)data->priority;
-	hdr.enabledFlag = data->flag ? 1 : 0;
-	hdr.launchFlags = (uint32_t)data->launchFlags;
-	hdr.notifyFlag = notifyFlag;
+	SceSize len = 0;
 
-	IPMI::DataInfo inList[10];
-	inList[0].pData = &hdr;
-	inList[0].dataSize = sizeof(hdr);
-	inList[1].pData = data->statusTag.c_str();
-	inList[1].dataSize = sce_paf_strlen(data->statusTag.c_str()) + 1;
-	inList[2].pData = data->taskTag.c_str();
-	inList[2].dataSize = sce_paf_strlen(data->taskTag.c_str()) + 1;
-	inList[3].pData = data->title.c_str();
-	inList[3].dataSize = sce_paf_strlen(data->title.c_str()) + 1;
-	inList[4].pData = data->appTitleId.c_str();
-	inList[4].dataSize = sce_paf_strlen(data->appTitleId.c_str()) + 1;
-	inList[5].pData = data->launchUri.c_str();
-	inList[5].dataSize = sce_paf_strlen(data->launchUri.c_str()) + 1;
-
-	return client->invokeAsyncMethod(SHELL_SVC_METHOD_LSDB_ADD_ASYNC,
-					 inList, 6, outReqId, evFlag);
+	while (str[len] != '\0')
+		++len;
+	return len + 1;
 }
 
-static int LsdbGetAddResult(IPMI::Client *client, int reqId,
-			    uint64_t *outId, uint32_t *outStatus, uint32_t *outFlags)
+int WebLsdbSendNewEvent(LsdbNewEvent *event, bool popup)
 {
-	int rpcResult = 0;
-	IPMI::BufferInfo outList[3];
-
-	outList[0].pBuffer = outId;
-	outList[0].bufferSize = sizeof(*outId);
-	outList[0].outSize = 0;
-	outList[1].pBuffer = outStatus;
-	outList[1].bufferSize = sizeof(*outStatus);
-	outList[1].outSize = 0;
-	outList[2].pBuffer = outFlags;
-	outList[2].bufferSize = sizeof(*outFlags);
-	outList[2].outSize = 0;
-
-	int ret = client->tryGetResult(SHELL_SVC_METHOD_LSDB_ADD_RES, reqId,
-				       &rpcResult, outList, 3);
-	if (ret == 0)
-		ret = rpcResult;
-	return ret;
+	return LsdbSendNewEvent(event, popup);
 }
 
-static int LsdbSendNewEventImpl(const WebLsdbNewEventData *data, uint8_t notifyFlag)
+static int LsdbSendNewEvent(LsdbNewEvent *event, bool popup)
+{
+	if ((event->titleId.size() == 0 || event->itemId.size() == 0) && event->rowid == 0)
+		return LSDB_ERR_MISSING_KEY;
+
+	if (event->timeUpdated.size() != 0) {
+		if (event->timeUpdated.size() < LSDB_NEW_EVENT_TIME_LENGTH)
+			return LSDB_ERR_INVALID_PARAM;
+
+		const char *time = event->timeUpdated.c_str();
+
+		if (time[4] != '-' || time[7] != '-' || time[10] != ' ' || time[13] != ':' ||
+		    time[16] != ':')
+			return LSDB_ERR_INVALID_PARAM;
+	}
+
+	if (event->iconDataSize != 0 && event->iconData == NULL)
+		return LSDB_ERR_INVALID_PARAM;
+	return LsdbSendNewEventImpl(event, popup);
+}
+
+static int LsdbSendNewEventImpl(LsdbNewEvent *event, bool popup)
 {
 	int reqId = -1;
+	const char *msgArgs[LSDB_NEW_EVENT_MSG_ARGS];
+	SceUInt32 msgArgCount = LSDB_NEW_EVENT_MSG_ARGS;
 	IPMI::EventFlagInfo evFlag;
 
+	for (int i = 0; i < LSDB_NEW_EVENT_MSG_ARGS / 3; ++i) {
+		msgArgs[3 * i] = event->msgArg[3 * i].c_str();
+		msgArgs[3 * i + 1] = event->msgArg[3 * i + 1].c_str();
+		msgArgs[3 * i + 2] = event->msgArg[3 * i + 2].c_str();
+	}
+
 	IPMI::Client *client = SceShellSvc_B31E7F1C();
+
 	SceShellSvc_A0B067AC(&evFlag, 1);
 
-	int ret = LsdbInvokeAddAsync(client, &reqId, &evFlag, data, notifyFlag);
+	int ret = LsdbInvokeAddAsync(client, &reqId, &evFlag, event->titleId.c_str(),
+				     event->itemId.c_str(), event->rowid, (int)event->msgType,
+				     event->actType, event->newFlag, event->popupNo,
+				     event->iconPath.c_str(), event->iconData, event->iconDataSize,
+				     msgArgs, msgArgCount, event->title.c_str(), event->desc.c_str(),
+				     event->execMode, event->execTitleId.c_str(),
+				     event->execArg.c_str(), event->timeUpdated.c_str(), event->seId,
+				     event->seVolume, event->notifyFlags, popup);
 	if (ret == 0) {
 		ret = SceShellSvc_8D4F9F2E(1, NULL);
-		if (ret == 0) {
-			uint64_t outId = 0;
-			uint32_t outStatus = 0;
-			uint32_t outFlags = 0;
-			IPMI::Client *client2 = SceShellSvc_B31E7F1C();
-			ret = LsdbGetAddResult(client2, reqId, &outId, &outStatus, &outFlags);
-		}
+		if (ret == 0)
+			ret = LsdbGetAddResult(SceShellSvc_B31E7F1C(), reqId, &event->rowid,
+					       &event->hash, &event->notifyFlags);
 	}
 	return ret;
 }
 
-int WebLsdbSendNewEvent(const WebLsdbNewEventData *data, int32_t notifyFlag)
+static int LsdbInvokeAddAsync(IPMI::Client *client, int *outReqId,
+			      const IPMI::EventFlagInfo *evFlag, const char *titleId,
+			      const char *itemId, SceInt64 rowid, int msgType, int actType,
+			      bool newFlag, bool popupNo, const char *iconPath,
+			      const void *iconData, int iconDataSize, const char **msgArgs,
+			      SceUInt32 msgArgCount, const char *title, const char *desc,
+			      int execMode, const char *execTitleId, const char *execArg,
+			      const char *timeUpdated, int seId, float seVolume,
+			      unsigned int notifyFlags, bool popup)
 {
-	if (data->statusTag.empty() || data->taskTag.empty())
-		return LSDB_ERR_MISSING_KEY;
-	return LsdbSendNewEventImpl(data, (uint8_t)notifyFlag);
+	LsdbAddAsyncHeader hdr;
+	IPMI::DataInfo inList[10 + LSDB_NEW_EVENT_MSG_ARGS];
+	SceUInt32 idx = 5;
+
+	inList[0].pData = &hdr;
+	inList[0].dataSize = sizeof(hdr);
+	inList[1].pData = titleId;
+	inList[1].dataSize = LsdbStringSize(titleId);
+	inList[2].pData = itemId;
+	inList[2].dataSize = LsdbStringSize(itemId);
+	hdr.rowid = rowid;
+	hdr.msgType = msgType;
+	hdr.actType = actType;
+	hdr.newFlag = newFlag;
+	hdr.popupNo = popupNo;
+	inList[3].pData = iconPath;
+	inList[3].dataSize = LsdbStringSize(iconPath);
+	inList[4].pData = iconData;
+	inList[4].dataSize = iconDataSize;
+	hdr.iconDataSize = iconDataSize;
+	for (SceUInt32 i = 0; i < msgArgCount; ++i, ++idx) {
+		inList[idx].pData = msgArgs[i];
+		inList[idx].dataSize = LsdbStringSize(msgArgs[i]);
+	}
+	hdr.strCount = msgArgCount;
+	hdr.argCount = msgArgCount;
+	inList[idx].pData = title;
+	inList[idx].dataSize = LsdbStringSize(title);
+	inList[idx + 1].pData = desc;
+	inList[idx + 1].dataSize = LsdbStringSize(desc);
+	hdr.execMode = execMode;
+	inList[idx + 2].pData = execTitleId;
+	inList[idx + 2].dataSize = LsdbStringSize(execTitleId);
+	inList[idx + 3].pData = execArg;
+	inList[idx + 3].dataSize = LsdbStringSize(execArg);
+	inList[idx + 4].pData = timeUpdated;
+	inList[idx + 4].dataSize = LsdbStringSize(timeUpdated);
+	hdr.seId = seId;
+	hdr.seVolume = seVolume;
+	hdr.notifyFlags = notifyFlags;
+	hdr.popupFlag = popup;
+
+	return client->invokeAsyncMethod(SHELL_SVC_METHOD_LSDB_ADD_ASYNC, inList,
+					 msgArgCount + 10, outReqId, evFlag);
+}
+
+static int LsdbGetAddResult(IPMI::Client *client, int reqId, SceInt64 *outRowid,
+			    int *outHash, unsigned int *outNotifyFlags)
+{
+	int rpcResult = 0;
+	IPMI::BufferInfo outList[3];
+
+	outList[0].pBuffer = outRowid;
+	outList[0].bufferSize = sizeof(*outRowid);
+	outList[1].pBuffer = outHash;
+	outList[1].bufferSize = sizeof(*outHash);
+	outList[2].pBuffer = outNotifyFlags;
+	outList[2].bufferSize = sizeof(*outNotifyFlags);
+
+	int ret = client->tryGetResult(SHELL_SVC_METHOD_LSDB_ADD_RES, reqId, &rpcResult,
+				       outList, 3);
+	if (ret == 0)
+		ret = rpcResult;
+	return ret;
 }
 
 /* ========================================================================= */

@@ -11,6 +11,10 @@ using namespace paf::common;
 using namespace paf::job;
 using namespace paf::ui;
 
+/* ~WebJobManager frees both of its queue lists in place */
+PAF_VECTOR_INLINE_DTOR(paf::job::JobQueue *)
+PAF_VECTOR_INLINE_DTOR(paf::common::JobCallQueue *)
+
 /* ========================================================================= */
 /* URL / filename extraction                                                 */
 /* ========================================================================= */
@@ -80,7 +84,7 @@ int WebExtractUrlFilename(const string &url, string *outName)
 /* Byte-size formatting                                                      */
 /* ========================================================================= */
 
-static int64_t ScaleSizeFromKb(int64_t kb, string *outUnit)
+static __attribute__((noinline)) int64_t ScaleSizeFromKb(int64_t kb, string *outUnit)
 {
 	if (kb > 9999) {
 		if (kb > 10238976) {
@@ -94,7 +98,7 @@ static int64_t ScaleSizeFromKb(int64_t kb, string *outUnit)
 	return kb;
 }
 
-static int64_t ScaleSizeFromBytes(int64_t bytes, string *outUnit)
+static __attribute__((noinline)) int64_t ScaleSizeFromBytes(int64_t bytes, string *outUnit)
 {
 	if (bytes > 10238976) {
 		*outUnit = " MB";

@@ -34,6 +34,7 @@ __attribute__((noinline)) void WebEventDispatcher::ClearTimers()
 WebEventDispatcher::~WebEventDispatcher()
 {
 	if (m_registered) {
+		WebUnregisterUpdateCallback(UpdateTimersCB, this);
 		m_registered = false;
 		ClearTimers();
 	}
@@ -93,35 +94,10 @@ void WebEventDispatcher::UpdateTimersCB(void *userdata)
 /* WebDialogPage                                                             */
 /* ========================================================================= */
 
-#define WEB_DIALOG_PAGE_SLIDE_HEIGHT	544.0f
-#define WEB_DIALOG_PAGE_SLIDE_WIDTH	960.0f
-#define WEB_DIALOG_PAGE_SLIDE_FUNC	21
+/* a page whose root's meta alpha is under this counts as hidden */
+#define WEB_DIALOG_PAGE_VISIBLE_ALPHA	0.02f
 
-static inline void ShowDialogWidget(Widget *widget, Timer *timer)
-{
-	if (!widget->m_transition_complete) {
-		widget->m_transition = 0xff;
-		widget->m_transition_complete = true;
-		widget->DoTransition_core(0.0f, true);
-	}
-	ScePafWidget_FF5BC957(widget, timer, 2, 0.0f, NULL);
-}
-
-static inline void HideDialogWidget(Widget *widget, Timer *timer)
-{
-	widget->m_transition_complete = false;
-	widget->m_transition = 0xff;
-	widget->DoTransitionReverse_core(timer != NULL ? timer->GetTotalTime() : 0.0f, true);
-	ScePafWidget_4588699E(widget, timer, 2, 0.0f, NULL);
-}
-
-WebDialogPage::WebDialogPage(Plugin *plugin, const IDParam &id,
-			     const Plugin::PageOpenParam &openParam)
-	: m_plugin(plugin), m_id(id), m_openParam(openParam)
-{
-}
-
-WebDialogPage::WebDialogPage(Plugin *plugin, const IDParam &id,
+__attribute__((noinline)) WebDialogPage::WebDialogPage(Plugin *plugin, const IDParam &id,
 			     const Plugin::PageOpenParam &openParam,
 			     const Plugin::PageCloseParam &closeParam)
 	: m_plugin(plugin), m_id(id), m_openParam(openParam), m_closeParam(closeParam)
@@ -146,17 +122,35 @@ int WebDialogPage::Open()
 {
 	Scene *scene = m_plugin->PageOpen(m_id, m_openParam);
 
-	if (scene == NULL)
-		return -1;
-	scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
-	scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
-	scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+	if (scene != NULL) {
+		scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+	}
 	return 0;
 }
 
 int WebDialogPage::Close()
 {
 	m_plugin->PageClose(m_id, m_closeParam);
+	return 0;
+}
+
+int WebDialogPage::Open(const Plugin::PageOpenParam &openParam)
+{
+	Scene *scene = m_plugin->PageOpen(m_id, openParam);
+
+	if (scene != NULL) {
+		scene->AddEventCallback(Handler::CB_STATE_INIT, InitCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS, PressCB, this);
+		scene->AddEventCallback(WEB_PAGE_EVENT_PRESS_OUT, PressOutCB, this);
+	}
+	return 0;
+}
+
+int WebDialogPage::Close(const Plugin::PageCloseParam &closeParam)
+{
+	m_plugin->PageClose(m_id, closeParam);
 	return 0;
 }
 
@@ -204,37 +198,17 @@ void WebDialogPage::Hide(float timeMs)
 				    HiddenCB, this);
 }
 
-void WebDialogPage::SlideOut(int32_t direction, float timeMs)
-{
-	Scene *scene;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL) {
-		v4 pos = scene->GetPos(0, NULL, v4(0.0f, 0.0f, 0.0f, 0.0f));
-
-		switch (direction) {
-		case 1:
-			pos = pos + v4(0.0f, WEB_DIALOG_PAGE_SLIDE_HEIGHT, 0.0f, 0.0f);
-			break;
-		case 2:
-			pos = pos + v4(0.0f, -WEB_DIALOG_PAGE_SLIDE_HEIGHT, 0.0f, 0.0f);
-			break;
-		case 3:
-			pos = pos + v4(-WEB_DIALOG_PAGE_SLIDE_WIDTH, 0.0f, 0.0f, 0.0f);
-			break;
-		case 4:
-			pos = pos + v4(WEB_DIALOG_PAGE_SLIDE_WIDTH, 0.0f, 0.0f, 0.0f);
-			break;
-		}
-		scene->SetPos(pos, new Timer(timeMs, WEB_DIALOG_PAGE_SLIDE_FUNC),
-			      Widget::ANIM_MOVE, 2, 0.0f, NULL, NULL);
-		scene->SetMetaAlpha(0.0f, new Timer(timeMs, WEB_DIALOG_PAGE_SLIDE_FUNC),
-				    Widget::ANIM_META_ALPHA, 2, 0.0f, HiddenCB, this);
-	}
-}
-
 bool WebDialogPage::IsOpen()
 {
 	return m_plugin != NULL && m_plugin->PageRoot(m_id) != NULL;
+}
+
+bool WebDialogPage::IsVisible()
+{
+	Scene *scene;
+
+	return m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
+	       scene->m_meta_alpha >= WEB_DIALOG_PAGE_VISIBLE_ALPHA;
 }
 
 Widget *WebDialogPage::FindChild(const IDParam &id, int32_t opt)
@@ -246,34 +220,6 @@ Widget *WebDialogPage::FindChild(const IDParam &id, int32_t opt)
 	return NULL;
 }
 
-void WebDialogPage::ShowChild(const IDParam &id, float timeMs)
-{
-	Scene *scene;
-	Widget *widget;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
-	    (widget = scene->FindChild(id, 0)) != NULL) {
-		if (timeMs > 0.0f)
-			ShowDialogWidget(widget, new Timer(timeMs));
-		else
-			ShowDialogWidget(widget, NULL);
-	}
-}
-
-void WebDialogPage::HideChild(const IDParam &id, float timeMs)
-{
-	Scene *scene;
-	Widget *widget;
-
-	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
-	    (widget = scene->FindChild(id, 0)) != NULL) {
-		if (timeMs > 0.0f)
-			HideDialogWidget(widget, new Timer(timeMs));
-		else
-			HideDialogWidget(widget, NULL);
-	}
-}
-
 void WebDialogPage::ListenDecide(const IDParam &id)
 {
 	Scene *scene;
@@ -282,14 +228,6 @@ void WebDialogPage::ListenDecide(const IDParam &id)
 	if (m_plugin != NULL && (scene = m_plugin->PageRoot(m_id)) != NULL &&
 	    (widget = scene->FindChild(id, 0)) != NULL)
 		widget->AddEventCallback(WEB_PAGE_EVENT_DECIDE, DecideCB, this);
-}
-
-void WebDialogPage::MakeButton(Widget *widget)
-{
-	if (widget != NULL) {
-		widget->m_event_enable |= 0x10;
-		widget->AddEventCallback(WEB_PAGE_EVENT_BUTTON, ButtonCB, this);
-	}
 }
 
 void WebDialogPage::OnInit(int32_t type, Handler *self, Event *e)
@@ -313,7 +251,7 @@ void WebDialogPage::OnPressOut(int32_t type, Handler *self, Event *e)
 	(void)e;
 }
 
-void WebDialogPage::OnUnused64()
+void WebDialogPage::OnCancel()
 {
 }
 
@@ -324,37 +262,30 @@ void WebDialogPage::OnDecide(int32_t type, Handler *self, Event *e)
 	(void)e;
 }
 
-void WebDialogPage::OnButton(int32_t type, Handler *self, Event *e)
-{
-	(void)type;
-	(void)self;
-	(void)e;
-}
-
-void WebDialogPage::OnUnused76()
+void WebDialogPage::OnContextMenu()
 {
 }
 
-void WebDialogPage::OnUnused80()
+void WebDialogPage::OnSystemEvent()
 {
 }
 
-void WebDialogPage::OnUnused84()
+void WebDialogPage::OnKeyEvent()
 {
 }
 
-void WebDialogPage::OnUnused88()
+void WebDialogPage::OnTouchEvent()
 {
 }
 
-void WebDialogPage::OnFadeEnd(Timer *t, AnimListener *listener, void *animObj,
-			      void *pageUserData, void *extraUserData)
+void WebDialogPage::OnFadeEnd(Timer *t, AnimListener *listener, void *argA, void *userdata,
+			      void *argC)
 {
 	(void)t;
 	(void)listener;
-	(void)animObj;
-	(void)pageUserData;
-	(void)extraUserData;
+	(void)argA;
+	(void)userdata;
+	(void)argC;
 }
 
 void WebDialogPage::OnHidden()
@@ -383,20 +314,6 @@ void WebDialogPage::DecideCB(int32_t type, Handler *self, Event *e, void *userda
 {
 	if (userdata != NULL)
 		((WebDialogPage *)userdata)->OnDecide(type, self, e);
-}
-
-void WebDialogPage::ButtonCB(int32_t type, Handler *self, Event *e, void *userdata)
-{
-	if (userdata != NULL)
-		((WebDialogPage *)userdata)->OnButton(type, self, e);
-}
-
-void WebDialogPage::FadeEndCB(Timer *t, AnimListener *listener, void *animObj,
-			      void *pageUserData, void *extraUserData)
-{
-	if (pageUserData != NULL)
-		((WebDialogPage *)pageUserData)->OnFadeEnd(t, listener, animObj, pageUserData,
-							   extraUserData);
 }
 
 void WebDialogPage::HiddenCB(Timer *t, AnimListener *listener, void *animObj,
@@ -429,11 +346,19 @@ Plugin *WebUiManagerBase::GetPlugin()
 	return m_plugin;
 }
 
+/* takes an update callback off again; Sony's copy is a stub that removes nothing (name ours) */
+__attribute__((noinline)) int WebUnregisterUpdateCallback(WebUpdateCallback func, void *userdata)
+{
+	(void)func;
+	(void)userdata;
+	return -1;
+}
+
 /* ========================================================================= */
 /* WebPopupListPage                                                          */
 /* ========================================================================= */
 
-WebPopupListPage::WebPopupListPage(Plugin *plugin, const IDParam &id,
+__attribute__((noinline)) WebPopupListPage::WebPopupListPage(Plugin *plugin, const IDParam &id,
 				   const Plugin::PageOpenParam &openParam)
 	: WebDialogPage(plugin, id, openParam, Plugin::PageCloseParam())
 {
@@ -454,14 +379,14 @@ int WebPopupListPage::Close()
 	return WebDialogPage::Close();
 }
 
-int WebPopupListPage::Activate()
+int WebPopupListPage::Open(const Plugin::PageOpenParam &openParam)
 {
-	return WebDialogPage::Activate();
+	return WebDialogPage::Open(openParam);
 }
 
-int WebPopupListPage::Inactivate()
+int WebPopupListPage::Close(const Plugin::PageCloseParam &closeParam)
 {
-	return WebDialogPage::Inactivate();
+	return WebDialogPage::Close(closeParam);
 }
 
 void WebPopupListPage::NotifyPopup(int32_t event, void *arg)
@@ -544,47 +469,36 @@ void WebPopupListPage::ShowItems(int32_t itemCount, const WebPopupListOption &op
 	cfg.itemCount = itemCount;
 	cfg.initialSelectIndex = opt.initialIndex;
 	cfg.checkMarkSide = 1;
-	PopupListViewPush(cfg, 0, 0);
+	PopupListViewOpen(cfg, 0, 0);
 	if (cfg.itemCount <= 0)
 		WebDialogPage::Close();
 }
 
-void WebPopupListPage::ShowLabels(const vector<wstring> &labels, const WebPopupListOption &opt)
+void WebPopupListPage::ShowLabels(const vector<WebPopupTempItem> &items, const WebPopupListOption &opt)
 {
 	if (!IsOpen())
 		return;
 
 	PopupListViewConfig cfg;
 	SetupConfig(&cfg, opt);
-	cfg.legacyLabels = labels;
-	cfg.initialSelectIndex = opt.initialIndex;
-	cfg.checkMarkSide = 1;
-	PopupListViewPush(cfg, 0, 0);
-	if (cfg.legacyLabels.empty())
+	cfg.items.resize(items.size(), PopupListItemData());
+	for (uint32_t i = 0; i < items.size(); i++) {
+		if (items[i].id.GetIDHash() != 0) {
+			const wchar_t *text = m_plugin->GetString(items[i].id);
+			cfg.items[i].label.assign(text, text != NULL ? sce_paf_wcslen(text) : 0);
+		} else {
+			cfg.items[i].label = items[i].label;
+		}
+		cfg.items[i].disabled = items[i].disabled;
+	}
+	PopupListViewOpen(cfg, 0, 0);
+	if (cfg.itemCount <= 0)
 		WebDialogPage::Close();
 }
 
 /* ========================================================================= */
 /* WebGuiDialog hierarchy                                                    */
 /* ========================================================================= */
-
-class WebGuiDialogCallbackHandler : public CommonGuiDialogHandler {
-public:
-	WebGuiDialogCallbackHandler(Plugin *plugin, CommonGuiDialogFunction func, void *arg)
-		: m_plugin(plugin), m_func(func), m_arg(arg)
-	{
-	}
-
-	virtual void operator()(SceInt32 value, SceInt32 button)
-	{
-		if (m_func != NULL)
-			m_func(value, button, m_arg);
-	}
-
-	Plugin *m_plugin;
-	CommonGuiDialogFunction m_func;
-	void *m_arg;
-};
 
 WebGuiDialog::WebGuiDialog(const CommonGuiDialogLayout *layout)
 	: m_param(), m_layout(layout), m_closeOnResult(true), m_dialogId(-1)
@@ -624,6 +538,11 @@ int WebGuiDialog::Close()
 bool WebGuiDialog::IsOpen()
 {
 	return m_dialogId != -1;
+}
+
+bool WebGuiDialog::CloseOnResult() const
+{
+	return m_closeOnResult;
 }
 
 void WebGuiDialog::ResultCB(SceInt32 value, SceInt32 button, void *arg)
@@ -737,12 +656,13 @@ WebGuiErrorDialog::WebGuiErrorDialog() : WebGuiDialog(&SceCommonGuiDialog_AF75CA
 
 int WebGuiErrorDialog::OpenError(const WebGuiErrorDialogParam &param)
 {
+	WEB_GUI_DIALOG_RESULT_HANDLER(ResultHandler);
 	CommonGuiMessageDialogParam msgParam;
 
 	msgParam.resourcePlugin = param.plugin;
 	msgParam.type = param.type;
 	msgParam.messageId = param.textId.GetIDHash();
-	msgParam.handler = new WebGuiDialogCallbackHandler(msgParam.resourcePlugin, ResultCB, this);
+	msgParam.handler = new ResultHandler(msgParam.resourcePlugin, ResultCB, this);
 	msgParam.notifyClose = true;
 	if (param.optionFlags != 0)
 		msgParam.option.flags = param.optionFlags;
@@ -867,6 +787,7 @@ static void AuthTextBoxEnterCB(int32_t type, Handler *self, Event *e, void *user
 int WebOpenAuthGuiDialog(const WebGuiAuthParam *param,
 			 CommonGuiDialogFunction cb, void *userdata)
 {
+	WEB_GUI_DIALOG_RESULT_HANDLER(ResultHandler);
 	CommonGuiDialogPage page = {
 		{ WEB_RCO_DLG_PAGE_BASE, WEB_RCO_DLG_PAGE_STYLE, WEB_RCO_DLG_PAGE_AUTH }
 	};
@@ -887,7 +808,7 @@ int WebOpenAuthGuiDialog(const WebGuiAuthParam *param,
 	layoutParam.layout.page = &page;
 	layoutParam.layout.parts = parts;
 	layoutParam.layout.buttons = s_authDialogButtons;
-	layoutParam.handler = new WebGuiDialogCallbackHandler(param->resourcePlugin, cb, userdata);
+	layoutParam.handler = new ResultHandler(param->resourcePlugin, cb, userdata);
 
 	int dialogId = SceCommonGuiDialog_CCFCD9A6(&layoutParam);
 	if (dialogId >= 0) {

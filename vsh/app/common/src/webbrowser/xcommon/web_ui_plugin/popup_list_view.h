@@ -45,10 +45,25 @@ PAF_VECTOR_INLINE_DTOR(PopupListPlacementRule)
 #endif
 
 struct PopupListItemData {
+#if defined(POPUP_LIST_VIEW_INLINE_CONFIG_DTORS) || defined(POPUP_LIST_VIEW_INLINE_ITEM_DTOR)
+	inline __attribute__((always_inline))
+#elif defined(POPUP_LIST_VIEW_NOINLINE_ITEM_VECTOR)
+	__attribute__((noinline))
+#endif
 	PopupListItemData()
 		: label(), icon(), disabled(false), hasSubMenu(false), userValue(0)
 	{
 	}
+#if defined(POPUP_LIST_VIEW_INLINE_CONFIG_DTORS) || defined(POPUP_LIST_VIEW_INLINE_ITEM_DTOR)
+	inline __attribute__((always_inline)) ~PopupListItemData()
+	{
+	}
+#elif defined(POPUP_LIST_VIEW_NOINLINE_ITEM_DTOR)
+	/* the popup's instance destroys its resize template through an out-of-line copy */
+	__attribute__((noinline)) ~PopupListItemData()
+	{
+	}
+#endif
 
 	paf::wstring label;
 	paf::intrusive_ptr<paf::graph::Surface> icon;
@@ -56,6 +71,24 @@ struct PopupListItemData {
 	bool hasSubMenu;
 	int32_t userValue;
 };
+
+#ifdef POPUP_LIST_VIEW_INLINE_CONFIG_DTORS
+PAF_VECTOR_INLINE_DTOR(PopupListItemData)
+#endif
+#ifdef POPUP_LIST_VIEW_NOINLINE_ITEM_VECTOR
+namespace paf {
+template<>
+inline __attribute__((noinline))
+vector<PopupListItemData, allocator<PopupListItemData> >::vector()
+{
+	ptr = NULL;
+	count = 0;
+	limit = 0;
+}
+}
+PAF_VECTOR_NOINLINE_ASSIGN(PopupListItemData)
+PAF_VECTOR_NOINLINE_PUSH_BACK(PopupListItemData, paf::allocator<PopupListItemData>)
+#endif
 
 class PopupCallback0 {
 public:
@@ -87,7 +120,13 @@ struct PopupThemeInfo;
 #endif
 
 struct PopupListViewConfig {
+#ifdef POPUP_LIST_VIEW_NOINLINE_CTOR
+	__attribute__((noinline)) PopupListViewConfig()
+#elif defined(POPUP_LIST_VIEW_NOINLINE_ITEM_VECTOR)
+	PopupListViewConfig()
+#else
 	inline __attribute__((always_inline)) PopupListViewConfig()
+#endif
 		: style(0), plugin(NULL), pagePriority(16), titleText(), itemCount(0),
 		  initialSelectIndex(-1), legacyLabels(), items(), customItemFactory(NULL),
 		  customBindCb(NULL), selectCb(NULL), closeCb(NULL), checkMarkSide(1),
@@ -107,6 +146,10 @@ struct PopupListViewConfig {
 	}
 #ifndef POPUP_LIST_VIEW_INLINE_DTOR
 	~PopupListViewConfig();
+#elif defined(POPUP_LIST_VIEW_NOINLINE_DTOR)
+	__attribute__((noinline)) ~PopupListViewConfig() {}
+#elif defined(POPUP_LIST_VIEW_NOINLINE_ITEM_VECTOR)
+	~PopupListViewConfig() {}
 #endif
 
 	int32_t style;

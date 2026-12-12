@@ -6,6 +6,11 @@
 #include <std/new>
 #include <std/stdlib.h>
 
+#ifndef PAF_ALLOC_NEW
+#define PAF_ALLOC_NEW(size)	operator new(size)
+#define PAF_ALLOC_DELETE(ptr)	operator delete(ptr)
+#endif
+
 namespace paf {
 
 template<class _Ty>
@@ -23,12 +28,36 @@ public:
 	{
 	}
 
-	pointer allocate(size_type count)
+#if defined(PAF_VECTOR_EXACT_ITERATOR) || defined(PAF_ALLOCATE_OUTLINE_HINT)
+	~allocator()
 	{
-		return (pointer)operator new(count * sizeof(_Ty));
+	}
+#endif
+
+#ifdef PAF_ALLOCATE_OUTLINE_HINT
+	/* every allocation goes through an out-of-line allocate(count, hint) that reports a failure
+	   itself; the containers only fall back to empty (web_ui_plugin) */
+	__attribute__((always_inline)) pointer allocate(size_type count)
+	{
+		return allocate(count, NULL);
 	}
 
-#ifdef PAF_TREE_ALLOCATE_HINT
+	__attribute__((noinline)) pointer allocate(size_type count, const void *)
+	{
+		pointer ptr = (pointer)operator new(count * sizeof(_Ty));
+
+		if (ptr == NULL)
+			ScePafStdc_D608246A();
+		return ptr;
+	}
+#else
+	pointer allocate(size_type count)
+	{
+		return (pointer)PAF_ALLOC_NEW(count * sizeof(_Ty));
+	}
+#endif
+
+#if defined(PAF_TREE_ALLOCATE_HINT) && !defined(PAF_ALLOCATE_OUTLINE_HINT)
 	pointer allocate(size_type count, const void *)
 	{
 		pointer ptr = (pointer)operator new(count * sizeof(_Ty));
@@ -41,7 +70,7 @@ public:
 
 	void deallocate(pointer ptr, size_type)
 	{
-		operator delete(ptr);
+		PAF_ALLOC_DELETE(ptr);
 	}
 
 	void construct(pointer ptr, const _Ty &val)
@@ -58,7 +87,8 @@ public:
 	   heap reports it, an allocator of its own need not (name ours) */
 	__attribute__((always_inline)) void report_failure()
 	{
-#ifndef PAF_BUILD_2014
+#if !defined(PAF_BUILD_2014) && !defined(PAF_ALLOC_NO_REPORT_FAILURE) && \
+    !defined(PAF_ALLOCATE_OUTLINE_HINT)
 		ScePafStdc_D608246A();
 #endif
 	}

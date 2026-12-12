@@ -63,6 +63,11 @@ public:
 /* a listener that calls a function with its data */
 class EventCBListener : public EventListener {
 public:
+	/* PAF_EVENTCB_INLINE_CTOR: a module that built it in place even at -Os (web_ui_plugin's
+	   0x810136f4) */
+#ifdef PAF_EVENTCB_INLINE_CTOR
+	__attribute__((always_inline))
+#endif
 	EventCBListener(HandlerCB func, void *data) : m_data(data), m_func(func)
 	{
 	}
@@ -279,6 +284,9 @@ public:
 
 	/* the callback put in place of the type's listeners before it (app_settings' COMDAT copy
 	   next to AddEventCallback's; name ours) */
+#ifdef PAF_HANDLER_NOINLINE_SET_CB
+	__attribute__((noinline))
+#endif
 	int32_t SetEventCallback(int32_t type, HandlerCB func, void *data = NULL)
 	{
 		EventCBListener *listener = new EventCBListener(func, data);

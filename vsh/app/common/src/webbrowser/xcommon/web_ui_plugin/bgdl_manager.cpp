@@ -12,6 +12,8 @@ using namespace paf::common;
 /* ========================================================================= */
 
 struct WebUrlSchemePair {
+	__attribute__((noinline)) ~WebUrlSchemePair() {}
+
 	string matchPrefix;
 	string replacePrefix;
 };
@@ -178,14 +180,28 @@ void WebBgdlDownloadManager::OnAuthDialogEvent(int32_t event, void *arg)
 
 void WebBgdlDownloadManager::OnAlertDialog1Event(int32_t event)
 {
-	if (event >= 0 && event <= 4)
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		CloseAll();
+		break;
+	}
 }
 
 void WebBgdlDownloadManager::OnErrorDialogEvent(int32_t event)
 {
-	if (event >= 0 && event <= 4)
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		CloseAll();
+		break;
+	}
 }
 
 void WebBgdlDownloadManager::OnConfirmPageEvent(int32_t event)
@@ -236,9 +252,7 @@ void WebBgdlDownloadManager::OnAnimPageEvent(int32_t event)
 		} else {
 			WebCustomAlertParam param;
 			param.resourcePlugin = m_plugin;
-			const wchar_t *msg =
-				m_plugin->GetString(IDParam(WEB_RCO_MSG_DL_CONFIRM_FIRST));
-			param.text = (msg != NULL ? msg : L"");
+			param.text = m_plugin->GetString(IDParam(WEB_RCO_MSG_DL_CONFIRM_FIRST));
 			m_customAlertDialog.OpenCustom(param);
 		}
 	}
@@ -246,17 +260,29 @@ void WebBgdlDownloadManager::OnAnimPageEvent(int32_t event)
 
 void WebBgdlDownloadManager::OnWaitDialogEvent(int32_t event)
 {
-	if (event >= 0 && event <= 4) {
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		m_serviceCtrl.DispatchCommand(5, NULL, NULL, NULL);
 		CloseAll();
+		break;
 	}
 }
 
 void WebBgdlDownloadManager::OnCancelWaitDialogEvent(int32_t event)
 {
-	if (event >= 0 && event <= 4) {
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		m_serviceCtrl.DispatchCommand(5, NULL, NULL, NULL);
 		CloseAll();
+		break;
 	}
 }
 
@@ -286,14 +312,16 @@ void WebBgdlDownloadManager::OnEvent(WebEventDispatcher *sender, int32_t event, 
 
 int WebBgdlDownloadManager::ShowError(int32_t errCode, const WebDlJobResponse *resp)
 {
-	WebGuiErrorDialogParam param(m_plugin, IDParam(), errCode, 0, 0x210000);
+	WebGuiErrorDialogParam param;
+	param.plugin = m_plugin;
 	Framework *fw = Framework::Instance();
 	if (fw != NULL && fw->GetMode() == 5)
 		param.optionFlags = 12;
+	param.optionExtra = 0x210000;
+	param.type = errCode;
 	param.addHistory = true;
 
 	bool showDialog = true;
-	bool formatSpaceDeficit = false;
 
 	switch (errCode) {
 	case WEB_BGDL_ERR_QUEUE_FULL:
@@ -306,36 +334,29 @@ int WebBgdlDownloadManager::ShowError(int32_t errCode, const WebDlJobResponse *r
 	case WEB_DL_ERR_NO_MEMORY_CARD:
 	case WEB_DL_ERR_TYPE_UNSUPPORTED:
 	case WEB_DL_ERR_OVER_3G_LIMIT:
-		param.textId = IDParam(WEB_RCO_MSG_3G_DISABLED);
+		param.textId.SetIDHash(WEB_RCO_MSG_3G_DISABLED);
 		break;
 	case WEB_BGDL_ERR_NO_MC:
-		param.textId = IDParam(WEB_RCO_MSG_OVER_3G_DL);
+		param.textId.SetIDHash(WEB_RCO_MSG_OVER_3G_DL);
 		break;
 	case WEB_BGDL_ERR_UNKNOWN_2:
 	case WEB_DL_ERR_3G_NOT_ALLOWED:
-		param.textId = IDParam(WEB_RCO_MSG_CANNOT_SAVE);
+		param.textId.SetIDHash(WEB_RCO_MSG_CANNOT_SAVE);
 		break;
 	case WEB_BGDL_ERR_UNKNOWN_1:
 	case WEB_DL_ERR_BGDL_QUEUE_FULL:
-		formatSpaceDeficit = true;
+		if (resp != NULL) {
+			string sizeStr;
+			WebFormatByteSize(&sizeStr, resp->meta.requiredSize -
+							(resp->meta.storageTotal - resp->meta.storageUsed));
+			wstring fmt(m_plugin->GetString(IDParam(WEB_RCO_MSG_NO_SPACE)));
+			param.text = WebFormatMessage(fmt.c_str(), WebUtf8ToUtf16(sizeStr, 0).c_str());
+		}
 		break;
 	case WEB_DL_ERR_NO_SPACE:
 		break;
 	default:
 		break;
-	}
-
-	if (formatSpaceDeficit && resp != NULL) {
-		const uint64_t *meta64 = (const uint64_t *)resp;
-		int64_t freeSpace = (int64_t)(meta64[3] - meta64[4]);
-		int64_t deficit = (int64_t)meta64[6] - freeSpace;
-		string sizeStr;
-		WebFormatByteSize(&sizeStr, deficit);
-		const wchar_t *fmt = m_plugin->GetString(IDParam(WEB_RCO_MSG_NO_SPACE));
-		wstring fmtStr(fmt != NULL ? fmt : L"");
-		wstring sizeWide;
-		Utf8ToUtf16(sizeStr, &sizeWide, 0);
-		param.text = WebFormatMessage(fmtStr.c_str(), sizeWide.c_str());
 	}
 
 	m_reserved = errCode;
@@ -348,19 +369,22 @@ int WebBgdlDownloadManager::ShowError(int32_t errCode, const WebDlJobResponse *r
 
 int WebBgdlDownloadManager::ResolveDestAppName(int32_t mediaType, wstring *outName)
 {
+	wstring tmp;
 	int ret = WEB_DL_ERR_CONTENT_UNSUPPORTED;
-	if (mediaType == 1) {
-		const wchar_t *s = m_plugin->GetString(IDParam(WEB_RCO_MSG_PHOTO_APP));
-		*outName = (s != NULL ? s : L"");
+
+	switch (mediaType) {
+	case 1:
+		*outName = m_plugin->GetString(IDParam(WEB_RCO_MSG_PHOTO_APP));
 		ret = 0;
-	} else if (mediaType == 2) {
-		const wchar_t *s = m_plugin->GetString(IDParam(WEB_RCO_MSG_MUSIC_APP));
-		*outName = (s != NULL ? s : L"");
+		break;
+	case 2:
+		*outName = m_plugin->GetString(IDParam(WEB_RCO_MSG_MUSIC_APP));
 		ret = 0;
-	} else if (mediaType == 3) {
-		const wchar_t *s = m_plugin->GetString(IDParam(WEB_RCO_MSG_VIDEO_APP));
-		*outName = (s != NULL ? s : L"");
+		break;
+	case 3:
+		*outName = m_plugin->GetString(IDParam(WEB_RCO_MSG_VIDEO_APP));
 		ret = 0;
+		break;
 	}
 	return ret;
 }

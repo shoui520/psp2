@@ -10,14 +10,36 @@
 #include <scetypes.h>
 #include <kernel/iofilemgr.h>
 #include <std/list>
+#include <common/char_encoding.h>
 #include <std/map>
 #include <std/memory>
+
+/* the texture's operator-> stays out of line where the anim page sizes its target (declared
+   before any paf header uses intrusive_ptr<Surface>) */
+namespace paf {
+namespace graph {
+class Surface;
+}
+
+template<>
+inline __attribute__((noinline)) graph::Surface *intrusive_ptr<graph::Surface>::operator->() const
+{
+	return m_ptr;
+}
+
+/* and its constructor from a pointer (defined once Surface is complete, below) */
+template<>
+inline __attribute__((noinline)) intrusive_ptr<graph::Surface>::intrusive_ptr(graph::Surface *ptr,
+									   bool add_ref);
+}
+
 #include <std/new>
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/string>
 #include <std/vector>
+#include "../../../../../shell/src/livespace_db/lsdb_new_event.h"
 #include <common/ref_obj.h>
 #include <common/shared_ptr.h>
 #include <common/shared_string.h>
@@ -126,11 +148,16 @@
 
 #define WEB_RCO_TMPL_SELECT_ITEM		0xEF135CA5U
 #define WEB_RCO_TMPL_MULTI_ITEM			0xDB679E0FU
+/* the multi-select list's row and the body opened into it (names ours) */
+#define WEB_RCO_TMPL_MULTI_ROW			0x71A62DCFU
+#define WEB_RCO_TMPL_MULTI_ROW_BODY		0x8BA40F37U
 #define WEB_RCO_TMPL_CUSTOM_ALERT_BOX		0x3F802602U
 
 #define WEB_RCO_WIDGET_SELECT_TEXT		0x633BA65FU
 #define WEB_RCO_WIDGET_MULTI_TEXT		0x917EFC08U
 #define WEB_RCO_WIDGET_CHECKBOX			0xBAB68135U
+/* the button across the multi-select row (name ours) */
+#define WEB_RCO_WIDGET_MULTI_BUTTON		0x8C3AA12BU
 #define WEB_RCO_WIDGET_ANIM_PLANE		0x99393C85U
 #define WEB_RCO_WIDGET_ANIM_ICON		0xD3D65994U
 #define WEB_RCO_WIDGET_ANIM_TARGET		0x4A2D3107U
@@ -194,33 +221,47 @@
 
 typedef int (*WebUiNotifyCallback)(int32_t event, void *userdata, int32_t arg);
 
-struct WebMapViewSelectOption {
-	void *vtable;
+/*
+ * The select element's options as WebMapView hands them over. OpenSelect copies each
+ * group and each option by value; their inline virtual destructors give the local
+ * vtables (0x8101C2C4, 0x8101C2D4).
+ */
+class WebMapViewSelectOption {
+public:
+	virtual ~WebMapViewSelectOption() {}
+
 	paf::string label;
 	bool disabled;
 	bool selected;
 };
 
-struct WebMapViewSelectGroup {
-	void *vtable;
-	WebMapViewSelectOption *options;
-	uint32_t optionCount;
-	uint32_t optionCapacity;
-	uint32_t optionAlloc;
-	paf::string groupLabel;
-	uint32_t reserved;
+class WebMapViewSelectGroup {
+public:
+	virtual ~WebMapViewSelectGroup() {}
+
+	paf::vector<WebMapViewSelectOption> options;
+	paf::string label;
+	bool disabled;
 };
 
-struct WebMapViewSelectParam {
-	void *vtable;
-	WebMapViewSelectGroup *groups;
-	uint32_t groupCount;
-	uint32_t groupCapacity;
-	uint32_t groupAlloc;
+class WebMapViewSelectParam {
+public:
+	virtual ~WebMapViewSelectParam() {}
+
+	paf::vector<WebMapViewSelectGroup> groups;
 	paf::string title;
 	bool isMulti;
 	bool isMenu;
 };
+
+/* An option label as UTF-16 (out of line in Sony's build: 0x81011480). */
+inline __attribute__((noinline)) paf::wstring WebUtf8ToUtf16(const paf::string &src, int flags)
+{
+	paf::wstring result;
+
+	paf::common::Utf8ToUtf16(src, &result, flags);
+	return result;
+}
 
 struct WebIoDevctlFreeSize {
 	uint64_t maxSize;
@@ -341,6 +382,10 @@ void webUiCallFiniArray(void);
 
 class WebEventDispatcher;
 
+typedef void (*WebUpdateCallback)(void *userdata);
+
+int WebUnregisterUpdateCallback(WebUpdateCallback func, void *userdata);
+
 class WebEventListener {
 public:
 	virtual ~WebEventListener();
@@ -377,12 +422,9 @@ public:
 #define WEB_PAGE_EVENT_PRESS		0x10000003
 #define WEB_PAGE_EVENT_PRESS_OUT	0x10000004
 #define WEB_PAGE_EVENT_DECIDE		0x10000008
-#define WEB_PAGE_EVENT_BUTTON		0x00010001
 
 class WebDialogPage {
 public:
-	WebDialogPage(paf::Plugin *plugin, const paf::IDParam &id,
-		      const paf::Plugin::PageOpenParam &openParam);
 	WebDialogPage(paf::Plugin *plugin, const paf::IDParam &id,
 		      const paf::Plugin::PageOpenParam &openParam,
 		      const paf::Plugin::PageCloseParam &closeParam);
@@ -392,42 +434,40 @@ public:
 	virtual int OnDestroy();
 	virtual int Open();
 	virtual int Close();
+	virtual int Open(const paf::Plugin::PageOpenParam &openParam);
+	virtual int Close(const paf::Plugin::PageCloseParam &closeParam);
 	virtual int Activate();
 	virtual int Inactivate();
 	virtual void FadeIn(float timeMs, float delayMs);
 	virtual void FadeOut(float timeMs, float delayMs);
 	virtual void Hide(float timeMs);
-	virtual void SlideOut(int32_t direction, float timeMs);
 	virtual bool IsOpen();
+	virtual bool IsVisible();
 
+	/* the events of the page's root and widgets: the slots of the image dialogs' page class
+	   built without OnButton (photoreview_dialog's DialogPage), empty here; FadeIn and FadeOut
+	   pass no callback, so OnFadeEnd is never reached */
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnPress(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnPressOut(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
-	virtual void OnUnused64();
+	virtual void OnCancel();
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
-	virtual void OnButton(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
-	virtual void OnUnused76();
-	virtual void OnUnused80();
-	virtual void OnUnused84();
-	virtual void OnUnused88();
-	virtual void OnFadeEnd(paf::Timer *t, paf::ui::AnimListener *listener,
-			       void *animObj, void *pageUserData, void *extraUserData);
+	virtual void OnContextMenu();
+	virtual void OnSystemEvent();
+	virtual void OnKeyEvent();
+	virtual void OnTouchEvent();
+	virtual void OnFadeEnd(paf::Timer *t, paf::ui::AnimListener *listener, void *argA,
+			       void *userdata, void *argC);
 	virtual void OnHidden();
 
 	paf::ui::Scene *GetRoot();
 	paf::ui::Widget *FindChild(const paf::IDParam &id, int32_t opt = 0);
-	void ShowChild(const paf::IDParam &id, float timeMs);
-	void HideChild(const paf::IDParam &id, float timeMs);
 	void ListenDecide(const paf::IDParam &id);
-	void MakeButton(paf::ui::Widget *widget);
 
 	static void InitCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 	static void PressCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 	static void PressOutCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
 	static void DecideCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
-	static void ButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e, void *userdata);
-	static void FadeEndCB(paf::Timer *t, paf::ui::AnimListener *listener,
-			      void *animObj, void *pageUserData, void *extraUserData);
 	static void HiddenCB(paf::Timer *t, paf::ui::AnimListener *listener,
 			     void *animObj, void *pageUserData, void *extraUserData);
 
@@ -489,11 +529,10 @@ struct WebGuiDialogParam {
 
 struct WebGuiErrorDialogParam : public WebGuiDialogParam {
 	WebGuiErrorDialogParam(paf::Plugin *p = NULL, const paf::IDParam &id = paf::IDParam(),
-			       int32_t errCode = 0, uint8_t flags = 0, int32_t optExtra = 0)
+			       uint8_t flags = 0, int32_t optExtra = 0, bool history = false)
 		: WebGuiDialogParam(p, id), optionFlags(flags), optionExtra(optExtra),
-		  addHistory(false)
+		  addHistory(history)
 	{
-		type = errCode;
 	}
 
 	uint8_t optionFlags;
@@ -506,6 +545,7 @@ struct WebGuiDialogResult {
 		: name(n), decided(d)
 	{
 	}
+	__attribute__((noinline)) ~WebGuiDialogResult() {}
 
 	paf::string name;
 	int32_t decided;
@@ -536,7 +576,7 @@ public:
 	virtual bool IsOpen();
 	virtual void OnResult(SceInt32 value, SceInt32 button) = 0;
 
-	bool CloseOnResult() const { return m_closeOnResult; }
+	bool CloseOnResult() const;
 	static void ResultCB(SceInt32 value, SceInt32 button, void *arg);
 
 	WebGuiDialogParam m_param;
@@ -602,6 +642,9 @@ public:
 /* ========================================================================= */
 
 struct WebCustomAlertParam : public CommonGuiDialogParam {
+	/* out of line in Sony's build (0x81011C48) */
+	__attribute__((noinline)) ~WebCustomAlertParam() {}
+
 	paf::wstring text;
 };
 
@@ -614,6 +657,10 @@ public:
 };
 
 struct WebDownloadProgressParam : public CommonGuiDialogParam {
+	WebDownloadProgressParam() : totalSize(0)
+	{
+	}
+
 	paf::wstring titleText;
 	paf::wstring fileNameText;
 	int64_t totalSize;
@@ -632,11 +679,344 @@ public:
 	void UpdateProgress(int64_t receivedBytes);
 
 	paf::ui::Widget *m_progressBar;
-	CommonGuiDialogParam m_baseParam;
-	paf::wstring m_titleText;
-	paf::wstring m_fileNameText;
-	int64_t m_totalSize;
+	WebDownloadProgressParam m_progressParam;
 };
+
+namespace paf {
+template<>
+inline __attribute__((noinline)) intrusive_ptr<graph::Surface>::intrusive_ptr(graph::Surface *ptr,
+									   bool add_ref)
+	: m_ptr(ptr)
+{
+	if (add_ref && m_ptr != NULL)
+		m_ptr->AddRef();
+}
+}
+
+/* 0 for a texture, -1 without one (name ours) */
+inline __attribute__((noinline)) int32_t WebCheckTexture(const paf::intrusive_ptr<paf::graph::Surface> &tex)
+{
+	return tex.get() != NULL ? 0 : -1;
+}
+
+/*
+ * The multi-select model's map of selected rows (0x81012D90..0x810134B4). This
+ * build's paf tree takes its nodes from a heap: the tree keeps the allocator it
+ * was given (paf's global heap by default) and one for its nodes, and its
+ * helpers stay out of line. The names of the allocator and of _Inc are ours.
+ */
+template<class _Ty>
+class WebHeapAllocator {
+public:
+	typedef size_t size_type;
+
+	WebHeapAllocator() : heap(GetGlobalHeapAllocator())
+	{
+	}
+
+	template<class _Other>
+	WebHeapAllocator(const WebHeapAllocator<_Other> &other) : heap(other.heap)
+	{
+	}
+
+	__attribute__((always_inline)) _Ty *allocate(size_type count)
+	{
+		return (_Ty *)heap->sce_paf_malloc(count * sizeof(_Ty));
+	}
+
+	__attribute__((noinline)) _Ty *allocate(size_type count, const void *)
+	{
+		return (_Ty *)heap->sce_paf_malloc(count * sizeof(_Ty));
+	}
+
+	__attribute__((noinline)) void deallocate(_Ty *ptr, size_type)
+	{
+		heap->sce_paf_free(ptr);
+	}
+
+	__attribute__((noinline)) void destroy(_Ty *ptr)
+	{
+		ptr->~_Ty();
+	}
+
+	paf::memory::HeapAllocator *heap;
+};
+
+namespace paf {
+
+template<>
+struct less<int64_t> {
+	__attribute__((noinline)) ~less()
+	{
+	}
+
+	__attribute__((noinline)) bool operator()(const int64_t &left, const int64_t &right) const
+	{
+		return left < right;
+	}
+};
+
+template<>
+class _Tree<_Tmap_traits<int64_t, int32_t, less<int64_t> > > {
+public:
+	typedef _Tmap_traits<int64_t, int32_t, less<int64_t> > _Traits;
+	typedef _Traits::key_type key_type;
+	typedef _Traits::value_type value_type;
+	typedef _Traits::key_compare key_compare;
+	typedef size_t size_type;
+
+	enum _Redbl {
+		_Black,
+		_Red
+	};
+
+	struct _Node {
+		_Node(_Node *parent, _Node *left, _Node *right, const value_type &val, char color)
+			: parent(parent), left(left), right(right), value(val), color(color), isnil(false)
+		{
+		}
+
+		_Node *parent;
+		_Node *left;
+		_Node *right;
+		value_type value;
+		char color;
+		char isnil;
+	};
+
+	typedef WebHeapAllocator<value_type> allocator_type;
+
+	/* In order: the leftmost node of the right subtree, else the first ancestor on the left. */
+	static __attribute__((noinline)) _Node *_Inc(_Node *node)
+	{
+		if (!node->right->isnil) {
+			node = node->right;
+			while (!node->left->isnil)
+				node = node->left;
+		} else {
+			_Node *parent;
+
+			while (!(parent = node->parent)->isnil && parent->left != node)
+				node = parent;
+			node = parent;
+		}
+		return node;
+	}
+
+	class iterator {
+	public:
+		iterator(_Node *where) : node(where)
+		{
+		}
+
+		iterator(const iterator &other) : node(other.node)
+		{
+		}
+
+		value_type &operator*() const
+		{
+			return node->value;
+		}
+
+		value_type *operator->() const
+		{
+			return &node->value;
+		}
+
+		__attribute__((noinline)) iterator &operator++()
+		{
+			if (node != NULL)
+				node = _Inc(node);
+			return *this;
+		}
+
+		bool operator==(const iterator &other) const
+		{
+			return node == other.node;
+		}
+
+		bool operator!=(const iterator &other) const
+		{
+			return !(*this == other);
+		}
+
+		_Node *node;
+	};
+
+	explicit __attribute__((noinline)) _Tree(const allocator_type &al = allocator_type())
+		: count(0), alval(al), alnod(alval)
+	{
+		_Node *node = alnod.allocate(1);
+
+		head = node;
+		if (node != NULL) {
+			node->parent = node;
+			node->left = node;
+			node->right = node;
+			node->color = _Black;
+			head->isnil = true;
+		}
+	}
+
+	~_Tree()
+	{
+		_Tidy();
+		if (head != NULL)
+			alnod.heap->sce_paf_free(head);
+		head = (_Node *)-1;
+		count = (size_type)-1;
+	}
+
+	iterator begin()
+	{
+		return iterator(head != NULL ? head->left : NULL);
+	}
+
+	/* WEB_SELECT_TREE_NOINLINE_END: end() out of line (select_manager's loop) */
+#ifdef WEB_SELECT_TREE_NOINLINE_END
+	__attribute__((noinline))
+#endif
+	iterator end()
+	{
+		return iterator(head);
+	}
+
+	size_type size() const
+	{
+		return count;
+	}
+
+	iterator find(const key_type &key)
+	{
+		return iterator(_Find(key));
+	}
+
+	void clear()
+	{
+		_Tidy();
+	}
+
+	__attribute__((noinline)) void erase(iterator where)
+	{
+		if (where.node != NULL) {
+			_Node *node = _Find(where.node->value.first);
+
+			if (node != NULL && !node->isnil)
+				_Erase(node);
+		}
+	}
+
+	_Node *_Insert(const value_type &val, bool *inserted);
+	void _Tidy();
+
+	_Node *head;
+	size_type count;
+	allocator_type alval;
+	WebHeapAllocator<_Node> alnod;
+
+private:
+	/* the head's links: the root, the leftmost and the rightmost node */
+	__attribute__((noinline)) _Node *&_Root()
+	{
+		return head->parent;
+	}
+
+	__attribute__((noinline)) _Node *&_Lmost()
+	{
+		return head->left;
+	}
+
+	__attribute__((noinline)) _Node *&_Rmost()
+	{
+		return head->right;
+	}
+
+	static __attribute__((noinline)) bool _Isblack(_Node *node)
+	{
+		return node->color == _Black;
+	}
+
+	static __attribute__((noinline)) _Node *_Min(_Node *node)
+	{
+		while (!node->left->isnil)
+			node = node->left;
+		return node;
+	}
+
+	static __attribute__((noinline)) _Node *_Max(_Node *node)
+	{
+		while (!node->right->isnil)
+			node = node->right;
+		return node;
+	}
+
+	/* The node of key, else the nil node it ends at; NULL without a head. */
+	_Node *_Find(const key_type &key) const
+	{
+		if (head == NULL)
+			return NULL;
+
+		_Node *node = head->parent;
+
+		while (!node->isnil) {
+			if (key < node->value.first)
+				node = node->left;
+			else if (node->value.first < key)
+				node = node->right;
+			else
+				break;
+		}
+		return node;
+	}
+
+	void _Lrotate(_Node *where)
+	{
+		if (head == NULL)
+			return;
+
+		_Node *node = where->right;
+
+		where->right = node->left;
+		if (!node->left->isnil)
+			node->left->parent = where;
+		node->parent = where->parent;
+		if (where->parent->isnil)
+			head->parent = node;
+		else if (where == where->parent->left)
+			where->parent->left = node;
+		else
+			where->parent->right = node;
+		node->left = where;
+		where->parent = node;
+	}
+
+	void _Rrotate(_Node *where)
+	{
+		if (head == NULL)
+			return;
+
+		_Node *node = where->left;
+
+		where->left = node->right;
+		if (!node->right->isnil)
+			node->right->parent = where;
+		node->parent = where->parent;
+		if (where->parent->isnil)
+			head->parent = node;
+		else if (where == where->parent->right)
+			where->parent->right = node;
+		else
+			where->parent->left = node;
+		node->right = where;
+		where->parent = node;
+	}
+
+	void _Rebalance(_Node *node);
+	void _EraseFixup(_Node *fixnode, _Node *fixnodeparent);
+	void _Erase(_Node *erasednode);
+};
+
+}
 
 class WebMultiSelectModel : public paf::common::RefObj {
 public:
@@ -646,36 +1026,28 @@ public:
 	virtual void Enable();
 	virtual void Disable();
 	virtual bool IsEnabled();
-	virtual void Select(int32_t section, int32_t row);
-	virtual void Deselect(int32_t section, int32_t row);
-	virtual int32_t IsSelected(int32_t section, int32_t row);
+	virtual void Select(int64_t index);
+	virtual void Deselect(int64_t index);
+	virtual int32_t IsSelected(int64_t index);
 	virtual int32_t GetSelectedCount();
 	virtual void Clear();
 
-	struct Key {
-		int32_t section;
-		int32_t row;
-		bool operator<(const Key &rhs) const
-		{
-			if (section != rhs.section)
-				return section < rhs.section;
-			return row < rhs.row;
-		}
-	};
-
 	bool m_enabled;
-	paf::map<Key, int32_t> m_selected;
+	paf::map<int64_t, int32_t> m_selected;
 };
 
+/* one row of the multi-select list (64 B). Sony's default constructor fills both colours from an
+   imported PAF vector constant not yet identified; the dialog reads only label and disabled. */
 struct WebMultiSelectItem {
-	WebMultiSelectItem() : enabled(true), disabled(false) {}
+	WebMultiSelectItem() : enabled(true), value(0), disabled(false) {}
+	__attribute__((noinline)) ~WebMultiSelectItem() {}
 
-	uint8_t header[24];
-	paf::wstring label;
-	uint8_t extra[24];
 	bool enabled;
+	paf::math::v4 color;	/* name ours */
+	paf::wstring label;
+	paf::math::v4 subColor;	/* name ours */
+	int32_t value;		/* name ours */
 	bool disabled;
-	uint8_t pad[2];
 };
 
 struct WebMultiSelectDialogParam : public CommonGuiDialogParam {
@@ -698,6 +1070,31 @@ public:
 };
 
 /* CommonGuiDialog low-level custom builders (ext_ui_manager.cpp) */
+/*
+ * The result handler a dialog opener gives CommonGuiDialog: it passes the result to the
+ * opener's callback and closes the dialog. Every opener declares its own (Sony's build has
+ * one vtable per opener: 0x8101C61C, 0x8101C630, 0x8101C644, 0x8101C798, 0x8101C954).
+ */
+#define WEB_GUI_DIALOG_RESULT_HANDLER(name)						\
+	class name : public CommonGuiDialogHandler {					\
+	public:										\
+		name(paf::Plugin *plugin, CommonGuiDialogFunction func, void *arg)	\
+			: m_plugin(plugin), m_func(func), m_arg(arg)			\
+		{									\
+		}									\
+											\
+		virtual void operator()(SceInt32 value, SceInt32 button)		\
+		{									\
+			if (m_func != NULL)						\
+				m_func(value, button, m_arg);				\
+			SceCommonGuiDialog_BC311DC0(value);				\
+		}									\
+											\
+		paf::Plugin *m_plugin;							\
+		CommonGuiDialogFunction m_func;						\
+		void *m_arg;								\
+	}
+
 int WebOpenCustomAlertGuiDialog(const WebCustomAlertParam *param,
 				CommonGuiDialogFunction cb, void *userdata);
 int WebOpenDownloadProgressGuiDialog(const WebDownloadProgressParam *param,
@@ -731,6 +1128,15 @@ struct WebPopupListOption {
 	int32_t initialIndex;
 };
 
+/* one row handed to WebPopupListPage::ShowLabels: a text id or a literal label (32 B) */
+struct WebPopupTempItem {
+	WebPopupTempItem() : id(), label(), disabled(false) {}
+
+	paf::IDParam id;
+	paf::wstring label;
+	bool disabled;
+};
+
 class WebPopupListPage : public WebEventDispatcher, public WebDialogPage {
 public:
 	WebPopupListPage(paf::Plugin *plugin, const paf::IDParam &id,
@@ -739,13 +1145,13 @@ public:
 
 	virtual int Open();
 	virtual int Close();
-	virtual int Activate();
-	virtual int Inactivate();
+	virtual int Open(const paf::Plugin::PageOpenParam &openParam);
+	virtual int Close(const paf::Plugin::PageCloseParam &closeParam);
 	virtual void NotifyPopup(int32_t event, void *arg);
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnSelected(int32_t index);
 	virtual void ShowItems(int32_t itemCount, const WebPopupListOption &opt);
-	virtual void ShowLabels(const paf::vector<paf::wstring> &labels,
+	virtual void ShowLabels(const paf::vector<WebPopupTempItem> &items,
 				const WebPopupListOption &opt);
 
 	int SetupConfig(PopupListViewConfig *cfg, const WebPopupListOption &opt);
@@ -753,12 +1159,16 @@ public:
 };
 
 struct WebSelectItemEntry {
-	WebSelectItemEntry() : isGroupHeader(0), disabled(false), text() {}
+	/* out of line in Sony's build (0x81011F90) */
+	__attribute__((noinline)) ~WebSelectItemEntry() {}
 
 	uint8_t isGroupHeader;
 	bool disabled;
 	paf::wstring text;
 };
+
+/* WebSelectPopupPage::OpenWithItems calls the assignment out of line (0x81012650) */
+PAF_VECTOR_NOINLINE_ASSIGN(WebSelectItemEntry)
 
 class WebSelectPopupPage : public WebPopupListPage, public WebEventListener {
 public:
@@ -832,7 +1242,7 @@ public:
 struct WebDownloadInfo {
 	WebDownloadInfo()
 		: url(), fileName(), title(), filePath(), mimeType(),
-		  contentSize(0), receivedSize(0), mediaType(0), result(0), status(-1)
+		  contentSize(0), receivedSize(0), result(0), status(-2), mediaType(-1)
 	{
 	}
 	virtual ~WebDownloadInfo() {}
@@ -844,9 +1254,9 @@ struct WebDownloadInfo {
 	paf::string mimeType;
 	int64_t contentSize;
 	int64_t receivedSize;
-	int32_t mediaType;
 	int32_t result;
 	int32_t status;
+	int32_t mediaType;
 };
 
 struct WebStorageInfo {
@@ -914,12 +1324,12 @@ public:
 	void StartAnim();
 	virtual int Open();
 	virtual int Close();
-	virtual int Activate();
-	virtual int Inactivate();
+	virtual int Open(const paf::Plugin::PageOpenParam &openParam);
+	virtual int Close(const paf::Plugin::PageCloseParam &closeParam);
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 
-	static void StepEndCB(paf::Timer *t, paf::ui::AnimListener *listener,
-			      void *animObj, void *pageUserData, void *extraUserData);
+	static void StepEndCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
+			      void *userdata);
 
 	int32_t m_step;
 };
@@ -929,28 +1339,29 @@ public:
 /* ========================================================================= */
 
 struct WebBgdlRequestInfo {
-	WebBgdlRequestInfo()
-		: url(), fileName(), title(), authUser(), authPass(), referer(),
-		  contentSize(0), mediaType(0), authFlags(0)
+	WebBgdlRequestInfo() : url(), fileName(), contentSize(0), authUser(), authPass(), referer()
 	{
 	}
 	virtual ~WebBgdlRequestInfo() {}
 
 	paf::string url;
 	paf::string fileName;
-	paf::string title;
+	int64_t contentSize;
 	paf::string authUser;
 	paf::string authPass;
 	paf::string referer;
-	int64_t contentSize;
-	int32_t mediaType;
-	int32_t authFlags;
 	struct {
 		uint8_t validFlag;
 		uint8_t hdrPadding[7];
 		int32_t httpStatus;
 		int32_t mediaType;
-		uint8_t midPadding[40];
+		/* storage figures of the download service (names ours): the space shortfall is
+		   requiredSize - (storageTotal - storageUsed) */
+		int64_t storageTotal;
+		int64_t storageUsed;
+		int64_t storageReserved;
+		int64_t requiredSize;
+		int64_t storageSpare;
 		int64_t contentSize;
 		char fileName[193];
 		char mimeType[96];
@@ -959,10 +1370,7 @@ struct WebBgdlRequestInfo {
 };
 
 struct WebDownloadServiceStatus {
-	WebDownloadServiceStatus() : reserved(0) {}
 	virtual ~WebDownloadServiceStatus() {}
-
-	int32_t reserved;
 };
 
 class WebDownloadServiceClient {
@@ -1002,7 +1410,13 @@ struct WebDlJobResponse {
 		uint8_t hdrPadding[7];
 		int32_t httpStatus;
 		int32_t mediaType;
-		uint8_t midPadding[40];
+		/* storage figures of the download service (names ours): the space shortfall is
+		   requiredSize - (storageTotal - storageUsed) */
+		int64_t storageTotal;
+		int64_t storageUsed;
+		int64_t storageReserved;
+		int64_t requiredSize;
+		int64_t storageSpare;
 		int64_t contentSize;
 		char fileName[193];
 		char mimeType[96];
@@ -1035,28 +1449,8 @@ int WebDlIpmiPause(int32_t taskId);
 int WebDlIpmiQueryInfo(const void *req, const void *auth, void *outInfo);
 int WebDlIpmiStartTask(const void *req, const void *auth, const void *meta, int32_t *outTaskId);
 
-/* LiveArea LSDB notification (job/dl_job.cpp) */
-struct WebLsdbNewEventData {
-	WebLsdbNewEventData();
-	~WebLsdbNewEventData();
-
-	paf::string statusTag;
-	paf::string taskTag;
-	uint8_t hdrPadding[8];
-	int32_t eventType;
-	int32_t subType;
-	int32_t priority;
-	bool flag;
-	uint8_t titlePadding[131];
-	paf::string title;
-	uint8_t bodyPadding[12];
-	int32_t launchFlags;
-	paf::string appTitleId;
-	paf::string launchUri;
-	uint8_t tailPadding[28];
-};
-
-int WebLsdbSendNewEvent(const WebLsdbNewEventData *data, int32_t count);
+/* a LiveArea new event, posted through SceShellSvc's LiveSpace DB service (job/dl_job.cpp) */
+int WebLsdbSendNewEvent(LsdbNewEvent *event, bool popup);
 
 /* ========================================================================= */
 /* DownloadConfirmPage (download_manager.cpp)                                */
@@ -1075,6 +1469,24 @@ public:
 
 	virtual void OnInit(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
 	virtual void OnDecide(int32_t type, paf::ui::Handler *self, paf::ui::Event *e);
+
+	/* gives the page's widget the focus (names ours) */
+	void FocusChild(const paf::IDParam &id)
+	{
+		paf::ui::Widget *widget = FindChild(id, 0);
+
+		if (widget != NULL)
+			widget->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
+	}
+
+	/* binds the keys of the mask to the page's widget */
+	void SetChildKeycode(const paf::IDParam &id, uint32_t keycode)
+	{
+		paf::ui::Widget *widget = FindChild(id, 0);
+
+		if (widget != NULL)
+			ScePafWidget_21125870(widget, keycode);
+	}
 };
 
 /* ========================================================================= */
@@ -1277,6 +1689,7 @@ paf::wstring WebFormatMessage(const wchar_t *fmt,
 struct WebJobManagerOption {
 	WebJobManagerOption() : queueCount(1), name() {}
 	WebJobManagerOption(int32_t count, const paf::string &n) : queueCount(count), name(n) {}
+	__attribute__((noinline)) ~WebJobManagerOption() {}
 
 	int32_t queueCount;
 	paf::string name;

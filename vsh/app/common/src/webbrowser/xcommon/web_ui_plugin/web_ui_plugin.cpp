@@ -159,7 +159,7 @@ static bool CheckSysmodulesLoaded(const uint32_t *ids)
 	return true;
 }
 
-static int CheckUrlExtensionBlocked(const string &url, int32_t mode)
+static __attribute__((noinline)) int CheckUrlExtensionBlocked(const string &url, int32_t mode)
 {
 	int32_t category = 0;
 	if (mode == 1)

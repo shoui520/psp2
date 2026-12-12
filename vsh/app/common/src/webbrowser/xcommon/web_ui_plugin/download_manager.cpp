@@ -25,7 +25,7 @@ public:
 	{
 	}
 
-	virtual ~WebCoreInitJobBase() {}
+	__attribute__((noinline)) virtual ~WebCoreInitJobBase() {}
 	virtual int32_t Run() { return 0; }
 	virtual void Finish(int32_t result)
 	{
@@ -276,35 +276,34 @@ int WebDownloadManager::OnTerm(Plugin *plugin)
 int WebDownloadManager::ShowError(int32_t errCode, const WebDownloadInfo *info,
 				  const WebStorageInfo *storage)
 {
-	WebGuiErrorDialogParam param(m_plugin, IDParam(), errCode, 0, 0x210000);
+	WebGuiErrorDialogParam param;
+	param.plugin = m_plugin;
 	Framework *fw = Framework::Instance();
 	if (fw != NULL && fw->GetMode() == 5)
 		param.optionFlags = 12;
+	param.optionExtra = 0x210000;
+	param.type = errCode;
 	param.addHistory = true;
 
 	switch (errCode) {
 	case WEB_DL_ERR_DIRECT_DISK_FULL:
-		param.textId = IDParam(WEB_RCO_MSG_CANNOT_SAVE);
+		param.textId.SetIDHash(WEB_RCO_MSG_CANNOT_SAVE);
 		break;
 	case WEB_DL_ERR_DIRECT_WRITE_FAIL:
 		if (info != NULL && storage != NULL) {
-			int64_t deficit = info->contentSize - storage->freeSize + 0x100000LL;
 			string sizeStr;
-			WebFormatByteSize(&sizeStr, deficit);
-			const wchar_t *fmt = m_plugin->GetString(IDParam(WEB_RCO_MSG_NO_SPACE));
-			wstring fmtStr(fmt != NULL ? fmt : L"");
-			wstring sizeWide;
-			Utf8ToUtf16(sizeStr, &sizeWide, 0);
-			param.text = WebFormatMessage(fmtStr.c_str(), sizeWide.c_str());
+			WebFormatByteSize(&sizeStr, info->contentSize - storage->freeSize + 0x100000LL);
+			wstring fmt(m_plugin->GetString(IDParam(WEB_RCO_MSG_NO_SPACE)));
+			param.text = WebFormatMessage(fmt.c_str(), WebUtf8ToUtf16(sizeStr, 0).c_str());
 		}
 		break;
 	case WEB_DL_ERR_DIRECT_ABORT:
 		break;
 	case WEB_DL_ERR_DIRECT_EXPORT_FAIL:
-		param.textId = IDParam(WEB_RCO_MSG_ERR_UNSUPPORTED);
+		param.textId.SetIDHash(WEB_RCO_MSG_ERR_UNSUPPORTED);
 		break;
 	case WEB_DL_ERR_DIRECT_SIZE_MISMATCH:
-		param.textId = IDParam(WEB_RCO_MSG_ERR_3G_FORBIDDEN);
+		param.textId.SetIDHash(WEB_RCO_MSG_ERR_3G_FORBIDDEN);
 		break;
 	case (SceInt32)0x80101A03: {
 		const wchar_t *fmt = m_plugin->GetString(IDParam(WEB_RCO_MSG_NO_MC));
@@ -315,13 +314,13 @@ int WebDownloadManager::ShowError(int32_t errCode, const WebDownloadInfo *info,
 	case WEB_DL_ERR_NO_MEMORY_CARD:
 	case WEB_DL_ERR_TYPE_UNSUPPORTED:
 	case WEB_DL_ERR_OVER_3G_LIMIT:
-		param.textId = IDParam(WEB_RCO_MSG_3G_DISABLED);
+		param.textId.SetIDHash(WEB_RCO_MSG_3G_DISABLED);
 		param.type = WEB_DL_ERR_DIRECT_UNKNOWN;
 		break;
 	case WEB_DL_ERR_NO_SPACE:
 		break;
 	case WEB_DL_ERR_3G_NOT_ALLOWED:
-		param.textId = IDParam(WEB_RCO_MSG_CANNOT_SAVE);
+		param.textId.SetIDHash(WEB_RCO_MSG_CANNOT_SAVE);
 		param.type = WEB_DL_ERR_DIRECT_DISK_FULL;
 		break;
 	default:
@@ -345,17 +344,19 @@ int WebDownloadManager::ResolveDestAppName(int32_t category, wstring *outName)
 	wstring tmp;
 	int ret = 0;
 
-	if (category == 0) {
-		const wchar_t *s = m_plugin->GetString(IDParam(WEB_RCO_MSG_PHOTO_APP));
-		*outName = (s != NULL ? s : L"");
-	} else if (category == 1) {
-		const wchar_t *s = m_plugin->GetString(IDParam(WEB_RCO_MSG_MUSIC_APP));
-		*outName = (s != NULL ? s : L"");
-	} else if (category == 2) {
-		const wchar_t *s = m_plugin->GetString(IDParam(WEB_RCO_MSG_VIDEO_APP));
-		*outName = (s != NULL ? s : L"");
-	} else {
+	switch (category) {
+	case 0:
+		*outName = m_plugin->GetString(IDParam(WEB_RCO_MSG_PHOTO_APP));
+		break;
+	case 1:
+		*outName = m_plugin->GetString(IDParam(WEB_RCO_MSG_MUSIC_APP));
+		break;
+	case 2:
+		*outName = m_plugin->GetString(IDParam(WEB_RCO_MSG_VIDEO_APP));
+		break;
+	default:
 		ret = WEB_DL_ERR_CONTENT_UNSUPPORTED;
+		break;
 	}
 	return ret;
 }
@@ -375,6 +376,9 @@ int WebDownloadManager::ResolveImageExtension(int32_t imgType, string *outExt)
 	return 0;
 }
 
+/* built without inlining: Sony's copy calls even the string length, its assignment and the
+   allocator out of line */
+#pragma control %push inlinemaxsize=0
 int WebDownloadManager::StartDirectDownload(const string &url, int32_t sizeLow,
 					    int32_t sizeHigh, int32_t mode,
 					    const string &mimeType, int32_t imgType,
@@ -384,49 +388,47 @@ int WebDownloadManager::StartDirectDownload(const string &url, int32_t sizeLow,
 	int32_t category = -1;
 
 	InvokeCallback(m_openCb, 0, m_openUserdata, 0);
-	if (url.length() == 0 || webMapView == NULL) {
-		ShowError(ret, NULL, NULL);
-		return ret;
-	}
+	if (url.length() != 0 && webMapView != NULL) {
+		m_webMapView = webMapView;
+		m_state = 0;
 
-	m_webMapView = webMapView;
-	m_state = 0;
+		WebDownloadInfo info;
+		info.url = url;
+		info.contentSize = ((int64_t)sizeHigh << 32) | (uint32_t)sizeLow;
+		info.mediaType = mode;
+		info.mimeType = mimeType;
 
-	WebDownloadInfo info;
-	info.url = url;
-	info.contentSize = ((int64_t)sizeHigh << 32) | (uint32_t)sizeLow;
-	info.mediaType = mode;
-	info.mimeType = mimeType;
+		ret = WebExtractUrlFilename(url, &info.fileName);
+		if (ret == 0) {
+			ret = m_context.StripExtension(info.fileName, &info.title);
+			if (ret == 0)
+				ret = m_context.DetectMediaCategory(info.fileName, mimeType,
+								    &category);
+		}
 
-	ret = WebExtractUrlFilename(url, &info.fileName);
-	if (ret == 0) {
-		ret = m_context.StripExtension(info.fileName, &info.title);
-		if (ret == 0)
-			ret = m_context.DetectMediaCategory(info.fileName, mimeType, &category);
-	}
+		if (ret != 0 && mode == 0) {
+			category = 0;
+			info.title = "image";
+			string ext;
+			ret = ResolveImageExtension(imgType, &ext);
+			if (ret == 0)
+				info.fileName = "image" + ext;
+		}
 
-	if (ret != 0 && mode == 0) {
-		category = 0;
-		info.title = "image";
-		string ext;
-		ret = ResolveImageExtension(imgType, &ext);
-		if (ret == 0)
-			info.fileName = string("image") + ext;
-	}
+		if (ret == 0) {
+			ResolveDestAppName(category, &m_destAppName);
+			info.filePath = string("ux0:webbrowser/") + info.fileName;
+			m_context.SetInfo(info);
+			OpenWaitDialog(IDParam(WEB_RCO_MSG_PLEASE_WAIT));
 
-	if (ret == 0) {
-		ResolveDestAppName(category, &m_destAppName);
-		info.filePath = string("ux0:webbrowser/") + info.fileName;
-		m_context.SetInfo(info);
-		OpenWaitDialog(IDParam(WEB_RCO_MSG_PLEASE_WAIT));
-
-		JobQueue *jq = WebJobManagerGetQueue(0);
-		if (jq != NULL) {
-			WebDownloadPrepareJob *job =
-				new WebDownloadPrepareJob(&m_context, mode, JobCallback, this);
-			SharedPtr<JobItem> sp(job);
-			if (sp.get() != NULL)
-				jq->Enqueue(sp);
+			JobQueue *jq = WebJobManagerGetQueue(0);
+			if (jq != NULL) {
+				WebDownloadPrepareJob *job =
+					new WebDownloadPrepareJob(&m_context, mode, JobCallback, this);
+				SharedPtr<JobItem> sp(job);
+				if (sp.get() != NULL)
+					jq->Enqueue(sp);
+			}
 		}
 	}
 
@@ -434,6 +436,7 @@ int WebDownloadManager::StartDirectDownload(const string &url, int32_t sizeLow,
 		ShowError(ret, NULL, NULL);
 	return ret;
 }
+#pragma control %pop inlinemaxsize
 
 int WebDownloadManager::OnDownloadResponse(const string &header, int64_t contentLen,
 					   const string &mimeType)
@@ -553,23 +556,43 @@ int WebDownloadManager::OnDownloadFinish(int32_t status)
 
 void WebDownloadManager::OnErrorDialogEvent(int32_t event)
 {
-	if (event >= 0 && event <= 4)
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		CloseAll();
+		break;
+	}
 }
 
 void WebDownloadManager::OnProgressDialogEvent(int32_t event)
 {
 	WebDownloadInfo info = *m_context.GetInfo();
-	if (event >= 0 && event <= 4) {
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		CloseAll();
 		OpenWaitDialog(IDParam(WEB_RCO_MSG_PLEASE_WAIT));
+		break;
 	}
 }
 
 void WebDownloadManager::OnWaitDialogEvent(int32_t event)
 {
-	if (event >= 0 && event <= 4)
+	switch (event) {
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
 		CloseAll();
+		break;
+	}
 }
 
 int WebDownloadManager::SelectWriteMode(int32_t mediaType, int64_t contentSize, int32_t *outMode)
@@ -724,12 +747,15 @@ WebDownloadConfirmPage::~WebDownloadConfirmPage()
 {
 }
 
-static Text *FindConfirmTextWidget(WebDialogPage *page, uint32_t hash)
+static inline __attribute__((always_inline)) Text *FindConfirmTextWidget(WebDialogPage *page,
+									uint32_t hash)
 {
-	Widget *w = page->FindChild(IDParam(hash), 0);
-	if (w != NULL && w->IsInherit(Text::TypeName()))
-		return (Text *)page->FindChild(IDParam(hash), 0);
-	return NULL;
+	Text *text = NULL;
+
+	if (page->FindChild(IDParam(hash), 0) != NULL &&
+	    page->FindChild(IDParam(hash), 0)->IsInherit(Text::TypeName()))
+		text = (Text *)page->FindChild(IDParam(hash), 0);
+	return text;
 }
 
 int WebDownloadConfirmPage::OpenWithUrl(const string &url, int64_t contentSize,
@@ -771,8 +797,9 @@ int WebDownloadConfirmPage::OpenWithUrl(const string &url, int64_t contentSize,
 	if (destText != NULL)
 		destText->SetString(destApp);
 
-	ListenDecide(IDParam(WEB_RCO_WIDGET_CONFIRM_CANCEL));
-	ListenDecide(IDParam(WEB_RCO_WIDGET_CONFIRM_SAVE));
+	FocusChild(IDParam(WEB_RCO_WIDGET_CONFIRM_CANCEL));
+	/* key mask 0x20 (meaning not traced) */
+	SetChildKeycode(IDParam(WEB_RCO_WIDGET_CONFIRM_SAVE), 0x20);
 	return ret;
 }
 
@@ -813,8 +840,9 @@ int WebDownloadConfirmPage::OpenWithFile(const string &url, const string &fileNa
 	if (destText != NULL)
 		destText->SetString(destApp);
 
-	ListenDecide(IDParam(WEB_RCO_WIDGET_CONFIRM_CANCEL));
-	ListenDecide(IDParam(WEB_RCO_WIDGET_CONFIRM_SAVE));
+	FocusChild(IDParam(WEB_RCO_WIDGET_CONFIRM_CANCEL));
+	/* key mask 0x20 (meaning not traced) */
+	SetChildKeycode(IDParam(WEB_RCO_WIDGET_CONFIRM_SAVE), 0x20);
 	return ret;
 }
 

@@ -41,6 +41,11 @@ public:
 			m_ptr->AddRef();
 	}
 
+#if defined(PAF_SURFACE_NOINLINE_TEXTURIZE) && !defined(PAF_INLINE_INTRUSIVE_COPY)
+	__attribute__((noinline))
+#elif defined(PAF_INLINE_INTRUSIVE_COPY)
+	__attribute__((always_inline))
+#endif
 	intrusive_ptr(const intrusive_ptr &src) : m_ptr(src.m_ptr)
 	{
 		if (m_ptr != NULL)
@@ -57,6 +62,9 @@ public:
 #endif
 	}
 
+#ifdef PAF_SURFACE_NOINLINE_TEXTURIZE
+	__attribute__((noinline))
+#endif
 	intrusive_ptr &operator=(const intrusive_ptr &src)
 	{
 		T *ptr = src.m_ptr;

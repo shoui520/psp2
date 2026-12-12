@@ -20,6 +20,13 @@ struct LsdbNewEventKey {
 	{
 	}
 
+#ifdef LSDB_NEW_EVENT_KEY_OUTLINE_CTOR
+	/* and its destructor, with both IDs' destructors inline in it */
+	__attribute__((noinline)) ~LsdbNewEventKey()
+	{
+	}
+#endif
+
 	paf::string titleId;		/* id_title_id */
 	paf::string itemId;		/* id_item_id */
 	SceInt64 rowid;
