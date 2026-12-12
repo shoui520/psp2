@@ -92,13 +92,7 @@ public:
 class VideoMetaGenHelper {
 public:
 	VideoMetaGenHelper();
-	virtual __attribute__((noinline)) ~VideoMetaGenHelper()
-	{
-		if (m_mgvPromoter != NULL)
-			delete m_mgvPromoter;
-		if (m_contentOpMod == NULL)
-			m_contentOpMod = NULL;
-	}
+	virtual ~VideoMetaGenHelper();
 
 	int GenerateFile(paf::string filePath, const char *origPath, dbutil::Connection *conn,
 			 metagen::MDGenerator *metaGen, metagen::Session *session,
@@ -122,6 +116,17 @@ public:
 	paf::Module *m_contentOpMod;		/* +0x1C */
 	uint32_t m_mgvTotal;			/* +0x20 */
 };
+
+/* its deleting destructor holds this body in full */
+#pragma control %push autoinlinesize=50
+VideoMetaGenHelper::~VideoMetaGenHelper()
+{
+	if (m_mgvPromoter != NULL)
+		delete m_mgvPromoter;
+	if (m_contentOpMod == NULL)
+		m_contentOpMod = NULL;
+}
+#pragma control %pop autoinlinesize
 
 VideoMetaGenHelper::VideoMetaGenHelper()
 	: m_session(NULL), m_canceled(false), m_mrid(0),

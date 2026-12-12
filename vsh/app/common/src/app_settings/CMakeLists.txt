@@ -136,3 +136,5 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c P
 target_link_options(vs0_vsh_common_app_settings PRIVATE
 	-Wl,--undefined=screenShotForwardOff
 	-Wl,--undefined=screenShotForwardOn)
+# This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
