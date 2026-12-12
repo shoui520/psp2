@@ -551,6 +551,8 @@ public:
 	virtual bool setIpTtl(uint8_t ttl);
 	virtual int fd() const;
 
+	int rawFd() const { return m_fd; }
+
 protected:
 	int m_fd;
 	int m_epollId;

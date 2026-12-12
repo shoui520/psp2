@@ -8,6 +8,7 @@
 #include "../ake/sw_ake_packet.h"
 
 #include <rtc.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -1372,39 +1373,18 @@ int SwThread::setPriority(int priority)
 
 /* ---- Utility helpers ---- */
 
-/* SceLibc character-class and case-conversion tables. */
-extern "C" {
-extern const int16_t *_Ctype;
-extern const int16_t *_Tolotab;
-extern const int16_t *_Touptab;
-}
-
-extern "C" int swCharTestUpperCopy(int ch)
+int swStringToLower(SwString &str)
 {
-	return _Ctype[ch] & 2;
-}
+	char rep[2] = { 0, 0 };
 
-extern "C" int swCharToLowerCopy(int ch)
-{
-	int result = -1;
-
-	if (ch != -1)
-		result = _Tolotab[(unsigned char)ch];
-	return result;
-}
-
-extern "C" int swCharTestLowerCopy(int ch)
-{
-	return _Ctype[ch] & 0x10;
-}
-
-extern "C" int swCharToUpperCopy(int ch)
-{
-	int result = -1;
-
-	if (ch != -1)
-		result = _Touptab[(unsigned char)ch];
-	return result;
+	for (size_t i = 0; i < str.size(); ++i) {
+		rep[0] = str[i];
+		if (isupper(rep[0]) != 0) {
+			rep[0] = (char)tolower(rep[0]);
+			str.replace(i, 1, rep);
+		}
+	}
+	return 0;
 }
 
 int swStringToUpper(SwString &str)
@@ -1413,22 +1393,8 @@ int swStringToUpper(SwString &str)
 
 	for (size_t i = 0; i < str.size(); ++i) {
 		rep[0] = str[i];
-		if (swCharTestLowerCopy(rep[0]) != 0) {
-			rep[0] = (char)swCharToUpperCopy(rep[0]);
-			str.replace(i, 1, rep);
-		}
-	}
-	return 0;
-}
-
-int swStringToLower(SwString &str)
-{
-	char rep[2] = { 0, 0 };
-
-	for (size_t i = 0; i < str.size(); ++i) {
-		rep[0] = str[i];
-		if (swCharTestUpperCopy(rep[0]) != 0) {
-			rep[0] = (char)swCharToLowerCopy(rep[0]);
+		if (islower(rep[0]) != 0) {
+			rep[0] = (char)toupper(rep[0]);
 			str.replace(i, 1, rep);
 		}
 	}

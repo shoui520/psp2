@@ -261,11 +261,7 @@ uint32_t SdiDeviceCXD3705::getHwCapabilities() const
 
 int SdiDeviceCXD3705::getRandom(void *outBuf, size_t len)
 {
-	if (!outBuf || len == 0 || len > 20)
-		return 5;
-	if (!isDrvOpen())
-		return 13;
-
+	int ret;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -274,28 +270,38 @@ int SdiDeviceCXD3705::getRandom(void *outBuf, size_t len)
 		uint32_t len;
 		uint8_t data[20];
 	} req;
-	memset(&req, 0, sizeof(req));
-	req.len = (uint32_t)len;
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0x400878AFu, &req, sizeof(req));
+	if (outBuf == NULL || len > 20 || len == 0)
+		return 5;
+	if (!isDrvOpen())
+		return 13;
+
+	req.sessionId = 0;
+	req.param = 0;
+	req.status = 0;
+	req.reserved = 0;
+	req.len = swDrvHostToDev32(len);
+	memset(req.data, 0, sizeof(req.data));
+
+	ret = SwDrv::drvIoctl(drvFd(), 0x400878AFu, &req, sizeof(req));
 	if (ret != 0)
 		return ret;
-	if (req.status == 8)
+	switch (req.status) {
+	case 0:
+		memcpy(outBuf, req.data + (20 - len), len);
+		return 0;
+	case 8:
 		return 10006;
-	if (req.status != 0)
+	default:
 		return 1;
-	memcpy(outBuf, req.data + (20 - len), len);
-	return 0;
+	}
 }
 
 int SdiDeviceCXD3705::verifySignature(const void *msg, size_t msgLen,
 				      const void *sig40, const void *pubKeyObj)
 {
-	if (!msg || msgLen > 0xC10 || !sig40)
-		return 5;
-	if (!isDrvOpen())
-		return 13;
-
+	int ret;
+	int err;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -308,27 +314,43 @@ int SdiDeviceCXD3705::verifySignature(const void *msg, size_t msgLen,
 		uint8_t sig[40];
 		uint8_t pubKey[40];
 	} req;
-	memset(&req, 0, sizeof(req));
-	req.msgLen = (uint32_t)msgLen;
+
+	if (msg == NULL || msgLen > 0xC10 || sig40 == NULL)
+		return 5;
+	if (!isDrvOpen())
+		return 13;
+
+	req.sessionId = 0;
+	req.param = 0;
+	req.status = 0;
+	req.reserved = 0;
+	req.msgLen = swDrvHostToDev32(msgLen);
 	memcpy(req.msg, msg, msgLen);
-	memcpy(req.sig, sig40, 40);
-	if (pubKeyObj) {
+	memset(req.pubKeyReserved, 0, sizeof(req.pubKeyReserved));
+	memcpy(req.sig, sig40, sizeof(req.sig));
+	if (pubKeyObj == NULL) {
+		req.hasPubKey = 0;
+		memset(req.pubKey, 0, sizeof(req.pubKey));
+	} else {
 		req.hasPubKey = 1;
-		int err = static_cast<const SwPubKey *>(pubKeyObj)->get(req.pubKey);
+		err = static_cast<const SwPubKey *>(pubKeyObj)->get(req.pubKey);
 		if (err != 0)
 			return err;
 	}
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0xC00878A8u, &req, sizeof(req));
+	ret = SwDrv::drvIoctl(drvFd(), 0xC00878A8u, &req, sizeof(req));
 	if (ret != 0)
 		return ret;
-	if (req.status == 0)
+	switch (req.status) {
+	case 0:
 		return 0;
-	if (req.status == 1)
+	case 1:
 		return 10001;
-	if (req.status == 2)
+	case 2:
 		return 5;
-	return 1;
+	default:
+		return 1;
+	}
 }
 
 int SdiDeviceCXD3705::genKeyPair(void *outPub40, void *outPriv20)
@@ -365,11 +387,7 @@ int SdiDeviceCXD3705::genKeyPair(void *outPub40, void *outPriv20)
 
 int SdiDeviceCXD3705::signData(void *outSig40, const void *msg, size_t msgLen)
 {
-	if (!outSig40 || !msg || msgLen > 0xC10)
-		return 5;
-	if (!isDrvOpen())
-		return 13;
-
+	int ret;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -379,58 +397,81 @@ int SdiDeviceCXD3705::signData(void *outSig40, const void *msg, size_t msgLen)
 		uint8_t msg[3088];
 		uint8_t sig[40];
 	} req;
-	memset(&req, 0, sizeof(req));
-	req.msgLen = (uint32_t)msgLen;
-	memcpy(req.msg, msg, msgLen);
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0xC00878ABu, &req, sizeof(req));
+	if (outSig40 == NULL || msg == NULL || msgLen > 0xC10)
+		return 5;
+	if (!isDrvOpen())
+		return 13;
+
+	req.sessionId = 0;
+	req.param = 0;
+	req.status = 0;
+	req.reserved = 0;
+	req.msgLen = swDrvHostToDev32(msgLen);
+	memcpy(req.msg, msg, msgLen);
+	memset(req.sig, 0, sizeof(req.sig));
+
+	ret = SwDrv::drvIoctl(drvFd(), 0xC00878ABu, &req, sizeof(req));
 	if (ret != 0)
 		return ret;
-	if (req.status == 0) {
-		memcpy(outSig40, req.sig, 40);
+	switch (req.status) {
+	case 0:
+		memcpy(outSig40, req.sig, sizeof(req.sig));
 		return 0;
-	}
-	if (req.status == 1 || req.status == 9)
+	case 1:
+	case 9:
 		return 10000;
-	if (req.status == 8)
+	case 8:
 		return 10006;
-	return 1;
+	default:
+		return 1;
+	}
 }
 
-int SdiDeviceCXD3705::computeRttMac(void *outMac20, uint8_t sessionId, uint8_t role,
+int SdiDeviceCXD3705::computeRttMac(void *outMac20, int sessionId, int role,
 				    uint16_t nVal, uint8_t mode)
 {
-	if (!outMac20 || nVal > 0x3FFu)
-		return 5;
-
 	struct {
 		uint8_t sessionId;
 		uint8_t role;
 		uint8_t status;
 		uint8_t reserved;
 		uint16_t nVal;
-		uint8_t modeFlag;
+		bool modeFlag;
 		uint8_t modeReserved;
 		uint8_t mac[20];
 	} req;
-	memset(&req, 0, sizeof(req));
+
+	if (outMac20 == NULL || nVal > 0x3FF)
+		return 5;
+
 	req.sessionId = sessionId;
 	req.role = role;
-	req.nVal = nVal;
-	req.modeFlag = (mode == 1) ? 1 : 0;
+	req.status = 0;
+	req.reserved = 0;
+	req.nVal = swDrvHostToDev16(nVal);
+	if (mode == 1)
+		req.modeFlag = 1;
+	else
+		req.modeFlag = 0;
+	req.modeReserved = 0;
+	memset(req.mac, 0, sizeof(req.mac));
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0xC00878B2u, &req, sizeof(req));
-	if (ret != 0)
+	int ret = 0;
+
+	if ((ret = SwDrv::drvIoctl(drvFd(), 0xC00878B2u, &req, sizeof(req))) != 0)
 		return ret;
-	if (req.status == 0) {
-		memcpy(outMac20, req.mac, 20);
+	switch (req.status) {
+	case 0:
+		memcpy(outMac20, req.mac, sizeof(req.mac));
 		return 0;
-	}
-	if (req.status == 1)
+	case 1:
 		return 10007;
-	if (req.status == 2)
+	case 2:
 		return 5;
-	return 1;
+	default:
+		return 1;
+	}
 }
 
 int SdiDeviceCXD3705::genMoveKey(void *outMac10, void *outNonce8, uint32_t sessionId,
@@ -793,9 +834,9 @@ int SdiDeviceCXD3705::checkCertRevoked(uint8_t *outRevoked, const void *certObj)
 
 int SdiDeviceCXD3705::getSrm(void *srmObj)
 {
-	if (!isDrvOpen())
-		return 13;
-
+	int ret;
+	int err;
+	uint8_t *data;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -804,37 +845,41 @@ int SdiDeviceCXD3705::getSrm(void *srmObj)
 		uint32_t len;
 		uint8_t data[2048];
 	} req;
-	memset(&req, 0, sizeof(req));
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0x400878ADu, &req, sizeof(req));
-	if (ret != 0)
-		return ret;
+	if (!isDrvOpen())
+		return 13;
+
+	req.sessionId = 0;
+	req.param = 0;
+	req.status = 0;
+	req.reserved = 0;
+	req.len = 0;
+	memset(req.data, 0, sizeof(req.data));
+
+	err = SwDrv::drvIoctl(drvFd(), 0x400878ADu, &req, sizeof(req));
+	if (err != 0)
+		return err;
 
 	SwCert cert;
-	ret = getDeviceCert(&cert);
-	if (ret == 0) {
-		if (req.status != 0)
-			ret = 1;
-		else
-			ret = static_cast<SwSrm *>(srmObj)->setRaw(
-				req.len ? req.data : NULL, req.len, &cert);
-	}
+
+	err = SdiDeviceCXD3705::getDeviceCert(&cert);
+	if (err != 0)
+		return err;
+	if (req.status != 0)
+		return 1;
+	if (req.len != 0)
+		data = req.data;
+	else
+		data = NULL;
+	ret = static_cast<SwSrm *>(srmObj)->setRaw(data, swDrvDevToHost32(req.len), &cert);
 	return ret;
 }
 
 int SdiDeviceCXD3705::setSrm(const void *srmObj)
 {
-	if (!isDrvOpen())
-		return 13;
-
-	void *rawPtr = NULL;
-	size_t rawLen = 0;
-	int err = static_cast<const SwSrm *>(srmObj)->getRaw(&rawPtr, &rawLen);
-	if (err != 0)
-		return err;
-	if (rawLen > 2048)
-		return 1014;
-
+	int err;
+	size_t rawLen;
+	void *rawPtr;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -843,21 +888,43 @@ int SdiDeviceCXD3705::setSrm(const void *srmObj)
 		uint32_t len;
 		uint8_t data[2048];
 	} req;
-	memset(&req, 0, sizeof(req));
+
+	if (!isDrvOpen())
+		return 13;
+
+	req.sessionId = 0;
+	req.param = 0;
+	req.status = 0;
+	req.reserved = 0;
+	rawLen = 0;
+	rawPtr = NULL;
+	err = static_cast<const SwSrm *>(srmObj)->getRaw(&rawPtr, &rawLen);
+	if (err != 0)
+		return err;
+	if (rawLen > sizeof(req.data))
+		return 1014;
 	if (rawLen != 0)
 		memcpy(req.data, rawPtr, rawLen);
-	req.len = (uint32_t)rawLen;
+	else
+		memset(req.data, 0, sizeof(req.data));
+	req.len = swDrvHostToDev32(rawLen);
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0xC00878AEu, &req, sizeof(req));
-	if (ret != 0)
-		return ret;
+	err = SwDrv::drvIoctl(drvFd(), 0xC00878AEu, &req, sizeof(req));
+	if (err != 0)
+		return err;
 	switch (req.status) {
-	case 0:    return 0;
-	case 2:    return 5;
-	case 0x0C: return 1046;
-	case 0x0D: return 10008;
-	case 0x11: return 1015;
-	default:   return 1;
+	case 0:
+		return 0;
+	case 2:
+		return 5;
+	case 0x0C:
+		return 1046;
+	case 0x0D:
+		return 10008;
+	case 0x11:
+		return 1015;
+	default:
+		return 1;
 	}
 }
 
@@ -1419,9 +1486,7 @@ int SdiDeviceCXD3705::setCci(uint8_t sessionId, int cci)
 
 int SdiDeviceCXD3705::getDeviceCert(void *certObj)
 {
-	if (!isDrvOpen())
-		return 13;
-
+	int ret;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -1430,16 +1495,28 @@ int SdiDeviceCXD3705::getDeviceCert(void *certObj)
 		uint32_t len;
 		uint8_t data[132];
 	} req;
-	memset(&req, 0, sizeof(req));
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0x400878A9u, &req, sizeof(req));
+	if (!isDrvOpen())
+		return 13;
+
+	req.param = 0;
+	req.status = 0;
+	req.reserved = 0;
+	req.len = 0;
+	memset(req.data, 0, sizeof(req.data));
+
+	ret = SwDrv::drvIoctl(drvFd(), 0x400878A9u, &req, sizeof(req));
 	if (ret != 0)
 		return ret;
-	if (req.status == 27)
+	switch (req.status) {
+	case 0:
+		return static_cast<SwCert *>(certObj)->setRaw(req.data,
+							      swDrvDevToHost32(req.len));
+	case 27:
 		return 1005;
-	if (req.status != 0)
+	default:
 		return 1;
-	return static_cast<SwCert *>(certObj)->setRaw(req.data, req.len);
+	}
 }
 
 int SdiDeviceCXD3705::getCkcInfo(void *outNonce8, bool *outFlag, uint8_t *outA,
@@ -1536,9 +1613,7 @@ int SdiDeviceCXD3705::getStreamIv(void *outIv8, int unusedArg, SdiBufferCXD3705 
 
 int SdiDeviceCXD3705::setOptionData(size_t len, const void *data)
 {
-	if (len == 0 || !data || len > 256)
-		return 5;
-
+	int ret;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -1547,16 +1622,25 @@ int SdiDeviceCXD3705::setOptionData(size_t len, const void *data)
 		uint32_t len;
 		uint8_t data[256];
 	} req;
+
+	if (len == 0 || data == NULL || len > 256)
+		return 5;
+
 	memset(&req, 0, sizeof(req));
-	req.len = (uint32_t)len;
+	req.len = swDrvHostToDev32(len);
 	memcpy(req.data, data, len);
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0xC00878C5u, &req, sizeof(req));
+	ret = SwDrv::drvIoctl(drvFd(), 0xC00878C5u, &req, sizeof(req));
 	if (ret != 0)
 		return ret;
-	if (req.status == 0)
+	switch (req.status) {
+	case 0:
 		return 0;
-	return (req.status == 2) ? 5 : 1;
+	case 2:
+		return 5;
+	default:
+		return 1;
+	}
 }
 
 int SdiDeviceCXD3705::setMoveMode(int mode)
@@ -1631,6 +1715,7 @@ int SdiDeviceCXD3705::getDeviceId(uint8_t *outValid, uint8_t *outFlag, void *out
 
 int SdiDeviceCXD3705::getCertExpire(uint32_t *outExpire)
 {
+	int ret;
 	struct {
 		uint8_t sessionId;
 		uint8_t param;
@@ -1640,17 +1725,23 @@ int SdiDeviceCXD3705::getCertExpire(uint32_t *outExpire)
 		uint8_t flagsReserved[11];
 		uint32_t expire;
 	} req;
-	memset(&req, 0, sizeof(req));
 
-	int ret = SwDrv::drvIoctl(drvFd(), 0xC00878DBu, &req, sizeof(req));
+	memset(&req, 0, sizeof(req));
+	ret = SwDrv::drvIoctl(drvFd(), 0xC00878DBu, &req, sizeof(req));
 	if (ret == 0) {
-		*outExpire = req.expire;
-		if (req.status == 27)
-			return 1005;
-		if (req.status != 0)
-			return 1;
-		if ((req.flags & 1) == 0)
-			return 100;
+		*outExpire = swDrvDevToHost32(req.expire);
+		switch (req.status) {
+		case 0:
+			if ((req.flags & 1) == 0)
+				ret = 100;
+			break;
+		case 27:
+			ret = 1005;
+			break;
+		default:
+			ret = 1;
+			break;
+		}
 	}
 	return ret;
 }

@@ -75,6 +75,23 @@ private:
 };
 
 /* ---- SwDrvBase / SwDrv ---- */
+
+/* driver request words: the driver takes them in host order on this platform */
+inline uint32_t swDrvHostToDev32(uint32_t value)
+{
+	return value;
+}
+
+inline uint16_t swDrvHostToDev16(uint16_t value)
+{
+	return value;
+}
+
+inline uint32_t swDrvDevToHost32(uint32_t value)
+{
+	return swDrvHostToDev32(value);
+}
+
 class SwDrvBase {
 public:
 	SwDrvBase();
@@ -408,7 +425,7 @@ public:
 			       uint8_t *outB, uint8_t sessionId) = 0;
 	virtual int checkCkc(uint8_t *outOk, uint8_t sessionId, int mode) = 0;
 	virtual int checkSessionRevoked(uint8_t *outOk, uint8_t sessionId) = 0;
-	virtual int computeRttMac(void *outMac20, uint8_t sessionId, uint8_t role,
+	virtual int computeRttMac(void *outMac20, int sessionId, int role,
 				  uint16_t nVal, uint8_t mode) = 0;
 	virtual int genMoveKey(void *outMac10, void *outNonce8, uint32_t sessionId,
 			       const void *inNonce8) = 0;
@@ -506,7 +523,7 @@ public:
 			       uint8_t *outB, uint8_t sessionId);
 	virtual int checkCkc(uint8_t *outOk, uint8_t sessionId, int mode);
 	virtual int checkSessionRevoked(uint8_t *outOk, uint8_t sessionId);
-	virtual int computeRttMac(void *outMac20, uint8_t sessionId, uint8_t role,
+	virtual int computeRttMac(void *outMac20, int sessionId, int role,
 				  uint16_t nVal, uint8_t mode);
 	virtual int genMoveKey(void *outMac10, void *outNonce8, uint32_t sessionId,
 			       const void *inNonce8);

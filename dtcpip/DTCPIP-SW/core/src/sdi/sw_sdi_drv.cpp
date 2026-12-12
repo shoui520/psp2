@@ -30,7 +30,9 @@ int SwTtlProbe::openSource(int sock)
 
 bool SwTtlProbe::openSourceFromSocket(int sock, const SwSocket &refSock)
 {
-	return swTtlOpenSourceWithCtx((void *)(uintptr_t)refSock.fd(), &m_handle, sock) == 0;
+	int handle = refSock.rawFd();
+
+	return swTtlOpenSourceWithCtx((void *)(uintptr_t)handle, &m_handle, sock) == 0;
 }
 
 int SwTtlProbe::getPeerTtl()
@@ -229,24 +231,24 @@ int SwDrv::getParamB(void *buf, unsigned int size)
 
 int SwDrv::getInfo(uint8_t kind, void *outBuf, uint32_t *outSize)
 {
-	if (kind < 5 || !outBuf)
-		return 5;
-	if (!isOpen())
-		return 13;
-
+	int ret;
 	struct {
 		uint32_t kind;
 		uint32_t length;
 		uint8_t data[3088];
 	} req;
-	req.kind = kind;
-	req.length = 0;
 
-	int ret = drvIoctl(m_fd, 0xC0087886u, &req, sizeof(req));
+	if (kind < 5 || outBuf == NULL)
+		return 5;
+	if (!isOpen())
+		return 13;
+
+	req.kind = swDrvDevToHost32(kind);
+	req.length = 0;
+	ret = drvIoctl(fd(), 0xC0087886u, &req, sizeof(req));
 	if (ret == 0) {
-		memcpy(outBuf, req.data, req.length);
-		if (outSize)
-			*outSize = req.length;
+		memcpy(outBuf, req.data, swDrvDevToHost32(req.length));
+		*outSize = swDrvDevToHost32(req.length);
 	}
 	return ret;
 }
@@ -303,11 +305,7 @@ int SwDrv::setTimeOffset(uint32_t offset)
 
 int SwDrv::getSrm(void *outBuf, size_t *outSize)
 {
-	if (!outBuf || !outSize)
-		return 5;
-	if (!isOpen())
-		return 13;
-
+	int ret;
 	struct {
 		uint8_t header[2];
 		uint8_t status;
@@ -315,32 +313,36 @@ int SwDrv::getSrm(void *outBuf, size_t *outSize)
 		uint32_t length;
 		uint8_t data[2048];
 	} req;
-	memset(&req, 0, sizeof(req));
-	int ret = drvIoctl(m_fd, 0x400878ADu, &req, sizeof(req));
+
+	if (outBuf == NULL || outSize == NULL)
+		return 5;
+	if (!isOpen())
+		return 13;
+
+	req.header[0] = 0;
+	req.header[1] = 0;
+	req.status = 0;
+	req.padding = 0;
+	req.length = 0;
+	memset(req.data, 0, sizeof(req.data));
+	ret = drvIoctl(fd(), 0x400878ADu, &req, sizeof(req));
 	if (ret != 0)
 		return ret;
 	if (req.status != 0)
 		return 1;
-	*outSize = req.length;
+	*outSize = swDrvDevToHost32(req.length);
 	if (req.length != 0)
-		memcpy(outBuf, req.data, req.length);
+		memcpy(outBuf, req.data, *outSize);
 	return 0;
 }
 
 int SwDrv::setSrm(const void *buf, size_t size)
 {
-	if (!buf || size == 0)
-		return 5;
-	if (!isOpen())
-		return 13;
-
+	int err;
+	size_t oldLen;
+	size_t newLen;
 	uint8_t oldSrm[2048];
-	size_t oldLen = 0;
-	memset(oldSrm, 0, sizeof(oldSrm));
-	int ret = getSrm(oldSrm, &oldLen);
-	if (ret != 0)
-		return ret;
-
+	uint8_t newSrm[2048];
 	struct {
 		uint8_t header[2];
 		uint8_t status;
@@ -348,31 +350,47 @@ int SwDrv::setSrm(const void *buf, size_t size)
 		uint32_t length;
 		uint8_t data[2048];
 	} req;
-	memset(&req, 0, sizeof(req));
-	req.length = (uint32_t)size;
+
+	if (buf == NULL || size == 0)
+		return 5;
+	if (!isOpen())
+		return 13;
+
+	oldLen = 0;
+	memset(oldSrm, 0, sizeof(oldSrm));
+	err = getSrm(oldSrm, &oldLen);
+	if (err != 0)
+		return err;
+
+	req.header[0] = 0;
+	req.header[1] = 0;
+	req.status = 0;
+	req.padding = 0;
+	req.length = swDrvHostToDev32(size);
 	memcpy(req.data, buf, size);
+	err = drvIoctl(fd(), 0xC00878AEu, &req, sizeof(req));
+	if (err != 0)
+		return err;
 
-	ret = drvIoctl(m_fd, 0xC00878AEu, &req, sizeof(req));
-	if (ret != 0)
-		return ret;
-
+	newLen = 0;
+	memset(newSrm, 0, sizeof(newSrm));
 	switch (req.status) {
 	case 0:
-	case 0x11: {
-		uint8_t newSrm[2048];
-		size_t newLen = 0;
-		memset(newSrm, 0, sizeof(newSrm));
-		ret = getSrm(newSrm, &newLen);
-		if (ret != 0)
-			return ret;
+	case 0x11:
+		err = getSrm(newSrm, &newLen);
+		if (err != 0)
+			return err;
 		if (newLen != oldLen || memcmp(newSrm, oldSrm, newLen) != 0)
 			return 0;
 		return 1015;
-	}
-	case 2:    return 5;
-	case 0x0C: return 1046;
-	case 0x0D: return 10008;
-	default:   return 1;
+	case 2:
+		return 5;
+	case 0x0C:
+		return 1046;
+	case 0x0D:
+		return 10008;
+	default:
+		return 1;
 	}
 }
 

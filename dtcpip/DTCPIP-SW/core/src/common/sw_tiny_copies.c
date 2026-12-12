@@ -13,11 +13,6 @@ uint32_t swWordAt04Copy1(void *arg)
 	return ((struct SwWordAt04 *)arg)->value;
 }
 
-uint32_t swWordAt04Copy4(void *arg)
-{
-	return ((struct SwWordAt04 *)arg)->value;
-}
-
 void swNoopVoid0Copy1(void)
 {
 }

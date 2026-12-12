@@ -13,25 +13,8 @@
 
 extern "C" {
 
-void *swIdentityCopy(void *self);
 
 
-
-/* a 16-bit truncation through a local */
-unsigned short swShortTruncateCopy(unsigned int value)
-{
-	unsigned short local = (unsigned short)value;
-
-	return local;
-}
-
-/* identity through a local, preserving the call boundary */
-void *swIdentityTailCopy(void *self)
-{
-	void *local = self;
-
-	return swIdentityCopy(local);
-}
 
 /* unlink an intrusive link from a doubly-linked list */
 SwListNode *swListNodeUnlinkCopy(void *node)
@@ -46,12 +29,6 @@ SwListNode *swListNodeUnlinkCopy(void *node)
 }
 
 
-
-/* identity and constant returns */
-void *swIdentityCopy(void *self)
-{
-	return self;
-}
 
 
 /* four-argument byte stub returning a zero local */
