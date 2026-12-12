@@ -420,3 +420,27 @@ int bePlayerGetBufferPercent(BeCorePlayer *player, int *percent)
 	*percent = player->GetBufferPercent();
 	return 0;
 }
+
+int bePlayerSetCaptionDelay(BeCorePlayer *player, BePlayerCaptionDelay *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetCaptionDelay(command->delayMs);
+	return 0;
+}
+
+int bePlayerGetCaptionDelay(BeCorePlayer *player, int *delayMs)
+{
+	if (!player || !delayMs)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*delayMs = player->GetCaptionDelay();
+	return 0;
+}
+
+int bePlayerSetTracks(BeCorePlayer *player, BePlayerTracks *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetTracks(command->audioId, command->captionId);
+	return 0;
+}

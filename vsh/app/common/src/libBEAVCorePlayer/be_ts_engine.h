@@ -303,6 +303,7 @@ public:
 			delete component;
 	}
 
+	bool SetAudioTrack(int pid);
 	static void DeleteProgram(BeTsEngineProgram *program);
 
 private:
@@ -312,7 +313,6 @@ private:
 	bool IsBuffering(SceUInt32 index);
 	/* Builds the part of the graph the port of event asks for. */
 	/* Rebuilds the graph from the demultiplexer on and asks the PMT again. */
-	bool SetAudioTrack(int pid);
 	bool RestartStreams();
 	static void SetAllocator(BeAllocFunc allocFunc, BeMemalignFunc memalignFunc,
 		BeFreeFunc freeFunc);

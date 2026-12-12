@@ -581,3 +581,30 @@ bool BeCorePlayer::GetParam(const char *name, BeAvComponent *component, BeEvent 
 	}
 	return false;
 }
+
+bool BeCorePlayer::SetTracks(int audioId, int captionId)
+{
+	switch (m_type) {
+	case 1:
+		return m_tsEngine->SetAudioTrack(audioId);
+	case 2:
+		return static_cast<BeMp4Engine *>(m_fileEngine)->SetTracks(audioId, captionId);
+	default:
+		return false;
+	}
+}
+
+int BeCorePlayer::GetCaptionDelay()
+{
+	if (m_type == 2 && m_fileEngine)
+		return static_cast<BeMp4Engine *>(m_fileEngine)->GetCaptionDelay();
+	return 0;
+}
+
+bool BeCorePlayer::SetCaptionDelay(int delayMs)
+{
+	if (m_type != 2 || !m_fileEngine)
+		return false;
+	static_cast<BeMp4Engine *>(m_fileEngine)->SetCaptionDelay(delayMs);
+	return true;
+}

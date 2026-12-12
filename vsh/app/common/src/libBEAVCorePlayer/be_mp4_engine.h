@@ -254,6 +254,8 @@ public:
 	bool NextAudioTrack();
 	/* Switches to the audio track and the caption track (0: none). */
 	bool SetTracks(int audioId, int captionId);
+	int GetCaptionDelay() const { return m_captionDelayMs; }
+	void SetCaptionDelay(int delayMs) { m_captionDelayMs = delayMs; }
 
 	/* The components' info: GetInfo of the ring buffer, the demultiplexer and the rest. */
 	bool GetRingbufInfo(BeComponentInfo *info);
