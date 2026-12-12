@@ -83,12 +83,11 @@ checked:
 	return ret;
 }
 
-extern SceUInt64 sceKernelGetSystemTimeWide(void);
 
 /* the system time, in microseconds */
 int npCommerce2GetSystemTime(SceUInt64 *time)
 {
-	*time = sceKernelGetSystemTimeWide();
+	*time = (SceUInt64)sceKernelGetSystemTimeWide();
 	return 0;
 }
 
