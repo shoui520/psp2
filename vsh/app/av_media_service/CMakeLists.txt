@@ -25,6 +25,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/dbsetup/dbsetup_recovery.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/UTF8.c
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/sfmt19937/sfmt19937.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
@@ -41,6 +42,7 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/sys/internal/include"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/contrib/sqlite-3.7.6.3"
+	"${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE
 	PSP2_STRIP_UNUSED
@@ -56,7 +58,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--defsym,ScePafStdc_1B77082E=_ZdlPv
 	-Wl,--defsym,ScePafStdc_D8CC1AFE=_Znaj
 	-Wl,--defsym,ScePafStdc_5C468294=_ZdaPv
-	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
@@ -74,8 +76,12 @@ set_source_files_properties(av_media_service.cpp photo_promote.cpp video_promote
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
-	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x80000;PAF_PRX_LOADER_KEEP_UNLOAD"
+	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x80000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
+# the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES
 	COMPILE_DEFINITIONS "SCE_CRT0_SDK_VERSION=0x03650011;exit=sce_paf_private_exit"
 )
