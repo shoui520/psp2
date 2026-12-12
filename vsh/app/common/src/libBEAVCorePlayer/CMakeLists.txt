@@ -156,6 +156,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_isobmf.cpp
 	be_isobmf_track.cpp
 	be_sequence_mark.cpp
+	be_list.cpp
 	be_file.cpp
 	be_ts_demuxer.cpp
 )
