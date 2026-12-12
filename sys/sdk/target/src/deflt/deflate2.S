@@ -12,17 +12,22 @@
 	.thumb
 
 	.section .text.sceDeflateDecompressPartial, "ax", %progbits
-	.balign	4
+	.balign	2
 
-.LpartialInvalidCbInfo:
+	/* the unwind region starts at this branch-in fragment, before the entry point: the
+	   original's .ARM.exidx record for it has no Thumb bit (2-byte aligned in pspemu) */
+	.fnstart
+	.type	DeflatePartialInvalidCbInfo, %function
+	.thumb_func
+DeflatePartialInvalidCbInfo:
 	movs	r0, #255
 	b.n	.Lpartial51
+	.size	DeflatePartialInvalidCbInfo, . - DeflatePartialInvalidCbInfo
 
 	.global	sceDeflateDecompressPartial
 	.type	sceDeflateDecompressPartial, %function
 	.thumb_func
 sceDeflateDecompressPartial:
-	.fnstart
 	push.w	{r0, r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
 	.save	{r0, r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
 	subw	sp, sp, #0x4ec
@@ -31,10 +36,10 @@ sceDeflateDecompressPartial:
 	mov	r4, r0
 	ldr.w	r7, [sp, #0x518]
 	cmp	r7, #0
-	beq.n	.LpartialInvalidCbInfo
+	beq.n	DeflatePartialInvalidCbInfo
 	ldrd	r6, fp, [r7]
 	cmp	r6, #16
-	bne.n	.LpartialInvalidCbInfo
+	bne.n	DeflatePartialInvalidCbInfo
 	subs.w	fp, fp, #2
 	eor.w	r9, fp, r2
 	subs	r6, #17
