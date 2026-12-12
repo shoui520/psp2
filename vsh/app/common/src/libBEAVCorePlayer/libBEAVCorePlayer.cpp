@@ -94,7 +94,10 @@ void SceBEAVCorePlayer_CC146E6F(void)
 {
 	bePlayerTerm();
 }
-STUB(SceBEAVCorePlayer_EC2E1931)
+bool SceBEAVCorePlayer_EC2E1931(void)
+{
+	return bePlayerInit();
+}
 
 bool SceBEAVCorePlayer_F71D6812(int index, ...)
 {

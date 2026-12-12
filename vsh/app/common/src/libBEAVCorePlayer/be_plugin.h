@@ -122,10 +122,8 @@ public:
  */
 class BeUseboundPlugin : public BeEsPlugin {
 public:
-	BeUseboundPlugin()
+	BeUseboundPlugin() : m_streamKind(-1), m_started(false)
 	{
-		m_started = false;
-		m_streamKind = -1;
 		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
@@ -188,7 +186,7 @@ public:
 				}
 			}
 			if (payload->Set(input->data, input->size, 0, BE_PAYLOAD_TAG_ESSTREAM, link, 0) &&
-			    port->Push(payload, 0) && port->Flush()) {
+			    input->port->Push(payload, 0) && input->port->Flush()) {
 				m_started = true;
 				return true;
 			}
@@ -198,7 +196,7 @@ public:
 		return false;
 	}
 
-	static BePlugin *Create(int kind, SceUInt64 tag)
+	static BeNamedObject *Create(int kind, SceUInt64 tag)
 	{
 		return new BeUseboundPlugin;
 	}
@@ -213,10 +211,8 @@ public:
  */
 class BeIgnboundPlugin : public BeEsPlugin {
 public:
-	BeIgnboundPlugin()
+	BeIgnboundPlugin() : m_streamKind(-1), m_started(false)
 	{
-		m_started = false;
-		m_streamKind = -1;
 		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
@@ -229,7 +225,7 @@ public:
 
 	virtual bool Run(BePluginInput *input);
 
-	static BePlugin *Create(int kind, SceUInt64 tag)
+	static BeNamedObject *Create(int kind, SceUInt64 tag)
 	{
 		return new BeIgnboundPlugin;
 	}
@@ -249,7 +245,7 @@ public:
 	virtual bool Run(BePluginInput *input);
 	BeAvcBsfPlugin();
 
-	static BePlugin *Create(int kind, SceUInt64 tag)
+	static BeNamedObject *Create(int kind, SceUInt64 tag)
 	{
 		if (kind != BE_PLUGIN_STREAM_AVC || tag != BE_PLUGIN_TAG_MP4MDAT)
 			return 0;
