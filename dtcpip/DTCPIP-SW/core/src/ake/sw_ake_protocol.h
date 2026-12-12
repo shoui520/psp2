@@ -45,6 +45,7 @@ public:
 	virtual ~SwAkeSessionUnitAux();
 
 	int init();
+	int recvFrame(uint8_t *buf, unsigned int *size);
 	__attribute__((always_inline)) SwAkeTcpChannel *channel() const
 	{
 		return m_channel;

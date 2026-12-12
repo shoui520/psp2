@@ -616,6 +616,8 @@ public:
 	virtual ~SwDualMutexBase();
 
 protected:
+	int initDevice();
+
 	SwMutex m_contentMutex;
 	SwMutex m_managerMutex;
 };

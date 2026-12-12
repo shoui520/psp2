@@ -40,7 +40,6 @@ char *swStrStrCopy(const char *haystack, const char *needle)
 	return strstr(haystack, needle);
 }
 
-/* per-TU free wrappers */
 
 /* 64-bit packet type-mask predicates at +0x18 */
 extern const unsigned long long g_swAkeStatusCommandMask;
@@ -51,15 +50,6 @@ extern const unsigned long long g_swAkeRejectResponseMask;
 
 extern const unsigned long long g_swAkeMoveTypeMask;
 
-
-int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags)
-{
-	SwAkeSessionUnitAux *aux = (SwAkeSessionUnitAux *)self;
-
-	if (arg == NULL)
-		return 5;
-	return aux->channel()->recvRaw(arg, (unsigned int *)flags, 1000);
-}
 
 /* session/thread state helpers used by the sink AKE thread's per-TU copies */
 int swTrackerMaskPredCopy02(void *self);

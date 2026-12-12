@@ -175,7 +175,6 @@ int SwTripleOwner::sendControlFrame(uint8_t *data, uint32_t size)
 
 /* receive one raw frame on the auxiliary unit, parse it, and answer
  * unsupported commands / expired responses (0x8102BBFC) */
-extern "C" int swSdiDeviceConfigureCopy(void *self, void *arg, void *flags);
 
 int SwTripleOwner::recvPacket(SwAkeFrameBase **out)
 {
@@ -186,10 +185,10 @@ int SwTripleOwner::recvPacket(SwAkeFrameBase **out)
 		return 1;
 
 	int err = 0;
-	uint32_t size = 0;
+	unsigned int size = 0;
 	uint8_t buffer[1036];
 
-	err = swSdiDeviceConfigureCopy(m_aux, buffer, &size);
+	err = m_aux->recvFrame(buffer, &size);
 	if (err == 0) {
 		err = SwAkeFrameBase::create(out, buffer, size);
 		if (err == 0) {
@@ -290,6 +289,16 @@ __attribute__((used)) SwAkeSessionUnitAux::~SwAkeSessionUnitAux()
 __attribute__((used)) int SwAkeSessionUnitAux::init()
 {
 	return 0;
+}
+
+/* one raw frame from the channel, waiting up to a second */
+int SwAkeSessionUnitAux::recvFrame(uint8_t *buf, unsigned int *size)
+{
+	if (buf == NULL)
+		return 5;
+	int err = 0;
+	err = m_channel->recvRaw(buf, size, 1000);
+	return err;
 }
 
 /* ---- SwAkeSessionOwner ---- */

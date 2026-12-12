@@ -20,6 +20,18 @@ SwDualMutexBase::~SwDualMutexBase()
 {
 }
 
+/* brings the SDI device up; 2 when there is none */
+int SwDualMutexBase::initDevice()
+{
+	int err = 0;
+	SdiDevice *device = SdiDevice::instance();
+	if (device == NULL)
+		err = 2;
+	else
+		err = device->init();
+	return err;
+}
+
 SwContentSupport::SwContentSupport()
 	: m_content(NULL), m_manager(NULL)
 {
@@ -62,26 +74,28 @@ int SwContentSupport::createContent(void **content, void *observer)
 	if (content == NULL)
 		return 5;
 	SwScopedLock guard;
-	guard.lock(m_contentMutex);
-	int err = 0;
-	if (m_content == NULL) {
+	if (!guard.lock(m_contentMutex))
+		return 1;
+	int err = initDevice();
+	if (err == 0 && m_content == NULL) {
 		m_content = new (std::nothrow) SwContent();
 		if (m_content == NULL)
 			err = 2;
 	}
 	if (err != 0) {
 		releaseContentLocked();
-		return err;
+	} else {
+		*content = reinterpret_cast<struct SwMwContent *>(m_content);
+		m_content->setObserver(static_cast<SwAkeObserverBase *>(observer));
 	}
-	m_content->setObserver(static_cast<SwAkeObserverBase *>(observer));
-	*content = reinterpret_cast<struct SwMwContent *>(m_content);
-	return 0;
+	return err;
 }
 
 int SwContentSupport::releaseContent()
 {
 	SwScopedLock guard;
-	guard.lock(m_contentMutex);
+	if (!guard.lock(m_contentMutex))
+		return 1;
 	return releaseContentLocked();
 }
 
@@ -92,25 +106,26 @@ int SwContentSupport::createManager(void **manager)
 	if (m_content == NULL)
 		return 4;
 	SwScopedLock guard;
-	guard.lock(m_managerMutex);
-	int err = 0;
+	if (!guard.lock(m_managerMutex))
+		return 1;
+	int err = initDevice();
 	if (m_manager == NULL) {
 		m_manager = new (std::nothrow) SwContentManager(this);
 		if (m_manager == NULL)
 			err = 2;
 	}
-	if (err == 0) {
+	if (err == 0)
 		*manager = static_cast<struct SwMwContentManager *>(m_manager);
-	} else {
+	if (err != 0)
 		releaseManagerLocked();
-	}
 	return err;
 }
 
 int SwContentSupport::releaseManager()
 {
 	SwScopedLock guard;
-	guard.lock(m_managerMutex);
+	if (!guard.lock(m_managerMutex))
+		return 1;
 	return releaseManagerLocked();
 }
 
@@ -133,24 +148,28 @@ int SwContentSupport::setSrm(const void *data, size_t size)
 SwContent *SwContentSupport::content()
 {
 	SwScopedLock guard;
-	guard.lock(m_contentMutex);
+	if (!guard.lock(m_contentMutex))
+		return NULL;
 	return m_content;
 }
 
 SwContentManager *SwContentSupport::manager()
 {
 	SwScopedLock guard;
-	guard.lock(m_managerMutex);
+	if (!guard.lock(m_managerMutex))
+		return NULL;
 	return m_manager;
 }
 
 bool SwContentSupport::isSessionInUse(uint32_t sessionId)
 {
+	bool inUse = false;
 	SwScopedLock guard;
-	guard.lock(m_managerMutex);
-	if (m_manager == NULL)
+	if (!guard.lock(m_managerMutex))
 		return false;
-	return m_manager->isSessionInUse(sessionId);
+	if (m_manager != NULL)
+		inUse = m_manager->isSessionInUse(sessionId);
+	return inUse;
 }
 
 /* ---- SwContent ---- */

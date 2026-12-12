@@ -584,16 +584,3 @@ extern "C" uint32_t swDrvGetIoctlCounterCopy(void)
 	return g_swDrvIoctlCounter;
 }
 
-extern "C" int swSdiDeviceInitCopy(void *self)
-{
-	int err = 0;
-	SdiDevice *device = SdiDevice::instance();
-
-	(void)self;
-	if (device == NULL)
-		err = 2;
-	else
-		err = device->init();
-	return err;
-}
-
