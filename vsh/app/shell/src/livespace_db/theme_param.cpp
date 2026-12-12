@@ -25,6 +25,12 @@ const char *const g_themeSystemTitleIds[20] = {
 	"NPXS10002", "NPXS10014", "NPXS10094", "NPXS10004", "NPXS10015",
 };
 
+const char *const *LsdbThemeGetSystemTitleIds(unsigned int *count)
+{
+	*count = 20;
+	return g_themeSystemTitleIds;
+}
+
 /* NPXS10013 and NPXS10098 (the PS4 Link applications) share an icon */
 const IconParam *HomeProperty::GetIconParam(const char *titleId, int type) const
 {

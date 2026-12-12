@@ -76,7 +76,7 @@ static __attribute__((noinline)) int AppDbBindPage(RefPtr<Statement> *statement,
 	result = AppDbBindInt(statement, 7, (unsigned int)page->imageHeight);
 	if (result != 0)
 		return result;
-	return AppDbBindInt(statement, 8, (unsigned int)page->reserved01);
+	return AppDbBindInt(statement, 8, (unsigned int)page->fontColor);
 }
 
 /*
@@ -659,7 +659,7 @@ static inline int AppDbReadPage(RefPtr<Statement> *statement, paf::common::Share
 		} else if (sce_paf_strcmp(value.name, "imageHeight") == 0) {
 			page->imageHeight = value.type == SQLITE_INTEGER ? value.data.integer : 0;
 		} else if (sce_paf_strcmp(value.name, "reserved01") == 0) {
-			page->reserved01 = value.type == SQLITE_INTEGER ? value.data.integer : 0;
+			page->fontColor = value.type == SQLITE_INTEGER ? value.data.integer : 0;
 		}
 	}
 	return result;

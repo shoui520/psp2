@@ -1083,7 +1083,7 @@ int AppInfoDaemon::SetPageTheme(const paf::common::SharedPtr<LsdbThemeInfo> *the
 				const BackgroundParam *bg = &(*theme)->m_homeProperty.m_bgParam[i];
 
 				pages[i]->bgColor = bg->m_waveType;
-				pages[i]->reserved01 = bg->GetFontColor();
+				pages[i]->fontColor = bg->GetFontColor();
 				if (bg->m_imageFilePath.size() != 0) {
 					pages[i]->themeFile = LsdbThemeInfoGetFilePath(theme->get(),
 						&bg->m_imageFilePath);
