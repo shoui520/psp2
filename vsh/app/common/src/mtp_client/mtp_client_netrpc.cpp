@@ -1283,8 +1283,7 @@ extern "C" int SceMtpClient_F28AF4A1(MtpClient *self, int rid, const char *hostn
 					sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcCodec decoding host address failed: 0x%x\n",
 						      "CLIENT", "MtpRpcNetResolverStartNtoa", 4412, ret);
 			} else if (flags == 1) {
-				self->m_requests.insert(paf::pair<int, int>(
-					rid, reinterpret_cast<int>(addr)));
+				self->m_requests.insert(paf::pair<int, SceUInt32 *>(rid, addr));
 			}
 		}
 	}
@@ -1784,12 +1783,10 @@ extern "C" int SceMtpClient_26C6AE43(MtpClient *self, int eid, void *events,
 					if ((resErr | ret) < 0) {
 						self->m_requests.erase(rid);
 					} else {
-						paf::map<int, int>::iterator it =
+						paf::map<int, SceUInt32 *>::iterator it =
 							self->m_requests.find(rid);
 						if (it != self->m_requests.end()) {
-							SceUInt32 *outAddr =
-								reinterpret_cast<SceUInt32 *>(it->second);
-							ret = codec.readTaggedUInt(outAddr);
+							ret = codec.readTaggedUInt(it->second);
 							if (ret != 0)
 								sceClibPrintf(
 									"[MTP %s] Error %s(%u): MtpRpcCodec decoding host address failed: 0x%x\n",

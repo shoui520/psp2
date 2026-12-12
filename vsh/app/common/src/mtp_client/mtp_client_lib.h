@@ -140,7 +140,7 @@ public:
 	IPMI::Client *m_callbackClient;		/* SceMtpServiceCa */
 	MtpClientContextMgr m_contexts;
 	int m_ended;				/* the transfer has been ended or aborted */
-	paf::map<int, int> m_requests;		/* PLACEHOLDER: not used here */
+	paf::map<int, SceUInt32 *> m_requests;	/* resolver request -> where its address goes */
 	MtpClientEventListener *m_listeners[3];	/* by message type */
 	SceUID m_observerThread;		/* SceMtpStatusObserver */
 	int m_observerRunning;
