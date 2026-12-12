@@ -1819,6 +1819,9 @@ public:
 	}
 
 	/* its clip and scissor rectangles pushed around its children (names ours) */
+#ifdef PAF_WIDGET_NOINLINE_SETCLIPCHILDREN
+	__attribute__((noinline))
+#endif
 	void SetClipChildren(bool on)
 	{
 		m_clip_children = on;

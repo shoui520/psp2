@@ -658,6 +658,11 @@ int UIManager::openBackground(const wchar_t *title, const char *pageId, SceInt32
 	return SCE_OK;
 }
 
+/*
+ * Sony's build leaves buildPage's wstring destructor and SetClipChildren out of line:
+ * SNC's caller inline budget for buildPage reproduces it.
+ */
+#pragma control %push inlinemaxsize=1900
 int UIManager::buildPage()
 {
 	Page *page = m_pageStack->getPage(0);
@@ -994,6 +999,7 @@ int UIManager::buildPage()
 	}
 	return ret;
 }
+#pragma control %pop inlinemaxsize
 
 int UIManager::openPage(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId,
 			SceInt32 option)

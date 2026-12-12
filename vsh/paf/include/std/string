@@ -94,7 +94,8 @@ public:
 		count = 0;
 	}
 
-#if defined(PAF_BUILD_2014) && !defined(PAF_STRING_NOINLINE_CTOR_CSTR)
+#if (defined(PAF_BUILD_2014) || defined(PAF_STRING_ALWAYS_INLINE_CTOR_CSTR)) && \
+	!defined(PAF_STRING_NOINLINE_CTOR_CSTR)
 	inline __attribute__((always_inline)) basic_string(const _Elem *src, const _Ax &al = _Ax())
 #elif defined(PAF_STRING_NOINLINE_CTOR_CSTR)
 	__attribute__((noinline)) basic_string(const _Elem *src, const _Ax &al = _Ax())

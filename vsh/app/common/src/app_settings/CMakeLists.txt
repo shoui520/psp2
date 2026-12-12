@@ -96,7 +96,7 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/auth_plugin/module.cp
 	PROPERTIES COMPILE_DEFINITIONS AUTH_PLUGIN_LINKED_IN)
 # the UI loads the passcode plugin with its callbacks, and opens the popup lists as they are built
 set_source_files_properties(ui_manager.cpp
-	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE")
+	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN")
 # Sony linked with psp2ld --strip-unused: a section per SNC function, and --gc-sections
 target_compile_definitions(vs0_vsh_common_app_settings PRIVATE PSP2_STRIP_UNUSED)
 # no v4 operator of PAF's is out of line in the original, buildPage's included
