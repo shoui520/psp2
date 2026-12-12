@@ -27,6 +27,21 @@ SwTransferMoveControl::~SwTransferMoveControl()
 {
 }
 
+int SwTransferMoveControl::getState()
+{
+	return SwTransferLinkControl::getState();
+}
+
+int SwTransferMoveControl::setEvent(struct SwMwStreamEvent *event)
+{
+	return SwTransferLinkControl::setEvent(event);
+}
+
+int SwTransferMoveControl::setParameter(int parameter)
+{
+	return SwTransferLinkControl::setParameter(parameter);
+}
+
 SwTransferLinkControl::SwTransferLinkControl()
 	: m_linkPrev(NULL), m_streamId(0xFFFFFFFFu), m_sessionId(0),
 	  m_rxStarted(0), m_streamParams(NULL), m_mediaFmt(0),
@@ -149,8 +164,7 @@ int SwTransfer::setup(uint32_t sessionId, int mediaFmt, struct SwMwStreamEvent *
 
 int SwTransfer::setEvent(struct SwMwStreamEvent *event)
 {
-	m_mediaFmt = (uint32_t)(uintptr_t)event;
-	return 0;
+	return SwTransferMoveControl::setEvent(event);
 }
 
 int SwTransfer::prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc)
@@ -208,7 +222,7 @@ int SwTransfer::propagateBufferError()
 	return err;
 }
 
-int SwTransfer::startRxWithCkc(int *outLifetimeSec)
+int SwTransfer::transfer(int *outLifetimeSec)
 {
 	if (m_buffer != NULL)
 		return 8;
@@ -264,7 +278,7 @@ int SwTransfer::startRxWithCkc(int *outLifetimeSec)
 int SwTransfer::start()
 {
 	int lifetime = 0;
-	return startRxWithCkc(&lifetime);
+	return transfer(&lifetime);
 }
 
 int SwTransfer::reset()
@@ -292,13 +306,12 @@ int SwTransfer::isReady()
 
 int SwTransfer::getState()
 {
-	return (int)(uintptr_t)m_linkPrev;
+	return SwTransferMoveControl::getState();
 }
 
 int SwTransfer::setParameter(int parameter)
 {
-	m_timeoutMs = parameter;
-	return 0;
+	return SwTransferMoveControl::setParameter(parameter);
 }
 
 int SwTransfer::attach(int value)
@@ -308,11 +321,6 @@ int SwTransfer::attach(int value)
 		return 1;
 	return dev->getKeyLifetime((uint8_t)m_sessionId,
 				   reinterpret_cast<uint32_t *>((uintptr_t)value));
-}
-
-int SwTransfer::transfer(int value)
-{
-	return startRxWithCkc(reinterpret_cast<int *>((uintptr_t)value));
 }
 
 int SwTransfer::write(int offset, int size)

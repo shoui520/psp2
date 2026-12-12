@@ -198,7 +198,6 @@ public:
 	int hasMoveSession(uint8_t *outFound, const SwNetAddress &addr, uint8_t label);
 	int checkMoveSessionCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
 				uint8_t *outNeedCkc);
-	int closeAllSessions();
 
 	virtual SwAkeSessionList &sinkList();
 	virtual SwAkeSessionList &moveList();
@@ -404,7 +403,6 @@ public:
 
 private:
 	void cleanupAkeObjects();
-	void cleanupAll();
 	int initMasks();
 	void cleanupMasks();
 	void cleanupCrypto();
@@ -575,7 +573,6 @@ public:
 
 	void setObserver(SwSinkObserver *obs) { m_observer = obs; }
 	SwSinkObserver *observer() const { return m_observer; }
-	SwAkeSessionTable &sessionTable() { return *this; }
 
 	int getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId);
 	int registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sessionId,
@@ -632,6 +629,10 @@ public:
 	SwTransferMoveControl();
 	virtual ~SwTransferMoveControl();
 
+	virtual int getState();
+	virtual int setEvent(struct SwMwStreamEvent *event);
+	virtual int setParameter(int parameter);
+
 	struct SwMwStreamEvent *m_event;
 	uint32_t m_parameter;
 	uint8_t m_aborted;
@@ -682,7 +683,7 @@ public:
 	virtual int getState();
 	virtual int setParameter(int parameter);
 	virtual int attach(int value);
-	virtual int transfer(int value);
+	virtual int transfer(int *outLifetimeSec);
 	virtual int write(int offset, int size);
 	virtual int getChunkList(void **chunks, int *count);
 	virtual int release(int size);
@@ -704,7 +705,6 @@ private:
 		return 0;
 	}
 
-	int startRxWithCkc(int *outLifetimeSec);
 	int prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc);
 	int propagateBufferError();
 

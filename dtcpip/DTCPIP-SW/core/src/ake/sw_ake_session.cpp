@@ -335,7 +335,10 @@ SwAkeSessionList &SwAkeSessionTable::moveList()
 int SwAkeSessionTable::list(void *out)
 {
 	(void)out;
-	return closeAllSessions();
+	SdiDevice *dev = NULL;
+	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+		return 1;
+	return dev->closeSession(255);
 }
 
 int SwAkeSessionTable::addSinkSession(const SwNetAddress &addr, uint32_t sessionId,
@@ -523,15 +526,6 @@ int SwAkeSessionTable::checkMoveSessionCkc(uint32_t sessionId, uint8_t label,
 	return 0;
 }
 
-int SwAkeSessionTable::closeAllSessions()
-{
-	m_sinkSessions.clearAll();
-	m_moveSessions.clearAll();
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
-		return 1;
-	return dev->closeSession(255);
-}
 
 /* ---- SwAkeSessionBase ---- */
 

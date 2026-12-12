@@ -152,17 +152,13 @@ SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveSubOp, uint8_t isMoveFinalize,
 SwSinkAkeSession::~SwSinkAkeSession()
 {
 	cleanupAkeObjects();
+	cleanupMasks();
+	cleanupCrypto();
+	SwMwMoveMessageDone(&m_moveMsg);
 }
 
 void SwSinkAkeSession::cleanupAkeObjects()
 {
-	cleanupAll();
-}
-
-void SwSinkAkeSession::cleanupAll()
-{
-	cleanupMasks();
-	cleanupCrypto();
 	cleanupObjects();
 }
 
@@ -1197,7 +1193,7 @@ int SwSinkAkeSession::handleMoveCancelCommand(SwAkePacket *pkt)
 	uint8_t label = pkt->exchKeyType();
 	uint8_t found = 0;
 	if (m_content != NULL)
-		m_content->sessionTable().hasMoveSession(&found, m_peerAddr, label);
+		m_content->hasMoveSession(&found, m_peerAddr, label);
 	int err = sendAckResponse(pkt, found ? 0x0F : 0x07);
 	if (err == 0 && found && m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onMoveCancelReceived(m_peerAddr, label);
@@ -1480,7 +1476,7 @@ __attribute__((used)) int SwAkeProtocolHost::handleMovePacket(SwAkePacket *pkt)
 	if (swPtr3CEmitCopy1(pkt, &label) == 0) {
 		uint8_t found = 0;
 
-		if (content->sessionTable().hasMoveSession(
+		if (content->hasMoveSession(
 			    &found,
 			    *(const SwNetAddress *)(uintptr_t)m_c,
 			    label) == 0)

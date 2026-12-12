@@ -2251,12 +2251,6 @@ extern "C" int swTimerStopCopy(SwTimer *timer)
 	return 0;
 }
 
-extern "C" void swAkeSessionListDeleteCopy(SwAkeSessionList *list)
-{
-	list->clearAll();
-	::operator delete(list);
-}
-
 extern "C" const uint32_t g_swTimeoutDurations[12] = {
 	1000, 10000, 9000, 9000, 1000, 1000,
 	1000, 1000, 1000, 9000, 1000, 1000

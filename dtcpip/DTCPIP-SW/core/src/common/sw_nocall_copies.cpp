@@ -386,7 +386,6 @@ SW_TAIL_GETTER(A0, 0xa0)
 SW_TAIL_GETTER(9C, 0x9c)
 SW_TAIL_GETTER(D8, 0xd8)
 SW_TAIL_GETTER(E2, 0xe2)
-SW_TAIL_GETTER(48, 0x48)
 
 void *swNodeTail0CCopy(void *self)
 {
@@ -1424,59 +1423,6 @@ int swPacketTypeMoveCopy(void *self)
 	unsigned char result = 0;
 
 	if (((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveTypeMask)
-		result = 1;
-	else
-		result = 0;
-	return result;
-}
-
-extern const unsigned long long g_swAkeChallengeRspMask;
-extern const unsigned long long g_swAkeResponseRspMask;
-extern const unsigned long long g_swAkeExchangeKeyRspMask;
-extern const unsigned long long g_swAkeSrmRspMask;
-extern const unsigned long long g_swAkeContentKeyReqRspMask;
-extern const unsigned long long g_swAkeRttReadyRspMask;
-extern const unsigned long long g_swAkeRttSetupRspMask;
-extern const unsigned long long g_swAkeRttTestRspMask;
-extern const unsigned long long g_swAkeRttVerifyRspMask;
-extern const unsigned long long g_swAkeRttVerifyReadyRspMask;
-extern const unsigned long long g_swAkeCapabilityExchRspMask;
-extern const unsigned long long g_swAkeBgSrmRspMask;
-extern const unsigned long long g_swAkeCapabilityExchCmdMask;
-extern const unsigned long long g_swAkeHighTypeMask;
-extern const unsigned long long g_swAkeMoveInitRspMask;
-extern const unsigned long long g_swAkeMoveFinalizeRspMask;
-extern const unsigned long long g_swAkeMoveTypeMask;
-extern const unsigned long long g_swAkeMoveCancelRspMask;
-extern const unsigned long long g_swAkeMoveCancelCmdMask;
-extern const unsigned long long g_swAkeMoveStatusMask;
-extern const unsigned long long g_swAkeRejectResponseMask;
-
-int swPacketTypeIsAkeMessageCopy(void *self)
-{
-	unsigned char result = 0;
-
-	if (((const SwAkePacket *)self)->rawTypeMask() == g_swAkeChallengeRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeResponseRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeExchangeKeyRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeSrmRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeContentKeyReqRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRttReadyRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRttSetupRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRttTestRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRttVerifyRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRttVerifyReadyRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeCapabilityExchRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeBgSrmRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeRejectResponseMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeCapabilityExchCmdMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeHighTypeMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveInitRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveFinalizeRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveTypeMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveCancelRspMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveCancelCmdMask
-	    || ((const SwAkePacket *)self)->rawTypeMask() == g_swAkeMoveStatusMask)
 		result = 1;
 	else
 		result = 0;

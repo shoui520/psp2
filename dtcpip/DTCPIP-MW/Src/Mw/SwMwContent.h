@@ -81,7 +81,7 @@ struct SwMwTransferBase {
 struct SwMwTransfer : public SwMwTransferBase {
 	virtual ~SwMwTransfer();
 	virtual int attach(int value) = 0;
-	virtual int transfer(int value) = 0;
+	virtual int transfer(int *outLifetimeSec) = 0;
 };
 
 struct SwMwTransferSws : public virtual SwMwTransfer {

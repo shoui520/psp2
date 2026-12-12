@@ -779,7 +779,7 @@ int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, struct
 	uint32_t sessionId = 0;
 	if (err == 0) {
 		const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
-		err = content->sessionTable().getMoveSessionId(*addr, label, &sessionId);
+		err = content->getMoveSessionId(*addr, label, &sessionId);
 		if (err != 0)
 			err = 1018;
 		if (err == 0)

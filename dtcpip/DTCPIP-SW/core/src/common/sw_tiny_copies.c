@@ -15,39 +15,7 @@ unsigned char swByteAt04Copy2(void *arg)
 	return ((struct SwByteAt04 *)arg)->value;
 }
 
-int swReturnLocalZeroCopy1(void *arg)
-{
-	int result = 0;
-
-	(void)arg;
-	return result;
-}
-
-int swReturnLocalZeroCopy2(void *arg)
-{
-	int result = 0;
-
-	(void)arg;
-	return result;
-}
-
 int swReturnLocalZeroCopy3(void *arg)
-{
-	int result = 0;
-
-	(void)arg;
-	return result;
-}
-
-int swReturnLocalZeroCopy4(void *arg)
-{
-	int result = 0;
-
-	(void)arg;
-	return result;
-}
-
-int swReturnLocalZeroCopy5(void *arg)
 {
 	int result = 0;
 
