@@ -61,6 +61,8 @@ typedef struct BeMp2sysPesInfo {
 
 /* One elementary stream of a program, as the stream information lists them. */
 typedef struct BeMp2sysEsEntry {
+	BeMp2sysEsEntry() : pid(0xffff), avStreamType(-1) {}
+
 	uint8_t streamType;
 	uint16_t pid;
 	int32_t avStreamType;

@@ -256,6 +256,7 @@ public:
 	bool SetTracks(int audioId, int captionId);
 	const BeMp4EngineTrack *GetTracks() const { return m_tracks; }
 	int GetTrackCount() const { return m_trackCount; }
+	int GetSelectedAudioTrack() const { return m_audioTrack; }
 	int GetCaptionTrackId() const { return m_captionEnabled ? m_captionTrack : -1; }
 	int GetCaptionDelay() const { return m_captionDelayMs; }
 	void SetCaptionDelay(int delayMs) { m_captionDelayMs = delayMs; }

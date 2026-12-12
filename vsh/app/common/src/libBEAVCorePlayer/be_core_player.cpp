@@ -3,6 +3,7 @@
 #include "be_ts_engine.h"
 #include "be_ls_stream.h"
 #include "be_stream_info.h"
+#include "be_stream_kind.h"
 #include "be_os.h"
 #include "be_log.h"
 #include "ls_plugin.h"
@@ -645,6 +646,124 @@ int BeCorePlayer::GetCaptionTracks(BePlayerCaptionTrack *out, int capacity)
 				}
 			}
 		}
+	}
+	return count;
+}
+
+int BeCorePlayer::GetAudioTrackCount()
+{
+	int count = 0;
+	switch (m_type) {
+	case 1: {
+		if (!m_tsEngine || !m_streamInfo)
+			break;
+		int pmtPid = m_tsEngine->GetProgramPmtPid();
+		if (!m_streamInfo->IsPmtComplete(pmtPid)) {
+			beLog(1, "[BECore] Program ID [%u] : PMT is not parsed\n", pmtPid);
+			return 0;
+		}
+		int total = m_streamInfo->GetEsCount(pmtPid);
+		if (total <= 1)
+			return 0;
+		BeMp2sysEsEntry *entries = new BeMp2sysEsEntry[total];
+		if (!entries)
+			break;
+		int size = m_streamInfo->GetEsList(pmtPid, total, entries);
+		if (size > total) {
+			delete[] entries;
+			return 0;
+		}
+		for (int i = 0; i < size; ++i) {
+			if (beStreamKindIsDemux(entries[i].avStreamType)) {
+				++count;
+			}
+		}
+		delete[] entries;
+		break;
+	}
+	case 2: {
+		if (!m_fileEngine)
+			break;
+		BeMp4Engine *engine = static_cast<BeMp4Engine *>(m_fileEngine);
+		const BeMp4EngineTrack *tracks = engine->GetTracks();
+		int total = engine->GetTrackCount();
+		if (tracks && total > 0) {
+			for (int i = 0; i < total; ++i) {
+				if (beStreamKindIsDemux(tracks[i].streamKind)) {
+					++count;
+				}
+			}
+		}
+		break;
+	}
+	}
+	return count;
+}
+
+int BeCorePlayer::GetAudioTracks(BePlayerAudioTrack *out, int capacity)
+{
+	int count = 0;
+	if (!out || capacity <= 0)
+		return -1;
+	switch (m_type) {
+	case 1: {
+		if (!m_tsEngine || !m_streamInfo)
+			break;
+		int pmtPid = m_tsEngine->GetProgramPmtPid();
+		int selected = m_tsEngine->GetSelectedAudioPid();
+		if (!m_streamInfo->IsPmtComplete(pmtPid)) {
+			beLog(1, "[BECore] Program ID [%u] : PMT is not parsed\n", pmtPid);
+			return -1;
+		}
+		int total = m_streamInfo->GetEsCount(pmtPid);
+		if (total <= 1)
+			return -1;
+		BeMp2sysEsEntry *entries = new BeMp2sysEsEntry[total];
+		if (!entries)
+			break;
+		int size = m_streamInfo->GetEsList(pmtPid, total, entries);
+		if (size > total) {
+			delete[] entries;
+			return -1;
+		}
+		for (int i = 0; i < size && count < capacity; ++i) {
+			if (beStreamKindIsDemux(entries[i].avStreamType)) {
+				out[count].id = entries[i].pid;
+				out[count].streamKind = entries[i].avStreamType;
+				g_beClibMemcpy(out[count].language, "und", sizeof(out[count].language));
+				if (out[count].id == selected)
+					out[count].selected = true;
+				else
+					out[count].selected = false;
+				++count;
+			}
+		}
+		delete[] entries;
+		break;
+	}
+	case 2: {
+		if (!m_fileEngine)
+			break;
+		BeMp4Engine *engine = static_cast<BeMp4Engine *>(m_fileEngine);
+		int selected = engine->GetSelectedAudioTrack();
+		const BeMp4EngineTrack *tracks = engine->GetTracks();
+		int total = engine->GetTrackCount();
+		if (tracks && total > 0) {
+			for (int i = 0; i < total && count < capacity; ++i) {
+				if (beStreamKindIsDemux(tracks[i].streamKind)) {
+					out[count].id = tracks[i].id;
+					out[count].streamKind = tracks[i].streamKind;
+					g_beClibMemcpy(out[count].language, tracks[i].language, sizeof(out[count].language));
+					if (out[count].id == selected)
+						out[count].selected = true;
+					else
+						out[count].selected = false;
+					++count;
+				}
+			}
+		}
+		break;
+	}
 	}
 	return count;
 }

@@ -303,6 +303,7 @@ public:
 			delete component;
 	}
 
+	int GetSelectedAudioPid() const { return m_audioTrack; }
 	bool SetAudioTrack(int pid);
 	static void DeleteProgram(BeTsEngineProgram *program);
 
