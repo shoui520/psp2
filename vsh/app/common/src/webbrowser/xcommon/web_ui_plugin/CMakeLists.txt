@@ -55,10 +55,10 @@ set_source_files_properties(web_ui_plugin.cpp download_manager.cpp bgdl_manager.
 # The extension rules are pushed through paf::allocator's construct, which copies them in place.
 set_property(SOURCE download_manager.cpp ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS
 	PAF_VECTOR_PUSH_BACK_CONSTRUCT)
-# These three free their strings in place everywhere, even inside the destructors the compiler
-# writes for the classes holding one (ext_ui_manager.cpp keeps its wide strings' out of line);
-# the download progress dialog destroys its parts list through the list's own destructor.
-set_property(SOURCE download_manager.cpp select_manager.cpp ext_ui_manager.cpp APPEND PROPERTY
+# These two free their strings in place everywhere, even inside the destructors the compiler
+# writes for the classes holding one (ext_ui_manager.cpp does it function by function); the
+# download progress dialog destroys its parts list through the list's own destructor.
+set_property(SOURCE download_manager.cpp select_manager.cpp APPEND PROPERTY
 	COMPILE_DEFINITIONS PAF_STRING_DTOR_ALWAYS_INLINE)
 set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_DIALOG_PARTS_LIST_DTOR
 	PAF_WSTRING_NOINLINE_DTOR)
@@ -66,6 +66,9 @@ set_property(SOURCE ext_ui_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_D
 set_property(SOURCE download_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_SHARED_PTR_INLINE_CTOR)
 # The selection loop compares against the selection map's end() out of line.
 set_property(SOURCE select_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS WEB_SELECT_TREE_NOINLINE_END)
+# Strings built from a C string go through the out-of-line constructor, even where the id holding
+# one is built in place.
+set_property(SOURCE select_manager.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_STRING_NOINLINE_CTOR_CSTR)
 # The popup list's interval timer goes through Handler::SetIntervalEvent out of line; its item data
 # dtor is out of line, and its column and placement-rule vectors are freed inline.
 set_property(SOURCE popup_list_view.cpp APPEND PROPERTY COMPILE_DEFINITIONS PAF_HANDLER_NOINLINE_INTERVAL

@@ -22,9 +22,11 @@ struct LsdbNewEventKey {
 
 #ifdef LSDB_NEW_EVENT_KEY_OUTLINE_CTOR
 	/* and its destructor, with both IDs' destructors inline in it */
+#pragma control %push inlinesize=100
 	__attribute__((noinline)) ~LsdbNewEventKey()
 	{
 	}
+#pragma control %pop inlinesize
 #endif
 
 	paf::string titleId;		/* id_title_id */

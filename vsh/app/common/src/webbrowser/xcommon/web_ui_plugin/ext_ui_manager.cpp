@@ -17,6 +17,17 @@ using namespace paf::job;
 using namespace paf::math;
 using namespace paf::ui;
 
+/* appending a C string frees the copy's old buffer in place */
+#pragma control %push inlinesize=100
+template<>
+inline string paf::operator+(const string &left, const char *right)
+{
+	string result(left);
+
+	return result.append(right);
+}
+#pragma control %pop inlinesize
+
 /* ========================================================================= */
 /* WebUploadUiManager (0x81005134..0x8100595b)                               */
 /* ========================================================================= */
@@ -175,6 +186,8 @@ int WebUploadUiManager::ShowUploadSizeLimitAlert(const IDParam &msgId)
 	return 0;
 }
 
+/* frees its strings in place */
+#pragma control %push inlinesize=100
 int WebUploadUiManager::ExtractBaseFileName(const string &path, string *outName)
 {
 	int32_t pos = (int32_t)path.rfind('/', string::npos);
@@ -184,6 +197,7 @@ int WebUploadUiManager::ExtractBaseFileName(const string &path, string *outName)
 	}
 	return WEB_UI_ERR_INVALID_ARG;
 }
+#pragma control %pop inlinesize
 
 void WebUploadUiManager::OnPhotoImportEvent(int32_t event, const string *selectedPath)
 {
@@ -418,6 +432,8 @@ int WebDownloadContext::UpdateStorageFreeSize(const string &device)
 	return ret;
 }
 
+/* frees its strings in place */
+#pragma control %push inlinesize=100
 int WebDownloadContext::StripExtension(const string &filename, string *outBase)
 {
 	int32_t dotPos = (int32_t)filename.rfind(".", string::npos, sce_paf_strlen("."));
@@ -427,6 +443,7 @@ int WebDownloadContext::StripExtension(const string &filename, string *outBase)
 	}
 	return WEB_UI_ERR_NO_EXTENSION;
 }
+#pragma control %pop inlinesize
 
 int WebDownloadContext::DetectMediaCategory(const string &filename, const string &mimeType,
 					    int32_t *outCategory)

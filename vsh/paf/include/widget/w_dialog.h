@@ -24,8 +24,10 @@ public:
 		IDParam id;
 
 #ifdef PAF_DIALOG_PARTS_LIST_DTOR
-		/* destroyed through its own out-of-line destructor */
+		/* destroyed through its own out-of-line destructor, which frees the id's name in place */
+#pragma control %push inlinesize=100
 		__attribute__((noinline)) ~PartsList() {}
+#pragma control %pop inlinesize
 #endif
 	};
 

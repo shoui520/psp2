@@ -641,12 +641,15 @@ public:
 /* Custom CommonGuiDialog subclasses (select_manager.cpp / ext_ui_manager)   */
 /* ========================================================================= */
 
+/* its destructor frees the string in place */
+#pragma control %push inlinesize=100
 struct WebCustomAlertParam : public CommonGuiDialogParam {
 	/* out of line in Sony's build (0x81011C48) */
 	__attribute__((noinline)) ~WebCustomAlertParam() {}
 
 	paf::wstring text;
 };
+#pragma control %pop inlinesize
 
 class WebCustomAlertDialog : public WebGuiDialog {
 public:
@@ -1036,10 +1039,14 @@ public:
 	paf::map<int64_t, int32_t> m_selected;
 };
 
-/* one row of the multi-select list (64 B). Sony's default constructor fills both colours from an
-   imported PAF vector constant not yet identified; the dialog reads only label and disabled. */
+/* one row of the multi-select list (64 B); both colours start as the common dialog's default
+   colour. The dialog reads only label and disabled. */
 struct WebMultiSelectItem {
-	WebMultiSelectItem() : enabled(true), value(0), disabled(false) {}
+	WebMultiSelectItem()
+		: enabled(true), color(SceCommonGuiDialog_EF2C5382), subColor(SceCommonGuiDialog_EF2C5382),
+		  value(0), disabled(false)
+	{
+	}
 	__attribute__((noinline)) ~WebMultiSelectItem() {}
 
 	bool enabled;
@@ -1049,6 +1056,15 @@ struct WebMultiSelectItem {
 	int32_t value;		/* name ours */
 	bool disabled;
 };
+
+/* the list copies a row in place, its copy constructor inlined */
+#pragma control %push inlinesize=100
+template<> inline void paf::allocator<WebMultiSelectItem>::construct(WebMultiSelectItem *ptr,
+								      const WebMultiSelectItem &val)
+{
+	PAF_PLACEMENT_NEW_COPY((void *)ptr, WebMultiSelectItem, val);
+}
+#pragma control %pop inlinesize
 
 struct WebMultiSelectDialogParam : public CommonGuiDialogParam {
 	WebMultiSelectDialogParam() : adjustBox(false), singleSelect(false) {}
@@ -1130,7 +1146,10 @@ struct WebPopupListOption {
 
 /* one row handed to WebPopupListPage::ShowLabels: a text id or a literal label (32 B) */
 struct WebPopupTempItem {
+	/* builds the empty id in place */
+#pragma control %push inlinesize=100
 	WebPopupTempItem() : id(), label(), disabled(false) {}
+#pragma control %pop inlinesize
 
 	paf::IDParam id;
 	paf::wstring label;
@@ -1166,6 +1185,15 @@ struct WebSelectItemEntry {
 	bool disabled;
 	paf::wstring text;
 };
+
+/* the list copies an entry in place, its copy constructor inlined */
+#pragma control %push inlinesize=100
+template<> inline void paf::allocator<WebSelectItemEntry>::construct(WebSelectItemEntry *ptr,
+								      const WebSelectItemEntry &val)
+{
+	PAF_PLACEMENT_NEW_COPY((void *)ptr, WebSelectItemEntry, val);
+}
+#pragma control %pop inlinesize
 
 /* WebSelectPopupPage::OpenWithItems calls the assignment out of line (0x81012650) */
 PAF_VECTOR_NOINLINE_ASSIGN(WebSelectItemEntry)
@@ -1462,8 +1490,7 @@ public:
 			       const paf::Plugin::PageOpenParam &openParam);
 	virtual ~WebDownloadConfirmPage();
 
-	int OpenWithUrl(const paf::string &url, int64_t contentSize,
-			const paf::wstring &destApp);
+	int OpenWithUrl(paf::string url, int64_t contentSize, paf::wstring destApp);
 	int OpenWithFile(const paf::string &url, const paf::string &fileName,
 			 int64_t contentSize, const paf::wstring &destApp);
 
@@ -1686,6 +1713,8 @@ paf::wstring WebFormatMessage(const wchar_t *fmt,
 			      const wchar_t *subI = NULL, const wchar_t *subJ = NULL,
 			      const wchar_t *subK = NULL);
 
+/* its destructor frees the string in place */
+#pragma control %push inlinesize=100
 struct WebJobManagerOption {
 	WebJobManagerOption() : queueCount(1), name() {}
 	WebJobManagerOption(int32_t count, const paf::string &n) : queueCount(count), name(n) {}
@@ -1694,6 +1723,7 @@ struct WebJobManagerOption {
 	int32_t queueCount;
 	paf::string name;
 };
+#pragma control %pop inlinesize
 
 int WebExtractBetween(const paf::string &src, const paf::string &startDelim,
 		      const paf::string &endDelim, paf::string *out);

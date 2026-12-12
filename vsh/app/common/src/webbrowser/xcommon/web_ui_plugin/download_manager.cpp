@@ -781,8 +781,7 @@ static inline __attribute__((always_inline)) Text *FindConfirmTextWidget(WebDial
 	return text;
 }
 
-int WebDownloadConfirmPage::OpenWithUrl(const string &url, int64_t contentSize,
-					const wstring &destApp)
+int WebDownloadConfirmPage::OpenWithUrl(string url, int64_t contentSize, wstring destApp)
 {
 	int ret = WebDialogPage::Open();
 

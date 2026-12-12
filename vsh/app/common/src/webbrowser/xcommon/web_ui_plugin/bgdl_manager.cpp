@@ -11,12 +11,15 @@ using namespace paf::common;
 /* URL scheme prefix table (0x81003e34..0x81003f19)                          */
 /* ========================================================================= */
 
+/* its destructor frees both strings in place */
+#pragma control %push inlinesize=100
 struct WebUrlSchemePair {
 	__attribute__((noinline)) ~WebUrlSchemePair() {}
 
 	string matchPrefix;
 	string replacePrefix;
 };
+#pragma control %pop inlinesize
 
 static const WebUrlSchemePair s_urlSchemeTable[4] = {
 	{ "http://www.",  "http://"  },
