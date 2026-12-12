@@ -133,6 +133,7 @@ set_source_files_properties(be_payload.cpp PROPERTIES
 # the player and its streams at 0x81000000..0x8100f6f4
 target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_ls_stream.cpp
+	be_ts_engine.cpp
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp
 )

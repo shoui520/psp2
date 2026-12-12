@@ -285,7 +285,7 @@ void lsStreamSkip(LsStream *stream)
  * Plays the URL now: aborts the session the stream runs and puts a session for the URL in its
  * place in the queue, ahead of the others.
  */
-int lsStreamOpenUrl(LsStream *stream, const char *url, int variant, int mode, SceUInt16 flags,
+int lsStreamOpenUrl(LsStream *stream, const char *url, int variant, int mode, SceUInt32 flags,
 	LsSession **session)
 {
 	LsSession *created;
@@ -956,15 +956,15 @@ int lsStreamGetVariantBandwidth(LsStream *stream, int variant, SceUInt32 *kbps)
 	mutex = g_lsGlobals.mutex;
 	result = LS_ERROR_NO_SESSION;
 	lsMutexLock(mutex, 0);
-	session = stream->session;
 	value = 0;
+	session = stream->session;
 	if (session != 0) {
 		if (session->playlist != 0) {
+			result = LS_ERROR_INVALID_VARIANT;
 			SceUInt32 index = lsSessionListedProgram(session);
 			SceUInt32 *counts = session->variantCounts;
 			SceUInt32 count;
 
-			result = LS_ERROR_INVALID_VARIANT;
 			if (counts != 0 && (count = counts[index]) != 0) {
 				int which = session->variantIndex;
 				int *bandwidths = session->variantBandwidths[index];

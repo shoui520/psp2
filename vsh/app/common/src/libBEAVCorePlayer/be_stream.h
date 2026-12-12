@@ -25,6 +25,8 @@
 #define BE_STREAM_SEEK_END		2
 
 class LsEventListener;
+class BeLiveControl;
+class BeLiveStats;
 struct SimpleVITAHttpConfig;
 class SimpleVITAHttp;
 
@@ -71,7 +73,7 @@ public:
 	virtual bool IsAvailable() = 0;
 
 	/*
-	 * Controls no stream in the player overrides; each returns 0. The names are ours: Sony's
+	 * Optional controls and live-stream interface queries. The names are ours: Sony's
 	 * binary carries none, and the pass-through source only calls Flush after IsAvailable.
 	 */
 	virtual int Flush()
@@ -82,7 +84,7 @@ public:
 	{
 		return 0;
 	}
-	virtual int Abort()
+	virtual BeLiveControl *GetLiveControl()
 	{
 		return 0;
 	}
@@ -94,7 +96,7 @@ public:
 	{
 		return 0;
 	}
-	virtual int Reset()
+	virtual BeLiveStats *GetLiveStats()
 	{
 		return 0;
 	}

@@ -19,4 +19,7 @@ void beLsSetInputTimeout(SceUInt32 openTimeoutMs, SceUInt32 readTimeoutMs);
 bool beLsInitialize(void);
 int beLsTerminate(void);
 
+class BeStream;
+BeStream *beLsStreamCreate(const char *url);
+
 #endif

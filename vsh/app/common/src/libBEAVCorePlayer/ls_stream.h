@@ -304,7 +304,7 @@ int lsStreamSetCallback(LsStream *stream, LsStreamCallback callback, void *arg);
 int lsStreamQueueUrl(LsStream *stream, const char *url, int variant, int mode, SceUInt16 flags,
 	struct LsSession **session);
 void lsStreamSkip(LsStream *stream);
-int lsStreamOpenUrl(LsStream *stream, const char *url, int variant, int mode, SceUInt16 flags,
+int lsStreamOpenUrl(LsStream *stream, const char *url, int variant, int mode, SceUInt32 flags,
 	struct LsSession **session);
 int lsStreamEndSession(LsStream *stream, struct LsSession *session);
 int lsStreamSetBandwidth(LsStream *stream, int bandwidth);
