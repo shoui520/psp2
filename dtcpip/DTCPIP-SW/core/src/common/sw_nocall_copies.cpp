@@ -469,14 +469,6 @@ int swDual3CGetCopy(void *self, unsigned int *first, unsigned int *second)
 	return 0;
 }
 
-/* unsigned delta with an underflow guard */
-unsigned int swUnsignedDeltaCopy(unsigned int a, unsigned int b)
-{
-	if (b > a)
-		return a - b - 1;
-	return a - b;
-}
-
 /* validate an out-pointer pair and clear both words */
 #define SW_CLEAR_PAIR_COPY(n)						\
 	int swClearPairCopy##n(void *unused, unsigned int *first,	\

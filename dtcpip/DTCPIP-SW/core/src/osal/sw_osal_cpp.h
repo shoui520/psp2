@@ -15,6 +15,7 @@ using ::size_t;
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <net.h>
+#include "../dep/sw_dep_internal.h"
 
 /* ---- C network and TTL helpers (sw_net_vita.c) ---- */
 extern "C" {
@@ -409,10 +410,8 @@ public:
 	SceKernelLwMutexWork *nativeWork() { return &m_work; }
 
 private:
-	uint32_t m_alignPad;
 	SceKernelLwMutexWork m_work;
 	uint8_t m_error;
-	uint8_t m_reserved[7];
 };
 
 class SwCondition {
@@ -426,11 +425,8 @@ public:
 
 private:
 	SceKernelLwMutexWork *m_extMutex;
-	SceKernelLwCondWork m_cond;
-	SceKernelLwMutexWork m_innerMutex;
-	uint32_t m_signaled;
+	struct SwDepEvent m_event;
 	uint8_t m_destroyed;
-	uint8_t m_reserved[3];
 };
 
 class SwScopedLock {

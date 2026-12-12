@@ -499,17 +499,7 @@ int swDepMutexUnlock(SceKernelLwMutexWork *mutex)
 	return swDepMutexUnlockRaw(mutex);
 }
 
-
 /* per-TU copies of the dep-layer lightweight-mutex helpers */
-int swDepMutexCreateRawCopy01(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
 int swDepMutexCreateRawCopy02(SceKernelLwMutexWork *mutex)
 {
 	int status;
@@ -564,10 +554,6 @@ int swDepMutexCreateRawCopy07(SceKernelLwMutexWork *mutex)
 		return 0;
 	return status;
 }
-int swDepMutexDeleteRawCopy01(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
 int swDepMutexDeleteRawCopy02(SceKernelLwMutexWork *mutex)
 {
 	return sceKernelDeleteLwMutex(mutex);
@@ -583,14 +569,6 @@ int swDepMutexDeleteRawCopy04(SceKernelLwMutexWork *mutex)
 int swDepMutexDeleteRawCopy05(SceKernelLwMutexWork *mutex)
 {
 	return sceKernelDeleteLwMutex(mutex);
-}
-int swDepMutexLockRawCopy01(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy02(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
 }
 int swDepMutexLockRawCopy03(SceKernelLwMutexWork *mutex)
 {
@@ -651,14 +629,6 @@ int swDepMutexLockRawCopy16(SceKernelLwMutexWork *mutex)
 int swDepMutexLockRawCopy17(SceKernelLwMutexWork *mutex)
 {
 	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexUnlockRawCopy01(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy02(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
 }
 int swDepMutexUnlockRawCopy03(SceKernelLwMutexWork *mutex)
 {
@@ -774,26 +744,11 @@ int swDepMutexDeleteCopy01(SceKernelLwMutexWork *mutex)
 }
 
 /* per-TU copies of the event and thread helpers */
-int swDepEventFiniCopy01(struct SwDepEvent *event)
-{
-	sceKernelDeleteLwCond(&event->cond);
-	sceKernelDeleteLwMutex(&event->mutex);
-	return 0;
-}
 
 int swDepEventFiniCopy02(struct SwDepEvent *event)
 {
 	sceKernelDeleteLwCond(&event->cond);
 	sceKernelDeleteLwMutex(&event->mutex);
-	return 0;
-}
-
-int swDepEventSignalCopy01(struct SwDepEvent *event)
-{
-	sceKernelLockLwMutex(&event->mutex, 1, NULL);
-	event->signaled = 1;
-	sceKernelSignalLwCond(&event->cond);
-	sceKernelUnlockLwMutex(&event->mutex, 1);
 	return 0;
 }
 
@@ -849,79 +804,7 @@ int swMutexCreateEntryCopy06(int unused1, int unused2,
 	return 0;
 }
 
-int swDepEventWaitCopy01(struct SwDepEvent *event)
-{
-	if (sceKernelLockLwMutex(&event->mutex, 1, NULL) < 0)
-		return 22;
-	while (event->signaled == 0) {
-		if (sceKernelWaitLwCond(&event->cond, NULL) < 0) {
-			sceKernelUnlockLwMutex(&event->mutex, 1);
-			return 22;
-		}
-	}
-	event->signaled = 0;
-	if (sceKernelUnlockLwMutex(&event->mutex, 1) != 0)
-		return 22;
-	return 0;
-}
-
-extern unsigned int swGetTickMsCopy03(void);
-extern unsigned int swUnsignedDeltaCopy(unsigned int a, unsigned int b);
-
-/* timed wait on an event; a negative timeout waits without a deadline */
-int swDepEventWaitTimeout(struct SwDepEvent *event, int timeoutMs)
-{
-	int result = 0;
-	uint32_t tStart;
-	uint32_t tEnd;
-	SceUInt32 waitUsec;
-	int waitResult;
-
-	if (timeoutMs < 0)
-		return swDepEventWaitCopy01(event);
-	if (timeoutMs == 0) {
-		result = sceKernelLockLwMutex(&event->mutex, 1, NULL);
-		if (event->signaled != 0) {
-			event->signaled = 0;
-			sceKernelUnlockLwMutex(&event->mutex, 1);
-			return 0;
-		}
-		sceKernelUnlockLwMutex(&event->mutex, 1);
-		return 116;
-	}
-	sceKernelLockLwMutex(&event->mutex, 1, NULL);
-	if (event->signaled == 0) {
-		for (;;) {
-			tStart = swGetTickMsCopy03();
-			waitUsec = (SceUInt32)(1000 * timeoutMs);
-			result = sceKernelWaitLwCond(&event->cond, &waitUsec);
-			tEnd = swGetTickMsCopy03();
-			waitResult = result;
-			if (waitResult <= (int)0x80028005) {
-				if (waitResult > (int)0x80028004)
-					result = 116;
-				sceKernelUnlockLwMutex(&event->mutex, 1);
-				return result;
-			}
-			if (waitResult != 0) {
-				sceKernelUnlockLwMutex(&event->mutex, 1);
-				return result;
-			}
-			if (event->signaled == 0) {
-				timeoutMs -= (int)swUnsignedDeltaCopy(tEnd, tStart);
-				if (timeoutMs <= 0) {
-					sceKernelUnlockLwMutex(&event->mutex, 1);
-					return result;
-				}
-			}
-			if (event->signaled != 0)
-				break;
-		}
-	}
-	event->signaled = 0;
-	sceKernelUnlockLwMutex(&event->mutex, 1);
-	return result;
-}int swDepEventWaitIfIdle(struct SwDepEvent *event, int hasPending)
+int swDepEventWaitIfIdle(struct SwDepEvent *event, int hasPending)
 {
 	if (hasPending != 0)
 		return 0;

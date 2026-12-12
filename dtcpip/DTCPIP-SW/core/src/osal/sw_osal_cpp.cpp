@@ -505,15 +505,6 @@ SwStringBufBaseThunk::SwStringBufBaseThunk(size_t cap, const char *src, size_t l
 {
 }
 
-struct SwConditionThunk {
-	SwCondition cond;
-	explicit SwConditionThunk(SceKernelLwMutexWork *mutex);
-};
-
-SwConditionThunk::SwConditionThunk(SceKernelLwMutexWork *mutex) : cond(mutex)
-{
-}
-
 extern "C" SwString *swStringAssignCopy(SwString *dest, const SwString *src)
 {
 	*dest = *src;
@@ -1599,45 +1590,7 @@ SwObjectList::~SwObjectList()
 	m_list.clear();
 }
 
-/* ---- SwMutex & SwCondition ---- */
-
-SwMutex::SwMutex()
-	: m_alignPad(0), m_error(0)
-{
-	memset(&m_work, 0, sizeof(m_work));
-	memset(m_reserved, 0, sizeof(m_reserved));
-	if (sceKernelCreateLwMutex(&m_work, "sce_sws_mutex", 0x2000u, 0, NULL) < 0)
-		m_error = 1;
-}
-
-SwMutex::~SwMutex()
-{
-	sceKernelDeleteLwMutex(&m_work);
-}
-
-bool SwMutex::lock()
-{
-	if (m_error)
-		return false;
-	if (sceKernelLockLwMutex(&m_work, 1, NULL) != 0) {
-		m_error = 1;
-		return false;
-	}
-	return true;
-}
-
-bool SwMutex::unlock()
-{
-	if (m_error)
-		return false;
-	if (sceKernelUnlockLwMutex(&m_work, 1) != 0) {
-		m_error = 1;
-		return false;
-	}
-	return true;
-}
-
-/* ---- SwScopedLock ---- */
+/* ---- SwMutex::createCondition ---- */
 
 int SwMutex::createCondition(SwCondition **outCond)
 {
@@ -1648,137 +1601,6 @@ int SwMutex::createCondition(SwCondition **outCond)
 	SwCondition *cond = new (std::nothrow) SwCondition(&m_work);
 	*outCond = cond;
 	return cond ? 0 : 2;
-}
-
-__attribute__((always_inline)) static uint32_t swElapsedTickMs(uint32_t now, uint32_t start)
-{
-	if (start > now)
-		return now - start - 1;
-	return now - start;
-}
-
-SwCondition::SwCondition(SceKernelLwMutexWork *extMutex)
-	: m_extMutex(extMutex), m_signaled(0), m_destroyed(0)
-{
-	memset(&m_cond, 0, sizeof(m_cond));
-	memset(&m_innerMutex, 0, sizeof(m_innerMutex));
-	memset(m_reserved, 0, sizeof(m_reserved));
-	if (sceKernelCreateLwMutex(&m_innerMutex, "sce_sws_event_mutex", 0x2000u, 0, NULL) >= 0) {
-		if (sceKernelCreateLwCond(&m_cond, "sce_sws_event_cond", 0x2000u,
-					  &m_innerMutex, NULL) < 0) {
-			sceKernelDeleteLwMutex(&m_innerMutex);
-		}
-	}
-}
-
-SwCondition::~SwCondition()
-{
-	if (!m_destroyed) {
-		while (destroy() == 8) {
-			sceKernelLockLwMutex(&m_innerMutex, 1, NULL);
-			m_signaled = 1;
-			sceKernelSignalLwCond(&m_cond);
-			sceKernelUnlockLwMutex(&m_innerMutex, 1);
-			swYield();
-		}
-	}
-}
-
-int SwCondition::destroy()
-{
-	if (m_destroyed == 1)
-		return 1;
-	sceKernelDeleteLwCond(&m_cond);
-	sceKernelDeleteLwMutex(&m_innerMutex);
-	m_destroyed = 1;
-	return 0;
-}
-
-int SwCondition::signal()
-{
-	if (m_destroyed == 1)
-		return 8;
-	sceKernelLockLwMutex(&m_innerMutex, 1, NULL);
-	m_signaled = 1;
-	sceKernelSignalLwCond(&m_cond);
-	sceKernelUnlockLwMutex(&m_innerMutex, 1);
-	return 0;
-}
-
-int SwCondition::wait(int timeoutMs)
-{
-	if (m_destroyed == 1)
-		return 8;
-
-	sceKernelUnlockLwMutex(m_extMutex, 1);
-
-	int ret = 0;
-	if (timeoutMs < 0) {
-		if (sceKernelLockLwMutex(&m_innerMutex, 1, NULL) < 0) {
-			ret = 22;
-		} else {
-			while (!m_signaled) {
-				if (sceKernelWaitLwCond(&m_cond, NULL) < 0) {
-					sceKernelUnlockLwMutex(&m_innerMutex, 1);
-					ret = 22;
-					break;
-				}
-			}
-			if (ret == 0) {
-				m_signaled = 0;
-				ret = (sceKernelUnlockLwMutex(&m_innerMutex, 1) != 0) ? 22 : 0;
-			}
-		}
-	} else if (timeoutMs == 0) {
-		sceKernelLockLwMutex(&m_innerMutex, 1, NULL);
-		if (m_signaled) {
-			m_signaled = 0;
-			ret = 0;
-		} else {
-			ret = 116;
-		}
-		sceKernelUnlockLwMutex(&m_innerMutex, 1);
-	} else {
-		int remain = timeoutMs;
-		sceKernelLockLwMutex(&m_innerMutex, 1, NULL);
-		if (m_signaled) {
-			m_signaled = 0;
-			ret = 0;
-		} else {
-			for (;;) {
-				uint32_t tStart = swGetTickMs();
-				SceUInt32 us = (SceUInt32)(1000 * remain);
-				int wret = sceKernelWaitLwCond(&m_cond, &us);
-				uint32_t tEnd = swGetTickMs();
-				if (wret == (int)0x80028005) {
-					ret = 116;
-					break;
-				}
-				if (wret != 0) {
-					ret = wret;
-					break;
-				}
-				if (m_signaled) {
-					m_signaled = 0;
-					ret = 0;
-					break;
-				}
-				remain -= (int)swElapsedTickMs(tEnd, tStart);
-				if (remain <= 0) {
-					ret = 0;
-					break;
-				}
-			}
-		}
-		sceKernelUnlockLwMutex(&m_innerMutex, 1);
-	}
-
-	sceKernelLockLwMutex(m_extMutex, 1, NULL);
-	if (ret == 0)
-		return 0;
-	if (ret == 116)
-		return 9;
-	return 8;
 }
 
 /* ---- SwSocket hierarchy ---- */
@@ -2437,14 +2259,6 @@ extern "C" unsigned int swGetTickMsCopy01(void *unused)
 {
 	(void)unused;
 	return swGetTickMs();
-}
-
-extern "C" unsigned int swGetTickMsCopy03(void)
-{
-	SceRtcTick tick;
-
-	sceRtcGetCurrentTick(&tick);
-	return (unsigned int)(tick.tick / 1000ULL);
 }
 
 extern "C" int swTimeWindowInitCopy(void *unused, unsigned int *outNow,
