@@ -27,3 +27,5 @@ set_source_files_properties(
 	config_util.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28
 )
+# the string destructor is called out of line (one copy, first in db_adapter)
+set_source_files_properties(db_adapter.cpp PROPERTIES COMPILE_DEFINITIONS PAF_STRING_NOINLINE_DTOR)
