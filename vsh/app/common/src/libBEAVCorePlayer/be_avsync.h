@@ -296,6 +296,11 @@ public:
 
 class BeAvsyncPortRequest {
 public:
+	BeAvsyncPortRequest()
+	{
+		port = 0;
+	}
+
 	virtual ~BeAvsyncPortRequest() {}
 
 	BePortBase *port;		/* an element's output port */
@@ -303,6 +308,11 @@ public:
 
 class BeAvsyncPortMessage : public BeMessage {
 public:
+	BeAvsyncPortMessage(int id)
+	{
+		Renew(id);
+	}
+
 	BeAvsyncPortRequest m_request;
 };
 

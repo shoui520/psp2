@@ -9,12 +9,16 @@
 #include "be_auman_property.h"
 #include "be_avcdec_property.h"
 #include "be_avsrc_property.h"
+#include "be_avsync.h"
+#include "be_avsync_property.h"
 #include "be_codec_property.h"
 #include "be_isobmfdec.h"
 #include "be_mp3_unmapmem_property.h"
 #include "be_kind.h"
 #include "be_mport_property.h"
+#include "be_object_manager.h"
 #include "be_param.h"
+#include "be_port.h"
 #include "be_ringbuf_property.h"
 #include "be_stream_kind.h"
 #include "be_vdec.h"
@@ -130,7 +134,7 @@ BeAvComponent *beFactoryCreateIstreamsrc(BeAvComponent *component, BePortBase *p
 }
 
 BePortBase *beFactoryCreateIstreamsrcPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -316,7 +320,7 @@ BeAvComponent *beFactoryCreateRingbuf(BeAvComponent *component, BePortBase *port
 }
 
 BePortBase *beFactoryCreateRingbufPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -457,7 +461,7 @@ BeAvComponent *beFactoryCreateTsdec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateTsdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -637,7 +641,7 @@ BeAvComponent *beFactoryCreateIsobmfdec(BeAvComponent *component, BePortBase *po
 }
 
 BePortBase *beFactoryCreateIsobmfdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -792,7 +796,7 @@ BeAvComponent *beFactoryCreateAuman(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateAumanPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -940,7 +944,7 @@ BeAvComponent *beFactoryCreateAubuf(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateAubufPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -1142,7 +1146,7 @@ BeAvComponent *beFactoryCreateAvcdec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateDecoderPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -1190,9 +1194,9 @@ BePortBase *beFactoryCreateDecoderPort(BeAvComponent *component, BeAvComponent *
 }
 
 BePortBase *beFactoryCreateAvcdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateM2vdec(BeAvComponent *component, BePortBase *port,
@@ -1202,9 +1206,9 @@ BeAvComponent *beFactoryCreateM2vdec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateM2vdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BePortBase *port,
@@ -1328,9 +1332,9 @@ BeAvComponent *beFactoryCreateAacdec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateAacdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BePortBase *port,
@@ -1437,9 +1441,9 @@ BeAvComponent *beFactoryCreateMp3dec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateMp3decPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateAc3dec(BeAvComponent *component, BePortBase *port,
@@ -1449,9 +1453,9 @@ BeAvComponent *beFactoryCreateAc3dec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateAc3decPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateDdpdec(BeAvComponent *component, BePortBase *port,
@@ -1461,9 +1465,9 @@ BeAvComponent *beFactoryCreateDdpdec(BeAvComponent *component, BePortBase *port,
 }
 
 BePortBase *beFactoryCreateDdpdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateM2bcdec(BeAvComponent *component, BePortBase *port,
@@ -1473,9 +1477,9 @@ BeAvComponent *beFactoryCreateM2bcdec(BeAvComponent *component, BePortBase *port
 }
 
 BePortBase *beFactoryCreateM2bcdecPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
-	return beFactoryCreateDecoderPort(component, peer, peerPort, owner, provider, kind);
+	return beFactoryCreateDecoderPort(component, peer, event, owner, provider, kind);
 }
 
 BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BePortBase *port,
@@ -1566,7 +1570,7 @@ BeAvComponent *beFactoryCreateVframebuf(BeAvComponent *component, BePortBase *po
 }
 
 BePortBase *beFactoryCreateVframebufPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -1708,7 +1712,7 @@ BeAvComponent *beFactoryCreateAframebuf(BeAvComponent *component, BePortBase *po
 }
 
 BePortBase *beFactoryCreateAframebufPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeMportKindProperty *kindProperty;
@@ -1755,6 +1759,185 @@ BePortBase *beFactoryCreateAframebufPort(BeAvComponent *component, BeAvComponent
 	return 0;
 }
 
+BeAvComponent *beFactoryCreateAvsync(BeAvComponent *component, BePortBase *port,
+	BeEventListener *owner, BeParamProvider *provider)
+{
+	BeAvComponent *avsync = 0;
+	BePropertySet *properties;
+	BeProperty *property;
+
+	if (owner == 0 || provider == 0)
+		return 0;
+	properties = new BePropertySet;
+	if (properties != 0) {
+		do {
+			BeAvsyncRtcProperty *rtcProperty;
+
+			if (!properties->Init())
+				break;
+			property = new BeAvsyncProperty;
+			if (property != 0 && properties->Add(property)) {
+				rtcProperty = new BeAvsyncRtcProperty;
+				property = rtcProperty;
+				if (rtcProperty != 0 && rtcProperty->Set(0) && properties->Add(rtcProperty)) {
+					avsync = beCreateComponent(BE_KIND_AVSYNC, properties);
+					if (avsync == 0 || !avsync->Open(properties, owner))
+						break;
+					delete properties;
+					return avsync;
+				}
+			}
+			if (property != 0)
+				delete property;
+		} while (0);
+		delete properties;
+	}
+	if (avsync != 0) {
+		avsync->Close();
+		delete avsync;
+	}
+	return 0;
+}
+
+BePortBase *beFactoryCreateAvsyncPort(BeAvComponent *component, BeAvComponent *peer,
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+{
+	BePropertySet *properties;
+	BeProperty *dataIdProperty;
+	BeMportKindProperty *kindProperty;
+	BeAvDataIdProperty *dataId;
+	BeMportDataCapProperty *dataCap;
+	BeProperty *property;
+	uint64_t dataIdValue;
+	BePortBase *port;
+
+	if (component == 0 || provider == 0 || event == 0)
+		return 0;
+	if (kind == BE_MPORT_KIND_INPUT) {
+		BePortEventData *connect;
+
+		if (event->m_id != BE_EVENT_PORT_TO_CONNECT)
+			return 0;
+		properties = new BePropertySet;
+		if (properties == 0)
+			return 0;
+		do {
+			if (!properties->Init())
+				break;
+			connect = &static_cast<BePortEvent *>(event)->m_data;
+			dataIdProperty = connect->port->GetProperties()->Find("avdataid");
+			dataIdValue = dataIdProperty->GetValue(0)->value.uint64Value;
+			if (dataIdValue != BE_AVDATAID_VFRAME && dataIdValue != BE_AVDATAID_AFRAME)
+				break;
+			kindProperty = new BeMportKindProperty;
+			if (kindProperty == 0)
+				break;
+			if (!kindProperty->Set(BE_MPORT_KIND_INPUT) || !properties->Add(kindProperty)) {
+				delete kindProperty;
+				break;
+			}
+			dataId = new BeAvDataIdProperty;
+			if (dataId == 0)
+				break;
+			if (!dataId->Set(dataIdValue) || !properties->Add(dataId)) {
+				delete dataId;
+				break;
+			}
+			dataCap = new BeMportDataCapProperty;
+			if (dataCap == 0)
+				break;
+			if (!dataCap->Set(0) || !properties->Add(dataCap)) {
+				delete dataCap;
+				break;
+			}
+			port = component->CreatePort(properties);
+			if (port == 0)
+				break;
+			delete properties;
+			return port;
+		} while (0);
+		delete properties;
+		return 0;
+	}
+	if (kind == BE_MPORT_KIND_OUTPUT) {
+		BeAvsyncReady *ready;
+		int streamKind;
+		int streamId;
+		BePortBase *input;
+
+		if (event->m_id != BE_EVENT_AVSYNC_READY_OUT)
+			return 0;
+		ready = &static_cast<BeAvsyncReadyEvent *>(event)->m_data;
+		if (ready == 0 || ready->port == 0)
+			return 0;
+		dataIdProperty = ready->port->GetProperties()->Find("avdataid");
+		if (dataIdProperty == 0)
+			return 0;
+		dataIdValue = dataIdProperty->GetValue(0)->value.uint64Value;
+		properties = new BePropertySet;
+		if (properties == 0)
+			return 0;
+		do {
+			BeAvsyncElemIdProperty *elemId;
+			BeAvsyncElemKindProperty *elemKind;
+			BeAvsyncInportPtrProperty *inport;
+
+			if (!properties->Init())
+				break;
+			streamKind = ready->streamKind;
+			streamId = ready->streamId;
+			input = ready->port;
+			kindProperty = new BeMportKindProperty;
+			if (kindProperty == 0)
+				break;
+			if (!kindProperty->Set(BE_MPORT_KIND_OUTPUT) || !properties->Add(kindProperty)) {
+				delete kindProperty;
+				break;
+			}
+			dataId = new BeAvDataIdProperty;
+			if (dataId == 0)
+				break;
+			if (!dataId->Set(dataIdValue) || !properties->Add(dataId)) {
+				delete dataId;
+				break;
+			}
+			dataCap = new BeMportDataCapProperty;
+			if (dataCap == 0)
+				break;
+			property = dataCap;
+			if (dataCap->Set(0) && properties->Add(dataCap)) {
+				elemId = new BeAvsyncElemIdProperty;
+				property = elemId;
+				if (elemId != 0 && elemId->Set(streamId) && properties->Add(elemId)) {
+					elemKind = new BeAvsyncElemKindProperty;
+					property = elemKind;
+					if (elemKind != 0 && elemKind->Set(streamKind) && properties->Add(elemKind)) {
+						inport = new BeAvsyncInportPtrProperty;
+						property = inport;
+						if (inport != 0 && inport->Set(static_cast<BeMport *>(input)) &&
+						    properties->Add(inport)) {
+							port = component->CreatePort(properties);
+							if (port == 0)
+								break;
+							delete properties;
+							BeAvsyncPortMessage enable(BE_AVSYNC_MESSAGE_ENABLE);
+
+							enable.m_request.port = port;
+							beComponentDeliver(component, &enable);
+							return port;
+						}
+					}
+				}
+				if (property == 0)
+					break;
+			}
+			delete property;
+		} while (0);
+		delete properties;
+	}
+	return 0;
+}
+
 BeAvComponent *beFactoryCreateClosedCaption(BeAvComponent *component, BePortBase *port,
 	BeEventListener *owner, BeParamProvider *provider)
 {
@@ -1793,7 +1976,7 @@ BeAvComponent *beFactoryCreateClosedCaption(BeAvComponent *component, BePortBase
 }
 
 BePortBase *beFactoryCreateClosedCaptionPort(BeAvComponent *component, BeAvComponent *peer,
-	BePortBase *peerPort, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
+	BeEvent *event, BeEventListener *owner, BeParamProvider *provider, SceUInt32 kind)
 {
 	BePropertySet *properties;
 	BeProperty *property;
@@ -1829,4 +2012,141 @@ BePortBase *beFactoryCreateClosedCaptionPort(BeAvComponent *component, BeAvCompo
 	} while (0);
 	delete properties;
 	return 0;
+}
+
+BeComponentFactoryRegistry *g_beComponentFactoryRegistry;
+SceUChar8 g_beComponentFactoryRegistryIsShared;
+
+static uint32_t beComponentFactoryHash(const int &kind);
+
+BeComponentFactoryRegistry::~BeComponentFactoryRegistry()
+{
+	if (g_beObjectManager != 0)
+		g_beObjectManager->Unregister(m_interfaceKind);
+	m_overrides.Term(true);
+	m_factories.Term(true);
+}
+
+/* Stores a new copy of the pair under kind; the copy is freed when the kind is taken. */
+#define BE_FACTORY_ADD(kind, createFunc, createPortFunc)				\
+	do {									\
+		BeComponentFactory *factory =					\
+			static_cast<BeComponentFactory *>(beMalloc(sizeof(*factory))); \
+										\
+		if (factory != 0) {						\
+			factory->create = createFunc;				\
+			factory->createPort = createPortFunc;			\
+			if (!m_factories.Put(kind, factory))			\
+				beFree(factory);				\
+		}								\
+	} while (0)
+
+void BeComponentFactoryRegistry::RegisterBuiltins()
+{
+	BE_FACTORY_ADD(BE_KIND_ISTREAMSRC, beFactoryCreateIstreamsrc, beFactoryCreateIstreamsrcPort);
+	BE_FACTORY_ADD(BE_KIND_RINGBUF, beFactoryCreateRingbuf, beFactoryCreateRingbufPort);
+	BE_FACTORY_ADD(BE_KIND_TSDEC, beFactoryCreateTsdec, beFactoryCreateTsdecPort);
+	BE_FACTORY_ADD(BE_KIND_MP4DEC, beFactoryCreateIsobmfdec, beFactoryCreateIsobmfdecPort);
+	BE_FACTORY_ADD(BE_KIND_AUMAN, beFactoryCreateAuman, beFactoryCreateAumanPort);
+	BE_FACTORY_ADD(BE_KIND_AUBUF, beFactoryCreateAubuf, beFactoryCreateAubufPort);
+	BE_FACTORY_ADD(BE_KIND_AVCDEC, beFactoryCreateAvcdec, beFactoryCreateAvcdecPort);
+	BE_FACTORY_ADD(BE_KIND_M2VDEC, beFactoryCreateM2vdec, beFactoryCreateM2vdecPort);
+	BE_FACTORY_ADD(BE_KIND_AACDEC, beFactoryCreateAacdec, beFactoryCreateAacdecPort);
+	BE_FACTORY_ADD(BE_KIND_MP3DEC, beFactoryCreateMp3dec, beFactoryCreateMp3decPort);
+	BE_FACTORY_ADD(BE_KIND_AC3DEC, beFactoryCreateAc3dec, beFactoryCreateAc3decPort);
+	BE_FACTORY_ADD(BE_KIND_DDPDEC, beFactoryCreateDdpdec, beFactoryCreateDdpdecPort);
+	BE_FACTORY_ADD(BE_KIND_M2BCDEC, beFactoryCreateM2bcdec, beFactoryCreateM2bcdecPort);
+	BE_FACTORY_ADD(BE_KIND_VFRAMEBUF, beFactoryCreateVframebuf, beFactoryCreateVframebufPort);
+	BE_FACTORY_ADD(BE_KIND_AFRAMEBUF, beFactoryCreateAframebuf, beFactoryCreateAframebufPort);
+	BE_FACTORY_ADD(BE_KIND_AVSYNC, beFactoryCreateAvsync, beFactoryCreateAvsyncPort);
+	BE_FACTORY_ADD(BE_KIND_CLOSED_CAPTION, beFactoryCreateClosedCaption,
+		       beFactoryCreateClosedCaptionPort);
+}
+
+BeComponentFactoryRegistry::BeComponentFactoryRegistry()
+{
+	g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	m_overrides.Init(BE_COMPONENT_FACTORY_REGISTRY_BUCKETS, beComponentFactoryHash, ReleaseFactory);
+	m_factories.Init(BE_COMPONENT_FACTORY_REGISTRY_BUCKETS, beComponentFactoryHash, ReleaseFactory);
+	m_interfaceKind = BE_COMPONENT_FACTORY_REGISTRY_KIND;
+	if (g_beObjectManager != 0)
+		g_beObjectManager->Register(m_interfaceKind, this);
+}
+
+BeComponentFactoryRegistry *beComponentFactoryRegistryCreate(void)
+{
+	if (g_beObjectManager != 0) {
+		g_beComponentFactoryRegistry = static_cast<BeComponentFactoryRegistry *>(
+			g_beObjectManager->Find(BE_COMPONENT_FACTORY_REGISTRY_KIND));
+		if (g_beComponentFactoryRegistry == 0) {
+			g_beComponentFactoryRegistry = new BeComponentFactoryRegistry;
+			if (g_beComponentFactoryRegistry == 0)
+				return g_beComponentFactoryRegistry;
+			g_beComponentFactoryRegistry->RegisterBuiltins();
+		}
+		if (g_beComponentFactoryRegistry != 0)
+			g_beComponentFactoryRegistryIsShared = g_beObjectManagerIsHost;
+	} else if (g_beComponentFactoryRegistry == 0) {
+		g_beComponentFactoryRegistry = new BeComponentFactoryRegistry;
+		if (g_beComponentFactoryRegistry != 0) {
+			g_beComponentFactoryRegistry->RegisterBuiltins();
+			g_beComponentFactoryRegistryIsShared = 0;
+		}
+	}
+	return g_beComponentFactoryRegistry;
+}
+
+void beComponentFactoryRegistryDestroy(void)
+{
+	if (g_beObjectManager == 0 || !g_beObjectManagerIsHost) {
+		if (g_beComponentFactoryRegistry != 0 && !g_beComponentFactoryRegistryIsShared) {
+			delete g_beComponentFactoryRegistry;
+			g_beComponentFactoryRegistry = 0;
+		} else {
+			g_beComponentFactoryRegistry = 0;
+		}
+	} else {
+		g_beComponentFactoryRegistry = 0;
+	}
+	g_beComponentFactoryRegistryIsShared = 0;
+}
+
+bool BeComponentFactoryRegistry::Register(int kind, const BeComponentFactory *factory)
+{
+	BeComponentFactory *copy = static_cast<BeComponentFactory *>(beMalloc(sizeof(*copy)));
+	bool result = false;
+
+	if (copy == 0)
+		return result;
+	*copy = *factory;
+	result = m_factories.Put(BE_KIND_ISTREAMSRC, copy);
+	if (!result)
+		beFree(copy);
+	return result;
+}
+
+bool BeComponentFactoryRegistry::Unregister(int kind, BeComponentFactory *factory)
+{
+	BeComponentFactory *found = m_overrides.Get(kind);
+	bool result = false;
+
+	if (found != 0) {
+		*factory = *found;
+		result = m_overrides.Remove(kind, true);
+	}
+	return result;
+}
+
+BeComponentFactory *BeComponentFactoryRegistry::Find(int kind)
+{
+	BeComponentFactory *factory = m_overrides.Get(kind);
+
+	if (factory == 0)
+		factory = m_factories.Get(kind);
+	return factory;
+}
+
+static uint32_t beComponentFactoryHash(const int &kind)
+{
+	return kind & (BE_COMPONENT_FACTORY_REGISTRY_BUCKETS - 1);
 }
