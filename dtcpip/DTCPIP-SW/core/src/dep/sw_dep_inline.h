@@ -136,18 +136,18 @@ static int swDepEventWaitTimeout(struct SwDepEvent *event, int timeoutMs)
 			result = 116;
 			/* fall through */
 		default:
-			goto out;
+			sceKernelUnlockLwMutex(&event->mutex, 1);
+			return result;
 		}
 		if (event->signaled == 0) {
 			timeoutMs -= (int)swDepTickDelta(tEnd, tStart);
-			if (timeoutMs <= 0)
-				goto out;
+			if (timeoutMs <= 0) {
+				sceKernelUnlockLwMutex(&event->mutex, 1);
+				return result;
+			}
 		}
 	}
 	event->signaled = 0;
-	sceKernelUnlockLwMutex(&event->mutex, 1);
-	return result;
-out:
 	sceKernelUnlockLwMutex(&event->mutex, 1);
 	return result;
 }
