@@ -199,9 +199,12 @@ WebExtensionFilterBase::WebExtensionFilterBase() : m_rules(), m_extraRules()
 {
 }
 
+/* its deleting destructor holds this body in full */
+#pragma control %push autoinlinesize=50
 WebExtensionFilterBase::~WebExtensionFilterBase()
 {
 }
+#pragma control %pop autoinlinesize
 
 int WebExtensionFilterBase::CheckMimeAndExtension(const string &filename, const string &mimeType)
 {

@@ -21,9 +21,12 @@ WebDlJob::WebDlJob(WebDownloadServiceClient *client, int32_t cmd,
 {
 }
 
+/* its deleting destructor holds this body in full */
+#pragma control %push autoinlinesize=50
 WebDlJob::~WebDlJob()
 {
 }
+#pragma control %pop autoinlinesize
 
 int32_t WebDlJob::Run()
 {

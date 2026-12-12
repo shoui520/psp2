@@ -574,9 +574,12 @@ WebMultiSelectModel::WebMultiSelectModel()
 {
 }
 
+/* its deleting destructor holds this body in full */
+#pragma control %push autoinlinesize=50
 WebMultiSelectModel::~WebMultiSelectModel()
 {
 }
+#pragma control %pop autoinlinesize
 
 void WebMultiSelectModel::Enable()
 {
@@ -912,9 +915,12 @@ WebDownloadAnimPage::WebDownloadAnimPage(Plugin *plugin, const IDParam &id,
 	(void)id;
 }
 
+/* its deleting destructor holds this body in full */
+#pragma control %push autoinlinesize=50
 WebDownloadAnimPage::~WebDownloadAnimPage()
 {
 }
+#pragma control %pop autoinlinesize
 
 void WebDownloadAnimPage::NotifyAnim(int32_t event)
 {
@@ -1125,9 +1131,12 @@ WebDownloadServiceClient::WebDownloadServiceClient() : m_status(), m_taskId(-1)
 {
 }
 
+/* its deleting destructor holds this body in full */
+#pragma control %push autoinlinesize=50
 WebDownloadServiceClient::~WebDownloadServiceClient()
 {
 }
+#pragma control %pop autoinlinesize
 
 int WebDownloadServiceClient::Initialize()
 {

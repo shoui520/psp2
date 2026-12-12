@@ -147,7 +147,7 @@ public:
 	{
 	}
 
-	virtual ~WebDownloadExportJob() {}
+	__attribute__((noinline)) virtual ~WebDownloadExportJob() {}
 
 	virtual int32_t Run()
 	{
