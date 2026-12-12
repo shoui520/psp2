@@ -266,8 +266,11 @@ public:
 	bool m_started;
 };
 
-/* Makes the plugin for a kind and tag; 0 when it does not serve them. */
-typedef BePlugin *(*BePluginCreator)(int kind, SceUInt64 tag);
+/*
+ * Makes the object for a kind and tag; 0 when it does not serve them. The plugin and parser
+ * registries share the type: their creators make plugins and frame parsers.
+ */
+typedef BeNamedObject *(*BePluginCreator)(int kind, SceUInt64 tag);
 
 /* The creators of one kind, by tag. */
 typedef BeHashMap<SceUInt64, BePluginCreator> BePluginTagMap;

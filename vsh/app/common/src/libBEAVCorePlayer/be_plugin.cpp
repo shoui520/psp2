@@ -49,7 +49,7 @@ BePlugin *BePluginRegistry::Create(int kind, SceUInt64 tag)
 		}
 	}
 	if (creator != 0)
-		plugin = creator(kind, tag);
+		plugin = static_cast<BePlugin *>(creator(kind, tag));
 	return plugin;
 }
 

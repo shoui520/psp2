@@ -62,6 +62,22 @@ public:
 	virtual void Reset(const BeFrameParserOption *option);
 	virtual int Parse(BeMediaFrame *frame, bool final);
 };
+class BeAacFrameParser : public BeMediaParser {
+public:
+	BeAacFrameParser();
+	virtual ~BeAacFrameParser();
+	virtual void Reset(const BeFrameParserOption *option);
+	virtual int Parse(BeMediaFrame *frame, bool final);
+};
+
+class BeAacUnitParser : public BeMediaParser {
+public:
+	BeAacUnitParser();
+	virtual ~BeAacUnitParser();
+	virtual void Reset(const BeFrameParserOption *option);
+	virtual int Parse(BeMediaFrame *frame, bool final);
+};
+
 class BeEac3FrameParser : public BeFrameParser {
 public:
 	BeEac3FrameParser();
