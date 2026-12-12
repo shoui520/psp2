@@ -1937,7 +1937,7 @@ int SwSinkAkeSession::getRttVerifyMac(uint8_t *outMac)
 	return 5;
 }
 
-bool SwSinkAkeSession::isAuthenticated()
+uint8_t SwSinkAkeSession::isAuthenticated()
 {
 	return m_authenticated;
 }

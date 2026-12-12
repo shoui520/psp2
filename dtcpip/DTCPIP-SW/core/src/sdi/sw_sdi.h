@@ -285,12 +285,11 @@ public:
 	bool setChunkOffset(uint32_t off);
 	bool setChunkMax(uint32_t maxVal);
 	bool setChunkAlign(uint32_t alignVal);
-	bool isLastPacketSent() const { return m_lastPacketSent != 0; }
+	uint8_t isLastPacketSent() const { return m_lastPacketSent; }
 	void clearRetryLast() { m_retryLast = 0; }
 	bool isStopped() const { return (m_stoppedRx | m_stoppedTx) != 0; }
 
 private:
-	void initFields(uint32_t chunkMax, uint32_t chunkAlign, uint32_t chunkOff);
 	uint32_t scanPacketHeaders(uint32_t addr, uint32_t len, uint8_t *outPartial);
 
 	SdiDeviceCXD3705 *m_device;	/* +0x68 */

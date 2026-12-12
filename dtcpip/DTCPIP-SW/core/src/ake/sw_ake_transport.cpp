@@ -507,6 +507,22 @@ SwWorkerThreadBase::~SwWorkerThreadBase()
 
 extern const int g_swInvalidFd;
 
+/* a frame header (type and 16-bit payload length) has been received */
+bool SwAkeTcpChannel::hasHeader() const
+{
+	bool result = false;
+
+	if (m_bufUsed != 0)
+		return m_bufUsed >= 3;
+	return result;
+}
+
+/* the whole frame with the given payload length has been received */
+bool SwAkeTcpChannel::hasFullFrame(uint16_t payloadLen) const
+{
+	return m_bufUsed >= (uint32_t)payloadLen + 3u;
+}
+
 SwAkeTcpChannel::SwAkeTcpChannel()
 	: m_sock(NULL), m_bufUsed(0), m_ttlEnabled(1),
 	  m_ttlProbe(), m_lastErr(0), m_cancelFlag(0)
@@ -636,21 +652,6 @@ int SwAkeTcpChannel::sendRaw(const void *buf, uint32_t len)
 			err = 207;
 	}
 	return err;
-}
-
-int SwAkeTcpChannel::fillBuffer(int timeoutMs)
-{
-	if (!m_sock)
-		return 4;
-	if (m_bufUsed >= sizeof(m_rxBuf))
-		return 0;
-	if (!m_sock->waitReadable(timeoutMs, &m_cancelFlag))
-		return m_cancelFlag ? 1024 : 9;
-	int n = m_sock->recv(m_rxBuf + m_bufUsed, sizeof(m_rxBuf) - m_bufUsed);
-	if (n <= 0)
-		return 208;
-	m_bufUsed += (uint32_t)n;
-	return 0;
 }
 
 int SwAkeTcpChannel::recvRaw(void *outBuf, unsigned int *outLen,

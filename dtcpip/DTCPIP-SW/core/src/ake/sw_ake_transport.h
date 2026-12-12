@@ -206,9 +206,8 @@ public:
 
 private:
 	static int configureSocket(SwTcpSocket *sock);
-	int fillBuffer(int timeoutMs);
-	bool hasHeader() const { return m_bufUsed >= 3; }
-	__attribute__((always_inline)) bool hasFullFrame(uint16_t payloadLen) const { return m_bufUsed >= (uint32_t)payloadLen + 3u; }
+	bool hasHeader() const;
+	bool hasFullFrame(uint16_t payloadLen) const;
 
 	SwTcpSocket *m_sock;		/* +0x04 */
 	uint8_t m_rxBuf[1036];		/* +0x08 */

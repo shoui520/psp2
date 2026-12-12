@@ -2544,7 +2544,13 @@ SwString SwAkeChallengeCmd::toString(uint8_t indent) const
 
 bool SwAkeChallengeCmd::dependentFlag() const
 {
-	return (m_dependent & 1) != 0;
+	bool result = false;
+
+	if (m_dependent & 1)
+		result = true;
+	else
+		result = false;
+	return result;
 }
 
 bool SwAkeChallengeCmd::isMoveInitiateResponse() const

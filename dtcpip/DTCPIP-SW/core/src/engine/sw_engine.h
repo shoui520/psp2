@@ -58,7 +58,6 @@ public:
 class SwAkeConfig {
 public:
 	SwAkeConfig(uint8_t akeProc = 4, uint8_t exchKeyType = 8, uint8_t versionFlag = 1);
-	SwAkeConfig(const SwAkeConfig &other);
 	virtual ~SwAkeConfig();
 
 	SwAkeConfig &operator=(const SwAkeConfig &other);
@@ -334,7 +333,7 @@ public:
 	virtual void handleRejectedResponse(SwAkePacket *pkt);
 	virtual int setRttTrial(uint16_t trial);
 	virtual int getRttVerifyMac(uint8_t *outMac);
-	bool isAuthenticated();
+	uint8_t isAuthenticated();
 	bool getActiveMoveLabel(uint8_t *outLabel);
 	int sendMoveFinalize(const struct SwMwMoveMessage *msg);
 	int sendMoveComplete(uint8_t label);

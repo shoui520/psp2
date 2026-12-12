@@ -274,29 +274,29 @@ int swDepStreamInit(struct SwDepStream *stream, struct SwDepCore *core, unsigned
 		return status;
 	}
 
-	procs[0] = (struct SwDepProc *)stream->procInput;
+	procs[0] = &stream->procInput.base;
 	vtables[0] = swDepProcInputVtable();
-	procs[1] = (struct SwDepProc *)stream->procRingSrc;
+	procs[1] = &stream->procRingSrc.base;
 	vtables[1] = swDepProcRingSrcVtable();
-	procs[2] = (struct SwDepProc *)stream->procAesDecHdr;
+	procs[2] = &stream->procAesDecHdr.base;
 	vtables[2] = swDepProcAesDecHdrVtable();
-	procs[3] = (struct SwDepProc *)stream->procAesEnc1;
+	procs[3] = &stream->procAesEnc1.base;
 	vtables[3] = swDepProcAesEnc1Vtable();
-	procs[4] = (struct SwDepProc *)stream->procTsConv;
+	procs[4] = &stream->procTsConv.base;
 	vtables[4] = swDepProcTsConvVtable();
-	procs[5] = (struct SwDepProc *)stream->procOptParseTx;
+	procs[5] = &stream->procOptParseTx.base;
 	vtables[5] = swDepProcOptParseTxVtable();
-	procs[6] = (struct SwDepProc *)stream->procOptParseRx;
+	procs[6] = &stream->procOptParseRx.base;
 	vtables[6] = swDepProcOptParseRxVtable();
-	procs[7] = (struct SwDepProc *)stream->procCciTag;
+	procs[7] = &stream->procCciTag.base;
 	vtables[7] = swDepProcCciTagVtable();
-	procs[8] = (struct SwDepProc *)stream->procAesEncKey;
+	procs[8] = &stream->procAesEncKey.base;
 	vtables[8] = swDepProcAesEncKeyVtable();
-	procs[9] = (struct SwDepProc *)stream->procAesEnc2;
+	procs[9] = &stream->procAesEnc2.base;
 	vtables[9] = swDepProcAesEnc2Vtable();
-	procs[10] = (struct SwDepProc *)stream->procOutputDma;
+	procs[10] = &stream->procOutputDma.base;
 	vtables[10] = swDepProcOutputDmaVtable();
-	procs[11] = (struct SwDepProc *)stream->procRingSink;
+	procs[11] = &stream->procRingSink.base;
 	vtables[11] = swDepProcRingSinkVtable();
 
 	for (i = 0; i < 12; ++i) {
@@ -322,18 +322,18 @@ int swDepStreamFini(struct SwDepStream *stream)
 	swDepWorkerEventFini(&stream->worker);
 	if (stream->state == 1)
 		swDepStreamCloseSession(stream);
-	swDepProcFini((struct SwDepProc *)stream->procRingSink);
-	swDepProcFini((struct SwDepProc *)stream->procOutputDma);
-	swDepProcFini((struct SwDepProc *)stream->procAesEnc2);
-	swDepProcFini((struct SwDepProc *)stream->procAesEncKey);
-	swDepProcFini((struct SwDepProc *)stream->procCciTag);
-	swDepProcFini((struct SwDepProc *)stream->procOptParseRx);
-	swDepProcFini((struct SwDepProc *)stream->procOptParseTx);
-	swDepProcFini((struct SwDepProc *)stream->procTsConv);
-	swDepProcFini((struct SwDepProc *)stream->procAesEnc1);
-	swDepProcFini((struct SwDepProc *)stream->procAesDecHdr);
-	swDepProcFini((struct SwDepProc *)stream->procRingSrc);
-	swDepProcFini((struct SwDepProc *)stream->procInput);
+	swDepProcFini(&stream->procRingSink.base);
+	swDepProcFini(&stream->procOutputDma.base);
+	swDepProcFini(&stream->procAesEnc2.base);
+	swDepProcFini(&stream->procAesEncKey.base);
+	swDepProcFini(&stream->procCciTag.base);
+	swDepProcFini(&stream->procOptParseRx.base);
+	swDepProcFini(&stream->procOptParseTx.base);
+	swDepProcFini(&stream->procTsConv.base);
+	swDepProcFini(&stream->procAesEnc1.base);
+	swDepProcFini(&stream->procAesDecHdr.base);
+	swDepProcFini(&stream->procRingSrc.base);
+	swDepProcFini(&stream->procInput.base);
 	swDepMsgMgrFini(&stream->msgMgr);
 	return swDepMutexDelete(&stream->mutex);
 }
@@ -398,7 +398,7 @@ static void swDepStreamFreeRingCallback(struct SwDepMsgMgr *mgr, void *arg, stru
 	struct SwDepRingBuf *ring;
 
 	(void)mgr;
-	memcpy(&ring, stream->procRingSrc + 32, sizeof(ring));
+	ring = stream->procRingSrc.ring;
 	swDepRingConsume(ring, msg->bufLen);
 }
 
@@ -445,25 +445,25 @@ static int swDepBuildPipelineEnc1ToDma(struct SwDepStream *stream, const int *fl
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procInput, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procInput);
+	swDepProcOpen(&stream->procInput.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procInput.base);
 	if (flags[3] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEnc1, stream->aesEncQueueId,
+		swDepProcOpen(&stream->procAesEnc1.base, stream->aesEncQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEnc1);
+		swDepStreamAppendProc(stream, &stream->procAesEnc1.base);
 	}
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
 	if (flags[9] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEnc2, stream->aesEnc2QueueId,
+		swDepProcOpen(&stream->procAesEnc2.base, stream->aesEnc2QueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEnc2);
+		swDepStreamAppendProc(stream, &stream->procAesEnc2.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procOutputDma, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOutputDma);
+	swDepProcOpen(&stream->procOutputDma.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procOutputDma.base);
 	return 0;
 }
 
@@ -507,29 +507,29 @@ static int swDepBuildPipelineDecToDma(struct SwDepStream *stream, const int *fla
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procInput, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procInput);
+	swDepProcOpen(&stream->procInput.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procInput.base);
 	if (flags[2] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesDecHdr, stream->aesDecQueueId,
+		swDepProcOpen(&stream->procAesDecHdr.base, stream->aesDecQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesDecHdr);
+		swDepStreamAppendProc(stream, &stream->procAesDecHdr.base);
 	}
 	if (flags[6] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procOptParseRx, 255u, stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOptParseRx);
+		swDepProcOpen(&stream->procOptParseRx.base, 255u, stream->config);
+		swDepStreamAppendProc(stream, &stream->procOptParseRx.base);
 	}
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
 	if (flags[9] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEnc2, stream->aesEnc2QueueId,
+		swDepProcOpen(&stream->procAesEnc2.base, stream->aesEnc2QueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEnc2);
+		swDepStreamAppendProc(stream, &stream->procAesEnc2.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procOutputDma, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOutputDma);
+	swDepProcOpen(&stream->procOutputDma.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procOutputDma.base);
 	return 0;
 }
 
@@ -566,32 +566,32 @@ static int swDepBuildPipelineEnc1ToKeyDma(struct SwDepStream *stream, const int 
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procInput, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procInput);
+	swDepProcOpen(&stream->procInput.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procInput.base);
 	if (flags[3] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEnc1, stream->aesEncQueueId,
+		swDepProcOpen(&stream->procAesEnc1.base, stream->aesEncQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEnc1);
+		swDepStreamAppendProc(stream, &stream->procAesEnc1.base);
 	}
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
 	if (flags[5] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procOptParseTx, 255u, stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOptParseTx);
+		swDepProcOpen(&stream->procOptParseTx.base, 255u, stream->config);
+		swDepStreamAppendProc(stream, &stream->procOptParseTx.base);
 	} else if (flags[7] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procCciTag, 255u, stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procCciTag);
+		swDepProcOpen(&stream->procCciTag.base, 255u, stream->config);
+		swDepStreamAppendProc(stream, &stream->procCciTag.base);
 	}
 	if (flags[8] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEncKey, stream->aesEnc3QueueId,
+		swDepProcOpen(&stream->procAesEncKey.base, stream->aesEnc3QueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEncKey);
+		swDepStreamAppendProc(stream, &stream->procAesEncKey.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procOutputDma, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOutputDma);
+	swDepProcOpen(&stream->procOutputDma.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procOutputDma.base);
 	return 0;
 }
 
@@ -626,20 +626,20 @@ static int swDepBuildPipelineRingToDma(struct SwDepStream *stream, const int *fl
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procRingSrc, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procRingSrc);
+	swDepProcOpen(&stream->procRingSrc.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procRingSrc.base);
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
 	if (flags[9] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEnc2, stream->aesEnc2QueueId,
+		swDepProcOpen(&stream->procAesEnc2.base, stream->aesEnc2QueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEnc2);
+		swDepStreamAppendProc(stream, &stream->procAesEnc2.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procOutputDma, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOutputDma);
+	swDepProcOpen(&stream->procOutputDma.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procOutputDma.base);
 	return 0;
 }
 
@@ -671,27 +671,27 @@ static int swDepBuildPipelineRingToKeyDma(struct SwDepStream *stream, const int 
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procRingSrc, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procRingSrc);
+	swDepProcOpen(&stream->procRingSrc.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procRingSrc.base);
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
 	if (flags[5] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procOptParseTx, 255u, stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOptParseTx);
+		swDepProcOpen(&stream->procOptParseTx.base, 255u, stream->config);
+		swDepStreamAppendProc(stream, &stream->procOptParseTx.base);
 	} else if (flags[7] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procCciTag, 255u, stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procCciTag);
+		swDepProcOpen(&stream->procCciTag.base, 255u, stream->config);
+		swDepStreamAppendProc(stream, &stream->procCciTag.base);
 	}
 	if (flags[8] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEncKey, stream->aesEnc3QueueId,
+		swDepProcOpen(&stream->procAesEncKey.base, stream->aesEnc3QueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEncKey);
+		swDepStreamAppendProc(stream, &stream->procAesEncKey.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procOutputDma, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOutputDma);
+	swDepProcOpen(&stream->procOutputDma.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procOutputDma.base);
 	return 0;
 }
 
@@ -733,20 +733,20 @@ static int swDepBuildPipelineEnc1ToRing(struct SwDepStream *stream, const int *f
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procInput, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procInput);
+	swDepProcOpen(&stream->procInput.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procInput.base);
 	if (flags[3] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procAesEnc1, stream->aesEncQueueId,
+		swDepProcOpen(&stream->procAesEnc1.base, stream->aesEncQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesEnc1);
+		swDepStreamAppendProc(stream, &stream->procAesEnc1.base);
 	}
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procRingSink, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procRingSink);
+	swDepProcOpen(&stream->procRingSink.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procRingSink.base);
 	return 0;
 }
 
@@ -788,22 +788,22 @@ static int swDepBuildPipelineDecToRing(struct SwDepStream *stream, const int *fl
 	if (status != 0)
 		return status;
 
-	swDepProcOpen((struct SwDepProc *)stream->procInput, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procInput);
-	swDepProcOpen((struct SwDepProc *)stream->procAesDecHdr, stream->aesDecQueueId,
+	swDepProcOpen(&stream->procInput.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procInput.base);
+	swDepProcOpen(&stream->procAesDecHdr.base, stream->aesDecQueueId,
 		      stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procAesDecHdr);
+	swDepStreamAppendProc(stream, &stream->procAesDecHdr.base);
 	if (flags[6] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procOptParseRx, 255u, stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procOptParseRx);
+		swDepProcOpen(&stream->procOptParseRx.base, 255u, stream->config);
+		swDepStreamAppendProc(stream, &stream->procOptParseRx.base);
 	}
 	if (flags[4] != 0) {
-		swDepProcOpen((struct SwDepProc *)stream->procTsConv, stream->tsConvQueueId,
+		swDepProcOpen(&stream->procTsConv.base, stream->tsConvQueueId,
 			      stream->config);
-		swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procTsConv);
+		swDepStreamAppendProc(stream, &stream->procTsConv.base);
 	}
-	swDepProcOpen((struct SwDepProc *)stream->procRingSink, 255u, stream->config);
-	swDepStreamAppendProc(stream, (struct SwDepProc *)stream->procRingSink);
+	swDepProcOpen(&stream->procRingSink.base, 255u, stream->config);
+	swDepStreamAppendProc(stream, &stream->procRingSink.base);
 	return 0;
 }
 

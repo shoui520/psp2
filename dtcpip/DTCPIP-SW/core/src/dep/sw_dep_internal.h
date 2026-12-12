@@ -233,6 +233,135 @@ struct SwDepRingBuf {
 	unsigned char *endPtr;		/* 0x6054 (total 24664 B = 0x6058) */
 };
 
+/* ---- Processor-specific layouts (all start with struct SwDepProc base, 28 B) ---- */
+
+struct SwDepProcAesBase {
+	struct SwDepProc base;		/* 0x000 (28 B) */
+	unsigned int reservedAlign;	/* 0x01C (4 B) */
+	struct SwDepAesProc engine;	/* 0x020 (1200 B -> 0x4D0 = 1232 B) */
+};
+
+struct SwDepProcAesKey {
+	struct SwDepProc base;		/* 0x000 (28 B) */
+	unsigned int reservedAlign;	/* 0x01C (4 B) */
+	struct SwDepAesProc engine;	/* 0x020 (1200 B -> 0x4D0) */
+	unsigned char curEmi;		/* 0x4D0 (1232) */
+	unsigned char pcpHeader[14];	/* 0x4D1 (1233) */
+	unsigned char reservedHdr;	/* 0x4DF */
+	int keyState;			/* 0x4E0 (1248) */
+	unsigned int bytesEncrypted;	/* 0x4E4 (1252) */
+	unsigned int pcpPayloadSize;	/* 0x4E8 (1256) */
+	unsigned int reservedTail;	/* 0x4EC (total 1264 B) */
+};
+
+struct SwDepProcOptRx {
+	struct SwDepProc base;		/* 0x000 (28 B) */
+	struct SwDepMsgQueue queue;	/* 0x01C (28) */
+	unsigned int pktSize;		/* 0x024 (36) */
+	unsigned int tsOffset;		/* 0x028 (40) */
+	unsigned char pktBuf[192];	/* 0x02C (44) */
+	unsigned int partialLen;	/* 0x0EC (236) */
+	struct SwDepMsg *heldMsg;	/* 0x0F0 (240) */
+	unsigned short pmtPid;		/* 0x0F4 (244) */
+	unsigned short reservedPid;	/* 0x0F6 */
+	unsigned char patSec[1036];	/* 0x0F8 (248) */
+	unsigned char pmtSec[1036];	/* 0x504 (1284) */
+	unsigned char parser[20];	/* 0x910 (2320) */
+	unsigned char curEmi;		/* 0x924 (2340) */
+	unsigned char pmtEmi;		/* 0x925 (2341) */
+	unsigned char reservedEmi[2];	/* 0x926 */
+	int sawPmt;			/* 0x928 (2344) */
+	int emiMatched;			/* 0x92C (2348) */
+	unsigned int mismatchCount;	/* 0x930 (2352, total 2356 B) */
+};
+
+struct SwDepProcOptTx {
+	struct SwDepProc base;		/* 0x000 (28 B) */
+	struct SwDepMsgQueue queue;	/* 0x01C (28) */
+	unsigned int pktSize;		/* 0x024 (36) */
+	unsigned int tsOffset;		/* 0x028 (40) */
+	unsigned char pktBuf[192];	/* 0x02C (44) */
+	unsigned int partialLen;	/* 0x0EC (236) */
+	struct SwDepMsg *heldMsg;	/* 0x0F0 (240) */
+	int rewriteFlag;		/* 0x0F4 (244) */
+	unsigned short pmtPid;		/* 0x0F8 (248) */
+	unsigned short reservedPid;	/* 0x0FA */
+	unsigned char patSec[1036];	/* 0x0FC (252) */
+	unsigned char pmtSec[1036];	/* 0x508 (1288) */
+	unsigned char parser[20];	/* 0x914 (2324) */
+	unsigned char curEmi;		/* 0x928 (2344) */
+	unsigned char outEmi;		/* 0x929 (2345) */
+	unsigned char reservedEmi[2];	/* 0x92A (total 2348 B) */
+};
+
+struct SwDepProcCciTag {
+	struct SwDepProc base;		/* 0x00 (28 B) */
+	struct SwDepMsgQueue queue;	/* 0x1C (28) */
+	unsigned char cci;		/* 0x24 (36) */
+	unsigned char reservedAlign[3];	/* 0x25 (total 40 B) */
+};
+
+struct SwDepProcInput {
+	struct SwDepProc base;		/* 0x00 (28 B) */
+	struct SwDepMsgQueue queue;	/* 0x1C (28, total 36 B) */
+};
+
+struct SwDepProcOutputDma {
+	struct SwDepProc base;		/* 0x00 (28 B) */
+	int isFirstChunk;		/* 0x1C (28) */
+	int emitBoundary;		/* 0x20 (32, total 36 B) */
+};
+
+struct SwDepProcRingSrc {
+	struct SwDepProc base;		/* 0x00 (28 B) */
+	unsigned char poolId;		/* 0x1C (28) */
+	unsigned char reservedAlign[3];	/* 0x1D */
+	struct SwDepRingBuf *ring;	/* 0x20 (32, total 36 B) */
+};
+
+struct SwDepProcRingSink {
+	struct SwDepProc base;		/* 0x00 (28 B) */
+	struct SwDepRingBuf *ring;	/* 0x1C (28) */
+	struct SwDepMsgQueue queue;	/* 0x20 (32) */
+	struct SwDepMsg *curMsg;	/* 0x28 (40) */
+	unsigned char *curPtr;		/* 0x2C (44) */
+	unsigned int curRem;		/* 0x30 (48) */
+	unsigned char curCci;		/* 0x34 (52) */
+	unsigned char reservedAlign[3];	/* 0x35 */
+	int eosPending;			/* 0x38 (56, total 60 B) */
+};
+
+struct SwDepProcTsConv {
+	struct SwDepProc base;		/* 0x000 (28 B) */
+	struct SwDepMsgQueue queue;	/* 0x01C (28) */
+	unsigned char dstPoolId;	/* 0x024 (36) */
+	unsigned char reservedAlign[3];	/* 0x025 */
+	int mode;			/* 0x028 (40): 0=188->188, 1=192->192, 2=192->188, 3=188->192 */
+	unsigned int inPktSize;		/* 0x02C (44) */
+	unsigned int inTsOff;		/* 0x030 (48) */
+	unsigned int outPktSize;	/* 0x034 (52) */
+	unsigned int outTsOff;		/* 0x038 (56) */
+	int enableSync;			/* 0x03C (60) */
+	struct SwDepMsg *inMsg;		/* 0x040 (64) */
+	unsigned char *inPtr;		/* 0x044 (68) */
+	unsigned int inRem;		/* 0x048 (72) */
+	unsigned char inCci;		/* 0x04C (76) */
+	unsigned char eosSeen;		/* 0x04D (77) */
+	unsigned char reservedEos[2];	/* 0x04E */
+	unsigned char inScratch[192];	/* 0x050 (80) */
+	unsigned char *inScratchPtr;	/* 0x110 (272) */
+	unsigned int inScratchLen;	/* 0x114 (276) */
+	struct SwDepMsg *outMsg;	/* 0x118 (280) */
+	unsigned char *outPtr;		/* 0x11C (284) */
+	unsigned int outRem;		/* 0x120 (288) */
+	unsigned char outScratch[192];	/* 0x124 (292) */
+	unsigned char *outScratchPtr;	/* 0x1E4 (484) */
+	unsigned int outScratchLen;	/* 0x1E8 (488) */
+	int unsynced;			/* 0x1EC (492) */
+	unsigned int syncHits;		/* 0x1F0 (496) */
+	int syncSkip;			/* 0x1F4 (500, total 504 B) */
+};
+
 struct SwDepStream {
 	unsigned char streamId;		/* 0x0000 */
 	unsigned char inQueueId;	/* 0x0001 */
@@ -251,18 +380,18 @@ struct SwDepStream {
 	int state;			/* 0x0030 */
 	unsigned int rxProcIdx;		/* 0x0034 */
 	struct SwDepMsgMgr msgMgr;	/* 0x0038 (1800 B -> 0x0740) */
-	unsigned char procInput[36];		/* 0x0740 (1856) */
-	unsigned char procRingSrc[36];		/* 0x0764 (1892) */
-	unsigned char procAesDecHdr[1232];	/* 0x0788 (1928) */
-	unsigned char procAesEnc1[1232];	/* 0x0C58 (3160) */
-	unsigned char procTsConv[504];		/* 0x1128 (4392) */
-	unsigned char procOptParseTx[2348];	/* 0x1320 (4896) */
-	unsigned char procOptParseRx[2356];	/* 0x1C4C (7244) */
-	unsigned char procCciTag[40];		/* 0x2580 (9600) */
-	unsigned char procAesEncKey[1264];	/* 0x25A8 (9640) */
-	unsigned char procAesEnc2[1232];	/* 0x2A98 (10904) */
-	unsigned char procOutputDma[36];	/* 0x2F68 (12136) */
-	unsigned char procRingSink[60];		/* 0x2F8C (12172) */
+	struct SwDepProcInput procInput;		/* 0x0740 (1856) */
+	struct SwDepProcRingSrc procRingSrc;		/* 0x0764 (1892) */
+	struct SwDepProcAesBase procAesDecHdr;	/* 0x0788 (1928) */
+	struct SwDepProcAesBase procAesEnc1;	/* 0x0C58 (3160) */
+	struct SwDepProcTsConv procTsConv;		/* 0x1128 (4392) */
+	struct SwDepProcOptTx procOptParseTx;	/* 0x1320 (4896) */
+	struct SwDepProcOptRx procOptParseRx;	/* 0x1C4C (7244) */
+	struct SwDepProcCciTag procCciTag;		/* 0x2580 (9600) */
+	struct SwDepProcAesKey procAesEncKey;	/* 0x25A8 (9640) */
+	struct SwDepProcAesBase procAesEnc2;	/* 0x2A98 (10904) */
+	struct SwDepProcOutputDma procOutputDma;	/* 0x2F68 (12136) */
+	struct SwDepProcRingSink procRingSink;		/* 0x2F8C (12172) */
 	struct SwDepProc *activeProcs[16];	/* 0x2FC8 (12232) */
 	unsigned int activeProcCount;		/* 0x3008 (12296) */
 	unsigned int reservedAlign;		/* 0x300C (12300) */

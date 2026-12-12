@@ -370,63 +370,42 @@ int SdiBuffer::isKeyExpiring() { return 0; }
 
 /* ---- SdiBufferCXD3705 ---- */
 
-void SdiBufferCXD3705::initFields(uint32_t chunkMax, uint32_t chunkAlign, uint32_t chunkOff)
+SdiBufferCXD3705::SdiBufferCXD3705(void *extMem, uint32_t capacity, const SwString &label)
+	: SdiBuffer(extMem, capacity, label),
+	  m_device(NULL), m_sessionId(0), m_drvFd(-1), m_streamId(0),
+	  m_isReadSide(0), m_dirFlag(0xFF), m_bound(0), m_chunks(),
+	  m_streamDone(0), m_lastPacketSent(0), m_stoppedRx(0), m_stoppedTx(0),
+	  m_lastEmi(4), m_streamCb(NULL), m_eventCb(NULL), m_lastIv(NULL),
+	  m_timeoutMs(0), m_pendingHeaderBytes(0), m_chunkMax(0),
+	  m_chunkAlign(0), m_chunkOffset(0),
+	  m_hasChunkOffset(0), m_chunkPad(0), m_scanPad(0), m_scanCursor(0),
+	  m_hdrAccumLen(0), m_retryLast(0), m_lastCci(255), m_lastCopyMode(5),
+	  m_lastRetention(0), m_params(NULL)
 {
-	m_device = NULL;
-	m_sessionId = 0;
-	m_drvFd = -1;
-	m_streamId = 0;
-	m_streamReserved[0] = 0; m_streamReserved[1] = 0; m_streamReserved[2] = 0;
-	m_isReadSide = 0;
-	m_dirFlag = 0xFF;
-	m_bound = 0;
-	m_boundReserved[0] = 0; m_boundReserved[1] = 0;
-	m_streamDone = 0;
-	m_lastPacketSent = 0;
-	m_stoppedRx = 0;
-	m_stoppedTx = 0;
-	m_lastEmi = 4;
-	m_streamCb = NULL;
-	m_eventCb = NULL;
-	m_lastIv = NULL;
-	m_timeoutMs = 0;
-	m_pendingHeaderBytes = 0;
-	m_chunkMax = chunkMax;
-	m_chunkAlign = chunkAlign;
-	m_chunkOffset = (int32_t)chunkOff;
-	m_hasChunkOffset = 0;
-	m_chunkReserved[0] = 0; m_chunkReserved[1] = 0; m_chunkReserved[2] = 0;
-	m_chunkPad = 0;
-	m_scanPad = 0;
-	m_scanCursor = 0;
 	memset(m_hdrAccum, 0, sizeof(m_hdrAccum));
-	m_hdrAccumLen = 0;
-	m_retryLast = 0;
-	m_retryReserved[0] = 0; m_retryReserved[1] = 0;
-	m_lastCci = 255;
-	m_lastCopyMode = 5;
-	m_lastRetention = 0;
-	m_retentionPad[0] = 0; m_retentionPad[1] = 0; m_retentionPad[2] = 0;
 	m_lastStatus = 0;
 	m_lastErrorFlags = 0;
 	memset(m_lastCciInfo, 0, sizeof(m_lastCciInfo));
-	m_params = NULL;
-}
-
-SdiBufferCXD3705::SdiBufferCXD3705(void *extMem, uint32_t capacity, const SwString &label)
-	: SdiBuffer(extMem, capacity, label), m_chunks()
-{
-	initFields(0, 0, 0);
 }
 
 SdiBufferCXD3705::SdiBufferCXD3705(const uint32_t *chunkMax, const uint32_t *chunkAlign,
 				   const uint32_t *chunkOff, void *extMem,
 				   uint32_t capacity, const SwString &label)
-	: SdiBuffer(extMem, capacity, label), m_chunks()
+	: SdiBuffer(extMem, capacity, label),
+	  m_device(NULL), m_sessionId(0), m_drvFd(-1), m_streamId(0),
+	  m_isReadSide(0), m_dirFlag(0xFF), m_bound(0), m_chunks(),
+	  m_streamDone(0), m_lastPacketSent(0), m_stoppedRx(0), m_stoppedTx(0),
+	  m_lastEmi(4), m_streamCb(NULL), m_eventCb(NULL), m_lastIv(NULL),
+	  m_timeoutMs(0), m_pendingHeaderBytes(0), m_chunkMax(*chunkMax),
+	  m_chunkAlign(*chunkAlign), m_chunkOffset((int32_t)*chunkOff),
+	  m_hasChunkOffset(0), m_chunkPad(0), m_scanPad(0), m_scanCursor(0),
+	  m_hdrAccumLen(0), m_retryLast(0), m_lastCci(255), m_lastCopyMode(5),
+	  m_lastRetention(0), m_params(NULL)
 {
-	initFields(chunkMax ? *chunkMax : 0,
-		   chunkAlign ? *chunkAlign : 0,
-		   chunkOff ? *chunkOff : 0);
+	memset(m_hdrAccum, 0, sizeof(m_hdrAccum));
+	m_lastStatus = 0;
+	m_lastErrorFlags = 0;
+	memset(m_lastCciInfo, 0, sizeof(m_lastCciInfo));
 }
 
 SdiBufferCXD3705::~SdiBufferCXD3705()
@@ -435,9 +414,6 @@ SdiBufferCXD3705::~SdiBufferCXD3705()
 		delete[] static_cast<uint8_t *>(m_lastIv);
 		m_lastIv = NULL;
 	}
-	for (SwListIterator it = m_chunks.begin(); it != m_chunks.end(); ++it)
-		delete reinterpret_cast<SdiBufferChunk *>(*it);
-	m_chunks.clear();
 }
 
 int SdiBufferCXD3705::reset()

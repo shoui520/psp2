@@ -66,12 +66,6 @@ SwAkeConfig::SwAkeConfig(uint8_t akeProc, uint8_t exchKeyType, uint8_t versionFl
 {
 }
 
-SwAkeConfig::SwAkeConfig(const SwAkeConfig &other)
-	: SwAkeConfig(other.m_akeProcedure, other.m_exchKeyType,
-		      other.m_versionFlag)
-{
-}
-
 SwAkeConfig::~SwAkeConfig() {}
 
 uint8_t SwAkeConfig::akeProcedure() const
@@ -92,9 +86,8 @@ uint8_t SwAkeConfig::versionFlag() const
 SwAkeConfig &SwAkeConfig::operator=(const SwAkeConfig &other)
 {
 	if (this != &other) {
-		m_akeProcedure = other.m_akeProcedure;
 		m_exchKeyType = other.m_exchKeyType;
-		m_versionFlag = other.m_versionFlag;
+		m_akeProcedure = other.m_akeProcedure;
 	}
 	return *this;
 }
