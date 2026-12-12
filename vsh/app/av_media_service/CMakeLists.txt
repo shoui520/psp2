@@ -66,9 +66,12 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=sceSfmt19937FillArray64
 	-Wl,--undefined=__aeabi_unwind_cpp_pr0
 	-Wl,--undefined=__aeabi_unwind_cpp_pr1
+	# the original keeps the file helper's empty base-object constructor and destructor
+	-Wl,--undefined=_ZN17AvMediaFileHelperC2Ev
+	-Wl,--undefined=_ZN17AvMediaFileHelperD2Ev
 )
-set_source_files_properties(av_media_service.cpp PROPERTIES
-	COMPILE_OPTIONS -Xautoinlinesize=0
+set_source_files_properties(av_media_service.cpp photo_promote.cpp video_promote.cpp music_promote.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0
 )
 set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x80000;PAF_PRX_LOADER_KEEP_UNLOAD"

@@ -46,10 +46,7 @@ static char s_photoDateBuf[256];
 /* Metadata generator helper embedded inside PhotoPromoteJob (16 bytes) */
 class PhotoMetaGenHelper {
 public:
-	PhotoMetaGenHelper()
-		: m_canceled(false), m_mrid(0)
-	{
-	}
+	PhotoMetaGenHelper();
 	virtual ~PhotoMetaGenHelper()
 	{
 	}
@@ -58,10 +55,7 @@ public:
 		     dbutil::Connection *conn, metagen::MDGenerator *metaGen,
 		     metagen::Session *session, SceInt64 mrid,
 		     paf::memory::HeapAllocator *allocator, int promoteType);
-	void SetCancel()
-	{
-		m_canceled = true;
-	}
+	void SetCancel();
 
 	static int CheckCancelCb(int32_t reqId);
 	static void DoneCb(int32_t reqId, bool succeeded, void *errInfo);
@@ -71,6 +65,16 @@ public:
 	bool m_canceled;		/* +0x04 */
 	SceInt64 m_mrid;		/* +0x08 */
 };
+
+PhotoMetaGenHelper::PhotoMetaGenHelper()
+	: m_canceled(false), m_mrid(0)
+{
+}
+
+void PhotoMetaGenHelper::SetCancel()
+{
+	m_canceled = true;
+}
 
 /* Background job promoting staged photo/video entries (1400 bytes) */
 class PhotoPromoteJob : public paf::job::JobItem {
@@ -727,7 +731,7 @@ bool PhotoPromoteService::IsMpoFile(const paf::string &path)
 		if (MpoOpen(&mpo, &cbs, path.c_str()) == 0) {
 			if (MpoSelectImage(mpo, 0) == 0 &&
 			    MpoSelectSegment(mpo, JPEG_MARKER_APP2) >= 0 &&
-			    MpoGetImageCount(mpo) != 0) {
+			    MpoIsMpfSegment(mpo) != 0) {
 				isMpo = true;
 			}
 			MpoClose(mpo);

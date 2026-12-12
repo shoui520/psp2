@@ -192,6 +192,7 @@ static MpoTagRuleTable s_tagRuleTables[3] = {
 
 typedef int (*MpoReaderFunc)(int64_t offset, int64_t size, void *buf, void *arg);
 
+static int mpoIsMpfSegmentInternal(MpoHandle *mpo);
 static int mpoSelectSegmentByIndex(MpoHandle *mpo, int index);
 static int mpoFindSegment(MpoHandle *mpo, int marker);
 static int mpoValidateTag(MpoHandle *mpo, const MpoTagEntry *entry);
@@ -416,6 +417,13 @@ int MpoSelectSegment(MpoHandle *mpo, uint16_t marker)
 	return idx;
 }
 
+int MpoIsMpfSegment(MpoHandle *mpo)
+{
+	if (mpo == NULL)
+		return 0;
+	return mpoIsMpfSegmentInternal(mpo);
+}
+
 int MpoSelectIfd(MpoHandle *mpo, unsigned int ifd)
 {
 	if (mpo == NULL)
@@ -455,6 +463,13 @@ int MpoGetTag(MpoHandle *mpo, int tag, MpoTagInfo *info, void *buf, int size)
 		}
 	}
 	return ret;
+}
+
+static __attribute__((noinline)) int mpoIsMpfSegmentInternal(MpoHandle *mpo)
+{
+	MpoSegment *seg = mpo->selectedSeg;
+
+	return seg->hasTiff != 0 && sce_paf_memcmp(seg->idPtr, "MPF", 4) == 0;
 }
 
 static __attribute__((noinline)) int mpoSelectSegmentByIndex(MpoHandle *mpo, int index)

@@ -45,6 +45,8 @@ int MpoClose(MpoHandle *mpo);
 /* the MPO file at path, or the callbacks' reader without one */
 int MpoOpen(MpoHandle **mpo, const MpoCallbacks *callbacks, const char *path);
 int MpoGetImageCount(MpoHandle *mpo);
+/* whether the selected segment is the MP Format (APP2 "MPF") one */
+int MpoIsMpfSegment(MpoHandle *mpo);
 int MpoGetImageWidth(MpoHandle *mpo, int index);
 int MpoGetImageHeight(MpoHandle *mpo, int index);
 int MpoGetImageType(MpoHandle *mpo, int index);

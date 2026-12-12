@@ -35,13 +35,7 @@ int SceMgVideo_D6EE7B53(int handle);
 /* Internal MagicGate (MGV) directory promoter (120 bytes) */
 class MgVideoPromoterImpl {
 public:
-	MgVideoPromoterImpl()
-		: m_dbPath(), m_templatePath(), m_rootPath(), m_unusedStr(),
-		  m_dirModeFlag(NULL), m_userData(NULL), m_ownsConn(false),
-		  m_ownsMetaGen(false), m_ownsSession(false), m_totalCount(0),
-		  m_mounted(false), m_pad(false)
-	{
-	}
+	MgVideoPromoterImpl();
 
 	int Init(metagen::CancelCallback cancelCb, metagen::ProgressCallback progressCb,
 		 metagen::TxFlushDecideCallback flushCb, metagen::DoneCallback doneCb,
@@ -81,40 +75,15 @@ public:
 /* Handle wrapper around MgVideoPromoterImpl (4 bytes) */
 class MgVideoPromoter {
 public:
-	MgVideoPromoter() : m_impl(NULL) {}
-	~MgVideoPromoter()
-	{
-		delete m_impl;
-	}
+	MgVideoPromoter();
+	~MgVideoPromoter();
 
 	int Init(metagen::CancelCallback cancelCb, metagen::ProgressCallback progressCb,
 		 metagen::TxFlushDecideCallback flushCb, metagen::DoneCallback doneCb,
 		 paf::memory::HeapAllocator *allocator, dbutil::Connection *conn,
-		 metagen::MDGenerator *metaGen, metagen::Session *session, void *reqCtx)
-	{
-		m_impl = new MgVideoPromoterImpl();
-		if (m_impl == NULL)
-			return 2;
-		return m_impl->Init(cancelCb, progressCb, flushCb, doneCb,
-				    allocator, conn, metaGen, session, reqCtx);
-	}
-
-	int Execute()
-	{
-		if (m_impl == NULL)
-			return 4;
-		int err = m_impl->Execute();
-		if (err == 0) {
-			m_impl->Unmount();
-			return 0;
-		}
-		return err;
-	}
-
-	int GetTotalCount(uint32_t *outCount)
-	{
-		return m_impl->GetTotalCount(outCount);
-	}
+		 metagen::MDGenerator *metaGen, metagen::Session *session, void *reqCtx);
+	int Execute();
+	int GetTotalCount(uint32_t *outCount);
 
 	MgVideoPromoterImpl *m_impl;
 };
@@ -122,11 +91,7 @@ public:
 /* Metadata generator helper embedded inside VideoPromoteJob (40 bytes) */
 class VideoMetaGenHelper {
 public:
-	VideoMetaGenHelper()
-		: m_session(NULL), m_canceled(false), m_mrid(0),
-		  m_mgvPromoter(NULL), m_contentOpMod(NULL), m_mgvTotal(0)
-	{
-	}
+	VideoMetaGenHelper();
 	virtual ~VideoMetaGenHelper()
 	{
 		if (m_mgvPromoter != NULL)
@@ -141,10 +106,7 @@ public:
 	int GenerateMgv(AvMediaSession *avSession, const char *srcPath, dbutil::Connection *conn,
 			metagen::MDGenerator *metaGen, metagen::Session *session,
 			paf::memory::HeapAllocator *allocator);
-	void SetCancel()
-	{
-		m_canceled = true;
-	}
+	void SetCancel();
 
 	static int CheckCancelCb(int32_t reqId);
 	static void DoneCb(int32_t reqId, bool succeeded, void *errInfo);
@@ -160,6 +122,17 @@ public:
 	paf::Module *m_contentOpMod;		/* +0x1C */
 	uint32_t m_mgvTotal;			/* +0x20 */
 };
+
+VideoMetaGenHelper::VideoMetaGenHelper()
+	: m_session(NULL), m_canceled(false), m_mrid(0),
+	  m_mgvPromoter(NULL), m_contentOpMod(NULL), m_mgvTotal(0)
+{
+}
+
+void VideoMetaGenHelper::SetCancel()
+{
+	m_canceled = true;
+}
 
 /* Background job promoting video files (10992 bytes) */
 class VideoPromoteJob : public paf::job::JobItem {
@@ -191,7 +164,55 @@ public:
 	AvMediaFileHelper m_fileHelper;				/* +0x2AE8 */
 };
 
+/* ---- MgVideoPromoter ---- */
+
+MgVideoPromoter::MgVideoPromoter() : m_impl(NULL)
+{
+}
+
+MgVideoPromoter::~MgVideoPromoter()
+{
+	delete m_impl;
+}
+
+int MgVideoPromoter::Init(metagen::CancelCallback cancelCb, metagen::ProgressCallback progressCb,
+			  metagen::TxFlushDecideCallback flushCb, metagen::DoneCallback doneCb,
+			  paf::memory::HeapAllocator *allocator, dbutil::Connection *conn,
+			  metagen::MDGenerator *metaGen, metagen::Session *session, void *reqCtx)
+{
+	m_impl = new MgVideoPromoterImpl();
+	if (m_impl == NULL)
+		return 2;
+	return m_impl->Init(cancelCb, progressCb, flushCb, doneCb,
+			    allocator, conn, metaGen, session, reqCtx);
+}
+
+int MgVideoPromoter::Execute()
+{
+	if (m_impl == NULL)
+		return 4;
+	int err = m_impl->Execute();
+	if (err == 0) {
+		m_impl->Unmount();
+		return 0;
+	}
+	return err;
+}
+
+int MgVideoPromoter::GetTotalCount(uint32_t *outCount)
+{
+	return m_impl->GetTotalCount(outCount);
+}
+
 /* ---- MgVideoPromoterImpl ---- */
+
+MgVideoPromoterImpl::MgVideoPromoterImpl()
+	: m_dbPath(), m_templatePath(), m_rootPath(), m_unusedStr(),
+	  m_dirModeFlag(NULL), m_userData(NULL), m_ownsConn(false),
+	  m_ownsMetaGen(false), m_ownsSession(false), m_totalCount(0),
+	  m_mounted(false), m_pad(false)
+{
+}
 
 int MgVideoPromoterImpl::Init(metagen::CancelCallback cancelCb,
 			      metagen::ProgressCallback progressCb,
@@ -328,6 +349,11 @@ struct MgvRow {
 	paf::string path;
 	SceInt64 mrid;
 };
+
+/* Sony keeps push_back for the row list out of line and inlines both destructors */
+PAF_VECTOR_NOINLINE_PUSH_BACK(MgvRow, paf::allocator<MgvRow>)
+PAF_VECTOR_INLINE_DTOR(MgvRow)
+PAF_VECTOR_INLINE_DTOR(SceInt64)
 
 void MgVideoPromoterImpl::CleanMissingMgvEntries(dbutil::Connection *conn)
 {

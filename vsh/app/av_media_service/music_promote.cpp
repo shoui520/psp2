@@ -34,10 +34,7 @@ extern "C" {
 /* Metadata generator helper embedded inside MusicPromoteJob (16 bytes) */
 class MusicMetaGenHelper {
 public:
-	MusicMetaGenHelper()
-		: m_canceled(false), m_mrid(0)
-	{
-	}
+	MusicMetaGenHelper();
 	virtual ~MusicMetaGenHelper()
 	{
 	}
@@ -45,10 +42,7 @@ public:
 	int GenerateFile(paf::string filePath, const AvMediaMusicPromoteItem *item,
 			 dbutil::Connection *conn, metagen::MDGenerator *metaGen,
 			 metagen::Session *session, paf::memory::HeapAllocator *allocator);
-	void SetCancel()
-	{
-		m_canceled = true;
-	}
+	void SetCancel();
 
 	static int CheckCancelCb(int32_t reqId);
 	static void DoneCb(int32_t reqId, bool succeeded, void *errInfo);
@@ -58,6 +52,16 @@ public:
 	bool m_canceled;		/* +0x04 */
 	SceInt64 m_mrid;		/* +0x08 */
 };
+
+MusicMetaGenHelper::MusicMetaGenHelper()
+	: m_canceled(false), m_mrid(0)
+{
+}
+
+void MusicMetaGenHelper::SetCancel()
+{
+	m_canceled = true;
+}
 
 /* Background job promoting music files (11008 bytes) */
 class MusicPromoteJob : public paf::job::JobItem {
