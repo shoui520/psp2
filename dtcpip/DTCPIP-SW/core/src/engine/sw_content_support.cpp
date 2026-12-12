@@ -151,8 +151,8 @@ int SwContentSupport::releaseManager()
 
 int SwContentSupport::setSrm(const void *data, size_t size)
 {
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	SwCert cert;
 	int err = dev->getDeviceCert(&cert);
@@ -338,8 +338,8 @@ int SwContent::start(int *uriSet, struct SwMwUri *uri, int mode)
 		return 5;
 	const SwNetAddress *addr = reinterpret_cast<const SwNetAddress *>(uri);
 	if (addr->isAnyHost()) {
-		SdiDevice *dev = NULL;
-		if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+		SdiDevice *dev = SdiDevice::instance();
+		if (dev == NULL)
 			return 1;
 		uint32_t sid = 0;
 		int err = dev->openSinkSession(&sid, *addr, 2, 0);

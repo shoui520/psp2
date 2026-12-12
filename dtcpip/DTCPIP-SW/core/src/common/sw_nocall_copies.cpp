@@ -457,11 +457,6 @@ unsigned int swWordGet10Copy(void *self)
 	return (unsigned int)((SwDepAesAddReq *)self)->isHdrActive;
 }
 
-unsigned int swWordDerefCopy(void *self)
-{
-	return *(unsigned int *)self;
-}
-
 int swWord30CCheckCopy(void *self)
 {
 	SwDepAesReqRing *ring = (SwDepAesReqRing *)self;

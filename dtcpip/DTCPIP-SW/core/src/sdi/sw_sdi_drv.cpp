@@ -556,23 +556,16 @@ extern "C" uint32_t swDrvGetIoctlCounterCopy(void)
 	return g_swDrvIoctlCounter;
 }
 
-
-typedef int (*SwSdiSlot38Fn)(void *, void *);
-
-
-typedef int (*SwSdiSlot2Fn)(void *);
-typedef int (*SwSdiSlot38Fn)(void *, void *);
-
 extern "C" int swSdiDeviceInitCopy(void *self)
 {
-	SdiDevice *device = NULL;
-	void **vtable;
-	SwSdiSlot2Fn fn;
+	int err = 0;
+	SdiDevice *device = SdiDevice::instance();
 
-	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
-		return 2;
-	vtable = *reinterpret_cast<void ***>(device);
-	fn = reinterpret_cast<SwSdiSlot2Fn>(vtable[2]);
-	return fn(device);
+	(void)self;
+	if (device == NULL)
+		err = 2;
+	else
+		err = device->init();
+	return err;
 }
 

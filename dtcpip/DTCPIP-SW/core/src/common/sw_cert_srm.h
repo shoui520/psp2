@@ -67,15 +67,13 @@ public:
 	const uint8_t *raw() const { return m_raw; }
 
 private:
-	void clear();
-
 	uint8_t *m_raw;		/* +0x04 */
 	uint32_t m_len;		/* +0x08 */
-	uint8_t m_certType;	/* +0x0C */
-	uint8_t m_formatVer;	/* +0x0D */
-	uint8_t m_category;	/* +0x0E */
-	uint8_t : 8;	/* +0x0F */
-	uint8_t : 8;	/* +0x10 */
+	uint8_t m_certType;	/* +0x0C: byte 0, high nibble */
+	uint8_t m_formatVer;	/* +0x0D: byte 0, low nibble */
+	uint8_t m_category;	/* +0x0E: byte 1, high nibble */
+	uint8_t m_categoryLow;	/* +0x0F: byte 1, low nibble */
+	uint8_t m_flagsHigh;	/* +0x10: byte 2, top six bits */
 	uint8_t m_apFlag;	/* +0x11 */
 	uint8_t m_kpFlag;	/* +0x12 */
 	uint8_t : 8;	/* +0x13 */
@@ -133,5 +131,21 @@ private:
 
 /* ---- Global buffer factory access ---- */
 SdiBufferFactoryBase *swGetBufferFactory();
+
+/* the AP flag of this device's own certificate (name ours) */
+inline int swGetDeviceApFlag(uint8_t *outFlag)
+{
+	int err = 4;
+	SdiDevice *device = SdiDevice::instance();
+
+	if (device != NULL) {
+		SwCert cert;
+
+		err = device->getDeviceCert(&cert);
+		if (err == 0)
+			err = cert.getApFlag(outFlag);
+	}
+	return err;
+}
 
 #endif /* SW_CERT_SRM_H */

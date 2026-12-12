@@ -441,8 +441,8 @@ void SwSinkAkeSession::onMoveError(int err, uint8_t sendStatus)
 
 int SwSinkAkeSession::sendChallengeCommand()
 {
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	int err = dev->getRandom(m_crypto->localNonce, sizeof(m_crypto->localNonce));
 	if (err != 0)
@@ -478,8 +478,8 @@ int SwSinkAkeSession::sendChallengeCommand()
 
 int SwSinkAkeSession::runAuth(uint8_t akeProc, uint8_t exchKeyType)
 {
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL) {
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL) {
 		onAuthError(4, 1);
 		return 4;
 	}
@@ -728,8 +728,8 @@ int SwSinkAkeSession::handleChallengeCommand(SwAkePacket *pkt)
 		const void *sig = NULL;
 		err = m_peerCert->getRaw(&certData, &certLen, &sig, NULL);
 		if (err == 0) {
-			SdiDevice *dev = NULL;
-			if (SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
+			SdiDevice *dev = SdiDevice::instance();
+			if (dev != NULL) {
 				err = dev->verifySignature(certData, 48, sig, NULL);
 				if (err == 0)
 					err = m_peerCert->validateFormat();
@@ -881,8 +881,8 @@ int SwSinkAkeSession::handleResponseCommand(SwAkePacket *pkt)
 		onAuthError(err, 1);
 		return err;
 	}
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL) {
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL) {
 		onAuthError(1, 1);
 		return 1;
 	}
@@ -937,8 +937,8 @@ int SwSinkAkeSession::handleExchangeKeyCommand(SwAkePacket *pkt)
 		onAuthError(err, 1);
 		return err;
 	}
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL) {
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL) {
 		onAuthError(1, 1);
 		return 1;
 	}
@@ -1635,8 +1635,8 @@ int SwSinkAuthThread::configure(SwContent *content, const SwNetAddress &addr,
 		m_sessionId = 0xFFFFFFFFu;
 		return 0;
 	}
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	return dev->openSinkSession(&m_sessionId, m_peerAddr, m_mode,
 				    m_isMoveAuth ? 1 : 0);
@@ -1765,8 +1765,8 @@ int SwSinkAuthThread::run()
 		if (err != 0) {
 			if (!m_isMoveSubOp &&
 			    (m_session == NULL || !m_session->isAuthenticated())) {
-				SdiDevice *dev = NULL;
-				if (SdiDevice::getInstance(&dev) == 0 && dev != NULL)
+				SdiDevice *dev = SdiDevice::instance();
+				if (dev != NULL)
 					dev->closeSession(m_sessionId);
 			}
 			cleanupChannelAndSession();
@@ -1882,8 +1882,8 @@ __attribute__((used)) int SwAkeProtocolHost::sendMoveKey()
 	memset(mac10, 0, sizeof(mac10));
 	memset(nonce8, 0, sizeof(nonce8));
 
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	int err = dev->genMoveKey(mac10, nonce8, (uint8_t)sessionId,
 				  outer->counter());
@@ -1951,9 +1951,9 @@ SwSinkCkcThread::~SwSinkCkcThread()
 
 int SwSinkCkcThread::configureStream()
 {
-	SdiDevice *dev = NULL;
+	SdiDevice *dev = SdiDevice::instance();
 
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	if (dev == NULL)
 		return 1;
 	return dev->getRandom(m_counter, sizeof(m_counter));
 }
@@ -2215,7 +2215,7 @@ extern "C" int swMoveContinuationCopy(void *self)
 
 				memcpy(signBuf, view->nonce, g_swNonceSize);
 				memcpy(signBuf + g_swNonceSize, payload, 43);
-				if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+				if ((dev = SdiDevice::instance()) == NULL)
 					err = 1;
 				else
 					err = dev->verifySignature(
@@ -2223,9 +2223,7 @@ extern "C" int swMoveContinuationCopy(void *self)
 						((struct SwMovePayload *)payload)->signature,
 						pubKey);
 				if (err == 0) {
-					dev = NULL;
-					if (SdiDevice::getInstance(&dev) != 0 ||
-					    dev == NULL)
+					if ((dev = SdiDevice::instance()) == NULL)
 						err = 1;
 					else
 						err = dev->setRemoteKey(

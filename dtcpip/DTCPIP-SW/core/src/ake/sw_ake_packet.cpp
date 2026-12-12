@@ -10166,7 +10166,7 @@ int SwAkeProtocol::sendControlFrame(void *source, uint32_t frameFlags, uint32_t 
 		SdiDevice *device = NULL;
 
 		err = 1;
-		if (SdiDevice::getInstance(&device) == 0 && device != NULL)
+		if ((device = SdiDevice::instance()) != NULL)
 			err = device->getCkcInfo(nonce8, &ckcFlag, &ckcA, &ckcB,
 						 (uint8_t)m_sessionId);
 		if (err == 0) {
@@ -10257,8 +10257,7 @@ int SwAkeProtocol::sendControlFrame(void *source, uint32_t frameFlags, uint32_t 
 		err = swPtr44GetTriple8Copy(packet, out8a, out8b, in10);
 		if (err == 0) {
 			err = 1;
-			if (SdiDevice::getInstance(&device) == 0 &&
-			    device != NULL)
+			if ((device = SdiDevice::instance()) != NULL)
 				err = device->computeMoveCompleteMac(
 					mac, (uint8_t)m_sessionId, out8a, out8b, in10);
 			if (err == 0) {

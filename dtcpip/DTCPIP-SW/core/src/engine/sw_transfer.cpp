@@ -7,6 +7,9 @@
 
 #include <string.h>
 
+/* the AKE settings the CKC thread runs with */
+static SwAkeConfig s_swAkeDefaultConfig(4, 8, 1);
+
 /* ---- SwTransfer view bases ---- */
 
 SwMwTransferBase::~SwMwTransferBase()
@@ -59,15 +62,11 @@ SwTransferLinkControl::~SwTransferLinkControl()
 int SwTransferLinkControl::setEvent(struct SwMwStreamEvent *event)
 {
 	SdiDevice *device = NULL;
-	void **vtable;
-	int (*notify)(void *, void *);
 	int err;
 
-	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+	if ((device = SdiDevice::instance()) == NULL)
 		return 1;
-	vtable = *reinterpret_cast<void ***>(device);
-	notify = reinterpret_cast<int (*)(void *, void *)>(vtable[38]);
-	err = notify(device, event);
+	err = device->isMediaFormatSupported((unsigned int)(uintptr_t)event);
 	if (err == 0)
 		m_mediaFmt = (uint32_t)(uintptr_t)event;
 	return err;
@@ -136,7 +135,7 @@ SwTransfer::~SwTransfer()
 {
 	if (m_buffer != NULL) {
 		SdiDevice *dev = NULL;
-		if (m_rxStarted && SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
+		if (m_rxStarted && (dev = SdiDevice::instance()) != NULL) {
 			dev->stopRxStream((int)m_sessionId, (int)m_streamId, m_streamParams);
 			m_rxStarted = 0;
 		}
@@ -169,43 +168,42 @@ int SwTransfer::setEvent(struct SwMwStreamEvent *event)
 
 int SwTransfer::prepareCkc(uint8_t *outNeedCkc, uint8_t *outSessionNeedCkc)
 {
-	if (outNeedCkc != NULL)
-		*outNeedCkc = 0;
-	if (outSessionNeedCkc != NULL)
-		*outSessionNeedCkc = 0;
+	int err = swGetDeviceApFlag(outNeedCkc);
 
-	struct SwMwContentSupport *supportBase = NULL;
-	if (SwMwContentSupportCreate(&supportBase) != 0 || supportBase == NULL)
-		return 1;
-	SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
-	SwContent *content = support->content();
-	if (content == NULL)
-		return 1;
+	if (err == 0) {
+		struct SwMwContentSupport *supportBase = NULL;
 
-	uint8_t sessionNeed = 0;
-	int err = 0;
-	if (m_isMove)
-		err = content->checkMoveCkc(m_sessionId, m_moveLabel, &m_peerAddr, &sessionNeed);
-	else
-		err = content->checkSinkCkc(m_sessionId, &m_peerAddr, &sessionNeed);
+		if (SwMwContentSupportCreate(&supportBase) != 0) {
+			err = 1;
+		} else {
+			SwContent *content = static_cast<SwContentSupport *>(supportBase)->content();
 
-	if (err == 0 && sessionNeed != 0) {
-		if (outNeedCkc != NULL)
-			*outNeedCkc = 1;
-		if (outSessionNeedCkc != NULL)
-			*outSessionNeedCkc = 1;
-		if (m_ckcThread != NULL) {
-			delete m_ckcThread;
-			m_ckcThread = NULL;
+			if (content != NULL) {
+				if (m_isMove)
+					err = content->checkMoveCkc(m_sessionId, m_moveLabel, &m_peerAddr,
+								    outSessionNeedCkc);
+				else
+					err = content->checkSinkCkc(m_sessionId, &m_peerAddr,
+								    outSessionNeedCkc);
+				if (err == 0 && *outNeedCkc != 0 && *outSessionNeedCkc != 0) {
+					if (m_ckcThread != NULL) {
+						delete m_ckcThread;
+						m_ckcThread = NULL;
+					}
+					m_ckcThread = new (std::nothrow) SwSinkCkcThread(
+						this, (uint32_t)(uintptr_t)&m_peerAddr,
+						(uint32_t)(uintptr_t)&s_swAkeDefaultConfig, m_sessionId,
+						&m_flags, m_isMove, m_moveLabel);
+					if (m_ckcThread == NULL)
+						return 2;
+					err = m_ckcThread->init();
+					if (err == 0)
+						m_ckcThread->start();
+				}
+			} else {
+				err = 1;
+			}
 		}
-		m_ckcThread = new (std::nothrow) SwSinkCkcThread(
-			this, (uint32_t)(uintptr_t)&m_peerAddr, 0,
-			(uint32_t)m_streamId, NULL, m_isMove, m_moveLabel);
-		if (m_ckcThread == NULL)
-			return 2;
-		err = m_ckcThread->init();
-		if (err == 0)
-			m_ckcThread->start();
 	}
 	return err;
 }
@@ -226,8 +224,8 @@ int SwTransfer::transfer(int *outLifetimeSec)
 {
 	if (m_buffer != NULL)
 		return 8;
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 
 	SdiBufferFactoryBase *factory = swGetBufferFactory();
@@ -316,8 +314,8 @@ int SwTransfer::setParameter(int parameter)
 
 int SwTransfer::attach(int value)
 {
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	return dev->getKeyLifetime((uint8_t)m_sessionId,
 				   reinterpret_cast<uint32_t *>((uintptr_t)value));
@@ -398,8 +396,8 @@ int SwTransfer::getSessionData(int *out)
 		return 5;
 	if (m_buffer == NULL)
 		return 4;
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	return dev->getStreamIv(out, (int)m_streamId, m_buffer);
 }

@@ -23,6 +23,7 @@ struct SdiDeviceHolder {
 		delete ptr;
 		ptr = NULL;
 	}
+	SdiDevice *get() const { return ptr; }
 };
 
 int SdiDevice::getInstance(SdiDevice **out)
@@ -30,20 +31,7 @@ int SdiDevice::getInstance(SdiDevice **out)
 	if (!out)
 		return 5;
 	static SdiDeviceHolder s_holder;
-	*out = s_holder.ptr;
-	swSetBufferFactory(&g_sdiBufferFactory);
-	return 0;
-}
-
-/* duplicate of the guarded singleton accessor (0x81046F3E) */
-extern "C" unsigned int swWordDerefCopy(void *self);
-
-extern "C" int swSdiGetInstanceCopy(SdiDevice **out)
-{
-	if (!out)
-		return 5;
-	static SdiDeviceHolder s_holder;
-	*out = reinterpret_cast<SdiDevice *>(swWordDerefCopy(&s_holder));
+	*out = s_holder.get();
 	swSetBufferFactory(&g_sdiBufferFactory);
 	return 0;
 }

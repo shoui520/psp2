@@ -147,7 +147,7 @@ int SwPubKey::get(void *out40) const
 
 SwCert::SwCert()
 	: m_raw(NULL), m_len(0), m_certType(0), m_formatVer(0), m_category(0),
-	  m_apFlag(0), m_kpFlag(0),
+	  m_categoryLow(0), m_flagsHigh(0), m_apFlag(0), m_kpFlag(0),
 	  m_deviceId(NULL), m_pubKey(NULL), m_sig(NULL),
 	  m_extInfo(0), m_extSig(NULL)
 {
@@ -155,66 +155,93 @@ SwCert::SwCert()
 
 SwCert::~SwCert()
 {
-	clear();
-}
-
-void SwCert::clear()
-{
 	delete[] m_raw;
-	m_raw = NULL;
-	m_len = 0;
-	m_certType = 0;
-	m_formatVer = 0;
-	m_category = 0;
-	m_apFlag = 0;
-	m_kpFlag = 0;
 	delete m_deviceId;
-	m_deviceId = NULL;
 	delete m_pubKey;
-	m_pubKey = NULL;
-	m_sig = NULL;
-	m_extInfo = 0;
-	m_extSig = NULL;
 }
 
 int SwCert::setRaw(const void *data, uint32_t len)
 {
-	if (!data || (len != 88 && len != 132))
-		return 5;
-	clear();
+	int err;
 
-	m_raw = new (std::nothrow) uint8_t[len];
+	if (data == NULL || len == 0)
+		return 5;
+	if (len != 88 && len != 132)
+		return 5;
+	if (m_raw != NULL) {
+		delete[] m_raw;
+		m_raw = NULL;
+	}
+	if (m_deviceId != NULL) {
+		delete m_deviceId;
+		m_deviceId = NULL;
+	}
+	if (m_pubKey != NULL) {
+		delete m_pubKey;
+		m_pubKey = NULL;
+	}
+	if (len == 88)
+		m_raw = new (std::nothrow) uint8_t[88];
+	else
+		m_raw = new (std::nothrow) uint8_t[132];
 	m_deviceId = new (std::nothrow) SwDeviceId();
 	m_pubKey = new (std::nothrow) SwPubKey();
-	if (!m_raw || !m_deviceId || !m_pubKey) {
-		clear();
-		return 2;
+	if (m_raw != NULL && m_deviceId != NULL && m_pubKey != NULL) {
+		if (len == 88) {
+			memcpy(m_raw, data, 88);
+			m_len = 88;
+		} else {
+			memcpy(m_raw, data, 132);
+			m_len = 132;
+		}
+		m_certType = (m_raw[0] >> 4) & 0x0F;
+		m_formatVer = m_raw[0] & 0x0F;
+		m_category = (m_raw[1] >> 4) & 0x0F;
+		m_categoryLow = m_raw[1] & 0x0F;
+		m_flagsHigh = (m_raw[2] >> 2) & 0x3F;
+		m_apFlag = (m_raw[2] >> 1) & 1;
+		m_kpFlag = m_raw[2] & 1;
+		err = m_deviceId->set(m_raw + 3);
+		if (err == 0) {
+			err = m_pubKey->set(m_raw + 8);
+			if (err == 0) {
+				m_sig = m_raw + 48;
+				if (len == 132) {
+					memcpy(&m_extInfo, m_raw + 88, 4);
+					m_extInfo = swSwap32(m_extInfo);
+					m_extSig = m_raw + 92;
+				}
+			}
+		}
+	} else {
+		err = 2;
 	}
-
-	memcpy(m_raw, data, len);
-	m_len = len;
-	m_certType = (uint8_t)(m_raw[0] >> 4);
-	m_formatVer = (uint8_t)(m_raw[0] & 0x0Fu);
-	m_category = (uint8_t)(m_raw[1] >> 4);
-	m_apFlag = (uint8_t)((m_raw[2] >> 1) & 1u);
-	m_kpFlag = (uint8_t)(m_raw[2] & 1u);
-
-	int err = m_deviceId->set(m_raw + 3);
-	if (err == 0)
-		err = m_pubKey->set(m_raw + 8);
 	if (err != 0) {
-		clear();
-		return err;
+		if (m_raw != NULL) {
+			delete[] m_raw;
+			m_raw = NULL;
+		}
+		m_len = 0;
+		m_certType = 0;
+		m_formatVer = 0;
+		m_category = 0;
+		m_categoryLow = 0;
+		m_flagsHigh = 0;
+		m_apFlag = 0;
+		m_kpFlag = 0;
+		if (m_deviceId != NULL) {
+			delete m_deviceId;
+			m_deviceId = NULL;
+		}
+		if (m_pubKey != NULL) {
+			delete m_pubKey;
+			m_pubKey = NULL;
+		}
+		m_sig = NULL;
+		m_extInfo = 0;
+		m_extSig = NULL;
 	}
-
-	m_sig = m_raw + 48;
-	if (len == 132) {
-		uint32_t extBe = 0;
-		memcpy(&extBe, m_raw + 88, 4);
-		m_extInfo = swSwap32(extBe);
-		m_extSig = m_raw + 92;
-	}
-	return 0;
+	return err;
 }
 
 int SwCert::copyFrom(const SwCert &other)
@@ -243,8 +270,7 @@ int SwCert::getRaw(const void **outData, uint32_t *outLen,
 	if (!m_raw || !m_sig)
 		return 4;
 	*outData = m_raw;
-	if (outLen)
-		*outLen = m_len;
+	*outLen = m_len;
 	if (outSig)
 		*outSig = m_sig;
 	if (outExtSig)

@@ -360,6 +360,7 @@ public:
 	virtual ~SdiDevice();
 
 	static int getInstance(SdiDevice **out);
+	static inline SdiDevice *instance();
 
 	virtual int init() = 0;
 	virtual int openSourceSession(uint32_t *outSessionId, uint8_t *outLabel,
@@ -426,6 +427,19 @@ public:
 	virtual int getDeviceId(uint8_t *outValid, uint8_t *outFlag, void *outId5) = 0;
 	virtual int getCertExpire(uint32_t *outExpire) = 0;
 };
+
+/* the device, or NULL when getInstance fails or has none (name ours) */
+inline SdiDevice *SdiDevice::instance()
+{
+	SdiDevice *device = NULL;
+	int err = getInstance(&device);
+
+	if (err == 0 && device == NULL)
+		err = 1;
+	if (err != 0)
+		device = NULL;
+	return device;
+}
 
 class SdiDeviceCXD3705 : public SdiDevice {
 public:

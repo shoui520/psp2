@@ -8,8 +8,6 @@
 #include <string.h>
 #include <new>
 
-static SwAkeConfig s_swAkeDefaultConfig(4, 8, 1) __attribute__((used));
-
 /* base-object construction thunk for SwAkeStateMask */
 struct SwAkeStateMaskThunk {
 	SwAkeStateMask mask;
@@ -335,8 +333,8 @@ SwAkeSessionList &SwAkeSessionTable::moveList()
 int SwAkeSessionTable::list(void *out)
 {
 	(void)out;
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	return dev->closeSession(255);
 }
@@ -375,8 +373,8 @@ int SwAkeSessionTable::removeSinkSession(const SwNetAddress &addr)
 	if (entry == NULL)
 		return 100;
 	uint32_t sid = entry->sessionId;
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) == 0 && dev != NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev != NULL)
 		dev->closeSession(sid);
 	return m_sinkSessions.removeById(sid);
 }
@@ -414,8 +412,8 @@ int SwAkeSessionTable::checkSinkSessionCkc(uint32_t sessionId, SwNetAddress *out
 		return 100;
 	if (outAddr != NULL)
 		outAddr->set(entry->peerAddr.host(), entry->peerAddr.port());
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) == 0 && dev != NULL && outNeedCkc != NULL) {
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev != NULL && outNeedCkc != NULL) {
 		uint8_t ok = 0;
 		if (dev->checkCkc(&ok, (uint8_t)sessionId, 0) == 0)
 			*outNeedCkc = (ok != 0) ? 1 : 0;
@@ -460,8 +458,8 @@ int SwAkeSessionTable::removeMoveSession(const SwNetAddress &addr, uint8_t label
 	if (entry == NULL)
 		return 100;
 	uint32_t sid = entry->sessionId;
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) == 0 && dev != NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev != NULL)
 		dev->closeSession(sid);
 	return m_moveSessions.removeById(sid);
 }
@@ -517,8 +515,8 @@ int SwAkeSessionTable::checkMoveSessionCkc(uint32_t sessionId, uint8_t label,
 		return 100;
 	if (outAddr != NULL)
 		outAddr->set(entry->peerAddr.host(), entry->peerAddr.port());
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) == 0 && dev != NULL && outNeedCkc != NULL) {
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev != NULL && outNeedCkc != NULL) {
 		uint8_t ok = 0;
 		if (dev->checkCkc(&ok, (uint8_t)entry->sessionId, 1) == 0)
 			*outNeedCkc = (ok != 0) ? 1 : 0;
@@ -629,8 +627,8 @@ void SwAkeSessionBase::stopChannel()
 int SwAkeSessionBase::initSession()
 {
 	cleanupObjects();
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	m_localCert = new (std::nothrow) SwCert();
 	m_localSrm = new (std::nothrow) SwSrm();
@@ -719,8 +717,8 @@ int SwAkeSessionBase::computeRttMacPair(uint8_t outMac10[10], uint8_t mode)
 		return 5;
 	if (m_rttN > 0x03FFu)
 		return 1;
-	SdiDevice *dev = NULL;
-	if (SdiDevice::getInstance(&dev) != 0 || dev == NULL)
+	SdiDevice *dev = SdiDevice::instance();
+	if (dev == NULL)
 		return 1;
 	uint8_t mac20[20];
 	memset(mac20, 0, sizeof(mac20));
@@ -949,7 +947,7 @@ extern "C" int swSessionStartDeviceStreamCopy(void *self, uint8_t gate)
 	if (session->m_rttN > 0x3FF)
 		return 1;
 	memset(&keys, 0, sizeof(keys));
-	if (SdiDevice::getInstance(&device) != 0 || device == NULL)
+	if ((device = SdiDevice::instance()) == NULL)
 		return 1;
 	result = device->computeRttMac(
 		keys.first,
@@ -1035,7 +1033,7 @@ extern "C" void swSessionProcessPacketCopy(void *selfPtr, void *sourcePtr)
 			memcpy(random, info->random, 8);
 			memcpy(exchangeKey, info->exchangeKey, 8);
 			memcpy(akeInfo, info->akeInfo, 0xA);
-			SdiDevice::getInstance(&device);
+			device = SdiDevice::instance();
 			if (device != NULL) {
 				result = device->verifyMoveMac(
 					&verified, (uint8_t)self->m_a, random,
@@ -1103,7 +1101,7 @@ extern "C" void swSessionProcessPacketVariantCopy(void *selfPtr,
 			memcpy(akeInfo, info->akeInfo, 0xA);
 			version = info->version;
 			(void)version;
-			SdiDevice::getInstance(&device);
+			device = SdiDevice::instance();
 			if (device != NULL) {
 				result = device->verifyMoveMac(
 					&verified, (uint8_t)self->m_a, random,
@@ -1212,8 +1210,8 @@ int SwAkeSessionBase::handleSrmCommand(SwAkePacket *pkt)
 	}
 	err = m_peerSrm->setRaw(pkt->body(), pkt->bodySize(), m_peerCert);
 	if (err == 0 && m_peerSrm->version() >= peerSrmVersion()) {
-		SdiDevice *dev = NULL;
-		if (SdiDevice::getInstance(&dev) == 0 && dev != NULL) {
+		SdiDevice *dev = SdiDevice::instance();
+		if (dev != NULL) {
 			err = dev->setSrm(m_peerSrm);
 			if (err == 1015)
 				err = 0;
