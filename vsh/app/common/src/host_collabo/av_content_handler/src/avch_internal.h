@@ -2,7 +2,7 @@
  * SceAvContentHandler (host_collabo/av_content_handler): the module's private declarations.
  *
  * SceHostAvch is exported by NID only and no record names its classes: the class and member
- * names here are ours (PLACEHOLDER), chosen to agree with the copy service's
+ * names here are ours, chosen to agree with the copy service's
  * (vsh/app/host_collabo/service). The property names and ids come from the module's own
  * property table.
  */
@@ -611,7 +611,7 @@ typedef void (*HostAvchItemCallback)(const HostAvchObjectInfo &item, void *userd
 /* what the metadata parser hands each object to; the receiver may fill in its parent */
 typedef void (*HostAvchObjectCallback)(HostAvchObjectInfo &object, void *userdata);
 
-/* how a folder's contents are browsed (the field names are guesses: PLACEHOLDER) */
+/* how a folder's contents are browsed (the field names are ours) */
 class HostAvchBrowseParam {
 public:
 	__attribute__((noinline)) HostAvchBrowseParam();
@@ -1888,9 +1888,8 @@ class HostAvchInstanceMarker {
 
 /*
  * The handler (vtable 0x8103EC70, 81 slots). Sony's file is av_content_handler_base.cpp; the
- * class and method names are ours (PLACEHOLDER). Member names follow what TU2 does with each;
+ * class and method names are ours. Member names follow what TU2 does with each;
  * the ctor leaves the members named m_notSetByCtor alone and nothing found reads them.
- * Methods marked STUB in the comments have placeholder bodies in avch_stubs.c until written.
  */
 /* str with its ASCII capitals made small (name ours) */
 inline paf::string avchToLower(const paf::string &str)
@@ -1985,7 +1984,6 @@ public:
 	 * reads offset (1 from the cell source's count, 0 from the export; name ours).
 	 */
 	virtual int getNumOfObjects(SceUInt64 parent, int offset, bool withRefresh);
-	/* STUB 3..11 */
 	/* lists the objects query names through its item callback; mode 1 runs it here */
 	virtual int queryObjects(const HostAvchQueryParam &query, int mode,
 				 HostAvchStatusMgr *status, int option);
@@ -2005,7 +2003,6 @@ public:
 	/* an imported file in an object group registered on the console (names ours) */
 	virtual int registerGroupFile(const paf::string &path, SceUInt64 ohfi,
 				      HostAvchStatusMgr *status);
-	/* STUB 14 */
 	virtual int copyObjects(const HostAvchOhfiList &list, HostAvchOhfiList::iterator *begin,
 				HostAvchOhfiList::iterator *end, HostAvchStatusMgr *status,
 				const void *request);
@@ -2023,7 +2020,6 @@ public:
 	virtual int toMtpHandle(SceUInt64 ohfi);
 	virtual int getHostStorageSize(int storageId, MtpClientStorageSize *size);
 	virtual int getRootHandle() = 0;
-	/* STUB 24 */
 	virtual bool isRegisteredPath(const paf::string &path);
 	/* whether path is a file the handler keeps beside its content (a thumbnail) */
 	virtual int isCompanionFile(const paf::string &path);
@@ -2031,7 +2027,6 @@ public:
 	virtual int removeCompanionFiles(const paf::string &path);
 	virtual int onInitialize();
 	virtual int onFinalize();
-	/* STUB 29..39 */
 	virtual int beginMetagenSession(HostAvchStatusMgr *status);
 	/* whether ux0: holds what the call copies: asks the caller when it does not (name ours) */
 	virtual int checkLocalFreeSpace(HostAvchStatusMgr *status);
@@ -2050,10 +2045,8 @@ public:
 	/* registers a batch of imported items (the photo handler hands them to ScePhotoExport) */
 	virtual int importRegisterContents(HostAvchCopyItem **items, int count);
 	virtual int onImportItemEnd(HostAvchCopyItem *item);
-	/* STUB 42 */
 	virtual int deleteHostObject(const HostAvchCopyItem *item);
 	virtual void normalizePath(paf::string *path);
-	/* STUB 44..53 */
 	virtual int setupExportRequest(HostAvchMetadataRequest *request, int kind);
 	/* reads the item's content path, then checks the file is there (name ours) */
 	virtual int exportWaitItem(HostAvchExportItem *item, HostAvchContentDb *db);
@@ -2067,10 +2060,8 @@ public:
 	virtual int cancelTransfer();
 	virtual int deleteContent(SceUInt64 ohfi);
 	virtual void exportFinishItem(HostAvchCopyItem *item);
-	/* STUB 54 */
 	virtual void exportRemoveItem(HostAvchCopyItem *item);
 	virtual void onExportEnd(HostAvchCopyItem *item);
-	/* STUB 56 */
 	/* reads the item's properties from the host and tells the subclass (name ours) */
 	virtual int receiveItemMetadata(HostAvchCopyItem *item);
 	virtual int notifyProgress(int event, const HostAvchPropertyList *list,
@@ -2086,7 +2077,6 @@ public:
 	virtual paf::string getTableName() const = 0;
 	virtual paf::string getContentRootPath() const = 0;
 	virtual paf::string getHostDirName() const = 0;
-	/* STUB 64..66 */
 	/* both callers pass 0 and nothing reads it: the parameter's type and name are ours */
 	virtual paf::string getImportDir(SceUInt64 parentOhfi) const;
 	virtual paf::string makeUniqueName() const;
@@ -2095,10 +2085,8 @@ public:
 	/* "music", "photo", "video" */
 	virtual paf::string getContentName() const = 0;
 	virtual SceUInt64 toObjectHandle(SceUInt32 handle);
-	/* STUB 70 */
 	virtual int receiveObjectInfo(HostAvchCopyItem *item);
 	virtual int onObjectInfoReceived(HostAvchCopyItem *item);
-	/* STUB 72..74 */
 	virtual int checkCopyResult(HostAvchCopyItem *item);
 	virtual int copyItem(HostAvchCopyItem *item);
 	/* the item's row: its content path (and the video handler's Marlin id) */
@@ -2108,7 +2096,6 @@ public:
 	virtual int getRootHandle(int *handle);
 	/* normalizePath's way back: the console's path for a path the host knows (name ours) */
 	virtual void denormalizePath(paf::string *path);
-	/* STUB 78, 79 */
 	/* an imported file registered on the console (name ours) */
 	virtual int registerFile(const paf::string &path, SceUInt64 ohfi, HostAvchStatusMgr *status);
 	virtual int removePartialFile(HostAvchCopyItem *item);
@@ -2304,7 +2291,7 @@ public:
 
 /*
  * What the photo, music and video handlers share (vtable 0x8103F884): they register what they
- * import through SceContentOperation. Abstract like the base. Overrides not written yet are STUBs.
+ * import through SceContentOperation. Abstract like the base.
  */
 class AvContentHandlerMedia : public AvContentHandlerBase {
 public:
