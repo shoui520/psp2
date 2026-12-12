@@ -976,3 +976,89 @@ bool BeCorePlayer::GetCaptionText(char *text, int size, SceUInt64 *pts)
 		return static_cast<BeMp4Engine *>(m_fileEngine)->GetCaptionText(text, size, pts);
 	return false;
 }
+
+bool BeCorePlayer::Open(int type, const char *url, const BePlayerEngineParam *param)
+{
+	bool success = false;
+	switch (type) {
+	case 0:
+		break;
+	case 1:
+		if (m_tsEngine) {
+			success = m_tsEngine->Open(url, param);
+			if (success)
+				m_engine = m_tsEngine;
+		}
+		break;
+	case 2:
+		if (m_fileEngine) {
+			success = m_fileEngine->Open(url, param);
+			if (success)
+				m_engine = m_fileEngine;
+		}
+		break;
+	case 3:
+	case 4:
+		if (m_streamPlayer) {
+			success = m_streamPlayer->Open(url, param);
+			m_engine = 0;
+		}
+		break;
+	case 5:
+		if (m_mp4Engine) {
+			success = m_mp4Engine->Open(url, param);
+			if (success)
+				m_engine = m_mp4Engine;
+		}
+		break;
+	}
+	if (success) {
+		m_type = type;
+		if (g_beClibStrncmp("examLsStream://", url, 15) == 0)
+			m_normalSpeedOnly = true;
+		else
+			m_normalSpeedOnly = false;
+	}
+	return success;
+}
+
+bool BeCorePlayer::Open(int type, BeStream *stream, bool closeStream, const BePlayerEngineParam *param)
+{
+	bool success = false;
+	switch (type) {
+	case 0:
+		break;
+	case 1:
+		if (m_tsEngine) {
+			success = m_tsEngine->Open(stream, closeStream, param);
+			if (success)
+				m_engine = m_tsEngine;
+		}
+		break;
+	case 2:
+		if (m_fileEngine) {
+			success = m_fileEngine->Open(stream, closeStream, param);
+			if (success)
+				m_engine = m_fileEngine;
+		}
+		break;
+	case 3:
+	case 4:
+		if (m_streamPlayer) {
+			success = m_streamPlayer->Open(stream, closeStream);
+			m_engine = 0;
+		}
+		break;
+	case 5:
+		if (m_mp4Engine) {
+			success = m_mp4Engine->Open(stream, closeStream, param);
+			if (success)
+				m_engine = m_mp4Engine;
+		}
+		break;
+	}
+	if (success) {
+		m_type = type;
+	}
+	return success;
+}

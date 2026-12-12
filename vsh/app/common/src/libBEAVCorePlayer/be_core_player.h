@@ -206,6 +206,21 @@ struct BePlayerSeek {
 	bool success;
 };
 
+struct BePlayerOpenUrl {
+	int type;
+	const char *url;
+	const BePlayerEngineParam *param;
+	bool success;
+};
+
+struct BePlayerOpenStream {
+	int type;
+	BeStream *stream;
+	bool closeStream;
+	const BePlayerEngineParam *param;
+	bool success;
+};
+
 struct BePlayerCaptionText {
 	char *text;
 	int size;
@@ -292,6 +307,8 @@ public:
 	static int SetStreamListener(BeCorePlayer *player, BeListenerRequest<void> *request);
 	static int SetProfileListener(BeCorePlayer *player, BeListenerRequest<BeAvcProfileListener> *request);
 
+	bool Open(int type, const char *url, const BePlayerEngineParam *param);
+	bool Open(int type, BeStream *stream, bool closeStream, const BePlayerEngineParam *param);
 	bool NextAudioTrack();
 	bool PreviousAudioTrack();
 	bool GetCaptionText(char *text, int size, SceUInt64 *pts);

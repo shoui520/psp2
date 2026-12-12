@@ -618,3 +618,35 @@ int bePlayerGetCaptionText(BeCorePlayer *player, BePlayerCaptionText *command)
 	command->success = player->GetCaptionText(command->text, command->size, &command->pts);
 	return 0;
 }
+
+int bePlayerOpenUrl(BeCorePlayer *player, BePlayerOpenUrl *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	int type = 0;
+	switch (command->type) {
+	case 1: type = 1; break;
+	case 2: type = 2; break;
+	case 3: type = 3; break;
+	case 4: type = 4; break;
+	case 5: type = 5; break;
+	}
+	command->success = player->Open(type, command->url, command->param);
+	return 0;
+}
+
+int bePlayerOpenStream(BeCorePlayer *player, BePlayerOpenStream *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	int type = 0;
+	switch (command->type) {
+	case 1: type = 1; break;
+	case 2: type = 2; break;
+	case 3: type = 3; break;
+	case 4: type = 4; break;
+	case 5: type = 5; break;
+	}
+	command->success = player->Open(type, command->stream, command->closeStream, command->param);
+	return 0;
+}
