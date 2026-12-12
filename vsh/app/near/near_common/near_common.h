@@ -91,7 +91,7 @@ int getPlayStats(const char *titleId, SceUInt32 windowDays, PlaylogStats *outSta
 
 /* Debug flags singleton */
 struct DebugFlags {
-	bool flag0;
+	bool debugMode;	/* what IsDebugMode reports */
 	bool flag1;
 	bool flag2;
 	bool flag3;
@@ -102,7 +102,7 @@ struct DebugFlags {
 
 	DebugFlags()
 		: flag7(false), flag6(false), flag5(false), flag4(false)
-		, flag3(false), flag2(false), flag1(false), flag0(false)
+		, flag3(false), flag2(false), flag1(false), debugMode(false)
 	{
 	}
 	~DebugFlags();

@@ -393,7 +393,7 @@ DebugFlags *DebugFlags::GetInstance()
 /* 0x81006394 */
 bool DebugFlags::IsDebugMode()
 {
-	return GetInstance()->flag0;
+	return GetInstance()->debugMode;
 }
 #endif /* NEAR_COMMON_DB_ONLY */
 

@@ -179,8 +179,8 @@ paf::string formatString(const char *fmt, ...)
 	va_list ap;
 	va_start(ap, fmt);
 
-	char dummy[4];
-	int len = sce_paf_vsnprintf(dummy, 0, fmt, ap) + 1;
+	char measureBuf[4];	/* the length-only pass writes nothing */
+	int len = sce_paf_vsnprintf(measureBuf, 0, fmt, ap) + 1;
 	paf::vector<char> buf(len);
 	sce_paf_vsnprintf(&buf[0], buf.size(), fmt, ap);
 
