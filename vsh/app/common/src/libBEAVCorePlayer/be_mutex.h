@@ -88,11 +88,15 @@ public:
 		return 0;
 	}
 
-	/* Waits on condition variable index, which the caller holds the mutex for. */
-	void Wait(SceUInt32 index, unsigned int timeoutMs)
+	/*
+	 * Waits on condition variable index, which the caller holds the mutex for; the OS layer's
+	 * result, or -1 without that condition variable.
+	 */
+	int Wait(SceUInt32 index, unsigned int timeoutMs)
 	{
 		if (m_condCount > index)
-			beOsCondTimedWait(m_conds[index], m_mutex, timeoutMs);
+			return beOsCondTimedWait(m_conds[index], m_mutex, timeoutMs);
+		return -1;
 	}
 
 	void Signal(SceUInt32 index)

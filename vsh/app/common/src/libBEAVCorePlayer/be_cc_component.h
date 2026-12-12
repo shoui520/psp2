@@ -26,7 +26,19 @@
 
 class BeCcDataRequest {
 public:
-	virtual ~BeCcDataRequest() {}
+	BeCcDataRequest()
+	{
+		number = 0;
+		data = 0;
+		size = 0;
+	}
+
+	virtual ~BeCcDataRequest()
+	{
+		number = 0;
+		size = 0;
+		data = 0;
+	}
 
 	uint16_t number;
 	uint8_t age;
@@ -36,6 +48,11 @@ public:
 
 class BeCcDataMessage : public BeMessage {
 public:
+	BeCcDataMessage()
+	{
+		Renew(BE_CC_MESSAGE_PUSH);
+	}
+
 	BeCcDataRequest m_request;
 };
 

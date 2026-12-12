@@ -10,6 +10,7 @@
 struct BeFrameParserOption {
 	int kind;
 	char mode;
+	int flags;
 };
 
 struct BeMediaFrame {

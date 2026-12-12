@@ -30,6 +30,8 @@ class BePayloadOwner {
 public:
 	virtual ~BePayloadOwner() {}
 	virtual void OnPayloadDeleted(BePayload *payload) = 0;
+	/* Empty in every owner: nothing in the library overrides or calls it. */
+	virtual void OnPayloadReleased(BePayload *payload) {}
 };
 
 class BePayload : public BeNamedObject {

@@ -126,7 +126,7 @@ public:
 		m_feed = feed;
 	}
 
-	bool m_feed;
+	SceUInt8 m_feed;		/* nonzero: feed */
 };
 
 /* What BE_COMMAND_SEEK carries. */
