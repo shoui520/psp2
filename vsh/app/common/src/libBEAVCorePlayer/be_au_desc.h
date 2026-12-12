@@ -105,6 +105,7 @@ public:
 
 class BeAuAc3FormatData {
 public:
+	BeAuAc3FormatData() : fields(0), sampleRate(0) {}
 	virtual ~BeAuAc3FormatData() {}
 	SceUInt32 fields;
 	SceUInt32 sampleRate;
@@ -112,6 +113,14 @@ public:
 
 class BeAuAc3FormatDesc : public BeComponentDesc {
 public:
+	BeAuAc3FormatDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_AU_AC3_FORMAT;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
 	BeAuAc3FormatData m_data;
 };
 

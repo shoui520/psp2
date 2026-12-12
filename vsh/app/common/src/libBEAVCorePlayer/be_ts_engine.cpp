@@ -798,11 +798,11 @@ bool BeTsEngine::GetVideoInfo(BePlayerVideoInfo *info)
 		info->fieldCount = repeat->m_data.count;
 		info->pictureType = repeat->m_data.index;
 		info->pictureFlags = repeat->m_data.index == 0;
-		if (repeat->m_data.invalidTime == repeat->m_data.pts) {
+		if (repeat->m_data.times.invalidTime == repeat->m_data.times.pts) {
 			info->hasPts = false;
 			info->pts = (SceUInt64)-1;
 		} else {
-			info->pts = repeat->m_data.pts;
+			info->pts = repeat->m_data.times.pts;
 			info->hasPts = true;
 		}
 	} else {

@@ -13,6 +13,7 @@
 #include "be_object.h"
 #include "be_component.h"
 #include "be_component_desc.h"
+#include "be_au_desc.h"
 #include "be_message.h"
 #include "be_payload.h"
 #include "be_mem.h"
@@ -303,9 +304,9 @@ public:
 		index = 0;
 		count = 0;
 		repeated = false;
-		dts = (SceUInt64)-1;
-		pts = (SceUInt64)-1;
-		invalidTime = (SceUInt64)-1;
+		times.dts = (SceUInt64)-1;
+		times.pts = (SceUInt64)-1;
+		times.invalidTime = (SceUInt64)-1;
 	}
 
 	virtual ~BeVframeRepeatData() {}
@@ -313,9 +314,7 @@ public:
 	uint8_t index;
 	uint8_t count;
 	bool repeated;
-	SceUInt64 pts;
-	SceUInt64 dts;
-	SceUInt64 invalidTime;
+	BeAuTimes times;
 };
 
 class BeVframeRepeatDesc : public BeComponentDesc {
@@ -375,7 +374,13 @@ public:
 		size = 0;
 	}
 
-	virtual ~BeAuCodecConfigData() {}
+	virtual ~BeAuCodecConfigData()
+	{
+		if (data) {
+			beFree(data);
+			data = 0;
+		}
+	}
 
 	/* Replaces the data with size bytes of room; false when they cannot be had. */
 	bool Allocate(SceSize newSize)

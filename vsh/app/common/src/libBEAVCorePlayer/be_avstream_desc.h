@@ -18,6 +18,7 @@
 /* The data of both kinds. */
 class BeAvStreamData {
 public:
+	BeAvStreamData() : position(-1), streamSize(-1) {}
 	virtual ~BeAvStreamData() {}
 
 	SceInt64 position;		/* the stream offset of the payload's first byte */
@@ -26,9 +27,22 @@ public:
 
 class BeAvStreamDesc : public BeComponentDesc {
 public:
-	virtual ~BeAvStreamDesc() {}
-
+	virtual ~BeAvStreamDesc() = 0;
 	BeAvStreamData m_data;
+};
+
+inline BeAvStreamDesc::~BeAvStreamDesc() {}
+
+template<int Kind>
+class BeAvStreamPayloadDesc : public BeAvStreamDesc {
+public:
+	BeAvStreamPayloadDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = Kind;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
 };
 
 #endif

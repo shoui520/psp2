@@ -99,7 +99,11 @@ public:
 		component = 0;
 	}
 
-	virtual ~BeCcDataRefData() {}
+	virtual ~BeCcDataRefData()
+	{
+		component = 0;
+		number = 0;
+	}
 
 	/* Before queueing, the parser supplies the caption bytes and their length. */
 	union {
