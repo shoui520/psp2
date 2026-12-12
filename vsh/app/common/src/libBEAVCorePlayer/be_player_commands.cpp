@@ -1,0 +1,387 @@
+/* Command handlers, in the order of the player's dispatch cases. */
+#include "be_core_player.h"
+#include "be_adec.h"
+#include "be_vdec.h"
+
+#define BE_PLAYER_INVALID_ARGUMENT (-3)
+
+int BeCorePlayer::SetListenerId(BeCorePlayer *player, const int *id)
+{
+	if (!player || !id)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->m_listenerId = *id;
+	return 0;
+}
+
+int bePlayerIsActive(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->IsActive();
+	return 0;
+}
+
+int bePlayerIsPlaying(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->IsPlaying();
+	return 0;
+}
+
+int bePlayerIsSizeUnknown(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->IsSizeUnknown();
+	return 0;
+}
+
+int bePlayerGetState(BeCorePlayer *player, int *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->GetState();
+	return 0;
+}
+
+int bePlayerStart(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Start();
+	return 0;
+}
+
+int bePlayerClose(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Close();
+	return 0;
+}
+
+int bePlayerPause(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Pause();
+	return 0;
+}
+
+int bePlayerResume(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Resume();
+	return 0;
+}
+
+int bePlayerStop(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Stop();
+	return 0;
+}
+
+int bePlayerGetPositionMs(BeCorePlayer *player, SceUInt32 *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->GetPositionMs();
+	return 0;
+}
+
+int bePlayerGetDurationMs(BeCorePlayer *player, SceUInt32 *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->GetDurationMs();
+	return 0;
+}
+
+int bePlayerGetPlaySpeed(BeCorePlayer *player, int *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->GetPlaySpeed();
+	return 0;
+}
+
+int bePlayerSeekSeconds(BeCorePlayer *player, BePlayerSeek *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SeekSeconds(command->position);
+	return 0;
+}
+
+int bePlayerSetPlaySpeed(BeCorePlayer *player, BePlayerSpeed *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetPlaySpeed(command->speed, command->position);
+	return 0;
+}
+
+int bePlayerSeekStopped(BeCorePlayer *player, BePlayerSeek *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SeekStopped(command->position);
+	return 0;
+}
+
+int bePlayerResumePlayback(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Resume();
+	return 0;
+}
+
+int bePlayerPausePlayback(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->Pause();
+	return 0;
+}
+
+int bePlayerTogglePause(BeCorePlayer *player)
+{
+	if (!player)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->TogglePause();
+	return 0;
+}
+
+int bePlayerIsPlayable(BeCorePlayer *player, bool *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*command = player->IsPlayable();
+	return 0;
+}
+
+int BeCorePlayer::QueryType(BeCorePlayer *player, int *type)
+{
+	if (!player || !type)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*type = 0;
+	switch (player->m_type) {
+	case 1: *type = 1; break;
+	case 2: *type = 2; break;
+	case 3: *type = 3; break;
+	case 4: *type = 4; break;
+	case 5: *type = 5; break;
+	}
+	return 0;
+}
+
+int BeCorePlayer::QueryBufferEnd(BeCorePlayer *player, SceUInt64 *end)
+{
+	if (!player || !end)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*end = player->m_bufferEnd;
+	return 0;
+}
+
+int BeCorePlayer::QueryBufferRange(BeCorePlayer *player, BePlayerBufferRange *range)
+{
+	if (!player || !range)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	range->start = player->m_bufferStart;
+	range->end = player->m_bufferEnd;
+	range->valid = true;
+	return 0;
+}
+
+int bePlayerGetStreamSize(BeCorePlayer *player, SceInt64 *size)
+{
+	if (!player || !size)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*size = player->GetStreamSize();
+	return 0;
+}
+
+int bePlayerGetAudioFrame(BeCorePlayer *player, BePlayerFrameRequest<BePlayerAudioFrame> *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	if (!command->frame)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	BePayload *payload = player->GetAudioInfo();
+	if (payload) {
+		command->frame->payload = payload;
+		BePlayerAudioFrame *frame = command->frame;
+		command->success = true;
+		frame->data = payload->m_data;
+		frame->hasFormat = false;
+		command->frame->size = payload->m_size;
+		if (payload->m_links && payload->m_links->FindByKind(BE_DESC_KIND_AFRAME)) {
+			BeAudioFrameDesc *desc = static_cast<BeAudioFrameDesc *>(
+				payload->m_links->FindByKind(BE_DESC_KIND_AFRAME)->m_desc);
+			if (desc) {
+				frame = command->frame;
+				frame->sampleRate = desc->m_data.sampleRate;
+				frame->channels = desc->m_data.channels;
+				frame->hasFormat = true;
+				frame->samplesPerChannel = (desc->m_data.capacity / desc->m_data.channels) >> 1;
+			}
+		}
+	} else {
+		command->success = false;
+	}
+	return 0;
+}
+
+int bePlayerGetVideoFrame(BeCorePlayer *player, BePlayerFrameRequest<BePlayerVideoFrame> *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	BePlayerVideoFrame *frame = command->frame;
+	if (!frame)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	g_beClibMemset(frame, 0, sizeof(*frame));
+	BePlayerVideoInfo info;
+	info.data = 0;
+	info.payload = 0;
+	command->success = player->GetVideoInfo(&info);
+	command->frame->payload = info.payload;
+	command->frame->data = info.data;
+	command->frame->pitch = info.pitch;
+	command->frame->width = info.width;
+	command->frame->height = info.height;
+	command->frame->available = info.available;
+	command->frame->hasPts = info.hasPts;
+	command->frame->pts = info.pts;
+	command->frame->displayWidth = info.displayWidth;
+	command->frame->displayHeight = info.displayHeight;
+	command->frame->sarWidth = info.sarWidth;
+	command->frame->sarHeight = info.sarHeight;
+	command->frame->aspectWidth = info.aspectWidth;
+	command->frame->aspectHeight = info.aspectHeight;
+	command->frame->interlaced = info.interlaced;
+	BePayload *payload = info.payload;
+	if (payload && payload->m_links && payload->m_links->FindByKind(BE_DESC_KIND_VFRAME_CROP)) {
+		BeVideoCropDesc *desc = static_cast<BeVideoCropDesc *>(
+			payload->m_links->FindByKind(BE_DESC_KIND_VFRAME_CROP)->m_desc);
+		if (desc) {
+			command->frame->cropLeft = desc->m_data.left;
+			command->frame->cropRight = desc->m_data.right;
+			command->frame->cropTop = desc->m_data.top;
+			command->frame->cropBottom = desc->m_data.bottom;
+		}
+	}
+	return 0;
+}
+
+int bePlayerGetVideoSignal(BeCorePlayer *player, BePlayerVideoSignal *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	g_beClibMemset(&command->signal, 0, sizeof(command->signal));
+	command->valid = false;
+	BePayload *payload = command->payload;
+	if (!payload || !payload->m_links)
+		return 0;
+	if (payload->m_links->FindByKind(BE_DESC_KIND_VFRAME_SIGNAL)) {
+		BeVideoSignalDesc *desc = static_cast<BeVideoSignalDesc *>(
+			payload->m_links->FindByKind(BE_DESC_KIND_VFRAME_SIGNAL)->m_desc);
+		if (desc && desc->m_data.count) {
+			const BeVideoSignal &signal = desc->m_data.signals[0];
+			command->signal.colourPrimaries = signal.colourPrimaries;
+			command->signal.transferCharacteristics = signal.transferCharacteristics;
+			command->signal.matrixCoefficients = signal.matrixCoefficients;
+			command->signal.fullRange = signal.videoFullRange;
+			command->valid = true;
+		}
+	}
+	if (payload->m_links->FindByKind(BE_DESC_KIND_VFRAME_FIELDS)) {
+		BeVideoFieldsDesc *desc = static_cast<BeVideoFieldsDesc *>(
+			payload->m_links->FindByKind(BE_DESC_KIND_VFRAME_FIELDS)->m_desc);
+		if (desc) {
+			command->signal.picStruct[0] = desc->m_data.picStruct[0];
+			command->signal.picStruct[1] = desc->m_data.picStruct[1];
+			command->signal.ctType = desc->m_data.ctType;
+			command->valid = true;
+		}
+	}
+	return 0;
+}
+
+int bePlayerSetFrameMemory(BeCorePlayer *player, BePlayerFrameBuffers *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetFrameMemory(command->width, command->height, command->count, command->memory);
+	return 0;
+}
+
+int bePlayerSetFrameBuffers(BeCorePlayer *player, BePlayerFrameBuffers *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetFrameBuffers(command->width, command->height, command->count, command->buffers);
+	return 0;
+}
+
+int bePlayerSetSourcePath(BeCorePlayer *player, BePlayerPath *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetSourcePath(command->path);
+	return 0;
+}
+
+int bePlayerSetCache(BeCorePlayer *player, BePlayerCache *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetCache(command->path, command->size, command->flags,
+					   command->chunkSize, command->priority);
+	return 0;
+}
+
+int bePlayerSetHttpConfig(BeCorePlayer *player, BePlayerPath *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetHttpConfig(command->path);
+	return 0;
+}
+
+int bePlayerIsVideo(BeCorePlayer *player, BePlayerPath *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->IsVideo(command->path);
+	return 0;
+}
+
+int bePlayerReset(BeCorePlayer *player)
+{
+	if (!player)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->Reset();
+	return 0;
+}
+
+int bePlayerSetVariant(BeCorePlayer *player, BePlayerVariant *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->SetVariant(command->mode, command->argument, command->minimum, command->maximum);
+	return 0;
+}
+
+int bePlayerSetDecoderMemory(BeCorePlayer *player, BePlayerDecoderMemory *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->SetDecoderMemory(command->offset, command->size);
+	command->success = true;
+	return 0;
+}

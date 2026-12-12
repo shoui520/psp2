@@ -23,9 +23,9 @@
 
 /* GetState: the low four bits are the play state, the rest flags. */
 #define BE_PLAYER_ENGINE_STATE_MASK	0x0F
-#define BE_PLAYER_ENGINE_STATE_PLAYING	0x01
+#define BE_PLAYER_ENGINE_STATE_PLAYING	0x04
 #define BE_PLAYER_ENGINE_STATE_PAUSED	0x02
-#define BE_PLAYER_ENGINE_STATE_STOPPED	0x04
+#define BE_PLAYER_ENGINE_STATE_STOPPED	0x01
 #define BE_PLAYER_ENGINE_STATE_SUSPENDED 0x40
 
 /* The play speed in percent GetPlaySpeed returns for normal playback. */
@@ -34,7 +34,7 @@
 class BeStream;
 struct BeStreamOption;
 struct BePlayerVideoInfo;
-struct BePlayerAudioInfo;
+class BePayload;
 struct BePlayerCaptionInfo;
 struct BePlayerTrackInfo;
 
@@ -155,7 +155,7 @@ public:
 	virtual int GetState() = 0;
 	virtual bool GetVideoInfo(BePlayerVideoInfo *info) = 0;
 	virtual bool GetCaptionInfo(BePlayerCaptionInfo *info) = 0;
-	virtual bool GetAudioInfo(BePlayerAudioInfo *info) = 0;
+	virtual BePayload *GetAudioInfo() = 0;
 
 	/* Sets or clears BE_PLAYER_ENGINE_STATE_SUSPENDED. */
 	virtual bool SetSuspended(bool suspended)

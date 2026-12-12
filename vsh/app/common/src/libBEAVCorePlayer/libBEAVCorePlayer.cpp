@@ -16,6 +16,7 @@
 #include "ls_plugin.h"
 #include "be_stream_info.h"
 #include "be_isobmf.h"
+#include "be_core_player.h"
 
 /* the host's memalign, behind the buffer allocator (name ours) */
 static BeMemalignFunc s_hostMemalign;
@@ -25,12 +26,6 @@ static void *beHostBufferAlloc(SceSize size, SceSize alignment)
 {
 	return s_hostMemalign(alignment, size);
 }
-
-/* Primary player interface. Only the virtual destructor is needed by the release export. */
-class BeCorePlayer {
-public:
-	virtual ~BeCorePlayer();
-};
 
 extern "C" {
 

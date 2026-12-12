@@ -19,6 +19,34 @@ void beLsSetInputTimeout(SceUInt32 openTimeoutMs, SceUInt32 readTimeoutMs);
 bool beLsInitialize(void);
 int beLsTerminate(void);
 
+class BeTsEngine;
+class BeCorePlayer;
+class LsEventListener;
+
+struct BeLsOption {
+	union {
+		int listenerId;
+		BeCorePlayer *owner;
+	};
+	LsEventListener *listener;
+	BeTsEngine *engine;
+	int readSize;
+	int bandwidthLimit;
+	int variantMode;
+	int variantArg;
+	SceUInt32 minimum;
+	SceUInt32 maximum;
+	SceSize chunkSize;
+	SceUInt32 chunkCount;
+	int variant;
+	int mode;
+	SceUInt32 flags;
+
+	BeLsOption() : listenerId(0), listener(0), engine(0), readSize(192512),
+		bandwidthLimit(0), variantMode(3), variantArg(320), minimum(10),
+		maximum(3000), chunkSize(192512), chunkCount(4), variant(-1), mode(0), flags(0) {}
+};
+
 class BeStream;
 BeStream *beLsStreamCreate(const char *url);
 

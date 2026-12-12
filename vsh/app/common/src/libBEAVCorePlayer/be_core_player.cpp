@@ -1,0 +1,385 @@
+#include "be_core_player.h"
+#include "be_stream.h"
+#include "be_ts_engine.h"
+#include "be_ls_stream.h"
+#include "be_stream_info.h"
+#include "be_os.h"
+#include "be_log.h"
+
+bool BeCorePlayer::IsActive()
+{
+	if (m_engine) {
+		int state = m_engine->GetState();
+		return state != 0 && !(state & BE_PLAYER_ENGINE_STATE_STOPPED);
+	}
+	if (HasStreamPlayer()) {
+		int state = m_streamPlayer->GetState();
+		return state != 0 && !(state & BE_PLAYER_ENGINE_STATE_STOPPED);
+	}
+	return false;
+}
+
+__attribute__((noinline))
+bool BeCorePlayer::IsPlaying()
+{
+	if (m_engine)
+		return (m_engine->GetState() & BE_PLAYER_ENGINE_STATE_PLAYING) != 0;
+	if (HasStreamPlayer())
+		return (m_streamPlayer->GetState() & BE_PLAYER_ENGINE_STATE_PLAYING) != 0;
+	return false;
+}
+
+bool BeCorePlayer::IsSizeUnknown()
+{
+	if (m_engine) {
+		if (m_engine->GetStream() && m_engine->GetStream()->GetSize() != -1)
+			return false;
+	} else if (HasStreamPlayer()) {
+		if (m_streamPlayer->GetStream() && m_streamPlayer->GetStream()->GetSize() != -1)
+			return false;
+	}
+	return true;
+}
+
+int BeCorePlayer::GetState()
+{
+	if (m_engine) {
+		if (m_buffering)
+			return m_engine->GetState() | 0x10;
+		return m_engine->GetState();
+	}
+	if (HasStreamPlayer())
+		return m_streamPlayer->GetState();
+	return 0;
+}
+
+BePayload *BeCorePlayer::GetAudioInfo()
+{
+	BePayload *info = 0;
+	if (m_engine)
+		info = m_engine->GetAudioInfo();
+	else if (HasStreamPlayer())
+		info = m_streamPlayer->GetAudioInfo();
+	return info;
+}
+
+SceUInt32 BeCorePlayer::GetPositionMs()
+{
+	if (m_engine)
+		return (SceUInt64)m_engine->GetPosition() / 1000;
+	if (HasStreamPlayer())
+		return (SceUInt64)m_streamPlayer->GetPosition() / 1000;
+	return 0;
+}
+
+SceUInt32 BeCorePlayer::GetDurationMs()
+{
+	if (m_engine)
+		return (SceUInt64)m_engine->GetDuration() / 1000;
+	if (HasStreamPlayer())
+		return (SceUInt64)m_streamPlayer->GetDuration() / 1000;
+	return 0;
+}
+
+int BeCorePlayer::GetPlaySpeed()
+{
+	if (!m_engine || m_buffering)
+		return BE_PLAYER_ENGINE_SPEED_NORMAL;
+	return m_engine->GetPlaySpeed();
+}
+
+bool BeCorePlayer::SeekSeconds(int seconds)
+{
+	if (!m_engine || m_buffering)
+		return false;
+	return m_engine->SeekSeconds(seconds);
+}
+
+bool BeCorePlayer::SetPlaySpeed(int speed, int position)
+{
+	if (!m_engine || m_buffering)
+		return false;
+	if (m_type == 1 && m_normalSpeedOnly)
+		return m_engine->SetPlaySpeed(BE_PLAYER_ENGINE_SPEED_NORMAL, position);
+	return m_engine->SetPlaySpeed(speed, position);
+}
+
+bool BeCorePlayer::SeekStopped(int position)
+{
+	if (!m_engine || m_buffering)
+		return false;
+	return m_engine->SeekStopped(position);
+}
+
+bool BeCorePlayer::IsPlayable()
+{
+	if (m_engine)
+		return m_engine->IsPlayable();
+	if (HasStreamPlayer())
+		return m_streamPlayer->IsPlayable();
+	return false;
+}
+
+bool BeCorePlayer::Start()
+{
+	if (m_engine)
+		return m_engine->Start();
+	if (HasStreamPlayer())
+		return m_streamPlayer->Start();
+	return false;
+}
+
+bool BeCorePlayer::Close()
+{
+	if (m_engine)
+		return m_engine->Close();
+	if (HasStreamPlayer())
+		return m_streamPlayer->Close();
+	return false;
+}
+
+bool BeCorePlayer::Stop()
+{
+	if (m_engine)
+		return m_engine->Stop();
+	if (HasStreamPlayer())
+		return m_streamPlayer->Stop();
+	return false;
+}
+
+bool BeCorePlayer::Resume()
+{
+	if (IsPlaying())
+		return true;
+	bool success = false;
+	if (m_engine && !m_buffering)
+		success = m_engine->Resume();
+	else if (HasStreamPlayer())
+		success = m_streamPlayer->Resume();
+	if (success)
+		m_pauseRequested = false;
+	return success;
+}
+
+bool BeCorePlayer::Pause()
+{
+	if (!IsPlaying())
+		return true;
+	bool success = false;
+	if (m_engine && !m_buffering)
+		success = m_engine->Pause();
+	else if (HasStreamPlayer())
+		success = m_streamPlayer->Pause();
+	if (success)
+		m_pauseRequested = true;
+	return success;
+}
+
+bool BeCorePlayer::TogglePause()
+{
+	return IsPlaying() ? Pause() : Resume();
+}
+
+SceInt64 BeCorePlayer::GetStreamSize()
+{
+	if (m_engine && m_engine->GetStream())
+		return m_engine->GetStream()->GetSize();
+	if (HasStreamPlayer() && m_streamPlayer->GetStream())
+		return m_streamPlayer->GetStream()->GetSize();
+	return -1;
+}
+
+bool BeCorePlayer::GetVideoInfo(BePlayerVideoInfo *info)
+{
+	info->data = 0;
+	if (!m_engine)
+		return false;
+	bool success = m_engine->GetVideoInfo(info);
+	if (m_monitorBuffer) {
+		SceUInt64 position = m_engine->GetPosition();
+		if (m_buffering) {
+			if (m_bufferedBytes >= m_totalBytes || position + m_bufferSeconds * 1000000 <= m_bufferEnd) {
+				m_buffering = false;
+				if (m_pauseRequested)
+					m_engine->Pause();
+				else
+					m_engine->Resume();
+			}
+		} else if (m_bufferedBytes < m_totalBytes && position + m_bufferSeconds * 1000000 > m_bufferEnd) {
+			m_buffering = true;
+			m_engine->Resume();
+		}
+	}
+	return success;
+}
+
+int BeCorePlayer::Reset()
+{
+	m_pauseRequested = false;
+	m_bufferActive = false;
+	m_buffering = false;
+	m_bufferEnd = 0;
+	m_bufferStart = 0;
+	if (m_bufferThread) {
+		m_bufferRunning = false;
+		beOsThreadJoin(m_bufferThread);
+		m_bufferThread = 0;
+	}
+	m_stream = 0;
+	if (m_tsEngine && m_tsEngine->GetState())
+		m_tsEngine->Close();
+	if (m_fileEngine && m_fileEngine->GetState())
+		m_fileEngine->Close();
+	if (m_streamPlayer && m_streamPlayer->GetState())
+		m_streamPlayer->Close();
+	if (m_mp4Engine && m_mp4Engine->GetState())
+		m_mp4Engine->Close();
+	if (m_streamInfo) {
+		delete m_streamInfo;
+		m_streamInfo = 0;
+	}
+	m_type = 0;
+	m_engine = 0;
+	m_normalSpeedOnly = false;
+	return 0;
+}
+
+bool BeCorePlayer::SetFrameMemory(int width, int height, int count, void *memory)
+{
+	if (!memory)
+		return false;
+	if (m_frameBuffers)
+		delete[] m_frameBuffers;
+	m_frameMemory = memory;
+	m_frameBuffers = 0;
+	m_maxWidth = width;
+	m_maxHeight = height;
+	m_frameBufferCount = count;
+	return true;
+}
+
+bool BeCorePlayer::SetFrameBuffers(int width, int height, int count, void *const *buffers)
+{
+	if (!buffers)
+		return false;
+	if (m_frameBuffers)
+		delete[] m_frameBuffers;
+	m_frameBuffers = new void *[count];
+	m_maxWidth = width;
+	m_maxHeight = height;
+	m_frameBufferCount = count;
+	for (int i = 0; i < count; ++i)
+		m_frameBuffers[i] = buffers[i];
+	return true;
+}
+
+bool BeCorePlayer::SetSourcePath(const char *path)
+{
+	if (!path || g_beClibStrlen(path) >= sizeof(m_sourcePath))
+		return false;
+	g_beClibMemset(m_sourcePath, 0, sizeof(m_sourcePath));
+	g_beClibMemcpy(m_sourcePath, path, g_beClibStrlen(path));
+	return true;
+}
+
+bool BeCorePlayer::SetCache(const char *path, SceInt64 size, int flags, int chunkSize, int priority)
+{
+	if (!path || g_beClibStrlen(path) >= sizeof(m_cachePath))
+		return false;
+	g_beClibMemset(m_cachePath, 0, sizeof(m_cachePath));
+	g_beClibMemcpy(m_cachePath, path, g_beClibStrlen(path));
+	m_cacheSize = size;
+	m_cacheFlags = flags;
+	m_chunkSize = chunkSize;
+	m_priority = priority;
+	return true;
+}
+
+bool BeCorePlayer::SetHttpConfig(const char *path)
+{
+	if (!path || g_beClibStrlen(path) >= sizeof(m_httpConfig))
+		return false;
+	g_beClibMemset(m_httpConfig, 0, sizeof(m_httpConfig));
+	g_beClibMemcpy(m_httpConfig, path, g_beClibStrlen(path));
+	return true;
+}
+
+bool BeCorePlayer::IsVideo(const char *url)
+{
+	if (!url || !g_beClibStrlen(url))
+		return false;
+	if (!g_beClibStrncmp(url, "ts://", 5) || !g_beClibStrncmp(url, "mp4://", 6))
+		return true;
+	if (!g_beClibStrncmp(url, "aac://", 6) || !g_beClibStrncmp(url, "mp3://", 6))
+		return false;
+	if (!g_beClibStrncmp(url, "pgdnmp4://", 10) && g_beClibStrlen(m_cachePath))
+		return true;
+	if (!g_beClibStrncmp(url, "dashmp4+", 8) || !g_beClibStrncmp(url, "gls_", 4))
+		return true;
+	if (!g_beClibStrncmp(url, "sw-", 3) || !g_beClibStrncmp(url, "swl-", 4) ||
+	    !g_beClibStrncmp(url, "swh-", 4))
+		return true;
+
+	const char *slash = g_beClibStrrchr(url, '/');
+	const char *query = g_beClibStrchr(slash, '?');
+	char *name = 0;
+	const char *extension = 0;
+	if (slash) {
+		if (query && query > slash + 1) {
+			SceSize size = query - slash;
+			name = (char *)beMalloc(size);
+			if (name) {
+				g_beClibMemset(name, 0, size);
+				g_beClibMemcpy(name, slash + 1, size - 1);
+				beLog(4, "[BECore] \x1b[32m\x1b[40msplit from query string [%s]\n\x1b[0m", name);
+				extension = g_beClibStrrchr(name, '.');
+			}
+		}
+		if (!extension)
+			extension = g_beClibStrrchr(slash, '.');
+	}
+	if (extension && g_beClibStrncasecmp(extension, ".ts", 4) &&
+	    g_beClibStrncasecmp(extension, ".mpg", 5) && g_beClibStrncasecmp(extension, ".m2ts", 6) &&
+	    g_beClibStrncasecmp(extension, ".mp4", 5) && g_beClibStrncasecmp(extension, ".m4v", 5) &&
+	    g_beClibStrncasecmp(extension, ".m4a", 5) && g_beClibStrncasecmp(extension, ".m3u8", 6)) {
+		if (!g_beClibStrncasecmp(extension, ".aac", 5) || !g_beClibStrncasecmp(extension, ".mp3", 5)) {
+			if (name)
+				beFree(name);
+			return false;
+		}
+		beLog(4, "[BECore] \x1b[32m\x1b[40munsupported video type [%s]\n\x1b[0m", extension);
+	}
+	if (name)
+		beFree(name);
+	return true;
+}
+
+bool BeCorePlayer::SetVariant(int mode, int argument, SceUInt32 minimum, SceUInt32 maximum)
+{
+	int variantMode;
+	switch (mode) {
+	case 0: variantMode = 0; break;
+	case 1: variantMode = 1; break;
+	case 2: variantMode = 3; break;
+	default: return false;
+	}
+	if (!m_liveOption) {
+		m_liveOption = new BeLsOption;
+		if (!m_liveOption)
+			return false;
+		m_liveOption->owner = this;
+		m_liveOption->chunkSize = 385024;
+		m_liveOption->chunkCount = 8;
+	}
+	m_liveOption->variantMode = variantMode;
+	m_liveOption->variantArg = argument;
+	m_liveOption->minimum = minimum;
+	m_liveOption->maximum = maximum;
+	return true;
+}
+
+void BeCorePlayer::SetDecoderMemory(SceInt64 offset, SceUInt64 size)
+{
+	m_decoderOffset = offset;
+	m_decoderSize = size;
+}
