@@ -132,9 +132,10 @@ class BeSeekRequest {
 public:
 	virtual ~BeSeekRequest() {}
 
-	SceUInt32 fields;		/* which of the next two the command carries */
+	SceUInt32 fields;		/* which of the next three the command carries */
 	int mode;
 	int timeMs;
+	int offsetMs;			/* from the played time */
 };
 
 class BeSeekMessage : public BeMessage {
@@ -226,7 +227,9 @@ public:
 
 #define BE_SEEK_HAS_MODE	0x1
 #define BE_SEEK_HAS_TIME	0x2
-/* a third mark the decoders take like the other two; no field goes with it */
+/* offsetMs: the seek goes that far from the played time; the decoders take it like the others */
 #define BE_SEEK_HAS_OTHER	0x4
+/* a mark the synchroniser keeps (BE_AVSYNC_SEEK_MARK) */
+#define BE_SEEK_MARK		0x8
 
 #endif
