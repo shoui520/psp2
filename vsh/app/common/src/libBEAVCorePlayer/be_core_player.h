@@ -11,10 +11,17 @@
 #include "be_pgdn_mp4_stream.h"
 
 class BeComponentInfo;
+class BePassThroughInfo;
 class BeTsEngine;
 class BeStreamInfo;
 class LsEventListener;
-class BeAvcProfileListener;
+/* The host's check of an AVC track's profile_idc << 16 | level_idc before the player offers it. */
+class BeAvcProfileListener {
+public:
+	virtual ~BeAvcProfileListener() {}
+	virtual bool IsPlayable(int profileLevel) = 0;
+};
+
 struct BeLsOption;
 
 struct BePlayerCache {
@@ -111,9 +118,42 @@ struct BePlayerVideoSignal {
 /* The alternate playback path has a separate event-listener vtable. */
 class BeAvsyncReady;
 
-class BeStreamPlayer : public BeEventListener {
+/* The interface kind the stream player answers GetInterface with. */
+#define BE_STREAM_PLAYER_KIND		110000
+
+/* The stream player's interface: its kind; Sony's binary keeps the base's vtable and destructors. */
+class BeStreamPlayerBase : public BeEventListener {
 public:
+	virtual ~BeStreamPlayerBase() {}
+
+	static int GetVersion()
+	{
+		return 1;
+	}
+
+	static bool IsKindOf(int kind)
+	{
+		return kind == BE_STREAM_PLAYER_KIND;
+	}
+
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->kind = BE_STREAM_PLAYER_KIND;
+		iface->getVersion = GetVersion;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
+};
+
+class BeStreamPlayer : public BeStreamPlayerBase {
+public:
+	BeStreamPlayer();
 	virtual ~BeStreamPlayer();
+
+	virtual bool OnEvent(BeObject *sender, BeEvent *event);
 	virtual bool Open(const char *url, const BePlayerEngineParam *param);
 	virtual bool Open(BeStream *stream, bool closeStream);
 	virtual bool Start();
@@ -122,18 +162,58 @@ public:
 	virtual bool Resume();
 	virtual bool Stop();
 	virtual bool SetMute(int track, bool mute);
-	virtual bool IsPlayable() = 0;
-	virtual int GetState() = 0;
+	virtual bool IsPlayable()
+	{
+		return true;
+	}
+	virtual int GetState()
+	{
+		return m_state;
+	}
 	virtual BePayload *GetAudioInfo();
-	virtual BeObject *GetStreamEventSource() = 0;
-	virtual SceInt64 GetPosition() = 0;
+	virtual const char *GetUrl()
+	{
+		return m_stream != 0 ? m_stream->GetUrl() : 0;
+	}
+	virtual SceInt64 GetPosition()
+	{
+		return m_position;
+	}
 	virtual SceInt64 GetDuration();
-	virtual BeStream *GetStream() = 0;
+	virtual BeStream *GetStream()
+	{
+		return m_stream;
+	}
+	/* The output port of a stream source and the input port of a video frame buffer. */
+	BePortBase *CreateStreamOutputPort(BeAvComponent *component);
+	BePortBase *CreateVframebufPort(BeAvComponent *vframebuf);
 	bool GetDemuxInfo(BeComponentInfo *info);
 	bool GetAubufInfo(BeComponentInfo *info);
 	bool GetAframebufInfo(BeComponentInfo *info);
 
+	static void DeleteComponent(BeAvComponent *component)
+	{
+		if (component != 0)
+			delete component;
+	}
+	/* The audio kind of the next stream opened (BE_STREAM_KIND_AAC or BE_STREAM_KIND_MP3). */
+	void SetStreamKind(int kind)
+	{
+		m_streamKind = kind;
+	}
+
 private:
+	/* Connects the port a component offers to the component its kind asks for. */
+	bool ConnectPort(BeAvComponent *sender, BePortEventData *data);
+	/* Closes a component of the graph and deletes it from the component list. */
+	void DropComponent(BeAvComponent **slot)
+	{
+		if (*slot != 0) {
+			(*slot)->Close();
+			m_components.Remove(*slot, true);
+			*slot = 0;
+		}
+	}
 	bool CloseComponents();
 	BePortBase *CreateSourcePort(BeAvComponent *source);
 	BePortBase *CreateDemuxPort(BeAvComponent *demux);
@@ -177,11 +257,6 @@ private:
 	int m_streamKind;
 };
 
-class BeStreamDemuxInfo : public BeComponentInfo {
-public:
-	SceInt64 m_bitrate;
-};
-
 struct BePlayerRingbufInfo {
 	int size;
 	int level;
@@ -213,6 +288,19 @@ struct BePlayerBufferRange {
 
 struct BePlayerSeek {
 	int position;
+	bool success;
+};
+
+struct BePlayerStartMovie {
+	const char *url;
+	bool start;
+	bool success;
+};
+
+struct BePlayerStartMovieWithType {
+	int type;
+	const char *url;
+	bool start;
 	bool success;
 };
 
@@ -291,6 +379,7 @@ struct BeListenerRequest {
 
 class BeCorePlayer : public BeTsListener, public BeMovieListener, public BePgdnMp4Listener, public BeParamProvider {
 public:
+	BeCorePlayer();
 	virtual ~BeCorePlayer();
 	virtual void OnPatParsed(BePlayerEngine *engine, int count, int *programNumbers);
 	virtual void OnProgramLost(BePlayerEngine *engine, int programNumber);
@@ -319,6 +408,9 @@ public:
 
 	bool Open(int type, const char *url, const BePlayerEngineParam *param);
 	bool Open(int type, BeStream *stream, bool closeStream, const BePlayerEngineParam *param);
+	bool StartMovie(const char *url, bool start);
+	bool StartMovie(int type, const char *url, bool start);
+	bool IsSupportedSamplingRate(SceUInt32 rate);
 	bool NextAudioTrack();
 	bool PreviousAudioTrack();
 	bool GetCaptionText(char *text, int size, SceUInt64 *pts);
@@ -371,6 +463,13 @@ public:
 	static int QueryBufferRange(BeCorePlayer *player, BePlayerBufferRange *range);
 
 private:
+	bool OpenMp4(const char *url, bool start);
+	bool OpenAudio(const char *url, bool start);
+	bool OpenDash(const char *url, bool start);
+	bool OpenTs(const char *url, bool start, bool live, bool gls);
+	void UpdatePlayableTime();
+	static int PlayableTimeThreadEntry(SceSize argSize, void *argBlock);
+
 	bool HasStreamPlayer() const
 	{
 		return m_streamPlayer && (m_type == BE_PLAYER_ENGINE_TYPE_MP4 ||
@@ -420,7 +519,7 @@ private:
 	BeRingbufInfo *m_ringbufInfo;
 	BeTsdecInfo *m_tsInfo;
 	BeIsobmfdecInfo *m_mp4Info;
-	BeStreamDemuxInfo *m_streamDemuxInfo;
+	BePassThroughInfo *m_passThroughInfo;
 	BeAubufInfo *m_aubufInfo[2];
 	BeAframebufInfo *m_aframebufInfo;
 	BeVframebufInfo *m_vframebufInfo;

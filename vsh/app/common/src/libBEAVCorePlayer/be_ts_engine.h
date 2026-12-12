@@ -79,13 +79,13 @@ public:
 	/* The program the engine played is not in the new PAT. */
 	virtual void OnProgramLost(BePlayerEngine *engine, int programNumber) = 0;
 	/* The selector of the streams to play, or 0 to leave the demultiplexer's choice. */
-	virtual BeTsStreamSelector *GetStreamSelector() = 0;
-	virtual void CheckStreamType(SceUInt8 streamType, int *avStreamType) = 0;
-	virtual void CheckStreamTypeEx(SceUInt8 streamType, int *avStreamType, SceInt16 pid,
-		const SceUInt8 *descriptors, int descriptorLength) = 0;
+	virtual BeTsStreamSelector *GetStreamSelector() { return 0; }
+	virtual bool CheckStreamType(SceUInt8 streamType, int *avStreamType) { return true; }
+	virtual bool CheckStreamTypeEx(SceUInt8 streamType, int *avStreamType, SceInt16 pid,
+		const SceUInt8 *descriptors, int descriptorLength) { return true; }
 	/* The reference frames the video decoder is to keep. */
-	virtual int GetRefFrames() = 0;
-	virtual void OnCaptionData(SceUInt16 service, SceUInt16 size, const void *data) = 0;
+	virtual int GetRefFrames() { return BE_TS_ENGINE_REF_FRAMES; }
+	virtual void OnCaptionData(SceUInt16 service, SceUInt16 size, const void *data) {}
 };
 
 /*

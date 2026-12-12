@@ -2,10 +2,9 @@
  * SceBEAVCorePlayer's exports: the host's setup calls (allocators, log mask, thread affinity, the
  * LS stream's timeouts and HTTP plugin) and the player API.
  *
- * The exports carry their NID names. Placeholders remain for the exports not written yet.
+ * The exports carry their NID names.
  */
 
-#include <skeleton.h>
 #include <stdarg.h>
 #include <kernel/modulemgr.h>
 #include "be_log.h"
@@ -84,8 +83,11 @@ void SceBEAVCorePlayer_14FF6F85(int affinity)
 	beOsSetThreadAffinity(affinity);
 }
 
-STUB(SceBEAVCorePlayer_1D8CF5C8)
-STUB(SceBEAVCorePlayer_55D39AE7)
+BeCorePlayer *SceBEAVCorePlayer_1D8CF5C8(void)
+{
+	return new BeCorePlayer;
+}
+
 void SceBEAVCorePlayer_B7CB37ED(BeCorePlayer *player)
 {
 	delete player;
@@ -101,28 +103,27 @@ bool SceBEAVCorePlayer_EC2E1931(void)
 
 bool SceBEAVCorePlayer_F71D6812(int index, ...)
 {
+	BeParam value;
 	va_list args;
-	int value;
 
 	va_start(args, index);
 	switch (index) {
 	case 0: case 2: case 4: case 5: case 6: case 8: case 10: case 12:
 	case 14: case 15: case 16: case 17: case 21: case 22: case 24:
-		value = va_arg(args, SceUInt32);
+		value.value = va_arg(args, SceUInt32);
 		break;
 	case 1: case 3: case 7: case 9: case 11: case 13: case 23: case 25:
 	case 26: case 27: case 28: case 29: case 30: case 31:
-		value = va_arg(args, int);
+		value.value = va_arg(args, int);
 		break;
 	case 18: case 19: case 20: case 32:
-		value = static_cast<SceUInt8>(va_arg(args, int));
+		value.flag = static_cast<SceUInt8>(va_arg(args, int));
 		break;
 	default:
-		va_end(args);
 		return true;
 	}
 	va_end(args);
-	return beParamSet(index, value);
+	return beParamSet(index, value.value);
 }
 
 /* The firmware clears its local argument slot and reports whether the index is valid.

@@ -57,6 +57,8 @@ public:
 #define BE_PARAM_MP3DEC_INIT_WITH_UNMAP_MEM	20
 #define BE_PARAM_AFRAMEBUF_SIZE			21
 #define BE_PARAM_ISOBMFDEC_DMUX_ORDER		22
+#define BE_PARAM_PLAYABLE_TIME_THREAD_PRIORITY	23	/* the core player's playable-time thread */
+#define BE_PARAM_PLAYABLE_TIME_THREAD_STACK_SIZE 24
 #define BE_PARAM_ISOBMFDEC_START_TIMEOUT	26
 #define BE_PARAM_AUDIO_START_LEVEL		29	/* the TS engine's AU buffer levels to play from */
 #define BE_PARAM_VIDEO_START_LEVEL		30

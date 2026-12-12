@@ -114,6 +114,7 @@ public:
 		decoderMemoryOffset = 0;
 		decoderMemorySize = 0;
 		bufferTime = 0;
+		type = 0;
 	}
 
 	virtual ~BePlayerEngineParam() {}

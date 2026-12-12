@@ -53,6 +53,14 @@ public:
 	int GetSpsTotalLength();
 	/* The sequence parameter set's NAL unit and its length; 0 when there is none. */
 	const uint8_t *GetSps(int index, int *length);
+	/*
+	 * The frames the decoder must hold for the sequence parameter set: the VUI's
+	 * bitstream restriction value Sony reads (see the definition), else
+	 * max_num_ref_frames, else -1. Nothing calls these.
+	 */
+	int GetDpbFrames(int index, int *refFrames, int *dpbFrames);
+	/* The most any of the sequence parameter sets needs, or -1. */
+	int GetMaxDpbFrames();
 
 	/* The number of picture parameter sets; -1 without a box. */
 	int GetPpsCount();

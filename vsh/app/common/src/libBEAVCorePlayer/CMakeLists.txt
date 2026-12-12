@@ -29,7 +29,11 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 	ls_util.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
@@ -43,6 +47,7 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 # this libsnc's 64-bit helpers carry stack guards
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64mod.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
 # the stream library's plugins, SimpleVITAHttp and the player's HTTP stream
@@ -163,7 +168,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_passthrough_property.cpp
 	be_pgdn_mp4_stream.cpp
 )
-set_source_files_properties(be_pgdn_mp4_stream.cpp be_isobmfdec.cpp be_tsidx_adapter.cpp PROPERTIES
+set_source_files_properties(be_core_player.cpp be_pgdn_mp4_stream.cpp be_isobmfdec.cpp be_tsidx_adapter.cpp PROPERTIES
 	COMPILE_DEFINITIONS "sceKernelExitThread=SceThreadmgrCoredumpTime_sceKernelExitThread")
 
 # the components at 0x81090000..0x810b0000: the MP4 tracks' codec configurations

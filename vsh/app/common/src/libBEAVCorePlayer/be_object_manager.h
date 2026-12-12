@@ -25,10 +25,13 @@
 /* The host's event handler: the component's interface and the event's. */
 typedef int (*BeEventHandler)(BeInterface *source, BeInterface *event);
 
-class BeObjectManager : public BeNamedObject {
+/*
+ * The manager as the host sees it through its interface: the kind, the lookup and the event
+ * handler. Sony's binary keeps the base's own vtable and destructors.
+ */
+class BeObjectManagerBase : public BeNamedObject {
 public:
-	BeObjectManager();
-	virtual ~BeObjectManager();
+	virtual ~BeObjectManagerBase() {}
 
 	static int GetVersion()
 	{
@@ -50,6 +53,15 @@ public:
 		iface->isKindOf = IsKindOf;
 		return true;
 	}
+
+	virtual BeObject *Find(int kind) = 0;
+	virtual bool SetEventHandler(BeEventHandler handler) = 0;
+};
+
+class BeObjectManager : public BeObjectManagerBase {
+public:
+	BeObjectManager();
+	virtual ~BeObjectManager();
 
 	/* The object filed under kind, or 0. */
 	virtual BeObject *Find(int kind);

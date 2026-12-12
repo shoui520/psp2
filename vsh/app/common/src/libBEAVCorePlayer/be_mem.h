@@ -22,6 +22,8 @@ public:
 
 void beSetAllocator(BeAllocFunc allocFunc, BeMemalignFunc memalignFunc, BeFreeFunc freeFunc);
 void beSetMemAvailableFunc(BeMemAvailableFunc func);
+/* Unused in the player: reports a fixed 64 KiB block as available. */
+SceSize beGetMemBlockSize(int heap, SceSize *size);
 void *beMalloc(SceSize size);
 void *beMemalign(SceSize alignment, SceSize size);
 void beFree(void *pointer);

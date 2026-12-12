@@ -2,8 +2,10 @@
 #include "be_core_player.h"
 #include "be_adec.h"
 #include "be_vdec.h"
+#include "be_passthrough.h"
 
 #define BE_PLAYER_INVALID_ARGUMENT (-3)
+#define BE_PLAYER_UNKNOWN_COMMAND (-2)
 
 int BeCorePlayer::SetRefFrames(BeCorePlayer *player, const int *frames)
 {
@@ -534,7 +536,7 @@ int BeCorePlayer::QueryComponent(BeCorePlayer *player, BePlayerComponentQuery *q
 			return 0;
 		case 3:
 		case 4:
-			*rate = static_cast<BeStreamDemuxInfo *>(info)->m_bitrate;
+			*rate = static_cast<BePassThroughInfo *>(info)->m_bitrate;
 			return 0;
 		default:
 			return -1;
@@ -635,6 +637,30 @@ int bePlayerOpenUrl(BeCorePlayer *player, BePlayerOpenUrl *command)
 	return 0;
 }
 
+int bePlayerStartMovie(BeCorePlayer *player, BePlayerStartMovie *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->StartMovie(command->url, command->start);
+	return 0;
+}
+
+int bePlayerStartMovieWithType(BeCorePlayer *player, BePlayerStartMovieWithType *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	int type = 0;
+	switch (command->type) {
+	case 1: type = 1; break;
+	case 2: type = 2; break;
+	case 3: type = 3; break;
+	case 4: type = 4; break;
+	case 5: type = 5; break;
+	}
+	command->success = player->StartMovie(type, command->url, command->start);
+	return 0;
+}
+
 int bePlayerOpenStream(BeCorePlayer *player, BePlayerOpenStream *command)
 {
 	if (!player || !command)
@@ -649,4 +675,181 @@ int bePlayerOpenStream(BeCorePlayer *player, BePlayerOpenStream *command)
 	}
 	command->success = player->Open(type, command->stream, command->closeStream, command->param);
 	return 0;
+}
+
+/* The player API: one command and its argument block, answered with the handler's result. */
+extern "C" int SceBEAVCorePlayer_55D39AE7(BeCorePlayer *player, int command, void *argument)
+{
+	int result = BE_PLAYER_UNKNOWN_COMMAND;
+
+	switch (command) {
+	case 0:
+		result = bePlayerSetFrameMemory(player, static_cast<BePlayerFrameBuffers *>(argument));
+		break;
+	case 1:
+		result = bePlayerSetFrameBuffers(player, static_cast<BePlayerFrameBuffers *>(argument));
+		break;
+	case 2:
+		result = BeCorePlayer::SetRefFrames(player, static_cast<const int *>(argument));
+		break;
+	case 3:
+		result = bePlayerSetSourcePath(player, static_cast<BePlayerPath *>(argument));
+		break;
+	case 4:
+		result = bePlayerSetCache(player, static_cast<BePlayerCache *>(argument));
+		break;
+	case 5:
+		result = bePlayerSetHttpConfig(player, static_cast<BePlayerPath *>(argument));
+		break;
+	case 6:
+		result = bePlayerIsVideo(player, static_cast<BePlayerPath *>(argument));
+		break;
+	case 7:
+		result = bePlayerStartMovie(player, static_cast<BePlayerStartMovie *>(argument));
+		break;
+	case 8:
+		result = bePlayerStartMovieWithType(player, static_cast<BePlayerStartMovieWithType *>(argument));
+		break;
+	case 9:
+		result = bePlayerReset(player);
+		break;
+	case 10:
+		result = bePlayerIsActive(player, static_cast<bool *>(argument));
+		break;
+	case 11:
+		result = bePlayerIsPlaying(player, static_cast<bool *>(argument));
+		break;
+	case 12:
+		result = bePlayerIsSizeUnknown(player, static_cast<bool *>(argument));
+		break;
+	case 13:
+		result = bePlayerGetState(player, static_cast<int *>(argument));
+		break;
+	case 14:
+		result = bePlayerOpenUrl(player, static_cast<BePlayerOpenUrl *>(argument));
+		break;
+	case 15:
+		result = bePlayerOpenStream(player, static_cast<BePlayerOpenStream *>(argument));
+		break;
+	case 16:
+		result = bePlayerStart(player, static_cast<bool *>(argument));
+		break;
+	case 17:
+		result = bePlayerClose(player, static_cast<bool *>(argument));
+		break;
+	case 18:
+		result = bePlayerPause(player, static_cast<bool *>(argument));
+		break;
+	case 19:
+		result = bePlayerResume(player, static_cast<bool *>(argument));
+		break;
+	case 20:
+		result = bePlayerStop(player, static_cast<bool *>(argument));
+		break;
+	case 21:
+		result = bePlayerGetAudioFrame(player, static_cast<BePlayerFrameRequest<BePlayerAudioFrame> *>(argument));
+		break;
+	case 22:
+		result = bePlayerGetVideoFrame(player, static_cast<BePlayerFrameRequest<BePlayerVideoFrame> *>(argument));
+		break;
+	case 23:
+		result = bePlayerGetCaptionText(player, static_cast<BePlayerCaptionText *>(argument));
+		break;
+	case 24:
+		result = bePlayerGetPositionMs(player, static_cast<SceUInt32 *>(argument));
+		break;
+	case 25:
+		result = bePlayerGetDurationMs(player, static_cast<SceUInt32 *>(argument));
+		break;
+	case 26:
+		result = bePlayerGetPlaySpeed(player, static_cast<int *>(argument));
+		break;
+	case 27:
+		result = bePlayerSeekSeconds(player, static_cast<BePlayerSeek *>(argument));
+		break;
+	case 28:
+		result = bePlayerSetPlaySpeed(player, static_cast<BePlayerSpeed *>(argument));
+		break;
+	case 29:
+		result = bePlayerSeekStopped(player, static_cast<BePlayerSeek *>(argument));
+		break;
+	case 30:
+		result = BeCorePlayer::QueryType(player, static_cast<int *>(argument));
+		break;
+	case 31:
+		result = bePlayerResumePlayback(player, static_cast<bool *>(argument));
+		break;
+	case 32:
+		result = bePlayerPausePlayback(player, static_cast<bool *>(argument));
+		break;
+	case 33:
+		result = bePlayerTogglePause(player);
+		break;
+	case 34:
+		result = bePlayerPreviousAudioTrack(player, static_cast<bool *>(argument));
+		break;
+	case 35:
+		result = bePlayerNextAudioTrack(player, static_cast<bool *>(argument));
+		break;
+	case 36:
+		result = bePlayerGetStreamSize(player, static_cast<SceInt64 *>(argument));
+		break;
+	case 37:
+		result = BeCorePlayer::QueryBufferEnd(player, static_cast<SceUInt64 *>(argument));
+		break;
+	case 38:
+		result = BeCorePlayer::QueryBufferRange(player, static_cast<BePlayerBufferRange *>(argument));
+		break;
+	case 39:
+		result = bePlayerGetBufferPercent(player, static_cast<int *>(argument));
+		break;
+	case 40:
+		result = BeCorePlayer::QueryComponent(player, static_cast<BePlayerComponentQuery *>(argument));
+		break;
+	case 41:
+		result = bePlayerGetAudioTrackCount(player, static_cast<int *>(argument));
+		break;
+	case 42:
+		result = bePlayerGetAudioTracks(player, static_cast<BePlayerAudioList *>(argument));
+		break;
+	case 43:
+		result = bePlayerGetCaptionTrackCount(player, static_cast<int *>(argument));
+		break;
+	case 44:
+		result = bePlayerGetCaptionTracks(player, static_cast<BePlayerCaptionList *>(argument));
+		break;
+	case 45:
+		result = bePlayerSetTracks(player, static_cast<BePlayerTracks *>(argument));
+		break;
+	case 46:
+		result = bePlayerGetCaptionDelay(player, static_cast<int *>(argument));
+		break;
+	case 47:
+		result = bePlayerSetCaptionDelay(player, static_cast<BePlayerCaptionDelay *>(argument));
+		break;
+	case 48:
+		result = BeCorePlayer::SetEventListener(player,
+			static_cast<BeListenerRequest<LsEventListener> *>(argument));
+		break;
+	case 49:
+		result = BeCorePlayer::SetStreamListener(player, static_cast<BeListenerRequest<void> *>(argument));
+		break;
+	case 50:
+		result = BeCorePlayer::SetProfileListener(player,
+			static_cast<BeListenerRequest<BeAvcProfileListener> *>(argument));
+		break;
+	case 51:
+		result = bePlayerIsPlayable(player, static_cast<bool *>(argument));
+		break;
+	case 52:
+		result = bePlayerGetVideoSignal(player, static_cast<BePlayerVideoSignal *>(argument));
+		break;
+	case 53:
+		result = bePlayerSetVariant(player, static_cast<BePlayerVariant *>(argument));
+		break;
+	case 54:
+		result = bePlayerSetDecoderMemory(player, static_cast<BePlayerDecoderMemory *>(argument));
+		break;
+	}
+	return result;
 }

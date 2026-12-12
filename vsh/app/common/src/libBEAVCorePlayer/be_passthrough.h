@@ -55,6 +55,13 @@ public:
 
 class BePassThroughInfo : public BeComponentInfo {
 public:
+	BePassThroughInfo()
+	{
+		m_bitrate = 0;
+		m_readSize = 0;
+		m_kind = BE_KIND_USERDEF + 1;
+	}
+
 	SceInt64 m_bitrate;
 	int m_readSize;
 };

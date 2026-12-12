@@ -8,6 +8,12 @@ static BeMemalignFunc s_memalignFunc = 0;
 static BeFreeFunc s_freeFunc = 0;
 BeMemAvailableFunc g_beMemAvailableFunc = 0;
 
+SceSize beGetMemBlockSize(int heap, SceSize *size)
+{
+	*size = 0x10000;
+	return 0x10000;
+}
+
 void *BeMemObject::operator new(SceSize size)
 {
 	return s_allocFunc(size);

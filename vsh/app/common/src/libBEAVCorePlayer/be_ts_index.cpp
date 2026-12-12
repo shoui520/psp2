@@ -6,6 +6,11 @@
 #include "be_param.h"
 #include "be_ts_index.h"
 
+void BeTsIndexEntry::Reset()
+{
+	Clear();
+}
+
 /* Reverse the bytes of a value in place: the index file is big-endian. */
 static inline void beTsIndexSwap64(void *value)
 {

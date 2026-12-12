@@ -271,8 +271,14 @@ typedef BeNamedObject *(*BePluginCreator)(int kind, SceUInt64 tag);
 /* The creators of one kind, by tag. */
 typedef BeHashMap<SceUInt64, BePluginCreator> BePluginTagMap;
 
+/* The registry's base; Sony's binary keeps its vtable and destructors and nothing else. */
+class BePluginRegistryBase : public BeNamedObject {
+public:
+	virtual ~BePluginRegistryBase() {}
+};
+
 /* The creators by kind and tag, shared through the object manager under BE_PLUGIN_REGISTRY_KIND. */
-class BePluginRegistry : public BeNamedObject {
+class BePluginRegistry : public BePluginRegistryBase {
 public:
 	/* A plugin from the creator for kind and tag, or from the generic one; 0 without either. */
 	BePlugin *Create(int kind, SceUInt64 tag);

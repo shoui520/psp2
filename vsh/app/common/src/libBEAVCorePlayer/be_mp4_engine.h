@@ -68,14 +68,14 @@ public:
 	/* Marks the tracks to play in selections; false leaves the choice to the engine. */
 	virtual bool SelectTracks(BePlayerEngine *engine, int count, BeIsobmfdecTrackInfo *tracks,
 		BeTrackSelection *selections) = 0;
-	virtual void OnNoMovieBox(BePlayerEngine *engine, SceUInt64 fileSize) = 0;
-	virtual void OnNoMemory(BePlayerEngine *engine, SceSize needed, SceSize available) = 0;
-	virtual void OnDecodeError(BePlayerEngine *engine, int streamKind, int error) = 0;
-	virtual void OnFileIoError(BePlayerEngine *engine, const char *url, int size) = 0;
+	virtual void OnNoMovieBox(BePlayerEngine *engine, SceUInt64 fileSize) {}
+	virtual void OnNoMemory(BePlayerEngine *engine, SceSize needed, SceSize available) {}
+	virtual void OnDecodeError(BePlayerEngine *engine, int streamKind, int error) {}
+	virtual void OnFileIoError(BePlayerEngine *engine, const char *url, int size) {}
 	/* Whether size bytes from offset are in the host's buffer. */
-	virtual bool IsBuffered(BePlayerEngine *engine, SceUInt64 offset, SceUInt32 size) = 0;
+	virtual bool IsBuffered(BePlayerEngine *engine, SceUInt64 offset, SceUInt32 size) { return true; }
 	/* The reference frames the video decoder is to keep, or -1 to work them out. */
-	virtual int GetRefFrames() = 0;
+	virtual int GetRefFrames() { return BE_MP4_ENGINE_REF_FRAMES; }
 };
 
 class BeMp4EngineParam : public BePlayerEngineParam {
@@ -263,7 +263,29 @@ public:
 
 	/* The components' info: GetInfo of the ring buffer, the demultiplexer and the rest. */
 	bool GetRingbufInfo(BeComponentInfo *info);
+	/* The ring buffer put in front of the source on the next open; a temporary URL is copied. */
+	void SetRingbuf(bool use, int chunkSize, int size, int center, int flushWait, const char *tempUrl)
+	{
+		m_useRingbuf = use;
+		m_ringbufChunkSize = chunkSize;
+		m_ringbufSize = size;
+		m_ringbufCenter = center;
+		m_ringbufFlushWait = flushWait;
+		if (m_ringbufTempUrl != 0) {
+			beFree(m_ringbufTempUrl);
+			m_ringbufTempUrl = 0;
+		}
+		if (tempUrl != 0 && g_beClibStrlen(tempUrl) != 0) {
+			m_ringbufTempUrl = (char *)beMalloc(g_beClibStrlen(tempUrl) + 1);
+			g_beClibMemset(m_ringbufTempUrl, 0, g_beClibStrlen(tempUrl) + 1);
+			g_beClibMemcpy(m_ringbufTempUrl, tempUrl, g_beClibStrlen(tempUrl));
+		}
+	}
 	bool GetDemuxInfo(BeComponentInfo *info);
+	BeAvComponent *GetDemux()
+	{
+		return m_demux;
+	}
 	bool GetAubufInfo(int index, BeComponentInfo *info);
 	bool GetVframebufInfo(BeComponentInfo *info);
 	bool GetAframebufInfo(BeComponentInfo *info);

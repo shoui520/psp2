@@ -16,6 +16,43 @@
 #include "be_istreamsrc.h"
 #include "be_mport_property.h"
 #include "be_passthrough_property.h"
+#include "be_vdec.h"
+
+/* The MP3 decoder's "mp3-version" for a stream of MPEG audio. */
+#define BE_STREAM_PLAYER_MP3_VERSION	3
+
+BeStreamPlayer::BeStreamPlayer()
+{
+	m_stream = 0;
+	m_opened = false;
+	m_stateMutex = beOsMutexCreate();
+	m_mutex = beOsMutexCreate();
+	m_state = 0;
+	m_closeStream = true;
+	m_discarded = true;
+	m_position = 0;
+	m_source = 0;
+	m_demux = 0;
+	m_aubuf = 0;
+	m_decoder = 0;
+	m_aframebuf = 0;
+	m_avsync = 0;
+	m_sourcePort = 0;
+	m_audioPort = 0;
+	m_audioFrame = 0;
+	m_components.Init(5, DeleteComponent);
+	m_streamKind = BE_STREAM_KIND_AAC;
+}
+
+BeStreamPlayer::~BeStreamPlayer()
+{
+	if (m_opened)
+		Close();
+	m_components.Term(true);
+	m_stream = 0;
+	beOsMutexDelete(m_stateMutex);
+	beOsMutexDelete(m_mutex);
+}
 
 bool BeStreamPlayer::GetDemuxInfo(BeComponentInfo *info)
 {
@@ -902,4 +939,122 @@ BePortBase *BeStreamPlayer::CreateAvsyncOutputPort(BeAvComponent *component, BeA
 	} while (0);
 	delete properties;
 	return 0;
+}
+
+bool BeStreamPlayer::ConnectPort(BeAvComponent *sender, BePortEventData *data)
+{
+	BePortBase *input;
+
+	switch (data->descKind) {
+	case BE_KIND_AVSYNC: {
+		SceUInt64 dataId = data->port->GetProperties()->Find("avdataid")->GetValue(0)->value.uint64Value;
+
+		if (dataId != BE_AVDATAID_VFRAME && dataId != BE_AVDATAID_AFRAME)
+			return false;
+		if (m_avsync == 0) {
+			m_avsync = CreateAvsync(this);
+			if (m_avsync == 0)
+				return false;
+		}
+		input = CreateAvsyncPort(m_avsync, dataId);
+		if (input != 0 && BePortBase::Connect(data->port, input))
+			return true;
+		DropComponent(&m_avsync);
+		break;
+	}
+	case BE_KIND_AFRAMEBUF:
+		if (m_aframebuf == 0) {
+			m_aframebuf = CreateAframebuf(m_params.aframebufCount, m_params.aframebufHoldCount, this);
+			if (m_aframebuf == 0)
+				return false;
+		}
+		input = CreateAframebufPort(m_aframebuf);
+		if (input != 0 && BePortBase::Connect(data->port, input))
+			return true;
+		DropComponent(&m_aframebuf);
+		break;
+	case BE_KIND_AUBUF:
+		if (m_aubuf == 0) {
+			m_aubuf = CreateAubuf(m_streamKind, BE_AVDATAID_IGNBOUND, this);
+			if (m_aubuf == 0)
+				return false;
+		}
+		input = CreateAubufPort(m_aubuf);
+		if (input != 0 && BePortBase::Connect(data->port, input))
+			return true;
+		DropComponent(&m_aubuf);
+		break;
+	case BE_KIND_MP3DEC:
+		if (m_decoder == 0) {
+			m_decoder = CreateMp3Dec(BE_STREAM_PLAYER_MP3_VERSION, this);
+			if (m_decoder != 0) {
+				input = CreateDecoderPort(m_decoder);
+				if (input != 0 && BePortBase::Connect(data->port, input))
+					return true;
+				DropComponent(&m_decoder);
+			}
+		}
+		break;
+	case BE_KIND_AACDEC:
+		if (m_decoder == 0) {
+			BeProperty *aubuf;
+
+			/* An AU buffer that keeps the access units' bounds hands on raw AAC, the rest ADTS. */
+			if (sender != 0 && sender->m_properties != 0 &&
+			    sender->m_properties->Find("aubuf") != 0 &&
+			    sender->m_properties->Find("aubuf")->GetValue(0) != 0 &&
+			    sender->m_properties->Find("aubuf")->GetValue(0)->value.uint64Value != BE_AVDATAID_IGNBOUND)
+				m_decoder = CreateAacDec(0, this);
+			else
+				m_decoder = CreateAacDec(1, this);
+			if (m_decoder == 0)
+				return false;
+		}
+		input = CreateDecoderPort(m_decoder);
+		if (input != 0 && BePortBase::Connect(data->port, input))
+			return true;
+		DropComponent(&m_decoder);
+		break;
+	default:
+		break;
+	}
+	return false;
+}
+
+bool BeStreamPlayer::OnEvent(BeObject *sender, BeEvent *event)
+{
+	bool result = false;
+	uint32_t id = 0;
+
+	if (event != 0)
+		id = event->m_id;
+	switch (id) {
+	case BE_EVENT_LASTFRAME_DECODED:
+	case BE_EVENT_PROBE_CMD:
+		return true;
+	case BE_EVENT_AVSYNC_READY_OUT: {
+		BeAvsyncReady *ready = &static_cast<BeAvsyncReadyEvent *>(event)->m_data;
+
+		if (beStreamKindIsDemux(ready->streamKind))
+			m_audioPort = CreateAvsyncOutputPort(m_avsync, ready);
+		result = true;
+		break;
+	}
+	case BE_EVENT_PORT_TO_CONNECT:
+		ConnectPort(static_cast<BeAvComponent *>(sender), &static_cast<BePortEvent *>(event)->m_data);
+		return true;
+	default:
+		break;
+	}
+	return result;
+}
+
+BePortBase *BeStreamPlayer::CreateStreamOutputPort(BeAvComponent *component)
+{
+	return beCreateStreamPort(component, BE_MPORT_KIND_OUTPUT);
+}
+
+BePortBase *BeStreamPlayer::CreateVframebufPort(BeAvComponent *vframebuf)
+{
+	return beCreateStreamPort(vframebuf, BE_MPORT_KIND_INPUT, BE_AVDATAID_VFRAME);
 }

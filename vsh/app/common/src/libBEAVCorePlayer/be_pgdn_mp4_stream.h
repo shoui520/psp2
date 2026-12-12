@@ -27,7 +27,7 @@
  */
 class BePgdnMp4Listener {
 public:
-	virtual ~BePgdnMp4Listener();
+	virtual ~BePgdnMp4Listener() {}
 	virtual void SetTotalSize(SceUInt64 size) = 0;
 	virtual void SetDownloadedSize(SceUInt64 size) = 0;
 	virtual bool OnReadBegin() = 0;

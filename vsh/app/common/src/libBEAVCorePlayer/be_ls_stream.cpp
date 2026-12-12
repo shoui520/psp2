@@ -102,9 +102,14 @@ public:
 	virtual bool RequestStart(int position);
 	virtual int GetAverageBufferPercent();
 	virtual int GetSegmentStart();
+	bool SwitchBandwidthDown();
+	bool SwitchBandwidthUp();
+	int GetNextSegmentStart();
+	int GetPreviousSegmentStart();
 
 private:
 	bool StartSession(const char *url, int threshold);
+	void EndSession();
 	BeLsOption m_option;
 	bool m_opened;
 	bool m_failed;
@@ -193,6 +198,11 @@ bool BeLsStream::Open(const char *url, int perm, const BeStreamOption *option)
 	g_beClibStrncpy(m_url, url, sizeof(m_url));
 	lsHttpSetEventListener(m_option.listener);
 	return true;
+}
+
+/* Nothing calls it; the session ends with the player in Close. */
+void BeLsStream::EndSession()
+{
 }
 
 bool BeLsStream::IsOpen()
@@ -326,6 +336,104 @@ int BeLsStream::GetSegmentStart()
 	if (!result)
 		return segment.start;
 	return result == LS_ERROR_NO_SESSION ? m_buffered : -1;
+}
+
+/*
+ * The variant switches the player never calls: each moves to the next lower or higher
+ * bandwidth than the current variant's, or hands the choice back to the stream when there is
+ * none.
+ */
+bool BeLsStream::SwitchBandwidthDown()
+{
+	if (m_opened) {
+		SceUInt32 current = 0;
+		if (lsStreamGetVariantBandwidth(m_stream, -1, &current) == 0) {
+			SceUInt32 count = 0;
+			SceUInt32 bandwidths[32];
+			if (lsStreamGetVariantCount(m_stream, &count) == 0 &&
+			    lsStreamGetVariantBandwidths(m_stream, bandwidths, sizeof(bandwidths)) == 0) {
+				SceUInt32 target = current;
+				for (int index = count - 1; index >= 0; index--) {
+					if (current > bandwidths[index]) {
+						target = bandwidths[index];
+						break;
+					}
+				}
+				if (target == current) {
+					lsStreamSetVariant(m_stream, -1);
+					lsStreamSetBandwidth(m_stream, 0);
+					beLog(1, "[BECore] Bandwidth control restored to auto\n");
+				} else if (lsStreamSetBandwidth(m_stream, target) == 0) {
+					beLog(1, "[BECore] Bandwidth switched down to %6.2fKbps from %6.2fKbps\n",
+					      (float)target, (float)current);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+bool BeLsStream::SwitchBandwidthUp()
+{
+	if (m_opened) {
+		SceUInt32 current = 0;
+		if (lsStreamGetVariantBandwidth(m_stream, -1, &current) == 0) {
+			SceUInt32 count = 0;
+			SceUInt32 bandwidths[32];
+			if (lsStreamGetVariantCount(m_stream, &count) == 0 &&
+			    lsStreamGetVariantBandwidths(m_stream, bandwidths, sizeof(bandwidths)) == 0) {
+				SceUInt32 target = current;
+				for (SceUInt32 index = 0; index < count; index++) {
+					if (current < bandwidths[index]) {
+						target = bandwidths[index];
+						break;
+					}
+				}
+				if (target == current) {
+					lsStreamSetVariant(m_stream, -1);
+					lsStreamSetBandwidth(m_stream, 0);
+					beLog(1, "[BECore] Bandwidth control restored to auto\n");
+				} else if (lsStreamSetBandwidth(m_stream, target) == 0) {
+					beLog(1, "[BECore] Bandwidth switched up to %6.2fKbps from %6.2fKbps\n",
+					      (float)target, (float)current);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+/* The start of the segment after or before the one playing, in milliseconds, or -1. */
+int BeLsStream::GetNextSegmentStart()
+{
+	if (m_opened) {
+		int number = 0;
+		if (lsStreamGetSegmentNumber(m_stream, &number) == 0) {
+			LsStreamSegment segment;
+			SceSize size = sizeof(segment);
+			number++;
+			if (lsStreamDescribeSegment(m_stream, number, 0, &segment, &size) == 0)
+				return segment.start;
+		}
+	}
+	return -1;
+}
+
+int BeLsStream::GetPreviousSegmentStart()
+{
+	if (m_opened) {
+		int number = 0;
+		if (lsStreamGetSegmentNumber(m_stream, &number) == 0 && number != 0) {
+			LsStreamSegment segment;
+			number--;
+			SceSize size = sizeof(segment);
+			if (lsStreamDescribeSegment(m_stream, number, 0, &segment, &size) == 0)
+				return segment.start;
+		}
+	}
+	return -1;
 }
 
 BeStream *beLsStreamCreate(const char *url)

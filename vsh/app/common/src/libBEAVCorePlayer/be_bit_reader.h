@@ -9,10 +9,10 @@
 
 class BeBitReader {
 public:
-	BeBitReader(const uint8_t *data, uint32_t size)
+	__attribute__((always_inline)) BeBitReader(const uint8_t *data, uint32_t size)
 		: m_current(data), m_end(data + size), m_available(8) {}
 
-	uint32_t Read(int count)
+	__attribute__((always_inline)) uint32_t Read(int count)
 	{
 		uint32_t value = 0;
 		while (m_current < m_end && count > 0) {
@@ -39,7 +39,7 @@ public:
 		return copy.Read(count);
 	}
 
-	void Skip(int count)
+	__attribute__((always_inline)) void Skip(int count)
 	{
 		m_available -= count;
 		if (m_available <= 0) {
@@ -55,7 +55,7 @@ public:
 	}
 
 	/* An unsigned Exp-Golomb code, as the AVC parameter sets hold their fields. */
-	uint32_t ReadUe()
+	__attribute__((always_inline)) uint32_t ReadUe()
 	{
 		int zeros = 0;
 

@@ -48,6 +48,9 @@ typedef struct BeTsIndexEntry {
 		flags = 0;
 	}
 
+	/* Clear out of line; Sony's binary keeps it, nothing calls it. */
+	void Reset();
+
 	bool IsValid() const
 	{
 		return pts != 0 || offset != 0 || size != 0;

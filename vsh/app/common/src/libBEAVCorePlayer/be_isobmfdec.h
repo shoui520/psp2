@@ -271,6 +271,11 @@ public:
 /* What BE_MESSAGE_ISOBMFDEC_GET_AVC_PROFILE answers: the AVC track's profile class, 0 for none. */
 class BeIsobmfdecAvcProfileRequest {
 public:
+	BeIsobmfdecAvcProfileRequest()
+	{
+		profile = 0;
+	}
+
 	virtual ~BeIsobmfdecAvcProfileRequest() {}
 
 	int profile;
@@ -278,6 +283,11 @@ public:
 
 class BeIsobmfdecAvcProfileMessage : public BeMessage {
 public:
+	BeIsobmfdecAvcProfileMessage()
+	{
+		Renew(BE_MESSAGE_ISOBMFDEC_GET_AVC_PROFILE);
+	}
+
 	BeIsobmfdecAvcProfileRequest m_request;
 };
 
