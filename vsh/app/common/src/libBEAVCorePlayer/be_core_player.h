@@ -4,6 +4,9 @@
 
 #include "be_player_engine.h"
 #include "be_event.h"
+#include "be_ts_engine.h"
+#include "be_mp4_engine.h"
+#include "be_pgdn_mp4_stream.h"
 
 class BeComponentInfo;
 class BeTsEngine;
@@ -49,32 +52,6 @@ struct BePlayerDecoderMemory {
 	SceInt64 offset;
 	SceUInt64 size;
 	bool success;
-};
-
-struct BePlayerVideoInfo {
-	int index;
-	void *data;
-	SceUInt64 pts;
-	SceUInt8 interlaced;
-	SceUInt8 pictureFlags;
-	SceUInt16 pitch;
-	SceUInt16 width;
-	SceUInt16 height;
-	SceUInt8 available;
-	SceUInt8 hasPts;
-	SceUInt16 fieldCount;
-	SceUInt16 pictureType;
-	char pictureTiming[6];
-	SceUInt16 displayWidth;
-	SceUInt16 displayHeight;
-	SceUInt16 sarWidth;
-	SceUInt16 sarHeight;
-	SceUInt16 aspectWidth;
-	SceUInt16 aspectHeight;
-	char pictureMetadata[140];
-	BePayload *payload;
-	SceUInt8 pictureStatus;
-	SceUInt8 fieldOrder;
 };
 
 struct BePlayerVideoFrame {
@@ -166,9 +143,44 @@ struct BePlayerSpeed {
 	bool success;
 };
 
-class BeCorePlayer {
+struct BeDownloadSample {
+	SceInt64 bytes;
+	SceInt64 elapsed;
+};
+
+template <class Listener>
+struct BeListenerRequest {
+	Listener *listener;
+	bool success;
+};
+
+class BeCorePlayer : public BeTsListener, public BeMovieListener, public BePgdnMp4Listener, public BeParamProvider {
 public:
 	virtual ~BeCorePlayer();
+	virtual void OnPatParsed(BePlayerEngine *engine, int count, int *programNumbers);
+	virtual void OnProgramLost(BePlayerEngine *engine, int programNumber);
+	virtual int GetRefFrames() { return m_refFrames; }
+	virtual void OnCaptionData(SceUInt16 service, SceUInt16 size, const void *data);
+	virtual void OnHeaderParsed(BePlayerEngine *engine, bool parsed, SceUInt64 durationUs, BeIsobmfdecDataMap *map);
+	virtual bool SelectTracks(BePlayerEngine *engine, int count, BeIsobmfdecTrackInfo *tracks,
+		BeTrackSelection *selections);
+	virtual void OnNoMovieBox(BePlayerEngine *engine, SceUInt64 fileSize);
+	virtual void OnNoMemory(BePlayerEngine *engine, SceSize needed, SceSize available);
+	virtual void OnDecodeError(BePlayerEngine *engine, int streamKind, int error);
+	virtual void OnFileIoError(BePlayerEngine *engine, const char *url, int size);
+	virtual bool IsBuffered(BePlayerEngine *engine, SceUInt64 offset, SceUInt32 size);
+	virtual void SetTotalSize(SceUInt64 size) { m_totalBytes = size; }
+	virtual void SetDownloadedSize(SceUInt64 size);
+	virtual bool OnReadBegin();
+	virtual bool OnReadEnd(SceInt64 size);
+	virtual bool IsBuffering() { return m_buffering; }
+	virtual void OnOpen();
+	virtual int GetBufferPercent();
+	virtual bool GetParam(const char *name, BeAvComponent *component, BeEvent *event, BePropertyValue *value);
+
+	static int SetEventListener(BeCorePlayer *player, BeListenerRequest<LsEventListener> *request);
+	static int SetStreamListener(BeCorePlayer *player, BeListenerRequest<void> *request);
+	static int SetProfileListener(BeCorePlayer *player, BeListenerRequest<BeAvcProfileListener> *request);
 
 	int Reset();
 	bool SetFrameMemory(int width, int height, int count, void *memory);
@@ -200,7 +212,7 @@ public:
 	bool Pause();
 	bool TogglePause();
 
-	static int SetListenerId(BeCorePlayer *player, const int *id);
+	static int SetRefFrames(BeCorePlayer *player, const int *frames);
 	static int QueryType(BeCorePlayer *player, int *type);
 	static int QueryBufferEnd(BeCorePlayer *player, SceUInt64 *end);
 	static int QueryBufferRange(BeCorePlayer *player, BePlayerBufferRange *range);
@@ -212,12 +224,11 @@ private:
 					  m_type == BE_PLAYER_ENGINE_TYPE_MP4_STREAM);
 	}
 
-	/* Secondary interfaces and configuration preceding the selected engine. */
-	void *m_secondaryInterfaces[3];
+
 	int m_maxWidth;
 	int m_maxHeight;
 	int m_frameBufferCount;
-	int m_listenerId;
+	int m_refFrames;
 	void *m_frameMemory;
 	void **m_frameBuffers;
 	char m_sourcePath[128];
@@ -235,7 +246,7 @@ private:
 	BePlayerEngine *m_fileEngine;
 	BeStreamPlayer *m_streamPlayer;
 	BePlayerEngine *m_mp4Engine;
-	BeStream *m_stream;
+	BeIsobmfdecDataMap *m_dataMap;
 	bool m_buffering;
 	bool m_pauseRequested;
 	int m_bufferSeconds;
@@ -246,8 +257,12 @@ private:
 	bool m_bufferActive;
 	SceUID m_bufferThread;
 	bool m_bufferRunning;
-	void *m_bufferHistory;
-	char m_bufferProgress[24];
+	BeDownloadSample *m_bufferHistory;
+	SceInt64 m_readStart;
+	bool m_readStarted;
+	int m_sampleCount;
+	int m_averageRate;
+	int m_lastRate;
 	BeStreamInfo *m_streamInfo;
 	BeComponentInfo *m_componentInfo[8];
 	LsEventListener *m_eventListener;

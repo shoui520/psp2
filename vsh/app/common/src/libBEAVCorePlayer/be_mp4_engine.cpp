@@ -1591,7 +1591,8 @@ bool BeMp4Engine::OnEvent(BeObject *sender, BeEvent *event)
 		if (m_params.listener != 0) {
 			BeIsobmfdecHeaderData *header = &static_cast<BeIsobmfdecHeaderEvent *>(event)->m_data;
 
-			m_params.listener->OnHeaderParsed(this, header->parsed, header->durationUs);
+			m_params.listener->OnHeaderParsed(this, header->parsed, header->durationUs,
+				static_cast<BeIsobmfdec *>(m_demux));
 		}
 		result = true;
 		break;

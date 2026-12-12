@@ -37,8 +37,33 @@
 
 class BeStream;
 struct BeStreamOption;
-struct BePlayerVideoInfo;
 class BePayload;
+struct BePlayerVideoInfo {
+	int index;
+	void *data;
+	SceUInt64 pts;
+	SceUInt8 interlaced;
+	SceUInt8 pictureFlags;
+	SceUInt16 pitch;
+	SceUInt16 width;
+	SceUInt16 height;
+	SceUInt8 available;
+	SceUInt8 hasPts;
+	SceUInt16 fieldCount;
+	SceUInt16 pictureType;
+	char pictureTiming[6];
+	SceUInt16 displayWidth;
+	SceUInt16 displayHeight;
+	SceUInt16 sarWidth;
+	SceUInt16 sarHeight;
+	SceUInt16 aspectWidth;
+	SceUInt16 aspectHeight;
+	char pictureMetadata[140];
+	BePayload *payload;
+	SceUInt8 pictureStatus;
+	SceUInt8 fieldOrder;
+};
+
 struct BePlayerCaptionInfo;
 
 class BePlayerEngine;

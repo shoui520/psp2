@@ -23,18 +23,18 @@
 #define BE_PGDN_MP4_WRITER_PERM_NEW	11
 
 /*
- * The host's progress listener. Slot 6 has no caller in the module; its name is ours like the
- * others'.
+ * The host reports its buffering state and progress through the same interface.
  */
 class BePgdnMp4Listener {
 public:
 	virtual ~BePgdnMp4Listener();
 	virtual void SetTotalSize(SceUInt64 size) = 0;
 	virtual void SetDownloadedSize(SceUInt64 size) = 0;
-	virtual void OnReadBegin() = 0;
-	virtual void OnReadEnd(SceInt64 size) = 0;
-	virtual void OnStop() = 0;
+	virtual bool OnReadBegin() = 0;
+	virtual bool OnReadEnd(SceInt64 size) = 0;
+	virtual bool IsBuffering() = 0;
 	virtual void OnOpen() = 0;
+	virtual int GetBufferPercent() = 0;
 };
 
 /* What a progressive-download stream is opened with: the three streams' options and the cache. */

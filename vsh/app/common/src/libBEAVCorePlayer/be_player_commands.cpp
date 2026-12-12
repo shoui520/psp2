@@ -5,11 +5,11 @@
 
 #define BE_PLAYER_INVALID_ARGUMENT (-3)
 
-int BeCorePlayer::SetListenerId(BeCorePlayer *player, const int *id)
+int BeCorePlayer::SetRefFrames(BeCorePlayer *player, const int *frames)
 {
-	if (!player || !id)
+	if (!player || !frames)
 		return BE_PLAYER_INVALID_ARGUMENT;
-	player->m_listenerId = *id;
+	player->m_refFrames = *frames;
 	return 0;
 }
 
@@ -383,5 +383,40 @@ int bePlayerSetDecoderMemory(BeCorePlayer *player, BePlayerDecoderMemory *comman
 		return BE_PLAYER_INVALID_ARGUMENT;
 	player->SetDecoderMemory(command->offset, command->size);
 	command->success = true;
+	return 0;
+}
+
+int BeCorePlayer::SetEventListener(BeCorePlayer *player, BeListenerRequest<LsEventListener> *request)
+{
+	if (!player || !request)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->m_eventListener = request->listener;
+	request->success = true;
+	return 0;
+}
+
+int BeCorePlayer::SetStreamListener(BeCorePlayer *player, BeListenerRequest<void> *request)
+{
+	if (!player || !request)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->m_streamListener = request->listener;
+	request->success = true;
+	return 0;
+}
+
+int BeCorePlayer::SetProfileListener(BeCorePlayer *player, BeListenerRequest<BeAvcProfileListener> *request)
+{
+	if (!player || !request)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	player->m_profileListener = request->listener;
+	request->success = true;
+	return 0;
+}
+
+int bePlayerGetBufferPercent(BeCorePlayer *player, int *percent)
+{
+	if (!player || !percent)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*percent = player->GetBufferPercent();
 	return 0;
 }

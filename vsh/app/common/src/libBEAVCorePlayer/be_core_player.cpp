@@ -5,6 +5,8 @@
 #include "be_stream_info.h"
 #include "be_os.h"
 #include "be_log.h"
+#include "ls_plugin.h"
+#include "be_port.h"
 
 bool BeCorePlayer::IsActive()
 {
@@ -225,7 +227,7 @@ int BeCorePlayer::Reset()
 		beOsThreadJoin(m_bufferThread);
 		m_bufferThread = 0;
 	}
-	m_stream = 0;
+	m_dataMap = 0;
 	if (m_tsEngine && m_tsEngine->GetState())
 		m_tsEngine->Close();
 	if (m_fileEngine && m_fileEngine->GetState())
@@ -382,4 +384,200 @@ void BeCorePlayer::SetDecoderMemory(SceInt64 offset, SceUInt64 size)
 {
 	m_decoderOffset = offset;
 	m_decoderSize = size;
+}
+
+
+void BeCorePlayer::OnPatParsed(BePlayerEngine *engine, int count, int *programNumbers)
+{
+	static_cast<BeTsEngine *>(engine)->SetProgram(programNumbers[0]);
+}
+
+void BeCorePlayer::OnProgramLost(BePlayerEngine *engine, int programNumber)
+{
+}
+
+void BeCorePlayer::OnCaptionData(SceUInt16 service, SceUInt16 size, const void *data)
+{
+	if (m_eventListener) {
+		struct Caption {
+			SceUInt16 service;
+			SceUInt16 size;
+			const void *data;
+		} caption = { service, size, data };
+		LsEvent event;
+		event.id = reinterpret_cast<int>(m_tsEngine);
+		event.type = 5;
+		event.code = reinterpret_cast<int>(&caption);
+		m_eventListener->OnEvent(&event);
+	}
+}
+
+void BeCorePlayer::OnHeaderParsed(BePlayerEngine *engine, bool parsed, SceUInt64 durationUs,
+	BeIsobmfdecDataMap *map)
+{
+	if (m_fileEngine != engine)
+		return;
+
+	beLog(1, "[BECore] >>>> Movie header parse '%s'!, duration : %llu usec\n",
+		parsed ? "OK" : "NG", durationUs);
+	m_dataMap = map;
+	if (!parsed && m_eventListener) {
+		LsEvent event;
+		event.id = reinterpret_cast<int>(m_fileEngine);
+		event.type = 4;
+		event.code = 0x80000006;
+		m_eventListener->OnEvent(&event);
+	}
+}
+
+void BeCorePlayer::OnNoMovieBox(BePlayerEngine *engine, SceUInt64 fileSize)
+{
+	if (m_fileEngine == engine && m_eventListener) {
+		LsEvent event;
+		event.id = reinterpret_cast<int>(engine);
+		event.type = 4;
+		event.code = 0x80000002;
+		m_eventListener->OnEvent(&event);
+	}
+}
+
+void BeCorePlayer::OnNoMemory(BePlayerEngine *engine, SceSize needed, SceSize available)
+{
+	if (m_fileEngine == engine && m_eventListener) {
+		LsEvent event;
+		event.id = reinterpret_cast<int>(engine);
+		event.type = 4;
+		event.code = 0x80000003;
+		m_eventListener->OnEvent(&event);
+	}
+}
+
+void BeCorePlayer::OnDecodeError(BePlayerEngine *engine, int streamKind, int error)
+{
+	if (m_fileEngine == engine && m_eventListener) {
+		LsEvent event;
+		event.id = reinterpret_cast<int>(engine);
+		event.type = 4;
+		event.code = 0x80000004;
+		m_eventListener->OnEvent(&event);
+	}
+}
+
+void BeCorePlayer::OnFileIoError(BePlayerEngine *engine, const char *url, int size)
+{
+	if (m_fileEngine == engine && m_eventListener) {
+		struct FileError {
+			const char *url;
+			int size;
+		} detail = { url, size };
+		LsEvent event;
+		event.id = reinterpret_cast<int>(engine);
+		event.type = 6;
+		event.code = reinterpret_cast<int>(&detail);
+		m_eventListener->OnEvent(&event);
+	}
+}
+
+bool BeCorePlayer::IsBuffered(BePlayerEngine *engine, SceUInt64 offset, SceUInt32 size)
+{
+	return m_dataMap && m_bufferedBytes >= offset + size;
+}
+
+void BeCorePlayer::SetDownloadedSize(SceUInt64 size)
+{
+	if (size != m_bufferedBytes) {
+		m_bufferedBytes = size;
+		m_bufferActive = true;
+	}
+}
+
+bool BeCorePlayer::OnReadBegin()
+{
+	m_readStart = beOsGetTimeMs();
+	m_readStarted = true;
+	return true;
+}
+
+bool BeCorePlayer::OnReadEnd(SceInt64 size)
+{
+	if (!m_readStarted)
+		return false;
+	SceInt64 now = beOsGetTimeMs();
+	for (int i = m_sampleCount; i > 0; --i)
+		m_bufferHistory[i] = m_bufferHistory[i - 1];
+	SceInt64 elapsed = now - m_readStart;
+	m_bufferHistory[0].elapsed = elapsed;
+	m_bufferHistory[0].bytes = size;
+	/* The oldest sample is shifted into the tenth slot but excluded from the average. */
+	if (++m_sampleCount == 10)
+		--m_sampleCount;
+	SceUInt64 totalTime = 0;
+	SceUInt64 totalSize = 0;
+	for (int i = 0; i < m_sampleCount; ++i) {
+		totalTime += m_bufferHistory[i].elapsed;
+		totalSize += m_bufferHistory[i].bytes;
+	}
+	m_lastRate = elapsed > 0 ? 1000000 * size / elapsed : 0;
+	m_averageRate = totalTime ? 1000000 * totalSize / totalTime : 0;
+	return true;
+}
+
+void BeCorePlayer::OnOpen()
+{
+	m_bufferedBytes = 0;
+	m_totalBytes = 0;
+	m_bufferEnd = 0;
+	m_bufferStart = 0;
+	m_bufferActive = true;
+	m_sampleCount = 0;
+	for (int i = 0; i < 10; ++i) {
+		m_bufferHistory[i].elapsed = 0;
+		m_bufferHistory[i].bytes = 0;
+	}
+	m_averageRate = 0;
+	m_lastRate = 0;
+}
+
+int BeCorePlayer::GetBufferPercent()
+{
+	if (m_type == 2 && m_fileEngine && m_bufferSeconds > 0) {
+		SceUInt64 position = m_fileEngine->GetPosition();
+		SceUInt64 end = m_bufferEnd;
+		int percent = 100 * (end - position) / (1000000 * m_bufferSeconds);
+		if (percent < 0)
+			percent = 0;
+		else if (percent > 100)
+			percent = 100;
+		return end >= m_fileEngine->GetDuration() ? 100 : percent;
+	}
+	if (m_type == 1 && m_tsEngine && m_bufferSeconds > 0 && m_tsEngine->GetStream() &&
+	    m_tsEngine->GetStream()->GetLiveStats()) {
+		SceUInt64 position = m_tsEngine->GetPosition();
+		SceUInt64 end = m_bufferEnd;
+		int percent = 100 * (end - position) / (1000000 * m_bufferSeconds);
+		if (percent < 0)
+			percent = 0;
+		else if (percent > 100)
+			percent = 100;
+		return end >= m_tsEngine->GetDuration() ? 100 : percent;
+	}
+	return 100;
+}
+
+bool BeCorePlayer::GetParam(const char *name, BeAvComponent *component, BeEvent *event, BePropertyValue *value)
+{
+	if (!component || !event || event->m_id != BE_EVENT_PORT_TO_CONNECT ||
+	    static_cast<BePortEvent *>(event)->m_data.descKind != BE_KIND_AVCDEC)
+		return false;
+	if (g_beClibStrcmp(name, "avc-dmem-offset") == 0) {
+		value->type = BE_PROPERTY_TYPE_INT64;
+		value->value.int64Value = m_decoderOffset;
+		return true;
+	}
+	if (g_beClibStrcmp(name, "avc-dmem-size") == 0) {
+		value->type = BE_PROPERTY_TYPE_UINT64;
+		value->value.uint64Value = m_decoderSize;
+		return true;
+	}
+	return false;
 }

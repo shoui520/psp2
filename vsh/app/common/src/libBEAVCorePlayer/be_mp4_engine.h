@@ -18,7 +18,6 @@
 #include "be_stream.h"
 #include "be_isobmfdec.h"
 #include "be_port.h"
-#include "be_core_player.h"
 #include "be_os.h"
 
 class BeAvComponent;
@@ -65,7 +64,7 @@ typedef struct BeTrackSelection {
 class BeMovieListener {
 public:
 	virtual ~BeMovieListener() {}
-	virtual void OnHeaderParsed(BePlayerEngine *engine, bool parsed, SceUInt64 durationUs) = 0;
+	virtual void OnHeaderParsed(BePlayerEngine *engine, bool parsed, SceUInt64 durationUs, BeIsobmfdecDataMap *map) = 0;
 	/* Marks the tracks to play in selections; false leaves the choice to the engine. */
 	virtual bool SelectTracks(BePlayerEngine *engine, int count, BeIsobmfdecTrackInfo *tracks,
 		BeTrackSelection *selections) = 0;

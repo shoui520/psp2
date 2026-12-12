@@ -18,7 +18,6 @@
 #include "be_property.h"
 #include "be_stream.h"
 #include "be_port.h"
-#include "be_core_player.h"
 #include "be_sequence_mark.h"
 #include "be_tsdec.h"
 #include "be_codec_property.h"
