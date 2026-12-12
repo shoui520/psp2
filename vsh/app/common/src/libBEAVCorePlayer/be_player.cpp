@@ -28,6 +28,7 @@
 #include "be_vframebuf.h"
 #include "be_passthrough.h"
 #include "be_player.h"
+#include "be_player_desc.h"
 
 template<class Desc, int Kind>
 BeObject *beCreateDesc(int kind)
@@ -44,6 +45,7 @@ template BeObject *beCreateDesc<BeAuPictureDesc, BE_DESC_KIND_AU_PICTURE>(int);
 template BeObject *beCreateDesc<BeAuAudioFormatDesc, BE_DESC_KIND_AU_AUDIO_FORMAT>(int);
 template BeObject *beCreateDesc<BeAuMp3FormatDesc, BE_DESC_KIND_AU_MP3_FORMAT>(int);
 template BeObject *beCreateDesc<BeAuAc3FormatDesc, BE_DESC_KIND_AU_AC3_FORMAT>(int);
+template BeObject *beCreateDesc<BeAuExtFormatDesc, BE_DESC_KIND_AU_EXT_FORMAT>(int);
 template BeObject *beCreateDesc<BeAuSequenceDesc, BE_DESC_KIND_AU_SEQUENCE>(int);
 template BeObject *beCreateDesc<BeAuFirstDesc, BE_DESC_KIND_AU_FIRST>(int);
 template BeObject *beCreateDesc<BeVideoFrameDesc, BE_DESC_KIND_VFRAME>(int);
@@ -52,8 +54,11 @@ template BeObject *beCreateDesc<BeVideoSignalDesc, BE_DESC_KIND_VFRAME_SIGNAL>(i
 template BeObject *beCreateDesc<BeVideoFieldsDesc, BE_DESC_KIND_VFRAME_FIELDS>(int);
 template BeObject *beCreateDesc<BeAuVideoSizeDesc, BE_DESC_KIND_AU_VIDEO_SIZE>(int);
 template BeObject *beCreateDesc<BeVideoCropDesc, BE_DESC_KIND_VFRAME_CROP>(int);
+template BeObject *beCreateDesc<BeVideoMetadataDesc, BE_DESC_KIND_VIDEO_METADATA>(int);
 template BeObject *beCreateDesc<BeAuCodecConfigDesc, BE_DESC_KIND_AU_CODEC_CONFIG>(int);
 template BeObject *beCreateDesc<BeAudioFrameDesc, BE_DESC_KIND_AFRAME>(int);
+template BeObject *beCreateDesc<BeAudioMetadataDesc, BE_DESC_KIND_AUDIO_METADATA>(int);
+template BeObject *beCreateDesc<BeOwnedDesc, BE_DESC_KIND_OWNED_DATA>(int);
 template BeObject *beCreateDesc<BeVframeRepeatDesc, BE_DESC_KIND_VFRAME_REPEAT>(int);
 template BeObject *beCreateDesc<BeCcDataRefDesc, BE_DESC_KIND_CC_DATA>(int);
 
@@ -109,7 +114,7 @@ void bePlayerTerm()
 		descs->Unregister(BE_DESC_KIND_AU_AUDIO_FORMAT);
 		descs->Unregister(BE_DESC_KIND_AU_MP3_FORMAT);
 		descs->Unregister(BE_DESC_KIND_AU_AC3_FORMAT);
-		descs->Unregister(15005);
+		descs->Unregister(BE_DESC_KIND_AU_EXT_FORMAT);
 		descs->Unregister(BE_DESC_KIND_AU_SEQUENCE);
 		descs->Unregister(BE_DESC_KIND_AU_FIRST);
 		descs->Unregister(BE_DESC_KIND_VFRAME);
@@ -118,11 +123,11 @@ void bePlayerTerm()
 		descs->Unregister(BE_DESC_KIND_VFRAME_FIELDS);
 		descs->Unregister(BE_DESC_KIND_AU_VIDEO_SIZE);
 		descs->Unregister(BE_DESC_KIND_VFRAME_CROP);
-		descs->Unregister(16006);
+		descs->Unregister(BE_DESC_KIND_VIDEO_METADATA);
 		descs->Unregister(BE_DESC_KIND_AU_CODEC_CONFIG);
 		descs->Unregister(BE_DESC_KIND_AFRAME);
-		descs->Unregister(17001);
-		descs->Unregister(18000);
+		descs->Unregister(BE_DESC_KIND_AUDIO_METADATA);
+		descs->Unregister(BE_DESC_KIND_OWNED_DATA);
 		descs->Unregister(BE_DESC_KIND_VFRAME_REPEAT);
 		descs->Unregister(BE_DESC_KIND_CC_DATA);
 		beComponentDescRegistryDestroy();
