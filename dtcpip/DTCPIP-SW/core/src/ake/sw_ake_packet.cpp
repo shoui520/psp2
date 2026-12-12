@@ -316,17 +316,22 @@ __attribute__((used)) int SwAkeSessionOwner::init()
 /* ---- SwAkeFrameReader ---- */
 
 __attribute__((used)) SwAkeFrameReader::SwAkeFrameReader(
-	SwAkeTcpChannel *channel, void *callback, SwTripleOwner *triple)
+	SwAkeTcpChannel *channel, SwAkeProtocolBase *callback, SwTripleOwner *triple)
 	: m_channel(channel), m_callback(callback), m_triple(triple),
 	  m_running(1)
 {
-	m_reserved[0] = 0;
-	m_reserved[1] = 0;
-	m_reserved[2] = 0;
 }
 
 __attribute__((used)) SwAkeFrameReader::~SwAkeFrameReader()
 {
+	stop();
+}
+
+int SwAkeFrameReader::stop()
+{
+	m_channel->abort();
+	m_running = 0;
+	return 0;
 }
 
 __attribute__((used)) int SwAkeFrameReader::init()
@@ -334,9 +339,39 @@ __attribute__((used)) int SwAkeFrameReader::init()
 	return 0;
 }
 
+/* receive frames until stopped: hand each to the protocol, report a closed
+ * channel or a fatal receive error, retry the transient ones */
 __attribute__((used)) int SwAkeFrameReader::run()
 {
-	return 0;
+	int err = 0;
+
+	while (m_running) {
+		SwAkeFrameBase *frame = NULL;
+
+		err = m_triple->recvPacket(&frame);
+		if (err == 0) {
+			if (frame == NULL) {
+				m_callback->onChannelError(1);
+				err = 0;
+				break;
+			}
+			m_callback->run(frame);
+		} else if (err != 9 && err != 1011 && err != 1035 && err != 1010) {
+			if (err != 1012)
+				m_callback->onChannelError(err);
+			err = 0;
+			break;
+		}
+	}
+	if (!m_running)
+		err = 0;
+	m_running = 0;
+	return err;
+}
+
+uint8_t SwAkeFrameReader::isRunning() const
+{
+	return m_running;
 }
 
 /* ---- SwAkeProtocolBase ---- */
@@ -500,6 +535,27 @@ __attribute__((used)) SwAkeProtocolUnit::~SwAkeProtocolUnit()
 __attribute__((used)) int SwAkeProtocolBase::readerRun()
 {
 	return m_reader != NULL ? m_reader->run() : 4;
+}
+
+int SwAkeProtocolBase::readerStop()
+{
+	if (m_reader == NULL)
+		return 0;
+	return m_reader->stop();
+}
+
+uint8_t SwAkeProtocolBase::readerIsRunning() const
+{
+	uint8_t running = 0;
+
+	if (m_reader != NULL)
+		return m_reader->isRunning();
+	return running;
+}
+
+int SwAkeProtocolBase::cancel()
+{
+	return readerStop();
 }
 
 __attribute__((used)) int SwAkeProtocolBase::ownerRun(void *arg)

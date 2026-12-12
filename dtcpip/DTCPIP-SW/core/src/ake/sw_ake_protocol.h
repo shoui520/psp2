@@ -72,23 +72,23 @@ private:
 /* 20-byte frame reader: channel, callback, triple owner and running flag */
 class SwAkeFrameReader {
 public:
-	SwAkeFrameReader(SwAkeTcpChannel *channel, void *callback,
+	SwAkeFrameReader(SwAkeTcpChannel *channel, SwAkeProtocolBase *callback,
 			 SwTripleOwner *triple);
 	virtual ~SwAkeFrameReader();
 
+	int stop();
 	int init();
 	int run();
+	uint8_t isRunning() const;
 
 	__attribute__((always_inline)) SwAkeTcpChannel *channel() const
 	{
 		return m_channel;
 	}
-	__attribute__((always_inline)) void clearRunning() { m_running = 0; }
-	__attribute__((always_inline)) uint8_t running() const { return m_running; }
 
 public:
 	SwAkeTcpChannel *m_channel;	/* +0x04 */
-	void *m_callback;		/* +0x08 */
+	SwAkeProtocolBase *m_callback;	/* +0x08 */
 	SwTripleOwner *m_triple;	/* +0x0C */
 	uint8_t m_running;		/* +0x10 */
 	uint8_t m_reserved[3];
@@ -102,6 +102,9 @@ public:
 	virtual ~SwAkeProtocolBase();
 
 	virtual int readerRun();
+	int readerStop();
+	uint8_t readerIsRunning() const;
+	int cancel();
 	virtual int process() = 0;
 	virtual int ownerRun(void *arg);
 	virtual void run(SwAkeFrameBase *frame) = 0;

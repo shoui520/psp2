@@ -5,14 +5,8 @@
 #include <stdint.h>
 
 /* the tiny entry accessors read one field after an opaque list-entry prefix */
-struct SwByteAt10 {	unsigned char header[0x10];	unsigned char value;	};
 struct SwWordAt04 {	unsigned char header[4];	unsigned int value;	};
 struct SwWordAt30 {	unsigned char header[0x30];	unsigned int value;	};
-
-unsigned char swByteAt10Copy1(void *arg)
-{
-	return ((struct SwByteAt10 *)arg)->value;
-}
 
 uint32_t swWordAt04Copy1(void *arg)
 {

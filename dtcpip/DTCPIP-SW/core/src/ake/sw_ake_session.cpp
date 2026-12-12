@@ -493,9 +493,6 @@ extern "C" int swTrackerMaskPredCopy11(void *self);
 extern "C" int swAkeMaskPredAuth(void *self);
 extern "C" int swAkeMaskPredSrm(void *self);
 extern "C" int swAkeMaskPredMove(void *self);
-extern "C" int swLockGuardReleaseCopy(void *self);
-extern "C" int swLockGuardReleaseForwardCopy(void *self);
-extern "C" int swByte18GateCopy(void *self);
 
 /* ---- SwAkeSessionBase ---- */
 
@@ -925,7 +922,7 @@ SwAkeSessionBase::~SwAkeSessionBase()
 void SwAkeSessionBase::cancelSession()
 {
 	if (m_protocol != NULL)
-		swLockGuardReleaseForwardCopy(m_protocol);
+		m_protocol->cancel();
 	if (m_timeout != NULL) {
 		m_timeout->stop();
 		m_timeout->join();
@@ -1106,14 +1103,14 @@ bool SwAkeSessionBase::isActive()
 	bool active = false;
 
 	if (m_protocol != NULL)
-		return swByte18GateCopy(m_protocol);
+		return m_protocol->readerIsRunning();
 	return active;
 }
 
 void SwAkeSessionBase::stopChannel()
 {
 	if (m_protocol != NULL)
-		swLockGuardReleaseCopy(m_protocol);
+		m_protocol->readerStop();
 }
 
 uint8_t *SwAkeSessionBase::rttMacA()
@@ -1322,7 +1319,6 @@ extern "C" void swSessionAbortBroadcastCopy(void *self)
 
 /* replace the +0x9C channel and connect it (0x8101F6E2) */
 
-extern "C" int swLockGuardReleaseCopy(void *self);
 
 /* one received AKE packet's info block: the two 8-byte tokens and the AKE info */
 struct SwAkeInfoBlock {

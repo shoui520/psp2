@@ -14,7 +14,6 @@
 extern "C" {
 
 void *swIdentityCopy(void *self);
-unsigned char swByteAt10Copy1(void *arg);
 void swNoopVoid0Copy2(void);
 int swReturnZero0Copy1(void);
 
@@ -245,16 +244,6 @@ void swRingTailAdvanceCopy(void *self)
 }
 
 
-int swByte18GateCopy(void *self)
-{
-	SwAkeProtocolBase *unit = (SwAkeProtocolBase *)self;
-	unsigned char result = 0;
-
-	if (unit->m_reader != NULL)
-		return swByteAt10Copy1(unit->m_reader);
-	return result;
-}
-
 unsigned char g_swAkeStatusGateRelaxed;
 
 extern int _ZNK11SwAkePacket18isVersionSupportedEv(void *self);
@@ -375,7 +364,7 @@ int swByte160GateCopy(void *self)
 	unsigned char result = 0;
 
 	if (host->m_unit != NULL)
-		return swByte18GateCopy(host->m_unit);
+		return host->m_unit->readerIsRunning();
 	return result;
 }
 
@@ -515,29 +504,6 @@ int swCallbackInvokeCopy(void *self, int value)
 	return hw->notify(hw, value, hw->notifyCtx);
 }
 
-int swLockGuardUnlockCopy(void *self)
-{
-	SwAkeFrameReader *reader = (SwAkeFrameReader *)self;
-
-	reader->m_channel->abort();
-	reader->m_running = 0;
-	return 0;
-}
-
-int swLockGuardReleaseCopy(void *self)
-{
-	SwAkeProtocolBase *protocol = (SwAkeProtocolBase *)self;
-
-	if (protocol->m_reader == NULL)
-		return 0;
-	return swLockGuardUnlockCopy(protocol->m_reader);
-}
-
-int swLockGuardReleaseForwardCopy(void *self)
-{
-	return swLockGuardReleaseCopy(self);
-}
-
 int swSessionErrorNotifyCopy(void *self)
 {
 	SwSinkCkcThread *thread = (SwSinkCkcThread *)self;
@@ -575,7 +541,6 @@ int swByteClearCopy01(void *self);
 int swTrackerMaskPredCopy02(void *self);
 int swTrackerMaskPredCopy03(void *self);
 int swReturnLocalZeroCopy3(void *arg);
-int swLockGuardReleaseCopy(void *self);
 int swSessionErrorNotifyForwardCopy(void *self, int status);
 
 int swSessionLockReleaseCopy(void *self)
@@ -584,7 +549,7 @@ int swSessionLockReleaseCopy(void *self)
 	int result = (int)(uintptr_t)host->m_unit;
 
 	if (result != 0)
-		return swLockGuardReleaseCopy((void *)host->m_unit);
+		return host->m_unit->readerStop();
 	return result;
 }
 
@@ -596,7 +561,7 @@ int swSessionStateClearCopy(void *self)
 	swByteClearCopy01((void *)(uintptr_t)host->m_d);
 	result = (int)(uintptr_t)host->m_unit;
 	if (result != 0)
-		return swLockGuardReleaseCopy((void *)host->m_unit);
+		return host->m_unit->readerStop();
 	return result;
 }
 
