@@ -30,10 +30,14 @@ set_source_files_properties(../../../../sdk/target/src/libsnc/aeabi_div0.c PROPE
 set_source_files_properties(../../../../sdk/target/src/libsnc/unwind_pr0.c
 	../../../../sdk/target/src/libsnc/unwind_pr1.c PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 set(hwr_deflt_options -Os -fno-stack-protector -foptimize-sibling-calls
-	-fdelete-null-pointer-checks -fsection-anchors -fshrink-wrap -funwind-tables
-	-ffunction-sections -fdata-sections)
-set_source_files_properties(../../../../sdk/target/src/deflt/gziphdr.c
-	../../../../sdk/target/src/deflt/deflate_common.c PROPERTIES
+	-fdelete-null-pointer-checks -fsection-anchors -fshrink-wrap -funwind-tables)
+set_source_files_properties(../../../../sdk/target/src/deflt/deflate_common.c PROPERTIES
+	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "${hwr_deflt_options};-ffunction-sections;-fdata-sections")
+# the original keeps all of gziphdr.o (sceGzipIsValid .. sceGzipGetCompressedData in source
+# order, with the sceDeflateDecompress that sceGzipDecompress calls) though the recognizer
+# calls only two of them: one section for the whole object
+set_source_files_properties(../../../../sdk/target/src/deflt/gziphdr.c PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS "${hwr_deflt_options}")
 set_source_files_properties(../../../../sdk/target/src/deflt/deflate.S
 	../../../../sdk/target/src/deflt/deflate2.S PROPERTIES
