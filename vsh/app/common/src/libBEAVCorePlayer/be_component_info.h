@@ -183,15 +183,15 @@ public:
 		m_frameCount = 0;
 		m_kind = BE_KIND_AFRAMEBUF;
 		m_holdCount = 0;
-		m_filledCount = 0;
 		m_freeCount = 0;
+		m_usedCount = 0;
 	}
 
 	int m_frameSize;		/* "aframebuf-size" */
 	int m_frameCount;		/* "aframebuf-count" */
 	int m_holdCount;		/* "aframebuf-hold-cnt" */
-	int m_filledCount;
-	int m_freeCount;
+	int m_freeCount;		/* the frames in the pool */
+	int m_usedCount;		/* the frames handed out */
 };
 
 #define BE_COMPONENT_INFO_REGISTRY_KIND		1000005

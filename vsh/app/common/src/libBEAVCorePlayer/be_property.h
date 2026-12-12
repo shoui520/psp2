@@ -300,6 +300,24 @@ public:
 		return item;
 	}
 
+	/* Takes the first item out of the array and moves the rest down; 0 when it is empty. */
+	T RemoveFirst()
+	{
+		T item = 0;
+		int count;
+
+		Lock();
+		count = Count();
+		if (count > 0 && m_items != 0) {
+			item = m_items[0];
+			g_beClibMemmove(m_items, &m_items[1], (count - 1) * sizeof(T));
+			beOsAtomicDecrement32(&m_count);
+			m_items[count - 1] = 0;
+		}
+		Unlock();
+		return item;
+	}
+
 	T *m_items;
 	volatile uint32_t m_capacity;
 	volatile uint32_t m_count;

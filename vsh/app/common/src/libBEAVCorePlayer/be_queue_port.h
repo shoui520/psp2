@@ -27,9 +27,8 @@ extern BePropertySet *g_beQueuePortCapabilities;
 
 class BeQueuePort : public BePort {
 public:
-	BeQueuePort()
+	BeQueuePort() : m_properties(0)
 	{
-		m_properties = 0;
 		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
 	}
 
