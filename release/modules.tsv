@@ -376,7 +376,7 @@ vs0/vsh/common/libFflMp4	vsh/app/common/src/libFflMp4	vs0:vsh/common/libFflMp4.s
 vs0/vsh/common/libSenvuabsFFsdk	vsh/app/common/src/libSenvuabsFFsdk	vs0:vsh/common/libSenvuabsFFsdk.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
 vs0/vsh/common/libical	vsh/app/common/src/libical	vs0:vsh/common/libical.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/libical/libical/libical (SceLibical)
 vs0/vsh/common/libicalss	vsh/app/common/src/libical/libicalss	vs0:vsh/common/libicalss.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	SceLibicalss builds Sony's vsh/app/common/src/libical sources: in the libical component
-vs0/vsh/common/libmarlin	vsh/app/common/src/libmarlin	vs0:vsh/common/libmarlin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
+vs0/vsh/common/libmarlin	vsh/app/common/src/libmarlin	vs0:vsh/common/libmarlin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src; also shipped byte-identically as vs0:sys/external/libmln (one Sony build)
 vs0/vsh/common/libmarlin_pb	vsh/app/common/src/libmarlin_pb	vs0:vsh/common/libmarlin_pb.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
 vs0/vsh/common/libmarlindownloader	vsh/app/common/src/libmarlindownloader	vs0:vsh/common/libmarlindownloader.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
 vs0/vsh/common/libmtp	vsh/app/common/src/mtp/libmtp	vs0:vsh/common/libmtp.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/mtp/libmtp (SceLibMtp)
