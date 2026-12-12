@@ -70,7 +70,7 @@ extern "C" int SwMwSinkCreate(int *out, int device)
 		return 12008;
 	sink->device = device;
 	sink->connected = SwMwCoreIsSinkConnected(device) == 0;
-	sink->uriSet = 0;
+	sink->sessionId = 0;
 	sink->content = (struct SwMwContent *)SwMwCoreContent(device);
 	sink->closed = 0;
 	sink->status = 0;
@@ -189,7 +189,7 @@ extern "C" int SwMwSinkGetUriState(int handle)
 
 	if (sink == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_SINK_SOURCE, 281);
-	return sink->uriSet;
+	return sink->sessionId;
 }
 
 /* notify the sink's device of a value */
@@ -222,6 +222,7 @@ extern "C" int SwMwContentGetStatus(void *descriptor)
 extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 {
 	struct SwMwSink *sink = (struct SwMwSink *)handle;
+	uint32_t existingId = 0;
 	unsigned short length;
 	unsigned char address[32];
 	unsigned char parsed[4];
@@ -267,15 +268,15 @@ extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 		}
 		if (failed != 0)
 			return SwMwStatus(1);
-		sink->uriSet = 0;
+		sink->sessionId = 0;
 		SwMwSinkMutexLock(&sink->mutex);
 		sink->closed = 0;
 		sink->status = 0;
 		SwMwSinkMutexUnlock(&sink->mutex);
 		mode = (sink->connected != 0) ? 2 : 1;
-		status = sink->content->getState();
+		status = sink->content->getSessionId(&sink->uri, &existingId);
 		if (status == 100) {
-			status = sink->content->start(&sink->uriSet, &sink->uri, mode);
+			status = sink->content->start(&sink->sessionId, &sink->uri, mode);
 			failed = 0;
 			if (status != 0) {
 				swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_SINK_SOURCE, 118);

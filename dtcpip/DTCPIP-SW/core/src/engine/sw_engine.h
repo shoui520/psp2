@@ -140,7 +140,15 @@ public:
 	explicit SwAkeStateTracker(SwAkePhase initial = SW_AKE_PHASE_IDLE);
 	virtual ~SwAkeStateTracker();
 
-	void transition(SwAkePhase nextPhase, uint64_t allowedMask = 0);
+	/* stand-in for Sony's per-state mask objects (setStateMask with one of
+	 * the session's prebuilt masks at each of 57 call sites); see REPORT */
+	__attribute__((always_inline)) void transition(SwAkePhase nextPhase,
+						       uint64_t allowedMask = 0)
+	{
+		m_phase = nextPhase;
+		m_mask.setMask(allowedMask);
+		m_stateMask = &m_mask;
+	}
 	__attribute__((always_inline)) void setStateMask(SwAkeStateMask *mask) { m_stateMask = mask; }
 	SwAkePhase phase() const { return m_phase; }
 	__attribute__((always_inline)) SwAkeStateMask *stateMask() const { return m_stateMask; }
@@ -176,36 +184,29 @@ private:
 	SwAkeStateMask m_mask;
 };
 
-/* ---- SwAkeSessionTable (normal + move authenticated sink sessions) ---- */
+/* ---- SwAkeSessionTable (authenticated sink and move sessions) ---- */
 class SwAkeSessionTable {
 public:
 	SwAkeSessionTable();
-	virtual void clearSinkSessions();
+	virtual int clearSinkSessions();
 	virtual ~SwAkeSessionTable();
 
-	int addSinkSession(const SwNetAddress &addr, uint32_t sessionId, uint8_t flags);
 	int removeSinkSession(const SwNetAddress &addr);
-	int getSinkSessionId(const SwNetAddress &addr, uint32_t *outSessionId);
-	int findSinkSessionIds(const SwNetAddress &addr, SwListBase &outIds);
-	int checkSinkSessionCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outNeedCkc);
-
-	int addMoveSession(const SwNetAddress &addr, uint32_t sessionId, uint8_t label,
-			   uint32_t keyExpireSec, uint8_t flags);
-	int removeMoveSession(const SwNetAddress &addr, uint8_t label);
-	int getMoveSessionId(const SwNetAddress &addr, uint8_t label, uint32_t *outSessionId);
-	int findMoveSessionIds(const SwNetAddress &addr, uint8_t label,
-			       SwListBase &outIds);
-	int hasMoveSession(uint8_t *outFound, const SwNetAddress &addr, uint8_t label);
-	int checkMoveSessionCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
-				uint8_t *outNeedCkc);
-
+	int addSinkSession(const SwNetAddress &addr, const uint32_t &id, uint8_t label);
+	int addMoveSession(const SwNetAddress &addr, const uint32_t &id,
+			   const uint8_t &label, const uint32_t &keyExpire,
+			   uint8_t entryLabel);
 	virtual SwAkeSessionList &sinkList();
-	virtual SwAkeSessionList &moveList();
+	virtual SwAkeMoveSessionList &moveList();
 	virtual int list(void *out);
+	int getMoveState(uint8_t *outState, const SwNetAddress &addr, uint8_t label);
+	int deactivateMove(const SwNetAddress &addr, uint8_t label);
+	int getMoveSessionId(uint32_t *outId, const SwNetAddress &addr, uint8_t label,
+			     uint32_t filter);
 
-private:
+protected:
 	SwAkeSessionList m_sinkSessions;
-	SwAkeSessionList m_moveSessions;
+	SwAkeMoveSessionList m_moveSessions;
 };
 
 class SwContent;
@@ -468,8 +469,8 @@ public:
 	virtual SwSinkAkeSession *session() const;
 	virtual bool matchesSessionId(const uint32_t *id) const;
 
-	bool isCanceled() const { return m_keepRunning == 0; }
-	__attribute__((always_inline)) bool isMoveAuth() const { return m_isMoveAuth != 0; }
+	bool isCanceled() const;
+	uint8_t isMoveAuth() const;
 	__attribute__((always_inline)) uint32_t sessionId() const { return m_sessionId; }
 
 public:
@@ -558,38 +559,37 @@ public:
 	virtual ~SwContent();
 
 	virtual int begin(void *uri, int value, int mode);
-	virtual int start(int *uriSet, SwNetAddress *uri, int mode);
+	virtual int start(uint32_t *outSessionId, SwNetAddress *uri, int mode);
 	virtual int close(SwNetAddress *uri);
 	virtual int list(void *out);
-	virtual int setUri(int *uriSet, SwNetAddress *uri, int mode);
-	virtual int operation(SwNetAddress *uri, int *result);
+	virtual int setUri(uint32_t *outSessionId, SwNetAddress *uri, int mode);
+	virtual int operation(SwNetAddress *uri, const uint32_t *sessionId);
 	virtual int request(SwNetAddress *uri, unsigned char label,
 			    struct SwMwMoveMessage *message, int value);
 	virtual int finalize(SwNetAddress *uri, struct SwMwMoveMessage *message);
 	virtual int complete(SwNetAddress *uri, unsigned char state);
 	virtual int abort(SwNetAddress *uri, unsigned char state);
-	virtual int getState();
+	virtual int getSessionId(SwNetAddress *uri, uint32_t *outSessionId);
 	virtual int getStateResult(SwNetAddress *uri, int mode);
 
 	void setObserver(SwSinkObserver *obs) { m_observer = obs; }
 	SwSinkObserver *observer() const { return m_observer; }
 
 	int getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId);
-	int registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sessionId,
+	int registerAuthenticatedSink(uint32_t sessionId, const SwNetAddress &addr,
 				      SwSinkAuthThread *thread);
-	int registerAuthenticatedMove(const SwNetAddress &addr, uint32_t sessionId,
+	int registerAuthenticatedMove(uint32_t sessionId, const SwNetAddress &addr,
 				      uint8_t label, SwSinkAuthThread *thread);
-	int checkSinkCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outNeedCkc);
+	int checkSinkCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outLabel);
 	int checkMoveCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
-			 uint8_t *outNeedCkc);
+			 uint8_t *outLabel);
 	bool isSinkSessionInUse(const SwNetAddress &addr);
-	bool isMoveSessionInUse(const SwNetAddress &addr, uint8_t label);
+	bool isMoveSessionInUse(const SwNetAddress &addr, const uint32_t &sessionId);
 
 private:
 	int findActiveMoveSession(SwSinkAkeSession **outSession, const SwNetAddress &addr,
 				  uint8_t label);
-	void reapStoppedThreads();
-	void eraseThread(SwSinkAuthThread *thread);
+	int removeMoveSession(const SwNetAddress &addr, const uint32_t &sessionId);
 
 	SwSinkObserver *m_observer;
 	SwListBase m_threads;

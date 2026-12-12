@@ -112,11 +112,11 @@ struct SwMwContentManager {
 struct SwMwContentBase {
 	virtual ~SwMwContentBase() {}				/* 0x00/0x04 */
 	virtual int begin(void *uri, int value, int mode) = 0;	/* 0x08 */
-	virtual int start(int *uriSet, SwNetAddress *uri, int mode) = 0;	/* 0x0c */
+	virtual int start(uint32_t *outSessionId, SwNetAddress *uri, int mode) = 0;	/* 0x0c */
 	virtual int close(SwNetAddress *uri) = 0;		/* 0x10 */
 	virtual int list(void *out) = 0;			/* 0x14 */
-	virtual int setUri(int *uriSet, SwNetAddress *uri, int mode) = 0;	/* 0x18 */
-	virtual int operation(SwNetAddress *uri, int *result) = 0;	/* 0x1c */
+	virtual int setUri(uint32_t *outSessionId, SwNetAddress *uri, int mode) = 0;	/* 0x18 */
+	virtual int operation(SwNetAddress *uri, const uint32_t *sessionId) = 0;	/* 0x1c */
 };
 
 /* the content object: the six normal methods plus the move extension */
@@ -127,6 +127,6 @@ struct SwMwContent : public SwMwContentBase {
 	virtual int finalize(SwNetAddress *uri, struct SwMwMoveMessage *message) = 0;	/* 0x24 */
 	virtual int complete(SwNetAddress *uri, unsigned char state) = 0;		/* 0x28 */
 	virtual int abort(SwNetAddress *uri, unsigned char state) = 0;	/* 0x2c */
-	virtual int getState() = 0;					/* 0x30 */
+	virtual int getSessionId(SwNetAddress *uri, uint32_t *outId) = 0;	/* 0x30 */
 	virtual int getStateResult(SwNetAddress *uri, int mode) = 0;	/* 0x34 */
 };

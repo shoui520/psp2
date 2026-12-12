@@ -110,7 +110,7 @@ int SwContentManager::createTransferOn(struct SwMwTransferSws **transfer, SwNetA
 	uint32_t sessionId = 0;
 	if (err == 0) {
 		const SwNetAddress *addr = uri;
-		err = content->getMoveSessionId(*addr, label, &sessionId);
+		err = content->getMoveSessionId(&sessionId, *addr, label, 0);
 		if (err != 0)
 			err = 1018;
 		if (err == 0)

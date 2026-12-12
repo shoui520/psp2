@@ -28,17 +28,7 @@ unsigned char swByteAt10Copy1(void *arg)
 	return ((struct SwByteAt10 *)arg)->value;
 }
 
-unsigned char swByteAt10Copy2(void *arg)
-{
-	return ((struct SwByteAt10 *)arg)->value;
-}
-
 uint32_t swWordAt04Copy1(void *arg)
-{
-	return ((struct SwWordAt04 *)arg)->value;
-}
-
-uint32_t swWordAt04Copy3(void *arg)
 {
 	return ((struct SwWordAt04 *)arg)->value;
 }

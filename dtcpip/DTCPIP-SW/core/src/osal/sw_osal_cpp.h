@@ -382,7 +382,7 @@ public:
 			const uintptr_t &value);
 	void insertRange(const SwListIterator &pos, const SwListIterator &first,
 			 const SwListIterator &last);
-	SwListIterator erase(SwListIterator &it);
+	SwListIterator erase(SwListIterator it);
 	SwListIterator eraseRange(SwListIterator first,
 				  const SwListIterator &last);
 	void swap(SwListBase &other);
@@ -416,24 +416,58 @@ private:
 void swap(SwListBase &lhs, SwListBase &rhs);
 
 /* owned-object list with a value word and three state flags (vtable 0x8109CB04) */
+class SwSinkAuthThread;
+
+/* the authenticated sessions of one AKE id: the peers (SwAkeSessionEntry)
+ * that completed under it, with the move label and key-expiry word of a
+ * move session (vtable 0x8109CB04) */
 class SwObjectList {
 public:
 	SwObjectList();
-	explicit SwObjectList(int value);
-	SwObjectList(int value, uint8_t flag);
-	SwObjectList(int value, uint8_t flag, int word);
+	explicit SwObjectList(int id);
+	SwObjectList(int id, uint8_t label);
+	SwObjectList(int id, uint8_t label, int keyExpire);
 	virtual ~SwObjectList();
 
-	virtual int sum();
+	uint32_t id() const;
+	int add(const SwNetAddress &addr, uint8_t label, SwSinkAuthThread *session);
+	int insert(const SwNetAddress &addr, uint8_t label, SwSinkAuthThread *session);
+	int create(const SwNetAddress &addr, uint8_t label, SwSinkAuthThread *session);
+	int release(const SwNetAddress &addr);
+	int releaseIfKeyExpire(const SwNetAddress &addr, const uint32_t &keyExpire);
+	int releaseFirst(const SwNetAddress &addr);
+	int releaseIfLabel(const SwNetAddress &addr, const uint8_t &label);
+	int find(const SwNetAddress &addr, uint8_t *outLabel,
+		 SwSinkAuthThread **outSession) const;
+	int findIfLabel(const SwNetAddress &addr, uint8_t label, uint8_t *outLabel,
+			SwSinkAuthThread **outSession) const;
+	size_t count() const;
+	int collectAddresses(SwListBase &out) const;
+	int setLabel(const SwNetAddress &addr, uint8_t label);
+	int setLabelIfLabel(const SwNetAddress &addr, uint8_t label, uint8_t entryLabel);
+	int attach(const SwNetAddress &addr, SwSinkAuthThread *session);
+	int attachIfLabel(const SwNetAddress &addr, uint8_t label,
+			  SwSinkAuthThread *session);
+	int deactivate(const SwNetAddress &addr, uint8_t label);
+	int detachAll();
+	bool contains(const SwNetAddress &addr) const;
+	virtual int sum() const;
+	int releaseSession(SwSinkAuthThread *session) const;
+	void abortSessions() const;
+	int allStopped() const;
+	uint8_t isActive() const;
+	uint8_t getLabel(uint8_t *outLabel) const;
+	bool labelMatches(const uint8_t &label) const;
+	bool keyExpireMatches(const uint32_t &keyExpire) const;
+	uint8_t state() const;
 
-public:
-	int m_value;		/* +0x04 */
-	SwListBase m_list;	/* +0x08 */
-	uint8_t m_flagA;	/* +0x10 */
-	uint8_t m_flagB;	/* +0x11 */
-	uint8_t m_reserved[2];	/* +0x12 */
-	int m_word;		/* +0x14 */
-	uint8_t m_flagC;	/* +0x18 */
+private:
+	int m_id;		/* +0x04 */
+	SwListBase m_entries;	/* +0x08 */
+	uint8_t m_active;	/* +0x10 */
+	uint8_t m_label;	/* +0x11 */
+	int m_keyExpire;	/* +0x14 */
+	uint8_t m_state;	/* +0x18 */
 };
 
 /* ---- SwMutex (48 bytes) & SwCondition (72 bytes) ---- */

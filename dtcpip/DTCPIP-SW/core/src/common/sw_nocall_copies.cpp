@@ -125,25 +125,6 @@ int swPtr48GetTriple10ByteCopy(void *self, void *out8a, void *out8b,
 	return 0;
 }
 
-/* +0x18: store an argument byte and return it */
-int swByte18StoreCopy(void *self, unsigned char value)
-{
-	unsigned char local = value;
-
-	((SwAkeSessionEntry *)self)->label = local;
-	return local;
-}
-
-/* +0x1c: take a pointer field and clear it */
-void *swWord1CTakeCopy(void *self)
-{
-	SwAkeSessionEntry *entry = (SwAkeSessionEntry *)self;
-	void *result = (void *)entry->session;
-
-	entry->session = NULL;
-	return result;
-}
-
 /* +0x08 gate, +0x11 payload, +0x12 armed flag */
 int swArmGateCopy(unsigned char *self, unsigned char value)
 {
@@ -308,11 +289,6 @@ int swReturnOneArgCopy(void *self)
 	return 1;
 }
 
-unsigned char swByteGetB1Copy(void *self)
-{
-	return ((SwSinkAuthThread *)self)->m_isMoveAuth;
-}
-
 unsigned char swByteGet05Copy2(void *self)
 {
 	return ((SwAkeProcedureInfo *)self)->m_exchKeyType;
@@ -321,16 +297,6 @@ unsigned char swByteGet05Copy2(void *self)
 unsigned char swByteGet06Copy(void *self)
 {
 	return ((SwAkeProcedureInfo *)self)->m_akeLabel;
-}
-
-unsigned char swByteGet18Copy1(void *self)
-{
-	return ((SwAkeSessionEntry *)self)->label;
-}
-
-unsigned char swByteGet18Copy2(void *self)
-{
-	return ((SwAkeSessionEntry *)self)->label;
 }
 
 unsigned int swWordGet34Copy(void *self)
@@ -375,30 +341,6 @@ int swWord30CEq10Copy(void *self)
 	if (ring->count == 0x10)
 		return 0;
 	return (int)(uintptr_t)ring->tail;
-}
-
-/* +0x1c pointer or 100 */
-int swWord1CTake2Copy(void *self, void **out)
-{
-	SwAkeSessionEntry *entry = (SwAkeSessionEntry *)self;
-	int result = 0;
-
-	if (entry->session == NULL)
-		return 100;
-	*out = (void *)entry->session;
-	return result;
-}
-
-/* +0x10 gate and +0x11 payload byte */
-int swByteGateCopy(void *self, unsigned char *out)
-{
-	unsigned char *bytes = (unsigned char *)self;
-
-	if (bytes[0x10] != 0)
-		*out = bytes[0x11];
-	else
-		*out = 0;
-	return bytes[0x10];
 }
 
 int swPtr3CEmitCopy1(void *self, unsigned char *out)
@@ -717,40 +659,6 @@ int swFourArgByteStubCopy(void *self, unsigned char first,
 	(void)localFirst;
 	(void)localSecond;
 	(void)localThird;
-	return result;
-}
-
-/* the list item's flag gate and payload byte */
-int swByteGateCompareCopy(void *self, unsigned char *other)
-{
-	SwObjectList *item = (SwObjectList *)self;
-	unsigned char result = 0;
-
-	if (item->m_flagA != 0) {
-		if (*other == item->m_flagB)
-			result = 1;
-		else
-			result = 0;
-	} else {
-		result = 0;
-	}
-	return result;
-}
-
-/* the list item's flag gate and payload word */
-int swWordGateCompareCopy(void *self, unsigned int *other)
-{
-	SwObjectList *item = (SwObjectList *)self;
-	unsigned char result = 0;
-
-	if (item->m_flagA != 0) {
-		if (*other == (unsigned int)item->m_word)
-			result = 1;
-		else
-			result = 0;
-	} else {
-		result = 0;
-	}
 	return result;
 }
 

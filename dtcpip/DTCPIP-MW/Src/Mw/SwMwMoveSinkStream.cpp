@@ -293,7 +293,7 @@ extern "C" int SwMwMoveSinkStreamWaitClosed(struct SwMwMoveSinkStream *stream)
 		return 12015;
 	}
 	status = sink->content->request(&sink->uri, (unsigned char)sink->moveState, &message,
-					sink->moveStatus);
+					sink->authId);
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 1141);
 		SwMwMoveMessageDone(&message);

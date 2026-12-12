@@ -230,16 +230,26 @@ bool SwAkeStateTracker::stateMaskBit0() const
 	return m_stateMask != NULL && (m_stateMask->m_mask & 1) != 0;
 }
 
-void SwAkeStateTracker::transition(SwAkePhase nextPhase, uint64_t allowedMask)
-{
-	m_phase = nextPhase;
-	m_mask.setMask(allowedMask);
-	m_stateMask = &m_mask;
-}
 
 
 
 /* ---- SwAkeSessionTable ---- */
+
+int SwAkeSessionTable::removeSinkSession(const SwNetAddress &addr)
+{
+	int result = m_sinkSessions.remove(addr);
+
+	for (int retries = 20; result == 10 && retries != 0; retries--) {
+		swSleepMs(10);
+		result = m_sinkSessions.remove(addr);
+	}
+	return result;
+}
+
+int SwAkeSessionTable::clearSinkSessions()
+{
+	return m_sinkSessions.clearSessions();
+}
 
 SwAkeSessionTable::SwAkeSessionTable()
 	: m_sinkSessions(), m_moveSessions()
@@ -248,13 +258,23 @@ SwAkeSessionTable::SwAkeSessionTable()
 
 SwAkeSessionTable::~SwAkeSessionTable()
 {
-	m_moveSessions.clearAll();
-	m_sinkSessions.clearAll();
 }
 
-void SwAkeSessionTable::clearSinkSessions()
+int SwAkeSessionTable::addSinkSession(const SwNetAddress &addr, const uint32_t &id,
+				      uint8_t label)
 {
-	m_sinkSessions.clearAll();
+	int result = m_sinkSessions.add(id, addr, label, NULL);
+
+	if (result == 101)
+		m_sinkSessions.setLabel(id, addr, label);
+	return result;
+}
+
+int SwAkeSessionTable::addMoveSession(const SwNetAddress &addr, const uint32_t &id,
+				      const uint8_t &label, const uint32_t &keyExpire,
+				      uint8_t entryLabel)
+{
+	return m_moveSessions.add(id, addr, label, keyExpire, entryLabel, NULL);
 }
 
 SwAkeSessionList &SwAkeSessionTable::sinkList()
@@ -262,7 +282,7 @@ SwAkeSessionList &SwAkeSessionTable::sinkList()
 	return m_sinkSessions;
 }
 
-SwAkeSessionList &SwAkeSessionTable::moveList()
+SwAkeMoveSessionList &SwAkeSessionTable::moveList()
 {
 	return m_moveSessions;
 }
@@ -276,191 +296,30 @@ int SwAkeSessionTable::list(void *out)
 	return dev->closeSession(255);
 }
 
-int SwAkeSessionTable::addSinkSession(const SwNetAddress &addr, uint32_t sessionId,
-				      uint8_t flags)
+int SwAkeSessionTable::getMoveState(uint8_t *outState, const SwNetAddress &addr,
+				    uint8_t label)
 {
-	SwAkeSessionEntry *existing = m_sinkSessions.findByAddr(addr);
-	if (existing != NULL) {
-		existing->sessionId = sessionId;
-		existing->akeLabel = flags;
-		existing->authenticated = 1;
-		existing->active = 1;
-		return 0;
-	}
-	SwAkeSessionEntry *entry = new (std::nothrow) SwAkeSessionEntry();
-	if (entry == NULL)
-		return 2;
-	entry->sessionId = sessionId;
-	entry->peerAddr.set(addr.host(), addr.port());
-	entry->akeLabel = flags;
-	entry->kxmLabel = 0;
-	entry->isMove = 0;
-	entry->authenticated = 1;
-	entry->keyExpireSec = 0;
-	entry->active = 1;
-	int err = m_sinkSessions.add(entry);
-	if (err != 0)
-		delete entry;
-	return err;
-}
-
-int SwAkeSessionTable::removeSinkSession(const SwNetAddress &addr)
-{
-	SwAkeSessionEntry *entry = m_sinkSessions.findByAddr(addr);
-	if (entry == NULL)
-		return 100;
-	uint32_t sid = entry->sessionId;
-	SdiDevice *dev = SdiDevice::instance();
-	if (dev != NULL)
-		dev->closeSession(sid);
-	return m_sinkSessions.removeById(sid);
-}
-
-int SwAkeSessionTable::getSinkSessionId(const SwNetAddress &addr, uint32_t *outSessionId)
-{
-	if (outSessionId == NULL || !addr.isValid())
-		return 5;
-	SwAkeSessionEntry *entry = m_sinkSessions.findByAddr(addr);
-	if (entry == NULL)
-		return 100;
-	*outSessionId = entry->sessionId;
-	return 0;
-}
-
-int SwAkeSessionTable::findSinkSessionIds(const SwNetAddress &addr,
-					  SwListBase &outIds)
-{
-	SwAkeSessionEntry *entry = m_sinkSessions.findByAddr(addr);
-	if (entry == NULL)
-		return 0;
-	uint32_t *copy = new (std::nothrow) uint32_t(entry->sessionId);
-	if (copy == NULL)
-		return 2;
-	return outIds.pushBack(reinterpret_cast<uintptr_t>(copy));
-}
-
-int SwAkeSessionTable::checkSinkSessionCkc(uint32_t sessionId, SwNetAddress *outAddr,
-					   uint8_t *outNeedCkc)
-{
-	if (outNeedCkc != NULL)
-		*outNeedCkc = 0;
-	SwAkeSessionEntry *entry = m_sinkSessions.findById(sessionId);
-	if (entry == NULL)
-		return 100;
-	if (outAddr != NULL)
-		outAddr->set(entry->peerAddr.host(), entry->peerAddr.port());
-	SdiDevice *dev = SdiDevice::instance();
-	if (dev != NULL && outNeedCkc != NULL) {
-		uint8_t ok = 0;
-		if (dev->checkCkc(&ok, (uint8_t)sessionId, 0) == 0)
-			*outNeedCkc = (ok != 0) ? 1 : 0;
-	}
-	return 0;
-}
-
-int SwAkeSessionTable::addMoveSession(const SwNetAddress &addr, uint32_t sessionId,
-				      uint8_t label, uint32_t keyExpireSec, uint8_t flags)
-{
-	SwAkeSessionEntry *existing = m_moveSessions.findByLabel(label);
-	if (existing != NULL) {
-		existing->sessionId = sessionId;
-		existing->peerAddr.set(addr.host(), addr.port());
-		existing->akeLabel = flags;
-		existing->keyExpireSec = keyExpireSec;
-		existing->authenticated = 1;
-		existing->active = 1;
-		return 0;
-	}
-	SwAkeSessionEntry *entry = new (std::nothrow) SwAkeSessionEntry();
-	if (entry == NULL)
-		return 2;
-	entry->sessionId = sessionId;
-	entry->peerAddr.set(addr.host(), addr.port());
-	entry->akeLabel = flags;
-	entry->kxmLabel = label;
-	entry->isMove = 1;
-	entry->authenticated = 1;
-	entry->keyExpireSec = keyExpireSec;
-	entry->active = 1;
-	int err = m_moveSessions.add(entry);
-	if (err != 0)
-		delete entry;
-	return err;
-}
-
-int SwAkeSessionTable::removeMoveSession(const SwNetAddress &addr, uint8_t label)
-{
-	(void)addr;
-	SwAkeSessionEntry *entry = m_moveSessions.findByLabel(label);
-	if (entry == NULL)
-		return 100;
-	uint32_t sid = entry->sessionId;
-	SdiDevice *dev = SdiDevice::instance();
-	if (dev != NULL)
-		dev->closeSession(sid);
-	return m_moveSessions.removeById(sid);
-}
-
-int SwAkeSessionTable::getMoveSessionId(const SwNetAddress &addr, uint8_t label,
-					uint32_t *outSessionId)
-{
-	if (outSessionId == NULL || !addr.isValid())
-		return 5;
-	SwAkeSessionEntry *entry = m_moveSessions.findByLabel(label);
-	if (entry == NULL)
-		return 100;
-	*outSessionId = entry->sessionId;
-	return 0;
-}
-
-int SwAkeSessionTable::findMoveSessionIds(const SwNetAddress &addr, uint8_t label,
-					  SwListBase &outIds)
-{
-	(void)addr;
-	SwAkeSessionEntry *entry = m_moveSessions.findByLabel(label);
-	if (entry == NULL)
-		return 0;
-	uint32_t *copy = new (std::nothrow) uint32_t(entry->sessionId);
-	if (copy == NULL)
-		return 2;
-	return outIds.pushBack(reinterpret_cast<uintptr_t>(copy));
-}
-
-int SwAkeSessionTable::hasMoveSession(uint8_t *outFound, const SwNetAddress &addr,
-				      uint8_t label)
-{
-	if (outFound == NULL)
-		return 5;
-	*outFound = 0;
+	*outState = 0;
 	if (!addr.isValid())
 		return 5;
-	SwAkeSessionEntry *entry = m_moveSessions.findByLabel(label);
-	if (entry != NULL)
-		*outFound = 1;
-	return 0;
+	return m_moveSessions.getState(outState, addr, label);
 }
 
-int SwAkeSessionTable::checkMoveSessionCkc(uint32_t sessionId, uint8_t label,
-					   SwNetAddress *outAddr, uint8_t *outNeedCkc)
+int SwAkeSessionTable::deactivateMove(const SwNetAddress &addr, uint8_t label)
 {
-	if (outNeedCkc != NULL)
-		*outNeedCkc = 0;
-	SwAkeSessionEntry *entry = m_moveSessions.findById(sessionId);
-	if (entry == NULL)
-		entry = m_moveSessions.findByLabel(label);
-	if (entry == NULL)
-		return 100;
-	if (outAddr != NULL)
-		outAddr->set(entry->peerAddr.host(), entry->peerAddr.port());
-	SdiDevice *dev = SdiDevice::instance();
-	if (dev != NULL && outNeedCkc != NULL) {
-		uint8_t ok = 0;
-		if (dev->checkCkc(&ok, (uint8_t)entry->sessionId, 1) == 0)
-			*outNeedCkc = (ok != 0) ? 1 : 0;
-	}
-	return 0;
+	if (!addr.isValid())
+		return 5;
+	return m_moveSessions.deactivate(addr, label);
 }
 
+int SwAkeSessionTable::getMoveSessionId(uint32_t *outId, const SwNetAddress &addr,
+					uint8_t label, uint32_t filter)
+{
+	*outId = 0;
+	if (!addr.isValid())
+		return 5;
+	return m_moveSessions.getId(outId, addr, label, filter);
+}
 
 /* ---- SwAkeSessionBase ---- */
 

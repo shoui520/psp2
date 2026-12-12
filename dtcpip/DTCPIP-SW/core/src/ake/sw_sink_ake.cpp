@@ -347,7 +347,7 @@ void SwSinkAkeSession::onKeyCommitted(int error, uint8_t sendStatus)
 		return;
 	int err = 0;
 	if (m_isMove) {
-		err = m_content->registerAuthenticatedMove(m_peerAddr, m_sessionId,
+		err = m_content->registerAuthenticatedMove(m_sessionId, m_peerAddr,
 							   m_moveLabel, m_thread);
 		if (err == 0) {
 			m_authenticated = 1;
@@ -356,7 +356,7 @@ void SwSinkAkeSession::onKeyCommitted(int error, uint8_t sendStatus)
 									   m_sessionId);
 		}
 	} else {
-		err = m_content->registerAuthenticatedSink(m_peerAddr, m_sessionId, m_thread);
+		err = m_content->registerAuthenticatedSink(m_sessionId, m_peerAddr, m_thread);
 		if (err == 0) {
 			m_authenticated = 1;
 			if (m_content->observer() != NULL) {
@@ -1193,7 +1193,7 @@ int SwSinkAkeSession::handleMoveCancelCommand(SwAkePacket *pkt)
 	uint8_t label = pkt->exchKeyType();
 	uint8_t found = 0;
 	if (m_content != NULL)
-		m_content->hasMoveSession(&found, m_peerAddr, label);
+		m_content->getMoveState(&found, m_peerAddr, label);
 	int err = sendAckResponse(pkt, found ? 0x0F : 0x07);
 	if (err == 0 && found && m_content != NULL && m_content->observer() != NULL)
 		m_content->observer()->onMoveCancelReceived(m_peerAddr, label);
@@ -1476,7 +1476,7 @@ __attribute__((used)) int SwAkeProtocolHost::handleMovePacket(SwAkePacket *pkt)
 	if (swPtr3CEmitCopy1(pkt, &label) == 0) {
 		uint8_t found = 0;
 
-		if (content->hasMoveSession(
+		if (content->getMoveState(
 			    &found,
 			    *(const SwNetAddress *)(uintptr_t)m_c,
 			    label) == 0)
@@ -1595,9 +1595,19 @@ SwSinkAkeSession *SwSinkAuthThread::session() const
 	return m_session;
 }
 
+bool SwSinkAuthThread::isCanceled() const
+{
+	return m_keepRunning == 0;
+}
+
 bool SwSinkAuthThread::matchesSessionId(const uint32_t *id) const
 {
 	return *id == m_sessionId;
+}
+
+uint8_t SwSinkAuthThread::isMoveAuth() const
+{
+	return m_isMoveAuth;
 }
 
 void SwSinkAuthThread::cleanupChannelAndSession()

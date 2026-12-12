@@ -213,195 +213,269 @@ SwContent::~SwContent()
 	}
 }
 
-void SwContent::reapStoppedThreads()
-{
-	SwListIterator it = m_threads.begin();
-	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
-		SwListIterator cur = it;
-		++it;
-		if (th == NULL) {
-			m_threads.erase(cur);
-		} else if (!th->isRunning()) {
-			delete th;
-			m_threads.erase(cur);
-		}
-	}
-}
-
-void SwContent::eraseThread(SwSinkAuthThread *thread)
-{
-	SwListIterator it = m_threads.begin();
-	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
-		SwListIterator cur = it;
-		++it;
-		if (th == thread) {
-			m_threads.erase(cur);
-			break;
-		}
-	}
-}
-
 int SwContent::findActiveMoveSession(SwSinkAkeSession **outSession,
 				     const SwNetAddress &addr, uint8_t label)
 {
-	if (outSession == NULL || !addr.isValid())
+	if (outSession == NULL)
 		return 5;
 	*outSession = NULL;
-	SwScopedLock guard;
-	guard.lock(m_threadsMutex);
-	reapStoppedThreads();
-	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
-		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
-		if (th == NULL || !th->isRunning())
-			continue;
-		SwNetAddress peer = th->peerAddress();
-		if (addr == peer) {
-			SwSinkAkeSession *sess = th->session();
-			uint8_t activeLabel = 0;
-			if (sess != NULL && sess->isActive() &&
-			    sess->getActiveMoveLabel(&activeLabel) && activeLabel == label) {
-				*outSession = sess;
-				return 0;
+	if (!addr.isValid())
+		return 5;
+
+	SwScopedLock lock;
+
+	if (!lock.lock(m_threadsMutex))
+		return 1;
+	int result = 100;
+	SwListIterator it = m_threads.begin();
+
+	while (it != m_threads.end()) {
+		SwSinkAuthThread *thread = reinterpret_cast<SwSinkAuthThread *>(*it);
+
+		if (thread != NULL) {
+			if (thread->isRunning()) {
+				SwNetAddress peer(thread->peerAddress());
+
+				if (addr == peer) {
+					SwSinkAkeSession *session = thread->session();
+
+					if (session != NULL && session->isActive()) {
+						uint8_t activeLabel = 0;
+
+						if (session->getActiveMoveLabel(&activeLabel)) {
+							if (label == activeLabel) {
+								it = m_threads.end();
+								*outSession = session;
+								result = 0;
+							} else {
+								it++;
+							}
+						} else {
+							it++;
+						}
+					} else {
+						it++;
+					}
+				} else {
+					it++;
+				}
+			} else {
+				SwListIterator cur(it);
+
+				it++;
+				delete thread;
+				*cur = 0;
+				m_threads.erase(cur);
 			}
+		} else {
+			SwListIterator cur(it);
+
+			it++;
+			m_threads.erase(cur);
 		}
 	}
-	return 100;
+	if (result != 0)
+		*outSession = NULL;
+	return result;
 }
 
 bool SwContent::isSinkSessionInUse(const SwNetAddress &addr)
 {
-	SwListBase ids;
 	bool inUse = false;
-	if (findSinkSessionIds(addr, ids) == 0) {
-		struct SwMwContentSupport *supportBase = NULL;
-		if (SwMwContentSupportCreate(&supportBase) == 0 && supportBase != NULL) {
-			SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
-			for (SwListIterator it = ids.begin(); it != ids.end() && !inUse; ++it) {
-				uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
-				if (idPtr != NULL)
-					inUse = support->isSessionInUse(*idPtr);
+	SwListBase ids;
+
+	if (m_sinkSessions.findIds(addr, ids) == 0) {
+		SwListIterator it = ids.begin();
+
+		while (it != ids.end() && !inUse) {
+			uint32_t *id = reinterpret_cast<uint32_t *>(*it);
+
+			if (id != NULL) {
+				struct SwMwContentSupport *support = NULL;
+
+				if (SwMwContentSupportCreate(&support) == 0 && support != NULL)
+					inUse = static_cast<SwContentSupport *>(support)->isSessionInUse(*id);
 			}
+			it++;
 		}
 	}
-	for (SwListIterator it = ids.begin(); it != ids.end(); ++it) {
-		uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
-		delete idPtr;
+	if (&ids != NULL) {
+		SwListIterator it = ids.begin();
+
+		while (it != ids.end()) {
+			if (*it != 0)
+				delete reinterpret_cast<uint32_t *>(*it);
+			it++;
+		}
+		ids.clear();
 	}
-	ids.clear();
 	return inUse;
 }
 
-bool SwContent::isMoveSessionInUse(const SwNetAddress &addr, uint8_t label)
+bool SwContent::isMoveSessionInUse(const SwNetAddress &addr, const uint32_t &sessionId)
 {
-	SwListBase ids;
 	bool inUse = false;
-	if (findMoveSessionIds(addr, label, ids) == 0) {
-		struct SwMwContentSupport *supportBase = NULL;
-		if (SwMwContentSupportCreate(&supportBase) == 0 && supportBase != NULL) {
-			SwContentSupport *support = static_cast<SwContentSupport *>(supportBase);
-			for (SwListIterator it = ids.begin(); it != ids.end() && !inUse; ++it) {
-				uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
-				if (idPtr != NULL)
-					inUse = support->isSessionInUse(*idPtr);
+	SwListBase ids;
+
+	if (m_moveSessions.findIdsIfKeyExpire(addr, sessionId, ids) == 0) {
+		SwListIterator it = ids.begin();
+
+		while (it != ids.end() && !inUse) {
+			uint32_t *id = reinterpret_cast<uint32_t *>(*it);
+
+			if (id != NULL) {
+				struct SwMwContentSupport *support = NULL;
+
+				if (SwMwContentSupportCreate(&support) == 0 && support != NULL)
+					inUse = static_cast<SwContentSupport *>(support)->isSessionInUse(*id);
 			}
+			it++;
 		}
 	}
-	for (SwListIterator it = ids.begin(); it != ids.end(); ++it) {
-		uint32_t *idPtr = reinterpret_cast<uint32_t *>(*it);
-		delete idPtr;
+	if (&ids != NULL) {
+		SwListIterator it = ids.begin();
+
+		while (it != ids.end()) {
+			if (*it != 0)
+				delete reinterpret_cast<uint32_t *>(*it);
+			it++;
+		}
+		ids.clear();
 	}
-	ids.clear();
 	return inUse;
 }
 
 int SwContent::begin(void *uri, int value, int mode)
 {
 	(void)mode;
-	int dummyId = 0;
+	uint32_t dummyId = 0;
 	return start(&dummyId, static_cast<SwNetAddress *>(uri), value);
 }
 
-int SwContent::start(int *uriSet, SwNetAddress *uri, int mode)
+int SwContent::start(uint32_t *outSessionId, SwNetAddress *uri, int mode)
 {
-	if (uri == NULL)
-		return 5;
-	const SwNetAddress *addr = uri;
-	if (addr->isAnyHost()) {
-		SdiDevice *dev = SdiDevice::instance();
-		if (dev == NULL)
-			return 1;
-		uint32_t sid = 0;
-		int err = dev->openSinkSession(&sid, *addr, 2, 0);
-		if (err == 0)
-			err = addSinkSession(*addr, sid, 0);
-		if (err == 0 && uriSet != NULL)
-			*uriSet = (int)sid;
-		return err;
-	}
-	if (!addr->isValid())
-		return 5;
+	SwString host;
+	int result = uri->getHost(host);
 
-	SwScopedLock guard;
+	if (result == 0) {
+		if ("0.0.0.0" == host) {
+			uint32_t id = 0;
+			SdiDevice *device = SdiDevice::instance();
 
-	guard.lock(m_threadsMutex);
-	reapStoppedThreads();
-	for (SwListIterator it = m_threads.begin(); it != m_threads.end(); ++it) {
-		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
-		if (th != NULL && th->isRunning() && !th->isMoveAuth() &&
-		    *addr == SwNetAddress(th->peerAddress())) {
-			return 101;
+			if (device != NULL) {
+				result = device->openSinkSession(&id, *uri, 2, 0);
+				if (result == 0)
+					result = addSinkSession(*uri, id, 0);
+			} else {
+				result = 1;
+			}
+		} else {
+			if (!uri->isValid())
+				return 5;
+
+			SwScopedLock lock;
+
+			if (!lock.lock(m_threadsMutex))
+				return 1;
+			result = 100;
+			SwListIterator it = m_threads.begin();
+
+			while (it != m_threads.end()) {
+				SwSinkAuthThread *thread = reinterpret_cast<SwSinkAuthThread *>(*it);
+
+				if (thread != NULL) {
+					if (thread->isRunning()) {
+						SwNetAddress peer(thread->peerAddress());
+
+						if (*uri == peer) {
+							if (thread->isMoveAuth()) {
+								it++;
+							} else {
+								result = 101;
+								it = m_threads.end();
+							}
+						} else {
+							it++;
+						}
+					} else {
+						SwListIterator cur(it);
+
+						it++;
+						delete thread;
+						*cur = 0;
+						m_threads.erase(cur);
+					}
+				} else {
+					SwListIterator cur(it);
+
+					it++;
+					m_threads.erase(cur);
+				}
+			}
+			if (result != 101) {
+				SwSinkAuthThread *thread = new (std::nothrow) SwSinkAuthThread();
+
+				if (thread != NULL) {
+					result = thread->configureWithId(outSessionId, this, *uri, mode,
+									 g_swDefaultAkeConfig);
+					if (result == 0) {
+						result = thread->start();
+						if (result == 0) {
+							uintptr_t entry = reinterpret_cast<uintptr_t>(thread);
+
+							m_threads.pushBack(entry);
+						}
+					}
+					if (result != 0 && thread != NULL)
+						delete thread;
+				} else {
+					result = 2;
+				}
+			}
 		}
 	}
-
-	SwSinkAuthThread *th = new (std::nothrow) SwSinkAuthThread(0, 0, 0);
-	if (th == NULL)
-		return 2;
-	uint32_t sid = 0;
-	int err = th->configureWithId(&sid, this, *addr, (uint32_t)mode, g_swDefaultAkeConfig);
-	if (err == 0) {
-		err = th->start();
-		if (err == 0) {
-			m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
-			if (uriSet != NULL)
-				*uriSet = (int)sid;
-		}
-	}
-	if (err != 0)
-		delete th;
-	return err;
+	return result;
 }
 
 int SwContent::close(SwNetAddress *uri)
 {
-	if (uri == NULL)
-		return 5;
-	const SwNetAddress *addr = uri;
-	if (isSinkSessionInUse(*addr))
+	if (isSinkSessionInUse(*uri))
 		return 8;
 
-	SwScopedLock guard;
+	SwScopedLock lock;
 
-	guard.lock(m_threadsMutex);
-	bool canceledAny = false;
+	if (!lock.lock(m_threadsMutex))
+		return 1;
+	bool canceled = false;
 	SwListIterator it = m_threads.begin();
+
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
-		SwListIterator cur = it;
-		++it;
-		if (th != NULL &&
-		    *addr == SwNetAddress(th->peerAddress())) {
-			th->cancel(1027);
-			delete th;
-			m_threads.erase(cur);
-			canceledAny = true;
+		SwSinkAuthThread *thread = reinterpret_cast<SwSinkAuthThread *>(*it);
+
+		if (thread != NULL) {
+			SwNetAddress peer(thread->peerAddress());
+
+			if (peer == *uri) {
+				thread->cancel(1027);
+				canceled = true;
+				SwListIterator cur(it);
+
+				it++;
+				delete thread;
+				*cur = 0;
+				m_threads.erase(cur);
+			} else {
+				it++;
+			}
+		} else {
+			it++;
 		}
 	}
-	int err = removeSinkSession(*addr);
-	if (err == 100 && canceledAny)
-		err = 0;
-	return err;
+	int result = removeSinkSession(*uri);
+
+	if (result == 100 && canceled)
+		result = 0;
+	return result;
 }
 
 int SwContent::list(void *out)
@@ -409,65 +483,87 @@ int SwContent::list(void *out)
 	return SwAkeSessionTable::list(out);
 }
 
-int SwContent::setUri(int *uriSet, SwNetAddress *uri, int mode)
+int SwContent::setUri(uint32_t *outSessionId, SwNetAddress *uri, int mode)
 {
-	if (uri == NULL)
-		return 5;
-	const SwNetAddress *addr = uri;
-	if (!addr->isValid())
+	if (!uri->isValid())
 		return 5;
 
-	SwScopedLock guard;
+	SwScopedLock lock;
 
-	guard.lock(m_threadsMutex);
-	SwSinkAuthThread *th = new (std::nothrow) SwSinkAuthThread(1, 0, 0);
-	if (th == NULL)
-		return 2;
-	uint32_t sid = 0;
-	int err = th->configureWithId(&sid, this, *addr, (uint32_t)mode, g_swDefaultAkeConfig);
-	if (err == 0) {
-		err = th->start();
-		if (err == 0) {
-			m_threads.pushBack(reinterpret_cast<uintptr_t>(th));
-			if (uriSet != NULL)
-				*uriSet = (int)sid;
+	if (!lock.lock(m_threadsMutex))
+		return 1;
+	int result;
+	SwSinkAuthThread *thread = new (std::nothrow) SwSinkAuthThread(1, 0, 0);
+
+	if (thread != NULL) {
+		result = thread->configureWithId(outSessionId, this, *uri, mode,
+						 g_swDefaultAkeConfig);
+		if (result == 0) {
+			result = thread->start();
+			if (result == 0) {
+				uintptr_t entry = reinterpret_cast<uintptr_t>(thread);
+
+				m_threads.pushBack(entry);
+			}
 		}
+		if (result != 0 && thread != NULL)
+			delete thread;
+	} else {
+		result = 2;
 	}
-	if (err != 0)
-		delete th;
-	return err;
+	return result;
 }
 
-int SwContent::operation(SwNetAddress *uri, int *result)
+int SwContent::operation(SwNetAddress *uri, const uint32_t *sessionId)
 {
-	if (uri == NULL)
-		return 5;
-	const SwNetAddress *addr = uri;
-	uint8_t label = (uint8_t)(uintptr_t)result;
-	if (isMoveSessionInUse(*addr, label))
+	if (isMoveSessionInUse(*uri, *sessionId))
 		return 8;
 
-	SwScopedLock guard;
+	SwScopedLock lock;
 
-	guard.lock(m_threadsMutex);
-	bool canceledAny = false;
+	if (!lock.lock(m_threadsMutex))
+		return 1;
+	bool canceled = false;
 	SwListIterator it = m_threads.begin();
+
 	while (it != m_threads.end()) {
-		SwSinkAuthThread *th = reinterpret_cast<SwSinkAuthThread *>(*it);
-		SwListIterator cur = it;
-		++it;
-		if (th != NULL && th->isMoveAuth() &&
-		    *addr == SwNetAddress(th->peerAddress())) {
-			th->cancel(1027);
-			delete th;
-			m_threads.erase(cur);
-			canceledAny = true;
+		SwSinkAuthThread *thread = reinterpret_cast<SwSinkAuthThread *>(*it);
+
+		if (thread != NULL) {
+			SwNetAddress peer(thread->peerAddress());
+
+			if (peer == *uri && thread->matchesSessionId(sessionId)) {
+				thread->cancel(1027);
+				canceled = true;
+				SwListIterator cur(it);
+
+				it++;
+				delete thread;
+				*cur = 0;
+				m_threads.erase(cur);
+			} else {
+				it++;
+			}
+		} else {
+			it++;
 		}
 	}
-	int err = removeMoveSession(*addr, label);
-	if (err == 100 && canceledAny)
-		err = 0;
-	return err;
+	int result = removeMoveSession(*uri, *sessionId);
+
+	if (result == 100 && canceled)
+		result = 0;
+	return result;
+}
+
+int SwContent::removeMoveSession(const SwNetAddress &addr, const uint32_t &sessionId)
+{
+	int result = m_moveSessions.removeIfKeyExpire(addr, sessionId);
+
+	for (int retries = 20; result == 10 && retries != 0; retries--) {
+		swSleepMs(10);
+		result = m_moveSessions.removeIfKeyExpire(addr, sessionId);
+	}
+	return result;
 }
 
 int SwContent::request(SwNetAddress *uri, unsigned char label,
@@ -578,9 +674,190 @@ int SwContent::abort(SwNetAddress *uri, unsigned char state)
 	return 0;
 }
 
-int SwContent::getState()
+int SwContent::checkSinkCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outLabel)
 {
-	return 0;
+	SwListBase addrs;
+	int result = m_sinkSessions.collectAddresses(sessionId, addrs);
+
+	if (result == 0) {
+		if (addrs.empty()) {
+			result = 100;
+		} else {
+			SwListIterator it = addrs.begin();
+			SwNetAddress *first = NULL;
+
+			while (it != addrs.end() && first == NULL) {
+				first = reinterpret_cast<SwNetAddress *>(*it);
+				it++;
+			}
+			if (first != NULL) {
+				*outAddr = *first;
+				SwSinkAuthThread *session = NULL;
+
+				result = m_sinkSessions.detachAndFind(sessionId, *outAddr, outLabel,
+								      &session);
+			} else {
+				result = 100;
+			}
+		}
+	}
+	if (&addrs != NULL) {
+		SwListIterator it = addrs.begin();
+
+		while (it != addrs.end()) {
+			if (*it != 0) {
+				SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
+
+				if (peer != NULL)
+					delete peer;
+			}
+			it++;
+		}
+		addrs.clear();
+	}
+	return result;
+}
+
+int SwContent::checkMoveCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
+			    uint8_t *outLabel)
+{
+	SwListBase addrs;
+	int result = m_moveSessions.collectAddresses(sessionId, addrs);
+
+	if (result == 0) {
+		if (addrs.empty()) {
+			result = 100;
+		} else {
+			SwListIterator it = addrs.begin();
+			SwNetAddress *first = NULL;
+
+			while (it != addrs.end() && first == NULL) {
+				first = reinterpret_cast<SwNetAddress *>(*it);
+				it++;
+			}
+			if (first != NULL) {
+				*outAddr = *first;
+				SwSinkAuthThread *session = NULL;
+
+				result = m_moveSessions.detachAndFind(sessionId, *outAddr, label,
+								      outLabel, &session);
+			} else {
+				result = 100;
+			}
+		}
+	}
+	if (&addrs != NULL) {
+		SwListIterator it = addrs.begin();
+
+		while (it != addrs.end()) {
+			if (*it != 0) {
+				SwNetAddress *peer = reinterpret_cast<SwNetAddress *>(*it);
+
+				if (peer != NULL)
+					delete peer;
+			}
+			it++;
+		}
+		addrs.clear();
+	}
+	return result;
+}
+
+int SwContent::getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId)
+{
+	if (!addr.isValid())
+		return 5;
+
+	SwListBase ids;
+	int result = m_sinkSessions.findIds(addr, ids);
+
+	if (result == 0) {
+		if (ids.empty()) {
+			result = 100;
+		} else {
+			uint32_t *first = NULL;
+			SwListIterator it = ids.begin();
+
+			while (it != ids.end() && first == NULL) {
+				first = reinterpret_cast<uint32_t *>(*it);
+				it++;
+			}
+			if (first != NULL)
+				*outSessionId = *first;
+		}
+	}
+	if (&ids != NULL) {
+		SwListIterator it = ids.begin();
+
+		while (it != ids.end()) {
+			if (*it != 0)
+				delete reinterpret_cast<uint32_t *>(*it);
+			it++;
+		}
+		ids.clear();
+	}
+	return result;
+}
+
+int SwContent::registerAuthenticatedSink(uint32_t sessionId, const SwNetAddress &addr,
+					 SwSinkAuthThread *thread)
+{
+	SwScopedLock lock;
+
+	if (!lock.lock(m_threadsMutex))
+		return 1;
+	if (thread->isCanceled())
+		return 8;
+	int result = m_sinkSessions.attach(sessionId, addr, thread);
+
+	if (result == 0) {
+		SwListIterator it = m_threads.begin();
+
+		while (it != m_threads.end()) {
+			SwSinkAuthThread *entry = reinterpret_cast<SwSinkAuthThread *>(*it);
+
+			if (entry != NULL && thread == entry) {
+				m_threads.erase(it);
+				it = m_threads.end();
+			}
+			if (it != m_threads.end())
+				it++;
+		}
+	}
+	return result;
+}
+
+int SwContent::registerAuthenticatedMove(uint32_t sessionId, const SwNetAddress &addr,
+					 uint8_t label, SwSinkAuthThread *thread)
+{
+	SwScopedLock lock;
+
+	if (!lock.lock(m_threadsMutex))
+		return 1;
+	if (thread->isCanceled())
+		return 8;
+	int result = m_moveSessions.attach(sessionId, addr, label, thread);
+
+	if (result == 0) {
+		SwListIterator it = m_threads.begin();
+
+		while (it != m_threads.end()) {
+			SwSinkAuthThread *entry = reinterpret_cast<SwSinkAuthThread *>(*it);
+
+			if (entry != NULL && thread == entry) {
+				m_threads.erase(it);
+				it = m_threads.end();
+			}
+			if (it != m_threads.end())
+				it++;
+		}
+	}
+	return result;
+}
+
+int SwContent::getSessionId(SwNetAddress *uri, uint32_t *outSessionId)
+{
+	return getSessionIdForUri(*uri, outSessionId);
 }
 
 int SwContent::getStateResult(SwNetAddress *uri, int mode)
@@ -616,46 +893,4 @@ int SwContent::getStateResult(SwNetAddress *uri, int mode)
 	if (sess != NULL)
 		return sess->sendMoveCancel(label);
 	return err;
-}
-
-int SwContent::getSessionIdForUri(const SwNetAddress &addr, uint32_t *outSessionId)
-{
-	return getSinkSessionId(addr, outSessionId);
-}
-
-int SwContent::registerAuthenticatedSink(const SwNetAddress &addr, uint32_t sessionId,
-					 SwSinkAuthThread *thread)
-{
-	SwScopedLock guard;
-	guard.lock(m_threadsMutex);
-	if (thread != NULL && thread->isCanceled())
-		return 8;
-	int err = addSinkSession(addr, sessionId, 0);
-	if (err == 0 && thread != NULL)
-		eraseThread(thread);
-	return err;
-}
-
-int SwContent::registerAuthenticatedMove(const SwNetAddress &addr, uint32_t sessionId,
-					 uint8_t label, SwSinkAuthThread *thread)
-{
-	SwScopedLock guard;
-	guard.lock(m_threadsMutex);
-	if (thread != NULL && thread->isCanceled())
-		return 8;
-	int err = addMoveSession(addr, sessionId, label, 0, 0);
-	if (err == 0 && thread != NULL)
-		eraseThread(thread);
-	return err;
-}
-
-int SwContent::checkSinkCkc(uint32_t sessionId, SwNetAddress *outAddr, uint8_t *outNeedCkc)
-{
-	return checkSinkSessionCkc(sessionId, outAddr, outNeedCkc);
-}
-
-int SwContent::checkMoveCkc(uint32_t sessionId, uint8_t label, SwNetAddress *outAddr,
-			    uint8_t *outNeedCkc)
-{
-	return checkMoveSessionCkc(sessionId, label, outAddr, outNeedCkc);
 }

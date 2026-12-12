@@ -13,7 +13,7 @@ struct SwMwSink {
 	int device;			/* 0x00: the SCE device */
 	int reserved;			/* 0x04: the support base's word */
 	int connected;			/* 0x08: the device was connected */
-	int uriSet;			/* 0x0C: the content has the URI */
+	uint32_t sessionId;		/* 0x0C: the content session id */
 	struct SwMwContent *content;	/* 0x10: the content object */
 	SwNetAddress uri;		/* 0x14: the URI value */
 	SceKernelLwMutexWork mutex;	/* 0x28: "sce_sws_mutex" */

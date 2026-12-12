@@ -518,7 +518,7 @@ void SwListBase::insertRange(const SwListIterator &pos,
 	}
 }
 
-SwListIterator SwListBase::erase(SwListIterator &it)
+SwListIterator SwListBase::erase(SwListIterator it)
 {
 	SwListIterator tmp;
 	SwListNode *prev = it.m_node->prev;
@@ -919,48 +919,6 @@ SwListConstReverseIterator &SwListConstReverseIterator::operator=(const SwListCo
 {
 	m_node = other.m_node;
 	return *this;
-}
-
-/* ---- SwObjectList ---- */
-
-SwObjectList::SwObjectList()
-	: m_value(0), m_flagA(0), m_flagB(0), m_word(0), m_flagC(0)
-{
-}
-
-SwObjectList::SwObjectList(int value)
-	: m_value(value), m_flagA(0), m_flagB(0), m_word(0), m_flagC(0)
-{
-}
-
-SwObjectList::SwObjectList(int value, uint8_t flag)
-	: m_value(value), m_flagA(1), m_flagB(flag), m_word(0), m_flagC(1)
-{
-}
-
-SwObjectList::SwObjectList(int value, uint8_t flag, int word)
-	: m_value(value), m_flagA(1), m_flagB(flag), m_word(word), m_flagC(1)
-{
-}
-
-struct SwObjectVtable {
-	void *completeDtor;
-	void (*destroy)(void *);
-};
-
-struct SwObjectListItem {
-	struct SwObjectVtable *vtable;
-};
-
-SwObjectList::~SwObjectList()
-{
-	for (SwListIterator it = m_list.begin(); it != m_list.end(); ++it) {
-		struct SwObjectListItem *object = (struct SwObjectListItem *)*it;
-
-		if (object != NULL)
-			object->vtable->destroy(object);
-	}
-	m_list.clear();
 }
 
 /* ---- SwMutex::createCondition ---- */
@@ -1595,18 +1553,6 @@ uint32_t swGetTickMs(void)
 }
 
 /* the out-of-line length accessor SNC emits next to SwStringBuf */
-/* the list subobject sits eight bytes into its owner in this accessor */
-struct SwListOwnerAt8 {
-	void *lead0;
-	void *lead1;
-	SwListBase list;
-};
-
-extern "C" size_t SwListBaseSizeAt8(void *object)
-{
-	return ((SwListOwnerAt8 *)object)->list.size();
-}
-
 extern "C" unsigned int swGetTickMsCopy01(void *unused)
 {
 	(void)unused;

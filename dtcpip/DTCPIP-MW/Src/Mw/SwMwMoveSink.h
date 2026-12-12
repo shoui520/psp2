@@ -16,13 +16,13 @@ struct SwMwMoveSink {
 	int manager;			/* 0x08: the device's move manager */
 	struct SwMwContent *content;	/* 0x0C: the content object */
 	SwNetAddress uri;		/* 0x10: the move URI */
-	int moveStatus;			/* 0x24: the content's move status */
+	uint32_t authId;		/* 0x24: the content authentication id */
 	int moveState;			/* 0x28: the kxm label byte the move carries */
 	int moveResult;			/* 0x2C */
 	SceKernelLwMutexWork mutex;	/* 0x30: "sce_sws_mutex" */
 	int closed;			/* 0x50 */
 	int status;			/* 0x54 */
-	int result;			/* 0x58: the pending move result */
+	uint32_t result;		/* 0x58: the pending move session id */
 	int finalized;			/* 0x5C: the MV_FINALIZE was sent */
 	int sessionState[8];		/* 0x60: the move session words: phase, result, sent, phase two, second result, label
 					 * (-1), requested label, reserved */

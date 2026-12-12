@@ -85,7 +85,7 @@ extern "C" int SwMwMoveSinkCreate(int *out, int device)
 	sink->dataLabel = SwMwCoreDataLabel(device);
 	sink->manager = SwMwCoreMoveManager(device);
 	sink->content = (struct SwMwContent *)SwMwCoreContent(device);
-	sink->moveStatus = 0;
+	sink->authId = 0;
 	sink->moveState = -1;
 	sink->moveResult = 0;
 	sink->closed = 0;
@@ -187,12 +187,12 @@ extern "C" int SwMwMoveSinkSetUri(int handle, void *uriText, int size)
 		}
 		if (failed != 0)
 			return SwMwStatus(1);
-		sink->moveStatus = 0;
+		sink->authId = 0;
 		SwMwMoveSinkMutexLock(&sink->mutex);
 		sink->closed = 0;
 		sink->status = 0;
 		SwMwMoveSinkMutexUnlock(&sink->mutex);
-		status = sink->content->setUri(&sink->moveStatus, &sink->uri, 0);
+		status = sink->content->setUri(&sink->authId, &sink->uri, 0);
 		failed = 0;
 		if (status != 0) {
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESINK_SOURCE, 139);
@@ -200,7 +200,7 @@ extern "C" int SwMwMoveSinkSetUri(int handle, void *uriText, int size)
 		}
 		if (failed != 0)
 			return SwMwStatus(status);
-		sink->result = sink->moveStatus;
+		sink->result = sink->authId;
 		return 12007;
 	}
 	return SwMwStatus(status);
@@ -528,7 +528,7 @@ extern "C" int SwMwMoveSinkGetAuthId(struct SwMwMoveSink *sink)
 {
 	if (sink == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MOVESINK_SOURCE, 573);
-	return sink->moveStatus;
+	return sink->authId;
 }
 
 /* return the active kxm label */

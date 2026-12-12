@@ -190,61 +190,98 @@ public:
 	virtual ~SwAkeObserverBase();
 };
 
-/* ---- SwAkeSessionRecord & SwAkeSessionList ---- */
+/* ---- SwAkeSessionEntry, SwAkeSessionList & SwAkeMoveSessionList ---- */
 class SwSinkAuthThread;
 
-/* 0x24-byte list entry (ctor 0x81046A90): a virtual destructor and the
- * state() query, the peer address at +4, the label byte at +0x18, the
- * attached auth thread at +0x1C and the owning container at +0x20 */
+/* one authenticated peer of a session group (vtable 0x8109CB28) */
 class SwAkeSessionEntry {
 public:
-	explicit SwAkeSessionEntry(void *owner = NULL);
+	explicit SwAkeSessionEntry(SwObjectList *owner);
 	virtual ~SwAkeSessionEntry();
-
-	virtual int state();
-
-	SwNetAddress peerAddr;		/* +0x04 */
-	uint8_t label;			/* +0x18 */
-	uint8_t reserved[3];		/* +0x19 */
-	SwSinkAuthThread *session;	/* +0x1C */
-	void *owner;			/* +0x20 */
-
-	/* table-model metadata carried after the 0x24-byte Sony layout */
-	uint32_t sessionId;
-	uint8_t akeLabel;
-	uint8_t kxmLabel;
-	uint8_t isMove;
-	uint8_t authenticated;
-	uint32_t keyExpireSec;
-	uint8_t active;
 
 	int setPeerAddr(const SwNetAddress &addr);
 	int getPeerAddr(SwNetAddress *out) const;
+	int attach(SwSinkAuthThread *session);
+	int getSession(SwSinkAuthThread **out) const;
+	int detach();
+	void setLabel(uint8_t label);
+	uint8_t label() const;
+	virtual int state();
+	SwSinkAuthThread *takeSession();
+
+private:
+	SwNetAddress m_peerAddr;	/* +0x04 */
+	uint8_t m_label;		/* +0x18 */
+	SwSinkAuthThread *m_session;	/* +0x1C */
+	SwObjectList *m_owner;		/* +0x20 */
 };
 
+/* the authenticated sink sessions, one SwObjectList per id (vtable 0x8109AEA8) */
 class SwAkeSessionList {
 public:
 	SwAkeSessionList();
-	virtual ~SwAkeSessionList() { clearAll(); }
+	virtual ~SwAkeSessionList();
 
-	int add(SwAkeSessionEntry *entry);
-	int removeById(uint32_t sessionId);
-	int findIdsByAddr(const SwNetAddress &addr, SwListBase &outIds);
-	int findIdsByAddrLabel(const SwNetAddress &addr, uint32_t label,
-			       SwListBase &outIds);
-	int getIdByAddrLabel(uint32_t *outId, const SwNetAddress &addr,
-			     uint8_t label, uint32_t filter);
-	int getLabelByAddrLabel(uint8_t *outLabel, const SwNetAddress &addr,
-				uint8_t label);
-	int deactivateByAddr(const SwNetAddress &addr, uint8_t gate);
-	SwAkeSessionEntry *findByAddr(const SwNetAddress &addr);
-	SwAkeSessionEntry *findById(uint32_t sessionId);
-	SwAkeSessionEntry *findByLabel(uint8_t label);
-	void clearAll();
+	int add(uint32_t id, const SwNetAddress &addr, uint8_t label,
+		SwSinkAuthThread *session);
+	int detachAndFind(uint32_t id, const SwNetAddress &addr, uint8_t *outLabel,
+			  SwSinkAuthThread **outSession);
+	int collectAddresses(uint32_t id, SwListBase &out);
+	int setLabel(uint32_t id, const SwNetAddress &addr, uint8_t label);
+	int attach(uint32_t id, const SwNetAddress &addr, SwSinkAuthThread *session);
+	int collectIds(SwListBase &out);
+	int remove(const SwNetAddress &addr);
+	virtual int clearSessions();
+	int releaseSession(SwSinkAuthThread *session);
+	int isLoopback(uint32_t id, uint8_t *outLoopback);
+	int findIds(const SwNetAddress &addr, SwListBase &out);
 
+private:
+	void abortSessions();
+	int allStopped();
+	static SwObjectList *findGroup(uint32_t id, const SwListBase &groups);
+
+	SwListBase m_groups;	/* +0x04 */
+	SwMutex m_mutex;	/* +0x10 */
+};
+
+/* the authenticated move sessions, one SwObjectList per id with its move
+ * label and key-expiry word (vtable 0x8109AF78) */
+class SwAkeMoveSessionList {
 public:
-	SwListBase m_entries;
-	SwMutex m_mutex;
+	SwAkeMoveSessionList();
+	virtual ~SwAkeMoveSessionList();
+
+	int add(uint32_t id, const SwNetAddress &addr, uint8_t label, int keyExpire,
+		uint8_t entryLabel, SwSinkAuthThread *session);
+	int detachAndFind(uint32_t id, const SwNetAddress &addr, uint8_t label,
+			  uint8_t *outLabel, SwSinkAuthThread **outSession);
+	int collectAddresses(uint32_t id, SwListBase &out);
+	int setLabel(uint32_t id, const SwNetAddress &addr, uint8_t label,
+		     uint8_t entryLabel);
+	int attach(uint32_t id, const SwNetAddress &addr, uint8_t label,
+		   SwSinkAuthThread *session);
+	int collectIds(SwListBase &out);
+	int removeIfKeyExpire(const SwNetAddress &addr, const uint32_t &keyExpire);
+	int remove(const SwNetAddress &addr);
+	int removeIfLabel(const SwNetAddress &addr, uint8_t label);
+	virtual int clearSessions();
+	int isLoopback(uint32_t id, uint8_t *outLoopback);
+	int findIds(const SwNetAddress &addr, SwListBase &out);
+	int findIdsIfKeyExpire(const SwNetAddress &addr, const uint32_t &keyExpire,
+			       SwListBase &out);
+	int getId(uint32_t *outId, const SwNetAddress &addr, uint8_t label,
+		  uint32_t filter);
+	int getState(uint8_t *outState, const SwNetAddress &addr, uint8_t label);
+	int deactivate(const SwNetAddress &addr, uint8_t label);
+
+private:
+	void abortSessions();
+	int allStopped();
+	static SwObjectList *findGroup(uint32_t id, const SwListBase &groups);
+
+	SwListBase m_groups;	/* +0x04 */
+	SwMutex m_mutex;	/* +0x10 */
 };
 
 #endif /* SW_AKE_TRANSPORT_H */
