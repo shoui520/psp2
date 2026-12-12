@@ -642,7 +642,7 @@ bool BeAuman::Feed(int index)
 bool BeAuman::AddStream(BeAuManAddStreamMessage *message)
 {
 	BeAuManStreamSpec *spec;
-	BePluginParam *source;
+	BeAuManPluginParam *source;
 	BePropertySet *properties;
 	BeAuManStream *stream;
 	BeMportKindProperty *mportKind;
@@ -662,7 +662,7 @@ bool BeAuman::AddStream(BeAuManAddStreamMessage *message)
 	do {
 		if (message == 0)
 			break;
-		spec = message;
+		spec = &message->m_spec;
 		m_mutex->Lock();
 		stream = 0;
 		found = false;

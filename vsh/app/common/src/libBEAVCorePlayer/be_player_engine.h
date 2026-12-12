@@ -21,7 +21,7 @@
 #define BE_PLAYER_ENGINE_TYPE_NONE	0
 #define BE_PLAYER_ENGINE_TYPE_TS	2	/* the transport stream engine */
 #define BE_PLAYER_ENGINE_TYPE_MP4	3	/* the MP4 engine of HTTP and progressive-download URLs */
-#define BE_PLAYER_ENGINE_TYPE_MP4_STREAM 4	/* the MP4 engine of an opened BeStream */
+#define BE_PLAYER_ENGINE_TYPE_AU	4	/* the access-unit engine */
 
 /* GetState: the low four bits are the play state, the rest flags. */
 #define BE_PLAYER_ENGINE_STATE_MASK	0x0F
@@ -146,11 +146,12 @@ public:
 
 /*
  * The interface of an engine. Every engine is a BeObject of kind BE_PLAYER_ENGINE_KIND. The
- * interface has no code of its own: the MP4 and TS engines override every method.
+ * methods with a body are the defaults of an engine that has no such feature; the engines
+ * override them all.
  */
 class BePlayerEngine : public BeObject {
 public:
-	virtual ~BePlayerEngine() = 0;
+	virtual ~BePlayerEngine() {}
 
 	static int GetVersion()
 	{
@@ -162,10 +163,22 @@ public:
 		return kind == BE_PLAYER_ENGINE_KIND;
 	}
 
-	virtual bool GetInterface(BeInterface *iface) = 0;
+	virtual bool GetInterface(BeInterface *iface)
+	{
+		if (this == 0 || iface == 0)
+			return false;
+		iface->object = this;
+		iface->getVersion = GetVersion;
+		iface->kind = BE_PLAYER_ENGINE_KIND;
+		iface->isKindOf = IsKindOf;
+		return true;
+	}
 
 	/* BE_PLAYER_ENGINE_TYPE_* */
-	virtual int GetType() = 0;
+	virtual int GetType()
+	{
+		return BE_PLAYER_ENGINE_TYPE_NONE;
+	}
 
 	virtual bool Open(const char *url, const BePlayerEngineParam *param) = 0;
 	/* Opens an already opened stream; with closeStream, Close closes the stream too. */
@@ -177,21 +190,39 @@ public:
 	virtual bool Stop() = 0;
 
 	/* Mutes or unmutes the audio of a track (only track 0 exists). */
-	virtual bool SetMute(int track, bool mute) = 0;
+	virtual bool SetMute(int track, bool mute)
+	{
+		return false;
+	}
 
 	/* Plays at speed percent from position (milliseconds, -1 for the current one). */
-	virtual bool SetPlaySpeed(int speed, int position) = 0;
+	virtual bool SetPlaySpeed(int speed, int position)
+	{
+		return false;
+	}
 
-	virtual int GetPlaySpeed() = 0;
+	virtual int GetPlaySpeed()
+	{
+		return BE_PLAYER_ENGINE_SPEED_NORMAL;
+	}
 
 	/* Seeks at the current speed; the position in seconds. */
-	virtual bool SeekSeconds(int seconds) = 0;
+	virtual bool SeekSeconds(int seconds)
+	{
+		return false;
+	}
 
 	/* Seeks at the current speed and stops there; the position in milliseconds. */
-	virtual bool SeekStopped(int position) = 0;
+	virtual bool SeekStopped(int position)
+	{
+		return false;
+	}
 
 	/* Whether the opened source can be played. */
-	virtual bool IsPlayable() = 0;
+	virtual bool IsPlayable()
+	{
+		return true;
+	}
 
 	virtual int GetState() = 0;
 	virtual bool GetVideoInfo(BePlayerVideoInfo *info) = 0;
@@ -199,12 +230,21 @@ public:
 	virtual BePayload *GetAudioInfo() = 0;
 
 	/* Sets or clears BE_PLAYER_ENGINE_STATE_SUSPENDED. */
-	virtual bool SetSuspended(bool suspended) = 0;
+	virtual bool SetSuspended(bool suspended)
+	{
+		return false;
+	}
 
 	/* The last video and audio frames' descriptions and the play position they were taken at. */
-	virtual bool GetVideoTrack(BePlayerVideoInfo *info, SceInt64 *position) = 0;
+	virtual bool GetVideoTrack(BePlayerVideoInfo *info, SceInt64 *position)
+	{
+		return false;
+	}
 
-	virtual bool GetAudioTrack(BePlayerVideoInfo *info, SceInt64 *position) = 0;
+	virtual bool GetAudioTrack(BePlayerVideoInfo *info, SceInt64 *position)
+	{
+		return false;
+	}
 
 	/* The opened stream's URL, or 0. */
 	virtual const char *GetUrl() = 0;
@@ -213,23 +253,37 @@ public:
 	/* The play position and the duration in microseconds. */
 	virtual SceUInt64 GetPosition() = 0;
 
-	virtual SceUInt64 GetDuration() = 0;
+	virtual SceUInt64 GetDuration()
+	{
+		return 0;
+	}
 
-	virtual int GetVideoTrackId() = 0;
+	virtual int GetVideoTrackId()
+	{
+		return -1;
+	}
 
-	virtual int GetAudioTrackId() = 0;
+	virtual int GetAudioTrackId()
+	{
+		return -1;
+	}
 
-	virtual BeStream *GetStream() = 0;
+	virtual BeStream *GetStream()
+	{
+		return 0;
+	}
 
 	/* The engine's component of a BeKind whose properties match, or 0 if there is none. */
-	virtual BeObject *FindComponent(int kind, int index, BePropertySet *properties) = 0;
+	virtual BeObject *FindComponent(int kind, int index, BePropertySet *properties)
+	{
+		return 0;
+	}
 
-	virtual bool HasComponent(BeObject *component) = 0;
+	virtual bool HasComponent(BeObject *component)
+	{
+		return false;
+	}
 };
-
-inline BePlayerEngine::~BePlayerEngine()
-{
-}
 
 /* The data of BE_EVENT_AVP_COMP_INIT_FAIL: the engine could not make a component. */
 class BeAvpCompInitFail {

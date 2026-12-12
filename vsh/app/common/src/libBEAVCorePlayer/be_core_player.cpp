@@ -235,8 +235,8 @@ int BeCorePlayer::Reset()
 		m_fileEngine->Close();
 	if (m_streamPlayer && m_streamPlayer->GetState())
 		m_streamPlayer->Close();
-	if (m_mp4Engine && m_mp4Engine->GetState())
-		m_mp4Engine->Close();
+	if (m_auEngine && m_auEngine->GetState())
+		m_auEngine->Close();
 	if (m_streamInfo) {
 		delete m_streamInfo;
 		m_streamInfo = 0;
@@ -822,7 +822,7 @@ BeAubufInfo *BeCorePlayer::GetAubufInfo(int index)
 			return m_aubufInfo[index];
 		break;
 	case 5:
-		if (m_mp4Engine && m_mp4Engine->GetAubufInfo(index, m_aubufInfo[index]))
+		if (m_auEngine && m_auEngine->GetAubufInfo(index, m_aubufInfo[index]))
 			return m_aubufInfo[index];
 		break;
 	}
@@ -841,7 +841,7 @@ BeVframebufInfo *BeCorePlayer::GetVframebufInfo()
 			return m_vframebufInfo;
 		break;
 	case 5:
-		if (m_mp4Engine && m_mp4Engine->GetVframebufInfo(m_vframebufInfo))
+		if (m_auEngine && m_auEngine->GetVframebufInfo(m_vframebufInfo))
 			return m_vframebufInfo;
 		break;
 	}
@@ -865,7 +865,7 @@ BeAframebufInfo *BeCorePlayer::GetAframebufInfo()
 			return m_aframebufInfo;
 		break;
 	case 5:
-		if (m_mp4Engine && m_mp4Engine->GetAframebufInfo(m_aframebufInfo))
+		if (m_auEngine && m_auEngine->GetAframebufInfo(m_aframebufInfo))
 			return m_aframebufInfo;
 		break;
 	}
@@ -1005,10 +1005,10 @@ bool BeCorePlayer::Open(int type, const char *url, const BePlayerEngineParam *pa
 		}
 		break;
 	case 5:
-		if (m_mp4Engine) {
-			success = m_mp4Engine->Open(url, param);
+		if (m_auEngine) {
+			success = m_auEngine->Open(url, param);
 			if (success)
-				m_engine = m_mp4Engine;
+				m_engine = m_auEngine;
 		}
 		break;
 	}
@@ -1050,10 +1050,10 @@ bool BeCorePlayer::Open(int type, BeStream *stream, bool closeStream, const BePl
 		}
 		break;
 	case 5:
-		if (m_mp4Engine) {
-			success = m_mp4Engine->Open(stream, closeStream, param);
+		if (m_auEngine) {
+			success = m_auEngine->Open(stream, closeStream, param);
 			if (success)
-				m_engine = m_mp4Engine;
+				m_engine = m_auEngine;
 		}
 		break;
 	}

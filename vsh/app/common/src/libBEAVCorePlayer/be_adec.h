@@ -31,6 +31,7 @@
 
 /* The audio stream kinds: decode errors and failed decoders are reported with them. */
 #define BE_STREAM_KIND_AC3	10001
+#define BE_STREAM_KIND_MPEG1_AUDIO	10005
 #define BE_STREAM_KIND_M2BC	10006
 #define BE_STREAM_KIND_MP3	10007
 #define BE_STREAM_KIND_AAC	10008

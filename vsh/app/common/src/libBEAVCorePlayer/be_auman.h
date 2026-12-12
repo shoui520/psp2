@@ -80,8 +80,29 @@ public:
 	bool enabled;
 };
 
+/* The tag of a plugin parameter that sets no particular one: "default". */
+#define BE_AUMAN_PLUGIN_TAG_DEFAULT	0x64656661756C7400ULL
+
+/* A parameter for a stream's plugin, as the AU manager's senders hand it over (BePluginParam). */
+class BeAuManPluginParam {
+public:
+	BeAuManPluginParam()
+	{
+		tag = BE_AUMAN_PLUGIN_TAG_DEFAULT;
+		data = 0;
+		size = 0;
+	}
+
+	virtual ~BeAuManPluginParam() {}
+
+	int streamKind;
+	SceUInt64 tag;
+	const void *data;
+	uint32_t size;
+};
+
 /* A stream to add, and the plugin parameter the new plugin starts with. */
-class BeAuManStreamSpec : public BeAuManStreamInfo, public BePluginParam {
+class BeAuManStreamSpec : public BeAuManStreamInfo, public BeAuManPluginParam {
 };
 
 class BeAuManStream : public BeNamedObject {
@@ -249,11 +270,24 @@ public:
 };
 
 /* The messages the AU manager takes, as their senders fill them. */
-class BeAuManAddStreamMessage : public BeMessage, public BeAuManStreamSpec {
+class BeAuManAddStreamMessage : public BeMessage {
+public:
+	BeAuManAddStreamMessage()
+	{
+		Renew(BE_AUMAN_MESSAGE_ADD_STREAM);
+	}
+
+	BeAuManStreamSpec m_spec;
 };
 
 class BeAuManStreamRemoval {
 public:
+	BeAuManStreamRemoval()
+	{
+		streamId = -1;
+		component = 0;
+	}
+
 	virtual ~BeAuManStreamRemoval() {}
 
 	int streamId;
@@ -262,11 +296,21 @@ public:
 
 class BeAuManRemoveStreamMessage : public BeMessage {
 public:
+	BeAuManRemoveStreamMessage()
+	{
+		Renew(BE_AUMAN_MESSAGE_REMOVE_STREAM);
+	}
+
 	BeAuManStreamRemoval m_removal;
 };
 
 class BeAuManStreamCount {
 public:
+	BeAuManStreamCount()
+	{
+		count = 0;
+	}
+
 	virtual ~BeAuManStreamCount() {}
 
 	int count;			/* out */
@@ -274,32 +318,60 @@ public:
 
 class BeAuManStreamCountMessage : public BeMessage {
 public:
+	BeAuManStreamCountMessage()
+	{
+		Renew(BE_AUMAN_MESSAGE_GET_STREAM_COUNT);
+	}
+
 	BeAuManStreamCount m_result;
 };
 
 class BeAuManStreamList {
 public:
+	BeAuManStreamList()
+	{
+		specs = 0;
+		capacity = 0;
+		count = 0;
+	}
+
 	virtual ~BeAuManStreamList() {}
 
 	BeAuManStreamSpec *specs;	/* filled with each stream's id, kind and tag */
 	int capacity;
+	int count;			/* the engine's out value; the AU manager never sets it */
 };
 
 class BeAuManGetStreamsMessage : public BeMessage {
 public:
+	BeAuManGetStreamsMessage()
+	{
+		Renew(BE_AUMAN_MESSAGE_GET_STREAMS);
+	}
+
 	BeAuManStreamList m_list;
 };
 
 class BeAuManStreamParam {
 public:
+	BeAuManStreamParam()
+	{
+		streamId = -1;
+	}
+
 	virtual ~BeAuManStreamParam() {}
 
 	int streamId;
-	BePluginParam param;		/* the stream's kind replaces streamKind */
+	BeAuManPluginParam param;	/* the stream's kind replaces streamKind */
 };
 
 class BeAuManPluginParamMessage : public BeMessage {
 public:
+	BeAuManPluginParamMessage()
+	{
+		Renew(BE_AUMAN_MESSAGE_SET_PLUGIN_PARAM);
+	}
+
 	BeAuManStreamParam m_param;
 };
 

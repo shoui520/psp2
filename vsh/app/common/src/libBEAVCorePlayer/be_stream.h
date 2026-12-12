@@ -21,6 +21,7 @@
 #define BE_STREAM_WRITE			0x02
 #define BE_STREAM_RANDOM_ACCESS		0x80
 #define BE_STREAM_LIVE_CONTROL		0x100	/* GetLiveControl gives the playback controls */
+#define BE_STREAM_AU_SOURCE		0x4000	/* the stream hands out access units */
 
 #define BE_STREAM_PERM_READ		1
 

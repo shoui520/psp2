@@ -7,6 +7,7 @@
 #include "be_component_info.h"
 #include "be_ts_engine.h"
 #include "be_mp4_engine.h"
+#include "be_au_engine.h"
 #include "be_pgdn_mp4_stream.h"
 
 class BeComponentInfo;
@@ -174,27 +175,6 @@ private:
 	BePayload *m_audioFrame;
 	BeArray<BeAvComponent *> m_components;
 	int m_streamKind;
-};
-
-class BeAuEngine : public BePlayerEngine, public BeEventListener, public BeParamProvider {
-public:
-	bool GetAubufInfo(int index, BeComponentInfo *info);
-	bool GetVframebufInfo(BeComponentInfo *info);
-	bool GetAframebufInfo(BeComponentInfo *info);
-
-private:
-	struct Track {
-		int id;
-		int streamKind;
-		unsigned char streamParameters[12];
-		BeAvComponent *aubuf;
-		BeAvComponent *decoder;
-		BeAvComponent *framebuf;
-	};
-
-	void *m_sourceInfo;
-	Track *m_video;
-	Track *m_audio;
 };
 
 class BeStreamDemuxInfo : public BeComponentInfo {
@@ -394,7 +374,7 @@ private:
 	bool HasStreamPlayer() const
 	{
 		return m_streamPlayer && (m_type == BE_PLAYER_ENGINE_TYPE_MP4 ||
-					  m_type == BE_PLAYER_ENGINE_TYPE_MP4_STREAM);
+					  m_type == BE_PLAYER_ENGINE_TYPE_AU);
 	}
 
 
@@ -418,7 +398,7 @@ private:
 	BeTsEngine *m_tsEngine;
 	BePlayerEngine *m_fileEngine;
 	BeStreamPlayer *m_streamPlayer;
-	BeAuEngine *m_mp4Engine;
+	BeAuEngine *m_auEngine;
 	BeIsobmfdecDataMap *m_dataMap;
 	bool m_buffering;
 	bool m_pauseRequested;
