@@ -162,15 +162,15 @@ public:
 		m_frameCount = 0;
 		m_kind = BE_KIND_VFRAMEBUF;
 		m_holdCount = 0;
-		m_filledCount = 0;
 		m_freeCount = 0;
+		m_usedCount = 0;
 	}
 
 	int m_frameSize;		/* "vframebuf-size" */
 	int m_frameCount;		/* "vframebuf-count" */
 	int m_holdCount;		/* "vframebuf-hold-cnt" */
-	int m_filledCount;
-	int m_freeCount;
+	int m_freeCount;		/* the frames in the pool */
+	int m_usedCount;		/* the frames handed out */
 };
 
 /* An audio frame buffer's frame size and count and the frames in its two queues. */

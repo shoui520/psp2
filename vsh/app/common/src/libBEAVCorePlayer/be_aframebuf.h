@@ -25,6 +25,7 @@
 #include "be_port.h"
 #include "be_queue_port.h"
 #include "be_aframebuf_property.h"
+#include "be_framebuf_event.h"
 
 /* m_state */
 #define BE_AFRAMEBUF_OPEN	0x00000001
@@ -38,56 +39,6 @@
 extern BePropertySet *g_beAframebufCapabilities;
 extern BePropertySet *g_beAframebufInportCapabilities;
 extern BePropertySet *g_beAframebufOutportCapabilities;
-
-/* The data of BE_EVENT_LASTFRAME_DECODED. */
-class BeLastFrameData {
-public:
-	BeLastFrameData()
-	{
-		flag = false;
-	}
-
-	virtual ~BeLastFrameData() {}
-
-	bool flag;			/* never set */
-};
-
-/* The stream's last frame came back from the decoder. */
-class BeLastFrameEvent : public BeEvent {
-public:
-	BeLastFrameEvent()
-	{
-		m_id = BE_EVENT_LASTFRAME_DECODED;
-		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
-	}
-
-	BeLastFrameData m_data;
-};
-
-/* The data of BE_EVENT_DECFRAMES_OUT. */
-class BeDecFramesData {
-public:
-	BeDecFramesData()
-	{
-		count = 0;
-	}
-
-	virtual ~BeDecFramesData() {}
-
-	int count;			/* the frames queued on the output port */
-};
-
-/* A decoded frame went out on the output port. */
-class BeDecFramesEvent : public BeEvent {
-public:
-	BeDecFramesEvent()
-	{
-		m_id = BE_EVENT_DECFRAMES_OUT;
-		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
-	}
-
-	BeDecFramesData m_data;
-};
 
 /* The input port: the frames the decoder filled. */
 class BeAframebufInPort : public BeMport {

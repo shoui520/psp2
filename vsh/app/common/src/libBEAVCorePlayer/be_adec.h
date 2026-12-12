@@ -26,8 +26,6 @@
 
 #define BE_DESC_KIND_AFRAME	17000
 
-/* Asks a component to report the output ports nothing is connected to yet. */
-#define BE_MESSAGE_REPORT_PORTS		1102
 /* Asks the component after a decoder for the buffer the next frame goes to. */
 #define BE_MESSAGE_AFRAME_BUFFER	15002
 

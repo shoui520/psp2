@@ -30,6 +30,7 @@
 #define BE_MESSAGE_STREAM_WRITE_AT	1004	/* the input port's payload, written at an offset */
 #define BE_MESSAGE_STREAM_SEEK		1005	/* move the stream's read position */
 #define BE_MESSAGE_AU_TICKET		1006	/* take a ticket for the next AU */
+#define BE_MESSAGE_REPORT_PORTS		1102	/* report the output ports nothing is connected to yet */
 #define BE_MESSAGE_BUFFER_QUERY		3000	/* how much the receiving port's stream holds */
 #define BE_MESSAGE_FEED			3001	/* start or stop feeding the sender */
 #define BE_MESSAGE_END_OF_STREAM	15000
