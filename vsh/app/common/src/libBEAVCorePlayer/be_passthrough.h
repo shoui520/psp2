@@ -6,6 +6,7 @@
 #include "be_component_info.h"
 #include "be_mutex.h"
 
+BeComponentCreator bePassThroughRegister();
 void bePassThroughUnregister();
 
 extern BePropertySet *g_bePassThroughInputProperties;
@@ -61,6 +62,7 @@ public:
 class BePassThrough : public BeComponent {
 public:
 	BePassThrough();
+	static BeComponent *Create(int kind, BePropertySet *properties);
 	virtual ~BePassThrough();
 	virtual bool Open(BePropertySet *properties, BeEventListener *owner);
 	virtual bool Close();
@@ -75,14 +77,23 @@ public:
 
 private:
 	enum {
+		RUNNING = 1,
 		WORKING = 2,
+		STREAM_END = 4,
+		END_SENT = 0x10,
 		REQUEST_STOP = 0x100,
 		REQUEST_START = 0x200,
 		REQUEST_FLUSH = 0x10000,
 		COMMAND_PENDING = 0x80000000u
 	};
 
-	int m_skipBytes;
+	static int ThreadEntry(SceSize argSize, void *argBlock);
+	void Run();
+	bool OpenOutput();
+	bool SendEnd(SceInt64 position);
+	void SendData(SceInt64 position, const SceUInt8 *data, int length, int *consumed);
+
+	SceUInt32 m_skipBytes;
 	BePassThroughInPort *m_inPort;
 	BePassThroughOutPort *m_outPort;
 	SceUID m_thread;
