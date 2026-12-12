@@ -27,6 +27,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
@@ -56,6 +57,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--defsym,ScePafStdc_FC5CD359=_Znwj
 	-Wl,--defsym,ScePafStdc_1B77082E=_ZdlPv
 	-Wl,--undefined=_Z24pafPrxLoaderUnloadModulejjPvjPi
+	-Wl,--undefined=sceSha1BlockInit
 	-Wl,--undefined=_stop
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
@@ -73,3 +75,12 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/sha1/libsha1.c PROPER
 set_source_files_properties(${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
+# this libsnc's 64-bit helpers carry stack guards
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
+	PROPERTIES COMPILE_OPTIONS -Xssp=all)
+# the ini library's file and export sources: IniFile's base-object constructor and the
+# processor's deleting destructor call the complete ones instead of copying them
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/file.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/ini_file_processor/exports.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=15)

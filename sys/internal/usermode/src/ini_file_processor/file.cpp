@@ -4,28 +4,6 @@
 
 #include "ini_internal.h"
 
-IniFileBase::IniFileBase(IniAllocatorRef *allocator)
-{
-	IniAllocatorOps *ops;
-	IniAllocatorOps *context;
-
-	if (allocator != NULL) {
-		ops = allocator->ops;
-		context = (IniAllocatorOps *)allocator->context;
-	} else {
-		ops = iniDefaultAllocator();
-		context = iniDefaultAllocator();
-	}
-	m_path.data = g_iniEmptyString;
-	m_path.length = 0;
-	m_path.ops = ops;
-	m_path.context = context;
-	m_mode = 0;
-	m_allocator = allocator;
-	m_error = 0;
-	m_flags = 0;
-}
-
 IniFileBase::~IniFileBase()
 {
 	if (m_path.data != g_iniEmptyString)

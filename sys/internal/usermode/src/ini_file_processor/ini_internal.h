@@ -155,7 +155,27 @@ public:
 /* what the processor asks of a file: the base keeps the name, the mode and the last error */
 class IniFileBase {
 public:
-	IniFileBase(IniAllocatorRef *allocator);
+	IniFileBase(IniAllocatorRef *allocator)
+	{
+		IniAllocatorOps *ops;
+		IniAllocatorOps *context;
+
+		if (allocator != NULL) {
+			ops = allocator->ops;
+			context = (IniAllocatorOps *)allocator->context;
+		} else {
+			ops = iniDefaultAllocator();
+			context = iniDefaultAllocator();
+		}
+		m_path.data = g_iniEmptyString;
+		m_path.length = 0;
+		m_path.ops = ops;
+		m_path.context = context;
+		m_mode = 0;
+		m_allocator = allocator;
+		m_error = 0;
+		m_flags = 0;
+	}
 	virtual ~IniFileBase();
 	virtual int open(const char *path, int mode, int flags) = 0;
 	virtual int read(void *buf, SceSize size, SceSSize *readSize) = 0;

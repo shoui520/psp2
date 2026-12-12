@@ -94,6 +94,9 @@ struct EmailBgAccountEntry {
 	}
 };
 
+/* Sony keeps the account list's push_back out of line */
+PAF_VECTOR_NOINLINE_PUSH_BACK(EmailBgAccountEntry, paf::allocator<EmailBgAccountEntry>)
+
 /* Background worker state (40 bytes) */
 struct EmailBgContext {
 	paf::vector<EmailBgAccountEntry> accounts;
@@ -102,10 +105,8 @@ struct EmailBgContext {
 	SceInt32 currentAccountIndex;
 	bool hasNewMail;
 	bool fetchHadError;
-	SceUInt8 pad1e[2];
 	SceInt32 totalUnread;
 	bool cleanDone;
-	SceUInt8 pad25[3];
 
 	__attribute__((noinline))
 	EmailBgContext()
@@ -269,7 +270,7 @@ static __attribute__((noinline)) int emailBgShutdown()
 	return 0;
 }
 
-static int emailBgLoadAccounts(EmailBgContext *ctx)
+static __attribute__((noinline)) int emailBgLoadAccounts(EmailBgContext *ctx)
 {
 	EmailEngineClient *client = EmailEngineClient::GetInstance();
 	if (client == NULL)

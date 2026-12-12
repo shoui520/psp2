@@ -39,7 +39,6 @@ static size_t cstrLenPlusOne(const char *s)
 	return n + 1;
 }
 
-__attribute__((noinline))
 int lsdbGetNewEventSubStringCount(void)
 {
 	return LSDB_NEW_EVENT_SUB_STRING_COUNT;
