@@ -15,9 +15,47 @@
 #include "be_stream_info.h"
 
 struct BeMp2sysDemuxerHandle;
-class BeMp2sysDemuxerListener;
-class BeMp2sysPesListener;
 class BeMp2sysSectionListener;
+
+/* BeMp2sysDemuxerListener::OnDemuxerEvent's events. */
+#define BE_MP2SYS_EVENT_PAT_PARSED	1
+#define BE_MP2SYS_EVENT_PMT_PARSED	2
+#define BE_MP2SYS_EVENT_PID_ADDED	3	/* the first packet of a PID */
+#define BE_MP2SYS_EVENT_PAT_SECTION	4	/* a PAT section begins */
+#define BE_MP2SYS_EVENT_PMT_SECTION	5	/* a PMT section begins */
+#define BE_MP2SYS_EVENT_SECTION_PARSED	6	/* another table's section */
+#define BE_MP2SYS_EVENT_PCR		7	/* a PCR updated the bit rate */
+
+/* The av stream types FindFirstEs and FindNextEs take for any video or any audio stream. */
+#define BE_MP2SYS_AV_STREAM_VIDEO_ANY	0
+#define BE_MP2SYS_AV_STREAM_AUDIO_ANY	10000
+
+/* What the demultiplexer tells of the tables it parses, and asks of the stream types it meets. */
+class BeMp2sysDemuxerListener {
+public:
+	virtual ~BeMp2sysDemuxerListener() {}
+	virtual void OnDemuxerEvent(int event, BeMp2sysPidInfo *pidInfo) = 0;
+	/* Maps a PMT stream type the library does not know to one of the player's. */
+	virtual void ResolveStreamType(uint8_t streamType, int *avStreamType) {}
+};
+
+/* The same, asked again with the elementary stream's PMT descriptors. */
+class BeMp2sysDescListener : public BeMp2sysDemuxerListener {
+public:
+	virtual void ResolveStreamTypeWithDesc(uint8_t streamType, int *avStreamType,
+		BeMp2sysPidInfo *pidInfo, const uint8_t *descriptors, int descriptorLength, int version)
+	{
+	}
+};
+
+/* What the demultiplexer hands the PES packets of a PID to. */
+class BeMp2sysPesListener {
+public:
+	virtual ~BeMp2sysPesListener() {}
+	virtual void OnPesHeader(BeMp2sysPidInfo *pidInfo, BeMp2sysPesInfo *pesInfo) = 0;
+	virtual void OnPesPayload(BeMp2sysPidInfo *pidInfo, BeMp2sysPesInfo *pesInfo, const void *data,
+		int size) = 0;
+};
 
 #define BE_MP2SYS_ERROR_INVALID_ARG	((int)0x81004001)
 
@@ -244,7 +282,7 @@ public:
 	void AttachStreamInfo(BeStreamInfo *streamInfo);
 	bool IsPesPid(uint16_t pid);
 	bool SetPesListener(uint16_t pid, BeMp2sysPesListener *listener);
-	int GetAvStreamType(uint16_t pid);
+	int GetAvStreamType(int16_t pid);
 	BeMp2sysSectionListener *GetSectionListener(uint16_t pid);
 	bool SetSectionListener(uint16_t pid, BeMp2sysSectionListener *listener);
 	void SetExtraHeaderSize(int size, bool beforeSync);

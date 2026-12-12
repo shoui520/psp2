@@ -16,9 +16,24 @@
 #define BE_SEQUENCE_MARK_ARRIVED	1
 #define BE_SEQUENCE_MARK_DEMUXING	2
 
+/*
+ * What a mark's queuer tells the demultiplexer of the stream from the mark on: the time stamp
+ * offset its PES times take and the values the engine keeps for it. The player's host implements
+ * it; BECore only calls it.
+ */
+class BeSequenceMarkSource {
+public:
+	virtual ~BeSequenceMarkSource() {}
+	/* a slot BECore never calls */
+	virtual void Reserved() = 0;
+	virtual bool GetRange(int number, int *first, int *last) = 0;
+	virtual bool GetPtsOffset(int number, SceInt64 *offset) = 0;
+	virtual bool GetValue(int number, int *value) = 0;
+};
+
 typedef struct BeSequenceMark {
 	int number;			/* one more than the mark queued before it */
-	int param;
+	BeSequenceMarkSource *source;	/* 0 for the marks the engine queues itself */
 	int state;
 	struct BeSequenceMark *next;
 } BeSequenceMark;
@@ -34,8 +49,8 @@ public:
 	bool RemoveByState(int state);
 	/* The first mark in state, or 0. */
 	BeSequenceMark *FindByState(int state);
-	/* Queues a new mark carrying param; *number is its number. */
-	bool Add(int param, int *number);
+	/* Queues a new mark carrying source; *number is its number. */
+	bool Add(BeSequenceMarkSource *source, int *number);
 	bool Remove(BeSequenceMark *mark);
 
 	BeSequenceMark *m_head;

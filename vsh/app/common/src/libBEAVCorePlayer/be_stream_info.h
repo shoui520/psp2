@@ -14,14 +14,50 @@
 #include "be_mem.h"
 
 struct BeMp2sysStreamInfoHandle;
-struct BeMp2sysPidInfo;
 struct BeMp2sysSectionStorage;
+struct BeMp2sysPayloadParser;
 
 /* A 33-bit PES time stamp as the library passes it: the high and the low word. */
 typedef struct BeMp2sysTime {
 	int32_t high;
 	uint32_t low;
 } BeMp2sysTime;
+
+/*
+ * The library's record of a PID: the PAT, a program's PMT or an elementary stream. The player
+ * reads the program number, the PID, the stream offset of the packet being parsed and an
+ * elementary stream's descriptors from it.
+ */
+typedef struct BeMp2sysPidInfo {
+	int32_t valid;			/* 1 while the PID is in use */
+	int32_t programNumber;
+	int16_t pid;
+	int16_t pendingPid;
+	int8_t continuityCounter;
+	uint8_t payloadUnitStart;
+	uint8_t scramblingControl;
+	uint8_t hasAdaptationField;
+	int16_t adaptationFieldLength;
+	uint8_t randomAccessIndicator;
+	SceUInt64 timeStamp;		/* what the packet was handed to the library with */
+	const uint8_t *descriptors;	/* an elementary stream's PMT descriptors */
+	int32_t descriptorLength;
+	uint8_t needsUpdate;
+	struct BeMp2sysPayloadParser *parser;
+	struct BeMp2sysPidInfo *children;
+	struct BeMp2sysPidInfo *next;
+} BeMp2sysPidInfo;
+
+/* What the library tells of the PES packet it parses. */
+typedef struct BeMp2sysPesInfo {
+	uint8_t streamType;
+	uint8_t streamId;
+	int32_t avStreamType;
+	BeMp2sysTime pts;
+	BeMp2sysTime dts;
+	uint32_t packetLength;
+	uint32_t bytesRead;
+} BeMp2sysPesInfo;
 
 /* One elementary stream of a program, as the stream information lists them. */
 typedef struct BeMp2sysEsEntry {

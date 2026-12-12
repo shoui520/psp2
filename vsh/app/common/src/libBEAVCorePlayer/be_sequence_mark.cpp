@@ -78,7 +78,7 @@ BeSequenceMark *BeSequenceMarkList::FindByState(int state)
 	return 0;
 }
 
-bool BeSequenceMarkList::Add(int param, int *number)
+bool BeSequenceMarkList::Add(BeSequenceMarkSource *source, int *number)
 {
 	BeSequenceMark *mark = new BeSequenceMark();
 	int markNumber;
@@ -86,7 +86,7 @@ bool BeSequenceMarkList::Add(int param, int *number)
 	if (mark == 0)
 		return false;
 	mark->next = 0;
-	mark->param = param;
+	mark->source = source;
 	mark->state = BE_SEQUENCE_MARK_NEW;
 	if (m_tail != 0) {
 		markNumber = m_tail->number + 1;

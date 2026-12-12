@@ -245,7 +245,7 @@ bool BeTsDemuxer::SetPesListener(uint16_t pid, BeMp2sysPesListener *listener)
 	return param.result != 0;
 }
 
-int BeTsDemuxer::GetAvStreamType(uint16_t pid)
+int BeTsDemuxer::GetAvStreamType(int16_t pid)
 {
 	BeMp2sysAvStreamTypeParam param;
 
