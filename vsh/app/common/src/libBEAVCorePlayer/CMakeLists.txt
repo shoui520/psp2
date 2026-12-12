@@ -123,6 +123,7 @@ target_sources(vs0_vsh_common_libBEAVCorePlayer PRIVATE
 	be_cc_data_buffer.cpp
 	be_avc_property.cpp
 	be_cc_data_queue.cpp
+	be_isobmfdec_property.cpp
 	be_path.cpp
 	be_param.cpp
 )

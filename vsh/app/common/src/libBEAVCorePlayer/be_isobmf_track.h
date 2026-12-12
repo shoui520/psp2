@@ -8,7 +8,9 @@
 #ifndef BE_ISOBMF_TRACK_H
 #define BE_ISOBMF_TRACK_H
 
+#include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include <scetypes.h>
 #include "be_isobmf.h"
 #include "be_stream_kind.h"
@@ -52,6 +54,57 @@ typedef struct BeIsobmfSampleToChunkEntry {
 	SceUInt32 sampleDescriptionIndex;	/* from 1 */
 } BeIsobmfSampleToChunkEntry;
 
+/* An entry of a decoding time (stts) table. */
+typedef struct BeIsobmfTimeToSampleEntry {
+	SceUInt32 sampleCount;
+	SceUInt32 sampleDelta;
+} BeIsobmfTimeToSampleEntry;
+
+/* An entry of a composition offset (ctts) table. */
+typedef struct BeIsobmfCompositionOffsetEntry {
+	SceUInt32 sampleCount;
+	SceInt32 sampleOffset;
+} BeIsobmfCompositionOffsetEntry;
+
+/* The entries of a sample table box; an entry outside the table is a null one. */
+template <typename T> struct BeIsobmfTable {
+	const T *entries;
+	int count;
+
+	const T *Get(int index) const
+	{
+		if (entries != 0 && index >= 0 && index < count)
+			return &entries[index];
+		return 0;
+	}
+};
+
+typedef BeIsobmfTable<BeIsobmfTimeToSampleEntry> BeIsobmfTimeToSample;
+typedef BeIsobmfTable<BeIsobmfCompositionOffsetEntry> BeIsobmfCompositionOffsets;
+typedef BeIsobmfTable<SceUInt32> BeIsobmfSyncSamples;
+typedef BeIsobmfTable<BeIsobmfSampleToChunkEntry> BeIsobmfSampleToChunk;
+
+/* A track's chunk offsets, as its stco or co64 box holds them. */
+typedef struct BeIsobmfChunkOffsets {
+	const void *entries;
+	int count;
+	bool is64;
+} BeIsobmfChunkOffsets;
+
+/* What the demultiplexer passes on of the sample a track's cursor is at. */
+typedef struct BeIsobmfSampleInfo {
+	int sample;
+	SceUInt64 offset;
+	SceUInt32 size;
+	SceUInt32 reserved;
+	SceUInt64 dts;			/* 33 bits at 90 kHz */
+	SceUInt64 pts;
+	bool sync;
+	bool first;			/* the first (sync) sample */
+	bool last;			/* the last (sync) sample */
+	bool valid;
+} BeIsobmfSampleInfo;
+
 /* The size of a language code: three letters and their terminator. */
 #define BE_ISOBMF_LANGUAGE_SIZE		4
 
@@ -76,16 +129,22 @@ typedef struct BeIsobmfSampleCursor {
 	int timeEntrySample;
 	int offsetEntry;		/* the composition offset (ctts) entry and the sample in it */
 	int offsetEntrySample;
-	int chunk;			/* the chunk */
+	int syncEntry;			/* the sync sample (stss) entry at or before the sample */
 	int chunkEntry;			/* the sample-to-chunk (stsc) entry the chunk is in */
 	int chunkSample;		/* the sample in the chunk */
-	int syncEntry;			/* the sync sample (stss) entry, from 1 */
+	int chunk;			/* the chunk, from 1 */
 	SceUInt64 offset;		/* the sample's file offset and size */
 	SceUInt32 size;
 	SceUInt64 decodeTime;		/* in the media's time scale */
 	SceUInt64 compositionTime;
 	bool sync;
 } BeIsobmfSampleCursor;
+
+/* Copies a cursor's members, up to its sync flag. */
+static inline void beIsobmfCopySampleCursor(BeIsobmfSampleCursor *destination, const BeIsobmfSampleCursor *source)
+{
+	memcpy(destination, source, offsetof(BeIsobmfSampleCursor, sync) + sizeof(source->sync));
+}
 
 /* A track's sample sizes, as its stsz or stz2 box holds them. */
 typedef struct BeIsobmfSampleSizes {
@@ -141,6 +200,74 @@ static inline SceUInt32 beIsobmfGetSampleSize(const BeIsobmfSampleSizes *sizes, 
 	default:
 		return 0;
 	}
+}
+
+static inline void beIsobmfGetTimeToSample(IsoBox *box, BeIsobmfTimeToSample *table)
+{
+	table->entries = 0;
+	table->count = 0;
+	if (box != 0 && SceBeisobmf_18B99048(box) == BE_ISOBMF_BOX_STTS) {
+		table->count = *(int *)SceBeisobmf_B0208E0C(box, "entry_count");
+		table->entries = (const BeIsobmfTimeToSampleEntry *)SceBeisobmf_B0208E0C(box, "Struct_sample_count");
+	}
+}
+
+static inline void beIsobmfGetCompositionOffsets(IsoBox *box, BeIsobmfCompositionOffsets *table)
+{
+	table->entries = 0;
+	table->count = 0;
+	if (box != 0 && SceBeisobmf_18B99048(box) == BE_ISOBMF_BOX_CTTS) {
+		table->count = *(int *)SceBeisobmf_B0208E0C(box, "entry_count");
+		table->entries = (const BeIsobmfCompositionOffsetEntry *)SceBeisobmf_B0208E0C(box, "Struct_sample_count");
+	}
+}
+
+static inline void beIsobmfGetSyncSamples(IsoBox *box, BeIsobmfSyncSamples *table)
+{
+	table->entries = 0;
+	table->count = 0;
+	if (box != 0 && SceBeisobmf_18B99048(box) == BE_ISOBMF_BOX_STSS) {
+		table->count = *(int *)SceBeisobmf_B0208E0C(box, "entry_count");
+		table->entries = (const SceUInt32 *)SceBeisobmf_B0208E0C(box, "Struct_sample_number");
+	}
+}
+
+static inline void beIsobmfGetSampleToChunk(IsoBox *box, BeIsobmfSampleToChunk *table)
+{
+	table->entries = 0;
+	table->count = 0;
+	if (box != 0 && SceBeisobmf_18B99048(box) == BE_ISOBMF_BOX_STSC) {
+		table->count = *(int *)SceBeisobmf_B0208E0C(box, "entry_count");
+		table->entries = (const BeIsobmfSampleToChunkEntry *)SceBeisobmf_B0208E0C(box, "Struct_first_chunk");
+	}
+}
+
+static inline void beIsobmfGetChunkOffsets(IsoBox *box, BeIsobmfChunkOffsets *offsets)
+{
+	offsets->entries = 0;
+	offsets->count = 0;
+	offsets->is64 = false;
+	if (box == 0)
+		return;
+	switch (SceBeisobmf_18B99048(box)) {
+	case BE_ISOBMF_BOX_CO64:
+		offsets->is64 = true;
+		/* fall through */
+	case BE_ISOBMF_BOX_STCO:
+		offsets->count = *(int *)SceBeisobmf_B0208E0C(box, "entry_count");
+		offsets->entries = SceBeisobmf_B0208E0C(box, "Struct_chunk_offset");
+		break;
+	}
+}
+
+/* The file offset of chunk index (from 0); 0 outside the table. */
+static inline SceUInt64 beIsobmfGetChunkOffset(const BeIsobmfChunkOffsets *offsets, int index)
+{
+	if (index < 0 || index >= offsets->count || offsets->entries == 0)
+		return 0;
+	if (offsets->is64)
+		return ((const SceUInt64 *)offsets->entries)[index];
+	return ((const SceUInt32 *)offsets->entries)[index];
 }
 
 /* The entry of a sample-to-chunk box a cursor is in; 0 when the box or the entry is missing. */
@@ -201,6 +328,25 @@ public:
 	bool UpdateSampleEntry();
 	/* The number of samples the sample size box counts. */
 	int GetSampleCount();
+	/* Moves the cursor to sample (from 0). */
+	bool SetSample(int sample);
+	/* The sample whose composition time is the last one at or before timeUs (or the sync sample
+	   before it), and that time in microseconds; -1 past the track's end. */
+	int FindSample(SceUInt64 timeUs, SceUInt64 *foundUs, bool sync);
+	/* The file offset and size of sample. */
+	bool GetSampleLocation(int sample, SceUInt64 *offset, SceUInt32 *size);
+	/* What the demultiplexer passes on of the cursor's sample; first and last are of the sync
+	   samples when sync is set. */
+	bool GetSampleInfo(BeIsobmfSampleInfo *info, bool sync);
+	/* Moves the cursor to the next sample, or the next sync sample. */
+	bool NextSample(bool sync);
+	/* Moves the cursor to the previous sample, or the previous sync sample. */
+	bool PrevSample(bool sync);
+	/* The end of the data the track needs in the file to play to timeUs; size when the time is
+	   past the track's end, -1 without a sample table. */
+	SceInt64 GetDataSizeForTime(SceUInt64 timeUs, SceInt64 size);
+	/* The time in microseconds the track can play to with the file's first size bytes. */
+	SceInt64 GetTimeForDataSize(SceUInt64 size);
 
 private:
 	BeIsobmfDecoder *m_decoder;

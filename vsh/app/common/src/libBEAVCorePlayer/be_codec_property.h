@@ -14,6 +14,7 @@
 #define BE_DECODER_ID_MP3DEC	0x6D70336465630000ULL	/* "mp3dec" */
 #define BE_DECODER_ID_MPEG2TS	0x6D70656732747300ULL	/* "mpeg2ts" */
 #define BE_DECODER_ID_CCDATA	0x6363646174610000ULL	/* "ccdata" */
+#define BE_DECODER_ID_ISOBMF	0x69736F626D660000ULL	/* "isobmf" */
 
 /* The closed-caption decoder's id ("closed-caption"), set on construction. */
 class BeClosedCaptionProperty : public BeProperty {
@@ -256,6 +257,110 @@ public:
 	virtual BeProperty *Create()
 	{
 		return new BeTsdecOutportStreamKindProperty;
+	}
+};
+
+/* The MP4 demultiplexer's system-decoder id ("sdec"), set on construction. */
+class BeIsobmfSdecProperty : public BeProperty {
+public:
+	virtual ~BeIsobmfSdecProperty();
+	BeIsobmfSdecProperty();
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfSdecProperty;
+	}
+};
+
+/* The pages the MP4 parser reads the file in ("isobmf-pagesize"), at most 1024. */
+class BeIsobmfPageSizeProperty : public BeProperty {
+public:
+	virtual ~BeIsobmfPageSizeProperty();
+	BeIsobmfPageSizeProperty();
+	bool SetSupported();
+	bool Set(uint32_t size);
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfPageSizeProperty;
+	}
+};
+
+/* The order the demultiplexer reads the tracks' samples in ("isobmfdec-dmux-order"): 0, 1 or 2. */
+class BeIsobmfdecDmuxOrderProperty : public BeProperty {
+public:
+	virtual ~BeIsobmfdecDmuxOrderProperty();
+	BeIsobmfdecDmuxOrderProperty();
+	bool SetSupported();
+	bool Set(uint8_t order);
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfdecDmuxOrderProperty;
+	}
+};
+
+/* Whether the demultiplexer starts over at the end ("isobmfdec-auto-rewind"). */
+class BeIsobmfdecAutoRewindProperty : public BeProperty {
+public:
+	virtual ~BeIsobmfdecAutoRewindProperty();
+	BeIsobmfdecAutoRewindProperty();
+	bool SetSupported();
+	bool Set(uint8_t flag);
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfdecAutoRewindProperty;
+	}
+};
+
+/* How long the demultiplexer waits for the start ("isobmfdec-start-timeout"), 0..300000. */
+class BeIsobmfdecStartTimeoutProperty : public BeProperty {
+public:
+	virtual ~BeIsobmfdecStartTimeoutProperty();
+	BeIsobmfdecStartTimeoutProperty();
+	bool SetSupported();
+	bool Set(int32_t timeout);
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfdecStartTimeoutProperty;
+	}
+};
+
+/* The track an output port carries ("isobmfdec-outport-trackidx"). */
+class BeIsobmfdecOutportTrackIdxProperty : public BeProperty {
+public:
+	BeIsobmfdecOutportTrackIdxProperty();
+	bool SetSupported();
+	bool Set(uint16_t index);
+
+	virtual ~BeIsobmfdecOutportTrackIdxProperty()
+	{
+		Clear();
+	}
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfdecOutportTrackIdxProperty;
+	}
+};
+
+/* The stream kind an output port carries ("isobmfdec-outport-streamkind"). */
+class BeIsobmfdecOutportStreamKindProperty : public BeProperty {
+public:
+	BeIsobmfdecOutportStreamKindProperty();
+	bool SetSupported();
+	bool Set(int32_t kind);
+
+	virtual ~BeIsobmfdecOutportStreamKindProperty()
+	{
+		Clear();
+	}
+
+	virtual BeProperty *Create()
+	{
+		return new BeIsobmfdecOutportStreamKindProperty;
 	}
 };
 
