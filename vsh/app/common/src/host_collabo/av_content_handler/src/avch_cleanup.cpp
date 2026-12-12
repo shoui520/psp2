@@ -187,16 +187,17 @@ int HostAvchCleanupJob::cleanupDir(const HostAvchCleanupContext *context, const 
 	SceUInt32 removable = 0;
 	SceUInt32 fileCount = 0;
 
+	int readResult = 0;
 	if (resume == 1) {
 		do
 			paf::thread::Sleep(HOST_AVCH_CLEANUP_STEP_SLEEP);
 		while (handle.Read(&entry) == 0 &&
 		       sce_paf_strncmp(entry.name.c_str(), context->m_lastName,
 				       HOST_AVCH_CLEANUP_DATA_SIZE) != 0);
-	} else if (handle.Read(&entry) != 0) {
-		goto done;
+	} else {
+		readResult = handle.Read(&entry);
 	}
-	do {
+	while (readResult == 0) {
 		paf::thread::Sleep(HOST_AVCH_CLEANUP_STEP_SLEEP);
 		if (entry.type == paf::DirEnt::Type_Dir) {
 			if (s_cleanupDepth <= m_mode) {
@@ -239,8 +240,8 @@ int HostAvchCleanupJob::cleanupDir(const HostAvchCleanupContext *context, const 
 			}
 			fileCount++;
 		}
-	} while (handle.Read(&entry) == 0);
-done:
+		readResult = handle.Read(&entry);
+	}
 	handle.Close();
 	if (fileCount == removable && !(dir == m_dir)) {
 		sceClibPrintf("AVCH Cleanup: Deleting the entire directory: \"%s\" \n", dir.c_str());

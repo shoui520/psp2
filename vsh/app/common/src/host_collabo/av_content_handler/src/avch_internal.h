@@ -909,7 +909,7 @@ public:
 	virtual int onFolderConflictCheck(const HostAvchFolderLookupInfo *info, SceInt64 *listId);
 	virtual int onContentConflictCheck(const HostAvchContentLookupInfo *info,
 					   HostAvchContentConflict *conflict);
-	virtual int onFolderRegister(const HostAvchFolderRegisterInfo *info, SceInt64 *listId);
+	virtual int onFolderRegister(const void *info, SceInt64 *listId);
 	virtual int onContentRegistered(const HostAvchCopiedItemInfo *info, SceInt64 *itemId);
 };
 
