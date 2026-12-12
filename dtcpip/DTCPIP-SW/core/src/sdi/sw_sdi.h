@@ -106,7 +106,7 @@ public:
 	virtual int getInfo(uint8_t kind, void *outBuf, uint32_t *outSize) = 0;
 	virtual int setDebugOption(void *buf, unsigned int size) = 0;
 	virtual int setModeFlag(int flag) = 0;
-	virtual int setDeviceConfig(int configMode, int configEnableA, int configValue,
+	virtual int setDeviceConfig(uint8_t configMode, uint8_t configEnableA, uint8_t configValue,
 				    char configEnableB, int configUnusedA, int configUnusedB,
 				    char configEnableC, char configEnableD,
 				    char configEnableE, char configEnableF,
@@ -139,7 +139,7 @@ public:
 	virtual int getInfo(uint8_t kind, void *outBuf, uint32_t *outSize);
 	virtual int setDebugOption(void *buf, unsigned int size);
 	virtual int setModeFlag(int flag);
-	virtual int setDeviceConfig(int configMode, int configEnableA, int configValue,
+	virtual int setDeviceConfig(uint8_t configMode, uint8_t configEnableA, uint8_t configValue,
 				    char configEnableB, int configUnusedA, int configUnusedB,
 				    char configEnableC, char configEnableD,
 				    char configEnableE, char configEnableF,

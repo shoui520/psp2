@@ -70,6 +70,12 @@ extern "C" void SwDrvUnlockIoctlMutex(void)
 	g_swDrvIoctlMutex.unlock();
 }
 
+/* ioctls currently inside the driver */
+extern "C" int SwDrvGetIoctlCount(void)
+{
+	return g_swDrvInFlightIoctls;
+}
+
 SwDrvBase::SwDrvBase() {}
 SwDrvBase::~SwDrvBase() {}
 
@@ -173,33 +179,36 @@ bool SwDrv::open()
 
 int SwDrv::close()
 {
+	int ret = 0;
 	g_swDrvOpenMutex.lock();
-	if (g_swDrvRefCount > 0 && --g_swDrvRefCount == 0) {
-		for (;;) {
-			g_swDrvIoctlMutex.lock();
-			int active = g_swDrvInFlightIoctls;
-			if (active <= 0)
-				break;
-			g_swDrvIoctlMutex.unlock();
-			swYield();
+	if (g_swDrvRefCount > 0) {
+		--g_swDrvRefCount;
+		int err = 0;
+		if (g_swDrvRefCount == 0) {
+			SwDrvLockIoctlMutex();
+			while (SwDrvGetIoctlCount() > 0) {
+				SwDrvUnlockIoctlMutex();
+				swYield();
+				SwDrvLockIoctlMutex();
+			}
+			if (fd() != -1) {
+				err = drvClose(fd());
+				m_fd = -1;
+			}
+			SwDrvUnlockIoctlMutex();
 		}
-		if (m_fd != -1) {
-			drvClose(m_fd);
-			m_fd = -1;
-		}
-		g_swDrvIoctlMutex.unlock();
 	}
 	g_swDrvOpenMutex.unlock();
-	return 0;
+	return ret;
 }
 
 int SwDrv::reset()
 {
 	close();
 	open();
-	if (m_fd == -1)
+	if (fd() == -1)
 		return 1;
-	return drvIoctl(m_fd, 0x20007800u, NULL, 0);
+	return drvIoctl(fd(), 0x20007800u, NULL, 0);
 }
 
 int SwDrv::setParamA(void *buf, unsigned int size)
@@ -208,7 +217,7 @@ int SwDrv::setParamA(void *buf, unsigned int size)
 		return 5;
 	if (!isOpen())
 		return 13;
-	return drvIoctl(m_fd, 0x80207801u, buf, size);
+	return drvIoctl(fd(), 0x80207801u, buf, size);
 }
 
 int SwDrv::setParamB(void *buf, unsigned int size)
@@ -217,7 +226,7 @@ int SwDrv::setParamB(void *buf, unsigned int size)
 		return 5;
 	if (!isOpen())
 		return 13;
-	return drvIoctl(m_fd, 0x80087802u, buf, size);
+	return drvIoctl(fd(), 0x80087802u, buf, size);
 }
 
 int SwDrv::getParamB(void *buf, unsigned int size)
@@ -226,7 +235,7 @@ int SwDrv::getParamB(void *buf, unsigned int size)
 		return 5;
 	if (!isOpen())
 		return 13;
-	return drvIoctl(m_fd, 0xC0087885u, buf, size);
+	return drvIoctl(fd(), 0xC0087885u, buf, size);
 }
 
 int SwDrv::getInfo(uint8_t kind, void *outBuf, uint32_t *outSize)
@@ -259,7 +268,7 @@ int SwDrv::setDebugOption(void *buf, unsigned int size)
 		return 5;
 	if (!isOpen())
 		return 13;
-	return drvIoctl(m_fd, 0x80087892u, buf, size);
+	return drvIoctl(fd(), 0x80087892u, buf, size);
 }
 
 int SwDrv::setModeFlag(int flag)
@@ -267,10 +276,10 @@ int SwDrv::setModeFlag(int flag)
 	if (!isOpen())
 		return 13;
 	uint8_t val = (uint8_t)flag;
-	return drvIoctl(m_fd, 0x80047807u, &val, 1);
+	return drvIoctl(fd(), 0x80047807u, &val, 1);
 }
 
-int SwDrv::setDeviceConfig(int configMode, int configEnableA, int configValue,
+int SwDrv::setDeviceConfig(uint8_t configMode, uint8_t configEnableA, uint8_t configValue,
 			   char configEnableB, int configUnusedA, int configUnusedB,
 			   char configEnableC, char configEnableD, char configEnableE,
 			   char configEnableF, char configEnableG, char configValueB,
@@ -280,27 +289,27 @@ int SwDrv::setDeviceConfig(int configMode, int configEnableA, int configValue,
 	(void)configUnusedB;
 	if (!isOpen())
 		return 13;
+	/* bytes 4, 5 and 13..19 go to the driver as they are on the stack (Sony) */
 	uint8_t cfg[20];
-	memset(cfg, 0, sizeof(cfg));
-	cfg[0] = (uint8_t)configMode;
-	cfg[1] = (configEnableA == 1) ? 1 : 0;
-	cfg[2] = (uint8_t)configValue;
-	cfg[3] = (configEnableB == 1) ? 1 : 0;
-	cfg[6] = (configEnableC == 1) ? 1 : 0;
-	cfg[7] = (configEnableD == 1) ? 1 : 0;
-	cfg[8] = (configEnableE == 1) ? 1 : 0;
-	cfg[9] = (configEnableF == 1) ? 1 : 0;
-	cfg[10] = (configEnableG == 1) ? 1 : 0;
+	cfg[0] = configMode;
+	cfg[1] = configEnableA == 1;
+	cfg[2] = configValue;
+	cfg[3] = configEnableB == 1;
+	cfg[6] = configEnableC == 1;
+	cfg[7] = configEnableD == 1;
+	cfg[8] = configEnableE == 1;
+	cfg[9] = configEnableF == 1;
+	cfg[10] = configEnableG == 1;
 	cfg[11] = (uint8_t)configValueB;
 	cfg[12] = (uint8_t)configValueC;
-	return drvIoctl(m_fd, 0x80087888u, cfg, sizeof(cfg));
+	return drvIoctl(fd(), 0x80087888u, cfg, sizeof(cfg));
 }
 
 int SwDrv::setTimeOffset(uint32_t offset)
 {
 	if (!isOpen())
 		return 13;
-	return drvIoctl(m_fd, 0x80047809u, &offset, sizeof(offset));
+	return drvIoctl(fd(), 0x80047809u, &offset, sizeof(offset));
 }
 
 int SwDrv::getSrm(void *outBuf, size_t *outSize)
@@ -577,10 +586,4 @@ extern "C" int SwMwSacChannelRelease(SacSessionBase **sessionPtr)
 	return 0;
 }
 
-uint32_t g_swDrvIoctlCounter;
-
-extern "C" uint32_t swDrvGetIoctlCounterCopy(void)
-{
-	return g_swDrvIoctlCounter;
-}
 
