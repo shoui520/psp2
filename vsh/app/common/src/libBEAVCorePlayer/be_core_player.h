@@ -206,6 +206,13 @@ struct BePlayerSeek {
 	bool success;
 };
 
+struct BePlayerCaptionText {
+	char *text;
+	int size;
+	SceUInt64 pts;
+	bool success;
+};
+
 struct BePlayerAudioTrack {
 	int id;
 	int streamKind;
@@ -285,6 +292,9 @@ public:
 	static int SetStreamListener(BeCorePlayer *player, BeListenerRequest<void> *request);
 	static int SetProfileListener(BeCorePlayer *player, BeListenerRequest<BeAvcProfileListener> *request);
 
+	bool NextAudioTrack();
+	bool PreviousAudioTrack();
+	bool GetCaptionText(char *text, int size, SceUInt64 *pts);
 	int GetAudioTrackCount();
 	int GetAudioTracks(BePlayerAudioTrack *out, int capacity);
 	int GetCaptionTrackCount();

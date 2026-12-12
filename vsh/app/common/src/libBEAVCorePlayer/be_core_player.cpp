@@ -871,3 +871,108 @@ BeAframebufInfo *BeCorePlayer::GetAframebufInfo()
 	}
 	return 0;
 }
+
+bool BeCorePlayer::NextAudioTrack()
+{
+	switch (m_type) {
+	case 1: {
+		if (!m_tsEngine || !m_streamInfo)
+			break;
+		int pmtPid = m_tsEngine->GetProgramPmtPid();
+		int selected = m_tsEngine->GetSelectedAudioPid();
+		if (!m_streamInfo->IsPmtComplete(pmtPid)) {
+			beLog(1, "[BECore] Program ID [%u] : PMT is not parsed\n", pmtPid);
+			return false;
+		}
+		int total = m_streamInfo->GetEsCount(pmtPid);
+		if (total <= 1)
+			return false;
+		BeMp2sysEsEntry *entries = new BeMp2sysEsEntry[total];
+		if (!entries)
+			break;
+		int size = m_streamInfo->GetEsList(pmtPid, total, entries);
+		if (size > total) {
+			delete[] entries;
+			return false;
+		}
+		int current = -1;
+		for (int i = 0; i < size; ++i) {
+			if (entries[i].pid == selected) {
+				current = i;
+				break;
+			}
+		}
+		int pid = 0;
+		for (int i = 0; i < size; ++i) {
+			int index = (current + 1 + i) % size;
+			if (beStreamKindIsDemux(entries[index].avStreamType)) {
+				pid = entries[index].pid;
+				break;
+			}
+		}
+		delete[] entries;
+		return m_tsEngine->SetAudioTrack(pid);
+	}
+	case 2:
+		if (m_fileEngine)
+			return static_cast<BeMp4Engine *>(m_fileEngine)->NextAudioTrack();
+		break;
+	}
+	return false;
+}
+
+bool BeCorePlayer::PreviousAudioTrack()
+{
+	switch (m_type) {
+	case 1: {
+		if (!m_tsEngine || !m_streamInfo)
+			break;
+		int pmtPid = m_tsEngine->GetProgramPmtPid();
+		int selected = m_tsEngine->GetSelectedAudioPid();
+		if (!m_streamInfo->IsPmtComplete(pmtPid)) {
+			beLog(1, "[BECore] Program ID [%u] : PMT is not parsed\n", pmtPid);
+			return false;
+		}
+		int total = m_streamInfo->GetEsCount(pmtPid);
+		if (total <= 1)
+			return false;
+		BeMp2sysEsEntry *entries = new BeMp2sysEsEntry[total];
+		if (!entries)
+			break;
+		int size = m_streamInfo->GetEsList(pmtPid, total, entries);
+		if (size > total) {
+			delete[] entries;
+			return false;
+		}
+		int current = -1;
+		for (int i = 0; i < size; ++i) {
+			if (entries[i].pid == selected) {
+				current = i;
+				break;
+			}
+		}
+		int pid = 0;
+		for (int i = 0; i < size; ++i) {
+			int index = (current + 2 * size - 1 - i) % size;
+			if (beStreamKindIsDemux(entries[index].avStreamType)) {
+				pid = entries[index].pid;
+				break;
+			}
+		}
+		delete[] entries;
+		return m_tsEngine->SetAudioTrack(pid);
+	}
+	case 2:
+		if (m_fileEngine)
+			return static_cast<BeMp4Engine *>(m_fileEngine)->PreviousAudioTrack();
+		break;
+	}
+	return false;
+}
+
+bool BeCorePlayer::GetCaptionText(char *text, int size, SceUInt64 *pts)
+{
+	if (m_type == 2 && m_fileEngine)
+		return static_cast<BeMp4Engine *>(m_fileEngine)->GetCaptionText(text, size, pts);
+	return false;
+}

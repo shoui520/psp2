@@ -592,3 +592,29 @@ int BeCorePlayer::QueryComponent(BeCorePlayer *player, BePlayerComponentQuery *q
 		return BE_PLAYER_INVALID_ARGUMENT;
 	}
 }
+
+int bePlayerNextAudioTrack(BeCorePlayer *player, bool *success)
+{
+	if (!player || !success)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*success = player->NextAudioTrack();
+	return 0;
+}
+
+int bePlayerPreviousAudioTrack(BeCorePlayer *player, bool *success)
+{
+	if (!player || !success)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	*success = player->PreviousAudioTrack();
+	return 0;
+}
+
+int bePlayerGetCaptionText(BeCorePlayer *player, BePlayerCaptionText *command)
+{
+	if (!player || !command)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	if (!command->text || command->size <= 0)
+		return BE_PLAYER_INVALID_ARGUMENT;
+	command->success = player->GetCaptionText(command->text, command->size, &command->pts);
+	return 0;
+}
