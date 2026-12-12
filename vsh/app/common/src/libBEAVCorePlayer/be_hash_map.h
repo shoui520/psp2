@@ -132,6 +132,31 @@ public:
 		Unlock();
 	}
 
+	/* Drops every entry but keeps the buckets, as Term does before it frees them. */
+	void RemoveAll(bool deleteValues)
+	{
+		uint32_t bucket;
+
+		if (m_buckets == 0)
+			return;
+		Lock();
+		for (bucket = 0; bucket < m_bucketCount; bucket++) {
+			if (!deleteValues || m_deleteFunc == 0) {
+				m_buckets[bucket].Empty();
+			} else {
+				while (m_buckets[bucket].Count() > 0) {
+					Entry *entry = m_buckets[bucket].RemoveLast();
+
+					if (entry != 0) {
+						m_deleteFunc(entry->m_value);
+						delete entry;
+					}
+				}
+			}
+		}
+		Unlock();
+	}
+
 	/* Stores value under key; false when key is taken or the entry cannot be added. */
 	bool Put(K key, V value)
 	{

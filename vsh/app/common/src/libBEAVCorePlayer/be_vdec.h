@@ -15,6 +15,7 @@
 #include "be_component_desc.h"
 #include "be_message.h"
 #include "be_payload.h"
+#include "be_mem.h"
 
 /* The data id of a video decoder's output port: video frames. */
 #define BE_AVDATAID_VFRAME	0x766672616D650000ULL	/* "vframe" */
@@ -26,7 +27,9 @@
 #define BE_DESC_KIND_VFRAME_SIZE	16001
 #define BE_DESC_KIND_VFRAME_SIGNAL	16002
 #define BE_DESC_KIND_VFRAME_FIELDS	16003
+#define BE_DESC_KIND_AU_VIDEO_SIZE	16004
 #define BE_DESC_KIND_VFRAME_CROP	16005
+#define BE_DESC_KIND_AU_CODEC_CONFIG	16500
 
 /* Asks the component after a decoder for the buffer the next frame goes to. */
 #define BE_MESSAGE_VFRAME_BUFFER	15001
@@ -285,6 +288,81 @@ public:
 	virtual ~BeVframeSizeDesc() {}
 
 	BeVframeSizeData m_data;
+};
+
+/* The data of BE_DESC_KIND_AU_VIDEO_SIZE: the size the access units' sequence codes, in pixels. */
+class BeAuVideoSizeData {
+public:
+	BeAuVideoSizeData()
+	{
+		width = 0;
+		height = 0;
+	}
+
+	virtual ~BeAuVideoSizeData() {}
+
+	uint16_t width;
+	uint16_t height;
+};
+
+class BeAuVideoSizeDesc : public BeComponentDesc {
+public:
+	BeAuVideoSizeDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_AU_VIDEO_SIZE;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeAuVideoSizeDesc() {}
+
+	BeAuVideoSizeData m_data;
+};
+
+/*
+ * The data of BE_DESC_KIND_AU_CODEC_CONFIG: the decoder configuration an access unit needs but
+ * does not carry, such as the AVC parameter sets it refers to. The data is the descriptor's own.
+ */
+class BeAuCodecConfigData {
+public:
+	BeAuCodecConfigData()
+	{
+		data = 0;
+		size = 0;
+	}
+
+	virtual ~BeAuCodecConfigData() {}
+
+	/* Replaces the data with size bytes of room; false when they cannot be had. */
+	bool Allocate(SceSize newSize)
+	{
+		if (data != 0) {
+			beFree(data);
+			data = 0;
+		}
+		data = static_cast<uint8_t *>(beMalloc(newSize));
+		size = data != 0 ? newSize : 0;
+		return data != 0;
+	}
+
+	uint8_t *data;
+	SceSize size;
+};
+
+class BeAuCodecConfigDesc : public BeComponentDesc {
+public:
+	BeAuCodecConfigDesc()
+	{
+		m_upstream = 0;
+		beOsAtomicExchange32(&m_refCount, 1);
+		m_kind = BE_DESC_KIND_AU_CODEC_CONFIG;
+		g_beClibMemset(m_objectName, 0, sizeof(m_objectName));
+	}
+
+	virtual ~BeAuCodecConfigDesc() {}
+
+	BeAuCodecConfigData m_data;
 };
 
 /* What BE_MESSAGE_VFRAME_BUFFER asks for and where the answer goes. */
