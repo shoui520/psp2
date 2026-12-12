@@ -84,6 +84,10 @@ private:
 	uint64_t m_mask;
 };
 
+/* the AKE state masks the trackers move between (sw_ake_session.cpp) */
+extern uint64_t g_swAkeStateMaskNone;
+extern uint64_t g_swAkeStateMasks[84];
+
 class SwAkeStateTracker {
 public:
 	explicit SwAkeStateTracker(SwAkeStateMask *stateMask);

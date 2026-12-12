@@ -20,19 +20,7 @@ extern "C" int swAkeMaskPredSrm(void *self);
 extern "C" int swAkeMaskPredMove(void *self);
 
 
-extern "C" uint32_t g_swDescriptorTable[170];
-extern "C" unsigned long long g_swMaskEfd0;
-extern "C" unsigned long long g_swMaskEfd8;
-extern "C" unsigned long long g_swMaskEfe0;
-extern "C" unsigned long long g_swMaskEfe8;
-extern "C" unsigned long long g_swMaskEe90;
 extern "C" int SwMwContentSupportCreate(SwMwContentSupport **out);
-extern "C" uint32_t swDescriptorTableInit(void);
-
-static inline __attribute__((always_inline)) uint64_t swDescriptorMask(uint32_t index)
-{
-	return *reinterpret_cast<const uint64_t *>(&g_swDescriptorTable[index]);
-}
 
 /* ---- SwSinkAkeSession (vtable 0x8109A8AC) ---- */
 
@@ -138,47 +126,47 @@ void SwSinkAkeSession::clearMoveState()
 
 int SwSinkAkeSession::initMasks()
 {
-	createMask(&m_stateMasks[0], swDescriptorMask(78));
-	createMask(&m_stateMasks[3], swDescriptorMask(100));
-	createMask(&m_stateMasks[4], swDescriptorMask(102));
-	createMask(&m_stateMasks[1], swDescriptorMask(104));
-	createMask(&m_stateMasks[2], swDescriptorMask(106));
-	createMask(&m_stateMasks[7], swDescriptorMask(108));
-	createMask(&m_stateMasks[8], swDescriptorMask(110));
-	createMask(&m_stateMasks[5], swDescriptorMask(112));
-	createMask(&m_stateMasks[6], swDescriptorMask(114));
-	createMask(&m_stateMasks[11], swDescriptorMask(120));
-	createMask(&m_stateMasks[12], swDescriptorMask(122));
-	createMask(&m_stateMasks[9], swDescriptorMask(124));
-	createMask(&m_stateMasks[10], swDescriptorMask(126));
-	createMask(&m_stateMasks[15], swDescriptorMask(144));
-	createMask(&m_stateMasks[16], swDescriptorMask(146));
-	createMask(&m_stateMasks[13], swDescriptorMask(148));
-	createMask(&m_stateMasks[14], swDescriptorMask(150));
-	createMask(&m_stateMasks[17], swDescriptorMask(152));
-	createMask(&m_stateMasks[19], swDescriptorMask(156));
-	createMask(&m_stateMasks[18], swDescriptorMask(158));
-	createMask(&m_stateMasks[20], swDescriptorMask(160));
-	createMask(&m_sinkMasks[0], swDescriptorMask(116));
-	createMask(&m_sinkMasks[1], swDescriptorMask(118));
-	createMask(&m_sinkMasks[2], swDescriptorMask(128));
-	createMask(&m_sinkMasks[3], swDescriptorMask(130));
-	createMask(&m_sinkMasks[4], swDescriptorMask(132));
-	createMask(&m_sinkMasks[5], swDescriptorMask(134));
-	createMask(&m_sinkMasks[6], swDescriptorMask(136));
-	createMask(&m_sinkMasks[7], swDescriptorMask(138));
-	createMask(&m_sinkMasks[8], swDescriptorMask(140));
-	createMask(&m_sinkMasks[9], swDescriptorMask(142));
-	createMask(&m_sinkMasks[10], swDescriptorMask(80));
-	createMask(&m_sinkMasks[11], swDescriptorMask(96));
-	createMask(&m_sinkMasks[12], swDescriptorMask(98));
-	createMask(&m_sinkMasks[13], swDescriptorMask(84));
-	createMask(&m_sinkMasks[14], swDescriptorMask(86));
-	createMask(&m_sinkMasks[15], swDescriptorMask(88));
-	createMask(&m_sinkMasks[16], swDescriptorMask(90));
-	createMask(&m_sinkMasks[17], swDescriptorMask(92));
-	createMask(&m_sinkMasks[18], swDescriptorMask(94));
-	createMask(&m_sinkMasks[19], swDescriptorMask(154));
+	createMask(&m_stateMasks[0], g_swAkeStateMasks[38]);
+	createMask(&m_stateMasks[3], g_swAkeStateMasks[49]);
+	createMask(&m_stateMasks[4], g_swAkeStateMasks[50]);
+	createMask(&m_stateMasks[1], g_swAkeStateMasks[51]);
+	createMask(&m_stateMasks[2], g_swAkeStateMasks[52]);
+	createMask(&m_stateMasks[7], g_swAkeStateMasks[53]);
+	createMask(&m_stateMasks[8], g_swAkeStateMasks[54]);
+	createMask(&m_stateMasks[5], g_swAkeStateMasks[55]);
+	createMask(&m_stateMasks[6], g_swAkeStateMasks[56]);
+	createMask(&m_stateMasks[11], g_swAkeStateMasks[59]);
+	createMask(&m_stateMasks[12], g_swAkeStateMasks[60]);
+	createMask(&m_stateMasks[9], g_swAkeStateMasks[61]);
+	createMask(&m_stateMasks[10], g_swAkeStateMasks[62]);
+	createMask(&m_stateMasks[15], g_swAkeStateMasks[71]);
+	createMask(&m_stateMasks[16], g_swAkeStateMasks[72]);
+	createMask(&m_stateMasks[13], g_swAkeStateMasks[73]);
+	createMask(&m_stateMasks[14], g_swAkeStateMasks[74]);
+	createMask(&m_stateMasks[17], g_swAkeStateMasks[75]);
+	createMask(&m_stateMasks[19], g_swAkeStateMasks[77]);
+	createMask(&m_stateMasks[18], g_swAkeStateMasks[78]);
+	createMask(&m_stateMasks[20], g_swAkeStateMasks[79]);
+	createMask(&m_sinkMasks[0], g_swAkeStateMasks[57]);
+	createMask(&m_sinkMasks[1], g_swAkeStateMasks[58]);
+	createMask(&m_sinkMasks[2], g_swAkeStateMasks[63]);
+	createMask(&m_sinkMasks[3], g_swAkeStateMasks[64]);
+	createMask(&m_sinkMasks[4], g_swAkeStateMasks[65]);
+	createMask(&m_sinkMasks[5], g_swAkeStateMasks[66]);
+	createMask(&m_sinkMasks[6], g_swAkeStateMasks[67]);
+	createMask(&m_sinkMasks[7], g_swAkeStateMasks[68]);
+	createMask(&m_sinkMasks[8], g_swAkeStateMasks[69]);
+	createMask(&m_sinkMasks[9], g_swAkeStateMasks[70]);
+	createMask(&m_sinkMasks[10], g_swAkeStateMasks[39]);
+	createMask(&m_sinkMasks[11], g_swAkeStateMasks[47]);
+	createMask(&m_sinkMasks[12], g_swAkeStateMasks[48]);
+	createMask(&m_sinkMasks[13], g_swAkeStateMasks[41]);
+	createMask(&m_sinkMasks[14], g_swAkeStateMasks[42]);
+	createMask(&m_sinkMasks[15], g_swAkeStateMasks[43]);
+	createMask(&m_sinkMasks[16], g_swAkeStateMasks[44]);
+	createMask(&m_sinkMasks[17], g_swAkeStateMasks[45]);
+	createMask(&m_sinkMasks[18], g_swAkeStateMasks[46]);
+	createMask(&m_sinkMasks[19], g_swAkeStateMasks[76]);
 	if (m_stateMasks[0] != NULL
 	    && m_stateMasks[3] != NULL
 	    && m_stateMasks[4] != NULL
@@ -2055,11 +2043,11 @@ int SwAkeProtocolHost::createStateMasks()
 {
 	int result = 0;
 
-	createStateMask(&m_stateWait, g_swMaskEfd0);
-	createStateMask(&m_stateConfirm, g_swMaskEfd8);
-	createStateMask(&m_stateDone, g_swMaskEfe0);
-	createStateMask(&m_stateError, g_swMaskEfe8);
-	createStateMask(&m_stateMoveConfirm, g_swMaskEe90);
+	createStateMask(&m_stateWait, g_swAkeStateMasks[80]);
+	createStateMask(&m_stateConfirm, g_swAkeStateMasks[81]);
+	createStateMask(&m_stateDone, g_swAkeStateMasks[82]);
+	createStateMask(&m_stateError, g_swAkeStateMasks[83]);
+	createStateMask(&m_stateMoveConfirm, g_swAkeStateMasks[40]);
 	if (m_stateWait == NULL || m_stateConfirm == NULL || m_stateDone == NULL ||
 	    m_stateError == NULL || m_stateMoveConfirm == NULL)
 		return 2;

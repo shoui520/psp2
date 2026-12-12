@@ -41,16 +41,6 @@ char *swStrStrCopy(const char *haystack, const char *needle)
 }
 
 
-/* 64-bit packet type-mask predicates at +0x18 */
-extern const unsigned long long g_swAkeStatusCommandMask;
-
-extern const unsigned long long g_swAkeStatusResponseMask;
-
-extern const unsigned long long g_swAkeRejectResponseMask;
-
-extern const unsigned long long g_swAkeMoveTypeMask;
-
-
 /* session/thread state helpers used by the sink AKE thread's per-TU copies */
 int swTrackerMaskPredCopy02(void *self);
 int swTrackerMaskPredCopy03(void *self);

@@ -1168,56 +1168,49 @@ bool SwAkeSessionBase::getPendingMoveLabel(uint8_t *outLabel)
 
 
 
-extern "C" uint32_t g_swDescriptorTable[170];
-extern "C" uint32_t swDescriptorTableInit(void);
-
-static inline __attribute__((always_inline)) uint64_t swDescriptorMask(uint32_t index)
-{
-	return *reinterpret_cast<const uint64_t *>(&g_swDescriptorTable[index]);
-}
 
 bool SwAkeStateTracker::isInAuth() const
 {
 	if (m_stateMask != NULL) {
-		if (*m_stateMask == swDescriptorMask(24))
+		if (*m_stateMask == g_swAkeStateMasks[11])
 			return true;
-		if (*m_stateMask == swDescriptorMask(26))
+		if (*m_stateMask == g_swAkeStateMasks[12])
 			return true;
-		if (*m_stateMask == swDescriptorMask(28))
+		if (*m_stateMask == g_swAkeStateMasks[13])
 			return true;
-		if (*m_stateMask == swDescriptorMask(30))
+		if (*m_stateMask == g_swAkeStateMasks[14])
 			return true;
-		if (*m_stateMask == swDescriptorMask(32))
+		if (*m_stateMask == g_swAkeStateMasks[15])
 			return true;
-		if (*m_stateMask == swDescriptorMask(34))
+		if (*m_stateMask == g_swAkeStateMasks[16])
 			return true;
-		if (*m_stateMask == swDescriptorMask(36))
+		if (*m_stateMask == g_swAkeStateMasks[17])
 			return true;
-		if (*m_stateMask == swDescriptorMask(38))
+		if (*m_stateMask == g_swAkeStateMasks[18])
 			return true;
-		if (*m_stateMask == swDescriptorMask(40))
+		if (*m_stateMask == g_swAkeStateMasks[19])
 			return true;
-		if (*m_stateMask == swDescriptorMask(42))
+		if (*m_stateMask == g_swAkeStateMasks[20])
 			return true;
-		if (*m_stateMask == swDescriptorMask(44))
+		if (*m_stateMask == g_swAkeStateMasks[21])
 			return true;
-		if (*m_stateMask == swDescriptorMask(46))
+		if (*m_stateMask == g_swAkeStateMasks[22])
 			return true;
-		if (*m_stateMask == swDescriptorMask(48))
+		if (*m_stateMask == g_swAkeStateMasks[23])
 			return true;
-		if (*m_stateMask == swDescriptorMask(50))
+		if (*m_stateMask == g_swAkeStateMasks[24])
 			return true;
-		if (*m_stateMask == swDescriptorMask(52))
+		if (*m_stateMask == g_swAkeStateMasks[25])
 			return true;
-		if (*m_stateMask == swDescriptorMask(54))
+		if (*m_stateMask == g_swAkeStateMasks[26])
 			return true;
-		if (*m_stateMask == swDescriptorMask(56))
+		if (*m_stateMask == g_swAkeStateMasks[27])
 			return true;
-		if (*m_stateMask == swDescriptorMask(58))
+		if (*m_stateMask == g_swAkeStateMasks[28])
 			return true;
-		if (*m_stateMask == swDescriptorMask(16))
+		if (*m_stateMask == g_swAkeStateMasks[7])
 			return true;
-		if (*m_stateMask == swDescriptorMask(18))
+		if (*m_stateMask == g_swAkeStateMasks[8])
 			return true;
 	}
 	return false;
@@ -1226,45 +1219,45 @@ bool SwAkeStateTracker::isInAuth() const
 bool SwAkeStateTracker::isInSrm() const
 {
 	if (m_stateMask != NULL) {
-		if (*m_stateMask == swDescriptorMask(102))
+		if (*m_stateMask == g_swAkeStateMasks[50])
 			return true;
-		if (*m_stateMask == swDescriptorMask(104))
+		if (*m_stateMask == g_swAkeStateMasks[51])
 			return true;
-		if (*m_stateMask == swDescriptorMask(106))
+		if (*m_stateMask == g_swAkeStateMasks[52])
 			return true;
-		if (*m_stateMask == swDescriptorMask(108))
+		if (*m_stateMask == g_swAkeStateMasks[53])
 			return true;
-		if (*m_stateMask == swDescriptorMask(110))
+		if (*m_stateMask == g_swAkeStateMasks[54])
 			return true;
-		if (*m_stateMask == swDescriptorMask(112))
+		if (*m_stateMask == g_swAkeStateMasks[55])
 			return true;
-		if (*m_stateMask == swDescriptorMask(114))
+		if (*m_stateMask == g_swAkeStateMasks[56])
 			return true;
-		if (*m_stateMask == swDescriptorMask(116))
+		if (*m_stateMask == g_swAkeStateMasks[57])
 			return true;
-		if (*m_stateMask == swDescriptorMask(118))
+		if (*m_stateMask == g_swAkeStateMasks[58])
 			return true;
-		if (*m_stateMask == swDescriptorMask(120))
+		if (*m_stateMask == g_swAkeStateMasks[59])
 			return true;
-		if (*m_stateMask == swDescriptorMask(122))
+		if (*m_stateMask == g_swAkeStateMasks[60])
 			return true;
-		if (*m_stateMask == swDescriptorMask(124))
+		if (*m_stateMask == g_swAkeStateMasks[61])
 			return true;
-		if (*m_stateMask == swDescriptorMask(126))
+		if (*m_stateMask == g_swAkeStateMasks[62])
 			return true;
-		if (*m_stateMask == swDescriptorMask(128))
+		if (*m_stateMask == g_swAkeStateMasks[63])
 			return true;
-		if (*m_stateMask == swDescriptorMask(130))
+		if (*m_stateMask == g_swAkeStateMasks[64])
 			return true;
-		if (*m_stateMask == swDescriptorMask(132))
+		if (*m_stateMask == g_swAkeStateMasks[65])
 			return true;
-		if (*m_stateMask == swDescriptorMask(134))
+		if (*m_stateMask == g_swAkeStateMasks[66])
 			return true;
-		if (*m_stateMask == swDescriptorMask(136))
+		if (*m_stateMask == g_swAkeStateMasks[67])
 			return true;
-		if (*m_stateMask == swDescriptorMask(138))
+		if (*m_stateMask == g_swAkeStateMasks[68])
 			return true;
-		if (*m_stateMask == swDescriptorMask(140))
+		if (*m_stateMask == g_swAkeStateMasks[69])
 			return true;
 	}
 	return false;
@@ -1278,55 +1271,55 @@ extern "C" int swAkeMaskPredAuth(void *self)
 
 	if (tracker->stateMask() == NULL)
 		return 0;
-	return (*tracker->stateMask() == swDescriptorMask(10))
-	       || (*tracker->stateMask() == swDescriptorMask(20))
-	       || (*tracker->stateMask() == swDescriptorMask(22))
-	       || (*tracker->stateMask() == swDescriptorMask(24))
-	       || (*tracker->stateMask() == swDescriptorMask(26))
-	       || (*tracker->stateMask() == swDescriptorMask(28))
-	       || (*tracker->stateMask() == swDescriptorMask(30))
-	       || (*tracker->stateMask() == swDescriptorMask(32))
-	       || (*tracker->stateMask() == swDescriptorMask(34))
-	       || (*tracker->stateMask() == swDescriptorMask(36))
-	       || (*tracker->stateMask() == swDescriptorMask(38))
-	       || (*tracker->stateMask() == swDescriptorMask(40))
-	       || (*tracker->stateMask() == swDescriptorMask(42))
-	       || (*tracker->stateMask() == swDescriptorMask(44))
-	       || (*tracker->stateMask() == swDescriptorMask(46))
-	       || (*tracker->stateMask() == swDescriptorMask(48))
-	       || (*tracker->stateMask() == swDescriptorMask(50))
-	       || (*tracker->stateMask() == swDescriptorMask(52))
-	       || (*tracker->stateMask() == swDescriptorMask(54))
-	       || (*tracker->stateMask() == swDescriptorMask(56))
-	       || (*tracker->stateMask() == swDescriptorMask(58))
-	       || (*tracker->stateMask() == swDescriptorMask(16))
-	       || (*tracker->stateMask() == swDescriptorMask(18))
-	       || (*tracker->stateMask() == swDescriptorMask(78))
-	       || (*tracker->stateMask() == swDescriptorMask(80))
-	       || (*tracker->stateMask() == swDescriptorMask(100))
-	       || (*tracker->stateMask() == swDescriptorMask(102))
-	       || (*tracker->stateMask() == swDescriptorMask(104))
-	       || (*tracker->stateMask() == swDescriptorMask(106))
-	       || (*tracker->stateMask() == swDescriptorMask(108))
-	       || (*tracker->stateMask() == swDescriptorMask(110))
-	       || (*tracker->stateMask() == swDescriptorMask(112))
-	       || (*tracker->stateMask() == swDescriptorMask(114))
-	       || (*tracker->stateMask() == swDescriptorMask(116))
-	       || (*tracker->stateMask() == swDescriptorMask(118))
-	       || (*tracker->stateMask() == swDescriptorMask(120))
-	       || (*tracker->stateMask() == swDescriptorMask(122))
-	       || (*tracker->stateMask() == swDescriptorMask(124))
-	       || (*tracker->stateMask() == swDescriptorMask(126))
-	       || (*tracker->stateMask() == swDescriptorMask(128))
-	       || (*tracker->stateMask() == swDescriptorMask(130))
-	       || (*tracker->stateMask() == swDescriptorMask(132))
-	       || (*tracker->stateMask() == swDescriptorMask(134))
-	       || (*tracker->stateMask() == swDescriptorMask(136))
-	       || (*tracker->stateMask() == swDescriptorMask(138))
-	       || (*tracker->stateMask() == swDescriptorMask(140))
-	       || (*tracker->stateMask() == swDescriptorMask(142))
-	       || (*tracker->stateMask() == swDescriptorMask(96))
-	       || (*tracker->stateMask() == swDescriptorMask(98))
+	return (*tracker->stateMask() == g_swAkeStateMasks[4])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[9])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[10])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[11])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[12])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[13])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[14])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[15])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[16])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[17])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[18])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[19])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[20])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[21])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[22])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[23])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[24])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[25])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[26])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[27])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[28])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[7])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[8])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[38])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[39])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[49])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[50])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[51])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[52])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[53])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[54])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[55])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[56])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[57])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[58])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[59])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[60])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[61])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[62])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[63])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[64])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[65])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[66])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[67])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[68])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[69])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[70])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[47])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[48])
 	       ;
 }
 
@@ -1336,18 +1329,18 @@ extern "C" int swAkeMaskPredSrm(void *self)
 
 	if (tracker->stateMask() == NULL)
 		return 0;
-	return (*tracker->stateMask() == swDescriptorMask(60))
-	       || (*tracker->stateMask() == swDescriptorMask(62))
-	       || (*tracker->stateMask() == swDescriptorMask(64))
-	       || (*tracker->stateMask() == swDescriptorMask(66))
-	       || (*tracker->stateMask() == swDescriptorMask(72))
-	       || (*tracker->stateMask() == swDescriptorMask(74))
-	       || (*tracker->stateMask() == swDescriptorMask(144))
-	       || (*tracker->stateMask() == swDescriptorMask(146))
-	       || (*tracker->stateMask() == swDescriptorMask(148))
-	       || (*tracker->stateMask() == swDescriptorMask(150))
-	       || (*tracker->stateMask() == swDescriptorMask(156))
-	       || (*tracker->stateMask() == swDescriptorMask(158))
+	return (*tracker->stateMask() == g_swAkeStateMasks[29])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[30])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[31])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[32])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[35])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[36])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[71])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[72])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[73])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[74])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[77])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[78])
 	       ;
 }
 
@@ -1357,14 +1350,14 @@ extern "C" int swAkeMaskPredMove(void *self)
 
 	if (tracker->stateMask() == NULL)
 		return 0;
-	return (*tracker->stateMask() == swDescriptorMask(12))
-	       || (*tracker->stateMask() == swDescriptorMask(14))
-	       || (*tracker->stateMask() == swDescriptorMask(84))
-	       || (*tracker->stateMask() == swDescriptorMask(86))
-	       || (*tracker->stateMask() == swDescriptorMask(88))
-	       || (*tracker->stateMask() == swDescriptorMask(90))
-	       || (*tracker->stateMask() == swDescriptorMask(92))
-	       || (*tracker->stateMask() == swDescriptorMask(94))
+	return (*tracker->stateMask() == g_swAkeStateMasks[5])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[6])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[41])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[42])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[43])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[44])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[45])
+	       || (*tracker->stateMask() == g_swAkeStateMasks[46])
 	       ;
 }
 
@@ -1378,7 +1371,7 @@ extern "C" int swTrackerMaskPredCopy01(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(164)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[81]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1394,7 +1387,7 @@ extern "C" int swTrackerMaskPredCopy02(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(166)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[82]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1410,7 +1403,7 @@ extern "C" int swTrackerMaskPredCopy03(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(168)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[83]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1426,7 +1419,7 @@ extern "C" int swTrackerMaskPredCopy04(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(92)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[45]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1442,7 +1435,7 @@ extern "C" int swTrackerMaskPredCopy05(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(84)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[41]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1458,7 +1451,7 @@ extern "C" int swTrackerMaskPredCopy06(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(90)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[44]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1474,7 +1467,7 @@ extern "C" int swTrackerMaskPredCopy07(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(88)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[43]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1490,7 +1483,7 @@ extern "C" int swTrackerMaskPredCopy08(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(94)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[46]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1506,9 +1499,9 @@ extern "C" int swTrackerMaskPredCopy09(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(8)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[3]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(70)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[34]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1524,9 +1517,9 @@ extern "C" int swTrackerMaskPredCopy10(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(68)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[33]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(152)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[75]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1542,9 +1535,9 @@ extern "C" int swTrackerMaskPredCopy11(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(76)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[37]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(160)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[79]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1560,11 +1553,11 @@ extern "C" int swTrackerMaskPredCopy12(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(84)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[41]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(86)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[42]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(88)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[43]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1580,11 +1573,11 @@ extern "C" int swTrackerMaskPredCopy13(void *self)
 	unsigned char result = 0;
 
 	if (tracker->stateMask() != NULL) {
-		if ((*tracker->stateMask() == swDescriptorMask(90)) != 0)
+		if ((*tracker->stateMask() == g_swAkeStateMasks[44]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(92)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[45]) != 0)
 			result = 1;
-		else if ((*tracker->stateMask() == swDescriptorMask(94)) != 0)
+		else if ((*tracker->stateMask() == g_swAkeStateMasks[46]) != 0)
 			result = 1;
 		else
 			result = 0;
@@ -1601,9 +1594,102 @@ extern "C" int swTrackerMaskPredCopy14(void *self)
 
 	if (tracker->stateMask() == NULL)
 		result = 0;
-	else if ((*tracker->stateMask() == swDescriptorMask(86)) != 0)
+	else if ((*tracker->stateMask() == g_swAkeStateMasks[42]) != 0)
 		result = 1;
 	else
 		result = 0;
 	return result;
 }
+
+/* ---- AKE state masks ----
+ * Each state is the set of packet types (SW_AKE_*) the tracker accepts in it,
+ * with the state's id in the top byte; the first entries are the shared
+ * groups the states are built from.  Built at start-up by this file's
+ * static initializer. */
+uint64_t g_swAkeStateMaskNone;
+uint64_t g_swAkeStateMasks[84] = {
+	/*  0 */ SW_AKE_STATUS_CMD | SW_AKE_BG_RTT_INITIATE_CMD,
+	/*  1 */ SW_AKE_CONTENT_KEY_REQ_CMD | g_swAkeStateMasks[0] | SW_AKE_CONT_KEY_CONF_CMD | SW_AKE_CAPABILITY_REQ_CMD | SW_AKE_MV_INITIATE_CMD,
+	/*  2 */ SW_AKE_MV_CONT_KEY_CONF_CMD | SW_AKE_MV_CANCEL_CMD | SW_AKE_MV_FINALIZE_CMD | SW_AKE_MV_COMPLETE_CMD,
+	/*  3 */ 0xFF00000000000000ull | SW_AKE_MV_INITIATE_RSP_CMD | SW_AKE_CHALLENGE_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/*  4 */ 0xFE00000000000000ull | g_swAkeStateMaskNone,
+	/*  5 */ 0xFD00000000000000ull | g_swAkeStateMaskNone,
+	/*  6 */ 0xFC00000000000000ull | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/*  7 */ 0xFB00000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/*  8 */ 0xFA00000000000000ull | SW_AKE_MV_EXCHANGE_KEY_RSP | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/*  9 */ 0xF900000000000000ull | SW_AKE_CHALLENGE_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 10 */ 0xF800000000000000ull | g_swAkeStateMaskNone,
+	/* 11 */ 0xF700000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 12 */ 0xF600000000000000ull | SW_AKE_CHALLENGE_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 13 */ 0xF500000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 14 */ 0xF400000000000000ull | SW_AKE_RESPONSE_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 15 */ 0xF300000000000000ull | SW_AKE_RESPONSE_CMD | SW_AKE_RESPONSE2_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 16 */ 0xF200000000000000ull | g_swAkeStateMaskNone,
+	/* 17 */ 0xF100000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 18 */ 0xF000000000000000ull | SW_AKE_RTT_READY_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 19 */ 0xEF00000000000000ull | SW_AKE_RTT_READY_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 20 */ 0xEE00000000000000ull | g_swAkeStateMaskNone,
+	/* 21 */ 0xED00000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 22 */ 0xEC00000000000000ull | SW_AKE_RTT_SETUP_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 23 */ 0xEB00000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 24 */ 0xEA00000000000000ull | SW_AKE_RTT_TEST_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 25 */ 0xE900000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 26 */ 0xE800000000000000ull | SW_AKE_RTT_VERIFY_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 27 */ 0xE700000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 28 */ 0xE600000000000000ull | SW_AKE_EXCHANGE_KEY_RSP | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 29 */ 0xE500000000000000ull | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 30 */ 0xE400000000000000ull | SW_AKE_SRM_RSP | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 31 */ 0xE300000000000000ull | SW_AKE_SRM_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 32 */ 0xE200000000000000ull | g_swAkeStateMaskNone,
+	/* 33 */ 0xE100000000000000ull | g_swAkeStateMasks[1],
+	/* 34 */ 0xE000000000000000ull | SW_AKE_STATUS_RSP | SW_AKE_CHALLENGE_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 35 */ 0xDF00000000000000ull | SW_AKE_STATUS_RSP | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 36 */ 0xDE00000000000000ull | SW_AKE_STATUS_RSP | SW_AKE_SRM_CMD | g_swAkeStateMasks[1] | g_swAkeStateMasks[2],
+	/* 37 */ 0xDD00000000000000ull | g_swAkeStateMaskNone,
+	/* 38 */ 0xDC00000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 39 */ 0xDB00000000000000ull | SW_AKE_MV_INITIATE_RSP_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 40 */ 0xDA00000000000000ull | SW_AKE_MV_CONT_KEY_CONF_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 41 */ 0xD900000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 42 */ 0xD800000000000000ull | SW_AKE_MV_FINALIZE_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 43 */ 0xD700000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 44 */ 0xD600000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 45 */ 0xD500000000000000ull | SW_AKE_MV_COMPLETE_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 46 */ 0xD400000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 47 */ 0xD300000000000000ull | SW_AKE_MV_EXCHANGE_KEY_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 48 */ 0xD200000000000000ull | g_swAkeStateMaskNone,
+	/* 49 */ 0xD100000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 50 */ 0xD000000000000000ull | SW_AKE_CHALLENGE_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 51 */ 0xCF00000000000000ull | SW_AKE_CHALLENGE_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 52 */ 0xCE00000000000000ull | g_swAkeStateMaskNone,
+	/* 53 */ 0xCD00000000000000ull | SW_AKE_RESPONSE_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 54 */ 0xCC00000000000000ull | g_swAkeStateMaskNone,
+	/* 55 */ 0xCB00000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 56 */ 0xCA00000000000000ull | SW_AKE_RESPONSE_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 57 */ 0xB000000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 58 */ 0xAF00000000000000ull | SW_AKE_RESPONSE2_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 59 */ 0xC900000000000000ull | SW_AKE_RTT_READY_CMD | SW_AKE_MV_EXCHANGE_KEY_CMD | SW_AKE_EXCHANGE_KEY_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 60 */ 0xC800000000000000ull | g_swAkeStateMaskNone,
+	/* 61 */ 0xC700000000000000ull | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 62 */ 0xC600000000000000ull | SW_AKE_RTT_READY_RSP | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 63 */ 0xC500000000000000ull | SW_AKE_RTT_SETUP_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 64 */ 0xC400000000000000ull | g_swAkeStateMaskNone,
+	/* 65 */ 0xC300000000000000ull | SW_AKE_RTT_TEST_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 66 */ 0xC200000000000000ull | g_swAkeStateMaskNone,
+	/* 67 */ 0xC100000000000000ull | SW_AKE_RTT_VERIFY_CMD | SW_AKE_RTT_SETUP_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 68 */ 0xC000000000000000ull | g_swAkeStateMaskNone,
+	/* 69 */ 0xBF00000000000000ull | SW_AKE_EXCHANGE_KEY_CMD | SW_AKE_AKE_CANCEL_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 70 */ 0xBE00000000000000ull | g_swAkeStateMaskNone,
+	/* 71 */ 0xBD00000000000000ull | SW_AKE_SRM_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 72 */ 0xBC00000000000000ull | g_swAkeStateMaskNone,
+	/* 73 */ 0xBB00000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 74 */ 0xBA00000000000000ull | SW_AKE_SRM_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 75 */ 0xB900000000000000ull | g_swAkeStateMasks[0],
+	/* 76 */ 0xB800000000000000ull | SW_AKE_STATUS_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 77 */ 0xB700000000000000ull | SW_AKE_STATUS_RSP | SW_AKE_SRM_CMD | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 78 */ 0xB600000000000000ull | SW_AKE_STATUS_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 79 */ 0xB500000000000000ull | g_swAkeStateMaskNone,
+	/* 80 */ 0xB400000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 81 */ 0xB300000000000000ull | SW_AKE_CONT_KEY_CONF_RSP | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 82 */ 0xB200000000000000ull | g_swAkeStateMasks[0] | SW_AKE_MV_CANCEL_CMD,
+	/* 83 */ 0xB100000000000000ull | g_swAkeStateMaskNone,
+};

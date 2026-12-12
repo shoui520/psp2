@@ -27,7 +27,6 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	SWKeyManager/KeyManager/libactmgr/libdtcpip_actmgr.c
 	DTCPIP-SW/core/src/common/sw_status.cpp
 	DTCPIP-SW/core/src/common/sw_nocall_copies.cpp
-	DTCPIP-SW/core/src/common/sw_desc_table.c
 	DTCPIP-SW/core/src/common/sw_cert_srm.cpp
 	DTCPIP-SW/core/src/ake/sw_ake_packet.cpp
 	DTCPIP-SW/core/src/ake/sw_ake_transport.cpp
@@ -112,7 +111,6 @@ set_source_files_properties(
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/pure_virt.c
-	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
@@ -120,10 +118,15 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
 	PROPERTIES COMPILE_OPTIONS "-O2"
 )
+# This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
+set_source_files_properties(
+	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64shr.c
+	PROPERTIES COMPILE_OPTIONS "-O2;-Xssp=all"
+)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_SIGNED_DIVISION
-	COMPILE_OPTIONS "-O2"
+	COMPILE_OPTIONS "-O2;-Xssp=all"
 )
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/error.c

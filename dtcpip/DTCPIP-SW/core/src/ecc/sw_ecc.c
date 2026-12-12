@@ -195,18 +195,27 @@ void swBnShr(uint32_t *dst, const uint32_t *src, int words, unsigned int bits)
 /* multiply multi-word a[0..words-1] by 32-bit word into dst[0..words] */
 void swBnMulWord(uint32_t *dst, const uint32_t *a, int words, uint32_t word)
 {
-	uint32_t carry = 0;
+	uint32_t carry;
 	int i;
 
 	if (words <= 0)
 		return;
+	carry = 0;
 	for (i = 0; i < words; ++i) {
-		uint64_t prod = (uint64_t)a[i] * (uint64_t)word + (uint64_t)carry;
+		uint32_t av = a[i];
+		uint32_t ll = (av & 0xFFFFu) * (word & 0xFFFFu);
+		uint32_t hl = (av >> 16) * (word & 0xFFFFu);
+		uint32_t lh = (av & 0xFFFFu) * (word >> 16);
+		uint32_t hh = (av >> 16) * (word >> 16);
+		uint32_t mid = hl + (ll >> 16);
+		uint32_t lo = ll + (hl << 16) + (lh << 16);
+		uint32_t hi = hh + (mid >> 16) + (((mid & 0xFFFFu) + lh) >> 16);
+		uint32_t sum = lo + carry;
 
-		dst[i] = (uint32_t)prod;
-		carry = (uint32_t)(prod >> 32);
+		dst[i] = sum;
+		carry = hi + (((lo & carry) | ((lo | carry) & ~sum)) >> 31);
 	}
-	dst[words] = carry;
+	dst[i] = carry;
 }
 
 /* multi-word schoolbook multiply dst[0..aWords+bWords-1] = a * b */
@@ -467,20 +476,59 @@ void swBnToBeBytes(unsigned char *dst, const uint32_t *src, int words)
 void swBnModAdd(uint32_t *dst, const uint32_t *a, const uint32_t *b,
 		const uint32_t *p, int words)
 {
-	uint32_t carry = swBnAdd(dst, a, b, words, 0);
+	uint32_t carry, borrow;
+	int i;
 
-	if (carry != 0 || !swBnGt(p, dst, words))
-		swBnSub(dst, dst, p, words, 0);
+	i = borrow = carry = 0;
+	for (; i < words; ++i) {
+		uint32_t av = a[i];
+		uint32_t bv = b[i];
+		uint32_t sum = av + bv + carry;
+
+		dst[i] = sum;
+		carry = ((av & bv) | ((av | bv) & ~sum)) >> 31;
+	}
+	if (carry == 0) {
+		while (i-- > 0 && dst[i] == p[i])
+			;
+	}
+	if (carry != 0 || i < 0 || dst[i] >= p[i]) {
+		for (i = 0; i < words; ++i) {
+			uint32_t av = dst[i];
+			uint32_t bv = p[i];
+			uint32_t diff = av - bv - borrow;
+
+			dst[i] = diff;
+			borrow = ((bv & ~av) | ((bv | ~av) & diff)) >> 31;
+		}
+	}
 }
 
 /* modular subtraction dst = (a - b) mod p */
 void swBnModSub(uint32_t *dst, const uint32_t *a, const uint32_t *b,
 		const uint32_t *p, int words)
 {
-	uint32_t borrow = swBnSub(dst, a, b, words, 0);
+	uint32_t borrow = 0, carry = 0;
+	int i;
 
-	if (borrow != 0)
-		swBnAdd(dst, dst, p, words, 0);
+	for (i = 0; i < words; ++i) {
+		uint32_t av = a[i];
+		uint32_t bv = b[i];
+		uint32_t diff = av - bv - borrow;
+
+		dst[i] = diff;
+		borrow = ((bv & ~av) | ((bv | ~av) & diff)) >> 31;
+	}
+	if (borrow != 0) {
+		for (i = 0; i < words; ++i) {
+			uint32_t av = dst[i];
+			uint32_t bv = p[i];
+			uint32_t sum = av + bv + carry;
+
+			dst[i] = sum;
+			carry = ((av & bv) | ((av | bv) & ~sum)) >> 31;
+		}
+	}
 }
 
 /* CIOS Montgomery multiplication dst = a * b * R^-1 mod p */

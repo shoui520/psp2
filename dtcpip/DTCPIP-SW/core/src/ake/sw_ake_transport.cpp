@@ -2508,12 +2508,7 @@ extern "C" const uint32_t g_swTimeoutUnit = 1000;
 
 extern "C" const uint32_t g_swNonceSize = 16;
 
-extern "C" unsigned long long g_swMaskEfd8 = 0;
-extern "C" unsigned long long g_swMaskEfe0 = 0;
-extern "C" unsigned long long g_swMaskEfe8 = 0;
-extern "C" unsigned long long g_swMaskEfd0 = 0;
 extern "C" const uint32_t g_swChallengeBaseLen = 8;
-extern "C" unsigned long long g_swMaskEe90 = 0;
 
 /* mask literals for the per-type macro constructors */
 extern "C" unsigned char g_swAkeSubfnParamNone = 0xFF;
