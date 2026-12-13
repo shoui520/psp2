@@ -5,6 +5,7 @@
 #include <graphics/surface/surface.h>
 #include <job/job.h>
 #include <math/ngp/v2.h>
+#include <math/ngp/v4.h>
 #include <std/list>
 #include <thread/thread.h>
 #include <widget/core/handler.h>
@@ -84,10 +85,10 @@ public:
 };
 
 ImeUnitPanel *ImeAddSubPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler,
-			     const ImeKeyTable *keyTable, uint8_t layoutId);
+			     const ImeKeyTable *keyTable, uint32_t layoutId);
 ImeUnitPanel *ImeAddLayeredPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler,
 				 const ImeKeyTable *baseTable, const ImeKeyTable *overlayTable,
-				 uint8_t layoutId);
+				 uint32_t layoutId);
 paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *desc,
 				    ImePanelKeyHandler *keyHandler, ImeTextureLoadJob *loadJob);
 void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned);
@@ -134,7 +135,6 @@ bool ImeDispatchPanelKeyEvent(ImeUnitPanel *panel, const ImeUnitEvent *ev);
 void ImeUiInitialize();
 void ImeUiFinalize();
 void ImePrefetchPanelTextures(ImeUnitPanel *panel, paf::job::JobQueue *queue);
-void ImeResetTouchHitTracking();
 struct ImeTouchInputEvent {
 	SceUInt32 type;
 	SceUInt32 port;
@@ -148,35 +148,13 @@ struct ImeButtonLinkEntry {
 	SceUInt32 linkSpec;
 };
 
-struct ImePodVec4 {
-	float x;
-	float y;
-	float z;
-	float w;
-
-	operator paf::math::v4() const
-	{
-		return paf::math::v4(x, y, z, w);
-	}
-
-	ImePodVec4 &operator=(const paf::math::v4 &v)
-	{
-		x = v.extract_x();
-		y = v.extract_y();
-		z = v.extract_z();
-		w = v.extract_w();
-		return *this;
-	}
-};
-
 extern ImeUnitPanel *g_activePanel;
-extern ImePodVec4 g_lastFocusBoxCenter;
-extern ImePodVec4 g_lastFocusBoxSize;
+extern paf::math::v4 g_lastFocusBoxCenter;
+extern paf::math::v4 g_lastFocusBoxSize;
 extern int g_bestFocusScore;
 extern int g_focusTargetChar;
 extern SceUInt32 g_focusTargetKeyCode;
 
-void ImeFlushActiveTouchTrackers();
 void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 			   void *userdata);
 void ImeDispatchTouchEvent(ImeUnitEventListener *listener, const ImeTouchInputEvent *ev);

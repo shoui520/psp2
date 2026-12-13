@@ -14,6 +14,7 @@ psp2_module(vs0_vsh_shell_ime_plugin KIND user COMPILER snc SOURCES
 	framework/ime_unit_pool.cpp
 	framework/ime_ui.cpp
 	framework/ime_texture.cpp
+	framework/ime_touch.cpp
 	framework/ime_iwnn_file.cpp
 	framework/ime_hid.cpp
 	framework/ime_hid_keyboard.cpp

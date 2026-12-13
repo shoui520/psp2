@@ -13,6 +13,7 @@
 #include "ime_candidate_widget.h"
 #include "ime_framework.h"
 #include "ime_resource.h"
+#include "ime_touch.h"
 
 namespace {
 
@@ -378,216 +379,6 @@ public:
 	uint32_t m_count;
 };
 
-struct ImeTouchPortState {
-	int32_t x;
-	int32_t y;
-	SceUInt32 buttonCode;
-	bool active;
-};
-
-class ImeTouchTracker {
-public:
-	ImeTouchTracker() : m_lastTapTime(0), m_doubleTapActive(false)
-	{
-		m_ports[0].active = true;
-		m_ports[0].buttonCode = 0;
-		m_ports[1].active = true;
-		m_ports[1].buttonCode = 0;
-	}
-
-	~ImeTouchTracker()
-	{
-	}
-
-	void ResetPorts()
-	{
-		m_ports[0].x = 0;
-		m_ports[0].y = 0;
-		m_ports[0].buttonCode = 0;
-		m_ports[0].active = true;
-		m_ports[1].x = 0;
-		m_ports[1].y = 0;
-		m_ports[1].buttonCode = 0;
-		m_ports[1].active = true;
-		m_doubleTapActive = false;
-		m_lastTapTime = 0;
-		m_repeatCount = 0;
-	}
-
-	void DispatchPress(ImeUnitEventListener *listener, const ImeTouchInputEvent *ev,
-			   SceUInt32 code, uint8_t soundEnabled);
-
-	void HandleTouchEvent(ImeUnitEventListener *listener, const ImeTouchInputEvent *ev)
-	{
-		if (g_activePanel == NULL)
-			return;
-
-		ImeTouchPortState *portState = &m_ports[ev->port];
-		switch (ev->type) {
-		case 0x1000B:
-			if (portState->active) {
-				SceUInt32 code = ImeFindButtonAtPoint(
-					g_activePanel, static_cast<float>(ev->x),
-					static_cast<float>(ev->y));
-				if (code != 0) {
-					ImeButton *btn = ImeFindPanelButton(
-						g_activePanel, static_cast<int>(code));
-					SceUInt64 now = sceKernelGetProcessTimeWide();
-					SceUInt64 elapsed = now - m_lastTapTime;
-					if (elapsed < 300000ULL && code == m_lastTapCode &&
-					    ((btn->m_desc.flags >> 16) & 2U) != 0) {
-						m_doubleTapActive = true;
-						ImeUnitEvent dblEv;
-						dblEv.type = code;
-						dblEv.code = 0;
-						dblEv.mode = 5;
-						dblEv.option = 0;
-						dblEv.state = 0;
-						dblEv.flags = 0;
-						listener->PushUnitEvent(&dblEv);
-						portState->buttonCode = 0;
-					} else {
-						DispatchPress(listener, ev, code, 1);
-						m_lastTapCode = code;
-					}
-					m_lastTapTime = now;
-					portState->x = ev->x;
-					portState->y = ev->y;
-				}
-			}
-			break;
-
-		case 0x1000C:
-			if (portState->active) {
-				SceUInt32 code = ImeFindButtonAtPoint(
-					g_activePanel, static_cast<float>(ev->x),
-					static_cast<float>(ev->y));
-				if (code != 0) {
-					if (m_doubleTapActive) {
-						m_doubleTapActive = false;
-					} else {
-						ImeUnitEvent relEv;
-						relEv.type = code;
-						relEv.code = 0;
-						relEv.mode = 2;
-						relEv.option = 0;
-						relEv.state = 0;
-						relEv.flags = 0;
-						listener->PushUnitEvent(&relEv);
-						portState->buttonCode = 0;
-					}
-				}
-			} else {
-				portState->active = true;
-			}
-			break;
-
-		case 0x1000D:
-			if (portState->active) {
-				SceUInt32 code = ImeFindButtonAtPoint(
-					g_activePanel, static_cast<float>(ev->x),
-					static_cast<float>(ev->y));
-				if (code != 0) {
-					if (!m_doubleTapActive) {
-						if (portState->buttonCode == code) {
-							ImeButton *btn = ImeFindPanelButton(
-								g_activePanel,
-								static_cast<int>(code));
-							if (((btn->m_desc.flags >> 16) & 4U) != 0) {
-								if (portState->buttonCode == 0)
-									portState->buttonCode = code;
-								if (sceKernelGetProcessTimeWide() - m_holdTimer > 40000ULL) {
-									if (m_repeatCount > 10) {
-										ImeUnitEvent repEv;
-										repEv.type = code;
-										repEv.code = 0;
-										repEv.mode = 1;
-										repEv.option = 0;
-										repEv.state = 0;
-										repEv.flags = 1;
-										listener->PushUnitEvent(&repEv);
-									}
-									++m_repeatCount;
-									m_holdTimer = sceKernelGetProcessTimeWide();
-								}
-							}
-						} else {
-							ImeButton *prevBtn = ImeFindPanelButton(
-								g_activePanel,
-								static_cast<int>(portState->buttonCode));
-							if (prevBtn != NULL) {
-								ImeUnitEvent cancelEv;
-								cancelEv.type = prevBtn->m_desc.keyCode;
-								cancelEv.code = 0;
-								cancelEv.mode = 4;
-								cancelEv.option = 0;
-								cancelEv.state = 0;
-								cancelEv.flags = 0;
-								listener->PushUnitEvent(&cancelEv);
-							}
-							portState->buttonCode = 0;
-							DispatchPress(listener, ev, code, 0);
-						}
-					}
-				} else {
-					ImeButton *prevBtn = ImeFindPanelButton(
-						g_activePanel,
-						static_cast<int>(portState->buttonCode));
-					if (prevBtn != NULL) {
-						ImeUnitEvent cancelEv;
-						cancelEv.type = prevBtn->m_desc.keyCode;
-						cancelEv.code = 0;
-						cancelEv.mode = 4;
-						cancelEv.option = 0;
-						cancelEv.state = 0;
-						cancelEv.flags = 0;
-						listener->PushUnitEvent(&cancelEv);
-					}
-					portState->buttonCode = 0;
-				}
-			}
-			break;
-
-		case 0x1000F:
-		case 0x10010:
-			if (portState->active) {
-				ImeCandidateView *cand = ImeCandidateView::GetInstance();
-				cand->HideKeyPreview();
-				ImeButton *prevBtn = ImeFindPanelButton(
-					g_activePanel,
-					static_cast<int>(portState->buttonCode));
-				if (prevBtn != NULL) {
-					ImeUnitEvent cancelEv;
-					cancelEv.type = prevBtn->m_desc.keyCode;
-					cancelEv.code = 0;
-					cancelEv.mode = 4;
-					cancelEv.option = 0;
-					cancelEv.state = 0;
-					cancelEv.flags = 0;
-					listener->PushUnitEvent(&cancelEv);
-				}
-				portState->buttonCode = 0;
-			} else {
-				portState->active = true;
-			}
-			m_doubleTapActive = false;
-			break;
-
-		default:
-			break;
-		}
-	}
-
-	SceUInt64 m_lastTapTime;
-	bool m_doubleTapActive;
-	SceUInt32 m_lastTapCode;
-	SceUInt64 m_holdTimer;
-	uint32_t m_repeatCount;
-	ImeTouchPortState m_ports[2];
-};
-
-static ImeTouchTracker s_touchTracker;
-
 static paf::ui::EventCBListener *NewPanelEventCB(paf::ui::HandlerCB cb, void *userdata)
 {
 	paf::ui::EventCBListener *listener = new paf::ui::EventCBListener(cb, userdata);
@@ -914,6 +705,9 @@ static int SelectBestFocusButton(ImeUnitPanel *panel)
 
 } // namespace
 
+paf::math::v4 g_lastFocusBoxCenter(0.0f, 0.0f, 0.0f, 0.0f);
+paf::math::v4 g_lastFocusBoxSize(0.0f, 0.0f, 0.0f, 0.0f);
+
 ImeUnitPanel *g_activePanel = NULL;
 
 void ImeTextureLoadJob::Cancel()
@@ -995,56 +789,6 @@ void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event 
 	}
 }
 
-void ImeResetTouchHitTracking()
-{
-	g_lastFocusBoxCenter = paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f);
-	g_lastFocusBoxSize = paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f);
-}
-
-void ImeFlushActiveTouchTrackers()
-{
-	s_touchTracker.ResetPorts();
-}
-
-void ImeTouchTracker::DispatchPress(ImeUnitEventListener *listener, const ImeTouchInputEvent *ev,
-				    SceUInt32 code, uint8_t soundEnabled)
-{
-	m_holdTimer = sceKernelGetProcessTimeWide();
-	m_repeatCount = 0;
-	m_ports[ev->port].buttonCode = code;
-
-	uint32_t otherPort = (ev->port == 0) ? 1U : 0U;
-	ImeButton *otherBtn = ImeFindPanelButton(
-		g_activePanel, static_cast<int>(m_ports[otherPort].buttonCode));
-	if (otherBtn != NULL && m_ports[otherPort].active &&
-	    (otherBtn->m_desc.flags & 0xF000U) == 0x1000U) {
-		ImeUnitEvent releaseEv;
-		releaseEv.type = m_ports[otherPort].buttonCode;
-		releaseEv.code = 0;
-		releaseEv.mode = 2;
-		releaseEv.option = 0;
-		releaseEv.state = 0;
-		releaseEv.flags = 0;
-		listener->PushUnitEvent(&releaseEv);
-		m_ports[otherPort].active = false;
-		m_ports[otherPort].buttonCode = 0;
-	}
-
-	ImeUnitEvent pressEv;
-	pressEv.type = code;
-	pressEv.code = 0;
-	pressEv.mode = 1;
-	pressEv.option = 0;
-	pressEv.state = 0;
-	pressEv.flags = soundEnabled;
-	listener->PushUnitEvent(&pressEv);
-}
-
-void ImeDispatchTouchEvent(ImeUnitEventListener *listener, const ImeTouchInputEvent *ev)
-{
-	s_touchTracker.HandleTouchEvent(listener, ev);
-}
-
 void ImeFlushPanelQueue(ImeUnitPanel *panel)
 {
 	if (panel->m_loadJob.get() != NULL) {
@@ -1108,7 +852,7 @@ void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 		if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
 			ImeButton *btn = static_cast<ImeButton *>(child);
 			for (int p = 0; p < 2; ++p) {
-				if (btn->m_desc.keyCode == s_touchTracker.m_ports[p].buttonCode)
+				if (btn->m_desc.keyCode == g_touchTracker.m_ports[p].buttonCode)
 					btn->SetPressedVisual(true);
 			}
 		}

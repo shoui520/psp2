@@ -20,6 +20,7 @@
 #include "ime_candidate_widget.h"
 #include "ime_framework.h"
 #include "ime_resource.h"
+#include "ime_touch.h"
 #include "ime_unit_pool.h"
 
 PAF_VECTOR_NOINLINE_PUSH_BACK(paf::ui::Widget::DrawObjEntry,
@@ -313,8 +314,6 @@ static paf::ui::EventCBListener *NewEventCB(paf::ui::HandlerCB cb, void *userdat
 
 } // namespace
 
-ImePodVec4 g_lastFocusBoxCenter;
-ImePodVec4 g_lastFocusBoxSize;
 int g_bestFocusScore = 0x7FFFFFFF;
 int g_focusTargetChar = 0;
 SceUInt32 g_focusTargetKeyCode = 0;
@@ -527,7 +526,6 @@ int32_t ImeUiController::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event
 
 			float dx = posX - m_touchStart.extract_x();
 			SceUInt64 elapsed = sceKernelGetProcessTimeWide() - m_touchMoveTime;
-			ImeFlushActiveTouchTrackers();
 
 			if (dx < -480.0f || (dx < -2.0f && elapsed < 50000ULL)) {
 				SlideSwitch(0, 2, dx);
@@ -1220,50 +1218,32 @@ ImeUnitPanel::~ImeUnitPanel()
 	}
 }
 
-ImeUnitPanel *ImeAddSubPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler,
-			     const ImeKeyTable *keys, uint8_t layoutId)
+inline ImeUnitPanel::ImeUnitPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler,
+				  uint32_t keyCount, const ImeKeyDesc *keys, uint32_t layoutId,
+				  ImeUnitPanel *nextPanel)
+	: m_rootWidget(NULL), m_parentWidget(NULL), m_ownerUi(ownerUi), m_layoutId(layoutId),
+	  m_keyCount(keyCount), m_keyHandler(keyHandler), m_keys(keys), m_filter(NULL),
+	  m_nextPanel(nextPanel)
 {
-	ImeUnitPanel *panel = new (ImeGetHeap()) ImeUnitPanel();
-	if (panel != NULL) {
-		panel->m_rootWidget = NULL;
-		panel->m_parentWidget = NULL;
-		panel->m_ownerUi = ownerUi;
-		panel->m_layoutId = layoutId;
-		panel->m_keyCount = static_cast<uint16_t>(keys->count);
-		panel->m_keyHandler = keyHandler;
-		panel->m_keys = keys->keys;
-		panel->m_filter = NULL;
-		panel->m_nextPanel = NULL;
+	g_touchTracker.Reset();
+	m_parentWidget = ownerUi->GetRoot();
+	ownerUi->AddPanel(this);
+}
 
-		ImeResetTouchHitTracking();
-		panel->m_parentWidget = ownerUi->GetRoot();
-		ownerUi->AddPanel(panel);
-	}
-	return panel;
+ImeUnitPanel *ImeAddSubPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler,
+			     const ImeKeyTable *keys, uint32_t layoutId)
+{
+	return new (ImeGetHeap())
+		ImeUnitPanel(ownerUi, keyHandler, keys->count, keys->keys, layoutId, NULL);
 }
 
 ImeUnitPanel *ImeAddLayeredPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler,
 				 const ImeKeyTable *primaryKeys,
-				 const ImeKeyTable *overlayKeys, uint8_t layoutId)
+				 const ImeKeyTable *overlayKeys, uint32_t layoutId)
 {
 	ImeUnitPanel *subPanel = ImeAddSubPanel(ownerUi, keyHandler, primaryKeys, layoutId);
-	ImeUnitPanel *panel = new (ImeGetHeap()) ImeUnitPanel();
-	if (panel != NULL) {
-		panel->m_rootWidget = NULL;
-		panel->m_parentWidget = NULL;
-		panel->m_ownerUi = ownerUi;
-		panel->m_layoutId = layoutId;
-		panel->m_keyCount = static_cast<uint16_t>(overlayKeys->count);
-		panel->m_keyHandler = keyHandler;
-		panel->m_keys = overlayKeys->keys;
-		panel->m_filter = NULL;
-		panel->m_nextPanel = subPanel;
-
-		ImeResetTouchHitTracking();
-		panel->m_parentWidget = ownerUi->GetRoot();
-		ownerUi->AddPanel(panel);
-	}
-	return panel;
+	return new (ImeGetHeap()) ImeUnitPanel(ownerUi, keyHandler, overlayKeys->count,
+					       overlayKeys->keys, layoutId, subPanel);
 }
 
 void ImeUiInitialize()

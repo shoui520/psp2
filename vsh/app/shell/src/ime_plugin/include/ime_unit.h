@@ -230,7 +230,7 @@ struct ImeKeyDesc {
 };
 
 struct ImeKeyTable {
-	uint16_t count;
+	uint32_t count;
 	const ImeKeyDesc *keys;
 };
 
@@ -256,6 +256,8 @@ struct ImeUnitPanel {
 	ImeUnitPanel *m_nextPanel;
 	paf::common::SharedPtr<ImeTextureLoadJob> m_loadJob;
 
+	ImeUnitPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler, uint32_t keyCount,
+		     const ImeKeyDesc *keys, uint32_t layoutId, ImeUnitPanel *nextPanel);
 	~ImeUnitPanel();
 
 	void ShowPanel();
