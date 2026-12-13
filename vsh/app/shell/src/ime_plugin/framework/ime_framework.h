@@ -186,7 +186,7 @@ public:
 	void SendUnitInitEvents(int eventId);
 	void SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen);
 	void UpdateCursorPos(const uint32_t *pos);
-	int RequestUnitChange(ImeLanguageDescriptor lang);
+	int RequestUnitChange(const ImeLanguageDescriptor &lang);
 	void OnHidKeyEvent(const void *event);
 
 	void EnqueueCloseCleanup();

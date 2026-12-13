@@ -243,8 +243,7 @@ public:
 		  m_focusHighlightY(0.0f)
 	{
 		uint32_t total = static_cast<uint32_t>(candCap) + symCap;
-		m_slots = static_cast<CandidateButtonSlot *>(
-			ImeGetHeap()->sce_paf_malloc(sizeof(CandidateButtonSlot) * total));
+		m_slots = ImeAllocPodArray<CandidateButtonSlot>(total, ImeGetHeap());
 		memset(m_slots, 0, sizeof(CandidateButtonSlot) * total);
 
 		paf::graph::DrawStyle textStyle(273);
@@ -283,15 +282,12 @@ public:
 
 	virtual ~ImeCandidateButton()
 	{
-		if (m_slots != NULL) {
-			ImeGetHeap()->sce_paf_free(m_slots);
-			m_slots = NULL;
-		}
+		delete[] m_slots;
 	}
 
 	virtual bool IsInherit(const char *type) const
 	{
-		if (type == GetTypeName())
+		if (type == ImeCandidateButton::GetTypeName())
 			return true;
 		return paf::ui::Button::IsInherit(type);
 	}
@@ -304,11 +300,11 @@ public:
 	virtual int32_t HandleTouchEvent(paf::ui::Event *e)
 	{
 		uint32_t idx = static_cast<uint8_t>(e->GetDetail());
-		if (idx < 8) {
-			paf::ui::HitInfo *hit = &m_env->m_touch_hit[0][idx];
-			if (hit->m_widget == this)
-				m_lastTouchPos = hit->m_touch_pos;
-		}
+		paf::ui::HitInfo *hit = NULL;
+		if (idx < 8)
+			hit = &m_env->m_touch_hit[0][idx];
+		if (hit->m_widget == this)
+			m_lastTouchPos = hit->m_touch_pos;
 		return paf::ui::ButtonBase::HandleTouchEvent(e);
 	}
 
@@ -408,7 +404,7 @@ public:
 
 	virtual bool IsInherit(const char *type) const
 	{
-		if (type == GetTypeName())
+		if (type == ImeScrollView::GetTypeName())
 			return true;
 		return paf::ui::ScrollView::IsInherit(type);
 	}
@@ -1393,7 +1389,7 @@ void ImeCandidatePanel::EnableFocusEvent(bool on_off)
 
 bool ImeCandidatePanel::IsInherit(const char *type) const
 {
-	if (type == GetTypeName())
+	if (type == ImeCandidatePanel::GetTypeName())
 		return true;
 	return paf::ui::Plane::IsInherit(type);
 }
@@ -1665,8 +1661,8 @@ int32_t ImeCandidatePanel::LayoutExpanded()
 
 void ImeCandidatePanel::ApplyEntryStyle(int styleKind, int32_t index)
 {
-	float pt = 26.3f;
-	uint32_t col = 0xFFFFFFFFU;
+	float pt;
+	uint32_t col;
 	if (styleKind == 1) {
 		pt = 24.3f;
 		col = 0xBBBBBBBBU;
@@ -1678,23 +1674,26 @@ void ImeCandidatePanel::ApplyEntryStyle(int styleKind, int32_t index)
 			if (obj != NULL && obj->m_size.extract_x() > 240.0f)
 				pt = 27.3f;
 		}
+	} else {
+		pt = 26.3f;
+		col = 0xFFFFFFFFU;
 	}
 
-	if (index < 0) {
-		for (uint16_t i = 0; i < m_candCap; ++i) {
-			paf::graph::TextObj *obj = GetSlotTextObj(i);
-			if (obj != NULL) {
-				obj->SetStyleAttribute(
-					paf::graph::TextStyleAttribute_Point, 0, 0, pt);
-				obj->m_color = col;
-			}
-		}
-	} else {
+	if (index >= 0) {
 		paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(index));
 		if (obj != NULL) {
 			obj->SetStyleAttribute(
 				paf::graph::TextStyleAttribute_Point, 0, 0, pt);
 			obj->m_color = col;
+		}
+	} else {
+		for (int i = 0; i < m_candCap; ++i) {
+			paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(i));
+			if (obj != NULL) {
+				obj->SetStyleAttribute(
+					paf::graph::TextStyleAttribute_Point, 0, 0, pt);
+				obj->m_color = col;
+			}
 		}
 	}
 }
@@ -3489,13 +3488,15 @@ paf::job::JobQueue *ImeCandidateView::GetPredictionJobQueue()
 
 void ImeCandidateView::SetPredictionPriority(int mode)
 {
-	int32_t prio = (mode == 1) ? 0x1000010A : 0x100000F5;
-	GetPredictionJobQueue()->ChangePriority(prio);
+	if (mode == 1)
+		GetPredictionJobQueue()->ChangePriority(0x1000010A);
+	else
+		GetPredictionJobQueue()->ChangePriority(0x100000F5);
 }
 
-paf::ui::Widget *ImeCandidateView::GetCandidatePanelWidget()
+paf::job::JobQueue *ImeCandidateView::GetSetupJobQueue()
 {
-	return ImeGetFramework()->m_scene;
+	return ImeGetFramework()->GetSetupJobQueue();
 }
 
 void ImeCandidateView::SetMode(int mode)
@@ -3858,21 +3859,27 @@ void ImeCandidateView::HideKeyboardToggleButton(float duration, float delay)
 		m_kbdToggleBtn->Hide(duration, delay);
 }
 
-void ImeCandidateView::UpdateRect(uint32_t *outRect, int mode)
+__attribute__((noinline)) void ImeCandidateView::UpdateRect(uint32_t *outRect, int mode)
 {
-	int32_t baseH = (GetLayoutMode() == 3) ? 0 : 247;
-	uint32_t width = static_cast<uint32_t>(m_titleText->GetSize(0)->extract_x());
+	int32_t baseH = 247;
+	uint16_t width = static_cast<uint16_t>(m_titleText->GetSize(0)->extract_x());
+	if (GetLayoutMode() == 3)
+		baseH = 0;
 	int32_t y;
 	uint32_t h;
-	if (mode > 0 && mode <= 1) {
-		h = static_cast<uint32_t>(baseH + 60);
-		y = 484 - baseH;
-	} else if (mode == 0) {
+	switch (mode) {
+	case 0:
 		h = static_cast<uint32_t>(baseH);
 		y = 544 - baseH;
-	} else {
+		break;
+	case 1:
+		h = static_cast<uint32_t>(baseH + 60);
+		y = 544 - static_cast<int32_t>(h);
+		break;
+	default:
 		y = 0;
 		h = 544;
+		break;
 	}
 	outRect[0] = 0;
 	outRect[1] = static_cast<uint32_t>(y);

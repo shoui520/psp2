@@ -28,7 +28,7 @@ public:
 	virtual int GetLayoutMode() = 0;
 	virtual paf::job::JobQueue *GetPredictionJobQueue() = 0;
 	virtual void SetPredictionPriority(int mode) = 0;
-	virtual paf::ui::Widget *GetCandidatePanelWidget() = 0;
+	virtual paf::job::JobQueue *GetSetupJobQueue() = 0;
 	virtual void SetMode(int mode) = 0;
 	virtual int GetOpenCloseState() = 0;
 	virtual int GetAnimState() = 0;
@@ -73,7 +73,7 @@ public:
 	virtual int GetLayoutMode();
 	virtual paf::job::JobQueue *GetPredictionJobQueue();
 	virtual void SetPredictionPriority(int mode);
-	virtual paf::ui::Widget *GetCandidatePanelWidget();
+	virtual paf::job::JobQueue *GetSetupJobQueue();
 	virtual void SetMode(int mode);
 	virtual int GetOpenCloseState();
 	virtual int GetAnimState();

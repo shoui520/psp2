@@ -234,7 +234,7 @@ ImeFramework::DummyFocusPlane::~DummyFocusPlane()
 
 bool ImeFramework::DummyFocusPlane::IsInherit(const char *type) const
 {
-	if (type == GetTypeName())
+	if (type == DummyFocusPlane::GetTypeName())
 		return true;
 	return paf::ui::Plane::IsInherit(type);
 }
@@ -889,7 +889,7 @@ int ImeFramework::SetPreedit(const uint16_t *str)
 {
 	size_t len = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(str), 30);
 	ImeString s(str, static_cast<uint16_t>(len));
-	return SetPreeditStr(s);
+	return UpdatePreedit(s, len);
 }
 
 int ImeFramework::SetPreeditStr(const ImeString &str)
@@ -1295,7 +1295,7 @@ int ImeFramework::GetDicWords(SceUInt64 language, void *outWords)
 	}
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
-	ImeDictionaryBase *dic = NULL;
+	ImeDictionaryBase *dic;
 	int err = LoadUnitDictionary(&dic, dicId, 8, 8);
 	if (err < 0)
 		return err;
@@ -1338,13 +1338,13 @@ int ImeFramework::AddDicWord(SceUInt64 language, void *word)
 	}
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
-	ImeDictionaryBase *dic = NULL;
+	ImeDictionaryBase *dic;
 	int err = LoadUnitDictionary(&dic, dicId, 8, 8);
 	if (err < 0)
 		return err;
 
 	int res = dic->AddWord(word);
-	dic->Close();
+	dic->FlushSync();
 	m_unitPool->DeactivateAllExcept(NULL);
 	return res;
 }
@@ -1362,13 +1362,13 @@ int ImeFramework::DeleteDicWord(SceUInt64 language, void *word)
 	}
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
-	ImeDictionaryBase *dic = NULL;
+	ImeDictionaryBase *dic;
 	int err = LoadUnitDictionary(&dic, dicId, 8, 8);
 	if (err < 0)
 		return err;
 
 	int res = dic->DeleteWord(word);
-	dic->Close();
+	dic->FlushSync();
 	m_unitPool->DeactivateAllExcept(NULL);
 	return res;
 }
@@ -1386,13 +1386,13 @@ int ImeFramework::ReplaceDicWord(SceUInt64 language, void *oldWord, void *newWor
 	}
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
-	ImeDictionaryBase *dic = NULL;
+	ImeDictionaryBase *dic;
 	int err = LoadUnitDictionary(&dic, dicId, 8, 8);
 	if (err < 0)
 		return err;
 
 	int res = dic->ReplaceWord(oldWord, newWord);
-	dic->Close();
+	dic->FlushSync();
 	m_unitPool->DeactivateAllExcept(NULL);
 	return res;
 }
@@ -1542,7 +1542,7 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 	ImeUnit *unit = m_unitPool->GetOrCreateUnit(resolved);
 	m_currentUnit = unit;
 
-	paf::math::v4 zeroPos(0.0f, 0.0f, 1.0f, 1.0f);
+	paf::math::v4 zeroPos(0.0f, 0.0f, 0.0f, 1.0f);
 	unit->m_ui->m_root->SetPos(zeroPos);
 	m_caret = 0;
 	m_aborted = false;
@@ -1791,7 +1791,7 @@ void ImeFramework::SetText(int action)
 	}
 }
 
-int ImeFramework::RequestUnitChange(ImeLanguageDescriptor lang)
+int ImeFramework::RequestUnitChange(const ImeLanguageDescriptor &lang)
 {
 	const ImeLanguageDescriptor &resolved = m_unitPool->ResolveLanguage(lang);
 	uint32_t curVal = 0;
@@ -1804,7 +1804,7 @@ int ImeFramework::RequestUnitChange(ImeLanguageDescriptor lang)
 		return 1;
 
 	m_keyboardActive = true;
-	if (m_hidKeyboard->IsKeymapEnabled())
+	if (m_hidKeyboard->IsKeymapEnabled() == true)
 		return 2;
 
 	ImeUnit *nextUnit = m_unitPool->GetOrCreateUnit(resolved);
@@ -1814,7 +1814,7 @@ int ImeFramework::RequestUnitChange(ImeLanguageDescriptor lang)
 	}
 	nextUnit->BindCandidateEvents(true);
 
-	paf::math::v4 zeroPos(0.0f, 0.0f, 1.0f, 1.0f);
+	paf::math::v4 zeroPos(0.0f, 0.0f, 0.0f, 1.0f);
 	nextUnit->m_ui->m_root->SetPos(zeroPos);
 	SwitchUnit(nextUnit);
 	ShowDummyFocus();
