@@ -1750,9 +1750,8 @@ int ImeResolveDictionaryId(int langId, int subMode)
 	}
 }
 
-int ImeClearLearningDictionary(void *context)
+int ImeClearLearningDictionary()
 {
-	(void)context;
 	char path[128];
 
 	for (unsigned int i = 0; i < 23u; ++i) {
@@ -1773,9 +1772,8 @@ int ImeClearLearningDictionary(void *context)
 	return 0;
 }
 
-int ImeClearUserDictionary(void *context)
+int ImeClearUserDictionary()
 {
-	(void)context;
 	char path[128];
 
 	for (unsigned int i = 0; i < 23u; ++i) {

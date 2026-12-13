@@ -34,8 +34,8 @@ void *ImeIwnnFileDetachSecondaryPool();
 int ImeOpenDictionaryInstance(ImeDictionaryBase **outDic, paf::memory::HeapAllocator *heap,
 			      int dicId, int unused, int reqFlags, int mode);
 int ImeResolveDictionaryId(int langId, int subMode);
-int ImeClearLearningDictionary(void *context);
-int ImeClearUserDictionary(void *context);
+int ImeClearLearningDictionary();
+int ImeClearUserDictionary();
 void ImeDestroyDictionaryContext(void *context);
 void ImeShutdownPredictionQueue();
 void *ImeCreatePredictionContext();
@@ -468,7 +468,7 @@ ImeFramework::ImeFramework(paf::Plugin *plugin)
 	  m_caret(0), m_plugin(plugin), m_config(NULL),
 	  m_state(3), m_allowFocus(false), m_visible(false),
 	  m_aborted(false), m_enableKeyInput(true), m_enterButtonSwap(true),
-	  m_hasKeyboard(false), m_started(false), m_smallMemory(false),
+	  m_focusShown(false), m_started(false), m_smallMemory(false),
 	  m_keyboardActive(false), m_predictionJobQueue(NULL),
 	  m_setupJobQueue(NULL), m_finalizeJobQueue(NULL),
 	  m_uiController(NULL), m_candidateView(NULL), m_hidKeyboard(NULL),
@@ -633,15 +633,15 @@ void ImeFramework::Stop()
 	CloseSceneImmediate();
 
 	m_finalizeJobQueue =
-		new (ImeGetHeap()) paf::job::JobQueue("SceImeFinalizeJobQueue", NULL);
+		new (g_imeHeap) paf::job::JobQueue("SceImeFinalizeJobQueue", NULL);
 
 	paf::common::SharedPtr<paf::job::JobItem> delPred(
-		new (ImeGetHeap()) ImeJobQueueDeleteJobItem(m_predictionJobQueue));
+		new (g_imeHeap) ImeJobQueueDeleteJobItem(m_predictionJobQueue));
 	m_finalizeJobQueue->Enqueue(delPred);
 	m_predictionJobQueue = NULL;
 
 	paf::common::SharedPtr<paf::job::JobItem> delSetup(
-		new (ImeGetHeap()) ImeJobQueueDeleteJobItem(m_setupJobQueue));
+		new (g_imeHeap) ImeJobQueueDeleteJobItem(m_setupJobQueue));
 	m_finalizeJobQueue->Enqueue(delSetup);
 	m_setupJobQueue = NULL;
 
@@ -721,33 +721,30 @@ void ImeFramework::OnBackspace()
 {
 	uint32_t len = GetPreedit()->Length();
 	if (len == 0) {
-		m_keyListener.SendSimpleEvent(SCE_IME_EVENT_PRESS_CLOSE);
+		m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_BACKSPACE);
 		return;
 	}
 	if (m_caret != 0) {
 		m_preedit.EraseRange(m_caret - 1, 1);
 		--m_caret;
-		int evId = (len == 1) ? SCE_IME_EVENT_UPDATE_TEXT : SCE_IME_EVENT_UPDATE_CARET;
 		if (len == 1)
-			m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_CARET, m_preedit.Data(),
-						m_caret);
+			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_COMMIT, m_preedit.Data(), 0);
 		else
-			m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(),
+			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(),
 						m_caret);
-		(void)evId;
 	} else if (m_currentUnit != NULL) {
 		uint32_t langId = m_currentUnit->m_ui->m_lang.GetLanguageId();
 		if ((langId >= 1 && langId <= 13) || (langId >= 18 && langId <= 20)) {
-			m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_CARET, m_preedit.Data(), 0);
-			m_preedit.Clear();
-			m_keyListener.SendSimpleEvent(SCE_IME_EVENT_PRESS_CLOSE);
+			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_COMMIT, m_preedit.Data(), 0);
+			m_preedit.Truncate();
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_BACKSPACE);
 		}
 	}
 }
 
 void ImeFramework::OnSpace()
 {
-	m_keyListener.SendSimpleEvent(276);
+	m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_SENTENCE_SPACE);
 }
 
 void ImeFramework::OnClear()
@@ -755,7 +752,7 @@ void ImeFramework::OnClear()
 	if ((m_openParam.flags & 1) == 0) {
 		m_caret = 0;
 		m_preedit.ZeroBuffer();
-		m_keyListener.SendSimpleEvent(261);
+		m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CLEAR);
 	}
 }
 
@@ -765,7 +762,7 @@ void ImeFramework::OnDelete()
 	if (len != 0) {
 		if (m_caret < len) {
 			m_preedit.EraseRange(m_caret, 1);
-			m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(),
+			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(),
 						m_caret);
 			return;
 		}
@@ -775,19 +772,19 @@ void ImeFramework::OnDelete()
 		if ((langId == 0 || langId > 13) && (langId < 18 || langId > 20))
 			return;
 	}
-	m_keyListener.SendSimpleEvent(262);
+	m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_DELETE);
 }
 
 void ImeFramework::OnDeleteToStart()
 {
 	if (GetPreedit()->Length() == 0) {
-		m_keyListener.SendSimpleEvent(260);
+		m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_DELETE_TO_START);
 		return;
 	}
 	if (m_caret != 0) {
 		m_preedit.EraseRange(0, m_caret);
 		m_caret = 0;
-		m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(), 0);
+		m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(), 0);
 	}
 }
 
@@ -800,7 +797,7 @@ void ImeFramework::OnCaretMove(int dir)
 		if (GetPreedit()->IsEmpty()) {
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
-			m_keyListener.SendSimpleEvent(514);
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_UP);
 		}
 		return;
 	}
@@ -808,7 +805,7 @@ void ImeFramework::OnCaretMove(int dir)
 		if (GetPreedit()->IsEmpty()) {
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
-			m_keyListener.SendSimpleEvent(515);
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_DOWN);
 		}
 		return;
 	}
@@ -821,7 +818,7 @@ void ImeFramework::OnCaretMove(int dir)
 				m_currentUnit->m_ui->OnOpen();
 		} else if (m_caret != 0) {
 			--m_caret;
-			m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(),
+			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(),
 						m_caret);
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
@@ -835,18 +832,18 @@ void ImeFramework::OnCaretMove(int dir)
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnPreeditSubmitted();
 		}
-		m_keyListener.SendSimpleEvent(512);
+		m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_LEFT);
 	} else {
 		if (GetPreedit()->IsEmpty()) {
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
-			m_keyListener.SendSimpleEvent(513);
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_RIGHT);
 			return;
 		}
 		uint32_t len = GetPreedit()->Length();
 		if (m_caret < len) {
 			++m_caret;
-			m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(),
+			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(),
 						m_caret);
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
@@ -856,7 +853,7 @@ void ImeFramework::OnCaretMove(int dir)
 			CommitCurrent();
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnPreeditSubmitted();
-			m_keyListener.SendSimpleEvent(513);
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_RIGHT);
 			return;
 		}
 		if (m_currentUnit->m_started)
@@ -869,17 +866,17 @@ void ImeFramework::OnInsertChar(uint16_t ch)
 	uint16_t buf[2];
 	buf[0] = ch;
 	buf[1] = 0;
-	m_keyListener.SendEvent(258, buf, 0);
+	m_keyListener.SendEvent(SCE_IME_VSH_EVENT_INSERT, buf, 0);
 }
 
 void ImeFramework::CommitAndInsertString(const uint16_t *str)
 {
 	if (!GetPreedit()->IsEmpty()) {
-		m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_CARET, m_preedit.Data(), 0);
+		m_keyListener.SendEvent(SCE_IME_VSH_EVENT_COMMIT, m_preedit.Data(), 0);
 		m_caret = 0;
-		m_preedit.Clear();
+		m_preedit.ZeroBuffer();
 	}
-	m_keyListener.SendEvent(258, str, 0);
+	m_keyListener.SendEvent(SCE_IME_VSH_EVENT_INSERT, str, 0);
 }
 
 int ImeFramework::SetPreedit(const uint16_t *str)
@@ -906,9 +903,9 @@ int ImeFramework::UpdatePreedit(const ImeString &str, unsigned int caret)
 
 	m_caret = caret;
 	if (len == 0)
-		m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_CARET, m_preedit.Data(), 0);
+		m_keyListener.SendEvent(SCE_IME_VSH_EVENT_COMMIT, m_preedit.Data(), 0);
 	else
-		m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(), m_caret);
+		m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(), m_caret);
 	return 0;
 }
 
@@ -939,7 +936,7 @@ int ImeFramework::InsertPreeditChar(uint16_t ch, uint8_t flags)
 	m_preedit.InsertChar(static_cast<int>(m_caret), ch);
 	if ((flags & 1) == 0)
 		++m_caret;
-	m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(), m_caret);
+	m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(), m_caret);
 	return 0;
 }
 
@@ -965,7 +962,7 @@ int ImeFramework::InsertPreeditString(const uint16_t *str, uint8_t moveCaret)
 	if (moveCaret != 0)
 		m_caret += static_cast<uint32_t>(addLen);
 	m_preedit.Data()[newLen] = 0;
-	m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_TEXT, m_preedit.Data(), m_caret);
+	m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(), m_caret);
 	return 0;
 }
 
@@ -975,7 +972,7 @@ void ImeFramework::OnEnterKey()
 	if (QueryState(0) != 0)
 		OnInsertChar(0x0A);
 	else
-		m_keyListener.SendSimpleEvent(5);
+		m_keyListener.SendSimpleEvent(SCE_IME_EVENT_PRESS_ENTER);
 }
 
 void ImeFramework::OnSubmit()
@@ -989,14 +986,14 @@ void ImeFramework::OnSubmit()
 		}
 	}
 
-	bool focusShown = ScePafWidget_529FB877(
-		paf::Framework::Instance()->GetEnvironmentInstance(), -1);
-	m_keyListener.SendKeycodeEvent(4, focusShown ? 1 : 0);
+	m_keyListener.SendKeycodeEvent(SCE_IME_EVENT_PRESS_CLOSE,
+				       ScePafWidget_529FB877(
+					       paf::Framework::Instance()->GetEnvironmentInstance(), -1));
 	m_caret = 0;
-	m_preedit.Clear();
+	m_preedit.ZeroBuffer();
 
 	if (m_scene != NULL && m_scene->m_hold_count <= 0) {
-		ImeCloseAnimListener *cb = new (ImeGetHeap()) ImeCloseAnimListener(this);
+		ImeCloseAnimListener *cb = new ImeCloseAnimListener(this);
 		m_currentUnit->BeginCloseAnim(m_scene, cb);
 	}
 	if (m_currentUnit != NULL)
@@ -1006,9 +1003,9 @@ void ImeFramework::OnSubmit()
 int ImeFramework::CommitCurrent()
 {
 	if (!GetPreedit()->IsEmpty()) {
-		m_keyListener.SendEvent(SCE_IME_EVENT_UPDATE_CARET, m_preedit.Data(), 0);
+		m_keyListener.SendEvent(SCE_IME_VSH_EVENT_COMMIT, m_preedit.Data(), 0);
 		m_caret = 0;
-		m_preedit.Clear();
+		m_preedit.ZeroBuffer();
 	}
 	return 0;
 }
@@ -1124,7 +1121,7 @@ bool ImeFramework::IsHidInputAllowed()
 		return false;
 	if (!IsKeyInputActive() && m_lastKeyMask != 0)
 		return false;
-	return m_uiController == NULL || !m_uiController->IsBusy();
+	return m_uiController == NULL || m_uiController->IsBusy() != true;
 }
 
 bool ImeFramework::HasJapaneseUnit() const
@@ -1191,7 +1188,7 @@ int ImeFramework::GetEnterLabel()
 int ImeFramework::GetFocusShown()
 {
 	if (QueryState(0) != 0)
-		return m_openParam.focusShown;
+		return m_focusShown;
 	return 0;
 }
 
@@ -1207,7 +1204,7 @@ void ImeFramework::Abort()
 
 	CommitCurrent();
 	paf::common::SharedPtr<paf::job::JobItem> job(
-		new (ImeGetHeap()) ImeJobQueueEmptyWaitJobItem(
+		new (g_imeHeap) ImeJobQueueEmptyWaitJobItem(
 			this, m_predictionJobQueue, true));
 	paf::job::JobQueue::default_queue->Enqueue(job);
 	m_candidateView->HideKeyboardToggleButton();
@@ -1216,7 +1213,7 @@ void ImeFramework::Abort()
 
 bool ImeFramework::DisableHidKeyboard()
 {
-	if (m_currentUnit == NULL || !m_keyboardActive)
+	if (m_currentUnit == NULL || m_keyboardActive != true)
 		return false;
 
 	m_keyboardActive = false;
@@ -1397,21 +1394,22 @@ int ImeFramework::ClearLearningDic()
 {
 	OnDicReload1();
 	m_unitPool->DeactivateAllExcept(NULL);
-	return ImeClearLearningDictionary(m_symbols);
+	m_symbols->LoadFromResource();
+	return ImeClearLearningDictionary();
 }
 
 int ImeFramework::ClearUserDic()
 {
 	OnDicReload1();
 	m_unitPool->DeactivateAllExcept(NULL);
-	return ImeClearUserDictionary(m_symbols);
+	return ImeClearUserDictionary();
 }
 
 void ImeFramework::BeginOpen(ImeUnit *unit)
 {
 	unit->BeginOpenAnim(m_scene);
 	paf::common::SharedPtr<paf::job::JobItem> job(
-		new (ImeGetHeap()) ImeUnitPreparationJobItem(this, unit));
+		new (g_imeHeap) ImeUnitPreparationJobItem(this, unit));
 	m_setupJobQueue->Enqueue(job);
 	if (m_openParam.focusShown != 0)
 		paf::Framework::Instance()->GetEnvironmentInstance()->ShowFocus(-1);
@@ -1427,7 +1425,7 @@ void ImeFramework::FinishClose()
 
 	if (m_predictionJobQueue->NumItems() != 0) {
 		paf::common::SharedPtr<paf::job::JobItem> job(
-			new (ImeGetHeap()) ImeJobQueueEmptyWaitJobItem(
+			new (g_imeHeap) ImeJobQueueEmptyWaitJobItem(
 				this, m_predictionJobQueue, false));
 		paf::job::JobQueue::default_queue->Enqueue(job);
 		return;
@@ -1459,7 +1457,7 @@ void ImeFramework::SwitchUnit(ImeUnit *unit)
 		m_config->SetLastUnit(static_cast<int>(unit->m_ui->m_lang.value));
 
 	paf::common::SharedPtr<paf::job::JobItem> job(
-		new (ImeGetHeap()) ImeUnitPreparationJobItem(this, unit));
+		new (g_imeHeap) ImeUnitPreparationJobItem(this, unit));
 	m_setupJobQueue->Enqueue(job);
 
 	if (m_hidKeyboard != NULL) {
@@ -1494,7 +1492,7 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 		allowFocus = true;
 	m_allowFocus = allowFocus;
 	m_enableKeyInput = true;
-	m_hasKeyboard = true;
+	m_focusShown = true;
 	m_candidateView->HideKeyboardToggleButton();
 
 	m_unitPool->BuildSupportedUnits(param->supportedLanguages, param->languagesForced,
@@ -1568,11 +1566,11 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 
 	if (isOpen) {
 		paf::common::SharedPtr<paf::job::JobItem> job(
-			new (ImeGetHeap()) ImeOpenAnimationJobItem(this, unit));
+			new (g_imeHeap) ImeOpenAnimationJobItem(this, unit));
 		m_setupJobQueue->Enqueue(job);
 	} else {
 		paf::common::SharedPtr<paf::job::JobItem> job(
-			new (ImeGetHeap()) ImeUnitPreparationJobItem(this, unit));
+			new (g_imeHeap) ImeUnitPreparationJobItem(this, unit));
 		m_setupJobQueue->Enqueue(job);
 		if (m_openParam.focusShown != 0)
 			paf::Framework::Instance()->GetEnvironmentInstance()->ShowFocus(-1);
@@ -1622,7 +1620,7 @@ void ImeFramework::Open(ImeServiceOpenParam *param)
 		m_candidateView->ApplyLayout(0);
 
 	ScePafWidget_42C5A4D4(m_scene, 1, 0);
-	m_keyListener.SendStructEvent(0, rect);
+	m_keyListener.SendStructEvent(SCE_IME_EVENT_OPEN, rect);
 	ScePafWidget_B4A4660B(m_scene->m_env, true, -1, false);
 	ScePafWidget_21125870(m_scene, 4064);
 	m_scene->m_keycode_capture = true;
@@ -1678,7 +1676,7 @@ void ImeFramework::Update(ImeServiceOpenParam *param)
 	uint32_t rect[4];
 	m_candidateView->UpdateRect(rect, (GetEnterLabel() != 0) ? 1 : 0);
 	m_candidateView->ApplyLayout(0);
-	m_keyListener.SendStructEvent(0, rect);
+	m_keyListener.SendStructEvent(SCE_IME_EVENT_OPEN, rect);
 	ScePafWidget_B4A4660B(m_scene->m_env, true, -1, false);
 	SwitchUnitAndOpen(&m_openParam, reopen);
 	ScePafWidget_42C5A4D4(m_scene, 1, 0);
@@ -1714,7 +1712,7 @@ void ImeFramework::Close()
 	}
 
 	if (m_scene != NULL && m_scene->m_hold_count <= 0) {
-		ImeCloseAnimListener *cb = new (ImeGetHeap()) ImeCloseAnimListener(this);
+		ImeCloseAnimListener *cb = new ImeCloseAnimListener(this);
 		m_currentUnit->BeginCloseAnim(m_scene, cb);
 	}
 }
@@ -1739,7 +1737,7 @@ void ImeFramework::UpdateCursorPos(const uint32_t *pos)
 		m_cursorPos[1] = pos[1];
 		m_cursorPos[2] = pos[2];
 		m_cursorPos[3] = pos[3];
-		m_keyListener.SendStructEvent(3, m_cursorPos);
+		m_keyListener.SendStructEvent(SCE_IME_EVENT_CHANGE_SIZE, m_cursorPos);
 	}
 }
 
@@ -1762,7 +1760,7 @@ void ImeFramework::SetText(int action)
 	if (m_state == 1 && !m_uiController->IsBusy()) {
 		if (action == 1) {
 			m_caret = 0;
-			m_preedit.Clear();
+			m_preedit.ZeroBuffer();
 		} else if (action == 2) {
 			CommitCurrent();
 		} else {
@@ -1819,7 +1817,7 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 			m_keyboardActive = true;
 			m_currentUnit->m_ui->UpdateCandidateLayout(1);
 		}
-		m_smallMemory = false;
+		m_focusShown = false;
 	}
 
 	if (m_hidKeyboard->IsKeymapEnabled() &&

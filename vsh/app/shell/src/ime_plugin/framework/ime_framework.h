@@ -8,6 +8,7 @@
 #include <plugin.h>
 #include <widget/w_plane.h>
 #include <widget/w_scene.h>
+#include <ime/ime.h>
 #include "ime_unit.h"
 #include "ime_candidate_list.h"
 #include "ime_symbols.h"
@@ -270,7 +271,7 @@ public:
 	bool m_aborted;
 	bool m_enableKeyInput;
 	bool m_enterButtonSwap;
-	bool m_hasKeyboard;
+	bool m_focusShown;
 	bool m_started;
 	bool m_smallMemory;
 	bool m_keyboardActive;

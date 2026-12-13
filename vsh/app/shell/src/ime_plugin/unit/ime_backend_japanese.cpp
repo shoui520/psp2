@@ -128,6 +128,9 @@ struct ImeJpKanaConverter {
 	uint8_t segCount;
 	ImeJpSegment segments[31];
 	uint8_t pendingCaret;
+	/* Sony's OpenBackend allocates 0x248 bytes and keeps the pending string at +0x238;
+	 * no code in the module reads or writes the word at +0x234. */
+	uint32_t reserved;
 	ImeString pending;
 	bool romajiEnabled;
 	ImeFrameworkInterface *framework;
@@ -308,13 +311,13 @@ struct ImeJpKanaConverter {
 		ImeString joined(90);
 
 		if (cursorSeg != 0 && pending.Length() == 0u) {
+			int segIdx = cursorSeg - 1;
 			work.Assign(segments[cursorSeg - 1u].romaji);
 			work.InsertChar(static_cast<int>(work.Length()), ch);
 			if (pendingMode) {
 				out.Truncate();
 				MatchRomajiStep(&work, &out);
 				if (work.IsEmpty()) {
-					int segIdx = cursorSeg - 1;
 					joined.Truncate();
 					for (int i = 0; i < segCount; ++i) {
 						if (i == segIdx) {

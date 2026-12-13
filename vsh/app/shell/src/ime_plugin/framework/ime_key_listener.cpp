@@ -16,7 +16,7 @@ void ImeKeyListener::SendEvent(int id, const uint16_t *str, uint32_t caret)
 	ImeServiceEvent ev;
 
 	ev.id = id;
-	if (id == SCE_IME_EVENT_UPDATE_TEXT) {
+	if (id == SCE_IME_VSH_EVENT_UPDATE_PREEDIT) {
 		size_t byteLen =
 			sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(str), 31) *
 			sizeof(uint16_t);
@@ -33,8 +33,7 @@ void ImeKeyListener::SendEvent(int id, const uint16_t *str, uint32_t caret)
 		uint16_t *termPtr = reinterpret_cast<uint16_t *>(ev.param + byteLen);
 		*termPtr = 0;
 	}
-	if (m_listener != NULL)
-		m_listener->PushEvent(&ev);
+	m_listener->PushEvent(&ev);
 }
 
 void ImeKeyListener::SendStructEvent(int id, const uint32_t *rect)
@@ -48,8 +47,7 @@ void ImeKeyListener::SendStructEvent(int id, const uint32_t *rect)
 	dst[1] = rect[1];
 	dst[2] = rect[2];
 	dst[3] = rect[3];
-	if (m_listener != NULL)
-		m_listener->PushEvent(&ev);
+	m_listener->PushEvent(&ev);
 }
 
 void ImeKeyListener::SendSimpleEvent(int id)
@@ -58,8 +56,7 @@ void ImeKeyListener::SendSimpleEvent(int id)
 
 	sce_paf_memset(&ev, 0, sizeof(ev));
 	ev.id = id;
-	if (m_listener != NULL)
-		m_listener->PushEvent(&ev);
+	m_listener->PushEvent(&ev);
 }
 
 void ImeKeyListener::SendKeycodeEvent(int id, uint8_t keycode)
@@ -69,8 +66,7 @@ void ImeKeyListener::SendKeycodeEvent(int id, uint8_t keycode)
 	sce_paf_memset(&ev, 0, sizeof(ev));
 	ev.id = id;
 	ev.param[0] = keycode;
-	if (m_listener != NULL)
-		m_listener->PushEvent(&ev);
+	m_listener->PushEvent(&ev);
 }
 
 void ImeKeyListener::ClearEvents()
