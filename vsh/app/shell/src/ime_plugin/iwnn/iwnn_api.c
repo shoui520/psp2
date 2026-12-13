@@ -394,88 +394,75 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 
 	switch (state->searchOpt.searchType) {
 	case 1u:
-		if (state->learnRingCursor < 0)
-			break;
-		for (;;) {
-			struct IwnnLearnEntry *hist;
-			int16_t nextCursor;
+		if (state->learnRingCursor >= 0) {
+			for (;;) {
+				struct IwnnLearnEntry *hist;
+				int16_t nextCursor;
+				int doNext = 1;
 
-			state->curCandFlags = 0;
-			if (state->searchOpt.readingLen != 0) {
-				int next = IwnnNextWordSearch(state, &state->search.key, outRes, 1u);
-				ret = next;
-				if (ret < 0)
-					break;
-				if (next > 0) {
-					state->searchOpt.readingLen++;
-					outRes->wordIdx = (uint16_t)((outRes->wordIdx & 0xFF00u) | 0x42u);
-					if (state->curCandFlags == 1u)
-						outRes->wordIdx |= 0x80u;
-					return ret;
-				}
-			} else {
-				IwnnRuleGetConnectRow((const uint8_t *)state->search.srcDicSet->rHandle[1],
-						      state->searchOpt.prevCount, 0,
-						      (uint32_t *)&state->search.key.gijiHinsi);
-				IwnnRuleGetPosLimits((const uint8_t *)state->search.srcDicSet->rHandle[1],
-						     &state->search.key.hinsiForeSize,
-						     &state->search.key.hinsiBackSize);
-				state->search.key.extLen = state->searchOpt.prevCount;
-				IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
-						   1u, state->search.key.readingCharLen,
-						   &state->searchOpt.opt);
-				state->search.key.dicSet = &state->search.dicSet;
-				ret = IwnnEnumInit(state, &state->search.key, 1u, statusByte);
-				if (ret < 0)
-					break;
-				if (ret > 0) {
-					int next = IwnnNextWordSearch(state, &state->search.key, outRes, 1u);
-					ret = next;
+				state->curCandFlags = 0;
+				if (state->searchOpt.readingLen == 0) {
+					IwnnRuleGetConnectRow((const uint8_t *)state->search.srcDicSet->rHandle[1],
+							      state->searchOpt.prevCount, 0,
+							      (uint32_t *)&state->search.key.gijiHinsi);
+					IwnnRuleGetPosLimits((const uint8_t *)state->search.srcDicSet->rHandle[1],
+							     &state->search.key.hinsiForeSize,
+							     &state->search.key.hinsiBackSize);
+					state->search.key.extLen = state->searchOpt.prevCount;
+					IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
+							   1u, state->search.key.readingCharLen,
+							   &state->searchOpt.opt);
+					state->search.key.dicSet = &state->search.dicSet;
+					ret = IwnnEnumInit(state, &state->search.key, 1u, statusByte);
 					if (ret < 0)
 						break;
-					if (next > 0) {
+					doNext = (ret > 0);
+				}
+				if (doNext) {
+					ret = IwnnNextWordSearch(state, &state->search.key, outRes, 1u);
+					if (ret < 0)
+						break;
+					if (ret > 0) {
 						state->searchOpt.readingLen++;
 						outRes->wordIdx = (uint16_t)((outRes->wordIdx & 0xFF00u) | 0x42u);
 						if (state->curCandFlags == 1u)
 							outRes->wordIdx |= 0x80u;
-						return ret;
+						break;
 					}
 				}
-			}
 
-			if (state->learnRingCursor == 0)
-				state->learnRingCursor = -1;
-			nextCursor = state->learnRingCursor;
-			state->searchOpt.readingLen = 0;
-			hist = NULL;
-			while (nextCursor > 0) {
-				hist = IwnnLearnGetHistory(state, nextCursor);
-				nextCursor = (int16_t)(state->learnRingCursor - 1);
-				state->learnRingCursor = nextCursor;
-				if (hist != NULL)
+				if (state->learnRingCursor == 0)
+					state->learnRingCursor = -1;
+				nextCursor = state->learnRingCursor;
+				state->searchOpt.readingLen = 0;
+				hist = NULL;
+				while (nextCursor > 0) {
+					hist = IwnnLearnGetHistory(state, nextCursor);
+					nextCursor = (int16_t)(state->learnRingCursor - 1);
+					state->learnRingCursor = nextCursor;
+					if (hist != NULL)
+						break;
+				}
+				if (hist != NULL) {
+					state->searchOpt.prevCount = hist->posAttr;
+					state->search.key.reading = hist->yomi;
+					state->search.key.readingLen = hist->yomiLen;
+					state->search.key.kanji = hist->stem;
+				}
+				if (nextCursor < 0)
 					break;
 			}
-			if (hist != NULL) {
-				state->searchOpt.prevCount = hist->posAttr;
-				state->search.key.reading = hist->yomi;
-				state->search.key.readingLen = hist->yomiLen;
-				state->search.key.kanji = hist->stem;
-			}
-			if (nextCursor < 0)
-				break;
 		}
-		if (ret == 0) {
+		if (ret == 0)
 			state->searchOpt.readingLen = 0xFFFFu;
-			AdvanceSearchPhase(state);
-		}
-		return ret;
+		break;
 
 	case 2u:
 	case 3u: {
+		int doNext = 1;
 		state->curCandFlags = 0;
 		if (state->searchOpt.readingLen == 0) {
 			uint16_t yomiLimit = state->search.key.readingCharLen;
-			int initRes;
 
 			IwnnRuleGetConnectRow((const uint8_t *)state->search.srcDicSet->rHandle[1],
 					      state->searchOpt.prevCount, 0,
@@ -485,33 +472,31 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 					     &state->search.key.hinsiBackSize);
 			state->search.key.extLen = state->searchOpt.prevCount;
 			if (yomiLimit <= (uint16_t)state->searchOpt.opt.minLen)
-				yomiLimit = state->searchOpt.opt.minLen;
-			IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
-					   state->searchOpt.searchType, yomiLimit,
-					   &state->searchOpt.opt);
+				IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
+						   state->searchOpt.searchType, state->searchOpt.opt.minLen,
+						   &state->searchOpt.opt);
+			else
+				IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
+						   state->searchOpt.searchType, yomiLimit,
+						   &state->searchOpt.opt);
 			state->search.key.dicSet = &state->search.dicSet;
-			initRes = IwnnEnumInit(state, &state->search.key, 1u, statusByte);
+			ret = IwnnEnumInit(state, &state->search.key, 1u, statusByte);
 			IwnnStrCpy(state->search.srcDicSet->keywordBuf,
 				   state->search.key.dicSet->keywordBuf);
-			if (initRes <= 0) {
-				if (initRes == 0) {
-					state->searchOpt.readingLen = 0xFFFFu;
-					AdvanceSearchPhase(state);
-				}
-				return initRes;
+			doNext = (ret > 0);
+		}
+		if (doNext) {
+			ret = IwnnNextWordSearch(state, &state->search.key, outRes, 1u);
+			if (ret > 0) {
+				state->searchOpt.readingLen++;
+				outRes->wordIdx = (uint16_t)((outRes->wordIdx & 0xFF00u) | 2u);
+				if (state->curCandFlags == 1u)
+					outRes->wordIdx |= 0x80u;
 			}
 		}
-		ret = IwnnNextWordSearch(state, &state->search.key, outRes, 1u);
-		if (ret > 0) {
-			state->searchOpt.readingLen++;
-			outRes->wordIdx = (uint16_t)((outRes->wordIdx & 0xFF00u) | 2u);
-			if (state->curCandFlags == 1u)
-				outRes->wordIdx |= 0x80u;
-		} else if (ret == 0) {
+		if (ret == 0)
 			state->searchOpt.readingLen = 0xFFFFu;
-			AdvanceSearchPhase(state);
-		}
-		return ret;
+		break;
 	}
 
 	case 4u:
@@ -531,14 +516,13 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 						(uint16_t)((state->clauseResults[i].wordIdx & 0xFF00u) | 0x12u);
 				*outRes = state->clauseResults[0];
 				state->clauseResultCount = (uint16_t)ret;
-				return ret;
 			}
+			if (ret != 0)
+				return ret;
 		}
-		if (ret == 0) {
-			state->searchOpt.readingLen = 0xFFFFu;
-			AdvanceSearchPhase(state);
-		}
-		return ret;
+		state->searchOpt.readingLen = 0xFFFFu;
+		ret = 0;
+		break;
 
 	case 5u:
 		if (state->searchOpt.readingLen == 0) {
@@ -551,7 +535,6 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 			splitCount = IwnnConvSplitPhrase(state, &state->search.dicSet, reading,
 							 state->phraseResults, 1u);
 			if (splitCount > 0) {
-				int candRes;
 				uint16_t totalLen = (uint16_t)sce_paf_wcslen((const wchar_t *)reading);
 				uint16_t prefixLen = (uint16_t)((state->phraseResults[0].stem.yomiInfo & 0x7Fu) +
 								(state->phraseResults[0].fzkYomiInfo & 0x7Fu));
@@ -582,33 +565,31 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 							tailRes->stem.stemInfo = (uint16_t)((tailRes->stem.stemInfo & 0x7Fu) | (hinsiFzk << 7));
 							state->phraseResultCount = 2u;
 							tailRes->stem.dicScoreLow = (uint16_t)(int16_t)(-1000 * (int16_t)tailYomiLen);
-							candRes = 2;
+							ret = 2;
 						} else {
-							candRes = 0;
+							ret = 0;
 						}
 					} else {
 						uint16_t mode = state->searchOpt.opt.mode;
 						if ((mode & 1u) != 0 && (mode & 0x20u) != 0) {
 							state->phraseResultCount = 1u;
-							candRes = 1;
+							ret = 1;
 						} else {
-							candRes = 0;
+							ret = 0;
 						}
 					}
-					if (candRes != 0)
-						return candRes;
 				} else {
-					candRes = 0;
+					ret = 0;
 				}
 			} else {
 				ret = splitCount;
-				if (ret != 0)
-					return ret;
 			}
+			if (ret != 0)
+				return ret;
 		}
 		state->searchOpt.readingLen = 0xFFFFu;
-		AdvanceSearchPhase(state);
-		return 0;
+		ret = 0;
+		break;
 
 	case 6u:
 		if (state->searchOpt.readingLen != 0) {
@@ -631,22 +612,22 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 		if (ret > 0) {
 			state->searchOpt.readingLen++;
 			outRes->wordIdx = (uint16_t)((outRes->wordIdx & 0xFF00u) | 0x32u);
-			return 1;
+			ret = 1;
 		}
-		if (ret == 0) {
+		if (ret == 0)
 			state->searchOpt.readingLen = 0xFFFFu;
-			AdvanceSearchPhase(state);
-		}
-		return ret;
+		break;
 
 	case 7u:
 		state->searchOpt.readingLen = 0;
-		AdvanceSearchPhase(state);
-		return 0;
+		ret = 0;
+		break;
 
 	default:
 		return IWNN_MAKE_ERR(0x09, 0x51);
 	}
+	if (ret == 0)
+		AdvanceSearchPhase(state);
 	return ret;
 }
 

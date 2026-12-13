@@ -89,6 +89,10 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
 
 set_source_files_properties(
+	iwnn/iwnn_fio.c
+	PROPERTIES COMPILE_OPTIONS -O3)
+
+set_source_files_properties(
 	framework/ime_iwnn_file.cpp
 	framework/ime_hid_keymap_zh.cpp
 	unit/ime_backend_european.cpp

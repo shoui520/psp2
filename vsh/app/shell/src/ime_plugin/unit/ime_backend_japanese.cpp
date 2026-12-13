@@ -444,8 +444,14 @@ struct ImeJpKanaConverter {
 	{
 		switch (action) {
 		case 0:
-			if (!pending.IsEmpty())
-				FlushPendingSegments();
+			if (!pending.IsEmpty()) {
+				const uint16_t *p = pending.Data();
+				for (unsigned int i = 0; i < pending.Length(); ++i)
+					InsertSimpleSegment(static_cast<int>(cursorSeg) + static_cast<int>(i), p[i]);
+				cursorSeg = static_cast<uint8_t>(cursorSeg + pendingCaret);
+				pending.Truncate();
+				pendingCaret = 0;
+			}
 			if (segCount != 0u && cursorSeg < segCount)
 				DeleteSegmentAt(cursorSeg);
 			break;
@@ -462,8 +468,7 @@ struct ImeJpKanaConverter {
 			break;
 		case 2:
 			if (cursorSeg != 0u) {
-				if (static_cast<int>(segCount) > 0)
-					DeleteSegmentRange(0, cursorSeg);
+				DeleteSegmentRange(0, cursorSeg);
 				cursorSeg = 0;
 			}
 			if (!pending.IsEmpty() && static_cast<int>(pendingCaret) > 0) {
@@ -512,7 +517,7 @@ struct ImeJpKanaConverter {
 			}
 			if (cur > static_cast<int>(targetPos) ||
 			    static_cast<unsigned int>(cur) + pending.Length() < targetPos) {
-				for (int i = 0; pending.Data()[i] != 0; ++i) {
+				for (unsigned int i = 0; pending.Data()[i] != 0; ++i) {
 					InsertSimpleSegment(cursorSeg, pending.Data()[i]);
 					++cursorSeg;
 				}
@@ -540,7 +545,7 @@ struct ImeJpKanaConverter {
 			if (static_cast<unsigned int>(scanPos) == targetPos) {
 				if (i + 1 == cursorSeg)
 					pendingCaret = 0;
-				else if (scanPos < oldCaret)
+				else if (scanPos <= oldCaret)
 					pendingCaret = 0;
 				else
 					pendingCaret = static_cast<uint8_t>(pending.Length());
@@ -548,7 +553,7 @@ struct ImeJpKanaConverter {
 				break;
 			}
 			if (scanPos > static_cast<int>(targetPos)) {
-				if (scanPos < oldCaret)
+				if (scanPos <= oldCaret)
 					cursorSeg = static_cast<uint8_t>(i);
 				else
 					cursorSeg = static_cast<uint8_t>(i + 1);

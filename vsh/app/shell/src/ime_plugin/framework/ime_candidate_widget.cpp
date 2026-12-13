@@ -2911,7 +2911,7 @@ void ImeCandidatePanel::MoveCandidateFocusLinear(bool prev)
 					m_moreScrollBtn->AddEventListener(
 						0x40008, NewEventListener(OnMoreButtonReleaseEvent, this), false);
 				}
-				ScrollToCandidate(0, 0);
+				ScrollToCandidate(m_focusIndex, prev);
 				return;
 			}
 		}
@@ -2942,31 +2942,31 @@ void ImeCandidatePanel::MoveCandidateFocusLinear(bool prev)
 					m_moreScrollBtn->AddEventListener(
 						0x40007, NewEventListener(OnMoreButtonReleaseEvent, this), false);
 				}
-				ScrollToCandidate(m_focusIndex, 1);
+				ScrollToCandidate(m_focusIndex, prev);
 				return;
 			}
 		}
 	}
 
 	paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(m_focusIndex));
-	int32_t scrolled = ScrollToCandidate(m_focusIndex, prev ? 1 : 0);
+	int32_t scrolled = ScrollToCandidate(m_focusIndex, prev);
 	m_focusHighlightBtn->Show(0xff, NULL, NULL, 0.0f);
 	paf::math::v2 sz;
 	obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
-	if (scrolled >= 0) {
-		m_focusHighlightBtn->SetSize(
-			paf::math::v4(sz.extract_x(), sz.extract_y(), 0.0f, 0.0f),
-			NULL, 0x10004, 0, 0.0f, NULL, NULL);
-		m_focusHighlightBtn->SetPos(
-			paf::math::v4(obj->m_pos.extract_x(), obj->m_pos.extract_y(), 0.0f, 0.0f),
-			NULL, 0x10000, 0, 0.0f, NULL, NULL);
-	} else {
+	if (scrolled < 0) {
 		m_focusHighlightBtn->SetSize(
 			paf::math::v4(sz.extract_x(), sz.extract_y(), 0.0f, 0.0f),
 			new (ImeGetHeap()) paf::Timer(100.0f), 0x10004, 0, 0.0f, NULL, NULL);
 		m_focusHighlightBtn->SetPos(
 			paf::math::v4(obj->m_pos.extract_x(), obj->m_pos.extract_y(), 0.0f, 0.0f),
 			new (ImeGetHeap()) paf::Timer(100.0f), 0x10000, 0, 0.0f, NULL, NULL);
+	} else {
+		m_focusHighlightBtn->SetSize(
+			paf::math::v4(sz.extract_x(), sz.extract_y(), 0.0f, 0.0f),
+			NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		m_focusHighlightBtn->SetPos(
+			paf::math::v4(obj->m_pos.extract_x(), obj->m_pos.extract_y(), 0.0f, 0.0f),
+			NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	}
 }
 

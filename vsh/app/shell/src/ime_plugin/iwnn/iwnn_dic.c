@@ -507,43 +507,6 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 	dicType = IwnnGetDicType(&res->stem);
 
 	switch (dicType) {
-	case IWNN_DIC_TYPE_LEARN:
-		if (idx == -1 &&
-		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
-			return 0;
-		ret = IwnnProgDicGetSubInfo(state, &res->stem, targetIdx, dst,
-					    (uint32_t)maxBytes);
-		break;
-	case IWNN_DIC_TYPE_PROGRAM:
-	case IWNN_DIC_TYPE_USER:
-		if (idx == -1 &&
-		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
-			return 0;
-		ret = IwnnExtGetSubInfo(state, &res->stem, targetIdx, dst, (uint32_t)maxBytes);
-		if (ret < 0)
-			break;
-		total = (int)sce_paf_wcslen((const wchar_t *)dst);
-		if (idx == -1 || res->fzkFlagsLow != 0 ||
-		    (((res->stem.stemOpFlags >> 4) & 0xFu) != 0 &&
-		     ((res->stem.stemOpFlags >> 4) & 0xFu) != 1u))
-			break;
-		parts = (uint8_t)((res->stem.depth >> 4) & 0xFu);
-		if ((int)parts > 1) {
-			cur = *res;
-			for (parts = (uint8_t)(parts - 1u); (int)parts > 0; parts = (uint8_t)(parts - 1u)) {
-				int subLen = IwnnBuildSubResult(state, &cur, &next, scoreRange);
-				if (subLen < 0)
-					return subLen;
-				subLen = IwnnExtGetSubInfo(state, &next.stem, targetIdx, &dst[total],
-							   (uint16_t)(maxBytes - 2 * total));
-				if (subLen < 0)
-					return subLen;
-				total += subLen;
-				cur = next;
-			}
-		}
-		ret = total;
-		break;
 	case 0x000E0000u:
 	case 0x000E0001u:
 	{
@@ -567,11 +530,18 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 			return IWNN_MAKE_ERR(ret, 0x90);
 		break;
 	}
+	case IWNN_DIC_TYPE_LEARN:
+		if (idx == -1 &&
+		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
+			return 0;
+		ret = IwnnProgDicGetSubInfo(state, &res->stem, targetIdx, dst,
+					    (uint32_t)maxBytes);
+		break;
 	case IWNN_DIC_TYPE_COMPRESSED:
 	case IWNN_DIC_TYPE_COMPRESSED_LEARN:
 		if (targetIdx != 0)
 			return 0;
-		ret = IwnnLearnDicGetYomi(state, &res->stem, targetIdx, dst, (uint32_t)maxBytes);
+		ret = IwnnLearnDicGetYomi(state, &res->stem, 0, dst, (uint32_t)maxBytes);
 		if (ret < 0)
 			break;
 		total = (int)sce_paf_wcslen((const wchar_t *)dst);
@@ -584,8 +554,38 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 				int subLen = IwnnBuildSubResult(state, &cur, &next, scoreRange);
 				if (subLen < 0)
 					return subLen;
-				subLen = IwnnLearnDicGetYomi(state, &next.stem, targetIdx, &dst[total],
+				subLen = IwnnLearnDicGetYomi(state, &next.stem, 0, &dst[total],
 							     (uint16_t)(maxBytes - 2 * total));
+				if (subLen < 0)
+					return subLen;
+				total += subLen;
+				cur = next;
+			}
+		}
+		ret = total;
+		break;
+	case IWNN_DIC_TYPE_PROGRAM:
+	case IWNN_DIC_TYPE_USER:
+		if (idx == -1 &&
+		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
+			return 0;
+		ret = IwnnExtGetSubInfo(state, &res->stem, targetIdx, dst, (uint32_t)maxBytes);
+		if (ret < 0)
+			break;
+		total = (int)sce_paf_wcslen((const wchar_t *)dst);
+		if (idx == -1 || res->fzkFlagsLow != 0 ||
+		    (((res->stem.stemOpFlags >> 4) & 0xFu) != 0 &&
+		     ((res->stem.stemOpFlags >> 4) & 0xFu) != 1u))
+			break;
+		parts = (uint8_t)((res->stem.depth >> 4) & 0xFu);
+		if ((int)parts > 1) {
+			cur = *res;
+			for (parts = (uint8_t)(parts - 1u); (int)parts > 0; parts = (uint8_t)(parts - 1u)) {
+				int subLen = IwnnBuildSubResult(state, &cur, &next, scoreRange);
+				if (subLen < 0)
+					return subLen;
+				subLen = IwnnExtGetSubInfo(state, &next.stem, targetIdx, &dst[total],
+							   (uint16_t)(maxBytes - 2 * total));
 				if (subLen < 0)
 					return subLen;
 				total += subLen;

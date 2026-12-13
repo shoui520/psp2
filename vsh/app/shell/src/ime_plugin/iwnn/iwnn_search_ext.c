@@ -29,17 +29,14 @@ static uint16_t ScaleExtScore(const struct IwnnWordStem *stem, int rawScore)
 	uint16_t minS = stem->loc.range.minScore;
 	uint16_t maxS = stem->yomiInfo;
 	int16_t lowClamp = (int16_t)stem->dicScoreLow;
-	int16_t highClamp = (int16_t)stem->stemInfo;
 	int16_t scaled = (int16_t)((rawScore * ((int32_t)maxS - (int32_t)minS)) / 100 +
 				   (int32_t)minS);
 
-	if (scaled >= lowClamp) {
-		if (scaled > highClamp)
-			lowClamp = highClamp;
-		else
-			lowClamp = scaled;
-	}
-	return (uint16_t)lowClamp;
+	if (scaled < lowClamp)
+		return (uint16_t)lowClamp;
+	if (scaled > (int16_t)stem->stemInfo)
+		return stem->stemInfo;
+	return (uint16_t)scaled;
 }
 
 static const uint8_t s_extHighSurrogateFirst[2] = { 0xD8, 0x00 };
@@ -229,18 +226,17 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 					const struct IwnnSearchKey *key,
 					struct IwnnWordStem *stem, uint16_t dicIdx)
 {
-	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
-	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	const uint8_t *relIdxSec = (const uint8_t *)handle->sections[2];
-	const uint8_t *relSec = (const uint8_t *)handle->sections[8];
+	struct IwnnDicFileHandle *handle;
+	const uint32_t *hdrWords;
+	const uint8_t *relIdxSec;
 	const uint16_t *targetYomi;
 	const uint16_t *targetCand;
-	uint32_t candTblOff = IwnnSwap32(hdrWords[8]);
-	uint32_t strTblOff = IwnnSwap32(hdrWords[9]);
-	uint32_t relCount = IwnnSwap32(hdrWords[23]);
+	uint32_t candTblOff;
+	uint32_t strTblOff;
+	uint32_t relCount;
 	uint32_t lo;
 	uint32_t hi;
-	uint32_t matchedIdx = 0;
+	uint32_t matchedIdx;
 
 	if (key->operation == 1u) {
 		struct IwnnLearnEntry *hist;
@@ -249,6 +245,9 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 			return 0;
 		}
 		hist = IwnnLearnGetHistory(state, 0);
+		handle = (struct IwnnDicFileHandle *)stem->dicData;
+		hdrWords = (const uint32_t *)handle->sections[0];
+		relIdxSec = (const uint8_t *)handle->sections[2];
 		targetYomi = hist->yomi;
 		targetCand = hist->stem;
 	} else if (key->operation == 2u) {
@@ -256,6 +255,9 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 			stem->stemOpFlags = 4;
 			return 0;
 		}
+		handle = (struct IwnnDicFileHandle *)stem->dicData;
+		hdrWords = (const uint32_t *)handle->sections[0];
+		relIdxSec = (const uint8_t *)handle->sections[2];
 		targetYomi = key->reading;
 		targetCand = key->kanji;
 	} else {
@@ -263,6 +265,10 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 		return 0;
 	}
 
+	candTblOff = IwnnSwap32(hdrWords[8]);
+	strTblOff = IwnnSwap32(hdrWords[9]);
+	relCount = IwnnSwap32(hdrWords[23]);
+	matchedIdx = 0;
 	if (relCount == 0) {
 		stem->stemOpFlags = 3;
 		return 0;
@@ -270,85 +276,93 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 
 	lo = 1u;
 	hi = relCount;
-	while (lo <= hi) {
+	do {
 		uint32_t mid = lo + ((hi - lo) >> 1);
 		const uint8_t *relIdxRec = &relIdxSec[6u * mid - 6u];
 		uint32_t recIdx = ReadBe24(relIdxRec);
-		uint8_t *recBytes = NULL;
-		void *strPtr = NULL;
+		uint8_t *recBytes;
+		uint8_t *strPtr;
 		uint16_t yomiBuf[41];
 		uint16_t candBuf[41];
 		const uint16_t *cmpCand;
-		uint16_t yomiChars;
-		uint16_t candChars;
+		int yomiChars;
+		int candChars;
 		int cmp;
 
-		if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * recIdx - 10u,
+		if (IwnnExtDicGetCachePtr((struct IwnnDicFileHandle *)stem->dicData, 5u,
+					  candTblOff + 10u * recIdx - 10u,
 					  10u, (void **)&recBytes, 0) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
-		yomiChars = (uint16_t)((recBytes[0] >> 1) & 0x3Fu);
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(recBytes),
-					  recBytes[0] & 0x7Eu, &strPtr, 1) < 0) {
+		yomiChars = (int)((recBytes[0] >> 1) & 0x3Fu);
+		if (IwnnExtDicGetCachePtr((struct IwnnDicFileHandle *)stem->dicData, 9u,
+					  strTblOff + ReadBe24Word(recBytes),
+					  recBytes[0] & 0x7Eu, (void **)&strPtr, 1) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
 		{
 			uint8_t *dstY = (uint8_t *)yomiBuf;
-			const uint8_t *srcY = (const uint8_t *)strPtr;
-			int rem = (int)yomiChars;
+			int rem = yomiChars;
 			while (rem > 0) {
-				dstY[0] = srcY[0];
-				dstY[1] = srcY[1];
+				dstY[0] = strPtr[0];
+				dstY[1] = strPtr[1];
+				strPtr += 2;
 				dstY += 2;
-				srcY += 2;
 				--rem;
 			}
-			yomiBuf[yomiChars] = 0;
+			*(uint16_t *)(void *)dstY = 0;
 		}
 
-		candChars = (uint16_t)((recBytes[4] >> 1) & 0x3Fu);
+		candChars = (int)((recBytes[4] >> 1) & 0x3Fu);
 		if (candChars != 0) {
-			void *candPtr = NULL;
-			if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(&recBytes[4]),
-						  recBytes[4] & 0x7Eu, &candPtr, 2) < 0) {
+			uint8_t *candPtr;
+			if (IwnnExtDicGetCachePtr((struct IwnnDicFileHandle *)stem->dicData, 9u,
+						  strTblOff + ReadBe24Word(&recBytes[4]),
+						  recBytes[4] & 0x7Eu, (void **)&candPtr, 2) < 0) {
 				stem->stemOpFlags = 4;
 				return 0;
 			}
 			{
 				uint8_t *dstC = (uint8_t *)candBuf;
-				const uint8_t *srcC = (const uint8_t *)candPtr;
-				int rem = (int)candChars;
+				int rem = candChars;
 				while (rem > 0) {
-					dstC[0] = srcC[0];
-					dstC[1] = srcC[1];
+					dstC[0] = candPtr[0];
+					dstC[1] = candPtr[1];
+					candPtr += 2;
 					dstC += 2;
-					srcC += 2;
 					--rem;
 				}
-				candBuf[candChars] = 0;
+				*(uint16_t *)(void *)dstC = 0;
 			}
 			cmpCand = candBuf;
 		} else if ((recBytes[4] & 0x80u) != 0) {
-			IwnnHiraganaToKatakana(yomiBuf, candBuf, yomiChars);
+			IwnnHiraganaToKatakana(yomiBuf, candBuf, (uint16_t)yomiChars);
 			cmpCand = candBuf;
 		} else {
 			cmpCand = yomiBuf;
 		}
 
 		cmp = IwnnStrCmp(targetYomi, yomiBuf);
-		if (cmp == 0)
-			cmp = IwnnStrCmp(targetCand, cmpCand);
-		if (cmp > 0) {
-			lo = mid + 1u;
-		} else if (cmp < 0) {
-			hi = mid - 1u;
+		if (cmp != 0) {
+			if (cmp >= 0)
+				lo = mid + 1u;
+			else
+				hi = mid - 1u;
 		} else {
-			matchedIdx = mid;
-			hi = mid - 1u;
+			cmp = IwnnStrCmp(targetCand, cmpCand);
+			if (cmp != 0) {
+				if (cmp >= 0)
+					lo = mid + 1u;
+				else
+					hi = mid - 1u;
+			} else {
+				matchedIdx = mid;
+				hi = mid - 1u;
+			}
 		}
-	}
+	} while (lo <= hi);
 
 	if (matchedIdx == 0) {
 		stem->stemOpFlags = 3;
@@ -360,13 +374,18 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 		uint32_t relStart = ReadBe24(&hitRec[3]);
 		uint32_t relCur = relStart;
 		uint32_t relEnd = relStart;
-		uint32_t bestPos = 0;
-		uint32_t bestEntry = 0;
+		uint32_t bestPos = relStart;
+		uint32_t bestEntry = matchedIdx;
 		int bestScore = -10000;
+		const uint8_t *relSec = (const uint8_t *)((struct IwnnDicFileHandle *)stem->dicData)->sections[8];
 		const uint8_t *rp = &relSec[4u * relStart - 4u];
 		uint32_t candEntry = ReadBe24Word(rp);
 
-		while (candEntry != 0) {
+		if (candEntry == 0) {
+			stem->stemOpFlags = 3;
+			return 0;
+		}
+		do {
 			relEnd = relCur;
 			if ((rp[0] & 0x40u) != 0) {
 				int sc = IwnnExtEvalCandScore(state, candEntry, (int16_t)(rp[0] & 0x3Fu),
@@ -380,7 +399,7 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 			rp += 4;
 			++relCur;
 			candEntry = ReadBe24Word(rp);
-		}
+		} while (candEntry != 0);
 
 		if (bestScore == -10000) {
 			stem->stemOpFlags = 3;
@@ -388,7 +407,8 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 		}
 
 		stem->entryOffset = bestPos;
-		stem->wordId = IwnnExtReadSubWordAttrVal(handle, bestEntry);
+		stem->wordId = IwnnExtReadSubWordAttrVal(
+			(const struct IwnnDicFileHandle *)stem->dicData, bestEntry);
 		stem->matchPos = relStart;
 		stem->subOffset = relEnd;
 		stem->loc.range.score = ScaleExtScore(stem, bestScore);
@@ -1499,68 +1519,73 @@ static int IwnnExtSearchFirstCand(const struct IwnnSearchKey *key,
 	const uint8_t *addHdr = (const uint8_t *)stem->dicHandle;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
 	const uint8_t *addFreq = (addHdr != NULL) ? (addHdr + IwnnSwap32(hdrWords[4]) + 60u) : NULL;
+	uint8_t op = key->operation;
 	uint32_t relTblOff;
 	uint32_t startIdx = 0;
 	uint32_t endIdx = 0;
 	uint32_t bestIdx;
-	int bestScore = -10000;
+	int bestScore;
 	int found = 0;
 	uint8_t *relPtr;
 
-	if (key->operation != 3u && key->operation != 4u) {
+	if (op != 3u && op != 4u) {
 		stem->stemOpFlags = 4;
 		return 0;
 	}
 
 	relTblOff = IwnnSwap32(hdrWords[14]);
-	if ((int16_t)key->readingLen > 0) {
+	if (key->readingLen != 0) {
 		int err = IwnnExtSearchRelationBinaryRange(
 			handle, key, key->reading, key->readingLen,
 			1u, IwnnSwap32(hdrWords[24]), 0, &startIdx, &endIdx);
+		op = key->operation;
 		handle = (struct IwnnDicFileHandle *)stem->dicData;
 		if (err < 0) {
-			stem->stemOpFlags = (key->operation == 3u && err == -2) ? 3u : 4u;
+			stem->stemOpFlags = (op == 3u && err == -2) ? 3u : 4u;
 			return 0;
 		}
 	} else {
 		startIdx = 1u;
 		endIdx = IwnnSwap32(hdrWords[24]);
-		if (endIdx < 1u) {
+		if (endIdx == 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
 	}
 
-	if (key->mode != 0 || key->operation != 4u) {
+	if (key->mode != 0 || op != 4u) {
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * startIdx - 4u,
 					  4u, (void **)&relPtr, 0) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
 		bestIdx = startIdx;
-		bestScore = (int)(int8_t)(relPtr[0] & 0x7Fu);
-		found = 1;
+		bestScore = (int)(relPtr[0] & 0x7Fu);
 	} else {
-		uint32_t idx;
+		uint32_t idx = startIdx;
+		bestScore = -10000;
 		bestIdx = 0;
-		for (idx = startIdx; idx <= endIdx; ++idx) {
-			int sc;
-			if (IwnnExtDicGetCachePtr((struct IwnnDicFileHandle *)stem->dicData, 3u,
-						  relTblOff + 4u * idx - 4u,
-						  4u, (void **)&relPtr, 0) < 0) {
-				stem->stemOpFlags = 4;
-				return 0;
-			}
-			sc = (int)(int8_t)(relPtr[0] & 0x7Fu);
-			if (addFreq != NULL)
-				sc += (int)(addFreq[idx - 1u] & 0x3Fu);
-			if (sc > bestScore) {
-				bestScore = sc;
-				bestIdx = idx;
-				found = 1;
-			}
+		if (idx <= endIdx) {
+			do {
+				int sc;
+				if (IwnnExtDicGetCachePtr((struct IwnnDicFileHandle *)stem->dicData, 3u,
+							  relTblOff + 4u * idx - 4u,
+							  4u, (void **)&relPtr, 0) < 0) {
+					stem->stemOpFlags = 4;
+					return 0;
+				}
+				sc = (int)(relPtr[0] & 0x7Fu);
+				if (addFreq != NULL)
+					sc += (int)(addFreq[idx - 1u] & 0x3Fu);
+				if (sc > bestScore) {
+					found = 1;
+					bestScore = sc;
+					bestIdx = idx;
+				}
+				++idx;
+			} while (idx <= endIdx);
 		}
-		if (!found) {
+		if (found == 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
@@ -2326,16 +2351,16 @@ static int ExtSlotNextPredictEntry(struct IwnnClassState *state, struct IwnnWord
 {
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	const uint8_t *addHdr = (const uint8_t *)stem->dicHandle;
-	const uint8_t *addFreq = (addHdr != NULL) ? (addHdr + IwnnSwap32(hdrWords[4]) + 60u) : NULL;
-	const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
+	const uint8_t *addHdr;
+	const uint8_t *addFreq = NULL;
+	const uint8_t *candFreqTbl;
 	struct IwnnSearchCacheSlot *slot = &cache->slots[slotIdx];
 	uint32_t curEntry = slot->candBest;
 	uint8_t dummyHit = 0;
 	int curScore;
 	int bestScore = -10000;
 	uint32_t bestEntry = 0;
-	int minLen = (int)state->searchOpt.opt.minLen;
+	uint16_t minLen;
 	uint32_t idx;
 	uint32_t limit;
 	int wrapped = 0;
@@ -2344,29 +2369,30 @@ static int ExtSlotNextPredictEntry(struct IwnnClassState *state, struct IwnnWord
 		slot->candBest = 0xFFFFFFFFu;
 		return -10000;
 	}
-	if ((int)minLenArg > minLen)
-		minLen = (int)minLenArg;
+	addHdr = (const uint8_t *)stem->dicHandle;
+	if (addHdr != NULL)
+		addFreq = addHdr + IwnnSwap32(hdrWords[4]) + 60u;
+	candFreqTbl = (const uint8_t *)handle->sections[10];
 
 	curScore = IwnnExtEvalCandScore(
 		state, curEntry, (int16_t)(candFreqTbl[2u * curEntry - 1u] & 0x3Fu),
 		stem, &dummyHit, dicIdx);
 	limit = slot->candEnd;
-	if (limit <= curEntry) {
-		idx = slot->candStart;
-		limit = curEntry;
-		wrapped = 1;
-	} else {
-		idx = curEntry + 1u;
-	}
+	curEntry = slot->candBest;
+	idx = (limit <= curEntry) ? slot->candStart : (curEntry + 1u);
+	minLen = minLenArg;
+	if ((int)minLen < (int)state->searchOpt.opt.minLen)
+		minLen = state->searchOpt.opt.minLen;
 	if (idx > limit) {
 		slot->candBest = 0xFFFFFFFFu;
 		return -10000;
 	}
 
-	while (idx <= limit) {
+	do {
 		if (ExtCheckModeFreqMask(addFreq, candFreqTbl, idx, keyStatus, minLen) &&
 		    ((keyStatus & 0x80u) != 0 ||
-		     ExtCheckWordLenFits(handle, idx, state->searchOpt.opt.minLen) != 0)) {
+		     ExtCheckWordLenFits((struct IwnnDicFileHandle *)stem->dicData,
+					 idx, state->searchOpt.opt.minLen) != 0)) {
 			int sc = IwnnExtEvalCandScore(
 				state, idx, (int16_t)(candFreqTbl[2u * idx - 1u] & 0x3Fu),
 				stem, &dummyHit, dicIdx);
@@ -2383,11 +2409,11 @@ static int ExtSlotNextPredictEntry(struct IwnnClassState *state, struct IwnnWord
 		}
 		++idx;
 		if (idx > limit && !wrapped) {
-			idx = slot->candStart;
 			limit = slot->candBest;
 			wrapped = 1;
+			idx = slot->candStart;
 		}
-	}
+	} while (idx <= limit);
 
 	if (bestScore == -10000) {
 		slot->candBest = 0xFFFFFFFFu;
