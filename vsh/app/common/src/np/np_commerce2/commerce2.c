@@ -360,19 +360,25 @@ int sceNpCommerce2InitGetCategoryContentsResult(SceNpCommerce2GetCategoryContent
 int sceNpCommerce2GetCategoryInfo(const SceNpCommerce2GetCategoryContentsResult *result,
 				  SceNpCommerce2CategoryInfo *categoryInfo)
 {
+#if !defined(FW_TYPE_CEX)
 	int ret;
+#endif
 
 	if (g_initialized == 0)
 		return SCE_NP_COMMERCE2_ERROR_NOT_INITIALIZED;
 	if (result == NULL || categoryInfo == NULL)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
+#if !defined(FW_TYPE_CEX)
 	ret = npCommerce2GetCategoryOfResult(result, categoryInfo);
 	if (ret >= 0 && npCommerce2GetEnvironment() == 2) {
 		categoryInfo->countOfSubCategory = 0;
 		categoryInfo->countOfProduct = 0;
 	}
 	return ret;
+#else
+	return npCommerce2GetCategoryOfResult(result, categoryInfo);
+#endif
 }
 
 int sceNpCommerce2GetContentInfo(const SceNpCommerce2GetCategoryContentsResult *result,
@@ -4256,10 +4262,7 @@ int SceNpCommerce2_87A71049(const char *skuId)
 int SceNpCommerce2_34CDA223(int kind, const SceUInt16 *input, int *flags)
 {
 	char text[256];
-	char *dst;
-	const SceUInt16 *src;
 	int bits;
-	SceUInt32 c;
 	SceUInt32 n;
 
 	if (g_initialized == 0)
@@ -4268,24 +4271,13 @@ int SceNpCommerce2_34CDA223(int kind, const SceUInt16 *input, int *flags)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
 	bits = 0;
-	c = *input;
-	dst = text;
 	*flags = 0;
-	n = 0;
-	src = input;
-	for (;;) {
-		if (c == 0)
-			break;
-		if (n >= 0x100)
-			break;
-		if (c > 0x7F) {
+	for (n = 0; input[n] != 0 && n < 0x100; n++) {
+		if (input[n] > 0x7F) {
 			bits |= 0x80;
 			*flags = bits;
 		}
-		*dst++ = c;
-		c = src[1];
-		src++;
-		n++;
+		text[n] = input[n];
 	}
 	if (n == 0x100)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
@@ -4348,8 +4340,8 @@ int SceNpCommerce2_BC44F7F9(const char *id, int *isStoreContent)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
 	length = sceClibStrnlen(id, SCE_NP_COMMERCE2_SKU_ID_LEN);
-	if (length >= sceClibStrnlen("-NPIA9000", SCE_NP_COMMERCE2_SKU_ID_LEN) +
-	    sceClibStrnlen("IP910", SCE_NP_COMMERCE2_SKU_ID_LEN) + 4) {
+	if (length >= sceClibStrnlen("IP910", SCE_NP_COMMERCE2_SKU_ID_LEN) +
+	    sceClibStrnlen("-NPIA9000", SCE_NP_COMMERCE2_SKU_ID_LEN) + 4) {
 		if (sceClibStrncmp("IP910", id, sceClibStrnlen("IP910", SCE_NP_COMMERCE2_SKU_ID_LEN)) != 0) {
 			*isStoreContent = 0;
 		} else {
