@@ -19,10 +19,10 @@ public:
 
 	virtual int Initialize(paf::ui::WebView *view);
 	virtual int Terminate(paf::ui::WebView *view);
-	virtual bool OnSlot4();
-	virtual bool OnSlot5();
-	virtual int OnSlot6(int mode);
-	virtual int OnSlot7();
+	virtual bool IsRestartRequired();
+	virtual bool IsMiniWebCoreForGame();
+	virtual int DestroyWebCore(int mode);
+	virtual int DestroyRunningWebCore();
 
 	void SetMemorySize(uint32_t size);
 
@@ -35,12 +35,15 @@ private:
 	static paf::string BuildWebCoreLaunchParam();
 
 	paf::job::JobQueue *m_jobQueue;
-	uint32_t m_reserved8;
+	/* SetMemorySize's, never stored: the constructor leaves it */
+	uint32_t m_memorySize;
 	bool m_initialized;
-	bool m_flag13;
+	/* only ever false here */
+	bool m_restartRequired;
 	bool m_forceMini;
 	bool m_isMiniRunning;
-	bool m_flag16;
+	/* cleared at each WebKit process launch */
+	bool m_restartPending;
 	SceUID m_webCorePid;
 	paf::ui::WebView *m_webView;
 };
@@ -51,8 +54,8 @@ public:
 	virtual ~AppCommonWebViewDataListener();
 
 	virtual int OnSelect(paf::ui::WebView *view, const paf::ui::WebViewSelectInfo &info);
-	virtual int OnSlot3(paf::ui::WebView *view);
-	virtual int OnSlot4();
+	virtual int OnChooseFile(paf::ui::WebView *view);
+	virtual int OnFileChooserClosed();
 	virtual int OnData(paf::ui::WebViewDataEvent event, paf::ui::WebView *view);
 
 private:

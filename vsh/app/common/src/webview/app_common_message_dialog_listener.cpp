@@ -249,7 +249,8 @@ int AppCommonMessageDialogListener::Method9(MessageDialogParam *param)
 
 	Widget *inputWidget = SceCommonGuiDialog_8947FC23(m_dialogId, 22);
 	common::String defaultText(param->message);
-	wstring dummy;
+	/* built and destroyed, never used, as in Sony's build */
+	wstring emptyText;
 	if (inputWidget != NULL) {
 		if (param->message.GetWString().size() != 0) {
 			inputWidget->SetString(defaultText.GetWString());

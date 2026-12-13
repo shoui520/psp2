@@ -43,17 +43,8 @@ int SceWebUIPlugin_B888A5A6(int32_t status);
 namespace {
 
 enum {
-	APPMGR_ERROR_NOT_FOUND = -2139086830,		/* 0x80802012 */
 	WEBVIEW_LISTENER_ERROR_GENERIC = -2136014847,	/* 0x80AF0001 */
 	WEBVIEW_LISTENER_ERROR_INVALID_ARG = -2136014705 /* 0x80AF008F */
-};
-
-struct WebCoreLaunchOptParam {
-	uint32_t size;
-	uint32_t appOpt;
-	uint32_t reserved0;
-	SceUID callbackId;
-	uint32_t reserved[12];
 };
 
 static __attribute__((noinline)) int getTitleIdByAppId(char *outTitleId, SceSize bufSize,
@@ -179,10 +170,10 @@ private:
 AppCommonWebViewListener::AppCommonWebViewListener()
 	: m_jobQueue(NULL),
 	  m_initialized(false),
-	  m_flag13(false),
+	  m_restartRequired(false),
 	  m_forceMini(false),
 	  m_isMiniRunning(false),
-	  m_flag16(false),
+	  m_restartPending(false),
 	  m_webCorePid(-1),
 	  m_webView(NULL)
 {
@@ -296,7 +287,7 @@ int AppCommonWebViewListener::LaunchOrRestartWebCore(bool forceRestart)
 	}
 
 	if (m_forceMini) {
-		m_flag16 = false;
+		m_restartPending = false;
 		AppmgrLaunchAppByNameOption opt;
 		sce_paf_memset(&opt, 0, sizeof(opt));
 		opt.size = sizeof(opt);
@@ -308,7 +299,7 @@ int AppCommonWebViewListener::LaunchOrRestartWebCore(bool forceRestart)
 	}
 
 	if (hasFull != 0) {
-		m_flag16 = false;
+		m_restartPending = false;
 		AppmgrLaunchAppByNameOption opt;
 		sce_paf_memset(&opt, 0, sizeof(opt));
 		opt.size = sizeof(opt);
@@ -321,7 +312,7 @@ int AppCommonWebViewListener::LaunchOrRestartWebCore(bool forceRestart)
 
 	if (hasMini != 0) {
 		if (gameBudgetPresent) {
-			m_flag16 = false;
+			m_restartPending = false;
 			AppmgrLaunchAppByNameOption opt;
 			sce_paf_memset(&opt, 0, sizeof(opt));
 			opt.size = sizeof(opt);
@@ -337,7 +328,7 @@ int AppCommonWebViewListener::LaunchOrRestartWebCore(bool forceRestart)
 	}
 
 	if (gameBudgetPresent) {
-		m_flag16 = false;
+		m_restartPending = false;
 		AppmgrLaunchAppByNameOption opt;
 		sce_paf_memset(&opt, 0, sizeof(opt));
 		opt.size = sizeof(opt);
@@ -348,7 +339,7 @@ int AppCommonWebViewListener::LaunchOrRestartWebCore(bool forceRestart)
 		return sceAppMgrLaunchAppByName2("NPXS10084", param.c_str(), &opt);
 	}
 
-	m_flag16 = false;
+	m_restartPending = false;
 	AppmgrLaunchAppByNameOption opt;
 	sce_paf_memset(&opt, 0, sizeof(opt));
 	opt.size = sizeof(opt);
@@ -388,9 +379,9 @@ __attribute__((noinline)) void AppCommonWebViewListener::SetMemorySize(uint32_t 
 	(void)size;
 }
 
-bool AppCommonWebViewListener::OnSlot4()
+bool AppCommonWebViewListener::IsRestartRequired()
 {
-	return m_flag13;
+	return m_restartRequired;
 }
 
 void AppCommonWebViewListener::OnWebCoreWatcherResult(bool running)
@@ -402,7 +393,7 @@ void AppCommonWebViewListener::OnWebCoreWatcherResult(bool running)
 		return;
 	}
 
-	m_flag16 = false;
+	m_restartPending = false;
 
 	SceAppMgrAppStatus status;
 	int ret = sceAppMgrGetStatusByName("NPXS10083", &status);
@@ -420,10 +411,10 @@ void AppCommonWebViewListener::OnWebCoreWatcherResult(bool running)
 	if (m_webView == NULL && m_initialized)
 		ScePafStdc_D608246A();
 	if (m_webView != NULL)
-		m_webView->Reserved3C88A96E();
+		m_webView->OnWebCoreStarted();
 }
 
-bool AppCommonWebViewListener::OnSlot5()
+bool AppCommonWebViewListener::IsMiniWebCoreForGame()
 {
 	bool result = false;
 	SceAppMgrAppStatus status;
@@ -435,7 +426,7 @@ bool AppCommonWebViewListener::OnSlot5()
 	return result;
 }
 
-int AppCommonWebViewListener::OnSlot6(int mode)
+int AppCommonWebViewListener::DestroyWebCore(int mode)
 {
 	int appId = -1;
 	string name;
@@ -457,7 +448,7 @@ int AppCommonWebViewListener::OnSlot6(int mode)
 	return ret;
 }
 
-int AppCommonWebViewListener::OnSlot7()
+int AppCommonWebViewListener::DestroyRunningWebCore()
 {
 	int result = -1;
 	int appId = -1;
@@ -471,7 +462,7 @@ int AppCommonWebViewListener::OnSlot7()
 	}
 
 	if (result == 0)
-		result = OnSlot6(mode);
+		result = DestroyWebCore(mode);
 	return result;
 }
 
@@ -534,7 +525,7 @@ int AppCommonWebViewDataListener::OnSelect(WebView *view, const WebViewSelectInf
 	return WEBVIEW_LISTENER_ERROR_GENERIC;
 }
 
-int AppCommonWebViewDataListener::OnSlot3(WebView *view)
+int AppCommonWebViewDataListener::OnChooseFile(WebView *view)
 {
 	m_webView = view;
 	if (view != NULL) {
@@ -548,7 +539,7 @@ int AppCommonWebViewDataListener::OnSlot3(WebView *view)
 	return 0;
 }
 
-int AppCommonWebViewDataListener::OnSlot4()
+int AppCommonWebViewDataListener::OnFileChooserClosed()
 {
 	return 0;
 }

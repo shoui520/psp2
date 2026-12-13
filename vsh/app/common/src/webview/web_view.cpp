@@ -2015,7 +2015,7 @@ void WebView::OnEvent22()
 		cursor->DoTransitionReverse_core(0.0f, true);
 		ScePafWidget_4588699E(cursor, NULL, 2, 0.0f, NULL);
 	}
-	m_appListener->OnSlot3(this);
+	m_appListener->OnChooseFile(this);
 }
 
 void WebView::RequestDownload(const char *url, const char *mimeType)
@@ -3871,7 +3871,7 @@ void WebView::SetGeolocationEnabled(bool enabled)
 	m_geolocationEnabled = enabled;
 }
 
-int WebView::Reserved3C88A96E()
+int WebView::OnWebCoreStarted()
 {
 	return 0;
 }

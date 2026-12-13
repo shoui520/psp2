@@ -7,7 +7,8 @@
  *
  * The application's settings, from its build:
  *   PAF_PRX_LOADER_HEAP_SIZE		the global heap's size
- *   PAF_PRX_LOADER_RESERVED0/1		ScePafInit's reserved words
+ *   PAF_PRX_LOADER_RESERVED0/1		ScePafInit's reserved words (libpaf stores them in
+ *					reserved_init_param and never reads them)
  *   PAF_PRX_LOADER_STUB_SYSMODULE	the sysmodule call taken from libSceSysmodule_stub's
  *					wrapper (built with the module) instead of a header copy
  */
@@ -39,8 +40,8 @@ extern "C" void sce_paf_private_atexit(void *dso);
 
 /* the settings, global so the application may change them before the loader runs */
 SceUInt32 pafPrxLoaderHeapSize = PAF_PRX_LOADER_HEAP_SIZE;
-SceInt32 pafPrxLoaderReserved0 = PAF_PRX_LOADER_RESERVED0;
-SceInt32 pafPrxLoaderReserved1 = PAF_PRX_LOADER_RESERVED1;
+SceInt32 pafPrxLoaderReservedFirst = PAF_PRX_LOADER_RESERVED0;
+SceInt32 pafPrxLoaderReservedSecond = PAF_PRX_LOADER_RESERVED1;
 SceInt32 pafPrxLoaderHeapAlignment;
 SceInt32 pafPrxLoaderHeapDisableAssertOnAllocFailure;
 
@@ -79,8 +80,8 @@ public:
 		int ret;
 
 		init.global_heap_size = pafPrxLoaderHeapSize;
-		init.reserved[0] = pafPrxLoaderReserved0;
-		init.reserved[1] = pafPrxLoaderReserved1;
+		init.reserved[0] = pafPrxLoaderReservedFirst;
+		init.reserved[1] = pafPrxLoaderReservedSecond;
 		init.cdlg_mode = 0;
 		init.global_heap_alignment = pafPrxLoaderHeapAlignment;
 		init.global_heap_disable_assert_on_alloc_failure =

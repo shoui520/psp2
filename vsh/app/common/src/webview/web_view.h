@@ -266,8 +266,11 @@ public:
 	virtual ~WebViewDataListener();
 	/* the page's select popup opened (name ours) */
 	virtual int OnSelect(WebView *view, const WebViewSelectInfo &info) = 0;
-	virtual int OnSlot3(WebView *view) = 0;
-	virtual int OnSlot4() = 0;
+	/* the page's file field was clicked: the view hid its cursor and waits for SetChosenFile
+	   (WebView's event 22; name ours) */
+	virtual int OnChooseFile(WebView *view) = 0;
+	/* not seen called; the common listener returns 0 (name ours) */
+	virtual int OnFileChooserClosed() = 0;
 	virtual int OnData(WebViewDataEvent event, WebView *view) = 0;
 };
 
@@ -330,10 +333,15 @@ public:
 	virtual int Initialize(WebView *view) = 0;
 	/* the view going away */
 	virtual int Terminate(WebView *view) = 0;
-	virtual bool OnSlot4() = 0;
-	virtual bool OnSlot5() = 0;
-	virtual int OnSlot6(int mode) = 0;
-	virtual int OnSlot7() = 0;
+	/* whether the WebKit process must be restarted (names below ours, after
+	   WebCoreManager::DestroyWebCore) */
+	virtual bool IsRestartRequired() = 0;
+	/* whether the mini WebKit process runs beside a game */
+	virtual bool IsMiniWebCoreForGame() = 0;
+	/* ends the WebKit process of the mode: 0 full (NPXS10083), 1 mini (NPXS10084) */
+	virtual int DestroyWebCore(int mode) = 0;
+	/* ends whichever WebKit process runs */
+	virtual int DestroyRunningWebCore() = 0;
 };
 
 /* the GXM render target over a surface's memory the page is drawn into (0x8101613a; names ours) */
@@ -1019,8 +1027,9 @@ public:
 	/* the file the user chose for the page's file field, its path and name, sent to it; the
 	   cursor shows again (export B8CFECAE; name ours) */
 	void SetChosenFile(const common::String &path, const common::String &name);
-	/* an export that does nothing but return 0 (name ours) */
-	int Reserved3C88A96E();
+	/* the listener's call once the WebKit process runs; an export that does nothing but
+	   return 0 (name ours) */
+	int OnWebCoreStarted();
 	/* the page's part the view shows, in the page's whole pixels: x, y, width, height
 	   (name ours) */
 	math::v4 GetVisiblePageRect();

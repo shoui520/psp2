@@ -7,18 +7,18 @@
  */
 #include <stddef.h>
 
-extern "C" int shellSvcWeakHandler(int arg0, int arg1, int arg2, int mode) __attribute__((weak));
+extern "C" int shellSvcWeakHandler(int first, int second, int third, int mode) __attribute__((weak));
 
-int shellSvcWeakCall0(int arg0, int arg1, int arg2)
+int shellSvcWeakCall0(int first, int second, int third)
 {
 	if (shellSvcWeakHandler != NULL)
-		return shellSvcWeakHandler(arg0, arg1, arg2, 0);
+		return shellSvcWeakHandler(first, second, third, 0);
 	return 9;
 }
 
-int shellSvcWeakCall1(int arg0, int arg1, int arg2)
+int shellSvcWeakCall1(int first, int second, int third)
 {
 	if (shellSvcWeakHandler != NULL)
-		return shellSvcWeakHandler(arg0, arg1, arg2, 1);
+		return shellSvcWeakHandler(first, second, third, 1);
 	return 9;
 }
