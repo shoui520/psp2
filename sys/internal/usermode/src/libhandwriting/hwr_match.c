@@ -802,7 +802,7 @@ int hwrClearBBoxCache(void)
 {
 	uint16_t idx;
 
-	for (idx = 0; idx < (uint32_t)g_hwrRevTriangularPtr[0] + 32u; idx++)
+	for (idx = 0; idx < g_hwrRevTriangularPtr[0] + 32; idx++)
 		g_hwrWork.bboxCache[idx].maxY = 0;
 	return 1;
 }
@@ -1064,15 +1064,16 @@ int hwrMatchUserEntries(void)
 	g_hwrUserResultCount = 0;
 
 	for (entryIdx = (int16_t)g_hwrUserRegCapacity - 1; entryIdx >= 0; entryIdx--) {
-		const HwrUserEntry *entry = &g_hwrUserRegBuf[entryIdx];
 		int score;
 		int found = 0;
 		int pos;
 
-		if (entry->used == 0)
+		if (g_hwrUserRegBuf[entryIdx].used == 0)
 			continue;
-		hwrMemcpyFast(&g_hwrUserRefHeader, &entry->header, sizeof(HwrUserPatternHeader));
-		hwrMemcpyFast(g_hwrUserRefSegments, entry->segments, sizeof(g_hwrUserRefSegments));
+		hwrMemcpyFast(&g_hwrUserRefHeader, &g_hwrUserRegBuf[entryIdx].header,
+			      sizeof(HwrUserPatternHeader));
+		hwrMemcpyFast(g_hwrUserRefSegments, g_hwrUserRegBuf[entryIdx].segments,
+			      sizeof(g_hwrUserRefSegments));
 		score = hwrUserDpMatch();
 		if (score != 255) {
 			int strokeCnt = g_hwrStrokeBuf->strokeCount;
@@ -1083,8 +1084,9 @@ int hwrMatchUserEntries(void)
 		}
 
 		for (pos = 0; pos < g_hwrUserResultCount; pos++) {
-			if (g_hwrUserResults[pos].code == entry->header.internalCode) {
-				found = 1;
+			if (g_hwrUserResults[pos].code ==
+			    g_hwrUserRegBuf[entryIdx].header.internalCode) {
+				found++;
 				if (score < g_hwrUserResults[pos].score) {
 					int bubble;
 
@@ -1098,21 +1100,20 @@ int hwrMatchUserEntries(void)
 							g_hwrUserResults[bubble] = swapRes;
 						}
 					}
+					break;
 				}
-				break;
 			}
 		}
 
 		if (!found) {
-			int insIdx = g_hwrUserResultCount;
 			int bubble;
 
-			if (insIdx >= HWR_MAX_CANDIDATES)
-				insIdx = HWR_MAX_CANDIDATES - 1;
-			g_hwrUserResults[insIdx].code = (uint16_t)entry->header.internalCode;
-			g_hwrUserResults[insIdx].score = (int16_t)score;
-			g_hwrUserResultCount = insIdx + 1;
-			for (bubble = insIdx; bubble > 0; bubble--) {
+			if (g_hwrUserResultCount >= HWR_MAX_CANDIDATES)
+				g_hwrUserResultCount--;
+			g_hwrUserResults[g_hwrUserResultCount].code =
+				(uint16_t)g_hwrUserRegBuf[entryIdx].header.internalCode;
+			g_hwrUserResults[g_hwrUserResultCount++].score = (int16_t)score;
+			for (bubble = g_hwrUserResultCount - 1; bubble > 0; bubble--) {
 				if (g_hwrUserResults[bubble - 1].score >
 				    g_hwrUserResults[bubble].score) {
 					HwrUserResult swapRes = g_hwrUserResults[bubble - 1];
@@ -1807,11 +1808,12 @@ int hwrRecognizeCandidates(HwrCandidate *outResults, uint16_t maxOut)
 
 void hwrInsertRuleCandidate(uint16_t baseIdx, uint16_t code, uint16_t penalty)
 {
-	uint16_t baseDist = g_hwrFinalList.items[baseIdx].distance;
+	HwrCandidate *items = g_hwrFinalList.items;
+	uint16_t baseDist = items[baseIdx].distance;
 	uint16_t insPos = 0;
 
 	while (insPos < g_hwrFinalList.count) {
-		HwrCandidate *cand = &g_hwrFinalList.items[insPos];
+		HwrCandidate *cand = &items[insPos];
 
 		if (cand->distance > baseDist || cand->strokeCount > penalty)
 			break;
@@ -1826,16 +1828,16 @@ void hwrInsertRuleCandidate(uint16_t baseIdx, uint16_t code, uint16_t penalty)
 		uint16_t queueIdx;
 
 		while (dupPos < g_hwrFinalList.count &&
-		       g_hwrFinalList.items[dupPos].code != code) {
+		       items[dupPos].code != code) {
 			dupPos++;
 		}
 		if (dupPos != g_hwrFinalList.count) {
-			for (mv = dupPos; (uint16_t)(mv + 1) < g_hwrFinalList.count; mv++)
-				g_hwrFinalList.items[mv] = g_hwrFinalList.items[mv + 1];
+			for (mv = dupPos; mv + 1 < g_hwrFinalList.count; mv++)
+				items[mv] = items[mv + 1];
 			g_hwrFinalList.count--;
 		}
 		for (mv = 31; mv > insPos; mv--)
-			g_hwrFinalList.items[mv] = g_hwrFinalList.items[mv - 1];
+			items[mv] = items[mv - 1];
 
 		for (queueIdx = 0; queueIdx < g_hwrRuleCheckCount; queueIdx++) {
 			if (g_hwrRuleCheckQueue[queueIdx].listIndex >= insPos)
@@ -1844,7 +1846,7 @@ void hwrInsertRuleCandidate(uint16_t baseIdx, uint16_t code, uint16_t penalty)
 	}
 
 	if (insPos < g_hwrFinalList.capacity) {
-		HwrCandidate *slot = &g_hwrFinalList.items[insPos];
+		HwrCandidate *slot = &items[insPos];
 
 		slot->distance = baseDist;
 		slot->code = code;
@@ -1934,29 +1936,30 @@ void hwrInsertCandidate(HwrCandidateList *list, void *pattern, uint16_t distance
 
 void hwrSortCandidates(HwrCandidateList *list, int16_t low, int16_t high)
 {
-	while (low < high) {
+	do {
 		int16_t left = low;
 		int16_t right = high;
+		HwrCandidate *items = list->items;
 		int mid = (low + high) / 2;
-		uint16_t pivotDist = list->items[mid].distance;
-		uintptr_t pivotPtr = (uintptr_t)list->items[mid].pattern;
+		uintptr_t pivotPtr = (uintptr_t)items[mid].pattern;
+		uint16_t pivotDist = items[mid].distance;
 
 		while (left <= right) {
-			while (list->items[left].distance < pivotDist ||
-			       (list->items[left].distance == pivotDist &&
-				(uintptr_t)list->items[left].pattern < pivotPtr)) {
+			while (items[left].distance < pivotDist ||
+			       (items[left].distance == pivotDist &&
+				(uintptr_t)items[left].pattern < pivotPtr)) {
 				left++;
 			}
-			while (list->items[right].distance > pivotDist ||
-			       (list->items[right].distance == pivotDist &&
-				(uintptr_t)list->items[right].pattern > pivotPtr)) {
+			while (items[right].distance > pivotDist ||
+			       (items[right].distance == pivotDist &&
+				(uintptr_t)items[right].pattern > pivotPtr)) {
 				right--;
 			}
 			if (left <= right) {
-				HwrCandidate swapCand = list->items[left];
+				HwrCandidate swapCand = items[left];
 
-				list->items[left] = list->items[right];
-				list->items[right] = swapCand;
+				items[left] = items[right];
+				items[right] = swapCand;
 				left++;
 				right--;
 			}
@@ -1964,21 +1967,21 @@ void hwrSortCandidates(HwrCandidateList *list, int16_t low, int16_t high)
 		if (low < right)
 			hwrSortCandidates(list, low, right);
 		low = left;
-	}
+	} while (low < high);
 }
 
 int hwrGetCharCategory(uint16_t code)
 {
 	uint16_t result = 0;
 	const uint8_t *cursor = (const uint8_t *)g_hwrDictHeader->charTable;
-	uint16_t idx;
+	int idx;
 
 	for (idx = 0; idx < g_hwrDictHeader->charCount; idx++) {
 		const HwrDictCharEntry *entry = (const HwrDictCharEntry *)cursor;
 
 		if (entry->code == code)
-			result = (uint16_t)(1u << ((entry->category & 0x7Fu) - 1u));
-		cursor += 24u + 4u * entry->extraCount;
+			result = (uint16_t)(1 << ((entry->category & 0x7F) - 1));
+		cursor += 24 + 4 * entry->extraCount;
 	}
 	switch (code) {
 	case 'A': case 'B': case 'E': case 'H': case 'I':

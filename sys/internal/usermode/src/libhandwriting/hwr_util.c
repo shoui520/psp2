@@ -280,10 +280,10 @@ char *hwrStrcpy(char *dst, const char *src)
 int hwrStrlen(const char *str)
 {
 	const char *ptr = str;
-	char ch = *str;
+	char ch = *ptr;
 
-	if (((uintptr_t)str & 3u) != 0) {
-		const char *aligned = (const char *)(((uintptr_t)str & ~(uintptr_t)3u) + 4u);
+	if (((uintptr_t)ptr & 3u) != 0) {
+		const char *aligned = ptr - ((uintptr_t)ptr & 3u) + 4;
 
 		while (ch != '\0' && ptr < aligned) {
 			ptr++;
@@ -328,26 +328,25 @@ uint8_t *hwrMemset(uint8_t *dst, uint8_t value, uint32_t len)
 	if (dst == NULL)
 		return NULL;
 	if (((uintptr_t)dst & 3u) != 0) {
-		uint8_t *aligned = (uint8_t *)(((uintptr_t)dst & ~(uintptr_t)3u) + 4u);
+		uint8_t *aligned = ptr - ((uintptr_t)ptr & 3u) + 4;
 
 		while (len != 0 && ptr < aligned) {
 			*ptr++ = value;
 			len--;
 		}
+		if (len == 0)
+			return dst;
 	}
-	if (len != 0) {
-		uint32_t fillWord = (uint32_t)value | ((uint32_t)value << 8) |
-				    ((uint32_t)value << 16) | ((uint32_t)value << 24);
-		uint32_t words = len >> 2;
-		uint32_t rem = len & 3u;
 
-		while (words-- != 0) {
-			*(uint32_t *)ptr = fillWord;
-			ptr += 4;
-		}
-		while (rem-- != 0)
-			*ptr++ = value;
+	uint32_t fillWord = ((uint32_t)value | ((uint32_t)value << 8)) |
+			    (((uint32_t)value << 16) | ((uint32_t)value << 24));
+
+	for (int i = 0; i < (int)(len >> 2); i++) {
+		*(uint32_t *)ptr = fillWord;
+		ptr += 4;
 	}
+	for (int i = 0; i < (int)(len & 3u); i++)
+		*ptr++ = value;
 	return dst;
 }
 

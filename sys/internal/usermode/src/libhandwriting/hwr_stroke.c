@@ -32,17 +32,16 @@ int hwrNormalizeSegLengths(void)
 	int maxLen = 0;
 
 	do {
-		HwrSegment *seg = &g_hwrStrokeBuf->segments[segIdx];
-		uint16_t prev = seg->prevSeg;
-		uint16_t next = seg->nextSeg;
+		uint16_t prev = g_hwrStrokeBuf->segments[segIdx].prevSeg;
+		uint16_t next = g_hwrStrokeBuf->segments[segIdx].nextSeg;
 
-		if (maxLen < (int)seg->length)
-			maxLen = seg->length;
+		if (maxLen < (int)g_hwrStrokeBuf->segments[segIdx].length)
+			maxLen = g_hwrStrokeBuf->segments[segIdx].length;
 		if ((prev == HWR_INVALID_SEG || g_hwrStrokeBuf->segments[prev].penDown == 0) &&
 		    (next == HWR_INVALID_SEG || g_hwrStrokeBuf->segments[next].penDown == 0) &&
-		    seg->length < 3u) {
-			seg->direction = 12;
-			next = seg->nextSeg;
+		    g_hwrStrokeBuf->segments[segIdx].length < 3u) {
+			g_hwrStrokeBuf->segments[segIdx].direction = 12;
+			next = g_hwrStrokeBuf->segments[segIdx].nextSeg;
 		}
 		segIdx = next;
 	} while (segIdx != HWR_INVALID_SEG);
@@ -52,10 +51,9 @@ int hwrNormalizeSegLengths(void)
 
 		segIdx = 0;
 		do {
-			HwrSegment *seg = &g_hwrStrokeBuf->segments[segIdx];
-
-			seg->normLength = (uint8_t)((seg->length * scale) / 512);
-			segIdx = seg->nextSeg;
+			g_hwrStrokeBuf->segments[segIdx].normLength =
+				(uint8_t)((g_hwrStrokeBuf->segments[segIdx].length * scale) / 512);
+			segIdx = g_hwrStrokeBuf->segments[segIdx].nextSeg;
 		} while (segIdx != HWR_INVALID_SEG);
 		return scale;
 	}
@@ -110,18 +108,20 @@ int hwrRebuildStrokeMetrics(void)
 	g_hwrStrokeBuf->strokeFirstSeg[0] = 0;
 
 	do {
-		HwrSegment *seg = &g_hwrStrokeBuf->segments[segIdx];
-		HwrPoint startPt = g_hwrStrokeBuf->points[seg->startPt];
-		HwrPoint endPt = g_hwrStrokeBuf->points[seg->endPt];
+		HwrPoint startPt = g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[segIdx].startPt];
+		HwrPoint endPt = g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[segIdx].endPt];
 
-		seg->direction = (int8_t)hwrVectorDirectionAndLength(
-			startPt.x, startPt.y, endPt.x, endPt.y, &seg->length);
-		if (seg->penDown != 0) {
+		g_hwrStrokeBuf->segments[segIdx].direction = (int8_t)hwrVectorDirectionAndLength(
+			startPt.x, startPt.y, endPt.x, endPt.y, &g_hwrStrokeBuf->segments[segIdx].length);
+		if (g_hwrStrokeBuf->segments[segIdx].penDown != 0) {
 			g_hwrStrokeBuf->strokeSegCount[strokeIdx]++;
 			g_hwrStrokeBuf->strokeTotalLen[strokeIdx] = (uint16_t)(
-				g_hwrStrokeBuf->strokeTotalLen[strokeIdx] + seg->length);
-			if (g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] < seg->length)
-				g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] = seg->length;
+				g_hwrStrokeBuf->strokeTotalLen[strokeIdx] +
+				g_hwrStrokeBuf->segments[segIdx].length);
+			if (g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] <
+			    g_hwrStrokeBuf->segments[segIdx].length)
+				g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] =
+					g_hwrStrokeBuf->segments[segIdx].length;
 		} else {
 			strokeIdx++;
 			g_hwrStrokeBuf->strokeTotalLen[strokeIdx] = 0;
@@ -130,9 +130,10 @@ int hwrRebuildStrokeMetrics(void)
 			g_hwrStrokeBuf->strokeFirstSeg[strokeIdx] =
 				(uint16_t)(g_hwrStrokeBuf->activeSegCount + 1);
 		}
-		g_hwrStrokeBuf->totalLength = (uint16_t)(g_hwrStrokeBuf->totalLength + seg->length);
+		g_hwrStrokeBuf->totalLength = (uint16_t)(g_hwrStrokeBuf->totalLength +
+							 g_hwrStrokeBuf->segments[segIdx].length);
 		g_hwrStrokeBuf->activeSegCount++;
-		segIdx = seg->nextSeg;
+		segIdx = g_hwrStrokeBuf->segments[segIdx].nextSeg;
 	} while (segIdx != HWR_INVALID_SEG);
 
 	return (int)HWR_INVALID_SEG;
@@ -150,63 +151,61 @@ int hwrSimplifyStrokeCorners(void)
 		int16_t mergeCount = 0;
 
 		while (nextIdx != HWR_INVALID_SEG) {
-			HwrSegment *cur = &g_hwrStrokeBuf->segments[curIdx];
+			if (g_hwrStrokeBuf->segments[curIdx].penDown != 0 && curIdx != 0) {
+				uint16_t prevIdx = g_hwrStrokeBuf->segments[curIdx].prevSeg;
 
-			if (cur->penDown != 0 && curIdx != 0) {
-				uint16_t prevIdx = cur->prevSeg;
-				HwrSegment *next = &g_hwrStrokeBuf->segments[nextIdx];
-				HwrSegment *prev = &g_hwrStrokeBuf->segments[prevIdx];
-
-				if (next->penDown != 0 && prev->penDown != 0) {
+				if (g_hwrStrokeBuf->segments[nextIdx].penDown != 0 &&
+				    g_hwrStrokeBuf->segments[prevIdx].penDown != 0) {
 					uint8_t nextDiff = (uint8_t)g_hwrDirAbsDiffPtr[
-						next->direction - cur->direction + 16];
+						g_hwrStrokeBuf->segments[nextIdx].direction -
+						g_hwrStrokeBuf->segments[curIdx].direction + 16];
 					uint8_t prevDiff = (uint8_t)g_hwrDirAbsDiffPtr[
-						prev->direction - cur->direction + 16];
+						g_hwrStrokeBuf->segments[prevIdx].direction -
+						g_hwrStrokeBuf->segments[curIdx].direction + 16];
 
-					if (cur->length < lenThresh && nextDiff < 4u && prevDiff < 4u) {
-						HwrSegment *merged;
+					if (g_hwrStrokeBuf->segments[curIdx].length < lenThresh && nextDiff < 4u && prevDiff < 4u) {
 						uint16_t mergedIdx;
 
 						if (prevDiff >= nextDiff &&
-						    (prevDiff != nextDiff || prev->length < next->length)) {
-							next->startPt = cur->startPt;
-							next->prevSeg = cur->prevSeg;
-							prev->nextSeg = nextIdx;
-							merged = next;
+						    (prevDiff != nextDiff ||
+						     g_hwrStrokeBuf->segments[prevIdx].length < g_hwrStrokeBuf->segments[nextIdx].length)) {
+							g_hwrStrokeBuf->segments[nextIdx].startPt = g_hwrStrokeBuf->segments[curIdx].startPt;
+							g_hwrStrokeBuf->segments[nextIdx].prevSeg = g_hwrStrokeBuf->segments[curIdx].prevSeg;
+							g_hwrStrokeBuf->segments[prevIdx].nextSeg = nextIdx;
 							mergedIdx = nextIdx;
 						} else {
-							prev->endPt = cur->endPt;
-							prev->nextSeg = cur->nextSeg;
-							next->prevSeg = prevIdx;
-							merged = prev;
+							g_hwrStrokeBuf->segments[prevIdx].endPt = g_hwrStrokeBuf->segments[curIdx].endPt;
+							g_hwrStrokeBuf->segments[prevIdx].nextSeg = g_hwrStrokeBuf->segments[curIdx].nextSeg;
+							g_hwrStrokeBuf->segments[nextIdx].prevSeg = prevIdx;
 							mergedIdx = prevIdx;
 						}
-						merged->direction = (int8_t)hwrVectorDirectionAndLength(
-							g_hwrStrokeBuf->points[merged->startPt].x,
-							g_hwrStrokeBuf->points[merged->startPt].y,
-							g_hwrStrokeBuf->points[merged->endPt].x,
-							g_hwrStrokeBuf->points[merged->endPt].y,
-							&merged->length);
+						g_hwrStrokeBuf->segments[mergedIdx].direction = (int8_t)hwrVectorDirectionAndLength(
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[mergedIdx].startPt].x,
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[mergedIdx].startPt].y,
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[mergedIdx].endPt].x,
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[mergedIdx].endPt].y,
+							&g_hwrStrokeBuf->segments[mergedIdx].length);
 						curIdx = mergedIdx;
-						nextIdx = merged->nextSeg;
+						nextIdx = g_hwrStrokeBuf->segments[mergedIdx].nextSeg;
 						mergeCount++;
 						changedFlag = 16;
 						continue;
 					}
-					if (((uint32_t)cur->length + 4u < lenThresh ||
-					     (uint32_t)next->length + 4u < lenThresh) &&
-					    g_hwrDirAbsDiffPtr[next->direction - cur->direction + 16] < 3) {
-						next->startPt = cur->startPt;
-						next->prevSeg = cur->prevSeg;
-						prev->nextSeg = nextIdx;
-						next->direction = (int8_t)hwrVectorDirectionAndLength(
-							g_hwrStrokeBuf->points[next->startPt].x,
-							g_hwrStrokeBuf->points[next->startPt].y,
-							g_hwrStrokeBuf->points[next->endPt].x,
-							g_hwrStrokeBuf->points[next->endPt].y,
-							&next->length);
+					if (((uint32_t)g_hwrStrokeBuf->segments[curIdx].length + 4u < lenThresh ||
+					     (uint32_t)g_hwrStrokeBuf->segments[nextIdx].length + 4u < lenThresh) &&
+					    g_hwrDirAbsDiffPtr[g_hwrStrokeBuf->segments[nextIdx].direction -
+							       g_hwrStrokeBuf->segments[curIdx].direction + 16] < 3) {
+						g_hwrStrokeBuf->segments[nextIdx].startPt = g_hwrStrokeBuf->segments[curIdx].startPt;
+						g_hwrStrokeBuf->segments[nextIdx].prevSeg = g_hwrStrokeBuf->segments[curIdx].prevSeg;
+						g_hwrStrokeBuf->segments[prevIdx].nextSeg = nextIdx;
+						g_hwrStrokeBuf->segments[nextIdx].direction = (int8_t)hwrVectorDirectionAndLength(
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[nextIdx].startPt].x,
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[nextIdx].startPt].y,
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[nextIdx].endPt].x,
+							g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[nextIdx].endPt].y,
+							&g_hwrStrokeBuf->segments[nextIdx].length);
 						curIdx = nextIdx;
-						nextIdx = next->nextSeg;
+						nextIdx = g_hwrStrokeBuf->segments[nextIdx].nextSeg;
 						mergeCount++;
 						changedFlag = 16;
 						continue;
@@ -266,25 +265,25 @@ int hwrSimplifyStrokeCorners(void)
 
 int hwrUpdateSingleStrokeMetrics(uint16_t startSeg)
 {
-	uint16_t strokeIdx = g_hwrStrokeBuf->strokeCount;
 	uint16_t segIdx = startSeg;
 
-	g_hwrStrokeBuf->strokeTotalLen[strokeIdx] = 0;
-	g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] = 0;
+	g_hwrStrokeBuf->strokeTotalLen[g_hwrStrokeBuf->strokeCount] = 0;
+	g_hwrStrokeBuf->strokeMaxSegLen[g_hwrStrokeBuf->strokeCount] = 0;
 
 	while (segIdx != HWR_INVALID_SEG) {
-		HwrSegment *seg = &g_hwrStrokeBuf->segments[segIdx];
-		HwrPoint startPt = g_hwrStrokeBuf->points[seg->startPt];
-		HwrPoint endPt = g_hwrStrokeBuf->points[seg->endPt];
-
-		seg->direction = (int8_t)hwrVectorDirectionAndLength(
-			startPt.x, startPt.y, endPt.x, endPt.y, &seg->length);
-		strokeIdx = g_hwrStrokeBuf->strokeCount;
-		g_hwrStrokeBuf->strokeTotalLen[strokeIdx] = (uint16_t)(
-			g_hwrStrokeBuf->strokeTotalLen[strokeIdx] + seg->length);
-		if (g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] < seg->length)
-			g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] = seg->length;
-		segIdx = seg->nextSeg;
+		g_hwrStrokeBuf->segments[segIdx].direction = (int8_t)hwrVectorDirectionAndLength(
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[segIdx].startPt].x,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[segIdx].startPt].y,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[segIdx].endPt].x,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[segIdx].endPt].y,
+			&g_hwrStrokeBuf->segments[segIdx].length);
+		g_hwrStrokeBuf->strokeTotalLen[g_hwrStrokeBuf->strokeCount] +=
+			g_hwrStrokeBuf->segments[segIdx].length;
+		if (g_hwrStrokeBuf->strokeMaxSegLen[g_hwrStrokeBuf->strokeCount] <
+		    g_hwrStrokeBuf->segments[segIdx].length)
+			g_hwrStrokeBuf->strokeMaxSegLen[g_hwrStrokeBuf->strokeCount] =
+				g_hwrStrokeBuf->segments[segIdx].length;
+		segIdx = g_hwrStrokeBuf->segments[segIdx].nextSeg;
 	}
 	return (int)segIdx;
 }
@@ -294,63 +293,60 @@ int hwrTrimShortEndpoints(void)
 	uint16_t strokeIdx = g_hwrStrokeBuf->strokeCount;
 	uint16_t firstSeg = g_hwrStrokeBuf->strokeFirstSeg[strokeIdx];
 	uint16_t segCnt = g_hwrStrokeBuf->strokeSegCount[strokeIdx];
-	uint16_t lenThresh;
+	int lenThresh;
 	int changed = 0;
 
-	if (strokeIdx >= 6u)
-		lenThresh = (uint16_t)((g_hwrStrokeBuf->charScale >> 5) + 1);
+	if (strokeIdx >= 6)
+		lenThresh = g_hwrStrokeBuf->charScale / 32 + 1;
 	else
-		lenThresh = (uint16_t)((g_hwrStrokeBuf->charScale >> 4) + 2);
+		lenThresh = g_hwrStrokeBuf->charScale / 16 + 2;
 
-	if (((segCnt > 3u && g_hwrStrokeBuf->strokeTotalLen[strokeIdx] < 4u * lenThresh) ||
-	     (segCnt > 4u && g_hwrStrokeBuf->strokeTotalLen[strokeIdx] < 6u * lenThresh)) &&
+	if (((segCnt > 3 && g_hwrStrokeBuf->strokeTotalLen[strokeIdx] < 4 * lenThresh) ||
+	     (segCnt > 4 && g_hwrStrokeBuf->strokeTotalLen[strokeIdx] < 6 * lenThresh)) &&
 	    g_hwrStrokeBuf->strokeMaxSegLen[strokeIdx] < lenThresh) {
 		return 0;
 	}
 
-	while (g_hwrStrokeBuf->strokeSegCount[g_hwrStrokeBuf->strokeCount] >= 2u) {
-		HwrSegment *head = &g_hwrStrokeBuf->segments[firstSeg];
+	while (g_hwrStrokeBuf->strokeSegCount[g_hwrStrokeBuf->strokeCount] >= 2) {
 		HwrSegment *second;
 
-		if (head->length > lenThresh)
+		if (g_hwrStrokeBuf->segments[firstSeg].length > lenThresh)
 			break;
-		second = &g_hwrStrokeBuf->segments[head->nextSeg];
-		head->endPt = second->endPt;
-		head->nextSeg = second->nextSeg;
+		second = &g_hwrStrokeBuf->segments[g_hwrStrokeBuf->segments[firstSeg].nextSeg];
+		g_hwrStrokeBuf->segments[firstSeg].endPt = second->endPt;
+		g_hwrStrokeBuf->segments[firstSeg].nextSeg = second->nextSeg;
 		if (second->nextSeg != HWR_INVALID_SEG)
 			g_hwrStrokeBuf->segments[second->nextSeg].prevSeg = firstSeg;
 		g_hwrStrokeBuf->strokeSegCount[g_hwrStrokeBuf->strokeCount]--;
-		head->direction = (int8_t)hwrVectorDirectionAndLength(
-			g_hwrStrokeBuf->points[head->startPt].x,
-			g_hwrStrokeBuf->points[head->startPt].y,
-			g_hwrStrokeBuf->points[head->endPt].x,
-			g_hwrStrokeBuf->points[head->endPt].y,
-			&head->length);
+		g_hwrStrokeBuf->segments[firstSeg].direction = (int8_t)hwrVectorDirectionAndLength(
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[firstSeg].startPt].x,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[firstSeg].startPt].y,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[firstSeg].endPt].x,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[firstSeg].endPt].y,
+			&g_hwrStrokeBuf->segments[firstSeg].length);
 		changed = 8;
 	}
 
-	while (g_hwrStrokeBuf->strokeSegCount[g_hwrStrokeBuf->strokeCount] >= 2u) {
+	while (g_hwrStrokeBuf->strokeSegCount[g_hwrStrokeBuf->strokeCount] >= 2) {
 		uint16_t tailIdx = firstSeg;
 		uint16_t prevIdx;
 		HwrSegment *tail;
-		HwrSegment *prev;
 
 		while (g_hwrStrokeBuf->segments[tailIdx].nextSeg != HWR_INVALID_SEG)
 			tailIdx = g_hwrStrokeBuf->segments[tailIdx].nextSeg;
 		tail = &g_hwrStrokeBuf->segments[tailIdx];
+		prevIdx = tail->prevSeg;
 		if (tail->length > lenThresh)
 			break;
-		prevIdx = tail->prevSeg;
-		prev = &g_hwrStrokeBuf->segments[prevIdx];
-		prev->endPt = tail->endPt;
-		prev->nextSeg = HWR_INVALID_SEG;
+		g_hwrStrokeBuf->segments[prevIdx].endPt = tail->endPt;
+		g_hwrStrokeBuf->segments[prevIdx].nextSeg = HWR_INVALID_SEG;
 		g_hwrStrokeBuf->strokeSegCount[g_hwrStrokeBuf->strokeCount]--;
-		prev->direction = (int8_t)hwrVectorDirectionAndLength(
-			g_hwrStrokeBuf->points[prev->startPt].x,
-			g_hwrStrokeBuf->points[prev->startPt].y,
-			g_hwrStrokeBuf->points[prev->endPt].x,
-			g_hwrStrokeBuf->points[prev->endPt].y,
-			&prev->length);
+		g_hwrStrokeBuf->segments[prevIdx].direction = (int8_t)hwrVectorDirectionAndLength(
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[prevIdx].startPt].x,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[prevIdx].startPt].y,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[prevIdx].endPt].x,
+			g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[prevIdx].endPt].y,
+			&g_hwrStrokeBuf->segments[prevIdx].length);
 		changed = 8;
 	}
 
@@ -778,45 +774,44 @@ int hwrProcessStroke(HwrRawStroke *stroke)
 
 int hwrStrokesIntersect(uint16_t firstStroke, uint16_t secondStroke)
 {
-	uint16_t firstStart = g_hwrStrokeBuf->strokeFirstSeg[firstStroke];
-	uint16_t firstEnd = (uint16_t)(firstStart + g_hwrStrokeBuf->strokeSegCount[firstStroke]);
-	uint16_t secondStart = g_hwrStrokeBuf->strokeFirstSeg[secondStroke];
-	uint16_t secondEnd = (uint16_t)(secondStart + g_hwrStrokeBuf->strokeSegCount[secondStroke]);
 	uint16_t idxA;
 	uint16_t idxB;
+	int firstEnd = g_hwrStrokeBuf->strokeFirstSeg[firstStroke] +
+		g_hwrStrokeBuf->strokeSegCount[firstStroke];
 
-	for (idxA = firstStart; idxA < firstEnd; idxA++) {
-		const HwrSegment *segA = &g_hwrStrokeBuf->segments[idxA];
-		HwrPoint ptAStart;
-		HwrPoint ptAEnd;
+	for (idxA = g_hwrStrokeBuf->strokeFirstSeg[firstStroke]; idxA < firstEnd; idxA++) {
+		int startAX;
+		int startAY;
 		int dxA;
 		int dyA;
+		int secondEnd;
 
-		if (segA->length < 8u || g_hwrStrokeBuf->strokeSegCount[secondStroke] == 0)
+		if (g_hwrStrokeBuf->segments[idxA].length < 8)
 			continue;
-		ptAStart = g_hwrStrokeBuf->points[segA->startPt];
-		ptAEnd = g_hwrStrokeBuf->points[segA->endPt];
-		dxA = (int)ptAStart.x - (int)ptAEnd.x;
-		dyA = (int)ptAStart.y - (int)ptAEnd.y;
+		startAX = g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxA].startPt].x;
+		startAY = g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxA].startPt].y;
+		dxA = startAX - g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxA].endPt].x;
+		dyA = startAY - g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxA].endPt].y;
+		secondEnd = g_hwrStrokeBuf->strokeFirstSeg[secondStroke] +
+			g_hwrStrokeBuf->strokeSegCount[secondStroke];
 
-		for (idxB = secondStart; idxB < secondEnd; idxB++) {
-			const HwrSegment *segB = &g_hwrStrokeBuf->segments[idxB];
-			HwrPoint ptBStart;
-			HwrPoint ptBEnd;
+		for (idxB = g_hwrStrokeBuf->strokeFirstSeg[secondStroke]; idxB < secondEnd; idxB++) {
+			int startBX;
+			int startBY;
 			int dxB;
 			int dyB;
 			int denom;
 
-			if (segB->length < 8u)
+			if (g_hwrStrokeBuf->segments[idxB].length < 8)
 				continue;
-			ptBStart = g_hwrStrokeBuf->points[segB->startPt];
-			ptBEnd = g_hwrStrokeBuf->points[segB->endPt];
-			dxB = (int)ptBStart.x - (int)ptBEnd.x;
-			dyB = (int)ptBStart.y - (int)ptBEnd.y;
+			startBX = g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxB].startPt].x;
+			startBY = g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxB].startPt].y;
+			dxB = startBX - g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxB].endPt].x;
+			dyB = startBY - g_hwrStrokeBuf->points[g_hwrStrokeBuf->segments[idxB].endPt].y;
 			denom = dxB * dyA - dxA * dyB;
 			if (denom != 0) {
-				int diffX = (int)ptAStart.x - (int)ptBStart.x;
-				int diffY = (int)ptAStart.y - (int)ptBStart.y;
+				int diffX = startAX - startBX;
+				int diffY = startAY - startBY;
 				int numA = 10 * (diffY * dxB - diffX * dyB);
 				int numB = 10 * (dxA * diffY - diffX * dyA);
 
