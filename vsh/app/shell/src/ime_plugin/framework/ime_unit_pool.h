@@ -36,7 +36,7 @@ public:
 	int GetUnitCount() const;
 	const ImeLanguageDescriptor &ResolveLanguage(const ImeLanguageDescriptor &requested);
 	bool HasJapaneseUnit() const;
-	ImeUnitPair SwitchToLanguage(const ImeLanguageDescriptor &target);
+	void SwitchToLanguage(ImeUnitPair *pair, const ImeLanguageDescriptor &target);
 
 	paf::ui::Widget *m_scene;
 	ImeFramework *m_framework;

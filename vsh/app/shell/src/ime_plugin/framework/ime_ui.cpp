@@ -367,7 +367,9 @@ void ImeUiController::Close()
 
 void ImeUiController::SwitchTo(ImeLanguageDescriptor *lang)
 {
-	ImeUnitPair pair = m_unitPool->SwitchToLanguage(*lang);
+	ImeUnitPair pair;
+	ImeLanguageDescriptor target = *lang;
+	m_unitPool->SwitchToLanguage(&pair, target);
 	ImeUnit *unit = m_unitPool->GetOrCreateUnit(*lang);
 	unit->Deactivate();
 
@@ -397,8 +399,7 @@ void ImeUiController::SwitchTo(ImeLanguageDescriptor *lang)
 		if (m_units[i] != NULL) {
 			m_units[i]->SwitchCandidatePanel(
 				true, NewAnimTimer(300.0f, 4),
-				(i == 1) ? PullHandleFocusResetAnimCB : NULL,
-				(i == 1) ? this : NULL);
+				(i == 1) ? PullHandleFocusResetAnimCB : NULL, this);
 		}
 	}
 

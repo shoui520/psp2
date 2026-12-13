@@ -33,8 +33,8 @@ static const SceUInt64 s_supportedLanguageMasks[21] = {
 
 ImeUnitPool::~ImeUnitPool()
 {
-	for (size_t i = 0; i < m_units.size(); ++i) {
-		ImeUnit *unit = m_units[i];
+	for (paf::vector<ImeUnit *>::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+		ImeUnit *unit = *it;
 		unit->SetVisibleFlag(false);
 		delete unit;
 	}
@@ -111,27 +111,28 @@ ImeUnit *ImeUnitPool::GetOrCreateUnit(const ImeLanguageDescriptor &lang)
 	if (lang.value == 0)
 		return NULL;
 
-	for (size_t i = 0; i < m_units.size(); ++i) {
-		if (m_units[i]->m_ui->m_lang.value == lang.value)
-			return m_units[i];
+	paf::vector<ImeUnit *>::iterator end = m_units.end();
+	for (paf::vector<ImeUnit *>::iterator it = m_units.begin(); it != end; ++it) {
+		if ((*it)->m_ui->m_lang.value == lang.value)
+			return *it;
 	}
 	return CreateUnit(lang);
 }
 
 void ImeUnitPool::DeactivateAllExcept(ImeUnit *keep)
 {
-	for (size_t i = 0; i < m_units.size(); ++i) {
-		if (m_units[i] != keep)
-			m_units[i]->SetVisibleFlag(false);
+	for (paf::vector<ImeUnit *>::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+		if (*it != keep)
+			(*it)->SetVisibleFlag(false);
 	}
 }
 
 void ImeUnitPool::EnsureMemoryAndShow(ImeUnit *unit)
 {
 	int totalMem = 0;
-	for (size_t i = 0; i < m_units.size(); ++i) {
-		if (m_units[i]->m_visible)
-			totalMem += m_units[i]->m_ui->GetRequiredMemory();
+	for (paf::vector<ImeUnit *>::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+		if ((*it)->m_visible)
+			totalMem += (*it)->m_ui->GetRequiredMemory();
 	}
 
 	if (static_cast<unsigned int>(totalMem + unit->m_ui->GetRequiredMemory()) > 0x9000u)
@@ -151,16 +152,16 @@ void ImeUnitPool::ActivateUnit(ImeUnit *unit)
 void ImeUnitPool::AttachScene(paf::ui::Widget *scene)
 {
 	m_scene = scene;
-	for (size_t i = 0; i < m_units.size(); ++i) {
-		paf::ui::Widget *root = new (ImeGetHeap()) paf::ui::Widget(m_scene, NULL);
-		m_units[i]->SetRoot(root);
+	for (paf::vector<ImeUnit *>::iterator it = m_units.begin(); it != m_units.end(); ++it) {
+		ImeUnit *unit = *it;
+		unit->SetRoot(new (ImeGetHeap()) paf::ui::Widget(m_scene, NULL));
 	}
 }
 
 void ImeUnitPool::DeactivateAll()
 {
-	for (size_t i = 0; i < m_units.size(); ++i)
-		m_units[i]->BindCandidateEvents(false);
+	for (paf::vector<ImeUnit *>::iterator it = m_units.begin(); it != m_units.end(); ++it)
+		(*it)->BindCandidateEvents(false);
 }
 
 void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesForced,
@@ -168,10 +169,19 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 {
 	m_availLangs.clear();
 
-	if (type == 2 || type == 3 || (type >= 256 && type <= 261)) {
+	switch (type) {
+	case 2:
+	case 3:
+	case 256:
+	case 259:
+	case 260:
+	case 261: {
 		ImeLanguageDescriptor desc = ImeLanguageDescriptor::Build(languages, type, 0);
 		m_availLangs.push_back(desc);
 		return;
+	}
+	default:
+		break;
 	}
 
 	if (languages == 0) {
@@ -191,16 +201,17 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 		int enabledMask = 0;
 		config->GetValue(mask, 1, &enabledMask);
 		if (enabledMask != 0) {
-			for (int bit = 0; bit < 8; ++bit) {
-				if (enabledMask & (1 << bit)) {
-					ImeLanguageDescriptor desc = ImeLanguageDescriptor::Build(
-						mask, 0, static_cast<SceUInt32>(1 << bit));
+			SceUInt32 subMode = 1;
+			for (int bit = 0; bit < 8; ++bit, subMode *= 2) {
+				if ((enabledMask & subMode) != 0) {
+					ImeLanguageDescriptor desc =
+						ImeLanguageDescriptor::Build(mask, type, subMode);
 					m_availLangs.push_back(desc);
 				}
 			}
 		} else if (languagesForced != 0) {
 			SceUInt32 sub = (mask == 0x10000000000ULL) ? 2 : 1;
-			ImeLanguageDescriptor desc = ImeLanguageDescriptor::Build(mask, 0, sub);
+			ImeLanguageDescriptor desc = ImeLanguageDescriptor::Build(mask, type, sub);
 			m_availLangs.push_back(desc);
 		}
 	}
@@ -209,8 +220,9 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 		for (int i = 0; i < 21; ++i) {
 			SceUInt64 mask = s_supportedLanguageMasks[i];
 			if ((languages & mask) != 0) {
+				SceUInt32 sub = (mask == 0x10000000000ULL) ? 2 : 1;
 				ImeLanguageDescriptor desc =
-					ImeLanguageDescriptor::Build(mask, 0, 1);
+					ImeLanguageDescriptor::Build(mask, type, sub);
 				m_availLangs.push_back(desc);
 			}
 		}
@@ -220,8 +232,7 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 		bool removedZh = false;
 		for (paf::list<ImeLanguageDescriptor>::iterator it = m_availLangs.begin();
 		     it != m_availLangs.end();) {
-			uint32_t id = it->GetLanguageId();
-			if (id == 41 || id == 42) {
+			if (it->GetLanguageId() == 41 || it->GetLanguageId() == 42) {
 				it = m_availLangs.erase(it);
 				removedZh = true;
 			} else {
@@ -230,14 +241,14 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 		}
 		if (removedZh) {
 			ImeLanguageDescriptor desc =
-				ImeLanguageDescriptor::Build(0x10000ULL, 1, 1);
+				ImeLanguageDescriptor::Build(0x10000ULL, type, 1);
 			m_availLangs.push_back(desc);
 		}
 	}
 
 	if (m_availLangs.size() == 0) {
 		ImeLanguageDescriptor fallback =
-			ImeLanguageDescriptor::Build(SCE_IME_LANGUAGE_ENGLISH_US, 1, 0);
+			ImeLanguageDescriptor::Build(SCE_IME_LANGUAGE_ENGLISH_US, type, 1);
 		m_availLangs.push_back(fallback);
 	}
 }
@@ -298,9 +309,9 @@ const ImeLanguageDescriptor &ImeUnitPool::ResolveLanguage(
 
 	for (paf::list<ImeLanguageDescriptor>::iterator it = m_availLangs.begin();
 	     it != m_availLangs.end(); ++it) {
-		uint32_t candId = it->GetLanguageId();
-		if ((candId == 17 && (targetId == 41 || targetId == 42)) ||
-		    (targetId == 17 && (candId == 41 || candId == 42)))
+		if ((it->GetLanguageId() == 17 && (targetId == 41 || targetId == 42)) ||
+		    (targetId == 17 &&
+		     (it->GetLanguageId() == 41 || it->GetLanguageId() == 42)))
 			return *it;
 	}
 
@@ -324,38 +335,30 @@ bool ImeUnitPool::HasJapaneseUnit() const
 	return false;
 }
 
-ImeUnitPair ImeUnitPool::SwitchToLanguage(const ImeLanguageDescriptor &target)
+void ImeUnitPool::SwitchToLanguage(ImeUnitPair *pair, const ImeLanguageDescriptor &target)
 {
-	ImeUnitPair pair;
-	pair.primary = NULL;
-	pair.secondary = NULL;
-	pair.activeIndex = 0;
-
 	ImeLanguageDescriptor prevDesc(0);
 	ImeLanguageDescriptor nextDesc(0);
+	int index = 0;
 
 	paf::list<ImeLanguageDescriptor>::iterator it = m_availLangs.begin();
 	for (; it != m_availLangs.end(); ++it) {
-		if (it->value == target.value)
+		if (target.value == it->value)
 			break;
-		++pair.activeIndex;
+		++index;
 	}
-	if (it == m_availLangs.end())
-		return pair;
-
-	if (it != m_availLangs.begin()) {
-		paf::list<ImeLanguageDescriptor>::iterator prevIt = it;
-		--prevIt;
-		prevDesc = *prevIt;
+	if (it != m_availLangs.end()) {
+		if (it != m_availLangs.begin()) {
+			--it;
+			prevDesc = *it;
+			++it;
+		}
+		++it;
+		if (it != m_availLangs.end())
+			nextDesc = *it;
 	}
-	paf::list<ImeLanguageDescriptor>::iterator nextIt = it;
-	++nextIt;
-	if (nextIt != m_availLangs.end())
-		nextDesc = *nextIt;
 
-	if (prevDesc.value != 0)
-		pair.primary = GetOrCreateUnit(prevDesc);
-	if (nextDesc.value != 0)
-		pair.secondary = GetOrCreateUnit(nextDesc);
-	return pair;
+	pair->primary = GetOrCreateUnit(prevDesc);
+	pair->secondary = GetOrCreateUnit(nextDesc);
+	pair->activeIndex = index;
 }
