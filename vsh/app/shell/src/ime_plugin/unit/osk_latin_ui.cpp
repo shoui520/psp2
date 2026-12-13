@@ -168,10 +168,10 @@ void OskLatinUi::OnActivate()
 
 	if (m_framework->QueryState(5) == 0 && m_lang.GetLanguageId() == 11 && inputType == 0) {
 		m_subMode = 2;
-		m_keyHandler->SetAutoCaps(false);
+		m_keyHandler->SetDirectMode(0);
 	} else {
 		m_subMode = 0;
-		m_keyHandler->SetAutoCaps(true);
+		m_keyHandler->SetDirectMode(1);
 	}
 
 	m_shift.state = 0;
@@ -424,7 +424,7 @@ inline bool OskLatinUi::DispatchKeyRelease(const ImeUnitEvent *ev)
 			if (ImeHasPanelButtonCode(m_panel, 66049)) {
 				m_shift.state = 0;
 				m_subMode = 0;
-				m_keyHandler->SetAutoCaps(true);
+				m_keyHandler->SetDirectMode(1);
 				if (!m_numberOverlay->m_active)
 					ImeGetCandidateView()->ClearEntries();
 				UpdatePanelAndShiftVisuals();
@@ -435,7 +435,7 @@ inline bool OskLatinUi::DispatchKeyRelease(const ImeUnitEvent *ev)
 			if (ImeHasPanelButtonCode(m_panel, 66817)) {
 				m_shift.state = 0;
 				m_subMode = 2;
-				m_keyHandler->SetAutoCaps(false);
+				m_keyHandler->SetDirectMode(0);
 				if (!m_numberOverlay->m_active)
 					ImeGetCandidateView()->ClearEntries();
 				UpdatePanelAndShiftVisuals();
@@ -506,7 +506,7 @@ inline bool OskLatinUi::DispatchKeyRelease(const ImeUnitEvent *ev)
 				if (ImeHasPanelButtonCode(m_panel, 66049)) {
 					m_shift.state = 0;
 					m_subMode = 0;
-					m_keyHandler->SetAutoCaps(true);
+					m_keyHandler->SetDirectMode(1);
 					if (!m_numberOverlay->m_active)
 						ImeGetCandidateView()->ClearEntries();
 					UpdatePanelAndShiftVisuals();
@@ -515,7 +515,7 @@ inline bool OskLatinUi::DispatchKeyRelease(const ImeUnitEvent *ev)
 				if (ImeHasPanelButtonCode(m_panel, 66817)) {
 					m_shift.state = 0;
 					m_subMode = 2;
-					m_keyHandler->SetAutoCaps(false);
+					m_keyHandler->SetDirectMode(0);
 					if (!m_numberOverlay->m_active)
 						ImeGetCandidateView()->ClearEntries();
 					UpdatePanelAndShiftVisuals();

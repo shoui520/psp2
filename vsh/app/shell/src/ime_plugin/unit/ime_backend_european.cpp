@@ -105,9 +105,9 @@ void ImeEuropeanBackend::OnEnterKey()
 		m_mutex.Unlock();
 	}
 
-void ImeEuropeanBackend::SetAutoCaps(bool enabled)
+void ImeEuropeanBackend::SetDirectMode(int mode)
 	{
-		(void)enabled;
+		(void)mode;
 		m_mutex.Lock();
 		ImeString *preedit = m_framework->GetPreedit();
 		if (!preedit->IsEmpty())

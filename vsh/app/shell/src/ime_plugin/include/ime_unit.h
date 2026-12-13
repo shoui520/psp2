@@ -195,7 +195,7 @@ public:
 	virtual void CloseBackend() = 0;
 	virtual void OnKeyChar(uint16_t ch) = 0;
 	virtual void OnEnterKey() = 0;
-	virtual void SetAutoCaps(bool enabled) = 0;
+	virtual void SetDirectMode(int mode) = 0;
 	virtual void OnSubmit() = 0;
 	virtual void OnAbort() = 0;
 	virtual void OnCaretMove(int dir) = 0;

@@ -74,11 +74,11 @@ void OskKoreanUi::OnActivate()
 	if (inputType == 4 || inputType == 5 || m_framework->QueryState(5) != 0) {
 		m_subMode = 1;
 		if (m_keyHandler != NULL)
-			m_keyHandler->SetAutoCaps(true);
+			m_keyHandler->SetDirectMode(1);
 	} else {
 		m_subMode = 0;
 		if (m_keyHandler != NULL)
-			m_keyHandler->SetAutoCaps(false);
+			m_keyHandler->SetDirectMode(0);
 	}
 
 	m_shift.state = 0;
@@ -257,7 +257,7 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 	if (code > 65607) {
 		if (code == 65609 || code == 66049) {
 			if (ImeHasPanelButtonCode(m_panel, 66049)) {
-				m_keyHandler->SetAutoCaps(true);
+				m_keyHandler->SetDirectMode(1);
 				cand->ClearEntries();
 				m_subMode = 1;
 				m_shift.state = 0;
@@ -267,7 +267,7 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 		}
 		if (code == 66561 || code == 65610 || code == 65609 || code == 66049) {
 			if (ImeHasPanelButtonCode(m_panel, 66561)) {
-				m_keyHandler->SetAutoCaps(false);
+				m_keyHandler->SetDirectMode(0);
 				m_subMode = 0;
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();
@@ -327,7 +327,7 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 			return UpdatePrediction;
 		case 65541:
 			if (ImeHasPanelButtonCode(m_panel, 66049)) {
-				m_keyHandler->SetAutoCaps(true);
+				m_keyHandler->SetDirectMode(1);
 				cand->ClearEntries();
 				m_subMode = 1;
 				m_shift.state = 0;
@@ -335,7 +335,7 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 				return UpdatePrediction;
 			}
 			if (ImeHasPanelButtonCode(m_panel, 66561)) {
-				m_keyHandler->SetAutoCaps(false);
+				m_keyHandler->SetDirectMode(0);
 				m_subMode = 0;
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();

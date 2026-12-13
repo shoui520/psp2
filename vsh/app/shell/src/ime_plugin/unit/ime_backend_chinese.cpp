@@ -166,10 +166,9 @@ void ImeChineseBackend::OnEnterKey()
 		m_mutex.Unlock();
 	}
 
-void ImeChineseBackend::SetAutoCaps(bool enabled)
+void ImeChineseBackend::SetDirectMode(int mode)
 	{
 		m_mutex.Lock();
-		int mode = enabled ? 1 : 0;
 		if (m_directMode != mode) {
 			if (m_dic == NULL) {
 				m_mutex.Unlock();
@@ -180,7 +179,7 @@ void ImeChineseBackend::SetAutoCaps(bool enabled)
 				m_dic->SetMode(15);
 			} else if (mode == 1) {
 				m_directMode = 1;
-				SceUInt32 inputType = m_framework->GetInputType();
+				int inputType = m_framework->GetInputType();
 				int dicMode = (inputType > 4) ? ((inputType <= 5) ? 45 : 15)
 							      : ((inputType > 3) ? 29 : 15);
 				m_dic->SetMode(dicMode);

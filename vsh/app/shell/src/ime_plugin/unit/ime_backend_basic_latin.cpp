@@ -30,9 +30,9 @@ void ImeBasicLatinBackend::OnEnterKey()
 	m_mutex.Unlock();
 }
 
-void ImeBasicLatinBackend::SetAutoCaps(bool enabled)
+void ImeBasicLatinBackend::SetDirectMode(int mode)
 {
-	(void)enabled;
+	(void)mode;
 }
 
 void ImeBasicLatinBackend::OnSubmit()

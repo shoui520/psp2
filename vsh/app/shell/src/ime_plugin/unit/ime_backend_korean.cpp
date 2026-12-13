@@ -650,14 +650,12 @@ void ImeKoreanBackend::OnEnterKey()
 		m_mutex.Unlock();
 	}
 
-void ImeKoreanBackend::SetAutoCaps(bool enabled)
+void ImeKoreanBackend::SetDirectMode(int mode)
 	{
 		m_mutex.Lock();
-		if (m_framework->QueryState(1) == 0 && !m_framework->GetPreedit()->IsEmpty()) {
+		if (!m_framework->GetPreedit()->IsEmpty())
 			m_framework->CommitCurrent();
-			m_reading.ZeroBuffer();
-		}
-		m_directMode = enabled ? 1 : 0;
+		m_directMode = mode;
 		m_isPredictionReady = false;
 		m_reading.ZeroBuffer();
 		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));

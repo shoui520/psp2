@@ -204,13 +204,13 @@ void OskJapaneseQwertyUi::OnActivate()
 			m_mode = 1;
 		else if (subMode == 2)
 			m_mode = 3;
-		m_keyHandler->SetAutoCaps(true);
+		m_keyHandler->SetDirectMode(1);
 	} else {
 		if (subMode == 1)
 			m_mode = 0;
 		else if (subMode == 2)
 			m_mode = 2;
-		m_keyHandler->SetAutoCaps(false);
+		m_keyHandler->SetDirectMode(0);
 	}
 
 	m_shift.state = 0;
@@ -421,19 +421,19 @@ inline bool OskJapaneseQwertyUi::DispatchKeyPress(const ImeUnitEvent *ev)
 		case 65609:
 			ImeCancelAndClearCandidates();
 			m_mode = 1;
-			m_keyHandler->SetAutoCaps(true);
+			m_keyHandler->SetDirectMode(1);
 			m_shift.state = 0;
 			break;
 		case 65610:
 			ImeCancelAndClearCandidates();
 			m_mode = 0;
-			m_keyHandler->SetAutoCaps(false);
+			m_keyHandler->SetDirectMode(0);
 			m_shift.state = 0;
 			break;
 		case 65611:
 			ImeCancelAndClearCandidates();
-			m_mode = m_framework->IsHidNativeLayout() ? 1 : 0;
-			m_keyHandler->SetAutoCaps(m_mode != 0);
+			m_mode = m_framework->IsHidNativeLayout() ? 0 : 1;
+			m_keyHandler->SetDirectMode(m_mode);
 			m_shift.state = 0;
 			break;
 		default:
@@ -516,7 +516,7 @@ void OskJapaneseQwertyUi::HandleRomajiOrLatinRelease(const ImeUnitEvent *ev)
 					m_mode = 0;
 				else if (m_mode == 3)
 					m_mode = 2;
-				m_keyHandler->SetAutoCaps(false);
+				m_keyHandler->SetDirectMode(0);
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();
 			}
@@ -561,7 +561,7 @@ void OskJapaneseQwertyUi::HandleRomajiOrLatinRelease(const ImeUnitEvent *ev)
 					m_mode = 0;
 				else if (m_mode == 3)
 					m_mode = 2;
-				m_keyHandler->SetAutoCaps(false);
+				m_keyHandler->SetDirectMode(0);
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();
 			}
@@ -633,7 +633,7 @@ inline bool OskJapaneseQwertyUi::DispatchQwertyKanaRelease(const ImeUnitEvent *e
 				m_mode = 0;
 			else if (m_mode == 3)
 				m_mode = 2;
-			m_keyHandler->SetAutoCaps(false);
+			m_keyHandler->SetDirectMode(0);
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
 			break;
@@ -715,7 +715,7 @@ inline bool OskJapaneseQwertyUi::DispatchQwertyKanaRelease(const ImeUnitEvent *e
 				m_mode = 0;
 			else if (m_mode == 3)
 				m_mode = 2;
-			m_keyHandler->SetAutoCaps(false);
+			m_keyHandler->SetDirectMode(0);
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
 			return true;
@@ -799,7 +799,7 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 				m_mode = 1;
 			else if (m_mode == 2)
 				m_mode = 3;
-			m_keyHandler->SetAutoCaps(true);
+			m_keyHandler->SetDirectMode(1);
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
 			return true;
@@ -879,7 +879,7 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 					m_mode = 1;
 				else if (m_mode == 2)
 					m_mode = 3;
-				m_keyHandler->SetAutoCaps(true);
+				m_keyHandler->SetDirectMode(1);
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();
 				return true;

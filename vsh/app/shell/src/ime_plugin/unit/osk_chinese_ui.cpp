@@ -171,10 +171,10 @@ void OskChineseUi::OnActivate()
 
 	if (m_mode == 4) {
 		SwitchPanel(m_panels[2]);
-		m_keyHandler->SetAutoCaps(true);
+		m_keyHandler->SetDirectMode(1);
 	} else {
 		SwitchPanel(m_panels[0]);
-		m_keyHandler->SetAutoCaps(false);
+		m_keyHandler->SetDirectMode(0);
 	}
 
 	m_numberOverlay->CloseOverlay();
@@ -547,7 +547,7 @@ inline void OskChineseUi::SwitchLatinInputMode()
 	if (ImeHasPanelButtonCode(m_panel, 66307) || ImeHasPanelButtonCode(m_panel, 66305) ||
 	    ImeHasPanelButtonCode(m_panel, 66309)) {
 		m_mode = ResolveInputMode();
-		m_keyHandler->SetAutoCaps(false);
+		m_keyHandler->SetDirectMode(0);
 		m_shift.state = 0;
 		UpdatePanelAndShiftVisuals();
 	}
@@ -560,7 +560,7 @@ inline bool OskChineseUi::SwitchUrlInputMode()
 		return false;
 	ClearCandidatesAndCancelJobs();
 	m_mode = ResolveInputMode();
-	m_keyHandler->SetAutoCaps(false);
+	m_keyHandler->SetDirectMode(0);
 	m_shift.state = 0;
 	UpdatePanelAndShiftVisuals();
 	return true;
@@ -774,7 +774,7 @@ inline bool OskChineseUi::DispatchChineseKeyRelease(const ImeUnitEvent *ev)
 				    ImeHasPanelButtonCode(m_panel, 66310)) {
 					ImeCancelAndClearCandidates();
 					m_mode = 4;
-					m_keyHandler->SetAutoCaps(true);
+					m_keyHandler->SetDirectMode(1);
 					m_shift.state = 0;
 					UpdatePanelAndShiftVisuals();
 					return true;
@@ -797,7 +797,7 @@ inline bool OskChineseUi::DispatchChineseKeyRelease(const ImeUnitEvent *ev)
 			    ImeHasPanelButtonCode(m_panel, 66310)) {
 				ImeCancelAndClearCandidates();
 				m_mode = 4;
-				m_keyHandler->SetAutoCaps(true);
+				m_keyHandler->SetDirectMode(1);
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();
 				return true;
@@ -858,7 +858,7 @@ inline bool OskChineseUi::DispatchChineseKeyRelease(const ImeUnitEvent *ev)
 			    ImeHasPanelButtonCode(m_panel, 66310)) {
 				ImeCancelAndClearCandidates();
 				m_mode = 4;
-				m_keyHandler->SetAutoCaps(true);
+				m_keyHandler->SetDirectMode(1);
 				m_shift.state = 0;
 				UpdatePanelAndShiftVisuals();
 				return true;
@@ -968,7 +968,7 @@ void OskChineseUi::OnKeyRepeat(const ImeUnitEvent *ev)
 {
 	if (!m_numberOverlay->m_active && ev->type == 65537) {
 		ImeGetCandidateView()->ClearEntries();
-		m_keyHandler->SetAutoCaps(true);
+		m_keyHandler->SetDirectMode(1);
 	}
 }
 

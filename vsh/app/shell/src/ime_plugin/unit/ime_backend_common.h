@@ -101,7 +101,7 @@ public:
 	virtual void CloseBackend();
 	virtual void OnKeyChar(uint16_t ch);
 	virtual void OnEnterKey();
-	virtual void SetAutoCaps(bool enabled);
+	virtual void SetDirectMode(int mode);
 	virtual void OnSubmit();
 	virtual void OnAbort();
 	virtual void OnCaretMove(int dir);
@@ -140,7 +140,7 @@ public:
 	virtual void CloseBackend();
 	virtual void OnKeyChar(uint16_t ch);
 	virtual void OnEnterKey();
-	virtual void SetAutoCaps(bool enabled);
+	virtual void SetDirectMode(int mode);
 	virtual void OnSubmit();
 	virtual void OnAbort();
 	virtual void OnCaretMove(int dir);
@@ -205,7 +205,7 @@ public:
 	virtual void CloseBackend();
 	virtual void OnKeyChar(uint16_t ch);
 	virtual void OnEnterKey();
-	virtual void SetAutoCaps(bool enabled);
+	virtual void SetDirectMode(int mode);
 	virtual void OnSubmit();
 	virtual void OnAbort();
 	virtual void OnCaretMove(int dir);
@@ -252,7 +252,7 @@ public:
 	virtual void CloseBackend();
 	virtual void OnKeyChar(uint16_t ch);
 	virtual void OnEnterKey();
-	virtual void SetAutoCaps(bool enabled);
+	virtual void SetDirectMode(int mode);
 	virtual void OnSubmit();
 	virtual void OnAbort();
 	virtual void OnCaretMove(int dir);
@@ -297,7 +297,7 @@ public:
 	virtual void CloseBackend();
 	virtual void OnKeyChar(uint16_t ch);
 	virtual void OnEnterKey();
-	virtual void SetAutoCaps(bool enabled);
+	virtual void SetDirectMode(int mode);
 	virtual void OnSubmit();
 	virtual void OnAbort();
 	virtual void OnCaretMove(int dir);
