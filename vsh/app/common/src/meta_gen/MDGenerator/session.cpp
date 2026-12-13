@@ -24,6 +24,19 @@ extern const int SceRiffPromoter_974CC698;
 
 namespace metagen {
 
+/* lowercases a string in place; inlined at each extension test */
+static inline void stringToLower(paf::string *str)
+{
+	if (str != NULL) {
+		char *chr = &(*str)[0];
+
+		for (size_t k = 0; k < str->length(); k++) {
+			*chr = (char)sce_paf_tolower(*chr);
+			chr++;
+		}
+	}
+}
+
 static const char *const s_mp3Exts[] = { ".mp3", NULL };
 static const char *const s_aacExts[] = {
 	".mp4", ".m4a", ".ma4", ".m4b", ".aac", ".3gp", ".3g2", ".3gp2", NULL
@@ -385,12 +398,10 @@ int Session::PromoteByExtension(Session *self, const GenerateFileParam *param,
 
 		while (*extPtr != NULL && !canceled) {
 			paf::string lowerPath(param->filePath);
-			for (size_t k = 0; k < lowerPath.length(); k++)
-				lowerPath[k] = (char)sce_paf_tolower(lowerPath[k]);
+			stringToLower(&lowerPath);
 
 			paf::string lowerExt(*extPtr);
-			for (size_t k = 0; k < lowerExt.length(); k++)
-				lowerExt[k] = (char)sce_paf_tolower(lowerExt[k]);
+			stringToLower(&lowerExt);
 
 			size_t pos = lowerPath.rfind(lowerExt.c_str(), paf::string::npos,
 						     lowerExt.length());
@@ -455,12 +466,10 @@ int Session::PromoteByGuid(Session *self, const GenerateFileParam *param,
 		return ret;
 
 	paf::string lowerPath(param->filePath);
-	for (size_t k = 0; k < lowerPath.length(); k++)
-		lowerPath[k] = (char)sce_paf_tolower(lowerPath[k]);
+	stringToLower(&lowerPath);
 
 	paf::string lowerExt(found->extensions[0]);
-	for (size_t k = 0; k < lowerExt.length(); k++)
-		lowerExt[k] = (char)sce_paf_tolower(lowerExt[k]);
+	stringToLower(&lowerExt);
 
 	size_t pos = lowerPath.rfind(lowerExt.c_str(), paf::string::npos, lowerExt.length());
 	if (pos != paf::string::npos && pos == lowerPath.length() - lowerExt.length()) {
@@ -684,16 +693,13 @@ bool Session::IsSupported(paf::string fileName, uint32_t mediaMask)
 			continue;
 
 		do {
-			const char *ext = *extPtr;
-			if (ext == NULL)
+			if (*extPtr == NULL)
 				break;
 
-			for (size_t k = 0; k < fileName.length(); k++)
-				fileName[k] = (char)sce_paf_tolower(fileName[k]);
+			stringToLower(&fileName);
 
-			paf::string lowerExt(ext);
-			for (size_t k = 0; k < lowerExt.length(); k++)
-				lowerExt[k] = (char)sce_paf_tolower(lowerExt[k]);
+			paf::string lowerExt(*extPtr);
+			stringToLower(&lowerExt);
 
 			size_t pos = fileName.rfind(lowerExt.c_str(), paf::string::npos,
 						    lowerExt.length());
