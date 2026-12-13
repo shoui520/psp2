@@ -610,7 +610,7 @@ void ImeKoreanBackend::OnKeyChar(uint16_t ch)
 			if (!m_framework->GetPreedit()->IsEmpty()) {
 				ImeString *fwPreedit = m_framework->GetPreedit();
 				if (m_dic != NULL && fwPreedit->Data() != NULL) {
-					m_dic->ConfirmCandidate(&m_reading, m_hasConfirmed);
+					m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_framework->CommitCurrent();
@@ -618,7 +618,7 @@ void ImeKoreanBackend::OnKeyChar(uint16_t ch)
 			} else {
 				m_isPredictionReady = false;
 			}
-			m_framework->OnInsertChar(' ');
+			m_framework->OnInsertChar(ch);
 			m_reading.ZeroBuffer();
 			sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
 			m_composer.ResetAll();
@@ -636,14 +636,14 @@ void ImeKoreanBackend::OnEnterKey()
 		if (!m_framework->GetPreedit()->IsEmpty()) {
 			ImeString *fwPreedit = m_framework->GetPreedit();
 			if (m_dic != NULL && fwPreedit->Data() != NULL) {
-				m_dic->ConfirmCandidate(&m_reading, m_hasConfirmed);
+				m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
 				m_hasConfirmed = true;
 			}
 			m_framework->CommitCurrent();
 		}
 		m_isPredictionReady = false;
 		m_hasConfirmed = false;
-		m_framework->OnSubmit();
+		m_framework->OnEnterKey();
 		m_reading.ZeroBuffer();
 		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
 		m_composer.ResetAll();
@@ -919,7 +919,7 @@ int ImeKoreanBackend::ProcessKeyInput(uint16_t ch, uint16_t **outBuf, uint16_t *
 					if (ch == '.' || ch == ',' || ch == '!' || ch == '?') {
 						ImeString *fwPreedit = m_framework->GetPreedit();
 						if (m_dic != NULL && fwPreedit->Data() != NULL) {
-							m_dic->ConfirmCandidate(&m_reading, m_hasConfirmed);
+							m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
 							m_hasConfirmed = true;
 						}
 						m_framework->CommitCurrent();
@@ -1057,7 +1057,7 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 			ImeString *fwPreedit = m_framework->GetPreedit();
 			if (!fwPreedit->IsEmpty()) {
 				if (m_dic != NULL && fwPreedit->Data() != NULL) {
-					m_dic->ConfirmCandidate(&m_reading, m_hasConfirmed);
+					m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_framework->CommitCurrent();
@@ -1085,7 +1085,7 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 			if (*m_framework->GetPreedit()->Data() == '.') {
 				ImeString *fwPreedit = m_framework->GetPreedit();
 				if (m_dic != NULL && fwPreedit->Data() != NULL) {
-					m_dic->ConfirmCandidate(&m_reading, m_hasConfirmed);
+					m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_framework->CommitCurrent();

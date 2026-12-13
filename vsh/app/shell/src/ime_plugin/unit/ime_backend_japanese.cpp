@@ -979,7 +979,7 @@ void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 					ImeString lookupStr(30);
 					m_converter->BuildText(&lookupStr, 0);
 					if (tail == 0) {
-						m_dic->ConfirmCandidate(&lookupStr, m_hasConfirmed);
+						m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed);
 						m_hasConfirmed = true;
 					}
 					m_framework->CommitCurrent();
@@ -994,12 +994,12 @@ void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 				ImeString lookupStr(30);
 				m_converter->BuildText(&lookupStr, 0);
 				if (tail == 0) {
-					m_dic->ConfirmCandidate(&lookupStr, m_hasConfirmed);
+					m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_framework->CommitCurrent();
 				m_converter->ApplyEditAction(4);
-				m_framework->OnInsertChar(' ');
+				m_framework->OnInsertChar(ch);
 				m_mutex.Unlock();
 				return;
 			}
@@ -1051,11 +1051,9 @@ void ImeJapaneseBackend::OnEnterKey()
 			ImeString lookupStr(30);
 			m_converter->BuildText(&lookupStr, 0);
 			if (m_directMode != 0) {
-				m_dic->ConfirmCandidate(&lookupStr, m_hasConfirmed);
-				m_hasConfirmed = true;
+				m_hasConfirmed = (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) >= 0);
 			} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
-				m_dic->ConfirmCandidate(&lookupStr, m_hasConfirmed);
-				m_hasConfirmed = true;
+				m_hasConfirmed = (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) >= 0);
 			}
 			m_isPredictionReady = true;
 			m_converter->ApplyEditAction(4);

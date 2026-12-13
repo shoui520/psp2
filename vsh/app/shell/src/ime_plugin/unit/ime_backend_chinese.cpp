@@ -72,7 +72,7 @@ void ImeChineseBackend::OnKeyChar(uint16_t ch)
 				int tailLen = static_cast<int>(m_preedit.Length()) - m_caret;
 				m_framework->CommitCurrent();
 				if (tailLen == 0) {
-					m_dic->ConfirmCandidate(&m_preedit, m_hasConfirmed);
+					m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_preedit.Truncate();
@@ -84,12 +84,12 @@ void ImeChineseBackend::OnKeyChar(uint16_t ch)
 			int tailLen = static_cast<int>(m_preedit.Length()) - m_caret;
 			m_framework->CommitCurrent();
 			if (tailLen == 0 && m_directMode == 1) {
-				m_dic->ConfirmCandidate(&m_preedit, m_hasConfirmed);
+				m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
 				m_hasConfirmed = true;
 			}
 			m_preedit.Truncate();
 			m_caret = 0;
-			m_framework->OnInsertChar(' ');
+			m_framework->OnInsertChar(ch);
 			m_mutex.Unlock();
 			return;
 		}
@@ -154,7 +154,7 @@ void ImeChineseBackend::OnEnterKey()
 		if (!fwPreedit->IsEmpty()) {
 			m_framework->CommitCurrent();
 			if (m_directMode == 1) {
-				m_dic->ConfirmCandidate(&m_preedit, m_hasConfirmed);
+				m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
 				m_hasConfirmed = true;
 			}
 			m_preedit.Truncate();
@@ -346,8 +346,8 @@ int ImeChineseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 			m_dic->ConfirmCandidate(wordResult, m_hasConfirmed);
 			m_hasConfirmed = true;
 		} else if (m_directMode == 1) {
-			ImeString copyStr(m_preedit);
-			m_dic->ConfirmCandidate(&copyStr, m_hasConfirmed);
+			ImeString copyStr(entry->text);
+			m_dic->LearnWord(copyStr, copyStr, m_hasConfirmed);
 			m_hasConfirmed = true;
 		}
 

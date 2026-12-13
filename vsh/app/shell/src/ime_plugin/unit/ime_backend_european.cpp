@@ -67,7 +67,7 @@ void ImeEuropeanBackend::OnKeyChar(uint16_t ch)
 			if (!preedit->IsEmpty()) {
 				preedit = m_framework->GetPreedit();
 				if (m_dic != NULL) {
-					m_dic->ConfirmCandidate(preedit, m_hasConfirmed);
+					m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_framework->CommitCurrent();
@@ -75,11 +75,12 @@ void ImeEuropeanBackend::OnKeyChar(uint16_t ch)
 			} else {
 				m_isPredictionReady = false;
 			}
-			m_framework->OnInsertChar(' ');
+			m_framework->OnInsertChar(ch);
 			m_hasAutoSpace = false;
-		} else {
-			ProcessNonSpaceKeyChar(ch);
+			m_mutex.Unlock();
+			return;
 		}
+		ProcessNonSpaceKeyChar(ch);
 		m_mutex.Unlock();
 	}
 
@@ -90,7 +91,7 @@ void ImeEuropeanBackend::OnEnterKey()
 		if (!preedit->IsEmpty()) {
 			preedit = m_framework->GetPreedit();
 			if (m_dic != NULL) {
-				m_dic->ConfirmCandidate(preedit, m_hasConfirmed);
+				m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
 				m_hasConfirmed = true;
 			}
 			m_framework->CommitCurrent();
@@ -258,7 +259,7 @@ int ImeEuropeanBackend::SelectCandidate(const ImeCandidateEntry *entry)
 			m_framework->CommitCurrent();
 			if (m_autoCapsNext) {
 				static const uint16_t kSpaceWstr[] = { ' ', 0 };
-				m_framework->SetPreeditCaret(kSpaceWstr, 1);
+				m_framework->CommitAndInsertString(kSpaceWstr);
 				m_hasAutoSpace = true;
 			}
 			m_isPredictionReady = true;
@@ -332,7 +333,7 @@ void ImeEuropeanBackend::ProcessNonSpaceKeyChar(uint16_t ch)
 				if (!preedit->IsEmpty()) {
 					preedit = m_framework->GetPreedit();
 					if (m_dic != NULL) {
-						m_dic->ConfirmCandidate(preedit, m_hasConfirmed);
+						m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
 						m_hasConfirmed = true;
 					}
 					m_framework->CommitCurrent();
@@ -349,7 +350,7 @@ void ImeEuropeanBackend::ProcessNonSpaceKeyChar(uint16_t ch)
 			if (!preedit->IsEmpty()) {
 				preedit = m_framework->GetPreedit();
 				if (m_dic != NULL) {
-					m_dic->ConfirmCandidate(preedit, m_hasConfirmed);
+					m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
 					m_hasConfirmed = true;
 				}
 				m_framework->CommitCurrent();

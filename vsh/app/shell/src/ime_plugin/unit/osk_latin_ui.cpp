@@ -196,10 +196,9 @@ int OskLatinUi::GetLanguageName(uint16_t *buf, int maxLen)
 
 void OskLatinUi::OnOpen()
 {
-	ImeCandidateView *cand = ImeGetCandidateView();
 	if (m_framework->GetPreedit()->IsEmpty()) {
 		if (!m_numberOverlay->m_active)
-			cand->ClearEntries();
+			ImeGetCandidateView()->ClearEntries();
 		m_keyHandler->OnCaretMoved();
 		ImeCandidateList *list = m_framework->SetActiveCandidateList(1);
 		list->Reset();
@@ -636,7 +635,7 @@ void OskLatinUi::OnKeyRepeat(const ImeUnitEvent *ev)
 {
 	if (ev->type == 65537) {
 		ImeGetCandidateView()->ClearEntries();
-		m_keyHandler->SetAutoCaps(true);
+		m_framework->OnDeleteToStart();
 	}
 }
 
