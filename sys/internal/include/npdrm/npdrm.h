@@ -143,6 +143,7 @@ int _sceNpDrmCheckActData(int *actType, int *versionFlag, uint64_t *accountId, c
 /* the user library's call, through _sceNpDrmCheckActData */
 int sceNpDrmCheckActData(int *actType, int *versionFlag, SceUInt64 *accountId, SceUInt64 *startTime,
 			 SceUInt64 *expirationTime);
+int sceNpDrmRemoveActData(SceUInt64 *accountId);
 
 /* vitasdk: ksceNpDrmGetRifNameForInstall */
 int SceNpDrmForDriver_17573133(char *name, const SceNpDrmLicense *license, unsigned int isFixed);

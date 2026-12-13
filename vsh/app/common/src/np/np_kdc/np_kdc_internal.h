@@ -6,6 +6,10 @@
 #define _NP_KDC_INTERNAL_H
 
 #include <scetypes.h>
+#include <module/module.h>
+#include <npdrm/npdrm.h>
+#include <np_common/np_common.h>
+#include "../../mtp_client/mtp_client_lib.h"
 #include "np_kdc.h"
 
 #define NP_KDC_ERROR_NO_MEMORY			((int)0x80558201)
@@ -86,18 +90,11 @@ typedef struct KdcRequest {
 	int drmRefused;
 } KdcRequest;
 
-typedef struct KdcRifInfo {
-	int a3, a4, a5, a6, a7, a8, a9, a10, a11;
-} KdcRifInfo;
-
-typedef struct KdcActTime {
-	SceUInt32 lo;
-	SceUInt32 hi;
-} KdcActTime;
-
-typedef struct KdcDrmResetInfo {
-	int a2, a3, a4, a1;
-} KdcDrmResetInfo;
+/* what the computer's MTP responder answers a license request with */
+typedef struct KdcHostLicense {
+	SceUInt8 license[0x200];
+	SceSize size;
+} KdcHostLicense;
 
 #define KDC_FLAG_CONSOLE_INFO	1
 
@@ -105,41 +102,39 @@ extern SceUInt8 g_busy;
 extern KdcRequest *g_pRequest;
 extern SceUInt8 g_initialized;
 extern SceInt32 g_actType;
-extern SceUID g_mtpModuleId;
-extern void *g_pMtpClient;
+extern paf::Module *g_pMtpModule;
+extern MtpClient *g_pMtpClient;
 extern SceInt32 g_httpReady;
 extern SceInt32 g_httpTemplate;
 extern void *g_mspace;
 extern const KdcParamDesc g_paramDescs[KDC_NUM_PARAMS];
 
-/* the other libraries (names are the NIDs: nothing names them) */
-extern int sceNpCommonGetNpEnviroment(char *pEnvironment);
-extern int SceNpManager_DDF30B0E(char *pLoginId, void *pPassword, void *pReserved);
-extern int SceLibKernel_9557D15C(int type, void *pActData, void *pConsoleKey);
-extern int sceSblGcAuthMgrPcactActivation(void *pData, SceSize size, SceSize size2, int a3, int a4);
-extern void *ScePafStdc_FC5CD359(SceSize size);
-extern void ScePafStdc_1B77082E(void *pObject);
-extern void ScePafStdc_D608246A(void);
-extern void *ScePafMisc_7C86911E(SceUID id);
-extern SceUID ScePafMisc_B3B5DF38(void *pObject, const char *pPath, int a2, int a3, int a4);
-extern int SceMtpClient_0FF15EF8(void *pClient, int a1, void *pOut, int *pResult);
-extern int SceMtpClient_1EA892F7(void *pClient, int a1, void *pOut, int a3);
-extern int SceMtpClient_8313A28C(void);
-extern void *SceMtpClient_90A60690(void);
-extern int SceMtpClient_9920926A(void *pClient, int a1, void *pA, int size, int *pOut);
-extern int SceMtpClient_99E4CEED(void *pClient);
-extern int SceMtpClient_BFB9E02B(void *pClient, void *pName, void *pBuf, int size, int *pOut);
-extern int sceHttpUriEscape(char *pOut, SceSize *pRequire, SceSize prepare, const char *pIn);
-extern int sceHttpsGetSslError(int id, int *pErrNum, SceUInt32 *pDetail);
-extern int sceHttpsEnableOptionPrivate(int id, int option);
-extern int sceHttpsDisableOptionPrivate(int id, int option);
-extern int _sceNpDrmCheckActData(int *pActType, int *pVersionFlag, SceUInt64 *pAccountId, SceUInt64 *pExpTime);
-extern int _sceNpDrmRemoveActData(int a0);
-extern int _sceNpDrmGetRifInfo(int a0, int a1, int a2, int *pInfo);
-extern int _sceNpDrmGetRifName(char *pRifName, SceUInt64 aid);
-extern int _sceNpDrmGetFixedRifName(char *pRifName, SceUInt64 aid);
-extern int _sceNpDrmGetRifNameForInstall(char *pRifName, const void *pRif, int a2);
-extern int _sceNpDrmCheckDrmReset(int a0, int a1, int *pInfo);
-extern int _sceNpDrmPresetRifProvisionalFlag(void);
+extern "C" {
+
+/* SceLibKernel's activation calls */
+int SceLibKernel_9557D15C(SceUInt mode, const void *actData, void *challenge);
+int sceSblGcAuthMgrPcactActivation(const void *activation, SceUInt size);
+
+/* SceNpManager: the account's sign-in ID and password (the NID's name: nothing names it) */
+int SceNpManager_DDF30B0E(char *loginId, void *password, void *reserved);
+
+/* SceMtpClient's calls (the NID's names: Sony's messages name them BeginNpDrmGetLicense,
+ * EndNpDrmGetLicense, BeginNpDrmActivate and EndNpDrmActivate) */
+int SceMtpClient_99E4CEED(MtpClient *self);
+int SceMtpClient_8313A28C(MtpClient *self);
+MtpClient *SceMtpClient_90A60690(MtpClient *self);
+int SceMtpClient_BFB9E02B(MtpClient *self, const char *contentId, const void *challenge,
+			  SceSize challengeSize, int *handle);
+int SceMtpClient_0FF15EF8(MtpClient *self, int handle, KdcHostLicense *license, int *status);
+int SceMtpClient_9920926A(MtpClient *self, int retry, const void *challenge, SceSize challengeSize,
+			  int *handle);
+int SceMtpClient_1EA892F7(MtpClient *self, int handle, void *activation, SceUInt32 *maxConsole,
+			  SceUInt32 *currentConsole, int *status);
+
+/* SceHttp's private calls */
+int sceHttpsEnableOptionPrivate(int id, int option);
+int sceHttpsDisableOptionPrivate(int id, int option);
+
+}
 
 #endif /* _NP_KDC_INTERNAL_H */
