@@ -1,8 +1,8 @@
 /*
  * statemap.h: SMC (State Machine Compiler) runtime base classes.
  */
-#ifndef TEL_REG_MAIN_STATEMAP_H
-#define TEL_REG_MAIN_STATEMAP_H
+#ifndef TEL_APP_COMMON_STATEMAP_H
+#define TEL_APP_COMMON_STATEMAP_H
 
 #include <stddef.h>
 #include <scetypes.h>
@@ -95,4 +95,4 @@ protected:
 
 } /* namespace statemap */
 
-#endif /* TEL_REG_MAIN_STATEMAP_H */
+#endif /* TEL_APP_COMMON_STATEMAP_H */

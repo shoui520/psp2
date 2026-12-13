@@ -4,7 +4,7 @@
 #ifndef VSH_APP_TELEPHONY_REG_TEL_REG_PLUGIN_LOADER_SM_H
 #define VSH_APP_TELEPHONY_REG_TEL_REG_PLUGIN_LOADER_SM_H
 
-#include "statemap.h"
+#include "../../../common/include/statemap.h"
 
 class TelRegPluginLoader;
 class TelRegPluginLoaderStateMachineContext;

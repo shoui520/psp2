@@ -10,6 +10,7 @@
 #include <std/stdio.h>
 #include <std/stdlib.h>
 #include <std/string.h>
+#include <std/vector>
 #include <plugin.h>
 #include <rtc.h>
 #include <rtc/rtc.h>
@@ -71,18 +72,12 @@ paf::string telFormatString(const char *format, ...)
 	int needed = sce_paf_vsnprintf(measureBuf, 0, format, args) + 1;
 	va_end(args);
 
-	char *formatted = new char[needed];
-	if (formatted == NULL)
-		return paf::string("");
-
-	sce_paf_memset(formatted, 0, (SceSize)needed);
+	paf::vector<char> formatted(needed);
 	va_start(args, format);
-	sce_paf_vsnprintf(formatted, (SceSize)needed, format, args);
+	sce_paf_vsnprintf(&formatted[0], formatted.size(), format, args);
 	va_end(args);
 
-	paf::string result(formatted);
-	delete[] formatted;
-	return result;
+	return paf::string(&formatted[0]);
 }
 
 /* 0x8124E6C0 */
@@ -95,18 +90,12 @@ paf::wstring telFormatWString(const wchar_t *format, ...)
 	int needed = sce_paf_vswprintf(measureBuf, 0, format, args) + 1;
 	va_end(args);
 
-	wchar_t *formatted = new wchar_t[needed];
-	if (formatted == NULL)
-		return paf::wstring(L"");
-
-	sce_paf_memset(formatted, 0, (SceSize)needed * sizeof(wchar_t));
+	paf::vector<wchar_t> formatted(needed);
 	va_start(args, format);
-	sce_paf_vswprintf(formatted, (SceSize)needed, format, args);
+	sce_paf_vswprintf(&formatted[0], formatted.size(), format, args);
 	va_end(args);
 
-	paf::wstring result(formatted);
-	delete[] formatted;
-	return result;
+	return paf::wstring(&formatted[0]);
 }
 
 /* 0x813DBD14 */

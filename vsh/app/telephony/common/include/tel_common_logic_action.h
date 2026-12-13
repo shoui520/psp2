@@ -21,7 +21,7 @@ typedef TelObjectList<TelOperatorApnInfo> TelApnInfoListItems;
 
 /* the events the checks answer with */
 enum TelCommonLogicEventId {
-	TEL_COMMON_LOGIC_EVENT_ABORTED = 0x21000,
+	TEL_COMMON_LOGIC_EVENT_STATE_THROUGH = 0x21000,
 	TEL_COMMON_LOGIC_EVENT_GET_PROFILES_FINISHED = 0x21001,
 	TEL_COMMON_LOGIC_EVENT_INET_STATE = 0x21002,
 	TEL_COMMON_LOGIC_EVENT_GENERAL_STATUS = 0x21003,
@@ -42,7 +42,11 @@ enum TelCommonLogicEventId {
 	TEL_COMMON_LOGIC_EVENT_SUPPORTED_SIM = 0x21016,
 	TEL_COMMON_LOGIC_EVENT_NET_CONNECTION_TIMEOUT = 0x21017,
 	/* the general status that stands for "no event yet" */
-	TEL_COMMON_LOGIC_EVENT_NONE = 0x20100
+	TEL_COMMON_LOGIC_EVENT_NONE = 0x20100,
+	/* what a finished check sends its observers */
+	TEL_COMMON_LOGIC_EVENT_RUN_BILLING_PLAN_CHECK_FINISHED = 0x20101,
+	TEL_COMMON_LOGIC_EVENT_RUN_MOBILE_ENV_CHECK_FINISHED = 0x20102,
+	TEL_COMMON_LOGIC_EVENT_RUN_NETWORK_REGISTRATION_CHECK_FINISHED = 0x20103
 };
 
 /* an answer that carries the operator profiles */
@@ -66,6 +70,7 @@ public:
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_profiles.IsValid(); }
 	virtual void SetEventData(const TelOperatorProfiles &profiles) { m_profiles = profiles; }
 	virtual void GetEventData(TelOperatorProfiles *outProfiles) const { *outProfiles = m_profiles; }
+	virtual const TelOperatorProfiles &GetProfiles() const { return m_profiles; }
 
 private:
 	TelOperatorProfiles m_profiles;
@@ -98,6 +103,11 @@ public:
 	void SetItems(const TelApnInfoListItems &items) { m_items = items; }
 	void SetCurrent(const TelephonyOperator &current) { m_current = current; }
 	const TelephonyOperator &GetCurrent() const { return m_current; }
+	void GetEventData(TelApnInfoListItems *outItems, TelephonyOperator *outCurrent) const
+	{
+		*outItems = m_items;
+		*outCurrent = m_current;
+	}
 
 private:
 	TelApnInfoListItems m_items;
@@ -217,7 +227,7 @@ public:
 
 	void ResetPendingEvent();
 	void NotifyPendingEvent();
-	void NotifyAborted();
+	void NotifyStateThrough();
 
 	void RestoreApnInfo();
 	void SetApnInfoSave(const TelOperatorApnInfo &apnInfo);
@@ -242,6 +252,19 @@ public:
 	void CheckSupportedSim();
 	void StartNetConnectionTimer();
 
+	/* what the state machine leaves for NotifyPendingEvent */
+	void SetPendingEventId(int eventId) { m_pendingEventId = eventId; }
+	void SetPendingEventArg(int eventArg) { m_pendingEventArg = eventArg; }
+	void SetPendingResult(int result) { m_pendingResult = result; }
+	void SetPendingCategory(int category) { m_pendingCategory = category; }
+
+	/* the billing-plan check tries the operator profiles one by one */
+	void SetProfiles(const TelOperatorProfiles &profiles) { m_profiles.GetItems() = profiles.GetItems(); }
+	void ResetProfileIndex() { m_profileIndex = 0; }
+	void NextProfile() { ++m_profileIndex; }
+	bool HasProfile() { return (SceUInt32)m_profileIndex < m_profiles.GetItems().size(); }
+	TelOperatorProfile &GetCurrentProfile() { return m_profiles.GetItems().at(m_profileIndex); }
+
 private:
 	/* an event kept to be sent once the state machine is ready for it */
 	int m_pendingResult;
@@ -251,7 +274,7 @@ private:
 	paf::job::JobQueue *m_jobQueue;
 	TelObserver *m_observer;
 	SceUID m_timerId;
-	int m_retryCount;
+	int m_profileIndex;
 	TelOperatorProfiles m_profiles;
 	TelOperatorProfiles m_billingPlanProfiles;
 };

@@ -26,6 +26,11 @@ namespace paf {
 class Plugin;
 }
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg copies the reason codes out of line (0x810460FC) */
+PAF_VECTOR_NOINLINE_COPY(int)
+#endif
+
 namespace telephony {
 
 /* Error codes returned in TelephonyResult */
@@ -788,8 +793,14 @@ class TelCallEndReasonInfo {
 public:
 	TelCallEndReasonInfo();
 	TelCallEndReasonInfo(int callEndType, const paf::vector<int> &reasonCodes);
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg emits these with its operator profile filter (0x81028EC4..0x81028F27) */
+	virtual ~TelCallEndReasonInfo() {}
+	virtual bool IsValid() const { return m_callEndType > 0 && m_reasonCodes.size() != 0; }
+#else
 	virtual ~TelCallEndReasonInfo();
 	virtual bool IsValid() const;
+#endif
 
 	TelephonyResult SetSingleReason(int callEndType, int reasonCode);
 	TelephonyResult GetFirstReason(int *outCallEndType, int *outReasonCode) const;

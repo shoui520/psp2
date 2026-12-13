@@ -8,7 +8,7 @@
 #define TEL_REG_GUI_MEDIATOR_SM_H
 
 #include <stddef.h>
-#include "../../tel_reg_main/statemap.h"
+#include "statemap.h"
 #include "tel_reg_gui.h"
 
 namespace telephony {

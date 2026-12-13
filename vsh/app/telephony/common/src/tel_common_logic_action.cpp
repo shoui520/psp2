@@ -34,7 +34,7 @@ void TelCommonLogicAction::ResetPendingEvent()
 TelCommonLogicAction::TelCommonLogicAction(TelObserver *observer, paf::job::JobQueue *jobQueue)
 	: TelObservableImpl<TelObservableInterface>("SceTelCommonLogicAction"),
 	  m_pendingCategory(0), m_jobQueue(jobQueue), m_observer(observer), m_timerId(0),
-	  m_retryCount(0)
+	  m_profileIndex(0)
 {
 	ResetPendingEvent();
 	TelShellServiceClientWrapperFactory::GetInstance()->AddObserver(m_observer);
@@ -54,9 +54,9 @@ void TelCommonLogicAction::NotifyPendingEvent()
 }
 
 /* 0x8103A62E */
-void TelCommonLogicAction::NotifyAborted()
+void TelCommonLogicAction::NotifyStateThrough()
 {
-	m_observer->OnNotify(TelEventInfo(TEL_COMMON_LOGIC_EVENT_ABORTED, -1, -1));
+	m_observer->OnNotify(TelEventInfo(TEL_COMMON_LOGIC_EVENT_STATE_THROUGH, -1, -1));
 }
 
 /* 0x8103A676 */
