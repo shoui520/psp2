@@ -448,7 +448,7 @@ int IwnnBuildSubResult(struct IwnnClassState *state, struct IwnnWordResult *src,
 		return -0x64DA;
 	flags = src->stem.depth;
 	nextIdx = (flags & 0xF) + 1;
-	if ((int)(flags >> 4) <= nextIdx)
+	if ((int)((flags >> 4) & 0xFu) <= nextIdx)
 		return -0x64DA;
 
 	dst->fzkFlagsLow = 0;
@@ -460,18 +460,25 @@ int IwnnBuildSubResult(struct IwnnClassState *state, struct IwnnWordResult *src,
 	dst->fzkStemInfo = 0;
 	dst->fzkSubScore = 0;
 	dst->stem.searchLoc = src->stem.searchLoc;
-	dicType = IwnnGetDicType(&dst->stem);
 	dst->stem.depth = (uint8_t)((flags & 0xF0u) | nextIdx);
-	switch (dicType) {
-	case IWNN_DIC_TYPE_PROGRAM:
-	case IWNN_DIC_TYPE_USER:
-		ok = IwnnExtGetSubWordAttr(&dst->stem.dicData, dst, (const int16_t *)extra);
-		break;
-	default:
-		ok = IwnnRamDicLookupAt(state, &dst->stem.searchLoc, &dst->word,
-					(const uint16_t *)extra);
-		break;
+	if (dst->stem.dicMemType != IWNN_DIC_MEM_ROM &&
+	    dst->stem.dicMemType != IWNN_DIC_MEM_RAM) {
+		const uint32_t *hdr = (const uint32_t *)src->stem.dicData;
+		dicType = (dst->stem.dicMemType == IWNN_DIC_MEM_EXTFILE)
+			? hdr[0] : IwnnSwap32(hdr[2]);
+		switch (dicType) {
+		case IWNN_DIC_TYPE_PROGRAM:
+		case IWNN_DIC_TYPE_USER:
+			ok = IwnnExtGetSubWordAttr(&dst->stem.dicData, &dst->word,
+						   (const int16_t *)extra);
+			goto done_lookup;
+		default:
+			break;
+		}
 	}
+	ok = IwnnRamDicLookupAt(state, &dst->stem.searchLoc, &dst->word,
+				(const uint16_t *)extra);
+done_lookup:
 	if (ok != 1)
 		return -0x64DA;
 	IwnnFinalizeResultHeader(&dst->stem.searchLoc, 0, (uint16_t *)(void *)dst);
@@ -611,7 +618,7 @@ int IwnnSearchWordWithDic(struct IwnnClassState *state, struct IwnnSearchKey *ke
 	case IWNN_DIC_TYPE_COMPRESSED_LEARN:
 		return IwnnSearchLearnDic(state, key, stem, opFlag);
 	case IWNN_DIC_TYPE_LEARN:
-		return IwnnRamDicSearch(state, key, stem);
+		return IwnnRamDicSearch(state, key, stem, dicIdx);
 	case 0x000E0000u:
 	case 0x000E0001u:
 	{
@@ -753,7 +760,7 @@ int IwnnEnumInit(struct IwnnClassState *state, struct IwnnSearchKey *key,
 			err = IwnnSearchLearnDic(state, key, cur, (uint8_t)opFlag);
 			break;
 		case IWNN_DIC_TYPE_LEARN:
-			err = IwnnRamDicSearch(state, key, cur);
+			err = IwnnRamDicSearch(state, key, cur, (uint16_t)j);
 			break;
 		case 0x000E0000u:
 		case 0x000E0001u:
@@ -873,8 +880,10 @@ int IwnnFetchNextWord(struct IwnnClassState *state, struct IwnnSearchKey *key,
 			if (err <= 0)
 				return (err == 0 || (err & 0x7F00) == 0x1400) ? IWNN_MAKE_ERR(0x1B, 0x24) : err;
 			if (bestIdx == -1 || IwnnStrCmp(bestYomi, tmpYomi) > 0) {
-				uint8_t isFzk = (key->operation == 3u || key->operation == 4u) ? 1u : 0u;
-				IwnnFinalizeResultHeader(&cur->searchLoc, isFzk, (uint16_t *)(void *)outRes);
+				if (key->operation == 3u || key->operation == 4u)
+					IwnnFinalizeResultHeader(&cur->searchLoc, 1, (uint16_t *)(void *)outRes);
+				else
+					IwnnFinalizeResultHeader(&cur->searchLoc, 0, (uint16_t *)(void *)outRes);
 				outRes->word = candRes.word;
 				state->curCandFlags = (state->activeDicMask[i] == 1u) ? 1u : 0u;
 				bestIdx = i;
@@ -913,8 +922,10 @@ int IwnnFetchNextWord(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		    (candYomiLen == bestLen &&
 		     (int16_t)candRes.stem.dicScoreLow > (int16_t)outRes->stem.dicScoreLow) ||
 		    bestIdx == -1) {
-			uint8_t isFzk = (key->operation == 3u || key->operation == 4u) ? 1u : 0u;
-			IwnnFinalizeResultHeader(&cur->searchLoc, isFzk, (uint16_t *)(void *)outRes);
+			if (key->operation == 3u || key->operation == 4u)
+				IwnnFinalizeResultHeader(&cur->searchLoc, 1, (uint16_t *)(void *)outRes);
+			else
+				IwnnFinalizeResultHeader(&cur->searchLoc, 0, (uint16_t *)(void *)outRes);
 			outRes->word = candRes.word;
 			state->curCandFlags = (state->activeDicMask[i] == 1u) ? 1u : 0u;
 			bestLen = candYomiLen;
@@ -1094,40 +1105,34 @@ int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicTy
 	uint32_t *hdr = (uint32_t *)mem;
 	uint32_t uSize = (uint32_t)size;
 	uint32_t maxEntries;
-	uint8_t kind = (uint8_t)dicType;
+	int8_t kind = (int8_t)dicType;
 
 	if (work == NULL)
 		return IWNN_MAKE_ERR(0x2E, 0x29);
 	if (mem == NULL)
 		return IWNN_MAKE_ERR(0x0F, 0x29);
 
-	switch (kind) {
-	case 0:
-		if (uSize < 0xF9u)
-			return IWNN_MAKE_ERR(0x13, 0x29);
-		maxEntries = (uSize - 80u) / 169u;
-		break;
-	case 1:
+	if (kind == 1) {
 		if (uSize < 0x74u)
 			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 36u;
-		break;
-	case 2:
+	} else if (kind == 2) {
 		if (uSize < 0x7Au)
 			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 42u;
-		break;
-	case 3:
-		if (uSize < 0x14Bu)
-			return IWNN_MAKE_ERR(0x13, 0x29);
-		maxEntries = (uSize - 80u) / 251u;
-		break;
-	case 4:
+	} else if (kind == 4) {
 		if (uSize < 0xCCu)
 			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 124u;
-		break;
-	default:
+	} else if (kind == 0) {
+		if (uSize < 0xF9u)
+			return IWNN_MAKE_ERR(0x13, 0x29);
+		maxEntries = (uSize - 80u) / 169u;
+	} else if (kind == 3) {
+		if (uSize < 0x14Bu)
+			return IWNN_MAKE_ERR(0x13, 0x29);
+		maxEntries = (uSize - 80u) / 251u;
+	} else {
 		return IWNN_MAKE_ERR(0x16, 0x29);
 	}
 
@@ -1135,14 +1140,14 @@ int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicTy
 		return IWNN_MAKE_ERR(0x13, 0x29);
 
 	hdr[0] = 0;
-	if (kind == 4u)
+	if (kind == 4)
 		hdr[1] = IwnnSwap32(0x00040000u);
-	else if (kind == 2u || kind == 3u)
+	else if (kind == 2 || kind == 3)
 		hdr[1] = IwnnSwap32(0x00030000u);
 	else
 		hdr[1] = IwnnSwap32(0x00020000u);
 
-	hdr[2] = (kind == 1u || kind == 2u || kind == 4u)
+	hdr[2] = (kind == 1 || kind == 2 || kind == 4)
 		? IwnnSwap32(IWNN_DIC_TYPE_COMPRESSED)
 		: IwnnSwap32(IWNN_DIC_TYPE_COMPRESSED_LEARN);
 	hdr[5] = IwnnSwap32(0x50u);
@@ -1153,21 +1158,21 @@ int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicTy
 	hdr[8] = IwnnSwap32(4u * maxEntries + 76u);
 	hdr[9] = 0;
 	hdr[10] = IwnnSwap32(maxEntries);
-	hdr[11] = (kind == 1u || kind == 2u || kind == 4u) ? IwnnSwap32(0x20u) : IwnnSwap32(0xA5u);
+	hdr[11] = (kind == 1 || kind == 2 || kind == 4) ? IwnnSwap32(0x20u) : IwnnSwap32(0xA5u);
 	hdr[12] = 0;
 	hdr[13] = 0;
-	if (kind == 4u)
-		hdr[14] = IwnnSwap32(42u * maxEntries + 76u);
-	else if (kind == 3u)
-		hdr[14] = IwnnSwap32(169u * maxEntries + 76u);
+	if (kind == 4)
+		hdr[14] = IwnnSwap32(4u * maxEntries + 38u * maxEntries + 76u);
+	else if (kind == 3)
+		hdr[14] = IwnnSwap32(4u * maxEntries + 165u * maxEntries + 76u);
 	else
 		hdr[14] = 0;
 	hdr[15] = IwnnSwap32(0x48u);
 	hdr[16] = IwnnSwap32(2u * maxEntries + 74u);
-	hdr[17] = (kind == 2u || kind == 4u) ? IwnnSwap32(36u * maxEntries + 76u) : 0u;
-	((uint32_t *)(void *)((uint8_t *)mem + uSize - 4u))[0] = IWNN_USER_DIC_MAGIC;
+	hdr[17] = (kind == 2 || kind == 4) ? IwnnSwap32(36u * maxEntries + 76u) : 0u;
+	((uint32_t *)(void *)((uint8_t *)mem + uSize - 4u))[0] = IwnnSwap32(IWNN_ROM_DIC_MAGIC);
 	IwnnRamDicInitTables(hdr);
-	hdr[0] = IWNN_USER_DIC_MAGIC;
+	hdr[0] = IwnnSwap32(IWNN_ROM_DIC_MAGIC);
 	return 0;
 }
 
@@ -1222,12 +1227,11 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 		case IWNN_DIC_TYPE_PROGRAM:
 		case IWNN_DIC_TYPE_USER:
 		{
-			struct IwnnSearchCache *cache = (struct IwnnSearchCache *)d->addDicHeader;
 			dicSet->modeState = 2;
-			cache->status = 0;
-			cache->stepCount = 0;
-			cache->rangeIdx[0] = 0;
-			cache->rangeIdx[1] = 0;
+			((struct IwnnSearchCache *)d->addDicHeader)->status = 0;
+			((struct IwnnSearchCache *)d->addDicHeader)->stepCount = 0;
+			((struct IwnnSearchCache *)dicSet->dic[i].addDicHeader)->rangeIdx[0] = 0;
+			((struct IwnnSearchCache *)dicSet->dic[i].addDicHeader)->rangeIdx[1] = 0;
 			if (key->reading != NULL) {
 				IwnnStrCpy(dicSet->keywordBuf, key->reading);
 				dicSet = key->dicSet;
@@ -1293,13 +1297,14 @@ int IwnnLearnDicAddWord(struct IwnnClassState *state, struct IwnnLearnAddParam *
 
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		void *handle = state->dicSet.dic[i].handle;
-		uint8_t memType = state->dicSet.dic[i].type;
+		uint8_t memType;
 		const uint32_t *hdr = (const uint32_t *)handle;
 		uint32_t dicType;
 		int err;
 
 		if (handle == NULL)
 			continue;
+		memType = state->dicSet.dic[i].type;
 		if (memType != IWNN_DIC_MEM_ROM && memType != IWNN_DIC_MEM_RAM) {
 			dicType = (memType == IWNN_DIC_MEM_EXTFILE) ? hdr[0] : IwnnSwap32(hdr[2]);
 			if (dicType != 0xE0000u && dicType != 0xE0001u)
@@ -1606,28 +1611,42 @@ int IwnnEnumSameDicWords(struct IwnnClassState *state, struct IwnnWordResult *ba
 
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		void *handle = state->dicSet.dic[i].handle;
-		uint8_t memType = state->dicSet.dic[i].type;
+		uint8_t memType;
 		const uint32_t *hdr = (const uint32_t *)handle;
 		uint32_t dicType;
 
 		if (handle == NULL)
 			continue;
-		if (memType != IWNN_DIC_MEM_ROM && memType != IWNN_DIC_MEM_RAM) {
-			dicType = (memType == IWNN_DIC_MEM_EXTFILE) ? hdr[0] : IwnnSwap32(hdr[2]);
-			if (dicType == 6u || dicType == 327680u) {
-				if (checkFlag != 0)
-					err = IwnnExtAddWord(state, &baseRes->stem, wordParam, i);
-				if (err < 0)
-					return err;
-				continue;
-			}
-			if (dicType < 0xE0000u || dicType > 0xE0001u)
-				continue;
+		memType = state->dicSet.dic[i].type;
+		if (memType == IWNN_DIC_MEM_ROM)
+			dicType = 0x000E0000u;
+		else if (memType == IWNN_DIC_MEM_RAM)
+			dicType = 0x000E0001u;
+		else if (memType == IWNN_DIC_MEM_EXTFILE)
+			dicType = hdr[0];
+		else
+			dicType = IwnnSwap32(hdr[2]);
+
+		switch (dicType) {
+		case IWNN_DIC_TYPE_PROGRAM:
+		case IWNN_DIC_TYPE_USER:
+			if (checkFlag != 0)
+				err = IwnnExtAddWord(state, &baseRes->stem, wordParam, i);
+			if (err < 0)
+				return err;
+			break;
+		case 0x000E0000u:
+		case 0x000E0001u:
+			param.dicIdx = i;
+			err = ((IwnnCustomDicFn)handle)(state, 6, &param);
+			if (err < 0)
+				return IWNN_MAKE_ERR(err, 0x90);
+			break;
+		default:
+			if (err < 0)
+				return err;
+			break;
 		}
-		param.dicIdx = i;
-		err = ((IwnnCustomDicFn)handle)(state, 6, &param);
-		if (err < 0)
-			return IWNN_MAKE_ERR(err, 0x90);
 	}
 	return err;
 }
@@ -1641,12 +1660,13 @@ int IwnnResetDicCaches(struct IwnnClassState *state)
 		return IWNN_MAKE_ERR(0x2E, 0x3A);
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		void *handle = state->dicSet.dic[i].handle;
-		uint8_t memType = state->dicSet.dic[i].type;
+		uint8_t memType;
 		const uint32_t *hdr = (const uint32_t *)handle;
 		uint32_t dicType;
 
 		if (handle == NULL || state->dicSet.dic[i].size == 0)
 			continue;
+		memType = state->dicSet.dic[i].type;
 		if (memType != IWNN_DIC_MEM_ROM && memType != IWNN_DIC_MEM_RAM) {
 			dicType = (memType == IWNN_DIC_MEM_EXTFILE) ? hdr[0] : IwnnSwap32(hdr[2]);
 			if (dicType == 6u || dicType == 327680u)

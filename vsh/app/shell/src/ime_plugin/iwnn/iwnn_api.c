@@ -238,8 +238,8 @@ static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam
 		return err;
 	param->candLen = (uint8_t)err;
 
-	param->subInfo = res->stem.wordId;
 	param->yomiHinsi = (uint16_t)(res->stem.yomiInfo >> 7);
+	param->subInfo = res->stem.wordId;
 	param->stemHinsi = (uint16_t)(res->stem.stemInfo >> 7);
 	param->stemLen = (uint8_t)(res->fzkYomiInfo & 0x7Fu);
 	if ((res->fzkYomiInfo & 0x7Fu) == 0u)
@@ -770,7 +770,7 @@ int ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig *
 		return IWNN_MAKE_ERR(0x2E, 0x83);
 	if (cfg != NULL) {
 		state->filter = *cfg;
-		if (state->filter.operation > 100u)
+		if (state->filter.operation > 100)
 			state->filter.operation = 100u;
 	} else {
 		state->filter.operation = 100u;
@@ -873,7 +873,7 @@ int IwnnClassifyStringType(const uint16_t *str, uint16_t maxLen)
 	int mask = 0xFFFF;
 	uint16_t rem = maxLen;
 
-	while (rem > 0u && *str != 0u) {
+	while (rem > 0 && *str != 0u) {
 		int ch = (int)ReadBe16Char(str);
 
 		--rem;

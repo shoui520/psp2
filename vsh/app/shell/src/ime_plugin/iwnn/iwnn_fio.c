@@ -98,8 +98,8 @@ int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle
 
 	secStart = 0;
 	secSize = 0;
-	if ((int16_t)IwnnReadBe16(&hdrBytesPtr[72]) > 0 &&
-	    (int16_t)IwnnReadBe16(&hdrBytesPtr[76]) > 0) {
+	if ((int16_t)IwnnSwap16(((const uint16_t *)(const void *)hdr)[36]) > 0 &&
+	    (int16_t)IwnnSwap16(((const uint16_t *)(const void *)hdr)[38]) > 0) {
 		secStart = IwnnSwap32(hdr[17]);
 		secEnd = IwnnSwap32(hdr[8]);
 		if (secEnd <= secStart)
@@ -336,8 +336,8 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 	return 0;
 }
 
-int IwnnExtDicReadRaw(struct IwnnDicFileHandle *handle, uint32_t offset,
-		      uint32_t size, void *dst)
+__attribute__((noinline)) int IwnnExtDicReadRaw(struct IwnnDicFileHandle *handle, uint32_t offset,
+						uint32_t size, void *dst)
 {
 	if (ImeIwnnFileSeek(handle->file, (int)offset, 0) != 0)
 		return IWNN_MAKE_ERR(0x3C, 0x9F);

@@ -73,8 +73,9 @@ int IwnnCharStrLen(const uint16_t *s)
 
 	if (*s != 0) {
 		do {
-			int units = IwnnCharUnits(s);
+			int units;
 			++count;
+			units = IwnnCharUnits(s);
 			s += units;
 		} while (*s != 0);
 	}

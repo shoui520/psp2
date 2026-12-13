@@ -10,17 +10,21 @@ static uint32_t ReadBeUintN(const uint8_t *p, uint32_t nBytes)
 	return v;
 }
 
-static uint16_t LearnQueueNextActive(const uint8_t *dicBytes, uint16_t startIdx, uint32_t maxEntries,
-				     uint32_t tableOff, uint32_t stride)
+static uint16_t LearnQueueNextActive(const uint32_t *dicHdr, uint16_t startIdx, uint16_t maxEntries)
 {
+	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
 	uint16_t cur = startIdx;
 	uint16_t tries = 0;
+	uint32_t tableOff;
+	uint32_t stride;
 
 	if (maxEntries == 0)
 		return 0;
-	while (tries < (uint16_t)maxEntries) {
+	tableOff = IwnnSwap32(dicHdr[8]);
+	stride = (uint16_t)IwnnSwap32(dicHdr[11]);
+	while (tries < maxEntries) {
 		cur = (uint16_t)(cur + 1u);
-		if (cur >= (uint16_t)maxEntries)
+		if (cur >= maxEntries)
 			cur = 0;
 		if ((dicBytes[tableOff + (uint32_t)cur * stride] & 3u) != 0)
 			return cur;
@@ -65,10 +69,8 @@ int IwnnRamDicStepCursor(struct IwnnClassState *state, const struct IwnnWordStem
 	const struct IwnnLearnQueueMeta *meta;
 
 	while (steps != 0) {
-		wordIdx = LearnQueueNextActive(dicBytes, wordIdx,
-					       (uint16_t)IwnnSwap32(dicHdr[10]),
-					       IwnnSwap32(dicHdr[8]),
-					       (uint16_t)IwnnSwap32(dicHdr[11]));
+		wordIdx = LearnQueueNextActive(dicHdr, wordIdx,
+					       (uint16_t)IwnnSwap32(dicHdr[10]));
 		--steps;
 	}
 
@@ -79,18 +81,21 @@ int IwnnRamDicStepCursor(struct IwnnClassState *state, const struct IwnnWordStem
 	dstWord->stem.searchLoc = srcStem->searchLoc;
 	dstWord->stem.entryOffset = (uint16_t)srcStem->entryOffset | ((uint32_t)wordIdx << 16);
 	dstWord->stem.dicScoreLow = srcStem->loc.range.score;
-
-	if (opMode == 3u) {
+	dstWord->stem.yomiInfo = (uint16_t)((dstWord->stem.yomiInfo & 0x7Fu) | (meta->foreHinsi << 7));
+	if ((srcStem->stemOpFlags >> 4) == 3u) {
 		uint8_t stemLen = meta->yomiCharLen & 0x7Fu;
 		uint8_t auxLen = meta->candCharLen;
-		dstWord->stem.yomiInfo = (uint16_t)((meta->foreHinsi << 7) | ((auxLen != 0) ? (auxLen & 0x7Fu) : stemLen));
-		dstWord->stem.stemInfo = (uint16_t)((meta->backHinsi << 7) | stemLen);
+		dstWord->stem.yomiInfo = (uint16_t)((dstWord->stem.yomiInfo & 0xFF80u) |
+						    ((auxLen != 0) ? (auxLen & 0x7Fu) : stemLen));
+		dstWord->stem.stemInfo = (uint16_t)((dstWord->stem.stemInfo & 0xFF80u) | stemLen);
+		dstWord->stem.stemInfo = (uint16_t)((dstWord->stem.stemInfo & 0x7Fu) | (meta->backHinsi << 7));
 	} else {
 		uint8_t stemLen = meta->yomiCharLen & 0x7Fu;
 		uint8_t auxLen = meta->candCharLen;
-		uint16_t lowPart = (auxLen != 0) ? (auxLen & 0x7Fu) : stemLen;
-		dstWord->stem.yomiInfo = (uint16_t)((meta->foreHinsi << 7) | stemLen);
-		dstWord->stem.stemInfo = (uint16_t)((meta->backHinsi << 7) | lowPart);
+		uint8_t lowPart = (auxLen != 0) ? (auxLen & 0x7Fu) : stemLen;
+		dstWord->stem.yomiInfo = (uint16_t)((dstWord->stem.yomiInfo & 0xFF80u) | stemLen);
+		dstWord->stem.stemInfo = (uint16_t)((dstWord->stem.stemInfo & 0xFF80u) | lowPart);
+		dstWord->stem.stemInfo = (uint16_t)((dstWord->stem.stemInfo & 0x7Fu) | (meta->backHinsi << 7));
 	}
 	dstWord->fzkFlagsLow = 0;
 	return 1;
@@ -120,12 +125,8 @@ int IwnnRamDicLookupAt(struct IwnnClassState *state, struct IwnnSearchLoc *loc,
 	int pos;
 	int16_t score;
 
-	if (maxEntries != 0) {
-		wordIdx = LearnQueueNextActive((const uint8_t *)dicHdr,
-					       (uint16_t)(word->stem.entryOffset >> 16), maxEntries,
-					       IwnnSwap32(dicHdr[8]),
-					       (uint16_t)IwnnSwap32(dicHdr[11]));
-	}
+	wordIdx = LearnQueueNextActive(dicHdr,
+				       (uint16_t)(word->stem.entryOffset >> 16), maxEntries);
 	meta = IwnnLearnReadQueueMeta(state, dicHdr, wordIdx);
 
 	if (meta == NULL)
@@ -213,7 +214,7 @@ static inline void ShiftQueueLeftCount(uint16_t *q, uint16_t startPos, uint16_t 
 		q[startPos + i] = q[startPos + i + 1u];
 }
 
-int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, int canRepair)
+int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, uint8_t canRepair)
 {
 	uint32_t *hdr = (uint32_t *)(void *)dicData;
 	uint32_t dicType = IwnnSwap32(hdr[2]);
@@ -458,15 +459,18 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 {
 	uint8_t *learnDic = NULL;
 	uint32_t *hdr = NULL;
-	uint16_t i;
+	int16_t i;
 	uint16_t usedCount;
 
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		uint32_t *d = (uint32_t *)state->dicSet.dic[i].handle;
-		uint8_t memType = state->dicSet.dic[i].type;
+		uint8_t memType;
 		uint32_t dType;
 
-		if (d == NULL || memType == IWNN_DIC_MEM_ROM || memType == IWNN_DIC_MEM_RAM)
+		if (d == NULL)
+			continue;
+		memType = state->dicSet.dic[i].type;
+		if (memType == IWNN_DIC_MEM_ROM || memType == IWNN_DIC_MEM_RAM)
 			continue;
 		dType = (memType == IWNN_DIC_MEM_EXTFILE) ? d[0] : IwnnSwap32(d[2]);
 		if (dType == IWNN_DIC_TYPE_COMPRESSED) {
@@ -635,7 +639,7 @@ static uint16_t NormalizeRomScore(const struct IwnnWordStem *stem, int bestScore
 }
 
 int IwnnRamDicSearch(struct IwnnClassState *state, const struct IwnnSearchKey *key,
-		     struct IwnnWordStem *stem)
+		     struct IwnnWordStem *stem, uint16_t dicIdx)
 {
 	const uint8_t *dicBytes = (const uint8_t *)stem->dicData;
 	const uint32_t *dicHdr = (const uint32_t *)stem->dicData;
@@ -645,6 +649,8 @@ int IwnnRamDicSearch(struct IwnnClassState *state, const struct IwnnSearchKey *k
 	uint32_t candStart;
 	uint32_t candEnd;
 	uint32_t candTableOff;
+
+	(void)dicIdx;
 
 	if (key->operation == 0 || key->operation > 2u) {
 		stem->stemOpFlags = 3;
@@ -853,15 +859,15 @@ int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWord *d
 	const uint8_t *entry;
 	uint32_t hinsiBase;
 	uint16_t packedHinsi;
-	uint8_t fBits;
-	uint8_t bBits;
+	int8_t fBits;
+	int8_t bBits;
 	uint16_t fVal = 0;
 	uint16_t bVal = 0;
 	uint8_t fSize;
 	uint8_t bSize;
 	uint32_t bOff;
 	uint8_t yLen;
-	uint8_t kLen;
+	int16_t kLen;
 	uint16_t fHinsi;
 	uint16_t bHinsi;
 
@@ -873,12 +879,12 @@ int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWord *d
 	entry = &dicBytes[IwnnSwap32(dicHdr[10]) + 10u * entryIdx - 10u];
 	hinsiBase = IwnnSwap32(dicHdr[16]);
 	packedHinsi = IwnnReadBe16(&entry[8]);
-	fBits = dicBytes[71];
-	bBits = dicBytes[75];
+	fBits = (int8_t)dicBytes[71];
+	bBits = (int8_t)dicBytes[75];
 	if (fBits != 0)
-		fVal = (uint16_t)(packedHinsi >> (16u - fBits));
+		fVal = (uint16_t)((int)packedHinsi >> (16 - fBits));
 	if (bBits != 0)
-		bVal = (uint16_t)((packedHinsi >> (16u - fBits - bBits)) & (0xFFFFu >> (16u - bBits)));
+		bVal = (uint16_t)(((int)packedHinsi >> (16 - fBits - bBits)) & (0xFFFF >> (16 - bBits)));
 	fSize = dicBytes[70];
 	bSize = dicBytes[74];
 	fHinsi = (fSize == 2u) ? IwnnReadBe16(&dicBytes[hinsiBase + fSize * fVal])
@@ -886,11 +892,13 @@ int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWord *d
 	bOff = hinsiBase + fSize * (int16_t)IwnnReadBe16(&dicBytes[68]) + bSize * bVal;
 	bHinsi = (bSize == 2u) ? IwnnReadBe16(&dicBytes[bOff]) : dicBytes[bOff];
 	yLen = (entry[0] >> 1) & 0x3Fu;
-	kLen = (entry[4] >> 1) & 0x3Fu;
+	kLen = (int16_t)((entry[4] >> 1) & 0x3Fu);
 	if (kLen == 0)
 		kLen = yLen;
-	dstStem->yomiInfo = (uint16_t)((fHinsi << 7) | yLen);
-	dstStem->stemInfo = (uint16_t)((bHinsi << 7) | kLen);
+	dstStem->yomiInfo = (uint16_t)((dstStem->yomiInfo & 0x7Fu) | (fHinsi << 7));
+	dstStem->yomiInfo = (uint16_t)((dstStem->yomiInfo & 0xFF80u) | yLen);
+	dstStem->stemInfo = (uint16_t)((dstStem->stemInfo & 0x7Fu) | (bHinsi << 7));
+	dstStem->stemInfo = (uint16_t)((dstStem->stemInfo & 0xFF80u) | (uint16_t)kLen);
 	dstStem->dicScoreLow = srcStem->loc.range.score;
 	dstStem->searchLoc = srcStem->searchLoc;
 	dstWord->fzkFlagsLow = 0;
@@ -996,7 +1004,8 @@ int IwnnProgDicGetSubInfo(struct IwnnClassState *state, const struct IwnnWordSte
 	uint32_t indOff;
 	uint32_t entryIdx;
 	const uint8_t *entry;
-	uint16_t lenField;
+	uint32_t lenField;
+	uint16_t charLen;
 	uint32_t byteLen;
 
 	(void)state;
@@ -1006,23 +1015,27 @@ int IwnnProgDicGetSubInfo(struct IwnnClassState *state, const struct IwnnWordSte
 		return IWNN_MAKE_ERR(0x1B, 0x99);
 	dicBytes = (const uint8_t *)stem->dicData;
 	dicHdr = (const uint32_t *)stem->dicData;
-	subDic = (const uint8_t *)stem->addInfo[idx];
-	subHdr = (const uint32_t *)subDic;
 	indOff = IwnnSwap32(dicHdr[13]);
 	entryIdx = IwnnReadBe32(&dicBytes[indOff + 4u * stem->entryOffset]) & 0xFFFFFFu;
+	subDic = (const uint8_t *)stem->addInfo[idx];
+	subHdr = (const uint32_t *)subDic;
 	entry = &subDic[IwnnSwap32(subHdr[4]) + 6u * entryIdx];
-	lenField = IwnnReadBe16(entry - 6);
-	byteLen = lenField & 0xFFFEu;
-	if (maxBytes < byteLen + 2u)
-		return IWNN_MAKE_ERR(0x14, 0x99);
-	if (idx == 0 && (IwnnSwap32(subHdr[9]) & 0x80u) != 0 && (uint16_t)(lenField >> 1) > 40u)
-		return IWNN_MAKE_ERR(0x14, 0x99);
 	{
-		uint32_t strOff = IwnnReadBe32(entry - 4);
-		sce_paf_memcpy(dst, &subDic[IwnnSwap32(subHdr[6]) + strOff],
-			       IwnnReadBe16(entry - 6) & 0xFFFEu);
-		dst[byteLen >> 1] = 0;
-		return (int)(uint16_t)(lenField >> 1);
+		const uint8_t *strPool;
+		uint32_t strOff;
+		int rawLen = (int)IwnnReadBe16(entry - 6);
+
+		charLen = (uint16_t)(rawLen >> 1);
+		byteLen = (uint32_t)charLen << 1;
+		if (maxBytes < byteLen + 2u)
+			return IWNN_MAKE_ERR(0x14, 0x99);
+		if (idx == 0 && (IwnnSwap32(subHdr[9]) & 0x80u) != 0 && charLen > 40u)
+			return IWNN_MAKE_ERR(0x14, 0x99);
+		strPool = &subDic[IwnnSwap32(subHdr[6])];
+		strOff = IwnnReadBe32(entry - 4);
+		sce_paf_memcpy(dst, &strPool[strOff], (uint32_t)(rawLen & 0xFFFE));
+		dst[charLen] = 0;
+		return (int)charLen;
 	}
 }
 

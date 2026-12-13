@@ -465,15 +465,20 @@ static inline void IwnnCopyStemData(struct IwnnWordStem *dst, const struct IwnnW
 static inline uint32_t IwnnGetLocDicType(const struct IwnnSearchLoc *loc)
 {
 	const uint32_t *dicWords;
+	uint32_t dicType;
 
-	if (loc->dicMemType == IWNN_DIC_MEM_ROM)
-		return 0x000E0000u;
-	if (loc->dicMemType == IWNN_DIC_MEM_RAM)
-		return 0x000E0001u;
-	dicWords = (const uint32_t *)loc->dicData;
-	if (loc->dicMemType == IWNN_DIC_MEM_EXTFILE)
-		return dicWords[0];
-	return IwnnSwap32(dicWords[2]);
+	if (loc->dicMemType == IWNN_DIC_MEM_ROM) {
+		dicType = 0x000E0000u;
+	} else if (loc->dicMemType == IWNN_DIC_MEM_RAM) {
+		dicType = 0x000E0001u;
+	} else {
+		dicWords = (const uint32_t *)loc->dicData;
+		if (loc->dicMemType == IWNN_DIC_MEM_EXTFILE)
+			dicType = dicWords[0];
+		else
+			dicType = IwnnSwap32(dicWords[2]);
+	}
+	return dicType;
 }
 
 static inline uint32_t IwnnGetDicType(const struct IwnnWordStem *stem)
@@ -549,7 +554,7 @@ int IwnnUserDicGetStroke(struct IwnnClassState *state, const struct IwnnWordStem
 			 uint16_t *dst, uint16_t maxBytes);
 int IwnnUserDicGetCand(struct IwnnClassState *state, const struct IwnnWordStem *stem,
 		       uint16_t *dst, uint16_t maxBytes);
-int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, int canRepair);
+int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, uint8_t canRepair);
 int IwnnRamDicInitTables(uint32_t *dicHeader);
 int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t useQueue);
 int IwnnLearnDicGetScoreTime(struct IwnnClassState *state, const struct IwnnWordStem *stem,
@@ -558,7 +563,7 @@ int IwnnLearnDicGetYomi(struct IwnnClassState *state, const struct IwnnWordStem 
 		       int subIdx, uint16_t *dst, uint32_t maxBytes);
 uint32_t IwnnRomDicGetWordAttr(const uint32_t *dicHeader, int attrIdx);
 int IwnnRamDicSearch(struct IwnnClassState *state, const struct IwnnSearchKey *key,
-		     struct IwnnWordStem *stem);
+		     struct IwnnWordStem *stem, uint16_t dicIdx);
 int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWord *dstWord);
 int IwnnRomDicGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnRomDicGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
