@@ -26,20 +26,22 @@ static int parseDecimalText(const char *str, SceSize maxLen)
 	return value;
 }
 
-static bool readChildElementText(sce::Xml::Dom::Document *doc, sce::Xml::Dom::NodeId parentNode,
-				 const char *tagName, char *outBuf, SceSize outBufSize)
+/* 0 with the text copied, 1 when there is no such child, or the lookup's error */
+static inline int readChildElementText(sce::Xml::Dom::Document *doc, sce::Xml::Dom::NodeId parentNode,
+				const char *tagName, char *outBuf, SceSize outBufSize)
 {
 	sce::Xml::Dom::NodeList childList;
 	sce::Xml::String tag(tagName);
-	if (doc->getElementsByTagName(parentNode, &tag, &childList) == SCE_XML_SUCCESS &&
-	    childList.getLength() != 0) {
+	int ret = doc->getElementsByTagName(parentNode, &tag, &childList);
+	if (ret != SCE_XML_SUCCESS || childList.getLength() == 0) {
+		ret = 1;
+	} else {
 		sce::Xml::Dom::NodeId elemNode = childList.item(0);
 		sce::Xml::Dom::NodeId textNode = doc->getFirstChild(elemNode);
 		sce::Xml::String textVal = doc->getText(textNode);
 		sceClibSnprintf(outBuf, outBufSize, "%s", textVal.buffer);
-		return true;
 	}
-	return false;
+	return ret;
 }
 
 void *TeleportXmlMemAllocator::allocate(size_t size, void *userData)
@@ -74,8 +76,7 @@ int TeleportXmlParser::parseErrorResponse(sce::Xml::Dom::Document *doc,
 		sce::Xml::String appTag("app");
 		if (doc->getElementsByTagName(rootNode, &appTag, &appList) == SCE_XML_SUCCESS) {
 			(void)appList.getLength();
-			char optBuf[32];
-			memset(optBuf, 0, sizeof(optBuf));
+			char optBuf[32] = { 0 };
 			sce::Xml::Dom::NodeId appNode = appList.item(0);
 			readChildElementText(doc, appNode, "option", optBuf, sizeof(optBuf));
 		}
@@ -86,19 +87,16 @@ int TeleportXmlParser::parseErrorResponse(sce::Xml::Dom::Document *doc,
 	int status = doc->getElementsByTagName(rootNode, &errTag, &errList);
 	if (status == SCE_XML_SUCCESS) {
 		(void)errList.getLength();
-		char textBuf[128];
-		memset(textBuf, 0, sizeof(textBuf));
+		char textBuf[128] = { 0 };
 
 		sce::Xml::Dom::NodeId errNode = errList.item(0);
 		readChildElementText(doc, errNode, "hint", textBuf, sizeof(textBuf));
 		sceClibSnprintf(asChar(res->appErrorHint), 128, "%s", textBuf);
 
 		errNode = errList.item(0);
-		if (!readChildElementText(doc, errNode, "code", textBuf, sizeof(textBuf)))
-			status = 1;
+		status = readChildElementText(doc, errNode, "code", textBuf, sizeof(textBuf));
 
-		char upperCode[12];
-		memset(upperCode, 0, 11);
+		char upperCode[11] = { 0 };
 		for (unsigned int i = 0; i < 11 && textBuf[i] != '\0'; ++i)
 			upperCode[i] = (char)sceClibToupper((int)(signed char)textBuf[i]);
 
@@ -129,13 +127,10 @@ int TeleportXmlParser::parseLaunchResponse(sce::Xml::Dom::Document *doc,
 	doc->getElementsByTagName(rootNode, &appTag, &appList);
 	(void)appList.getLength();
 
-	char textBuf[128];
-	memset(textBuf, 0, sizeof(textBuf));
+	char textBuf[128] = { 0 };
 	sce::Xml::Dom::NodeId appNode = appList.item(0);
 
-	int status = 0;
-	if (!readChildElementText(doc, appNode, "port", textBuf, sizeof(textBuf)))
-		status = 1;
+	int status = readChildElementText(doc, appNode, "port", textBuf, sizeof(textBuf));
 	if (status != 0)
 		return status;
 
@@ -144,7 +139,7 @@ int TeleportXmlParser::parseLaunchResponse(sce::Xml::Dom::Document *doc,
 	sceClibMemset(res->reserved, 0, sizeof(res->reserved));
 
 	appNode = appList.item(0);
-	if (readChildElementText(doc, appNode, "ext", textBuf, sizeof(textBuf))) {
+	if (readChildElementText(doc, appNode, "ext", textBuf, sizeof(textBuf)) == 0) {
 		if (res->extData != NULL && res->extDataBufSize != 0)
 			sceClibSnprintf(asChar(res->extData), res->extDataBufSize, "%s", textBuf);
 	}
@@ -154,24 +149,26 @@ int TeleportXmlParser::parseLaunchResponse(sce::Xml::Dom::Document *doc,
 int TeleportXmlParser::parseHttpStatusCode(const char *httpResp, int respLen)
 {
 	char statusLine[64] = { 0 };
-	char codeStr[16];
 
 	unsigned int lineLen = 0;
 	for (int i = 0; i < respLen; ++i) {
 		char ch = httpResp[i];
-		if (ch == '\n')
-			break;
-		if (ch != '\r')
+		if (ch != '\r') {
+			if (ch == '\n')
+				break;
 			statusLine[lineLen] = ch;
+		}
 		++lineLen;
 	}
 
-	memset(codeStr, 0, sizeof(codeStr));
-	unsigned int idx = 0;
-	while (idx < lineLen && statusLine[idx] != ' ')
-		++idx;
-	if (idx < lineLen)
-		++idx;
+	char codeStr[16] = { 0 };
+	unsigned int idx;
+	for (idx = 0; idx < lineLen; ++idx) {
+		if (statusLine[idx] == ' ') {
+			++idx;
+			break;
+		}
+	}
 
 	unsigned int outIdx = 0;
 	while (idx < lineLen && statusLine[idx] != ' ') {
@@ -247,7 +244,8 @@ int TeleportXmlParser::parseRemoteAppList(sce::Xml::Dom::Document *doc,
 	for (size_t i = 0; i < appNodes.getLength(); ++i) {
 		sce::Xml::Dom::NodeId node = appNodes.item(i);
 		sce::Xml::String nodeName = doc->getNodeName(node);
-		if (sceClibStrcmp(nodeName.buffer, appTagStr) != 0)
+		const char appName[4] = "app";
+		if (sceClibStrcmp(nodeName.buffer, appName) != 0)
 			continue;
 
 		sce::Xml::Dom::NodeId appNode = appNodes.item(i);
@@ -261,17 +259,18 @@ int TeleportXmlParser::parseRemoteAppList(sce::Xml::Dom::Document *doc,
 		appNode = appNodes.item(i);
 		readChildElementText(doc, appNode, "version", textBuf, 512);
 
-		SceUInt32 appVer = 0;
+		SceUInt32 appVer;
 		SceSize verLen = sceClibStrnlen(textBuf, 1024);
 		status = parseVersionString(textBuf, (unsigned int)(verLen + 1), &appVer);
 		if (status < 0)
 			break;
 
-		SceTeleportRemoteAppInfo *dst = &outList->items[parsedIdx];
-		sceClibMemset(dst, 0, sizeof(*dst));
-		sceClibSnprintf(asChar(dst->name), sizeof(dst->name), "%s", nameBuf);
-		sceClibSnprintf(asChar(dst->appId), sizeof(dst->appId), "%s", uriBuf);
-		dst->appVersion = appVer;
+		sceClibMemset(&outList->items[parsedIdx], 0, sizeof(outList->items[parsedIdx]));
+		sceClibSnprintf(asChar(outList->items[parsedIdx].name),
+				sizeof(outList->items[parsedIdx].name), "%s", nameBuf);
+		sceClibSnprintf(asChar(outList->items[parsedIdx].appId),
+				sizeof(outList->items[parsedIdx].appId), "%s", uriBuf);
+		outList->items[parsedIdx].appVersion = appVer;
 		++parsedIdx;
 		outList->parsedCount = parsedIdx;
 	}
@@ -291,35 +290,40 @@ int TeleportXmlParser::parseDeviceDescription(sce::Xml::Dom::Document *doc,
 		(void)devList.getLength();
 
 		sce::Xml::Dom::NodeId devNode = devList.item(0);
-		readChildElementText(doc, devNode, "name", textBuf, 512);
+		ret = readChildElementText(doc, devNode, "name", textBuf, 512);
+		if (ret < 0)
+			return ret;
 		sceClibSnprintf(asChar(outDesc->name), 128, "%s", textBuf);
 
 		devNode = devList.item(0);
-		readChildElementText(doc, devNode, "version", textBuf, 512);
+		ret = readChildElementText(doc, devNode, "version", textBuf, 512);
+		if (ret < 0)
+			return ret;
 		SceSize verLen = sceClibStrnlen(textBuf, 64);
 		ret = parseVersionString(textBuf, (unsigned int)(verLen + 1), &outDesc->systemVersion);
 	}
+	if (ret < 0)
+		return ret;
 
-	if (ret >= 0) {
-		sce::Xml::Dom::NodeList protoList;
-		sce::Xml::String protoTag("protocol");
-		doc->getElementsByTagName(rootNode, &protoTag, &protoList);
-		(void)protoList.getLength();
+	sce::Xml::Dom::NodeList protoList;
+	sce::Xml::String protoTag("protocol");
+	doc->getElementsByTagName(rootNode, &protoTag, &protoList);
+	(void)protoList.getLength();
 
-		char protoBuf[512];
-		memset(protoBuf, 0, sizeof(protoBuf));
+	char protoBuf[512] = { 0 };
 
-		sce::Xml::Dom::NodeId protoNode = protoList.item(0);
-		readChildElementText(doc, protoNode, "auth_salt", protoBuf, sizeof(protoBuf));
-		sceClibSnprintf(asChar(outDesc->innerData), sizeof(outDesc->innerData), "%s", protoBuf);
+	sce::Xml::Dom::NodeId protoNode = protoList.item(0);
+	ret = readChildElementText(doc, protoNode, "auth_salt", protoBuf, sizeof(protoBuf));
+	if (ret < 0)
+		return ret;
+	sceClibSnprintf(asChar(outDesc->innerData), sizeof(outDesc->innerData), "%s", protoBuf);
 
-		protoNode = protoList.item(0);
-		readChildElementText(doc, protoNode, "version", protoBuf, sizeof(protoBuf));
-		SceSize verLen = sceClibStrnlen(protoBuf, 64);
-		ret = parseVersionString(protoBuf, (unsigned int)(verLen + 1),
-					 &outDesc->protocolVersion);
-	}
-	return ret;
+	protoNode = protoList.item(0);
+	ret = readChildElementText(doc, protoNode, "version", protoBuf, sizeof(protoBuf));
+	if (ret < 0)
+		return ret;
+	SceSize verLen = sceClibStrnlen(protoBuf, 64);
+	return parseVersionString(protoBuf, (unsigned int)(verLen + 1), &outDesc->protocolVersion);
 }
 
 int TeleportXmlParser::parseXml(const char *httpResp, int respLen, int mode,

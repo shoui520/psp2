@@ -53,11 +53,23 @@ static inline SceUInt8 parseLowerHexNibble(char ch)
 	return (SceUInt8)(ch - '0');
 }
 
+static inline void parseMacOctet(SceUInt8 *octet, const char *hex)
+{
+	*octet = (SceUInt8)(parseLowerHexNibble(hex[0]) << 4);
+	*octet += parseLowerHexNibble(hex[1]);
+}
+
 static inline char formatLowerHexNibble(SceUInt8 nibble)
 {
 	if (nibble >= 10)
 		return (char)(nibble + 'a' - 10);
 	return (char)(nibble + '0');
+}
+
+static inline void formatMacOctet(char *hex, char octet)
+{
+	hex[0] = formatLowerHexNibble((octet >> 4) & 0xF);
+	hex[1] = formatLowerHexNibble(octet & 0xF);
 }
 
 TeleportClient::TeleportClient()
@@ -87,43 +99,46 @@ SceInt32 TeleportClient::initialize(SceTeleportClientInitializeInfo *info)
 	multicastAddr.sin_port = sceNetHtons(TELEPORT_MULTICAST_PORT);
 	multicastAddr.sin_family = SCE_NET_AF_INET;
 
-	SceInt32 ret = sceKernelCreateLwMutex(&s_mutex, "SceTeleportMutex",
-					      SCE_KERNEL_LW_MUTEX_ATTR_TH_PRIO, 0, NULL);
-	if (ret >= 0) {
-		s_wolEventFlag = sceKernelCreateEventFlag("SceTeleportWolEvent", 0, 0, NULL);
-		if (s_wolEventFlag >= 0) {
-			s_searchEventFlag = sceKernelCreateEventFlag("SceTeleportSeachEvent", 0, 0, NULL);
-			if (s_searchEventFlag >= 0) {
-				s_sendBuf = (char *)allocFunc(TELEPORT_IO_BUFFER_SIZE);
-				if (s_sendBuf != NULL) {
-					s_recvBuf = (char *)allocFunc(TELEPORT_IO_BUFFER_SIZE);
-					if (s_recvBuf != NULL) {
-						s_discoveredDevices = (TeleportDiscoveredDevice *)allocFunc(
-							sizeof(TeleportDiscoveredDevice) * TELEPORT_DISCOVERED_MAX);
-						if (s_discoveredDevices != NULL) {
-							s_discoveredWriteIdx = 0;
-							memset(s_discoveredDevices, 0,
-								      sizeof(TeleportDiscoveredDevice) * TELEPORT_DISCOVERED_MAX);
-							if (ret == 0)
-								return 0;
-						} else {
-							ret = SCE_TELEPORT_ERROR_NO_MEMORY;
-						}
-					} else {
-						ret = SCE_TELEPORT_ERROR_NO_MEMORY;
-					}
-				} else {
-					ret = SCE_TELEPORT_ERROR_NO_MEMORY;
-				}
-			} else {
-				ret = SCE_TELEPORT_ERROR_FATAL;
-			}
-		} else {
+	SceInt32 ret;
+	do {
+		ret = sceKernelCreateLwMutex(&s_mutex, "SceTeleportMutex",
+					     SCE_KERNEL_LW_MUTEX_ATTR_TH_PRIO, 0, NULL);
+		if (ret < 0) {
 			ret = SCE_TELEPORT_ERROR_FATAL;
+			break;
 		}
-	} else {
-		ret = SCE_TELEPORT_ERROR_FATAL;
-	}
+		s_wolEventFlag = sceKernelCreateEventFlag("SceTeleportWolEvent", 0, 0, NULL);
+		if (s_wolEventFlag < 0) {
+			ret = SCE_TELEPORT_ERROR_FATAL;
+			break;
+		}
+		s_searchEventFlag = sceKernelCreateEventFlag("SceTeleportSeachEvent", 0, 0, NULL);
+		if (s_searchEventFlag < 0) {
+			ret = SCE_TELEPORT_ERROR_FATAL;
+			break;
+		}
+		s_sendBuf = (char *)allocFunc(TELEPORT_IO_BUFFER_SIZE);
+		if (s_sendBuf == NULL) {
+			ret = SCE_TELEPORT_ERROR_NO_MEMORY;
+			break;
+		}
+		s_recvBuf = (char *)allocFunc(TELEPORT_IO_BUFFER_SIZE);
+		if (s_recvBuf == NULL) {
+			ret = SCE_TELEPORT_ERROR_NO_MEMORY;
+			break;
+		}
+		s_discoveredDevices = (TeleportDiscoveredDevice *)allocFunc(
+			sizeof(TeleportDiscoveredDevice) * TELEPORT_DISCOVERED_MAX);
+		if (s_discoveredDevices == NULL) {
+			ret = SCE_TELEPORT_ERROR_NO_MEMORY;
+			break;
+		}
+		s_discoveredWriteIdx = 0;
+		memset(s_discoveredDevices, 0,
+		       sizeof(TeleportDiscoveredDevice) * TELEPORT_DISCOVERED_MAX);
+		if (ret == 0)
+			return 0;
+	} while (0);
 
 	if (s_sendBuf != NULL) {
 		freeFunc(s_sendBuf);
@@ -195,14 +210,13 @@ SceInt32 TeleportClient::createSocket(int *outSock, const char *ipAddr, SceUInt1
 {
 	int ret = 0;
 	SceNetSockaddrIn addr;
-	addr.sin_len = 0;
-	memset(&addr.sin_addr, 0, 12);
+	memset(&addr, 0, sizeof(addr));
 	addr.sin_port = sceNetHtons(port);
 	addr.sin_family = SCE_NET_AF_INET;
 
 	int sockFd;
 	if (sockType == SCE_NET_SOCK_DGRAM) {
-		sockFd = sceNetSocket("SceTeleportUdpClient", SCE_NET_AF_INET, SCE_NET_SOCK_DGRAM, 0);
+		sockFd = sceNetSocket("SceTeleportUdpClient", SCE_NET_AF_INET, sockType, 0);
 	} else {
 		sockFd = sceNetSocket("SceTeleportTcpClient", SCE_NET_AF_INET, sockType, 0);
 		sceNetInetPton(SCE_NET_AF_INET, ipAddr, &addr.sin_addr);
@@ -590,22 +604,20 @@ SceInt32 TeleportClient::storeDeviceSocket(const char *deviceId, int sockFd)
 	TeleportDeviceSocket *oldArr = deviceSockets;
 	TeleportDeviceSocket *newArr = NULL;
 
-	if (oldArr != NULL) {
-		if (newBytes != 0) {
-			newArr = (TeleportDeviceSocket *)allocFunc(newBytes);
-			if (newArr != NULL) {
-				sceClibMemcpyChk(newArr, oldArr, oldBytes, newBytes);
-				freeFunc(oldArr);
-			}
-		} else {
-			freeFunc(oldArr);
-		}
+	if (oldArr == NULL) {
+		newArr = (TeleportDeviceSocket *)allocFunc(newBytes);
+	} else if (newBytes == 0) {
+		freeFunc(oldArr);
 	} else {
 		newArr = (TeleportDeviceSocket *)allocFunc(newBytes);
+		if (newArr != NULL) {
+			sceClibMemcpyChk(newArr, oldArr, oldBytes, newBytes);
+			freeFunc(oldArr);
+		}
 	}
 
 	deviceSockets = newArr;
-	sceClibStrncpy(deviceSockets[deviceSocketCount].deviceId, deviceId, 18);
+	sceClibStrncpy(newArr[deviceSocketCount].deviceId, deviceId, 18);
 	deviceSockets[deviceSocketCount].sockFd = sockFd;
 	++deviceSocketCount;
 	return 0;
@@ -768,11 +780,13 @@ SceInt32 TeleportClient::saveDeviceCache(const SceTeleportDeviceInfo *device, co
 	SceUInt8 macBin[32];
 	memset(macBin, 0, sizeof(macBin));
 	const char *id = asConstChar(cachedDevices[foundIdx].info.deviceId);
-	for (int b = 0; b < 6; ++b) {
-		SceUInt8 hi = parseLowerHexNibble(id[b * 3]);
-		SceUInt8 lo = parseLowerHexNibble(id[b * 3 + 1]);
-		macBin[b] = (SceUInt8)((hi << 4) + lo);
-	}
+	/* "xx:xx:xx:xx:xx:xx": the six octets, each written high nibble first */
+	parseMacOctet(&macBin[0], &id[0]);
+	parseMacOctet(&macBin[1], &id[3]);
+	parseMacOctet(&macBin[2], &id[6]);
+	parseMacOctet(&macBin[3], &id[9]);
+	parseMacOctet(&macBin[4], &id[12]);
+	parseMacOctet(&macBin[5], &id[15]);
 	sceRegMgrSystemParamSetBin(TELEPORT_REG_DEVICE_MAC, macBin, sizeof(macBin));
 	sceRegMgrSystemParamSetInt(TELEPORT_REG_INITIAL_TARGET, 1);
 
@@ -892,19 +906,18 @@ SceInt32 TeleportClient::launchRemoteApp(const SceTeleportDeviceInfo *device,
 
 	int sockFd;
 	if (findDeviceSocket(asConstChar(device->deviceId), &sockFd) == 0) {
-		int foundIdx = -1;
-		for (int i = 0; i < TELEPORT_DISCOVERED_MAX; ++i) {
+		for (int i = 0;; ++i) {
+			if (i >= TELEPORT_DISCOVERED_MAX)
+				return SCE_TELEPORT_ERROR_COMMUNICATION;
 			if (sceClibStrcmp(asConstChar(device->ipAddress),
 					  s_discoveredDevices[i].ipAddress) == 0) {
-				foundIdx = i;
+				/* Sony's build tests > 0, so a failed connect carries on */
+				if (createSocket(&sockFd, asConstChar(device->ipAddress),
+						 s_discoveredDevices[i].port, SCE_NET_SOCK_STREAM) > 0)
+					return SCE_TELEPORT_ERROR_COMMUNICATION;
 				break;
 			}
 		}
-		if (foundIdx < 0)
-			return SCE_TELEPORT_ERROR_COMMUNICATION;
-		if (createSocket(&sockFd, asConstChar(device->ipAddress),
-				 s_discoveredDevices[foundIdx].port, SCE_NET_SOCK_STREAM) > 0)
-			return SCE_TELEPORT_ERROR_COMMUNICATION;
 		storeDeviceSocket(asConstChar(device->deviceId), sockFd);
 	}
 
@@ -1038,24 +1051,24 @@ SceInt32 TeleportClient::launchRemoteApp(const SceTeleportDeviceInfo *device,
 SceInt32 TeleportClient::deleteRemoteApp(const SceTeleportDeviceInfo *device,
 					 const SceTeleportRemoteAppInfo *appInfo, SceUInt32 timeout)
 {
+	SceInt32 result = 0;
+
 	memset(s_recvBuf, 0, TELEPORT_IO_BUFFER_SIZE);
 	memset(s_sendBuf, 0, TELEPORT_IO_BUFFER_SIZE);
 
 	int sockFd;
 	if (findDeviceSocket(asConstChar(device->deviceId), &sockFd) == 0) {
-		int foundIdx = -1;
-		for (int i = 0; i < TELEPORT_DISCOVERED_MAX; ++i) {
+		for (int i = 0;; ++i) {
+			if (i >= TELEPORT_DISCOVERED_MAX)
+				return SCE_TELEPORT_ERROR_COMMUNICATION;
 			if (sceClibStrcmp(asConstChar(device->ipAddress),
 					  s_discoveredDevices[i].ipAddress) == 0) {
-				foundIdx = i;
+				if (createSocket(&sockFd, asConstChar(device->ipAddress),
+						 s_discoveredDevices[i].port, SCE_NET_SOCK_STREAM) < 0)
+					return SCE_TELEPORT_ERROR_COMMUNICATION;
 				break;
 			}
 		}
-		if (foundIdx < 0)
-			return SCE_TELEPORT_ERROR_COMMUNICATION;
-		if (createSocket(&sockFd, asConstChar(device->ipAddress),
-				 s_discoveredDevices[foundIdx].port, SCE_NET_SOCK_STREAM) < 0)
-			return SCE_TELEPORT_ERROR_COMMUNICATION;
 		storeDeviceSocket(asConstChar(device->deviceId), sockFd);
 	}
 
@@ -1075,17 +1088,19 @@ SceInt32 TeleportClient::deleteRemoteApp(const SceTeleportDeviceInfo *device,
 
 	SceInt32 ret = sendAndReceive(sockFd, s_sendBuf, TELEPORT_IO_BUFFER_SIZE,
 				      s_recvBuf, TELEPORT_IO_BUFFER_SIZE, (SceInt32)timeout);
-	if (ret != 0)
-		return ret;
-
-	int httpStatus = TeleportXmlParser::parseHttpStatusCode(s_recvBuf, TELEPORT_IO_BUFFER_SIZE);
-	if (httpStatus == 200) {
-		sceRegMgrSystemParamSetInt(TELEPORT_REG_INITIAL_TARGET, 0);
-		return 0;
+	if (ret != 0) {
+		result = ret;
+	} else {
+		int httpStatus = TeleportXmlParser::parseHttpStatusCode(s_recvBuf,
+									 TELEPORT_IO_BUFFER_SIZE);
+		if (httpStatus == 200)
+			sceRegMgrSystemParamSetInt(TELEPORT_REG_INITIAL_TARGET, 0);
+		else
+			result = (httpStatus == 403)
+				? SCE_TELEPORT_ERROR_DELETE_FAILED_FORBIDDEN
+				: SCE_TELEPORT_ERROR_DELETE_FAILED;
 	}
-	return (httpStatus == 403)
-		? SCE_TELEPORT_ERROR_DELETE_FAILED_FORBIDDEN
-		: SCE_TELEPORT_ERROR_DELETE_FAILED;
+	return result;
 }
 
 SceInt32 TeleportClient::wakeupLatestDevice(const SceTeleportWakeupInfo *info)
@@ -1156,7 +1171,7 @@ SceInt32 TeleportClient::wakeupLatestDevice(const SceTeleportWakeupInfo *info)
 SceInt32 TeleportClient::getCacheInfo(SceTeleportCacheInfo *cacheInfo)
 {
 	int initialTargetVal = 0;
-	SceUInt8 macBin[32];
+	char macBin[32];
 	char macStr[20];
 	char nameBuf[64];
 	char passBuf[32];
@@ -1180,12 +1195,17 @@ SceInt32 TeleportClient::getCacheInfo(SceTeleportCacheInfo *cacheInfo)
 	if (!hasMac) {
 		memset(cacheInfo->deviceId, 0, sizeof(cacheInfo->deviceId));
 	} else {
-		for (int b = 0; b < 6; ++b) {
-			macStr[b * 3] = formatLowerHexNibble(macBin[b] >> 4);
-			macStr[b * 3 + 1] = formatLowerHexNibble(macBin[b] & 0xFu);
-			if (b < 5)
-				macStr[b * 3 + 2] = ':';
-		}
+		formatMacOctet(&macStr[0], macBin[0]);
+		macStr[2] = ':';
+		formatMacOctet(&macStr[3], macBin[1]);
+		macStr[5] = ':';
+		formatMacOctet(&macStr[6], macBin[2]);
+		macStr[8] = ':';
+		formatMacOctet(&macStr[9], macBin[3]);
+		macStr[11] = ':';
+		formatMacOctet(&macStr[12], macBin[4]);
+		macStr[14] = ':';
+		formatMacOctet(&macStr[15], macBin[5]);
 		sceClibSnprintf(asChar(cacheInfo->deviceId), sizeof(cacheInfo->deviceId),
 				"%s", macStr);
 	}
