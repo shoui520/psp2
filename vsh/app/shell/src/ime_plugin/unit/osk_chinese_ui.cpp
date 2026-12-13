@@ -14,7 +14,7 @@ static const uint16_t s_ideographicSpaceZh[2] = { 0x3000, 0 };
 } // namespace
 
 OskChineseUi::OskChineseUi()
-	: m_mode(4), m_unusedFlag(false), m_savedInputType(0),
+	: m_mode(4), m_savedInputType(0),
 	  m_numberOverlay(NULL), m_keyHandler(NULL), m_predictionActive(false)
 {
 	m_shift.state = 0;

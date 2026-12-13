@@ -317,7 +317,6 @@ private:
 
 	int m_mode;
 	ImeShiftState m_shift;
-	bool m_unusedFlag;
 	SceUInt32 m_savedInputType;
 	ImeUnitPanel *m_panels[4];
 	ImeNumberOverlayPanel *m_numberOverlay;

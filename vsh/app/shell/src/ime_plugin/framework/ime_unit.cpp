@@ -99,7 +99,7 @@ public:
 	ImeUnit *m_unit;
 };
 
-static SceUInt64 s_lastKeyEventTime = (SceUInt64)-1;
+static SceUInt64 s_lastKeyEventTime;
 static uint8_t s_abortEventLoop = 0;
 
 static void UnitMainThreadPollCallback(void *userData)
@@ -141,7 +141,7 @@ void ImeUnitUi::RemovePanel(ImeUnitPanel *panel)
 	}
 }
 
-void ImeUnitUi::PrefetchPanelTextures()
+__attribute__((noinline)) void ImeUnitUi::PrefetchPanelTextures()
 {
 	for (paf::list<ImeUnitPanel *>::iterator it = m_panels.begin(); it != m_panels.end();
 	     ++it)
@@ -250,7 +250,7 @@ void ImeUnitUi::UpdateCandidateLayout(int mode)
 	}
 }
 
-ImeCandidateView *ImeGetCandidateView()
+__attribute__((noinline)) ImeCandidateView *ImeGetCandidateView()
 {
 	return ImeCandidateView::GetInstance();
 }
@@ -351,11 +351,11 @@ void ImeUnit::BindCandidateEvents(bool enable)
 		paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
 		for (int i = 0; i < 5; ++i)
 			panel->AddEventListener(s_widgetEventIds[i], this, false);
-		m_ui->OnFocusEnable();
+		m_ui->Prepare();
 		panel->m_hit_detect_mode = 2;
 		panel->m_hit_detect_b_mode = 2;
 	} else {
-		m_ui->OnFocusDisable();
+		m_ui->Release();
 		if (m_ui->m_root != NULL) {
 			paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
 			if (panel != NULL) {
@@ -395,7 +395,7 @@ int ImeUnit::RefreshFocus()
 void ImeUnit::ActivateAndBindCandidateEvents()
 {
 	if (m_boundEvents) {
-		m_ui->OnFocusDisable();
+		m_ui->Release();
 		if (m_ui->m_root != NULL) {
 			paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
 			if (panel != NULL) {
@@ -414,7 +414,7 @@ void ImeUnit::ActivateAndBindCandidateEvents()
 	paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
 	for (int i = 0; i < 5; ++i)
 		panel->AddEventListener(s_widgetEventIds[i], this, false);
-	m_ui->OnFocusEnable();
+	m_ui->Prepare();
 	panel->m_hit_detect_mode = 2;
 	panel->m_hit_detect_b_mode = 2;
 }
@@ -529,7 +529,7 @@ void ImeUnit::Start()
 		panel->m_hit_detect_b_mode = 0;
 		panel->m_hit_detect_mode = 0;
 		m_ui->PrefetchPanelTextures();
-		m_ui->Prepare();
+		m_ui->OnActivate();
 		paf::common::MainThreadCallList::Register(UnitMainThreadPollCallback, this);
 	}
 }
@@ -550,11 +550,11 @@ void ImeUnit::Deactivate()
 	if (m_started) {
 		paf::common::MainThreadCallList::Unregister(UnitMainThreadPollCallback, this);
 		m_started = false;
-		m_ui->Release();
+		m_ui->OnDeactivate();
 		m_ui->m_candidateLayoutMode = 0;
-		ImeFramework *fw = ImeGetFramework();
-		fw->m_scene;
-		paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
+		ImeCandidateView *view = ImeGetCandidateView();
+		paf::ui::Widget *panel = view->m_headerText;
+		view->m_unitListener = NULL;
 		panel->m_hit_detect_b_mode = 2;
 		panel->m_hit_detect_mode = 2;
 		m_eventQueue.clear();

@@ -394,7 +394,7 @@ static void CandidateExpandCB(int32_t type, paf::ui::Handler *self, paf::ui::Eve
 	(void)self;
 	(void)e;
 	(void)userdata;
-	ImeCandidateView::GetInstance()->ClearCandidateSelection();
+	ImeGetCandidateView()->SyncExpandedFocus();
 }
 
 static void FocusLeftEdgeKeyCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
@@ -402,7 +402,7 @@ static void FocusLeftEdgeKeyCB(int32_t type, paf::ui::Handler *self, paf::ui::Ev
 {
 	(void)type;
 	(void)self;
-	if (userdata != NULL && static_cast<uint8_t>(e->m_data[0]) == 3) {
+	if (userdata != NULL && static_cast<uint8_t>(e->GetDetail()) == 3) {
 		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(userdata);
 		w->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
 	}
@@ -413,7 +413,7 @@ static void FocusRightEdgeKeyCB(int32_t type, paf::ui::Handler *self, paf::ui::E
 {
 	(void)type;
 	(void)self;
-	if (userdata != NULL && static_cast<uint8_t>(e->m_data[0]) == 4) {
+	if (userdata != NULL && static_cast<uint8_t>(e->GetDetail()) == 4) {
 		paf::ui::Widget *w = static_cast<paf::ui::Widget *>(userdata);
 		w->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
 	}
@@ -424,8 +424,8 @@ static void HeaderToggleButtonCB(int32_t type, paf::ui::Handler *self, paf::ui::
 {
 	(void)type;
 	(void)self;
-	if (userdata != NULL && static_cast<uint8_t>(e->m_data[0]) == 4)
-		ImeCandidateView::GetInstance()->HasCandidateSelection();
+	if (userdata != NULL && static_cast<uint8_t>(e->GetDetail()) == 4)
+		ImeGetCandidateView()->ResetPage();
 }
 
 static void FocusDownSpaceCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
@@ -435,7 +435,7 @@ static void FocusDownSpaceCB(int32_t type, paf::ui::Handler *self, paf::ui::Even
 	(void)self;
 	(void)userdata;
 	ImeCandidateView *cand = ImeGetCandidateView();
-	if (static_cast<uint8_t>(e->m_data[0]) == 1 && cand->GetAnimState() == 0) {
+	if (static_cast<uint8_t>(e->GetDetail()) == 1 && cand->GetAnimState() == 0) {
 		ImeFramework *fw = ImeGetFramework();
 		if (fw != NULL)
 			fw->SendUnitInitEvents(0x10003);
