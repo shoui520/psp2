@@ -32,7 +32,7 @@ int IwnnStrCmp(const uint16_t *a, const uint16_t *b)
 	return (int16_t)(pa[0] - pb[0]);
 }
 
-int IwnnStrNCmp(const uint16_t *a, const uint16_t *b, int16_t maxLen)
+int IwnnStrNCmp(const uint16_t *a, const uint16_t *b, uint16_t maxLen)
 {
 	uint16_t rem = (uint16_t)maxLen;
 

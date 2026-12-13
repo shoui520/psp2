@@ -262,9 +262,10 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	uint32_t prev = rawPrev & 0x71EFFu;
 	uint32_t justPressed = cur & ~prev;
 
+	ImeFramework *fw = m_framework;
 	if (justPressed != 0) {
 		m_pendingKeys = justPressed;
-		if ((justPressed & 0xFFFFEFFFu) != 0 && m_framework->IsKeyInputActive()) {
+		if ((justPressed & 0xFFFFEFFFu) != 0 && fw->IsKeyInputActive()) {
 			PushTapEvent(m_framework, 0x10014);
 			m_framework->m_lastKeyMask = cur;
 			return;
@@ -277,12 +278,12 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	uint32_t rising = diff & cur;
 	uint32_t falling = diff & prev;
 	if (enterFlag != 0 && cancelFlag != 0) {
-		uint16_t pending = static_cast<uint16_t>(m_pendingKeys);
+		uint32_t pending = m_pendingKeys;
 		enterFlag &= pending;
 		cancelFlag &= pending;
 	}
 
-	uint32_t acceptMask = m_framework->QueryState(6) ? 16u : 32u;
+	uint32_t acceptMask = fw->QueryState(6) ? 16u : 32u;
 	uint32_t acceptPressed = rising & acceptMask;
 	uint32_t cancelPressed;
 	if (m_isDolce) {
@@ -448,8 +449,9 @@ void ImeFramework::OpenScene()
 	m_dummyFocusPlane = new (g_imeHeap) DummyFocusPlane(m_scene, NULL);
 }
 
-void ImeFramework::Start()
+int ImeFramework::Start()
 {
+	int result = 0;
 	ImeUiInitialize();
 	paf::job::JobQueue::Option opt;
 	opt.stackSize = 0x4000;
@@ -540,6 +542,7 @@ void ImeFramework::Start()
 		m_dummyFocusPlane = NULL;
 	}
 	m_started = true;
+	return result;
 }
 
 void ImeFramework::CloseSceneImmediate()
@@ -1449,14 +1452,15 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 
 	/* a keyboard typed recently: open in the keyboard's language */
 	bool hidActive = m_hidKeyboard->IsRecentEvent();
-	ImeLanguageDescriptor hidLang(m_hidKeyboard->m_keyboard.m_lastLang);
+	ImeLanguageDescriptor activeReq(0);
+	ImeLanguageDescriptor hidLang(0);
+	hidLang = m_hidKeyboard->m_keyboard.m_lastLang;
 	const ImeLanguageDescriptor &hidUnitLang = m_unitPool->ResolveLanguage(hidLang);
 
 	/* the keyboard's language has no unit of its own here */
-	bool hidLangMissing = false;
-	if (hidUnitLang.GetLanguageId() != hidLang.GetLanguageId() ||
-	    (m_openParam.type != 0 && m_openParam.type != 4))
-		hidLangMissing = true;
+	bool hidLangMissing =
+		(hidUnitLang.GetLanguageId() != hidLang.GetLanguageId() ||
+		 (m_openParam.type != 0 && m_openParam.type != 4));
 	if (!hidLangMissing && hidUnitLang.GetLanguageId() == hidLang.GetLanguageId() &&
 	    hidUnitLang.GetLanguageId() == 41) {
 		bool subModeDiffers = false;
@@ -1466,7 +1470,6 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 	}
 	m_hidKeyboard->SetKeymapEnabled(hidLangMissing);
 
-	ImeLanguageDescriptor activeReq(0);
 	if (hidActive)
 		activeReq = hidLang;
 	else
@@ -1489,7 +1492,7 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 	m_aborted = false;
 	m_state = 0;
 
-	if (prevLang.value != unit->m_ui->m_lang.value && prevLang.value != 0) {
+	if (prevLang.value != m_currentUnit->m_ui->m_lang.value && prevLang.value != 0) {
 		ImeUnit *oldUnit = m_unitPool->GetOrCreateUnit(prevLang);
 		oldUnit->BindCandidateEvents(false);
 	}
@@ -1514,13 +1517,14 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 		unit->m_ui->UpdateCandidateLayout(0);
 	}
 
+	paf::memory::HeapAllocator *heap = g_imeHeap;
 	if (isOpen) {
 		paf::common::SharedPtr<paf::job::JobItem> job(
-			new (g_imeHeap) ImeOpenAnimationJobItem(this, unit));
+			new (heap) ImeOpenAnimationJobItem(this, unit));
 		m_setupJobQueue->Enqueue(job);
 	} else {
 		paf::common::SharedPtr<paf::job::JobItem> job(
-			new (g_imeHeap) ImeUnitPreparationJobItem(this, unit));
+			new (heap) ImeUnitPreparationJobItem(this, unit));
 		m_setupJobQueue->Enqueue(job);
 		if (m_openParam.focusShown != 0)
 			paf::Framework::Instance()->GetEnvironmentInstance()->ShowFocus(-1);

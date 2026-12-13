@@ -149,6 +149,7 @@ public:
 		: paf::ui::Plane(parent, param),
 		  m_langCount(0)
 	{
+		m_autodelete = false;
 	}
 
 	virtual ~ImeLangIndicatorPlane()
@@ -437,9 +438,10 @@ public:
 			return false;
 
 		if (reinterpret_cast<uintptr_t>(w->m_user_data[0]) == 7) {
-			paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-			m_viewFocus1.set_x(w->GetPos(0, NULL, zero).extract_x());
-			m_viewFocus1.set_y(w->GetPos(0, NULL, zero).extract_y());
+			m_viewFocus1.set_x(
+				w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x());
+			m_viewFocus1.set_y(
+				w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
 			DoEvent(0x30000009, e);
 			return false;
 		}
@@ -447,15 +449,18 @@ public:
 		if (static_cast<int32_t>(GetSize(0)->extract_x()) < 960) {
 			uint32_t tag = reinterpret_cast<uintptr_t>(w->m_user_data[0]);
 			if (tag == 2) {
-				m_viewFocus0.set_x(GetSize(0)->extract_x() * 0.5f - 100.0f);
-				m_viewFocus0.set_y(0.0f);
+				paf::math::v2 vf(0.0f, 0.0f);
+				vf.set_x(GetSize(0)->extract_x() * 0.5f - 100.0f);
+				m_viewFocus0 = vf;
 			} else if (tag == 47 || tag == 65295 || tag == 64 || tag == 65312 || tag == 65537) {
 				m_viewFocus0.set_x(-450.0f);
-				m_viewFocus0.set_y(w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
+				m_viewFocus0.set_y(
+					w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
 			} else {
-				paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-				m_viewFocus0.set_x(w->GetPos(0, NULL, zero).extract_x());
-				m_viewFocus0.set_y(w->GetPos(0, NULL, zero).extract_y());
+				m_viewFocus0.set_x(
+					w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x());
+				m_viewFocus0.set_y(
+					w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
 			}
 			DoEvent(0x30000008, e);
 		} else if (reinterpret_cast<uintptr_t>(w->m_user_data[0]) == 2) {
@@ -1971,19 +1976,15 @@ void ImeCandidatePanel::ResetEntriesImmediate()
 				GetSlotTextObj(static_cast<uint32_t>(i))->m_color = 0;
 				GetSlotTextObj(static_cast<uint32_t>(i))->SetLayoutAttribute(
 					paf::graph::TextLayoutAttribute_Ellipsis, false);
-				{
-					paf::wstring emptyStr;
-					emptyStr.assign(L"", sce_paf_wcslen(L""));
-					GetSlotTextObj(static_cast<uint32_t>(i))->SetString(emptyStr);
-				}
+				GetSlotTextObj(static_cast<uint32_t>(i))->SetString(paf::wstring(L""));
 				GetSlotTextObj(static_cast<uint32_t>(i))->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
 			}
 		}
 
-		paf::math::v2 vf = m_scrollView->GetViewFocus();
+		float vfX = m_scrollView->GetViewFocus().extract_x();
 		float svW = m_scrollView->GetSize(0)->extract_x();
 		m_buttonsContainer->HandleHorizontalSwipe(
-			static_cast<int>(vf.extract_x() - svW * 0.5f),
+			static_cast<int>(vfX - svW * 0.5f),
 			static_cast<int>(m_isSymbolMode ? m_entryCount * 2 : m_entryCount));
 
 		if (m_fadeTimerTicks < 0)
@@ -2008,11 +2009,7 @@ void ImeCandidatePanel::ResetEntriesImmediate()
 			GetSlotTextObj(static_cast<uint32_t>(i))->m_color = 0;
 			GetSlotTextObj(static_cast<uint32_t>(i))->SetLayoutAttribute(
 				paf::graph::TextLayoutAttribute_Ellipsis, false);
-			{
-				paf::wstring emptyStr;
-				emptyStr.assign(L"", sce_paf_wcslen(L""));
-				GetSlotTextObj(static_cast<uint32_t>(i))->SetString(emptyStr);
-			}
+			GetSlotTextObj(static_cast<uint32_t>(i))->SetString(paf::wstring(L""));
 			GetSlotTextObj(static_cast<uint32_t>(i))->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
 		}
 		for (int32_t i = 0; i < static_cast<int32_t>(m_buttonsContainer->m_children.size()); ++i) {
@@ -2788,7 +2785,7 @@ void ImeCandidatePanel::MoveRowDown()
 	for (uint32_t i = 0; i < m_entryCount; ++i) {
 		float rowY = GetSlotTextObj(i)->m_pos.extract_y();
 		float rightEdge = GetSlotTextObj(i)->m_pos.extract_x() + GetSlotTextObj(i)->m_size.extract_x() * 0.5f;
-		if (targetY >= rowY) {
+		if (!(rowY > targetY)) {
 			if (curObj->m_pos.extract_x() < rightEdge) {
 				targetIdx = i;
 				break;
@@ -2889,6 +2886,7 @@ void ImeCandidatePanel::MoveCandidateFocusLinear(bool prev)
 		return;
 
 	paf::ui::Widget::CreateParam cp;
+	cp.m_create_drawobj = false;
 	if (!prev) {
 		++m_focusIndex;
 		if (static_cast<uint32_t>(m_focusIndex) >= m_entryCount) {
@@ -3488,18 +3486,21 @@ void ImeCandidateView::InitScene(paf::ui::Widget *scene)
 	title->m_hit_detect_mode = 2;
 
 	paf::graph::DrawObj *titleObj = title->GetDrawObj(0);
-	titleObj->m_draw_style.lighting = 0;
-	paf::graph::DrawStyle &subStyle = m_subHeaderText->GetDrawObj(0)->m_draw_style;
-	paf::graph::DrawStyle titleStyle = titleObj->m_draw_style;
-	subStyle.blend = titleStyle.blend;
-	subStyle.depth = titleStyle.depth;
-	subStyle.lighting = titleStyle.lighting;
-	subStyle.face_cull = titleStyle.face_cull;
-	subStyle.scissor = titleStyle.scissor;
-	subStyle.deepen_color = titleStyle.deepen_color;
-	subStyle.reduce_transparency = titleStyle.reduce_transparency;
-	subStyle.surface_draw = titleStyle.surface_draw;
-	subStyle.unused_bits = titleStyle.unused_bits;
+	paf::graph::DrawStyle ds = titleObj->m_draw_style;
+	ds.lighting = 0;
+	titleObj->m_draw_style = ds;
+	paf::graph::DrawObj *subObj = m_subHeaderText->GetDrawObj(0);
+	paf::graph::DrawStyle subDs = subObj->m_draw_style;
+	ds.blend = subDs.blend;
+	ds.depth = subDs.depth;
+	ds.lighting = subDs.lighting;
+	ds.face_cull = subDs.face_cull;
+	ds.scissor = subDs.scissor;
+	ds.deepen_color = subDs.deepen_color;
+	ds.reduce_transparency = subDs.reduce_transparency;
+	ds.surface_draw = subDs.surface_draw;
+	ds.lighting = 0;
+	subObj->m_draw_style.m_value = (subObj->m_draw_style.m_value & ~0x3FFFFU) | (ds.m_value & 0x3FFFFU);
 
 	ApplyLayout(0);
 

@@ -491,7 +491,7 @@ extern const struct IwnnScoreTable g_iwnnDefaultScoreTable;
 /* String helpers (iwnn_str.c) */
 uint16_t *IwnnStrCpy(uint16_t *dst, const uint16_t *src);
 int IwnnStrCmp(const uint16_t *a, const uint16_t *b);
-int IwnnStrNCmp(const uint16_t *a, const uint16_t *b, int16_t maxLen);
+int IwnnStrNCmp(const uint16_t *a, const uint16_t *b, uint16_t maxLen);
 int IwnnCharStrLen(const uint16_t *s);
 int IwnnCharStrNCmp(const uint16_t *a, const uint16_t *b, int16_t charCount);
 uint16_t *IwnnCharStrNCpy(uint16_t *dst, const uint16_t *src, int16_t charCount);

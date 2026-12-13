@@ -158,7 +158,7 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 							  int8_t idx, uint16_t *dst,
 							  int maxBytes)
 {
-	int16_t count = 1;
+	uint16_t count = 1u;
 	int totalLen = 0;
 	int remBytes = maxBytes;
 	int targetIdx = 0;
@@ -196,41 +196,35 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 		uint32_t poolTag = res->wordIdx & 0xF0u;
 
 		if (poolTag == 0x10u) {
-			count = (int16_t)state->clauseResultCount;
+			count = state->clauseResultCount;
 			arr = state->clauseResults;
 		} else if (poolTag == 0x20u) {
-			count = (int16_t)state->phraseResultCount;
+			count = state->phraseResultCount;
 			arr = state->phraseResults;
 		}
 	}
 
-	if (count > 0) {
-		uint16_t rem = (uint16_t)(count - 1);
-		for (;;) {
-			if (arr->stem.dicData != NULL) {
-				dicType = GetResultDicType(arr);
-				if (arr->stem.addInfo[targetIdx] != NULL ||
-				    dicType == IWNN_DIC_TYPE_COMPRESSED ||
-				    dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
-				    dicType == 0x000E0000u ||
-				    dicType == 0x000E0001u) {
-					int len = IwnnGetWordSubInfo(state, arr, (int8_t)idx, dst, remBytes);
-					if (len < 0)
-						return len;
-					remBytes -= 2 * len;
-					totalLen += len;
-					dst += len;
-				} else {
-					dst[0] = 0;
-				}
+	while ((int)count-- > 0) {
+		if (arr->stem.dicData != NULL) {
+			dicType = GetResultDicType(arr);
+			if (arr->stem.addInfo[targetIdx] != NULL ||
+			    dicType == IWNN_DIC_TYPE_COMPRESSED ||
+			    dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
+			    dicType == 0x000E0000u ||
+			    dicType == 0x000E0001u) {
+				int len = IwnnGetWordSubInfo(state, arr, (int8_t)idx, dst, remBytes);
+				if (len < 0)
+					return len;
+				remBytes -= 2 * len;
+				totalLen += len;
+				dst += len;
 			} else {
 				dst[0] = 0;
 			}
-			++arr;
-			if ((int16_t)rem <= 0)
-				break;
-			rem = (uint16_t)(rem - 1u);
+		} else {
+			dst[0] = 0;
 		}
+		++arr;
 	}
 	return totalLen;
 }

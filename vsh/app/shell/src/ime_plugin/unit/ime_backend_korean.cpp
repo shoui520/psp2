@@ -405,7 +405,7 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 		if (len != 0u)
 			prevLast = history[len - 1u];
 
-		for (uint16_t i = 0; i < historyCap; ++i)
+		for (int i = 0; i < historyCap; ++i)
 			backupHistory[i] = history[i];
 		backupLen = len;
 		backupCap = cap;
@@ -498,7 +498,7 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 
 		if (phase == 7) {
 			uint32_t popped = 0;
-			if (history != NULL && historyLen != 0u) {
+			if (history != NULL && historyLen > 0) {
 				--historyLen;
 				popped = history[historyLen];
 				history[historyLen] = 0;
@@ -507,11 +507,11 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 			RebuildSlots();
 			uint16_t curCap = historyCap;
 			uint32_t *curHist = history;
-			for (uint16_t i = 0; i < historyCap; ++i)
+			for (int i = 0; i < historyCap; ++i)
 				history[i] = 0;
 			historyLen = 0;
 			if (curHist != NULL) {
-				if (curCap > 0u) {
+				if (curCap > 0) {
 					curHist[0] = splitCho;
 					historyLen = 1;
 				}
@@ -523,10 +523,10 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 		}
 		if (phase == 8) {
 			uint16_t curCap = historyCap;
-			for (uint16_t i = 0; i < historyCap; ++i)
+			for (int i = 0; i < historyCap; ++i)
 				history[i] = 0;
 			historyLen = 0;
-			if (history != NULL && curCap > 0u) {
+			if (history != NULL && curCap > 0) {
 				history[0] = jamo;
 				historyLen = 1;
 			}
@@ -643,10 +643,11 @@ void ImeKoreanBackend::OnKeyChar(uint16_t ch)
 			}
 			m_framework->CommitCurrent();
 			m_isPredictionReady = true;
+			m_framework->OnInsertChar(ch);
 		} else {
 			m_isPredictionReady = false;
+			m_framework->OnInsertChar(ch);
 		}
-		m_framework->OnInsertChar(ch);
 		m_reading.ZeroBuffer();
 		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
 		m_composer.ResetAll();
@@ -1091,7 +1092,8 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 		uint16_t *outPtr;
 		uint16_t outLen;
 		if (ProcessKeyInput(ch, &outPtr, &outLen) != 0) {
-			if (*m_framework->GetPreedit()->Data() == '.') {
+			const uint16_t *curPreedit = m_framework->GetPreedit()->Data();
+			if (curPreedit[0] == '.') {
 				ImeString *fwPreedit = m_framework->GetPreedit();
 				if (m_dic != NULL && fwPreedit->Data() != NULL) {
 					m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);

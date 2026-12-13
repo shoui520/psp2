@@ -156,7 +156,7 @@ extern paf::math::v4 g_lastFocusBoxCenter;
 extern paf::math::v4 g_lastFocusBoxSize;
 extern int g_bestFocusScore;
 extern int g_focusTargetChar;
-extern SceUInt32 g_focusTargetKeyCode;
+extern SceInt32 g_focusTargetKeyCode;
 
 void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 			   void *userdata);

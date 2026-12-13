@@ -195,7 +195,7 @@ public:
 	virtual void OnDicReload2();
 	virtual paf::job::JobQueue *GetPredictionJobQueue();
 
-	void Start();
+	int Start();
 	void Stop();
 	void Destroy();
 	void OpenScene();

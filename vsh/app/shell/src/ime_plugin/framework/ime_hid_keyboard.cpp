@@ -680,6 +680,7 @@ void ImeHidKeyboard::ProcessReports()
 	}
 
 	paf::list<ImeHidKeyEvent> reportEvents;
+	reportEvents.clear();
 	bool sawReport = false;
 	for (int dev = 0; dev < m_numKeyboards; ++dev) {
 		SceHidKeyboardReport reports[16];
@@ -689,19 +690,19 @@ void ImeHidKeyboard::ProcessReports()
 			const SceHidKeyboardReport &rep = reports[r];
 			bool newer = sawReport ? (rep.timestamp >= s_lastReportTimestamp[dev])
 					       : (rep.timestamp > s_lastReportTimestamp[dev]);
+			ImeHidKeyEvent baseEv;
 			if (rep.error != 0 || !newer)
 				continue;
 
 			bool modsIncreased = (s_lastModifiers < rep.modifiers[0]);
 			s_lastReportTimestamp[dev] = rep.timestamp;
 
-			ImeHidKeyEvent baseEv;
 			baseEv.deviceIdx = dev;
 			bool isRelease = (rep.error == 0 && rep.keycodes[0] == 0 && !modsIncreased);
 			baseEv.keyAction = isRelease ? 1 : 0;
 			s_lastModifiers = rep.modifiers[0];
 
-			if (isRelease) {
+			if (baseEv.keyAction == 1) {
 				m_enumDirty = true;
 				baseEv.modifiers = rep.modifiers[0];
 				baseEv.leds = rep.modifiers[1];
@@ -727,8 +728,10 @@ void ImeHidKeyboard::ProcessReports()
 	     it != reportEvents.end(); ++it) {
 		ImeHidKeyEvent &ev = *it;
 		if (ev.keyAction == 1 && m_pendingEvent.rawKeyCode != -1) {
-			ImeHidKeyEvent synth = m_pendingEvent;
-			ev = synth;
+			{
+				ImeHidKeyEvent synth = m_pendingEvent;
+				ev = synth;
+			}
 			ev.keyAction = 1;
 			ResetHidEvent(m_pendingEvent);
 			m_pendingEvent.timestampMs = 0;
@@ -760,27 +763,28 @@ void ImeHidKeyboard::ProcessReports()
 			}
 		}
 
-		if (ev.keyAction != 0) {
-			m_pendingEvents.clear();
-			ResetHidEvent(m_pendingEvent);
-			m_repeating = false;
-			m_pollTimer->m_active = false;
-			paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
-		} else {
-			m_pendingEvent = ev;
+		if (ev.keyAction == 0) {
+			ImeHidKeyEvent pendingCopy = ev;
+			m_pendingEvent = pendingCopy;
 			m_enumDirty = false;
+			m_pollTimer->m_interval = m_repeatInitialDelay;
 			if (m_pollTimer->m_active) {
 				m_pollTimer->m_active = false;
 				m_pollTimer->m_tick = 0;
 				paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
 			}
 			m_pollTimer->m_tick = 0;
-			m_pollTimer->m_interval = m_repeatInitialDelay;
 			m_pollTimer->m_active = true;
 			m_pollTimer->m_timer->m_repeat = paf::Timer::REPEAT_NONE;
 			m_pollTimer->m_timer->m_repeat_count = -1;
 			paf::TimerListenerList::ListenerParam param(m_pollTimer, true, NULL, NULL);
 			paf::TimerListenerList::s_default_list->Register(param);
+		} else {
+			m_pendingEvents.clear();
+			ResetHidEvent(m_pendingEvent);
+			m_repeating = false;
+			m_pollTimer->m_active = false;
+			paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
 		}
 	}
 }

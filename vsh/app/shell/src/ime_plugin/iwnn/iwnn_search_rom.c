@@ -554,7 +554,7 @@ static int IwnnRomStepForward(const struct IwnnSearchKey *key, struct IwnnWordSt
 	const uint8_t *areaEnd;
 	uint32_t rel;
 	int16_t bestScore = -1;
-	uint32_t bestRel = 0;
+	uint32_t bestRel = 0xFFFFFFFFu;
 	const uint8_t *startNode;
 	uint8_t wrapped = 0;
 
@@ -783,7 +783,7 @@ static int IwnnRomPredictGetScore(const uint8_t *candBase, uint32_t areaEndAbs,
 	uint32_t rel = slot->candBest;
 	const uint8_t *dicBytes;
 	int16_t bestScore = -1;
-	uint32_t bestRel = 0;
+	uint32_t bestRel = 0xFFFFFFFFu;
 	const uint8_t *curNode;
 	const uint8_t *startNode;
 	const uint8_t *leafEnd;
@@ -976,39 +976,36 @@ static int IwnnRomPredictFindBestLeaf(const uint16_t *keyYomi, const uint8_t *ma
 {
 	uint32_t endOff = fallbackOff;
 	const uint8_t *endPtr;
-	int doWalk = 1;
 
-	if (keyYomi[0] != 0) {
-		if ((matchedNode[0] & 0x40u) == 0)
-			doWalk = 0;
-		else
+	if (keyYomi[0] == 0 || (matchedNode[0] & 0x40u) != 0) {
+		if (keyYomi[0] != 0)
 			walkNode = matchedNode + ReadTrieChildStep(matchedNode, childBits);
-	}
-	while (doWalk && (uintptr_t)walkNode < candBaseAbs) {
-		uint32_t bitPos;
-		uint32_t symBits;
-		if ((walkNode[0] & 0x80u) != 0) {
-			if ((walkNode[0] & 0x40u) != 0) {
-				walkNode += ReadTrieChildStep(walkNode, childBits);
-				continue;
+		while ((uintptr_t)walkNode < candBaseAbs) {
+			uint32_t bitPos;
+			uint32_t symBits;
+			if ((walkNode[0] & 0x80u) != 0) {
+				if ((walkNode[0] & 0x40u) != 0) {
+					walkNode += ReadTrieChildStep(walkNode, childBits);
+					continue;
+				}
+				if ((walkNode[0] & 0x20u) == 0)
+					return IWNN_MAKE_ERR(0x22, 0x62);
+				bitPos = ((walkNode[0] & 0x10u) != 0) ? 8u : 4u;
+				endOff = ReadBitWord(walkNode, (uint16_t)bitPos, leafBits);
+				break;
 			}
-			if ((walkNode[0] & 0x20u) == 0)
-				return IWNN_MAKE_ERR(0x22, 0x62);
-			bitPos = ((walkNode[0] & 0x10u) != 0) ? 8u : 4u;
-			endOff = ReadBitWord(walkNode, bitPos, leafBits);
-			break;
+			bitPos = 4u;
+			symBits = 8u;
+			if ((walkNode[0] & 0x10u) != 0) {
+				bitPos = 8u;
+				symBits = 8u * (uint8_t)((walkNode[0] & 0x0Fu) + 2u);
+			}
+			if ((walkNode[0] & 0x40u) != 0)
+				bitPos += childBits;
+			if ((walkNode[0] & 0x20u) != 0)
+				bitPos += leafBits;
+			walkNode += (uint8_t)((bitPos + symBits + 7u) >> 3);
 		}
-		bitPos = 4u;
-		symBits = 8u;
-		if ((walkNode[0] & 0x10u) != 0) {
-			bitPos = 8u;
-			symBits = 8u * (uint8_t)((walkNode[0] & 0x0Fu) + 2u);
-		}
-		if ((walkNode[0] & 0x40u) != 0)
-			bitPos += childBits;
-		if ((walkNode[0] & 0x20u) != 0)
-			bitPos += leafBits;
-		walkNode += (uint8_t)((bitPos + symBits + 7u) >> 3);
 	}
 
 	endPtr = (const uint8_t *)(uintptr_t)candBaseAbs + endOff;
@@ -1906,24 +1903,23 @@ static int IwnnRomDecodeString(const uint8_t *dicBytes, const uint8_t *nodePtr,
 	int8_t charWidth = (int8_t)dicBytes[71];
 	const uint8_t *charTbl = &dicBytes[IwnnReadBe32(&dicBytes[66])];
 	uint8_t *dstBytes = (uint8_t *)(void *)dst;
-	uint16_t written = 0;
+	uint16_t written;
 
 	if ((int16_t)dicBytes[70] != 0) {
 		uint16_t i;
+		written = 0;
 		for (i = 0; i < rawLen; ++i) {
 			const uint8_t *entry = &charTbl[(int)src[i] * charWidth - charWidth];
 			if (charWidth == 2) {
 				uint16_t k;
 				if (((uint32_t)written + 2u) * 2u > maxBytes)
 					return maxBytes;
-				k = 1;
-				do {
+				for (k = 1; k > 0; --k) {
 					dstBytes[2u * written] = entry[0];
 					dstBytes[2u * written + 1u] = entry[1];
 					entry += 2;
 					written = (uint16_t)(written + 1u);
-					--k;
-				} while (k > 0);
+				}
 			} else {
 				if (((uint32_t)written + 2u) * 2u > maxBytes)
 					return maxBytes;

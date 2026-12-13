@@ -1077,8 +1077,8 @@ void ImeJapaneseBackend::OpenBackend()
 {
 	m_mutex.Lock();
 	m_maxCand = 100;
-	m_hasConfirmed = false;
 	m_isPredictionReady = false;
+	m_hasConfirmed = false;
 	m_converter = new (ImeGetHeap()) ImeJpKanaConverter(m_framework);
 
 	m_candStore.Allocate();

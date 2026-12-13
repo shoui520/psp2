@@ -18,13 +18,19 @@ struct IwnnCandDicParam {
 	uint8_t tailPad[4];
 };
 
-static uint16_t StepUtf16Units(const uint16_t *p)
+static const uint8_t s_highSurrogateFirst[2] = { 0xD8, 0x00 };
+static const uint8_t s_highSurrogateLast[2] = { 0xDB, 0xFF };
+
+static inline uint16_t StepUtf16Units(const uint16_t *p)
 {
 	const uint8_t *b = (const uint8_t *)p;
+	uint16_t units = 1u;
 
-	if (b[0] >= 0xD8u && b[0] <= 0xDBu && p[1] != 0u)
-		return 2u;
-	return 1u;
+	if ((b[0] > 0xD8u || (b[0] == 0xD8u && b[1] >= s_highSurrogateFirst[1])) &&
+	    (b[0] < 0xDBu || (b[0] == 0xDBu && b[1] <= s_highSurrogateLast[1]))) {
+		units = (p[1] != 0u) ? 2u : 1u;
+	}
+	return units;
 }
 
 static int TestConnectBit(const uint8_t *bitmap, uint16_t pos)
@@ -96,11 +102,11 @@ static inline void PrepareAssocDicSets(struct IwnnDicSet *foreSet, struct IwnnDi
 
 		switch (info->type) {
 		case IWNN_DIC_MEM_ROM:
-			IwnnCopyDicInfo(&foreSet->dic[i], info, 0);
-			continue;
+			dicType = 0x00000000u;
+			break;
 		case IWNN_DIC_MEM_RAM:
-			IwnnCopyDicInfo(&gijiSet->dic[i], info, 0);
-			continue;
+			dicType = 0x00000001u;
+			break;
 		case IWNN_DIC_MEM_EXTFILE:
 			dicType = hdr[0];
 			break;
@@ -157,11 +163,11 @@ static inline void PrepareConvDicSets(struct IwnnClassState *state,
 
 		switch (info->type) {
 		case IWNN_DIC_MEM_ROM:
-			IwnnCopyDicInfo(&frontSet->dic[i], info, 0);
-			continue;
+			dicType = 0x00000000u;
+			break;
 		case IWNN_DIC_MEM_RAM:
-			IwnnCopyDicInfo(&backSet->dic[i], info, 0);
-			continue;
+			dicType = 0x00000001u;
+			break;
 		case IWNN_DIC_MEM_EXTFILE:
 			dicType = hdr[0];
 			break;
@@ -200,50 +206,61 @@ static void AssocInsertSort(struct IwnnAssocHeader *assoc, int16_t idx)
 {
 	struct IwnnStemBeamEntry cur = assoc->stems[idx];
 	uint16_t curLen = (uint16_t)(cur.lenAndState & 0x7Fu);
-	int16_t curScore = (int16_t)(cur.score - 1000);
+	int32_t curScore = (int32_t)cur.score - 1000;
+	int prevIdx = (idx != 0) ? (idx - 1) : 0;
+	const struct IwnnStemBeamEntry *prev = &assoc->stems[prevIdx];
+	uint16_t prevLen = (uint16_t)(prev->lenAndState & 0x7Fu);
+	int32_t prevScore = (int32_t)prev->score - 1000;
 
-	if (idx != 0) {
-		const struct IwnnStemBeamEntry *prev = &assoc->stems[idx - 1];
-		uint16_t prevLen = (uint16_t)(prev->lenAndState & 0x7Fu);
-		int16_t prevScore = (int16_t)(prev->score - 1000);
-
-		if (curLen >= prevLen && (curLen != prevLen || curScore >= prevScore)) {
-			int16_t j = (int16_t)(idx - 1);
-
-			while (j >= 0) {
-				struct IwnnStemBeamEntry *e = &assoc->stems[j];
-				uint16_t eLen = (uint16_t)(e->lenAndState & 0x7Fu);
-				int16_t eScore = (int16_t)(e->score - 1000);
-
-				if (curLen < eLen || (curLen == eLen && curScore <= eScore)) {
-					assoc->stems[j + 1] = cur;
-					return;
-				}
-				assoc->stems[j + 1] = *e;
-				--j;
-			}
-			assoc->stems[0] = cur;
-			return;
-		}
-	}
-
-	{
-		uint16_t total = assoc->stemCount;
+	if (idx == 0 || curLen < prevLen || (curLen == prevLen && curScore < prevScore)) {
 		int16_t j = (int16_t)(idx + 1);
 
-		while ((uint16_t)j < total) {
+		while ((uint16_t)j < assoc->stemCount) {
 			struct IwnnStemBeamEntry *e = &assoc->stems[j];
 			uint16_t eLen = (uint16_t)(e->lenAndState & 0x7Fu);
-			int16_t eScore = (int16_t)(e->score - 1000);
+			int32_t eScore = (int32_t)e->score - 1000;
 
 			if (curLen > eLen || (curLen == eLen && curScore > eScore)) {
-				assoc->stems[j - 1] = cur;
-				return;
+				e[-1].posAndFlags = cur.posAndFlags;
+				e[-1].lenAndState = cur.lenAndState;
+				e[-1].score = cur.score;
+				break;
 			}
-			assoc->stems[j - 1] = *e;
+			e[-1].posAndFlags = e->posAndFlags;
+			e[-1].lenAndState = e->lenAndState;
+			e[-1].score = e->score;
 			++j;
 		}
-		assoc->stems[total - 1u] = cur;
+		if ((uint16_t)j >= assoc->stemCount) {
+			struct IwnnStemBeamEntry *tail = &assoc->stems[assoc->stemCount - 1u];
+			tail->posAndFlags = cur.posAndFlags;
+			tail->lenAndState = cur.lenAndState;
+			tail->score = cur.score;
+		}
+	} else {
+		int16_t j = (int16_t)(idx - 1);
+
+		while (j >= 0) {
+			struct IwnnStemBeamEntry *e = &assoc->stems[j];
+			uint16_t eLen = (uint16_t)(e->lenAndState & 0x7Fu);
+			int32_t eScore = (int32_t)e->score - 1000;
+
+			if (curLen < eLen || (curLen == eLen && curScore <= eScore)) {
+				e[1].posAndFlags = cur.posAndFlags;
+				e[1].lenAndState = cur.lenAndState;
+				e[1].score = cur.score;
+				break;
+			}
+			e[1].posAndFlags = e->posAndFlags;
+			e[1].lenAndState = e->lenAndState;
+			e[1].score = e->score;
+			--j;
+		}
+		if (j < 0) {
+			assoc->stems[0].posAndFlags = cur.posAndFlags;
+			assoc->stems[0].lenAndState = cur.lenAndState;
+			assoc->stems[0].score = cur.score;
+		}
 	}
 }
 
@@ -251,22 +268,25 @@ static int AssocAddStem(struct IwnnAssocHeader *assoc, uint8_t replaceOnTie, uin
 {
 	uint16_t count = assoc->stemCount;
 	const struct IwnnStemBeamEntry *cand = &assoc->stems[count];
-	uint16_t candStart = (uint16_t)(cand->posAndFlags & 0x7Fu);
-	uint16_t candEnd = (uint16_t)(cand->lenAndState & 0x7Fu);
+	uint16_t candLenState = cand->lenAndState;
+	uint16_t candEnd = (uint16_t)(candLenState & 0x7Fu);
+	const struct IwnnStemBeamEntry *e = assoc->stems;
 	int16_t foundIdx = -1;
-	int16_t i;
+	uint16_t i;
 
-	for (i = 0; (uint16_t)i < count; ++i) {
-		const struct IwnnStemBeamEntry *e = &assoc->stems[i];
-		uint16_t eEnd = (uint16_t)(e->lenAndState & 0x7Fu);
-		uint16_t eStart = (uint16_t)(e->posAndFlags & 0x7Fu);
+	for (i = 0u; i < count; ++i, ++e) {
+		uint16_t eLenState = e->lenAndState;
+		uint16_t eEnd = (uint16_t)(eLenState & 0x7Fu);
 
 		if (eEnd == candEnd) {
+			uint16_t ePos = e->posAndFlags;
+			uint16_t candPos = cand->posAndFlags;
+
 			if ((!checkHinsi ||
-			     ((e->posAndFlags >> 7) == (cand->posAndFlags >> 7) &&
-			      (e->lenAndState >> 7) == (cand->lenAndState >> 7))) &&
-			    eStart == candStart) {
-				foundIdx = i;
+			     ((ePos >> 7) == (candPos >> 7) &&
+			      (eLenState >> 7) == (candLenState >> 7))) &&
+			    (ePos & 0x7Fu) == (candPos & 0x7Fu)) {
+				foundIdx = (int16_t)i;
 				break;
 			}
 		} else if (eEnd < candEnd) {
@@ -284,11 +304,13 @@ static int AssocAddStem(struct IwnnAssocHeader *assoc, uint8_t replaceOnTie, uin
 
 	{
 		struct IwnnStemBeamEntry *dst = &assoc->stems[foundIdx];
-		int32_t oldScore = (int16_t)dst->score - 1000;
-		int32_t newScore = (int16_t)cand->score - 1000;
+		int32_t newScore = (int32_t)cand->score - 1000;
+		int32_t oldScore = (int32_t)dst->score - 1000;
 
 		if (oldScore < newScore || (replaceOnTie != 0 && oldScore == newScore)) {
-			*dst = *cand;
+			dst->posAndFlags = cand->posAndFlags;
+			dst->lenAndState = cand->lenAndState;
+			dst->score = cand->score;
 			AssocInsertSort(assoc, foundIdx);
 		}
 	}
@@ -298,74 +320,73 @@ static int AssocAddStem(struct IwnnAssocHeader *assoc, uint8_t replaceOnTie, uin
 static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeader *assoc, int16_t idx)
 {
 	struct IwnnWordResult tmp;
-	uint16_t tmpId;
+	int16_t tmpId;
 	int32_t curLen;
 	int32_t curScore;
+	int prevIdx;
+	const struct IwnnWordResult *prev;
+	int32_t prevLen;
+	int32_t prevScore;
 
 	(void)state;
 	if (assoc->singleResultFlag == 1u && idx == 0)
 		return;
 
 	tmp = assoc->results[idx];
-	tmpId = assoc->resultIds[idx];
+	tmpId = (int16_t)assoc->resultIds[idx];
 	curLen = (tmp.stem.yomiInfo & 0x7Fu) + (tmp.fzkYomiInfo & 0x7Fu);
 	curScore = (int16_t)tmp.stem.dicScoreLow - 1000;
 
-	if (idx != 0) {
-		const struct IwnnWordResult *prev = &assoc->results[idx - 1];
-		int32_t prevLen = (prev->stem.yomiInfo & 0x7Fu) + (prev->fzkYomiInfo & 0x7Fu);
-		int32_t prevScore = (int16_t)prev->stem.dicScoreLow - 1000;
+	prevIdx = (idx != 0) ? (idx - 1) : 0;
+	prev = &assoc->results[prevIdx];
+	prevLen = (prev->stem.yomiInfo & 0x7Fu) + (prev->fzkYomiInfo & 0x7Fu);
+	prevScore = (int16_t)prev->stem.dicScoreLow - 1000;
 
-		if (curLen >= prevLen && (curLen != prevLen || curScore >= prevScore)) {
-			int16_t j = (int16_t)(idx - 1);
-
-			while ((j >= 0 && assoc->singleResultFlag == 0u) ||
-			       (j > 0 && assoc->singleResultFlag == 1u)) {
-				struct IwnnWordResult *slot = &assoc->results[j];
-				int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
-				int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
-
-				if (curLen < sLen || (curLen == sLen && curScore <= sScore)) {
-					assoc->results[j + 1] = tmp;
-					assoc->resultIds[j + 1] = tmpId;
-					return;
-				}
-				assoc->results[j + 1] = *slot;
-				assoc->resultIds[j + 1] = assoc->resultIds[j];
-				--j;
-			}
-			if (assoc->singleResultFlag == 1u && j <= 0) {
-				assoc->results[1] = tmp;
-				assoc->resultIds[1] = tmpId;
-			} else {
-				assoc->results[0] = tmp;
-				assoc->resultIds[0] = tmpId;
-			}
-			return;
-		}
-	}
-
-	{
-		uint16_t total = assoc->resultCount;
+	if (idx == 0 || curLen < prevLen || (curLen == prevLen && curScore < prevScore)) {
 		int16_t j = (int16_t)(idx + 1);
 
-		while ((uint16_t)j < total) {
+		while ((uint16_t)j < assoc->resultCount) {
 			struct IwnnWordResult *slot = &assoc->results[j];
 			int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
 			int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
 
 			if (curLen > sLen || (curLen == sLen && curScore > sScore)) {
-				assoc->results[j - 1] = tmp;
-				assoc->resultIds[j - 1] = tmpId;
-				return;
+				slot[-1] = tmp;
+				assoc->resultIds[j - 1] = (uint16_t)tmpId;
+				break;
 			}
-			assoc->results[j - 1] = *slot;
+			slot[-1] = *slot;
 			assoc->resultIds[j - 1] = assoc->resultIds[j];
 			++j;
 		}
-		if ((uint16_t)j >= total) {
-			assoc->results[total - 1u] = tmp;
-			assoc->resultIds[total - 1u] = tmpId;
+		if ((uint16_t)j >= assoc->resultCount) {
+			assoc->results[assoc->resultCount - 1u] = tmp;
+			assoc->resultIds[assoc->resultCount - 1u] = (uint16_t)tmpId;
+		}
+	} else {
+		int16_t j = (int16_t)(idx - 1);
+
+		while ((j >= 0 && assoc->singleResultFlag == 0u) ||
+		       (j > 0 && assoc->singleResultFlag == 1u)) {
+			struct IwnnWordResult *slot = &assoc->results[j];
+			int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
+			int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
+
+			if (curLen < sLen || (curLen == sLen && curScore <= sScore)) {
+				slot[1] = tmp;
+				assoc->resultIds[j + 1] = (uint16_t)tmpId;
+				break;
+			}
+			slot[1] = *slot;
+			assoc->resultIds[j + 1] = assoc->resultIds[j];
+			--j;
+		}
+		if (j < 0 && assoc->singleResultFlag == 0u) {
+			assoc->results[0] = tmp;
+			assoc->resultIds[0] = (uint16_t)tmpId;
+		} else if (j <= 0 && assoc->singleResultFlag == 1u) {
+			assoc->results[1] = tmp;
+			assoc->resultIds[1] = (uint16_t)tmpId;
 		}
 	}
 }
@@ -375,35 +396,44 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 {
 	struct IwnnWordResult *curRes = &assoc->results[assoc->resultCount];
 	uint16_t curIdx;
-	uint16_t dupId;
+	int16_t dupId;
 	int16_t matchIdx;
 	int dedupRes;
 
-	curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xFF00u) | 0x31u);
+	curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xFFF0u) | 1u);
+	curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xFF0Fu) | 0x30u);
 	curIdx = assoc->resultCount;
-	dedupRes = IwnnDedupCandidate(state, &assoc->results[curIdx], assoc->baseLen, &dupId);
-	if (dedupRes >= 0) {
-		if (dedupRes == 1) {
-			uint16_t i;
-			matchIdx = -2;
-			for (i = 0u; i < assoc->resultCount; ++i) {
-				if (assoc->resultIds[i] == dupId) {
-					matchIdx = (int16_t)i;
-					break;
-				}
+	dedupRes = IwnnDedupCandidate(state, &assoc->results[curIdx], assoc->baseLen,
+				      (uint16_t *)&dupId);
+	if (dedupRes < 0) {
+		matchIdx = -2;
+	} else if (dedupRes == 1) {
+		uint16_t i;
+		matchIdx = -2;
+		for (i = 0u; i < assoc->resultCount; ++i) {
+			if ((int16_t)assoc->resultIds[i] == dupId) {
+				matchIdx = (int16_t)i;
+				break;
 			}
-		} else {
-			assoc->resultIds[curIdx] = dupId;
-			matchIdx = -1;
 		}
 	} else {
-		matchIdx = -2;
+		assoc->resultIds[curIdx] = (uint16_t)dupId;
+		matchIdx = -1;
 	}
 
 	if (matchIdx == -2)
 		return 0;
 
-	if (matchIdx >= 0) {
+	if (matchIdx < 0) {
+		uint16_t pushIdx = assoc->resultCount;
+		assoc->resultCount = (uint16_t)(pushIdx + 1u);
+		AssocSortResults(state, assoc, (int16_t)pushIdx);
+		if (assoc->resultCount > IWNN_MAX_CAND_DEDUP)
+			assoc->resultCount = IWNN_MAX_CAND_DEDUP;
+		return 1;
+	}
+
+	{
 		struct IwnnWordResult *dstRes = &assoc->results[matchIdx];
 		int32_t newScore = (int16_t)curRes->stem.dicScoreLow - 1000;
 		int32_t oldScore = (int16_t)dstRes->stem.dicScoreLow - 1000;
@@ -415,15 +445,6 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 			AssocSortResults(state, assoc, matchIdx);
 		}
 		return 0;
-	}
-
-	{
-		uint16_t pushIdx = assoc->resultCount;
-		assoc->resultCount = (uint16_t)(pushIdx + 1u);
-		AssocSortResults(state, assoc, (int16_t)pushIdx);
-		if (assoc->resultCount > IWNN_MAX_CAND_DEDUP)
-			assoc->resultCount = IWNN_MAX_CAND_DEDUP;
-		return 1;
 	}
 }
 
@@ -1255,65 +1276,68 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 {
 	struct IwnnConvClause cur = conv->clauses[idx];
 	uint16_t curYomi = cur.yomiLen;
-	int32_t curScore = cur.score;
-	uint16_t curSingle = (uint16_t)(cur.statusFlags & 0x7Fu);
+	uint16_t prevYomi;
+	const struct IwnnConvClause *prev;
 
-	if (idx > 0) {
-		struct IwnnConvClause *prev = &conv->clauses[idx - 1];
-		uint16_t prevYomi = prev->yomiLen;
-
-		if (curSingle == 1u)
+	if (idx != 0) {
+		prev = &conv->clauses[idx - 1];
+		prevYomi = prev->yomiLen;
+		if ((cur.statusFlags & 0x7Fu) == 1u)
 			curYomi = 0u;
 		else if ((prev->statusFlags & 0x7Fu) == 1u)
 			prevYomi = 0u;
-
-		if (curYomi >= prevYomi && (curYomi != prevYomi || curScore >= prev->score)) {
-			int16_t j = (int16_t)(idx - 1);
-
-			while (j >= 0) {
-				struct IwnnConvClause *e = &conv->clauses[j];
-				uint16_t eYomi = e->yomiLen;
-				uint16_t cYomi = cur.yomiLen;
-
-				if (curSingle == 1u)
-					cYomi = 0u;
-				else if ((e->statusFlags & 0x7Fu) == 1u)
-					eYomi = 0u;
-
-				if (cYomi < eYomi || (cYomi == eYomi && curScore <= e->score)) {
-					conv->clauses[j + 1] = cur;
-					return;
-				}
-				conv->clauses[j + 1] = *e;
-				--j;
-			}
-			conv->clauses[0] = cur;
-			return;
-		}
+	} else {
+		prev = &cur;
+		prevYomi = 1u;
+		curYomi = 0u;
 	}
 
-	{
-		int16_t total = (int16_t)conv->clauseCount;
+	if (idx == 0 || curYomi < prevYomi || (curYomi == prevYomi && cur.score < prev->score)) {
 		int16_t j = (int16_t)(idx + 1);
+		struct IwnnConvClause *e = &conv->clauses[j];
 
-		while (j < total) {
-			struct IwnnConvClause *e = &conv->clauses[j];
-			uint16_t eYomi = e->yomiLen;
+		while (j < (int16_t)conv->clauseCount) {
 			uint16_t cYomi = cur.yomiLen;
+			uint16_t eYomi = e->yomiLen;
 
-			if (curSingle == 1u)
+			if ((cur.statusFlags & 0x7Fu) == 1u)
 				cYomi = 0u;
 			else if ((e->statusFlags & 0x7Fu) == 1u)
 				eYomi = 0u;
 
-			if (cYomi > eYomi || (cYomi == eYomi && curScore > e->score)) {
-				conv->clauses[j - 1] = cur;
-				return;
+			if (cYomi > eYomi || (cYomi == eYomi && cur.score > e->score)) {
+				e[-1] = cur;
+				break;
 			}
-			conv->clauses[j - 1] = *e;
+			e[-1] = *e;
 			++j;
+			++e;
 		}
-		conv->clauses[total - 1] = cur;
+		if (j >= (int16_t)conv->clauseCount)
+			conv->clauses[(int16_t)conv->clauseCount - 1] = cur;
+	} else {
+		int16_t j = (int16_t)(idx - 1);
+		struct IwnnConvClause *e = &conv->clauses[j];
+
+		while (j >= 0) {
+			uint16_t cYomi = cur.yomiLen;
+			uint16_t eYomi = e->yomiLen;
+
+			if ((cur.statusFlags & 0x7Fu) == 1u)
+				cYomi = 0u;
+			else if ((e->statusFlags & 0x7Fu) == 1u)
+				eYomi = 0u;
+
+			if (cYomi < eYomi || (cYomi == eYomi && cur.score <= e->score)) {
+				e[1] = cur;
+				break;
+			}
+			e[1] = *e;
+			--j;
+			--e;
+		}
+		if (j < 0)
+			conv->clauses[0] = cur;
 	}
 }
 
@@ -1321,40 +1345,39 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 {
 	int16_t count = (int16_t)conv->clauseCount;
 	struct IwnnConvClause *cand = &conv->clauses[count];
-	uint16_t candYomi = cand->yomiLen;
-	uint16_t candPos = 0u;
-	int16_t found = -1;
+	const struct IwnnConvClause *e = conv->clauses;
+	int16_t foundIdx = -1;
 	int16_t i;
 
-	if (count > 0 && cand->wordCount == 2u && candYomi < (uint32_t)((int)conv->clauses[0].yomiLen / 3))
+	if (count > 0 && cand->wordCount == 2u &&
+	    (int)cand->yomiLen < (int)conv->clauses[0].yomiLen / 3)
 		return 0;
 
-	if (cand->wordCount != 0u) {
-		const struct IwnnWordResult *lastW = &cand->words[cand->wordCount - 1u];
-		candPos = (uint16_t)(((lastW->fzkYomiInfo & 0x7Fu) != 0u) ?
-				     (lastW->fzkStemInfo >> 7) : (lastW->stem.stemInfo >> 7));
-	}
-
-	for (i = 0; i < count; ++i) {
-		const struct IwnnConvClause *e = &conv->clauses[i];
-		if (e->yomiLen == candYomi) {
+	for (i = 0; i < count; ++i, ++e) {
+		if (e->yomiLen == cand->yomiLen) {
 			uint16_t ePos = 0u;
+			uint16_t candPos = 0u;
 			if (e->wordCount != 0u) {
 				const struct IwnnWordResult *lw = &e->words[e->wordCount - 1u];
 				ePos = (uint16_t)(((lw->fzkYomiInfo & 0x7Fu) != 0u) ?
 						  (lw->fzkStemInfo >> 7) : (lw->stem.stemInfo >> 7));
 			}
+			if (cand->wordCount != 0u) {
+				const struct IwnnWordResult *cw = &cand->words[cand->wordCount - 1u];
+				candPos = (uint16_t)(((cw->fzkYomiInfo & 0x7Fu) != 0u) ?
+						     (cw->fzkStemInfo >> 7) : (cw->stem.stemInfo >> 7));
+			}
 			if (ePos == candPos) {
-				found = i;
+				foundIdx = i;
 				break;
 			}
-		} else if (e->yomiLen < candYomi) {
+		} else if (e->yomiLen < cand->yomiLen) {
 			break;
 		}
 	}
 
-	if (found < 0) {
-		conv->clauseCount = (uint16_t)(count + 1u);
+	if (foundIdx < 0) {
+		conv->clauseCount = (uint16_t)(count + 1);
 		ConvInsertSort(conv, count);
 		if ((int16_t)conv->clauseCount >= 100)
 			conv->clauseCount--;
@@ -1362,20 +1385,22 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 	}
 
 	{
-		struct IwnnConvClause *dst = &conv->clauses[found];
+		struct IwnnConvClause *dst = &conv->clauses[foundIdx];
 		if (dst->score < cand->score) {
-			cand->statusFlags &= ~0x80u;
+			cand->statusFlags &= 0x7Fu;
 			*dst = *cand;
-			ConvInsertSort(conv, found);
+			ConvInsertSort(conv, foundIdx);
 		} else if (dst->score == cand->score) {
 			const struct IwnnWordResult *dw = &dst->words[dst->wordCount - 1u];
 			const struct IwnnWordResult *cw = &cand->words[cand->wordCount - 1u];
-			uint16_t dLen = (uint16_t)((dw->stem.yomiInfo & 0x7Fu) + (dw->fzkYomiInfo & 0x7Fu));
-			uint16_t cLen = (uint16_t)((cw->stem.yomiInfo & 0x7Fu) + (cw->fzkYomiInfo & 0x7Fu));
+			uint16_t dLen = (uint16_t)((dw->stem.yomiInfo & 0x7Fu) +
+						   (dw->fzkYomiInfo & 0x7Fu));
+			uint16_t cLen = (uint16_t)((cw->stem.yomiInfo & 0x7Fu) +
+						   (cw->fzkYomiInfo & 0x7Fu));
 			if (dLen < cLen) {
-				cand->statusFlags &= ~0x80u;
+				cand->statusFlags &= 0x7Fu;
 				*dst = *cand;
-				ConvInsertSort(conv, found);
+				ConvInsertSort(conv, foundIdx);
 			}
 		}
 	}
@@ -2813,8 +2838,11 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 	int totalLen = stemLen + fzkStemLen;
 	uint16_t *dstBuf = (uint16_t *)dst;
 	struct IwnnDicFreq zeroFreq;
+	struct IwnnCandDicParam param;
+	struct IwnnWordResult cur;
+	struct IwnnWordResult next;
 	uint16_t fzkYomiLen;
-	int16_t written = 0;
+	int written;
 
 	if (totalLen > 40)
 		return IWNN_MAKE_ERR(0x0C, 0x36);
@@ -2823,72 +2851,69 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 	if (maxBytes < (uint32_t)((totalLen + 1) * 2))
 		return IWNN_MAKE_ERR(0x14, 0x36);
 
-	zeroFreq.high = 0u;
 	zeroFreq.base = 0u;
-	if (stemLen > 0) {
-		if (res->fzkFlagsLow != 0u) {
-			if (res->fzkFlagsLow == 2u) {
-				sce_paf_wcsncpy((wchar_t *)dstBuf,
-						(const wchar_t *)res->stem.loc.wordPtr, (size_t)stemLen);
-				dstBuf[stemLen] = 0u;
-				written = (int16_t)stemLen;
-			} else {
-				IwnnCustomCandFn fn = (IwnnCustomCandFn)(void *)res->stem.dicData;
-				struct IwnnCandDicParam param;
+	zeroFreq.high = 0u;
+	if (stemLen <= 0) {
+		written = 0;
+	} else if (res->fzkFlagsLow == 0u) {
+		int subTotal;
+		uint16_t totalCopied;
+		int err;
 
-				IwnnResetWordStem((struct IwnnWordStem *)(void *)&param);
-				param.resultBuf = dstBuf;
-				param.word = &res->word;
-				param.maxBytes = maxBytes;
-				written = (int16_t)fn(state, 5, &param);
-				if (written < 0)
-					return IWNN_MAKE_ERR(written, 0x90);
+		err = IwnnGetWordCandidateInternal(state, res, dstBuf, maxBytes);
+		if (err < 0)
+			return err;
+
+		totalCopied = (uint16_t)sce_paf_wcslen((const wchar_t *)dstBuf);
+		subTotal = (int)((res->stem.depth >> 4) & 0xFu);
+		if (subTotal > 1) {
+			uint8_t rem = (uint8_t)(subTotal - 1);
+
+			cur = *res;
+			while ((int)rem > 0) {
+				err = IwnnBuildSubResult(state, &cur, &next, &zeroFreq);
+				if (err < 0)
+					return err;
+				err = IwnnGetWordCandidateInternal(state, &next,
+								   dstBuf + totalCopied,
+								   (uint16_t)(maxBytes - 2u * totalCopied));
+				if (err < 0)
+					return err;
+				totalCopied = (uint16_t)(totalCopied + (uint16_t)err);
+				cur = next;
+				--rem;
 			}
-		} else {
-			uint8_t subTotal;
-			uint16_t totalCopied;
-			int err;
-
-			err = IwnnGetWordCandidateInternal(state, res, dstBuf, maxBytes);
-			if (err < 0)
-				return err;
-
-			totalCopied = (uint16_t)sce_paf_wcslen((const wchar_t *)dstBuf);
-			subTotal = (uint8_t)(res->stem.depth >> 4);
-			if (subTotal > 1u) {
-				struct IwnnWordResult cur = *res;
-				struct IwnnWordResult next;
-				uint8_t rem = (uint8_t)(subTotal - 1u);
-
-				while (rem > 0u) {
-					err = IwnnBuildSubResult(state, &cur, &next, &zeroFreq);
-					if (err < 0)
-						return err;
-					err = IwnnGetWordCandidateInternal(state, &next,
-									   dstBuf + totalCopied,
-									   (uint16_t)(maxBytes - 2u * totalCopied));
-					if (err < 0)
-						return err;
-					totalCopied = (uint16_t)(totalCopied + (uint16_t)err);
-					cur = next;
-					--rem;
-				}
-			}
-			written = (int16_t)totalCopied;
 		}
+		written = (int)(res->stem.stemInfo & 0x7Fu);
+	} else if (res->fzkFlagsLow == 2u) {
+		sce_paf_wcsncpy((wchar_t *)dstBuf,
+				(const wchar_t *)res->stem.loc.wordPtr, (size_t)stemLen);
+		dstBuf[stemLen] = 0u;
+		written = (int16_t)stemLen;
+	} else {
+		IwnnCustomCandFn fn = (IwnnCustomCandFn)(void *)res->stem.dicData;
+
+		IwnnResetWordStem((struct IwnnWordStem *)(void *)&param);
+		param.resultBuf = dstBuf;
+		param.word = &res->word;
+		param.maxBytes = maxBytes;
+		written = fn(state, 5, &param);
+		if (written < 0)
+			return IWNN_MAKE_ERR(written, 0x90);
 	}
 
 	fzkYomiLen = (uint16_t)(res->fzkYomiInfo & 0x7Fu);
 	{
+		uint16_t *fzkDst = dstBuf + written;
 		uint16_t stemYomiLen = (uint16_t)(res->stem.yomiInfo & 0x7Fu);
-		if (fzkYomiLen != 0u) {
-			sce_paf_wcsncpy((wchar_t *)(dstBuf + written),
+		if ((int)fzkYomiLen > 0) {
+			sce_paf_wcsncpy((wchar_t *)fzkDst,
 					(const wchar_t *)((const uint16_t *)res->stem.loc.wordPtr +
 							  stemYomiLen),
 					fzkYomiLen);
 		}
+		fzkDst[fzkYomiLen] = 0u;
 	}
-	dstBuf[written + fzkYomiLen] = 0u;
 	return (int16_t)((res->stem.stemInfo & 0x7Fu) + (res->fzkStemInfo & 0x7Fu));
 }
 

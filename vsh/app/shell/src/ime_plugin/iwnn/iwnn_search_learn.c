@@ -32,7 +32,7 @@ static inline uint16_t LearnQueueWordIdx(const uint32_t *dicHdr, uint8_t op, uin
 	return IwnnReadBe16(&queueBase[2u * queuePos]);
 }
 
-static uint32_t LearnReadQueueAttrWord(const uint32_t *dicHdr, uint16_t wordIdx)
+static inline uint32_t LearnReadQueueAttrWord(const uint32_t *dicHdr, uint16_t wordIdx)
 {
 	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
 	const uint8_t *p = &dicBytes[IwnnSwap32(dicHdr[17]) + 6u * wordIdx];
@@ -41,17 +41,21 @@ static uint32_t LearnReadQueueAttrWord(const uint32_t *dicHdr, uint16_t wordIdx)
 	       ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-static void LearnCopyQueueAttrToStem(const uint32_t *dicHdr, uint16_t wordIdx,
-				     struct IwnnWordStem *stem)
+static inline void LearnCopyQueueAttrToStem(const uint32_t *dicHdr, uint16_t wordIdx,
+					    struct IwnnWordStem *stem)
 {
-	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
-	const uint8_t *p = &dicBytes[IwnnSwap32(dicHdr[17]) + 6u * wordIdx];
-	uint8_t *dst = (uint8_t *)&stem->wordId;
+	uint32_t dicVer = IwnnSwap32(dicHdr[1]);
 
-	dst[0] = p[0];
-	dst[1] = p[1];
-	dst[2] = p[2];
-	dst[3] = p[3];
+	if (dicVer == 0x30000u || dicVer == 0x40000u) {
+		const uint8_t *dicBytes = (const uint8_t *)dicHdr;
+		const uint8_t *p = &dicBytes[IwnnSwap32(dicHdr[17]) + 6u * wordIdx];
+		uint8_t *dst = (uint8_t *)&stem->wordId;
+
+		dst[0] = p[0];
+		dst[1] = p[1];
+		dst[2] = p[2];
+		dst[3] = p[3];
+	}
 }
 
 static inline int LearnEvalWordScore(struct IwnnClassState *state, const uint32_t *dicHdr,
@@ -372,7 +376,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 				  uint16_t *outStart, uint16_t *outEnd, uint8_t *outExactSeen)
 {
 	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
-	uint32_t queueOff = (op == 3u) ? IwnnSwap32(dicHdr[16]) : IwnnSwap32(dicHdr[15]);
+	uint32_t queueOff = (op == 3) ? IwnnSwap32(dicHdr[16]) : IwnnSwap32(dicHdr[15]);
 	const uint8_t *queueBytes = &dicBytes[queueOff];
 	uint16_t usedCount = (uint16_t)IwnnSwap32(dicHdr[9]);
 	int lo = 0;
@@ -381,7 +385,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 	int mid;
 
 	*outExactSeen = 0;
-	switch ((int)op) {
+	switch (op) {
 	case 0:
 	case 1:
 	case 2:
@@ -391,7 +395,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 		return IWNN_MAKE_ERR(0x09, 0x20);
 	}
 
-	do {
+	while (lo <= hi) {
 		const uint16_t *slotStr;
 		int cmp;
 		uint16_t wordIdx;
@@ -404,20 +408,14 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 			slotStr = (const uint16_t *)IwnnLearnGetQueueSlot(state, dicHdr, wordIdx, &entryLen);
 		if (slotStr == NULL)
 			return IWNN_MAKE_ERR(0x22, 0x20);
-		cmp = IwnnStrNCmp(targetStr, slotStr, (int16_t)targetLen);
+		cmp = IwnnStrNCmp(targetStr, slotStr, targetLen);
 		if (op != 1u && cmp == 0) {
 			if (*outExactSeen == 0 && targetLen <= entryLen)
 				*outExactSeen = 1u;
-			if (targetLen > entryLen) {
-				lo = (uint16_t)(mid + 1);
-				continue;
-			}
-			if (targetLen < entryLen) {
-				hi = (uint16_t)(mid - 1);
-				if (mid == 0)
-					break;
-				continue;
-			}
+			if (targetLen > entryLen)
+				cmp = 1;
+			else if (targetLen < entryLen)
+				cmp = -1;
 		}
 		if (cmp == 0) {
 			uint16_t right;
@@ -437,10 +435,10 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 					if (lStr == NULL)
 						return IWNN_MAKE_ERR(0x22, 0x20);
 					if (op == 1u) {
-						if (IwnnStrNCmp(targetStr, lStr, (int16_t)targetLen) != 0)
+						if (IwnnStrNCmp(targetStr, lStr, targetLen) != 0)
 							break;
 					} else {
-						int lcmp = IwnnStrNCmp(targetStr, lStr, (int16_t)targetLen);
+						int lcmp = IwnnStrNCmp(targetStr, lStr, targetLen);
 						if (lcmp == 0) {
 							if (targetLen > entryLen)
 								lcmp = 1;
@@ -473,10 +471,10 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 					if (rStr == NULL)
 						return IWNN_MAKE_ERR(0x22, 0x20);
 					if (op == 1u) {
-						if (IwnnStrNCmp(targetStr, rStr, (int16_t)targetLen) != 0)
+						if (IwnnStrNCmp(targetStr, rStr, targetLen) != 0)
 							break;
 					} else {
-						int rcmp = IwnnStrNCmp(targetStr, rStr, (int16_t)targetLen);
+						int rcmp = IwnnStrNCmp(targetStr, rStr, targetLen);
 						if (rcmp == 0) {
 							if (targetLen <= entryLen) {
 								if (targetLen < entryLen)
@@ -504,7 +502,7 @@ static int LearnBinarySearchRange(struct IwnnClassState *state, const uint32_t *
 			if (mid == 0)
 				break;
 		}
-	} while (lo <= hi);
+	}
 	return 0;
 }
 
@@ -1059,11 +1057,18 @@ static int LearnPredictBinaryRange(struct IwnnClassState *state, const uint32_t 
 		return 0;
 
 	while (!hit && prefixLen < readingLen) {
+		static const uint8_t s_surrLo[2] = { 0xD8, 0x00 };
+		static const uint8_t s_surrHi[2] = { 0xDB, 0xFF };
 		const uint8_t *b = (const uint8_t *)&reading[pos];
-		int step = (b[0] >= 0xD8u && b[0] <= 0xDBu && reading[pos + 1u] != 0) ? 2 : 1;
+		int step = 1;
 		int s;
 		int lo = 0;
 		int hi = (uint16_t)(usedCount - 1u);
+
+		if ((b[0] > 0xD8u || (b[0] == 0xD8u && b[1] >= s_surrLo[1])) &&
+		    (b[0] < 0xDBu || (b[0] == 0xDBu && b[1] <= s_surrHi[1]))) {
+			step = (reading[pos + 1u] != 0) ? 2 : 1;
+		}
 
 		for (s = 0; s < step; ++s) {
 			prefixBuf[prefixLen++] = reading[pos++];
@@ -1074,7 +1079,7 @@ static int LearnPredictBinaryRange(struct IwnnClassState *state, const uint32_t 
 			uint16_t w;
 			int cmp;
 			mid = (uint16_t)(lo + (hi - lo) / 2);
-			w = IwnnSwap16(((const uint16_t *)(const void *)queueBytes)[mid]);
+			w = IwnnReadBe16(&queueBytes[2u * mid]);
 			cmp = LearnCheckSlotPrefix(state, dicHdr, prefixBuf, prefixLen, w, 1u, 0);
 			if (cmp < 0)
 				return IWNN_MAKE_ERR(0x22, 0x54);
@@ -1174,7 +1179,7 @@ static __attribute__((noinline)) int LearnStepBestCand(
 
 		if (op == 2u) {
 			int matchLen = LearnMatchChainWords(
-				state, dicHdr, IwnnSwap16(((const uint16_t *)(const void *)queueBase)[idx]),
+				state, dicHdr, w,
 				key->reading, key->readingLen, key->kanji, 1u);
 			if (matchLen < 0)
 				return matchLen;
@@ -1255,9 +1260,9 @@ static int LearnSearchNoCache(struct IwnnClassState *state, const struct IwnnSea
 	uint32_t queueOff = (key->operation == 3u) ? IwnnSwap32(dicHdr[16]) : IwnnSwap32(dicHdr[15]);
 	const uint8_t *queueBase = &dicBytes[queueOff];
 	uint8_t phase;
-	uint16_t startIdx = 0;
-	uint16_t endIdx = 0;
-	uint8_t exactSeen = 0;
+	uint16_t startIdx;
+	uint16_t endIdx;
+	uint8_t exactSeen;
 	int bestScore = -10000;
 	uint8_t depthVal = 16;
 	int16_t hit = 0;
@@ -1282,8 +1287,7 @@ static int LearnSearchNoCache(struct IwnnClassState *state, const struct IwnnSea
 				uint16_t w = IwnnReadBe16(&queueBase[2u * idx]);
 				const uint32_t *curHdr = (const uint32_t *)stem->dicData;
 				int m = LearnMatchChainWords(
-					state, curHdr,
-					IwnnSwap16(((const uint16_t *)(const void *)queueBase)[idx]),
+					state, curHdr, w,
 					key->reading, key->readingLen, key->kanji, 1u);
 				if (m < 0)
 					return (int16_t)m;
@@ -1373,9 +1377,9 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 	uint16_t maxEntries = (uint16_t)IwnnSwap32(dicHdr[10]);
 	uint16_t baseHead = (uint16_t)IwnnSwap32(dicHdr[12]);
 	uint8_t phase = stem->stemOpFlags & 0x0Fu;
-	uint16_t startIdx = 0;
-	uint16_t endIdx = 0;
-	uint8_t exactSeen = 0;
+	uint16_t startIdx;
+	uint16_t endIdx;
+	uint8_t exactSeen;
 	uint16_t idx;
 	uint32_t prevRank = 0;
 	int firstPass = 0;
@@ -1470,7 +1474,7 @@ static int LearnSearchSorted(struct IwnnClassState *state, struct IwnnWordStem *
 	const uint32_t *dicHdr = (const uint32_t *)stem->dicData;
 	uint32_t dicVer = IwnnSwap32(dicHdr[1]);
 	uint16_t usedCount = (uint16_t)IwnnSwap32(dicHdr[9]);
-	uint8_t phase = stem->stemOpFlags & 0x0Fu;
+	uint8_t phase;
 	int curLimit = 0x7FFFFFFF;
 	int bestScore = -10000;
 	uint16_t bestPos = 0;
@@ -1480,6 +1484,7 @@ static int LearnSearchSorted(struct IwnnClassState *state, struct IwnnWordStem *
 		stem->stemOpFlags = 3;
 		return 0;
 	}
+	phase = stem->stemOpFlags & 0x0Fu;
 	if (phase == 1u) {
 		stem->matchPos = 0;
 		stem->subOffset = (uint32_t)(usedCount - 1u);
@@ -1627,8 +1632,7 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 					for (iter = prevS; iter < prevE; ++iter) {
 						struct IwnnSearchCacheSlot *sl = &cache->slots[iter];
 						uint8_t baseLen = 0;
-						uint16_t baseW = IwnnSwap16(
-							((const uint16_t *)(const void *)queueBase)[sl->candStart]);
+						uint16_t baseW = IwnnReadBe16(&queueBase[2u * sl->candStart]);
 						const uint16_t *baseStr = (const uint16_t *)IwnnLearnGetQueueSlot(
 							state, (const uint32_t *)stem->dicData, baseW, &baseLen);
 						uint16_t *appendDst;
@@ -1899,8 +1903,7 @@ static __attribute__((noinline)) int LearnPopulatePredictCache(
 				     prevRank > rank)) {
 					uint8_t dummyLen = 0;
 					if (IwnnLearnGetQueueSlot(
-						    state, (const uint32_t *)stem->dicData,
-						    IwnnSwap16(((const uint16_t *)(const void *)queueBase)[p]),
+						    state, (const uint32_t *)stem->dicData, w,
 						    &dummyLen) == NULL)
 						return IWNN_MAKE_ERR(0x22, 0x20);
 					if (LearnCheckWordHinsi(state, key, (const uint32_t *)stem->dicData, w) != 0) {
@@ -2042,16 +2045,13 @@ int IwnnLearnDeleteEntry(struct IwnnClassState *state, uint8_t *dicHeader, uint1
 {
 	uint32_t *dicHdr = (uint32_t *)(void *)dicHeader;
 	uint16_t maxEntries = (uint16_t)IwnnSwap32(dicHdr[10]);
-	uint16_t usedCount = (uint16_t)IwnnSwap32(dicHdr[9]);
-	uint32_t tableOff = IwnnSwap32(dicHdr[8]);
-	uint16_t stride = (uint16_t)IwnnSwap32(dicHdr[11]);
-	uint32_t yomiQueueOff = IwnnSwap32(dicHdr[15]);
-	uint32_t candQueueOff = IwnnSwap32(dicHdr[16]);
+	uint16_t usedCount;
 	int16_t deletedCount = 0;
 	uint16_t i;
 
 	if (wordIdx >= maxEntries)
 		return IWNN_MAKE_ERR(0x22, 0x17);
+	usedCount = (uint16_t)IwnnSwap32(dicHdr[9]);
 	if (usedCount == 0)
 		return 0;
 	if (usedCount > maxEntries)
@@ -2059,6 +2059,7 @@ int IwnnLearnDeleteEntry(struct IwnnClassState *state, uint8_t *dicHeader, uint1
 
 	if (IwnnSwap32(dicHdr[2]) == IWNN_DIC_TYPE_COMPRESSED && usedCount > 1u) {
 		uint16_t nextIdx = LearnNextActiveSlot(dicHdr, wordIdx);
+		struct IwnnLearnQueueMeta *slotMeta = &state->arena.conv.learn.slot;
 		const uint8_t *e;
 		uint8_t tf;
 		uint8_t mf;
@@ -2066,10 +2067,10 @@ int IwnnLearnDeleteEntry(struct IwnnClassState *state, uint8_t *dicHeader, uint1
 			return IWNN_MAKE_ERR(0x22, 0x17);
 		e = &dicHeader[IwnnSwap32(dicHdr[8]) + (uint16_t)IwnnSwap32(dicHdr[11]) * nextIdx];
 		tf = e[0] & 3u;
-		state->arena.conv.learn.slot.typeFlags = tf;
+		slotMeta->typeFlags = tf;
 		mf = (e[0] >> 6) & 1u;
-		state->arena.conv.learn.slot.maskFlag = mf;
-		if (tf > 2u)
+		slotMeta->maskFlag = mf;
+		if (tf > 2u || slotMeta == NULL)
 			return IWNN_MAKE_ERR(0x22, 0x17);
 		if (mf != 0)
 			dicHeader[IwnnSwap32(dicHdr[8]) + (uint16_t)IwnnSwap32(dicHdr[11]) * nextIdx] &=
@@ -2077,15 +2078,17 @@ int IwnnLearnDeleteEntry(struct IwnnClassState *state, uint8_t *dicHeader, uint1
 	}
 
 	{
-		uint16_t *q = (uint16_t *)(void *)&dicHeader[IwnnSwap32(dicHdr[15])];
-		for (i = 0; i < usedCount; ++i) {
-			if (IwnnSwap16(q[i]) == wordIdx) {
+		uint8_t *p = &dicHeader[IwnnSwap32(dicHdr[15])];
+		for (i = 0; i < usedCount; ++i, p += 2) {
+			if (IwnnReadBe16(p) == wordIdx) {
 				uint16_t rem = (uint16_t)(usedCount - i - 1u);
+				uint16_t *dst = (uint16_t *)(void *)p;
+				uint16_t *src = dst + 1;
 				uint16_t k;
 				*(uint16_t *)(void *)&dicHeader[54] = IwnnSwap16(wordIdx);
 				*(uint16_t *)(void *)&dicHeader[52] = IwnnSwap16((uint16_t)(usedCount - 1u));
 				for (k = 0; k < rem; ++k)
-					q[i + k] = q[i + k + 1u];
+					*dst++ = *src++;
 				deletedCount = 1;
 				break;
 			}
@@ -2093,13 +2096,15 @@ int IwnnLearnDeleteEntry(struct IwnnClassState *state, uint8_t *dicHeader, uint1
 	}
 
 	{
-		uint16_t *q = (uint16_t *)(void *)&dicHeader[IwnnSwap32(dicHdr[16])];
-		for (i = 0; i < usedCount; ++i) {
-			if (IwnnSwap16(q[i]) == wordIdx) {
+		uint8_t *p = &dicHeader[IwnnSwap32(dicHdr[16])];
+		for (i = 0; i < usedCount; ++i, p += 2) {
+			if (IwnnReadBe16(p) == wordIdx) {
 				uint16_t rem = (uint16_t)(usedCount - i - 1u);
+				uint16_t *dst = (uint16_t *)(void *)p;
+				uint16_t *src = dst + 1;
 				uint16_t k;
 				for (k = 0; k < rem; ++k)
-					q[i + k] = q[i + k + 1u];
+					*dst++ = *src++;
 				++deletedCount;
 				dicHeader[IwnnSwap32(dicHdr[8]) + (uint16_t)IwnnSwap32(dicHdr[11]) * wordIdx] = 0;
 				*(uint16_t *)(void *)&dicHeader[38] = *(uint16_t *)(void *)&dicHeader[52];
@@ -2174,8 +2179,8 @@ static int LearnInsertSlotData(struct IwnnClassState *state, uint8_t *dicBytes,
 	uint32_t *dicHdr = (uint32_t *)(void *)dicBytes;
 	uint16_t usedCount = (uint16_t)IwnnSwap32(dicHdr[9]);
 	uint16_t maxEntries = (uint16_t)IwnnSwap32(dicHdr[10]);
-	uint32_t tableOff = IwnnSwap32(dicHdr[8]);
-	uint16_t stride = (uint16_t)IwnnSwap32(dicHdr[11]);
+	uint32_t tableOff;
+	uint16_t stride;
 	uint8_t *entry;
 	uint16_t yomiWord;
 	uint16_t candWord;
@@ -2187,6 +2192,9 @@ static int LearnInsertSlotData(struct IwnnClassState *state, uint8_t *dicBytes,
 
 	if (usedCount >= maxEntries)
 		return IWNN_MAKE_ERR(0x22, 0x22);
+
+	tableOff = IwnnSwap32(dicHdr[8]);
+	stride = (uint16_t)IwnnSwap32(dicHdr[11]);
 
 	entry = &dicBytes[tableOff + (uint32_t)stride * wordIdx];
 	yomiWord = (uint16_t)((2u * (param->yomiLen & 0x3Fu)) | ((param->yomiHinsi & 0x1FFu) << 7));

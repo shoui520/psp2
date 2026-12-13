@@ -225,14 +225,12 @@ struct IwnnWordInfo {
 	uint16_t aux[41];
 	uint16_t stemYomiLen;
 	uint16_t stemCandLen;
-	uint16_t stemBackHinsi;
-	uint16_t stemForeHinsi;
+	uint32_t stemHinsi;
 	uint32_t subInfo;
 	uint32_t reserved;
 	uint16_t fzkYomiLen;
 	uint16_t fzkCandLen;
-	uint16_t fzkBackHinsi;
-	uint16_t fzkForeHinsi;
+	uint32_t fzkHinsi;
 	uint32_t tailPad[2];
 };
 

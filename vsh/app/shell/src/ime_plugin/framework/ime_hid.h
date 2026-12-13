@@ -14,11 +14,18 @@ class ImeConfigInterface;
 
 struct ImeHidKeyEvent {
 	ImeHidKeyEvent()
-		: deviceIdx(-1), keyAction(2), modifiers(0), leds(0),
-		  rawKeyCode(-1), imeKeyCode(-1), charCode(-1), keyFlags(0),
-		  text(), timestampMs(0)
+		: text()
 	{
+		deviceIdx = -1;
+		keyAction = 2;
+		modifiers = 0;
+		leds = 0;
+		rawKeyCode = -1;
+		imeKeyCode = -1;
+		charCode = -1;
+		keyFlags = 0;
 		text = "";
+		timestampMs = 0;
 	}
 
 	int deviceIdx;

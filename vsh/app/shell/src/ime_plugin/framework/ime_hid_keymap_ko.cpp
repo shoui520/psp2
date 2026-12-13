@@ -26,7 +26,7 @@ inline void ResetHangul(ImeHangulAutomaton *automaton)
 
 inline uint16_t LastJamo(const ImeHangulJamoBuffer *buffer)
 {
-	if (buffer == NULL || buffer->length == 0)
+	if (buffer == NULL || buffer->length <= 0)
 		return 0;
 	return buffer->data[buffer->length - 1];
 }
@@ -34,7 +34,7 @@ inline uint16_t LastJamo(const ImeHangulJamoBuffer *buffer)
 inline uint16_t PopJamo(ImeHangulJamoBuffer *buffer)
 {
 	uint16_t jamo = 0;
-	if (buffer->data != NULL && buffer->length != 0) {
+	if (buffer->data != NULL && buffer->length > 0) {
 		buffer->length--;
 		jamo = buffer->data[buffer->length];
 		buffer->data[buffer->length] = 0;
@@ -50,7 +50,7 @@ inline void PushJamo(ImeHangulJamoBuffer *buffer, uint16_t jamo)
 
 inline void ClearJamo(ImeHangulJamoBuffer *buffer)
 {
-	for (uint16_t i = 0; i < buffer->capacity; i++)
+	for (int i = 0; i < buffer->capacity; i++)
 		buffer->data[i] = 0;
 	buffer->length = 0;
 }
@@ -801,7 +801,7 @@ int ImeHidKoKeymap::Translate(int keyboard, ImeHidTranslateResult *result, int *
 	}
 
 	uint16_t previous = 0;
-	for (uint16_t i = 0; i < automaton->current.capacity; i++) {
+	for (int i = 0; i < automaton->current.capacity; i++) {
 		if (automaton->current.data[i] == 0)
 			break;
 		previous = automaton->current.data[i];

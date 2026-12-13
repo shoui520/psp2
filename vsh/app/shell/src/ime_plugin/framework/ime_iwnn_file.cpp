@@ -345,22 +345,24 @@ static __attribute__((noinline)) int ReadUncachedSpan(ImeIwnnFileHandle *fh, cha
 	int origPos = fh->pos;
 	int blockSize = IWNN_CACHE_BLOCK_SIZE;
 	uint8_t tmp[blockSize];
-	if (origPos % IWNN_CACHE_BLOCK_SIZE == 0)
-		return ReadAlignedBlock(fh, dst, size);
-
-	int aligned = (origPos / IWNN_CACHE_BLOCK_SIZE) * IWNN_CACHE_BLOCK_SIZE;
-	fh->pos = aligned;
-	int ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
-	int mod = origPos - aligned;
-	if (mod + static_cast<int>(size) <= IWNN_CACHE_BLOCK_SIZE) {
-		sce_paf_memcpy(dst, &tmp[mod], size);
+	int ret;
+	if (origPos % IWNN_CACHE_BLOCK_SIZE == 0) {
+		ret = ReadAlignedBlock(fh, dst, size);
 	} else {
-		sce_paf_memcpy(dst, &tmp[mod], IWNN_CACHE_BLOCK_SIZE - mod);
+		int aligned = (origPos / IWNN_CACHE_BLOCK_SIZE) * IWNN_CACHE_BLOCK_SIZE;
+		fh->pos = aligned;
 		ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
-		sce_paf_memcpy(dst + (IWNN_CACHE_BLOCK_SIZE - mod), tmp,
-			       mod + size - IWNN_CACHE_BLOCK_SIZE);
+		int mod = origPos - aligned;
+		if (mod + static_cast<int>(size) <= IWNN_CACHE_BLOCK_SIZE) {
+			sce_paf_memcpy(dst, &tmp[mod], size);
+		} else {
+			sce_paf_memcpy(dst, &tmp[mod], IWNN_CACHE_BLOCK_SIZE - mod);
+			ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
+			sce_paf_memcpy(dst + (IWNN_CACHE_BLOCK_SIZE - mod), tmp,
+				       mod + size - IWNN_CACHE_BLOCK_SIZE);
+		}
+		fh->pos = origPos + static_cast<int>(size);
 	}
-	fh->pos = origPos + static_cast<int>(size);
 	return ret;
 }
 

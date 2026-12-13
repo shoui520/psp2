@@ -297,7 +297,7 @@ static paf::ui::EventCBListener *NewEventCB(paf::ui::HandlerCB cb, void *userdat
 
 int g_bestFocusScore = 0x7FFFFFFF;
 int g_focusTargetChar = 0;
-SceUInt32 g_focusTargetKeyCode = 0;
+SceInt32 g_focusTargetKeyCode = 0;
 
 ImeUiController::ImeUiController(ImeUnitPool *pool, ImeFramework *framework)
 	: m_touchStart(0.0f, 0.0f),
@@ -1099,10 +1099,138 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 				    ImePanelKeyHandler *handler, ImeTextureLoadJob *loadJob)
 {
 	(void)handler;
-	if ((desc->flags & 0xF00U) != 0) {
-		if ((desc->flags & 0xF00U) != 0x100U)
-			return NULL;
+	if ((desc->flags & 0xF00U) == 0) {
+		paf::ui::Widget::CreateParam param;
+		param.m_create_drawobj = false;
 
+		bool hasAltGlow = (desc->labelTexId == 0xB8A10D0DU ||
+				   desc->labelTexId == 0xA5E52B9CU ||
+				   desc->labelTexId == 0xB1B8E234U ||
+				   desc->labelTexId == 0xE67DAF48U ||
+				   desc->labelTexId == 0x7CE71C88U ||
+				   desc->labelTexId == 0x9A7C387BU);
+		bool hasShadow = (desc->bits.attrFlags & 8U) != 0;
+		uint32_t iconTexId = ResolveDolceKeyIconTexture(desc);
+
+		ImeButton *btn = new (ImeGetHeap()) ImeButton(
+			parent, &param, hasAltGlow, hasShadow, iconTexId != 0);
+
+		ImeKeyDesc localDesc = *desc;
+		bool checkDefaultFocus = (g_focusTargetKeyCode >= 192 && g_focusTargetKeyCode <= 380 &&
+					  g_focusTargetKeyCode != 215 && g_focusTargetKeyCode != 247);
+		ImeFramework *fw = ImeGetFramework();
+		bool pulseEnterHint = (desc->keyCode == 0x10003U) && fw->IsFirstSubmit();
+
+		if (hasAltGlow) {
+			paf::graph::PlaneObj *glow = GetButtonPlaneObj(btn, 3);
+			paf::intrusive_ptr<paf::graph::Surface> glowSurf;
+			glow->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+			glow->m_draw_style = paf::graph::PlaneObjStyle();
+			glow->SetVisible(true);
+
+			if (desc->labelTexId == 0xA5E52B9CU) {
+				glowSurf = ImeResource::GetInstance()->GetTexture(0x25EC1567U);
+				glow->SetSize(paf::math::v3(static_cast<float>(glowSurf->GetWidth()),
+							    static_cast<float>(glowSurf->GetHeight()),
+							    0.0f));
+				if (pulseEnterHint) {
+					ImeButtonPulseAnimListener *anim =
+						new (ImeGetHeap()) ImeButtonPulseAnimListener(
+							NewEaseTimer(1500.0f, 0), btn);
+					btn->SetAnimListener(0x01000004, anim, 0);
+				} else {
+					glow->SetVisible(false);
+				}
+			} else if (desc->labelTexId == 0xB8A10D0DU ||
+				   desc->labelTexId == 0xE67DAF48U ||
+				   desc->labelTexId == 0x7CE71C88U ||
+				   desc->labelTexId == 0x9A7C387BU) {
+				glow->m_draw_style.blend = 2;
+				glowSurf = ImeResource::GetInstance()->GetTexture(0x5FD2B4D9U);
+				glow->SetVisible(false);
+			}
+			btn->SetTexture(glowSurf, 3, 0);
+		}
+
+		if (hasShadow) {
+			paf::graph::PlaneObj *shadow = GetButtonPlaneObj(btn, 0);
+			shadow->SetPos(paf::math::v3(0.0f, -5.0f, 0.0f));
+			shadow->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.7f));
+			paf::intrusive_ptr<paf::graph::Surface> shadowSurf =
+				ImeResource::GetInstance()->GetTexture(0xF239E45CU);
+			shadow->SetTexture(shadowSurf, 0);
+			shadow->SetSize(paf::math::v3(static_cast<float>(desc->width + 20),
+						      static_cast<float>(desc->height + 20), 0.0f));
+		}
+
+		if (iconTexId != 0) {
+			paf::graph::PlaneObj *icon = GetButtonPlaneObj(btn, 4);
+			icon->SetScaleMode(paf::graph::PlaneObj::SCALE_SURFACE,
+					   paf::graph::PlaneObj::SCALE_SURFACE);
+			if (iconTexId == 0x0B0E4BDCU) {
+				icon->SetAlign(paf::graph::PlaneObj::ALIGN_RIGHT,
+					       paf::graph::PlaneObj::ALIGN_BOTTOM);
+				icon->SetPos(paf::math::v3(-7.0f, -7.0f, 0.0f));
+			} else if (iconTexId == 0x6CE1E50DU) {
+				icon->SetAlign(paf::graph::PlaneObj::ALIGN_CENTER,
+					       paf::graph::PlaneObj::ALIGN_BOTTOM);
+				icon->SetPos(paf::math::v3(-0.0f, 0.0f, 0.0f));
+			} else {
+				icon->SetAlign(paf::graph::PlaneObj::ALIGN_CENTER,
+					       paf::graph::PlaneObj::ALIGN_BOTTOM);
+				float x = (iconTexId == 0x475A748FU) ? 0.0f : 7.0f;
+				float y = (iconTexId == 0x475A748FU) ? 0.0f : -7.0f;
+				icon->SetPos(paf::math::v3(x, y, 0.0f));
+			}
+			paf::intrusive_ptr<paf::graph::Surface> iconSurf =
+				ImeResource::GetInstance()->GetTexture(iconTexId);
+			icon->SetTexture(iconSurf, 0);
+		}
+
+		btn->InitFromKeyDesc(&localDesc, loadJob);
+		btn->ApplySubImageScale(1.0f);
+
+		if (localDesc.keyCode == 0x10001U || localDesc.keyCode == 0x10008U ||
+		    localDesc.keyCode == 0x10009U) {
+			btn->EnableRepeat(400, 40);
+			btn->m_pad_tap_on_press = false;
+			btn->AddEventListener(0x10000008, NewEventCB(ImeButtonEventHandler, btn), false);
+			btn->AddEventListener(0x10001, NewEventCB(ImeButtonEventHandler, btn), false);
+			btn->AddEventListener(0x10003, NewEventCB(ImeButtonEventHandler, btn), false);
+		} else {
+			btn->AddEventListener(0x10000008, NewEventCB(ImeButtonEventHandler, btn), false);
+			btn->AddEventListener(0x10001, NewEventCB(ImeButtonEventHandler, btn), false);
+		}
+
+		{
+			paf::ui::FocusShape focusShape;
+			focusShape.m_size = paf::math::v2(btn->GetSize(0)->extract_x() - 6.0f,
+							  btn->GetSize(0)->extract_y() - 6.0f);
+			::ScePafWidget_13B246E0(btn, &focusShape);
+		}
+
+		if (checkDefaultFocus && localDesc.keyCode == 0x10005U) {
+			btn->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
+			g_bestFocusScore = 0;
+		} else {
+			int score = btn->ScoreInitialFocusButton();
+			if (g_bestFocusScore > score) {
+				g_bestFocusScore = score;
+				btn->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
+			}
+		}
+
+		if (desc->bgTexId != 0) {
+			if (iconTexId == 0x475A748FU)
+				btn->GetDrawObj(2)->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
+		} else {
+			btn->GetDrawObj(2)->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		}
+
+		return btn;
+	}
+
+	if ((desc->flags & 0xF00U) == 0x100U) {
 		paf::ui::Plane *plane = new (ImeGetHeap()) paf::ui::Plane(
 			parent, static_cast<paf::ui::Widget::CreateParam *>(NULL));
 		paf::intrusive_ptr<paf::graph::Surface> surf =
@@ -1125,132 +1253,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 		return plane;
 	}
 
-	paf::ui::Widget::CreateParam param;
-	param.m_create_drawobj = false;
-
-	bool hasAltGlow = (desc->labelTexId == 0xB8A10D0DU ||
-			   desc->labelTexId == 0xA5E52B9CU ||
-			   desc->labelTexId == 0xB1B8E234U ||
-			   desc->labelTexId == 0xE67DAF48U ||
-			   desc->labelTexId == 0x7CE71C88U ||
-			   desc->labelTexId == 0x9A7C387BU);
-	bool hasShadow = (desc->bits.attrFlags & 8U) != 0;
-	uint32_t iconTexId = ResolveDolceKeyIconTexture(desc);
-
-	ImeButton *btn = new (ImeGetHeap()) ImeButton(
-		parent, &param, hasAltGlow, hasShadow, iconTexId != 0);
-
-	ImeKeyDesc localDesc = *desc;
-	bool checkDefaultFocus = (g_focusTargetKeyCode >= 192 && g_focusTargetKeyCode <= 380 &&
-				  g_focusTargetKeyCode != 215 && g_focusTargetKeyCode != 247);
-	bool pulseEnterHint = (desc->keyCode == 0x10003U) &&
-			       ImeGetFramework()->IsFirstSubmit();
-
-	if (hasAltGlow) {
-		paf::graph::PlaneObj *glow = GetButtonPlaneObj(btn, 3);
-		paf::intrusive_ptr<paf::graph::Surface> glowSurf;
-		glow->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
-		glow->m_draw_style = paf::graph::PlaneObjStyle();
-		glow->SetVisible(true);
-
-		if (desc->labelTexId == 0xA5E52B9CU) {
-			glowSurf = ImeResource::GetInstance()->GetTexture(0x25EC1567U);
-			glow->SetSize(paf::math::v3(static_cast<float>(glowSurf->GetWidth()),
-						    static_cast<float>(glowSurf->GetHeight()),
-						    0.0f));
-			if (pulseEnterHint) {
-				ImeButtonPulseAnimListener *anim =
-					new (ImeGetHeap()) ImeButtonPulseAnimListener(
-						NewEaseTimer(1500.0f, 0), btn);
-				btn->SetAnimListener(0x01000004, anim, 0);
-			} else {
-				glow->SetVisible(false);
-			}
-		} else if (desc->labelTexId == 0xB8A10D0DU ||
-			   desc->labelTexId == 0xE67DAF48U ||
-			   desc->labelTexId == 0x7CE71C88U ||
-			   desc->labelTexId == 0x9A7C387BU) {
-			glow->m_draw_style.blend = 2;
-			glowSurf = ImeResource::GetInstance()->GetTexture(0x5FD2B4D9U);
-			glow->SetVisible(false);
-		}
-		btn->SetTexture(glowSurf, 3, 0);
-	}
-
-	if (hasShadow) {
-		paf::graph::PlaneObj *shadow = GetButtonPlaneObj(btn, 0);
-		shadow->SetPos(paf::math::v3(0.0f, -5.0f, 0.0f));
-		shadow->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.7f));
-		paf::intrusive_ptr<paf::graph::Surface> shadowSurf =
-			ImeResource::GetInstance()->GetTexture(0xF239E45CU);
-		shadow->SetTexture(shadowSurf, 0);
-		shadow->SetSize(paf::math::v3(static_cast<float>(desc->width + 20),
-					      static_cast<float>(desc->height + 20), 0.0f));
-	}
-
-	if (iconTexId != 0) {
-		paf::graph::PlaneObj *icon = GetButtonPlaneObj(btn, 4);
-		icon->SetScaleMode(paf::graph::PlaneObj::SCALE_SURFACE,
-				   paf::graph::PlaneObj::SCALE_SURFACE);
-		if (iconTexId == 0x0B0E4BDCU) {
-			icon->SetAlign(paf::graph::PlaneObj::ALIGN_RIGHT,
-				       paf::graph::PlaneObj::ALIGN_BOTTOM);
-			icon->SetPos(paf::math::v3(-7.0f, -7.0f, 0.0f));
-		} else if (iconTexId == 0x6CE1E50DU) {
-			icon->SetAlign(paf::graph::PlaneObj::ALIGN_CENTER,
-				       paf::graph::PlaneObj::ALIGN_BOTTOM);
-			icon->SetPos(paf::math::v3(-0.0f, 0.0f, 0.0f));
-		} else {
-			icon->SetAlign(paf::graph::PlaneObj::ALIGN_CENTER,
-				       paf::graph::PlaneObj::ALIGN_BOTTOM);
-			float x = (iconTexId == 0x475A748FU) ? 0.0f : 7.0f;
-			float y = (iconTexId == 0x475A748FU) ? 0.0f : -7.0f;
-			icon->SetPos(paf::math::v3(x, y, 0.0f));
-		}
-		paf::intrusive_ptr<paf::graph::Surface> iconSurf =
-			ImeResource::GetInstance()->GetTexture(iconTexId);
-		icon->SetTexture(iconSurf, 0);
-	}
-
-	btn->InitFromKeyDesc(&localDesc, loadJob);
-	btn->ApplySubImageScale(1.0f);
-
-	if (localDesc.keyCode == 0x10001U || localDesc.keyCode == 0x10008U ||
-	    localDesc.keyCode == 0x10009U) {
-		btn->EnableRepeat(400, 40);
-		btn->m_pad_tap_on_press = false;
-		btn->AddEventListener(0x10000008, NewEventCB(ImeButtonEventHandler, btn), false);
-		btn->AddEventListener(0x10001, NewEventCB(ImeButtonEventHandler, btn), false);
-		btn->AddEventListener(0x10003, NewEventCB(ImeButtonEventHandler, btn), false);
-	} else {
-		btn->AddEventListener(0x10000008, NewEventCB(ImeButtonEventHandler, btn), false);
-		btn->AddEventListener(0x10001, NewEventCB(ImeButtonEventHandler, btn), false);
-	}
-
-	paf::ui::FocusShape focusShape;
-	focusShape.m_size = paf::math::v2(btn->GetSize(0)->extract_x() - 6.0f,
-					  btn->GetSize(0)->extract_y() - 6.0f);
-	::ScePafWidget_13B246E0(btn, &focusShape);
-
-	if (checkDefaultFocus && localDesc.keyCode == 0x10005U) {
-		btn->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
-		g_bestFocusScore = 0;
-	} else {
-		int score = btn->ScoreInitialFocusButton();
-		if (g_bestFocusScore > score) {
-			g_bestFocusScore = score;
-			btn->SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
-		}
-	}
-
-	if (desc->bgTexId != 0) {
-		if (iconTexId == 0x475A748FU)
-			btn->GetDrawObj(2)->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
-	} else {
-		btn->GetDrawObj(2)->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-	}
-
-	return btn;
+	return NULL;
 }
 
 ImeUnitPanel::~ImeUnitPanel()

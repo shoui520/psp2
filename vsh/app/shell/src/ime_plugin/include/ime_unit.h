@@ -136,10 +136,15 @@ struct ImeShiftState {
 struct ImeUnitEvent {
 	SceUInt32 type;
 	SceUInt32 code;
-	uint8_t mode;
-	uint8_t option;
-	uint8_t state;
-	uint8_t flags;
+	union {
+		uint32_t attrWord;
+		struct {
+			uint8_t mode;
+			uint8_t option;
+			uint8_t state;
+			uint8_t flags;
+		};
+	};
 };
 
 class ImeUnit;

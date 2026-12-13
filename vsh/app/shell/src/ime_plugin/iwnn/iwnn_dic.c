@@ -55,8 +55,8 @@ int IwnnResetSearchCursor(struct IwnnSearchCursor *cursor)
 
 int IwnnResetSearchKey(struct IwnnSearchKey *key)
 {
-	key->statusByte = 0;
 	key->endByte = 0;
+	key->statusByte = 0;
 	key->mode = 0;
 	key->operation = 0;
 	key->dicSet = NULL;
@@ -230,7 +230,7 @@ int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResul
 	case IWNN_DIC_TYPE_DOCOMO_WEB:
 	case IWNN_DIC_TYPE_EXT_DIC:
 	case IWNN_DIC_TYPE_JIRITSU_EXT:
-		if ((stem->stemOpFlags >> 4) != 0) {
+		if (((stem->stemOpFlags >> 4) & 0xFu) != 0) {
 			err = IwnnRomGetStroke(stem, dst, maxBytes);
 			break;
 		}
@@ -246,7 +246,7 @@ int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResul
 		}
 	case IWNN_DIC_TYPE_PROGRAM:
 	case IWNN_DIC_TYPE_USER:
-		if ((stem->stemOpFlags >> 4) != 0) {
+		if (((stem->stemOpFlags >> 4) & 0xFu) != 0) {
 			err = IwnnExtGetStroke(stem, dst, maxBytes);
 			break;
 		}
@@ -317,7 +317,7 @@ int IwnnGetWordCandidateInternal(struct IwnnClassState *state, struct IwnnWordRe
 	case IWNN_DIC_TYPE_DOCOMO_WEB:
 	case IWNN_DIC_TYPE_EXT_DIC:
 	case IWNN_DIC_TYPE_JIRITSU_EXT:
-		if ((stem->stemOpFlags >> 4) != 3u) {
+		if (((stem->stemOpFlags >> 4) & 0xFu) != 3u) {
 			err = IwnnRomGetCand(stem, dst, maxBytes);
 			break;
 		}
@@ -331,7 +331,7 @@ int IwnnGetWordCandidateInternal(struct IwnnClassState *state, struct IwnnWordRe
 		}
 	case IWNN_DIC_TYPE_PROGRAM:
 	case IWNN_DIC_TYPE_USER:
-		if ((stem->stemOpFlags >> 4) != 3u) {
+		if (((stem->stemOpFlags >> 4) & 0xFu) != 3u) {
 			err = IwnnExtGetCand(stem, dst, maxBytes);
 			break;
 		}
@@ -495,9 +495,9 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 	uint16_t scoreRange[2];
 	uint32_t dicType;
 	uint8_t targetIdx;
-	uint8_t parts;
-	int len;
+	int ret;
 	int total;
+	uint8_t parts;
 
 	if (res->stem.dicData == NULL)
 		return IWNN_MAKE_ERR(0x1B, 0x95);
@@ -511,36 +511,39 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 		if (idx == -1 &&
 		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
 			return 0;
-		return IwnnProgDicGetSubInfo(state, &res->stem, targetIdx, dst,
-					     (uint32_t)maxBytes);
+		ret = IwnnProgDicGetSubInfo(state, &res->stem, targetIdx, dst,
+					    (uint32_t)maxBytes);
+		break;
 	case IWNN_DIC_TYPE_PROGRAM:
 	case IWNN_DIC_TYPE_USER:
 		if (idx == -1 &&
 		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
 			return 0;
-		len = IwnnExtGetSubInfo(state, &res->stem, targetIdx, dst, (uint32_t)maxBytes);
-		if (len < 0)
-			return len;
+		ret = IwnnExtGetSubInfo(state, &res->stem, targetIdx, dst, (uint32_t)maxBytes);
+		if (ret < 0)
+			break;
 		total = (int)sce_paf_wcslen((const wchar_t *)dst);
 		if (idx == -1 || res->fzkFlagsLow != 0 ||
-		    ((res->stem.stemOpFlags >> 4) != 0 && (res->stem.stemOpFlags >> 4) != 1u))
-			return len;
-		parts = res->stem.depth >> 4;
-		if (parts > 1u) {
+		    (((res->stem.stemOpFlags >> 4) & 0xFu) != 0 &&
+		     ((res->stem.stemOpFlags >> 4) & 0xFu) != 1u))
+			break;
+		parts = (uint8_t)((res->stem.depth >> 4) & 0xFu);
+		if ((int)parts > 1) {
 			cur = *res;
-			for (parts = (uint8_t)(parts - 1u); parts != 0; parts = (uint8_t)(parts - 1u)) {
-				len = IwnnBuildSubResult(state, &cur, &next, scoreRange);
-				if (len < 0)
-					return len;
-				len = IwnnExtGetSubInfo(state, &next.stem, targetIdx, &dst[total],
-							(uint16_t)(maxBytes - 2 * total));
-				if (len < 0)
-					return len;
-				total += len;
+			for (parts = (uint8_t)(parts - 1u); (int)parts > 0; parts = (uint8_t)(parts - 1u)) {
+				int subLen = IwnnBuildSubResult(state, &cur, &next, scoreRange);
+				if (subLen < 0)
+					return subLen;
+				subLen = IwnnExtGetSubInfo(state, &next.stem, targetIdx, &dst[total],
+							   (uint16_t)(maxBytes - 2 * total));
+				if (subLen < 0)
+					return subLen;
+				total += subLen;
 				cur = next;
 			}
 		}
-		return total;
+		ret = total;
+		break;
 	case 0x000E0000u:
 	case 0x000E0001u:
 	{
@@ -559,40 +562,42 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 		param.stringSize = 0;
 		param.additionalSize = (uint32_t)maxBytes;
 		param.dicIdx = targetIdx;
-		len = fn(state, 10, &param);
-		if (len < 0)
-			return IWNN_MAKE_ERR(len, 0x90);
-		return len;
+		ret = fn(state, 10, &param);
+		if (ret < 0)
+			return IWNN_MAKE_ERR(ret, 0x90);
+		break;
 	}
 	case IWNN_DIC_TYPE_COMPRESSED:
 	case IWNN_DIC_TYPE_COMPRESSED_LEARN:
 		if (targetIdx != 0)
 			return 0;
-		len = IwnnLearnDicGetYomi(state, &res->stem, 0, dst, (uint32_t)maxBytes);
-		if (len < 0)
-			return len;
+		ret = IwnnLearnDicGetYomi(state, &res->stem, targetIdx, dst, (uint32_t)maxBytes);
+		if (ret < 0)
+			break;
 		total = (int)sce_paf_wcslen((const wchar_t *)dst);
-		if (idx == -1 || res->fzkFlagsLow != 0 || (res->stem.stemOpFlags >> 4) != 0)
-			return len;
-		parts = res->stem.depth >> 4;
-		if (parts > 1u) {
+		if (idx == -1 || res->fzkFlagsLow != 0 || ((res->stem.stemOpFlags >> 4) & 0xFu) != 0)
+			break;
+		parts = (uint8_t)((res->stem.depth >> 4) & 0xFu);
+		if ((int)parts > 1) {
 			cur = *res;
-			for (parts = (uint8_t)(parts - 1u); parts != 0; parts = (uint8_t)(parts - 1u)) {
-				len = IwnnBuildSubResult(state, &cur, &next, scoreRange);
-				if (len < 0)
-					return len;
-				len = IwnnLearnDicGetYomi(state, &next.stem, 0, &dst[total],
-							  (uint16_t)(maxBytes - 2 * total));
-				if (len < 0)
-					return len;
-				total += len;
+			for (parts = (uint8_t)(parts - 1u); (int)parts > 0; parts = (uint8_t)(parts - 1u)) {
+				int subLen = IwnnBuildSubResult(state, &cur, &next, scoreRange);
+				if (subLen < 0)
+					return subLen;
+				subLen = IwnnLearnDicGetYomi(state, &next.stem, targetIdx, &dst[total],
+							     (uint16_t)(maxBytes - 2 * total));
+				if (subLen < 0)
+					return subLen;
+				total += subLen;
 				cur = next;
 			}
 		}
-		return total;
+		ret = total;
+		break;
 	default:
 		return IWNN_MAKE_ERR(0x0E, 0x95);
 	}
+	return ret;
 }
 
 int IwnnSearchWordWithDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
@@ -1019,8 +1024,10 @@ int IwnnNextWordSearch(struct IwnnClassState *state, struct IwnnSearchKey *key,
 			continue;
 
 		/* A rejected continuation truncates the compound to its accepted prefix. */
-		if ((outRes->stem.stemOpFlags >> 4) <= 1 && (outRes->stem.depth >> 4) > 1) {
-			int count = outRes->stem.depth >> 4;
+		if ((((outRes->stem.stemOpFlags >> 4) & 0xFu) == 0 ||
+		     ((outRes->stem.stemOpFlags >> 4) & 0xFu) == 1u) &&
+		    (int)((outRes->stem.depth >> 4) & 0xFu) > 1) {
+			int count = (int)((outRes->stem.depth >> 4) & 0xFu);
 			int16_t scoreRange[2] = { 0, 0 };
 			struct IwnnWordResult current = *outRes;
 			uint8_t index;
@@ -1190,8 +1197,8 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 	if (enumState == NULL)
 		return IWNN_MAKE_ERR(0x0D, 0x2C);
 
-	key->statusByte = 0;
 	key->endByte = 0;
+	key->statusByte = 0;
 	key->hinsiFore = NULL;
 	key->hinsiForeSize = 0;
 	key->hinsiForeFlag = 0;
@@ -1200,12 +1207,12 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 	key->hinsiBackFlag = 0;
 	key->gijiHinsi = NULL;
 	key->extLen = 0;
-	if (key->reading != NULL) {
-		key->readingLen = (uint16_t)sce_paf_wcslen((const wchar_t *)key->reading);
-		key->readingCharLen = (uint16_t)IwnnCharStrLen(key->reading);
-	} else {
+	if (key->reading == NULL) {
 		key->readingLen = 0;
 		key->readingCharLen = 0;
+	} else {
+		key->readingLen = (uint16_t)sce_paf_wcslen((const wchar_t *)key->reading);
+		key->readingCharLen = (uint16_t)IwnnCharStrLen(key->reading);
 	}
 
 	dicSet = key->dicSet;
@@ -1340,9 +1347,9 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 	struct IwnnLearnAddParam addParam;
 	uint8_t opMode = (uint8_t)mode;
 	uint8_t ovrFlag = (uint8_t)overwrite;
-	uint16_t yLen;
-	uint16_t cLen;
-	uint16_t aLen;
+	int yLen;
+	int cLen;
+	int aLen;
 	int err;
 
 	if (work == NULL)
@@ -1351,20 +1358,29 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 		return IWNN_MAKE_ERR(0x08, 0x2E);
 	if (wordInfo == NULL)
 		return IWNN_MAKE_ERR(0x17, 0x2E);
-	if (opMode > 2u)
+	if (opMode != 0 && opMode != 1u && opMode != 2u)
 		return IWNN_MAKE_ERR(0x0E, 0x2E);
-	if (ovrFlag > 1u)
+	if ((int)ovrFlag > 1)
 		return IWNN_MAKE_ERR(0x1A, 0x2E);
 
-	yLen = (uint16_t)sce_paf_wcslen((const wchar_t *)wordInfo->stem);
-	cLen = (uint16_t)sce_paf_wcslen((const wchar_t *)wordInfo->yomi);
-	aLen = (uint16_t)sce_paf_wcslen((const wchar_t *)wordInfo->aux);
-	if (yLen == 0 || yLen > IWNN_MAX_YOMI_LEN)
-		return IWNN_MAKE_ERR(0x1E, 0x2E);
-	if (cLen == 0 || cLen > IWNN_MAX_KOUHO_LEN)
-		return IWNN_MAKE_ERR(0x1F, 0x2E);
-	if (aLen > IWNN_MAX_KOUHO_LEN)
-		return IWNN_MAKE_ERR(0x38, 0x2E);
+	yLen = (int)sce_paf_wcslen((const wchar_t *)wordInfo->stem);
+	cLen = (int)sce_paf_wcslen((const wchar_t *)wordInfo->yomi);
+	aLen = (int)sce_paf_wcslen((const wchar_t *)wordInfo->aux);
+	if (opMode == 0) {
+		if ((uint16_t)yLen == 0 || (uint16_t)yLen > IWNN_MAX_YOMI_LEN)
+			return IWNN_MAKE_ERR(0x1E, 0x2E);
+		if ((uint16_t)cLen == 0 || (uint16_t)cLen > IWNN_MAX_KOUHO_LEN)
+			return IWNN_MAKE_ERR(0x1F, 0x2E);
+		if ((uint16_t)aLen > IWNN_MAX_KOUHO_LEN)
+			return IWNN_MAKE_ERR(0x38, 0x2E);
+	} else {
+		if ((uint16_t)yLen == 0 || (uint16_t)yLen > IWNN_MAX_YOMI_LEN)
+			return IWNN_MAKE_ERR(0x1E, 0x2E);
+		if ((uint16_t)cLen == 0 || (uint16_t)cLen > IWNN_MAX_KOUHO_LEN)
+			return IWNN_MAKE_ERR(0x1F, 0x2E);
+		if ((uint16_t)aLen > IWNN_MAX_KOUHO_LEN)
+			return IWNN_MAKE_ERR(0x38, 0x2E);
+	}
 
 	IwnnStrCpy(addParam.yomi, wordInfo->stem);
 	addParam.yomiLen = (uint8_t)yLen;
@@ -1377,27 +1393,29 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 		uint16_t maxFront;
 		uint16_t maxBack;
 
-		if (wordInfo->stemYomiLen + wordInfo->fzkYomiLen != yLen ||
+		if (wordInfo->stemYomiLen + wordInfo->fzkYomiLen != (uint16_t)yLen ||
 		    wordInfo->fzkYomiLen != wordInfo->fzkCandLen) {
 			return IWNN_MAKE_ERR(0x1E, 0x2E);
 		}
-		if (wordInfo->stemCandLen + wordInfo->fzkCandLen != cLen)
+		if (wordInfo->stemCandLen + wordInfo->fzkCandLen != (uint16_t)cLen)
 			return IWNN_MAKE_ERR(0x1F, 0x2E);
 		if (IwnnStrCmp(&wordInfo->stem[wordInfo->stemYomiLen],
 			       &wordInfo->yomi[wordInfo->stemCandLen]) != 0) {
 			return IWNN_MAKE_ERR(0x1E, 0x2E);
 		}
 		addParam.subInfo = wordInfo->subInfo;
-		if (wordInfo->stemYomiLen != 0) {
-			addParam.yomiHinsi = wordInfo->stemForeHinsi;
-			addParam.stemHinsi = wordInfo->stemBackHinsi;
-			addParam.candHinsi = (wordInfo->fzkYomiLen != 0)
-				? wordInfo->fzkBackHinsi
-				: wordInfo->stemBackHinsi;
+		if (wordInfo->stemYomiLen == 0) {
+			uint32_t fh = wordInfo->fzkHinsi;
+			addParam.yomiHinsi = (uint16_t)(fh >> 16);
+			addParam.stemHinsi = (uint16_t)fh;
+			addParam.candHinsi = (uint16_t)fh;
 		} else {
-			addParam.yomiHinsi = wordInfo->fzkForeHinsi;
-			addParam.stemHinsi = wordInfo->fzkBackHinsi;
-			addParam.candHinsi = wordInfo->fzkBackHinsi;
+			uint32_t sh = wordInfo->stemHinsi;
+			addParam.yomiHinsi = (uint16_t)(sh >> 16);
+			addParam.stemHinsi = (uint16_t)sh;
+			addParam.candHinsi = (uint16_t)sh;
+			if (wordInfo->fzkYomiLen != 0)
+				addParam.candHinsi = (uint16_t)wordInfo->fzkHinsi;
 		}
 		addParam.stemLen = (uint8_t)wordInfo->fzkYomiLen;
 		IwnnRuleGetPosLimits((const uint8_t *)state->dicSet.rHandle[0], &maxFront, &maxBack);
@@ -1407,27 +1425,31 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 			return IWNN_MAKE_ERR(0x15, 0x2E);
 		}
 	} else {
-		const void *ruleDic = state->dicSet.rHandle[0];
 		uint8_t fPosId;
 		uint8_t bPosId;
 
 		addParam.subInfo = 0;
-		if (wordInfo->stemAttr == 0) {
+		switch (wordInfo->stemAttr) {
+		case 0:
 			fPosId = 6;
 			bPosId = 7;
-		} else if (wordInfo->stemAttr == 1u) {
+			break;
+		case 1:
 			fPosId = 8;
 			bPosId = 9;
-		} else if (wordInfo->stemAttr == 2u) {
+			break;
+		case 2:
 			fPosId = 10;
 			bPosId = 11;
-		} else if (wordInfo->stemAttr == 3u) {
+			break;
+		case 3:
 			fPosId = 12;
 			bPosId = 13;
-		} else {
+			break;
+		default:
 			return IWNN_MAKE_ERR(0x15, 0x2E);
 		}
-		addParam.yomiHinsi = (uint16_t)IwnnRuleGetPos(ruleDic, fPosId);
+		addParam.yomiHinsi = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], fPosId);
 		addParam.candHinsi = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], bPosId);
 		addParam.stemHinsi = addParam.candHinsi;
 		addParam.stemLen = 0;
