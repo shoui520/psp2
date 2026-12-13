@@ -16,38 +16,28 @@ __attribute__((noinline)) int npCommerce2FindRecord(const char *data, SceSize si
 	int offset;
 	int ret;
 
-	if (size >= 4) {
-		for (;;) {
-			sceClibMemcpy_safe(&recordTag, p, 2);
-			recordTag = sceNetNtohs(recordTag) & 0xFFF;
-			sceClibMemcpy_safe(&recordLength, p + 2, 2);
-			ret = sceNetNtohs(recordLength);
-			p += 4;
-			recordLength = ret;
-			if (recordTag == tag)
-				break;
-			p += ret;
-			if (size < (SceSize)(p - data) + 4)
-				return NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
-		}
-		offset = p - data;
-		if (size >= offset + minLength) {
-			if (ret >= minLength) {
-				if (size >= offset + ret || partial != 0) {
-					if (length != NULL)
-						*length = ret;
-				} else {
-					offset = NP_COMMERCE2_ERROR_RECORD_TRUNCATED;
-				}
-			} else {
-				offset = NP_COMMERCE2_ERROR_RECORD_TOO_SHORT;
-			}
-		} else {
-			offset = NP_COMMERCE2_ERROR_RECORD_CUT_OFF;
-		}
-	} else {
-		offset = NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
+	for (;;) {
+		if (size < (SceSize)(p - data) + 4)
+			return NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
+		sceClibMemcpy_safe(&recordTag, p, 2);
+		recordTag = sceNetNtohs(recordTag) & 0xFFF;
+		sceClibMemcpy_safe(&recordLength, p + 2, 2);
+		ret = sceNetNtohs(recordLength);
+		p += 4;
+		recordLength = ret;
+		if (recordTag == tag)
+			break;
+		p += ret;
 	}
+	offset = p - data;
+	if (size < offset + minLength)
+		return NP_COMMERCE2_ERROR_RECORD_CUT_OFF;
+	if (ret < minLength)
+		return NP_COMMERCE2_ERROR_RECORD_TOO_SHORT;
+	if (size < offset + ret && partial == 0)
+		return NP_COMMERCE2_ERROR_RECORD_TRUNCATED;
+	if (length != NULL)
+		*length = ret;
 	return offset;
 }
 
@@ -63,39 +53,35 @@ __attribute__((noinline)) int npCommerce2FindNestedRecord(const char *data, SceS
 							 SceUInt16 *length, SceUInt32 *count, int partial)
 {
 	const char *p = data;
-	const char *q;
 	SceUInt16 recordTag;
-	SceUInt16 recordLength;
 	SceUInt16 containerLength;
-	int offset = 0;
+	SceUInt16 recordLength;
+	SceSize offset;
 	int ret;
 	int len;
 
 	for (;;) {
+		offset = p - data;
+		if (offset > size)
+			return NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
 		ret = npCommerce2FindRecord(p, size - offset, 1, 4, &containerLength, partial);
 		if (ret < 0)
-			break;
-		q = p + ret;
-		sceClibMemcpy_safe(&recordTag, q, 2);
+			return ret;
+		p += ret;
+		sceClibMemcpy_safe(&recordTag, p, 2);
 		recordTag = sceNetNtohs(recordTag) & 0xFFF;
-		sceClibMemcpy_safe(&recordLength, q + 2, 2);
+		sceClibMemcpy_safe(&recordLength, p + 2, 2);
 		len = sceNetNtohs(recordLength);
 		recordLength = len;
-		if (recordTag == tag) {
-			ret = q - data + 4;
-			if (length != NULL)
-				*length = containerLength - 4;
-			if (count != NULL)
-				*count = len;
+		if (recordTag == tag)
 			break;
-		}
-		p = q + containerLength;
-		offset = p - data;
-		if (size < (SceSize)offset) {
-			ret = NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
-			break;
-		}
+		p += containerLength;
 	}
+	ret = p - data + 4;
+	if (length != NULL)
+		*length = containerLength - 4;
+	if (count != NULL)
+		*count = len;
 	return ret;
 }
 
@@ -153,19 +139,20 @@ __attribute__((noinline)) int npCommerce2FindTableRecord(const char *data, SceSi
 {
 	const char *p = data;
 	SceUInt16 recordTag;
+	SceUInt16 containerLength;
 	SceUInt16 recordLength;
 	SceUInt16 cells;
 	SceUInt16 rowSize;
-	SceUInt16 containerLength;
-	SceSize offset = 0;
+	SceSize offset;
 	int ret;
-	int found;
 
 	for (;;) {
+		offset = p - data;
+		if (size < offset)
+			return NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
 		ret = npCommerce2FindRecord(p, size - offset, 2, 8, &containerLength, partial);
-		found = ret;
 		if (ret < 0)
-			break;
+			return ret;
 		p += ret;
 		sceClibMemcpy_safe(&recordTag, p, 2);
 		recordTag = sceNetNtohs(recordTag) & 0xFFF;
@@ -175,26 +162,20 @@ __attribute__((noinline)) int npCommerce2FindTableRecord(const char *data, SceSi
 		cells = sceNetNtohs(cells);
 		sceClibMemcpy_safe(&rowSize, p + 6, 2);
 		rowSize = sceNetNtohs(rowSize);
-		if (recordTag == tag) {
-			found = p - data + 8;
-			if (length != NULL)
-				*length = containerLength - 8;
-			if (table != NULL) {
-				sceClibMemset(table, 0, sizeof(*table));
-				table->cells = cells;
-				table->rows = recordLength;
-				table->rowSize = rowSize;
-			}
+		if (recordTag == tag)
 			break;
-		}
 		p += containerLength;
-		offset = p - data;
-		if (size < offset) {
-			found = NP_COMMERCE2_ERROR_RECORD_NOT_FOUND;
-			break;
-		}
 	}
-	return found;
+	ret = p - data + 8;
+	if (length != NULL)
+		*length = containerLength - 8;
+	if (table != NULL) {
+		sceClibMemset(table, 0, sizeof(*table));
+		table->cells = cells;
+		table->rows = recordLength;
+		table->rowSize = rowSize;
+	}
+	return ret;
 }
 
 /* finds the row of a table record of a tag: skips index rows of the same kind */
