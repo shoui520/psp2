@@ -43,38 +43,36 @@ int main(int argc, char *argv[])
 	    sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_SQLITE_VSH) == 0 &&
 	    sceSysmoduleLoadModuleInternal(SCE_SYSMODULE_INTERNAL_DBUTIL) == 0) {
 		s_server = new NearUtilServiceServer();
+		if (s_server != NULL && s_server->Start() != 0) {
+			delete s_server;
+			s_server = NULL;
+		}
 		if (s_server != NULL) {
-			if (s_server->Start() != 0) {
-				delete s_server;
-				s_server = NULL;
-			} else if (s_server != NULL) {
-				bool running = true;
-				do {
-					int eventNum = 0;
-					sceAppMgrReceiveEventNum(&eventNum);
-					if (eventNum > 0) {
-						for (int i = 0; i < eventNum; ++i) {
-							SceAppMgrAppEvent ev;
-							sceAppMgrReceiveEvent(&ev);
-							if (ev.eventId == 0x20000001u) {
-								running = false;
-							} else if (ev.eventId == 0x20000004u) {
-								char param[1024];
-								while (sceAppMgrGetAppParam(param) == 0)
-									;
-							}
+			bool running = true;
+			do {
+				int eventNum = 0;
+				sceAppMgrReceiveEventNum(&eventNum);
+				if (eventNum > 0) {
+					for (int i = 0; i < eventNum; ++i) {
+						SceAppMgrAppEvent ev;
+						sceAppMgrReceiveEvent(&ev);
+						if (ev.eventId == 0x20000001u) {
+							running = false;
+						} else if (ev.eventId == 0x10000001u || ev.eventId == 0x10000002u) {
+							/* activated or deactivated: nothing to do */
+						} else if (ev.eventId == 0x20000004u) {
+							char param[1024];
+							while (sceAppMgrGetAppParam(param) == 0)
+								;
 						}
 					}
-					if (s_server->TryDispatch() != 0)
-						nearUtilDestroySelfIfNeeded();
-					sceKernelDelayThread(20000);
-				} while (running);
-				goto shutdown;
-			}
-		}
-
-		nearUtilDestroySelfIfNeeded();
-		{
+				}
+				if (s_server->TryDispatch() != 0)
+					nearUtilDestroySelfIfNeeded();
+				sceKernelDelayThread(20000);
+			} while (running);
+		} else {
+			nearUtilDestroySelfIfNeeded();
 			bool waitingQuit = true;
 			do {
 				int eventNum = 0;
@@ -91,7 +89,6 @@ int main(int argc, char *argv[])
 			} while (waitingQuit);
 		}
 
-shutdown:
 		if (s_server != NULL) {
 			s_server->Stop();
 			delete s_server;

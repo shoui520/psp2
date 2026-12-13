@@ -442,67 +442,75 @@ int MgVideoPromoterImpl::Execute()
 	metagen::Session *session = m_session;
 	int err = 0;
 
-	if (conn == NULL) {
-		DbSetupParam param;
-		sce_paf_memset(&param, 0, sizeof(param));
-		param.id = 0;
-		param.path = m_dbPath.c_str();
-		param.initialPath = m_templatePath.c_str();
-		param.copyFlags = 6;
-		param.dirMode = 262;
-		param.option = 4;
-		DbSetupResult res;
-		if ((SceDbSetup_C148251E(&param, &res) != 0 &&
-		     SceDbSetup_C148251E(&param, &res) != 0) ||
-		    conn->Open(m_dbPath, SCE_DBUTIL_OPEN_READWRITE) != 0) {
-			err = 3;
-			goto cleanup;
-		}
-		m_ownsConn = true;
-	}
+	do {
+		if (conn == NULL) {
+			DbSetupResult res;
+			DbSetupParam param;
 
-	if (metaGen == NULL) {
-		metaGen = new metagen::MDGenerator(2);
+			param.id = 0;
+			param.copyFlags = 6;
+			param.dirMode = 262;
+			param.optionalParam = 0;
+			param.optionalFlags = 0;
+			param.path = m_dbPath.c_str();
+			param.initialPath = m_templatePath.c_str();
+			param.option = 4;
+			int ret = SceDbSetup_C148251E(&param, &res);
+			if (ret != 0) {
+				/* one retry */
+				param.option = 4;
+				ret = SceDbSetup_C148251E(&param, &res);
+			}
+			if (ret == 0 && conn->Open(m_dbPath, SCE_DBUTIL_OPEN_READWRITE) == 0) {
+				m_ownsConn = true;
+			} else {
+				err = 3;
+				break;
+			}
+		}
+
 		if (metaGen == NULL) {
-			err = 3;
-			goto cleanup;
+			metaGen = new metagen::MDGenerator(2);
+			if (metaGen == NULL) {
+				err = 3;
+				break;
+			}
+			m_ownsMetaGen = true;
 		}
-		m_ownsMetaGen = true;
-	}
 
-	if (session == NULL) {
-		metagen::DbConnectionParam connParam;
-		connParam.connection = conn;
-		metagen::SessionConfig cfg;
-		cfg.txMode = 1;
-		cfg.batchLimit = 20;
-		cfg.flushCb = m_flushCb;
-		cfg.flushArg = NULL;
-		if (metaGen->CreateSession(&connParam, &cfg, &session, true) != 0) {
-			err = 3;
-			goto cleanup;
+		if (session == NULL) {
+			metagen::DbConnectionParam connParam;
+			connParam.connection = conn;
+			metagen::SessionConfig cfg;
+			cfg.txMode = 1;
+			cfg.batchLimit = 20;
+			cfg.flushCb = m_flushCb;
+			cfg.flushArg = NULL;
+			if (metaGen->CreateSession(&connParam, &cfg, &session, true) != 0) {
+				err = 3;
+				break;
+			}
+			m_ownsSession = true;
 		}
-		m_ownsSession = true;
-	}
 
-	conn->Commit();
-	CleanMissingMgvEntries(conn);
-	conn->Begin(1);
-	RunGenerateDir(session, metaGen);
+		conn->Commit();
+		CleanMissingMgvEntries(conn);
+		conn->Begin(1);
+		RunGenerateDir(session, metaGen);
+	} while (0);
 
-cleanup:
-	if (m_ownsSession)
+	if (m_ownsSession == true)
 		metaGen->DestroySession(session, false);
-	if (m_ownsMetaGen && metaGen != NULL)
+	if (m_ownsMetaGen == true && metaGen != NULL)
 		delete metaGen;
-	if (m_ownsConn)
+	if (m_ownsConn == true)
 		conn->Close();
 	return err;
 }
 
 int MgVideoPromoterImpl::Unmount()
 {
-	if (m_mounted)
+	if (m_mounted == true)
 		sceAppMgrUmount(m_mountPoint);
 	return 0;
 }

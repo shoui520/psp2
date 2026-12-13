@@ -978,162 +978,196 @@ int nearUtilGetGift(IPMI::Session *session, const SceNpCommunicationId *commId,
 	if (result.m_rowids.size() == 0)
 		return 0;
 
-	ret = result.OpenRecord(0, paf::string("*"), &record);
-	if (ret != 0)
-		return nearUtilMapDbError(ret);
-
 	int err = 0;
-	if ((ret = getRecordUInt32(record, "version", &outRecord->version)) != 0 ||
-	    (ret = getRecordUInt32(record, "gift_id", &outRecord->giftId)) != 0 ||
-	    (ret = getRecordInt(record, "multi_lang_flag", &multiLangFlag)) != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
-
-	if (multiLangFlag != 0) {
-		ret = nearUtilReadMultiLangInfo(record, &outRecord->giftInfo);
+	do {
+		ret = result.OpenRecord(0, paf::string("*"), &record);
 		if (ret != 0) {
 			err = nearUtilMapDbError(ret);
-			goto done;
+			break;
 		}
-	} else {
+
+		ret = getRecordUInt32(record, "version", &outRecord->version);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+		ret = getRecordUInt32(record, "gift_id", &outRecord->giftId);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+		ret = getRecordInt(record, "multi_lang_flag", &multiLangFlag);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+
+		if (multiLangFlag != 0) {
+			ret = nearUtilReadMultiLangInfo(record, &outRecord->giftInfo);
+			if (ret != 0) {
+				err = nearUtilMapDbError(ret);
+				break;
+			}
+		} else {
+			textVal.clear();
+			ret = getRecordString(record, "name", &textVal);
+			if (ret != 0) {
+				err = nearUtilMapDbError(ret);
+				break;
+			}
+			outRecord->giftInfo.giftNameLength = textVal.size();
+			sce_paf_snprintf(outRecord->giftInfo.giftName, SCE_NEAR_GIFT_NAME_MAX_LENGTH,
+					 textVal.c_str());
+
+			textVal.clear();
+			ret = getRecordString(record, "description", &textVal);
+			if (ret != 0) {
+				err = nearUtilMapDbError(ret);
+				break;
+			}
+			outRecord->giftInfo.giftDescriptionLength = textVal.size();
+			sce_paf_snprintf(outRecord->giftInfo.giftDescription,
+					 SCE_NEAR_GIFT_DESCRIPTION_MAX_LENGTH, textVal.c_str());
+		}
+
+		ret = getRecordUInt16(record, "duration", &outRecord->condition.duration);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+		ret = getRecordUInt8(record, "probability", &outRecord->condition.probability);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+		ret = getRecordUInt32(record, "receiver_relation",
+			&outRecord->condition.receiverAttrs.playerRelation);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+		ret = getRecordUInt16(record, "radius", &outRecord->condition.radius);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+
 		textVal.clear();
-		ret = getRecordString(record, "name", &textVal);
+		ret = getRecordString(record, "to_time", &textVal);
 		if (ret != 0) {
 			err = nearUtilMapDbError(ret);
-			goto done;
+			break;
 		}
-		outRecord->giftInfo.giftNameLength = textVal.size();
-		sce_paf_snprintf(outRecord->giftInfo.giftName, SCE_NEAR_GIFT_NAME_MAX_LENGTH,
-				 textVal.c_str());
+		if (textVal.empty()) {
+			sce_paf_memset(&outRecord->condition.toTime, 0, 4);
+		} else {
+			SceRtcTick tick;
+			err = sceRtcParseRFC3339(&tick, textVal.c_str());
+			if (err != 0)
+				break;
+			err = sceRtcSetTick(&outRecord->condition.toTime, &tick);
+			if (err != 0)
+				break;
+		}
+
+		ret = getRecordUInt32(record, "units", &outRecord->units);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
 
 		textVal.clear();
-		ret = getRecordString(record, "description", &textVal);
+		ret = getRecordString(record, "post_time", &textVal);
 		if (ret != 0) {
 			err = nearUtilMapDbError(ret);
-			goto done;
+			break;
 		}
-		outRecord->giftInfo.giftDescriptionLength = textVal.size();
-		sce_paf_snprintf(outRecord->giftInfo.giftDescription,
-				 SCE_NEAR_GIFT_DESCRIPTION_MAX_LENGTH, textVal.c_str());
-	}
+		outRecord->giftStatus = textVal.empty()
+			? SCE_NEAR_GIFT_STATUS_REGISTERED : SCE_NEAR_GIFT_STATUS_POSTED;
 
-	if ((ret = getRecordUInt16(record, "duration", &outRecord->condition.duration)) != 0 ||
-	    (ret = getRecordUInt8(record, "probability", &outRecord->condition.probability)) != 0 ||
-	    (ret = getRecordUInt32(record, "receiver_relation",
-				   &outRecord->condition.receiverAttrs.playerRelation)) != 0 ||
-	    (ret = getRecordUInt16(record, "radius", &outRecord->condition.radius)) != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
+		sce_paf_memset(outRecord->imagePath, 0, sizeof(outRecord->imagePath));
+		sce_paf_memset(outRecord->dataPath, 0, sizeof(outRecord->dataPath));
 
-	textVal.clear();
-	ret = getRecordString(record, "to_time", &textVal);
-	if (ret != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
-	if (!textVal.empty()) {
-		SceRtcTick tick;
-		err = sceRtcParseRFC3339(&tick, textVal.c_str());
-		if (err != 0)
-			goto done;
-		err = sceRtcSetTick(&outRecord->condition.toTime, &tick);
-		if (err != 0)
-			goto done;
-	} else {
-		sce_paf_memset(&outRecord->condition.toTime, 0, 4);
-	}
+		{
+			SceUInt32 giftId = outRecord->giftId;
+			paf::string path;
+			path.clear();
+			if (getSendingGiftImagePath(commIdStr, giftId, &path) != 0) {
+				err = NEAR_UTIL_ERR_PATH_TOO_LONG;
+				break;
+			}
+			if (path.size() >= sizeof(outRecord->imagePath)) {
+				err = NEAR_UTIL_ERR_PATH_TOO_LONG;
+				break;
+			}
+			sce_paf_snprintf(outRecord->imagePath, sizeof(outRecord->imagePath), path.c_str());
 
-	ret = getRecordUInt32(record, "units", &outRecord->units);
-	if (ret != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
-
-	textVal.clear();
-	ret = getRecordString(record, "post_time", &textVal);
-	if (ret != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
-	outRecord->giftStatus = textVal.empty()
-		? SCE_NEAR_GIFT_STATUS_REGISTERED : SCE_NEAR_GIFT_STATUS_POSTED;
-
-	sce_paf_memset(outRecord->imagePath, 0, sizeof(outRecord->imagePath));
-	sce_paf_memset(outRecord->dataPath, 0, sizeof(outRecord->dataPath));
-
-	{
-		paf::string path;
-		path.clear();
-		if (getSendingGiftImagePath(commIdStr, outRecord->giftId, &path) != 0 ||
-		    path.size() >= sizeof(outRecord->imagePath)) {
-			err = NEAR_UTIL_ERR_PATH_TOO_LONG;
-			goto done;
+			path.clear();
+			if (getSendingGiftDataPath(commIdStr, giftId, &path) != 0) {
+				err = NEAR_UTIL_ERR_PATH_TOO_LONG;
+				break;
+			}
+			if (path.size() >= sizeof(outRecord->dataPath)) {
+				err = NEAR_UTIL_ERR_PATH_TOO_LONG;
+				break;
+			}
+			sce_paf_snprintf(outRecord->dataPath, sizeof(outRecord->dataPath), path.c_str());
 		}
-		sce_paf_snprintf(outRecord->imagePath, sizeof(outRecord->imagePath), path.c_str());
 
-		path.clear();
-		if (getSendingGiftDataPath(commIdStr, outRecord->giftId, &path) != 0 ||
-		    path.size() >= sizeof(outRecord->dataPath)) {
-			err = NEAR_UTIL_ERR_PATH_TOO_LONG;
-			goto done;
+		ret = getRecordUInt32(record, "thumbnail_size", &outPayload->imageSize);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
 		}
-		sce_paf_snprintf(outRecord->dataPath, sizeof(outRecord->dataPath), path.c_str());
+		if (outPayload->imageSize > SCE_NEAR_GIFT_IMAGE_MAX_SIZE)
+			outPayload->imageSize = SCE_NEAR_GIFT_IMAGE_MAX_SIZE;
+
+		ret = getRecordUInt32(record, "data_size", &outPayload->dataSize);
+		if (ret != 0) {
+			err = nearUtilMapDbError(ret);
+			break;
+		}
+		if (outPayload->dataSize > SCE_NEAR_GIFT_DATA_MAX_SIZE)
+			outPayload->dataSize = SCE_NEAR_GIFT_DATA_MAX_SIZE;
+
+		{
+			SceUID fd = sceIoOpen(outRecord->imagePath, SCE_O_RDONLY, 0);
+			int readBytes = fd;
+			if (fd >= 0) {
+				readBytes = sceIoPread(fd, outPayload->image, outPayload->imageSize, 0);
+				sceIoClose(fd);
+			}
+			if (readBytes < 0) {
+				err = NEAR_UTIL_ERR_FILE_MISSING;
+				break;
+			}
+			if ((SceUInt32)readBytes != outPayload->imageSize)
+				outPayload->imageSize = (SceUInt32)readBytes;
+
+			fd = sceIoOpen(outRecord->dataPath, SCE_O_RDONLY, 0);
+			readBytes = fd;
+			if (fd >= 0) {
+				readBytes = sceIoPread(fd, outPayload->data, outPayload->dataSize, 0);
+				sceIoClose(fd);
+			}
+			if (readBytes < 0) {
+				err = NEAR_UTIL_ERR_FILE_MISSING;
+				break;
+			}
+			if ((SceUInt32)readBytes != outPayload->dataSize)
+				outPayload->dataSize = (SceUInt32)readBytes;
+		}
+
+	} while (0);
+
+	if (err != 0) {
+		if (err == NEAR_UTIL_ERR_FILE_MISSING) {
+			nearUtilDeleteGift(session, commId, appStatus, outRecord->giftId);
+			err = 0;
+		}
+		return err;
 	}
-
-	ret = getRecordUInt32(record, "thumbnail_size", &outPayload->imageSize);
-	if (ret != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
-	if (outPayload->imageSize > SCE_NEAR_GIFT_IMAGE_MAX_SIZE)
-		outPayload->imageSize = SCE_NEAR_GIFT_IMAGE_MAX_SIZE;
-
-	ret = getRecordUInt32(record, "data_size", &outPayload->dataSize);
-	if (ret != 0) {
-		err = nearUtilMapDbError(ret);
-		goto done;
-	}
-	if (outPayload->dataSize > SCE_NEAR_GIFT_DATA_MAX_SIZE)
-		outPayload->dataSize = SCE_NEAR_GIFT_DATA_MAX_SIZE;
-
-	{
-		SceUID fd = sceIoOpen(outRecord->imagePath, SCE_O_RDONLY, 0);
-		int readBytes = fd;
-		if (fd >= 0) {
-			readBytes = sceIoPread(fd, outPayload->image, outPayload->imageSize, 0);
-			sceIoClose(fd);
-		}
-		if (readBytes < 0) {
-			err = NEAR_UTIL_ERR_FILE_MISSING;
-			goto done;
-		}
-		if ((SceUInt32)readBytes != outPayload->imageSize)
-			outPayload->imageSize = (SceUInt32)readBytes;
-
-		fd = sceIoOpen(outRecord->dataPath, SCE_O_RDONLY, 0);
-		readBytes = fd;
-		if (fd >= 0) {
-			readBytes = sceIoPread(fd, outPayload->data, outPayload->dataSize, 0);
-			sceIoClose(fd);
-		}
-		if (readBytes < 0) {
-			err = NEAR_UTIL_ERR_FILE_MISSING;
-			goto done;
-		}
-		if ((SceUInt32)readBytes != outPayload->dataSize)
-			outPayload->dataSize = (SceUInt32)readBytes;
-	}
-
 	return 1;
-
-done:
-	if (err == NEAR_UTIL_ERR_FILE_MISSING) {
-		nearUtilDeleteGift(session, commId, appStatus, outRecord->giftId);
-		err = 0;
-	}
-	return err;
 }
 
 int nearUtilGetDiscoveredGifts(IPMI::Session *session, const SceNpCommunicationId *commId,
