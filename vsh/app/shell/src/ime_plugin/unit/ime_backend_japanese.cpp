@@ -879,7 +879,7 @@ struct ImeJpKanaConverter {
 	}
 };
 
-__attribute__((noinline)) static int IsPureKana(const uint16_t *str, size_t maxLen)
+__attribute__((noinline)) int ImeJapaneseBackend::IsPureKana(const uint16_t *str, size_t maxLen)
 {
 	size_t len = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(str), maxLen);
 	bool hasKana = false;
@@ -1025,8 +1025,7 @@ void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 			if (!segText.Equals(fullText.Data()))
 				m_isPredictionReady = true;
 			m_converter->BuildText(&fullText, 0);
-			int caretPos = m_converter->GetReadingLength();
-			m_framework->UpdatePreedit(fullText, static_cast<unsigned int>(caretPos));
+			m_framework->UpdatePreedit(fullText, m_converter->GetReadingLength());
 		} else {
 			m_framework->OnInsertChar(ch);
 		}
@@ -1045,9 +1044,15 @@ void ImeJapaneseBackend::OnEnterKey()
 			ImeString lookupStr(30);
 			m_converter->BuildText(&lookupStr, 0);
 			if (m_directMode != 0) {
-				m_hasConfirmed = (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) >= 0);
+				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+					m_hasConfirmed = false;
+				else
+					m_hasConfirmed = true;
 			} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
-				m_hasConfirmed = (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) >= 0);
+				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+					m_hasConfirmed = false;
+				else
+					m_hasConfirmed = true;
 			}
 			m_isPredictionReady = true;
 			m_converter->ApplyEditAction(4);
@@ -1119,8 +1124,7 @@ void ImeJapaneseBackend::OnCaretMove(int dir)
 				if (newCaret != oldCaret && m_directMode == 0)
 					m_isPredictionReady = true;
 			}
-			int pos = m_converter->GetReadingLength();
-			m_framework->UpdatePreedit(preStr, static_cast<unsigned int>(pos));
+			m_framework->UpdatePreedit(preStr, m_converter->GetReadingLength());
 		} else {
 			if (m_hasConfirmed) {
 				m_hasConfirmed = false;
@@ -1146,8 +1150,7 @@ void ImeJapaneseBackend::OnBackspace()
 			if (!before.Equals(after.Data()))
 				m_isPredictionReady = true;
 			m_converter->BuildText(&after, 0);
-			int pos = m_converter->GetReadingLength();
-			m_framework->UpdatePreedit(after, static_cast<unsigned int>(pos));
+			m_framework->UpdatePreedit(after, m_converter->GetReadingLength());
 		} else {
 			m_converter->BuildText(&after, 0);
 			if (!after.IsEmpty()) {
@@ -1184,9 +1187,7 @@ void ImeJapaneseBackend::OnDelete()
 				if (!before.Equals(after.Data()))
 					m_isPredictionReady = true;
 				m_converter->BuildText(&after, 0);
-				int pos = m_converter->GetReadingLength();
-				m_framework->UpdatePreedit(after,
-							     static_cast<unsigned int>(pos));
+				m_framework->UpdatePreedit(after, m_converter->GetReadingLength());
 			}
 		}
 	}
@@ -1207,8 +1208,7 @@ void ImeJapaneseBackend::OnDeleteToStart()
 			if (!before.Equals(after.Data()))
 				m_isPredictionReady = true;
 			m_converter->BuildText(&after, 0);
-			int pos = m_converter->GetReadingLength();
-			m_framework->UpdatePreedit(after, static_cast<unsigned int>(pos));
+			m_framework->UpdatePreedit(after, m_converter->GetReadingLength());
 		}
 	}
 
@@ -1224,8 +1224,7 @@ void ImeJapaneseBackend::OnCaretChanged(uint32_t caret)
 			m_isPredictionReady = true;
 		ImeString disp(90);
 		m_converter->BuildText(&disp, 0);
-		int pos = m_converter->GetReadingLength();
-		m_framework->UpdatePreedit(disp, static_cast<unsigned int>(pos));
+		m_framework->UpdatePreedit(disp, m_converter->GetReadingLength());
 		m_converter->GetReadingLength();
 	}
 
@@ -1281,15 +1280,17 @@ int ImeJapaneseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 			ImeString lookupStr(90);
 			ImeString surfaceStr(entry->text);
 			m_converter->BuildText(&lookupStr, 2);
-			m_hasConfirmed = (m_dic->LearnWord(lookupStr, surfaceStr, m_hasConfirmed) >= 0);
+			if (m_dic->LearnWord(lookupStr, surfaceStr, m_hasConfirmed) < 0)
+				m_hasConfirmed = false;
+			else
+				m_hasConfirmed = true;
 		}
 
 		m_converter->ApplyEditAction((m_directMode == 1) ? 4 : 2);
 		ImeString rem(90);
 		m_converter->BuildText(&rem, 0);
 		m_converter->MoveCaretTo(rem.Length());
-		int pos = m_converter->GetReadingLength();
-		m_framework->UpdatePreedit(rem, static_cast<unsigned int>(pos));
+		m_framework->UpdatePreedit(rem, m_converter->GetReadingLength());
 		m_isPredictionReady = true;
 		return 0;
 	}

@@ -169,6 +169,7 @@ public:
 
 private:
 	bool AllowKanaPreedit(uint16_t ch) const;
+	int IsPureKana(const uint16_t *str, size_t maxLen);
 	int NextDictCandidate(ImeCandidateEntry *outEntry);
 
 	uint32_t m_maxCand;
