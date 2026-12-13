@@ -177,6 +177,9 @@ set_source_files_properties(
 	${libmtphttp_sdk}/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
+# libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
+set_property(SOURCE ${libmtphttp_sdk}/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(${libmtphttp_sdk}/md5/libmd5.c ${libmtphttp_sdk}/base64/base64.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)
 # zlib 1.2.5's inflate, for gzip bodies (req.c), as in SceLibHttp: pristine upstream, its

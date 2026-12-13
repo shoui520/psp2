@@ -213,6 +213,9 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+# libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
+set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 
 set_source_files_properties(
 	net_wlan.c

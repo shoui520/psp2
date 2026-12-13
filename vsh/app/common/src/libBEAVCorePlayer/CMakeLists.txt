@@ -42,6 +42,9 @@ psp2_module(vs0_vsh_common_libBEAVCorePlayer KIND user COMPILER snc SOURCES
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+# libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
+set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 # this libsnc's 64-bit helpers carry stack guards

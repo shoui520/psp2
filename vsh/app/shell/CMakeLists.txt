@@ -1189,6 +1189,9 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha256/libsha256.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections")
+# libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
+set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/aes/aes.S
 	${PSP2_SRC}/sys/sdk/target/src/mt19937/mtrand.S

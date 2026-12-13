@@ -42,6 +42,9 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )
+# libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
+set_property(SOURCE ../../../../../../../sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	../../../../../../../sys/internal/kernel/src/sysmem/sha1_transform.S
 	../../../../../../../sys/sdk/target/src/aes/aes.S

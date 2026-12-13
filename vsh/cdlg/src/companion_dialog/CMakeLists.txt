@@ -44,7 +44,7 @@ set_source_files_properties(
 set_source_files_properties(
 	../../../../sys/sdk/target/src/aes/libaes.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
-	COMPILE_OPTIONS "-O3;-fno-tree-loop-distribute-patterns;-fno-stack-protector;-ffunction-sections")
+	COMPILE_OPTIONS "-O3;-fprefetch-loop-arrays;-fno-tree-loop-distribute-patterns;-fno-stack-protector;-ffunction-sections")
 set_source_files_properties(
 	../../../../sys/sdk/target/src/sha256/sha256.S
 	../../../../sys/sdk/target/src/aes/aes.S
