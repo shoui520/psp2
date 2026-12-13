@@ -92,12 +92,11 @@ void OskKoreanUi::OnDeactivate()
 	ImeGetCandidateView()->SetCandidateListener(NULL);
 }
 
-int OskKoreanUi::GetLanguageName(uint16_t *buf, int maxLen)
+void OskKoreanUi::GetLanguageName(uint16_t *buf, int maxLen)
 {
 	const wchar_t *name = ImeResource::GetInstance()->GetString(0xE8B1B5D7u);
 	sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(buf), name, maxLen);
 	buf[maxLen - 1] = 0;
-	return 2 * (maxLen - 1);
 }
 
 void OskKoreanUi::OnOpen()
@@ -119,7 +118,7 @@ void OskKoreanUi::OnPreeditSubmitted()
 	ImeGetCandidateView()->ClearEntries();
 }
 
-int OskKoreanUi::Prepare()
+void OskKoreanUi::Prepare()
 {
 	ImeFrameworkInterface *fw = m_framework;
 	if (fw->QueryState(2) != 0) {
@@ -154,7 +153,6 @@ int OskKoreanUi::Prepare()
 		this, this, m_lang.GetLanguageId());
 	m_shift.state = 0;
 	UpdatePanelAndShiftVisuals();
-	return 0;
 }
 
 void OskKoreanUi::Release()
@@ -247,10 +245,6 @@ void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 	ImeCandidateView *cand = ImeGetCandidateView();
 
 	switch (code) {
-	case 65538:
-		m_shift.UpdateOnLock();
-		UpdatePanelAndShiftVisuals();
-		return;
 	case 65544:
 	case 65545:
 		if (fw->GetPreedit()->IsEmpty())
@@ -261,9 +255,16 @@ void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 		if (fw->GetPreedit()->IsEmpty())
 			fw->SetActiveCandidateList(1)->Reset();
 		break;
-	case 65594:
-		m_keyHandler->OnDelete();
+	case 65539:
+		m_keyHandler->OnSubmit();
 		break;
+	case 65540:
+		m_keyHandler->OnAbort();
+		break;
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdatePanelAndShiftVisuals();
+		return;
 	case 65542:
 		if (ev->state == 2 && !m_framework->GetPreedit()->IsEmpty()) {
 			fw->CommitCurrent();
@@ -282,11 +283,8 @@ void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 				fw->SetActiveCandidateList(1)->Reset();
 		}
 		break;
-	case 65539:
-		m_keyHandler->OnSubmit();
-		break;
-	case 65540:
-		m_keyHandler->OnAbort();
+	case 65594:
+		m_keyHandler->OnDelete();
 		break;
 	case ' ':
 	case 65608:
@@ -324,13 +322,14 @@ void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 		m_shift.UpdateAutoCaps(fw->GetVisible());
 		m_shift.state = 0;
 		UpdatePanelAndShiftVisuals();
-		if (m_numberOverlay->m_active) {
+		if (!m_numberOverlay->m_active) {
+			if (!fw->GetPreedit()->IsEmpty())
+				StartPrediction();
+			else
+				cand->ClearEntries();
+		} else {
 			if (fw->GetPreedit()->IsEmpty())
 				fw->SetActiveCandidateList(1)->Reset();
-		} else if (fw->GetPreedit()->IsEmpty()) {
-			cand->ClearEntries();
-		} else {
-			StartPrediction();
 		}
 		return;
 	default:

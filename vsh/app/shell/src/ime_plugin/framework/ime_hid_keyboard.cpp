@@ -332,7 +332,7 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 	SceUInt64 langMask = 0;
 	SceUInt32 subMode = 0;
 	MapLanguageSetting(&m_sysLang, &langMask, &subMode);
-	m_lastLang = ImeLanguageDescriptor::Build(langMask, inputType, subMode);
+	m_lastLang = ImeLanguageDescriptor().Build(langMask, inputType, subMode);
 
 	int shiftInit = 0;
 	if (inputType == 0 || inputType == 4) {

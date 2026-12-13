@@ -2273,12 +2273,12 @@ int IwnnGijiGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t m
 	rawStr = &strPool[strOff];
 
 	if (IwnnReadBe16(&dicBytes[32]) == 0) {
-		uint16_t words = (uint16_t)(byteLen >> 1);
+		uint32_t words = (uint16_t)(byteLen >> 1);
 		uint8_t *bytes = (uint8_t *)(void *)dst;
-		if (maxBytes < 2u * (uint32_t)(words + 1u))
+		if (maxBytes < 2u * (words + 1u))
 			return -0x6BEE;
 		if (words != 0) {
-			uint16_t rem = words;
+			int rem = (int)words;
 			do {
 				--rem;
 				bytes[0] = rawStr[0];
@@ -2287,7 +2287,7 @@ int IwnnGijiGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t m
 				bytes += 2;
 			} while (rem != 0);
 		}
-		dst[words] = 0;
+		*(uint16_t *)(void *)bytes = 0;
 		return (int16_t)words;
 	}
 	outChars = IwnnGijiConvertCandBytes(dicBytes, rawStr, byteLen, dst, maxBytes);

@@ -206,7 +206,7 @@ void OskChineseUi::OnDeactivate()
 	ImeGetCandidateView()->SetCandidateListener(NULL);
 }
 
-int OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
+void OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
 {
 	ImeResource *res = ImeResource::GetInstance();
 	uint32_t baseStr = 0;
@@ -221,10 +221,10 @@ int OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
 		baseStr = 0xCCBEAF3Du;
 		break;
 	default:
-		return 0;
+		return;
 	}
 
-	ImeString name(static_cast<uint16_t>(maxLen));
+	ImeString name(maxLen);
 	name.Assign(reinterpret_cast<const uint16_t *>(res->GetString(baseStr)));
 	name.CopyTo(buf, maxLen - 1);
 
@@ -240,7 +240,7 @@ int OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
 		subStr = 0x6F20BBB3u;
 		break;
 	default:
-		return 0;
+		return;
 	}
 
 	sce_paf_wcsncat(reinterpret_cast<wchar_t *>(buf),
@@ -248,7 +248,6 @@ int OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
 	sce_paf_wcsncat(reinterpret_cast<wchar_t *>(buf),
 			res->GetString(subStr), maxLen);
 	buf[maxLen - 1] = 0;
-	return 0;
 }
 
 void OskChineseUi::OnOpen()
@@ -445,7 +444,7 @@ void OskChineseUi::PrepareOtherTwPanels()
 	UpdatePanelAndShiftVisuals();
 }
 
-int OskChineseUi::Prepare()
+void OskChineseUi::Prepare()
 {
 	switch (m_lang.GetSubMode()) {
 	case 1:
@@ -464,7 +463,6 @@ int OskChineseUi::Prepare()
 		PreparePinyinPanels();
 		break;
 	}
-	return 0;
 }
 
 void OskChineseUi::Release()
@@ -716,32 +714,22 @@ void OskChineseUi::HandleUrlKeyRelease(const ImeUnitEvent *ev)
 	m_framework->GetInputType();
 
 	switch (code) {
-	case ' ':
-	case 0x3000:
-		if (!HandleUrlSpace(static_cast<uint16_t>(code)))
-			return;
-		break;
+	case 65544:
+	case 65545:
+		return;
 	case 65537:
 		if (m_predictionActive && ImeGetCandidateView()->HasCandidateSelection())
 			ImeGetCandidateView()->ClearCandidateSelection();
 		return;
+	case 65539:
+		m_keyHandler->OnSubmit();
+		break;
 	case 65538:
 		m_shift.UpdateOnLock();
 		UpdatePanelAndShiftVisuals();
 		return;
-	case 65539:
-		m_keyHandler->OnSubmit();
-		break;
 	case 65540:
 		m_keyHandler->OnAbort();
-		break;
-	case 65541:
-	case 65610:
-	case 66305:
-	case 66307:
-	case 66309:
-		if (!SwitchUrlInputMode())
-			return;
 		break;
 	case 65542:
 		if (ImeGetCandidateView()->HasCandidateSelection()) {
@@ -755,12 +743,22 @@ void OskChineseUi::HandleUrlKeyRelease(const ImeUnitEvent *ev)
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
 		break;
+	case 65541:
+	case 65610:
+	case 66305:
+	case 66307:
+	case 66309:
+		if (!SwitchUrlInputMode())
+			return;
+		break;
 	case 65543:
 		ToggleNumberOverlay();
 		return;
-	case 65544:
-	case 65545:
-		return;
+	case ' ':
+	case 0x3000:
+		if (!HandleUrlSpace(static_cast<uint16_t>(code)))
+			return;
+		break;
 	case 65608:
 		if (m_predictionActive) {
 			ImeGetCandidateView()->SelectPrev();

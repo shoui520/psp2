@@ -87,3 +87,8 @@ target_link_options(vs0_vsh_shell_ime_plugin PRIVATE
 # this module's libsnc was built with every function guarded
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 	PROPERTIES COMPILE_OPTIONS -Xssp=all)
+
+set_source_files_properties(
+	framework/ime_iwnn_file.cpp
+	framework/ime_hid_keymap_zh.cpp
+	PROPERTIES COMPILE_OPTIONS -Xrelaxalias=0)

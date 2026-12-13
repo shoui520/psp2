@@ -768,17 +768,17 @@ int ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig *
 
 	if (work == NULL)
 		return IWNN_MAKE_ERR(0x2E, 0x83);
-	if (cfg != NULL) {
-		state->filter = *cfg;
-		if (state->filter.operation > 100)
-			state->filter.operation = 100u;
-	} else {
+	if (cfg == NULL) {
 		state->filter.operation = 100u;
 		state->filter.mode = 0u;
 		state->filter.charFilter = NULL;
 		state->filter.charCtx = NULL;
 		state->filter.wordFilter = NULL;
 		state->filter.wordCtx = NULL;
+	} else {
+		state->filter = *cfg;
+		if (state->filter.operation > 100)
+			state->filter.operation = 100u;
 	}
 	return 1;
 }

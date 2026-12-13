@@ -213,6 +213,28 @@ void ImeNumberOverlayPanel::OnKeyPress(const ImeUnitEvent *ev)
 		m_keyHandler->OnKeyPress(ev);
 }
 
+static inline bool IsOverlayAutoCloseKey(int code)
+{
+	if ((code >= '0' && code <= '9') ||
+	    (code >= 0xFF10 && code <= 0xFF19) ||
+	    code == ' ' || code == 0x3000)
+		return true;
+	uint16_t urlEmailChars[11] = {
+		'.', '-', '/', ':', '@', 0xFF0E, 0xFF0D, 0xFF0F, 0xFF1A, 0xFF20, 0,
+	};
+	return sce_paf_wcschr(reinterpret_cast<const wchar_t *>(urlEmailChars), code) != NULL;
+}
+
+static inline void TouchSymbolHistory(ImeFrameworkInterface *fw, const ImeString &symStr)
+{
+	ImeSymbols *sym = fw->GetSymbols();
+	if (sym != NULL) {
+		ImeCandidateView *cand = ImeGetCandidateView();
+		cand->GetPredictionJobQueue()->CancelAllItems();
+		sym->TouchSymbol(symStr.Data());
+	}
+}
+
 void ImeNumberOverlayPanel::OnKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
@@ -241,36 +263,15 @@ void ImeNumberOverlayPanel::OnKeyRelease(const ImeUnitEvent *ev)
 	if (m_keyHandler != NULL)
 		m_keyHandler->OnKeyRelease(ev);
 
-	bool closeAfterKey =
-		(code >= '0' && code <= '9') ||
-		(code >= 0xFF10 && code <= 0xFF19) ||
-		code == ' ' || code == 0x3000;
-	if (!closeAfterKey) {
-		uint16_t urlEmailChars[11] = {
-			'.', '-', '/', ':', '@', 0xFF0E, 0xFF0D, 0xFF0F, 0xFF1A, 0xFF20, 0,
-		};
-		if (sce_paf_wcschr(reinterpret_cast<const wchar_t *>(urlEmailChars),
-				   static_cast<wchar_t>(code)) != NULL)
-			closeAfterKey = true;
-	}
-	if (closeAfterKey) {
-		OnCandidateModeChanged(true);
-		return;
-	}
-
-	{
+	if (!IsOverlayAutoCloseKey(code)) {
 		uint16_t chBuf[2];
 		chBuf[0] = static_cast<uint16_t>(code);
 		chBuf[1] = 0;
-		ImeString symStr(chBuf, 2);
-		ImeSymbols *sym = m_ownerUi->m_framework->GetSymbols();
-		if (sym != NULL) {
-			ImeCandidateView *cand = ImeGetCandidateView();
-			cand->GetPredictionJobQueue()->CancelAllItems();
-			sym->TouchSymbol(symStr.Data());
-		}
+		TouchSymbolHistory(m_ownerUi->m_framework, ImeString(chBuf, 2));
+		RefreshCandidates();
+	} else {
+		OnCandidateModeChanged(true);
 	}
-	RefreshCandidates();
 }
 
 void ImeNumberOverlayPanel::OnKeyRepeat(const ImeUnitEvent *ev)

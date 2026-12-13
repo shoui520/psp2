@@ -755,12 +755,13 @@ static int LearnCountSameYomiChain(struct IwnnClassState *state, const uint32_t 
 	return count;
 }
 
-static __attribute__((noinline)) int LearnCheckChainAvail(struct IwnnClassState *state, const uint32_t *dicHdr,
+static __attribute__((noinline)) int16_t LearnCheckChainAvail(struct IwnnClassState *state, const uint32_t *dicHdr,
 				uint16_t wordIdx)
 {
 	uint16_t maxEntries = (uint16_t)IwnnSwap32(dicHdr[10]);
 	uint16_t baseHead = (uint16_t)IwnnSwap32(dicHdr[12]);
 	uint16_t tries;
+	int16_t ret = 0;
 
 	for (tries = 0; tries < maxEntries; ++tries) {
 		const uint8_t *dicBytes = (const uint8_t *)dicHdr;
@@ -779,12 +780,18 @@ static __attribute__((noinline)) int LearnCheckChainAvail(struct IwnnClassState 
 			uint8_t tf = e[0] & 3u;
 			state->arena.conv.learn.slot.typeFlags = tf;
 			state->arena.conv.learn.slot.maskFlag = (e[0] >> 6) & 1u;
-			meta = ((int)tf > 2) ? NULL : &state->arena.conv.learn.slot;
+			if (tf == 0 || tf == 1 || tf == 2)
+				meta = &state->arena.conv.learn.slot;
+			else
+				meta = NULL;
 		}
 		if (meta == NULL)
 			return IWNN_MAKE_ERR(0x22, 0x57);
-		if (meta->typeFlags != 0)
-			return (meta->maskFlag != 0) ? 1 : 0;
+		if (meta->typeFlags != 0) {
+			if (meta->maskFlag != 0)
+				ret = 1;
+			return ret;
+		}
 	}
 	return 0;
 }
@@ -836,7 +843,7 @@ static int LearnMatchChainWords(struct IwnnClassState *state, const uint32_t *di
 	return 0;
 }
 
-static int LearnReadSlotScore(struct IwnnClassState *state, struct IwnnWordStem *stem, uint8_t op)
+static int16_t LearnReadSlotScore(struct IwnnClassState *state, struct IwnnWordStem *stem, uint8_t op)
 {
 	const uint32_t *dicHdr = (const uint32_t *)stem->dicData;
 	uint16_t wordIdx = LearnQueueWordIdx(dicHdr, op, (uint16_t)stem->entryOffset);
@@ -856,7 +863,7 @@ static int LearnReadSlotScore(struct IwnnClassState *state, struct IwnnWordStem 
 		int rawScore = ((int)wordIdx >= (int)baseHead)
 			? ((int)wordIdx - (int)baseHead)
 			: ((int)wordIdx - (int)baseHead + (int)maxEntries);
-		return LearnScaleStemScore(stem, dicHdr, rawScore);
+		return (int16_t)LearnScaleStemScore(stem, dicHdr, rawScore);
 	}
 }
 

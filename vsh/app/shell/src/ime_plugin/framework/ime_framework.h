@@ -129,7 +129,16 @@ class ImeFramework : public ImeFrameworkInterface {
 public:
 	class DummyFocusPlane : public paf::ui::Plane {
 	public:
-		DummyFocusPlane(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param);
+		DummyFocusPlane(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param)
+			: paf::ui::Plane(parent, param)
+		{
+			paf::math::v4 sz(10.0f, 10.0f, 0.0f, 0.0f);
+			SetSize(sz, NULL, 0x10004);
+			paf::math::v4 col(0.0f, 0.0f, 0.0f, 0.0f);
+			SetColor(col);
+			if (!m_drag_begun)
+				m_focus_target = false;
+		}
 		virtual ~DummyFocusPlane();
 		virtual bool IsInherit(const char *type) const;
 		virtual char *GetTypeName() const;

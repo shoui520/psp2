@@ -461,6 +461,7 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 	uint32_t *hdr = NULL;
 	int16_t i;
 	uint16_t usedCount;
+	int16_t runLen = 0;
 
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		uint32_t *d = (uint32_t *)state->dicSet.dic[i].handle;
@@ -488,21 +489,20 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 		return 0;
 
 	if (useQueue == 1u) {
-		uint32_t maxEntries = IwnnSwap32(hdr[10]);
+		uint16_t maxEntries = (uint16_t)IwnnSwap32(hdr[10]);
 		uint16_t head = (uint16_t)IwnnSwap32(hdr[12]);
-		uint32_t tableOff = IwnnSwap32(hdr[8]);
-		uint32_t stride = (uint16_t)IwnnSwap32(hdr[11]);
+		uint16_t j;
 
-		for (i = 0; i < count; ++i) {
+		for (j = 0; j < count; ++j) {
 			if (!CheckLearnIterAllowed(state, head))
 				return IWNN_MAKE_ERR(0x36, 0x53);
-			if ((learnDic[tableOff + stride * head] & 3u) != 0) {
+			if ((learnDic[IwnnSwap32(hdr[8]) + (uint16_t)IwnnSwap32(hdr[11]) * head] & 3u) != 0) {
 				int err = IwnnLearnDeleteEntry(state, learnDic, head);
 				if (err < 0)
 					return err;
 			}
 			head = (uint16_t)(head + 1u);
-			if ((uint32_t)head >= maxEntries)
+			if (head >= maxEntries)
 				head = 0;
 		}
 		usedCount = (uint16_t)IwnnSwap32(hdr[9]);
@@ -511,11 +511,11 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 	{
 		uint16_t prevYomi[41];
 		const uint8_t *qPtr = &learnDic[IwnnSwap32(hdr[15])];
-		int16_t runLen = 0;
+		uint16_t j;
 		uint8_t tmpMeta[2];
 
 		prevYomi[0] = 0;
-		for (i = 0; i < usedCount; ++i) {
+		for (j = 0; j < usedCount; ++j) {
 			uint16_t wordIdx = IwnnReadBe16(qPtr);
 			const uint16_t *yomiStr = (const uint16_t *)IwnnLearnGetQueueSlot(
 				state, hdr, wordIdx, tmpMeta);
@@ -1016,24 +1016,24 @@ int IwnnProgDicGetSubInfo(struct IwnnClassState *state, const struct IwnnWordSte
 	dicBytes = (const uint8_t *)stem->dicData;
 	dicHdr = (const uint32_t *)stem->dicData;
 	indOff = IwnnSwap32(dicHdr[13]);
-	entryIdx = IwnnReadBe32(&dicBytes[indOff + 4u * stem->entryOffset]) & 0xFFFFFFu;
+	entryIdx = IwnnSwap32(((const uint32_t *)(const void *)(dicBytes + indOff))[stem->entryOffset]) & 0xFFFFFFu;
 	subDic = (const uint8_t *)stem->addInfo[idx];
 	subHdr = (const uint32_t *)subDic;
 	entry = &subDic[IwnnSwap32(subHdr[4]) + 6u * entryIdx];
 	{
 		const uint8_t *strPool;
 		uint32_t strOff;
-		int rawLen = (int)IwnnReadBe16(entry - 6);
+		uint32_t rawLen = ((uint32_t)entry[-6] << 8) | (uint32_t)entry[-5];
 
 		charLen = (uint16_t)(rawLen >> 1);
-		byteLen = (uint32_t)charLen << 1;
+		byteLen = (uint32_t)charLen * 2u;
 		if (maxBytes < byteLen + 2u)
 			return IWNN_MAKE_ERR(0x14, 0x99);
 		if (idx == 0 && (IwnnSwap32(subHdr[9]) & 0x80u) != 0 && charLen > 40u)
 			return IWNN_MAKE_ERR(0x14, 0x99);
 		strPool = &subDic[IwnnSwap32(subHdr[6])];
 		strOff = IwnnReadBe32(entry - 4);
-		sce_paf_memcpy(dst, &strPool[strOff], (uint32_t)(rawLen & 0xFFFE));
+		sce_paf_memcpy(dst, &strPool[strOff], (uint32_t)(uint16_t)(rawLen & 0xFFFEu));
 		dst[charLen] = 0;
 		return (int)charLen;
 	}

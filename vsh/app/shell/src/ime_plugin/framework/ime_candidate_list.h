@@ -16,7 +16,7 @@ class ImeUnit;
 class ImeString {
 public:
 	ImeString();
-	ImeString(uint16_t capacity);
+	ImeString(int capacity);
 	ImeString(const uint16_t *src, uint16_t len);
 	ImeString(const ImeString &other);
 	~ImeString();

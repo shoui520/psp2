@@ -295,8 +295,10 @@ public:
 		paf::ui::HitInfo *hit = NULL;
 		if (idx < 8)
 			hit = &m_env->m_touch_hit[0][idx];
-		if (hit->m_widget == this)
-			m_lastTouchPos = hit->m_touch_pos;
+		if (hit->m_widget == this) {
+			paf::math::v4 pos = hit->LocalPos();
+			m_lastTouchPos = paf::math::v2(pos.extract_x(), pos.extract_y());
+		}
 		return paf::ui::ButtonBase::HandleTouchEvent(e);
 	}
 
@@ -658,57 +660,56 @@ static void OnScrollViewTouchEvent(int32_t type, paf::ui::Handler *self, paf::ui
 	if (panel == NULL)
 		return;
 
-	if (panel->m_displayMode == 0) {
-		panel->HandleHorizontalDrag();
-		return;
-	}
+	if (panel->m_displayMode != 0) {
+		panel->m_pressHighlight->Hide(0.0f, 0.0f);
+		if (IsPanelReady(panel)) {
+			if (panel->m_entryCount != 0)
+				panel->m_scrollView->SetSnapTime(-1.0f);
+		}
 
-	panel->m_pressHighlight->Hide(0.0f, 0.0f);
-	if (IsPanelReady(panel)) {
-		if (panel->m_entryCount != 0)
-			panel->m_scrollView->SetSnapTime(-1.0f);
-	}
+		if (panel->m_displayMode != 1 && !IsPanelReady(panel))
+			return;
 
-	if (panel->m_displayMode != 1 && !IsPanelReady(panel))
-		return;
+		if (panel->m_entryCount == 0)
+			return;
 
-	if (panel->m_entryCount == 0)
-		return;
-
-	if (!panel->m_draggingScrollBar) {
-		float halfHPlusTop = panel->m_scrollView->GetSize(0)->extract_y() * 0.5f + 60.0f;
-		float panelH = panel->m_buttonsContainer->GetSize(0)->extract_y();
-		float extraOffset = 0.0f;
-		if (panel->m_scrollBar->m_max_value > panel->m_scrollView->GetSize(0)->extract_y() &&
-		    panel->m_scrollBar->GetValue() <= panel->m_scrollBar->m_max_value) {
-			if (panel->m_displayMode == 2) {
-				float diff = panel->m_scrollBar->m_visible_amount -
-					     panel->m_scrollView->GetSize(0)->extract_y();
-				extraOffset = (panel->m_scrollBar->GetValue() /
-					       (panel->m_scrollBar->m_max_value * 0.5f)) * diff;
-			} else {
-				panel->m_scrollBar->Show(0xff, NULL, NULL, 0.0f);
-				panel->m_scrollBar->SetTimerListener(
-					0x01000001, 500.0f,
-					NewEventListener(OnScrollBarHideTimer, panel));
+		if (!panel->m_draggingScrollBar) {
+			float halfHPlusTop = panel->m_scrollView->GetSize(0)->extract_y() * 0.5f + 60.0f;
+			float panelH = panel->m_buttonsContainer->GetSize(0)->extract_y();
+			float extraOffset = 0.0f;
+			if (panel->m_scrollBar->m_max_value > panel->m_scrollView->GetSize(0)->extract_y() &&
+			    panel->m_scrollBar->GetValue() <= panel->m_scrollBar->m_max_value) {
+				if (panel->m_displayMode == 2) {
+					float visAmt = panel->m_scrollBar->m_visible_amount;
+					float diff = visAmt - panel->m_scrollView->GetSize(0)->extract_y();
+					extraOffset = (panel->m_scrollBar->GetValue() /
+						       (panel->m_scrollBar->m_max_value * 0.5f)) * diff;
+				} else {
+					panel->m_scrollBar->Show(0xff, NULL, NULL, 0.0f);
+					panel->m_scrollBar->SetTimerListener(
+						0x01000001, 500.0f,
+						NewEventListener(OnScrollBarHideTimer, panel));
+				}
+				paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
+				float val = (static_cast<float>(-static_cast<int32_t>(vf.extract_y())) -
+					     halfHPlusTop - panelH * 0.5f) - extraOffset;
+				panel->m_scrollBar->SetValue(val, true);
 			}
-			paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
-			float val = (static_cast<float>(-static_cast<int32_t>(vf.extract_y())) -
-				     halfHPlusTop - panelH * 0.5f) - extraOffset;
-			panel->m_scrollBar->SetValue(val, true);
 		}
-	}
 
-	if (!panel->m_focusHighlightBtn->m_cursor_on) {
-		int32_t idx = panel->FindVisibleCandidateIndex(0);
-		if (idx >= 0) {
-			paf::graph::TextObj *obj = panel->GetSlotTextObj(idx);
-			panel->m_focusIndex = idx;
-			SetWidgetSizeZeroTimer(panel->m_focusHighlightBtn,
-					       obj->m_size.extract_x(), obj->m_size.extract_y());
-			SetWidgetPosZeroTimer(panel->m_focusHighlightBtn,
-					      obj->m_pos.extract_x(), obj->m_pos.extract_y());
+		if (!panel->m_focusHighlightBtn->m_cursor_on) {
+			int32_t idx = panel->FindVisibleCandidateIndex(0);
+			if (idx >= 0) {
+				paf::graph::TextObj *obj = panel->GetSlotTextObj(idx);
+				panel->m_focusIndex = idx;
+				paf::math::v4 tmp(obj->m_size.extract_x(), obj->m_size.extract_y(), 0.0f, 0.0f);
+				panel->m_focusHighlightBtn->SetSize(tmp, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+				tmp = paf::math::v4(obj->m_pos.extract_x(), obj->m_pos.extract_y(), 0.0f, 0.0f);
+				panel->m_focusHighlightBtn->SetPos(tmp, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+			}
 		}
+	} else {
+		panel->HandleHorizontalDrag();
 	}
 }
 
@@ -791,8 +792,8 @@ static void OnScrollViewKeyFocusEvent(int32_t type, paf::ui::Handler *self, paf:
 			ImeCandidatePanel *other = FindSiblingActivePanel(panel);
 			if (other != NULL) {
 				paf::graph::TextObj *obj = panel->GetSlotTextObj(panel->m_focusIndex);
-				paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
 				float xCenter = obj->m_pos.extract_x() + (890.0f - obj->m_size.extract_x()) * 0.5f;
+				paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
 				if ((xCenter - vf.extract_x()) - 445.0f + 480.0f < 493.0f) {
 					other->m_scrollView->SetFocus(NULL);
 				} else {
@@ -878,10 +879,12 @@ static void OnScrollBarDragMove(int32_t type, paf::ui::Handler *self, paf::ui::E
 	if (val > maxVal)
 		rate = 1.0f;
 	if (maxVal > panel->m_scrollView->GetSize(0)->extract_y()) {
-		paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
+		ImeScrollView *sv = panel->m_scrollView;
+		paf::math::v2 vf = sv->GetViewFocus();
+		float fx = vf.extract_x();
 		float yOff = (panel->m_scrollBar->GetValue() + halfHPlusTop) + panelH * 0.5f;
-		float targetY = -(rate * visMinusViewH) - yOff;
-		panel->m_scrollView->SetViewFocus(paf::math::v2(vf.extract_x(), targetY), NULL, true, true);
+		float targetY = -yOff - rate * visMinusViewH;
+		sv->SetViewFocus(paf::math::v2(fx, targetY), NULL, true, true);
 	}
 }
 
@@ -1444,7 +1447,11 @@ void ImeCandidatePanel::AddCandidate(const ImeCandidateEntry &entry)
 
 int32_t ImeCandidatePanel::LayoutRows(bool wrap, bool applyPos)
 {
-	float totalH = wrap ? m_scrollBar->m_max_value : m_scrollView->GetSize(0)->extract_y();
+	float totalH;
+	if (!wrap)
+		totalH = m_scrollView->GetSize(0)->extract_y();
+	else
+		totalH = m_scrollBar->m_max_value;
 	float rowW = 960.0f;
 	float sbW = -m_scrollBar->GetSize(0)->extract_x();
 	if (m_displayMode == 2) {
@@ -1456,6 +1463,7 @@ int32_t ImeCandidatePanel::LayoutRows(bool wrap, bool applyPos)
 
 	int32_t rowIdx = 0;
 	paf::wstring tmpStr;
+	paf::math::v2 sz;
 	if (m_entryCount != 0) {
 		float startY = (totalH - 60.0f) * 0.5f;
 		for (uint32_t i = 0; i < m_entryCount; ++i) {
@@ -1464,7 +1472,6 @@ int32_t ImeCandidatePanel::LayoutRows(bool wrap, bool applyPos)
 			if (!tmpStr.empty()) {
 				if (!wrap && rowIdx > 0)
 					sbW = 0.0f;
-				paf::math::v2 sz;
 				obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
 				if (cursorX + sz.extract_x() > sbW + rowW) {
 					cursorX = (m_displayMode == 2) ? 0.0f : -2.5f;
@@ -1473,7 +1480,8 @@ int32_t ImeCandidatePanel::LayoutRows(bool wrap, bool applyPos)
 				if (applyPos) {
 					float posY = startY + static_cast<float>(-rowIdx) * 60.0f;
 					float posX = cursorX + (sz.extract_x() - rowW) * 0.5f;
-					obj->SetPos(paf::math::v3(posX, posY, 0.0f));
+					paf::math::v3 pos(posX, posY, 0.0f);
+					obj->SetPos(pos);
 					if (m_focusHighlightBtn->m_show_a_sum >= 0.02f && i == 0) {
 						SetWidgetPosZeroTimer(m_focusHighlightBtn, posX, posY);
 						SetWidgetSizeZeroTimer(m_focusHighlightBtn,
@@ -1503,42 +1511,48 @@ void ImeCandidatePanel::UpdateRowSeparators(float totalH)
 	int32_t sepCount = 0;
 	for (int32_t i = 0; i < static_cast<int32_t>(m_buttonsContainer->m_children.size()); ++i) {
 		if (reinterpret_cast<uintptr_t>(m_buttonsContainer->GetChild(i)->m_user_data[0]) == 6) {
-			++sepCount;
-			if (!sbVisible && sepCount > 1)
+			int32_t nextIdx = sepCount + 1;
+			if (!sbVisible && sepCount > 0)
 				sbW = 0.0f;
-			SetWidgetSizeZeroTimer(m_buttonsContainer->GetChild(i), rowW - sbW,
+			paf::ui::Widget *child = m_buttonsContainer->GetChild(i);
+			SetWidgetSizeZeroTimer(child, rowW - sbW,
 					       static_cast<float>(m_lineSepSurface->GetHeight()));
-			if (sbVisible) {
-				SetWidgetPosZeroTimer(m_buttonsContainer->GetChild(i), sbW * -0.5f,
-						      totalH * 0.5f - static_cast<float>(sepCount) * 60.0f);
-			} else {
-				SetWidgetPosZeroTimer(m_buttonsContainer->GetChild(i), sbW * -0.5f,
+			if (!sbVisible) {
+				child = m_buttonsContainer->GetChild(i);
+				SetWidgetPosZeroTimer(child, sbW * -0.5f,
 						      m_expandPanel->GetSize(0)->extract_y() * 0.5f -
-						      static_cast<float>(sepCount) * 60.0f);
+						      static_cast<float>(nextIdx) * 60.0f);
+			} else {
+				child = m_buttonsContainer->GetChild(i);
+				SetWidgetPosZeroTimer(child, sbW * -0.5f,
+						      totalH * 0.5f - static_cast<float>(nextIdx) * 60.0f);
 			}
+			sepCount = nextIdx;
 		}
 	}
 
-	while (static_cast<float>(sepCount) < targetRows) {
-		int32_t nextIdx = sepCount + 1;
-		if (!sbVisible && sepCount > 0)
-			sbW = 0.0f;
-		paf::ui::Plane *sep = new (ImeGetHeap()) paf::ui::Plane(m_buttonsContainer, NULL);
-		if (sep != NULL) {
-			sep->m_user_data[0] = reinterpret_cast<void *>(6);
-			sep->SetTexture(m_lineSepSurface, 0, 0);
-			SetWidgetSizeZeroTimer(sep, rowW - sbW,
-					       static_cast<float>(m_lineSepSurface->GetHeight()));
-			if (sbVisible) {
-				SetWidgetPosZeroTimer(sep, sbW * -0.5f,
-						      totalH * 0.5f - static_cast<float>(nextIdx) * 60.0f);
-			} else {
-				SetWidgetPosZeroTimer(sep, sbW * -0.5f,
-						      m_expandPanel->GetSize(0)->extract_y() * 0.5f -
-						      static_cast<float>(nextIdx) * 60.0f);
+	if (static_cast<float>(sepCount) != targetRows) {
+		while (static_cast<float>(sepCount) < targetRows) {
+			int32_t nextIdx = sepCount + 1;
+			if (!sbVisible && sepCount > 0)
+				sbW = 0.0f;
+			paf::ui::Plane *sep = new (ImeGetHeap()) paf::ui::Plane(m_buttonsContainer, NULL);
+			if (sep != NULL) {
+				sep->m_user_data[0] = reinterpret_cast<void *>(6);
+				sep->SetTexture(m_lineSepSurface, 0, 0);
+				SetWidgetSizeZeroTimer(sep, rowW - sbW,
+						       static_cast<float>(m_lineSepSurface->GetHeight()));
+				if (!sbVisible) {
+					SetWidgetPosZeroTimer(sep, sbW * -0.5f,
+							      m_expandPanel->GetSize(0)->extract_y() * 0.5f -
+							      static_cast<float>(nextIdx) * 60.0f);
+				} else {
+					SetWidgetPosZeroTimer(sep, sbW * -0.5f,
+							      totalH * 0.5f - static_cast<float>(nextIdx) * 60.0f);
+				}
 			}
+			sepCount = nextIdx;
 		}
-		sepCount = nextIdx;
 	}
 }
 
@@ -1565,19 +1579,47 @@ void ImeCandidatePanel::RebuildLayout()
 {
 	m_pressHighlight->Hide(0xff, new paf::Timer(50.0f), NULL, 0.0f);
 
-	if (m_displayMode == 0) {
-		if (m_symLeftSep == NULL)
-			return;
+	if (m_displayMode != 0) {
+		ShowBarOnly();
+		m_buttonsContainer->SetAlign(m_buttonsContainer->m_align_x, 2,
+					     m_buttonsContainer->m_align_z, NULL);
 
+		bool wrap = true;
+		float extraPad = (m_displayMode == 2) ? 10.0f : 0.0f;
+		float contH = m_buttonsContainer->GetSize(0)->extract_y();
+		if (contH <= m_scrollView->GetSize(0)->extract_y())
+			wrap = false;
+		int32_t lastRow = LayoutRows(wrap, false);
+		if (static_cast<float>(lastRow + 1) * 60.0f > m_scrollView->GetSize(0)->extract_y() && !wrap) {
+			wrap = true;
+			lastRow = LayoutRows(true, false);
+		}
+		float rowsH = static_cast<float>(lastRow + 1) * 60.0f;
+		SyncScrollBarMetrics(rowsH + extraPad);
+		UpdateRowSeparators(rowsH);
+		int32_t finalRows = LayoutRows(wrap, true);
+		float newH = wrap ? (static_cast<float>(finalRows + 1) * 60.0f + extraPad)
+				  : m_scrollView->GetSize(0)->extract_y();
+		float newW = 960.0f;
+		float newX = 0.0f;
+		if (m_displayMode == 2) {
+			newW = 493.0f;
+			newX = -467.0f;
+		}
+		paf::math::v4 v(newW, newH, 0.0f, 0.0f);
+		m_buttonsContainer->SetSize(v, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+		v = paf::math::v4(newX, (newH * -0.5f) - 60.0f, 0.0f, 0.0f);
+		m_buttonsContainer->SetPos(v, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	} else if (m_symLeftSep != NULL) {
 		m_pageDirLock = 0;
-		paf::math::v4 svSz = *m_scrollView->GetSize(0);
-		paf::math::v4 sepSz = *m_symLeftSep->GetSize(0);
-		float cursorX = -svSz.extract_x() * 0.5f - sepSz.extract_x() * 0.5f;
+		paf::wstring str;
+		float svW = m_scrollView->GetSize(0)->extract_x();
+		float sepHalfW = m_symLeftSep->GetSize(0)->extract_x() * 0.5f;
+		float cursorX = svW * -0.5f - sepHalfW;
 		SetWidgetPosZeroTimer(m_symLeftSep, cursorX, 0.0f);
 
-		paf::wstring str;
-		for (uint16_t i = 0; i < m_candCap; ++i) {
-			paf::graph::TextObj *obj = GetSlotTextObj(i);
+		for (int32_t i = 0; i < m_candCap; ++i) {
+			paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(i));
 			if (obj != NULL) {
 				obj->GetString(str);
 				if (!str.empty()) {
@@ -1588,34 +1630,7 @@ void ImeCandidatePanel::RebuildLayout()
 				}
 			}
 		}
-		return;
 	}
-
-	ShowBarOnly();
-	m_buttonsContainer->SetAlign(m_buttonsContainer->m_align_x, 2,
-				     m_buttonsContainer->m_align_z, NULL);
-
-	bool wrap = true;
-	float extraPad = (m_displayMode == 2) ? 10.0f : 0.0f;
-	float contH = m_buttonsContainer->GetSize(0)->extract_y();
-	float viewH = m_scrollView->GetSize(0)->extract_y();
-	if (contH <= viewH)
-		wrap = false;
-	int32_t lastRow = LayoutRows(wrap, false);
-	if (static_cast<float>(lastRow + 1) * 60.0f > m_scrollView->GetSize(0)->extract_y() && !wrap) {
-		wrap = true;
-		lastRow = LayoutRows(true, false);
-	}
-	float rowsH = static_cast<float>(lastRow + 1) * 60.0f;
-	SyncScrollBarMetrics(rowsH + extraPad);
-	UpdateRowSeparators(rowsH);
-	int32_t finalRows = LayoutRows(wrap, true);
-	float newH = wrap ? (static_cast<float>(finalRows + 1) * 60.0f + extraPad)
-			  : m_scrollView->GetSize(0)->extract_y();
-	float newW = (m_displayMode == 2) ? 493.0f : 960.0f;
-	SetWidgetSizeZeroTimer(m_buttonsContainer, newW, newH);
-	float newX = (m_displayMode == 2) ? -467.0f : 0.0f;
-	SetWidgetPosZeroTimer(m_buttonsContainer, newX, (newH * -0.5f) - 60.0f);
 }
 
 int32_t ImeCandidatePanel::LayoutExpanded()
@@ -1836,9 +1851,11 @@ void ImeCandidatePanel::SetDisplayMode(int mode)
 				child->Hide(0.0f, 0.0f);
 			if (tag == 5) {
 				child->Hide(0.0f, 0.0f);
-				SetWidgetSizeZeroTimer(child, 960.0f, child->GetSize(0)->extract_y());
-				SetWidgetPosZeroTimer(child, 0.0f,
-						      (expH - child->GetSize(0)->extract_y()) * 0.5f);
+				paf::math::v4 tmp(960.0f, child->GetSize(0)->extract_y(), 0.0f, 0.0f);
+				child->SetSize(tmp, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+				tmp = paf::math::v4(0.0f, (expH - child->GetSize(0)->extract_y()) * 0.5f,
+						    0.0f, 0.0f);
+				child->SetPos(tmp, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 			}
 		}
 
@@ -1912,13 +1929,32 @@ void ImeCandidatePanel::HideAndClear()
 
 void ImeCandidatePanel::ResetEntriesImmediate()
 {
-	if (m_displayMode == 0) {
+	if (m_displayMode != 0) {
+		if (m_focusHighlightBtn->m_cursor_on)
+			ReleaseAllFocus(0);
+		m_fadeTimerTicks = -1;
+		m_scrollView->SetSnapTime(0.0f);
+		m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
+		m_buttonsContainer->Hide(0.0f, 0.0f);
+		uint32_t total = static_cast<uint32_t>(m_candCap) + m_symCap;
+		for (uint32_t i = 0; i < total; ++i) {
+			GetSlotTextObj(i)->m_color = 0;
+			GetSlotTextObj(i)->SetLayoutAttribute(
+				paf::graph::TextLayoutAttribute_Ellipsis, false);
+			GetSlotTextObj(i)->SetString(paf::wstring(L""));
+			GetSlotTextObj(i)->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
+		}
+		for (int32_t i = 0; i < static_cast<int32_t>(m_buttonsContainer->m_children.size()); ++i) {
+			if (reinterpret_cast<uintptr_t>(m_buttonsContainer->GetChild(i)->m_user_data[0]) == 6)
+				m_buttonsContainer->GetChild(i)->DestroyWidget();
+		}
+	} else {
 		if (m_focusHighlightBtn->m_cursor_on) {
 			if (FindSiblingActivePanel(this) != NULL) {
 				paf::graph::TextObj *obj = GetSlotTextObj(m_focusIndex);
-				paf::math::v2 vf = m_scrollView->GetViewFocus();
 				int32_t cx = static_cast<int32_t>(
 					obj->m_pos.extract_x() + (890.0f - obj->m_size.extract_x()) * 0.5f);
+				paf::math::v2 vf = m_scrollView->GetViewFocus();
 				if (static_cast<float>(static_cast<int32_t>(
 					(static_cast<float>(cx) - vf.extract_x()) - 445.0f) + 480) < 493.0f) {
 					FindSiblingActivePanel(this)->m_scrollView->SetFocus(NULL);
@@ -1949,31 +1985,14 @@ void ImeCandidatePanel::ResetEntriesImmediate()
 
 		if (m_fadeTimerTicks < 0)
 			m_fadeTimerTicks = 0;
-		m_scrollView->m_hit_detect_b_mode = 3;
-		m_scrollView->m_hit_detect_mode = 3;
+		paf::ui::Widget *sv = m_scrollView;
+		sv->m_hit_detect_b_mode = 3;
+		sv->m_hit_detect_mode = 3;
 		m_pressHighlight->Hide(0.0f, 0.0f);
-		m_expandButton->m_hit_detect_mode = 3;
-		m_expandButton->m_hit_detect_b_mode = 3;
+		paf::ui::Widget *eb = m_expandButton;
+		eb->m_hit_detect_mode = 3;
+		eb->m_hit_detect_b_mode = 3;
 		m_displayMode = 0;
-	} else {
-		if (m_focusHighlightBtn->m_cursor_on)
-			ReleaseAllFocus(0);
-		m_fadeTimerTicks = -1;
-		m_scrollView->SetSnapTime(0.0f);
-		m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
-		m_buttonsContainer->Hide(0.0f, 0.0f);
-		uint32_t total = static_cast<uint32_t>(m_candCap) + m_symCap;
-		for (uint32_t i = 0; i < total; ++i) {
-			GetSlotTextObj(i)->m_color = 0;
-			GetSlotTextObj(i)->SetLayoutAttribute(
-				paf::graph::TextLayoutAttribute_Ellipsis, false);
-			GetSlotTextObj(i)->SetString(paf::wstring(L""));
-			GetSlotTextObj(i)->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
-		}
-		for (int32_t i = 0; i < static_cast<int32_t>(m_buttonsContainer->m_children.size()); ++i) {
-			if (reinterpret_cast<uintptr_t>(m_buttonsContainer->GetChild(i)->m_user_data[0]) == 6)
-				m_buttonsContainer->GetChild(i)->DestroyWidget();
-		}
 	}
 
 	m_entryCount = 0;
@@ -2356,15 +2375,18 @@ void ImeCandidatePanel::SetOverlayMode(int mode)
 		uint32_t effCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
 		if (effCount < 8)
 			DuplicateHalfCandidates();
-		m_scrollView->m_hit_detect_mode = 0;
-		m_scrollView->m_hit_detect_b_mode = 0;
+		paf::ui::Widget *sv = m_scrollView;
+		sv->m_hit_detect_mode = 0;
+		sv->m_hit_detect_b_mode = 0;
 		m_scrollView->m_clip_children = true;
-		m_expandButton->m_hit_detect_mode = 0;
-		m_expandButton->m_hit_detect_b_mode = 0;
+		paf::ui::Widget *eb = m_expandButton;
+		eb->m_hit_detect_mode = 0;
+		eb->m_hit_detect_b_mode = 0;
 		m_expandButton->Show(0xff, NULL, NULL, 0.0f);
 	} else {
-		m_scrollView->m_hit_detect_b_mode = 2;
-		m_scrollView->m_hit_detect_mode = 2;
+		paf::ui::Widget *sv = m_scrollView;
+		sv->m_hit_detect_b_mode = 2;
+		sv->m_hit_detect_mode = 2;
 		m_scrollView->m_clip_children = false;
 		m_expandButton->Hide(0.0f, 0.0f);
 	}
@@ -2383,24 +2405,55 @@ int32_t ImeCandidatePanel::FindVisibleCandidateIndex(int mode)
 	int32_t bestDelta = (mode == 0) ? 960 : 0;
 	int32_t bestIdx = -1;
 
-	if (m_displayMode != 0) {
+	if (m_displayMode == 0) {
+		bestIdx = 0;
+		for (uint32_t i = 0; i < m_entryCount; ++i) {
+			paf::graph::TextObj *obj = GetSlotTextObj(i);
+			float posX = obj->m_pos.extract_x();
+			int32_t itemX = static_cast<int32_t>(posX + m_scrollView->GetSize(0)->extract_x() * 0.5f);
+			if (itemX > vx &&
+			    (m_scrollView->GetSize(0)->extract_x() + static_cast<float>(vx)) >
+			    (static_cast<float>(itemX) + obj->m_size.extract_x())) {
+				if (mode == 0) {
+					if (bestDelta > sce_paf_abs(vx - itemX)) {
+						bestDelta = sce_paf_abs(vx - itemX);
+						bestIdx = static_cast<int32_t>(i);
+					}
+				} else if (bestDelta < sce_paf_abs(vx - itemX)) {
+					int32_t avx = sce_paf_abs(vx);
+					int32_t aix = sce_paf_abs(itemX);
+					bestDelta = sce_paf_abs(avx - aix);
+					bestIdx = static_cast<int32_t>(i);
+				}
+			}
+		}
+	} else {
 		if (m_scrollBar->m_max_value <= m_scrollView->GetSize(0)->extract_y())
 			return 0;
 
 		paf::graph::TextObj *lastObj = GetSlotTextObj(m_entryCount - 1);
-		float lastY = (lastObj->m_pos.extract_y() - m_buttonsContainer->GetSize(0)->extract_y() * 0.5f) +
+		float lastPosY = lastObj->m_pos.extract_y();
+		float lastY = (lastPosY - m_buttonsContainer->GetSize(0)->extract_y() * 0.5f) +
 			      lastObj->m_size.extract_y() * 0.5f;
 		paf::math::v2 vf2 = m_scrollView->GetViewFocus();
-		float topBound = ((m_buttonsContainer->GetSize(0)->extract_y() + m_scrollView->GetSize(0)->extract_y()) * 0.5f +
-				  60.0f) + vf2.extract_y();
+		float vfY = vf2.extract_y();
+		float contH = m_buttonsContainer->GetSize(0)->extract_y();
+		float topBound = ((contH + m_scrollView->GetSize(0)->extract_y()) * 0.5f +
+				  60.0f) + vfY;
 		if (lastY > topBound)
 			topBound = lastY;
 
 		for (uint32_t i = 0; i < m_entryCount; ++i) {
 			paf::graph::TextObj *obj = GetSlotTextObj(i);
-			float y = (obj->m_pos.extract_y() - m_buttonsContainer->GetSize(0)->extract_y() * 0.5f) +
+			float posY = obj->m_pos.extract_y();
+			float y = (posY - m_buttonsContainer->GetSize(0)->extract_y() * 0.5f) +
 				  obj->m_size.extract_y() * 0.5f;
-			if (mode != 0) {
+			if (mode == 0) {
+				if (y <= topBound) {
+					bestIdx = static_cast<int32_t>(i);
+					break;
+				}
+			} else {
 				if ((topBound - m_scrollView->GetSize(0)->extract_y()) > (y - 60.0f)) {
 					bestIdx = static_cast<int32_t>(i);
 					break;
@@ -2409,29 +2462,6 @@ int32_t ImeCandidatePanel::FindVisibleCandidateIndex(int mode)
 					bestIdx = static_cast<int32_t>(i);
 					break;
 				}
-			} else if (y <= topBound) {
-				bestIdx = static_cast<int32_t>(i);
-				break;
-			}
-		}
-		return bestIdx;
-	}
-
-	bestIdx = 0;
-	for (uint32_t i = 0; i < m_entryCount; ++i) {
-		paf::graph::TextObj *obj = GetSlotTextObj(i);
-		int32_t itemX = static_cast<int32_t>(obj->m_pos.extract_x() + m_scrollView->GetSize(0)->extract_x() * 0.5f);
-		if (itemX > vx &&
-		    (m_scrollView->GetSize(0)->extract_x() + static_cast<float>(vx)) >
-		    (static_cast<float>(itemX) + obj->m_size.extract_x())) {
-			if (mode != 0) {
-				if (bestDelta < sce_paf_abs(vx - itemX)) {
-					bestDelta = sce_paf_abs(sce_paf_abs(vx) - sce_paf_abs(itemX));
-					bestIdx = static_cast<int32_t>(i);
-				}
-			} else if (bestDelta > sce_paf_abs(vx - itemX)) {
-				bestDelta = sce_paf_abs(vx - itemX);
-				bestIdx = static_cast<int32_t>(i);
 			}
 		}
 	}
@@ -2485,9 +2515,11 @@ void ImeCandidatePanel::HandleFocusEnter()
 			}
 		}
 		paf::math::v2 vf = m_scrollView->GetViewFocus();
+		float curVfY = vf.extract_y();
+		float contH = m_buttonsContainer->GetSize(0)->extract_y();
 		int32_t topBoundInt = static_cast<int32_t>(
-			((m_buttonsContainer->GetSize(0)->extract_y() + m_scrollView->GetSize(0)->extract_y()) * 0.5f +
-			 60.0f) + vf.extract_y());
+			((contH + m_scrollView->GetSize(0)->extract_y()) * 0.5f +
+			 60.0f) + curVfY);
 		int32_t startIdx = FindVisibleCandidateIndex(0);
 		if (startIdx < 0)
 			return;
@@ -2531,8 +2563,10 @@ void ImeCandidatePanel::HandleFocusEnter()
 	paf::graph::TextObj *focusObj = GetSlotTextObj(static_cast<uint32_t>(targetIdx));
 	paf::math::v2 focusSz(0.0f, 0.0f);
 	focusObj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, focusSz);
-	SetWidgetSizeZeroTimer(m_focusHighlightBtn, focusSz.extract_x(), focusSz.extract_y());
-	SetWidgetPosZeroTimer(m_focusHighlightBtn, focusObj->m_pos.extract_x(), focusObj->m_pos.extract_y());
+	paf::math::v4 tmp(focusSz.extract_x(), focusSz.extract_y(), 0.0f, 0.0f);
+	m_focusHighlightBtn->SetSize(tmp, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	tmp = paf::math::v4(focusObj->m_pos.extract_x(), focusObj->m_pos.extract_y(), 0.0f, 0.0f);
+	m_focusHighlightBtn->SetPos(tmp, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	m_focusHighlightBtn->Show(0xff, NULL, NULL, 0.0f);
 	m_focusHighlightBtn->SetFocus(NULL);
 
@@ -2621,8 +2655,10 @@ void ImeCandidatePanel::HandleMoreFocusMove()
 
 	m_focusIndex = targetIdx;
 	paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(targetIdx));
-	SetWidgetSizeZeroTimer(m_focusHighlightBtn, obj->m_size.extract_x(), obj->m_size.extract_y());
-	SetWidgetPosZeroTimer(m_focusHighlightBtn, obj->m_pos.extract_x(), obj->m_pos.extract_y());
+	paf::math::v4 tmp(obj->m_size.extract_x(), obj->m_size.extract_y(), 0.0f, 0.0f);
+	m_focusHighlightBtn->SetSize(tmp, NULL, 0x10004, 0, 0.0f, NULL, NULL);
+	tmp = paf::math::v4(obj->m_pos.extract_x(), obj->m_pos.extract_y(), 0.0f, 0.0f);
+	m_focusHighlightBtn->SetPos(tmp, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	m_focusHighlightBtn->Show(0xff, NULL, NULL, 0.0f);
 	m_focusHighlightBtn->SetFocus(NULL);
 	ReleaseHighlightFocus(sibling);
@@ -2675,23 +2711,25 @@ void ImeCandidatePanel::MoveRowDown()
 
 	if (m_collapseButton != NULL && m_collapseButton->m_cursor_on) {
 		paf::math::v2 vf = m_scrollView->GetViewFocus();
+		float vfY = vf.extract_y();
+		float contH = m_buttonsContainer->GetSize(0)->extract_y();
 		int32_t topY = static_cast<int32_t>(
-			vf.extract_y() + (m_buttonsContainer->GetSize(0)->extract_y() +
-				  m_scrollView->GetSize(0)->extract_y()) * 0.5f);
+			vfY + (contH + m_scrollView->GetSize(0)->extract_y()) * 0.5f);
 		for (int32_t i = static_cast<int32_t>(m_entryCount) - 1; i >= 0; --i) {
 			paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(i));
+			float posY = obj->m_pos.extract_y();
 			int32_t rowTop = static_cast<int32_t>(
-				obj->m_pos.extract_y() - (m_buttonsContainer->GetSize(0)->extract_y() + 60.0f) * 0.5f);
+				posY - (m_buttonsContainer->GetSize(0)->extract_y() + 60.0f) * 0.5f);
 			if (rowTop <= topY && static_cast<float>(topY) < (rowTop + 120.0f)) {
 				m_focusIndex = i;
 				paf::graph::TextObj *selObj = GetSlotTextObj(static_cast<uint32_t>(i));
 				m_focusHighlightBtn->Show(0xff, NULL, NULL, 0.0f);
+				paf::math::v4 tmp(selObj->m_size.extract_x(), selObj->m_size.extract_y(), 0.0f, 0.0f);
 				m_focusHighlightBtn->SetSize(
-					paf::math::v4(selObj->m_size.extract_x(), selObj->m_size.extract_y(), 0.0f, 0.0f),
-					new (ImeGetHeap()) paf::Timer(100.0f), 0x10004, 2, 0.0f, NULL, NULL);
+					tmp, new (ImeGetHeap()) paf::Timer(100.0f), 0x10004, 2, 0.0f, NULL, NULL);
+				tmp = paf::math::v4(selObj->m_pos.extract_x(), selObj->m_pos.extract_y(), 0.0f, 0.0f);
 				m_focusHighlightBtn->SetPos(
-					paf::math::v4(selObj->m_pos.extract_x(), selObj->m_pos.extract_y(), 0.0f, 0.0f),
-					new (ImeGetHeap()) paf::Timer(100.0f), 0x10000, 2, 0.0f,
+					tmp, new (ImeGetHeap()) paf::Timer(100.0f), 0x10000, 2, 0.0f,
 					OnScrollFocusReset, this);
 				return;
 			}
@@ -2916,17 +2954,23 @@ int ImeCandidatePanel::WrapHorizontalScroll()
 	if (m_pageDirLock == 0) {
 		if (vx == 0)
 			return 0;
-		m_pageDirLock = (vx <= 0) ? 2 : 1;
+		if (vx > 0)
+			m_pageDirLock = 1;
+		else if (vx < 0)
+			m_pageDirLock = 2;
 	}
-	if (m_pageDirLock == 1 && vx < 0) {
-		m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
-		RebuildLayout();
-		return 1;
-	}
-	if (m_pageDirLock == 2 && vx > 0) {
-		m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
-		RebuildLayout();
-		return 1;
+	if (m_pageDirLock == 1) {
+		if (vx < 0) {
+			m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
+			RebuildLayout();
+			return 1;
+		}
+	} else if (m_pageDirLock == 2) {
+		if (vx > 0) {
+			m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
+			RebuildLayout();
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -3097,26 +3141,30 @@ void ImeCandidatePanel::FinalizeReveal(bool scrollable)
 		if (scrollable) {
 			m_expandButton->Show(0xff, NULL, NULL, 0.0f);
 			m_scrollView->m_clip_children = true;
-			m_expandButton->m_hit_detect_mode = 0;
-			m_expandButton->m_hit_detect_b_mode = 0;
-			m_scrollView->m_hit_detect_mode = 0;
-			m_scrollView->m_hit_detect_b_mode = 0;
+			paf::ui::Widget *eb = m_expandButton;
+			eb->m_hit_detect_b_mode = 0;
+			eb->m_hit_detect_mode = 0;
+			paf::ui::Widget *sv = m_scrollView;
+			sv->m_hit_detect_mode = 0;
+			sv->m_hit_detect_b_mode = 0;
 		} else {
 			m_expandButton->Hide(0.0f, 0.0f);
 			m_scrollView->m_clip_children = false;
-			m_scrollView->m_hit_detect_b_mode = 2;
-			m_scrollView->m_hit_detect_mode = 2;
+			paf::ui::Widget *sv = m_scrollView;
+			sv->m_hit_detect_b_mode = 2;
+			sv->m_hit_detect_mode = 2;
 		}
 	} else {
 		ShowBarOnly();
 		m_scrollView->m_clip_children = true;
-		m_scrollView->m_hit_detect_b_mode = 0;
-		m_scrollView->m_hit_detect_mode = 0;
+		paf::ui::Widget *sv = m_scrollView;
+		sv->m_hit_detect_b_mode = 0;
+		sv->m_hit_detect_mode = 0;
 		m_expandButton->Hide(0.0f, 0.0f);
 	}
 
-	m_buttonsContainer->Show(0xff, NULL, NULL, 0.0f);
 	m_hasEntries = true;
+	m_buttonsContainer->Show(0xff, NULL, NULL, 0.0f);
 	m_fadeTimerTicks = -1;
 	if (m_selectedIndex == -1)
 		PrepareHiddenSlots();
@@ -3405,9 +3453,10 @@ void ImeCandidateView::InitScene(paf::ui::Widget *scene)
 	title->m_hit_detect_mode = 2;
 
 	title->GetDrawObj(0)->m_draw_style.lighting = 0;
-	paf::graph::DrawStyle subStyle(m_subHeaderText->GetDrawObj(0)->m_draw_style);
+	paf::graph::DrawObj *subObj = m_subHeaderText->GetDrawObj(0);
+	paf::graph::DrawStyle subStyle = subObj->m_draw_style;
 	subStyle.lighting = 0;
-	m_subHeaderText->GetDrawObj(0)->m_draw_style = subStyle;
+	subObj->m_draw_style = subStyle;
 
 	ApplyLayout(0);
 
@@ -3834,18 +3883,18 @@ bool ImeCandidateView::CanClosePanel()
 
 void ImeCandidateView::ShowKeyboardToggleButton(const uint16_t *label)
 {
+	ImeKeyboardToggleButton *old = m_kbdToggleBtn;
 	ImeResource *res = ImeResource::GetInstance();
-	if (m_kbdToggleBtn != NULL) {
-		if (m_kbdToggleBtn->m_show_a_sum >= 0.02f)
+	if (old != NULL) {
+		if (old->m_show_a_sum >= 0.02f)
 			return;
-		delete m_kbdToggleBtn;
+		delete old;
 		m_kbdToggleBtn = NULL;
 	}
 
 	ImeKeyboardToggleButton *btn = new (ImeGetHeap()) ImeKeyboardToggleButton(m_scene, NULL);
 	m_kbdToggleBtn = btn;
-	paf::intrusive_ptr<paf::graph::Surface> btnSurf = res->GetTexture(0xD5954255U);
-	btn->SetTexture(btnSurf);
+	btn->SetTexture(res->GetTexture(0xD5954255U));
 	m_kbdToggleBtn->EnableFocusEvent(false);
 	if (label != NULL)
 		m_kbdToggleBtn->SetLabel(reinterpret_cast<const wchar_t *>(label));

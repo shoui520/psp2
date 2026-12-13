@@ -50,7 +50,7 @@ struct ImeJpKanaConverter {
 
 	void DeleteSegmentAt(int pos)
 	{
-		if (pos >= segCount || pos < 0)
+		if (segCount <= pos || pos < 0)
 			return;
 		for (int i = pos; i < segCount - 1; ++i)
 			segments[i] = segments[i + 1];
@@ -69,9 +69,10 @@ struct ImeJpKanaConverter {
 
 	void FlushPendingSegments()
 	{
-		const uint16_t *pBuf = pending.Data();
-		for (unsigned int i = 0; i < pending.Length(); ++i)
-			InsertSimpleSegment(static_cast<int>(cursorSeg) + static_cast<int>(i), pBuf[i]);
+		for (unsigned int i = 0; i < pending.Length(); ++i) {
+			const uint16_t *p = pending.Data();
+			InsertSimpleSegment(static_cast<int>(cursorSeg) + static_cast<int>(i), p[i]);
+		}
 		cursorSeg = static_cast<uint8_t>(cursorSeg + pendingCaret);
 		pending.Truncate();
 		pendingCaret = 0;
@@ -278,9 +279,9 @@ struct ImeJpKanaConverter {
 			size_t prevLen = sce_paf_wcsnlen(
 				reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1].romaji), 2);
 			if (prevLen != 1u) {
-				if (cursorSeg != 0u)
+				if (static_cast<int>(cursorSeg) > 0)
 					return;
-			} else if (cursorSeg != 0u) {
+			} else if (static_cast<int>(cursorSeg) > 0) {
 				if (sce_paf_wcsncmp(
 					    reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1].romaji),
 					    reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1].kana), 2) == 0 &&
@@ -1090,7 +1091,7 @@ void ImeJapaneseBackend::OpenBackend()
 		m_directMode = 0;
 	}
 
-	switch (m_framework->GetInputType()) {
+	switch (static_cast<int>(m_framework->GetInputType())) {
 	case 4:
 		m_framework->LoadUnitDictionary(&m_dic, 14, 63, 29);
 		break;
@@ -1198,17 +1199,22 @@ void ImeJapaneseBackend::OnEnterKey()
 		return;
 	}
 	ImeString emptyCheck(90);
-	if (!m_framework->GetPreedit()->IsEmpty()) {
+	if (m_framework->GetPreedit()->IsEmpty()) {
+		m_framework->OnEnterKey();
+		m_hasConfirmed = false;
+	} else {
 		m_framework->CommitCurrent();
 		{
 			ImeString lookupStr(30);
 			m_converter->BuildText(&lookupStr, 0);
-			if (m_directMode != 0) {
-				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
-					m_hasConfirmed = false;
-				else
-					m_hasConfirmed = true;
-			} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
+			if (m_directMode == 0) {
+				if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
+					if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+						m_hasConfirmed = false;
+					else
+						m_hasConfirmed = true;
+				}
+			} else {
 				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
 					m_hasConfirmed = false;
 				else
@@ -1217,10 +1223,7 @@ void ImeJapaneseBackend::OnEnterKey()
 			m_isPredictionReady = true;
 			m_converter->ApplyEditAction(4);
 		}
-		return;
 	}
-	m_framework->OnEnterKey();
-	m_hasConfirmed = false;
 }
 
 void ImeJapaneseBackend::SetDirectMode(int mode)
@@ -1473,8 +1476,9 @@ int ImeJapaneseBackend::StartPrediction()
 		else
 			m_converter->BuildText(&lookupStr, 2);
 		m_converter->BuildText(&fullStr, 0);
-		bool atEnd = (m_converter->GetReadingLength() == static_cast<int>(fullStr.Length())) ||
-			     (m_directMode != 0);
+		bool atEnd = true;
+		if (m_converter->GetReadingLength() != static_cast<int>(fullStr.Length()))
+			atEnd = (m_directMode != 0);
 
 		int sType = 24;
 		if (m_framework->QueryState(1) && atEnd)
@@ -1496,15 +1500,21 @@ int ImeJapaneseBackend::StartPrediction()
 		}
 		m_dic->BeginLookup(lookupStr);
 
-		if (m_directMode == 1 && !atEnd) {
-			m_candStage = 1;
-		} else if (lookupStr.IsEmpty()) {
-			if (fullStr.IsEmpty())
-				m_candStage = m_hasConfirmed ? 0 : 6;
-			else
-				m_candStage = 1;
+		if (m_directMode != 1 || atEnd) {
+			if (lookupStr.IsEmpty()) {
+				if (fullStr.IsEmpty()) {
+					if (m_hasConfirmed)
+						m_candStage = 0;
+					else
+						m_candStage = 6;
+				} else {
+					m_candStage = 1;
+				}
+			} else {
+				m_candStage = 0;
+			}
 		} else {
-			m_candStage = 0;
+			m_candStage = 1;
 		}
 
 		m_candStageMask = m_converter->GetFormMask(true);
@@ -1513,8 +1523,7 @@ int ImeJapaneseBackend::StartPrediction()
 			uint32_t stageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
 			uint32_t bit;
 			do {
-				++m_candStage;
-				bit = stageBits[m_candStage];
+				bit = stageBits[++m_candStage];
 			} while ((m_candStageMask & bit) == 0u && bit != 0u);
 			if (bit == 0u)
 				m_candStage = 6;

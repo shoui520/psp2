@@ -297,20 +297,18 @@ void ImeCyrillicFuzzyFilter::BuildForPreedit(const ImeString &preedit)
 		const char *neighbors;
 		int caseOffset;
 		if (off <= 47) {
-			neighbors = neighborTables[off - 16];
+			neighbors = neighborTables[static_cast<unsigned int>(off - 16)];
 			caseOffset = 32;
 		} else {
-			neighbors = neighborTables[off - 48];
+			neighbors = neighborTables[static_cast<unsigned int>(off - 48)];
 			caseOffset = 0;
 		}
-		if (*neighbors != 0) {
+		for (const char *p = neighbors; *p != 0; ++p) {
 			uint16_t baseCh = static_cast<uint16_t>(off + 0x0400);
-			for (const char *p = neighbors; *p != 0; ++p) {
-				if (*p == 'Q')
-					AddPair(baseCh, (caseOffset != 0) ? 0x0401 : 0x0451);
-				else
-					AddPair(baseCh, static_cast<uint16_t>(*p - caseOffset + 0x0400));
-			}
+			if (*p == 'Q')
+				AddPair(baseCh, (caseOffset != 0) ? 0x0401 : 0x0451);
+			else
+				AddPair(baseCh, static_cast<uint16_t>(*p - caseOffset + 0x0400));
 		}
 	}
 }

@@ -646,10 +646,13 @@ void ImeButton::ApplySubImageScale(float scale)
 	paf::graph::PlaneObj *subImg = GetButtonPlaneObj(this, 2);
 	if ((m_desc.bits.attrFlags & 0x40U) != 0)
 		subImg->SetScaleValue(paf::math::v3(scale * 0.6f, scale * 0.5f, scale * 0.5f));
-	if ((m_desc.bits.attrFlags & 0x20U) != 0)
-		subImg->SetScaleValue(paf::math::v3(scale * 0.4f));
-	else
-		subImg->SetScaleValue(paf::math::v3(scale * 0.5f));
+	if ((m_desc.bits.attrFlags & 0x20U) != 0) {
+		float s = scale * 0.4f;
+		subImg->SetScaleValue(paf::math::v3(s, s, s));
+	} else {
+		float s = scale * 0.5f;
+		subImg->SetScaleValue(paf::math::v3(s, s, s));
+	}
 }
 
 int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJob)
@@ -880,15 +883,16 @@ const char *ImeButton::TypeName()
 void ImeButton::SetPressedVisual(bool pressed)
 {
 	uint32_t texId = m_desc.labelTexId;
-	for (unsigned int i = 0; i < 2; ++i) {
-		if (texId == s_pressedKeyTexPairs[i].normalTexId) {
+	const ImePressedTexPair *pair = s_pressedKeyTexPairs;
+	for (unsigned int i = 0; i < 2; ++i, ++pair) {
+		if (texId == pair->normalTexId) {
 			if (pressed) {
 				SetTexture(ImeResource::GetInstance()->GetTexture(
-						   s_pressedKeyTexPairs[i].pressedTexId),
+						   pair->pressedTexId),
 					   1, 0);
 			} else {
 				SetTexture(ImeResource::GetInstance()->GetTexture(
-						   s_pressedKeyTexPairs[i].normalTexId),
+						   pair->normalTexId),
 					   1, 0);
 			}
 			return;
@@ -897,7 +901,7 @@ void ImeButton::SetPressedVisual(bool pressed)
 
 	if (texId == 0xA5E52B9CU) {
 		paf::graph::PlaneObj *glow = GetButtonPlaneObj(this, 3);
-		glow->SetVisible(pressed);
+		glow->ChangeVisible(pressed);
 	}
 }
 

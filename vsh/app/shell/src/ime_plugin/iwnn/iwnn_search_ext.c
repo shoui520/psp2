@@ -131,12 +131,12 @@ static uint32_t IwnnExtReadSubWordAttrVal(const struct IwnnDicFileHandle *handle
 				} while (--rem != 0);
 			}
 			if (rawAttrIdx != 0) {
-				const uint8_t *src = &attrSec[(rawAttrIdx - 1u) * attrWidth];
+				const uint8_t *src = &attrSec[rawAttrIdx * attrWidth - attrWidth];
 				uint8_t *dst = (uint8_t *)(void *)&val;
-				rem = attrWidth;
-				do {
+				while (attrWidth != 0) {
 					*dst++ = *src++;
-				} while (--rem != 0);
+					--attrWidth;
+				}
 				result = val;
 			}
 		}
@@ -3136,7 +3136,7 @@ static __attribute__((noinline)) int ExtFillStemMeta(const struct IwnnDicFileHan
 
 	packed = (uint16_t)(((uint16_t)rec[8] << 8) | rec[9]);
 	if (hdrBytes[75] != 0)
-		foreIdx = (uint16_t)(packed >> (16u - hdrBytes[75]));
+		foreIdx = (uint16_t)((int)packed >> (16 - (int)hdrBytes[75]));
 	meta->foreTblIdx = foreIdx;
 
 	foreWidth = hdrBytes[74];
@@ -3144,7 +3144,7 @@ static __attribute__((noinline)) int ExtFillStemMeta(const struct IwnnDicFileHan
 
 	if (hdrBytes[79] != 0) {
 		int shift = 16 - (int)hdrBytes[79] - (int)hdrBytes[75];
-		backIdx = (uint16_t)((packed >> shift) & (0xFFFFu >> (16u - hdrBytes[79])));
+		backIdx = (uint16_t)(((int)packed >> shift) & (0xFFFF >> (16 - (int)hdrBytes[79])));
 	}
 	meta->backTblIdx = backIdx;
 

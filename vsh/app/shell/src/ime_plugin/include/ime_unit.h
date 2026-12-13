@@ -115,8 +115,8 @@ struct ImeLanguageDescriptor {
 	{
 	}
 
-	static ImeLanguageDescriptor Build(SceUInt64 languages, SceUInt32 inputMethod,
-					   SceUInt32 subMode);
+	ImeLanguageDescriptor &Build(SceUInt64 languages, SceUInt32 inputMethod,
+				     SceUInt32 subMode);
 
 	uint32_t GetLanguageId() const;
 	uint32_t GetInputMethod() const;
@@ -300,7 +300,7 @@ public:
 	virtual paf::ui::Widget *GetRoot();
 	virtual void AddPanel(ImeUnitPanel *panel);
 	virtual void RemovePanel(ImeUnitPanel *panel);
-	virtual int Prepare() = 0;
+	virtual void Prepare() = 0;
 	virtual void Release() = 0;
 	virtual void OnFocusEnable() = 0;
 	virtual void OnFocusDisable() = 0;
@@ -312,7 +312,7 @@ public:
 	virtual void OnVisibleChanged(bool visible);
 	virtual bool HasActiveSelection() = 0;
 	virtual int GetRequiredMemory() = 0;
-	virtual int GetLanguageName(uint16_t *buf, int maxLen) = 0;
+	virtual void GetLanguageName(uint16_t *buf, int maxLen) = 0;
 	virtual void BeginOpenAnimation(paf::ui::Widget *widget);
 	virtual void BeginCloseAnimation(paf::ui::Widget *widget, ImeAnimFinishCallback *next);
 	virtual void UpdateCandidateLayout(int mode);

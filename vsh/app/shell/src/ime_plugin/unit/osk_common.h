@@ -87,16 +87,15 @@ public:
 	virtual void OnFocusDisable() {}
 	virtual void OnActivate() {}
 	virtual void OnDeactivate() {}
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen() {}
 	virtual bool HasActiveSelection() { return false; }
 	virtual int GetRequiredMemory() { return 0x400; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen)
+	virtual void GetLanguageName(uint16_t *buf, int maxLen)
 	{
 		(void)buf;
 		(void)maxLen;
-		return 0;
 	}
 
 	virtual void OnKeyPress(const ImeUnitEvent *ev);
@@ -119,14 +118,14 @@ public:
 	virtual void OnFocusDisable();
 	virtual void OnActivate();
 	virtual void OnDeactivate();
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen();
 	virtual void OnPreeditSubmitted();
 	virtual void OnVisibleChanged(bool visible);
 	virtual bool HasActiveSelection() { return false; }
 	virtual int GetRequiredMemory() { return 0x3000; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen);
+	virtual void GetLanguageName(uint16_t *buf, int maxLen);
 	virtual void UpdateCandidateLayout(int mode);
 	virtual int GetInputMethodMode() { return (m_subMode == 2) ? 1 : 0; }
 
@@ -171,14 +170,14 @@ public:
 	virtual void OnFocusDisable();
 	virtual void OnActivate();
 	virtual void OnDeactivate() {}
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen() {}
 	virtual void OnPreeditSubmitted() {}
 	virtual void OnVisibleChanged(bool visible);
 	virtual bool HasActiveSelection() { return false; }
 	virtual int GetRequiredMemory() { return 0x3000; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen);
+	virtual void GetLanguageName(uint16_t *buf, int maxLen);
 	virtual void UpdateCandidateLayout(int mode);
 
 	virtual void OnKeyPress(const ImeUnitEvent *ev);
@@ -217,13 +216,13 @@ public:
 	virtual void OnFocusDisable();
 	virtual void OnActivate();
 	virtual void OnDeactivate();
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen();
 	virtual void OnPreeditSubmitted();
 	virtual bool HasActiveSelection() { return false; }
 	virtual int GetRequiredMemory() { return 0x3000; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen);
+	virtual void GetLanguageName(uint16_t *buf, int maxLen);
 	virtual void UpdateCandidateLayout(int mode);
 	virtual int GetInputMethodMode() { return (m_subMode == 0) ? 1 : 0; }
 
@@ -269,13 +268,13 @@ public:
 	virtual void OnFocusDisable();
 	virtual void OnActivate();
 	virtual void OnDeactivate();
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen();
 	virtual void OnPreeditSubmitted();
 	virtual bool HasActiveSelection() { return true; }
 	virtual int GetRequiredMemory() { return 0x3000; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen);
+	virtual void GetLanguageName(uint16_t *buf, int maxLen);
 	virtual void UpdateCandidateLayout(int mode);
 	virtual int GetInputMethodMode() { return (m_mode != 4) ? 1 : 0; }
 
@@ -334,13 +333,13 @@ public:
 	virtual void OnFocusDisable();
 	virtual void OnActivate();
 	virtual void OnDeactivate();
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen();
 	virtual void OnPreeditSubmitted();
 	virtual bool HasActiveSelection() { return true; }
 	virtual int GetRequiredMemory() { return 0x3000; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen);
+	virtual void GetLanguageName(uint16_t *buf, int maxLen);
 	virtual void UpdateCandidateLayout(int mode);
 	virtual int GetInputMethodMode() { return (m_mode == 0 || m_mode == 2) ? 1 : 0; }
 
@@ -470,16 +469,15 @@ public:
 		m_digitCount = 0;
 	}
 	virtual void OnDeactivate() {}
-	virtual int Prepare();
+	virtual void Prepare();
 	virtual void Release();
 	virtual void OnOpen() {}
 	virtual bool HasActiveSelection() { return false; }
 	virtual int GetRequiredMemory() { return 0x400; }
-	virtual int GetLanguageName(uint16_t *buf, int maxLen)
+	virtual void GetLanguageName(uint16_t *buf, int maxLen)
 	{
 		(void)buf;
 		(void)maxLen;
-		return 0;
 	}
 	virtual void BeginOpenAnimation(paf::ui::Widget *widget);
 	virtual void BeginCloseAnimation(paf::ui::Widget *widget, ImeAnimFinishCallback *next);

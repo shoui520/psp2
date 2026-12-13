@@ -82,24 +82,29 @@ int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle
 	outSizes[2] = secSize;
 	outOffsets[2] = secStart;
 
-	secStart = 0;
-	secSize = 0;
-	if ((int32_t)IwnnSwap32(hdr[24]) > 0) {
-		secStart = IwnnSwap32(hdr[14]);
-		if (secStart != 0) {
-			secEnd = IwnnSwap32(hdr[17]);
-			if (secEnd <= secStart)
-				return IWNN_MAKE_ERR(0x10, 0x9D);
-			secSize = (secEnd - secStart) + 4u;
+	if ((inlineMask & 1u) != 0) {
+		secStart = 0;
+		secSize = 0;
+		if ((int32_t)IwnnSwap32(hdr[24]) > 0) {
+			secStart = IwnnSwap32(hdr[14]);
+			if (secStart != 0) {
+				secEnd = IwnnSwap32(hdr[17]);
+				if (secEnd <= secStart)
+					return IWNN_MAKE_ERR(0x10, 0x9D);
+				secSize = (secEnd - secStart) + 4u;
+			}
 		}
+		outSizes[3] = secSize;
+		outOffsets[3] = secStart;
+	} else {
+		outSizes[3] = IWNN_CACHE3_SIZE;
+		outOffsets[3] = 0;
 	}
-	outSizes[3] = secSize;
-	outOffsets[3] = secStart;
 
 	secStart = 0;
 	secSize = 0;
-	if ((int16_t)IwnnSwap16(((const uint16_t *)(const void *)hdr)[36]) > 0 &&
-	    (int16_t)IwnnSwap16(((const uint16_t *)(const void *)hdr)[38]) > 0) {
+	if ((int16_t)IwnnReadBe16(&hdrBytesPtr[72]) > 0 &&
+	    (int16_t)IwnnReadBe16(&hdrBytesPtr[76]) > 0) {
 		secStart = IwnnSwap32(hdr[17]);
 		secEnd = IwnnSwap32(hdr[8]);
 		if (secEnd <= secStart)
@@ -269,8 +274,8 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 			handle->sections[i] = cursor;
 			cursor += sizes[i];
 			break;
-		case 3:
-			if ((handle->loadFlags & 1u) != 0) {
+		case 9:
+			if ((handle->loadFlags & 4u) != 0) {
 				uint32_t *wordPtr = (uint32_t *)(void *)cursor;
 				*wordPtr = IwnnSwap32(offsets[i]);
 				if (IwnnExtDicReadRaw(handle, offsets[i], sizes[i] - 4u, wordPtr + 1) < 0)
@@ -284,7 +289,7 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 					++aligned;
 				cache = (uint32_t *)(void *)aligned;
 				for (bucket = 0; bucket < 256u; ++bucket)
-					cache[bucket * 16u] = 0;
+					cache[bucket * 40u] = 0;
 				handle->sections[i] = cache;
 			}
 			cursor += sizes[i];
@@ -309,8 +314,8 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 			}
 			cursor += sizes[i];
 			break;
-		case 9:
-			if ((handle->loadFlags & 4u) != 0) {
+		case 3:
+			if ((handle->loadFlags & 1u) != 0) {
 				uint32_t *wordPtr = (uint32_t *)(void *)cursor;
 				*wordPtr = IwnnSwap32(offsets[i]);
 				if (IwnnExtDicReadRaw(handle, offsets[i], sizes[i] - 4u, wordPtr + 1) < 0)
@@ -324,7 +329,7 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 					++aligned;
 				cache = (uint32_t *)(void *)aligned;
 				for (bucket = 0; bucket < 256u; ++bucket)
-					cache[bucket * 40u] = 0;
+					cache[bucket * 16u] = 0;
 				handle->sections[i] = cache;
 			}
 			cursor += sizes[i];

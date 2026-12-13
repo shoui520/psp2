@@ -116,7 +116,7 @@ void OskJapaneseMobileUi::OnVisibleChanged(bool visible)
 	UpdateShiftVisuals();
 }
 
-int OskJapaneseMobileUi::GetLanguageName(uint16_t *buf, int maxLen)
+void OskJapaneseMobileUi::GetLanguageName(uint16_t *buf, int maxLen)
 {
 	const MobileLangInfo *info = &s_mobileLangTable[0];
 	for (uint32_t i = 0; i < 20; ++i) {
@@ -128,10 +128,9 @@ int OskJapaneseMobileUi::GetLanguageName(uint16_t *buf, int maxLen)
 	const wchar_t *name = ImeResource::GetInstance()->GetString(info->nameStrId);
 	sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(buf), name, maxLen);
 	buf[maxLen - 1] = 0;
-	return 2 * (maxLen - 1);
 }
 
-int OskJapaneseMobileUi::Prepare()
+void OskJapaneseMobileUi::Prepare()
 {
 	ImeFrameworkInterface *fw = m_framework;
 	if (m_lang.GetLanguageId() == 14 && m_lang.GetSubMode() == 2) {
@@ -190,7 +189,6 @@ int OskJapaneseMobileUi::Prepare()
 	m_shift.autoCapsEnabled = fw->QueryState(3);
 	m_shift.UpdateAutoCaps(fw->GetVisible());
 	UpdateShiftVisuals();
-	return 0;
 }
 
 void OskJapaneseMobileUi::Release()

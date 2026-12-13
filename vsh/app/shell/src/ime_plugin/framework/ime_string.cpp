@@ -64,14 +64,15 @@ ImeString::ImeString(const uint16_t *src, uint16_t len)
 	dst[m_capacity] = 0;
 }
 
-ImeString::ImeString(uint16_t capacity)
+ImeString::ImeString(int capacity)
 {
+	uint16_t cap = static_cast<uint16_t>(capacity);
 	m_raw[0] = 0;
 	m_raw[1] = 0;
-	m_capacity = capacity;
-	size_t bytes = 2u * (capacity + 1u);
-	if (capacity > 2) {
-		uint16_t *buf = ImeAllocPodArray<uint16_t>(capacity + 1u, ImeGetStringHeap());
+	m_capacity = cap;
+	size_t bytes = 2u * (cap + 1u);
+	if (cap > 2) {
+		uint16_t *buf = ImeAllocPodArray<uint16_t>(cap + 1u, ImeGetStringHeap());
 		m_ptr = buf;
 		m_inline0 = 0;
 		sce_paf_memset(buf, 0, 2u * (m_capacity + 1u));
@@ -92,14 +93,20 @@ ImeString::ImeString(const ImeString &other)
 {
 	m_raw[0] = 0;
 	m_raw[1] = 0;
-	uint32_t rawLen = other.Length();
-	Clear();
-	uint16_t len = static_cast<uint16_t>(rawLen);
+	uint16_t len = static_cast<uint16_t>(other.Length());
+	if (m_capacity > 2) {
+		uint16_t *p = m_ptr;
+		m_raw[0] = 0;
+		m_raw[1] = 0;
+		delete[] p;
+	} else {
+		m_raw[0] = 0;
+		m_raw[1] = 0;
+	}
 	m_capacity = len;
 	size_t bytes = 2u * (len + 1u);
 	if (len > 2) {
-		uint16_t *buf = static_cast<uint16_t *>(
-			ScePafStdc_3CF19248(bytes, ImeGetStringHeap()));
+		uint16_t *buf = ImeAllocPodArray<uint16_t>(len + 1u, ImeGetStringHeap());
 		m_ptr = buf;
 		m_inline0 = 0;
 		sce_paf_memset(buf, 0, 2u * (m_capacity + 1u));

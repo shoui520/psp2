@@ -261,8 +261,8 @@ __attribute__((noinline)) ImeCandidateView *ImeGetCandidateView()
 	return ImeCandidateView::GetInstance();
 }
 
-ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt32 inputMethod,
-						   SceUInt32 subMode)
+ImeLanguageDescriptor &ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt32 inputMethod,
+						    SceUInt32 subMode)
 {
 	int langId = 0;
 	for (int bit = 0; bit < 64; ++bit) {
@@ -275,8 +275,12 @@ ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt3
 
 	uint32_t methodBits;
 	switch (inputMethod) {
-	case 3:
-		methodBits = 3u << 20;
+	default:
+		methodBits = (inputMethod & 0x3Fu) << 20;
+		break;
+	case 256:
+	case 261:
+		methodBits = 6u << 20;
 		break;
 	case 4:
 		methodBits = 4u << 20;
@@ -284,18 +288,14 @@ ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt3
 	case 5:
 		methodBits = 5u << 20;
 		break;
-	case 256:
-	case 261:
-		methodBits = 6u << 20;
-		break;
 	case 259:
 		methodBits = 7u << 20;
 		break;
 	case 260:
 		methodBits = 8u << 20;
 		break;
-	default:
-		methodBits = (inputMethod & 0x3Fu) << 20;
+	case 3:
+		methodBits = 3u << 20;
 		break;
 	}
 
@@ -305,8 +305,9 @@ ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt3
 			subModeIdx = static_cast<uint32_t>(i + 1);
 	}
 
-	return ImeLanguageDescriptor((static_cast<uint32_t>(langId & 0x3F) << 26) | methodBits |
-				     (subModeIdx & 0xFFFFFu));
+	value = (static_cast<uint32_t>(langId & 0x3F) << 26) | methodBits |
+		(subModeIdx & 0xFFFFFu);
+	return *this;
 }
 
 __attribute__((noinline)) uint32_t ImeLanguageDescriptor::GetLanguageId() const

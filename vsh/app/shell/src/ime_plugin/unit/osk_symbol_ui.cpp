@@ -11,7 +11,7 @@ OskSymbolUi::~OskSymbolUi()
 {
 }
 
-int OskSymbolUi::Prepare()
+void OskSymbolUi::Prepare()
 {
 	uint32_t method = m_lang.GetInputMethod();
 
@@ -26,7 +26,6 @@ int OskSymbolUi::Prepare()
 	}
 
 	SwitchPanel(m_panelRef);
-	return 0;
 }
 
 void OskSymbolUi::Release()

@@ -92,24 +92,21 @@ void OskHidUi::DecrementPinDot()
 	--m_digitCount;
 }
 
-int OskHidUi::Prepare()
+void OskHidUi::Prepare()
 {
 	m_pinPanel = ImeAddSubPanel(this, this, &g_oskHidPinTable, 17);
 	SwitchPanel(m_pinPanel);
 
 	m_promptText = new (ImeGetHeap()) paf::ui::Text(GetRoot(), NULL);
-	paf::math::v4 pos(0.0f, 203.0f, 0.0f, 1.0f);
-	m_promptText->SetPos(pos);
+	m_promptText->SetPos(paf::math::v4(0.0f, 203.0f, 0.0f, 1.0f));
 
-	const wchar_t *msg = ImeResource::GetInstance()->GetString(0xBAAA38F8u);
-	m_promptText->SetString(paf::wstring(msg));
+	m_promptText->SetString(paf::wstring(ImeResource::GetInstance()->GetString(0xBAAA38F8u)));
 	scePafWidgetSetFontSize(m_promptText, 28.0f, paf::graph::TextStyleAttribute_Point, 0, 0);
 	m_promptText->SetStyleAttribute(paf::graph::TextStyleAttribute_Bold, 0, 0, true);
-	paf::math::v4 color(0.9f, 0.9f, 0.9f, 0.9f);
-	m_promptText->SetStyleAttribute(paf::graph::TextStyleAttribute_Color, 0, 0, color);
+	m_promptText->SetStyleAttribute(paf::graph::TextStyleAttribute_Color, 0, 0,
+					paf::math::v4(0.9f, 0.9f, 0.9f, 0.9f));
 	m_promptText->SetAdjust(2, m_promptText->m_adjust_y, m_promptText->m_adjust_z);
-	paf::math::v4 size(200.0f, 40.0f, 0.0f, 1.0f);
-	m_promptText->SetSize(size, NULL, 0x10004);
+	m_promptText->SetSize(paf::math::v4(200.0f, 40.0f, 0.0f, 1.0f), NULL, 0x10004);
 	m_promptText->EnableFocusEvent(false);
 
 	int pinSlotKeyCodes[4] = { 67328, 67329, 67330, 67331 };
@@ -119,8 +116,6 @@ int OskHidUi::Prepare()
 		ImeUpdatePanelButtonGlow(m_pinPanel, pinSlotKeyCodes[i],
 					 paf::intrusive_ptr<paf::graph::Surface>(), NULL, 0.0f);
 	}
-
-	return 0;
 }
 
 void OskHidUi::Release()
@@ -170,13 +165,19 @@ void OskHidUi::UpdateButtonAnim(ImeButton *btn, float t)
 	bool isPrompt = false;
 	bool isBg = false;
 
-	if (labelTex == 0xE67DAF48u || labelTex == 0x9A7C387Bu || labelTex == 0x7CE71C88u) {
+	switch (labelTex) {
+	case 0xE67DAF48u:
+	case 0x9A7C387Bu:
+	case 0x7CE71C88u:
 		isKey = true;
-	} else if (labelTex == 0xBDED84DDu) {
+		break;
+	case 0xBDED84DDu:
 		isPrompt = true;
-	} else if (labelTex == 0xB8A10D0Du) {
+		break;
+	case 0xB8A10D0Du:
 		isBg = true;
-	} else {
+		break;
+	default:
 		return;
 	}
 
@@ -219,23 +220,26 @@ void OskHidUi::UpdateButtonAnim(ImeButton *btn, float t)
 		float e = sce_paf_expf(p * -10.0f);
 		float s = sce_paf_sinf((__builtin_sqrtf(p) + 0.5f) * 3.1415927f);
 		float oneMinusE = 1.0f - e;
-		alpha = oneMinusE * ((s + 1.0f) * 0.5f * 0.3f + 1.0f) +
-			((1.0f - oneMinusE) * p) * 0.3f;
+		float wave = (s + 1.0f) * 0.5f * 0.3f + 1.0f;
+		alpha = oneMinusE * wave;
+		alpha += ((1.0f - oneMinusE) * p) * 0.3f;
 		float y = static_cast<float>(btn->m_desc.y) + alpha * 100.0f - 100.0f;
-		paf::math::v4 pos(static_cast<float>(btn->m_desc.x), y, 0.0f, 1.0f);
-		widget->SetPos(pos);
+		widget->SetPos(paf::math::v4(static_cast<float>(btn->m_desc.x), y, 0.0f, 1.0f));
 	} else if (isPrompt) {
 		alpha = 1.0f - sce_paf_expf(t * -20.0f);
-		paf::math::v4 pos(static_cast<float>(btn->m_desc.x),
-				  static_cast<float>(btn->m_desc.y) - alpha * 100.0f + 100.0f,
-				  0.0f, 1.0f);
-		widget->SetPos(pos);
-		paf::math::v4 pPos(0.0f, 203.0f - alpha * 100.0f + 100.0f, 0.0f, 1.0f);
-		m_promptText->SetPos(pPos);
+		widget->SetPos(paf::math::v4(
+			static_cast<float>(btn->m_desc.x),
+			static_cast<float>(btn->m_desc.y) - alpha * 100.0f + 100.0f,
+			0.0f, 1.0f));
+		m_promptText->SetPos(paf::math::v4(
+			0.0f, 203.0f - alpha * 100.0f + 100.0f, 0.0f, 1.0f));
 		m_promptText->SetMetaAlpha(alpha);
-	} else if (isBg) {
-		float d = t - 1.0f;
-		alpha = __builtin_sqrtf(1.0f - d * d);
+	} else {
+		alpha = t;
+		if (isBg) {
+			float d = t - 1.0f;
+			alpha = __builtin_sqrtf(1.0f - d * d);
+		}
 	}
 	widget->SetMetaAlpha(alpha);
 }
@@ -243,7 +247,6 @@ void OskHidUi::UpdateButtonAnim(ImeButton *btn, float t)
 void OskHidUi::UpdateButtonScatterAnim(ImeButton *btn, float t)
 {
 	paf::ui::Widget *widget = btn;
-	uint32_t labelTex = btn->m_desc.labelTexId;
 
 	if (widget->GetDrawObj(0) != NULL &&
 	    widget->GetDrawObj(0)->IsInherit(paf::graph::PlaneObj::DrawObjType())) {
@@ -255,30 +258,28 @@ void OskHidUi::UpdateButtonScatterAnim(ImeButton *btn, float t)
 
 	int idx = static_cast<int>(btn->m_desc.bytes.keyIndex) % 12;
 	int col = idx % 2;
-	float sign = ((idx & 1) == 0) ? 1.0f : -1.0f;
 	float dx = static_cast<float>(btn->m_desc.x) + static_cast<float>(col * 40 + 40);
 	float dy = (static_cast<float>(btn->m_desc.y) - -240.0f) + static_cast<float>(col * 10);
-	int weight = idx % 3 + 1;
+	float sign = ((idx & 1) == 0) ? 1.0f : -1.0f;
+	float weight = static_cast<float>(idx % 3 + 1) * 0.3f;
 
-	if (labelTex == 0xBDED84DDu) {
-		paf::math::v4 tPos(0.0f, t * 300.0f + 203.0f, 0.0f, 1.0f);
-		m_promptText->SetPos(tPos);
-		m_promptText->SetMetaAlpha(1.0f - t);
-		paf::math::v4 bPos(static_cast<float>(btn->m_desc.x),
-				   static_cast<float>(btn->m_desc.y) + t * 300.0f,
-				   0.0f, 1.0f);
-		widget->SetPos(bPos);
+	if (btn->m_desc.labelTexId == 0xBDED84DDu) {
+		float invT = 1.0f - t;
+		m_promptText->SetPos(paf::math::v4(0.0f, t * 300.0f + 203.0f, 0.0f, 1.0f));
+		m_promptText->SetMetaAlpha(invT);
+		widget->SetPos(paf::math::v4(
+			static_cast<float>(btn->m_desc.x),
+			static_cast<float>(btn->m_desc.y) + t * 300.0f,
+			0.0f, 1.0f));
 	} else {
-		sce_paf_sinf(0.47123882f);
-		paf::math::v4 rot(0.0f, 0.0f,
-				  sign * (t * 0.47123882f) * (static_cast<float>(weight) * 0.3f),
-				  0.0f);
+		float angle = sign * sce_paf_sinf((t * 0.47123882f) * weight);
+		paf::math::v4 rot(0.0f, 0.0f, angle, 0.0f);
 		widget->SetRot(rot, 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
-		paf::math::v4 bPos(
+		paf::math::v4 pos(
 			static_cast<float>(btn->m_desc.x) + (dx * 0.4f) * t,
 			static_cast<float>(btn->m_desc.y) + (dy * 0.5f) * t,
 			0.0f, 1.0f);
-		widget->SetPos(bPos);
+		widget->SetPos(pos);
 	}
 }
 

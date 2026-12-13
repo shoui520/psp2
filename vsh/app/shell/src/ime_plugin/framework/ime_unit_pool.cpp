@@ -170,13 +170,18 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 	m_availLangs.clear();
 
 	switch (type) {
+	case 0:
+	case 1:
+	case 4:
+	case 5:
+		break;
 	case 2:
 	case 3:
 	case 256:
 	case 259:
 	case 260:
 	case 261:
-		m_availLangs.push_back(ImeLanguageDescriptor::Build(0, type, 0));
+		m_availLangs.push_back(ImeLanguageDescriptor().Build(0, type, 0));
 		return;
 	default:
 		break;
@@ -188,36 +193,41 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 	}
 
 	if (languages & 0x10000ULL) {
-		SceUInt64 extraMask = (languagesForced != 0) ? 0x10000000000ULL : 0x30000000000ULL;
-		languages = (languages & ~0x10000ULL) | extraMask;
+		SceUInt64 zhMask = 0x10000000000ULL;
+		if (languagesForced == 0)
+			zhMask |= 0x20000000000ULL;
+		languages = (languages & ~0x10000ULL) | zhMask;
 	}
 
-	for (int i = 0; i < 21; ++i) {
+	for (uint32_t i = 0; i < 21; ++i) {
 		SceUInt64 mask = s_supportedLanguageMasks[i];
 		if ((mask & languages) == 0)
 			continue;
 		int enabledMask = 0;
 		config->GetValue(mask, 1, &enabledMask);
-		if (enabledMask != 0) {
+		if (enabledMask == 0) {
+			if (languagesForced != 0) {
+				SceUInt32 sub = (mask == 0x10000000000ULL) ? 2 : 1;
+				m_availLangs.push_back(
+					ImeLanguageDescriptor().Build(mask, type, sub));
+			}
+		} else {
 			SceUInt32 subMode = 1;
 			for (int bit = 0; bit < 8; ++bit, subMode *= 2) {
 				if ((enabledMask & subMode) != 0)
 					m_availLangs.push_back(
-						ImeLanguageDescriptor::Build(mask, type, subMode));
+						ImeLanguageDescriptor().Build(mask, type, subMode));
 			}
-		} else if (languagesForced != 0) {
-			SceUInt32 sub = (mask == 0x10000000000ULL) ? 2 : 1;
-			m_availLangs.push_back(ImeLanguageDescriptor::Build(mask, type, sub));
 		}
 	}
 
 	if (m_availLangs.size() == 0) {
-		for (int i = 0; i < 21; ++i) {
+		for (uint32_t i = 0; i < 21; ++i) {
 			SceUInt64 mask = s_supportedLanguageMasks[i];
 			if ((languages & mask) != 0) {
 				SceUInt32 sub = (mask == 0x10000000000ULL) ? 2 : 1;
 				m_availLangs.push_back(
-					ImeLanguageDescriptor::Build(mask, type, sub));
+					ImeLanguageDescriptor().Build(mask, type, sub));
 			}
 		}
 	}
@@ -227,19 +237,19 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 		for (paf::list<ImeLanguageDescriptor>::iterator it = m_availLangs.begin();
 		     it != m_availLangs.end();) {
 			if (it->GetLanguageId() == 41 || it->GetLanguageId() == 42) {
-				it = m_availLangs.erase(it);
+				m_availLangs.erase(it++);
 				removedZh = true;
 			} else {
 				++it;
 			}
 		}
 		if (removedZh)
-			m_availLangs.push_back(ImeLanguageDescriptor::Build(0x10000ULL, type, 1));
+			m_availLangs.push_back(ImeLanguageDescriptor().Build(0x10000ULL, type, 1));
 	}
 
 	if (m_availLangs.size() == 0)
 		m_availLangs.push_back(
-			ImeLanguageDescriptor::Build(SCE_IME_LANGUAGE_ENGLISH_US, type, 1));
+			ImeLanguageDescriptor().Build(SCE_IME_LANGUAGE_ENGLISH_US, type, 1));
 }
 
 int ImeUnitPool::GetUnitCount() const

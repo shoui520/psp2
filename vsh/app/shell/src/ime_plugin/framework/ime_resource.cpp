@@ -84,12 +84,6 @@ void ImeResource::PurgeUnusedTextures()
 	m_lock.Unlock();
 }
 
-static inline bool HasValidSurfaceClut(const paf::intrusive_ptr<paf::graph::Surface> &surf)
-{
-	paf::intrusive_ptr<paf::graph::SurfaceCLUT> clut = surf->GetCLUT();
-	return (clut.get() != NULL && clut->GetCLUT() != NULL);
-}
-
 paf::intrusive_ptr<paf::graph::Surface> ImeResource::GetTexture(uint32_t id)
 {
 	if (id == 0)
@@ -100,18 +94,25 @@ paf::intrusive_ptr<paf::graph::Surface> ImeResource::GetTexture(uint32_t id)
 	paf::thread::RMutexLock lock(&m_lock);
 	paf::map<uint32_t, paf::intrusive_ptr<paf::graph::Surface> >::iterator it =
 		m_textures.find(id);
-	if (it == m_textures.end()) {
-		paf::intrusive_ptr<paf::graph::Surface> surf =
-			m_plugin->GetTexture(paf::IDParam(id));
-		if (surf.get() == NULL || surf->GetMemory() == NULL ||
-		    (surf->m_format == 22 && !HasValidSurfaceClut(surf))) {
-			PurgeUnusedTextures();
-			surf = m_plugin->GetTexture(paf::IDParam(id));
-		}
-		m_textures[id] = surf;
-		return surf;
+	if (it != m_textures.end())
+		return it->second;
+
+	paf::intrusive_ptr<paf::graph::Surface> surf =
+		m_plugin->GetTexture(paf::IDParam(id));
+	bool needPurge = false;
+	if (surf.get() == NULL || surf->GetMemory() == NULL) {
+		needPurge = true;
+	} else if (surf->m_format == 22) {
+		paf::intrusive_ptr<paf::graph::SurfaceCLUT> clut = surf->GetCLUT();
+		if (clut.get() == NULL || clut->GetCLUT() == NULL)
+			needPurge = true;
 	}
-	return it->second;
+	if (needPurge) {
+		PurgeUnusedTextures();
+		surf = m_plugin->GetTexture(paf::IDParam(id));
+	}
+	m_textures[id] = surf;
+	return surf;
 }
 
 bool ImeResource::HasTexture(uint32_t id)

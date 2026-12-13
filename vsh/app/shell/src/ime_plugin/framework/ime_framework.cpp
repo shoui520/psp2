@@ -217,12 +217,6 @@ static void HidKeyStateCallback(bool pressed, void *userData)
 
 } // namespace
 
-ImeFramework::DummyFocusPlane::DummyFocusPlane(paf::ui::Widget *parent,
-					       paf::ui::Widget::CreateParam *param)
-	: paf::ui::Plane(parent, param)
-{
-}
-
 ImeFramework::DummyFocusPlane::~DummyFocusPlane()
 {
 }
@@ -499,23 +493,15 @@ void ImeFramework::OpenScene()
 	if (m_openParam.type == 259 || m_openParam.type == 261)
 		param.overwrite_draw_priority = 26;
 
-	m_scene = m_plugin->PageOpen(paf::IDParam(0x9917A0ABu), param);
-	ScePafWidget_4AD02636(static_cast<paf::ui::Scene *>(m_scene), 0x4000);
-	m_scene->SetFocus(NULL);
-	m_candidateView = ImeCandidateView::Create(m_scene, m_uiController);
+	paf::ui::Widget *scene = m_plugin->PageOpen(paf::IDParam(0x9917A0ABu), param);
+	ScePafWidget_4AD02636(static_cast<paf::ui::Scene *>(scene), 0x4000);
+	scene->SetFocus(NULL);
+	m_scene = scene;
+	m_candidateView = ImeCandidateView::Create(scene, m_uiController);
 	m_scene->Hide(0.0f, 0.0f);
 	m_unitPool->AttachScene(m_scene);
 
-	DummyFocusPlane *plane = new (g_imeHeap) DummyFocusPlane(m_scene, NULL);
-	if (plane != NULL) {
-		paf::math::v4 sz(10.0f, 10.0f, 0.0f, 0.0f);
-		plane->SetSize(sz, NULL, 0x10004);
-		paf::math::v4 col(0.0f, 0.0f, 0.0f, 0.0f);
-		plane->SetColor(col);
-		if (!plane->m_drag_begun)
-			plane->m_focus_target = false;
-	}
-	m_dummyFocusPlane = plane;
+	m_dummyFocusPlane = new (g_imeHeap) DummyFocusPlane(m_scene, NULL);
 }
 
 void ImeFramework::Start()

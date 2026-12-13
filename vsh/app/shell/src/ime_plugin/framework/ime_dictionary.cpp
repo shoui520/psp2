@@ -1194,6 +1194,75 @@ struct ImeDictionary : public ImeDictionaryBase {
 		return ret;
 	}
 
+	inline int ValidateKoreanStem(const uint16_t *stem)
+	{
+		size_t len = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(stem), 41);
+		if (len == 1)
+			return static_cast<int>(0x80100784u);
+		if (len < 2 || len > 40)
+			return static_cast<int>(0x80100785u);
+		uint16_t allowedKo[41] = {
+			0x3131, 0x3132, 0x3134, 0x3137, 0x3138, 0x3139, 0x3141, 0x3142,
+			0x3143, 0x3145, 0x3146, 0x3147, 0x3148, 0x3149, 0x314A, 0x314B,
+			0x314C, 0x314D, 0x314E, 0x314F, 0x3151, 0x3153, 0x3155, 0x3157,
+			0x315B, 0x315C, 0x3160, 0x3161, 0x3163,
+			0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
+			0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
+		};
+		for (const uint16_t *p = stem; *p != 0; ++p) {
+			int ch = *p;
+			if (ch > 0xFF &&
+			    sce_paf_wcschr(reinterpret_cast<const wchar_t *>(allowedKo),
+					   static_cast<wchar_t>(ch)) == NULL) {
+				return static_cast<int>(0x80100785u);
+			}
+		}
+		return 0;
+	}
+
+	inline int ValidateJpAddReading(const uint16_t *reading)
+	{
+		if (reading == NULL)
+			return static_cast<int>(0x80100785u);
+		int cnt = 0;
+		for (const uint16_t *p = reading; *p != 0; ++p) {
+			if (cnt >= 40)
+				return static_cast<int>(0x80100785u);
+			if (sce_paf_wcschr(reinterpret_cast<const wchar_t *>(
+						   s_allowedHiraganaChars),
+					   static_cast<wchar_t>(*p)) == NULL)
+				return static_cast<int>(0x80100785u);
+			++cnt;
+		}
+		if (cnt == 0)
+			return static_cast<int>(0x80100785u);
+		return 0;
+	}
+
+	inline int ValidateLatinAddReading(const uint16_t *reading)
+	{
+		if (reading == NULL)
+			return static_cast<int>(0x80100785u);
+		size_t len = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(reading), 41);
+		if (len == 1)
+			return static_cast<int>(0x80100784u);
+		if (len < 2 || len > 40)
+			return static_cast<int>(0x80100785u);
+		uint16_t allowed[12] = {
+			0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
+			0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
+		};
+		for (const uint16_t *p = reading; *p != 0; ++p) {
+			int ch = *p;
+			if (ch > 0x17F &&
+			    sce_paf_wcschr(reinterpret_cast<const wchar_t *>(allowed),
+					   static_cast<wchar_t>(ch)) == NULL) {
+				return static_cast<int>(0x80100785u);
+			}
+		}
+		return 0;
+	}
+
 	virtual int AddWord(void *word)
 	{
 		paf::thread::RMutexLock lock(&m_mutex);
@@ -1211,27 +1280,9 @@ struct ImeDictionary : public ImeDictionaryBase {
 			int dRes = ImeKoDecomposeHangul(info.stem, 40, entry->word);
 			if (dRes < 0 && dRes != static_cast<int>(0x801007A3u))
 				return static_cast<int>(0x80100785u);
-			size_t len = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(info.stem), 41);
-			if (len == 1)
-				return static_cast<int>(0x80100784u);
-			if (len < 2 || len > 40)
-				return static_cast<int>(0x80100785u);
-			uint16_t allowedKo[41] = {
-				0x3131, 0x3132, 0x3134, 0x3137, 0x3138, 0x3139, 0x3141, 0x3142,
-				0x3143, 0x3145, 0x3146, 0x3147, 0x3148, 0x3149, 0x314A, 0x314B,
-				0x314C, 0x314D, 0x314E, 0x314F, 0x3151, 0x3153, 0x3155, 0x3157,
-				0x315B, 0x315C, 0x3160, 0x3161, 0x3163,
-				0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
-				0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
-			};
-			for (const uint16_t *p = info.stem; *p != 0; ++p) {
-				int ch = *p;
-				if (ch > 0xFF &&
-				    sce_paf_wcschr(reinterpret_cast<const wchar_t *>(allowedKo),
-						   static_cast<wchar_t>(ch)) == NULL) {
-					return static_cast<int>(0x80100785u);
-				}
-			}
+			int koErr = ValidateKoreanStem(info.stem);
+			if (koErr != 0)
+				return koErr;
 			{
 				ImeString stemStr(info.stem, 40);
 				stemStr.SwapEndian();
@@ -1251,57 +1302,11 @@ struct ImeDictionary : public ImeDictionaryBase {
 				if (outLen != inLen)
 					return static_cast<int>(0x80100787u);
 
-				int cnt = 0;
-				if (entry->word != NULL) {
-					const uint16_t *p = entry->word;
-					while (*p != 0) {
-						if (cnt >= 40) {
-							validErr = static_cast<int>(0x80100785u);
-							break;
-						}
-						if (sce_paf_wcschr(reinterpret_cast<const wchar_t *>(
-									   s_allowedHiraganaChars),
-								   static_cast<wchar_t>(*p)) == NULL) {
-							validErr = static_cast<int>(0x80100785u);
-							break;
-						}
-						++p;
-						++cnt;
-					}
-					if (*p == 0 && cnt == 0)
-						validErr = static_cast<int>(0x80100785u);
-				} else {
-					validErr = static_cast<int>(0x80100785u);
-				}
+				validErr = ValidateJpAddReading(entry->word);
 			} else if (dicId == 12) {
 				validErr = ValidateKoAddReading(entry->word);
 			} else {
-				if (entry->word == NULL) {
-					validErr = static_cast<int>(0x80100785u);
-				} else {
-					size_t len = sce_paf_wcsnlen(
-						reinterpret_cast<const wchar_t *>(entry->word), 41);
-					if (len == 1) {
-						validErr = static_cast<int>(0x80100784u);
-					} else if (len >= 2 && len <= 40) {
-						uint16_t allowed[12] = {
-							0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
-							0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
-						};
-						for (const uint16_t *p = entry->word; *p != 0; ++p) {
-							int ch = *p;
-							if (ch > 0x17F &&
-							    sce_paf_wcschr(
-								    reinterpret_cast<const wchar_t *>(allowed),
-								    static_cast<wchar_t>(ch)) == NULL) {
-								validErr = static_cast<int>(0x80100785u);
-								break;
-							}
-						}
-					} else {
-						validErr = static_cast<int>(0x80100785u);
-					}
-				}
+				validErr = ValidateLatinAddReading(entry->word);
 			}
 			if (validErr != 0)
 				return validErr;
