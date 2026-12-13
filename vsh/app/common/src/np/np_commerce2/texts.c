@@ -463,7 +463,6 @@ int npCommerce2ReadCountItem0x99(const NpCommerce2Item *result, NpCommerce2Count
 {
 	const char *data = (const char *)result->commonData.data2;
 	SceUInt16 length;
-	SceUInt32 net;
 	const char *record;
 	int ret;
 
@@ -484,10 +483,18 @@ int npCommerce2ReadCountItem0x99(const NpCommerce2Item *result, NpCommerce2Count
 		record = data + ret;
 		item->commonData.data = (const SceUChar8 *)record;
 		item->commonData.data_size = dataSize;
-		sceClibMemcpy_safe(&net, record + 28, 4);
-		item->valueA = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net, record + 32, 4);
-		item->valueB = sceNetNtohl(net);
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record + 28, 4);
+			item->valueA = sceNetNtohl(net);
+		}
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record + 32, 4);
+			item->valueB = sceNetNtohl(net);
+		}
 		item->commonData.data2 = (const SceUChar8 *)record + 72;
 		ret = npCommerce2FindNestedRecordWhole(record + 72, length - 72, 0x9C, NULL, &item->countOfA);
 		if (ret == NP_COMMERCE2_ERROR_RECORD_NOT_FOUND || ret >= 0)
@@ -747,8 +754,8 @@ int npCommerce2InitCountsTextsResult(NpCommerce2CountsTextsResult *result, const
 {
 	SceUInt32 version = 0;
 	SceUInt32 dataLength = 0;
-	SceUInt16 found;
 	const char *records;
+	int hasExtra;
 	int ret;
 
 	ret = npCommerce2ParseResponseHeader(data, size, &version, &dataLength, NULL);
@@ -770,44 +777,69 @@ int npCommerce2InitCountsTextsResult(NpCommerce2CountsTextsResult *result, const
 		if (ret >= 0)
 			ret = npCommerce2FindNestedRecordWhole(records, dataLength, 0x39, NULL, &result->countOfB);
 		if (ret >= 0) {
-			result->textA = NP_COMMERCE2_EMPTY_TEXT(result);
-			ret = npCommerce2FindRecordWhole(records, dataLength, 0x4F, 0, &found);
-			if (ret >= 0 && found != 0)
-				result->textA = records + ret;
-			if (ret >= 0) {
-				result->textB = NP_COMMERCE2_EMPTY_TEXT(result);
-				ret = npCommerce2FindRecordWhole(records, dataLength, 0x50, 0, &found);
+			{
+				SceUInt16 found;
+
+				result->textA = NP_COMMERCE2_EMPTY_TEXT(result);
+				ret = npCommerce2FindRecordWhole(records, dataLength, 0x4F, 0, &found);
 				if (ret >= 0 && found != 0)
-					result->textB = records + ret;
-				if (ret >= 0) {
-					result->textC = NP_COMMERCE2_EMPTY_TEXT(result);
-					ret = npCommerce2FindRecordWhole(records, dataLength, 0x51, 0, &found);
+					result->textA = records + ret;
+			}
+			if (ret >= 0) {
+				{
+					SceUInt16 found;
+
+					result->textB = NP_COMMERCE2_EMPTY_TEXT(result);
+					ret = npCommerce2FindRecordWhole(records, dataLength, 0x50, 0, &found);
 					if (ret >= 0 && found != 0)
-						result->textC = records + ret;
-					if (ret >= 0) {
-						result->textD = NP_COMMERCE2_EMPTY_TEXT(result);
-						ret = npCommerce2FindRecordWhole(records, dataLength, 0x52, 0, &found);
+						result->textB = records + ret;
+				}
+				if (ret >= 0) {
+					{
+						SceUInt16 found;
+
+						result->textC = NP_COMMERCE2_EMPTY_TEXT(result);
+						ret = npCommerce2FindRecordWhole(records, dataLength, 0x51, 0, &found);
 						if (ret >= 0 && found != 0)
-							result->textD = records + ret;
-						if (ret >= 0) {
-							result->textE = NP_COMMERCE2_EMPTY_TEXT(result);
-							ret = npCommerce2FindRecordWhole(records, dataLength, 0x36, 0, &found);
+							result->textC = records + ret;
+					}
+					if (ret >= 0) {
+						{
+							SceUInt16 found;
+
+							result->textD = NP_COMMERCE2_EMPTY_TEXT(result);
+							ret = npCommerce2FindRecordWhole(records, dataLength, 0x52, 0, &found);
 							if (ret >= 0 && found != 0)
-								result->textE = records + ret;
-							if (ret >= 0) {
-								result->textF = NP_COMMERCE2_EMPTY_TEXT(result);
-								ret = npCommerce2FindRecordWhole(records, dataLength, 0x54, 0, &found);
+								result->textD = records + ret;
+						}
+						if (ret >= 0) {
+							{
+								SceUInt16 found;
+
+								result->textE = NP_COMMERCE2_EMPTY_TEXT(result);
+								ret = npCommerce2FindRecordWhole(records, dataLength, 0x36, 0, &found);
 								if (ret >= 0 && found != 0)
-									result->textF = records + ret;
+									result->textE = records + ret;
+							}
+							if (ret >= 0) {
+								{
+									SceUInt16 found;
+
+									result->textF = NP_COMMERCE2_EMPTY_TEXT(result);
+									ret = npCommerce2FindRecordWhole(records, dataLength, 0x54, 0, &found);
+									if (ret >= 0 && found != 0)
+										result->textF = records + ret;
+								}
 								if (ret >= 0) {
 									ret = npCommerce2FindRecordWhole(records, dataLength, 0x30, 0x19, NULL);
-									if (ret == NP_COMMERCE2_ERROR_RECORD_NOT_FOUND) {
-										result->hasExtra = 0;
-										ret = 0;
-									} else if (ret >= 0) {
-										result->hasExtra = 1;
-										ret = 0;
-									}
+									if (ret == NP_COMMERCE2_ERROR_RECORD_NOT_FOUND)
+										hasExtra = 0;
+									else if (ret < 0)
+										return ret;
+									else
+										hasExtra = 1;
+									result->hasExtra = hasExtra;
+									ret = 0;
 								}
 							}
 						}
@@ -1062,8 +1094,8 @@ int npCommerce2InitCountsTextsResult_8101670C(NpCommerce2CountsTextsResult *resu
 {
 	SceUInt32 version = 0;
 	SceUInt32 dataLength = 0;
-	SceUInt16 found;
 	const char *records;
+	int hasExtra;
 	int ret;
 
 	ret = npCommerce2ParseResponseHeader(data, size, &version, &dataLength, NULL);
@@ -1085,44 +1117,69 @@ int npCommerce2InitCountsTextsResult_8101670C(NpCommerce2CountsTextsResult *resu
 		if (ret >= 0)
 			ret = npCommerce2FindNestedRecordWhole(records, dataLength, 0x39, NULL, &result->countOfB);
 		if (ret >= 0) {
-			result->textA = NP_COMMERCE2_EMPTY_TEXT(result);
-			ret = npCommerce2FindRecordWhole(records, dataLength, 0x4F, 0, &found);
-			if (ret >= 0 && found != 0)
-				result->textA = records + ret;
-			if (ret >= 0) {
-				result->textB = NP_COMMERCE2_EMPTY_TEXT(result);
-				ret = npCommerce2FindRecordWhole(records, dataLength, 0x50, 0, &found);
+			{
+				SceUInt16 found;
+
+				result->textA = NP_COMMERCE2_EMPTY_TEXT(result);
+				ret = npCommerce2FindRecordWhole(records, dataLength, 0x4F, 0, &found);
 				if (ret >= 0 && found != 0)
-					result->textB = records + ret;
-				if (ret >= 0) {
-					result->textC = NP_COMMERCE2_EMPTY_TEXT(result);
-					ret = npCommerce2FindRecordWhole(records, dataLength, 0x51, 0, &found);
+					result->textA = records + ret;
+			}
+			if (ret >= 0) {
+				{
+					SceUInt16 found;
+
+					result->textB = NP_COMMERCE2_EMPTY_TEXT(result);
+					ret = npCommerce2FindRecordWhole(records, dataLength, 0x50, 0, &found);
 					if (ret >= 0 && found != 0)
-						result->textC = records + ret;
-					if (ret >= 0) {
-						result->textD = NP_COMMERCE2_EMPTY_TEXT(result);
-						ret = npCommerce2FindRecordWhole(records, dataLength, 0x52, 0, &found);
+						result->textB = records + ret;
+				}
+				if (ret >= 0) {
+					{
+						SceUInt16 found;
+
+						result->textC = NP_COMMERCE2_EMPTY_TEXT(result);
+						ret = npCommerce2FindRecordWhole(records, dataLength, 0x51, 0, &found);
 						if (ret >= 0 && found != 0)
-							result->textD = records + ret;
-						if (ret >= 0) {
-							result->textE = NP_COMMERCE2_EMPTY_TEXT(result);
-							ret = npCommerce2FindRecordWhole(records, dataLength, 0x36, 0, &found);
+							result->textC = records + ret;
+					}
+					if (ret >= 0) {
+						{
+							SceUInt16 found;
+
+							result->textD = NP_COMMERCE2_EMPTY_TEXT(result);
+							ret = npCommerce2FindRecordWhole(records, dataLength, 0x52, 0, &found);
 							if (ret >= 0 && found != 0)
-								result->textE = records + ret;
-							if (ret >= 0) {
-								result->textF = NP_COMMERCE2_EMPTY_TEXT(result);
-								ret = npCommerce2FindRecordWhole(records, dataLength, 0x54, 0, &found);
+								result->textD = records + ret;
+						}
+						if (ret >= 0) {
+							{
+								SceUInt16 found;
+
+								result->textE = NP_COMMERCE2_EMPTY_TEXT(result);
+								ret = npCommerce2FindRecordWhole(records, dataLength, 0x36, 0, &found);
 								if (ret >= 0 && found != 0)
-									result->textF = records + ret;
+									result->textE = records + ret;
+							}
+							if (ret >= 0) {
+								{
+									SceUInt16 found;
+
+									result->textF = NP_COMMERCE2_EMPTY_TEXT(result);
+									ret = npCommerce2FindRecordWhole(records, dataLength, 0x54, 0, &found);
+									if (ret >= 0 && found != 0)
+										result->textF = records + ret;
+								}
 								if (ret >= 0) {
 									ret = npCommerce2FindRecordWhole(records, dataLength, 0x30, 0x19, NULL);
-									if (ret == NP_COMMERCE2_ERROR_RECORD_NOT_FOUND) {
-										result->hasExtra = 0;
-										ret = 0;
-									} else if (ret >= 0) {
-										result->hasExtra = 1;
-										ret = 0;
-									}
+									if (ret == NP_COMMERCE2_ERROR_RECORD_NOT_FOUND)
+										hasExtra = 0;
+									else if (ret < 0)
+										return ret;
+									else
+										hasExtra = 1;
+									result->hasExtra = hasExtra;
+									ret = 0;
 								}
 							}
 						}
