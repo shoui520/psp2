@@ -1405,57 +1405,59 @@ int MsvPromoter::FillGpsImgDirectionRef(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillStringTag(ColumnSpec spec, DbField *outField)
 {
 	int ret = 0;
-	uint32_t tagSize = 0;
-	ProfilerTagResult tag;
+	SceSize tagSize = 0;
+	VideoProfilerMetaData tag;
 	tag.data = NULL;
 
-	if (m_metaReader == NULL)
+	if (m_media == NULL)
 		return 0;
 
-	if (m_metaReader->GetTagSize(spec.tagId, 0, &tagSize) != 0 || tagSize == 0)
+	if (m_media->GetMetaDataSize(spec.tagId, 0, &tagSize) != 0 || tagSize == 0)
 		return SCE_MSV_ERROR_FAILED;
 
 	tag.data = g_msvHeapOps.malloc_fn(tagSize);
 	if (tag.data == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
-	m_metaReader->GetTagValue(spec.tagId, 0, tagSize, &tag);
-	if (tag.dataLen != 0) {
+	m_media->GetMetaData(spec.tagId, 0, tagSize, &tag);
+	if (tag.size != 0) {
 		paf::string text;
+		bool decoded = true;
 		if (tag.encoding == 1) {
 			uint8_t *bytes = (uint8_t *)tag.data;
-			for (uint32_t i = 0; i < tag.dataLen; i += 2) {
+			for (uint32_t i = 0; i < tag.size; i += 2) {
 				uint8_t tmp = bytes[i];
 				bytes[i] = bytes[i + 1];
 				bytes[i + 1] = tmp;
 			}
 			wchar_t wbuf[128];
-			sce_paf_memset(wbuf, 0, tag.dataLen);
-			sce_paf_memcpy(wbuf, tag.data, tag.dataLen);
+			sce_paf_memset(wbuf, 0, tag.size);
+			sce_paf_memcpy(wbuf, tag.data, tag.size);
 			paf::common::Utf16ToUtf8(wbuf, &text);
 		} else if (tag.encoding == 2) {
 			text = (const char *)tag.data;
 		} else {
 			ret = SCE_MSV_ERROR_INVALID_PARAM;
-			goto cleanup;
+			decoded = false;
 		}
 
-		uint32_t len = (uint32_t)sce_paf_strlen(text.c_str());
-		char *buf = (char *)g_msvHeapOps.malloc_fn(len + 1);
-		if (buf == NULL) {
-			ret = SCE_MSV_ERROR_NO_MEMORY;
-			goto cleanup;
+		if (decoded) {
+			uint32_t len = (uint32_t)sce_paf_strlen(text.c_str());
+			char *buf = (char *)g_msvHeapOps.malloc_fn(len + 1);
+			if (buf == NULL) {
+				ret = SCE_MSV_ERROR_NO_MEMORY;
+			} else {
+				sce_paf_memset(buf, 0, len + 1);
+				sce_paf_memcpy(buf, text.c_str(), len);
+				if (spec.valType == 4) {
+					buf[7] = '-';
+					buf[4] = '-';
+				}
+				FillField(spec, outField, buf, len + 1);
+			}
 		}
-		sce_paf_memset(buf, 0, len + 1);
-		sce_paf_memcpy(buf, text.c_str(), len);
-		if (spec.valType == 4) {
-			buf[7] = '-';
-			buf[4] = '-';
-		}
-		FillField(spec, outField, buf, len + 1);
 	}
 
-cleanup:
 	if (tag.data != NULL)
 		g_msvHeapOps.free_fn(tag.data);
 	return ret;
@@ -1471,21 +1473,21 @@ int MsvPromoter::FillDateTag(ColumnSpec spec, DbField *outField)
 int MsvPromoter::FillIntTag(ColumnSpec spec, DbField *outField)
 {
 	int ret = 0;
-	uint32_t tagSize = 0;
-	ProfilerTagResult tag;
+	SceSize tagSize = 0;
+	VideoProfilerMetaData tag;
 	tag.data = NULL;
 
-	if (m_metaReader == NULL)
+	if (m_media == NULL)
 		return SCE_MSV_ERROR_NOT_FOUND;
 
-	if (m_metaReader->GetTagSize(spec.tagId, 0, &tagSize) != 0 || tagSize == 0)
+	if (m_media->GetMetaDataSize(spec.tagId, 0, &tagSize) != 0 || tagSize == 0)
 		return SCE_MSV_ERROR_FAILED;
 
 	tag.data = g_msvHeapOps.malloc_fn(tagSize);
 	if (tag.data == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
-	if (m_metaReader->GetTagValue(spec.tagId, 0, tagSize, &tag) == 0) {
+	if (m_media->GetMetaData(spec.tagId, 0, tagSize, &tag) == 0) {
 		uint32_t *valBuf = (uint32_t *)g_msvHeapOps.malloc_fn(sizeof(uint32_t));
 		if (valBuf == NULL) {
 			ret = SCE_MSV_ERROR_NO_MEMORY;

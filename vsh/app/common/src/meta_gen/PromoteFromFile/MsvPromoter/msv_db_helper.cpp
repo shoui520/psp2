@@ -81,17 +81,17 @@ bool MsvDbHelper::HasMultipleDefaultIcons(int64_t contentId)
 	if (m_conn->Prepare(sql, &stmt) != 0) {
 		result = false;
 	} else {
-		dbutil::Value p1;
-		p1.type = SQLITE_INTEGER;
-		p1.data.integer = contentId;
+		dbutil::Value contentIdValue;
+		contentIdValue.type = SQLITE_INTEGER;
+		contentIdValue.data.integer = contentId;
 
-		dbutil::Value p2;
-		p2.type = SQLITE_TEXT;
-		p2.data.text = defaultTag;
-		p2.size = (int)sce_paf_strlen(defaultTag);
+		dbutil::Value languageExtValue;
+		languageExtValue.type = SQLITE_TEXT;
+		languageExtValue.data.text = defaultTag;
+		languageExtValue.size = (int)sce_paf_strlen(defaultTag);
 
-		if (stmt->Bind(1, &p1, true) == 0 &&
-		    stmt->Bind(2, &p2, true) == 0 &&
+		if (stmt->Bind(1, &contentIdValue, true) == 0 &&
+		    stmt->Bind(2, &languageExtValue, true) == 0 &&
 		    stmt->Step(1) == 0) {
 			dbutil::Value outVal;
 			if (stmt->GetValue(0, &outVal) == 0) {

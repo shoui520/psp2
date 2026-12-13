@@ -99,7 +99,7 @@ MsvHeapOps *InitMsvHeap(paf::memory::HeapAllocator *allocator)
 /* Compile-time layout checks against 3.650.011-CEX MsvPromoter.elf */
 typedef char check_MsvPromoter_size[sizeof(MsvPromoter) == 0x6C0 ? 1 : -1];
 typedef char check_MsvPromoter_mutex[offsetof(MsvPromoter, m_mutex) == 0x70 ? 1 : -1];
-typedef char check_MsvPromoter_profiler[offsetof(MsvPromoter, m_profilerHandle) == 0x90 ? 1 : -1];
+typedef char check_MsvPromoter_profiler[offsetof(MsvPromoter, m_profiler) == 0x90 ? 1 : -1];
 typedef char check_MsvPromoter_drmStr[offsetof(MsvPromoter, m_drmString) == 0x10C ? 1 : -1];
 typedef char check_MsvPromoter_startTime[offsetof(MsvPromoter, m_startTime) == 0x140 ? 1 : -1];
 typedef char check_MsvPromoter_gpsLat[offsetof(MsvPromoter, m_gpsLatitude) == 0x178 ? 1 : -1];
@@ -112,7 +112,7 @@ typedef char check_ColumnSpec_size[sizeof(ColumnSpec) == 40 ? 1 : -1];
 typedef char check_DbField_size[sizeof(DbField) == 28 ? 1 : -1];
 typedef char check_TitleEntry_size[sizeof(TitleEntry) == 40 ? 1 : -1];
 typedef char check_IconEntry_size[sizeof(IconEntry) == 64 ? 1 : -1];
-typedef char check_ProfilerIconInfo_size[sizeof(ProfilerIconInfo) == 0x228 ? 1 : -1];
+typedef char check_VideoProfilerImageInfo_size[sizeof(VideoProfilerImageInfo) == 0x228 ? 1 : -1];
 
 inline __attribute__((always_inline)) MsvPromoter::MsvPromoter()
 	: m_contentId(0),
@@ -136,34 +136,34 @@ inline __attribute__((always_inline)) MsvPromoter::MsvPromoter()
 	  m_titles(),
 	  m_icons(),
 	  m_mutex("SceMsvPromoter", 0),
-	  m_streamInfo(NULL),
-	  m_metaReader(NULL),
-	  m_drmInfo(NULL),
-	  m_contentReader(NULL),
-	  m_fileHeader(NULL),
+	  m_movie(NULL),
+	  m_media(NULL),
+	  m_drm(NULL),
+	  m_content(NULL),
+	  m_movieInfo(NULL),
 	  m_audioCodecType(0),
 	  m_audioMaxBitrate(0),
 	  m_audioAvgBitrate(0),
 	  m_audioSampleRate(0),
 	  m_audioChannelType(0),
-	  m_audioUnkBC(0),
-	  m_audioUnkC0(0),
-	  m_audioUnkC4(0),
+	  m_audioSbrPresent(0),
+	  m_audioExtSamplingFrequencyIndex(0),
+	  m_audioExtSamplingFrequency(0),
 	  m_audioPlayable(0),
 	  m_videoCodecType(0),
 	  m_profileType(0),
 	  m_profileLevel(0),
 	  m_videoMaxBitrate(0),
 	  m_videoAvgBitrate(0),
-	  m_videoUnkE0(0),
-	  m_videoUnkE4(0),
+	  m_videoMaxFrameRate(0),
+	  m_videoAvgFrameRate(0),
 	  m_width(0),
 	  m_height(0),
 	  m_aspectRatio(0.0f),
-	  m_videoUnkF4(0),
+	  m_framePackingType(0),
 	  m_videoPlayable(0),
-	  m_videoUnkF9(0),
-	  m_videoUnkFA(0),
+	  m_hasFramePacking(0),
+	  m_protectedContent(0),
 	  m_drmStatus(0),
 	  m_licenceType(0),
 	  m_drmString(),
@@ -195,7 +195,7 @@ inline __attribute__((always_inline)) MsvPromoter::MsvPromoter()
 	  m_duration(0),
 	  m_parentalLevel(0),
 	  m_editable(1),
-	  m_unk1D4(0),
+	  m_permissionType(0),
 	  m_status(7),
 	  m_fileStat(),
 	  m_fileName(),
@@ -212,9 +212,9 @@ inline __attribute__((always_inline)) MsvPromoter::MsvPromoter()
 	  m_promoteMode(0),
 	  m_marlinModule(NULL)
 {
-	m_unk2B0[0] = 0;
-	m_unk2B0[1] = 0;
-	m_unk2B0[2] = 0;
+	m_reserved[0] = 0;
+	m_reserved[1] = 0;
+	m_reserved[2] = 0;
 	sce_paf_memset(m_reservedBuf, 0, sizeof(m_reservedBuf));
 }
 
@@ -234,7 +234,7 @@ int MsvPromoter::InitEmptyField(ColumnSpec spec, DbField *outField)
 }
 
 /* 0x810007d6 */
-int MsvPromoter::Initialize(MsvDbContext *dbCtx)
+int MsvPromoter::Initialize(DbContext *dbCtx)
 {
 	(void)dbCtx;
 	ColumnSpec titleInit[4] = {
@@ -419,9 +419,9 @@ int MsvPromoter::Initialize(MsvDbContext *dbCtx)
 }
 
 /* 0x81001c88 */
-int MsvPromoter::UpdateSortKeys(MsvDbContext *dbCtx)
+int MsvPromoter::UpdateSortKeys(DbContext *dbCtx)
 {
-	MsvDbHelper helper(*dbCtx->connection);
+	MsvDbHelper helper(*dbCtx->connPtr);
 
 	if (m_promoteMode == 3) {
 		paf::string tbl("tbl_VPContent");
@@ -447,8 +447,8 @@ int MsvPromoter::UpdateSortKeys(MsvDbContext *dbCtx)
 }
 
 /* 0x81001ede */
-int MsvPromoter::WriteToDb(MsvPromoteArg *arg, MsvDbCallbacks *dbCallbacks,
-			   MsvCancelFn *cancelCb, MsvDbContext *dbCtx)
+int MsvPromoter::WriteToDb(PromoterFileContext *arg, MsvDbCallbacks *dbCallbacks,
+			   MsvCancelFn *cancelCb, DbContext *dbCtx)
 {
 	(void)arg;
 	int64_t rowId = 0;
@@ -644,7 +644,7 @@ int MsvPromoter::WriteToDb(MsvPromoteArg *arg, MsvDbCallbacks *dbCallbacks,
 }
 
 /* 0x810031f4 */
-int MsvPromoter::DeleteExistingChildRows(MsvDbContext *dbCtx,
+int MsvPromoter::DeleteExistingChildRows(DbContext *dbCtx,
 					 MsvDbCallbacks *dbCallbacks,
 					 int64_t rowId)
 {
@@ -658,7 +658,7 @@ int MsvPromoter::DeleteExistingChildRows(MsvDbContext *dbCtx,
 	if (rowId != 0)
 		sce_paf_memcpy(where.data, &rowId, 8);
 	else
-		sce_paf_memcpy(where.data, &dbCtx->existingRowId, 8);
+		sce_paf_memcpy(where.data, &dbCtx->mrid, 8);
 
 	where.size = 8;
 	where.valType = 1;
@@ -678,7 +678,7 @@ int MsvPromoter::DeleteExistingChildRows(MsvDbContext *dbCtx,
 }
 
 /* 0x81003364 */
-bool MsvPromoter::ShouldSkipPromotion(MsvDbContext *dbCtx,
+bool MsvPromoter::ShouldSkipPromotion(DbContext *dbCtx,
 				      MsvDbCallbacks *dbCallbacks)
 {
 	if (m_promoteMode == 2 &&
@@ -686,10 +686,10 @@ bool MsvPromoter::ShouldSkipPromotion(MsvDbContext *dbCtx,
 		return true;
 	}
 
-	if (dbCtx->existingRowId != 0)
+	if (dbCtx->mrid != 0)
 		return DeleteExistingChildRows(dbCtx, dbCallbacks, 0) != 0;
 
-	MsvDbHelper helper(*dbCtx->connection);
+	MsvDbHelper helper(*dbCtx->connPtr);
 	uint8_t needDelete = 0;
 	int64_t existingId = 0;
 
@@ -744,10 +744,10 @@ int MsvPromoter::InitFileStatAndPaths(const char *filePath)
 
 /* 0x810037c2 */
 __attribute__((noinline))
-int MsvPromoter::ParsePromoteMode(MsvPromoteArg *arg)
+int MsvPromoter::ParsePromoteMode(PromoterFileContext *arg)
 {
 	bool hasModeKey = false;
-	MsvModeOption *opt = *arg->modeOption;
+	MsvModeOption *opt = (MsvModeOption *)arg->cancelCtx->userData;
 	if (opt != NULL && opt->keys != NULL && opt->keyCount != 0) {
 		for (uint32_t i = 0; i < opt->keyCount; ++i) {
 			if (opt->keys[i] == 3)
@@ -760,11 +760,11 @@ int MsvPromoter::ParsePromoteMode(MsvPromoteArg *arg)
 }
 
 /* 0x81003804 */
-int MsvPromoter::Execute(MsvDbContext *dbCtx, MsvCancelFn *cancelCb,
-			 MsvDbCallbacks *dbCallbacks, MsvPromoteArg *arg)
+int MsvPromoter::Execute(DbContext *dbCtx, MsvCancelFn *cancelCb,
+			 MsvDbCallbacks *dbCallbacks, PromoterFileContext *arg)
 {
 	if (cancelCb != NULL && *cancelCb != NULL && (*cancelCb)(dbCtx) == 0) {
-		uint32_t sysLang = arg->systemLang;
+		uint32_t sysLang = arg->configVersion;
 		m_systemLang = sysLang;
 		uint32_t mapped;
 		switch (sysLang) {
@@ -858,14 +858,14 @@ void MsvPromoter::FreeFields(DbField *fields, int count)
 }
 
 /* 0x81003abe */
-int MsvPromoter::Cleanup(MsvDbContext *dbCtx)
+int MsvPromoter::Cleanup(DbContext *dbCtx)
 {
 	(void)dbCtx;
-	if (m_streamInfo != NULL)
-		m_contentReader->ReleaseStreamInfo(m_streamInfo);
-	if (m_metaReader != NULL)
-		m_contentReader->ReleaseMetaReader(m_metaReader);
-	SceVideoProfiler_E5B10A6B(&m_profilerHandle, m_contentReader);
+	if (m_movie != NULL)
+		m_content->ReleaseMovie(m_movie);
+	if (m_media != NULL)
+		m_content->ReleaseMedia(m_media);
+	SceVideoProfiler_E5B10A6B(&m_profiler, m_content);
 
 	FreeFields(m_vpContentFields, (int)m_vpContentCount);
 	FreeFields(m_videoFields, (int)m_videoCount);
@@ -963,8 +963,8 @@ int module_stop(size_t arglen, const void *argp)
 int SceMsvPromoter_99B3CEC0(void *ctx, void *initParam)
 {
 	(void)ctx;
-	metagen::MsvInitParam *param = (metagen::MsvInitParam *)initParam;
-	metagen::InitMsvHeap(param->allocator);
+	metagen::PromoterFileContext *fileCtx = (metagen::PromoterFileContext *)initParam;
+	metagen::InitMsvHeap((paf::memory::HeapAllocator *)fileCtx->extraFlags);
 	if (metagen::s_fflMp4Module != NULL && metagen::s_videoProfilerModule != NULL)
 		VideoProfilerSetHeap(metagen::g_msvHeapOps.get_allocator_fn());
 	return 0;
@@ -987,19 +987,19 @@ int SceMsvPromoter_C7C08186(void *dbCtx, void *cancelCb, void *dbCallbacks, void
 	int ret;
 	if (mem != NULL) {
 		promoter = new (mem) metagen::MsvPromoter();
-		ret = promoter->Initialize((metagen::MsvDbContext *)dbCtx);
+		ret = promoter->Initialize((metagen::DbContext *)dbCtx);
 		if (ret == 0) {
-			ret = promoter->Execute((metagen::MsvDbContext *)dbCtx,
+			ret = promoter->Execute((metagen::DbContext *)dbCtx,
 						(metagen::MsvCancelFn *)cancelCb,
 						(metagen::MsvDbCallbacks *)dbCallbacks,
-						(metagen::MsvPromoteArg *)promoteArg);
+						(metagen::PromoterFileContext *)promoteArg);
 		}
 	} else {
 		ret = metagen::SCE_MSV_ERROR_NO_MEMORY;
 	}
 
 	if (promoter != NULL) {
-		int cleanRet = promoter->Cleanup((metagen::MsvDbContext *)dbCtx);
+		int cleanRet = promoter->Cleanup((metagen::DbContext *)dbCtx);
 		if (cleanRet != 0)
 			ret = cleanRet;
 		promoter->~MsvPromoter();

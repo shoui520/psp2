@@ -32,56 +32,55 @@ static inline uint32_t ReadBe32(const uint32_t *ptr)
 /* 0x81009fe8 */
 int MsvPromoter::OpenVideoProfiler(const char *filePath)
 {
-	int ret = SceVideoProfiler_4DBB7596(&m_profilerHandle, filePath,
-					    (void **)&m_contentReader, 1);
-	if (m_contentReader == NULL || ret != 0)
+	int ret = SceVideoProfiler_4DBB7596(&m_profiler, filePath, &m_content, true);
+	if (m_content == NULL || ret != 0)
 		return SCE_MSV_ERROR_FAILED;
 
-	ret = m_contentReader->GetStreamInfo((void **)&m_streamInfo);
-	if (m_streamInfo == NULL || ret != 0)
+	ret = m_content->GetMovie(&m_movie);
+	if (m_movie == NULL || ret != 0)
 		return SCE_MSV_ERROR_FAILED;
 
-	ret = m_streamInfo->GetFileHeader(&m_fileHeader);
-	if (m_fileHeader == NULL || ret != 0)
+	ret = m_movie->GetInfo(&m_movieInfo);
+	if (m_movieInfo == NULL || ret != 0)
 		return SCE_MSV_ERROR_FAILED;
 
-	m_contentReader->GetMetaReader((void **)&m_metaReader);
+	m_content->GetMedia(&m_media);
 	return 0;
 }
 
 /* 0x8100a05a */
 int MsvPromoter::ParseAudioTrack()
 {
-	ProfilerTrackInfo *trackInfo = NULL;
+	VideoProfilerTrackFormat *trackInfo = NULL;
 
 	m_audioCodecType = 0;
 	m_audioPlayable = 0;
 	m_audioMaxBitrate = 0;
 	m_audioAvgBitrate = 0;
 	m_audioSampleRate = 0;
-	m_audioUnkC0 = 0;
-	m_audioUnkC4 = 0;
+	m_audioExtSamplingFrequencyIndex = 0;
+	m_audioExtSamplingFrequency = 0;
 
-	m_streamInfo->GetAudioTrack(0, &trackInfo);
+	m_movie->GetAudioTrack(0, &trackInfo);
 	if (trackInfo == NULL)
 		return SCE_MSV_ERROR_FAILED;
 
-	ProfilerAudioDetail *detail = (ProfilerAudioDetail *)trackInfo->detail;
-	if (trackInfo->header->codecId == 100) {
+	VideoProfilerAacInfo *detail = trackInfo->aac;
+	if (trackInfo->track->codecType == VIDEO_PROFILER_CODEC_AAC) {
 		m_audioCodecType = 13;
 		m_audioMaxBitrate = detail->maxBitrate / 1000U;
-		m_audioAvgBitrate = detail->avgBitrate / 1000U;
+		m_audioAvgBitrate = detail->averageBitrate / 1000U;
 		m_audioSampleRate = detail->sampleRate;
-		m_audioUnkC0 = detail->unk20;
-		m_audioUnkC4 = detail->unk24;
-		m_audioPlayable = m_fileHeader->playable;
+		m_audioExtSamplingFrequencyIndex = detail->extensionSamplingFrequencyIndex;
+		m_audioExtSamplingFrequency = detail->extensionSamplingFrequency;
+		m_audioPlayable = m_movieInfo->playable;
 	} else {
 		m_audioCodecType = 0;
 	}
 
-	switch (detail->channelConfig) {
+	switch (detail->channelCount) {
 	case 2:
-		m_audioChannelType = (detail->sbrFlag != 0) ? 3 : 2;
+		m_audioChannelType = (detail->profileFlag != 0) ? 3 : 2;
 		break;
 	case 6:
 		m_audioChannelType = 9;
@@ -94,7 +93,7 @@ int MsvPromoter::ParseAudioTrack()
 }
 
 /* 0x8100a148 */
-int MsvPromoter::ParseRotationMatrix(const int32_t *matrix)
+int MsvPromoter::ParseRotationMatrix(const SceInt32 *matrix)
 {
 	if (matrix[0] == 0x10000 && matrix[1] == 0 && matrix[2] == 0 &&
 	    matrix[3] == 0 && matrix[4] == 0x10000 && matrix[5] == 0 &&
@@ -127,40 +126,40 @@ int MsvPromoter::ParseRotationMatrix(const int32_t *matrix)
 int MsvPromoter::ParseVideoTrack()
 {
 	struct ProfilePair {
-		uint32_t dbProfile;
-		uint32_t profilerProfile;
+		SceUInt32 dbProfile;
+		int profilerProfile;
 	};
 	ProfilePair profileMap[7] = {
 		{ 1, 0 }, { 2, 1 }, { 3, 2 }, { 4, 3 },
 		{ 5, 4 }, { 6, 5 }, { 0, 6 }
 	};
 
-	ProfilerTrackInfo *trackInfo = NULL;
+	VideoProfilerTrackFormat *trackInfo = NULL;
 
 	m_videoPlayable = 0;
-	m_videoUnkE4 = 0;
+	m_videoAvgFrameRate = 0;
 	m_width = 0;
 	m_height = 0;
 	m_aspectRatio = 0.0f;
 	m_profileLevel = 0;
 	m_videoMaxBitrate = 0;
 	m_videoAvgBitrate = 0;
-	m_videoUnkE0 = 0;
+	m_videoMaxFrameRate = 0;
 	m_videoCodecType = 0;
 	m_profileType = 0;
 	m_rotationDeg = 0;
 	m_orientationType = 0;
 
-	if (m_streamInfo->GetVideoTrack(0, &trackInfo) != 0 || trackInfo == NULL)
+	if (m_movie->GetVideoTrack(0, &trackInfo) != 0 || trackInfo == NULL)
 		return SCE_MSV_ERROR_NO_VIDEO_TRACK;
 
 	m_hasVideoTrack = 1;
-	m_videoPlayable = m_fileHeader->playable;
+	m_videoPlayable = m_movieInfo->playable;
 
-	int32_t codecId = trackInfo->header->codecId;
-	if (codecId == 0) {
+	switch (trackInfo->track->codecType) {
+	case VIDEO_PROFILER_CODEC_MPEG4: {
 		m_videoCodecType = 2;
-		ProfilerVideoMpeg4Detail *detail = (ProfilerVideoMpeg4Detail *)trackInfo->detail;
+		VideoProfilerMpeg4Info *detail = trackInfo->mpeg4;
 		for (uint32_t i = 0; i < 7; ++i) {
 			if (profileMap[i].profilerProfile == detail->profile) {
 				m_profileType = profileMap[i].dbProfile;
@@ -170,14 +169,16 @@ int MsvPromoter::ParseVideoTrack()
 		m_width = detail->width;
 		m_height = detail->height;
 		m_videoMaxBitrate = detail->maxBitrate / 1000U;
-		m_videoAvgBitrate = detail->avgBitrate / 1000U;
-		m_videoUnkE0 = detail->unk24;
-		m_videoUnkE4 = detail->unk20;
-		m_aspectRatio = (float)detail->sarNum / (float)detail->sarDen;
-		m_profileLevel = (uint32_t)detail->levelMajor * 10U + detail->levelMinor;
-	} else if (codecId == 1) {
+		m_videoAvgBitrate = detail->averageBitrate / 1000U;
+		m_videoMaxFrameRate = detail->profileValues[2];
+		m_videoAvgFrameRate = detail->profileValues[0];
+		m_aspectRatio = (float)detail->profileValues[4] / (float)detail->profileValues[5];
+		m_profileLevel = (uint32_t)detail->level * 10U + detail->levelMinor;
+		break;
+	}
+	case VIDEO_PROFILER_CODEC_AVC: {
 		m_videoCodecType = 3;
-		ProfilerVideoAvcDetail *detail = (ProfilerVideoAvcDetail *)trackInfo->detail;
+		VideoProfilerAvcInfo *detail = trackInfo->avc;
 		for (uint32_t i = 0; i < 7; ++i) {
 			if (profileMap[i].profilerProfile == detail->profile) {
 				m_profileType = profileMap[i].dbProfile;
@@ -187,14 +188,16 @@ int MsvPromoter::ParseVideoTrack()
 		m_width = detail->width;
 		m_height = detail->height;
 		m_videoMaxBitrate = detail->maxBitrate / 1000U;
-		m_videoAvgBitrate = detail->avgBitrate / 1000U;
-		m_videoUnkE0 = detail->unk34;
-		m_videoUnkE4 = detail->unk30;
-		m_aspectRatio = (float)detail->sarNum / (float)detail->sarDen;
+		m_videoAvgBitrate = detail->averageBitrate / 1000U;
+		m_videoMaxFrameRate = detail->profileValues[2];
+		m_videoAvgFrameRate = detail->profileValues[0];
+		m_aspectRatio = (float)detail->profileValues[4] / (float)detail->profileValues[5];
 		m_profileLevel = (uint32_t)detail->levelMajor * 10U + detail->levelMinor;
+		break;
+	}
 	}
 
-	m_rotationDeg = ParseRotationMatrix(trackInfo->header->matrix);
+	m_rotationDeg = ParseRotationMatrix(trackInfo->track->matrix);
 	switch (m_rotationDeg) {
 	case 0:
 		m_orientationType = 1;
@@ -248,19 +251,19 @@ bool MsvPromoter::IsDrmVideoExt()
 /* 0x8100a674 */
 int MsvPromoter::ParseDrmInfo()
 {
-	if (m_streamInfo == NULL || m_streamInfo->HasDrm() == 0)
+	if (m_movie == NULL || !m_movie->IsProtected())
 		return 0;
 
-	m_contentReader->GetDrmInfo((void **)&m_drmInfo, 2);
+	m_content->GetDrm(&m_drm, VIDEO_PROFILER_DRM_MODE_CLOSED);
 
-	ProfilerDrmPeriod period;
-	ProfilerDrmCci cci;
+	VideoProfilerDrmLicenseInfo period;
+	VideoProfilerDrmLicenseFlags cci;
 	int drmType = 0;
 
-	if (m_drmInfo == NULL ||
-	    m_drmInfo->GetPeriod(&period) != 0 ||
-	    m_drmInfo->GetCci(&cci) != 0 ||
-	    m_drmInfo->GetDrmType(&drmType) != 0) {
+	if (m_drm == NULL ||
+	    m_drm->GetLicenseInfo(&period) != 0 ||
+	    m_drm->GetLicenseFlags(&cci) != 0 ||
+	    m_drm->IsSecureTickRequired(&drmType) != 0) {
 		if (IsDrmVideoExt())
 			m_drmStatus = 3;
 		return SCE_MSV_ERROR_FAILED;
@@ -273,34 +276,34 @@ int MsvPromoter::ParseDrmInfo()
 		m_drmStatus = 2;
 	}
 
-	if (period.start.valid == 1) {
+	if (period.hasStartTime == 1) {
 		m_hasStartTime = 1;
-		m_startTime.m_year = period.start.year;
-		m_startTime.m_month = period.start.month;
-		m_startTime.m_day = period.start.day;
-		m_startTime.m_hour = period.start.hour;
-		m_startTime.m_minute = period.start.minute;
-		m_startTime.m_second = period.start.second;
+		m_startTime.m_year = period.startTime.year;
+		m_startTime.m_month = period.startTime.month;
+		m_startTime.m_day = period.startTime.day;
+		m_startTime.m_hour = period.startTime.hour;
+		m_startTime.m_minute = period.startTime.minute;
+		m_startTime.m_second = period.startTime.second;
 	}
-	if (period.expire.valid == 1) {
+	if (period.hasEndTime == 1) {
 		m_hasExpireTime = 1;
-		m_expireTime.m_year = period.expire.year;
-		m_expireTime.m_month = period.expire.month;
-		m_expireTime.m_day = period.expire.day;
-		m_expireTime.m_hour = period.expire.hour;
-		m_expireTime.m_minute = period.expire.minute;
-		m_expireTime.m_second = period.expire.second;
+		m_expireTime.m_year = period.endTime.year;
+		m_expireTime.m_month = period.endTime.month;
+		m_expireTime.m_day = period.endTime.day;
+		m_expireTime.m_hour = period.endTime.hour;
+		m_expireTime.m_minute = period.endTime.minute;
+		m_expireTime.m_second = period.endTime.second;
 	}
 
-	m_licenceType = (period.licenceFlag == 1) ? 1 : 2;
+	m_licenceType = (period.hasPlayCount == 1) ? 1 : 2;
 
-	if (cci.cciMode == 0) {
+	if (cci.copyControl == 0) {
 		m_cciString = "See EPN";
 		m_cci = 0;
-	} else if (cci.cciMode == 1) {
+	} else if (cci.copyControl == 1) {
 		m_cciString = "Not Asserted";
 		m_cci = 1;
-	} else if (cci.cciMode == 2) {
+	} else if (cci.copyControl == 2) {
 		m_cciString = "No More Coipes";
 		m_cci = 2;
 	}
@@ -352,19 +355,19 @@ int MsvPromoter::ParseTitles(const char *filePath)
 	TitleEntry entry;
 	int idx = 0;
 
-	while (m_metaReader != NULL) {
-		ProfilerTagResult tag;
+	while (m_media != NULL) {
+		VideoProfilerMetaData tag;
 		tag.data = g_msvHeapOps.malloc_fn(256);
 		if (tag.data == NULL) {
 			ret = SCE_MSV_ERROR_NO_MEMORY;
 			break;
 		}
-		int tagRet = m_metaReader->GetTagValue(1, idx, 256, &tag);
+		int tagRet = m_media->GetMetaData(1, idx, 256, &tag);
 		if (tagRet == 0) {
 			if (tag.encoding == 1) {
-				SwapUtf16BeToLe(tag.data, tag.dataLen);
+				SwapUtf16BeToLe(tag.data, tag.size);
 				wchar_t wbuf[129];
-				uint32_t copyLen = tag.dataLen;
+				uint32_t copyLen = tag.size;
 				if (copyLen > 256)
 					copyLen = 256;
 				sce_paf_memset(wbuf, 0, sizeof(wbuf));
@@ -374,9 +377,9 @@ int MsvPromoter::ParseTitles(const char *filePath)
 				paf::common::Utf16ToUtf8(wbuf, &utf8);
 				if (utf8.length() != 0 && utf8.c_str()[0] != '\0') {
 					entry.title = utf8.c_str();
-					entry.langType = LookupLangId((int32_t)tag.langCode);
+					entry.langType = LookupLangId((int32_t)tag.language);
 					char iso[4];
-					uint32_t bits = tag.isoLangBits;
+					uint32_t bits = tag.languageCode;
 					iso[2] = (char)((bits & 0x1F) + 0x60);
 					iso[1] = (char)(((bits >> 5) & 0x1F) + 0x60);
 					iso[0] = (char)(((bits >> 10) & 0x1F) + 0x60);
@@ -384,13 +387,13 @@ int MsvPromoter::ParseTitles(const char *filePath)
 					entry.langExt = paf::string(iso);
 					m_titles.push_back(entry);
 				}
-			} else if (tag.encoding == 2 && tag.dataLen != 0) {
+			} else if (tag.encoding == 2 && tag.size != 0) {
 				const char *str = (const char *)tag.data;
 				if (str[0] != '\0') {
 					entry.title = paf::string(str);
-					entry.langType = LookupLangId((int32_t)tag.langCode);
+					entry.langType = LookupLangId((int32_t)tag.language);
 					char iso[4];
-					uint32_t bits = tag.isoLangBits;
+					uint32_t bits = tag.languageCode;
 					iso[2] = (char)((bits & 0x1F) + 0x60);
 					iso[1] = (char)(((bits >> 5) & 0x1F) + 0x60);
 					iso[0] = (char)(((bits >> 10) & 0x1F) + 0x60);
@@ -452,14 +455,14 @@ paf::string MsvPromoter::GetIsoLangCode(uint32_t profilerLangId)
 }
 
 /* 0x8100b218 */
-int MsvPromoter::AddIconEntry(ProfilerIconInfo info, bool isDefault)
+int MsvPromoter::AddIconEntry(VideoProfilerImageInfo info, bool isDefault)
 {
 	IconEntry entry;
 	entry.width = info.width;
 	entry.height = info.height;
-	entry.langType = LookupLangId((int32_t)info.langCode);
-	entry.protect = info.protect;
-	entry.size = info.dataSize;
+	entry.langType = LookupLangId((int32_t)info.language);
+	entry.protect = info.isProtected;
+	entry.size = info.size;
 	entry.path = info.path;
 	entry.offset = (uint32_t)info.offset;
 
@@ -470,10 +473,10 @@ int MsvPromoter::AddIconEntry(ProfilerIconInfo info, bool isDefault)
 		return 0;
 	}
 
-	entry.langExt = GetIsoLangCode(info.langCode);
+	entry.langExt = GetIsoLangCode(info.language);
 
 	paf::common::SharedPtr<paf::image::Image> img;
-	if (m_metaReader != NULL) {
+	if (m_media != NULL) {
 		if (entry.protect == 1) {
 			entry.codecType = 0;
 			m_icons.push_back(entry);
@@ -482,7 +485,7 @@ int MsvPromoter::AddIconEntry(ProfilerIconInfo info, bool isDefault)
 		img = paf::image::Image::Open(info.path,
 					      g_msvHeapOps.get_allocator_fn(),
 					      paf::image::ImageFormat_None,
-					      info.offset, info.dataSize);
+					      info.offset, info.size);
 	} else {
 		img = paf::image::Image::Open(entry.path.c_str(),
 					      g_msvHeapOps.get_allocator_fn(),
@@ -521,13 +524,13 @@ int MsvPromoter::LoadSidecarThumbnail(const char *filePath)
 			paf::LocalFileStat st;
 			paf::LocalFile::Getstat(candidate.c_str(), &st);
 
-			ProfilerIconInfo info;
+			VideoProfilerImageInfo info;
 			sce_paf_memset(&info, 0, sizeof(info));
-			info.langCode = 19;
-			info.dataSize = (uint32_t)st.st_size;
+			info.language = 19;
+			info.size = (uint32_t)st.st_size;
 			info.width = 0;
 			info.height = 0;
-			info.protect = 0;
+			info.isProtected = 0;
 			info.offset = 0;
 			sce_paf_strncpy(info.path, candidate.c_str(), sizeof(info.path) - 1);
 
@@ -542,13 +545,13 @@ int MsvPromoter::LoadSidecarThumbnail(const char *filePath)
 int MsvPromoter::ParseIcons(const char *filePath)
 {
 	int ret = 0;
-	ProfilerIconInfo info;
+	VideoProfilerImageInfo info;
 
-	if (m_metaReader != NULL) {
+	if (m_media != NULL) {
 		int idx = 0;
 		int getRet;
 		do {
-			getRet = m_metaReader->GetIcon(idx, &info);
+			getRet = m_media->GetThumbnailInfo(idx, &info);
 			if (getRet == 0) {
 				ret = AddIconEntry(info, false);
 				if (ret != 0)
@@ -560,11 +563,11 @@ int MsvPromoter::ParseIcons(const char *filePath)
 		ret = LoadSidecarThumbnail(filePath);
 	}
 
-	info.langCode = 19;
-	info.dataSize = 0;
+	info.language = 19;
+	info.size = 0;
 	info.width = 0;
 	info.height = 0;
-	info.protect = 0;
+	info.isProtected = 0;
 	info.offset = 0;
 	sce_paf_memset(info.path, 0, sizeof(info.path));
 	AddIconEntry(info, true);
@@ -575,27 +578,28 @@ int MsvPromoter::ParseIcons(const char *filePath)
 int MsvPromoter::ParseAppliTitleId()
 {
 	int ret = 0;
-	uint32_t tagSize = 0;
-	ProfilerTagResult tag;
+	SceSize tagSize = 0;
+	VideoProfilerMetaData tag;
 	tag.data = NULL;
 
-	if (m_metaReader == NULL)
+	if (m_media == NULL)
 		return 0;
 
-	if (m_metaReader->GetTagSize(4, 0, &tagSize) != 0 || tagSize == 0)
+	if (m_media->GetMetaDataSize(4, 0, &tagSize) != 0 || tagSize == 0)
 		return SCE_MSV_ERROR_FAILED;
 
 	tag.data = g_msvHeapOps.malloc_fn(tagSize);
 	if (tag.data == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
-	if (m_metaReader->GetTagValue(4, 0, tagSize, &tag) == 0 && tag.dataLen != 0) {
+	if (m_media->GetMetaData(4, 0, tagSize, &tag) == 0 && tag.size != 0) {
 		paf::string titleId;
+		bool decoded = true;
 		if (tag.encoding == 1) {
-			SwapUtf16BeToLe(tag.data, tag.dataLen);
-			wchar_t *wbuf = (wchar_t *)g_msvHeapOps.calloc_fn(1, tag.dataLen + 2);
+			SwapUtf16BeToLe(tag.data, tag.size);
+			wchar_t *wbuf = (wchar_t *)g_msvHeapOps.calloc_fn(1, tag.size + 2);
 			if (wbuf != NULL) {
-				sce_paf_memcpy(wbuf, tag.data, tag.dataLen);
+				sce_paf_memcpy(wbuf, tag.data, tag.size);
 				paf::common::Utf16ToUtf8(wbuf, &titleId);
 				g_msvHeapOps.free_fn(wbuf);
 			}
@@ -603,10 +607,10 @@ int MsvPromoter::ParseAppliTitleId()
 			titleId = paf::string((const char *)tag.data);
 		} else {
 			ret = SCE_MSV_ERROR_INVALID_PARAM;
-			goto cleanup;
+			decoded = false;
 		}
 
-		if (sce_paf_strlen(titleId.c_str()) == 9) {
+		if (decoded && sce_paf_strlen(titleId.c_str()) == 9) {
 			bool valid = true;
 			for (uint32_t i = 0; i < 4; ++i) {
 				char ch = titleId[i];
@@ -629,7 +633,6 @@ int MsvPromoter::ParseAppliTitleId()
 		}
 	}
 
-cleanup:
 	if (tag.data != NULL)
 		g_msvHeapOps.free_fn(tag.data);
 	return ret;
@@ -638,10 +641,10 @@ cleanup:
 /* 0x8100c492 */
 int MsvPromoter::ParseDuration()
 {
-	double totalTicks = (double)m_fileHeader->durationHi * 4294967296.0 +
-			    (double)m_fileHeader->durationLo;
+	double totalTicks = (double)(SceUInt32)(m_movieInfo->duration >> 32) * 4294967296.0 +
+			    (double)(SceUInt32)m_movieInfo->duration;
 	float ticksF = (float)totalTicks;
-	m_duration = (uint32_t)((ticksF / (float)m_fileHeader->timescale) * 1000.0f);
+	m_duration = (uint32_t)((ticksF / (float)m_movieInfo->timescale) * 1000.0f);
 	return 0;
 }
 
@@ -662,28 +665,28 @@ int MsvPromoter::ParseParentalLevel()
 	};
 
 	int ret = 0;
-	uint32_t tagSize = 0;
-	ProfilerTagResult tag;
+	SceSize tagSize = 0;
+	VideoProfilerMetaData tag;
 	tag.data = NULL;
 	m_parentalLevel = 0;
 
-	if (m_metaReader == NULL)
+	if (m_media == NULL)
 		return SCE_MSV_ERROR_NOT_FOUND;
 
-	if (m_metaReader->GetTagSize(2562, 0, &tagSize) != 0 || tagSize == 0)
+	if (m_media->GetMetaDataSize(2562, 0, &tagSize) != 0 || tagSize == 0)
 		return SCE_MSV_ERROR_FAILED;
 
 	tag.data = g_msvHeapOps.malloc_fn(tagSize);
 	if (tag.data == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
-	if (m_metaReader->GetTagValue(2562, 0, tagSize, &tag) == 0 && tag.dataLen != 0) {
+	if (m_media->GetMetaData(2562, 0, tagSize, &tag) == 0 && tag.size != 0) {
 		if (tag.encoding == 1) {
-			SwapUtf16BeToLe(tag.data, tag.dataLen);
-			wchar_t *wbuf = (wchar_t *)g_msvHeapOps.calloc_fn(1, tag.dataLen + 2);
+			SwapUtf16BeToLe(tag.data, tag.size);
+			wchar_t *wbuf = (wchar_t *)g_msvHeapOps.calloc_fn(1, tag.size + 2);
 			paf::string utf8;
 			if (wbuf != NULL) {
-				sce_paf_memcpy(wbuf, tag.data, tag.dataLen);
+				sce_paf_memcpy(wbuf, tag.data, tag.size);
 				paf::common::Utf16ToUtf8(wbuf, &utf8);
 				g_msvHeapOps.free_fn(wbuf);
 			}
@@ -706,8 +709,8 @@ int MsvPromoter::ParseParentalLevel()
 int MsvPromoter::ParseCreatedTime()
 {
 	int ret = 0;
-	uint32_t tagSize = 0;
-	ProfilerTagResult tag;
+	SceSize tagSize = 0;
+	VideoProfilerMetaData tag;
 	tag.data = NULL;
 
 	char fallbackBuf[24];
@@ -722,23 +725,19 @@ int MsvPromoter::ParseCreatedTime()
 
 	m_hasMetaCreatedTime = 0;
 
-	if (m_metaReader != NULL) {
-		if (m_metaReader->GetTagSize(3, 0, &tagSize) != 0 || tagSize == 0) {
+	if (m_media != NULL) {
+		if (m_media->GetMetaDataSize(3, 0, &tagSize) != 0 || tagSize == 0)
 			ret = SCE_MSV_ERROR_FAILED;
-			goto finalize;
-		}
-		tag.data = g_msvHeapOps.malloc_fn(tagSize);
-		if (tag.data == NULL) {
+		else if ((tag.data = g_msvHeapOps.malloc_fn(tagSize)) == NULL)
 			ret = SCE_MSV_ERROR_NO_MEMORY;
-			goto finalize;
-		}
-		if (m_metaReader->GetTagValue(3, 0, tagSize, &tag) == 0 && tag.dataLen != 0) {
+		else if (m_media->GetMetaData(3, 0, tagSize, &tag) == 0 && tag.size != 0) {
 			paf::string dateStr;
+			bool decoded = true;
 			if (tag.encoding == 1) {
-				SwapUtf16BeToLe(tag.data, tag.dataLen);
-				wchar_t *wbuf = (wchar_t *)g_msvHeapOps.calloc_fn(1, tag.dataLen + 2);
+				SwapUtf16BeToLe(tag.data, tag.size);
+				wchar_t *wbuf = (wchar_t *)g_msvHeapOps.calloc_fn(1, tag.size + 2);
 				if (wbuf != NULL) {
-					sce_paf_memcpy(wbuf, tag.data, tag.dataLen);
+					sce_paf_memcpy(wbuf, tag.data, tag.size);
 					paf::common::Utf16ToUtf8(wbuf, &dateStr);
 					g_msvHeapOps.free_fn(wbuf);
 				}
@@ -746,10 +745,10 @@ int MsvPromoter::ParseCreatedTime()
 				dateStr = paf::string((const char *)tag.data);
 			} else {
 				ret = SCE_MSV_ERROR_INVALID_PARAM;
-				goto finalize;
+				decoded = false;
 			}
 
-			if (dateStr.length() == 19) {
+			if (decoded && dateStr.length() == 19) {
 				m_hasMetaCreatedTime = 1;
 				char *raw = (char *)dateStr.c_str();
 				raw[4] = '-';
@@ -774,7 +773,6 @@ int MsvPromoter::ParseCreatedTime()
 		}
 	}
 
-finalize:
 	if (m_createdTimeStr.length() == 0)
 		m_createdTimeStr = fallbackBuf;
 	if (tag.data != NULL)
@@ -866,22 +864,22 @@ int MsvPromoter::ParseCameraThumbnails(const char *filePath)
 {
 	(void)filePath;
 
-	if (m_metaReader == NULL)
+	if (m_media == NULL)
 		return 0;
 
 	paf::common::SharedPtr<paf::image::Image> image;
 
 	for (int idx = 0; idx < 2; ++idx) {
 		IconEntry entry;
-		ProfilerIconInfo info;
+		VideoProfilerImageInfo info;
 
-		if (m_metaReader->GetCameraIcon(idx, &info) != 0)
+		if (m_media->GetChapterImageInfo(idx, &info) != 0)
 			break;
-		if (info.protect == 1)
+		if (info.isProtected == 1)
 			break;
 
-		entry.langType = LookupLangId((int32_t)info.langCode);
-		entry.protect = info.protect;
+		entry.langType = LookupLangId((int32_t)info.language);
+		entry.protect = info.isProtected;
 
 		if (info.width == 160 && info.height == 120) {
 			void *ddsBuf = g_msvHeapOps.malloc_fn(8320);
@@ -891,7 +889,7 @@ int MsvPromoter::ParseCameraThumbnails(const char *filePath)
 			image = paf::image::Image::Open(info.path,
 							g_msvHeapOps.get_allocator_fn(),
 							paf::image::ImageFormat_None,
-							info.offset, info.dataSize);
+							info.offset, info.size);
 			if (image.get() == NULL)
 				break;
 
@@ -912,7 +910,7 @@ int MsvPromoter::ParseCameraThumbnails(const char *filePath)
 			entry.size = 8320;
 			entry.codecType = 25;
 		} else {
-			entry.size = info.dataSize;
+			entry.size = info.size;
 			entry.offset = (uint32_t)info.offset;
 			entry.ddsData = NULL;
 			entry.dataType = 3;
@@ -927,13 +925,13 @@ int MsvPromoter::ParseCameraThumbnails(const char *filePath)
 }
 
 /* 0x8100d248 */
-int MsvPromoter::ValidateGpsInfo(const ProfilerGpsInfo *gps)
+int MsvPromoter::ValidateGpsInfo(const VideoProfilerRecordingInfo *gps)
 {
 	uint64_t flags = m_gpsFlags;
 
 	if ((flags & 0x08ULL) != 0 && (flags & 0x10ULL) != 0) {
-		if ((gps->lonRef[0] != 'E' || gps->lonRef[1] != '\0') &&
-		    (gps->lonRef[0] != 'W' || gps->lonRef[1] != '\0')) {
+		if ((gps->longitudeRef[0] != 'E' || gps->longitudeRef[1] != '\0') &&
+		    (gps->longitudeRef[0] != 'W' || gps->longitudeRef[1] != '\0')) {
 			m_hasGps = 0;
 		}
 		if (m_gpsLongitude > 180.0f || m_gpsLongitude < -180.0f)
@@ -943,8 +941,8 @@ int MsvPromoter::ValidateGpsInfo(const ProfilerGpsInfo *gps)
 	}
 
 	if ((flags & 0x02ULL) != 0 && (flags & 0x04ULL) != 0) {
-		if ((gps->latRef[0] != 'N' || gps->latRef[1] != '\0') &&
-		    (gps->latRef[0] != 'S' || gps->latRef[1] != '\0')) {
+		if ((gps->latitudeRef[0] != 'N' || gps->latitudeRef[1] != '\0') &&
+		    (gps->latitudeRef[0] != 'S' || gps->latitudeRef[1] != '\0')) {
 			m_hasGps = 0;
 		}
 		if (m_gpsLatitude > 90.0f || m_gpsLatitude < -90.0f)
@@ -954,8 +952,8 @@ int MsvPromoter::ValidateGpsInfo(const ProfilerGpsInfo *gps)
 	}
 
 	if ((flags & 0x10000ULL) != 0 && (flags & 0x8000ULL) != 0) {
-		if ((gps->imgDirRef[0] != 'T' || gps->imgDirRef[1] != '\0') &&
-		    (gps->imgDirRef[0] != 'M' || gps->imgDirRef[1] != '\0')) {
+		if ((gps->imageDirectionRef[0] != 'T' || gps->imageDirectionRef[1] != '\0') &&
+		    (gps->imageDirectionRef[0] != 'M' || gps->imageDirectionRef[1] != '\0')) {
 			m_hasGpsImgDir = 0;
 			m_hasGpsImgDirRef = 0;
 		}
@@ -969,7 +967,7 @@ int MsvPromoter::ValidateGpsInfo(const ProfilerGpsInfo *gps)
 	}
 
 	if ((flags & 0x40ULL) != 0 && (flags & 0x20ULL) != 0) {
-		if (gps->altRef >= 2U)
+		if (gps->altitudeRef >= 2U)
 			m_hasGpsAltitude = 0;
 		if (m_gpsAltitude < 0.0f)
 			m_hasGpsAltitude = 0;
@@ -984,67 +982,67 @@ int MsvPromoter::ValidateGpsInfo(const ProfilerGpsInfo *gps)
 }
 
 /* 0x8100d444 */
-double MsvPromoter::ConvertDmsToDegrees(const uint32_t *dms, bool isPositive)
+double MsvPromoter::ConvertDmsToDegrees(const SceUInt32 (*dms)[2], bool isPositive)
 {
 	double sign = isPositive ? 1.0 : -1.0;
 
-	if (dms[4] == 0) {
-		if (dms[1] == 0 || dms[3] == 0)
+	if (dms[2][0] == 0) {
+		if (dms[0][1] == 0 || dms[1][1] == 0)
 			return -9999.0;
-		return ((double)dms[0] / (double)dms[1] +
-			(double)dms[2] / (double)dms[3] / 60.0) * sign;
+		return ((double)dms[0][0] / (double)dms[0][1] +
+			(double)dms[1][0] / (double)dms[1][1] / 60.0) * sign;
 	}
 
-	if (dms[1] == 0 || dms[3] == 0 || dms[5] == 0)
+	if (dms[0][1] == 0 || dms[1][1] == 0 || dms[2][1] == 0)
 		return -9999.0;
 
-	return ((double)dms[0] / (double)dms[1] +
-		(double)dms[2] / (double)dms[3] / 60.0 +
-		(double)dms[4] / (double)dms[5] / 3600.0) * sign;
+	return ((double)dms[0][0] / (double)dms[0][1] +
+		(double)dms[1][0] / (double)dms[1][1] / 60.0 +
+		(double)dms[2][0] / (double)dms[2][1] / 3600.0) * sign;
 }
 
 /* 0x8100d558 */
 int MsvPromoter::ParseGpsInfo()
 {
-	ProfilerGpsInfo gps;
-	uint32_t accSize = 0;
+	VideoProfilerRecordingInfo gps;
+	SceSize accSize = 0;
 
 	m_hasGps = 0;
 	m_hasGpsAccuracy = 0;
 
-	if (m_metaReader != NULL && m_metaReader->GetGpsInfo(&gps) == 0) {
+	if (m_media != NULL && m_media->GetRecordingInfo(&gps) == 0) {
 		m_hasGps = 1;
 		m_gpsFlags = gps.flags;
 
-		if (gps.latRef[0] == 'N' && gps.latRef[1] == '\0')
-			m_gpsLatitude = (float)ConvertDmsToDegrees(gps.latDms, true);
-		else if (gps.latRef[0] == 'S' && gps.latRef[1] == '\0')
-			m_gpsLatitude = (float)ConvertDmsToDegrees(gps.latDms, false);
+		if (gps.latitudeRef[0] == 'N' && gps.latitudeRef[1] == '\0')
+			m_gpsLatitude = (float)ConvertDmsToDegrees(gps.latitude, true);
+		else if (gps.latitudeRef[0] == 'S' && gps.latitudeRef[1] == '\0')
+			m_gpsLatitude = (float)ConvertDmsToDegrees(gps.latitude, false);
 
-		if (gps.lonRef[0] == 'E' && gps.lonRef[1] == '\0')
-			m_gpsLongitude = (float)ConvertDmsToDegrees(gps.lonDms, true);
-		else if (gps.lonRef[0] == 'W' && gps.lonRef[1] == '\0')
-			m_gpsLongitude = (float)ConvertDmsToDegrees(gps.lonDms, false);
+		if (gps.longitudeRef[0] == 'E' && gps.longitudeRef[1] == '\0')
+			m_gpsLongitude = (float)ConvertDmsToDegrees(gps.longitude, true);
+		else if (gps.longitudeRef[0] == 'W' && gps.longitudeRef[1] == '\0')
+			m_gpsLongitude = (float)ConvertDmsToDegrees(gps.longitude, false);
 
-		if (gps.imgDirDen != 0)
-			m_gpsImgDir = (float)(gps.imgDirNum / gps.imgDirDen);
-		if (gps.altDen != 0)
-			m_gpsAltitude = (float)(gps.altNum / gps.altDen);
+		if (gps.imageDirection[1] != 0)
+			m_gpsImgDir = (float)(gps.imageDirection[0] / gps.imageDirection[1]);
+		if (gps.altitude[1] != 0)
+			m_gpsAltitude = (float)(gps.altitude[0] / gps.altitude[1]);
 
-		if (gps.imgDirRef[0] == 'T' && gps.imgDirRef[1] == '\0')
+		if (gps.imageDirectionRef[0] == 'T' && gps.imageDirectionRef[1] == '\0')
 			m_gpsImgDirRef = 1;
-		else if (gps.imgDirRef[0] == 'M' && gps.imgDirRef[1] == '\0')
+		else if (gps.imageDirectionRef[0] == 'M' && gps.imageDirectionRef[1] == '\0')
 			m_gpsImgDirRef = 2;
 		else
 			m_gpsImgDirRef = 0;
 
 		m_gpsMapDatum = paf::string() + gps.mapDatum;
 
-		if (m_metaReader->GetTagSize(587530498U, 0, &accSize) == 0 && accSize == 8) {
+		if (m_media->GetMetaDataSize(587530498U, 0, &accSize) == 0 && accSize == 8) {
 			uint32_t accBuf[16];
-			ProfilerTagResult tag;
+			VideoProfilerMetaData tag;
 			tag.data = accBuf;
-			if (m_metaReader->GetTagValue(587530498U, 0, sizeof(accBuf), &tag) == 0) {
+			if (m_media->GetMetaData(587530498U, 0, sizeof(accBuf), &tag) == 0) {
 				uint32_t num = ReadBe32(&accBuf[0]);
 				uint32_t den = ReadBe32(&accBuf[1]);
 				if (den != 0) {
@@ -1063,7 +1061,7 @@ int MsvPromoter::ParseGpsInfo()
 /* 0x8100d816 */
 int MsvPromoter::ParseCameraMetadata()
 {
-	uint32_t tagSize = 0;
+	SceSize tagSize = 0;
 	const char ux0Slash[] = "ux0:/picture/";
 	const char ux0NoSlash[] = "ux0:picture/";
 	const char photo0Slash[] = "photo0:/";
@@ -1073,18 +1071,18 @@ int MsvPromoter::ParseCameraMetadata()
 
 	paf::string contentPath(m_contentPath.c_str());
 
-	if (m_metaReader != NULL) {
+	if (m_media != NULL) {
 		uint8_t tagBuf[64];
 
-		if (m_metaReader->GetTagSize(587530497U, 0, &tagSize) == 0 && tagSize != 0) {
-			ProfilerTagResult tag;
+		if (m_media->GetMetaDataSize(587530497U, 0, &tagSize) == 0 && tagSize != 0) {
+			VideoProfilerMetaData tag;
 			tag.data = tagBuf;
-			m_metaReader->GetTagValue(587530497U, 0, sizeof(tagBuf), &tag);
+			m_media->GetMetaData(587530497U, 0, sizeof(tagBuf), &tag);
 			paf::string versionStr;
 			if (tag.encoding == 1) {
-				SwapUtf16BeToLe(tag.data, tag.dataLen);
+				SwapUtf16BeToLe(tag.data, tag.size);
 				wchar_t wbuf[33];
-				uint32_t copyLen = tag.dataLen;
+				uint32_t copyLen = tag.size;
 				if (copyLen > sizeof(tagBuf))
 					copyLen = sizeof(tagBuf);
 				sce_paf_memset(wbuf, 0, sizeof(wbuf));
@@ -1094,15 +1092,15 @@ int MsvPromoter::ParseCameraMetadata()
 			m_supportedVersion = paf::string() + versionStr;
 		}
 
-		if (m_metaReader->GetTagSize(587530499U, 0, &tagSize) == 0 && tagSize != 0) {
-			ProfilerTagResult tag;
+		if (m_media->GetMetaDataSize(587530499U, 0, &tagSize) == 0 && tagSize != 0) {
+			VideoProfilerMetaData tag;
 			tag.data = tagBuf;
-			m_metaReader->GetTagValue(587530499U, 0, sizeof(tagBuf), &tag);
+			m_media->GetMetaData(587530499U, 0, sizeof(tagBuf), &tag);
 			paf::string srcStr;
 			if (tag.encoding == 1) {
-				SwapUtf16BeToLe(tag.data, tag.dataLen);
+				SwapUtf16BeToLe(tag.data, tag.size);
 				wchar_t wbuf[33];
-				uint32_t copyLen = tag.dataLen;
+				uint32_t copyLen = tag.size;
 				if (copyLen > sizeof(tagBuf))
 					copyLen = sizeof(tagBuf);
 				sce_paf_memset(wbuf, 0, sizeof(wbuf));
