@@ -69,15 +69,8 @@ static void onMainThreadUpdate(void *userdata)
 	for (int i = 0; i < eventNum; ++i) {
 		AppMgrEvent event;
 		sceAppMgrReceiveEvent(&event);
-		switch (event.eventId) {
-		case APPMGR_EVENT_ON_RESUME:
+		if (event.eventId == APPMGR_EVENT_ON_RESUME)
 			s_loaderContext.Resume();
-			break;
-		case APPMGR_EVENT_ON_OTHER:
-			break;
-		default:
-			break;
-		}
 	}
 }
 
