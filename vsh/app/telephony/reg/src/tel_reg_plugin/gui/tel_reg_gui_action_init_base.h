@@ -13,11 +13,14 @@ namespace reg {
 namespace gui {
 
 /* what the initial setup's actions notify the plugin of: the step failed, the user went
-   back, or the step is ready (its page shows) */
+   back, or the step is ready (its page shows); the registration site's page tells it the
+   site loaded and that the page is closing */
 enum TelRegInitNotification {
 	TEL_REG_INIT_NOTIFY_FAILED = 2,
 	TEL_REG_INIT_NOTIFY_BACK = 3,
-	TEL_REG_INIT_NOTIFY_READY = 4
+	TEL_REG_INIT_NOTIFY_READY = 4,
+	TEL_REG_INIT_NOTIFY_WEB_LOADED = 5,
+	TEL_REG_INIT_NOTIFY_WEB_CLOSING = 6
 };
 
 class TelRegGuiActionInitBase : public TelObservableImpl<TelRegGuiAction>,

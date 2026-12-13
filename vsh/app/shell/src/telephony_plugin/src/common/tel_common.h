@@ -990,6 +990,10 @@ public:
 	static void FilterByBillingPlan(const int &billingPlan,
 					TelObjectList<TelOperatorApnInfo> *items,
 					TelObjectList<TelOperatorApnInfo> *outItems);
+	/* an APN's contract name: the plugin's string of its contract string ID, else the ID
+	   itself; the APN's name without one */
+	static paf::wstring GetContractName(const TelOperatorApnInfo &apnInfo,
+					    const paf::Plugin *plugin);
 #endif
 };
 

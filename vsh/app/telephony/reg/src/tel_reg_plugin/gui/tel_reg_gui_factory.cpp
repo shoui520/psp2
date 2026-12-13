@@ -4,10 +4,17 @@
 #include <stddef.h>
 #include <skeleton.h>
 #include "tel_reg_gui_factory.h"
+#include "tel_reg_3g_start_gui.h"
 #include "tel_reg_message_gui.h"
+#include "tel_reg_message_gui_initial_setup.h"
+#include "tel_reg_no_sim_error_gui.h"
 #include "tel_reg_start_up_gui.h"
+#include "tel_reg_start_up_gui_for_open_sim.h"
+#include "tel_reg_start_up_gui_init_att.h"
 #include "tel_reg_start_up_gui_us.h"
 #include "tel_reg_web_gui_3g.h"
+#include "tel_reg_web_gui_for_init.h"
+#include "tel_reg_web_gui_for_init_3g.h"
 #include "tel_reg_web_gui_us.h"
 
 namespace telephony {
@@ -63,7 +70,21 @@ TelRegGuiFactoryInit3g::~TelRegGuiFactoryInit3g()
 }
 
 /* 0x81004728 */
-STUB_FUNC(TelRegGuiPage *, TelRegGuiFactoryInit3g::Create, (uint32_t guiId))
+TelRegGuiPage *TelRegGuiFactoryInit3g::Create(uint32_t guiId)
+{
+	switch (guiId) {
+	case TEL_REG_GUI_ID_MESSAGE:
+		return new (telGetAllocator()) TelRegMessageGuiInitialSetup();
+	case TEL_REG_GUI_ID_WEB:
+		return new (telGetAllocator()) TelRegWebGuiForInit3g();
+	case TEL_REG_GUI_ID_START_UP:
+		return new (telGetAllocator()) TelRegStartUpGuiInitAtt();
+	case TEL_REG_GUI_ID_NO_SIM_ERROR:
+		return new (telGetAllocator()) TelRegNoSimErrorGui();
+	default:
+		return NULL;
+	}
+}
 
 /* 0x810047F0 */
 TelRegGuiFactoryInitJp::TelRegGuiFactoryInitJp()
@@ -89,7 +110,23 @@ TelRegGuiFactoryInitDefault::~TelRegGuiFactoryInitDefault()
 }
 
 /* 0x81004920 */
-STUB_FUNC(TelRegGuiPage *, TelRegGuiFactoryInitDefault::Create, (uint32_t guiId))
+TelRegGuiPage *TelRegGuiFactoryInitDefault::Create(uint32_t guiId)
+{
+	switch (guiId) {
+	case TEL_REG_GUI_ID_MESSAGE:
+		return new (telGetAllocator()) TelRegMessageGuiInitialSetup();
+	case TEL_REG_GUI_ID_WEB:
+		return new (telGetAllocator()) TelRegWebGuiForInit();
+	case TEL_REG_GUI_ID_START_UP:
+		return new (telGetAllocator()) TelRegStartUpGuiForOpenSim();
+	case TEL_REG_GUI_ID_NO_SIM_ERROR:
+		return new (telGetAllocator()) TelRegNoSimErrorGui();
+	case TEL_REG_GUI_ID_3G_START:
+		return new (telGetAllocator()) TelReg3gStartGui();
+	default:
+		return NULL;
+	}
+}
 
 /* 0x81004A18 */
 TelRegGuiFactoryDefault::TelRegGuiFactoryDefault()

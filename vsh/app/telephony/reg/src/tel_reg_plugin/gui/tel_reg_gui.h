@@ -106,7 +106,22 @@ enum TelRegGuiError {
 /* an event that carries an operator APN (category 20) */
 class TelOperatorApnInfoEvent : public TelEventInfo {
 public:
+	TelOperatorApnInfoEvent(int eventId, int eventArg, int eventResult)
+		: TelEventInfo(eventId, eventArg, eventResult)
+	{
+		SetCategory(20);
+	}
+	TelOperatorApnInfoEvent(const TelOperatorApnInfoEvent &other)
+		: TelEventInfo(other), m_data(other.m_data)
+	{
+		SetCategory(20);
+	}
 	virtual ~TelOperatorApnInfoEvent() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			new (telGetAllocator()) TelOperatorApnInfoEvent(*this));
+	}
 	virtual bool IsValid() const { return TelEventInfo::IsValid() && m_data.IsValid(); }
 	virtual void SetData(const TelOperatorApnInfo &data) { m_data = data; }
 	virtual void GetData(TelOperatorApnInfo *outData) const { *outData = m_data; }

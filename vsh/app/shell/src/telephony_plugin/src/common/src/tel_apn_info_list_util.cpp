@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/vector>
+#include <plugin.h>
+#include <common/encoded_string.h>
 #include "../tel_common.h"
 
 namespace telephony {
@@ -28,6 +30,36 @@ void TelApnInfoListUtil::FilterByBillingPlan(const int &billingPlan, TelObjectLi
 			outList->push_back(*it);
 		}
 	}
+}
+
+/* 0x81027E2A */
+paf::wstring TelApnInfoListUtil::GetContractName(const TelOperatorApnInfo &apnInfo,
+						 const paf::Plugin *plugin)
+{
+	paf::wstring name;
+
+	if (apnInfo.GetContractStringId().size() == 0) {
+		paf::common::EncodedString encoded;
+
+		name = ScePafMisc_53948F03(ScePafMisc_09BAD2FF(&encoded, apnInfo.GetName(),
+			paf::common::EncodedString::Encoding_Utf8));
+		ScePafMisc_B45A7521(&encoded);
+	} else {
+		if (plugin != NULL) {
+			paf::string stringId = apnInfo.GetContractStringId();
+
+			name = plugin->GetString(paf::IDParam(stringId.c_str()));
+		}
+		if (name.size() == 0) {
+			paf::string stringId = apnInfo.GetContractStringId();
+			paf::common::EncodedString encoded;
+
+			name = ScePafMisc_53948F03(ScePafMisc_09BAD2FF(&encoded, stringId,
+				paf::common::EncodedString::Encoding_Utf8));
+			ScePafMisc_B45A7521(&encoded);
+		}
+	}
+	return name;
 }
 
 } /* namespace telephony */

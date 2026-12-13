@@ -25,11 +25,18 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/gui/tel_reg_pin_input_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_dialog_callback_object.cpp
 	src/tel_reg_plugin/common/tel_reg_job_queue.cpp
+	src/tel_reg_plugin/gui/tel_reg_3g_start_gui.cpp
+	src/tel_reg_plugin/gui/tel_reg_no_sim_error_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui.cpp
+	src/tel_reg_plugin/gui/tel_reg_start_up_gui_init_att.cpp
+	src/tel_reg_plugin/gui/tel_reg_start_up_gui_for_open_sim.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_us.cpp
 	src/tel_reg_plugin/gui/tel_reg_message_gui.cpp
+	src/tel_reg_plugin/gui/tel_reg_message_gui_initial_setup.cpp
 	src/tel_reg_plugin/gui/tel_reg_web_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_web_gui_3g.cpp
+	src/tel_reg_plugin/gui/tel_reg_web_gui_for_init.cpp
+	src/tel_reg_plugin/gui/tel_reg_web_gui_for_init_3g.cpp
 	src/tel_reg_plugin/gui/tel_reg_web_gui_us.cpp
 	${TEL_SHELL_COMMON}/src/tel_mcc_mnc.cpp
 	${TEL_SHELL_COMMON}/src/tel_operator_apn_info.cpp
