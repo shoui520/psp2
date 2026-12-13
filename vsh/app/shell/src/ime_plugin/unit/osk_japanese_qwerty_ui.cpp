@@ -315,6 +315,7 @@ void OskJapaneseQwertyUi::Prepare()
 		}
 	}
 
+	int query2 = fw->QueryState(2);
 	int flickIdx = 0;
 	switch (m_mode) {
 	case 0:
@@ -329,7 +330,7 @@ void OskJapaneseQwertyUi::Prepare()
 		flickIdx = 0;
 		break;
 	}
-	if (fw->QueryState(2) != 0) {
+	if (query2 != 0) {
 		for (int i = 0; i < 4; ++i) {
 			m_panels[i] = ImeAddLayeredPanel(
 				this, this,
@@ -438,6 +439,13 @@ void OskJapaneseQwertyUi::OnKeyPress(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
 	switch (code) {
+	case 65539:
+	case 65540:
+	case 65541:
+	case 65542:
+	case 65543:
+	case 65608:
+		break;
 	case 65538:
 		if (ImeHasPanelButtonCode(m_panel, 65538)) {
 			m_shift.CycleShift();
@@ -517,17 +525,20 @@ void OskJapaneseQwertyUi::OnKeyPress(const ImeUnitEvent *ev)
 		else
 			m_keyHandler->OnCaretMove(3);
 		break;
-	case 65611:
+	case 65611: {
 		ImeCancelAndClearCandidates();
-		if (m_framework->IsHidNativeLayout()) {
+		bool isNative = m_framework->IsHidNativeLayout();
+		ImeUnitKeyHandler *kh = m_keyHandler;
+		if (isNative) {
 			m_mode = 0;
-			m_keyHandler->SetDirectMode(0);
+			kh->SetDirectMode(0);
 		} else {
 			m_mode = 1;
-			m_keyHandler->SetDirectMode(1);
+			kh->SetDirectMode(1);
 		}
 		m_shift.state = 0;
 		break;
+	}
 	case 65609:
 		ImeCancelAndClearCandidates();
 		m_mode = 1;

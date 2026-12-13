@@ -735,22 +735,19 @@ void ImeButton::EnsurePlaneObjs(bool hasAltGlow, bool hasShadow, bool hasIcon)
 
 	if (hasShadow) {
 		paf::ui::Widget::DrawObjEntry entry(
-			paf::common::SharedPtr<paf::graph::DrawObj>(
-				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 0);
+			new (ImeGetHeap()) paf::graph::PlaneObj(style), 0);
 		m_drawobjs.push_back(entry);
 	}
 
 	{
 		paf::ui::Widget::DrawObjEntry entry(
-			paf::common::SharedPtr<paf::graph::DrawObj>(
-				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 1);
+			new (ImeGetHeap()) paf::graph::PlaneObj(style), 1);
 		m_drawobjs.push_back(entry);
 	}
 
 	{
 		paf::ui::Widget::DrawObjEntry entry(
-			paf::common::SharedPtr<paf::graph::DrawObj>(
-				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 2);
+			new (ImeGetHeap()) paf::graph::PlaneObj(style), 2);
 		m_drawobjs.push_back(entry);
 		entry.m_obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.0f));
 		entry.m_obj->SetVisible(true);
@@ -758,15 +755,13 @@ void ImeButton::EnsurePlaneObjs(bool hasAltGlow, bool hasShadow, bool hasIcon)
 
 	if (hasAltGlow) {
 		paf::ui::Widget::DrawObjEntry entry(
-			paf::common::SharedPtr<paf::graph::DrawObj>(
-				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 3);
+			new (ImeGetHeap()) paf::graph::PlaneObj(style), 3);
 		m_drawobjs.push_back(entry);
 	}
 
 	if (hasIcon) {
 		paf::ui::Widget::DrawObjEntry entry(
-			paf::common::SharedPtr<paf::graph::DrawObj>(
-				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 4);
+			new (ImeGetHeap()) paf::graph::PlaneObj(style), 4);
 		m_drawobjs.push_back(entry);
 	}
 }

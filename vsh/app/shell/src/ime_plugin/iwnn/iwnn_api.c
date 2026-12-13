@@ -46,7 +46,17 @@ static uint16_t StepUtf16BeUnits(const uint16_t *p)
 
 static uint32_t GetResultDicType(const struct IwnnWordResult *res)
 {
-	return IwnnGetDicType(&res->stem);
+	uint32_t dicType = 0x000E0000u;
+
+	if (res->stem.dicMemType != IWNN_DIC_MEM_ROM &&
+	    res->stem.dicMemType != IWNN_DIC_MEM_RAM) {
+		const uint32_t *dicWords = (const uint32_t *)res->stem.dicData;
+		if (res->stem.dicMemType == IWNN_DIC_MEM_EXTFILE)
+			dicType = dicWords[0];
+		else
+			dicType = IwnnSwap32(dicWords[2]);
+	}
+	return dicType;
 }
 
 static void ClearLearnAssocCursors(struct IwnnClassState *state)

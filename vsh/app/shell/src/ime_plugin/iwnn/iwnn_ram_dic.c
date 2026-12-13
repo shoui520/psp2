@@ -969,9 +969,9 @@ int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWord *d
 	if (kLen == 0)
 		kLen = yLen;
 	dstStem->yomiInfo = (uint16_t)((dstStem->yomiInfo & 0x7Fu) | (fHinsi << 7));
-	dstStem->yomiInfo = (uint16_t)((dstStem->yomiInfo & 0xFF80u) | yLen);
+	dstStem->yomiInfo = (uint16_t)((dstStem->yomiInfo & ~0x7Fu) | yLen);
 	dstStem->stemInfo = (uint16_t)((dstStem->stemInfo & 0x7Fu) | (bHinsi << 7));
-	dstStem->stemInfo = (uint16_t)((dstStem->stemInfo & 0xFF80u) | (uint16_t)kLen);
+	dstStem->stemInfo = (uint16_t)((dstStem->stemInfo & ~0x7Fu) | (uint16_t)kLen);
 	dstStem->dicScoreLow = (uint16_t)(int16_t)srcStem->loc.range.score;
 	dstStem->searchLoc = srcStem->searchLoc;
 	dstWord->fzkFlagsLow = 0;

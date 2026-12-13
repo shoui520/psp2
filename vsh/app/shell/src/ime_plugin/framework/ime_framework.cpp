@@ -1793,7 +1793,7 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 	}
 
 	if (m_hidKeyboard->IsKeymapEnabled() == true &&
-	    m_currentUnit->m_ui->GetInputMethodMode() == 1) {
+	    unit->m_ui->GetInputMethodMode() == 1) {
 		ImeUnitEvent unitEv;
 		unitEv.type = 0x10049;
 		unitEv.code = 0;

@@ -1461,12 +1461,15 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 		return IWNN_MAKE_ERR(0x22, 0x2E);
 
 	if (opMode != 0) {
-		if (opMode == 1u)
+		if (opMode == 1u) {
 			err = IwnnLearnAddWordEntry(state, &addParam, ovrFlag, 0, 1, 1);
-		else
+			if (err < 0)
+				return err;
+		} else {
 			err = IwnnLearnDicAddWord(state, &addParam, ovrFlag, 1u);
-		if (err < 0)
-			return err;
+			if (err < 0)
+				return err;
+		}
 	} else {
 		err = IwnnLearnAddWordEntry(state, &addParam, 0, 0, 0, 0);
 		if (err < 0)

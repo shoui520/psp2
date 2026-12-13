@@ -545,7 +545,7 @@ struct ImeJpKanaConverter {
 			if (static_cast<unsigned int>(scanPos) == targetPos) {
 				if (i + 1 == cursorSeg)
 					pendingCaret = 0;
-				else if (scanPos <= oldCaret)
+				else if (scanPos < oldCaret)
 					pendingCaret = 0;
 				else
 					pendingCaret = static_cast<uint8_t>(pending.Length());
@@ -553,7 +553,7 @@ struct ImeJpKanaConverter {
 				break;
 			}
 			if (scanPos > static_cast<int>(targetPos)) {
-				if (scanPos <= oldCaret)
+				if (scanPos < oldCaret)
 					cursorSeg = static_cast<uint8_t>(i);
 				else
 					cursorSeg = static_cast<uint8_t>(i + 1);
