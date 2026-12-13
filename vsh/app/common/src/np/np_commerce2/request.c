@@ -126,14 +126,14 @@ int npCommerce2SetHeaderLocale(char *header, SceSize size, const char *currencyC
 __attribute__((noinline))
 int npCommerce2SetHeaderStatus(char *header, SceSize size, SceUInt32 dataLength, SceUInt32 status)
 {
-	char copy[0x64];
+	NpCommerce2ResponseHeader copy;
 	int ret = 0;
 
 	if (size >= 0x64) {
-		sceClibMemcpy_safe(copy, header, 0x64);
-		*(SceUInt32 *)(copy + 8) = dataLength + 4;
-		*(SceUInt32 *)(copy + 12) = status;
-		sceClibMemcpy_safe(header, copy, 0x64);
+		sceClibMemcpy_safe(&copy, header, 0x64);
+		copy.length = dataLength + 4;
+		copy.status = status;
+		sceClibMemcpy_safe(header, &copy, 0x64);
 	} else {
 		ret = SCE_NP_COMMERCE2_ERROR_RESPONSE_BUF_TOO_SMALL;
 	}

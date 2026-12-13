@@ -5,28 +5,17 @@
 
 #include "np_commerce2_internal.h"
 
-/* the library's header of a result: the text before the response's data, which the library puts in front */
-typedef struct NpCommerce2ResponseHead {
-	SceUInt32 version;
-	SceUInt32 reserved1[1];
-	SceUInt32 length;
-	SceUInt32 status;
-	SceUInt32 nativeBuildVersion;
-	char currencyCode[4];
-	char countryCode[4];
-	char decimalPoint[4];
-	char thousandsSeparator[4];
-	SceUInt8 reserved2[0x64 - 36];
-} NpCommerce2ResponseHead;
-
 /* makes the header of a result in the buffer and reads the four bytes the response starts with; gives the
  * length of both (the status byte of the response in *status, the length of the response's own bytes in
  * *headLength) */
 int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int type, char *status, char *buf,
 				SceUInt32 bufSize, SceSize *headLength)
 {
-	NpCommerce2ResponseHead head;
-	char first[4];
+	NpCommerce2ResponseHeader head;
+	union {
+		char bytes[4];
+		SceUInt16 halves[2];
+	} first;
 	int ret;
 
 	if (bufSize < 0x68)
@@ -43,7 +32,7 @@ int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int ty
 	sceClibStrncpy(head.thousandsSeparator, ",", 4);
 	head.thousandsSeparator[3] = '\0';
 	sceClibMemcpy_safe(buf, &head, 0x64);
-	ret = npCommerce2ReadResponseData(httpRequest, first, 4);
+	ret = npCommerce2ReadResponseData(httpRequest, first.bytes, 4);
 	if (ret < 0)
 		return ret;
 	if (ret < 4)
@@ -69,9 +58,9 @@ int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int ty
 			}
 		} while (done < 4);
 	}
-	*status = first[1];
-	*(SceUInt16 *)(first + 2) = 0;
-	sceClibMemcpy_safe(buf + 0x64, first, 4);
+	*status = first.bytes[1];
+	first.halves[1] = 0;
+	sceClibMemcpy_safe(buf + 0x64, first.bytes, 4);
 	*headLength = 4;
 	return 0x68;
 }

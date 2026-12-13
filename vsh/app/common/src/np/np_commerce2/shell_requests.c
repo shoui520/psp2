@@ -27,19 +27,19 @@
 	return ret;
 
 /* two names of 256 characters */
-int npCommerce2Start_81007EDA(SceUInt32 reqId, const char *a2, const char *a3)
+int npCommerce2StartBindAccount(SceUInt32 reqId, const char *username, const char *password)
 {
 	NpCommerce2ShellRequestNames request;
 
 	NP_COMMERCE2_SHELL_REQUEST_BEGIN
 	sceClibMemset(&request, 0, sizeof(request));
 	request.size = sizeof(request);
-	if (a2 != NULL) {
-		sceClibStrncpy(request.first, a2, 0x100);
+	if (username != NULL) {
+		sceClibStrncpy(request.first, username, 0x100);
 		request.first[255] = '\0';
 	}
-	if (a3 != NULL) {
-		sceClibStrncpy(request.second, a3, 0x100);
+	if (password != NULL) {
+		sceClibStrncpy(request.second, password, 0x100);
 		request.second[255] = '\0';
 	}
 	ret = npCommerce2StartShellSlot_810184BC(req->shellSlot, &request);
@@ -47,27 +47,27 @@ int npCommerce2Start_81007EDA(SceUInt32 reqId, const char *a2, const char *a3)
 }
 
 /* two codes of three characters and four numbers */
-int npCommerce2Start_81007FBE(SceUInt32 reqId, const char *a2, const char *a3, int a4, int a5, int a6, int a7)
+int npCommerce2StartStartReg(SceUInt32 reqId, const char *country, const char *language, int birthYear, int birthMonth, int birthDay, int usePsnEntity)
 {
 	NpCommerce2ShellRequestCodes request;
 
 	NP_COMMERCE2_SHELL_REQUEST_BEGIN
 	sceClibMemset(&request, 0, 0x1c);
 	request.size = 0x1c;
-	sceClibStrncpy(request.first, a2, 4);
+	sceClibStrncpy(request.first, country, 4);
 	request.first[3] = '\0';
-	sceClibStrncpy(request.second, a3, 4);
+	sceClibStrncpy(request.second, language, 4);
 	request.second[3] = '\0';
-	request.values[0] = a4;
-	request.values[1] = a5;
-	request.values[2] = a6;
-	request.values[3] = a7;
+	request.values[0] = birthYear;
+	request.values[1] = birthMonth;
+	request.values[2] = birthDay;
+	request.values[3] = usePsnEntity;
 	ret = npCommerce2StartShellSlot_810184B4(req->shellSlot, &request);
 	NP_COMMERCE2_SHELL_REQUEST_END
 }
 
 /* a number and two names, to the slot type of the context's mode */
-int npCommerce2Start_810096BA(SceUInt32 reqId, int a2, const char *a3, const char *a4, int a5)
+int npCommerce2StartAuthenticate(SceUInt32 reqId, int useExplicitCreds, const char *username, const char *password, int usePsnEntity)
 {
 	NpCommerce2ShellRequestPair request;
 	int mode;
@@ -75,16 +75,16 @@ int npCommerce2Start_810096BA(SceUInt32 reqId, int a2, const char *a3, const cha
 	NP_COMMERCE2_SHELL_REQUEST_BEGIN
 	sceClibMemset(&request, 0, sizeof(request));
 	request.size = sizeof(request);
-	request.value = a2;
-	if (a3 != NULL) {
-		sceClibStrncpy(request.first, a3, 0x100);
+	request.value = useExplicitCreds;
+	if (username != NULL) {
+		sceClibStrncpy(request.first, username, 0x100);
 		request.first[255] = '\0';
 	}
-	if (a4 != NULL) {
-		sceClibStrncpy(request.second, a4, 0x100);
+	if (password != NULL) {
+		sceClibStrncpy(request.second, password, 0x100);
 		request.second[255] = '\0';
 	}
-	request.last = a5;
+	request.last = usePsnEntity;
 	mode = ctx->mode;
 	if (mode == 8)
 		ret = npCommerce2StartShellSlot_810184A4(req->shellSlot, &request);
@@ -96,52 +96,52 @@ int npCommerce2Start_810096BA(SceUInt32 reqId, int a2, const char *a3, const cha
 }
 
 /* a text of 256 characters and three numbers */
-int npCommerce2Start_8100A2B4(SceUInt32 reqId, const char *a2, int a3, int a4, int a5)
+int npCommerce2StartVerifyDob(SceUInt32 reqId, const char *loginName, int birthYear, int birthMonth, int birthDay)
 {
 	NpCommerce2ShellRequestText request;
 
 	NP_COMMERCE2_SHELL_REQUEST_BEGIN
 	sceClibMemset(&request, 0, sizeof(request));
 	request.size = sizeof(request);
-	if (a2 != NULL) {
-		sceClibStrncpy(request.text, a2, 0x100);
+	if (loginName != NULL) {
+		sceClibStrncpy(request.text, loginName, 0x100);
 		request.text[255] = '\0';
 	}
-	request.values[0] = a3;
-	request.values[1] = a4;
-	request.values[2] = a5;
+	request.values[0] = birthYear;
+	request.values[1] = birthMonth;
+	request.values[2] = birthDay;
 	ret = npCommerce2StartShellSlot_810184C4(req->shellSlot, &request);
 	NP_COMMERCE2_SHELL_REQUEST_END
 }
 
 /* two codes of three characters and three numbers */
-int npCommerce2Start_8100A742(SceUInt32 reqId, const char *a2, const char *a3, int a4, int a5, int a6)
+int npCommerce2StartCrGuestSess(SceUInt32 reqId, const char *country, const char *language, int birthYear, int birthMonth, int birthDay)
 {
 	NpCommerce2ShellRequestCodes request;
 
 	NP_COMMERCE2_SHELL_REQUEST_BEGIN
 	sceClibMemset(&request, 0, 0x18);
 	request.size = 0x18;
-	sceClibStrncpy(request.first, a2, 4);
+	sceClibStrncpy(request.first, country, 4);
 	request.first[3] = '\0';
-	sceClibStrncpy(request.second, a3, 4);
+	sceClibStrncpy(request.second, language, 4);
 	request.second[3] = '\0';
-	request.values[0] = a4;
-	request.values[1] = a5;
-	request.values[2] = a6;
+	request.values[0] = birthYear;
+	request.values[1] = birthMonth;
+	request.values[2] = birthDay;
 	ret = npCommerce2StartShellSlot_81018494(req->shellSlot, &request);
 	NP_COMMERCE2_SHELL_REQUEST_END
 }
 
 /* a text of 256 characters */
-int npCommerce2Start_8100B182(SceUInt32 reqId, const char *a2)
+int npCommerce2StartSendEmailVer(SceUInt32 reqId, const char *username)
 {
 	NpCommerce2ShellRequestOne request;
 
 	NP_COMMERCE2_SHELL_REQUEST_BEGIN
 	sceClibMemset(&request, 0, sizeof(request));
 	request.size = sizeof(request);
-	sceClibStrncpy(request.text, a2, 0x100);
+	sceClibStrncpy(request.text, username, 0x100);
 	request.text[255] = '\0';
 	ret = npCommerce2StartShellSlot_810184CC(req->shellSlot, &request);
 	NP_COMMERCE2_SHELL_REQUEST_END

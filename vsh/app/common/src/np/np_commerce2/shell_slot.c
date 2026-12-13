@@ -241,7 +241,7 @@ started:
 }
 
 /* gives the buffers of the shell request of the slot's type the results of the operation */
-int npCommerce2GetShellSlotResult(int slotId, void *a2, void *a3, void *a4, int a5, void *a6, void *a7, int a8, void *a9)
+int npCommerce2GetShellSlotResult(int slotId, void *out0, void *out1, void *out2, int in0, void *out3, void *out4, int in1, void *out6)
 {
 	NpCommerce2ShellSlot *slot;
 	NpCommerce2Ipc *shell;
@@ -250,7 +250,7 @@ int npCommerce2GetShellSlotResult(int slotId, void *a2, void *a3, void *a4, int 
 
 	if (g_shellReady == 0)
 		return SCE_NP_COMMERCE2_ERROR_NOT_INITIALIZED;
-	if (slotId <= 0 || slotId > NP_COMMERCE2_SHELL_SLOT_NUM || a2 == NULL || a3 == NULL || a6 == NULL)
+	if (slotId <= 0 || slotId > NP_COMMERCE2_SHELL_SLOT_NUM || out0 == NULL || out1 == NULL || out3 == NULL)
 		return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 
 	ret = sceKernelLockLwMutex(&g_shellLock, 1, NULL);
@@ -262,18 +262,18 @@ int npCommerce2GetShellSlotResult(int slotId, void *a2, void *a3, void *a4, int 
 			ret = SCE_NP_COMMERCE2_ERROR_ABORTED;
 		} else {
 			switch (slot->type) {
-			case 1: ret = npCommerce2IpcOp07((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 2: ret = npCommerce2IpcOp08((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 0xb: ret = npCommerce2IpcOp09((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 3: ret = npCommerce2IpcOp0B((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 4: ret = npCommerce2IpcOp0D((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 9: ret = npCommerce2IpcOp0F((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 0xa: ret = npCommerce2IpcOp11((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 5: ret = npCommerce2IpcOp13((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 6: ret = npCommerce2IpcOp15((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 7: ret = npCommerce2IpcOp17((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 0xc: ret = npCommerce2IpcOp19((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a3, a4, a5, a6, a7, a8, &unused, a9); break;
-			case 8: ret = npCommerce2IpcOp1B((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), a2, a4, a5, a6); break;
+			case 1: ret = npCommerce2IpcOp07((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 2: ret = npCommerce2IpcOp08((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 0xb: ret = npCommerce2IpcOp09((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 3: ret = npCommerce2IpcOp0B((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 4: ret = npCommerce2IpcOp0D((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 9: ret = npCommerce2IpcOp0F((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 0xa: ret = npCommerce2IpcOp11((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 5: ret = npCommerce2IpcOp13((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 6: ret = npCommerce2IpcOp15((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 7: ret = npCommerce2IpcOp17((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 0xc: ret = npCommerce2IpcOp19((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out1, out2, in0, out3, out4, in1, &unused, out6); break;
+			case 8: ret = npCommerce2IpcOp1B((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), out0, out2, in0, out3); break;
 			default: break;
 			}
 		}
@@ -342,11 +342,11 @@ int npCommerce2ShellOp00(void)
 	return npCommerce2IpcOp00((NpCommerce2Ipc *)SceShellSvc_B31E7F1C());
 }
 
-int npCommerce2ShellOp01(int a1)
+int npCommerce2ShellOp01(void *value)
 {
 	if (g_shellReady == 0)
 		return SCE_NP_COMMERCE2_ERROR_NOT_INITIALIZED;
-	return npCommerce2IpcOp01((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), (void *)a1);
+	return npCommerce2IpcOp01((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), value);
 }
 
 int npCommerce2ShellOp02(int mode)

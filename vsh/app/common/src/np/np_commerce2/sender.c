@@ -272,19 +272,19 @@ int name(int mode, int httpTemplate, int *httpConnection, int type, int *httpReq
 	return ret;										\
 }
 
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101950A)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_81019592)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_810197A6)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101982E)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_81019BEC)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101A53A)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101AFE4)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101B684)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101BBB8)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101C224)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101C3E2)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101CF56)
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_81018C7A)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendClearCart)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetCart)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetCC)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetProv)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetBill)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetWal)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetSecQ)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetName)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetOptIn)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetWalOpt)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendSubmitReg)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendResetPass)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendDelSess)
 
 /* the URI escaping of a text (the original takes the length of the text too and does not use it) */
 __attribute__((noinline))
@@ -353,8 +353,8 @@ int npCommerce2WriteNumberField(int sending, int httpRequest, int key, SceUInt32
 }
 
 /* a request with the SKU ID as its one field */
-int npCommerce2Send_8101940E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *text)
+int npCommerce2SendRemCart(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *skuId)
 {
 	char escaped[0x304];
 	const char *prefix;
@@ -368,7 +368,7 @@ int npCommerce2Send_8101940E(int mode, int httpTemplate, int *httpConnection, in
 	for (;;) {
 		sending = pass == 1;
 		handle = *httpRequest;
-		ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+		ret = npCommerce2UriEscape(escaped, 0x301, skuId, sceClibStrnlen(skuId, 0x301), NULL);
 		if (ret >= 0) {
 			ret = npCommerce2WriteTextField(sending, handle, 14, escaped, 0);
 			if (ret >= 0) {
@@ -398,8 +398,8 @@ int npCommerce2Send_8101940E(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the payment type as its one field, only for argument 0 */
-int npCommerce2Send_810198B6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     int argument)
+int npCommerce2SendGetPay(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     int paymentType)
 {
 	const char *prefix;
 	const char *name;
@@ -410,7 +410,7 @@ int npCommerce2Send_810198B6(int mode, int httpTemplate, int *httpConnection, in
 
 	for (;;) {
 		sending = pass != 0;
-		if (argument != 0) {
+		if (paymentType != 0) {
 			ret = NP_COMMERCE2_ERROR_UNSUPPORTED_ARGUMENT;
 		} else {
 			ret = npCommerce2WriteTextField(sending, *httpRequest, 25, "CC", 0);
@@ -441,8 +441,8 @@ int npCommerce2Send_810198B6(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with an optional text and two flags as fields */
-int npCommerce2Send_8101961A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *text, int flagA, int flagB)
+int npCommerce2SendPurPrev(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *password, int quickPurchase, int autoDeposit)
 {
 	char escaped[0x304];
 	const char *prefix;
@@ -461,8 +461,8 @@ int npCommerce2Send_8101961A(int mode, int httpTemplate, int *httpConnection, in
 		notFirst = 0;
 		handle = *httpRequest;
 		first = 0;
-		if (text != NULL && *text != '\0') {
-			ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+		if (password != NULL && *password != '\0') {
+			ret = npCommerce2UriEscape(escaped, 0x301, password, sceClibStrnlen(password, 0x301), NULL);
 			if (ret < 0)
 				goto done;
 			ret = npCommerce2WriteTextField(sending, handle, 4, escaped, notFirst);
@@ -471,10 +471,10 @@ int npCommerce2Send_8101961A(int mode, int httpTemplate, int *httpConnection, in
 			first = (SceULong64)(SceInt64)ret;
 			notFirst = 1;
 		}
-		ret = npCommerce2WriteTextField(sending, handle, 18, flagA == 1 ? "true" : "false", notFirst);
+		ret = npCommerce2WriteTextField(sending, handle, 18, quickPurchase == 1 ? "true" : "false", notFirst);
 		if (ret >= 0) {
 			total = first + (SceULong64)(SceInt64)ret;
-			ret = npCommerce2WriteTextField(sending, handle, 63, flagB == 1 ? "true" : "false", 1);
+			ret = npCommerce2WriteTextField(sending, handle, 63, autoDeposit == 1 ? "true" : "false", 1);
 			if (ret >= 0) {
 				if (sending != 1)
 					length = total + (SceULong64)(SceInt64)ret;
@@ -500,8 +500,8 @@ done:
 }
 
 /* a request with the Edy receipt ID and its result as fields */
-int npCommerce2Send_8101A688(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *text, int result)
+int npCommerce2SendTopEdyRes(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *edyReceiptId, int topupResult)
 {
 	char escaped[0x304];
 	const char *prefix;
@@ -516,12 +516,12 @@ int npCommerce2Send_8101A688(int mode, int httpTemplate, int *httpConnection, in
 	for (;;) {
 		sending = pass != 0;
 		handle = *httpRequest;
-		ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+		ret = npCommerce2UriEscape(escaped, 0x301, edyReceiptId, sceClibStrnlen(edyReceiptId, 0x301), NULL);
 		if (ret >= 0) {
 			ret = npCommerce2WriteTextField(sending, handle, 23, escaped, 0);
 			if (ret >= 0) {
 				first = (SceULong64)(SceInt64)ret;
-				ret = npCommerce2WriteTextField(sending, handle, 24, result == 1 ? "OK" : "NG", 1);
+				ret = npCommerce2WriteTextField(sending, handle, 24, topupResult == 1 ? "OK" : "NG", 1);
 				if (ret >= 0) {
 					if (sending != 1)
 						length = first + (SceULong64)(SceInt64)ret;
@@ -655,10 +655,10 @@ int npCommerce2WriteAddressFields(int sending, int httpRequest, SceUInt64 *total
 	prefixes[1] = "address.";
 	prefixes[2] = "address";
 	{
-		const char *value = address->text0;
+		const char *value = address->paymentMethodId;
 
-		if (value != NULL && *value != '\0' && address->length0 != 0) {
-			int length = address->length0;
+		if (value != NULL && *value != '\0' && address->paymentMethodIdLength != 0) {
+			int length = address->paymentMethodIdLength;
 
 			if (value[length - 1] == '\0')
 				length--;
@@ -669,22 +669,22 @@ int npCommerce2WriteAddressFields(int sending, int httpRequest, SceUInt64 *total
 			notFirst = 1;
 		}
 	}
-	ADDRESS_ESCAPED(text1, length1, 27, 1);
-	ADDRESS_TEXT(text2, 28, 1);
-	ADDRESS_NUMBER(number0, 29);
-	ADDRESS_NUMBER(number1, 30);
-	ADDRESS_NUMBER(number2, 31);
-	ADDRESS_NUMBER(number3, 32);
-	ADDRESS_TEXT(text3, 33, 1);
-	ADDRESS_TEXT(text4, 34, 1);
-	ADDRESS_TEXT(text5, 84, 1);
-	ADDRESS_TEXT(text6, 85, 1);
-	ADDRESS_ESCAPED(text7, length7, 20, 3);
-	ADDRESS_ESCAPED(text8, length8, 21, 3);
-	ADDRESS_ESCAPED(text9, length9, 22, 3);
-	ADDRESS_ESCAPED(text10, length10, 35, 2);
-	ADDRESS_ESCAPED(text11, length11, 36, 2);
-	ADDRESS_ESCAPED(text12, length12, 37, 2);
+	ADDRESS_ESCAPED(holderName, holderNameLength, 27, 1);
+	ADDRESS_TEXT(cardNumber, 28, 1);
+	ADDRESS_NUMBER(startYear, 29);
+	ADDRESS_NUMBER(startMonth, 30);
+	ADDRESS_NUMBER(expireYear, 31);
+	ADDRESS_NUMBER(expireMonth, 32);
+	ADDRESS_TEXT(securityCode, 33, 1);
+	ADDRESS_TEXT(issueNumber, 34, 1);
+	ADDRESS_TEXT(phoneNumber, 84, 1);
+	ADDRESS_TEXT(cpfNumber, 85, 1);
+	ADDRESS_ESCAPED(address1, address1Length, 20, 3);
+	ADDRESS_ESCAPED(address2, address2Length, 21, 3);
+	ADDRESS_ESCAPED(address3, address3Length, 22, 3);
+	ADDRESS_ESCAPED(city, cityLength, 35, 2);
+	ADDRESS_ESCAPED(province, provinceLength, 36, 2);
+	ADDRESS_ESCAPED(postalCode, postalCodeLength, 37, 2);
 	if (hasFlag == 1) {
 		ret = npCommerce2WriteTextField(sending, httpRequest, 74, flag == 1 ? "true" : "false", notFirst);
 		if (ret < 0)
@@ -697,7 +697,7 @@ int npCommerce2WriteAddressFields(int sending, int httpRequest, SceUInt64 *total
 }
 
 /* a request with the postal code as its one field */
-int npCommerce2Send_8101A43E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *text)
+int npCommerce2SendGetAddr(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *postalCode)
 {
 	const char *prefix;
 	const char *name;
@@ -712,7 +712,7 @@ int npCommerce2Send_8101A43E(int mode, int httpTemplate, int *httpConnection, in
 			char escaped[0x304];
 			int handle = *httpRequest;
 
-			ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, postalCode, sceClibStrnlen(postalCode, 0x301), NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WriteTextField(sending, handle, 37, escaped, 0);
 				if (ret >= 0) {
@@ -743,7 +743,7 @@ int npCommerce2Send_8101A43E(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the top-up amount as its one field */
-int npCommerce2Send_8101A5C2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt32 number)
+int npCommerce2SendTopupCC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt32 topupAmount)
 {
 	const char *prefix;
 	const char *name;
@@ -754,7 +754,7 @@ int npCommerce2Send_8101A5C2(int mode, int httpTemplate, int *httpConnection, in
 
 	for (;;) {
 		sending = pass == 1;
-		ret = npCommerce2WriteNumberField(sending, *httpRequest, 19, number, 0);
+		ret = npCommerce2WriteNumberField(sending, *httpRequest, 19, topupAmount, 0);
 		if (ret >= 0) {
 			if (!sending)
 				length = (SceULong64)(SceInt64)ret;
@@ -781,7 +781,7 @@ int npCommerce2Send_8101A5C2(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the login name as its one field */
-int npCommerce2Send_8101B2A8(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *text)
+int npCommerce2SendSetLid(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName)
 {
 	const char *prefix;
 	const char *name;
@@ -799,7 +799,7 @@ int npCommerce2Send_8101B2A8(int mode, int httpTemplate, int *httpConnection, in
 
 			sceClibMemset(prefixes, 0, 8);
 			prefixes[0] = "account.";
-			ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, loginName, sceClibStrnlen(loginName, 0x301), NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 46, escaped,
 								    sceClibStrnlen(escaped, 0x400), 0);
@@ -831,7 +831,7 @@ int npCommerce2Send_8101B2A8(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the PS handle as its one field */
-int npCommerce2Send_8101B560(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *text)
+int npCommerce2SendVerifyOid(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *psHandle)
 {
 	const char *prefix;
 	const char *name;
@@ -849,7 +849,7 @@ int npCommerce2Send_8101B560(int mode, int httpTemplate, int *httpConnection, in
 
 			sceClibMemset(prefixes, 0, 8);
 			prefixes[0] = "account.";
-			ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, psHandle, sceClibStrnlen(psHandle, 0x301), NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 49, escaped,
 								    sceClibStrnlen(escaped, 0x400), 0);
@@ -881,7 +881,7 @@ int npCommerce2Send_8101B560(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with a credit card address as its fields */
-int npCommerce2Send_8101A378(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address)
+int npCommerce2SendRegCC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address)
 {
 	const char *prefix;
 	const char *name;
@@ -914,7 +914,7 @@ int npCommerce2Send_8101A378(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with an account address as its fields */
-int npCommerce2Send_8101B9B2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address)
+int npCommerce2SendSetResAddr(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address)
 {
 	const char *prefix;
 	const char *name;
@@ -947,7 +947,7 @@ int npCommerce2Send_8101B9B2(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request logging an event: the mode, the event type, an ID and an optional URL */
-int npCommerce2Send_8101A9D6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int eventType, const char *id, const char *url)
+int npCommerce2SendEventLog(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int eventType, const char *id, const char *url)
 {
 	const char *prefix;
 	const char *name;
@@ -1010,7 +1010,7 @@ done:
 }
 
 /* a request with the Korean ID and a second text as fields */
-int npCommerce2Send_8101BA78(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *koreanId, const char *text)
+int npCommerce2SendSetRrn(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *koreanId1, const char *koreanId2)
 {
 	const char *prefix;
 	const char *name;
@@ -1027,13 +1027,13 @@ int npCommerce2Send_8101BA78(int mode, int httpTemplate, int *httpConnection, in
 			SceULong64 first;
 
 			sceClibMemset(prefixes, 0, 0x20);
-			prefixes[0] = "koreanId";
-			ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 20, koreanId,
-							    sceClibStrnlen(koreanId, 0x400), 0);
+			prefixes[0] = "koreanId1";
+			ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 20, koreanId1,
+							    sceClibStrnlen(koreanId1, 0x400), 0);
 			if (ret >= 0) {
 				first = (SceULong64)(SceInt64)ret;
-				ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 21, text,
-								    sceClibStrnlen(text, 0x400), 1);
+				ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 21, koreanId2,
+								    sceClibStrnlen(koreanId2, 0x400), 1);
 				if (ret >= 0) {
 					if (sending != 1)
 						length = first + (SceULong64)(SceInt64)ret;
@@ -1062,7 +1062,7 @@ int npCommerce2Send_8101BA78(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with two optional three-state flags (the content and chat controls) */
-int npCommerce2Send_8101BC40(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int flagA, int flagB)
+int npCommerce2SendSetOptIn(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int scexOptIn, int affiliatesOptIn)
 {
 	const char *prefix;
 	const char *name;
@@ -1079,15 +1079,15 @@ int npCommerce2Send_8101BC40(int mode, int httpTemplate, int *httpConnection, in
 			int handle = *httpRequest;
 
 			ret = 0;
-			if (flagA != 0) {
-				ret = npCommerce2WriteTextField(sending, handle, 55, flagA == 2 ? "true" : "false", 0);
+			if (scexOptIn != 0) {
+				ret = npCommerce2WriteTextField(sending, handle, 55, scexOptIn == 2 ? "true" : "false", 0);
 				if (ret < 0)
 					goto done;
 				sum = (SceULong64)(SceInt64)ret;
 				notFirst = 1;
 			}
-			if (flagB != 0) {
-				ret = npCommerce2WriteTextField(sending, handle, 56, flagB == 2 ? "true" : "false", notFirst);
+			if (affiliatesOptIn != 0) {
+				ret = npCommerce2WriteTextField(sending, handle, 56, affiliatesOptIn == 2 ? "true" : "false", notFirst);
 				if (ret < 0)
 					goto done;
 				sum += (SceULong64)(SceInt64)ret;
@@ -1116,7 +1116,7 @@ done:
 }
 
 /* a request with two optional three-state flags (the deposit and password flags) */
-int npCommerce2Send_8101C2AC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int flagA, int flagB)
+int npCommerce2SendSetWalOpt(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int autoDeposit, int commercePassword)
 {
 	const char *prefix;
 	const char *name;
@@ -1133,15 +1133,15 @@ int npCommerce2Send_8101C2AC(int mode, int httpTemplate, int *httpConnection, in
 			int handle = *httpRequest;
 
 			ret = 0;
-			if (flagA != 0) {
-				ret = npCommerce2WriteTextField(sending, handle, 63, flagA == 2 ? "true" : "false", 0);
+			if (autoDeposit != 0) {
+				ret = npCommerce2WriteTextField(sending, handle, 63, autoDeposit == 2 ? "true" : "false", 0);
 				if (ret < 0)
 					goto done;
 				sum = (SceULong64)(SceInt64)ret;
 				notFirst = 1;
 			}
-			if (flagB != 0) {
-				ret = npCommerce2WriteTextField(sending, handle, 64, flagB == 2 ? "true" : "false", notFirst);
+			if (commercePassword != 0) {
+				ret = npCommerce2WriteTextField(sending, handle, 64, commercePassword == 2 ? "true" : "false", notFirst);
 				if (ret < 0)
 					goto done;
 				sum += (SceULong64)(SceInt64)ret;
@@ -1170,7 +1170,7 @@ done:
 }
 
 /* a request with the login name and the password as fields */
-int npCommerce2Send_8101BD76(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName, const char *password)
+int npCommerce2SendAuthMaster(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName, const char *password)
 {
 	const char *prefix;
 	const char *name;
@@ -1233,7 +1233,7 @@ int npCommerce2FormatU64(char *buf, SceSize size, SceUInt32 high, SceUInt32 low,
 }
 
 /* a request with a 64-bit transaction number as its field */
-int npCommerce2Send_8101C818(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt32 high, SceUInt32 low)
+int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt32 transactionIdHigh, SceUInt32 transactionIdLow)
 {
 	const char *prefix;
 	const char *name;
@@ -1247,7 +1247,7 @@ int npCommerce2Send_8101C818(int mode, int httpTemplate, int *httpConnection, in
 		{
 			char number[32];
 
-			npCommerce2FormatU64(number, 32, high, low, 1);
+			npCommerce2FormatU64(number, 32, transactionIdHigh, transactionIdLow, 1);
 			ret = npCommerce2WriteTextField(sending, *httpRequest, 72, number, 0);
 			if (ret >= 0) {
 				if (!sending)
@@ -1273,7 +1273,7 @@ int npCommerce2Send_8101C818(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with a start position and a count as fields */
-int npCommerce2Send_8101C8F4(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt32 startPosition, SceUInt32 maxCount)
+int npCommerce2SendGetSrvs(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt32 startPosition, SceUInt32 maxCount)
 {
 	const char *prefix;
 	const char *name;
@@ -1317,7 +1317,7 @@ int npCommerce2Send_8101C8F4(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with a service ID, a start position and a count as fields */
-int npCommerce2Send_8101C9F2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *text, SceUInt32 startPosition, SceUInt32 maxCount)
+int npCommerce2SendGetSrvDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *serviceId, SceUInt32 startPosition, SceUInt32 maxCount)
 {
 	const char *prefix;
 	const char *name;
@@ -1334,7 +1334,7 @@ int npCommerce2Send_8101C9F2(int mode, int httpTemplate, int *httpConnection, in
 			SceULong64 first;
 			SceULong64 second;
 
-			ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, serviceId, sceClibStrnlen(serviceId, 0x301), NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WriteTextField(sending, handle, 73, escaped, 0);
 				if (ret >= 0) {
@@ -1370,7 +1370,7 @@ int npCommerce2Send_8101C9F2(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with a service ID, a start position and a count as fields */
-int npCommerce2Send_8101CB3C(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *text, SceUInt32 startPosition, SceUInt32 maxCount)
+int npCommerce2SendGetSubscr(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *serviceId, SceUInt32 startPosition, SceUInt32 maxCount)
 {
 	const char *prefix;
 	const char *name;
@@ -1387,7 +1387,7 @@ int npCommerce2Send_8101CB3C(int mode, int httpTemplate, int *httpConnection, in
 			SceULong64 first;
 			SceULong64 second;
 
-			ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, serviceId, sceClibStrnlen(serviceId, 0x301), NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WriteTextField(sending, handle, 73, escaped, 0);
 				if (ret >= 0) {
@@ -1423,7 +1423,7 @@ int npCommerce2Send_8101CB3C(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with an address and the save flag */
-int npCommerce2Send_8101CE02(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address, int flag)
+int npCommerce2SendVerifyMasterBill(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address, int save)
 {
 	const char *prefix;
 	const char *name;
@@ -1434,7 +1434,7 @@ int npCommerce2Send_8101CE02(int mode, int httpTemplate, int *httpConnection, in
 
 	do {
 		sending = pass != 0;
-		ret = npCommerce2WriteAddressFields(sending, *httpRequest, &length, 0, address, 1, flag);
+		ret = npCommerce2WriteAddressFields(sending, *httpRequest, &length, 0, address, 1, save);
 		if (ret < 0)
 			return ret;
 		if (pass == 0) {
@@ -1518,10 +1518,10 @@ int npCommerce2WriteListField(int sending, int httpRequest, int key, const char 
 	return size;
 }
 
-NP_COMMERCE2_SEND_PLAIN(npCommerce2Send_8101CECC)
+NP_COMMERCE2_SEND_PLAIN(npCommerce2SendGetEpw)
 
 /* a request with an address as its fields */
-int npCommerce2Send_8101D2B0(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendVerifyBill(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     const NpCommerce2Address *address)
 {
 	const char *prefix;
@@ -1555,8 +1555,8 @@ int npCommerce2Send_8101D2B0(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the mode and a list of IDs as fields */
-int npCommerce2Send_8101CFDE(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char * const *list, SceUInt32 count)
+int npCommerce2SendGetProdList(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char * const *productIds, SceUInt32 productCount)
 {
 	char text[0x304];
 	const char *prefix;
@@ -1575,7 +1575,7 @@ int npCommerce2Send_8101CFDE(int mode, int httpTemplate, int *httpConnection, in
 		ret = npCommerce2WriteTextField(sending, handle, 10, text, 0);
 		if (ret >= 0) {
 			first = (SceULong64)(SceInt64)ret;
-			ret = npCommerce2WriteListField(sending, handle, 77, list, count, text, 0x301, 0, 1);
+			ret = npCommerce2WriteListField(sending, handle, 77, productIds, productCount, text, 0x301, 0, 1);
 			if (ret >= 0) {
 				if (sending != 1)
 					length = first + (SceULong64)(SceInt64)ret;
@@ -1603,7 +1603,7 @@ int npCommerce2Send_8101CFDE(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with a content ID, or else a file ID, as its field */
-int npCommerce2Send_8101D376(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendGetProdIds(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     const char *contentId, const char *fileId)
 {
 	char escaped[0x304];
@@ -1651,7 +1651,7 @@ int npCommerce2Send_8101D376(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the mode (or 1 when rewards are sent), the category, optional reward ID and a range */
-int npCommerce2Send_81018D02(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendGetCat(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     const char *categoryId, const char * const *rewardIds, int hasRewards,
 			     SceUInt32 startPosition, SceUInt32 maxCount)
 {
@@ -1725,7 +1725,7 @@ next:
 }
 
 /* a request with the mode, the product, optional category and reward IDs as fields */
-int npCommerce2Send_81018EF8(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendGetProd(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     const char *categoryId, const char *productId, const char * const *rewardIds,
 			     int hasRewards)
 {
@@ -1799,7 +1799,7 @@ next:
 }
 
 /* a request with the version as its one field */
-int npCommerce2Send_8101AF1E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendGetCountries(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     SceUInt32 version)
 {
 	const char *prefix;
@@ -1838,7 +1838,7 @@ int npCommerce2Send_8101AF1E(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the mode, a list of SKU IDs and, when there are as many, a list of reward IDs */
-int npCommerce2Send_81019254(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendAddCart(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     const char * const *skuIds, SceUInt32 skuCount, const char * const *rewardIds,
 			     SceUInt32 rewardCount)
 {
@@ -1903,8 +1903,8 @@ int npCommerce2Send_81019254(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with a voucher code and two more texts as prefixed fields, and a flag */
-int npCommerce2Send_8101A7BE(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *voucherCode, const char *text1, const char *text2, int flag)
+int npCommerce2SendVchrRedPrev(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *voucherCode1, const char *voucherCode2, const char *voucherCode3, int autoDeposit)
 {
 	char escaped[0x304];
 	const char *prefixes[1];
@@ -1921,21 +1921,21 @@ int npCommerce2Send_8101A7BE(int mode, int httpTemplate, int *httpConnection, in
 		sending = pass != 0;
 		handle = *httpRequest;
 		sceClibMemset(prefixes, 0, 4);
-		prefixes[0] = "voucherCode";
-		ret = npCommerce2UriEscape(escaped, 0x301, voucherCode, sceClibStrnlen(voucherCode, 0x301), NULL);
+		prefixes[0] = "voucherCode1";
+		ret = npCommerce2UriEscape(escaped, 0x301, voucherCode1, sceClibStrnlen(voucherCode1, 0x301), NULL);
 		if (ret >= 0) {
 			ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 20, escaped,
 							    sceClibStrnlen(escaped, 0x400), 0);
 			if (ret >= 0) {
 				sum = (SceULong64)(SceInt64)ret;
-				ret = npCommerce2UriEscape(escaped, 0x301, text1, sceClibStrnlen(text1, 0x301), NULL);
+				ret = npCommerce2UriEscape(escaped, 0x301, voucherCode2, sceClibStrnlen(voucherCode2, 0x301), NULL);
 				if (ret >= 0) {
 					ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 21, escaped,
 									    sceClibStrnlen(escaped, 0x400), 1);
 					if (ret >= 0) {
 						sum += (SceULong64)(SceInt64)ret;
-						ret = npCommerce2UriEscape(escaped, 0x301, text2,
-									   sceClibStrnlen(text2, 0x301), NULL);
+						ret = npCommerce2UriEscape(escaped, 0x301, voucherCode3,
+									   sceClibStrnlen(voucherCode3, 0x301), NULL);
 						if (ret >= 0) {
 							ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 22,
 											    escaped,
@@ -1943,7 +1943,7 @@ int npCommerce2Send_8101A7BE(int mode, int httpTemplate, int *httpConnection, in
 							if (ret >= 0) {
 								sum += (SceULong64)(SceInt64)ret;
 								ret = npCommerce2WriteTextField(sending, handle, 63,
-												flag == 1 ? "true" : "false", 1);
+												autoDeposit == 1 ? "true" : "false", 1);
 								if (ret >= 0) {
 									if (sending != 1)
 										length = sum + (SceULong64)(SceInt64)ret;
@@ -2114,7 +2114,7 @@ int npCommerce2WriteSearchFields(int sending, int httpRequest, SceUInt64 *total,
 }
 
 /* a search request */
-int npCommerce2Send_8101AE3E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+int npCommerce2SendSrchProd(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 			     SceUInt32 startPosition, SceUInt32 maxCount, const NpCommerce2SearchEntry *entries,
 			     SceUInt32 count, int unused)
 {
@@ -2157,9 +2157,9 @@ static const char * const g_sexTexts[3] = {
 };
 
 /* a request with two account names (either may be missing), a number and an escaped text */
-int npCommerce2Send_8101B06C(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *first, const char *second, SceUInt32 number, const char *text,
-			     int textLength)
+int npCommerce2SendSetCred(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *loginName, const char *password, SceUInt32 securityQuestion, const char *securityAnswer,
+			     int answerLength)
 {
 	char escaped[0x304];
 	const char *prefixes[2];
@@ -2180,8 +2180,8 @@ int npCommerce2Send_8101B06C(int mode, int httpTemplate, int *httpConnection, in
 		sum = 0;
 		sceClibMemset(prefixes, 0, 8);
 		prefixes[0] = "account.";
-		if (first != NULL) {
-			ret = npCommerce2UriEscape(escaped, 0x301, first, sceClibStrnlen(first, 0x301), NULL);
+		if (loginName != NULL) {
+			ret = npCommerce2UriEscape(escaped, 0x301, loginName, sceClibStrnlen(loginName, 0x301), NULL);
 			if (ret < 0)
 				goto checked;
 			ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 46, escaped,
@@ -2191,8 +2191,8 @@ int npCommerce2Send_8101B06C(int mode, int httpTemplate, int *httpConnection, in
 			sum = (SceULong64)(SceInt64)ret;
 			notFirst = 1;
 		}
-		if (second != NULL) {
-			ret = npCommerce2UriEscape(escaped, 0x301, second, sceClibStrnlen(second, 0x301), NULL);
+		if (password != NULL) {
+			ret = npCommerce2UriEscape(escaped, 0x301, password, sceClibStrnlen(password, 0x301), NULL);
 			if (ret < 0)
 				goto checked;
 			ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 4, escaped,
@@ -2202,12 +2202,12 @@ int npCommerce2Send_8101B06C(int mode, int httpTemplate, int *httpConnection, in
 			sum += (SceULong64)(SceInt64)ret;
 			notFirst = 1;
 		}
-		sceClibSnprintf(escaped, 0x301, "%u", number);
+		sceClibSnprintf(escaped, 0x301, "%u", securityQuestion);
 		ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 47, escaped,
 						    sceClibStrnlen(escaped, 0x400), notFirst);
 		if (ret >= 0) {
 			sum += (SceULong64)(SceInt64)ret;
-			ret = npCommerce2UriEscape(escaped, 0x301, text, textLength, NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, securityAnswer, answerLength, NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 48, escaped,
 								    sceClibStrnlen(escaped, 0x400), 1);
@@ -2240,9 +2240,9 @@ checked:
 }
 
 /* a request with an account name and a text, the optional texts that follow and a sex */
-int npCommerce2Send_8101B70C(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *first, int firstLength, const char *second, int secondLength,
-			     const char *third, const char *fourth, int sex)
+int npCommerce2SendSetName(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *firstName, int firstNameLength, const char *lastName, int lastNameLength,
+			     const char *firstNameAscii, const char *lastNameAscii, int sex)
 {
 	char escaped[0x304];
 	const char *prefixes[2];
@@ -2260,21 +2260,21 @@ int npCommerce2Send_8101B70C(int mode, int httpTemplate, int *httpConnection, in
 		handle = *httpRequest;
 		sceClibMemset(prefixes, 0, 8);
 		prefixes[0] = "account.";
-		ret = npCommerce2UriEscape(escaped, 0x301, first, firstLength, NULL);
+		ret = npCommerce2UriEscape(escaped, 0x301, firstName, firstNameLength, NULL);
 		if (ret >= 0) {
 			ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 50, escaped,
 							    sceClibStrnlen(escaped, 0x400), 0);
 			if (ret >= 0) {
 				sum = (SceULong64)(SceInt64)ret;
-				ret = npCommerce2UriEscape(escaped, 0x301, second, secondLength, NULL);
+				ret = npCommerce2UriEscape(escaped, 0x301, lastName, lastNameLength, NULL);
 				if (ret >= 0) {
 					ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 51, escaped,
 									    sceClibStrnlen(escaped, 0x400), 1);
 					if (ret >= 0) {
 						sum += (SceULong64)(SceInt64)ret;
-						if (third != NULL && *third != '\0') {
-							ret = npCommerce2UriEscape(escaped, 0x301, third,
-										   sceClibStrnlen(third, 0x301), NULL);
+						if (firstNameAscii != NULL && *firstNameAscii != '\0') {
+							ret = npCommerce2UriEscape(escaped, 0x301, firstNameAscii,
+										   sceClibStrnlen(firstNameAscii, 0x301), NULL);
 							if (ret < 0)
 								goto checked;
 							ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 52,
@@ -2283,9 +2283,9 @@ int npCommerce2Send_8101B70C(int mode, int httpTemplate, int *httpConnection, in
 								goto checked;
 							sum += (SceULong64)(SceInt64)ret;
 						}
-						if (fourth != NULL && *fourth != '\0') {
-							ret = npCommerce2UriEscape(escaped, 0x301, fourth,
-										   sceClibStrnlen(fourth, 0x301), NULL);
+						if (lastNameAscii != NULL && *lastNameAscii != '\0') {
+							ret = npCommerce2UriEscape(escaped, 0x301, lastNameAscii,
+										   sceClibStrnlen(lastNameAscii, 0x301), NULL);
 							if (ret < 0)
 								goto checked;
 							ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 53,
@@ -2332,8 +2332,8 @@ checked:
 }
 
 /* a request with an escaped text, four flags and, when the last flag is set, a number */
-int npCommerce2Send_8101BEBC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *text, int flagA, int flagB, int flagC, SceUInt32 number)
+int npCommerce2SendSetSubCtrl(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *subLoginName, int contentRating, int chatControl, int spendingLimitFlag, SceUInt32 spendingLimit)
 {
 	char escaped[0x304];
 	const char *prefix;
@@ -2348,27 +2348,27 @@ int npCommerce2Send_8101BEBC(int mode, int httpTemplate, int *httpConnection, in
 	for (;;) {
 		sending = pass != 0;
 		handle = *httpRequest;
-		ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+		ret = npCommerce2UriEscape(escaped, 0x301, subLoginName, sceClibStrnlen(subLoginName, 0x301), NULL);
 		if (ret >= 0) {
 			ret = npCommerce2WriteTextField(sending, handle, 57, escaped, 0);
 			if (ret >= 0) {
 				sum = (SceULong64)(SceInt64)ret;
-				ret = npCommerce2WriteTextField(sending, handle, 58, flagA == 1 ? "true" : "false", 1);
+				ret = npCommerce2WriteTextField(sending, handle, 58, contentRating == 1 ? "true" : "false", 1);
 				if (ret >= 0) {
 					sum += (SceULong64)(SceInt64)ret;
-					ret = npCommerce2WriteTextField(sending, handle, 59, flagB == 1 ? "true" : "false", 1);
+					ret = npCommerce2WriteTextField(sending, handle, 59, chatControl == 1 ? "true" : "false", 1);
 					if (ret >= 0) {
 						sum += (SceULong64)(SceInt64)ret;
 						ret = npCommerce2WriteTextField(sending, handle, 60, "true", 1);
 						if (ret >= 0) {
 							sum += (SceULong64)(SceInt64)ret;
 							ret = npCommerce2WriteTextField(sending, handle, 61,
-											flagC == 1 ? "true" : "false", 1);
+											spendingLimitFlag == 1 ? "true" : "false", 1);
 							if (ret >= 0) {
 								sum += (SceULong64)(SceInt64)ret;
-								if (flagC == 1) {
+								if (spendingLimitFlag == 1) {
 									ret = npCommerce2WriteNumberField(sending, handle, 62,
-													  number, 1);
+													  spendingLimit, 1);
 									if (ret < 0)
 										goto checked;
 									sum += (SceULong64)(SceInt64)ret;
@@ -2404,8 +2404,8 @@ checked:
 }
 
 /* a request with an escaped text and an account name */
-int npCommerce2Send_8101C0B4(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *text, const char *account)
+int npCommerce2SendResetSubPass(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *subLoginName, const char *password)
 {
 	char escaped[0x304];
 	const char *prefixes[2];
@@ -2422,13 +2422,13 @@ int npCommerce2Send_8101C0B4(int mode, int httpTemplate, int *httpConnection, in
 		sending = pass != 0;
 		handle = *httpRequest;
 		sceClibMemset(prefixes, 0, 8);
-		prefixes[0] = "account.";
-		ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+		prefixes[0] = "password.";
+		ret = npCommerce2UriEscape(escaped, 0x301, subLoginName, sceClibStrnlen(subLoginName, 0x301), NULL);
 		if (ret >= 0) {
 			ret = npCommerce2WriteTextField(sending, handle, 57, escaped, 0);
 			if (ret >= 0) {
 				sum = (SceULong64)(SceInt64)ret;
-				ret = npCommerce2UriEscape(escaped, 0x301, account, sceClibStrnlen(account, 0x301), NULL);
+				ret = npCommerce2UriEscape(escaped, 0x301, password, sceClibStrnlen(password, 0x301), NULL);
 				if (ret >= 0) {
 					ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 4, escaped,
 									    sceClibStrnlen(escaped, 0x400), 1);
@@ -2471,9 +2471,9 @@ int npCommerce2Send_8101C0B4(int mode, int httpTemplate, int *httpConnection, in
 		sum += (SceULong64)(SceInt64)ret;						\
 	} while (0)
 
-int npCommerce2WriteTransactionCriteria(int sending, int httpRequest, SceUInt64 *total, const char *text,
-					SceUInt32 number1, SceUInt32 number2, SceUInt32 number3,
-					SceUInt32 number4, SceUInt32 number5, SceUInt32 number6, int number7)
+int npCommerce2WriteTransactionCriteria(int sending, int httpRequest, SceUInt64 *total, const char *loginName,
+					SceUInt32 fromYear, SceUInt32 fromMonth, SceUInt32 fromDay,
+					SceUInt32 toYear, SceUInt32 toMonth, SceUInt32 toDay, int timezone)
 {
 	char escaped[0x304];
 	const char *prefixes[2];
@@ -2482,19 +2482,19 @@ int npCommerce2WriteTransactionCriteria(int sending, int httpRequest, SceUInt64 
 
 	sceClibMemset(prefixes, 0, 8);
 	prefixes[0] = "transactionSearchCriteria.";
-	ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301), NULL);
+	ret = npCommerce2UriEscape(escaped, 0x301, loginName, sceClibStrnlen(loginName, 0x301), NULL);
 	if (ret >= 0) {
 		ret = npCommerce2WritePrefixedField(sending, httpRequest, prefixes, 1, 46, escaped,
 						    sceClibStrnlen(escaped, 0x400), 0);
 		if (ret >= 0) {
 			sum = (SceULong64)(SceInt64)ret;
-			CRITERIA_NUMBER(65, "%u", number1);
-			CRITERIA_NUMBER(66, "%u", number2);
-			CRITERIA_NUMBER(67, "%u", number3);
-			CRITERIA_NUMBER(68, "%u", number4);
-			CRITERIA_NUMBER(69, "%u", number5);
-			CRITERIA_NUMBER(70, "%u", number6);
-			CRITERIA_NUMBER(71, "%d", number7);
+			CRITERIA_NUMBER(65, "%u", fromYear);
+			CRITERIA_NUMBER(66, "%u", fromMonth);
+			CRITERIA_NUMBER(67, "%u", fromDay);
+			CRITERIA_NUMBER(68, "%u", toYear);
+			CRITERIA_NUMBER(69, "%u", toMonth);
+			CRITERIA_NUMBER(70, "%u", toDay);
+			CRITERIA_NUMBER(71, "%d", timezone);
 			if (sending != 1)
 				*total = sum;
 			ret = 0;
@@ -2505,9 +2505,9 @@ done:
 }
 
 /* a transaction search request */
-int npCommerce2Send_8101C722(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *text, SceUInt32 number1, SceUInt32 number2, SceUInt32 number3,
-			     SceUInt32 number4, SceUInt32 number5, SceUInt32 number6, int number7)
+int npCommerce2SendGetTranHist(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *loginName, SceUInt32 fromYear, SceUInt32 fromMonth, SceUInt32 fromDay,
+			     SceUInt32 toYear, SceUInt32 toMonth, SceUInt32 toDay, int timezone)
 {
 	const char *prefix;
 	const char *name;
@@ -2516,8 +2516,8 @@ int npCommerce2Send_8101C722(int mode, int httpTemplate, int *httpConnection, in
 	int ret;
 
 	for (;;) {
-		ret = npCommerce2WriteTransactionCriteria(pass != 0, *httpRequest, &length, text, number1, number2,
-							  number3, number4, number5, number6, number7);
+		ret = npCommerce2WriteTransactionCriteria(pass != 0, *httpRequest, &length, loginName, fromYear, fromMonth,
+							  fromDay, toYear, toMonth, toDay, timezone);
 		if (ret < 0)
 			break;
 		if (pass == 0) {
@@ -2539,9 +2539,9 @@ int npCommerce2Send_8101C722(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with the mode, a list of texts and three numbers */
-int npCommerce2Send_8101D10A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char * const *list, SceUInt32 count, SceUInt32 startPosition,
-			     SceUInt32 maxCount, SceUInt32 number)
+int npCommerce2SendRecomProds(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char * const *productIds, SceUInt32 productCount, SceUInt32 startPosition,
+			     SceUInt32 maxCount, SceUInt32 recommendationType)
 {
 	char text[0x304];
 	const char *prefix;
@@ -2560,8 +2560,8 @@ int npCommerce2Send_8101D10A(int mode, int httpTemplate, int *httpConnection, in
 		ret = npCommerce2WriteTextField(sending, handle, 10, text, 0);
 		if (ret >= 0) {
 			sum = (SceULong64)(SceInt64)ret;
-			if (list != NULL && count != 0) {
-				ret = npCommerce2WriteListField(sending, handle, 77, list, count, text, 0x301, 0, 0);
+			if (productIds != NULL && productCount != 0) {
+				ret = npCommerce2WriteListField(sending, handle, 77, productIds, productCount, text, 0x301, 0, 0);
 				if (ret < 0)
 					goto checked;
 				sum += (SceULong64)(SceInt64)ret;
@@ -2572,7 +2572,7 @@ int npCommerce2Send_8101D10A(int mode, int httpTemplate, int *httpConnection, in
 				ret = npCommerce2WriteNumberField(sending, handle, 8, maxCount, 1);
 				if (ret >= 0) {
 					sum += (SceULong64)(SceInt64)ret;
-					ret = npCommerce2WriteNumberField(sending, handle, 78, number, 1);
+					ret = npCommerce2WriteNumberField(sending, handle, 78, recommendationType, 1);
 					if (ret >= 0) {
 						if (sending != 1)
 							length = sum + (SceULong64)(SceInt64)ret;
@@ -2603,8 +2603,8 @@ checked:
 }
 
 /* a request with an account name (at most 16 characters), written in lower case */
-int npCommerce2Send_8101D4B6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *accountName)
+int npCommerce2SendSetAccountLang(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *language)
 {
 	char lower[16];
 	const char *prefixes[2];
@@ -2622,8 +2622,8 @@ int npCommerce2Send_8101D4B6(int mode, int httpTemplate, int *httpConnection, in
 		handle = *httpRequest;
 		sceClibMemset(prefixes, 0, 8);
 		prefixes[0] = "account.";
-		for (i = 0; i < sceClibStrnlen(accountName, 0x10) && i < 0x10; i++)
-			lower[i] = sceClibTolower(accountName[i]);
+		for (i = 0; i < sceClibStrnlen(language, 0x10) && i < 0x10; i++)
+			lower[i] = sceClibTolower(language[i]);
 		if (i == 0x10)
 			lower[15] = '\0';
 		else
@@ -2656,8 +2656,8 @@ int npCommerce2Send_8101D4B6(int mode, int httpTemplate, int *httpConnection, in
 }
 
 /* a request with two numbers of 64 bits */
-int npCommerce2Send_8101D604(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     int unused, SceUInt64 first, SceUInt64 second)
+int npCommerce2SendCancelOrder(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     int unused, SceUInt64 transactionId, SceUInt64 orderItemId)
 {
 	char number[32];
 	const char *prefix;
@@ -2675,16 +2675,16 @@ int npCommerce2Send_8101D604(int mode, int httpTemplate, int *httpConnection, in
 		handle = *httpRequest;
 		sum = 0;
 		notFirst = 0;
-		if (first != 0) {
-			npCommerce2FormatU64(number, 32, (SceUInt32)first, (SceUInt32)(first >> 32), 1);
+		if (transactionId != 0) {
+			npCommerce2FormatU64(number, 32, (SceUInt32)transactionId, (SceUInt32)(transactionId >> 32), 1);
 			ret = npCommerce2WriteTextField(sending, handle, 72, number, notFirst);
 			if (ret < 0)
 				goto checked;
 			sum = (SceULong64)(SceInt64)ret;
 			notFirst = 1;
 		}
-		if (second != 0) {
-			npCommerce2FormatU64(number, 32, (SceUInt32)second, (SceUInt32)(second >> 32), 1);
+		if (orderItemId != 0) {
+			npCommerce2FormatU64(number, 32, (SceUInt32)orderItemId, (SceUInt32)(orderItemId >> 32), 1);
 			ret = npCommerce2WriteTextField(sending, handle, 82, number, notFirst);
 			if (ret < 0)
 				goto checked;
@@ -2715,9 +2715,9 @@ checked:
 }
 
 /* a request with a list of texts, two texts, three numbers and a flag */
-int npCommerce2Send_81019998(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char * const *list, SceUInt32 count, const char *text1, const char *text2,
-			     SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 number, int flag)
+int npCommerce2SendGetDrm(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char * const *skuIds, SceUInt32 skuCount, const char *serviceId, const char *rewardIds,
+			     SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 drmContentType, int autoDownload)
 {
 	char escaped[0x304];
 	const char *prefix;
@@ -2735,15 +2735,15 @@ int npCommerce2Send_81019998(int mode, int httpTemplate, int *httpConnection, in
 		handle = *httpRequest;
 		sum = 0;
 		notFirst = 0;
-		if (list != NULL && count != 0) {
-			ret = npCommerce2WriteListField(sending, handle, 15, list, count, escaped, 0x301, 0, 0);
+		if (skuIds != NULL && skuCount != 0) {
+			ret = npCommerce2WriteListField(sending, handle, 15, skuIds, skuCount, escaped, 0x301, 0, 0);
 			if (ret < 0)
 				goto checked;
 			sum = (SceULong64)(SceInt64)ret;
 			notFirst = 1;
 		}
-		if (text1 != NULL && *text1 != '\0') {
-			ret = npCommerce2UriEscape(escaped, 0x301, text1, sceClibStrnlen(text1, 0x301), NULL);
+		if (serviceId != NULL && *serviceId != '\0') {
+			ret = npCommerce2UriEscape(escaped, 0x301, serviceId, sceClibStrnlen(serviceId, 0x301), NULL);
 			if (ret < 0)
 				goto checked;
 			ret = npCommerce2WriteTextField(sending, handle, 73, escaped, notFirst);
@@ -2752,8 +2752,8 @@ int npCommerce2Send_81019998(int mode, int httpTemplate, int *httpConnection, in
 			sum += (SceULong64)(SceInt64)ret;
 			notFirst = 1;
 		}
-		if (text2 != NULL) {
-			ret = npCommerce2UriEscape(escaped, 0x301, text2, sceClibStrnlen(text2, 0x301), NULL);
+		if (rewardIds != NULL) {
+			ret = npCommerce2UriEscape(escaped, 0x301, rewardIds, sceClibStrnlen(rewardIds, 0x301), NULL);
 			if (ret < 0)
 				goto checked;
 			ret = npCommerce2WriteTextField(sending, handle, 76, escaped, notFirst);
@@ -2768,10 +2768,10 @@ int npCommerce2Send_81019998(int mode, int httpTemplate, int *httpConnection, in
 			ret = npCommerce2WriteNumberField(sending, handle, 8, maxCount, 1);
 			if (ret >= 0) {
 				sum += (SceULong64)(SceInt64)ret;
-				ret = npCommerce2WriteNumberField(sending, handle, 17, number, 1);
+				ret = npCommerce2WriteNumberField(sending, handle, 17, drmContentType, 1);
 				if (ret >= 0) {
 					sum += (SceULong64)(SceInt64)ret;
-					ret = npCommerce2WriteTextField(sending, handle, 81, flag == 1 ? "true" : "false", 1);
+					ret = npCommerce2WriteTextField(sending, handle, 81, autoDownload == 1 ? "true" : "false", 1);
 					if (ret >= 0) {
 						if (sending != 1)
 							length = sum + (SceULong64)(SceInt64)ret;
@@ -2802,8 +2802,8 @@ checked:
 }
 
 /* a request with a number and an escaped text, under "account." */
-int npCommerce2Send_8101CC88(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     SceUInt32 number, const char *text, int textLength)
+int npCommerce2SendVerifySecAns(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     SceUInt32 securityQuestion, const char *securityAnswer, int answerLength)
 {
 	char escaped[0x304];
 	const char *prefixes[2];
@@ -2821,12 +2821,12 @@ int npCommerce2Send_8101CC88(int mode, int httpTemplate, int *httpConnection, in
 		handle = *httpRequest;
 		sceClibMemset(prefixes, 0, 8);
 		prefixes[0] = "account.";
-		sceClibSnprintf(escaped, 0x301, "%u", number);
+		sceClibSnprintf(escaped, 0x301, "%u", securityQuestion);
 		ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 47, escaped,
 						    sceClibStrnlen(escaped, 0x400), 0);
 		if (ret >= 0) {
 			sum = (SceULong64)(SceInt64)ret;
-			ret = npCommerce2UriEscape(escaped, 0x301, text, textLength, NULL);
+			ret = npCommerce2UriEscape(escaped, 0x301, securityAnswer, answerLength, NULL);
 			if (ret >= 0) {
 				ret = npCommerce2WritePrefixedField(sending, handle, prefixes, 1, 48, escaped,
 								    sceClibStrnlen(escaped, 0x400), 1);
@@ -2859,8 +2859,8 @@ int npCommerce2Send_8101CC88(int mode, int httpTemplate, int *httpConnection, in
 
 /* a request with an escaped name, as a plain field of one kind of request and under "account." in the others,
  * and an optional second text */
-int npCommerce2Send_8101B3CC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     const char *accountName, const char *text)
+int npCommerce2SendUpdPass(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+			     const char *newPassword, const char *currentPassword)
 {
 	char escaped[0x304];
 	const char *prefixes[2];
@@ -2878,7 +2878,7 @@ int npCommerce2Send_8101B3CC(int mode, int httpTemplate, int *httpConnection, in
 		handle = *httpRequest;
 		sceClibMemset(prefixes, 0, 8);
 		prefixes[0] = "account.";
-		ret = npCommerce2UriEscape(escaped, 0x301, accountName, sceClibStrnlen(accountName, 0x301), NULL);
+		ret = npCommerce2UriEscape(escaped, 0x301, newPassword, sceClibStrnlen(newPassword, 0x301), NULL);
 		if (ret >= 0) {
 			if (type == 113) {
 				ret = npCommerce2WriteTextField(sending, handle, 4, escaped, 0);
@@ -2891,8 +2891,8 @@ int npCommerce2Send_8101B3CC(int mode, int httpTemplate, int *httpConnection, in
 				if (ret < 0)
 					goto checked;
 				sum = (SceULong64)(SceInt64)ret;
-				if (text != NULL) {
-					ret = npCommerce2UriEscape(escaped, 0x301, text, sceClibStrnlen(text, 0x301),
+				if (currentPassword != NULL) {
+					ret = npCommerce2UriEscape(escaped, 0x301, currentPassword, sceClibStrnlen(currentPassword, 0x301),
 								   NULL);
 					if (ret < 0)
 						goto checked;

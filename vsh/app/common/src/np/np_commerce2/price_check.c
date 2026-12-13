@@ -34,7 +34,7 @@ typedef struct NpCommerce2FlowItem {
 } NpCommerce2FlowItem;
 
 /* asks the store for one thing of the account and gives back the value of the first item the answer lists */
-int npCommerce2FlowCheck(SceUInt32 ctxId, int a2, int a3, int a4, SceUInt32 *value)
+int npCommerce2FlowCheck(SceUInt32 ctxId, int useExplicitCreds, int username, int password, SceUInt32 *value)
 {
 	NpCommerce2FlowResult result;
 	NpCommerce2FlowItem item;
@@ -44,7 +44,7 @@ int npCommerce2FlowCheck(SceUInt32 ctxId, int a2, int a3, int a4, SceUInt32 *val
 
 	ret = SceNpCommerce2_B75D54D3(ctxId, &g_priceReqId);
 	if (ret >= 0) {
-		ret = SceNpCommerce2_FE0EB375(g_priceReqId, a2, a3, a4);
+		ret = SceNpCommerce2_FE0EB375(g_priceReqId, useExplicitCreds, username, password);
 		if (ret >= 0) {
 			ret = SceNpCommerce2_4A36892A(g_priceReqId, buf, 2048, &size);
 			if (ret >= 0 && value != NULL) {
@@ -93,7 +93,7 @@ int sceNpCommerce2StartEmptyStoreCheck(int kind, const char *id, void *buf, SceS
 	char productItem[96];
 	NpCommerce2FlowCount categoryResult;
 	NpCommerce2FlowCount product;
-	char dummy[4];
+	char discardedFill[4];
 	char unused[36];
 	SceSize fill;
 	int ret;
@@ -208,7 +208,7 @@ cleanup:
 		r = SceNpCommerce2_C737A929(g_checkCtxId, &g_checkReqId);
 		if (r >= 0) {
 			if (SceNpCommerce2_2DC2A0F9(g_checkReqId) >= 0)
-				SceNpCommerce2_7E3C9196(g_checkReqId, buf, bufSize, dummy);
+				SceNpCommerce2_7E3C9196(g_checkReqId, buf, bufSize, discardedFill);
 		}
 		sceNpCommerce2DestroyReq(g_checkReqId);
 		g_checkReqId = zero2;
@@ -298,8 +298,8 @@ extern int SceNpCommerce2_2AA6C91E();
 
 /* signs up a test account with random data and gives it the answers the store asks for; kind 1 also asks
  * for the account's wallet; gives the account's name and password */
-int npCommerce2FlowSignUp(int kind, int a2, int a3, SceUInt32 ctxId, int (*random)(void), const char *country,
-			  const char *language, int a8, char *accountName, SceSize accountNameSize,
+int npCommerce2FlowSignUp(int kind, int ownerLoginName, int ownerPassword, SceUInt32 ctxId, int (*random)(void), const char *country,
+			  const char *language, int birthYear, char *accountName, SceSize accountNameSize,
 			  char *password, SceSize passwordSize, void *sessionInfo, SceUInt32 *address,
 			  char *province, SceSize provinceSize, char *city, SceSize citySize,
 			  char *postalCode, SceSize postalCodeSize, void *work, SceUInt32 workSize,
@@ -311,7 +311,7 @@ int npCommerce2FlowSignUp(int kind, int a2, int a3, SceUInt32 ctxId, int (*rando
 	SceSize fill2;
 	int exists;
 	int exists2;
-	char dummy[4];
+	char discardedFill[4];
 	char session[92];
 	SceUInt32 categoryResult[24];
 	SceUInt32 addressResult[24];
@@ -334,7 +334,7 @@ int npCommerce2FlowSignUp(int kind, int a2, int a3, SceUInt32 ctxId, int (*rando
 	if (ret < 0)
 		return ret;
 	NP_COMMERCE2_FLOW_ASK(ret, SceNpCommerce2_5A1ACD90, ctxId,
-			      SceNpCommerce2_E8F39860(g_priceReqId, country, language, a8, 1, 1),
+			      SceNpCommerce2_E8F39860(g_priceReqId, country, language, birthYear, 1, 1),
 			      SceNpCommerce2_A6CC5E4A(g_priceReqId, work, workSize, &fill));
 	if (ret < 0)
 		return ret;
@@ -347,7 +347,7 @@ int npCommerce2FlowSignUp(int kind, int a2, int a3, SceUInt32 ctxId, int (*rando
 	NP_COMMERCE2_FLOW_CHECK_ABORT;
 	if (kind == 1) {
 		NP_COMMERCE2_FLOW_ASK(ret, SceNpCommerce2_DACD1180, ctxId,
-				      SceNpCommerce2_EB8775F5(g_priceReqId, a2, a3),
+				      SceNpCommerce2_EB8775F5(g_priceReqId, ownerLoginName, ownerPassword),
 				      SceNpCommerce2_2D3073AF(g_priceReqId, response, 0x800, &fill2));
 		if (ret < 0)
 			goto cleanup;
@@ -553,7 +553,7 @@ cleanup:
 		r = SceNpCommerce2_C737A929(ctxId, &g_priceReqId);
 		if (r >= 0) {
 			if (SceNpCommerce2_2DC2A0F9(g_priceReqId) >= 0)
-				SceNpCommerce2_7E3C9196(g_priceReqId, response2, 2048, dummy);
+				SceNpCommerce2_7E3C9196(g_priceReqId, response2, 2048, discardedFill);
 		}
 		sceNpCommerce2DestroyReq(g_priceReqId);
 		g_priceReqId = 0;
@@ -579,7 +579,7 @@ int npCommerce2FlowRun(SceUInt32 ctxId, int (*random)(void), const char *country
 	char response3[2048];
 	SceSize fill1;
 	SceSize fill2;
-	char dummy[4];
+	char discardedFill[4];
 	SceUInt32 address[25];
 	SceUInt32 payment[25];
 	SceUInt32 sessionInfo[39];
@@ -686,7 +686,7 @@ int npCommerce2FlowRun(SceUInt32 ctxId, int (*random)(void), const char *country
 					r = SceNpCommerce2_C737A929(ctxId, &g_priceReqId);
 					if (r >= 0) {
 						if (SceNpCommerce2_2DC2A0F9(g_priceReqId) >= 0)
-							SceNpCommerce2_7E3C9196(g_priceReqId, response1, 2048, dummy);
+							SceNpCommerce2_7E3C9196(g_priceReqId, response1, 2048, discardedFill);
 					}
 					sceNpCommerce2DestroyReq(g_priceReqId);
 					g_priceReqId = 0;
@@ -710,14 +710,14 @@ extern int SceNpCommerce2_6632CE20();
 /* the flow of the export: signs up a test account and, when asked to (flag 1), registers a second
  * account with the first one's help and has it buy; gives the password of the account made */
 int SceNpCommerce2_F9DE9CDF(SceUInt32 ctxId, int (*random)(void), const char *country, const char *language,
-			    int flag, int a6, int a7, int a8, char *passwordOut, SceSize passwordOutSize,
+			    int flag, int birthYear, int birthMonth, int birthDay, char *passwordOut, SceSize passwordOutSize,
 			    void *work, SceUInt32 workSize, SceSize *fillOut)
 {
 	char response1[2048];
 	char response2[2048];
 	SceSize fill1;
 	SceSize fill2;
-	char dummy[4];
+	char discardedFill[4];
 	SceUInt32 address[25];
 	SceUInt32 sessionInfo[39];
 	char postalCode[16];
@@ -740,7 +740,7 @@ int SceNpCommerce2_F9DE9CDF(SceUInt32 ctxId, int (*random)(void), const char *co
 			ret = NP_COMMERCE2_FLOW_ABORTED;
 		} else {
 			ret = npCommerce2FlowSignUp(1, (int)account, (int)password, ctxId, random, country, language,
-						    a6, account2, 0x40, password2, 0x1f, sessionInfo, address, province,
+						    birthYear, account2, 0x40, password2, 0x1f, sessionInfo, address, province,
 						    0x40, city, 0x40, postalCode, 16, work, workSize, fillOut);
 			if (ret >= 0) {
 				ret = SceNpCommerce2_8ECAE666(ctxId, 6);
@@ -766,7 +766,7 @@ int SceNpCommerce2_F9DE9CDF(SceUInt32 ctxId, int (*random)(void), const char *co
 				r = SceNpCommerce2_C737A929(ctxId, &g_priceReqId);
 				if (r >= 0) {
 					if (SceNpCommerce2_2DC2A0F9(g_priceReqId) >= 0)
-						SceNpCommerce2_7E3C9196(g_priceReqId, response1, 2048, dummy);
+						SceNpCommerce2_7E3C9196(g_priceReqId, response1, 2048, discardedFill);
 				}
 				sceNpCommerce2DestroyReq(g_priceReqId);
 				g_priceReqId = 0;

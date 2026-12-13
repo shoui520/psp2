@@ -33,7 +33,7 @@ extern int sceHttpsEnableOptionPrivate(int id, SceUInt32 sslFlags);
 extern int sceHttpsDisableOptionPrivate(int id, SceUInt32 sslFlags);
 
 /* the imports SceNpCommerce2 takes from libraries the tree has no header of yet */
-extern void SceNpManager_9554802B(const void *data1, const void *data2, const void *data3);
+extern void SceNpManager_9554802B(const void *category, const void *tagName, const void *option);
 extern int SceNpManager_B24FC028(int *value);
 extern int SceNpManager_A775A452(void);
 extern SceUInt32 SceLibKernel_9F793F84(void);
@@ -192,11 +192,10 @@ typedef struct NpCommerce2SessionData {
 	const char *currencyCode;
 	const char *currencySymbol;
 	SceUInt16 decimals;
-	SceUInt16 padding1;
-	SceUInt32 reserved1[3];
+	SceUInt32 reserved[3];
 	SceUInt32 symbolPosition;
 	SceUInt32 symbolWithSpace;
-	SceUInt32 reserved2;
+	SceUInt32 padding;
 	const char *thousandSeparator;
 	const char *decimalLetter;
 } NpCommerce2SessionData;
@@ -209,16 +208,6 @@ extern int npCommerce2Finalize(void);
 extern int npCommerce2InitTable(const char *environment, int npCommonValue, int environmentType);
 extern int npCommerce2TermTable(void);
 extern SceKernelLwMutexWork g_tableLock;
-
-/* exports the library's own exports call (commerce2.c) */
-extern int SceNpCommerce2_1BFF9C73(int a1, void *a2, int a3);
-extern int SceNpCommerce2_64E27331(int a1, int a2, int a3);
-extern int SceNpCommerce2_F6A4FC50(int a1, int a2);
-extern int SceNpCommerce2_EC09FF89(int a1, int a2);
-extern int SceNpCommerce2_9E082DB2(int a1, int a2);
-extern int SceNpCommerce2_F988A255(const SceNpCommerce2GetProductInfoResult *result,
-				   SceNpCommerce2GameProductInfo *gameProductInfo);
-extern int SceNpCommerce2_C4CC8E22(int a1, int a2, int a3);
 
 #define NP_COMMERCE2_ERROR_NO_SHELL_SLOT	-2141909072	/* 0x80550fb0 */
 #define NP_COMMERCE2_ERROR_NO_SHELL_QUERY	-2141909070	/* 0x80550fb2 */
@@ -243,8 +232,8 @@ extern int g_shellLockReady;
 extern SceKernelLwMutexWork g_shellLock;
 extern int SceShellSvc_D943CE15(int event, int (*callback)(int), int arg);
 extern int SceShellSvc_7CBF442B(int event);
-extern int npCommerce2_81017DCC(void);
-extern void npCommerce2_81017EF8(int a1);
+extern int npCommerce2InitShellEvents(void);
+extern void npCommerce2TermShellEvents(int ignored);
 extern SceUInt32 g_checkCtxId;
 extern SceUInt32 g_checkReqId;
 extern int g_checkAborted;
@@ -260,12 +249,12 @@ extern int npCommerce2StartShellSlot_810184BC(int slotId, void *request);
 extern int npCommerce2StartShellSlot_810184C4(int slotId, void *request);
 extern int npCommerce2StartShellSlot_810184CC(int slotId, void *request);
 extern int npCommerce2StartShellSlot_8101884A(int slotId, void *request);
-extern int npCommerce2GetShellSlotResult(int slotId, void *a2, void *a3, void *a4, int a5, void *a6, void *a7, int a8, void *a9);
+extern int npCommerce2GetShellSlotResult(int slotId, void *out0, void *out1, void *out2, int in0, void *out3, void *out4, int in1, void *out6);
 extern int npCommerce2NotifyShellSlots(int event, int enabled);
 extern int npCommerce2ShellEnabled(int event);
 extern int npCommerce2ShellDisabled(int event);
 extern int npCommerce2ShellOp00(void);
-extern int npCommerce2ShellOp01(int a1);
+extern int npCommerce2ShellOp01(void *value);
 extern int npCommerce2ShellOp02(int mode);
 extern int npCommerce2ShellOp03(int slot, int *counter);
 
@@ -290,7 +279,6 @@ typedef struct NpCommerce2Request {
 	SceUInt32 flags;		/* NP_COMMERCE2_REQUEST_FLAG_* */
 	int httpRequest;
 	SceUInt16 type;
-	SceUInt16 reserved1;
 	int shellSlot;
 } NpCommerce2Request;
 
@@ -304,7 +292,7 @@ typedef struct NpCommerce2Context {
 	SceUInt32 version;
 	SceUInt32 id;
 	SceUInt32 flags;		/* NP_COMMERCE2_CONTEXT_FLAG_* */
-	SceUInt32 reserved1;
+	SceUInt32 reserved;
 	int httpTemplate;
 	int httpConnection;
 	NpCommerce2Request *requests;
@@ -312,7 +300,6 @@ typedef struct NpCommerce2Context {
 	char response[0x400];
 	SceUInt32 responseSize;
 	SceUInt32 mode;
-	SceUInt32 reserved2;
 	SceUInt64 lastRequestTime;
 	SceUInt32 kind;			/* 0: the context of the library, 1: the shell's */
 	SceUInt32 nativeBuildVersion;	/* the store's X-NativeBuildVersion of its last response */
@@ -323,74 +310,70 @@ typedef struct NpCommerce2Context {
 	SceInt32 httpShortfall;
 	SceUInt32 shellSlot;
 	SceUInt32 shellCounter;
-	SceUInt32 reserved5;
 } NpCommerce2Context;
 
 #define NP_COMMERCE2_CONTEXT_FLAG_REMOVED	0x1
 
 /* the request starters (start_request.c) and the senders of each operation */
-extern int npCommerce2Send_8101950A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_81019592(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_810197A6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101982E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_81019BEC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101A53A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101AFE4(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101B3CC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *accountName, const char *text);
-extern int npCommerce2Send_8101CC88(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    SceUInt32 number, const char *text, int textLength);
-extern int npCommerce2Send_8101B684(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101BBB8(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101C224(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101C3E2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101CF56(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendClearCart(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetCart(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetCC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetProv(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetBill(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetWal(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetSecQ(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendUpdPass(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *newPassword, const char *currentPassword);
+extern int npCommerce2SendVerifySecAns(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt32 securityQuestion, const char *securityAnswer, int answerLength);
+extern int npCommerce2SendGetName(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetOptIn(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendGetWalOpt(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendSubmitReg(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendResetPass(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
 
-extern int npCommerce2Start_8100673A(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_81006880(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_810069C0(SceUInt32 reqId);
-extern int npCommerce2Start_81006B0E(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_81006C64(SceUInt32 reqId);
-extern int npCommerce2Start_81006DA4(SceUInt32 reqId);
-extern int npCommerce2Start_81006F00(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_810071EA(SceUInt32 reqId);
-extern int npCommerce2Start_8100732A(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_81007470(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_810075B6(SceUInt32 reqId);
-extern int npCommerce2Start_81007704(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100784A(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_81007B04(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_810080AE(SceUInt32 reqId);
-extern int npCommerce2Start_81008358(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100849E(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_81008606(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100874C(SceUInt32 reqId);
-extern int npCommerce2Start_81008A0A(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_81008B50(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_81008C9C(SceUInt32 reqId);
-extern int npCommerce2Start_81008DDC(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_81008F28(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_810092EE(SceUInt32 reqId);
-extern int npCommerce2Start_8100942E(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_8100957A(SceUInt32 reqId);
-extern int npCommerce2Start_8100999A(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_81009AE2(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_81009C2E(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_81009D84(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_81009EDA(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100A020(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100A166(SceUInt32 reqId);
-extern int npCommerce2Start_8100A4B6(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_8100A602(SceUInt32 reqId);
-extern int npCommerce2Start_8100A83A(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100A982(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_8100AC38(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_8100AD7E(SceUInt32 reqId, int a2, int a3);
-extern int npCommerce2Start_8100AECA(SceUInt32 reqId, int a2);
-extern int npCommerce2Start_810060CE(SceUInt32 reqId);
-extern int npCommerce2Start_81007DC4(SceUInt32 reqId);
-extern int npCommerce2Start_810097E0(SceUInt32 reqId, int a2, const char *a3, int a4, int a5, int a6, int a7, int a8,
-				     int a9, int a10);
+extern int npCommerce2StartRemCart(SceUInt32 reqId, int skuId);
+extern int npCommerce2StartClearCart(SceUInt32 reqId, int ignored);
+extern int npCommerce2StartGetCart(SceUInt32 reqId);
+extern int npCommerce2StartPurPrev(SceUInt32 reqId, int password, int quickPurchase, int autoDeposit);
+extern int npCommerce2StartGetCC(SceUInt32 reqId);
+extern int npCommerce2StartGetProv(SceUInt32 reqId);
+extern int npCommerce2StartGetPay(SceUInt32 reqId, int paymentType, int ignored);
+extern int npCommerce2StartGetBill(SceUInt32 reqId);
+extern int npCommerce2StartRegCC(SceUInt32 reqId, int address);
+extern int npCommerce2StartGetAddr(SceUInt32 reqId, int postalCode);
+extern int npCommerce2StartGetWal(SceUInt32 reqId);
+extern int npCommerce2StartTopupCC(SceUInt32 reqId, int topupAmount);
+extern int npCommerce2StartTopEdyRes(SceUInt32 reqId, int edyReceiptId, int topupResult);
+extern int npCommerce2StartEventLog(SceUInt32 reqId, int eventType, int id, int url);
+extern int npCommerce2StartGetSecQ(SceUInt32 reqId);
+extern int npCommerce2StartSetLid(SceUInt32 reqId, int loginName);
+extern int npCommerce2StartUpdPass(SceUInt32 reqId, int newPassword, int currentPassword, int ignored);
+extern int npCommerce2StartVerifyOid(SceUInt32 reqId, int psHandle);
+extern int npCommerce2StartGetName(SceUInt32 reqId);
+extern int npCommerce2StartSetResAddr(SceUInt32 reqId, int address);
+extern int npCommerce2StartSetRrn(SceUInt32 reqId, int koreanId1, int koreanId2);
+extern int npCommerce2StartGetOptIn(SceUInt32 reqId);
+extern int npCommerce2StartSetOptIn(SceUInt32 reqId, int scexOptIn, int affiliatesOptIn);
+extern int npCommerce2StartAuthMaster(SceUInt32 reqId, int loginName, int password);
+extern int npCommerce2StartGetWalOpt(SceUInt32 reqId);
+extern int npCommerce2StartSetWalOpt(SceUInt32 reqId, int autoDeposit, int commercePassword);
+extern int npCommerce2StartSubmitReg(SceUInt32 reqId);
+extern int npCommerce2StartGetTranDetail(SceUInt32 reqId, int unused, int transactionIdHigh, int transactionIdLow);
+extern int npCommerce2StartGetSrvs(SceUInt32 reqId, int startPosition, int maxCount);
+extern int npCommerce2StartGetSrvDetail(SceUInt32 reqId, int serviceId, int startPosition, int maxCount);
+extern int npCommerce2StartGetSubscr(SceUInt32 reqId, int serviceId, int startPosition, int maxCount);
+extern int npCommerce2StartChangeSubscr(SceUInt32 reqId, int skuId);
+extern int npCommerce2StartCancelSubscr(SceUInt32 reqId, int skuId);
+extern int npCommerce2StartGetCnslAct(SceUInt32 reqId);
+extern int npCommerce2StartVerifyMasterBill(SceUInt32 reqId, int address, int save);
+extern int npCommerce2StartGetEpw(SceUInt32 reqId);
+extern int npCommerce2StartResetPass(SceUInt32 reqId, int ignored);
+extern int npCommerce2StartGetProdList(SceUInt32 reqId, int productIds, int productCount);
+extern int npCommerce2StartVerifyBill(SceUInt32 reqId, int address);
+extern int npCommerce2StartGetProdIds(SceUInt32 reqId, int contentId, int fileId);
+extern int npCommerce2StartSetAccountLang(SceUInt32 reqId, int language);
+extern int npCommerce2StartDelSess(SceUInt32 reqId);
+extern int npCommerce2StartGetCountries(SceUInt32 reqId);
+extern int npCommerce2StartGetTranHist(SceUInt32 reqId, int hasLoginName, const char *loginName, int fromYear, int fromMonth, int fromDay, int toYear, int toMonth, int toDay, int timezone);
 extern int npCommerce2WriteCurrency(const SceNpCommerce2SessionInfo *info, char *place, SceSize size);
 extern int npCommerce2GetApiVersion(NpCommerce2Context *ctx, int *apiVersion);
 extern int npCommerce2GetNpId(NpCommerce2Context *ctx, void *npId, int unused1, int unused2);
@@ -400,34 +383,34 @@ extern int npCommerce2CreateReqDelSess(SceUInt32 ctxId, SceUInt32 *reqId);
 extern int npCommerce2CreateReqGetCat(SceUInt32 ctxId, SceUInt32 *reqId);
 extern int npCommerce2AddRequest(SceKernelLwMutexWork *lock, NpCommerce2Request *req, SceUInt32 ctxId,
 				 SceUInt32 *reqId);
-extern int SceNpManager_DDF30B0E(void *npId, int a2, int a3);
+extern int SceNpManager_DDF30B0E(void *loginId, int password, int reserved);
 extern int SceNpManager_CFAEB050(void *onlineId);
 #define NP_COMMERCE2_ERROR_NO_API_VERSION	-2141909117	/* 0x80550f83 */
-extern int npCommerce2Start_81007EDA(SceUInt32 reqId, const char *a2, const char *a3);
-extern int npCommerce2Start_81007FBE(SceUInt32 reqId, const char *a2, const char *a3, int a4, int a5, int a6, int a7);
-extern int npCommerce2Start_810096BA(SceUInt32 reqId, int a2, const char *a3, const char *a4, int a5);
-extern int npCommerce2Start_8100A2B4(SceUInt32 reqId, const char *a2, int a3, int a4, int a5);
-extern int npCommerce2Start_8100A742(SceUInt32 reqId, const char *a2, const char *a3, int a4, int a5, int a6);
-extern int npCommerce2Start_8100B182(SceUInt32 reqId, const char *a2);
+extern int npCommerce2StartBindAccount(SceUInt32 reqId, const char *username, const char *password);
+extern int npCommerce2StartStartReg(SceUInt32 reqId, const char *country, const char *language, int birthYear, int birthMonth, int birthDay, int usePsnEntity);
+extern int npCommerce2StartAuthenticate(SceUInt32 reqId, int useExplicitCreds, const char *username, const char *password, int usePsnEntity);
+extern int npCommerce2StartVerifyDob(SceUInt32 reqId, const char *loginName, int birthYear, int birthMonth, int birthDay);
+extern int npCommerce2StartCrGuestSess(SceUInt32 reqId, const char *country, const char *language, int birthYear, int birthMonth, int birthDay);
+extern int npCommerce2StartSendEmailVer(SceUInt32 reqId, const char *username);
 extern int npCommerce2SetMode(SceUInt32 ctxId, SceUInt32 mode);
 extern int npCommerce2GetNativeBuildVersion(SceUInt32 ctxId, SceUInt32 *value);
 extern int npCommerce2GetSslShortfall(SceUInt32 ctxId, SceInt32 *shortfall);
 extern int npCommerce2GetHttpShortfall(SceUInt32 ctxId, SceInt32 *shortfall);
 extern int npCommerce2CopyResponse(SceUInt32 ctxId, SceUInt32 targetId, void *buf, SceSize bufLen, SceSize *fillSize);
 extern int npCommerce2CheckInput(int kind, const char *text, SceUInt32 *flags);
-extern int npCommerce2Start_8100AACE(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6);
-extern int npCommerce2Start_8100A38E(SceUInt32 reqId, int a2, int a3, int a4);
-extern int npCommerce2Start_8100B010(SceUInt32 reqId, int a2, SceUInt64 a3, SceUInt64 a4);
-extern int npCommerce2Start_810062FA(SceUInt32 reqId, int a2, int a3, int a4, int a5, SceUInt32 a6);
-extern int npCommerce2Start_8100647A(SceUInt32 reqId, int a2, int a3, int a4, int a5);
-extern int npCommerce2Start_810065DA(SceUInt32 reqId, int a2, int a3, int a4, int a5);
-extern int npCommerce2Start_81007046(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9);
-extern int npCommerce2Start_810079A4(SceUInt32 reqId, int a2, int a3, int a4, int a5);
-extern int npCommerce2Start_81007C5A(SceUInt32 reqId, SceUInt32 a2, int a3, int a4, int a5, int a6, int a7);
-extern int npCommerce2Start_810081EE(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6);
-extern int npCommerce2Start_8100888C(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6, int a7, int a8);
-extern int npCommerce2Start_81009074(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6);
-extern int npCommerce2Start_810091DE(SceUInt32 reqId, int a2, int a3);
+extern int npCommerce2StartRecomProds(SceUInt32 reqId, int productIds, int productCount, int startPosition, int maxCount, int recommendationType);
+extern int npCommerce2StartVerifySecAns(SceUInt32 reqId, int securityQuestion, int securityAnswer, int answerLength);
+extern int npCommerce2StartCancelOrder(SceUInt32 reqId, int unused, SceUInt64 transactionId, SceUInt64 orderItemId);
+extern int npCommerce2StartGetCat(SceUInt32 reqId, int categoryId, int rewardIds, int hasRewards, int startPosition, SceUInt32 maxCount);
+extern int npCommerce2StartGetProd(SceUInt32 reqId, int categoryId, int productId, int rewardIds, int hasRewards);
+extern int npCommerce2StartAddCart(SceUInt32 reqId, int skuIds, int skuCount, int rewardIds, int rewardCount);
+extern int npCommerce2StartGetDrm(SceUInt32 reqId, int skuIds, int skuCount, int serviceId, int rewardIds, int startPosition, int maxCount, int drmContentType, int autoDownload);
+extern int npCommerce2StartVchrRedPrev(SceUInt32 reqId, int voucherCode1, int voucherCode2, int voucherCode3, int autoDeposit);
+extern int npCommerce2StartSrchProd(SceUInt32 reqId, SceUInt32 mode, int startPosition, int maxCount, int entries, int count, int unused);
+extern int npCommerce2StartSetCred(SceUInt32 reqId, int loginName, int password, int securityQuestion, int securityAnswer, int answerLength);
+extern int npCommerce2StartSetName(SceUInt32 reqId, int firstName, int firstNameLength, int lastName, int lastNameLength, int firstNameAscii, int lastNameAscii, int sex);
+extern int npCommerce2StartSetSubCtrl(SceUInt32 reqId, int subLoginName, int contentRating, int chatControl, int spendingLimitFlag, int spendingLimit);
+extern int npCommerce2StartResetSubPass(SceUInt32 reqId, int subLoginName, int password);
 extern int npCommerce2CheckRequest(NpCommerce2Context *ctx, NpCommerce2Request *req);
 extern int npCommerce2GetSystemTime(SceUInt64 *time);
 extern int npCommerce2RenewConnection(int httpTemplate, int *httpConnection, int timeout);
@@ -436,10 +419,15 @@ extern int npCommerce2RenewConnection(int httpTemplate, int *httpConnection, int
 /* the header of a response */
 typedef struct NpCommerce2ResponseHeader {
 	SceUInt32 version;
-	SceUInt32 reserved1;
+	SceUInt32 reserved;
 	SceUInt32 length;
 	SceUInt32 status;
-	char reserved2[0x54];
+	SceUInt32 nativeBuildVersion;
+	char currencyCode[4];
+	char countryCode[4];
+	char decimalPoint[4];
+	char thousandsSeparator[4];
+	SceUInt8 padding[0x64 - 36];
 } NpCommerce2ResponseHeader;
 
 extern int npCommerce2ParseResponseHeader(const char *data, SceSize size, SceUInt32 *version,
@@ -451,6 +439,16 @@ typedef struct NpCommerce2Item {
 	SceNpCommerce2CommonData commonData;
 	SceUInt32 value[2];
 } NpCommerce2Item;
+
+/* exports the library's own exports call (commerce2.c) */
+extern int SceNpCommerce2_1BFF9C73(NpCommerce2Item *result, const char *data, int size);
+extern int SceNpCommerce2_64E27331(int result, int index, int entry);
+extern int SceNpCommerce2_F6A4FC50(const NpCommerce2Item *result, NpCommerce2Item *item);
+extern int SceNpCommerce2_EC09FF89(const NpCommerce2Item *item, SceNpCommerce2GameProductInfo *info);
+extern int SceNpCommerce2_9E082DB2(const NpCommerce2Item *result, NpCommerce2Item *item);
+extern int SceNpCommerce2_F988A255(const SceNpCommerce2GetProductInfoResult *result,
+				   SceNpCommerce2GameProductInfo *gameProductInfo);
+extern int SceNpCommerce2_C4CC8E22(const NpCommerce2Item *info, int index, SceNpCommerce2ContentRatingDescriptor *descriptor);
 
 /* a bigger item: eleven values after the common part */
 typedef struct NpCommerce2LargeItem {
@@ -629,10 +627,8 @@ typedef struct NpCommerce2SkuItem {
 	SceUInt64 dateD;
 	SceUInt64 dateE;
 	SceUInt32 valueF;
-	SceUInt32 padding2;
 	SceUInt64 valueG;
 	SceUInt32 valueE;
-	SceUInt32 padding3;
 	SceUInt64 dateA;
 	SceUInt64 dateB;
 	const char *text;
@@ -640,7 +636,6 @@ typedef struct NpCommerce2SkuItem {
 	SceUInt32 countOfEntitlements;
 	SceUInt32 flags;
 	const char *description;
-	SceUInt32 padding4;
 } NpCommerce2SkuItem;
 
 /* a SKU of a list in a response */
@@ -663,10 +658,8 @@ typedef struct NpCommerce2SkuListItem {
 	SceUInt64 dateD;
 	SceUInt64 dateE;
 	SceUInt32 valueF;
-	SceUInt32 padding2;
 	SceUInt64 valueG;
 	SceUInt32 valueE;
-	SceUInt32 padding3;
 	SceUInt64 dateA;
 	SceUInt64 dateB;
 	const char *textA;
@@ -680,7 +673,6 @@ typedef struct NpCommerce2SkuListItem {
 	SceUInt32 countOfE;
 	SceUInt32 flags;
 	const char *description;
-	SceUInt32 padding4;
 } NpCommerce2SkuListItem;
 
 extern int npCommerce2ReadSkuListItem(const NpCommerce2Item *result, SceUInt32 index, NpCommerce2SkuListItem *item,
@@ -808,7 +800,6 @@ typedef struct NpCommerce2GrantItem {
 	const char *name;
 	SceUInt32 countOfA;
 	SceUInt32 valueH;
-	SceUInt32 padding2;
 	SceUInt64 valueI;
 	SceUInt32 valueJ;
 	SceUInt32 valueK;
@@ -894,7 +885,6 @@ typedef struct NpCommerce2SkuDetail {
 	SceUInt32 flags;
 	SceUInt32 countOfB;
 	const char *description;
-	SceUInt32 padding2;
 } NpCommerce2SkuDetail;
 
 typedef struct NpCommerce2SkuDetailLong {
@@ -915,7 +905,6 @@ typedef struct NpCommerce2SkuDetailLong {
 	SceUInt32 padding;
 	SceUInt64 valueG;
 	SceUInt32 valueE;
-	SceUInt32 padding2;
 	SceUInt64 dateA;
 	SceUInt64 dateB;
 	const char *textA;
@@ -933,7 +922,6 @@ typedef struct NpCommerce2SkuDetailLong {
 	SceUInt32 flags;
 	const char *description;
 	SceUInt32 rewardKind;
-	SceUInt32 padding3;
 } NpCommerce2SkuDetailLong;
 
 extern int npCommerce2ReadSkuDetail0x4c(const NpCommerce2Item *result, NpCommerce2SkuDetail *item);
@@ -942,18 +930,18 @@ extern int npCommerce2ReadRecord0x3d(const NpCommerce2Item *result, SceUInt32 in
 				     SceUInt32 *value);
 extern int npCommerce2ReadRecord0x3e(const NpCommerce2Item *result, SceUInt32 index, const char **record);
 /* forwarding functions (thunks.c) */
-extern int npCommerce2ReadDateItem0x2c_81010B14(int a1, int a2);
-extern int npCommerce2ReadDateItem0x2c_810115FC(int a1, int a2);
-extern int npCommerce2ReadDateItem0x2c_810116FA(int a1, int a2);
-extern int npCommerce2ReadDateItem0x2c_810117FC(int a1, int a2);
-extern int npCommerce2ReadDateItem0x2c_810119A0(int a1, int a2);
-extern int npCommerce2ReadDateItem0x2c_81012BD6(int a1, int a2);
-extern int npCommerce2ReadCountItem0x2f_81010BEC(int a1, int a2);
-extern int npCommerce2ReadCountItem0x2f_81011604(int a1, int a2);
-extern int npCommerce2ReadCountItem0x2f_81011702(int a1, int a2);
-extern int npCommerce2ReadCountItem0x2f_810118B0(int a1, int a2);
-extern int npCommerce2ReadCountItem0x2f_810119A8(int a1, int a2);
-extern int npCommerce2ReadEntry0x16_81014D62(int a1, int a2, int a3);
+extern int npCommerce2ReadDateItem0x2c_81010B14(const NpCommerce2Item *result, NpCommerce2DateItem *item);
+extern int npCommerce2ReadDateItem0x2c_810115FC(const NpCommerce2Item *result, NpCommerce2DateItem *item);
+extern int npCommerce2ReadDateItem0x2c_810116FA(const NpCommerce2Item *result, NpCommerce2DateItem *item);
+extern int npCommerce2ReadDateItem0x2c_810117FC(const NpCommerce2Item *result, NpCommerce2DateItem *item);
+extern int npCommerce2ReadDateItem0x2c_810119A0(const NpCommerce2Item *result, NpCommerce2DateItem *item);
+extern int npCommerce2ReadDateItem0x2c_81012BD6(const NpCommerce2Item *result, NpCommerce2DateItem *item);
+extern int npCommerce2ReadCountItem0x2f_81010BEC(const NpCommerce2Item *result, NpCommerce2CountItem *item);
+extern int npCommerce2ReadCountItem0x2f_81011604(const NpCommerce2Item *result, NpCommerce2CountItem *item);
+extern int npCommerce2ReadCountItem0x2f_81011702(const NpCommerce2Item *result, NpCommerce2CountItem *item);
+extern int npCommerce2ReadCountItem0x2f_810118B0(const NpCommerce2Item *result, NpCommerce2CountItem *item);
+extern int npCommerce2ReadCountItem0x2f_810119A8(const NpCommerce2Item *result, NpCommerce2CountItem *item);
+extern int npCommerce2ReadEntry0x16_81014D62(const NpCommerce2Item *result, int index, NpCommerce2Entry *entry);
 extern int npCommerce2InitResult0x2d_8101150E(NpCommerce2Item *result, const char *data, SceSize size);
 extern int npCommerce2InitResult0x2d_8101160C(NpCommerce2Item *result, const char *data, SceSize size);
 extern int npCommerce2InitResult0x2dNoStatus_8101170A(NpCommerce2Item *result, const char *data, SceSize size);
@@ -975,10 +963,10 @@ extern int npCommerce2ReadItem0x58(const SceNpCommerce2CommonData *result, const
 extern int npCommerce2InitResult0x15(NpCommerce2DateItem *result, const char *data, SceSize size);
 extern int npCommerce2InitBareResult(NpCommerce2Item *result, const char *data, SceSize size);
 extern int npCommerce2ReadRecord0x30(const NpCommerce2Item *result, NpCommerce2Record0x30 *record);
-extern int npCommerce2ReadRecord0x30_81011C24(int a1, int a2);
-extern int npCommerce2ReadRecord0x30_81012CE8(int a1, int a2);
-extern int npCommerce2ReadRecord0x30_81014AA2(int a1, int a2);
-extern int npCommerce2ReadRecord0x30_8101690C(int a1, int a2);
+extern int npCommerce2ReadRecord0x30_81011C24(const NpCommerce2Item *result, NpCommerce2Record0x30 *record);
+extern int npCommerce2ReadRecord0x30_81012CE8(const NpCommerce2Item *result, NpCommerce2Record0x30 *record);
+extern int npCommerce2ReadRecord0x30_81014AA2(const NpCommerce2Item *result, NpCommerce2Record0x30 *record);
+extern int npCommerce2ReadRecord0x30_8101690C(const NpCommerce2Item *result, NpCommerce2Record0x30 *record);
 extern int npCommerce2InitResult0x37(NpCommerce2Item *result, const char *data, SceSize size);
 extern int npCommerce2InitResult0x39(NpCommerce2Item *result, const char *data, SceSize size);
 typedef struct NpCommerce2CountedText {
@@ -989,9 +977,9 @@ typedef struct NpCommerce2CountedText {
 } NpCommerce2CountedText;
 extern int npCommerce2ReadCountedText0x37(const NpCommerce2Item *result, SceUInt32 index, NpCommerce2CountedText *item);
 extern int npCommerce2ReadTextItem0x3b(const NpCommerce2Item *result, SceUInt32 index, NpCommerce2TextItem2 *item);
-extern int npCommerce2ReadCountedText0x37_81011D84(int a1, int a2, int a3);
-extern int npCommerce2ReadCountedText0x37_81014A92(int a1, int a2, int a3);
-extern int npCommerce2ReadCountedText0x37_810168FC(int a1, int a2, int a3);
+extern int npCommerce2ReadCountedText0x37_81011D84(const NpCommerce2Item *result, int index, NpCommerce2CountedText *item);
+extern int npCommerce2ReadCountedText0x37_81014A92(const NpCommerce2Item *result, int index, NpCommerce2CountedText *item);
+extern int npCommerce2ReadCountedText0x37_810168FC(const NpCommerce2Item *result, int index, NpCommerce2CountedText *item);
 typedef struct NpCommerce2TextValueItem {
 	SceNpCommerce2CommonData commonData;
 	const char *recordId;
@@ -1081,8 +1069,7 @@ typedef struct NpCommerce2CountedValues {
 	SceUInt32 valueA;
 	SceUInt32 valueB;
 	SceUInt32 countOfA;
-	SceUInt32 padding;
-	SceUInt32 padding2;
+	SceUInt32 padding[2];
 } NpCommerce2CountedValues;
 
 extern int npCommerce2ReadTextsItem0x7a(const NpCommerce2Item *result, SceUInt32 index, NpCommerce2TextsItem *item);
@@ -1115,7 +1102,6 @@ typedef struct NpCommerce2PackageItem {
 	SceUInt32 countOfE;
 	SceUInt32 countOfF;
 	const char *textD;
-	SceUInt32 padding2;
 } NpCommerce2PackageItem;
 
 extern int npCommerce2ReadPackageItem(const NpCommerce2Item *result, NpCommerce2PackageItem *item, int kind);
@@ -1145,11 +1131,8 @@ typedef struct NpCommerce2ValuesItem {
 	const char *textD;
 	SceUInt32 flag;
 	SceUInt32 valueC;
-	SceUInt32 padding2;
 	SceUInt64 valueD;
 	SceUInt16 valueE;
-	SceUInt16 padding3;
-	SceUInt32 padding4;
 } NpCommerce2ValuesItem;
 
 extern int npCommerce2ReadRecord0x5c(const NpCommerce2Item *result, SceUInt32 index, const char **record);
@@ -1212,7 +1195,7 @@ typedef struct NpCommerce2CountsResult {
 	SceUInt32 countOfC;
 	SceUInt32 padding;
 	const char *text;
-	SceUInt32 padding2;
+	SceUInt32 endPadding;
 } NpCommerce2CountsResult;
 
 typedef struct NpCommerce2FlagsItem {
@@ -1304,7 +1287,7 @@ typedef struct NpCommerce2DatedRow {
 
 extern int npCommerce2ReadTableRowDated0x71(const NpCommerce2Item *result, SceUInt32 index, NpCommerce2DatedRow *item);
 extern int npCommerce2InitTableResult0x72(NpCommerce2SmallTableResult *result, const char *data, SceSize size);
-extern int npCommerce2ReadEntry0x16_8100D8E4(int a1, int a2, int a3);
+extern int npCommerce2ReadEntry0x16_8100D8E4(const NpCommerce2Item *result, int index, NpCommerce2Entry *entry);
 typedef struct NpCommerce2DatesRow {
 	SceNpCommerce2CommonData commonData;
 	const char *recordId;
@@ -1410,7 +1393,6 @@ typedef struct NpCommerce2BigRow {
 	SceUInt64 dateA;
 	SceUInt64 dateB;
 	SceUInt32 flagA;
-	SceUInt32 padding2;
 	SceUInt64 dateC;
 	SceUInt64 dateD;
 	SceUInt32 valueD;
@@ -1431,7 +1413,6 @@ typedef struct NpCommerce2BigRow {
 	SceUInt32 mark;
 	const char *textJ;
 	const char *textK;
-	SceUInt32 padding3;
 	SceUInt64 rawC;
 	SceUInt32 countOfB;
 	SceUInt32 valueG;
@@ -1465,128 +1446,96 @@ extern int npCommerce2UriEscape(char *out, SceSize prepare, const char *in, int 
 extern int npCommerce2AddCookie(int httpTemplate, int httpConnection, const char *cookie);
 extern int npCommerce2WriteTextField(int sending, int httpRequest, int key, const char *text, int notFirst);
 extern int npCommerce2WriteNumberField(int sending, int httpRequest, int key, SceUInt32 value, int notFirst);
-extern int npCommerce2Send_8101940E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text);
-extern int npCommerce2Send_810198B6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    int argument);
-extern int npCommerce2Send_8101961A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, int flagA, int flagB);
-extern int npCommerce2Send_8101A688(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, int result);
-/* an address as the requests send it: texts (some with their lengths) and numbers */
+extern int npCommerce2SendRemCart(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *skuId);
+extern int npCommerce2SendGetPay(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int paymentType);
+extern int npCommerce2SendPurPrev(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *password, int quickPurchase, int autoDeposit);
+extern int npCommerce2SendTopEdyRes(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *edyReceiptId, int topupResult);
+/* a card and its billing address, or an account's address, as the requests send them: the form fields
+ * the texts go to (some with their lengths) */
 typedef struct NpCommerce2Address {
-	const char *text0;
-	int length0;
-	const char *text1;
-	int length1;
-	const char *text2;
-	SceUInt32 number0;
-	SceUInt32 number1;
-	SceUInt32 number2;
-	SceUInt32 number3;
-	const char *text3;
-	const char *text4;
-	const char *text5;
-	const char *text6;
-	const char *text7;
-	int length7;
-	const char *text8;
-	int length8;
-	const char *text9;
-	int length9;
-	const char *text10;
-	int length10;
-	const char *text11;
-	int length11;
-	const char *text12;
-	int length12;
+	const char *paymentMethodId;
+	int paymentMethodIdLength;
+	const char *holderName;
+	int holderNameLength;
+	const char *cardNumber;
+	SceUInt32 startYear;
+	SceUInt32 startMonth;
+	SceUInt32 expireYear;
+	SceUInt32 expireMonth;
+	const char *securityCode;
+	const char *issueNumber;
+	const char *phoneNumber;
+	const char *cpfNumber;
+	const char *address1;
+	int address1Length;
+	const char *address2;
+	int address2Length;
+	const char *address3;
+	int address3Length;
+	const char *city;
+	int cityLength;
+	const char *province;
+	int provinceLength;
+	const char *postalCode;
+	int postalCodeLength;
 } NpCommerce2Address;
 
 extern int npCommerce2WritePrefixedField(int sending, int httpRequest, const char * const *prefixes, SceUInt32 count,
 					 int key, const char *text, int length, int notFirst);
 extern int npCommerce2WriteAddressFields(int sending, int httpRequest, SceUInt64 *total, SceUInt32 kind,
 					 const NpCommerce2Address *address, int hasFlag, int flag);
-extern int npCommerce2Send_8101A378(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendRegCC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const NpCommerce2Address *address);
-extern int npCommerce2Send_8101B9B2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendSetResAddr(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const NpCommerce2Address *address);
-extern int npCommerce2Send_8101A43E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text);
-extern int npCommerce2Send_8101A5C2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    SceUInt32 number);
-extern int npCommerce2Send_8101B2A8(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text);
-extern int npCommerce2Send_8101B560(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text);
-extern int npCommerce2Send_8101A9D6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetAddr(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *postalCode);
+extern int npCommerce2SendTopupCC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt32 topupAmount);
+extern int npCommerce2SendSetLid(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName);
+extern int npCommerce2SendVerifyOid(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *psHandle);
+extern int npCommerce2SendEventLog(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    int eventType, const char *id, const char *url);
-extern int npCommerce2Send_8101BA78(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *koreanId, const char *text);
-extern int npCommerce2Send_8101BC40(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    int flagA, int flagB);
-extern int npCommerce2Send_8101C2AC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    int flagA, int flagB);
-extern int npCommerce2Send_8101BD76(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendSetRrn(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *koreanId1, const char *koreanId2);
+extern int npCommerce2SendSetOptIn(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int scexOptIn, int affiliatesOptIn);
+extern int npCommerce2SendSetWalOpt(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int autoDeposit, int commercePassword);
+extern int npCommerce2SendAuthMaster(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const char *loginName, const char *password);
 extern int npCommerce2FormatU64(char *buf, SceSize size, SceUInt32 high, SceUInt32 low, int decimal);
-extern int npCommerce2Send_8101C818(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    int unused, SceUInt32 high, SceUInt32 low);
-extern int npCommerce2Send_8101C8F4(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt32 transactionIdHigh, SceUInt32 transactionIdLow);
+extern int npCommerce2SendGetSrvs(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    SceUInt32 startPosition, SceUInt32 maxCount);
-extern int npCommerce2Send_8101C9F2(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, SceUInt32 startPosition, SceUInt32 maxCount);
-extern int npCommerce2Send_8101CB3C(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, SceUInt32 startPosition, SceUInt32 maxCount);
-extern int npCommerce2Send_8101CE02(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const NpCommerce2Address *address, int flag);
+extern int npCommerce2SendGetSrvDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *serviceId, SceUInt32 startPosition, SceUInt32 maxCount);
+extern int npCommerce2SendGetSubscr(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *serviceId, SceUInt32 startPosition, SceUInt32 maxCount);
+extern int npCommerce2SendVerifyMasterBill(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const NpCommerce2Address *address, int save);
 extern int npCommerce2WriteListField(int sending, int httpRequest, int key, const char * const *list, SceUInt32 count,
 				     char *buf, SceSize maxLength, int repeatFirst, int notFirst);
-extern int npCommerce2Send_8101CECC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
-extern int npCommerce2Send_8101D2B0(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetEpw(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendVerifyBill(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const NpCommerce2Address *address);
-extern int npCommerce2Send_8101CFDE(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char * const *list, SceUInt32 count);
-extern int npCommerce2Send_8101D376(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetProdList(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char * const *productIds, SceUInt32 productCount);
+extern int npCommerce2SendGetProdIds(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const char *contentId, const char *fileId);
-extern int npCommerce2Send_81018D02(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetCat(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const char *categoryId, const char * const *rewardIds, int hasRewards,
 				    SceUInt32 startPosition, SceUInt32 maxCount);
-extern int npCommerce2Send_81018EF8(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetProd(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const char *categoryId, const char *productId, const char * const *rewardIds,
 				    int hasRewards);
-extern int npCommerce2Send_8101AF1E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendGetCountries(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    SceUInt32 version);
-extern int npCommerce2Send_81019254(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendAddCart(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const char * const *skuIds, SceUInt32 skuCount, const char * const *rewardIds,
 				    SceUInt32 rewardCount);
-extern int npCommerce2Send_8101A7BE(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *voucherCode, const char *text1, const char *text2, int flag);
-extern int npCommerce2Send_8101B06C(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *first, const char *second, SceUInt32 number, const char *text,
-				    int textLength);
-extern int npCommerce2Send_8101B70C(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *first, int firstLength, const char *second, int secondLength,
-				    const char *third, const char *fourth, int sex);
-extern int npCommerce2Send_8101BEBC(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, int flagA, int flagB, int flagC, SceUInt32 number);
-extern int npCommerce2Send_8101C0B4(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, const char *account);
-extern int npCommerce2WriteTransactionCriteria(int sending, int httpRequest, SceUInt64 *total, const char *text,
-					       SceUInt32 number1, SceUInt32 number2, SceUInt32 number3,
-					       SceUInt32 number4, SceUInt32 number5, SceUInt32 number6, int number7);
-extern int npCommerce2Send_8101C722(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *text, SceUInt32 number1, SceUInt32 number2, SceUInt32 number3,
-				    SceUInt32 number4, SceUInt32 number5, SceUInt32 number6, int number7);
-extern int npCommerce2Send_8101D10A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char * const *list, SceUInt32 count, SceUInt32 startPosition,
-				    SceUInt32 maxCount, SceUInt32 number);
-extern int npCommerce2Send_8101D4B6(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char *accountName);
-extern int npCommerce2Send_8101D604(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    int unused, SceUInt64 first, SceUInt64 second);
-extern int npCommerce2Send_81019998(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-				    const char * const *list, SceUInt32 count, const char *text1, const char *text2,
-				    SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 number, int flag);
+extern int npCommerce2SendVchrRedPrev(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *voucherCode1, const char *voucherCode2, const char *voucherCode3, int autoDeposit);
+extern int npCommerce2SendSetCred(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName, const char *password, SceUInt32 securityQuestion, const char *securityAnswer, int answerLength);
+extern int npCommerce2SendSetName(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *firstName, int firstNameLength, const char *lastName, int lastNameLength, const char *firstNameAscii, const char *lastNameAscii, int sex);
+extern int npCommerce2SendSetSubCtrl(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *subLoginName, int contentRating, int chatControl, int spendingLimitFlag, SceUInt32 spendingLimit);
+extern int npCommerce2SendResetSubPass(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *subLoginName, const char *password);
+extern int npCommerce2WriteTransactionCriteria(int sending, int httpRequest, SceUInt64 *total, const char *loginName, SceUInt32 fromYear, SceUInt32 fromMonth, SceUInt32 fromDay, SceUInt32 toYear, SceUInt32 toMonth, SceUInt32 toDay, int timezone);
+extern int npCommerce2SendGetTranHist(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName, SceUInt32 fromYear, SceUInt32 fromMonth, SceUInt32 fromDay, SceUInt32 toYear, SceUInt32 toMonth, SceUInt32 toDay, int timezone);
+extern int npCommerce2SendRecomProds(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char * const *productIds, SceUInt32 productCount, SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 recommendationType);
+extern int npCommerce2SendSetAccountLang(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *language);
+extern int npCommerce2SendCancelOrder(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt64 transactionId, SceUInt64 orderItemId);
+extern int npCommerce2SendGetDrm(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char * const *skuIds, SceUInt32 skuCount, const char *serviceId, const char *rewardIds, SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 drmContentType, int autoDownload);
 /* a search condition: the index of the field it names and its value with the length */
 typedef struct NpCommerce2SearchEntry {
 	SceUInt32 field;
@@ -1597,7 +1546,7 @@ typedef struct NpCommerce2SearchEntry {
 extern int npCommerce2WriteSearchFields(int sending, int httpRequest, SceUInt64 *total, SceUInt32 mode,
 					SceUInt32 startPosition, SceUInt32 maxCount,
 					const NpCommerce2SearchEntry *entries, SceUInt32 count);
-extern int npCommerce2Send_8101AE3E(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
+extern int npCommerce2SendSrchProd(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    SceUInt32 startPosition, SceUInt32 maxCount, const NpCommerce2SearchEntry *entries,
 				    SceUInt32 count, int unused);
 extern int npCommerce2GetEnvironmentName(char *buf, SceSize len);
@@ -1606,7 +1555,7 @@ extern int npCommerce2CreateHttpRequest(int httpTemplate, int mode, int type, co
 					int unused, int *httpConnection, int *httpRequest,
 					SceULong64 contentLength);
 extern int npCommerce2SendHttpRequest(int httpRequest, const void *data, SceSize size);
-extern int npCommerce2Send_81018C7A(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
+extern int npCommerce2SendDelSess(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest);
 extern SceUInt64 sceNetNtohll(SceUInt64 net64);
 extern int npCommerce2FindNestedRecord(const char *data, SceSize size, SceUInt16 tag, SceUInt16 *length,
 				       SceUInt32 *count, int partial);
@@ -1659,8 +1608,10 @@ extern int npCommerce2GetEnvironment(void);
 /* the retail build has no function for it: the callers read the setting */
 #define npCommerce2GetEnvironment()	g_environmentType
 #endif
+#if FW_DEVKIT
 extern char g_shortText[0x39];
 extern char g_longText[0xFA1];
+#endif
 extern int npCommerce2CreateReqGetProd(SceUInt32 ctxId, SceUInt32 *reqId);
 extern int npCommerce2GetGameProductInfoOfProductResult(const SceNpCommerce2GetProductInfoResult *result,
 							SceNpCommerce2GameProductInfo *gameProductInfo);

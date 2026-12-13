@@ -81,178 +81,178 @@
 #define NP_COMMERCE2_START_REQUEST(name, send, extra, after)					\
 	NP_COMMERCE2_START_REQUEST_EX(name, send, ctx->mode, 1, 1, (extra), after)
 
-int npCommerce2Start_8100673A(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100673A, npCommerce2Send_8101940E, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartRemCart(SceUInt32 reqId, int skuId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartRemCart, npCommerce2SendRemCart, NP_COMMERCE2_ARGS(skuId), )
 
-int npCommerce2Start_81006880(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81006880, npCommerce2Send_8101950A, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartClearCart(SceUInt32 reqId, int ignored)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartClearCart, npCommerce2SendClearCart, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_810069C0(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810069C0, npCommerce2Send_81019592, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetCart(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetCart, npCommerce2SendGetCart, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81006B0E(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81006B0E, npCommerce2Send_8101961A, NP_COMMERCE2_ARGS(a2, a3, a4), )
+int npCommerce2StartPurPrev(SceUInt32 reqId, int password, int quickPurchase, int autoDeposit)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartPurPrev, npCommerce2SendPurPrev, NP_COMMERCE2_ARGS(password, quickPurchase, autoDeposit), )
 
-int npCommerce2Start_81006C64(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81006C64, npCommerce2Send_810197A6, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetCC(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetCC, npCommerce2SendGetCC, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81006DA4(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81006DA4, npCommerce2Send_8101982E, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetProv(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetProv, npCommerce2SendGetProv, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81006F00(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81006F00, npCommerce2Send_810198B6, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartGetPay(SceUInt32 reqId, int paymentType, int ignored)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetPay, npCommerce2SendGetPay, NP_COMMERCE2_ARGS(paymentType), )
 
-int npCommerce2Start_810071EA(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810071EA, npCommerce2Send_81019BEC, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetBill(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetBill, npCommerce2SendGetBill, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_8100732A(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100732A, npCommerce2Send_8101A378, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartRegCC(SceUInt32 reqId, int address)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartRegCC, npCommerce2SendRegCC, NP_COMMERCE2_ARGS(address), )
 
-int npCommerce2Start_81007470(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81007470, npCommerce2Send_8101A43E, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartGetAddr(SceUInt32 reqId, int postalCode)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetAddr, npCommerce2SendGetAddr, NP_COMMERCE2_ARGS(postalCode), )
 
-int npCommerce2Start_810075B6(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810075B6, npCommerce2Send_8101A53A, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetWal(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetWal, npCommerce2SendGetWal, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81007704(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81007704, npCommerce2Send_8101A5C2, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartTopupCC(SceUInt32 reqId, int topupAmount)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartTopupCC, npCommerce2SendTopupCC, NP_COMMERCE2_ARGS(topupAmount), )
 
-int npCommerce2Start_8100784A(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100784A, npCommerce2Send_8101A688, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartTopEdyRes(SceUInt32 reqId, int edyReceiptId, int topupResult)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartTopEdyRes, npCommerce2SendTopEdyRes, NP_COMMERCE2_ARGS(edyReceiptId, topupResult), )
 
-int npCommerce2Start_81007B04(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81007B04, npCommerce2Send_8101A9D6, NP_COMMERCE2_ARGS(a2, a3, a4), )
+int npCommerce2StartEventLog(SceUInt32 reqId, int eventType, int id, int url)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartEventLog, npCommerce2SendEventLog, NP_COMMERCE2_ARGS(eventType, id, url), )
 
-int npCommerce2Start_810080AE(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810080AE, npCommerce2Send_8101AFE4, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetSecQ(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetSecQ, npCommerce2SendGetSecQ, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81008358(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008358, npCommerce2Send_8101B2A8, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartSetLid(SceUInt32 reqId, int loginName)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetLid, npCommerce2SendSetLid, NP_COMMERCE2_ARGS(loginName), )
 
-int npCommerce2Start_8100849E(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100849E, npCommerce2Send_8101B3CC, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartUpdPass(SceUInt32 reqId, int newPassword, int currentPassword, int ignored)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartUpdPass, npCommerce2SendUpdPass, NP_COMMERCE2_ARGS(newPassword, currentPassword), )
 
-int npCommerce2Start_81008606(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008606, npCommerce2Send_8101B560, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartVerifyOid(SceUInt32 reqId, int psHandle)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartVerifyOid, npCommerce2SendVerifyOid, NP_COMMERCE2_ARGS(psHandle), )
 
-int npCommerce2Start_8100874C(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100874C, npCommerce2Send_8101B684, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetName(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetName, npCommerce2SendGetName, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81008A0A(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008A0A, npCommerce2Send_8101B9B2, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartSetResAddr(SceUInt32 reqId, int address)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetResAddr, npCommerce2SendSetResAddr, NP_COMMERCE2_ARGS(address), )
 
-int npCommerce2Start_81008B50(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008B50, npCommerce2Send_8101BA78, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartSetRrn(SceUInt32 reqId, int koreanId1, int koreanId2)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetRrn, npCommerce2SendSetRrn, NP_COMMERCE2_ARGS(koreanId1, koreanId2), )
 
-int npCommerce2Start_81008C9C(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008C9C, npCommerce2Send_8101BBB8, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetOptIn(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetOptIn, npCommerce2SendGetOptIn, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_81008DDC(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008DDC, npCommerce2Send_8101BC40, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartSetOptIn(SceUInt32 reqId, int scexOptIn, int affiliatesOptIn)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetOptIn, npCommerce2SendSetOptIn, NP_COMMERCE2_ARGS(scexOptIn, affiliatesOptIn), )
 
-int npCommerce2Start_81008F28(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81008F28, npCommerce2Send_8101BD76, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartAuthMaster(SceUInt32 reqId, int loginName, int password)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartAuthMaster, npCommerce2SendAuthMaster, NP_COMMERCE2_ARGS(loginName, password), )
 
-int npCommerce2Start_810092EE(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810092EE, npCommerce2Send_8101C224, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetWalOpt(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetWalOpt, npCommerce2SendGetWalOpt, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_8100942E(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100942E, npCommerce2Send_8101C2AC, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartSetWalOpt(SceUInt32 reqId, int autoDeposit, int commercePassword)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetWalOpt, npCommerce2SendSetWalOpt, NP_COMMERCE2_ARGS(autoDeposit, commercePassword), )
 
-int npCommerce2Start_8100957A(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100957A, npCommerce2Send_8101C3E2, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartSubmitReg(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSubmitReg, npCommerce2SendSubmitReg, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_8100999A(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100999A, npCommerce2Send_8101C818, NP_COMMERCE2_ARGS(a2, a3, a4), )
+int npCommerce2StartGetTranDetail(SceUInt32 reqId, int unused, int transactionIdHigh, int transactionIdLow)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetTranDetail, npCommerce2SendGetTranDetail, NP_COMMERCE2_ARGS(unused, transactionIdHigh, transactionIdLow), )
 
-int npCommerce2Start_81009AE2(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81009AE2, npCommerce2Send_8101C8F4, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartGetSrvs(SceUInt32 reqId, int startPosition, int maxCount)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetSrvs, npCommerce2SendGetSrvs, NP_COMMERCE2_ARGS(startPosition, maxCount), )
 
-int npCommerce2Start_81009C2E(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81009C2E, npCommerce2Send_8101C9F2, NP_COMMERCE2_ARGS(a2, a3, a4), )
+int npCommerce2StartGetSrvDetail(SceUInt32 reqId, int serviceId, int startPosition, int maxCount)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetSrvDetail, npCommerce2SendGetSrvDetail, NP_COMMERCE2_ARGS(serviceId, startPosition, maxCount), )
 
-int npCommerce2Start_81009D84(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81009D84, npCommerce2Send_8101CB3C, NP_COMMERCE2_ARGS(a2, a3, a4), )
+int npCommerce2StartGetSubscr(SceUInt32 reqId, int serviceId, int startPosition, int maxCount)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetSubscr, npCommerce2SendGetSubscr, NP_COMMERCE2_ARGS(serviceId, startPosition, maxCount), )
 
-int npCommerce2Start_81009EDA(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81009EDA, npCommerce2Send_8101940E, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartChangeSubscr(SceUInt32 reqId, int skuId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartChangeSubscr, npCommerce2SendRemCart, NP_COMMERCE2_ARGS(skuId), )
 
-int npCommerce2Start_8100A020(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100A020, npCommerce2Send_8101940E, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartCancelSubscr(SceUInt32 reqId, int skuId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartCancelSubscr, npCommerce2SendRemCart, NP_COMMERCE2_ARGS(skuId), )
 
-int npCommerce2Start_8100A166(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100A166, npCommerce2Send_8101982E, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetCnslAct(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetCnslAct, npCommerce2SendGetProv, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_8100A4B6(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100A4B6, npCommerce2Send_8101CE02, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartVerifyMasterBill(SceUInt32 reqId, int address, int save)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartVerifyMasterBill, npCommerce2SendVerifyMasterBill, NP_COMMERCE2_ARGS(address, save), )
 
-int npCommerce2Start_8100A602(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100A602, npCommerce2Send_8101CECC, NP_COMMERCE2_NO_ARGS, )
+int npCommerce2StartGetEpw(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetEpw, npCommerce2SendGetEpw, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2Start_8100A83A(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100A83A, npCommerce2Send_8101CF56, NP_COMMERCE2_NO_ARGS,
+int npCommerce2StartResetPass(SceUInt32 reqId, int ignored)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartResetPass, npCommerce2SendResetPass, NP_COMMERCE2_NO_ARGS,
 			   ctx->responseSize = 0;)
 
-int npCommerce2Start_8100A982(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100A982, npCommerce2Send_8101CFDE, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartGetProdList(SceUInt32 reqId, int productIds, int productCount)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetProdList, npCommerce2SendGetProdList, NP_COMMERCE2_ARGS(productIds, productCount), )
 
-int npCommerce2Start_8100AC38(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100AC38, npCommerce2Send_8101D2B0, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartVerifyBill(SceUInt32 reqId, int address)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartVerifyBill, npCommerce2SendVerifyBill, NP_COMMERCE2_ARGS(address), )
 
-int npCommerce2Start_8100AD7E(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100AD7E, npCommerce2Send_8101D376, NP_COMMERCE2_ARGS(a2, a3), )
+int npCommerce2StartGetProdIds(SceUInt32 reqId, int contentId, int fileId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetProdIds, npCommerce2SendGetProdIds, NP_COMMERCE2_ARGS(contentId, fileId), )
 
-int npCommerce2Start_8100AECA(SceUInt32 reqId, int a2)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100AECA, npCommerce2Send_8101D4B6, NP_COMMERCE2_ARGS(a2), )
+int npCommerce2StartSetAccountLang(SceUInt32 reqId, int language)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetAccountLang, npCommerce2SendSetAccountLang, NP_COMMERCE2_ARGS(language), )
 
 /* starters of operations that carry their arguments on to the sender */
-int npCommerce2Start_810062FA(SceUInt32 reqId, int a2, int a3, int a4, int a5, SceUInt32 a6)
-NP_COMMERCE2_START_REQUEST_EX(npCommerce2Start_810062FA, npCommerce2Send_81018D02, ctx->mode,
-			      ctx->kind != 0 || a6 <= 0x3c, 1, (NP_COMMERCE2_ARGS(a2, a3, a4, a5, a6)), )
+int npCommerce2StartGetCat(SceUInt32 reqId, int categoryId, int rewardIds, int hasRewards, int startPosition, SceUInt32 maxCount)
+NP_COMMERCE2_START_REQUEST_EX(npCommerce2StartGetCat, npCommerce2SendGetCat, ctx->mode,
+			      ctx->kind != 0 || maxCount <= 0x3c, 1, (NP_COMMERCE2_ARGS(categoryId, rewardIds, hasRewards, startPosition, maxCount)), )
 
-int npCommerce2Start_8100647A(SceUInt32 reqId, int a2, int a3, int a4, int a5)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100647A, npCommerce2Send_81018EF8, NP_COMMERCE2_ARGS(a2, a3, a4, a5), )
+int npCommerce2StartGetProd(SceUInt32 reqId, int categoryId, int productId, int rewardIds, int hasRewards)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetProd, npCommerce2SendGetProd, NP_COMMERCE2_ARGS(categoryId, productId, rewardIds, hasRewards), )
 
-int npCommerce2Start_810065DA(SceUInt32 reqId, int a2, int a3, int a4, int a5)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810065DA, npCommerce2Send_81019254, NP_COMMERCE2_ARGS(a2, a3, a4, a5), )
+int npCommerce2StartAddCart(SceUInt32 reqId, int skuIds, int skuCount, int rewardIds, int rewardCount)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartAddCart, npCommerce2SendAddCart, NP_COMMERCE2_ARGS(skuIds, skuCount, rewardIds, rewardCount), )
 
-int npCommerce2Start_81007046(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81007046, npCommerce2Send_81019998,
-			   NP_COMMERCE2_ARGS(a2, a3, a4, a5, a6, a7, a8, a9), )
+int npCommerce2StartGetDrm(SceUInt32 reqId, int skuIds, int skuCount, int serviceId, int rewardIds, int startPosition, int maxCount, int drmContentType, int autoDownload)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetDrm, npCommerce2SendGetDrm,
+			   NP_COMMERCE2_ARGS(skuIds, skuCount, serviceId, rewardIds, startPosition, maxCount, drmContentType, autoDownload), )
 
-int npCommerce2Start_810079A4(SceUInt32 reqId, int a2, int a3, int a4, int a5)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810079A4, npCommerce2Send_8101A7BE, NP_COMMERCE2_ARGS(a2, a3, a4, a5), )
+int npCommerce2StartVchrRedPrev(SceUInt32 reqId, int voucherCode1, int voucherCode2, int voucherCode3, int autoDeposit)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartVchrRedPrev, npCommerce2SendVchrRedPrev, NP_COMMERCE2_ARGS(voucherCode1, voucherCode2, voucherCode3, autoDeposit), )
 
-int npCommerce2Start_81007C5A(SceUInt32 reqId, SceUInt32 a2, int a3, int a4, int a5, int a6, int a7)
-NP_COMMERCE2_START_REQUEST_EX(npCommerce2Start_81007C5A, npCommerce2Send_8101AE3E, a2, 1, 1,
-			      (NP_COMMERCE2_ARGS(a3, a4, a5, a6, a7)), )
+int npCommerce2StartSrchProd(SceUInt32 reqId, SceUInt32 mode, int startPosition, int maxCount, int entries, int count, int unused)
+NP_COMMERCE2_START_REQUEST_EX(npCommerce2StartSrchProd, npCommerce2SendSrchProd, mode, 1, 1,
+			      (NP_COMMERCE2_ARGS(startPosition, maxCount, entries, count, unused)), )
 
-int npCommerce2Start_810081EE(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_810081EE, npCommerce2Send_8101B06C, NP_COMMERCE2_ARGS(a2, a3, a4, a5, a6), )
+int npCommerce2StartSetCred(SceUInt32 reqId, int loginName, int password, int securityQuestion, int securityAnswer, int answerLength)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetCred, npCommerce2SendSetCred, NP_COMMERCE2_ARGS(loginName, password, securityQuestion, securityAnswer, answerLength), )
 
-int npCommerce2Start_8100888C(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6, int a7, int a8)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100888C, npCommerce2Send_8101B70C,
-			   NP_COMMERCE2_ARGS(a2, a3, a4, a5, a6, a7, a8), )
+int npCommerce2StartSetName(SceUInt32 reqId, int firstName, int firstNameLength, int lastName, int lastNameLength, int firstNameAscii, int lastNameAscii, int sex)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetName, npCommerce2SendSetName,
+			   NP_COMMERCE2_ARGS(firstName, firstNameLength, lastName, lastNameLength, firstNameAscii, lastNameAscii, sex), )
 
-int npCommerce2Start_81009074(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_81009074, npCommerce2Send_8101BEBC, NP_COMMERCE2_ARGS(a2, a3, a4, a5, a6), )
+int npCommerce2StartSetSubCtrl(SceUInt32 reqId, int subLoginName, int contentRating, int chatControl, int spendingLimitFlag, int spendingLimit)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartSetSubCtrl, npCommerce2SendSetSubCtrl, NP_COMMERCE2_ARGS(subLoginName, contentRating, chatControl, spendingLimitFlag, spendingLimit), )
 
-int npCommerce2Start_810091DE(SceUInt32 reqId, int a2, int a3)
-NP_COMMERCE2_START_REQUEST_EX(npCommerce2Start_810091DE, npCommerce2Send_8101C0B4, ctx->mode, 1, 0,
-			      (NP_COMMERCE2_ARGS(a2, a3)), )
+int npCommerce2StartResetSubPass(SceUInt32 reqId, int subLoginName, int password)
+NP_COMMERCE2_START_REQUEST_EX(npCommerce2StartResetSubPass, npCommerce2SendResetSubPass, ctx->mode, 1, 0,
+			      (NP_COMMERCE2_ARGS(subLoginName, password)), )
 
-int npCommerce2Start_8100AACE(SceUInt32 reqId, int a2, int a3, int a4, int a5, int a6)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100AACE, npCommerce2Send_8101D10A, NP_COMMERCE2_ARGS(a2, a3, a4, a5, a6), )
+int npCommerce2StartRecomProds(SceUInt32 reqId, int productIds, int productCount, int startPosition, int maxCount, int recommendationType)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartRecomProds, npCommerce2SendRecomProds, NP_COMMERCE2_ARGS(productIds, productCount, startPosition, maxCount, recommendationType), )
 
-int npCommerce2Start_8100A38E(SceUInt32 reqId, int a2, int a3, int a4)
-NP_COMMERCE2_START_REQUEST_EX(npCommerce2Start_8100A38E, npCommerce2Send_8101CC88, ctx->mode, 1, 0,
-			      (NP_COMMERCE2_ARGS(a2, a3, a4)), )
+int npCommerce2StartVerifySecAns(SceUInt32 reqId, int securityQuestion, int securityAnswer, int answerLength)
+NP_COMMERCE2_START_REQUEST_EX(npCommerce2StartVerifySecAns, npCommerce2SendVerifySecAns, ctx->mode, 1, 0,
+			      (NP_COMMERCE2_ARGS(securityQuestion, securityAnswer, answerLength)), )
 
-int npCommerce2Start_8100B010(SceUInt32 reqId, int a2, SceUInt64 a3, SceUInt64 a4)
-NP_COMMERCE2_START_REQUEST(npCommerce2Start_8100B010, npCommerce2Send_8101D604, NP_COMMERCE2_ARGS(a2, a3, a4), )
+int npCommerce2StartCancelOrder(SceUInt32 reqId, int unused, SceUInt64 transactionId, SceUInt64 orderItemId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartCancelOrder, npCommerce2SendCancelOrder, NP_COMMERCE2_ARGS(unused, transactionId, orderItemId), )
 
 /* the starter of the session request: the shell's when the context talks to it, the store's otherwise */
-int npCommerce2Start_810060CE(SceUInt32 reqId)
+int npCommerce2StartDelSess(SceUInt32 reqId)
 {
 	NpCommerce2Context *ctx = NULL;
 	NpCommerce2Context *c;
@@ -321,7 +321,7 @@ int npCommerce2Start_810060CE(SceUInt32 reqId)
 				c = plain;
 				if (npCommerce2GetSystemTime(&now) >= 0 && now - c->lastRequestTime >= 10000000)
 					npCommerce2RenewConnection(c->httpTemplate, &c->httpConnection, 10000000);
-				ret = npCommerce2Send_81018C7A(plain->mode, plain->httpTemplate, &plain->httpConnection,
+				ret = npCommerce2SendDelSess(plain->mode, plain->httpTemplate, &plain->httpConnection,
 							       req->type, &req->httpRequest);
 				if (ret >= 0) {
 					npCommerce2GetSystemTime(&plain->lastRequestTime);
@@ -343,16 +343,16 @@ int npCommerce2Start_810060CE(SceUInt32 reqId)
 }
 
 /* the starter of the request that names the API version the account needs */
-int npCommerce2Start_81007DC4(SceUInt32 reqId)
-NP_COMMERCE2_START_REQUEST_X(npCommerce2Start_81007DC4, npCommerce2Send_8101AF1E, ctx->mode, 1, 0,
+int npCommerce2StartGetCountries(SceUInt32 reqId)
+NP_COMMERCE2_START_REQUEST_X(npCommerce2StartGetCountries, npCommerce2SendGetCountries, ctx->mode, 1, 0,
 			     int apiVersion;, , ret = npCommerce2GetApiVersion(ctx, &apiVersion),
 			     (NP_COMMERCE2_ARGS(apiVersion)), )
 
 /* the starter of the request that tells the account's name; without a name it asks the account */
-int npCommerce2Start_810097E0(SceUInt32 reqId, int a2, const char *a3, int a4, int a5, int a6, int a7, int a8,
-			      int a9, int a10)
-NP_COMMERCE2_START_REQUEST_X(npCommerce2Start_810097E0, npCommerce2Send_8101C722, ctx->mode, 1, 1,
+int npCommerce2StartGetTranHist(SceUInt32 reqId, int hasLoginName, const char *loginName, int fromYear, int fromMonth, int fromDay, int toYear, int toMonth,
+			      int toDay, int timezone)
+NP_COMMERCE2_START_REQUEST_X(npCommerce2StartGetTranHist, npCommerce2SendGetTranHist, ctx->mode, 1, 1,
 			     char npId[68]; const char *name;,
-			     if (a2 != 0) name = a3; else { ret = npCommerce2GetNpId(ctx, npId, 0, 0); name = npId; },
+			     if (hasLoginName != 0) name = loginName; else { ret = npCommerce2GetNpId(ctx, npId, 0, 0); name = npId; },
 			     ,
-			     (NP_COMMERCE2_ARGS(name, a4, a5, a6, a7, a8, a9, a10)), )
+			     (NP_COMMERCE2_ARGS(name, fromYear, fromMonth, fromDay, toYear, toMonth, toDay, timezone)), )

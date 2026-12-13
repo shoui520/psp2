@@ -21,7 +21,7 @@ static const int s_disableEvents[NP_COMMERCE2_SHELL_EVENT_NUM] = {	/* 0x81026060
 
 SceKernelLwMutexWork g_shellLock;		/* 0x810270B8 */
 
-int npCommerce2_81017DCC(void)
+int npCommerce2InitShellEvents(void)
 {
 	int ret;
 	SceUInt32 i;
@@ -63,7 +63,7 @@ fail:
 	return ret;
 }
 
-void npCommerce2_81017EF8(int a1)
+void npCommerce2TermShellEvents(int ignored)
 {
 	SceUInt32 i;
 

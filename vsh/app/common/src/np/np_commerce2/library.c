@@ -15,7 +15,7 @@ int sceNpCommerce2Init(void)
 	void *base;
 	char environment[20];
 	int ret;
-	int a2;
+	int npCommonValue;
 	int result;
 
 	if (g_libInitialized != 0) {
@@ -31,9 +31,9 @@ int sceNpCommerce2Init(void)
 				if (g_heap != NULL) {
 					ret = sceNpCommonGetNpEnviroment(environment);
 					if (ret >= 0) {
-						a2 = SceNpCommon_F585C86C();
+						npCommonValue = SceNpCommon_F585C86C();
 						SceNpCommon_187C0A8D(&value);
-						ret = npCommerce2Initialize(environment, a2, value);
+						ret = npCommerce2Initialize(environment, npCommonValue, value);
 						if (ret >= 0) {
 							g_libInitialized = 1;
 							result = 0;
@@ -162,16 +162,16 @@ int SceNpCommerce2_624B7A50(void)
 	return npCommerce2ShellOp00();
 }
 
-int SceNpCommerce2_145137BE(int a1)
+int SceNpCommerce2_145137BE(int value)
 {
-	return npCommerce2ShellOp01(a1);
+	return npCommerce2ShellOp01(value);
 }
 
-int SceNpCommerce2_BC89C4D3(int a1)
+int SceNpCommerce2_BC89C4D3(int version)
 {
 	int mode;
 
-	switch (a1) {
+	switch (version) {
 	case 1:
 		mode = 2;
 		break;
