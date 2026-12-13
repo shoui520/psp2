@@ -8,6 +8,7 @@ psp2_module(vs0_vsh_shell_ime_plugin KIND user COMPILER snc SOURCES
 	framework/ime_resource.cpp
 	framework/ime_symbols.cpp
 	framework/ime_candidate_list.cpp
+	framework/ime_string.cpp
 	framework/ime_framework.cpp
 	framework/ime_key_listener.cpp
 	framework/ime_unit.cpp

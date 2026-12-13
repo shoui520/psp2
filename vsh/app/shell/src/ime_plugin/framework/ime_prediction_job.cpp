@@ -31,7 +31,7 @@ int SceImePredictionJobItem::Run()
 	if (m_keyHandler->StartPrediction() != 0)
 		return 0;
 
-	ImeCandidateEntry entry = { ImeString(90), 0 };
+	ImeCandidateEntry entry;
 
 	for (int i = 0; i < 100; ++i) {
 		if (IsCanceled())

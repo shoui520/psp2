@@ -8,8 +8,6 @@ void *sce_paf_memset(void *dst, int c, size_t n);
 void *sce_paf_memcpy(void *dst, const void *src, size_t n);
 }
 
-namespace {
-
 enum {
 	IWNN_CACHE_BLOCK_SIZE = 1024,
 	IWNN_MIN_CACHED_FILE_SIZE = 307200
@@ -46,62 +44,54 @@ struct ImeIwnnPrefetchState {
 	int retryCount;
 };
 
-static ImeIwnnCachePool *g_primaryPool = NULL;
-static ImeIwnnCachePool *g_secondaryPool = NULL;
+ImeIwnnCachePool *g_imeIwnnPrimaryPool = NULL;
+ImeIwnnCachePool *g_imeIwnnSecondaryPool = NULL;
 static SceKernelLwMutexWork g_iwnnFileMutex;
 
-static inline void DetachPoolBlocks(ImeIwnnCachePool *pool)
-{
-	uint16_t count = pool->numBlocks;
-	for (int i = 0; i < count; ++i) {
-		ImeIwnnCacheBlock *blk = &pool->blocks[i];
-		if (blk->next != NULL)
-			blk->next->prev = blk->prev;
-		if (blk->prev != NULL)
-			blk->prev->next = blk->next;
-		if (blk == g_primaryPool->head) {
-			g_primaryPool->head = blk->next;
-			if (blk->next != NULL)
-				blk->next->prev = NULL;
-		}
-		if (blk == g_primaryPool->tail) {
-			g_primaryPool->tail = (blk->next != NULL) ? blk->next : blk->prev;
-		}
-		if (blk->slotPtr != NULL) {
-			*blk->slotPtr = NULL;
-			blk->slotPtr = NULL;
-		}
-	}
-}
+namespace {
 
-static void MoveBlockToHead(ImeIwnnCacheBlock *blk)
+static inline void MoveBlockToHead(ImeIwnnCacheBlock *blk)
 {
-	if (blk == g_primaryPool->tail) {
-		g_primaryPool->tail = (blk->next != NULL) ? blk->next : blk->prev;
+	if (blk == g_imeIwnnPrimaryPool->tail) {
+		if (blk->next != NULL)
+			g_imeIwnnPrimaryPool->tail = blk->next;
+		else
+			g_imeIwnnPrimaryPool->tail = blk->prev;
 	}
-	if (blk != g_primaryPool->head) {
+	if (blk != g_imeIwnnPrimaryPool->head) {
 		if (blk->next != NULL)
 			blk->next->prev = blk->prev;
 		if (blk->prev != NULL)
 			blk->prev->next = blk->next;
-		g_primaryPool->head->prev = blk;
+		g_imeIwnnPrimaryPool->head->prev = blk;
 		blk->prev = NULL;
-		blk->next = g_primaryPool->head;
-		g_primaryPool->head = blk;
+		blk->next = g_imeIwnnPrimaryPool->head;
+		g_imeIwnnPrimaryPool->head = blk;
 	}
 }
 
-static inline ImeIwnnCacheBlock *AcquireTailBlockForFile(ImeIwnnFileHandle *fh, int blockIdx)
+static inline void DetachBlock(ImeIwnnCacheBlock *blk)
 {
-	ImeIwnnCacheBlock *blk = g_primaryPool->tail;
-	MoveBlockToHead(blk);
+	if (blk->next != NULL)
+		blk->next->prev = blk->prev;
+	if (blk->prev != NULL)
+		blk->prev->next = blk->next;
+	if (blk == g_imeIwnnPrimaryPool->head) {
+		ImeIwnnCacheBlock *next = blk->next;
+		g_imeIwnnPrimaryPool->head = next;
+		if (next != NULL)
+			next->prev = NULL;
+	}
+	if (blk == g_imeIwnnPrimaryPool->tail) {
+		if (blk->next != NULL)
+			g_imeIwnnPrimaryPool->tail = blk->next;
+		else
+			g_imeIwnnPrimaryPool->tail = blk->prev;
+	}
 	if (blk->slotPtr != NULL) {
 		*blk->slotPtr = NULL;
 		blk->slotPtr = NULL;
 	}
-	fh->blockSlots[blockIdx] = blk;
-	blk->slotPtr = &fh->blockSlots[blockIdx];
-	return blk;
 }
 
 } // namespace
@@ -122,26 +112,25 @@ int ImeIwnnFileInitPool(void *mem, int size)
 		(reinterpret_cast<uintptr_t>(mem) +
 		 16 * static_cast<uint16_t>(size / IWNN_CACHE_BLOCK_SIZE) + 15 +
 		 IWNN_CACHE_BLOCK_SIZE) &
-		~0x3FFu;
+		static_cast<uintptr_t>(-IWNN_CACHE_BLOCK_SIZE);
 	int avail = size - static_cast<int>(alignedData - reinterpret_cast<uintptr_t>(mem));
 	uint16_t count = static_cast<uint16_t>(avail / IWNN_CACHE_BLOCK_SIZE);
 
 	pool->totalSize = size;
 	pool->numBlocks = count;
-	g_primaryPool = pool;
+	g_imeIwnnPrimaryPool = pool;
 	pool->head = &pool->blocks[0];
-	pool->tail = &pool->blocks[0];
+	g_imeIwnnPrimaryPool->tail = &g_imeIwnnPrimaryPool->blocks[0];
 
 	for (int i = 0; i < count; ++i) {
-		ImeIwnnCacheBlock *blk = &pool->blocks[i];
-		blk->data = reinterpret_cast<void *>(alignedData);
-		blk->slotPtr = NULL;
-		blk->prev = (i > 0) ? &pool->blocks[i - 1] : NULL;
-		blk->next = &pool->blocks[i + 1];
+		g_imeIwnnPrimaryPool->blocks[i].data = reinterpret_cast<void *>(alignedData);
+		g_imeIwnnPrimaryPool->blocks[i].slotPtr = NULL;
+		g_imeIwnnPrimaryPool->blocks[i].prev = &g_imeIwnnPrimaryPool->blocks[i - 1];
+		g_imeIwnnPrimaryPool->blocks[i].next = &g_imeIwnnPrimaryPool->blocks[i + 1];
 		alignedData += IWNN_CACHE_BLOCK_SIZE;
 	}
-	if (count > 0)
-		pool->blocks[count - 1].next = NULL;
+	g_imeIwnnPrimaryPool->blocks[0].prev = NULL;
+	g_imeIwnnPrimaryPool->blocks[count - 1].next = NULL;
 
 	sceKernelCreateLwMutex(&g_iwnnFileMutex, "SceImeIWnnFile", 0, 0, NULL);
 	return count;
@@ -149,7 +138,7 @@ int ImeIwnnFileInitPool(void *mem, int size)
 
 int ImeIwnnFileAttachSecondaryPool(void *mem, int size)
 {
-	if (g_primaryPool == NULL)
+	if (g_imeIwnnPrimaryPool == NULL)
 		return -1;
 
 	ImeIwnnCachePool *pool = static_cast<ImeIwnnCachePool *>(mem);
@@ -157,39 +146,38 @@ int ImeIwnnFileAttachSecondaryPool(void *mem, int size)
 		(reinterpret_cast<uintptr_t>(mem) +
 		 16 * static_cast<uint16_t>(size / IWNN_CACHE_BLOCK_SIZE) + 15 +
 		 IWNN_CACHE_BLOCK_SIZE) &
-		~0x3FFu;
+		static_cast<uintptr_t>(-IWNN_CACHE_BLOCK_SIZE);
 	int avail = size - static_cast<int>(alignedData - reinterpret_cast<uintptr_t>(mem));
 	uint16_t count = static_cast<uint16_t>(avail / IWNN_CACHE_BLOCK_SIZE);
 
 	pool->numBlocks = count;
-	g_secondaryPool = pool;
+	g_imeIwnnSecondaryPool = pool;
 
 	for (int i = 0; i < count; ++i) {
-		ImeIwnnCacheBlock *blk = &pool->blocks[i];
-		blk->data = reinterpret_cast<void *>(alignedData);
-		blk->slotPtr = NULL;
-		blk->prev = &pool->blocks[i - 1];
-		blk->next = &pool->blocks[i + 1];
+		g_imeIwnnSecondaryPool->blocks[i].data = reinterpret_cast<void *>(alignedData);
+		g_imeIwnnSecondaryPool->blocks[i].slotPtr = NULL;
+		g_imeIwnnSecondaryPool->blocks[i].prev = &g_imeIwnnSecondaryPool->blocks[i - 1];
+		g_imeIwnnSecondaryPool->blocks[i].next = &g_imeIwnnSecondaryPool->blocks[i + 1];
 		alignedData += IWNN_CACHE_BLOCK_SIZE;
 	}
-	if (count > 0)
-		pool->blocks[count - 1].next = NULL;
+	g_imeIwnnSecondaryPool->blocks[count - 1].next = NULL;
 
-	ImeIwnnCacheBlock *last = g_primaryPool->tail;
+	ImeIwnnCacheBlock *last = g_imeIwnnPrimaryPool->tail;
 	while (last->next != NULL)
 		last = last->next;
-	pool->blocks[0].prev = last;
-	last->next = &pool->blocks[0];
+	g_imeIwnnSecondaryPool->blocks[0].prev = last;
+	last->next = &g_imeIwnnSecondaryPool->blocks[0];
 	return count;
 }
 
 void *ImeIwnnFileDestroyPool()
 {
 	sceKernelDeleteLwMutex(&g_iwnnFileMutex);
-	ImeIwnnCachePool *pool = g_primaryPool;
-	if (pool != NULL && g_secondaryPool == NULL) {
-		DetachPoolBlocks(pool);
-		g_primaryPool = NULL;
+	if (g_imeIwnnPrimaryPool != NULL && g_imeIwnnSecondaryPool == NULL) {
+		for (int i = 0; i < g_imeIwnnPrimaryPool->numBlocks; ++i)
+			DetachBlock(&g_imeIwnnPrimaryPool->blocks[i]);
+		ImeIwnnCachePool *pool = g_imeIwnnPrimaryPool;
+		g_imeIwnnPrimaryPool = NULL;
 		return pool;
 	}
 	return NULL;
@@ -198,10 +186,11 @@ void *ImeIwnnFileDestroyPool()
 void *ImeIwnnFileDetachSecondaryPool()
 {
 	sceKernelLockLwMutex(&g_iwnnFileMutex, 1, NULL);
-	ImeIwnnCachePool *pool = g_secondaryPool;
-	if (pool != NULL) {
-		DetachPoolBlocks(pool);
-		g_secondaryPool = NULL;
+	if (g_imeIwnnSecondaryPool != NULL) {
+		for (int i = 0; i < g_imeIwnnSecondaryPool->numBlocks; ++i)
+			DetachBlock(&g_imeIwnnSecondaryPool->blocks[i]);
+		ImeIwnnCachePool *pool = g_imeIwnnSecondaryPool;
+		g_imeIwnnSecondaryPool = NULL;
 		sceKernelUnlockLwMutex(&g_iwnnFileMutex, 1);
 		return pool;
 	}
@@ -215,23 +204,34 @@ int ImeIwnnFilePrefetchBlock(ImeIwnnPrefetchState *state)
 	int ret = 0;
 
 	sceKernelLockLwMutex(&g_iwnnFileMutex, 1, NULL);
-	if (g_secondaryPool == NULL) {
+	if (g_imeIwnnSecondaryPool == NULL) {
 		sceKernelUnlockLwMutex(&g_iwnnFileMutex, 1);
 		--state->retryCount;
 		sceKernelDelayThread(1000);
 		return state->retryCount;
 	}
 
-	ImeIwnnCacheBlock *tail = g_primaryPool->tail;
-	ImeIwnnCacheBlock *tailNext = tail->next;
-	if (tailNext != NULL) {
+	ImeIwnnCacheBlock *tail = g_imeIwnnPrimaryPool->tail;
+	if (tail->next != NULL) {
 		int idx = state->nextBlockIdx;
 		int count = fh->numCacheBlocks;
 		while (idx < count && fh->blockSlots[idx] != NULL)
 			++idx;
 		if (idx < count) {
-			g_primaryPool->tail = tailNext;
-			MoveBlockToHead(tail);
+			if (tail->next != NULL)
+				g_imeIwnnPrimaryPool->tail = tail->next;
+			else
+				g_imeIwnnPrimaryPool->tail = tail->prev;
+			if (tail != g_imeIwnnPrimaryPool->head) {
+				if (tail->next != NULL)
+					tail->next->prev = tail->prev;
+				if (tail->prev != NULL)
+					tail->prev->next = tail->next;
+				g_imeIwnnPrimaryPool->head->prev = tail;
+				tail->prev = NULL;
+				tail->next = g_imeIwnnPrimaryPool->head;
+				g_imeIwnnPrimaryPool->head = tail;
+			}
 			if (tail->slotPtr != NULL) {
 				*tail->slotPtr = NULL;
 				tail->slotPtr = NULL;
@@ -239,7 +239,7 @@ int ImeIwnnFilePrefetchBlock(ImeIwnnPrefetchState *state)
 			fh->blockSlots[idx] = tail;
 			tail->slotPtr = &fh->blockSlots[idx];
 			ret = sceIoPread(fh->fd, tail->data, IWNN_CACHE_BLOCK_SIZE,
-					 static_cast<SceOff>(idx) << 10);
+					 static_cast<SceOff>(idx * IWNN_CACHE_BLOCK_SIZE));
 			state->nextBlockIdx = idx + 1;
 		}
 	}
@@ -254,7 +254,7 @@ int ImeIwnnFileGetHandleSize(const char *path)
 		return static_cast<int>(0x80AF0025u);
 
 	if (static_cast<int32_t>(st.st_size) > IWNN_MIN_CACHED_FILE_SIZE &&
-	    g_primaryPool != NULL)
+	    g_imeIwnnPrimaryPool != NULL)
 		return 4 * (static_cast<int32_t>(st.st_size) / IWNN_CACHE_BLOCK_SIZE) + 20;
 
 	return 16;
@@ -269,38 +269,32 @@ ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, int flags, void *mem)
 	ImeIwnnFileHandle *fh = static_cast<ImeIwnnFileHandle *>(mem);
 	sce_paf_memset(fh, 0, 16);
 
-	SceUID fd = sceIoOpen(path, SCE_O_RDONLY, 0);
-	fh->fd = fd;
-	if (fd < 0) {
-		sceIoClose(fd);
-		return NULL;
-	}
+	fh->fd = sceIoOpen(path, SCE_O_RDONLY, 0);
+	if (fh->fd >= 0) {
+		fh->fileSize = sceIoLseek32(fh->fd, 0, SCE_SEEK_END);
+		sceIoLseek32(fh->fd, 0, SCE_SEEK_SET);
+		if (fh->fileSize >= 0) {
+			if (fh->fileSize > IWNN_MIN_CACHED_FILE_SIZE && g_imeIwnnPrimaryPool != NULL)
+				fh->numCacheBlocks =
+					static_cast<uint16_t>(fh->fileSize / IWNN_CACHE_BLOCK_SIZE + 1);
+			else
+				fh->numCacheBlocks = 0;
+			sce_paf_memset(fh->blockSlots, 0, 4 * static_cast<size_t>(fh->numCacheBlocks));
 
-	int size = sceIoLseek32(fd, 0, SCE_SEEK_END);
-	fh->fileSize = size;
-	sceIoLseek32(fh->fd, 0, SCE_SEEK_SET);
-	if (size < 0) {
-		sceIoClose(fh->fd);
-		return NULL;
-	}
+			if (g_imeIwnnPrimaryPool == NULL)
+				return fh;
 
-	uint16_t numSlots = 0;
-	if (size > IWNN_MIN_CACHED_FILE_SIZE && g_primaryPool != NULL)
-		numSlots = static_cast<uint16_t>(size / IWNN_CACHE_BLOCK_SIZE + 1);
-	fh->numCacheBlocks = numSlots;
-	sce_paf_memset(fh->blockSlots, 0, 4 * static_cast<size_t>(numSlots));
-
-	if (g_primaryPool != NULL) {
-		uint32_t ioctlParam[8];
-		sce_paf_memset(ioctlParam, 0, sizeof(ioctlParam));
-		ioctlParam[3] = IWNN_CACHE_BLOCK_SIZE;
-		ioctlParam[5] = 8;
-		if (sceIoIoctl(fh->fd, 0x1001u, ioctlParam, sizeof(ioctlParam), NULL, 0) < 0) {
-			sceIoClose(fh->fd);
-			return NULL;
+			uint32_t ioctlParam[8];
+			sce_paf_memset(ioctlParam, 0, sizeof(ioctlParam));
+			ioctlParam[3] = IWNN_CACHE_BLOCK_SIZE;
+			ioctlParam[5] = 8;
+			if (sceIoIoctl(fh->fd, 0x1001u, ioctlParam, sizeof(ioctlParam), NULL, 0) >= 0)
+				return fh;
 		}
 	}
-	return fh;
+
+	sceIoClose(fh->fd);
+	return NULL;
 }
 
 int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset)
@@ -314,13 +308,35 @@ int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset)
 static __attribute__((noinline)) int ReadAlignedBlock(ImeIwnnFileHandle *fh, void *dst, SceSize size)
 {
 	int blockIdx = fh->pos / IWNN_CACHE_BLOCK_SIZE;
-	ImeIwnnCacheBlock *blk = AcquireTailBlockForFile(fh, blockIdx);
+	ImeIwnnCacheBlock *blk = g_imeIwnnPrimaryPool->tail;
+	if (blk->next != NULL)
+		g_imeIwnnPrimaryPool->tail = blk->next;
+	else
+		g_imeIwnnPrimaryPool->tail = blk->prev;
+	if (blk != g_imeIwnnPrimaryPool->head) {
+		if (blk->next != NULL)
+			blk->next->prev = blk->prev;
+		if (blk->prev != NULL)
+			blk->prev->next = blk->next;
+		g_imeIwnnPrimaryPool->head->prev = blk;
+		blk->prev = NULL;
+		blk->next = g_imeIwnnPrimaryPool->head;
+		g_imeIwnnPrimaryPool->head = blk;
+	}
+	if (blk->slotPtr != NULL) {
+		*blk->slotPtr = NULL;
+		blk->slotPtr = NULL;
+	}
+	fh->blockSlots[blockIdx] = blk;
+	blk->slotPtr = &fh->blockSlots[blockIdx];
+
+	ImeIwnnCacheBlock *slot = fh->blockSlots[blockIdx];
 	SceSize toRead = IWNN_CACHE_BLOCK_SIZE;
 	if (fh->pos + IWNN_CACHE_BLOCK_SIZE >= fh->fileSize)
 		toRead = static_cast<SceSize>(fh->fileSize - fh->pos);
 
-	int nread = sceIoPread(fh->fd, blk->data, toRead, static_cast<SceOff>(fh->pos));
-	sce_paf_memcpy(dst, blk->data, size);
+	int nread = sceIoPread(fh->fd, slot->data, toRead, static_cast<SceOff>(fh->pos));
+	sce_paf_memcpy(dst, slot->data, size);
 	fh->pos += static_cast<int>(toRead);
 	return nread;
 }
@@ -328,13 +344,14 @@ static __attribute__((noinline)) int ReadAlignedBlock(ImeIwnnFileHandle *fh, voi
 static __attribute__((noinline)) int ReadUncachedSpan(ImeIwnnFileHandle *fh, char *dst, SceSize size)
 {
 	int origPos = fh->pos;
-	int mod = origPos % IWNN_CACHE_BLOCK_SIZE;
-	if (mod == 0)
+	uint8_t tmp[IWNN_CACHE_BLOCK_SIZE];
+	if (origPos % IWNN_CACHE_BLOCK_SIZE == 0)
 		return ReadAlignedBlock(fh, dst, size);
 
-	uint8_t tmp[IWNN_CACHE_BLOCK_SIZE];
-	fh->pos = origPos & ~0x3FF;
+	int alignedPos = (origPos / IWNN_CACHE_BLOCK_SIZE) * IWNN_CACHE_BLOCK_SIZE;
+	fh->pos = alignedPos;
 	int ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
+	int mod = origPos - alignedPos;
 	if (mod + static_cast<int>(size) > IWNN_CACHE_BLOCK_SIZE) {
 		int firstPart = IWNN_CACHE_BLOCK_SIZE - mod;
 		sce_paf_memcpy(dst, &tmp[mod], firstPart);
@@ -354,54 +371,52 @@ int ImeIwnnFileRead(ImeIwnnFileHandle *fh, void *dst, int size)
 
 	sceKernelLockLwMutex(&g_iwnnFileMutex, 1, NULL);
 	int curPos = fh->pos;
-	if (g_primaryPool == NULL || size > IWNN_CACHE_BLOCK_SIZE || fh->numCacheBlocks == 0) {
+	if (g_imeIwnnPrimaryPool == NULL || size > IWNN_CACHE_BLOCK_SIZE || fh->numCacheBlocks == 0) {
 		int nread = sceIoPread(fh->fd, out, static_cast<SceSize>(size),
 				       static_cast<SceOff>(curPos));
 		if (nread > 0)
 			fh->pos += size;
-		sceKernelUnlockLwMutex(&g_iwnnFileMutex, 1);
-		return nread;
-	}
-
-	int blockIdx = curPos / IWNN_CACHE_BLOCK_SIZE;
-	if (blockIdx < fh->numCacheBlocks) {
-		ImeIwnnCacheBlock *blk = fh->blockSlots[blockIdx];
-		if (blk != NULL) {
-			int mod = curPos % IWNN_CACHE_BLOCK_SIZE;
-			const char *src = static_cast<const char *>(blk->data) + mod;
-			if (mod + size <= IWNN_CACHE_BLOCK_SIZE) {
-				sce_paf_memcpy(out, src, static_cast<SceSize>(size));
-				fh->pos += size;
-				MoveBlockToHead(blk);
-				sceKernelUnlockLwMutex(&g_iwnnFileMutex, 1);
-				return result;
-			}
-
-			int firstPart = IWNN_CACHE_BLOCK_SIZE - mod;
-			sce_paf_memcpy(out, src, static_cast<SceSize>(firstPart));
-			MoveBlockToHead(blk);
-
-			if (blockIdx + 1 < fh->numCacheBlocks) {
-				char *nextOut = out + firstPart;
-				ImeIwnnCacheBlock *nextBlk = fh->blockSlots[blockIdx + 1];
-				SceSize rem = static_cast<SceSize>(mod + size - IWNN_CACHE_BLOCK_SIZE);
-				if (nextBlk != NULL) {
-					sce_paf_memcpy(nextOut, nextBlk->data, rem);
+		result = nread;
+	} else {
+		bool handled = false;
+		int blockIdx = curPos / IWNN_CACHE_BLOCK_SIZE;
+		if (blockIdx < fh->numCacheBlocks) {
+			ImeIwnnCacheBlock *blk = fh->blockSlots[blockIdx];
+			if (blk != NULL) {
+				int mod = curPos % IWNN_CACHE_BLOCK_SIZE;
+				const char *src = static_cast<const char *>(blk->data) + mod;
+				if (mod + size <= IWNN_CACHE_BLOCK_SIZE) {
+					sce_paf_memcpy(out, src, static_cast<SceSize>(size));
 					fh->pos += size;
-					MoveBlockToHead(nextBlk);
+					MoveBlockToHead(blk);
+					handled = true;
 				} else {
-					int nextPos = fh->pos - mod + IWNN_CACHE_BLOCK_SIZE;
-					if (nextPos <= fh->fileSize)
-						fh->pos = nextPos;
-					ReadAlignedBlock(fh, nextOut, rem);
+					int firstPart = IWNN_CACHE_BLOCK_SIZE - mod;
+					sce_paf_memcpy(out, src, static_cast<SceSize>(firstPart));
+					MoveBlockToHead(blk);
+
+					if (blockIdx + 1 < fh->numCacheBlocks) {
+						char *nextOut = out + firstPart;
+						ImeIwnnCacheBlock *nextBlk = fh->blockSlots[blockIdx + 1];
+						SceSize rem = static_cast<SceSize>(mod + size - IWNN_CACHE_BLOCK_SIZE);
+						if (nextBlk != NULL) {
+							sce_paf_memcpy(nextOut, nextBlk->data, rem);
+							fh->pos += size;
+							MoveBlockToHead(nextBlk);
+						} else {
+							int nextPos = fh->pos - mod + IWNN_CACHE_BLOCK_SIZE;
+							if (nextPos <= fh->fileSize)
+								fh->pos = nextPos;
+							ReadAlignedBlock(fh, nextOut, rem);
+						}
+						handled = true;
+					}
 				}
-				sceKernelUnlockLwMutex(&g_iwnnFileMutex, 1);
-				return result;
 			}
 		}
+		if (!handled)
+			result = ReadUncachedSpan(fh, out, static_cast<SceSize>(size));
 	}
-
-	result = ReadUncachedSpan(fh, out, static_cast<SceSize>(size));
 	sceKernelUnlockLwMutex(&g_iwnnFileMutex, 1);
 	return result;
 }
@@ -414,16 +429,16 @@ ImeIwnnFileHandle *ImeIwnnFileClose(ImeIwnnFileHandle *fh)
 		ImeIwnnCacheBlock *blk = fh->blockSlots[i];
 		if (blk == NULL)
 			continue;
-		if (blk != g_primaryPool->tail) {
+		if (blk != g_imeIwnnPrimaryPool->tail) {
 			if (blk->next != NULL)
 				blk->next->prev = blk->prev;
 			if (blk->prev != NULL)
 				blk->prev->next = blk->next;
 			else
-				g_primaryPool->head = blk->next;
-			blk->prev = g_primaryPool->tail;
-			blk->next = g_primaryPool->tail->next;
-			g_primaryPool->tail->next = blk;
+				g_imeIwnnPrimaryPool->head = blk->next;
+			blk->prev = g_imeIwnnPrimaryPool->tail;
+			blk->next = g_imeIwnnPrimaryPool->tail->next;
+			g_imeIwnnPrimaryPool->tail->next = blk;
 			if (blk->next != NULL)
 				blk->next->prev = blk;
 		}

@@ -204,7 +204,7 @@ int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResul
 	uint8_t opMode;
 
 	if (stem->dicData == NULL)
-		return IWNN_MAKE_ERR(0x64, 0xD6);
+		return IWNN_MAKE_ERR(0x1B, 0x2A);
 
 	dicType = IwnnGetDicType(stem);
 	opMode = stem->stemOpFlags >> 4;
@@ -212,16 +212,16 @@ int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResul
 	if (dicType <= 5u) {
 		if (opMode != 0) {
 			int err = IwnnRomGetStroke(stem, dst, maxBytes);
-			return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD6) : err;
+			return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2A) : err;
 		}
 		if (stem->loc.wordPtr == NULL)
-			return IWNN_MAKE_ERR(0x64, 0xD6);
+			return IWNN_MAKE_ERR(0x1B, 0x2A);
 		{
 			uint16_t len = stem->yomiInfo & 0x7Fu;
 			if (maxBytes < 2u * (len + 1u))
-				return IWNN_MAKE_ERR(0x6B, 0xD6);
+				return IWNN_MAKE_ERR(0x14, 0x2A);
 			if (len == 0)
-				return IWNN_MAKE_ERR(0x64, 0xD6);
+				return IWNN_MAKE_ERR(0x1B, 0x2A);
 			sce_paf_wcsncpy((wchar_t *)dst, (const wchar_t *)stem->loc.wordPtr, len);
 			dst[len] = 0;
 			return (int16_t)len;
@@ -230,14 +230,14 @@ int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResul
 	if (dicType == 6u || dicType == 0x50000u) {
 		if (opMode != 0) {
 			int err = IwnnExtGetStroke(stem, dst, maxBytes);
-			return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD6) : err;
+			return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2A) : err;
 		}
 		{
 			uint16_t len = stem->yomiInfo & 0x7Fu;
 			if (maxBytes < 2u * (len + 1u))
-				return IWNN_MAKE_ERR(0x6B, 0xD6);
+				return IWNN_MAKE_ERR(0x14, 0x2A);
 			if (len == 0)
-				return IWNN_MAKE_ERR(0x64, 0xD6);
+				return IWNN_MAKE_ERR(0x1B, 0x2A);
 			sce_paf_wcsncpy((wchar_t *)dst, (const wchar_t *)stem->loc.wordPtr, len);
 			dst[len] = 0;
 			return (int16_t)len;
@@ -245,19 +245,19 @@ int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResul
 	}
 	if (dicType == 0x10000u) {
 		int err = IwnnGijiGetStroke(stem, dst, maxBytes);
-		return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD6) : err;
+		return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2A) : err;
 	}
 	if (dicType == 0x40000u) {
 		int err = IwnnRomDicGetStroke(stem, dst, maxBytes);
-		return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD6) : err;
+		return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2A) : err;
 	}
 	if (dicType == 0x20002u || dicType == 0x20003u ||
 	    dicType == IWNN_DIC_TYPE_COMPRESSED || dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN) {
 		int err = IwnnUserDicGetStroke(state, stem, dst, maxBytes);
-		return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD6) : err;
+		return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2A) : err;
 	}
 	if (dicType > 0xE0001u)
-		return IWNN_MAKE_ERR(0x71, 0xD6);
+		return IWNN_MAKE_ERR(0x0E, 0x2A);
 
 	{
 		IwnnCustomDicFn fn = (IwnnCustomDicFn)(void *)stem->dicData;
@@ -289,7 +289,7 @@ int IwnnGetWordCandidateInternal(struct IwnnClassState *state, struct IwnnWordRe
 	uint8_t opMode;
 
 	if (stem->dicData == NULL)
-		return IWNN_MAKE_ERR(0x64, 0xD5);
+		return IWNN_MAKE_ERR(0x1B, 0x2B);
 
 	dicType = IwnnGetDicType(stem);
 	opMode = stem->stemOpFlags >> 4;
@@ -297,12 +297,12 @@ int IwnnGetWordCandidateInternal(struct IwnnClassState *state, struct IwnnWordRe
 	if (dicType <= 5u) {
 		if (opMode != 3u) {
 			int err = IwnnRomGetCand(stem, dst, maxBytes);
-			return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD5) : err;
+			return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2B) : err;
 		}
 		{
 			uint16_t len = stem->yomiInfo & 0x7Fu;
 			if (maxBytes < 2u * (len + 1u))
-				return IWNN_MAKE_ERR(0x6B, 0xD5);
+				return IWNN_MAKE_ERR(0x14, 0x2B);
 			sce_paf_wcsncpy((wchar_t *)dst, (const wchar_t *)stem->loc.wordPtr, len);
 			dst[len] = 0;
 			return (int16_t)len;
@@ -311,12 +311,12 @@ int IwnnGetWordCandidateInternal(struct IwnnClassState *state, struct IwnnWordRe
 	if (dicType == 6u || dicType == 0x50000u) {
 		if (opMode != 3u) {
 			int err = IwnnExtGetCand(stem, dst, maxBytes);
-			return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD5) : err;
+			return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2B) : err;
 		}
 		{
 			uint16_t len = stem->yomiInfo & 0x7Fu;
 			if (maxBytes < 2u * (len + 1u))
-				return IWNN_MAKE_ERR(0x6B, 0xD5);
+				return IWNN_MAKE_ERR(0x14, 0x2B);
 			sce_paf_wcsncpy((wchar_t *)dst, (const wchar_t *)stem->loc.wordPtr, len);
 			dst[len] = 0;
 			return (int16_t)len;
@@ -324,19 +324,19 @@ int IwnnGetWordCandidateInternal(struct IwnnClassState *state, struct IwnnWordRe
 	}
 	if (dicType == 0x10000u) {
 		int err = IwnnGijiGetCand(stem, dst, maxBytes);
-		return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD5) : err;
+		return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2B) : err;
 	}
 	if (dicType == 0x40000u) {
 		int err = IwnnRomDicGetCand(stem, dst, maxBytes);
-		return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD5) : err;
+		return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2B) : err;
 	}
 	if (dicType == 0x20002u || dicType == 0x20003u ||
 	    dicType == IWNN_DIC_TYPE_COMPRESSED || dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN) {
 		int err = IwnnUserDicGetCand(state, stem, dst, maxBytes);
-		return (err == 0) ? IWNN_MAKE_ERR(0x64, 0xD5) : err;
+		return (err == 0) ? IWNN_MAKE_ERR(0x1B, 0x2B) : err;
 	}
 	if (dicType > 0xE0001u)
-		return IWNN_MAKE_ERR(0x71, 0xD5);
+		return IWNN_MAKE_ERR(0x0E, 0x2B);
 
 	{
 		IwnnCustomDicFn fn = (IwnnCustomDicFn)(void *)stem->dicData;
@@ -454,7 +454,7 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 	int total;
 
 	if (res->stem.dicData == NULL)
-		return IWNN_MAKE_ERR(0x64, 0x6B);
+		return IWNN_MAKE_ERR(0x1B, 0x95);
 	scoreRange[1] = 0;
 	scoreRange[0] = 0;
 	targetIdx = (idx != -1) ? (uint8_t)idx : 0;
@@ -469,7 +469,7 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 						     (uint32_t)maxBytes);
 		}
 		if (dicType != 0x50000u && dicType != 6u)
-			return IWNN_MAKE_ERR(0x71, 0x6B);
+			return IWNN_MAKE_ERR(0x0E, 0x95);
 		if (idx == -1 &&
 		    (IwnnSwap32(((const uint32_t *)res->stem.addInfo[0])[9]) & 0x80u) == 0)
 			return 0;
@@ -520,7 +520,7 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 		return len;
 	}
 	if (dicType != IWNN_DIC_TYPE_COMPRESSED && dicType != IWNN_DIC_TYPE_COMPRESSED_LEARN)
-		return IWNN_MAKE_ERR(0x71, 0x6B);
+		return IWNN_MAKE_ERR(0x0E, 0x95);
 
 	if (targetIdx != 0)
 		return 0;
@@ -610,15 +610,15 @@ int IwnnEnumInit(struct IwnnClassState *state, struct IwnnSearchKey *key,
 	int anyHit = 0;
 
 	if (dicSet == NULL)
-		return IWNN_MAKE_ERR(0x7F, 0xDD);
+		return IWNN_MAKE_ERR(0x00, 0x23);
 	if (key->reading == NULL || key->readingLen > IWNN_MAX_YOMI_LEN)
-		return (key->reading == NULL) ? IWNN_MAKE_ERR(0x7E, 0xDD) : IWNN_MAKE_ERR(0x79, 0xDD);
+		return (key->reading == NULL) ? IWNN_MAKE_ERR(0x01, 0x23) : IWNN_MAKE_ERR(0x06, 0x23);
 	if (key->operation == 2u && key->kanji == NULL)
-		return IWNN_MAKE_ERR(0x74, 0xDD);
+		return IWNN_MAKE_ERR(0x0B, 0x23);
 	if (key->kanji != NULL && sce_paf_wcslen((const wchar_t *)key->kanji) > IWNN_MAX_YOMI_LEN)
-		return IWNN_MAKE_ERR(0x73, 0xDD);
+		return IWNN_MAKE_ERR(0x0C, 0x23);
 	if (key->operation > 4u || (key->mode > 2u))
-		return (key->operation > 4u) ? IWNN_MAKE_ERR(0x76, 0xDD) : IWNN_MAKE_ERR(0x75, 0xDD);
+		return (key->operation > 4u) ? IWNN_MAKE_ERR(0x09, 0x23) : IWNN_MAKE_ERR(0x0A, 0x23);
 
 	cursors = (struct IwnnSearchCursor *)(key + 1);
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
@@ -629,7 +629,7 @@ int IwnnEnumInit(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		cur->loc.range.score = i;
 		if (src->handle != NULL) {
 			if (src->limit > 1000u)
-				return IWNN_MAKE_ERR(0x54, 0xDD);
+				return IWNN_MAKE_ERR(0x2B, 0x23);
 			cur->dicData = src->handle;
 			cur->dicMemType = src->type;
 			cur->dicHandle = (void *)(uintptr_t)src->size;
@@ -726,7 +726,7 @@ int IwnnFetchNextWord(struct IwnnClassState *state, struct IwnnSearchKey *key,
 				return err;
 			err = IwnnGetWordStrokeInternal(state, &candRes, tmpYomi, sizeof(tmpYomi));
 			if (err <= 0)
-				return (err == 0 || (err & 0x7F00) == 0x1400) ? IWNN_MAKE_ERR(0x64, 0xDC) : err;
+				return (err == 0 || (err & 0x7F00) == 0x1400) ? IWNN_MAKE_ERR(0x1B, 0x24) : err;
 			if (bestIdx == -1 || IwnnStrCmp(bestYomi, tmpYomi) > 0) {
 				int isFzk = (key->operation == 3u || key->operation == 4u);
 				IwnnFinalizeResultHeader(cur, isFzk, (uint16_t *)(void *)outRes);
@@ -888,23 +888,23 @@ int ImeIwnnDeleteUserWord(struct IwnnClassWork *work, struct IwnnWordResult *wor
 	uint32_t dicType;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xD1);
+		return IWNN_MAKE_ERR(0x2E, 0x2F);
 	if (wordResult == NULL)
-		return IWNN_MAKE_ERR(0x7A, 0xD1);
+		return IWNN_MAKE_ERR(0x05, 0x2F);
 	if (wordResult->stem.dicData == NULL)
-		return IWNN_MAKE_ERR(0x70, 0xD1);
+		return IWNN_MAKE_ERR(0x0F, 0x2F);
 
 	dicType = IwnnGetDicType(&wordResult->stem);
 	if (dicType == 5u || dicType == 327680u) {
 		if ((wordResult->wordIdx & 0xFu) == 2u && wordResult->stem.dicHandle != NULL)
 			return IwnnExtDeleteWord(state, &wordResult->stem);
-		return IWNN_MAKE_ERR(0x71, 0xD1);
+		return IWNN_MAKE_ERR(0x0E, 0x2F);
 	}
 	if (dicType == IWNN_DIC_TYPE_COMPRESSED || dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN) {
 		uint32_t lo = wordResult->wordIdx & 0xFu;
 		if (lo == 0 || lo == 2u)
 			return IwnnRamDicDeleteWord(state, wordResult);
-		return IWNN_MAKE_ERR(0x71, 0xD1);
+		return IWNN_MAKE_ERR(0x0E, 0x2F);
 	}
 	if (dicType <= 0xE0001u) {
 		IwnnCustomDicFn fn = (IwnnCustomDicFn)wordResult->stem.dicData;
@@ -924,7 +924,7 @@ int ImeIwnnDeleteUserWord(struct IwnnClassWork *work, struct IwnnWordResult *wor
 		err = fn(state, 9, &param);
 		return (err < 0) ? IWNN_MAKE_ERR(err, 0x90) : err;
 	}
-	return IWNN_MAKE_ERR(0x71, 0xD1);
+	return IWNN_MAKE_ERR(0x0E, 0x2F);
 }
 
 int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicType, int size)
@@ -935,42 +935,42 @@ int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicTy
 	uint32_t i;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xD7);
+		return IWNN_MAKE_ERR(0x2E, 0x29);
 	if (mem == NULL)
-		return IWNN_MAKE_ERR(0x70, 0xD7);
+		return IWNN_MAKE_ERR(0x0F, 0x29);
 
 	switch (dicType) {
 	case 0:
 		if (uSize < 0xF9u)
-			return IWNN_MAKE_ERR(0x6C, 0xD7);
+			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 169u;
 		break;
 	case 1:
 		if (uSize < 0x74u)
-			return IWNN_MAKE_ERR(0x6C, 0xD7);
+			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 36u;
 		break;
 	case 2:
 		if (uSize < 0x7Au)
-			return IWNN_MAKE_ERR(0x6C, 0xD7);
+			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 42u;
 		break;
 	case 3:
 		if (uSize < 0x14Bu)
-			return IWNN_MAKE_ERR(0x6C, 0xD7);
+			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 251u;
 		break;
 	case 4:
 		if (uSize < 0xCCu)
-			return IWNN_MAKE_ERR(0x6C, 0xD7);
+			return IWNN_MAKE_ERR(0x13, 0x29);
 		maxEntries = (uSize - 80u) / 124u;
 		break;
 	default:
-		return IWNN_MAKE_ERR(0x69, 0xD7);
+		return IWNN_MAKE_ERR(0x16, 0x29);
 	}
 
 	if (maxEntries > 0x7FFFu)
-		return IWNN_MAKE_ERR(0x6C, 0xD7);
+		return IWNN_MAKE_ERR(0x13, 0x29);
 
 	for (i = 0; i < 18u; ++i)
 		hdr[i] = 0;
@@ -1013,9 +1013,9 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 	uint16_t i;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xD4);
+		return IWNN_MAKE_ERR(0x2E, 0x2C);
 	if (enumState == NULL)
-		return IWNN_MAKE_ERR(0x72, 0xD4);
+		return IWNN_MAKE_ERR(0x0D, 0x2C);
 
 	key->endByte = 0;
 	key->statusByte = 0;
@@ -1037,7 +1037,7 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 
 	dicSet = key->dicSet;
 	if (dicSet == NULL)
-		return IWNN_MAKE_ERR(0x7F, 0xD4);
+		return IWNN_MAKE_ERR(0x00, 0x2C);
 
 	dicSet->modeState = 0;
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
@@ -1071,7 +1071,7 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		const struct IwnnDicInfo *d = &dicSet->dic[i];
 		if (d->handle != NULL && d->dicFreq[0].base > d->dicFreq[0].high)
-			return IWNN_MAKE_ERR(0x54, 0xD4);
+			return IWNN_MAKE_ERR(0x2B, 0x2C);
 	}
 	return IwnnEnumInit(state, key, 0, &statusOut);
 }
@@ -1084,11 +1084,11 @@ int ImeIwnnNextUserWord(struct IwnnClassWork *work, struct IwnnEnumState *enumSt
 	int hit;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xD3);
+		return IWNN_MAKE_ERR(0x2E, 0x2D);
 	if (enumState == NULL)
-		return IWNN_MAKE_ERR(0x72, 0xD3);
+		return IWNN_MAKE_ERR(0x0D, 0x2D);
 	if (outResult == NULL)
-		return IWNN_MAKE_ERR(0x7A, 0xD3);
+		return IWNN_MAKE_ERR(0x05, 0x2D);
 
 	if (state->filter.charFilter != NULL) {
 		struct IwnnFilterPair cbParam;
@@ -1160,15 +1160,15 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 	int err;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xD2);
+		return IWNN_MAKE_ERR(0x2E, 0x2E);
 	if (state->dicSet.rHandle[0] == NULL)
-		return IWNN_MAKE_ERR(0x77, 0xD2);
+		return IWNN_MAKE_ERR(0x08, 0x2E);
 	if (wordInfo == NULL)
-		return IWNN_MAKE_ERR(0x68, 0xD2);
+		return IWNN_MAKE_ERR(0x17, 0x2E);
 	if ((uint32_t)mode > 2u)
-		return IWNN_MAKE_ERR(0x71, 0xD2);
+		return IWNN_MAKE_ERR(0x0E, 0x2E);
 	if ((uint32_t)overwrite > 1u)
-		return IWNN_MAKE_ERR(0x65, 0xD2);
+		return IWNN_MAKE_ERR(0x1A, 0x2E);
 
 	sce_paf_memset(&addParam, 0, sizeof(addParam));
 	yLen = sce_paf_wcslen((const wchar_t *)wordInfo->yomi);
@@ -1176,9 +1176,9 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 	auxSrc = &wordInfo->stem[83]; /* 254B total IwnnWordInfo -> aux string follows yomi */
 	(void)auxSrc;
 	if (yLen == 0 || yLen > IWNN_MAX_YOMI_LEN)
-		return IWNN_MAKE_ERR(0x61, 0xD2);
+		return IWNN_MAKE_ERR(0x1E, 0x2E);
 	if (cLen == 0 || cLen > IWNN_MAX_KOUHO_LEN)
-		return IWNN_MAKE_ERR(0x60, 0xD2);
+		return IWNN_MAKE_ERR(0x1F, 0x2E);
 
 	aLen = 0;
 	IwnnStrCpy(addParam.yomi, wordInfo->yomi);
@@ -1205,14 +1205,14 @@ int ImeIwnnAddUserWord(struct IwnnClassWork *work, struct IwnnWordInfo *wordInfo
 			fPosId = 12;
 			bPosId = 13;
 		} else {
-			return IWNN_MAKE_ERR(0x6A, 0xD2);
+			return IWNN_MAKE_ERR(0x15, 0x2E);
 		}
 		addParam.yomiHinsi = (uint16_t)IwnnRuleGetPos(ruleDic, fPosId);
 		addParam.candHinsi = (uint16_t)IwnnRuleGetPos(ruleDic, bPosId);
 		addParam.stemHinsi = addParam.yomiHinsi;
 	}
 	if (addParam.yomiHinsi == 0 || addParam.candHinsi == 0)
-		return IWNN_MAKE_ERR(0x5D, 0xD2);
+		return IWNN_MAKE_ERR(0x22, 0x2E);
 
 	if (mode != 0) {
 		err = (mode == 1)
@@ -1250,75 +1250,75 @@ int ImeIwnnMountDictionary(struct IwnnClassWork *work, int ruleFlag, void *handl
 	uint32_t footerMagic;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xD0);
+		return IWNN_MAKE_ERR(0x2E, 0x30);
 	if (handle == NULL)
-		return IWNN_MAKE_ERR(0x70, 0xD0);
+		return IWNN_MAKE_ERR(0x0F, 0x30);
 	if ((uint32_t)dicFlag > 1u)
-		return IWNN_MAKE_ERR(0x65, 0xD0);
+		return IWNN_MAKE_ERR(0x1A, 0x30);
 	if (ruleFlag != 0 && ruleFlag != 3)
-		return IWNN_MAKE_ERR(0x59, 0xD0);
+		return IWNN_MAKE_ERR(0x26, 0x30);
 	if ((uint32_t)size <= 0x1Cu)
-		return IWNN_MAKE_ERR(0x6C, 0xD0);
+		return IWNN_MAKE_ERR(0x13, 0x30);
 
 	if (ruleFlag == 3) {
 		const struct IwnnDicFileHandle *fh = (const struct IwnnDicFileHandle *)handle;
 		if (fh->dicType != 6u && fh->dicType != 327680u)
-			return IWNN_MAKE_ERR(0x59, 0xD0);
+			return IWNN_MAKE_ERR(0x26, 0x30);
 		dataHdr = (const uint32_t *)fh->sections[0];
 		if ((uint32_t)size != IwnnSwap32(dataHdr[3]) + IwnnSwap32(dataHdr[4]) + 28u)
-			return IWNN_MAKE_ERR(0x6C, 0xD0);
+			return IWNN_MAKE_ERR(0x13, 0x30);
 		magic = IwnnSwap32(dataHdr[0]);
 	} else {
 		if ((uint32_t)size != IwnnSwap32(hdr[3]) + IwnnSwap32(hdr[4]) + 28u)
-			return IWNN_MAKE_ERR(0x6C, 0xD0);
+			return IWNN_MAKE_ERR(0x13, 0x30);
 		dataHdr = hdr;
 		magic = IwnnSwap32(hdr[0]);
 	}
 
 	if (magic != IWNN_ROM_DIC_MAGIC)
-		return IWNN_MAKE_ERR(0x6F, 0xD8);
+		return IWNN_MAKE_ERR(0x10, 0x28);
 
 	version = IwnnSwap32(dataHdr[1]);
 	if (version != 0x10000u && version != 0x20000u && version != 0x20001u &&
 	    version != 0x30000u && version != 0x40000u) {
-		return IWNN_MAKE_ERR(0x6F, 0xD8);
+		return IWNN_MAKE_ERR(0x10, 0x28);
 	}
 
 	dicType = IwnnSwap32(dataHdr[2]);
 	dataSize = IwnnSwap32(dataHdr[3]);
 	hdrExtSize = IwnnSwap32(dataHdr[4]);
 	if (IwnnSwap32(dataHdr[5]) > 0x50u || IwnnSwap32(dataHdr[6]) > 0x50u)
-		return IWNN_MAKE_ERR(0x6F, 0xD8);
+		return IWNN_MAKE_ERR(0x10, 0x28);
 
 	if (ruleFlag == 3) {
 		uint32_t rawFooter = 0;
 		if (IwnnExtDicReadRaw((struct IwnnDicFileHandle *)handle,
 				      dataSize + hdrExtSize + 24u, 4u, &rawFooter) < 0)
-			return IWNN_MAKE_ERR(0x6F, 0xD8);
+			return IWNN_MAKE_ERR(0x10, 0x28);
 		footerMagic = IwnnSwap32(rawFooter);
 	} else {
 		footerMagic = IwnnReadBe32((const uint8_t *)dataHdr + dataSize + hdrExtSize + 24u);
 	}
 	if (footerMagic != IWNN_ROM_DIC_MAGIC)
-		return IWNN_MAKE_ERR(0x6F, 0xD8);
+		return IWNN_MAKE_ERR(0x10, 0x28);
 
 	if (dicType == 0x10000u || dicType == 0x40000u)
-		return (version == 0x10000u) ? 0 : IWNN_MAKE_ERR(0x6F, 0xD8);
+		return (version == 0x10000u) ? 0 : IWNN_MAKE_ERR(0x10, 0x28);
 	if (dicType == 0xF0000u)
-		return (version == 0x20001u) ? 0 : IWNN_MAKE_ERR(0x6F, 0xD8);
+		return (version == 0x20001u) ? 0 : IWNN_MAKE_ERR(0x10, 0x28);
 	if (dicType <= 6u || dicType == 0x20002u || dicType == 0x50000u)
-		return (version == 0x20000u) ? 0 : IWNN_MAKE_ERR(0x6F, 0xD8);
+		return (version == 0x20000u) ? 0 : IWNN_MAKE_ERR(0x10, 0x28);
 	if (dicType == IWNN_DIC_TYPE_COMPRESSED) {
 		if (version != 0x20000u && version != 0x30000u && version != 0x40000u)
-			return IWNN_MAKE_ERR(0x6F, 0xD8);
+			return IWNN_MAKE_ERR(0x10, 0x28);
 		return IwnnRamDicVerifyAndRepair(IwnnGetState(work), (uint8_t *)handle, dicFlag);
 	}
 	if (dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN) {
 		if (version != 0x20000u && version != 0x30000u)
-			return IWNN_MAKE_ERR(0x6F, 0xD8);
+			return IWNN_MAKE_ERR(0x10, 0x28);
 		return IwnnRamDicVerifyAndRepair(IwnnGetState(work), (uint8_t *)handle, dicFlag);
 	}
-	return IWNN_MAKE_ERR(0x71, 0xD8);
+	return IWNN_MAKE_ERR(0x0E, 0x28);
 }
 
 int IwnnEnumSameDicWords(struct IwnnClassState *state, struct IwnnWordResult *baseRes,
@@ -1381,7 +1381,7 @@ int IwnnResetDicCaches(struct IwnnClassState *state)
 	int ret = 0;
 
 	if (state == NULL)
-		return IWNN_MAKE_ERR(0x51, 0xC6);
+		return IWNN_MAKE_ERR(0x2E, 0x3A);
 	for (i = 0; i < IWNN_MAX_DICS; ++i) {
 		void *handle = state->dicSet.dic[i].handle;
 		uint8_t memType = state->dicSet.dic[i].type;
@@ -1405,16 +1405,16 @@ int ImeIwnnCalcExtHeaderSize(struct IwnnClassWork *work, struct ImeIwnnFileHandl
 	uint32_t dicType;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0x65);
+		return IWNN_MAKE_ERR(0x2E, 0x9B);
 	if (fh == NULL)
-		return IWNN_MAKE_ERR(0x44, 0x65);
+		return IWNN_MAKE_ERR(0x3B, 0x9B);
 	if (ImeIwnnFileSeek(fh, 8) != 0)
-		return IWNN_MAKE_ERR(0x43, 0x65);
+		return IWNN_MAKE_ERR(0x3C, 0x9B);
 	if (ImeIwnnFileRead(fh, &dicTypeRaw, 4) == 0)
-		return IWNN_MAKE_ERR(0x42, 0x65);
+		return IWNN_MAKE_ERR(0x3D, 0x9B);
 	dicType = IwnnSwap32(dicTypeRaw);
 	if (dicType != 6u && dicType != 327680u)
-		return IWNN_MAKE_ERR(0x59, 0x65);
+		return IWNN_MAKE_ERR(0x26, 0x9B);
 	return IwnnExtDicMeasureHeader(0, dicType, fh);
 }
 
@@ -1427,29 +1427,29 @@ int ImeIwnnInitExtFileHandle(struct IwnnClassWork *work, struct IwnnDicFileHandl
 	int needed;
 
 	if (work == NULL)
-		return IWNN_MAKE_ERR(0x51, 0x64);
+		return IWNN_MAKE_ERR(0x2E, 0x9C);
 	if (fh == NULL)
-		return IWNN_MAKE_ERR(0x44, 0x64);
+		return IWNN_MAKE_ERR(0x3B, 0x9C);
 	if (handle == NULL || hdrBuf == NULL)
-		return IWNN_MAKE_ERR(0x41, 0x64);
+		return IWNN_MAKE_ERR(0x3E, 0x9C);
 	if (ImeIwnnFileSeek(fh, 8) != 0)
-		return IWNN_MAKE_ERR(0x43, 0x65);
+		return IWNN_MAKE_ERR(0x3C, 0x9B);
 	if (ImeIwnnFileRead(fh, &headerTypeBe, 4) == 0)
-		return IWNN_MAKE_ERR(0x42, 0x65);
+		return IWNN_MAKE_ERR(0x3D, 0x9B);
 	dicType = IwnnSwap32(headerTypeBe);
 	if (dicType != 6u && dicType != 327680u)
-		return IWNN_MAKE_ERR(0x59, 0x65);
+		return IWNN_MAKE_ERR(0x26, 0x9B);
 	needed = IwnnExtDicMeasureHeader(0, dicType, fh);
 	if (needed < 0)
 		return needed;
 	if (hdrSize < needed)
-		return IWNN_MAKE_ERR(0x53, 0x64);
+		return IWNN_MAKE_ERR(0x2C, 0x9C);
 	if (ImeIwnnFileSeek(fh, 8) != 0)
-		return IWNN_MAKE_ERR(0x43, 0x64);
+		return IWNN_MAKE_ERR(0x3C, 0x9C);
 	if (ImeIwnnFileRead(fh, &confirmTypeBe, 4) == 0)
-		return IWNN_MAKE_ERR(0x42, 0x64);
+		return IWNN_MAKE_ERR(0x3D, 0x9C);
 	dicType = IwnnSwap32(confirmTypeBe);
 	if (dicType != 6u && dicType != 327680u)
-		return IWNN_MAKE_ERR(0x59, 0x64);
+		return IWNN_MAKE_ERR(0x26, 0x9C);
 	return IwnnExtDicLoadSections(0, handle, fh, dicType, hdrBuf, (uint32_t)hdrSize);
 }

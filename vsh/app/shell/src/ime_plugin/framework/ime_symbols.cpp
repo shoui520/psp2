@@ -212,7 +212,7 @@ int ImeSymbols::BuildCandidateList(uint8_t mask)
 		if (!m_entries[i].used)
 			break;
 		if ((m_entries[i].flags & mask) != 0) {
-			ImeCandidateEntry entry = { ImeString(2), 0 };
+			ImeCandidateEntry entry(2);
 			uint16_t buf[4];
 			sce_paf_memset(buf, 0, sizeof(buf));
 			buf[0] = m_entries[i].ch[0];

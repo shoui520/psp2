@@ -437,7 +437,7 @@ static int IwnnRomForwardSearch(const struct IwnnSearchKey *key, struct IwnnWord
 					continue;
 				}
 				if ((walkNode[0] & 0x20u) == 0)
-					return IWNN_MAKE_ERR(0x5D, 0x9E);
+					return IWNN_MAKE_ERR(0x22, 0x62);
 				bitPos = ((walkNode[0] & 0x10u) != 0) ? 8u : 4u;
 				endOff = ReadBitWord(walkNode, bitPos, leafBits);
 				break;
@@ -950,7 +950,7 @@ static int IwnnRomPredictFindBestLeaf(const uint16_t *keyYomi, const uint8_t *ma
 				continue;
 			}
 			if ((walkNode[0] & 0x20u) == 0)
-				return IWNN_MAKE_ERR(0x5D, 0x9E);
+				return IWNN_MAKE_ERR(0x22, 0x62);
 			bitPos = ((walkNode[0] & 0x10u) != 0) ? 8u : 4u;
 			endOff = ReadBitWord(walkNode, bitPos, leafBits);
 			break;
@@ -1050,7 +1050,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 										&probe, &leafPtr, &candStartOff) >= 0) {
 								if (slotIdx >= IWNN_PREDICT_MAX_SLOTS) {
 									cache->rangeIdx[pos + 2u] = 0;
-									return IWNN_MAKE_ERR(0x53, 0x9E);
+									return IWNN_MAKE_ERR(0x2C, 0x62);
 								}
 								cache->slots[slotIdx] = probe;
 								cache->slots[slotIdx].candStart = candStartOff;
@@ -1093,7 +1093,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 						cache->rangeIdx[pos + 1u] = prevStart;
 					if (prevEnd > IWNN_PREDICT_MAX_SLOTS || prevStart >= IWNN_PREDICT_MAX_SLOTS ||
 					    writeIdx > IWNN_PREDICT_MAX_SLOTS)
-						return IWNN_MAKE_ERR(0x52, 0x9E);
+						return IWNN_MAKE_ERR(0x2D, 0x62);
 
 					for (iterIdx = prevStart; iterIdx < prevEnd; ++iterIdx) {
 						struct IwnnSearchCacheSlot *prevSlot = &cache->slots[iterIdx];
@@ -1111,7 +1111,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 										&candStartOff) >= 0) {
 								if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
 									cache->rangeIdx[pos + 2u] = 0;
-									return IWNN_MAKE_ERR(0x53, 0x9E);
+									return IWNN_MAKE_ERR(0x2C, 0x62);
 								}
 								cache->slots[writeIdx] = probe;
 								cache->slots[writeIdx].candStart = candStartOff;
@@ -1144,7 +1144,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 													&candStartOff) >= 0) {
 											if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
 												cache->rangeIdx[pos + 2u] = 0;
-												return IWNN_MAKE_ERR(0x53, 0x9E);
+												return IWNN_MAKE_ERR(0x2C, 0x62);
 											}
 											cache->slots[writeIdx] = probe;
 											cache->slots[writeIdx].candStart = candStartOff;
@@ -1178,7 +1178,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 			uint16_t iterIdx;
 
 			if (prevEnd > IWNN_PREDICT_MAX_SLOTS || prevStart >= IWNN_PREDICT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x52, 0x9E);
+				return IWNN_MAKE_ERR(0x2D, 0x62);
 			cache->rangeIdx[pos + 1u] = prevStart;
 			IwnnCharStrNCpy(chBuf, curYomi, 1);
 			for (iterIdx = prevStart; iterIdx < prevEnd; ++iterIdx) {
@@ -1197,7 +1197,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 								&candStartOff) >= 0) {
 						if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
 							cache->rangeIdx[pos + 2u] = 0;
-							return IWNN_MAKE_ERR(0x53, 0x9E);
+							return IWNN_MAKE_ERR(0x2C, 0x62);
 						}
 						cache->slots[writeIdx] = probe;
 						cache->slots[writeIdx].candStart = candStartOff;
@@ -1230,7 +1230,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 											&candStartOff) >= 0) {
 									if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
 										cache->rangeIdx[pos + 2u] = 0;
-										return IWNN_MAKE_ERR(0x53, 0x9E);
+										return IWNN_MAKE_ERR(0x2C, 0x62);
 									}
 									cache->slots[writeIdx] = probe;
 									cache->slots[writeIdx].candStart = candStartOff;
@@ -1268,7 +1268,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 			uint16_t startSlot = cache->rangeIdx[0];
 			stem->entryOffset = 0;
 			if (cache->rangeIdx[1] > IWNN_PREDICT_MAX_SLOTS || startSlot >= IWNN_PREDICT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x52, 0x9E);
+				return IWNN_MAKE_ERR(0x2D, 0x62);
 			stem->matchPos = cache->slots[startSlot].candStart;
 			stem->subOffset = cache->slots[startSlot].candEnd;
 			stem->loc.range.score = ScaleRomScore(
@@ -1286,7 +1286,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 			uint16_t idx;
 
 			if (endSlot > IWNN_PREDICT_MAX_SLOTS || startSlot >= IWNN_PREDICT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x52, 0x9E);
+				return IWNN_MAKE_ERR(0x2D, 0x62);
 			if (key->mode != 0) {
 				uint32_t cStart = cache->slots[startSlot].candStart;
 				bestScore = ReadRomNodeScoreByte(dicBytes, &candBasePtr[cStart]);
@@ -1356,7 +1356,7 @@ static int IwnnRomPredictStep(const struct IwnnSearchKey *key,
 			uint32_t bestRel = 0;
 
 			if (e > IWNN_PREDICT_MAX_SLOTS || s >= IWNN_PREDICT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x52, 0x9E);
+				return IWNN_MAKE_ERR(0x2D, 0x62);
 			if (key->mode != 0) {
 				bestScore = ReadRomNodeScoreByte(dicBytes, &candBase[cache->slots[s].candStart]);
 			} else {
@@ -1446,7 +1446,7 @@ static int IwnnRomPredictStep(const struct IwnnSearchKey *key,
 		uint16_t nextSlot;
 
 		if (endSlot > IWNN_PREDICT_MAX_SLOTS || startSlot >= IWNN_PREDICT_MAX_SLOTS)
-			return IWNN_MAKE_ERR(0x52, 0x9E);
+			return IWNN_MAKE_ERR(0x2D, 0x62);
 		slotRange = (uint16_t)(endSlot - startSlot);
 		if (endSlot == startSlot) {
 			stem->stemOpFlags = 3;
@@ -1619,7 +1619,7 @@ int IwnnSearchRomDic(const struct IwnnSearchKey *key, struct IwnnWordStem *stem)
 			if (dicSet->dic[dicIdx].addDicHeader != NULL && key->readingLen != 0 &&
 			    (dicSet->modeState & 1u) != 0) {
 				res = IwnnRomPredictInitCache(key, stem, (uint16_t)dicIdx);
-				if (res == IWNN_MAKE_ERR(0x53, 0x9E)) {
+				if (res == IWNN_MAKE_ERR(0x2C, 0x62)) {
 					uint8_t *hdrCache = (uint8_t *)dicSet->dic[dicIdx].addDicHeader;
 					hdrCache[0] |= 1u;
 					res = IwnnRomPredictInitCache(key, stem, (uint16_t)dicIdx);
@@ -1921,7 +1921,7 @@ int IwnnRomGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxB
 	uint16_t *metaWords = (uint16_t *)(void *)&meta;
 
 	if (opMode != 0 && opMode != 1u)
-		return IWNN_MAKE_ERR(0x64, 0xF0);
+		return IWNN_MAKE_ERR(0x1B, 0x10);
 
 	dicBytes = (const uint8_t *)stem->dicData;
 	candBase = &dicBytes[IwnnReadBe32(&dicBytes[43])];
@@ -1942,7 +1942,7 @@ int IwnnRomGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxB
 	if ((candLen >> 1) != 0) {
 		uint16_t words = (uint16_t)(candLen >> 1);
 		if (maxBytes < candLen + 2u)
-			return IWNN_MAKE_ERR(0x6B, 0xF0);
+			return IWNN_MAKE_ERR(0x14, 0x10);
 		sce_paf_memcpy(dst, &node[textOff], candLen);
 		dst[words] = 0;
 		return (int16_t)words;
@@ -1951,7 +1951,7 @@ int IwnnRomGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxB
 	if (opMode == 0) {
 		charLen = stem->yomiInfo & 0x7Fu;
 		if (maxBytes < 2u * (uint32_t)(charLen + 1))
-			return IWNN_MAKE_ERR(0x6B, 0xF0);
+			return IWNN_MAKE_ERR(0x14, 0x10);
 		srcWords = (const uint16_t *)stem->loc.wordPtr;
 	} else {
 		const uint8_t *origNode = node;
@@ -1963,7 +1963,7 @@ int IwnnRomGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxB
 		charLen = IwnnRomDecodeString(dicBytes, node, tmpBuf, yOff,
 					      metaWords[6], maxBytes);
 		if (maxBytes < 2u * (uint32_t)(charLen + 1))
-			return IWNN_MAKE_ERR(0x6B, 0xF0);
+			return IWNN_MAKE_ERR(0x14, 0x10);
 		srcWords = tmpBuf;
 		node = origNode;
 	}
@@ -1993,7 +1993,7 @@ int IwnnRomGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t ma
 
 	if (opMode == 1u) {
 		if ((stem->yomiInfo & 0x7Fu) == 0)
-			return IWNN_MAKE_ERR(0x64, 0xA1);
+			return IWNN_MAKE_ERR(0x1B, 0x5F);
 		dicBytes = (const uint8_t *)stem->dicData;
 		candBase = &dicBytes[IwnnReadBe32(&dicBytes[43])];
 		nodeOff = stem->matchPos + stem->entryOffset;
@@ -2002,7 +2002,7 @@ int IwnnRomGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t ma
 		candBase = &dicBytes[IwnnReadBe32(&dicBytes[43])];
 		nodeOff = ReadRomRevEntryOff(dicBytes, stem->entryOffset);
 	} else {
-		return IWNN_MAKE_ERR(0x64, 0xA1);
+		return IWNN_MAKE_ERR(0x1B, 0x5F);
 	}
 
 	node = candBase + nodeOff;
@@ -2010,14 +2010,14 @@ int IwnnRomGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t ma
 		node += IwnnRomCalcNodeSize(dicBytes, node);
 	yOff = IwnnRomReadCandLen(dicBytes, node, &meta);
 	if (metaWords[6] == 0)
-		return IWNN_MAKE_ERR(0x64, 0xA1);
+		return IWNN_MAKE_ERR(0x1B, 0x5F);
 	outChars = (int16_t)IwnnRomDecodeString(dicBytes, node, dst, yOff,
 						metaWords[6], maxBytes);
 	if (maxBytes >= 2u * (((uint16_t)outChars + 1u) & 0x7FFFu)) {
 		dst[(int16_t)outChars] = 0;
 		return outChars;
 	}
-	return IWNN_MAKE_ERR(0x6B, 0xA1);
+	return IWNN_MAKE_ERR(0x14, 0x5F);
 }
 
 int IwnnCheckHinsiFilter(const struct IwnnSearchKey *key, uint16_t foreHinsi, uint16_t backHinsi)

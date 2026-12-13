@@ -23,9 +23,9 @@ public:
 
 	void Clear();
 	void Reserve(uint16_t capacity);
-	int Assign(const uint16_t *src);
-	int Append(const uint16_t *src);
-	int CopyTo(uint16_t *dst, int maxChars) const;
+	void Assign(const uint16_t *src);
+	void Append(const uint16_t *src);
+	void CopyTo(uint16_t *dst, int maxChars) const;
 	inline uint16_t *Data()
 	{
 		if (m_capacity > 2)
@@ -40,48 +40,39 @@ public:
 	}
 	uint32_t Length() const;
 	uint16_t CharAt(uint32_t index) const;
-	int InsertChar(int pos, uint16_t ch);
-	uint32_t EraseRange(uint32_t pos, uint32_t count);
-	uint16_t *Truncate();
+	void InsertChar(int pos, uint16_t ch);
+	void EraseRange(uint32_t pos, uint32_t count);
+	void Truncate();
 	void ZeroBuffer();
 	void SwapEndian();
 	bool IsEmpty() const;
 	bool Equals(const uint16_t *other) const;
 
-	uint16_t m_capacity;
-	uint16_t m_inline0;
 	union {
-		uint16_t m_inlineTail[2];
-		uint16_t *m_ptr;
+		struct {
+			uint16_t m_capacity;
+			uint16_t m_inline0;
+			union {
+				uint16_t m_inlineTail[2];
+				uint16_t *m_ptr;
+			};
+		};
+		uint32_t m_raw[2];
 	};
 };
 
 struct ImeCandidateEntry {
+	ImeCandidateEntry() : text(90), extra(0) {}
+	ImeCandidateEntry(uint16_t capacity, uint32_t ex = 0) : text(capacity), extra(ex) {}
+
+	static inline void *operator new[](size_t size, paf::memory::HeapAllocator *heap)
+	{
+		return ScePafStdc_3CF19248(size, heap);
+	}
+
 	ImeString text;
 	uint32_t extra;
 };
-
-struct ImeCandidateArrayBlock {
-	uint32_t elemSize;
-	uint32_t count;
-	uint8_t items[1];
-};
-
-static inline ImeCandidateEntry *ImeAllocCandidateArray(uint32_t count,
-							paf::memory::HeapAllocator *heap)
-{
-	size_t bytes = sizeof(ImeCandidateEntry) * count + 8u;
-	ImeCandidateArrayBlock *blk =
-		static_cast<ImeCandidateArrayBlock *>(ScePafStdc_3CF19248(bytes, heap));
-	if (blk == NULL)
-		return NULL;
-	blk->elemSize = sizeof(ImeCandidateEntry);
-	blk->count = count;
-	ImeCandidateEntry *arr = reinterpret_cast<ImeCandidateEntry *>(blk->items);
-	for (uint32_t i = 0; i < count; ++i)
-		new (&arr[i]) ImeCandidateEntry();
-	return arr;
-}
 
 class ImeCandidateList {
 public:

@@ -40,17 +40,17 @@ int IwnnRamDicDeleteWord(struct IwnnClassState *state, struct IwnnWordResult *re
 
 		if ((uint32_t)lo >= (uint32_t)hi) {
 			if (lo >= wordIdx && hi <= wordIdx)
-				return IWNN_MAKE_ERR(0x49, 0xAD);
+				return IWNN_MAKE_ERR(0x36, 0x53);
 		} else {
 			if (lo >= wordIdx || hi <= wordIdx)
-				return IWNN_MAKE_ERR(0x49, 0xAD);
+				return IWNN_MAKE_ERR(0x36, 0x53);
 		}
 	}
 
 	ret = IwnnLearnDeleteEntry(state, (uint8_t *)res->stem.dicData, wordIdx);
 	if (ret < 0)
 		return ret;
-	return (ret != 0) ? 0 : IWNN_MAKE_ERR(0x5B, 0xEC);
+	return (ret != 0) ? 0 : IWNN_MAKE_ERR(0x24, 0x14);
 }
 
 int IwnnRamDicStepCursor(struct IwnnClassState *state, const struct IwnnWordStem *srcStem,
@@ -168,15 +168,15 @@ int IwnnUserDicGetStroke(struct IwnnClassState *state, const struct IwnnWordStem
 	const uint16_t *src;
 
 	if ((uint32_t)(2u * (yomiLen + 1u)) > maxBytes)
-		return IWNN_MAKE_ERR(0x6C, 0xE3);
+		return IWNN_MAKE_ERR(0x13, 0x1D);
 	if (yomiLen == 0)
-		return IWNN_MAKE_ERR(0x64, 0xE3);
+		return IWNN_MAKE_ERR(0x1B, 0x1D);
 
 	src = (const uint16_t *)IwnnLearnGetQueueSlot(
 		state, (const uint32_t *)stem->dicData,
 		(uint16_t)(stem->entryOffset >> 16), &outLen);
 	if (src == NULL)
-		return IWNN_MAKE_ERR(0x5D, 0xE3);
+		return IWNN_MAKE_ERR(0x22, 0x1D);
 	IwnnStrCpy(dst, src);
 	return (int)outLen;
 }
@@ -190,12 +190,12 @@ int IwnnUserDicGetCand(struct IwnnClassState *state, const struct IwnnWordStem *
 	const uint16_t *src;
 
 	if ((uint32_t)maxBytes < (uint32_t)(2u * (candLen + 1u)))
-		return IWNN_MAKE_ERR(0x6C, 0xE4);
+		return IWNN_MAKE_ERR(0x13, 0x1C);
 	src = IwnnLearnGetQueueCand(
 		state, (const uint32_t *)stem->dicData,
 		(uint16_t)(stem->entryOffset >> 16), &outLen);
 	if (src == NULL)
-		return IWNN_MAKE_ERR(0x5D, 0xE4);
+		return IWNN_MAKE_ERR(0x22, 0x1C);
 	IwnnStrCpy(dst, src);
 	return (int16_t)candLen;
 }
@@ -252,11 +252,11 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, in
 	uint16_t dupCandPos = 0xFFFFu;
 	int matchYomi = 0;
 	int matchCand = 0;
-	int dupErr = canRepair ? IWNN_MAKE_ERR(0x5C, 0xE1) : IWNN_MAKE_ERR(0x5D, 0xE1);
+	int dupErr = canRepair ? IWNN_MAKE_ERR(0x23, 0x1F) : IWNN_MAKE_ERR(0x22, 0x1F);
 	uint8_t tmpMeta[4];
 
 	if (dicType != IWNN_DIC_TYPE_COMPRESSED && dicType != IWNN_DIC_TYPE_COMPRESSED_LEARN)
-		return IWNN_MAKE_ERR(0x71, 0xE1);
+		return IWNN_MAKE_ERR(0x0E, 0x1F);
 	if (usedCount > maxEntries)
 		return dupErr;
 	if (pendingCount != (uint16_t)usedCount &&
@@ -269,7 +269,7 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, in
 
 	if (pendingCount == (uint16_t)(usedCount + 1u)) {
 		if (!canRepair)
-			return IWNN_MAKE_ERR(0x5D, 0xE1);
+			return IWNN_MAKE_ERR(0x22, 0x1F);
 		if (FindDupOrOutOfBoundsInQueue(dicData, yomiQueueOff, (uint16_t)usedCount,
 						(uint16_t)maxEntries, tailIdx, &dupYomiPos, &matchYomi) < 0)
 			return dupErr;
@@ -310,7 +310,7 @@ int IwnnRamDicVerifyAndRepair(struct IwnnClassState *state, uint8_t *dicData, in
 		usedCount = IwnnSwap32(hdr[9]);
 	} else if (pendingCount == (uint16_t)(usedCount - 1u)) {
 		if (!canRepair)
-			return IWNN_MAKE_ERR(0x5D, 0xE1);
+			return IWNN_MAKE_ERR(0x22, 0x1F);
 		if (FindDupOrOutOfBoundsInQueue(dicData, yomiQueueOff, (uint16_t)usedCount,
 						(uint16_t)maxEntries, tailIdx, &dupYomiPos, &matchYomi) < 0)
 			return dupErr;
@@ -429,7 +429,7 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 
 		for (i = 0; i < count; ++i) {
 			if (!CheckLearnIterAllowed(state, head))
-				return IWNN_MAKE_ERR(0x49, 0xAD);
+				return IWNN_MAKE_ERR(0x36, 0x53);
 			if ((learnDic[tableOff + stride * head] & 3u) != 0) {
 				int err = IwnnLearnDeleteEntry(state, learnDic, head);
 				if (err < 0)
@@ -453,14 +453,14 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 			uint16_t wordIdx = IwnnReadBe16(&learnDic[candQueueOff + 2u * i]);
 			const uint16_t *candStr = IwnnLearnGetQueueCand(state, hdr, wordIdx, tmpMeta);
 			if (candStr == NULL)
-				return IWNN_MAKE_ERR(0x5D, 0xAD);
+				return IWNN_MAKE_ERR(0x22, 0x53);
 			if (IwnnStrCmp(candStr, prevCand) != 0) {
 				runLen = 1;
 				IwnnStrCpy(prevCand, candStr);
 			} else if (++runLen > 50) {
 				int err;
 				if (!CheckLearnIterAllowed(state, wordIdx))
-					return IWNN_MAKE_ERR(0x49, 0xAD);
+					return IWNN_MAKE_ERR(0x36, 0x53);
 				err = IwnnLearnDeleteEntry(state, learnDic, wordIdx);
 				if (err < 0)
 					return err;
@@ -506,7 +506,7 @@ int IwnnLearnDicGetYomi(struct IwnnClassState *state, const struct IwnnWordStem 
 	entry = &dicBytes[82u * (uint16_t)(stem->entryOffset >> 16) + IwnnReadBe32(&dicBytes[56])];
 	byteLen = entry[0];
 	if (maxBytes < byteLen + 2u)
-		return IWNN_MAKE_ERR(0x6B, 0x9A);
+		return IWNN_MAKE_ERR(0x14, 0x66);
 	sce_paf_memcpy(dst, entry + 2u, byteLen);
 	dst[(byteLen & 0xFEu) >> 1] = 0;
 	return (int)((uint8_t)byteLen >> 1);
@@ -924,13 +924,13 @@ int IwnnProgDicGetSubInfo(struct IwnnClassState *state, const struct IwnnWordSte
 
 	(void)state;
 	if (opMode != 1u && opMode != 2u)
-		return IWNN_MAKE_ERR(0x64, 0x67);
+		return IWNN_MAKE_ERR(0x1B, 0x99);
 	if ((stem->yomiInfo & 0x7Fu) == 0)
-		return IWNN_MAKE_ERR(0x64, 0x67);
+		return IWNN_MAKE_ERR(0x1B, 0x99);
 	dicBytes = (const uint8_t *)stem->dicData;
 	dicHdr = (const uint32_t *)stem->dicData;
 	if (idx >= 2u)
-		return IWNN_MAKE_ERR(0x64, 0x67);
+		return IWNN_MAKE_ERR(0x1B, 0x99);
 	subDic = (const uint8_t *)stem->addInfo[idx];
 	subHdr = (const uint32_t *)subDic;
 	indOff = IwnnSwap32(dicHdr[13]);
@@ -939,9 +939,9 @@ int IwnnProgDicGetSubInfo(struct IwnnClassState *state, const struct IwnnWordSte
 	lenField = IwnnReadBe16(entry - 6);
 	byteLen = lenField & 0xFFFEu;
 	if (maxBytes < byteLen + 2u)
-		return IWNN_MAKE_ERR(0x6B, 0x67);
+		return IWNN_MAKE_ERR(0x14, 0x99);
 	if (idx == 0 && (IwnnSwap32(subHdr[9]) & 0x80u) != 0 && (lenField >> 1) > 40u)
-		return IWNN_MAKE_ERR(0x6B, 0x67);
+		return IWNN_MAKE_ERR(0x14, 0x99);
 	{
 		uint32_t strOff = IwnnReadBe32(entry - 4);
 		sce_paf_memcpy(dst, &subDic[IwnnSwap32(subHdr[6]) + strOff], byteLen);

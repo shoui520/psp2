@@ -191,9 +191,9 @@ bool ImeLatinFuzzyFilter::AddPair(uint16_t fromCh, uint16_t toCh)
 	uint16_t *pairBuf = ImeAllocPodArray<uint16_t>(4, ImeGetHeap());
 	m_table.from[m_table.count] = pairBuf;
 	m_table.to[m_table.count] = pairBuf + 2;
-	pairBuf[0] = static_cast<uint16_t>((fromCh >> 8) | ((fromCh & 0xFFu) << 8));
+	pairBuf[0] = static_cast<uint16_t>((fromCh >> 8) | (fromCh << 8));
 	pairBuf[1] = 0;
-	pairBuf[2] = static_cast<uint16_t>((toCh >> 8) | ((toCh & 0xFFu) << 8));
+	pairBuf[2] = static_cast<uint16_t>((toCh >> 8) | (toCh << 8));
 	pairBuf[3] = 0;
 	++m_table.count;
 	return true;
@@ -208,7 +208,8 @@ void ImeLatinFuzzyFilter::AddAccentPairs(uint16_t lastCh)
 	if ((sce_paf_look_ctype_table(lastCh) & 1) != 0)
 		upperMask = 32;
 	signed char lowerCh = static_cast<signed char>(upperMask != 0 ? lastCh + 32 : lastCh);
-	const char *match = sce_paf_strchr("aceilnosuz", lowerCh);
+	const char *keys = "aceilnosuz";
+	const char *match = sce_paf_strchr(keys, lowerCh);
 	if (match == NULL)
 		return;
 
@@ -216,9 +217,9 @@ void ImeLatinFuzzyFilter::AddAccentPairs(uint16_t lastCh)
 		kAccentA, kAccentC, kAccentE, kAccentI, kAccentL,
 		kAccentN, kAccentO, kAccentS, kAccentU, kAccentZ
 	};
-	for (const uint16_t *v = variantTables[match - "aceilnosuz"]; *v != 0; ++v) {
+	for (const uint16_t *v = variantTables[match - keys]; *v != 0; ++v) {
 		if (upperMask != 0) {
-			int delta = (*v > 0xFF) ? 1 : upperMask;
+			uint16_t delta = (*v > 0xFF) ? 1 : static_cast<uint16_t>(upperMask);
 			AddPair(lastCh, static_cast<uint16_t>(*v - delta));
 		} else {
 			AddPair(lastCh, *v);
@@ -290,11 +291,11 @@ void ImeCyrillicFuzzyFilter::BuildForPreedit(const ImeString &preedit)
 	if (lastCh < 0x0410 || lastCh > 0x044F)
 		return;
 
-	const char *const neighborTables[32] = {
-		"'52?A<", "';4LN", "':K0GA", "'=H@", "'7;61N", "':=0", "'E4MN", "'IE4",
-		"'?@<B", "'FQ", "'C52", "'I>4L1", "'0?A8", "'53?", "'H@;BL", "'=0@<8",
-		"'3?>8B", "'20G<", "'@>8L", "'F:K", "'FQKO", "'7J6", "'9CD", "'K2OA",
-		"'3I>", "'H7;", "'EM", "'CD2OG", "'>;B1", "'J6", "'461", "'DKG"
+	const char *neighborTables[32] = {
+		"52?A<", ";4LN", ":K0GA", "=H@", "7;61N", ":=0", "E4MN", "IE4",
+		"?@<B", "FQ", "C52", "I>4L1", "0?A8", "53?", "H@;BL", "=0@<8",
+		"3?>8B", "20G<", "@>8L", "F:K", "FQKO", "7J6", "9CD", "K2OA",
+		"3I>", "H7;", "EM", "CD2OG", ">;B1", "J6", "461", "DKG"
 	};
 	uint16_t off = static_cast<uint16_t>(lastCh - 0x0400);
 	const char *neighbors;
@@ -306,10 +307,11 @@ void ImeCyrillicFuzzyFilter::BuildForPreedit(const ImeString &preedit)
 		neighbors = neighborTables[off - 48];
 		caseOffset = 0;
 	}
+	uint16_t baseCh = static_cast<uint16_t>(off + 0x0400);
 	for (const char *p = neighbors; *p != 0; ++p) {
 		if (*p == 'Q')
-			AddPair(lastCh, (caseOffset != 0) ? 0x0401 : 0x0451);
+			AddPair(baseCh, (caseOffset != 0) ? 0x0401 : 0x0451);
 		else
-			AddPair(lastCh, static_cast<uint16_t>(*p - caseOffset + 0x0400));
+			AddPair(baseCh, static_cast<uint16_t>(*p - caseOffset + 0x0400));
 	}
 }
