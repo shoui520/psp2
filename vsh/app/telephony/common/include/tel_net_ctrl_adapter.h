@@ -64,6 +64,8 @@ public:
 
 	/* wakes a caller waiting for SceNetCtl's answer, with "canceled" */
 	TelephonyResult Abort();
+	/* whether the WLAN is switched on */
+	TelephonyResult IsWlanEnabled(bool *enabled);
 
 private:
 	/* the notification types NotifyInetEvent posts */

@@ -23,6 +23,14 @@ TelEventCond::~TelEventCond()
 {
 }
 
+/* 0x810280E0 */
+void TelEventCond::Disable()
+{
+	m_mutex.Lock();
+	m_enabled = false;
+	m_mutex.Unlock();
+}
+
 /* 0x810280FC */
 TelephonyResult TelEventCond::Wait(int timeout)
 {

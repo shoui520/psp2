@@ -48,6 +48,9 @@ public:
 	static TelephonyResult Prepare(paf::Plugin *plugin);
 	static TelephonyResult Initialize();
 	static TelephonyResult Terminate();
+	/* the busy indicator over every page */
+	static void ShowBusyIndicator();
+	static void HideBusyIndicator();
 
 	static void SetStopped(bool stopped)
 	{

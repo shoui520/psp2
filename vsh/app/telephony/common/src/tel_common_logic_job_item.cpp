@@ -4,6 +4,8 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
+#include <inputdevice/inputdevice.h>
+#include <regmgr/regmgr.h>
 #include "tel_common_logic_action.h"
 #include "tel_net_ctrl_adapter.h"
 #include "tel_shell_service_client_wrapper_factory.h"
@@ -23,6 +25,10 @@ const int kAntennaLevelRetryInterval = 500;
 const int kNoProfileError = (int)0x80AF0004;
 /* the release of the PDP context failed */
 const int kReleasePdpContextError = (int)0x8010283B;
+/* is_com_exist: the debug COM port is there */
+const int kDebugComExist = 2;
+/* every input device paf has */
+const uint32_t kAllInputDevices = 0x7F;
 
 } /* namespace */
 
@@ -36,6 +42,33 @@ bool telIsReleasePdpContextOperator(void)
 	if (TelShellServiceClientWrapperFactory::GetInstance()->CheckImsiForOperatorCode(1, &matched).GetCode() != TEL_OK)
 		return false;
 	return matched;
+}
+
+/* 0x81034F24 */
+bool telUseDebugComSettings(void)
+{
+	int useDebugSettings = 0;
+
+	if (sceRegMgrGetKeyInt("/CONFIG/TEL", "use_debug_settings", &useDebugSettings) != 0)
+		return false;
+
+	int comExist = 0;
+
+	if (sceRegMgrGetKeyInt("/CONFIG/TEL", "is_com_exist", &comExist) != 0)
+		return false;
+	return useDebugSettings == 1 && comExist == kDebugComExist;
+}
+
+/* 0x81034F9C */
+TelInputDeviceLock::TelInputDeviceLock()
+{
+	paf::inputdevice::Lock(kAllInputDevices);
+}
+
+/* 0x81034FAC */
+TelInputDeviceLock::~TelInputDeviceLock()
+{
+	paf::inputdevice::Unlock(kAllInputDevices);
 }
 
 /* 0x8103BD48 */

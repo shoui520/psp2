@@ -113,6 +113,15 @@ TelephonyOperator::TelephonyOperator()
 {
 }
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg 0x810277E4 */
+TelephonyOperator::TelephonyOperator(const paf::string &name, const paf::string &userId,
+				     const paf::string &password)
+	: m_name(name), m_userId(userId), m_password(password)
+{
+}
+#endif
+
 TelephonyOperator::~TelephonyOperator()
 {
 }

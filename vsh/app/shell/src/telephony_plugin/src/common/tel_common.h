@@ -59,6 +59,8 @@ enum TelErrorCode {
 	TEL_ERR_MODEM_OFF = -2146424791,		/* 0x80102029 */
 	TEL_ERR_MODEM_FATAL = -2146424790,		/* 0x8010202A */
 	TEL_ERR_SIM_REMOVED = -2146424789,		/* 0x8010202B */
+	/* the PIN is blocked: the PUK unlocks it */
+	TEL_ERR_PUK_REQUIRED = -2146424788,		/* 0x8010202C */
 	TEL_ERR_PIN_LOCKED = -2146424787,		/* 0x8010202D */
 	TEL_ERR_TIMEOUT = -2146424786,			/* 0x8010202E */
 	TEL_ERR_BBMC_REJECTED = -2146424785,		/* 0x8010202F */
@@ -766,6 +768,10 @@ public:
 
 	TelephonyResult StartTimer(SceUInt32 msec, TelObserver *observer, SceUID *outTimerId,
 				   const TelEventInfo &event);
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* a timer that sends the plain timeout event */
+	TelephonyResult StartTimer(SceUInt32 msec, TelObserver *observer, SceUID *outTimerId);
+#endif
 	TelephonyResult CancelTimer(SceUID timerId);
 	TelephonyResult CancelAllTimers();
 	void OnTimerFired(SceUID timerId);
@@ -1133,6 +1139,14 @@ struct TelOperatorProfileRawRecord {
 	char apnPassword[32];
 };
 
+/* how an operator profile connects */
+enum TelOperatorNetworkType {
+	/* through an APN of the profile's */
+	TEL_NETWORK_SETTING_APN = 1,
+	/* through the operator's web page */
+	TEL_NETWORK_SETTING_WEB = 3
+};
+
 #ifdef TEL_RESULT_OUT_OF_LINE
 /* SceTelReg's copies (0x810289C0..0x81028E53): accessors out of line, profile read only */
 class TelOperatorNetworkSetting {
@@ -1267,13 +1281,28 @@ class TelPhoneNumber : public TelObject {
 public:
 	TelPhoneNumber();
 	explicit TelPhoneNumber(const char *digits);
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg keeps the destructor and GetDigits out of line (0x81028F48, 0x81028F88)
+	   and Clone inline (0x8104D57C) */
+	virtual ~TelPhoneNumber();
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new (telGetAllocator()) TelPhoneNumber(*this)));
+	}
+#else
 	virtual ~TelPhoneNumber() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
+#endif
 	virtual bool IsValid() const;
 	virtual bool IsEmpty() const;
 
 	void SetDigits(const char *digits);
+#ifdef TEL_RESULT_OUT_OF_LINE
+	const char *GetDigits() const;
+#else
 	const char *GetDigits() const { return m_digits; }
+#endif
 
 	static bool ValidateDigits(const char *digits);
 
@@ -1292,6 +1321,9 @@ public:
 	const paf::string &GetCode() const;
 #else
 	const paf::string &GetCode() const { return m_code; }
+#endif
+#ifdef TEL_RESULT_OUT_OF_LINE
+	bool operator!=(const TelPinCode &other) const;
 #endif
 
 private:

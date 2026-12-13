@@ -24,6 +24,7 @@ public:
 	static TelephonyResult Terminate();
 	static TelephonyResult Enqueue(paf::common::SharedPtr<paf::job::JobItem> &item);
 	static TelephonyResult CancelAll();
+	static paf::job::JobQueue *GetJobQueue();
 };
 
 } /* namespace gui */

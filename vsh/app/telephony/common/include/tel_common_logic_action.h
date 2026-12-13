@@ -49,6 +49,26 @@ enum TelCommonLogicEventId {
 	TEL_COMMON_LOGIC_EVENT_RUN_NETWORK_REGISTRATION_CHECK_FINISHED = 0x20103
 };
 
+/* why a check ended: the argument of the event Idle sends when it finishes */
+enum {
+	TEL_COMMON_LOGIC_RESULT_ERROR = -1,
+	TEL_COMMON_LOGIC_RESULT_ABORTED = 1,
+	TEL_COMMON_LOGIC_RESULT_OUT_OF_SERVICE = 2,
+	/* no check here sends it; SceTelReg's JP action takes it as no billing plan */
+	TEL_COMMON_LOGIC_RESULT_NO_SERVICE_PLAN = 3,
+	TEL_COMMON_LOGIC_RESULT_NO_BILLING_PLAN = 4,
+	TEL_COMMON_LOGIC_RESULT_FLIGHT_MODE = 5,
+	TEL_COMMON_LOGIC_RESULT_WWAN_DISABLED = 6,
+	TEL_COMMON_LOGIC_RESULT_SIM_DISABLED = 7,
+	TEL_COMMON_LOGIC_RESULT_PIN_REQUIRED = 8,
+	TEL_COMMON_LOGIC_RESULT_PUK_REQUIRED = 9,
+	TEL_COMMON_LOGIC_RESULT_PERMANENTLY_BLOCKED = 10,
+	TEL_COMMON_LOGIC_RESULT_SIM_BLOCKED = 11,
+	TEL_COMMON_LOGIC_RESULT_UNSUPPORTED_SIM = 12,
+	TEL_COMMON_LOGIC_RESULT_SIM_CONDITION_DISABLED = 13,
+	TEL_COMMON_LOGIC_RESULT_NET_REGISTRATION_TIMEOUT = 14
+};
+
 /* an answer that carries the operator profiles */
 class TelCommonLogicProfilesEvent : public TelEventInfo {
 public:
@@ -143,6 +163,16 @@ private:
 
 /* whether the SIM's operator wants its PDP context released before the inet goes down */
 bool telIsReleasePdpContextOperator(void);
+
+/* whether the debug settings are on and name a COM port (is_com_exist 2) */
+bool telUseDebugComSettings(void);
+
+/* holds every input device while it lives */
+class TelInputDeviceLock {
+public:
+	TelInputDeviceLock();
+	~TelInputDeviceLock();
+};
 
 /* what a check works on */
 struct TelCommonLogicJobParam {

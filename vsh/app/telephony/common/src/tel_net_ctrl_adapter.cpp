@@ -240,6 +240,20 @@ TelephonyResult TelNetCtrlAdapter::GetResult(int eventType, int *errorCode)
 	return ret;
 }
 
+/* 0x810357D4 */
+TelephonyResult TelNetCtrlAdapter::IsWlanEnabled(bool *enabled)
+{
+	TelephonyResult ret;
+	int value = 0;
+
+	int err = SceNetCtl_C15740E9(&value);
+	if (err != SCE_OK)
+		ret.SetCode(err);
+	else
+		*enabled = value != 0;
+	return ret;
+}
+
 /* 0x81035820 */
 void TelNetCtrlAdapter::OnNetCtlEvent(int event)
 {

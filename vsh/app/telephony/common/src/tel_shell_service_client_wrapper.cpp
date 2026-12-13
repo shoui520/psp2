@@ -51,7 +51,7 @@ const int kReleasePdpContextTimeout = 120000;
 /* the answers of a call that the service finishes with a pair of events */
 #define TEL_CALL_ANSWERS(answers, finished, failed) \
 	static const TelSyncObjectAnswer answers[] = { \
-		{ TEL_SHELL_SERVICE_EVENT_INTERRUPT_UNLOAD, TelSyncObjectAnswer::RESULT_EVENT_ARG }, \
+		{ TEL_SHELL_SERVICE_EVENT_CONDITION_ERROR, TelSyncObjectAnswer::RESULT_EVENT_ARG }, \
 		{ (finished), 0 }, \
 		{ (failed), TelSyncObjectAnswer::RESULT_EVENT_ARG } \
 	}
@@ -723,7 +723,7 @@ TelephonyResult TelShellServiceClientWrapper::GetDebugForceFlag(int *flag)
 TelephonyResult TelShellServiceClientWrapper::ReleasePdpContext()
 {
 	static const TelSyncObjectAnswer answers[] = {
-		{ TEL_SHELL_SERVICE_EVENT_INTERRUPT_UNLOAD, TelSyncObjectAnswer::RESULT_EVENT_ARG },
+		{ TEL_SHELL_SERVICE_EVENT_CONDITION_ERROR, TelSyncObjectAnswer::RESULT_EVENT_ARG },
 		{ TEL_SHELL_SERVICE_EVENT_RELEASE_PDP_CONTEXT_FINISHED, 0 },
 		{ TEL_SHELL_SERVICE_EVENT_RELEASE_PDP_CONTEXT_FAILED,
 		  TelSyncObjectAnswer::RESULT_EVENT_ARG },

@@ -3,7 +3,8 @@
  * TelObservableInterface gets. Sony's build carries one copy of these
  * functions per interface, each with its own vtable. A translation unit that
  * defines TEL_OBSERVABLE_IMPL_NOINLINE_CTOR calls the constructor out of line,
- * as TelNetCtrlAdapter's does.
+ * as TelNetCtrlAdapter's does; TEL_OBSERVABLE_IMPL_NOINLINE_DTOR does the same with
+ * the destructor, as SceTelReg's GUI action base does.
  */
 #ifndef TEL_OBSERVABLE_IMPL_H
 #define TEL_OBSERVABLE_IMPL_H
@@ -26,6 +27,9 @@ public:
 		if (m_observers.capacity() < 16)
 			m_observers.reserve(16);
 	}
+#ifdef TEL_OBSERVABLE_IMPL_NOINLINE_DTOR
+	__attribute__((noinline))
+#endif
 	virtual ~TelObservableImpl() {}
 
 	virtual void AddObserver(TelObserver *observer)

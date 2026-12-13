@@ -11,6 +11,18 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/gui/tel_reg_gui_page_base.cpp
 	src/tel_reg_plugin/gui/tel_reg_gui_page_transition.cpp
 	src/tel_reg_plugin/gui/tel_reg_gui_util.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_factory.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_3g.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_jp.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_us.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_default.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_init_3g.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_init_base.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_init_jp.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_action_init_default.cpp
+	src/tel_reg_plugin/gui/tel_reg_pin_input_gui.cpp
+	src/tel_reg_plugin/gui/tel_reg_dialog_callback_object.cpp
 	src/tel_reg_plugin/common/tel_reg_job_queue.cpp
 	${TEL_SHELL_COMMON}/src/tel_mcc_mnc.cpp
 	${TEL_SHELL_COMMON}/src/tel_operator_apn_info.cpp
@@ -18,6 +30,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_SHELL_COMMON}/src/tel_operator_profile.cpp
 	${TEL_SHELL_COMMON}/src/tel_operator_profile_util.cpp
 	${TEL_SHELL_COMMON}/src/tel_network_info.cpp
+	${TEL_SHELL_COMMON}/src/tel_phone_number_util.cpp
 	${TEL_SHELL_COMMON}/src/tel_string_util.cpp
 	${TEL_SHELL_COMMON}/src/tel_message_thread.cpp
 	${TEL_SHELL_COMMON}/src/tel_thread.cpp
@@ -25,6 +38,8 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_SHELL_COMMON}/src/tel_trace.cpp
 	${TEL_COMMON}/src/tel_event_cond.cpp
 	${TEL_COMMON}/src/tel_net_ctrl_adapter.cpp
+	${TEL_COMMON}/src/tel_pin_puk_auth.cpp
+	${TEL_COMMON}/src/tel_power_tick_timer.cpp
 	${TEL_COMMON}/src/tel_sync_object.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper_factory.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper.cpp
@@ -35,6 +50,13 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_COMMON}/src/tel_main_thread_dispatcher.cpp
 	${TEL_COMMON}/src/telephony_internal.cpp
 	${TEL_SHELL_COMMON}/src/sms/tel_sms_message_helper.cpp
+	# common_gui_dialog + msg_dialog_util, linked in statically
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/error_dialog.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/input_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 )
 target_include_directories(${PSP2_TARGET} BEFORE PRIVATE
 	"${PSP2_SRC}/vsh/paf/include"
@@ -48,6 +70,26 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}/vsh/app/common/src"
 	"${PSP2_SRC}/sys/internal/usermode/src"
 	"${PSP2_SRC}/vsh/lowlayer/src"
+	"${PSP2_SRC}/vsh/cdlg/src/msg_dialog"
 )
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED TEL_RESULT_OUT_OF_LINE)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+
+# common_gui_dialog + msg_dialog_util (built by Sony with SNC default autoinlinesize=40)
+set_source_files_properties(
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/layouts.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/common_gui_dialog.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/dialog.cpp
+	${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/input_dialog.cpp
+	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=40)
+
+# SNC's inlining budget: TelPhoneNumber::ValidateDigits (0x81028FB4) stays out of line in IsValid,
+# the destructors still go into the deleting ones
+set_source_files_properties(${TEL_SHELL_COMMON}/src/tel_phone_number_util.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
+
+# error_dialog with a smaller inlining budget: the ErrorDialogParam copy goes into
+# SceCommonGuiDialog_20B141F1 (0x8102AEF4) as in Sony's, and nothing unused stays out of line
+set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/common_gui_dialog/error_dialog.cpp
+	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)

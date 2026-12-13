@@ -405,6 +405,15 @@ public:
  */
 class CommonGuiInputDialogParam : public CommonGuiDialogParam {
 public:
+#ifdef COMMON_GUI_INPUT_DIALOG_PARAM_CTOR
+	/* COMMON_GUI_INPUT_DIALOG_PARAM_CTOR: the defaults the telephony dialogs start from */
+	CommonGuiInputDialogParam()
+		: wait(false), handler(NULL), maxLength(999), outText(NULL), thirdButton(false),
+		  imeType(0)
+	{
+	}
+#endif
+
 	/* the call waits until the dialog closes, and returns its result */
 	bool wait;
 	paf::wstring text;

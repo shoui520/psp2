@@ -78,6 +78,17 @@ TelephonyResult TelRegJobQueue::CancelAll()
 	return ret;
 }
 
+/* 0x81004D02 */
+paf::job::JobQueue *TelRegJobQueue::GetJobQueue()
+{
+	paf::job::JobQueue *jobQueue;
+
+	s_jobQueueMutex.Lock();
+	jobQueue = s_jobQueue;
+	s_jobQueueMutex.Unlock();
+	return jobQueue;
+}
+
 } /* namespace gui */
 } /* namespace reg */
 } /* namespace telephony */

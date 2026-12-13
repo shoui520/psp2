@@ -23,6 +23,9 @@ public:
 	TelEventCond(paf::thread::Mutex &mutex, const char *name);
 	~TelEventCond();
 
+	/* every later wait ends at once with TEL_ERR_WAIT_CANCELED */
+	void Disable();
+
 	/* waits for a notify; TEL_ERR_WAIT_TIMEOUT when the time runs out */
 	TelephonyResult Wait(int timeout);
 	/* waits until one of the events arrives; the list then holds just that event */

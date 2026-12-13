@@ -40,8 +40,8 @@ void TelOperatorNetworkSetting::SetApnCredentials(const paf::string &apn,
 	m_apn.SetCredentials(apn, userId, password);
 }
 
-void TelOperatorNetworkSetting::GetApnCredentials(paf::string *outApn, paf::string *outUserId,
-						  paf::string *outPassword) const
+__attribute__((noinline)) void TelOperatorNetworkSetting::GetApnCredentials(
+	paf::string *outApn, paf::string *outUserId, paf::string *outPassword) const
 {
 	m_apn.GetCredentials(outApn, outUserId, outPassword);
 }
