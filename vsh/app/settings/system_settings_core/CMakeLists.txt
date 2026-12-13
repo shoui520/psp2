@@ -9,7 +9,7 @@ set(MODULE_IMPORT_NAMES
 set(settings ${PSP2_SRC}/vsh/app/common/src/app_settings)
 psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCES
 	system_settings_core.cpp
-	exports.c
+	settings_dialog_page.cpp
 	registry_data_accessor.cpp
 	${settings}/inifile_accessor.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
@@ -28,6 +28,18 @@ psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCE
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
 	${settings}/page_stack.cpp
 	${settings}/ui_manager.cpp
+	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
+	${PSP2_SRC}/vsh/cdlg/src/companion_dialog/src/furl_stack.cpp
+	${settings}/list_item_widget_factory.cpp
+	${settings}/generic_page.cpp
+	${settings}/page_frame.cpp
+	${settings}/widget_factory.cpp
+	${settings}/xml_parser.cpp
+	${settings}/xml_handler.cpp
+	${settings}/settings_xml_parser.cpp
+	${settings}/settings_xml_handler.cpp
+	${settings}/element_factory.cpp
+	${settings}/setting_list_element.cpp
 	${settings}/element.cpp
 	${settings}/element_schema.cpp
 	${settings}/button_element.cpp
@@ -46,6 +58,7 @@ psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCE
 	${settings}/app_settings_init_array.cpp
 )
 target_include_directories(vs0_app_NPXS10015_system_settings_core BEFORE PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}
 	${settings}
 	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin
 	${PSP2_SRC}/vsh/cdlg/src/companion_dialog/src
@@ -56,6 +69,12 @@ target_include_directories(vs0_app_NPXS10015_system_settings_core BEFORE PRIVATE
 	${PSP2_SRC}/sys/internal/usermode/src
 	${PSP2_SRC}/sys/internal/include
 )
+set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
+	PROPERTIES COMPILE_DEFINITIONS "POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;POPUP_LIST_VIEW_THEME_POINTER;POPUP_LIST_VIEW_USE_PAF_SHOW_HELD"
+	COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600")
+set_source_files_properties(${PSP2_SRC}/vsh/cdlg/src/companion_dialog/src/furl_stack.cpp
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=28" COMPILE_DEFINITIONS FURL_STACK_REMOVE)
+set_source_files_properties(${settings}/settings_xml_handler.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
 set_source_files_properties(${settings}/inifile_accessor.cpp PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
 target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(vs0_app_NPXS10015_system_settings_core PRIVATE -Wl,--gc-sections)
@@ -65,7 +84,7 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/auth_plugin/module.cp
 	PROPERTIES COMPILE_DEFINITIONS AUTH_PLUGIN_LINKED_IN)
 set_source_files_properties(${settings}/element.cpp PROPERTIES COMPILE_DEFINITIONS PAF_MAP_NOINLINE_INDEX)
 set_source_files_properties(${settings}/element_schema.cpp PROPERTIES COMPILE_DEFINITIONS "PAF_SET_ALLOCATOR_CTOR;PAF_TREE_ERASE_KEY_UNCHECKED")
-set_source_files_properties(${settings}/list_element.cpp PROPERTIES COMPILE_DEFINITIONS PAF_VECTOR_EXACT_ITERATOR)
+set_source_files_properties(${settings}/list_element.cpp ${settings}/settings_xml_parser.cpp PROPERTIES COMPILE_DEFINITIONS PAF_VECTOR_EXACT_ITERATOR)
 # the original carries both forwarding functions of SNC's weak-call object
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/weak_calls.c PROPERTIES
 	COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
@@ -75,7 +94,6 @@ target_link_options(vs0_app_NPXS10015_system_settings_core PRIVATE
 # This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
 set_source_files_properties(${settings}/ui_manager.cpp
-	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN")
+	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN;PAF_WSTRING_NOINLINE_DTOR")
 target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE PAF_V4_OP_ALWAYS_INLINE)
 target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE SYSTEM_SETTINGS_CORE)
-target_link_options(vs0_app_NPXS10015_system_settings_core PRIVATE -Wl,--undefined=_ZTV20RegistryDataAccessor)

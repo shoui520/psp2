@@ -113,8 +113,12 @@ extern paf::Plugin *g_pagePlugin;
    0 for any other */
 SceInt32 pageHandleSystemError(SceInt32 error);
 paf::Plugin *pageGetPlugin();
+#ifdef SYSTEM_SETTINGS_CORE
+wchar_t *pageGetString(const char *id, Page *page = NULL);
+#else
 /* the application's string of the ID */
 wchar_t *pageGetString(const char *id);
+#endif
 /* the widget's text: the application's string of the element's attribute, else the attribute
    itself; the title of a page whose style is not "edit" in 28-point text */
 void pageSetElementText(paf::ui::Widget *widget, Element *element, const char *attr, Page *page);
@@ -125,8 +129,10 @@ SceInt32 pageShowMessage(const char *id, bool fromPlugin);
 SceInt32 pageShowError(const char *id, SceInt32 error, bool fromPlugin);
 /* the page's elements take their icons in the large form (never, in this build) */
 bool pageUseLargeIcon(Page *page);
+#ifndef SYSTEM_SETTINGS_CORE
 /* the colour of the settings XML's kind on the widget's text */
 void pageApplyTextColor(SceInt32 kind, paf::ui::Widget *widget);
+#endif
 paf::math::v4 pageParseColor(const paf::string &str);
 /* the application's texture of the name, else the plugin's (the page is not read) */
 paf::intrusive_ptr<paf::graph::Surface> pageGetTexture(const char *name, Page *page);
@@ -200,10 +206,16 @@ public:
 /* the items of a settings page's list view: each shown element's widget (names ours) */
 class PageItemFactory : public paf::ui::listview::ItemFactory {
 public:
+#if defined(SYSTEM_SETTINGS_CORE) && !FW_DEVKIT
+	__attribute__((noinline)) PageItemFactory()
+	{
+	}
+#else
 	/* built in line by UIManager::buildPage; the original has no out-of-line copy */
 	__attribute__((always_inline)) PageItemFactory()
 	{
 	}
+#endif
 
 	virtual ~PageItemFactory()
 	{

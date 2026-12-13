@@ -116,6 +116,17 @@ paf::string SettingsXmlParser::getValueTextColor()
 	return paf::string("");
 }
 
+#ifdef SYSTEM_SETTINGS_CORE
+paf::string SettingsXmlParser::getBackButtonColor()
+{
+	SettingsXmlHandler *handler = (SettingsXmlHandler *)getHandler();
+
+	if (handler != NULL)
+		return handler->getBackButtonColor();
+	return paf::string("");
+}
+#endif
+
 bXCe::Sax::Parser *SettingsXmlParser::createSaxParser()
 {
 	return new bXCe::Sax::Parser();

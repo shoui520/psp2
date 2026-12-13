@@ -341,3 +341,10 @@ paf::string SettingsXmlHandler::getValueTextColor()
 {
 	return m_valueTextColor;
 }
+
+#ifdef SYSTEM_SETTINGS_CORE
+paf::string SettingsXmlHandler::getBackButtonColor()
+{
+	return m_backButtonColor;
+}
+#endif

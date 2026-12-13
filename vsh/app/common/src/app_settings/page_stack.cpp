@@ -69,7 +69,11 @@ SceInt32 PageStack::closePagesAbove(const char *pageId, PageFrame *frame, bool n
 		return 0;
 	--it;
 	count = 0;
+#ifdef SYSTEM_SETTINGS_CORE
+	while (UIManager::isSubMode() || it != m_pages->begin()) {
+#else
 	while (UIManager::isClosing() || it != m_pages->begin()) {
+#endif
 		if (*it != NULL) {
 			paf::string id((*it)->m_pageId);
 			if (sce_paf_strcmp(id.c_str(), paf::string(pageId).c_str()) == 0)
@@ -99,8 +103,13 @@ SceInt32 PageStack::closePagesAbove(const char *pageId, PageFrame *frame, bool n
 					paf::Plugin::UnloadAsync(plugin, NULL, 0);
 			}
 		}
+#ifdef SYSTEM_SETTINGS_CORE
+		if (UIManager::isSubMode() && it == m_pages->begin())
+			break;
+#else
 		if (UIManager::isClosing() && it == m_pages->begin())
 			break;
+#endif
 		--it;
 		count++;
 	}

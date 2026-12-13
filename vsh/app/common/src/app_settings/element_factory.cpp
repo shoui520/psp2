@@ -23,6 +23,10 @@ Element *ElementFactory::create(const char *name)
 		return new UserCustomElement(false);
 	if (sce_paf_strcmp("label", name) == 0)
 		return new LabelElement(false);
+#ifdef SYSTEM_SETTINGS_CORE
+	if (sce_paf_strcmp("link", name) == 0)
+		return new LinkButtonElement(false);
+#endif
 	if (sce_paf_strcmp("list", name) == 0)
 		return new ListElement(false);
 	if (sce_paf_strcmp("list_item", name) == 0)

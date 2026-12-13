@@ -1280,7 +1280,11 @@ inline bool operator!=(const string &left, const string &right)
 #endif
 }
 
+#ifdef PAF_STRING_NOINLINE_NE_CSTR
+inline __attribute__((noinline)) bool operator!=(const string &left, const char *right)
+#else
 inline bool operator!=(const string &left, const char *right)
+#endif
 {
 	return !(left == right);
 }

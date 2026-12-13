@@ -96,6 +96,29 @@ struct UIManagerHeldPress {
 	bool held;
 };
 
+#ifdef SYSTEM_SETTINGS_CORE
+/* a stacked background page entry for system_settings_core (60 bytes; name ours) */
+struct SettingsBgPage {
+	bool m_isSystem;
+	paf::string m_title;
+	paf::string m_pluginName;
+	paf::string m_param;
+	paf::string m_bgPageId;
+	SceInt32 m_priority;
+	paf::Plugin *m_loadedPlugin;
+};
+
+/* interface 1 of system_settings_main plugin (names ours) */
+struct SystemSettingsMainInterface {
+	SceInt32 (*loadPlugin)(const char *pluginName, const char *callerName,
+			       void (*callback)(paf::Plugin *));
+	paf::common::SharedPtr<paf::File> (*openXmlFile)(const char *name);
+	UIManagerCallbacks *(*getCallbacks)(const char *pluginName);
+	SceInt32 (*getMode)();
+	void (*onCloseAll)();
+};
+#endif
+
 /* the settings UI on the application's plugin: one, made by the plugin's init */
 class UIManager {
 public:
@@ -123,7 +146,24 @@ public:
 	/* an element's widget made in its list item (or, reload: its contents set again) */
 	int createElementWidget(paf::ui::Widget *item, Element *element, Page *page, bool reload);
 	/* the open pages and the settings background closed */
+#ifdef SYSTEM_SETTINGS_CORE
+	static void closeAllPages();
+	void popBgPage();
+	static SceUInt32 getBgPageCount();
+	void pushBgPage(SettingsBgPage *bgPage);
+	static SettingsBgPage *getBgPage(SceUInt32 index);
+	void setOnBgPop(void (*callback)(UIManager *));
+	static bool isSubMode();
+	static bool isStandaloneMode();
+	static void notifyCustomCallback(SceInt32 arg);
+	static void focusDefaultWidget();
+	static void setInfobarVisible(bool visible);
+	static paf::ui::Scene *getBgPageRoot();
+	SceInt32 openPage(const char *xmlName, const char *pageId, SceInt32 option);
+	static SceInt32 open(const char *xmlName, const char *pageId, SceInt32 option);
+#else
 	int closeAllPages();
+#endif
 	/* an element enabled or disabled */
 	int setElementEnabled(const char *elementId, bool enabled);
 	/* the top page's content (and the one below's) sized to the space under its header, short
@@ -142,8 +182,10 @@ public:
 	/* a footer button made from the template in the footer, at the position, with the label */
 	paf::ui::Button *createFooterButton(paf::ui::Widget *footer, const char *buttonId,
 					    const paf::wstring *label, SceInt32 position);
+#ifndef SYSTEM_SETTINGS_CORE
 	/* never: the pages are closed one by one */
 	static bool isClosing();
+#endif
 	/* the system's infobar is over the application (or its status cannot be read) */
 	static bool isInfobarVisible();
 
@@ -185,6 +227,10 @@ public:
 	DataAccessor *m_dataAccessor;	/* the values the elements show */
 	PageFrame *m_pageFrame;
 	SceInt32 *m_inputLock;
+#ifdef SYSTEM_SETTINGS_CORE
+	paf::vector<SettingsBgPage *> m_bgPages;
+	void (*m_onBgPop)(UIManager *);
+#endif
 	UIManagerHeldPress *m_heldPress;
 	bool m_editing;		/* a text field is being edited */
 	bool m_editEnded;	/* the edit ended while m_editing */

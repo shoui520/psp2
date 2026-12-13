@@ -13,98 +13,98 @@ SceSystemSettingsCore:
       nid: 0x4562B26E
       functions:
         - SceSystemSettingsCore_0277BC7A: 0x0277BC7A
-        - SceSystemSettingsCore_043C27CD: 0x043C27CD
+        - _ZN9UIManager13getBgPageRootEv: 0x043C27CD
         - _ZN15IniFileAccessor5closeEv: 0x06AB76AC
-        - SceSystemSettingsCore_07036707: 0x07036707
+        - _ZN9UIManager10initializeEPN3paf6PluginE: 0x07036707
         - _ZN9UIManager14showBackButtonEv: 0x07B7A561
         - _Z14AuthPluginInitPN3paf6PluginE: 0x0C68E8C8
-        - SceSystemSettingsCore_11C08DD5: 0x11C08DD5
+        - _ZN9UIManager15addFooterButtonEPKcPN3paf12basic_stringIwNS2_11char_traitsIwEENS2_9allocatorIwEEEEi: 0x11C08DD5
         - SceSystemSettingsCore_15E54A2D: 0x15E54A2D
         - SceAppSettings_DDFAF536: 0x15EB9E80
         - _ZN15IniFileAccessor9getDoubleEPKcS1_Pd: 0x16AF27B0
-        - SceSystemSettingsCore_217D71DD: 0x217D71DD
+        - _ZN9UIManagerD1Ev: 0x217D71DD
         - _ZN15IniFileAccessor9setStringEPKcS1_S1_: 0x273781B0
-        - SceSystemSettingsCore_2B0181BB: 0x2B0181BB
-        - SceSystemSettingsCore_2BF0AF80: 0x2BF0AF80
+        - _ZN9UIManager20notifyCustomCallbackEi: 0x2B0181BB
+        - _ZN18SettingsDialogPage4openEPK23SettingsDialogOpenParam: 0x2BF0AF80
         - _Z17AuthPluginPreInitPN3paf6Plugin10InitParam2E: 0x2D77CA71
         - _Z14AuthPluginTermPN3paf6PluginE: 0x2EEC9F5E
-        - SceSystemSettingsCore_2F3D38BD: 0x2F3D38BD
+        - _ZN9UIManagerC1Ev: 0x2F3D38BD
         - _ZN17LinkButtonElementC1Eb: 0x321CFB2E
-        - SceSystemSettingsCore_3618113A: 0x3618113A
-        - SceSystemSettingsCore_39529A4E: 0x39529A4E
+        - _ZN18SettingsDialogPage14addProgressBarEPKcPN3paf2ui6WidgetE: 0x3618113A
+        - _ZN9UIManager9terminateEv: 0x39529A4E
         - _ZN20RegistryDataAccessor6setIntEPKci: 0x3CF0975C
-        - SceSystemSettingsCore_402D49F3: 0x402D49F3
-        - SceSystemSettingsCore_42C18E86: 0x42C18E86
-        - SceSystemSettingsCore_450A7F47: 0x450A7F47
+        - _ZN18SettingsDialogPage5closeEi: 0x402D49F3
+        - _ZN9UIManager9isSubModeEv: 0x42C18E86
+        - _ZN9UIManager9popBgPageEv: 0x450A7F47
         - _ZN15IniFileAccessor4openEi: 0x4D5ECE29
         - _ZN15IniFileAccessor9setDoubleEPKcS1_d: 0x4D6D9DC9
         - _ZN11ListElementC1Eb: 0x4DAAED2C
         - _ZN19ToggleSwitchElementC1Eb: 0x4EE8AA87
-        - SceSystemSettingsCore_4F87FB52: 0x4F87FB52
+        - _ZN18SettingsDialogPage15getContainerBoxEv: 0x4F87FB52
         - SceSystemSettingsCore_51A8F9FA: 0x51A8F9FA
         - _ZN15IniFileAccessor7isExistEv: 0x51A92F4A
         - SceSystemSettingsCore_5666E5C5: 0x5666E5C5
-        - SceSystemSettingsCore_5AFC366F: 0x5AFC366F
-        - SceSystemSettingsCore_5D2FEFE0: 0x5D2FEFE0
+        - _ZN9UIManager14getBgPageCountEv: 0x5AFC366F
+        - _ZN9UIManager19createElementWidgetEPN3paf2ui6WidgetEP7ElementP4Pageb: 0x5D2FEFE0
         - SceSystemSettingsCore_5EBE3059: 0x5EBE3059
-        - SceSystemSettingsCore_613EA524: 0x613EA524
-        - SceSystemSettingsCore_670F0D27: 0x670F0D27
+        - _ZN9UIManager10setOnBgPopEPFvPS_E: 0x613EA524
+        - _ZN9UIManager4openEPKcS1_i: 0x670F0D27
         - SceAppSettings_5FD4997E: 0x678F3847
         - _ZN15IniFileAccessor6setIntEPKcS1_i: 0x68551987
         - _ZN9UIManager13removeElementEPKc: 0x68C15EF7
         - _ZN20RegistryDataAccessor6getIntEPKcPi: 0x6B46E145
         - _Z9lockInputPi: 0x72F3FF36
         - _ZN15ListItemElementC1Eb: 0x730250F7
-        - SceSystemSettingsCore_7312E9BB: 0x7312E9BB
+        - _ZN9UIManager14openBackgroundEPKwPKci: 0x7312E9BB
         - _Z14AuthPluginStopPN3paf6PluginE: 0x77973F41
-        - SceSystemSettingsCore_79397C72: 0x79397C72
+        - _ZN9UIManager8editTextEPKc: 0x79397C72
         - _ZN15IniFileAccessor6getIntEPKcS1_Pi: 0x7971E9AA
         - SceAppSettings_EECA5057: 0x7BDB898B
         - _ZN17UserCustomElementC1Eb: 0x7CB0FBA8
         - SceSystemSettingsCore_810AF733: 0x810AF733
         - _Z15AuthPluginStartPN3paf6PluginE: 0x826DE98D
-        - SceSystemSettingsCore_84029629: 0x84029629
+        - _ZN9UIManager13reloadElementEPKcb: 0x84029629
         - _ZN15IniFileAccessor9setBinaryEPKcS1_PKvj: 0x87EF45A8
         - _ZN15IniFileAccessor9getStringEPKcS1_Pcj: 0x882CCE7B
         - _ZN15IniFileAccessor6removeEPKcS1_: 0x90B5192F
         - _ZN15IniFileAccessor7setBoolEPKcS1_b: 0x971FE8D0
-        - SceSystemSettingsCore_9D058B17: 0x9D058B17
+        - _ZN9UIManager14disableElementEPKc: 0x9D058B17
         - _ZN15IniFileAccessorC1EPKcPFPvjEPFvS2_Ejj: 0xA0E1A0DE
-        - SceSystemSettingsCore_A1A81B84: 0xA1A81B84
+        - _ZN9UIManager16isStandaloneModeEv: 0xA1A81B84
         - _ZN9UIManager10addElementEPKcP7Element: 0xA4AB36D1
         - _ZN9UIManager10hideFooterEv: 0xA622B21C
         - SceSystemSettingsCore_A6927617: 0xA6927617
         - _ZN15IniFileAccessor7getBoolEPKcS1_Pb: 0xA8A59A68
         - _ZN13ButtonElementC1Eb: 0xAD9B37CF
-        - SceSystemSettingsCore_B46ECA74: 0xB46ECA74
+        - _ZN9UIManager18focusDefaultWidgetEv: 0xB46ECA74
         - _ZN9UIManager10showFooterEv: 0xBA015B58
         - _ZN16TextFieldElementC1Eb: 0xBDB28424
-        - SceSystemSettingsCore_BE7948B5: 0xBE7948B5
-        - SceSystemSettingsCore_C7CAD7C8: 0xC7CAD7C8
+        - _ZN18SettingsDialogPage11setupButtonERK25SettingsDialogButtonParamPKcPN3paf2ui6WidgetEPv: 0xBE7948B5
+        - _ZN9UIManager10reloadPageEbP4Page: 0xC7CAD7C8
         - _Z11unlockInputPi: 0xCB75FBDE
         - SceAppSettings_736A13B1: 0xCB8726BE
         - _ZN15IniFileAccessorD1Ev: 0xCB94B9C4
         - SceSystemSettingsCore_D289975C: 0xD289975C
         - _ZN7Element8validateEv: 0xD8386A14
-        - SceSystemSettingsCore_D889BCED: 0xD889BCED
-        - SceSystemSettingsCore_D8924729: 0xD8924729
+        - _ZN9UIManager10pushBgPageEP14SettingsBgPage: 0xD889BCED
+        - _ZN9UIManager13closeAllPagesEv: 0xD8924729
         - _ZN12LabelElementC1Eb: 0xDA2AFC21
         - _ZN15IniFileAccessor5flushEv: 0xE28BBEC0
-        - SceSystemSettingsCore_E79E0FF8: 0xE79E0FF8
-        - SceSystemSettingsCore_E9558062: 0xE9558062
-        - SceSystemSettingsCore_EAA132D4: 0xEAA132D4
+        - _ZN9UIManager9getBgPageEj: 0xE79E0FF8
+        - _ZN18SettingsDialogPage7addTextEPKcRKN3paf12basic_stringIwNS2_11char_traitsIwEENS2_9allocatorIwEEEEPNS2_2ui6WidgetE: 0xE9558062
+        - _ZN9UIManager11reloadPage2Eb: 0xEAA132D4
         - _ZN9UIManager21setFooterButtonStatusEiPKc: 0xEB051FFB
-        - SceSystemSettingsCore_ED11ABB3: 0xED11ABB3
-        - SceSystemSettingsCore_F101BDF9: 0xF101BDF9
+        - _ZN9UIManager17setInfobarVisibleEb: 0xED11ABB3
+        - _ZN9UIManager10backToPageEPKcb: 0xF101BDF9
         - _ZN20RegistryDataAccessor9setStringEPKcS1_: 0xF14DC96D
         - _Z12lockInputForPif: 0xF27ADB10
         - _ZN9UIManager14hideBackButtonEv: 0xF312A091
         - _ZN13SpacerElementC1Eb: 0xF554C5ED
         - _ZN15IniFileAccessor6createEi: 0xF56BD874
-        - SceSystemSettingsCore_F5BB3AAB: 0xF5BB3AAB
-        - SceSystemSettingsCore_F832D8FB: 0xF832D8FB
+        - _Z16endTextFieldEditv: 0xF5BB3AAB
+        - _ZN9UIManager13enableElementEPKc: 0xF832D8FB
         - _ZN15IniFileAccessor9getBinaryEPKcS1_Pvj: 0xFE4F5860
         - _ZN20RegistryDataAccessor9getStringEPKcPcji: 0xFFE80316
       variables:
-        - SceSystemSettingsCore_99BF8758: 0x99BF8758
-        - SceSystemSettingsCore_A598C559: 0xA598C559
+        - s_okButtonId: 0x99BF8758
+        - s_cancelButtonId: 0xA598C559

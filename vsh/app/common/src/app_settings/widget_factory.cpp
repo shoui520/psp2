@@ -224,7 +224,9 @@ void ElementWidgetFactory::setupTextBox(paf::ui::TextBox *textBox, Element *elem
 		}
 		ScePafWidget_3CA096AE(textBox, hintText);
 	}
+#ifndef SYSTEM_SETTINGS_CORE
 	pageApplyTextColor(5, textBox);
+#endif
 }
 
 paf::ui::Widget *ElementWidgetFactory::createHintButton(Element *element, paf::ui::Widget *title,
@@ -309,7 +311,9 @@ void ElementWidgetFactory::createButton(ElementWidgetParam *param)
 					new paf::ui::EventCBListener(
 						m_handlers.handler[WIDGET_HANDLER_TEXT_READY], NULL),
 					true);
-		pageApplyTextColor(PAGE_TEXT_TITLE, title);
+	#ifndef SYSTEM_SETTINGS_CORE
+	pageApplyTextColor(PAGE_TEXT_TITLE, title);
+#endif
 	}
 
 	float height = sce_paf_atof(SceAppSettings_EECA5057(param->element, "height")->c_str());
@@ -395,7 +399,9 @@ void ElementWidgetFactory::setupDescription(paf::ui::Widget *button, paf::ui::Wi
 				new paf::ui::EventCBListener(
 					m_handlers.handler[WIDGET_HANDLER_TEXT_RESIZED], NULL),
 				false);
+#ifndef SYSTEM_SETTINGS_CORE
 			pageApplyTextColor(PAGE_TEXT_TITLE, description);
+#endif
 		}
 		pageSetElementText(description, element, "description", page);
 	} else {
@@ -459,7 +465,9 @@ void ElementWidgetFactory::createLabel(ElementWidgetParam *param)
 						m_handlers.handler[WIDGET_HANDLER_TEXT_READY], NULL),
 					true);
 	}
+#ifndef SYSTEM_SETTINGS_CORE
 	pageApplyTextColor(PAGE_TEXT_TITLE, title);
+#endif
 	setupDescription(button, title, param->element, param->page);
 
 	float height = sce_paf_atof(SceAppSettings_EECA5057(param->element, "height")->c_str());
@@ -530,7 +538,9 @@ void ElementWidgetFactory::createList(ElementWidgetParam *param)
 	for (paf::vector<ListItemElement *>::iterator it = items.begin(); it != items.end(); ++it) {
 		if (sce_paf_strcmp(SceAppSettings_DDFAF536(param->element)->c_str(),
 				   SceAppSettings_EECA5057(*it, "value")->c_str()) == 0) {
+#ifndef SYSTEM_SETTINGS_CORE
 			pageApplyTextColor(PAGE_TEXT_VALUE, value);
+#endif
 			pageSetElementText(value, *it, "title", param->page);
 			break;
 		}

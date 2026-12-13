@@ -73,6 +73,25 @@ public:
 	}
 };
 
+#ifdef SYSTEM_SETTINGS_CORE
+/* <link>: opens another settings XML file or list */
+class LinkButtonSchema : public ElementSchema {
+public:
+	virtual ~LinkButtonSchema();
+	virtual const ElementAttribute *getAttributeTable();
+};
+
+class LinkButtonElement : public Element {
+public:
+	LinkButtonElement(bool dynamic);
+	virtual ~LinkButtonElement();
+	virtual int getType()
+	{
+		return ELEMENT_TYPE_LINK_BUTTON;
+	}
+};
+#endif
+
 /* <list>: a choice of <list_item>s, each value once */
 class ListSchema : public ElementSchema {
 public:

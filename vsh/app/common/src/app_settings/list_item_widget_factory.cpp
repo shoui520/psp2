@@ -125,7 +125,9 @@ void ListItemWidgetFactory::createButton(ElementWidgetParam *param)
 								 paf::IDParam(WIDGET_ID_SPACER_STYLE));
 		spacer->SetSize(paf::math::v4(0.0f, LIST_ITEM_BUTTON_SPACER, 0.0f, 0.0f));
 	}
+#ifndef SYSTEM_SETTINGS_CORE
 	pageApplyTextColor(PAGE_TEXT_TITLE_BUTTON, button);
+#endif
 }
 
 int ListItemWidgetFactory::createItem(ElementWidgetParam *param)
@@ -152,7 +154,9 @@ int ListItemWidgetFactory::createItem(ElementWidgetParam *param)
 
 	paf::ui::Text *title = WIDGET_FIND_CHILD_OF_TYPE(box, UI_ID_ELEMENT_TITLE, paf::ui::Text);
 	pageSetElementText(title, param->element, "title", param->page);
+#ifndef SYSTEM_SETTINGS_CORE
 	pageApplyTextColor(PAGE_TEXT_TITLE, title);
+#endif
 	if (!param->reload)
 		title->AddEventCallback(paf::ui::Handler::CB_STATE_READY,
 					m_handlers.handler[WIDGET_HANDLER_TEXT_FIELD_LAID_OUT],
@@ -174,7 +178,9 @@ int ListItemWidgetFactory::createItem(ElementWidgetParam *param)
 		adjust->m_ref_count = 0;
 		ScePafWidget_55D83675(field, adjust);
 	}
+#ifndef SYSTEM_SETTINGS_CORE
 	pageApplyTextColor(PAGE_TEXT_VALUE_BUTTON, field);
+#endif
 
 	if (SceAppSettings_EECA5057(param->element, "icon")->length() != 0) {
 		m_plugin->CreateWidget(title, paf::ui::Plane::TypeName(), paf::IDParam(WIDGET_ID_ICON),

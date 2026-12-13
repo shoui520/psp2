@@ -56,6 +56,9 @@ public:
 	paf::string getHeaderFooterTextColor();
 	paf::string getTitleTextColor();
 	paf::string getValueTextColor();
+#ifdef SYSTEM_SETTINGS_CORE
+	paf::string getBackButtonColor();
+#endif
 
 	/* an element started: made in the list, its id registered outside it */
 	int startItem(void *userData, const char *name, int length,
@@ -107,6 +110,9 @@ public:
 	paf::string getHeaderFooterTextColor();
 	paf::string getTitleTextColor();
 	paf::string getValueTextColor();
+#ifdef SYSTEM_SETTINGS_CORE
+	paf::string getBackButtonColor();
+#endif
 
 	virtual bXCe::Sax::Parser *createSaxParser();
 	virtual void destroySaxParser(bXCe::Sax::Parser *parser);

@@ -86,13 +86,27 @@ SceInt32 pageHandleSystemError(SceInt32 error)
 
 paf::Plugin *pageGetPlugin()
 {
+#ifdef SYSTEM_SETTINGS_CORE
+	Page *page = g_pageStack->getPage(0);
+	if (page != NULL && page->m_plugin != NULL)
+		return page->m_plugin;
+#endif
 	return g_pagePlugin;
 }
 
+#ifdef SYSTEM_SETTINGS_CORE
+wchar_t *pageGetString(const char *id, Page *page)
+{
+	if (page == NULL)
+		page = g_pageStack->getPage(0);
+	return (wchar_t *)page->m_plugin->GetString(paf::IDParam(id));
+}
+#else
 wchar_t *pageGetString(const char *id)
 {
 	return g_pageCallbacks->onGetString(id);
 }
+#endif
 
 void pageSetElementText(paf::ui::Widget *widget, Element *element, const char *attr, Page *page)
 {
@@ -174,9 +188,18 @@ SceInt32 pageShowMessage(const char *id, bool fromPlugin)
 							       paf::common::EncodedString::Encoding_Utf8));
 		ScePafMisc_B45A7521(&encoded);
 	}
+#ifdef SYSTEM_SETTINGS_CORE
+	Page *topPage = g_pageStack->getPage(0);
+	paf::Plugin *plugin =
+		(topPage != NULL && topPage->m_plugin != NULL) ? topPage->m_plugin : g_pagePlugin;
+	ret = SceCommonGuiDialog_FA31832E(plugin, paf::wstring(), text,
+					  &SceCommonGuiDialog_AF75CA6D,
+					  new PageMessageDialogHandler);
+#else
 	ret = SceCommonGuiDialog_FA31832E(g_pagePlugin, paf::wstring(), text,
 					  &SceCommonGuiDialog_AF75CA6D,
 					  new PageMessageDialogHandler);
+#endif
 	if (ret < 0)
 		return ret;
 	return SCE_OK;
@@ -208,9 +231,14 @@ SceInt32 pageShowError(const char *id, SceInt32 error, bool fromPlugin)
 
 bool pageUseLargeIcon(Page *page)
 {
+#ifdef SYSTEM_SETTINGS_CORE
+	return *g_pageStack->m_pages->begin() == page && !UIManager::isSubMode();
+#else
 	return false;
+#endif
 }
 
+#ifndef SYSTEM_SETTINGS_CORE
 /* the text object of the widget of the type, NULL when it has none */
 static paf::graph::DrawObj *pageTextObj(paf::ui::Widget *widget, const char *type, SceInt32 obj)
 {
@@ -257,6 +285,7 @@ void pageApplyTextColor(SceInt32 kind, paf::ui::Widget *widget)
 	if (color.size() != 0 && text != NULL)
 		text->SetColor(pageParseColor(color));
 }
+#endif
 
 void pageSetContext(PageStack *stack, UIManagerCallbacks *callbacks, SettingsXmlParser *parser,
 		    paf::Plugin *plugin)

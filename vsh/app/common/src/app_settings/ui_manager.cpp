@@ -3,11 +3,16 @@
  * from the settings XML and the interface's calls on it.
  */
 #include <fw.h>
+#if defined(SYSTEM_SETTINGS_CORE) && FW_DEVKIT
+#define PAF_STRING_NOINLINE_EQ_CSTR
+#define PAF_STRING_NOINLINE_NE_CSTR
+#endif
 #include <stddef.h>
 #include <appmgr/appmgr.h>
 #include <common/transition.h>
 #include <math/ngp/v2.h>
 #include <math/ngp/v4.h>
+#include <std/stdio.h>
 #include <std/string.h>
 #include <std/stdlib.h>
 #include <versatileparam/idparam.h>
@@ -36,12 +41,28 @@
 #include <popup_list_view.h>
 #include <msg_dialog_util.h>
 #include <system/system.h>
+#ifdef SYSTEM_SETTINGS_CORE
+#include <shell_svc/shell_util.h>
+PAF_VECTOR_NOINLINE_DTOR_TYPE(CommonGuiListDialogItem)
+#endif
 #include "../auth_plugin/auth_plugin.h"
 #include "app_settings_internal.h"
 #include "settings_xml.h"
 #include "ui_manager.h"
+#if defined(SYSTEM_SETTINGS_CORE) && FW_DEVKIT
+namespace paf {
+template <>
+__attribute__((noinline)) SettingsBgPage *&vector<SettingsBgPage *>::back()
+{
+	return ptr[size() - 1];
+}
+}
+#endif
 #include "widget_factory.h"
 #include "element_types.h"
+#ifdef SYSTEM_SETTINGS_CORE
+#include "registry_data_accessor.h"
+#endif
 
 #if FW_DEVKIT
 /* a message for the automatic tester on the extra TTY (libpaf's devkit export); the plain text kind */
@@ -227,12 +248,16 @@ static void onTextPageImeOpen(SceInt32 type, paf::ui::Handler *handler, paf::ui:
 static void onTextPageEditEnd(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 			      void *userData);
 /* a page's own handlers: its end, its header's buttons and its list made (names ours) */
+#ifndef SYSTEM_SETTINGS_CORE
 static void onPageTerm(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 		       void *userData);
+#endif
 static void onBackButtonPressed(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 				void *userData);
+#ifndef SYSTEM_SETTINGS_CORE
 static void onHeaderButtonPressed(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 				  void *userData);
+#endif
 static void onHeaderButtonFocus(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 				void *userData);
 static void onListViewReady(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
@@ -265,6 +290,9 @@ UIManager::UIManager()
 	m_dataAccessor = NULL;
 	m_pageFrame = NULL;
 	m_inputLock = NULL;
+#ifdef SYSTEM_SETTINGS_CORE
+	m_onBgPop = NULL;
+#endif
 	m_heldPress = NULL;
 	m_popupHandle = -1;
 	m_dialogHandle = -1;
@@ -318,6 +346,13 @@ int UIManager::initialize(paf::Plugin *plugin)
 	ret = m_parser->initialize();
 	if (ret != SCE_OK)
 		return ret;
+#ifdef SYSTEM_SETTINGS_CORE
+	if (m_dataAccessor == NULL) {
+		m_dataAccessor = new RegistryDataAccessor();
+		if (m_dataAccessor == NULL || (ret = m_dataAccessor->create()) != SCE_OK)
+			return ret;
+	}
+#endif
 	m_pageStack = new PageStack();
 	m_pageFrame = new PageFrame();
 	if (m_pageFrame != NULL)
@@ -377,6 +412,10 @@ int UIManager::terminate()
 		delete m_pageFrame;
 		m_pageFrame = NULL;
 	}
+#ifdef SYSTEM_SETTINGS_CORE
+	while (getBgPageCount() != 0)
+		popBgPage();
+#endif
 	if (m_itemFactory != NULL) {
 		delete m_itemFactory;
 		m_itemFactory = NULL;
@@ -555,10 +594,12 @@ void UIManager::pushPage(paf::ui::Widget *page, SceInt32 mode)
 	m_pageFrame->push(listView, mode);
 }
 
+#ifndef SYSTEM_SETTINGS_CORE
 __attribute__((noinline)) bool UIManager::isClosing()
 {
 	return false;
 }
+#endif
 
 paf::ui::Button *UIManager::createFooterButton(paf::ui::Widget *footer, const char *buttonId,
 					       const paf::wstring *label, SceInt32 position)
@@ -575,7 +616,9 @@ paf::ui::Button *UIManager::createFooterButton(paf::ui::Widget *footer, const ch
 	button->AddEventListener(paf::ui::ButtonBase::CB_BTN_DECIDE,
 				 new paf::ui::EventCBListener(onFooterButtonPressed, NULL), true);
 	button->SetString(*label);
+#ifndef SYSTEM_SETTINGS_CORE
 	pageApplyTextColor(PAGE_TEXT_HEADER_FOOTER_BUTTON, button);
+#endif
 	if (position == UI_FOOTER_BUTTON_LEFT) {
 		button->SetAnchor(UI_FOOTER_BUTTON_LEFT, 0, 0, NULL);
 		button->SetPos(paf::math::v4(UI_FOOTER_BUTTON_MARGIN, 0.0f, 0.0f, 0.0f), NULL, 0x10000);
@@ -619,6 +662,7 @@ int UIManager::openBackground(const wchar_t *title, const char *pageId, SceInt32
 	if (plane == NULL)
 		return SCE_APP_SETTINGS_ERROR_UI_WIDGET_NOT_FOUND;
 
+#ifndef SYSTEM_SETTINGS_CORE
 	paf::intrusive_ptr<paf::graph::Surface> texture;
 	paf::string bgTexture = m_parser->getBgTexture();
 	if (!(bgTexture == ""))
@@ -642,6 +686,9 @@ int UIManager::openBackground(const wchar_t *title, const char *pageId, SceInt32
 				      paf::math::v4(0.0f, UI_INFOBAR_HEIGHT * 0.5f, 0.0f, 0.0f));
 		}
 	}
+#else
+	plane->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.6f));
+#endif
 
 	if (title != NULL) {
 		ret = m_plugin->TemplateOpen(page, paf::IDParam(UI_ID_TITLE_TEMPLATE),
@@ -658,22 +705,73 @@ int UIManager::openBackground(const wchar_t *title, const char *pageId, SceInt32
 	return SCE_OK;
 }
 
+#ifdef SYSTEM_SETTINGS_CORE
+static __attribute__((noinline)) SystemSettingsMainInterface *getMainInterface()
+{
+	paf::Plugin *plugin = paf::Plugin::Find("system_settings_main");
+	if (plugin != NULL)
+		return (SystemSettingsMainInterface *)plugin->GetInterface(1);
+	return NULL;
+}
+
+static void onPluginUnload(void *arg)
+{
+	paf::Plugin *plugin = (paf::Plugin *)arg;
+	if (UIManager::isSubMode()) {
+		SettingsBgPage *bg = UIManager::s_instance->m_bgPages.back();
+		if (plugin == bg->m_loadedPlugin) {
+			UIManager::s_instance->m_plugin->PageClose(
+				paf::IDParam(bg->m_bgPageId.c_str()),
+				paf::Plugin::PageCloseParam());
+			UIManager::s_instance->popBgPage();
+		}
+	}
+}
+
+static void onPluginLoaded(paf::Plugin *plugin)
+{
+	if (plugin == NULL) {
+		SceShellUtil_BB54D049(5, SCE_APP_SETTINGS_ERROR_UI_NO_PLUGIN, 0);
+		return;
+	}
+	UIManager::s_instance->m_pageStack->getPage(0)->m_plugin = plugin;
+	UIManager::s_instance->m_pageStack->m_plugin = plugin;
+	plugin->AppendUnloadCallback(onPluginUnload);
+	UIManager::s_instance->buildPage();
+}
+#endif
+
 /*
  * Sony's build leaves buildPage's wstring destructor and SetClipChildren out of line:
  * SNC's caller inline budget for buildPage reproduces it.
  */
+#ifdef SYSTEM_SETTINGS_CORE
+#pragma control %push inlinemaxsize=2100
+#else
 #pragma control %push inlinemaxsize=1900
+#endif
 int UIManager::buildPage()
 {
 	Page *page = m_pageStack->getPage(0);
 
+#ifdef SYSTEM_SETTINGS_CORE
+	page->m_callbacks = getMainInterface()->getCallbacks(page->m_plugin->m_name.c_str());
+#endif
 	if (page->m_callbacks == NULL) {
 		m_pageStack->pop();
 		unlockInput(s_instance->m_inputLock);
 		return SCE_APP_SETTINGS_ERROR_UI_NO_CALLBACKS;
 	}
+#ifdef SYSTEM_SETTINGS_CORE
+	if (isSubMode()) {
+		SettingsBgPage *bg = m_bgPages.back();
+		if (bg != NULL && bg->m_loadedPlugin == NULL)
+			bg->m_loadedPlugin = page->m_plugin;
+	}
+#else
 	if (m_pageFrame->GetCount() == 0)
 		openBackground(NULL, NULL, UI_BACKGROUND_RESERVED);
+#endif
 
 	paf::Plugin::PageOpenParam param;
 	param.option = 1;
@@ -694,15 +792,19 @@ int UIManager::buildPage()
 
 	m_plugin->TemplateOpen(scene, paf::IDParam(UI_ID_TITLE_TEMPLATE),
 			       paf::Plugin::TemplateOpenParam());
+#ifndef SYSTEM_SETTINGS_CORE
 	paf::ui::Text *title = UI_FIND_CHILD_OF_TYPE(scene, UI_ID_TITLE_TEXT, paf::ui::Text);
 	if (title != NULL)
 		pageApplyTextColor(PAGE_TEXT_HEADER_FOOTER, title);
 	if (m_pageFrame->GetCount() == 0)
 		scene->SetEventCallback(paf::ui::Handler::CB_STATE_TERM, onPageTerm, m_callbacks);
+#endif
 	paf::ui::Widget *headerButton = scene->FindChild(paf::IDParam(UI_ID_HEADER_BUTTON), 0);
+#ifndef SYSTEM_SETTINGS_CORE
 	headerButton->SetEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE, onHeaderButtonPressed,
 				       NULL);
 	headerButton->SetFocusInGroup(false);
+#endif
 	paf::ui::Plane *header = UI_FIND_CHILD_OF_TYPE(scene, UI_ID_HEADER, paf::ui::Plane);
 	bool infobar = isInfobarVisible();
 	if (!infobar) {
@@ -800,6 +902,12 @@ int UIManager::buildPage()
 
 	paf::ui::Button *backButton = UI_FIND_CHILD_OF_TYPE(scene, UI_ID_BACK_BUTTON, paf::ui::Button);
 	if (backButton != NULL) {
+#ifdef SYSTEM_SETTINGS_CORE
+		if (!m_parser->getBackButtonColor().empty()) {
+			paf::math::v4 color = pageParseColor(m_parser->getBackButtonColor());
+			backButton->SetColor(color);
+		}
+#endif
 		backButton->SetEventCallback(paf::ui::ButtonBase::CB_BTN_DECIDE, onBackButtonPressed,
 					     NULL);
 		backButton->SetFocusDirection(0, paf::IDParam(UI_ID_LIST_VIEW));
@@ -1006,6 +1114,7 @@ int UIManager::openPage(paf::common::SharedPtr<paf::File> xmlFile, const char *p
 {
 	int ret = SCE_OK;
 
+#ifndef SYSTEM_SETTINGS_CORE
 	if (m_dataAccessor == NULL) {
 		m_dataAccessor = new AppSettingsDataAccessor();
 		if (m_dataAccessor == NULL)
@@ -1014,6 +1123,7 @@ int UIManager::openPage(paf::common::SharedPtr<paf::File> xmlFile, const char *p
 		if (ret != SCE_OK)
 			return ret;
 	}
+#endif
 
 	ElementList elements;
 	if (pageId != NULL)
@@ -1041,10 +1151,34 @@ int UIManager::openPage(paf::common::SharedPtr<paf::File> xmlFile, const char *p
 	/* the plugins' names, unused */
 	paf::string parserPlugin = m_parser->getPlugin().c_str();
 	paf::string openPlugin = stackPlugin != NULL ? stackPlugin->m_name.c_str() : "";
+#ifdef SYSTEM_SETTINGS_CORE
+	if (sce_paf_strcmp(openPlugin.c_str(), parserPlugin.c_str()) != 0) {
+		const char *caller =
+			stackPlugin != NULL ? openPlugin.c_str() : m_plugin->m_name.c_str();
+		paf::Plugin *mainPlugin = paf::Plugin::Find("system_settings_main");
+		SystemSettingsMainInterface *iface =
+			mainPlugin != NULL ?
+				(SystemSettingsMainInterface *)mainPlugin->GetInterface(1) :
+				NULL;
+		if (option == 0 && (pageId == NULL || *pageId == '\0'))
+			SceAppSettings_EECA5057(elements.at(0), "id");
+		SceInt32 ret = iface->loadPlugin(parserPlugin.c_str(), caller, onPluginLoaded);
+		if (ret != SCE_OK) {
+			m_pageStack->top()->m_plugin = NULL;
+			m_pageStack->pop();
+			return ret;
+		}
+		return SCE_OK;
+	}
+	Page *page = m_pageStack->getPage(0);
+	page->m_plugin = stackPlugin;
+	return buildPage();
+#else
 	Page *page = m_pageStack->getPage(0);
 	page->m_callbacks = m_callbacks;
 	page->m_plugin = m_plugin;
 	return buildPage();
+#endif
 }
 
 int UIManager::open(paf::common::SharedPtr<paf::File> xmlFile, const char *pageId,
@@ -1062,6 +1196,197 @@ int UIManager::open(paf::common::SharedPtr<paf::File> xmlFile, const char *pageI
 	return ret;
 }
 
+#ifdef SYSTEM_SETTINGS_CORE
+void UIManager::popBgPage()
+{
+	SettingsBgPage *bg = m_bgPages.back();
+
+	if (bg != NULL)
+		delete bg;
+	m_bgPages.pop_back();
+	if (m_onBgPop != NULL)
+		m_onBgPop(this);
+}
+
+SceUInt32 UIManager::getBgPageCount()
+{
+	if (s_instance != NULL)
+		return s_instance->m_bgPages.size();
+	return 0;
+}
+
+void UIManager::pushBgPage(SettingsBgPage *bgPage)
+{
+	char idBuf[16];
+	SceInt32 priority = 150 - 15 * (SceInt32)m_bgPages.size();
+
+	bgPage->m_priority = priority;
+	sce_paf_snprintf(idBuf, sizeof(idBuf), "%s_%3d", "settings_bg", priority);
+	bgPage->m_bgPageId.assign(idBuf, sce_paf_strlen(idBuf));
+	m_bgPages.push_back(bgPage);
+}
+
+SettingsBgPage *UIManager::getBgPage(SceUInt32 index)
+{
+	if (index < s_instance->m_bgPages.size())
+		return s_instance->m_bgPages[index];
+	return NULL;
+}
+
+void UIManager::setOnBgPop(void (*callback)(UIManager *))
+{
+	m_onBgPop = callback;
+}
+
+bool UIManager::isSubMode()
+{
+	paf::Plugin *plugin = paf::Plugin::Find("system_settings_main");
+
+	if (plugin != NULL) {
+		SystemSettingsMainInterface *iface =
+			(SystemSettingsMainInterface *)plugin->GetInterface(1);
+		if (iface != NULL) {
+			SceInt32 mode = iface->getMode();
+			if (mode == 1 || mode == 2)
+				return true;
+		}
+	}
+	return false;
+}
+
+bool UIManager::isStandaloneMode()
+{
+	paf::Plugin *plugin = paf::Plugin::Find("system_settings_main");
+
+	if (plugin != NULL) {
+		SystemSettingsMainInterface *iface =
+			(SystemSettingsMainInterface *)plugin->GetInterface(1);
+		if (iface != NULL && iface->getMode() == 3)
+			return true;
+	}
+	return false;
+}
+
+void UIManager::notifyCustomCallback(SceInt32 arg)
+{
+	if (s_instance == NULL || s_instance->m_pageStack == NULL)
+		return;
+	Page *page = s_instance->m_pageStack->getPage(0);
+	if (page == NULL || page->m_callbacks == NULL ||
+	    page->m_callbacks->notSetByInterface == NULL)
+		return;
+	((void (*)(SceInt32))page->m_callbacks->notSetByInterface)(arg);
+}
+
+void UIManager::focusDefaultWidget()
+{
+	Page *page = s_instance->m_pageStack->getPage(0);
+
+	if (page == NULL || page->m_plugin == NULL)
+		return;
+	paf::ui::Scene *scene = page->m_plugin->PageRoot(paf::IDParam(page->m_pageId));
+	if (scene == NULL)
+		return;
+	paf::ui::Widget *target = scene->FindChild(paf::IDParam(UI_ID_BACK_BUTTON), 0);
+	if (target != NULL)
+		target->SetFocus(NULL);
+}
+
+extern "C" int sceAppMgrSetInfobarState(int visibility, int color, int transparency);
+
+void UIManager::setInfobarVisible(bool visible)
+{
+	paf::math::v4 delta(0.0f, 32.0f, 0.0f, 0.0f);
+
+	sceAppMgrSetInfobarState(visible ? 1 : 0, 0, 0);
+	paf::math::v4 shift = visible ? (paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f) - delta) : delta;
+	Page *page = s_instance->m_pageStack->getPage(0);
+	if (page == NULL || page->m_plugin == NULL)
+		return;
+	paf::ui::Scene *scene = page->m_plugin->PageRoot(paf::IDParam(page->m_pageId));
+	if (scene == NULL)
+		return;
+	paf::ui::Widget *header = scene->FindChild(paf::IDParam(UI_ID_HEADER), 0);
+	if (header != NULL) {
+		paf::math::v4 pos = header->GetPos(0, 0, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		header->SetPos(pos + shift);
+	}
+	paf::ui::Widget *headerButton = scene->FindChild(paf::IDParam(UI_ID_HEADER_BUTTON), 0);
+	if (headerButton != NULL) {
+		paf::math::v4 pos = headerButton->GetPos(0, 0, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		headerButton->SetPos(pos + shift);
+	}
+}
+
+paf::ui::Scene *UIManager::getBgPageRoot()
+{
+	const char *bgId = "settings_bg";
+
+	if (isSubMode()) {
+		SettingsBgPage *bg = s_instance->m_bgPages.back();
+		if (bg == NULL)
+			return NULL;
+		bgId = bg->m_bgPageId.c_str();
+	}
+	return s_instance->m_plugin->PageRoot(paf::IDParam(bgId));
+}
+
+SceInt32 UIManager::openPage(const char *xmlName, const char *pageId, SceInt32 option)
+{
+	paf::Plugin *plugin = paf::Plugin::Find("system_settings_main");
+	SystemSettingsMainInterface *iface =
+		plugin != NULL ? (SystemSettingsMainInterface *)plugin->GetInterface(1) : NULL;
+	paf::common::SharedPtr<paf::File> xmlFile = iface->openXmlFile(xmlName);
+	return openPage(xmlFile, pageId, option);
+}
+
+SceInt32 UIManager::open(const char *xmlName, const char *pageId, SceInt32 option)
+{
+	if (xmlName == NULL)
+		return SCE_APP_SETTINGS_ERROR_UI_INVALID_ARGUMENT;
+	lockInput(s_instance->m_inputLock);
+	SceInt32 ret = s_instance->openPage(xmlName, pageId, option);
+	if (ret != SCE_OK) {
+		unlockInput(s_instance->m_inputLock);
+		if (pageHandleSystemError(ret) == 0)
+			pageShowError("msg_error_occurred", ret, true);
+	}
+	return ret;
+}
+
+void UIManager::closeAllPages()
+{
+	if (!isSubMode())
+		return;
+	if (s_instance == NULL || s_instance->m_bgPages.size() < 2) {
+		paf::Plugin *plugin = paf::Plugin::Find("system_settings_main");
+		if (plugin != NULL) {
+			SystemSettingsMainInterface *iface =
+				(SystemSettingsMainInterface *)plugin->GetInterface(1);
+			if (iface != NULL)
+				iface->onCloseAll();
+		}
+		return;
+	}
+	SettingsBgPage *bg = s_instance->m_bgPages.back();
+	if (bg->m_isSystem) {
+		SceUInt32 count = s_instance->m_pageStack->m_pages->size();
+		paf::Plugin *topPlugin = s_instance->m_pageStack->getPage(0)->m_plugin;
+		for (SceUInt32 i = 1; i < count; i++) {
+			Page *p = s_instance->m_pageStack->getPage((SceInt32)i);
+			if (p->m_plugin != topPlugin) {
+				backToPage(p->m_pageId.c_str(), false);
+				return;
+			}
+		}
+		backToPage("__close_all__", false);
+	} else {
+		paf::Plugin::PageCloseParam param;
+		s_instance->m_plugin->PageClose(paf::IDParam(bg->m_bgPageId.c_str()), param);
+		paf::Plugin::UnloadAsync(bg->m_pluginName.c_str(), NULL, 0);
+	}
+}
+#else
 int UIManager::closeAllPages()
 {
 	paf::vector<Page *> *pages;
@@ -1086,6 +1411,7 @@ int UIManager::closeAllPages()
 	m_plugin->PageCloseAll();
 	return SCE_OK;
 }
+#endif
 int UIManager::createElementWidget(paf::ui::Widget *item, Element *element, Page *page,
 				   bool reload)
 {
@@ -1275,6 +1601,25 @@ void UIManager::popPage(bool quiet)
 }
 int UIManager::backToPage(const char *pageId, bool animate)
 {
+#ifdef SYSTEM_SETTINGS_CORE
+	if (!isSubMode() && s_instance->m_pageStack->m_pages->size() < 2)
+		return SCE_APP_SETTINGS_ERROR_UI_INVALID_ARGUMENT;
+	if (pageId != NULL) {
+		if (!isSubMode()) {
+			paf::vector<Page *> *pages = s_instance->m_pageStack->m_pages;
+			paf::vector<Page *>::iterator it;
+			{
+				paf::string id(pageId);
+
+				for (it = pages->begin(); it != pages->end(); ++it) {
+					if (sce_paf_strcmp(id.c_str(), (*it)->m_pageId.c_str()) == 0)
+						break;
+				}
+			}
+			if (it == pages->end())
+				return SCE_APP_SETTINGS_ERROR_UI_NOT_FOUND;
+		}
+#else
 	paf::vector<Page *> *pages = s_instance->m_pageStack->m_pages;
 
 	if (pages->size() < 2)
@@ -1291,6 +1636,7 @@ int UIManager::backToPage(const char *pageId, bool animate)
 		}
 		if (it == pages->end())
 			return SCE_APP_SETTINGS_ERROR_UI_NOT_FOUND;
+#endif
 		if (animate) {
 			Page *page = s_instance->m_pageStack->getPage(0);
 			if (page == NULL)
@@ -2058,6 +2404,7 @@ int UIManager::editText(const char *elementId)
 	return SCE_OK;
 }
 
+#ifndef SYSTEM_SETTINGS_CORE
 static void onPageTerm(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 		       void *userData)
 {
@@ -2067,31 +2414,41 @@ static void onPageTerm(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event 
 		callbacks->onTerm(SCE_OK);
 	unlockInput(UIManager::s_instance->m_inputLock);
 }
+#endif
 
 static void onBackButtonPressed(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 				void *userData)
 {
 	lockInput(UIManager::s_instance->m_inputLock);
-	if (UIManager::s_instance->m_pageStack->m_pages->size() == 1)
+	if (UIManager::s_instance->m_pageStack->m_pages->size() == 1) {
+#ifdef SYSTEM_SETTINGS_CORE
+		if (UIManager::isSubMode())
+			UIManager::closeAllPages();
+#endif
 		unlockInput(UIManager::s_instance->m_inputLock);
-	else
+	} else {
 		UIManager::s_instance->popPage(false);
+	}
 }
 
+#ifndef SYSTEM_SETTINGS_CORE
 static void onHeaderButtonPressed(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 				  void *userData)
 {
 	lockInput(UIManager::s_instance->m_inputLock);
 	UIManager::s_instance->closeAllPages();
 }
+#endif
 
 static void onHeaderButtonFocus(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
 				void *userData)
 {
 	paf::ui::Widget *listView = (paf::ui::Widget *)userData;
 
+#ifndef SYSTEM_SETTINGS_CORE
 	if (listView != NULL && listView->IsInherit(paf::ui::ListView::TypeName()))
 		static_cast<paf::ui::ListView *>(listView)->ScePafWidget_7F28F5B7();
+#endif
 }
 
 static void onListViewReady(SceInt32 type, paf::ui::Handler *handler, paf::ui::Event *event,
@@ -2909,6 +3266,13 @@ static void onFooterButtonPressed(SceInt32 type, paf::ui::Handler *handler, paf:
 	}
 	if (page->m_callbacks->onPress2 != NULL)
 		page->m_callbacks->onPress2(buttonId, NULL, button);
+#ifdef SYSTEM_SETTINGS_CORE
+	if (UIManager::s_instance->m_pageStack->m_pages->size() == 1 && UIManager::isSubMode()) {
+		UIManager::closeAllPages();
+		unlockInput(UIManager::s_instance->m_inputLock);
+		return;
+	}
+#endif
 	UIManager::s_instance->popPage(false);
 }
 /* a footer button laid out: the footer's buttons given one width, the widest label's. A button
