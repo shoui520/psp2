@@ -36,6 +36,12 @@ typedef struct PhotoExportStartItem {
 	SceInt32 duration[2];
 } PhotoExportStartItem;
 
+/* one video for the media service to take (the video export sends one) */
+typedef struct PhotoExportVideoItem {
+	char path[0x800];
+	SceInt32 attribute;		/* the video export sends 1 */
+} PhotoExportVideoItem;
+
 /* one connection to the media service */
 typedef struct PhotoExportSession {
 	IPMI::Client *pClient;

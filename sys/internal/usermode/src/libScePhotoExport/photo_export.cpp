@@ -15,6 +15,7 @@
 #include <kernel/iofilemgr_stat.h>
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
+#include <appmgr/appmgr.h>
 #include "../../../../../vsh/lowlayer/src/ipmi/ipmi_error.h"
 #include "photo_export_internal.h"
 
@@ -57,21 +58,8 @@
 #define PHOTO_ERROR_INVALID_PATH	((SceInt32)SCE_PHOTO_EXPORT_ERROR_INVALID_PATH)
 #define PHOTO_ERROR_INVALID_DATA	((SceInt32)SCE_PHOTO_EXPORT_ERROR_INVALID_DATA)
 
-/* the application's launch by URI (SceAppMgr): the callbacks it reports to */
-typedef struct PhotoExportLaunchParam {
-	SceSize size;
-	SceInt32 reserved04;
-	SceInt32 reserved08;
-	SceUID appLaunchCallback;
-	SceUID getParamCallback;
-	SceInt32 reserved14;
-	SceUInt8 reserved18[40];
-} PhotoExportLaunchParam;
-
 extern "C" SceUInt32 SceLibKernel_9F793F84(void);
 extern "C" SceUInt64 sceKernelGetProcessTimeWide(void);
-extern "C" int sceAppMgrLaunchAppByUri2(const char *uri, const PhotoExportLaunchParam *param);
-extern "C" int sceAppMgrSendNotificationRequest(const void *request, int flags);
 
 
 /* the paths the media service does not take (photo0:, vs0:, vd0:; the batch checks the last) */
@@ -80,7 +68,7 @@ static const char *const photoExportForbiddenPrefixes[4] = { "photo0:", "vs0:", 
 
 static __attribute__((noinline)) SceInt32 photoExportIpcSendData(IPMI::Client *pClient, void *pData, SceInt32 size,
 				       SceInt32 index, SceUInt8 last, SceInt64 total, SceInt32 reserved,
-				       const char *pPath, SceInt32 reserved2, const char *pPhotoTitle,
+				       const char *pPath, SceInt32 reservedZero, const char *pPhotoTitle,
 				       const char *pGameTitle, const char *pGameComment,
 				       const char *pFilePath);
 static __attribute__((noinline)) SceInt32 photoExportIpcStart(IPMI::Client *pClient, SceInt32 *pRequestId,
@@ -111,10 +99,6 @@ static __attribute__((noinline)) SceInt32 photoExportIpcGetVideoResult(IPMI::Cli
 			(session).weights[i_] = 0; \
 	} while (0)
 
-typedef struct PhotoExportNotification {
-	SceUInt32 type;
-	char text[60];
-} PhotoExportNotification;
 #define PHOTO_EXPORT_TRC_FROM_DATA	"Photo:\nRequire TRC R3146 test\nscePhotoExportFromData()"
 #define PHOTO_EXPORT_TRC_FROM_FILE	"Photo:\nRequire TRC R3146 test\nscePhotoExportFromFile()"
 typedef struct PhotoExportImageInfo {
@@ -134,10 +118,87 @@ typedef struct PhotoExportSendHeader {
 	SceUInt8 last;
 	SceInt64 total;
 	SceInt32 reserved;
-	SceInt32 reserved2;
+	SceInt32 reservedZero;
 } PhotoExportSendHeader;
 
-/* what the image parsers read from a header */
+/* what the image parsers read from a header (the formats' own layouts, byte-packed) */
+
+/* a TIFF file's first bytes */
+typedef struct __attribute__((packed)) PhotoExportTiffFileHeader {
+	SceUInt8 byteOrder[2];		/* "II" little endian, "MM" big */
+	SceUInt16 magic;
+	SceUInt32 firstDirectory;
+} PhotoExportTiffFileHeader;
+
+/* one entry of a TIFF directory */
+typedef struct __attribute__((packed)) PhotoExportTiffEntry {
+	SceUInt16 tag;
+	SceUInt16 type;			/* 3: SHORT, 4: LONG */
+	SceUInt32 count;
+	union {
+		SceUInt16 shortValue;
+		SceUInt32 longValue;
+	} value;
+} PhotoExportTiffEntry;
+
+/* a PNG's signature and its header chunk */
+typedef struct __attribute__((packed)) PhotoExportPngHeader {
+	SceUInt8 signature[8];
+	SceUInt32 chunkLength;
+	SceUInt8 chunkType[4];		/* IHDR */
+	SceUInt32 width;
+	SceUInt32 height;
+	SceUInt8 bitDepth;
+	SceUInt8 colourType;
+	SceUInt8 compression;
+	SceUInt8 filter;
+	SceUInt8 interlace;
+} PhotoExportPngHeader;
+
+/* a JPEG frame header (SOF0, SOF2) after its length, with three components */
+typedef struct __attribute__((packed)) PhotoExportJpegFrame {
+	SceUInt8 precision;
+	SceUInt16 height;
+	SceUInt16 width;
+	SceUInt8 componentCount;
+	struct {
+		SceUInt8 id;
+		SceUInt8 sampling;	/* horizontal << 4 | vertical */
+		SceUInt8 quantTable;
+	} components[3];
+} PhotoExportJpegFrame;
+
+/* a BMP's file header, then its info header: BITMAPINFOHEADER and later, or OS/2's core header */
+typedef struct PhotoExportBmpFileHeader {
+	SceUInt8 type[2];		/* "BM" */
+	SceUInt8 fileSize[4];
+	SceUInt8 reserved[4];
+	SceUInt8 dataOffset[4];
+} PhotoExportBmpFileHeader;
+
+typedef struct PhotoExportBmpInfoHeader {
+	SceUInt32 headerSize;
+	SceInt32 width;
+	SceInt32 height;
+	SceUInt16 planes;
+	SceInt16 bitCount;
+	SceInt32 compression;
+} PhotoExportBmpInfoHeader;
+
+typedef struct PhotoExportBmpCoreHeader {
+	SceUInt32 headerSize;		/* 12 */
+	SceInt16 width;
+	SceInt16 height;
+	SceUInt16 planes;
+	SceInt16 bitCount;
+} PhotoExportBmpCoreHeader;
+
+/* a GIF's header and the start of its logical screen descriptor */
+typedef struct PhotoExportGifHeader {
+	char signature[6];		/* GIF87a, GIF89a */
+	SceUInt16 width;
+	SceUInt16 height;
+} PhotoExportGifHeader;
 
 static inline SceUInt32 photoExportSwap32(SceUInt32 value)
 {
@@ -185,7 +246,7 @@ static __attribute__((noinline)) SceInt32 photoExportOpenSession(PhotoExportSess
 static __attribute__((noinline)) int photoExportAppLaunchCallback(int notifyId, int notifyCount, int notifyArg, void *pCommon);
 static __attribute__((noinline)) int photoExportGetParamCallback(int notifyId, int notifyCount, int notifyArg, void *pCommon);
 static __attribute__((noinline)) SceInt32 photoExportSetParam(PhotoExportSession *pSession, const ScePhotoExportParam *param, const char *pFilePath);
-static __attribute__((noinline)) SceInt32 photoExportSendFile(SceInt32 index, PhotoExportSession *pSession, const char *pFile, SceBool (*cancelFunc)(void *), void (*progressFunc)(void *, SceInt32), void *userdata, SceInt32 reserved, const char *pExtension, SceInt32 reserved2);
+static __attribute__((noinline)) SceInt32 photoExportSendFile(SceInt32 index, PhotoExportSession *pSession, const char *pFile, SceBool (*cancelFunc)(void *), void (*progressFunc)(void *, SceInt32), void *userdata, SceInt32 reserved, const char *pExtension, SceInt32 reservedZero);
 static __attribute__((noinline)) SceInt32 photoExportWait(PhotoExportSession *pSession, SceInt32 count, void *pData, SceBool (*cancelFunc)(void *), void (*progressFunc)(void *, SceInt32), void *userdata, void *pResult);
 static __attribute__((noinline)) void *photoExportAlloc(PhotoExportSession *pSession, SceSize size);
 static __attribute__((noinline)) void photoExportFree(PhotoExportSession *pSession, void *pMemory);
@@ -310,15 +371,15 @@ static __attribute__((noinline)) void photoExportFree(PhotoExportSession *pSessi
 
 static __attribute__((noinline)) int photoExportLaunchMediaService(SceUID appLaunchCallback, SceUID getParamCallback)
 {
-	PhotoExportLaunchParam param;
+	AppmgrLaunchAppByNameOption param;
 
 	sceClibMemset(&param, 0, sizeof(param));
 	param.size = sizeof(param);
-	param.reserved04 = 0;
-	param.reserved08 = -1;
-	param.appLaunchCallback = appLaunchCallback;
-	param.getParamCallback = getParamCallback;
-	param.reserved14 = -1;
+	param.launchMode = 0;
+	param.reserved = -1;
+	param.launchCallbackId = appLaunchCallback;
+	param.paramCallbackId = getParamCallback;
+	param.creatorAppId = -1;
 	return sceAppMgrLaunchAppByUri2("avmedia_service:", &param);
 }
 
@@ -335,7 +396,7 @@ static __attribute__((noinline)) SceInt32 photoExportOpenSession(PhotoExportSess
 	SceInt32 connectResult;
 	SceUID appLaunchCallback;
 	SceUID getParamCallback;
-	PhotoExportLaunchParam launchParam;
+	AppmgrLaunchAppByNameOption launchParam;
 	int retry;
 	int ret;
 	int error;
@@ -418,12 +479,12 @@ static __attribute__((noinline)) SceInt32 photoExportOpenSession(PhotoExportSess
 				retry++;
 				if (launchState == PHOTO_EXPORT_LAUNCH_STATE_NONE) {
 					sceClibMemset(&launchParam, 0, sizeof(launchParam));
-					launchParam.reserved08 = -1;
-					launchParam.appLaunchCallback = appLaunchCallback;
+					launchParam.reserved = -1;
+					launchParam.launchCallbackId = appLaunchCallback;
 					launchParam.size = sizeof(launchParam);
-					launchParam.reserved04 = 0;
-					launchParam.getParamCallback = getParamCallback;
-					launchParam.reserved14 = -1;
+					launchParam.launchMode = 0;
+					launchParam.paramCallbackId = getParamCallback;
+					launchParam.creatorAppId = -1;
 					sceAppMgrLaunchAppByUri2("avmedia_service:", &launchParam);
 				}
 				sceKernelDelayThread(PHOTO_EXPORT_CONNECT_RETRY_USEC);
@@ -513,10 +574,10 @@ static __attribute__((noinline)) SceInt32 photoExportCloseSession(PhotoExportSes
 
 static __attribute__((noinline)) SceInt32 photoExportSendData(PhotoExportSession *pSession, void *pData, SceInt32 size,
 				    SceInt32 index, SceUInt8 last, SceInt64 total, SceInt32 reserved,
-				    const char *pPath, SceInt32 reserved2)
+				    const char *pPath, SceInt32 reservedZero)
 {
 	return photoExportIpcSendData(pSession->pClient, pData, size, index, last, total, reserved,
-				      pPath, reserved2, pSession->pPhotoTitle, pSession->pGameTitle,
+				      pPath, reservedZero, pSession->pPhotoTitle, pSession->pGameTitle,
 				      pSession->pGameComment, pSession->pFilePath);
 }
 
@@ -682,7 +743,7 @@ extern "C" SceInt32 scePhotoExportFromData(const void *photodata, SceInt32 photo
 				SceChar8 *exportedPath, SceInt32 exportedPathLength)
 {
 	PhotoExportSession session;
-	PhotoExportNotification notification;
+	AppmgrNotificationRequest notification;
 	SceUInt8 *pClear;
 	SceInt32 result, i, pieces, tail;
 	const char *pName;
@@ -690,8 +751,8 @@ extern "C" SceInt32 scePhotoExportFromData(const void *photodata, SceInt32 photo
 
 	for (pClear = (SceUInt8 *)&notification; pClear < (SceUInt8 *)(&notification + 1); pClear++)
 		*pClear = 0;
-	sceClibStrncpy((char *)notification.text, PHOTO_EXPORT_TRC_FROM_DATA, 0x3C);
-	notification.text[59] = 0;
+	sceClibStrncpy((char *)notification.payload, PHOTO_EXPORT_TRC_FROM_DATA, 0x3C);
+	notification.payload[59] = 0;
 	sceAppMgrSendNotificationRequest(&notification, 1);
 
 	if (photodata == NULL || photodataSize <= 0)
@@ -801,7 +862,7 @@ static __attribute__((noinline)) SceInt32 photoExportCheckExtension(const char *
 static __attribute__((noinline)) SceInt32 photoExportSendFile(SceInt32 index, PhotoExportSession *pSession, const char *pFile,
 				    SceBool (*cancelFunc)(void *),
 				    void (*progressFunc)(void *, SceInt32), void *userdata,
-				    SceInt32 reserved, const char *pExtension, SceInt32 reserved2)
+				    SceInt32 reserved, const char *pExtension, SceInt32 reservedZero)
 {
 	SceUID fd;
 	SceInt64 size;
@@ -879,14 +940,14 @@ extern "C" SceInt32 scePhotoExportFromFile(const SceChar8 *photodataPath, const 
 				void *workMemory, ScePhotoExportCancelFunc cancelFunc,
 				void *userdata, SceChar8 *exportedPath, SceInt32 exportedPathLength)
 {
-	PhotoExportNotification notification;
+	AppmgrNotificationRequest notification;
 	SceUInt8 *pClear;
 	SceInt32 result;
 
 	for (pClear = (SceUInt8 *)&notification; pClear < (SceUInt8 *)(&notification + 1); pClear++)
 		*pClear = 0;
-	sceClibStrncpy(notification.text, PHOTO_EXPORT_TRC_FROM_FILE, 0x3C);
-	notification.text[59] = 0;
+	sceClibStrncpy((char *)notification.payload, PHOTO_EXPORT_TRC_FROM_FILE, 0x3C);
+	notification.payload[59] = 0;
 	sceAppMgrSendNotificationRequest(&notification, 1);
 
 	if (photodataPath == NULL)
@@ -1118,7 +1179,7 @@ extern "C" SceInt32 ScePhotoExport_05D5A482(const char *pPath, void *workMemory,
 	char extension[6];
 	SceInt32 result, i;
 	SceInt32 request[2], contentId[2];
-	char *pItem;
+	PhotoExportVideoItem *pItem;
 
 	if (pPath == NULL)
 		return PHOTO_ERROR_PARAM;
@@ -1147,14 +1208,14 @@ extern "C" SceInt32 ScePhotoExport_05D5A482(const char *pPath, void *workMemory,
 		if (result != 0)
 			break;
 		request[0] = 1;
-		pItem = (char *)photoExportAlloc(&session, 0x804);
+		pItem = (PhotoExportVideoItem *)photoExportAlloc(&session, sizeof(PhotoExportVideoItem));
 		if (pItem == NULL) {
 			result = PHOTO_ERROR_NO_MEMORY;
 			break;
 		}
-		sceClibMemset(pItem, 0, 0x804);
-		sceClibStrncpy(pItem, pPath, 0x3FF);
-		*(SceInt32 *)(pItem + 0x800) = 1;
+		sceClibMemset(pItem, 0, sizeof(PhotoExportVideoItem));
+		sceClibStrncpy(pItem->path, pPath, 0x3FF);
+		pItem->attribute = 1;
 		result = photoExportStartVideo(&session, 4, request[0], pItem);
 		if (result == 0) {
 			i = 0;
@@ -1191,7 +1252,7 @@ static __attribute__((noinline)) SceInt32 photoExportTiffHeader(const SceUInt8 *
 	if (size < 8)
 		return PHOTO_ERROR_INVALID_DATA;
 	*pLittleEndian = 0;
-	offset = *(const SceUInt32 *)(pData + 4);
+	offset = ((const PhotoExportTiffFileHeader *)pData)->firstDirectory;
 	if (pData[0] == 'I' && pData[1] == 'I') {
 		*pLittleEndian = 1;
 		*pOffset = offset;
@@ -1229,14 +1290,16 @@ static __attribute__((noinline)) SceInt32 photoExportPngInfo(const SceUInt8 *pDa
 
 	if (size < 33)
 		return PHOTO_ERROR_INVALID_DATA;
-	width = photoExportSwap32(*(const SceUInt32 *)(pData + 16));
-	height = photoExportSwap32(*(const SceUInt32 *)(pData + 20));
+	const PhotoExportPngHeader *pHeader = (const PhotoExportPngHeader *)pData;
+
+	width = photoExportSwap32(pHeader->width);
+	height = photoExportSwap32(pHeader->height);
 	if (width == 0 || height == 0 || width >= 0x80000000 || height >= 0x80000000)
 		return PHOTO_ERROR_INVALID_DATA;
 	pInfo->width = width;
 	pInfo->height = height;
-	pInfo->pngColourType = pData[25];
-	pInfo->pngInterlace = pData[28];
+	pInfo->pngColourType = pHeader->colourType;
+	pInfo->pngInterlace = pHeader->interlace;
 	return 0;
 }
 
@@ -1271,19 +1334,20 @@ static __attribute__((noinline)) SceInt32 photoExportJpegMarker(const SceUInt16 
 		case 0xFFC0:
 		case 0xFFC2:
 			if (size >= position + 24) {
-				SceUInt32 frameHeight = *(const SceUInt16 *)((const SceUInt8 *)pNext + 1);
-				SceUInt32 frameWidth = *(const SceUInt16 *)((const SceUInt8 *)pNext + 3);
+				const PhotoExportJpegFrame *pFrame = (const PhotoExportJpegFrame *)pNext;
+				SceUInt32 frameHeight = pFrame->height;
+				SceUInt32 frameWidth = pFrame->width;
 
 				pInfo->progressive = 0;
 				pInfo->width = photoExportSwap16(frameWidth);
 				pInfo->height = photoExportSwap16(frameHeight);
 				if (marker == 0xFFC2) {
 					pInfo->progressive = 1;
-					if (((const SceUInt8 *)pNext)[5] == 3) {
-						SceInt32 sampling = ((const SceUInt8 *)pNext)[7];
-						SceInt32 sampling2 = ((const SceUInt8 *)pNext)[13];
+					if (pFrame->componentCount == 3) {
+						SceInt32 sampling = pFrame->components[0].sampling;
+						SceInt32 crSampling = pFrame->components[2].sampling;
 
-						if (((const SceUInt8 *)pNext)[10] == 0x11 && sampling2 == 0x11) {
+						if (pFrame->components[1].sampling == 0x11 && crSampling == 0x11) {
 							switch (sampling) {
 							case 0x11:
 								pInfo->subsampling = 1;
@@ -1319,16 +1383,16 @@ static __attribute__((noinline)) SceInt32 photoExportJpegMarker(const SceUInt16 
 }
 
 /* the entries of a TIFF directory: the width, the height and the photometric interpretation */
-static __attribute__((noinline)) SceInt32 photoExportTiffEntries(const SceUInt16 *pEntry, SceInt32 littleEndian, SceInt32 count,
-				       SceInt32 *pInfo)
+static __attribute__((noinline)) SceInt32 photoExportTiffEntries(const PhotoExportTiffEntry *pEntry, SceInt32 littleEndian, SceInt32 count,
+				       PhotoExportImageInfo *pInfo)
 {
 	SceInt32 result = 0;
 	SceInt32 i;
 
 	for (i = 0; count > i; i++) {
-		SceInt32 tag = pEntry[0];
-		SceInt32 type = pEntry[1];
-		SceUInt32 number = *(const SceUInt32 *)(pEntry + 2);
+		SceInt32 tag = pEntry->tag;
+		SceInt32 type = pEntry->type;
+		SceUInt32 number = pEntry->count;
 		SceUInt32 value = 0, short_ = 0;
 
 		if (littleEndian == 0) {
@@ -1339,32 +1403,32 @@ static __attribute__((noinline)) SceInt32 photoExportTiffEntries(const SceUInt16
 		if (type == 0 || type > 12)
 			return PHOTO_ERROR_INVALID_DATA;
 		if (type == 3) {
-			value = pEntry[4];
+			value = pEntry->value.shortValue;
 			if (littleEndian == 0)
 				value = photoExportSwap16(value);
 			short_ = value;
 		} else if (type == 4) {
-			value = *(const SceUInt32 *)(pEntry + 4);
+			value = pEntry->value.longValue;
 			if (littleEndian == 0)
 				value = photoExportSwap32(value);
 		}
-		pEntry += 6;
+		pEntry++;
 		switch (tag) {
 		case 256:
 			if (number == 1)
-				pInfo[0] = value;
+				pInfo->width = value;
 			else
 				result = PHOTO_ERROR_INVALID_DATA;
 			break;
 		case 257:
 			if (number == 1)
-				pInfo[1] = value;
+				pInfo->height = value;
 			else
 				result = PHOTO_ERROR_INVALID_DATA;
 			break;
 		case 262:
 			if (type == 3 && number == 1)
-				pInfo[7] = short_;
+				pInfo->tiffPhotometric = short_;
 			else
 				result = PHOTO_ERROR_INVALID_DATA;
 			break;
@@ -1383,19 +1447,23 @@ static __attribute__((noinline)) SceInt32 photoExportBmpInfo(const SceUInt8 *pDa
 
 	if (size < 140)
 		return PHOTO_ERROR_INVALID_DATA;
-	headerSize = *(const SceUInt32 *)(pData + 14);
+	const void *pHeader = pData + sizeof(PhotoExportBmpFileHeader);
+	const PhotoExportBmpInfoHeader *pInfoHeader = (const PhotoExportBmpInfoHeader *)pHeader;
+	const PhotoExportBmpCoreHeader *pCoreHeader = (const PhotoExportBmpCoreHeader *)pHeader;
+
+	headerSize = pInfoHeader->headerSize;
 	if (headerSize == 124 || headerSize == 108 || headerSize == 64 || headerSize == 56
 	    || headerSize == 40) {
-		pInfo->width = *(const SceInt32 *)(pData + 18);
-		height = *(const SceInt32 *)(pData + 22);
+		pInfo->width = pInfoHeader->width;
+		height = pInfoHeader->height;
 		pInfo->height = height;
-		pInfo->bitCount = *(const SceInt16 *)(pData + 28);
-		pInfo->compression = *(const SceInt32 *)(pData + 30);
+		pInfo->bitCount = pInfoHeader->bitCount;
+		pInfo->compression = pInfoHeader->compression;
 	} else if (headerSize == 12) {
-		pInfo->width = *(const SceInt16 *)(pData + 18);
-		height = *(const SceInt16 *)(pData + 20);
+		pInfo->width = pCoreHeader->width;
+		height = pCoreHeader->height;
 		pInfo->height = height;
-		pInfo->bitCount = *(const SceInt16 *)(pData + 24);
+		pInfo->bitCount = pCoreHeader->bitCount;
 		pInfo->compression = 0;
 	} else {
 		height = pInfo->height;
@@ -1504,8 +1572,8 @@ extern "C" SceInt32 scePhotoExportIsAvailableFromData(const void *photodata, Sce
 			if (littleEndian == 0)
 				entries = photoExportSwap16(entries);
 			if (photodataSize >= position + 2 + 12 * entries + 4)
-				result = photoExportTiffEntries((const SceUInt16 *)(pData + position + 2),
-								littleEndian, entries, (SceInt32 *)&info);
+				result = photoExportTiffEntries((const PhotoExportTiffEntry *)(pData + position + 2),
+								littleEndian, entries, &info);
 			else
 				result = PHOTO_ERROR_INVALID_DATA;
 		} else {
@@ -1519,8 +1587,8 @@ extern "C" SceInt32 scePhotoExportIsAvailableFromData(const void *photodata, Sce
 		result = PHOTO_ERROR_INVALID_DATA;
 		if (photodataSize >= 16) {
 			result = 0;
-			info.width = ((const SceUInt16 *)pData)[3];
-			info.height = ((const SceUInt16 *)pData)[4];
+			info.width = ((const PhotoExportGifHeader *)pData)->width;
+			info.height = ((const PhotoExportGifHeader *)pData)->height;
 		}
 		break;
 	default:
@@ -1532,7 +1600,7 @@ extern "C" SceInt32 scePhotoExportIsAvailableFromData(const void *photodata, Sce
 }
 
 /* the TIFF directory of a file */
-static __attribute__((noinline)) SceInt32 photoExportTiffInfoFromFile(SceUID fd, SceInt32 *pInfo)
+static __attribute__((noinline)) SceInt32 photoExportTiffInfoFromFile(SceUID fd, PhotoExportImageInfo *pInfo)
 {
 	SceUInt8 header[8];
 	SceInt32 littleEndian;
@@ -1552,7 +1620,7 @@ static __attribute__((noinline)) SceInt32 photoExportTiffInfoFromFile(SceUID fd,
 			SceUInt8 buffer[12 * count + 4];
 
 			if (12 * count + 4 == sceIoRead(fd, buffer, 12 * count + 4))
-				return photoExportTiffEntries((const SceUInt16 *)buffer, littleEndian, entries,
+				return photoExportTiffEntries((const PhotoExportTiffEntry *)buffer, littleEndian, entries,
 							      pInfo);
 			return PHOTO_ERROR_INTERNAL;
 		}
@@ -1608,7 +1676,7 @@ extern "C" SceInt32 scePhotoExportIsAvailableFromFile(const SceChar8 *filePath, 
 		}
 		break;
 	case PHOTO_EXPORT_FORMAT_TIFF:
-		result = photoExportTiffInfoFromFile(fd, (SceInt32 *)&info);
+		result = photoExportTiffInfoFromFile(fd, &info);
 		break;
 	case PHOTO_EXPORT_FORMAT_BMP:
 		result = photoExportBmpInfo(buffer, sceIoRead(fd, buffer, 140), &info);
@@ -1619,8 +1687,8 @@ extern "C" SceInt32 scePhotoExportIsAvailableFromFile(const SceChar8 *filePath, 
 		result = PHOTO_ERROR_INVALID_DATA;
 		if (read >= 16) {
 			result = 0;
-			info.width = ((const SceUInt16 *)buffer)[3];
-			info.height = ((const SceUInt16 *)buffer)[4];
+			info.width = ((const PhotoExportGifHeader *)buffer)->width;
+			info.height = ((const PhotoExportGifHeader *)buffer)->height;
 		}
 		break;
 	}
@@ -1637,7 +1705,7 @@ out:
 
 static __attribute__((noinline)) SceInt32 photoExportIpcSendData(IPMI::Client *pClient, void *pData, SceInt32 size,
 				       SceInt32 index, SceUInt8 last, SceInt64 total, SceInt32 reserved,
-				       const char *pName, SceInt32 reserved2, const char *pPhotoTitle,
+				       const char *pName, SceInt32 reservedZero, const char *pPhotoTitle,
 				       const char *pGameTitle, const char *pGameComment,
 				       const char *pFilePath)
 {
@@ -1655,7 +1723,7 @@ static __attribute__((noinline)) SceInt32 photoExportIpcSendData(IPMI::Client *p
 	header.last = last;
 	header.total = total;
 	header.reserved = reserved;
-	header.reserved2 = reserved2;
+	header.reservedZero = reservedZero;
 	buffers[2].pData = (void *)pName;
 	buffers[2].dataSize = photoExportSize(pName);
 	buffers[3].pData = (void *)pPhotoTitle;
@@ -1784,7 +1852,7 @@ static __attribute__((noinline)) SceInt32 photoExportIpcStartVideo(IPMI::Client 
 	buffers[0].pData = header;
 	buffers[0].dataSize = 8;
 	buffers[1].pData = pData;
-	buffers[1].dataSize = 2052 * count;
+	buffers[1].dataSize = sizeof(PhotoExportVideoItem) * count;
 	result = pClient->invokeAsyncMethod(PHOTO_EXPORT_METHOD_START_VIDEO, buffers, 2,
 						  pRequestId, pEventFlag);
 	if (result == 0)
