@@ -2849,7 +2849,24 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 	zeroFreq.high = 0u;
 	if (stemLen <= 0) {
 		written = 0;
-	} else if (res->fzkFlagsLow == 0u) {
+	} else if (res->fzkFlagsLow != 0u) {
+		if (res->fzkFlagsLow == 2u) {
+			sce_paf_wcsncpy((wchar_t *)dstBuf,
+					(const wchar_t *)res->stem.loc.wordPtr, (size_t)stemLen);
+			dstBuf[stemLen] = 0u;
+			written = (int16_t)stemLen;
+		} else {
+			IwnnCustomCandFn fn = (IwnnCustomCandFn)(void *)res->stem.dicData;
+
+			IwnnResetWordStem((struct IwnnWordStem *)(void *)&param);
+			param.resultBuf = dstBuf;
+			param.word = &res->word;
+			param.maxBytes = maxBytes;
+			written = fn(state, 5, &param);
+			if (written < 0)
+				return IWNN_MAKE_ERR(written, 0x90);
+		}
+	} else {
 		int subTotal;
 		uint16_t totalCopied;
 		int err;
@@ -2879,21 +2896,6 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 			}
 		}
 		written = (int)(res->stem.stemInfo & 0x7Fu);
-	} else if (res->fzkFlagsLow == 2u) {
-		sce_paf_wcsncpy((wchar_t *)dstBuf,
-				(const wchar_t *)res->stem.loc.wordPtr, (size_t)stemLen);
-		dstBuf[stemLen] = 0u;
-		written = (int16_t)stemLen;
-	} else {
-		IwnnCustomCandFn fn = (IwnnCustomCandFn)(void *)res->stem.dicData;
-
-		IwnnResetWordStem((struct IwnnWordStem *)(void *)&param);
-		param.resultBuf = dstBuf;
-		param.word = &res->word;
-		param.maxBytes = maxBytes;
-		written = fn(state, 5, &param);
-		if (written < 0)
-			return IWNN_MAKE_ERR(written, 0x90);
 	}
 
 	fzkYomiLen = (uint16_t)(res->fzkYomiInfo & 0x7Fu);
@@ -2911,7 +2913,7 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 	return (int16_t)((res->stem.stemInfo & 0x7Fu) + (res->fzkStemInfo & 0x7Fu));
 }
 
-int IwnnDedupCandidate(struct IwnnClassState *state, struct IwnnWordResult *res,
+__attribute__((noinline)) int IwnnDedupCandidate(struct IwnnClassState *state, struct IwnnWordResult *res,
 		       uint16_t fullLen, uint16_t *outId)
 {
 	int16_t count = (int16_t)state->dedup.textCount;

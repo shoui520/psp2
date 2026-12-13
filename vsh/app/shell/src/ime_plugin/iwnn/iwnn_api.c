@@ -1001,7 +1001,7 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 			const struct IwnnSearchOption *opt)
 {
 	int16_t freqIdx;
-	void *const *ruleSrc;
+	int ruleIdx;
 	uint8_t i;
 
 	*dstSet = *srcSet;
@@ -1011,16 +1011,16 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 	case 2u:
 	case 3u:
 		freqIdx = 1;
-		ruleSrc = &srcSet->rHandle[1];
+		ruleIdx = 1;
 		break;
 	case 4u:
 	case 5u:
 		freqIdx = 0;
-		ruleSrc = &srcSet->rHandle[0];
+		ruleIdx = 0;
 		break;
 	default:
 		freqIdx = 0;
-		ruleSrc = &srcSet->rHandle[1];
+		ruleIdx = 1;
 		break;
 	}
 
@@ -1143,7 +1143,7 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 		info->dicFreq[2].high = 0u;
 	}
 
-	dstSet->rHandle[0] = *ruleSrc;
+	dstSet->rHandle[0] = srcSet->rHandle[ruleIdx];
 	dstSet->rHandle[1] = NULL;
 	dstSet->keyword = NULL;
 }

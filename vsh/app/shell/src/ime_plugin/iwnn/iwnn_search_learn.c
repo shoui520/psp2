@@ -48,21 +48,26 @@ static inline uint32_t LearnReadQueueAttrWord(const uint32_t *dicHdr, uint16_t w
 	return u.w;
 }
 
+static inline void LearnCopyQueueAttrRaw(const uint32_t *dicHdr, uint16_t wordIdx,
+					 struct IwnnWordStem *stem)
+{
+	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
+	const uint8_t *p = &dicBytes[IwnnSwap32(dicHdr[17]) + 6u * wordIdx];
+	uint8_t *dst = (uint8_t *)&stem->wordId;
+
+	dst[0] = p[0];
+	dst[1] = p[1];
+	dst[2] = p[2];
+	dst[3] = p[3];
+}
+
 static inline void LearnCopyQueueAttrToStem(const uint32_t *dicHdr, uint16_t wordIdx,
 					    struct IwnnWordStem *stem)
 {
 	uint32_t dicVer = IwnnSwap32(dicHdr[1]);
 
-	if (dicVer == 0x30000u || dicVer == 0x40000u) {
-		const uint8_t *dicBytes = (const uint8_t *)dicHdr;
-		const uint8_t *p = &dicBytes[IwnnSwap32(dicHdr[17]) + 6u * wordIdx];
-		uint8_t *dst = (uint8_t *)&stem->wordId;
-
-		dst[0] = p[0];
-		dst[1] = p[1];
-		dst[2] = p[2];
-		dst[3] = p[3];
-	}
+	if (dicVer == 0x30000u || dicVer == 0x40000u)
+		LearnCopyQueueAttrRaw(dicHdr, wordIdx, stem);
 }
 
 static inline int LearnEvalWordScore(struct IwnnClassState *state, const uint32_t *dicHdr,
@@ -1377,16 +1382,18 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 {
 	const uint32_t *dicHdr = (const uint32_t *)stem->dicData;
 	uint32_t dicVer = IwnnSwap32(dicHdr[1]);
-	uint16_t maxEntries = (uint16_t)IwnnSwap32(dicHdr[10]);
 	uint16_t baseHead = (uint16_t)IwnnSwap32(dicHdr[12]);
+	const uint8_t *queueBase = &((const uint8_t *)dicHdr)[
+		IwnnSwap32((key->operation == 3u) ? dicHdr[16] : dicHdr[15])];
 	uint8_t phase = stem->stemOpFlags & 0x0Fu;
 	uint16_t startIdx;
 	uint16_t endIdx;
-	uint8_t exactSeen;
+	uint8_t exactSeen = 0;
 	uint16_t idx;
 	uint32_t prevRank = 0;
 	int firstPass = 0;
 	uint32_t bestRank;
+	const uint8_t *qPtr;
 	int found = 0;
 
 	if (phase == 1u) {
@@ -1404,7 +1411,10 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 		stem->subOffset = endIdx;
 		firstPass = 1;
 	} else if (phase == 2u) {
-		prevRank = LearnQueueRank(dicHdr, LearnQueueWordIdx(dicHdr, op, (uint16_t)stem->entryOffset));
+		uint16_t prevW = IwnnReadBe16(&queueBase[2u * stem->entryOffset]);
+		prevRank = prevW;
+		if (prevRank < baseHead)
+			prevRank += (uint16_t)IwnnSwap32(dicHdr[10]);
 		startIdx = (uint16_t)stem->matchPos;
 		endIdx = (uint16_t)stem->subOffset;
 	} else {
@@ -1412,56 +1422,86 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 		return 0;
 	}
 
-	bestRank = (key->mode == 2u) ? (uint32_t)(maxEntries + baseHead) : (uint32_t)baseHead;
+	bestRank = baseHead;
+	if (key->mode == 2u)
+		bestRank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
+	qPtr = &queueBase[2u * startIdx];
 	if (startIdx > endIdx) {
 		stem->stemOpFlags = 3;
 		return 0;
 	}
 
-	for (idx = startIdx; idx <= endIdx; ++idx) {
-		uint16_t w = LearnQueueWordIdx(dicHdr, op, idx);
-		uint32_t rank = LearnQueueRank(dicHdr, w);
-		int cmpOk = (key->mode == 2u)
-			? (rank <= bestRank && (firstPass || prevRank < rank))
-			: (rank >= bestRank && (firstPass || prevRank > rank));
-		int mRes = 1;
+	idx = startIdx;
+	do {
+		uint16_t w = IwnnReadBe16(qPtr);
+		uint32_t rank = w;
+		int cmpOk = 0;
 
-		if (!cmpOk)
-			continue;
-		if (op == 2u) {
-			mRes = LearnMatchChainWords(
-				state, dicHdr, w, key->reading, key->readingLen, key->kanji, 1u);
-		} else if (op == 3u) {
-			mRes = LearnCheckSlotPrefix(state, dicHdr, key->reading, key->readingLen, w, 1u, 1u);
+		if (rank < baseHead)
+			rank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
+		if (key->mode == 2u) {
+			if (rank <= bestRank && (firstPass || prevRank < rank))
+				cmpOk = 1;
 		} else {
-			mRes = LearnCheckSlotPrefix(state, dicHdr, key->reading, key->readingLen, w, 2u, 0);
+			if (rank >= bestRank && (firstPass || prevRank > rank))
+				cmpOk = 1;
 		}
-		if (mRes < 0)
-			return mRes;
-		if (op != 2u && mRes == 2)
-			continue;
-		if (mRes <= 0)
-			continue;
+		if (cmpOk) {
+			const uint32_t *curHdr = (const uint32_t *)stem->dicData;
+			int mRes;
 
-		if (op == 2u) {
-			int c = LearnCountSameYomiChain(state, dicHdr, w);
-			if (c < 0)
-				return (int16_t)c;
-			if (c < mRes)
-				continue;
-			stem->entryOffset = idx;
-			stem->depth = (uint8_t)(mRes | (16 * (c + 1)));
-		} else {
-			if (LearnCheckWordHinsi(state, key, dicHdr, w) == 0)
-				continue;
-			stem->entryOffset = idx;
-			stem->depth = 16;
+			if (op == 2u) {
+				mRes = LearnMatchChainWords(
+					state, curHdr, w, key->reading, key->readingLen, key->kanji, 1u);
+			} else if (op == 3u) {
+				mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, w, 1u, 1u);
+				if (mRes == 2)
+					mRes = 0;
+			} else {
+				mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, w, 2u, 0);
+				if (mRes == 2)
+					mRes = 0;
+			}
+			if (mRes < 0)
+				return mRes;
+			if (mRes > 0) {
+				const uint32_t *h = (const uint32_t *)stem->dicData;
+				if (op == 2u) {
+					int c = LearnCountSameYomiChain(state, h, w);
+					if (c < 0)
+						return c;
+					if (c >= mRes) {
+						stem->entryOffset = idx;
+						stem->depth = (uint8_t)(mRes | (16 * (c + 1)));
+						if (dicVer == 0x30000u || dicVer == 0x40000u)
+							LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
+						bestRank = rank;
+						found = 1;
+					}
+				} else if (op == 3u) {
+					if (LearnCheckWordHinsi(state, key, h, w) != 0) {
+						stem->entryOffset = idx;
+						stem->depth = 16;
+						if (dicVer == 0x30000u || dicVer == 0x40000u)
+							LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
+						bestRank = rank;
+						found = 1;
+					}
+				} else {
+					if (LearnCheckWordHinsi(state, key, h, w) != 0) {
+						stem->entryOffset = idx;
+						stem->depth = 16;
+						if (dicVer == 0x30000u || dicVer == 0x40000u)
+							LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
+						bestRank = rank;
+						found = 1;
+					}
+				}
+			}
 		}
-		if (dicVer == 0x30000u || dicVer == 0x40000u)
-			LearnCopyQueueAttrToStem(dicHdr, w, stem);
-		bestRank = rank;
-		found = 1;
-	}
+		qPtr += 2;
+		idx = (uint16_t)(idx + 1u);
+	} while (idx <= (uint16_t)stem->subOffset);
 
 	if (!found) {
 		stem->stemOpFlags = 3;

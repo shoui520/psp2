@@ -202,6 +202,7 @@ void ImeEuropeanBackend::OnDelete()
 	m_mutex.Unlock();
 }
 
+#pragma control %push relaxalias=2
 void ImeEuropeanBackend::OnDeleteToStart()
 	{
 		m_mutex.Lock();
@@ -216,6 +217,7 @@ void ImeEuropeanBackend::OnDeleteToStart()
 		m_hasAutoSpace = false;
 		m_mutex.Unlock();
 	}
+#pragma control %pop relaxalias
 
 void ImeEuropeanBackend::OnCaretChanged(uint32_t caret)
 	{

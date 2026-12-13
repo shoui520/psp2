@@ -1059,340 +1059,250 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 	uint8_t childBits = dicBytes[77];
 	uint8_t leafBits = dicBytes[76];
 	int16_t charCount = dicBytes[70];
-	uint16_t charWidth = (uint16_t)(int8_t)dicBytes[71];
+	int16_t charWidth = (int8_t)dicBytes[71];
 	uint16_t keyCharLen = key->readingCharLen;
 	const uint16_t *curYomi = key->reading;
-	uint16_t *charsetTbl = (uint16_t *)key->charset;
+	const uint16_t *kwPtr = dicSet->keywordBuf;
 	int cacheDirty = (cache->status & 1u) == 0;
-	int anyAdded = 0;
-	uint8_t zeroStart = 0;
-	uint16_t pos;
+	uint8_t emptyHit = 0;
+	uint8_t rebuild = 0;
+	int addedCount = 0;
+	uint16_t pos = 0;
 
-	for (pos = 0; pos < keyCharLen; ++pos) {
-		if (zeroStart == 0) {
-			if ((pos != 0 && cache->rangeIdx[pos + 1u] == 0) ||
-			    cache->rangeIdx[pos + 2u] == 0)
-				zeroStart = 1u;
-		}
-		if (zeroStart == 0 || pos == 0) {
-			if (pos == 0) {
-				uint16_t chBuf[3];
-				struct IwnnSearchCacheSlot probe;
-				const uint8_t *leafPtr = NULL;
-				uint32_t candStartOff = 0;
-				uint16_t slotIdx = 0;
-				int slotAdded = 0;
-
-				IwnnCharStrNCpy(chBuf, curYomi, 1);
-				if (IwnnRomPredictProbe(key->operation, NULL, trieStart, 0,
-							(const uint8_t *)chBuf,
-							(int16_t)sce_paf_wcslen((const wchar_t *)chBuf),
-							trieRoot, trieStart, childBits, leafBits,
-							candBaseAbs, charCount, charWidth, charTbl,
-							&probe, &leafPtr, &candStartOff) >= 0) {
-					cache->slots[slotIdx] = probe;
-					cache->slots[slotIdx].candStart = candStartOff;
-					if (key->operation == 1u) {
-						int err = IwnnRomPredictFindBestLeaf(
-							curYomi, leafPtr, trieStart, candBaseAbs,
-							childBits, leafBits, candStartOff,
-							dicBytes, &cache->slots[slotIdx].candEnd);
-						if (err < 0)
-							return err;
-					}
-					++slotIdx;
-					++slotAdded;
-				}
-				if (charsetTbl != NULL && cacheDirty) {
-					uint16_t entryIdx = 0;
-					uint16_t totalPairs = charsetTbl[0];
-					for (entryIdx = 0; entryIdx < totalPairs; ++entryIdx) {
-						uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
-						if (IwnnCharStrNCmp(curYomi, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-							uint16_t altBuf[41];
-							uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
-							if (IwnnRomPredictProbe(key->operation, NULL, trieStart, 0,
-										(const uint8_t *)altBuf,
-										(int16_t)sce_paf_wcslen((const wchar_t *)altBuf),
-										trieRoot, trieStart, childBits, leafBits,
-										candBaseAbs, charCount, charWidth, charTbl,
-										&probe, &leafPtr, &candStartOff) >= 0) {
-								if (slotIdx >= IWNN_PREDICT_MAX_SLOTS) {
-									cache->rangeIdx[pos + 2u] = 0;
-									return IWNN_MAKE_ERR(0x2C, 0x62);
-								}
-								cache->slots[slotIdx] = probe;
-								cache->slots[slotIdx].candStart = candStartOff;
-								if (key->operation == 1u) {
-									int err = IwnnRomPredictFindBestLeaf(
-										curYomi, leafPtr, trieStart, candBaseAbs,
-										childBits, leafBits, candStartOff,
-										dicBytes, &cache->slots[slotIdx].candEnd);
-									if (err < 0)
-										return err;
-								}
-								++slotIdx;
-								++slotAdded;
-							}
-						}
-					}
-				}
-				cache->rangeIdx[1] = 0;
-				cache->rangeIdx[2] = slotIdx;
-				if (slotAdded == 0)
-					break;
-			} else {
-				uint16_t chBuf[3];
-				uint16_t prevStart;
-				uint16_t prevEnd;
-				uint16_t writeIdx;
-
-				IwnnCharStrNCpy(chBuf, curYomi, 1);
-				prevStart = cache->rangeIdx[pos];
-				prevEnd = cache->rangeIdx[pos + 1u];
-				if (prevStart == prevEnd) {
-					cache->rangeIdx[pos + 2u] = prevStart;
-					anyAdded = 1;
-				} else {
-					int slotAdded = 0;
-					uint16_t iterIdx;
-
-					writeIdx = ((cache->status & 1u) != 0) ? prevStart : prevEnd;
-					if ((cache->status & 1u) != 0)
-						cache->rangeIdx[pos + 1u] = prevStart;
-					if (prevEnd > IWNN_PREDICT_MAX_SLOTS || prevStart >= IWNN_PREDICT_MAX_SLOTS ||
-					    writeIdx > IWNN_PREDICT_MAX_SLOTS)
-						return IWNN_MAKE_ERR(0x2D, 0x62);
-
-					for (iterIdx = prevStart; iterIdx < prevEnd; ++iterIdx) {
-						struct IwnnSearchCacheSlot *prevSlot = &cache->slots[iterIdx];
-						if (prevSlot->trieStart != prevSlot->trieNext || prevSlot->prefixPos != 0) {
-							struct IwnnSearchCacheSlot probe;
-							const uint8_t *leafPtr = NULL;
-							uint32_t candStartOff = 0;
-							int16_t chLen = (int16_t)sce_paf_wcslen((const wchar_t *)chBuf);
-
-							if (IwnnRomPredictProbe(key->operation, prevSlot->trieStart,
-										prevSlot->trieNext, prevSlot->prefixPos,
-										(const uint8_t *)chBuf, chLen, trieRoot, trieStart,
-										childBits, leafBits, candBaseAbs, charCount,
-										charWidth, charTbl, &probe, &leafPtr,
-										&candStartOff) >= 0) {
-								if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
-									cache->rangeIdx[pos + 2u] = 0;
-									return IWNN_MAKE_ERR(0x2C, 0x62);
-								}
-								cache->slots[writeIdx] = probe;
-								cache->slots[writeIdx].candStart = candStartOff;
-								if (key->operation == 1u) {
-									int err = IwnnRomPredictFindBestLeaf(
-										curYomi, leafPtr, trieStart, candBaseAbs,
-										childBits, leafBits, candStartOff,
-										dicBytes, &cache->slots[writeIdx].candEnd);
-									if (err < 0)
-										return err;
-								}
-								++writeIdx;
-								++slotAdded;
-							}
-							if (charsetTbl != NULL && cacheDirty) {
-								uint16_t entryIdx;
-								for (entryIdx = 0; entryIdx < charsetTbl[0]; ++entryIdx) {
-									uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
-									if (IwnnCharStrNCmp(curYomi, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-										uint16_t altBuf[41];
-										uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-										int16_t altLen;
-										IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
-										altLen = (int16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-										if (IwnnRomPredictProbe(key->operation, prevSlot->trieStart,
-													prevSlot->trieNext, prevSlot->prefixPos,
-													(const uint8_t *)altBuf, altLen, trieRoot,
-													trieStart, childBits, leafBits, candBaseAbs,
-													charCount, charWidth, charTbl, &probe, &leafPtr,
-													&candStartOff) >= 0) {
-											if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
-												cache->rangeIdx[pos + 2u] = 0;
-												return IWNN_MAKE_ERR(0x2C, 0x62);
-											}
-											cache->slots[writeIdx] = probe;
-											cache->slots[writeIdx].candStart = candStartOff;
-											if (key->operation == 1u) {
-												int err = IwnnRomPredictFindBestLeaf(
-													curYomi, leafPtr, trieStart, candBaseAbs,
-													childBits, leafBits, candStartOff,
-													dicBytes, &cache->slots[writeIdx].candEnd);
-												if (err < 0)
-													return err;
-											}
-											++writeIdx;
-											++slotAdded;
-										}
-									}
-								}
-							}
-						}
-					}
-					cache->rangeIdx[pos + 2u] = writeIdx;
-					if (slotAdded == 0)
-						break;
-				}
+	if (keyCharLen > 0) {
+		do {
+			if (rebuild == 0) {
+				if ((pos != 0 && cache->rangeIdx[pos] == 0) ||
+				    cache->rangeIdx[pos + 1u] == 0)
+					rebuild = 1u;
 			}
-		} else if (IwnnCharStrNCmp(&dicSet->keywordBuf[pos], curYomi, 1) != 0) {
-			uint16_t prevStart = cache->rangeIdx[pos];
-			uint16_t prevEnd = cache->rangeIdx[pos + 1u];
-			uint16_t writeIdx = prevStart;
-			uint16_t chBuf[3];
-			int slotAdded = 0;
-			uint16_t iterIdx;
+			addedCount = 0;
+			if (rebuild != 0) {
+				if (pos != 0) {
+					uint16_t chBuf[3];
+					int16_t chLen;
+					uint16_t prevStart = cache->rangeIdx[pos - 1u];
+					uint16_t prevEnd = cache->rangeIdx[pos];
 
-			if (prevEnd > IWNN_PREDICT_MAX_SLOTS || prevStart >= IWNN_PREDICT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x2D, 0x62);
-			cache->rangeIdx[pos + 1u] = prevStart;
-			IwnnCharStrNCpy(chBuf, curYomi, 1);
-			for (iterIdx = prevStart; iterIdx < prevEnd; ++iterIdx) {
-				struct IwnnSearchCacheSlot *prevSlot = &cache->slots[iterIdx];
-				if (prevSlot->trieStart != prevSlot->trieNext || prevSlot->prefixPos != 0) {
-					struct IwnnSearchCacheSlot probe;
-					const uint8_t *leafPtr = NULL;
-					uint32_t candStartOff = 0;
-					int16_t chLen = (int16_t)sce_paf_wcslen((const wchar_t *)chBuf);
+					IwnnCharStrNCpy(chBuf, curYomi, 1);
+					chLen = (int16_t)sce_paf_wcslen((const wchar_t *)chBuf);
+					if (prevEnd == prevStart) {
+						cache->rangeIdx[pos + 1u] = prevStart;
+						emptyHit = 1u;
+					} else {
+						uint16_t writeIdx = prevEnd;
+						uint16_t iterIdx;
 
-					if (IwnnRomPredictProbe(key->operation, prevSlot->trieStart,
-								prevSlot->trieNext, prevSlot->prefixPos,
-								(const uint8_t *)chBuf, chLen, trieRoot, trieStart,
-								childBits, leafBits, candBaseAbs, charCount,
-								charWidth, charTbl, &probe, &leafPtr,
-								&candStartOff) >= 0) {
-						if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
-							cache->rangeIdx[pos + 2u] = 0;
-							return IWNN_MAKE_ERR(0x2C, 0x62);
+						if ((cache->status & 1u) != 0) {
+							writeIdx = prevStart;
+							cache->rangeIdx[pos] = prevStart;
 						}
-						cache->slots[writeIdx] = probe;
-						cache->slots[writeIdx].candStart = candStartOff;
-						if (key->operation == 1u) {
-							int err = IwnnRomPredictFindBestLeaf(
-								curYomi, leafPtr, trieStart, candBaseAbs,
-								childBits, leafBits, candStartOff,
-								dicBytes, &cache->slots[writeIdx].candEnd);
-							if (err < 0)
-								return err;
-						}
-						++writeIdx;
-						++slotAdded;
-					}
-					if (charsetTbl != NULL && cacheDirty) {
-						uint16_t entryIdx;
-						for (entryIdx = 0; entryIdx < charsetTbl[0]; ++entryIdx) {
-							uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
-							if (IwnnCharStrNCmp(curYomi, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-								uint16_t altBuf[41];
-								uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-								int16_t altLen;
-								IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
-								altLen = (int16_t)sce_paf_wcslen((const wchar_t *)altBuf);
+						if (writeIdx > IWNN_PREDICT_MAX_SLOTS ||
+						    prevStart >= IWNN_PREDICT_MAX_SLOTS ||
+						    prevEnd > IWNN_PREDICT_MAX_SLOTS)
+							return IWNN_MAKE_ERR(0x2D, 0x62);
+
+						for (iterIdx = prevStart; iterIdx < prevEnd; ++iterIdx) {
+							struct IwnnSearchCacheSlot *prevSlot = &cache->slots[iterIdx];
+							if (prevSlot->trieStart != prevSlot->trieNext ||
+							    prevSlot->prefixPos != 0) {
+								struct IwnnSearchCacheSlot probe;
+								const uint8_t *leafPtr = NULL;
+								uint32_t candStartOff = 0;
+
 								if (IwnnRomPredictProbe(key->operation, prevSlot->trieStart,
 											prevSlot->trieNext, prevSlot->prefixPos,
-											(const uint8_t *)altBuf, altLen, trieRoot,
-											trieStart, childBits, leafBits, candBaseAbs,
-											charCount, charWidth, charTbl, &probe, &leafPtr,
-											&candStartOff) >= 0) {
+											(const uint8_t *)chBuf, chLen, trieRoot,
+											trieStart, childBits, leafBits,
+											candBaseAbs, charCount, charWidth, charTbl,
+											&probe, &leafPtr, &candStartOff) >= 0) {
 									if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
-										cache->rangeIdx[pos + 2u] = 0;
+										cache->rangeIdx[pos + 1u] = 0;
 										return IWNN_MAKE_ERR(0x2C, 0x62);
 									}
 									cache->slots[writeIdx] = probe;
 									cache->slots[writeIdx].candStart = candStartOff;
 									if (key->operation == 1u) {
 										int err = IwnnRomPredictFindBestLeaf(
-											curYomi, leafPtr, trieStart, candBaseAbs,
+											chBuf, leafPtr, trieStart, candBaseAbs,
 											childBits, leafBits, candStartOff,
 											dicBytes, &cache->slots[writeIdx].candEnd);
 										if (err < 0)
 											return err;
 									}
-									++writeIdx;
-									++slotAdded;
+									addedCount = (uint16_t)(addedCount + 1);
+									writeIdx = (uint16_t)(writeIdx + 1u);
+								}
+								if (key->charset != NULL && cacheDirty) {
+									uint16_t *charsetTbl = (uint16_t *)key->charset;
+									uint16_t entryIdx = 0;
+									if (charsetTbl[0] != 0) {
+										do {
+											uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
+											if (IwnnCharStrNCmp(kwPtr, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
+												uint16_t altBuf[41];
+												uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
+												int16_t altLen;
+
+												IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
+												altLen = (int16_t)sce_paf_wcslen((const wchar_t *)altBuf);
+												if (IwnnRomPredictProbe(key->operation, prevSlot->trieStart,
+															prevSlot->trieNext, prevSlot->prefixPos,
+															(const uint8_t *)altBuf, altLen, trieRoot,
+															trieStart, childBits, leafBits,
+															candBaseAbs, charCount, charWidth, charTbl,
+															&probe, &leafPtr, &candStartOff) >= 0) {
+													if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
+														cache->rangeIdx[pos + 1u] = 0;
+														return IWNN_MAKE_ERR(0x2C, 0x62);
+													}
+													cache->slots[writeIdx] = probe;
+													cache->slots[writeIdx].candStart = candStartOff;
+													if (key->operation == 1u) {
+														int err = IwnnRomPredictFindBestLeaf(
+															chBuf, leafPtr, trieStart, candBaseAbs,
+															childBits, leafBits, candStartOff,
+															dicBytes, &cache->slots[writeIdx].candEnd);
+														if (err < 0)
+															return err;
+													}
+													addedCount = (uint16_t)(addedCount + 1);
+													writeIdx = (uint16_t)(writeIdx + 1u);
+												}
+											}
+											charsetTbl = (uint16_t *)key->charset;
+											entryIdx = (uint16_t)(entryIdx + 1u);
+										} while (entryIdx < charsetTbl[0]);
+									}
 								}
 							}
 						}
+						cache->rangeIdx[pos + 1u] = writeIdx;
 					}
+				} else {
+					uint16_t chBuf[3];
+					int16_t chLen;
+					struct IwnnSearchCacheSlot probe;
+					const uint8_t *leafPtr = NULL;
+					uint32_t candStartOff = 0;
+					uint16_t slotIdx = 0;
+
+					IwnnCharStrNCpy(chBuf, curYomi, 1);
+					chLen = (int16_t)sce_paf_wcslen((const wchar_t *)chBuf);
+					cache->rangeIdx[0] = 0;
+					if (IwnnRomPredictProbe(key->operation, NULL, trieStart, 0,
+								(const uint8_t *)chBuf, chLen,
+								trieRoot, trieStart, childBits, leafBits,
+								candBaseAbs, charCount, charWidth, charTbl,
+								&probe, &leafPtr, &candStartOff) >= 0) {
+						cache->slots[0] = probe;
+						cache->slots[0].candStart = candStartOff;
+						if (key->operation == 1u) {
+							int err = IwnnRomPredictFindBestLeaf(
+								chBuf, leafPtr, trieStart, candBaseAbs,
+								childBits, leafBits, candStartOff,
+								dicBytes, &cache->slots[0].candEnd);
+							if (err < 0)
+								return err;
+						}
+						slotIdx = 1u;
+					}
+					addedCount = slotIdx;
+					if (key->charset != NULL && cacheDirty) {
+						uint16_t *charsetTbl = (uint16_t *)key->charset;
+						uint16_t entryIdx = 0;
+						if (charsetTbl[0] != 0) {
+							do {
+								uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * entryIdx + 2u];
+								if (IwnnCharStrNCmp(kwPtr, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
+									uint16_t altBuf[41];
+									uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
+									int16_t altLen;
+
+									IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[entryIdx]);
+									altLen = (int16_t)sce_paf_wcslen((const wchar_t *)altBuf);
+									if (IwnnRomPredictProbe(key->operation, NULL, trieStart, 0,
+												(const uint8_t *)altBuf, altLen,
+												trieRoot, trieStart, childBits, leafBits,
+												candBaseAbs, charCount, charWidth, charTbl,
+												&probe, &leafPtr, &candStartOff) >= 0) {
+										if (slotIdx >= IWNN_PREDICT_MAX_SLOTS) {
+											cache->rangeIdx[pos + 1u] = 0;
+											return IWNN_MAKE_ERR(0x2C, 0x62);
+										}
+										cache->slots[slotIdx] = probe;
+										cache->slots[slotIdx].candStart = candStartOff;
+										if (key->operation == 1u) {
+											int err = IwnnRomPredictFindBestLeaf(
+												chBuf, leafPtr, trieStart, candBaseAbs,
+												childBits, leafBits, candStartOff,
+												dicBytes, &cache->slots[slotIdx].candEnd);
+											if (err < 0)
+												return err;
+										}
+										addedCount = (uint16_t)(addedCount + 1);
+										slotIdx = (uint16_t)(slotIdx + 1u);
+									}
+								}
+								charsetTbl = (uint16_t *)key->charset;
+								entryIdx = (uint16_t)(entryIdx + 1u);
+							} while (entryIdx < charsetTbl[0]);
+						}
+					}
+					cache->rangeIdx[pos + 1u] = slotIdx;
 				}
 			}
-			cache->rangeIdx[pos + 2u] = writeIdx;
-			if (slotAdded == 0)
-				break;
-		}
-		if (anyAdded != 0)
-			break;
-		{
-			const uint8_t *b = (const uint8_t *)curYomi;
-			int step = (b[0] >= 0xD8u && b[0] <= 0xDBu && curYomi[1] != 0) ? 2 : 1;
-			curYomi += step;
-		}
+			pos = (uint16_t)(pos + 1u);
+			curYomi += 1;
+			kwPtr += 1;
+		} while (pos < keyCharLen);
 	}
 
-	if (anyAdded != 0 || cache->rangeIdx[keyCharLen] != cache->rangeIdx[keyCharLen + 1u]) {
-		if (keyCharLen == 0) {
-			uint16_t startSlot = cache->rangeIdx[0];
-			stem->entryOffset = 0;
-			if (cache->rangeIdx[1] > IWNN_PREDICT_MAX_SLOTS || startSlot >= IWNN_PREDICT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x2D, 0x62);
-			stem->matchPos = cache->slots[startSlot].candStart;
-			stem->subOffset = cache->slots[startSlot].candEnd;
-			stem->loc.range.score = ScaleRomScore(
-				stem, ReadRomNodeScoreByte(dicBytes, &candBasePtr[stem->matchPos]));
-			stem->dicScoreLow = startSlot;
-			cache->stepCount = 1u;
-			return 1;
-		}
-		{
-			uint16_t startSlot = cache->rangeIdx[keyCharLen];
-			uint16_t endSlot = cache->rangeIdx[keyCharLen + 1u];
-			uint16_t bestSlot = startSlot;
-			uint8_t bestScore = 0;
+	if (addedCount != 0 || cache->rangeIdx[keyCharLen - 1u] != cache->rangeIdx[keyCharLen]) {
+		if (emptyHit == 0) {
+			uint16_t startSlot = cache->rangeIdx[keyCharLen - 1u];
+			uint16_t endSlot = cache->rangeIdx[keyCharLen];
+			struct IwnnSearchCacheSlot *s;
+			uint32_t cStart;
 			uint32_t bestRel = 0;
-			uint16_t idx;
+			int bestScore = 0;
 
+			stem->entryOffset = 0;
 			if (endSlot > IWNN_PREDICT_MAX_SLOTS || startSlot >= IWNN_PREDICT_MAX_SLOTS)
 				return IWNN_MAKE_ERR(0x2D, 0x62);
+			s = &cache->slots[startSlot];
+			cStart = s->candStart;
 			if (key->mode != 0) {
-				uint32_t cStart = cache->slots[startSlot].candStart;
-				bestScore = ReadRomNodeScoreByte(dicBytes, &candBasePtr[cStart]);
+				bestScore = (int)ReadRomNodeScoreByte(dicBytes, &candBasePtr[cStart]);
 			} else {
-				for (idx = startSlot; idx < endSlot; ++idx) {
-					struct IwnnSearchCacheSlot *s = &cache->slots[idx];
-					const uint8_t *p = &candBasePtr[s->candStart];
-					const uint8_t *endPtr = &candBasePtr[s->candEnd];
-					uint32_t rel = 0;
-					uint8_t slotBestScore = 0;
-					uint32_t slotBestRel = 0;
+				const uint8_t *p = &candBasePtr[cStart];
+				const uint8_t *endPtr = &candBasePtr[s->candEnd];
+				uint32_t rel = 0;
+				uint32_t slotBestRel = 0;
+				int slotBestScore = 0;
 
-					while (p <= endPtr) {
-						uint8_t sc = ReadRomNodeScoreByte(dicBytes, p);
-						int step;
-						if (sc > slotBestScore) {
-							slotBestScore = sc;
-							slotBestRel = rel;
-						}
-						step = IwnnRomCalcNodeSize(dicBytes, p);
-						p += step;
-						rel += (uint32_t)step;
+				while (p <= endPtr) {
+					int sc = (int)ReadRomNodeScoreByte(dicBytes, p);
+					int step;
+					if (sc > slotBestScore) {
+						slotBestScore = sc;
+						slotBestRel = rel;
 					}
-					s->candBest = slotBestRel;
-					if (slotBestScore > bestScore) {
-						bestScore = slotBestScore;
-						bestSlot = idx;
-						bestRel = slotBestRel;
-					}
+					step = IwnnRomCalcNodeSize(dicBytes, p);
+					p += step;
+					rel += (uint32_t)step;
+				}
+				s->candBest = slotBestRel;
+				if (slotBestScore > 0) {
+					bestScore = slotBestScore;
+					bestRel = slotBestRel;
 				}
 			}
 			stem->entryOffset = bestRel;
-			stem->matchPos = cache->slots[bestSlot].candStart;
-			stem->subOffset = cache->slots[bestSlot].candEnd;
-			stem->loc.range.score = ScaleRomScore(stem, bestScore);
-			stem->dicScoreLow = bestSlot;
+			stem->matchPos = cStart;
+			stem->subOffset = s->candEnd;
+			stem->loc.range.score = ScaleRomScore(stem, (uint8_t)bestScore);
+			stem->dicScoreLow = startSlot;
 			cache->status |= 2u;
 			cache->stepCount = 1u;
 			return 1;

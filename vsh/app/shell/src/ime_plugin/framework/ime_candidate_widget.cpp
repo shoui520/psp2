@@ -2864,7 +2864,7 @@ void ImeCandidatePanel::MoveCandidateFocus(bool prev)
 	}
 
 	m_focusIndex = static_cast<int32_t>(nextIdx);
-	ScrollToCandidate(m_focusIndex, prev ? 1 : 0);
+	ScrollToCandidate(m_focusIndex, prev);
 	paf::graph::TextObj *obj = GetSlotTextObj(static_cast<uint32_t>(m_focusIndex));
 	m_focusHighlightBtn->Show(0xff, NULL, NULL, 0.0f);
 	paf::math::v2 sz;
@@ -3823,53 +3823,55 @@ void ImeCandidateView::ShowLanguageIndicator(uint32_t count)
 	}
 
 	m_langIndicator->Show(0xff, new paf::Timer(300.0f), NULL, 0.0f);
-	ImeLangIndicatorPlane *ind = m_langIndicator;
-	ImeResource *res = ImeResource::GetInstance();
-	ind->m_langCount = count;
+	{
+		ImeLangIndicatorPlane *ind = m_langIndicator;
+		ImeResource *res = ImeResource::GetInstance();
+		ind->m_langCount = count;
 
-	int32_t baseX = (-20 * static_cast<int32_t>(count)) / 2 + 10;
+		int32_t baseX = (-20 * static_cast<int32_t>(count)) / 2 + 10;
 
-	paf::graph::DrawStyle style = MakeDrawStyle(0);
-	ind->ReserveDrawObj(count + 2);
+		paf::graph::DrawStyle style = MakeDrawStyle(0);
+		ind->ReserveDrawObj(count + 2);
 
-	paf::graph::PlaneObj *bgObj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-	paf::common::SharedPtr<paf::graph::DrawObj> bgSp(bgObj);
-	paf::ui::Widget::DrawObjAttr bgAttr(count);
-	ind->AddDrawObj(paf::ui::Widget::DrawObjEntry(bgSp, bgAttr), false);
-	paf::intrusive_ptr<paf::graph::Surface> bgSurf =
-		ImeResource::GetInstance()->GetTexture(0xE2909835U);
-	bgSurf->SetMagFilter(paf::graph::NEAREST);
-	bgObj->SetTexture(bgSurf, 0);
-	paf::math::v3 bgSize(960.0f, static_cast<float>(bgSurf->GetHeight()), 0.0f);
-	bgObj->SetSize(bgSize);
-	bgObj->SetPos(paf::math::v3(0.0f, static_cast<float>(bgSurf->GetHeight() / 2 - 25),
-				    0.0f));
+		paf::graph::PlaneObj *bgObj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
+		paf::common::SharedPtr<paf::graph::DrawObj> bgSp(bgObj);
+		paf::ui::Widget::DrawObjAttr bgAttr(count);
+		ind->AddDrawObj(paf::ui::Widget::DrawObjEntry(bgSp, bgAttr), false);
+		paf::intrusive_ptr<paf::graph::Surface> bgSurf =
+			ImeResource::GetInstance()->GetTexture(0xE2909835U);
+		bgSurf->SetMagFilter(paf::graph::NEAREST);
+		bgObj->SetTexture(bgSurf, 0);
+		paf::math::v3 bgSize(960.0f, static_cast<float>(bgSurf->GetHeight()), 0.0f);
+		bgObj->SetSize(bgSize);
+		bgObj->SetPos(paf::math::v3(0.0f, static_cast<float>(bgSurf->GetHeight() / 2 - 25),
+					    0.0f));
 
-	paf::graph::TextObj *txtObj = new (ImeGetHeap()) paf::graph::TextObj(style);
-	/* Sony shares the text object through PlaneObj's deleter (the same virtual delete) */
-	paf::common::SharedPtr<paf::graph::DrawObj> txtSp(
-		reinterpret_cast<paf::graph::PlaneObj *>(txtObj));
-	paf::ui::Widget::DrawObjAttr txtAttr(0x80);
-	ind->AddDrawObj(paf::ui::Widget::DrawObjEntry(txtSp, txtAttr), false);
-	txtObj->SetSize(bgSize);
-	txtObj->SetPos(paf::math::v3(0.0f, -8.0f, 0.0f));
-	txtObj->SetStyleAttribute(paf::graph::TextStyleAttribute_Point, 0, 0, 24.0f);
-	txtObj->SetLayoutAttribute(paf::graph::TextLayoutAttribute_AlignY, 1);
-	txtObj->SetLayoutAttribute(paf::graph::TextLayoutAttribute_AlignX, 1);
-	ind->m_labelTextObj = txtObj;
+		paf::graph::TextObj *txtObj = new (ImeGetHeap()) paf::graph::TextObj(style);
+		/* Sony shares the text object through PlaneObj's deleter (the same virtual delete) */
+		paf::common::SharedPtr<paf::graph::DrawObj> txtSp(
+			reinterpret_cast<paf::graph::PlaneObj *>(txtObj));
+		paf::ui::Widget::DrawObjAttr txtAttr(0x80);
+		ind->AddDrawObj(paf::ui::Widget::DrawObjEntry(txtSp, txtAttr), false);
+		txtObj->SetSize(bgSize);
+		txtObj->SetPos(paf::math::v3(0.0f, -8.0f, 0.0f));
+		txtObj->SetStyleAttribute(paf::graph::TextStyleAttribute_Point, 0, 0, 24.0f);
+		txtObj->SetLayoutAttribute(paf::graph::TextLayoutAttribute_AlignY, 1);
+		txtObj->SetLayoutAttribute(paf::graph::TextLayoutAttribute_AlignX, 1);
+		ind->m_labelTextObj = txtObj;
 
-	for (uint32_t i = 0; i < count; ++i) {
-		paf::graph::PlaneObj *dotObj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-		paf::common::SharedPtr<paf::graph::DrawObj> dotSp(dotObj);
-		paf::ui::Widget::DrawObjAttr dotAttr(i + 100);
-		ind->AddDrawObj(paf::ui::Widget::DrawObjEntry(dotSp, dotAttr), false);
-		paf::intrusive_ptr<paf::graph::Surface> dotSurf =
-			res->GetTexture(0x499C8072U);
-		dotObj->SetTexture(dotSurf, 0);
-		dotObj->SetPos(paf::math::v3(static_cast<float>(baseX), 19.0f, 0.0f));
-		dotObj->SetSize(paf::math::v3(static_cast<float>(dotSurf->GetWidth()),
-					      static_cast<float>(dotSurf->GetHeight()), 0.0f));
-		baseX += 20;
+		for (uint32_t i = 0; i < count; ++i) {
+			paf::graph::PlaneObj *dotObj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
+			paf::common::SharedPtr<paf::graph::DrawObj> dotSp(dotObj);
+			paf::ui::Widget::DrawObjAttr dotAttr(i + 100);
+			ind->AddDrawObj(paf::ui::Widget::DrawObjEntry(dotSp, dotAttr), false);
+			paf::intrusive_ptr<paf::graph::Surface> dotSurf =
+				res->GetTexture(0x499C8072U);
+			dotObj->SetTexture(dotSurf, 0);
+			dotObj->SetPos(paf::math::v3(static_cast<float>(baseX), 19.0f, 0.0f));
+			dotObj->SetSize(paf::math::v3(static_cast<float>(dotSurf->GetWidth()),
+						      static_cast<float>(dotSurf->GetHeight()), 0.0f));
+			baseX += 20;
+		}
 	}
 
 	ShowButtonGroup(1);

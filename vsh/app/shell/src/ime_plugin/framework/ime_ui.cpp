@@ -1156,9 +1156,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 			paf::graph::PlaneObj *shadow = GetButtonPlaneObj(btn, 0);
 			shadow->SetPos(paf::math::v3(0.0f, -5.0f, 0.0f));
 			shadow->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.7f));
-			paf::intrusive_ptr<paf::graph::Surface> shadowSurf =
-				ImeResource::GetInstance()->GetTexture(0xF239E45CU);
-			shadow->SetTexture(shadowSurf, 0);
+			shadow->SetTexture(ImeResource::GetInstance()->GetTexture(0xF239E45CU), 0);
 			shadow->SetSize(paf::math::v3(static_cast<float>(desc->width + 20),
 						      static_cast<float>(desc->height + 20), 0.0f));
 		}
@@ -1220,11 +1218,10 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 			}
 		}
 
-		if (desc->bgTexId != 0) {
-			if (iconTexId == 0x475A748FU)
-				btn->GetDrawObj(2)->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
-		} else {
+		if (desc->bgTexId == 0) {
 			btn->GetDrawObj(2)->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		} else if (iconTexId == 0x475A748FU) {
+			btn->GetDrawObj(2)->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
 		}
 
 		return btn;

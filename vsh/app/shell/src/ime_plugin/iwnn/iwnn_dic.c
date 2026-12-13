@@ -1107,6 +1107,7 @@ int ImeIwnnDeleteUserWord(struct IwnnClassWork *work, struct IwnnWordResult *wor
 	}
 }
 
+#pragma control %push O=3
 int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicType, int size)
 {
 	uint32_t *hdr = (uint32_t *)mem;
@@ -1182,6 +1183,7 @@ int ImeIwnnCreateUserDictionary(struct IwnnClassWork *work, void *mem, int dicTy
 	hdr[0] = IwnnSwap32(IWNN_ROM_DIC_MAGIC);
 	return 0;
 }
+#pragma control %pop O
 
 int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *enumState)
 {

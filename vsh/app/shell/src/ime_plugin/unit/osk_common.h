@@ -343,7 +343,6 @@ public:
 	virtual void UpdateCandidateLayout(int mode);
 	virtual int GetInputMethodMode() { return (m_mode == 0 || m_mode == 2) ? 1 : 0; }
 
-	inline bool DispatchFlickKanaRelease(const ImeUnitEvent *ev);
 	virtual void OnKeyPress(const ImeUnitEvent *ev);
 	virtual void OnKeyRelease(const ImeUnitEvent *ev);
 	virtual void OnKeyRepeat(const ImeUnitEvent *ev);

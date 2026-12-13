@@ -797,33 +797,34 @@ void OskJapaneseQwertyUi::HandleQwertyKanaRelease(const ImeUnitEvent *ev)
 	}
 }
 
-inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev)
+void OskJapaneseQwertyUi::HandleFlickKanaRelease(const ImeUnitEvent *ev)
 {
 	ImeFrameworkInterface *fw = m_framework;
 	int code = static_cast<int>(ev->type);
+	bool cancelCandidates = false;
 	fw->GetInputType();
 
 	switch (code) {
 	case 65544:
 	case 65545:
-		return false;
+		return;
 	case 65537:
 		if (m_predictionActive) {
 			ImeCandidateView *cand = ImeGetCandidateView();
 			if (cand->HasCandidateSelection())
 				cand->ClearCandidateSelection();
 		}
-		return false;
+		return;
 	case 65539:
 		m_keyHandler->OnSubmit();
-		return true;
+		break;
 	case 65538:
 		m_shift.UpdateOnLock();
 		UpdatePanelAndShiftVisuals();
-		return false;
+		return;
 	case 65540:
 		m_keyHandler->OnAbort();
-		return true;
+		break;
 	case ' ':
 	case 0x3000:
 		if (m_numberOverlay->m_active) {
@@ -850,23 +851,23 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 				ImeGetCandidateView()->SelectNext();
 				break;
 			default:
-				return false;
+				return;
 			}
 		}
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
 		if (ev->state == 2)
-			return false;
-		return true;
+			return;
+		break;
 	case 65608:
 		if (m_predictionActive) {
 			ImeGetCandidateView()->SelectPrev();
-			return true;
+			break;
 		}
 		m_keyHandler->OnKeyChar(' ');
 		m_shift.ConsumeAfterChar(' ');
 		UpdatePanelAndShiftVisuals();
-		return false;
+		return;
 	case 65542:
 		if (ImeGetCandidateView()->HasCandidateSelection()) {
 			ImeGetCandidateView()->DecideCurrent();
@@ -878,19 +879,15 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 			} else if (ev->state == 2 && fw->GetPreedit()->IsEmpty() &&
 				   fw->QueryState(0) != 0) {
 				m_keyHandler->OnSubmit();
-				return false;
+				return;
 			} else {
 				m_keyHandler->OnEnterKey();
 			}
 		}
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
-		if (ev->state != 2)
-			return true;
-		if (!fw->GetPreedit()->IsEmpty())
-			return true;
-		ImeCancelAndClearCandidates();
-		return false;
+		cancelCandidates = ev->state == 2 && fw->GetPreedit()->IsEmpty();
+		break;
 	case 65541:
 	case 66049:
 		if (ImeHasPanelButtonCode(m_panel, 66049)) {
@@ -903,7 +900,7 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
 		}
-		return false;
+		return;
 	case 65543: {
 		bool active = m_predictionActive;
 		m_numberOverlay->SetMode(3);
@@ -925,13 +922,13 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 		m_shift.UpdateAutoCaps(m_framework->GetVisible());
 		m_shift.state = 0;
 		UpdatePanelAndShiftVisuals();
-		return false;
+		return;
 	}
 	case 66088: {
 		{
 			ImeString pre(90);
 			pre.Assign(m_framework->GetPreedit()->Data());
-			uint32_t caret = m_framework->GetPreeditCaret();
+			int caret = static_cast<int>(m_framework->GetPreeditCaret());
 			for (int i = 0; s_kanaCycleSrc[i] != 0; ++i) {
 				if (s_kanaCycleSrc[i] == pre.Data()[caret - 1]) {
 					m_keyHandler->OnBackspace();
@@ -942,7 +939,7 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 		}
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
-		return true;
+		break;
 	}
 	case 66089: {
 		uint16_t ch = 0x3001;
@@ -954,7 +951,7 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 		m_keyHandler->OnKeyChar(ch);
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
-		return true;
+		break;
 	}
 	case 66090: {
 		uint16_t ch = 0x003F;
@@ -966,23 +963,20 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 		m_keyHandler->OnKeyChar(ch);
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
-		return true;
+		break;
 	}
 	default:
 		if (code >= 65586 && code < 65636)
-			return false;
+			return;
 		m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
-		return true;
+		break;
 	}
-}
 
-void OskJapaneseQwertyUi::HandleFlickKanaRelease(const ImeUnitEvent *ev)
-{
-	if (!DispatchFlickKanaRelease(ev))
-		return;
-	if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady()) {
+	if (cancelCandidates) {
+		ImeCancelAndClearCandidates();
+	} else if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady()) {
 		ImeGetCandidateView()->ShowCandidates();
 		StartPrediction();
 	}
