@@ -59,7 +59,7 @@ struct JpPanelTableGroup {
 	int layoutId;
 };
 
-static const JpPanelTableGroup s_jpQwertyLayouts[2][2][4] = {
+static JpPanelTableGroup s_jpQwertyLayouts[2][2][4] = {
 	{
 		{
 			{ g_oskJpQwertyKanaUpperTable, g_oskJpKanaRightUpperTable, 4 },
@@ -199,18 +199,28 @@ void OskJapaneseQwertyUi::OnActivate()
 	ImeGetCandidateView()->SetCandidateListener(this);
 
 	if (fw->GetInputType() != 0 || fw->QueryState(5) != 0) {
-		uint32_t subMode = m_lang.GetSubMode();
-		if (subMode == 1)
+		switch (m_lang.GetSubMode()) {
+		case 1:
 			m_mode = 1;
-		else if (subMode == 2)
+			break;
+		case 2:
 			m_mode = 3;
+			break;
+		default:
+			break;
+		}
 		m_keyHandler->SetDirectMode(1);
 	} else {
-		uint32_t subMode = m_lang.GetSubMode();
-		if (subMode == 1)
+		switch (m_lang.GetSubMode()) {
+		case 1:
 			m_mode = 0;
-		else if (subMode == 2)
+			break;
+		case 2:
 			m_mode = 2;
+			break;
+		default:
+			break;
+		}
 		m_keyHandler->SetDirectMode(0);
 	}
 
@@ -234,13 +244,17 @@ int OskJapaneseQwertyUi::GetLanguageName(uint16_t *buf, int maxLen)
 	ImeResource *res = ImeResource::GetInstance();
 	ImeString nameStr(static_cast<uint16_t>(maxLen));
 	nameStr.Assign(reinterpret_cast<const uint16_t *>(res->GetString(0x904C585Au)));
-	uint32_t subMode = m_lang.GetSubMode();
-	if (subMode == 1) {
+	switch (m_lang.GetSubMode()) {
+	case 1:
 		nameStr.Append(s_ideographicSpace);
 		nameStr.Append(reinterpret_cast<const uint16_t *>(res->GetString(0x1C0214AFu)));
-	} else if (subMode == 2) {
+		break;
+	case 2:
 		nameStr.Append(s_ideographicSpace);
 		nameStr.Append(reinterpret_cast<const uint16_t *>(res->GetString(0x9155B3D8u)));
+		break;
+	default:
+		break;
 	}
 	nameStr.CopyTo(buf, maxLen - 1);
 	return 0;
@@ -279,20 +293,43 @@ int OskJapaneseQwertyUi::Prepare()
 	UpdateCandidateLayout(0);
 
 	if (fw->GetInputType() != 0 || fw->QueryState(5) != 0) {
-		uint32_t subMode = m_lang.GetSubMode();
-		if (subMode == 1)
+		switch (m_lang.GetSubMode()) {
+		case 1:
 			m_mode = 1;
-		else if (subMode == 2)
+			break;
+		case 2:
 			m_mode = 3;
+			break;
+		default:
+			break;
+		}
 	} else {
-		uint32_t subMode = m_lang.GetSubMode();
-		if (subMode == 1)
+		switch (m_lang.GetSubMode()) {
+		case 1:
 			m_mode = 0;
-		else if (subMode == 2)
+			break;
+		case 2:
 			m_mode = 2;
+			break;
+		default:
+			break;
+		}
 	}
 
-	int flickIdx = (m_mode == 2 || m_mode == 3) ? 1 : 0;
+	int flickIdx = 0;
+	switch (m_mode) {
+	case 0:
+	case 1:
+		flickIdx = 0;
+		break;
+	case 2:
+	case 3:
+		flickIdx = 1;
+		break;
+	default:
+		flickIdx = 0;
+		break;
+	}
 	if (fw->QueryState(2) != 0) {
 		for (int i = 0; i < 4; ++i) {
 			const JpPanelTableGroup &grp = s_jpQwertyLayouts[flickIdx][1][i];
@@ -582,12 +619,12 @@ void OskJapaneseQwertyUi::HandleRomajiOrLatinRelease(const ImeUnitEvent *ev)
 		for (int i = 0; s_kanaCycleSrc[i] != 0; ++i) {
 			pre.Assign(m_framework->GetPreedit()->Data());
 			uint32_t caret = m_framework->GetPreeditCaret();
-			if (s_kanaCycleSrc[i] == pre.CharAt(caret - 1)) {
+			if (s_kanaCycleSrc[i] == pre.Data()[caret - 1]) {
 				m_keyHandler->OnBackspace();
 				m_keyHandler->OnKeyChar(s_kanaCycleDst[i]);
 			}
 		}
-		m_shift.ConsumeAfterChar(552);
+		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
 		return;
 	}
@@ -721,12 +758,12 @@ inline bool OskJapaneseQwertyUi::DispatchQwertyKanaRelease(const ImeUnitEvent *e
 		for (int i = 0; s_jpLatinCaseSrc[i] != 0; ++i) {
 			pre.Assign(m_framework->GetPreedit()->Data());
 			uint32_t caret = m_framework->GetPreeditCaret();
-			if (s_jpLatinCaseSrc[i] == pre.CharAt(caret - 1)) {
+			if (s_jpLatinCaseSrc[i] == pre.Data()[caret - 1]) {
 				m_keyHandler->OnBackspace();
 				m_keyHandler->OnKeyChar(s_jpLatinCaseDst[i]);
 			}
 		}
-		m_shift.ConsumeAfterChar(552);
+		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
 		return true;
 	}
@@ -884,7 +921,7 @@ inline bool OskJapaneseQwertyUi::DispatchFlickKanaRelease(const ImeUnitEvent *ev
 		pre.Assign(m_framework->GetPreedit()->Data());
 		uint32_t caret = m_framework->GetPreeditCaret();
 		for (int i = 0; s_kanaCycleSrc[i] != 0; ++i) {
-			if (s_kanaCycleSrc[i] == pre.CharAt(caret - 1)) {
+			if (s_kanaCycleSrc[i] == pre.Data()[caret - 1]) {
 				m_keyHandler->OnBackspace();
 				m_keyHandler->OnKeyChar(s_kanaCycleDst[i]);
 				break;
@@ -986,13 +1023,11 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 	uint32_t key = srcDesc->keyCode;
 
 	if (inputType == 4) {
-		switch (key) {
-		case 0x3001:
+		if (key == 0x3001) {
 			outDesc->keyCode = '/';
 			outDesc->bgTexId = 0x9175E85Eu;
 			key = srcDesc->keyCode;
-			break;
-		case ',':
+		} else if (key == ',') {
 			if (m_mode == 3) {
 				outDesc->keyCode = '-';
 				outDesc->bgTexId = 0xC7FB7964u;
@@ -1001,23 +1036,17 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 				outDesc->bgTexId = 0x9175E85Eu;
 			}
 			key = srcDesc->keyCode;
-			break;
-		case 0x3002:
+		} else if (key == 0x3002) {
 			outDesc->keyCode = '.';
 			outDesc->bgTexId = 0x24ABC962u;
 			key = srcDesc->keyCode;
-			break;
-		default:
-			break;
 		}
 	} else if (inputType == 5) {
-		switch (key) {
-		case 0x3001:
+		if (key == 0x3001) {
 			outDesc->keyCode = '@';
 			outDesc->bgTexId = 0x3CD89040u;
 			key = srcDesc->keyCode;
-			break;
-		case ',':
+		} else if (key == ',') {
 			if (m_mode == 3) {
 				outDesc->keyCode = '-';
 				outDesc->bgTexId = 0xC7FB7964u;
@@ -1026,11 +1055,8 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 				outDesc->bgTexId = 0x3CD89040u;
 			}
 			key = srcDesc->keyCode;
-			break;
-		case 66050:
+		} else if (key == 66050) {
 			return false;
-		default:
-			break;
 		}
 	}
 
@@ -1042,12 +1068,15 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 		} else {
 			outDesc->bgTexId = 0xD4831960u;
 		}
-	} else if ((key == ' ' || key == 0x3000) &&
-		   !fw->GetPreedit()->IsEmpty() &&
-		   m_predictionActive &&
-		   (m_mode == 0 || m_framework->GetInputType() == 4 || m_framework->GetInputType() == 5)) {
-		outDesc->keyCode = srcDesc->keyCode;
-		outDesc->bgTexId = (m_shift.state != 0) ? 0x78F21F84u : 0x8D13C55Eu;
+	} else if (key == ' ' || key == 0x3000) {
+		if (!fw->GetPreedit()->IsEmpty() && m_predictionActive &&
+		    (m_mode == 0 || m_framework->GetInputType() == 4 || m_framework->GetInputType() == 5)) {
+			outDesc->keyCode = srcDesc->keyCode;
+			if (m_shift.state != 0)
+				outDesc->bgTexId = 0x78F21F84u;
+			else
+				outDesc->bgTexId = 0x8D13C55Eu;
+		}
 	}
 
 	if (vshSblAimgrIsDolce() != 0) {

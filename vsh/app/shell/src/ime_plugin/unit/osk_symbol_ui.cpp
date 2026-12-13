@@ -52,15 +52,6 @@ void OskSymbolUi::OnKeyRelease(const ImeUnitEvent *ev)
 	ImeFramework *fw = m_framework;
 
 	switch (code) {
-	case 65537:
-		return;
-	case 65539:
-	case 65586:
-		fw->OnSubmit();
-		return;
-	case 65542:
-		fw->OnEnterKey();
-		return;
 	case 65544:
 	case 65589:
 		fw->OnCaretMove(0);
@@ -68,6 +59,15 @@ void OskSymbolUi::OnKeyRelease(const ImeUnitEvent *ev)
 	case 65545:
 	case 65588:
 		fw->OnCaretMove(1);
+		return;
+	case 65542:
+		fw->OnEnterKey();
+		return;
+	case 65539:
+	case 65586:
+		fw->OnSubmit();
+		return;
+	case 65537:
 		return;
 	default:
 		break;

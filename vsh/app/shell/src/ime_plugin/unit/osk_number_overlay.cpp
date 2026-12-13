@@ -52,12 +52,12 @@ static const NumberLangModeEntry s_numberLangModeTable[21] = {
 ImeNumberOverlayPanel::ImeNumberOverlayPanel(ImeUnitUi *ownerUi,
 					     ImePanelKeyHandler *keyHandler,
 					     uint32_t languageId)
-	: m_mode(0), m_buttonTexId(0xBC3B3817u), m_fullWidthMode(false),
+	: m_mode(0), m_buttonTexId(0xBC3B3817u),
 	  m_page2(false), m_active(false), m_ownerUi(ownerUi),
 	  m_keyHandler(keyHandler), m_savedPanel(NULL), m_prevListener(NULL)
 {
 	ImeFrameworkInterface *fw = m_ownerUi->m_framework;
-	m_fullWidthMode = (fw->QueryState(2) != 0);
+	m_fullWidthMode = fw->QueryState(2);
 
 	int mode = 8;
 	if (fw->GetInputType() != 1 && fw->GetInputType() != 5) {
@@ -217,60 +217,58 @@ void ImeNumberOverlayPanel::OnKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
 
-	if (code == 67072) {
+	switch (code) {
+	case 67072:
 		m_page2 = !m_page2;
 		RefreshCandidates();
 		OpenOverlay();
 		return;
-	}
-
-	if (code > 0x10000 && code <= 65543) {
-		switch (code) {
-		case 65537:
-		case 65542:
-			if (m_keyHandler != NULL)
-				m_keyHandler->OnKeyRelease(ev);
-			OnCandidateModeChanged(true);
-			return;
-		case 65539:
-		case 65543:
-			if (m_keyHandler != NULL)
-				m_keyHandler->OnKeyRelease(ev);
-			return;
-		default:
-			break;
-		}
+	case 65539:
+	case 65543:
+		if (m_keyHandler != NULL)
+			m_keyHandler->OnKeyRelease(ev);
+		return;
+	case 65537:
+	case 65542:
+		if (m_keyHandler != NULL)
+			m_keyHandler->OnKeyRelease(ev);
+		OnCandidateModeChanged(true);
+		return;
+	default:
+		break;
 	}
 
 	if (m_keyHandler != NULL)
 		m_keyHandler->OnKeyRelease(ev);
 
-	bool isDigitOrNav =
+	bool closeAfterKey =
 		(code >= '0' && code <= '9') ||
 		(code >= 0xFF10 && code <= 0xFF19) ||
 		code == ' ' || code == 0x3000;
-	if (!isDigitOrNav) {
-		const uint16_t urlEmailChars[11] = {
+	if (!closeAfterKey) {
+		uint16_t urlEmailChars[11] = {
 			'.', '-', '/', ':', '@', 0xFF0E, 0xFF0D, 0xFF0F, 0xFF1A, 0xFF20, 0,
 		};
 		if (sce_paf_wcschr(reinterpret_cast<const wchar_t *>(urlEmailChars),
 				   static_cast<wchar_t>(code)) != NULL)
-			isDigitOrNav = true;
+			closeAfterKey = true;
 	}
-	if (isDigitOrNav) {
+	if (closeAfterKey) {
 		OnCandidateModeChanged(true);
 		return;
 	}
 
-	uint16_t chBuf[2];
-	chBuf[0] = static_cast<uint16_t>(code);
-	chBuf[1] = 0;
-	ImeString symStr(chBuf, 2);
-	ImeSymbols *sym = m_ownerUi->m_framework->GetSymbols();
-	if (sym != NULL) {
-		ImeCandidateView *cand = ImeGetCandidateView();
-		cand->GetPredictionJobQueue()->CancelAllItems();
-		sym->TouchSymbol(symStr.Data());
+	{
+		uint16_t chBuf[2];
+		chBuf[0] = static_cast<uint16_t>(code);
+		chBuf[1] = 0;
+		ImeString symStr(chBuf, 2);
+		ImeSymbols *sym = m_ownerUi->m_framework->GetSymbols();
+		if (sym != NULL) {
+			ImeCandidateView *cand = ImeGetCandidateView();
+			cand->GetPredictionJobQueue()->CancelAllItems();
+			sym->TouchSymbol(symStr.Data());
+		}
 	}
 	RefreshCandidates();
 }
@@ -318,35 +316,34 @@ bool ImeNumberOverlayPanel::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *src
 {
 	*outDesc = *srcDesc;
 	uint32_t langId = m_ownerUi->m_lang.GetLanguageId();
-	uint32_t code = outDesc->keyCode;
+	int code = static_cast<int>(outDesc->keyCode);
 
-	switch (code) {
-	case 67072:
+	if (code == 67072) {
 		if ((m_mode & 6) == 0)
 			return false;
-		if (m_page2) {
-			if (langId == 16)
-				outDesc->bgTexId = 0xFCC9401Fu;
-			else if (langId == 41 || langId == 42)
-				outDesc->bgTexId = 0x55887C89u;
-			else
-				outDesc->bgTexId = 0x69C23C3Bu;
-		} else {
+		if (!m_page2) {
 			if (langId == 16)
 				outDesc->bgTexId = 0x620ADCB4u;
 			else if (langId == 41 || langId == 42)
 				outDesc->bgTexId = 0x729EE93Fu;
 			else
 				outDesc->bgTexId = 0x646B0825u;
+		} else {
+			if (langId == 16)
+				outDesc->bgTexId = 0xFCC9401Fu;
+			else if (langId == 41 || langId == 42)
+				outDesc->bgTexId = 0x55887C89u;
+			else
+				outDesc->bgTexId = 0x69C23C3Bu;
 		}
-		break;
-
-	case 65543:
+	} else if (code == 65543) {
 		outDesc->bgTexId = m_buttonTexId;
-		break;
+	} else {
+		if (m_page2 && (langId & 0xEu) != 0 && code > 127 && code < 0x10000)
+			outDesc->bits.attrFlags |= 0x40u;
+	}
 
-	case ' ':
-	case 0x3000: {
+	if (code == ' ' || code == 0x3000) {
 		uint32_t spaceTex = 0xB8C4BE95u;
 		switch (langId) {
 		case 1: spaceTex = 0x01CF101Fu; break;
@@ -364,21 +361,17 @@ bool ImeNumberOverlayPanel::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *src
 		case 13: spaceTex = 0x1D91295Cu; break;
 		case 14: spaceTex = 0x1CF9DBF7u; break;
 		case 15: spaceTex = 0x680629D2u; break;
+		case 20: spaceTex = 0xD9D6B887u; break;
 		case 16:
 		case 41:
 		case 42: spaceTex = 0x03694E0Eu; break;
-		case 20: spaceTex = 0xD9D6B887u; break;
 		default: break;
 		}
 		outDesc->bgTexId = spaceTex;
-		outDesc->keyCode = m_page2 ? 0x3000u : ' ';
-		break;
-	}
-
-	default:
-		if (m_page2 && (langId & 0xEu) != 0 && code > 127 && code < 0x10000)
-			outDesc->bits.attrFlags |= 0x40u;
-		break;
+		if (m_page2)
+			outDesc->keyCode = 0x3000u;
+		else
+			outDesc->keyCode = ' ';
 	}
 
 	if (srcDesc->keyCode == 65542) {

@@ -204,12 +204,21 @@ void OskKoreanUi::OnKeyPress(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
 	switch (code) {
-	case 65537:
-		m_keyHandler->OnBackspace();
-		break;
 	case 65538:
 		m_shift.CycleShift();
 		UpdatePanelAndShiftVisuals();
+		break;
+	case 65537:
+		m_keyHandler->OnBackspace();
+		break;
+	case 65586:
+		if (m_framework->GetPreedit()->IsEmpty())
+			m_keyHandler->OnSubmit();
+		else
+			m_keyHandler->OnDeleteToStart();
+		break;
+	case 65594:
+		m_keyHandler->OnDelete();
 		break;
 	case 65544:
 	case 65589:
@@ -219,31 +228,66 @@ void OskKoreanUi::OnKeyPress(const ImeUnitEvent *ev)
 	case 65588:
 		m_keyHandler->OnCaretMove(1);
 		break;
-	case 65586:
-		if (m_framework->GetPreedit()->IsEmpty())
-			m_keyHandler->OnSubmit();
-		else
-			m_keyHandler->OnDeleteToStart();
-		break;
 	case 65590:
 		m_keyHandler->OnCaretMove(2);
 		break;
 	case 65591:
 		m_keyHandler->OnCaretMove(3);
 		break;
-	case 65594:
-		m_keyHandler->OnDelete();
-		break;
 	default:
 		break;
 	}
 }
 
-inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitEvent *ev, ImeCandidateView *cand)
+void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
+	int extra = static_cast<int>(ev->code);
+	ImeFramework *fw = m_framework;
+	ImeCandidateView *cand = ImeGetCandidateView();
 
 	switch (code) {
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdatePanelAndShiftVisuals();
+		return;
+	case 65544:
+	case 65545:
+		if (fw->GetPreedit()->IsEmpty())
+			ImeGetCandidateView()->ClearEntries();
+		return;
+	case 65537:
+	case 65586:
+		if (fw->GetPreedit()->IsEmpty())
+			fw->SetActiveCandidateList(1)->Reset();
+		break;
+	case 65594:
+		m_keyHandler->OnDelete();
+		break;
+	case 65542:
+		if (ev->state == 2 && !m_framework->GetPreedit()->IsEmpty()) {
+			fw->CommitCurrent();
+			return;
+		}
+		if (ev->state == 2 && fw->GetPreedit()->IsEmpty() &&
+		    fw->QueryState(0) != 0) {
+			m_keyHandler->OnSubmit();
+			return;
+		}
+		m_keyHandler->OnEnterKey();
+		if (!m_numberOverlay->m_active) {
+			if (m_keyHandler->IsPredictionReady())
+				StartPrediction();
+			else
+				fw->SetActiveCandidateList(1)->Reset();
+		}
+		break;
+	case 65539:
+		m_keyHandler->OnSubmit();
+		break;
+	case 65540:
+		m_keyHandler->OnAbort();
+		break;
 	case ' ':
 	case 65608:
 		m_keyHandler->OnKeyChar(' ');
@@ -251,22 +295,7 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 			StartPrediction();
 		m_shift.ConsumeAfterChar(' ');
 		UpdatePanelAndShiftVisuals();
-		return UpdatePrediction;
-	case 65537:
-	case 65586:
-		if (m_framework->GetPreedit()->IsEmpty())
-			m_framework->SetActiveCandidateList(1)->Reset();
-		return UpdatePrediction;
-	case 65538:
-		m_shift.UpdateOnLock();
-		UpdatePanelAndShiftVisuals();
-		return Done;
-	case 65539:
-		m_keyHandler->OnSubmit();
-		return UpdatePrediction;
-	case 65540:
-		m_keyHandler->OnAbort();
-		return UpdatePrediction;
+		break;
 	case 65541:
 	case 65609:
 	case 66049:
@@ -276,7 +305,7 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 			m_subMode = 1;
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
-			return UpdatePrediction;
+			break;
 		}
 		// fall through
 	case 65610:
@@ -286,68 +315,27 @@ inline OskKoreanUi::ReleaseAction OskKoreanUi::DispatchKeyRelease(const ImeUnitE
 			m_subMode = 0;
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
-			return UpdatePrediction;
+			break;
 		}
-		return Done;
-	case 65542:
-		if (ev->state == 2 && !m_framework->GetPreedit()->IsEmpty()) {
-			m_framework->CommitCurrent();
-			return Done;
-		}
-		if (ev->state == 2 && m_framework->GetPreedit()->IsEmpty() &&
-		    m_framework->QueryState(0) != 0) {
-			m_keyHandler->OnSubmit();
-			return Done;
-		}
-		m_keyHandler->OnEnterKey();
-		if (m_numberOverlay->m_active)
-			return UpdatePrediction;
-		if (!m_keyHandler->IsPredictionReady()) {
-			m_framework->SetActiveCandidateList(1)->Reset();
-			return UpdatePrediction;
-		}
-		StartPrediction();
-		return UpdatePrediction;
+		return;
 	case 65543:
 		m_numberOverlay->SetMode(1);
 		m_numberOverlay->Toggle(0xAEF6B643u);
-		m_shift.UpdateAutoCaps(m_framework->GetVisible());
+		m_shift.UpdateAutoCaps(fw->GetVisible());
 		m_shift.state = 0;
 		UpdatePanelAndShiftVisuals();
 		if (m_numberOverlay->m_active) {
-			if (m_framework->GetPreedit()->IsEmpty())
-				m_framework->SetActiveCandidateList(1)->Reset();
-		} else if (m_framework->GetPreedit()->IsEmpty()) {
+			if (fw->GetPreedit()->IsEmpty())
+				fw->SetActiveCandidateList(1)->Reset();
+		} else if (fw->GetPreedit()->IsEmpty()) {
 			cand->ClearEntries();
 		} else {
 			StartPrediction();
 		}
-		return Done;
-	case 65544:
-	case 65545:
-		if (m_framework->GetPreedit()->IsEmpty())
-			ImeGetCandidateView()->ClearEntries();
-		return Done;
-	case 65594:
-		m_keyHandler->OnDelete();
-		return UpdatePrediction;
-	default:
-		return InsertCharacter;
-	}
-}
-
-void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
-{
-	ImeCandidateView *cand = ImeGetCandidateView();
-	switch (DispatchKeyRelease(ev, cand)) {
-	case Done:
 		return;
-	case InsertCharacter: {
-		int code = static_cast<int>(ev->type);
-		int extra = static_cast<int>(ev->code);
+	default:
 		if (code >= 65586 && code < 65636)
 			return;
-
 		if (extra != 0) {
 			uint16_t str[3] = {
 				static_cast<uint16_t>(code),
@@ -362,9 +350,7 @@ void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 		UpdatePanelAndShiftVisuals();
 		break;
 	}
-	case UpdatePrediction:
-		break;
-	}
+
 	if (ev->state == 2) {
 		if (cand != NULL)
 			cand->ClearEntries();
@@ -373,33 +359,34 @@ void OskKoreanUi::OnKeyRelease(const ImeUnitEvent *ev)
 			cand->ShowCandidates();
 			StartPrediction();
 		} else {
-			ImeCancelAndClearCandidates();
+			ImeGetCandidateView()->GetPredictionJobQueue()->CancelAllItems();
+			cand->ClearEntries();
 		}
 	}
 }
 
 bool OskKoreanUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 {
-	SceUInt32 inputType = m_framework->GetInputType();
+	ImeFramework *fw = m_framework;
+	SceUInt32 inputType = fw->GetInputType();
 	*outDesc = *srcDesc;
-	uint32_t code = outDesc->keyCode;
 
 	if (inputType == 4) {
-		if (code == ',') {
+		if (srcDesc->keyCode == ',') {
 			outDesc->keyCode = '/';
 			outDesc->bgTexId = 0x9175E85Eu;
 		}
 	} else if (inputType == 5) {
-		if (code == ',') {
+		if (srcDesc->keyCode == ',') {
 			outDesc->keyCode = '@';
 			outDesc->bgTexId = 0x3CD89040u;
 		}
-		if (outDesc->keyCode == 66561)
+		if (srcDesc->keyCode == 66561)
 			return false;
-	} else if (code == 65542) {
+	} else if (srcDesc->keyCode == 65542) {
 		outDesc->bgTexId = ImeResource::GetInstance()->GetLayoutId(
 			static_cast<int>(m_lang.GetLanguageId()),
-			m_framework->GetEnterLabel());
+			fw->GetEnterLabel());
 	}
 
 	if (vshSblAimgrIsDolce() != 0) {

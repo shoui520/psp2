@@ -22,8 +22,8 @@ namespace {
 struct ImeHidModMapEntry {
 	uint32_t rawModKey;
 	uint8_t shiftMask;
-	uint8_t altGraphMask;
 	uint8_t ctrlMask;
+	uint8_t altMask;
 	uint8_t reserved;
 	uint32_t imeKeyCode;
 };
@@ -35,51 +35,51 @@ struct ImeHidLangEntry {
 	const char *kbdName;
 };
 
-static const ImeHidModMapEntry s_hidModKeyTable[41] = {
+static ImeHidModMapEntry s_hidModKeyTable[41] = {
 	{ 0x28, 0, 0, 0, 0, 0x10006 },
-	{ 0x28, 1, 0, 0, 0, 0x10006 },
-	{ 0x10, 1, 0, 0, 0, 0x10006 },
+	{ 0x28, 0, 1, 0, 0, 0x10006 },
+	{ 0x10, 0, 1, 0, 0, 0x10006 },
 	{ 0x29, 0, 0, 0, 0, 0x10032 },
-	{ 0x29, 0, 0, 1, 0, 0x10032 },
-	{ 0x1D, 1, 0, 0, 0, 0x10032 },
+	{ 0x29, 1, 0, 0, 0, 0x10032 },
+	{ 0x1D, 0, 1, 0, 0, 0x10032 },
 	{ 0x3F, 0, 0, 0, 0, 0x10041 },
-	{ 0x18, 1, 0, 0, 0, 0x10041 },
+	{ 0x18, 0, 1, 0, 0, 0x10041 },
 	{ 0x40, 0, 0, 0, 0, 0x10042 },
-	{ 0x0C, 1, 0, 0, 0, 0x10042 },
+	{ 0x0C, 0, 1, 0, 0, 0x10042 },
 	{ 0x41, 0, 0, 0, 0, 0x10043 },
-	{ 0x12, 1, 0, 0, 0, 0x10043 },
+	{ 0x12, 0, 1, 0, 0, 0x10043 },
 	{ 0x42, 0, 0, 0, 0, 0x10044 },
-	{ 0x13, 1, 0, 0, 0, 0x10044 },
+	{ 0x13, 0, 1, 0, 0, 0x10044 },
 	{ 0x43, 0, 0, 0, 0, 0x10045 },
-	{ 0x17, 1, 0, 0, 0, 0x10045 },
+	{ 0x17, 0, 1, 0, 0, 0x10045 },
 	{ 0x2A, 0, 0, 0, 0, 0x10001 },
-	{ 0x0B, 1, 0, 0, 0, 0x10001 },
-	{ 0x2A, 0, 0, 1, 0, 0x10001 },
+	{ 0x0B, 0, 1, 0, 0, 0x10001 },
+	{ 0x2A, 1, 0, 0, 0, 0x10001 },
 	{ 0x4C, 0, 0, 0, 0, 0x1003A },
-	{ 0x0A, 1, 0, 0, 0, 0x1003A },
+	{ 0x0A, 0, 1, 0, 0, 0x1003A },
 	{ 0x4A, 0, 0, 0, 0, 0x10038 },
-	{ 0x50, 1, 0, 0, 0, 0x10038 },
-	{ 0x52, 1, 0, 0, 0, 0x10038 },
+	{ 0x50, 0, 1, 0, 0, 0x10038 },
+	{ 0x52, 0, 1, 0, 0, 0x10038 },
 	{ 0x4D, 0, 0, 0, 0, 0x10039 },
-	{ 0x4F, 1, 0, 0, 0, 0x10039 },
-	{ 0x51, 1, 0, 0, 0, 0x10039 },
+	{ 0x4F, 0, 1, 0, 0, 0x10039 },
+	{ 0x51, 0, 1, 0, 0, 0x10039 },
 	{ 0x50, 0, 0, 0, 0, 0x10035 },
-	{ 0x50, 0, 0, 1, 0, 0x10035 },
-	{ 0x16, 1, 0, 0, 0, 0x10035 },
-	{ 0x0E, 1, 0, 0, 0, 0x10035 },
+	{ 0x50, 1, 0, 0, 0, 0x10035 },
+	{ 0x16, 0, 1, 0, 0, 0x10035 },
+	{ 0x0E, 0, 1, 0, 0, 0x10035 },
 	{ 0x4F, 0, 0, 0, 0, 0x10034 },
-	{ 0x4F, 0, 0, 1, 0, 0x10034 },
-	{ 0x07, 1, 0, 0, 0, 0x10034 },
-	{ 0x0F, 1, 0, 0, 0, 0x10034 },
+	{ 0x4F, 1, 0, 0, 0, 0x10034 },
+	{ 0x07, 0, 1, 0, 0, 0x10034 },
+	{ 0x0F, 0, 1, 0, 0, 0x10034 },
 	{ 0x51, 0, 0, 0, 0, 0x10037 },
-	{ 0x51, 0, 0, 1, 0, 0x10037 },
+	{ 0x51, 1, 0, 0, 0, 0x10037 },
 	{ 0x52, 0, 0, 0, 0, 0x10036 },
-	{ 0x52, 0, 0, 1, 0, 0x10036 },
-	{ 0x2C, 0, 0, 1, 0, 0x10048 },
-	{ 0x35, 0, 1, 0, 0, 0x1004B },
+	{ 0x52, 1, 0, 0, 0, 0x10036 },
+	{ 0x2C, 1, 0, 0, 0, 0x10048 },
+	{ 0x35, 0, 0, 1, 0, 0x1004B },
 };
 
-static const ImeHidLangEntry s_hidLangTable[25] = {
+static ImeHidLangEntry s_hidLangTable[25] = {
 	{  0,  1, "DANISH",         "KBD_DANISH" },
 	{  1,  2, "GERMAN",         "KBD_GERMAN" },
 	{  2,  3, "GERMAN_S",       "KBD_GERMAN_S" },
@@ -152,18 +152,21 @@ void ImeHidKeyboard::PollTimerListener::OnFinish(void *tick_context, void *user_
 
 ImeHidKeyboard::ImeHidKeyboard()
 	: m_enumCallbackId(-1), m_readCallbackId(-1), m_numKeyboards(0), m_started(false),
-	  m_keymap(NULL), m_deviceHandle(0), m_repeating(false), m_enumDirty(false),
+	  m_pendingEvent(), m_pendingEvents(),
+	  m_repeating(false), m_enumDirty(false),
 	  m_connectEventPending(false), m_keymapEnabled(true), m_altLayoutFlag(false),
-	  m_framework(NULL), m_layoutId(4),
-	  m_repeatInitialDelay(45), m_repeatInterval(5),
+	  m_framework(NULL), m_lastLang(0),
 	  m_eventCallback(NULL), m_eventUserData(NULL),
 	  m_keyStateCallback(NULL), m_keyStateUserData(NULL),
 	  m_pollTimer(NULL), m_lastKeyTimestamp(0)
 {
-	ResetHidEvent(m_pendingEvent);
 	m_keymap = ImeHidKeymap::GetInstance();
 	m_keymap->Init();
 	m_keymap->Attach(1);
+
+	m_layoutId = 4;
+	m_repeatInitialDelay = 45;
+	m_repeatInterval = 5;
 
 	m_pollTimer = new (ImeGetHeap()) PollTimerListener(
 		new (ImeGetHeap()) paf::Timer(1000.0f / 60.0f, 0, 0, -1, NULL), this);
@@ -229,7 +232,18 @@ void ImeHidKeyboard::MapLanguageSetting(const int *cfg, SceUInt64 *outLangMask, 
 	}
 
 	*outMethod = 1;
-	switch (cfg[0]) {
+	int lang = cfg[0];
+	if (lang == 22) {
+		*outLangMask = 0x8000ULL;
+		return;
+	}
+	if (lang == 20) {
+		*outLangMask = 0x2000ULL;
+		if (cfg[1] == 1)
+			*outMethod = 2;
+		return;
+	}
+	switch (lang) {
 	case 0:  *outLangMask = 1ULL; break;
 	case 1:
 	case 2:  *outLangMask = 2ULL; break;
@@ -241,12 +255,12 @@ void ImeHidKeyboard::MapLanguageSetting(const int *cfg, SceUInt64 *outLangMask, 
 		break;
 	case 4:  *outLangMask = 0x40000ULL; break;
 	case 5:  *outLangMask = 8ULL; break;
-	case 6:
-	case 11: *outLangMask = 32ULL; break;
+	case 6:  *outLangMask = 32ULL; break;
 	case 7:
 	case 8:
 	case 9:
 	case 10: *outLangMask = 16ULL; break;
+	case 11: *outLangMask = 32ULL; break;
 	case 12: *outLangMask = 64ULL; break;
 	case 13: *outLangMask = 128ULL; break;
 	case 14: *outLangMask = 256ULL; break;
@@ -255,13 +269,7 @@ void ImeHidKeyboard::MapLanguageSetting(const int *cfg, SceUInt64 *outLangMask, 
 	case 17: *outLangMask = 1024ULL; break;
 	case 18: *outLangMask = 4096ULL; break;
 	case 19: *outLangMask = 0x80000ULL; break;
-	case 20:
-		*outLangMask = 0x2000ULL;
-		if (cfg[1] == 1)
-			*outMethod = 2;
-		break;
 	case 21: *outLangMask = 0x4000ULL; break;
-	case 22: *outLangMask = 0x8000ULL; break;
 	default: *outLangMask = 4ULL; break;
 	}
 }
@@ -276,51 +284,69 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 		config->GetValue(0, 9, &m_configDelay);
 	}
 
-	int layoutId = 4;
+	bool foundLang = false;
 	for (int i = 0; i < 25; ++i) {
 		if (s_hidLangTable[i].langId == static_cast<uint32_t>(m_sysLang)) {
-			layoutId = s_hidLangTable[i].hidLayoutId;
+			foundLang = true;
 			break;
+		}
+	}
+	int layoutId = 0;
+	if (!foundLang) {
+		layoutId = 4;
+	} else {
+		for (int i = 0; i < 25; ++i) {
+			if (s_hidLangTable[i].langId == static_cast<uint32_t>(m_sysLang)) {
+				layoutId = s_hidLangTable[i].hidLayoutId;
+				break;
+			}
 		}
 	}
 	m_layoutId = layoutId;
 
-	if (m_configSpeed == 0)
+	switch (m_configSpeed) {
+	case 0:
 		m_repeatInitialDelay = 20;
-	else if (m_configSpeed == 2)
+		break;
+	case 2:
 		m_repeatInitialDelay = 45;
-	else
+		break;
+	default:
 		m_repeatInitialDelay = 30;
+		break;
+	}
 
-	if (m_configDelay == 0)
+	switch (m_configDelay) {
+	case 0:
 		m_repeatInterval = 2;
-	else if (m_configDelay == 2)
+		break;
+	case 2:
 		m_repeatInterval = 5;
-	else
+		break;
+	default:
 		m_repeatInterval = 3;
+		break;
+	}
 
 	SceUInt32 inputType = m_framework->GetInputType();
 	SceUInt64 langMask = 0;
 	SceUInt32 subMode = 0;
 	MapLanguageSetting(&m_sysLang, &langMask, &subMode);
-	m_lastLang = ImeLanguageDescriptor::Build(langMask, subMode, 0);
+	m_lastLang = ImeLanguageDescriptor::Build(langMask, inputType, subMode);
 
 	int shiftInit = 0;
 	if (inputType == 0 || inputType == 4) {
-		switch (m_sysLang) {
-		case 20:
+		if (m_sysLang == 20) {
 			if (m_sysSubMode == 1) {
 				m_layoutId = 23;
 				shiftInit = 2;
 			} else {
 				m_layoutId = 22;
 			}
-			break;
-		case 21:
+		} else if (m_sysLang == 21) {
 			m_layoutId = 24;
 			shiftInit = 2;
-			break;
-		case 23:
+		} else if (m_sysLang == 23) {
 			switch (m_sysMinorMode) {
 			case 0:
 				m_layoutId = 26;
@@ -336,9 +362,6 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 				m_layoutId = 28;
 				break;
 			}
-			break;
-		default:
-			break;
 		}
 	}
 	m_keymap->SetShiftState(1, shiftInit);
@@ -363,10 +386,10 @@ bool ImeHidKeyboard::IsKeymapEnabled() const
 	return m_keymapEnabled;
 }
 
-int ImeHidKeyboard::SetCallback(EventCallback cb, void *cbArg, ImeUnit *unit)
+void ImeHidKeyboard::SetCallback(EventCallback cb, void *cbArg, ImeUnit *unit)
 {
 	if (m_started)
-		return 1;
+		return;
 
 	m_unit = unit;
 	m_eventCallback = cb;
@@ -378,7 +401,6 @@ int ImeHidKeyboard::SetCallback(EventCallback cb, void *cbArg, ImeUnit *unit)
 		sceHidKeyboardClear(m_handles[i]);
 	m_connectEventPending = true;
 	m_pendingEvents.clear();
-	return 0;
 }
 
 void ImeHidKeyboard::ResetKeymap()
@@ -400,7 +422,7 @@ void ImeHidKeyboard::DispatchKeyEvent(ImeHidKeyEvent *ev)
 		return;
 
 	if (code == 65611) {
-		if (m_keymapEnabled)
+		if (m_keymapEnabled == true)
 			return;
 		ImeLanguageDescriptor desc = m_unit->m_ui->m_lang;
 		if (desc.GetLanguageId() != 11 && desc.GetLanguageId() != 14 &&
@@ -410,10 +432,10 @@ void ImeHidKeyboard::DispatchKeyEvent(ImeHidKeyEvent *ev)
 			return;
 	}
 
+	paf::list<ImeHidKeyEvent>::iterator it = m_pendingEvents.begin();
 	bool suppressDoubleTap = false;
 	if (!m_repeating) {
-		for (paf::list<ImeHidKeyEvent>::iterator it = m_pendingEvents.begin();
-		     it != m_pendingEvents.end(); ++it) {
+		for (; it != m_pendingEvents.end(); ++it) {
 			if (it->keyAction == ev->keyAction && it->imeKeyCode == ev->imeKeyCode &&
 			    it->timestampMs + 150ULL > ev->timestampMs) {
 				suppressDoubleTap = true;
@@ -421,11 +443,9 @@ void ImeHidKeyboard::DispatchKeyEvent(ImeHidKeyEvent *ev)
 			}
 		}
 		m_pendingEvents.push_back(*ev);
-		if (!suppressDoubleTap)
-			m_eventCallback(ev, m_eventUserData);
-	} else {
-		m_eventCallback(ev, m_eventUserData);
 	}
+	if (!suppressDoubleTap)
+		m_eventCallback(ev, m_eventUserData);
 }
 
 __attribute__((noinline)) void ImeHidKeyboard::DispatchLayoutToggle(bool explicitCode, int code)
@@ -437,7 +457,6 @@ __attribute__((noinline)) void ImeHidKeyboard::DispatchLayoutToggle(bool explici
 	}
 
 	ImeHidKeyEvent ev;
-	ResetHidEvent(ev);
 	ev.imeKeyCode = code;
 	ev.keyAction = 0;
 	DispatchKeyEvent(&ev);
@@ -449,19 +468,25 @@ bool ImeHidKeyboard::MapModifiedShortcutKey(const ImeHidKeyEvent *ev,
 					    ImeHidTranslateResult *res) const
 {
 	uint32_t mods = ev->modifiers;
+	uint32_t altBits = mods & 0x44u;
+	uint32_t shiftBits = mods & 0x22u;
+	uint32_t ctrlBits = mods & 0x11u;
 	for (int i = 0; i < 41; ++i) {
 		const ImeHidModMapEntry &e = s_hidModKeyTable[i];
 		if (e.rawModKey != static_cast<uint32_t>(ev->rawKeyCode))
 			continue;
-		if (e.shiftMask == 0 && e.altGraphMask == 0 && e.ctrlMask == 0 && mods != 0)
+		if (e.shiftMask == 0 && e.ctrlMask == 0 && e.altMask == 0 && mods != 0)
 			continue;
-		if (e.shiftMask != 0 && ((mods & 0x22) == 0 || (mods & 0x44) != 0 || (mods & 0x11) != 0))
+		bool hasAlt = (altBits != 0);
+		bool hasShift = (shiftBits != 0);
+		bool hasCtrl = (ctrlBits != 0);
+		if (e.shiftMask != 0 && (!hasShift || hasAlt || hasCtrl))
 			continue;
-		if (e.ctrlMask != 0 && ((mods & 0x44) == 0 || (mods & 0x22) != 0 || (mods & 0x11) != 0))
+		if (e.altMask != 0 && (!hasAlt || hasShift || hasCtrl))
 			continue;
-		if (e.altGraphMask != 0 && ((mods & 0x11) == 0 || (mods & 0x22) != 0 || (mods & 0x44) != 0))
+		if (e.ctrlMask != 0 && (!hasCtrl || hasShift || hasAlt))
 			continue;
-		res->imeKeyCode = e.imeKeyCode;
+		res->imeKeyCode = s_hidModKeyTable[i].imeKeyCode;
 		return true;
 	}
 	return false;
@@ -540,21 +565,23 @@ void ImeHidKeyboard::OnRepeatTimer()
 		ev.imeKeyCode = 0;
 		ev.keyFlags = 0;
 
-		if (ev.rawKeyCode == 0 && ev.modifiers != 0)
+		if ((ev.rawKeyCode == -1 || ev.rawKeyCode == 0) && ev.modifiers != 0)
 			return;
 
-		if (m_repeating) {
+		if (!m_repeating) {
+			m_pollTimer->m_tick = 0;
+			m_pollTimer->m_interval = m_repeatInterval;
+			ev.keyAction = 1;
+			TranslateKeyEvent(&ev, 2);
+			DispatchKeyEvent(&ev);
+		} else {
 			ev.keyAction = 0;
 			TranslateKeyEvent(&ev, 1);
 			DispatchKeyEvent(&ev);
-		} else {
-			m_pollTimer->m_tick = 0;
-			m_pollTimer->m_interval = m_repeatInterval;
+			ev.keyAction = 1;
+			TranslateKeyEvent(&ev, 2);
+			DispatchKeyEvent(&ev);
 		}
-
-		ev.keyAction = 1;
-		TranslateKeyEvent(&ev, 2);
-		DispatchKeyEvent(&ev);
 		m_repeating = true;
 	}
 
@@ -593,13 +620,11 @@ void ImeHidKeyboard::Start()
 
 __attribute__((noinline)) void ImeHidKeyboard::EnumerateDevices()
 {
-	int count = sceHidKeyboardEnumerate(m_handles, 8);
-	m_numKeyboards = count;
-	if (static_cast<unsigned int>(count) > 8u) {
-		count = (count < 0) ? 0 : 7;
-		m_numKeyboards = count;
+	m_numKeyboards = sceHidKeyboardEnumerate(m_handles, 8);
+	if (m_numKeyboards < 0 || m_numKeyboards > 8) {
+		m_numKeyboards = (m_numKeyboards < 0) ? 0 : 7;
 	}
-	for (int i = 0; i < count; ++i)
+	for (int i = 0; i < m_numKeyboards; ++i)
 		sceHidKeyboardClear(m_handles[i]);
 
 	if (m_keyStateCallback != NULL)
@@ -645,7 +670,6 @@ void ImeHidKeyboard::ProcessReports()
 	if (m_connectEventPending && m_unit != NULL) {
 		m_altLayoutFlag = m_framework->QueryState(0);
 		ImeHidKeyEvent connEv;
-		ResetHidEvent(connEv);
 		connEv.keyAction = 0;
 		connEv.imeKeyCode = 65612;
 		DispatchKeyEvent(&connEv);
@@ -669,7 +693,6 @@ void ImeHidKeyboard::ProcessReports()
 			s_lastReportTimestamp[dev] = rep.timestamp;
 
 			ImeHidKeyEvent baseEv;
-			ResetHidEvent(baseEv);
 			baseEv.deviceIdx = dev;
 			bool isRelease = (rep.error == 0 && rep.keycodes[0] == 0 && !modsIncreased);
 			baseEv.keyAction = isRelease ? 1 : 0;

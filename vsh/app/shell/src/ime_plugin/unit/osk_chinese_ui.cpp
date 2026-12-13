@@ -104,9 +104,8 @@ void OskChineseUi::UpdateSpaceButtonTexture()
 		return;
 
 	uint32_t texId = 0x03694E0Eu;
-	ImeFrameworkInterface *fw = m_framework;
 	if (m_predictionActive) {
-		if (!fw->GetPreedit()->IsEmpty()) {
+		if (!m_framework->GetPreedit()->IsEmpty()) {
 			if (m_lang.GetSubMode() == 2 && m_mode == 2) {
 				texId = 0;
 			} else if (m_lang.GetLanguageId() == 16) {
@@ -116,7 +115,7 @@ void OskChineseUi::UpdateSpaceButtonTexture()
 			}
 		}
 	} else {
-		if (!fw->GetPreedit()->IsEmpty() && m_lang.GetSubMode() == 2 && m_mode == 2)
+		if (!m_framework->GetPreedit()->IsEmpty() && m_lang.GetSubMode() == 2 && m_mode == 2)
 			texId = 0;
 	}
 	ImeSetPanelButtonTexId(m_panel, ' ', texId);
@@ -137,20 +136,29 @@ void OskChineseUi::OnFocusEnable()
 	param.framework = m_framework;
 	param.mode = 4;
 
-	uint32_t langId = m_lang.GetLanguageId();
-	if (langId == 16) {
+	switch (m_lang.GetLanguageId()) {
+	case 16:
 		param.backendId = 16;
-	} else if (langId == 41) {
-		uint32_t sub = m_lang.GetSubMode();
-		if (sub == 1)
+		break;
+	case 41:
+		switch (m_lang.GetSubMode()) {
+		case 1:
 			param.backendId = 17;
-		else if (sub == 2)
+			break;
+		case 2:
 			param.backendId = 18;
-		else if (sub == 3)
+			break;
+		case 3:
 			param.backendId = 19;
-	} else if (langId == 42) {
+			break;
+		default:
+			break;
+		}
+		break;
+	case 42:
 		param.backendId = 20;
-	} else {
+		break;
+	default:
 		m_keyHandler = NULL;
 		return;
 	}
@@ -201,31 +209,39 @@ void OskChineseUi::OnDeactivate()
 int OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
 {
 	ImeResource *res = ImeResource::GetInstance();
-	uint32_t langId = m_lang.GetLanguageId();
 	uint32_t baseStr = 0;
-	if (langId == 16)
+	switch (m_lang.GetLanguageId()) {
+	case 16:
 		baseStr = 0xF4A1BECEu;
-	else if (langId == 41)
+		break;
+	case 41:
 		baseStr = 0x6821F6F9u;
-	else if (langId == 42)
+		break;
+	case 42:
 		baseStr = 0xCCBEAF3Du;
-	else
+		break;
+	default:
 		return 0;
+	}
 
 	ImeString name(static_cast<uint16_t>(maxLen));
 	name.Assign(reinterpret_cast<const uint16_t *>(res->GetString(baseStr)));
 	name.CopyTo(buf, maxLen - 1);
 
-	uint32_t sub = m_lang.GetSubMode();
 	uint32_t subStr = 0;
-	if (sub == 1)
+	switch (m_lang.GetSubMode()) {
+	case 1:
 		subStr = 0x1D59551Bu;
-	else if (sub == 2)
+		break;
+	case 2:
 		subStr = 0x7E1A5AA0u;
-	else if (sub == 3)
+		break;
+	case 3:
 		subStr = 0x6F20BBB3u;
-	else
+		break;
+	default:
 		return 0;
+	}
 
 	sce_paf_wcsncat(reinterpret_cast<wchar_t *>(buf),
 			reinterpret_cast<const wchar_t *>(s_ideographicSpaceZh), maxLen);
@@ -499,6 +515,12 @@ void OskChineseUi::OnKeyPress(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
 	switch (code) {
+	case 65538:
+		if (ImeHasPanelButtonCode(m_panel, 65538)) {
+			m_shift.CycleShift();
+			UpdatePanelAndShiftVisuals();
+		}
+		break;
 	case 65537:
 		m_keyHandler->OnBackspace();
 		if (!m_numberOverlay->m_active) {
@@ -510,10 +532,13 @@ void OskChineseUi::OnKeyPress(const ImeUnitEvent *ev)
 			}
 		}
 		break;
-	case 65538:
-		if (ImeHasPanelButtonCode(m_panel, 65538)) {
-			m_shift.CycleShift();
-			UpdatePanelAndShiftVisuals();
+	case 65586:
+		if (m_framework->GetPreedit()->IsEmpty()) {
+			m_keyHandler->OnSubmit();
+		} else {
+			m_keyHandler->OnDeleteToStart();
+			if (m_predictionActive && m_framework->GetPreedit()->IsEmpty())
+				ClearCandidatesAndCancelJobs();
 		}
 		break;
 	case 65544:
@@ -536,26 +561,17 @@ void OskChineseUi::OnKeyPress(const ImeUnitEvent *ev)
 				ClearCandidatesAndCancelJobs();
 		}
 		break;
-	case 65586:
-		if (m_framework->GetPreedit()->IsEmpty()) {
-			m_keyHandler->OnSubmit();
-		} else {
-			m_keyHandler->OnDeleteToStart();
-			if (m_predictionActive && m_framework->GetPreedit()->IsEmpty())
-				ClearCandidatesAndCancelJobs();
-		}
-		break;
 	case 65590:
-		if (!m_predictionActive || m_framework->GetPreedit()->IsEmpty())
-			m_keyHandler->OnCaretMove(2);
-		else
+		if (m_predictionActive && !m_framework->GetPreedit()->IsEmpty())
 			ImeGetCandidateView()->SelectPrev();
+		else
+			m_keyHandler->OnCaretMove(2);
 		break;
 	case 65591:
-		if (!m_predictionActive || m_framework->GetPreedit()->IsEmpty())
-			m_keyHandler->OnCaretMove(3);
-		else
+		if (m_predictionActive && !m_framework->GetPreedit()->IsEmpty())
 			ImeGetCandidateView()->SelectNext();
+		else
+			m_keyHandler->OnCaretMove(3);
 		break;
 	default:
 		break;
@@ -650,22 +666,15 @@ void OskChineseUi::HandleLatinKeyRelease(const ImeUnitEvent *ev)
 	case 65544:
 	case 65545:
 		return;
+	case 65539:
+		m_keyHandler->OnSubmit();
+		return;
 	case 65538:
 		m_shift.UpdateOnLock();
 		UpdatePanelAndShiftVisuals();
 		return;
-	case 65539:
-		m_keyHandler->OnSubmit();
-		return;
 	case 65540:
 		fw->Abort();
-		return;
-	case 65541:
-	case 65610:
-	case 66305:
-	case 66307:
-	case 66309:
-		SwitchLatinInputMode();
 		return;
 	case 65542:
 		if (ev->state == 2 && fw->GetPreedit()->IsEmpty() &&
@@ -676,6 +685,13 @@ void OskChineseUi::HandleLatinKeyRelease(const ImeUnitEvent *ev)
 			m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 			UpdatePanelAndShiftVisuals();
 		}
+		return;
+	case 65541:
+	case 65610:
+	case 66305:
+	case 66307:
+	case 66309:
+		SwitchLatinInputMode();
 		return;
 	case 65543:
 		ToggleNumberOverlay();
@@ -980,21 +996,15 @@ bool OskChineseUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 			outDesc->bgTexId = 0x24ABC962u;
 		}
 	} else if (inputType == 5) {
-		switch (srcDesc->keyCode) {
-		case ',':
+		if (srcDesc->keyCode == ',') {
 			outDesc->keyCode = '@';
 			outDesc->bgTexId = 0x3CD89040u;
-			break;
-		case 0x3002:
+		} else if (srcDesc->keyCode == 0x3002) {
 			outDesc->keyCode = '.';
 			outDesc->bgTexId = 0x24ABC962u;
-			break;
-		case 66305:
-		case 66307:
-		case 66309:
+		} else if (srcDesc->keyCode == 66305 || srcDesc->keyCode == 66307 ||
+			   srcDesc->keyCode == 66309) {
 			return false;
-		default:
-			break;
 		}
 	} else if (m_lang.GetLanguageId() == 16) {
 		if (srcDesc->bgTexId == 0xCAD496FEu)
@@ -1007,17 +1017,24 @@ bool OskChineseUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 		outDesc->bgTexId = ImeResource::GetInstance()->GetLayoutId(
 			static_cast<int>(m_lang.GetLanguageId()),
 			fw->GetEnterLabel());
-	} else if (srcDesc->keyCode == ' ' && fw->GetPreedit()->Length() != 0 &&
-		   m_predictionActive &&
-		   (m_mode != 4 || m_framework->GetInputType() == 4 || m_framework->GetInputType() == 5)) {
-		outDesc->keyCode = srcDesc->keyCode;
-		if (m_lang.GetSubMode() == 2 &&
-		    m_framework->GetInputType() != 4 && m_framework->GetInputType() != 5) {
-			outDesc->bgTexId = 0;
-		} else if (m_lang.GetLanguageId() == 16) {
-			outDesc->bgTexId = (m_shift.state != 0) ? 0x3059916Au : 0xBD6C7EFAu;
-		} else {
-			outDesc->bgTexId = (m_shift.state != 0) ? 0x784765C8u : 0x4D6D1EA7u;
+	} else if (srcDesc->keyCode == ' ') {
+		if (fw->GetPreedit()->Length() != 0 && m_predictionActive &&
+		    (m_mode != 4 || m_framework->GetInputType() == 4 || m_framework->GetInputType() == 5)) {
+			outDesc->keyCode = srcDesc->keyCode;
+			if (m_lang.GetSubMode() == 2 &&
+			    m_framework->GetInputType() != 4 && m_framework->GetInputType() != 5) {
+				outDesc->bgTexId = 0;
+			} else if (m_lang.GetLanguageId() == 16) {
+				if (m_shift.state != 0)
+					outDesc->bgTexId = 0x3059916Au;
+				else
+					outDesc->bgTexId = 0xBD6C7EFAu;
+			} else {
+				if (m_shift.state != 0)
+					outDesc->bgTexId = 0x784765C8u;
+				else
+					outDesc->bgTexId = 0x4D6D1EA7u;
+			}
 		}
 	}
 

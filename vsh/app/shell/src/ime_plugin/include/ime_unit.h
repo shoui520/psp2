@@ -231,6 +231,12 @@ struct ImeKeyDesc {
 			uint8_t attrFlags;
 			int8_t seId;
 		} bits;
+		struct {
+			uint8_t keyIndex;
+			uint8_t keyStyle;
+			uint8_t attrFlags;
+			int8_t seId;
+		} bytes;
 	};
 	uint32_t keyCode;
 	uint32_t labelTexId;

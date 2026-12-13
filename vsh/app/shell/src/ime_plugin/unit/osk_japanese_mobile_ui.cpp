@@ -38,13 +38,16 @@ static const MobileLangInfo s_mobileLangTable[20] = {
 	{ 17, 0, 0xA14BA7B6u, 0x03694E0Eu },
 };
 
-static const MobileLangInfo *FindMobileLangInfo(uint32_t languageId)
+static const MobileLangInfo *FindMobileLangInfo(const ImeLanguageDescriptor &lang)
 {
+	const MobileLangInfo *info = &s_mobileLangTable[0];
 	for (uint32_t i = 0; i < 20; ++i) {
-		if (s_mobileLangTable[i].languageId == languageId)
-			return &s_mobileLangTable[i];
+		if (s_mobileLangTable[i].languageId == lang.GetLanguageId()) {
+			info = &s_mobileLangTable[i];
+			break;
+		}
 	}
-	return &s_mobileLangTable[0];
+	return info;
 }
 
 } // namespace
@@ -130,35 +133,44 @@ int OskJapaneseMobileUi::GetLanguageName(uint16_t *buf, int maxLen)
 
 int OskJapaneseMobileUi::Prepare()
 {
+	ImeFrameworkInterface *fw = m_framework;
 	if (m_lang.GetLanguageId() == 14 && m_lang.GetSubMode() == 2) {
-		const ImeKeyTable *rightTbl = (m_framework->QueryState(2) != 0)
-						      ? &g_oskJpMobileRightAlphaTable
-						      : &g_oskJpMobileRightBaseTable;
-		m_primaryPanel = ImeAddLayeredPanel(
-			this, this, &g_oskJpMobileKanaTable, rightTbl, 6);
-		m_secondaryPanel = ImeAddLayeredPanel(
-			this, this, &g_oskJpMobileRomajiKanaTable, rightTbl, 6);
+		if (fw->QueryState(2) != 0) {
+			m_primaryPanel = ImeAddLayeredPanel(
+				this, this, &g_oskJpMobileKanaTable, &g_oskJpMobileRightAlphaTable, 6);
+			m_secondaryPanel = ImeAddLayeredPanel(
+				this, this, &g_oskJpMobileRomajiKanaTable, &g_oskJpMobileRightAlphaTable, 6);
+		} else {
+			m_primaryPanel = ImeAddLayeredPanel(
+				this, this, &g_oskJpMobileKanaTable, &g_oskJpMobileRightBaseTable, 6);
+			m_secondaryPanel = ImeAddLayeredPanel(
+				this, this, &g_oskJpMobileRomajiKanaTable, &g_oskJpMobileRightBaseTable, 6);
+		}
 	} else {
-		const MobileLangInfo *info = FindMobileLangInfo(m_lang.GetLanguageId());
+		const MobileLangInfo *info = FindMobileLangInfo(m_lang);
 		const ImeKeyTable *leftLower = NULL;
 		const ImeKeyTable *leftUpper = NULL;
 		uint8_t layoutId = 0;
 
-		if (info->layoutKind == 1) {
+		switch (info->layoutKind) {
+		case 1:
 			leftLower = &g_oskAzertyLowerTable;
 			leftUpper = &g_oskAzertyUpperTable;
 			layoutId = 2;
-		} else if (info->layoutKind == 2) {
+			break;
+		case 2:
 			leftLower = &g_oskQwertzLowerTable;
 			leftUpper = &g_oskQwertzUpperTable;
 			layoutId = 1;
-		} else {
+			break;
+		default:
 			leftLower = &g_oskQwertyLowerTable;
 			leftUpper = &g_oskQwertyUpperTable;
 			layoutId = 0;
+			break;
 		}
 
-		if (m_framework->QueryState(2) != 0) {
+		if (fw->QueryState(2) != 0) {
 			m_primaryPanel = ImeAddLayeredPanel(
 				this, this, leftLower, &g_oskLatinRightSingleLineLowerTable, layoutId);
 			m_secondaryPanel = ImeAddLayeredPanel(
@@ -175,8 +187,8 @@ int OskJapaneseMobileUi::Prepare()
 	ImeSetPanelKeyFilter(m_secondaryPanel, this);
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
-	m_shift.autoCapsEnabled = (m_framework->QueryState(3) != 0);
-	m_shift.UpdateAutoCaps(m_framework->GetVisible());
+	m_shift.autoCapsEnabled = fw->QueryState(3);
+	m_shift.UpdateAutoCaps(fw->GetVisible());
 	UpdateShiftVisuals();
 	return 0;
 }
@@ -211,12 +223,15 @@ void OskJapaneseMobileUi::OnKeyPress(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
 	switch (code) {
-	case 65537:
-		m_keyHandler->OnBackspace();
-		break;
 	case 65538:
 		m_shift.CycleShift();
 		UpdateShiftVisuals();
+		break;
+	case 65537:
+		m_keyHandler->OnBackspace();
+		break;
+	case 65594:
+		m_keyHandler->OnDelete();
 		break;
 	case 65544:
 	case 65589:
@@ -232,9 +247,6 @@ void OskJapaneseMobileUi::OnKeyPress(const ImeUnitEvent *ev)
 	case 65591:
 		m_keyHandler->OnCaretMove(3);
 		break;
-	case 65594:
-		m_keyHandler->OnDelete();
-		break;
 	default:
 		break;
 	}
@@ -243,6 +255,7 @@ void OskJapaneseMobileUi::OnKeyPress(const ImeUnitEvent *ev)
 void OskJapaneseMobileUi::OnKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
+	ImeFrameworkInterface *fw = m_framework;
 
 	switch (code) {
 	case 65537:
@@ -250,20 +263,26 @@ void OskJapaneseMobileUi::OnKeyRelease(const ImeUnitEvent *ev)
 	case 65545:
 	case 65546:
 		return;
-	case 65538:
-		m_shift.UpdateOnLock();
-		UpdateShiftVisuals();
-		return;
 	case 65539:
 	case 65586:
 		m_keyHandler->OnSubmit();
 		return;
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdateShiftVisuals();
+		return;
 	case 65540:
 		m_keyHandler->OnAbort();
 		return;
+	case ' ':
+	case 65608:
+		m_keyHandler->OnKeyChar(' ');
+		m_shift.ConsumeAfterChar(' ');
+		UpdateShiftVisuals();
+		return;
 	case 65542:
-		if (ev->state == 2 && m_framework->GetPreedit()->IsEmpty() &&
-		    m_framework->QueryState(0) != 0) {
+		if (ev->state == 2 && fw->GetPreedit()->IsEmpty() &&
+		    fw->QueryState(0) != 0) {
 			m_keyHandler->OnSubmit();
 		} else {
 			m_keyHandler->OnEnterKey();
@@ -272,7 +291,7 @@ void OskJapaneseMobileUi::OnKeyRelease(const ImeUnitEvent *ev)
 	case 65543:
 		m_numberOverlay->Toggle(0xBC3B3817u);
 		m_shift.state = 0;
-		m_shift.UpdateAutoCaps(m_framework->GetVisible());
+		m_shift.UpdateAutoCaps(fw->GetVisible());
 		if (m_shift.state != 0) {
 			if (m_panel == m_primaryPanel)
 				SwitchPanel(m_secondaryPanel);
@@ -280,12 +299,6 @@ void OskJapaneseMobileUi::OnKeyRelease(const ImeUnitEvent *ev)
 			if (m_panel == m_secondaryPanel)
 				SwitchPanel(m_primaryPanel);
 		}
-		return;
-	case ' ':
-	case 65608:
-		m_keyHandler->OnKeyChar(' ');
-		m_shift.ConsumeAfterChar(' ');
-		UpdateShiftVisuals();
 		return;
 	default:
 		break;
@@ -302,20 +315,15 @@ void OskJapaneseMobileUi::OnKeyRelease(const ImeUnitEvent *ev)
 bool OskJapaneseMobileUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 {
 	*outDesc = *srcDesc;
-	switch (outDesc->keyCode) {
-	case ' ':
-		outDesc->bgTexId = FindMobileLangInfo(m_lang.GetLanguageId())->spaceTexId;
-		break;
-	case 65541:
-	case 66050:
+	uint32_t code = outDesc->keyCode;
+	if (code == ' ') {
+		outDesc->bgTexId = FindMobileLangInfo(m_lang)->spaceTexId;
+	} else if (code == 65541 || code == 66050) {
 		return false;
-	case 65542:
+	} else if (code == 65542) {
 		outDesc->bgTexId = ImeResource::GetInstance()->GetLayoutId(
 			static_cast<int>(m_lang.GetLanguageId()),
 			m_framework->GetEnterLabel());
-		break;
-	default:
-		break;
 	}
 	return true;
 }

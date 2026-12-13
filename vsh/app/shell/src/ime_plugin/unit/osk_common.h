@@ -130,7 +130,6 @@ public:
 	virtual void UpdateCandidateLayout(int mode);
 	virtual int GetInputMethodMode() { return (m_subMode == 2) ? 1 : 0; }
 
-	inline bool DispatchKeyRelease(const ImeUnitEvent *ev);
 	virtual void OnKeyPress(const ImeUnitEvent *ev);
 	virtual void OnKeyRelease(const ImeUnitEvent *ev);
 	virtual void OnKeyRepeat(const ImeUnitEvent *ev);
@@ -229,7 +228,6 @@ public:
 	virtual int GetInputMethodMode() { return (m_subMode == 0) ? 1 : 0; }
 
 	enum ReleaseAction { Done, InsertCharacter, UpdatePrediction };
-	inline ReleaseAction DispatchKeyRelease(const ImeUnitEvent *ev, ImeCandidateView *cand);
 	virtual void OnKeyPress(const ImeUnitEvent *ev);
 	virtual void OnKeyRelease(const ImeUnitEvent *ev);
 	virtual void OnKeyRepeat(const ImeUnitEvent *ev) {}

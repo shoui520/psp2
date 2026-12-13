@@ -58,7 +58,7 @@ int ImeHidZhKeymap::CheckToggle(int keyboard, const ImeHidKeyModifierState *stat
 			if (action == 2) {
 				for (int i = 0; i < IME_HID_KEYMAP_KEYBOARDS; i++) {
 					if (m_entries[i].keyboard == keyboard)
-						m_entries[i].toggleHold = 2;
+						m_entries[i].toggleHold = action;
 				}
 			}
 		} else if (modifiers == 0 || modifiers == 2 || modifiers == 32 || modifiers == 4 ||
@@ -84,7 +84,7 @@ int ImeHidZhKeymap::CheckToggle(int keyboard, const ImeHidKeyModifierState *stat
 			if (action == 2) {
 				for (int i = 0; i < IME_HID_KEYMAP_KEYBOARDS; i++) {
 					if (m_entries[i].keyboard == keyboard)
-						m_entries[i].toggleHold = 2;
+						m_entries[i].toggleHold = action;
 				}
 			}
 		} else if (modifiers == 0) {

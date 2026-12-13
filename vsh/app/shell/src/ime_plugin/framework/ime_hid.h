@@ -13,6 +13,14 @@ class ImeFramework;
 class ImeConfigInterface;
 
 struct ImeHidKeyEvent {
+	ImeHidKeyEvent()
+		: deviceIdx(-1), keyAction(2), modifiers(0), leds(0),
+		  rawKeyCode(-1), imeKeyCode(-1), charCode(-1), keyFlags(0),
+		  text(), timestampMs(0)
+	{
+		text = "";
+	}
+
 	int deviceIdx;
 	int keyAction;
 	uint32_t modifiers;
@@ -75,7 +83,7 @@ public:
 	bool IsKeymapEnabled() const;
 	int GetKeymapShiftState();
 	void ResetKeymap();
-	int SetCallback(EventCallback cb, void *cbArg, ImeUnit *unit);
+	void SetCallback(EventCallback cb, void *cbArg, ImeUnit *unit);
 	bool HasKeyboard() const
 	{
 		return m_numKeyboards != 0;
