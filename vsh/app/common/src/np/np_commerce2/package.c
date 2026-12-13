@@ -9,21 +9,12 @@
 #define NP_COMMERCE2_UNIX_EPOCH_TICKS	62135596800000000LL
 
 #define READ_VALUE(offset, field) do { \
+	SceUInt32 net; \
+	\
 	sceClibMemcpy_safe(&net, record + (offset), 4); \
 	(field) = sceNetNtohl(net); \
 } while (0)
 
-#define READ_DATE(offset, field) do { \
-	sceClibMemcpy_safe(&netDate, record + (offset), 8); \
-	ms = sceNetNtohll(netDate); \
-	if (ms != 0) { \
-		netDate = 1000 * ms; \
-		(field) = netDate + NP_COMMERCE2_UNIX_EPOCH_TICKS; \
-	} else { \
-		netDate = 0; \
-		sceClibMemset(&(field), 0, 8); \
-	} \
-} while (0)
 
 /* a date of the record: milliseconds since 1970, stored as ticks since year 1 */
 static void npCommerce2ReadPackageDate(SceUInt64 *date, const char *record)
@@ -53,10 +44,6 @@ int npCommerce2ReadPackageItem(const NpCommerce2Item *result, NpCommerce2Package
 	SceUInt16 foundD;
 	SceUInt16 tag;
 	SceUInt16 lastTag;
-	SceUInt32 net;
-	SceUInt64 netDate;
-	SceUInt64 netValue;
-	SceUInt64 ms;
 	const char *record;
 	const char *rest;
 	int ret;
@@ -65,39 +52,60 @@ int npCommerce2ReadPackageItem(const NpCommerce2Item *result, NpCommerce2Package
 	if (kind == 3) {
 		tag = 143;
 		lastTag = 144;
+		sceClibMemset(item, 0, 0xD0);
 	} else {
 		tag = 127;
 		lastTag = 133;
+		sceClibMemset(item, 0, 0xD0);
 	}
-	sceClibMemset(item, 0, 0xD0);
 	ret = npCommerce2FindRecordWhole(data, result->commonData.data_size -
 					 (data - (const char *)result->commonData.data), tag, 0x64, &length);
 	if (ret < 0)
 		return ret;
-	sceClibMemset(item, 0, 0x5C);
-	item->commonData.version = result->commonData.version;
-	item->commonData.buf_head = result->commonData.buf_head;
-	record = data + ret;
-	item->commonData.data = (const SceUChar8 *)record;
-	item->commonData.data_size = length;
+	{
+		SceUInt32 version = result->commonData.version;
+		const SceUChar8 *bufHead = result->commonData.buf_head;
+		SceSize dataSize = length;
+
+		sceClibMemset(item, 0, 0x5C);
+		item->commonData.version = version;
+		item->commonData.buf_head = bufHead;
+		record = data + ret;
+		item->commonData.data = (const SceUChar8 *)record;
+		item->commonData.data_size = dataSize;
+	}
 	READ_VALUE(0, item->valueA);
 	READ_VALUE(4, item->valueB);
-	sceClibMemcpy_safe(&net, record + 8, 4);
-	item->flag = sceNetNtohl(net) != 0;
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 8, 4);
+		item->flag = sceNetNtohl(net) != 0;
+	}
 	READ_VALUE(12, item->valueC);
 	READ_VALUE(16, item->valueD);
 	READ_VALUE(20, item->valueE);
-	sceClibMemcpy_safe(&net, record + 24, 4);
-	item->flags = sceNetNtohl(net);
-	item->flag = (item->flags & 2) != 0 || (item->flags & 8) != 0;
+	{
+		SceUInt32 net;
+		SceUInt32 flags;
+
+		sceClibMemcpy_safe(&net, record + 24, 4);
+		flags = sceNetNtohl(net);
+		item->flags = flags;
+		item->flag = (flags & 2) != 0 || (flags & 8) != 0;
+	}
 	READ_VALUE(28, item->valueF);
 	READ_VALUE(32, item->valueG);
-	READ_DATE(36, item->dateA);
-	READ_DATE(44, item->dateB);
-	READ_DATE(52, item->dateC);
+	npCommerce2ReadPackageDate(&item->dateA, record + 36);
+	npCommerce2ReadPackageDate(&item->dateB, record + 44);
+	npCommerce2ReadPackageDate(&item->dateC, record + 52);
 	READ_VALUE(60, item->valueH);
-	sceClibMemcpy_safe(&netValue, record + 64, 8);
-	item->valueI = sceNetNtohll(netValue);
+	{
+		SceUInt64 netValue;
+
+		sceClibMemcpy_safe(&netValue, record + 64, 8);
+		item->valueI = sceNetNtohll(netValue);
+	}
 	rest = record + 72;
 	item->commonData.data2 = (const SceUChar8 *)rest;
 	if (kind == 3) {

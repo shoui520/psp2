@@ -128,8 +128,13 @@ int npCommerce2ReadSkuItem(const NpCommerce2Item *result, NpCommerce2SkuItem *it
 	int ret;
 	int head;
 
-	tag = kind == 3 ? 135 : 30;
-	sceClibMemset(item, 0, 0xE8);
+	if (kind == 3) {
+		tag = 135;
+		sceClibMemset(item, 0, 0xE8);
+	} else {
+		tag = 30;
+		sceClibMemset(item, 0, 0xE8);
+	}
 	ret = npCommerce2FindRecordWhole(data, result->commonData.data_size -
 					 (data - (const char *)result->commonData.data), tag, 0xA5, &length);
 	if (ret < 0)
@@ -207,8 +212,13 @@ int npCommerce2ReadSkuListItem(const NpCommerce2Item *result, SceUInt32 index, N
 	int ret;
 	int head;
 
-	tag = kind == 3 ? 137 : 31;
-	sceClibMemset(item, 0, 0x100);
+	if (kind == 3) {
+		tag = 137;
+		sceClibMemset(item, 0, 0x100);
+	} else {
+		tag = 31;
+		sceClibMemset(item, 0, 0x100);
+	}
 	ret = npCommerce2FindIndexedRecord(data, result->commonData.data_size -
 					   (data - (const char *)result->commonData.data), tag, 0xA5, index,
 					   &length);

@@ -494,7 +494,6 @@ int npCommerce2ReadCountItem0x2f(const NpCommerce2Item *result, NpCommerce2Count
 {
 	const char *data = (const char *)result->commonData.data;
 	SceUInt16 length;
-	SceUInt32 net;
 	const char *record;
 	int ret;
 
@@ -514,12 +513,24 @@ int npCommerce2ReadCountItem0x2f(const NpCommerce2Item *result, NpCommerce2Count
 		record = data + ret;
 		item->commonData.data = (const SceUChar8 *)record;
 		item->commonData.data_size = dataSize;
-		sceClibMemcpy_safe(&net, record, 4);
-		item->valueA = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net, record + 4, 4);
-		item->valueB = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net, record + 8, 4);
-		item->valueC = sceNetNtohl(net);
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record, 4);
+			item->valueA = sceNetNtohl(net);
+		}
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record + 4, 4);
+			item->valueB = sceNetNtohl(net);
+		}
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record + 8, 4);
+			item->valueC = sceNetNtohl(net);
+		}
 		item->commonData.data2 = (const SceUChar8 *)record + 12;
 		ret = npCommerce2FindNestedRecord(record + 12, length - 12, 0x2E, NULL, &item->countOfA,
 						  result->commonData.ov);
@@ -1031,7 +1042,6 @@ int npCommerce2ReadCountedItem0x5b(const NpCommerce2Item *result, SceUInt32 inde
 {
 	const char *data = (const char *)result->commonData.data;
 	SceUInt16 length;
-	SceUInt32 net;
 	const char *record;
 	int ret;
 
@@ -1052,10 +1062,18 @@ int npCommerce2ReadCountedItem0x5b(const NpCommerce2Item *result, SceUInt32 inde
 		item->commonData.data = (const SceUChar8 *)record;
 		item->commonData.data_size = dataSize;
 		item->recordId = record;
-		sceClibMemcpy_safe(&net, record + 3, 4);
-		item->valueA = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net, record + 7, 4);
-		item->valueB = sceNetNtohl(net);
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record + 3, 4);
+			item->valueA = sceNetNtohl(net);
+		}
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, record + 7, 4);
+			item->valueB = sceNetNtohl(net);
+		}
 		item->commonData.data2 = (const SceUChar8 *)record + 11;
 		ret = npCommerce2FindNestedRecordWhole(record + 11, length - 11, 0x5C, NULL, &item->countOfA);
 		if (ret >= 0)

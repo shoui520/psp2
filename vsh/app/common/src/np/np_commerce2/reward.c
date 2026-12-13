@@ -266,8 +266,13 @@ int npCommerce2ReadOfferItem(const NpCommerce2Item *result, SceUInt32 index, NpC
 	const char *rest;
 	int ret;
 
-	tag = kind == 3 ? 144 : 133;
-	sceClibMemset(item, 0, 0x90);
+	if (kind == 3) {
+		tag = 144;
+		sceClibMemset(item, 0, 0x90);
+	} else {
+		tag = 133;
+		sceClibMemset(item, 0, 0x90);
+	}
 	ret = npCommerce2FindIndexedRecord(data, result->commonData.data_size -
 					   (data - (const char *)result->commonData.data), tag, 0x55, index,
 					   &length);
@@ -326,7 +331,6 @@ int npCommerce2ReadListItem0x2e(const NpCommerce2Item *result, SceUInt32 index, 
 {
 	const char *data = (const char *)result->commonData.data2;
 	SceUInt16 length;
-	SceUInt32 net;
 	const char *record;
 	int has;
 	int ret;
@@ -352,20 +356,48 @@ int npCommerce2ReadListItem0x2e(const NpCommerce2Item *result, SceUInt32 index, 
 		item->commonData.data = (const SceUChar8 *)record;
 		item->commonData.data_size = dataSize;
 	}
-	sceClibMemcpy_safe(&net, record, 4);
-	item->valueA = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 4, 4);
-	item->valueB = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 8, 4);
-	item->valueC = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 12, 4);
-	item->valueD = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 16, 4);
-	item->valueE = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 20, 4);
-	item->valueF = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 24, 4);
-	item->valueG = sceNetNtohl(net);
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record, 4);
+		item->valueA = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 4, 4);
+		item->valueB = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 8, 4);
+		item->valueC = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 12, 4);
+		item->valueD = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 16, 4);
+		item->valueE = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 20, 4);
+		item->valueF = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 24, 4);
+		item->valueG = sceNetNtohl(net);
+	}
 	item->commonData.data2 = (const SceUChar8 *)record + 28;
 	ret = npCommerce2FindRecordWhole(record + 28, item->commonData.data_size -
 					 (record + 28 - (const char *)item->commonData.data), 0x18, 0x19, NULL);
