@@ -35,7 +35,11 @@ public:
 	virtual int setBool(const char *key, bool value) = 0;
 	virtual int setBinary(const char *key, const void *data, SceSize size) = 0;
 	virtual int terminate() = 0;
+#ifdef SYSTEM_SETTINGS_CORE
+	virtual int remove(const char *category) = 0;
+#else
 	virtual int remove() = 0;
+#endif
 };
 
 /* the application's settings store (AppSettings::getInstance on the settings XML) */
@@ -62,7 +66,11 @@ public:
 	virtual int setBinary(const char *key, const void *data, SceSize size);
 	virtual int terminate();
 
+#ifdef SYSTEM_SETTINGS_CORE
+	virtual int remove(const char *category)
+#else
 	virtual int remove()
+#endif
 	{
 		return SCE_APP_SETTINGS_ERROR_NOT_INITIALIZED;
 	}

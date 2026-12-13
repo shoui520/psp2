@@ -32,7 +32,7 @@ SceSystemSettingsCore:
         - _ZN17LinkButtonElementC1Eb: 0x321CFB2E
         - SceSystemSettingsCore_3618113A: 0x3618113A
         - SceSystemSettingsCore_39529A4E: 0x39529A4E
-        - SceSystemSettingsCore_3CF0975C: 0x3CF0975C
+        - _ZN20RegistryDataAccessor6setIntEPKci: 0x3CF0975C
         - SceSystemSettingsCore_402D49F3: 0x402D49F3
         - SceSystemSettingsCore_42C18E86: 0x42C18E86
         - SceSystemSettingsCore_450A7F47: 0x450A7F47
@@ -52,7 +52,7 @@ SceSystemSettingsCore:
         - SceAppSettings_5FD4997E: 0x678F3847
         - _ZN15IniFileAccessor6setIntEPKcS1_i: 0x68551987
         - _ZN9UIManager13removeElementEPKc: 0x68C15EF7
-        - SceSystemSettingsCore_6B46E145: 0x6B46E145
+        - _ZN20RegistryDataAccessor6getIntEPKcPi: 0x6B46E145
         - _Z9lockInputPi: 0x72F3FF36
         - _ZN15ListItemElementC1Eb: 0x730250F7
         - SceSystemSettingsCore_7312E9BB: 0x7312E9BB
@@ -96,7 +96,7 @@ SceSystemSettingsCore:
         - _ZN9UIManager21setFooterButtonStatusEiPKc: 0xEB051FFB
         - SceSystemSettingsCore_ED11ABB3: 0xED11ABB3
         - SceSystemSettingsCore_F101BDF9: 0xF101BDF9
-        - SceSystemSettingsCore_F14DC96D: 0xF14DC96D
+        - _ZN20RegistryDataAccessor9setStringEPKcS1_: 0xF14DC96D
         - _Z12lockInputForPif: 0xF27ADB10
         - _ZN9UIManager14hideBackButtonEv: 0xF312A091
         - _ZN13SpacerElementC1Eb: 0xF554C5ED
@@ -104,7 +104,7 @@ SceSystemSettingsCore:
         - SceSystemSettingsCore_F5BB3AAB: 0xF5BB3AAB
         - SceSystemSettingsCore_F832D8FB: 0xF832D8FB
         - _ZN15IniFileAccessor9getBinaryEPKcS1_Pvj: 0xFE4F5860
-        - SceSystemSettingsCore_FFE80316: 0xFFE80316
+        - _ZN20RegistryDataAccessor9getStringEPKcPcji: 0xFFE80316
       variables:
         - SceSystemSettingsCore_99BF8758: 0x99BF8758
         - SceSystemSettingsCore_A598C559: 0xA598C559

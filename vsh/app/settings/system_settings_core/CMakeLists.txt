@@ -10,6 +10,7 @@ set(settings ${PSP2_SRC}/vsh/app/common/src/app_settings)
 psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCES
 	system_settings_core.cpp
 	exports.c
+	registry_data_accessor.cpp
 	${settings}/inifile_accessor.cpp
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog/msg_dialog_util.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/module.cpp
@@ -76,3 +77,5 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPE
 set_source_files_properties(${settings}/ui_manager.cpp
 	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN")
 target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE PAF_V4_OP_ALWAYS_INLINE)
+target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE SYSTEM_SETTINGS_CORE)
+target_link_options(vs0_app_NPXS10015_system_settings_core PRIVATE -Wl,--undefined=_ZTV20RegistryDataAccessor)
