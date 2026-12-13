@@ -45,6 +45,7 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	DTCPIP-SW/core/src/osal/sw_mutex.cpp
 	DTCPIP-SW/core/src/osal/sw_net_vita.c
 	DTCPIP-SW/core/src/osal/sw_vshbridge.c
+	DTCPIP-SW/core/src/dep/sw_dep_rx.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_ioctl.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_comp.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_mem.c
@@ -67,6 +68,7 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	DTCPIP-SW/core/src/dep/sw_dep_vita.c
 	DTCPIP-SW/core/src/dep/sw_dep_core.c
 	DTCPIP-SW/core/src/dep/sw_dep_procs.c
+	DTCPIP-SW/core/src/dep/sw_dep_wrap.c
 	DTCPIP-SW/core/src/opt/sw_opt_parser.c
 	DTCPIP-SW/core/src/ecc/sw_prng.c
 	DTCPIP-SW/core/src/ecc/sw_ecc.c

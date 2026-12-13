@@ -500,11 +500,18 @@ const struct SwDepProcVtable *swDepProcRingSrcVtable(void);
 const struct SwDepProcVtable *swDepProcRingSinkVtable(void);
 const struct SwDepProcVtable *swDepProcTsConvVtable(void);
 
-/* RX ring helpers (sw_dep_core.c) */
-int swDepGetRxBuffWrapper(struct SwInfo *swInfo, unsigned char streamId, void **outBuf,
+/* driver receive entry points (sw_dep_wrap.c): the driver context arrives opaque */
+int swDepGetRxBuffWrapper(void *driverCtx, unsigned char streamId, void **outBuf,
 			  unsigned int *outLen);
-int swDepRxOneWrapper(struct SwInfo *swInfo, unsigned char streamId, void *buf,
-		      unsigned int len, int flags, int pktInfo);
+int swDepRxOneWrapper(void *driverCtx, unsigned char streamId, void *buf,
+		      unsigned int len, int flags, int contentLen);
+int swRxErrCallbackEntry(struct SwInfo *swInfo, unsigned char streamId);
+
+/* receive ring (sw_dep_rx.c) */
+struct SwRxChannel;
+int swDepGetRxBuff(struct SwRxChannel *chan, void **outBuf, unsigned int *outLen);
+int swDepRxOne(struct SwInfo *swInfo, unsigned char streamId, unsigned int writtenLen,
+	       int flags, int contentLen);
 
 #ifdef __cplusplus
 }

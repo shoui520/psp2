@@ -29,12 +29,6 @@ struct SwWgnPreReq {
 	uint8_t statusByte;	/* +0x14 */
 } __attribute__((packed));
 
-/* the callback adapter: the first word owns the WGN info at +4 */
-struct SwWgnCallbackContext {
-	void *owner;
-	struct SwWgnInfo *info;
-};
-
 #define SW_IS_VALID_ROUTE(r) ( \
 	(r) == 0x10010002u || (r) == 0x10040002u || (r) == 0x10080002u || \
 	(r) == 0x10100002u || (r) == 0x10200002u || (r) == 0x10400002u || \
@@ -786,10 +780,4 @@ int swQueryStreamNc(struct SwWgnInfo *info, unsigned char streamId, void *outNc)
 	}
 	memcpy(outNc, req + 4, 8);
 	return 0;
-}
-
-int swRxErrCallbackEntry(struct SwWgnCallbackContext *context,
-	unsigned char streamId)
-{
-	return swRxErrCallback(context->info, streamId);
 }
