@@ -290,10 +290,7 @@ static paf::Timer *NewSlideTimer()
 
 static paf::ui::EventCBListener *NewEventCB(paf::ui::HandlerCB cb, void *userdata)
 {
-	paf::ui::EventCBListener *listener = new paf::ui::EventCBListener(cb, userdata);
-	if (listener != NULL)
-		listener->m_autodelete = true;
-	return listener;
+	return new paf::ui::EventCBListener(cb, userdata);
 }
 
 } // namespace
@@ -708,9 +705,24 @@ int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJo
 	return 0;
 }
 
+static inline paf::graph::DrawStyle MakePlaneDrawStyle()
+{
+	paf::graph::DrawStyle style;
+	style.blend = 1;
+	style.depth = 1;
+	style.lighting = 0;
+	style.face_cull = 0;
+	style.scissor = 0;
+	style.deepen_color = 0;
+	style.reduce_transparency = 0;
+	style.surface_draw = 0;
+	style.unused_bits = 0;
+	return style;
+}
+
 void ImeButton::EnsurePlaneObjs(bool hasAltGlow, bool hasShadow, bool hasIcon)
 {
-	paf::graph::DrawStyle style(17);
+	paf::graph::DrawStyle style = MakePlaneDrawStyle();
 
 	uint32_t count = 2;
 	if (hasShadow)
@@ -915,7 +927,13 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 
 	cand->HideKeyPreview();
 
-	if (ev->state == 1) {
+	if (ev->state != 1) {
+		g_lastFocusBoxCenter = GetHitBoxCenter();
+		g_lastFocusBoxSize = GetHitBoxSize(0);
+		g_focusTargetKeyCode = ev->type;
+		g_focusTargetChar = 0;
+		SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
+	} else {
 		const int navCodes[15] = {
 			0x10002, 0x10001, 0x1000A, 0x10005, 0x10007,
 			0x10202, 0x10201, 0x10501, 0x10401, 0x10306,
@@ -951,16 +969,9 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 			g_focusTargetKeyCode = ev->type;
 			g_focusTargetChar = 0;
 		}
-	} else {
-		g_lastFocusBoxCenter = GetHitBoxCenter();
-		g_lastFocusBoxSize = GetHitBoxSize(0);
-		g_focusTargetKeyCode = ev->type;
-		g_focusTargetChar = 0;
-		SetFocus(static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
 	}
 
-	switch (evMode) {
-	case 1:
+	if (evMode == 1) {
 		SetPressedVisual(true);
 		if (ev->flags != 0 && m_desc.bits.seId != -1) {
 			paf::Framework *pafFw = paf::Framework::Instance();
@@ -984,28 +995,17 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 					     static_cast<float>(m_desc.x),
 					     static_cast<float>(m_desc.y) + yOffset);
 		}
-		switch (m_desc.labelTexId) {
-		case 0x26AB1F0DU:
+		if (m_desc.labelTexId == 0x26AB1F0DU) {
 			SetTexture(res->GetTexture(0x011A9F18U), 1, 0);
-			break;
-		case 0xD3A7C15BU:
+		} else if (m_desc.labelTexId == 0xD3A7C15BU) {
 			SetTexture(res->GetTexture(0xD1B8DD29U), 1, 0);
-			break;
-		case 0xA5E52B9CU: {
+		} else if (m_desc.labelTexId == 0xA5E52B9CU) {
 			paf::graph::PlaneObj *glow = GetButtonPlaneObj(this, 3);
 			glow->SetVisible(true);
-			break;
 		}
-		default:
-			break;
-		}
-		break;
-
-	case 4:
+	} else if (evMode == 4) {
 		SetPressedVisual(false);
-		break;
-
-	case 2:
+	} else if (evMode == 2) {
 		if (m_desc.labelTexId == 0x26AB1F0DU || m_desc.labelTexId == 0xD3A7C15BU) {
 			ImeButtonSwapTexAnimListener *anim =
 				new (ImeGetHeap()) ImeButtonSwapTexAnimListener(
@@ -1013,10 +1013,6 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 			SetAnimListener(0x01000003, anim, 0);
 		}
 		SetPressedVisual(false);
-		break;
-
-	default:
-		break;
 	}
 }
 

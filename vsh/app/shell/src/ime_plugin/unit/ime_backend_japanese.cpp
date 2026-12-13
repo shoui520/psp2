@@ -1199,10 +1199,7 @@ void ImeJapaneseBackend::OnEnterKey()
 		return;
 	}
 	ImeString emptyCheck(90);
-	if (m_framework->GetPreedit()->IsEmpty()) {
-		m_framework->OnEnterKey();
-		m_hasConfirmed = false;
-	} else {
+	if (!m_framework->GetPreedit()->IsEmpty()) {
 		m_framework->CommitCurrent();
 		{
 			ImeString lookupStr(30);
@@ -1223,7 +1220,10 @@ void ImeJapaneseBackend::OnEnterKey()
 			m_isPredictionReady = true;
 			m_converter->ApplyEditAction(4);
 		}
+		return;
 	}
+	m_framework->OnEnterKey();
+	m_hasConfirmed = false;
 }
 
 void ImeJapaneseBackend::SetDirectMode(int mode)

@@ -233,103 +233,96 @@ char *ImeFramework::DummyFocusPlane::GetTypeName() const
 	return const_cast<char *>("ImeFramework::DummyFocusPlane");
 }
 
+static inline void PushTapEvent(ImeFramework *fw, SceUInt32 type)
+{
+	ImeUnitEvent evDown;
+	evDown.type = type;
+	evDown.code = 0;
+	evDown.mode = 1;
+	evDown.option = 0;
+	evDown.state = 1;
+	evDown.flags = 0;
+	fw->m_currentUnit->PushUnitEvent(&evDown);
+
+	ImeUnitEvent evUp;
+	evUp.type = type;
+	evUp.code = 0;
+	evUp.mode = 2;
+	evUp.option = 0;
+	evUp.state = 1;
+	evUp.flags = 0;
+	fw->m_currentUnit->PushUnitEvent(&evUp);
+}
+
 void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 {
-	uint32_t cur = data->m_pad_data->buttons & 0x71EFFu;
-	uint32_t prev = data->m_pad_data_pre->buttons & 0x71EFFu;
+	uint32_t rawCur = data->m_pad_data->buttons;
+	uint32_t cur = rawCur & 0x71EFFu;
+	uint32_t rawPrev = data->m_pad_data_pre->buttons;
+	uint32_t prev = rawPrev & 0x71EFFu;
 	uint32_t justPressed = cur & ~prev;
-	uint32_t diff = cur ^ prev;
-	uint32_t rising = diff & cur;
-	uint32_t falling = diff & prev;
-
-	ImeFramework *fw = m_framework;
 
 	if (justPressed != 0) {
 		m_pendingKeys = justPressed;
-		if ((justPressed & 0xFFFFEFFFu) != 0 && fw->IsKeyInputActive()) {
-			ImeUnitEvent ev;
-			ev.type = 0x10014;
-			ev.code = 0;
-			ev.mode = 1;
-			ev.option = 0;
-			ev.state = 1;
-			ev.flags = 0;
-			fw->m_currentUnit->PushUnitEvent(&ev);
-			ev.mode = 2;
-			ev.flags = 0;
-			fw->m_currentUnit->PushUnitEvent(&ev);
-			fw->m_lastKeyMask = cur;
+		if ((justPressed & 0xFFFFEFFFu) != 0 && m_framework->IsKeyInputActive()) {
+			PushTapEvent(m_framework, 0x10014);
+			m_framework->m_lastKeyMask = cur;
 			return;
 		}
 	}
 
-	uint32_t enterFlag = cur & 0x400u;
-	uint32_t cancelFlag = cur & 0x800u;
+	uint32_t enterFlag = rawCur & 0x400u;
+	uint32_t diff = cur ^ prev;
+	uint32_t cancelFlag = rawCur & 0x800u;
+	uint32_t rising = diff & cur;
+	uint32_t falling = diff & prev;
 	if (enterFlag != 0 && cancelFlag != 0) {
-		enterFlag &= m_pendingKeys;
-		cancelFlag &= m_pendingKeys;
+		uint16_t pending = static_cast<uint16_t>(m_pendingKeys);
+		enterFlag &= pending;
+		cancelFlag &= pending;
 	}
 
-	uint32_t acceptMask = fw->QueryState(6) ? 16u : 32u;
+	uint32_t acceptMask = m_framework->QueryState(6) ? 16u : 32u;
 	uint32_t acceptPressed = rising & acceptMask;
 	uint32_t cancelPressed;
 	if (m_isDolce) {
 		cancelPressed = falling & 0x20000u;
 	} else {
-		cancelPressed = ((falling & 0x200u) != 0 && (cur & 0x1000u) == 0) ? 1u : 0u;
+		cancelPressed = ((falling & 0x200u) != 0 && (rawCur & 0x1000u) == 0) ? 1u : 0u;
 	}
 
 	uint32_t squarePressed = rising & 0x40u;
-	uint32_t lTriggerHeld = cur & 0x40u;
-	uint32_t rTriggerHeld = cur & 0x10000u;
-	uint32_t dpadUDLR = cur & 0x80u;
+	uint32_t lTriggerHeld = rawCur & 0x40u;
+	uint32_t rTriggerHeld = rawCur & 0x10000u;
+	uint32_t dpadUDLR = rawCur & 0x80u;
 	uint32_t spacePressed = rising & 0x10000u;
 	uint32_t swipeBits = rising & 0x40000u;
 
-	fw->m_lastKeyMask = cur;
+	m_framework->m_lastKeyMask = cur;
 
-	if (fw->GetState() != 1 || fw->GetUiController()->IsBusy() || fw->m_scene == NULL)
+	if (m_framework->GetState() != 1 || m_framework->GetUiController()->IsBusy() ||
+	    m_framework->m_scene == NULL)
 		return;
 
-	paf::ui::Environment *env = fw->m_scene->m_env;
+	paf::ui::Environment *env = m_framework->m_scene->m_env;
 	if (env->m_focus_enabled &&
 	    (env->m_focus_cursor.m_target == NULL ||
-	     fw->m_scene->FindChild(env->m_focus_cursor.m_target, 0) == NULL))
+	     m_framework->m_scene->FindChild(env->m_focus_cursor.m_target, 0) == NULL))
 		return;
 
 	if (acceptPressed != 0) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		if (!ImeGetCandidateView()->CanClosePanel()) {
-			ImeUnitEvent ev;
-			ev.type = 0x10003;
-			ev.code = 0;
-			ev.mode = 1;
-			ev.option = 0;
-			ev.state = 1;
-			ev.flags = 0;
-			fw->m_currentUnit->PushUnitEvent(&ev);
-			ev.mode = 2;
-			fw->m_currentUnit->PushUnitEvent(&ev);
-		}
+		if (!ImeGetCandidateView()->CanClosePanel())
+			PushTapEvent(m_framework, 0x10003);
 	}
 
 	if ((squarePressed != 0 && rTriggerHeld != 0) ||
 	    (lTriggerHeld != 0 && spacePressed != 0)) {
-		ImeUnit *unit = fw->m_currentUnit;
+		ImeUnit *unit = m_framework->m_currentUnit;
 		if (unit != NULL && unit->m_ui->m_panel != NULL &&
-		    ImeHasPanelButtonCode(unit->m_ui->m_panel, 0x10007)) {
+		    ImeHasPanelButtonCode(unit->m_ui->m_panel, 0x10007) == 1) {
 			paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-			ImeUnitEvent ev;
-			ev.type = 0x10007;
-			ev.code = 0;
-			ev.mode = 1;
-			ev.option = 0;
-			ev.state = 1;
-			ev.flags = 0;
-			unit->PushUnitEvent(&ev);
-			ev.mode = 2;
-			ev.flags = 0;
-			unit->PushUnitEvent(&ev);
+			PushTapEvent(m_framework, 0x10007);
 			return;
 		}
 	}
@@ -337,21 +330,11 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	if (spacePressed != 0) {
 		const uint32_t spaceCodes[2] = { 0x10002, 0x1000A };
 		for (size_t i = 0; i < 2; ++i) {
-			ImeUnit *unit = fw->m_currentUnit;
+			ImeUnit *unit = m_framework->m_currentUnit;
 			if (unit != NULL && unit->m_ui->m_panel != NULL &&
 			    ImeHasPanelButtonCode(unit->m_ui->m_panel, spaceCodes[i])) {
 				paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-				ImeUnitEvent ev;
-				ev.type = spaceCodes[i];
-				ev.code = 0;
-				ev.mode = 1;
-				ev.option = 0;
-				ev.state = 1;
-				ev.flags = 0;
-				unit->PushUnitEvent(&ev);
-				ev.mode = 2;
-				ev.flags = 0;
-				unit->PushUnitEvent(&ev);
+				PushTapEvent(m_framework, spaceCodes[i]);
 				break;
 			}
 		}
@@ -364,47 +347,27 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 			0x10303,
 		};
 		for (size_t i = 0; i < 11; ++i) {
-			ImeUnit *unit = fw->m_currentUnit;
+			ImeUnit *unit = m_framework->m_currentUnit;
 			if (unit != NULL && unit->m_ui->m_panel != NULL &&
 			    ImeHasPanelButtonCode(unit->m_ui->m_panel, gestureCodes[i])) {
 				paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-				ImeUnitEvent ev;
-				ev.type = gestureCodes[i];
-				ev.code = 0;
-				ev.mode = 1;
-				ev.option = 0;
-				ev.state = 1;
-				ev.flags = 0;
-				unit->PushUnitEvent(&ev);
-				ev.mode = 2;
-				ev.flags = 0;
-				unit->PushUnitEvent(&ev);
+				PushTapEvent(m_framework, gestureCodes[i]);
 				break;
 			}
 		}
 	}
 
-	if (cancelPressed != 0 && !m_touching && fw->GetInputType() != 259) {
+	if (cancelPressed != 0 && !m_touching && m_framework->GetInputType() != 259) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		ImeUnitEvent ev;
-		ev.type = 0x10006;
-		ev.code = 0;
-		ev.mode = 1;
-		ev.option = 0;
-		ev.state = 1;
-		ev.flags = 0;
-		fw->m_currentUnit->PushUnitEvent(&ev);
-		ev.mode = 2;
-		ev.flags = 0;
-		fw->m_currentUnit->PushUnitEvent(&ev);
+		PushTapEvent(m_framework, 0x10006);
 	}
 
-	if ((cur & 0x1200u) == 0x1200u)
+	if ((rawCur & 0x1200u) == 0x1200u)
 		m_touching = true;
-	else if ((cur & 0x1200u) == 0)
+	else if ((rawCur & 0x1200u) == 0)
 		m_touching = false;
 
-	if (diff != 0) {
+	if (((rawCur ^ rawPrev) & 0x71EFFu) != 0) {
 		m_lastKeyTime = sceKernelGetProcessTimeWide();
 		m_repeatCount = 0;
 	} else {
@@ -417,54 +380,35 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	}
 
 	if (enterFlag != 0) {
-		if (dpadUDLR != 0 && fw->GetInputType() != 259 && fw->QueryState(7) == 0) {
+		if (dpadUDLR != 0 && m_framework->GetInputType() != 259 &&
+		    m_framework->QueryState(7) == 0) {
 			paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-			fw->OnClear();
+			m_framework->OnClear();
 			return;
 		}
-		if (fw->GetInputType() != 259) {
+		if (m_framework->GetInputType() != 259) {
 			paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-			fw->OnCaretMove(0);
+			m_framework->OnCaretMove(0);
 			return;
 		}
 	}
-	if (cancelFlag != 0 && fw->GetInputType() != 259) {
+	if (cancelFlag != 0 && m_framework->GetInputType() != 259) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		fw->OnCaretMove(1);
+		m_framework->OnCaretMove(1);
 		return;
 	}
 	if (dpadUDLR != 0) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		ImeUnitEvent ev;
-		ev.type = 0x10001;
-		ev.code = 0;
-		ev.mode = 1;
-		ev.option = 0;
-		ev.state = 1;
-		ev.flags = 0;
-		fw->m_currentUnit->PushUnitEvent(&ev);
-		ev.mode = 2;
-		ev.flags = 0;
-		fw->m_currentUnit->PushUnitEvent(&ev);
+		PushTapEvent(m_framework, 0x10001);
 	} else if (lTriggerHeld != 0 && rTriggerHeld == 0) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		ImeUnit *unit = fw->m_currentUnit;
-		uint32_t code = 0x20u;
+		ImeUnit *unit = m_framework->m_currentUnit;
 		if (unit != NULL && unit->m_ui->m_panel != NULL &&
-		    ImeHasPanelButtonCode(unit->m_ui->m_panel, 0x3000)) {
-			code = 0x3000;
+		    ImeHasPanelButtonCode(unit->m_ui->m_panel, 0x3000) == 1) {
+			PushTapEvent(m_framework, 0x3000);
+		} else {
+			PushTapEvent(m_framework, 0x20u);
 		}
-		ImeUnitEvent ev;
-		ev.type = code;
-		ev.code = 0;
-		ev.mode = 1;
-		ev.option = 0;
-		ev.state = 1;
-		ev.flags = 0;
-		unit->PushUnitEvent(&ev);
-		ev.mode = 2;
-		ev.flags = 0;
-		unit->PushUnitEvent(&ev);
 	}
 }
 
@@ -1269,12 +1213,14 @@ int ImeFramework::GetDicWords(SceUInt64 language, void *outWords)
 	int langId = 0;
 	SceUInt64 mask = language;
 	for (int i = 0; i < 64; ++i) {
-		if (mask & 1) {
+		if ((mask & 1ULL) != 0) {
 			langId = i + 1;
 			break;
 		}
 		mask >>= 1;
 	}
+	if (langId == 0)
+		langId = 0;
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
 	ImeDictionaryBase *dic;
@@ -1312,12 +1258,14 @@ int ImeFramework::AddDicWord(SceUInt64 language, void *word)
 	int langId = 0;
 	SceUInt64 mask = language;
 	for (int i = 0; i < 64; ++i) {
-		if (mask & 1) {
+		if ((mask & 1ULL) != 0) {
 			langId = i + 1;
 			break;
 		}
 		mask >>= 1;
 	}
+	if (langId == 0)
+		langId = 0;
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
 	ImeDictionaryBase *dic;
@@ -1336,12 +1284,14 @@ int ImeFramework::DeleteDicWord(SceUInt64 language, void *word)
 	int langId = 0;
 	SceUInt64 mask = language;
 	for (int i = 0; i < 64; ++i) {
-		if (mask & 1) {
+		if ((mask & 1ULL) != 0) {
 			langId = i + 1;
 			break;
 		}
 		mask >>= 1;
 	}
+	if (langId == 0)
+		langId = 0;
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
 	ImeDictionaryBase *dic;
@@ -1360,12 +1310,14 @@ int ImeFramework::ReplaceDicWord(SceUInt64 language, void *oldWord, void *newWor
 	int langId = 0;
 	SceUInt64 mask = language;
 	for (int i = 0; i < 64; ++i) {
-		if (mask & 1) {
+		if ((mask & 1ULL) != 0) {
 			langId = i + 1;
 			break;
 		}
 		mask >>= 1;
 	}
+	if (langId == 0)
+		langId = 0;
 
 	int dicId = ImeResolveDictionaryId(langId, 0);
 	ImeDictionaryBase *dic;
@@ -1483,8 +1435,13 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 	m_focusShown = true;
 	m_candidateView->ClearEntries();
 
+	SceUInt32 unitType = param->type;
+	if (unitType == 0x101u)
+		unitType = 4u;
+	else if (unitType == 0x102u)
+		unitType = 5u;
 	m_unitPool->BuildSupportedUnits(param->supportedLanguages, param->languagesForced,
-					param->type, config);
+					unitType, config);
 	m_hidKeyboard->m_keyboard.Prepare(m_config, this);
 
 	/* a keyboard typed recently: open in the keyboard's language */
@@ -1536,20 +1493,22 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 
 	unit->ActivateAndBindCandidateEvents();
 
-	if (IsKeyInputActive() && CheckSdkVersion()) {
-		unit->m_ui->UpdateCandidateLayout(0);
-	} else if (resolved.GetInputMethod() == 7) {
-		m_candidateView->ApplyLayout(3);
-		m_candidateView->ShowButtonGroup(2);
-	} else {
-		m_candidateView->ApplyLayout(0);
-		m_candidateView->ShowButtonGroup(0);
-		if (hidActive) {
-			unit->m_ui->UpdateCandidateLayout(1);
-			m_keyboardActive = true;
+	if (!IsKeyInputActive() || !CheckSdkVersion()) {
+		if (resolved.GetInputMethod() == 7) {
+			m_candidateView->ApplyLayout(3);
+			m_candidateView->ShowButtonGroup(2);
 		} else {
-			unit->m_ui->UpdateCandidateLayout(0);
+			m_candidateView->ApplyLayout(0);
+			m_candidateView->ShowButtonGroup(0);
+			if (hidActive) {
+				unit->m_ui->UpdateCandidateLayout(1);
+				m_keyboardActive = true;
+			} else {
+				unit->m_ui->UpdateCandidateLayout(0);
+			}
 		}
+	} else {
+		unit->m_ui->UpdateCandidateLayout(0);
 	}
 
 	if (isOpen) {

@@ -94,7 +94,7 @@ static int SplitCompoundJamo(uint16_t *outParts, uint16_t jamo)
 	}
 }
 
-__attribute__((noinline)) static int JamoToCompat(uint16_t ch)
+__attribute__((noinline)) static uint16_t JamoToCompat(uint16_t ch)
 {
 	int c = ch;
 	if (c >= 0x1100 && c <= 0x1112)
@@ -939,19 +939,18 @@ int ImeKoreanBackend::ProcessKeyInput(uint16_t ch, uint16_t **outBuf, uint16_t *
 			}
 		}
 		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
-		*outLen = m_preeditLen;
 		return 0;
 	}
 
 	m_isHangulInput = true;
 	m_didSplitSyllable = false;
 	int split = m_composer.PushJamo(ch);
-	uint16_t composed = static_cast<uint16_t>(ComposeUnicodeJamo(
+	int composed = static_cast<uint16_t>(ComposeUnicodeJamo(
 		m_composer.jamoSlots[0], m_composer.jamoSlots[1], m_composer.jamoSlots[2]));
-	m_preeditBuf[m_preeditLen++] =
-		(composed >= 0x1100u && composed <= 0x11F9u)
-			? static_cast<uint16_t>(JamoToCompat(composed))
-			: composed;
+	uint16_t &preeditCh = m_preeditBuf[m_preeditLen++];
+	preeditCh = (composed >= 0x1100 && composed <= 0x11F9)
+		? JamoToCompat(static_cast<uint16_t>(composed))
+		: static_cast<uint16_t>(composed);
 	m_preeditBuf[m_preeditLen] = 0;
 
 	if (split != 0) {
@@ -967,12 +966,12 @@ int ImeKoreanBackend::ProcessKeyInput(uint16_t ch, uint16_t **outBuf, uint16_t *
 		}
 		m_preeditLen = 0;
 		m_composer.RebuildSlots();
-		uint16_t nextComp = static_cast<uint16_t>(ComposeUnicodeJamo(
+		int nextComp = static_cast<uint16_t>(ComposeUnicodeJamo(
 			m_composer.jamoSlots[0], m_composer.jamoSlots[1], m_composer.jamoSlots[2]));
-		m_preeditBuf[m_preeditLen++] =
-			(nextComp >= 0x1100u && nextComp <= 0x11F9u)
-				? static_cast<uint16_t>(JamoToCompat(nextComp))
-				: nextComp;
+		uint16_t &nextPreeditCh = m_preeditBuf[m_preeditLen++];
+		nextPreeditCh = (nextComp >= 0x1100 && nextComp <= 0x11F9)
+			? JamoToCompat(static_cast<uint16_t>(nextComp))
+			: static_cast<uint16_t>(nextComp);
 		m_preeditBuf[m_preeditLen] = 0;
 
 		if (m_framework->QueryState(1)) {
@@ -1053,15 +1052,15 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 	{
 		if (m_framework->GetPreedit()->Length() < 30u) {
 			int insertAt = ComputeReadingCaretOffset();
-			uint16_t jamoCh = ch;
-			if (ch >= 0x1100u && ch <= 0x11F9u)
-				jamoCh = static_cast<uint16_t>(JamoToCompat(ch));
+			int jamoCh = ch;
+			if (jamoCh >= 0x1100 && jamoCh <= 0x11F9)
+				jamoCh = JamoToCompat(static_cast<uint16_t>(jamoCh));
 			uint16_t sub[3];
-			if (SplitCompoundJamo(sub, jamoCh) != 0) {
-				m_reading.InsertChar(insertAt, jamoCh);
-			} else {
+			if (SplitCompoundJamo(sub, static_cast<uint16_t>(jamoCh)) == 0) {
 				for (int i = 0; i < 3 && sub[i] != 0; ++i)
 					m_reading.InsertChar(insertAt++, sub[i]);
+			} else {
+				m_reading.InsertChar(insertAt, static_cast<uint16_t>(jamoCh));
 			}
 		}
 
@@ -1079,21 +1078,16 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 			}
 		}
 
-		bool replaceExisting = (m_preeditBuf[0] != 0 &&
-					m_framework->GetPreedit()->Length() != 0u &&
-					m_framework->GetPreedit()->Length() < 30u);
+		bool replaceExisting = true;
+		if (m_preeditBuf[0] == 0 ||
+		    m_framework->GetPreedit()->Length() == 0u ||
+		    m_framework->GetPreedit()->Length() >= 30u) {
+			replaceExisting = false;
+		}
 
-		uint16_t *outPtr = NULL;
-		uint16_t outLen = 0;
-		if (ProcessKeyInput(ch, &outPtr, &outLen) == 0) {
-			if ((m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4) &&
-			    !m_isHangulInput) {
-				if (!m_framework->QueryState(1))
-					m_framework->OnInsertChar(ch);
-				else
-					m_framework->InsertPreeditChar(ch, 0);
-			}
-		} else {
+		uint16_t *outPtr;
+		uint16_t outLen;
+		if (ProcessKeyInput(ch, &outPtr, &outLen) != 0) {
 			if (*m_framework->GetPreedit()->Data() == '.') {
 				ImeString *fwPreedit = m_framework->GetPreedit();
 				if (m_dic != NULL && fwPreedit->Data() != NULL) {
@@ -1103,12 +1097,20 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 				m_framework->CommitCurrent();
 				m_reading.ZeroBuffer();
 			}
-			if (m_framework->QueryState(1) == 0) {
-				m_framework->SetPreedit(outPtr);
-			} else {
+			if (m_framework->QueryState(1) != 0) {
 				if (replaceExisting)
 					m_framework->OnBackspace();
 				m_framework->InsertPreeditString(outPtr, 1);
+			} else {
+				m_framework->SetPreedit(outPtr);
+			}
+		} else {
+			if ((m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4) &&
+			    !m_isHangulInput) {
+				if (!m_framework->QueryState(1))
+					m_framework->OnInsertChar(ch);
+				else
+					m_framework->InsertPreeditChar(ch, 0);
 			}
 		}
 
@@ -1142,21 +1144,21 @@ int ImeKoreanBackend::ProcessBackspaceStep()
 	int rPos = ComputeReadingCaretOffset();
 	int erasedCount = 0;
 	if (m_composer.phase == 3u) {
-		uint16_t ch = static_cast<uint16_t>(m_composer.jamoSlots[1]);
-		if (ch >= 0x1100u && ch <= 0x11F9u)
-			ch = static_cast<uint16_t>(JamoToCompat(ch));
-		erasedCount = EraseJamoFromReading(ch, rPos - 1);
+		int ch = static_cast<uint16_t>(m_composer.jamoSlots[1]);
+		if (ch >= 0x1100 && ch <= 0x11F9)
+			ch = JamoToCompat(static_cast<uint16_t>(ch));
+		erasedCount = EraseJamoFromReading(static_cast<uint16_t>(ch), rPos - 1);
 	} else if (m_composer.phase == 5u) {
-		uint16_t ch = static_cast<uint16_t>(m_composer.jamoSlots[2]);
-		if (ch >= 0x1100u && ch <= 0x11F9u)
-			ch = static_cast<uint16_t>(JamoToCompat(ch));
-		erasedCount = EraseJamoFromReading(ch, rPos - 1);
+		int ch = static_cast<uint16_t>(m_composer.jamoSlots[2]);
+		if (ch >= 0x1100 && ch <= 0x11F9)
+			ch = JamoToCompat(static_cast<uint16_t>(ch));
+		erasedCount = EraseJamoFromReading(static_cast<uint16_t>(ch), rPos - 1);
 	} else if (m_composer.phase == 4u) {
-		uint16_t ch = static_cast<uint16_t>(m_composer.jamoSlots[1]);
-		if (ch >= 0x1100u && ch <= 0x11F9u)
-			ch = static_cast<uint16_t>(JamoToCompat(ch));
+		int ch = static_cast<uint16_t>(m_composer.jamoSlots[1]);
+		if (ch >= 0x1100 && ch <= 0x11F9)
+			ch = JamoToCompat(static_cast<uint16_t>(ch));
 		uint16_t parts[3];
-		SplitCompoundJamo(parts, ch);
+		SplitCompoundJamo(parts, static_cast<uint16_t>(ch));
 		if (parts[2] != 0) {
 			m_reading.EraseRange(static_cast<uint32_t>(rPos - 2), 2u);
 			erasedCount = 2;
@@ -1172,11 +1174,11 @@ int ImeKoreanBackend::ProcessBackspaceStep()
 		m_composer.jamoSlots[0], m_composer.jamoSlots[1], m_composer.jamoSlots[2]);
 	m_preeditLen = 0;
 	if (comp != 0x11A7u) {
-		uint16_t ch = static_cast<uint16_t>(comp);
-		m_preeditBuf[m_preeditLen++] =
-			(ch >= 0x1100u && ch <= 0x11F9u)
-				? static_cast<uint16_t>(JamoToCompat(ch))
-				: ch;
+		int ch = static_cast<uint16_t>(comp);
+		uint16_t &slot = m_preeditBuf[m_preeditLen++];
+		slot = (ch >= 0x1100 && ch <= 0x11F9)
+			? JamoToCompat(static_cast<uint16_t>(ch))
+			: static_cast<uint16_t>(ch);
 	}
 	m_preeditBuf[m_preeditLen] = 0;
 	fw->OnBackspace();

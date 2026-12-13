@@ -368,11 +368,9 @@ public:
 	ImeGestureListener(ImeFramework *framework)
 		: paf::inputdevice::InputGestureListener(),
 		  m_framework(framework), m_lastKeyTime(0), m_repeatCount(0),
-		  m_pendingKeys(0), m_touching(false), m_isDolce(false)
+		  m_pendingKeys(0), m_touching(false)
 	{
-		Init();
-		if (vshSblAimgrIsDolce() != 0)
-			m_isDolce = true;
+		m_isDolce = (vshSblAimgrIsDolce() != 0);
 	}
 
 	virtual void OnUpdate(const paf::inputdevice::Data *data);

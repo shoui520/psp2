@@ -274,6 +274,15 @@ void ImeHidKeyboard::MapLanguageSetting(const int *cfg, SceUInt64 *outLangMask, 
 	}
 }
 
+static inline bool HasHidLangEntry(uint32_t langId)
+{
+	for (int i = 0; i < 25; ++i) {
+		if (s_hidLangTable[i].langId == langId)
+			return true;
+	}
+	return false;
+}
+
 void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 {
 	if (config != NULL) {
@@ -284,15 +293,8 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 		config->GetValue(0, 9, &m_configDelay);
 	}
 
-	bool foundLang = false;
-	for (int i = 0; i < 25; ++i) {
-		if (s_hidLangTable[i].langId == static_cast<uint32_t>(m_sysLang)) {
-			foundLang = true;
-			break;
-		}
-	}
 	int layoutId = 0;
-	if (!foundLang) {
+	if (!HasHidLangEntry(static_cast<uint32_t>(m_sysLang))) {
 		layoutId = 4;
 	} else {
 		for (int i = 0; i < 25; ++i) {
@@ -329,8 +331,8 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 	}
 
 	SceUInt32 inputType = m_framework->GetInputType();
-	SceUInt64 langMask = 0;
-	SceUInt32 subMode = 0;
+	SceUInt64 langMask;
+	SceUInt32 subMode;
 	MapLanguageSetting(&m_sysLang, &langMask, &subMode);
 	m_lastLang = ImeLanguageDescriptor().Build(langMask, inputType, subMode);
 

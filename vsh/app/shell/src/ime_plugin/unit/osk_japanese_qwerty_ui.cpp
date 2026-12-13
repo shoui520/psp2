@@ -348,10 +348,10 @@ void OskJapaneseQwertyUi::Prepare()
 			ImeSetPanelKeyFilter(m_panels[i], this);
 	}
 
-	if (fw->GetInputType() != 0)
-		SwitchPanel(m_panels[2]);
-	else
+	if (fw->GetInputType() == 0)
 		SwitchPanel(m_panels[0]);
+	else
+		SwitchPanel(m_panels[2]);
 
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
@@ -1023,12 +1023,10 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 	*outDesc = *srcDesc;
 
 	if (inputType == 4) {
-		switch (srcDesc->keyCode) {
-		case 0x3001:
+		if (srcDesc->keyCode == 0x3001) {
 			outDesc->keyCode = '/';
 			outDesc->bgTexId = 0x9175E85Eu;
-			break;
-		case ',':
+		} else if (srcDesc->keyCode == ',') {
 			if (m_mode == 3) {
 				outDesc->keyCode = '-';
 				outDesc->bgTexId = 0xC7FB7964u;
@@ -1036,21 +1034,15 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 				outDesc->keyCode = '/';
 				outDesc->bgTexId = 0x9175E85Eu;
 			}
-			break;
-		case 0x3002:
+		} else if (srcDesc->keyCode == 0x3002) {
 			outDesc->keyCode = '.';
 			outDesc->bgTexId = 0x24ABC962u;
-			break;
-		default:
-			break;
 		}
 	} else if (inputType == 5) {
-		switch (srcDesc->keyCode) {
-		case 0x3001:
+		if (srcDesc->keyCode == 0x3001) {
 			outDesc->keyCode = '@';
 			outDesc->bgTexId = 0x3CD89040u;
-			break;
-		case ',':
+		} else if (srcDesc->keyCode == ',') {
 			if (m_mode == 3) {
 				outDesc->keyCode = '-';
 				outDesc->bgTexId = 0xC7FB7964u;
@@ -1058,11 +1050,8 @@ bool OskJapaneseQwertyUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDe
 				outDesc->keyCode = '@';
 				outDesc->bgTexId = 0x3CD89040u;
 			}
-			break;
-		case 66050:
+		} else if (srcDesc->keyCode == 66050) {
 			return false;
-		default:
-			break;
 		}
 	}
 

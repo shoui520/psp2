@@ -41,20 +41,28 @@ public:
 
 	virtual void OnTick(void *tick_context, void *user_context)
 	{
-		float t = m_opening ? m_timer->m_mapped_x : (1.0f - m_timer->m_mapped_x);
+		float t;
+		if (m_opening)
+			t = m_timer->m_mapped_x;
+		else
+			t = 1.0f - m_timer->m_mapped_x;
 		float inv = 1.0f - t;
-		float alpha = m_opening
-				      ? ((m_timer->m_state != paf::Timer::State_Standby)
-						 ? (m_timer->m_curr * m_timer->m_total_inv)
-						 : 0.0f)
-				      : (1.0f - ((m_timer->m_state != paf::Timer::State_Standby)
-							 ? (m_timer->m_curr * m_timer->m_total_inv)
-							 : 0.0f));
+
+		float alpha;
+		if (m_opening) {
+			alpha = (m_timer->m_state != paf::Timer::State_Standby)
+					? (m_timer->m_curr * m_timer->m_total_inv)
+					: 0.0f;
+		} else {
+			alpha = 1.0f - ((m_timer->m_state != paf::Timer::State_Standby)
+						? (m_timer->m_curr * m_timer->m_total_inv)
+						: 0.0f);
+		}
 
 		m_widget->SetMetaAlpha(alpha);
+		paf::math::v4 pos(0.0f, inv * -360.0f, inv * 0.0f, 1.0f);
 		paf::math::v4 rot(inv * -0.7f, 0.0f, 0.0f, 0.0f);
 		m_widget->SetRot(rot, 0, NULL, paf::ui::Widget::ANIM_ROT, 0, 0.0f, NULL, NULL);
-		paf::math::v4 pos(0.0f, inv * -360.0f, inv * 0.0f, 1.0f);
 		m_widget->SetPos(pos);
 	}
 
@@ -272,6 +280,8 @@ ImeLanguageDescriptor &ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt
 		}
 		languages >>= 1;
 	}
+	if (langId == 0)
+		langId = 0;
 
 	uint32_t methodBits;
 	switch (inputMethod) {
