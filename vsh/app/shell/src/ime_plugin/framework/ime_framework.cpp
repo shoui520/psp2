@@ -1310,7 +1310,7 @@ void ImeFramework::SetCandidateSource(ImeCandidateList *list)
 
 void ImeFramework::NotifyEmptyCandidates()
 {
-	ImeCandidateView::GetInstance()->ClearEntries();
+	ImeGetCandidateView()->ClearEntries();
 }
 
 void ImeFramework::NotifySymbolsReady()

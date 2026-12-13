@@ -765,7 +765,7 @@ void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event 
 
 	uint32_t keycode = btn->m_desc.keyCode;
 	int repeatState = (ImeGetFramework()->QueryState(6) != 0) ? 28 : 27;
-	if (static_cast<uint8_t>(e->m_data[0]) == repeatState && type != 0x10000008) {
+	if (static_cast<uint8_t>(e->GetDetail()) == repeatState && type != 0x10000008) {
 		ImeUnitEventListener *listener =
 			static_cast<ImeUnitEventListener *>(ImeGetFramework()->m_currentUnit);
 		if (listener != NULL) {
@@ -816,7 +816,7 @@ void ImePrefetchPanelTextures(ImeUnitPanel *panel, paf::job::JobQueue *queue)
 
 void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 {
-	ImeCandidateView *cand = ImeCandidateView::GetInstance();
+	ImeCandidateView *cand = ImeGetCandidateView();
 	paf::ui::Widget *rootWidget = new (ImeGetHeap()) paf::ui::Widget(
 		panel->m_parentWidget, static_cast<paf::ui::Widget::CreateParam *>(NULL));
 	panel->m_rootWidget = rootWidget;

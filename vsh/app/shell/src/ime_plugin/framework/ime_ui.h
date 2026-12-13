@@ -157,7 +157,6 @@ extern SceUInt32 g_focusTargetKeyCode;
 
 void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
 			   void *userdata);
-void ImeDispatchTouchEvent(ImeUnitEventListener *listener, const ImeTouchInputEvent *ev);
 bool ImeHandleTouchGestureEvent(ImeUnit *unit, const paf::inputdevice::Data *data);
 
 #endif

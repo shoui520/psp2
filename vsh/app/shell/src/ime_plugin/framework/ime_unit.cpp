@@ -3,6 +3,7 @@
 #include "ime_candidate_widget.h"
 #include "ime_resource.h"
 #include "ime_ui.h"
+#include "ime_touch.h"
 #include <common/main_thread_call_list.h>
 #include <graphics/surface/surface.h>
 #include <kernel.h>
@@ -570,22 +571,22 @@ void ImeUnit::PushUnitEvent(const ImeUnitEvent *ev)
 
 int32_t ImeUnit::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
 {
-	uint32_t port = static_cast<uint8_t>(e->m_data[0]);
-	paf::ui::Environment *env = ImeCandidateView::GetInstance()->m_headerText->m_env;
-	paf::math::v4 hitPos(0.0f, 0.0f, 0.0f, 0.0f);
+	uint32_t port = static_cast<uint8_t>(e->GetDetail());
+	paf::ui::Environment *env = ImeGetCandidateView()->m_headerText->m_env;
+	paf::ui::TouchInfo *info = NULL;
 	if (port < 8) {
-		paf::ui::TouchInfo &info = env->m_touch_state[0][port];
-		info.m_port = 0;
-		info.m_id = static_cast<int32_t>(port);
-		hitPos = info.m_line_end;
+		info = &env->m_touch_state[0][port];
+		info->m_port = 0;
+		info->m_id = static_cast<int32_t>(port);
 	}
+	paf::math::v4 hitPos = info->m_line_end;
 	if (port < 2) {
 		ImeTouchInputEvent touchEv;
 		touchEv.type = static_cast<SceUInt32>(type);
 		touchEv.port = port;
 		touchEv.x = static_cast<int32_t>(hitPos.extract_x());
 		touchEv.y = static_cast<int32_t>(hitPos.extract_y());
-		ImeDispatchTouchEvent(static_cast<ImeUnitEventListener *>(this), &touchEv);
+		g_touchTracker.HandleTouchEvent(static_cast<ImeUnitEventListener *>(this), &touchEv);
 	}
 	return 0;
 }

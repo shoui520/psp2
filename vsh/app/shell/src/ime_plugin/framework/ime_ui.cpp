@@ -463,7 +463,7 @@ int32_t ImeUiController::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event
 	if (!m_open)
 		return 0;
 
-	uint32_t detail = static_cast<uint8_t>(e->m_data[0]);
+	uint32_t detail = static_cast<uint8_t>(e->GetDetail());
 	if (type == 0x10001) {
 		if (detail == 28 && ImeGetFramework()->QueryState(6) != 0)
 			Close();
@@ -603,7 +603,7 @@ void ImeUiController::Open(ImeUnit *unit)
 	m_currentUnit = unit;
 	m_open = true;
 
-	ImeCandidateView *cand = ImeCandidateView::GetInstance();
+	ImeCandidateView *cand = ImeGetCandidateView();
 	int count = m_unitPool->GetUnitCount();
 	cand->ShowLanguageIndicator(static_cast<uint32_t>(count));
 	cand->SetMode(2);
@@ -865,7 +865,7 @@ void ImeButton::SetPressedVisual(bool pressed)
 void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 {
 	ImeResource *res = ImeResource::GetInstance();
-	ImeCandidateView *cand = ImeCandidateView::GetInstance();
+	ImeCandidateView *cand = ImeGetCandidateView();
 	uint8_t evMode = ev->mode;
 	if (res == NULL || cand == NULL)
 		return;

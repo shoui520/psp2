@@ -303,7 +303,7 @@ public:
 
 	virtual int32_t HandleTouchEvent(paf::ui::Event *e)
 	{
-		uint32_t idx = static_cast<uint8_t>(e->m_data[0]);
+		uint32_t idx = static_cast<uint8_t>(e->GetDetail());
 		if (idx < 8) {
 			paf::ui::HitInfo *hit = &m_env->m_touch_hit[0][idx];
 			if (hit->m_widget == this)
@@ -386,7 +386,7 @@ public:
 		if (e != NULL) {
 			uint16_t evType = static_cast<uint16_t>(e->m_type);
 			if (evType == 17 || evType == 19) {
-				uint8_t key = static_cast<uint8_t>(e->m_data[0]);
+				uint8_t key = static_cast<uint8_t>(e->GetDetail());
 				int32_t outEvent = 0;
 				if (key == 1)
 					outEvent = 0x3000000D;
@@ -582,7 +582,7 @@ static void OnExpandButtonKeyEvent(int32_t type, paf::ui::Handler *self, paf::ui
 	if (type == 0x10001) {
 		if (panel != NULL && e != NULL) {
 			uint8_t expect = (ImeGetFramework()->QueryState(6) != 0) ? 28 : 27;
-			if (static_cast<uint8_t>(e->m_data[0]) == expect) {
+			if (static_cast<uint8_t>(e->GetDetail()) == expect) {
 				ResetPanelSelection(panel);
 				panel->SetDisplayMode(1);
 				panel->LayoutExpanded();
@@ -615,7 +615,7 @@ static void OnCollapseButtonKeyEvent(int32_t type, paf::ui::Handler *self, paf::
 	if (type == 0x10001) {
 		if (e != NULL) {
 			uint8_t expect = (ImeGetFramework()->QueryState(6) != 0) ? 28 : 27;
-			if (static_cast<uint8_t>(e->m_data[0]) == expect && panel != NULL) {
+			if (static_cast<uint8_t>(e->GetDetail()) == expect && panel != NULL) {
 				panel->Collapse();
 				panel->m_expandPanel->Hide(0.0f, 0.0f);
 			}
@@ -848,7 +848,7 @@ static void OnFocusHighlightKeyEvent(int32_t type, paf::ui::Handler *self, paf::
 		return;
 
 	uint8_t expect = (ImeGetFramework()->QueryState(6) != 0) ? 28 : 27;
-	if (static_cast<uint8_t>(e->m_data[0]) != expect)
+	if (static_cast<uint8_t>(e->GetDetail()) != expect)
 		return;
 
 	paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
