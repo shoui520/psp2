@@ -648,7 +648,7 @@ int SendOverMtp(SceSize argSize, void *argp)
 				if (written + size > readSize)
 					size = readSize - written;
 				ret = mtpWrite(&s_mtpClient, targetId, data, size, offset, NULL);
-				if (ret == MTP_SERVICE_ERROR_80540040) {
+				if (ret == MTP_SERVICE_ERROR_INCOMPLETE_TRANSFER) {
 					/* the host takes less at a time */
 					writeSize >>= 1;
 				} else {

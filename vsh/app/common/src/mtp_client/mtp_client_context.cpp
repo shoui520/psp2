@@ -42,12 +42,12 @@ int MtpClientContextMgr::Initialize(int count, SceUInt32 eventFlagBase)
 
 	if (m_tickets != NULL) {
 		MTP_CLTCNT_PRINT_ERROR(33, "already initialized\n");
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	tickets = (int *)sce_paf_malloc(sizeof(*tickets) * count);
 	if (tickets == NULL) {
 		MTP_CLTCNT_PRINT_ERROR(39, "no memory\n");
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	}
 	for (i = 0; i < count; i++)
 		tickets[i] = MTP_CLIENT_TICKET_FREE;
@@ -111,7 +111,7 @@ int MtpClientContextMgr::Create(int *id, IPMI::EventFlagInfo *eventFlag)
 	if (i == m_count) {
 		MTP_CLTCNT_PRINT_ERROR(86, "no tickets\n");
 		unlock();
-		return MTP_CLIENT_ERROR_NO_TICKET;
+		return MTP_SERVICE_ERROR_BUSY;
 	}
 	eventFlag->index = i + m_eventFlagBase;
 	serial = s_serial;
@@ -132,7 +132,7 @@ int MtpClientContextMgr::Set(int id, int requestId)
 		return 0;
 	}
 	MTP_CLTCNT_PRINT_ERROR(110, "invalid id: 0x%x\n", id);
-	return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+	return MTP_SERVICE_ERROR_INVAL;
 }
 
 int MtpClientContextMgr::Get(int id, int *requestId)
@@ -141,12 +141,12 @@ int MtpClientContextMgr::Get(int id, int *requestId)
 
 	if (MTP_CLIENT_TICKET(id) >= m_count) {
 		MTP_CLTCNT_PRINT_ERROR(121, "invalid id: 0x%x\n", id);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	ticket = m_tickets[MTP_CLIENT_TICKET(id)];
 	if (ticket == MTP_CLIENT_TICKET_FREE) {
 		MTP_CLTCNT_PRINT_ERROR(125, "invalid id: 0x%x\n", id);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	*requestId = ticket;
 	return 0;
@@ -158,11 +158,11 @@ int MtpClientContextMgr::WaitResult(IPMI::Client *client, int id, int *requestId
 
 	if (MTP_CLIENT_TICKET(id) >= m_count) {
 		MTP_CLTCNT_PRINT_ERROR(136, "invalid id: 0x%x\n", id);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	if (m_tickets[MTP_CLIENT_TICKET(id)] == MTP_CLIENT_TICKET_FREE) {
 		MTP_CLTCNT_PRINT_ERROR(140, "invalid id: 0x%x\n", id);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	ret = client->waitEventFlag(MTP_CLIENT_TICKET(id) + m_eventFlagBase,
 				    MTP_CLIENT_EVENT_RESULT,
@@ -181,7 +181,7 @@ int MtpClientContextMgr::Delete(int id)
 		return 0;
 	}
 	MTP_CLTCNT_PRINT_ERROR(162, "invalid id: 0x%x\n", id);
-	return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+	return MTP_SERVICE_ERROR_INVAL;
 }
 
 int MtpClientContextMgr::CreateSendRecvEvent(int id, IPMI::EventFlagInfo *eventFlag)
@@ -190,12 +190,12 @@ int MtpClientContextMgr::CreateSendRecvEvent(int id, IPMI::EventFlagInfo *eventF
 	if (MTP_CLIENT_TICKET(id) >= m_count) {
 		MTP_CLTCNT_PRINT_ERROR(174, "invalid id: 0x%x\n", id);
 		unlock();
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	if (m_tickets[MTP_CLIENT_TICKET(id)] == MTP_CLIENT_TICKET_FREE) {
 		MTP_CLTCNT_PRINT_ERROR(179, "invalid id: 0x%x\n", id);
 		unlock();
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	eventFlag->bitPattern = MTP_CLIENT_EVENT_SEND_RECV;
 	eventFlag->index = MTP_CLIENT_TICKET(id) + m_eventFlagBase;
@@ -209,11 +209,11 @@ int MtpClientContextMgr::WaitSendRecvResult(IPMI::Client *client, int id)
 
 	if (MTP_CLIENT_TICKET(id) >= m_count) {
 		MTP_CLTCNT_PRINT_ERROR(196, "invalid id: 0x%x\n", id);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	if (m_tickets[MTP_CLIENT_TICKET(id)] == MTP_CLIENT_TICKET_FREE) {
 		MTP_CLTCNT_PRINT_ERROR(200, "invalid id: 0x%x\n", id);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	ret = client->waitEventFlag(MTP_CLIENT_TICKET(id) + m_eventFlagBase,
 				    MTP_CLIENT_EVENT_SEND_RECV,

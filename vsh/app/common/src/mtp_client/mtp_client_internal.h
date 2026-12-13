@@ -23,9 +23,9 @@
 	sceClibPrintf("[MTP %s] Error %s(%u): " fmt, "CLIENT", __FUNCTION__, line, \
 		      ##__VA_ARGS__)
 
-/* Additional SceMtpClient error codes */
-#define MTP_CLIENT_ERROR_CANCEL			((int)0x80540108)
-#define MTP_CLIENT_ERROR_TIMEOUT		((int)0x80540109)
+/* more of the error table's MTP_SERVICE_ERROR_* codes */
+#define MTP_SERVICE_ERROR_CANCEL		((int)0x80540108)
+#define MTP_SERVICE_ERROR_TIMEOUT		((int)0x80540109)
 
 /* SceMtpService IPMI method IDs (0x12340000..0x1234008C) */
 enum MtpClientIpmiMethod {
@@ -292,55 +292,55 @@ int SendData2(MtpClient *self, int handle, const void *buf, SceSize size, SceSiz
 /* Low-level IPMI RPC stubs (mtp_client_rpc.cpp, 0x810085AC..0x8100B44F) */
 int mtpRpcGetSessionId(IPMI::Client *client, int *outSessionId);
 int mtpRpcDisableNotify(IPMI::Client *client);
-int mtpRpcBeginGetNumOfObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, int p1);
+int mtpRpcBeginGetNumOfObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int parentOhfi, int sortType);
 int mtpRpcEndGetNumOfObject(IPMI::Client *client, int reqId, int *outCount);
-int mtpRpcBeginGetObjectMetadata(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, int p1, int p2, int p3);
+int mtpRpcBeginGetObjectMetadata(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int parentOhfi, int index, int count, int sortType);
 int mtpRpcEndGetObjectMetadata(IPMI::Client *client, int reqId);
-int mtpRpcBeginImportObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, const char *s1, int p2, const char *s3, int p4);
+int mtpRpcBeginImportObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, const char *path, int pathSize, const char *name, int resume);
 int mtpRpcEndImportObject(IPMI::Client *client, int reqId, void *out8);
-int mtpRpcBeginExportObjectWithCheck(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, SceUInt64 ohfi, int p1, int p2, int p3);
+int mtpRpcBeginExportObjectWithCheck(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, SceUInt64 ohfi, int destination, int option, int check);
 int mtpRpcEndExportObject(IPMI::Client *client, int reqId);
-int mtpRpcBeginCreateHostDir(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *name, int p1, int p2);
+int mtpRpcBeginCreateHostDir(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *name, int nameSize, int parentOhfi);
 int mtpRpcEndCreateHostDir(IPMI::Client *client, int reqId, int *out4);
-int mtpRpcBeginRenameHostDir(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *name, int p1, int p2);
+int mtpRpcBeginRenameHostDir(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *name, int nameSize, int ohfi);
 int mtpRpcEndRenameHostDir(IPMI::Client *client, int reqId);
-int mtpRpcBeginMoveHostDir(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, int p1);
+int mtpRpcBeginMoveHostDir(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, int parentOhfi);
 int mtpRpcEndMoveHostDir(IPMI::Client *client, int reqId);
-int mtpRpcBeginCreateHostFile(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *name, int p1, int p2);
+int mtpRpcBeginCreateHostFile(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *name, int nameSize, int parentOhfi);
 int mtpRpcEndCreateHostFile(IPMI::Client *client, int reqId, int *out4);
-int mtpRpcBeginGetObjectThumbnail(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, int p1);
+int mtpRpcBeginGetObjectThumbnail(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, int thumbnailType);
 int mtpRpcEndGetObjectThumbnail(IPMI::Client *client, int reqId);
-int mtpRpcBeginGetObjectStatus2(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, const char *s1, int p2);
+int mtpRpcBeginGetObjectStatus2(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int parentOhfi, const char *name, int nameSize);
 int mtpRpcEndGetObjectStatus(IPMI::Client *client, int reqId);
-int mtpRpcBeginDeleteObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0);
+int mtpRpcBeginDeleteObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi);
 int mtpRpcEndDeleteObject(IPMI::Client *client, int reqId);
 int mtpRpcBeginHttpGetDataWithUrl(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *url, SceSize size, SceInt64 offset);
 int mtpRpcEndHttpGetDataWithUrl(IPMI::Client *client, int reqId);
-int mtpRpcBeginHttpGetPropertyWithUrl(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *url, int p1);
+int mtpRpcBeginHttpGetPropertyWithUrl(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const char *url, int urlSize);
 int mtpRpcEndHttpGetPropertyWithUrl(IPMI::Client *client, int reqId, void *out8, void *out16);
-int mtpRpcBeginGetSystemSetting(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0);
+int mtpRpcBeginGetSystemSetting(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int settingType);
 int mtpRpcEndGetSystemSetting(IPMI::Client *client, int reqId);
-int mtpRpcBeginSetSystemSetting(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, int p1);
+int mtpRpcBeginSetSystemSetting(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int settingType, int size);
 int mtpRpcEndSetSystemSetting(IPMI::Client *client, int reqId);
-int mtpRpcBeginGetNpAccountInfo(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0);
+int mtpRpcBeginGetNpAccountInfo(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int size);
 int mtpRpcEndGetNpAccountInfo(IPMI::Client *client, int reqId, int *out4);
-int mtpRpcBeginReadObjectWithOffset(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, SceUInt64 p1, SceUInt64 p2);
+int mtpRpcBeginReadObjectWithOffset(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, SceUInt64 offset, SceUInt64 size);
 int mtpRpcEndReadObjectWithOffset(IPMI::Client *client, int reqId);
-int mtpRpcBeginWriteObjectWithOffset(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, SceUInt64 p1, SceUInt64 p2);
+int mtpRpcBeginWriteObjectWithOffset(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, SceUInt64 offset, SceUInt64 size);
 int mtpRpcEndWriteObjectWithOffset(IPMI::Client *client, int reqId);
-int mtpRpcBeginGetHostStorageSize(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0);
+int mtpRpcBeginGetHostStorageSize(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int storageId);
 int mtpRpcEndGetHostStorageSize(IPMI::Client *client, int reqId, void *out28);
-int mtpRpcBeginCheckSameObjectExist(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, SceUInt64 p0);
+int mtpRpcBeginCheckSameObjectExist(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, SceUInt64 ohfi);
 int mtpRpcEndCheckSameObjectExist(IPMI::Client *client, int reqId, int *out4);
-int mtpRpcBeginGetTotalObjectSize(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0);
+int mtpRpcBeginGetTotalObjectSize(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int count);
 int mtpRpcEndGetTotalObjectSize(IPMI::Client *client, int reqId, int *out4, void *out8);
-int mtpRpcBeginGetSpecifiedMetadata(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, const void *list, SceSize count);
+int mtpRpcBeginGetSpecifiedMetadata(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, const void *list, SceSize count);
 int mtpRpcEndGetSpecifiedMetadata(IPMI::Client *client, int reqId);
 int mtpRpcBeginNpDrmGetRtc(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *inBuf, SceSize inSize);
 int mtpRpcEndNpDrmGetRtc(IPMI::Client *client, int reqId, void *out304, SceSize *outSize);
-int mtpRpcBeginNpDrmActivate(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, const void *inBuf, SceSize inSize);
+int mtpRpcBeginNpDrmActivate(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int retry, const void *inBuf, SceSize inSize);
 int mtpRpcEndNpDrmActivate(IPMI::Client *client, int reqId, void *out4240, SceSize *outSize, int *out2, int *out3);
-int mtpRpcBeginNpDrmDeactivate(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, const void *inBuf, SceSize inSize);
+int mtpRpcBeginNpDrmDeactivate(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int retry, const void *inBuf, SceSize inSize);
 int mtpRpcEndNpDrmDeactivate(IPMI::Client *client, int reqId, int *out0, int *out1, int *out2);
 int mtpRpcBeginNpDrmGetLicense(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *in48, const void *inBuf, SceSize inSize);
 int mtpRpcEndNpDrmGetLicense(IPMI::Client *client, int reqId, void *out516, SceSize *outSize);
@@ -355,12 +355,12 @@ int mtpRpcGetHostStatus(IPMI::Client *client, void *out104);
 int mtpRpcGetHostVersion(IPMI::Client *client, void *out36);
 int mtpRpcCancelExecution(IPMI::Client *client, int id, int session);
 int mtpRpcCheckHostReset(IPMI::Client *client, int *out4);
-int mtpRpcMarlinActivate(IPMI::Client *client, int p0, int *out0, int *out1);
-int mtpRpcMarlinDeactivate(IPMI::Client *client, int p0, int *out0, int *out1);
-int mtpRpcMarlinLicenseMove(IPMI::Client *client, const char *str, int p0, int p1, int *out4);
-int mtpRpcMarlinLicenseCopy(IPMI::Client *client, const char *str, int p0, int p1, int *out4);
-int mtpRpcMarlinLicenseCheck(IPMI::Client *client, const char *str, int p0, int p1, int *out4);
-int mtpRpcMarlinSharedInfoAcq(IPMI::Client *client, const char *str, int p0, int *out4);
+int mtpRpcMarlinActivate(IPMI::Client *client, int request, int *result, int *status);
+int mtpRpcMarlinDeactivate(IPMI::Client *client, int request, int *result, int *status);
+int mtpRpcMarlinLicenseMove(IPMI::Client *client, const char *path, int option, int flags, int *result);
+int mtpRpcMarlinLicenseCopy(IPMI::Client *client, const char *path, int option, int flags, int *result);
+int mtpRpcMarlinLicenseCheck(IPMI::Client *client, const char *path, int option, int flags, int *result);
+int mtpRpcMarlinSharedInfoAcq(IPMI::Client *client, const char *path, int option, int *result);
 int mtpRpcAddObjectData(IPMI::Client *client, const void *in1329, void *out8);
 int mtpRpcRemoveObjectData(IPMI::Client *client, SceUInt64 ohfi);
 int mtpRpcGetObjectData(IPMI::Client *client, SceUInt64 ohfi, void *out1329);
@@ -394,38 +394,38 @@ int mtpRpcGetCapability(IPMI::Client *client, int capId, void *out32);
 int mtpRpcSetCmaActive(IPMI::Client *client, int active);
 int mtpRpcStartConsoleInfo(IPMI::Client *client, int *out4);
 int mtpRpcBeginSendConsoleInfoData(IPMI::Client *client, void *outBuf, SceSize bufSize, SceSize *outSize);
-int mtpRpcEndSendConsoleInfoData(IPMI::Client *client, int p0);
+int mtpRpcEndSendConsoleInfoData(IPMI::Client *client, int result);
 int mtpRpcCancelConsoleInfo(IPMI::Client *client);
 int mtpRpcBeginRpcNetOperation(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *inBuf, SceSize inSize);
 int mtpRpcEndRpcNetOperation(IPMI::Client *client, int reqId, void *out1024, SceSize *outSize);
-int mtpRpcBeginRpcNetOperationSend(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0);
+int mtpRpcBeginRpcNetOperationSend(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int dataSize);
 int mtpRpcEndRpcNetOperationSend(IPMI::Client *client, int reqId, void *out1024, SceSize *outSize);
 int mtpRpcBeginRpcNetOperationRecv(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *inBuf, SceSize inSize);
 int mtpRpcEndRpcNetOperationRecv(IPMI::Client *client, int reqId);
-int mtpRpcCheckAborted(IPMI::Client *client, int p0, int p1, int p2, int *out4);
-int mtpRpcBeginSearchObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, const char *str, int p2);
-int mtpRpcEndSearchObject(IPMI::Client *client, int reqId, int *out0, int *out1);
-int mtpRpcBeginConnectToHost(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *in200, int p1);
+int mtpRpcCheckAborted(IPMI::Client *client, int funcId, int id, int flags, int *outResult);
+int mtpRpcBeginSearchObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, const char *name, int searchFlags);
+int mtpRpcEndSearchObject(IPMI::Client *client, int reqId, int *result, int *status);
+int mtpRpcBeginConnectToHost(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *host, int mode);
 int mtpRpcEndConnectToHost(IPMI::Client *client, int reqId);
 int mtpRpcStopInterfaceAlt(IPMI::Client *client);
 int mtpRpcBeginHandover(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, const void *in16);
 int mtpRpcEndHandover(IPMI::Client *client, int reqId);
 int mtpRpcGetDeviceId(IPMI::Client *client, void *out16);
-int mtpRpcPauseExportObject(IPMI::Client *client, int p0, int p1);
+int mtpRpcPauseExportObject(IPMI::Client *client, int requestId, int session);
 int mtpRpcBeginResumeExportObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev);
 int mtpRpcEndResumeExportObject(IPMI::Client *client, int reqId);
-int mtpRpcBeginResumeImportObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int p0, SceUInt64 p1, SceUInt64 p2, const char *str);
+int mtpRpcBeginResumeImportObject(IPMI::Client *client, int *reqId, const IPMI::EventFlagInfo *ev, int ohfi, SceUInt64 offset, SceUInt64 size, const char *path);
 int mtpRpcEndResumeImportObject(IPMI::Client *client, int reqId, void *out8);
 int mtpRpcBeginLargeBuffer(IPMI::Client *client);
 int mtpRpcEndLargeBuffer(IPMI::Client *client);
 int mtpRpcSetBgCopyFlag(IPMI::Client *client, int flag);
 int mtpRpcSendSessionInfo(IPMI::Client *client);
-int mtpRpcBgCopyRequestTask(IPMI::Client *client, int p0, SceUInt64 p1, const char *str, void *out1024);
+int mtpRpcBgCopyRequestTask(IPMI::Client *client, int type, SceUInt64 size, const char *name, void *out1024);
 int mtpRpcBgCopyEndTask(IPMI::Client *client);
-int mtpRpcBgCopySetTaskInfo(IPMI::Client *client, int p0, const char *str, int p1, int p2, int p3, int p4);
-int mtpRpcBgCopyWriteData(IPMI::Client *client, const void *buf, SceSize size, int p0);
-int mtpRpcBgCopyReadData(IPMI::Client *client, void *outBuf, int p0, SceSize size, int p1, SceSize *outRead);
+int mtpRpcBgCopySetTaskInfo(IPMI::Client *client, int status, const char *path, int progress, int copiedCount, int totalCount, int remainingTime);
+int mtpRpcBgCopyWriteData(IPMI::Client *client, const void *buf, SceSize size, int option);
+int mtpRpcBgCopyReadData(IPMI::Client *client, void *outBuf, int request, SceSize size, int option, SceSize *outRead);
 int mtpRpcBgCopyGetTaskInfo(IPMI::Client *client, int *out4, void *out1024);
-int mtpRpcBgCopyNotifyTask(IPMI::Client *client, int p0, int p1, SceUInt64 p2, const char *str, int p3, int p4, int p5, int p6, int p7);
+int mtpRpcBgCopyNotifyTask(IPMI::Client *client, int notification, int type, SceUInt64 size, const char *name, int status, int progress, int doneCount, int totalCount, int remainingTime);
 
 #endif

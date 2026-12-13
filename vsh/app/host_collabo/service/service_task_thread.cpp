@@ -97,7 +97,7 @@ int ServiceTaskThread::ThreadEntry(SceSize args, void *argp)
 	do {
 		paf::thread::Sleep(100);
 		ret = SceMtpClient_310B7721(self->m_mtpClient);
-		if (ret == MTP_CLIENT_ERROR_INVALID_ARGUMENT)
+		if (ret == MTP_SERVICE_ERROR_INVAL)
 			continue;
 		if (ret == 0) {
 			SceSize bufSize = 256;

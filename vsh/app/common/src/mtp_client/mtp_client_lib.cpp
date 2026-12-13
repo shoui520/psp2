@@ -60,7 +60,7 @@ struct MtpClientMsg {
 /* what BeginHttpGetDataWithUrl sends ahead of the URL */
 struct HttpGetDataParam {
 	SceSize size;
-	int reserved;		/* PLACEHOLDER: not set */
+	int reserved;		/* never set: SceMtpClient sends the padding before offset as it is */
 	SceInt64 offset;
 };
 
@@ -140,7 +140,7 @@ int MtpClient::finalizeClient(void)
 int MtpClient::Bgdl_81137ADE(void)
 {
 	if (m_client == NULL || m_callbackClient == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	Bgdl_811385E8(m_client);
 	Bgdl_811385E8(m_callbackClient);
 	m_contexts.Finalize();
@@ -165,14 +165,14 @@ int MtpClient::initializeClient(IPMI::Client **client, IPMI::Client::Config conf
 	int ret;
 
 	if (client == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (*client != NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 	ipmi = NULL;
 	mem = sce_paf_malloc(IPMI::Client::getBufferSize(&config));
 	if (mem == NULL) {
 		MTP_CLIENT_PRINT_ERROR(211, "no memory\n");
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	}
 	ret = IPMI::Client::create(&ipmi, &config, this, mem);
 	if (ret != 0) {
@@ -198,7 +198,7 @@ int MtpClient::initializeClient(IPMI::Client **client, IPMI::Client::Config conf
 int MtpClient::Bgdl_81137C7C(IPMI::Client::Config *config, int callback)
 {
 	if (config == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (callback != 0) {
 		sce_paf_strncpy(config->serviceName, "SceMtpServiceCa", sizeof(config->serviceName));
 	} else {
@@ -228,7 +228,7 @@ inline int MtpClient::startObserver(SceKernelThreadOptParam *opt, MtpClient **ar
 					opt);
 	if (*thread < 0) {
 		finalizeClient();
-		return MTP_CLIENT_ERROR_THREAD;
+		return MTP_SERVICE_ERROR_FATAL;
 	}
 	m_observerThread = *thread;
 	m_observerRunning = 1;
@@ -238,7 +238,7 @@ inline int MtpClient::startObserver(SceKernelThreadOptParam *opt, MtpClient **ar
 		sceKernelDeleteThread(m_observerThread);
 		m_observerThread = -1;
 		finalizeClient();
-		ret = MTP_CLIENT_ERROR_THREAD;
+		ret = MTP_SERVICE_ERROR_FATAL;
 	}
 	return ret;
 }
@@ -295,7 +295,7 @@ int MtpClient::Bgdl_81138068(int handle, int mode)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	ret = m_contexts.Get(handle, &requestId);
 	if (ret < 0)
 		return ret;
@@ -312,9 +312,9 @@ int MtpClient::BeginHttpGetDataWithUrl(const char *url, SceSize size, SceInt64 o
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (handle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	ret = m_contexts.Create(&id, &eventFlag);
 	if (ret < 0)
 		return ret;
@@ -337,7 +337,7 @@ int MtpClient::EndHttpGetDataWithUrl(int handle)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (m_ended == 0 && m_contexts.Get(handle, &requestId) >= 0) {
 		m_ended = 1;
 		Bgdl_811387A8(m_client, requestId, 0x2001);
@@ -347,9 +347,9 @@ int MtpClient::EndHttpGetDataWithUrl(int handle)
 	if (ret < 0)
 		return ret;
 	ret = Bgdl_811386B8(m_client, resultId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A) {
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED) {
 		MTP_CLIENT_PRINT_ERROR(1102, "EndHttpGetDataWithUrl failed: 0x%x\n", ret);
-		if (ret == MTP_SERVICE_ERROR_80540040 || ret == MTP_SERVICE_ERROR_80540016)
+		if (ret == MTP_SERVICE_ERROR_INCOMPLETE_TRANSFER || ret == MTP_SERVICE_ERROR_HOST_DISCONNECTED)
 			ret = SCE_NET_ERROR_EIPADDRCHANGED;
 	}
 	m_contexts.Delete(handle);
@@ -364,9 +364,9 @@ int MtpClient::BeginGetSystemSetting(int settingType, int *handle)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (handle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	ret = m_contexts.Create(&id, &eventFlag);
 	if (ret < 0)
 		return ret;
@@ -389,7 +389,7 @@ int MtpClient::EndGetSystemSetting(int handle)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (m_ended == 0 && m_contexts.Get(handle, &requestId) >= 0) {
 		m_ended = 1;
 		Bgdl_811387A8(m_client, requestId, 0x2001);
@@ -399,7 +399,7 @@ int MtpClient::EndGetSystemSetting(int handle)
 	if (ret < 0)
 		return ret;
 	ret = rpcEndGetSystemSetting(m_client, resultId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		MTP_CLIENT_PRINT_ERROR(1227, "EndGetSystemSetting failed: 0x%x\n", ret);
 	m_contexts.Delete(handle);
 	return ret;
@@ -413,9 +413,9 @@ int MtpClient::BeginSetSystemSetting(int settingType, SceSize size, int *handle)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (handle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	ret = m_contexts.Create(&id, &eventFlag);
 	if (ret < 0)
 		return ret;
@@ -436,13 +436,13 @@ int MtpClient::EndSetSystemSetting(int handle)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	resultId = -1;
 	ret = m_contexts.WaitResult(m_client, handle, &resultId);
 	if (ret < 0)
 		return ret;
 	ret = rpcEndSetSystemSetting(m_client, resultId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		MTP_CLIENT_PRINT_ERROR(1285, "EndSetSystemSetting failed: 0x%x\n", ret);
 	m_contexts.Delete(handle);
 	return ret;
@@ -456,9 +456,9 @@ int MtpClient::BeginGetNpAccountInfo(SceSize size, int *handle)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (handle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	ret = m_contexts.Create(&id, &eventFlag);
 	if (ret < 0)
 		return ret;
@@ -480,14 +480,14 @@ int MtpClient::EndGetNpAccountInfo(int handle, int *outError)
 	int ret;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	resultId = -1;
 	ret = m_contexts.WaitResult(m_client, handle, &resultId);
 	if (ret < 0)
 		return ret;
 	ret = rpcEndGetNpAccountInfo(m_client, resultId, &serverError);
 	if (ret < 0) {
-		if (ret != MTP_SERVICE_ERROR_8054001A)
+		if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 			MTP_CLIENT_PRINT_ERROR(1344, "EndGetNpAccountInfo failed: 0x%x, 0x%x\n",
 					       ret, serverError);
 		if (outError != NULL)
@@ -510,7 +510,7 @@ int MtpClient::RecvData(int handle, void *buf, SceSize size, SceSize *received,
 	int wait;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	ret = m_contexts.Get(handle, &requestId);
 	if (ret < 0)
 		return ret;
@@ -550,7 +550,7 @@ int MtpClient::RecvData(int handle, void *buf, SceSize size, SceSize *received,
 		return wait;
 	}
 	ret = Bgdl_8113874A(m_client, recvRequestId, buf, received, remaining);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_80540014)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_TERMINATED)
 		MTP_CLIENT_PRINT_ERROR(2027, "EndRecvData failed: 0x%x\n", ret);
 	return ret;
 }
@@ -568,7 +568,7 @@ int MtpClient::SendData(int handle, const void *buf, SceSize size, SceSize *sent
 	int wait;
 
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	ret = m_contexts.Get(handle, &requestId);
 	if (ret < 0)
 		return ret;
@@ -615,7 +615,7 @@ int MtpClient::SendData(int handle, const void *buf, SceSize size, SceSize *sent
 int MtpClient::Bgdl_81138432(MtpClientStatus *status)
 {
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return Bgdl_811387FC(m_client, status);
 }
 
@@ -625,7 +625,7 @@ int MtpClient::Bgdl_8113844A(int handle)
 	int ret;
 
 	if (m_callbackClient == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	ret = m_contexts.Get(handle, &requestId);
 	if (ret < 0)
 		return ret;
@@ -635,28 +635,28 @@ int MtpClient::Bgdl_8113844A(int handle)
 int MtpClient::Bgdl_81138498(int *mode)
 {
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return Bgdl_811388A0(m_client, mode);
 }
 
 int MtpClient::GetNetHost(MtpClientNetHost *host)
 {
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return rpcGetNetHost(m_client, host);
 }
 
 int MtpClient::Bgdl_811384AE(int arg)
 {
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return Bgdl_811388F0(m_client, arg);
 }
 
 int MtpClient::Bgdl_811384C4(void)
 {
 	if (m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return Bgdl_81138940(m_client);
 }
 

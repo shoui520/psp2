@@ -13,38 +13,32 @@
 #define MTP_SERVICE_ERROR_NOT_EXIST	((int)0x80540025)
 #define MTP_HTTP_REMAP_ERROR		((int)0x804101A3)
 
+/* a copy the background copy service is asked for or told about (av_content_handler's names) */
 struct MtpBgCopyTaskReq {
-	int f0;
-	int pad4;
-	SceUInt64 f8;
-	int f10;
-	paf::string path;
+	int type;			/* the kind of content */
+	SceUInt64 size;			/* bytes left to copy */
+	int status;			/* an error to report, else 0 */
+	paf::string name;
+	int progress;			/* in tenths */
+	int doneCount;
+	int totalCount;
+	int remainingTime;
 };
 
+/* the copy the background copy service runs */
 struct MtpBgCopyTaskInfo {
 	int type;
-	paf::string path;
+	paf::string path;		/* the folder its contents go to */
 };
 
+/* what the background copy service is told about the copy it runs (host_collabo's names) */
 struct MtpBgCopySetInfo {
-	int f0;
+	int status;
 	paf::string path;
-	int f10;
-	int f14;
-	int f18;
-	int f1c;
-};
-
-struct MtpBgCopyNotifyInfo {
-	int f0;
-	int pad4;
-	SceUInt64 f8;
-	int f10;
-	paf::string path;
-	int f20;
-	int f24;
-	int f28;
-	int f2c;
+	int progress;
+	int copiedCount;
+	int totalCount;
+	int remainingTime;
 };
 
 static int observerThreadEntry(SceSize args, void *argp);
@@ -86,7 +80,7 @@ static __attribute__((noinline)) int finalizeClient(MtpClient *self)
 extern "C" int SceMtpClient_8313A28C(MtpClient *self)
 {
 	if (self->m_client == NULL || self->m_callbackClient == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	mtpRpcDisableNotify(self->m_client);
 	mtpRpcDisableNotify(self->m_callbackClient);
 	self->m_contexts.Finalize();
@@ -126,9 +120,9 @@ static __attribute__((noinline)) int initializeClient(MtpClient *self,
 						      IPMI::Client::Config config)
 {
 	if (outClient == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (*outClient != NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 
 	IPMI::Client *client = NULL;
 	SceSize bufSize = IPMI::Client::getBufferSize(&config);
@@ -136,7 +130,7 @@ static __attribute__((noinline)) int initializeClient(MtpClient *self,
 	if (mem == NULL) {
 		sceClibPrintf("[MTP %s] Error %s(%u): no memory\n",
 			      "CLIENT", "initializeClient", 211);
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	}
 
 	int ret = IPMI::Client::create(&client, &config, self, mem);
@@ -172,7 +166,7 @@ static __attribute__((noinline)) int initClientConfig(MtpClient *self,
 {
 	(void)self;
 	if (config == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	if (isCallback != 0) {
 		sce_paf_strncpy(config->serviceName, "SceMtpServiceCa", 16);
@@ -204,7 +198,7 @@ static inline int startObserver(MtpClient *self)
 	thid = sceKernelCreateThread("SceMtpStatusObserver", observerThreadEntry, 89, 0x8000U, 0, 0, &opt);
 	if (thid < 0) {
 		finalizeClient(self);
-		return MTP_CLIENT_ERROR_THREAD;
+		return MTP_SERVICE_ERROR_FATAL;
 	}
 	self->m_observerThread = thid;
 	self->m_observerRunning = 1;
@@ -214,7 +208,7 @@ static inline int startObserver(MtpClient *self)
 		sceKernelDeleteThread(self->m_observerThread);
 		self->m_observerThread = -1;
 		finalizeClient(self);
-		ret = MTP_CLIENT_ERROR_THREAD;
+		ret = MTP_SERVICE_ERROR_FATAL;
 	}
 	return ret;
 }
@@ -270,9 +264,9 @@ extern "C" int SceMtpClient_99E4CEED(MtpClient *self)
 extern "C" int SceMtpClient_C15D8AAB(MtpClient *self, void *listener)
 {
 	if (listener == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (self->m_listeners[0] != NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 	self->m_listeners[0] = static_cast<MtpClientEventListener *>(listener);
 	return 0;
 }
@@ -281,18 +275,18 @@ extern "C" int SceMtpClient_C15D8AAB(MtpClient *self, void *listener)
 extern "C" int SceMtpClient_D0C57E1A(MtpClient *self)
 {
 	if (self->m_listeners[0] == NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 	self->m_listeners[0] = NULL;
 	return 0;
 }
 
 /* 0x81000702 */
-extern "C" int SceMtpClient_B59EF409(MtpClient *self, int p0, int p1, int *outHandle)
+extern "C" int SceMtpClient_B59EF409(MtpClient *self, int parentOhfi, int sortType, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -301,7 +295,7 @@ extern "C" int SceMtpClient_B59EF409(MtpClient *self, int p0, int p1, int *outHa
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetNumOfObject(self->m_client, &reqId, &ev, p0, p1);
+	ret = mtpRpcBeginGetNumOfObject(self->m_client, &reqId, &ev, parentOhfi, sortType);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -317,7 +311,7 @@ extern "C" int SceMtpClient_B59EF409(MtpClient *self, int p0, int p1, int *outHa
 extern "C" int SceMtpClient_91EE6358(MtpClient *self, int handle, int *outCount)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -332,7 +326,7 @@ extern "C" int SceMtpClient_91EE6358(MtpClient *self, int handle, int *outCount)
 			*outCount = count;
 		return ret;
 	}
-	if (ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetNumOfObject failed: 0x%x\n",
 			      "CLIENT", "EndGetNumOfObject", 418, ret);
 	self->m_contexts.Delete(handle);
@@ -340,13 +334,13 @@ extern "C" int SceMtpClient_91EE6358(MtpClient *self, int handle, int *outCount)
 }
 
 /* 0x8100086C */
-extern "C" int SceMtpClient_D560E789(MtpClient *self, int p0, int p1, int p2, int p3,
+extern "C" int SceMtpClient_D560E789(MtpClient *self, int parentOhfi, int index, int count, int sortType,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -355,7 +349,7 @@ extern "C" int SceMtpClient_D560E789(MtpClient *self, int p0, int p1, int p2, in
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetObjectMetadata(self->m_client, &reqId, &ev, p0, p1, p2, p3);
+	ret = mtpRpcBeginGetObjectMetadata(self->m_client, &reqId, &ev, parentOhfi, index, count, sortType);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -372,7 +366,7 @@ extern "C" int SceMtpClient_D560E789(MtpClient *self, int p0, int p1, int p2, in
 extern "C" int SceMtpClient_041DE727(MtpClient *self, int handle, int result)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId;
 	int ret = self->m_contexts.Get(handle, &reqId);
@@ -387,7 +381,7 @@ extern "C" int SceMtpClient_041DE727(MtpClient *self, int handle, int result)
 extern "C" int SceMtpClient_76323C27(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -403,7 +397,7 @@ extern "C" int SceMtpClient_76323C27(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndGetObjectMetadata(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetObjectMetadata failed: 0x%x\n",
 			      "CLIENT", "EndGetObjectMetadata", 485, ret);
 	self->m_contexts.Delete(handle);
@@ -411,13 +405,13 @@ extern "C" int SceMtpClient_76323C27(MtpClient *self, int handle)
 }
 
 /* 0x81000A46 */
-extern "C" int SceMtpClient_5D58CAC8(MtpClient *self, int p0, const char *s1, int p2,
-				     int *outHandle, const char *s3, int p4)
+extern "C" int SceMtpClient_5D58CAC8(MtpClient *self, int ohfi, const char *path, int pathSize,
+				     int *outHandle, const char *name, int resume)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -426,10 +420,10 @@ extern "C" int SceMtpClient_5D58CAC8(MtpClient *self, int p0, const char *s1, in
 		return ret;
 
 	int reqId;
-	if (s3 != NULL)
-		ret = mtpRpcBeginImportObject(self->m_client, &reqId, &ev, p0, s1, p2, s3, p4);
+	if (name != NULL)
+		ret = mtpRpcBeginImportObject(self->m_client, &reqId, &ev, ohfi, path, pathSize, name, resume);
 	else
-		ret = mtpRpcBeginImportObject(self->m_client, &reqId, &ev, p0, s1, p2, "", p4);
+		ret = mtpRpcBeginImportObject(self->m_client, &reqId, &ev, ohfi, path, pathSize, "", resume);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -445,7 +439,7 @@ extern "C" int SceMtpClient_5D58CAC8(MtpClient *self, int p0, const char *s1, in
 extern "C" int SceMtpClient_5A91E79A(MtpClient *self, int handle, SceUInt64 *outOhfi)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -460,7 +454,7 @@ extern "C" int SceMtpClient_5A91E79A(MtpClient *self, int handle, SceUInt64 *out
 			*outOhfi = ohfi;
 		return ret;
 	}
-	if (ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndImportObject failed: 0x%x\n",
 			      "CLIENT", "EndImportObject", 551, ret);
 	self->m_contexts.Delete(handle);
@@ -468,13 +462,13 @@ extern "C" int SceMtpClient_5A91E79A(MtpClient *self, int handle, SceUInt64 *out
 }
 
 /* 0x81000BF6 */
-extern "C" int SceMtpClient_4CFAD42B(MtpClient *self, SceUInt64 ohfi, int p1, int p2,
-				     int *outHandle, int p3)
+extern "C" int SceMtpClient_4CFAD42B(MtpClient *self, SceUInt64 ohfi, int destination, int option,
+				     int *outHandle, int check)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -483,7 +477,7 @@ extern "C" int SceMtpClient_4CFAD42B(MtpClient *self, SceUInt64 ohfi, int p1, in
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginExportObjectWithCheck(self->m_client, &reqId, &ev, ohfi, p1, p2, p3);
+	ret = mtpRpcBeginExportObjectWithCheck(self->m_client, &reqId, &ev, ohfi, destination, option, check);
 	if (ret < 0) {
 		sceClibPrintf("[MTP %s] Error %s(%u): BeginExportObjectWithCheck failed: 0x%x\n",
 			      "CLIENT", "BeginExportObjectWithCheck", 586, ret);
@@ -499,7 +493,7 @@ extern "C" int SceMtpClient_4CFAD42B(MtpClient *self, SceUInt64 ohfi, int p1, in
 extern "C" int SceMtpClient_7146806F(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -507,7 +501,7 @@ extern "C" int SceMtpClient_7146806F(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndExportObject(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_PAUSED && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_PAUSED && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndExportObject failed: 0x%x\n",
 			      "CLIENT", "EndExportObject", 617, ret);
 	self->m_contexts.Delete(handle);
@@ -515,13 +509,13 @@ extern "C" int SceMtpClient_7146806F(MtpClient *self, int handle)
 }
 
 /* 0x81000D66 */
-extern "C" int SceMtpClient_48C9F280(MtpClient *self, const char *name, int p1, int p2,
+extern "C" int SceMtpClient_48C9F280(MtpClient *self, const char *name, int nameSize, int parentOhfi,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -530,7 +524,7 @@ extern "C" int SceMtpClient_48C9F280(MtpClient *self, const char *name, int p1, 
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginCreateHostDir(self->m_client, &reqId, &ev, name, p1, p2);
+	ret = mtpRpcBeginCreateHostDir(self->m_client, &reqId, &ev, name, nameSize, parentOhfi);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -546,7 +540,7 @@ extern "C" int SceMtpClient_48C9F280(MtpClient *self, const char *name, int p1, 
 extern "C" int SceMtpClient_302DD6F9(MtpClient *self, int handle, int *outOhfi)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -561,7 +555,7 @@ extern "C" int SceMtpClient_302DD6F9(MtpClient *self, int handle, int *outOhfi)
 			*outOhfi = ohfi;
 		return ret;
 	}
-	if (ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndCreateHostDir failed: 0x%x\n",
 			      "CLIENT", "EndCreateHostDir", 676, ret);
 	self->m_contexts.Delete(handle);
@@ -569,13 +563,13 @@ extern "C" int SceMtpClient_302DD6F9(MtpClient *self, int handle, int *outOhfi)
 }
 
 /* 0x81000EDC */
-extern "C" int SceMtpClient_5F67E346(MtpClient *self, const char *name, int p1, int p2,
+extern "C" int SceMtpClient_5F67E346(MtpClient *self, const char *name, int nameSize, int ohfi,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -584,7 +578,7 @@ extern "C" int SceMtpClient_5F67E346(MtpClient *self, const char *name, int p1, 
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginRenameHostDir(self->m_client, &reqId, &ev, name, p1, p2);
+	ret = mtpRpcBeginRenameHostDir(self->m_client, &reqId, &ev, name, nameSize, ohfi);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -600,7 +594,7 @@ extern "C" int SceMtpClient_5F67E346(MtpClient *self, const char *name, int p1, 
 extern "C" int SceMtpClient_8BEA9700(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -608,7 +602,7 @@ extern "C" int SceMtpClient_8BEA9700(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndRenameHostDir(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndRenameHostDir failed: 0x%x\n",
 			      "CLIENT", "EndRenameHostDir", 738, ret);
 	self->m_contexts.Delete(handle);
@@ -616,12 +610,12 @@ extern "C" int SceMtpClient_8BEA9700(MtpClient *self, int handle)
 }
 
 /* 0x81001038 */
-extern "C" int SceMtpClient_009B1959(MtpClient *self, int p0, int p1, int *outHandle)
+extern "C" int SceMtpClient_009B1959(MtpClient *self, int ohfi, int parentOhfi, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -630,7 +624,7 @@ extern "C" int SceMtpClient_009B1959(MtpClient *self, int p0, int p1, int *outHa
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginMoveHostDir(self->m_client, &reqId, &ev, p0, p1);
+	ret = mtpRpcBeginMoveHostDir(self->m_client, &reqId, &ev, ohfi, parentOhfi);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -646,7 +640,7 @@ extern "C" int SceMtpClient_009B1959(MtpClient *self, int p0, int p1, int *outHa
 extern "C" int SceMtpClient_56159D40(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -654,7 +648,7 @@ extern "C" int SceMtpClient_56159D40(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndMoveHostDir(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndMoveHostDir failed: 0x%x\n",
 			      "CLIENT", "EndMoveHostDir", 796, ret);
 	self->m_contexts.Delete(handle);
@@ -662,13 +656,13 @@ extern "C" int SceMtpClient_56159D40(MtpClient *self, int handle)
 }
 
 /* 0x81001188 */
-extern "C" int SceMtpClient_25FA91E0(MtpClient *self, const char *name, int p1, int p2,
+extern "C" int SceMtpClient_25FA91E0(MtpClient *self, const char *name, int nameSize, int parentOhfi,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -677,7 +671,7 @@ extern "C" int SceMtpClient_25FA91E0(MtpClient *self, const char *name, int p1, 
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginCreateHostFile(self->m_client, &reqId, &ev, name, p1, p2);
+	ret = mtpRpcBeginCreateHostFile(self->m_client, &reqId, &ev, name, nameSize, parentOhfi);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -693,7 +687,7 @@ extern "C" int SceMtpClient_25FA91E0(MtpClient *self, const char *name, int p1, 
 extern "C" int SceMtpClient_A17E7303(MtpClient *self, int handle, int *outOhfi)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -708,7 +702,7 @@ extern "C" int SceMtpClient_A17E7303(MtpClient *self, int handle, int *outOhfi)
 			*outOhfi = ohfi;
 		return ret;
 	}
-	if (ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndCreateHostFile failed: 0x%x\n",
 			      "CLIENT", "EndCreateHostFile", 855, ret);
 	self->m_contexts.Delete(handle);
@@ -716,12 +710,12 @@ extern "C" int SceMtpClient_A17E7303(MtpClient *self, int handle, int *outOhfi)
 }
 
 /* 0x810012FE */
-extern "C" int SceMtpClient_A1567EB4(MtpClient *self, int p0, int p1, int *outHandle)
+extern "C" int SceMtpClient_A1567EB4(MtpClient *self, int ohfi, int thumbnailType, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -730,7 +724,7 @@ extern "C" int SceMtpClient_A1567EB4(MtpClient *self, int p0, int p1, int *outHa
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetObjectThumbnail(self->m_client, &reqId, &ev, p0, p1);
+	ret = mtpRpcBeginGetObjectThumbnail(self->m_client, &reqId, &ev, ohfi, thumbnailType);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -747,7 +741,7 @@ extern "C" int SceMtpClient_A1567EB4(MtpClient *self, int p0, int p1, int *outHa
 extern "C" int SceMtpClient_E8592D2B(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -763,7 +757,7 @@ extern "C" int SceMtpClient_E8592D2B(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndGetObjectThumbnail(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_NO_THUMBNAIL && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_NO_THUMBNAIL && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetObjectThumbnail failed: 0x%x\n",
 			      "CLIENT", "EndGetObjectThumbnail", 922, ret);
 	self->m_contexts.Delete(handle);
@@ -771,13 +765,13 @@ extern "C" int SceMtpClient_E8592D2B(MtpClient *self, int handle)
 }
 
 /* 0x81001484 */
-extern "C" int SceMtpClient_BD00B140(MtpClient *self, int p0, const char *s1, int p2,
+extern "C" int SceMtpClient_BD00B140(MtpClient *self, int parentOhfi, const char *name, int nameSize,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -786,7 +780,7 @@ extern "C" int SceMtpClient_BD00B140(MtpClient *self, int p0, const char *s1, in
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetObjectStatus2(self->m_client, &reqId, &ev, p0, s1, p2);
+	ret = mtpRpcBeginGetObjectStatus2(self->m_client, &reqId, &ev, parentOhfi, name, nameSize);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -803,7 +797,7 @@ extern "C" int SceMtpClient_BD00B140(MtpClient *self, int p0, const char *s1, in
 extern "C" int SceMtpClient_38855715(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -819,7 +813,7 @@ extern "C" int SceMtpClient_38855715(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndGetObjectStatus(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetObjectStatus failed: 0x%x\n",
 			      "CLIENT", "EndGetObjectStatus", 983, ret);
 	self->m_contexts.Delete(handle);
@@ -827,12 +821,12 @@ extern "C" int SceMtpClient_38855715(MtpClient *self, int handle)
 }
 
 /* 0x8100160C */
-extern "C" int SceMtpClient_13F702BF(MtpClient *self, int p0, int *outHandle)
+extern "C" int SceMtpClient_13F702BF(MtpClient *self, int ohfi, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -841,7 +835,7 @@ extern "C" int SceMtpClient_13F702BF(MtpClient *self, int p0, int *outHandle)
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginDeleteObject(self->m_client, &reqId, &ev, p0);
+	ret = mtpRpcBeginDeleteObject(self->m_client, &reqId, &ev, ohfi);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -857,7 +851,7 @@ extern "C" int SceMtpClient_13F702BF(MtpClient *self, int p0, int *outHandle)
 extern "C" int SceMtpClient_F7AC9BB2(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -865,7 +859,7 @@ extern "C" int SceMtpClient_F7AC9BB2(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndDeleteObject(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndDeleteObject failed: 0x%x\n",
 			      "CLIENT", "EndDeleteObject", 1041, ret);
 	self->m_contexts.Delete(handle);
@@ -877,9 +871,9 @@ extern "C" int SceMtpClient_ED1009CB(MtpClient *self, const char *url, SceSize s
 				     SceInt64 offset, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -905,7 +899,7 @@ extern "C" int SceMtpClient_ED1009CB(MtpClient *self, const char *url, SceSize s
 extern "C" int SceMtpClient_9BE13016(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -921,10 +915,10 @@ extern "C" int SceMtpClient_9BE13016(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndHttpGetDataWithUrl(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A) {
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED) {
 		sceClibPrintf("[MTP %s] Error %s(%u): EndHttpGetDataWithUrl failed: 0x%x\n",
 			      "CLIENT", "EndHttpGetDataWithUrl", 1102, ret);
-		if (ret == MTP_SERVICE_ERROR_80540040 || ret == MTP_SERVICE_ERROR_80540016)
+		if (ret == MTP_SERVICE_ERROR_INCOMPLETE_TRANSFER || ret == MTP_SERVICE_ERROR_HOST_DISCONNECTED)
 			ret = MTP_HTTP_REMAP_ERROR;
 	}
 	self->m_contexts.Delete(handle);
@@ -932,12 +926,12 @@ extern "C" int SceMtpClient_9BE13016(MtpClient *self, int handle)
 }
 
 /* 0x81001902 */
-extern "C" int SceMtpClient_9FBD0560(MtpClient *self, const char *url, int p1, int *outHandle)
+extern "C" int SceMtpClient_9FBD0560(MtpClient *self, const char *url, int urlSize, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -946,7 +940,7 @@ extern "C" int SceMtpClient_9FBD0560(MtpClient *self, const char *url, int p1, i
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginHttpGetPropertyWithUrl(self->m_client, &reqId, &ev, url, p1);
+	ret = mtpRpcBeginHttpGetPropertyWithUrl(self->m_client, &reqId, &ev, url, urlSize);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -962,7 +956,7 @@ extern "C" int SceMtpClient_9FBD0560(MtpClient *self, const char *url, int p1, i
 extern "C" int SceMtpClient_6053FA22(MtpClient *self, int handle, void *out8, void *out16)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -970,7 +964,7 @@ extern "C" int SceMtpClient_6053FA22(MtpClient *self, int handle, void *out8, vo
 		return ret;
 
 	ret = mtpRpcEndHttpGetPropertyWithUrl(self->m_client, reqId, out8, out16);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndHttpGetPropertyWithUrl failed: 0x%x\n",
 			      "CLIENT", "EndHttpGetPropertyWithUrl", 1166, ret);
 	self->m_contexts.Delete(handle);
@@ -978,12 +972,12 @@ extern "C" int SceMtpClient_6053FA22(MtpClient *self, int handle, void *out8, vo
 }
 
 /* 0x81001A62 */
-extern "C" int SceMtpClient_3BD81AD9(MtpClient *self, int p0, int *outHandle)
+extern "C" int SceMtpClient_3BD81AD9(MtpClient *self, int settingType, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -992,7 +986,7 @@ extern "C" int SceMtpClient_3BD81AD9(MtpClient *self, int p0, int *outHandle)
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetSystemSetting(self->m_client, &reqId, &ev, p0);
+	ret = mtpRpcBeginGetSystemSetting(self->m_client, &reqId, &ev, settingType);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1009,7 +1003,7 @@ extern "C" int SceMtpClient_3BD81AD9(MtpClient *self, int p0, int *outHandle)
 extern "C" int SceMtpClient_F68A4C8D(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -1025,7 +1019,7 @@ extern "C" int SceMtpClient_F68A4C8D(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndGetSystemSetting(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetSystemSetting failed: 0x%x\n",
 			      "CLIENT", "EndGetSystemSetting", 1227, ret);
 	self->m_contexts.Delete(handle);
@@ -1033,12 +1027,12 @@ extern "C" int SceMtpClient_F68A4C8D(MtpClient *self, int handle)
 }
 
 /* 0x81001BDA */
-extern "C" int SceMtpClient_CBA778A1(MtpClient *self, int p0, int p1, int *outHandle)
+extern "C" int SceMtpClient_CBA778A1(MtpClient *self, int settingType, int size, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1047,7 +1041,7 @@ extern "C" int SceMtpClient_CBA778A1(MtpClient *self, int p0, int p1, int *outHa
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginSetSystemSetting(self->m_client, &reqId, &ev, p0, p1);
+	ret = mtpRpcBeginSetSystemSetting(self->m_client, &reqId, &ev, settingType, size);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1063,7 +1057,7 @@ extern "C" int SceMtpClient_CBA778A1(MtpClient *self, int p0, int p1, int *outHa
 extern "C" int SceMtpClient_64B12F0C(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1071,7 +1065,7 @@ extern "C" int SceMtpClient_64B12F0C(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndSetSystemSetting(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndSetSystemSetting failed: 0x%x\n",
 			      "CLIENT", "EndSetSystemSetting", 1285, ret);
 	self->m_contexts.Delete(handle);
@@ -1079,12 +1073,12 @@ extern "C" int SceMtpClient_64B12F0C(MtpClient *self, int handle)
 }
 
 /* 0x81001D2A */
-extern "C" int SceMtpClient_C2AE9036(MtpClient *self, int p0, int *outHandle)
+extern "C" int SceMtpClient_C2AE9036(MtpClient *self, int size, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1093,7 +1087,7 @@ extern "C" int SceMtpClient_C2AE9036(MtpClient *self, int p0, int *outHandle)
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetNpAccountInfo(self->m_client, &reqId, &ev, p0);
+	ret = mtpRpcBeginGetNpAccountInfo(self->m_client, &reqId, &ev, size);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1109,7 +1103,7 @@ extern "C" int SceMtpClient_C2AE9036(MtpClient *self, int p0, int *outHandle)
 extern "C" int SceMtpClient_33BBDBF5(MtpClient *self, int handle, int *outErr)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1119,7 +1113,7 @@ extern "C" int SceMtpClient_33BBDBF5(MtpClient *self, int handle, int *outErr)
 	int npErr;
 	ret = mtpRpcEndGetNpAccountInfo(self->m_client, reqId, &npErr);
 	if (ret < 0) {
-		if (ret != MTP_SERVICE_ERROR_8054001A)
+		if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 			sceClibPrintf("[MTP %s] Error %s(%u): EndGetNpAccountInfo failed: 0x%x, 0x%x\n",
 				      "CLIENT", "EndGetNpAccountInfo", 1344, ret, npErr);
 		if (outErr != NULL)
@@ -1130,13 +1124,13 @@ extern "C" int SceMtpClient_33BBDBF5(MtpClient *self, int handle, int *outErr)
 }
 
 /* 0x81001E8C */
-extern "C" int SceMtpClient_E59BD57C(MtpClient *self, int p0, SceUInt64 p1, SceUInt64 p2,
+extern "C" int SceMtpClient_E59BD57C(MtpClient *self, int ohfi, SceUInt64 offset, SceUInt64 size,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1145,7 +1139,7 @@ extern "C" int SceMtpClient_E59BD57C(MtpClient *self, int p0, SceUInt64 p1, SceU
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginReadObjectWithOffset(self->m_client, &reqId, &ev, p0, p1, p2);
+	ret = mtpRpcBeginReadObjectWithOffset(self->m_client, &reqId, &ev, ohfi, offset, size);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1162,7 +1156,7 @@ extern "C" int SceMtpClient_E59BD57C(MtpClient *self, int p0, SceUInt64 p1, SceU
 extern "C" int SceMtpClient_FD780F8B(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -1178,7 +1172,7 @@ extern "C" int SceMtpClient_FD780F8B(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndReadObjectWithOffset(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndReadObjectWithOffset failed: 0x%x\n",
 			      "CLIENT", "EndReadObjectWithOffset", 1408, ret);
 	self->m_contexts.Delete(handle);
@@ -1186,13 +1180,13 @@ extern "C" int SceMtpClient_FD780F8B(MtpClient *self, int handle)
 }
 
 /* 0x81002016 */
-extern "C" int SceMtpClient_4F90EE05(MtpClient *self, int p0, SceUInt64 p1, SceUInt64 p2,
+extern "C" int SceMtpClient_4F90EE05(MtpClient *self, int ohfi, SceUInt64 offset, SceUInt64 size,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1201,7 +1195,7 @@ extern "C" int SceMtpClient_4F90EE05(MtpClient *self, int p0, SceUInt64 p1, SceU
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginWriteObjectWithOffset(self->m_client, &reqId, &ev, p0, p1, p2);
+	ret = mtpRpcBeginWriteObjectWithOffset(self->m_client, &reqId, &ev, ohfi, offset, size);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1217,7 +1211,7 @@ extern "C" int SceMtpClient_4F90EE05(MtpClient *self, int p0, SceUInt64 p1, SceU
 extern "C" int SceMtpClient_81C63E0D(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1225,7 +1219,7 @@ extern "C" int SceMtpClient_81C63E0D(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndWriteObjectWithOffset(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndWriteObjectWithOffset failed: 0x%x\n",
 			      "CLIENT", "EndWriteObjectWithOffset", 1464, ret);
 	self->m_contexts.Delete(handle);
@@ -1233,12 +1227,12 @@ extern "C" int SceMtpClient_81C63E0D(MtpClient *self, int handle)
 }
 
 /* 0x81002174 */
-extern "C" int SceMtpClient_D637EAE2(MtpClient *self, int p0, int *outHandle)
+extern "C" int SceMtpClient_D637EAE2(MtpClient *self, int storageId, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1247,7 +1241,7 @@ extern "C" int SceMtpClient_D637EAE2(MtpClient *self, int p0, int *outHandle)
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetHostStorageSize(self->m_client, &reqId, &ev, p0);
+	ret = mtpRpcBeginGetHostStorageSize(self->m_client, &reqId, &ev, storageId);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1263,9 +1257,9 @@ extern "C" int SceMtpClient_D637EAE2(MtpClient *self, int p0, int *outHandle)
 extern "C" int SceMtpClient_6F043EE9(MtpClient *self, int handle, void *out28)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out28 == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1273,7 +1267,7 @@ extern "C" int SceMtpClient_6F043EE9(MtpClient *self, int handle, void *out28)
 		return ret;
 
 	ret = mtpRpcEndGetHostStorageSize(self->m_client, reqId, out28);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetHostStorageSize failed: 0x%x\n",
 			      "CLIENT", "EndGetHostStorageSize", 1524, ret);
 	self->m_contexts.Delete(handle);
@@ -1281,12 +1275,12 @@ extern "C" int SceMtpClient_6F043EE9(MtpClient *self, int handle, void *out28)
 }
 
 /* 0x810022CC */
-extern "C" int SceMtpClient_916ABAE8(MtpClient *self, SceUInt64 p0, int *outHandle)
+extern "C" int SceMtpClient_916ABAE8(MtpClient *self, SceUInt64 ohfi, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1295,7 +1289,7 @@ extern "C" int SceMtpClient_916ABAE8(MtpClient *self, SceUInt64 p0, int *outHand
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginCheckSameObjectExist(self->m_client, &reqId, &ev, p0);
+	ret = mtpRpcBeginCheckSameObjectExist(self->m_client, &reqId, &ev, ohfi);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1311,7 +1305,7 @@ extern "C" int SceMtpClient_916ABAE8(MtpClient *self, SceUInt64 p0, int *outHand
 extern "C" int SceMtpClient_8B80B696(MtpClient *self, int handle, int *outExist)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1323,7 +1317,7 @@ extern "C" int SceMtpClient_8B80B696(MtpClient *self, int handle, int *outExist)
 	if (ret >= 0) {
 		if (outExist != NULL)
 			*outExist = exist;
-	} else if (ret != MTP_SERVICE_ERROR_NOT_EXIST && ret != MTP_SERVICE_ERROR_8054001A) {
+	} else if (ret != MTP_SERVICE_ERROR_NOT_EXIST && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED) {
 		sceClibPrintf("[MTP %s] Error %s(%u): EndCheckSameObjectExist failed: 0x%x\n",
 			      "CLIENT", "EndCheckSameObjectExist", 1583, ret);
 	}
@@ -1335,9 +1329,9 @@ extern "C" int SceMtpClient_8B80B696(MtpClient *self, int handle, int *outExist)
 extern "C" int SceMtpClient_7B05E3FD(MtpClient *self, int handle, int *out4, void *out8)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out4 == NULL || out8 == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -1353,7 +1347,7 @@ extern "C" int SceMtpClient_7B05E3FD(MtpClient *self, int handle, int *out4, voi
 		return ret;
 
 	ret = mtpRpcEndGetTotalObjectSize(self->m_client, reqId, out4, out8);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetTotalObjectSize failed: 0x%x\n",
 			      "CLIENT", "EndGetTotalObjectSize", 1656, ret);
 	self->m_contexts.Delete(handle);
@@ -1390,7 +1384,7 @@ static __attribute__((noinline)) int sendChunkData(MtpClient *self, int handle,
 				mtpRpcSetDataPhaseResult(self->m_client, abortReqId,
 							 MTP_DATA_PHASE_ERROR);
 			}
-			return MTP_CLIENT_ERROR_THREAD;
+			return MTP_SERVICE_ERROR_FATAL;
 		}
 		size -= sent;
 		ptr += sent;
@@ -1403,9 +1397,9 @@ extern "C" int SceMtpClient_3828F8D2(MtpClient *self, const void *list, SceSize 
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1438,13 +1432,13 @@ extern "C" int SceMtpClient_3828F8D2(MtpClient *self, const void *list, SceSize 
 }
 
 /* 0x810026E8 */
-extern "C" int SceMtpClient_0ADF80E0(MtpClient *self, int p0, const void *list, SceSize count,
+extern "C" int SceMtpClient_0ADF80E0(MtpClient *self, int ohfi, const void *list, SceSize count,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1453,7 +1447,7 @@ extern "C" int SceMtpClient_0ADF80E0(MtpClient *self, int p0, const void *list, 
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginGetSpecifiedMetadata(self->m_client, &reqId, &ev, p0, list, count);
+	ret = mtpRpcBeginGetSpecifiedMetadata(self->m_client, &reqId, &ev, ohfi, list, count);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1470,7 +1464,7 @@ extern "C" int SceMtpClient_0ADF80E0(MtpClient *self, int p0, const void *list, 
 extern "C" int SceMtpClient_A0607634(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	if (self->m_ended == 0) {
 		int reqId;
@@ -1486,7 +1480,7 @@ extern "C" int SceMtpClient_A0607634(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndGetSpecifiedMetadata(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndGetSpecifiedObjectMetadata failed: 0x%x\n",
 			      "CLIENT", "EndGetSpecifiedObjectMetadata", 1717, ret);
 	self->m_contexts.Delete(handle);
@@ -1498,9 +1492,9 @@ extern "C" int SceMtpClient_BE451FA4(MtpClient *self, const void *inBuf, SceSize
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1525,9 +1519,9 @@ extern "C" int SceMtpClient_BE451FA4(MtpClient *self, const void *inBuf, SceSize
 extern "C" int SceMtpClient_F7DA2EA7(MtpClient *self, int handle, void *out304, SceSize *outSize)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out304 == NULL || outSize == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1535,7 +1529,7 @@ extern "C" int SceMtpClient_F7DA2EA7(MtpClient *self, int handle, void *out304, 
 		return ret;
 
 	ret = mtpRpcEndNpDrmGetRtc(self->m_client, reqId, out304, outSize);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndNpDrmGetRtc failed: 0x%x\n",
 			      "CLIENT", "EndNpDrmGetRtc", 1777, ret);
 	self->m_contexts.Delete(handle);
@@ -1543,13 +1537,13 @@ extern "C" int SceMtpClient_F7DA2EA7(MtpClient *self, int handle, void *out304, 
 }
 
 /* 0x810029C6 */
-extern "C" int SceMtpClient_9920926A(MtpClient *self, int p0, const void *inBuf, SceSize inSize,
+extern "C" int SceMtpClient_9920926A(MtpClient *self, int retry, const void *inBuf, SceSize inSize,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1558,7 +1552,7 @@ extern "C" int SceMtpClient_9920926A(MtpClient *self, int p0, const void *inBuf,
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginNpDrmActivate(self->m_client, &reqId, &ev, p0, inBuf, inSize);
+	ret = mtpRpcBeginNpDrmActivate(self->m_client, &reqId, &ev, retry, inBuf, inSize);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1575,9 +1569,9 @@ extern "C" int SceMtpClient_1EA892F7(MtpClient *self, int handle, void *out4240,
 				     SceSize *outSize, int *out2, int *out3)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out4240 == NULL || outSize == NULL || out2 == NULL || out3 == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1585,7 +1579,7 @@ extern "C" int SceMtpClient_1EA892F7(MtpClient *self, int handle, void *out4240,
 		return ret;
 
 	ret = mtpRpcEndNpDrmActivate(self->m_client, reqId, out4240, outSize, out2, out3);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndNpDrmActivate failed: 0x%x\n",
 			      "CLIENT", "EndNpDrmActivate", 1837, ret);
 	self->m_contexts.Delete(handle);
@@ -1593,13 +1587,13 @@ extern "C" int SceMtpClient_1EA892F7(MtpClient *self, int handle, void *out4240,
 }
 
 /* 0x81002B4A */
-extern "C" int SceMtpClient_97C8E4A1(MtpClient *self, int p0, const void *inBuf, SceSize inSize,
+extern "C" int SceMtpClient_97C8E4A1(MtpClient *self, int retry, const void *inBuf, SceSize inSize,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1608,7 +1602,7 @@ extern "C" int SceMtpClient_97C8E4A1(MtpClient *self, int p0, const void *inBuf,
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginNpDrmDeactivate(self->m_client, &reqId, &ev, p0, inBuf, inSize);
+	ret = mtpRpcBeginNpDrmDeactivate(self->m_client, &reqId, &ev, retry, inBuf, inSize);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -1624,9 +1618,9 @@ extern "C" int SceMtpClient_97C8E4A1(MtpClient *self, int p0, const void *inBuf,
 extern "C" int SceMtpClient_4E2FECCD(MtpClient *self, int handle, int *out0, int *out1, int *out2)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out0 == NULL || out1 == NULL || out2 == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1634,7 +1628,7 @@ extern "C" int SceMtpClient_4E2FECCD(MtpClient *self, int handle, int *out0, int
 		return ret;
 
 	ret = mtpRpcEndNpDrmDeactivate(self->m_client, reqId, out0, out1, out2);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndNpDrmDeactivate failed: 0x%x\n",
 			      "CLIENT", "EndNpDrmDeactivate", 1897, ret);
 	self->m_contexts.Delete(handle);
@@ -1646,9 +1640,9 @@ extern "C" int SceMtpClient_BFB9E02B(MtpClient *self, const void *in48, const vo
 				     SceSize inSize, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL || in48 == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -1673,9 +1667,9 @@ extern "C" int SceMtpClient_BFB9E02B(MtpClient *self, const void *in48, const vo
 extern "C" int SceMtpClient_0FF15EF8(MtpClient *self, int handle, void *out516, SceSize *outSize)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out516 == NULL || outSize == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -1683,7 +1677,7 @@ extern "C" int SceMtpClient_0FF15EF8(MtpClient *self, int handle, void *out516, 
 		return ret;
 
 	ret = mtpRpcEndNpDrmGetLicense(self->m_client, reqId, out516, outSize);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndNpDrmGetLicense failed: 0x%x\n",
 			      "CLIENT", "EndNpDrmGetLicense", 1957, ret);
 	self->m_contexts.Delete(handle);
@@ -1720,7 +1714,7 @@ extern "C" int RecvData2(MtpClient *self, int handle, void *buf, SceSize size, S
 	int ret;
 
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	ret = self->m_contexts.Get(handle, &reqId);
 	if (ret < 0)
 		return ret;
@@ -1814,7 +1808,7 @@ extern "C" int RecvData2(MtpClient *self, int handle, void *buf, SceSize size, S
 						    outRemaining);
 
 			if (ret >= 0) {
-				if (err == MTP_SERVICE_ERROR_NO_MORE_DATA) {
+				if (err == MTP_SERVICE_ERROR_NO_DATA) {
 					ret = 0;
 					*outRecv = total;
 				} else if (err >= 0) {
@@ -1853,7 +1847,7 @@ extern "C" int SendData2(MtpClient *self, int handle, const void *buf, SceSize s
 	int ret;
 
 	if (self->m_client == NULL) {
-		result = MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		result = MTP_SERVICE_ERROR_NOTINIT;
 		return result;
 	}
 	if (self->m_contexts.Get(handle, &reqId) < 0)
@@ -1926,7 +1920,7 @@ extern "C" int SendData2(MtpClient *self, int handle, const void *buf, SceSize s
 			break;
 		}
 		if (*outSent != MTP_DATA2_CHUNK) {
-			ret = MTP_CLIENT_ERROR_THREAD;
+			ret = MTP_SERVICE_ERROR_FATAL;
 			sceClibPrintf("[MTP %s] Error %s(%u): EndSendData failed: 0x%x\n",
 				      "CLIENT", "SendData2", 2352, ret);
 			break;
@@ -1978,7 +1972,7 @@ extern "C" int SceMtpClient_C4CDB80A(MtpClient *self, int handle, void *buf, Sce
 				     SceSize *outRecv, SceUInt64 *outRemaining)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId;
 	int ret = self->m_contexts.Get(handle, &reqId);
@@ -2030,7 +2024,7 @@ extern "C" int SceMtpClient_C4CDB80A(MtpClient *self, int handle, void *buf, Sce
 	}
 
 	ret = mtpRpcEndRecvData(self->m_client, xferReqId, buf, outRecv, outRemaining);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_80540014)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_TERMINATED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndRecvData failed: 0x%x\n",
 			      "CLIENT", "RecvData", 2027, ret);
 	return ret;
@@ -2041,7 +2035,7 @@ extern "C" int SceMtpClient_2E21C90B(MtpClient *self, int handle, const void *bu
 				     SceSize *outSent, SceUInt64 *outRemaining)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId;
 	int ret = self->m_contexts.Get(handle, &reqId);
@@ -2102,7 +2096,7 @@ extern "C" int SceMtpClient_2E21C90B(MtpClient *self, int handle, const void *bu
 extern "C" int SceMtpClient_84B9E2B5(MtpClient *self, int handle, void *out24)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId;
 	int ret = self->m_contexts.Get(handle, &reqId);
@@ -2115,7 +2109,7 @@ extern "C" int SceMtpClient_84B9E2B5(MtpClient *self, int handle, void *out24)
 extern "C" int SceMtpClient_BF23FD43(MtpClient *self, void *out104)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetHostStatus(self->m_client, out104);
 }
 
@@ -2123,7 +2117,7 @@ extern "C" int SceMtpClient_BF23FD43(MtpClient *self, void *out104)
 extern "C" int SceMtpClient_B0C21E0C(MtpClient *self, void *out36)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetHostVersion(self->m_client, out36);
 }
 
@@ -2131,7 +2125,7 @@ extern "C" int SceMtpClient_B0C21E0C(MtpClient *self, void *out36)
 extern "C" int SceMtpClient_6AF22A07(MtpClient *self, int handle)
 {
 	if (self->m_callbackClient == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId;
 	int ret = self->m_contexts.Get(handle, &reqId);
@@ -2144,65 +2138,65 @@ extern "C" int SceMtpClient_6AF22A07(MtpClient *self, int handle)
 extern "C" int SceMtpClient_9C1F2B96(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (out4 == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	return mtpRpcCheckHostReset(self->m_client, out4);
 }
 
 /* 0x810032A0 */
-extern "C" int SceMtpClient_F1D7DF6A(MtpClient *self, int p0, int *out0, int *out1)
+extern "C" int SceMtpClient_F1D7DF6A(MtpClient *self, int request, int *result, int *status)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcMarlinActivate(self->m_client, p0, out0, out1);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcMarlinActivate(self->m_client, request, result, status);
 }
 
 /* 0x810032B6 */
-extern "C" int SceMtpClient_39FD740C(MtpClient *self, int p0, int *out0, int *out1)
+extern "C" int SceMtpClient_39FD740C(MtpClient *self, int request, int *result, int *status)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcMarlinDeactivate(self->m_client, p0, out0, out1);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcMarlinDeactivate(self->m_client, request, result, status);
 }
 
 /* 0x810032CC */
-extern "C" int SceMtpClient_AA493244(MtpClient *self, const char *str, int p0, int p1, int *out4)
+extern "C" int SceMtpClient_AA493244(MtpClient *self, const char *path, int option, int flags, int *result)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcMarlinLicenseMove(self->m_client, str, p0, p1, out4);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcMarlinLicenseMove(self->m_client, path, option, flags, result);
 }
 
 /* 0x810032EE */
-extern "C" int SceMtpClient_EDE2B35C(MtpClient *self, const char *str, int p0, int p1, int *out4)
+extern "C" int SceMtpClient_EDE2B35C(MtpClient *self, const char *path, int option, int flags, int *result)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcMarlinLicenseCopy(self->m_client, str, p0, p1, out4);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcMarlinLicenseCopy(self->m_client, path, option, flags, result);
 }
 
 /* 0x81003310 */
-extern "C" int SceMtpClient_5D0B186B(MtpClient *self, const char *str, int p0, int p1, int *out4)
+extern "C" int SceMtpClient_5D0B186B(MtpClient *self, const char *path, int option, int flags, int *result)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcMarlinLicenseCheck(self->m_client, str, p0, p1, out4);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcMarlinLicenseCheck(self->m_client, path, option, flags, result);
 }
 
 /* 0x81003332 */
-extern "C" int SceMtpClient_916AB0C9(MtpClient *self, const char *str, int p0, int *out4)
+extern "C" int SceMtpClient_916AB0C9(MtpClient *self, const char *path, int option, int *result)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcMarlinSharedInfoAcq(self->m_client, str, p0, out4);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcMarlinSharedInfoAcq(self->m_client, path, option, result);
 }
 
 /* 0x81003348 */
 extern "C" int SceMtpClient_0B691312(MtpClient *self, const void *in1329, void *out8)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcAddObjectData(self->m_client, in1329, out8);
 }
 
@@ -2210,7 +2204,7 @@ extern "C" int SceMtpClient_0B691312(MtpClient *self, const void *in1329, void *
 extern "C" int SceMtpClient_3D16DCB7(MtpClient *self, SceUInt64 ohfi)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcRemoveObjectData(self->m_client, ohfi);
 }
 
@@ -2218,7 +2212,7 @@ extern "C" int SceMtpClient_3D16DCB7(MtpClient *self, SceUInt64 ohfi)
 extern "C" int SceMtpClient_566A3331(MtpClient *self, SceUInt64 ohfi, void *out1329)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetObjectData(self->m_client, ohfi, out1329);
 }
 
@@ -2226,7 +2220,7 @@ extern "C" int SceMtpClient_566A3331(MtpClient *self, SceUInt64 ohfi, void *out1
 extern "C" int SceMtpClient_2AC9277A(MtpClient *self, const char *path, void *out8)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcFindObjectByPath(self->m_client, path, out8);
 }
 
@@ -2234,7 +2228,7 @@ extern "C" int SceMtpClient_2AC9277A(MtpClient *self, const char *path, void *ou
 extern "C" int SceMtpClient_CE97EADE(MtpClient *self, SceUInt64 ohfi, const void *in306)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcUpdateObjectData(self->m_client, ohfi, in306);
 }
 
@@ -2242,7 +2236,7 @@ extern "C" int SceMtpClient_CE97EADE(MtpClient *self, SceUInt64 ohfi, const void
 extern "C" int SceMtpClient_171023EA(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcResetStorage(self->m_client);
 }
 
@@ -2250,7 +2244,7 @@ extern "C" int SceMtpClient_171023EA(MtpClient *self)
 extern "C" int SceMtpClient_77A32E52(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetCurrentInterface(self->m_client, out4);
 }
 
@@ -2258,7 +2252,7 @@ extern "C" int SceMtpClient_77A32E52(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_D3DE318D(MtpClient *self, int mode)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcStartInterface(self->m_client, mode);
 }
 
@@ -2266,7 +2260,7 @@ extern "C" int SceMtpClient_D3DE318D(MtpClient *self, int mode)
 extern "C" int SceMtpClient_2090F18E(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcStopInterface(self->m_client);
 }
 
@@ -2274,7 +2268,7 @@ extern "C" int SceMtpClient_2090F18E(MtpClient *self)
 extern "C" int SceMtpClient_EFC0794A(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcIsStarted(self->m_client, out4);
 }
 
@@ -2282,7 +2276,7 @@ extern "C" int SceMtpClient_EFC0794A(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_9AF1B427(MtpClient *self, int mode)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcSwitchUsbMode(self->m_client, mode);
 }
 
@@ -2290,7 +2284,7 @@ extern "C" int SceMtpClient_9AF1B427(MtpClient *self, int mode)
 extern "C" int SceMtpClient_6409CD0F(MtpClient *self, int *outState)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return SceMtpClient_2D784D2F(self->m_client, outState);
 }
 
@@ -2298,7 +2292,7 @@ extern "C" int SceMtpClient_6409CD0F(MtpClient *self, int *outState)
 extern "C" int SceMtpClient_7383EC49(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetPublicStatus(self->m_client, out4);
 }
 
@@ -2306,7 +2300,7 @@ extern "C" int SceMtpClient_7383EC49(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_51AC1C9D(MtpClient *self, int capId, void *out32)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetCapability(self->m_client, capId, out32);
 }
 
@@ -2314,7 +2308,7 @@ extern "C" int SceMtpClient_51AC1C9D(MtpClient *self, int capId, void *out32)
 extern "C" int SceMtpClient_54FD4700(MtpClient *self, int active)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcSetCmaActive(self->m_client, active);
 }
 
@@ -2322,7 +2316,7 @@ extern "C" int SceMtpClient_54FD4700(MtpClient *self, int active)
 extern "C" int SceMtpClient_B69C2081(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcStartHostDiscovery(self->m_client);
 }
 
@@ -2330,7 +2324,7 @@ extern "C" int SceMtpClient_B69C2081(MtpClient *self)
 extern "C" int SceMtpClient_FD3F7F71(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcStopHostDiscovery(self->m_client);
 }
 
@@ -2338,7 +2332,7 @@ extern "C" int SceMtpClient_FD3F7F71(MtpClient *self)
 extern "C" int SceMtpClient_60CC8042(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetHostDiscoveryState(self->m_client, out4);
 }
 
@@ -2346,7 +2340,7 @@ extern "C" int SceMtpClient_60CC8042(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_B4097DE2(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetNumDiscoveredHosts(self->m_client, out4);
 }
 
@@ -2354,7 +2348,7 @@ extern "C" int SceMtpClient_B4097DE2(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_F1E562CB(MtpClient *self, int idx, void *out200)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetDiscoveredHost(self->m_client, idx, out200);
 }
 
@@ -2363,7 +2357,7 @@ extern "C" int SceMtpClient_FCEBB14C(MtpClient *self, const void *in200,
 				     MtpClientEventListener *listener)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	int ret = mtpRpcStartNetRegister(self->m_client, in200);
 	if (ret == 0)
 		self->m_listeners[1] = listener;
@@ -2374,7 +2368,7 @@ extern "C" int SceMtpClient_FCEBB14C(MtpClient *self, const void *in200,
 extern "C" int SceMtpClient_A93340CA(MtpClient *self, const void *in8)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcSendNetRegisterPin(self->m_client, in8);
 }
 
@@ -2382,7 +2376,7 @@ extern "C" int SceMtpClient_A93340CA(MtpClient *self, const void *in8)
 extern "C" int SceMtpClient_656178D1(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	int ret = mtpRpcStopNetRegister(self->m_client);
 	self->m_listeners[1] = NULL;
 	return ret;
@@ -2392,7 +2386,7 @@ extern "C" int SceMtpClient_656178D1(MtpClient *self)
 extern "C" int SceMtpClient_6D71BBD2(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetNumRegisteredHosts(self->m_client, out4);
 }
 
@@ -2400,7 +2394,7 @@ extern "C" int SceMtpClient_6D71BBD2(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_6C381167(MtpClient *self, int idx, void *out200)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetRegisteredHost(self->m_client, idx, out200);
 }
 
@@ -2408,7 +2402,7 @@ extern "C" int SceMtpClient_6C381167(MtpClient *self, int idx, void *out200)
 extern "C" int SceMtpClient_C6798CBE(MtpClient *self, const void *in200)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcUnregisterHost(self->m_client, in200);
 }
 
@@ -2416,7 +2410,7 @@ extern "C" int SceMtpClient_C6798CBE(MtpClient *self, const void *in200)
 extern "C" int SceMtpClient_C948D975(MtpClient *self, const void *in200, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcIsHostOnline(self->m_client, in200, out4);
 }
 
@@ -2424,7 +2418,7 @@ extern "C" int SceMtpClient_C948D975(MtpClient *self, const void *in200, int *ou
 extern "C" int SceMtpClient_4EFD945B(MtpClient *self, const void *in200, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcIsHostRegistered(self->m_client, in200, out4);
 }
 
@@ -2432,7 +2426,7 @@ extern "C" int SceMtpClient_4EFD945B(MtpClient *self, const void *in200, int *ou
 extern "C" int SceMtpClient_2580EB16(MtpClient *self, const void *in200)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcAssignHost(self->m_client, in200);
 }
 
@@ -2440,7 +2434,7 @@ extern "C" int SceMtpClient_2580EB16(MtpClient *self, const void *in200)
 extern "C" int SceMtpClient_6ADD7B54(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcUnassignHost(self->m_client);
 }
 
@@ -2448,7 +2442,7 @@ extern "C" int SceMtpClient_6ADD7B54(MtpClient *self)
 extern "C" int SceMtpClient_58CFD938(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcIsHostAssigned(self->m_client, out4);
 }
 
@@ -2456,15 +2450,15 @@ extern "C" int SceMtpClient_58CFD938(MtpClient *self, int *out4)
 extern "C" int SceMtpClient_406E3F0E(MtpClient *self, void *out200)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetAssignedHost(self->m_client, out200);
 }
 
 /* 0x8100362A */
-extern "C" int SceMtpClient_402A9AAE(MtpClient *self, const void *in200, int p1)
+extern "C" int SceMtpClient_402A9AAE(MtpClient *self, const void *host, int mode)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	IPMI::EventFlagInfo ev;
@@ -2473,7 +2467,7 @@ extern "C" int SceMtpClient_402A9AAE(MtpClient *self, const void *in200, int p1)
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginConnectToHost(self->m_client, &reqId, &ev, in200, p1);
+	ret = mtpRpcBeginConnectToHost(self->m_client, &reqId, &ev, host, mode);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		int waitReqId = -1;
@@ -2499,7 +2493,7 @@ extern "C" int SceMtpClient_402A9AAE(MtpClient *self, const void *in200, int p1)
 extern "C" int SceMtpClient_0456BF30(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcStopInterfaceAlt(self->m_client);
 }
 
@@ -2507,7 +2501,7 @@ extern "C" int SceMtpClient_0456BF30(MtpClient *self)
 extern "C" int SceMtpClient_AA2F9599(MtpClient *self, const void *in16)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	IPMI::EventFlagInfo ev;
@@ -2523,7 +2517,7 @@ extern "C" int SceMtpClient_AA2F9599(MtpClient *self, const void *in16)
 		ret = self->m_contexts.WaitResult(self->m_client, handle, &waitReqId);
 		if (ret >= 0) {
 			ret = mtpRpcEndHandover(self->m_client, waitReqId);
-			if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): EndHandover failed: 0x%x\n",
 					      "CLIENT", "NetMtpHandover", 5781, ret);
 		} else {
@@ -2542,7 +2536,7 @@ extern "C" int SceMtpClient_AA2F9599(MtpClient *self, const void *in16)
 extern "C" int SceMtpClient_42ED91E1(MtpClient *self, void *out16)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcGetDeviceId(self->m_client, out16);
 }
 
@@ -2550,7 +2544,7 @@ extern "C" int SceMtpClient_42ED91E1(MtpClient *self, void *out16)
 extern "C" int SceMtpClient_B62AE7A2(MtpClient *self, int *out4)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcStartConsoleInfo(self->m_client, out4);
 }
 
@@ -2559,16 +2553,16 @@ extern "C" int SceMtpClient_BB38FFFC(MtpClient *self, void *outBuf, SceSize bufS
 				     SceSize *outSize)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcBeginSendConsoleInfoData(self->m_client, outBuf, bufSize, outSize);
 }
 
 /* 0x8100389C */
-extern "C" int SceMtpClient_3B7F84F1(MtpClient *self, int p0)
+extern "C" int SceMtpClient_3B7F84F1(MtpClient *self, int result)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcEndSendConsoleInfoData(self->m_client, p0);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcEndSendConsoleInfoData(self->m_client, result);
 }
 
 /* 0x810038B2 */
@@ -2578,13 +2572,13 @@ extern "C" int SceMtpClient_D47C33B5(MtpClient *self)
 }
 
 /* 0x81007CDC */
-extern "C" int SceMtpClient_FDDEF602(MtpClient *self, int p0, const char *str, int p2,
+extern "C" int SceMtpClient_FDDEF602(MtpClient *self, int ohfi, const char *name, int searchFlags,
 				     int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -2593,7 +2587,7 @@ extern "C" int SceMtpClient_FDDEF602(MtpClient *self, int p0, const char *str, i
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginSearchObject(self->m_client, &reqId, &ev, p0, str, p2);
+	ret = mtpRpcBeginSearchObject(self->m_client, &reqId, &ev, ohfi, name, searchFlags);
 	if (ret >= 0) {
 		self->m_contexts.Set(handle, reqId);
 		*outHandle = handle;
@@ -2606,29 +2600,29 @@ extern "C" int SceMtpClient_FDDEF602(MtpClient *self, int p0, const char *str, i
 }
 
 /* 0x81007D9A */
-extern "C" int SceMtpClient_8D80C937(MtpClient *self, int handle, int *out0, int *out1)
+extern "C" int SceMtpClient_8D80C937(MtpClient *self, int handle, int *result, int *status)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	if (out0 == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
+	if (result == NULL)
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
 	if (ret < 0)
 		return ret;
 
-	int val0 = 0;
-	int val1 = -1;
-	ret = mtpRpcEndSearchObject(self->m_client, reqId, &val0, &val1);
+	int searchResult = 0;
+	int searchStatus = -1;
+	ret = mtpRpcEndSearchObject(self->m_client, reqId, &searchResult, &searchStatus);
 	if (ret >= 0) {
 		self->m_contexts.Delete(handle);
-		*out0 = val0;
-		if (out1 != NULL)
-			*out1 = val1;
+		*result = searchResult;
+		if (status != NULL)
+			*status = searchStatus;
 		return ret;
 	}
-	if (ret != MTP_SERVICE_ERROR_8054001A) {
+	if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED) {
 		const char *errStr = SceMtpClient_B31B725B(self, static_cast<SceUInt32>(ret));
 		sceClibPrintf("[MTP %s] Error %s(%u): EndSearchObject failed: 0x%x(%s)\n",
 			      "CLIENT", "EndSearchObject", 5670, ret, errStr);
@@ -2641,7 +2635,7 @@ extern "C" int SceMtpClient_8D80C937(MtpClient *self, int handle, int *out0, int
 extern "C" int SceMtpClient_38241E4E(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId;
 	int ret = self->m_contexts.Get(handle, &reqId);
@@ -2649,7 +2643,7 @@ extern "C" int SceMtpClient_38241E4E(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcPauseExportObject(self->m_client, reqId, self->m_session);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): PauseExportObject failed: 0x%x\n",
 			      "CLIENT", "PauseExportObject", 5816, ret);
 	return ret;
@@ -2662,7 +2656,7 @@ extern "C" int SceMtpClient_6A9B661B(MtpClient *self, void *buf, SceSize bufSize
 	if (buf == NULL || bufSize == 0 || outSize == NULL) {
 		sceClibPrintf("[MTP %s] Error %s(%u): Invalid args\n",
 			      "CLIENT", "GetMsgFromServer", 6027);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	return self->m_client->getMsg(1, buf, outSize, bufSize, timeout);
 }
@@ -2671,9 +2665,9 @@ extern "C" int SceMtpClient_6A9B661B(MtpClient *self, void *buf, SceSize bufSize
 extern "C" int SceMtpClient_618CB42D(MtpClient *self, int *outHandle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -2698,7 +2692,7 @@ extern "C" int SceMtpClient_618CB42D(MtpClient *self, int *outHandle)
 extern "C" int SceMtpClient_661FE8F7(MtpClient *self, int handle)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -2706,7 +2700,7 @@ extern "C" int SceMtpClient_661FE8F7(MtpClient *self, int handle)
 		return ret;
 
 	ret = mtpRpcEndResumeExportObject(self->m_client, reqId);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_PAUSED && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_PAUSED && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndResumeExportObject failed: 0x%x\n",
 			      "CLIENT", "EndResumeExportObject", 5872, ret);
 	self->m_contexts.Delete(handle);
@@ -2714,13 +2708,13 @@ extern "C" int SceMtpClient_661FE8F7(MtpClient *self, int handle)
 }
 
 /* 0x8100808E */
-extern "C" int SceMtpClient_28B9EFE6(MtpClient *self, int p0, SceUInt64 p1, SceUInt64 p2,
-				     int *outHandle, const char *str)
+extern "C" int SceMtpClient_28B9EFE6(MtpClient *self, int ohfi, SceUInt64 offset, SceUInt64 size,
+				     int *outHandle, const char *path)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (outHandle == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	int handle;
 	IPMI::EventFlagInfo ev;
@@ -2729,7 +2723,7 @@ extern "C" int SceMtpClient_28B9EFE6(MtpClient *self, int p0, SceUInt64 p1, SceU
 		return ret;
 
 	int reqId;
-	ret = mtpRpcBeginResumeImportObject(self->m_client, &reqId, &ev, p0, p1, p2, str);
+	ret = mtpRpcBeginResumeImportObject(self->m_client, &reqId, &ev, ohfi, offset, size, path);
 	if (ret < 0) {
 		sceClibPrintf("[MTP %s] Error %s(%u): BeginResumeImportObject failed: 0x%x\n",
 			      "CLIENT", "BeginResumeImportObject", 5900, ret);
@@ -2745,7 +2739,7 @@ extern "C" int SceMtpClient_28B9EFE6(MtpClient *self, int p0, SceUInt64 p1, SceU
 extern "C" int SceMtpClient_B33EF208(MtpClient *self, int handle, SceUInt64 *outOhfi)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int reqId = -1;
 	int ret = self->m_contexts.WaitResult(self->m_client, handle, &reqId);
@@ -2754,7 +2748,7 @@ extern "C" int SceMtpClient_B33EF208(MtpClient *self, int handle, SceUInt64 *out
 
 	SceUInt64 ohfi = 0;
 	ret = mtpRpcEndResumeImportObject(self->m_client, reqId, &ohfi);
-	if (ret < 0 && ret != MTP_SERVICE_ERROR_PAUSED && ret != MTP_SERVICE_ERROR_8054001A)
+	if (ret < 0 && ret != MTP_SERVICE_ERROR_PAUSED && ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 		sceClibPrintf("[MTP %s] Error %s(%u): EndResumeImportObject failed: 0x%x\n",
 			      "CLIENT", "EndResumeImportObject", 5932, ret);
 	self->m_contexts.Delete(handle);
@@ -2782,7 +2776,7 @@ extern "C" int SceMtpClient_5EE32DB6(MtpClient *self, SceUInt32 index, SceUInt32
 	if (outPattern == NULL) {
 		sceClibPrintf("[MTP %s] Error %s(%u): resultPattern ptr is NULL!\n",
 			      "CLIENT", "WaitRegisterBgEventFlag", 5978);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	int ret = self->m_client->waitEventFlag(index, bitPattern, 5, outPattern, NULL);
 	if (ret != 0)
@@ -2795,7 +2789,7 @@ extern "C" int SceMtpClient_5EE32DB6(MtpClient *self, SceUInt32 index, SceUInt32
 extern "C" int SceMtpClient_E3481E4D(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcBeginLargeBuffer(self->m_client);
 }
 
@@ -2803,7 +2797,7 @@ extern "C" int SceMtpClient_E3481E4D(MtpClient *self)
 extern "C" int SceMtpClient_9F4CECB6(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcEndLargeBuffer(self->m_client);
 }
 
@@ -2812,11 +2806,11 @@ extern "C" int SceMtpClient_D9D5892C(MtpClient *self, const MtpBgCopyTaskReq *re
 				     paf::string *outPath)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	char buf[1024] = { 0 };
-	int ret = mtpRpcBgCopyRequestTask(self->m_client, req->f0, req->f8,
-					  req->path.c_str(), buf);
+	int ret = mtpRpcBgCopyRequestTask(self->m_client, req->type, req->size,
+					  req->name.c_str(), buf);
 	outPath->assign(buf, sce_paf_strlen(buf));
 	return ret;
 }
@@ -2825,27 +2819,27 @@ extern "C" int SceMtpClient_D9D5892C(MtpClient *self, const MtpBgCopyTaskReq *re
 extern "C" int SceMtpClient_E7ACF409(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	return mtpRpcBgCopyEndTask(self->m_client);
 }
 
 /* 0x8100836C */
-extern "C" int SceMtpClient_B12F38B8(MtpClient *self, const void *buf, SceSize size, int p0)
+extern "C" int SceMtpClient_B12F38B8(MtpClient *self, const void *buf, SceSize size, int option)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcBgCopyWriteData(self->m_client, buf, size, p0);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcBgCopyWriteData(self->m_client, buf, size, option);
 }
 
 /* 0x81008382 */
-extern "C" int SceMtpClient_4FF4AB63(MtpClient *self, void *outBuf, int p0, SceSize size,
-				     int p1, SceSize *outRead)
+extern "C" int SceMtpClient_4FF4AB63(MtpClient *self, void *outBuf, int request, SceSize size,
+				     int option, SceSize *outRead)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	SceSize nread = 0;
-	int ret = mtpRpcBgCopyReadData(self->m_client, outBuf, p0, size, p1, &nread);
+	int ret = mtpRpcBgCopyReadData(self->m_client, outBuf, request, size, option, &nread);
 	if (outRead != NULL)
 		*outRead = nread;
 	return ret;
@@ -2855,9 +2849,9 @@ extern "C" int SceMtpClient_4FF4AB63(MtpClient *self, void *outBuf, int p0, SceS
 extern "C" int SceMtpClient_2957D9DA(MtpClient *self, MtpBgCopyTaskInfo *info)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	if (info == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 
 	char buf[1024];
 	int ret = mtpRpcBgCopyGetTaskInfo(self->m_client, &info->type, buf);
@@ -2869,28 +2863,29 @@ extern "C" int SceMtpClient_2957D9DA(MtpClient *self, MtpBgCopyTaskInfo *info)
 extern "C" int SceMtpClient_93BF786F(MtpClient *self, const MtpBgCopySetInfo *info)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcBgCopySetTaskInfo(self->m_client, info->f0, info->path.c_str(),
-				       info->f10, info->f14, info->f18, info->f1c);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcBgCopySetTaskInfo(self->m_client, info->status, info->path.c_str(),
+				       info->progress, info->copiedCount, info->totalCount,
+				       info->remainingTime);
 }
 
 /* 0x8100846E */
-extern "C" int SceMtpClient_513E056C(MtpClient *self, int p0, const MtpBgCopyNotifyInfo *info)
+extern "C" int SceMtpClient_513E056C(MtpClient *self, int notification, const MtpBgCopyTaskReq *info)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
-	return mtpRpcBgCopyNotifyTask(self->m_client, p0, info->f0, info->f8,
-				      info->path.c_str(), info->f10,
-				      info->f20, info->f24, info->f28, info->f2c);
+		return MTP_SERVICE_ERROR_NOTINIT;
+	return mtpRpcBgCopyNotifyTask(self->m_client, notification, info->type, info->size,
+				      info->name.c_str(), info->status, info->progress,
+				      info->doneCount, info->totalCount, info->remainingTime);
 }
 
 /* 0x810084B6 */
 int mtpClientSetCallbackListener(MtpClient *self, MtpCallbackListenerBase *listener)
 {
 	if (listener == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (self->m_listeners[2] != NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 	self->m_listeners[2] = reinterpret_cast<MtpClientEventListener *>(listener);
 	return 0;
 }
@@ -2899,7 +2894,7 @@ int mtpClientSetCallbackListener(MtpClient *self, MtpCallbackListenerBase *liste
 int mtpClientClearCallbackListener(MtpClient *self)
 {
 	if (self->m_listeners[2] == NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 	self->m_listeners[2] = NULL;
 	return 0;
 }

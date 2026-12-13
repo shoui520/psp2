@@ -23,7 +23,7 @@ extern "C" int SceMtpClient_9500AEEB(MtpClient *self, const char *name, int fami
 				     int type, int protocol)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -76,7 +76,7 @@ extern "C" int SceMtpClient_9500AEEB(MtpClient *self, const char *name, int fami
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -101,12 +101,12 @@ extern "C" int SceMtpClient_9500AEEB(MtpClient *self, const char *name, int fami
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetSocket failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetSocket", 2980, ret);
 			goto cleanup;
@@ -122,7 +122,7 @@ extern "C" int SceMtpClient_9500AEEB(MtpClient *self, const char *name, int fami
 		if (recvFuncId != 1U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetSocket", 2995, 1, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -147,7 +147,7 @@ extern "C" int SceMtpClient_28F0B736(MtpClient *self, int sock, const void *addr
 				     SceUInt32 addrlen)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -191,7 +191,7 @@ extern "C" int SceMtpClient_28F0B736(MtpClient *self, int sock, const void *addr
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -216,12 +216,12 @@ extern "C" int SceMtpClient_28F0B736(MtpClient *self, int sock, const void *addr
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetConnect failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetConnect", 3114, ret);
 			goto cleanup;
@@ -237,7 +237,7 @@ extern "C" int SceMtpClient_28F0B736(MtpClient *self, int sock, const void *addr
 		if (recvFuncId != 2U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetConnect", 3129, 2, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -262,7 +262,7 @@ extern "C" int SceMtpClient_147CC515(MtpClient *self, int sock, const void *buf,
 				     SceSize len, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -312,7 +312,7 @@ extern "C" int SceMtpClient_147CC515(MtpClient *self, int sock, const void *buf,
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -352,12 +352,12 @@ extern "C" int SceMtpClient_147CC515(MtpClient *self, int sock, const void *buf,
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperationSend(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetSend failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetSend", 3282, ret);
 			goto cleanup;
@@ -373,7 +373,7 @@ extern "C" int SceMtpClient_147CC515(MtpClient *self, int sock, const void *buf,
 		if (recvFuncId != 3U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetSend", 3297, 3, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -398,7 +398,7 @@ extern "C" int SceMtpClient_59CBD28C(MtpClient *self, int sock, void *buf,
 				     SceSize len, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -442,7 +442,7 @@ extern "C" int SceMtpClient_59CBD28C(MtpClient *self, int sock, void *buf,
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -496,7 +496,7 @@ extern "C" int SceMtpClient_59CBD28C(MtpClient *self, int sock, void *buf,
 
 		ret = mtpRpcEndRpcNetOperationRecv(self->m_client, waitReqId);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetRecv failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetRecv", 3476, ret);
 			goto cleanup;
@@ -513,7 +513,7 @@ extern "C" int SceMtpClient_59CBD28C(MtpClient *self, int sock, void *buf,
 		if (recvFuncId != 4U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetRecv", 3496, 4, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -552,7 +552,7 @@ cleanup:
 extern "C" int SceMtpClient_9C9883FF(MtpClient *self, int sock)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -584,7 +584,7 @@ extern "C" int SceMtpClient_9C9883FF(MtpClient *self, int sock)
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -609,12 +609,12 @@ extern "C" int SceMtpClient_9C9883FF(MtpClient *self, int sock)
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetSocketClose failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetSocketClose", 3633, ret);
 			goto cleanup;
@@ -630,7 +630,7 @@ extern "C" int SceMtpClient_9C9883FF(MtpClient *self, int sock)
 		if (recvFuncId != 5U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetSocketClose", 3648, 5, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -654,7 +654,7 @@ cleanup:
 extern "C" int SceMtpClient_06E9025A(MtpClient *self, int sock, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int outVal = -1;
 	int ret = mtpRpcCheckAborted(self->m_client, 6, sock, flags, &outVal);
@@ -671,7 +671,7 @@ extern "C" int SceMtpClient_52167E75(MtpClient *self, int sock, int level, int o
 				     const void *optval, SceUInt32 optlen)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -727,7 +727,7 @@ extern "C" int SceMtpClient_52167E75(MtpClient *self, int sock, int level, int o
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -752,12 +752,12 @@ extern "C" int SceMtpClient_52167E75(MtpClient *self, int sock, int level, int o
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetSetsockopt failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetSetsockopt", 3800, ret);
 			goto cleanup;
@@ -773,7 +773,7 @@ extern "C" int SceMtpClient_52167E75(MtpClient *self, int sock, int level, int o
 		if (recvFuncId != 7U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetSetsockopt", 3815, 7, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -798,7 +798,7 @@ extern "C" int SceMtpClient_7B0C94E5(MtpClient *self, int sock, int level, int o
 				     void *optval, SceUInt32 *optlen)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -844,7 +844,7 @@ extern "C" int SceMtpClient_7B0C94E5(MtpClient *self, int sock, int level, int o
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -869,12 +869,12 @@ extern "C" int SceMtpClient_7B0C94E5(MtpClient *self, int sock, int level, int o
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetGetsockopt failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetGetsockopt", 3936, ret);
 			goto cleanup;
@@ -890,7 +890,7 @@ extern "C" int SceMtpClient_7B0C94E5(MtpClient *self, int sock, int level, int o
 		if (recvFuncId != 8U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetGetsockopt", 3951, 8, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -917,7 +917,7 @@ extern "C" int SceMtpClient_7B0C94E5(MtpClient *self, int sock, int level, int o
 				sceClibPrintf("[MTP %s] Error %s(%u): Socket option value sizes are different! "
 					      "[Socket option value size: 0x%x, Socket option value header size: 0x%x]\n",
 					      "CLIENT", "MtpRpcNetGetsockopt", 3977, *optlen, arrSize);
-				ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+				ret = MTP_CLIENT_ERROR_GENERAL;
 				goto cleanup;
 			}
 			if (optval != NULL && arrBuf != NULL)
@@ -943,7 +943,7 @@ extern "C" int SceMtpClient_CCB7C9B5(MtpClient *self, const char *name, const vo
 				     int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -990,7 +990,7 @@ extern "C" int SceMtpClient_CCB7C9B5(MtpClient *self, const char *name, const vo
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1015,12 +1015,12 @@ extern "C" int SceMtpClient_CCB7C9B5(MtpClient *self, const char *name, const vo
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetResolverCreate failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetResolverCreate", 4108, ret);
 			goto cleanup;
@@ -1036,7 +1036,7 @@ extern "C" int SceMtpClient_CCB7C9B5(MtpClient *self, const char *name, const vo
 		if (recvFuncId != 9U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetResolverCreate", 4123, 9, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1060,7 +1060,7 @@ cleanup:
 extern "C" int SceMtpClient_4CDABD3F(MtpClient *self, int rid)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1092,7 +1092,7 @@ extern "C" int SceMtpClient_4CDABD3F(MtpClient *self, int rid)
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1117,12 +1117,12 @@ extern "C" int SceMtpClient_4CDABD3F(MtpClient *self, int rid)
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetResolverDestroy failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetResolverDestroy", 4230, ret);
 			goto cleanup;
@@ -1138,7 +1138,7 @@ extern "C" int SceMtpClient_4CDABD3F(MtpClient *self, int rid)
 		if (recvFuncId != 10U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetResolverDestroy", 4245, 10, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1164,7 +1164,7 @@ extern "C" int SceMtpClient_F28AF4A1(MtpClient *self, int rid, const char *hostn
 				     SceUInt32 *addr, int timeout, int retry, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1220,7 +1220,7 @@ extern "C" int SceMtpClient_F28AF4A1(MtpClient *self, int rid, const char *hostn
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1245,12 +1245,12 @@ extern "C" int SceMtpClient_F28AF4A1(MtpClient *self, int rid, const char *hostn
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetResolverStartNtoa failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetResolverStartNtoa", 4377, ret);
 			goto cleanup;
@@ -1266,7 +1266,7 @@ extern "C" int SceMtpClient_F28AF4A1(MtpClient *self, int rid, const char *hostn
 		if (recvFuncId != 11U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetResolverStartNtoa", 4392, 11, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1303,7 +1303,7 @@ cleanup:
 extern "C" int SceMtpClient_16C26F25(MtpClient *self, int rid, int *outErr)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1335,7 +1335,7 @@ extern "C" int SceMtpClient_16C26F25(MtpClient *self, int rid, int *outErr)
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1360,12 +1360,12 @@ extern "C" int SceMtpClient_16C26F25(MtpClient *self, int rid, int *outErr)
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetResolverGetError failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetResolverGetError", 4515, ret);
 			goto cleanup;
@@ -1381,7 +1381,7 @@ extern "C" int SceMtpClient_16C26F25(MtpClient *self, int rid, int *outErr)
 		if (recvFuncId != 12U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetResolverGetError", 4530, 12, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1413,7 +1413,7 @@ cleanup:
 extern "C" int SceMtpClient_14D0CACF(MtpClient *self, int rid, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int outVal = -1;
 	int ret = mtpRpcCheckAborted(self->m_client, 13, rid, flags, &outVal);
@@ -1429,7 +1429,7 @@ extern "C" int SceMtpClient_14D0CACF(MtpClient *self, int rid, int flags)
 extern "C" int SceMtpClient_0F39461E(MtpClient *self, const char *name, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1470,7 +1470,7 @@ extern "C" int SceMtpClient_0F39461E(MtpClient *self, const char *name, int flag
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1495,12 +1495,12 @@ extern "C" int SceMtpClient_0F39461E(MtpClient *self, const char *name, int flag
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetEpollCreate failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetEpollCreate", 4683, ret);
 			goto cleanup;
@@ -1516,7 +1516,7 @@ extern "C" int SceMtpClient_0F39461E(MtpClient *self, const char *name, int flag
 		if (recvFuncId != 14U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetEpollCreate", 4698, 14, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1541,7 +1541,7 @@ extern "C" int SceMtpClient_6B78A887(MtpClient *self, int eid, int op, int id,
 				     const void *event)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1591,7 +1591,7 @@ extern "C" int SceMtpClient_6B78A887(MtpClient *self, int eid, int op, int id,
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1616,12 +1616,12 @@ extern "C" int SceMtpClient_6B78A887(MtpClient *self, int eid, int op, int id,
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetEpollControl failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetEpollControl", 4823, ret);
 			goto cleanup;
@@ -1637,7 +1637,7 @@ extern "C" int SceMtpClient_6B78A887(MtpClient *self, int eid, int op, int id,
 		if (recvFuncId != 15U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetEpollControl", 4838, 15, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1662,7 +1662,7 @@ extern "C" int SceMtpClient_26C6AE43(MtpClient *self, int eid, void *events,
 				     int maxevents, int timeout)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1708,7 +1708,7 @@ extern "C" int SceMtpClient_26C6AE43(MtpClient *self, int eid, void *events,
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1733,12 +1733,12 @@ extern "C" int SceMtpClient_26C6AE43(MtpClient *self, int eid, void *events,
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetEpollWait failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetEpollWait", 4959, ret);
 			goto cleanup;
@@ -1754,7 +1754,7 @@ extern "C" int SceMtpClient_26C6AE43(MtpClient *self, int eid, void *events,
 		if (recvFuncId != 16U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetEpollWait", 4974, 16, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1818,7 +1818,7 @@ cleanup:
 extern "C" int SceMtpClient_0CABBC43(MtpClient *self, int eid)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1850,7 +1850,7 @@ extern "C" int SceMtpClient_0CABBC43(MtpClient *self, int eid)
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1875,12 +1875,12 @@ extern "C" int SceMtpClient_0CABBC43(MtpClient *self, int eid)
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetEpollDestroy failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetEpollDestroy", 5118, ret);
 			goto cleanup;
@@ -1896,7 +1896,7 @@ extern "C" int SceMtpClient_0CABBC43(MtpClient *self, int eid)
 		if (recvFuncId != 17U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetEpollDestroy", 5133, 17, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -1920,7 +1920,7 @@ cleanup:
 extern "C" int SceMtpClient_B62D1C94(MtpClient *self, int eid, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int outVal = -1;
 	int ret = mtpRpcCheckAborted(self->m_client, 18, eid, flags, &outVal);
@@ -1936,7 +1936,7 @@ extern "C" int SceMtpClient_B62D1C94(MtpClient *self, int eid, int flags)
 extern "C" int SceMtpClient_86B75542(MtpClient *self, int sock, int how)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -1974,7 +1974,7 @@ extern "C" int SceMtpClient_86B75542(MtpClient *self, int sock, int how)
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -1999,12 +1999,12 @@ extern "C" int SceMtpClient_86B75542(MtpClient *self, int sock, int how)
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetShutdown failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetShutdown", 5267, ret);
 			goto cleanup;
@@ -2020,7 +2020,7 @@ extern "C" int SceMtpClient_86B75542(MtpClient *self, int sock, int how)
 		if (recvFuncId != 19U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetShutdown", 5282, 19, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -2044,7 +2044,7 @@ cleanup:
 extern "C" int SceMtpClient_8760323B(MtpClient *self)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -2070,7 +2070,7 @@ extern "C" int SceMtpClient_8760323B(MtpClient *self)
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -2095,12 +2095,12 @@ extern "C" int SceMtpClient_8760323B(MtpClient *self)
 
 		outBuf = sce_paf_malloc(1024U);
 		if (outBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = mtpRpcEndRpcNetOperation(self->m_client, waitReqId, outBuf, &outSize);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetGetErrorNo failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetGetErrorNo", 5383, ret);
 			goto cleanup;
@@ -2116,7 +2116,7 @@ extern "C" int SceMtpClient_8760323B(MtpClient *self)
 		if (recvFuncId != 20U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetGetErrorNo", 5398, 20, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);
@@ -2141,7 +2141,7 @@ extern "C" int SceMtpClient_D34C7B95(MtpClient *self, int sock, void *info,
 				     int n, int flags)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int handle = 0;
 	int reqId;
@@ -2195,7 +2195,7 @@ extern "C" int SceMtpClient_D34C7B95(MtpClient *self, int sock, void *info,
 		SceSize inSize = codec.getWriteSize();
 		inBuf = sce_paf_malloc(inSize);
 		if (inBuf == NULL) {
-			ret = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+			ret = MTP_SERVICE_ERROR_NOMEM;
 			goto cleanup;
 		}
 		ret = codec.copyWriteBuffer(inBuf);
@@ -2222,7 +2222,7 @@ extern "C" int SceMtpClient_D34C7B95(MtpClient *self, int sock, void *info,
 			totalSize = static_cast<SceSize>(rem);
 			outBuf = sce_paf_malloc(totalSize);
 			if (outBuf == NULL) {
-				recvRet = MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+				recvRet = MTP_SERVICE_ERROR_NOMEM;
 				sceClibPrintf("[MTP %s] Error %s(%u): No memory! ret = 0x%x\n",
 					      "CLIENT", "MtpRpcNetGetSockInfo", 5524, recvRet);
 			} else {
@@ -2250,7 +2250,7 @@ extern "C" int SceMtpClient_D34C7B95(MtpClient *self, int sock, void *info,
 
 		ret = mtpRpcEndRpcNetOperationRecv(self->m_client, waitReqId);
 		if (ret < 0) {
-			if (ret != MTP_SERVICE_ERROR_8054001A)
+			if (ret != MTP_SERVICE_ERROR_EXECUTION_CANCELED)
 				sceClibPrintf("[MTP %s] Error %s(%u): MtpRpcNetGetSockInfo failed: 0x%x\n",
 					      "CLIENT", "MtpRpcNetGetSockInfo", 5558, ret);
 			goto cleanup;
@@ -2267,7 +2267,7 @@ extern "C" int SceMtpClient_D34C7B95(MtpClient *self, int sock, void *info,
 		if (recvFuncId != 21U) {
 			sceClibPrintf("[MTP %s] Error %s(%u): Function Ids conflict! [Sent Func Id: 0x%x, Recv Func Id: 0x%x]\n",
 				      "CLIENT", "MtpRpcNetGetSockInfo", 5573, 21, recvFuncId);
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto cleanup;
 		}
 		ret = codec.readTaggedInt(&rpcRet);

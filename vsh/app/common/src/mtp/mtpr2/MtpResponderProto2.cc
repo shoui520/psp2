@@ -135,13 +135,13 @@ int MtpResponderProto2::startDownload(const char *url, long long offset, int *ki
 	}
 	if (mode == 2 || (status.state != 4 && status.state != 3)) {
 		ret = s_mtpClient->Bgdl_811384C4();
-		if (ret != 0 && ret != MTP_CLIENT_ERROR_BUSY) {
+		if (ret != 0 && ret != MTP_CLIENT_ERROR_ALREADY) {
 			MTPR2_PRINT_ERROR();
 			return ret;
 		}
 	}
 	ret = s_mtpClient->Bgdl_811384AE(1);
-	if (ret != 0 && ret != MTP_CLIENT_ERROR_BUSY) {
+	if (ret != 0 && ret != MTP_CLIENT_ERROR_ALREADY) {
 		MTPR2_PRINT_ERROR();
 		return ret;
 	}
@@ -153,7 +153,7 @@ int MtpResponderProto2::startDownload(const char *url, long long offset, int *ki
 	ret = 0;
 	while (sceKernelGetSystemTimeWide() - start <= PROTO2_CONNECT_TIMEOUT_US) {
 		if (s_mtpClient == NULL) {
-			ret = MTP_CLIENT_ERROR_NOT_CONNECTED;
+			ret = MTP_CLIENT_ERROR_GENERAL;
 			goto error;
 		}
 		ret = s_mtpClient->Bgdl_81138432(&connection);
@@ -229,7 +229,7 @@ int MtpResponderProto2::receiveData(void *buf, unsigned int size, unsigned int *
 		return 0;
 	}
 	if (s_mtpClient == NULL)
-		return MTP_CLIENT_ERROR_NOT_CONNECTED;
+		return MTP_CLIENT_ERROR_GENERAL;
 	ret = s_mtpClient->RecvData(handle, buf, size, received, &remaining);
 	if (ret >= 0)
 		return 0;
@@ -255,7 +255,7 @@ int MtpResponderProto2::abortDownload(void)
 	aborted = true;
 	MTPR2_PRINT_ERROR();
 	if (s_mtpClient == NULL)
-		return MTP_CLIENT_ERROR_NOT_CONNECTED;
+		return MTP_CLIENT_ERROR_GENERAL;
 	ret = s_mtpClient->Bgdl_8113844A(handle);
 	if (ret < 0)
 		MTPR2_PRINT_ERROR();

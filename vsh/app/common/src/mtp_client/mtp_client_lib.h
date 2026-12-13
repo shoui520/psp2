@@ -3,7 +3,7 @@
  * names one), the IPMI connection to SceMtpService that MTPR2's protocol 2 downloads over.
  * Sony's messages name finalizeClient, initializeClient, observerThreadEntry,
  * BeginHttpGetDataWithUrl, EndHttpGetDataWithUrl and RecvData, and the context manager's
- * methods; the class names and every other name are ours (PLACEHOLDER).
+ * methods. No record names the classes or the header; those names say what each one is.
  */
 #ifndef _MTP_CLIENT_LIB_H
 #define _MTP_CLIENT_LIB_H
@@ -15,23 +15,25 @@
 
 #include "../../../../lowlayer/src/ipmi/client.h"
 
-/* the errors the library returns (PLACEHOLDER names) */
-#define MTP_CLIENT_ERROR_NOT_CONNECTED		((int)0x80540001)
-#define MTP_CLIENT_ERROR_BUSY			((int)0x80540002)
+/*
+ * The errors the library returns and tests for. SceMtpClient's error table names the
+ * 0x805401xx codes (MTP_SERVICE_ERROR_NOMEM...) and gives the others a message, which the
+ * other names follow ("MTP general error", "MTP already initialized, invoked etc.", ...).
+ */
+#define MTP_CLIENT_ERROR_GENERAL		((int)0x80540001)
+#define MTP_CLIENT_ERROR_ALREADY		((int)0x80540002)
 #define MTP_CLIENT_ERROR_NO_MEMORY		((int)0x80540007)
-#define MTP_CLIENT_ERROR_OUT_OF_MEMORY		((int)0x80540101)
-#define MTP_CLIENT_ERROR_INVALID_ARGUMENT	((int)0x80540102)
-#define MTP_CLIENT_ERROR_NO_TICKET		((int)0x80540103)
-#define MTP_CLIENT_ERROR_ALREADY_INITIALIZED	((int)0x80540106)
-#define MTP_CLIENT_ERROR_NOT_INITIALIZED	((int)0x80540107)
-#define MTP_CLIENT_ERROR_THREAD			((int)0x805401FF)
-
-/* what the service answers that the library tests for (PLACEHOLDER: meaning unknown) */
-#define MTP_SERVICE_ERROR_NO_MORE_DATA		((int)0x80540013)	/* RecvData2: the transfer ended early */
-#define MTP_SERVICE_ERROR_80540014		((int)0x80540014)
-#define MTP_SERVICE_ERROR_80540016		((int)0x80540016)
-#define MTP_SERVICE_ERROR_8054001A		((int)0x8054001A)
-#define MTP_SERVICE_ERROR_80540040		((int)0x80540040)
+#define MTP_SERVICE_ERROR_NO_DATA		((int)0x80540013)	/* RecvData2: the transfer ended early */
+#define MTP_SERVICE_ERROR_TERMINATED		((int)0x80540014)
+#define MTP_SERVICE_ERROR_HOST_DISCONNECTED	((int)0x80540016)	/* "host network is disconnected" */
+#define MTP_SERVICE_ERROR_EXECUTION_CANCELED	((int)0x8054001A)
+#define MTP_SERVICE_ERROR_INCOMPLETE_TRANSFER	((int)0x80540040)
+#define MTP_SERVICE_ERROR_NOMEM			((int)0x80540101)
+#define MTP_SERVICE_ERROR_INVAL			((int)0x80540102)
+#define MTP_SERVICE_ERROR_BUSY			((int)0x80540103)
+#define MTP_SERVICE_ERROR_ALREADY		((int)0x80540106)
+#define MTP_SERVICE_ERROR_NOTINIT		((int)0x80540107)
+#define MTP_SERVICE_ERROR_FATAL			((int)0x805401FF)
 
 /* the connection's status */
 struct MtpClientStatus {
@@ -56,7 +58,10 @@ struct MtpClientNetHost {
 	SceUInt8 tail[52];
 };
 
-/* what the status observer hands a message of its type to (PLACEHOLDER) */
+/*
+ * what the observer thread hands a message of its type to: SceMtpClient's MtpStatusObserver
+ * and MtpCallbackObserver have this vtable (the destructor, then onEvent)
+ */
 class MtpClientEventListener {
 public:
 	virtual ~MtpClientEventListener();

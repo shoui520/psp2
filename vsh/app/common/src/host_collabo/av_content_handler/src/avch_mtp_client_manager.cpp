@@ -256,7 +256,7 @@ int MtpClientManager::PauseExportObject()
 {
 	int ret = SceMtpClient_38241E4E(m_client, m_handle);
 
-	if (ret == MTP_CLIENT_ERROR_INVALID_ARGUMENT)
+	if (ret == MTP_SERVICE_ERROR_INVAL)
 		return 0;
 	return ret;
 }
@@ -404,7 +404,7 @@ int MtpClientManager::CancelExecution()
 
 	int ret = SceMtpClient_6AF22A07(m_client, m_handle);
 
-	if (ret == MTP_CLIENT_ERROR_INVALID_ARGUMENT)
+	if (ret == MTP_SERVICE_ERROR_INVAL)
 		return 0;
 	return ret;
 }

@@ -34,9 +34,9 @@ int mtpRpcDisableNotify(IPMI::Client *client)
 
 /* 0x81008642 */
 int mtpRpcBeginGetNumOfObject(IPMI::Client *client, int *reqId,
-			      const IPMI::EventFlagInfo *ev, int p0, int p1)
+			      const IPMI::EventFlagInfo *ev, int parentOhfi, int sortType)
 {
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { parentOhfi, sortType };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_NUM_OF_OBJECT,
 					    &inBuf, 1, reqId, ev);
@@ -58,9 +58,9 @@ int mtpRpcEndGetNumOfObject(IPMI::Client *client, int reqId, int *outCount)
 /* 0x810086E0 */
 int mtpRpcBeginGetObjectMetadata(IPMI::Client *client, int *reqId,
 				 const IPMI::EventFlagInfo *ev,
-				 int p0, int p1, int p2, int p3)
+				 int parentOhfi, int index, int count, int sortType)
 {
-	int inParam[4] = { p0, p1, p2, p3 };
+	int inParam[4] = { parentOhfi, index, count, sortType };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_OBJECT_METADATA,
 					    &inBuf, 1, reqId, ev);
@@ -79,16 +79,16 @@ int mtpRpcEndGetObjectMetadata(IPMI::Client *client, int reqId)
 /* 0x8100877E */
 int mtpRpcBeginImportObject(IPMI::Client *client, int *reqId,
 			    const IPMI::EventFlagInfo *ev,
-			    int p0, const char *s1, int p2, const char *s3, int p4)
+			    int ohfi, const char *path, int pathSize, const char *name, int resume)
 {
-	int inParam[3] = { p0, p2, p4 };
+	int inParam[3] = { ohfi, pathSize, resume };
 	IPMI::DataInfo inBufs[3];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = s1;
-	inBufs[1].dataSize = mtpStrlenPlusOne(s1);
-	inBufs[2].pData = s3;
-	inBufs[2].dataSize = mtpStrlenPlusOne(s3);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
+	inBufs[2].pData = name;
+	inBufs[2].dataSize = mtpStrlenPlusOne(name);
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_IMPORT_OBJECT,
 					    inBufs, 3, reqId, ev);
 	return (ret == 0) ? 0 : ret;
@@ -109,19 +109,19 @@ int mtpRpcEndImportObject(IPMI::Client *client, int reqId, void *out8)
 /* 0x8100886A */
 int mtpRpcBeginExportObjectWithCheck(IPMI::Client *client, int *reqId,
 				     const IPMI::EventFlagInfo *ev,
-				     SceUInt64 ohfi, int p1, int p2, int p3)
+				     SceUInt64 ohfi, int destination, int option, int check)
 {
 	struct {
 		SceUInt64 ohfi;
-		int p1;
-		int p2;
-		int p3;
+		int destination;
+		int option;
+		int check;
 		int pad;
 	} inParam;
 	inParam.ohfi = ohfi;
-	inParam.p1 = p1;
-	inParam.p2 = p2;
-	inParam.p3 = p3;
+	inParam.destination = destination;
+	inParam.option = option;
+	inParam.check = check;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_EXPORT_OBJECT_WITH_CHECK,
 					    &inBuf, 1, reqId, ev);
@@ -140,9 +140,9 @@ int mtpRpcEndExportObject(IPMI::Client *client, int reqId)
 /* 0x81008918 */
 int mtpRpcBeginCreateHostDir(IPMI::Client *client, int *reqId,
 			     const IPMI::EventFlagInfo *ev,
-			     const char *name, int p1, int p2)
+			     const char *name, int nameSize, int parentOhfi)
 {
-	int inParam[2] = { p1, p2 };
+	int inParam[2] = { nameSize, parentOhfi };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -168,9 +168,9 @@ int mtpRpcEndCreateHostDir(IPMI::Client *client, int reqId, int *out4)
 /* 0x810089E2 */
 int mtpRpcBeginRenameHostDir(IPMI::Client *client, int *reqId,
 			     const IPMI::EventFlagInfo *ev,
-			     const char *name, int p1, int p2)
+			     const char *name, int nameSize, int ohfi)
 {
-	int inParam[2] = { p1, p2 };
+	int inParam[2] = { nameSize, ohfi };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -192,9 +192,9 @@ int mtpRpcEndRenameHostDir(IPMI::Client *client, int reqId)
 
 /* 0x81008AA0 */
 int mtpRpcBeginMoveHostDir(IPMI::Client *client, int *reqId,
-			   const IPMI::EventFlagInfo *ev, int p0, int p1)
+			   const IPMI::EventFlagInfo *ev, int ohfi, int parentOhfi)
 {
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { ohfi, parentOhfi };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_MOVE_HOST_DIR,
 					    &inBuf, 1, reqId, ev);
@@ -213,9 +213,9 @@ int mtpRpcEndMoveHostDir(IPMI::Client *client, int reqId)
 /* 0x81008B32 */
 int mtpRpcBeginCreateHostFile(IPMI::Client *client, int *reqId,
 			      const IPMI::EventFlagInfo *ev,
-			      const char *name, int p1, int p2)
+			      const char *name, int nameSize, int parentOhfi)
 {
-	int inParam[2] = { p1, p2 };
+	int inParam[2] = { nameSize, parentOhfi };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -240,9 +240,9 @@ int mtpRpcEndCreateHostFile(IPMI::Client *client, int reqId, int *out4)
 
 /* 0x81008BFC */
 int mtpRpcBeginGetObjectThumbnail(IPMI::Client *client, int *reqId,
-				  const IPMI::EventFlagInfo *ev, int p0, int p1)
+				  const IPMI::EventFlagInfo *ev, int ohfi, int thumbnailType)
 {
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { ohfi, thumbnailType };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_OBJECT_THUMBNAIL,
 					    &inBuf, 1, reqId, ev);
@@ -261,14 +261,14 @@ int mtpRpcEndGetObjectThumbnail(IPMI::Client *client, int reqId)
 /* 0x81008C8E */
 int mtpRpcBeginGetObjectStatus2(IPMI::Client *client, int *reqId,
 				const IPMI::EventFlagInfo *ev,
-				int p0, const char *s1, int p2)
+				int parentOhfi, const char *name, int nameSize)
 {
-	int inParam[2] = { p0, p2 };
+	int inParam[2] = { parentOhfi, nameSize };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = s1;
-	inBufs[1].dataSize = mtpStrlenPlusOne(s1);
+	inBufs[1].pData = name;
+	inBufs[1].dataSize = mtpStrlenPlusOne(name);
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_OBJECT_STATUS2,
 					    inBufs, 2, reqId, ev);
 	return (ret == 0) ? 0 : ret;
@@ -285,9 +285,9 @@ int mtpRpcEndGetObjectStatus(IPMI::Client *client, int reqId)
 
 /* 0x81008D48 */
 int mtpRpcBeginDeleteObject(IPMI::Client *client, int *reqId,
-			    const IPMI::EventFlagInfo *ev, int p0)
+			    const IPMI::EventFlagInfo *ev, int ohfi)
 {
-	int inParam = p0;
+	int inParam = ohfi;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_DELETE_OBJECT,
 					    &inBuf, 1, reqId, ev);
@@ -337,9 +337,9 @@ int mtpRpcEndHttpGetDataWithUrl(IPMI::Client *client, int reqId)
 /* 0x81008E9E */
 int mtpRpcBeginHttpGetPropertyWithUrl(IPMI::Client *client, int *reqId,
 				      const IPMI::EventFlagInfo *ev,
-				      const char *url, int p1)
+				      const char *url, int urlSize)
 {
-	int inParam = p1;
+	int inParam = urlSize;
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = &inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -367,9 +367,9 @@ int mtpRpcEndHttpGetPropertyWithUrl(IPMI::Client *client, int reqId,
 
 /* 0x81008F64 */
 int mtpRpcBeginGetSystemSetting(IPMI::Client *client, int *reqId,
-				const IPMI::EventFlagInfo *ev, int p0)
+				const IPMI::EventFlagInfo *ev, int settingType)
 {
-	int inParam = p0;
+	int inParam = settingType;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_SYSTEM_SETTING,
 					    &inBuf, 1, reqId, ev);
@@ -387,9 +387,9 @@ int mtpRpcEndGetSystemSetting(IPMI::Client *client, int reqId)
 
 /* 0x81008FF0 */
 int mtpRpcBeginSetSystemSetting(IPMI::Client *client, int *reqId,
-				const IPMI::EventFlagInfo *ev, int p0, int p1)
+				const IPMI::EventFlagInfo *ev, int settingType, int size)
 {
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { settingType, size };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_SET_SYSTEM_SETTING,
 					    &inBuf, 1, reqId, ev);
@@ -407,9 +407,9 @@ int mtpRpcEndSetSystemSetting(IPMI::Client *client, int reqId)
 
 /* 0x81009082 */
 int mtpRpcBeginGetNpAccountInfo(IPMI::Client *client, int *reqId,
-				const IPMI::EventFlagInfo *ev, int p0)
+				const IPMI::EventFlagInfo *ev, int size)
 {
-	int inParam = p0;
+	int inParam = size;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_NP_ACCOUNT_INFO,
 					    &inBuf, 1, reqId, ev);
@@ -431,17 +431,17 @@ int mtpRpcEndGetNpAccountInfo(IPMI::Client *client, int reqId, int *out4)
 /* 0x8100911A */
 int mtpRpcBeginReadObjectWithOffset(IPMI::Client *client, int *reqId,
 				    const IPMI::EventFlagInfo *ev,
-				    int p0, SceUInt64 p1, SceUInt64 p2)
+				    int ohfi, SceUInt64 offset, SceUInt64 size)
 {
 	struct {
-		int p0;
+		int ohfi;
 		int pad;
-		SceUInt64 p1;
-		SceUInt64 p2;
+		SceUInt64 offset;
+		SceUInt64 size;
 	} inParam;
-	inParam.p0 = p0;
-	inParam.p1 = p1;
-	inParam.p2 = p2;
+	inParam.ohfi = ohfi;
+	inParam.offset = offset;
+	inParam.size = size;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_READ_OBJECT_WITH_OFFSET,
 					    &inBuf, 1, reqId, ev);
@@ -460,17 +460,17 @@ int mtpRpcEndReadObjectWithOffset(IPMI::Client *client, int reqId)
 /* 0x810091C8 */
 int mtpRpcBeginWriteObjectWithOffset(IPMI::Client *client, int *reqId,
 				     const IPMI::EventFlagInfo *ev,
-				     int p0, SceUInt64 p1, SceUInt64 p2)
+				     int ohfi, SceUInt64 offset, SceUInt64 size)
 {
 	struct {
-		int p0;
+		int ohfi;
 		int pad;
-		SceUInt64 p1;
-		SceUInt64 p2;
+		SceUInt64 offset;
+		SceUInt64 size;
 	} inParam;
-	inParam.p0 = p0;
-	inParam.p1 = p1;
-	inParam.p2 = p2;
+	inParam.ohfi = ohfi;
+	inParam.offset = offset;
+	inParam.size = size;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_WRITE_OBJECT_WITH_OFFSET,
 					    &inBuf, 1, reqId, ev);
@@ -488,9 +488,9 @@ int mtpRpcEndWriteObjectWithOffset(IPMI::Client *client, int reqId)
 
 /* 0x81009276 */
 int mtpRpcBeginGetHostStorageSize(IPMI::Client *client, int *reqId,
-				  const IPMI::EventFlagInfo *ev, int p0)
+				  const IPMI::EventFlagInfo *ev, int storageId)
 {
-	int inParam = p0;
+	int inParam = storageId;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_HOST_STORAGE_SIZE,
 					    &inBuf, 1, reqId, ev);
@@ -511,9 +511,9 @@ int mtpRpcEndGetHostStorageSize(IPMI::Client *client, int reqId, void *out28)
 
 /* 0x8100930E */
 int mtpRpcBeginCheckSameObjectExist(IPMI::Client *client, int *reqId,
-				    const IPMI::EventFlagInfo *ev, SceUInt64 p0)
+				    const IPMI::EventFlagInfo *ev, SceUInt64 ohfi)
 {
-	SceUInt64 inParam = p0;
+	SceUInt64 inParam = ohfi;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_CHECK_SAME_OBJECT_EXIST,
 					    &inBuf, 1, reqId, ev);
@@ -534,9 +534,9 @@ int mtpRpcEndCheckSameObjectExist(IPMI::Client *client, int reqId, int *out4)
 
 /* 0x810093AE */
 int mtpRpcBeginGetTotalObjectSize(IPMI::Client *client, int *reqId,
-				  const IPMI::EventFlagInfo *ev, int p0)
+				  const IPMI::EventFlagInfo *ev, int count)
 {
-	int inParam = p0;
+	int inParam = count;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_GET_TOTAL_OBJECT_SIZE,
 					    &inBuf, 1, reqId, ev);
@@ -561,9 +561,9 @@ int mtpRpcEndGetTotalObjectSize(IPMI::Client *client, int reqId,
 /* 0x8100944C */
 int mtpRpcBeginGetSpecifiedMetadata(IPMI::Client *client, int *reqId,
 				    const IPMI::EventFlagInfo *ev,
-				    int p0, const void *list, SceSize count)
+				    int ohfi, const void *list, SceSize count)
 {
-	int inParam[2] = { p0, static_cast<int>(count) };
+	int inParam[2] = { ohfi, static_cast<int>(count) };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -617,9 +617,9 @@ int mtpRpcEndNpDrmGetRtc(IPMI::Client *client, int reqId,
 /* 0x81009592 */
 int mtpRpcBeginNpDrmActivate(IPMI::Client *client, int *reqId,
 			     const IPMI::EventFlagInfo *ev,
-			     int p0, const void *inBuf, SceSize inSize)
+			     int retry, const void *inBuf, SceSize inSize)
 {
-	int inParam[2] = { p0, static_cast<int>(inSize) };
+	int inParam[2] = { retry, static_cast<int>(inSize) };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -652,9 +652,9 @@ int mtpRpcEndNpDrmActivate(IPMI::Client *client, int reqId,
 /* 0x81009658 */
 int mtpRpcBeginNpDrmDeactivate(IPMI::Client *client, int *reqId,
 			       const IPMI::EventFlagInfo *ev,
-			       int p0, const void *inBuf, SceSize inSize)
+			       int retry, const void *inBuf, SceSize inSize)
 {
-	int inParam[2] = { p0, static_cast<int>(inSize) };
+	int inParam[2] = { retry, static_cast<int>(inSize) };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -868,15 +868,15 @@ int mtpRpcCheckHostReset(IPMI::Client *client, int *out4)
 }
 
 /* 0x81009B86 */
-int mtpRpcMarlinActivate(IPMI::Client *client, int p0, int *out0, int *out1)
+int mtpRpcMarlinActivate(IPMI::Client *client, int request, int *result, int *status)
 {
 	int res = 0;
-	int inParam = p0;
+	int inParam = request;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	IPMI::BufferInfo outBufs[2];
-	outBufs[0].pBuffer = out0;
+	outBufs[0].pBuffer = result;
 	outBufs[0].bufferSize = sizeof(int);
-	outBufs[1].pBuffer = out1;
+	outBufs[1].pBuffer = status;
 	outBufs[1].bufferSize = sizeof(int);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_MARLIN_ACTIVATE, &inBuf, 1,
 					   &res, outBufs, 2);
@@ -884,15 +884,15 @@ int mtpRpcMarlinActivate(IPMI::Client *client, int p0, int *out0, int *out1)
 }
 
 /* 0x81009BEA */
-int mtpRpcMarlinDeactivate(IPMI::Client *client, int p0, int *out0, int *out1)
+int mtpRpcMarlinDeactivate(IPMI::Client *client, int request, int *result, int *status)
 {
 	int res = 0;
-	int inParam = p0;
+	int inParam = request;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	IPMI::BufferInfo outBufs[2];
-	outBufs[0].pBuffer = out0;
+	outBufs[0].pBuffer = result;
 	outBufs[0].bufferSize = sizeof(int);
-	outBufs[1].pBuffer = out1;
+	outBufs[1].pBuffer = status;
 	outBufs[1].bufferSize = sizeof(int);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_MARLIN_DEACTIVATE, &inBuf, 1,
 					   &res, outBufs, 2);
@@ -900,76 +900,76 @@ int mtpRpcMarlinDeactivate(IPMI::Client *client, int p0, int *out0, int *out1)
 }
 
 /* 0x81009C4E */
-int mtpRpcMarlinLicenseMove(IPMI::Client *client, const char *str,
-			    int p0, int p1, int *out4)
+int mtpRpcMarlinLicenseMove(IPMI::Client *client, const char *path,
+			    int option, int flags, int *result)
 {
 	int res = 0;
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { option, flags };
 	IPMI::BufferInfo outBuf;
-	outBuf.pBuffer = out4;
+	outBuf.pBuffer = result;
 	outBuf.bufferSize = sizeof(int);
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_MARLIN_LICENSE_MOVE, inBufs, 2,
 					   &res, &outBuf, 1);
 	return (ret == 0) ? res : ret;
 }
 
 /* 0x81009CC8 */
-int mtpRpcMarlinLicenseCopy(IPMI::Client *client, const char *str,
-			    int p0, int p1, int *out4)
+int mtpRpcMarlinLicenseCopy(IPMI::Client *client, const char *path,
+			    int option, int flags, int *result)
 {
 	int res = 0;
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { option, flags };
 	IPMI::BufferInfo outBuf;
-	outBuf.pBuffer = out4;
+	outBuf.pBuffer = result;
 	outBuf.bufferSize = sizeof(int);
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_MARLIN_LICENSE_COPY, inBufs, 2,
 					   &res, &outBuf, 1);
 	return (ret == 0) ? res : ret;
 }
 
 /* 0x81009D42 */
-int mtpRpcMarlinLicenseCheck(IPMI::Client *client, const char *str,
-			     int p0, int p1, int *out4)
+int mtpRpcMarlinLicenseCheck(IPMI::Client *client, const char *path,
+			     int option, int flags, int *result)
 {
 	int res = 0;
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { option, flags };
 	IPMI::BufferInfo outBuf;
-	outBuf.pBuffer = out4;
+	outBuf.pBuffer = result;
 	outBuf.bufferSize = sizeof(int);
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_MARLIN_LICENSE_CHECK, inBufs, 2,
 					   &res, &outBuf, 1);
 	return (ret == 0) ? res : ret;
 }
 
 /* 0x81009DBC */
-int mtpRpcMarlinSharedInfoAcq(IPMI::Client *client, const char *str,
-			      int p0, int *out4)
+int mtpRpcMarlinSharedInfoAcq(IPMI::Client *client, const char *path,
+			      int option, int *result)
 {
 	int res = 0;
-	int inParam = p0;
+	int inParam = option;
 	IPMI::BufferInfo outBuf;
-	outBuf.pBuffer = out4;
+	outBuf.pBuffer = result;
 	outBuf.bufferSize = sizeof(int);
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = &inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_MARLIN_SHARED_INFO_ACQ, inBufs, 2,
 					   &res, &outBuf, 1);
 	return (ret == 0) ? res : ret;
@@ -1376,10 +1376,10 @@ int mtpRpcBeginSendConsoleInfoData(IPMI::Client *client, void *outBuf,
 }
 
 /* 0x8100A90A */
-int mtpRpcEndSendConsoleInfoData(IPMI::Client *client, int p0)
+int mtpRpcEndSendConsoleInfoData(IPMI::Client *client, int result)
 {
 	int res = 0;
-	int inParam = p0;
+	int inParam = result;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_END_SEND_CONSOLE_INFO_DATA,
 					   &inBuf, 1, &res, NULL, 0);
@@ -1428,9 +1428,9 @@ int mtpRpcEndRpcNetOperation(IPMI::Client *client, int reqId,
 
 /* 0x8100AA4A */
 int mtpRpcBeginRpcNetOperationSend(IPMI::Client *client, int *reqId,
-				   const IPMI::EventFlagInfo *ev, int p0)
+				   const IPMI::EventFlagInfo *ev, int dataSize)
 {
-	int inParam = p0;
+	int inParam = dataSize;
 	IPMI::DataInfo inBuf = { &inParam, sizeof(inParam) };
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_RPC_NET_OPERATION_SEND,
 					    &inBuf, 1, reqId, ev);
@@ -1478,13 +1478,13 @@ int mtpRpcEndRpcNetOperationRecv(IPMI::Client *client, int reqId)
 }
 
 /* 0x8100AB80 */
-int mtpRpcCheckAborted(IPMI::Client *client, int p0, int p1, int p2, int *out4)
+int mtpRpcCheckAborted(IPMI::Client *client, int funcId, int id, int flags, int *outResult)
 {
 	int res = 0;
-	int inParam[3] = { p0, p1, p2 };
+	int inParam[3] = { funcId, id, flags };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	IPMI::BufferInfo outBuf;
-	outBuf.pBuffer = out4;
+	outBuf.pBuffer = outResult;
 	outBuf.bufferSize = sizeof(int);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_CHECK_ABORTED, &inBuf, 1,
 					   &res, &outBuf, 1);
@@ -1494,27 +1494,27 @@ int mtpRpcCheckAborted(IPMI::Client *client, int p0, int p1, int p2, int *out4)
 /* 0x8100ABE2 */
 int mtpRpcBeginSearchObject(IPMI::Client *client, int *reqId,
 			    const IPMI::EventFlagInfo *ev,
-			    int p0, const char *str, int p2)
+			    int ohfi, const char *name, int searchFlags)
 {
-	int inParam[2] = { p0, p2 };
+	int inParam[2] = { ohfi, searchFlags };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = name;
+	inBufs[1].dataSize = mtpStrlenPlusOne(name);
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_SEARCH_OBJECT,
 					    inBufs, 2, reqId, ev);
 	return (ret == 0) ? 0 : ret;
 }
 
 /* 0x8100AC5A */
-int mtpRpcEndSearchObject(IPMI::Client *client, int reqId, int *out0, int *out1)
+int mtpRpcEndSearchObject(IPMI::Client *client, int reqId, int *result, int *status)
 {
 	int res = 0;
 	IPMI::BufferInfo outBufs[2];
-	outBufs[0].pBuffer = out0;
+	outBufs[0].pBuffer = result;
 	outBufs[0].bufferSize = sizeof(int);
-	outBufs[1].pBuffer = out1;
+	outBufs[1].pBuffer = status;
 	outBufs[1].bufferSize = sizeof(int);
 	int ret = client->tryGetResult(MTP_CLI_METHOD_END_SEARCH_OBJECT, reqId,
 				       &res, outBufs, 2);
@@ -1524,13 +1524,13 @@ int mtpRpcEndSearchObject(IPMI::Client *client, int reqId, int *out0, int *out1)
 /* 0x8100ACAC */
 int mtpRpcBeginConnectToHost(IPMI::Client *client, int *reqId,
 			     const IPMI::EventFlagInfo *ev,
-			     const void *in200, int p1)
+			     const void *host, int mode)
 {
-	int inParam = p1;
+	int inParam = mode;
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = &inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = in200;
+	inBufs[1].pData = host;
 	inBufs[1].dataSize = 200;
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_CONNECT_TO_HOST,
 					    inBufs, 2, reqId, ev);
@@ -1587,10 +1587,10 @@ int mtpRpcGetDeviceId(IPMI::Client *client, void *out16)
 }
 
 /* 0x8100AE62 */
-int mtpRpcPauseExportObject(IPMI::Client *client, int p0, int p1)
+int mtpRpcPauseExportObject(IPMI::Client *client, int requestId, int session)
 {
 	int res = 0;
-	int inParam[2] = { p0, p1 };
+	int inParam[2] = { requestId, session };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_PAUSE_EXPORT_OBJECT, &inBuf, 1,
 					   &res, NULL, 0);
@@ -1618,22 +1618,22 @@ int mtpRpcEndResumeExportObject(IPMI::Client *client, int reqId)
 /* 0x8100AF1C */
 int mtpRpcBeginResumeImportObject(IPMI::Client *client, int *reqId,
 				  const IPMI::EventFlagInfo *ev,
-				  int p0, SceUInt64 p1, SceUInt64 p2, const char *str)
+				  int ohfi, SceUInt64 offset, SceUInt64 size, const char *path)
 {
 	struct {
-		int p0;
+		int ohfi;
 		int pad;
-		SceUInt64 p1;
-		SceUInt64 p2;
+		SceUInt64 offset;
+		SceUInt64 size;
 	} inParam;
-	inParam.p0 = p0;
-	inParam.p1 = p1;
-	inParam.p2 = p2;
+	inParam.ohfi = ohfi;
+	inParam.offset = offset;
+	inParam.size = size;
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = &inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
 	int ret = client->invokeAsyncMethod(MTP_CLI_METHOD_BEGIN_RESUME_IMPORT_OBJECT,
 					    inBufs, 2, reqId, ev);
 	return (ret == 0) ? 0 : ret;
@@ -1690,25 +1690,25 @@ int mtpRpcSendSessionInfo(IPMI::Client *client)
 }
 
 /* 0x8100B11A */
-int mtpRpcBgCopyRequestTask(IPMI::Client *client, int p0, SceUInt64 p1,
-			    const char *str, void *out1024)
+int mtpRpcBgCopyRequestTask(IPMI::Client *client, int type, SceUInt64 size,
+			    const char *name, void *out1024)
 {
 	int res = 0;
 	struct {
-		int p0;
+		int type;
 		int pad;
-		SceUInt64 p1;
+		SceUInt64 size;
 	} inParam;
-	inParam.p0 = p0;
-	inParam.p1 = p1;
+	inParam.type = type;
+	inParam.size = size;
 	IPMI::BufferInfo outBuf;
 	outBuf.pBuffer = out1024;
 	outBuf.bufferSize = 1024;
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = &inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = name;
+	inBufs[1].dataSize = mtpStrlenPlusOne(name);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_BGCOPY_REQUEST_TASK, inBufs, 2,
 					   &res, &outBuf, 1);
 	return (ret == 0) ? res : ret;
@@ -1724,26 +1724,26 @@ int mtpRpcBgCopyEndTask(IPMI::Client *client)
 }
 
 /* 0x8100B1EE */
-int mtpRpcBgCopySetTaskInfo(IPMI::Client *client, int p0, const char *str,
-			    int p1, int p2, int p3, int p4)
+int mtpRpcBgCopySetTaskInfo(IPMI::Client *client, int status, const char *path,
+			    int progress, int copiedCount, int totalCount, int remainingTime)
 {
 	int res = 0;
-	int inParam[5] = { p0, p1, p2, p3, p4 };
+	int inParam[5] = { status, progress, copiedCount, totalCount, remainingTime };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = path;
+	inBufs[1].dataSize = mtpStrlenPlusOne(path);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_BGCOPY_SET_TASK_INFO, inBufs, 2,
 					   &res, NULL, 0);
 	return (ret == 0) ? res : ret;
 }
 
 /* 0x8100B27E */
-int mtpRpcBgCopyWriteData(IPMI::Client *client, const void *buf, SceSize size, int p0)
+int mtpRpcBgCopyWriteData(IPMI::Client *client, const void *buf, SceSize size, int option)
 {
 	int res = 0;
-	int inParam[2] = { static_cast<int>(size), p0 };
+	int inParam[2] = { static_cast<int>(size), option };
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = inParam;
 	inBufs[0].dataSize = sizeof(inParam);
@@ -1755,11 +1755,11 @@ int mtpRpcBgCopyWriteData(IPMI::Client *client, const void *buf, SceSize size, i
 }
 
 /* 0x8100B2D4 */
-int mtpRpcBgCopyReadData(IPMI::Client *client, void *outBuf, int p0,
-			 SceSize size, int p1, SceSize *outRead)
+int mtpRpcBgCopyReadData(IPMI::Client *client, void *outBuf, int request,
+			 SceSize size, int option, SceSize *outRead)
 {
 	int res = 0;
-	int inParam[3] = { p0, static_cast<int>(size), p1 };
+	int inParam[3] = { request, static_cast<int>(size), option };
 	IPMI::DataInfo inBuf = { inParam, sizeof(inParam) };
 	IPMI::BufferInfo outBufs[2];
 	outBufs[0].pBuffer = outBuf;
@@ -1786,34 +1786,34 @@ int mtpRpcBgCopyGetTaskInfo(IPMI::Client *client, int *out4, void *out1024)
 }
 
 /* 0x8100B3A0 */
-int mtpRpcBgCopyNotifyTask(IPMI::Client *client, int p0, int p1, SceUInt64 p2,
-			   const char *str, int p3, int p4, int p5, int p6, int p7)
+int mtpRpcBgCopyNotifyTask(IPMI::Client *client, int notification, int type, SceUInt64 size,
+			   const char *name, int status, int progress, int doneCount, int totalCount, int remainingTime)
 {
 	int res = 0;
 	struct {
-		int p0;
-		int p1;
-		SceUInt64 p2;
-		int p3;
-		int p4;
-		int p5;
-		int p6;
-		int p7;
+		int notification;
+		int type;
+		SceUInt64 size;
+		int status;
+		int progress;
+		int doneCount;
+		int totalCount;
+		int remainingTime;
 		int pad;
 	} inParam;
-	inParam.p0 = p0;
-	inParam.p1 = p1;
-	inParam.p2 = p2;
-	inParam.p3 = p3;
-	inParam.p4 = p4;
-	inParam.p5 = p5;
-	inParam.p6 = p6;
-	inParam.p7 = p7;
+	inParam.notification = notification;
+	inParam.type = type;
+	inParam.size = size;
+	inParam.status = status;
+	inParam.progress = progress;
+	inParam.doneCount = doneCount;
+	inParam.totalCount = totalCount;
+	inParam.remainingTime = remainingTime;
 	IPMI::DataInfo inBufs[2];
 	inBufs[0].pData = &inParam;
 	inBufs[0].dataSize = sizeof(inParam);
-	inBufs[1].pData = str;
-	inBufs[1].dataSize = mtpStrlenPlusOne(str);
+	inBufs[1].pData = name;
+	inBufs[1].dataSize = mtpStrlenPlusOne(name);
 	int ret = client->invokeSyncMethod(MTP_CLI_METHOD_BGCOPY_NOTIFY_TASK, inBufs, 2,
 					   &res, NULL, 0);
 	return (ret == 0) ? res : ret;

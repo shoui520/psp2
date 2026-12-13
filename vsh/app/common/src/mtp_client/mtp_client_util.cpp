@@ -242,7 +242,7 @@ SceSize MtpRpcParamSerializer::getWriteSize(void) const
 int MtpRpcParamSerializer::copyWriteBuffer(void *dst) const
 {
 	if (dst == NULL || m_writeBuf == NULL || m_writeSize == 0)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	sce_paf_memcpy(dst, m_writeBuf, m_writeSize);
 	return 0;
 }
@@ -251,7 +251,7 @@ int MtpRpcParamSerializer::copyWriteBuffer(void *dst) const
 int MtpRpcParamSerializer::readU32(SceUInt32 *out)
 {
 	if (m_readLeft < 4U)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	SceUInt32 val;
 	sce_paf_memcpy(&val, m_readPtr, 4U);
 	m_readLeft -= 4U;
@@ -266,12 +266,12 @@ int MtpRpcParamSerializer::readTaggedInt(int *out)
 	SceUInt32 tmp[3];
 	sce_paf_memset(tmp, 0, sizeof(tmp));
 	if (m_readLeft < 8U)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	sce_paf_memcpy(tmp, m_readPtr, 8U);
 	m_readPtr += 8;
 	m_readLeft -= 8U;
 	if (tmp[0] != 6U)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (out != NULL)
 		*out = static_cast<int>(tmp[1]);
 	return 0;
@@ -283,12 +283,12 @@ int MtpRpcParamSerializer::readTaggedUInt(SceUInt32 *out)
 	SceUInt32 tmp[3];
 	sce_paf_memset(tmp, 0, sizeof(tmp));
 	if (m_readLeft < 8U)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	sce_paf_memcpy(tmp, m_readPtr, 8U);
 	m_readPtr += 8;
 	m_readLeft -= 8U;
 	if (tmp[0] != 7U)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	if (out != NULL)
 		*out = tmp[1];
 	return 0;
@@ -300,7 +300,7 @@ int MtpRpcParamSerializer::readArray(void **outBuf, SceSize *outSize)
 	SceUInt32 hdr[3];
 	sce_paf_memset(hdr, 0, sizeof(hdr));
 	if (m_readLeft < 12U)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	sce_paf_memcpy(hdr, m_readPtr, 12U);
 	m_readPtr += 12;
 	m_readLeft -= 12U;
@@ -316,11 +316,11 @@ int MtpRpcParamSerializer::readArray(void **outBuf, SceSize *outSize)
 	SceSize byteSize = mtpArrayByteSize(elemType, count);
 	void *buf = sce_paf_malloc(byteSize);
 	if (buf == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 
 	if (m_readLeft < byteSize) {
 		sce_paf_free(buf);
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	}
 	sce_paf_memcpy(buf, m_readPtr, byteSize);
 	m_readPtr += byteSize;
@@ -340,7 +340,7 @@ int MtpRpcParamSerializer::writeU32(SceUInt32 val)
 	tmp = val;
 	SceUInt8 *nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + 4U));
 	if (nb == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	if (m_writeBuf != NULL) {
 		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
 		sce_paf_free(m_writeBuf);
@@ -360,7 +360,7 @@ int MtpRpcParamSerializer::writeTaggedInt(int val)
 	tmp[1] = static_cast<SceUInt32>(val);
 	SceUInt8 *nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + 8U));
 	if (nb == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	if (m_writeBuf != NULL) {
 		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
 		sce_paf_free(m_writeBuf);
@@ -380,7 +380,7 @@ int MtpRpcParamSerializer::writeTaggedUInt(SceUInt32 val)
 	tmp[1] = val;
 	SceUInt8 *nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + 8U));
 	if (nb == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	if (m_writeBuf != NULL) {
 		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
 		sce_paf_free(m_writeBuf);
@@ -396,7 +396,7 @@ inline int MtpRpcParamSerializer::append(const void *data, SceSize size)
 {
 	SceUInt8 *nb = static_cast<SceUInt8 *>(sce_paf_malloc(m_writeSize + size));
 	if (nb == NULL)
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	if (m_writeBuf != NULL) {
 		sce_paf_memcpy(nb, m_writeBuf, m_writeSize);
 		sce_paf_free(m_writeBuf);
@@ -421,7 +421,7 @@ int MtpRpcParamSerializer::writeArray(int elemType, const void *data, SceSize co
 		SceSize byteSize;
 
 		if (!mtpArrayHasByteSize(elemType, count, &byteSize))
-			ret = MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+			ret = MTP_SERVICE_ERROR_INVAL;
 		else
 			ret = append(data, byteSize);
 	}
@@ -443,7 +443,7 @@ MtpStatusObserver::MtpStatusObserver()
 extern "C" int SceMtpClient_33DE3302(MtpStatusObserver *self, int id)
 {
 	if (self->m_client == NULL || s_statusCallbacks == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	int ret = 0;
 	if (id == -1) {
@@ -491,14 +491,14 @@ MtpStatusObserver::~MtpStatusObserver()
 extern "C" int SceMtpClient_CF20935D(MtpStatusObserver *self, MtpClient *client)
 {
 	if (client == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	self->m_client = client;
 	if (s_statusCallbacks != NULL)
-		return MTP_CLIENT_ERROR_ALREADY_INITIALIZED;
+		return MTP_SERVICE_ERROR_ALREADY;
 	s_statusCallbacks = new paf::vector<MtpStatusCallbackEntry>();
 	if (s_statusCallbacks == NULL) {
 		self->m_client = NULL;
-		return MTP_CLIENT_ERROR_OUT_OF_MEMORY;
+		return MTP_SERVICE_ERROR_NOMEM;
 	}
 	return 0;
 }
@@ -509,7 +509,7 @@ extern "C" int SceMtpClient_55E889EB(MtpStatusObserver *self,
 				     void (*onStatus)(const void *))
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 
 	SceUInt32 statusBuf[26];
 	sce_paf_memset(statusBuf, 0, sizeof(statusBuf));
@@ -579,12 +579,12 @@ void MtpStatusObserver::onEvent(const void *rawMsg)
 			if ((flags & 0x200U) != 0) {
 				m_connected = 0;
 			} else {
-				SceUInt32 f64 = msg[25];
-				if (f64 == 3U || f64 == 8U || f64 == 0U || f64 == 9U) {
+				SceUInt32 reason = msg[25];
+				if (reason == 3U || reason == 8U || reason == 0U || reason == 9U) {
 					m_connected = 0;
 				} else if (state == 4) {
-					SceUInt32 f68 = msg[26];
-					if (f68 == 4U || f68 == 3U || f68 == 2U)
+					SceUInt32 registered = msg[26];
+					if (registered == 4U || registered == 3U || registered == 2U)
 						m_connected = 0;
 				} else if ((flags & 0x21U) != 0) {
 					if (hostKind != 2U || state != 5)
@@ -642,7 +642,7 @@ MtpCallbackObserver::~MtpCallbackObserver()
 extern "C" int SceMtpClient_8A307D8B(MtpCallbackObserver *self, MtpClient *client)
 {
 	if (client == NULL)
-		return MTP_CLIENT_ERROR_INVALID_ARGUMENT;
+		return MTP_SERVICE_ERROR_INVAL;
 	self->m_client = client;
 	return 0;
 }
@@ -653,7 +653,7 @@ extern "C" int SceMtpClient_A513AD28(MtpCallbackObserver *self,
 				     void *userdata)
 {
 	if (self->m_client == NULL)
-		return MTP_CLIENT_ERROR_NOT_INITIALIZED;
+		return MTP_SERVICE_ERROR_NOTINIT;
 	self->m_callback = cb;
 	self->m_userdata = userdata;
 	return mtpClientSetCallbackListener(self->m_client, self);

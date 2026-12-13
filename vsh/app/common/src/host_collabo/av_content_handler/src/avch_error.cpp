@@ -121,7 +121,7 @@ int avchConvertError(int *error, int option)
 	case (int)0x80540046:
 		ret = SCE_AVCH_ERROR_PAUSED;
 		break;
-	case MTP_CLIENT_ERROR_INVALID_ARGUMENT:
+	case MTP_SERVICE_ERROR_INVAL:
 		break;
 	default:
 		if ((ret & 0xFFFFFF00) == (int)0x80543600)
