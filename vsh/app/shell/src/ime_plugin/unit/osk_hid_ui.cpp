@@ -348,7 +348,7 @@ void OskHidUi::OnKeyPress(const ImeUnitEvent *ev)
 				 LinearGlowCurve, 0.0f);
 }
 
-void OskHidUi::OnKeyRelease(const ImeUnitEvent *ev)
+void OskHidUi::OnKeyLongPress(const ImeUnitEvent *ev)
 {
 	if (ev->state == 1)
 		return;
@@ -397,22 +397,36 @@ void OskHidUi::OnKeyRelease(const ImeUnitEvent *ev)
 				 NULL, 0.0f);
 }
 
-void OskHidUi::OnKeyRepeat(const ImeUnitEvent *ev)
+void OskHidUi::OnKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
-	if (code > 0x10000) {
-		if (code == 65537) {
-			m_framework->OnBackspace();
-			DecrementPinDot();
-		} else if (code == 65539) {
-			m_confirmed = true;
-			m_framework->OnSubmit();
-		}
-	} else if (code >= '0' && code <= '9') {
+	ImeFramework *fw = m_framework;
+	switch (code) {
+	case '0':
+	case '1':
+	case '2':
+	case '3':
+	case '4':
+	case '5':
+	case '6':
+	case '7':
+	case '8':
+	case '9':
 		if (m_digitCount < 4) {
-			m_framework->OnInsertChar(static_cast<uint16_t>(code));
+			fw->OnInsertChar(static_cast<uint16_t>(code));
 			IncrementPinDot();
 		}
+		break;
+	case 65537:
+		fw->OnBackspace();
+		DecrementPinDot();
+		break;
+	case 65539:
+		m_confirmed = true;
+		fw->OnSubmit();
+		break;
+	default:
+		break;
 	}
-	OnKeyRelease(ev);
+	OnKeyLongPress(ev);
 }

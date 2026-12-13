@@ -479,9 +479,9 @@ public:
 	virtual void BeginCloseAnimation(paf::ui::Widget *widget, ImeAnimFinishCallback *next);
 
 	virtual void OnKeyPress(const ImeUnitEvent *ev);
+	virtual void OnKeyLongPress(const ImeUnitEvent *ev);
 	virtual void OnKeyRelease(const ImeUnitEvent *ev);
-	virtual void OnKeyRepeat(const ImeUnitEvent *ev);
-	virtual void OnKeyLongPress(const ImeUnitEvent *ev) { (void)ev; }
+	virtual void OnKeyRepeat(const ImeUnitEvent *ev) { (void)ev; }
 
 	virtual void Visit(ImeButton *button, void *userData);
 

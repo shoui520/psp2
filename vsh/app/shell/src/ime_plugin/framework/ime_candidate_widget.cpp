@@ -478,7 +478,7 @@ static ImeCandidatePanel *FindSiblingActivePanel(ImeCandidatePanel *self)
 		paf::ui::Widget *child = parent->GetChild(i);
 		if (child != self &&
 		    reinterpret_cast<uintptr_t>(child->m_user_data[0]) == 1 &&
-		    child != NULL && child->m_show_alpha >= 0.02f) {
+		    child != NULL && child->m_show_a_sum >= 0.02f) {
 			return static_cast<ImeCandidatePanel *>(child);
 		}
 	}
@@ -1506,7 +1506,7 @@ int32_t ImeCandidatePanel::LayoutRows(bool wrap, bool applyPos)
 					float posY = startY + static_cast<float>(-rowIdx) * 60.0f;
 					float posX = cursorX + (sz.extract_x() - rowW) * 0.5f;
 					obj->SetPos(paf::math::v3(posX, posY, 0.0f));
-					if (m_focusHighlightBtn->m_show_alpha >= 0.02f && i == 0) {
+					if (m_focusHighlightBtn->m_show_a_sum >= 0.02f && i == 0) {
 						SetWidgetPosZeroTimer(m_focusHighlightBtn, posX, posY);
 						SetWidgetSizeZeroTimer(m_focusHighlightBtn,
 								       obj->m_size.extract_x(),
@@ -2555,7 +2555,7 @@ void ImeCandidatePanel::HandleFocusEnter()
 
 __attribute__((noinline)) void ImeCandidatePanel::SyncExpandedFocus()
 {
-	if (m_focusHighlightBtn->m_show_alpha >= 0.02f) {
+	if (m_focusHighlightBtn->m_show_a_sum >= 0.02f) {
 		m_focusHighlightBtn->SetFocus(NULL);
 	} else if (m_entryCount != 0) {
 		HandleFocusEnter();
@@ -2564,7 +2564,7 @@ __attribute__((noinline)) void ImeCandidatePanel::SyncExpandedFocus()
 
 __attribute__((noinline)) void ImeCandidatePanel::FocusFirstOrReturn()
 {
-	if (m_scrollView != NULL && m_scrollView->m_show_alpha >= 0.02f)
+	if (m_scrollView != NULL && m_scrollView->m_show_a_sum >= 0.02f)
 		m_scrollView->SetFocus(NULL);
 }
 
@@ -3834,7 +3834,7 @@ void ImeCandidateView::ShowKeyboardToggleButton(const uint16_t *label)
 {
 	ImeResource *res = ImeResource::GetInstance();
 	if (m_kbdToggleBtn != NULL) {
-		if (m_kbdToggleBtn->m_show_alpha >= 0.02f)
+		if (m_kbdToggleBtn->m_show_a_sum >= 0.02f)
 			return;
 		delete m_kbdToggleBtn;
 		m_kbdToggleBtn = NULL;

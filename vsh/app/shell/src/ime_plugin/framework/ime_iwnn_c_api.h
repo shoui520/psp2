@@ -121,6 +121,7 @@ struct IwnnWordResult {
 	uint16_t fzkTailPad;
 };
 
+/* 0x394 bytes: ImeDictionary clears 0x394 bytes of it and keeps the word result right after it */
 struct IwnnEnumState {
 	uint8_t operation;
 	uint8_t sortMode;
@@ -128,7 +129,7 @@ struct IwnnEnumState {
 	struct IwnnDicSet *dicSet;
 	uint32_t condTail[6];
 	const uint8_t *filterStr;
-	uint32_t tail[219];
+	uint32_t tail[220];
 };
 
 struct IwnnFilterPair {
