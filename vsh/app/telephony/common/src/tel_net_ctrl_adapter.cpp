@@ -1,6 +1,9 @@
 /*
  * tel_net_ctrl_adapter.cpp: TelNetCtrlAdapter (SceTelReg 3.650.011-CEX: 0x810351BE..0x81035968).
  */
+/* Initialize, which inlines the constructor, calls the observer list's out of line */
+#define TEL_OBSERVABLE_IMPL_NOINLINE_CTOR
+
 #include <stddef.h>
 #include <libnetctl.h>
 #include <libnetctl/netctl_inet_ext.h>

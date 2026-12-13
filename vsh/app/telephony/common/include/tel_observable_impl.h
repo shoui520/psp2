@@ -1,7 +1,9 @@
 /*
  * tel_observable_impl.h: the observer list an interface derived from
  * TelObservableInterface gets. Sony's build carries one copy of these
- * functions per interface, each with its own vtable.
+ * functions per interface, each with its own vtable. A translation unit that
+ * defines TEL_OBSERVABLE_IMPL_NOINLINE_CTOR calls the constructor out of line,
+ * as TelNetCtrlAdapter's does.
  */
 #ifndef TEL_OBSERVABLE_IMPL_H
 #define TEL_OBSERVABLE_IMPL_H
@@ -15,7 +17,10 @@ namespace common {
 template <class Interface>
 class TelObservableImpl : public Interface {
 public:
-	__attribute__((noinline)) explicit TelObservableImpl(const char *mutexName)
+#ifdef TEL_OBSERVABLE_IMPL_NOINLINE_CTOR
+	__attribute__((noinline))
+#endif
+	explicit TelObservableImpl(const char *mutexName)
 		: m_observerMutex(mutexName, 0), m_notifying(false)
 	{
 		if (m_observers.capacity() < 16)

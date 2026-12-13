@@ -171,7 +171,12 @@ public:
 	void SetTimerHandle(SceUID timerId) { m_timerHandle = timerId; }
 #endif
 	SceUID GetTimerHandle() const { return m_timerHandle; }
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg sets the category through the same out-of-line setter (0x81028084) */
+	void SetCategory(int category) { SetTimerHandle((SceUID)category); }
+#else
 	void SetCategory(int category) { m_timerHandle = (SceUID)category; }
+#endif
 	int GetCategory() const { return (int)m_timerHandle; }
 
 protected:
@@ -1155,7 +1160,12 @@ public:
 	TelSmsMessageId();
 	explicit TelSmsMessageId(SceUInt64 id);
 	TelSmsMessageId(const TelSmsMessageId &src);
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg calls the destructor out of line (0x810412AA) */
+	virtual ~TelSmsMessageId();
+#else
 	virtual ~TelSmsMessageId() {}
+#endif
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
 	virtual bool IsValid() const;
 

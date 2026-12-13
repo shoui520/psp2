@@ -291,10 +291,24 @@ bool TelSmsMessageId::IsValid() const
 	return m_id != 0;
 }
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg: 0x810412AA */
+TelSmsMessageId::~TelSmsMessageId()
+{
+}
+
+/* SceTelReg allocates the copy from the telephony heap (0x81051108) */
+paf::common::SharedPtr<TelObject> TelSmsMessageId::Clone() const
+{
+	return paf::common::SharedPtr<TelObject>(
+		static_cast<TelObject *>(new (telGetAllocator()) TelSmsMessageId(m_id)));
+}
+#else
 paf::common::SharedPtr<TelObject> TelSmsMessageId::Clone() const
 {
 	return paf::common::SharedPtr<TelObject>(new TelSmsMessageId(m_id));
 }
+#endif
 
 /* TelSmsAddress (0x813E4C30..0x813E4D3B) */
 TelSmsAddress::TelSmsAddress()
