@@ -168,30 +168,43 @@ int npCommerce2ReadProductItem(const NpCommerce2Item *result, NpCommerce2Product
 	SceUInt16 found;
 	SceUInt16 foundRatings;
 	SceUInt16 tag;
+	const char *record;
 	const char *rest;
 	SceUInt32 left;
 	int ret;
 	int head;
 
-	tag = kind == 3 ? 139 : 38;
-	sceClibMemset(item, 0, 0xA0);
+	if (kind == 3) {
+		tag = 139;
+		sceClibMemset(item, 0, 0xA0);
+	} else {
+		tag = 38;
+		sceClibMemset(item, 0, 0xA0);
+	}
 	ret = npCommerce2FindRecordWhole(data, result->commonData.data_size -
 					 (data - (const char *)result->commonData.data), tag, 0x61, &length);
 	if (ret < 0)
 		return ret;
-	sceClibMemset(item, 0, 0x5C);
-	item->commonData.version = result->commonData.version;
-	item->commonData.buf_head = result->commonData.buf_head;
-	item->commonData.data = (const SceUChar8 *)data + ret;
-	item->commonData.data_size = length;
-	ret = npCommerce2ReadProductValues(result->commonData.buf_head, (const char *)item->commonData.data,
+	{
+		SceUInt32 version = result->commonData.version;
+		const SceUChar8 *bufHead = result->commonData.buf_head;
+		SceSize dataSize = length;
+
+		sceClibMemset(item, 0, 0x5C);
+		item->commonData.version = version;
+		item->commonData.buf_head = bufHead;
+		record = data + ret;
+		item->commonData.data = (const SceUChar8 *)record;
+		item->commonData.data_size = dataSize;
+	}
+	ret = npCommerce2ReadProductValues(result->commonData.buf_head, record,
 					   &item->productId, &item->skuCount, &item->releaseDate,
 					   &item->status, &item->kind, &item->downloadable,
 					   &item->price, &item->annotation);
 	if (ret < 0)
 		return ret;
 	head = ret;
-	rest = (const char *)item->commonData.data + ret;
+	rest = record + ret;
 	item->commonData.data2 = (const SceUChar8 *)rest;
 	ret = npCommerce2ReadProductTexts(&item->commonData, rest, (SceUInt16)(length - head), &item->name,
 					  &item->shortDescription, &item->imageUrl, &item->spName);
@@ -365,7 +378,6 @@ int npCommerce2ReadContentRatingDescriptor(const NpCommerce2Item *info, SceUInt3
 {
 	const char *data = (const char *)info->commonData.data2;
 	SceUInt16 length;
-	SceUInt16 found;
 	SceUInt32 netType;
 	const char *record;
 	const char *rest;
@@ -375,13 +387,20 @@ int npCommerce2ReadContentRatingDescriptor(const NpCommerce2Item *info, SceUInt3
 					   (data - (const char *)info->commonData.data), 0x17, 8, index,
 					   &length);
 	if (ret >= 0) {
+		SceUInt32 version;
+		const SceUChar8 *head;
+		SceSize dataSize;
+
 		sceClibMemset(descriptor, 0, 0x88);
+		version = info->commonData.version;
+		head = info->commonData.buf_head;
+		dataSize = length;
 		sceClibMemset(descriptor, 0, 0x5C);
-		descriptor->commonData.version = info->commonData.version;
-		descriptor->commonData.buf_head = info->commonData.buf_head;
+		descriptor->commonData.version = version;
+		descriptor->commonData.buf_head = head;
 		record = data + ret;
 		descriptor->commonData.data = (const SceUChar8 *)record;
-		descriptor->commonData.data_size = length;
+		descriptor->commonData.data_size = dataSize;
 		descriptor->imageUrl = NP_COMMERCE2_EMPTY_TEXT(info);
 		descriptor->contentRatingDescription = descriptor->imageUrl;
 		sceClibMemcpy_safe(&netType, record, 4);
@@ -391,6 +410,7 @@ int npCommerce2ReadContentRatingDescriptor(const NpCommerce2Item *info, SceUInt3
 		if (descriptor->descriptorType > 1) {
 			if (descriptor->descriptorType <= 2) {
 				SceUInt32 left = length - 4;
+			SceUInt16 found;
 
 				descriptor->contentRatingDescription = NP_COMMERCE2_EMPTY_TEXT(descriptor);
 				ret = npCommerce2FindRecordWhole(rest, left, 0xE, 0, &found);
@@ -399,6 +419,7 @@ int npCommerce2ReadContentRatingDescriptor(const NpCommerce2Item *info, SceUInt3
 			}
 		} else if (descriptor->descriptorType != 0) {
 			SceUInt32 left = length - 4;
+			SceUInt16 found;
 
 			descriptor->imageUrl = NP_COMMERCE2_EMPTY_TEXT(descriptor);
 			ret = npCommerce2FindRecordWhole(rest, left, 0x10, 0, &found);
@@ -421,30 +442,43 @@ int npCommerce2ReadProductItemLong(const NpCommerce2Item *result, NpCommerce2Pro
 	SceUInt16 foundC;
 	SceUInt16 foundD;
 	SceUInt16 tag;
+	const char *record;
 	const char *rest;
 	SceUInt32 left;
 	int ret;
 	int head;
 
-	tag = kind == 3 ? 140 : 39;
-	sceClibMemset(item, 0, 0xB8);
+	if (kind == 3) {
+		tag = 140;
+		sceClibMemset(item, 0, 0xB8);
+	} else {
+		tag = 39;
+		sceClibMemset(item, 0, 0xB8);
+	}
 	ret = npCommerce2FindRecordWhole(data, result->commonData.data_size -
 					 (data - (const char *)result->commonData.data), tag, 0x6D, &length);
 	if (ret < 0)
 		return ret;
-	sceClibMemset(item, 0, 0x5C);
-	item->commonData.version = result->commonData.version;
-	item->commonData.buf_head = result->commonData.buf_head;
-	item->commonData.data = (const SceUChar8 *)data + ret;
-	item->commonData.data_size = length;
-	ret = npCommerce2ReadProductValues(result->commonData.buf_head, (const char *)item->commonData.data,
+	{
+		SceUInt32 version = result->commonData.version;
+		const SceUChar8 *bufHead = result->commonData.buf_head;
+		SceSize dataSize = length;
+
+		sceClibMemset(item, 0, 0x5C);
+		item->commonData.version = version;
+		item->commonData.buf_head = bufHead;
+		record = data + ret;
+		item->commonData.data = (const SceUChar8 *)record;
+		item->commonData.data_size = dataSize;
+	}
+	ret = npCommerce2ReadProductValues(result->commonData.buf_head, record,
 					   &item->productId, &item->skuCount, &item->releaseDate,
 					   &item->status, &item->kind, &item->downloadable,
 					   &item->price, &item->annotation);
 	if (ret < 0)
 		return ret;
 	head = ret;
-	rest = (const char *)item->commonData.data + ret;
+	rest = record + ret;
 	item->commonData.data2 = (const SceUChar8 *)rest;
 	ret = npCommerce2ReadProductTexts(&item->commonData, rest, length - head, &item->name,
 					  &item->shortDescription, &item->imageUrl, &item->spName);
