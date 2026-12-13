@@ -25,4 +25,7 @@ set_source_files_properties(../../../../sdk/target/src/base64/base64.c
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48 COMPILE_OPTIONS -fno-stack-protector)
 # Sony's psp2ld --strip-unused dropped the zlib functions nothing calls (inflateCopy, ...)
 target_compile_definitions(vs0_sys_external_libhttp PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libhttp PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_libhttp PRIVATE -Wl,--gc-sections
+	# psp2ld kept these three empty functions, which nothing calls
+	-Wl,--undefined=_sceHttpCookieNop -Wl,--undefined=_sceHttpCookieNop3
+	-Wl,--undefined=_sceHttpsTerm)
