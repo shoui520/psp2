@@ -692,7 +692,7 @@ int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJo
 	if (desc->keyCode == 0x10003U && desc->width <= 64) {
 		SetSize(paf::math::v4(50.0f, static_cast<float>(desc->height), 0.0f, 0.0f),
 			NULL, 0x10004, 0, 0.0f, NULL, NULL);
-		SetPos(paf::math::v4(-445.0f, static_cast<float>(desc->y), 1.0f, 1.0f),
+		SetPos(paf::math::v4(-445.0f, static_cast<float>(desc->y), 0.0f, 1.0f),
 		       NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	} else {
 		SetSize(paf::math::v4(static_cast<float>(desc->width),

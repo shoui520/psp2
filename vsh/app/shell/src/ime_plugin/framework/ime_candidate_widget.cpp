@@ -3445,7 +3445,7 @@ void ImeCandidateView::ApplyLayout(int mode)
 		m_subHeaderText->Hide(0.0f, 0.0f);
 		SetWidgetSizeZeroTimer(m_titleText, 960.0f, 544.0f);
 		SetWidgetPosZeroTimer(m_titleText, 0.0f, 0.0f);
-		m_titleText->SetPos(paf::math::v4(0.0f, 0.0f, 1.0f, 0.0f),
+		m_titleText->SetPos(paf::math::v4(0.0f, 0.0f, 0.0f, 1.0f),
 				    NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	} else {
 		SetWidgetColorWhite(m_titleText);
@@ -3453,7 +3453,7 @@ void ImeCandidateView::ApplyLayout(int mode)
 		float h = static_cast<float>(modeSurf->GetHeight());
 		SetWidgetSizeZeroTimer(m_titleText, 960.0f, h);
 		m_titleText->SetPos(
-			paf::math::v4(0.0f, (h - 544.0f) * 0.5f, 1.0f, 1.0f),
+			paf::math::v4(0.0f, (h - 544.0f) * 0.5f, 0.0f, 1.0f),
 			NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	}
 
@@ -3463,7 +3463,7 @@ void ImeCandidateView::ApplyLayout(int mode)
 		m_subHeaderText->SetTexture(prevSurf);
 		float prevH = static_cast<float>(prevSurf->GetHeight());
 		m_subHeaderText->SetPos(
-			paf::math::v4(0.0f, (prevH - 544.0f) * 0.5f, 1.0f, 0.0f),
+			paf::math::v4(0.0f, (prevH - 544.0f) * 0.5f, 0.0f, 1.0f),
 			NULL, 0x10000, 0, 0.0f, NULL, NULL);
 		SetWidgetSizeZeroTimer(m_subHeaderText, 960.0f, prevH);
 		m_subHeaderText->SetMetaAlpha(0.0f, NULL, 0x10003, 0, 0.0f, NULL, NULL);

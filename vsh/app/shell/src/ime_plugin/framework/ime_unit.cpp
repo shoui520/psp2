@@ -30,7 +30,7 @@ public:
 	ImeUnitAnimListener(paf::Timer *t, paf::ui::Widget *w, bool opening,
 			    ImeAnimFinishCallback *next)
 		: paf::ui::AnimListener(t, w, NULL, NULL, NULL),
-		  m_closing(false), m_unused0(false), m_unused1(false), m_opening(opening),
+		  m_opening(opening),
 		  m_next(next)
 	{
 	}
@@ -65,14 +65,10 @@ public:
 			paf::math::v4 pos(0.0f, -360.0f, 0.0f, 1.0f);
 			m_widget->SetPos(pos);
 			m_widget->Hide(0.0f, 0.0f);
-			if (m_next != NULL)
-				m_next->OnFinish(0);
+			m_next->OnFinish(0);
 		}
 	}
 
-	bool m_closing;
-	bool m_unused0;
-	bool m_unused1;
 	bool m_opening;
 	ImeAnimFinishCallback *m_next;
 };
@@ -191,8 +187,9 @@ ImeUnitPanel *ImeUnitUi::SwitchPanel(ImeUnitPanel *panel)
 void ImeUnitUi::BeginOpenAnimation(paf::ui::Widget *widget)
 {
 	widget->KillAnim(0x1000D);
+	int layoutMode = m_candidateLayoutMode;
 	widget->Show(0xff, NULL, NULL, 0.0f);
-	if (m_candidateLayoutMode != 0 && m_panel != NULL && m_lang.GetInputMethod() != 7) {
+	if (layoutMode != 0 && m_panel != NULL && m_lang.GetInputMethod() != 7) {
 		ImeCandidateView *cand = ImeCandidateView::GetInstance();
 		cand->ApplyLayout(3);
 		cand->ShowButtonGroup(0);
@@ -200,20 +197,19 @@ void ImeUnitUi::BeginOpenAnimation(paf::ui::Widget *widget)
 		m_panel->HidePanel();
 	}
 	widget->SetMetaAlpha(0.0f);
-	paf::math::v4 startPos(0.0f, -360.0f, 1.0f, 1.0f);
+	paf::math::v4 startPos(0.0f, -360.0f, 0.0f, 1.0f);
 	widget->SetPos(startPos);
 
-	paf::Timer *t = new (ImeGetHeap()) paf::Timer(200.0f, 4, 0, -1, NULL);
-	ImeUnitAnimListener *listener = new (ImeGetHeap()) ImeUnitAnimListener(t, widget, true, NULL);
+	ImeUnitAnimListener *listener = new (ImeGetHeap()) ImeUnitAnimListener(
+		new (ImeGetHeap()) paf::Timer(200.0f, 4, 0, -1, NULL), widget, true, NULL);
 	widget->SetAnimListener(0x1000D, listener, 0);
 }
 
 void ImeUnitUi::BeginCloseAnimation(paf::ui::Widget *widget, ImeAnimFinishCallback *next)
 {
 	widget->KillAnim(0x1000D);
-	paf::Timer *t = new (ImeGetHeap()) paf::Timer(250.0f, 2, 0, -1, NULL);
-	ImeUnitAnimListener *listener =
-		new (ImeGetHeap()) ImeUnitAnimListener(t, widget, false, next);
+	ImeUnitAnimListener *listener = new (ImeGetHeap()) ImeUnitAnimListener(
+		new (ImeGetHeap()) paf::Timer(250.0f, 2, 0, -1, NULL), widget, false, next);
 	widget->SetAnimListener(0x1000E, listener, 0);
 }
 
