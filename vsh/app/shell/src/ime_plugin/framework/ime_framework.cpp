@@ -490,9 +490,10 @@ void ImeFramework::Start()
 
 	OpenScene();
 
-	m_dicHeapMem = m_plugin->m_private_heap->sce_paf_malloc(dicHeapSize);
+	void *dicHeapMem = m_plugin->m_private_heap->sce_paf_malloc(dicHeapSize);
+	m_dicHeapMem = dicHeapMem;
 	m_dicHeap = new (g_imeHeap) paf::memory::HeapAllocator(
-		m_dicHeapMem, dicHeapSize, dicHeapName, NULL);
+		dicHeapMem, dicHeapSize, dicHeapName, NULL);
 
 	m_symbols = new (g_imeHeap) ImeSymbols();
 	void *iwnnWork = m_dicHeap->sce_paf_memalign(0x40u, workBufSize);
@@ -507,15 +508,17 @@ void ImeFramework::Start()
 	ImeConfigInterface *cfg = reinterpret_cast<ImeConfigInterface *>(
 		static_cast<int>(m_plugin->GetArg("config", NULL)));
 	if (!smallMem && cfg != NULL) {
+		ImeUnitPool *pool = m_unitPool;
 		ImeLanguageDescriptor req(cfg->GetLastUnit());
-		ImeUnit *unit = m_unitPool->GetOrCreateUnit(req);
+		ImeUnit *unit = pool->GetOrCreateUnit(req);
 		m_currentUnit = unit;
 		if (unit == NULL) {
 			m_unitPool->BuildSupportedUnits(0ULL, 0, 0, cfg);
+			ImeUnitPool *pool2 = m_unitPool;
 			ImeLanguageDescriptor cfgLang(cfg->GetLastUnit());
 			const ImeLanguageDescriptor &resolved =
-				m_unitPool->ResolveLanguage(cfgLang);
-			m_currentUnit = m_unitPool->GetOrCreateUnit(resolved);
+				pool2->ResolveLanguage(cfgLang);
+			m_currentUnit = pool2->GetOrCreateUnit(resolved);
 		}
 		if (m_currentUnit != NULL) {
 			m_currentUnit->BindCandidateEvents(true);
@@ -1424,7 +1427,7 @@ void ImeFramework::SendUnitInitEvents(int eventId)
 void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 {
 	ImeConfigInterface *config = m_config;
-	int focusSetting = 0;
+	int focusSetting;
 	config->GetValue(0, 2, &focusSetting);
 
 	bool allowFocus = false;
@@ -1525,7 +1528,7 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 		if (m_hidKeyboard != NULL) {
 			m_hidKeyboard->Stop();
 			m_hidKeyboard->SetCallback(HidEventCallback, this, m_config,
-						   m_currentUnit);
+						   unit);
 		}
 	}
 }

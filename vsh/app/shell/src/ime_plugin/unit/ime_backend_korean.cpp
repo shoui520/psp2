@@ -399,15 +399,17 @@ int ImeHangulComposer::PopLast()
 
 int ImeHangulComposer::PushJamo(uint32_t jamo)
 	{
-		if (backupHistory != NULL && history != NULL) {
-			for (uint16_t i = 0; i < historyCap; ++i)
-				backupHistory[i] = history[i];
-		}
-		backupLen = historyLen;
-		backupCap = historyCap;
+		uint16_t cap = historyCap;
+		uint16_t len = historyLen;
+		uint32_t prevLast = 0;
+		if (len != 0u)
+			prevLast = history[len - 1u];
 
-		uint32_t prevLast = (historyLen > 0u && history != NULL)
-					? history[historyLen - 1u] : 0u;
+		for (uint16_t i = 0; i < historyCap; ++i)
+			backupHistory[i] = history[i];
+		backupLen = len;
+		backupCap = cap;
+
 		int kind = ClassifyJamoKind(jamo);
 		bool isVowelOrCompoundCons = false;
 		bool canConvertChoToJong = false;
@@ -449,8 +451,8 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 			}
 			break;
 		case 4: {
-			uint32_t prev2 = (historyLen >= 2u && (historyLen - 2u) < historyCap)
-						 ? history[historyLen - 2u] : 0u;
+			uint32_t prev2 = (static_cast<uint32_t>(len - 2u) < cap)
+						 ? history[len - 2u] : 0u;
 			combined = CombineCompoundJung(CombineCompoundJung(prev2, prevLast), jamo);
 			if (isVowelOrCompoundCons && canConvertChoToJong) {
 				if (jamoSlots[0] == 0x115Fu) {
@@ -496,35 +498,35 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 
 		if (phase == 7) {
 			uint32_t popped = 0;
-			if (history != NULL && historyLen > 0u) {
-				popped = history[--historyLen];
+			if (history != NULL && historyLen != 0u) {
+				--historyLen;
+				popped = history[historyLen];
 				history[historyLen] = 0;
 			}
 			uint32_t splitCho = MapJongToLeadingCho(popped);
 			RebuildSlots();
-			if (history != NULL) {
-				for (uint16_t i = 0; i < historyCap; ++i)
-					history[i] = 0;
-				historyLen = 0;
-				if (historyCap > 0u) {
-					history[0] = splitCho;
+			uint16_t curCap = historyCap;
+			uint32_t *curHist = history;
+			for (uint16_t i = 0; i < historyCap; ++i)
+				history[i] = 0;
+			historyLen = 0;
+			if (curHist != NULL) {
+				if (curCap > 0u) {
+					curHist[0] = splitCho;
 					historyLen = 1;
 				}
 				if (historyLen < historyCap)
-					history[historyLen++] = jamo;
-			} else {
-				historyLen = 0;
+					curHist[historyLen++] = jamo;
 			}
 			UpdatePhase();
 			return 1;
 		}
 		if (phase == 8) {
-			if (history != NULL) {
-				for (uint16_t i = 0; i < historyCap; ++i)
-					history[i] = 0;
-			}
+			uint16_t curCap = historyCap;
+			for (uint16_t i = 0; i < historyCap; ++i)
+				history[i] = 0;
 			historyLen = 0;
-			if (history != NULL && historyCap > 0u) {
+			if (history != NULL && curCap > 0u) {
 				history[0] = jamo;
 				historyLen = 1;
 			}
@@ -534,8 +536,9 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 		if (history != NULL && historyLen < historyCap)
 			history[historyLen++] = jamo;
 		UpdatePhase();
-		uint32_t slotVal = (combined != 0u) ? combined : jamo;
-		jamoSlots[kind - 1] = slotVal;
+		if (combined != 0u)
+			jamo = combined;
+		jamoSlots[static_cast<uint32_t>(kind - 1)] = jamo;
 		return 0;
 	}
 ImeKoreanBackend::ImeKoreanBackend()

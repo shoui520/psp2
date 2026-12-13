@@ -285,6 +285,7 @@ static inline bool HasHidLangEntry(uint32_t langId)
 
 void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 {
+	int shiftInit = 0;
 	if (config != NULL) {
 		config->GetValue(0, 5, &m_sysLang);
 		config->GetValue(0, 7, &m_sysSubMode);
@@ -319,11 +320,11 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 	}
 
 	switch (m_configDelay) {
-	case 0:
-		m_repeatInterval = 2;
-		break;
 	case 2:
 		m_repeatInterval = 5;
+		break;
+	case 0:
+		m_repeatInterval = 2;
 		break;
 	default:
 		m_repeatInterval = 3;
@@ -336,7 +337,6 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 	MapLanguageSetting(&m_sysLang, &langMask, &subMode);
 	m_lastLang = ImeLanguageDescriptor().Build(langMask, inputType, subMode);
 
-	int shiftInit = 0;
 	if (inputType == 0 || inputType == 4) {
 		if (m_sysLang == 20) {
 			if (m_sysSubMode == 1) {
@@ -353,15 +353,16 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 			case 0:
 				m_layoutId = 26;
 				break;
+			case 1:
+			default:
+				m_layoutId = 28;
+				break;
 			case 2:
 				m_layoutId = 27;
 				break;
 			case 3:
 				m_layoutId = 29;
 				shiftInit = 2;
-				break;
-			default:
-				m_layoutId = 28;
 				break;
 			}
 		}

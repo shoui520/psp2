@@ -85,8 +85,8 @@ static inline void ResetUnconfirmedLearnEntries(struct IwnnClassState *state)
 	}
 }
 
-int ImeIwnnGetCandidateString(struct IwnnClassWork *work, struct IwnnWordResult *result,
-			      uint16_t *outBuf, int maxBytes)
+static inline int GetCandidateStringInline(struct IwnnClassWork *work, struct IwnnWordResult *result,
+					   uint16_t *outBuf, int maxBytes)
 {
 	struct IwnnClassState *state = IwnnGetState(work);
 	uint16_t limit = (uint16_t)maxBytes;
@@ -113,8 +113,8 @@ int ImeIwnnGetCandidateString(struct IwnnClassWork *work, struct IwnnWordResult 
 	}
 }
 
-int ImeIwnnGetStroke(struct IwnnClassWork *work, struct IwnnWordResult *result,
-		     uint16_t *outBuf, int maxBytes)
+static inline int GetStrokeInline(struct IwnnClassWork *work, struct IwnnWordResult *result,
+				  uint16_t *outBuf, int maxBytes)
 {
 	struct IwnnClassState *state = IwnnGetState(work);
 	uint16_t limit = (uint16_t)maxBytes;
@@ -141,12 +141,24 @@ int ImeIwnnGetStroke(struct IwnnClassWork *work, struct IwnnWordResult *result,
 	}
 }
 
+int ImeIwnnGetCandidateString(struct IwnnClassWork *work, struct IwnnWordResult *result,
+			      uint16_t *outBuf, int maxBytes)
+{
+	return GetCandidateStringInline(work, result, outBuf, maxBytes);
+}
+
+int ImeIwnnGetStroke(struct IwnnClassWork *work, struct IwnnWordResult *result,
+		     uint16_t *outBuf, int maxBytes)
+{
+	return GetStrokeInline(work, result, outBuf, maxBytes);
+}
+
 static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState *state,
 							  struct IwnnWordResult *res,
 							  int8_t idx, uint16_t *dst,
 							  int maxBytes)
 {
-	uint16_t count = 1u;
+	int16_t count = 1;
 	int totalLen = 0;
 	int remBytes = maxBytes;
 	int targetIdx = 0;
@@ -184,35 +196,41 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 		uint32_t poolTag = res->wordIdx & 0xF0u;
 
 		if (poolTag == 0x10u) {
-			count = state->clauseResultCount;
+			count = (int16_t)state->clauseResultCount;
 			arr = state->clauseResults;
 		} else if (poolTag == 0x20u) {
-			count = state->phraseResultCount;
+			count = (int16_t)state->phraseResultCount;
 			arr = state->phraseResults;
 		}
 	}
 
-	while (count-- > 0) {
-		if (arr->stem.dicData != NULL) {
-			dicType = GetResultDicType(arr);
-			if (arr->stem.addInfo[targetIdx] != NULL ||
-			    dicType == IWNN_DIC_TYPE_COMPRESSED ||
-			    dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
-			    dicType == 0x000E0000u ||
-			    dicType == 0x000E0001u) {
-				int len = IwnnGetWordSubInfo(state, arr, (int8_t)idx, dst, remBytes);
-				if (len < 0)
-					return len;
-				remBytes -= 2 * len;
-				totalLen += len;
-				dst += len;
+	if (count > 0) {
+		uint16_t rem = (uint16_t)(count - 1);
+		for (;;) {
+			if (arr->stem.dicData != NULL) {
+				dicType = GetResultDicType(arr);
+				if (arr->stem.addInfo[targetIdx] != NULL ||
+				    dicType == IWNN_DIC_TYPE_COMPRESSED ||
+				    dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
+				    dicType == 0x000E0000u ||
+				    dicType == 0x000E0001u) {
+					int len = IwnnGetWordSubInfo(state, arr, (int8_t)idx, dst, remBytes);
+					if (len < 0)
+						return len;
+					remBytes -= 2 * len;
+					totalLen += len;
+					dst += len;
+				} else {
+					dst[0] = 0;
+				}
 			} else {
 				dst[0] = 0;
 			}
-		} else {
-			dst[0] = 0;
+			++arr;
+			if ((int16_t)rem <= 0)
+				break;
+			rem = (uint16_t)(rem - 1u);
 		}
-		++arr;
 	}
 	return totalLen;
 }
@@ -228,12 +246,12 @@ static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam
 		return (int16_t)err;
 	param->auxLen = (uint8_t)err;
 
-	err = ImeIwnnGetStroke((struct IwnnClassWork *)(void *)state, res, param->yomi, 82);
+	err = GetStrokeInline((struct IwnnClassWork *)(void *)state, res, param->yomi, 82);
 	if (err < 0)
 		return err;
 	param->yomiLen = (uint8_t)err;
 
-	err = ImeIwnnGetCandidateString((struct IwnnClassWork *)(void *)state, res, param->cand, 82);
+	err = GetCandidateStringInline((struct IwnnClassWork *)(void *)state, res, param->cand, 82);
 	if (err < 0)
 		return err;
 	param->candLen = (uint8_t)err;
@@ -1007,6 +1025,7 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 			const struct IwnnSearchOption *opt)
 {
 	int16_t freqIdx;
+	void *const *ruleSrc;
 	uint8_t i;
 
 	*dstSet = *srcSet;
@@ -1016,11 +1035,16 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 	case 2u:
 	case 3u:
 		freqIdx = 1;
+		ruleSrc = &srcSet->rHandle[1];
 		break;
 	case 4u:
 	case 5u:
+		freqIdx = 0;
+		ruleSrc = &srcSet->rHandle[0];
+		break;
 	default:
 		freqIdx = 0;
+		ruleSrc = &srcSet->rHandle[1];
 		break;
 	}
 
@@ -1028,7 +1052,6 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 		struct IwnnDicInfo *info = &dstSet->dic[i];
 		const uint32_t *hdr = (const uint32_t *)info->handle;
 		uint32_t dicType;
-		int keep = 0;
 
 		if (hdr == NULL)
 			continue;
@@ -1037,14 +1060,16 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 			continue;
 		}
 
-		if (info->type == IWNN_DIC_MEM_ROM)
-			dicType = 0x000E0000u;
-		else if (info->type == IWNN_DIC_MEM_RAM)
+		dicType = 0x000E0000u;
+		if (info->type != IWNN_DIC_MEM_ROM) {
 			dicType = 0x000E0001u;
-		else if (info->type == IWNN_DIC_MEM_EXTFILE)
-			dicType = hdr[0];
-		else
-			dicType = IwnnSwap32(hdr[2]);
+			if (info->type != IWNN_DIC_MEM_RAM) {
+				if (info->type == IWNN_DIC_MEM_EXTFILE)
+					dicType = hdr[0];
+				else
+					dicType = IwnnSwap32(hdr[2]);
+			}
+		}
 
 		if (op == 1u || op == 2u || op == 3u) {
 			if ((int)info->limit > (int)yomiLen) {
@@ -1073,60 +1098,76 @@ void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 		switch (dicType) {
 		case 0u:
 		case 1u:
-			keep = (op == 5u || op == 4u || op == 6u);
+			if (op != 5u && op != 4u && op != 6u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 2u:
-			keep = (op == 6u);
+			if (op != 6u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 3u:
-			keep = (op == 3u || op == 2u || op == 6u);
+			if (op != 3u && op != 2u && op != 6u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 4u:
-			keep = (op == 2u || op == 3u);
+			if (op != 2u && op != 3u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 5u:
-			keep = (op == 2u || op == 3u || op == 5u || op == 4u || op == 6u);
+			if (op != 2u && op != 3u && op != 5u && op != 4u && op != 6u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 6u:
-			keep = 1;
 			break;
 		case 0x10000u:
 		case 0x40000u:
-			keep = (op == 1u || op == 3u);
+			if (op != 1u && op != 3u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 0x20002u:
 		case 0x20003u:
-			keep = (op != 5u && op != 4u);
+			if (op == 5u || op == 4u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		case 0x50000u:
 		case 0xE0000u:
 		case 0xE0001u:
 		case IWNN_DIC_TYPE_COMPRESSED:
-			keep = 1;
 			break;
 		case IWNN_DIC_TYPE_COMPRESSED_LEARN:
-			keep = (op != 1u);
+			if (op == 1u) {
+				info->handle = NULL;
+				continue;
+			}
 			break;
 		default:
-			keep = 0;
-			break;
+			info->handle = NULL;
+			continue;
 		}
 
-		if (!keep) {
-			info->handle = NULL;
-		} else {
-			info->dicFreq[0] = info->dicFreq[freqIdx];
-			info->dicFreq[1].base = 0u;
-			info->dicFreq[1].high = 0u;
-			info->dicFreq[2].base = 0u;
-			info->dicFreq[2].high = 0u;
-		}
+		info->dicFreq[0].base = info->dicFreq[freqIdx].base;
+		info->dicFreq[0].high = info->dicFreq[freqIdx].high;
+		info->dicFreq[1].base = 0u;
+		info->dicFreq[1].high = 0u;
+		info->dicFreq[2].base = 0u;
+		info->dicFreq[2].high = 0u;
 	}
 
-	if (op == 1u || op == 2u || op == 3u)
-		dstSet->rHandle[0] = srcSet->rHandle[1];
-	else
-		dstSet->rHandle[0] = srcSet->rHandle[0];
+	dstSet->rHandle[0] = *ruleSrc;
 	dstSet->rHandle[1] = NULL;
 	dstSet->keyword = NULL;
 }

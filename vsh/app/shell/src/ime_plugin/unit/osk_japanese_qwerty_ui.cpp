@@ -291,13 +291,13 @@ void OskJapaneseQwertyUi::Prepare()
 	ImeFrameworkInterface *fw = m_framework;
 	UpdateCandidateLayout(0);
 
-	if (fw->GetInputType() != 0 || fw->QueryState(5) != 0) {
+	if (fw->GetInputType() == 0 && fw->QueryState(5) == 0) {
 		switch (m_lang.GetSubMode()) {
 		case 1:
-			m_mode = 1;
+			m_mode = 0;
 			break;
 		case 2:
-			m_mode = 3;
+			m_mode = 2;
 			break;
 		default:
 			break;
@@ -305,10 +305,10 @@ void OskJapaneseQwertyUi::Prepare()
 	} else {
 		switch (m_lang.GetSubMode()) {
 		case 1:
-			m_mode = 0;
+			m_mode = 1;
 			break;
 		case 2:
-			m_mode = 2;
+			m_mode = 3;
 			break;
 		default:
 			break;

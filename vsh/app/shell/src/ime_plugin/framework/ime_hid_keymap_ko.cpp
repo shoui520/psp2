@@ -44,10 +44,8 @@ inline uint16_t PopJamo(ImeHangulJamoBuffer *buffer)
 
 inline void PushJamo(ImeHangulJamoBuffer *buffer, uint16_t jamo)
 {
-	if (buffer->data != NULL && buffer->length < buffer->capacity) {
-		buffer->data[buffer->length] = jamo;
-		buffer->length++;
-	}
+	if (buffer->data != NULL && buffer->length < buffer->capacity)
+		buffer->data[buffer->length++] = jamo;
 }
 
 inline void ClearJamo(ImeHangulJamoBuffer *buffer)
@@ -448,7 +446,7 @@ void ImeHidKoKeymap::Recompose(ImeHangulAutomaton *automaton)
 	automaton->jamo[IME_HANGUL_JONGSEONG] = 0x11A7U;
 
 	int vowels = 0;
-	uint16_t vowel = 0;
+	int vowel = 0;
 	for (int i = 0; i < length; i++) {
 		uint16_t jamo = automaton->current.data[i];
 		int kind = JamoKind(jamo);
@@ -462,7 +460,7 @@ void ImeHidKoKeymap::Recompose(ImeHangulAutomaton *automaton)
 			}
 			/* fall through */
 		case 1:
-			automaton->jamo[kind - 1] = jamo;
+			automaton->jamo[static_cast<uint32_t>(kind - 1)] = jamo;
 			break;
 		case 3:
 			if (automaton->jamo[IME_HANGUL_JONGSEONG] != 0x11A7U)
@@ -603,7 +601,7 @@ int ImeHidKoKeymap::Feed(ImeHangulAutomaton *automaton, uint16_t jamo)
 	}
 
 	uint16_t combined = 0;
-	switch (static_cast<int16_t>(phase)) {
+	switch (static_cast<uint16_t>(phase)) {
 	case 1:
 		automaton->jamo[IME_HANGUL_CHOSEONG] = 0x115FU;
 		automaton->jamo[IME_HANGUL_JUNGSEONG] = 0x1160U;
@@ -703,7 +701,7 @@ int ImeHidKoKeymap::Feed(ImeHangulAutomaton *automaton, uint16_t jamo)
 	UpdatePhase(automaton);
 	if (combined != 0)
 		jamo = combined;
-	automaton->jamo[kind - 1] = jamo;
+	automaton->jamo[static_cast<uint32_t>(kind - 1)] = jamo;
 	return 0;
 }
 

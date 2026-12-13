@@ -131,7 +131,8 @@ public:
 	ImeKeyPreviewPlane(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param)
 		: paf::ui::Plane(parent, param)
 	{
-		paf::graph::PlaneObj *po = new (ImeGetHeap()) paf::graph::PlaneObj(MakeDrawStyle(0));
+		paf::graph::DrawStyle style = MakeDrawStyle(0);
+		paf::graph::PlaneObj *po = new (ImeGetHeap()) paf::graph::PlaneObj(style);
 		paf::common::SharedPtr<paf::graph::DrawObj> sp(po);
 		paf::ui::Widget::DrawObjAttr attr(100);
 		AddDrawObj(paf::ui::Widget::DrawObjEntry(sp, attr), false);
@@ -320,10 +321,10 @@ public:
 	__attribute__((noinline)) void HandleHorizontalSwipe(int touchX, int count)
 	{
 		int32_t total = static_cast<int32_t>(m_candCap) + m_symCap;
+		int32_t hitIdx = 0;
 		paf::graph::TextObj *movedObjs[16];
 		sce_paf_memset(movedObjs, 0, sizeof(movedObjs));
 		paf::wstring firstStr;
-		int32_t hitIdx = 0;
 		paf::math::v2 sz;
 
 		for (hitIdx = 0; hitIdx < count; ++hitIdx) {
@@ -353,7 +354,7 @@ public:
 		for (int32_t i = 0; i < m_candCap; ++i) {
 			m_slots[i].textObj->m_color = 0;
 			m_slots[i].textObj->SetLayoutAttribute(paf::graph::TextLayoutAttribute_Ellipsis, false);
-			m_slots[i].textObj->SetString(paf::wstring(L""));
+			m_slots[i].textObj->SetString(paf::wstring(L"", sce_paf_wcslen(L"")));
 			m_slots[i].textObj->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
 		}
 	}
@@ -436,8 +437,9 @@ public:
 			return false;
 
 		if (reinterpret_cast<uintptr_t>(w->m_user_data[0]) == 7) {
-			m_viewFocus1.set_x(w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x());
-			m_viewFocus1.set_y(w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
+			paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+			m_viewFocus1.set_x(w->GetPos(0, NULL, zero).extract_x());
+			m_viewFocus1.set_y(w->GetPos(0, NULL, zero).extract_y());
 			DoEvent(0x30000009, e);
 			return false;
 		}
@@ -451,8 +453,9 @@ public:
 				m_viewFocus0.set_x(-450.0f);
 				m_viewFocus0.set_y(w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
 			} else {
-				m_viewFocus0.set_x(w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_x());
-				m_viewFocus0.set_y(w->GetPos(0, NULL, paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f)).extract_y());
+				paf::math::v4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+				m_viewFocus0.set_x(w->GetPos(0, NULL, zero).extract_x());
+				m_viewFocus0.set_y(w->GetPos(0, NULL, zero).extract_y());
 			}
 			DoEvent(0x30000008, e);
 		} else if (reinterpret_cast<uintptr_t>(w->m_user_data[0]) == 2) {
@@ -941,69 +944,128 @@ static void OnCandidateTouchEvent(int32_t type, paf::ui::Handler *self, paf::ui:
 		return;
 
 	int32_t cap = static_cast<int32_t>(panel->m_candCap + panel->m_symCap);
-	if (panel->m_displayMode != 0) {
-		if (panel->m_displayMode == 2) {
-			paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
-			float yTop = ((panel->m_buttonsContainer->GetSize(0)->extract_y() +
-				       panel->m_scrollView->GetSize(0)->extract_y()) * 0.5f + 60.0f) +
-				     vf.extract_y();
-			if ((yTop - panel->m_scrollView->GetSize(0)->extract_y()) + 6.0f >
-			    panel->m_buttonsContainer->m_focusHighlightY -
-			    panel->m_buttonsContainer->GetSize(0)->extract_y() * 0.5f)
-				return;
-		}
+	if (panel->m_displayMode == 0) {
+		panel->m_focusHighlightBtn->Hide(0.0f, 0.0f);
 		paf::math::v2 touchPos = panel->m_buttonsContainer->m_lastTouchPos;
+		paf::math::v2 sz;
 		int32_t prevHit = -1;
 		for (int32_t i = 0; i < cap; ++i) {
-			paf::graph::TextObj *obj = panel->GetSlotTextObj(i);
+			paf::graph::TextObj *obj = panel->GetSlotTextObj(static_cast<uint32_t>(i));
 			if (obj != NULL) {
-				paf::math::v2 sz(0.0f, 0.0f);
 				obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
-				float cellTop = obj->m_pos.extract_y() - 30.0f;
-				if (cellTop < touchPos.extract_y() && touchPos.extract_y() < cellTop + 60.0f) {
-					float cellLeft = obj->m_pos.extract_x() - sz.extract_x() * 0.5f;
-					if (cellLeft < panel->m_lastPressPos.extract_x() &&
-					    panel->m_lastPressPos.extract_x() < cellLeft + sz.extract_x()) {
-						prevHit = i;
-						break;
-					}
+				float cellLeft = obj->m_pos.extract_x() - sz.extract_x() * 0.5f;
+				if (cellLeft < panel->m_lastPressPos.extract_x() &&
+				    panel->m_lastPressPos.extract_x() < cellLeft + sz.extract_x()) {
+					prevHit = i;
+					break;
 				}
 			}
 		}
 		int32_t curHit = -1;
-		paf::math::v2 curSz(0.0f, 0.0f);
 		paf::graph::TextObj *hitObj = NULL;
 		for (int32_t i = 0; i < cap; ++i) {
-			paf::graph::TextObj *obj = panel->GetSlotTextObj(i);
+			paf::graph::TextObj *obj = panel->GetSlotTextObj(static_cast<uint32_t>(i));
 			if (obj != NULL) {
-				obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, curSz);
-				float cellTop = obj->m_pos.extract_y() - 30.0f;
-				if (cellTop < touchPos.extract_y() && touchPos.extract_y() < cellTop + 60.0f) {
-					float cellLeft = obj->m_pos.extract_x() - curSz.extract_x() * 0.5f;
-					if (cellLeft < touchPos.extract_x() && touchPos.extract_x() < cellLeft + curSz.extract_x()) {
-						curHit = i;
-						hitObj = obj;
-						break;
-					}
+				obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
+				float cellLeft = obj->m_pos.extract_x() - sz.extract_x() * 0.5f;
+				if (cellLeft < touchPos.extract_x() && touchPos.extract_x() < cellLeft + sz.extract_x()) {
+					curHit = i;
+					hitObj = obj;
+					break;
 				}
 			}
 		}
+		if (curHit >= 0) {
+			uint32_t effCount = panel->m_isSymbolMode ?
+					    panel->m_entryCount * 2 : panel->m_entryCount;
+			if (static_cast<uint32_t>(curHit) <= effCount) {
+				if (type == 0x10000003) {
+					paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
+					panel->m_lastPressPos = touchPos;
+					float cellLeft = hitObj->m_pos.extract_x() - sz.extract_x() * 0.5f;
+					SetWidgetSizeZeroTimer(panel->m_pressHighlight, sz.extract_x(), 60.0f);
+					SetWidgetPosZeroTimer(panel->m_pressHighlight,
+							      cellLeft + sz.extract_x() * 0.5f, 0.0f);
+					panel->m_pressHighlight->Show(0xff, new paf::Timer(50.0f), NULL, 0.0f);
+					panel->m_pressHighlight->SetParent(
+						panel->m_pressHighlight->m_parent, NULL, 6);
+				} else if (type == 0x10000008 && curHit == prevHit) {
+					paf::wstring label;
+					hitObj->GetString(label);
+					ImeCandidateEntry entry;
+					entry.extra = panel->m_buttonsContainer->m_slots[curHit].extra;
+					entry.text.Assign(reinterpret_cast<const uint16_t *>(label.c_str()));
+					if (panel->m_listener != NULL)
+						panel->m_listener->OnCandidateDecided(curHit, &entry);
+				}
+			}
+		}
+		return;
+	}
+
+	if (panel->m_displayMode == 2) {
+		paf::math::v2 vf = panel->m_scrollView->GetViewFocus();
+		float yTop = ((panel->m_buttonsContainer->GetSize(0)->extract_y() +
+			       panel->m_scrollView->GetSize(0)->extract_y()) * 0.5f + 60.0f) +
+			     vf.extract_y();
+		if ((yTop - panel->m_scrollView->GetSize(0)->extract_y()) + 6.0f >
+		    panel->m_buttonsContainer->m_lastTouchPos.extract_y() -
+		    panel->m_buttonsContainer->GetSize(0)->extract_y() * 0.5f)
+			return;
+	}
+	paf::math::v2 touchPos = panel->m_buttonsContainer->m_lastTouchPos;
+	paf::math::v2 sz;
+	int32_t prevHit = -1;
+	for (int32_t i = 0; i < cap; ++i) {
+		paf::graph::TextObj *obj = panel->GetSlotTextObj(static_cast<uint32_t>(i));
+		if (obj != NULL) {
+			obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
+			float cellTop = obj->m_pos.extract_y() - 30.0f;
+			if (cellTop < touchPos.extract_y() && touchPos.extract_y() < cellTop + 60.0f) {
+				float cellLeft = obj->m_pos.extract_x() - sz.extract_x() * 0.5f;
+				if (cellLeft < panel->m_lastPressPos.extract_x() &&
+				    panel->m_lastPressPos.extract_x() < cellLeft + sz.extract_x()) {
+					prevHit = i;
+					break;
+				}
+			}
+		}
+	}
+	int32_t curHit = -1;
+	paf::graph::TextObj *hitObj = NULL;
+	for (int32_t i = 0; i < cap; ++i) {
+		paf::graph::TextObj *obj = panel->GetSlotTextObj(static_cast<uint32_t>(i));
+		if (obj != NULL) {
+			obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
+			float cellTop = obj->m_pos.extract_y() - 30.0f;
+			if (cellTop < touchPos.extract_y() && touchPos.extract_y() < cellTop + 60.0f) {
+				float cellLeft = obj->m_pos.extract_x() - sz.extract_x() * 0.5f;
+				if (cellLeft < touchPos.extract_x() && touchPos.extract_x() < cellLeft + sz.extract_x()) {
+					curHit = i;
+					hitObj = obj;
+					break;
+				}
+			}
+		}
+	}
+	if (curHit >= 0) {
 		uint32_t effCount = panel->m_isSymbolMode ?
 				    panel->m_entryCount * 2 : panel->m_entryCount;
-		if (curHit >= 0 && static_cast<uint32_t>(curHit) <= effCount) {
+		if (static_cast<uint32_t>(curHit) <= effCount) {
 			if (type == 0x10000003) {
+				float cellLeft = hitObj->m_pos.extract_x() - sz.extract_x() * 0.5f;
 				paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
 				panel->m_lastPressPos = touchPos;
-				float cellLeft = hitObj->m_pos.extract_x() - curSz.extract_x() * 0.5f;
-				SetWidgetSizeZeroTimer(panel->m_pressHighlight, curSz.extract_x(), 60.0f);
+				SetWidgetSizeZeroTimer(panel->m_pressHighlight, sz.extract_x(), 60.0f);
 				SetWidgetPosZeroTimer(panel->m_pressHighlight,
-						      cellLeft + curSz.extract_x() * 0.5f, hitObj->m_pos.extract_y());
+						      cellLeft + sz.extract_x() * 0.5f,
+						      (hitObj->m_pos.extract_y() - 30.0f) + 30.0f);
 				panel->m_pressHighlight->Show(0xff, new paf::Timer(50.0f), NULL, 0.0f);
 				panel->m_pressHighlight->SetParent(
 					panel->m_pressHighlight->m_parent, NULL, 6);
 				panel->m_focusIndex = curHit;
 				panel->m_focusHighlightBtn->Hide(0.0f, 0.0f);
-				paf::graph::TextObj *slotObj = panel->GetSlotTextObj(curHit);
+				paf::graph::TextObj *slotObj = panel->GetSlotTextObj(static_cast<uint32_t>(curHit));
 				panel->m_focusHighlightBtn->SetSize(
 					paf::math::v4(slotObj->m_size.extract_x(), slotObj->m_size.extract_y(), 0.0f, 0.0f),
 					new (ImeGetHeap()) paf::Timer(100.0f), 0x10004, 2, 0.0f, NULL, NULL);
@@ -1021,62 +1083,6 @@ static void OnCandidateTouchEvent(int32_t type, paf::ui::Handler *self, paf::ui:
 				if (panel->m_listener != NULL)
 					panel->m_listener->OnCandidateDecided(curHit, &entry);
 			}
-		}
-		return;
-	}
-
-	panel->m_focusHighlightBtn->Hide(0.0f, 0.0f);
-	paf::math::v2 touchPos = panel->m_buttonsContainer->m_lastTouchPos;
-	int32_t prevHit = -1;
-	for (int32_t i = 0; i < cap; ++i) {
-		paf::graph::TextObj *obj = panel->GetSlotTextObj(i);
-		if (obj != NULL) {
-			paf::math::v2 sz(0.0f, 0.0f);
-			obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
-			float cellLeft = obj->m_pos.extract_x() - sz.extract_x() * 0.5f;
-			if (cellLeft < panel->m_lastPressPos.extract_x() &&
-			    panel->m_lastPressPos.extract_x() < cellLeft + sz.extract_x()) {
-				prevHit = i;
-				break;
-			}
-		}
-	}
-	int32_t curHit = -1;
-	paf::math::v2 curSz(0.0f, 0.0f);
-	paf::graph::TextObj *hitObj = NULL;
-	for (int32_t i = 0; i < cap; ++i) {
-		paf::graph::TextObj *obj = panel->GetSlotTextObj(i);
-		if (obj != NULL) {
-			obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, curSz);
-			float cellLeft = obj->m_pos.extract_x() - curSz.extract_x() * 0.5f;
-			if (cellLeft < touchPos.extract_x() && touchPos.extract_x() < cellLeft + curSz.extract_x()) {
-				curHit = i;
-				hitObj = obj;
-				break;
-			}
-		}
-	}
-	uint32_t effCount = panel->m_isSymbolMode ?
-			    panel->m_entryCount * 2 : panel->m_entryCount;
-	if (curHit >= 0 && static_cast<uint32_t>(curHit) <= effCount) {
-		if (type == 0x10000003) {
-			paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-			panel->m_lastPressPos = touchPos;
-			float cellLeft = hitObj->m_pos.extract_x() - curSz.extract_x() * 0.5f;
-			SetWidgetSizeZeroTimer(panel->m_pressHighlight, curSz.extract_x(), 60.0f);
-			SetWidgetPosZeroTimer(panel->m_pressHighlight,
-					      cellLeft + curSz.extract_x() * 0.5f, 0.0f);
-			panel->m_pressHighlight->Show(0xff, new paf::Timer(50.0f), NULL, 0.0f);
-			panel->m_pressHighlight->SetParent(
-				panel->m_pressHighlight->m_parent, NULL, 6);
-		} else if (type == 0x10000008 && curHit == prevHit) {
-			paf::wstring label;
-			hitObj->GetString(label);
-			ImeCandidateEntry entry;
-			entry.extra = panel->m_buttonsContainer->m_slots[curHit].extra;
-			entry.text.Assign(reinterpret_cast<const uint16_t *>(label.c_str()));
-			if (panel->m_listener != NULL)
-				panel->m_listener->OnCandidateDecided(curHit, &entry);
 		}
 	}
 }
@@ -1940,26 +1946,7 @@ void ImeCandidatePanel::HideAndClear()
 
 void ImeCandidatePanel::ResetEntriesImmediate()
 {
-	if (m_displayMode != 0) {
-		if (m_focusHighlightBtn->m_cursor_on)
-			ReleaseAllFocus(0);
-		m_fadeTimerTicks = -1;
-		m_scrollView->SetSnapTime(0.0f);
-		m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
-		m_buttonsContainer->Hide(0.0f, 0.0f);
-		uint32_t total = static_cast<uint32_t>(m_candCap) + m_symCap;
-		for (uint32_t i = 0; i < total; ++i) {
-			GetSlotTextObj(i)->m_color = 0;
-			GetSlotTextObj(i)->SetLayoutAttribute(
-				paf::graph::TextLayoutAttribute_Ellipsis, false);
-			GetSlotTextObj(i)->SetString(paf::wstring(L""));
-			GetSlotTextObj(i)->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
-		}
-		for (int32_t i = 0; i < static_cast<int32_t>(m_buttonsContainer->m_children.size()); ++i) {
-			if (reinterpret_cast<uintptr_t>(m_buttonsContainer->GetChild(i)->m_user_data[0]) == 6)
-				m_buttonsContainer->GetChild(i)->DestroyWidget();
-		}
-	} else {
+	if (m_displayMode == 0) {
 		if (m_focusHighlightBtn->m_cursor_on) {
 			if (FindSiblingActivePanel(this) != NULL) {
 				paf::graph::TextObj *obj = GetSlotTextObj(m_focusIndex);
@@ -1979,20 +1966,25 @@ void ImeCandidatePanel::ResetEntriesImmediate()
 		}
 
 		uint32_t effCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
-		if (effCount != m_measuredCount && !m_hasEntries) {
-			for (uint16_t i = 0; i < m_candCap; ++i) {
-				GetSlotTextObj(i)->m_color = 0;
-				GetSlotTextObj(i)->SetLayoutAttribute(
+		if (m_measuredCount != effCount && !m_hasEntries) {
+			for (int32_t i = 0; i < m_candCap; ++i) {
+				GetSlotTextObj(static_cast<uint32_t>(i))->m_color = 0;
+				GetSlotTextObj(static_cast<uint32_t>(i))->SetLayoutAttribute(
 					paf::graph::TextLayoutAttribute_Ellipsis, false);
-				GetSlotTextObj(i)->SetString(paf::wstring(L""));
-				GetSlotTextObj(i)->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
+				{
+					paf::wstring emptyStr;
+					emptyStr.assign(L"", sce_paf_wcslen(L""));
+					GetSlotTextObj(static_cast<uint32_t>(i))->SetString(emptyStr);
+				}
+				GetSlotTextObj(static_cast<uint32_t>(i))->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
 			}
 		}
 
 		paf::math::v2 vf = m_scrollView->GetViewFocus();
 		float svW = m_scrollView->GetSize(0)->extract_x();
 		m_buttonsContainer->HandleHorizontalSwipe(
-			static_cast<int>(vf.extract_x() - svW * 0.5f), static_cast<int>(effCount));
+			static_cast<int>(vf.extract_x() - svW * 0.5f),
+			static_cast<int>(m_isSymbolMode ? m_entryCount * 2 : m_entryCount));
 
 		if (m_fadeTimerTicks < 0)
 			m_fadeTimerTicks = 0;
@@ -2004,6 +1996,29 @@ void ImeCandidatePanel::ResetEntriesImmediate()
 		eb->m_hit_detect_mode = 3;
 		eb->m_hit_detect_b_mode = 3;
 		m_displayMode = 0;
+	} else {
+		if (m_focusHighlightBtn->m_cursor_on)
+			ReleaseAllFocus(0);
+		m_fadeTimerTicks = -1;
+		m_scrollView->SetSnapTime(0.0f);
+		m_scrollView->SetViewFocus(paf::math::v2(0.0f, 0.0f), NULL, true, true);
+		m_buttonsContainer->Hide(0.0f, 0.0f);
+		int32_t total = static_cast<int32_t>(m_candCap) + m_symCap;
+		for (int32_t i = 0; i < total; ++i) {
+			GetSlotTextObj(static_cast<uint32_t>(i))->m_color = 0;
+			GetSlotTextObj(static_cast<uint32_t>(i))->SetLayoutAttribute(
+				paf::graph::TextLayoutAttribute_Ellipsis, false);
+			{
+				paf::wstring emptyStr;
+				emptyStr.assign(L"", sce_paf_wcslen(L""));
+				GetSlotTextObj(static_cast<uint32_t>(i))->SetString(emptyStr);
+			}
+			GetSlotTextObj(static_cast<uint32_t>(i))->SetSize(paf::math::v3(0.0f, 0.0f, 0.0f));
+		}
+		for (int32_t i = 0; i < static_cast<int32_t>(m_buttonsContainer->m_children.size()); ++i) {
+			if (reinterpret_cast<uintptr_t>(m_buttonsContainer->GetChild(i)->m_user_data[0]) == 6)
+				m_buttonsContainer->GetChild(i)->DestroyWidget();
+		}
 	}
 
 	m_entryCount = 0;
@@ -2243,9 +2258,10 @@ void ImeCandidatePanel::ApplyModeAndExpand(int mode)
 {
 	int32_t baseOffset = (ImeGetCandidateView()->GetLayoutMode() == 3) ? 0 : 247;
 	float panelTop = (static_cast<float>(baseOffset) + (-272.0f)) - (GetSize(0)->extract_y() * 0.5f);
-	float expandedH = static_cast<float>(baseOffset) + 60.0f + 1.0f;
+	int32_t baseOffset2 = (ImeGetCandidateView()->GetLayoutMode() == 3) ? 0 : 247;
 	ImeResource *res = ImeResource::GetInstance();
 	paf::intrusive_ptr<paf::graph::Surface> curSurf;
+	float expandedH = static_cast<float>(baseOffset2) + 60.0f + 1.0f;
 
 	if (mode == 1) {
 		m_lineSepSurface = res->GetTexture(0xA1B97E43U);
@@ -2351,14 +2367,14 @@ void ImeCandidatePanel::SetOverlayMode(int mode)
 	if (mode == 1) {
 		m_displayMode = 2;
 		ApplyModeAndExpand(1);
-		if (m_buttonsContainer->m_slots[0].textObj->m_color != 0)
+		if (GetSlotTextObj(0)->m_color != 0)
 			RebuildLayout();
 		return;
 	}
 
 	m_displayMode = 1;
 	ApplyModeAndExpand(0);
-	if (m_buttonsContainer->m_slots[0].textObj->m_color == 0)
+	if (GetSlotTextObj(0)->m_color == 0)
 		return;
 
 	int32_t totalW = 0;
@@ -2770,9 +2786,10 @@ void ImeCandidatePanel::MoveRowDown()
 
 	uint32_t targetIdx = 0;
 	for (uint32_t i = 0; i < m_entryCount; ++i) {
-		if (targetY >= GetSlotTextObj(i)->m_pos.extract_y()) {
-			if (curObj->m_pos.extract_x() <
-			    (GetSlotTextObj(i)->m_pos.extract_x() + GetSlotTextObj(i)->m_size.extract_x() * 0.5f)) {
+		float rowY = GetSlotTextObj(i)->m_pos.extract_y();
+		float rightEdge = GetSlotTextObj(i)->m_pos.extract_x() + GetSlotTextObj(i)->m_size.extract_x() * 0.5f;
+		if (targetY >= rowY) {
+			if (curObj->m_pos.extract_x() < rightEdge) {
 				targetIdx = i;
 				break;
 			}
@@ -3017,16 +3034,15 @@ void ImeCandidatePanel::HandleHorizontalDrag()
 	paf::math::v2 sz;
 
 	for (uint32_t i = 0; i < (m_isSymbolMode ? m_entryCount * 2 : m_entryCount); ++i) {
-		paf::graph::TextObj *obj = GetSlotTextObj(i);
-		obj->GetString(str);
+		GetSlotTextObj(i)->GetString(str);
 		if (!str.empty()) {
-			obj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
+			GetSlotTextObj(i)->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
 			totalW += static_cast<int32_t>(sz.extract_x());
 			if (static_cast<int32_t>(GetSlotTextObj(maxIdx)->m_pos.extract_x()) <
-			    static_cast<int32_t>(obj->m_pos.extract_x())) {
+			    static_cast<int32_t>(GetSlotTextObj(i)->m_pos.extract_x())) {
 				maxIdx = i;
 			}
-			if (static_cast<int32_t>(obj->m_pos.extract_x()) <
+			if (static_cast<int32_t>(GetSlotTextObj(i)->m_pos.extract_x()) <
 			    static_cast<int32_t>(GetSlotTextObj(minIdx)->m_pos.extract_x())) {
 				minIdx = i;
 			}
@@ -3058,33 +3074,30 @@ void ImeCandidatePanel::HandleHorizontalDrag()
 	float viewLeft = static_cast<float>(vx - svW / 2);
 
 	while (true) {
-		uint32_t effCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
 		if (static_cast<int32_t>(minIdx) < 0) {
 			maxIdx = 0;
-			minIdx = effCount - 1;
+			minIdx = (m_isSymbolMode ? m_entryCount * 2 : m_entryCount) - 1;
 		} else if (static_cast<int32_t>(maxIdx) < 0) {
 			minIdx = 0;
-			maxIdx = effCount - 1;
+			maxIdx = (m_isSymbolMode ? m_entryCount * 2 : m_entryCount) - 1;
 		}
-		paf::graph::TextObj *minObj = GetSlotTextObj(minIdx);
-		paf::graph::TextObj *maxObj = GetSlotTextObj(maxIdx);
-		if (minObj == NULL || maxObj == NULL)
+		if (GetSlotTextObj(minIdx) == NULL || GetSlotTextObj(maxIdx) == NULL)
 			return;
 
-		maxObj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, maxSz);
-		minObj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, minSz);
+		GetSlotTextObj(maxIdx)->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, maxSz);
+		GetSlotTextObj(minIdx)->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, minSz);
 		if (maxSz.extract_x() < 120.0f || minSz.extract_x() < 120.0f)
 			return;
 
 		if (rightEdge < viewRight) {
-			minObj->SetPos(paf::math::v3(rightEdge + minSz.extract_x() * 0.5f, 0.0f, 0.0f));
+			GetSlotTextObj(minIdx)->SetPos(paf::math::v3(rightEdge + minSz.extract_x() * 0.5f, 0.0f, 0.0f));
 			maxIdx = minIdx++;
 			rightEdge += minSz.extract_x();
 			leftEdge -= maxSz.extract_x();
 			continue;
 		}
 		if (leftEdge > viewLeft) {
-			maxObj->SetPos(paf::math::v3(leftEdge - maxSz.extract_x() * 0.5f, 0.0f, 0.0f));
+			GetSlotTextObj(maxIdx)->SetPos(paf::math::v3(leftEdge - maxSz.extract_x() * 0.5f, 0.0f, 0.0f));
 			minIdx = maxIdx--;
 			leftEdge -= maxSz.extract_x();
 			rightEdge += minSz.extract_x();
@@ -3205,63 +3218,61 @@ void ImeCandidatePanel::Update()
 		++m_fadeTimerTicks;
 	}
 
-	if (m_entryCount == 0)
-		return;
-
-	uint32_t effCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
-	if (effCount == m_measuredCount && !m_needsResetOnShow && m_hasEntries)
-		return;
-
-	if (m_measuredCount < 8) {
-		if (MeasureCandidateSlots(8) == -1)
+	if (m_entryCount != 0) {
+		uint32_t effCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
+		if (effCount == m_measuredCount && !m_needsResetOnShow && m_hasEntries)
 			return;
-		RebuildLayout();
-		effCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
-		if (!m_needsResetOnShow && effCount == m_measuredCount) {
-			int32_t totalW = 0;
-			paf::math::v2 sz;
-			for (uint32_t i = 0; i < m_measuredCount; ++i) {
-				GetSlotTextObj(i)->GetLayoutAttribute(
-					paf::graph::TextLayoutAttribute_Size, sz);
-				totalW += static_cast<int32_t>(sz.extract_x());
-			}
-			if (totalW != 0) {
-				if (totalW <= 960) {
-					RebuildLayout();
-					FinalizeReveal(false);
-				} else {
-					DuplicateHalfCandidates();
-					RebuildLayout();
-					FinalizeReveal(true);
-					for (uint32_t i = 8; i < (m_isSymbolMode ? m_entryCount * 2 : m_entryCount); ++i)
-						GetSlotTextObj(i)->m_color = 0xFFFFFFFFU;
-					m_measuredCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
-				}
-			}
-			return;
-		}
-	}
 
-	if (m_measuredCount == 8) {
-		for (uint32_t i = 0; i < 8; ++i) {
-			if (GetSlotTextObj(i)->m_flags.m_prepare)
+		if (m_measuredCount < 8) {
+			if (MeasureCandidateSlots(8) == -1)
 				return;
+			RebuildLayout();
+			if (!m_needsResetOnShow && (m_isSymbolMode ? m_entryCount * 2 : m_entryCount) == m_measuredCount) {
+				int32_t totalW = 0;
+				paf::math::v2 sz;
+				for (uint32_t i = 0; i < m_measuredCount; ++i) {
+					GetSlotTextObj(i)->GetLayoutAttribute(
+						paf::graph::TextLayoutAttribute_Size, sz);
+					totalW += static_cast<int32_t>(sz.extract_x());
+				}
+				if (totalW != 0) {
+					if (totalW > 960) {
+						DuplicateHalfCandidates();
+						RebuildLayout();
+						FinalizeReveal(true);
+						for (uint32_t i = 8; i < (m_isSymbolMode ? m_entryCount * 2 : m_entryCount); ++i)
+							GetSlotTextObj(i)->m_color = 0xFFFFFFFFU;
+						m_measuredCount = m_isSymbolMode ? m_entryCount * 2 : m_entryCount;
+					} else {
+						RebuildLayout();
+						FinalizeReveal(false);
+					}
+				}
+				return;
+			}
 		}
-		if (!m_hasEntries)
-			FinalizeReveal(true);
-	}
 
-	if (m_measuredCount >= 8) {
-		MeasureCandidateSlots(m_entryCount);
-		RebuildLayout();
-		for (uint32_t i = 8; i < (m_isSymbolMode ? m_entryCount * 2 : m_entryCount); ++i) {
-			paf::graph::TextObj *obj = GetSlotTextObj(i);
-			if (m_selectedIndex == -1)
-				obj->m_color = 0xFFFFFFFFU;
-			else if (m_selectedIndex == static_cast<int32_t>(i))
-				ApplyEntryStyle(2, m_selectedIndex);
-			else
-				ApplyEntryStyle(1, static_cast<int32_t>(i));
+		if (m_measuredCount == 8) {
+			for (int32_t i = 0; i < 8; ++i) {
+				if (GetSlotTextObj(static_cast<uint32_t>(i))->m_flags.m_prepare)
+					return;
+			}
+			if (!m_hasEntries)
+				FinalizeReveal(true);
+		}
+
+		if (m_measuredCount >= 8) {
+			MeasureCandidateSlots(m_entryCount);
+			RebuildLayout();
+			for (uint32_t i = 8; i < (m_isSymbolMode ? m_entryCount * 2 : m_entryCount); ++i) {
+				paf::graph::TextObj *obj = GetSlotTextObj(i);
+				if (m_selectedIndex == -1)
+					obj->m_color = 0xFFFFFFFFU;
+				else if (m_selectedIndex == static_cast<int32_t>(i))
+					ApplyEntryStyle(2, m_selectedIndex);
+				else
+					ApplyEntryStyle(1, static_cast<int32_t>(i));
+			}
 		}
 	}
 }

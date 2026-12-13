@@ -91,4 +91,5 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 set_source_files_properties(
 	framework/ime_iwnn_file.cpp
 	framework/ime_hid_keymap_zh.cpp
+	unit/ime_backend_european.cpp
 	PROPERTIES COMPILE_OPTIONS -Xrelaxalias=0)

@@ -273,12 +273,14 @@ void OskHidUi::UpdateButtonScatterAnim(ImeButton *btn, float t)
 			0.0f, 1.0f));
 	} else {
 		float angle = sign * sce_paf_sinf((t * 0.47123882f) * weight);
-		widget->SetRot(paf::math::v4(0.0f, 0.0f, angle, 0.0f), 0, NULL, 0x10006, 0, 0.0f,
-			       NULL, NULL);
-		widget->SetPos(paf::math::v4(
+		paf::math::v4 pos;
+		paf::math::v4 rot(0.0f, 0.0f, angle, 0.0f);
+		widget->SetRot(rot, 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
+		pos = paf::math::v4(
 			static_cast<float>(btn->m_desc.x) + (dx * 0.4f) * t,
 			static_cast<float>(btn->m_desc.y) + (dy * 0.5f) * t,
-			0.0f, 1.0f));
+			0.0f, 1.0f);
+		widget->SetPos(pos);
 	}
 }
 

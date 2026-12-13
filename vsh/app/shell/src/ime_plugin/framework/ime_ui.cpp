@@ -734,39 +734,39 @@ void ImeButton::EnsurePlaneObjs(bool hasAltGlow, bool hasShadow, bool hasIcon)
 	ReserveDrawObj(count);
 
 	if (hasShadow) {
-		paf::graph::PlaneObj *obj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-		paf::common::SharedPtr<paf::graph::DrawObj> sp(obj);
-		paf::ui::Widget::DrawObjEntry entry(sp, 0);
+		paf::ui::Widget::DrawObjEntry entry(
+			paf::common::SharedPtr<paf::graph::DrawObj>(
+				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 0);
 		m_drawobjs.push_back(entry);
 	}
 
 	{
-		paf::graph::PlaneObj *obj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-		paf::common::SharedPtr<paf::graph::DrawObj> sp(obj);
-		paf::ui::Widget::DrawObjEntry entry(sp, 1);
+		paf::ui::Widget::DrawObjEntry entry(
+			paf::common::SharedPtr<paf::graph::DrawObj>(
+				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 1);
 		m_drawobjs.push_back(entry);
 	}
 
 	{
-		paf::graph::PlaneObj *obj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-		paf::common::SharedPtr<paf::graph::DrawObj> sp(obj);
-		paf::ui::Widget::DrawObjEntry entry(sp, 2);
+		paf::ui::Widget::DrawObjEntry entry(
+			paf::common::SharedPtr<paf::graph::DrawObj>(
+				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 2);
 		m_drawobjs.push_back(entry);
-		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.0f));
-		obj->SetVisible(true);
+		entry.m_obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.0f));
+		entry.m_obj->SetVisible(true);
 	}
 
 	if (hasAltGlow) {
-		paf::graph::PlaneObj *obj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-		paf::common::SharedPtr<paf::graph::DrawObj> sp(obj);
-		paf::ui::Widget::DrawObjEntry entry(sp, 3);
+		paf::ui::Widget::DrawObjEntry entry(
+			paf::common::SharedPtr<paf::graph::DrawObj>(
+				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 3);
 		m_drawobjs.push_back(entry);
 	}
 
 	if (hasIcon) {
-		paf::graph::PlaneObj *obj = new (ImeGetHeap()) paf::graph::PlaneObj(style);
-		paf::common::SharedPtr<paf::graph::DrawObj> sp(obj);
-		paf::ui::Widget::DrawObjEntry entry(sp, 4);
+		paf::ui::Widget::DrawObjEntry entry(
+			paf::common::SharedPtr<paf::graph::DrawObj>(
+				new (ImeGetHeap()) paf::graph::PlaneObj(style)), 4);
 		m_drawobjs.push_back(entry);
 	}
 }

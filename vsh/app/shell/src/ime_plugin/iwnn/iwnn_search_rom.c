@@ -1908,7 +1908,7 @@ static int IwnnRomDecodeString(const uint8_t *dicBytes, const uint8_t *nodePtr,
 	uint8_t *dstBytes = (uint8_t *)(void *)dst;
 	uint16_t written = 0;
 
-	if (dicBytes[70] != 0) {
+	if ((int16_t)dicBytes[70] != 0) {
 		uint16_t i;
 		for (i = 0; i < rawLen; ++i) {
 			const uint8_t *entry = &charTbl[(int)src[i] * charWidth - charWidth];
@@ -1917,13 +1917,13 @@ static int IwnnRomDecodeString(const uint8_t *dicBytes, const uint8_t *nodePtr,
 				if (((uint32_t)written + 2u) * 2u > maxBytes)
 					return maxBytes;
 				k = 1;
-				while (k > 0) {
+				do {
 					dstBytes[2u * written] = entry[0];
 					dstBytes[2u * written + 1u] = entry[1];
 					entry += 2;
 					written = (uint16_t)(written + 1u);
 					--k;
-				}
+				} while (k > 0);
 			} else {
 				if (((uint32_t)written + 2u) * 2u > maxBytes)
 					return maxBytes;
@@ -2157,17 +2157,17 @@ static int IwnnGijiConvertCandBytes(const uint8_t *dicBytes, const uint8_t *src,
 		uint16_t off = (uint16_t)(*src++ * charWidth - charWidth);
 		uint32_t needBytes = ((uint32_t)charCount + 2u) << 1;
 		if (charWidth == 2u) {
-			uint16_t k;
+			uint16_t k = 0;
 			if (needBytes > maxBytes)
 				return maxBytes >> 1;
-			for (k = 0; k < 1u; ++k) {
-				const uint8_t *pair = &lut[off + 2u * k];
+			do {
 				uint8_t *dstB = (uint8_t *)(void *)out;
-				dstB[0] = pair[0];
-				dstB[1] = pair[1];
+				dstB[0] = lut[off + k];
+				dstB[1] = lut[off + k + 1u];
+				++k;
 				++out;
 				charCount = (uint16_t)(charCount + 1u);
-			}
+			} while (k < 1u);
 		} else {
 			if (needBytes > maxBytes)
 				return maxBytes >> 1;
@@ -2361,9 +2361,10 @@ int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord
 		dst->stemInfo |= (uint16_t)candLen;
 
 		freq = (int16_t)(entry[2] & 0x3Fu);
-		dst->dicScoreLow = (uint16_t)((int)src->loc.range.minScore +
-			((int)freq * ((int)src->yomiInfo - (int)src->loc.range.minScore)) / 63);
 		dstWord->fzkFlagsLow = 0;
+		dst->dicScoreLow = (uint16_t)(
+			((int)freq * ((int)src->yomiInfo - (int)src->loc.range.minScore)) / 63 +
+			(int)src->loc.range.minScore);
 		return 1;
 	}
 }
