@@ -1,0 +1,96 @@
+#ifndef IME_PLUGIN_UNIT_OSK_KEY_TABLES_H
+#define IME_PLUGIN_UNIT_OSK_KEY_TABLES_H
+
+#include "ime_unit.h"
+
+extern const ImeKeyDesc g_oskJpKanaRightUpperKeys[9];
+extern const ImeKeyDesc g_oskJpKanaRightSingleUpperKeys[10];
+extern const ImeKeyDesc g_oskJpKanaRightLowerKeys[9];
+extern const ImeKeyDesc g_oskJpKanaRightSingleLowerKeys[10];
+extern const ImeKeyDesc g_oskJpLatinRightLowerKeys[9];
+extern const ImeKeyDesc g_oskJpLatinRightSingleLowerKeys[10];
+extern const ImeKeyDesc g_oskJpLatinRightUpperKeys[9];
+extern const ImeKeyDesc g_oskJpLatinRightSingleUpperKeys[10];
+extern const ImeKeyDesc g_oskJpFlickMobileLeftKeys[51];
+extern const ImeKeyDesc g_oskJpFlickMobileRightKeys[6];
+extern const ImeKeyDesc g_oskJpFlickRightKeys[7];
+extern const ImeKeyDesc g_oskJpQwertyKanaUpperKeys[29];
+extern const ImeKeyDesc g_oskJpQwertyKanaLowerKeys[29];
+
+extern const ImeKeyTable g_oskJpKanaRightUpperTable;
+extern const ImeKeyTable g_oskJpKanaRightSingleUpperTable;
+extern const ImeKeyTable g_oskJpKanaRightLowerTable;
+extern const ImeKeyTable g_oskJpKanaRightSingleLowerTable;
+extern const ImeKeyTable g_oskJpLatinRightLowerTable;
+extern const ImeKeyTable g_oskJpLatinRightSingleLowerTable;
+extern const ImeKeyTable g_oskJpLatinRightUpperTable;
+extern const ImeKeyTable g_oskJpLatinRightSingleUpperTable;
+extern const ImeKeyTable g_oskJpFlickMobileLeftTable;
+extern const ImeKeyTable g_oskJpFlickMobileRightTable;
+extern const ImeKeyTable g_oskJpFlickRightTable;
+extern const ImeKeyTable g_oskJpQwertyKanaUpperTable;
+extern const ImeKeyTable g_oskJpQwertyKanaLowerTable;
+
+extern const ImeKeyTable g_oskAzertyUpperTable;
+extern const ImeKeyTable g_oskAzertyLowerTable;
+extern const ImeKeyTable g_oskQwertyUpperTable;
+extern const ImeKeyTable g_oskQwertyLowerTable;
+extern const ImeKeyTable g_oskQwertzUpperTable;
+extern const ImeKeyTable g_oskQwertzLowerTable;
+extern const ImeKeyTable g_oskSymLeftPage1Table;
+extern const ImeKeyTable g_oskSymLeftPage2Table;
+extern const ImeKeyTable g_oskSymKeysLowerTable;
+extern const ImeKeyTable g_oskSymKeysUpperTable;
+extern const ImeKeyTable g_oskHidPinTable;
+extern const ImeKeyTable g_oskCyrillicUpperTable;
+extern const ImeKeyTable g_oskCyrillicLowerTable;
+extern const ImeKeyTable g_oskLatinRightLowerTable;
+extern const ImeKeyTable g_oskLatinRightSingleLineLowerTable;
+extern const ImeKeyTable g_oskLatinRightUpperTable;
+extern const ImeKeyTable g_oskLatinRightSingleLineUpperTable;
+extern const ImeKeyTable g_oskRussianUpperTable;
+extern const ImeKeyTable g_oskRussianLowerTable;
+extern const ImeKeyTable g_oskJpMobileKanaTable;
+extern const ImeKeyTable g_oskJpMobileRomajiKanaTable;
+extern const ImeKeyTable g_oskJpMobileRightBaseTable;
+extern const ImeKeyTable g_oskJpMobileRightAlphaTable;
+extern const ImeKeyTable g_oskModeNumberTable;
+extern const ImeKeyTable g_oskModePasscodeTable;
+extern const ImeKeyTable g_oskModeUrlEmailNumTable;
+extern const ImeKeyTable g_oskModePhoneTable;
+extern const ImeKeyTable g_oskKrRightLowerTable;
+extern const ImeKeyTable g_oskKrRightSingleLowerTable;
+extern const ImeKeyTable g_oskKrRightUpperTable;
+extern const ImeKeyTable g_oskKrRightSingleUpperTable;
+extern const ImeKeyTable g_oskKrRightLatinLowerTable;
+extern const ImeKeyTable g_oskKrRightLatinSingleLowerTable;
+extern const ImeKeyTable g_oskKrRightLatinUpperTable;
+extern const ImeKeyTable g_oskKrRightLatinSingleUpperTable;
+extern const ImeKeyTable g_oskKoreanLowerTable;
+extern const ImeKeyTable g_oskKoreanUpperTable;
+extern const ImeKeyTable g_oskTwCangjieRightLowerTable;
+extern const ImeKeyTable g_oskTwCangjieRightSingleLowerTable;
+extern const ImeKeyTable g_oskTwCangjieRightLatinLowerTable;
+extern const ImeKeyTable g_oskTwCangjieRightLatinSingleLowerTable;
+extern const ImeKeyTable g_oskTwCangjieRightLatinUpperTable;
+extern const ImeKeyTable g_oskTwCangjieRightLatinSingleUpperTable;
+extern const ImeKeyTable g_oskTwCangjieTable;
+extern const ImeKeyTable g_oskCnRightPinyinLowerTable;
+extern const ImeKeyTable g_oskCnRightPinyinSingleLowerTable;
+extern const ImeKeyTable g_oskCnRightPinyinUpperTable;
+extern const ImeKeyTable g_oskCnRightPinyinSingleUpperTable;
+extern const ImeKeyTable g_oskCnRightLatinLowerTable;
+extern const ImeKeyTable g_oskCnRightLatinSingleLowerTable;
+extern const ImeKeyTable g_oskCnRightLatinUpperTable;
+extern const ImeKeyTable g_oskCnRightLatinSingleUpperTable;
+extern const ImeKeyTable g_oskChinesePinyinLowerTable;
+extern const ImeKeyTable g_oskChinesePinyinUpperTable;
+extern const ImeKeyTable g_oskTwZhuyinRightLowerTable;
+extern const ImeKeyTable g_oskTwZhuyinRightSingleLowerTable;
+extern const ImeKeyTable g_oskTwZhuyinRightLatinLowerTable;
+extern const ImeKeyTable g_oskTwZhuyinRightLatinSingleLowerTable;
+extern const ImeKeyTable g_oskTwZhuyinRightLatinUpperTable;
+extern const ImeKeyTable g_oskTwZhuyinRightLatinSingleUpperTable;
+extern const ImeKeyTable g_oskTwZhuyinTable;
+
+#endif

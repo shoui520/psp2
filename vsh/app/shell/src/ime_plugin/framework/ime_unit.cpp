@@ -1,0 +1,658 @@
+#include "ime_unit.h"
+#include "ime_framework.h"
+#include "ime_candidate_widget.h"
+#include "ime_resource.h"
+#include "ime_ui.h"
+#include <common/main_thread_call_list.h>
+#include <graphics/surface/surface.h>
+#include <kernel.h>
+#include <math/ngp/v4.h>
+#include <stdlib.h>
+#include <string.h>
+#include <timer/timer.h>
+#include <widget/core/animlistener.h>
+
+extern "C" int32_t ScePafMisc_9CB5D72E(void);
+
+namespace {
+
+static const int s_widgetEventIds[5] = {
+	0x1000B,
+	0x1000D,
+	0x1000C,
+	0x1000F,
+	0x10010,
+};
+
+class ImeUnitAnimListener : public paf::ui::AnimListener {
+public:
+	ImeUnitAnimListener(paf::Timer *t, paf::ui::Widget *w, bool opening,
+			    ImeAnimFinishCallback *next)
+		: paf::ui::AnimListener(t, w, NULL, NULL, NULL),
+		  m_closing(false), m_unused0(false), m_unused1(false), m_opening(opening),
+		  m_next(next)
+	{
+	}
+
+	virtual ~ImeUnitAnimListener()
+	{
+	}
+
+	virtual void OnTick(void *tick_context, void *user_context)
+	{
+		float t = m_opening ? m_timer->m_mapped_x : (1.0f - m_timer->m_mapped_x);
+		float inv = 1.0f - t;
+
+		m_widget->SetMetaAlpha(inv * 0.0f);
+		paf::math::v4 rot(inv * -0.7f, 0.0f, 0.0f, 0.0f);
+		m_widget->SetRot(rot, 0, NULL, paf::ui::Widget::ANIM_ROT, 0, 0.0f, NULL, NULL);
+		paf::math::v4 pos(0.0f, inv * -360.0f, 0.0f, 1.0f);
+		m_widget->SetPos(pos);
+	}
+
+	virtual void OnFinish(void *tick_context, void *user_context)
+	{
+		if (m_opening) {
+			m_widget->SetMetaAlpha(1.0f);
+			paf::math::v4 pos(0.0f, 0.0f, 0.0f, 1.0f);
+			m_widget->SetPos(pos);
+			paf::math::v4 rot(0.0f, 0.0f, 0.0f, 0.0f);
+			m_widget->SetRot(rot, 0, NULL, paf::ui::Widget::ANIM_ROT, 0, 0.0f, NULL,
+					 NULL);
+		} else {
+			m_widget->SetMetaAlpha(0.0f);
+			paf::math::v4 pos(0.0f, -360.0f, 0.0f, 1.0f);
+			m_widget->SetPos(pos);
+			m_widget->Hide(0.0f, 0.0f);
+			if (m_next != NULL)
+				m_next->OnFinish(0);
+		}
+	}
+
+	bool m_closing;
+	bool m_unused0;
+	bool m_unused1;
+	bool m_opening;
+	ImeAnimFinishCallback *m_next;
+};
+
+class ImeUnitOverlayTimerListener : public paf::ui::EventListener {
+public:
+	ImeUnitOverlayTimerListener(ImeUnit *unit) : m_unit(unit)
+	{
+	}
+
+	virtual ~ImeUnitOverlayTimerListener()
+	{
+	}
+
+	virtual int32_t Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+	{
+		if (m_unit->m_candidateOverlay != NULL) {
+			m_unit->m_candidateOverlay->DestroyWidget();
+			m_unit->m_candidateOverlay = NULL;
+		}
+		m_unit->NotifyUnitButtons(true);
+		return 0;
+	}
+
+	ImeUnit *m_unit;
+};
+
+static SceUInt64 s_lastKeyEventTime = (SceUInt64)-1;
+static uint8_t s_abortEventLoop = 0;
+
+static void UnitMainThreadPollCallback(void *userData)
+{
+	ImeUnit *unit = static_cast<ImeUnit *>(userData);
+	unit->ProcessEventQueue();
+}
+
+} // namespace
+
+ImeUnitUi::ImeUnitUi()
+	: m_root(NULL), m_lang(0), m_panel(NULL), m_framework(NULL),
+	  m_candidateLayoutMode(0)
+{
+}
+
+ImeUnitUi::~ImeUnitUi()
+{
+}
+
+paf::ui::Widget *ImeUnitUi::GetRoot()
+{
+	return m_root;
+}
+
+void ImeUnitUi::AddPanel(ImeUnitPanel *panel)
+{
+	m_panels.push_back(panel);
+}
+
+void ImeUnitUi::RemovePanel(ImeUnitPanel *panel)
+{
+	for (paf::list<ImeUnitPanel *>::iterator it = m_panels.begin(); it != m_panels.end();
+	     ++it) {
+		if (*it == panel) {
+			m_panels.erase(it);
+			return;
+		}
+	}
+}
+
+void ImeUnitUi::PrefetchPanelTextures()
+{
+	for (paf::list<ImeUnitPanel *>::iterator it = m_panels.begin(); it != m_panels.end();
+	     ++it)
+		ImePrefetchPanelTextures(*it, ImeGetCandidateView()->GetPredictionJobQueue());
+}
+
+void ImeUnitUi::OnPreeditSubmitted()
+{
+}
+
+void ImeUnitUi::OnVisibleChanged(bool visible)
+{
+}
+
+int ImeUnitUi::GetUnitClass()
+{
+	return 1;
+}
+
+int ImeUnitUi::GetInputMethodMode()
+{
+	return 0;
+}
+
+ImeUnitPanel *ImeUnitUi::SwitchPanel(ImeUnitPanel *panel)
+{
+	ImeUnitPanel *prev = NULL;
+	ImeUnitPanel *cur = m_panel;
+	if (cur != panel) {
+		if (cur != NULL) {
+			ImeDestroyPanelWidgets(cur);
+			cur = m_panel;
+		}
+		prev = cur;
+		m_panel = panel;
+		cur = panel;
+		if (panel != NULL) {
+			ImeBuildPanelTree(panel, false);
+			cur = m_panel;
+		}
+	}
+	g_activePanel = cur;
+	return prev;
+}
+
+void ImeUnitUi::BeginOpenAnimation(paf::ui::Widget *widget)
+{
+	widget->KillAnim(0x1000D);
+	widget->Show(0xff, NULL, NULL, 0.0f);
+	if (m_candidateLayoutMode != 0 && m_panel != NULL && m_lang.GetInputMethod() != 7) {
+		ImeCandidateView *cand = ImeCandidateView::GetInstance();
+		cand->SetMode(3);
+		cand->ApplyLayout(0);
+		cand->HideKeyPreview();
+		m_panel->HidePanel();
+	}
+	widget->SetMetaAlpha(0.0f);
+	paf::math::v4 startPos(0.0f, -360.0f, 1.0f, 1.0f);
+	widget->SetPos(startPos);
+
+	paf::Timer *t = new (ImeGetHeap()) paf::Timer(200.0f, 4, 0, -1, NULL);
+	ImeUnitAnimListener *listener = new (ImeGetHeap()) ImeUnitAnimListener(t, widget, true, NULL);
+	widget->SetAnimListener(0x1000D, listener, 0);
+}
+
+void ImeUnitUi::BeginCloseAnimation(paf::ui::Widget *widget, ImeAnimFinishCallback *next)
+{
+	widget->KillAnim(0x1000D);
+	paf::Timer *t = new (ImeGetHeap()) paf::Timer(250.0f, 2, 0, -1, NULL);
+	ImeUnitAnimListener *listener =
+		new (ImeGetHeap()) ImeUnitAnimListener(t, widget, false, next);
+	widget->SetAnimListener(0x1000E, listener, 0);
+}
+
+void ImeUnitUi::UpdateCandidateLayout(int mode)
+{
+	m_candidateLayoutMode = mode;
+	if (m_panel == NULL)
+		return;
+	if (!m_framework->IsHidNativeLayout())
+		return;
+
+	ImeCandidateView *cand = ImeCandidateView::GetInstance();
+	if (m_lang.GetInputMethod() == 7) {
+		cand->SetMode(3);
+		cand->ApplyLayout(2);
+		cand->SetKeyboardActive(true);
+		cand->HideKeyboardToggleButton();
+		return;
+	}
+
+	if (mode == 0) {
+		cand->SetMode(0);
+		cand->ApplyLayout(0);
+		m_panel->ShowPanel();
+		cand->SetKeyboardActive(true);
+		cand->HideKeyboardToggleButton();
+	} else {
+		cand->SetMode(3);
+		cand->ApplyLayout(0);
+		cand->HideKeyPreview();
+		m_panel->HidePanel();
+		cand->SetKeyboardActive(false);
+		if (m_framework->GetEnterLabel() == 1)
+			cand->ShowKeyboardToggleButton(NULL);
+	}
+}
+
+ImeCandidateView *ImeGetCandidateView()
+{
+	return ImeCandidateView::GetInstance();
+}
+
+ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt32 inputMethod,
+						   SceUInt32 subMode)
+{
+	int langId = 0;
+	for (int bit = 0; bit < 64; ++bit) {
+		if (languages & 1) {
+			langId = bit + 1;
+			break;
+		}
+		languages >>= 1;
+	}
+
+	uint32_t methodBits;
+	switch (inputMethod) {
+	case 3:
+		methodBits = 3 << 20;
+		break;
+	case 4:
+		methodBits = 4 << 20;
+		break;
+	case 5:
+		methodBits = 5 << 20;
+		break;
+	case 256:
+	case 261:
+		methodBits = 6 << 20;
+		break;
+	case 259:
+		methodBits = 7 << 20;
+		break;
+	case 260:
+		methodBits = 8 << 20;
+		break;
+	default:
+		methodBits = (inputMethod & 0x3F) << 20;
+		break;
+	}
+
+	int subModeIdx = 1;
+	for (int i = 0; i < 8; ++i) {
+		if ((subMode >> i) == 1)
+			subModeIdx = i + 1;
+	}
+
+	ImeLanguageDescriptor desc;
+	desc.value = (static_cast<uint32_t>(langId & 0x3F) << 26) | methodBits |
+		     (static_cast<uint32_t>(subModeIdx) & 0xFFFFF);
+	return desc;
+}
+
+uint32_t ImeLanguageDescriptor::GetLanguageId() const
+{
+	return value >> 26;
+}
+
+uint32_t ImeLanguageDescriptor::GetInputMethod() const
+{
+	return (value >> 20) & 0x3F;
+}
+
+uint32_t ImeLanguageDescriptor::GetSubMode() const
+{
+	return value & 0xFFFFF;
+}
+
+ImeUnit::ImeUnit(ImeUnitUi *ui)
+	: m_backend(NULL), m_ui(ui), m_candidateOverlay(NULL),
+	  m_started(false), m_visible(false), m_boundEvents(false)
+{
+}
+
+ImeUnit::~ImeUnit()
+{
+	BindCandidateEvents(false);
+	if (m_ui != NULL) {
+		delete m_ui;
+		m_ui = NULL;
+	}
+}
+
+void ImeUnit::SetRoot(paf::ui::Widget *root)
+{
+	m_ui->m_root = root;
+}
+
+void ImeUnit::BindCandidateEvents(bool enable)
+{
+	if (enable == m_boundEvents)
+		return;
+
+	m_boundEvents = enable;
+	if (enable) {
+		s_lastKeyEventTime = sceKernelGetProcessTimeWide();
+		paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
+		for (int i = 0; i < 5; ++i)
+			panel->AddEventListener(s_widgetEventIds[i], this, false);
+		m_ui->OnFocusEnable();
+		panel->m_hit_detect_mode = 2;
+		panel->m_hit_detect_b_mode = 2;
+	} else {
+		m_ui->OnFocusDisable();
+		if (m_ui->m_root != NULL) {
+			paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
+			if (panel != NULL) {
+				for (int i = 0; i < 5; ++i)
+					panel->DeleteEventListener(s_widgetEventIds[i], this);
+			}
+		}
+		if (m_candidateOverlay != NULL) {
+			m_candidateOverlay->DestroyWidget();
+			m_candidateOverlay = NULL;
+		}
+	}
+}
+
+void ImeUnit::SetVisibleFlag(bool visible)
+{
+	if (visible == m_visible)
+		return;
+
+	if (visible) {
+		m_ui->OnFocusEnable();
+		m_visible = true;
+	} else {
+		m_visible = false;
+		m_ui->OnFocusDisable();
+	}
+}
+
+int ImeUnit::RefreshFocus()
+{
+	m_ui->OnFocusDisable();
+	m_ui->OnFocusEnable();
+	m_visible = true;
+	return 1;
+}
+
+void ImeUnit::ActivateAndBindCandidateEvents()
+{
+	if (m_boundEvents) {
+		m_ui->OnFocusDisable();
+		if (m_ui->m_root != NULL) {
+			paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
+			if (panel != NULL) {
+				for (int i = 0; i < 5; ++i)
+					panel->DeleteEventListener(s_widgetEventIds[i], this);
+			}
+		}
+		if (m_candidateOverlay != NULL) {
+			m_candidateOverlay->DestroyWidget();
+			m_candidateOverlay = NULL;
+		}
+	}
+
+	m_boundEvents = true;
+	s_lastKeyEventTime = sceKernelGetProcessTimeWide();
+	paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
+	for (int i = 0; i < 5; ++i)
+		panel->AddEventListener(s_widgetEventIds[i], this, false);
+	m_ui->OnFocusEnable();
+	panel->m_hit_detect_mode = 2;
+	panel->m_hit_detect_b_mode = 2;
+}
+
+void ImeSetAbortEventLoop(bool abort)
+{
+	s_abortEventLoop = abort;
+}
+
+bool ImeUnit::ProcessEventQueue()
+{
+	if (!m_visible || !m_started)
+		return false;
+
+	ImeUnitPanel *panel = m_ui->m_panel;
+	if (panel != NULL)
+		ImeFlushPanelQueue(panel);
+
+	s_abortEventLoop = 0;
+	while (m_eventQueue.size() != 0) {
+		ImeUnitEvent &ev = m_eventQueue.front();
+		uint32_t langId = m_ui->m_lang.GetLanguageId();
+		if (langId == 14 || langId == 16 || langId == 17 || langId == 41 || langId == 42) {
+			ImeCandidateView *cand = ImeCandidateView::GetInstance();
+			int state = cand->GetOpenCloseState();
+			if (ev.type == 32 || ev.type == 12288) {
+				int animState = cand->GetAnimState();
+				if (state == 0)
+					return false;
+				if (state == 1 && animState == 0) {
+					SceUInt64 dt = (sceKernelGetProcessTimeWide() -
+							s_lastKeyEventTime) /
+						       1000;
+					if (dt < 3000)
+						return false;
+				} else if (state == 2 && animState == 0) {
+					SceUInt64 dt = (sceKernelGetProcessTimeWide() -
+							s_lastKeyEventTime) /
+						       1000;
+					if (dt < 80)
+						return false;
+				}
+				cand->SetMode(3);
+			} else if (state == 2) {
+				cand->SetMode(3);
+			}
+		}
+
+		if (s_abortEventLoop == 1 || !m_visible || !m_started)
+			return false;
+
+		if (ev.type != 0) {
+			if (ev.state != 0 ||
+			    ImeDispatchPanelKeyEvent(m_ui->m_panel, &ev)) {
+				ImePanelKeyHandler *handler = panel->m_keyHandler;
+				if (handler != NULL) {
+					if (ev.state == 2) {
+						m_ui->UpdateCandidateLayout(1);
+					} else {
+						m_ui->m_framework->DisableHidKeyboard();
+					}
+					if (ev.state == 2)
+						m_ui->m_framework->ShowDummyFocus();
+
+					if (ev.type == 0x10014) {
+						ev.type = 0;
+						ev.mode = 0;
+					} else {
+						switch (ev.mode) {
+						case 1:
+							handler->OnKeyPress(&ev);
+							break;
+						case 2:
+							handler->OnKeyRelease(&ev);
+							break;
+						case 4:
+							handler->OnKeyRepeat(&ev);
+							break;
+						case 5:
+							handler->OnKeyLongPress(&ev);
+							break;
+						case 6:
+							handler->OnKeyCancel(&ev);
+							break;
+						default:
+							break;
+						}
+						s_lastKeyEventTime = sceKernelGetProcessTimeWide();
+						if (!m_started) {
+							m_eventQueue.clear();
+							return false;
+						}
+						ev.type = 0;
+						ev.mode = 0;
+					}
+				}
+			} else {
+				ev.type = 0;
+				ev.mode = 0;
+			}
+		}
+		m_eventQueue.pop_front();
+	}
+	return false;
+}
+
+void ImeUnit::Start()
+{
+	if (!m_started) {
+		m_started = true;
+		paf::ui::Widget *panel = ImeGetCandidateView()->m_headerText;
+		panel->m_hit_detect_b_mode = 0;
+		panel->m_hit_detect_mode = 0;
+		m_ui->PrefetchPanelTextures();
+		m_ui->Prepare();
+		paf::common::MainThreadCallList::Register(UnitMainThreadPollCallback, this);
+	}
+}
+
+void ImeUnit::Activate()
+{
+	m_eventQueue.clear();
+	ImeCandidateView *cand = ImeGetCandidateView();
+	paf::ui::Widget *panel = cand->m_headerText;
+	cand->m_unitListener = this;
+	panel->m_hit_detect_b_mode = 0;
+	panel->m_hit_detect_mode = 0;
+	g_activePanel = m_ui->m_panel;
+}
+
+void ImeUnit::Deactivate()
+{
+	if (m_started) {
+		paf::common::MainThreadCallList::Unregister(UnitMainThreadPollCallback, this);
+		m_started = false;
+		m_ui->Release();
+		m_ui->m_candidateLayoutMode = 0;
+		ImeFramework *fw = ImeGetFramework();
+		fw->m_scene;
+		paf::ui::Widget *panel = ImeCandidateView::GetInstance()->m_headerText;
+		panel->m_hit_detect_b_mode = 2;
+		panel->m_hit_detect_mode = 2;
+		m_eventQueue.clear();
+	}
+}
+
+void ImeUnit::PushUnitEvent(const ImeUnitEvent *ev)
+{
+	m_eventQueue.push_back(*ev);
+	if (m_ui->m_panel != NULL && ev->state != 2)
+		ImeFlushPanelQueue(m_ui->m_panel);
+}
+
+int32_t ImeUnit::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event *e)
+{
+	uint32_t port = static_cast<uint8_t>(e->m_data[0]);
+	paf::ui::Environment *env = ImeCandidateView::GetInstance()->m_headerText->m_env;
+	paf::math::v4 hitPos(0.0f, 0.0f, 0.0f, 0.0f);
+	if (port < 8) {
+		paf::ui::TouchInfo &info = env->m_touch_state[0][port];
+		info.m_port = 0;
+		info.m_id = static_cast<int32_t>(port);
+		hitPos = info.m_line_end;
+	}
+	if (port < 2) {
+		ImeTouchInputEvent touchEv;
+		touchEv.type = static_cast<SceUInt32>(type);
+		touchEv.port = port;
+		touchEv.x = static_cast<int32_t>(hitPos.extract_x());
+		touchEv.y = static_cast<int32_t>(hitPos.extract_y());
+		ImeDispatchTouchEvent(static_cast<ImeUnitEventListener *>(this), &touchEv);
+	}
+	return 0;
+}
+
+void ImeUnit::BeginOpenAnim(paf::ui::Widget *root)
+{
+	m_ui->BeginOpenAnimation(root);
+}
+
+void ImeUnit::BeginCloseAnim(paf::ui::Widget *root, ImeAnimFinishCallback *next)
+{
+	m_ui->BeginCloseAnimation(root, next);
+}
+
+void ImeUnit::SwitchCandidatePanel(bool show, paf::Timer *timer,
+				   paf::ui::AnimCB finCb, void *finData)
+{
+	if (show) {
+		if (m_candidateOverlay == NULL) {
+			ImeCandidateView *cand = ImeCandidateView::GetInstance();
+			paf::ui::Plane *plane =
+				new (ImeGetHeap()) paf::ui::Plane(m_ui->m_root, NULL);
+			paf::math::v4 pos(0.0f, -154.0f, 0.0f, 0.0f);
+			plane->SetPos(pos);
+			paf::math::v4 size(975.0f, 275.0f, 0.0f, 0.0f);
+			plane->SetSize(size, NULL, 0x10004);
+			paf::intrusive_ptr<paf::graph::Surface> surf =
+				ImeResource::GetInstance()->GetTexture(0xE7AA76F5u);
+			plane->SetTexture(surf, 0, 0);
+			plane->SetParent(plane->m_parent, NULL, 5);
+			plane->m_hit_detect_b_mode = 2;
+			plane->m_hit_detect_mode = 2;
+			m_candidateOverlay = plane;
+			plane->SetMetaAlpha(0.0f);
+		}
+		m_candidateOverlay->SetMetaAlpha(1.0f, timer, 0x10003, 0, 0.0f, NULL, NULL);
+	} else if (m_candidateOverlay != NULL) {
+		m_candidateOverlay->SetMetaAlpha(0.0f, timer, 0x10003, 0, 0.0f, NULL, NULL);
+		float timeout = (timer != NULL && timer->m_total != 0.0f) ? 1000.0f : 0.0f;
+		ImeUnitOverlayTimerListener *listener =
+			new (ImeGetHeap()) ImeUnitOverlayTimerListener(this);
+		m_candidateOverlay->SetTimerListener(0x01000004, timeout, listener);
+	}
+}
+
+void ImeUnit::NotifyUnitButtons(bool active)
+{
+	paf::ui::Widget *root = m_ui->GetRoot();
+	int rowCount = static_cast<int>(root->m_children.size());
+	for (int i = 0; i < rowCount; ++i) {
+		paf::ui::Widget *row = root->GetChild(i);
+		if (row == NULL)
+			continue;
+		int colCount = static_cast<int>(row->m_children.size());
+		for (int j = 0; j < colCount; ++j) {
+			paf::ui::Widget *child = row->GetChild(j);
+			if (child == NULL)
+				continue;
+			if (!child->IsInherit(ImeButton::TypeName()))
+				continue;
+			ImeButton *btn = static_cast<ImeButton *>(child);
+			if (btn->m_desc.bgTexId != 0x84EFFA9Bu) {
+				btn->EnableFocusEvent(active);
+				if (active && btn->m_desc.keyCode == 0x10004)
+					btn->SetFocus(
+						static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
+			}
+		}
+	}
+}
