@@ -10,29 +10,32 @@
 
 /* a big-endian value of the record, stored where the table points */
 #define READ_VALUE(offset, pointer) do { \
+	SceUInt32 net; \
+	\
 	sceClibMemcpy_safe(&net, buf + (offset), 4); \
 	*(pointer) = sceNetNtohl(net); \
 } while (0)
 
 /* a date of the record: milliseconds since 1970, stored as ticks since year 1 */
-#define READ_DATE(offset, pointer) do { \
-	sceClibMemcpy_safe(&netDate, buf + (offset), 8); \
-	ms = sceNetNtohll(netDate); \
-	if (ms != 0) { \
-		netDate = 1000 * ms; \
-		*(pointer) = netDate + NP_COMMERCE2_UNIX_EPOCH_TICKS; \
-	} else { \
-		netDate = 0; \
-		sceClibMemset((pointer), 0, 8); \
-	} \
-} while (0)
+static void npCommerce2ReadDate(SceUInt64 *date, const char *buf)
+{
+	SceUInt64 netDate;
+
+	sceClibMemcpy_safe(&netDate, buf, 8);
+	netDate = sceNetNtohll(netDate);
+	if (netDate == 0) {
+		sceClibMemset(date, 0, 8);
+	} else {
+		netDate = 1000 * netDate;
+		*date = netDate + NP_COMMERCE2_UNIX_EPOCH_TICKS;
+	}
+}
+
+#define READ_DATE(offset, pointer)	npCommerce2ReadDate((pointer), buf + (offset))
 
 /* the values of a SKU record after its id; each is stored only where the table has a pointer for it */
 int npCommerce2ReadSkuValues(const char *buf, const NpCommerce2SkuOutputs *out, int detail, int unused)
 {
-	SceUInt32 net;
-	SceUInt64 netDate;
-	SceUInt64 ms;
 	SceUInt32 bitFour = 0;
 
 	*out->skuId = buf;
@@ -43,9 +46,15 @@ int npCommerce2ReadSkuValues(const char *buf, const NpCommerce2SkuOutputs *out, 
 		READ_VALUE(69, out->purchasability);
 	if (out->annotation != NULL)
 		READ_VALUE(73, out->annotation);
-	sceClibMemcpy_safe(&net, buf + 77, 4);
-	*out->downloadable = sceNetNtohl(net) != 0;
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, buf + 77, 4);
+		*out->downloadable = sceNetNtohl(net) != 0;
+	}
 	if (out->mask & 4) {
+		SceUInt32 net;
+
 		sceClibMemcpy_safe(&net, buf + 81, 4);
 		bitFour = sceNetNtohl(net);
 	}

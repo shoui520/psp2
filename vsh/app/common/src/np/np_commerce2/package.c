@@ -25,6 +25,21 @@
 	} \
 } while (0)
 
+/* a date of the record: milliseconds since 1970, stored as ticks since year 1 */
+static void npCommerce2ReadPackageDate(SceUInt64 *date, const char *record)
+{
+	SceUInt64 netDate;
+
+	sceClibMemcpy_safe(&netDate, record, 8);
+	netDate = sceNetNtohll(netDate);
+	if (netDate == 0) {
+		sceClibMemset(date, 0, 8);
+	} else {
+		netDate = 1000 * netDate;
+		*date = netDate + NP_COMMERCE2_UNIX_EPOCH_TICKS;
+	}
+}
+
 /* the package record (tag 143 or 127): values and dates at fixed places, then counts and texts of
  * sub-records */
 int npCommerce2ReadPackageItem(const NpCommerce2Item *result, NpCommerce2PackageItem *item, int kind)
@@ -137,10 +152,12 @@ int npCommerce2ReadPackageItem(const NpCommerce2Item *result, NpCommerce2Package
 }
 
 /* a chain of one text: the empty text by default, the text of the tag when it is not empty */
-#define READ_TEXT(field, tag, from, size, found) do { \
+#define READ_TEXT(field, tag, from, size) do { \
+	SceUInt16 found; \
+	\
 	item->field = NP_COMMERCE2_EMPTY_TEXT(item); \
-	ret = npCommerce2FindRecordWhole((from), (size), (tag), 0, &(found)); \
-	if (ret >= 0 && (found) != 0) \
+	ret = npCommerce2FindRecordWhole((from), (size), (tag), 0, &found); \
+	if (ret >= 0 && found != 0) \
 		item->field = (from) + ret; \
 } while (0)
 
@@ -151,10 +168,6 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 	const char *data = (const char *)result->commonData.data;
 	SceUChar8 headerCopy[0x64];
 	SceUInt16 length;
-	SceUInt16 found;
-	SceUInt32 net;
-	SceUInt64 net64;
-	SceUInt64 ms;
 	const char *record;
 	const char *rest;
 	const char *inner;
@@ -184,78 +197,82 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 		item->commonData.data_size = dataSize;
 	}
 	item->recordId = record;
-	sceClibMemcpy_safe(&net, record + 49, 4);
-	item->valueA = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 53, 4);
-	item->kind = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 57, 4);
-	item->valueC = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net64, record + 61, 8);
-	item->rawA = sceNetNtohll(net64);
-	sceClibMemcpy_safe(&net64, record + 69, 8);
-	ms = sceNetNtohll(net64);
-	if (ms != 0) {
-		net64 = 1000 * ms;
-		item->dateA = net64 + 62135596800000000LL;
-	} else {
-		net64 = 0;
-		sceClibMemset(&item->dateA, 0, 8);
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 49, 4);
+		item->valueA = sceNetNtohl(net);
 	}
-	sceClibMemcpy_safe(&net64, record + 77, 8);
-	ms = sceNetNtohll(net64);
-	if (ms != 0) {
-		net64 = 1000 * ms;
-		item->dateB = net64 + 62135596800000000LL;
-	} else {
-		net64 = 0;
-		sceClibMemset(&item->dateB, 0, 8);
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 53, 4);
+		item->kind = sceNetNtohl(net);
 	}
-	sceClibMemcpy_safe(&net, record + 85, 4);
-	item->flagA = sceNetNtohl(net) != 0;
-	sceClibMemcpy_safe(&net64, record + 89, 8);
-	ms = sceNetNtohll(net64);
-	if (ms != 0) {
-		net64 = 1000 * ms;
-		item->dateC = net64 + 62135596800000000LL;
-	} else {
-		net64 = 0;
-		sceClibMemset(&item->dateC, 0, 8);
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 57, 4);
+		item->valueC = sceNetNtohl(net);
 	}
-	sceClibMemcpy_safe(&net64, record + 97, 8);
-	item->rawC = sceNetNtohll(net64);
-	sceClibMemcpy_safe(&net, record + 105, 4);
-	item->valueG = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net64, record + 109, 8);
-	ms = sceNetNtohll(net64);
-	if (ms != 0) {
-		net64 = 1000 * ms;
-		item->dateD = net64 + 62135596800000000LL;
-	} else {
-		net64 = 0;
-		sceClibMemset(&item->dateD, 0, 8);
+	{
+		SceUInt64 net64;
+
+		sceClibMemcpy_safe(&net64, record + 61, 8);
+		item->rawA = sceNetNtohll(net64);
 	}
-	sceClibMemcpy_safe(&net, record + 117, 4);
-	item->valueD = sceNetNtohl(net);
-	sceClibMemcpy_safe(&net, record + 121, 4);
-	item->flagB = sceNetNtohl(net) != 0;
+	npCommerce2ReadPackageDate(&item->dateA, record + 69);
+	npCommerce2ReadPackageDate(&item->dateB, record + 77);
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 85, 4);
+		item->flagA = sceNetNtohl(net) != 0;
+	}
+	npCommerce2ReadPackageDate(&item->dateC, record + 89);
+	{
+		SceUInt64 net64;
+
+		sceClibMemcpy_safe(&net64, record + 97, 8);
+		item->rawC = sceNetNtohll(net64);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 105, 4);
+		item->valueG = sceNetNtohl(net);
+	}
+	npCommerce2ReadPackageDate(&item->dateD, record + 109);
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 117, 4);
+		item->valueD = sceNetNtohl(net);
+	}
+	{
+		SceUInt32 net;
+
+		sceClibMemcpy_safe(&net, record + 121, 4);
+		item->flagB = sceNetNtohl(net) != 0;
+	}
 	rest = record + 125;
 	item->commonData.data2 = (const SceUChar8 *)rest;
-	READ_TEXT(textA, 9, rest, length - 125, found);
+	READ_TEXT(textA, 9, rest, length - 125);
 	if (ret < 0)
 		return ret;
-	READ_TEXT(textB, 0xA, rest, length - 125, found);
+	READ_TEXT(textB, 0xA, rest, length - 125);
 	if (ret < 0)
 		return ret;
-	READ_TEXT(textC, 4, rest, length - 125, found);
+	READ_TEXT(textC, 4, rest, length - 125);
 	if (ret < 0)
 		return ret;
-	READ_TEXT(textD, 5, rest, length - 125, found);
+	READ_TEXT(textD, 5, rest, length - 125);
 	if (ret < 0)
 		return ret;
-	READ_TEXT(textE, 0x10, rest, length - 125, found);
+	READ_TEXT(textE, 0x10, rest, length - 125);
 	if (ret < 0)
 		return ret;
-	READ_TEXT(textF, 0x14, rest, length - 125, found);
+	READ_TEXT(textF, 0x14, rest, length - 125);
 	if (ret < 0)
 		return ret;
 	kind = item->kind;
@@ -266,12 +283,24 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 		if (ret < 0)
 			return ret;
 		inner = rest + ret;
-		sceClibMemcpy_safe(&net, inner, 4);
-		item->valueE = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net, inner + 4, 4);
-		item->valueF = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net64, inner + 8, 8);
-		item->rawB = sceNetNtohll(net64);
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, inner, 4);
+			item->valueE = sceNetNtohl(net);
+		}
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, inner + 4, 4);
+			item->valueF = sceNetNtohl(net);
+		}
+		{
+			SceUInt64 net64;
+
+			sceClibMemcpy_safe(&net64, inner + 8, 8);
+			item->rawB = sceNetNtohll(net64);
+		}
 		break;
 	case 2:
 	case 4: {
@@ -281,22 +310,30 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 		if (ret < 0)
 			return ret;
 		inner = rest + ret;
-		sceClibMemcpy_safe(&net, inner, 4);
-		item->valueE = sceNetNtohl(net);
-		sceClibMemcpy_safe(&net, inner + 4, 4);
-		item->valueF = sceNetNtohl(net);
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, inner, 4);
+			item->valueE = sceNetNtohl(net);
+		}
+		{
+			SceUInt32 net;
+
+			sceClibMemcpy_safe(&net, inner + 4, 4);
+			item->valueF = sceNetNtohl(net);
+		}
 		rest = inner + 20;
 		offset = rest - record;
-		READ_TEXT(textG, 0x59, rest, length - offset, found);
+		READ_TEXT(textG, 0x59, rest, length - offset);
 		if (ret < 0)
 			return ret;
-		READ_TEXT(textH, 0x55, rest, length - offset, found);
+		READ_TEXT(textH, 0x55, rest, length - offset);
 		if (ret != NP_COMMERCE2_ERROR_RECORD_NOT_FOUND && ret < 0)
 			return ret;
-		READ_TEXT(textI, 7, rest, length - offset, found);
+		READ_TEXT(textI, 7, rest, length - offset);
 		if (ret < 0)
 			return ret;
-		READ_TEXT(textJ, 0x44, rest, length - offset, found);
+		READ_TEXT(textJ, 0x44, rest, length - offset);
 		if (ret != NP_COMMERCE2_ERROR_RECORD_NOT_FOUND && ret < 0)
 			return ret;
 		ret = npCommerce2FindRecordWhole(rest, length - offset, 0x4B, 8, NULL);
@@ -309,7 +346,7 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 	default:
 		break;
 	}
-	READ_TEXT(textK, 0x38, rest, length - offset, found);
+	READ_TEXT(textK, 0x38, rest, length - offset);
 	if (ret != NP_COMMERCE2_ERROR_RECORD_NOT_FOUND && ret < 0)
 		return ret;
 	ret = npCommerce2FindNestedRecordWhole(rest, length - offset, 0x80, NULL, &item->countOfB);

@@ -1560,7 +1560,7 @@ typedef struct NpCommerce2SearchEntry {
 
 extern int npCommerce2WriteSearchFields(int sending, int httpRequest, SceUInt64 *total, SceUInt32 mode,
 					SceUInt32 startPosition, SceUInt32 maxCount,
-					const NpCommerce2SearchEntry *entries, SceUInt32 count);
+					const NpCommerce2SearchEntry *entries, SceUInt32 count, int unused);
 extern int npCommerce2SendSrchProd(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    SceUInt32 startPosition, SceUInt32 maxCount, const NpCommerce2SearchEntry *entries,
 				    SceUInt32 count, int unused);
