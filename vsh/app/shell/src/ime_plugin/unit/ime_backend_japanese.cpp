@@ -920,7 +920,7 @@ ImeJapaneseBackend::~ImeJapaneseBackend()
 
 void ImeJapaneseBackend::OpenBackend()
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
 	m_maxCand = 100;
 	m_hasConfirmed = false;
 	m_isPredictionReady = false;
@@ -940,12 +940,11 @@ void ImeJapaneseBackend::OpenBackend()
 	m_candStore.Allocate();
 	int dicMode = ImeCalcDicModeForInputType(m_framework->GetInputType(), false, 13);
 	m_framework->LoadUnitDictionary(&m_dic, 14, 63, dicMode);
-	m_mutex.Unlock();
 }
 
 void ImeJapaneseBackend::CloseBackend()
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
 	m_maxCand = 100;
 	m_isPredictionReady = false;
 	m_directMode = 0;
@@ -956,15 +955,13 @@ void ImeJapaneseBackend::CloseBackend()
 	}
 	m_candStore.Free();
 	m_dic = NULL;
-	m_mutex.Unlock();
 }
 
 void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (m_dic == NULL) {
 			m_framework->OnInsertChar(ch);
-			m_mutex.Unlock();
 			return;
 		}
 
@@ -1000,7 +997,6 @@ void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 				m_framework->CommitCurrent();
 				m_converter->ApplyEditAction(4);
 				m_framework->OnInsertChar(ch);
-				m_mutex.Unlock();
 				return;
 			}
 
@@ -1030,19 +1026,17 @@ void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 				m_isPredictionReady = true;
 			m_converter->BuildText(&fullText, 0);
 			int caretPos = m_converter->GetReadingLength();
-			m_framework->SetPreeditCaret(fullText.Data(), static_cast<unsigned int>(caretPos));
+			m_framework->UpdatePreedit(fullText, static_cast<unsigned int>(caretPos));
 		} else {
 			m_framework->OnInsertChar(ch);
 		}
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnEnterKey()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (m_dic == NULL) {
 			m_framework->OnEnterKey();
-			m_mutex.Unlock();
 			return;
 		}
 		ImeString emptyCheck(90);
@@ -1061,15 +1055,13 @@ void ImeJapaneseBackend::OnEnterKey()
 			m_framework->OnEnterKey();
 			m_hasConfirmed = false;
 		}
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::SetDirectMode(int mode)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (m_directMode != mode) {
 			if (m_dic == NULL) {
-				m_mutex.Unlock();
 				return;
 			}
 			if (mode == 0) {
@@ -1086,39 +1078,35 @@ void ImeJapaneseBackend::SetDirectMode(int mode)
 			} else {
 				m_directMode = 0;
 				m_dic->SetMode(15);
-				m_mutex.Unlock();
 				return;
 			}
 		}
 		if (!m_framework->GetPreedit()->IsEmpty())
 			m_framework->CommitCurrent();
 		m_converter->ApplyEditAction(4);
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnSubmit()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (!m_framework->GetPreedit()->IsEmpty())
 			m_framework->CommitCurrent();
 		m_converter->ApplyEditAction(3);
 		m_framework->OnSubmit();
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnAbort()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (!m_framework->GetPreedit()->IsEmpty())
 			m_framework->CommitCurrent();
 		m_converter->ApplyEditAction(3);
 		m_framework->Abort();
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnCaretMove(int dir)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		int oldCaret = m_converter->GetReadingLength();
 		ImeString preStr(90);
 		if (m_converter->BuildText(&preStr, 0) != 0) {
@@ -1132,7 +1120,7 @@ void ImeJapaneseBackend::OnCaretMove(int dir)
 					m_isPredictionReady = true;
 			}
 			int pos = m_converter->GetReadingLength();
-			m_framework->SetPreeditCaret(preStr.Data(), static_cast<unsigned int>(pos));
+			m_framework->UpdatePreedit(preStr, static_cast<unsigned int>(pos));
 		} else {
 			if (m_hasConfirmed) {
 				m_hasConfirmed = false;
@@ -1140,12 +1128,11 @@ void ImeJapaneseBackend::OnCaretMove(int dir)
 			}
 			ForwardCaretMove(dir);
 		}
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnBackspace()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		ImeString before(90);
 		ImeString after(90);
 		m_converter->BuildText(&before, 3);
@@ -1160,7 +1147,7 @@ void ImeJapaneseBackend::OnBackspace()
 				m_isPredictionReady = true;
 			m_converter->BuildText(&after, 0);
 			int pos = m_converter->GetReadingLength();
-			m_framework->SetPreeditCaret(after.Data(), static_cast<unsigned int>(pos));
+			m_framework->UpdatePreedit(after, static_cast<unsigned int>(pos));
 		} else {
 			m_converter->BuildText(&after, 0);
 			if (!after.IsEmpty()) {
@@ -1171,12 +1158,11 @@ void ImeJapaneseBackend::OnBackspace()
 				}
 			}
 		}
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnDelete()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		ImeString before(90);
 		ImeString after(90);
 		m_converter->BuildText(&before, 0);
@@ -1199,16 +1185,15 @@ void ImeJapaneseBackend::OnDelete()
 					m_isPredictionReady = true;
 				m_converter->BuildText(&after, 0);
 				int pos = m_converter->GetReadingLength();
-				m_framework->SetPreeditCaret(after.Data(),
+				m_framework->UpdatePreedit(after,
 							     static_cast<unsigned int>(pos));
 			}
 		}
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnDeleteToStart()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		ImeString before(90);
 		ImeString after(90);
 		m_converter->BuildText(&before, 3);
@@ -1223,14 +1208,13 @@ void ImeJapaneseBackend::OnDeleteToStart()
 				m_isPredictionReady = true;
 			m_converter->BuildText(&after, 0);
 			int pos = m_converter->GetReadingLength();
-			m_framework->SetPreeditCaret(after.Data(), static_cast<unsigned int>(pos));
+			m_framework->UpdatePreedit(after, static_cast<unsigned int>(pos));
 		}
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnCaretChanged(uint32_t caret)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		ImeString before(90);
 		ImeString after(90);
 		m_converter->BuildText(&before, 3);
@@ -1241,20 +1225,19 @@ void ImeJapaneseBackend::OnCaretChanged(uint32_t caret)
 		ImeString disp(90);
 		m_converter->BuildText(&disp, 0);
 		int pos = m_converter->GetReadingLength();
-		m_framework->SetPreeditCaret(disp.Data(), static_cast<unsigned int>(pos));
-		m_mutex.Unlock();
+		m_framework->UpdatePreedit(disp, static_cast<unsigned int>(pos));
+		m_converter->GetReadingLength();
 	}
 
 void ImeJapaneseBackend::OnCaretMoved()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		m_hasConfirmed = false;
-		m_mutex.Unlock();
 	}
 
 void ImeJapaneseBackend::OnClear()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		ImeString a(90);
 		ImeString b(90);
 		m_converter->BuildText(&a, 2);
@@ -1262,32 +1245,28 @@ void ImeJapaneseBackend::OnClear()
 		m_converter->BuildText(&b, 2);
 		static const uint16_t kEmptyWstr[] = { 0 };
 		m_framework->SetPreedit(kEmptyWstr);
-		m_mutex.Unlock();
 	}
 
 bool ImeJapaneseBackend::IsPredictionReady()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		bool ready = m_isPredictionReady;
-		m_mutex.Unlock();
 		return ready;
 	}
 
 int ImeJapaneseBackend::SetDictionaryLanguage(int langCode)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		int res = m_candStore.SetLimit(static_cast<uint32_t>(langCode));
 		if (res == 0)
 			m_maxCand = static_cast<uint32_t>(langCode);
-		m_mutex.Unlock();
 		return res;
 	}
 
 int ImeJapaneseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (m_dic == NULL) {
-			m_mutex.Unlock();
 			return IME_BACKEND_ERR_NOT_READY;
 		}
 		static const uint16_t kEmptyWstr[] = { 0 };
@@ -1310,17 +1289,15 @@ int ImeJapaneseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 		m_converter->BuildText(&rem, 0);
 		m_converter->MoveCaretTo(rem.Length());
 		int pos = m_converter->GetReadingLength();
-		m_framework->SetPreeditCaret(rem.Data(), static_cast<unsigned int>(pos));
+		m_framework->UpdatePreedit(rem, static_cast<unsigned int>(pos));
 		m_isPredictionReady = true;
-		m_mutex.Unlock();
 		return 0;
 	}
 
 int ImeJapaneseBackend::StartPrediction()
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (m_dic == NULL) {
-			m_mutex.Unlock();
 			return IME_BACKEND_ERR_NOT_READY;
 		}
 		ImeString lookupStr(90);
@@ -1374,15 +1351,13 @@ int ImeJapaneseBackend::StartPrediction()
 				m_candStage = 6;
 		}
 		m_dictCandCount = 0;
-		m_mutex.Unlock();
 		return 0;
 	}
 
 int ImeJapaneseBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		if (m_candStage == 6 || m_converter == NULL) {
-			m_mutex.Unlock();
 			return IME_BACKEND_ERR_NO_CAND;
 		}
 
@@ -1393,7 +1368,6 @@ int ImeJapaneseBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
 								 m_converter->CountAvailableForms(true)) {
 					m_candStage = 1;
 				}
-				m_mutex.Unlock();
 				return 0;
 			}
 			m_candStage = 1;
@@ -1436,31 +1410,28 @@ int ImeJapaneseBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
 				if ((m_candStageMask & kStageBits[m_candStage]) != 0u)
 					break;
 			}
-			m_mutex.Unlock();
 			return 0;
 		}
 
 		m_candStage = 6;
-		m_mutex.Unlock();
 		return IME_BACKEND_ERR_NO_CAND;
 	}
 
 void ImeJapaneseBackend::OnDeadKeyCompose(const uint16_t *str)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		m_framework->CommitCurrent();
 		m_converter->ApplyEditAction(4);
 		m_hasConfirmed = false;
 		m_isPredictionReady = true;
 		m_framework->SetPreeditCaret(str, 1);
 		m_framework->CommitCurrent();
-		m_mutex.Unlock();
 	}
 
 bool ImeJapaneseBackend::GetConversionText(int mode, paf::wstring *outText)
 	{
 		outText->clear();
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		int buildMode;
 		switch (mode) {
 		case 0:  buildMode = 3;  break;
@@ -1469,17 +1440,14 @@ bool ImeJapaneseBackend::GetConversionText(int mode, paf::wstring *outText)
 		case 3:  buildMode = 14; break;
 		case 4:  buildMode = 12; break;
 		default:
-			m_mutex.Unlock();
 			return false;
 		}
 		ImeString text(90);
 		m_converter->BuildText(&text, buildMode);
 		if (text.IsEmpty()) {
-			m_mutex.Unlock();
 			return false;
 		}
 		outText->append(reinterpret_cast<const wchar_t *>(text.Data()), text.Length());
-		m_mutex.Unlock();
 		return true;
 	}
 
