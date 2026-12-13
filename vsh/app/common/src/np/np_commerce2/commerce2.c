@@ -2847,11 +2847,11 @@ int SceNpCommerce2_F1E443C9(SceUInt32 ctxId, SceUInt32 *reqId)
 	return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 }
 
-int SceNpCommerce2_8BB68957(SceUInt32 reqId, int unused, int transactionIdHigh, int transactionIdLow)
+int SceNpCommerce2_8BB68957(SceUInt32 reqId, SceUInt64 transactionId)
 {
 	if (g_initialized == 0)
 		return SCE_NP_COMMERCE2_ERROR_NOT_INITIALIZED;
-	return npCommerce2StartGetTranDetail(reqId, SCE_NP_COMMERCE2_ERROR_NOT_INITIALIZED, transactionIdHigh, transactionIdLow);
+	return npCommerce2StartGetTranDetail(reqId, transactionId);
 }
 
 int SceNpCommerce2_3EFF3363(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize)
@@ -4102,11 +4102,11 @@ int SceNpCommerce2_2511F962(SceUInt32 ctxId, SceUInt32 *reqId)
 	return SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;
 }
 
-int SceNpCommerce2_7A8CA2C5(SceUInt32 reqId, int unused, SceUInt64 transactionId, SceUInt64 orderItemId)
+int SceNpCommerce2_7A8CA2C5(SceUInt32 reqId, SceUInt64 transactionId, SceUInt64 orderItemId)
 {
 	if (g_initialized == 0)
 		return SCE_NP_COMMERCE2_ERROR_NOT_INITIALIZED;
-	return npCommerce2StartCancelOrder(reqId, unused, transactionId, orderItemId);
+	return npCommerce2StartCancelOrder(reqId, transactionId, orderItemId);
 }
 
 int SceNpCommerce2_4C69865E(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize)

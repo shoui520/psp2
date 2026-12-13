@@ -357,7 +357,7 @@ extern int npCommerce2StartAuthMaster(SceUInt32 reqId, int loginName, int passwo
 extern int npCommerce2StartGetWalOpt(SceUInt32 reqId);
 extern int npCommerce2StartSetWalOpt(SceUInt32 reqId, int autoDeposit, int commercePassword);
 extern int npCommerce2StartSubmitReg(SceUInt32 reqId);
-extern int npCommerce2StartGetTranDetail(SceUInt32 reqId, int unused, int transactionIdHigh, int transactionIdLow);
+extern int npCommerce2StartGetTranDetail(SceUInt32 reqId, SceUInt64 transactionId);
 extern int npCommerce2StartGetSrvs(SceUInt32 reqId, int startPosition, int maxCount);
 extern int npCommerce2StartGetSrvDetail(SceUInt32 reqId, int serviceId, int startPosition, int maxCount);
 extern int npCommerce2StartGetSubscr(SceUInt32 reqId, int serviceId, int startPosition, int maxCount);
@@ -400,7 +400,7 @@ extern int npCommerce2CopyResponse(SceUInt32 ctxId, SceUInt32 targetId, void *bu
 extern int npCommerce2CheckInput(int kind, const char *text, SceUInt32 *flags);
 extern int npCommerce2StartRecomProds(SceUInt32 reqId, int productIds, int productCount, int startPosition, int maxCount, int recommendationType);
 extern int npCommerce2StartVerifySecAns(SceUInt32 reqId, int securityQuestion, int securityAnswer, int answerLength);
-extern int npCommerce2StartCancelOrder(SceUInt32 reqId, int unused, SceUInt64 transactionId, SceUInt64 orderItemId);
+extern int npCommerce2StartCancelOrder(SceUInt32 reqId, SceUInt64 transactionId, SceUInt64 orderItemId);
 extern int npCommerce2StartGetCat(SceUInt32 reqId, int categoryId, int rewardIds, int hasRewards, int startPosition, SceUInt32 maxCount);
 extern int npCommerce2StartGetProd(SceUInt32 reqId, int categoryId, int productId, int rewardIds, int hasRewards);
 extern int npCommerce2StartAddCart(SceUInt32 reqId, int skuIds, int skuCount, int rewardIds, int rewardCount);
@@ -1514,8 +1514,8 @@ extern int npCommerce2SendSetOptIn(int mode, int httpTemplate, int *httpConnecti
 extern int npCommerce2SendSetWalOpt(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int autoDeposit, int commercePassword);
 extern int npCommerce2SendAuthMaster(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    const char *loginName, const char *password);
-extern int npCommerce2FormatU64(char *buf, SceSize size, SceUInt32 high, SceUInt32 low, int decimal);
-extern int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt32 transactionIdHigh, SceUInt32 transactionIdLow);
+extern int npCommerce2FormatU64(char *buf, SceSize size, SceUInt64 value, int decimal);
+extern int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt64 transactionId);
 extern int npCommerce2SendGetSrvs(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
 				    SceUInt32 startPosition, SceUInt32 maxCount);
 extern int npCommerce2SendGetSrvDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *serviceId, SceUInt32 startPosition, SceUInt32 maxCount);
@@ -1549,7 +1549,7 @@ extern int npCommerce2WriteTransactionCriteria(int sending, int httpRequest, Sce
 extern int npCommerce2SendGetTranHist(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *loginName, SceUInt32 fromYear, SceUInt32 fromMonth, SceUInt32 fromDay, SceUInt32 toYear, SceUInt32 toMonth, SceUInt32 toDay, int timezone);
 extern int npCommerce2SendRecomProds(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char * const *productIds, SceUInt32 productCount, SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 recommendationType);
 extern int npCommerce2SendSetAccountLang(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char *language);
-extern int npCommerce2SendCancelOrder(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt64 transactionId, SceUInt64 orderItemId);
+extern int npCommerce2SendCancelOrder(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt64 transactionId, SceUInt64 orderItemId);
 extern int npCommerce2SendGetDrm(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, const char * const *skuIds, SceUInt32 skuCount, const char *serviceId, const char *rewardIds, SceUInt32 startPosition, SceUInt32 maxCount, SceUInt32 drmContentType, int autoDownload);
 /* a search condition: the index of the field it names and its value with the length */
 typedef struct NpCommerce2SearchEntry {

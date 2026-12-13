@@ -7,59 +7,67 @@
 
 #include "np_commerce2_internal.h"
 
+/* whether the shell the context talks to is still the one it was linked to */
+static int npCommerce2CheckShell(NpCommerce2Context *ctx)
+{
+	int linked = 0;
+	int ret;
+
+	if (ctx->shellSlot == 0)
+		return 0;
+	ret = npCommerce2ShellOp03(ctx->shellSlot, &linked);
+	if (ret < 0)
+		return 0;
+	if (linked != ctx->shellCounter) {
+		ctx->text[0] = '\0';
+		ret = NP_COMMERCE2_ERROR_SHELL_CHANGED;
+	}
+	return ret;
+}
+
+/* renews the connection once it has been idle for a second */
+static void npCommerce2RenewIdleConnection(NpCommerce2Context *ctx)
+{
+	SceUInt64 now;
+
+	if (npCommerce2GetSystemTime(&now) >= 0 && now - ctx->lastRequestTime >= 10000000)
+		npCommerce2RenewConnection(ctx->httpTemplate, &ctx->httpConnection, 10000000);
+}
+
 /* one request starter */
 #define NP_COMMERCE2_ARGS(...)	, __VA_ARGS__
 #define NP_COMMERCE2_NO_ARGS
 #define NP_COMMERCE2_UNPAREN(...)	__VA_ARGS__
 #define NP_COMMERCE2_START_REQUEST_X(name, send, firstArg, precond, shellCheck, locals, pre, mid, extra, after)	\
 {												\
-	locals											\
+	SceKernelLwMutexWork *lock = &g_tableLock;						\
 	NpCommerce2Context *ctx = NULL;								\
 	NpCommerce2Request *req = NULL;								\
-	SceUInt64 now;										\
-	int linked;										\
+	locals											\
 	int ret;										\
 												\
-	ret = npCommerce2GetContext(&g_tableLock, reqId >> 16, &ctx, 1);			\
+	ret = npCommerce2GetContext(lock, reqId >> 16, &ctx, 1);			\
 	if (ret >= 0) {										\
-		ret = npCommerce2GetRequest(&g_tableLock, reqId, &req);				\
+		ret = npCommerce2GetRequest(lock, reqId, &req);				\
 		if (ret >= 0) {									\
 			pre;									\
-			if (ret >= 0)								\
-				ret = (precond) ? npCommerce2CheckRequest(ctx, req) : SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT; \
 			if (ret >= 0) {								\
-				NpCommerce2Context *c = ctx;					\
-				mid;								\
-				if (ret >= 0) {							\
-												\
-				linked = 0;							\
-				if ((shellCheck) && c->shellSlot != 0) {					\
-					int r = npCommerce2ShellOp03(c->shellSlot, &linked);	\
-												\
-					if (r >= 0) {						\
-						if (linked != c->shellCounter) {		\
-							c->text[0] = '\0';				\
-							r = NP_COMMERCE2_ERROR_SHELL_CHANGED;	\
-						}						\
-						ret = r;					\
-					} else {						\
-						ret = 0;					\
-					}							\
+				if (!(precond)) {						\
+					ret = SCE_NP_COMMERCE2_ERROR_INVALID_ARGUMENT;		\
 				} else {							\
-					ret = 0;						\
-				}								\
-				if (ret >= 0) {							\
-					c = ctx;						\
-					if (npCommerce2GetSystemTime(&now) >= 0 &&		\
-					    now - c->lastRequestTime >= 10000000)		\
-						npCommerce2RenewConnection(c->httpTemplate,	\
-									   &c->httpConnection,	\
-									   10000000);		\
-					ret = send(firstArg, ctx->httpTemplate, &ctx->httpConnection,	\
-						   req->type, &req->httpRequest NP_COMMERCE2_UNPAREN extra);	\
-					if (ret >= 0)						\
-						{ npCommerce2GetSystemTime(&ctx->lastRequestTime); after }	\
-				}								\
+					ret = npCommerce2CheckRequest(ctx, req);		\
+					if (ret >= 0) {						\
+						mid;						\
+						if (ret >= 0 && (shellCheck))			\
+							ret = npCommerce2CheckShell(ctx);	\
+						if (ret >= 0) {					\
+							npCommerce2RenewIdleConnection(ctx);	\
+							ret = send(firstArg, ctx->httpTemplate, &ctx->httpConnection, \
+								   req->type, &req->httpRequest NP_COMMERCE2_UNPAREN extra); \
+							if (ret >= 0)				\
+								{ npCommerce2GetSystemTime(&ctx->lastRequestTime); after } \
+						}						\
+					}							\
 				}								\
 			}									\
 		}										\
@@ -67,10 +75,10 @@
 	if (req != NULL) {									\
 		if ((req->flags & NP_COMMERCE2_REQUEST_FLAG_ABORTED) != 0)			\
 			ret = SCE_NP_COMMERCE2_ERROR_ABORTED;					\
-		npCommerce2ReleaseRequest(&g_tableLock, req);					\
+		npCommerce2ReleaseRequest(lock, req);					\
 	}											\
 	if (ctx != NULL)									\
-		npCommerce2ReleaseContext(&g_tableLock, ctx);					\
+		npCommerce2ReleaseContext(lock, ctx);					\
 	return ret;										\
 }
 
@@ -162,8 +170,8 @@ NP_COMMERCE2_START_REQUEST(npCommerce2StartSetWalOpt, npCommerce2SendSetWalOpt, 
 int npCommerce2StartSubmitReg(SceUInt32 reqId)
 NP_COMMERCE2_START_REQUEST(npCommerce2StartSubmitReg, npCommerce2SendSubmitReg, NP_COMMERCE2_NO_ARGS, )
 
-int npCommerce2StartGetTranDetail(SceUInt32 reqId, int unused, int transactionIdHigh, int transactionIdLow)
-NP_COMMERCE2_START_REQUEST(npCommerce2StartGetTranDetail, npCommerce2SendGetTranDetail, NP_COMMERCE2_ARGS(unused, transactionIdHigh, transactionIdLow), )
+int npCommerce2StartGetTranDetail(SceUInt32 reqId, SceUInt64 transactionId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartGetTranDetail, npCommerce2SendGetTranDetail, NP_COMMERCE2_ARGS(transactionId), )
 
 int npCommerce2StartGetSrvs(SceUInt32 reqId, int startPosition, int maxCount)
 NP_COMMERCE2_START_REQUEST(npCommerce2StartGetSrvs, npCommerce2SendGetSrvs, NP_COMMERCE2_ARGS(startPosition, maxCount), )
@@ -248,93 +256,94 @@ int npCommerce2StartVerifySecAns(SceUInt32 reqId, int securityQuestion, int secu
 NP_COMMERCE2_START_REQUEST_EX(npCommerce2StartVerifySecAns, npCommerce2SendVerifySecAns, ctx->mode, 1, 0,
 			      (NP_COMMERCE2_ARGS(securityQuestion, securityAnswer, answerLength)), )
 
-int npCommerce2StartCancelOrder(SceUInt32 reqId, int unused, SceUInt64 transactionId, SceUInt64 orderItemId)
-NP_COMMERCE2_START_REQUEST(npCommerce2StartCancelOrder, npCommerce2SendCancelOrder, NP_COMMERCE2_ARGS(unused, transactionId, orderItemId), )
+int npCommerce2StartCancelOrder(SceUInt32 reqId, SceUInt64 transactionId, SceUInt64 orderItemId)
+NP_COMMERCE2_START_REQUEST(npCommerce2StartCancelOrder, npCommerce2SendCancelOrder, NP_COMMERCE2_ARGS(transactionId, orderItemId), )
 
 /* the starter of the session request: the shell's when the context talks to it, the store's otherwise */
 int npCommerce2StartDelSess(SceUInt32 reqId)
 {
 	NpCommerce2Context *ctx = NULL;
+	NpCommerce2Context *shellCtx;
 	NpCommerce2Context *c;
-	NpCommerce2Request *req;
-	struct {
-		SceUInt32 size;
-		SceUInt32 shellSlot;
-	} request;
-	SceUInt64 now;
+	NpCommerce2Request *shellReq;
 	int linked;
+	NpCommerce2Context *plain;
+	NpCommerce2Request *req;
 	int ret;
 	int r;
 
 	ret = npCommerce2GetContext(&g_tableLock, reqId >> 16, &ctx, 1);
 	if (ret >= 0) {
-		if (ctx->shellSlot != 0) {
-			NpCommerce2Context *shellCtx = NULL;
-
+		if (ctx->shellSlot == 0) {
+			plain = NULL;
 			req = NULL;
-			ret = npCommerce2GetContext(&g_tableLock, reqId >> 16, &shellCtx, 1);
-			if (ret >= 0)
-				ret = npCommerce2GetRequest(&g_tableLock, reqId, &req);
-			if (ret >= 0) {
-				c = shellCtx;
-				linked = 0;
-				if (c->shellSlot != 0) {
-					r = npCommerce2ShellOp03(c->shellSlot, &linked);
+			r = npCommerce2GetContext(&g_tableLock, reqId >> 16, &plain, 1);
+			if (r >= 0) {
+				r = npCommerce2GetRequest(&g_tableLock, reqId, &req);
+				if (r >= 0) {
+					r = npCommerce2CheckRequest(plain, req);
 					if (r >= 0) {
-						if (linked != c->shellCounter) {
-							c->text[0] = '\0';
-							r = NP_COMMERCE2_ERROR_SHELL_CHANGED;
+						npCommerce2RenewIdleConnection(plain);
+						r = npCommerce2SendDelSess(plain->mode, plain->httpTemplate, &plain->httpConnection,
+									     req->type, &req->httpRequest);
+						if (r >= 0) {
+							npCommerce2GetSystemTime(&plain->lastRequestTime);
+							plain->responseSize = 0;
 						}
-						ret = r;
-					} else {
-						ret = 0;
 					}
-				} else {
-					ret = 0;
-				}
-				if (ret >= 0) {
-					sceClibMemset(&request, 0, 8);
-					request.size = 8;
-					request.shellSlot = shellCtx->shellSlot;
-					ret = npCommerce2StartShellSlot_8101884A(req->shellSlot, &request);
-					if (ret >= 0)
-						shellCtx->responseSize = 0;
 				}
 			}
 			if (req != NULL) {
 				if ((req->flags & NP_COMMERCE2_REQUEST_FLAG_ABORTED) != 0)
-					ret = SCE_NP_COMMERCE2_ERROR_ABORTED;
-				npCommerce2ReleaseRequest(&g_tableLock, req);
-			}
-			if (shellCtx != NULL)
-				npCommerce2ReleaseContext(&g_tableLock, shellCtx);
-		} else {
-			NpCommerce2Context *plain = NULL;
-
-			req = NULL;
-			ret = npCommerce2GetContext(&g_tableLock, reqId >> 16, &plain, 1);
-			if (ret >= 0)
-				ret = npCommerce2GetRequest(&g_tableLock, reqId, &req);
-			if (ret >= 0)
-				ret = npCommerce2CheckRequest(plain, req);
-			if (ret >= 0) {
-				c = plain;
-				if (npCommerce2GetSystemTime(&now) >= 0 && now - c->lastRequestTime >= 10000000)
-					npCommerce2RenewConnection(c->httpTemplate, &c->httpConnection, 10000000);
-				ret = npCommerce2SendDelSess(plain->mode, plain->httpTemplate, &plain->httpConnection,
-							       req->type, &req->httpRequest);
-				if (ret >= 0) {
-					npCommerce2GetSystemTime(&plain->lastRequestTime);
-					plain->responseSize = 0;
-				}
-			}
-			if (req != NULL) {
-				if ((req->flags & NP_COMMERCE2_REQUEST_FLAG_ABORTED) != 0)
-					ret = SCE_NP_COMMERCE2_ERROR_ABORTED;
+					r = SCE_NP_COMMERCE2_ERROR_ABORTED;
 				npCommerce2ReleaseRequest(&g_tableLock, req);
 			}
 			if (plain != NULL)
 				npCommerce2ReleaseContext(&g_tableLock, plain);
+			ret = r;
+		} else {
+			shellCtx = NULL;
+			shellReq = NULL;
+			r = npCommerce2GetContext(&g_tableLock, reqId >> 16, &shellCtx, 1);
+			if (r >= 0) {
+				r = npCommerce2GetRequest(&g_tableLock, reqId, &shellReq);
+				if (r >= 0) {
+					c = shellCtx;
+					linked = 0;
+					if (c->shellSlot == 0) {
+						r = 0;
+					} else {
+						r = npCommerce2ShellOp03(c->shellSlot, &linked);
+						if (r < 0) {
+							r = 0;
+						} else if (linked != c->shellCounter) {
+							c->text[0] = '\0';
+							r = NP_COMMERCE2_ERROR_SHELL_CHANGED;
+						}
+					}
+					if (r >= 0) {
+						struct {
+							SceUInt32 size;
+							SceUInt32 shellSlot;
+						} request;
+
+						sceClibMemset(&request, 0, 8);
+						request.size = 8;
+						request.shellSlot = shellCtx->shellSlot;
+						r = npCommerce2StartShellSlot_8101884A(shellReq->shellSlot, &request);
+						if (r >= 0)
+							shellCtx->responseSize = 0;
+					}
+				}
+			}
+			if (shellReq != NULL) {
+				if ((shellReq->flags & NP_COMMERCE2_REQUEST_FLAG_ABORTED) != 0)
+					r = SCE_NP_COMMERCE2_ERROR_ABORTED;
+				npCommerce2ReleaseRequest(&g_tableLock, shellReq);
+			}
+			if (shellCtx != NULL)
+				npCommerce2ReleaseContext(&g_tableLock, shellCtx);
+			ret = r;
 		}
 	}
 	if (ctx != NULL)

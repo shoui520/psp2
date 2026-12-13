@@ -1271,22 +1271,20 @@ int npCommerce2SendAuthMaster(int mode, int httpTemplate, int *httpConnection, i
 
 /* a 64-bit number as text, in decimal or as 16 hexadecimal digits */
 __attribute__((noinline))
-int npCommerce2FormatU64(char *buf, SceSize size, SceUInt32 high, SceUInt32 low, int decimal)
+int npCommerce2FormatU64(char *buf, SceSize size, SceUInt64 value, int decimal)
 {
-	SceUInt64 value = ((SceUInt64)high << 32) | low;
-
 	if (decimal == 1)
 		return sceClibSnprintf(buf, size, "%llu", value);
 	return sceClibSnprintf(buf, size, "%16llx", value);
 }
 
 /* a request with a 64-bit transaction number as its field */
-static int WriteGetTranDetailFields(int sending, int handle, int unused, SceUInt32 transactionIdHigh, SceUInt32 transactionIdLow, SceULong64 *length)
+static int WriteGetTranDetailFields(int sending, int handle, SceUInt64 transactionId, SceULong64 *length)
 {
 	char number[32];
 	int ret;
 
-	npCommerce2FormatU64(number, 32, transactionIdHigh, transactionIdLow, 1);
+	npCommerce2FormatU64(number, 32, transactionId, 1);
 	ret = npCommerce2WriteTextField(sending, handle, 72, number, 0);
 	if (ret >= 0) {
 		if (sending != 1)
@@ -1296,7 +1294,7 @@ static int WriteGetTranDetailFields(int sending, int handle, int unused, SceUInt
 	return ret;
 }
 
-int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, int unused, SceUInt32 transactionIdHigh, SceUInt32 transactionIdLow)
+int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest, SceUInt64 transactionId)
 {
 	const char *name;
 	const char *prefix;
@@ -1309,7 +1307,7 @@ int npCommerce2SendGetTranDetail(int mode, int httpTemplate, int *httpConnection
 
 		if (pass != 0)
 			sending = 1;
-		ret = WriteGetTranDetailFields(sending, *httpRequest, unused, transactionIdHigh, transactionIdLow, &length);
+		ret = WriteGetTranDetailFields(sending, *httpRequest, transactionId, &length);
 		if (ret < 0)
 			return ret;
 		if (pass == 0) {
@@ -2780,7 +2778,7 @@ int npCommerce2SendSetAccountLang(int mode, int httpTemplate, int *httpConnectio
 }
 
 /* a request with two numbers of 64 bits */
-static int WriteCancelOrderFields(int sending, int handle, int unused, SceUInt64 transactionId, SceUInt64 orderItemId, SceULong64 *length)
+static int WriteCancelOrderFields(int sending, int handle, SceUInt64 transactionId, SceUInt64 orderItemId, SceULong64 *length)
 {
 	char number[32];
 	SceULong64 sum;
@@ -2790,7 +2788,7 @@ static int WriteCancelOrderFields(int sending, int handle, int unused, SceUInt64
 	sum = 0;
 	notFirst = 0;
 	if (transactionId != 0) {
-		npCommerce2FormatU64(number, 32, (SceUInt32)transactionId, (SceUInt32)(transactionId >> 32), 1);
+		npCommerce2FormatU64(number, 32, transactionId, 1);
 		ret = npCommerce2WriteTextField(sending, handle, 72, number, notFirst);
 		if (ret < 0)
 			return ret;
@@ -2798,7 +2796,7 @@ static int WriteCancelOrderFields(int sending, int handle, int unused, SceUInt64
 		notFirst = 1;
 	}
 	if (orderItemId != 0) {
-		npCommerce2FormatU64(number, 32, (SceUInt32)orderItemId, (SceUInt32)(orderItemId >> 32), 1);
+		npCommerce2FormatU64(number, 32, orderItemId, 1);
 		ret = npCommerce2WriteTextField(sending, handle, 82, number, notFirst);
 		if (ret < 0)
 			return ret;
@@ -2811,7 +2809,7 @@ static int WriteCancelOrderFields(int sending, int handle, int unused, SceUInt64
 }
 
 int npCommerce2SendCancelOrder(int mode, int httpTemplate, int *httpConnection, int type, int *httpRequest,
-			     int unused, SceUInt64 transactionId, SceUInt64 orderItemId)
+			     SceUInt64 transactionId, SceUInt64 orderItemId)
 {
 	const char *name;
 	const char *prefix;
@@ -2824,7 +2822,7 @@ int npCommerce2SendCancelOrder(int mode, int httpTemplate, int *httpConnection, 
 
 		if (pass != 0)
 			sending = 1;
-		ret = WriteCancelOrderFields(sending, *httpRequest, unused, transactionId, orderItemId, &length);
+		ret = WriteCancelOrderFields(sending, *httpRequest, transactionId, orderItemId, &length);
 		if (ret < 0)
 			return ret;
 		if (pass == 0) {
