@@ -102,6 +102,7 @@ LocationPermissionClient *LocationPermissionClient::GetInstance()
 
 int LocationPermissionClient::Connect()
 {
+	int connectRes = 0;
 	IPMI::Client::Config cfg;
 	sce_paf_strncpy(cfg.serviceName, "SceLocationPerm", sizeof(cfg.serviceName));
 	cfg.budget = 2;
@@ -118,18 +119,19 @@ int LocationPermissionClient::Connect()
 		return ret;
 	}
 
-	int connectRes = 0;
 	ret = m_client->connect(NULL, 0, &connectRes);
 	if (ret != 0) {
-		int err;
+		int err = LOCPERM_ERROR_IPC_FAILED;
+
 		switch (ret) {
+		case (int)0x80020580:
+			break;
 		case (int)0x80020581:
 			err = connectRes;
 			break;
-		case (int)0x80020580:
 		case (int)0x80020583:
+			break;
 		default:
-			err = LOCPERM_ERROR_IPC_FAILED;
 			break;
 		}
 		m_client->destroy();
@@ -162,7 +164,6 @@ int LocationPermissionClient::GetAppNum(SceUInt32 *outCount)
 	LsdbQueryCondition cond;
 	cond.key = 0;
 	cond.op = 0;
-	cond.mask = 0;
 	cond.next = NULL;
 
 	m_titleIds.clear();
@@ -171,15 +172,20 @@ int LocationPermissionClient::GetAppNum(SceUInt32 *outCount)
 	cond.op = LSDB_QUERY_OP_BITS;
 	cond.mask = 3;
 
-	LsdbValue permDenied;
-	permDenied.type = 0;
-	permDenied.integer = 2;
-	cond.values.push_back(permDenied);
+	{
+		LsdbValue permDenied;
 
-	LsdbValue permAllowed;
-	permAllowed.type = 0;
-	permAllowed.integer = 3;
-	cond.values.push_back(permAllowed);
+		permDenied.type = 0;
+		permDenied.integer = 2;
+		cond.values.push_back(permDenied);
+	}
+	{
+		LsdbValue permAllowed;
+
+		permAllowed.type = 0;
+		permAllowed.integer = 3;
+		cond.values.push_back(permAllowed);
+	}
 
 	int ret = m_appInfoClient.FindTitles(&cond, &m_titleIds, 0);
 	if (ret == 0)
