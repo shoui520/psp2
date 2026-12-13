@@ -87,7 +87,7 @@ public:
 	virtual void OnSubmit() = 0;
 	virtual int CommitCurrent() = 0;
 	virtual bool IsAssistanceEnabled() = 0;
-	virtual ImeCandidateList *SetActiveCandidateList(unsigned int index) = 0;
+	virtual ImeCandidateList *SetActiveCandidateList(int index) = 0;
 	virtual int LoadUnitDictionary(ImeDictionaryBase **outDic, int dicId, int reqFlags,
 				       int mode) = 0;
 	virtual ImeSymbols *GetSymbols() = 0;
@@ -149,7 +149,7 @@ public:
 	virtual void OnSubmit();
 	virtual int CommitCurrent();
 	virtual bool IsAssistanceEnabled();
-	virtual ImeCandidateList *SetActiveCandidateList(unsigned int index);
+	virtual ImeCandidateList *SetActiveCandidateList(int index);
 	virtual int LoadUnitDictionary(ImeDictionaryBase **outDic, int dicId, int reqFlags,
 				       int mode);
 	virtual ImeSymbols *GetSymbols();
@@ -191,9 +191,6 @@ public:
 
 	void EnqueueCloseCleanup();
 	void CloseSceneImmediate();
-	void SetCandidateSource(ImeCandidateList *list);
-	void NotifyEmptyCandidates();
-	void NotifySymbolsReady();
 
 	int GetDicWords(SceUInt64 language, void *outWords);
 	int AddDicWord(SceUInt64 language, void *word);
@@ -218,10 +215,7 @@ public:
 	{
 		return m_candidateLists[idx];
 	}
-	void SetEventListener(ImePluginEventListener *listener)
-	{
-		m_keyListener.m_listener = listener;
-	}
+	void SetEventListener(ImePluginEventListener *listener);
 	void SetConfig(ImeConfigInterface *config)
 	{
 		m_config = config;

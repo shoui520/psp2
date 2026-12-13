@@ -64,6 +64,9 @@ public:
 
 	virtual void Cancel()
 	{
+		m_mutex.Lock();
+		paf::job::JobItem::Cancel();
+		m_mutex.Unlock();
 	}
 
 	virtual int Run()
@@ -78,9 +81,10 @@ public:
 	virtual void Finish(int result)
 	{
 		if (!IsCanceled()) {
-			if (m_framework->GetState() != 3) {
+			ImeFramework *fw = m_framework;
+			if (fw->GetState() != 3) {
 				m_unit->Start();
-				m_framework->SetState(1);
+				fw->SetState(1);
 			}
 		}
 	}
@@ -166,9 +170,10 @@ public:
 	virtual void Finish(int result)
 	{
 		if (m_reopen) {
-			if (m_framework->IsOpen()) {
-				ImeCandidateView::GetInstance()->HideKeyPreview();
-				m_framework->GetUiController()->Open(m_framework->m_currentUnit);
+			ImeFramework *fw = m_framework;
+			if (fw->m_started == true) {
+				fw->m_candidateView->ClearEntries();
+				fw->m_uiController->Open(fw->m_currentUnit);
 			}
 		} else {
 			m_framework->FinishClose();
@@ -195,6 +200,7 @@ public:
 	{
 		if (status == 0)
 			m_framework->FinishClose();
+		delete this;
 	}
 
 	ImeFramework *m_framework;
@@ -210,7 +216,7 @@ static void HidEventCallback(ImeHidKeyEvent *event, void *userData)
 static void HidKeyStateCallback(bool pressed, void *userData)
 {
 	ImeFramework *fw = static_cast<ImeFramework *>(userData);
-	if (fw != NULL && fw->m_currentUnit != NULL && fw->m_keyboardActive && !pressed)
+	if (fw != NULL && fw->m_currentUnit != NULL && fw->m_keyboardActive == true && !pressed)
 		fw->DisableHidKeyboard();
 }
 
@@ -992,10 +998,8 @@ void ImeFramework::OnSubmit()
 	m_caret = 0;
 	m_preedit.ZeroBuffer();
 
-	if (m_scene != NULL && m_scene->m_hold_count <= 0) {
-		ImeCloseAnimListener *cb = new ImeCloseAnimListener(this);
-		m_currentUnit->BeginCloseAnim(m_scene, cb);
-	}
+	if (m_scene != NULL && m_scene->m_hold_count <= 0)
+		m_currentUnit->BeginCloseAnim(m_scene, new ImeCloseAnimListener(this));
 	if (m_currentUnit != NULL)
 		m_currentUnit->Deactivate();
 }
@@ -1029,9 +1033,9 @@ bool ImeFramework::IsAssistanceEnabled()
 	return (m_openParam.option & SCE_IME_OPTION_NO_ASSISTANCE) == 0;
 }
 
-ImeCandidateList *ImeFramework::SetActiveCandidateList(unsigned int index)
+ImeCandidateList *ImeFramework::SetActiveCandidateList(int index)
 {
-	if (index >= 2)
+	if (index < 0 || index >= 2)
 		return NULL;
 	ImeCandidateList *list = m_candidateLists[index];
 	list->m_ownerUnit = m_currentUnit;
@@ -1107,7 +1111,7 @@ bool ImeFramework::IsKeyInputActive()
 {
 	if (m_currentUnit == NULL || m_hidKeyboard == NULL)
 		return false;
-	return (m_hidKeyboard->m_keyboard.HasKeyboard() && m_keyboardActive);
+	return (m_hidKeyboard->m_keyboard.HasKeyboard() && m_keyboardActive == true);
 }
 
 bool ImeFramework::CheckSdkVersion()
@@ -1315,20 +1319,11 @@ int ImeFramework::GetDicWords(SceUInt64 language, void *outWords)
 	}
 }
 
-void ImeFramework::SetCandidateSource(ImeCandidateList *list)
+void ImeFramework::SetEventListener(ImePluginEventListener *listener)
 {
-	ImeCandidateView::GetInstance()->SetSourceList(list);
+	m_keyListener.m_listener = listener;
 }
 
-void ImeFramework::NotifyEmptyCandidates()
-{
-	ImeGetCandidateView()->ClearEntries();
-}
-
-void ImeFramework::NotifySymbolsReady()
-{
-	ImeCandidateView::GetInstance()->SetActive(true);
-}
 
 int ImeFramework::AddDicWord(SceUInt64 language, void *word)
 {
@@ -1723,21 +1718,21 @@ void ImeFramework::Close()
 		(*it)->Close();
 	}
 
-	if (m_symbols != NULL)
-		m_symbols->Save();
+	if (m_symbols != NULL) {
+		m_symbols->Flush();
+		m_symbols->CloseList();
+	}
 
 	paf::Plugin *impose = paf::Plugin::Find("impose_plugin");
 	if (impose != NULL) {
 		ImposePluginInterface *iface =
 			reinterpret_cast<ImposePluginInterface *>(impose->GetInterface(1));
-		if (iface != NULL && iface->unlockTouchEmulation != NULL)
+		if (iface != NULL)
 			iface->unlockTouchEmulation();
 	}
 
-	if (m_scene != NULL && m_scene->m_hold_count <= 0) {
-		ImeCloseAnimListener *cb = new ImeCloseAnimListener(this);
-		m_currentUnit->BeginCloseAnim(m_scene, cb);
-	}
+	if (m_scene != NULL && m_scene->m_hold_count <= 0)
+		m_currentUnit->BeginCloseAnim(m_scene, new ImeCloseAnimListener(this));
 }
 
 void ImeFramework::SetCaret(unsigned int caret)
@@ -1766,7 +1761,9 @@ void ImeFramework::UpdateCursorPos(const uint32_t *pos)
 
 bool ImeFramework::IsOpen() const
 {
-	return m_visible;
+	if (m_state == 1)
+		return !m_uiController->IsBusy();
+	return false;
 }
 
 void ImeFramework::SetVisible(bool visible)

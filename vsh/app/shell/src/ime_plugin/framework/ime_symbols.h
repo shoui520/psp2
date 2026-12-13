@@ -25,7 +25,7 @@ public:
 	int LoadFromFile();
 	int TouchSymbol(const uint16_t *ch);
 	int BuildCandidateList(uint8_t mask);
-	void NotifyIfLoaded();
+	void CloseList();
 
 private:
 	friend class ImeSymbolsLoadJobItem;

@@ -3,6 +3,7 @@
 #include "ime_framework.h"
 #include "ime_resource.h"
 #include "ime_candidate_list.h"
+#include "ime_candidate_widget.h"
 #include <file/localfile.h>
 
 int ImeEnsureUserDicDir();
@@ -201,18 +202,17 @@ int ImeSymbols::BuildCandidateList(uint8_t mask)
 	if (m_entries == NULL || !m_loaded)
 		return 0;
 
-	ImeCandidateList *list = ImeGetFramework()->GetCandidateList(0);
+	ImeCandidateList *list = ImeGetFramework()->SetActiveCandidateList(0);
 	list->Reset();
-	ImeGetFramework()->SetCandidateSource(list);
+	ImeGetCandidateView()->SetSourceList(list);
+	list->Begin();
 
 	bool anyAdded = false;
 	for (uint16_t i = 0; i < m_count; i++) {
 		if (!m_entries[i].used)
 			break;
 		if ((m_entries[i].flags & mask) != 0) {
-			ImeCandidateEntry entry;
-			entry.text.Reserve(2);
-			entry.extra = 0;
+			ImeCandidateEntry entry = { ImeString(2), 0 };
 			uint16_t buf[4];
 			sce_paf_memset(buf, 0, sizeof(buf));
 			buf[0] = m_entries[i].ch[0];
@@ -223,14 +223,14 @@ int ImeSymbols::BuildCandidateList(uint8_t mask)
 			anyAdded = true;
 		}
 	}
-	list->Finish();
+	list->End();
 	if (!anyAdded)
-		ImeGetFramework()->NotifyEmptyCandidates();
+		ImeGetCandidateView()->ClearEntries();
 	return 0;
 }
 
-void ImeSymbols::NotifyIfLoaded()
+void ImeSymbols::CloseList()
 {
-	if (m_loaded && m_entries != NULL)
-		ImeGetFramework()->NotifySymbolsReady();
+	if (m_entries != NULL)
+		ImeGetCandidateView()->CloseSymbolList();
 }
