@@ -8,7 +8,7 @@
 /* makes the header of a result in the buffer and reads the four bytes the response starts with; gives the
  * length of both (the status byte of the response in *status, the length of the response's own bytes in
  * *headLength) */
-int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int type, char *status, char *buf,
+int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int type, SceUInt8 *status, char *buf,
 				SceUInt32 bufSize, SceSize *headLength)
 {
 	NpCommerce2ResponseHeader head;
@@ -58,7 +58,7 @@ int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int ty
 			}
 		} while (done < 4);
 	}
-	*status = first.bytes[1];
+	*status = (SceUInt8)first.bytes[1];
 	first.halves[1] = 0;
 	sceClibMemcpy_safe(buf + 0x64, first.bytes, 4);
 	*headLength = 4;
@@ -72,7 +72,7 @@ int npCommerce2GetResultData(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize
 	NpCommerce2Request *req = NULL;
 	SceKernelLwMutexWork *lock = &g_tableLock;
 	char *data = buf;
-	char status;
+	SceUInt8 status;
 	char *cursor;
 	int tooLong;
 	SceSize headLength = 0;
@@ -121,8 +121,8 @@ int npCommerce2GetResultData(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize
 	if (ret < 0)
 		goto done;
 	*fillSize = cursor - data;
-	if ((SceUInt8)status > 0) {
-		ret = (SceUInt32)(SceUInt8)status | 0x80551000u;
+	if (status > 0) {
+		ret = (SceUInt32)status | 0x80551000u;
 		if (req->type == 64 || req->type == 23) {
 			if (ret == -2141908991) {
 				ret = -2141908949;

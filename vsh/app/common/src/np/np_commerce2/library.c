@@ -16,7 +16,6 @@ int sceNpCommerce2Init(void)
 	char environment[20];
 	int ret;
 	int npCommonValue;
-	int result;
 
 	if (g_libInitialized != 0) {
 		ret = SCE_NP_COMMERCE2_ERROR_ALREADY_INITIALIZED;
@@ -36,8 +35,7 @@ int sceNpCommerce2Init(void)
 						ret = npCommerce2Initialize(environment, npCommonValue, value);
 						if (ret >= 0) {
 							g_libInitialized = 1;
-							result = 0;
-							goto done;
+							return 0;
 						}
 					}
 				}
@@ -52,9 +50,7 @@ int sceNpCommerce2Init(void)
 		sceKernelFreeMemBlock(g_heapMemBlock);
 		g_heapMemBlock = -1;
 	}
-	result = ret;
-done:
-	return result;
+	return ret;
 }
 
 int sceNpCommerce2Term(void)

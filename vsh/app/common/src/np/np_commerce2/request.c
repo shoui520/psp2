@@ -14,44 +14,22 @@ int npCommerce2CheckRequest(NpCommerce2Context *ctx, NpCommerce2Request *req)
 	int signedIn;
 	SceUInt32 mode = ctx->mode;
 	SceUInt32 freeSize;
-	int skip;
 	int ret;
 
-	if (mode > 6) {
-		if (mode <= 8)
-			goto skipChecks;
-	} else if (mode > 4) {
-skipChecks:
-		skip = 1;
-		ret = 0;
-		goto checked;
+	/* the shell's modes */
+	if (mode > 4 && mode <= 8)
+		return 0;
+	if (req->type == 2)
+		return 0;
+	if (SceNpManager_B24FC028(&signedIn) < 0 || signedIn == 0)
+		return 0;
+	if (SceLibKernel_9F793F84() >= 0x2000000) {
+		ret = SceNpManager_A775A452();
+		if (ret < 0)
+			return ret;
+		if (ret == 0)
+			return NP_COMMERCE2_ERROR_NP_NOT_READY;
 	}
-	if (req->type == 2) {
-		skip = 1;
-		ret = 0;
-		goto checked;
-	}
-	if (SceNpManager_B24FC028(&signedIn) < 0 || signedIn == 0) {
-		skip = 1;
-		ret = 0;
-		goto checked;
-	}
-	skip = 0;
-	if (SceLibKernel_9F793F84() < 0x2000000) {
-		ret = 0;
-		goto checked;
-	}
-	ret = SceNpManager_A775A452();
-	if (ret >= 0) {
-		if (ret != 0) {
-			ret = 0;
-		} else {
-			ret = NP_COMMERCE2_ERROR_NP_NOT_READY;
-		}
-	}
-checked:
-	if (ret < 0 || skip == 1)
-		return ret;
 	sceHttpSslIsCtxCreated(ctx->httpConnection, &created);
 	ctx->sslCreated = created;
 	ret = sceSslGetMemoryPoolStats(&sslStats);
@@ -149,21 +127,17 @@ int npCommerce2StoreResponse(NpCommerce2Context *ctx, NpCommerce2Request *req, v
 	NpCommerce2CountsResult counts;
 	NpCommerce2ValuesItem values;
 	SceUInt16 type = req->type;
-
-	if (type == 66 || type == 1) {
-		if (npCommerce2InitResult0x16(&header, (const char *)buf, length) >= 0 &&
-		    npCommerce2ReadValuesItem0x5e(&header, &values) >= 0)
-			goto copyCodes;
-	} else if (type == 49) {
-		if (npCommerce2InitCountsResult0x16(&counts, (const char *)buf, length) >= 0 &&
-		    npCommerce2ReadValuesItem0x5e((const NpCommerce2Item *)&counts, &values) >= 0) {
-copyCodes:
-			sceClibStrncpy(ctx->currencyCode, values.textB, 4);
-			ctx->currencyCode[3] = '\0';
-			sceClibStrncpy(ctx->countryCode, values.textC, 4);
-			ctx->countryCode[3] = '\0';
-			npCommerce2SetHeaderLocale((char *)buf, bufSize, ctx->currencyCode, ctx->countryCode);
-		}
+	if (((type == 66 || type == 1) &&
+	     npCommerce2InitResult0x16(&header, (const char *)buf, length) >= 0 &&
+	     npCommerce2ReadValuesItem0x5e(&header, &values) >= 0) ||
+	    (type == 49 &&
+	     npCommerce2InitCountsResult0x16(&counts, (const char *)buf, length) >= 0 &&
+	     npCommerce2ReadValuesItem0x5e((const NpCommerce2Item *)&counts, &values) >= 0)) {
+		sceClibStrncpy(ctx->currencyCode, values.textB, 4);
+		ctx->currencyCode[3] = '\0';
+		sceClibStrncpy(ctx->countryCode, values.textC, 4);
+		ctx->countryCode[3] = '\0';
+		npCommerce2SetHeaderLocale((char *)buf, bufSize, ctx->currencyCode, ctx->countryCode);
 	}
 	type = req->type;
 	if (type == 66 || type == 61 || type == 49 || type == 29 || type == 1) {

@@ -1600,7 +1600,7 @@ extern int npCommerce2DestroyAllContextsLocked(void);
 /* request builders and result readers not understood well enough to name yet; named by address */
 extern int npCommerce2GetResultData(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
 extern int npCommerce2GetResultByContext(int type, SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
-extern int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int type, char *status, char *buf,
+extern int npCommerce2ReadResponseHead(NpCommerce2Context *ctx, int httpRequest, int type, SceUInt8 *status, char *buf,
 				       SceUInt32 bufSize, SceSize *headLength);
 #if FW_DEVKIT
 extern int npCommerce2GetEnvironment(void);

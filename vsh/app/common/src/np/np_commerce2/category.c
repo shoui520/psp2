@@ -132,23 +132,21 @@ int npCommerce2InitCategoryContentsResult(NpCommerce2TableResult *result, const 
 			r = 0;
 			if (result->table.rows != 0) {
 				i = 0;
-				for (;;) {
+				do {
 					SceUInt16 length;
 
 					r = npCommerce2FindTableRow((const char *)result->commonData.data,
 								    result->commonData.data_size, 42, 4, i,
 								    &length, result->commonData.ov);
-					if (r < 0)
+					if (r < 0) {
+						if (i != 0) {
+							r = 0;
+							result->table.rows = i;
+						}
 						break;
-					if (++i >= result->table.rows)
-						goto done;
-				}
-				if (i != 0) {
-					r = 0;
-					result->table.rows = i;
-				}
+					}
+				} while (++i < result->table.rows);
 			}
-done:
 			ret = r;
 			if (r >= 0)
 				ret = 0;

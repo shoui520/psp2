@@ -386,76 +386,62 @@ int npCommerce2CreateRequest(SceUInt32 ctxId, int type, SceUInt32 *reqId, int ve
 {
 	NpCommerce2Context *ctx = NULL;
 	NpCommerce2Request *req;
-	int *slotId;
 	int slotType;
 	int ret;
 
 	ret = npCommerce2GetContext(&g_tableLock, ctxId, &ctx, 1);
-	if (ret < 0)
-		goto done;
-	req = npCommerce2Alloc(0x1c);
-	if (req == NULL) {
-		ret = SCE_NP_COMMERCE2_ERROR_OUT_OF_MEMORY;
-		goto failed;
-	}
-	sceClibMemset(req, 0, 0x1c);
-	req->type = type;
-	if (type != 100 && type != 66 && type != 61 && type != 49 && type != 29 && type != 28 && type != 2 &&
-	    type != 1)
-		goto add;
-	if (type == 1) {
-		if (version <= 0) {
-			if (version >= 0) {
-				slotType = 1;
-			} else {
-				ret = NP_COMMERCE2_ERROR_INVALID_VERSION;
-				goto failed;
-			}
-		} else if (version <= 1) {
-			slotType = 2;
+	if (ret >= 0) {
+		req = npCommerce2Alloc(0x1c);
+		if (req == NULL) {
+			ret = SCE_NP_COMMERCE2_ERROR_OUT_OF_MEMORY;
 		} else {
-			if (version > 2) {
-				ret = NP_COMMERCE2_ERROR_INVALID_VERSION;
-				goto failed;
+			sceClibMemset(req, 0, 0x1c);
+			req->type = type;
+			slotType = 0;
+			if (type == 1) {
+				if (version <= 0) {
+					if (version >= 0)
+						slotType = 1;
+					else
+						ret = NP_COMMERCE2_ERROR_INVALID_VERSION;
+				} else if (version <= 1) {
+					slotType = 2;
+				} else if (version > 2) {
+					ret = NP_COMMERCE2_ERROR_INVALID_VERSION;
+				} else {
+					slotType = 11;
+				}
+			} else if (type == 66) {
+				slotType = 3;
+			} else if (type == 49) {
+				slotType = 9;
+				if (ctx->mode != 8) {
+					slotType = 4;
+					if (ctx->mode == 7)
+						slotType = 10;
+				}
+			} else if (type == 29) {
+				slotType = 5;
+			} else if (type == 28) {
+				slotType = 6;
+			} else if (type == 61) {
+				slotType = 7;
+			} else if (type == 100) {
+				slotType = 12;
+			} else if (type == 2) {
+				if (ctx->shellSlot != 0)
+					slotType = 8;
 			}
-			slotType = 11;
+			if (slotType != 0)
+				ret = npCommerce2CreateShellSlot(slotType, &req->shellSlot);
+			if (ret >= 0)
+				ret = npCommerce2AddRequest(&g_tableLock, req, ctxId, reqId);
+			if (ret < 0) {
+				npCommerce2DeleteShellSlot(req->shellSlot);
+				npCommerce2Free(req);
+			}
 		}
-	} else if (type == 66) {
-		slotType = 3;
-	} else if (type == 49) {
-		slotType = 9;
-		if (ctx->mode != 8) {
-			slotType = 4;
-			if (ctx->mode == 7)
-				slotType = 10;
-		}
-	} else if (type == 29) {
-		slotType = 5;
-	} else if (type == 28) {
-		slotType = 6;
-	} else if (type == 61) {
-		slotType = 7;
-	} else if (type == 100) {
-		slotType = 12;
-	} else {
-		if (ctx->shellSlot == 0)
-			goto add;
-		slotType = 8;
 	}
-	slotId = &req->shellSlot;
-	ret = npCommerce2CreateShellSlot(slotType, slotId);
-	if (ret < 0)
-		goto failed;
-add:
-	ret = npCommerce2AddRequest(&g_tableLock, req, ctxId, reqId);
-	if (ret >= 0)
-		goto done;
-failed:
-	if (req != NULL) {
-		npCommerce2DeleteShellSlot(req->shellSlot);
-		npCommerce2Free(req);
-	}
-done:
 	if (ctx != NULL)
 		npCommerce2ReleaseContext(&g_tableLock, ctx);
 	return ret;

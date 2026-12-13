@@ -868,21 +868,19 @@ int npCommerce2InitTableResult0x2b(NpCommerce2SmallTableResult *result, const ch
 			r = 0;
 			if (result->table.rows != 0) {
 				i = 0;
-				for (;;) {
+				do {
 					r = npCommerce2FindTableRow((const char *)result->commonData.data,
 								    result->commonData.data_size, 0x2B, 0x95, i,
 								    &length, result->commonData.ov);
-					if (r < 0)
+					if (r < 0) {
+						if (i != 0) {
+							r = 0;
+							result->table.rows = i;
+						}
 						break;
-					if (++i >= result->table.rows)
-						goto done;
-				}
-				if (i != 0) {
-					r = 0;
-					result->table.rows = i;
-				}
+					}
+				} while (++i < result->table.rows);
 			}
-done:
 			ret = r;
 			if (r >= 0)
 				ret = 0;
@@ -946,21 +944,19 @@ int npCommerce2InitTableResult0x28(NpCommerce2SmallTableResult *result, const ch
 			r = 0;
 			if (result->table.rows != 0) {
 				i = 0;
-				for (;;) {
+				do {
 					r = npCommerce2FindTableRow((const char *)result->commonData.data,
 								    result->commonData.data_size, 0x28, 4, i,
 								    &length, result->commonData.ov);
-					if (r < 0)
+					if (r < 0) {
+						if (i != 0) {
+							r = 0;
+							result->table.rows = i;
+						}
 						break;
-					if (++i >= result->table.rows)
-						goto done;
-				}
-				if (i != 0) {
-					r = 0;
-					result->table.rows = i;
-				}
+					}
+				} while (++i < result->table.rows);
 			}
-done:
 			ret = r;
 			if (r >= 0)
 				ret = 0;
@@ -1711,21 +1707,19 @@ int npCommerce2InitTableResult0x71(NpCommerce2SmallTableResult *result, const ch
 			r = 0;
 			if (result->table.rows != 0) {
 				i = 0;
-				for (;;) {
+				do {
 					r = npCommerce2FindTableRow((const char *)result->commonData.data,
 								    result->commonData.data_size, 0x71, 0x31, i,
 								    &length, result->commonData.ov);
-					if (r < 0)
+					if (r < 0) {
+						if (i != 0) {
+							r = 0;
+							result->table.rows = i;
+						}
 						break;
-					if (++i >= result->table.rows)
-						goto done;
-				}
-				if (i != 0) {
-					r = 0;
-					result->table.rows = i;
-				}
+					}
+				} while (++i < result->table.rows);
 			}
-done:
 			ret = r;
 			if (r >= 0)
 				ret = 0;
@@ -1894,21 +1888,19 @@ int npCommerce2InitTableResult0x72(NpCommerce2SmallTableResult *result, const ch
 			r = 0;
 			if (result->table.rows != 0) {
 				i = 0;
-				for (;;) {
+				do {
 					r = npCommerce2FindTableRow((const char *)result->commonData.data,
 								    result->commonData.data_size, 0x72, 0x8A, i,
 								    &length, result->commonData.ov);
-					if (r < 0)
+					if (r < 0) {
+						if (i != 0) {
+							r = 0;
+							result->table.rows = i;
+						}
 						break;
-					if (++i >= result->table.rows)
-						goto done;
-				}
-				if (i != 0) {
-					r = 0;
-					result->table.rows = i;
-				}
+					}
+				} while (++i < result->table.rows);
 			}
-done:
 			ret = r;
 			if (r >= 0)
 				ret = 0;
@@ -2017,21 +2009,19 @@ int npCommerce2InitTableResult0x73(NpCommerce2SmallTableResult *result, const ch
 			r = 0;
 			if (result->table.rows != 0) {
 				i = 0;
-				for (;;) {
+				do {
 					r = npCommerce2FindTableRow((const char *)result->commonData.data,
 								    result->commonData.data_size, 0x73, 0x9E, i,
 								    &length, result->commonData.ov);
-					if (r < 0)
+					if (r < 0) {
+						if (i != 0) {
+							r = 0;
+							result->table.rows = i;
+						}
 						break;
-					if (++i >= result->table.rows)
-						goto done;
-				}
-				if (i != 0) {
-					r = 0;
-					result->table.rows = i;
-				}
+					}
+				} while (++i < result->table.rows);
 			}
-done:
 			ret = r;
 			if (r >= 0)
 				ret = 0;
@@ -2444,21 +2434,19 @@ int npCommerce2InitTableTextResult0x28(NpCommerce2TableTextResult *result, const
 				r = 0;
 				if (result->table.rows != 0) {
 					i = 0;
-					for (;;) {
+					do {
 						r = npCommerce2FindTableRow((const char *)result->commonData.data,
 									    result->commonData.data_size, 0x28, 4, i,
 									    &length, result->commonData.ov);
-						if (r < 0)
+						if (r < 0) {
+							if (i != 0) {
+								r = 0;
+								result->table.rows = i;
+							}
 							break;
-						if (++i >= result->table.rows)
-							goto done;
-					}
-					if (i != 0) {
-						r = 0;
-						result->table.rows = i;
-					}
+						}
+					} while (++i < result->table.rows);
 				}
-done:
 				ret = r;
 				if (r >= 0)
 					ret = 0;

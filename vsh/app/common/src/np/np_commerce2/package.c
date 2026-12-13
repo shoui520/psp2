@@ -260,12 +260,8 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 		return ret;
 	kind = item->kind;
 	offset = 125;
-	if (kind > 2) {
-		if (kind != 4)
-			goto tail;
-	} else if (kind == 0) {
-		goto tail;
-	} else if (kind <= 1) {
+	switch (kind) {
+	case 1:
 		ret = npCommerce2FindRecordWhole(rest, length - 125, 0x98, 0x14, NULL);
 		if (ret < 0)
 			return ret;
@@ -276,9 +272,9 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 		item->valueF = sceNetNtohl(net);
 		sceClibMemcpy_safe(&net64, inner + 8, 8);
 		item->rawB = sceNetNtohll(net64);
-		goto tail;
-	}
-	{
+		break;
+	case 2:
+	case 4: {
 		SceUInt16 tag = kind == 4 ? 141 : 86;
 
 		ret = npCommerce2FindRecordWhole(rest, length - 125, tag, 0x14, NULL);
@@ -308,8 +304,11 @@ int npCommerce2ReadTableRowBig0x2b(const NpCommerce2Item *result, SceUInt32 inde
 		ret = npCommerce2FindNestedRecordWhole(rest, length - offset, 0x9D, NULL, &item->countOfA);
 		if (ret != NP_COMMERCE2_ERROR_RECORD_NOT_FOUND && ret < 0)
 			return ret;
+		break;
 	}
-tail:
+	default:
+		break;
+	}
 	READ_TEXT(textK, 0x38, rest, length - offset, found);
 	if (ret != NP_COMMERCE2_ERROR_RECORD_NOT_FOUND && ret < 0)
 		return ret;

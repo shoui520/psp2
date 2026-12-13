@@ -86,10 +86,9 @@ int npCommerce2RemoveRequest(SceKernelLwMutexWork *lock, SceUInt32 reqId)
 				prev = req;
 				req = req->next;
 				if (next == NULL)
-					goto notFound;
+					break;
 			}
 		}
-notFound:
 		npCommerce2ReleaseContext(lock, c);
 		if (req != NULL) {
 			SceUInt32 flags = req->flags;
@@ -175,47 +174,46 @@ int npCommerce2AddRequest(SceKernelLwMutexWork *lock, NpCommerce2Request *req, S
 				it = it->next;
 				count++;
 			} while (it != NULL);
-			if (count >= 8) {
+			if (count >= 8)
 				ret = SCE_NP_COMMERCE2_ERROR_REQ_MAX;
-				goto done;
+		}
+		if (ret >= 0) {
+			last = g_lastRequestNumber;
+			number = 1;
+			if (last != 0xffff)
+				number = last + 1;
+			if (number != last) {
+				do {
+					other = NULL;
+					found = npCommerce2GetContext(lock, ctxId, &other, 0);
+					if (found >= 0) {
+						for (it = other->requests; it != NULL; it = it->next) {
+							if ((SceUInt16)it->id == (SceUInt16)number)
+								break;
+						}
+						if (it == NULL)
+							found = SCE_NP_COMMERCE2_ERROR_REQ_NOT_FOUND;
+					}
+					if (other != NULL)
+						npCommerce2ReleaseContext(lock, other);
+					last = g_lastRequestNumber;
+					if (found < 0)
+						break;
+					number = (number != 0xffff) ? number + 1 : 1;
+				} while (number != g_lastRequestNumber);
+			}
+			if (number == last) {
+				ret = SCE_NP_COMMERCE2_ERROR_REQID_NOT_AVAILABLE;
+			} else {
+				req->next = ctx->requests;
+				ctx->requests = req;
+				g_lastRequestNumber = number;
+				ret = 0;
+				req->id = (SceUInt16)number | ((SceUInt16)ctxId << 16);
+				*reqId = req->id;
 			}
 		}
-		last = g_lastRequestNumber;
-		number = 1;
-		if (last != 0xffff)
-			number = last + 1;
-		if (number != last) {
-			do {
-				other = NULL;
-				found = npCommerce2GetContext(lock, ctxId, &other, 0);
-				if (found >= 0) {
-					for (it = other->requests; it != NULL; it = it->next) {
-						if ((SceUInt16)it->id == (SceUInt16)number)
-							break;
-					}
-					if (it == NULL)
-						found = SCE_NP_COMMERCE2_ERROR_REQ_NOT_FOUND;
-				}
-				if (other != NULL)
-					npCommerce2ReleaseContext(lock, other);
-				last = g_lastRequestNumber;
-				if (found < 0)
-					break;
-				number = (number != 0xffff) ? number + 1 : 1;
-			} while (number != g_lastRequestNumber);
-		}
-		if (number == last) {
-			ret = SCE_NP_COMMERCE2_ERROR_REQID_NOT_AVAILABLE;
-		} else {
-			req->next = ctx->requests;
-			ctx->requests = req;
-			g_lastRequestNumber = number;
-			ret = 0;
-			req->id = (SceUInt16)number | ((SceUInt16)ctxId << 16);
-			*reqId = req->id;
-		}
 	}
-done:
 	if (ctx != NULL)
 		npCommerce2ReleaseContext(lock, ctx);
 	if (locked == 0)

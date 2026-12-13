@@ -137,6 +137,8 @@ int npCommerce2StartShellSlot(int slotId, void *request)
 	int result;
 	int shellRequest;
 	int i;
+	int answered = 1;
+	int known = 1;
 	int unused1;
 	int unused2;
 	int unused3;
@@ -161,44 +163,46 @@ int npCommerce2StartShellSlot(int slotId, void *request)
 				switch (slot->type) {
 				case 1: case 5: case 6: case 7: case 8: case 0xb: case 0xc:
 					result = NP_COMMERCE2_ERROR_NO_SHELL_QUERY;
-					goto answered;
+					break;
 				case 2:
 					shell = (NpCommerce2Ipc *)SceShellSvc_B31E7F1C();
 					ret = npCommerce2IpcOp08((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), &result, &unused1, NULL, 0, &unused2, NULL, 0,
 								 &unused3, &unused4);
-					if (ret >= 0)
-						goto answered;
+					if (ret < 0)
+						answered = 0;
 					break;
 				case 3:
 					shell = (NpCommerce2Ipc *)SceShellSvc_B31E7F1C();
 					ret = npCommerce2IpcOp0B((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), &result, &unused1, NULL, 0, &unused2, NULL, 0,
 								 &unused3, &unused4);
-					if (ret >= 0)
-						goto answered;
+					if (ret < 0)
+						answered = 0;
 					break;
 				case 4:
 					shell = (NpCommerce2Ipc *)SceShellSvc_B31E7F1C();
 					ret = npCommerce2IpcOp0D((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), &result, &unused1, NULL, 0, &unused2, NULL, 0,
 								 &unused3, &unused4);
-					if (ret >= 0)
-						goto answered;
+					if (ret < 0)
+						answered = 0;
 					break;
 				case 9:
 					shell = (NpCommerce2Ipc *)SceShellSvc_B31E7F1C();
 					ret = npCommerce2IpcOp0F((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), &result, &unused1, NULL, 0, &unused2, NULL, 0,
 								 &unused3, &unused4);
-					if (ret >= 0)
-						goto answered;
+					if (ret < 0)
+						answered = 0;
 					break;
 				case 0xa:
 					shell = (NpCommerce2Ipc *)SceShellSvc_B31E7F1C();
 					ret = npCommerce2IpcOp11((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), &result, &unused1, NULL, 0, &unused2, NULL, 0,
 								 &unused3, &unused4);
-					if (ret >= 0)
-						goto answered;
+					if (ret < 0)
+						answered = 0;
 					break;
 				default:
-answered:
+					break;
+				}
+				if (answered) {
 					if (result < 0) {
 						for (i = 0; i < NP_COMMERCE2_SHELL_SLOT_NUM; i++) {
 							if (g_shellSlots[i].used == 1 && g_shellSlots[i].waiting == 1 &&
@@ -219,19 +223,17 @@ answered:
 							case 7: ret = npCommerce2IpcOp16((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), request); break;
 							case 0xc: ret = npCommerce2IpcOp18((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), request); break;
 							case 8: ret = npCommerce2IpcOp1A((NpCommerce2Ipc *)SceShellSvc_B31E7F1C(), request); break;
-							default: goto started;
+							default: known = 0; break;
 							}
-							if (ret < 0)
-								break;
-started:
-							slot->shellRequest = ret;
-							ret = 0;
-							slot->waiting = 1;
+							if (known == 0 || ret >= 0) {
+								slot->shellRequest = ret;
+								ret = 0;
+								slot->waiting = 1;
+							}
 						}
 					} else {
 						sceKernelSignalSema(slot->semaphore, 1);
 					}
-					break;
 				}
 			}
 		}
@@ -305,10 +307,10 @@ int npCommerce2NotifyShellSlots(int event, int enabled)
 		case 42: case 43: type = 7; break;
 		case 44: case 45: type = 12; break;
 		case 46: case 47: type = 8; break;
-		default: goto done;
+		default: type = 0; break;
 		}
 		slot = g_shellSlots;
-		for (i = 0; i < NP_COMMERCE2_SHELL_SLOT_NUM; i++, slot++) {
+		for (i = 0; type != 0 && i < NP_COMMERCE2_SHELL_SLOT_NUM; i++, slot++) {
 			if (slot->used == 1 && slot->type == type && slot->semaphore >= 0 && slot->waiting == 1 &&
 			    slot->notified == 0) {
 				answer = 0;
@@ -319,7 +321,6 @@ int npCommerce2NotifyShellSlots(int event, int enabled)
 				}
 			}
 		}
-done:
 		sceKernelUnlockLwMutex(&g_shellLock, 1);
 	}
 	return 0;
