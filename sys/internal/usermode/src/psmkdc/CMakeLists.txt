@@ -46,6 +46,10 @@ set_source_files_properties(
 	${psmkdc_sdk}/sha256/libsha256.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
+# ScePsmDrm's calls: an SDK library too, built with GCC and without stack guards
+set_source_files_properties(psm_drm.c
+	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
+	COMPILE_OPTIONS "-fno-stack-protector;-fno-toplevel-reorder")
 set_source_files_properties(
 	${psmkdc_sdk}/sha256/sha256.S
 	${psmkdc_sdk}/mt19937/mtrand.S
@@ -58,4 +62,8 @@ set_source_files_properties(
 	${psmkdc_sdk}/libsnc/i32ops.c
 	${psmkdc_sdk}/libsnc/aeabi_div0.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)
+# Sony built the 64-bit helpers with stack guards on every function
+set_source_files_properties(${psmkdc_sdk}/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
