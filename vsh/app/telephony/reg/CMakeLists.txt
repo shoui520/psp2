@@ -28,6 +28,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_COMMON}/src/tel_sync_object.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper_factory.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper.cpp
+	${TEL_COMMON}/src/tel_common_logic_action.cpp
 	${TEL_COMMON}/src/tel_common_logic_job_item.cpp
 	${TEL_COMMON}/src/telephony_internal.cpp
 	${TEL_SHELL_COMMON}/src/sms/tel_sms_message_helper.cpp

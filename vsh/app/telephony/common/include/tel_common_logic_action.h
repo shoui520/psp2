@@ -136,6 +136,8 @@ bool telIsReleasePdpContextOperator(void);
 
 /* what a check works on */
 struct TelCommonLogicJobParam {
+	TelCommonLogicJobParam() : value(-1), billingPlan(-1) {}
+
 	TelOperatorApnInfo apnInfo;
 	int value;
 	int billingPlan;
@@ -168,7 +170,7 @@ public:
 		JOB_CHECK_SUPPORTED_SIM = 19
 	};
 
-	TelCommonLogicJobItem(int jobType, const TelCommonLogicJobParam &param);
+	TelCommonLogicJobItem(int jobType, TelCommonLogicJobParam param);
 	virtual ~TelCommonLogicJobItem();
 	virtual void Cancel();
 	virtual int Run();
@@ -205,6 +207,53 @@ private:
 	paf::thread::Mutex m_mutex;
 	paf::thread::Cond m_cond;
 	int m_error;
+};
+
+/* starts the checks as jobs on the GUI's job queue; their answers go to the observer */
+class TelCommonLogicAction : public TelObservableImpl<TelObservableInterface> {
+public:
+	TelCommonLogicAction(TelObserver *observer, paf::job::JobQueue *jobQueue);
+	virtual ~TelCommonLogicAction();
+
+	void ResetPendingEvent();
+	void NotifyPendingEvent();
+	void NotifyAborted();
+
+	void RestoreApnInfo();
+	void SetApnInfoSave(const TelOperatorApnInfo &apnInfo);
+	void GetProfiles(bool byBillingPlan);
+	void GetGeneralStatus();
+	void StartNetRegistrationTimer();
+	void CancelTimer();
+	void GetApnInfoList(const int &billingPlan);
+	void SetApnInfoWithBillingPlan(const TelOperatorApnInfo &apnInfo);
+	void InetDisconnect();
+	void GetRegistrationInfo();
+	void InetConnect();
+	void CheckBillingPlan();
+	void GetAntennaLevel();
+	void GetFlightMode();
+	void GetWwan();
+	void CheckSimCondition();
+	void GetPinStatus();
+	void GetControlKeyState();
+	void SetBillingPlan(const int &billingPlan);
+	void RecheckGeneralStatus();
+	void CheckSupportedSim();
+	void StartNetConnectionTimer();
+
+private:
+	/* an event kept to be sent once the state machine is ready for it */
+	int m_pendingResult;
+	int m_pendingEventId;
+	int m_pendingEventArg;
+	int m_pendingCategory;
+	paf::job::JobQueue *m_jobQueue;
+	TelObserver *m_observer;
+	SceUID m_timerId;
+	int m_retryCount;
+	TelOperatorProfiles m_profiles;
+	TelOperatorProfiles m_billingPlanProfiles;
 };
 
 } /* namespace common */

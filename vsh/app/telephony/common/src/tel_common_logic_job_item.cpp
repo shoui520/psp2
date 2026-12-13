@@ -39,7 +39,7 @@ bool telIsReleasePdpContextOperator(void)
 }
 
 /* 0x8103BD48 */
-TelCommonLogicJobItem::TelCommonLogicJobItem(int jobType, const TelCommonLogicJobParam &param)
+TelCommonLogicJobItem::TelCommonLogicJobItem(int jobType, TelCommonLogicJobParam param)
 	: paf::job::JobItem("SceTelCommonLogicJobItem", NULL),
 	  TelObservableImpl<TelObservableInterface>("SceTelCommonLogicJobItemObservable"),
 	  m_jobType(jobType), m_param(param), m_mutex("SceTelCommonLogicJobItem", 0),
