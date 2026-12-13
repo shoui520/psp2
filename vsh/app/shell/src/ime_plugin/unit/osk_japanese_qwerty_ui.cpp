@@ -654,6 +654,7 @@ void OskJapaneseQwertyUi::HandleQwertyKanaRelease(const ImeUnitEvent *ev)
 	int code = static_cast<int>(ev->type);
 	ImeFrameworkInterface *fw = m_framework;
 
+	bool cancelCandidates = false;
 	switch (code) {
 	case 65544:
 	case 65545:
@@ -724,10 +725,7 @@ void OskJapaneseQwertyUi::HandleQwertyKanaRelease(const ImeUnitEvent *ev)
 		}
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
-		if (ev->state == 2 && fw->GetPreedit()->IsEmpty()) {
-			ImeCancelAndClearCandidates();
-			return;
-		}
+		cancelCandidates = ev->state == 2 && fw->GetPreedit()->IsEmpty();
 		break;
 	case 65541:
 	case 66050:
@@ -791,7 +789,9 @@ void OskJapaneseQwertyUi::HandleQwertyKanaRelease(const ImeUnitEvent *ev)
 		break;
 	}
 
-	if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady()) {
+	if (cancelCandidates) {
+		ImeCancelAndClearCandidates();
+	} else if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady()) {
 		ImeGetCandidateView()->ShowCandidates();
 		StartPrediction();
 	}

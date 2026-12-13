@@ -949,7 +949,7 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 	return pushed;
 }
 
-static int AssocBuildStemLattice(struct IwnnClassState *state, struct IwnnAssocHeader *assoc)
+static __attribute__((noinline)) int AssocBuildStemLattice(struct IwnnClassState *state, struct IwnnAssocHeader *assoc)
 {
 	const uint8_t *ruleDic = (const uint8_t *)assoc->workDicSet->rHandle[0];
 	struct IwnnAssocCursorSlot slot;
@@ -1226,7 +1226,7 @@ static void ConvInit(struct IwnnConvWork *conv)
 	conv->maxClauses = 0u;
 }
 
-static int ConvAppendWord(struct IwnnClassState *state, struct IwnnConvWork *conv,
+static __attribute__((noinline)) int ConvAppendWord(struct IwnnClassState *state, struct IwnnConvWork *conv,
 			  struct IwnnConvClause *clause, const struct IwnnWordResult *wordRes)
 {
 	uint8_t idx = clause->wordCount;
@@ -1401,7 +1401,7 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 	return 0;
 }
 
-static struct IwnnWordResult *ConvPopLastWord(struct IwnnClassState *state,
+static __attribute__((noinline)) struct IwnnWordResult *ConvPopLastWord(struct IwnnClassState *state,
 					      struct IwnnConvWork *conv,
 					      struct IwnnConvClause *clause)
 {

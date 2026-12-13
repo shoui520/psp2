@@ -90,6 +90,7 @@ set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
 
 set_source_files_properties(
 	iwnn/iwnn_fio.c
+	iwnn/iwnn_conv.c
 	PROPERTIES COMPILE_OPTIONS -O3)
 
 set_source_files_properties(

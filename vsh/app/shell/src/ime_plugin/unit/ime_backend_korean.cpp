@@ -1055,14 +1055,17 @@ int ImeKoreanBackend::ComputeReadingCaretOffset()
 void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 	{
 		if (m_framework->GetPreedit()->Length() < 30u) {
-			int insertAt = ComputeReadingCaretOffset();
 			int jamoCh = ch;
+			int insertAt = ComputeReadingCaretOffset();
 			if (jamoCh >= 0x1100 && jamoCh <= 0x11F9)
 				jamoCh = JamoToCompat(static_cast<uint16_t>(jamoCh));
 			uint16_t sub[3];
 			if (SplitCompoundJamo(sub, static_cast<uint16_t>(jamoCh)) == 0) {
-				for (int i = 0; i < 3 && sub[i] != 0; ++i)
-					m_reading.InsertChar(insertAt++, sub[i]);
+				for (int i = 0; i < 3; ++i) {
+					if (sub[i] == 0)
+						break;
+					m_reading.InsertChar(insertAt + i, sub[i]);
+				}
 			} else {
 				m_reading.InsertChar(insertAt, static_cast<uint16_t>(jamoCh));
 			}
