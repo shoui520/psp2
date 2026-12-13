@@ -3499,14 +3499,14 @@ int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWordStem *stem,
 	return 1;
 }
 
-int IwnnExtDeleteWord(struct IwnnClassState *state, struct IwnnWordStem *stem)
+int IwnnExtDeleteWord(struct IwnnClassState *state, struct IwnnSearchLoc *loc)
 {
-	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
+	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)loc->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	uint8_t *addHdr = (uint8_t *)stem->dicHandle;
+	uint8_t *addHdr = (uint8_t *)loc->dicHandle;
 	(void)state;
 
-	addHdr[IwnnSwap32(hdrWords[4]) + stem->entryOffset + 59u] = 0x40u;
+	addHdr[IwnnSwap32(hdrWords[4]) + loc->entryOffset + 59u] = 0x40u;
 	return 1;
 }
 

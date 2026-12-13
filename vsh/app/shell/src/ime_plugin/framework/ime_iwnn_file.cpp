@@ -99,7 +99,7 @@ static inline void DetachBlock(ImeIwnnCacheBlock *blk)
 extern "C" {
 int ImeIwnnFileGetHandleSize(const char *path);
 ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, const char *mode, void *mem);
-int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset);
+int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset, int whence);
 int ImeIwnnFileRead(ImeIwnnFileHandle *fh, void *dst, int size);
 int ImeIwnnFilePrefetchBlock(ImeIwnnPrefetchState *state);
 ImeIwnnFileHandle *ImeIwnnFileClose(ImeIwnnFileHandle *fh);
@@ -295,8 +295,9 @@ ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, const char *mode, void *mem
 	return NULL;
 }
 
-int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset)
+int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset, int whence)
 {
+	(void)whence;
 	if (offset > fh->fileSize)
 		return -1;
 	fh->pos = offset;

@@ -25,7 +25,7 @@ struct ImeIwnnPrefetchState {
 
 int ImeIwnnFileGetHandleSize(const char *path);
 struct ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, const char *mode, void *mem);
-int ImeIwnnFileSeek(struct ImeIwnnFileHandle *fh, int offset);
+int ImeIwnnFileSeek(struct ImeIwnnFileHandle *fh, int offset, int whence);
 int ImeIwnnFileRead(struct ImeIwnnFileHandle *fh, void *dst, int size);
 int ImeIwnnFilePrefetchBlock(struct ImeIwnnPrefetchState *state);
 struct ImeIwnnFileHandle *ImeIwnnFileClose(struct ImeIwnnFileHandle *fh);
@@ -52,8 +52,13 @@ struct IwnnDicInfo {
 	uint8_t unused[2];
 	void *handle;
 	uint32_t size;
-	void *fileData;
-	uint32_t dicAttrWord;
+	union {
+		void *addInfo[2];
+		struct {
+			void *fileData;
+			uint32_t dicAttrWord;
+		};
+	};
 	struct IwnnDicFreq dicFreq[3];
 	void *addDicHeader;
 };
@@ -74,6 +79,31 @@ struct IwnnSearchOption {
 	uint8_t maxLen2;
 };
 
+struct IwnnSearchLoc {
+	void *dicData;
+	void *dicHandle;
+	union {
+		struct IwnnDicFreq freq[2];
+		const void *addInfo[2];
+	};
+	uint32_t entryOffset;
+	uint32_t matchPos;
+	uint32_t subOffset;
+	union {
+		uint32_t cacheInfo[5];
+		struct {
+			void *addHeader;
+			uint32_t entryData[4];
+		};
+	};
+	uint32_t wordId;
+	uint16_t curLen;
+	uint8_t depth;
+	uint8_t stemOpFlags;
+	uint8_t dicMemType;
+	uint8_t stemAlign[3];
+};
+
 struct IwnnWordStem {
 	union {
 		void *wordPtr;
@@ -86,29 +116,38 @@ struct IwnnWordStem {
 	uint16_t stemInfo;
 	uint16_t dicScoreLow;
 	uint16_t dicScorePad;
-	void *dicData;
-	void *dicHandle;
-	/* the frequency range of a dictionary word, the additional-information
-	   dictionaries of a program dictionary's */
 	union {
-		struct IwnnDicFreq freq[2];
-		const void *addInfo[2];
+		struct IwnnSearchLoc searchLoc;
+		struct {
+			void *dicData;
+			void *dicHandle;
+			/* the frequency range of a dictionary word, the additional-information
+			   dictionaries of a program dictionary's */
+			union {
+				struct IwnnDicFreq freq[2];
+				const void *addInfo[2];
+			};
+			uint32_t entryOffset;
+			uint32_t matchPos;
+			uint32_t subOffset;
+			union {
+				uint32_t cacheInfo[5];
+				struct {
+					void *addHeader;
+					uint32_t entryData[4];
+				};
+			};
+			uint32_t wordId;
+			uint16_t curLen;
+			uint8_t depth;
+			uint8_t stemOpFlags;
+			uint8_t dicMemType;
+			uint8_t stemAlign[3];
+		};
 	};
-	uint32_t entryOffset;
-	uint32_t matchPos;
-	uint32_t subOffset;
-	void *addHeader;
-	uint32_t entryData[4];
-	uint32_t wordId;
-	uint16_t curLen;
-	uint8_t depth;
-	uint8_t stemOpFlags;
-	uint8_t dicMemType;
-	uint8_t stemAlign[3];
 };
 
-struct IwnnWordResult {
-	uint32_t wordIdx;
+struct IwnnWord {
 	struct IwnnWordStem stem;
 	union {
 		uint16_t fzkFlags;
@@ -119,6 +158,26 @@ struct IwnnWordResult {
 	uint16_t fzkStemInfo;
 	uint16_t fzkSubScore;
 	uint16_t fzkTailPad;
+};
+
+struct IwnnWordResult {
+	uint16_t wordIdx;
+	uint16_t wordIdxPad;
+	union {
+		struct IwnnWord word;
+		struct {
+			struct IwnnWordStem stem;
+			union {
+				uint16_t fzkFlags;
+				uint8_t fzkFlagsLow;
+			};
+			uint16_t fzkScore;
+			uint16_t fzkYomiInfo;
+			uint16_t fzkStemInfo;
+			uint16_t fzkSubScore;
+			uint16_t fzkTailPad;
+		};
+	};
 };
 
 /* 0x394 bytes: ImeDictionary clears 0x394 bytes of it and keeps the word result right after it */
@@ -162,7 +221,19 @@ struct IwnnWordInfo {
 	uint8_t stemAttr;
 	uint8_t stemSubAttr;
 	uint16_t stem[41];
-	uint16_t yomi[98];
+	uint16_t yomi[41];
+	uint16_t aux[41];
+	uint16_t stemYomiLen;
+	uint16_t stemCandLen;
+	uint16_t stemBackHinsi;
+	uint16_t stemForeHinsi;
+	uint32_t subInfo;
+	uint32_t reserved;
+	uint16_t fzkYomiLen;
+	uint16_t fzkCandLen;
+	uint16_t fzkBackHinsi;
+	uint16_t fzkForeHinsi;
+	uint32_t tailPad[2];
 };
 
 struct IwnnClassWork {

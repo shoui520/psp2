@@ -22,9 +22,7 @@ static inline uint16_t IwnnReadBe16(const void *p)
 
 static inline uint32_t IwnnReadBe32(const void *p)
 {
-	const uint8_t *b = (const uint8_t *)p;
-	return ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) |
-	       ((uint32_t)b[2] << 8) | (uint32_t)b[3];
+	return __builtin_rev(*(const uint32_t *)p);
 }
 
 static inline uint32_t IwnnSwap32(uint32_t v)
@@ -411,7 +409,10 @@ struct IwnnClassState {
 };
 
 typedef char IwnnAssertClassSize[sizeof(struct IwnnClassState) == sizeof(struct IwnnClassWork) ? 1 : -1];
+typedef char IwnnAssertSearchLocSize[sizeof(struct IwnnSearchLoc) == 60u ? 1 : -1];
+typedef char IwnnAssertWordSize[sizeof(struct IwnnWord) == 84u ? 1 : -1];
 typedef char IwnnAssertWordResSize[sizeof(struct IwnnWordResult) == 88u ? 1 : -1];
+typedef char IwnnAssertWordInfoSize[sizeof(struct IwnnWordInfo) == 280u ? 1 : -1];
 typedef char IwnnAssertStemDicOff[offsetof(struct IwnnWordResult, stem.dicData) == 16u ? 1 : -1];
 typedef char IwnnAssertStemMemOff[offsetof(struct IwnnWordResult, stem.dicMemType) == 72u ? 1 : -1];
 typedef char IwnnAssertFzkOff[offsetof(struct IwnnWordResult, fzkFlags) == 76u ? 1 : -1];
@@ -451,40 +452,26 @@ static inline struct IwnnClassState *IwnnGetState(struct IwnnClassWork *work)
 /* Search results inherit the dictionary state, but keep their own score and lengths. */
 static inline void IwnnCopyStemData(struct IwnnWordStem *dst, const struct IwnnWordStem *src)
 {
-	dst->dicData = src->dicData;
-	dst->dicHandle = src->dicHandle;
-	dst->freq[0] = src->freq[0];
-	dst->freq[1] = src->freq[1];
-	dst->entryOffset = src->entryOffset;
-	dst->matchPos = src->matchPos;
-	dst->subOffset = src->subOffset;
-	dst->addHeader = src->addHeader;
-	dst->entryData[0] = src->entryData[0];
-	dst->entryData[1] = src->entryData[1];
-	dst->entryData[2] = src->entryData[2];
-	dst->entryData[3] = src->entryData[3];
-	dst->wordId = src->wordId;
-	dst->curLen = src->curLen;
-	dst->depth = src->depth;
-	dst->stemOpFlags = src->stemOpFlags;
-	dst->dicMemType = src->dicMemType;
-	dst->stemAlign[0] = src->stemAlign[0];
-	dst->stemAlign[1] = src->stemAlign[1];
-	dst->stemAlign[2] = src->stemAlign[2];
+	dst->searchLoc = src->searchLoc;
+}
+
+static inline uint32_t IwnnGetLocDicType(const struct IwnnSearchLoc *loc)
+{
+	const uint32_t *dicWords;
+
+	if (loc->dicMemType == IWNN_DIC_MEM_ROM)
+		return 0x000E0000u;
+	if (loc->dicMemType == IWNN_DIC_MEM_RAM)
+		return 0x000E0001u;
+	dicWords = (const uint32_t *)loc->dicData;
+	if (loc->dicMemType == IWNN_DIC_MEM_EXTFILE)
+		return dicWords[0];
+	return IwnnSwap32(dicWords[2]);
 }
 
 static inline uint32_t IwnnGetDicType(const struct IwnnWordStem *stem)
 {
-	const uint32_t *dicWords;
-
-	if (stem->dicMemType == IWNN_DIC_MEM_ROM)
-		return 0x000E0000u;
-	if (stem->dicMemType == IWNN_DIC_MEM_RAM)
-		return 0x000E0001u;
-	dicWords = (const uint32_t *)stem->dicData;
-	if (stem->dicMemType == IWNN_DIC_MEM_EXTFILE)
-		return dicWords[0];
-	return IwnnSwap32(dicWords[2]);
+	return IwnnGetLocDicType(&stem->searchLoc);
 }
 
 extern const struct IwnnScoreTable g_iwnnDefaultScoreTable;
@@ -499,11 +486,11 @@ uint16_t *IwnnCharStrNCpy(uint16_t *dst, const uint16_t *src, int16_t charCount)
 int IwnnStrNLen(const uint16_t *s, uint16_t maxLen);
 
 /* File & cache I/O helpers (iwnn_fio.c) */
-int IwnnExtDicParseHeader(int mode, uint32_t dicType, struct ImeIwnnFileHandle *fh,
+int IwnnExtDicParseHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle *fh,
 			  uint32_t *outSizes, uint32_t *outOffsets, uint32_t *outTotalSize);
-int IwnnExtDicMeasureHeader(int mode, uint32_t dicType, struct ImeIwnnFileHandle *fh);
-int IwnnExtDicLoadSections(int mode, struct IwnnDicFileHandle *handle,
-			   struct ImeIwnnFileHandle *fh, uint32_t dicType,
+int IwnnExtDicMeasureHeader(void *work, uint32_t dicType, struct ImeIwnnFileHandle *fh);
+int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
+			   uint32_t dicType, struct ImeIwnnFileHandle *fh,
 			   void *buf, uint32_t bufSize);
 int IwnnExtDicReadRaw(struct IwnnDicFileHandle *handle, uint32_t offset,
 		      uint32_t size, void *dst);
@@ -513,18 +500,18 @@ int IwnnExtDicGetCachePtr(struct IwnnDicFileHandle *handle, uint32_t sectionIdx,
 /* Word / dic management (iwnn_dic.c) */
 int IwnnResetSearchCursor(struct IwnnSearchCursor *cursor);
 int IwnnResetSearchKey(struct IwnnSearchKey *key);
-int IwnnResetWordResult(struct IwnnWordResult *res);
+int IwnnResetWordResult(struct IwnnWord *word);
 int IwnnResetDicInfo(struct IwnnDicInfo *info);
 int IwnnCopyDicInfo(struct IwnnDicInfo *dst, const struct IwnnDicInfo *src, int16_t freqIdx);
 int IwnnMarkDicCursorDone(struct IwnnSearchKey *key, uint16_t dicIdx);
 int IwnnGetWordStrokeInternal(struct IwnnClassState *state, struct IwnnWordResult *res,
 			      uint16_t *dst, uint16_t maxBytes);
 int IwnnCheckResultMatch(struct IwnnClassState *state, struct IwnnDicSet *dicSet,
-			 struct IwnnWordStem *stem, int16_t dicIdx, struct IwnnWordResult *result);
+			 struct IwnnWordStem *stem, int16_t dicIdx, struct IwnnWord *outWord);
 int IwnnResetWordStem(struct IwnnWordStem *stem);
 int IwnnEnumInit(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		 int opFlag, uint8_t *outStatus);
-void IwnnFinalizeResultHeader(struct IwnnWordStem *stem, uint8_t isFzk, uint16_t *outHeader);
+void IwnnFinalizeResultHeader(struct IwnnSearchLoc *loc, uint8_t isFzk, uint16_t *outHeader);
 int IwnnBuildSubResult(struct IwnnClassState *state, struct IwnnWordResult *src,
 		       struct IwnnWordResult *dst, void *extra);
 int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
@@ -546,11 +533,11 @@ int IwnnEnumSameDicWords(struct IwnnClassState *state, struct IwnnWordResult *ba
 int IwnnResetDicCaches(struct IwnnClassState *state);
 
 /* Writable user / learn RAM dictionary & rule table (iwnn_ram_dic.c) */
-int IwnnRamDicDeleteWord(struct IwnnClassState *state, struct IwnnWordResult *res);
+int IwnnRamDicDeleteWord(struct IwnnClassState *state, struct IwnnSearchLoc *loc);
 int IwnnRamDicStepCursor(struct IwnnClassState *state, const struct IwnnWordStem *srcStem,
-			 struct IwnnWordResult *dstRes);
-int IwnnRamDicLookupAt(struct IwnnClassState *state, const uint32_t *const *dicPtr,
-		       struct IwnnWordResult *res, const uint16_t *scoreRange);
+			 struct IwnnWord *dstWord);
+int IwnnRamDicLookupAt(struct IwnnClassState *state, struct IwnnSearchLoc *loc,
+		       struct IwnnWord *word, const uint16_t *scoreRange);
 int IwnnUserDicGetStroke(struct IwnnClassState *state, const struct IwnnWordStem *stem,
 			 uint16_t *dst, uint16_t maxBytes);
 int IwnnUserDicGetCand(struct IwnnClassState *state, const struct IwnnWordStem *stem,
@@ -565,12 +552,12 @@ int IwnnLearnDicGetYomi(struct IwnnClassState *state, const struct IwnnWordStem 
 uint32_t IwnnRomDicGetWordAttr(const uint32_t *dicHeader, int attrIdx);
 int IwnnRamDicSearch(struct IwnnClassState *state, const struct IwnnSearchKey *key,
 		     struct IwnnWordStem *stem);
-int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWordResult *result);
+int IwnnRomDicSetStemAttr(const struct IwnnWordStem *srcStem, struct IwnnWord *dstWord);
 int IwnnRomDicGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnRomDicGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnProgDicGetSubInfo(struct IwnnClassState *state, const struct IwnnWordStem *stem,
 			  uint8_t idx, uint16_t *dst, uint32_t maxBytes);
-int IwnnRuleGetPos(const uint16_t *ruleDic, uint8_t posType);
+int IwnnRuleGetPos(const void *ruleDic, uint8_t posType);
 int IwnnRuleGetConnectRow(const uint8_t *ruleDic, uint16_t hinsi, uint8_t backFlag,
 			  uint32_t *outPtr);
 int IwnnRuleGetPosLimits(const uint8_t *ruleDic, uint16_t *outFront, uint16_t *outBack);
@@ -587,13 +574,13 @@ int IwnnRomGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxB
 int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordStem *dst);
 int IwnnGijiGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnGijiGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
-int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordResult *result);
+int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord);
 int IwnnExtGetStroke(struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnExtGetCand(struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		      uint8_t idx, uint16_t *dst, uint32_t maxBytes);
 int IwnnExtClearCache(struct IwnnClassState *state, void *handle, void *addMem);
-int IwnnExtDeleteWord(struct IwnnClassState *state, struct IwnnWordStem *stem);
+int IwnnExtDeleteWord(struct IwnnClassState *state, struct IwnnSearchLoc *loc);
 int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		   const void *wordParam, uint16_t dicIdx);
 int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWordStem *stem,

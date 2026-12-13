@@ -2236,11 +2236,11 @@ int IwnnGijiGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t m
 	return -0x6BEE;
 }
 
-int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordResult *result)
+int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord)
 {
 	const uint8_t *dicBytes;
 	const uint8_t *entry;
-	struct IwnnWordStem *dst = &result->stem;
+	struct IwnnWordStem *dst = &dstWord->stem;
 	uint16_t strokeBuf[41];
 	int yLen;
 
@@ -2267,7 +2267,7 @@ int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordResult *r
 		dst->stemInfo = (uint16_t)(candLen | (backHinsi << 7));
 		dst->dicScoreLow = (uint16_t)(src->loc.range.minScore +
 			(entry[2] & 0x3F) * (src->yomiInfo - src->loc.range.minScore) / 63);
-		result->fzkFlagsLow = 0;
+		dstWord->fzkFlagsLow = 0;
 		return 1;
 	}
 }

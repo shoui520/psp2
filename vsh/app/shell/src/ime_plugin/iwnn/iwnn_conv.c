@@ -39,7 +39,7 @@ static uint32_t GetDicTypeForRes(const struct IwnnWordResult *res)
 
 static void ResetResultKeepIdx(struct IwnnWordResult *res, uint16_t wordIdx)
 {
-	IwnnResetWordResult(res);
+	IwnnResetWordResult(&res->word);
 	res->wordIdx = wordIdx;
 	res->fzkStemInfo = 0u;
 	res->fzkSubScore = 0u;
@@ -49,7 +49,7 @@ static void ResetResultKeepIdx(struct IwnnWordResult *res, uint16_t wordIdx)
 static void BuildSyntheticWordResult(struct IwnnWordResult *res, uint16_t *str,
 				     uint16_t len, uint16_t hinsiFront, uint16_t hinsiBack)
 {
-	IwnnResetWordResult(res);
+	IwnnResetWordResult(&res->word);
 	res->wordIdx = 2049u;
 	res->stem.loc.wordPtr = str;
 	res->stem.yomiInfo = (uint16_t)((len & 0x7Fu) | (hinsiFront << 7));
@@ -2034,7 +2034,7 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 
 		CopyDicFreqFromSet(conv->workDicSet, w->stem.dicData, &dicFreq);
 		checkErr = IwnnCheckResultMatch(state, conv->workDicSet, &savedW.stem, 0,
-						w);
+						&w->word);
 		if (checkErr < 0)
 			return 0;
 

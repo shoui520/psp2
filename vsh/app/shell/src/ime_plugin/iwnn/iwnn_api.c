@@ -506,7 +506,7 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 							uint16_t hinsiBos = (uint16_t)IwnnRuleGetPos(ruleDic, 1);
 							uint16_t hinsiFzk = (uint16_t)IwnnRuleGetPos(ruleDic, 2);
 
-							IwnnResetWordResult(tailRes);
+							IwnnResetWordResult(&tailRes->word);
 							tailRes->wordIdx = 2049u;
 							tailRes->stem.loc.wordPtr = reading + prefixLen;
 							tailRes->stem.yomiInfo = (uint16_t)((tailYomiLen & 0x7Fu) | (hinsiBos << 7));
@@ -552,7 +552,7 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 			IwnnBuildSearchEnv(state, &state->search.dicSet, &state->dicSet,
 					   6u, state->search.key.readingCharLen,
 					   &state->searchOpt.opt);
-			IwnnResetWordResult(&seedRes);
+			IwnnResetWordResult(&seedRes.word);
 			seedRes.wordIdx = 0;
 			seedRes.stem.loc.wordPtr = reading;
 			seedRes.stem.yomiInfo = (uint16_t)(sce_paf_wcslen((const wchar_t *)reading) & 0x7Fu);
@@ -1466,12 +1466,12 @@ int IwnnResetClassSearchState(struct IwnnClassState *state)
 	state->searchOpt.readingLen = 0u;
 	state->searchOpt.minLen = 0u;
 	for (i = 0; i < IWNN_MAX_PHRASE_RESULTS; ++i) {
-		IwnnResetWordResult(&state->phraseResults[i]);
+		IwnnResetWordResult(&state->phraseResults[i].word);
 		state->phraseResults[i].wordIdx = 0u;
 	}
 	state->phraseResultCount = 0u;
 	for (i = 0; i < IWNN_MAX_CLAUSE_RESULTS; ++i) {
-		IwnnResetWordResult(&state->clauseResults[i]);
+		IwnnResetWordResult(&state->clauseResults[i].word);
 		state->clauseResults[i].wordIdx = 0u;
 	}
 	state->clauseResultCount = 0u;
