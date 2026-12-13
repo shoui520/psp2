@@ -176,7 +176,7 @@ void ImeUnitPool::BuildSupportedUnits(SceUInt64 languages, SceUInt32 languagesFo
 	case 259:
 	case 260:
 	case 261: {
-		ImeLanguageDescriptor desc = ImeLanguageDescriptor::Build(languages, type, 0);
+		ImeLanguageDescriptor desc = ImeLanguageDescriptor::Build(0, type, 0);
 		m_availLangs.push_back(desc);
 		return;
 	}

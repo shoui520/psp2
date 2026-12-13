@@ -98,7 +98,7 @@ static inline void DetachBlock(ImeIwnnCacheBlock *blk)
 
 extern "C" {
 int ImeIwnnFileGetHandleSize(const char *path);
-ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, int flags, void *mem);
+ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, const char *mode, void *mem);
 int ImeIwnnFileSeek(ImeIwnnFileHandle *fh, int offset);
 int ImeIwnnFileRead(ImeIwnnFileHandle *fh, void *dst, int size);
 int ImeIwnnFilePrefetchBlock(ImeIwnnPrefetchState *state);
@@ -212,16 +212,14 @@ int ImeIwnnFilePrefetchBlock(ImeIwnnPrefetchState *state)
 	}
 
 	ImeIwnnCacheBlock *tail = g_imeIwnnPrimaryPool->tail;
-	if (tail->next != NULL) {
+	ImeIwnnCacheBlock *tailNext = tail->next;
+	if (tailNext != NULL) {
 		int idx = state->nextBlockIdx;
 		int count = fh->numCacheBlocks;
 		while (idx < count && fh->blockSlots[idx] != NULL)
 			++idx;
 		if (idx < count) {
-			if (tail->next != NULL)
-				g_imeIwnnPrimaryPool->tail = tail->next;
-			else
-				g_imeIwnnPrimaryPool->tail = tail->prev;
+			g_imeIwnnPrimaryPool->tail = tailNext;
 			if (tail != g_imeIwnnPrimaryPool->head) {
 				if (tail->next != NULL)
 					tail->next->prev = tail->prev;
@@ -260,11 +258,11 @@ int ImeIwnnFileGetHandleSize(const char *path)
 	return 16;
 }
 
-ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, int flags, void *mem)
+ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, const char *mode, void *mem)
 {
 	if (mem == NULL)
 		return NULL;
-	(void)flags;
+	(void)mode;
 
 	ImeIwnnFileHandle *fh = static_cast<ImeIwnnFileHandle *>(mem);
 	sce_paf_memset(fh, 0, 16);
@@ -345,22 +343,23 @@ static __attribute__((noinline)) int ReadUncachedSpan(ImeIwnnFileHandle *fh, cha
 {
 	int origPos = fh->pos;
 	uint8_t tmp[IWNN_CACHE_BLOCK_SIZE];
-	if (origPos % IWNN_CACHE_BLOCK_SIZE == 0)
-		return ReadAlignedBlock(fh, dst, size);
-
-	int alignedPos = (origPos / IWNN_CACHE_BLOCK_SIZE) * IWNN_CACHE_BLOCK_SIZE;
-	fh->pos = alignedPos;
-	int ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
-	int mod = origPos - alignedPos;
-	if (mod + static_cast<int>(size) > IWNN_CACHE_BLOCK_SIZE) {
-		int firstPart = IWNN_CACHE_BLOCK_SIZE - mod;
-		sce_paf_memcpy(dst, &tmp[mod], firstPart);
+	int ret;
+	if (origPos % IWNN_CACHE_BLOCK_SIZE != 0) {
+		fh->pos = (origPos / IWNN_CACHE_BLOCK_SIZE) * IWNN_CACHE_BLOCK_SIZE;
 		ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
-		sce_paf_memcpy(dst + firstPart, tmp, mod + size - IWNN_CACHE_BLOCK_SIZE);
+		int mod = origPos % IWNN_CACHE_BLOCK_SIZE;
+		if (mod + static_cast<int>(size) > IWNN_CACHE_BLOCK_SIZE) {
+			sce_paf_memcpy(dst, &tmp[mod], IWNN_CACHE_BLOCK_SIZE - mod);
+			ret = ReadAlignedBlock(fh, tmp, IWNN_CACHE_BLOCK_SIZE);
+			sce_paf_memcpy(dst + (IWNN_CACHE_BLOCK_SIZE - mod), tmp,
+				       mod + size - IWNN_CACHE_BLOCK_SIZE);
+		} else {
+			sce_paf_memcpy(dst, &tmp[mod], size);
+		}
+		fh->pos = origPos + static_cast<int>(size);
 	} else {
-		sce_paf_memcpy(dst, &tmp[mod], size);
+		ret = ReadAlignedBlock(fh, dst, size);
 	}
-	fh->pos = origPos + static_cast<int>(size);
 	return ret;
 }
 

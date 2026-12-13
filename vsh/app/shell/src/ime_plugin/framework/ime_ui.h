@@ -91,7 +91,7 @@ ImeUnitPanel *ImeAddLayeredPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHand
 				 uint32_t layoutId);
 paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *desc,
 				    ImePanelKeyHandler *keyHandler, ImeTextureLoadJob *loadJob);
-void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned);
+bool ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned);
 void ImeDestroyPanelWidgets(ImeUnitPanel *panel);
 void ImeShowPanelWithFocus(ImeUnitPanel *panel);
 void ImeHidePanelWidgets(ImeUnitPanel *panel);

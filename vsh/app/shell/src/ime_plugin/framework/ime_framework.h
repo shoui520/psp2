@@ -6,6 +6,7 @@
 #include <common/shared_ptr.h>
 #include <job/job.h>
 #include <plugin.h>
+#include <inputdevice/inputlistener.h>
 #include <widget/w_plane.h>
 #include <widget/w_scene.h>
 #include <ime/ime.h>
@@ -23,6 +24,22 @@ class ImeUnitPool;
 class ImeUiController;
 class ImeHid;
 class ImeCandidateView;
+
+class ImeFuzzyCharFilter {
+public:
+	explicit ImeFuzzyCharFilter(int layoutMode) : m_layoutMode(layoutMode)
+	{
+	}
+
+	virtual ~ImeFuzzyCharFilter()
+	{
+	}
+
+	virtual void BuildForPreedit(const ImeString &preedit) = 0;
+	virtual void *GetTable() = 0;
+
+	int m_layoutMode;
+};
 
 class ImeDictionaryBase {
 public:
@@ -43,7 +60,7 @@ public:
 	virtual void SetSearchType(uint16_t type) = 0;
 	virtual void SetLimits(uint16_t maxCand, uint16_t maxLen) = 0;
 	virtual void ClearLearningFilter(uint16_t type) = 0;
-	virtual void OnUpdate() {}
+	virtual void OnUpdate() = 0;
 	virtual void Close() = 0;
 
 	uint32_t m_dicId;
@@ -257,7 +274,7 @@ public:
 	ImeServiceOpenParam m_openParam;
 	paf::Plugin *m_plugin;
 	ImeKeyListener m_keyListener;
-	paf::common::SharedPtr<ImeGestureListener> m_gestureListener;
+	paf::common::SharedPtr<paf::inputdevice::InputListener> m_gestureListener;
 	ImeConfigInterface *m_config;
 	int m_state;
 	bool m_allowFocus;

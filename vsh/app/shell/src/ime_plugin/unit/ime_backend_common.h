@@ -81,22 +81,6 @@ static inline int ImeCalcDicModeForInputType(SceUInt32 inputType, bool checkBack
 	return 15;
 }
 
-class ImeFuzzyCharFilter {
-public:
-	explicit ImeFuzzyCharFilter(int layoutMode) : m_layoutMode(layoutMode)
-	{
-	}
-
-	virtual ~ImeFuzzyCharFilter()
-	{
-	}
-
-	virtual void BuildForPreedit(const ImeString &preedit) = 0;
-	virtual void *GetTable() = 0;
-
-	int m_layoutMode;
-};
-
 ImeFuzzyCharFilter *ImeCreateFuzzyFilter(int layoutMode);
 struct ImeJpKanaConverter;
 

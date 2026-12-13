@@ -92,7 +92,11 @@ ImeString::ImeString(const ImeString &other)
 {
 	m_raw[0] = 0;
 	m_raw[1] = 0;
-	uint16_t len = static_cast<uint16_t>(other.Length());
+	const uint16_t *src = other.Data();
+	uint16_t len = 0;
+	if (src != NULL)
+		len = static_cast<uint16_t>(
+			sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(src), other.m_capacity));
 	Clear();
 	m_capacity = len;
 	size_t bytes = 2u * (len + 1u);

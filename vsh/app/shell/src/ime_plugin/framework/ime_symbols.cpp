@@ -33,12 +33,15 @@ ImeSymbolsLoadJobItem::~ImeSymbolsLoadJobItem()
 
 int ImeSymbolsLoadJobItem::Run()
 {
-	m_symbols->m_mutex.Lock();
-	if (m_symbols->LoadFromFile() < 0)
-		m_symbols->LoadFromResource();
-	m_symbols->m_loaded = true;
-	m_symbols->m_mutex.Unlock();
-	return 0;
+	if (IsCanceled())
+		return 0;
+	ImeSymbols *sym = m_symbols;
+	sym->m_mutex.Lock();
+	if (sym->LoadFromFile() < 0)
+		sym->LoadFromResource();
+	sym->m_loaded = true;
+	sym->m_mutex.Unlock();
+	return 1;
 }
 
 void ImeSymbolsLoadJobItem::Finish(int result)
@@ -48,8 +51,9 @@ void ImeSymbolsLoadJobItem::Finish(int result)
 
 void ImeSymbols::StartLoad()
 {
+	ImeCandidateView *view = ImeGetCandidateView();
 	paf::common::SharedPtr<paf::job::JobItem> job(new (ImeGetHeap()) ImeSymbolsLoadJobItem(this));
-	ImeGetFramework()->GetSetupJobQueue()->Enqueue(job);
+	view->GetSetupJobQueue()->Enqueue(job);
 }
 
 int ImeSymbols::Save()
@@ -134,7 +138,7 @@ int ImeSymbols::LoadFromResource()
 int ImeSymbols::LoadFromFile()
 {
 	char path[128];
-	int32_t err = 0;
+	int32_t err;
 
 	sce_paf_strncpy(path, s_userDicDir, sizeof(path));
 	sce_paf_strncat(path, s_symbolsFile, sizeof(path));
@@ -144,15 +148,20 @@ int ImeSymbols::LoadFromFile()
 		return err;
 
 	uint32_t fileSize = (uint32_t)file->GetFileSize();
-	uint32_t magic = 0;
-	if (file->Read(&magic, sizeof(magic)) != (int)sizeof(magic) || magic != 0x21454353u) {
+	uint32_t magic;
+	if (file->Read(&magic, sizeof(magic)) != (int)sizeof(magic)) {
+		file->Close();
+		return -2146433152;
+	}
+	if (magic != 0x21454353u) {
 		file->Close();
 		return -2146433152;
 	}
 
 	uint32_t dataBytes = (fileSize - 4) & ~7u;
 	uint32_t count = (fileSize - 4) >> 3;
-	ImeSymbolEntry *buf = ImeAllocPodArray<ImeSymbolEntry>(count, ImeGetHeap());
+	ImeSymbolEntry *buf = static_cast<ImeSymbolEntry *>(
+		ScePafStdc_3CF19248(dataBytes, ImeGetHeap()));
 	if (buf == NULL) {
 		file->Close();
 		return -2146433118;
@@ -177,22 +186,19 @@ int ImeSymbols::TouchSymbol(const uint16_t *ch)
 	if (!m_loaded || m_entries == NULL || ch == NULL || ch[0] == 0)
 		return 0;
 
-	uint16_t foundIdx = 0;
-	for (uint16_t i = 0; i < m_count; i++) {
-		if (m_entries[i].ch[0] == ch[0] && m_entries[i].ch[1] == ch[1]) {
-			ImeSymbolEntry entry = m_entries[i];
-			entry.used = 1;
+	int foundIdx = 0;
+	for (ImeSymbolEntry *p = m_entries; foundIdx < m_count; ++foundIdx, ++p) {
+		if (p->ch[0] == ch[0] && p->ch[1] == ch[1]) {
+			p->used = 1;
 			if (foundIdx > 0) {
+				ImeSymbolEntry entry = m_entries[foundIdx];
 				sce_paf_memmove(&m_entries[1], &m_entries[0],
 						(size_t)foundIdx * sizeof(ImeSymbolEntry));
 				m_entries[0] = entry;
-			} else {
-				m_entries[0].used = 1;
 			}
 			m_dirty = true;
 			return 1;
 		}
-		foundIdx++;
 	}
 	return 0;
 }

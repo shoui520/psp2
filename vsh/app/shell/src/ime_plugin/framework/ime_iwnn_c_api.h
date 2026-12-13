@@ -24,7 +24,7 @@ struct ImeIwnnPrefetchState {
 };
 
 int ImeIwnnFileGetHandleSize(const char *path);
-struct ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, int flags, void *mem);
+struct ImeIwnnFileHandle *ImeIwnnFileOpen(const char *path, const char *mode, void *mem);
 int ImeIwnnFileSeek(struct ImeIwnnFileHandle *fh, int offset);
 int ImeIwnnFileRead(struct ImeIwnnFileHandle *fh, void *dst, int size);
 int ImeIwnnFilePrefetchBlock(struct ImeIwnnPrefetchState *state);

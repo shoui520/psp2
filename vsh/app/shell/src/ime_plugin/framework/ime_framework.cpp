@@ -257,7 +257,7 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 
 	if (justPressed != 0) {
 		m_pendingKeys = justPressed;
-		if ((justPressed & 0xFFFFEFFFu) != 0 && fw->IsOpen()) {
+		if ((justPressed & 0xFFFFEFFFu) != 0 && fw->IsKeyInputActive()) {
 			ImeUnitEvent ev;
 			ev.type = 0x10014;
 			ev.code = 0;
@@ -303,13 +303,14 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 		return;
 
 	paf::ui::Environment *env = fw->m_scene->m_env;
-	if (env->m_top_modal_widget != NULL &&
-	    fw->m_scene->FindChild(env->m_top_modal_widget, 0) == NULL)
+	if (env->m_focus_enabled &&
+	    (env->m_focus_cursor.m_target == NULL ||
+	     fw->m_scene->FindChild(env->m_focus_cursor.m_target, 0) == NULL))
 		return;
 
 	if (acceptPressed != 0) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		if (!ImeGetFramework()->CheckSdkVersion()) {
+		if (!ImeGetCandidateView()->CanClosePanel()) {
 			ImeUnitEvent ev;
 			ev.type = 0x10003;
 			ev.code = 0;
@@ -389,7 +390,7 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 		}
 	}
 
-	if (cancelPressed != 0 && !m_touching && fw->GetEnterLabel() != 259) {
+	if (cancelPressed != 0 && !m_touching && fw->GetInputType() != 259) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
 		ImeUnitEvent ev;
 		ev.type = 0x10006;
@@ -422,13 +423,19 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 			return;
 	}
 
-	if (enterFlag != 0 && dpadUDLR != 0 && fw->GetEnterLabel() != 259 &&
-	    fw->QueryState(7) == 0) {
-		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
-		fw->OnClear();
-		return;
+	if (enterFlag != 0) {
+		if (dpadUDLR != 0 && fw->GetInputType() != 259 && fw->QueryState(7) == 0) {
+			paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
+			fw->OnClear();
+			return;
+		}
+		if (fw->GetInputType() != 259) {
+			paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
+			fw->OnCaretMove(0);
+			return;
+		}
 	}
-	if (cancelFlag != 0 && fw->GetEnterLabel() != 259) {
+	if (cancelFlag != 0 && fw->GetInputType() != 259) {
 		paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
 		fw->OnCaretMove(1);
 		return;
@@ -480,8 +487,6 @@ ImeFramework::ImeFramework(paf::Plugin *plugin)
 	  m_uiController(NULL), m_candidateView(NULL), m_hidKeyboard(NULL),
 	  m_dummyFocusPlane(NULL), m_lastKeyMask(0)
 {
-	m_candidateLists[0] = NULL;
-	m_candidateLists[1] = NULL;
 	ImeResource::Create(plugin, true);
 }
 
@@ -567,12 +572,12 @@ void ImeFramework::Start()
 	void *iwnnWork = m_dicHeap->sce_paf_memalign(0x40u, workBufSize);
 	ImeIwnnFileInitPool(iwnnWork, static_cast<int>(workBufSize));
 	m_symbols->StartLoad();
+	m_preedit.Reserve(30);
 
 	paf::common::SharedPtr<ImeGestureListener> listener(
 		new (ImeGetHeap()) ImeGestureListener(this));
 	m_gestureListener = listener;
-	paf::common::SharedPtr<paf::inputdevice::InputListener> inputRef(m_gestureListener);
-	paf::inputdevice::AddInputListener(inputRef);
+	paf::inputdevice::AddInputListener(m_gestureListener);
 
 	paf::Plugin::Argument argConfig = m_plugin->GetArg("config", NULL);
 	ImeConfigInterface *cfg = reinterpret_cast<ImeConfigInterface *>(
@@ -641,14 +646,18 @@ void ImeFramework::Stop()
 	m_finalizeJobQueue =
 		new (g_imeHeap) paf::job::JobQueue("SceImeFinalizeJobQueue", NULL);
 
-	paf::common::SharedPtr<paf::job::JobItem> delPred(
-		new (g_imeHeap) ImeJobQueueDeleteJobItem(m_predictionJobQueue));
-	m_finalizeJobQueue->Enqueue(delPred);
+	{
+		paf::common::SharedPtr<paf::job::JobItem> delPred(
+			new (g_imeHeap) ImeJobQueueDeleteJobItem(m_predictionJobQueue));
+		m_finalizeJobQueue->Enqueue(delPred);
+	}
 	m_predictionJobQueue = NULL;
 
-	paf::common::SharedPtr<paf::job::JobItem> delSetup(
-		new (g_imeHeap) ImeJobQueueDeleteJobItem(m_setupJobQueue));
-	m_finalizeJobQueue->Enqueue(delSetup);
+	{
+		paf::common::SharedPtr<paf::job::JobItem> delSetup(
+			new (g_imeHeap) ImeJobQueueDeleteJobItem(m_setupJobQueue));
+		m_finalizeJobQueue->Enqueue(delSetup);
+	}
 	m_setupJobQueue = NULL;
 
 	if (m_hidKeyboard != NULL) {
@@ -656,8 +665,7 @@ void ImeFramework::Stop()
 		m_hidKeyboard = NULL;
 	}
 
-	paf::common::SharedPtr<paf::inputdevice::InputListener> inputRef(m_gestureListener);
-	paf::inputdevice::DelInputListener(inputRef);
+	paf::inputdevice::DelInputListener(m_gestureListener);
 	m_gestureListener.reset();
 
 	if (m_scene != NULL) {
@@ -673,23 +681,13 @@ void ImeFramework::Stop()
 		m_dummyFocusPlane = NULL;
 	}
 
-	m_symbols->Flush();
-	m_symbols->Destroy();
+	m_preedit.Clear();
 	ImeUiFinalize();
 	ImeResource::Destroy();
 }
 
 void ImeFramework::Destroy()
 {
-	if (m_finalizeJobQueue != NULL) {
-		m_finalizeJobQueue->WaitEmpty();
-		delete m_finalizeJobQueue;
-		m_finalizeJobQueue = NULL;
-	}
-
-	delete m_symbols;
-	m_symbols = NULL;
-
 	for (int i = 0; i < 2; ++i) {
 		delete m_candidateLists[i];
 		m_candidateLists[i] = NULL;
@@ -799,26 +797,8 @@ void ImeFramework::OnCaretMove(int dir)
 	if (m_state != 1 || m_uiController->IsBusy() || !m_enableKeyInput)
 		return;
 
-	if (dir == 2) {
-		if (GetPreedit()->IsEmpty()) {
-			if (m_currentUnit->m_started)
-				m_currentUnit->m_ui->OnOpen();
-			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_UP);
-		}
-		return;
-	}
-	if (dir == 3) {
-		if (GetPreedit()->IsEmpty()) {
-			if (m_currentUnit->m_started)
-				m_currentUnit->m_ui->OnOpen();
-			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_DOWN);
-		}
-		return;
-	}
-	if (dir < 0 || dir > 1)
-		return;
-
-	if (dir == 0) {
+	switch (dir) {
+	case 0:
 		if (GetPreedit()->IsEmpty()) {
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
@@ -829,25 +809,25 @@ void ImeFramework::OnCaretMove(int dir)
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
 			return;
-		} else if (m_currentUnit->m_ui->HasActiveSelection()) {
-			if (m_currentUnit->m_started)
-				m_currentUnit->m_ui->OnOpen();
-			return;
-		} else {
+		} else if (!m_currentUnit->m_ui->HasActiveSelection()) {
 			CommitCurrent();
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnPreeditSubmitted();
+		} else {
+			if (m_currentUnit->m_ui->HasActiveSelection() && m_currentUnit->m_started)
+				m_currentUnit->m_ui->OnOpen();
+			return;
 		}
 		m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_LEFT);
-	} else {
+		break;
+	case 1:
 		if (GetPreedit()->IsEmpty()) {
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnOpen();
 			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_RIGHT);
 			return;
 		}
-		uint32_t len = GetPreedit()->Length();
-		if (m_caret < len) {
+		if (m_caret < GetPreedit()->Length()) {
 			++m_caret;
 			m_keyListener.SendEvent(SCE_IME_VSH_EVENT_UPDATE_PREEDIT, m_preedit.Data(),
 						m_caret);
@@ -855,15 +835,33 @@ void ImeFramework::OnCaretMove(int dir)
 				m_currentUnit->m_ui->OnOpen();
 			return;
 		}
-		if (!m_currentUnit->m_ui->HasActiveSelection()) {
+		if (m_caret == GetPreedit()->Length() &&
+		    !m_currentUnit->m_ui->HasActiveSelection()) {
 			CommitCurrent();
 			if (m_currentUnit->m_started)
 				m_currentUnit->m_ui->OnPreeditSubmitted();
 			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_RIGHT);
 			return;
 		}
-		if (m_currentUnit->m_started)
+		if (m_currentUnit->m_ui->HasActiveSelection() && m_currentUnit->m_started)
 			m_currentUnit->m_ui->OnOpen();
+		break;
+	case 2:
+		if (GetPreedit()->IsEmpty()) {
+			if (m_currentUnit->m_started)
+				m_currentUnit->m_ui->OnOpen();
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_UP);
+		}
+		break;
+	case 3:
+		if (GetPreedit()->IsEmpty()) {
+			if (m_currentUnit->m_started)
+				m_currentUnit->m_ui->OnOpen();
+			m_keyListener.SendSimpleEvent(SCE_IME_VSH_EVENT_CARET_DOWN);
+		}
+		break;
+	default:
+		break;
 	}
 }
 
@@ -894,6 +892,7 @@ int ImeFramework::SetPreedit(const uint16_t *str)
 
 int ImeFramework::SetPreeditStr(const ImeString &str)
 {
+	str.Length();
 	return UpdatePreedit(str, str.Length());
 }
 
@@ -957,13 +956,11 @@ int ImeFramework::InsertPreeditString(const uint16_t *str, uint8_t moveCaret)
 	if (newLen > m_preedit.m_capacity)
 		return 0x801007A3;
 
-	uint16_t *data = m_preedit.Data();
 	for (uint32_t i = newLen - 1; i >= m_caret + addLen; --i)
-		data[i] = data[i - addLen];
+		m_preedit.Data()[i] = m_preedit.Data()[i - addLen];
 
-	data = m_preedit.Data();
 	for (size_t i = 0; i < addLen; ++i)
-		data[m_caret + i] = str[i];
+		m_preedit.Data()[m_caret + i] = str[i];
 
 	if (moveCaret != 0)
 		m_caret += static_cast<uint32_t>(addLen);
@@ -1076,12 +1073,14 @@ int ImeFramework::LoadUnitDictionary(ImeDictionaryBase **outDic, int dicId, int 
 	}
 
 	ImeDictionaryBase *loaded = NULL;
+	m_dicHeap->GetFreeSize();
 	int err = ImeOpenDictionaryInstance(&loaded, m_dicHeap, dicId, 0, reqFlags, mode);
 	if (err < 0) {
 		if (mode == 8)
 			OnDicReload1();
 		else
 			OnDicReload2();
+		m_dicHeap->GetFreeSize();
 		err = ImeOpenDictionaryInstance(&loaded, m_dicHeap, dicId, 0, reqFlags, mode);
 		if (err < 0) {
 			*outDic = NULL;
@@ -1460,8 +1459,7 @@ void ImeFramework::SwitchUnit(ImeUnit *unit)
 
 	m_currentUnit = unit;
 	unit->Activate();
-	if (m_config != NULL)
-		m_config->SetLastUnit(static_cast<int>(unit->m_ui->m_lang.value));
+	m_config->SetLastUnit(static_cast<int>(unit->m_ui->m_lang.value));
 
 	paf::common::SharedPtr<paf::job::JobItem> job(
 		new (g_imeHeap) ImeUnitPreparationJobItem(this, unit));
@@ -1500,11 +1498,11 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 	m_allowFocus = allowFocus;
 	m_enableKeyInput = true;
 	m_focusShown = true;
-	m_candidateView->HideKeyboardToggleButton();
+	m_candidateView->ClearEntries();
 
 	m_unitPool->BuildSupportedUnits(param->supportedLanguages, param->languagesForced,
 					param->type, config);
-	m_hidKeyboard->m_keyboard.Prepare(config, this);
+	m_hidKeyboard->m_keyboard.Prepare(m_config, this);
 
 	/* a keyboard typed recently: open in the keyboard's language */
 	bool hidActive = m_hidKeyboard->IsRecentEvent();
@@ -1533,7 +1531,7 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 
 	const ImeLanguageDescriptor &resolved = m_unitPool->ResolveLanguage(activeReq);
 	if (resolved.GetLanguageId() != 0)
-		config->SetLastUnit(static_cast<int>(resolved.value));
+		m_config->SetLastUnit(static_cast<int>(resolved.value));
 
 	ImeLanguageDescriptor prevLang(0);
 	if (m_currentUnit != NULL)
@@ -1825,7 +1823,8 @@ int ImeFramework::RequestUnitChange(const ImeLanguageDescriptor &lang)
 void ImeFramework::OnHidKeyEvent(const void *event)
 {
 	const ImeHidKeyEvent *ev = static_cast<const ImeHidKeyEvent *>(event);
-	if (m_currentUnit == NULL || m_uiController == NULL || m_hidKeyboard == NULL)
+	ImeUnit *unit = m_currentUnit;
+	if (unit == NULL || m_uiController == NULL || m_hidKeyboard == NULL)
 		return;
 	if (m_uiController->IsBusy())
 		return;
@@ -1834,13 +1833,14 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 
 	if (m_hidKeyboard->m_keyboard.HasKeyboard()) {
 		if (!m_keyboardActive) {
+			ImeUnitUi *ui = unit->m_ui;
 			m_keyboardActive = true;
-			m_currentUnit->m_ui->UpdateCandidateLayout(1);
+			ui->UpdateCandidateLayout(1);
 		}
 		m_focusShown = false;
 	}
 
-	if (m_hidKeyboard->IsKeymapEnabled() &&
+	if (m_hidKeyboard->IsKeymapEnabled() == true &&
 	    m_currentUnit->m_ui->GetInputMethodMode() == 1) {
 		ImeUnitEvent unitEv;
 		unitEv.type = 0x10049;
@@ -1857,9 +1857,9 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 	}
 
 	if (ev->keyAction == 0) {
-		ImeUnitEvent unitEv;
 		if ((ev->keyFlags & 0x40) != 0 ||
 		    (ev->charCode != -1 && ev->charCode != 0)) {
+			ImeUnitEvent unitEv;
 			unitEv.type = 0x10001;
 			unitEv.code = 0;
 			unitEv.mode = 1;
@@ -1869,10 +1869,14 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 			m_currentUnit->PushUnitEvent(&unitEv);
 
 			unitEv.type = static_cast<SceUInt32>(ev->imeKeyCode);
+			unitEv.code = 0;
 			unitEv.mode = 2;
+			unitEv.option = 0;
+			unitEv.state = 2;
 			unitEv.flags = 0;
 			m_currentUnit->PushUnitEvent(&unitEv);
 		} else {
+			ImeUnitEvent unitEv;
 			unitEv.type = static_cast<SceUInt32>(ev->imeKeyCode);
 			unitEv.code = 0;
 			unitEv.mode = 1;
@@ -1881,12 +1885,17 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 			unitEv.flags = 1;
 			m_currentUnit->PushUnitEvent(&unitEv);
 
+			unitEv.type = static_cast<SceUInt32>(ev->imeKeyCode);
+			unitEv.code = 0;
 			unitEv.mode = 2;
+			unitEv.option = 0;
+			unitEv.state = 2;
 			unitEv.flags = 0;
 			m_currentUnit->PushUnitEvent(&unitEv);
 		}
 
 		if (ev->charCode != -1 && ev->charCode != 0) {
+			ImeUnitEvent unitEv;
 			unitEv.type = static_cast<SceUInt32>(ev->charCode);
 			unitEv.code = 0;
 			unitEv.mode = 1;
@@ -1895,7 +1904,11 @@ void ImeFramework::OnHidKeyEvent(const void *event)
 			unitEv.flags = 1;
 			m_currentUnit->PushUnitEvent(&unitEv);
 
+			unitEv.type = static_cast<SceUInt32>(ev->charCode);
+			unitEv.code = 0;
 			unitEv.mode = 2;
+			unitEv.option = 0;
+			unitEv.state = 2;
 			unitEv.flags = 0;
 			m_currentUnit->PushUnitEvent(&unitEv);
 		}

@@ -328,10 +328,17 @@ static const SceUInt32 s_rowEndsNumPadFull[11] = {
 	0x37, 0x38, 0x39, 0x2D, 0x2F, 0xFF17, 0xFF18, 0xFF19, 0xFF0D, 0xFF0F, 0,
 };
 
-static const SceUInt32 s_rowEndsDigitsComma[5] = { 0x31, 0x32, 0x33, 0x2C, 0 };
-static const SceUInt32 s_rowEndsDigitsSemi[5] = { 0x31, 0x32, 0x33, 0x3B, 0 };
-static const SceUInt32 s_rowEndsDigitsDash1[5] = { 0x31, 0x32, 0x33, 0x2D, 0 };
-static const SceUInt32 s_rowEndsDigitsDash2[5] = { 0x31, 0x32, 0x33, 0x2D, 0 };
+static const SceUInt32 s_rowEndsDigitsCommaDash[6] = { 0x31, 0x32, 0x33, 0x2C, 0x2D, 0 };
+static const SceUInt32 s_rowEndsDigitsSemiDash[6] = { 0x31, 0x32, 0x33, 0x3B, 0x2D, 0 };
+static const SceUInt32 s_rowEndsDigitsOnly[4] = { 0x31, 0x32, 0x33, 0 };
+
+static ImeButton *GetPanelButtonAt(const ImeUnitPanel *panel, int32_t index)
+{
+	if (panel->m_rootWidget->GetChild(index) != NULL &&
+	    panel->m_rootWidget->GetChild(index)->IsInherit("imeButton"))
+		return static_cast<ImeButton *>(panel->m_rootWidget->GetChild(index));
+	return NULL;
+}
 
 class ImeTexturePrefetchJob : public paf::job::JobItem {
 public:
@@ -508,22 +515,22 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 		break;
 	case 13:
 		links = s_linksNumber2;
-		rowEnds = s_rowEndsDigitsDash1;
+		rowEnds = s_rowEndsDigitsCommaDash;
 		break;
 	case 14:
 		links = s_linksNumber4;
-		rowEnds = s_rowEndsDigitsComma;
+		rowEnds = s_rowEndsDigitsOnly;
 		break;
 	case 15:
 		links = s_linksNumber3;
-		rowEnds = s_rowEndsDigitsDash2;
+		rowEnds = s_rowEndsDigitsSemiDash;
 		break;
 	case 16:
 		links = s_linksPinPad;
-		rowEnds = s_rowEndsDigitsSemi;
+		rowEnds = s_rowEndsDigitsOnly;
 		break;
 	case 17:
-		links = NULL;
+		links = s_linksPinPad;
 		rowEnds = NULL;
 		break;
 	default:
@@ -612,7 +619,8 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 					okBtn->SetFocusDirectionWidget(
 						3, ImeFindPanelButton(panel, 0x20));
 				}
-
+			}
+			if (ImeFindPanelButton(panel, 0x10600) == NULL) {
 				ImeButton *slashKey = ImeFindPanelButton(panel, 0x2F);
 				if (slashKey == NULL)
 					slashKey = ImeFindPanelButton(panel, 0xFF0F);
@@ -671,9 +679,8 @@ static int SelectBestFocusButton(ImeUnitPanel *panel)
 	int found = 0;
 	int32_t count = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	for (int32_t i = 0; i < count; ++i) {
-		paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-		if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
-			ImeButton *btn = static_cast<ImeButton *>(child);
+		ImeButton *btn = GetPanelButtonAt(panel, i);
+		if (btn != NULL) {
 			int score = btn->ScoreInitialFocusButton();
 			if (g_bestFocusScore > score) {
 				g_bestFocusScore = score;
@@ -693,8 +700,8 @@ static int SelectBestFocusButton(ImeUnitPanel *panel)
 	}
 
 	if (found == 0) {
-		paf::ui::Widget *firstChild = panel->m_rootWidget->GetChild(0);
-		if (firstChild != NULL && firstChild->IsInherit(ImeButton::TypeName())) {
+		ImeButton *firstChild = GetPanelButtonAt(panel, 0);
+		if (firstChild != NULL) {
 			firstChild->SetFocus(
 				static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
 			return 1;
@@ -727,12 +734,14 @@ int ImeTextureLoadJob::Run()
 			break;
 		}
 		ImeButton *btn = *it;
-		paf::intrusive_ptr<paf::graph::Surface> surf =
-			ImeResource::GetInstance()->GetTexture(btn->m_desc.bgTexId);
-		btn->m_deferredSurface = surf;
+		{
+			paf::intrusive_ptr<paf::graph::Surface> surf =
+				ImeResource::GetInstance()->GetTexture(btn->m_desc.bgTexId);
+			btn->m_deferredSurface = surf;
+		}
 
 		m_readyMutex.Lock();
-		m_ready.push_back(btn);
+		m_ready.push_back(*it);
 		m_readyMutex.Unlock();
 		m_cancelMutex.Unlock();
 	}
@@ -749,8 +758,8 @@ void ImeTextureLoadJob::Finish(int result)
 	     it != m_ready.end();) {
 		m_readyMutex.Lock();
 		ImeButton *btn = *it;
-		it = m_ready.erase(it);
 		btn->ApplyDeferredTexture(true);
+		m_ready.erase(it++);
 		m_readyMutex.Unlock();
 	}
 }
@@ -760,20 +769,18 @@ void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event 
 {
 	(void)self;
 	ImeButton *btn = static_cast<ImeButton *>(userdata);
-	if (btn == NULL)
-		return;
 
 	uint32_t keycode = btn->m_desc.keyCode;
 	int repeatState = (ImeGetFramework()->QueryState(6) != 0) ? 28 : 27;
 	if (static_cast<uint8_t>(e->GetDetail()) == repeatState && type != 0x10000008) {
 		ImeUnitEventListener *listener =
-			static_cast<ImeUnitEventListener *>(ImeGetFramework()->m_currentUnit);
+			ImeCandidateView::GetInstance()->m_unitListener;
 		if (listener != NULL) {
 			g_lastFocusBoxCenter = btn->GetHitBoxCenter();
 			g_lastFocusBoxSize = btn->GetHitBoxSize(0);
 			g_focusTargetKeyCode = keycode;
 
-			bool hasSound = (static_cast<int8_t>(btn->m_desc.flags >> 24) != -1);
+			bool hasSound = (btn->m_desc.bits.seId != -1);
 			ImeUnitEvent unitEv;
 			unitEv.type = keycode;
 			unitEv.code = 0;
@@ -783,7 +790,12 @@ void ImeButtonEventHandler(int32_t type, paf::ui::Handler *self, paf::ui::Event 
 			unitEv.flags = hasSound ? 1 : 0;
 			listener->PushUnitEvent(&unitEv);
 
+			unitEv.type = keycode;
+			unitEv.code = 0;
 			unitEv.mode = 2;
+			unitEv.option = 0;
+			unitEv.state = 1;
+			unitEv.flags = hasSound ? 1 : 0;
 			listener->PushUnitEvent(&unitEv);
 		}
 	}
@@ -797,8 +809,8 @@ void ImeFlushPanelQueue(ImeUnitPanel *panel)
 		     it != job->m_ready.end();) {
 			job->m_readyMutex.Lock();
 			ImeButton *btn = *it;
-			it = job->m_ready.erase(it);
 			btn->ApplyDeferredTexture(true);
+			job->m_ready.erase(it++);
 			job->m_readyMutex.Unlock();
 		}
 	}
@@ -814,7 +826,7 @@ void ImePrefetchPanelTextures(ImeUnitPanel *panel, paf::job::JobQueue *queue)
 	queue->Enqueue(sp);
 }
 
-void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
+bool ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 {
 	ImeCandidateView *cand = ImeGetCandidateView();
 	paf::ui::Widget *rootWidget = new (ImeGetHeap()) paf::ui::Widget(
@@ -826,31 +838,27 @@ void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 	if (!focusAssigned)
 		g_bestFocusScore = 0x7FFFFFFE;
 
-	for (uint16_t i = 0; i < panel->m_keyCount; ++i) {
-		const ImeKeyDesc &src = panel->m_keys[i];
+	for (int i = 0; i < static_cast<int>(panel->m_keyCount); ++i) {
 		paf::ui::Widget *created = NULL;
 		if (panel->m_filter != NULL) {
 			ImeKeyDesc filtered;
-			if (panel->m_filter->FilterKey(&filtered, &src))
-				created = ImeCreateKeyWidget(panel->m_rootWidget, &filtered,
-							     panel->m_keyHandler, loadJob);
-			else
+			if (!panel->m_filter->FilterKey(&filtered, &panel->m_keys[i]))
 				continue;
+			created = ImeCreateKeyWidget(panel->m_rootWidget, &filtered,
+						     panel->m_keyHandler, loadJob);
 		} else {
-			created = ImeCreateKeyWidget(panel->m_rootWidget, &src,
+			ImeKeyDesc copy = panel->m_keys[i];
+			created = ImeCreateKeyWidget(panel->m_rootWidget, &copy,
 						     panel->m_keyHandler, loadJob);
 		}
 
-		if (created != NULL) {
-			if (created->m_focused)
-				focusAssigned = true;
-			created->m_hit_detect_mode = 2;
-			created->m_hit_detect_b_mode = 2;
-		}
+		if (created->m_focused)
+			focusAssigned = true;
+		created->m_hit_detect_mode = 2;
+		created->m_hit_detect_b_mode = 2;
 
-		paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-		if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
-			ImeButton *btn = static_cast<ImeButton *>(child);
+		ImeButton *btn = GetPanelButtonAt(panel, i);
+		if (btn != NULL) {
 			for (int p = 0; p < 2; ++p) {
 				if (btn->m_desc.keyCode == g_touchTracker.m_ports[p].buttonCode)
 					btn->SetPressedVisual(true);
@@ -858,10 +866,8 @@ void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 		}
 	}
 
-	if (panel->m_nextPanel != NULL) {
-		ImeBuildPanelTree(panel->m_nextPanel, focusAssigned);
-		focusAssigned = true;
-	}
+	if (panel->m_nextPanel != NULL)
+		focusAssigned = ImeBuildPanelTree(panel->m_nextPanel, focusAssigned);
 
 	SetupPanelLinksAndListeners(panel);
 
@@ -874,18 +880,17 @@ void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 		}
 	}
 
-	if (loadJob != NULL && loadJob->m_pendingCount >= 4) {
+	if (loadJob->m_pendingCount >= 4) {
 		paf::common::SharedPtr<ImeTextureLoadJob> sp(loadJob);
 		panel->m_loadJob = sp;
-		paf::job::JobQueue *jq = cand->GetPredictionJobQueue();
+		paf::job::JobQueue *jq = cand->GetSetupJobQueue();
 		paf::common::SharedPtr<paf::job::JobItem> jobSp(sp);
 		jq->Enqueue(jobSp);
 	} else {
 		int32_t childCount = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 		for (int32_t i = 0; i < childCount; ++i) {
-			paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-			if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
-				ImeButton *btn = static_cast<ImeButton *>(child);
+			ImeButton *btn = GetPanelButtonAt(panel, i);
+			if (btn != NULL) {
 				btn->m_deferredSurface =
 					ImeResource::GetInstance()->GetTexture(btn->m_desc.bgTexId);
 				btn->ApplyDeferredTexture(false);
@@ -896,17 +901,18 @@ void ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 	}
 
 	ImeSetAbortEventLoop(true);
+	return focusAssigned;
 }
 
 void ImeDestroyPanelWidgets(ImeUnitPanel *panel)
 {
-	if (panel->m_loadJob.get() != NULL)
+	if (panel->m_loadJob.get() != NULL) {
 		panel->m_loadJob->Cancel();
-	panel->m_loadJob.reset();
-	if (panel->m_rootWidget != NULL) {
-		panel->m_rootWidget->DestroyWidget();
-		panel->m_rootWidget = NULL;
+		panel->m_loadJob.reset();
 	}
+	panel->m_loadJob.reset();
+	panel->m_rootWidget->DestroyWidget();
+	panel->m_rootWidget = NULL;
 	if (panel->m_nextPanel != NULL)
 		ImeDestroyPanelWidgets(panel->m_nextPanel);
 }
@@ -968,9 +974,9 @@ void ImeForEachPanelButton(ImeUnitPanel *panel, ImePanelButtonVisitorBase *visit
 {
 	int32_t count = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	for (int32_t i = 0; i < count; ++i) {
-		paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-		if (child != NULL && child->IsInherit(ImeButton::TypeName()))
-			visitor->Visit(static_cast<ImeButton *>(child), userData);
+		ImeButton *btn = GetPanelButtonAt(panel, i);
+		if (btn != NULL)
+			visitor->Visit(btn, userData);
 	}
 	if (panel->m_nextPanel != NULL)
 		ImeForEachPanelButton(panel->m_nextPanel, visitor, userData);
@@ -978,17 +984,14 @@ void ImeForEachPanelButton(ImeUnitPanel *panel, ImePanelButtonVisitorBase *visit
 
 bool ImeHasPanelButtonCode(const ImeUnitPanel *panel, int keyCode)
 {
+	int32_t count = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	if (keyCode >= 65586 && keyCode < 65636)
 		return true;
 
-	int32_t count = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	for (int32_t i = 0; i < count; ++i) {
-		paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-		if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
-			ImeButton *btn = static_cast<ImeButton *>(child);
-			if (static_cast<int>(btn->m_desc.keyCode) == keyCode)
-				return true;
-		}
+		ImeButton *btn = GetPanelButtonAt(panel, i);
+		if (btn != NULL && static_cast<int>(btn->m_desc.keyCode) == keyCode)
+			return true;
 	}
 	if (panel->m_nextPanel != NULL)
 		return ImeHasPanelButtonCode(panel->m_nextPanel, keyCode);

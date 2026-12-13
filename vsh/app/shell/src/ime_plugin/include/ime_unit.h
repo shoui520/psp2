@@ -110,6 +110,10 @@ struct ImeLanguageDescriptor {
 	{
 	}
 
+	ImeLanguageDescriptor(const ImeLanguageDescriptor &other) : value(other.value)
+	{
+	}
+
 	static ImeLanguageDescriptor Build(SceUInt64 languages, SceUInt32 inputMethod,
 					   SceUInt32 subMode);
 
@@ -219,7 +223,14 @@ public:
 };
 
 struct ImeKeyDesc {
-	uint32_t flags;
+	union {
+		uint32_t flags;
+		struct {
+			uint16_t keyFlags;
+			uint8_t attrFlags;
+			int8_t seId;
+		} bits;
+	};
 	uint32_t keyCode;
 	uint32_t labelTexId;
 	int16_t x;

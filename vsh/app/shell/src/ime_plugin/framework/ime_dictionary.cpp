@@ -29,7 +29,14 @@ struct ImeDicDescriptor {
 	const char *const *extAddDics;
 };
 
-static const char *const s_extCommonDics[4] = {
+static const char *const s_extDaDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extDeDics[4] = {
 	"njubase1.a",
 	"njubase2.a",
 	"njubase3.a",
@@ -52,7 +59,90 @@ static const char *const s_extEnGbDics[5] = {
 	NULL,
 };
 
-static const char *const s_extJaKoDics[3] = {
+static const char *const s_extEsDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extFrDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extItDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extNlDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extNoDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extPlDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extPtDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extPtBrDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extFiDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extSvDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extRuDics[4] = {
+	"njubase1.a",
+	"njubase2.a",
+	"njubase3.a",
+	NULL,
+};
+
+static const char *const s_extKoDics[3] = {
+	"njubase1.a",
+	"njubase2.a",
+	NULL,
+};
+
+static const char *const s_extJaDics[3] = {
 	"njubase1.a",
 	"njubase2.a",
 	NULL,
@@ -72,23 +162,49 @@ static const char *const s_extZhCnPinyinAddDics[4] = {
 	NULL,
 };
 
-static const char *const s_extZh2AddDics[3] = {
+static const char *const s_extZhHkJyutpingDics[3] = {
+	"njubase1.a",
+	"njubase2.a",
+	NULL,
+};
+
+static const char *const s_extZhHkJyutpingAddDics[3] = {
 	"njubase1.ad1.arz",
 	"njubase2.ad1.arz",
 	NULL,
 };
 
-static const char *const s_extZhCangjieDics[1] = {
+static const char *const s_extZhTwPinyinDics[3] = {
+	"njubase1.a",
+	"njubase2.a",
+	NULL,
+};
+
+static const char *const s_extZhTwPinyinAddDics[3] = {
+	"njubase1.ad1.arz",
+	"njubase2.ad1.arz",
+	NULL,
+};
+
+static const char *const s_extZhTwBopomofoDics[3] = {
+	"njubase1.a",
+	"njubase2.a",
+	NULL,
+};
+
+static const char *const s_extZhTwBopomofoAddDics[3] = {
+	"njubase1.ad1.arz",
+	"njubase2.ad1.arz",
 	NULL,
 };
 
 static const ImeDicDescriptor s_descDa = {
 	10, "DA/DA/", "DA/", NULL, NULL, "njuserl_da.a", "njuserw_da.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extDaDics, NULL
 };
 static const ImeDicDescriptor s_descDe = {
 	4, "DE/regular/", "DE/", "njexyomi.a", NULL, "njuserl_de.a", "njuserw_de.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extDeDics, NULL
 };
 static const ImeDicDescriptor s_descEnUs = {
 	13, "EN/", "EN/", "njyomi.a", NULL, "njuserl_en_us.a", "njuserw_en_us.a",
@@ -100,43 +216,43 @@ static const ImeDicDescriptor s_descEnGb = {
 };
 static const ImeDicDescriptor s_descEs = {
 	5, "ES/ES/", "ES/", "njexyomi.a", NULL, "njuserl_es.a", "njuserw_es.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extEsDics, NULL
 };
 static const ImeDicDescriptor s_descFr = {
 	3, "FR/FR/regular/", "FR/", "njexyomi.a", NULL, "njuserl_fr.a", "njuserw_fr.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extFrDics, NULL
 };
 static const ImeDicDescriptor s_descIt = {
 	1, "IT/IT/", "IT/", "njexyomi.a", NULL, "njuserl_it.a", "njuserw_it.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extItDics, NULL
 };
 static const ImeDicDescriptor s_descNl = {
 	2, "NL/NL/", "NL/", NULL, NULL, "njuserl_nl.a", "njuserw_nl.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extNlDics, NULL
 };
 static const ImeDicDescriptor s_descNo = {
 	9, "NO/NO/", "NO/", NULL, NULL, "njuserl_no.a", "njuserw_no.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extNoDics, NULL
 };
 static const ImeDicDescriptor s_descPl = {
 	7, "PL/PL/", "PL/", NULL, NULL, "njuserl_pl.a", "njuserw_pl.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extPlDics, NULL
 };
 static const ImeDicDescriptor s_descPt = {
 	0, "PT/PT/regular/", "PT/", "njexyomi.a", NULL, "njuserl_pt.a", "njuserw_pt.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extPtDics, NULL
 };
 static const ImeDicDescriptor s_descPtBr = {
 	6, "PT/BR/regular/", "PT/", "njexyomi.a", NULL, "njuserl_pt_br.a", "njuserw_pt_br.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extPtBrDics, NULL
 };
 static const ImeDicDescriptor s_descFi = {
 	11, "FI/FI/", "FI/", NULL, NULL, "njuserl_fi.a", "njuserw_fi.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extFiDics, NULL
 };
 static const ImeDicDescriptor s_descSv = {
 	8, "SV/SV/", "SV/", NULL, NULL, "njuserl_sv.a", "njuserw_sv.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extSvDics, NULL
 };
 static const ImeDicDescriptor s_descTr = {
 	16, "EN/", "EN/", "njyomi.a", NULL, "njuserl_tr.a", "njuserw_tr.a",
@@ -144,15 +260,15 @@ static const ImeDicDescriptor s_descTr = {
 };
 static const ImeDicDescriptor s_descRu = {
 	12, "RU/regular/", "RU/", "njexyomi.a", NULL, "njuserl_ru.a", "njuserw_ru.a",
-	NULL, NULL, NULL, s_extCommonDics, NULL
+	NULL, NULL, NULL, s_extRuDics, NULL
 };
 static const ImeDicDescriptor s_descJa = {
 	14, "JA/16/", "JA/", "njexyomi.a", NULL, "njuserl_ja.a", "njuserw_ja.a",
-	"njtan.a", NULL, "njfzk.a", s_extJaKoDics, NULL
+	"njtan.a", NULL, "njfzk.a", s_extJaDics, NULL
 };
 static const ImeDicDescriptor s_descKo = {
 	15, "KO/", "KO/", "njexyomi.a", NULL, "njuserl_ko.a", "njuserw_ko.a",
-	NULL, NULL, NULL, s_extJaKoDics, NULL
+	NULL, NULL, NULL, s_extKoDics, NULL
 };
 static const ImeDicDescriptor s_descZhCnPinyin = {
 	17, "ZH/CN/pinyin/GB18030/", "ZH/CN/", "njexyomi.a", "njexyomi.ad1",
@@ -162,22 +278,22 @@ static const ImeDicDescriptor s_descZhCnPinyin = {
 static const ImeDicDescriptor s_descZhTwPinyin = {
 	18, "ZH/TW/pinyin/", "ZH/TW/", "njexyomi.a", "njexyomi.ad1",
 	"njuserl_zh_tw_pinyin.a", NULL, "njtan.a", "njtan.ad1.arz", NULL,
-	s_extJaKoDics, s_extZh2AddDics
+	s_extZhTwPinyinDics, s_extZhTwPinyinAddDics
 };
 static const ImeDicDescriptor s_descZhHkJyutping = {
 	21, "ZH/HK/jyutping/", "ZH/HK/", "njexyomi.a", "njexyomi.ad1",
 	"njuserl_zh_hk_jyutping.a", NULL, "njtan.a", "njtan.ad1.arz", NULL,
-	s_extJaKoDics, s_extZh2AddDics
+	s_extZhHkJyutpingDics, s_extZhHkJyutpingAddDics
 };
 static const ImeDicDescriptor s_descZhTwBopomofo = {
 	19, "ZH/TW/bopomofo/", "ZH/TW/", "njexyomi.a", "njexyomi.ad1",
 	"njuserl_zh_tw_bopomofo.a", NULL, "njtan.a", "njtan.ad1.arz", NULL,
-	s_extJaKoDics, s_extZh2AddDics
+	s_extZhTwBopomofoDics, s_extZhTwBopomofoAddDics
 };
 static const ImeDicDescriptor s_descZhTwCangjie = {
 	20, "ZH/TW/cangjie/", "ZH/TW/", NULL, NULL,
 	"njuserl_zh_tw_cangjie.a", NULL, "njcangjie.a.arz", NULL, NULL,
-	s_extZhCangjieDics, NULL
+	NULL, NULL
 };
 
 static const ImeDicDescriptor *const s_dicDescriptors[23] = {
@@ -409,15 +525,14 @@ struct ImeDictionary : public ImeDictionaryBase {
 		: m_learnDirty(false), m_userDirty(false), m_searchType(0x0303),
 		  m_maxCandCount(100), m_maxWordLen(100), m_desc(NULL), m_activeMode(0),
 		  m_statusCallback(NULL), m_heap(heap), m_mutex("SceImeDictionary", 0),
-		  m_prefetchThread(NULL), m_flushThread(NULL), m_readingPtr(NULL)
+		  m_prefetchThread(NULL), m_flushThread(NULL), m_readingPtr(NULL), m_reading(41)
 	{
 		m_dicId = static_cast<uint32_t>(dicId);
 		m_flags = static_cast<uint32_t>(mode);
-		sce_paf_memset(&m_savedDicSet, 0, sizeof(m_savedDicSet));
 		sce_paf_memset(&m_cursor, 0, sizeof(m_cursor));
 		sce_paf_memset(&m_enumState, 0, sizeof(m_enumState));
 		sce_paf_memset(&m_wordResult, 0, sizeof(m_wordResult));
-		m_reading.Reserve(41);
+		sce_paf_memset(&m_savedDicSet, 0, sizeof(m_savedDicSet));
 	}
 
 	virtual ~ImeDictionary();
@@ -450,11 +565,9 @@ struct ImeDictionary : public ImeDictionaryBase {
 				return 0;
 			}
 			tmp.SwapEndian();
-			const uint16_t *p = tmp.Data();
-			while (*p != 0) {
-				if (*p < 0x20u || *p > 0x7Fu)
+			for (int i = 0; tmp.Data()[i] != 0; ++i) {
+				if (tmp.Data()[i] < 0x20u || tmp.Data()[i] > 0x7Fu)
 					return 0;
-				++p;
 			}
 		}
 		return 1;
@@ -478,10 +591,10 @@ struct ImeDictionary : public ImeDictionaryBase {
 		if (handleMem == NULL)
 			return static_cast<int>(0x801007A2u);
 
-		ImeIwnnFileHandle *fh = ImeIwnnFileOpen(path, 0, handleMem);
+		ImeIwnnFileHandle *fh = ImeIwnnFileOpen(path, "r", handleMem);
 		if (fh == NULL) {
 			m_heap->sce_paf_free(handleMem);
-			return static_cast<int>(0x80100780u);
+			return static_cast<int>(0x801007A8u);
 		}
 
 		int hdrSize = ImeIwnnCalcExtHeaderSize(&m_iwnnWork, fh);
@@ -601,7 +714,7 @@ struct ImeDictionary : public ImeDictionaryBase {
 	__attribute__((noinline)) int UnloadAll()
 	{
 		m_mutex.Lock();
-		m_heap->sce_paf_free(m_savedDicSet.keyword);
+		m_heap->sce_paf_free(m_savedDicSet.rHandle[0]);
 
 		for (int i = 0; i < 12; ++i) {
 			IwnnDicInfo *slot = &m_savedDicSet.dic[i];
@@ -942,29 +1055,32 @@ struct ImeDictionary : public ImeDictionaryBase {
 			return static_cast<int>(0x801007ACu);
 		}
 
-		IwnnWordInfo info;
-		sce_paf_memset(&info, 0, sizeof(info));
+		int err;
+		{
+			IwnnWordInfo info;
+			sce_paf_memset(&info, 0, sizeof(info));
 
-		ImeString stemStr(reading.Data(), 40);
-		stemStr.SwapEndian();
-		stemStr.CopyTo(info.stem, 40);
+			ImeString stemStr(reading.Data(), 40);
+			stemStr.SwapEndian();
+			stemStr.CopyTo(info.stem, 40);
 
-		const ImeString &surfSrc = (surface.Length() != 0) ? surface : reading;
-		ImeString yomiStr(surfSrc.Data(), 40);
-		yomiStr.SwapEndian();
-		yomiStr.CopyTo(info.yomi, 40);
+			const ImeString &surfSrc = (surface.Length() != 0) ? surface : reading;
+			ImeString yomiStr(surfSrc.Data(), 40);
+			yomiStr.SwapEndian();
+			yomiStr.CopyTo(info.yomi, 40);
 
-		if ((m_activeMode & 0x20u) != 0)
-			sce_paf_wcsncat(reinterpret_cast<wchar_t *>(info.stem),
-					reinterpret_cast<const wchar_t *>(s_zhPredictTagB), 4);
-		else if ((m_activeMode & 0x10u) != 0)
-			sce_paf_wcsncat(reinterpret_cast<wchar_t *>(info.stem),
-					reinterpret_cast<const wchar_t *>(s_zhPredictTagA), 4);
+			if ((m_activeMode & 0x20u) != 0)
+				sce_paf_wcsncat(reinterpret_cast<wchar_t *>(info.stem),
+						reinterpret_cast<const wchar_t *>(s_zhPredictTagB), 4);
+			else if ((m_activeMode & 0x10u) != 0)
+				sce_paf_wcsncat(reinterpret_cast<wchar_t *>(info.stem),
+						reinterpret_cast<const wchar_t *>(s_zhPredictTagA), 4);
 
-		info.stemAttr = 2;
-		int err = ImeIwnnAddUserWord(&m_iwnnWork, &info, 1, flag ? 1 : 0);
-		if (err >= 0)
-			m_learnDirty = true;
+			info.stemAttr = 2;
+			err = ImeIwnnAddUserWord(&m_iwnnWork, &info, 1, flag);
+			if (err >= 0)
+				m_learnDirty = true;
+		}
 
 		m_mutex.Unlock();
 		return err;
@@ -974,7 +1090,7 @@ struct ImeDictionary : public ImeDictionaryBase {
 	{
 		m_mutex.Lock();
 		IwnnWordResult *wr = static_cast<IwnnWordResult *>(wordResult);
-		int err = ImeIwnnLearnWord(&m_iwnnWork, wr, wr, learned ? 1 : 0);
+		int err = ImeIwnnLearnWord(&m_iwnnWork, wr, wr, learned);
 		if (err >= 0)
 			m_learnDirty = true;
 		m_mutex.Unlock();
@@ -1006,37 +1122,27 @@ struct ImeDictionary : public ImeDictionaryBase {
 
 	virtual int GetNextWord(void *outWord)
 	{
-		m_mutex.Lock();
+		paf::thread::RMutexLock lock(&m_mutex);
 		int res = ImeIwnnNextUserWord(&m_iwnnWork, &m_enumState, &m_wordResult);
-		if (res < 0) {
-			m_mutex.Unlock();
+		if (res < 0)
 			return res;
-		}
-		if (res == 0) {
-			m_mutex.Unlock();
+		if (res == 0)
 			return static_cast<int>(0x80100781u);
-		}
 
-		ImeString stroke(26);
-		ImeString cand(41);
-		int sErr = ImeIwnnGetStroke(&m_iwnnWork, &m_wordResult, stroke.Data(), 52);
-		if (sErr < 0) {
-			m_mutex.Unlock();
-			return sErr;
-		}
-		int cErr = ImeIwnnGetCandidateString(&m_iwnnWork, &m_wordResult, cand.Data(), 82);
-		if (cErr < 0) {
-			m_mutex.Unlock();
+		ImeString cand(26);
+		ImeString stroke(41);
+		int cErr = ImeIwnnGetCandidateString(&m_iwnnWork, &m_wordResult, cand.Data(), 52);
+		if (cErr < 0)
 			return cErr;
-		}
+		int sErr = ImeIwnnGetStroke(&m_iwnnWork, &m_wordResult, stroke.Data(), 82);
+		if (sErr < 0)
+			return sErr;
 
 		IwnnDicWordEntry *entry = static_cast<IwnnDicWordEntry *>(outWord);
-		stroke.SwapEndian();
-		stroke.CopyTo(entry->reading, 25);
 		cand.SwapEndian();
-		cand.CopyTo(entry->word, 25);
-
-		m_mutex.Unlock();
+		cand.CopyTo(entry->reading, 25);
+		stroke.SwapEndian();
+		stroke.CopyTo(entry->word, 25);
 		return 0;
 	}
 
@@ -1050,8 +1156,10 @@ struct ImeDictionary : public ImeDictionaryBase {
 		if (len < 2 || len > 40)
 			return static_cast<int>(0x80100785u);
 
-		uint16_t allowed[12];
-		sce_paf_memcpy(allowed, s_allowedExtraLatinChars, sizeof(allowed));
+		uint16_t allowed[12] = {
+			0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
+			0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
+		};
 		for (const uint16_t *p = reading; *p != 0; ++p) {
 			uint16_t ch = *p;
 			if (ch > 0xFFu && (ch < 0x400u || ch > 0x4FFu) &&
@@ -1096,8 +1204,14 @@ struct ImeDictionary : public ImeDictionaryBase {
 				m_mutex.Unlock();
 				return static_cast<int>(0x80100785u);
 			}
-			uint16_t allowedKo[41];
-			sce_paf_memcpy(allowedKo, s_allowedHangulChars, sizeof(allowedKo));
+			uint16_t allowedKo[41] = {
+				0x3131, 0x3132, 0x3134, 0x3137, 0x3138, 0x3139, 0x3141, 0x3142,
+				0x3143, 0x3145, 0x3146, 0x3147, 0x3148, 0x3149, 0x314A, 0x314B,
+				0x314C, 0x314D, 0x314E, 0x314F, 0x3151, 0x3153, 0x3155, 0x3157,
+				0x315B, 0x315C, 0x3160, 0x3161, 0x3163,
+				0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
+				0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
+			};
 			for (const uint16_t *p = decomposed; *p != 0; ++p) {
 				if (*p > 0xFFu &&
 				    sce_paf_wcschr(reinterpret_cast<const wchar_t *>(allowedKo),
@@ -1113,8 +1227,8 @@ struct ImeDictionary : public ImeDictionaryBase {
 			int validErr = 0;
 			if (dicId == 14) {
 				SceImeFilterParam filterParam;
+				sce_paf_memset(&filterParam, 0, sizeof(filterParam));
 				filterParam.supportedLanguages = 0x2000u;
-				filterParam.type = 0;
 				uint32_t outLen = 0;
 				wchar_t filteredWord[26];
 				size_t inLen = sce_paf_wcsnlen(
@@ -1160,9 +1274,10 @@ struct ImeDictionary : public ImeDictionaryBase {
 					if (len == 1) {
 						validErr = static_cast<int>(0x80100784u);
 					} else if (len >= 2 && len <= 40) {
-						uint16_t allowed[12];
-						sce_paf_memcpy(allowed, s_allowedExtraLatinChars,
-							       sizeof(allowed));
+						uint16_t allowed[12] = {
+							0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
+							0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
+						};
 						for (const uint16_t *p = entry->word; *p != 0; ++p) {
 							if (*p > 0x17Fu &&
 							    sce_paf_wcschr(
@@ -1181,14 +1296,18 @@ struct ImeDictionary : public ImeDictionaryBase {
 				m_mutex.Unlock();
 				return validErr;
 			}
-			ImeString stemStr(entry->word, 25);
-			stemStr.SwapEndian();
-			stemStr.CopyTo(info.stem, 40);
+			{
+				ImeString stemStr(entry->word, 25);
+				stemStr.SwapEndian();
+				stemStr.CopyTo(info.stem, 40);
+			}
 		}
 
-		ImeString yomiStr(entry->reading, 25);
-		yomiStr.SwapEndian();
-		yomiStr.CopyTo(info.yomi, 40);
+		{
+			ImeString yomiStr(entry->reading, 25);
+			yomiStr.SwapEndian();
+			yomiStr.CopyTo(info.yomi, 40);
+		}
 
 		int addErr = ImeIwnnAddUserWord(&m_iwnnWork, &info, 0, 0);
 		if (addErr < 0) {
@@ -1299,10 +1418,16 @@ struct ImeDictionary : public ImeDictionaryBase {
 				m_userDirty = false;
 		}
 
-		m_mutex.Unlock();
-		if (err1 != 0)
+		if (err1 != 0) {
+			m_mutex.Unlock();
 			return err1;
-		return err2;
+		}
+		if (err2 != 0) {
+			m_mutex.Unlock();
+			return err2;
+		}
+		m_mutex.Unlock();
+		return 0;
 	}
 
 	virtual uint32_t GetActiveMode()
@@ -1325,12 +1450,11 @@ struct ImeDictionary : public ImeDictionaryBase {
 			if ((m_activeMode & 8u) == 0)
 				m_iwnnWork.dicSet.dic[2].handle = NULL;
 			if ((m_activeMode & 0x30u) == 0)
-				m_iwnnWork.dicSet.dic[4].handle = NULL;
+				m_iwnnWork.dicSet.dic[3].handle = NULL;
 			if ((m_activeMode & 2u) == 0) {
 				m_iwnnWork.dicSet.dic[0].handle = NULL;
-				m_iwnnWork.dicSet.dic[3].handle = NULL;
+				m_iwnnWork.dicSet.dic[4].handle = NULL;
 				m_iwnnWork.dicSet.dic[5].handle = NULL;
-				m_iwnnWork.dicSet.dic[6].handle = NULL;
 				m_iwnnWork.dicSet.dic[7].handle = NULL;
 				m_iwnnWork.dicSet.dic[8].handle = NULL;
 				m_iwnnWork.dicSet.dic[9].handle = NULL;
@@ -1344,14 +1468,10 @@ struct ImeDictionary : public ImeDictionaryBase {
 
 	virtual void *SetStatusCallback(void *cb)
 	{
-		struct StatusProvider {
-			void *vptr;
-			void *(*GetCallback)(StatusProvider *);
-		};
-		StatusProvider *prov = static_cast<StatusProvider *>(cb);
-		void *fn = (prov != NULL) ? prov->GetCallback(prov) : NULL;
-		m_statusCallback = fn;
-		return fn;
+		ImeFuzzyCharFilter *filter = static_cast<ImeFuzzyCharFilter *>(cb);
+		void *table = (filter != NULL) ? filter->GetTable() : NULL;
+		m_statusCallback = table;
+		return table;
 	}
 
 	virtual void SetSearchType(uint16_t type)
@@ -1374,6 +1494,8 @@ struct ImeDictionary : public ImeDictionaryBase {
 		cfg.charCtx = this;
 		ImeIwnnSetFilterConfig(&m_iwnnWork, &cfg);
 	}
+
+	virtual void OnUpdate() {}
 
 	virtual void Close()
 	{
@@ -1414,9 +1536,11 @@ ImeDictionary::~ImeDictionary()
 	m_mutex.Lock();
 	if (m_prefetchThread != NULL) {
 		m_prefetchThread->Cancel();
-		m_prefetchThread->Join();
-		delete m_prefetchThread;
-		m_prefetchThread = NULL;
+		if (m_prefetchThread != NULL) {
+			m_prefetchThread->Join();
+			delete m_prefetchThread;
+			m_prefetchThread = NULL;
+		}
 	}
 	if (m_flushThread != NULL) {
 		m_flushThread->Join();
@@ -1433,7 +1557,6 @@ struct ImeZhDictionary : public ImeDictionary {
 		: ImeDictionary(dicId, heap, mode), m_filterDone(0)
 	{
 		m_maxCandCount = 50;
-		sce_paf_memset(m_filteredReading, 0, sizeof(m_filteredReading));
 	}
 
 	virtual ~ImeZhDictionary() {}
@@ -1465,63 +1588,81 @@ struct ImeZhDictionary : public ImeDictionary {
 	static int ZhCandidateFilter(void *work, void *itemPtr)
 	{
 		IwnnWordFilterItem *item = static_cast<IwnnWordFilterItem *>(itemPtr);
+		ImeZhDictionary *self = static_cast<ImeZhDictionary *>(item->ctx);
 		if (work == NULL || item == NULL)
 			return 1;
-		ImeZhDictionary *self = static_cast<ImeZhDictionary *>(item->ctx);
-		if (item->subInfoLen == 0)
+		int subLen = item->subInfoLen;
+		if (subLen == 0)
 			return 0;
 
-		const uint16_t *keyBe = self->m_reading.Data();
 		const uint16_t *strokeBe = item->subInfo;
-		const uint16_t *yomiBe = item->yomi;
-		bool matched = false;
-		bool hasExactStroke = false;
+		int16_t matched = 0;
 		uint8_t strokeCount = 0;
+		bool hasExactStroke = false;
+		int candLen = item->candidateLen;
 
-		for (int i = 0, cIdx = 0; i < item->subInfoLen; ++i, ++strokeBe) {
-			uint16_t beCh = keyBe[i];
-			uint16_t leCh = static_cast<uint16_t>((beCh >> 8) | (beCh << 8));
-			if (leCh == '\'') {
-				if (*strokeBe < 0x3000u || *strokeBe > 0x3600u)
-					return 0;
+		for (int i = 0, cIdx = 0; i < subLen; ++i, ++strokeBe) {
+			bool isQuoteHi = ((self->m_reading.Data()[i] >> 8) == '\'');
+			bool isQuoteLo = ((self->m_reading.Data()[i] & 0xFFu) == 0);
+			if (isQuoteHi && isQuoteLo) {
+				if (*strokeBe < 0x3000u || *strokeBe > 0x3600u) {
+					matched = 0;
+					break;
+				}
 				++strokeCount;
-				matched = true;
-			} else if (leCh >= '0' && leCh <= '6') {
-				if (*strokeBe != beCh)
-					return 0;
-				hasExactStroke = true;
-				++strokeCount;
-				matched = true;
+				matched = 1;
 			} else {
-				if (yomiBe[cIdx] != beCh)
-					return 0;
-				++cIdx;
-				matched = true;
+				uint8_t hi = static_cast<uint8_t>(self->m_reading.Data()[i] >> 8);
+				bool isDigitHi = (hi >= '0' &&
+						  static_cast<uint8_t>(self->m_reading.Data()[i] >> 8) <= '6');
+				bool isDigitLo = ((self->m_reading.Data()[i] & 0xFFu) == 0);
+				if (isDigitHi && isDigitLo) {
+					if (*strokeBe != self->m_reading.Data()[i]) {
+						matched = 0;
+						hasExactStroke = false;
+						break;
+					}
+					hasExactStroke = true;
+					++strokeCount;
+					matched = 1;
+				} else {
+					if (item->yomi[cIdx] != self->m_reading.Data()[i]) {
+						matched = 0;
+						break;
+					}
+					++cIdx;
+					matched = 1;
+				}
 			}
 		}
 
-		if (hasExactStroke)
-			return (item->candidateLen >= strokeCount) ? (matched ? 1 : 0) : 0;
-		return (item->candidateLen > strokeCount) ? (matched ? 1 : 0) : 0;
+		if (hasExactStroke) {
+			if (candLen >= strokeCount)
+				return matched;
+			return 0;
+		}
+		if (candLen > strokeCount)
+			return matched;
+		return 0;
 	}
 
-	__attribute__((noinline)) void PrepareCangjieFilter()
+	__attribute__((noinline)) int PrepareCangjieFilter()
 	{
 		IwnnFilterConfig cfg;
 		sce_paf_memset(&cfg, 0, sizeof(cfg));
 		uint16_t tmpBuf[41];
 		sce_paf_memset(tmpBuf, 0, sizeof(tmpBuf));
 
-		const uint16_t *src = m_readingPtr;
 		sce_paf_memset(m_filteredReading, 0, sizeof(m_filteredReading));
 		m_filterDone = 0;
 
 		if (m_desc->dicId == 20) {
 			sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(m_filteredReading),
-					reinterpret_cast<const wchar_t *>(src), 41);
+					reinterpret_cast<const wchar_t *>(m_readingPtr), 41);
 		} else {
+			const uint16_t *src = m_readingPtr;
 			int len = static_cast<int>(sce_paf_wcsnlen(
-				reinterpret_cast<const wchar_t *>(src), 40));
+				reinterpret_cast<const wchar_t *>(m_readingPtr), 40));
 			uint16_t outIdx = 0;
 			bool hasTone = false;
 			for (uint16_t i = 0; i < len; ++i, ++src) {
@@ -1548,6 +1689,7 @@ struct ImeZhDictionary : public ImeDictionary {
 		cfg.charCtx = this;
 		ImeIwnnSetFilterConfig(&m_iwnnWork, &cfg);
 		m_readingPtr = m_filteredReading;
+		return 1;
 	}
 
 	virtual void BeginLookup(const ImeString &reading)
@@ -1557,7 +1699,9 @@ struct ImeZhDictionary : public ImeDictionary {
 				reinterpret_cast<const wchar_t *>(reading.Data()), 41);
 		NormalizeReadingString(normalized, 41);
 		ImeString normStr(normalized, 41);
-		ImeDictionary::BeginLookup(normStr);
+		m_reading.Assign(normStr.Data());
+		m_reading.SwapEndian();
+		m_readingPtr = m_reading.Data();
 	}
 
 	virtual int NextCandidate(void *outResult, ImeString *outStr, bool checkDup)
@@ -1655,14 +1799,12 @@ int ImeOpenDictionaryInstance(ImeDictionaryBase **outDic, paf::memory::HeapAlloc
 {
 	(void)unused;
 
-	const ImeDicDescriptor *desc = NULL;
-	for (unsigned int i = 0; i < 23u; ++i) {
-		if (s_dicDescriptors[i]->dicId == dicId) {
-			desc = s_dicDescriptors[i];
+	unsigned int idx = 0;
+	for (; idx < 23u; ++idx) {
+		if (s_dicDescriptors[idx]->dicId == dicId)
 			break;
-		}
 	}
-	if (desc == NULL) {
+	if (idx == 23u) {
 		*outDic = NULL;
 		return static_cast<int>(0x801007A9u);
 	}
@@ -1685,12 +1827,16 @@ int ImeOpenDictionaryInstance(ImeDictionaryBase **outDic, paf::memory::HeapAlloc
 		return static_cast<int>(0x801007A2u);
 	}
 
-	int err = dic->LoadAll(desc);
-	sce_paf_memcpy(&dic->m_savedDicSet, &dic->m_iwnnWork.dicSet, sizeof(dic->m_savedDicSet));
+	int err = dic->LoadAll(s_dicDescriptors[idx]);
 	if (err >= 0) {
+		sce_paf_memcpy(&dic->m_savedDicSet, &dic->m_iwnnWork.dicSet,
+			       sizeof(dic->m_savedDicSet));
 		dic->m_prefetchThread = new (ImeGetHeap()) ImePrefetchDicThread(dic);
 		dic->m_prefetchThread->Start();
 		err = 0;
+	} else {
+		sce_paf_memcpy(&dic->m_savedDicSet, &dic->m_iwnnWork.dicSet,
+			       sizeof(dic->m_savedDicSet));
 	}
 
 	if (err < 0) {

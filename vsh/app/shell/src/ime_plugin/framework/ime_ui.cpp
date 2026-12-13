@@ -40,12 +40,6 @@ static const ImePressedTexPair s_pressedKeyTexPairs[2] = {
 	{ 0xD3A7C15BU, 0xD1B8DD29U },
 };
 
-static const int s_padNavigateKeyCodes[15] = {
-	0x10002, 0x10001, 0x1000A, 0x10005, 0x10007,
-	0x10202, 0x10201, 0x10501, 0x10401, 0x10306,
-	0x10305, 0x10302, 0x10301, 0x10304, 0x10303,
-};
-
 static void PullHandleFocusResetAnimCB(paf::Timer *timer, paf::ui::AnimListener *listener,
 					void *tickCtx, void *userData, void *extraCtx)
 {
@@ -650,9 +644,9 @@ void ImeButton::ApplySubImageScale(float scale)
 		return;
 
 	paf::graph::PlaneObj *subImg = GetButtonPlaneObj(this, 2);
-	if ((m_desc.flags & 0x400000U) != 0)
+	if ((m_desc.bits.attrFlags & 0x40U) != 0)
 		subImg->SetScaleValue(paf::math::v3(scale * 0.6f, scale * 0.5f, scale * 0.5f));
-	if ((m_desc.flags & 0x200000U) != 0)
+	if ((m_desc.bits.attrFlags & 0x20U) != 0)
 		subImg->SetScaleValue(paf::math::v3(scale * 0.4f));
 	else
 		subImg->SetScaleValue(paf::math::v3(scale * 0.5f));
@@ -670,8 +664,9 @@ int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJo
 	if (shadowObj != NULL)
 		shadowSize = shadowObj->m_size;
 
+	bool hasTex = ImeResource::GetInstance()->HasTexture(desc->bgTexId);
 	loadJob->m_pending.push_back(this);
-	if (!ImeResource::GetInstance()->HasTexture(desc->bgTexId))
+	if (!hasTex)
 		++loadJob->m_pendingCount;
 
 	m_desc = *desc;
@@ -743,7 +738,7 @@ void ImeButton::EnsurePlaneObjs(bool hasAltGlow, bool hasShadow, bool hasIcon)
 		paf::common::SharedPtr<paf::graph::DrawObj> sp(obj);
 		paf::ui::Widget::DrawObjEntry entry(sp, 2);
 		m_drawobjs.push_back(entry);
-		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.0f));
 		obj->SetVisible(true);
 	}
 
@@ -865,8 +860,7 @@ void ImeButton::SetPressedVisual(bool pressed)
 
 	if (texId == 0xA5E52B9CU) {
 		paf::graph::PlaneObj *glow = GetButtonPlaneObj(this, 3);
-		if (glow != NULL)
-			glow->SetVisible(pressed);
+		glow->SetVisible(pressed);
 	}
 }
 
@@ -881,28 +875,35 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 	cand->HideKeyPreview();
 
 	if (ev->state == 1) {
-		unsigned int matchIdx = 0;
-		for (; matchIdx < 15; ++matchIdx) {
-			if (static_cast<int>(ev->type) == s_padNavigateKeyCodes[matchIdx])
-				break;
-		}
-		if (matchIdx < 15 && m_parent != NULL && m_parent->m_env != NULL) {
-			paf::ui::Widget *focused = m_parent->m_env->m_focus_widget;
-			if (focused != NULL) {
-				g_lastFocusBoxCenter = focused->GetHitBoxCenter();
-				g_lastFocusBoxSize = focused->GetHitBoxSize(0);
-				g_focusTargetKeyCode = 0;
-				if (focused->IsInherit(TypeName())) {
-					ImeButton *focusedBtn = static_cast<ImeButton *>(focused);
-					int ch = static_cast<int>(focusedBtn->m_desc.keyCode);
-					if (ch >= 'a' && ch <= 'z')
-						ch -= 32;
-					g_focusTargetChar = ch;
-				} else {
-					g_focusTargetChar = 0;
+		const int navCodes[15] = {
+			0x10002, 0x10001, 0x1000A, 0x10005, 0x10007,
+			0x10202, 0x10201, 0x10501, 0x10401, 0x10306,
+			0x10305, 0x10302, 0x10301, 0x10304, 0x10303,
+		};
+		bool handledFocus = false;
+		for (unsigned int matchIdx = 0; matchIdx < 15; ++matchIdx) {
+			if (static_cast<int>(ev->type) == navCodes[matchIdx]) {
+				paf::ui::Widget *focused = m_env->m_focus_cursor.m_target;
+				if (focused != NULL) {
+					g_lastFocusBoxCenter = focused->GetHitBoxCenter();
+					g_lastFocusBoxSize = focused->GetHitBoxSize(0);
+					g_focusTargetKeyCode = 0;
+					if (focused->IsInherit(TypeName())) {
+						ImeButton *focusedBtn =
+							static_cast<ImeButton *>(focused);
+						int ch = static_cast<int>(focusedBtn->m_desc.keyCode);
+						if (ch >= 'a' && ch <= 'z')
+							ch -= 32;
+						g_focusTargetChar = ch;
+					} else {
+						g_focusTargetChar = 0;
+					}
+					handledFocus = true;
 				}
+				break;
 			}
-		} else if (evMode == 1) {
+		}
+		if (!handledFocus && evMode == 1) {
 			g_lastFocusBoxCenter = GetHitBoxCenter();
 			g_lastFocusBoxSize = GetHitBoxSize(0);
 			g_focusTargetKeyCode = ev->type;
@@ -919,13 +920,24 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 	switch (evMode) {
 	case 1:
 		SetPressedVisual(true);
-		if (ev->flags != 0 && static_cast<int8_t>(m_desc.flags >> 24) != -1) {
+		if (ev->flags != 0 && m_desc.bits.seId != -1) {
 			paf::Framework *pafFw = paf::Framework::Instance();
-			pafFw->PlayCommonSE(static_cast<int8_t>(m_desc.flags >> 24), 1.0f, false);
+			pafFw->PlayCommonSE(m_desc.bits.seId, 1.0f, false);
 		}
 		if ((m_desc.flags & 0xF000U) != 0 && ev->state == 0) {
+			float yOffset;
+			switch (m_desc.labelTexId) {
+			case 0x25D176B7U:
+				yOffset = 85.0f;
+				break;
+			case 0x98BD035CU:
+				yOffset = 92.0f;
+				break;
+			default:
+				yOffset = 92.0f;
+				break;
+			}
 			int previewAnchor = static_cast<int>((m_desc.flags & 0xFFFFU) >> 12);
-			float yOffset = (m_desc.labelTexId == 0x25D176B7U) ? 85.0f : 92.0f;
 			paf::intrusive_ptr<paf::graph::Surface> prevSurf =
 				res->GetTexture(m_desc.bgTexId);
 			cand->ShowKeyPreview(previewAnchor, prevSurf,
@@ -947,8 +959,7 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 		}
 		case 0xA5E52B9CU: {
 			paf::graph::PlaneObj *glow = GetButtonPlaneObj(this, 3);
-			if (glow != NULL)
-				glow->SetVisible(true);
+			glow->SetVisible(true);
 			break;
 		}
 		default:
@@ -976,8 +987,9 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 
 void ImeButton::ApplyDeferredTexture(bool animate)
 {
-	if (m_deferredSurface.get() != NULL) {
-		SetTexture(m_deferredSurface, 2, 0);
+	paf::intrusive_ptr<paf::graph::Surface> surf = m_deferredSurface;
+	if (surf.get() != NULL) {
+		SetTexture(surf, 2, 0);
 		paf::graph::PlaneObj *subImg = GetButtonPlaneObj(this, 2);
 		if (subImg != NULL) {
 			subImg->SetScaleMode(paf::graph::PlaneObj::SCALE_SURFACE,
@@ -1000,10 +1012,13 @@ void ImeButton::ApplyDeferredTexture(bool animate)
 				subImg->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, targetAlpha));
 			}
 
-			float w = static_cast<float>(m_deferredSurface->GetWidth());
-			float h = static_cast<float>(m_deferredSurface->GetHeight());
-			subImg->SetTexRegion(
-				paf::math::v4(1.0f / w, 1.0f / h, (w - 2.0f) / w, (h - 2.0f) / h));
+			int iw = surf->GetWidth();
+			int ih = surf->GetHeight();
+			float w = static_cast<float>(iw);
+			float h = static_cast<float>(ih);
+			subImg->SetTexRegion(paf::math::v4(1.0f / w, 1.0f / h,
+							   static_cast<float>(iw - 2) / w,
+							   static_cast<float>(ih - 2) / h));
 		}
 	} else {
 		paf::graph::PlaneObj *subImg = GetButtonPlaneObj(this, 2);
@@ -1085,7 +1100,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 			   desc->labelTexId == 0xE67DAF48U ||
 			   desc->labelTexId == 0x7CE71C88U ||
 			   desc->labelTexId == 0x9A7C387BU);
-	bool hasShadow = (desc->flags & 0x080000U) != 0;
+	bool hasShadow = (desc->bits.attrFlags & 8U) != 0;
 	uint32_t iconTexId = ResolveDolceKeyIconTexture(desc);
 
 	ImeButton *btn = new (ImeGetHeap()) ImeButton(
@@ -1132,7 +1147,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 
 	if (hasShadow) {
 		paf::graph::PlaneObj *shadow = GetButtonPlaneObj(btn, 0);
-		shadow->SetPos(paf::math::v3(-5.0f, -5.0f, 0.0f));
+		shadow->SetPos(paf::math::v3(0.0f, -5.0f, 0.0f));
 		shadow->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.7f));
 		paf::intrusive_ptr<paf::graph::Surface> shadowSurf =
 			ImeResource::GetInstance()->GetTexture(0xF239E45CU);
@@ -1152,7 +1167,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 		} else if (iconTexId == 0x6CE1E50DU) {
 			icon->SetAlign(paf::graph::PlaneObj::ALIGN_CENTER,
 				       paf::graph::PlaneObj::ALIGN_BOTTOM);
-			icon->SetPos(paf::math::v3(0.0f, -7.0f, 0.0f));
+			icon->SetPos(paf::math::v3(-0.0f, 0.0f, 0.0f));
 		} else {
 			icon->SetAlign(paf::graph::PlaneObj::ALIGN_CENTER,
 				       paf::graph::PlaneObj::ALIGN_BOTTOM);
@@ -1200,7 +1215,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 	if (desc->bgTexId != 0) {
 		if (iconTexId == 0x475A748FU) {
 			paf::graph::PlaneObj *subImg = GetButtonPlaneObj(btn, 2);
-			subImg->SetPos(paf::math::v3(-6.0f, -6.0f, 0.0f));
+			subImg->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
 		}
 	} else {
 		paf::graph::PlaneObj *subImg = GetButtonPlaneObj(btn, 2);

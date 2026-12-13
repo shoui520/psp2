@@ -43,11 +43,14 @@ public:
 	{
 		float t = m_opening ? m_timer->m_mapped_x : (1.0f - m_timer->m_mapped_x);
 		float inv = 1.0f - t;
+		float rate = (m_timer->m_state != paf::Timer::State_Standby)
+				     ? (m_timer->m_curr * m_timer->m_total_inv)
+				     : 0.0f;
 
-		m_widget->SetMetaAlpha(inv * 0.0f);
+		m_widget->SetMetaAlpha(m_opening ? rate : (1.0f - rate));
 		paf::math::v4 rot(inv * -0.7f, 0.0f, 0.0f, 0.0f);
 		m_widget->SetRot(rot, 0, NULL, paf::ui::Widget::ANIM_ROT, 0, 0.0f, NULL, NULL);
-		paf::math::v4 pos(0.0f, inv * -360.0f, 0.0f, 1.0f);
+		paf::math::v4 pos(0.0f, inv * -360.0f, inv * 0.0f, 1.0f);
 		m_widget->SetPos(pos);
 	}
 
@@ -607,7 +610,6 @@ void ImeUnit::SwitchCandidatePanel(bool show, paf::Timer *timer,
 {
 	if (show) {
 		if (m_candidateOverlay == NULL) {
-			ImeCandidateView *cand = ImeCandidateView::GetInstance();
 			paf::ui::Plane *plane =
 				new (ImeGetHeap()) paf::ui::Plane(m_ui->m_root, NULL);
 			paf::math::v4 pos(0.0f, -154.0f, 0.0f, 0.0f);
@@ -623,10 +625,10 @@ void ImeUnit::SwitchCandidatePanel(bool show, paf::Timer *timer,
 			m_candidateOverlay = plane;
 			plane->SetMetaAlpha(0.0f);
 		}
-		m_candidateOverlay->SetMetaAlpha(1.0f, timer, 0x10003, 0, 0.0f, NULL, NULL);
+		m_candidateOverlay->SetMetaAlpha(1.0f, timer, 0x10003, 0, 0.0f, finCb, finData);
 	} else if (m_candidateOverlay != NULL) {
 		m_candidateOverlay->SetMetaAlpha(0.0f, timer, 0x10003, 0, 0.0f, NULL, NULL);
-		float timeout = (timer != NULL && timer->m_total != 0.0f) ? 1000.0f : 0.0f;
+		float timeout = timer->GetCurrTime();
 		ImeUnitOverlayTimerListener *listener =
 			new (ImeGetHeap()) ImeUnitOverlayTimerListener(this);
 		m_candidateOverlay->SetTimerListener(0x01000004, timeout, listener);

@@ -79,7 +79,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 				SceUInt64 now = sceKernelGetProcessTimeWide();
 				SceUInt64 elapsed = now - m_lastTapTime;
 				if (elapsed < 300000ULL && code == m_lastTapCode &&
-				    ((btn->m_desc.flags >> 16) & 2U) != 0) {
+				    (btn->m_desc.bits.attrFlags & 2U) != 0) {
 					m_doubleTapActive = true;
 					ImeUnitEvent dblEv;
 					dblEv.type = code;
@@ -137,7 +137,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 						ImeButton *btn = ImeFindPanelButton(
 							g_activePanel,
 							static_cast<int>(code));
-						if (((btn->m_desc.flags >> 16) & 4U) != 0) {
+						if ((btn->m_desc.bits.attrFlags & 4U) != 0) {
 							if (portState->buttonCode == 0)
 								portState->buttonCode = code;
 							if (sceKernelGetProcessTimeWide() - m_holdTimer > 40000ULL) {
@@ -195,8 +195,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 	case 0x1000F:
 	case 0x10010:
 		if (portState->active) {
-			ImeCandidateView *cand = ImeCandidateView::GetInstance();
-			cand->HideKeyPreview();
+			ImeGetCandidateView()->HideKeyPreview();
 			ImeButton *prevBtn = ImeFindPanelButton(
 				g_activePanel,
 				static_cast<int>(portState->buttonCode));
