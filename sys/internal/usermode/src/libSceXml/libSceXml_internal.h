@@ -454,7 +454,7 @@ class DocumentBuilderImpl
 {
 public:
 	DocumentBuilderImpl(const Initializer *init);
-	virtual ~DocumentBuilderImpl();
+	virtual ~DocumentBuilderImpl() {}
 
 	int initialize();
 	int terminate();

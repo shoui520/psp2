@@ -41,4 +41,6 @@ psp2_module(vs0_sys_external_libSceXml KIND user COMPILER snc SOURCES
 	../../../../sdk/target/src/libsnc/unwind_pr1.c
 )
 target_compile_definitions(vs0_sys_external_libSceXml PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libSceXml PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_libSceXml PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=bxceDocumentNop -Wl,--undefined=bxceParserNop)

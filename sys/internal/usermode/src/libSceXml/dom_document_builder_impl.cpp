@@ -17,10 +17,6 @@ DocumentBuilderImpl::DocumentBuilderImpl(const Initializer *init)
 {
 }
 
-DocumentBuilderImpl::~DocumentBuilderImpl()
-{
-}
-
 int DocumentBuilderImpl::initialize()
 {
 	CoreWrapper<BxceDocumentBuilder, DocumentBuilderCoreTraits>::initializeCoreInline();

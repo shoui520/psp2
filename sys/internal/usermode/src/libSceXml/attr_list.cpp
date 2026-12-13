@@ -49,7 +49,7 @@ int AttributeList::terminate()
 	return SCE_XML_SUCCESS;
 }
 
-AttributeList::~AttributeList()
+__attribute__((noinline)) AttributeList::~AttributeList()
 {
 	if (impl != NULL) {
 		impl->terminate();
