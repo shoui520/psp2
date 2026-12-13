@@ -449,6 +449,21 @@ extern int SceNpCommerce2_9E082DB2(const NpCommerce2Item *result, NpCommerce2Ite
 extern int SceNpCommerce2_F988A255(const SceNpCommerce2GetProductInfoResult *result,
 				   SceNpCommerce2GameProductInfo *gameProductInfo);
 extern int SceNpCommerce2_C4CC8E22(const NpCommerce2Item *info, int index, SceNpCommerce2ContentRatingDescriptor *descriptor);
+extern void SceNpCommerce2_FF13E2C3(const char *label, const char **titleId, int enable);
+extern int SceNpCommerce2_AA090F5E(SceUInt32 version, SceUInt32 *ctxId);
+extern int SceNpCommerce2_1EC16D19(SceUInt32 ctxId);
+extern int SceNpCommerce2_8ECAE666(int ctxId, SceUInt32 mode);
+extern int SceNpCommerce2_7DE103BB(SceUInt32 ctxId, SceUInt32 *reqId);
+extern int SceNpCommerce2_00F16110(SceUInt32 reqId);
+extern int SceNpCommerce2_6218343E(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
+extern int SceNpCommerce2_C737A929(SceUInt32 ctxId, SceUInt32 *reqId);
+extern int SceNpCommerce2_2DC2A0F9(SceUInt32 reqId);
+extern int SceNpCommerce2_7E3C9196(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
+extern int SceNpCommerce2_1A9E8047(int reqId, const char *categoryId, int rewardIds, int hasRewards, int startPosition,
+				   int maxCount);
+extern int SceNpCommerce2_8B4BEA99(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
+extern int SceNpCommerce2_00DEFA26(int reqId, const char *categoryId, const char *productId, int rewardIds, int hasRewards);
+extern int SceNpCommerce2_AD4F85E1(SceUInt32 reqId, void *buf, SceSize bufLen, SceSize *fillSize);
 
 /* a bigger item: eleven values after the common part */
 typedef struct NpCommerce2LargeItem {
