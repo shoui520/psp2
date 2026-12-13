@@ -732,7 +732,7 @@ int CCompanionUtil::CloseText(int entered)
 	return ret;
 }
 
-int CCompanionUtil::SendValue(int arg0, int arg1)
+int CCompanionUtil::SendValue(int valueType, int value)
 {
 	CCompanionUtil *companionUtil = g_pCompanionUtil;
 	CompanionUtilRequestParam *param;
@@ -750,8 +750,8 @@ int CCompanionUtil::SendValue(int arg0, int arg1)
 		return lock;
 	param = (CompanionUtilRequestParam *)Allocate(sizeof(*param));
 	sceClibMemset(param, 0, sizeof(*param));
-	param->value.arg[0] = arg0;
-	param->value.arg[1] = arg1;
+	param->value.arg[0] = valueType;
+	param->value.arg[1] = value;
 	ret = companionUtil->m_sendQueue.Push(24, param, ReleaseValueParam);
 	if (ret < 0)
 		Free(param);

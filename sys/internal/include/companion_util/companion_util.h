@@ -74,7 +74,7 @@ int SceCompanionUtil_04BC85DC(int composeStart, int composeLength, SceUInt32 car
 /* the text field the companion types into closed, entered (1) or not (0) */
 int SceCompanionUtil_18D13C74(int entered);
 /* packet 24 with two words */
-int SceCompanionUtil_CC52810C(int arg0, int arg1);
+int SceCompanionUtil_CC52810C(int valueType, int value);
 
 #ifdef __cplusplus
 }

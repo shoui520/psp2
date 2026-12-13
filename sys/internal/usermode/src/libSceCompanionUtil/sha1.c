@@ -21,15 +21,15 @@ typedef struct Sha1Context {
 int Sha1Transform(SceUInt32 *h, const SceUInt8 *data)
 {
 	SceUInt32 w[80];
-	SceUInt32 h0, h1, h2, h3, h4;
+	SceUInt32 hashA, hashB, hashC, hashD, hashE;
 	SceUInt32 a, b, c, d, e, t;
 	int i;
 
-	h0 = h[0];
-	h1 = h[1];
-	h2 = h[2];
-	h3 = h[3];
-	h4 = h[4];
+	hashA = h[0];
+	hashB = h[1];
+	hashC = h[2];
+	hashD = h[3];
+	hashE = h[4];
 
 	for (i = 0; i < 16; i++) {
 		w[i] = data[3] | data[2] << 8 | (data[1] << 16 | data[0] << 24);
@@ -38,11 +38,11 @@ int Sha1Transform(SceUInt32 *h, const SceUInt8 *data)
 	for (i = 16; i < 80; i++)
 		w[i] = ROL(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
 
-	a = h0;
-	b = h1;
-	c = h2;
-	d = h3;
-	e = h4;
+	a = hashA;
+	b = hashB;
+	c = hashC;
+	d = hashD;
+	e = hashE;
 	for (i = 0; i < 80; i++) {
 		if (i < 20)
 			t = e + ROL(a, 5) + (d ^ (b & (c ^ d))) + w[i] + 0x5a827999;
@@ -58,11 +58,11 @@ int Sha1Transform(SceUInt32 *h, const SceUInt8 *data)
 		b = a;
 		a = t;
 	}
-	h[0] = h0 + a;
-	h[1] = h1 + b;
-	h[2] = h2 + c;
-	h[3] = h3 + d;
-	h[4] = h4 + e;
+	h[0] = hashA + a;
+	h[1] = hashB + b;
+	h[2] = hashC + c;
+	h[3] = hashD + d;
+	h[4] = hashE + e;
 	return 0;
 }
 

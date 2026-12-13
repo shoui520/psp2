@@ -395,7 +395,7 @@ public:
 	CUdpSearchRecvJob m_searchRecvJob;
 	SceUInt8 reserved[48];
 	CTcpSendJobQueue m_sendQueue;
-	SceUInt8 reserved2[56];
+	SceUInt8 unusedAfterQueue[56];	/* nothing in the library reads or writes these */
 	CTcpRecvJob m_recvJob;
 	char **m_hostIds;
 	SceUInt32 m_hostIdCount;
@@ -438,7 +438,7 @@ public:
 	static int InputText(int composeStart, int composeLength, SceUInt32 caret, int replaceStart,
 			     int replaceLength, const SceWChar16 *text);
 	static int CloseText(int entered);
-	static int SendValue(int arg0, int arg1);
+	static int SendValue(int valueType, int value);
 	int UpdateConnected(void);
 	bool IsRecvFailed(void);
 	bool PostRequest(int type, const CompanionUtilRequestParam *param);

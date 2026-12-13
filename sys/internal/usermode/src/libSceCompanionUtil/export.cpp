@@ -75,9 +75,9 @@ int SceCompanionUtil_18D13C74(int entered)
 	return CCompanionUtil::CloseText(entered);
 }
 
-int SceCompanionUtil_CC52810C(int arg0, int arg1)
+int SceCompanionUtil_CC52810C(int valueType, int value)
 {
-	return CCompanionUtil::SendValue(arg0, arg1);
+	return CCompanionUtil::SendValue(valueType, value);
 }
 
 } /* extern "C" */
