@@ -744,6 +744,7 @@ int jpegArmSetupCoefBuffer(JpegArmDecoder *dec, void *coefBuf, SceSize *outSize)
 	return 0;
 }
 
+__attribute__((optimize("tree-vectorize")))
 int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
 {
 	const uint8_t *cur = dec->streamCur;
