@@ -569,8 +569,10 @@ __attribute__((noinline)) int32_t ff4_count_stss_entries(const Ff4StblRunBlock *
 	return FF4_OK;
 }
 
-__attribute__((noinline)) int32_t ff4_alloc_run_block(Ff4SessionImpl *sess, uint32_t cap, uint32_t elemSize,
-			    Ff4StblRunBlock **headPtr, Ff4StblRunBlock **tailPtr)
+/* a run block for a table: SNC kept it out of line for every table but tfra's */
+static inline __attribute__((always_inline)) int32_t ff4_alloc_run_block_inline(Ff4SessionImpl *sess,
+			    uint32_t cap, uint32_t elemSize, Ff4StblRunBlock **headPtr,
+			    Ff4StblRunBlock **tailPtr)
 {
 	Ff4StblRunBlock *blk = NULL;
 	int32_t ret = FF4_OK;
@@ -596,6 +598,12 @@ __attribute__((noinline)) int32_t ff4_alloc_run_block(Ff4SessionImpl *sess, uint
 	}
 	ff4_pool_free(sess, blk);
 	return ret;
+}
+
+__attribute__((noinline)) int32_t ff4_alloc_run_block(Ff4SessionImpl *sess, uint32_t cap, uint32_t elemSize,
+			    Ff4StblRunBlock **headPtr, Ff4StblRunBlock **tailPtr)
+{
+	return ff4_alloc_run_block_inline(sess, cap, elemSize, headPtr, tailPtr);
 }
 
 int32_t ff4_stts_append(Ff4SessionImpl *sess, uint32_t delta, void *sttsStatePtr)
@@ -660,7 +668,7 @@ int32_t ff4_ctts_append(Ff4SessionImpl *sess, uint32_t offset, void *cttsStatePt
 	return FF4_OK;
 }
 
-int32_t ff4_stsc_add_sample(uint32_t descIdx, void *stscStatePtr)
+__attribute__((noinline)) int32_t ff4_stsc_add_sample(uint32_t descIdx, void *stscStatePtr)
 {
 	Ff4StscState *st = (Ff4StscState *)stscStatePtr;
 
@@ -823,25 +831,21 @@ int32_t ff4_stss_append(Ff4SessionImpl *sess, uint32_t isSync, uint32_t sampleNu
 int32_t ff4_tfra_append(Ff4SessionImpl *sess, const Ff4TfraEntry *entry, void *tfraStatePtr)
 {
 	Ff4TfraState *st = (Ff4TfraState *)tfraStatePtr;
-	Ff4StblRunBlock *tail;
-	Ff4TfraEntry *dst;
-	int32_t ret;
+	int32_t ret = FF4_OK;
 
-	if (sess == NULL || entry == NULL || st == NULL)
-		return FF4_ERR_INVALID_ARG;
-
-	tail = st->tail;
-	if (tail == NULL || tail->count >= st->blockCap) {
-		ret = ff4_alloc_run_block(sess, st->blockCap, sizeof(Ff4TfraEntry),
-					  &st->head, &st->tail);
-		if (ret != FF4_OK)
-			return ret;
-		tail = st->tail;
+	if (sess == NULL || entry == NULL || st == NULL) {
+		ret = FF4_ERR_INVALID_ARG;
+	} else {
+		if (st->tail == NULL || st->tail->count >= st->blockCap)
+			ret = ff4_alloc_run_block_inline(sess, st->blockCap, sizeof(Ff4TfraEntry),
+							 &st->head, &st->tail);
+		if (ret == FF4_OK) {
+			ff4_memcpy(sess, (Ff4TfraEntry *)st->tail->entries + st->tail->count,
+				   sizeof(Ff4TfraEntry), entry, sizeof(*entry));
+			st->tail->count++;
+		}
 	}
-	dst = (Ff4TfraEntry *)tail->entries + tail->count;
-	ff4_memcpy(sess, dst, sizeof(*dst), entry, sizeof(*entry));
-	tail->count++;
-	return FF4_OK;
+	return ret;
 }
 
 /* ---- Plan initializers & predicates ---- */
@@ -974,7 +978,7 @@ __attribute__((noinline)) int32_t ff4_needs_ctts_box(const void *trackFragPtr, i
 	return FF4_OK;
 }
 
-int32_t ff4_needs_stss_box(const void *trackFragPtr, int32_t *outNeeds)
+__attribute__((noinline)) int32_t ff4_needs_stss_box(const void *trackFragPtr, int32_t *outNeeds)
 {
 	const Ff4TrackFragTable *ft = (const Ff4TrackFragTable *)trackFragPtr;
 	int32_t needed = 1;
@@ -1105,7 +1109,7 @@ int32_t ff4_get_fragment_at(Ff4SampleTableModel *head, uint32_t index0, Ff4Sampl
 	return FF4_OK;
 }
 
-int32_t ff4_add_signed_offset(uint64_t base, int64_t delta, uint64_t *outVal)
+__attribute__((noinline)) int32_t ff4_add_signed_offset(uint64_t base, int64_t delta, uint64_t *outVal)
 {
 	if (outVal == NULL)
 		return FF4_ERR_INVALID_ARG;
@@ -2038,7 +2042,7 @@ int32_t ff4_write_stbl_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, 
 
 /* ---- Box planners ---- */
 
-int32_t ff4_plan_stss(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_stss(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4SampleTableModel *frag, Ff4SttsPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -2056,7 +2060,7 @@ int32_t ff4_plan_stss(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-int32_t ff4_plan_stco(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_stco(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4SampleTableModel *frag, Ff4StcoPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -2074,7 +2078,7 @@ int32_t ff4_plan_stco(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-int32_t ff4_plan_stsz(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_stsz(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4SampleTableModel *frag, Ff4StszPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -2092,7 +2096,7 @@ int32_t ff4_plan_stsz(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-int32_t ff4_plan_stsc(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_stsc(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4SampleTableModel *frag, Ff4SttsPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -2110,7 +2114,7 @@ int32_t ff4_plan_stsc(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-int32_t ff4_plan_ctts(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_ctts(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4SampleTableModel *frag, Ff4CttsPlan *outPlan)
 {
 	uint64_t payloadSize = 0;

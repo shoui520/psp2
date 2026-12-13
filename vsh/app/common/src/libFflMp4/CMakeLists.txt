@@ -38,7 +38,9 @@ psp2_module(vs0_vsh_common_libFflMp4 KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 )
 target_compile_definitions(vs0_vsh_common_libFflMp4 PRIVATE PSP2_STRIP_UNUSED VUMP4_FF4_SESSION)
-target_link_options(vs0_vsh_common_libFflMp4 PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_vsh_common_libFflMp4 PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=__umodsi3)
 set_source_files_properties(
 	fflmp4_track.c
 	fflmp4_parse.c
@@ -69,3 +71,5 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/libSceMp4Rec/ff4/ff4_uuid.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28
 )
+# Sony built the 64-bit helpers with stack guards on every function
+set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)

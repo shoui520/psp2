@@ -76,7 +76,7 @@ int fflmp4_cache_seek(VuMp4Context *ctx, void *io, FflMp4TableCache *cache, uint
 	return vump4_io_seek(ctx, io, (int64_t)(cache->offset + index * cache->raw_size), 0);
 }
 
-int fflmp4_cache_read_raw(VuMp4Context *ctx, void *io, uint32_t count, uint64_t avail,
+__attribute__((noinline)) int fflmp4_cache_read_raw(VuMp4Context *ctx, void *io, uint32_t count, uint64_t avail,
 			  FflMp4TableCache *cache, uint8_t *dst)
 {
 	uint64_t size;

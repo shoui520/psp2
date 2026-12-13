@@ -983,7 +983,7 @@ int32_t ff4_write_lcom_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	return FF4_OK;
 }
 
-int32_t ff4_plan_sinf(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_sinf(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4BoxChunkNode *chunk, Ff4StsdExtraPlan *outPlan)
 {
 	uint64_t payloadSize = 0;
@@ -1178,7 +1178,7 @@ __attribute__((noinline)) int32_t ff4_write_dec_specific_payload(Ff4SessionImpl 
 	return ret;
 }
 
-int32_t ff4_write_dec_specific_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_dec_specific_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				     const void *planPtr,
 				     uint64_t *outWritten, uint64_t *accumWritten)
 {
@@ -1727,7 +1727,7 @@ int32_t ff4_write_text_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts *
 	return ret;
 }
 
-int32_t ff4_plan_3stp(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_3stp(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4TextSubBoxData *src, void *outPlanPtr)
 {
 	Ff4TextSubBoxPlan *plan = (Ff4TextSubBoxPlan *)outPlanPtr;
@@ -2214,7 +2214,7 @@ int32_t ff4_write_video_entry_payload(Ff4SessionImpl *sess, const Ff4FormatOpts 
 	return FF4_OK;
 }
 
-int32_t ff4_plan_3gpp_uuid(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_3gpp_uuid(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 			   const Ff4BoxDataBuf *src, void *outPlanPtr)
 {
 	Ff4DecSpecificPlan *plan = (Ff4DecSpecificPlan *)outPlanPtr;
@@ -2231,7 +2231,7 @@ int32_t ff4_plan_3gpp_uuid(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 	return ret;
 }
 
-int32_t ff4_plan_avcc(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_avcc(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      const Ff4AvccModel *src, void *outPlanPtr)
 {
 	Ff4AvccPlan *plan = (Ff4AvccPlan *)outPlanPtr;

@@ -191,7 +191,7 @@ int32_t ff4_write_es_id_inc_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_
 	return ret;
 }
 
-int32_t ff4_write_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_es_id_inc_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 				  const Ff4EsIdIncPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint64_t total = 0;
@@ -258,7 +258,7 @@ int32_t ff4_write_iod_payload(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 	return ret;
 }
 
-int32_t ff4_write_iod_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
+__attribute__((noinline)) int32_t ff4_write_iod_descr(Ff4SessionImpl *sess, void *fileCtx, uint64_t pos,
 			    const Ff4IodPlan *plan, uint64_t *outWritten, uint64_t *accumWritten)
 {
 	uint64_t total = 0;
@@ -492,7 +492,7 @@ int32_t ff4_plan_iod_descr(Ff4SessionImpl *sess, const Ff4IodsModel *model, Ff4I
 	return ret;
 }
 
-int32_t ff4_plan_iods(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4IodsModel *model,
+__attribute__((noinline)) int32_t ff4_plan_iods(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, const Ff4IodsModel *model,
 		      Ff4IodsPlan *outPlan)
 {
 	uint64_t payloadSize = 0;

@@ -54,7 +54,7 @@ int32_t ff4_copy_url_entry(Ff4SessionImpl *sess, const Ff4DataRefParam *params, 
 	return ret;
 }
 
-int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const Ff4UrnDrefIn *params,
+__attribute__((noinline)) int32_t ff4_copy_urn_entry(Ff4SessionImpl *sess, const Ff4UrnDrefIn *params,
 			   Ff4BoxDataBuf *outNameAndLoc)
 {
 	Ff4BoxDataBuf tmp[2];

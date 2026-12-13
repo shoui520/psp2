@@ -1294,7 +1294,7 @@ int32_t ff4_calc_track_duration(Ff4SessionImpl *sess, uint32_t movieTimescale,
 	return FF4_OK;
 }
 
-int32_t ff4_plan_tkhd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uint32_t movieTimescale,
+__attribute__((noinline)) int32_t ff4_plan_tkhd(Ff4SessionImpl *sess, const Ff4FormatOpts *opts, uint32_t movieTimescale,
 		      const Ff4TrackModel *track, void *outTkhdPlan)
 {
 	Ff4TkhdPlanLocal *plan = (Ff4TkhdPlanLocal *)outTkhdPlan;
@@ -1377,7 +1377,7 @@ __attribute__((noinline)) int32_t ff4_plan_elst(Ff4SessionImpl *sess, const Ff4F
 	return ret;
 }
 
-int32_t ff4_plan_edts(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
+__attribute__((noinline)) int32_t ff4_plan_edts(Ff4SessionImpl *sess, const Ff4FormatOpts *opts,
 		      Ff4EditListModel *edts, void *outEdtsPlan)
 {
 	Ff4EdtsPlan *plan = (Ff4EdtsPlan *)outEdtsPlan;
