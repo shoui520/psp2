@@ -29,6 +29,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/gui/tel_reg_no_sim_error_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_init_att.cpp
+	src/tel_reg_plugin/gui/tel_reg_start_up_gui_init_dcm.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_for_open_sim.cpp
 	src/tel_reg_plugin/gui/tel_reg_start_up_gui_us.cpp
 	src/tel_reg_plugin/gui/tel_reg_message_gui.cpp

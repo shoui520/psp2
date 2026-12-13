@@ -11,6 +11,7 @@
 #include "tel_reg_start_up_gui.h"
 #include "tel_reg_start_up_gui_for_open_sim.h"
 #include "tel_reg_start_up_gui_init_att.h"
+#include "tel_reg_start_up_gui_init_dcm.h"
 #include "tel_reg_start_up_gui_us.h"
 #include "tel_reg_web_gui_3g.h"
 #include "tel_reg_web_gui_for_init.h"
@@ -97,7 +98,21 @@ TelRegGuiFactoryInitJp::~TelRegGuiFactoryInitJp()
 }
 
 /* 0x81004824 */
-STUB_FUNC(TelRegGuiPage *, TelRegGuiFactoryInitJp::Create, (uint32_t guiId))
+TelRegGuiPage *TelRegGuiFactoryInitJp::Create(uint32_t guiId)
+{
+	switch (guiId) {
+	case TEL_REG_GUI_ID_MESSAGE:
+		return new (telGetAllocator()) TelRegMessageGuiInitialSetup();
+	case TEL_REG_GUI_ID_WEB:
+		return new (telGetAllocator()) TelRegWebGuiForInit();
+	case TEL_REG_GUI_ID_START_UP:
+		return new (telGetAllocator()) TelRegStartUpGuiInitDcm();
+	case TEL_REG_GUI_ID_NO_SIM_ERROR:
+		return new (telGetAllocator()) TelRegNoSimErrorGui();
+	default:
+		return NULL;
+	}
+}
 
 /* 0x810048EC */
 TelRegGuiFactoryInitDefault::TelRegGuiFactoryInitDefault()
