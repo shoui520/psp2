@@ -658,6 +658,35 @@ vector<_Ty, _Ax>::reserve(size_type size)
 	alloc.deallocate(ptr, limit);
 	ptr = dst;
 	limit = size;
+#elif defined(PAF_VECTOR_RESERVE_SINGLE_EXIT)
+	/* one exit with the result; allocate reports a failure itself (-O0 builds) */
+	bool result = false;
+
+	if (ptr == NULL) {
+		ptr = alloc.allocate(size);
+		if (ptr != NULL) {
+			limit = size;
+			result = true;
+		}
+	} else {
+		_Ty *dst = alloc.allocate(size);
+
+		if (dst != NULL) {
+			for (size_type i = 0; i < count; ++i)
+				alloc.construct(&dst[i], ptr[i]);
+			for (size_type i = 0; i < count; ++i)
+#ifdef PAF_VECTOR_EXACT_ITERATOR
+				alloc.destroy(&ptr[i]);
+#else
+				ptr[i].~_Ty();
+#endif
+			alloc.deallocate(ptr, limit);
+			ptr = dst;
+			limit = size;
+			result = true;
+		}
+	}
+	return result;
 #else
 	if (ptr == NULL) {
 		_Ty *data = alloc.allocate(size);

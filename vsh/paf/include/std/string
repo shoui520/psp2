@@ -528,6 +528,28 @@ inline __attribute__((always_inline))
 basic_string<_Elem, _Traits, _Ax> &
 basic_string<_Elem, _Traits, _Ax>::assign(const _Elem *src, size_type len)
 {
+#ifdef PAF_STRING_ASSIGN_STORE_FIRST
+	/* the allocation goes straight into ptr; allocate reports a failure itself (-O0 builds) */
+	if (ptr == src)
+		return *this;
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+	if (len != 0 && src != NULL && *src != 0) {
+		ptr = alloc.allocate(len + 1);
+		if (ptr != NULL) {
+			count = len;
+			_Traits::copy(ptr, src, len);
+			ptr[len] = 0;
+		} else {
+			ptr = &empty_string;
+			count = 0;
+		}
+	} else {
+		ptr = &empty_string;
+		count = 0;
+	}
+	return *this;
+#else
 	if (ptr != src) {
 		if (ptr != &empty_string)
 			alloc.deallocate(ptr, count + 1);
@@ -557,6 +579,7 @@ basic_string<_Elem, _Traits, _Ax>::assign(const _Elem *src, size_type len)
 		}
 	}
 	return *this;
+#endif
 }
 
 template<class _Elem, class _Traits, class _Ax>
@@ -566,6 +589,26 @@ inline __attribute__((always_inline))
 basic_string<_Elem, _Traits, _Ax> &
 basic_string<_Elem, _Traits, _Ax>::assign(const _Myt &src)
 {
+#ifdef PAF_STRING_ASSIGN_STORE_FIRST
+	if (&src == this)
+		return *this;
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+	if (src.count != 0) {
+		ptr = alloc.allocate(src.count + 1);
+		if (ptr != NULL) {
+			count = src.count;
+			_Traits::copy(ptr, src.ptr, count + 1);
+		} else {
+			ptr = &empty_string;
+			count = 0;
+		}
+	} else {
+		ptr = &empty_string;
+		count = 0;
+	}
+	return *this;
+#else
 	if (&src != this) {
 		if (ptr != &empty_string)
 			alloc.deallocate(ptr, count + 1);
@@ -593,6 +636,7 @@ basic_string<_Elem, _Traits, _Ax>::assign(const _Myt &src)
 		}
 	}
 	return *this;
+#endif
 }
 
 /* At most len elements from pos; a pos past the end is reported and gives an empty string. */
@@ -1133,6 +1177,26 @@ template<>
 inline __attribute__((noinline)) basic_string<char> &
 basic_string<char>::assign(const basic_string<char> &src)
 {
+#ifdef PAF_STRING_ASSIGN_STORE_FIRST
+	if (&src == this)
+		return *this;
+	if (ptr != &empty_string)
+		alloc.deallocate(ptr, count + 1);
+	if (src.count != 0) {
+		ptr = alloc.allocate(src.count + 1);
+		if (ptr != NULL) {
+			count = src.count;
+			char_traits<char>::copy(ptr, src.ptr, count + 1);
+		} else {
+			ptr = &empty_string;
+			count = 0;
+		}
+	} else {
+		ptr = &empty_string;
+		count = 0;
+	}
+	return *this;
+#else
 	if (&src != this) {
 		if (ptr != &empty_string)
 			alloc.deallocate(ptr, count + 1);
@@ -1156,6 +1220,7 @@ basic_string<char>::assign(const basic_string<char> &src)
 		}
 	}
 	return *this;
+#endif
 }
 
 typedef basic_string<char> string;
