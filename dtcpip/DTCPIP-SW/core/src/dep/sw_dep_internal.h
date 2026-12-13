@@ -12,6 +12,7 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include "sw_dep_osal.h"
+#include "../opt/sw_opt_parser.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -254,9 +255,9 @@ struct SwDepProcOptRx {
 	struct SwDepMsg *heldMsg;	/* 0x0F0 (240) */
 	unsigned short pmtPid;		/* 0x0F4 (244) */
 	unsigned short reservedPid;	/* 0x0F6 */
-	unsigned char patSec[1036];	/* 0x0F8 (248) */
-	unsigned char pmtSec[1036];	/* 0x504 (1284) */
-	unsigned char parser[20];	/* 0x910 (2320) */
+	struct SwOptSectionBuffer patSec;	/* 0x0F8 (248) */
+	struct SwOptSectionBuffer pmtSec;	/* 0x504 (1284) */
+	struct SwOptParseResult parser;	/* 0x910 (2320) */
 	unsigned char curEmi;		/* 0x924 (2340) */
 	unsigned char pmtEmi;		/* 0x925 (2341) */
 	unsigned char reservedEmi[2];	/* 0x926 */
@@ -276,9 +277,9 @@ struct SwDepProcOptTx {
 	int rewriteFlag;		/* 0x0F4 (244) */
 	unsigned short pmtPid;		/* 0x0F8 (248) */
 	unsigned short reservedPid;	/* 0x0FA */
-	unsigned char patSec[1036];	/* 0x0FC (252) */
-	unsigned char pmtSec[1036];	/* 0x508 (1288) */
-	unsigned char parser[20];	/* 0x914 (2324) */
+	struct SwOptSectionBuffer patSec;	/* 0x0FC (252) */
+	struct SwOptSectionBuffer pmtSec;	/* 0x508 (1288) */
+	struct SwOptParseResult parser;	/* 0x914 (2324) */
 	unsigned char curEmi;		/* 0x928 (2344) */
 	unsigned char outEmi;		/* 0x929 (2345) */
 	unsigned char reservedEmi[2];	/* 0x92A (total 2348 B) */
@@ -418,20 +419,6 @@ int swDepAes128CbcEncrypt(const unsigned char *src, unsigned char *dst, unsigned
 int swDepAes128CbcDecrypt(const unsigned char *src, unsigned char *dst, unsigned int len,
 			  const void *key, unsigned char *iv);
 
-/* sw_opt_parser.c hooks */
-int swOptSectionInit(void *section);
-void swOptSectionFini(void *section);
-void swOptSectionReset(void *section);
-int swOptParseResultInit(void *parser);
-void swOptParseResultFini(void *parser);
-int sw_opt_section_put(void *section, const unsigned char *packet, unsigned int packetLen,
-		       int rewriteFlag, int *outComplete, unsigned char **outData,
-		       unsigned int *outLen);
-unsigned char swOptCciToEemi(unsigned char cci, unsigned char epn);
-int swOptCheckEemiCompatibility(unsigned char oldEemi, unsigned char newEemi);
-int sw_opt_parser_parsepat(void *parser, const unsigned char *section, unsigned int sectionLen);
-int sw_opt_parser_parsepmt(void *parser, unsigned char *section, unsigned int sectionLen);
-
 /* core lifecycle (sw_dep_core.c), called by swDepInitLib/swDepFiniLib */
 int swDepInitCore(struct SwDepCore *core);
 int swDepFiniCore(struct SwDepCore *core);
@@ -442,8 +429,8 @@ int swDepStreamSetDone(struct SwDepStream *stream);
 int swDepStreamNotifyError(struct SwDepStream *stream, int errorBits);
 void swDepStreamGetKey(struct SwDepStream *stream, unsigned char emi, int forceNext,
 		       void *outKeyInfo, void *outPcpHeader);
-int swDepStreamNotifyCci(struct SwDepStream *stream, void *cciDesc, unsigned char cci,
-			 unsigned char prevCci);
+int swDepStreamNotifyCci(struct SwDepStream *stream, const unsigned char *dtcpDescriptor,
+			 unsigned char cci, unsigned char prevCci);
 void swDepStreamNoop(void);
 int swDepStreamRxOne(struct SwDepStream *stream, void *buf, unsigned int len,
 		     int flags, int pktInfo);

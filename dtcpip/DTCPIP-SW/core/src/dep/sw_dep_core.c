@@ -11,11 +11,6 @@
 #include "sw_dep_internal.h"
 #include "../wgn/sw_wgn_internal.h"
 
-/* prefix of the CCI descriptor handed to us by the kernel driver */
-struct SwCciDescriptorHeader {
-	uint32_t header;
-};
-
 struct SwDepModeChanEntry {
 	unsigned int mode;
 	unsigned int chan;
@@ -1028,12 +1023,11 @@ void swDepStreamGetKey(struct SwDepStream *stream, unsigned char emi, int forceN
 	swDepStreamTraceNoop(stream);
 }
 
-int swDepStreamNotifyCci(struct SwDepStream *stream, void *cciDesc, unsigned char cci,
-			 unsigned char prevCci)
+int swDepStreamNotifyCci(struct SwDepStream *stream, const unsigned char *dtcpDescriptor,
+			 unsigned char cci, unsigned char prevCci)
 {
-	swSetCciExt(stream->core->swInfo, stream->streamId,
-		    (const unsigned char *)&((const struct SwCciDescriptorHeader *)cciDesc)[1],
-		    cci, prevCci);
+	/* skip the descriptor tag, length and CA_System_ID */
+	swSetCciExt(stream->core->swInfo, stream->streamId, &dtcpDescriptor[4], cci, prevCci);
 	return 0;
 }
 

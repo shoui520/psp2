@@ -599,9 +599,9 @@ static int swDepProcOptParseRxOpen(struct SwDepProc *proc, unsigned char dstQueu
 	self->pmtEmi = cfg[8];
 	self->partialLen = 0;
 	self->heldMsg = NULL;
-	swOptSectionInit(self->patSec);
-	swOptSectionInit(self->pmtSec);
-	swOptParseResultInit(self->parser);
+	swOptSectionInit(&self->patSec);
+	swOptSectionInit(&self->pmtSec);
+	swOptParseResultInit(&self->parser);
 	return 0;
 }
 
@@ -609,9 +609,9 @@ static void swDepProcOptParseRxClose(struct SwDepProc *proc)
 {
 	struct SwDepProcOptRx *self = (struct SwDepProcOptRx *)proc;
 
-	swOptParseResultFini(self->parser);
-	swOptSectionFini(self->pmtSec);
-	swOptSectionFini(self->patSec);
+	swOptParseResultFini(&self->parser);
+	swOptSectionFini(&self->pmtSec);
+	swOptSectionFini(&self->patSec);
 	swDepMsgQueueFini(&self->queue);
 }
 
@@ -643,11 +643,12 @@ static void swDepProcOptParseRxCheckBoundary(struct SwDepProcOptRx *self)
 	self->sawPmt = 0;
 }
 
-static void swDepProcOptParseRxHandleCci(struct SwDepProcOptRx *self, void *cciDesc,
+static void swDepProcOptParseRxHandleCci(struct SwDepProcOptRx *self,
+					 const unsigned char *dtcpDescriptor,
 					 unsigned char cci, unsigned char epn)
 {
 	self->pmtEmi = swOptCciToEemi(cci, epn);
-	swDepStreamNotifyCci(self->base.stream, cciDesc, self->pmtEmi, self->curEmi);
+	swDepStreamNotifyCci(self->base.stream, dtcpDescriptor, self->pmtEmi, self->curEmi);
 	if (swOptCheckEemiCompatibility(self->curEmi, self->pmtEmi) != 0)
 		self->emiMatched = 1;
 	self->sawPmt = 1;
@@ -659,44 +660,35 @@ static void swDepProcOptParseRxPacket(struct SwDepProcOptRx *self, unsigned char
 	int complete = 0;
 	unsigned char *secData = NULL;
 	unsigned int secLen = 0;
-	unsigned int errBits;
 
 	if (pid == 0) {
-		if (sw_opt_section_put(self->patSec, pkt, 188u, 0, &complete,
+		if (sw_opt_section_put(&self->patSec, pkt, 188u, 0, &complete,
 				       &secData, &secLen) != 0) {
-			swOptSectionReset(self->patSec);
+			swOptSectionReset(&self->patSec);
 			return;
 		}
 		if (complete != 0) {
-			unsigned short parsedPid;
-
-			if (sw_opt_parser_parsepat(self->parser, secData, secLen) != 0) {
-				memcpy(&errBits, self->parser + 16, sizeof(errBits));
-				swDepStreamNotifyError(self->base.stream, (int)errBits);
+			if (sw_opt_parser_parsepat(&self->parser, secData, secLen) != 0) {
+				swDepStreamNotifyError(self->base.stream, (int)self->parser.errorFlags);
 				return;
 			}
-			memcpy(&parsedPid, self->parser, sizeof(parsedPid));
-			if (parsedPid != 0xFFFFu)
-				self->pmtPid = parsedPid;
+			if (self->parser.pmtPid != 0xFFFFu)
+				self->pmtPid = self->parser.pmtPid;
 		}
 	} else if (pid == self->pmtPid) {
-		if (sw_opt_section_put(self->pmtSec, pkt, 188u, 0, &complete,
+		if (sw_opt_section_put(&self->pmtSec, pkt, 188u, 0, &complete,
 				       &secData, &secLen) != 0) {
-			swOptSectionReset(self->pmtSec);
+			swOptSectionReset(&self->pmtSec);
 			return;
 		}
 		if (complete != 0) {
-			int hasCci;
-
-			if (sw_opt_parser_parsepmt(self->parser, secData, secLen) != 0) {
-				memcpy(&errBits, self->parser + 16, sizeof(errBits));
-				swDepStreamNotifyError(self->base.stream, (int)errBits);
+			if (sw_opt_parser_parsepmt(&self->parser, secData, secLen) != 0) {
+				swDepStreamNotifyError(self->base.stream, (int)self->parser.errorFlags);
 				return;
 			}
-			memcpy(&hasCci, self->parser + 4, sizeof(hasCci));
-			if (hasCci != 0)
-				swDepProcOptParseRxHandleCci(self, self->parser + 10,
-							     self->parser[8], self->parser[9]);
+			if (self->parser.hasPmt != 0)
+				swDepProcOptParseRxHandleCci(self, self->parser.dtcpDescriptor,
+							     self->parser.cci, self->parser.epn);
 		}
 	}
 }
@@ -826,9 +818,9 @@ static int swDepProcOptParseTxOpen(struct SwDepProc *proc, unsigned char dstQueu
 	memcpy(&self->rewriteFlag, cfg + 12, sizeof(self->rewriteFlag));
 	self->partialLen = 0;
 	self->heldMsg = NULL;
-	swOptSectionInit(self->patSec);
-	swOptSectionInit(self->pmtSec);
-	swOptParseResultInit(self->parser);
+	swOptSectionInit(&self->patSec);
+	swOptSectionInit(&self->pmtSec);
+	swOptParseResultInit(&self->parser);
 	return 0;
 }
 
@@ -836,9 +828,9 @@ static void swDepProcOptParseTxClose(struct SwDepProc *proc)
 {
 	struct SwDepProcOptTx *self = (struct SwDepProcOptTx *)proc;
 
-	swOptParseResultFini(self->parser);
-	swOptSectionFini(self->pmtSec);
-	swOptSectionFini(self->patSec);
+	swOptParseResultFini(&self->parser);
+	swOptSectionFini(&self->pmtSec);
+	swOptSectionFini(&self->patSec);
 	swDepMsgQueueFini(&self->queue);
 }
 
@@ -849,11 +841,12 @@ static void swDepProcOptParseTxPush(struct SwDepProc *proc, struct SwDepMsg *msg
 	swDepMsgQueuePushTail(&self->queue, msg);
 }
 
-static void swDepProcOptParseTxHandleCci(struct SwDepProcOptTx *self, void *cciDesc,
+static void swDepProcOptParseTxHandleCci(struct SwDepProcOptTx *self,
+					 const unsigned char *dtcpDescriptor,
 					 unsigned char cci, unsigned char epn)
 {
 	self->outEmi = swOptCciToEemi(cci, epn);
-	swDepStreamNotifyCci(self->base.stream, cciDesc, self->outEmi, self->curEmi);
+	swDepStreamNotifyCci(self->base.stream, dtcpDescriptor, self->outEmi, self->curEmi);
 }
 
 static void swDepProcOptParseTxPacket(struct SwDepProcOptTx *self, unsigned char *pkt)
@@ -862,44 +855,35 @@ static void swDepProcOptParseTxPacket(struct SwDepProcOptTx *self, unsigned char
 	int complete = 0;
 	unsigned char *secData = NULL;
 	unsigned int secLen = 0;
-	unsigned int errBits;
 
 	if (pid == 0) {
-		if (sw_opt_section_put(self->patSec, pkt, 188u, 0, &complete,
+		if (sw_opt_section_put(&self->patSec, pkt, 188u, 0, &complete,
 				       &secData, &secLen) != 0) {
-			swOptSectionReset(self->patSec);
+			swOptSectionReset(&self->patSec);
 			return;
 		}
 		if (complete != 0) {
-			unsigned short parsedPid;
-
-			if (sw_opt_parser_parsepat(self->parser, secData, secLen) != 0) {
-				memcpy(&errBits, self->parser + 16, sizeof(errBits));
-				swDepStreamNotifyError(self->base.stream, (int)errBits);
+			if (sw_opt_parser_parsepat(&self->parser, secData, secLen) != 0) {
+				swDepStreamNotifyError(self->base.stream, (int)self->parser.errorFlags);
 				return;
 			}
-			memcpy(&parsedPid, self->parser, sizeof(parsedPid));
-			if (parsedPid != 0xFFFFu)
-				self->pmtPid = parsedPid;
+			if (self->parser.pmtPid != 0xFFFFu)
+				self->pmtPid = self->parser.pmtPid;
 		}
 	} else if (pid == self->pmtPid) {
-		if (sw_opt_section_put(self->pmtSec, pkt, 188u, self->rewriteFlag, &complete,
+		if (sw_opt_section_put(&self->pmtSec, pkt, 188u, self->rewriteFlag, &complete,
 				       &secData, &secLen) != 0) {
-			swOptSectionReset(self->pmtSec);
+			swOptSectionReset(&self->pmtSec);
 			return;
 		}
 		if (complete != 0) {
-			int hasCci;
-
-			if (sw_opt_parser_parsepmt(self->parser, secData, secLen) != 0) {
-				memcpy(&errBits, self->parser + 16, sizeof(errBits));
-				swDepStreamNotifyError(self->base.stream, (int)errBits);
+			if (sw_opt_parser_parsepmt(&self->parser, secData, secLen) != 0) {
+				swDepStreamNotifyError(self->base.stream, (int)self->parser.errorFlags);
 				return;
 			}
-			memcpy(&hasCci, self->parser + 4, sizeof(hasCci));
-			if (hasCci != 0)
-				swDepProcOptParseTxHandleCci(self, self->parser + 10,
-							     self->parser[8], self->parser[9]);
+			if (self->parser.hasPmt != 0)
+				swDepProcOptParseTxHandleCci(self, self->parser.dtcpDescriptor,
+							     self->parser.cci, self->parser.epn);
 		}
 	}
 }

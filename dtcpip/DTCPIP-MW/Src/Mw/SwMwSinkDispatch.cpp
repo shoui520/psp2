@@ -65,33 +65,41 @@ extern "C" int SwMwSinkStreamDecodeHandle(int handle, int *stream)
 	return 0;
 }
 
-/* the stream gate's shared side, taken for a stream command */
-extern "C" struct SwMwGate **SwMwSinkStreamLock(struct SwMwGate **held, void *stream)
-{
-	held[0] = SwMwSinkStreamGate((struct SwMwSinkStream *)stream);
-	held[0]->sharedLock();
-	return held;
-}
+/* the stream gate's shared side, held for one stream command */
+class SwMwSinkStreamLock {
+public:
+	explicit SwMwSinkStreamLock(void *stream)
+	{
+		m_gate = SwMwSinkStreamGate((struct SwMwSinkStream *)stream);
+		m_gate->sharedLock();
+	}
 
-extern "C" struct SwMwGate **SwMwSinkStreamUnlock(struct SwMwGate **held)
-{
-	held[0]->sharedUnlock();
-	return held;
-}
+	~SwMwSinkStreamLock()
+	{
+		m_gate->sharedUnlock();
+	}
 
-/* the stream gate's exclusive side, taken for the periodic connect */
-extern "C" struct SwMwGate **SwMwSinkConnectLock(struct SwMwGate **held, void *stream)
-{
-	held[0] = SwMwSinkStreamGate((struct SwMwSinkStream *)stream);
-	held[0]->exclusiveLock();
-	return held;
-}
+private:
+	SwMwGate *m_gate;
+};
 
-extern "C" struct SwMwGate **SwMwSinkConnectUnlock(struct SwMwGate **held)
-{
-	held[0]->exclusiveUnlock();
-	return held;
-}
+/* the stream gate's exclusive side, held for the periodic connect */
+class SwMwSinkConnectLock {
+public:
+	explicit SwMwSinkConnectLock(void *stream)
+	{
+		m_gate = SwMwSinkStreamGate((struct SwMwSinkStream *)stream);
+		m_gate->exclusiveLock();
+	}
+
+	~SwMwSinkConnectLock()
+	{
+		m_gate->exclusiveUnlock();
+	}
+
+private:
+	SwMwGate *m_gate;
+};
 
 /* 0x2201: create the channel's sink from its device */
 extern "C" int SwMwSinkConnectCommand(struct SwMwCommChannel *channel,
@@ -888,11 +896,9 @@ extern "C" int SwMwSinkDispatch(struct SwMwCommChannel *channel,
 	values = SwMwManagerContextValues(&context);
 	if (command <= 0x2200) {
 		if (command == 0x1201) {
-			struct SwMwGate *held;
+			SwMwSinkConnectLock lock((void *)values[2]);
 
-			SwMwSinkConnectLock(&held, (void *)values[2]);
 			SwMwSinkStreamConnectCommand(channel, request, argument);
-			SwMwSinkConnectUnlock(&held);
 			return 0;
 		}
 		failed = 1;
@@ -927,75 +933,57 @@ extern "C" int SwMwSinkDispatch(struct SwMwCommChannel *channel,
 			failed = 1;
 			break;
 		case 0x220B: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkGetInfoCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x220C: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkSetParameterCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x220D: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkPollCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x220E: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkReceiveCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x220F: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkReleaseCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x2210: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkSendCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x2211: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkSendMessageCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x2212: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkAbortCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		case 0x2213: {
-			struct SwMwGate *held;
+			SwMwSinkStreamLock lock((void *)values[2]);
 
-			SwMwSinkStreamLock(&held, (void *)values[2]);
 			SwMwSinkIsOpenCommand(channel, request, argument);
-			SwMwSinkStreamUnlock(&held);
 			break;
 		}
 		}

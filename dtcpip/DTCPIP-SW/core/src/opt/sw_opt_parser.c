@@ -16,25 +16,7 @@
 #define SW_OPT_MAX_DESC_LEN	1009	/* 0x3F1 */
 #define SW_OPT_DTCP_TAG		136	/* 0x88 */
 
-struct SwOptSectionBuffer {
-	signed char tableId;
-	unsigned char packetCount;
-	unsigned char continuityCounter;
-	unsigned char crcBytes[4];
-	unsigned char pad;
-	unsigned int sectionLength;
-	unsigned char sectionData[1024];
-};
-
-struct SwOptParseResult {
-	unsigned short pmtPid;
-	unsigned short pad;
-	int hasPmt;
-	unsigned char cci;
-	unsigned char epn;
-	unsigned char dtcpDescriptor[6];
-	unsigned int errorFlags;
-};
+#include "sw_opt_parser.h"
 
 /* external software-Wagner trace logger */
 extern int swMwTrace(const char *format, ...);
@@ -120,8 +102,6 @@ static const unsigned int g_swOptCrc32Table[256] = {
 };
 
 /* forward declarations */
-void swOptSectionFini(struct SwOptSectionBuffer *section);
-struct SwOptSectionBuffer *swOptSectionReset(struct SwOptSectionBuffer *section);
 int swOptSectionPutPat(struct SwOptSectionBuffer *section, const unsigned char *packet,
 		       unsigned int packetLen, int rewriteMove, int *complete,
 		       unsigned char **outData, unsigned int *outLen);
