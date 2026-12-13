@@ -3064,14 +3064,13 @@ void ImeCandidatePanel::HandleHorizontalDrag()
 		if (!str.empty()) {
 			GetSlotTextObj(i)->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, sz);
 			totalW += static_cast<int32_t>(sz.extract_x());
-			if (static_cast<int32_t>(GetSlotTextObj(maxIdx)->m_pos.extract_x()) <
-			    static_cast<int32_t>(GetSlotTextObj(i)->m_pos.extract_x())) {
+			int32_t maxPos = static_cast<int32_t>(GetSlotTextObj(maxIdx)->m_pos.extract_x());
+			int32_t minPos = static_cast<int32_t>(GetSlotTextObj(minIdx)->m_pos.extract_x());
+			int32_t curPos = static_cast<int32_t>(GetSlotTextObj(i)->m_pos.extract_x());
+			if (maxPos < curPos)
 				maxIdx = i;
-			}
-			if (static_cast<int32_t>(GetSlotTextObj(i)->m_pos.extract_x()) <
-			    static_cast<int32_t>(GetSlotTextObj(minIdx)->m_pos.extract_x())) {
+			if (curPos < minPos)
 				minIdx = i;
-			}
 		}
 	}
 
@@ -3107,11 +3106,13 @@ void ImeCandidatePanel::HandleHorizontalDrag()
 			minIdx = 0;
 			maxIdx = (m_isSymbolMode ? m_entryCount * 2 : m_entryCount) - 1;
 		}
-		if (GetSlotTextObj(minIdx) == NULL || GetSlotTextObj(maxIdx) == NULL)
+		paf::graph::TextObj *minObj = GetSlotTextObj(minIdx);
+		paf::graph::TextObj *maxObj = GetSlotTextObj(maxIdx);
+		if (minObj == NULL || maxObj == NULL)
 			return;
 
-		GetSlotTextObj(maxIdx)->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, maxSz);
-		GetSlotTextObj(minIdx)->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, minSz);
+		maxObj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, maxSz);
+		minObj->GetLayoutAttribute(paf::graph::TextLayoutAttribute_Size, minSz);
 		if (maxSz.extract_x() < 120.0f || minSz.extract_x() < 120.0f)
 			return;
 

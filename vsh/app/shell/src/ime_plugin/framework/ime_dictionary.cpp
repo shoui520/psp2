@@ -761,27 +761,28 @@ struct ImeDictionary : public ImeDictionaryBase {
 
 		uint32_t flags = m_flags;
 		if ((flags & 2u) != 0 && desc->baseDic != NULL) {
+			IwnnDicInfo *baseDic = &m_iwnnWork.dicSet.dic[0];
 			if (desc->baseAddDic != NULL) {
 				JoinPath3(path, "sa0:data/dic/utf16be/", desc->subDir,
 					  desc->baseAddDic);
-				res = ReadFileBuffer(&m_iwnnWork.dicSet.dic[0].fileData, path, false);
+				res = ReadFileBuffer(&baseDic->fileData, path, false);
 				if (res < 0)
 					return res;
 			}
 			JoinPath3(path, "sa0:data/dic/utf16be/", desc->subDir, desc->baseDic);
-			res = ReadFileBuffer(&m_iwnnWork.dicSet.dic[0].handle, path, false);
+			res = ReadFileBuffer(&baseDic->handle, path, false);
 			if (res >= 0) {
-				m_iwnnWork.dicSet.dic[0].type = 0;
+				baseDic->type = 0;
 				res = ImeIwnnMountDictionary(&m_iwnnWork, 0,
-							     m_iwnnWork.dicSet.dic[0].handle, 1,
+							     baseDic->handle, 1,
 							     res);
 			}
 			if (res < 0)
 				return res;
-			sce_paf_memcpy(m_iwnnWork.dicSet.dic[0].dicFreq, s_freqBase,
+			sce_paf_memcpy(baseDic->dicFreq, s_freqBase,
 				       sizeof(s_freqBase));
 			if ((m_flags & 0x80u) != 0)
-				m_iwnnWork.dicSet.dic[0].addDicHeader =
+				baseDic->addDicHeader =
 					m_heap->sce_paf_malloc(0x504u);
 			flags = m_flags;
 		}
@@ -796,11 +797,12 @@ struct ImeDictionary : public ImeDictionaryBase {
 							      lres);
 			}
 			if (lres < 0) {
-				void *lmem = m_heap->sce_paf_malloc(0x851Eu);
-				m_iwnnWork.dicSet.dic[1].handle = lmem;
-				if (lmem != NULL) {
-					sce_paf_memset(lmem, 0, 0x851Eu);
-					ImeIwnnCreateUserDictionary(&m_iwnnWork, lmem, 2, 34078);
+				m_iwnnWork.dicSet.dic[1].handle = m_heap->sce_paf_malloc(0x851Eu);
+				if (m_iwnnWork.dicSet.dic[1].handle != NULL) {
+					sce_paf_memset(m_iwnnWork.dicSet.dic[1].handle, 0, 0x851Eu);
+					ImeIwnnCreateUserDictionary(&m_iwnnWork,
+								    m_iwnnWork.dicSet.dic[1].handle,
+								    2, 34078);
 				}
 			}
 			sce_paf_memcpy(m_iwnnWork.dicSet.dic[1].dicFreq, s_freqLearn,
@@ -821,11 +823,12 @@ struct ImeDictionary : public ImeDictionaryBase {
 							      ures);
 			}
 			if (ures < 0) {
-				void *umem = m_heap->sce_paf_malloc(0x2152u);
-				m_iwnnWork.dicSet.dic[2].handle = umem;
-				if (umem != NULL) {
-					sce_paf_memset(umem, 0, 0x2152u);
-					ImeIwnnCreateUserDictionary(&m_iwnnWork, umem, 0, 8530);
+				m_iwnnWork.dicSet.dic[2].handle = m_heap->sce_paf_malloc(0x2152u);
+				if (m_iwnnWork.dicSet.dic[2].handle != NULL) {
+					sce_paf_memset(m_iwnnWork.dicSet.dic[2].handle, 0, 0x2152u);
+					ImeIwnnCreateUserDictionary(&m_iwnnWork,
+								    m_iwnnWork.dicSet.dic[2].handle,
+								    0, 8530);
 				}
 			}
 			sce_paf_memcpy(m_iwnnWork.dicSet.dic[2].dicFreq, s_freqUser,

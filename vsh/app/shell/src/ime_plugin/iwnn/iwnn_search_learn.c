@@ -124,11 +124,9 @@ static inline int LearnCheckWordHinsi(struct IwnnClassState *state, const struct
 				      const uint32_t *dicHdr, uint16_t wordIdx)
 {
 	const uint8_t *dicBytes = (const uint8_t *)dicHdr;
-	struct IwnnLearnQueueMeta *meta;
+	struct IwnnLearnQueueMeta *meta = NULL;
 
-	if (wordIdx >= (uint16_t)IwnnSwap32(dicHdr[10])) {
-		meta = NULL;
-	} else {
+	if (wordIdx < (uint16_t)IwnnSwap32(dicHdr[10])) {
 		const uint8_t *e = &dicBytes[IwnnSwap32(dicHdr[8]) +
 					     (uint16_t)IwnnSwap32(dicHdr[11]) * wordIdx];
 		uint8_t tf = e[0] & 3u;
@@ -137,7 +135,8 @@ static inline int LearnCheckWordHinsi(struct IwnnClassState *state, const struct
 			(uint16_t)(((uint32_t)e[2] | ((uint32_t)e[1] << 8)) >> 7);
 		state->arena.conv.learn.slot.backHinsi =
 			(uint16_t)(((uint32_t)e[4] | ((uint32_t)e[3] << 8)) >> 7);
-		meta = (tf != 0 && tf <= 2u) ? &state->arena.conv.learn.slot : NULL;
+		if (tf != 0 && tf <= 2u)
+			meta = &state->arena.conv.learn.slot;
 	}
 	return IwnnCheckHinsiFilter(key, meta->foreHinsi, meta->backHinsi);
 }
@@ -1426,82 +1425,84 @@ static int LearnSearchBasic(struct IwnnClassState *state, const struct IwnnSearc
 	if (key->mode == 2u)
 		bestRank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
 	qPtr = &queueBase[2u * startIdx];
-	if (startIdx > endIdx) {
-		stem->stemOpFlags = 3;
-		return 0;
-	}
+	if (startIdx <= endIdx) {
+		idx = startIdx;
+		do {
+			uint16_t w = IwnnReadBe16(qPtr);
+			uint32_t rank = w;
+			int cmpOk = 0;
 
-	idx = startIdx;
-	do {
-		uint16_t w = IwnnReadBe16(qPtr);
-		uint32_t rank = w;
-		int cmpOk = 0;
-
-		if (rank < baseHead)
-			rank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
-		if (key->mode == 2u) {
-			if (rank <= bestRank && (firstPass || prevRank < rank))
-				cmpOk = 1;
-		} else {
-			if (rank >= bestRank && (firstPass || prevRank > rank))
-				cmpOk = 1;
-		}
-		if (cmpOk) {
-			const uint32_t *curHdr = (const uint32_t *)stem->dicData;
-			int mRes;
-
-			if (op == 2u) {
-				mRes = LearnMatchChainWords(
-					state, curHdr, w, key->reading, key->readingLen, key->kanji, 1u);
-			} else if (op == 3u) {
-				mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, w, 1u, 1u);
-				if (mRes == 2)
-					mRes = 0;
+			if (rank < baseHead)
+				rank += (uint16_t)IwnnSwap32(((const uint32_t *)stem->dicData)[10]);
+			if (key->mode == 2u) {
+				if (rank <= bestRank && (firstPass || prevRank < rank))
+					cmpOk = 1;
 			} else {
-				mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen, w, 2u, 0);
-				if (mRes == 2)
-					mRes = 0;
+				if (rank >= bestRank && (firstPass || prevRank > rank))
+					cmpOk = 1;
 			}
-			if (mRes < 0)
-				return mRes;
-			if (mRes > 0) {
-				const uint32_t *h = (const uint32_t *)stem->dicData;
+			if (cmpOk) {
+				const uint32_t *curHdr = (const uint32_t *)stem->dicData;
+				int mRes;
+				int skip = 0;
+
 				if (op == 2u) {
-					int c = LearnCountSameYomiChain(state, h, w);
-					if (c < 0)
-						return c;
-					if (c >= mRes) {
-						stem->entryOffset = idx;
-						stem->depth = (uint8_t)(mRes | (16 * (c + 1)));
-						if (dicVer == 0x30000u || dicVer == 0x40000u)
-							LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
-						bestRank = rank;
-						found = 1;
-					}
+					mRes = LearnMatchChainWords(
+						state, curHdr, w, key->reading, key->readingLen, key->kanji, 1u);
 				} else if (op == 3u) {
-					if (LearnCheckWordHinsi(state, key, h, w) != 0) {
-						stem->entryOffset = idx;
-						stem->depth = 16;
-						if (dicVer == 0x30000u || dicVer == 0x40000u)
-							LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
-						bestRank = rank;
-						found = 1;
-					}
+					mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen,
+								    IwnnReadBe16(qPtr), 1u, 1u);
+					if (mRes == 2)
+						skip = 1;
 				} else {
-					if (LearnCheckWordHinsi(state, key, h, w) != 0) {
-						stem->entryOffset = idx;
-						stem->depth = 16;
-						if (dicVer == 0x30000u || dicVer == 0x40000u)
-							LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
-						bestRank = rank;
-						found = 1;
+					mRes = LearnCheckSlotPrefix(state, curHdr, key->reading, key->readingLen,
+								    IwnnReadBe16(qPtr), 2u, 0);
+					if (mRes == 2)
+						skip = 1;
+				}
+				if (!skip) {
+					if (mRes < 0)
+						return mRes;
+					if (mRes > 0) {
+						const uint32_t *h = (const uint32_t *)stem->dicData;
+						if (op == 2u) {
+							int c = LearnCountSameYomiChain(state, h, w);
+							if (c < 0)
+								return c;
+							if (c >= mRes) {
+								stem->entryOffset = idx;
+								stem->depth = (uint8_t)(mRes | ((c + 1) << 4));
+								if (dicVer == 0x30000u || dicVer == 0x40000u)
+									LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
+								bestRank = rank;
+								found = 1;
+							}
+						} else if (op == 3u) {
+							if (LearnCheckWordHinsi(state, key, h, w) != 0) {
+								stem->entryOffset = idx;
+								stem->depth = 16;
+								if (dicVer == 0x30000u || dicVer == 0x40000u)
+									LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
+								bestRank = rank;
+								found = 1;
+							}
+						} else {
+							if (LearnCheckWordHinsi(state, key, h, w) != 0) {
+								stem->entryOffset = idx;
+								stem->depth = 16;
+								if (dicVer == 0x30000u || dicVer == 0x40000u)
+									LearnCopyQueueAttrRaw((const uint32_t *)stem->dicData, w, stem);
+								bestRank = rank;
+								found = 1;
+							}
+						}
 					}
 				}
 			}
-		}
-		qPtr += 2;
-		idx = (uint16_t)(idx + 1u);
-	} while (idx <= (uint16_t)stem->subOffset);
+			qPtr += 2;
+			idx = (uint16_t)(idx + 1u);
+		} while (idx <= (uint16_t)stem->subOffset);
+	}
 
 	if (!found) {
 		stem->stemOpFlags = 3;
@@ -1589,14 +1590,12 @@ static int LearnSearchSorted(struct IwnnClassState *state, struct IwnnWordStem *
 		uint32_t curVer = IwnnSwap32(curHdr[1]);
 		stem->loc.range.score = LearnScaleStemScore(stem, curHdr, bestScore);
 		if (curVer == 0x30000u || curVer == 0x40000u) {
-			const uint8_t *curBytes = (const uint8_t *)curHdr;
-			uint16_t bw = IwnnReadBe16(&queueBase[2u * bestPos]);
-			const uint8_t *p = &curBytes[IwnnSwap32(curHdr[17]) + 6u * bw];
+			const uint8_t *qPtr = &queueBase[2u * bestPos];
 			uint8_t *dst = (uint8_t *)&stem->wordId;
-			dst[0] = p[0];
-			dst[1] = p[1];
-			dst[2] = p[2];
-			dst[3] = p[3];
+			dst[0] = ((const uint8_t *)curHdr)[IwnnSwap32(curHdr[17]) + 6u * IwnnReadBe16(qPtr) + 0u];
+			dst[1] = ((const uint8_t *)curHdr)[IwnnSwap32(curHdr[17]) + 6u * IwnnReadBe16(qPtr) + 1u];
+			dst[2] = ((const uint8_t *)curHdr)[IwnnSwap32(curHdr[17]) + 6u * IwnnReadBe16(qPtr) + 2u];
+			dst[3] = ((const uint8_t *)curHdr)[IwnnSwap32(curHdr[17]) + 6u * IwnnReadBe16(qPtr) + 3u];
 		}
 	}
 	stem->addHeader = NULL;
@@ -1625,7 +1624,7 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 	for (pos = 0; pos < charLen; ++pos) {
 		uint8_t exactSeen = 0;
 		if (zeroStart == 0) {
-			if ((pos != 0 && cache->rangeIdx[pos] == 0) || cache->rangeIdx[pos + 1u] == 0)
+			if ((pos != 0 && cache->rangeIdx[pos] == 0) || cache->rangeIdx[pos + 1] == 0)
 				zeroStart = 1u;
 		}
 		if (zeroStart != 0) {
@@ -1694,10 +1693,10 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 					lastHits = totalHits;
 				}
 			} else {
-				uint16_t prevS = cache->rangeIdx[pos - 1u];
+				uint16_t prevS = cache->rangeIdx[pos - 1];
 				uint16_t prevE = cache->rangeIdx[pos];
 				if (prevS == prevE) {
-					cache->rangeIdx[pos + 1u] = prevS;
+					cache->rangeIdx[pos + 1] = prevS;
 					emptyPrev = 1u;
 				} else {
 					uint16_t writeIdx = prevE;
@@ -1735,13 +1734,13 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 							(uint16_t)sl->candStart, (uint16_t)sl->candEnd,
 							&outS, &outE, &exactSeen);
 						if (res < 0) {
-							cache->rangeIdx[pos + 1u] = writeIdx;
+							cache->rangeIdx[pos + 1] = writeIdx;
 							stem->stemOpFlags = 3;
 							return res;
 						}
 						if (res > 0) {
 							if (writeIdx >= IWNN_LEARN_CACHE_MAX) {
-								cache->rangeIdx[pos + 1u] = 0;
+								cache->rangeIdx[pos + 1] = 0;
 								return IWNN_MAKE_ERR(0x2C, 0x20);
 							}
 							cache->slots[writeIdx].candStart = outS;
@@ -1750,10 +1749,10 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 							if (hitCount == 0)
 								cache->rangeIdx[pos] = writeIdx;
 							++writeIdx;
-							cache->rangeIdx[pos + 1u] = writeIdx;
+							cache->rangeIdx[pos + 1] = writeIdx;
 							++hitCount;
 						} else {
-							cache->rangeIdx[pos + 1u] = writeIdx;
+							cache->rangeIdx[pos + 1] = writeIdx;
 						}
 
 						if (emptyPrev == 0 && charsetTbl != NULL && allowCharset != 0) {
@@ -1773,23 +1772,23 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 										(uint16_t)sl->candStart, (uint16_t)sl->candEnd,
 										&outS, &outE, &exactSeen);
 									if (res < 0) {
-										cache->rangeIdx[pos + 1u] = writeIdx;
+										cache->rangeIdx[pos + 1] = writeIdx;
 										stem->stemOpFlags = 3;
 										return res;
 									}
 									if (res > 0) {
 										if (writeIdx >= IWNN_LEARN_CACHE_MAX) {
-											cache->rangeIdx[pos + 1u] = 0;
+											cache->rangeIdx[pos + 1] = 0;
 											return IWNN_MAKE_ERR(0x2C, 0x20);
 										}
 										cache->slots[writeIdx].candStart = outS;
 										cache->slots[writeIdx].candEnd = outE;
 										cache->slots[writeIdx].prefixPos = combLen;
 										++writeIdx;
-										cache->rangeIdx[pos + 1u] = writeIdx;
+										cache->rangeIdx[pos + 1] = writeIdx;
 										++hitCount;
 									} else {
-										cache->rangeIdx[pos + 1u] = writeIdx;
+										cache->rangeIdx[pos + 1] = writeIdx;
 									}
 								}
 							}
@@ -1801,7 +1800,7 @@ static __attribute__((always_inline)) inline int LearnFillPredictCacheLevels(str
 		}
 		++curYomi;
 	}
-	if (lastHits == 0 && cache->rangeIdx[charLen - 1u] == cache->rangeIdx[charLen])
+	if (lastHits == 0 && cache->rangeIdx[charLen - 1] == cache->rangeIdx[charLen])
 		return 0;
 	if (emptyPrev != 0)
 		return 0;
@@ -1851,7 +1850,7 @@ static __attribute__((noinline)) int LearnSearchWithCache(
 		return 0;
 	}
 
-	sIdx = cache->rangeIdx[key->readingCharLen - 1u];
+	sIdx = cache->rangeIdx[key->readingCharLen - 1];
 	eIdx = cache->rangeIdx[key->readingCharLen];
 	if (sIdx >= IWNN_LEARN_CACHE_MAX || eIdx > IWNN_LEARN_CACHE_MAX)
 		return IWNN_MAKE_ERR(0x2D, 0x20);
@@ -1962,7 +1961,7 @@ static __attribute__((noinline)) int LearnPopulatePredictCache(
 		return 0;
 	}
 
-	sIdx = cache->rangeIdx[key->readingCharLen - 1u];
+	sIdx = cache->rangeIdx[key->readingCharLen - 1];
 	eIdx = cache->rangeIdx[key->readingCharLen];
 	if (sIdx >= IWNN_LEARN_CACHE_MAX || eIdx > IWNN_LEARN_CACHE_MAX)
 		return IWNN_MAKE_ERR(0x2D, 0x20);

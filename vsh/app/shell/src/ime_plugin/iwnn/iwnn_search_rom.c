@@ -1073,7 +1073,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 		do {
 			if (rebuild == 0) {
 				if ((pos != 0 && cache->rangeIdx[pos] == 0) ||
-				    cache->rangeIdx[pos + 1u] == 0)
+				    cache->rangeIdx[pos + 1] == 0)
 					rebuild = 1u;
 			}
 			addedCount = 0;
@@ -1081,13 +1081,13 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 				if (pos != 0) {
 					uint16_t chBuf[3];
 					int16_t chLen;
-					uint16_t prevStart = cache->rangeIdx[pos - 1u];
+					uint16_t prevStart = cache->rangeIdx[pos - 1];
 					uint16_t prevEnd = cache->rangeIdx[pos];
 
 					IwnnCharStrNCpy(chBuf, curYomi, 1);
 					chLen = (int16_t)sce_paf_wcslen((const wchar_t *)chBuf);
 					if (prevEnd == prevStart) {
-						cache->rangeIdx[pos + 1u] = prevStart;
+						cache->rangeIdx[pos + 1] = prevStart;
 						emptyHit = 1u;
 					} else {
 						uint16_t writeIdx = prevEnd;
@@ -1117,7 +1117,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 											candBaseAbs, charCount, charWidth, charTbl,
 											&probe, &leafPtr, &candStartOff) >= 0) {
 									if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
-										cache->rangeIdx[pos + 1u] = 0;
+										cache->rangeIdx[pos + 1] = 0;
 										return IWNN_MAKE_ERR(0x2C, 0x62);
 									}
 									cache->slots[writeIdx] = probe;
@@ -1153,7 +1153,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 															candBaseAbs, charCount, charWidth, charTbl,
 															&probe, &leafPtr, &candStartOff) >= 0) {
 													if (writeIdx >= IWNN_PREDICT_MAX_SLOTS) {
-														cache->rangeIdx[pos + 1u] = 0;
+														cache->rangeIdx[pos + 1] = 0;
 														return IWNN_MAKE_ERR(0x2C, 0x62);
 													}
 													cache->slots[writeIdx] = probe;
@@ -1177,7 +1177,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 								}
 							}
 						}
-						cache->rangeIdx[pos + 1u] = writeIdx;
+						cache->rangeIdx[pos + 1] = writeIdx;
 					}
 				} else {
 					uint16_t chBuf[3];
@@ -1227,7 +1227,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 												candBaseAbs, charCount, charWidth, charTbl,
 												&probe, &leafPtr, &candStartOff) >= 0) {
 										if (slotIdx >= IWNN_PREDICT_MAX_SLOTS) {
-											cache->rangeIdx[pos + 1u] = 0;
+											cache->rangeIdx[pos + 1] = 0;
 											return IWNN_MAKE_ERR(0x2C, 0x62);
 										}
 										cache->slots[slotIdx] = probe;
@@ -1249,7 +1249,7 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 							} while (entryIdx < charsetTbl[0]);
 						}
 					}
-					cache->rangeIdx[pos + 1u] = slotIdx;
+					cache->rangeIdx[pos + 1] = slotIdx;
 				}
 			}
 			pos = (uint16_t)(pos + 1u);
@@ -1258,9 +1258,9 @@ static int IwnnRomPredictInitCache(const struct IwnnSearchKey *key,
 		} while (pos < keyCharLen);
 	}
 
-	if (addedCount != 0 || cache->rangeIdx[keyCharLen - 1u] != cache->rangeIdx[keyCharLen]) {
+	if (addedCount != 0 || cache->rangeIdx[keyCharLen - 1] != cache->rangeIdx[keyCharLen]) {
 		if (emptyHit == 0) {
-			uint16_t startSlot = cache->rangeIdx[keyCharLen - 1u];
+			uint16_t startSlot = cache->rangeIdx[keyCharLen - 1];
 			uint16_t endSlot = cache->rangeIdx[keyCharLen];
 			struct IwnnSearchCacheSlot *s;
 			uint32_t cStart;
@@ -1330,7 +1330,7 @@ static int IwnnRomPredictStep(const struct IwnnSearchKey *key,
 		cache->status &= (uint8_t)~2u;
 		if (key->readingLen != 0) {
 			uint16_t s = cache->rangeIdx[key->readingCharLen];
-			uint16_t e = cache->rangeIdx[key->readingCharLen + 1u];
+			uint16_t e = cache->rangeIdx[key->readingCharLen + 1];
 			uint16_t bestSlot = s;
 			uint8_t bestScore = 0;
 			uint32_t bestRel = 0;
@@ -1415,7 +1415,7 @@ static int IwnnRomPredictStep(const struct IwnnSearchKey *key,
 
 	{
 		uint16_t startSlot = cache->rangeIdx[key->readingCharLen];
-		uint16_t endSlot = cache->rangeIdx[key->readingCharLen + 1u];
+		uint16_t endSlot = cache->rangeIdx[key->readingCharLen + 1];
 		uint16_t slotRange;
 		uint16_t curSlot = stem->dicScoreLow;
 		uint16_t bestSlot = 0;

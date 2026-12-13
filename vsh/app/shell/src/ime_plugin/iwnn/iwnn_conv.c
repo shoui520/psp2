@@ -35,9 +35,9 @@ static inline uint16_t StepUtf16Units(const uint16_t *p)
 
 static int TestConnectBit(const uint8_t *bitmap, uint16_t pos)
 {
-	uint16_t bitIdx = (uint16_t)(pos - 1u);
+	int bitIdx = (int)pos - 1;
 
-	return (bitmap[bitIdx >> 3] & (0x80u >> (bitIdx % 8u))) != 0u;
+	return (bitmap[bitIdx / 8] & (0x80 >> (bitIdx % 8))) != 0;
 }
 
 static uint32_t GetDicTypeForRes(const struct IwnnWordResult *res)
@@ -1102,20 +1102,25 @@ static int AssocNextCandidate(struct IwnnClassState *state, struct IwnnAssocHead
 
 		PrepareAssocDicSets(&assoc->foreDicSet, &assoc->backDicSet,
 				    &assoc->gijiDicSet, assoc->workDicSet);
-		ruleDic = (const uint16_t *)assoc->workDicSet->rHandle[0];
-		if (ruleDic == NULL)
-			return IWNN_MAKE_ERR(0x08, 0x07);
-
-		assoc->posEos = (uint16_t)IwnnRuleGetPos(ruleDic, 0);
-		assoc->posBos = (uint16_t)IwnnRuleGetPos(ruleDic, 1);
-		assoc->posFzk = (uint16_t)IwnnRuleGetPos(ruleDic, 2);
-		assoc->posNumBack = (uint16_t)IwnnRuleGetPos(ruleDic, 14);
-		assoc->posSymBack = (uint16_t)IwnnRuleGetPos(ruleDic, 3);
-		if (assoc->posEos == 0u || assoc->posBos == 0u || assoc->posFzk == 0u ||
-		    assoc->posNumBack == 0u || assoc->posSymBack == 0u) {
-			return IWNN_MAKE_ERR(0x07, 0x07);
+		if (assoc->workDicSet->rHandle[0] != NULL) {
+			assoc->posEos = (uint16_t)IwnnRuleGetPos(assoc->workDicSet->rHandle[0], 0);
+			assoc->posBos = (uint16_t)IwnnRuleGetPos(assoc->workDicSet->rHandle[0], 1);
+			assoc->posFzk = (uint16_t)IwnnRuleGetPos(assoc->workDicSet->rHandle[0], 2);
+			assoc->posNumBack = (uint16_t)IwnnRuleGetPos(assoc->workDicSet->rHandle[0], 14);
+			assoc->posSymBack = (uint16_t)IwnnRuleGetPos(assoc->workDicSet->rHandle[0], 3);
+			if (assoc->posEos != 0u && assoc->posBos != 0u && assoc->posFzk != 0u &&
+			    assoc->posNumBack != 0u && assoc->posSymBack != 0u) {
+				IwnnRuleGetPosLimits((const uint8_t *)assoc->workDicSet->rHandle[0],
+						     &assoc->frontLimit, &assoc->backLimit);
+				err = 0;
+			} else {
+				err = IWNN_MAKE_ERR(0x07, 0x07);
+			}
+		} else {
+			err = IWNN_MAKE_ERR(0x08, 0x07);
 		}
-		IwnnRuleGetPosLimits((const uint8_t *)ruleDic, &assoc->frontLimit, &assoc->backLimit);
+		if (err < 0)
+			return err;
 
 		charCount = 0;
 		pos = 0u;
