@@ -7,20 +7,19 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	crt0.c
 	main.cpp
 	DTCPIP-MW/Src/Mw/SwMwKeyBin.c
-	DTCPIP-MW/Src/Activate/dtcpip_activate.c
 	DTCPIP-MW/Src/Comm/vita/SwMwCommServer.cpp
-	DTCPIP-MW/Src/Mw/dtcpip_download.c
-	DTCPIP-MW/Src/Mw/SwMwManager.cpp
 	DTCPIP-MW/Src/Mw/SwMwMain.cpp
+	DTCPIP-MW/Src/Mw/SwMwManager.cpp
 	DTCPIP-MW/Src/Mw/SwMwManagerDispatch.cpp
-	DTCPIP-MW/Src/Mw/SwMwSinkDispatch.cpp
-	DTCPIP-MW/Src/Mw/SwMwSink.cpp
-	DTCPIP-MW/Src/Mw/SwMwSinkStream.cpp
 	DTCPIP-MW/Src/Mw/SwMwMoveSink.cpp
+	DTCPIP-MW/Src/Mw/SwMwMoveSinkDispatch.cpp
 	DTCPIP-MW/Src/Mw/SwMwMoveSinkStream.cpp
 	DTCPIP-MW/Src/Mw/SwMwSACDevice.cpp
-	DTCPIP-MW/Src/Mw/SwMwMoveSinkDispatch.cpp
-	DTCPIP-MW/Src/Mw/SwMwSync.cpp
+	DTCPIP-MW/Src/Mw/SwMwSink.cpp
+	DTCPIP-MW/Src/Mw/SwMwSinkDispatch.cpp
+	DTCPIP-MW/Src/Mw/SwMwSinkStream.cpp
+	DTCPIP-MW/Src/Activate/dtcpip_activate.c
+	DTCPIP-MW/Src/Mw/dtcpip_download.c
 	DTCPIP-MW/Src/Mw/SwMwTrace.c
 	DTCPIP-MW/Src/Mw/SwMwRecordStore.c
 	SWKeyManager/KeyManager/libkm/libswkeystore.c

@@ -151,16 +151,6 @@ int SwMwSinkStreamReauthenticate(struct SwMwSinkStream *stream);
 void SwMwSinkStreamGetWindow(struct SwMwSinkStream *stream, int *window);
 
 /* the state the stream keeps for its reader and downloader */
-int SwMwSinkStreamMutexCreate(SceKernelLwMutexWork *mutex);
-int SwMwSinkStreamMutexDelete(SceKernelLwMutexWork *mutex);
-int SwMwSinkStreamEventCreate(struct SwMwSignal *signal);
-int SwMwSinkStreamEventDelete(struct SwMwSignal *signal);
-int SwMwSinkStreamMutexLock(SceKernelLwMutexWork *mutex);
-int SwMwSinkStreamMutexUnlock(SceKernelLwMutexWork *mutex);
-int SwMwSinkStreamWait(struct SwMwSignal *signal);
-int SwMwSinkStreamSignal(struct SwMwSignal *signal);
-int SwMwSinkStreamStateLock(SceKernelLwMutexWork *mutex);
-int SwMwSinkStreamStateUnlock(SceKernelLwMutexWork *mutex);
 int SwMwSinkStreamSetFinished(struct SwMwSinkStream *stream, int status);
 void SwMwSinkStreamSetHandler(struct SwMwSinkStream *stream, SwMwStreamHandler handler,
 			      void *argument);

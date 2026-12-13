@@ -88,10 +88,6 @@ int swDepInitCore(struct SwDepCore *core)
 	return status;
 }
 
-void swDepStreamTraceNoopCopy1(void *stream)
-{
-	(void)stream;
-}
 int swDepFiniCore(struct SwDepCore *core)
 {
 	swDepCoreFiniSubsystems(core);

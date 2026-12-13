@@ -50,93 +50,6 @@ extern "C" struct SwMwGate *SwMwSinkStreamGate(struct SwMwSinkStream *stream)
 	return &stream->gate;
 }
 
-/* the lwmutex that guards the transfer bookkeeping */
-extern "C" int SwMwSinkStreamMutexCreate(SceKernelLwMutexWork *mutex)
-{
-	int result;
-
-	result = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000, 0, NULL);
-	if (result >= 0)
-		return 0;
-	return result;
-}
-
-/* delete the transfer bookkeeping's lwmutex */
-extern "C" int SwMwSinkStreamMutexDelete(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-
-/* the reader's event: its flag, condition variable and mutex */
-extern "C" int SwMwSinkStreamEventCreate(struct SwMwSignal *signal)
-{
-	signal->signalled = 0;
-	if (sceKernelCreateLwMutex(&signal->mutex, "sce_sws_event_mutex", 0x2000, 0, NULL) < 0)
-		return 11;
-	if (sceKernelCreateLwCond(&signal->cond, "sce_sws_event_cond", 0x2000, &signal->mutex,
-				  NULL) >= 0)
-		return 0;
-	sceKernelDeleteLwMutex(&signal->mutex);
-	return 11;
-}
-
-/* delete the reader's event */
-extern "C" int SwMwSinkStreamEventDelete(struct SwMwSignal *signal)
-{
-	sceKernelDeleteLwCond(&signal->cond);
-	sceKernelDeleteLwMutex(&signal->mutex);
-	return 0;
-}
-
-/* lock and unlock a lwmutex */
-extern "C" int SwMwSinkStreamMutexLock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-
-extern "C" int SwMwSinkStreamMutexUnlock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-
-/* wait for a signal's flag and clear it */
-extern "C" int SwMwSinkStreamWait(struct SwMwSignal *signal)
-{
-	if (sceKernelLockLwMutex(&signal->mutex, 1, NULL) < 0)
-		return 22;
-	while (signal->signalled == 0) {
-		if (sceKernelWaitLwCond(&signal->cond, NULL) < 0) {
-			sceKernelUnlockLwMutex(&signal->mutex, 1);
-			return 22;
-		}
-	}
-	signal->signalled = 0;
-	if (sceKernelUnlockLwMutex(&signal->mutex, 1) != 0)
-		return 22;
-	return 0;
-}
-
-/* set a signal's flag and wake its waiter */
-extern "C" int SwMwSinkStreamSignal(struct SwMwSignal *signal)
-{
-	sceKernelLockLwMutex(&signal->mutex, 1, NULL);
-	signal->signalled = 1;
-	sceKernelSignalLwCond(&signal->cond);
-	sceKernelUnlockLwMutex(&signal->mutex, 1);
-	return 0;
-}
-
-/* lock and unlock the transfer bookkeeping's mutex */
-extern "C" int SwMwSinkStreamStateLock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-
-extern "C" int SwMwSinkStreamStateUnlock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-
 /* the stream's window, as the transfer commands report it */
 extern "C" void SwMwSinkStreamGetWindow(struct SwMwSinkStream *stream, int *window)
 {
@@ -166,12 +79,12 @@ extern "C" void SwMwSinkStreamSetHandler(struct SwMwSinkStream *stream,
 /* mark the stream finished with a status, once */
 extern "C" int SwMwSinkStreamSetFinished(struct SwMwSinkStream *stream, int status)
 {
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->finished == 0) {
 		stream->finished = 1;
 		stream->status = status;
 	}
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return 0;
 }
 
@@ -201,10 +114,10 @@ extern "C" int SwMwSinkStreamPoll(struct SwMwSinkStream *stream)
 	int status;
 
 	status = 0;
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->finished == 0 && stream->empty == 0)
 		status = 12007;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -217,7 +130,6 @@ SwMwSinkStream::SwMwSinkStream()
 	  receiving(0), releasing(0), endOfStream(0), empty(0), finished(0), connected(0),
 	  status(0), emptyStatus(12401), resume(0)
 {
-	SwMwGateInit(&gate);
 }
 
 /* tear the stream object down */
@@ -225,10 +137,9 @@ SwMwSinkStream::~SwMwSinkStream()
 {
 	if (state != 0) {
 		state = 0;
-		if (SwMwSinkStreamMutexDelete(&mutex) != 0)
+		if (SwMwMutexDelete(&mutex) != 0)
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 156);
 	}
-	SwMwGateDone(&gate);
 }
 
 /* initialise a constructed stream on its sink and window */
@@ -242,7 +153,7 @@ extern "C" int SwMwSinkStreamInit(struct SwMwSinkStream *stream, void *sink,
 	stream->window = *window;
 	stream->manager = (struct SwMwContentManager *)SwMwCoreContentManager(*(int *)stream->sink);
 	memset(stream->connectData, 0, 8);
-	status = SwMwSinkStreamMutexCreate(&stream->mutex);
+	status = SwMwMutexCreate(&stream->mutex);
 	failed = 0;
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 140);
@@ -549,17 +460,17 @@ extern "C" int SwMwSinkStreamGetInfo(struct SwMwSinkStream *stream, void *infoPt
 /* signal end-of-stream on the sink stream */
 extern "C" int SwMwSinkStreamAbortBody(struct SwMwSinkStream *stream)
 {
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->endOfStream != 0) {
-		SwMwSinkStreamStateUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 0;
 	}
 	if (stream->sending != 0 || stream->sendingMessage != 0) {
-		SwMwSinkStreamStateUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 12007;
 	}
 	if (stream->downloader == NULL) {
-		SwMwSinkStreamStateUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 12004;
 	}
 	stream->endOfStream = 1;
@@ -570,7 +481,7 @@ extern "C" int SwMwSinkStreamAbortBody(struct SwMwSinkStream *stream)
 	}
 	swMwTrace("sw mw:SinkStreamSetEOS: %d bytes written\n", stream->sendTotal);
 	stream->downloader->reset();
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return 0;
 }
 
@@ -588,7 +499,7 @@ extern "C" int SwMwSinkStreamSetParameterBody(struct SwMwSinkStream *stream, int
 	if (status == 12007)
 		return status;
 
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->downloader != NULL) {
 		if (stream->receiving != 0 || stream->releasing != 0) {
 			status = 12007;
@@ -615,7 +526,7 @@ extern "C" int SwMwSinkStreamSetParameterBody(struct SwMwSinkStream *stream, int
 						for (i = 0; i < count; ++i)
 							total += chunks[i].size;
 						stream->reader->consume((unsigned int)total);
-						SwMwSinkStreamStateUnlock(&stream->mutex);
+						SwMwMutexUnlock(&stream->mutex);
 						return 12007;
 					}
 				}
@@ -634,7 +545,7 @@ extern "C" int SwMwSinkStreamSetParameterBody(struct SwMwSinkStream *stream, int
 						     stream->empty != 0 ? 35 : 34);
 		}
 	}
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -646,28 +557,28 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 	int status;
 
 	*type = 0xFF;
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->receiving = 1;
 	finished = stream->finished;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	if (finished != 0) {
 		status = stream->status;
 		if (status != 12015 && status != 0)
 			swMwTrace("[SWMW] Error %d in %s:%d\n", status, SWMW_STREAM_SOURCE, 627);
 		*size = 0;
 		*offset = 0;
-		SwMwSinkStreamStateLock(&stream->mutex);
+		SwMwMutexLock(&stream->mutex);
 		stream->receiving = 0;
-		SwMwSinkStreamStateUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return status;
 	}
 	if (stream->reader == NULL) {
 		swMwTrace("[SWMW] Error %d in %s:%d\n", 12004, SWMW_STREAM_SOURCE, 635);
 		*size = 0;
 		*offset = 0;
-		SwMwSinkStreamStateLock(&stream->mutex);
+		SwMwMutexLock(&stream->mutex);
 		stream->receiving = 0;
-		SwMwSinkStreamStateUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 12004;
 	}
 	if (stream->receiveHave == 0) {
@@ -680,9 +591,9 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 			stream->reader->consume(0);
 			stream->empty = 1;
 			status = stream->emptyStatus;
-			SwMwSinkStreamStateLock(&stream->mutex);
+			SwMwMutexLock(&stream->mutex);
 			stream->receiving = 0;
-			SwMwSinkStreamStateUnlock(&stream->mutex);
+			SwMwMutexUnlock(&stream->mutex);
 			return status;
 		}
 		if (stream->receiveCount == 0) {
@@ -690,9 +601,9 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 			*size = 0;
 			*offset = 0;
 			*type = stream->event.type();
-			SwMwSinkStreamStateLock(&stream->mutex);
+			SwMwMutexLock(&stream->mutex);
 			stream->receiving = 0;
-			SwMwSinkStreamStateUnlock(&stream->mutex);
+			SwMwMutexUnlock(&stream->mutex);
 			return 0;
 		}
 		stream->receiveIndex = 0;
@@ -706,9 +617,9 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 		if (chunkSize == 0) {
 			stream->reader->consume(0);
 			swMwTrace("[SWMW] Error %d in %s:%d\n", 12014, SWMW_STREAM_SOURCE, 676);
-			SwMwSinkStreamStateLock(&stream->mutex);
+			SwMwMutexLock(&stream->mutex);
 			stream->receiving = 0;
-			SwMwSinkStreamStateUnlock(&stream->mutex);
+			SwMwMutexUnlock(&stream->mutex);
 			return 12014;
 		}
 		stream->receiveHave = 1;
@@ -718,9 +629,9 @@ extern "C" int SwMwSinkStreamReceiveBody(struct SwMwSinkStream *stream, int *off
 	if (*size == 0)
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 686);
 	*type = stream->event.type();
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->receiving = 0;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return 0;
 }
 
@@ -730,10 +641,10 @@ extern "C" int SwMwSinkStreamReleaseBody(struct SwMwSinkStream *stream, int size
 	int finished;
 	int status = 0;
 
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->releasing = 1;
 	finished = stream->finished;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	if (finished != 0) {
 		status = stream->status;
 		if (status != 12015 && status != 0)
@@ -765,9 +676,9 @@ extern "C" int SwMwSinkStreamReleaseBody(struct SwMwSinkStream *stream, int size
 			}
 		}
 	}
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->releasing = 0;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -778,11 +689,11 @@ extern "C" int SwMwSinkStreamSendBody(struct SwMwSinkStream *stream, int *offset
 	int eos;
 	int status = 0;
 
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sending = 1;
 	finished = stream->finished;
 	eos = stream->endOfStream;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 
 	if (finished != 0) {
 		status = stream->status;
@@ -814,9 +725,9 @@ extern "C" int SwMwSinkStreamSendBody(struct SwMwSinkStream *stream, int *offset
 				stream->downloader->release(0);
 				*size = 0;
 				*offset = 0;
-				SwMwSinkStreamStateLock(&stream->mutex);
+				SwMwMutexLock(&stream->mutex);
 				stream->sending = 0;
-				SwMwSinkStreamStateUnlock(&stream->mutex);
+				SwMwMutexUnlock(&stream->mutex);
 				return 0;
 			} else {
 				int chunkSize = 0;
@@ -844,18 +755,18 @@ extern "C" int SwMwSinkStreamSendBody(struct SwMwSinkStream *stream, int *offset
 			*size = stream->sendChunks[stream->sendIndex].size - stream->sendConsumed;
 			if (*size == 0)
 				swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_STREAM_SOURCE, 862);
-			SwMwSinkStreamStateLock(&stream->mutex);
+			SwMwMutexLock(&stream->mutex);
 			stream->sending = 0;
-			SwMwSinkStreamStateUnlock(&stream->mutex);
+			SwMwMutexUnlock(&stream->mutex);
 			return 0;
 		}
 	}
 
 	if ((status >= 11008 && status <= 11012) || status == 1005 || status == 1016)
 		stream->emptyStatus = status;
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sending = 0;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -866,11 +777,11 @@ extern "C" int SwMwSinkStreamSendMessageBody(struct SwMwSinkStream *stream, int 
 	int finished;
 	int status = 0;
 
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sendingMessage = 1;
 	eos = stream->endOfStream;
 	finished = stream->finished;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 
 	if (finished != 0) {
 		status = stream->status;
@@ -893,8 +804,8 @@ extern "C" int SwMwSinkStreamSendMessageBody(struct SwMwSinkStream *stream, int 
 			status = 12003;
 		}
 	}
-	SwMwSinkStreamStateLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sendingMessage = 0;
-	SwMwSinkStreamStateUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }

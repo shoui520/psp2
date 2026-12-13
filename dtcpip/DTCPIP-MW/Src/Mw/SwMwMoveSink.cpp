@@ -15,6 +15,7 @@ using ::size_t;
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include "SwMwMoveSink.h"
+#include "SwMwSync.h"
 
 #define SWMW_MOVESINK_SOURCE	"C:\\work\\svn\\psp2\\dtcpip\\trunk.365\\DTCPIP-MW\\Src\\Mw\\SwMwMoveSink.cpp"
 
@@ -39,33 +40,6 @@ int SwMwMoveListRelease(int manager, int id);			/* */
 
 }
 
-
-/* the move sink's lwmutex, "sce_sws_mutex" */
-extern "C" int SwMwMoveSinkMutexCreate(SceKernelLwMutexWork *mutex)
-{
-	int result;
-
-	result = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000, 0, NULL);
-	if (result >= 0)
-		return 0;
-	return result;
-}
-
-extern "C" int SwMwMoveSinkMutexDelete(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-
-/* lock and unlock the move sink's mutex */
-extern "C" int SwMwMoveSinkMutexLock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-
-extern "C" int SwMwMoveSinkMutexUnlock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
 
 /* create the channel's move sink on its device */
 extern "C" int SwMwMoveSinkCreate(int *out, int device)
@@ -100,7 +74,7 @@ extern "C" int SwMwMoveSinkCreate(int *out, int device)
 	sink->sessionState[6] = 0;
 	sink->sessionState[7] = 0;
 	failed = 0;
-	if (SwMwMoveSinkMutexCreate(&sink->mutex) != 0) {
+	if (SwMwMutexCreate(&sink->mutex) != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESINK_SOURCE, 71);
 		failed = 1;
 	}
@@ -116,7 +90,7 @@ extern "C" int SwMwMoveSinkCreate(int *out, int device)
 			*out = (int)sink;
 			return 0;
 		}
-		SwMwMoveSinkMutexDelete(&sink->mutex);
+		SwMwMutexDelete(&sink->mutex);
 	}
 	delete sink;
 	return status;
@@ -133,7 +107,7 @@ extern "C" int SwMwMoveSinkDestroy(int handle)
 	if (sink != NULL) {
 		SwMwCoreUnregisterMoveSink(sink->device, sink);
 		SwMwMoveSinkClose((int)sink, value, 1);
-		SwMwMoveSinkMutexDelete(&sink->mutex);
+		SwMwMutexDelete(&sink->mutex);
 		delete sink;
 	}
 	return 0;
@@ -188,10 +162,10 @@ extern "C" int SwMwMoveSinkSetUri(int handle, void *uriText, int size)
 		if (failed != 0)
 			return SwMwStatus(1);
 		sink->authId = 0;
-		SwMwMoveSinkMutexLock(&sink->mutex);
+		SwMwMutexLock(&sink->mutex);
 		sink->closed = 0;
 		sink->status = 0;
-		SwMwMoveSinkMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		status = sink->content->setUri(&sink->authId, &sink->uri, 0);
 		failed = 0;
 		if (status != 0) {
@@ -229,7 +203,7 @@ extern "C" int SwMwMoveSinkClose(int handle, unsigned char *out, int mode)
 		sink->closed = 1;
 		return 12015;
 	}
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (sink->closed == 0) {
 		status = 12007;
 	} else {
@@ -255,7 +229,7 @@ extern "C" int SwMwMoveSinkClose(int handle, unsigned char *out, int mode)
 			status = 12204;
 		}
 	}
-	SwMwMoveSinkMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	return status;
 }
 
@@ -398,9 +372,9 @@ extern "C" int SwMwMoveSinkComplete(int handle)
 		return 12004;
 	if (sink->finalized == 0)
 		return 12004;
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (sink->sessionState[0] == 0) {
-		SwMwMoveSinkMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return 12007;
 	}
 	value = sink->sessionState[1];
@@ -414,10 +388,10 @@ extern "C" int SwMwMoveSinkComplete(int handle)
 			SwMwCoreNotifyLabel(sink->device, sink->sessionState[6], 41);
 			SwMwMoveListRelease(sink->manager, sink->sessionState[5]);
 		}
-		SwMwMoveSinkMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return value;
 	}
-	SwMwMoveSinkMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	if (sink->sessionState[2] == 0) {
 		status = SwMwMoveRecordBegin(sink->manager, sink->sessionState[5], 2);
 		if (status != 0)
@@ -431,9 +405,9 @@ extern "C" int SwMwMoveSinkComplete(int handle)
 		}
 		sink->sessionState[2] = 1;
 	}
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (sink->sessionState[3] == 0) {
-		SwMwMoveSinkMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return 12007;
 	}
 	value = sink->sessionState[4];
@@ -443,10 +417,10 @@ extern "C" int SwMwMoveSinkComplete(int handle)
 			sink->sessionState[3] = 0;
 			sink->sessionState[4] = 0;
 		}
-		SwMwMoveSinkMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return value;
 	}
-	SwMwMoveSinkMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	sink->content->abort(&sink->uri, (unsigned char)sink->moveState);
 	sink->moveState = -1;
 	status = SwMwMoveListRelease(sink->manager, sink->sessionState[5]);
@@ -462,11 +436,11 @@ extern "C" int SwMwMoveSinkOnAuthResult(struct SwMwMoveSink *sink, int status,
 {
 	if (sink == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MOVESINK_SOURCE, 253);
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	sink->moveState = kxmLabel;
 	sink->closed = 1;
 	sink->status = status;
-	return SwMwMoveSinkMutexUnlock(&sink->mutex);
+	return SwMwMutexUnlock(&sink->mutex);
 }
 
 /* forward a device notification to the core manager */
@@ -480,11 +454,11 @@ extern "C" int SwMwMoveSinkOnCancel(struct SwMwMoveSink *sink)
 {
 	if (sink == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MOVESINK_SOURCE, 278);
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	sink->moveResult = 1;
 	sink->sessionState[0] = 1;
 	sink->sessionState[1] = 1522;
-	return SwMwMoveSinkMutexUnlock(&sink->mutex);
+	return SwMwMutexUnlock(&sink->mutex);
 }
 
 /* record the MV_FINALIZE result and notify label 42 on success */
@@ -494,10 +468,10 @@ extern "C" int SwMwMoveSinkOnFinalizeResult(struct SwMwMoveSink *sink, int statu
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MOVESINK_SOURCE, 299);
 	if (status == 0)
 		SwMwCoreNotifyLabel(sink->device, sink->sessionState[6], 42);
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	sink->sessionState[0] = 1;
 	sink->sessionState[1] = status;
-	return SwMwMoveSinkMutexUnlock(&sink->mutex);
+	return SwMwMutexUnlock(&sink->mutex);
 }
 
 /* record the MV_COMPLETE result under lock */
@@ -505,10 +479,10 @@ extern "C" int SwMwMoveSinkOnCompleteResult(struct SwMwMoveSink *sink, int statu
 {
 	if (sink == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_MOVESINK_SOURCE, 320);
-	SwMwMoveSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	sink->sessionState[3] = 1;
 	sink->sessionState[4] = status;
-	return SwMwMoveSinkMutexUnlock(&sink->mutex);
+	return SwMwMutexUnlock(&sink->mutex);
 }
 
 /* return the active authentication id */

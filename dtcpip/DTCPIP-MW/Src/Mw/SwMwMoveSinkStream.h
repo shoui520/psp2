@@ -100,8 +100,6 @@ int SwMwMoveSinkStreamFinalize(struct SwMwMoveSinkStream *stream, int value);
 int SwMwMoveSinkStreamComplete(struct SwMwMoveSinkStream *stream);
 int SwMwMoveSinkStreamWaitClosed(struct SwMwMoveSinkStream *stream);
 int SwMwMoveSinkStreamGetWindow(struct SwMwMoveSinkStream *stream, int *window);
-int SwMwMoveSinkStreamMutexLock(SceKernelLwMutexWork *mutex);
-int SwMwMoveSinkStreamMutexUnlock(SceKernelLwMutexWork *mutex);
 int SwMwMoveSinkStreamSetFinished(struct SwMwMoveSinkStream *stream, int status);
 int SwMwMoveSinkStreamIsOpen(struct SwMwMoveSinkStream *stream);
 int SwMwMoveSinkStreamSetName(struct SwMwMoveSinkStream *stream, const char *name);

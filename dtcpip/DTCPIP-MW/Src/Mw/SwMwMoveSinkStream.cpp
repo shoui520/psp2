@@ -26,7 +26,6 @@ int swMwTrace(const char *format, ...);
 int SwMwCoreContentManager(int device);
 
 /* the stream's bookkeeping mutex (SwMwSync.cpp's shared primitive, /c4b6) */
-int SwMwSinkStreamMutexDelete(SceKernelLwMutexWork *mutex);
 
 /* the device's move-sink check (the SWS core) */
 int SwMwCoreCheckMoveSink(int device);
@@ -60,7 +59,6 @@ SwMwMoveSinkStream::SwMwMoveSinkStream()
 	  receiving(0), releasing(0), endOfStream(0), empty(0), finished(0), connected(0),
 	  status(0), emptyStatus(12401), resume(0), eventArgument(0)
 {
-	SwMwGateInit(&gate);
 }
 
 /* the stream's window, as the transfer commands report it */
@@ -75,26 +73,15 @@ extern "C" int SwMwMoveSinkStreamGetWindow(struct SwMwMoveSinkStream *stream, in
 	return stream->window.value[5];
 }
 
-/* lock and unlock the transfer bookkeeping */
-extern "C" int SwMwMoveSinkStreamMutexLock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-
-extern "C" int SwMwMoveSinkStreamMutexUnlock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-
 /* mark the stream finished with a status, once */
 extern "C" int SwMwMoveSinkStreamSetFinished(struct SwMwMoveSinkStream *stream, int status)
 {
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->finished == 0) {
 		stream->finished = 1;
 		stream->status = status;
 	}
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return 0;
 }
 
@@ -124,10 +111,10 @@ extern "C" int SwMwMoveSinkStreamPoll(struct SwMwMoveSinkStream *stream)
 	int status;
 
 	status = 0;
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->finished == 0 && stream->empty == 0)
 		status = 12007;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -136,7 +123,7 @@ extern "C" int SwMwMoveSinkStreamAbort(struct SwMwMoveSinkStream *stream)
 {
 	int status;
 
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->endOfStream != 0) {
 		status = 0;
 	} else if (stream->sending != 0 || stream->sendingMessage != 0) {
@@ -154,7 +141,7 @@ extern "C" int SwMwMoveSinkStreamAbort(struct SwMwMoveSinkStream *stream)
 		stream->downloader->reset();
 		status = 0;
 	}
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -199,16 +186,16 @@ extern "C" int SwMwMoveSinkStreamComplete(struct SwMwMoveSinkStream *stream)
 		return 12004;
 	if (sink->finalized == 0)
 		return 12004;
-	SwMwMoveSinkStreamMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (stream->finished != 0) {
 		sink->finalized = 0;
 		sink->sessionState[0] = 0;
 		sink->sessionState[1] = 0;
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return 12015;
 	}
 	if (sink->sessionState[0] == 0) {
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return 12007;
 	}
 	value = sink->sessionState[1];
@@ -225,10 +212,10 @@ extern "C" int SwMwMoveSinkStreamComplete(struct SwMwMoveSinkStream *stream)
 			SwMwCoreNotifyLabel(sink->device, sink->sessionState[6], 41);
 			SwMwMoveListRelease(sink->manager, sink->sessionState[5]);
 		}
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return value;
 	}
-	SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	if (sink->sessionState[2] == 0) {
 		status = SwMwMoveRecordBegin(sink->manager, sink->sessionState[5], 2);
 		if (status != 0)
@@ -242,9 +229,9 @@ extern "C" int SwMwMoveSinkStreamComplete(struct SwMwMoveSinkStream *stream)
 		}
 		sink->sessionState[2] = 1;
 	}
-	SwMwMoveSinkStreamMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (sink->sessionState[3] == 0) {
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return 12007;
 	}
 	value = sink->sessionState[4];
@@ -254,10 +241,10 @@ extern "C" int SwMwMoveSinkStreamComplete(struct SwMwMoveSinkStream *stream)
 			sink->sessionState[3] = 0;
 			sink->sessionState[4] = 0;
 		}
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return value;
 	}
-	SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	sink->content->abort(&sink->uri, (unsigned char)sink->moveState);
 	sink->moveState = -1;
 	status = sink->content->operation(&sink->uri, &sink->result);
@@ -378,9 +365,9 @@ extern "C" int SwMwMoveSinkStreamCompleteLabel(struct SwMwMoveSinkStream *stream
 		return 12004;
 	if (sink->finalized == 0)
 		return 12004;
-	SwMwMoveSinkStreamMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (sink->sessionState[0] == 0) {
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return 12007;
 	}
 	value = sink->sessionState[1];
@@ -397,10 +384,10 @@ extern "C" int SwMwMoveSinkStreamCompleteLabel(struct SwMwMoveSinkStream *stream
 			SwMwCoreNotifyLabel(sink->device, sink->sessionState[6], 41);
 			SwMwMoveListRelease(sink->manager, sink->sessionState[5]);
 		}
-		SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		return value;
 	}
-	SwMwMoveSinkStreamMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	if (sink->sessionState[2] == 0) {
 		status = SwMwMoveRecordBegin(sink->manager, sink->sessionState[5], 2);
 		if (status != 0)
@@ -555,12 +542,12 @@ extern "C" int SwMwMoveSinkStreamReceive(struct SwMwMoveSinkStream *stream, int 
 	int failed;
 
 	*type = 0xFF;
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->receiving = 1;
 	if (sink->moveResult != 0)
 		stream->finished = 1;
 	finished = stream->finished;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	failed = 0;
 	done = 0;
 	if (finished != 0) {
@@ -630,15 +617,15 @@ extern "C" int SwMwMoveSinkStreamReceive(struct SwMwMoveSinkStream *stream, int 
 						  SWMW_MOVESTREAM_SOURCE, 721);
 			}
 			*type = stream->event.type();
-			SwMwMoveSinkStreamMutexLock(&stream->mutex);
+			SwMwMutexLock(&stream->mutex);
 			stream->receiving = 0;
-			SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+			SwMwMutexUnlock(&stream->mutex);
 			return 0;
 		}
 	}
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->receiving = 0;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -654,12 +641,12 @@ extern "C" int SwMwMoveSinkStreamRelease(struct SwMwMoveSinkStream *stream, int 
 	int total;
 	unsigned int i;
 
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->releasing = 1;
 	if (sink->moveResult != 0)
 		stream->finished = 1;
 	finished = stream->finished;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	failed = 0;
 	status = 0;
 	if (finished != 0) {
@@ -702,14 +689,14 @@ extern "C" int SwMwMoveSinkStreamRelease(struct SwMwMoveSinkStream *stream, int 
 		}
 	}
 	if (failed == 0) {
-		SwMwMoveSinkStreamMutexLock(&stream->mutex);
+		SwMwMutexLock(&stream->mutex);
 		stream->releasing = 0;
-		SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 0;
 	}
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->releasing = 0;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -725,13 +712,13 @@ extern "C" int SwMwMoveSinkStreamSend(struct SwMwMoveSinkStream *stream, int *of
 	int failed;
 	int done;
 
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sending = 1;
 	if (sink->moveResult != 0)
 		stream->finished = 1;
 	finished = stream->finished;
 	endOfStream = stream->endOfStream;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	failed = 0;
 	done = 0;
 	status = 0;
@@ -807,18 +794,18 @@ extern "C" int SwMwMoveSinkStreamSend(struct SwMwMoveSinkStream *stream, int *of
 		}
 	}
 	if (failed == 0) {
-		SwMwMoveSinkStreamMutexLock(&stream->mutex);
+		SwMwMutexLock(&stream->mutex);
 		stream->sending = 0;
-		SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 0;
 	}
 	if ((status > 11007 && status <= 11012) ||
 	    (status <= 11007 && status > 1005 && status == 1016) ||
 	    (status <= 1005 && status > 1004))
 		stream->emptyStatus = status;
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sending = 0;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -831,13 +818,13 @@ extern "C" int SwMwMoveSinkStreamSendMessage(struct SwMwMoveSinkStream *stream, 
 	int status;
 	int failed;
 
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sendingMessage = 1;
 	if (sink->moveResult != 0)
 		stream->finished = 1;
 	finished = stream->finished;
 	endOfStream = stream->endOfStream;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	status = 0;
 	failed = 0;
 	if (finished != 0) {
@@ -868,14 +855,14 @@ extern "C" int SwMwMoveSinkStreamSendMessage(struct SwMwMoveSinkStream *stream, 
 		}
 	}
 	if (failed == 0) {
-		SwMwMoveSinkStreamMutexLock(&stream->mutex);
+		SwMwMutexLock(&stream->mutex);
 		stream->sendingMessage = 0;
-		SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+		SwMwMutexUnlock(&stream->mutex);
 		return 0;
 	}
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	stream->sendingMessage = 0;
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -902,7 +889,7 @@ extern "C" int SwMwMoveSinkStreamStop(struct SwMwMoveSinkStream *stream, int mod
 	status = SwMwMoveSinkStreamAbort(stream);
 	if (status == 12007)
 		return status;
-	SwMwMoveSinkStreamMutexLock(&stream->mutex);
+	SwMwMutexLock(&stream->mutex);
 	if (stream->downloader != NULL) {
 		if (stream->receiving != 0 || stream->releasing != 0) {
 			status = 12007;
@@ -951,7 +938,7 @@ extern "C" int SwMwMoveSinkStreamStop(struct SwMwMoveSinkStream *stream, int mod
 			}
 		}
 	}
-	SwMwMoveSinkStreamMutexUnlock(&stream->mutex);
+	SwMwMutexUnlock(&stream->mutex);
 	return status;
 }
 
@@ -1003,10 +990,9 @@ SwMwMoveSinkStream::~SwMwMoveSinkStream()
 {
 	if (state != 0) {
 		state = 0;
-		if (SwMwSinkStreamMutexDelete(&mutex) != 0)
+		if (SwMwMutexDelete(&mutex) != 0)
 			swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 157);
 	}
-	SwMwGateDone(&gate);
 }
 
 /* create the channel's move stream on its sink and window */

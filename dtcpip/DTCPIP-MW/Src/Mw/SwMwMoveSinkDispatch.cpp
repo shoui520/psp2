@@ -82,13 +82,13 @@ extern "C" int SwMwMoveSinkStreamDecodeHandle(int handle, int *stream)
 extern "C" struct SwMwGate **SwMwMoveSinkStreamLock(struct SwMwGate **held, void *stream)
 {
 	held[0] = SwMwMoveSinkStreamGate(stream);
-	SwMwGateSharedLock(held[0]);
+	held[0]->sharedLock();
 	return held;
 }
 
 extern "C" struct SwMwGate **SwMwMoveSinkStreamUnlock(struct SwMwGate **held)
 {
-	SwMwGateSharedUnlock(held[0]);
+	held[0]->sharedUnlock();
 	return held;
 }
 
@@ -96,13 +96,13 @@ extern "C" struct SwMwGate **SwMwMoveSinkStreamUnlock(struct SwMwGate **held)
 extern "C" struct SwMwGate **SwMwMoveSinkConnectLock(struct SwMwGate **held, void *stream)
 {
 	held[0] = SwMwMoveSinkStreamGate(stream);
-	SwMwGateExclusiveLock(held[0]);
+	held[0]->exclusiveLock();
 	return held;
 }
 
 extern "C" struct SwMwGate **SwMwMoveSinkConnectUnlock(struct SwMwGate **held)
 {
-	SwMwGateExclusiveUnlock(held[0]);
+	held[0]->exclusiveUnlock();
 	return held;
 }
 

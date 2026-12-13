@@ -16,6 +16,7 @@ using ::size_t;
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include "SwMwSink.h"
+#include "SwMwSync.h"
 
 #define SWMW_SINK_SOURCE	"C:\\work\\svn\\psp2\\dtcpip\\trunk.365\\DTCPIP-MW\\Src\\Mw\\SwMwSink.cpp"
 
@@ -29,33 +30,6 @@ int SwMwCoreNotifyDevice(int device, int value);	/* */
 int SwMwCoreRegisterSink(int device, void *sink);	/* */
 void SwMwCoreUnregisterSink(int device, void *sink);	/* */
 
-}
-
-/* the sink's lwmutex, "sce_sws_mutex" */
-extern "C" int SwMwSinkMutexCreate(SceKernelLwMutexWork *mutex)
-{
-	int result;
-
-	result = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000, 0, NULL);
-	if (result >= 0)
-		return 0;
-	return result;
-}
-
-extern "C" int SwMwSinkMutexDelete(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-
-/* lock and unlock the sink's mutex */
-extern "C" int SwMwSinkMutexLock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-
-extern "C" int SwMwSinkMutexUnlock(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
 }
 
 /* create the channel's sink on its device */
@@ -76,7 +50,7 @@ extern "C" int SwMwSinkCreate(int *out, int device)
 	sink->status = 0;
 	sink->notified = 0;
 	failed = 0;
-	if (SwMwSinkMutexCreate(&sink->mutex) != 0) {
+	if (SwMwMutexCreate(&sink->mutex) != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_SINK_SOURCE, 44);
 		failed = 1;
 	}
@@ -92,7 +66,7 @@ extern "C" int SwMwSinkCreate(int *out, int device)
 			*out = (int)sink;
 			return 0;
 		}
-		SwMwSinkMutexDelete(&sink->mutex);
+		SwMwMutexDelete(&sink->mutex);
 	}
 	delete sink;
 	return status;
@@ -108,7 +82,7 @@ extern "C" int SwMwSinkDestroy(int handle)
 	if (sink != NULL) {
 		SwMwCoreUnregisterSink(sink->device, sink);
 		SwMwSinkClose((int)sink, 1);
-		SwMwSinkMutexDelete(&sink->mutex);
+		SwMwMutexDelete(&sink->mutex);
 		delete sink;
 	}
 	return 0;
@@ -131,7 +105,7 @@ extern "C" int SwMwSinkClose(int handle, int mode)
 		sink->closed = 1;
 		return 12015;
 	}
-	SwMwSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	if (sink->closed == 0) {
 		status = 12007;
 	} else {
@@ -159,7 +133,7 @@ extern "C" int SwMwSinkClose(int handle, int mode)
 			status = 12204;
 		}
 	}
-	SwMwSinkMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	return status;
 }
 
@@ -176,10 +150,10 @@ extern "C" int SwMwSinkSetStatus(int handle, int status)
 
 	if (sink == NULL)
 		swMwTrace("[SWMW] Assertion Failed in %s:%d\n", SWMW_SINK_SOURCE, 258);
-	SwMwSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	sink->closed = 1;
 	sink->status = status;
-	return SwMwSinkMutexUnlock(&sink->mutex);
+	return SwMwMutexUnlock(&sink->mutex);
 }
 
 /* the sink's URI state */
@@ -269,10 +243,10 @@ extern "C" int SwMwSinkSetUri(int handle, void *uriText, int size)
 		if (failed != 0)
 			return SwMwStatus(1);
 		sink->sessionId = 0;
-		SwMwSinkMutexLock(&sink->mutex);
+		SwMwMutexLock(&sink->mutex);
 		sink->closed = 0;
 		sink->status = 0;
-		SwMwSinkMutexUnlock(&sink->mutex);
+		SwMwMutexUnlock(&sink->mutex);
 		mode = (sink->connected != 0) ? 2 : 1;
 		status = sink->content->getSessionId(&sink->uri, &existingId);
 		if (status == 100) {
@@ -301,10 +275,10 @@ extern "C" int SwMwSinkReauthenticate(int handle)
 	int status;
 	int failed;
 
-	SwMwSinkMutexLock(&sink->mutex);
+	SwMwMutexLock(&sink->mutex);
 	sink->closed = 0;
 	sink->status = 0;
-	SwMwSinkMutexUnlock(&sink->mutex);
+	SwMwMutexUnlock(&sink->mutex);
 	status = sink->content->begin(&sink->uri, 0, 0);
 	failed = 0;
 	if (status != 0) {

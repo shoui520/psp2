@@ -65,3 +65,8 @@ void swIncrementNc(const unsigned char *inNc, unsigned char *outNc)
 		memset(outNc + i, 0, (size_t)(8 - i));
 }
 
+/* stream trace hook, empty in release builds (no caller in this module) */
+void swStreamTraceNoop(void *stream)
+{
+	(void)stream;
+}

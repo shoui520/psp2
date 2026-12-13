@@ -674,6 +674,7 @@ void swSetStreamEemi(struct SwInfo *swInfo, unsigned char streamId, unsigned cha
 void swSendKeyChange(struct SwInfo *swInfo, int streamId, uint32_t contentLen,
 		     const void *key, const void *iv, const void *pcpHdr);
 void swIncrementNc(const unsigned char *inNc, unsigned char *outNc);
+void swStreamTraceNoop(void *stream);
 
 /* sw_wgn_km.c */
 void swKmGetKx(struct SwKeyPool *pool, void *outKx);
