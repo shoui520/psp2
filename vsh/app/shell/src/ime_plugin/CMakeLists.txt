@@ -78,6 +78,7 @@ target_include_directories(vs0_vsh_shell_ime_plugin PRIVATE
 
 target_compile_definitions(vs0_vsh_shell_ime_plugin PRIVATE
 	PSP2_STRIP_UNUSED
+	PAF_DRAWOBJ_BYTE_FLAGS
 )
 
 target_link_options(vs0_vsh_shell_ime_plugin PRIVATE

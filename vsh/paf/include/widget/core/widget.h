@@ -878,9 +878,14 @@ public:
 			return *this;
 		}
 
-		bool m_check_state : 1;
-		bool m_sync_size : 1;
-		bool m_draw_forward : 1;
+#ifdef PAF_DRAWOBJ_BYTE_FLAGS
+		typedef uint8_t DrawObjFlag;
+#else
+		typedef bool DrawObjFlag;
+#endif
+		DrawObjFlag m_check_state : 1;
+		DrawObjFlag m_sync_size : 1;
+		DrawObjFlag m_draw_forward : 1;
 		uint32_t m_id : 8;
 		uint32_t m_value : 4;
 	};

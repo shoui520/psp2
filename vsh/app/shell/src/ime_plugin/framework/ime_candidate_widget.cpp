@@ -128,7 +128,7 @@ static inline paf::graph::DrawStyle MakeDrawStyle(uint32_t lighting)
 
 class ImeKeyPreviewPlane : public paf::ui::Plane {
 public:
-	ImeKeyPreviewPlane(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param)
+	__attribute__((always_inline)) ImeKeyPreviewPlane(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param)
 		: paf::ui::Plane(parent, param)
 	{
 		paf::graph::DrawStyle style = MakeDrawStyle(0);
