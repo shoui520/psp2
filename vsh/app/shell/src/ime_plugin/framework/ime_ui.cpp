@@ -55,33 +55,24 @@ static void PullHandleFocusResetAnimCB(paf::Timer *timer, paf::ui::AnimListener 
 	(void)extraCtx;
 
 	ImeUiController *ctrl = static_cast<ImeUiController *>(userData);
-	if (ctrl != NULL && ctrl->m_pullHandleBtn != NULL) {
+	if (ctrl->m_pullHandleBtn != NULL) {
 		ctrl->m_pullHandleBtn->SetFocus(
 			static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
 	}
 }
 
-static void KeyButtonGlowResetCB(paf::ui::Widget *widget)
-{
-	if (widget != NULL && widget->IsInherit(ImeButton::TypeName())) {
-		ImeButton *btn = static_cast<ImeButton *>(widget);
-		btn->ApplySubImageScale();
-	}
-}
-
 static float ComputeTimerProgress(const paf::Timer *timer)
 {
-	if (timer != NULL && (timer->m_state & 0xF) != 0)
-		return timer->m_curr * timer->m_total_inv;
-	return 0.0f;
+	float rate = 0.0f;
+	if (timer->m_state != paf::Timer::State_Standby)
+		rate = timer->m_curr * timer->m_total_inv;
+	return rate;
 }
 
 static paf::graph::PlaneObj *GetButtonPlaneObj(ImeButton *btn, int32_t slot)
 {
-	if (btn == NULL)
-		return NULL;
-	paf::graph::DrawObj *obj = btn->GetDrawObj(slot);
-	if (obj != NULL && obj->IsInherit(paf::graph::PlaneObj::DrawObjType()))
+	if (btn->GetDrawObj(slot) != NULL &&
+	    btn->GetDrawObj(slot)->IsInherit(paf::graph::PlaneObj::DrawObjType()))
 		return static_cast<paf::graph::PlaneObj *>(btn->GetDrawObj(slot));
 	return NULL;
 }
@@ -108,9 +99,8 @@ public:
 		if (m_widget != NULL && m_widget->IsInherit(ImeButton::TypeName()))
 			btn = static_cast<ImeButton *>(m_widget);
 		paf::graph::PlaneObj *obj = GetButtonPlaneObj(btn, 2);
-		btn->ApplySubImageScale();
-		if (obj != NULL)
-			obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, m_targetAlpha * t));
+		btn->ApplySubImageScale(t);
+		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, m_targetAlpha * t));
 	}
 
 	virtual void OnFinish(void *tickCtx, void *userCtx)
@@ -121,9 +111,8 @@ public:
 		if (m_widget != NULL && m_widget->IsInherit(ImeButton::TypeName()))
 			btn = static_cast<ImeButton *>(m_widget);
 		paf::graph::PlaneObj *obj = GetButtonPlaneObj(btn, 2);
-		btn->ApplySubImageScale();
-		if (obj != NULL)
-			obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, m_targetAlpha));
+		btn->ApplySubImageScale(1.0f);
+		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, m_targetAlpha));
 	}
 
 	float m_targetAlpha;
@@ -164,7 +153,7 @@ public:
 			btn = static_cast<ImeButton *>(m_widget);
 		paf::graph::PlaneObj *obj = GetButtonPlaneObj(btn, 3);
 		if (obj != NULL)
-			obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+			obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.0f));
 	}
 };
 
@@ -218,14 +207,12 @@ public:
 		(void)tickCtx;
 		(void)userCtx;
 		float t = ComputeTimerProgress(m_timer);
-		float oneMinus = 1.0f - t;
-		float alpha = 1.0f - __builtin_sqrtf(1.0f - (oneMinus * oneMinus));
+		float alpha = 1.0f - __builtin_sqrtf(1.0f - (t - 1.0f) * (t - 1.0f));
 		ImeButton *btn = NULL;
 		if (m_widget != NULL && m_widget->IsInherit(ImeButton::TypeName()))
 			btn = static_cast<ImeButton *>(m_widget);
 		paf::graph::PlaneObj *obj = GetButtonPlaneObj(btn, 3);
-		if (obj != NULL)
-			obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, alpha));
+		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, alpha));
 	}
 
 	virtual void OnFinish(void *tickCtx, void *userCtx)
@@ -236,10 +223,8 @@ public:
 		if (m_widget != NULL && m_widget->IsInherit(ImeButton::TypeName()))
 			btn = static_cast<ImeButton *>(m_widget);
 		paf::graph::PlaneObj *obj = GetButtonPlaneObj(btn, 3);
-		if (obj != NULL) {
-			obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
-			obj->SetVisible(false);
-		}
+		obj->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, 0.0f));
+		obj->SetVisible(false);
 	}
 };
 
@@ -658,25 +643,18 @@ void ImeUiController::Open(ImeUnit *unit)
 	}
 }
 
-void ImeButton::ApplySubImageScale()
+void ImeButton::ApplySubImageScale(float scale)
 {
 	if ((m_desc.flags & 0xF000U) == 0)
 		return;
 
 	paf::graph::PlaneObj *subImg = GetButtonPlaneObj(this, 2);
-	if (subImg == NULL)
-		return;
-
-	uint32_t scaleFlags = (m_desc.flags >> 16) & 0xFFU;
-	paf::math::v3 scale(0.5f, 0.5f, 0.5f);
-	if ((scaleFlags & 0x40U) != 0) {
-		scale.set_x(0.6f);
-		scale.set_y(0.5f);
-		scale.set_z(0.5f);
-	} else if ((scaleFlags & 0x20U) != 0) {
-		scale = paf::math::v3(0.4f, 0.4f, 0.4f);
-	}
-	subImg->SetScaleValue(scale);
+	if ((m_desc.flags & 0x400000U) != 0)
+		subImg->SetScaleValue(paf::math::v3(scale * 0.6f, scale * 0.5f, scale * 0.5f));
+	if ((m_desc.flags & 0x200000U) != 0)
+		subImg->SetScaleValue(paf::math::v3(scale * 0.4f));
+	else
+		subImg->SetScaleValue(paf::math::v3(scale * 0.5f));
 }
 
 int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJob)
@@ -1187,7 +1165,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 	}
 
 	btn->InitFromKeyDesc(&localDesc, loadJob);
-	btn->ApplySubImageScale();
+	btn->ApplySubImageScale(1.0f);
 
 	if (localDesc.keyCode == 0x10001U || localDesc.keyCode == 0x10008U ||
 	    localDesc.keyCode == 0x10009U) {
@@ -1283,13 +1261,21 @@ void ImeUiFinalize()
 {
 }
 
+/* the panel widget's child at the index where it is a key button */
+static ImeButton *GetPanelButton(ImeUnitPanel *panel, int32_t index)
+{
+	if (panel->m_rootWidget->GetChild(index) != NULL &&
+	    panel->m_rootWidget->GetChild(index)->IsInherit(ImeButton::TypeName()))
+		return static_cast<ImeButton *>(panel->m_rootWidget->GetChild(index));
+	return NULL;
+}
+
 SceUInt32 ImeFindButtonAtPoint(ImeUnitPanel *panel, float x, float y)
 {
 	int32_t childCount = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	for (int32_t i = 0; i < childCount; ++i) {
-		paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-		if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
-			ImeButton *btn = static_cast<ImeButton *>(child);
+		ImeButton *btn = GetPanelButton(panel, i);
+		if (btn != NULL) {
 			float left = static_cast<float>(btn->m_desc.x - btn->m_desc.width / 2);
 			float top = static_cast<float>(btn->m_desc.y - btn->m_desc.height / 2);
 			float right = left + static_cast<float>(btn->m_desc.width);
@@ -1316,14 +1302,14 @@ SceUInt32 ImeFindButtonAtPoint(ImeUnitPanel *panel, float x, float y)
 
 ImeButton *ImeFindPanelButton(ImeUnitPanel *panel, int keyCode)
 {
+	if (panel->m_rootWidget == NULL)
+		return NULL;
+
 	int32_t childCount = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	for (int32_t i = 0; i < childCount; ++i) {
-		paf::ui::Widget *child = panel->m_rootWidget->GetChild(i);
-		if (child != NULL && child->IsInherit(ImeButton::TypeName())) {
-			ImeButton *btn = static_cast<ImeButton *>(child);
-			if (static_cast<int>(btn->m_desc.keyCode) == keyCode)
-				return btn;
-		}
+		ImeButton *btn = GetPanelButton(panel, i);
+		if (btn != NULL && static_cast<int>(btn->m_desc.keyCode) == keyCode)
+			return btn;
 	}
 
 	if (panel->m_nextPanel != NULL)
@@ -1334,8 +1320,11 @@ ImeButton *ImeFindPanelButton(ImeUnitPanel *panel, int keyCode)
 bool ImeDispatchPanelKeyEvent(ImeUnitPanel *panel, const ImeUnitEvent *ev)
 {
 	ImeButton *btn = ImeFindPanelButton(panel, static_cast<int>(ev->type));
-	if (btn == NULL)
-		return false;
-	btn->HandleKeyEvent(ev);
-	return true;
+	if (btn != NULL) {
+		btn->HandleKeyEvent(ev);
+		return true;
+	}
+	if (panel->m_nextPanel != NULL)
+		return ImeDispatchPanelKeyEvent(panel->m_nextPanel, ev);
+	return false;
 }

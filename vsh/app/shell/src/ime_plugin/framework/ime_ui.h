@@ -31,7 +31,7 @@ public:
 
 	static const char *TypeName();
 
-	void ApplySubImageScale();
+	void ApplySubImageScale(float scale);
 	int InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJob);
 	void EnsurePlaneObjs(bool hasAltGlow, bool hasShadow, bool hasIcon);
 	uint32_t GetKeyIconTexture() const;
