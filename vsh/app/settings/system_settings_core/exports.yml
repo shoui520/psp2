@@ -16,7 +16,7 @@ SceSystemSettingsCore:
         - SceSystemSettingsCore_043C27CD: 0x043C27CD
         - _ZN15IniFileAccessor5closeEv: 0x06AB76AC
         - SceSystemSettingsCore_07036707: 0x07036707
-        - SceSystemSettingsCore_07B7A561: 0x07B7A561
+        - _ZN9UIManager14showBackButtonEv: 0x07B7A561
         - _Z14AuthPluginInitPN3paf6PluginE: 0x0C68E8C8
         - SceSystemSettingsCore_11C08DD5: 0x11C08DD5
         - SceSystemSettingsCore_15E54A2D: 0x15E54A2D
@@ -51,9 +51,9 @@ SceSystemSettingsCore:
         - SceSystemSettingsCore_670F0D27: 0x670F0D27
         - SceAppSettings_5FD4997E: 0x678F3847
         - _ZN15IniFileAccessor6setIntEPKcS1_i: 0x68551987
-        - SceSystemSettingsCore_68C15EF7: 0x68C15EF7
+        - _ZN9UIManager13removeElementEPKc: 0x68C15EF7
         - SceSystemSettingsCore_6B46E145: 0x6B46E145
-        - SceSystemSettingsCore_72F3FF36: 0x72F3FF36
+        - _Z9lockInputPi: 0x72F3FF36
         - _ZN15ListItemElementC1Eb: 0x730250F7
         - SceSystemSettingsCore_7312E9BB: 0x7312E9BB
         - _Z14AuthPluginStopPN3paf6PluginE: 0x77973F41
@@ -71,17 +71,17 @@ SceSystemSettingsCore:
         - SceSystemSettingsCore_9D058B17: 0x9D058B17
         - _ZN15IniFileAccessorC1EPKcPFPvjEPFvS2_Ejj: 0xA0E1A0DE
         - SceSystemSettingsCore_A1A81B84: 0xA1A81B84
-        - SceSystemSettingsCore_A4AB36D1: 0xA4AB36D1
-        - SceSystemSettingsCore_A622B21C: 0xA622B21C
+        - _ZN9UIManager10addElementEPKcP7Element: 0xA4AB36D1
+        - _ZN9UIManager10hideFooterEv: 0xA622B21C
         - SceSystemSettingsCore_A6927617: 0xA6927617
         - _ZN15IniFileAccessor7getBoolEPKcS1_Pb: 0xA8A59A68
         - _ZN13ButtonElementC1Eb: 0xAD9B37CF
         - SceSystemSettingsCore_B46ECA74: 0xB46ECA74
-        - SceSystemSettingsCore_BA015B58: 0xBA015B58
+        - _ZN9UIManager10showFooterEv: 0xBA015B58
         - _ZN16TextFieldElementC1Eb: 0xBDB28424
         - SceSystemSettingsCore_BE7948B5: 0xBE7948B5
         - SceSystemSettingsCore_C7CAD7C8: 0xC7CAD7C8
-        - SceSystemSettingsCore_CB75FBDE: 0xCB75FBDE
+        - _Z11unlockInputPi: 0xCB75FBDE
         - SceAppSettings_736A13B1: 0xCB8726BE
         - _ZN15IniFileAccessorD1Ev: 0xCB94B9C4
         - SceSystemSettingsCore_D289975C: 0xD289975C
@@ -93,12 +93,12 @@ SceSystemSettingsCore:
         - SceSystemSettingsCore_E79E0FF8: 0xE79E0FF8
         - SceSystemSettingsCore_E9558062: 0xE9558062
         - SceSystemSettingsCore_EAA132D4: 0xEAA132D4
-        - SceSystemSettingsCore_EB051FFB: 0xEB051FFB
+        - _ZN9UIManager21setFooterButtonStatusEiPKc: 0xEB051FFB
         - SceSystemSettingsCore_ED11ABB3: 0xED11ABB3
         - SceSystemSettingsCore_F101BDF9: 0xF101BDF9
         - SceSystemSettingsCore_F14DC96D: 0xF14DC96D
-        - SceSystemSettingsCore_F27ADB10: 0xF27ADB10
-        - SceSystemSettingsCore_F312A091: 0xF312A091
+        - _Z12lockInputForPif: 0xF27ADB10
+        - _ZN9UIManager14hideBackButtonEv: 0xF312A091
         - _ZN13SpacerElementC1Eb: 0xF554C5ED
         - _ZN15IniFileAccessor6createEi: 0xF56BD874
         - SceSystemSettingsCore_F5BB3AAB: 0xF5BB3AAB

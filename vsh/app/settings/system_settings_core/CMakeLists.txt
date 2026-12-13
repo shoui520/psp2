@@ -25,6 +25,8 @@ psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCE
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/page_auth_view.cpp
 	${PSP2_SRC}/vsh/app/common/src/auth_plugin/passcode_model.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_regmgr_error.cpp
+	${settings}/page_stack.cpp
+	${settings}/ui_manager.cpp
 	${settings}/element.cpp
 	${settings}/element_schema.cpp
 	${settings}/button_element.cpp
@@ -44,6 +46,9 @@ psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCE
 )
 target_include_directories(vs0_app_NPXS10015_system_settings_core BEFORE PRIVATE
 	${settings}
+	${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin
+	${PSP2_SRC}/vsh/cdlg/src/companion_dialog/src
+	${PSP2_SRC}/vsh/lowlayer/src
 	${PSP2_SRC}/vsh/cdlg/src/msg_dialog
 	${PSP2_SRC}/vsh/paf/include
 	${PSP2_SRC}/vsh/paf
@@ -68,3 +73,6 @@ target_link_options(vs0_app_NPXS10015_system_settings_core PRIVATE
 	-Wl,--undefined=screenShotForwardOn)
 # This build's copies of the 64-bit helpers carry a stack guard around their 64-bit locals.
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS "-Xssp=all")
+set_source_files_properties(${settings}/ui_manager.cpp
+	PROPERTIES COMPILE_DEFINITIONS "AUTH_PLUGIN_LINKED_IN;POPUP_LIST_VIEW_INLINE_DTOR;POPUP_LIST_VIEW_INLINE_VECTOR_DTORS;PAF_STRING_ASSIGN_CSTR_ALWAYS_INLINE;PAF_STRING_ALWAYS_INLINE_CTOR_CSTR;PAF_WIDGET_NOINLINE_SETCLIPCHILDREN")
+target_compile_definitions(vs0_app_NPXS10015_system_settings_core PRIVATE PAF_V4_OP_ALWAYS_INLINE)
