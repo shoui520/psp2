@@ -51,7 +51,7 @@ void ImeBasicLatinBackend::OnAbort()
 
 void ImeBasicLatinBackend::OnCaretMove(int dir)
 {
-	ImeForwardCaretMove(m_framework, dir);
+	ForwardCaretMove(dir);
 }
 
 void ImeBasicLatinBackend::OnBackspace()

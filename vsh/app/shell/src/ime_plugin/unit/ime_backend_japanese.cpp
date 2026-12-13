@@ -1138,7 +1138,7 @@ void ImeJapaneseBackend::OnCaretMove(int dir)
 				m_hasConfirmed = false;
 				m_isPredictionReady = true;
 			}
-			ImeForwardCaretMove(m_framework, dir);
+			ForwardCaretMove(dir);
 		}
 		m_mutex.Unlock();
 	}

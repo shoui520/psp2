@@ -141,7 +141,7 @@ void ImeEuropeanBackend::OnAbort()
 void ImeEuropeanBackend::OnCaretMove(int dir)
 	{
 		m_mutex.Lock();
-		ImeForwardCaretMove(m_framework, dir);
+		ForwardCaretMove(dir);
 		m_hasAutoSpace = false;
 		ImeString *preedit = m_framework->GetPreedit();
 		if (preedit->IsEmpty()) {

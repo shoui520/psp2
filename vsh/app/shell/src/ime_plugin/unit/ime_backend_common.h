@@ -39,6 +39,26 @@ public:
 
 	int MapBackendToDicId(int backendId);
 
+	void ForwardCaretMove(int dir)
+	{
+		switch (dir) {
+		case 0:
+			m_framework->OnCaretMove(0);
+			break;
+		case 1:
+			m_framework->OnCaretMove(1);
+			break;
+		case 2:
+			m_framework->OnCaretMove(2);
+			break;
+		case 3:
+			m_framework->OnCaretMove(3);
+			break;
+		default:
+			break;
+		}
+	}
+
 	ImeFrameworkInterface *m_framework;
 	int m_mode;
 	ImeBackendCandidateStore m_candStore;
@@ -59,18 +79,6 @@ static inline int ImeCalcDicModeForInputType(SceUInt32 inputType, bool checkBack
 		return 31;
 	}
 	return 15;
-}
-
-static inline void ImeForwardCaretMove(ImeFrameworkInterface *framework, int dir)
-{
-	if (dir > 1) {
-		if (dir <= 2)
-			framework->OnCaretMove(2);
-		else if (dir <= 3)
-			framework->OnCaretMove(3);
-	} else if (dir >= 0) {
-		framework->OnCaretMove((dir <= 0) ? 0 : 1);
-	}
 }
 
 class ImeFuzzyCharFilter {

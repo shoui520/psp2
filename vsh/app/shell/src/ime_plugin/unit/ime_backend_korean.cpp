@@ -690,7 +690,7 @@ void ImeKoreanBackend::OnAbort()
 void ImeKoreanBackend::OnCaretMove(int dir)
 	{
 		m_mutex.Lock();
-		ImeForwardCaretMove(m_framework, dir);
+		ForwardCaretMove(dir);
 		if (!m_framework->GetPreedit()->IsEmpty()) {
 			m_isPredictionReady = false;
 			m_hasConfirmed = false;
@@ -750,6 +750,26 @@ void ImeKoreanBackend::OnBackspace()
 void ImeKoreanBackend::OnDelete()
 	{
 		m_mutex.Lock();
+		if (m_framework->IsKeyInputActive())
+			m_framework->OnDelete();
+		m_mutex.Unlock();
+	}
+
+void ImeKoreanBackend::OnDeleteToStart()
+	{
+		m_mutex.Lock();
+		if (!m_framework->GetPreedit()->IsEmpty()) {
+			m_framework->OnDeleteToStart();
+			m_isPredictionReady = false;
+			m_hasConfirmed = false;
+		}
+		m_mutex.Unlock();
+	}
+
+void ImeKoreanBackend::OnCaretChanged(uint32_t caret)
+	{
+		(void)caret;
+		m_mutex.Lock();
 		if (m_framework->QueryState(1) == 0 && !m_framework->GetPreedit()->IsEmpty()) {
 			m_framework->CommitCurrent();
 			m_reading.ZeroBuffer();
@@ -759,7 +779,7 @@ void ImeKoreanBackend::OnDelete()
 		m_mutex.Unlock();
 	}
 
-void ImeKoreanBackend::OnDeleteToStart()
+void ImeKoreanBackend::OnCaretMoved()
 	{
 		m_mutex.Lock();
 		m_reading.ZeroBuffer();
@@ -769,34 +789,14 @@ void ImeKoreanBackend::OnDeleteToStart()
 		m_mutex.Unlock();
 	}
 
-void ImeKoreanBackend::OnCaretChanged(uint32_t caret)
+void ImeKoreanBackend::OnClear()
 	{
-		(void)caret;
+		static const uint16_t kEmptyWstr[] = { 0 };
 		m_mutex.Lock();
-		if (m_framework->QueryState(1) == 0 && !m_framework->GetPreedit()->IsEmpty())
-			m_framework->CommitCurrent();
+		m_framework->SetPreedit(kEmptyWstr);
 		m_reading.ZeroBuffer();
 		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
 		m_composer.ResetAll();
-		m_mutex.Unlock();
-	}
-
-void ImeKoreanBackend::OnCaretMoved()
-	{
-		m_mutex.Lock();
-		if (!m_framework->GetPreedit()->IsEmpty()) {
-			m_framework->OnClear();
-			m_isPredictionReady = false;
-			m_hasConfirmed = false;
-		}
-		m_mutex.Unlock();
-	}
-
-void ImeKoreanBackend::OnClear()
-	{
-		m_mutex.Lock();
-		if (m_framework->IsKeyInputActive())
-			m_framework->OnDelete();
 		m_mutex.Unlock();
 	}
 

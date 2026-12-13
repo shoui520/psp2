@@ -227,7 +227,7 @@ void ImeChineseBackend::OnCaretMove(int dir)
 				}
 				m_hasConfirmed = false;
 			}
-			ImeForwardCaretMove(m_framework, dir);
+			ForwardCaretMove(dir);
 		} else if (dir <= 1) {
 			if (!m_framework->GetPreedit()->IsEmpty()) {
 				++m_caret;
@@ -241,9 +241,9 @@ void ImeChineseBackend::OnCaretMove(int dir)
 				return;
 			}
 			m_hasConfirmed = false;
-			ImeForwardCaretMove(m_framework, dir);
+			ForwardCaretMove(dir);
 		} else {
-			ImeForwardCaretMove(m_framework, dir);
+			ForwardCaretMove(dir);
 		}
 		m_mutex.Unlock();
 	}
