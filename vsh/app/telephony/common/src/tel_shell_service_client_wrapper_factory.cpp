@@ -26,7 +26,11 @@ TelShellServiceClientWrapper *TelShellServiceClientWrapperFactory::GetInstance()
 }
 
 /* 0x81038E5E */
-STUB_FUNC(TelephonyResult, TelShellServiceClientWrapper::Abort, ())
+TelephonyResult TelShellServiceClientWrapper::Abort()
+{
+	m_syncObject->Cancel();
+	return TelephonyResult();
+}
 
 } /* namespace common */
 } /* namespace gui */
