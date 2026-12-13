@@ -263,8 +263,7 @@ extern "C" int SwMwMoveSinkClose(int handle, unsigned char *out, int mode)
 extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int label)
 {
 	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)handle;
-	struct SwMwMoveMessage unused;
-	struct SwMwMoveMessage message;
+	SwMwMoveMessage unused;
 	unsigned char address[16];
 	unsigned char parsed[4];
 	unsigned short length;
@@ -274,10 +273,8 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 	int failed;
 	int index;
 
-	SwMwMoveMessageInit(&unused);
 	length = (unsigned short)size;
 	if (sink == NULL || sink->content == NULL) {
-		SwMwMoveMessageDone(&unused);
 		return 12004;
 	}
 	status = SwMwNetResolveName((const char *)uriText, length, 2, &parsed);
@@ -306,7 +303,6 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 			}
 			if (failed != 0) {
 				status = SwMwStatus(status);
-				SwMwMoveMessageDone(&unused);
 				return status;
 			}
 			failed = 0;
@@ -316,7 +312,6 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 			}
 			if (failed != 0) {
 				status = SwMwStatus(1);
-				SwMwMoveMessageDone(&unused);
 				return status;
 			}
 			{
@@ -326,7 +321,6 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 				records = (struct SwMwMoveRecord *)recordsRaw;
 			}
 			if (status != 0) {
-				SwMwMoveMessageDone(&unused);
 				return status;
 			}
 			if (count != 0) {
@@ -348,7 +342,8 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 					sink->sessionState[3] = 0;
 					sink->sessionState[4] = 0;
 					if (entry->kind == 1) {
-						SwMwMoveMessageInit(&message);
+						SwMwMoveMessage message;
+
 						memset(&message, 0, sizeof(message));
 						message.label = entry->label;
 						memcpy(message.key, entry->key, sizeof(message.key));
@@ -365,25 +360,20 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 						}
 						if (failed != 0) {
 							status = SwMwStatus(status);
-							SwMwMoveMessageDone(&message);
 							SwMwMoveListFree(sink->manager, records);
-							SwMwMoveMessageDone(&unused);
 							return status;
 						}
 						sink->finalized = 1;
-						SwMwMoveMessageDone(&message);
 					} else if (entry->kind == 2) {
 						sink->finalized = 1;
 						sink->sessionState[0] = 1;
 						sink->sessionState[1] = 0;
 					} else {
 						SwMwMoveListFree(sink->manager, records);
-						SwMwMoveMessageDone(&unused);
 						return 12014;
 					}
 					SwMwMoveListFree(sink->manager, records);
 					status = SwMwMoveSinkComplete((int)sink);
-					SwMwMoveMessageDone(&unused);
 					return status;
 				}
 				status = 12003;
@@ -391,11 +381,9 @@ extern "C" int SwMwMoveSinkFinalize(int handle, void *uriText, int size, int lab
 				status = 12003;
 			}
 			SwMwMoveListFree(sink->manager, records);
-			SwMwMoveMessageDone(&unused);
 			return status;
 		}
 	}
-	SwMwMoveMessageDone(&unused);
 	return 12202;
 }
 

@@ -99,7 +99,7 @@ int SwSinkAkeSession::sendChallengeCommand()
 	return 1;
 }
 
-void SwSinkAkeSession::loadMoveState(const struct SwMwMoveMessage *msg)
+void SwSinkAkeSession::loadMoveState(const SwMwMoveMessage *msg)
 {
 	m_moveMsg.label = msg->label;
 	memcpy(m_moveMsg.key, msg->key, 8);
@@ -1406,7 +1406,6 @@ SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveOperation,
 	  m_thread(NULL), m_sinkMasks(), m_content(content), m_authenticated(0),
 	  m_isMoveFinalize(isMoveFinalize), m_hasMoveState(0)
 {
-	SwMwMoveMessageInit(&m_moveMsg);
 	memset(m_peerRttMac, 0, sizeof(m_peerRttMac));
 	clearMoveState();
 	if (isMoveOperation)
@@ -1423,7 +1422,6 @@ SwSinkAkeSession::SwSinkAkeSession(uint8_t isMoveOperation,
 	  m_isMoveFinalize(isMoveFinalize), m_hasMoveState(0)
 {
 	(void)isMoveOperation;
-	SwMwMoveMessageInit(&m_moveMsg);
 	memset(m_peerRttMac, 0, sizeof(m_peerRttMac));
 	clearMoveState();
 	beginMove(sessionId, moveKeyLabel);
@@ -1434,7 +1432,6 @@ SwSinkAkeSession::~SwSinkAkeSession()
 	cleanupAkeObjects();
 	cleanupMasks();
 	cleanupCrypto();
-	SwMwMoveMessageDone(&m_moveMsg);
 }
 
 int SwSinkAkeSession::initSession()
@@ -1603,7 +1600,7 @@ int SwSinkAkeSession::runAuth(uint8_t akeProcedure, uint8_t exchangeKey)
 	return 4;
 }
 
-int SwSinkAkeSession::runMoveFinalize(const struct SwMwMoveMessage *msg,
+int SwSinkAkeSession::runMoveFinalize(const SwMwMoveMessage *msg,
 				      uint8_t akeProcedure, uint8_t exchangeKey)
 {
 	if (m_procInfo != NULL && m_state != NULL && m_protocol != NULL &&
@@ -1936,7 +1933,7 @@ bool SwSinkAkeSession::getActiveMoveLabel(uint8_t *outLabel)
 	return m_hasMoveState;
 }
 
-int SwSinkAkeSession::sendMoveFinalize(const struct SwMwMoveMessage *msg)
+int SwSinkAkeSession::sendMoveFinalize(const SwMwMoveMessage *msg)
 {
 	if (m_state != NULL && m_protocol != NULL && m_timeout != NULL &&
 	    m_sinkMasks[14] != NULL && m_content != NULL) {
@@ -2918,7 +2915,6 @@ SwSinkAuthThread::SwSinkAuthThread()
 	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
 	  m_sessionId(0xFFFFFFFFu), m_lock()
 {
-	SwMwMoveMessageInit(&m_moveMsg);
 	clearMoveMessage();
 	clearMoveCompleteLabel();
 }
@@ -2932,7 +2928,6 @@ SwSinkAuthThread::SwSinkAuthThread(uint8_t isMoveAuth, uint8_t isMoveSubOp,
 	  m_hasMoveCompleteLabel(0), m_moveCompleteLabel(0),
 	  m_sessionId(0xFFFFFFFFu), m_lock()
 {
-	SwMwMoveMessageInit(&m_moveMsg);
 	clearMoveMessage();
 	clearMoveCompleteLabel();
 }
@@ -2943,7 +2938,6 @@ SwSinkAuthThread::~SwSinkAuthThread()
 		cancel(0);
 	join();
 	cleanupChannelAndSession();
-	SwMwMoveMessageDone(&m_moveMsg);
 }
 
 void SwSinkAuthThread::stop()
@@ -2986,7 +2980,7 @@ uint8_t SwSinkAuthThread::isMoveAuth() const
 	return m_isMoveAuth;
 }
 
-int SwSinkAuthThread::setMoveMessage(const struct SwMwMoveMessage *msg)
+int SwSinkAuthThread::setMoveMessage(const SwMwMoveMessage *msg)
 {
 	int result = m_hasMoveMsg;
 
@@ -3082,7 +3076,7 @@ int SwSinkAuthThread::configureWithId(uint32_t *outSessionId, SwContent *content
 
 int SwSinkAuthThread::configureMoveFinalize(SwContent *content, const SwNetAddress &addr,
 					    uint32_t mode, const SwAkeConfig &config,
-					    const struct SwMwMoveMessage *msg)
+					    const SwMwMoveMessage *msg)
 {
 	setMoveMessage(msg);
 	return configure(content, addr, mode, config);

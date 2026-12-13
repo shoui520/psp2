@@ -560,7 +560,7 @@ int SwContent::removeMoveSession(const SwNetAddress &addr, const uint32_t &sessi
 }
 
 int SwContent::request(SwNetAddress *uri, unsigned char label,
-		       struct SwMwMoveMessage *message, int value)
+		       SwMwMoveMessage *message, int value)
 {
 	if (!uri->isValid())
 		return 5;
@@ -604,7 +604,7 @@ int SwContent::request(SwNetAddress *uri, unsigned char label,
 	return result;
 }
 
-int SwContent::finalize(SwNetAddress *uri, struct SwMwMoveMessage *message)
+int SwContent::finalize(SwNetAddress *uri, SwMwMoveMessage *message)
 {
 	if (!uri->isValid())
 		return 5;

@@ -20,22 +20,6 @@ int SwMwNetFormatAddress(int kind, const void *address, char *text,
 int SwMwStatus(int status);						/* */
 }
 
-/* the DTCP move message (0x24 bytes): its type word, the kxm label byte and the three
- * payload blocks the content object sends with MV_FINALIZE */
-struct SwMwMoveMessage {
-	unsigned int type;		/* 0x00 */
-	unsigned char label;		/* 0x04 */
-	unsigned char key[8];		/* 0x05 */
-	unsigned char first[10];	/* 0x0D */
-	unsigned char second[10];	/* 0x17 */
-	unsigned char padding[3];	/* 0x21 */
-};
-
-extern "C" {
-int SwMwMoveMessageInit(struct SwMwMoveMessage *message);	/* */
-int SwMwMoveMessageDone(struct SwMwMoveMessage *message);	/* */
-}
-
 
 /* the content library's transfer object (the downloader/reader pair's wrapper): its
  * interface in dispatch-table order. Only the calls the middleware makes are named; the
@@ -123,8 +107,8 @@ struct SwMwContentBase {
 struct SwMwContent : public SwMwContentBase {
 	virtual ~SwMwContent() {}				/* 0x00/0x04 */
 	virtual int request(SwNetAddress *uri, unsigned char label,
-			    struct SwMwMoveMessage *message, int value) = 0;	/* 0x20 */
-	virtual int finalize(SwNetAddress *uri, struct SwMwMoveMessage *message) = 0;	/* 0x24 */
+			    SwMwMoveMessage *message, int value) = 0;	/* 0x20 */
+	virtual int finalize(SwNetAddress *uri, SwMwMoveMessage *message) = 0;	/* 0x24 */
 	virtual int complete(SwNetAddress *uri, unsigned char state) = 0;		/* 0x28 */
 	virtual int abort(SwNetAddress *uri, unsigned char state) = 0;	/* 0x2c */
 	virtual int getSessionId(SwNetAddress *uri, uint32_t *outId) = 0;	/* 0x30 */

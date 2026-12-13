@@ -247,7 +247,7 @@ class SwSinkAkeSession : public SwAkeSessionBase {
 public:
 	virtual int notifySrmUpdated();
 	int sendChallengeCommand();
-	void loadMoveState(const struct SwMwMoveMessage *msg);
+	void loadMoveState(const SwMwMoveMessage *msg);
 	void setMoveState(uint8_t label);
 	void clearMoveState();
 	int initMasks();
@@ -297,7 +297,7 @@ public:
 	virtual int initSession();
 	int attachThread(SwSinkAuthThread *thread);
 	int runAuth(uint8_t akeProcedure, uint8_t exchangeKey);
-	int runMoveFinalize(const struct SwMwMoveMessage *msg,
+	int runMoveFinalize(const SwMwMoveMessage *msg,
 			    uint8_t akeProcedure, uint8_t exchangeKey);
 	int runMoveComplete(uint8_t label, uint8_t akeProcedure,
 			    uint8_t exchangeKey);
@@ -309,7 +309,7 @@ public:
 	virtual int getRttVerifyMac(uint8_t *outMac);
 	uint8_t isAuthenticated();
 	bool getActiveMoveLabel(uint8_t *outLabel);
-	int sendMoveFinalize(const struct SwMwMoveMessage *msg);
+	int sendMoveFinalize(const SwMwMoveMessage *msg);
 	int sendMoveComplete(uint8_t label);
 	int sendMoveCancel(uint8_t label);
 	void resetAndStopMove();
@@ -320,7 +320,7 @@ public:
 	uint8_t m_authenticated;		/* +0x16C */
 	uint8_t m_isMoveFinalize;		/* +0x16D */
 	uint8_t m_hasMoveState;			/* +0x16E */
-	struct SwMwMoveMessage m_moveMsg;	/* +0x170 */
+	SwMwMoveMessage m_moveMsg;	/* +0x170 */
 	uint8_t m_peerRttMac[10];		/* +0x194 */
 };
 
@@ -339,7 +339,7 @@ public:
 			    const SwAkeConfig &config);
 	int configureMoveFinalize(SwContent *content, const SwNetAddress &addr,
 				  uint32_t mode, const SwAkeConfig &config,
-				  const struct SwMwMoveMessage *msg);
+				  const SwMwMoveMessage *msg);
 	int configureMoveComplete(SwContent *content, const SwNetAddress &addr,
 				  uint32_t mode, const SwAkeConfig &config,
 				  uint8_t label);
@@ -359,7 +359,7 @@ public:
 	__attribute__((always_inline)) uint32_t sessionId() const { return m_sessionId; }
 
 public:
-	int setMoveMessage(const struct SwMwMoveMessage *msg);
+	int setMoveMessage(const SwMwMoveMessage *msg);
 	int clearMoveMessage();
 	void setMoveCompleteLabel(uint8_t label);
 	int clearMoveCompleteLabel();
@@ -377,7 +377,7 @@ public:
 	uint8_t m_isMoveFinalize;
 	uint8_t m_hasMoveMsg;
 	uint8_t m_reservedMove[3];
-	struct SwMwMoveMessage m_moveMsg;
+	SwMwMoveMessage m_moveMsg;
 	uint8_t m_hasMoveCompleteLabel;
 	uint8_t m_moveCompleteLabel;
 	uint8_t m_reservedD[2];
@@ -458,8 +458,8 @@ public:
 	virtual int setUri(uint32_t *outSessionId, SwNetAddress *uri, int mode);
 	virtual int operation(SwNetAddress *uri, const uint32_t *sessionId);
 	virtual int request(SwNetAddress *uri, unsigned char label,
-			    struct SwMwMoveMessage *message, int value);
-	virtual int finalize(SwNetAddress *uri, struct SwMwMoveMessage *message);
+			    SwMwMoveMessage *message, int value);
+	virtual int finalize(SwNetAddress *uri, SwMwMoveMessage *message);
 	virtual int complete(SwNetAddress *uri, unsigned char state);
 	virtual int abort(SwNetAddress *uri, unsigned char state);
 	virtual int getSessionId(SwNetAddress *uri, uint32_t *outSessionId);

@@ -339,6 +339,19 @@ public:
 	SwListNode *m_node;	/* 0x04 */
 };
 
+/* the DTCP move message the content object fills for MV_FINALIZE: the kxm label and
+ * the three payload blocks (0x24 bytes, vtable 0x8109CF30) */
+class SwMwMoveMessage {
+public:
+	SwMwMoveMessage();
+	virtual ~SwMwMoveMessage();
+
+	unsigned char label;		/* 0x04 */
+	unsigned char key[8];		/* 0x05 */
+	unsigned char first[10];	/* 0x0D */
+	unsigned char second[10];	/* 0x17 */
+};
+
 /* list (vtable 0x8109CEE8) */
 class SwListBase {
 public:

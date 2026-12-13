@@ -275,28 +275,24 @@ extern "C" int SwMwMoveSinkStreamComplete(struct SwMwMoveSinkStream *stream)
 extern "C" int SwMwMoveSinkStreamWaitClosed(struct SwMwMoveSinkStream *stream)
 {
 	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)stream->sink;
-	struct SwMwMoveMessage message;
+	SwMwMoveMessage message;
 	struct SwMwMoveRecord record;
 	int status;
 	int i;
 
-	SwMwMoveMessageInit(&message);
 	memset(&record, 0, sizeof(record));
 	if (sink->moveState == -1) {
-		SwMwMoveMessageDone(&message);
 		return 12003;
 	}
 	if (sink->moveResult != 0)
 		stream->finished = 1;
 	if (stream->finished != 0) {
-		SwMwMoveMessageDone(&message);
 		return 12015;
 	}
 	status = sink->content->request(&sink->uri, (unsigned char)sink->moveState, &message,
 					sink->authId);
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 1141);
-		SwMwMoveMessageDone(&message);
 		return SwMwStatus(status);
 	}
 	record.label = message.label;
@@ -310,7 +306,6 @@ extern "C" int SwMwMoveSinkStreamWaitClosed(struct SwMwMoveSinkStream *stream)
 		memcpy(record.payload, sink->session, record.size);
 	status = SwMwMoveRecordAppend(sink->manager, &record);
 	if (status != 0) {
-		SwMwMoveMessageDone(&message);
 		return status;
 	}
 	sink->sessionState[5] = record.id;
@@ -325,12 +320,10 @@ extern "C" int SwMwMoveSinkStreamWaitClosed(struct SwMwMoveSinkStream *stream)
 	}
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 1176);
-		SwMwMoveMessageDone(&message);
 		return SwMwStatus(status);
 	}
 	sink->finalized = 1;
 	status = SwMwMoveSinkStreamComplete(stream);
-	SwMwMoveMessageDone(&message);
 	return status;
 }
 
@@ -338,16 +331,14 @@ extern "C" int SwMwMoveSinkStreamWaitClosed(struct SwMwMoveSinkStream *stream)
 extern "C" int SwMwMoveSinkStreamFinalize(struct SwMwMoveSinkStream *stream, int value)
 {
 	struct SwMwMoveSink *sink = (struct SwMwMoveSink *)stream->sink;
-	struct SwMwMoveMessage message;
+	SwMwMoveMessage message;
 	struct SwMwMoveRecord record;
 	int status;
 
-	SwMwMoveMessageInit(&message);
 	memset(&record, 0, sizeof(record));
 	status = sink->content->request(&sink->uri, (unsigned char)sink->moveState, &message, 0);
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 1334);
-		SwMwMoveMessageDone(&message);
 		return SwMwStatus(status);
 	}
 	record.label = message.label;
@@ -361,7 +352,6 @@ extern "C" int SwMwMoveSinkStreamFinalize(struct SwMwMoveSinkStream *stream, int
 		memcpy(record.payload, sink->session, record.size);
 	status = SwMwMoveRecordAppend(sink->manager, &record);
 	if (status != 0) {
-		SwMwMoveMessageDone(&message);
 		return status;
 	}
 	sink->sessionState[5] = record.id;
@@ -370,12 +360,10 @@ extern "C" int SwMwMoveSinkStreamFinalize(struct SwMwMoveSinkStream *stream, int
 	status = sink->content->finalize(&sink->uri, &message);
 	if (status != 0) {
 		swMwTrace("[SWMW] ERROR in %s:%d\n", SWMW_MOVESTREAM_SOURCE, 1365);
-		SwMwMoveMessageDone(&message);
 		return SwMwStatus(status);
 	}
 	sink->finalized = 1;
 	status = SwMwMoveSinkStreamCompleteLabel(stream);
-	SwMwMoveMessageDone(&message);
 	return status;
 }
 

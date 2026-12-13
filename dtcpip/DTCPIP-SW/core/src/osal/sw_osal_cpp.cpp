@@ -928,6 +928,20 @@ SwListConstReverseIterator &SwListConstReverseIterator::operator=(const SwListCo
 	return *this;
 }
 
+/* ---- SwMwMoveMessage ---- */
+
+SwMwMoveMessage::SwMwMoveMessage()
+{
+	label = 0;
+	memset(key, 0, sizeof(key));
+	memset(first, 0, sizeof(first));
+	memset(second, 0, sizeof(second));
+}
+
+SwMwMoveMessage::~SwMwMoveMessage()
+{
+}
+
 /* ---- SwMutex::createCondition ---- */
 
 int SwMutex::createCondition(SwCondition **outCond)
