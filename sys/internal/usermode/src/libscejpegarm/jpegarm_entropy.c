@@ -43,8 +43,8 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 
 	if (byteA == 0xFF) {
 		if (byteB != 0x00) {
-			ptr--;
-			goto done;
+			*streamCur = ptr - 1;
+			return bits.word;
 		}
 		if (ptr < endMinus1)
 			ptr++;
@@ -61,8 +61,10 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 	}
 
 	if (byteB == 0xFF) {
-		if (byteC != 0x00)
-			goto back_one;
+		if (byteC != 0x00) {
+			*streamCur = ptr - 1;
+			return bits.word;
+		}
 		if (ptr < endMinus1)
 			ptr++;
 		byteC = *ptr;
@@ -78,12 +80,10 @@ uint32_t jpegArmRefillBitBuf(const uint8_t **streamCur, const uint8_t *streamEnd
 			if (ptr < endMinus1)
 				ptr++;
 		} else {
-back_one:
 			ptr--;
 		}
 	}
 
-done:
 	*streamCur = ptr;
 	return bits.word;
 }
@@ -814,13 +814,14 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 		int blockIdx = 0;
 		JpegArmComponent *comp = dec->mcuCompPtrs[0];
 
+		err = 0;
 		do {
 			const uint8_t *streamEnd = dec->streamEnd;
 			uint32_t bit = readExtraBits(&bitBuf, &bitCount, 1, &streamCur, streamEnd);
 
 			if (dec->splitState != 0 && streamCur + 4 >= streamEnd) {
 				err = SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
-				goto restore_fail;
+				break;
 			}
 
 			dec->streamCur = streamCur;
@@ -829,6 +830,8 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 			blockIdx++;
 			comp = dec->mcuCompPtrs[blockIdx];
 		} while (comp != NULL);
+		if (err != 0)
+			break;
 
 		dec->bitBuf = bitBuf;
 		dec->bitCount = (int8_t)bitCount;
@@ -838,7 +841,7 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 			if (dec->restartCountdown == 0) {
 				err = jpegArmHandleRestartMarker(dec, col);
 				if (err != 0)
-					goto restore_fail;
+					break;
 				bitCount = dec->bitCount;
 				bitBuf = dec->bitBuf;
 			}
@@ -853,7 +856,6 @@ int jpegArmDecodeRowProgressiveDcRefine(JpegArmDecoder *dec)
 		}
 	}
 
-restore_fail:
 	dec->mcuColOffset = 0;
 	return jpegArmRestoreMcuCheckpoint(dec, err, (int16_t)col, &cp);
 }
@@ -881,12 +883,12 @@ int jpegArmDecodeRowBaselineYCbCr(JpegArmDecoder *dec)
 			dec->restartCountdown--;
 			if (dec->restartCountdown == 0) {
 				ret = jpegArmHandleRestartMarker(dec, 0);
-				if (ret != 0) {
+				if (ret > 0) {
 					dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-					if (ret >= 0)
-						return ret;
-					goto restore_only;
+					return ret;
 				}
+				if (ret < 0)
+					break;
 			}
 		}
 
@@ -898,7 +900,6 @@ int jpegArmDecodeRowBaselineYCbCr(JpegArmDecoder *dec)
 	}
 
 	dec->mcuColOffset = (int16_t)(-(int)dec->regionStartX);
-restore_only:
 	return restoreMcuCheckpointInline(dec, ret, (int16_t)col, &cp);
 }
 

@@ -395,19 +395,17 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 	}
 
 	/* States 2, 3, 4: decoding rows */
-	uint32_t outState = state;
-	int outRet;
 	uint8_t *base = dec->streamBase;
 	const uint8_t *end = dec->streamEnd;
 	if (streamBuf != base) {
-		outRet = SCE_JPEGARM_ERROR_INVALID_POINTER;
-		goto state2_exit;
+		pCtrl->state = state;
+		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 	}
 
 	SceSize curSpan = (SceSize)(end - base);
 	if (dec->splitState > 7U ? (pCtrl->streamBufferSize != curSpan) : (pCtrl->streamBufferSize < curSpan)) {
-		outRet = SCE_JPEGARM_ERROR_INVALID_POINTER;
-		goto state2_exit;
+		pCtrl->state = state;
+		return SCE_JPEGARM_ERROR_INVALID_POINTER;
 	}
 
 	uint8_t *outPlanes[4];
@@ -419,38 +417,21 @@ int sceJpegArmSplitDecodeMJpeg(SceJpegArmSplitDecodeCtrl *pCtrl)
 	int rowRet;
 	if (state == 2U) {
 		ret = jpegArmBeginDecodeOutput(dec, outPlanes[0], 0, 0, 0, 0, pCtrl->pCoefBuffer);
-		if (ret < 0) {
-			outState = 5;
-			outRet = ret;
-			goto state2_exit;
-		}
-		if (pCtrl->splitMode == 0)
-			goto decode_all;
-		ret = jpegArmSetOutputPointers(dec, outPlanes);
-		if (ret < 0) {
-			outState = 5;
-			outRet = ret;
-			goto state2_exit;
-		}
+		if (ret >= 0 && pCtrl->splitMode != 0)
+			ret = jpegArmSetOutputPointers(dec, outPlanes);
 	} else if (state == 4U) {
 		ret = jpegArmSetOutputPointers(dec, outPlanes);
-		if (ret < 0) {
-			outState = 5;
-			outRet = ret;
-			goto state2_exit;
-		}
-		pCtrl->regionY = (uint16_t)(pCtrl->regionY + pCtrl->regionHeight);
+		if (ret >= 0)
+			pCtrl->regionY = (uint16_t)(pCtrl->regionY + pCtrl->regionHeight);
 	} else {
 		ret = jpegArmCommitSplitInput(dec, pCtrl->writeBufferSize, pCtrl->isEndOfStream);
-		if (ret < 0) {
-			outState = 5;
-			outRet = ret;
-			goto state2_exit;
-		}
+	}
+	if (ret < 0) {
+		pCtrl->state = 5;
+		return ret;
 	}
 
 	if (pCtrl->splitMode == 0) {
-decode_all:
 		do {
 			rowRet = jpegArmDecodeMcuRow(dec);
 		} while (rowRet > 0);
@@ -479,11 +460,12 @@ decode_all:
 			}
 		}
 	} else {
-		outState = 5;
-		outRet = SCE_JPEGARM_ERROR_INVALID_INIT_PARAM;
-		goto state2_exit;
+		pCtrl->state = 5;
+		return SCE_JPEGARM_ERROR_INVALID_INIT_PARAM;
 	}
 
+	uint32_t outState;
+	int outRet;
 	int auxRet;
 	if (rowRet == 0) {
 		pCtrl->writeBufferSize = 0;
@@ -492,30 +474,22 @@ decode_all:
 		outRet = 0;
 		auxRet = jpegArmGetDecodedDimensions(dec);
 		outState = 5;
-		goto state2_merge;
-	}
-
-	if (rowRet == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
+	} else if (rowRet == SCE_JPEGARM_ERROR_INPUT_SUSPENDED) {
 		auxRet = jpegArmGetSplitWriteBuffer(dec, &pCtrl->pWriteBuffer, &pCtrl->writeBufferSize);
 		if (auxRet < 0) {
-			outState = 5;
-			outRet = auxRet;
-			goto state2_exit;
+			pCtrl->state = 5;
+			return auxRet;
 		}
 		outState = 3;
 		outRet = SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
-		goto state2_merge;
+	} else {
+		auxRet = ret;
+		outState = 5;
+		outRet = rowRet;
 	}
 
-	auxRet = ret;
-	outState = 5;
-	outRet = rowRet;
-state2_merge:
 	if (auxRet != 0)
 		outRet = auxRet;
-	pCtrl->state = outState;
-	return outRet;
-state2_exit:
 	pCtrl->state = outState;
 	return outRet;
 }
@@ -797,10 +771,11 @@ int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
 		if (src > end)
 			return err;
 
-		SceSize rem = (SceSize)(end - src);
-		for (SceSize i = 0; i < rem; i++)
-			base[i] = src[i];
-		dec->streamCur = base + rem;
+		uint8_t *dst = base;
+		uint8_t *dstEnd = base + (end - src);
+		while (dst != dstEnd)
+			*dst++ = *src++;
+		dec->streamCur = dstEnd;
 		dec->splitState |= 8U;
 		return SCE_JPEGARM_ERROR_INPUT_SUSPENDED;
 	}
@@ -811,10 +786,11 @@ int jpegArmSuspendSplitInput(JpegArmDecoder *dec, int err)
 			return SCE_JPEGARM_ERROR_INPUT_DATA_TOO_BIG;
 		const uint8_t *end = dec->streamEnd;
 		if (cur <= end) {
-			SceSize rem = (SceSize)(end - cur);
-			for (SceSize i = 0; i < rem; i++)
-				base[i] = cur[i];
-			dec->streamCur = base + rem;
+			uint8_t *dst = base;
+			uint8_t *dstEnd = base + (end - cur);
+			while (dst != dstEnd)
+				*dst++ = *cur++;
+			dec->streamCur = dstEnd;
 			dec->splitState |= 8U;
 		}
 	}
@@ -1181,21 +1157,15 @@ int jpegArmBeginDecodeOutput(void *ctxBuf, uint8_t *outBuf, int valA, int posYA,
 		dec->regionStartX = (uint16_t)valA;
 		dec->regionWidthMcu = (uint16_t)(valB - valA);
 		dec->regionEndY = (uint16_t)posYB;
-		if (dec->isProgressive == 0) {
+		if (dec->isProgressive == 0)
 			dec->mcuColOffset = (int16_t)(-valA);
-			if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
-				goto do_rgba;
-			goto do_ycbcr;
-		}
-		dec->mcuColOffset = 0;
+		else
+			dec->mcuColOffset = 0;
 	}
 
-	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0) {
-do_rgba:
+	if ((dec->flags & JPEGARM_FLAG_OUTPUT_RGBA) != 0)
 		return setupRgbaOutputInline(dec, outBuf, NULL, NULL);
-	}
 
-do_ycbcr:;
 	int ret = jpegArmSetupYCbCrPlanes(dec, outBuf);
 	return (ret < 0) ? ret : 0;
 }
