@@ -323,7 +323,7 @@ public:
 	void Start();
 	void Activate();
 	void Deactivate();
-	bool ProcessEventQueue();
+	void ProcessEventQueue();
 	void BindCandidateEvents(bool enable);
 	void SwitchCandidatePanel(bool show, paf::Timer *timer,
 				  paf::ui::AnimCB finCb, void *finData);
