@@ -99,16 +99,34 @@ paf::wstring telFormatWString(const wchar_t *format, ...);
 void telTraceInitialize(const paf::string &configFile);
 void telTraceTerminate(void);
 
-/* Generic base object with clone and validation interface */
-class TelObject {
-public:
-	TelObject() {}
-	virtual ~TelObject() {}
-	virtual paf::common::SharedPtr<TelObject> Clone() const;
-	virtual bool IsValid() const { return true; }
-};
-
 /* Vector-backed TelObject list container */
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg's copy: the list is the vector itself (a second base at +4), its objects come
+   from the telephony heap
+   (TelObjectList<TelOperatorApnInfo>: vtable 0x81065EB0, 0x810471E0..0x81047320) */
+template <typename T>
+class TelObjectList : public TelObject, public paf::vector<T> {
+public:
+	TelObjectList() {}
+	virtual ~TelObjectList() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new (telGetAllocator()) TelObjectList<T>(*this)));
+	}
+	virtual bool IsValid() const
+	{
+		for (SceSize i = 0; i < this->size(); ++i) {
+			if (!(*this)[i].IsValid())
+				return false;
+		}
+		return true;
+	}
+
+	const paf::vector<T> &GetItems() const { return *this; }
+	paf::vector<T> &GetItems() { return *this; }
+};
+#else
 template <typename T>
 class TelObjectList : public TelObject {
 public:
@@ -136,6 +154,7 @@ public:
 private:
 	paf::vector<T> m_items;
 };
+#endif
 
 /* Event payload passed through TelObservable and TelMessageThread (0x813DD648) */
 class TelEventInfo : public TelObject {
@@ -827,6 +846,34 @@ struct TelOperatorApnRawRecord {
 	int autoSelectable;
 };
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg's copy (0x810279A0..0x81027DC3, Clone 0x8104C7D0): a clonable TelObject with
+   getters only, out of line */
+class TelOperatorApnInfo : public TelephonyOperator {
+public:
+	TelOperatorApnInfo();
+	TelOperatorApnInfo(const TelephonyOperator &baseOp);
+	virtual ~TelOperatorApnInfo();
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(
+			static_cast<TelObject *>(new (telGetAllocator()) TelOperatorApnInfo(*this)));
+	}
+	virtual bool IsValid() const;
+
+	TelephonyResult SetApnCredentials(const TelephonyOperator &credentials)
+	{
+		TelephonyResult ret;
+		ret = SetCredentials(credentials.GetName(), credentials.GetUserId(),
+				     credentials.GetPassword());
+		return ret;
+	}
+	TelephonyResult GetApnCredentials(TelephonyOperator *outCredentials) const;
+	paf::string GetContractStringId() const;
+	void Dump() const;
+	const int &GetBillingPlan() const;
+	bool IsAutoSelectable() const;
+#else
 class TelOperatorApnInfo : public TelephonyOperator {
 public:
 	TelOperatorApnInfo();
@@ -843,9 +890,12 @@ public:
 	void SetAutoSelectable();
 	bool IsAutoSelectable() const { return m_autoSelectable; }
 	const paf::string &GetContractStringId() const { return m_contractStringId; }
+#endif
 
 	void UnpackFromRaw(const TelOperatorApnRawRecord *raw);
 	void PackToRaw(TelOperatorApnRawRecord *raw) const;
+	/* the same APN: name, user and password (SceTelReg 0x81027DBA) */
+	bool operator==(const TelOperatorApnInfo &other) const;
 
 private:
 	paf::string m_contractStringId;
@@ -965,10 +1015,19 @@ public:
 	TelephonyResult Reset();
 	TelephonyResult SetNetworkType(int networkType);
 	TelephonyResult GetMappedNetworkType(int *outType) const;
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg's copy takes the values by reference (0x81041208, 0x8104124A) */
+	TelephonyResult SetRegistrationState(const int &regState);
+#else
 	TelephonyResult SetRegistrationState(int regState);
+#endif
 	TelephonyResult SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc);
 	TelephonyResult GetPlmn(TelephonyPlmn *outPlmn) const;
+#ifdef TEL_RESULT_OUT_OF_LINE
+	TelephonyResult SetSignalRssi(const int &rssi);
+#else
 	TelephonyResult SetSignalRssi(int rssi);
+#endif
 	TelephonyResult GetSignalRssi(int *outRssi) const;
 	TelephonyResult SetSignalLevel(int level);
 	TelephonyResult GetSignalLevel(int *outLevel) const;
@@ -1048,6 +1107,7 @@ public:
 	void SetVersion(const paf::string &version);
 	void GetVersion(paf::string *outVersion) const;
 	void PackToRaw(TelOperatorProfileRawRecord *outRaw) const;
+	void UnpackFromRaw(const TelOperatorProfileRawRecord *raw);
 
 private:
 	TelephonyPlmn m_plmn;
@@ -1102,7 +1162,12 @@ public:
 	explicit TelPinCode(const paf::string &code);
 	virtual ~TelPinCode();
 	virtual bool IsValid() const;
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg calls it out of line (0x8104138C) */
+	const paf::string &GetCode() const;
+#else
 	const paf::string &GetCode() const { return m_code; }
+#endif
 
 private:
 	paf::string m_code;
@@ -1114,7 +1179,12 @@ public:
 	explicit TelPukCode(const paf::string &code);
 	virtual ~TelPukCode();
 	virtual bool IsValid() const;
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg calls it out of line (0x81041498) */
+	const paf::string &GetCode() const;
+#else
 	const paf::string &GetCode() const { return m_code; }
+#endif
 
 private:
 	paf::string m_code;
@@ -1455,5 +1525,13 @@ TelAttributeStore *telGetBbmcAttributeStore(void);
 
 PAF_VECTOR_INLINE_DTOR(telephony::TelCallEndReasonInfo)
 PAF_VECTOR_INLINE_DTOR(telephony::TelOperatorProfile)
+
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg calls these out of line (0x81046F9C, 0x8104D3D8) */
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorApnInfo,
+			      paf::allocator<telephony::TelOperatorApnInfo>)
+PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorProfile,
+			      paf::allocator<telephony::TelOperatorProfile>)
+#endif
 
 #endif /* TELEPHONY_COMMON_H */

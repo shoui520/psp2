@@ -11,6 +11,12 @@
 
 /* a NULL output or input buffer */
 #define SCE_TELEPHONY_INTERNAL_ERROR_INVALID_POINTER	(-2146424823)	/* 0x80102809 */
+/* the PIN or the PUK a caller passes is not one */
+#define SCE_TELEPHONY_INTERNAL_ERROR_INVALID_PIN	(-2146424795)	/* 0x80102825 */
+#define SCE_TELEPHONY_INTERNAL_ERROR_INVALID_PUK	(-2146424794)	/* 0x80102826 */
+/* ReleasePdpContext: the context is being released, or there is none to release */
+#define SCE_TELEPHONY_INTERNAL_ERROR_PDP_RELEASE_BUSY	(-2146424772)	/* 0x8010283C */
+#define SCE_TELEPHONY_INTERNAL_ERROR_PDP_RELEASE_STATE	(-2146424771)	/* 0x8010283D */
 
 /*
  * The events the service queues for the client, as it sends them: the shell's
@@ -47,10 +53,10 @@ enum {
 
 /* the network the phone is registered on (0x05002D) */
 struct SceTelephonyInternalNetRegistrationInfo {
+	int registrationState;
 	int mcc;
 	int mnc;
-	int networkType;
-	int roamingState;
+	int signalRssi;
 };
 
 int sceTelephonyInternalInitialize(void);

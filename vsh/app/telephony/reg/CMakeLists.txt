@@ -13,6 +13,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/gui/tel_reg_gui_util.cpp
 	src/tel_reg_plugin/common/tel_reg_job_queue.cpp
 	${TEL_SHELL_COMMON}/src/tel_mcc_mnc.cpp
+	${TEL_SHELL_COMMON}/src/tel_operator_apn_info.cpp
 	${TEL_SHELL_COMMON}/src/tel_string_util.cpp
 	${TEL_SHELL_COMMON}/src/tel_message_thread.cpp
 	${TEL_SHELL_COMMON}/src/tel_thread.cpp

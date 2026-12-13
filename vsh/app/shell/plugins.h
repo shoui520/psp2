@@ -216,23 +216,54 @@ private:
 	paf::string m_name;
 };
 
+namespace telephony {
+
+/* Generic base object with clone and validation interface */
+class TelObject {
+public:
+	TelObject() {}
+	virtual ~TelObject() {}
+	virtual paf::common::SharedPtr<TelObject> Clone() const;
+	virtual bool IsValid() const { return true; }
+};
+
+} /* namespace telephony */
+
 /* APN credentials / operator entry: name, user ID, password (0x8124E070..0x8124E287) */
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg's copy is a TelObject that keeps its base's Clone, and calls its getters out of
+   line (0x8102779C..0x810279A0) */
+class TelephonyOperator : public telephony::TelObject {
+public:
+	TelephonyOperator();
+	virtual ~TelephonyOperator();
+	virtual bool IsValid() const;
+#else
 class TelephonyOperator {
 public:
 	TelephonyOperator();
 	virtual ~TelephonyOperator();
 	virtual void *CloneObject() const;
 	virtual bool IsValid() const;
+#endif
 
 	TelephonyResult SetCredentials(const paf::string &name, const paf::string &userId,
 				       const paf::string &password);
 	TelephonyResult GetCredentials(paf::string *outName, paf::string *outUserId,
 				       paf::string *outPassword) const;
 	void SetFromRawRecord(const char *rawRecord);
+	/* the same name, password and user (SceTelReg 0x81027948) */
+	bool operator==(const TelephonyOperator &other) const;
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+	const paf::string &GetName() const;
+	const paf::string &GetUserId() const;
+	const paf::string &GetPassword() const;
+#else
 	const paf::string &GetName() const { return m_name; }
 	const paf::string &GetUserId() const { return m_userId; }
 	__attribute__((noinline)) const paf::string &GetPassword() const { return m_password; }
+#endif
 
 protected:
 	paf::string m_name;

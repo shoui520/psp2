@@ -105,7 +105,6 @@ bool TelEventInfo::IsValid() const
 
 /* TelephonyOperator (0x8124E070..0x8124E287) */
 TelephonyOperator::TelephonyOperator()
-	: m_name(""), m_userId(""), m_password("")
 {
 }
 
@@ -113,10 +112,12 @@ TelephonyOperator::~TelephonyOperator()
 {
 }
 
+#ifndef TEL_RESULT_OUT_OF_LINE
 void *TelephonyOperator::CloneObject() const
 {
 	return NULL;
 }
+#endif
 
 /* 0x8124E26E */
 bool TelephonyOperator::IsValid() const
@@ -130,10 +131,11 @@ TelephonyResult TelephonyOperator::SetCredentials(const paf::string &name,
 						  const paf::string &userId,
 						  const paf::string &password)
 {
+	TelephonyResult ret;
 	m_name = name;
 	m_userId = userId;
 	m_password = password;
-	return TelephonyResult(telephony::TEL_OK);
+	return ret;
 }
 
 /* 0x8124E14A */
@@ -141,11 +143,39 @@ TelephonyResult TelephonyOperator::GetCredentials(paf::string *outName,
 						  paf::string *outUserId,
 						  paf::string *outPassword) const
 {
+	TelephonyResult ret;
 	*outName = m_name;
 	*outUserId = m_userId;
 	*outPassword = m_password;
-	return TelephonyResult(telephony::TEL_OK);
+	return ret;
 }
+
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg 0x8102793C */
+const paf::string &TelephonyOperator::GetName() const
+{
+	return m_name;
+}
+
+/* SceTelReg 0x81027940 */
+const paf::string &TelephonyOperator::GetUserId() const
+{
+	return m_userId;
+}
+
+/* SceTelReg 0x81027944 */
+const paf::string &TelephonyOperator::GetPassword() const
+{
+	return m_password;
+}
+
+/* SceTelReg 0x81027948 */
+bool TelephonyOperator::operator==(const TelephonyOperator &other) const
+{
+	return m_name == other.m_name && m_password == other.m_password &&
+	       m_userId == other.m_userId;
+}
+#endif
 
 /* 0x8124E17A */
 void TelephonyOperator::SetFromRawRecord(const char *rawRecord)

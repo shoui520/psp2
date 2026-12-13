@@ -10,15 +10,13 @@ namespace telephony {
 
 /* 0x813DC290 */
 TelOperatorApnInfo::TelOperatorApnInfo()
-	: TelephonyOperator(), m_contractStringId(""), m_billingPlan(0),
-	  m_autoSelectable(false)
+	: TelephonyOperator(), m_billingPlan(0), m_autoSelectable(false)
 {
 }
 
 /* 0x813DC2BE */
 TelOperatorApnInfo::TelOperatorApnInfo(const TelephonyOperator &baseOp)
-	: TelephonyOperator(baseOp), m_contractStringId(""), m_billingPlan(0),
-	  m_autoSelectable(false)
+	: TelephonyOperator(baseOp), m_billingPlan(0), m_autoSelectable(false)
 {
 }
 
@@ -27,6 +25,7 @@ TelOperatorApnInfo::~TelOperatorApnInfo()
 {
 }
 
+#ifndef TEL_RESULT_OUT_OF_LINE
 /* 0x814536DC */
 void *TelOperatorApnInfo::CloneObject() const
 {
@@ -39,18 +38,44 @@ TelephonyResult TelOperatorApnInfo::SetApnCredentials(const TelephonyOperator &c
 	return SetCredentials(credentials.GetName(), credentials.GetUserId(),
 			      credentials.GetPassword());
 }
+#endif
 
 /* 0x813DC3F6 */
 TelephonyResult TelOperatorApnInfo::GetApnCredentials(TelephonyOperator *outCredentials) const
 {
+	TelephonyResult ret;
 	paf::string name;
 	paf::string userId;
 	paf::string password;
-	TelephonyResult res = GetCredentials(&name, &userId, &password);
+	ret = GetCredentials(&name, &userId, &password);
 	outCredentials->SetCredentials(name, userId, password);
-	return res;
+	return ret;
 }
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg 0x81027B74 */
+paf::string TelOperatorApnInfo::GetContractStringId() const
+{
+	return m_contractStringId;
+}
+
+/* SceTelReg 0x81027B8C: its "[APN]TelOperatorApnInfo dump" trace is compiled out */
+void TelOperatorApnInfo::Dump() const
+{
+}
+
+/* SceTelReg 0x81027B8E */
+const int &TelOperatorApnInfo::GetBillingPlan() const
+{
+	return m_billingPlan;
+}
+
+/* SceTelReg 0x81027B92 */
+bool TelOperatorApnInfo::IsAutoSelectable() const
+{
+	return m_autoSelectable;
+}
+#else
 /* 0x813DC4C4 */
 TelephonyResult TelOperatorApnInfo::SetContractStringId(const paf::string &contractStringId)
 {
@@ -75,15 +100,14 @@ void TelOperatorApnInfo::SetAutoSelectable()
 {
 	m_autoSelectable = true;
 }
+#endif
 
 /* 0x813DC4F0 */
 void TelOperatorApnInfo::UnpackFromRaw(const TelOperatorApnRawRecord *raw)
 {
 	TelephonyOperator credentials;
-	paf::string apnName(raw->apnName);
-	paf::string userId(raw->userId);
-	paf::string password(raw->password);
-	credentials.SetCredentials(apnName, userId, password);
+	credentials.SetCredentials(paf::string(raw->apnName), paf::string(raw->userId),
+				   paf::string(raw->password));
 	SetApnCredentials(credentials);
 
 	m_contractStringId = raw->contractStringId;
@@ -101,7 +125,21 @@ void TelOperatorApnInfo::PackToRaw(TelOperatorApnRawRecord *raw) const
 	sce_paf_strncpy(raw->password, credentials.GetPassword().c_str(), 126);
 	sce_paf_strncpy(raw->contractStringId, m_contractStringId.c_str(), 127);
 	raw->billingPlan = m_billingPlan;
-	raw->autoSelectable = m_autoSelectable ? 1 : 0;
+	raw->autoSelectable = m_autoSelectable;
 }
+
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg 0x81027DB6 */
+bool TelOperatorApnInfo::IsValid() const
+{
+	return true;
+}
+
+/* SceTelReg 0x81027DBA */
+bool TelOperatorApnInfo::operator==(const TelOperatorApnInfo &other) const
+{
+	return TelephonyOperator::operator==(other);
+}
+#endif
 
 } /* namespace telephony */
