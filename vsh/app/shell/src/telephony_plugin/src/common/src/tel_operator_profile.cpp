@@ -9,6 +9,117 @@
 #include <common/string_util.h>
 #include "../tel_common.h"
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+namespace telephony {
+
+/* TelOperatorNetworkSetting (SceTelReg 0x810289C0..0x81028ABB) */
+TelOperatorNetworkSetting::TelOperatorNetworkSetting()
+	: m_networkType(0), m_billingPlan(0)
+{
+}
+
+TelOperatorNetworkSetting::~TelOperatorNetworkSetting()
+{
+}
+
+void TelOperatorNetworkSetting::SetNetworkType(int type)
+{
+	m_networkType = type;
+}
+
+int TelOperatorNetworkSetting::GetNetworkType() const
+{
+	return m_networkType;
+}
+
+void TelOperatorNetworkSetting::SetApnCredentials(const paf::string &apn,
+						  const paf::string &userId,
+						  const paf::string &password)
+{
+	m_apn.SetCredentials(apn, userId, password);
+}
+
+void TelOperatorNetworkSetting::GetApnCredentials(paf::string *outApn, paf::string *outUserId,
+						  paf::string *outPassword) const
+{
+	m_apn.GetCredentials(outApn, outUserId, outPassword);
+}
+
+const TelephonyOperator &TelOperatorNetworkSetting::GetApn() const
+{
+	return m_apn;
+}
+
+void TelOperatorNetworkSetting::SetBillingPlan(const int &billingPlan)
+{
+	m_billingPlan = billingPlan;
+}
+
+const int &TelOperatorNetworkSetting::GetBillingPlan() const
+{
+	return m_billingPlan;
+}
+
+/* TelOperatorProfile (SceTelReg 0x81028ABC..0x81028E53) */
+TelOperatorProfile::TelOperatorProfile()
+	: m_needSimEnable(true), m_version("")
+{
+}
+
+TelOperatorProfile::~TelOperatorProfile()
+{
+}
+
+void TelOperatorProfile::GetRegistrationUrl(paf::string *outUrl) const
+{
+	*outUrl = m_registrationUrl;
+}
+
+void TelOperatorProfile::GetIconPath(paf::string *outIconPath) const
+{
+	*outIconPath = m_iconPath;
+}
+
+TelephonyResult TelOperatorProfile::GetApnCredentials(paf::string *outApn, paf::string *outUserId,
+						      paf::string *outPassword) const
+{
+	TelephonyResult ret;
+	m_networkSetting.GetApnCredentials(outApn, outUserId, outPassword);
+	return ret;
+}
+
+TelephonyResult TelOperatorProfile::GetNetworkSetting(TelOperatorNetworkSetting *outSetting) const
+{
+	TelephonyResult ret;
+	*outSetting = m_networkSetting;
+	return ret;
+}
+
+const TelOperatorNetworkSetting &TelOperatorProfile::GetNetworkSetting() const
+{
+	return m_networkSetting;
+}
+
+void TelOperatorProfile::UnpackFromRaw(const TelOperatorProfileRawRecord *raw)
+{
+	m_plmn.SetMccMnc((SceUInt16)raw->mcc, (SceUInt16)raw->mnc);
+	m_needSimEnable = raw->needSimEnable == 1;
+	m_operatorName = raw->operatorName;
+	m_registrationUrl = raw->registrationUrl;
+	m_iconPath = raw->iconPath;
+	m_networkSetting.SetNetworkType(raw->networkType);
+	m_networkSetting.SetApnCredentials(paf::string(raw->apnName), paf::string(raw->apnUserId),
+					   paf::string(raw->apnPassword));
+	m_networkSetting.SetBillingPlan(raw->billingPlan);
+}
+
+bool TelOperatorProfile::IsValid() const
+{
+	return true;
+}
+
+} /* namespace telephony */
+#else
 PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelCallEndReasonInfo, paf::allocator<telephony::TelCallEndReasonInfo>)
 PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorProfile, paf::allocator<telephony::TelOperatorProfile>)
 PAF_VECTOR_NOINLINE_PUSH_BACK(TelephonyPlmn, paf::allocator<TelephonyPlmn>)
@@ -358,3 +469,4 @@ TelephonyResult TelOperatorProfileFactory::LoadSupportedPlmns(
 }
 
 } /* namespace telephony */
+#endif

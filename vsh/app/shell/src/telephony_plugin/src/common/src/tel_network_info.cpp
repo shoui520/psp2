@@ -10,6 +10,56 @@
 #include <common/char_encoding.h>
 #include "../tel_common.h"
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+namespace telephony {
+
+/* TelNetworkInfo (SceTelReg 0x81041124..0x81041263) */
+TelNetworkInfo::TelNetworkInfo()
+{
+	Reset();
+}
+
+TelNetworkInfo::~TelNetworkInfo()
+{
+}
+
+TelephonyResult TelNetworkInfo::SetRegistrationState(const int &regState)
+{
+	TelephonyResult ret;
+	if (regState < 5)
+		m_registrationState = regState;
+	else
+		ret.SetCode(TEL_ERR_INVALID_ARG);
+	return ret;
+}
+
+int TelNetworkInfo::GetRegistrationState() const
+{
+	return m_registrationState;
+}
+
+TelephonyResult TelNetworkInfo::SetPlmnCodes(SceUInt16 mcc, SceUInt16 mnc)
+{
+	TelephonyResult ret;
+	m_mcc = mcc;
+	m_mnc = mnc;
+	return ret;
+}
+
+TelephonyResult TelNetworkInfo::SetSignalRssi(const int &rssi)
+{
+	TelephonyResult ret;
+	m_signalRssi = rssi;
+	return ret;
+}
+
+bool TelNetworkInfo::IsValid() const
+{
+	return true;
+}
+
+} /* namespace telephony */
+#else
 namespace telephony {
 
 namespace {
@@ -445,3 +495,4 @@ void TelNetworkInfo::SetOperatorName(const paf::string &name)
 }
 
 } /* namespace telephony */
+#endif

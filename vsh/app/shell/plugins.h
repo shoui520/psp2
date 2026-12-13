@@ -166,6 +166,11 @@ public:
 	~TelephonyResult();
 	int GetCode() const;
 #ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg's second accessor of the same code (0x81027FEC), the one that
+	   fills events and checks results */
+	int GetErrorCode() const;
+#endif
+#ifdef TEL_RESULT_OUT_OF_LINE
 	TelephonyResult &SetCode(int code);
 #else
 	TelephonyResult &SetCode(int code)

@@ -101,11 +101,12 @@ void telTraceTerminate(void);
 
 /* Vector-backed TelObject list container */
 #ifdef TEL_RESULT_OUT_OF_LINE
-/* SceTelReg's copy: the list is the vector itself (a second base at +4), its objects come
+/* SceTelReg's copy: the list is the vector itself (a base that the TelObject primary base
+   puts at +4, so it is destroyed after TelObject), its objects come
    from the telephony heap
    (TelObjectList<TelOperatorApnInfo>: vtable 0x81065EB0, 0x810471E0..0x81047320) */
 template <typename T>
-class TelObjectList : public TelObject, public paf::vector<T> {
+class TelObjectList : public paf::vector<T>, public TelObject {
 public:
 	TelObjectList() {}
 	virtual ~TelObjectList() {}
@@ -116,8 +117,10 @@ public:
 	}
 	virtual bool IsValid() const
 	{
-		for (SceSize i = 0; i < this->size(); ++i) {
-			if (!(*this)[i].IsValid())
+		paf::vector<T> *items = const_cast<TelObjectList<T> *>(this);
+
+		for (typename paf::vector<T>::iterator it = items->begin(); it != items->end(); ++it) {
+			if (!it->IsValid())
 				return false;
 		}
 		return true;
@@ -942,6 +945,11 @@ class TelApnInfoListUtil {
 public:
 	virtual ~TelApnInfoListUtil();
 	virtual TelephonyResult LoadForPlmn(const TelephonyPlmn &plmn, TelApnInfoList *outList);
+#ifdef TEL_RESULT_OUT_OF_LINE
+	static void FilterByBillingPlan(const int &billingPlan,
+					TelObjectList<TelOperatorApnInfo> *items,
+					TelObjectList<TelOperatorApnInfo> *outItems);
+#endif
 };
 
 /* APN list background downloader (0x813DCBEA, 0x813E6264..0x813E75BF) */
@@ -1010,9 +1018,29 @@ class TelNetworkInfo {
 public:
 	TelNetworkInfo();
 	virtual ~TelNetworkInfo();
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg: IsValid out of line (0x8104125A), Reset folded into the constructor */
+	virtual bool IsValid() const;
+
+	TelephonyResult Reset()
+	{
+		TelephonyResult ret;
+		m_networkType = 0;
+		m_registrationState = 0;
+		m_signalRssi = 0;
+		m_operatorName = "";
+		m_roamingState = 0;
+		m_mcc = 0;
+		m_signalLevel = -1;
+		m_mnc = 0;
+		return ret;
+	}
+	int GetRegistrationState() const;
+#else
 	virtual bool IsValid() const { return true; }
 
 	TelephonyResult Reset();
+#endif
 	TelephonyResult SetNetworkType(int networkType);
 	TelephonyResult GetMappedNetworkType(int *outType) const;
 #ifdef TEL_RESULT_OUT_OF_LINE
@@ -1070,6 +1098,66 @@ struct TelOperatorProfileRawRecord {
 	char apnPassword[32];
 };
 
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg's copies (0x810289C0..0x81028E53): accessors out of line, profile read only */
+class TelOperatorNetworkSetting {
+public:
+	TelOperatorNetworkSetting();
+	virtual ~TelOperatorNetworkSetting();
+
+	void SetNetworkType(int type);
+	int GetNetworkType() const;
+	void SetApnCredentials(const paf::string &apn, const paf::string &userId,
+			       const paf::string &password);
+	void GetApnCredentials(paf::string *outApn, paf::string *outUserId,
+			       paf::string *outPassword) const;
+	const TelephonyOperator &GetApn() const;
+	void SetBillingPlan(const int &billingPlan);
+	const int &GetBillingPlan() const;
+
+private:
+	int m_networkType;
+	TelephonyOperator m_apn;
+	int m_billingPlan;
+};
+
+class TelOperatorProfile : public TelObject {
+public:
+	TelOperatorProfile();
+	virtual ~TelOperatorProfile();
+	virtual paf::common::SharedPtr<TelObject> Clone() const
+	{
+		return paf::common::SharedPtr<TelObject>(static_cast<TelObject *>(
+			new (telGetAllocator()) TelOperatorProfile(*this)));
+	}
+	virtual bool IsValid() const;
+
+	void GetRegistrationUrl(paf::string *outUrl) const;
+	void GetIconPath(paf::string *outIconPath) const;
+	TelephonyResult GetApnCredentials(paf::string *outApn, paf::string *outUserId,
+					  paf::string *outPassword) const;
+	TelephonyResult GetNetworkSetting(TelOperatorNetworkSetting *outSetting) const;
+	const TelOperatorNetworkSetting &GetNetworkSetting() const;
+	void UnpackFromRaw(const TelOperatorProfileRawRecord *raw);
+
+private:
+	TelephonyPlmn m_plmn;
+	paf::string m_operatorName;
+	paf::string m_registrationUrl;
+	paf::string m_iconPath;
+	TelOperatorNetworkSetting m_networkSetting;
+	bool m_needSimEnable;
+	TelObjectList<TelCallEndReasonInfo> m_callEndReasons;
+	paf::string m_version;
+};
+
+class TelOperatorProfileUtil {
+public:
+	static void FilterByBillingPlan(const int &billingPlan,
+					TelObjectList<TelOperatorProfile> *profiles,
+					TelObjectList<TelOperatorProfile> *outProfiles);
+};
+#else
 class TelOperatorNetworkSetting {
 public:
 	TelOperatorNetworkSetting();
@@ -1119,6 +1207,8 @@ private:
 	TelObjectList<TelCallEndReasonInfo> m_callEndReasons;
 	paf::string m_version;
 };
+
+#endif
 
 class TelOperatorProfileFactory {
 public:

@@ -14,6 +14,10 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/common/tel_reg_job_queue.cpp
 	${TEL_SHELL_COMMON}/src/tel_mcc_mnc.cpp
 	${TEL_SHELL_COMMON}/src/tel_operator_apn_info.cpp
+	${TEL_SHELL_COMMON}/src/tel_apn_info_list_util.cpp
+	${TEL_SHELL_COMMON}/src/tel_operator_profile.cpp
+	${TEL_SHELL_COMMON}/src/tel_operator_profile_util.cpp
+	${TEL_SHELL_COMMON}/src/tel_network_info.cpp
 	${TEL_SHELL_COMMON}/src/tel_string_util.cpp
 	${TEL_SHELL_COMMON}/src/tel_message_thread.cpp
 	${TEL_SHELL_COMMON}/src/tel_thread.cpp
@@ -24,6 +28,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_COMMON}/src/tel_sync_object.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper_factory.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper.cpp
+	${TEL_COMMON}/src/tel_common_logic_job_item.cpp
 	${TEL_COMMON}/src/telephony_internal.cpp
 	${TEL_SHELL_COMMON}/src/sms/tel_sms_message_helper.cpp
 )

@@ -63,6 +63,11 @@ TelephonyResult &TelephonyResult::SetCode(int code)
 	return *this;
 }
 
+int TelephonyResult::GetErrorCode() const
+{
+	return m_code;
+}
+
 /* TelEventInfo (SceTelReg 0x81027FF0..0x8102808B) */
 namespace telephony {
 
@@ -188,12 +193,20 @@ void TelephonyOperator::SetFromRawRecord(const char *rawRecord)
 }
 
 /* TelephonyPlmn (0x8124E28C..0x8124E57F, 0x813DD154..0x813DD158) */
+#ifdef TEL_RESULT_OUT_OF_LINE
+/* SceTelReg 0x81028430: the digit strings stay as they are */
+TelephonyPlmn::TelephonyPlmn()
+	: m_mcc(0), m_mccDigits(3), m_mnc(0), m_mncDigits(3)
+{
+}
+#else
 TelephonyPlmn::TelephonyPlmn()
 	: m_mcc(0), m_mccDigits(3), m_mnc(0), m_mncDigits(3), m_name("")
 {
 	sce_paf_memset(m_mccStr, 0, sizeof(m_mccStr));
 	sce_paf_memset(m_mncStr, 0, sizeof(m_mncStr));
 }
+#endif
 
 TelephonyPlmn::~TelephonyPlmn()
 {
