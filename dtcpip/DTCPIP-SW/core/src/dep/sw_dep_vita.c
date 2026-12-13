@@ -16,33 +16,11 @@
 #include <libaes.h>
 #include <libhmac.h>
 #include <libsha1.h>
+#include "sw_dep_internal.h"
 
-struct SwDepEvent {
-	SceKernelLwCondWork cond;
-	SceKernelLwMutexWork mutex;
-	int signaled;
-};
-
-struct SwDepThread {
-	int (*entry)(void *user);
-	SceUID threadId;
-	void *user;
-};
-
-struct SwDepWorker {
-	struct SwDepThread thread;
-	unsigned int pad;
-	struct SwDepEvent event;
-	char name[32];
-	int stopRequested;
-	int running;
-	int stopped;
-	int (*hasWork)(void *ctx);
-	int (*isDone)(void *ctx);
-	void (*process)(void *ctx);
-	void (*onExit)(void *ctx);
-	void *ctx;
-};
+/* this file provides the extern mutex wrappers the dep core calls */
+#define SW_DEP_MUTEX_EXTERN
+#include "sw_dep_inline.h"
 
 struct SwDepAesCbcContext {
 	SceAesContext aes;
@@ -85,10 +63,6 @@ struct SwDepCurveTable {
 /* external SWS core, VshBridge, DMAC5 and ECC bignum hooks */
 int vshRtcGetCurrentSecureTick(SceRtcTick *tick);
 int sceSblDmac5EncDec(struct SwDepDmac5Param *param, SceUInt32 command);
-int swMwTrace(const char *format, ...);
-int SwsGetToolMode(void);
-int SwsGetAffinity(void);
-int SwMwThreadTrampoline(SceSize args, void *argp);
 struct SwDepCurveTable *swGetEccCurveTable(void);
 int swDepInitCore(void *dep);
 int swDepFiniCore(void *dep);
@@ -146,12 +120,6 @@ SceUInt64 swDepGetLocalTimeSec(void)
 	if (sceRtcGetTime64_t(&dateTime, &seconds) < 0)
 		return 0;
 	return seconds;
-}
-
-/* the out-of-line forwarding copy of swDepElapsedSec */
-SceInt64 swDepElapsedSecEntry(SceInt64 nowSec, SceInt64 baseSec)
-{
-	return swDepElapsedSec(nowSec, baseSec);
 }
 
 /* read secure RTC time anchored on first call and advanced by local tick delta */
@@ -221,44 +189,10 @@ void swDepFiniLib(void *dep)
 	swDepFree(dep);
 }
 
-/* initialize a lightweight condition-variable event */
-int swDepEventInit(struct SwDepEvent *event)
-{
-	event->signaled = 0;
-	if (sceKernelCreateLwMutex(&event->mutex, "sce_sws_event_mutex", 0x2000u, 0, NULL) < 0)
-		return 11;
-	if (sceKernelCreateLwCond(&event->cond, "sce_sws_event_cond", 0x2000u,
-				  &event->mutex, NULL) >= 0)
-		return 0;
-	sceKernelDeleteLwMutex(&event->mutex);
-	return 11;
-}
-
-/* second copy of the event initializer (0x81062AB6) */
-int swDepEventInitCopy(struct SwDepEvent *event)
-{
-	event->signaled = 0;
-	if (sceKernelCreateLwMutex(&event->mutex, "sce_sws_event_mutex", 0x2000u, 0, NULL) < 0)
-		return 11;
-	if (sceKernelCreateLwCond(&event->cond, "sce_sws_event_cond", 0x2000u,
-				  &event->mutex, NULL) >= 0)
-		return 0;
-	sceKernelDeleteLwMutex(&event->mutex);
-	return 11;
-}
-
 /* initialize the worker's embedded event */
 int swDepWorkerEventInit(struct SwDepWorker *worker)
 {
 	swDepEventInit(&worker->event);
-	return 0;
-}
-
-/* destroy a lightweight condition-variable event */
-int swDepEventFini(struct SwDepEvent *event)
-{
-	sceKernelDeleteLwCond(&event->cond);
-	sceKernelDeleteLwMutex(&event->mutex);
 	return 0;
 }
 
@@ -267,118 +201,6 @@ int swDepWorkerEventFini(struct SwDepWorker *worker)
 {
 	swDepEventFini(&worker->event);
 	return 0;
-}
-
-/* create and start a Vita thread for an SWS thread type */
-int swDepThreadCreateRaw(struct SwDepThread *thread, int (*entry)(void *), void *user,
-			 int threadType)
-{
-	SceUID thid;
-	int initPriority;
-	int cpuAffinityMask;
-	SceSize stackSize;
-	char name[32];
-
-	thread->entry = entry;
-	thread->user = user;
-	stackSize = 0x4000;
-	memset(name, 0, sizeof(name));
-	memcpy(name, "SWS_THREAD_NO_NAME", 19);
-	initPriority = (SwsGetToolMode() == 0) ? 268435712 : 111;
-	cpuAffinityMask = 0;
-
-	switch (threadType) {
-	case 0:
-		strncpy(name, "SWS_THREAD_TYPE_ANONYMOUS", 31);
-		break;
-	case 1:
-		strncpy(name, "SWS_THREAD_TYPE_AKE_CMD_TIMER", 31);
-		break;
-	case 2:
-		strncpy(name, "SWS_THREAD_TYPE_KX_EXP", 31);
-		break;
-	case 3:
-		strncpy(name, "SWS_THREAD_TYPE_SINK_AUTH", 31);
-		stackSize = 0x8000;
-		break;
-	case 4:
-		strncpy(name, "SWS_THREAD_TYPE_SINK_AKE_TIMER", 31);
-		break;
-	case 5:
-		strncpy(name, "SWS_THREAD_TYPE_SINK_CKC", 31);
-		break;
-	case 6:
-		strncpy(name, "SWS_THREAD_TYPE_SRC_AUTH", 31);
-		stackSize = 0x8000;
-		break;
-	case 7:
-		strncpy(name, "SWS_THREAD_TYPE_SRC_AUTH_SERVER", 31);
-		stackSize = 0x8000;
-		break;
-	case 8:
-		strncpy(name, "SWS_THREAD_TYPE_SRC_AKE_TIMER", 31);
-		stackSize = 0x8000;
-		break;
-	case 9:
-		strncpy(name, "SWS_THREAD_TYPE_RTT_REG", 31);
-		stackSize = 0x8000;
-		break;
-	case 10:
-		strncpy(name, "SWS_THREAD_TYPE_TTL_CHECK", 31);
-		break;
-	case 11:
-		strncpy(name, "SWS_THREAD_TYPE_MEDIA_DISCONNECT", 31);
-		break;
-	case 16:
-		strncpy(name, "SWS_THREAD_TYPE_SW_TIMER", 31);
-		break;
-	case 17:
-		strncpy(name, "SWS_THREAD_TYPE_SW_DEP", 31);
-		cpuAffinityMask = SwsGetAffinity();
-		if (cpuAffinityMask != 0) {
-			cpuAffinityMask |= 0x80000;
-			if (cpuAffinityMask != 0x80000)
-				initPriority = 192;
-		}
-		break;
-	case 18:
-		stackSize = 0x20000;
-		strncpy(name, "SWS_THREAD_TYPE_TOOL", 31);
-		break;
-	case 19:
-		strncpy(name, "SWS_THREAD_TYPE_ANONYMOUS", 31);
-		cpuAffinityMask = SwsGetAffinity();
-		if (cpuAffinityMask != 0) {
-			cpuAffinityMask |= 0x80000;
-			if (cpuAffinityMask != 0x80000)
-				initPriority = 192;
-		}
-		break;
-	default:
-		break;
-	}
-	name[31] = '\0';
-
-	thid = sceKernelCreateThread(name, (SceKernelThreadEntry)SwMwThreadTrampoline,
-				     initPriority, stackSize, 0, cpuAffinityMask, NULL);
-	if (thid < 0)
-		return thid;
-	thread->threadId = thid;
-	return sceKernelStartThread(thid, sizeof(*thread), thread);
-}
-
-/* create a thread with logging on failure */
-int swDepThreadCreate(struct SwDepThread *thread, int (*entry)(void *), void *user,
-		      const char *label, int threadType)
-{
-	int status;
-
-	(void)label;
-	status = swDepThreadCreateRaw(thread, entry, user, threadType);
-	if (status == 0)
-		return 0;
-	swMwTrace("sw: ERROR, pthread_create(id=%d) %d\n", threadType, status);
-	return -1;
 }
 
 /* configure and launch a sw dep worker thread */
@@ -401,38 +223,6 @@ int swDepWorkerStart(struct SwDepWorker *worker, const char *unusedName,
 	return 6;
 }
 
-/* signal a lightweight event */
-int swDepEventSignal(struct SwDepEvent *event)
-{
-	sceKernelLockLwMutex(&event->mutex, 1, NULL);
-	event->signaled = 1;
-	sceKernelSignalLwCond(&event->cond);
-	sceKernelUnlockLwMutex(&event->mutex, 1);
-	return 0;
-}
-
-/* wait for a thread to end and delete its handle */
-int swDepThreadJoinRaw(struct SwDepThread *thread)
-{
-	int status;
-
-	status = sceKernelWaitThreadEnd(thread->threadId, NULL, NULL);
-	sceKernelDeleteThread(thread->threadId);
-	return status;
-}
-
-/* join a thread with logging on failure */
-int swDepThreadJoin(struct SwDepThread *thread)
-{
-	int status;
-
-	status = swDepThreadJoinRaw(thread);
-	if (status == 0)
-		return 0;
-	swMwTrace("sw: ERROR, pthread_join %d\n", status);
-	return -1;
-}
-
 /* request stop and join a sw dep worker thread */
 int swDepWorkerStop(struct SwDepWorker *worker)
 {
@@ -453,314 +243,6 @@ int swDepWorkerWake(struct SwDepWorker *worker)
 	return 0;
 }
 
-/* create/delete/lock/unlock lwmutex helpers */
-int swDepMutexCreateRaw(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-
-int swDepMutexCreate(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexCreateRaw(mutex);
-}
-
-int swDepMutexDeleteRaw(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-
-int swDepMutexDelete(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexDeleteRaw(mutex);
-}
-
-int swDepMutexLockRaw(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-
-int swDepMutexLock(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRaw(mutex);
-}
-
-int swDepMutexUnlockRaw(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-
-int swDepMutexUnlock(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRaw(mutex);
-}
-
-/* per-TU copies of the dep-layer lightweight-mutex helpers */
-int swDepMutexCreateRawCopy02(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-int swDepMutexCreateRawCopy03(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-int swDepMutexCreateRawCopy04(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-int swDepMutexCreateRawCopy05(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-int swDepMutexCreateRawCopy06(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-int swDepMutexCreateRawCopy07(SceKernelLwMutexWork *mutex)
-{
-	int status;
-
-	status = sceKernelCreateLwMutex(mutex, "sce_sws_mutex", 0x2000u, 0, NULL);
-	if (status >= 0)
-		return 0;
-	return status;
-}
-int swDepMutexDeleteRawCopy02(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-int swDepMutexDeleteRawCopy03(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-int swDepMutexDeleteRawCopy04(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-int swDepMutexDeleteRawCopy05(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelDeleteLwMutex(mutex);
-}
-int swDepMutexLockRawCopy03(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy04(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy05(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy06(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy07(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy08(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy09(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy10(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy11(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy12(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy13(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy14(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy15(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy16(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexLockRawCopy17(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelLockLwMutex(mutex, 1, NULL);
-}
-int swDepMutexUnlockRawCopy03(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy04(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy05(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy06(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy07(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy08(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy09(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy10(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy11(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy12(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy13(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy14(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy15(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy16(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexUnlockRawCopy17(SceKernelLwMutexWork *mutex)
-{
-	return sceKernelUnlockLwMutex(mutex, 1);
-}
-int swDepMutexLockCopy01(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRawCopy06(mutex);
-}
-int swDepMutexLockCopy02(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRawCopy08(mutex);
-}
-int swDepMutexLockCopy03(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRawCopy09(mutex);
-}
-int swDepMutexLockCopy04(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRawCopy11(mutex);
-}
-int swDepMutexLockCopy05(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRawCopy12(mutex);
-}
-int swDepMutexLockCopy06(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexLockRawCopy14(mutex);
-}
-int swDepMutexUnlockCopy01(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRawCopy06(mutex);
-}
-int swDepMutexUnlockCopy02(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRawCopy08(mutex);
-}
-int swDepMutexUnlockCopy03(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRawCopy09(mutex);
-}
-int swDepMutexUnlockCopy04(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRawCopy11(mutex);
-}
-int swDepMutexUnlockCopy05(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRawCopy12(mutex);
-}
-int swDepMutexUnlockCopy06(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexUnlockRawCopy14(mutex);
-}
-int swDepMutexDeleteCopy01(SceKernelLwMutexWork *mutex)
-{
-	return swDepMutexDeleteRawCopy04(mutex);
-}
-
-/* per-TU copies of the event and thread helpers */
-
-int swDepEventFiniCopy02(struct SwDepEvent *event)
-{
-	sceKernelDeleteLwCond(&event->cond);
-	sceKernelDeleteLwMutex(&event->mutex);
-	return 0;
-}
-
-int swDepThreadJoinRawCopy01(struct SwDepThread *thread)
-{
-	int status;
-
-	status = sceKernelWaitThreadEnd(thread->threadId, NULL, NULL);
-	sceKernelDeleteThread(thread->threadId);
-	return status;
-}
-
 /* heap wrappers */
 void *swDepMalloc(size_t size)
 {
@@ -770,33 +252,6 @@ void *swDepMalloc(size_t size)
 void swDepFree(void *mem)
 {
 	free(mem);
-}
-
-/* wait until a lightweight event is signaled */
-int swDepEventWait(struct SwDepEvent *event)
-{
-	if (sceKernelLockLwMutex(&event->mutex, 1, NULL) < 0)
-		return 22;
-	while (event->signaled == 0) {
-		if (sceKernelWaitLwCond(&event->cond, NULL) < 0) {
-			sceKernelUnlockLwMutex(&event->mutex, 1);
-			return 22;
-		}
-	}
-	event->signaled = 0;
-	if (sceKernelUnlockLwMutex(&event->mutex, 1) != 0)
-		return 22;
-	return 0;
-}
-
-/* wait on event unless work is already pending */
-int swMutexCreateEntryCopy06(int unused1, int unused2,
-			     SceKernelLwMutexWork *mutex)
-{
-	(void)unused1;
-	(void)unused2;
-	swDepMutexCreateRawCopy06(mutex);
-	return 0;
 }
 
 int swDepEventWaitIfIdle(struct SwDepEvent *event, int hasPending)

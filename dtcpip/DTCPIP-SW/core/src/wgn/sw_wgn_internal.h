@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
+#include "../dep/sw_dep_osal.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -48,21 +49,6 @@ struct SwListNode {
 	(head)->prev = (node); \
 } while (0)
 
-/* lightweight condition-variable event (56 bytes) */
-struct SwWgnEvent {
-	SceKernelLwCondWork cond;
-	SceKernelLwMutexWork mutex;
-	int signaled;
-	int tailAlign;
-};
-
-/* lightweight worker thread handle (12 bytes) */
-struct SwWgnThread {
-	int (*entry)(void *arg);
-	SceUID threadId;
-	void *arg;
-};
-
 /* periodic software timer (92 bytes, embedded at SwWgnCtx + 192) */
 struct SwWgnTimer {
 	int timerId;
@@ -71,8 +57,8 @@ struct SwWgnTimer {
 	void *arg;
 	uint32_t ticks;
 	int stopRequested;
-	struct SwWgnEvent event;
-	struct SwWgnThread thread;
+	struct SwDepEvent event;
+	struct SwDepThread thread;
 };
 
 /* per-DMA scatter-gather descriptor (24 bytes) */
@@ -143,7 +129,7 @@ struct SwDmaPort {
 	SceKernelLwMutexWork opMutex;
 	int waiting;
 	int eventAlign;
-	struct SwWgnEvent event;
+	struct SwDepEvent event;
 	struct SwDmaDoneInfo *doneHead;
 	struct SwDmaDoneInfo *doneTail;
 	struct SwDmaDoneInfo *doneFree;
@@ -451,10 +437,6 @@ struct SwEccCurveTable {
 };
 
 /* external logging / Vita dep / middleware hooks */
-int swMwTrace(const char *fmt, ...);
-int SwsGetToolMode(void);
-int SwsGetAffinity(void);
-int SwMwThreadTrampoline(SceSize args, void *argp);
 uint64_t SwMwKeyBinGetDeviceId(void);
 int64_t SwMwKeyBinGetSeed(void);
 int SwMwReadKeyBinExtra(const void *keyId, int keyIdLen, void *outKey, int outKeyLen);
@@ -462,7 +444,7 @@ int SwMwReadKeyBinExtra(const void *keyId, int keyIdLen, void *outKey, int outKe
 int swDepInitLib(void **outDep, void **outCore);
 void swDepFiniLib(void *depCore);
 int64_t swDepGetSecureTimeSec(void);
-uint64_t swDepElapsedSec(int64_t nowSec, int64_t baseSec);
+int64_t swDepElapsedSec(int64_t nowSec, int64_t baseSec);
 int swDepGetDeviceIdu(void *ctx, unsigned char *outIdu);
 int swDepAes128Ecb(const unsigned char *src, unsigned int srcLen, unsigned char *dst,
 		   unsigned int dstLen, const void *key, int decrypt);
@@ -493,6 +475,7 @@ int swDepCoreKickRx(void *core, unsigned char streamId);
 int swDepCoreSetCci(void *core, unsigned char streamId, unsigned char eemi);
 
 /* sw_wgn_ioctl.c */
+int swQueryStreamNc(struct SwWgnInfo *info, unsigned char streamId, void *outNc);
 int swCheckFd(int fd);
 int swIoctl(int fd, uint32_t cmd, void *arg, uint32_t argLen);
 int swOpen(const char *devName);
@@ -504,6 +487,10 @@ int swStreamDoneCheck(struct SwWgnInfo *info, unsigned char streamId);
 void swFreeStreamResource(struct SwWgnInfo *info, int streamId);
 void swMarkPortDone(struct SwWgnInfo *info, unsigned char streamId, int portIdx,
 		    struct SwFilePrivate *priv);
+int swIoctlStopTransfer(struct SwWgnInfo *info, const unsigned char *arg, int force,
+		struct SwFilePrivate *priv);
+
+/* sw_wgn_comp.c */
 struct SwDmaDoneInfo *swAllocDoneInfo(struct SwWgnInfo *info, struct SwDmaPort *port, int unused);
 void swRecycleDoneInfo(struct SwDmaPort *port, struct SwDmaDoneInfo *node);
 void swFreeDonePool(struct SwWgnInfo *info, struct SwDmaPort *port);
@@ -511,34 +498,88 @@ int swTxCompCallback(struct SwWgnInfo *info, unsigned char streamId);
 int swTxErrCallback(struct SwWgnInfo *info, unsigned char streamId);
 int swRxCompCallback(struct SwWgnInfo *info, unsigned char streamId, uint32_t contentLen);
 int swRxErrCallback(struct SwWgnInfo *info, unsigned char streamId);
-/* the raw lwmutex copies the allocation counters lock with (sw_dep_vita.c) */
-int swDepMutexLockRawCopy04(SceKernelLwMutexWork *mutex);
-int swDepMutexUnlockRawCopy04(SceKernelLwMutexWork *mutex);
-int swDepMutexLockRawCopy17(SceKernelLwMutexWork *mutex);
-int swDepMutexUnlockRawCopy17(SceKernelLwMutexWork *mutex);
+
+/* sw_wgn_mem.c */
 void *swAllocMem(struct SwWgnInfo *info, size_t size, int unused);
 void swFreeMem(struct SwWgnInfo *info, void *ptr, int size);
+
+/* sw_wgn_info.c */
 int swInitWgnInfo(struct SwWgnInfo *info);
 void swFiniWgnInfo(struct SwWgnInfo *info);
+struct SwFilePrivate *swAllocPrivateData(struct SwWgnInfo *info,
+		struct SwFilePrivate **outPriv);
+void swDoRelease(struct SwFilePrivate *priv);
+
+/* sw_wgn_sync.c */
 void swForceStopStream(struct SwWgnInfo *info, int streamId, struct SwFilePrivate *priv);
+int swIoctlMovEndp(struct SwWgnInfo *info, const unsigned char *arg);
+int swIoctlSetLast(struct SwWgnInfo *info, unsigned char streamId);
+int swIoctlSyncTrans(struct SwWgnInfo *info, unsigned char *arg, struct SwFilePrivate *priv);
 
 /* sw_wgn_core.c */
 struct SwWgnCtx *swWgnInit(struct SwInfo *swInfo);
 void swWgnExit(struct SwWgnCtx *ctx);
 int swWgnReset(struct SwWgnCtx *ctx);
 int swWgnCommand(struct SwWgnCtx *ctx, uint32_t cmd, void *arg, uint32_t argLen);
+void swWgnStartTimer(struct SwWgnCtx *ctx);
+
+/* sw_wgn_param.c */
 int swWgnIsCommonKeyExpired(struct SwWgnCtx *ctx);
 void swWgnGenRandom20(struct SwWgnCtx *ctx, unsigned char *out20);
+int swCmdGetCommonKeyInfo(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdLoadWgnParam(struct SwWgnCtx *ctx, unsigned char *buf, uint32_t len);
+int swCmdSaveWgnParam(struct SwWgnCtx *ctx, unsigned char *buf, uint32_t len);
+void swNvpClear(struct SwNvpTable *nvp);
+int swWgnCheckCommonKeyExpired(struct SwWgnCtx *ctx);
+
+/* sw_wgn_snk_ake.c */
+int swCmdCclSnkAke(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdChkSnkAuth(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdChkSnkKx(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdFinSnkAke(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGenSnkKauth(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGetSnkKxLifetime(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdSetSnkKsx(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdSttSnkAke(struct SwWgnCtx *ctx, unsigned char *arg);
+
+/* sw_wgn_snk_cdev.c */
 struct SwSnkCdev *swSnkGetCdev(struct SwWgnCtx *ctx, int cdevId);
 void swSnkFreeCdev(struct SwWgnCtx *ctx, struct SwSnkCdev *cdev);
 void swSnkExpireKx(struct SwSnkCdev *cdev);
 void swSnkPcpDetect(struct SwWgnCtx *ctx, int streamId, const unsigned char *pcpHdr,
 		    uint32_t contentLen);
+int swCmdChkSnkCkc(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGenSnkCdev(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGenSnkCkc(struct SwWgnCtx *ctx, unsigned char *arg);
+void swSnkInitAll(struct SwWgnCtx *ctx);
+void swSnkTimerTick(struct SwWgnCtx *ctx);
+
+/* sw_wgn_src_ake.c */
+int swCmdCclSrcAke(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdDelKxmLabel(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdFinSrcAke(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGenSrcKauth(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGetCkrParm(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGetSrcKsx(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdResKxmLabel(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdSttSrcAke(struct SwWgnCtx *ctx, unsigned char *arg);
+
+/* sw_wgn_src_cdev.c */
 struct SwSrcSinkEntry *swSrcGetSink(struct SwWgnCtx *ctx, unsigned char akeId);
 struct SwSrcCdev *swSrcGetCdev(struct SwWgnCtx *ctx, int cdevId);
 void swSrcFreeCdev(struct SwWgnCtx *ctx, struct SwSrcCdev *cdev);
 void swSrcExpireKx(struct SwWgnCtx *ctx, struct SwSrcCdev *cdev);
 void swSrcExpireKxm(struct SwWgnCtx *ctx, struct SwSrcCdev *cdev);
+int swCmdGenSrcCdev(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGenSrcCkc(struct SwWgnCtx *ctx, unsigned char *arg);
+struct SwSrcSinkEntry *swSrcAllocSink(struct SwWgnCtx *ctx);
+void swSrcAttachSink(struct SwWgnCtx *ctx, struct SwSrcCdev *cdev, struct SwSrcSinkEntry *sink);
+void swSrcFreeSinkLocked(struct SwWgnCtx *ctx, struct SwSrcSinkEntry *sink);
+void swSrcInitAll(struct SwWgnCtx *ctx);
+void swSrcInitSinkList(struct SwWgnCtx *ctx);
+void swSrcTimerTick(struct SwWgnCtx *ctx);
+
+/* sw_wgn_stream.c */
 void swWgnGetEncParam(struct SwWgnCtx *ctx, unsigned char streamId, unsigned char eemi,
 		      int changeNc, void *outKey, void *outIv, void *outNc,
 		      unsigned char *outKxLabel, uint32_t *outPcpCl);
@@ -550,9 +591,18 @@ void swBaseExit(struct SwInfo *swInfo);
 int swBaseInit(void *depCore, struct SwInfo **outInfo);
 int swDepCoreResetWrap(struct SwInfo *swInfo);
 const struct SwEccCurveTable *swGetEccCurveTable(void);
-void swGetCciInfo(struct SwInfo *swInfo, int streamId, unsigned char *outCci);
+int swCmdGetExEvent(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdGetNc(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdPreTrans(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdSetEemi(struct SwWgnCtx *ctx, unsigned char *arg);
+int swCmdStpTrans(struct SwWgnCtx *ctx, unsigned char *arg);
+void swStrmClearEntry(struct SwWgnCtx *ctx, struct SwWgnStreamTbl *entry);
+void swStrmInitAll(struct SwWgnCtx *ctx);
+int swSubBigEndian8(const unsigned char *a, const unsigned char *b);
+void swWgnTimerTick(void *arg);
 
 /* sw_wgn_dma.c */
+void swGetCciInfo(struct SwInfo *swInfo, int streamId, unsigned char *outCci);
 uint32_t swPollStreamStatus(struct SwInfo *swInfo, unsigned char streamId, int clearAll);
 int swSetStreamStatusWrap(struct SwInfo *swInfo, unsigned char streamId, uint32_t bits);
 int swSetTxWp(struct SwInfo *swInfo, unsigned char streamId, int wp);
@@ -571,9 +621,14 @@ void swSetCciExt(struct SwInfo *swInfo, unsigned char streamId, const unsigned c
 		 unsigned char cci, unsigned char eemi);
 void swGetEncParamWrap(struct SwInfo *swInfo, int streamId, int eemi, int changeNc,
 		       uint32_t *outEncParam, unsigned char *outPcpHdr);
+void swDispatchTxWsgl(struct SwInfo *swInfo, unsigned char streamId);
+
+/* sw_wgn_timer.c */
 int swTimerInit(struct SwWgnTimer *timer, int timerId);
 int swTimerStart(struct SwWgnTimer *timer, int periodMs, void (*cb)(void *), void *arg);
 void swTimerStop(struct SwWgnTimer *timer);
+
+/* sw_wgn_dmac.c */
 void swTxQueuePush(struct SwDepStreamCtx *st, uintptr_t addr, uint32_t len, uint32_t flags);
 void swTxQueueFlush(struct SwInfo *swInfo, unsigned char streamId);
 void swNotifyTxRp(struct SwInfo *swInfo, unsigned char streamId, int count);
@@ -614,11 +669,16 @@ void *swWgnShmGet(struct SwInfo *swInfo, const char *name, size_t size, int crea
 void swWgnShmFree(struct SwInfo *swInfo, uint32_t *handle, void *ptr, int size);
 void *swWgnAllocTbl(struct SwInfo *swInfo, uint32_t magicId, int size);
 void swWgnFreeTbl(struct SwInfo *swInfo, void *ptr, int size);
+int swEemiToKeyIdx(unsigned char eemi);
+
+/* sw_wgn_strm_stat.c */
 void swSetStreamStatus(struct SwInfo *swInfo, unsigned char streamId, uint32_t bits);
 void swSetStreamEemi(struct SwInfo *swInfo, unsigned char streamId, unsigned char eemi);
 void swSendKeyChange(struct SwInfo *swInfo, int streamId, uint32_t contentLen,
 		     const void *key, const void *iv, const void *pcpHdr);
 void swIncrementNc(const unsigned char *inNc, unsigned char *outNc);
+
+/* sw_wgn_km.c */
 void swKmGetKx(struct SwKeyPool *pool, void *outKx);
 void swDeriveContentKeyIv(int eemiIdx, const unsigned char *kx, const unsigned char *nc,
 			  unsigned char *outKeyIv);
@@ -636,6 +696,8 @@ void swKmGetNextKey(struct SwKeyPool *pool, unsigned char eemi,
 int swKmGetThisKey(struct SwKeyPool *pool, unsigned char eemi, const unsigned char *nc,
 		   void **outKey, void **outIv);
 void swKmResetKx(struct SwKeyPool *pool, const unsigned char *newKx);
+
+/* sw_wgn_sg.c */
 int swDmaMapSg(struct SwScatterEntry *sgList, int count, int dir);
 void swDmaUnmapSg(struct SwScatterEntry *sgList, int count, int dir);
 void *swDmaAllocZero(struct SwWgnInfo *info, size_t size);

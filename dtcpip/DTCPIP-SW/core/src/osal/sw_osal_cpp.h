@@ -15,7 +15,7 @@ using ::size_t;
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include <net.h>
-#include "../dep/sw_dep_internal.h"
+#include "../dep/sw_dep_osal.h"
 
 /* ---- C network and TTL helpers (sw_net_vita.c) ---- */
 extern "C" {
@@ -54,10 +54,6 @@ int swTtlOpenSource(int *outHandle, int sock);
 int swTtlOpenSourceWithCtx(void *unusedCtx, int *outHandle, int sock);
 int swTtlGetPeerTtl(int handle, int *outTtl);
 int swTtlCloseSource(int handle, int reserved);
-
-int SwMwThreadTrampoline(SceSize args, void *argument);
-int SwsGetToolMode(void);
-int SwsGetAffinity(void);
 
 } /* extern "C" */
 

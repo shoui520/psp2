@@ -1,17 +1,28 @@
 /*
- * Header-defined dep-layer helpers: lightweight-mutex and event primitives over
- * the kernel lw mutex/cond objects. Each source file that uses one gets its own
- * static copy.
+ * Header-defined dep-layer OSAL helpers: lightweight mutexes, events and threads over
+ * the kernel lw mutex/cond and thread objects. Each source file that uses one gets
+ * its own static copy, emitted before its first caller.
+ *
+ * The four mutex wrappers are the exception: sw_dep_vita.c defines
+ * SW_DEP_MUTEX_EXTERN and so provides the extern swDepMutexCreate/Delete/Lock/Unlock
+ * the dep core calls; every other includer gets static copies of those too.
  */
 
 #ifndef SW_DEP_INLINE_H
 #define SW_DEP_INLINE_H
 
 #include <stdint.h>
+#include <string.h>
 #include <scetypes.h>
 #include <rtc.h>
 #include <kernel/threadmgr.h>
-#include "sw_dep_internal.h"
+#include "sw_dep_osal.h"
+
+#ifdef SW_DEP_MUTEX_EXTERN
+#define SW_DEP_MUTEX_API
+#else
+#define SW_DEP_MUTEX_API static
+#endif
 
 static int swDepMutexCreateRaw(SceKernelLwMutexWork *mutex)
 {
@@ -36,6 +47,26 @@ static int swDepMutexLockRaw(SceKernelLwMutexWork *mutex)
 static int swDepMutexUnlockRaw(SceKernelLwMutexWork *mutex)
 {
 	return sceKernelUnlockLwMutex(mutex, 1);
+}
+
+SW_DEP_MUTEX_API int swDepMutexCreate(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexCreateRaw(mutex);
+}
+
+SW_DEP_MUTEX_API int swDepMutexDelete(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexDeleteRaw(mutex);
+}
+
+SW_DEP_MUTEX_API int swDepMutexLock(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexLockRaw(mutex);
+}
+
+SW_DEP_MUTEX_API int swDepMutexUnlock(SceKernelLwMutexWork *mutex)
+{
+	return swDepMutexUnlockRaw(mutex);
 }
 
 /* initialize a lightweight condition-variable event */
@@ -150,6 +181,142 @@ static int swDepEventWaitTimeout(struct SwDepEvent *event, int timeoutMs)
 	event->signaled = 0;
 	sceKernelUnlockLwMutex(&event->mutex, 1);
 	return result;
+}
+
+/* create and start a Vita thread for an SWS thread type */
+static int swDepThreadCreateRaw(struct SwDepThread *thread, int (*entry)(void *), void *user,
+				int threadType)
+{
+	SceUID thid = -1;
+	int ret = 0;
+	int initPriority;
+	int cpuAffinityMask;
+	SceSize stackSize;
+
+	thread->entry = entry;
+	thread->user = user;
+	stackSize = 0x4000;
+	char name[32] = "SWS_THREAD_NO_NAME";
+	initPriority = (SwsGetToolMode() == 0) ? 268435712 : 111;
+	cpuAffinityMask = 0;
+
+	switch (threadType) {
+	case 0:
+		strncpy(name, "SWS_THREAD_TYPE_ANONYMOUS", 31);
+		break;
+	case 1:
+		strncpy(name, "SWS_THREAD_TYPE_AKE_CMD_TIMER", 31);
+		break;
+	case 2:
+		strncpy(name, "SWS_THREAD_TYPE_KX_EXP", 31);
+		break;
+	case 3:
+		strncpy(name, "SWS_THREAD_TYPE_SINK_AUTH", 31);
+		stackSize = 0x8000;
+		break;
+	case 4:
+		strncpy(name, "SWS_THREAD_TYPE_SINK_AKE_TIMER", 31);
+		break;
+	case 5:
+		strncpy(name, "SWS_THREAD_TYPE_SINK_CKC", 31);
+		break;
+	case 6:
+		strncpy(name, "SWS_THREAD_TYPE_SRC_AUTH", 31);
+		stackSize = 0x8000;
+		break;
+	case 7:
+		strncpy(name, "SWS_THREAD_TYPE_SRC_AUTH_SERVER", 31);
+		stackSize = 0x8000;
+		break;
+	case 8:
+		strncpy(name, "SWS_THREAD_TYPE_SRC_AKE_TIMER", 31);
+		stackSize = 0x8000;
+		break;
+	case 9:
+		strncpy(name, "SWS_THREAD_TYPE_RTT_REG", 31);
+		stackSize = 0x8000;
+		break;
+	case 10:
+		strncpy(name, "SWS_THREAD_TYPE_TTL_CHECK", 31);
+		break;
+	case 11:
+		strncpy(name, "SWS_THREAD_TYPE_MEDIA_DISCONNECT", 31);
+		break;
+	case 16:
+		strncpy(name, "SWS_THREAD_TYPE_SW_TIMER", 31);
+		break;
+	case 17:
+		strncpy(name, "SWS_THREAD_TYPE_SW_DEP", 31);
+		cpuAffinityMask = SwsGetAffinity();
+		if (cpuAffinityMask != 0) {
+			cpuAffinityMask |= 0x80000;
+			if (cpuAffinityMask != 0x80000)
+				initPriority = 192;
+		}
+		break;
+	case 18:
+		stackSize = 0x20000;
+		strncpy(name, "SWS_THREAD_TYPE_TOOL", 31);
+		break;
+	case 19:
+		strncpy(name, "SWS_THREAD_TYPE_ANONYMOUS", 31);
+		cpuAffinityMask = SwsGetAffinity();
+		if (cpuAffinityMask != 0) {
+			cpuAffinityMask |= 0x80000;
+			if (cpuAffinityMask != 0x80000)
+				initPriority = 192;
+		}
+		break;
+	default:
+		break;
+	}
+	name[31] = '\0';
+
+	thid = sceKernelCreateThread(name, (SceKernelThreadEntry)SwMwThreadTrampoline,
+				     initPriority, stackSize, 0, cpuAffinityMask, NULL);
+	if (thid < 0) {
+		ret = thid;
+	} else {
+		thread->threadId = thid;
+		ret = sceKernelStartThread(thid, sizeof(*thread), thread);
+	}
+	return ret;
+}
+
+/* create a thread with logging on failure */
+static int swDepThreadCreate(struct SwDepThread *thread, int (*entry)(void *), void *user,
+			     const char *label, int threadType)
+{
+	int status;
+
+	(void)label;
+	status = swDepThreadCreateRaw(thread, entry, user, threadType);
+	if (status == 0)
+		return 0;
+	swMwTrace("sw: ERROR, pthread_create(id=%d) %d\n", threadType, status);
+	return -1;
+}
+
+/* wait for a thread to end and delete its handle */
+static int swDepThreadJoinRaw(struct SwDepThread *thread)
+{
+	int status;
+
+	status = sceKernelWaitThreadEnd(thread->threadId, NULL, NULL);
+	sceKernelDeleteThread(thread->threadId);
+	return status;
+}
+
+/* join a thread with logging on failure */
+static int swDepThreadJoin(struct SwDepThread *thread)
+{
+	int status;
+
+	status = swDepThreadJoinRaw(thread);
+	if (status == 0)
+		return 0;
+	swMwTrace("sw: ERROR, pthread_join %d\n", status);
+	return -1;
 }
 
 #endif /* SW_DEP_INLINE_H */

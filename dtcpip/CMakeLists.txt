@@ -46,9 +46,24 @@ psp2_module(vs0_app_NPXS10080_eboot KIND user COMPILER snc SOURCES
 	DTCPIP-SW/core/src/osal/sw_net_vita.c
 	DTCPIP-SW/core/src/osal/sw_vshbridge.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_ioctl.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_comp.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_mem.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_info.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_sync.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_core.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_param.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_snk_ake.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_snk_cdev.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_src_ake.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_src_cdev.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_stream.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_dma.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_timer.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_dmac.c
 	DTCPIP-SW/core/src/wgn/sw_wgn_crypto.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_strm_stat.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_km.c
+	DTCPIP-SW/core/src/wgn/sw_wgn_sg.c
 	DTCPIP-SW/core/src/dep/sw_dep_vita.c
 	DTCPIP-SW/core/src/dep/sw_dep_core.c
 	DTCPIP-SW/core/src/dep/sw_dep_procs.c
@@ -90,6 +105,9 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-O2;-fno-stack-protector;-fno-toplevel-reorder;-ffunction-sections"
 )
+# libSceAes as Sony built it: GCC -O3 with loop prefetching and no memcpy loop distribution.
+set_property(SOURCE ${PSP2_SRC}/sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
+	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/sha1/sha1.S
 	${PSP2_SRC}/sys/sdk/target/src/sha256/sha256.S

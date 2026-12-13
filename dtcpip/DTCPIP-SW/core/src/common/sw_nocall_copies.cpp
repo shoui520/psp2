@@ -16,21 +16,6 @@ extern "C" {
 
 
 
-/* unlink an intrusive link from a doubly-linked list */
-SwListNode *swListNodeUnlinkCopy(void *node)
-{
-	SwListLink *entry = (SwListLink *)node;
-	SwListLink *next = entry->next;
-	SwListLink *prev = entry->prev;
-
-	prev->next = next;
-	next->prev = prev;
-	return (SwListNode *)prev;
-}
-
-
-
-
 unsigned char g_swAkeStatusGateRelaxed;
 
 extern int _ZNK11SwAkePacket18isVersionSupportedEv(void *self);

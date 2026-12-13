@@ -11,6 +11,7 @@
 #include <stdint.h>
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
+#include "sw_dep_osal.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,18 +21,6 @@ struct SwDepCore;
 struct SwDepStream;
 struct SwDepProc;
 struct SwDepMsgMgr;
-
-struct SwDepEvent {
-	SceKernelLwCondWork cond;	/* 0x00 (16 B) */
-	SceKernelLwMutexWork mutex;	/* 0x10 (32 B) */
-	int signaled;			/* 0x30 (4 B, struct padded to 56 B) */
-};
-
-struct SwDepThread {
-	int (*entry)(void *user);	/* 0x00 */
-	SceUID threadId;		/* 0x04 */
-	void *user;			/* 0x08 */
-};
 
 struct SwDepWorker {
 	struct SwDepThread thread;	/* 0x00 (12 B) */
@@ -424,10 +413,9 @@ int swDepMutexDelete(SceKernelLwMutexWork *mutex);
 int swDepMutexLock(SceKernelLwMutexWork *mutex);
 int swDepMutexUnlock(SceKernelLwMutexWork *mutex);
 int swDepAes128CbcEncrypt(const unsigned char *src, unsigned char *dst, unsigned int len,
-			  const void *key, const void *iv);
+			  const void *key, const unsigned char *iv);
 int swDepAes128CbcDecrypt(const unsigned char *src, unsigned char *dst, unsigned int len,
-			  const void *key, void *iv);
-int swMwTrace(const char *format, ...);
+			  const void *key, unsigned char *iv);
 
 /* Wagner driver hooks */
 int swBaseInit(void *depCore, void **outInfo);
