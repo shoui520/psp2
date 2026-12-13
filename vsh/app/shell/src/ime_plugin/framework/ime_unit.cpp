@@ -222,32 +222,32 @@ void ImeUnitUi::UpdateCandidateLayout(int mode)
 	m_candidateLayoutMode = mode;
 	if (m_panel == NULL)
 		return;
-	if (!m_framework->IsHidNativeLayout())
+	if (!m_framework->CheckSdkVersion())
 		return;
 
 	ImeCandidateView *cand = ImeCandidateView::GetInstance();
 	if (m_lang.GetInputMethod() == 7) {
-		cand->SetMode(3);
-		cand->ApplyLayout(2);
+		cand->ApplyLayout(3);
+		cand->ShowButtonGroup(2);
 		cand->SetKeyboardActive(true);
 		cand->HideKeyboardToggleButton();
 		return;
 	}
 
-	if (mode == 0) {
-		cand->SetMode(0);
-		cand->ApplyLayout(0);
-		m_panel->ShowPanel();
-		cand->SetKeyboardActive(true);
-		cand->HideKeyboardToggleButton();
-	} else {
-		cand->SetMode(3);
-		cand->ApplyLayout(0);
+	if (m_framework->IsKeyInputActive()) {
+		cand->ApplyLayout(3);
+		cand->ShowButtonGroup(0);
 		cand->HideKeyPreview();
 		m_panel->HidePanel();
 		cand->SetKeyboardActive(false);
-		if (m_framework->GetEnterLabel() == 1)
+		if (m_framework->GetFocusShown() == 1)
 			cand->ShowKeyboardToggleButton(NULL);
+	} else {
+		cand->ApplyLayout(0);
+		cand->ShowButtonGroup(0);
+		m_panel->ShowPanel();
+		cand->SetKeyboardActive(true);
+		cand->HideKeyboardToggleButton();
 	}
 }
 

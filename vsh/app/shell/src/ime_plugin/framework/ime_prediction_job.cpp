@@ -8,8 +8,9 @@ SceImePredictionJobItem::SceImePredictionJobItem(ImeUnitUi *ownerUi,
 {
 	ImeCandidateList *list = m_ownerUi->m_framework->SetActiveCandidateList(1);
 	list->Reset();
-	ImeGetCandidateView()->SetSourceList(list);
-	ImeGetCandidateView()->SetMode(0);
+	ImeCandidateView *cand = ImeGetCandidateView();
+	cand->SetSourceList(list);
+	cand->SetMode(0);
 }
 
 SceImePredictionJobItem::~SceImePredictionJobItem()
@@ -30,9 +31,7 @@ int SceImePredictionJobItem::Run()
 	if (m_keyHandler->StartPrediction() != 0)
 		return 0;
 
-	ImeCandidateEntry entry;
-	entry.text.Reserve(90);
-	entry.extra = 0;
+	ImeCandidateEntry entry = { ImeString(90), 0 };
 
 	for (int i = 0; i < 100; ++i) {
 		if (IsCanceled())
