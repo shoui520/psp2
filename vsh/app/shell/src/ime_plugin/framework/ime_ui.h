@@ -20,9 +20,12 @@ class ImeButton : public paf::ui::Button {
 public:
 	typedef float (*GlowCurve)(float t);
 
-	ImeButton(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param)
+	ImeButton(paf::ui::Widget *parent, paf::ui::Widget::CreateParam *param,
+		  bool hasAltGlow, bool hasShadow, bool hasIcon)
 		: paf::ui::Button(parent, param)
 	{
+		sce_paf_memset(&m_desc, 0, sizeof(m_desc));
+		EnsurePlaneObjs(hasAltGlow, hasShadow, hasIcon);
 	}
 	virtual ~ImeButton();
 

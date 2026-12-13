@@ -44,11 +44,6 @@ void ImeInitPredictionBuffer(void *ctx);
 
 namespace {
 
-static const uint32_t s_gestureButtonCodes[11] = {
-	0x10005, 0x10202, 0x10201, 0x10501, 0x10401,
-	0x10306, 0x10305, 0x10302, 0x10301, 0x10304, 0x10303,
-};
-
 class ImeUnitPreparationJobItem : public paf::job::JobItem {
 public:
 	ImeUnitPreparationJobItem(ImeFramework *framework, ImeUnit *unit)
@@ -277,8 +272,8 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	uint32_t enterFlag = cur & 0x400u;
 	uint32_t cancelFlag = cur & 0x800u;
 	if (enterFlag != 0 && cancelFlag != 0) {
-		enterFlag &= static_cast<uint16_t>(m_pendingKeys);
-		cancelFlag &= static_cast<uint16_t>(m_pendingKeys);
+		enterFlag &= m_pendingKeys;
+		cancelFlag &= m_pendingKeys;
 	}
 
 	uint32_t acceptMask = fw->QueryState(6) ? 16u : 32u;
@@ -346,14 +341,14 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	}
 
 	if (spacePressed != 0) {
-		static const uint32_t s_spaceCodes[2] = { 0x10002, 0x1000A };
+		const uint32_t spaceCodes[2] = { 0x10002, 0x1000A };
 		for (size_t i = 0; i < 2; ++i) {
 			ImeUnit *unit = fw->m_currentUnit;
 			if (unit != NULL && unit->m_ui->m_panel != NULL &&
-			    ImeHasPanelButtonCode(unit->m_ui->m_panel, s_spaceCodes[i])) {
+			    ImeHasPanelButtonCode(unit->m_ui->m_panel, spaceCodes[i])) {
 				paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
 				ImeUnitEvent ev;
-				ev.type = s_spaceCodes[i];
+				ev.type = spaceCodes[i];
 				ev.code = 0;
 				ev.mode = 1;
 				ev.option = 0;
@@ -369,13 +364,18 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 	}
 
 	if (swipeBits != 0) {
+		const uint32_t gestureCodes[11] = {
+			0x10005, 0x10202, 0x10201, 0x10501, 0x10401,
+			0x10306, 0x10305, 0x10302, 0x10301, 0x10304,
+			0x10303,
+		};
 		for (size_t i = 0; i < 11; ++i) {
 			ImeUnit *unit = fw->m_currentUnit;
 			if (unit != NULL && unit->m_ui->m_panel != NULL &&
-			    ImeHasPanelButtonCode(unit->m_ui->m_panel, s_gestureButtonCodes[i])) {
+			    ImeHasPanelButtonCode(unit->m_ui->m_panel, gestureCodes[i])) {
 				paf::Framework::Instance()->PlayCommonSE(24, 1.0f, false);
 				ImeUnitEvent ev;
-				ev.type = s_gestureButtonCodes[i];
+				ev.type = gestureCodes[i];
 				ev.code = 0;
 				ev.mode = 1;
 				ev.option = 0;
@@ -414,11 +414,10 @@ void ImeGestureListener::OnUpdate(const paf::inputdevice::Data *data)
 		m_lastKeyTime = sceKernelGetProcessTimeWide();
 		m_repeatCount = 0;
 	} else {
-		SceUInt64 now = sceKernelGetProcessTimeWide();
-		if (now - m_lastKeyTime <= 40000ULL)
+		if (sceKernelGetProcessTimeWide() - m_lastKeyTime <= 40000ULL)
 			return;
 		++m_repeatCount;
-		m_lastKeyTime = now;
+		m_lastKeyTime = sceKernelGetProcessTimeWide();
 		if (m_repeatCount < 10)
 			return;
 	}
@@ -500,23 +499,21 @@ void ImeFramework::OpenScene()
 	if (m_openParam.type == 259 || m_openParam.type == 261)
 		param.overwrite_draw_priority = 26;
 
-	paf::IDParam id(0x9917A0ABu);
-	paf::ui::Scene *scene = m_plugin->PageOpen(id, param);
-	ScePafWidget_4AD02636(scene, 0x4000);
-	scene->SetFocus(NULL);
-	m_scene = scene;
-	m_candidateView = ImeCandidateView::Create(scene, m_uiController);
-	scene->Hide(0.0f, 0.0f);
-	m_unitPool->AttachScene(scene);
+	m_scene = m_plugin->PageOpen(paf::IDParam(0x9917A0ABu), param);
+	ScePafWidget_4AD02636(static_cast<paf::ui::Scene *>(m_scene), 0x4000);
+	m_scene->SetFocus(NULL);
+	m_candidateView = ImeCandidateView::Create(m_scene, m_uiController);
+	m_scene->Hide(0.0f, 0.0f);
+	m_unitPool->AttachScene(m_scene);
 
-	DummyFocusPlane *plane = new (ImeGetHeap()) DummyFocusPlane(scene, NULL);
+	DummyFocusPlane *plane = new (g_imeHeap) DummyFocusPlane(m_scene, NULL);
 	if (plane != NULL) {
 		paf::math::v4 sz(10.0f, 10.0f, 0.0f, 0.0f);
 		plane->SetSize(sz, NULL, 0x10004);
 		paf::math::v4 col(0.0f, 0.0f, 0.0f, 0.0f);
 		plane->SetColor(col);
-		if (!plane->m_cursor_hidden)
-			plane->m_composite_focus = false;
+		if (!plane->m_drag_begun)
+			plane->m_focus_target = false;
 	}
 	m_dummyFocusPlane = plane;
 }
@@ -527,20 +524,19 @@ void ImeFramework::Start()
 	paf::job::JobQueue::Option opt;
 	opt.stackSize = 0x4000;
 	m_predictionJobQueue =
-		new (ImeGetHeap()) paf::job::JobQueue("SceImePredictionJobQueue", &opt);
+		new (g_imeHeap) paf::job::JobQueue("SceImePredictionJobQueue", &opt);
 
 	opt.priority = 0x100000F5;
-	m_setupJobQueue = new (ImeGetHeap()) paf::job::JobQueue("SceImeSetupJobQueue", &opt);
+	m_setupJobQueue = new (g_imeHeap) paf::job::JobQueue("SceImeSetupJobQueue", &opt);
 
-	m_hidKeyboard = new (ImeGetHeap()) ImeHid();
+	m_hidKeyboard = new (g_imeHeap) ImeHid();
 	m_hidKeyboard->m_keyboard.m_keyStateUserData = this;
 	m_hidKeyboard->m_keyboard.m_keyStateCallback = HidKeyStateCallback;
 	m_hidKeyboard->m_keyboard.Start();
 
 	sce_paf_memset(&m_openParam, 0, sizeof(m_openParam));
 
-	paf::Plugin::Argument argSmallMem = m_plugin->GetArg("small_memory", NULL);
-	bool smallMem = (static_cast<int>(argSmallMem) == 1);
+	bool smallMem = (static_cast<int>(m_plugin->GetArg("small_memory", NULL)) == 1);
 
 	const char *dicHeapName;
 	SceSize dicHeapSize;
@@ -557,37 +553,35 @@ void ImeFramework::Start()
 		workBufSize = 3072;
 	}
 
-	m_candidateLists[0] = new (ImeGetHeap()) ImeCandidateList(0, 73);
-	m_candidateLists[1] = new (ImeGetHeap()) ImeCandidateList(1, 100);
-	m_unitPool = new (ImeGetHeap()) ImeUnitPool(NULL, this);
-	m_uiController = new (ImeGetHeap()) ImeUiController(m_unitPool, this);
+	m_candidateLists[0] = new (g_imeHeap) ImeCandidateList(0, 73);
+	m_candidateLists[1] = new (g_imeHeap) ImeCandidateList(1, 100);
+	m_unitPool = new (g_imeHeap) ImeUnitPool(NULL, this);
+	m_uiController = new (g_imeHeap) ImeUiController(m_unitPool, this);
 
 	OpenScene();
 
 	m_dicHeapMem = m_plugin->m_private_heap->sce_paf_malloc(dicHeapSize);
-	m_dicHeap = new (ImeGetHeap()) paf::memory::HeapAllocator(
+	m_dicHeap = new (g_imeHeap) paf::memory::HeapAllocator(
 		m_dicHeapMem, dicHeapSize, dicHeapName, NULL);
 
-	m_symbols = new (ImeGetHeap()) ImeSymbols();
+	m_symbols = new (g_imeHeap) ImeSymbols();
 	void *iwnnWork = m_dicHeap->sce_paf_memalign(0x40u, workBufSize);
 	ImeIwnnFileInitPool(iwnnWork, static_cast<int>(workBufSize));
 	m_symbols->StartLoad();
 	m_preedit.Reserve(30);
 
-	paf::common::SharedPtr<ImeGestureListener> listener(
-		new (ImeGetHeap()) ImeGestureListener(this));
-	m_gestureListener = listener;
+	m_gestureListener = paf::common::SharedPtr<paf::inputdevice::InputListener>(
+		new (g_imeHeap) ImeGestureListener(this));
 	paf::inputdevice::AddInputListener(m_gestureListener);
 
-	paf::Plugin::Argument argConfig = m_plugin->GetArg("config", NULL);
 	ImeConfigInterface *cfg = reinterpret_cast<ImeConfigInterface *>(
-		static_cast<int>(argConfig));
+		static_cast<int>(m_plugin->GetArg("config", NULL)));
 	if (!smallMem && cfg != NULL) {
 		ImeLanguageDescriptor req(cfg->GetLastUnit());
 		ImeUnit *unit = m_unitPool->GetOrCreateUnit(req);
 		m_currentUnit = unit;
 		if (unit == NULL) {
-			m_unitPool->BuildSupportedUnits(0ULL, 0, 0, m_config);
+			m_unitPool->BuildSupportedUnits(0ULL, 0, 0, cfg);
 			ImeLanguageDescriptor cfgLang(cfg->GetLastUnit());
 			const ImeLanguageDescriptor &resolved =
 				m_unitPool->ResolveLanguage(cfgLang);
@@ -995,8 +989,11 @@ void ImeFramework::OnSubmit()
 	m_caret = 0;
 	m_preedit.ZeroBuffer();
 
-	if (m_scene != NULL && m_scene->m_hold_count <= 0)
-		m_currentUnit->BeginCloseAnim(m_scene, new ImeCloseAnimListener(this));
+	if (m_scene != NULL) {
+		bool isHeld = (m_scene->m_hold_count > 0);
+		if (!isHeld)
+			m_currentUnit->BeginCloseAnim(m_scene, new ImeCloseAnimListener(this));
+	}
 	if (m_currentUnit != NULL)
 		m_currentUnit->Deactivate();
 }
@@ -1018,7 +1015,7 @@ bool ImeFramework::IsFirstSubmit()
 	int value;
 	if (m_config->GetValue(0, 257, &value) < 0)
 		return false;
-	return (value & 7) == 0;
+	return (value & 7) < 1;
 }
 
 bool ImeFramework::IsAssistanceEnabled()
@@ -1257,7 +1254,7 @@ void ImeFramework::OnDicReload1()
 	for (paf::list<ImeDictionaryBase *>::iterator it = m_dicCacheList.begin();
 	     it != m_dicCacheList.end();) {
 		delete *it;
-		it = m_dicCacheList.erase(it);
+		m_dicCacheList.erase(it++);
 	}
 	m_unitPool->DeactivateAllExcept(NULL);
 }
@@ -1271,7 +1268,7 @@ void ImeFramework::OnDicReload2()
 	for (paf::list<ImeDictionaryBase *>::iterator it = m_dicCacheList.begin();
 	     it != m_dicCacheList.end();) {
 		delete *it;
-		it = m_dicCacheList.erase(it);
+		m_dicCacheList.erase(it++);
 	}
 	m_unitPool->DeactivateAllExcept(m_currentUnit);
 }
@@ -1729,8 +1726,11 @@ void ImeFramework::Close()
 			iface->unlockTouchEmulation();
 	}
 
-	if (m_scene != NULL && m_scene->m_hold_count <= 0)
-		m_currentUnit->BeginCloseAnim(m_scene, new ImeCloseAnimListener(this));
+	if (m_scene != NULL) {
+		bool isHeld = (m_scene->m_hold_count > 0);
+		if (!isHeld)
+			m_currentUnit->BeginCloseAnim(m_scene, new ImeCloseAnimListener(this));
+	}
 }
 
 void ImeFramework::SetCaret(unsigned int caret)

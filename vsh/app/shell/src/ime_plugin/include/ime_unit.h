@@ -8,6 +8,7 @@
 #include <std/list>
 #include <std/string>
 #include <memory/heap_allocator.h>
+#include <job/job.h>
 #include <inputdevice/inputlistener.h>
 #include <widget/core/animlistener.h>
 #include <widget/core/handler.h>
@@ -265,7 +266,7 @@ struct ImeUnitPanel {
 	const ImeKeyDesc *m_keys;
 	ImeKeyFilter *m_filter;
 	ImeUnitPanel *m_nextPanel;
-	paf::common::SharedPtr<ImeTextureLoadJob> m_loadJob;
+	paf::common::SharedPtr<paf::job::JobItem> m_loadJob;
 
 	ImeUnitPanel(ImeUnitUi *ownerUi, ImePanelKeyHandler *keyHandler, uint32_t keyCount,
 		     const ImeKeyDesc *keys, uint32_t layoutId, ImeUnitPanel *nextPanel);

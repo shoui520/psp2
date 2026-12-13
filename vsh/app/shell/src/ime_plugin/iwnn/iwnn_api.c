@@ -85,16 +85,71 @@ static inline void ResetUnconfirmedLearnEntries(struct IwnnClassState *state)
 	}
 }
 
+int ImeIwnnGetCandidateString(struct IwnnClassWork *work, struct IwnnWordResult *result,
+			      uint16_t *outBuf, int maxBytes)
+{
+	struct IwnnClassState *state = IwnnGetState(work);
+	uint16_t limit = (uint16_t)maxBytes;
+
+	if (work == NULL)
+		return IWNN_MAKE_ERR(0x2E, 0x42);
+	if (result == NULL)
+		return IWNN_MAKE_ERR(0x05, 0x42);
+	if (outBuf == NULL || limit == 0)
+		return IWNN_MAKE_ERR(0x14, 0x42);
+
+	switch (result->wordIdx & 0xFu) {
+	case 0u:
+		return IwnnGetWordCandidateInternal(state, result, outBuf, limit);
+	case 1u:
+	case 4u:
+		return IwnnConvGetCand(state, result, outBuf, limit);
+	case 2u:
+		return IwnnGetCandFromYomi(state, result, outBuf, limit);
+	case 3u:
+		return IwnnConvGetYomi(result, outBuf, limit);
+	default:
+		return IWNN_MAKE_ERR(0x1B, 0x42);
+	}
+}
+
+int ImeIwnnGetStroke(struct IwnnClassWork *work, struct IwnnWordResult *result,
+		     uint16_t *outBuf, int maxBytes)
+{
+	struct IwnnClassState *state = IwnnGetState(work);
+	uint16_t limit = (uint16_t)maxBytes;
+
+	if (work == NULL)
+		return IWNN_MAKE_ERR(0x2E, 0x43);
+	if (result == NULL)
+		return IWNN_MAKE_ERR(0x05, 0x43);
+	if (outBuf == NULL || limit == 0)
+		return IWNN_MAKE_ERR(0x14, 0x43);
+
+	switch (result->wordIdx & 0xFu) {
+	case 0u:
+		return IwnnGetWordStrokeInternal(state, result, outBuf, limit);
+	case 1u:
+	case 4u:
+		return IwnnConvGetYomi(result, outBuf, limit);
+	case 2u:
+		return IwnnGetStrokeFromYomi(state, result, outBuf, limit);
+	case 3u:
+		return IWNN_MAKE_ERR(0x28, 0x43);
+	default:
+		return IWNN_MAKE_ERR(0x1B, 0x43);
+	}
+}
+
 static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState *state,
 							  struct IwnnWordResult *res,
-							  uint8_t idx, uint16_t *dst,
+							  int8_t idx, uint16_t *dst,
 							  int maxBytes)
 {
 	uint16_t count = 1u;
 	int totalLen = 0;
 	int remBytes = maxBytes;
-	int16_t i;
-	uint8_t targetIdx = (idx == 0xFFu) ? 0u : idx;
+	int targetIdx = 0;
 	struct IwnnWordResult *arr = res;
 	uint32_t dicType;
 
@@ -102,10 +157,13 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 		return IWNN_MAKE_ERR(0x2E, 0x9A);
 	if (res == NULL)
 		return IWNN_MAKE_ERR(0x05, 0x9A);
-	if ((int8_t)idx >= 2)
+	if (idx >= 2)
 		return IWNN_MAKE_ERR(0x37, 0x9A);
 	if (dst == NULL || maxBytes == 0)
 		return IWNN_MAKE_ERR(0x14, 0x9A);
+
+	if (idx != -1)
+		targetIdx = (uint8_t)idx;
 
 	if (res->stem.dicData == NULL) {
 		dst[0] = 0;
@@ -134,28 +192,27 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 		}
 	}
 
-	for (i = 0; i < (int16_t)count; ++i) {
-		struct IwnnWordResult *cur = &arr[i];
-
-		if (cur->stem.dicData == NULL) {
-			dst[0] = 0;
-			continue;
-		}
-		dicType = GetResultDicType(cur);
-		if (cur->stem.addInfo[targetIdx] != NULL ||
-		    dicType == IWNN_DIC_TYPE_COMPRESSED ||
-		    dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
-		    dicType == 0x000E0000u ||
-		    dicType == 0x000E0001u) {
-			int len = IwnnGetWordSubInfo(state, cur, (int8_t)idx, dst, remBytes);
-			if (len < 0)
-				return len;
-			remBytes -= 2 * len;
-			totalLen += len;
-			dst += len;
+	while (count-- > 0) {
+		if (arr->stem.dicData != NULL) {
+			dicType = GetResultDicType(arr);
+			if (arr->stem.addInfo[targetIdx] != NULL ||
+			    dicType == IWNN_DIC_TYPE_COMPRESSED ||
+			    dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
+			    dicType == 0x000E0000u ||
+			    dicType == 0x000E0001u) {
+				int len = IwnnGetWordSubInfo(state, arr, (int8_t)idx, dst, remBytes);
+				if (len < 0)
+					return len;
+				remBytes -= 2 * len;
+				totalLen += len;
+				dst += len;
+			} else {
+				dst[0] = 0;
+			}
 		} else {
 			dst[0] = 0;
 		}
+		++arr;
 	}
 	return totalLen;
 }
@@ -163,23 +220,20 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam *param,
 			  struct IwnnWordResult *res)
 {
-	const uint16_t *ruleDic = (const uint16_t *)state->dicSet.rHandle[0];
 	uint16_t mapPos;
 	int err;
 
-	err = FetchSubInfoInternal(state, res, 0xFFu, param->aux, sizeof(param->aux) - 2u);
+	err = FetchSubInfoInternal(state, res, -1, param->aux, 82);
 	if (err < 0)
 		return (int16_t)err;
 	param->auxLen = (uint8_t)err;
 
-	err = ImeIwnnGetStroke((struct IwnnClassWork *)(void *)state, res,
-			       param->yomi, sizeof(param->yomi));
+	err = ImeIwnnGetStroke((struct IwnnClassWork *)(void *)state, res, param->yomi, 82);
 	if (err < 0)
 		return err;
 	param->yomiLen = (uint8_t)err;
 
-	err = ImeIwnnGetCandidateString((struct IwnnClassWork *)(void *)state, res,
-					param->cand, sizeof(param->cand));
+	err = ImeIwnnGetCandidateString((struct IwnnClassWork *)(void *)state, res, param->cand, 82);
 	if (err < 0)
 		return err;
 	param->candLen = (uint8_t)err;
@@ -188,36 +242,35 @@ static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam
 	param->yomiHinsi = (uint16_t)(res->stem.yomiInfo >> 7);
 	param->stemHinsi = (uint16_t)(res->stem.stemInfo >> 7);
 	param->stemLen = (uint8_t)(res->fzkYomiInfo & 0x7Fu);
-	if (param->stemLen == 0)
-		param->stemHinsi = (uint16_t)(res->stem.stemInfo >> 7);
+	if ((res->fzkYomiInfo & 0x7Fu) == 0u)
+		param->candHinsi = (uint16_t)(res->stem.stemInfo >> 7);
 	else
 		param->candHinsi = (uint16_t)(res->fzkStemInfo >> 7);
-	if (param->stemLen == 0)
-		param->candHinsi = (uint16_t)(res->stem.stemInfo >> 7);
 
-	mapPos = (uint16_t)IwnnRuleGetPos(ruleDic, 4);
+	mapPos = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 4);
 	if (mapPos != 0 && param->yomiHinsi == mapPos) {
-		uint16_t repl = (uint16_t)IwnnRuleGetPos(ruleDic, 10);
+		uint16_t repl = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 10);
 		if (repl != 0)
 			param->yomiHinsi = repl;
 	}
 
-	mapPos = (uint16_t)IwnnRuleGetPos(ruleDic, 5);
+	mapPos = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 5);
 	if (mapPos != 0 && param->candHinsi == mapPos) {
-		uint16_t repl = (uint16_t)IwnnRuleGetPos(ruleDic, 11);
+		uint16_t repl = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 11);
 		if (repl != 0)
 			param->candHinsi = repl;
 	}
 
+	mapPos = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 5);
 	if (mapPos != 0 && param->stemHinsi == mapPos) {
-		uint16_t repl = (uint16_t)IwnnRuleGetPos(ruleDic, 11);
+		uint16_t repl = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 11);
 		if (repl != 0)
 			param->stemHinsi = repl;
 	}
 
-	if ((res->stem.depth & 0xF0u) == 0x10u && res->fzkFlags == 0 && res->stem.dicData != NULL) {
+	if ((res->stem.depth & 0xF0u) == 0x10u && res->fzkFlagsLow == 0 && res->stem.dicData != NULL) {
 		if (GetResultDicType(res) == IWNN_DIC_TYPE_COMPRESSED) {
-			uint8_t extraLen = 0;
+			uint8_t extraLen;
 			if (IwnnLearnDicGetScoreTime(state, &res->stem, &param->stemHinsi, &extraLen) != 0)
 				param->stemLen = (uint8_t)(param->stemLen + extraLen);
 		}
@@ -272,17 +325,17 @@ static void UpdateAttrWeightsOnLearn(struct IwnnClassState *state, uint32_t subI
 
 static int AdvanceSearchPhase(struct IwnnClassState *state)
 {
-	uint16_t searchType;
+	uint16_t searchType = state->searchOpt.searchType;
+	uint16_t charLen;
 
 	if (state == NULL)
 		return IWNN_MAKE_ERR(0x09, 0x84);
 
-	searchType = state->searchOpt.searchType;
 	if (searchType == 7u)
 		return 1;
 
 	if (searchType == 0u) {
-		if (state->search.key.operation != 2u || state->learnCandCount != 0u) {
+		if (state->search.searchOpByte != 2u || state->learnCandCount != 0u) {
 			if ((state->searchOpt.opt.mode & 0x100u) != 0u)
 				state->searchOpt.searchType = 3u;
 			else
@@ -293,12 +346,13 @@ static int AdvanceSearchPhase(struct IwnnClassState *state)
 		return 1;
 	}
 
-	if (searchType >= (uint16_t)state->searchOpt.opt.minLen &&
-	    searchType <= (uint16_t)state->searchOpt.opt.maxLen2) {
+	charLen = state->search.key.readingCharLen;
+	if (charLen >= (uint16_t)state->searchOpt.opt.minLen &&
+	    charLen <= (uint16_t)state->searchOpt.opt.maxLen2) {
 		if (searchType <= 3u && searchType != 1u &&
 		    (state->searchOpt.opt.mode & 1u) == 0u &&
 		    state->learnCandCount != 0u &&
-		    state->searchOpt.opt.maxLen >= state->searchOpt.readingLen) {
+		    state->filter.operation >= state->searchOpt.minLen) {
 			state->searchOpt.searchType = 4u;
 			return 1;
 		}
@@ -347,16 +401,14 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 					return ret;
 				}
 			} else {
-				uint32_t expHandle = (uint32_t)(uintptr_t)state->search.dicSet.rHandle[1];
-				(void)expHandle;
-				IwnnRuleGetConnectRow((const uint8_t *)state->search.dicSet.rHandle[1],
+				IwnnRuleGetConnectRow((const uint8_t *)state->search.srcDicSet->rHandle[1],
 						      state->searchOpt.prevCount, 0,
 						      (uint32_t *)&state->search.key.gijiHinsi);
-				IwnnRuleGetPosLimits((const uint8_t *)state->search.dicSet.rHandle[1],
-						     (uint16_t *)&state->search.key.hinsiBack,
-						     &state->search.key.extLen);
-				state->search.key.hinsiBackFlag = state->searchOpt.prevCount;
-				IwnnBuildSearchEnv(state, &state->search.dicSet, &state->dicSet,
+				IwnnRuleGetPosLimits((const uint8_t *)state->search.srcDicSet->rHandle[1],
+						     &state->search.key.hinsiForeSize,
+						     &state->search.key.hinsiBackSize);
+				state->search.key.extLen = state->searchOpt.prevCount;
+				IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
 						   1u, state->search.key.readingCharLen,
 						   &state->searchOpt.opt);
 				state->search.key.dicSet = &state->search.dicSet;
@@ -412,21 +464,21 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 			uint16_t yomiLimit = state->search.key.readingCharLen;
 			int initRes;
 
-			IwnnRuleGetConnectRow((const uint8_t *)state->search.dicSet.rHandle[1],
+			IwnnRuleGetConnectRow((const uint8_t *)state->search.srcDicSet->rHandle[1],
 					      state->searchOpt.prevCount, 0,
 					      (uint32_t *)&state->search.key.gijiHinsi);
-			IwnnRuleGetPosLimits((const uint8_t *)state->search.dicSet.rHandle[1],
-					     (uint16_t *)&state->search.key.hinsiBack,
-					     &state->search.key.extLen);
-			state->search.key.hinsiBackFlag = state->searchOpt.prevCount;
+			IwnnRuleGetPosLimits((const uint8_t *)state->search.srcDicSet->rHandle[1],
+					     &state->search.key.hinsiForeSize,
+					     &state->search.key.hinsiBackSize);
+			state->search.key.extLen = state->searchOpt.prevCount;
 			if (yomiLimit <= (uint16_t)state->searchOpt.opt.minLen)
 				yomiLimit = state->searchOpt.opt.minLen;
-			IwnnBuildSearchEnv(state, &state->search.dicSet, &state->dicSet,
+			IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
 					   state->searchOpt.searchType, yomiLimit,
 					   &state->searchOpt.opt);
 			state->search.key.dicSet = &state->search.dicSet;
 			initRes = IwnnEnumInit(state, &state->search.key, 1u, statusByte);
-			IwnnStrCpy(state->dicSet.keywordBuf,
+			IwnnStrCpy(state->search.srcDicSet->keywordBuf,
 				   state->search.key.dicSet->keywordBuf);
 			if (initRes <= 0) {
 				if (initRes == 0) {
@@ -452,7 +504,7 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 	case 4u:
 		if (state->searchOpt.readingLen == 0) {
 			uint16_t *reading = (uint16_t *)state->searchOpt.statusWord;
-			IwnnBuildSearchEnv(state, &state->search.dicSet, &state->dicSet,
+			IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
 					   4u, state->search.key.readingCharLen,
 					   &state->searchOpt.opt);
 			ret = IwnnConvSegmentClauses(state, &state->search.dicSet, reading,
@@ -480,7 +532,7 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 			uint16_t *reading = (uint16_t *)state->searchOpt.statusWord;
 			int splitCount;
 
-			IwnnBuildSearchEnv(state, &state->search.dicSet, &state->dicSet,
+			IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
 					   5u, state->search.key.readingCharLen,
 					   &state->searchOpt.opt);
 			splitCount = IwnnConvSplitPhrase(state, &state->search.dicSet, reading,
@@ -501,19 +553,22 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 						uint16_t stemUsed = (uint16_t)((state->phraseResults[0].stem.stemInfo & 0x7Fu) +
 									       (state->phraseResults[0].fzkStemInfo & 0x7Fu));
 						if ((int)(stemUsed + tailYomiLen) <= 40) {
-							const uint16_t *ruleDic = (const uint16_t *)state->dicSet.rHandle[0];
 							struct IwnnWordResult *tailRes = &state->phraseResults[1];
-							uint16_t hinsiBos = (uint16_t)IwnnRuleGetPos(ruleDic, 1);
-							uint16_t hinsiFzk = (uint16_t)IwnnRuleGetPos(ruleDic, 2);
+							uint16_t hinsiBos;
+							uint16_t hinsiFzk;
 
+							tailRes->wordIdx = 0x22u;
 							IwnnResetWordResult(&tailRes->word);
-							tailRes->wordIdx = 2049u;
 							tailRes->stem.loc.wordPtr = reading + prefixLen;
-							tailRes->stem.yomiInfo = (uint16_t)((tailYomiLen & 0x7Fu) | (hinsiBos << 7));
-							tailRes->stem.stemInfo = (uint16_t)((tailYomiLen & 0x7Fu) | (hinsiFzk << 7));
-							tailRes->stem.dicScoreLow = (uint16_t)(int16_t)(-1000 * (int16_t)tailYomiLen);
-							tailRes->fzkFlags = 2u;
+							tailRes->stem.yomiInfo = (uint16_t)((tailRes->stem.yomiInfo & 0xFF80u) | (tailYomiLen & 0x7Fu));
+							tailRes->stem.stemInfo = (uint16_t)((tailRes->stem.stemInfo & 0xFF80u) | (tailYomiLen & 0x7Fu));
+							hinsiBos = (uint16_t)IwnnRuleGetPos(state->search.srcDicSet->rHandle[0], 1);
+							tailRes->stem.yomiInfo = (uint16_t)((tailRes->stem.yomiInfo & 0x7Fu) | (hinsiBos << 7));
+							hinsiFzk = (uint16_t)IwnnRuleGetPos(state->search.srcDicSet->rHandle[0], 2);
+							tailRes->fzkFlagsLow = 2u;
+							tailRes->stem.stemInfo = (uint16_t)((tailRes->stem.stemInfo & 0x7Fu) | (hinsiFzk << 7));
 							state->phraseResultCount = 2u;
+							tailRes->stem.dicScoreLow = (uint16_t)(int16_t)(-1000 * (int16_t)tailYomiLen);
 							candRes = 2;
 						} else {
 							candRes = 0;
@@ -549,14 +604,15 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 			struct IwnnWordResult seedRes;
 			uint16_t *reading = (uint16_t *)state->searchOpt.statusWord;
 
-			IwnnBuildSearchEnv(state, &state->search.dicSet, &state->dicSet,
+			IwnnBuildSearchEnv(state, &state->search.dicSet, state->search.srcDicSet,
 					   6u, state->search.key.readingCharLen,
 					   &state->searchOpt.opt);
-			IwnnResetWordResult(&seedRes.word);
 			seedRes.wordIdx = 0;
+			IwnnResetWordResult(&seedRes.word);
 			seedRes.stem.loc.wordPtr = reading;
-			seedRes.stem.yomiInfo = (uint16_t)(sce_paf_wcslen((const wchar_t *)reading) & 0x7Fu);
-			seedRes.fzkFlags = 0;
+			seedRes.fzkFlagsLow = 0;
+			seedRes.stem.yomiInfo = (uint16_t)((seedRes.stem.yomiInfo & 0xFF80u) |
+							   (sce_paf_wcslen((const wchar_t *)reading) & 0x7Fu));
 			ret = IwnnAssocSearch(state, &state->search.dicSet, &seedRes, outRes);
 		}
 		if (ret > 0) {
@@ -579,62 +635,6 @@ static int StepSearchCandidate(struct IwnnClassState *state, struct IwnnWordResu
 		return IWNN_MAKE_ERR(0x09, 0x51);
 	}
 	return ret;
-}
-
-int ImeIwnnGetCandidateString(struct IwnnClassWork *work, struct IwnnWordResult *result,
-			      uint16_t *outBuf, int maxBytes)
-{
-	struct IwnnClassState *state = IwnnGetState(work);
-	uint16_t limit = (uint16_t)maxBytes;
-
-	if (work == NULL)
-		return IWNN_MAKE_ERR(0x2E, 0x42);
-	if (result == NULL)
-		return IWNN_MAKE_ERR(0x05, 0x42);
-	if (outBuf == NULL || limit == 0)
-		return IWNN_MAKE_ERR(0x14, 0x42);
-
-	switch (result->wordIdx & 0xFu) {
-	case 0u:
-		return IwnnGetWordCandidateInternal(state, result, outBuf, limit);
-	case 1u:
-	case 4u:
-		return IwnnConvGetCand(state, result, outBuf, limit);
-	case 2u:
-		return IwnnGetCandFromYomi(state, result, outBuf, limit);
-	case 3u:
-		return IwnnConvGetYomi(result, outBuf, limit);
-	default:
-		return IWNN_MAKE_ERR(0x1B, 0x42);
-	}
-}
-
-int ImeIwnnGetStroke(struct IwnnClassWork *work, struct IwnnWordResult *result,
-		     uint16_t *outBuf, int maxBytes)
-{
-	struct IwnnClassState *state = IwnnGetState(work);
-	uint16_t limit = (uint16_t)maxBytes;
-
-	if (work == NULL)
-		return IWNN_MAKE_ERR(0x2E, 0x43);
-	if (result == NULL)
-		return IWNN_MAKE_ERR(0x05, 0x43);
-	if (outBuf == NULL || limit == 0)
-		return IWNN_MAKE_ERR(0x14, 0x43);
-
-	switch (result->wordIdx & 0xFu) {
-	case 0u:
-		return IwnnGetWordStrokeInternal(state, result, outBuf, limit);
-	case 1u:
-	case 4u:
-		return IwnnConvGetYomi(result, outBuf, limit);
-	case 2u:
-		return IwnnGetStrokeFromYomi(state, result, outBuf, limit);
-	case 3u:
-		return IWNN_MAKE_ERR(0x28, 0x43);
-	default:
-		return IWNN_MAKE_ERR(0x1B, 0x43);
-	}
 }
 
 int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRes,
@@ -762,16 +762,16 @@ int ImeIwnnLearnWord(struct IwnnClassWork *work, struct IwnnWordResult *cursorRe
 	return 0;
 }
 
-void ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig *cfg)
+int ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig *cfg)
 {
 	struct IwnnClassState *state = IwnnGetState(work);
 
 	if (work == NULL)
-		return;
+		return IWNN_MAKE_ERR(0x2E, 0x83);
 	if (cfg != NULL) {
 		state->filter = *cfg;
-		if (state->searchOpt.opt.maxLen > 100u)
-			state->searchOpt.opt.maxLen = 100u;
+		if (state->filter.operation > 100u)
+			state->filter.operation = 100u;
 	} else {
 		state->filter.operation = 100u;
 		state->filter.mode = 0u;
@@ -780,20 +780,31 @@ void ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig 
 		state->filter.wordFilter = NULL;
 		state->filter.wordCtx = NULL;
 	}
+	return 1;
 }
 
 int ImeIwnnInitClass(struct IwnnClassWork *work, struct IwnnFilterConfig *param)
 {
 	struct IwnnClassState *state = IwnnGetState(work);
+	uint16_t idx;
 	int16_t i;
+	int ret;
 
 	if (work == NULL)
 		return IWNN_MAKE_ERR(0x2E, 0x41);
 
-	ClearLearnAssocCursors(state);
+	state->arena.conv.learn.ringCount = 0;
+	state->arena.conv.learn.ringHead = 4;
+	for (idx = 0; idx < IWNN_MAX_DICS; ++idx) {
+		state->arena.conv.learn.activeSlots[idx].stemHash = 0;
+		state->arena.conv.learn.activeSlots[idx].yomiHash = 0;
+	}
 	state->hdr.initStateA = 0;
 	state->hdr.initStateB = 0;
-	ImeIwnnSetFilterConfig(work, param);
+	state->assocHistoryCount = 0;
+	ret = ImeIwnnSetFilterConfig(work, param);
+	if (ret < 0)
+		return ret;
 	IwnnResetClassSearchState(state);
 	IwnnResetMorphMode(state);
 	state->learnIterLocked = 0;
@@ -808,133 +819,114 @@ int ImeIwnnInitClass(struct IwnnClassWork *work, struct IwnnFilterConfig *param)
 struct IwnnLearnEntry *IwnnLearnGetHistory(struct IwnnClassState *state, int idx)
 {
 	struct IwnnLearnWork *lw = &state->arena.conv.learn;
+	struct IwnnLearnEntry *recent = lw->recent;
 	struct IwnnLearnEntry *out = &lw->scratchEntry;
 	int steps;
 	int curIdx;
 	int done = 0;
 
-	if (idx < 0 || lw->ringCount < idx || lw->ringCount == 0 || lw->ringCount > 5u)
+	if (idx < 0)
+		return NULL;
+	if ((int)lw->ringCount < idx || lw->ringCount == 0 || (int)lw->ringCount > 5)
 		return NULL;
 
-	if (idx <= 0) {
-		*out = lw->recent[lw->ringHead];
+	if (idx > 0) {
+		int head = (int)lw->ringHead;
+		steps = idx - 1;
+		if (steps > head)
+			curIdx = 5 - (steps - head);
+		else
+			curIdx = head - steps;
+
+		*out = recent[curIdx];
+		while (done < steps) {
+			const struct IwnnLearnEntry *nextEntry;
+
+			++curIdx;
+			if (curIdx >= 5)
+				curIdx = 0;
+			nextEntry = &recent[curIdx];
+			if ((int)out->yomiLen + (int)nextEntry->yomiLen > 40 ||
+			    (int)out->stemLen + (int)nextEntry->stemLen > 40) {
+				return NULL;
+			}
+			out->posAttr = nextEntry->posAttr;
+			sce_paf_wcsncpy((wchar_t *)&out->yomi[out->yomiLen],
+					(const wchar_t *)nextEntry->yomi, nextEntry->yomiLen);
+			out->yomiLen = (uint8_t)(out->yomiLen + nextEntry->yomiLen);
+			out->yomi[out->yomiLen] = 0;
+			sce_paf_wcsncpy((wchar_t *)&out->stem[out->stemLen],
+					(const wchar_t *)nextEntry->stem, nextEntry->stemLen);
+			out->stemLen = (uint8_t)(out->stemLen + nextEntry->stemLen);
+			out->stem[out->stemLen] = 0;
+			++done;
+		}
 		return out;
 	}
 
-	steps = idx - 1;
-	curIdx = lw->ringHead;
-	if (steps > lw->ringHead) {
-		curIdx = 5 - (steps - lw->ringHead);
-	} else {
-		curIdx -= steps;
-	}
-
-	*out = lw->recent[curIdx];
-	while (done < steps) {
-		const struct IwnnLearnEntry *nextEntry;
-
-		++curIdx;
-		if (curIdx >= 5)
-			curIdx = 0;
-		nextEntry = &lw->recent[curIdx];
-		if ((uint32_t)out->yomiLen + (uint32_t)nextEntry->yomiLen > 40u ||
-		    (uint32_t)out->stemLen + (uint32_t)nextEntry->stemLen > 40u) {
-			return NULL;
-		}
-		out->posAttr = nextEntry->posAttr;
-		sce_paf_wcsncpy((wchar_t *)&out->yomi[out->yomiLen],
-				(const wchar_t *)nextEntry->yomi, nextEntry->yomiLen);
-		out->yomiLen = (uint8_t)(out->yomiLen + nextEntry->yomiLen);
-		out->yomi[out->yomiLen] = 0;
-		sce_paf_wcsncpy((wchar_t *)&out->stem[out->stemLen],
-				(const wchar_t *)nextEntry->stem, nextEntry->stemLen);
-		out->stemLen = (uint8_t)(out->stemLen + nextEntry->stemLen);
-		out->stem[out->stemLen] = 0;
-		++done;
-	}
+	*out = recent[lw->ringHead];
 	return out;
 }
 
 int IwnnClassifyStringType(const uint16_t *str, uint16_t maxLen)
 {
-	uint32_t mask = 0xFFFFu;
+	int mask = 0xFFFF;
 	uint16_t rem = maxLen;
 
 	while (rem > 0u && *str != 0u) {
-		uint16_t ch = ReadBe16Char(str);
+		int ch = (int)ReadBe16Char(str);
 
 		--rem;
-		if (ch >= 0x0030u && ch <= 0x0039u) {
-			mask &= 8u;
-		} else if (ch == 0x002Cu || ch == 0x002Eu) {
-			if ((mask & 8u) == 0u || (rem != 0u && str[1] != 0u))
-				mask &= 0x2Cu;
+		if (ch >= 0x0030 && ch <= 0x0039) {
+			mask &= 8;
+		} else if (ch == 0x002C || ch == 0x002E) {
+			if ((mask & 8) == 0 || (rem != 0u && str[1] != 0u))
+				mask &= 0x2C;
 			else
-				mask &= 0x24u;
-		} else if (ch >= 0x3041u && ch <= 0x3093u) {
-			mask &= 1u;
-		} else if (ch >= 0x30A1u && ch <= 0x30F6u) {
-			mask &= 2u;
-		} else if (ch >= 0xFF10u && ch <= 0xFF19u) {
-			mask &= 0x10u;
+				mask &= 0x24;
+		} else if (ch >= 0x3041 && ch <= 0x3093) {
+			mask &= 1;
+		} else if (ch >= 0x30A1 && ch <= 0x30F6) {
+			mask &= 2;
+		} else if (ch >= 0xFF10 && ch <= 0xFF19) {
+			mask &= 0x10;
+		} else if (ch == 0xFF0C || ch == 0xFF0E) {
+			if ((mask & 0x10) == 0 || rem != 0u)
+				mask &= 0x13;
+			else
+				mask &= 3;
+		} else if (ch == 0x30FC || ch == 0xFF5E || ch == 0x3001 || ch == 0x3002 ||
+			   ch == 0xFF0C || ch == 0xFF0E || ch == 0xFF1F || ch == 0xFF01 ||
+			   ch == 0x30FB || ch == 0xFF1D || ch == 0xFF06 || ch == 0x309B ||
+			   ch == 0x309C) {
+			mask &= 3;
+		} else if (ch == 0x0021 || ch == 0x0026 || ch == 0x002C || ch == 0x002D ||
+			   ch == 0x002E || ch == 0x003D || ch == 0x003F || ch == 0x007E ||
+			   ch == 0xFF61 || ch == 0xFF64 || ch == 0xFF65 || ch == 0xFF70 ||
+			   ch == 0xFF9E || ch == 0xFF9F) {
+			mask &= 0x24;
+		} else if (ch >= 0xFF66 && ch <= 0xFF9F) {
+			mask &= 4;
 		} else {
-			switch (ch) {
-			case 0xFF0Cu:
-			case 0xFF0Eu:
-				if ((mask & 0x10u) == 0u || rem != 0u)
-					mask &= 0x13u;
-				else
-					mask &= 3u;
-				break;
-			case 0x30FCu:
-			case 0xFF5Eu:
-			case 0x3001u:
-			case 0x3002u:
-			case 0xFF1Fu:
-			case 0xFF01u:
-			case 0x30FBu:
-			case 0xFF1Du:
-			case 0xFF06u:
-			case 0x309Bu:
-			case 0x309Cu:
-				mask &= 3u;
-				break;
-			case 0x0021u:
-			case 0x0026u:
-			case 0x002Du:
-			case 0x003Du:
-			case 0x003Fu:
-			case 0x007Eu:
-			case 0xFF61u:
-			case 0xFF64u:
-			case 0xFF65u:
-			case 0xFF70u:
-			case 0xFF9Eu:
-			case 0xFF9Fu:
-				mask &= 0x24u;
-				break;
-			default:
-				if (ch < 0xFF66u || ch > 0xFF9Fu)
-					return 0;
-				mask &= 4u;
-				break;
-			}
+			return 0;
 		}
 		++str;
-		if (mask == 0u)
+		if (mask == 0)
 			break;
 	}
 
+	if (mask == 0)
+		return 0;
 	switch (mask) {
-	case 1u:
+	case 1:
 		return 2;
-	case 2u:
+	case 2:
 		return 3;
-	case 4u:
+	case 4:
 		return 4;
-	case 8u:
+	case 8:
 		return 11;
-	case 16u:
+	case 16:
 		return 12;
 	default:
 		return 0;
@@ -943,71 +935,79 @@ int IwnnClassifyStringType(const uint16_t *str, uint16_t maxLen)
 
 int IwnnClassifyCharType(const uint16_t *chPtr)
 {
-	uint16_t ch = ReadBe16Char(chPtr);
+	int ch = (int)ReadBe16Char(chPtr);
 
-	if (ch <= 0x00FFu || (ch >= 0xFF61u && ch <= 0xFF9Fu)) {
-		if (ch >= 0x0030u && ch <= 0x0039u)
-			return 2;
-		if (ch == 0x002Cu || ch == 0x002Eu)
-			return 3;
-		if (ch >= 0xFF66u && ch <= 0xFF9Fu && ch != 0xFF70u)
-			return 7;
-		if (ch == 0x0021u || ch == 0x0026u || ch == 0x003Du || ch == 0x003Fu ||
-		    ch == 0x007Eu || ch == 0xFF61u || ch == 0xFF64u || ch == 0xFF65u ||
-		    ch == 0xFF70u)
-			return 8;
-		return 9;
+	if (ch > 0x00FF && (ch < 0xFF61 || ch > 0xFF9F)) {
+		if (ch >= 0xFF10 && ch <= 0xFF19)
+			return 0;
+		if (ch == 0xFF0C || ch == 0xFF0E)
+			return 1;
+		if (ch >= 0x3041 && ch <= 0x3093)
+			return 4;
+		if (ch >= 0x30A1 && ch <= 0x30F6)
+			return 5;
+		if (ch == 0x30FC || ch == 0xFF5E || ch == 0x3001 || ch == 0x3002 ||
+		    ch == 0xFF0C || ch == 0xFF0E || ch == 0xFF1F || ch == 0xFF01 ||
+		    ch == 0x30FB || ch == 0xFF1D || ch == 0xFF06 || ch == 0x309B ||
+		    ch == 0x309C)
+			return 6;
+		return 10;
 	}
 
-	if (ch >= 0xFF10u && ch <= 0xFF19u)
-		return 0;
-	if (ch == 0xFF0Cu || ch == 0xFF0Eu)
-		return 1;
-	if (ch >= 0x3041u && ch <= 0x3093u)
-		return 4;
-	if (ch >= 0x30A1u && ch <= 0x30F6u)
-		return 5;
-	if (ch == 0x30FCu || ch == 0xFF5Eu || ch == 0x3001u || ch == 0x3002u ||
-	    ch == 0xFF1Fu || ch == 0xFF01u || ch == 0x30FBu || ch == 0xFF1Du ||
-	    ch == 0xFF06u || ch == 0x309Bu || ch == 0x309Cu)
-		return 6;
-	return 10;
+	if (ch >= 0x0030 && ch <= 0x0039)
+		return 2;
+	if (ch == 0x002C || ch == 0x002E)
+		return 3;
+	if (ch >= 0xFF66 && ch <= 0xFF9F && ch != 0xFF70)
+		return 7;
+	if (ch == 0x0021 || ch == 0x0026 || ch == 0x002C || ch == 0x002E ||
+	    ch == 0x003D || ch == 0x003F || ch == 0x007E || ch == 0xFF61 ||
+	    ch == 0xFF64 || ch == 0xFF65 || ch == 0xFF70 || ch == 0xFF9E ||
+	    ch == 0xFF9F)
+		return 8;
+	return 9;
 }
 
 int IwnnHiraganaToKatakana(const uint16_t *src, uint16_t *dst, uint16_t maxLen)
 {
+	const uint8_t *srcBytes = (const uint8_t *)src;
+	uint8_t *dstBytes = (uint8_t *)dst;
 	uint16_t count = 0u;
 
-	if (maxLen == 0u) {
-		*dst = 0u;
-		return 0;
-	}
+	if (maxLen > 0u) {
+		while (count < maxLen) {
+			uint8_t hi;
+			uint8_t lo;
+			int ch;
 
-	while (*src != 0u) {
-		uint16_t ch = ReadBe16Char(src);
-
-		++src;
-		++count;
-		if (ch >= 0x3041u && ch <= 0x3093u)
-			*dst = IwnnSwap16((uint16_t)(ch + 0x60u));
-		else
-			*dst = *(src - 1);
-		++dst;
-		if (count >= maxLen) {
-			*dst = 0u;
-			return (int16_t)count;
+			if (*(const uint16_t *)(const void *)srcBytes == 0u)
+				return (int16_t)count;
+			hi = srcBytes[0];
+			lo = srcBytes[1];
+			srcBytes += 2;
+			ch = (int)(((uint16_t)hi << 8) | lo);
+			++count;
+			if (ch >= 0x3041 && ch <= 0x3093) {
+				int kata = ch + 0x60;
+				dstBytes[1] = (uint8_t)kata;
+				dstBytes[0] = (uint8_t)(kata >> 8);
+			} else {
+				dstBytes[0] = hi;
+				dstBytes[1] = lo;
+			}
+			dstBytes += 2;
 		}
 	}
+	*(uint16_t *)(void *)dstBytes = 0u;
 	return (int16_t)count;
 }
 
-int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
-		       const struct IwnnDicSet *srcSet, uint16_t op, uint16_t yomiLen,
-		       const struct IwnnSearchOption *opt)
+void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
+			const struct IwnnDicSet *srcSet, uint16_t op, uint16_t yomiLen,
+			const struct IwnnSearchOption *opt)
 {
-	const struct IwnnDicSet *rHandleAnchor;
 	int16_t freqIdx;
-	uint16_t i;
+	uint8_t i;
 
 	*dstSet = *srcSet;
 
@@ -1016,16 +1016,11 @@ int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 	case 2u:
 	case 3u:
 		freqIdx = 1;
-		rHandleAnchor = NULL;
 		break;
 	case 4u:
 	case 5u:
-		freqIdx = 0;
-		rHandleAnchor = srcSet;
-		break;
 	default:
 		freqIdx = 0;
-		rHandleAnchor = NULL;
 		break;
 	}
 
@@ -1037,7 +1032,7 @@ int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 
 		if (hdr == NULL)
 			continue;
-		if (info->dicFreq[freqIdx].high < info->dicFreq[freqIdx].base) {
+		if ((int)info->dicFreq[freqIdx].high < (int)info->dicFreq[freqIdx].base) {
 			info->handle = NULL;
 			continue;
 		}
@@ -1052,7 +1047,7 @@ int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 			dicType = IwnnSwap32(hdr[2]);
 
 		if (op == 1u || op == 2u || op == 3u) {
-			if (info->limit > yomiLen) {
+			if ((int)info->limit > (int)yomiLen) {
 				info->handle = NULL;
 				continue;
 			}
@@ -1075,36 +1070,46 @@ int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 			}
 		}
 
-		if (dicType <= 6u) {
-			if (dicType <= 1u)
-				keep = (op == 4u || op == 5u || op == 6u);
-			else if (dicType == 2u)
-				keep = (op == 6u);
-			else if (dicType == 3u)
-				keep = (op == 2u || op == 3u || op == 6u);
-			else if (dicType == 4u)
-				keep = (op == 2u || op == 3u);
-			else if (dicType == 5u)
-				keep = (op == 2u || op == 3u || op == 4u || op == 5u || op == 6u);
-			else
-				keep = 1;
-		} else if (dicType <= 0x20001u) {
-			if (dicType == 0x10000u)
-				keep = (op == 1u || op == 3u);
-		} else if (dicType <= 0x40000u) {
-			if (dicType <= 0x20003u)
-				keep = (op != 4u && op != 5u);
-			else if (dicType == 0x40000u)
-				keep = (op == 1u || op == 3u);
-		} else if (dicType <= 0xE0001u) {
-			if (dicType >= 0x50000u && dicType <= 0x5FFFFu)
-				keep = 1;
-			else if (dicType >= 0xE0000u)
-				keep = 1;
-		} else if (dicType == IWNN_DIC_TYPE_COMPRESSED) {
+		switch (dicType) {
+		case 0u:
+		case 1u:
+			keep = (op == 5u || op == 4u || op == 6u);
+			break;
+		case 2u:
+			keep = (op == 6u);
+			break;
+		case 3u:
+			keep = (op == 3u || op == 2u || op == 6u);
+			break;
+		case 4u:
+			keep = (op == 2u || op == 3u);
+			break;
+		case 5u:
+			keep = (op == 2u || op == 3u || op == 5u || op == 4u || op == 6u);
+			break;
+		case 6u:
 			keep = 1;
-		} else if (dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN) {
+			break;
+		case 0x10000u:
+		case 0x40000u:
+			keep = (op == 1u || op == 3u);
+			break;
+		case 0x20002u:
+		case 0x20003u:
+			keep = (op != 5u && op != 4u);
+			break;
+		case 0x50000u:
+		case 0xE0000u:
+		case 0xE0001u:
+		case IWNN_DIC_TYPE_COMPRESSED:
+			keep = 1;
+			break;
+		case IWNN_DIC_TYPE_COMPRESSED_LEARN:
 			keep = (op != 1u);
+			break;
+		default:
+			keep = 0;
+			break;
 		}
 
 		if (!keep) {
@@ -1118,13 +1123,12 @@ int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
 		}
 	}
 
-	if (rHandleAnchor != NULL)
-		dstSet->rHandle[0] = rHandleAnchor->rHandle[0];
-	else
+	if (op == 1u || op == 2u || op == 3u)
 		dstSet->rHandle[0] = srcSet->rHandle[1];
+	else
+		dstSet->rHandle[0] = srcSet->rHandle[0];
 	dstSet->rHandle[1] = NULL;
 	dstSet->keyword = NULL;
-	return 0;
 }
 
 int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
@@ -1168,7 +1172,7 @@ int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 		if (curLen > 40u)
 			return IWNN_MAKE_ERR(0x02, 0x50);
 
-		if (state->search.key.dicSet != &state->dicSet) {
+		if (state->search.srcDicSet != &state->dicSet) {
 			for (i = 0; i < IWNN_MAX_DICS; ++i) {
 				struct IwnnSearchCache *cache =
 					(struct IwnnSearchCache *)state->dicSet.dic[i].addDicHeader;
@@ -1183,7 +1187,7 @@ int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 			state->dicSet.keywordBuf[1] = 0u;
 		}
 
-		state->search.searchMode = (uint32_t)(uintptr_t)&state->dicSet;
+		state->search.srcDicSet = &state->dicSet;
 		IwnnResetSearchKey(&state->search.key);
 		state->search.key.reading = (uint16_t *)(uintptr_t)reading;
 		state->search.key.readingLen = curLen;
@@ -1291,7 +1295,7 @@ int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 				state->searchOpt.prevCount = 0u;
 				state->searchOpt.opt.mode &= ~0x100u;
 			}
-			state->search.key.operation = 1u;
+			state->search.searchOpByte = 1u;
 			evictErr = IwnnLearnDicEvictOld(state, 40u, 1u);
 			if (evictErr < 0) {
 				ResetUnconfirmedLearnEntries(state);
@@ -1325,7 +1329,7 @@ int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 					(uint16_t)IwnnRuleGetPos((const uint16_t *)state->dicSet.rHandle[1], 3);
 				state->search.key.kanji = state->search.key.reading;
 			}
-			state->search.key.operation = 2u;
+			state->search.searchOpByte = 2u;
 			evictErr = IwnnLearnDicEvictOld(state, 40u, 1u);
 			if (evictErr < 0) {
 				ResetUnconfirmedLearnEntries(state);
@@ -1333,7 +1337,7 @@ int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 			}
 		}
 
-		state->search.key.mode = state->search.key.operation;
+		state->search.key.operation = state->search.searchOpByte;
 		AdvanceSearchPhase(state);
 		if ((state->searchOpt.searchType == 1u ||
 		     state->searchOpt.searchType == 2u ||
@@ -1406,7 +1410,7 @@ int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 		return 0;
 	}
 
-	if (state->search.key.operation == 2u && state->assocHistoryCount < 50u) {
+	if (state->search.searchOpByte == 2u && state->assocHistoryCount < 50u) {
 		state->assocHistory[state->assocHistoryCount] = *outResult;
 		state->assocHistoryCount++;
 	}
@@ -1447,7 +1451,7 @@ int IwnnResetClassSearchState(struct IwnnClassState *state)
 {
 	int16_t i;
 
-	state->search.searchMode = 0u;
+	state->search.srcDicSet = NULL;
 	state->search.dicSet.rHandle[0] = NULL;
 	state->search.dicSet.rHandle[1] = NULL;
 	state->search.dicSet.keyword = NULL;
@@ -1459,20 +1463,20 @@ int IwnnResetClassSearchState(struct IwnnClassState *state)
 		IwnnResetDicInfo(&state->search.dicSet.dic[i]);
 		IwnnResetSearchCursor(&state->search.cursors[i]);
 	}
-	state->search.key.operation = 0u;
+	state->search.searchOpByte = 0u;
 	state->searchOpt.statusWord = 0u;
 	state->searchOpt.prevCount = 0u;
 	state->searchOpt.searchType = 7u;
 	state->searchOpt.readingLen = 0u;
 	state->searchOpt.minLen = 0u;
 	for (i = 0; i < IWNN_MAX_PHRASE_RESULTS; ++i) {
-		IwnnResetWordResult(&state->phraseResults[i].word);
 		state->phraseResults[i].wordIdx = 0u;
+		IwnnResetWordResult(&state->phraseResults[i].word);
 	}
 	state->phraseResultCount = 0u;
 	for (i = 0; i < IWNN_MAX_CLAUSE_RESULTS; ++i) {
-		IwnnResetWordResult(&state->clauseResults[i].word);
 		state->clauseResults[i].wordIdx = 0u;
+		IwnnResetWordResult(&state->clauseResults[i].word);
 	}
 	state->clauseResultCount = 0u;
 	return 0;
@@ -1498,7 +1502,6 @@ int IwnnGetCandFromYomi(struct IwnnClassState *state, struct IwnnWordResult *res
 	uint32_t poolTag = res->wordIdx & 0xF0u;
 	uint16_t rem = maxBytes;
 	int16_t total = 0;
-	int16_t i;
 
 	if ((res->wordIdx & 0xFu) == 2u) {
 		if (poolTag == 0x10u) {
@@ -1510,18 +1513,19 @@ int IwnnGetCandFromYomi(struct IwnnClassState *state, struct IwnnWordResult *res
 		}
 	}
 
-	for (i = 0; i < (int16_t)count; ++i) {
+	while (count-- > 0) {
 		int len;
 
 		if (poolTag == 0x80u || poolTag == 0x40u || poolTag == 0u)
-			len = IwnnGetWordCandidateInternal(state, &arr[i], dst, rem);
+			len = IwnnGetWordCandidateInternal(state, arr, dst, rem);
 		else
-			len = IwnnConvGetCand(state, &arr[i], dst, rem);
+			len = IwnnConvGetCand(state, arr, dst, rem);
 		if (len < 0)
 			return len;
 		total = (int16_t)(total + len);
 		rem = (uint16_t)(rem - 2 * len);
 		dst += len;
+		++arr;
 	}
 	return total;
 }
@@ -1534,7 +1538,6 @@ int IwnnGetStrokeFromYomi(struct IwnnClassState *state, struct IwnnWordResult *r
 	uint32_t poolTag = res->wordIdx & 0xF0u;
 	uint16_t rem = maxBytes;
 	int16_t total = 0;
-	int16_t i;
 
 	if ((res->wordIdx & 0xFu) == 2u) {
 		if (poolTag == 0x10u) {
@@ -1546,18 +1549,19 @@ int IwnnGetStrokeFromYomi(struct IwnnClassState *state, struct IwnnWordResult *r
 		}
 	}
 
-	for (i = 0; i < (int16_t)count; ++i) {
+	while (count-- > 0) {
 		int len;
 
 		if (poolTag == 0x80u || poolTag == 0x40u || poolTag == 0u)
-			len = IwnnGetWordStrokeInternal(state, &arr[i], dst, rem);
+			len = IwnnGetWordStrokeInternal(state, arr, dst, rem);
 		else
-			len = IwnnConvGetYomi(&arr[i], dst, rem);
+			len = IwnnConvGetYomi(arr, dst, rem);
 		if (len < 0)
 			return len;
 		total = (int16_t)(total + len);
 		rem = (uint16_t)(rem - 2 * len);
 		dst += len;
+		++arr;
 	}
 	return total;
 }

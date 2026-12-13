@@ -118,7 +118,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 					relEv.state = 0;
 					relEv.flags = 0;
 					listener->PushUnitEvent(&relEv);
-					portState->buttonCode = 0;
+					m_ports[ev->port].buttonCode = 0;
 				}
 			}
 		} else {
@@ -134,13 +134,16 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 			if (code != 0) {
 				if (!m_doubleTapActive) {
 					if (portState->buttonCode == code) {
-						ImeButton *btn = ImeFindPanelButton(
-							g_activePanel,
-							static_cast<int>(code));
-						if ((btn->m_desc.bits.attrFlags & 4U) != 0) {
+						if ((ImeFindPanelButton(
+							     g_activePanel,
+							     static_cast<int>(code))
+							     ->m_desc.bits.attrFlags &
+						     4U) != 0) {
 							if (portState->buttonCode == 0)
 								portState->buttonCode = code;
-							if (sceKernelGetProcessTimeWide() - m_holdTimer > 40000ULL) {
+							if (sceKernelGetProcessTimeWide() -
+								    m_holdTimer >
+							    40000ULL) {
 								if (m_repeatCount > 10) {
 									ImeUnitEvent repEv;
 									repEv.type = code;
@@ -149,16 +152,19 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 									repEv.option = 0;
 									repEv.state = 0;
 									repEv.flags = 1;
-									listener->PushUnitEvent(&repEv);
+									listener->PushUnitEvent(
+										&repEv);
 								}
 								++m_repeatCount;
-								m_holdTimer = sceKernelGetProcessTimeWide();
+								m_holdTimer =
+									sceKernelGetProcessTimeWide();
 							}
 						}
 					} else {
 						ImeButton *prevBtn = ImeFindPanelButton(
 							g_activePanel,
-							static_cast<int>(portState->buttonCode));
+							static_cast<int>(
+								m_ports[ev->port].buttonCode));
 						if (prevBtn != NULL) {
 							ImeUnitEvent cancelEv;
 							cancelEv.type = prevBtn->m_desc.keyCode;
@@ -169,14 +175,14 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 							cancelEv.flags = 0;
 							listener->PushUnitEvent(&cancelEv);
 						}
-						portState->buttonCode = 0;
+						m_ports[ev->port].buttonCode = 0;
 						DispatchPress(listener, ev, code, 0);
 					}
 				}
 			} else {
 				ImeButton *prevBtn = ImeFindPanelButton(
 					g_activePanel,
-					static_cast<int>(portState->buttonCode));
+					static_cast<int>(m_ports[ev->port].buttonCode));
 				if (prevBtn != NULL) {
 					ImeUnitEvent cancelEv;
 					cancelEv.type = prevBtn->m_desc.keyCode;
@@ -187,7 +193,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 					cancelEv.flags = 0;
 					listener->PushUnitEvent(&cancelEv);
 				}
-				portState->buttonCode = 0;
+				m_ports[ev->port].buttonCode = 0;
 			}
 		}
 		break;
@@ -198,7 +204,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 			ImeGetCandidateView()->HideKeyPreview();
 			ImeButton *prevBtn = ImeFindPanelButton(
 				g_activePanel,
-				static_cast<int>(portState->buttonCode));
+				static_cast<int>(m_ports[ev->port].buttonCode));
 			if (prevBtn != NULL) {
 				ImeUnitEvent cancelEv;
 				cancelEv.type = prevBtn->m_desc.keyCode;
@@ -209,7 +215,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 				cancelEv.flags = 0;
 				listener->PushUnitEvent(&cancelEv);
 			}
-			portState->buttonCode = 0;
+			m_ports[ev->port].buttonCode = 0;
 		} else {
 			portState->active = true;
 		}

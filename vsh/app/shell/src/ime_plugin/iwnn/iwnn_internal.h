@@ -215,8 +215,7 @@ struct IwnnAssocHeader {
 	struct IwnnStemBeamEntry stems[41];
 	uint16_t stemCount;
 	struct IwnnAssocBranchInfo *branches;
-	struct IwnnWordResult results[IWNN_MAX_CAND_DEDUP];
-	struct IwnnWordResult extraResult;
+	struct IwnnWordResult results[IWNN_MAX_CAND_DEDUP + 1];
 	uint16_t baseLen;
 	uint16_t resultIds[101];
 	uint16_t resultCount;
@@ -286,6 +285,8 @@ struct IwnnConvWork {
 	uint8_t singleFlag;
 	uint8_t maxClauses;
 	uint8_t convAlignPad;
+	uint16_t overflowFlag;
+	uint16_t overflowPad;
 };
 
 struct IwnnConvState {
@@ -300,12 +301,17 @@ struct IwnnClassHeader {
 	uint8_t initStateA;
 	uint8_t initStateB;
 	uint8_t morphMode;
-	void *inputPtr;
-	uint16_t maxClauseLen;
-	uint16_t headerPad;
-	struct IwnnWordResult *outputPtr;
-	uint16_t outputCount;
-	uint16_t outputFlags;
+	union {
+		struct {
+			void *inputPtr;
+			uint16_t maxClauseLen;
+			uint16_t headerPad;
+			struct IwnnWordResult *outputPtr;
+			uint16_t outputCount;
+			uint16_t outputFlags;
+		};
+		struct IwnnConvOutput convOut;
+	};
 };
 
 struct IwnnCandDedupWork {
@@ -322,9 +328,10 @@ struct IwnnCandDedupWork {
 };
 
 struct IwnnSearchWork {
-	uint32_t searchMode;
+	struct IwnnDicSet *srcDicSet;
 	struct IwnnDicSet dicSet;
-	uint32_t dicSetTailFlags;
+	uint8_t searchOpByte;
+	uint8_t dicSetTailPad[3];
 	struct IwnnSearchKey key;
 	struct IwnnSearchCursor cursors[IWNN_MAX_DICS];
 };
@@ -364,7 +371,7 @@ struct IwnnClassState {
 	union {
 		struct {
 			struct IwnnConvWork conv;
-			uint8_t convTail[57316];
+			uint8_t convTail[57312];
 			struct IwnnLearnWork learn;
 		} conv;
 		struct {
@@ -495,7 +502,7 @@ int IwnnExtDicLoadSections(void *work, struct IwnnDicFileHandle *handle,
 int IwnnExtDicReadRaw(struct IwnnDicFileHandle *handle, uint32_t offset,
 		      uint32_t size, void *dst);
 int IwnnExtDicGetCachePtr(struct IwnnDicFileHandle *handle, uint32_t sectionIdx,
-			  uint32_t offset, uint32_t size, void **outPtr);
+			  uint32_t offset, uint32_t size, void **outPtr, int cacheSlot);
 
 /* Word / dic management (iwnn_dic.c) */
 int IwnnResetSearchCursor(struct IwnnSearchCursor *cursor);
@@ -571,7 +578,7 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		     struct IwnnWordStem *stem, uint8_t opFlag, uint16_t dicIdx);
 int IwnnRomGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnRomGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
-int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordStem *dst);
+int IwnnRomSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord);
 int IwnnGijiGetStroke(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnGijiGetCand(const struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes);
 int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord);
@@ -583,9 +590,9 @@ int IwnnExtClearCache(struct IwnnClassState *state, void *handle, void *addMem);
 int IwnnExtDeleteWord(struct IwnnClassState *state, struct IwnnSearchLoc *loc);
 int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		   const void *wordParam, uint16_t dicIdx);
-int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWordStem *stem,
+int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWord *word,
 			  const int16_t *extra);
-int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordStem *dst);
+int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dst);
 int IwnnLearnNormalizeScore(struct IwnnClassState *state, int score);
 struct IwnnLearnEntry *IwnnLearnGetHistory(struct IwnnClassState *state, int idx);
 uint8_t *IwnnLearnGetQueueSlot(struct IwnnClassState *state, const uint32_t *dicHeader,
@@ -626,9 +633,9 @@ int IwnnGetCandFromYomi(struct IwnnClassState *state, struct IwnnWordResult *res
 			uint16_t *dst, uint16_t maxBytes);
 int IwnnGetStrokeFromYomi(struct IwnnClassState *state, struct IwnnWordResult *res,
 			  uint16_t *dst, uint16_t maxBytes);
-int IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
-		       const struct IwnnDicSet *srcSet, uint16_t op, uint16_t yomiLen,
-		       const struct IwnnSearchOption *opt);
+void IwnnBuildSearchEnv(struct IwnnClassState *state, struct IwnnDicSet *dstSet,
+			const struct IwnnDicSet *srcSet, uint16_t op, uint16_t yomiLen,
+			const struct IwnnSearchOption *opt);
 int IwnnClassifyStringType(const uint16_t *str, uint16_t maxLen);
 int IwnnClassifyCharType(const uint16_t *ch);
 int IwnnHiraganaToKatakana(const uint16_t *src, uint16_t *dst, uint16_t maxLen);

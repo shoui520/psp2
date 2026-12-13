@@ -387,7 +387,7 @@ static inline int LookupSmallCache(struct IwnnDicFileHandle *handle, uint32_t *c
 }
 
 int IwnnExtDicGetCachePtr(struct IwnnDicFileHandle *handle, uint32_t sectionIdx,
-			  uint32_t offset, uint32_t size, void **outPtr)
+			  uint32_t offset, uint32_t size, void **outPtr, int cacheSlot)
 {
 	uint32_t *cache;
 	uint32_t alignDelta = 0;
@@ -395,6 +395,7 @@ int IwnnExtDicGetCachePtr(struct IwnnDicFileHandle *handle, uint32_t sectionIdx,
 	uint32_t bucketIdx;
 	uint32_t *bucket;
 	uint32_t toRead;
+	(void)cacheSlot;
 
 	switch (sectionIdx) {
 	case 3:

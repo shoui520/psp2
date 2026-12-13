@@ -43,11 +43,15 @@ public:
 	{
 		float t = m_opening ? m_timer->m_mapped_x : (1.0f - m_timer->m_mapped_x);
 		float inv = 1.0f - t;
-		float rate = (m_timer->m_state != paf::Timer::State_Standby)
-				     ? (m_timer->m_curr * m_timer->m_total_inv)
-				     : 0.0f;
+		float alpha = m_opening
+				      ? ((m_timer->m_state != paf::Timer::State_Standby)
+						 ? (m_timer->m_curr * m_timer->m_total_inv)
+						 : 0.0f)
+				      : (1.0f - ((m_timer->m_state != paf::Timer::State_Standby)
+							 ? (m_timer->m_curr * m_timer->m_total_inv)
+							 : 0.0f));
 
-		m_widget->SetMetaAlpha(m_opening ? rate : (1.0f - rate));
+		m_widget->SetMetaAlpha(alpha);
 		paf::math::v4 rot(inv * -0.7f, 0.0f, 0.0f, 0.0f);
 		m_widget->SetRot(rot, 0, NULL, paf::ui::Widget::ANIM_ROT, 0, 0.0f, NULL, NULL);
 		paf::math::v4 pos(0.0f, inv * -360.0f, inv * 0.0f, 1.0f);
@@ -262,7 +266,7 @@ ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt3
 {
 	int langId = 0;
 	for (int bit = 0; bit < 64; ++bit) {
-		if (languages & 1) {
+		if ((languages & 1ULL) != 0) {
 			langId = bit + 1;
 			break;
 		}
@@ -272,39 +276,37 @@ ImeLanguageDescriptor ImeLanguageDescriptor::Build(SceUInt64 languages, SceUInt3
 	uint32_t methodBits;
 	switch (inputMethod) {
 	case 3:
-		methodBits = 3 << 20;
+		methodBits = 3u << 20;
 		break;
 	case 4:
-		methodBits = 4 << 20;
+		methodBits = 4u << 20;
 		break;
 	case 5:
-		methodBits = 5 << 20;
+		methodBits = 5u << 20;
 		break;
 	case 256:
 	case 261:
-		methodBits = 6 << 20;
+		methodBits = 6u << 20;
 		break;
 	case 259:
-		methodBits = 7 << 20;
+		methodBits = 7u << 20;
 		break;
 	case 260:
-		methodBits = 8 << 20;
+		methodBits = 8u << 20;
 		break;
 	default:
-		methodBits = (inputMethod & 0x3F) << 20;
+		methodBits = (inputMethod & 0x3Fu) << 20;
 		break;
 	}
 
-	int subModeIdx = 1;
+	uint32_t subModeIdx = 1;
 	for (int i = 0; i < 8; ++i) {
-		if ((subMode >> i) == 1)
-			subModeIdx = i + 1;
+		if ((subMode >> i) == 1u)
+			subModeIdx = static_cast<uint32_t>(i + 1);
 	}
 
-	ImeLanguageDescriptor desc;
-	desc.value = (static_cast<uint32_t>(langId & 0x3F) << 26) | methodBits |
-		     (static_cast<uint32_t>(subModeIdx) & 0xFFFFF);
-	return desc;
+	return ImeLanguageDescriptor((static_cast<uint32_t>(langId & 0x3F) << 26) | methodBits |
+				     (subModeIdx & 0xFFFFFu));
 }
 
 __attribute__((noinline)) uint32_t ImeLanguageDescriptor::GetLanguageId() const
@@ -616,9 +618,7 @@ void ImeUnit::SwitchCandidatePanel(bool show, paf::Timer *timer,
 			plane->SetPos(pos);
 			paf::math::v4 size(975.0f, 275.0f, 0.0f, 0.0f);
 			plane->SetSize(size, NULL, 0x10004);
-			paf::intrusive_ptr<paf::graph::Surface> surf =
-				ImeResource::GetInstance()->GetTexture(0xE7AA76F5u);
-			plane->SetTexture(surf, 0, 0);
+			plane->SetTexture(ImeResource::GetInstance()->GetTexture(0xE7AA76F5u));
 			plane->SetParent(plane->m_parent, NULL, 5);
 			plane->m_hit_detect_b_mode = 2;
 			plane->m_hit_detect_mode = 2;

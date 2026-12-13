@@ -255,7 +255,7 @@ int ImeIwnnCalcExtHeaderSize(struct IwnnClassWork *work, struct ImeIwnnFileHandl
 int ImeIwnnInitExtFileHandle(struct IwnnClassWork *work, struct IwnnDicFileHandle *handle,
 			     struct ImeIwnnFileHandle *fh, void *hdrBuf, int hdrSize);
 int ImeIwnnInitClass(struct IwnnClassWork *work, struct IwnnFilterConfig *param);
-void ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig *cfg);
+int ImeIwnnSetFilterConfig(struct IwnnClassWork *work, struct IwnnFilterConfig *cfg);
 int ImeIwnnSearchWord(struct IwnnClassWork *work, void *statusCallback,
 		      const uint16_t *reading, struct IwnnWordResult *outResult,
 		      const struct IwnnSearchOption *opt);

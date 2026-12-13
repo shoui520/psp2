@@ -7,7 +7,7 @@
 
 struct ImeSymbolEntry {
 	uint16_t ch[2];
-	uint8_t flags;
+	uint32_t flags : 8;
 	uint8_t used;
 	uint8_t reserved[2];
 };

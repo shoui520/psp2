@@ -6,14 +6,16 @@ struct IwnnCandDicParam {
 	struct IwnnDicSet *dicSet;
 	void *stemOrResult;
 	uint16_t *yomiStr;
-	void *resultOrWord;
+	struct IwnnWord *word;
 	uint16_t *strokeStr;
 	void *extBuf;
-	uint16_t maxBytes;
-	uint16_t dicIdx;
+	void *resultBuf;
 	void *optBuf;
+	uint16_t optLen;
+	uint16_t maxBytes;
 	uint16_t subFlag;
 	uint16_t modePad;
+	uint8_t tailPad[4];
 };
 
 static uint16_t StepUtf16Units(const uint16_t *p)
@@ -39,16 +41,14 @@ static uint32_t GetDicTypeForRes(const struct IwnnWordResult *res)
 
 static void ResetResultKeepIdx(struct IwnnWordResult *res, uint16_t wordIdx)
 {
-	IwnnResetWordResult(&res->word);
 	res->wordIdx = wordIdx;
-	res->fzkStemInfo = 0u;
-	res->fzkSubScore = 0u;
-	res->fzkTailPad = 0u;
+	IwnnResetWordResult(&res->word);
 }
 
 static void BuildSyntheticWordResult(struct IwnnWordResult *res, uint16_t *str,
 				     uint16_t len, uint16_t hinsiFront, uint16_t hinsiBack)
 {
+	res->wordIdx = 1u;
 	IwnnResetWordResult(&res->word);
 	res->wordIdx = 2049u;
 	res->stem.loc.wordPtr = str;
@@ -72,48 +72,126 @@ static void CopyDicFreqFromSet(const struct IwnnDicSet *set, void *dicHandle,
 	}
 }
 
-static inline void PrepareLookupDicSets(struct IwnnDicSet *foreSet, struct IwnnDicSet *backSet,
-				 struct IwnnDicSet *gijiSet, struct IwnnDicSet *srcSet)
+static inline void PrepareAssocDicSets(struct IwnnDicSet *foreSet, struct IwnnDicSet *backSet,
+				       struct IwnnDicSet *gijiSet, struct IwnnDicSet *srcSet)
 {
 	uint16_t i;
 
-	for (i = 0u; i < IWNN_MAX_DICS; ++i) {
-		IwnnResetDicInfo(&foreSet->dic[i]);
-		if (backSet != NULL)
-			IwnnResetDicInfo(&backSet->dic[i]);
-		IwnnResetDicInfo(&gijiSet->dic[i]);
-	}
+	foreSet->rHandle[0] = srcSet->rHandle[0];
+	backSet->rHandle[0] = srcSet->rHandle[0];
+	gijiSet->rHandle[0] = srcSet->rHandle[0];
 
 	for (i = 0u; i < IWNN_MAX_DICS; ++i) {
 		struct IwnnDicInfo *info = &srcSet->dic[i];
-		const uint32_t *hdr = (const uint32_t *)info->handle;
+		const uint32_t *hdr;
 		uint32_t dicType;
 
+		IwnnResetDicInfo(&foreSet->dic[i]);
+		IwnnResetDicInfo(&backSet->dic[i]);
+		IwnnResetDicInfo(&gijiSet->dic[i]);
+
+		hdr = (const uint32_t *)info->handle;
 		if (hdr == NULL || info->dicFreq[0].high < info->dicFreq[0].base)
 			continue;
 
-		if (info->type == IWNN_DIC_MEM_ROM)
-			dicType = 0x000E0000u;
-		else if (info->type == IWNN_DIC_MEM_RAM)
-			dicType = 0x000E0001u;
-		else if (info->type == IWNN_DIC_MEM_EXTFILE)
-			dicType = hdr[0];
-		else
-			dicType = IwnnSwap32(hdr[2]);
-
-		if (dicType == 0u || dicType == 3u || dicType == 5u || dicType == 6u ||
-		    dicType == 0x20002u || dicType == 0x50000u ||
-		    dicType == 0x000E0000u || dicType == IWNN_DIC_TYPE_COMPRESSED_LEARN ||
-		    dicType == IWNN_DIC_TYPE_COMPRESSED) {
-			if (backSet == NULL || (dicType != IWNN_DIC_TYPE_COMPRESSED &&
-			    dicType != 0x20002u && dicType != 0x20003u))
-				IwnnCopyDicInfo(&foreSet->dic[i], info, 0);
-			else
-				IwnnCopyDicInfo(&backSet->dic[i], info, 0);
-		} else if (dicType == 1u || dicType == 0x000E0001u) {
+		switch (info->type) {
+		case IWNN_DIC_MEM_ROM:
+			IwnnCopyDicInfo(&foreSet->dic[i], info, 0);
+			continue;
+		case IWNN_DIC_MEM_RAM:
 			IwnnCopyDicInfo(&gijiSet->dic[i], info, 0);
-		} else if (backSet != NULL && dicType == IWNN_DIC_TYPE_COMPRESSED) {
+			continue;
+		case IWNN_DIC_MEM_EXTFILE:
+			dicType = hdr[0];
+			break;
+		default:
+			dicType = IwnnSwap32(hdr[2]);
+			break;
+		}
+
+		switch (dicType) {
+		case 0x00000000u:
+		case 0x00000003u:
+		case 0x00000005u:
+		case 0x00000006u:
+		case 0x00020002u:
+		case 0x00020003u:
+		case 0x00050000u:
+		case 0x000E0000u:
+		case IWNN_DIC_TYPE_COMPRESSED_LEARN:
+			IwnnCopyDicInfo(&foreSet->dic[i], info, 0);
+			break;
+		case 0x00000001u:
+		case 0x000E0001u:
+			IwnnCopyDicInfo(&gijiSet->dic[i], info, 0);
+			break;
+		case IWNN_DIC_TYPE_COMPRESSED:
 			IwnnCopyDicInfo(&backSet->dic[i], info, 0);
+			break;
+		default:
+			break;
+		}
+	}
+}
+
+static inline void PrepareConvDicSets(struct IwnnClassState *state,
+				      struct IwnnDicSet *frontSet, struct IwnnDicSet *backSet,
+				      struct IwnnDicSet *srcSet)
+{
+	uint16_t i;
+
+	frontSet->rHandle[0] = srcSet->rHandle[0];
+	backSet->rHandle[0] = srcSet->rHandle[0];
+
+	for (i = 0u; i < IWNN_MAX_DICS; ++i) {
+		struct IwnnDicInfo *info = &srcSet->dic[i];
+		const uint32_t *hdr;
+		uint32_t dicType;
+
+		IwnnResetDicInfo(&frontSet->dic[i]);
+		IwnnResetDicInfo(&backSet->dic[i]);
+
+		hdr = (const uint32_t *)info->handle;
+		if (hdr == NULL || info->dicFreq[0].high < info->dicFreq[0].base)
+			continue;
+
+		switch (info->type) {
+		case IWNN_DIC_MEM_ROM:
+			IwnnCopyDicInfo(&frontSet->dic[i], info, 0);
+			continue;
+		case IWNN_DIC_MEM_RAM:
+			IwnnCopyDicInfo(&backSet->dic[i], info, 0);
+			continue;
+		case IWNN_DIC_MEM_EXTFILE:
+			dicType = hdr[0];
+			break;
+		default:
+			dicType = IwnnSwap32(hdr[2]);
+			break;
+		}
+
+		switch (dicType) {
+		case 0x00000000u:
+		case 0x00000003u:
+		case 0x00000005u:
+		case 0x00000006u:
+		case 0x00020002u:
+		case 0x00050000u:
+		case 0x000E0000u:
+		case IWNN_DIC_TYPE_COMPRESSED_LEARN:
+			IwnnCopyDicInfo(&frontSet->dic[i], info, 0);
+			break;
+		case 0x00020003u:
+		case IWNN_DIC_TYPE_COMPRESSED:
+			if (state->hdr.morphMode != 3u)
+				IwnnCopyDicInfo(&frontSet->dic[i], info, 0);
+			break;
+		case 0x00000001u:
+		case 0x000E0001u:
+			IwnnCopyDicInfo(&backSet->dic[i], info, 0);
+			break;
+		default:
+			break;
 		}
 	}
 }
@@ -123,28 +201,33 @@ static void AssocInsertSort(struct IwnnAssocHeader *assoc, int16_t idx)
 	struct IwnnStemBeamEntry cur = assoc->stems[idx];
 	uint16_t curLen = (uint16_t)(cur.lenAndState & 0x7Fu);
 	int16_t curScore = (int16_t)(cur.score - 1000);
-	uint16_t prevIdx = (idx != 0) ? (uint16_t)(idx - 1) : 0u;
-	const struct IwnnStemBeamEntry *prev = &assoc->stems[prevIdx];
-	uint16_t prevLen = (uint16_t)(prev->lenAndState & 0x7Fu);
-	int16_t prevScore = (int16_t)(prev->score - 1000);
 
-	if (idx != 0 && curLen >= prevLen && (curLen != prevLen || curScore >= prevScore)) {
-		int16_t j = (int16_t)(idx - 1);
+	if (idx != 0) {
+		const struct IwnnStemBeamEntry *prev = &assoc->stems[idx - 1];
+		uint16_t prevLen = (uint16_t)(prev->lenAndState & 0x7Fu);
+		int16_t prevScore = (int16_t)(prev->score - 1000);
 
-		while (j >= 0) {
-			struct IwnnStemBeamEntry *e = &assoc->stems[j];
-			uint16_t eLen = (uint16_t)(e->lenAndState & 0x7Fu);
-			int16_t eScore = (int16_t)(e->score - 1000);
+		if (curLen >= prevLen && (curLen != prevLen || curScore >= prevScore)) {
+			int16_t j = (int16_t)(idx - 1);
 
-			if (curLen < eLen || (curLen == eLen && curScore <= eScore)) {
-				assoc->stems[j + 1] = cur;
-				return;
+			while (j >= 0) {
+				struct IwnnStemBeamEntry *e = &assoc->stems[j];
+				uint16_t eLen = (uint16_t)(e->lenAndState & 0x7Fu);
+				int16_t eScore = (int16_t)(e->score - 1000);
+
+				if (curLen < eLen || (curLen == eLen && curScore <= eScore)) {
+					assoc->stems[j + 1] = cur;
+					return;
+				}
+				assoc->stems[j + 1] = *e;
+				--j;
 			}
-			assoc->stems[j + 1] = *e;
-			--j;
+			assoc->stems[0] = cur;
+			return;
 		}
-		assoc->stems[0] = cur;
-	} else {
+	}
+
+	{
 		uint16_t total = assoc->stemCount;
 		int16_t j = (int16_t)(idx + 1);
 
@@ -160,16 +243,16 @@ static void AssocInsertSort(struct IwnnAssocHeader *assoc, int16_t idx)
 			assoc->stems[j - 1] = *e;
 			++j;
 		}
-		assoc->stems[total] = cur;
+		assoc->stems[total - 1u] = cur;
 	}
 }
 
 static int AssocAddStem(struct IwnnAssocHeader *assoc, uint8_t replaceOnTie, uint8_t checkHinsi)
 {
 	uint16_t count = assoc->stemCount;
-	struct IwnnStemBeamEntry candidate = assoc->stems[count];
-	uint16_t candStart = (uint16_t)(candidate.posAndFlags & 0x7Fu);
-	uint16_t candEnd = (uint16_t)(candidate.lenAndState & 0x7Fu);
+	const struct IwnnStemBeamEntry *cand = &assoc->stems[count];
+	uint16_t candStart = (uint16_t)(cand->posAndFlags & 0x7Fu);
+	uint16_t candEnd = (uint16_t)(cand->lenAndState & 0x7Fu);
 	int16_t foundIdx = -1;
 	int16_t i;
 
@@ -180,8 +263,8 @@ static int AssocAddStem(struct IwnnAssocHeader *assoc, uint8_t replaceOnTie, uin
 
 		if (eEnd == candEnd) {
 			if ((!checkHinsi ||
-			     ((e->posAndFlags >> 7) == (candidate.posAndFlags >> 7) &&
-			      (e->lenAndState >> 7) == (candidate.lenAndState >> 7))) &&
+			     ((e->posAndFlags >> 7) == (cand->posAndFlags >> 7) &&
+			      (e->lenAndState >> 7) == (cand->lenAndState >> 7))) &&
 			    eStart == candStart) {
 				foundIdx = i;
 				break;
@@ -201,72 +284,53 @@ static int AssocAddStem(struct IwnnAssocHeader *assoc, uint8_t replaceOnTie, uin
 
 	{
 		struct IwnnStemBeamEntry *dst = &assoc->stems[foundIdx];
-		int32_t oldScore = (int16_t)(dst->score - 1000);
-		int32_t newScore = (int16_t)(candidate.score - 1000);
+		int32_t oldScore = (int16_t)dst->score - 1000;
+		int32_t newScore = (int16_t)cand->score - 1000;
 
 		if (oldScore < newScore || (replaceOnTie != 0 && oldScore == newScore)) {
-			*dst = candidate;
+			*dst = *cand;
 			AssocInsertSort(assoc, foundIdx);
 		}
 	}
 	return 0;
 }
 
-static struct IwnnWordResult *GetAssocResultSlot(struct IwnnAssocHeader *assoc, uint16_t idx)
-{
-	if (idx < IWNN_MAX_CAND_DEDUP)
-		return &assoc->results[idx];
-	return &assoc->extraResult;
-}
-
-static void AssocSortResults(struct IwnnAssocHeader *assoc, int16_t idx)
+static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeader *assoc, int16_t idx)
 {
 	struct IwnnWordResult tmp;
 	uint16_t tmpId;
 	int32_t curLen;
 	int32_t curScore;
 
+	(void)state;
 	if (assoc->singleResultFlag == 1u && idx == 0)
 		return;
 
-	tmp = *GetAssocResultSlot(assoc, (uint16_t)idx);
+	tmp = assoc->results[idx];
 	tmpId = assoc->resultIds[idx];
 	curLen = (tmp.stem.yomiInfo & 0x7Fu) + (tmp.fzkYomiInfo & 0x7Fu);
 	curScore = (int16_t)tmp.stem.dicScoreLow - 1000;
 
 	if (idx != 0) {
-		const struct IwnnWordResult *prev = GetAssocResultSlot(assoc, (uint16_t)(idx - 1));
+		const struct IwnnWordResult *prev = &assoc->results[idx - 1];
 		int32_t prevLen = (prev->stem.yomiInfo & 0x7Fu) + (prev->fzkYomiInfo & 0x7Fu);
 		int32_t prevScore = (int16_t)prev->stem.dicScoreLow - 1000;
 
 		if (curLen >= prevLen && (curLen != prevLen || curScore >= prevScore)) {
 			int16_t j = (int16_t)(idx - 1);
 
-			while (j >= 0 && assoc->singleResultFlag == 0u) {
-				struct IwnnWordResult *slot = GetAssocResultSlot(assoc, (uint16_t)j);
+			while ((j >= 0 && assoc->singleResultFlag == 0u) ||
+			       (j > 0 && assoc->singleResultFlag == 1u)) {
+				struct IwnnWordResult *slot = &assoc->results[j];
 				int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
 				int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
 
 				if (curLen < sLen || (curLen == sLen && curScore <= sScore)) {
-					*GetAssocResultSlot(assoc, (uint16_t)(j + 1)) = tmp;
+					assoc->results[j + 1] = tmp;
 					assoc->resultIds[j + 1] = tmpId;
 					return;
 				}
-				*GetAssocResultSlot(assoc, (uint16_t)(j + 1)) = *slot;
-				assoc->resultIds[j + 1] = assoc->resultIds[j];
-				--j;
-			}
-			while (j > 0 && assoc->singleResultFlag == 1u) {
-				struct IwnnWordResult *slot = GetAssocResultSlot(assoc, (uint16_t)j);
-				int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
-				int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
-
-				if (curLen < sLen || (curLen == sLen && curScore <= sScore)) {
-					*GetAssocResultSlot(assoc, (uint16_t)(j + 1)) = tmp;
-					assoc->resultIds[j + 1] = tmpId;
-					return;
-				}
-				*GetAssocResultSlot(assoc, (uint16_t)(j + 1)) = *slot;
+				assoc->results[j + 1] = *slot;
 				assoc->resultIds[j + 1] = assoc->resultIds[j];
 				--j;
 			}
@@ -286,22 +350,22 @@ static void AssocSortResults(struct IwnnAssocHeader *assoc, int16_t idx)
 		int16_t j = (int16_t)(idx + 1);
 
 		while ((uint16_t)j < total) {
-			struct IwnnWordResult *slot = GetAssocResultSlot(assoc, (uint16_t)j);
+			struct IwnnWordResult *slot = &assoc->results[j];
 			int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
 			int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
 
 			if (curLen > sLen || (curLen == sLen && curScore > sScore)) {
-				*GetAssocResultSlot(assoc, (uint16_t)(j - 1)) = tmp;
+				assoc->results[j - 1] = tmp;
 				assoc->resultIds[j - 1] = tmpId;
 				return;
 			}
-			*GetAssocResultSlot(assoc, (uint16_t)(j - 1)) = *slot;
+			assoc->results[j - 1] = *slot;
 			assoc->resultIds[j - 1] = assoc->resultIds[j];
 			++j;
 		}
 		if ((uint16_t)j >= total) {
-			*GetAssocResultSlot(assoc, total) = tmp;
-			assoc->resultIds[total] = tmpId;
+			assoc->results[total - 1u] = tmp;
+			assoc->resultIds[total - 1u] = tmpId;
 		}
 	}
 }
@@ -309,17 +373,19 @@ static void AssocSortResults(struct IwnnAssocHeader *assoc, int16_t idx)
 static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAssocHeader *assoc,
 				   uint8_t replaceOnTie)
 {
-	uint16_t curIdx = assoc->resultCount;
-	struct IwnnWordResult *curRes = GetAssocResultSlot(assoc, curIdx);
-	uint16_t dupId = 0u;
-	int16_t matchIdx = -2;
+	struct IwnnWordResult *curRes = &assoc->results[assoc->resultCount];
+	uint16_t curIdx;
+	uint16_t dupId;
+	int16_t matchIdx;
 	int dedupRes;
 
 	curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xFF00u) | 0x31u);
-	dedupRes = IwnnDedupCandidate(state, curRes, assoc->baseLen, &dupId);
+	curIdx = assoc->resultCount;
+	dedupRes = IwnnDedupCandidate(state, &assoc->results[curIdx], assoc->baseLen, &dupId);
 	if (dedupRes >= 0) {
 		if (dedupRes == 1) {
 			uint16_t i;
+			matchIdx = -2;
 			for (i = 0u; i < assoc->resultCount; ++i) {
 				if (assoc->resultIds[i] == dupId) {
 					matchIdx = (int16_t)i;
@@ -330,13 +396,15 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 			assoc->resultIds[curIdx] = dupId;
 			matchIdx = -1;
 		}
+	} else {
+		matchIdx = -2;
 	}
 
 	if (matchIdx == -2)
 		return 0;
 
 	if (matchIdx >= 0) {
-		struct IwnnWordResult *dstRes = GetAssocResultSlot(assoc, (uint16_t)matchIdx);
+		struct IwnnWordResult *dstRes = &assoc->results[matchIdx];
 		int32_t newScore = (int16_t)curRes->stem.dicScoreLow - 1000;
 		int32_t oldScore = (int16_t)dstRes->stem.dicScoreLow - 1000;
 
@@ -344,7 +412,7 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 			curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xF7FFu) |
 						     (dstRes->wordIdx & 0x0800u));
 			*dstRes = *curRes;
-			AssocSortResults(assoc, matchIdx);
+			AssocSortResults(state, assoc, matchIdx);
 		}
 		return 0;
 	}
@@ -352,7 +420,7 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 	{
 		uint16_t pushIdx = assoc->resultCount;
 		assoc->resultCount = (uint16_t)(pushIdx + 1u);
-		AssocSortResults(assoc, (int16_t)pushIdx);
+		AssocSortResults(state, assoc, (int16_t)pushIdx);
 		if (assoc->resultCount > IWNN_MAX_CAND_DEDUP)
 			assoc->resultCount = IWNN_MAX_CAND_DEDUP;
 		return 1;
@@ -365,56 +433,62 @@ static inline void PopAssocResult(struct IwnnAssocHeader *assoc, struct IwnnWord
 
 	*outRes = assoc->results[0];
 	for (i = 1u; i < assoc->resultCount; ++i)
-		*GetAssocResultSlot(assoc, (uint16_t)(i - 1u)) = *GetAssocResultSlot(assoc, i);
+		assoc->results[i - 1u] = assoc->results[i];
 	assoc->resultCount--;
 }
 
 static void AssocInit(struct IwnnClassState *state, struct IwnnAssocHeader *assoc)
 {
-	uint16_t i;
+	int16_t i;
 
 	assoc->readingPtr = NULL;
 	assoc->baseLen = 0u;
-	for (i = 0u; i <= 40u; ++i) {
+	for (i = 0; i <= 40; ++i) {
 		assoc->stems[i].posAndFlags = 0u;
 		assoc->stems[i].lenAndState = 0u;
 		assoc->stems[i].score = 0;
 	}
 	assoc->stemCount = 0u;
-	for (i = 0u; i < IWNN_MAX_CAND_DEDUP; ++i)
+	for (i = 0; i < IWNN_MAX_CAND_DEDUP; ++i)
 		ResetResultKeepIdx(&assoc->results[i], 1u);
 	assoc->resultCount = 0u;
 
-	for (i = 0u; i < IWNN_MAX_DICS; ++i) {
-		IwnnResetDicInfo(&assoc->foreDicSet.dic[i]);
-		IwnnResetDicInfo(&assoc->backDicSet.dic[i]);
-		IwnnResetDicInfo(&assoc->gijiDicSet.dic[i]);
+	for (i = 0; i < IWNN_MAX_DICS; ++i) {
+		assoc->foreDicSet.dic[i].addDicHeader = NULL;
+		assoc->foreDicSet.dic[i].limit = 0u;
+		assoc->foreDicSet.dic[i].handle = NULL;
+		assoc->gijiDicSet.dic[i].addDicHeader = NULL;
+		assoc->gijiDicSet.dic[i].limit = 0u;
+		assoc->gijiDicSet.dic[i].handle = NULL;
+		assoc->backDicSet.dic[i].addDicHeader = NULL;
+		assoc->backDicSet.dic[i].limit = 0u;
+		assoc->backDicSet.dic[i].handle = NULL;
 	}
-	assoc->foreDicSet.rHandle[0] = NULL;
-	assoc->foreDicSet.rHandle[1] = NULL;
-	assoc->foreDicSet.keyword = NULL;
-	assoc->foreDicSet.modeState = 0u;
 	assoc->foreDicSet.keywordBuf[0] = 0u;
 	assoc->foreDicSet.keywordBuf[1] = 0u;
-	assoc->backDicSet.rHandle[0] = NULL;
-	assoc->backDicSet.rHandle[1] = NULL;
-	assoc->backDicSet.keyword = NULL;
-	assoc->backDicSet.modeState = 0u;
-	assoc->backDicSet.keywordBuf[0] = 0u;
-	assoc->backDicSet.keywordBuf[1] = 0u;
-	assoc->gijiDicSet.rHandle[0] = NULL;
-	assoc->gijiDicSet.rHandle[1] = NULL;
-	assoc->gijiDicSet.keyword = NULL;
-	assoc->gijiDicSet.modeState = 0u;
+	assoc->foreDicSet.modeState = 0u;
 	assoc->gijiDicSet.keywordBuf[0] = 0u;
 	assoc->gijiDicSet.keywordBuf[1] = 0u;
+	assoc->gijiDicSet.modeState = 0u;
+	assoc->backDicSet.keywordBuf[0] = 0u;
+	assoc->backDicSet.keywordBuf[1] = 0u;
+	assoc->backDicSet.modeState = 0u;
+	assoc->backDicSet.rHandle[0] = NULL;
+	assoc->backDicSet.rHandle[1] = NULL;
+	assoc->foreDicSet.rHandle[0] = NULL;
+	assoc->foreDicSet.rHandle[1] = NULL;
+	assoc->gijiDicSet.rHandle[0] = NULL;
+	assoc->gijiDicSet.rHandle[1] = NULL;
+	assoc->backDicSet.keyword = NULL;
+	assoc->foreDicSet.keyword = NULL;
+	assoc->gijiDicSet.keyword = NULL;
 
 	assoc->workDicSet = NULL;
 	assoc->yomiPtr = 0u;
 	assoc->singleResultFlag = 0u;
 	assoc->searchPhase = 0u;
 	assoc->branches = state->arena.assoc.branches;
-	for (i = 0u; i < 40u; ++i)
+	for (i = 0; i < 40; ++i)
 		state->arena.assoc.branches[i].cursorSlot = &state->arena.assoc.cursorSlots[i];
 }
 
@@ -427,12 +501,11 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 	if (assoc->searchPhase == 0u) {
 		const uint8_t *ruleDic = (const uint8_t *)assoc->workDicSet->rHandle[0];
 		uint32_t rowPtr = 0u;
-		uint16_t pos = 1u;
-		uint16_t startCh;
+		uint16_t pos;
 
 		state->arena.assoc.activeBranchCount = 0u;
-		IwnnRuleGetConnectRow(ruleDic, assoc->posNumBack, 0u, &rowPtr);
-		startCh = StepUtf16Units(assoc->readingPtr);
+		IwnnRuleGetConnectRow(ruleDic, assoc->posSymBack, 0u, &rowPtr);
+		pos = StepUtf16Units(assoc->readingPtr);
 
 		while (pos <= assoc->baseLen) {
 			uint16_t brIdx = state->arena.assoc.activeBranchCount;
@@ -443,14 +516,14 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 			slot->key.operation = 0u;
 			slot->key.mode = 0u;
 			slot->key.dicSet = &assoc->backDicSet;
-			IwnnResetSearchKey(&slot->key);
-			slot->key.dicSet = &assoc->backDicSet;
-			slot->key.gijiHinsi = (void *)(uintptr_t)rowPtr;
-			slot->key.hinsiBack = (void *)(uintptr_t)assoc->frontLimit;
-			slot->key.hinsiBackFlag = assoc->posNumBack;
-			slot->key.hinsiBackSize = 0u;
-			slot->key.extLen = assoc->backLimit;
-			slot->key.yomiReserve = 0u;
+			slot->key.hinsiFore = (void *)(uintptr_t)rowPtr;
+			slot->key.hinsiForeSize = assoc->frontLimit;
+			slot->key.hinsiForeFlag = 0u;
+			slot->key.hinsiBack = NULL;
+			slot->key.hinsiBackSize = assoc->backLimit;
+			slot->key.hinsiBackFlag = 0u;
+			slot->key.gijiHinsi = NULL;
+			slot->key.extLen = 0u;
 			slot->key.reading = assoc->readingPtr;
 			slot->key.readingLen = pos;
 			slot->key.kanji = NULL;
@@ -460,37 +533,53 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 			initErr = IwnnEnumInit(state, &slot->key, 1u, dummyStatus);
 			if (initErr < 0)
 				return initErr;
-			if (initErr != 0) {
-				struct IwnnWordResult word;
+			br->activeFlag = (initErr != 0) ? 1u : 0u;
+			if (br->activeFlag != 0u) {
 				int nextRes;
 
-				br->activeFlag = 1u;
 				for (;;) {
+					struct IwnnWordResult word;
+					uint16_t yomiSum;
+
 					nextRes = IwnnNextWordSearch(state, &slot->key, &word, 1u);
 					if (nextRes <= 0)
 						break;
-					br->candidates[1] = word;
-					if ((word.stem.yomiInfo & 0x7Fu) <= 40u) {
-						uint16_t hinsiBack = (uint16_t)(word.stem.stemInfo >> 7);
-						uint32_t rowAddr = 0u;
-						uint16_t fzkPos = assoc->posSym;
+					br->candidates[0] = word;
+					yomiSum = (uint16_t)(word.stem.yomiInfo & 0x7Fu);
+					if (yomiSum <= 40u) {
+						struct IwnnDicFreq dicFreq = { 0u, 0u };
+						uint8_t subTotal;
+						uint8_t s;
 
-						if (word.fzkFlags == 0u ||
-						    (hinsiBack != 0u && fzkPos != 0u &&
-						     assoc->frontLimit >= fzkPos &&
-						     assoc->backLimit >= hinsiBack &&
-						     (IwnnRuleGetConnectRow(ruleDic, hinsiBack, 0u, &rowAddr),
-						      TestConnectBit((const uint8_t *)(uintptr_t)rowAddr, fzkPos)))) {
-							br->candIdx = 1u;
-							break;
+						CopyDicFreqFromSet(assoc->workDicSet, word.stem.dicData, &dicFreq);
+						subTotal = (uint8_t)(word.stem.depth >> 4);
+						br->candIdx = subTotal;
+						s = 1u;
+						while (s < subTotal) {
+							struct IwnnWordResult nextSub;
+							int subErr = IwnnBuildSubResult(state, &word, &nextSub, &dicFreq);
+							if (subErr < 0)
+								return subErr;
+							yomiSum = (uint16_t)(yomiSum + (nextSub.stem.yomiInfo & 0x7Fu));
+							if (yomiSum > 40u) {
+								br->candIdx = s;
+								br->candidates[0].stem.depth = (uint8_t)((s & 0xFu) << 4);
+								subTotal = s;
+								break;
+							}
+							br->candidates[s] = nextSub;
+							word = nextSub;
+							subTotal = br->candIdx;
+							++s;
 						}
+						if (s == subTotal)
+							break;
 					}
 				}
 				if (nextRes < 0)
 					return nextRes;
-				if (nextRes == 0)
-					br->activeFlag = 0u;
-				state->arena.assoc.activeBranchCount++;
+				if (nextRes != 0)
+					state->arena.assoc.activeBranchCount++;
 			} else if (dummyStatus[0] == 1u) {
 				break;
 			}
@@ -513,7 +602,7 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 				struct IwnnAssocBranchInfo *br = &assoc->branches[b];
 
 				if (br->activeFlag != 0u) {
-					int32_t sc = (int16_t)br->candidates[br->candIdx].stem.dicScoreLow - 1000;
+					int32_t sc = (int16_t)br->candidates[br->candIdx - 1u].stem.dicScoreLow - 1000;
 					if (foundAny != 0u || bestScore < sc) {
 						bestScore = sc;
 						bestIdx = b;
@@ -529,13 +618,12 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 
 			{
 				struct IwnnAssocBranchInfo *bestBr = &assoc->branches[bestIdx];
-				uint16_t nextIdx;
 				uint16_t stemIdx;
+				int nextRes;
 
 				for (stemIdx = 0u; stemIdx < assoc->stemCount; ++stemIdx) {
 					const struct IwnnStemBeamEntry *st = &assoc->stems[stemIdx];
 					uint16_t stemSpan = (uint16_t)((st->lenAndState & 0x7Fu) - (st->posAndFlags & 0x7Fu));
-					struct IwnnWordResult *fzkSrc = &bestBr->candidates[bestBr->candIdx];
 					uint16_t matchPos = 0u;
 					uint16_t sumLen = 0u;
 					uint16_t k;
@@ -550,13 +638,14 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 						continue;
 
 					{
+						struct IwnnWordResult *matchCand = &bestBr->candidates[matchPos];
 						uint16_t leftHinsi = (uint16_t)(st->posAndFlags >> 7);
-						uint16_t rightHinsi = (uint16_t)(fzkSrc->stem.stemInfo >> 7);
+						uint16_t rightHinsi = (uint16_t)(matchCand->stem.stemInfo >> 7);
 						uint32_t rowAddr = 0u;
 						int canConnect = 0;
 
 						if (leftHinsi != 0u) {
-							if (rightHinsi != 0u &&
+							if (ruleDic != NULL && rightHinsi != 0u &&
 							    assoc->frontLimit >= leftHinsi &&
 							    assoc->backLimit >= rightHinsi) {
 								IwnnRuleGetConnectRow(ruleDic, rightHinsi, 0u, &rowAddr);
@@ -564,7 +653,7 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 							}
 						} else {
 							uint16_t bosPos = assoc->posEos;
-							if (rightHinsi != 0u && bosPos != 0u &&
+							if (ruleDic != NULL && rightHinsi != 0u && bosPos != 0u &&
 							    assoc->frontLimit >= bosPos &&
 							    assoc->backLimit >= rightHinsi) {
 								IwnnRuleGetConnectRow(ruleDic, rightHinsi, 0u, &rowAddr);
@@ -573,35 +662,39 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 						}
 
 						if (canConnect) {
-							struct IwnnWordResult *dst =
-								GetAssocResultSlot(assoc, assoc->resultCount);
-							int32_t fzkScore = (int16_t)bestBr->candidates[1].stem.dicScoreLow;
-							uint16_t fzkYomi = 0u;
-							uint16_t fzkSub = 0u;
+							struct IwnnWordResult *dst = &assoc->results[assoc->resultCount];
+							int32_t fzkScore = (int16_t)bestBr->candidates[0].stem.dicScoreLow;
+							uint16_t stemAdd = 0u;
+							uint16_t fzkSub;
 							uint8_t step;
 
-							*dst = bestBr->candidates[1];
-							dst->wordIdx = (uint16_t)((bestBr->candidates[1].wordIdx & 0xFFF0u) | 1u);
+							*dst = bestBr->candidates[0];
+							dst->wordIdx = (uint16_t)((bestBr->candidates[0].wordIdx & 0xFFF0u) | 1u);
+							dst->stem.loc.wordPtr = assoc->readingPtr;
+							dst->stem.depth = (uint8_t)(((matchPos + 1u) & 0xFu) << 4);
 							dst->stem.yomiInfo = (uint16_t)((dst->stem.yomiInfo & 0xFF80u) |
 											(stemSpan & 0x7Fu));
-							dst->fzkFlags = (uint8_t)((dst->fzkFlags & 0x0Fu) |
-										  (((matchPos + 1u) & 0xFu) << 4));
+							dst->stem.dicScoreLow = (uint16_t)(int16_t)fzkScore;
 							dst->fzkYomiInfo = (uint16_t)((dst->fzkYomiInfo & 0xFF80u) |
-										      (st->posAndFlags & 0x7Fu) |
+										      (st->posAndFlags & 0x7Fu));
+							dst->fzkStemInfo = (uint16_t)((dst->fzkStemInfo & 0xFF80u) |
+										      (st->posAndFlags & 0x7Fu));
+							dst->fzkYomiInfo = (uint16_t)((dst->fzkYomiInfo & 0x007Fu) |
 										      (st->posAndFlags & 0xFF80u));
 							dst->fzkStemInfo = (uint16_t)((dst->fzkStemInfo & 0x007Fu) |
 										      (st->lenAndState & 0xFF80u));
 
 							for (step = 0u; step < (uint8_t)matchPos; ++step) {
-								int32_t sc = (int16_t)bestBr->candidates[step + 2u].stem.dicScoreLow;
-								fzkYomi = (uint16_t)(fzkYomi + (bestBr->candidates[step + 2u].stem.yomiInfo & 0x7Fu));
-								if (fzkScore < sc)
+								int32_t sc = (int16_t)bestBr->candidates[step + 1u].stem.dicScoreLow;
+								stemAdd = (uint16_t)(stemAdd + (bestBr->candidates[step + 1u].stem.stemInfo & 0x7Fu));
+								if (fzkScore < sc) {
+									dst->stem.dicScoreLow = (uint16_t)(int16_t)sc;
 									fzkScore = sc;
+								}
 							}
-							dst->stem.dicScoreLow = (uint16_t)(int16_t)fzkScore;
-							fzkSub = (uint16_t)(((dst->stem.stemInfo & 0x7Fu) + fzkYomi) & 0x7Fu);
+							fzkSub = (uint16_t)(((dst->stem.stemInfo & 0x7Fu) + stemAdd) & 0x7Fu);
 							dst->stem.stemInfo = (uint16_t)(fzkSub |
-											(bestBr->candidates[matchPos + 1u].stem.stemInfo & 0xFF80u));
+											(bestBr->candidates[matchPos].stem.stemInfo & 0xFF80u));
 
 							if ((fzkSub + (dst->fzkStemInfo & 0x7Fu)) <= 40u) {
 								if (state->filter.charFilter != NULL) {
@@ -619,43 +712,58 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 					}
 				}
 
-				nextIdx = (uint16_t)(bestBr->candIdx + 1u);
-				if (nextIdx >= 6u) {
-					bestBr->activeFlag = 0u;
-				} else {
-					int nextRes = 0;
-					bestBr->candIdx = (uint8_t)nextIdx;
-					for (;;) {
-						struct IwnnWordResult word;
-						nextRes = IwnnNextWordSearch(state, &bestBr->cursorSlot->key, &word, 1u);
-						if (nextRes <= 0)
-							break;
-						bestBr->candidates[nextIdx] = word;
-						if ((word.stem.yomiInfo & 0x7Fu) <= 40u) {
-							uint16_t hinsiBack = (uint16_t)(word.stem.stemInfo >> 7);
-							uint32_t rowAddr = 0u;
-							if (word.fzkFlags == 0u ||
-							    (hinsiBack != 0u && assoc->posSym != 0u &&
-							     assoc->frontLimit >= assoc->posSym &&
-							     assoc->backLimit >= hinsiBack &&
-							     (IwnnRuleGetConnectRow(ruleDic, hinsiBack, 0u, &rowAddr),
-							      TestConnectBit((const uint8_t *)(uintptr_t)rowAddr, assoc->posSym)))) {
+				bestBr->candIdx = 0u;
+				for (;;) {
+					struct IwnnWordResult word;
+					uint16_t yomiSum;
+
+					nextRes = IwnnNextWordSearch(state, &bestBr->cursorSlot->key, &word, 1u);
+					if (nextRes <= 0)
+						break;
+					bestBr->candidates[0] = word;
+					yomiSum = (uint16_t)(word.stem.yomiInfo & 0x7Fu);
+					if (yomiSum <= 40u) {
+						struct IwnnDicFreq dicFreq = { 0u, 0u };
+						uint8_t subTotal;
+						uint8_t s;
+
+						CopyDicFreqFromSet(assoc->workDicSet, word.stem.dicData, &dicFreq);
+						subTotal = (uint8_t)(word.stem.depth >> 4);
+						bestBr->candIdx = subTotal;
+						s = 1u;
+						while (s < subTotal) {
+							struct IwnnWordResult nextSub;
+							int subErr = IwnnBuildSubResult(state, &word, &nextSub, &dicFreq);
+							if (subErr < 0)
+								return subErr;
+							yomiSum = (uint16_t)(yomiSum + (nextSub.stem.yomiInfo & 0x7Fu));
+							if (yomiSum > 40u) {
+								bestBr->candIdx = s;
+								bestBr->candidates[0].stem.depth = (uint8_t)((s & 0xFu) << 4);
+								subTotal = s;
 								break;
 							}
+							bestBr->candidates[s] = nextSub;
+							word = nextSub;
+							subTotal = bestBr->candIdx;
+							++s;
 						}
+						if (s == subTotal)
+							break;
 					}
-					if (nextRes < 0)
-						return nextRes;
-					if (nextRes == 0)
-						bestBr->activeFlag = 0u;
 				}
+				if (nextRes < 0)
+					return nextRes;
+				if (nextRes == 0)
+					bestBr->activeFlag = 0u;
 			}
 		}
 		if (outRes != NULL && assoc->resultCount != 0u) {
 			PopAssocResult(assoc, outRes);
 			return 1;
 		}
-		return pushed;
+		if (assoc->searchPhase == 1u)
+			return pushed;
 	}
 
 	if (assoc->searchPhase == 2u) {
@@ -664,12 +772,11 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 		uint16_t stemIdx;
 
 		state->arena.assoc.activeBranchCount = 0u;
-		IwnnRuleGetConnectRow(ruleDic, assoc->posNumBack, 0u, &rowPtr);
+		IwnnRuleGetConnectRow(ruleDic, assoc->posSymBack, 0u, &rowPtr);
 
 		for (stemIdx = 0u; stemIdx < assoc->stemCount; ++stemIdx) {
 			const struct IwnnStemBeamEntry *st = &assoc->stems[stemIdx];
-			struct IwnnAssocBranchInfo *br =
-				&assoc->branches[state->arena.assoc.activeBranchCount];
+			struct IwnnAssocBranchInfo *br = &assoc->branches[stemIdx];
 			struct IwnnAssocCursorSlot *slot = br->cursorSlot;
 			uint16_t stemHinsi = (uint16_t)(st->posAndFlags >> 7);
 			uint16_t len = (uint16_t)((st->lenAndState & 0x7Fu) - (st->posAndFlags & 0x7Fu));
@@ -678,18 +785,17 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 
 			slot->key.operation = 0u;
 			slot->key.mode = 0u;
-			slot->key.dicSet = &assoc->gijiDicSet;
-			IwnnResetSearchKey(&slot->key);
-			slot->key.dicSet = &assoc->gijiDicSet;
-			slot->key.gijiHinsi = (void *)(uintptr_t)rowPtr;
-			slot->key.hinsiBack = (void *)(uintptr_t)assoc->frontLimit;
-			slot->key.hinsiBackFlag = assoc->posNumBack;
-			slot->key.hinsiBackSize = 0u;
+			slot->key.dicSet = &assoc->foreDicSet;
+			slot->key.hinsiFore = (void *)(uintptr_t)rowPtr;
+			slot->key.hinsiForeSize = assoc->frontLimit;
+			slot->key.hinsiForeFlag = 0u;
 			IwnnRuleGetConnectRow(ruleDic, (stemHinsi != 0u) ? stemHinsi : assoc->posEos,
 					      1u, &hinsiRow);
-			slot->key.hinsiFore = (void *)(uintptr_t)hinsiRow;
-			slot->key.extLen = assoc->backLimit;
-			slot->key.yomiReserve = 0u;
+			slot->key.hinsiBack = (void *)(uintptr_t)hinsiRow;
+			slot->key.hinsiBackSize = assoc->backLimit;
+			slot->key.hinsiBackFlag = 0u;
+			slot->key.gijiHinsi = NULL;
+			slot->key.extLen = 0u;
 			slot->key.reading = assoc->readingPtr;
 			slot->key.readingLen = len;
 			slot->key.kanji = NULL;
@@ -699,9 +805,10 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 			initErr = IwnnEnumInit(state, &slot->key, 1u, dummyStatus);
 			if (initErr < 0)
 				return initErr;
-			if (initErr != 0) {
+			br->activeFlag = (initErr != 0) ? 1u : 0u;
+			if (br->activeFlag != 0u) {
 				int nextRes;
-				br->activeFlag = 1u;
+
 				for (;;) {
 					struct IwnnWordResult word;
 					nextRes = IwnnNextWordSearch(state, &slot->key, &word, 1u);
@@ -712,13 +819,13 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 						uint16_t wordHinsi = (uint16_t)(word.stem.stemInfo >> 7);
 						uint32_t rowAddr = 0u;
 
-						if (word.fzkFlags == 0u ||
-						    (wordHinsi != 0u && stemHinsi != 0u &&
+						if (slot->key.endByte == 0u ||
+						    (ruleDic != NULL && wordHinsi != 0u && stemHinsi != 0u &&
 						     assoc->frontLimit >= stemHinsi &&
 						     assoc->backLimit >= wordHinsi &&
 						     (IwnnRuleGetConnectRow(ruleDic, wordHinsi, 0u, &rowAddr),
 						      TestConnectBit((const uint8_t *)(uintptr_t)rowAddr, stemHinsi)))) {
-							br->candIdx = 0u;
+							br->candIdx = 1u;
 							break;
 						}
 					}
@@ -727,8 +834,8 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 					return nextRes;
 				if (nextRes == 0)
 					br->activeFlag = 0u;
-				state->arena.assoc.activeBranchCount++;
 			}
+			state->arena.assoc.activeBranchCount++;
 		}
 		assoc->searchPhase = 3u;
 	}
@@ -744,7 +851,7 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 			for (b = 0u; b < brCount; ++b) {
 				struct IwnnAssocBranchInfo *br = &assoc->branches[b];
 				if (br->activeFlag != 0u) {
-					int32_t sc = (int16_t)br->candidates[br->candIdx].stem.dicScoreLow - 1000;
+					int32_t sc = (int16_t)br->candidates[br->candIdx - 1u].stem.dicScoreLow - 1000;
 					if (foundAny != 0u || bestScore < sc) {
 						bestScore = sc;
 						bestIdx = b;
@@ -760,14 +867,18 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 			{
 				struct IwnnAssocBranchInfo *bestBr = &assoc->branches[bestIdx];
 				const struct IwnnStemBeamEntry *st = &assoc->stems[bestIdx];
-				struct IwnnWordResult *dst = GetAssocResultSlot(assoc, assoc->resultCount);
+				struct IwnnWordResult *dst = &assoc->results[assoc->resultCount];
 				const uint8_t *ruleDic = (const uint8_t *)assoc->workDicSet->rHandle[0];
 				int nextRes;
 
 				*dst = bestBr->candidates[0];
 				dst->wordIdx = (uint16_t)((bestBr->candidates[0].wordIdx & 0xFFF0u) | 1u);
+				dst->stem.loc.wordPtr = assoc->readingPtr;
 				dst->fzkYomiInfo = (uint16_t)((dst->fzkYomiInfo & 0xFF80u) |
-							      (st->posAndFlags & 0x7Fu) |
+							      (st->posAndFlags & 0x7Fu));
+				dst->fzkStemInfo = (uint16_t)((dst->fzkStemInfo & 0xFF80u) |
+							      (st->posAndFlags & 0x7Fu));
+				dst->fzkYomiInfo = (uint16_t)((dst->fzkYomiInfo & 0x007Fu) |
 							      (st->posAndFlags & 0xFF80u));
 				dst->fzkStemInfo = (uint16_t)((dst->fzkStemInfo & 0x007Fu) |
 							      (st->lenAndState & 0xFF80u));
@@ -785,6 +896,7 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 					}
 				}
 
+				bestBr->candIdx = 0u;
 				for (;;) {
 					struct IwnnWordResult word;
 					nextRes = IwnnNextWordSearch(state, &bestBr->cursorSlot->key, &word, 1u);
@@ -795,12 +907,13 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 						uint16_t leftHinsi = (uint16_t)(st->posAndFlags >> 7);
 						uint16_t rightHinsi = (uint16_t)(word.stem.stemInfo >> 7);
 						uint32_t rowAddr = 0u;
-						if (word.fzkFlags == 0u ||
-						    (leftHinsi != 0u && rightHinsi != 0u &&
+						if (bestBr->cursorSlot->key.endByte == 0u ||
+						    (ruleDic != NULL && leftHinsi != 0u && rightHinsi != 0u &&
 						     assoc->frontLimit >= leftHinsi &&
 						     assoc->backLimit >= rightHinsi &&
 						     (IwnnRuleGetConnectRow(ruleDic, rightHinsi, 0u, &rowAddr),
 						      TestConnectBit((const uint8_t *)(uintptr_t)rowAddr, leftHinsi)))) {
+							bestBr->candIdx = 1u;
 							break;
 						}
 					}
@@ -815,7 +928,8 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 			PopAssocResult(assoc, outRes);
 			return 1;
 		}
-		return pushed;
+		if (assoc->searchPhase == 3u)
+			return pushed;
 	}
 
 	if (outRes != NULL && assoc->resultCount != 0u) {
@@ -828,17 +942,16 @@ static int AssocExpandOrPop(struct IwnnClassState *state, struct IwnnAssocHeader
 static int AssocBuildStemLattice(struct IwnnClassState *state, struct IwnnAssocHeader *assoc)
 {
 	const uint8_t *ruleDic = (const uint8_t *)assoc->workDicSet->rHandle[0];
-	struct IwnnSearchKey key;
-	struct IwnnSearchCursor cursors[IWNN_MAX_DICS];
+	struct IwnnAssocCursorSlot slot;
 	uint8_t dummyStatus[4];
 	int16_t maxEnd = 0;
 
-	(void)cursors;
-	IwnnResetSearchKey(&key);
-	key.operation = 0u;
-	key.dicSet = &assoc->foreDicSet;
-	key.hinsiBackFlag = assoc->backLimit;
-	key.yomiReserve = 1u;
+	IwnnResetSearchKey(&slot.key);
+	slot.key.operation = 0u;
+	slot.key.mode = 0u;
+	slot.key.dicSet = &assoc->gijiDicSet;
+	slot.key.hinsiForeSize = assoc->frontLimit;
+	slot.key.hinsiForeFlag = 1u;
 
 	for (;;) {
 		int16_t startPos = -1;
@@ -873,55 +986,58 @@ static int AssocBuildStemLattice(struct IwnnClassState *state, struct IwnnAssocH
 			while (endPos <= assoc->baseLen) {
 				if (endPos != (uint16_t)startPos) {
 					int initRes;
-					key.reading = &assoc->readingPtr[startPos];
-					key.readingLen = (uint16_t)(endPos - (uint16_t)startPos);
-					initRes = IwnnEnumInit(state, &key, 1u, dummyStatus);
+					slot.key.reading = &assoc->readingPtr[startPos];
+					slot.key.readingLen = (uint16_t)(endPos - (uint16_t)startPos);
+					initRes = IwnnEnumInit(state, &slot.key, 1u, dummyStatus);
 					if (initRes < 0)
 						return initRes;
 					if (initRes != 0) {
-						while (stemCursor < assoc->stemCount &&
-						       (assoc->stems[stemCursor].lenAndState & 0x7Fu) == (uint16_t)startPos) {
-							struct IwnnSearchKey workKey;
+						uint16_t cur = stemCursor;
+						while (cur < assoc->stemCount &&
+						       (assoc->stems[cur].lenAndState & 0x7Fu) == (uint16_t)startPos) {
+							struct IwnnAssocCursorSlot workSlot = slot;
 							struct IwnnWordResult word;
 							int nextRes;
 
-							workKey = key;
-							while ((nextRes = IwnnNextWordSearch(state, &workKey, &word, 1u)) > 0) {
-								struct IwnnStemBeamEntry st = assoc->stems[stemCursor];
+							while ((nextRes = IwnnNextWordSearch(state, &workSlot.key, &word, 1u)) > 0) {
+								const struct IwnnStemBeamEntry *st = &assoc->stems[cur];
 								uint16_t wordHinsi = (uint16_t)(word.stem.yomiInfo >> 7);
-								uint16_t prevHinsi = (uint16_t)(st.lenAndState >> 7);
+								uint16_t prevHinsi = (uint16_t)(st->lenAndState >> 7);
 								uint32_t rowAddr = 0u;
-								int ok = ((st.posAndFlags & 0x7Fu) == 0u);
+								int ok = ((st->posAndFlags & 0x7Fu) == 0u);
 
-								if (!ok && wordHinsi != 0u && prevHinsi != 0u &&
+								if (!ok && ruleDic != NULL &&
+								    wordHinsi != 0u && prevHinsi != 0u &&
 								    assoc->frontLimit >= wordHinsi &&
 								    assoc->backLimit >= prevHinsi) {
 									IwnnRuleGetConnectRow(ruleDic, prevHinsi, 0u, &rowAddr);
 									ok = TestConnectBit((const uint8_t *)(uintptr_t)rowAddr, wordHinsi);
 								}
 								if (ok &&
-								    ((st.lenAndState & 0x7Fu) + (word.stem.stemInfo & 0x7Fu)) <= 40u) {
+								    ((st->lenAndState & 0x7Fu) + (word.stem.stemInfo & 0x7Fu)) <= 40u) {
 									struct IwnnStemBeamEntry *nextSt =
 										&assoc->stems[assoc->stemCount];
-									uint16_t newPos = st.posAndFlags;
+									uint16_t newPos = st->posAndFlags;
 
+									*nextSt = *st;
 									if ((newPos & 0x7Fu) == 0u)
 										newPos = (uint16_t)((word.stem.yomiInfo & 0xFF80u) | (newPos & 0x7Fu));
 									nextSt->posAndFlags = (uint16_t)((newPos & 0xFF80u) |
 													 (((newPos & 0x7Fu) + (uint8_t)(endPos - startPos)) & 0x7Fu));
-									nextSt->lenAndState = (uint16_t)((((st.lenAndState & 0x7Fu) + (endPos - startPos)) & 0x7Fu) |
+									nextSt->lenAndState = (uint16_t)((((st->lenAndState & 0x7Fu) + (endPos - startPos)) & 0x7Fu) |
 													 (word.stem.stemInfo & 0xFF80u));
-									nextSt->score = (int16_t)(st.score + (int16_t)word.stem.dicScoreLow);
+									nextSt->score = (int16_t)(st->score + (int16_t)word.stem.dicScoreLow);
 									if (AssocAddStem(assoc, 0u, 1u) > 0) {
+										++cur;
 										++stemCursor;
-										if (stemCursor >= assoc->stemCount)
+										if (cur >= assoc->stemCount)
 											break;
 									}
 								}
 							}
 							if (nextRes < 0)
 								return nextRes;
-							++stemCursor;
+							++cur;
 						}
 					} else if (dummyStatus[0] == 1u) {
 						break;
@@ -942,7 +1058,7 @@ static int AssocBuildStemLattice(struct IwnnClassState *state, struct IwnnAssocH
 			uint32_t rowAddr = 0u;
 			int keep = ((cur->posAndFlags & 0x7Fu) == 0u);
 
-			if (!keep && hinsi != 0u && assoc->posEos != 0u &&
+			if (!keep && ruleDic != NULL && hinsi != 0u && assoc->posEos != 0u &&
 			    assoc->frontLimit >= assoc->posEos &&
 			    assoc->backLimit >= hinsi) {
 				IwnnRuleGetConnectRow(ruleDic, hinsi, 0u, &rowAddr);
@@ -967,14 +1083,16 @@ static int AssocNextCandidate(struct IwnnClassState *state, struct IwnnAssocHead
 			      struct IwnnWordResult *outRes)
 {
 	if (assoc->searchPhase == 0u) {
-		const uint16_t *ruleDic = (const uint16_t *)assoc->workDicSet->rHandle[0];
+		const uint16_t *ruleDic;
 		uint16_t step;
 		int charCount;
 		int skipCount = 0;
 		uint16_t pos;
+		int err;
 
-		PrepareLookupDicSets(&assoc->foreDicSet, &assoc->backDicSet,
-				     &assoc->gijiDicSet, assoc->workDicSet);
+		PrepareAssocDicSets(&assoc->foreDicSet, &assoc->backDicSet,
+				    &assoc->gijiDicSet, assoc->workDicSet);
+		ruleDic = (const uint16_t *)assoc->workDicSet->rHandle[0];
 		if (ruleDic == NULL)
 			return IWNN_MAKE_ERR(0x08, 0x07);
 
@@ -1005,30 +1123,27 @@ static int AssocNextCandidate(struct IwnnClassState *state, struct IwnnAssocHead
 			} else {
 				struct IwnnStemBeamEntry *st = &assoc->stems[assoc->stemCount];
 				st->posAndFlags = 0u;
-				st->lenAndState = (uint16_t)(step & 0x7Fu);
 				st->score = 0;
+				st->lenAndState = (uint16_t)(step & 0x7Fu);
 				AssocAddStem(assoc, 1u, 0u);
 			}
 			step = (uint16_t)(step + StepUtf16Units(&assoc->readingPtr[step]));
 		}
 
-		if (AssocBuildStemLattice(state, assoc) < 0)
-			return -1;
+		err = AssocBuildStemLattice(state, assoc);
+		if (err < 0)
+			return err;
 	}
 
 	if (assoc->singleResultFlag != 0u && outRes == NULL) {
-		struct IwnnWordResult lastRes;
-		uint16_t dupId = 0u;
 		int err;
 
-		lastRes = *(const struct IwnnWordResult *)(uintptr_t)assoc->yomiPtr;
-		assoc->results[0] = lastRes;
+		assoc->results[0] = *(const struct IwnnWordResult *)(uintptr_t)assoc->yomiPtr;
 		assoc->results[0].wordIdx = (uint16_t)((assoc->results[0].wordIdx & 0xFF00u) | 0x31u);
 		assoc->resultCount = 1u;
-		err = IwnnDedupCandidate(state, &assoc->results[0], assoc->baseLen, &dupId);
+		err = IwnnDedupCandidate(state, &assoc->results[0], assoc->baseLen, &assoc->resultIds[0]);
 		if (err < 0)
 			return err;
-		assoc->resultIds[0] = dupId;
 	}
 	return AssocExpandOrPop(state, assoc, outRes);
 }
@@ -1042,24 +1157,24 @@ int IwnnAssocSearch(struct IwnnClassState *state, struct IwnnDicSet *dicSet,
 		return IWNN_MAKE_ERR(0x00, 0x33);
 	if (outRes == NULL)
 		return IWNN_MAKE_ERR(0x05, 0x33);
-	if (seedRes != NULL) {
-		AssocInit(state, assoc);
-		assoc->workDicSet = dicSet;
-		assoc->readingPtr = (uint16_t *)seedRes->stem.loc.wordPtr;
-		assoc->baseLen = (uint16_t)((seedRes->stem.yomiInfo & 0x7Fu) +
-					    (seedRes->fzkYomiInfo & 0x7Fu));
-		assoc->singleResultFlag = 0u;
-	}
+	if (seedRes == NULL)
+		return AssocNextCandidate(state, assoc, outRes);
+	AssocInit(state, assoc);
+	assoc->workDicSet = dicSet;
+	assoc->readingPtr = (uint16_t *)seedRes->stem.loc.wordPtr;
+	assoc->baseLen = (uint16_t)((seedRes->stem.yomiInfo & 0x7Fu) +
+				    (seedRes->fzkYomiInfo & 0x7Fu));
+	assoc->singleResultFlag = 0u;
 	return AssocNextCandidate(state, assoc, outRes);
 }
 
 static void ConvInit(struct IwnnConvWork *conv)
 {
-	uint16_t i;
+	int16_t i;
 
-	for (i = 0u; i <= 100u; ++i) {
+	for (i = 0; i <= 100; ++i) {
 		struct IwnnConvClause *cl = &conv->clauses[i];
-		uint16_t w;
+		int16_t w;
 
 		cl->yomiLen = 0u;
 		cl->candLen = 0u;
@@ -1067,26 +1182,30 @@ static void ConvInit(struct IwnnConvWork *conv)
 		cl->wordCount = 0u;
 		cl->fzkRetryCount = 0u;
 		cl->statusFlags = 0u;
-		for (w = 0u; w < 2u; ++w)
+		for (w = 0; w < 2; ++w)
 			ResetResultKeepIdx(&cl->words[w], 1u);
 	}
 	conv->clauseCount = 0u;
-	for (i = 0u; i < IWNN_MAX_DICS; ++i) {
-		IwnnResetDicInfo(&conv->frontDicSet.dic[i]);
-		IwnnResetDicInfo(&conv->backDicSet.dic[i]);
+	for (i = 0; i < IWNN_MAX_DICS; ++i) {
+		conv->frontDicSet.dic[i].addDicHeader = NULL;
+		conv->frontDicSet.dic[i].limit = 0u;
+		conv->frontDicSet.dic[i].handle = NULL;
+		conv->backDicSet.dic[i].addDicHeader = NULL;
+		conv->backDicSet.dic[i].limit = 0u;
+		conv->backDicSet.dic[i].handle = NULL;
 	}
-	conv->frontDicSet.rHandle[0] = NULL;
-	conv->frontDicSet.rHandle[1] = NULL;
-	conv->frontDicSet.keyword = NULL;
-	conv->frontDicSet.modeState = 0u;
 	conv->frontDicSet.keywordBuf[0] = 0u;
 	conv->frontDicSet.keywordBuf[1] = 0u;
-	conv->backDicSet.rHandle[0] = NULL;
-	conv->backDicSet.rHandle[1] = NULL;
-	conv->backDicSet.keyword = NULL;
-	conv->backDicSet.modeState = 0u;
+	conv->frontDicSet.modeState = 0u;
 	conv->backDicSet.keywordBuf[0] = 0u;
 	conv->backDicSet.keywordBuf[1] = 0u;
+	conv->backDicSet.modeState = 0u;
+	conv->backDicSet.rHandle[0] = NULL;
+	conv->backDicSet.rHandle[1] = NULL;
+	conv->frontDicSet.rHandle[0] = NULL;
+	conv->frontDicSet.rHandle[1] = NULL;
+	conv->backDicSet.keyword = NULL;
+	conv->frontDicSet.keyword = NULL;
 	conv->yomiLen = 0u;
 	conv->yomiPtr = NULL;
 	conv->workDicSet = NULL;
@@ -1101,7 +1220,6 @@ static int ConvAppendWord(struct IwnnClassState *state, struct IwnnConvWork *con
 	uint8_t idx = clause->wordCount;
 	uint16_t wordLen;
 	uint16_t stemHinsi;
-	uint32_t rowAddr = 0u;
 
 	if (idx >= 2u)
 		return 0;
@@ -1114,8 +1232,9 @@ static int ConvAppendWord(struct IwnnClassState *state, struct IwnnConvWork *con
 	if ((int)(clause->candLen + wordLen) > conv->maxTotalLen)
 		return 0;
 
-	clause->words[idx] = *wordRes;
-	clause->wordCount = (uint8_t)(idx + 1u);
+	if (&clause->words[idx] != wordRes)
+		clause->words[idx] = *wordRes;
+	clause->wordCount++;
 	clause->candLen = (uint16_t)(clause->candLen + wordLen);
 	clause->yomiLen = (uint16_t)(clause->yomiLen +
 				     (wordRes->stem.yomiInfo & 0x7Fu) +
@@ -1128,8 +1247,7 @@ static int ConvAppendWord(struct IwnnClassState *state, struct IwnnConvWork *con
 		stemHinsi = (uint16_t)(wordRes->stem.stemInfo >> 7);
 
 	IwnnRuleGetConnectRow((const uint8_t *)conv->workDicSet->rHandle[0],
-			      stemHinsi, 0u, &rowAddr);
-	clause->connectRow = (const uint8_t *)(uintptr_t)rowAddr;
+			      stemHinsi, 0u, (uint32_t *)(void *)&clause->connectRow);
 	return 1;
 }
 
@@ -1138,7 +1256,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 	struct IwnnConvClause cur = conv->clauses[idx];
 	uint16_t curYomi = cur.yomiLen;
 	int32_t curScore = cur.score;
-	uint16_t curSingle = (uint16_t)(cur.fzkRetryCount & 0x7Fu);
+	uint16_t curSingle = (uint16_t)(cur.statusFlags & 0x7Fu);
 
 	if (idx > 0) {
 		struct IwnnConvClause *prev = &conv->clauses[idx - 1];
@@ -1146,7 +1264,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 
 		if (curSingle == 1u)
 			curYomi = 0u;
-		else if ((prev->fzkRetryCount & 0x7Fu) == 1u)
+		else if ((prev->statusFlags & 0x7Fu) == 1u)
 			prevYomi = 0u;
 
 		if (curYomi >= prevYomi && (curYomi != prevYomi || curScore >= prev->score)) {
@@ -1159,7 +1277,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 
 				if (curSingle == 1u)
 					cYomi = 0u;
-				else if ((e->fzkRetryCount & 0x7Fu) == 1u)
+				else if ((e->statusFlags & 0x7Fu) == 1u)
 					eYomi = 0u;
 
 				if (cYomi < eYomi || (cYomi == eYomi && curScore <= e->score)) {
@@ -1185,7 +1303,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 
 			if (curSingle == 1u)
 				cYomi = 0u;
-			else if ((e->fzkRetryCount & 0x7Fu) == 1u)
+			else if ((e->statusFlags & 0x7Fu) == 1u)
 				eYomi = 0u;
 
 			if (cYomi > eYomi || (cYomi == eYomi && curScore > e->score)) {
@@ -1195,7 +1313,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 			conv->clauses[j - 1] = *e;
 			++j;
 		}
-		conv->clauses[total] = cur;
+		conv->clauses[total - 1] = cur;
 	}
 }
 
@@ -1208,7 +1326,7 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 	int16_t found = -1;
 	int16_t i;
 
-	if (count > 0 && cand->wordCount == 2u && candYomi < (uint16_t)(conv->clauses[0].yomiLen / 3u))
+	if (count > 0 && cand->wordCount == 2u && candYomi < (uint32_t)((int)conv->clauses[0].yomiLen / 3))
 		return 0;
 
 	if (cand->wordCount != 0u) {
@@ -1271,8 +1389,7 @@ static struct IwnnWordResult *ConvPopLastWord(struct IwnnClassState *state,
 	uint8_t wc = clause->wordCount;
 	struct IwnnWordResult *w;
 	uint16_t yomiSpan;
-	uint16_t stemHinsi = 0u;
-	uint32_t rowAddr = 0u;
+	uint32_t stemHinsi = 0u;
 
 	if (wc == 0u)
 		return NULL;
@@ -1292,19 +1409,18 @@ static struct IwnnWordResult *ConvPopLastWord(struct IwnnClassState *state,
 
 	if (wc != 0u) {
 		const struct IwnnWordResult *prevW = &clause->words[wc - 1u];
-		stemHinsi = (uint16_t)(((prevW->fzkYomiInfo & 0x7Fu) != 0u) ?
-				       (prevW->fzkStemInfo >> 7) : (prevW->stem.stemInfo >> 7));
+		stemHinsi = ((prevW->fzkYomiInfo & 0x7Fu) != 0u) ?
+			    (uint32_t)(prevW->fzkStemInfo >> 7) : (uint32_t)(prevW->stem.stemInfo >> 7);
 	}
 
 	IwnnRuleGetConnectRow((const uint8_t *)conv->workDicSet->rHandle[0],
-			      stemHinsi, 0u, &rowAddr);
-	clause->connectRow = (const uint8_t *)(uintptr_t)rowAddr;
+			      (uint16_t)stemHinsi, 0u, (uint32_t *)(void *)&clause->connectRow);
 	return w;
 }
 
 static void ResetConvClause(struct IwnnConvClause *cl)
 {
-	uint16_t w;
+	int16_t w;
 
 	cl->yomiLen = 0u;
 	cl->candLen = 0u;
@@ -1312,7 +1428,7 @@ static void ResetConvClause(struct IwnnConvClause *cl)
 	cl->wordCount = 0u;
 	cl->fzkRetryCount = 0u;
 	cl->statusFlags = 0u;
-	for (w = 0u; w < 2u; ++w)
+	for (w = 0; w < 2; ++w)
 		ResetResultKeepIdx(&cl->words[w], 1u);
 }
 
@@ -1340,96 +1456,95 @@ static void PruneConvClauses(struct IwnnConvWork *conv)
 static int ConvExtendClauses(struct IwnnClassState *state, struct IwnnConvWork *conv,
 			     uint16_t minLen)
 {
-	const uint8_t *ruleDic = (const uint8_t *)conv->workDicSet->rHandle[0];
-	struct IwnnSearchKey key;
-	struct IwnnSearchCursor cursors[IWNN_MAX_DICS];
-	struct IwnnWordResult bosWord;
+	struct IwnnAssocCursorSlot slot;
+	struct IwnnWordResult searchWord;
+	struct IwnnWordResult accWord;
 	uint8_t dummyStatus[4];
 	int16_t added = 0;
 	uint16_t cIdx = 0u;
-	uint16_t bosPos = conv->hinsiBos;
-	uint16_t fzkPos = conv->hinsiFzk;
-	uint16_t midPos = conv->hinsiMid;
-	uint16_t eosPos = conv->hinsiEos;
 
-	(void)cursors;
 	for (;;) {
-		uint16_t startYomi;
+		uint16_t startYomi = 0u;
 		uint16_t endYomi;
-		uint8_t skipRoot = 0u;
+		uint8_t foundAnyWord = 0u;
+		int foundClause = 0;
 
-		if (conv->clauseCount == 0u) {
-			struct IwnnConvClause *rootCl = &conv->clauses[0];
-			struct IwnnWordResult rootW;
+		while (conv->clauseCount == 0u || cIdx < conv->clauseCount) {
+			struct IwnnConvClause *cl;
 
-			ResetConvClause(rootCl);
-			BuildSyntheticWordResult(&rootW, conv->yomiPtr, 0u, bosPos, fzkPos);
-			rootW.stem.yomiInfo = (uint16_t)(bosPos << 7);
-			rootW.stem.stemInfo = (uint16_t)(fzkPos << 7);
-			rootW.stem.dicScoreLow = 1000u;
-			ConvAppendWord(state, conv, rootCl, &rootW);
-			if (ConvInsertClause(conv) > 0) {
-				++added;
-				cIdx = 1u;
-			}
-		}
+			if (conv->clauseCount == 0u) {
+				struct IwnnConvClause *rootCl = &conv->clauses[0];
+				struct IwnnWordResult rootW;
 
-		while (cIdx < conv->clauseCount) {
-			struct IwnnConvClause *cl = &conv->clauses[cIdx];
-			int canExt = (state->hdr.morphMode == 3u) ?
-				     TestConnectBit(cl->connectRow, eosPos) :
-				     TestConnectBit(cl->connectRow, midPos);
-
-			if (canExt) {
-				startYomi = cl->yomiLen;
-				if (startYomi == conv->yomiLen) {
-					if (cl->wordCount + cl->fzkRetryCount < 2u)
-						cl->fzkRetryCount++;
+				ResetConvClause(rootCl);
+				ResetResultKeepIdx(&rootW, 1u);
+				rootW.stem.yomiInfo = (uint16_t)((rootW.stem.yomiInfo & 0x7Fu) | (conv->hinsiBos << 7));
+				rootW.stem.stemInfo = (uint16_t)((rootW.stem.stemInfo & 0x7Fu) | (conv->hinsiFzk << 7));
+				rootW.stem.loc.wordPtr = conv->yomiPtr;
+				ConvAppendWord(state, conv, rootCl, &rootW);
+				if (ConvInsertClause(conv) > 0) {
+					++added;
+					++cIdx;
+				}
+				startYomi = 0u;
+			} else {
+				cl = &conv->clauses[cIdx];
+				if ((state->hdr.morphMode != 3u && TestConnectBit(cl->connectRow, conv->hinsiMid)) ||
+				    (state->hdr.morphMode == 3u && TestConnectBit(cl->connectRow, conv->hinsiEos))) {
+					startYomi = cl->yomiLen;
+				} else {
+					cl->statusFlags = 1u;
 					++cIdx;
 					continue;
 				}
-				if (cl->statusFlags == 0u) {
-					int exceed = (state->hdr.morphMode == 3u) ?
-						     ((int)(minLen + cl->candLen) > conv->maxTotalLen) :
-						     ((int)(minLen + cl->candLen) > (conv->maxTotalLen - conv->yomiLen + startYomi));
-					if (!exceed)
-						break;
-					cl->statusFlags = 1u;
-					state->hdr.maxClauseLen = 1u;
-				}
-			} else {
-				cl->statusFlags = 1u;
 			}
-			++cIdx;
+
+			cl = &conv->clauses[cIdx];
+			if (startYomi == conv->yomiLen) {
+				if (cl->wordCount + cl->fzkRetryCount < 2u)
+					cl->fzkRetryCount++;
+				++cIdx;
+				continue;
+			}
+			if (cl->statusFlags != 0u) {
+				++cIdx;
+				continue;
+			}
+			{
+				int exceed = (state->hdr.morphMode == 3u) ?
+					     ((int)(minLen + cl->candLen) > conv->maxTotalLen) :
+					     ((int)(minLen + cl->candLen) > (conv->maxTotalLen - conv->yomiLen + startYomi));
+				if (exceed) {
+					cl->statusFlags = 1u;
+					conv->overflowFlag = 1u;
+					++cIdx;
+					continue;
+				}
+			}
+			foundClause = 1;
+			break;
 		}
 
-		if (cIdx >= conv->clauseCount)
+		if (!foundClause)
 			break;
 
-		startYomi = conv->clauses[cIdx].yomiLen;
-		if (startYomi == 0u)
-			break;
+		IwnnResetSearchKey(&slot.key);
+		slot.key.operation = (state->hdr.morphMode == 3u) ? 3u : 0u;
+		slot.key.mode = 0u;
+		slot.key.dicSet = &conv->frontDicSet;
+		IwnnRuleGetConnectRow((const uint8_t *)conv->workDicSet->rHandle[0],
+				      conv->hinsiSymbol, 0u, (uint32_t *)(void *)&slot.key.hinsiFore);
+		slot.key.hinsiForeSize = conv->frontLimit;
 
 		endYomi = (uint16_t)(startYomi + StepUtf16Units(&conv->yomiPtr[startYomi]));
-		IwnnResetSearchKey(&key);
-		key.operation = (state->hdr.morphMode == 3u) ? 3u : 0u;
-		key.mode = 0u;
-		key.dicSet = &conv->frontDicSet;
-		{
-			uint32_t rowAddr = 0u;
-			IwnnRuleGetConnectRow(ruleDic, conv->frontLimit, 0u, &rowAddr);
-			key.hinsiFore = (void *)(uintptr_t)rowAddr;
-			key.hinsiForeSize = conv->backLimit;
-		}
-
 		while (endYomi <= conv->yomiLen) {
 			int initRes;
 			uint8_t stepCount = 0u;
 			int nextRes = 0;
 
-			key.reading = &conv->yomiPtr[startYomi];
-			key.readingLen = (uint16_t)(endYomi - startYomi);
-			initRes = IwnnEnumInit(state, &key, 1u, dummyStatus);
+			slot.key.reading = &conv->yomiPtr[startYomi];
+			slot.key.readingLen = (uint16_t)(endYomi - startYomi);
+			initRes = IwnnEnumInit(state, &slot.key, 1u, dummyStatus);
 			if (initRes == 0) {
 				if (dummyStatus[0] == 1u)
 					break;
@@ -1442,101 +1557,110 @@ static int ConvExtendClauses(struct IwnnClassState *state, struct IwnnConvWork *
 				return initRes;
 			}
 
-			while ((nextRes = IwnnNextWordSearch(state, &key, &bosWord, 1u)) > 0) {
+			while ((nextRes = IwnnNextWordSearch(state, &slot.key, &searchWord, 1u)) > 0) {
 				struct IwnnConvClause *dstCl;
-				struct IwnnWordResult tailWords[4];
-				struct IwnnWordResult *curW;
 				uint8_t subTotal;
 				struct IwnnDicFreq freqRange = { 0u, 0u };
-				uint16_t leftPos = (uint16_t)(conv->clauses[cIdx].yomiLen == 0u ? 0u : 1u);
-				uint8_t s;
+				uint16_t wCandLen;
+				uint16_t wYomiLen;
 				int overLimit;
+				uint8_t s;
 
 				if (++stepCount > 32u)
 					break;
 
+				searchWord.stem.loc.wordPtr = &conv->yomiPtr[startYomi];
+				subTotal = (uint8_t)(searchWord.stem.depth >> 4);
 				dstCl = &conv->clauses[conv->clauseCount];
 				if (startYomi != 0u)
 					*dstCl = conv->clauses[cIdx];
 				else
 					ResetConvClause(dstCl);
 
-				subTotal = (uint8_t)(bosWord.fzkFlags >> 4);
-				if (subTotal == 0u)
-					subTotal = 1u;
-
-				curW = &bosWord;
-				overLimit = (state->hdr.morphMode == 3u) ?
-					    ((int)(dstCl->candLen + (curW->stem.yomiInfo & 0x7Fu) + (curW->fzkYomiInfo & 0x7Fu) + minLen) > conv->maxTotalLen) :
-					    ((int)(dstCl->candLen + (curW->stem.stemInfo & 0x7Fu) + (curW->fzkStemInfo & 0x7Fu) + minLen) >
-					     (int)(dstCl->yomiLen + (curW->stem.yomiInfo & 0x7Fu) + (curW->fzkYomiInfo & 0x7Fu) + conv->maxTotalLen - conv->yomiLen));
+				accWord = searchWord;
+				if (state->hdr.morphMode == 3u) {
+					wCandLen = (uint16_t)((accWord.stem.yomiInfo & 0x7Fu) + (accWord.fzkYomiInfo & 0x7Fu));
+					wYomiLen = (uint16_t)((accWord.stem.stemInfo & 0x7Fu) + (accWord.fzkStemInfo & 0x7Fu));
+					overLimit = ((int)(dstCl->candLen + wCandLen + minLen) > conv->maxTotalLen);
+				} else {
+					wCandLen = (uint16_t)((accWord.stem.stemInfo & 0x7Fu) + (accWord.fzkStemInfo & 0x7Fu));
+					wYomiLen = (uint16_t)((accWord.stem.yomiInfo & 0x7Fu) + (accWord.fzkYomiInfo & 0x7Fu));
+					overLimit = ((int)(dstCl->candLen + wCandLen + minLen) >
+						     (int)(dstCl->yomiLen + wYomiLen + conv->maxTotalLen - conv->yomiLen));
+				}
 
 				if (overLimit) {
-					state->hdr.maxClauseLen = 1u;
+					conv->overflowFlag = 1u;
 					continue;
 				}
-				(void)leftPos;
-				CopyDicFreqFromSet(conv->workDicSet, bosWord.stem.dicData, &freqRange);
+				CopyDicFreqFromSet(conv->workDicSet, searchWord.stem.dicData, &freqRange);
 
 				for (s = 1u; s < subTotal; ++s) {
 					struct IwnnWordResult subW;
-					int subErr = IwnnBuildSubResult(state, curW, &subW, &freqRange);
-					uint16_t nextCandLen;
-					uint16_t nextYomiLen;
+					int subErr = IwnnBuildSubResult(state, &searchWord, &subW, &freqRange);
+					uint16_t accCand;
+					uint16_t accYomi;
+					uint16_t subCand;
+					uint16_t subYomi;
 
 					if (subErr < 0)
 						return subErr;
 
-					nextCandLen = (uint16_t)(dstCl->candLen +
-								 (curW->stem.stemInfo & 0x7Fu) + (curW->fzkStemInfo & 0x7Fu) +
-								 (subW.stem.stemInfo & 0x7Fu) + (subW.fzkStemInfo & 0x7Fu));
-					nextYomiLen = (uint16_t)(dstCl->yomiLen +
-								 (curW->stem.yomiInfo & 0x7Fu) + (curW->fzkYomiInfo & 0x7Fu) +
-								 (subW.stem.yomiInfo & 0x7Fu) + (subW.fzkYomiInfo & 0x7Fu));
-
+					subCand = (uint16_t)(subW.stem.stemInfo & 0x7Fu);
+					subYomi = (uint16_t)(subW.stem.yomiInfo & 0x7Fu);
 					if (state->hdr.morphMode == 3u) {
-						overLimit = ((int)(nextYomiLen + minLen) > conv->maxTotalLen);
+						accCand = (uint16_t)((accWord.stem.yomiInfo & 0x7Fu) + (accWord.fzkYomiInfo & 0x7Fu));
+						overLimit = ((int)(dstCl->candLen + accCand + subCand + minLen) > conv->maxTotalLen);
 					} else {
-						overLimit = ((int)(nextCandLen + minLen) >
-							     (int)(nextYomiLen + conv->maxTotalLen - conv->yomiLen));
+						accYomi = (uint16_t)((accWord.stem.yomiInfo & 0x7Fu) + (accWord.fzkYomiInfo & 0x7Fu));
+						accCand = (uint16_t)((accWord.stem.stemInfo & 0x7Fu) + (accWord.fzkStemInfo & 0x7Fu));
+						overLimit = ((int)(dstCl->candLen + accCand + subCand + minLen) >
+							     (int)(dstCl->yomiLen + accYomi + subYomi + conv->maxTotalLen - conv->yomiLen));
 					}
 					if (overLimit) {
-						bosWord.fzkFlags = (uint8_t)(s << 4);
+						accWord.stem.depth = (uint8_t)((s & 0xFu) << 4);
 						break;
 					}
 
-					bosWord.stem.yomiInfo = (uint16_t)((bosWord.stem.yomiInfo & 0xFF80u) |
-									   (((bosWord.stem.yomiInfo & 0x7Fu) + (subW.stem.yomiInfo & 0x7Fu)) & 0x7Fu));
-					bosWord.stem.stemInfo = (uint16_t)(((bosWord.stem.stemInfo & 0x7Fu) + (subW.stem.stemInfo & 0x7Fu)) & 0x7Fu |
+					accWord.stem.yomiInfo = (uint16_t)((accWord.stem.yomiInfo & 0xFF80u) |
+									   (((accWord.stem.yomiInfo & 0x7Fu) + subYomi) & 0x7Fu));
+					accWord.stem.stemInfo = (uint16_t)((((accWord.stem.stemInfo & 0x7Fu) + subCand) & 0x7Fu) |
 									   (subW.stem.stemInfo & 0xFF80u));
-					if ((int16_t)bosWord.stem.dicScoreLow < (int16_t)subW.stem.dicScoreLow)
-						bosWord.stem.dicScoreLow = subW.stem.dicScoreLow;
-					tailWords[0] = subW;
-					*curW = tailWords[0];
+					if ((int16_t)accWord.stem.dicScoreLow < (int16_t)subW.stem.dicScoreLow)
+						accWord.stem.dicScoreLow = subW.stem.dicScoreLow;
+					searchWord = subW;
 				}
 
-				if (ConvAppendWord(state, conv, dstCl, &bosWord) != 0 &&
-				    ConvInsertClause(conv) > 0) {
+				foundAnyWord = 1u;
+				if (ConvAppendWord(state, conv, dstCl, &accWord) == 0)
+					break;
+				if (ConvInsertClause(conv) > 0) {
 					++added;
+					++cIdx;
 					if (startYomi != 0u) {
-						++cIdx;
 						if (cIdx >= conv->clauseCount)
 							break;
-					} else if (cIdx + 1u > conv->clauseCount) {
+					} else if (cIdx > conv->clauseCount) {
 						--cIdx;
 					}
 				}
 			}
-			if (nextRes < 0)
-				return nextRes;
 
-			skipRoot = 1u;
+			if ((stepCount | (uint32_t)nextRes) == 0u) {
+				if (dummyStatus[0] == 1u)
+					break;
+			} else {
+				if (nextRes < 0)
+					return nextRes;
+				if (startYomi != 0u && cIdx >= conv->clauseCount)
+					break;
+			}
 			endYomi = (uint16_t)(endYomi + StepUtf16Units(&conv->yomiPtr[endYomi]));
 		}
 
 		if (startYomi == 0u)
 			break;
-		if (skipRoot != 0u) {
+		if (foundAnyWord != 0u) {
 			while (cIdx < conv->clauseCount && conv->clauses[cIdx].yomiLen == startYomi)
 				++cIdx;
 		} else {
@@ -1565,12 +1689,14 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 
 		if (srcCl->statusFlags == 1u || (curYomi == 0u && skipZero != 0u)) {
 			++idx;
+			origCount = (int16_t)conv->clauseCount;
 			continue;
 		}
 		if (curYomi == conv->yomiLen) {
 			if (srcCl->wordCount + srcCl->fzkRetryCount < 2u)
 				srcCl->fzkRetryCount++;
 			++idx;
+			origCount = (int16_t)conv->clauseCount;
 			continue;
 		}
 
@@ -1580,6 +1706,7 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 			uint16_t fzkPos = conv->hinsiFzk;
 			uint16_t bosPos = conv->hinsiBos;
 			struct IwnnWordResult syn;
+			int doInsert = 0;
 
 			if (curYomi != 0u) {
 				uint16_t prevPos = 0u;
@@ -1594,7 +1721,6 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 				}
 				if (prevPos == fzkPos) {
 					struct IwnnWordResult *popped = ConvPopLastWord(state, conv, dstCl);
-					uint16_t candLen;
 					uint16_t span;
 
 					if (popped == NULL)
@@ -1603,10 +1729,10 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 					span = (uint16_t)((state->hdr.morphMode == 3u) ?
 							  ((popped->stem.yomiInfo & 0x7Fu) + (popped->fzkYomiInfo & 0x7Fu)) :
 							  ((popped->stem.stemInfo & 0x7Fu) + (popped->fzkStemInfo & 0x7Fu)));
-					candLen = (uint16_t)(minLen + dstCl->candLen + span + step);
-					if ((int)candLen > conv->maxTotalLen) {
-						state->hdr.maxClauseLen = 1u;
+					if ((int)(minLen + dstCl->candLen + span + step) > conv->maxTotalLen) {
+						conv->overflowFlag = 1u;
 						++idx;
+						origCount = (int16_t)conv->clauseCount;
 						continue;
 					}
 					if ((popped->fzkYomiInfo & 0x7Fu) == 0u &&
@@ -1618,23 +1744,23 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 					}
 					if (ConvAppendWord(state, conv, dstCl, popped) == 0) {
 						++idx;
+						origCount = (int16_t)conv->clauseCount;
 						continue;
 					}
 				}
-				if (srcCl->statusFlags == 0u) {
+				if (srcCl->statusFlags != 0u) {
+					doInsert = 1;
+				} else {
 					uint16_t checkBit = (state->hdr.morphMode == 3u) ?
 							    conv->hinsiEos : conv->hinsiMid;
 					if (TestConnectBit(srcCl->connectRow, checkBit)) {
 						BuildSyntheticWordResult(&syn, &conv->yomiPtr[curYomi],
 									 step, bosPos, fzkPos);
 						if ((int)(minLen + dstCl->candLen + step) <= conv->maxTotalLen) {
-							if (ConvAppendWord(state, conv, dstCl, &syn) != 0 &&
-							    ConvInsertClause(conv) > 0) {
-								++added;
-								++idx;
-							}
+							if (ConvAppendWord(state, conv, dstCl, &syn) != 0)
+								doInsert = 1;
 						} else {
-							state->hdr.maxClauseLen = 1u;
+							conv->overflowFlag = 1u;
 						}
 					}
 				}
@@ -1642,14 +1768,15 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 				ResetConvClause(dstCl);
 				BuildSyntheticWordResult(&syn, &conv->yomiPtr[curYomi], step, bosPos, fzkPos);
 				if ((int)(minLen + dstCl->candLen + step) <= conv->maxTotalLen) {
-					if (ConvAppendWord(state, conv, dstCl, &syn) != 0 &&
-					    ConvInsertClause(conv) > 0) {
-						++added;
-						++idx;
-					}
+					if (ConvAppendWord(state, conv, dstCl, &syn) != 0)
+						doInsert = 1;
 				} else {
-					state->hdr.maxClauseLen = 1u;
+					conv->overflowFlag = 1u;
 				}
+			}
+			if (doInsert && ConvInsertClause(conv) > 0) {
+				++added;
+				++idx;
 			}
 		}
 		++idx;
@@ -1673,25 +1800,22 @@ static int ConvExtendGiji(struct IwnnClassState *state, struct IwnnConvWork *con
 
 static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv, uint16_t minLen)
 {
-	const uint8_t *ruleDic = (const uint8_t *)conv->workDicSet->rHandle[0];
-	struct IwnnSearchKey key;
-	struct IwnnSearchCursor cursors[IWNN_MAX_DICS];
+	struct IwnnAssocCursorSlot slot;
 	struct IwnnWordResult fzkWord;
 	uint8_t dummyStatus[4];
 	int16_t added = 0;
 	int16_t rank = 0;
 	uint16_t i;
 
-	(void)cursors;
 	for (i = 0u; i < conv->clauseCount; ++i)
 		conv->clauses[i].statusFlags &= ~0x80u;
 
-	IwnnResetSearchKey(&key);
-	key.operation = 0u;
-	key.mode = 0u;
-	key.dicSet = &conv->backDicSet;
-	key.hinsiBackFlag = conv->backLimit;
-	key.yomiReserve = 1u;
+	IwnnResetSearchKey(&slot.key);
+	slot.key.operation = 0u;
+	slot.key.mode = 0u;
+	slot.key.dicSet = &conv->backDicSet;
+	slot.key.hinsiForeSize = conv->frontLimit;
+	slot.key.hinsiForeFlag = 1u;
 
 	for (;;) {
 		int16_t total = (int16_t)conv->clauseCount;
@@ -1703,7 +1827,10 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 			int16_t y = (int16_t)conv->clauses[k].yomiLen;
 			int16_t r = rank;
 
-			if (r >= 0) {
+			if (r < 0) {
+				cIdx = (int16_t)(k + 1);
+				curStart = (int16_t)conv->clauses[cIdx].yomiLen;
+			} else {
 				for (;;) {
 					while (k >= 0 && (int16_t)conv->clauses[k].yomiLen == y)
 						--k;
@@ -1733,9 +1860,9 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 
 			while (endYomi <= conv->yomiLen) {
 				int initRes;
-				key.reading = &conv->yomiPtr[startYomi];
-				key.readingLen = (uint16_t)(endYomi - startYomi);
-				initRes = IwnnEnumInit(state, &key, 1u, dummyStatus);
+				slot.key.reading = &conv->yomiPtr[startYomi];
+				slot.key.readingLen = (uint16_t)(endYomi - startYomi);
+				initRes = IwnnEnumInit(state, &slot.key, 1u, dummyStatus);
 				if (initRes == 0) {
 					if (dummyStatus[0] == 1u)
 						break;
@@ -1754,15 +1881,15 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 								    (int)(conv->maxTotalLen - conv->yomiLen + startYomi));
 							if (over) {
 								srcCl->statusFlags |= 1u;
-								state->hdr.maxClauseLen = 1u;
+								conv->overflowFlag = 1u;
 							} else {
-								struct IwnnSearchKey workKey = key;
+								struct IwnnAssocCursorSlot workSlot = slot;
 								int nextRes;
 
-								workKey.hinsiFore = (void *)(uintptr_t)srcCl->connectRow;
-								workKey.hinsiForeSize = conv->backLimit;
-								workKey.hinsiBackFlag = 0u;
-								while ((nextRes = IwnnNextWordSearch(state, &workKey, &fzkWord, 1u)) > 0) {
+								workSlot.key.hinsiFore = (void *)(uintptr_t)srcCl->connectRow;
+								workSlot.key.hinsiForeSize = conv->frontLimit;
+								workSlot.key.hinsiForeFlag = 0u;
+								while ((nextRes = IwnnNextWordSearch(state, &workSlot.key, &fzkWord, 1u)) > 0) {
 									uint16_t fzkHinsi = (uint16_t)(fzkWord.stem.yomiInfo >> 7);
 									if (TestConnectBit(srcCl->connectRow, fzkHinsi)) {
 										struct IwnnConvClause *dstCl =
@@ -1772,7 +1899,6 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 										*dstCl = *srcCl;
 										baseW = ConvPopLastWord(state, conv, dstCl);
 										if (baseW != NULL) {
-											uint16_t fYomi = (uint16_t)(fzkWord.stem.yomiInfo & 0x7Fu);
 											uint16_t baseY = (uint16_t)(baseW->fzkYomiInfo & 0x7Fu);
 											uint16_t combinedY = (uint16_t)((baseY + (endYomi - startYomi)) & 0x7Fu);
 											int32_t nextOver;
@@ -1791,17 +1917,18 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 												    (int)(dstCl->yomiLen + combinedY + (baseW->stem.yomiInfo & 0x7Fu) + conv->maxTotalLen - conv->yomiLen));
 
 											if (nextOver) {
-												state->hdr.maxClauseLen = 1u;
+												conv->overflowFlag = 1u;
 											} else if (ConvAppendWord(state, conv, dstCl, baseW) != 0) {
 												dstCl->statusFlags |= 0x80u;
 												if (ConvInsertClause(conv) > 0) {
+													++cIdx;
 													++added;
 													++j;
 													if (j >= (int16_t)conv->clauseCount)
 														break;
+													srcCl = &conv->clauses[j];
 												}
 											}
-											(void)fYomi;
 										}
 									}
 								}
@@ -1829,10 +1956,11 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 			for (i = 0u; i < (uint16_t)total; ++i) {
 				struct IwnnConvClause *cl = &conv->clauses[i];
 				const struct IwnnWordResult *lw = &cl->words[cl->wordCount - 1u];
-				uint16_t span = (uint16_t)((lw->stem.yomiInfo & 0x7Fu) + (lw->fzkYomiInfo & 0x7Fu));
+				uint16_t fzkLen = (uint16_t)(lw->fzkYomiInfo & 0x7Fu);
+				uint16_t span = (uint16_t)((lw->stem.yomiInfo & 0x7Fu) + fzkLen);
 
 				if (cl->wordCount <= firstWords &&
-				    (cl->fzkRetryCount != 0u || span != 0u) &&
+				    (lw->fzkFlags == 0u || fzkLen != 0u) &&
 				    span != 0u && (int32_t)span < maxDrop) {
 					if ((cl->statusFlags & 0x80u) != 0u)
 						--added;
@@ -1840,6 +1968,7 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 					if (dst != (int16_t)i)
 						conv->clauses[dst] = *cl;
 					++dst;
+					firstWords = conv->clauses[0].wordCount;
 				}
 			}
 			conv->clauseCount = (uint16_t)dst;
@@ -1849,7 +1978,6 @@ static int ConvExtendFzk(struct IwnnClassState *state, struct IwnnConvWork *conv
 				conv->clauseCount--;
 		}
 	}
-	(void)ruleDic;
 	return added;
 }
 
@@ -1869,11 +1997,12 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 				    (uint16_t)((w->stem.stemInfo & 0x7Fu) + (w->fzkStemInfo & 0x7Fu));
 		uint8_t subTotal = 1u;
 		struct IwnnDicFreq dicFreq = { 0u, 0u };
-		struct IwnnWordResult savedW;
+		struct IwnnWordStem matchStem;
 		struct IwnnWordResult *outSlot;
 		uint16_t fzkYi;
 		uint16_t fzkSi;
 		uint16_t fzkSc;
+		uint16_t dicIdx;
 		int checkErr;
 
 		if ((uint32_t)emYomi + spanYomi > conv->maxTotalLen)
@@ -1881,7 +2010,7 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 
 		emYomi = (uint16_t)(emYomi + spanYomi);
 		if (w->stem.dicData != NULL) {
-			subTotal = (uint8_t)(w->fzkFlags >> 4);
+			subTotal = (uint8_t)(w->stem.depth >> 4);
 			if (subTotal == 0u)
 				subTotal = 1u;
 		}
@@ -2030,23 +2159,39 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 		fzkYi = w->fzkYomiInfo;
 		fzkSi = w->fzkStemInfo;
 		fzkSc = w->fzkSubScore;
-		savedW = *w;
+		matchStem.loc.range.score = w->stem.dicScoreLow;
+		matchStem.stemInfo = 1000u;
+		matchStem.dicScoreLow = 0u;
+		matchStem.searchLoc = w->stem.searchLoc;
 
-		CopyDicFreqFromSet(conv->workDicSet, w->stem.dicData, &dicFreq);
-		checkErr = IwnnCheckResultMatch(state, conv->workDicSet, &savedW.stem, 0,
-						&w->word);
+		for (dicIdx = 0u; dicIdx < IWNN_MAX_DICS; ++dicIdx) {
+			if (conv->workDicSet->dic[dicIdx].handle == w->stem.dicData) {
+				matchStem.loc.range.minScore = conv->workDicSet->dic[dicIdx].dicFreq[0].base;
+				matchStem.yomiInfo = conv->workDicSet->dic[dicIdx].dicFreq[0].high;
+				dicFreq.base = conv->workDicSet->dic[dicIdx].dicFreq[0].base;
+				dicFreq.high = conv->workDicSet->dic[dicIdx].dicFreq[0].high;
+				break;
+			}
+		}
+
+		checkErr = IwnnCheckResultMatch(state, conv->workDicSet, &matchStem,
+						(int16_t)dicIdx, &w->word);
 		if (checkErr < 0)
 			return 0;
 
+		w->stem.searchLoc = matchStem.searchLoc;
 		if (state->hdr.morphMode != 3u && w->stem.dicData != NULL &&
-		    GetDicTypeForRes(w) == IWNN_DIC_TYPE_COMPRESSED &&
-		    w->stem.dicScoreLow > (uint16_t)(dicFreq.base + (uint16_t)(8u * (dicFreq.high - dicFreq.base) / 10u))) {
-			*outSlot = *w;
-			++emOutIdx;
-			continue;
+		    w->stem.dicMemType != IWNN_DIC_MEM_ROM && w->stem.dicMemType != IWNN_DIC_MEM_RAM) {
+			uint32_t dicType = (w->stem.dicMemType == IWNN_DIC_MEM_EXTFILE) ?
+					   *(const uint32_t *)w->stem.dicData :
+					   IwnnSwap32(((const uint32_t *)w->stem.dicData)[2]);
+			if (dicType == IWNN_DIC_TYPE_COMPRESSED &&
+			    w->stem.dicScoreLow > (uint16_t)(8 * (dicFreq.high - dicFreq.base) / 10 + dicFreq.base)) {
+				++emOutIdx;
+				continue;
+			}
 		}
 
-		w->stem = savedW.stem;
 		w->fzkYomiInfo = 0u;
 		w->fzkStemInfo = 0u;
 		w->fzkSubScore = 0u;
@@ -2062,7 +2207,7 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 					return 0;
 				nextOut->stem.loc.wordPtr = (uint16_t *)curOut->stem.loc.wordPtr +
 							    (curOut->stem.yomiInfo & 0x7Fu);
-				curOut->fzkFlags &= 0x0Fu;
+				curOut->stem.depth &= 0x0Fu;
 				nextOut->fzkYomiInfo = 0u;
 				nextOut->fzkStemInfo = 0u;
 				nextOut->fzkSubScore = 0u;
@@ -2071,7 +2216,7 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 			curOut->fzkYomiInfo = fzkYi;
 			curOut->fzkStemInfo = fzkSi;
 			curOut->fzkSubScore = fzkSc;
-			curOut->fzkFlags &= 0x0Fu;
+			curOut->stem.depth &= 0x0Fu;
 		}
 	}
 
@@ -2086,13 +2231,12 @@ static int ConvEmitClauses(struct IwnnClassState *state, struct IwnnConvWork *co
 static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *conv,
 			     struct IwnnConvOutput *out)
 {
-	const uint16_t *ruleDic = (const uint16_t *)conv->workDicSet->rHandle[0];
-	int ret = 0;
+	const uint16_t *ruleDic;
+	uint8_t firstPass = 1u;
+	uint8_t retryFlag = 0u;
 
-	PrepareLookupDicSets(&conv->frontDicSet, NULL, &conv->backDicSet, conv->workDicSet);
-	conv->frontDicSet.rHandle[0] = conv->workDicSet->rHandle[0];
-	conv->backDicSet.rHandle[0] = conv->workDicSet->rHandle[0];
-
+	PrepareConvDicSets(state, &conv->frontDicSet, &conv->backDicSet, conv->workDicSet);
+	ruleDic = (const uint16_t *)conv->workDicSet->rHandle[0];
 	if (ruleDic == NULL)
 		return IWNN_MAKE_ERR(0x08, 0x05);
 
@@ -2112,10 +2256,10 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 
 	conv->yomiPtr = out->readingPtr;
 	conv->yomiLen = (uint16_t)sce_paf_wcslen((const wchar_t *)out->readingPtr);
-	out->resultCount = 0u;
+	conv->overflowFlag = 0u;
 
-	if (out->maxResults >= conv->maxClauses)
-		return out->resultCount;
+	if (out->resultCount >= conv->maxClauses)
+		return (int16_t)out->resultCount;
 
 	for (;;) {
 		int extRes = -1;
@@ -2124,9 +2268,14 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 		uint16_t iter = 0u;
 
 		while (conv->clauses[0].wordCount < 2u) {
-			if (iter > conv->yomiLen ||
-			    (iter != 0u && conv->yomiLen == conv->clauses[0].yomiLen))
+			uint16_t curIter = iter++;
+			if (curIter > conv->yomiLen) {
+				modeFlag = 2;
 				break;
+			}
+			if (retryFlag == 0u && conv->yomiLen == conv->clauses[0].yomiLen)
+				break;
+			retryFlag = 0u;
 			if (out->readingLen > conv->maxTotalLen) {
 				modeFlag = 2;
 				break;
@@ -2136,121 +2285,135 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 				if (extRes < 0)
 					return extRes;
 				if (extRes == 1 && conv->clauseCount == 1u &&
-				    conv->clauses[0].words[0].wordIdx == 0u &&
+				    conv->clauses[0].candLen == 0u &&
 				    conv->clauses[0].yomiLen == 0u) {
 					--iter;
 				}
-				if (state->hdr.maxClauseLen != 0u && state->hdr.morphMode == 3u)
+				if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u)
 					break;
-				if (extRes != 0 && (conv->clauses[0].wordCount + conv->clauses[0].fzkRetryCount >= 2u)) {
+				if (extRes != 0 &&
+				    (firstPass != 0u ||
+				     (conv->clauses[0].wordCount + conv->clauses[0].fzkRetryCount >= 2u))) {
 					int fzkRes = ConvExtendFzk(state, conv, out->readingLen);
 					if (fzkRes < 0)
 						return fzkRes;
 					extRes = (int16_t)(extRes + fzkRes);
-					if (state->hdr.maxClauseLen != 0u && state->hdr.morphMode == 3u)
+					if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u)
 						break;
+					firstPass = 0u;
+					continue;
 				}
 			}
-			if (extRes == 0 || conv->clauses[0].wordCount < 2u) {
-				if (conv->modeFlag == 1u) {
-					if (conv->yomiLen != conv->clauses[0].yomiLen)
-						return 0;
-					break;
-				}
-				extRes = ConvExtendGiji(state, conv, out->readingLen, usedGiji);
-				if (extRes < 0)
-					return extRes;
-				if (state->hdr.maxClauseLen != 0u && state->hdr.morphMode == 3u)
-					break;
-				usedGiji = 1u;
-				if (extRes == 0) {
-					modeFlag = 2;
-					break;
-				}
-				extRes = ConvExtendFzk(state, conv, out->readingLen);
-				if (extRes < 0)
-					return extRes;
-				if (state->hdr.maxClauseLen != 0u && state->hdr.morphMode == 3u)
-					break;
-				if (conv->clauses[0].wordCount >= 2u) {
-					modeFlag = 1;
-					break;
-				}
-				extRes = ConvExtendClauses(state, conv, out->readingLen);
-				if (extRes < 0)
-					return extRes;
-				if (state->hdr.maxClauseLen != 0u && state->hdr.morphMode == 3u)
+			if (conv->modeFlag == 1u) {
+				if (conv->yomiLen != conv->clauses[0].yomiLen)
+					return 0;
+				break;
+			}
+			extRes = ConvExtendGiji(state, conv, out->readingLen, usedGiji);
+			if (extRes < 0)
+				return extRes;
+			if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u)
+				break;
+			usedGiji = 1u;
+			if (extRes == 0) {
+				modeFlag = 2;
+				break;
+			}
+			{
+				int fzkRes = ConvExtendFzk(state, conv, out->readingLen);
+				if (fzkRes < 0)
+					return fzkRes;
+			}
+			if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u)
+				break;
+			if (conv->clauses[0].wordCount >= 2u) {
+				modeFlag = 1;
+				break;
+			}
+			extRes = ConvExtendClauses(state, conv, out->readingLen);
+			if (extRes < 0)
+				return extRes;
+			if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u)
+				break;
+			if (extRes != 0) {
+				int fzkRes = ConvExtendFzk(state, conv, out->readingLen);
+				if (fzkRes < 0)
+					return fzkRes;
+				extRes = (int16_t)(extRes + fzkRes);
+				if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u)
 					break;
 			}
-			++iter;
+			firstPass = 0u;
 		}
 
 		if (conv->singleFlag == 1u)
 			return 0;
 
-		if (state->hdr.maxClauseLen != 0u && state->hdr.morphMode == 3u) {
+		if ((conv->overflowFlag & 1u) != 0u && state->hdr.morphMode == 3u) {
 			struct IwnnConvClause *top = &conv->clauses[0];
-			uint16_t topLen = (uint16_t)((top->words[0].stem.yomiInfo & 0x7Fu) +
-						     (top->words[1].stem.yomiInfo & 0x7Fu));
-			if (top->wordCount == 2u && (int)(out->readingLen + topLen) <= conv->maxTotalLen) {
+			uint16_t fzkLen = (uint16_t)(top->words[0].fzkYomiInfo & 0x7Fu);
+			uint16_t topLen = (uint16_t)((top->words[0].stem.yomiInfo & 0x7Fu) + fzkLen);
+
+			if ((top->wordCount == 2u && (int)(out->readingLen + topLen) <= conv->maxTotalLen) ||
+			    (top->wordCount == 1u &&
+			     (uint16_t)(top->words[0].stem.yomiInfo >> 7) == conv->hinsiBos &&
+			     (uint16_t)(top->words[0].stem.stemInfo >> 7) == conv->hinsiFzk &&
+			     topLen >= 25u)) {
 				ConvEmitClauses(state, conv, out, top, 1u);
-				return out->resultCount;
+				return (int16_t)out->resultCount;
 			}
-			if (top->wordCount == 1u &&
-			    (uint16_t)(top->words[0].stem.yomiInfo >> 7) == conv->hinsiBos &&
-			    (uint16_t)(top->words[0].stem.stemInfo >> 7) == conv->hinsiFzk &&
-			    topLen >= 25u) {
-				ConvEmitClauses(state, conv, out, top, 1u);
-				return out->resultCount;
-			}
-			if (out->resultCount == 0u && top->wordCount == 1u &&
-			    (top->words[1].stem.yomiInfo & 0x7Fu) != 0u) {
+			if (out->resultCount == 0u && top->wordCount == 1u && fzkLen != 0u) {
 				int16_t k;
 				for (k = 0; k < (int16_t)conv->clauseCount; ++k) {
 					if (TestConnectBit(conv->clauses[k].connectRow, conv->hinsiEos)) {
 						ConvEmitClauses(state, conv, out, &conv->clauses[k], 1u);
-						return out->resultCount;
+						return (int16_t)out->resultCount;
 					}
 				}
-				if ((top->words[0].stem.stemInfo & 0x7Fu) != 0u) {
-					uint16_t rightPos = (uint16_t)(top->words[0].stem.stemInfo >> 7);
+				{
+					uint16_t stemInfo = top->words[0].stem.stemInfo;
+					uint16_t rightPos = (uint16_t)(stemInfo >> 7);
 					uint32_t rowAddr = 0u;
-					if (rightPos != 0u && conv->hinsiEos != 0u &&
+					if ((stemInfo & 0x7Fu) != 0u && ruleDic != NULL &&
+					    rightPos != 0u && conv->hinsiEos != 0u &&
 					    conv->frontLimit >= conv->hinsiEos &&
 					    conv->backLimit >= rightPos &&
 					    (IwnnRuleGetConnectRow((const uint8_t *)ruleDic, rightPos, 0u, &rowAddr),
 					     TestConnectBit((const uint8_t *)(uintptr_t)rowAddr, conv->hinsiEos))) {
-						ResetResultKeepIdx(&top->words[1], 1u);
+						top->words[0].fzkYomiInfo = 0u;
+						top->words[0].fzkStemInfo = 0u;
+						top->words[0].fzkSubScore = 0u;
 						ConvEmitClauses(state, conv, out, top, 1u);
-						return out->resultCount;
+					} else {
+						uint16_t fzkSi = top->words[0].fzkStemInfo;
+						uint16_t yomiInfo = top->words[0].stem.yomiInfo;
+						top->words[0].fzkYomiInfo = 0u;
+						top->words[0].fzkStemInfo = 0u;
+						top->words[0].fzkSubScore = 0u;
+						top->words[0].stem.yomiInfo = (uint16_t)((((yomiInfo & 0x7Fu) + fzkLen) & 0x7Fu) |
+											 (conv->hinsiBos << 7));
+						top->words[0].stem.stemInfo = (uint16_t)((((stemInfo & 0x7Fu) + (fzkSi & 0x7Fu)) & 0x7Fu) |
+											 (conv->hinsiFzk << 7));
+						ConvEmitClauses(state, conv, out, top, 1u);
 					}
-					top->words[0].stem.yomiInfo = (uint16_t)((((top->words[0].stem.yomiInfo & 0x7Fu) +
-										   (top->words[1].stem.yomiInfo & 0x7Fu)) & 0x7Fu) |
-										 (conv->hinsiBos << 7));
-					top->words[0].stem.stemInfo = (uint16_t)((((top->words[0].stem.stemInfo & 0x7Fu) +
-										   (top->words[1].stem.stemInfo & 0x7Fu)) & 0x7Fu) |
-										 (conv->hinsiFzk << 7));
-					ResetResultKeepIdx(&top->words[1], 1u);
-					ConvEmitClauses(state, conv, out, top, 1u);
 				}
 			}
-			return out->resultCount;
+			return (int16_t)out->resultCount;
 		}
 
 		if (modeFlag == 2) {
 			if (state->hdr.morphMode != 3u) {
-				struct IwnnWordResult *tail = &out->results[out->resultCount];
+				struct IwnnWordResult *tail = out->results;
 				uint16_t len = (uint16_t)sce_paf_wcslen((const wchar_t *)out->readingPtr);
+				out->resultCount = 1u;
 				BuildSyntheticWordResult(tail, out->readingPtr, len,
 							 conv->hinsiBos, conv->hinsiFzk);
-				tail->stem.stemInfo = (uint16_t)((tail->stem.stemInfo & 0x7Fu) | (conv->hinsiFzk << 7));
-				out->resultCount = 1u;
-				out->readingLen = len;
-				return 1;
+				out->readingLen = (uint16_t)sce_paf_wcslen((const wchar_t *)out->readingPtr);
+				return (int16_t)out->resultCount;
 			}
 			if (out->resultCount == 0u)
 				ConvEmitClauses(state, conv, out, &conv->clauses[0], 1u);
-			return out->resultCount;
+			return (int16_t)out->resultCount;
 		}
 
 		if (modeFlag == 0 && conv->yomiLen <= conv->clauses[0].yomiLen) {
@@ -2262,8 +2425,14 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 						    conv->hinsiEos : conv->hinsiUnknown;
 				if (TestConnectBit(cl->connectRow, checkPos)) {
 					if (ConvEmitClauses(state, conv, out, cl, cl->wordCount) >= cl->wordCount)
-						return out->resultCount;
+						return (int16_t)out->resultCount;
 				}
+			}
+			if (conv->yomiLen == conv->clauses[0].yomiLen && conv->clauses[0].wordCount < 2u) {
+				retryFlag = 1u;
+				if (out->resultCount >= conv->maxClauses)
+					return (int16_t)out->resultCount;
+				continue;
 			}
 		}
 
@@ -2301,12 +2470,12 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 					const struct IwnnWordResult *lastW = &chosen->words[baseWc - 1u];
 					uint16_t deltaYomi = (uint16_t)(chosen->yomiLen -
 									((lastW->stem.yomiInfo & 0x7Fu) + (lastW->fzkYomiInfo & 0x7Fu)));
-					uint16_t j = 0u;
+					int16_t j = 0;
 
 					conv->yomiLen = (uint16_t)(conv->yomiLen - deltaYomi);
 					conv->yomiPtr += deltaYomi;
 
-					while ((int16_t)j < (int16_t)conv->clauseCount && j <= 100u) {
+					while (j < (int16_t)conv->clauseCount && j <= 100) {
 						struct IwnnConvClause *curCl = &conv->clauses[j];
 						if (curCl->wordCount == baseWc && curCl->statusFlags != 1u) {
 							const struct IwnnWordResult *lw = &curCl->words[curCl->wordCount - 1u];
@@ -2315,7 +2484,6 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 								if (curCl->wordCount != 1u) {
 									uint8_t s;
 									curCl->words[0] = curCl->words[curCl->wordCount - 1u];
-									curCl->score = 0;
 									for (s = 1u; s < curCl->wordCount; ++s) {
 										curCl->score -= (int16_t)curCl->words[s].stem.dicScoreLow - 1000;
 										ResetResultKeepIdx(&curCl->words[s], 1u);
@@ -2336,7 +2504,7 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 						}
 						{
 							int16_t rm;
-							for (rm = (int16_t)(j + 1u); rm < (int16_t)conv->clauseCount; ++rm)
+							for (rm = (int16_t)(j + 1); rm < (int16_t)conv->clauseCount; ++rm)
 								conv->clauses[rm - 1] = conv->clauses[rm];
 							conv->clauseCount--;
 						}
@@ -2346,9 +2514,8 @@ static int ConvBuildBestPath(struct IwnnClassState *state, struct IwnnConvWork *
 		}
 
 		if (out->resultCount >= conv->maxClauses)
-			return out->resultCount;
+			return (int16_t)out->resultCount;
 	}
-	return ret;
 }
 
 int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicSet,
@@ -2356,15 +2523,12 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 			   struct IwnnWordResult *outResults, uint8_t singleOnly)
 {
 	struct IwnnConvWork *conv = &state->arena.conv.conv;
-	struct IwnnWordResult prefixWord;
 	struct IwnnAssocHeader *assoc = &state->arena.assoc.header;
-	struct IwnnConvOutput out = { NULL, 0u, 0u, NULL, 0u, 0u };
+	struct IwnnWordResult prefixWord;
 	uint16_t prefixCount = 0u;
-	uint16_t limitMask = firstClauseLen;
 	uint16_t i;
 	int ret;
 
-	(void)assoc;
 	if (state == NULL)
 		return IWNN_MAKE_ERR(0x2E, 0x31);
 	if (outResults == NULL)
@@ -2385,7 +2549,7 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 			return IWNN_MAKE_ERR(0x03, 0x31);
 	}
 
-	out.readingLen = 0u;
+	dicSet->modeState = 0u;
 	if (state->hdr.morphMode != 3u && (maxClauses == 0u || maxClauses > 40u))
 		return IWNN_MAKE_ERR(0x04, 0x31);
 
@@ -2393,14 +2557,22 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 		struct IwnnWordResult tmpSeed;
 		int assocRes;
 
-		BuildSyntheticWordResult(&tmpSeed, reading,
-					 (uint16_t)sce_paf_wcslen((const wchar_t *)reading), 0u, 0u);
+		ResetResultKeepIdx(&tmpSeed, 1u);
+		tmpSeed.wordIdx = 2049u;
+		tmpSeed.stem.loc.wordPtr = reading;
+		{
+			uint16_t rLen = (uint16_t)sce_paf_wcslen((const wchar_t *)reading);
+			tmpSeed.stem.yomiInfo = (uint16_t)(rLen & 0x7Fu);
+			tmpSeed.stem.stemInfo = (uint16_t)(rLen & 0x7Fu);
+			tmpSeed.stem.dicScoreLow = (uint16_t)(int16_t)(-1000 * (int16_t)rLen);
+			tmpSeed.fzkFlags = 2u;
+		}
 		if (dicSet == NULL)
 			return IWNN_MAKE_ERR(0x00, 0x33);
 
 		AssocInit(state, assoc);
 		assoc->workDicSet = dicSet;
-		assoc->readingPtr = reading;
+		assoc->readingPtr = (uint16_t *)tmpSeed.stem.loc.wordPtr;
 		assoc->baseLen = (uint16_t)((tmpSeed.stem.yomiInfo & 0x7Fu) + (tmpSeed.fzkYomiInfo & 0x7Fu));
 		assoc->singleResultFlag = 0u;
 		assocRes = AssocNextCandidate(state, assoc, outResults);
@@ -2424,23 +2596,24 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 	}
 
 	if (firstClauseLen != 0u) {
-		struct IwnnConvOutput tailOut = { NULL, 0u, 0u, NULL, 0u, 0u };
 		uint16_t tailReadingLen = (uint16_t)sce_paf_wcslen((const wchar_t *)reading);
+		struct IwnnWordResult *seedPtr;
 		uint16_t savedChar;
+		int tailCount = 0;
 		int assocErr;
 
 		if (tailReadingLen > firstClauseLen) {
-			tailOut.readingPtr = &reading[firstClauseLen];
-			tailOut.readingLen = 0u;
-			tailOut.results = &outResults[1];
-			tailOut.maxResults = (uint16_t)(maxClauses - 1u);
-			tailOut.resultCount = 0u;
+			state->hdr.convOut.readingPtr = &reading[firstClauseLen];
+			state->hdr.convOut.readingLen = 0u;
+			state->hdr.convOut.results = &outResults[1];
+			state->hdr.convOut.maxResults = (uint16_t)(maxClauses - 1u);
+			state->hdr.convOut.resultCount = 0u;
 			ConvInit(conv);
 			conv->workDicSet = dicSet;
 			conv->modeFlag = 0u;
 			conv->maxClauses = (uint8_t)(maxClauses - 1u);
 			conv->maxTotalLen = 40u;
-			ret = ConvBuildBestPath(state, conv, &tailOut);
+			ret = ConvBuildBestPath(state, conv, &state->hdr.convOut);
 			if (ret < 0)
 				return ret;
 			if (ret == 0) {
@@ -2453,22 +2626,32 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 					return IWNN_MAKE_ERR(0x22, 0x31);
 				BuildSyntheticWordResult(&outResults[1], &reading[firstClauseLen],
 							 tLen, hBos, hFzk);
+				ret = 1;
 			}
-			prefixCount = tailOut.readingLen;
+			tailCount = ret;
+			prefixCount = state->hdr.convOut.readingLen;
 		}
 
 		BuildSyntheticWordResult(&prefixWord, reading, (uint16_t)(firstClauseLen & 0x7Fu), 0u, 0u);
 		savedChar = reading[firstClauseLen];
 		reading[firstClauseLen] = 0u;
 
-		AssocInit(state, assoc);
-		assoc->workDicSet = dicSet;
-		assoc->readingPtr = reading;
-		assoc->baseLen = (uint16_t)((prefixWord.stem.yomiInfo & 0x7Fu) +
-					    (prefixWord.fzkYomiInfo & 0x7Fu));
-		assoc->singleResultFlag = 0u;
+		seedPtr = &prefixWord;
 		do {
+			if (dicSet == NULL) {
+				reading[firstClauseLen] = savedChar;
+				return IWNN_MAKE_ERR(0x00, 0x33);
+			}
+			if (seedPtr != NULL) {
+				AssocInit(state, assoc);
+				assoc->workDicSet = dicSet;
+				assoc->readingPtr = (uint16_t *)seedPtr->stem.loc.wordPtr;
+				assoc->baseLen = (uint16_t)((seedPtr->stem.yomiInfo & 0x7Fu) +
+							    (seedPtr->fzkYomiInfo & 0x7Fu));
+				assoc->singleResultFlag = 0u;
+			}
 			assocErr = AssocNextCandidate(state, assoc, outResults);
+			seedPtr = NULL;
 			if (assocErr <= 0)
 				break;
 		} while (((outResults->stem.stemInfo & 0x7Fu) +
@@ -2487,8 +2670,8 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 			BuildSyntheticWordResult(outResults, reading, firstClauseLen, hBos, hFzk);
 			if (reading[firstClauseLen] == 0u) {
 				ret = 1;
-			} else if (tailOut.readingPtr != NULL && (firstClauseLen + prefixCount) <= 40u) {
-				ret = (int16_t)(tailOut.resultCount + 1);
+			} else if (tailCount != 0 && (firstClauseLen + prefixCount) <= 40u) {
+				ret = (int16_t)(tailCount + 1);
 			} else {
 				uint16_t tLen = (uint16_t)sce_paf_wcslen((const wchar_t *)&reading[firstClauseLen]);
 				BuildSyntheticWordResult(&outResults[1], &reading[firstClauseLen],
@@ -2496,25 +2679,26 @@ int IwnnConvSegmentClauses(struct IwnnClassState *state, struct IwnnDicSet *dicS
 				ret = 2;
 			}
 		} else {
-			ret = (tailOut.readingPtr != NULL) ? (int16_t)(tailOut.resultCount + 1) : 1;
+			ret = (tailCount != 0) ? (int16_t)(tailCount + 1) : 1;
 		}
 
 		for (i = 0u; (int)i < ret && i < maxClauses; ++i)
 			outResults[i].wordIdx = (uint16_t)((outResults[i].wordIdx & 0xFF00u) | 0x11u);
-		(void)limitMask;
 		return ret;
 	}
 
-	out.readingPtr = reading;
-	out.results = outResults;
-	out.maxResults = maxClauses;
+	state->hdr.convOut.readingPtr = reading;
+	state->hdr.convOut.readingLen = 0u;
+	state->hdr.convOut.results = outResults;
+	state->hdr.convOut.maxResults = maxClauses;
+	state->hdr.convOut.resultCount = 0u;
 	ConvInit(conv);
 	conv->workDicSet = dicSet;
-	conv->singleFlag = (singleOnly != 0u) ? 1u : 0u;
+	conv->modeFlag = (singleOnly != 0u) ? 1u : 0u;
 	conv->maxClauses = maxClauses;
 	conv->maxTotalLen = (state->hdr.morphMode == 3u) ? 50u : 40u;
 
-	ret = ConvBuildBestPath(state, conv, &out);
+	ret = ConvBuildBestPath(state, conv, &state->hdr.convOut);
 	if (ret < 0)
 		return ret;
 	if (ret == 0) {
@@ -2549,7 +2733,6 @@ int IwnnConvSplitPhrase(struct IwnnClassState *state, struct IwnnDicSet *dicSet,
 			uint16_t *reading, struct IwnnWordResult *outResults, uint16_t maxResults)
 {
 	struct IwnnConvWork *conv = &state->arena.conv.conv;
-	struct IwnnConvOutput out = { NULL, 0u, 0u, NULL, 0u, 0u };
 	uint16_t i;
 	int ret;
 
@@ -2564,22 +2747,34 @@ int IwnnConvSplitPhrase(struct IwnnClassState *state, struct IwnnDicSet *dicSet,
 	if (outResults == NULL)
 		return IWNN_MAKE_ERR(0x05, 0x34);
 
-	out.readingPtr = reading;
-	out.readingLen = 0u;
-	out.results = outResults;
-	out.maxResults = maxResults;
+	state->hdr.convOut.maxResults = maxResults;
+	state->hdr.convOut.resultCount = 0u;
+	state->hdr.convOut.readingLen = 0u;
+	state->hdr.convOut.results = outResults;
 	ConvInit(conv);
+	state->hdr.convOut.readingPtr = reading;
 	conv->workDicSet = dicSet;
-	conv->modeFlag = 1u;
 	conv->maxClauses = 2u;
+	conv->singleFlag = 1u;
 	conv->maxTotalLen = 40u;
 
-	ret = ConvBuildBestPath(state, conv, &out);
+	ret = ConvBuildBestPath(state, conv, &state->hdr.convOut);
 	if (ret < 0)
 		return ret;
 
-	for (i = 0u; i < conv->clauseCount && i < maxResults; ++i)
-		outResults[i] = conv->clauses[i].words[0];
+	{
+		struct IwnnConvClause *cl = conv->clauses;
+		struct IwnnWordResult *dst = outResults;
+
+		i = 0u;
+		while (i < (uint16_t)(int16_t)conv->clauseCount) {
+			if (i >= maxResults)
+				break;
+			*dst++ = cl->words[0];
+			++cl;
+			++i;
+		}
+	}
 	return (int16_t)i;
 }
 
@@ -2591,46 +2786,50 @@ int IwnnResetMorphMode(struct IwnnClassState *state)
 
 int IwnnConvGetYomi(const struct IwnnWordResult *res, uint16_t *dst, uint16_t maxBytes)
 {
-	uint32_t totalLen = (res->stem.yomiInfo & 0x7Fu) + (res->fzkYomiInfo & 0x7Fu);
+	int totalLen = (int)((res->stem.yomiInfo & 0x7Fu) + (res->fzkYomiInfo & 0x7Fu));
 
 	if ((res->wordIdx & 0xFu) == 3u) {
-		if (totalLen > 50u)
+		if ((uint32_t)totalLen > 50u)
 			return IWNN_MAKE_ERR(0x06, 0x35);
 	} else {
-		if (totalLen > 40u)
+		if (totalLen > 40)
 			return IWNN_MAKE_ERR(0x06, 0x35);
 	}
-	if (totalLen == 0u)
+	if (totalLen == 0)
 		return IWNN_MAKE_ERR(0x1B, 0x35);
-	if (maxBytes < 2u * (totalLen + 1u))
+	if (maxBytes < (uint32_t)((totalLen + 1) * 2))
 		return IWNN_MAKE_ERR(0x14, 0x35);
 
-	sce_paf_wcsncpy((wchar_t *)dst, (const wchar_t *)res->stem.loc.wordPtr, totalLen);
-	dst[totalLen] = 0u;
+	sce_paf_wcsncpy((wchar_t *)dst, (const wchar_t *)res->stem.loc.wordPtr, (size_t)totalLen);
+	dst[(uint16_t)totalLen] = 0u;
 	return (int16_t)totalLen;
 }
 
 int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 		    void *dst, uint16_t maxBytes)
 {
-	uint16_t stemLen = (uint16_t)(res->stem.stemInfo & 0x7Fu);
-	uint16_t fzkStemLen = (uint16_t)(res->fzkStemInfo & 0x7Fu);
-	uint32_t totalLen = stemLen + fzkStemLen;
+	int stemLen = (int)(res->stem.stemInfo & 0x7Fu);
+	int fzkStemLen = (int)(res->fzkStemInfo & 0x7Fu);
+	int totalLen = stemLen + fzkStemLen;
 	uint16_t *dstBuf = (uint16_t *)dst;
+	struct IwnnDicFreq zeroFreq;
+	uint16_t fzkYomiLen;
 	int16_t written = 0;
 
-	if (totalLen > 40u)
+	if (totalLen > 40)
 		return IWNN_MAKE_ERR(0x0C, 0x36);
-	if (totalLen == 0u)
+	if (totalLen == 0)
 		return IWNN_MAKE_ERR(0x1B, 0x36);
-	if (maxBytes < 2u * (totalLen + 1u))
+	if (maxBytes < (uint32_t)((totalLen + 1) * 2))
 		return IWNN_MAKE_ERR(0x14, 0x36);
 
-	if (stemLen != 0u) {
-		if (res->fzkFlags != 0u) {
-			if (res->fzkFlags == 2u) {
+	zeroFreq.high = 0u;
+	zeroFreq.base = 0u;
+	if (stemLen > 0) {
+		if (res->fzkFlagsLow != 0u) {
+			if (res->fzkFlagsLow == 2u) {
 				sce_paf_wcsncpy((wchar_t *)dstBuf,
-						(const wchar_t *)res->stem.loc.wordPtr, stemLen);
+						(const wchar_t *)res->stem.loc.wordPtr, (size_t)stemLen);
 				dstBuf[stemLen] = 0u;
 				written = (int16_t)stemLen;
 			} else {
@@ -2638,17 +2837,16 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 				struct IwnnCandDicParam param;
 
 				IwnnResetWordStem((struct IwnnWordStem *)(void *)&param);
-				param.resultOrWord = dstBuf;
+				param.resultBuf = dstBuf;
+				param.word = &res->word;
 				param.maxBytes = maxBytes;
 				written = (int16_t)fn(state, 5, &param);
 				if (written < 0)
 					return IWNN_MAKE_ERR(written, 0x90);
 			}
 		} else {
-			struct IwnnWordResult cur = *res;
-			struct IwnnWordResult next;
-			uint8_t subTotal = (uint8_t)(res->fzkFlags == 0u ? 1u : 1u);
-			uint16_t totalCopied = 0u;
+			uint8_t subTotal;
+			uint16_t totalCopied;
 			int err;
 
 			err = IwnnGetWordCandidateInternal(state, res, dstBuf, maxBytes);
@@ -2658,9 +2856,12 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 			totalCopied = (uint16_t)sce_paf_wcslen((const wchar_t *)dstBuf);
 			subTotal = (uint8_t)(res->stem.depth >> 4);
 			if (subTotal > 1u) {
+				struct IwnnWordResult cur = *res;
+				struct IwnnWordResult next;
 				uint8_t rem = (uint8_t)(subTotal - 1u);
+
 				while (rem > 0u) {
-					err = IwnnBuildSubResult(state, &cur, &next, &totalLen);
+					err = IwnnBuildSubResult(state, &cur, &next, &zeroFreq);
 					if (err < 0)
 						return err;
 					err = IwnnGetWordCandidateInternal(state, &next,
@@ -2673,18 +2874,22 @@ int IwnnConvGetCand(struct IwnnClassState *state, struct IwnnWordResult *res,
 					--rem;
 				}
 			}
-			written = (int16_t)stemLen;
+			written = (int16_t)totalCopied;
 		}
 	}
 
-	if (fzkStemLen != 0u) {
-		sce_paf_wcsncpy((wchar_t *)(dstBuf + written),
-				(const wchar_t *)((const uint16_t *)res->stem.loc.wordPtr +
-						  (res->stem.yomiInfo & 0x7Fu)),
-				fzkStemLen);
+	fzkYomiLen = (uint16_t)(res->fzkYomiInfo & 0x7Fu);
+	{
+		uint16_t stemYomiLen = (uint16_t)(res->stem.yomiInfo & 0x7Fu);
+		if (fzkYomiLen != 0u) {
+			sce_paf_wcsncpy((wchar_t *)(dstBuf + written),
+					(const wchar_t *)((const uint16_t *)res->stem.loc.wordPtr +
+							  stemYomiLen),
+					fzkYomiLen);
+		}
 	}
-	dstBuf[written + fzkStemLen] = 0u;
-	return (int16_t)totalLen;
+	dstBuf[written + fzkYomiLen] = 0u;
+	return (int16_t)((res->stem.stemInfo & 0x7Fu) + (res->fzkStemInfo & 0x7Fu));
 }
 
 int IwnnDedupCandidate(struct IwnnClassState *state, struct IwnnWordResult *res,
@@ -2692,7 +2897,8 @@ int IwnnDedupCandidate(struct IwnnClassState *state, struct IwnnWordResult *res,
 {
 	int16_t count = (int16_t)state->dedup.textCount;
 	uint16_t *slot;
-	int16_t idx;
+	int16_t rem;
+	const uint16_t *existing;
 
 	if (count >= IWNN_MAX_CAND_DEDUP)
 		return IWNN_MAKE_ERR(0x14, 0x60);
@@ -2703,19 +2909,22 @@ int IwnnDedupCandidate(struct IwnnClassState *state, struct IwnnWordResult *res,
 		return IWNN_MAKE_ERR(0x1B, 0x60);
 	}
 
-	for (idx = 0; idx < count; ++idx) {
-		const uint16_t *existing = state->dedup.pool.texts[idx];
+	rem = (int16_t)state->dedup.textCount;
+	existing = state->dedup.pool.texts[0];
+	while (rem > 0) {
 		if (existing[0] == slot[0] && IwnnStrCmp(existing, slot) == 0) {
-			*outId = (uint16_t)idx;
+			*outId = (uint16_t)(state->dedup.textCount - (uint16_t)rem);
 			return 1;
 		}
+		existing += 41;
+		--rem;
 	}
 
 	*outId = state->dedup.textCount++;
 	res->wordIdx &= 0xF0FFu;
 	if (fullLen != 0u &&
 	    fullLen == (uint16_t)((res->stem.yomiInfo & 0x7Fu) + (res->fzkYomiInfo & 0x7Fu)) &&
-	    res->fzkFlags != 0u) {
+	    res->fzkFlagsLow != 0u) {
 		res->wordIdx |= 0x0800u;
 	}
 	return 0;

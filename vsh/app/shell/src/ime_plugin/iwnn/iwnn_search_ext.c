@@ -19,21 +19,27 @@ static uint32_t ReadBe24(const uint8_t *p)
 	return ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | (uint32_t)p[2];
 }
 
+static inline uint32_t ReadBe24Word(const void *p)
+{
+	return IwnnSwap32(*(const uint32_t *)p) & 0xFFFFFFu;
+}
+
 static uint16_t ScaleExtScore(const struct IwnnWordStem *stem, int rawScore)
 {
-	int16_t minS = (int16_t)stem->loc.range.minScore;
-	int16_t maxS = (int16_t)stem->yomiInfo;
-	int16_t clamped = (int16_t)stem->stemInfo;
+	uint16_t minS = stem->loc.range.minScore;
+	uint16_t maxS = stem->yomiInfo;
+	int16_t lowClamp = (int16_t)stem->dicScoreLow;
+	int16_t highClamp = (int16_t)stem->stemInfo;
 	int16_t scaled = (int16_t)((rawScore * ((int32_t)maxS - (int32_t)minS)) / 100 +
 				   (int32_t)minS);
 
-	if (scaled >= clamped) {
-		if (scaled > maxS)
-			clamped = maxS;
+	if (scaled >= lowClamp) {
+		if (scaled > highClamp)
+			lowClamp = highClamp;
 		else
-			clamped = scaled;
+			lowClamp = scaled;
 	}
-	return (uint16_t)clamped;
+	return (uint16_t)lowClamp;
 }
 
 static int IsExtSurrogateChar(const uint16_t *p)
@@ -101,49 +107,41 @@ static inline uint16_t ExtractExtBackHinsi(const struct IwnnDicFileHandle *handl
 
 static uint32_t IwnnExtReadSubWordAttrVal(const struct IwnnDicFileHandle *handle, uint32_t entryIdx)
 {
-	const uint32_t *hdrWords;
-	const uint8_t *idxSec;
-	const uint8_t *attrSec;
-	uint32_t idxWidth;
-	uint32_t attrCount;
-	uint32_t attrWidth;
-	uint32_t rawAttrIdx = 0;
-	uint32_t i;
+	uint32_t result = 0;
 	uint32_t val = 0;
-	uint8_t buf[4];
 
-	if (handle->dicType != 327680u)
-		return 0;
+	if (handle->dicType == 327680u) {
+		const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
+		const uint8_t *idxSec = (const uint8_t *)handle->sections[7];
+		const uint8_t *attrSec = (const uint8_t *)handle->sections[6];
+		uint32_t idxWidth = IwnnSwap32(hdrWords[16]);
+		uint32_t attrCount = IwnnSwap32(hdrWords[26]);
+		uint32_t attrWidth = IwnnSwap32(hdrWords[27]);
 
-	hdrWords = (const uint32_t *)handle->sections[0];
-	idxSec = (const uint8_t *)handle->sections[7];
-	attrSec = (const uint8_t *)handle->sections[6];
-	idxWidth = IwnnSwap32(hdrWords[16]);
-	attrCount = IwnnSwap32(hdrWords[26]);
-	attrWidth = IwnnSwap32(hdrWords[27]);
+		if (idxSec != NULL && idxWidth != 0 && attrSec != NULL &&
+		    attrWidth != 0 && attrCount != 0) {
+			const uint8_t *p = &idxSec[(entryIdx - 1u) * idxWidth];
+			uint32_t rawAttrIdx = *p++;
+			uint32_t rem;
 
-	if (idxSec == NULL || idxWidth == 0 || attrSec == NULL || attrWidth == 0 || attrCount == 0)
-		return 0;
-
-	{
-		const uint8_t *p = &idxSec[(entryIdx - 1u) * idxWidth];
-		for (i = 0; i < idxWidth; ++i)
-			rawAttrIdx = (rawAttrIdx << 8) | p[i];
+			if (idxWidth > 1u) {
+				rem = idxWidth - 1u;
+				do {
+					rawAttrIdx = (rawAttrIdx << 8) | *p++;
+				} while (--rem != 0);
+			}
+			if (rawAttrIdx != 0) {
+				const uint8_t *src = &attrSec[(rawAttrIdx - 1u) * attrWidth];
+				uint8_t *dst = (uint8_t *)(void *)&val;
+				rem = attrWidth;
+				do {
+					*dst++ = *src++;
+				} while (--rem != 0);
+				result = val;
+			}
+		}
 	}
-	if (rawAttrIdx == 0)
-		return 0;
-
-	buf[0] = 0;
-	buf[1] = 0;
-	buf[2] = 0;
-	buf[3] = 0;
-	{
-		const uint8_t *src = &attrSec[(rawAttrIdx - 1u) * attrWidth];
-		for (i = 0; i < attrWidth && i < 4u; ++i)
-			buf[i] = src[i];
-	}
-	sce_paf_memcpy(&val, buf, 4u);
-	return val;
+	return result;
 }
 
 static int IwnnExtEvalCandScore(struct IwnnClassState *state, uint32_t entryIdx,
@@ -152,40 +150,46 @@ static int IwnnExtEvalCandScore(struct IwnnClassState *state, uint32_t entryIdx,
 {
 	const struct IwnnDicFileHandle *handle = (const struct IwnnDicFileHandle *)stem->dicData;
 	const uint8_t *addHdr = (const uint8_t *)stem->dicHandle;
-	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
 	int score = (int)baseScore;
 	uint32_t attrWord;
 
 	if (addHdr != NULL) {
+		const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
 		const uint8_t *freqBytes = addHdr + IwnnSwap32(hdrWords[4]) + 60u;
-		score = (int)baseScore + (int)(freqBytes[entryIdx - 1u] & 0x3Fu);
-		if (score > 100)
-			score = 100;
+		if (freqBytes != NULL) {
+			score = (int)baseScore + (int)(freqBytes[entryIdx - 1u] & 0x3Fu);
+			if (score > 100)
+				score = 100;
+		}
 	}
 
 	if (outRelationHit != NULL) {
+		const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
 		*outRelationHit = 0;
 		if (state->arena.conv.learn.ringCount != 0 &&
 		    (state->searchOpt.opt.mode & 0x200u) != 0) {
 			uint32_t lo = state->arena.conv.learn.activeSlots[dicIdx].stemHash;
 			uint32_t hi = state->arena.conv.learn.activeSlots[dicIdx].yomiHash;
-			const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
 
 			if (lo != 0 && hi != 0 && (candFreqTbl[2u * entryIdx - 2u] & 0x80u) != 0) {
 				const uint8_t *relSec = (const uint8_t *)handle->sections[8];
+				int16_t relScore = -10000;
 				while (lo <= hi) {
 					uint32_t mid = (lo + hi) >> 1;
 					const uint8_t *relRec = &relSec[4u * mid - 4u];
-					uint32_t relEntry = ReadBe24(&relRec[1]);
+					uint32_t relEntry = ReadBe24Word(relRec);
 					if (relEntry == entryIdx) {
-						*outRelationHit = 1;
-						score += (int)(relRec[0] & 0x3Fu);
+						relScore = (int16_t)(relRec[0] & 0x3Fu);
 						break;
 					}
 					if (relEntry <= entryIdx)
 						lo = mid + 1u;
 					else
 						hi = mid - 1u;
+				}
+				if (relScore != -10000) {
+					*outRelationHit = 1;
+					score += (int)relScore;
 				}
 			}
 		}
@@ -262,30 +266,51 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 		int cmp;
 
 		if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * recIdx - 10u,
-					  10u, (void **)&recBytes) < 0) {
+					  10u, (void **)&recBytes, 0) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
 		yomiChars = (uint16_t)((recBytes[0] >> 1) & 0x3Fu);
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&recBytes[1]),
-					  recBytes[0] & 0x7Eu, &strPtr) < 0) {
+		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(recBytes),
+					  recBytes[0] & 0x7Eu, &strPtr, 1) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
-		if (yomiChars > 0)
-			sce_paf_memcpy(yomiBuf, strPtr, 2u * yomiChars);
-		yomiBuf[yomiChars] = 0;
+		{
+			uint8_t *dstY = (uint8_t *)yomiBuf;
+			const uint8_t *srcY = (const uint8_t *)strPtr;
+			int rem = (int)yomiChars;
+			while (rem > 0) {
+				dstY[0] = srcY[0];
+				dstY[1] = srcY[1];
+				dstY += 2;
+				srcY += 2;
+				--rem;
+			}
+			yomiBuf[yomiChars] = 0;
+		}
 
 		candChars = (uint16_t)((recBytes[4] >> 1) & 0x3Fu);
 		if (candChars != 0) {
 			void *candPtr = NULL;
-			if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&recBytes[5]),
-						  recBytes[4] & 0x7Eu, &candPtr) < 0) {
+			if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(&recBytes[4]),
+						  recBytes[4] & 0x7Eu, &candPtr, 2) < 0) {
 				stem->stemOpFlags = 4;
 				return 0;
 			}
-			sce_paf_memcpy(candBuf, candPtr, 2u * candChars);
-			candBuf[candChars] = 0;
+			{
+				uint8_t *dstC = (uint8_t *)candBuf;
+				const uint8_t *srcC = (const uint8_t *)candPtr;
+				int rem = (int)candChars;
+				while (rem > 0) {
+					dstC[0] = srcC[0];
+					dstC[1] = srcC[1];
+					dstC += 2;
+					srcC += 2;
+					--rem;
+				}
+				candBuf[candChars] = 0;
+			}
 			cmpCand = candBuf;
 		} else if ((recBytes[4] & 0x80u) != 0) {
 			IwnnHiraganaToKatakana(yomiBuf, candBuf, yomiChars);
@@ -321,14 +346,13 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 		uint32_t bestEntry = 0;
 		int bestScore = -10000;
 		const uint8_t *rp = &relSec[4u * relStart - 4u];
-		uint32_t candEntry = ReadBe24(&rp[1]);
-		uint8_t dummyHit = 0;
+		uint32_t candEntry = ReadBe24Word(rp);
 
 		while (candEntry != 0) {
 			relEnd = relCur;
 			if ((rp[0] & 0x40u) != 0) {
 				int sc = IwnnExtEvalCandScore(state, candEntry, (int16_t)(rp[0] & 0x3Fu),
-							      stem, &dummyHit, dicIdx);
+							      stem, NULL, dicIdx);
 				if (sc > bestScore) {
 					bestScore = sc;
 					bestPos = relCur;
@@ -337,7 +361,7 @@ static int IwnnExtFindRelationMatches(struct IwnnClassState *state,
 			}
 			rp += 4;
 			++relCur;
-			candEntry = ReadBe24(&rp[1]);
+			candEntry = ReadBe24Word(rp);
 		}
 
 		if (bestScore == -10000) {
@@ -364,6 +388,7 @@ static int IwnnExtLookupYomiBlock(const struct IwnnDicFileHandle *handle, const 
 	int blkIdx = 1;
 	const uint8_t *curBlk = blkBase;
 	const uint8_t *yomiBytes = (const uint8_t *)yomi;
+	const uint8_t *probeStr = yomiBytes;
 	int matchedBytes = 0;
 	int tblLoOff = 0;
 	int tblHiOff = 1024;
@@ -375,13 +400,13 @@ static int IwnnExtLookupYomiBlock(const struct IwnnDicFileHandle *handle, const 
 		if (IwnnReadBe32(curBlk) != 0)
 			return -1;
 		matchedBytes = 1;
-		yomiBytes = (const uint8_t *)(uintptr_t)1;
+		probeStr = (const uint8_t *)(uintptr_t)1;
 	} else {
 		int cmp = -1;
 		while (blkIdx <= blkCount) {
 			const uint8_t *hdrStr = curBlk;
-			const uint8_t *probeStr = yomiBytes;
 			uint8_t hc = *hdrStr;
+			probeStr = yomiBytes;
 			cmp = -1;
 			matchedBytes = 0;
 			while (hc != 0 && matchedBytes < targetBytes) {
@@ -406,19 +431,17 @@ static int IwnnExtLookupYomiBlock(const struct IwnnDicFileHandle *handle, const 
 					break;
 				}
 			}
-			yomiBytes = probeStr;
 			if (cmp != 1)
 				break;
 			++blkIdx;
-			if (blkIdx <= blkCount)
-				curBlk += 1032;
+			curBlk += 1032;
 		}
 		if (cmp == 1)
 			return -1;
 	}
 
 	if (matchedBytes < targetBytes) {
-		uint8_t byteVal = *yomiBytes;
+		uint8_t byteVal = *probeStr;
 		matchedBytes = (int16_t)(matchedBytes + 1);
 		tblLoOff = 4 * (int)byteVal;
 		tblHiOff = 4 * ((int)byteVal + 1);
@@ -504,7 +527,7 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 					void *strPtr = NULL;
 
 					if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * mid - 10u,
-								  10u, (void **)&rec) < 0)
+								  10u, (void **)&rec, 0) < 0)
 						return -1;
 					if ((int16_t)((rec[0] >> 1) & 0x3Fu) <= (int16_t)prefixSkip) {
 						scanLo = mid + 1u;
@@ -512,9 +535,9 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 						int cmp;
 						if (IwnnExtDicGetCachePtr(
 							    handle, 9u,
-							    strTblOff + ReadBe24(&rec[1]) +
+							    strTblOff + ReadBe24Word(rec) +
 								    (uint32_t)(2 * (int16_t)prefixSkip),
-							    (uint32_t)(2 * stepChars), &strPtr) < 0)
+							    (uint32_t)(2 * stepChars), &strPtr, 1) < 0)
 							return -1;
 						cmp = IwnnExtCompareWordBytes((const uint8_t *)curYomi,
 									      (const uint8_t *)strPtr,
@@ -541,7 +564,7 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 					void *strPtr = NULL;
 
 					if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * mid - 10u,
-								  10u, (void **)&rec) < 0)
+								  10u, (void **)&rec, 0) < 0)
 						return -1;
 					if ((int16_t)((rec[0] >> 1) & 0x3Fu) <= (int16_t)prefixSkip) {
 						scanHi = mid - 1u;
@@ -549,9 +572,9 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 						int cmp;
 						if (IwnnExtDicGetCachePtr(
 							    handle, 9u,
-							    strTblOff + ReadBe24(&rec[1]) +
+							    strTblOff + ReadBe24Word(rec) +
 								    (uint32_t)(2 * (int16_t)prefixSkip),
-							    (uint32_t)(2 * stepChars), &strPtr) < 0)
+							    (uint32_t)(2 * stepChars), &strPtr, 1) < 0)
 							return -1;
 						cmp = IwnnExtCompareWordBytes((const uint8_t *)curYomi,
 									      (const uint8_t *)strPtr,
@@ -602,13 +625,13 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 			int16_t diff;
 
 			if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * mid - 10u,
-						  10u, (void **)&rec) < 0)
+						  10u, (void **)&rec, 0) < 0)
 				return -1;
 			rawHead = rec[0];
 			recChars = (uint16_t)((rawHead >> 1) & 0x3Fu);
 			recBytes = (uint32_t)(rawHead & 0x7Eu);
-			if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[1]),
-						  recBytes, (void **)&strPtr) < 0)
+			if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
+						  recBytes, (void **)&strPtr, 1) < 0)
 				return -1;
 
 			{
@@ -656,11 +679,11 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 				uint8_t *rec = NULL;
 				void *strPtr = NULL;
 				if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * lo - 10u,
-							  10u, (void **)&rec) >= 0 &&
+							  10u, (void **)&rec, 0) >= 0 &&
 				    ((rec[0] >> 1) & 0x3Fu) >= (uint16_t)yomiCharLen &&
-				    IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[1]),
+				    IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
 							  (uint32_t)(2 * (uint16_t)yomiCharLen),
-							  &strPtr) >= 0 &&
+							  &strPtr, 1) >= 0 &&
 				    sce_paf_memcmp(yomiBytes, strPtr, cmpBytes) == 0) {
 					return -2;
 				}
@@ -683,15 +706,15 @@ static int IwnnExtBinarySearchRange(struct IwnnDicFileHandle *handle, const uint
 				int16_t diff;
 
 				if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * mid - 10u,
-							  10u, (void **)&rec) < 0)
+							  10u, (void **)&rec, 0) < 0)
 					return -1;
 				rawHead = rec[0];
 				recChars = (uint16_t)((rawHead >> 1) & 0x3Fu);
 				recBytes = (uint32_t)(rawHead & 0x7Eu);
 				if (IwnnExtDicGetCachePtr(
 					    handle, 9u,
-					    strTblOff + ReadBe24(&rec[1]) + (int16_t)matchStartOff,
-					    recBytes, (void **)&strPtr) < 0)
+					    strTblOff + ReadBe24Word(rec) + (int16_t)matchStartOff,
+					    recBytes, (void **)&strPtr, 1) < 0)
 					return -1;
 
 				{
@@ -977,7 +1000,7 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 				int diff;
 
 				if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * recEntry - 10u,
-							  10u, (void **)&rec) < 0)
+							  10u, (void **)&rec, 0) < 0)
 					return 0;
 				recChars = (uint16_t)((rec[0] >> 1) & 0x3Fu);
 				if (recChars == curPrefixLen && recEntry == curEntry) {
@@ -985,8 +1008,8 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 					break;
 				}
 				if (recChars >= curPrefixLen) {
-					if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[1]),
-								  (uint32_t)(2 * (int16_t)curPrefixLen), &strPtr) < 0)
+					if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
+								  (uint32_t)(2 * (int16_t)curPrefixLen), &strPtr, 1) < 0)
 						return 0;
 					diff = (int16_t)sce_paf_memcmp(strPtr, curCand, 2u * curPrefixLen);
 					if (diff < 0)
@@ -995,8 +1018,8 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 						hi = mid - 1u;
 				} else {
 					cmpBytes = (uint32_t)(2 * (int16_t)recChars);
-					if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[1]),
-								  cmpBytes, &strPtr) < 0)
+					if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
+								  cmpBytes, &strPtr, 1) < 0)
 						return 0;
 					diff = sce_paf_memcmp(strPtr, curCand, cmpBytes);
 					if (diff <= 0)
@@ -1018,7 +1041,7 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 					break;
 				}
 				if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * recEntry - 10u,
-							  10u, (void **)&rec) < 0)
+							  10u, (void **)&rec, 0) < 0)
 					return 0;
 				if (((rec[0] >> 1) & 0x3Fu) != curPrefixLen)
 					break;
@@ -1032,7 +1055,7 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 		{
 			uint32_t relPos = relStart;
 			const uint8_t *rp = &relSec[4u * relStart - 4u];
-			uint32_t candEntry = ReadBe24(&rp[1]);
+			uint32_t candEntry = ReadBe24Word(rp);
 			uint16_t bestChars = 0;
 			int bestSubScore = -10000;
 			uint32_t bestNextEntry = 0;
@@ -1045,13 +1068,13 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 					uint16_t recChars;
 					if (IwnnExtDicGetCachePtr(handle, 5u,
 								  candTblOff + 10u * candEntry - 10u,
-								  10u, (void **)&rec) < 0)
+								  10u, (void **)&rec, 0) < 0)
 						return 0;
 					recChars = (uint16_t)((rec[0] >> 1) & 0x3Fu);
 					if (remCandLen >= recChars) {
 						if (IwnnExtDicGetCachePtr(
-							    handle, 9u, strTblOff + ReadBe24(&rec[1]),
-							    2u * (uint32_t)recChars, &strPtr) < 0)
+							    handle, 9u, strTblOff + ReadBe24Word(rec),
+							    2u * (uint32_t)recChars, &strPtr, 1) < 0)
 							return 0;
 						if (sce_paf_memcmp(curCand, strPtr,
 								   2u * (recChars & 0x7FFFu)) == 0) {
@@ -1070,7 +1093,7 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 				}
 				rp += 4;
 				++relPos;
-				candEntry = ReadBe24(&rp[1]);
+				candEntry = ReadBe24Word(rp);
 			}
 
 			if (bestNextEntry == 0)
@@ -1097,38 +1120,58 @@ static int ExtDecodeWordString(struct IwnnDicFileHandle *handle, const uint8_t *
 			       uint32_t strTblOff, uint16_t *dst)
 {
 	uint8_t candBits = rec[4];
-	uint16_t candChars = (uint16_t)((candBits >> 1) & 0x3Fu);
+	int candChars = (int)((candBits >> 1) & 0x3Fu);
+	uint8_t *dstBytes = (uint8_t *)dst;
+	uint8_t *strPtr;
 
 	if (candChars != 0) {
-		void *strPtr = NULL;
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[5]),
-					  candBits & 0x7Eu, &strPtr) < 0)
+		int rem = candChars;
+		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(&rec[4]),
+					  candBits & 0x7Eu, (void **)&strPtr, 2) < 0)
 			return -1;
-		sce_paf_memcpy(dst, strPtr, 2u * candChars);
-		dst[candChars] = 0;
+		do {
+			dstBytes[0] = strPtr[0];
+			dstBytes[1] = strPtr[1];
+			strPtr += 2;
+			dstBytes += 2;
+		} while (--rem != 0);
+		*(uint16_t *)(void *)dstBytes = 0;
 		return (int)(int8_t)candChars;
 	}
 
 	{
 		uint8_t yomiBits = rec[0];
-		uint16_t yomiChars = (uint16_t)((yomiBits >> 1) & 0x3Fu);
+		int yomiChars = (int)((yomiBits >> 1) & 0x3Fu);
 		uint32_t yomiBytes = (uint32_t)(yomiBits & 0x7Eu);
-		void *strPtr = NULL;
+		uint32_t strOff = strTblOff + ReadBe24Word(rec);
 		uint16_t tmpBuf[42];
 
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[1]),
-					  yomiBytes, &strPtr) < 0)
-			return -1;
-
 		if ((candBits & 0x80u) == 0) {
-			if (yomiChars != 0)
-				sce_paf_memcpy(dst, strPtr, 2u * yomiChars);
-			dst[yomiChars] = 0;
+			int rem = yomiChars;
+			if (IwnnExtDicGetCachePtr(handle, 9u, strOff, yomiBytes, (void **)&strPtr, 1) < 0)
+				return -1;
+			while (rem != 0) {
+				dstBytes[0] = strPtr[0];
+				dstBytes[1] = strPtr[1];
+				strPtr += 2;
+				dstBytes += 2;
+				--rem;
+			}
+			*(uint16_t *)(void *)dstBytes = 0;
 		} else {
-			if (yomiChars != 0)
-				sce_paf_memcpy(tmpBuf, strPtr, 2u * yomiChars);
+			uint8_t *tmpBytes = (uint8_t *)tmpBuf;
+			int rem = yomiChars;
+			if (IwnnExtDicGetCachePtr(handle, 9u, strOff, yomiBytes, (void **)&strPtr, 1) < 0)
+				return -1;
+			while (rem != 0) {
+				tmpBytes[0] = strPtr[0];
+				tmpBytes[1] = strPtr[1];
+				strPtr += 2;
+				tmpBytes += 2;
+				--rem;
+			}
 			tmpBuf[yomiChars] = 0;
-			IwnnHiraganaToKatakana(tmpBuf, dst, yomiChars);
+			IwnnHiraganaToKatakana(tmpBuf, dst, (uint16_t)yomiChars);
 			dst[yomiChars] = 0;
 		}
 		return (int)(int8_t)yomiChars;
@@ -1176,10 +1219,10 @@ static int IwnnExtSearchRelationBinaryRange(struct IwnnDicFileHandle *handle,
 				int decLen;
 
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * mid - 4u,
-							  4u, (void **)&relPtr) < 0 ||
+							  4u, (void **)&relPtr, 0) < 0 ||
 				    IwnnExtDicGetCachePtr(handle, 5u,
-							  candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-							  10u, (void **)&recPtr) < 0)
+							  candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+							  10u, (void **)&recPtr, 0) < 0)
 					return -1;
 				decLen = ExtDecodeWordString(handle, recPtr, strTblOff, decBuf);
 				if (decLen < 0)
@@ -1213,10 +1256,10 @@ static int IwnnExtSearchRelationBinaryRange(struct IwnnDicFileHandle *handle,
 				int decLen;
 
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * mid - 4u,
-							  4u, (void **)&relPtr) < 0 ||
+							  4u, (void **)&relPtr, 0) < 0 ||
 				    IwnnExtDicGetCachePtr(handle, 5u,
-							  candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-							  10u, (void **)&recPtr) < 0)
+							  candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+							  10u, (void **)&recPtr, 0) < 0)
 					return -1;
 				decLen = ExtDecodeWordString(handle, recPtr, strTblOff, decBuf);
 				if (decLen < 0)
@@ -1271,10 +1314,10 @@ static int IwnnExtSearchRelationBinaryRange(struct IwnnDicFileHandle *handle,
 			int16_t diff;
 
 			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * mid - 4u,
-						  4u, (void **)&relPtr) < 0 ||
+						  4u, (void **)&relPtr, 0) < 0 ||
 			    IwnnExtDicGetCachePtr(handle, 5u,
-						  candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-						  10u, (void **)&recPtr) < 0)
+						  candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+						  10u, (void **)&recPtr, 0) < 0)
 				return -1;
 			decLen = ExtDecodeWordString(handle, recPtr, strTblOff, decBuf);
 			if (decLen < 0)
@@ -1326,11 +1369,11 @@ static int IwnnExtSearchRelationBinaryRange(struct IwnnDicFileHandle *handle,
 				uint8_t *recPtr = NULL;
 				uint16_t decBuf[42];
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * lo - 4u,
-							  4u, (void **)&relPtr) >= 0 &&
+							  4u, (void **)&relPtr, 0) >= 0 &&
 				    IwnnExtDicGetCachePtr(
 					    handle, 5u,
-					    candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-					    10u, (void **)&recPtr) >= 0 &&
+					    candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+					    10u, (void **)&recPtr, 0) >= 0 &&
 				    ExtDecodeWordString(handle, recPtr, strTblOff, decBuf) >=
 					    (int)kanjiChars &&
 				    IwnnStrNCmp(kanji, decBuf, (int16_t)kanjiChars) == 0) {
@@ -1365,11 +1408,11 @@ static int IwnnExtSearchRelationBinaryRange(struct IwnnDicFileHandle *handle,
 				int16_t diff;
 
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * mid - 4u,
-							  4u, (void **)&relPtr) < 0 ||
+							  4u, (void **)&relPtr, 0) < 0 ||
 				    IwnnExtDicGetCachePtr(
 					    handle, 5u,
-					    candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-					    10u, (void **)&recPtr) < 0)
+					    candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+					    10u, (void **)&recPtr, 0) < 0)
 					return -1;
 				decLen = ExtDecodeWordString(handle, recPtr, strTblOff, decBuf);
 				if (decLen < 0)
@@ -1418,9 +1461,8 @@ static int IwnnExtSearchRelationBinaryRange(struct IwnnDicFileHandle *handle,
 	}
 }
 
-static int IwnnExtSearchFirstCand(struct IwnnClassState *state,
-				  const struct IwnnSearchKey *key,
-				  struct IwnnWordStem *stem, uint16_t dicIdx)
+static int IwnnExtSearchFirstCand(const struct IwnnSearchKey *key,
+				  struct IwnnWordStem *stem)
 {
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
@@ -1457,7 +1499,7 @@ static int IwnnExtSearchFirstCand(struct IwnnClassState *state,
 	if (key->mode != 0 || key->operation != 4u) {
 		uint8_t *relPtr = NULL;
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * startIdx - 4u,
-					  4u, (void **)&relPtr) < 0) {
+					  4u, (void **)&relPtr, 0) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
@@ -1470,7 +1512,7 @@ static int IwnnExtSearchFirstCand(struct IwnnClassState *state,
 			uint8_t *relPtr = NULL;
 			int sc;
 			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * idx - 4u,
-						  4u, (void **)&relPtr) < 0) {
+						  4u, (void **)&relPtr, 0) < 0) {
 				stem->stemOpFlags = 4;
 				return 0;
 			}
@@ -1493,13 +1535,12 @@ static int IwnnExtSearchFirstCand(struct IwnnClassState *state,
 	{
 		uint8_t *relPtr = NULL;
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * bestIdx - 4u,
-					  4u, (void **)&relPtr) < 0) {
+					  4u, (void **)&relPtr, 0) < 0) {
 			stem->stemOpFlags = 4;
 			return 0;
 		}
-		(void)dicIdx;
 		stem->entryOffset = bestIdx;
-		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 		stem->matchPos = startIdx;
 		stem->subOffset = endIdx;
 		stem->loc.range.score = ScaleExtScore(stem, bestScore);
@@ -1523,18 +1564,18 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 	uint8_t headerFlag;
 
 	if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curIdx - 4u,
-				  4u, (void **)&relPtr) < 0) {
+				  4u, (void **)&relPtr, 0) < 0) {
 		stem->stemOpFlags = 3;
 		return 0;
 	}
-	recIdx = ReadBe24(&relPtr[1]);
-	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff, 1u, (void **)&hdrRec) < 0) {
+	recIdx = ReadBe24Word(relPtr);
+	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff, 1u, (void **)&hdrRec, 0) < 0) {
 		stem->stemOpFlags = 3;
 		return 0;
 	}
 	headerFlag = hdrRec[0];
 	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * recIdx - 10u,
-				  10u, (void **)&recPtr) < 0) {
+				  10u, (void **)&recPtr, 0) < 0) {
 		stem->stemOpFlags = 3;
 		return 0;
 	}
@@ -1549,11 +1590,11 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 				++curIdx;
 				if (curIdx > stem->subOffset ||
 				    IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curIdx - 4u,
-							  4u, (void **)&relPtr) < 0 ||
+							  4u, (void **)&relPtr, 0) < 0 ||
 				    IwnnExtDicGetCachePtr(
 					    handle, 5u,
-					    candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-					    10u, (void **)&recPtr) < 0) {
+					    candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+					    10u, (void **)&recPtr, 0) < 0) {
 					stem->stemOpFlags = 3;
 					return 0;
 				}
@@ -1566,13 +1607,13 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 			(void)hinsiTbl;
 			if (IwnnCheckHinsiFilter(key, foreH, backH) != 0) {
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curIdx - 4u,
-							  4u, (void **)&relPtr) < 0) {
+							  4u, (void **)&relPtr, 0) < 0) {
 					stem->stemOpFlags = 3;
 					return 0;
 				}
 				stem->stemOpFlags = 2;
 				stem->entryOffset = curIdx;
-				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 				stem->depth = 16;
 				stem->loc.range.score = ScaleExtScore(stem, (int)(relPtr[0] & 0x7Fu));
 				return 1;
@@ -1583,11 +1624,11 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 			if (curIdx > stem->subOffset)
 				break;
 			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curIdx - 4u,
-						  4u, (void **)&relPtr) < 0 ||
+						  4u, (void **)&relPtr, 0) < 0 ||
 			    IwnnExtDicGetCachePtr(
 				    handle, 5u,
-				    candTblOff + 10u * ReadBe24(&relPtr[1]) - 10u,
-				    10u, (void **)&recPtr) < 0)
+				    candTblOff + 10u * ReadBe24Word(relPtr) - 10u,
+				    10u, (void **)&recPtr, 0) < 0)
 				break;
 		}
 		stem->stemOpFlags = 3;
@@ -1606,13 +1647,13 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 			return 0;
 		}
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curIdx,
-					  4u, (void **)&relPtr) < 0) {
+					  4u, (void **)&relPtr, 0) < 0) {
 			stem->stemOpFlags = 3;
 			return 0;
 		}
 		stem->stemOpFlags = 2;
 		stem->entryOffset = curIdx + 1u;
-		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 		stem->depth = 16;
 		stem->loc.range.score = ScaleExtScore(stem, (int)(relPtr[0] & 0x7Fu));
 		return 1;
@@ -1625,7 +1666,7 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 		uint32_t bestIdx = 0;
 
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curIdx - 4u,
-					  4u, (void **)&relPtr) < 0) {
+					  4u, (void **)&relPtr, 0) < 0) {
 			stem->stemOpFlags = 3;
 			return 0;
 		}
@@ -1633,7 +1674,7 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 		for (scan = stem->matchPos; scan <= stem->subOffset; ++scan) {
 			uint32_t sc;
 			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * scan - 4u,
-						  4u, (void **)&relPtr) < 0) {
+						  4u, (void **)&relPtr, 0) < 0) {
 				stem->stemOpFlags = 3;
 				return 0;
 			}
@@ -1643,11 +1684,11 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 				stem->stemOpFlags = 2;
 				stem->depth = 16;
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * scan - 4u,
-							  4u, (void **)&relPtr) < 0) {
+							  4u, (void **)&relPtr, 0) < 0) {
 					stem->stemOpFlags = 3;
 					return 0;
 				}
-				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 				return 1;
 			}
 			if ((int)sc > bestScore && (int)sc < (int)curScore) {
@@ -1663,11 +1704,11 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 		stem->stemOpFlags = 2;
 		stem->entryOffset = bestIdx;
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * bestIdx - 4u,
-					  4u, (void **)&relPtr) < 0) {
+					  4u, (void **)&relPtr, 0) < 0) {
 			stem->stemOpFlags = 3;
 			return 0;
 		}
-		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 		stem->depth = 16;
 		stem->loc.range.score = ScaleExtScore(stem, bestScore);
 		return 1;
@@ -1676,26 +1717,29 @@ static int IwnnExtSearchNextCand(const struct IwnnSearchKey *key, struct IwnnWor
 
 static int ExtCheckWordLenFits(struct IwnnDicFileHandle *handle, uint32_t entryIdx, uint8_t minCharLen)
 {
-	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	uint32_t candTblOff = IwnnSwap32(hdrWords[8]);
-	uint32_t strTblOff = IwnnSwap32(hdrWords[9]);
-	uint8_t *rec = NULL;
-	const uint16_t *strPtr = NULL;
+	const uint32_t *hdrWords;
+	uint32_t candTblOff;
+	uint8_t *rec;
+	const uint16_t *strPtr;
 	uint16_t recChars;
 	uint8_t charCount = 0;
 	uint8_t unitCount = 0;
 
 	if (minCharLen == 0)
 		return 1;
+	hdrWords = (const uint32_t *)handle->sections[0];
+	candTblOff = IwnnSwap32(hdrWords[8]);
 	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * entryIdx - 10u,
-				  4u, (void **)&rec) < 0)
+				  4u, (void **)&rec, 0) < 0)
 		return 0;
 	recChars = (uint16_t)((rec[0] >> 1) & 0x3Fu);
 	if (minCharLen > recChars)
 		return 0;
 	if (2u * minCharLen > recChars) {
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&rec[1]),
-					  rec[0] & 0x7Eu, (void **)&strPtr) < 0)
+		const uint32_t *hdrAfter = (const uint32_t *)handle->sections[0];
+		uint32_t strTblOff = IwnnSwap32(hdrAfter[9]);
+		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
+					  rec[0] & 0x7Eu, (void **)&strPtr, 1) < 0)
 			return 0;
 		if (recChars == 0)
 			return 0;
@@ -1738,7 +1782,7 @@ static int IwnnExtSearchNextNoCache(struct IwnnClassState *state,
 	if (key->mode != 0) {
 		for (idx = curEntry + 1u; idx <= endIdx; ++idx) {
 			if (ExtCheckModeFreqMask(addFreq, candFreqTbl, idx,
-						 key->statusByte, key->readingLen)) {
+						 key->statusByte, key->readingCharLen)) {
 				stem->loc.range.score = ScaleExtScore(
 					stem, (int)(candFreqTbl[2u * idx - 1u] & 0x3Fu));
 				stem->stemOpFlags = 2;
@@ -1760,8 +1804,8 @@ static int IwnnExtSearchNextNoCache(struct IwnnClassState *state,
 		uint32_t bestIdx = 0;
 		int bestScore = -10000;
 
-		if (key->readingLen > minLen)
-			minLen = (int)key->readingLen;
+		if ((int)key->readingCharLen > minLen)
+			minLen = (int)key->readingCharLen;
 
 		if (endIdx <= curEntry) {
 			idx = stem->matchPos;
@@ -1820,26 +1864,22 @@ static int IwnnExtSearchNextNoCache(struct IwnnClassState *state,
 	}
 }
 
-static int ExtLookupCacheFirst(struct IwnnClassState *state,
-			       const struct IwnnSearchKey *key,
+static int ExtLookupCacheFirst(const struct IwnnSearchKey *key,
 			       struct IwnnWordStem *stem, uint16_t dicIdx)
 {
 	struct IwnnDicSet *dicSet = key->dicSet;
 	struct IwnnSearchCache *cache = (struct IwnnSearchCache *)dicSet->dic[dicIdx].addDicHeader;
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	const uint8_t *addHdr = (const uint8_t *)stem->dicHandle;
-	const uint8_t *addFreq = (addHdr != NULL) ? (addHdr + IwnnSwap32(hdrWords[4]) + 60u) : NULL;
-	const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
 	uint16_t *charsetTbl = (uint16_t *)key->charset;
 	int noCharset = (cache->status & 1u) == 0;
 	const uint16_t *curYomi = key->reading;
 	const uint16_t *prevKey = dicSet->keywordBuf;
-	uint16_t len = key->readingLen;
+	uint16_t len = key->readingCharLen;
 	uint8_t invalidated = 0;
+	uint8_t emptyPrev = 0;
 	int anyAdded = 0;
 	uint16_t pos;
-	int err;
 
 	if (key->mode != 0) {
 		stem->stemOpFlags = 3;
@@ -1851,13 +1891,13 @@ static int ExtLookupCacheFirst(struct IwnnClassState *state,
 		uint32_t rangeHi = 0;
 		uint16_t chBuf[3];
 		uint16_t altBuf[41];
-		int prevSame;
 
 		if (!invalidated) {
 			uint16_t endChk = cache->rangeIdx[pos + 1u];
 			if ((pos != 0 && cache->rangeIdx[pos] == 0) || endChk == 0)
 				invalidated = 1u;
 		}
+		anyAdded = 0;
 
 		if (invalidated) {
 			IwnnCharStrNCpy(chBuf, curYomi, 1);
@@ -1865,13 +1905,17 @@ static int ExtLookupCacheFirst(struct IwnnClassState *state,
 				uint16_t chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
 				uint16_t slotIdx = 0;
 
-				if (IwnnExtLookupYomiBlock(handle, chBuf, (int16_t)chLen,
-							   &rangeLo, &rangeHi) >= 0) {
+				cache->rangeIdx[0] = 0;
+				if (IwnnExtSearchRelationBinaryRange(
+					    handle, key, chBuf, chLen, 1u,
+					    IwnnSwap32(hdrWords[24]), 0,
+					    &rangeLo, &rangeHi) >= 0) {
 					cache->slots[0].candStart = rangeLo;
 					cache->slots[0].candEnd = rangeHi;
 					cache->slots[0].prefixPos = chLen;
 					slotIdx = 1u;
 				}
+				anyAdded = (int)slotIdx;
 				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
 					uint16_t cIdx;
 					for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
@@ -1881,210 +1925,93 @@ static int ExtLookupCacheFirst(struct IwnnClassState *state,
 							uint16_t altLen;
 							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
 							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-							if (IwnnExtLookupYomiBlock(handle, altBuf, (int16_t)altLen,
-										   &rangeLo, &rangeHi) >= 0) {
+							if (IwnnExtSearchRelationBinaryRange(
+								    handle, key, altBuf, altLen, 1u,
+								    IwnnSwap32(hdrWords[24]), 0,
+								    &rangeLo, &rangeHi) >= 0) {
 								if (slotIdx >= IWNN_EXT_MAX_SLOTS) {
 									cache->rangeIdx[1] = 0;
-									return IWNN_MAKE_ERR(0x53, 0xAC);
+									return IWNN_MAKE_ERR(0x2C, 0x80);
 								}
 								cache->slots[slotIdx].candStart = rangeLo;
 								cache->slots[slotIdx].candEnd = rangeHi;
 								cache->slots[slotIdx].prefixPos = altLen;
+								++anyAdded;
 								++slotIdx;
 							}
 						}
 					}
 				}
-				cache->rangeIdx[0] = 0;
 				cache->rangeIdx[1] = slotIdx;
-				anyAdded = (int)slotIdx;
 			} else {
 				uint16_t chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
 				uint16_t prevStart = cache->rangeIdx[pos - 1u];
 				uint16_t prevEnd = cache->rangeIdx[pos];
-				uint16_t writeIdx;
-				int slotAdded = 0;
-				uint16_t iter;
 
-				if ((cache->status & 1u) != 0) {
-					prevEnd = prevStart;
-					cache->rangeIdx[pos] = prevStart;
-				}
-				if (prevEnd > IWNN_EXT_MAX_SLOTS || prevStart >= IWNN_EXT_MAX_SLOTS)
-					return IWNN_MAKE_ERR(0x80, 0xAD);
-				writeIdx = prevEnd;
+				if (prevEnd == prevStart) {
+					cache->rangeIdx[pos + 1u] = prevStart;
+					anyAdded = 0;
+					emptyPrev = 1u;
+				} else {
+					uint16_t writeIdx = prevEnd;
+					uint16_t iter;
 
-				for (iter = prevStart; iter < prevEnd; ++iter) {
-					struct IwnnSearchCacheSlot *ps = &cache->slots[iter];
-					int dummyCnt = 0;
-					err = IwnnExtBinarySearchRange(
-						handle, addHdr, 1u, ps->candStart, ps->candEnd,
-						chBuf, (int16_t)chLen, ps->prefixPos,
-						-1, &rangeLo, &rangeHi, &dummyCnt);
-					if (err >= 0) {
-						if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-							cache->rangeIdx[pos + 1u] = 0;
-							return IWNN_MAKE_ERR(0x80, 0xAC);
-						}
-						cache->slots[writeIdx].candStart = rangeLo;
-						cache->slots[writeIdx].candEnd = rangeHi;
-						cache->slots[writeIdx].prefixPos = (uint16_t)(ps->prefixPos + chLen);
-						++writeIdx;
-						++slotAdded;
+					if ((cache->status & 1u) != 0) {
+						writeIdx = prevStart;
+						cache->rangeIdx[pos] = prevStart;
 					}
-					if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
-						uint16_t cIdx;
-						for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-							uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-							if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-								uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-								uint16_t altLen;
-								IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
-								altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-								if (IwnnExtBinarySearchRange(
-									    handle, addHdr, 1u, ps->candStart, ps->candEnd,
-									    altBuf, (int16_t)altLen, ps->prefixPos,
-									    -1, &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-									if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-										cache->rangeIdx[pos + 1u] = 0;
-										return IWNN_MAKE_ERR(0x80, 0xAC);
+					if (writeIdx > IWNN_EXT_MAX_SLOTS || prevStart >= IWNN_EXT_MAX_SLOTS ||
+					    prevEnd > IWNN_EXT_MAX_SLOTS)
+						return IWNN_MAKE_ERR(0x2D, 0x80);
+
+					for (iter = prevStart; iter < prevEnd; ++iter) {
+						struct IwnnSearchCacheSlot *ps = &cache->slots[iter];
+						if (IwnnExtSearchRelationBinaryRange(
+							    handle, key, chBuf, chLen,
+							    ps->candStart, ps->candEnd,
+							    ps->prefixPos, &rangeLo, &rangeHi) >= 0) {
+							if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
+								cache->rangeIdx[pos + 1u] = 0;
+								return IWNN_MAKE_ERR(0x2C, 0x80);
+							}
+							cache->slots[writeIdx].candStart = rangeLo;
+							cache->slots[writeIdx].candEnd = rangeHi;
+							cache->slots[writeIdx].prefixPos =
+								(uint16_t)(ps->prefixPos + chLen);
+							++anyAdded;
+							++writeIdx;
+						}
+						if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
+							uint16_t cIdx;
+							for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
+								uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
+								if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
+									uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
+									uint16_t altLen;
+									IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
+									altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
+									if (IwnnExtSearchRelationBinaryRange(
+										    handle, key, altBuf, altLen,
+										    ps->candStart, ps->candEnd,
+										    ps->prefixPos, &rangeLo, &rangeHi) >= 0) {
+										if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
+											cache->rangeIdx[pos + 1u] = 0;
+											return IWNN_MAKE_ERR(0x2C, 0x80);
+										}
+										cache->slots[writeIdx].candStart = rangeLo;
+										cache->slots[writeIdx].candEnd = rangeHi;
+										cache->slots[writeIdx].prefixPos =
+											(uint16_t)(ps->prefixPos + altLen);
+										++anyAdded;
+										++writeIdx;
 									}
-									cache->slots[writeIdx].candStart = rangeLo;
-									cache->slots[writeIdx].candEnd = rangeHi;
-									cache->slots[writeIdx].prefixPos =
-										(uint16_t)(ps->prefixPos + altLen);
-									++writeIdx;
-									++slotAdded;
 								}
 							}
 						}
 					}
-				}
-				cache->rangeIdx[pos + 1u] = writeIdx;
-				anyAdded = slotAdded;
-			}
-		} else {
-			prevSame = 1;
-		if (pos == 0) {
-			uint16_t s = cache->rangeIdx[0];
-			uint16_t e = cache->rangeIdx[1];
-			if (s != e) {
-				cache->rangeIdx[1] = s;
-			} else {
-				uint16_t chLen;
-				uint16_t slotIdx = 0;
-				IwnnCharStrNCpy(chBuf, curYomi, 1);
-				chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
-				cache->rangeIdx[0] = 0;
-				if (IwnnExtLookupYomiBlock(handle, chBuf, (int16_t)chLen,
-							   &rangeLo, &rangeHi) >= 0) {
-					cache->slots[0].candStart = rangeLo;
-					cache->slots[0].candEnd = rangeHi;
-					cache->slots[0].prefixPos = chLen;
-					slotIdx = 1u;
-				}
-				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
-					uint16_t cIdx;
-					for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-						uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-						if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-							uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-							uint16_t altLen;
-							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
-							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-							if (IwnnExtLookupYomiBlock(handle, altBuf, (int16_t)altLen,
-										   &rangeLo, &rangeHi) >= 0) {
-								if (slotIdx >= IWNN_EXT_MAX_SLOTS) {
-									cache->rangeIdx[1] = 0;
-									return IWNN_MAKE_ERR(0x80, 0xAC);
-								}
-								cache->slots[slotIdx].candStart = rangeLo;
-								cache->slots[slotIdx].candEnd = rangeHi;
-								cache->slots[slotIdx].prefixPos = altLen;
-								++slotIdx;
-							}
-						}
-					}
-				}
-				cache->rangeIdx[1] = slotIdx;
-				anyAdded = (int)slotIdx;
-			}
-			prevSame = 0;
-		} else {
-			IwnnCharStrNCpy(chBuf, curYomi, 1);
-			if (IwnnCharStrNCmp(prevKey, chBuf, 1) != 0) {
-				prevSame = 0;
-			} else if (cache->rangeIdx[pos - 1u] == cache->rangeIdx[pos]) {
-				cache->rangeIdx[pos + 1u] = cache->rangeIdx[pos - 1u];
-			} else {
-				prevSame = 0;
-			}
-		}
-
-		if (prevSame) {
-			/* Reusing existing prefix range. */
-		} else if (pos > 0) {
-			uint16_t chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
-			uint16_t prevStart = cache->rangeIdx[pos - 1u];
-			uint16_t prevEnd = cache->rangeIdx[pos];
-			uint16_t writeIdx = ((cache->status & 1u) != 0) ? prevStart : prevEnd;
-			int slotAdded = 0;
-			uint16_t iter;
-
-			if ((cache->status & 1u) != 0)
-				cache->rangeIdx[pos] = prevStart;
-			if (writeIdx > IWNN_EXT_MAX_SLOTS || prevStart >= IWNN_EXT_MAX_SLOTS ||
-			    prevEnd > IWNN_EXT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x80, 0xAD);
-
-			for (iter = prevStart; iter < prevEnd; ++iter) {
-				struct IwnnSearchCacheSlot *ps = &cache->slots[iter];
-				int dummyCnt = 0;
-				if (IwnnExtBinarySearchRange(
-					    handle, addHdr, 1u, ps->candStart, ps->candEnd,
-					    chBuf, (int16_t)chLen, ps->prefixPos,
-					    -1, &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-					if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-						cache->rangeIdx[pos + 1u] = 0;
-						return IWNN_MAKE_ERR(0x80, 0xAC);
-					}
-					cache->slots[writeIdx].candStart = rangeLo;
-					cache->slots[writeIdx].candEnd = rangeHi;
-					cache->slots[writeIdx].prefixPos = (uint16_t)(ps->prefixPos + chLen);
-					++writeIdx;
-					++slotAdded;
-				}
-				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
-					uint16_t cIdx;
-					for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-						uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-						if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-							uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-							uint16_t altLen;
-							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
-							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-							if (IwnnExtBinarySearchRange(
-								    handle, addHdr, 1u, ps->candStart, ps->candEnd,
-								    altBuf, (int16_t)altLen, ps->prefixPos,
-								    -1, &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-								if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-									cache->rangeIdx[pos + 1u] = 0;
-									return IWNN_MAKE_ERR(0x80, 0xAC);
-								}
-								cache->slots[writeIdx].candStart = rangeLo;
-								cache->slots[writeIdx].candEnd = rangeHi;
-								cache->slots[writeIdx].prefixPos =
-									(uint16_t)(ps->prefixPos + altLen);
-								++writeIdx;
-								++slotAdded;
-							}
-						}
-					}
+					cache->rangeIdx[pos + 1u] = writeIdx;
 				}
 			}
-			cache->rangeIdx[pos + 1u] = writeIdx;
-			anyAdded = slotAdded;
-		}
 		}
 
 		curYomi += IsExtSurrogateChar(curYomi);
@@ -2099,41 +2026,40 @@ static int ExtLookupCacheFirst(struct IwnnClassState *state,
 		uint16_t bestSlotIdx = 0;
 		uint16_t slotIdx;
 
-		if (anyAdded == 0 && finalStart == finalEnd) {
+		if ((anyAdded == 0 && finalStart == finalEnd) || emptyPrev != 0) {
 			stem->stemOpFlags = 3;
 			return 0;
 		}
+		stem->entryOffset = 0;
 		if (finalEnd > IWNN_EXT_MAX_SLOTS || finalStart >= IWNN_EXT_MAX_SLOTS)
-			return IWNN_MAKE_ERR(0x80, 0xAD);
+			return IWNN_MAKE_ERR(0x2D, 0x80);
 		if (finalStart >= finalEnd) {
 			stem->stemOpFlags = 3;
 			return 0;
 		}
 
-		stem->entryOffset = 0;
 		for (slotIdx = finalStart; slotIdx < finalEnd; ++slotIdx) {
 			struct IwnnSearchCacheSlot *s = &cache->slots[slotIdx];
 			uint8_t *relPtr = NULL;
-			uint32_t bestSlotEntry = s->candStart;
 			int slotBest;
 
-			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * bestSlotEntry - 4u,
-						  4u, (void **)&relPtr) < 0)
-				return IWNN_MAKE_ERR(0x80, 0xBD);
+			s->candBest = s->candStart;
+			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * s->candStart - 4u,
+						  4u, (void **)&relPtr, 0) < 0)
+				return IWNN_MAKE_ERR(0x3D, 0x80);
 			slotBest = (int)(relPtr[0] & 0x7Fu);
 			if (key->operation == 4u) {
 				uint32_t e;
 				for (e = s->candStart + 1u; e <= s->candEnd; ++e) {
 					if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * e - 4u,
-								  4u, (void **)&relPtr) < 0)
-						return IWNN_MAKE_ERR(0x80, 0xBD);
+								  4u, (void **)&relPtr, 0) < 0)
+						return IWNN_MAKE_ERR(0x3D, 0x80);
 					if ((int)(relPtr[0] & 0x7Fu) > slotBest) {
 						slotBest = (int)(relPtr[0] & 0x7Fu);
-						bestSlotEntry = e;
+						s->candBest = e;
 					}
 				}
 			}
-			s->candBest = bestSlotEntry;
 			if (slotBest > bestScore) {
 				bestScore = slotBest;
 				bestSlotIdx = slotIdx;
@@ -2147,18 +2073,11 @@ static int ExtLookupCacheFirst(struct IwnnClassState *state,
 
 		{
 			struct IwnnSearchCacheSlot *win = &cache->slots[bestSlotIdx];
-			uint8_t *relPtr = NULL;
-			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * win->candBest - 4u,
-						  4u, (void **)&relPtr) < 0)
-				return IWNN_MAKE_ERR(0x80, 0xBD);
-			(void)addFreq;
-			(void)candFreqTbl;
 			stem->matchPos = win->candStart;
 			stem->subOffset = win->candEnd;
+			stem->loc.range.score = ScaleExtScore(stem, bestScore);
 			stem->entryOffset = win->candBest;
 			stem->curLen = bestSlotIdx;
-			stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
-			stem->loc.range.score = ScaleExtScore(stem, bestScore);
 			cache->stepCount = 1;
 			cache->status &= (uint8_t)~2u;
 			return 1;
@@ -2171,10 +2090,10 @@ static int ExtSlotNextCandEntry(struct IwnnWordStem *stem, struct IwnnSearchCach
 {
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	uint32_t relTblOff = IwnnSwap32(hdrWords[14]);
 	struct IwnnSearchCacheSlot *slot = &cache->slots[slotIdx];
 	uint32_t curEntry = slot->candBest;
-	uint8_t *relPtr = NULL;
+	uint32_t relTblOff;
+	uint8_t *relPtr;
 	int curScore;
 	int bestScore = -10000;
 	uint32_t bestEntry = 0;
@@ -2184,15 +2103,16 @@ static int ExtSlotNextCandEntry(struct IwnnWordStem *stem, struct IwnnSearchCach
 		slot->candBest = 0xFFFFFFFFu;
 		return -10000;
 	}
+	relTblOff = IwnnSwap32(hdrWords[14]);
 	if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * curEntry - 4u,
-				  4u, (void **)&relPtr) < 0)
+				  4u, (void **)&relPtr, 0) < 0)
 		return -10000;
-	curScore = (int)(relPtr[0] & 0x7Fu);
+	curScore = (int)(int8_t)(relPtr[0] & 0x7Fu);
 
 	for (e = slot->candStart; e <= slot->candEnd; ++e) {
 		int sc;
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * e - 4u,
-					  4u, (void **)&relPtr) < 0)
+					  4u, (void **)&relPtr, 0) < 0)
 			return -10000;
 		sc = (int)(relPtr[0] & 0x7Fu);
 		if (sc == curScore && e > slot->candBest) {
@@ -2219,7 +2139,7 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
 	uint32_t relTblOff = IwnnSwap32(hdrWords[14]);
-	uint16_t len = key->readingLen;
+	uint16_t len = key->readingCharLen;
 	uint16_t startSlot;
 	uint16_t endSlot;
 	uint16_t count;
@@ -2246,7 +2166,7 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 	startSlot = (len > 0) ? cache->rangeIdx[len - 1u] : (uint16_t)(cache->status | ((uint16_t)cache->stepCount << 8));
 	endSlot = cache->rangeIdx[len];
 	if (endSlot > IWNN_EXT_MAX_SLOTS || startSlot >= IWNN_EXT_MAX_SLOTS)
-		return IWNN_MAKE_ERR(0x80, 0xAD);
+		return IWNN_MAKE_ERR(0x2D, 0x80);
 	if (startSlot == endSlot) {
 		stem->stemOpFlags = 3;
 		return 0;
@@ -2254,22 +2174,22 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 	count = (uint16_t)(endSlot - startSlot);
 	curSlot = (stem->curLen >= startSlot) ? stem->curLen : startSlot;
 
+	firstScore = ExtSlotNextCandEntry(stem, cache, curSlot);
 	if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * stem->entryOffset - 4u,
-				  4u, (void **)&relPtr) < 0)
-		return IWNN_MAKE_ERR(0x80, 0xBD);
+				  4u, (void **)&relPtr, 0) < 0)
+		return IWNN_MAKE_ERR(0x3D, 0x80);
 	targetScore = (int)(relPtr[0] & 0x7Fu);
 
-	firstScore = ExtSlotNextCandEntry(stem, cache, curSlot);
 	if (firstScore == targetScore && (uint8_t)(cache->stepCount + 1u) <= 2u) {
 		cache->stepCount = (uint8_t)(cache->stepCount + 1u);
 		stem->stemOpFlags = 2;
 		stem->depth = 16;
-		stem->entryOffset = cache->slots[curSlot].candStart;
+		stem->entryOffset = cache->slots[curSlot].candBest;
 		stem->curLen = curSlot;
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * stem->entryOffset - 4u,
-					  4u, (void **)&relPtr) < 0)
-			return IWNN_MAKE_ERR(0x80, 0xBD);
-		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+					  4u, (void **)&relPtr, 0) < 0)
+			return IWNN_MAKE_ERR(0x3D, 0x80);
+		stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 		return 1;
 	}
 	if (firstScore == targetScore) {
@@ -2293,7 +2213,7 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 		if (s->candBest != 0xFFFFFFFFu && s->candBest != 0) {
 			uint8_t *slotRel = NULL;
 			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * s->candBest - 4u,
-						  4u, (void **)&slotRel) >= 0)
+						  4u, (void **)&slotRel, 0) >= 0)
 				sc = (int)(slotRel[0] & 0x7Fu);
 		}
 		if (sc == targetScore && stem->matchPos == s->candStart && stem->entryOffset == s->candBest)
@@ -2307,9 +2227,9 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 			stem->subOffset = s->candEnd;
 			stem->curLen = idx;
 			if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * s->candBest - 4u,
-						  4u, (void **)&relPtr) < 0)
-				return IWNN_MAKE_ERR(0x80, 0xBD);
-			stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+						  4u, (void **)&relPtr, 0) < 0)
+				return IWNN_MAKE_ERR(0x3D, 0x80);
+			stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 			cache->stepCount = 1;
 			return 1;
 		}
@@ -2332,9 +2252,9 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 				stem->subOffset = ws->candEnd;
 				stem->curLen = idx;
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * ws->candBest - 4u,
-							  4u, (void **)&relPtr) < 0)
-					return IWNN_MAKE_ERR(0x80, 0xBD);
-				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+							  4u, (void **)&relPtr, 0) < 0)
+					return IWNN_MAKE_ERR(0x3D, 0x80);
+				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 				cache->stepCount = 1;
 				return 1;
 			}
@@ -2348,9 +2268,9 @@ static int ExtCacheNextCand(const struct IwnnSearchKey *key, struct IwnnWordStem
 				stem->subOffset = bs->candEnd;
 				stem->curLen = bestSlot;
 				if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * bs->candBest - 4u,
-							  4u, (void **)&relPtr) < 0)
-					return IWNN_MAKE_ERR(0x80, 0xBD);
-				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24(&relPtr[1]));
+							  4u, (void **)&relPtr, 0) < 0)
+					return IWNN_MAKE_ERR(0x3D, 0x80);
+				stem->wordId = IwnnExtReadSubWordAttrVal(handle, ReadBe24Word(relPtr));
 				cache->stepCount = 1;
 				return 1;
 			}
@@ -2453,8 +2373,9 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 	int noCharset = (cache->status & 1u) == 0;
 	const uint16_t *curYomi = key->reading;
 	const uint16_t *prevKey = dicSet->keywordBuf;
-	uint16_t len = key->readingLen;
+	uint16_t len = key->readingCharLen;
 	uint8_t invalidated = 0;
+	uint8_t emptyPrev = 0;
 	int anyAdded = 0;
 	uint16_t pos;
 
@@ -2468,16 +2389,13 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 		uint32_t rangeHi = 0;
 		uint16_t chBuf[3];
 		uint16_t altBuf[41];
-		uint16_t blkLo = 0;
-		uint16_t blkHi = 0;
-		(void)blkLo;
-		(void)blkHi;
 
 		if (!invalidated) {
 			uint16_t endChk = cache->rangeIdx[pos + 1u];
 			if ((pos != 0 && cache->rangeIdx[pos] == 0) || endChk == 0)
 				invalidated = 1u;
 		}
+		anyAdded = 0;
 
 		if (invalidated) {
 			IwnnCharStrNCpy(chBuf, curYomi, 1);
@@ -2488,8 +2406,9 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 				int filterDummy = 0;
 				uint16_t slotIdx = 0;
 
+				cache->rangeIdx[0] = 0;
 				if (IwnnExtLookupYomiBlock(handle, chBuf, (int16_t)chLen, &blkStart, &blkEnd) >= 0 &&
-				    IwnnExtBinarySearchRange(handle, addHdr, 1u, blkStart, blkEnd,
+				    IwnnExtBinarySearchRange(handle, addHdr, key->operation, blkStart, blkEnd,
 							     chBuf, (int16_t)chLen, 0, 1,
 							     &rangeLo, &rangeHi, &filterDummy) >= 0) {
 					cache->slots[0].candStart = rangeLo;
@@ -2497,6 +2416,7 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 					cache->slots[0].prefixPos = chLen;
 					slotIdx = 1u;
 				}
+				anyAdded = (int)slotIdx;
 				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
 					uint16_t cIdx;
 					for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
@@ -2508,203 +2428,90 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
 							if (IwnnExtLookupYomiBlock(handle, altBuf, (int16_t)altLen,
 										   &blkStart, &blkEnd) >= 0 &&
-							    IwnnExtBinarySearchRange(handle, addHdr, 1u, blkStart, blkEnd,
+							    IwnnExtBinarySearchRange(handle, addHdr, key->operation, blkStart, blkEnd,
 										     altBuf, (int16_t)altLen, 0, 1,
 										     &rangeLo, &rangeHi, &filterDummy) >= 0) {
 								if (slotIdx >= IWNN_EXT_MAX_SLOTS) {
 									cache->rangeIdx[1] = 0;
-									return IWNN_MAKE_ERR(0x80, 0xAC);
+									return IWNN_MAKE_ERR(0x2C, 0x80);
 								}
 								cache->slots[slotIdx].candStart = rangeLo;
 								cache->slots[slotIdx].candEnd = rangeHi;
 								cache->slots[slotIdx].prefixPos = altLen;
-								++slotIdx;
-							}
-						}
-					}
-				}
-				cache->rangeIdx[0] = 0;
-				cache->rangeIdx[1] = slotIdx;
-				anyAdded = (int)slotIdx;
-			} else {
-				uint16_t chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
-				uint16_t prevStart = cache->rangeIdx[pos - 1u];
-				uint16_t prevEnd = cache->rangeIdx[pos];
-				uint16_t writeIdx;
-				int slotAdded = 0;
-				uint16_t iter;
-
-				if ((cache->status & 1u) != 0) {
-					prevEnd = prevStart;
-					cache->rangeIdx[pos] = prevStart;
-				}
-				if (prevEnd > IWNN_EXT_MAX_SLOTS || prevStart >= IWNN_EXT_MAX_SLOTS)
-					return IWNN_MAKE_ERR(0x80, 0xAD);
-				writeIdx = prevEnd;
-
-				for (iter = prevStart; iter < prevEnd; ++iter) {
-					struct IwnnSearchCacheSlot *ps = &cache->slots[iter];
-					int dummyCnt = 0;
-					if (IwnnExtBinarySearchRange(handle, addHdr, 1u, ps->candStart, ps->candEnd,
-								     chBuf, (int16_t)chLen, ps->prefixPos, 1,
-								     &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-						if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-							cache->rangeIdx[pos + 1u] = 0;
-							return IWNN_MAKE_ERR(0x80, 0xAC);
-						}
-						cache->slots[writeIdx].candStart = rangeLo;
-						cache->slots[writeIdx].candEnd = rangeHi;
-						cache->slots[writeIdx].prefixPos = (uint16_t)(ps->prefixPos + chLen);
-						++writeIdx;
-						++slotAdded;
-					}
-					if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
-						uint16_t cIdx;
-						for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-							uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-							if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-								uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-								uint16_t altLen;
-								IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
-								altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-								if (IwnnExtBinarySearchRange(
-									    handle, addHdr, 1u, ps->candStart, ps->candEnd,
-									    altBuf, (int16_t)altLen, ps->prefixPos, 1,
-									    &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-									if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-										cache->rangeIdx[pos + 1u] = 0;
-										return IWNN_MAKE_ERR(0x80, 0xAC);
-									}
-									cache->slots[writeIdx].candStart = rangeLo;
-									cache->slots[writeIdx].candEnd = rangeHi;
-									cache->slots[writeIdx].prefixPos =
-										(uint16_t)(ps->prefixPos + altLen);
-									++writeIdx;
-									++slotAdded;
-								}
-							}
-						}
-					}
-				}
-				cache->rangeIdx[pos + 1u] = writeIdx;
-				anyAdded = slotAdded;
-			}
-		} else if (pos == 0) {
-			if (cache->rangeIdx[0] != cache->rangeIdx[1]) {
-				cache->rangeIdx[1] = cache->rangeIdx[0];
-			} else {
-				uint16_t chLen;
-				uint32_t blkStart = 0;
-				uint32_t blkEnd = 0;
-				int filterDummy = 0;
-				uint16_t slotIdx = 0;
-
-				IwnnCharStrNCpy(chBuf, curYomi, 1);
-				chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
-				cache->rangeIdx[0] = 0;
-				if (IwnnExtLookupYomiBlock(handle, chBuf, (int16_t)chLen, &blkStart, &blkEnd) >= 0 &&
-				    IwnnExtBinarySearchRange(handle, addHdr, 1u, blkStart, blkEnd,
-							     chBuf, (int16_t)chLen, 0, 1,
-							     &rangeLo, &rangeHi, &filterDummy) >= 0) {
-					cache->slots[0].candStart = rangeLo;
-					cache->slots[0].candEnd = rangeHi;
-					cache->slots[0].prefixPos = chLen;
-					slotIdx = 1u;
-				}
-				if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
-					uint16_t cIdx;
-					for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-						uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-						if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-							uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-							uint16_t altLen;
-							IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
-							altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-							if (IwnnExtLookupYomiBlock(handle, altBuf, (int16_t)altLen,
-										   &blkStart, &blkEnd) >= 0 &&
-							    IwnnExtBinarySearchRange(handle, addHdr, 1u, blkStart, blkEnd,
-										     altBuf, (int16_t)altLen, 0, 1,
-										     &rangeLo, &rangeHi, &filterDummy) >= 0) {
-								if (slotIdx >= IWNN_EXT_MAX_SLOTS) {
-									cache->rangeIdx[1] = 0;
-									return IWNN_MAKE_ERR(0x80, 0xAC);
-								}
-								cache->slots[slotIdx].candStart = rangeLo;
-								cache->slots[slotIdx].candEnd = rangeHi;
-								cache->slots[slotIdx].prefixPos = altLen;
+								++anyAdded;
 								++slotIdx;
 							}
 						}
 					}
 				}
 				cache->rangeIdx[1] = slotIdx;
-				anyAdded = (int)slotIdx;
-			}
-		} else {
-			IwnnCharStrNCpy(chBuf, curYomi, 1);
-			if (IwnnCharStrNCmp(prevKey, chBuf, 1) == 0 &&
-			    cache->rangeIdx[pos - 1u] == cache->rangeIdx[pos]) {
-				cache->rangeIdx[pos + 1u] = cache->rangeIdx[pos - 1u];
 			} else {
 				uint16_t chLen = (uint16_t)sce_paf_wcslen((const wchar_t *)chBuf);
 				uint16_t prevStart = cache->rangeIdx[pos - 1u];
 				uint16_t prevEnd = cache->rangeIdx[pos];
-				uint16_t writeIdx = ((cache->status & 1u) != 0) ? prevStart : prevEnd;
-				int slotAdded = 0;
-				uint16_t iter;
 
-				if ((cache->status & 1u) != 0)
-					cache->rangeIdx[pos] = prevStart;
-				if (writeIdx > IWNN_EXT_MAX_SLOTS || prevStart >= IWNN_EXT_MAX_SLOTS ||
-				    prevEnd > IWNN_EXT_MAX_SLOTS)
-					return IWNN_MAKE_ERR(0x80, 0xAD);
+				if (prevEnd == prevStart) {
+					cache->rangeIdx[pos + 1u] = prevStart;
+					anyAdded = 0;
+					emptyPrev = 1u;
+				} else {
+					uint16_t writeIdx = prevEnd;
+					uint16_t iter;
 
-				for (iter = prevStart; iter < prevEnd; ++iter) {
-					struct IwnnSearchCacheSlot *ps = &cache->slots[iter];
-					int dummyCnt = 0;
-					if (IwnnExtBinarySearchRange(handle, addHdr, 1u, ps->candStart, ps->candEnd,
-								     chBuf, (int16_t)chLen, ps->prefixPos, 1,
-								     &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-						if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-							cache->rangeIdx[pos + 1u] = 0;
-							return IWNN_MAKE_ERR(0x80, 0xAC);
-						}
-						cache->slots[writeIdx].candStart = rangeLo;
-						cache->slots[writeIdx].candEnd = rangeHi;
-						cache->slots[writeIdx].prefixPos = (uint16_t)(ps->prefixPos + chLen);
-						++writeIdx;
-						++slotAdded;
+					if ((cache->status & 1u) != 0) {
+						writeIdx = prevStart;
+						cache->rangeIdx[pos] = prevStart;
 					}
-					if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
-						uint16_t cIdx;
-						for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
-							uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
-							if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
-								uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
-								uint16_t altLen;
-								IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
-								altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
-								if (IwnnExtBinarySearchRange(
-									    handle, addHdr, 1u, ps->candStart, ps->candEnd,
-									    altBuf, (int16_t)altLen, ps->prefixPos, 1,
-									    &rangeLo, &rangeHi, &dummyCnt) >= 0) {
-									if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
-										cache->rangeIdx[pos + 1u] = 0;
-										return IWNN_MAKE_ERR(0x80, 0xAC);
+					if (writeIdx > IWNN_EXT_MAX_SLOTS || prevStart >= IWNN_EXT_MAX_SLOTS ||
+					    prevEnd > IWNN_EXT_MAX_SLOTS)
+						return IWNN_MAKE_ERR(0x2D, 0x80);
+
+					for (iter = prevStart; iter < prevEnd; ++iter) {
+						struct IwnnSearchCacheSlot *ps = &cache->slots[iter];
+						int dummyCnt = 0;
+						if (IwnnExtBinarySearchRange(handle, addHdr, key->operation, ps->candStart, ps->candEnd,
+									     chBuf, (int16_t)chLen, ps->prefixPos, 1,
+									     &rangeLo, &rangeHi, &dummyCnt) >= 0) {
+							if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
+								cache->rangeIdx[pos + 1u] = 0;
+								return IWNN_MAKE_ERR(0x2C, 0x80);
+							}
+							cache->slots[writeIdx].candStart = rangeLo;
+							cache->slots[writeIdx].candEnd = rangeHi;
+							cache->slots[writeIdx].prefixPos = (uint16_t)(ps->prefixPos + chLen);
+							++anyAdded;
+							++writeIdx;
+						}
+						if (charsetTbl != NULL && noCharset && charsetTbl[0] != 0) {
+							uint16_t cIdx;
+							for (cIdx = 0; cIdx < charsetTbl[0]; ++cIdx) {
+								uint32_t *pairPtr = (uint32_t *)(void *)&charsetTbl[2u * cIdx + 2u];
+								if (IwnnCharStrNCmp(prevKey, (const uint16_t *)(uintptr_t)pairPtr[0], 1) == 0) {
+									uint32_t *dstArr = (uint32_t *)(void *)&charsetTbl[42];
+									uint16_t altLen;
+									IwnnStrCpy(altBuf, (const uint16_t *)(uintptr_t)dstArr[cIdx]);
+									altLen = (uint16_t)sce_paf_wcslen((const wchar_t *)altBuf);
+									if (IwnnExtBinarySearchRange(
+										    handle, addHdr, key->operation, ps->candStart, ps->candEnd,
+										    altBuf, (int16_t)altLen, ps->prefixPos, 1,
+										    &rangeLo, &rangeHi, &dummyCnt) >= 0) {
+										if (writeIdx >= IWNN_EXT_MAX_SLOTS) {
+											cache->rangeIdx[pos + 1u] = 0;
+											return IWNN_MAKE_ERR(0x2C, 0x80);
+										}
+										cache->slots[writeIdx].candStart = rangeLo;
+										cache->slots[writeIdx].candEnd = rangeHi;
+										cache->slots[writeIdx].prefixPos =
+											(uint16_t)(ps->prefixPos + altLen);
+										++anyAdded;
+										++writeIdx;
 									}
-									cache->slots[writeIdx].candStart = rangeLo;
-									cache->slots[writeIdx].candEnd = rangeHi;
-									cache->slots[writeIdx].prefixPos =
-										(uint16_t)(ps->prefixPos + altLen);
-									++writeIdx;
-									++slotAdded;
 								}
 							}
 						}
 					}
+					cache->rangeIdx[pos + 1u] = writeIdx;
 				}
-				cache->rangeIdx[pos + 1u] = writeIdx;
-				anyAdded = slotAdded;
 			}
 		}
 
@@ -2712,26 +2519,21 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 		prevKey += IsExtSurrogateUpperBound(prevKey);
 	}
 
-	if (anyAdded == 0 && cache->rangeIdx[len - 1u] == cache->rangeIdx[len]) {
-		stem->stemOpFlags = 3;
-		return 0;
-	}
-
 	{
 		uint16_t finalStart = (len > 0) ? cache->rangeIdx[len - 1u] : (uint16_t)(cache->status | ((uint16_t)cache->stepCount << 8));
 		uint16_t finalEnd = cache->rangeIdx[len];
 		int minLen = (int)state->searchOpt.opt.minLen;
 		int bestScore = -10000;
-		uint16_t bestSlotIdx = 0;
+		uint32_t bestSlotEntry = 0;
 		uint16_t slotIdx;
 
-		if (finalEnd > IWNN_EXT_MAX_SLOTS || finalStart >= IWNN_EXT_MAX_SLOTS)
-			return IWNN_MAKE_ERR(0x80, 0xAD);
-		if (finalStart >= finalEnd) {
+		if ((anyAdded == 0 && finalStart == finalEnd) || emptyPrev != 0) {
 			stem->stemOpFlags = 3;
 			return 0;
 		}
 		stem->entryOffset = 0;
+		if (finalEnd > IWNN_EXT_MAX_SLOTS || finalStart >= IWNN_EXT_MAX_SLOTS)
+			return IWNN_MAKE_ERR(0x2D, 0x80);
 
 		if (key->operation == 1u && state->arena.conv.learn.ringCount != 0) {
 			if (IwnnExtFindRelationMatches(state, key, stem, dicIdx) <= 0) {
@@ -2741,19 +2543,17 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 				state->arena.conv.learn.activeSlots[dicIdx].stemHash = stem->matchPos;
 				state->arena.conv.learn.activeSlots[dicIdx].yomiHash = stem->subOffset;
 			}
-			stem->stemOpFlags = 1;
 		} else {
 			state->arena.conv.learn.activeSlots[dicIdx].stemHash = 0;
 			state->arena.conv.learn.activeSlots[dicIdx].yomiHash = 0;
 		}
+		stem->stemOpFlags = 1;
 
 		if ((int)len > minLen)
 			minLen = (int)len;
 
 		for (slotIdx = finalStart; slotIdx < finalEnd; ++slotIdx) {
 			struct IwnnSearchCacheSlot *s = &cache->slots[slotIdx];
-			uint32_t bestSlotEntry = 0;
-			int slotBest = -10000;
 			uint8_t hitRel = 0;
 			uint32_t e;
 
@@ -2762,22 +2562,18 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 					int sc = IwnnExtEvalCandScore(
 						state, e, (int16_t)(candFreqTbl[2u * e - 1u] & 0x3Fu),
 						stem, &hitRel, dicIdx);
-					if (sc > slotBest) {
-						slotBest = sc;
+					if (sc > bestScore) {
+						bestScore = sc;
 						bestSlotEntry = e;
 						state->activeDicMask[dicIdx] = (hitRel == 1u) ? 1u : 0u;
 					}
 				}
 			}
-			if (slotBest > -10000) {
+			if (bestScore > -10000) {
 				s->candBest = bestSlotEntry;
-				if (slotBest > bestScore) {
-					bestScore = slotBest;
-					bestSlotIdx = slotIdx;
-				}
-			} else {
-				s->candBest = 0xFFFFFFFFu;
+				break;
 			}
+			s->candBest = 0xFFFFFFFFu;
 		}
 
 		if (bestScore <= -10000) {
@@ -2786,13 +2582,13 @@ static int ExtCacheFirstPredict(struct IwnnClassState *state,
 		}
 
 		{
-			struct IwnnSearchCacheSlot *win = &cache->slots[bestSlotIdx];
+			struct IwnnSearchCacheSlot *win = &cache->slots[slotIdx];
 			stem->matchPos = win->candStart;
 			stem->subOffset = win->candEnd;
-			stem->entryOffset = win->candBest;
-			stem->wordId = IwnnExtReadSubWordAttrVal(handle, win->candBest);
-			stem->curLen = bestSlotIdx;
 			stem->loc.range.score = ScaleExtScore(stem, bestScore);
+			stem->entryOffset = bestSlotEntry;
+			stem->wordId = IwnnExtReadSubWordAttrVal(handle, bestSlotEntry);
+			stem->curLen = slotIdx;
 			cache->stepCount = 1;
 			cache->status |= 2u;
 			return 1;
@@ -2806,29 +2602,37 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 {
 	struct IwnnDicSet *dicSet = key->dicSet;
 	struct IwnnSearchCache *cache = (struct IwnnSearchCache *)dicSet->dic[dicIdx].addDicHeader;
-	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
-	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	const uint8_t *addHdr = (const uint8_t *)stem->dicHandle;
-	const uint8_t *addFreq = (addHdr != NULL) ? (addHdr + IwnnSwap32(hdrWords[4]) + 60u) : NULL;
-	const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
-	uint16_t len = key->readingLen;
+	struct IwnnDicFileHandle *handle;
+	const uint32_t *hdrWords;
+	const uint8_t *addHdr;
+	const uint8_t *addFreq;
+	const uint8_t *candFreqTbl;
+	uint16_t len = key->readingCharLen;
 	uint8_t dummyHit = 0;
 
+	if (key->mode != 0) {
+		stem->stemOpFlags = 3;
+		return 0;
+	}
 	if ((stem->stemOpFlags & 0x0Fu) == 1u) {
 		stem->stemOpFlags = 2;
 		stem->depth = 16;
 		return 1;
 	}
 
+	handle = (struct IwnnDicFileHandle *)stem->dicData;
+	hdrWords = (const uint32_t *)handle->sections[0];
+	addHdr = (const uint8_t *)stem->dicHandle;
+	addFreq = (addHdr != NULL) ? (addHdr + IwnnSwap32(hdrWords[4]) + 60u) : NULL;
+	candFreqTbl = (const uint8_t *)handle->sections[10];
+
 	if ((cache->status & 2u) != 0) {
 		cache->status &= (uint8_t)~2u;
-		if (key->operation != 1u) {
-			stem->stemOpFlags = 3;
-			return 0;
-		}
+		if (key->operation != 1u)
+			return 1;
 		if (key->readingLen != 0) {
-			uint16_t startSlot = cache->rangeIdx[len];
-			uint16_t endSlot = cache->rangeIdx[len + 1u];
+			uint16_t startSlot = (len > 0) ? cache->rangeIdx[len - 1u] : (uint16_t)(cache->status | ((uint16_t)cache->stepCount << 8));
+			uint16_t endSlot = cache->rangeIdx[len];
 			int minLen = (int)state->searchOpt.opt.minLen;
 			uint32_t bestEntry = 0;
 			int bestScore = -10000;
@@ -2836,7 +2640,7 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 			uint16_t slotIdx;
 
 			if (endSlot > IWNN_EXT_MAX_SLOTS || startSlot >= IWNN_EXT_MAX_SLOTS)
-				return IWNN_MAKE_ERR(0x80, 0xAD);
+				return IWNN_MAKE_ERR(0x2D, 0x80);
 			if ((int)len > minLen)
 				minLen = (int)len;
 
@@ -2844,6 +2648,7 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 				struct IwnnSearchCacheSlot *s = &cache->slots[slotIdx];
 				int slotBest = -10000;
 				uint32_t bestSlotEntry = 0;
+				uint8_t bestHitRel = 0;
 				uint32_t e;
 
 				for (e = s->candStart; e <= s->candEnd; ++e) {
@@ -2856,6 +2661,7 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 						if (sc > slotBest) {
 							slotBest = sc;
 							bestSlotEntry = e;
+							bestHitRel = (dummyHit == 1u) ? 1u : 0u;
 						}
 					}
 				}
@@ -2867,7 +2673,7 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 						bestScore = slotBest;
 						bestSlot = slotIdx;
 						bestEntry = bestSlotEntry;
-						state->activeDicMask[dicIdx] = (dummyHit == 1u) ? 1u : 0u;
+						state->activeDicMask[dicIdx] = bestHitRel;
 					}
 				}
 			}
@@ -2919,8 +2725,8 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 	}
 
 	{
-		uint16_t startSlot = cache->rangeIdx[len];
-		uint16_t endSlot = cache->rangeIdx[len + 1u];
+		uint16_t startSlot = (len > 0) ? cache->rangeIdx[len - 1u] : (uint16_t)(cache->status | ((uint16_t)cache->stepCount << 8));
+		uint16_t endSlot = cache->rangeIdx[len];
 		uint16_t count;
 		uint16_t curSlot;
 		int curScore;
@@ -2932,7 +2738,7 @@ static int ExtCacheNextPredict(struct IwnnClassState *state,
 		uint16_t idx;
 
 		if (endSlot > IWNN_EXT_MAX_SLOTS || startSlot >= IWNN_EXT_MAX_SLOTS)
-			return IWNN_MAKE_ERR(0x80, 0xAD);
+			return IWNN_MAKE_ERR(0x2D, 0x80);
 		count = (uint16_t)(endSlot - startSlot);
 		if (count == 0) {
 			stem->stemOpFlags = 3;
@@ -3061,7 +2867,84 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 				return res;
 			handle = (struct IwnnDicFileHandle *)stem->dicData;
 		}
-		res = IwnnExtSearchNextNoCache(state, key, stem, dicIdx);
+		{
+			const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
+			uint32_t candTblOff = IwnnSwap32(hdrWords[8]);
+			const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
+			uint32_t curEntry = stem->entryOffset;
+			uint8_t *recPtr = NULL;
+			uint8_t firstByte = 0;
+
+			res = 0;
+			if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff, 1u, (void **)&recPtr, 0) < 0) {
+				stem->stemOpFlags = 3;
+			} else {
+				firstByte = recPtr[0];
+				if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * curEntry - 10u,
+							  10u, (void **)&recPtr, 0) < 0) {
+					stem->stemOpFlags = 3;
+				} else {
+					uint32_t endEntry = stem->subOffset;
+					int ok = 1;
+
+					if ((stem->stemOpFlags & 0x0Fu) != 1u) {
+						if (curEntry == endEntry) {
+							stem->stemOpFlags = 3;
+							ok = 0;
+						} else {
+							uint32_t prevEntry = curEntry;
+							curEntry = prevEntry + 1u;
+							if (IwnnExtDicGetCachePtr(handle, 5u,
+										  candTblOff + 10u * prevEntry,
+										  10u, (void **)&recPtr, 0) < 0) {
+								stem->stemOpFlags = 3;
+								ok = 0;
+							} else {
+								endEntry = stem->subOffset;
+							}
+						}
+					}
+					if (ok) {
+						int stopOnReject = (firstByte & 0x80u) != 0;
+
+						while (curEntry <= endEntry) {
+							if ((candFreqTbl[2u * curEntry - 2u] & 0x40u) != 0) {
+								uint16_t foreH = (key->hinsiFore != NULL)
+											 ? ExtractExtForeHinsi(handle, recPtr)
+											 : 0;
+								uint16_t backH = (key->hinsiBack != NULL)
+											 ? ExtractExtBackHinsi(handle, recPtr)
+											 : 0;
+								if (IwnnCheckHinsiFilter(key, foreH, backH) != 0) {
+									int rawScore = (int)(candFreqTbl[2u * curEntry - 2u] & 0x3Fu);
+									stem->stemOpFlags = 2;
+									stem->entryOffset = curEntry;
+									stem->wordId = IwnnExtReadSubWordAttrVal(handle, curEntry);
+									stem->depth = 16;
+									stem->loc.range.score = ScaleExtScore(stem, rawScore);
+									res = 1;
+									break;
+								}
+								if (stopOnReject) {
+									stem->stemOpFlags = 3;
+									break;
+								}
+							}
+							++curEntry;
+							if (IwnnExtDicGetCachePtr(handle, 5u,
+										  candTblOff + 10u * curEntry - 10u,
+										  10u, (void **)&recPtr, 0) < 0) {
+								stem->stemOpFlags = 3;
+								break;
+							}
+							endEntry = stem->subOffset;
+						}
+						if (res <= 0)
+							stem->stemOpFlags = 3;
+					}
+				}
+			}
+		}
 		if (res > 0) {
 			if (opFlag == 1u && key->reading[key->readingLen] != 0)
 				res = IwnnExtMatchCompound((struct IwnnDicFileHandle *)stem->dicData,
@@ -3088,7 +2971,7 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		} else {
 			if (phase == 1u) {
 				res = ExtCacheFirstPredict(state, key, stem, dicIdx);
-				if (res == IWNN_MAKE_ERR(0x80, 0xAC)) {
+				if (res == IWNN_MAKE_ERR(0x2C, 0x80)) {
 					struct IwnnSearchCache *cache =
 						(struct IwnnSearchCache *)key->dicSet->dic[dicIdx].addDicHeader;
 					cache->status |= 1u;
@@ -3185,7 +3068,7 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 			return 0;
 		}
 		if (phase == 1u) {
-			res = IwnnExtSearchFirstCand(state, key, stem, dicIdx);
+			res = IwnnExtSearchFirstCand(key, stem);
 			if (res <= 0)
 				return res;
 		}
@@ -3202,12 +3085,12 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 		if (key->dicSet->dic[dicIdx].addDicHeader != NULL &&
 		    (key->dicSet->modeState & 2u) != 0 && key->mode == 0) {
 			if (phase == 1u) {
-				res = ExtLookupCacheFirst(state, key, stem, dicIdx);
-				if (res == IWNN_MAKE_ERR(0x80, 0xAC)) {
+				res = ExtLookupCacheFirst(key, stem, dicIdx);
+				if (res == IWNN_MAKE_ERR(0x2C, 0x80)) {
 					struct IwnnSearchCache *cache =
 						(struct IwnnSearchCache *)key->dicSet->dic[dicIdx].addDicHeader;
 					cache->status |= 1u;
-					res = ExtLookupCacheFirst(state, key, stem, dicIdx);
+					res = ExtLookupCacheFirst(key, stem, dicIdx);
 				}
 				if (res <= 0)
 					return res;
@@ -3216,7 +3099,7 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 			return res;
 		}
 		if (phase == 1u) {
-			res = IwnnExtSearchFirstCand(state, key, stem, dicIdx);
+			res = IwnnExtSearchFirstCand(key, stem);
 			if (res <= 0)
 				return res;
 		}
@@ -3231,25 +3114,51 @@ int IwnnSearchExtDic(struct IwnnClassState *state, struct IwnnSearchKey *key,
 	}
 }
 
-static __attribute__((noinline)) void ExtFillStemMeta(const struct IwnnDicFileHandle *handle,
-							const uint8_t *rec,
-							struct IwnnExtStemMeta *meta,
-							uint8_t opMode, uint32_t candEntryIdx)
+static __attribute__((noinline)) int ExtFillStemMeta(const struct IwnnDicFileHandle *handle,
+						     const uint8_t *rec,
+						     struct IwnnExtStemMeta *meta,
+						     uint8_t opMode, uint32_t candEntryIdx)
 {
 	const uint8_t *freqSec = (const uint8_t *)handle->sections[10];
+	const uint8_t *hdrBytes = (const uint8_t *)handle->sections[0];
+	const uint8_t *hinsiTbl = (const uint8_t *)handle->sections[4];
+	uint16_t packed;
+	uint16_t foreIdx = 0;
+	uint16_t backIdx = 0;
+	uint8_t foreWidth;
+	uint8_t backWidth;
+	int16_t totalHinsi;
 
 	if (opMode == 0)
 		meta->baseScore = freqSec[2u * candEntryIdx - 2u] & 0x3Fu;
 	else if (opMode <= 1u)
 		meta->baseScore = freqSec[2u * candEntryIdx - 1u] & 0x3Fu;
 
-	meta->foreHinsi = ExtractExtForeHinsi(handle, rec);
-	meta->backHinsi = ExtractExtBackHinsi(handle, rec);
+	packed = (uint16_t)(((uint16_t)rec[8] << 8) | rec[9]);
+	if (hdrBytes[75] != 0)
+		foreIdx = (uint16_t)(packed >> (16u - hdrBytes[75]));
+	meta->foreTblIdx = foreIdx;
+
+	foreWidth = hdrBytes[74];
+	meta->foreHinsi = ReadExtHinsiVal(hinsiTbl, foreIdx, foreWidth, 0);
+
+	if (hdrBytes[79] != 0) {
+		int shift = 16 - (int)hdrBytes[79] - (int)hdrBytes[75];
+		backIdx = (uint16_t)((packed >> shift) & (0xFFFFu >> (16u - hdrBytes[79])));
+	}
+	meta->backTblIdx = backIdx;
+
+	totalHinsi = (int16_t)IwnnReadBe16(&hdrBytes[72]);
+	backWidth = hdrBytes[78];
+	meta->backHinsi = ReadExtHinsiVal(hinsiTbl, backIdx, backWidth,
+					  (uint32_t)foreWidth * (uint32_t)totalHinsi);
+
 	meta->candCharLen = (uint16_t)((rec[4] >> 1) & 0x3Fu);
 	meta->yomiCharLen = (uint16_t)((rec[0] >> 1) & 0x3Fu);
+	return (int)meta->yomiCharLen;
 }
 
-int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordStem *dst)
+int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dst)
 {
 	uint8_t opMode;
 	struct IwnnDicFileHandle *handle;
@@ -3258,7 +3167,7 @@ int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordStem *dst)
 	uint32_t relTblOff;
 	uint32_t relIdx;
 	uint32_t candEntryIdx;
-	uint8_t *recPtr = NULL;
+	uint8_t *recPtr;
 	struct IwnnExtStemMeta meta;
 	uint16_t yomiChar;
 	uint16_t candChar;
@@ -3267,75 +3176,66 @@ int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWordStem *dst)
 		return 0;
 
 	handle = (struct IwnnDicFileHandle *)src->dicData;
-	opMode = src->stemOpFlags >> 4;
+	opMode = (src->stemOpFlags >> 4) & 0x0Fu;
 	hdrWords = (const uint32_t *)handle->sections[0];
 	candTblOff = IwnnSwap32(hdrWords[8]);
 	relIdx = src->entryOffset;
-	meta.baseScore = 0;
 
 	if (opMode == 3u || opMode == 4u) {
-		uint8_t *relPtr = NULL;
 		relTblOff = IwnnSwap32(hdrWords[14]);
 		if (IwnnExtDicGetCachePtr(handle, 3u, relTblOff + 4u * relIdx - 4u,
-					  4u, (void **)&relPtr) < 0) {
+					  4u, (void **)&recPtr, 0) < 0) {
 			((struct IwnnWordStem *)(uintptr_t)src)->stemOpFlags = 3;
 			return 0;
 		}
-		meta.baseScore = relPtr[0] & 0x7Fu;
-		candEntryIdx = ReadBe24(&relPtr[1]);
+		candEntryIdx = ReadBe24Word(recPtr);
+		meta.baseScore = recPtr[0] & 0x7Fu;
+		if (IwnnExtDicGetCachePtr((struct IwnnDicFileHandle *)src->dicData, 5u,
+					  candTblOff + 10u * candEntryIdx - 10u,
+					  10u, (void **)&recPtr, 0) < 0) {
+			((struct IwnnWordStem *)(uintptr_t)src)->stemOpFlags = 3;
+			return 0;
+		}
 	} else if (opMode == 2u) {
 		const uint8_t *relSec = (const uint8_t *)handle->sections[8];
 		uint32_t relWord = IwnnReadBe32(&relSec[4u * relIdx - 4u]);
 		meta.baseScore = (uint16_t)((relWord >> 24) & 0x3Fu);
 		candEntryIdx = relWord & 0xFFFFFFu;
+		if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * candEntryIdx - 10u,
+					  10u, (void **)&recPtr, 0) < 0) {
+			((struct IwnnWordStem *)(uintptr_t)src)->stemOpFlags = 3;
+			return 0;
+		}
 	} else {
 		candEntryIdx = relIdx;
+		meta.baseScore = 0;
+		if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * candEntryIdx - 10u,
+					  10u, (void **)&recPtr, 0) < 0) {
+			((struct IwnnWordStem *)(uintptr_t)src)->stemOpFlags = 3;
+			return 0;
+		}
 	}
 
-	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * candEntryIdx - 10u,
-				  10u, (void **)&recPtr) < 0) {
-		((struct IwnnWordStem *)(uintptr_t)src)->stemOpFlags = 3;
-		return 0;
-	}
-
-	ExtFillStemMeta(handle, recPtr, &meta, opMode, candEntryIdx);
+	ExtFillStemMeta((const struct IwnnDicFileHandle *)src->dicData, recPtr, &meta,
+			opMode, candEntryIdx);
 	candChar = (uint16_t)meta.candCharLen;
 	yomiChar = (uint16_t)meta.yomiCharLen;
 	if (opMode > 2u) {
-		if (candChar == 0)
-			candChar = yomiChar;
-	} else if (candChar == 0) {
-		candChar = yomiChar;
+		uint16_t outYomi = (candChar != 0) ? candChar : yomiChar;
+		dst->stem.yomiInfo = (uint16_t)((outYomi & 0x7Fu) | (meta.foreHinsi << 7));
+		dst->stem.stemInfo = (uint16_t)((yomiChar & 0x7Fu) | (meta.backHinsi << 7));
 	} else {
-		uint16_t t = yomiChar;
-		yomiChar = candChar;
-		candChar = t;
+		uint16_t outCand = (candChar != 0) ? candChar : yomiChar;
+		dst->stem.yomiInfo = (uint16_t)((yomiChar & 0x7Fu) | (meta.foreHinsi << 7));
+		dst->stem.stemInfo = (uint16_t)((outCand & 0x7Fu) | (meta.backHinsi << 7));
 	}
-
-	dst->yomiInfo = (uint16_t)((yomiChar & 0x7Fu) | (meta.foreHinsi << 7));
-	dst->stemInfo = (uint16_t)((candChar & 0x7Fu) | (meta.backHinsi << 7));
 	if (opMode == 1u)
-		dst->loc.range.minScore = src->loc.range.score;
+		dst->stem.dicScoreLow = src->loc.range.score;
 	else
-		dst->loc.range.minScore = ScaleExtScore(src, meta.baseScore);
+		dst->stem.dicScoreLow = ScaleExtScore(src, meta.baseScore);
 
-	dst->dicData = src->dicData;
-	dst->dicHandle = src->dicHandle;
-	dst->freq[0] = src->freq[0];
-	dst->freq[1] = src->freq[1];
-	dst->entryOffset = src->entryOffset;
-	dst->matchPos = src->matchPos;
-	dst->subOffset = src->subOffset;
-	dst->addHeader = src->addHeader;
-	dst->entryData[0] = src->entryData[0];
-	dst->entryData[1] = src->entryData[1];
-	dst->entryData[2] = src->entryData[2];
-	dst->entryData[3] = src->entryData[3];
-	dst->wordId = src->wordId;
-	dst->curLen = src->curLen;
-	dst->depth = src->depth;
-	dst->stemOpFlags = src->stemOpFlags;
-	dst->dicMemType = 0;
+	dst->stem.searchLoc = src->searchLoc;
+	dst->fzkFlagsLow = 0;
 	return 1;
 }
 
@@ -3343,86 +3243,94 @@ int IwnnExtGetCand(struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes)
 {
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	uint32_t candTblOff = IwnnSwap32(hdrWords[8]);
-	uint32_t strTblOff = IwnnSwap32(hdrWords[9]);
-	uint8_t opMode = stem->stemOpFlags >> 4;
+	int opMode = (int)((stem->stemOpFlags >> 4) & 0x0Fu);
 	uint32_t candEntryIdx;
-	uint8_t *recPtr = NULL;
-	uint16_t candChars;
-	int outChars;
+	uint32_t candTblOff;
+	uint8_t *recPtr;
+	int16_t candChars;
+	int16_t outChars;
 
-	if (opMode > 2u) {
-		uint8_t *relPtr = NULL;
-		if (opMode != 4u)
-			return IWNN_MAKE_ERR(0x1B, 0x81);
-		if (IwnnExtDicGetCachePtr(handle, 3u, IwnnSwap32(hdrWords[14]) + 4u * stem->entryOffset - 4u,
-					  4u, (void **)&relPtr) < 0)
-			return IWNN_MAKE_ERR(0x3D, 0x81);
-		candEntryIdx = ReadBe24(&relPtr[1]);
-	} else if (opMode > 1u) {
-		const uint8_t *relSec = (const uint8_t *)handle->sections[8];
-		candEntryIdx = ReadBe24(&relSec[4u * stem->entryOffset - 3u]);
-	} else {
+	if (opMode <= 2 && opMode >= 0) {
 		candEntryIdx = stem->entryOffset;
+		candTblOff = IwnnSwap32(hdrWords[8]);
+		if (opMode > 1) {
+			const uint8_t *relSec = (const uint8_t *)handle->sections[8];
+			candEntryIdx = ReadBe24Word(&relSec[4u * candEntryIdx - 4u]);
+		}
+	} else if (opMode == 4) {
+		if (IwnnExtDicGetCachePtr(handle, 3u, IwnnSwap32(hdrWords[14]) + 4u * stem->entryOffset - 4u,
+					  4u, (void **)&recPtr, 0) < 0)
+			return IWNN_MAKE_ERR(0x3D, 0x81);
+		candEntryIdx = ReadBe24Word(recPtr);
+		handle = (struct IwnnDicFileHandle *)stem->dicData;
+		candTblOff = IwnnSwap32(hdrWords[8]);
+	} else {
+		return IWNN_MAKE_ERR(0x1B, 0x81);
 	}
 
 	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * candEntryIdx - 10u,
-				  10u, (void **)&recPtr) < 0)
+				  10u, (void **)&recPtr, 0) < 0)
 		return IWNN_MAKE_ERR(0x3D, 0x81);
 
-	candChars = (uint16_t)((recPtr[4] >> 1) & 0x3Fu);
+	candChars = (int16_t)((recPtr[4] >> 1) & 0x3Fu);
 	if (candChars == 0)
-		candChars = (uint16_t)((recPtr[0] >> 1) & 0x3Fu);
-	if ((uint32_t)maxBytes < 2u * ((candChars + 1u) & 0x7FFFu))
+		candChars = (int16_t)((recPtr[0] >> 1) & 0x3Fu);
+	if ((int)maxBytes < 2 * (((uint16_t)candChars + 1) & 0x7FFF))
 		return IWNN_MAKE_ERR(0x14, 0x81);
 
-	outChars = ExtDecodeWordString(handle, recPtr, strTblOff, dst);
+	outChars = (int8_t)ExtDecodeWordString((struct IwnnDicFileHandle *)stem->dicData, recPtr,
+					       IwnnSwap32(hdrWords[9]), dst);
 	if (outChars < 0)
 		return IWNN_MAKE_ERR(0x3D, 0x81);
-	return outChars;
+	return (int)outChars;
 }
 
 int IwnnExtGetStroke(struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes)
 {
 	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	uint32_t candTblOff = IwnnSwap32(hdrWords[8]);
-	uint32_t strTblOff = IwnnSwap32(hdrWords[9]);
-	uint8_t opMode = stem->stemOpFlags >> 4;
+	int opMode = (int)((stem->stemOpFlags >> 4) & 0x0Fu);
 	uint32_t candEntryIdx;
-	uint8_t *recPtr = NULL;
-	void *strPtr = NULL;
+	uint32_t candTblOff;
+	uint8_t *recPtr;
+	void *strPtr;
 	uint8_t yomiBits;
 	uint16_t yomiChars;
 	int16_t outLen;
 
-	if (opMode <= 1u) {
-		if (opMode == 0 || (stem->yomiInfo & 0x7Fu) == 0)
+	if (opMode <= 1) {
+		if (opMode <= 0 || (stem->yomiInfo & 0x7Fu) == 0)
 			return IWNN_MAKE_ERR(0x1B, 0x82);
 		candEntryIdx = stem->entryOffset;
-	} else if (opMode <= 2u) {
+		candTblOff = IwnnSwap32(hdrWords[8]);
+	} else if (opMode <= 2) {
 		const uint8_t *relSec = (const uint8_t *)handle->sections[8];
-		candEntryIdx = ReadBe24(&relSec[4u * stem->entryOffset - 3u]);
-	} else if (opMode <= 4u) {
-		uint8_t *relPtr = NULL;
+		candEntryIdx = ReadBe24Word(&relSec[4u * stem->entryOffset - 4u]);
+		candTblOff = IwnnSwap32(hdrWords[8]);
+	} else if (opMode <= 4) {
 		if (IwnnExtDicGetCachePtr(handle, 3u, IwnnSwap32(hdrWords[14]) + 4u * stem->entryOffset - 4u,
-					  4u, (void **)&relPtr) < 0)
+					  4u, (void **)&recPtr, 0) < 0)
 			return IWNN_MAKE_ERR(0x3D, 0x82);
-		candEntryIdx = ReadBe24(&relPtr[1]);
+		candEntryIdx = ReadBe24Word(recPtr);
+		handle = (struct IwnnDicFileHandle *)stem->dicData;
+		candTblOff = IwnnSwap32(hdrWords[8]);
 	} else {
 		return IWNN_MAKE_ERR(0x1B, 0x82);
 	}
 
 	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * candEntryIdx - 10u,
-				  10u, (void **)&recPtr) < 0)
+				  10u, (void **)&recPtr, 0) < 0)
 		return IWNN_MAKE_ERR(0x3D, 0x82);
 
 	yomiBits = recPtr[0];
 	yomiChars = (uint16_t)((yomiBits >> 1) & 0x3Fu);
 	if (2u * ((uint32_t)yomiChars + 1u) <= (uint32_t)maxBytes) {
+		struct IwnnDicFileHandle *strHandle = (struct IwnnDicFileHandle *)stem->dicData;
+		const uint32_t *strHdr = (const uint32_t *)strHandle->sections[0];
 		uint32_t copyBytes = (uint32_t)(yomiBits & 0x7Eu);
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24(&recPtr[1]),
-					  copyBytes, &strPtr) >= 0) {
+		if (IwnnExtDicGetCachePtr(strHandle, 9u,
+					  IwnnSwap32(strHdr[9]) + ReadBe24Word(recPtr),
+					  copyBytes, &strPtr, 1) >= 0) {
 			sce_paf_memcpy(dst, strPtr, copyBytes);
 			dst[yomiChars] = 0;
 			outLen = (int16_t)yomiChars;
@@ -3433,13 +3341,13 @@ int IwnnExtGetStroke(struct IwnnWordStem *stem, uint16_t *dst, uint16_t maxBytes
 		outLen = (int16_t)(maxBytes >> 1);
 	}
 
-	if ((uint32_t)maxBytes < 2u * (((uint16_t)outLen + 1u) & 0x7FFFu))
+	if ((int)maxBytes < 2 * (((uint16_t)outLen + 1) & 0x7FFF))
 		return IWNN_MAKE_ERR(0x14, 0x82);
 	dst[outLen] = 0;
 	return (int)outLen;
 }
 
-int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWordStem *stem,
+int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWord *word,
 			  const int16_t *extra)
 {
 	struct IwnnDicFileHandle *handle;
@@ -3448,54 +3356,54 @@ int IwnnExtGetSubWordAttr(void *const *dicDataPtr, struct IwnnWordStem *stem,
 	uint32_t relIdx;
 	uint32_t candEntryIdx;
 	uint32_t candTblOff;
-	uint8_t *recPtr = NULL;
+	uint8_t *recPtr;
 	uint16_t foreHinsi;
 	uint16_t backHinsi;
 	int16_t score;
 	uint16_t yomiChar;
 	uint16_t candChar;
+	uint8_t i;
 
-	relIdx = (uint32_t)(uintptr_t)stem->addHeader;
+	relIdx = (uint32_t)(uintptr_t)word->stem.addHeader;
 	if (relIdx == 0)
 		return IWNN_MAKE_ERR(0x19, 0x85);
 
 	handle = (struct IwnnDicFileHandle *)*dicDataPtr;
 	hdrWords = (const uint32_t *)handle->sections[0];
 	relSec = (const uint8_t *)handle->sections[8];
-	candEntryIdx = ReadBe24(&relSec[4u * relIdx - 3u]);
+	candEntryIdx = ReadBe24Word(&relSec[4u * relIdx - 4u]);
 
-	stem->entryOffset = candEntryIdx;
-	stem->matchPos = candEntryIdx;
-	stem->subOffset = candEntryIdx;
+	word->stem.entryOffset = candEntryIdx;
+	word->stem.matchPos = candEntryIdx;
+	word->stem.subOffset = candEntryIdx;
 
-	stem->addHeader = (void *)(uintptr_t)stem->entryData[0];
-	stem->entryData[0] = stem->entryData[1];
-	stem->entryData[1] = stem->entryData[2];
-	stem->entryData[2] = stem->entryData[3];
-	stem->entryData[3] = 0;
-	stem->wordId = 0;
+	for (i = 0; i < 4u; ++i)
+		word->stem.cacheInfo[i] = word->stem.cacheInfo[i + 1u];
+	word->stem.cacheInfo[4] = 0;
 
 	candTblOff = IwnnSwap32(hdrWords[8]);
 	if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * candEntryIdx - 10u,
-				  10u, (void **)&recPtr) < 0)
+				  10u, (void **)&recPtr, 0) < 0)
 		return IWNN_MAKE_ERR(0x3D, 0x85);
 
 	foreHinsi = ExtractExtForeHinsi(handle, recPtr);
+	word->stem.yomiInfo = (uint16_t)((word->stem.yomiInfo & 0x7Fu) | (foreHinsi << 7));
 	backHinsi = ExtractExtBackHinsi(handle, recPtr);
+	word->stem.stemInfo = (uint16_t)((word->stem.stemInfo & 0x7Fu) | (backHinsi << 7));
 
 	score = 0;
 	if (*extra >= 0)
 		score = (*extra <= 1000) ? *extra : 1000;
+	word->stem.dicScoreLow = (uint16_t)score;
 
 	yomiChar = (uint16_t)((recPtr[0] >> 1) & 0x3Fu);
 	candChar = (uint16_t)((recPtr[4] >> 1) & 0x3Fu);
 	if (candChar == 0)
 		candChar = yomiChar;
 
-	stem->yomiInfo = (uint16_t)((yomiChar & 0x7Fu) | (foreHinsi << 7));
-	stem->stemInfo = (uint16_t)((candChar & 0x7Fu) | (backHinsi << 7));
-	stem->dicScoreLow = (uint16_t)score;
-	stem->dicMemType = 0;
+	word->stem.yomiInfo = (uint16_t)((word->stem.yomiInfo & 0xFF80u) | yomiChar);
+	word->stem.stemInfo = (uint16_t)((word->stem.stemInfo & 0xFF80u) | candChar);
+	word->fzkFlagsLow = 0;
 	return 1;
 }
 
@@ -3516,13 +3424,14 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 	const struct IwnnLearnAddParam *wp = (const struct IwnnLearnAddParam *)wordParam;
 	struct IwnnDicInfo *dicInfo = &state->dicSet.dic[dicIdx];
 	uint8_t *addMem = (uint8_t *)(uintptr_t)dicInfo->size;
-	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)dicInfo->handle;
+	struct IwnnDicFileHandle *handle;
 	const uint32_t *hdrWords;
 	uint8_t *addTarget;
 	uint32_t candEntryIdx = 0;
 
 	if (addMem == NULL)
 		return 0;
+	handle = (struct IwnnDicFileHandle *)dicInfo->handle;
 	hdrWords = (const uint32_t *)handle->sections[0];
 
 	if ((struct IwnnDicFileHandle *)stem->dicData == handle && stem->dicHandle != NULL) {
@@ -3532,7 +3441,7 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 			candEntryIdx = stem->entryOffset;
 		} else if (opMode <= 2u) {
 			const uint8_t *relSec = (const uint8_t *)handle->sections[8];
-			candEntryIdx = ReadBe24(&relSec[4u * stem->entryOffset - 3u]);
+			candEntryIdx = ReadBe24Word(&relSec[4u * stem->entryOffset - 4u]);
 		} else {
 			return 0;
 		}
@@ -3560,7 +3469,7 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 			uint16_t recCandChars;
 
 			if (IwnnExtDicGetCachePtr(handle, 5u, candTblOff + 10u * idx - 10u,
-						  10u, (void **)&recPtr) < 0)
+						  10u, (void **)&recPtr, 0) < 0)
 				return 0;
 			ExtFillStemMeta(handle, recPtr, &meta, 0, idx);
 			recCandChars = (meta.candCharLen != 0) ? meta.candCharLen : meta.yomiCharLen;
@@ -3568,11 +3477,10 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 				struct IwnnWordStem tmpStem;
 				uint16_t candBuf[42];
 
-				sce_paf_memset(&tmpStem, 0, sizeof(tmpStem));
 				tmpStem.dicData = handle;
 				tmpStem.entryOffset = idx;
 				tmpStem.stemOpFlags = 0;
-				if (IwnnExtGetCand(&tmpStem, candBuf, sizeof(candBuf)) >= 0 &&
+				if (IwnnExtGetCand(&tmpStem, candBuf, 82u) >= 0 &&
 				    IwnnStrNCmp(wp->cand, candBuf, (int16_t)recCandChars) == 0 &&
 				    wp->yomiHinsi == meta.foreHinsi &&
 				    wp->stemHinsi == meta.backHinsi) {
@@ -3583,7 +3491,7 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		}
 	}
 
-	if (candEntryIdx != 0) {
+	if (addTarget != NULL && candEntryIdx != 0) {
 		const uint32_t *addWords = (const uint32_t *)(void *)addTarget;
 		const uint8_t *candFreqTbl = (const uint8_t *)handle->sections[10];
 		uint8_t *freqPtr;
@@ -3596,9 +3504,9 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		slotByte = &freqPtr[candEntryIdx + 59u];
 		curFreq = *slotByte & 0x3Fu;
 		if (curFreq < 63u) {
-			uint8_t seed = (uint8_t)((((int32_t)state->hdr.searchCounter * 37) % 251) + 1);
+			uint8_t seed = (uint8_t)(((37u * (uint32_t)state->hdr.searchCounter) % 251u) + 1u);
 			state->hdr.searchCounter = seed;
-			if (((int32_t)seed % 63) >= (int32_t)curFreq)
+			if ((seed % 63u) >= curFreq)
 				++curFreq;
 		}
 		if (curFreq < 5u) {
@@ -3619,9 +3527,9 @@ int IwnnExtAddWord(struct IwnnClassState *state, struct IwnnWordStem *stem,
 int IwnnExtClearCache(struct IwnnClassState *state, void *handle, void *addMem)
 {
 	uint8_t *addBytes = (uint8_t *)addMem;
-	const struct IwnnDicFileHandle *fh = (const struct IwnnDicFileHandle *)handle;
-	const uint32_t *hdrWords = (const uint32_t *)fh->sections[0];
-	const uint32_t *addWords = (const uint32_t *)addMem;
+	const struct IwnnDicFileHandle *fh;
+	const uint32_t *hdrWords;
+	const uint32_t *addWords;
 	uint32_t count;
 	uint8_t *freqPtr;
 	uint32_t i;
@@ -3630,16 +3538,20 @@ int IwnnExtClearCache(struct IwnnClassState *state, void *handle, void *addMem)
 	if ((addBytes[24] & 0x80u) == 0)
 		return 0;
 
+	fh = (const struct IwnnDicFileHandle *)handle;
+	hdrWords = (const uint32_t *)fh->sections[0];
+	addWords = (const uint32_t *)addMem;
 	count = IwnnSwap32(addWords[5]);
 	freqPtr = addBytes + IwnnSwap32(hdrWords[4]) + 60u;
 	for (i = 0; i < count; ++i) {
 		uint8_t v = freqPtr[i];
-		if ((v & 0x3Fu) != 0 || (v & 0xC0u) != 0) {
-			uint8_t half = (uint8_t)((v & 0x3Fu) / 2u);
-			if (half >= 5u)
-				freqPtr[i] = (uint8_t)((v & 0xC0u) | ((v & 0x3Fu) >> 1));
+		int f = (int)(v & 0x3Fu);
+		if (f > 0 || (f == 0 && (v & 0xC0u) != 0)) {
+			int half = f / 2;
+			if (half >= 5)
+				freqPtr[i] = (uint8_t)((v & 0xC0u) | ((uint8_t)f >> 1));
 			else
-				freqPtr[i] = (uint8_t)(half | 0x40u);
+				freqPtr[i] = (uint8_t)(half | 0x40);
 		}
 	}
 	addBytes[24] = 0;
@@ -3649,9 +3561,7 @@ int IwnnExtClearCache(struct IwnnClassState *state, void *handle, void *addMem)
 int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		      uint8_t idx, uint16_t *dst, uint32_t maxBytes)
 {
-	struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
-	const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
-	uint8_t opMode = stem->stemOpFlags >> 4;
+	uint8_t opMode = (stem->stemOpFlags >> 4) & 0x0Fu;
 	const void *const *subDicList = stem->addInfo;
 	const uint32_t *subHdr;
 	const uint8_t *subBytes;
@@ -3659,6 +3569,7 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 	const uint8_t *recPtr;
 	uint32_t reqBytes;
 	uint32_t charCount;
+	uint8_t *relPtr = NULL;
 	(void)state;
 
 	switch (opMode) {
@@ -3669,19 +3580,21 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		break;
 	case 2:
 	{
+		struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 		const uint8_t *relSec = (const uint8_t *)handle->sections[8];
-		entryIdx = ReadBe24(&relSec[4u * stem->entryOffset - 3u]);
+		entryIdx = ReadBe24Word(&relSec[4u * stem->entryOffset - 4u]);
 		subHdr = subDicList[idx];
 		break;
 	}
 	case 3:
 	case 4:
 	{
-		uint8_t *relPtr = NULL;
+		struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
+		const uint32_t *hdrWords = (const uint32_t *)handle->sections[0];
 		if (IwnnExtDicGetCachePtr(handle, 3u, IwnnSwap32(hdrWords[14]) + 4u * stem->entryOffset - 4u,
-					  4u, (void **)&relPtr) < 0)
+					  4u, (void **)&relPtr, 0) < 0)
 			return IWNN_MAKE_ERR(0x1B, 0x98);
-		entryIdx = ReadBe24(&relPtr[1]);
+		entryIdx = ReadBe24Word(relPtr);
 		subHdr = subDicList[idx];
 		break;
 	}
@@ -3701,7 +3614,6 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 
 	sce_paf_memcpy(dst, &subBytes[IwnnSwap32(subHdr[6]) + IwnnSwap32(*(const uint32_t *)(const void *)(recPtr - 4))],
 		       reqBytes);
-	((uint8_t *)dst)[reqBytes] = 0;
-	((uint8_t *)dst)[reqBytes + 1u] = 0;
+	dst[reqBytes >> 1] = 0;
 	return (int)charCount;
 }

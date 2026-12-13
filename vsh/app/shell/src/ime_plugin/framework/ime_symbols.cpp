@@ -214,7 +214,7 @@ int ImeSymbols::BuildCandidateList(uint8_t mask)
 	list->Begin();
 
 	bool anyAdded = false;
-	for (uint16_t i = 0; i < m_count; i++) {
+	for (int i = 0; i < m_count; ++i) {
 		if (!m_entries[i].used)
 			break;
 		if ((m_entries[i].flags & mask) != 0) {

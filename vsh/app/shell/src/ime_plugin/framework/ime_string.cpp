@@ -92,25 +92,24 @@ ImeString::ImeString(const ImeString &other)
 {
 	m_raw[0] = 0;
 	m_raw[1] = 0;
-	const uint16_t *src = other.Data();
-	uint16_t len = 0;
-	if (src != NULL)
-		len = static_cast<uint16_t>(
-			sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(src), other.m_capacity));
+	uint32_t rawLen = other.Length();
 	Clear();
+	uint16_t len = static_cast<uint16_t>(rawLen);
 	m_capacity = len;
 	size_t bytes = 2u * (len + 1u);
 	if (len > 2) {
-		uint16_t *buf = ImeAllocPodArray<uint16_t>(len + 1u, ImeGetStringHeap());
+		uint16_t *buf = static_cast<uint16_t *>(
+			ScePafStdc_3CF19248(bytes, ImeGetStringHeap()));
 		m_ptr = buf;
 		m_inline0 = 0;
 		sce_paf_memset(buf, 0, 2u * (m_capacity + 1u));
 	} else {
 		sce_paf_memset(&m_inline0, 0, bytes);
 	}
+	const uint16_t *src = other.Data();
 	uint16_t *dst = Data();
 	sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(dst),
-			reinterpret_cast<const wchar_t *>(other.Data()), m_capacity + 1u);
+			reinterpret_cast<const wchar_t *>(src), m_capacity + 1u);
 	dst[m_capacity] = 0;
 }
 

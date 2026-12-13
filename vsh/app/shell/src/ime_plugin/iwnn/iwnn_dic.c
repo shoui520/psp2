@@ -402,10 +402,10 @@ int IwnnCheckResultMatch(struct IwnnClassState *state, struct IwnnDicSet *dicSet
 	case IWNN_DIC_TYPE_DOCOMO_WEB:
 	case IWNN_DIC_TYPE_EXT_DIC:
 	case IWNN_DIC_TYPE_JIRITSU_EXT:
-		return IwnnRomSetStemAttr(stem, &outWord->stem);
+		return IwnnRomSetStemAttr(stem, outWord);
 	case IWNN_DIC_TYPE_PROGRAM:
 	case IWNN_DIC_TYPE_USER:
-		return IwnnExtSetStemAttr(stem, &outWord->stem);
+		return IwnnExtSetStemAttr(stem, outWord);
 	case IWNN_DIC_TYPE_GIJI:
 		return IwnnGijiSetStemAttr(stem, outWord);
 	case IWNN_DIC_TYPE_LEARN:
@@ -465,7 +465,7 @@ int IwnnBuildSubResult(struct IwnnClassState *state, struct IwnnWordResult *src,
 	switch (dicType) {
 	case IWNN_DIC_TYPE_PROGRAM:
 	case IWNN_DIC_TYPE_USER:
-		ok = IwnnExtGetSubWordAttr(&dst->stem.dicData, &dst->stem, (const int16_t *)extra);
+		ok = IwnnExtGetSubWordAttr(&dst->stem.dicData, dst, (const int16_t *)extra);
 		break;
 	default:
 		ok = IwnnRamDicLookupAt(state, &dst->stem.searchLoc, &dst->word,

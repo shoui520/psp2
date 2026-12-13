@@ -654,25 +654,25 @@ void ImeButton::ApplySubImageScale(float scale)
 
 int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJob)
 {
+	ImeResource *res = ImeResource::GetInstance();
 	paf::graph::PlaneObj *glowObj = GetButtonPlaneObj(this, 3);
-	paf::math::v3 glowSize(0.0f, 0.0f, 0.0f);
+	paf::math::v3 glowSize;
 	if (glowObj != NULL)
 		glowSize = glowObj->m_size;
 
 	paf::graph::PlaneObj *shadowObj = GetButtonPlaneObj(this, 0);
-	paf::math::v3 shadowSize(0.0f, 0.0f, 0.0f);
+	paf::math::v3 shadowSize;
 	if (shadowObj != NULL)
 		shadowSize = shadowObj->m_size;
 
-	bool hasTex = ImeResource::GetInstance()->HasTexture(desc->bgTexId);
+	bool hasTex = res->HasTexture(desc->bgTexId);
 	loadJob->m_pending.push_back(this);
 	if (!hasTex)
 		++loadJob->m_pendingCount;
 
 	m_desc = *desc;
 
-	paf::intrusive_ptr<paf::graph::Surface> bgSurf =
-		ImeResource::GetInstance()->GetTexture(desc->labelTexId);
+	paf::intrusive_ptr<paf::graph::Surface> bgSurf = res->GetTexture(desc->labelTexId);
 	if (bgSurf.get() != NULL) {
 		SetTexture(bgSurf, 1, 0);
 	} else {
@@ -681,8 +681,7 @@ int ImeButton::InitFromKeyDesc(const ImeKeyDesc *desc, ImeTextureLoadJob *loadJo
 			bgObj->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 	}
 
-	paf::intrusive_ptr<paf::graph::Surface> nullSurf;
-	SetTexture(nullSurf, 2, 0);
+	SetTexture(paf::intrusive_ptr<paf::graph::Surface>(), 2, 0);
 
 	if (desc->keyCode == 0x10003U && desc->width <= 64) {
 		SetSize(paf::math::v4(50.0f, static_cast<float>(desc->height), 0.0f, 0.0f),
@@ -764,41 +763,75 @@ uint32_t ImeButton::GetKeyIconTexture() const
 
 static uint32_t ResolveDolceKeyIconTexture(const ImeKeyDesc *desc)
 {
+	uint32_t texId = 0;
 	if (vshSblAimgrIsDolce() == 0)
-		return 0;
+		return texId;
 
-	switch (desc->keyCode) {
+	switch (static_cast<int>(desc->keyCode)) {
 	case 0x20:
+		texId = 0xF24482B6U;
+		break;
 	case 0x3000:
-		return 0xF24482B6U;
+		texId = 0xF24482B6U;
+		break;
 	case 0x10001:
-		return 0xCF9AF846U;
+		texId = 0xCF9AF846U;
+		break;
 	case 0x10002:
+		texId = 0xA97841DEU;
+		break;
 	case 0x1000A:
-		return 0xA97841DEU;
+		texId = 0xA97841DEU;
+		break;
 	case 0x10005:
-	case 0x10201:
-	case 0x10202:
-	case 0x10301:
-	case 0x10302:
-	case 0x10303:
-	case 0x10304:
-	case 0x10305:
-	case 0x10306:
-	case 0x10401:
-	case 0x10501:
-		return 0x6CE1E50DU;
+		texId = 0x6CE1E50DU;
+		break;
 	case 0x10006:
-		return 0x733C2E42U;
+		texId = 0x733C2E42U;
+		break;
 	case 0x10007:
-		return 0x475A748FU;
+		texId = 0x475A748FU;
+		break;
 	case 0x10008:
-		return 0x8D11333FU;
+		texId = 0x8D11333FU;
+		break;
 	case 0x10009:
-		return 0x0B0E4BDCU;
+		texId = 0x0B0E4BDCU;
+		break;
+	case 0x10201:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10202:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10301:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10302:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10303:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10304:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10305:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10306:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10401:
+		texId = 0x6CE1E50DU;
+		break;
+	case 0x10501:
+		texId = 0x6CE1E50DU;
+		break;
 	default:
-		return 0;
+		break;
 	}
+	return texId;
 }
 
 int ImeButton::ScoreInitialFocusButton() const
@@ -849,11 +882,15 @@ void ImeButton::SetPressedVisual(bool pressed)
 	uint32_t texId = m_desc.labelTexId;
 	for (unsigned int i = 0; i < 2; ++i) {
 		if (texId == s_pressedKeyTexPairs[i].normalTexId) {
-			uint32_t chosenId = pressed ? s_pressedKeyTexPairs[i].pressedTexId
-						    : s_pressedKeyTexPairs[i].normalTexId;
-			paf::intrusive_ptr<paf::graph::Surface> surf =
-				ImeResource::GetInstance()->GetTexture(chosenId);
-			SetTexture(surf, 1, 0);
+			if (pressed) {
+				SetTexture(ImeResource::GetInstance()->GetTexture(
+						   s_pressedKeyTexPairs[i].pressedTexId),
+					   1, 0);
+			} else {
+				SetTexture(ImeResource::GetInstance()->GetTexture(
+						   s_pressedKeyTexPairs[i].normalTexId),
+					   1, 0);
+			}
 			return;
 		}
 	}
@@ -891,10 +928,11 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 					if (focused->IsInherit(TypeName())) {
 						ImeButton *focusedBtn =
 							static_cast<ImeButton *>(focused);
-						int ch = static_cast<int>(focusedBtn->m_desc.keyCode);
-						if (ch >= 'a' && ch <= 'z')
-							ch -= 32;
-						g_focusTargetChar = ch;
+						g_focusTargetChar =
+							static_cast<int>(focusedBtn->m_desc.keyCode);
+						if (g_focusTargetChar >= 'a' &&
+						    g_focusTargetChar <= 'z')
+							g_focusTargetChar -= 32;
 					} else {
 						g_focusTargetChar = 0;
 					}
@@ -938,25 +976,17 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 				break;
 			}
 			int previewAnchor = static_cast<int>((m_desc.flags & 0xFFFFU) >> 12);
-			paf::intrusive_ptr<paf::graph::Surface> prevSurf =
-				res->GetTexture(m_desc.bgTexId);
-			cand->ShowKeyPreview(previewAnchor, prevSurf,
+			cand->ShowKeyPreview(previewAnchor, res->GetTexture(m_desc.bgTexId),
 					     static_cast<float>(m_desc.x),
 					     static_cast<float>(m_desc.y) + yOffset);
 		}
 		switch (m_desc.labelTexId) {
-		case 0x26AB1F0DU: {
-			paf::intrusive_ptr<paf::graph::Surface> surf =
-				res->GetTexture(0x011A9F18U);
-			SetTexture(surf, 1, 0);
+		case 0x26AB1F0DU:
+			SetTexture(res->GetTexture(0x011A9F18U), 1, 0);
 			break;
-		}
-		case 0xD3A7C15BU: {
-			paf::intrusive_ptr<paf::graph::Surface> surf =
-				res->GetTexture(0xD1B8DD29U);
-			SetTexture(surf, 1, 0);
+		case 0xD3A7C15BU:
+			SetTexture(res->GetTexture(0xD1B8DD29U), 1, 0);
 			break;
-		}
 		case 0xA5E52B9CU: {
 			paf::graph::PlaneObj *glow = GetButtonPlaneObj(this, 3);
 			glow->SetVisible(true);
@@ -978,6 +1008,7 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 					NewAnimTimer(100.0f, 0), this, m_desc.labelTexId);
 			SetAnimListener(0x01000003, anim, 0);
 		}
+		SetPressedVisual(false);
 		break;
 
 	default:
@@ -1094,6 +1125,9 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 		return plane;
 	}
 
+	paf::ui::Widget::CreateParam param;
+	param.m_create_drawobj = false;
+
 	bool hasAltGlow = (desc->labelTexId == 0xB8A10D0DU ||
 			   desc->labelTexId == 0xA5E52B9CU ||
 			   desc->labelTexId == 0xB1B8E234U ||
@@ -1104,9 +1138,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 	uint32_t iconTexId = ResolveDolceKeyIconTexture(desc);
 
 	ImeButton *btn = new (ImeGetHeap()) ImeButton(
-		parent, static_cast<paf::ui::Widget::CreateParam *>(NULL));
-	if (btn != NULL)
-		btn->EnsurePlaneObjs(hasAltGlow, hasShadow, iconTexId != 0);
+		parent, &param, hasAltGlow, hasShadow, iconTexId != 0);
 
 	ImeKeyDesc localDesc = *desc;
 	bool checkDefaultFocus = (g_focusTargetKeyCode >= 192 && g_focusTargetKeyCode <= 380 &&
@@ -1196,9 +1228,8 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 	}
 
 	paf::ui::FocusShape focusShape;
-	paf::math::v4 *btnSize = btn->GetSize(0);
-	focusShape.m_size = paf::math::v2(btnSize->extract_x() - 6.0f,
-					  btnSize->extract_y() - 6.0f);
+	focusShape.m_size = paf::math::v2(btn->GetSize(0)->extract_x() - 6.0f,
+					  btn->GetSize(0)->extract_y() - 6.0f);
 	::ScePafWidget_13B246E0(btn, &focusShape);
 
 	if (checkDefaultFocus && localDesc.keyCode == 0x10005U) {
@@ -1213,13 +1244,10 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 	}
 
 	if (desc->bgTexId != 0) {
-		if (iconTexId == 0x475A748FU) {
-			paf::graph::PlaneObj *subImg = GetButtonPlaneObj(btn, 2);
-			subImg->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
-		}
+		if (iconTexId == 0x475A748FU)
+			btn->GetDrawObj(2)->SetPos(paf::math::v3(0.0f, -6.0f, 0.0f));
 	} else {
-		paf::graph::PlaneObj *subImg = GetButtonPlaneObj(btn, 2);
-		subImg->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		btn->GetDrawObj(2)->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
 	}
 
 	return btn;
