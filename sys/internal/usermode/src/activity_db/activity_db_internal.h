@@ -630,9 +630,9 @@ public:
 	virtual void Done(int result);
 
 	paf::string m_titleId;
-	char reserved1[16];
+	char unusedAfterTitleId[16];	/* nothing reads or writes these */
 	SceInt64 m_syncedTime;		/* the time the network's statuses were read */
-	int reserved2;
+	int unusedAfterSyncedTime;
 	paf::vector<SceInt64> m_deleted;	/* the statuses the network dropped */
 	paf::vector<ActivityDbNetStatus> *m_added;	/* the caller's: the ones it added */
 	paf::vector<ActivityDbNetStatus> m_updated;	/* the ones it changed */
@@ -1094,9 +1094,9 @@ extern const char g_activityDbLocalTitle0[];
 extern const char g_activityDbLocalTitle1[];
 
 /* whether two strings are equal, telling by their first characters before comparing */
-static inline bool ActivityDbStrEqual(const char *s1, const char *s2)
+static inline bool ActivityDbStrEqual(const char *left, const char *right)
 {
-	return s1[0] == s2[0] && sce_paf_strcmp(s1, s2) == 0;
+	return left[0] == right[0] && sce_paf_strcmp(left, right) == 0;
 }
 
 static inline bool ActivityDbIsLocalTitle(const paf::string *titleId)

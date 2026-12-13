@@ -25,7 +25,11 @@ target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/sys/internal/usermode/src")
 # Sony linked with psp2ld --strip-unused
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=_ZN21ActivityDbQueryHandle11GetCommentsEPN3paf6vectorIxNS0_9allocatorIxEEEEPNS1_I22ActivityDbQueryCommentNS2_IS6_EEEE -Wl,--undefined=sceHmacSha1BlockInit
+	-Wl,--undefined=sceHmacSha1BlockResult -Wl,--undefined=sceHmacSha1BlockUpdate
+	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)
 # The SDK's libSceHmac and libSceSha1, which Sony built with GCC and without stack guards
 set_source_files_properties(
 	../../../../sdk/target/src/hmac/sha1.c
