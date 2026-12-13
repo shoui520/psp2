@@ -1146,35 +1146,47 @@ bool ImeFramework::GetVisible()
 	return m_visible;
 }
 
-int ImeFramework::QueryState(int what)
+bool ImeFramework::QueryState(int what)
 {
 	switch (what) {
 	case 0:
-		return (m_openParam.option & 1) != 0 ? 1 : 0;
-	case 1:
-		if (m_config != NULL)
-			m_config->GetLastUnit();
-		return 0;
+		return (m_openParam.option & 1) != 0;
+	case 1: {
+		int value = 0;
+		m_config->GetValue(0, 3, &value);
+		return value == 1;
+	}
 	case 2:
-		return (m_unitPool->GetUnitCount() != 1) ? 1 : 0;
+		return m_unitPool->GetUnitCount() != 1;
 	case 3:
-		return m_allowFocus ? 1 : 0;
+		return m_allowFocus;
 	case 4:
 		if (m_currentUnit != NULL) {
-			uint32_t id = m_currentUnit->m_ui->m_lang.GetLanguageId();
-			if (id == 3 || id == 19)
-				return 0;
+			SceUInt64 language;
+			switch (m_currentUnit->m_ui->m_lang.GetLanguageId()) {
+			case 3:
+				language = SCE_IME_LANGUAGE_ENGLISH_US;
+				break;
+			case 19:
+				language = SCE_IME_LANGUAGE_ENGLISH_GB;
+				break;
+			default:
+				return false;
+			}
+			int value = 0;
+			m_config->GetValue(language, 4, &value);
+			return value == 1;
 		}
-		return 0;
+		return false;
 	case 5:
-		return (m_openParam.option & 8) != 0 ? 1 : 0;
+		return (m_openParam.option & 8) != 0;
 	case 6:
-		return m_enterButtonSwap ? 1 : 0;
+		return m_enterButtonSwap;
 	case 7:
-		return (m_openParam.flags & 1) != 0 ? 1 : 0;
+		return (m_openParam.flags & 1) != 0;
 	default:
 		ImeFailAbort();
-		return 0;
+		return false;
 	}
 }
 

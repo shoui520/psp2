@@ -513,11 +513,9 @@ static inline void ImeCancelAndClearCandidates()
 	ImeCandidateView *cand = ImeGetCandidateView();
 	if (cand != NULL) {
 		cand->ClearEntries();
-		if (cand->HasCandidateSelection())
-			cand->ClearCandidateSelection();
-		paf::job::JobQueue *jq = cand->GetPredictionJobQueue();
-		jq->CancelAllItems();
+		cand->ClearCandidateSelection();
 	}
+	ImeGetCandidateView()->GetPredictionJobQueue()->CancelAllItems();
 }
 
 #endif

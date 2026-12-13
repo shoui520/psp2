@@ -96,7 +96,7 @@ public:
 	virtual bool IsHidNativeLayout() = 0;
 	virtual void SetEnableKeyInput(bool en) = 0;
 	virtual bool GetVisible() = 0;
-	virtual int QueryState(int what) = 0;
+	virtual bool QueryState(int what) = 0;
 	virtual int GetEnterLabel() = 0;
 	virtual int GetFocusShown() = 0;
 	virtual SceUInt32 GetInputType() = 0;
@@ -158,7 +158,7 @@ public:
 	virtual bool IsHidNativeLayout();
 	virtual void SetEnableKeyInput(bool en);
 	virtual bool GetVisible();
-	virtual int QueryState(int what);
+	virtual bool QueryState(int what);
 	virtual int GetEnterLabel();
 	virtual int GetFocusShown();
 	virtual SceUInt32 GetInputType();

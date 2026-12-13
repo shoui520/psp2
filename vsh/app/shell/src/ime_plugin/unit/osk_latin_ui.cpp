@@ -232,7 +232,9 @@ void OskLatinUi::OnCandidateDecided(int index, const ImeCandidateEntry *entry)
 
 int OskLatinUi::Prepare()
 {
-	ImeUnitUi::UpdateCandidateLayout(0);
+	ImeFrameworkInterface *fw = m_framework;
+
+	UpdateCandidateLayout(0);
 	const LatinLangInfo *info = FindLatinLangInfo(m_lang.GetLanguageId());
 	const ImeKeyTable *leftLower = NULL;
 	const ImeKeyTable *leftUpper = NULL;
@@ -252,7 +254,7 @@ int OskLatinUi::Prepare()
 		layoutId = 0;
 	}
 
-	if (m_framework->QueryState(2) != 0) {
+	if (fw->QueryState(2) != 0) {
 		m_lowerPanel = ImeAddLayeredPanel(
 			this, this, leftLower, &g_oskLatinRightSingleLineLowerTable, layoutId);
 		m_upperPanel = ImeAddLayeredPanel(
@@ -267,7 +269,7 @@ int OskLatinUi::Prepare()
 	ImeSetPanelKeyFilter(m_upperPanel, this);
 
 	if (m_lang.GetLanguageId() == 11) {
-		if (m_framework->QueryState(2) != 0) {
+		if (fw->QueryState(2) != 0) {
 			m_cyrillicLowerPanel = ImeAddLayeredPanel(
 				this, this, &g_oskCyrillicLowerTable,
 				&g_oskLatinRightSingleLineLowerTable, 3);
@@ -285,7 +287,8 @@ int OskLatinUi::Prepare()
 		ImeSetPanelKeyFilter(m_cyrillicLowerPanel, this);
 		ImeSetPanelKeyFilter(m_cyrillicUpperPanel, this);
 
-		if (m_framework->GetInputType() != 0 || m_framework->QueryState(5) != 0)
+		SceUInt32 inputType = fw->GetInputType();
+		if ((fw->QueryState(5) | inputType) != 0)
 			m_subMode = 0;
 		else
 			m_subMode = 2;
@@ -300,8 +303,8 @@ int OskLatinUi::Prepare()
 
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
-	m_shift.autoCapsEnabled = (m_framework->QueryState(3) != 0);
-	m_shift.UpdateAutoCaps(m_framework->GetVisible());
+	m_shift.autoCapsEnabled = fw->QueryState(3);
+	m_shift.UpdateAutoCaps(fw->GetVisible());
 	UpdatePanelAndShiftVisuals();
 	return 0;
 }
@@ -342,11 +345,12 @@ void OskLatinUi::UpdateCandidateLayout(int mode)
 
 	ImeUnitUi::UpdateCandidateLayout(mode);
 	if (m_panel != NULL) {
-		if (mode == 0 && !m_framework->GetPreedit()->IsEmpty()) {
+		if (mode == 0 && m_framework->GetPreedit()->Length() != 0) {
 			ImeGetCandidateView()->ShowCandidates();
 			StartPrediction();
 		} else {
-			ImeCancelAndClearCandidates();
+			ImeGetCandidateView()->GetPredictionJobQueue()->CancelAllItems();
+			ImeGetCandidateView()->ClearEntries();
 		}
 	}
 }

@@ -456,7 +456,8 @@ void OskChineseUi::UpdateCandidateLayout(int mode)
 			ImeGetCandidateView()->ShowCandidates();
 			StartPrediction();
 		} else {
-			ImeCancelAndClearCandidates();
+			ImeGetCandidateView()->GetPredictionJobQueue()->CancelAllItems();
+			ImeGetCandidateView()->ClearEntries();
 		}
 	}
 }
