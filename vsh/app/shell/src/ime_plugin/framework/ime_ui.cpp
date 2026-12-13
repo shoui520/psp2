@@ -289,6 +289,11 @@ public:
 	ImeButton::GlowCurve m_curve;
 };
 
+static inline float AbsF(float value)
+{
+	return (value > 0.0f) ? value : -value;
+}
+
 static paf::Timer *NewAnimTimer(float totalTime, int funcType)
 {
 	return new (ImeGetHeap()) paf::Timer(totalTime, funcType, 0, -1, NULL);
@@ -301,7 +306,7 @@ static paf::Timer *NewEaseTimer(float totalTime, int funcType)
 
 static paf::Timer *NewSlideTimer()
 {
-	return NewAnimTimer(0.0f, 4);
+	return NewAnimTimer(150.0f, 4);
 }
 
 static paf::ui::EventCBListener *NewEventCB(paf::ui::HandlerCB cb, void *userdata)
@@ -346,28 +351,28 @@ void ImeUiController::Close()
 	for (int i = 0; i < 3; ++i) {
 		ImeUnit *unit = m_units[i];
 		if (unit != NULL) {
-			paf::ui::Widget *root = unit->m_ui->GetRoot();
-			root->KillAnimType(0x10000);
-			root->SetPos(paf::math::v4(s_unitPanelOffsetX[i], 0.0f, 0.0f, 1.0f),
+			unit->m_ui->m_root->KillAnimType(0x10000);
+			unit->m_ui->m_root->SetPos(paf::math::v4(s_unitPanelOffsetX[i], 0.0f, 0.0f, 1.0f),
 				     NewSlideTimer(), 0x10000, 0, 0.0f, NULL, NULL);
 			unit->SwitchCandidatePanel(false, NewSlideTimer(), NULL, NULL);
 		}
 	}
 
 	if (m_units[0] != NULL)
-		m_units[0]->Deactivate();
+		m_units[0]->BindCandidateEvents(false);
 	if (m_units[2] != NULL)
-		m_units[2]->Deactivate();
+		m_units[2]->BindCandidateEvents(false);
 
-	m_framework->BeginOpen(m_units[2]);
+	m_framework->SwitchUnit(m_currentUnit);
 
-	ImeCandidateView *cand = ImeCandidateView::GetInstance();
-	cand->SetMode(0);
+	ImeCandidateView *cand = ImeGetCandidateView();
+	cand->ApplyLayout(0);
 	cand->HideLanguageIndicator();
 
 	if (m_pullHandleBtn != NULL) {
-		if (cand != NULL && cand->m_panel != NULL) {
-			paf::ui::Widget *found = cand->m_panel->FindChild(m_pullHandleBtn, 2);
+		ImeCandidateView *view = ImeCandidateView::GetInstance();
+		if (view != NULL && view->m_headerText != NULL) {
+			paf::ui::Widget *found = view->m_headerText->FindChild(m_pullHandleBtn, 2);
 			if (found != NULL)
 				found->DestroyWidget();
 		}
@@ -379,16 +384,15 @@ void ImeUiController::SwitchTo(ImeLanguageDescriptor *lang)
 {
 	ImeUnitPair pair = m_unitPool->SwitchToLanguage(*lang);
 	ImeUnit *unit = m_unitPool->GetOrCreateUnit(*lang);
-	if (m_currentUnit != NULL)
-		m_currentUnit->Deactivate();
+	unit->Deactivate();
 
 	if (pair.primary != NULL) {
+		pair.primary->BindCandidateEvents(true);
 		pair.primary->Deactivate();
-		pair.primary->ActivateAndBindCandidateEvents();
 	}
 	if (pair.secondary != NULL) {
+		pair.secondary->BindCandidateEvents(true);
 		pair.secondary->Deactivate();
-		pair.secondary->ActivateAndBindCandidateEvents();
 	}
 
 	m_units[0] = pair.primary;
@@ -396,8 +400,8 @@ void ImeUiController::SwitchTo(ImeLanguageDescriptor *lang)
 	m_units[2] = pair.secondary;
 	m_currentUnit = unit;
 
-	ImeCandidateView *cand = ImeCandidateView::GetInstance();
-	cand->SetMode(2);
+	ImeCandidateView *cand = ImeGetCandidateView();
+	cand->ApplyLayout(2);
 
 	uint16_t title[256];
 	sce_paf_memset(title, 0, sizeof(title));
@@ -407,7 +411,7 @@ void ImeUiController::SwitchTo(ImeLanguageDescriptor *lang)
 	for (int i = 0; i < 3; ++i) {
 		if (m_units[i] != NULL) {
 			m_units[i]->SwitchCandidatePanel(
-				true, NewAnimTimer(0.0f, 4),
+				true, NewAnimTimer(300.0f, 4),
 				(i == 1) ? PullHandleFocusResetAnimCB : NULL,
 				(i == 1) ? this : NULL);
 		}
@@ -426,27 +430,28 @@ void ImeUiController::SlideSwitch(int fromIdx, int toIdx, float offset)
 		return;
 
 	if (m_units[fromIdx] != NULL)
-		m_units[fromIdx]->Deactivate();
+		m_units[fromIdx]->BindCandidateEvents(false);
 
-	ImeLanguageDescriptor nextLang = target->m_ui->m_lang;
+	ImeLanguageDescriptor nextLang = m_units[toIdx]->m_ui->m_lang;
 	SwitchTo(&nextLang);
 
 	for (int i = 0; i < 3; ++i) {
 		ImeUnit *unit = m_units[i];
 		if (unit != NULL) {
-			paf::ui::Widget *root = unit->m_ui->GetRoot();
-			float shift = (toIdx == 2) ? 960.0f : -960.0f;
+			int shift = (toIdx == 2) ? 960 : -960;
 			paf::math::v4 startPos(s_unitPanelOffsetX[i] + offset + shift,
 					       -20.0f, -180.0f, 1.0f);
-			root->SetPos(startPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+			unit->m_ui->m_root->SetPos(startPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 
-			paf::math::v4 endPos(s_unitPanelOffsetX[i], -20.0f, -180.0f, 1.0f);
 			if (i == 1) {
-				root->SetPos(endPos, NewAnimTimer(0.0f, 4), 0x10000, 0, 0.0f,
-					     PullHandleFocusResetAnimCB, this);
+				unit->m_ui->m_root->SetPos(
+					paf::math::v4(s_unitPanelOffsetX[i], -20.0f, -180.0f, 1.0f),
+					NewAnimTimer(300.0f, 4), 0x10000, 0, 0.0f,
+					PullHandleFocusResetAnimCB, this);
 			} else {
-				root->SetPos(endPos, NewAnimTimer(0.0f, 4), 0x10000, 0, 0.0f,
-					     NULL, NULL);
+				unit->m_ui->m_root->SetPos(
+					paf::math::v4(s_unitPanelOffsetX[i], -20.0f, -180.0f, 1.0f),
+					NewAnimTimer(300.0f, 4), 0x10000, 0, 0.0f, NULL, NULL);
 			}
 		}
 	}
@@ -470,36 +475,44 @@ int32_t ImeUiController::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event
 		return 0;
 	}
 
-	if (detail == 27) {
-		Close();
-		return 0;
-	}
-	if (detail == 3) {
+	switch (detail) {
+	case 3:
 		SlideSwitch(2, 0, 0.0f);
 		return 0;
-	}
-	if (detail == 4) {
+	case 4:
 		SlideSwitch(0, 2, 0.0f);
 		return 0;
+	case 27:
+		Close();
+		return 0;
+	default:
+		break;
 	}
 
 	if (detail == 0) {
-		paf::ui::Environment *env = m_currentUnit->m_ui->GetRoot()->m_env;
-		env->m_touch_state[0][0].m_port = 0;
-		env->m_touch_state[0][0].m_id = 0;
-		paf::math::v4 pos = env->m_touch_state[0][0].m_line_end;
+		paf::ui::Environment *env = m_currentUnit->m_ui->m_root->m_env;
+		paf::ui::TouchInfo *touch = NULL;
+		if (detail < 8) {
+			touch = &env->m_touch_state[0][detail];
+			touch->m_port = 0;
+			touch->m_id = detail;
+		}
+		paf::math::v4 pos = touch->m_line_end;
 		float posX = pos.extract_x();
 		float posY = pos.extract_y();
 
 		bool checkTap = false;
-		if (type == 0x1000B || type == 0x1000E) {
+		switch (type) {
+		case 0x1000B:
+		case 0x1000E:
 			m_touchStart = paf::math::v2(posX, posY);
 			m_touchLast = paf::math::v2(posX, posY);
 			m_touchMoveTime = sceKernelGetProcessTimeWide();
-		} else if (type == 0x1000D) {
-			float diffLastX = __builtin_fabsf(posX - m_touchLast.extract_x());
-			float diffLastY = __builtin_fabsf(posY - m_touchLast.extract_y());
-			if (diffLastX > 2.0f || diffLastY > 2.0f)
+			break;
+
+		case 0x1000D: {
+			if (AbsF(m_touchLast.extract_x() - posX) > 2.0f ||
+			    AbsF(m_touchLast.extract_y() - posY) > 2.0f)
 				m_touchMoveTime = sceKernelGetProcessTimeWide();
 
 			float startX = m_touchStart.extract_x();
@@ -512,20 +525,24 @@ int32_t ImeUiController::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event
 
 			for (int i = 0; i < 3; ++i) {
 				if (m_units[i] != NULL) {
-					m_units[i]->m_ui->GetRoot()->SetPos(
+					m_units[i]->m_ui->m_root->SetPos(
 						paf::math::v4(s_unitPanelOffsetX[i] + dx,
 							      -20.0f, -180.0f, 1.0f),
 						NULL, 0x10000, 0, 0.0f, NULL, NULL);
 				}
 			}
-		} else if (type == 0x1000C || type == 0x1000F) {
-			float diffLastX = __builtin_fabsf(posX - m_touchLast.extract_x());
-			float diffLastY = __builtin_fabsf(posY - m_touchLast.extract_y());
-			if (diffLastX > 2.0f || diffLastY > 2.0f)
+			break;
+		}
+
+		case 0x1000C:
+		case 0x1000F: {
+			if (AbsF(m_touchLast.extract_x() - posX) > 2.0f ||
+			    AbsF(m_touchLast.extract_y() - posY) > 2.0f)
 				m_touchMoveTime = sceKernelGetProcessTimeWide();
 
 			float dx = posX - m_touchStart.extract_x();
 			SceUInt64 elapsed = sceKernelGetProcessTimeWide() - m_touchMoveTime;
+			ImeResource::GetInstance()->PurgeUnusedTextures();
 
 			if (dx < -480.0f || (dx < -2.0f && elapsed < 50000ULL)) {
 				SlideSwitch(0, 2, dx);
@@ -534,23 +551,29 @@ int32_t ImeUiController::Do(int32_t type, paf::ui::Handler *self, paf::ui::Event
 			} else {
 				for (int i = 0; i < 3; ++i) {
 					if (m_units[i] != NULL) {
-						m_units[i]->m_ui->GetRoot()->SetPos(
+						m_units[i]->m_ui->m_root->SetPos(
 							paf::math::v4(s_unitPanelOffsetX[i],
 								      -20.0f, -180.0f, 1.0f),
-							NewAnimTimer(0.0f, 4), 0x10000,
+							NewAnimTimer(300.0f, 4), 0x10000,
 							0, 0.0f, NULL, NULL);
 					}
 				}
 			}
 			checkTap = true;
-		} else if (type == 0x20004) {
+			break;
+		}
+
+		case 0x20004:
 			checkTap = true;
+			break;
+
+		default:
+			break;
 		}
 
 		if (checkTap) {
-			float absDx = __builtin_fabsf(posX - m_touchStart.extract_x());
-			float absDy = __builtin_fabsf(posY - m_touchStart.extract_y());
-			if (absDx < 4.0f && absDy < 4.0f)
+			if (AbsF(posX - m_touchStart.extract_x()) < 4.0f &&
+			    AbsF(posY - m_touchStart.extract_y()) < 4.0f)
 				Close();
 		}
 	}
@@ -562,38 +585,45 @@ void ImeUiController::EnsurePullHandleButton()
 	ImeCandidateView *cand = ImeCandidateView::GetInstance();
 	if (cand == NULL)
 		return;
-	paf::ui::Widget *panel = cand->m_panel;
+	paf::ui::Widget *panel = cand->m_headerText;
 	if (panel == NULL || m_pullHandleBtn != NULL)
 		return;
 
 	m_pullHandleBtn = new (ImeGetHeap()) paf::ui::Button(
 		panel, static_cast<paf::ui::Widget::CreateParam *>(NULL));
 
-	m_pullHandleBtn->SetPos(paf::math::v4(0.0f, -56.0f, -150.0f, 0.0f),
-				NULL, 0x10000, 0, 0.0f, NULL, NULL);
-	m_pullHandleBtn->SetColor(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f),
-				  NULL, 0, 0, 0.0f, NULL, NULL);
+	{
+		paf::math::v4 pos(0.0f, -56.0f, -150.0f, 0.0f);
+		m_pullHandleBtn->SetPos(pos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
+	}
+	uint16x8_t rgba = vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(0)));
+	paf::math::v4 color(sce::Vectormath::Simd::Aos::Vector4(
+		vmulq_f32(vcvtq_f32_u32(vmovl_u16(vget_low_u16(rgba))),
+			  vdupq_n_f32(1.0f / 255.0f))));
+	m_pullHandleBtn->SetColor(color, NULL, 0, 0, 0.0f, NULL, NULL);
 	m_pullHandleBtn->SetParent(m_pullHandleBtn->m_parent, NULL, 6);
 	m_pullHandleBtn->m_hit_detect_b_mode = 2;
 	m_pullHandleBtn->m_hit_detect_mode = 2;
-	m_pullHandleBtn->SetFocusDirectionOff(false);
+	if (!m_pullHandleBtn->m_drag_begun)
+		m_pullHandleBtn->m_focus_target = false;
 
 	paf::ui::FocusShape shape;
-	shape.m_size = paf::math::v2(10.0f, 10.0f);
+	shape.m_offset = paf::math::v3(0.0f, 10.0f, 0.0f);
+	shape.m_size = paf::math::v2(935.0f, 247.0f);
 	::ScePafWidget_13B246E0(m_pullHandleBtn, &shape);
 
 	m_pullHandleBtn->Show(0xff, NULL, NULL, 0.0f);
-	m_pullHandleBtn->m_focus_in_group = true;
+	m_pullHandleBtn->m_cursor_hidden = true;
 
 	m_pullHandleBtn->AddEventListener(0x10000008, this, false);
 	m_pullHandleBtn->AddEventListener(0x10001, this, false);
 	m_pullHandleBtn->AddEventListener(0x40007, this, false);
 	m_pullHandleBtn->AddEventListener(0x40008, this, false);
 
-	m_pullHandleBtn->SetFocusDirectionWidget(1, NULL);
-	m_pullHandleBtn->SetFocusDirectionWidget(2, NULL);
-	m_pullHandleBtn->SetFocusDirectionWidget(3, NULL);
-	m_pullHandleBtn->SetFocusDirectionWidget(0, NULL);
+	m_pullHandleBtn->SetFocusDirectionWidget(1, m_pullHandleBtn);
+	m_pullHandleBtn->SetFocusDirectionWidget(2, m_pullHandleBtn);
+	m_pullHandleBtn->SetFocusDirectionWidget(3, m_pullHandleBtn);
+	m_pullHandleBtn->SetFocusDirectionWidget(0, m_pullHandleBtn);
 	m_pullHandleBtn->SetFocus(
 		static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
 }
@@ -606,7 +636,7 @@ void ImeUiController::Open(ImeUnit *unit)
 	ImeCandidateView *cand = ImeGetCandidateView();
 	int count = m_unitPool->GetUnitCount();
 	cand->ShowLanguageIndicator(static_cast<uint32_t>(count));
-	cand->SetMode(2);
+	cand->ApplyLayout(2);
 	EnsurePullHandleButton();
 
 	ImeLanguageDescriptor lang = m_currentUnit->m_ui->m_lang;
@@ -615,11 +645,10 @@ void ImeUiController::Open(ImeUnit *unit)
 	for (int i = 0; i < 3; ++i) {
 		ImeUnit *u = m_units[i];
 		if (u != NULL) {
-			paf::ui::Widget *root = u->m_ui->GetRoot();
-			root->SetPos(paf::math::v4(s_unitPanelOffsetX[i], 0.0f, 0.0f, 1.0f),
+			u->m_ui->m_root->SetPos(paf::math::v4(s_unitPanelOffsetX[i], 0.0f, 0.0f, 1.0f),
 				     NULL, 0x10000, 0, 0.0f, NULL, NULL);
-			root->SetPos(paf::math::v4(s_unitPanelOffsetX[i], -20.0f, -180.0f, 1.0f),
-				     NewAnimTimer(0.0f, 4), 0x10000, 0, 0.0f, NULL, NULL);
+			u->m_ui->m_root->SetPos(paf::math::v4(s_unitPanelOffsetX[i], -20.0f, -180.0f, 1.0f),
+				     NewAnimTimer(300.0f, 4), 0x10000, 0, 0.0f, NULL, NULL);
 		}
 	}
 
@@ -956,7 +985,7 @@ void ImeButton::HandleKeyEvent(const ImeUnitEvent *ev)
 		if (m_desc.labelTexId == 0x26AB1F0DU || m_desc.labelTexId == 0xD3A7C15BU) {
 			ImeButtonSwapTexAnimListener *anim =
 				new (ImeGetHeap()) ImeButtonSwapTexAnimListener(
-					NewAnimTimer(0.0f, 0), this, m_desc.labelTexId);
+					NewAnimTimer(100.0f, 0), this, m_desc.labelTexId);
 			SetAnimListener(0x01000003, anim, 0);
 		}
 		break;
@@ -986,7 +1015,7 @@ void ImeButton::ApplyDeferredTexture(bool animate)
 			if (animate) {
 				ImeButtonFadeInAnimListener *anim =
 					new (ImeGetHeap()) ImeButtonFadeInAnimListener(
-						NewAnimTimer(0.0f, 4), this, targetAlpha);
+						NewAnimTimer(80.0f, 4), this, targetAlpha);
 				SetAnimListener(0x01000002, anim, 0);
 			} else {
 				subImg->SetColor(paf::math::v4(1.0f, 1.0f, 1.0f, targetAlpha));
@@ -1106,7 +1135,7 @@ paf::ui::Widget *ImeCreateKeyWidget(paf::ui::Widget *parent, const ImeKeyDesc *d
 			if (pulseEnterHint) {
 				ImeButtonPulseAnimListener *anim =
 					new (ImeGetHeap()) ImeButtonPulseAnimListener(
-						NewEaseTimer(0.0f, 0), btn);
+						NewEaseTimer(1500.0f, 0), btn);
 				btn->SetAnimListener(0x01000004, anim, 0);
 			} else {
 				glow->SetVisible(false);

@@ -58,7 +58,7 @@ ImeNumberOverlayPanel::ImeNumberOverlayPanel(ImeUnitUi *ownerUi,
 					     uint32_t languageId)
 	: m_mode(0), m_buttonTexId(0xBC3B3817u), m_fullWidthMode(false),
 	  m_page2(false), m_active(false), m_ownerUi(ownerUi),
-	  m_keyHandler(keyHandler), m_reserved(0), m_prevListener(NULL)
+	  m_keyHandler(keyHandler), m_savedPanel(NULL), m_prevListener(NULL)
 {
 	ImeFrameworkInterface *fw = m_ownerUi->m_framework;
 	m_fullWidthMode = (fw->QueryState(2) != 0);
@@ -146,11 +146,10 @@ void ImeNumberOverlayPanel::RefreshCandidates()
 	sym->BuildCandidateList(mask);
 }
 
-int ImeNumberOverlayPanel::OpenOverlay(uint32_t buttonTexId)
+ImeUnitPanel *ImeNumberOverlayPanel::OpenOverlay()
 {
-	(void)buttonTexId;
 	if (!m_active)
-		return 0;
+		return NULL;
 
 	const uint16_t *symbols = s_symHalfWidthList;
 	int count = 27;
@@ -174,11 +173,9 @@ int ImeNumberOverlayPanel::OpenOverlay(uint32_t buttonTexId)
 		break;
 	}
 
-	ImeCandidateView *cand = ImeGetCandidateView();
-	cand->OpenSymbolList(symbols, count);
-	cand->SetActive(true);
-	m_ownerUi->SwitchPanel(m_panels[m_page2 ? 1 : 0]);
-	return 0;
+	ImeGetCandidateView()->OpenSymbolList(symbols, count);
+	ImeGetCandidateView()->ApplyLayout(1);
+	return m_ownerUi->SwitchPanel(m_panels[m_page2 ? 1 : 0]);
 }
 
 void ImeNumberOverlayPanel::CloseOverlay()
@@ -194,14 +191,14 @@ int ImeNumberOverlayPanel::Toggle(uint32_t buttonTexId)
 	if (m_active) {
 		cand->SetCandidateListener(m_prevListener);
 		cand->ApplyLayout(0);
-		m_ownerUi->SwitchPanel(NULL);
+		m_ownerUi->SwitchPanel(m_savedPanel);
 		ImeCandidateList *list =
 			m_ownerUi->m_framework->SetActiveCandidateList(1);
 		if (list->m_count != 0 || list->m_open)
 			cand->ShowCandidates();
 		else
 			cand->ClearEntries();
-		m_active = false;
+		m_active = !m_active;
 		cand->CloseSymbolList();
 		return 0;
 	}
@@ -209,8 +206,8 @@ int ImeNumberOverlayPanel::Toggle(uint32_t buttonTexId)
 	m_prevListener = cand->SetCandidateListener(this);
 	m_buttonTexId = buttonTexId;
 	cand->ApplyLayout(1);
-	m_active = true;
-	OpenOverlay(buttonTexId);
+	m_active = !m_active;
+	m_savedPanel = OpenOverlay();
 	RefreshCandidates();
 	return 0;
 }
@@ -228,7 +225,7 @@ void ImeNumberOverlayPanel::OnKeyRelease(const ImeUnitEvent *ev)
 	if (code == 67072) {
 		m_page2 = !m_page2;
 		RefreshCandidates();
-		OpenOverlay(m_buttonTexId);
+		OpenOverlay();
 		return;
 	}
 

@@ -49,7 +49,7 @@ public:
 	bool SetMode(int mode);
 	void BuildPanels(int mode);
 	__attribute__((noinline)) void RefreshCandidates();
-	int OpenOverlay(uint32_t buttonTexId);
+	ImeUnitPanel *OpenOverlay();
 	void CloseOverlay();
 	int Toggle(uint32_t buttonTexId);
 
@@ -61,7 +61,7 @@ public:
 	ImeUnitUi *m_ownerUi;
 	ImePanelKeyHandler *m_keyHandler;
 	ImeUnitPanel *m_panels[2];
-	uint32_t m_reserved;
+	ImeUnitPanel *m_savedPanel;
 	ImeCandidateListener *m_prevListener;
 };
 

@@ -194,8 +194,8 @@ void ImeUnitUi::BeginOpenAnimation(paf::ui::Widget *widget)
 	widget->Show(0xff, NULL, NULL, 0.0f);
 	if (m_candidateLayoutMode != 0 && m_panel != NULL && m_lang.GetInputMethod() != 7) {
 		ImeCandidateView *cand = ImeCandidateView::GetInstance();
-		cand->SetMode(3);
-		cand->ApplyLayout(0);
+		cand->ApplyLayout(3);
+		cand->ShowButtonGroup(0);
 		cand->HideKeyPreview();
 		m_panel->HidePanel();
 	}

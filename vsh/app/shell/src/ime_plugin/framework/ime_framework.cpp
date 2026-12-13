@@ -613,12 +613,12 @@ void ImeFramework::CloseSceneImmediate()
 	m_predictionJobQueue->CancelAllItems();
 
 	if (m_candidateView != NULL) {
-		m_candidateView->HideKeyboardToggleButton();
-		m_candidateView->ApplyLayout(0);
+		m_candidateView->HideKeyPreview();
+		m_candidateView->ClearEntries();
 	}
 
 	m_caret = 0;
-	m_preedit.Clear();
+	m_preedit.ZeroBuffer();
 	m_keyListener.ClearEvents();
 	m_uiController->Close();
 
@@ -1219,7 +1219,7 @@ void ImeFramework::Abort()
 		new (g_imeHeap) ImeJobQueueEmptyWaitJobItem(
 			this, m_predictionJobQueue, true));
 	paf::job::JobQueue::default_queue->Enqueue(job);
-	m_candidateView->HideKeyboardToggleButton();
+	m_candidateView->ClearEntries();
 	m_currentUnit->Deactivate();
 }
 
@@ -1563,11 +1563,11 @@ void ImeFramework::SwitchUnitAndOpen(ImeServiceOpenParam *param, bool isOpen)
 	if (IsKeyInputActive() && CheckSdkVersion()) {
 		unit->m_ui->UpdateCandidateLayout(0);
 	} else if (resolved.GetInputMethod() == 7) {
-		m_candidateView->SetMode(3);
-		m_candidateView->ApplyLayout(2);
+		m_candidateView->ApplyLayout(3);
+		m_candidateView->ShowButtonGroup(2);
 	} else {
-		m_candidateView->SetMode(0);
 		m_candidateView->ApplyLayout(0);
+		m_candidateView->ShowButtonGroup(0);
 		if (hidActive) {
 			unit->m_ui->UpdateCandidateLayout(1);
 			m_keyboardActive = true;
@@ -1600,39 +1600,49 @@ void ImeFramework::Open(ImeServiceOpenParam *param)
 	if (m_state != 3)
 		return;
 
-	if (m_smallMemory) {
-		SceUInt32 t = param->type;
-		if (t == 0 || (t > 3 && t < 256) || t > 261)
+	if (m_smallMemory == true) {
+		switch (param->type) {
+		case 1:
+		case 2:
+		case 3:
+		case 256:
+		case 259:
+		case 260:
+		case 261:
+			break;
+		default:
 			return;
+		}
 	}
 
 	m_openParam = *param;
-	if (m_openParam.type == 257)
-		m_openParam.type = 4;
-	else if (m_openParam.type == 258)
-		m_openParam.type = 5;
+	SceUInt32 type = m_openParam.type;
+	if (type == 257)
+		type = 4;
+	else if (type == 258)
+		type = 5;
+	m_openParam.type = type;
 
-	int appSwap = 0;
+	int appSwap;
 	bool swap = (sceAppMgrAppParamGetInt(m_openParam.pid, 16, &appSwap) >= 0) &&
 		    ((ScePafMisc_9CB5D72E() == 0 && appSwap == 1) ||
 		     (ScePafMisc_9CB5D72E() == 1 && appSwap == 0));
 	m_enterButtonSwap = swap;
 
 	OpenScene();
-	m_preedit.Clear();
+	m_preedit.ZeroBuffer();
 	m_keyboardActive = false;
 
-	uint32_t rect[4];
-	m_candidateView->UpdateRect(rect, (GetEnterLabel() != 0) ? 1 : 0);
+	m_candidateView->UpdateRect(m_cursorPos, IsAssistanceEnabled() ? 1 : 0);
 	SwitchUnitAndOpen(&m_openParam, true);
 
 	if (m_currentUnit->m_ui->m_lang.GetInputMethod() == 7)
-		m_candidateView->ApplyLayout(2);
+		m_candidateView->ShowButtonGroup(2);
 	else
-		m_candidateView->ApplyLayout(0);
+		m_candidateView->ShowButtonGroup(0);
 
 	ScePafWidget_42C5A4D4(m_scene, 1, 0);
-	m_keyListener.SendStructEvent(SCE_IME_EVENT_OPEN, rect);
+	m_keyListener.SendStructEvent(SCE_IME_EVENT_OPEN, m_cursorPos);
 	ScePafWidget_B4A4660B(m_scene->m_env, true, -1, false);
 	ScePafWidget_21125870(m_scene, 4064);
 	m_scene->m_keycode_capture = true;
@@ -1646,7 +1656,7 @@ void ImeFramework::Open(ImeServiceOpenParam *param)
 	if (impose != NULL) {
 		ImposePluginInterface *iface =
 			reinterpret_cast<ImposePluginInterface *>(impose->GetInterface(1));
-		if (iface != NULL && iface->lockTouchEmulation != NULL)
+		if (iface != NULL)
 			iface->lockTouchEmulation();
 	}
 	m_candidateView->SetActive(true);
@@ -1656,12 +1666,14 @@ void ImeFramework::Update(ImeServiceOpenParam *param)
 {
 	CloseSceneImmediate();
 	m_openParam = *param;
-	if (m_openParam.type == 257)
-		m_openParam.type = 4;
-	else if (m_openParam.type == 258)
-		m_openParam.type = 5;
+	SceUInt32 type = m_openParam.type;
+	if (type == 257)
+		type = 4;
+	else if (type == 258)
+		type = 5;
+	m_openParam.type = type;
 
-	int appSwap = 0;
+	int appSwap;
 	bool swap = (sceAppMgrAppParamGetInt(m_openParam.pid, 16, &appSwap) >= 0) &&
 		    ((ScePafMisc_9CB5D72E() == 0 && appSwap == 1) ||
 		     (ScePafMisc_9CB5D72E() == 1 && appSwap == 0));
@@ -1685,10 +1697,9 @@ void ImeFramework::Update(ImeServiceOpenParam *param)
 		reopen = true;
 	}
 
-	uint32_t rect[4];
-	m_candidateView->UpdateRect(rect, (GetEnterLabel() != 0) ? 1 : 0);
-	m_candidateView->ApplyLayout(0);
-	m_keyListener.SendStructEvent(SCE_IME_EVENT_OPEN, rect);
+	m_candidateView->UpdateRect(m_cursorPos, IsAssistanceEnabled() ? 1 : 0);
+	m_candidateView->ShowButtonGroup(0);
+	m_keyListener.SendStructEvent(SCE_IME_EVENT_OPEN, m_cursorPos);
 	ScePafWidget_B4A4660B(m_scene->m_env, true, -1, false);
 	SwitchUnitAndOpen(&m_openParam, reopen);
 	ScePafWidget_42C5A4D4(m_scene, 1, 0);
