@@ -18,6 +18,7 @@ extern "C" {
 #endif
 
 struct SwDepCore;
+struct SwInfo;
 struct SwDepStream;
 struct SwDepProc;
 struct SwDepMsgMgr;
@@ -393,7 +394,7 @@ struct SwDepStream {
 };
 
 struct SwDepCore {
-	void *driverCtx;			/* 0x00000 */
+	struct SwInfo *swInfo;			/* 0x00000 */
 	unsigned int reservedAlign;		/* 0x00004 */
 	struct SwDepStream streams[1];		/* 0x00008 (320904 B -> 0x4E590) */
 	struct SwDepRingBuf ringBufs[1];	/* 0x4E590 (24664 B -> 0x545E8) */
@@ -417,19 +418,6 @@ int swDepAes128CbcEncrypt(const unsigned char *src, unsigned char *dst, unsigned
 int swDepAes128CbcDecrypt(const unsigned char *src, unsigned char *dst, unsigned int len,
 			  const void *key, unsigned char *iv);
 
-/* Wagner driver hooks */
-int swBaseInit(void *depCore, void **outInfo);
-void swBaseExit(void *driverCtx);
-int swSetStreamStatusWrap(void *driverCtx, unsigned char streamId, uint32_t errorBits);
-void swStopCompCallback(void *driverCtx, unsigned char streamId);
-void swSetCciExt(void *driverCtx, unsigned char streamId, const unsigned char *cciDesc,
-		 unsigned char cci, unsigned char prevCci);
-void swGetEncParamWrap(void *driverCtx, int streamId, int emi,
-		       int forceNext, void *outKeyInfo, void *outPcpHeader);
-void swTxCompEvent(void *driverCtx, unsigned char streamId, int count);
-void swTxAvailEvent(void *driverCtx, unsigned char streamId);
-int swRxCompCallback(void *driverCtx, unsigned char streamId, uint32_t pktInfo);
-
 /* sw_opt_parser.c hooks */
 int swOptSectionInit(void *section);
 void swOptSectionFini(void *section);
@@ -443,6 +431,10 @@ unsigned char swOptCciToEemi(unsigned char cci, unsigned char epn);
 int swOptCheckEemiCompatibility(unsigned char oldEemi, unsigned char newEemi);
 int sw_opt_parser_parsepat(void *parser, const unsigned char *section, unsigned int sectionLen);
 int sw_opt_parser_parsepmt(void *parser, unsigned char *section, unsigned int sectionLen);
+
+/* core lifecycle (sw_dep_core.c), called by swDepInitLib/swDepFiniLib */
+int swDepInitCore(struct SwDepCore *core);
+int swDepFiniCore(struct SwDepCore *core);
 
 /* sw_dep_core.c exports used by sw_dep_procs.c */
 int swDepStreamWake(struct SwDepStream *stream);
@@ -509,9 +501,9 @@ const struct SwDepProcVtable *swDepProcRingSinkVtable(void);
 const struct SwDepProcVtable *swDepProcTsConvVtable(void);
 
 /* RX ring helpers (sw_dep_core.c) */
-int swDepGetRxBuffWrapper(void *driverCtx, unsigned char streamId, void **outBuf,
+int swDepGetRxBuffWrapper(struct SwInfo *swInfo, unsigned char streamId, void **outBuf,
 			  unsigned int *outLen);
-int swDepRxOneWrapper(void *driverCtx, unsigned char streamId, void *buf,
+int swDepRxOneWrapper(struct SwInfo *swInfo, unsigned char streamId, void *buf,
 		      unsigned int len, int flags, int pktInfo);
 
 #ifdef __cplusplus

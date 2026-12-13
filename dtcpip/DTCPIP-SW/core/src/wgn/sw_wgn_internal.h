@@ -10,6 +10,9 @@
 #include <scetypes.h>
 #include <kernel/threadmgr.h>
 #include "../dep/sw_dep_osal.h"
+#include "../ecc/sw_ecc.h"
+
+struct SwDepCore;
 
 #ifdef __cplusplus
 extern "C" {
@@ -222,6 +225,17 @@ struct SwPcpParser {
 	unsigned char hdrAlign[2];
 };
 
+/* receive ring the dep layer fills: the rx DMA port's descriptors with the
+ * read, pop and write indices its traces print as r, p and w (24 bytes) */
+struct SwRxChannel {
+	struct SwDmaPort *port;		/* 0x00 */
+	int rp;				/* 0x04 */
+	int pp;				/* 0x08 */
+	int wp;				/* 0x0C */
+	uint32_t syncLen;		/* 0x10 */
+	int full;			/* 0x14 */
+};
+
 /* per-stream bridge state inside SwInfo (192 bytes = 0xC0) */
 struct SwDepStreamCtx {
 	SceKernelLwMutexWork txMutex;
@@ -236,12 +250,7 @@ struct SwDepStreamCtx {
 	int txW;
 	int txR;
 	int txP;
-	struct SwDmaPort *rxPort;
-	int rxRp;
-	int rxSpareA;
-	int rxSpareB;
-	uint32_t rxSyncLen;
-	int rxFull;
+	struct SwRxChannel rx;
 	uint32_t route;
 	SceKernelLwMutexWork statMutex;
 	unsigned char cci[8];
@@ -253,7 +262,7 @@ struct SwDepStreamCtx {
 
 /* SwInfo binding depCore, wgnInfo, and wgnCtx (208 bytes = 0xD0) */
 struct SwInfo {
-	void *depCore;
+	struct SwDepCore *depCore;
 	struct SwWgnInfo *wgnInfo;
 	struct SwDepStreamCtx stream[SW_MAX_STREAMS];
 	struct SwWgnCtx *wgnCtx;
@@ -425,17 +434,6 @@ struct SwWgnCtx {
 	struct SwWgnStreamTbl strmTbl[SW_MAX_STREAMS];
 };
 
-/* DTCP 160-bit ECC curve table (148 bytes) */
-struct SwEccCurveTable {
-	uint32_t header;
-	unsigned char prime[24];
-	unsigned char coeffA[24];
-	unsigned char coeffB[24];
-	unsigned char order[24];
-	unsigned char genX[24];
-	unsigned char genY[24];
-};
-
 /* external logging / Vita dep / middleware hooks */
 uint64_t SwMwKeyBinGetDeviceId(void);
 int64_t SwMwKeyBinGetSeed(void);
@@ -462,17 +460,17 @@ int swDepSha1Digest(const void *input, unsigned int size, unsigned char *digest)
 int swDepHmacSha1(const void *input, unsigned int inputLen, const void *key,
 		  unsigned int keyLen, unsigned char *outMac, size_t outLen);
 
-int swDepCoreReset(void *core);
-int swDepCoreConfigureStream(void *core, unsigned char streamId, const void *config);
-int swDepCoreStartStream(void *core, unsigned char streamId);
-int swDepCoreStopStreamGraceful(void *core, unsigned char streamId);
-int swDepCoreStopStreamForce(void *core, unsigned char streamId);
-int swDepCorePushHdr(void *core, unsigned char streamId, const void *keyParam,
+int swDepCoreReset(struct SwDepCore *core);
+int swDepCoreConfigureStream(struct SwDepCore *core, unsigned char streamId, const void *config);
+int swDepCoreStartStream(struct SwDepCore *core, unsigned char streamId);
+int swDepCoreStopStreamGraceful(struct SwDepCore *core, unsigned char streamId);
+int swDepCoreStopStreamForce(struct SwDepCore *core, unsigned char streamId);
+int swDepCorePushHdr(struct SwDepCore *core, unsigned char streamId, const void *keyParam,
 		     const void *pcpHdr);
-unsigned int swDepCorePushInput(void *core, unsigned char streamId, const void *items,
-				unsigned int count);
-int swDepCoreKickRx(void *core, unsigned char streamId);
-int swDepCoreSetCci(void *core, unsigned char streamId, unsigned char eemi);
+unsigned int swDepCorePushInput(struct SwDepCore *core, unsigned char streamId,
+				const struct SwTxItem *items, unsigned int count);
+int swDepCoreKickRx(struct SwDepCore *core, unsigned char streamId);
+int swDepCoreSetCci(struct SwDepCore *core, unsigned char streamId, unsigned char eemi);
 
 /* sw_wgn_ioctl.c */
 int swQueryStreamNc(struct SwWgnInfo *info, unsigned char streamId, void *outNc);
@@ -588,9 +586,8 @@ void swWgnDumpHex(const char *prefix, const unsigned char *data, uint32_t len);
 void swWgnAddBigEndian(const unsigned char *a, int aLen, const unsigned char *b,
 		       int bLen, unsigned char *out);
 void swBaseExit(struct SwInfo *swInfo);
-int swBaseInit(void *depCore, struct SwInfo **outInfo);
+int swBaseInit(struct SwDepCore *depCore, struct SwInfo **outInfo);
 int swDepCoreResetWrap(struct SwInfo *swInfo);
-const struct SwEccCurveTable *swGetEccCurveTable(void);
 int swCmdGetExEvent(struct SwWgnCtx *ctx, unsigned char *arg);
 int swCmdGetNc(struct SwWgnCtx *ctx, unsigned char *arg);
 int swCmdPreTrans(struct SwWgnCtx *ctx, unsigned char *arg);

@@ -188,9 +188,9 @@ int swSetRxRp(struct SwInfo *swInfo, unsigned char streamId, int rp)
 	struct SwDepStreamCtx *st = &swInfo->stream[streamId];
 	int wasFull;
 
-	st->rxRp = rp;
-	wasFull = st->rxFull;
-	st->rxFull = 0;
+	st->rx.rp = rp;
+	wasFull = st->rx.full;
+	st->rx.full = 0;
 	if ((g_swWgnLogMask & 0x80u) != 0)
 		swMwTrace("sw: set_rxrp %d, rp=%d\n", streamId, rp);
 	if (wasFull != 0) {
@@ -247,12 +247,12 @@ static int swInitDepStream(struct SwInfo *swInfo, unsigned char streamId, uint32
 	}
 
 	if ((strm->rxDmapNo & 0x80) != 0) {
-		st->rxPort = &strm->port[strm->rxDmapNo & 1];
-		st->rxFull = 0;
-		st->rxSyncLen = rxSyncLen;
-		swSetRxRp(info->swInfo, streamId, st->rxPort->nWsgl - 1);
+		st->rx.port = &strm->port[strm->rxDmapNo & 1];
+		st->rx.full = 0;
+		st->rx.syncLen = rxSyncLen;
+		swSetRxRp(info->swInfo, streamId, st->rx.port->nWsgl - 1);
 		if ((g_swWgnLogMask & 4u) != 0)
-			swMwTrace("sw: init_stream %d: rx nwsgl=%d\n", streamId, st->rxPort->nWsgl);
+			swMwTrace("sw: init_stream %d: rx nwsgl=%d\n", streamId, st->rx.port->nWsgl);
 	}
 	return 0;
 }

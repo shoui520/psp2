@@ -9,12 +9,9 @@
 #include <string.h>
 #include <scetypes.h>
 #include "sw_dep_internal.h"
+#include "../wgn/sw_wgn_internal.h"
 
-/* prefixes of the driver context and CCI descriptor handed to us by the kernel driver */
-struct SwDepDriverHeader {
-	uint32_t header;
-};
-
+/* prefix of the CCI descriptor handed to us by the kernel driver */
 struct SwCciDescriptorHeader {
 	uint32_t header;
 };
@@ -24,36 +21,7 @@ struct SwDepModeChanEntry {
 	unsigned int chan;
 };
 
-struct SwDepInputChunk {
-	void *buf;
-	unsigned int len;
-	unsigned int extra;
-};
-
 /* RX ring descriptor layout owned by the Wagner driver */
-struct SwRxDesc {
-	unsigned int descAttr;		/* 0x00 */
-	unsigned int len;		/* 0x04 */
-	void *buf;			/* 0x08 */
-	unsigned int descExtra;		/* 0x0C */
-	unsigned int writtenLen;	/* 0x10 */
-	unsigned int flags;		/* 0x14 */
-};
-
-struct SwRxRingTable {
-	unsigned int count;		/* 0x00 */
-	struct SwRxDesc *descs;		/* 0x04 */
-};
-
-struct SwRxChannel {
-	struct SwRxRingTable *table;	/* 0x00 */
-	unsigned int readIdx;		/* 0x04 */
-	unsigned int popIdx;		/* 0x08 */
-	unsigned int writeIdx;		/* 0x0C */
-	int lastPktInfo;		/* 0x10 */
-	int fullFlag;			/* 0x14 */
-};
-
 /* mode-to-ring-channel table */
 static const struct SwDepModeChanEntry g_swDepModeChanTable[16] = {
 	{ 0x00040001u, 0u }, { 0x00080001u, 1u }, { 0x00100001u, 2u }, { 0x00200001u, 3u },
@@ -75,7 +43,7 @@ int swDepStreamConfigure(struct SwDepStream *stream, const void *config);
 int swDepStreamStart(struct SwDepStream *stream);
 int swDepStreamStop(struct SwDepStream *stream, int forceJoin);
 int swDepStreamPushHdr(struct SwDepStream *stream, const void *hdr1, const void *hdr2);
-unsigned int swDepStreamPushInput(struct SwDepStream *stream, const struct SwDepInputChunk *chunks,
+unsigned int swDepStreamPushInput(struct SwDepStream *stream, const struct SwTxItem *items,
 				  unsigned int count);
 int swDepStreamKickRx(struct SwDepStream *stream);
 int swDepStreamCloseSession(struct SwDepStream *stream);
@@ -110,8 +78,8 @@ int swDepMsgMgrCommit(struct SwDepMsgMgr *mgr);
 int swDepMsgMgrReset(struct SwDepMsgMgr *mgr);
 void swDepMsgMgrBindWake(struct SwDepMsgMgr *mgr, unsigned char poolId, unsigned char procIdx);
 int swDepGetRxBuff(struct SwRxChannel *chan, void **outBuf, unsigned int *outLen);
-int swDepRxOne(void *driverCtx, unsigned char streamId, unsigned int writtenLen,
-	       int flags, int pktInfo);
+int swDepRxOne(struct SwInfo *swInfo, unsigned char streamId, unsigned int writtenLen,
+	       int flags, int contentLen);
 
 /* ---- Core lifecycle & channel map ---- */
 
@@ -119,7 +87,7 @@ int swDepInitCore(struct SwDepCore *core)
 {
 	int status;
 
-	status = swBaseInit(core, &core->driverCtx);
+	status = swBaseInit(core, &core->swInfo);
 	swDepCoreInitSubsystems(core);
 	return status;
 }
@@ -131,7 +99,7 @@ void swDepStreamTraceNoopCopy1(void *stream)
 int swDepFiniCore(struct SwDepCore *core)
 {
 	swDepCoreFiniSubsystems(core);
-	swBaseExit(core->driverCtx);
+	swBaseExit(core->swInfo);
 	return 0;
 }
 
@@ -207,9 +175,9 @@ int swDepCorePushHdr(struct SwDepCore *core, unsigned char streamId,
 }
 
 unsigned int swDepCorePushInput(struct SwDepCore *core, unsigned char streamId,
-				const struct SwDepInputChunk *chunks, unsigned int count)
+				const struct SwTxItem *items, unsigned int count)
 {
-	return swDepStreamPushInput(&core->streams[streamId], chunks, count);
+	return swDepStreamPushInput(&core->streams[streamId], items, count);
 }
 
 int swDepCoreKickRx(struct SwDepCore *core, unsigned char streamId)
@@ -334,7 +302,7 @@ static int swDepStreamAllocRxCallback(struct SwDepMsgMgr *mgr, void *arg, struct
 	(void)mgr;
 	swDepMutexLock(&stream->mutex);
 	if (stream->state == 2 || stream->state == 3)
-		status = swDepGetRxBuffWrapper(stream->core->driverCtx, stream->streamId,
+		status = swDepGetRxBuffWrapper(stream->core->swInfo, stream->streamId,
 					       &buf, &len);
 	else
 		status = 1;
@@ -352,8 +320,8 @@ static void swDepStreamFreeTxCallback(struct SwDepMsgMgr *mgr, void *arg, struct
 
 	(void)mgr;
 	(void)msg;
-	swTxCompEvent(stream->core->driverCtx, stream->streamId, 1);
-	swTxAvailEvent(stream->core->driverCtx, stream->streamId);
+	swTxCompEvent(stream->core->swInfo, stream->streamId, 1);
+	swTxAvailEvent(stream->core->swInfo, stream->streamId);
 }
 
 static int swDepStreamAllocRingNoop(struct SwDepMsgMgr *mgr, void *arg, struct SwDepMsg *msg)
@@ -959,7 +927,7 @@ int swDepStreamPushHdr(struct SwDepStream *stream, const void *hdr1, const void 
 	return 0;
 }
 
-unsigned int swDepStreamPushInput(struct SwDepStream *stream, const struct SwDepInputChunk *chunks,
+unsigned int swDepStreamPushInput(struct SwDepStream *stream, const struct SwTxItem *items,
 				  unsigned int count)
 {
 	struct SwDepMsg *msg;
@@ -970,8 +938,8 @@ unsigned int swDepStreamPushInput(struct SwDepStream *stream, const struct SwDep
 		msg = swDepMsgMgrAlloc(&stream->msgMgr, stream->inQueueId);
 		if (msg == NULL)
 			break;
-		len = chunks[i].len;
-		msg->data = chunks[i].buf;
+		len = items[i].length;
+		msg->data = (void *)items[i].addr;
 		msg->bufLen = len;
 		msg->len = len;
 		swDepProcPush(stream->activeProcs[0], msg);
@@ -1051,19 +1019,19 @@ void swDepStreamOnExit(void *ctx)
 {
 	struct SwDepStream *stream = (struct SwDepStream *)ctx;
 
-	swStopCompCallback(stream->core->driverCtx, stream->streamId);
+	swStopCompCallback(stream->core->swInfo, stream->streamId);
 	swDepStreamCloseSession(stream);
 }
 
 int swDepStreamNotifyError(struct SwDepStream *stream, int errorBits)
 {
-	return swSetStreamStatusWrap(stream->core->driverCtx, stream->streamId, (uint32_t)errorBits);
+	return swSetStreamStatusWrap(stream->core->swInfo, stream->streamId, (uint32_t)errorBits);
 }
 
 void swDepStreamGetKey(struct SwDepStream *stream, unsigned char emi, int forceNext,
 		       void *outKeyInfo, void *outPcpHeader)
 {
-	swGetEncParamWrap(stream->core->driverCtx, stream->streamId, emi, forceNext,
+	swGetEncParamWrap(stream->core->swInfo, stream->streamId, emi, forceNext,
 			  outKeyInfo, outPcpHeader);
 	swDepStreamTraceNoop(stream);
 }
@@ -1071,7 +1039,7 @@ void swDepStreamGetKey(struct SwDepStream *stream, unsigned char emi, int forceN
 int swDepStreamNotifyCci(struct SwDepStream *stream, void *cciDesc, unsigned char cci,
 			 unsigned char prevCci)
 {
-	swSetCciExt(stream->core->driverCtx, stream->streamId,
+	swSetCciExt(stream->core->swInfo, stream->streamId,
 		    (const unsigned char *)&((const struct SwCciDescriptorHeader *)cciDesc)[1],
 		    cci, prevCci);
 	return 0;
@@ -1092,7 +1060,7 @@ int swDepStreamSetCci(struct SwDepStream *stream, unsigned char cci)
 int swDepStreamRxOne(struct SwDepStream *stream, void *buf, unsigned int len,
 		     int flags, int pktInfo)
 {
-	return swDepRxOneWrapper(stream->core->driverCtx, stream->streamId, buf, len,
+	return swDepRxOneWrapper(stream->core->swInfo, stream->streamId, buf, len,
 				 flags, pktInfo);
 }
 
@@ -1741,84 +1709,78 @@ int swDepProcIsReadyStub(struct SwDepProc *proc, int arg)
 
 /* ---- RX buffer wrappers ---- */
 
-int swDepGetRxBuffWrapper(void *driverCtx, unsigned char streamId, void **outBuf,
+int swDepGetRxBuffWrapper(struct SwInfo *swInfo, unsigned char streamId, void **outBuf,
 			  unsigned int *outLen)
 {
-	struct SwRxChannel *chan =
-		(struct SwRxChannel *)((unsigned char *)driverCtx + 192u * streamId + 112u);
+	struct SwRxChannel *chan = &swInfo->stream[streamId].rx;
 
 	return swDepGetRxBuff(chan, outBuf, outLen);
 }
 
-int swDepRxOneWrapper(void *driverCtx, unsigned char streamId, void *buf,
-		      unsigned int len, int flags, int pktInfo)
+int swDepRxOneWrapper(struct SwInfo *swInfo, unsigned char streamId, void *buf,
+		      unsigned int len, int flags, int contentLen)
 {
 	(void)buf;
-	return swDepRxOne(driverCtx, streamId, len, flags, pktInfo);
+	return swDepRxOne(swInfo, streamId, len, flags, contentLen);
 }
 
 int swDepGetRxBuff(struct SwRxChannel *chan, void **outBuf, unsigned int *outLen)
 {
-	unsigned int popIdx = chan->popIdx;
-	struct SwRxDesc *desc;
-	unsigned int nextIdx;
+	int pp = chan->pp;
+	struct SwDmaSgl *desc;
+	int next;
 
-	if (popIdx == chan->readIdx) {
-		chan->fullFlag = 1;
-		if ((int)popIdx != g_swLastFullPopIdx && (g_swWgnLogMask & 0x10u) != 0) {
-			g_swLastFullPopIdx = (int)popIdx;
-			swMwTrace("sw: get_rxbuff: full pp=%d\n", popIdx);
+	if (pp == chan->rp) {
+		chan->full = 1;
+		if (pp != g_swLastFullPopIdx && (g_swWgnLogMask & 0x10u) != 0) {
+			g_swLastFullPopIdx = pp;
+			swMwTrace("sw: get_rxbuff: full pp=%d\n", pp);
 		}
 		return 6;
 	}
-	desc = &chan->table->descs[popIdx];
-	*outBuf = desc->buf;
-	*outLen = desc->len;
-	nextIdx = popIdx + 1u;
-	if (nextIdx == chan->table->count)
-		nextIdx = 0;
-	chan->popIdx = nextIdx;
+	desc = &chan->port->wsgl[pp];
+	*outBuf = desc->vaddr;
+	*outLen = desc->length;
+	next = pp + 1;
+	if (next == chan->port->nWsgl)
+		next = 0;
+	chan->pp = next;
 	return 0;
 }
 
-int swDepRxOne(void *driverCtx, unsigned char streamId, unsigned int writtenLen,
-	       int flags, int pktInfo)
+int swDepRxOne(struct SwInfo *swInfo, unsigned char streamId, unsigned int writtenLen,
+	       int flags, int contentLen)
 {
-	struct SwRxChannel *chan =
-		(struct SwRxChannel *)((unsigned char *)driverCtx + 192u * streamId + 112u);
-	unsigned int idx;
-	struct SwRxDesc *desc;
-	unsigned int descFlags;
+	struct SwRxChannel *chan = &swInfo->stream[streamId].rx;
+	int wp;
+	struct SwDmaSgl *desc;
+	uint32_t descFlags;
 	int notify = 0;
-	void *parentCtx;
 
 	if ((g_swWgnLogMask & 0x10u) != 0)
-		swMwTrace("sw: rx_one: p=%d w=%d r=%d\n",
-			    chan->popIdx, chan->writeIdx, chan->readIdx);
-	idx = chan->writeIdx;
-	chan->writeIdx = idx + 1u;
-	if (chan->writeIdx == chan->table->count)
-		chan->writeIdx = 0;
-	desc = &chan->table->descs[idx];
-	desc->writtenLen = writtenLen;
+		swMwTrace("sw: rx_one: p=%d w=%d r=%d\n", chan->pp, chan->wp, chan->rp);
+	wp = chan->wp++;
+	if (chan->wp == chan->port->nWsgl)
+		chan->wp = 0;
+	desc = &chan->port->wsgl[wp];
+	desc->xferLen = writtenLen;
 	descFlags = desc->flags & 0x10100000u;
-	if ((desc->flags & 0x10000000u) != 0)
+	if ((descFlags & 0x10000000u) != 0)
 		notify = 1;
 	if ((flags & 0x20000000) != 0) {
 		descFlags |= 0x20000000u;
 		notify = 1;
 	}
 	if ((flags & 0x08000000) != 0) {
-		if (pktInfo != chan->lastPktInfo)
+		if ((uint32_t)contentLen != chan->syncLen) {
 			descFlags |= 0x08000000u;
-		notify = 1;
+			notify = 1;
+		} else {
+			notify = 1;
+		}
 	}
 	desc->flags = descFlags;
-	if (notify != 0) {
-		memcpy(&parentCtx,
-		       &((const struct SwDepDriverHeader *)driverCtx)[1],
-		       sizeof(parentCtx));
-		return swRxCompCallback(parentCtx, streamId, (uint32_t)pktInfo);
-	}
-	return 0;
+	if (notify != 0)
+		return swRxCompCallback(swInfo->wgnInfo, streamId, (uint32_t)contentLen);
+	return notify;
 }

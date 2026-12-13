@@ -25,12 +25,23 @@ struct SwEccPoint {
 };
 
 struct SwEccCurve {
-	unsigned char *prime;
-	unsigned char *coeffA;
-	unsigned char *coeffB;
-	unsigned char *order;
-	unsigned char *genX;
-	unsigned char *genY;
+	const unsigned char *prime;
+	const unsigned char *coeffA;
+	const unsigned char *coeffB;
+	const unsigned char *order;
+	const unsigned char *genX;
+	const unsigned char *genY;
+};
+
+/* DTCP 160-bit ECC curve table (148 bytes) */
+struct SwEccCurveTable {
+	uint32_t header;
+	unsigned char prime[24];
+	unsigned char coeffA[24];
+	unsigned char coeffB[24];
+	unsigned char order[24];
+	unsigned char genX[24];
+	unsigned char genY[24];
 };
 
 /* sw_prng.c */
@@ -59,6 +70,9 @@ int swEccEcdsaVerify(const struct SwEccPoint *sig, const unsigned char *hash,
 		     const struct SwEccPoint *pubKey, const struct SwEccCurve *curve);
 int swEccEcdsaVerify224(const struct SwEccPoint *sig, const unsigned char *hash,
 			const struct SwEccPoint *pubKey, const struct SwEccCurve *curve);
+
+/* sw_wgn_stream.c */
+const struct SwEccCurveTable *swGetEccCurveTable(void);
 
 #ifdef __cplusplus
 }

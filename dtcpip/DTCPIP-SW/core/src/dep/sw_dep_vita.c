@@ -17,6 +17,7 @@
 #include <libhmac.h>
 #include <libsha1.h>
 #include "sw_dep_internal.h"
+#include "../ecc/sw_ecc.h"
 
 /* this file provides the extern mutex wrappers the dep core calls */
 #define SW_DEP_MUTEX_EXTERN
@@ -36,45 +37,9 @@ struct SwDepDmac5Param {
 	void *iv;
 };
 
-struct SwDepEccPoint {
-	void *x;
-	void *y;
-};
-
-struct SwDepEccCurve {
-	void *prime;
-	void *coeffA;
-	void *coeffB;
-	void *order;
-	void *genX;
-	void *genY;
-};
-
-struct SwDepCurveTable {
-	unsigned int header;
-	unsigned char prime[24];
-	unsigned char coeffA[24];
-	unsigned char coeffB[24];
-	unsigned char order[24];
-	unsigned char genX[24];
-	unsigned char genY[24];
-};
-
-/* external SWS core, VshBridge, DMAC5 and ECC bignum hooks */
+/* VshBridge and DMAC5 imports */
 int vshRtcGetCurrentSecureTick(SceRtcTick *tick);
 int sceSblDmac5EncDec(struct SwDepDmac5Param *param, SceUInt32 command);
-struct SwDepCurveTable *swGetEccCurveTable(void);
-int swDepInitCore(void *dep);
-int swDepFiniCore(void *dep);
-int swEccScalarMulBase(struct SwDepEccPoint *outPoint, const unsigned char *privKey,
-		       const struct SwDepEccCurve *curve);
-int swEccScalarMulPoint(struct SwDepEccPoint *outPoint, const unsigned char *privKey,
-			const struct SwDepEccPoint *peerPoint, const struct SwDepEccCurve *curve);
-int swEccEcdsaSign(struct SwDepEccPoint *outSig, const unsigned char *hash,
-		   const unsigned char *kNonce, const unsigned char *privKey,
-		   const struct SwDepEccCurve *curve);
-int swEccEcdsaVerify(const struct SwDepEccPoint *sig, const unsigned char *hash,
-		     const struct SwDepEccPoint *pubKey, const struct SwDepEccCurve *curve);
 
 /* cached secure RTC anchor and tick baseline */
 static SceUInt64 g_swDepSecureBaseSec;
@@ -165,19 +130,19 @@ SceInt64 swDepAddSec(SceInt64 baseSec, int deltaSec)
 /* allocate and initialize the 345584-byte sw dep library instance */
 int swDepInitLib(void **outDep, void **outCore)
 {
-	void **dep;
+	struct SwDepCore *core;
 	int status;
 
-	dep = (void **)swDepMalloc(345584);
-	if (dep == NULL)
+	core = (struct SwDepCore *)swDepMalloc(sizeof(*core));
+	if (core == NULL)
 		return 7;
-	memset(dep, 0, 345584);
-	status = swDepInitCore(dep);
+	memset(core, 0, sizeof(*core));
+	status = swDepInitCore(core);
 	if (status != 0) {
-		swDepFree(dep);
+		swDepFree(core);
 	} else {
-		*outDep = dep;
-		*outCore = dep[0];
+		*outDep = core;
+		*outCore = core->swInfo;
 	}
 	return status;
 }
@@ -515,10 +480,10 @@ int swDepEccHash154(const void *message, unsigned int messageLen, unsigned char 
 int swDepEccEcdsaVerify(const void *message, unsigned int messageLen,
 			const unsigned char *sigBytes, const unsigned char *pubKeyBytes)
 {
-	struct SwDepCurveTable *table;
-	struct SwDepEccPoint sig;
-	struct SwDepEccPoint pubKey;
-	struct SwDepEccCurve curve;
+	const struct SwEccCurveTable *table;
+	struct SwEccPoint sig;
+	struct SwEccPoint pubKey;
+	struct SwEccCurve curve;
 	unsigned char hash[20];
 	unsigned char sigR[20];
 	unsigned char sigS[20];
@@ -561,10 +526,10 @@ int swDepEccEcdsaSign(const void *message, unsigned int messageLen,
 		      const void *privKeyBytes, const void *nonceBytes,
 		      unsigned char *outSig)
 {
-	struct SwDepCurveTable *table;
+	const struct SwEccCurveTable *table;
 	int status;
-	struct SwDepEccPoint sig;
-	struct SwDepEccCurve curve;
+	struct SwEccPoint sig;
+	struct SwEccCurve curve;
 	unsigned char hash[20];
 	unsigned char nonce[20];
 	unsigned char privKey[20];
@@ -598,10 +563,10 @@ int swDepEccEcdsaSign(const void *message, unsigned int messageLen,
 /* ECDH phase 1: mask private scalar and compute public point k*G */
 int swDepEccEcdhPhase1(void *outPrivKey, unsigned char *outPubPoint, const void *randomBytes)
 {
-	struct SwDepCurveTable *table;
+	const struct SwEccCurveTable *table;
 	int status;
-	struct SwDepEccPoint pubPoint;
-	struct SwDepEccCurve curve;
+	struct SwEccPoint pubPoint;
+	struct SwEccCurve curve;
 	unsigned char privKey[20];
 	unsigned char pubX[20];
 	unsigned char pubY[20];
@@ -630,11 +595,11 @@ int swDepEccEcdhPhase1(void *outPrivKey, unsigned char *outPubPoint, const void 
 int swDepEccEcdhPhase2(void *outSharedX, const void *privKeyBytes,
 		       const unsigned char *peerPubBytes)
 {
-	struct SwDepCurveTable *table;
+	const struct SwEccCurveTable *table;
 	int status;
-	struct SwDepEccPoint peerPoint;
-	struct SwDepEccPoint sharedPoint;
-	struct SwDepEccCurve curve;
+	struct SwEccPoint peerPoint;
+	struct SwEccPoint sharedPoint;
+	struct SwEccCurve curve;
 	unsigned char peerX[20];
 	unsigned char peerY[20];
 	unsigned char sharedX[20];

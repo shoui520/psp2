@@ -480,7 +480,7 @@ void swBaseExit(struct SwInfo *swInfo)
 	swFreeMem(info, info, (int)sizeof(*info));
 }
 
-int swBaseInit(void *depCore, struct SwInfo **outInfo)
+int swBaseInit(struct SwDepCore *depCore, struct SwInfo **outInfo)
 {
 	struct SwWgnInfo *info;
 	struct SwInfo *swInfo;
