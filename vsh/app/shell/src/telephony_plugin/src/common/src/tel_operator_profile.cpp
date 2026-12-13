@@ -33,9 +33,8 @@ int TelOperatorNetworkSetting::GetNetworkType() const
 	return m_networkType;
 }
 
-void TelOperatorNetworkSetting::SetApnCredentials(const paf::string &apn,
-						  const paf::string &userId,
-						  const paf::string &password)
+__attribute__((noinline)) void TelOperatorNetworkSetting::SetApnCredentials(
+	const paf::string &apn, const paf::string &userId, const paf::string &password)
 {
 	m_apn.SetCredentials(apn, userId, password);
 }
@@ -51,7 +50,7 @@ const TelephonyOperator &TelOperatorNetworkSetting::GetApn() const
 	return m_apn;
 }
 
-void TelOperatorNetworkSetting::SetBillingPlan(const int &billingPlan)
+__attribute__((noinline)) void TelOperatorNetworkSetting::SetBillingPlan(const int &billingPlan)
 {
 	m_billingPlan = billingPlan;
 }
