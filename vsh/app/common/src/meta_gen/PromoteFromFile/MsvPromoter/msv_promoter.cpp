@@ -238,97 +238,97 @@ int MsvPromoter::Initialize(DbContext *dbCtx)
 {
 	(void)dbCtx;
 	ColumnSpec titleInit[4] = {
-		ColumnSpec(0, 0, 1, "tbl_Title", "content_id", 0),
-		ColumnSpec(1, 0, 2, "tbl_Title", "title", 0),
-		ColumnSpec(2, 0, 1, "tbl_Title", "language_type", 0),
-		ColumnSpec(3, 0, 2, "tbl_Title", "language_ext", 0)
+		{ 0, 0, 1, "tbl_Title", "content_id", 0 },
+		{ 1, 0, 2, "tbl_Title", "title", 0 },
+		{ 2, 0, 1, "tbl_Title", "language_type", 0 },
+		{ 3, 0, 2, "tbl_Title", "language_ext", 0 }
 	};
 
 	ColumnSpec vpInit[36] = {
-		ColumnSpec(4, 0, 2, "tbl_VPContent", "title", 0),
-		ColumnSpec(5, 0, 2, "tbl_VPContent", "genre", 14),
-		ColumnSpec(6, 0, 1, "tbl_VPContent", "genre_type", 0),
-		ColumnSpec(7, 0, 1, "tbl_VPContent", "orientation_type", 0),
-		ColumnSpec(8, 0, 1, "tbl_VPContent", "image_source_type", 0),
-		ColumnSpec(9, 0, 1, "tbl_VPContent", "duration", 0),
-		ColumnSpec(10, 0, 2, "tbl_VPContent", "description", 6),
-		ColumnSpec(11, 0, 4, "tbl_VPContent", "created_time", 0),
-		ColumnSpec(12, 0, 4, "tbl_VPContent", "created_time_for_sort", 0),
-		ColumnSpec(13, 0, 4, "tbl_VPContent", "last_updated_time", 0),
-		ColumnSpec(14, 0, 4, "tbl_VPContent", "imported_time", 0),
-		ColumnSpec(15, 0, 1, "tbl_VPContent", "size", 0),
-		ColumnSpec(16, 0, 1, "tbl_VPContent", "content_type", 0),
-		ColumnSpec(17, 0, 1, "tbl_VPContent", "container_type", 0),
-		ColumnSpec(18, 1, 2, "tbl_VPContent", "content_path", 0),
-		ColumnSpec(19, 0, 2, "tbl_VPContent", "content_path_ext", 0),
-		ColumnSpec(20, 0, 4, "tbl_VPContent", "released_date", 0),
-		ColumnSpec(21, 0, 2, "tbl_VPContent", "copyright", 2561),
-		ColumnSpec(22, 0, 2, "tbl_VPContent", "drm_string", 0),
-		ColumnSpec(23, 0, 4, "tbl_VPContent", "start_time", 0),
-		ColumnSpec(24, 0, 4, "tbl_VPContent", "expire_time", 0),
-		ColumnSpec(25, 0, 1, "tbl_VPContent", "parental_level", 0),
-		ColumnSpec(27, 0, 1, "tbl_VPContent", "status", 0),
-		ColumnSpec(28, 0, 1, "tbl_VPContent", "width", 0),
-		ColumnSpec(29, 0, 1, "tbl_VPContent", "height", 0),
-		ColumnSpec(30, 0, 1, "tbl_VPContent", "icon_width", 0),
-		ColumnSpec(31, 0, 1, "tbl_VPContent", "icon_height", 0),
-		ColumnSpec(32, 0, 2, "tbl_VPContent", "icon_protect", 0),
-		ColumnSpec(33, 0, 1, "tbl_VPContent", "icon_data_type", 0),
-		ColumnSpec(34, 0, 2, "tbl_VPContent", "icon_path", 0),
-		ColumnSpec(35, 0, 1, "tbl_VPContent", "icon_offset", 0),
-		ColumnSpec(36, 0, 1, "tbl_VPContent", "icon_size", 0),
-		ColumnSpec(37, 0, 1, "tbl_VPContent", "icon_codec_type", 0),
-		ColumnSpec(40, 0, 2, "tbl_VPContent", "appli_title_id", 0),
-		ColumnSpec(38, 0, 2, "tbl_VPContent", "created_local_time_month", 0),
-		ColumnSpec(39, 0, 1, "tbl_VPContent", "supported_version", 0)
+		{ 4, 0, 2, "tbl_VPContent", "title", 0 },
+		{ 5, 0, 2, "tbl_VPContent", "genre", 14 },
+		{ 6, 0, 1, "tbl_VPContent", "genre_type", 0 },
+		{ 7, 0, 1, "tbl_VPContent", "orientation_type", 0 },
+		{ 8, 0, 1, "tbl_VPContent", "image_source_type", 0 },
+		{ 9, 0, 1, "tbl_VPContent", "duration", 0 },
+		{ 10, 0, 2, "tbl_VPContent", "description", 6 },
+		{ 11, 0, 4, "tbl_VPContent", "created_time", 0 },
+		{ 12, 0, 4, "tbl_VPContent", "created_time_for_sort", 0 },
+		{ 13, 0, 4, "tbl_VPContent", "last_updated_time", 0 },
+		{ 14, 0, 4, "tbl_VPContent", "imported_time", 0 },
+		{ 15, 0, 1, "tbl_VPContent", "size", 0 },
+		{ 16, 0, 1, "tbl_VPContent", "content_type", 0 },
+		{ 17, 0, 1, "tbl_VPContent", "container_type", 0 },
+		{ 18, 1, 2, "tbl_VPContent", "content_path", 0 },
+		{ 19, 0, 2, "tbl_VPContent", "content_path_ext", 0 },
+		{ 20, 0, 4, "tbl_VPContent", "released_date", 0 },
+		{ 21, 0, 2, "tbl_VPContent", "copyright", 2561 },
+		{ 22, 0, 2, "tbl_VPContent", "drm_string", 0 },
+		{ 23, 0, 4, "tbl_VPContent", "start_time", 0 },
+		{ 24, 0, 4, "tbl_VPContent", "expire_time", 0 },
+		{ 25, 0, 1, "tbl_VPContent", "parental_level", 0 },
+		{ 27, 0, 1, "tbl_VPContent", "status", 0 },
+		{ 28, 0, 1, "tbl_VPContent", "width", 0 },
+		{ 29, 0, 1, "tbl_VPContent", "height", 0 },
+		{ 30, 0, 1, "tbl_VPContent", "icon_width", 0 },
+		{ 31, 0, 1, "tbl_VPContent", "icon_height", 0 },
+		{ 32, 0, 2, "tbl_VPContent", "icon_protect", 0 },
+		{ 33, 0, 1, "tbl_VPContent", "icon_data_type", 0 },
+		{ 34, 0, 2, "tbl_VPContent", "icon_path", 0 },
+		{ 35, 0, 1, "tbl_VPContent", "icon_offset", 0 },
+		{ 36, 0, 1, "tbl_VPContent", "icon_size", 0 },
+		{ 37, 0, 1, "tbl_VPContent", "icon_codec_type", 0 },
+		{ 40, 0, 2, "tbl_VPContent", "appli_title_id", 0 },
+		{ 38, 0, 2, "tbl_VPContent", "created_local_time_month", 0 },
+		{ 39, 0, 1, "tbl_VPContent", "supported_version", 0 }
 	};
 
 	ColumnSpec videoInit[17] = {
-		ColumnSpec(41, 0, 1, "tbl_Video", "video_codec_type", 0),
-		ColumnSpec(42, 0, 1, "tbl_Video", "video_bitrate", 0),
-		ColumnSpec(43, 0, 1, "tbl_Video", "audio_codec_type", 0),
-		ColumnSpec(44, 0, 1, "tbl_Video", "audio_bitrate", 0),
-		ColumnSpec(45, 0, 1, "tbl_Video", "audio_channel_type", 0),
-		ColumnSpec(46, 0, 2, "tbl_Video", "marlin_id", 0x10000001),
-		ColumnSpec(47, 0, 1, "tbl_Video", "profile_type", 0),
-		ColumnSpec(48, 0, 1, "tbl_Video", "profile_level", 0),
-		ColumnSpec(49, 0, 1, "tbl_Video", "episode_num", 2571),
-		ColumnSpec(50, 0, 1, "tbl_Video", "season_num", 2570),
-		ColumnSpec(51, 0, 1, "tbl_Video", "licence_type", 0),
-		ColumnSpec(52, 0, 1, "tbl_Video", "cci", 0),
-		ColumnSpec(53, 0, 1, "tbl_Video", "editable", 0),
-		ColumnSpec(54, 1, 1, "tbl_Video", "base_id", 0),
-		ColumnSpec(55, 0, 2, "tbl_Video", "broadcast_station", 1025),
-		ColumnSpec(56, 0, 2, "tbl_Video", "account_id", 0),
-		ColumnSpec(57, 0, 2, "tbl_Video", "device_id", 0)
+		{ 41, 0, 1, "tbl_Video", "video_codec_type", 0 },
+		{ 42, 0, 1, "tbl_Video", "video_bitrate", 0 },
+		{ 43, 0, 1, "tbl_Video", "audio_codec_type", 0 },
+		{ 44, 0, 1, "tbl_Video", "audio_bitrate", 0 },
+		{ 45, 0, 1, "tbl_Video", "audio_channel_type", 0 },
+		{ 46, 0, 2, "tbl_Video", "marlin_id", 0x10000001 },
+		{ 47, 0, 1, "tbl_Video", "profile_type", 0 },
+		{ 48, 0, 1, "tbl_Video", "profile_level", 0 },
+		{ 49, 0, 1, "tbl_Video", "episode_num", 2571 },
+		{ 50, 0, 1, "tbl_Video", "season_num", 2570 },
+		{ 51, 0, 1, "tbl_Video", "licence_type", 0 },
+		{ 52, 0, 1, "tbl_Video", "cci", 0 },
+		{ 53, 0, 1, "tbl_Video", "editable", 0 },
+		{ 54, 1, 1, "tbl_Video", "base_id", 0 },
+		{ 55, 0, 2, "tbl_Video", "broadcast_station", 1025 },
+		{ 56, 0, 2, "tbl_Video", "account_id", 0 },
+		{ 57, 0, 2, "tbl_Video", "device_id", 0 }
 	};
 
 	ColumnSpec iconInit[14] = {
-		ColumnSpec(58, 0, 1, "tbl_Icon", "content_id", 0),
-		ColumnSpec(59, 0, 1, "tbl_Icon", "width", 0),
-		ColumnSpec(60, 0, 1, "tbl_Icon", "height", 0),
-		ColumnSpec(61, 0, 2, "tbl_Icon", "protect", 0),
-		ColumnSpec(62, 0, 1, "tbl_Icon", "data_type", 0),
-		ColumnSpec(63, 0, 1, "tbl_Icon", "offset", 0),
-		ColumnSpec(64, 0, 2, "tbl_Icon", "path", 0),
-		ColumnSpec(65, 0, 1, "tbl_Icon", "codec_type", 0),
-		ColumnSpec(66, 0, 1, "tbl_Icon", "language_type", 0),
-		ColumnSpec(67, 0, 2, "tbl_Icon", "language_ext", 0),
-		ColumnSpec(68, 0, 1, "tbl_Icon", "size", 0),
-		ColumnSpec(69, 0, 3, "tbl_Icon", "data", 0),
-		ColumnSpec(70, 0, 5, "tbl_Icon", "aspect_ratio", 0),
-		ColumnSpec(71, 0, 1, "tbl_Icon", "content_table_type", 0)
+		{ 58, 0, 1, "tbl_Icon", "content_id", 0 },
+		{ 59, 0, 1, "tbl_Icon", "width", 0 },
+		{ 60, 0, 1, "tbl_Icon", "height", 0 },
+		{ 61, 0, 2, "tbl_Icon", "protect", 0 },
+		{ 62, 0, 1, "tbl_Icon", "data_type", 0 },
+		{ 63, 0, 1, "tbl_Icon", "offset", 0 },
+		{ 64, 0, 2, "tbl_Icon", "path", 0 },
+		{ 65, 0, 1, "tbl_Icon", "codec_type", 0 },
+		{ 66, 0, 1, "tbl_Icon", "language_type", 0 },
+		{ 67, 0, 2, "tbl_Icon", "language_ext", 0 },
+		{ 68, 0, 1, "tbl_Icon", "size", 0 },
+		{ 69, 0, 3, "tbl_Icon", "data", 0 },
+		{ 70, 0, 5, "tbl_Icon", "aspect_ratio", 0 },
+		{ 71, 0, 1, "tbl_Icon", "content_table_type", 0 }
 	};
 
 	ColumnSpec gpsInit[8] = {
-		ColumnSpec(72, 1, 1, "tbl_Gps", "content_id", 0),
-		ColumnSpec(73, 0, 5, "tbl_Gps", "latitude", 0),
-		ColumnSpec(74, 0, 5, "tbl_Gps", "longitude", 0),
-		ColumnSpec(75, 0, 5, "tbl_Gps", "altitude", 0),
-		ColumnSpec(76, 0, 5, "tbl_Gps", "accuracy", 0),
-		ColumnSpec(77, 0, 2, "tbl_Gps", "map_datum", 0),
-		ColumnSpec(78, 0, 5, "tbl_Gps", "img_direction", 0),
-		ColumnSpec(79, 0, 1, "tbl_Gps", "img_direction_ref", 0)
+		{ 72, 1, 1, "tbl_Gps", "content_id", 0 },
+		{ 73, 0, 5, "tbl_Gps", "latitude", 0 },
+		{ 74, 0, 5, "tbl_Gps", "longitude", 0 },
+		{ 75, 0, 5, "tbl_Gps", "altitude", 0 },
+		{ 76, 0, 5, "tbl_Gps", "accuracy", 0 },
+		{ 77, 0, 2, "tbl_Gps", "map_datum", 0 },
+		{ 78, 0, 5, "tbl_Gps", "img_direction", 0 },
+		{ 79, 0, 1, "tbl_Gps", "img_direction_ref", 0 }
 	};
 
 	m_vpContentCount = 36;
@@ -337,19 +337,19 @@ int MsvPromoter::Initialize(DbContext *dbCtx)
 	m_iconCount = 14;
 	m_gpsCount = 8;
 
-	m_vpContentSpecs = MsvAllocArray<ColumnSpec>(g_msvHeapOps.get_allocator_fn(), m_vpContentCount);
+	m_vpContentSpecs = new (g_msvHeapOps.get_allocator_fn()) ColumnSpec[36];
 	if (m_vpContentSpecs == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
-	m_titleSpecs = MsvAllocArray<ColumnSpec>(g_msvHeapOps.get_allocator_fn(), m_titleCount);
+	m_titleSpecs = new (g_msvHeapOps.get_allocator_fn()) ColumnSpec[4];
 	if (m_titleSpecs == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
-	m_videoSpecs = MsvAllocArray<ColumnSpec>(g_msvHeapOps.get_allocator_fn(), m_videoCount);
+	m_videoSpecs = new (g_msvHeapOps.get_allocator_fn()) ColumnSpec[17];
 	if (m_videoSpecs == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
-	m_iconSpecs = MsvAllocArray<ColumnSpec>(g_msvHeapOps.get_allocator_fn(), m_iconCount);
+	m_iconSpecs = new (g_msvHeapOps.get_allocator_fn()) ColumnSpec[14];
 	if (m_iconSpecs == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
-	m_gpsSpecs = MsvAllocArray<ColumnSpec>(g_msvHeapOps.get_allocator_fn(), m_gpsCount);
+	m_gpsSpecs = new (g_msvHeapOps.get_allocator_fn()) ColumnSpec[8];
 	if (m_gpsSpecs == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
@@ -364,13 +364,13 @@ int MsvPromoter::Initialize(DbContext *dbCtx)
 	for (uint32_t i = 0; i < m_gpsCount; ++i)
 		m_gpsSpecs[i] = gpsInit[i];
 
-	m_vpContentFields = MsvAllocArray<DbField>(g_msvHeapOps.get_allocator_fn(), m_vpContentCount);
+	m_vpContentFields = new (g_msvHeapOps.get_allocator_fn()) DbField[m_vpContentCount];
 	if (m_vpContentFields == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
-	m_videoFields = MsvAllocArray<DbField>(g_msvHeapOps.get_allocator_fn(), m_videoCount);
+	m_videoFields = new (g_msvHeapOps.get_allocator_fn()) DbField[m_videoCount];
 	if (m_videoFields == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
-	m_gpsFields = MsvAllocArray<DbField>(g_msvHeapOps.get_allocator_fn(), m_gpsCount);
+	m_gpsFields = new (g_msvHeapOps.get_allocator_fn()) DbField[m_gpsCount];
 	if (m_gpsFields == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
@@ -381,7 +381,7 @@ int MsvPromoter::Initialize(DbContext *dbCtx)
 	for (uint32_t i = 0; i < m_gpsCount; ++i)
 		InitEmptyField(m_gpsSpecs[i], &m_gpsFields[i]);
 
-	static const LangMapEntry langInit[23] = {
+	LangMapEntry langInit[23] = {
 		{  7,  5,  4 },
 		{  2,  2,  1 },
 		{ 16,  4,  3 },

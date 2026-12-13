@@ -416,7 +416,7 @@ int MsvPromoter::ParseTitles(const char *filePath)
 
 	uint32_t totalFields = m_titleCount * (uint32_t)m_titles.size();
 	paf::memory::HeapAllocator *allocator = g_msvHeapOps.get_allocator_fn();
-	m_titleFields = MsvAllocArray<DbField>(allocator, totalFields);
+	m_titleFields = new (allocator) DbField[totalFields];
 	if (m_titleFields == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 
@@ -846,7 +846,7 @@ int MsvPromoter::InitIconFields()
 {
 	uint32_t totalFields = m_iconCount * (uint32_t)m_icons.size();
 	paf::memory::HeapAllocator *allocator = g_msvHeapOps.get_allocator_fn();
-	m_iconFields = MsvAllocArray<DbField>(allocator, totalFields);
+	m_iconFields = new (allocator) DbField[totalFields];
 	if (m_iconFields == NULL)
 		return SCE_MSV_ERROR_NO_MEMORY;
 

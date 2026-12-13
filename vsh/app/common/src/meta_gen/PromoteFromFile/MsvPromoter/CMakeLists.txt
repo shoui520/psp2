@@ -50,6 +50,8 @@ set_source_files_properties(
 	../../../../../../../sys/sdk/target/src/aes/aes.S
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 )
+# Sony's WriteToDb calls paf::string's destructor out of line: the inliner's per-function growth cap was lower.
+set_source_files_properties(msv_promoter.cpp PROPERTIES COMPILE_OPTIONS "-Xinlinemaxsize=1000")
 set_source_files_properties(
 	../../../../../../../sys/sdk/target/src/libsnc/i32ops.c
 	PROPERTIES COMPILE_DEFINITIONS LIBSNC_OMIT_MODULO

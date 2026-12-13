@@ -42,7 +42,6 @@ extern "C" {
 
 extern "C" {
 
-void *ScePafStdc_3CF19248(size_t size, paf::memory::HeapAllocator *allocator);
 
 int sceRegMgrSystemParamGetBin(int id, void *buf, uint32_t size);
 
@@ -104,6 +103,14 @@ struct DbField {
 		: isKey(0), valType(0), colName(), data(NULL), size(0)
 	{
 	}
+
+	/* PAF's operator new[](size_t, HeapAllocator *), imported as ScePafStdc_3CF19248:
+	 * NULL without a heap */
+	static inline __attribute__((always_inline)) void *operator new[](
+		size_t size, paf::memory::HeapAllocator *allocator) throw()
+	{
+		return ScePafStdc_3CF19248(size, allocator);
+	}
 };
 
 struct MsvDbCallbacks {
@@ -123,19 +130,6 @@ struct ColumnSpec {
 	paf::string colName;
 	uint32_t tagId;
 
-	__attribute__((noinline)) ColumnSpec()
-		: tableName(), colName()
-	{
-	}
-
-	inline __attribute__((always_inline)) ColumnSpec(uint32_t id, uint8_t key, uint32_t vt,
-							 const paf::string &tbl,
-							 const paf::string &col,
-							 uint32_t tag)
-		: colId(id), isKey(key), valType(vt), tableName(tbl), colName(col), tagId(tag)
-	{
-	}
-
 	inline __attribute__((always_inline)) ColumnSpec &operator=(const ColumnSpec &o)
 	{
 		colId = o.colId;
@@ -145,6 +139,14 @@ struct ColumnSpec {
 		colName = o.colName;
 		tagId = o.tagId;
 		return *this;
+	}
+
+	/* PAF's operator new[](size_t, HeapAllocator *), imported as ScePafStdc_3CF19248:
+	 * NULL without a heap */
+	static inline __attribute__((always_inline)) void *operator new[](
+		size_t size, paf::memory::HeapAllocator *allocator) throw()
+	{
+		return ScePafStdc_3CF19248(size, allocator);
 	}
 };
 
@@ -211,21 +213,6 @@ public:
 			      void *dstBuf, uint32_t dstSize,
 			      uint32_t orientationType, float *outAspectRatio);
 };
-
-template<class T>
-static inline __attribute__((always_inline)) T *MsvAllocArray(paf::memory::HeapAllocator *allocator,
-							      uint32_t count)
-{
-	uint32_t *raw = (uint32_t *)ScePafStdc_3CF19248(sizeof(T) * count + 8U, allocator);
-	if (raw == NULL)
-		return NULL;
-	raw[0] = (uint32_t)sizeof(T);
-	raw[1] = count;
-	T *arr = (T *)(raw + 2);
-	for (uint32_t i = 0; i < count; ++i)
-		new ((void *)&arr[i]) T;
-	return arr;
-}
 
 template<class T>
 class MsvAllocator {
