@@ -26,8 +26,8 @@ static inline uint16_t StepUtf16Units(const uint16_t *p)
 	const uint8_t *b = (const uint8_t *)p;
 	uint16_t units = 1u;
 
-	if ((b[0] > 0xD8u || (b[0] == 0xD8u && b[1] >= s_highSurrogateFirst[1])) &&
-	    (b[0] < 0xDBu || (b[0] == 0xDBu && b[1] <= s_highSurrogateLast[1]))) {
+	if ((b[0] > 0xD8 || (b[0] == 0xD8 && b[1] >= s_highSurrogateFirst[1])) &&
+	    (b[0] < 0xDB || (b[0] == 0xDB && b[1] <= s_highSurrogateLast[1]))) {
 		units = (p[1] != 0u) ? 2u : 1u;
 	}
 	return units;
@@ -100,19 +100,14 @@ static inline void PrepareAssocDicSets(struct IwnnDicSet *foreSet, struct IwnnDi
 		if (hdr == NULL || info->dicFreq[0].high < info->dicFreq[0].base)
 			continue;
 
-		switch (info->type) {
-		case IWNN_DIC_MEM_ROM:
+		if (info->type == IWNN_DIC_MEM_ROM) {
 			dicType = 0x00000000u;
-			break;
-		case IWNN_DIC_MEM_RAM:
+		} else if (info->type == IWNN_DIC_MEM_RAM) {
 			dicType = 0x00000001u;
-			break;
-		case IWNN_DIC_MEM_EXTFILE:
+		} else if (info->type == IWNN_DIC_MEM_EXTFILE) {
 			dicType = hdr[0];
-			break;
-		default:
+		} else {
 			dicType = IwnnSwap32(hdr[2]);
-			break;
 		}
 
 		switch (dicType) {
@@ -161,19 +156,14 @@ static inline void PrepareConvDicSets(struct IwnnClassState *state,
 		if (hdr == NULL || info->dicFreq[0].high < info->dicFreq[0].base)
 			continue;
 
-		switch (info->type) {
-		case IWNN_DIC_MEM_ROM:
+		if (info->type == IWNN_DIC_MEM_ROM) {
 			dicType = 0x00000000u;
-			break;
-		case IWNN_DIC_MEM_RAM:
+		} else if (info->type == IWNN_DIC_MEM_RAM) {
 			dicType = 0x00000001u;
-			break;
-		case IWNN_DIC_MEM_EXTFILE:
+		} else if (info->type == IWNN_DIC_MEM_EXTFILE) {
 			dicType = hdr[0];
-			break;
-		default:
+		} else {
 			dicType = IwnnSwap32(hdr[2]);
-			break;
 		}
 
 		switch (dicType) {
@@ -321,11 +311,11 @@ static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeade
 {
 	struct IwnnWordResult tmp;
 	int16_t tmpId;
-	int32_t curLen;
+	uint16_t curLen;
 	int32_t curScore;
 	int prevIdx;
 	const struct IwnnWordResult *prev;
-	int32_t prevLen;
+	uint16_t prevLen;
 	int32_t prevScore;
 
 	(void)state;
@@ -333,26 +323,26 @@ static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeade
 		return;
 
 	tmp = assoc->results[idx];
-	tmpId = (int16_t)assoc->resultIds[idx];
-	curLen = (tmp.stem.yomiInfo & 0x7Fu) + (tmp.fzkYomiInfo & 0x7Fu);
-	curScore = (int16_t)tmp.stem.dicScoreLow - 1000;
+	tmpId = assoc->resultIds[idx];
+	curLen = (uint16_t)((tmp.stem.yomiInfo & 0x7Fu) + (tmp.fzkYomiInfo & 0x7Fu));
+	curScore = tmp.stem.dicScore - 1000;
 
 	prevIdx = (idx != 0) ? (idx - 1) : 0;
 	prev = &assoc->results[prevIdx];
-	prevLen = (prev->stem.yomiInfo & 0x7Fu) + (prev->fzkYomiInfo & 0x7Fu);
-	prevScore = (int16_t)prev->stem.dicScoreLow - 1000;
+	prevLen = (uint16_t)((prev->stem.yomiInfo & 0x7Fu) + (prev->fzkYomiInfo & 0x7Fu));
+	prevScore = prev->stem.dicScore - 1000;
 
 	if (idx == 0 || curLen < prevLen || (curLen == prevLen && curScore < prevScore)) {
 		int16_t j = (int16_t)(idx + 1);
 
 		while ((uint16_t)j < assoc->resultCount) {
 			struct IwnnWordResult *slot = &assoc->results[j];
-			int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
-			int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
+			uint16_t sLen = (uint16_t)((slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu));
+			int32_t sScore = slot->stem.dicScore - 1000;
 
 			if (curLen > sLen || (curLen == sLen && curScore > sScore)) {
 				slot[-1] = tmp;
-				assoc->resultIds[j - 1] = (uint16_t)tmpId;
+				assoc->resultIds[j - 1] = tmpId;
 				break;
 			}
 			slot[-1] = *slot;
@@ -360,8 +350,8 @@ static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeade
 			++j;
 		}
 		if ((uint16_t)j >= assoc->resultCount) {
-			assoc->results[assoc->resultCount - 1u] = tmp;
-			assoc->resultIds[assoc->resultCount - 1u] = (uint16_t)tmpId;
+			assoc->results[assoc->resultCount - 1] = tmp;
+			assoc->resultIds[assoc->resultCount - 1] = tmpId;
 		}
 	} else {
 		int16_t j = (int16_t)(idx - 1);
@@ -369,12 +359,12 @@ static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeade
 		while ((j >= 0 && assoc->singleResultFlag == 0u) ||
 		       (j > 0 && assoc->singleResultFlag == 1u)) {
 			struct IwnnWordResult *slot = &assoc->results[j];
-			int32_t sLen = (slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu);
-			int32_t sScore = (int16_t)slot->stem.dicScoreLow - 1000;
+			uint16_t sLen = (uint16_t)((slot->stem.yomiInfo & 0x7Fu) + (slot->fzkYomiInfo & 0x7Fu));
+			int32_t sScore = slot->stem.dicScore - 1000;
 
 			if (curLen < sLen || (curLen == sLen && curScore <= sScore)) {
 				slot[1] = tmp;
-				assoc->resultIds[j + 1] = (uint16_t)tmpId;
+				assoc->resultIds[j + 1] = tmpId;
 				break;
 			}
 			slot[1] = *slot;
@@ -383,10 +373,10 @@ static void AssocSortResults(struct IwnnClassState *state, struct IwnnAssocHeade
 		}
 		if (j < 0 && assoc->singleResultFlag == 0u) {
 			assoc->results[0] = tmp;
-			assoc->resultIds[0] = (uint16_t)tmpId;
+			assoc->resultIds[0] = tmpId;
 		} else if (j <= 0 && assoc->singleResultFlag == 1u) {
 			assoc->results[1] = tmp;
-			assoc->resultIds[1] = (uint16_t)tmpId;
+			assoc->resultIds[1] = tmpId;
 		}
 	}
 }
@@ -400,8 +390,8 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 	int16_t matchIdx;
 	int dedupRes;
 
-	curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xFFF0u) | 1u);
-	curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xFF0Fu) | 0x30u);
+	curRes->wordBits.clauseCount = 1u;
+	curRes->wordBits.resultMode = 3u;
 	curIdx = assoc->resultCount;
 	dedupRes = IwnnDedupCandidate(state, &assoc->results[curIdx], assoc->baseLen,
 				      (uint16_t *)&dupId);
@@ -411,13 +401,13 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 		uint16_t i;
 		matchIdx = -2;
 		for (i = 0u; i < assoc->resultCount; ++i) {
-			if ((int16_t)assoc->resultIds[i] == dupId) {
+			if (assoc->resultIds[i] == dupId) {
 				matchIdx = (int16_t)i;
 				break;
 			}
 		}
 	} else {
-		assoc->resultIds[curIdx] = (uint16_t)dupId;
+		assoc->resultIds[curIdx] = dupId;
 		matchIdx = -1;
 	}
 
@@ -435,12 +425,11 @@ static int AssocDedupAndPushResult(struct IwnnClassState *state, struct IwnnAsso
 
 	{
 		struct IwnnWordResult *dstRes = &assoc->results[matchIdx];
-		int32_t newScore = (int16_t)curRes->stem.dicScoreLow - 1000;
-		int32_t oldScore = (int16_t)dstRes->stem.dicScoreLow - 1000;
+		int32_t newScore = curRes->stem.dicScore - 1000;
+		int32_t oldScore = dstRes->stem.dicScore - 1000;
 
 		if (oldScore < newScore || (replaceOnTie != 0 && oldScore == newScore)) {
-			curRes->wordIdx = (uint16_t)((curRes->wordIdx & 0xF7FFu) |
-						     (dstRes->wordIdx & 0x0800u));
+			curRes->wordBits.keepFlag = dstRes->wordBits.keepFlag;
 			*dstRes = *curRes;
 			AssocSortResults(state, assoc, matchIdx);
 		}
@@ -1106,8 +1095,8 @@ static int AssocNextCandidate(struct IwnnClassState *state, struct IwnnAssocHead
 	if (assoc->searchPhase == 0u) {
 		const uint16_t *ruleDic;
 		uint16_t step;
-		int charCount;
-		int skipCount = 0;
+		int16_t charCount;
+		int16_t skipCount = 0;
 		uint16_t pos;
 		int err;
 
@@ -1135,7 +1124,7 @@ static int AssocNextCandidate(struct IwnnClassState *state, struct IwnnAssocHead
 			++charCount;
 		}
 		if (charCount > 20)
-			skipCount = charCount - 21;
+			skipCount = (int16_t)(charCount - 21);
 
 		step = StepUtf16Units(assoc->readingPtr);
 		while (step <= assoc->baseLen) {
@@ -1160,9 +1149,11 @@ static int AssocNextCandidate(struct IwnnClassState *state, struct IwnnAssocHead
 		int err;
 
 		assoc->results[0] = *(const struct IwnnWordResult *)(uintptr_t)assoc->yomiPtr;
-		assoc->results[0].wordIdx = (uint16_t)((assoc->results[0].wordIdx & 0xFF00u) | 0x31u);
+		assoc->results[0].wordBits.clauseCount = 1u;
+		assoc->results[0].wordBits.resultMode = 3u;
 		assoc->resultCount = 1u;
-		err = IwnnDedupCandidate(state, &assoc->results[0], assoc->baseLen, &assoc->resultIds[0]);
+		err = IwnnDedupCandidate(state, &assoc->results[0], assoc->baseLen,
+					 (uint16_t *)&assoc->resultIds[0]);
 		if (err < 0)
 			return err;
 	}
@@ -1274,12 +1265,15 @@ static int ConvAppendWord(struct IwnnClassState *state, struct IwnnConvWork *con
 
 static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 {
-	struct IwnnConvClause cur = conv->clauses[idx];
-	uint16_t curYomi = cur.yomiLen;
+	struct IwnnConvClause cur;
+	uint16_t curYomi;
 	uint16_t prevYomi;
 	const struct IwnnConvClause *prev;
 
-	if (idx != 0) {
+	cur = conv->clauses[idx];
+	curYomi = cur.yomiLen;
+
+	if (idx > 0) {
 		prev = &conv->clauses[idx - 1];
 		prevYomi = prev->yomiLen;
 		if ((cur.statusFlags & 0x7Fu) == 1u)
@@ -1296,7 +1290,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 		int16_t j = (int16_t)(idx + 1);
 		struct IwnnConvClause *e = &conv->clauses[j];
 
-		while (j < (int16_t)conv->clauseCount) {
+		while (j < conv->clauseCount) {
 			uint16_t cYomi = cur.yomiLen;
 			uint16_t eYomi = e->yomiLen;
 
@@ -1313,8 +1307,8 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 			++j;
 			++e;
 		}
-		if (j >= (int16_t)conv->clauseCount)
-			conv->clauses[(int16_t)conv->clauseCount - 1] = cur;
+		if (j >= conv->clauseCount)
+			conv->clauses[conv->clauseCount - 1] = cur;
 	} else {
 		int16_t j = (int16_t)(idx - 1);
 		struct IwnnConvClause *e = &conv->clauses[j];
@@ -1343,7 +1337,7 @@ static void ConvInsertSort(struct IwnnConvWork *conv, int16_t idx)
 
 static int ConvInsertClause(struct IwnnConvWork *conv)
 {
-	int16_t count = (int16_t)conv->clauseCount;
+	int16_t count = conv->clauseCount;
 	struct IwnnConvClause *cand = &conv->clauses[count];
 	const struct IwnnConvClause *e = conv->clauses;
 	int16_t foundIdx = -1;
@@ -1355,17 +1349,17 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 
 	for (i = 0; i < count; ++i, ++e) {
 		if (e->yomiLen == cand->yomiLen) {
-			uint16_t ePos = 0u;
-			uint16_t candPos = 0u;
+			uint32_t ePos = 0u;
+			uint32_t candPos = 0u;
 			if (e->wordCount != 0u) {
-				const struct IwnnWordResult *lw = &e->words[e->wordCount - 1u];
-				ePos = (uint16_t)(((lw->fzkYomiInfo & 0x7Fu) != 0u) ?
-						  (lw->fzkStemInfo >> 7) : (lw->stem.stemInfo >> 7));
+				const struct IwnnWordResult *lw = &e->words[e->wordCount - 1];
+				ePos = ((lw->fzkYomiInfo & 0x7Fu) != 0u) ?
+					((uint32_t)lw->fzkStemInfo >> 7) : ((uint32_t)lw->stem.stemInfo >> 7);
 			}
 			if (cand->wordCount != 0u) {
-				const struct IwnnWordResult *cw = &cand->words[cand->wordCount - 1u];
-				candPos = (uint16_t)(((cw->fzkYomiInfo & 0x7Fu) != 0u) ?
-						     (cw->fzkStemInfo >> 7) : (cw->stem.stemInfo >> 7));
+				const struct IwnnWordResult *cw = &cand->words[cand->wordCount - 1];
+				candPos = ((cw->fzkYomiInfo & 0x7Fu) != 0u) ?
+					((uint32_t)cw->fzkStemInfo >> 7) : ((uint32_t)cw->stem.stemInfo >> 7);
 			}
 			if (ePos == candPos) {
 				foundIdx = i;
@@ -1377,9 +1371,9 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 	}
 
 	if (foundIdx < 0) {
-		conv->clauseCount = (uint16_t)(count + 1);
+		conv->clauseCount = (int16_t)(count + 1);
 		ConvInsertSort(conv, count);
-		if ((int16_t)conv->clauseCount >= 100)
+		if (conv->clauseCount >= 100)
 			conv->clauseCount--;
 		return 1;
 	}
@@ -1391,8 +1385,8 @@ static int ConvInsertClause(struct IwnnConvWork *conv)
 			*dst = *cand;
 			ConvInsertSort(conv, foundIdx);
 		} else if (dst->score == cand->score) {
-			const struct IwnnWordResult *dw = &dst->words[dst->wordCount - 1u];
-			const struct IwnnWordResult *cw = &cand->words[cand->wordCount - 1u];
+			const struct IwnnWordResult *dw = &dst->words[dst->wordCount - 1];
+			const struct IwnnWordResult *cw = &cand->words[cand->wordCount - 1];
 			uint16_t dLen = (uint16_t)((dw->stem.yomiInfo & 0x7Fu) +
 						   (dw->fzkYomiInfo & 0x7Fu));
 			uint16_t cLen = (uint16_t)((cw->stem.yomiInfo & 0x7Fu) +

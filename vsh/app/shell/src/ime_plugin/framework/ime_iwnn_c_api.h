@@ -114,7 +114,10 @@ struct IwnnWordStem {
 	} loc;
 	uint16_t yomiInfo;
 	uint16_t stemInfo;
-	uint16_t dicScoreLow;
+	union {
+		uint16_t dicScoreLow;
+		int16_t dicScore;
+	};
 	uint16_t dicScorePad;
 	union {
 		struct IwnnSearchLoc searchLoc;
@@ -161,7 +164,16 @@ struct IwnnWord {
 };
 
 struct IwnnWordResult {
-	uint16_t wordIdx;
+	union {
+		uint16_t wordIdx;
+		struct {
+			unsigned short clauseCount : 4;
+			unsigned short resultMode : 4;
+			unsigned short extraBits : 3;
+			unsigned short keepFlag : 1;
+			unsigned short topBits : 4;
+		} wordBits;
+	};
 	uint16_t wordIdxPad;
 	union {
 		struct IwnnWord word;

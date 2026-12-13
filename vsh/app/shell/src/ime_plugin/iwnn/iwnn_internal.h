@@ -217,7 +217,7 @@ struct IwnnAssocHeader {
 	struct IwnnAssocBranchInfo *branches;
 	struct IwnnWordResult results[IWNN_MAX_CAND_DEDUP + 1];
 	uint16_t baseLen;
-	uint16_t resultIds[101];
+	int16_t resultIds[101];
 	uint16_t resultCount;
 	uint16_t headerPad;
 	struct IwnnDicSet foreDicSet;
@@ -263,7 +263,7 @@ struct IwnnConvOutput {
 
 struct IwnnConvWork {
 	struct IwnnConvClause clauses[101];
-	uint16_t clauseCount;
+	int16_t clauseCount;
 	uint16_t yomiLen;
 	uint16_t *yomiPtr;
 	uint8_t maxTotalLen;

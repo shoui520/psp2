@@ -67,6 +67,21 @@ struct ImeJpKanaConverter {
 		++segCount;
 	}
 
+	void DeleteSegmentRange(int pos, int count)
+	{
+		if (count <= 0 || pos < 0)
+			return;
+		int end = pos + count;
+		if (end < static_cast<int>(segCount)) {
+			for (int i = pos; i < static_cast<int>(segCount) - count; ++i)
+				segments[i] = segments[i + count];
+		}
+		if (static_cast<int>(segCount) < end)
+			segCount = static_cast<uint8_t>(pos);
+		else
+			segCount = static_cast<uint8_t>(segCount - count);
+	}
+
 	void FlushPendingSegments()
 	{
 		for (unsigned int i = 0; i < pending.Length(); ++i) {
@@ -90,6 +105,7 @@ struct ImeJpKanaConverter {
 
 	void MatchRomajiStep(ImeString *src, ImeString *dst)
 	{
+		bool exactMatch = false;
 		bool fullPrefixMatch = false;
 		bool prefixMatch = false;
 		bool sameFirstChar = false;
@@ -101,7 +117,6 @@ struct ImeJpKanaConverter {
 		for (int i = 0; src->Data()[i] != 0; ++i)
 			upper.Data()[i] = static_cast<uint16_t>(sce_paf_toupper(src->Data()[i]));
 
-		bool exactMatch = false;
 		int ruleIdx = 0;
 
 		for (; ruleIdx < 321; ++ruleIdx) {
@@ -320,64 +335,20 @@ struct ImeJpKanaConverter {
 				InsertSimpleSegment(cursorSeg, ch);
 				++cursorSeg;
 			}
-			return 1;
-		}
+		} else {
+			if (ProjectLength(ch, true) > 30)
+				return 0;
 
-		if (ProjectLength(ch, true) > 30)
-			return 0;
-
-		if (cursorSeg != 0u) {
-			if (pendingCaret == 1u) {
-				out.Truncate();
-				work.Assign(segments[cursorSeg - 1u].romaji);
-				work.Append(pending.Data());
-				work.InsertChar(static_cast<int>(work.Length()), ch);
-				MatchRomajiStep(&work, &out);
-				if (work.IsEmpty()) {
-					joined.Assign(segments[cursorSeg - 1u].romaji);
-					joined.Append(pending.Data());
-					joined.InsertChar(static_cast<int>(joined.Length()), ch);
-					joined.CopyTo(segments[cursorSeg - 1u].romaji, 5);
-					out.CopyTo(segments[cursorSeg - 1u].kana, 2);
-					pending.EraseRange(0, pendingCaret);
-					pendingCaret = 0;
-					return 1;
-				}
-			} else if (pendingCaret == 0u && cursorSeg > 1u &&
-				   sce_paf_wcsncmp(
-					   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1u].romaji),
-					   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1u].kana), 3) == 0 &&
-				   sce_paf_wcsncmp(
-					   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 2u].romaji),
-					   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 2u].kana), 3) == 0) {
-				out.Truncate();
-				work.Assign(segments[cursorSeg - 2u].romaji);
-				work.Append(segments[cursorSeg - 1u].romaji);
-				work.InsertChar(static_cast<int>(work.Length()), ch);
-				MatchRomajiStep(&work, &out);
-				if (work.IsEmpty()) {
-					joined.Assign(segments[cursorSeg - 2u].romaji);
-					joined.Append(segments[cursorSeg - 1u].romaji);
-					joined.InsertChar(static_cast<int>(joined.Length()), ch);
-					joined.CopyTo(segments[cursorSeg - 2u].romaji, 5);
-					out.CopyTo(segments[cursorSeg - 2u].kana, 2);
-					--cursorSeg;
-					DeleteSegmentAt(cursorSeg);
-					return 1;
-				}
-			}
-
-			if (pendingCaret == 0u) {
-				const ImeJpSegment &prev = segments[cursorSeg - 1u];
-				if (sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(prev.romaji),
-						    reinterpret_cast<const wchar_t *>(prev.kana), 3) == 0) {
+			if (cursorSeg != 0u) {
+				if (pendingCaret == 1u) {
 					out.Truncate();
-					work.Assign(prev.romaji);
+					work.Assign(segments[cursorSeg - 1u].romaji);
 					work.Append(pending.Data());
 					work.InsertChar(static_cast<int>(work.Length()), ch);
 					MatchRomajiStep(&work, &out);
 					if (work.IsEmpty()) {
-						joined.Assign(prev.romaji);
+						joined.Assign(segments[cursorSeg - 1u].romaji);
+						joined.Append(pending.Data());
 						joined.InsertChar(static_cast<int>(joined.Length()), ch);
 						joined.CopyTo(segments[cursorSeg - 1u].romaji, 5);
 						out.CopyTo(segments[cursorSeg - 1u].kana, 2);
@@ -385,44 +356,87 @@ struct ImeJpKanaConverter {
 						pendingCaret = 0;
 						return 1;
 					}
-					if (!out.IsEmpty() && work.Length() == 1u && work.CharAt(0) == ch)
-						out.CopyTo(segments[cursorSeg - 1u].kana, 2);
+				} else if (pendingCaret == 0u && cursorSeg > 1u &&
+					   sce_paf_wcsncmp(
+						   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1u].romaji),
+						   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1u].kana), 3) == 0 &&
+					   sce_paf_wcsncmp(
+						   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 2u].romaji),
+						   reinterpret_cast<const wchar_t *>(segments[cursorSeg - 2u].kana), 3) == 0) {
+					out.Truncate();
+					work.Assign(segments[cursorSeg - 2u].romaji);
+					work.Append(segments[cursorSeg - 1u].romaji);
+					work.InsertChar(static_cast<int>(work.Length()), ch);
+					MatchRomajiStep(&work, &out);
+					if (work.IsEmpty()) {
+						joined.Assign(segments[cursorSeg - 2u].romaji);
+						joined.Append(segments[cursorSeg - 1u].romaji);
+						joined.InsertChar(static_cast<int>(joined.Length()), ch);
+						joined.CopyTo(segments[cursorSeg - 2u].romaji, 5);
+						out.CopyTo(segments[cursorSeg - 2u].kana, 2);
+						--cursorSeg;
+						DeleteSegmentAt(cursorSeg);
+						return 1;
+					}
+				}
+
+				if (pendingCaret == 0u) {
+					const ImeJpSegment &prev = segments[cursorSeg - 1u];
+					if (sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(prev.romaji),
+							    reinterpret_cast<const wchar_t *>(prev.kana), 3) == 0) {
+						out.Truncate();
+						work.Assign(prev.romaji);
+						work.Append(pending.Data());
+						work.InsertChar(static_cast<int>(work.Length()), ch);
+						MatchRomajiStep(&work, &out);
+						if (work.IsEmpty()) {
+							joined.Assign(prev.romaji);
+							joined.InsertChar(static_cast<int>(joined.Length()), ch);
+							joined.CopyTo(segments[cursorSeg - 1u].romaji, 5);
+							out.CopyTo(segments[cursorSeg - 1u].kana, 2);
+							pending.EraseRange(0, pendingCaret);
+							pendingCaret = 0;
+							return 1;
+						}
+						if (!out.IsEmpty() && work.Length() == 1u && work.Data()[0] == ch)
+							out.CopyTo(segments[cursorSeg - 1u].kana, 2);
+					}
 				}
 			}
-		}
 
-		pending.InsertChar(pendingCaret, ch);
-		++pendingCaret;
-		work.Assign(pending.Data());
-		out.Truncate();
-		uint32_t beforeLen;
-		do {
-			beforeLen = work.Length();
-			MatchRomajiStep(&work, &out);
-		} while (beforeLen != work.Length() && work.Length() != 0u);
+			pending.InsertChar(pendingCaret, ch);
+			++pendingCaret;
+			work.Assign(pending.Data());
+			out.Truncate();
+			uint32_t beforeLen;
+			do {
+				beforeLen = work.Length();
+				MatchRomajiStep(&work, &out);
+			} while (beforeLen != work.Length() && work.Length() != 0u);
 
-		int matchedLen = static_cast<int>(pending.Length() - work.Length());
-		if (matchedLen != 0) {
-			if (sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(pending.Data()),
-					    reinterpret_cast<const wchar_t *>(out.Data()),
-					    static_cast<size_t>(matchedLen)) != 0) {
-				ImeJpSegment newSeg;
-				pending.CopyTo(newSeg.romaji, 5);
-				newSeg.romaji[matchedLen] = 0;
-				out.CopyTo(newSeg.kana, 2);
-				ShiftRightForInsert(cursorSeg);
-				segments[cursorSeg] = newSeg;
-				++segCount;
-				++cursorSeg;
-			} else {
-				for (int i = 0; i < matchedLen; ++i) {
-					InsertSimpleSegment(cursorSeg, out.Data()[i]);
+			int matchedLen = static_cast<int>(pending.Length() - work.Length());
+			if (matchedLen != 0) {
+				if (sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(pending.Data()),
+						    reinterpret_cast<const wchar_t *>(out.Data()),
+						    static_cast<size_t>(matchedLen)) != 0) {
+					ImeJpSegment newSeg;
+					pending.CopyTo(newSeg.romaji, 5);
+					newSeg.romaji[matchedLen] = 0;
+					out.CopyTo(newSeg.kana, 2);
+					ShiftRightForInsert(cursorSeg);
+					segments[cursorSeg] = newSeg;
+					++segCount;
 					++cursorSeg;
+				} else {
+					for (int i = 0; i < matchedLen; ++i) {
+						InsertSimpleSegment(cursorSeg, out.Data()[i]);
+						++cursorSeg;
+					}
 				}
 			}
+			pendingCaret = static_cast<uint8_t>(pendingCaret - matchedLen);
+			pending.Assign(work.Data());
 		}
-		pendingCaret = static_cast<uint8_t>(pendingCaret - matchedLen);
-		pending.Assign(work.Data());
 		return 1;
 	}
 
@@ -437,7 +451,10 @@ struct ImeJpKanaConverter {
 			break;
 		case 1:
 			if (!pending.IsEmpty() && pendingCaret != 0u) {
-				pending.EraseRange(--pendingCaret, 1u);
+				if (static_cast<int>(pendingCaret) > 0) {
+					pending.EraseRange(pendingCaret - 1u, 1u);
+					--pendingCaret;
+				}
 			} else if (cursorSeg != 0u) {
 				DeleteSegmentAt(cursorSeg - 1);
 				--cursorSeg;
@@ -445,31 +462,22 @@ struct ImeJpKanaConverter {
 			break;
 		case 2:
 			if (cursorSeg != 0u) {
-				if (segCount != 0u) {
-					if (cursorSeg < segCount && segCount - cursorSeg > 0) {
-						for (int i = 0; i < segCount - cursorSeg; ++i)
-							segments[i] = segments[cursorSeg + i];
-					}
-					if (segCount >= cursorSeg)
-						segCount = static_cast<uint8_t>(segCount - cursorSeg);
-					else
-						segCount = 0;
-				}
+				if (static_cast<int>(segCount) > 0)
+					DeleteSegmentRange(0, cursorSeg);
 				cursorSeg = 0;
 			}
-			if (!pending.IsEmpty() && pendingCaret != 0u) {
+			if (!pending.IsEmpty() && static_cast<int>(pendingCaret) > 0) {
 				pending.EraseRange(0, pendingCaret);
 				pendingCaret = 0;
 			}
 			break;
 		case 3:
-			if (cursorSeg != 0u) {
-				if (segCount > cursorSeg)
-					segCount = cursorSeg;
-			} else {
+			if (cursorSeg == 0u) {
 				segCount = 0;
+			} else {
+				DeleteSegmentRange(cursorSeg, static_cast<int>(segCount) - static_cast<int>(cursorSeg));
 			}
-			if (!pending.IsEmpty() && pendingCaret != 0u)
+			if (!pending.IsEmpty() && static_cast<int>(pendingCaret) > 0)
 				pending.EraseRange(pendingCaret, pending.Length() - pendingCaret);
 			break;
 		case 4:
@@ -504,9 +512,8 @@ struct ImeJpKanaConverter {
 			}
 			if (cur > static_cast<int>(targetPos) ||
 			    static_cast<unsigned int>(cur) + pending.Length() < targetPos) {
-				const uint16_t *pBuf = pending.Data();
-				for (int i = 0; pBuf[i] != 0; ++i) {
-					InsertSimpleSegment(cursorSeg, pBuf[i]);
+				for (int i = 0; pending.Data()[i] != 0; ++i) {
+					InsertSimpleSegment(cursorSeg, pending.Data()[i]);
 					++cursorSeg;
 				}
 				pending.Truncate();
@@ -533,7 +540,7 @@ struct ImeJpKanaConverter {
 			if (static_cast<unsigned int>(scanPos) == targetPos) {
 				if (i + 1 == cursorSeg)
 					pendingCaret = 0;
-				else if (scanPos <= oldCaret)
+				else if (scanPos < oldCaret)
 					pendingCaret = 0;
 				else
 					pendingCaret = static_cast<uint8_t>(pending.Length());
@@ -541,7 +548,7 @@ struct ImeJpKanaConverter {
 				break;
 			}
 			if (scanPos > static_cast<int>(targetPos)) {
-				if (scanPos <= oldCaret)
+				if (scanPos < oldCaret)
 					cursorSeg = static_cast<uint8_t>(i);
 				else
 					cursorSeg = static_cast<uint8_t>(i + 1);

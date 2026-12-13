@@ -553,13 +553,13 @@ int IwnnGetWordSubInfo(struct IwnnClassState *state, struct IwnnWordResult *res,
 		param.keyOrEnv = NULL;
 		param.stemOrResult = NULL;
 		param.dicSet = NULL;
-		param.resultOrWord = &res->stem;
 		param.wordInfo = NULL;
 		param.stroke = NULL;
 		param.string = NULL;
-		param.additional = dst;
 		param.strokeSize = 0;
 		param.stringSize = 0;
+		param.resultOrWord = &res->stem;
+		param.additional = dst;
 		param.additionalSize = (uint32_t)maxBytes;
 		param.dicIdx = targetIdx;
 		ret = fn(state, 10, &param);
@@ -1234,17 +1234,18 @@ int ImeIwnnBeginEnumUserWords(struct IwnnClassWork *work, struct IwnnEnumState *
 		case IWNN_DIC_TYPE_PROGRAM:
 		case IWNN_DIC_TYPE_USER:
 		{
+			struct IwnnSearchCache *cache = (struct IwnnSearchCache *)d->addDicHeader;
 			dicSet->modeState = 2;
-			((struct IwnnSearchCache *)d->addDicHeader)->status = 0;
-			((struct IwnnSearchCache *)d->addDicHeader)->stepCount = 0;
-			((struct IwnnSearchCache *)dicSet->dic[i].addDicHeader)->rangeIdx[0] = 0;
-			((struct IwnnSearchCache *)dicSet->dic[i].addDicHeader)->rangeIdx[1] = 0;
-			if (key->reading != NULL) {
-				IwnnStrCpy(dicSet->keywordBuf, key->reading);
-				dicSet = key->dicSet;
-			} else {
+			cache->status = 0;
+			cache->stepCount = 0;
+			cache->rangeIdx[0] = 0;
+			cache->rangeIdx[1] = 0;
+			if (key->reading == NULL) {
 				dicSet->keywordBuf[0] = 0;
 				dicSet->keywordBuf[1] = 0;
+			} else {
+				IwnnStrCpy(dicSet->keywordBuf, key->reading);
+				dicSet = key->dicSet;
 			}
 			foundExt = 1;
 			break;

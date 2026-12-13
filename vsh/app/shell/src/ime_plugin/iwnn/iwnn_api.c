@@ -232,7 +232,6 @@ static __attribute__((noinline)) int FetchSubInfoInternal(struct IwnnClassState 
 static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam *param,
 			  struct IwnnWordResult *res)
 {
-	uint16_t mapPos;
 	int err;
 
 	err = FetchSubInfoInternal(state, res, -1, param->aux, 82);
@@ -259,25 +258,27 @@ static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam
 	else
 		param->candHinsi = (uint16_t)(res->fzkStemInfo >> 7);
 
-	mapPos = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 4);
-	if (mapPos != 0 && param->yomiHinsi == mapPos) {
-		uint16_t repl = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 10);
-		if (repl != 0)
-			param->yomiHinsi = repl;
-	}
+	{
+		int mapPos = IwnnRuleGetPos(state->dicSet.rHandle[0], 4);
+		if (mapPos != 0 && param->yomiHinsi == (uint16_t)mapPos) {
+			int repl = IwnnRuleGetPos(state->dicSet.rHandle[0], 10);
+			if (repl != 0)
+				param->yomiHinsi = (uint16_t)repl;
+		}
 
-	mapPos = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 5);
-	if (mapPos != 0 && param->candHinsi == mapPos) {
-		uint16_t repl = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 11);
-		if (repl != 0)
-			param->candHinsi = repl;
-	}
+		mapPos = IwnnRuleGetPos(state->dicSet.rHandle[0], 5);
+		if (mapPos != 0 && param->candHinsi == (uint16_t)mapPos) {
+			int repl = IwnnRuleGetPos(state->dicSet.rHandle[0], 11);
+			if (repl != 0)
+				param->candHinsi = (uint16_t)repl;
+		}
 
-	mapPos = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 5);
-	if (mapPos != 0 && param->stemHinsi == mapPos) {
-		uint16_t repl = (uint16_t)IwnnRuleGetPos(state->dicSet.rHandle[0], 11);
-		if (repl != 0)
-			param->stemHinsi = repl;
+		mapPos = IwnnRuleGetPos(state->dicSet.rHandle[0], 5);
+		if (mapPos != 0 && param->stemHinsi == (uint16_t)mapPos) {
+			int repl = IwnnRuleGetPos(state->dicSet.rHandle[0], 11);
+			if (repl != 0)
+				param->stemHinsi = (uint16_t)repl;
+		}
 	}
 
 	if ((res->stem.depth & 0xF0u) == 0x10u && res->fzkFlagsLow == 0 && res->stem.dicData != NULL) {

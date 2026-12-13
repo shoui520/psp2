@@ -649,12 +649,12 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 	}
 }
 
-static bool SelectBestFocusButton(ImeUnitPanel *panel)
+static int SelectBestFocusButton(ImeUnitPanel *panel)
 {
 	if (panel->m_rootWidget == NULL)
-		return false;
+		return 0;
 
-	bool found = false;
+	int found = 0;
 	int32_t count = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 	for (int32_t i = 0; i < count; ++i) {
 		ImeButton *btn = GetPanelButtonAt(panel, i);
@@ -664,28 +664,28 @@ static bool SelectBestFocusButton(ImeUnitPanel *panel)
 				g_bestFocusScore = score;
 				btn->SetFocus(
 					static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
-				found = true;
+				found = 1;
 			}
 		}
 	}
 
 	if (panel->m_nextPanel != NULL) {
-		if (found)
-			return false;
+		if (found != 0)
+			return 0;
 		found = SelectBestFocusButton(panel->m_nextPanel);
-		if (found)
-			return true;
+		if (found == 1)
+			return 1;
 	}
 
-	if (!found) {
+	if (found == 0) {
 		ImeButton *firstChild = GetPanelButtonAt(panel, 0);
 		if (firstChild != NULL) {
 			firstChild->SetFocus(
 				static_cast<paf::ui::Widget::SetFocusInfo *>(NULL));
-			return true;
+			return 1;
 		}
 	}
-	return false;
+	return 0;
 }
 
 } // namespace

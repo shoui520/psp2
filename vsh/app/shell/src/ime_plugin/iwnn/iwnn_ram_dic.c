@@ -459,8 +459,8 @@ int IwnnRamDicInitTables(uint32_t *dicHeader)
 
 int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t useQueue)
 {
-	uint8_t tmpMeta[2];
 	uint16_t prevYomi[41];
+	uint8_t tmpMeta;
 	uint8_t *learnDic = NULL;
 	uint32_t *hdr = NULL;
 	int16_t i;
@@ -528,7 +528,7 @@ int IwnnLearnDicEvictOld(struct IwnnClassState *state, uint16_t count, uint8_t u
 		for (j = 0; j < usedCount; ++j) {
 			uint16_t wordIdx = IwnnReadBe16(qPtr);
 			const uint16_t *yomiStr = (const uint16_t *)IwnnLearnGetQueueSlot(
-				state, hdr, wordIdx, tmpMeta);
+				state, hdr, wordIdx, &tmpMeta);
 			if (yomiStr == NULL)
 				return IWNN_MAKE_ERR(0x22, 0x53);
 			if (IwnnStrCmp(yomiStr, prevYomi) == 0) {

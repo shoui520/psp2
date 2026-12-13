@@ -115,36 +115,47 @@ static inline uint32_t ReadTrieChildStep(const uint8_t *node, uint8_t childBits)
 	return ReadBitWord(node, bitPos, childBits);
 }
 
+static inline uint16_t ReadRomNodeForeHinsiEx(const uint8_t *dicBytes, const uint8_t *node,
+					      uint8_t flagBit, uint8_t hinsiWidth)
+{
+	const uint8_t *hinsiTbl = &dicBytes[IwnnReadBe32(&dicBytes[29])];
+	uint32_t foreBits = dicBytes[48];
+	uint16_t idx = 0;
+	const uint8_t *p;
+
+	if (foreBits != 0)
+		idx = ReadBitShort(node, (uint16_t)(flagBit + dicBytes[50] + 1u), (uint8_t)foreBits);
+	p = &hinsiTbl[hinsiWidth * idx];
+	return (hinsiWidth == 2u) ? IwnnReadBe16(p) : p[0];
+}
+
+static inline uint16_t ReadRomNodeBackHinsiEx(const uint8_t *dicBytes, const uint8_t *node,
+					      uint8_t flagBit, uint8_t hinsiWidth)
+{
+	const uint8_t *hinsiTbl = &dicBytes[IwnnReadBe32(&dicBytes[29])];
+	uint32_t backBits = dicBytes[49];
+	int16_t baseBack = (int16_t)IwnnReadBe16(&dicBytes[33]);
+	uint16_t relIdx = 0;
+	const uint8_t *p;
+
+	if (backBits != 0)
+		relIdx = ReadBitShort(node, (uint16_t)(flagBit + dicBytes[50] + dicBytes[48] + 1u), (uint8_t)backBits);
+	p = &hinsiTbl[hinsiWidth * ((int)relIdx + baseBack)];
+	return (hinsiWidth == 2u) ? IwnnReadBe16(p) : p[0];
+}
+
 static inline void ReadRomNodeHinsi(const uint8_t *dicBytes, const uint8_t *node,
 			     uint16_t *outFore, uint16_t *outBack)
 {
-	const uint8_t *hinsiTbl = &dicBytes[IwnnReadBe32(&dicBytes[29])];
-	uint8_t hinsiWidth = dicBytes[37];
 	uint8_t flagBit = dicBytes[51];
-	uint32_t scoreBits = dicBytes[50];
-	uint32_t foreBits = dicBytes[48];
-	uint32_t backBits = dicBytes[49];
+	uint8_t hinsiWidth = dicBytes[37];
 
 	if ((dicBytes[28] & 3u) != 0)
 		flagBit = (uint8_t)(flagBit + 1u);
-
-	if (outFore != NULL) {
-		uint16_t idx = 0;
-		const uint8_t *p;
-		if (foreBits != 0)
-			idx = ReadBitShort(node, (uint16_t)(flagBit + scoreBits + 1u), (uint8_t)foreBits);
-		p = &hinsiTbl[hinsiWidth * idx];
-		*outFore = (hinsiWidth == 2u) ? IwnnReadBe16(p) : p[0];
-	}
-	if (outBack != NULL) {
-		int16_t baseBack = (int16_t)IwnnReadBe16(&dicBytes[33]);
-		uint16_t relIdx = 0;
-		const uint8_t *p;
-		if (backBits != 0)
-			relIdx = ReadBitShort(node, (uint16_t)(flagBit + scoreBits + foreBits + 1u), (uint8_t)backBits);
-		p = &hinsiTbl[hinsiWidth * ((int)relIdx + baseBack)];
-		*outBack = (hinsiWidth == 2u) ? IwnnReadBe16(p) : p[0];
-	}
+	if (outFore != NULL)
+		*outFore = ReadRomNodeForeHinsiEx(dicBytes, node, flagBit, hinsiWidth);
+	if (outBack != NULL)
+		*outBack = ReadRomNodeBackHinsiEx(dicBytes, node, flagBit, hinsiWidth);
 }
 
 static int IwnnRomCalcNodeSize(const uint8_t *dicBytes, const uint8_t *node)
@@ -516,29 +527,33 @@ static int IwnnRomNextForward(const struct IwnnSearchKey *key, struct IwnnWordSt
 		deltaOff = (int16_t)step;
 	}
 	endPtr = dicBytes + RomCandAreaEnd(dicBytes);
-	while (node < endPtr) {
-		uint16_t foreHinsi = 0;
-		uint16_t backHinsi = 0;
-		ReadRomNodeHinsi(dicBytes, node,
-				 (key->hinsiFore != NULL) ? &foreHinsi : NULL,
-				 (key->hinsiBack != NULL) ? &backHinsi : NULL);
-		if (IwnnCheckHinsiFilter(key, foreHinsi, backHinsi) != 0) {
-			uint8_t sc = ReadRomNodeScoreByte((const uint8_t *)stem->dicData, node);
-			stem->stemOpFlags = 2;
-			stem->entryOffset += (uint32_t)deltaOff;
-			stem->depth = 16;
-			stem->loc.range.score = ScaleRomScore(stem, sc);
-			return 1;
-		}
-		if ((node[0] & 0x80u) != 0) {
-			stem->stemOpFlags = 3;
-			return 0;
-		}
-		{
-			int step = IwnnRomCalcNodeSize((const uint8_t *)stem->dicData, node);
-			dicBytes = (const uint8_t *)stem->dicData;
-			node += step;
-			deltaOff = (int16_t)(deltaOff + step);
+	{
+		uint8_t flagBit = dicBytes[51];
+		uint8_t hinsiWidth = dicBytes[37];
+		if ((dicBytes[28] & 3u) != 0)
+			flagBit = (uint8_t)(flagBit + 1u);
+		while (node < endPtr) {
+			uint16_t foreHinsi = (key->hinsiFore != NULL) ? ReadRomNodeForeHinsiEx(dicBytes, node, flagBit, hinsiWidth) : 0;
+			uint16_t backHinsi = (key->hinsiBack != NULL) ? ReadRomNodeBackHinsiEx(dicBytes, node, flagBit, hinsiWidth) : 0;
+			if (IwnnCheckHinsiFilter(key, foreHinsi, backHinsi) != 0) {
+				uint8_t sc;
+				stem->stemOpFlags = 2;
+				stem->entryOffset += (uint32_t)deltaOff;
+				stem->depth = 16;
+				sc = ReadRomNodeScoreByte((const uint8_t *)stem->dicData, node);
+				stem->loc.range.score = ScaleRomScore(stem, sc);
+				return 1;
+			}
+			if ((node[0] & 0x80u) != 0) {
+				stem->stemOpFlags = 3;
+				return 0;
+			}
+			{
+				int step = IwnnRomCalcNodeSize((const uint8_t *)stem->dicData, node);
+				dicBytes = (const uint8_t *)stem->dicData;
+				node += step;
+				deltaOff = (int16_t)(deltaOff + step);
+			}
 		}
 	}
 	stem->stemOpFlags = 3;
@@ -554,7 +569,7 @@ static int IwnnRomStepForward(const struct IwnnSearchKey *key, struct IwnnWordSt
 	const uint8_t *areaEnd;
 	uint32_t rel;
 	int16_t bestScore = -1;
-	uint32_t bestRel = 0xFFFFFFFFu;
+	uint32_t bestRel = 0;
 	const uint8_t *startNode;
 	uint8_t wrapped = 0;
 
@@ -584,7 +599,7 @@ static int IwnnRomStepForward(const struct IwnnSearchKey *key, struct IwnnWordSt
 			rel += (uint32_t)step;
 			dicBytes = (const uint8_t *)stem->dicData;
 			if (curNode > leafEnd) {
-				if (stem->loc.range.score == 0) {
+				if ((int16_t)stem->loc.range.score == 0) {
 					stem->stemOpFlags = 3;
 					return 0;
 				}
@@ -592,7 +607,7 @@ static int IwnnRomStepForward(const struct IwnnSearchKey *key, struct IwnnWordSt
 					stem->stemOpFlags = 3;
 					return 0;
 				}
-				--stem->loc.range.score;
+				stem->loc.range.score = (uint16_t)((int16_t)stem->loc.range.score - 1);
 				curNode = &candBase[stem->matchPos];
 				rel = 0;
 				wrapped = 1u;
@@ -707,23 +722,28 @@ static int IwnnRomNextExact(const struct IwnnSearchKey *key, struct IwnnWordStem
 		}
 	}
 
-	while (revPtr < revEnd) {
-		uint16_t foreHinsi = 0;
-		uint16_t backHinsi = 0;
-		const uint8_t *candBase;
+	{
+		uint8_t hinsiFlagBit = dicBytes[51];
+		uint8_t hinsiWidth = dicBytes[37];
+		if ((dicBytes[28] & 3u) != 0)
+			hinsiFlagBit = (uint8_t)(hinsiFlagBit + 1u);
+		while (revPtr < revEnd) {
+			uint16_t foreHinsi;
+			uint16_t backHinsi;
+			const uint8_t *candBase;
 
-		dicBytes = (const uint8_t *)stem->dicData;
-		ReadRomNodeHinsi(dicBytes, node,
-				 (key->hinsiFore != NULL) ? &foreHinsi : NULL,
-				 (key->hinsiBack != NULL) ? &backHinsi : NULL);
-		if (IwnnCheckHinsiFilter(key, foreHinsi, backHinsi) != 0) {
-			uint8_t sc = ReadRomNodeScoreByte((const uint8_t *)stem->dicData, node);
-			stem->stemOpFlags = 2;
-			stem->entryOffset += deltaOff;
-			stem->depth = 16;
-			stem->loc.range.score = ScaleRomScore(stem, sc);
-			return 1;
-		}
+			dicBytes = (const uint8_t *)stem->dicData;
+			foreHinsi = (key->hinsiFore != NULL) ? ReadRomNodeForeHinsiEx(dicBytes, node, hinsiFlagBit, hinsiWidth) : 0;
+			backHinsi = (key->hinsiBack != NULL) ? ReadRomNodeBackHinsiEx(dicBytes, node, hinsiFlagBit, hinsiWidth) : 0;
+			if (IwnnCheckHinsiFilter(key, foreHinsi, backHinsi) != 0) {
+				uint8_t sc;
+				stem->stemOpFlags = 2;
+				stem->entryOffset += deltaOff;
+				stem->depth = 16;
+				sc = ReadRomNodeScoreByte((const uint8_t *)stem->dicData, node);
+				stem->loc.range.score = ScaleRomScore(stem, sc);
+				return 1;
+			}
 		revPtr += width;
 		deltaOff += width;
 		if (revPtr >= revEnd) {
@@ -770,6 +790,7 @@ static int IwnnRomNextExact(const struct IwnnSearchKey *key, struct IwnnWordStem
 			node = orig;
 		}
 	}
+	}
 	stem->stemOpFlags = 3;
 	return 0;
 }
@@ -783,7 +804,7 @@ static int IwnnRomPredictGetScore(const uint8_t *candBase, uint32_t areaEndAbs,
 	uint32_t rel = slot->candBest;
 	const uint8_t *dicBytes;
 	int16_t bestScore = -1;
-	uint32_t bestRel = 0xFFFFFFFFu;
+	uint32_t bestRel = 0;
 	const uint8_t *curNode;
 	const uint8_t *startNode;
 	const uint8_t *leafEnd;
@@ -2219,11 +2240,11 @@ int IwnnSearchGijiDic(const struct IwnnSearchKey *key, struct IwnnWordStem *stem
 
 	savedFore = mutKey->hinsiFore;
 	mutKey->hinsiFore = mutKey->gijiHinsi;
-	totalEntries = (uint16_t)((endPtr - entry) / 10u);
+	totalEntries = (uint16_t)((endPtr - entry) / 10);
 
 	for (idx = 0; idx < totalEntries; ++idx, entry += 10u, curOff += 10u) {
-		uint16_t foreHinsi = (uint16_t)((entry[1] >> 7) | (2u * entry[0]));
-		uint16_t backHinsi = (uint16_t)(((entry[2] >> 6) | (4u * entry[1])) & 0x1FFu);
+		uint16_t foreHinsi = (uint16_t)(((uint32_t)entry[0] << 1) | ((uint32_t)entry[1] >> 7));
+		uint16_t backHinsi = (uint16_t)((((uint32_t)entry[1] << 2) | ((uint32_t)entry[2] >> 6)) & 0x1FFu);
 
 		if (IwnnCheckHinsiFilter(key, foreHinsi, backHinsi) != 0) {
 			if (key->operation != 2u) {
@@ -2238,18 +2259,22 @@ int IwnnSearchGijiDic(const struct IwnnSearchKey *key, struct IwnnWordStem *stem
 				if (IwnnReadBe16(&dicBytes[32]) != 0) {
 					gijiLen = (uint16_t)IwnnGijiConvertCandBytes(
 						dicBytes, rawStr, byteLen, yomiBuf, sizeof(yomiBuf));
-				} else {
-					gijiLen = byteLen >> 1;
-					if (2u * (uint32_t)(gijiLen + 1u) > sizeof(yomiBuf))
+					if (2u * ((uint32_t)gijiLen + 1u) > sizeof(yomiBuf))
 						continue;
-					for (uint16_t i = 0; i < gijiLen; ++i) {
-						yomiBuf[i] = (uint16_t)(rawStr[0] | (rawStr[1] << 8));
+				} else {
+					uint8_t *dstB = (uint8_t *)(void *)yomiBuf;
+					uint16_t i;
+					gijiLen = byteLen >> 1;
+					if (2u * ((uint32_t)gijiLen + 1u) > sizeof(yomiBuf))
+						continue;
+					for (i = 0; i < gijiLen; ++i) {
+						dstB[0] = rawStr[0];
+						dstB[1] = rawStr[1];
 						rawStr += 2;
+						dstB += 2;
 					}
-					yomiBuf[gijiLen] = 0;
+					*(uint16_t *)(void *)dstB = 0;
 				}
-				if (2u * (uint32_t)(gijiLen + 1u) > sizeof(yomiBuf))
-					continue;
 				reqLen = (uint16_t)sce_paf_wcslen((const wchar_t *)key->reading);
 				if (gijiLen < reqLen || IwnnStrNCmp(key->reading, yomiBuf, (int16_t)reqLen) != 0)
 					continue;
@@ -2257,10 +2282,14 @@ int IwnnSearchGijiDic(const struct IwnnSearchKey *key, struct IwnnWordStem *stem
 			stem->depth = 16;
 			stem->entryOffset = curOff;
 			stem->stemOpFlags = 2;
-			int base = stem->loc.range.minScore;
-			int range = stem->yomiInfo - base;
-			stem->loc.range.score = (uint16_t)(base + ((entry[2] & 0x3F) * range) / 63);
 			mutKey->hinsiFore = savedFore;
+			{
+				const uint8_t *d = (const uint8_t *)stem->dicData;
+				const uint8_t *e = &d[IwnnReadBe32(&d[36]) + curOff];
+				int base = stem->loc.range.minScore;
+				int range = stem->yomiInfo - base;
+				stem->loc.range.score = (uint16_t)(base + ((e[2] & 0x3F) * range) / 63);
+			}
 			return 1;
 		}
 	}
@@ -2343,6 +2372,7 @@ int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord
 		uint16_t backHinsi;
 		int16_t candLen;
 		int16_t freq;
+		uint16_t scaledScore;
 
 		dst->yomiInfo = (uint16_t)yLen;
 		foreHinsi = (uint16_t)((((uint32_t)entry[0] << 1) | ((uint32_t)entry[1] >> 7)) & 0x1FFu);
@@ -2357,10 +2387,11 @@ int IwnnGijiSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dstWord
 		dst->stemInfo |= (uint16_t)candLen;
 
 		freq = (int16_t)(entry[2] & 0x3Fu);
-		dstWord->fzkFlagsLow = 0;
-		dst->dicScoreLow = (uint16_t)(
+		scaledScore = (uint16_t)(
 			((int)freq * ((int)src->yomiInfo - (int)src->loc.range.minScore)) / 63 +
 			(int)src->loc.range.minScore);
+		dstWord->fzkFlagsLow = 0;
+		dst->dicScoreLow = scaledScore;
 		return 1;
 	}
 }
