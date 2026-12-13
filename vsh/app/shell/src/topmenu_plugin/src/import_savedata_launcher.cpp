@@ -29,8 +29,8 @@ static void onImportSavedataFinished(void)
 	paf::thread::RMutex::main_thread_mutex.Lock();
 	paf::Plugin::UnloadAsync("import_savedata_plugin", NULL, NULL);
 	s_importSavedataActive = false;
-	topmenuEndGameHold();
 	topmenuEndBusy();
+	topmenuEndGameHold();
 	paf::thread::RMutex::main_thread_mutex.Unlock();
 }
 

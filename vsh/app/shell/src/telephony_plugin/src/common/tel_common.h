@@ -91,6 +91,14 @@ void telFree(void *ptr);
 paf::string telFormatString(const char *format, ...);
 paf::wstring telFormatWString(const wchar_t *format, ...);
 
+/* Trace output, compiled out of the release build */
+#define TEL_TRACE(...) do { } while (0)
+
+/* Trace setup from a configuration file; the release build reads nothing (SceTelReg
+   3.650.011-CEX: 0x810299E6, 0x81029A2C) */
+void telTraceInitialize(const paf::string &configFile);
+void telTraceTerminate(void);
+
 /* Generic base object with clone and validation interface */
 class TelObject {
 public:

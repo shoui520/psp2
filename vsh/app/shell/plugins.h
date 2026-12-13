@@ -155,11 +155,21 @@ namespace paf { class IDParam; }
 /* what a telephony service method returns: a result code (0x8124E288) */
 class TelephonyResult {
 public:
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg's build calls the constructor and SetCode out of line (0x81027FD8,
+	   0x81027FE8); so does Sony's shell (0x81413118), whose build here still inlines them */
+	TelephonyResult();
+#else
 	TelephonyResult() : m_code(0) {}
+#endif
 	TelephonyResult(int code) : m_code(code) {}
 	~TelephonyResult();
 	int GetCode() const;
+#ifdef TEL_RESULT_OUT_OF_LINE
+	void SetCode(int code);
+#else
 	void SetCode(int code) { m_code = code; }
+#endif
 	bool IsSuccess() const { return m_code == 0; }
 
 private:
@@ -447,6 +457,9 @@ paf::wstring shellFormatText(const wchar_t *format, const wchar_t *first = L"",
 			     const wchar_t *sixth = L"", const wchar_t *seventh = L"",
 			     const wchar_t *eighth = L"", const wchar_t *ninth = L"",
 			     const wchar_t *tenth = L"", const wchar_t *eleventh = L"");
+
+paf::string shellFormatNumber(paf::string numText, int languageCode, paf::string countryCode);
+paf::string shellFormatNumber(int value, int languageCode, const paf::string &countryCode);
 
 /*
  * PLACEHOLDER name: an RTC tick as the shell shows it, its date in the system's format and its
