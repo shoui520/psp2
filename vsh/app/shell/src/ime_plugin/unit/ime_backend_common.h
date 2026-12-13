@@ -64,23 +64,6 @@ public:
 	ImeBackendCandidateStore m_candStore;
 };
 
-
-static inline int ImeCalcDicModeForInputType(SceUInt32 inputType, bool checkBackend10,
-					     int backendId)
-{
-	if (inputType > 4) {
-		if (inputType <= 5)
-			return 45;
-		return 15;
-	}
-	if (inputType > 3) {
-		if (checkBackend10 && backendId == 10)
-			return 29;
-		return 31;
-	}
-	return 15;
-}
-
 ImeFuzzyCharFilter *ImeCreateFuzzyFilter(int layoutMode);
 struct ImeJpKanaConverter;
 

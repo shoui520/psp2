@@ -191,9 +191,9 @@ bool ImeLatinFuzzyFilter::AddPair(uint16_t fromCh, uint16_t toCh)
 	uint16_t *pairBuf = ImeAllocPodArray<uint16_t>(4, ImeGetHeap());
 	m_table.from[m_table.count] = pairBuf;
 	m_table.to[m_table.count] = pairBuf + 2;
-	pairBuf[0] = static_cast<uint16_t>((fromCh >> 8) | (fromCh << 8));
+	pairBuf[0] = static_cast<uint16_t>(((fromCh >> 8) & 0xFF) | ((fromCh & 0xFF) << 8));
 	pairBuf[1] = 0;
-	pairBuf[2] = static_cast<uint16_t>((toCh >> 8) | (toCh << 8));
+	pairBuf[2] = static_cast<uint16_t>(((toCh >> 8) & 0xFF) | ((toCh & 0xFF) << 8));
 	pairBuf[3] = 0;
 	++m_table.count;
 	return true;
@@ -204,12 +204,14 @@ void ImeLatinFuzzyFilter::AddAccentPairs(uint16_t lastCh)
 	if (lastCh > 0x7Fu)
 		return;
 
-	signed char upperMask = 0;
+	int upperMask = 0;
 	if ((sce_paf_look_ctype_table(lastCh) & 1) != 0)
 		upperMask = 32;
-	signed char lowerCh = static_cast<signed char>(upperMask != 0 ? lastCh + 32 : lastCh);
+	int lowerCh = lastCh;
+	if (upperMask != 0)
+		lowerCh = lastCh + 32;
 	const char *keys = "aceilnosuz";
-	const char *match = sce_paf_strchr(keys, lowerCh);
+	const char *match = sce_paf_strchr(keys, static_cast<signed char>(lowerCh));
 	if (match == NULL)
 		return;
 
@@ -219,7 +221,7 @@ void ImeLatinFuzzyFilter::AddAccentPairs(uint16_t lastCh)
 	};
 	for (const uint16_t *v = variantTables[match - keys]; *v != 0; ++v) {
 		if (upperMask != 0) {
-			uint16_t delta = (*v > 0xFF) ? 1 : static_cast<uint16_t>(upperMask);
+			int delta = (*v > 0xFF) ? 1 : upperMask;
 			AddPair(lastCh, static_cast<uint16_t>(*v - delta));
 		} else {
 			AddPair(lastCh, *v);
@@ -291,21 +293,21 @@ void ImeCyrillicFuzzyFilter::BuildForPreedit(const ImeString &preedit)
 	if (lastCh < 0x0410 || lastCh > 0x044F)
 		return;
 
+	uint16_t off = static_cast<uint16_t>(lastCh - 0x0400);
 	const char *neighborTables[32] = {
 		"52?A<", ";4LN", ":K0GA", "=H@", "7;61N", ":=0", "E4MN", "IE4",
 		"?@<B", "FQ", "C52", "I>4L1", "0?A8", "53?", "H@;BL", "=0@<8",
 		"3?>8B", "20G<", "@>8L", "F:K", "FQKO", "7J6", "9CD", "K2OA",
 		"3I>", "H7;", "EM", "CD2OG", ">;B1", "J6", "461", "DKG"
 	};
-	uint16_t off = static_cast<uint16_t>(lastCh - 0x0400);
 	const char *neighbors;
 	int caseOffset;
-	if (off <= 47) {
-		neighbors = neighborTables[off - 16];
-		caseOffset = 32;
-	} else {
+	if (off > 47) {
 		neighbors = neighborTables[off - 48];
 		caseOffset = 0;
+	} else {
+		neighbors = neighborTables[off - 16];
+		caseOffset = 32;
 	}
 	uint16_t baseCh = static_cast<uint16_t>(off + 0x0400);
 	for (const char *p = neighbors; *p != 0; ++p) {

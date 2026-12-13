@@ -5,15 +5,8 @@ namespace {
 } // namespace
 
 ImeChineseBackend::ImeChineseBackend(int backendId)
-	: m_maxCand(100),
-	  m_isPredictionReady(false),
-	  m_hasConfirmed(false),
-	  m_caret(0),
-	  m_directMode(0),
-	  m_backendId(backendId),
+	: m_backendId(backendId),
 	  m_dic(NULL),
-	  m_candStage(0),
-	  m_candCount(0),
 	  m_mutex("SceImeChineseBackendUnit", 0)
 {
 }
@@ -24,7 +17,7 @@ ImeChineseBackend::~ImeChineseBackend()
 
 void ImeChineseBackend::OpenBackend()
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
 	m_maxCand = 100;
 	m_hasConfirmed = false;
 	m_isPredictionReady = false;
@@ -35,10 +28,23 @@ void ImeChineseBackend::OpenBackend()
 	SceUInt32 inputType = m_framework->GetInputType();
 	m_directMode = (inputType > 3 && inputType <= 5) ? 1 : 0;
 
-	int dicId = MapBackendToDicId(m_backendId);
-	int dicMode = ImeCalcDicModeForInputType(m_framework->GetInputType(), false, m_backendId);
-	m_framework->LoadUnitDictionary(&m_dic, dicId, 63, dicMode);
-	m_mutex.Unlock();
+	switch (m_framework->GetInputType()) {
+	case 4: {
+		int dicId = MapBackendToDicId(m_backendId);
+		m_framework->LoadUnitDictionary(&m_dic, dicId, 63, 29);
+		break;
+	}
+	case 5: {
+		int dicId = MapBackendToDicId(m_backendId);
+		m_framework->LoadUnitDictionary(&m_dic, dicId, 63, 45);
+		break;
+	}
+	default: {
+		int dicId = MapBackendToDicId(m_backendId);
+		m_framework->LoadUnitDictionary(&m_dic, dicId, 63, 15);
+		break;
+	}
+	}
 }
 
 void ImeChineseBackend::CloseBackend()
@@ -55,60 +61,63 @@ void ImeChineseBackend::CloseBackend()
 }
 
 void ImeChineseBackend::OnKeyChar(uint16_t ch)
-	{
-		m_mutex.Lock();
-		if (m_dic == NULL ||
-		    (m_directMode == 1 && m_framework->GetInputType() != 5 &&
-		     m_framework->GetInputType() != 4)) {
-			m_framework->OnInsertChar(ch);
-			m_mutex.Unlock();
-			return;
-		}
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL ||
+	    (m_directMode == 1 && m_framework->GetInputType() != 5 &&
+	     m_framework->GetInputType() != 4)) {
+		m_framework->OnInsertChar(ch);
+		return;
+	}
 
-		if (ch == '.' && m_directMode == 1 &&
-		    (m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4)) {
-			ImeString *fwPreedit = m_framework->GetPreedit();
-			if (!fwPreedit->IsEmpty()) {
-				int tailLen = static_cast<int>(m_preedit.Length()) - m_caret;
-				m_framework->CommitCurrent();
-				if (tailLen == 0) {
-					m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
-					m_hasConfirmed = true;
-				}
-				m_preedit.Truncate();
-				m_caret = 0;
-			}
-		}
-
-		if (ch == ' ' && (m_directMode == 1 || (m_directMode == 0 && !m_preedit.IsEmpty()))) {
+	if (ch == '.' && m_directMode == 1 &&
+	    (m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4)) {
+		if (!m_framework->GetPreedit()->IsEmpty()) {
 			int tailLen = static_cast<int>(m_preedit.Length()) - m_caret;
 			m_framework->CommitCurrent();
-			if (tailLen == 0 && m_directMode == 1) {
+			if (tailLen == 0) {
 				m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
 				m_hasConfirmed = true;
 			}
 			m_preedit.Truncate();
 			m_caret = 0;
-			m_framework->OnInsertChar(ch);
-			m_mutex.Unlock();
-			return;
 		}
+	}
 
-		if (m_framework->QueryState(1) == 0 && m_directMode == 1) {
-			m_framework->OnInsertChar(ch);
-			m_preedit.Truncate();
-			m_caret = 0;
-		} else if (m_directMode == 1) {
-			if (m_preedit.Length() >= 30u) {
-				m_mutex.Unlock();
-				return;
-			}
-			m_preedit.InsertChar(m_caret, ch);
-			++m_caret;
-		} else if ((m_backendId == 16 || m_backendId == 17) ? !IsStroke4AlnumKey(ch) :
-			   (m_backendId == 20 ? !IsPinYin6AlnumKey(ch) :
-			    (m_backendId == 18 ? !IsBopomofoOrTone(ch) :
-			     (m_backendId == 19 ? !IsCangjieKey(ch) : true)))) {
+	if (ch == ' ' && (m_directMode == 1 || (m_directMode == 0 && m_preedit.IsEmpty()))) {
+		int tailLen = static_cast<int>(m_preedit.Length()) - m_caret;
+		m_framework->CommitCurrent();
+		if (tailLen == 0 && m_directMode == 1) {
+			m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
+			m_hasConfirmed = true;
+		}
+		m_preedit.Truncate();
+		m_caret = 0;
+		m_framework->OnInsertChar(ch);
+		return;
+	}
+
+	if (!m_framework->QueryState(1) && m_directMode == 1) {
+		m_framework->OnInsertChar(ch);
+		m_preedit.Truncate();
+		m_caret = 0;
+	} else if (m_directMode == 1) {
+		if (m_preedit.Length() >= 30u)
+			return;
+		m_preedit.InsertChar(m_caret, ch);
+		++m_caret;
+	} else {
+		bool allowed = false;
+		if ((m_backendId == 16 || m_backendId == 17) && IsStroke4AlnumKey(ch))
+			allowed = true;
+		else if (m_backendId == 20 && IsPinYin6AlnumKey(ch))
+			allowed = true;
+		else if (m_backendId == 18 && IsBopomofoOrTone(ch))
+			allowed = true;
+		else if (m_backendId == 19 && IsCangjieKey(ch))
+			allowed = true;
+
+		if (!allowed) {
 			uint32_t preLen = m_preedit.Length();
 			m_framework->SetPreedit(m_preedit.Data());
 			m_framework->CommitCurrent();
@@ -140,31 +149,29 @@ void ImeChineseBackend::OnKeyChar(uint16_t ch)
 				++m_caret;
 			}
 		}
-
-		m_isPredictionReady = true;
-		m_framework->SetPreeditCaret(m_preedit.Data(), m_caret);
-		m_mutex.Unlock();
 	}
+
+	m_isPredictionReady = true;
+	m_framework->SetPreeditCaret(m_preedit.Data(), m_caret);
+}
 
 void ImeChineseBackend::OnEnterKey()
-	{
-		m_mutex.Lock();
-		ImeString emptyCheck(30);
-		ImeString *fwPreedit = m_framework->GetPreedit();
-		if (!fwPreedit->IsEmpty()) {
-			m_framework->CommitCurrent();
-			if (m_directMode == 1) {
-				m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
-				m_hasConfirmed = true;
-			}
-			m_preedit.Truncate();
-			m_caret = 0;
-			m_isPredictionReady = true;
-		} else {
-			m_framework->OnEnterKey();
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	ImeString emptyCheck(30);
+	if (!m_framework->GetPreedit()->IsEmpty()) {
+		m_framework->CommitCurrent();
+		if (m_directMode == 1) {
+			m_dic->LearnWord(m_preedit, m_preedit, m_hasConfirmed);
+			m_hasConfirmed = true;
 		}
-		m_mutex.Unlock();
+		m_preedit.Truncate();
+		m_caret = 0;
+		m_isPredictionReady = true;
+	} else {
+		m_framework->OnEnterKey();
 	}
+}
 
 void ImeChineseBackend::SetDirectMode(int mode)
 	{
@@ -212,41 +219,37 @@ void ImeChineseBackend::OnAbort()
 	}
 
 void ImeChineseBackend::OnCaretMove(int dir)
-	{
-		m_mutex.Lock();
-		if (dir <= 0) {
-			if (dir >= 0) {
-				if (!m_framework->GetPreedit()->IsEmpty()) {
-					if (--m_caret < 0)
-						m_caret = 0;
-					m_framework->SetPreeditCaret(m_preedit.Data(), m_caret);
-					if (m_directMode == 0)
-						m_isPredictionReady = true;
-					m_mutex.Unlock();
-					return;
-				}
-				m_hasConfirmed = false;
-			}
-			ForwardCaretMove(dir);
-		} else if (dir <= 1) {
-			if (!m_framework->GetPreedit()->IsEmpty()) {
-				++m_caret;
-				uint32_t fwLen = m_framework->GetPreedit()->Length();
-				if (static_cast<uint32_t>(m_caret) > fwLen)
-					m_caret = static_cast<int>(m_framework->GetPreedit()->Length());
-				m_framework->SetPreeditCaret(m_preedit.Data(), m_caret);
-				if (m_directMode == 0)
-					m_isPredictionReady = true;
-				m_mutex.Unlock();
-				return;
-			}
-			m_hasConfirmed = false;
-			ForwardCaretMove(dir);
-		} else {
-			ForwardCaretMove(dir);
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	switch (dir) {
+	case 0:
+		if (!m_framework->GetPreedit()->IsEmpty()) {
+			if (--m_caret < 0)
+				m_caret = 0;
+			m_framework->SetPreeditCaret(m_preedit.Data(), m_caret);
+			if (m_directMode == 0)
+				m_isPredictionReady = true;
+			return;
 		}
-		m_mutex.Unlock();
+		m_hasConfirmed = false;
+		break;
+	case 1:
+		if (!m_framework->GetPreedit()->IsEmpty()) {
+			++m_caret;
+			if (static_cast<uint32_t>(m_caret) > m_framework->GetPreedit()->Length())
+				m_caret = static_cast<int>(m_framework->GetPreedit()->Length());
+			m_framework->SetPreeditCaret(m_preedit.Data(), m_caret);
+			if (m_directMode == 0)
+				m_isPredictionReady = true;
+			return;
+		}
+		m_hasConfirmed = false;
+		break;
+	default:
+		break;
 	}
+	ForwardCaretMove(dir);
+}
 
 void ImeChineseBackend::OnBackspace()
 	{
@@ -365,87 +368,91 @@ int ImeChineseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 	}
 
 int ImeChineseBackend::StartPrediction()
-	{
-		m_mutex.Lock();
-		if (m_dic == NULL) {
-			m_mutex.Unlock();
-			return IME_BACKEND_ERR_NOT_READY;
-		}
-		m_isPredictionReady = false;
-		m_candStore.ResetCursor();
-		ImeString lookupStr(30);
-		lookupStr.Assign(m_preedit.Data());
-		if (m_directMode == 0)
-			lookupStr.EraseRange(static_cast<uint32_t>(m_caret),
-					     lookupStr.Length() - static_cast<uint32_t>(m_caret));
-		lookupStr.Equals(m_preedit.Data());
-		m_dic->BeginLookup(lookupStr);
-		m_framework->QueryState(1);
-		m_dic->SetSearchType(0);
-		if (m_hasConfirmed || !lookupStr.IsEmpty())
-			m_candStage = 0;
-		else
-			m_candStage = 2;
-		m_candCount = 0;
-		m_mutex.Unlock();
-		return 0;
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL)
+		return IME_BACKEND_ERR_NOT_READY;
+	m_isPredictionReady = false;
+	m_candStore.ResetCursor();
+	ImeString lookupStr(30);
+	lookupStr.Assign(m_preedit.Data());
+	if (m_directMode == 0) {
+		lookupStr.EraseRange(static_cast<uint32_t>(m_caret),
+				     lookupStr.Length() - static_cast<uint32_t>(m_caret));
 	}
+	bool isFullPreedit = lookupStr.Equals(m_preedit.Data());
+	m_dic->BeginLookup(lookupStr);
+	if (m_framework->QueryState(1)) {
+		uint16_t searchType = isFullPreedit ? 0x303 : 0x18;
+		if (!m_hasConfirmed) {
+			searchType &= ~0x200;
+			searchType &= ~0x100;
+		}
+		m_dic->SetSearchType(searchType);
+	} else {
+		m_dic->SetSearchType(0x19);
+	}
+	if (m_hasConfirmed || !lookupStr.IsEmpty())
+		m_candStage = 0;
+	else
+		m_candStage = 2;
+	m_candCount = 0;
+	return 0;
+}
 
 int ImeChineseBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
-	{
-		m_mutex.Lock();
-		if (m_dic == NULL) {
-			m_mutex.Unlock();
-			return IME_BACKEND_ERR_NOT_READY;
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL)
+		return IME_BACKEND_ERR_NOT_READY;
+	ImeString candStr(41);
+	if (m_candStage == 0) {
+		IwnnWordResult *slot = m_candStore.NextSlot();
+		if (slot == NULL)
+			return IME_BACKEND_ERR_NO_CAND;
+		if (m_dic->NextCandidate(slot, &candStr, true) > 0) {
+			m_candStore.Advance();
+		} else if (m_preedit.IsEmpty()) {
+			m_candStage = 2;
+		} else if (m_candCount != 0) {
+			m_candStage = 1;
+		} else {
+			m_candStage = 2;
 		}
-		ImeString candStr(41);
 		if (m_candStage == 0) {
-			IwnnWordResult *slot = m_candStore.NextSlot();
-			if (slot == NULL) {
-				m_mutex.Unlock();
-				return IME_BACKEND_ERR_NO_CAND;
-			}
-			if (m_dic->NextCandidate(slot, &candStr, true) > 0) {
-				m_candStore.Advance();
-			} else if (!m_preedit.IsEmpty()) {
-				m_candStage = 2;
-			} else if (m_candCount != 0) {
+			outEntry->extra = reinterpret_cast<uint32_t>(slot);
+			outEntry->text.Assign(candStr.Data());
+			uint16_t cnt = ++m_candCount;
+			if (static_cast<int>(m_maxCand) - 1 == cnt)
 				m_candStage = 1;
-			} else {
-				m_candStage = 2;
-			}
-			if (m_candStage == 0) {
-				outEntry->extra = reinterpret_cast<uint32_t>(slot);
-				outEntry->text.Assign(candStr.Data());
-				if (++m_candCount == static_cast<uint16_t>(m_maxCand - 1u))
-					m_candStage = 1;
-				m_mutex.Unlock();
-				return 0;
-			}
+			return 0;
 		}
+	}
 
-		if (m_candStage == 1) {
-			outEntry->extra = 0;
-			ImeString tailStr(m_preedit);
-			if (m_directMode == 0) {
-				int subLen = static_cast<int>(m_preedit.Length()) - m_caret;
-				tailStr.EraseRange(static_cast<uint32_t>(m_caret),
-						   static_cast<uint32_t>(subLen));
-			}
-			if (!tailStr.IsEmpty()) {
-				outEntry->text.Assign(tailStr.Data());
-				++m_candCount;
-				m_candStage = 2;
-				m_mutex.Unlock();
-				return 0;
-			}
-			m_candStage = 2;
-		} else if (m_candStage != 2) {
-			m_candStage = 2;
+	switch (m_candStage) {
+	case 1: {
+		outEntry->extra = 0;
+		ImeString tailStr(m_preedit);
+		if (m_directMode == 0) {
+			tailStr.EraseRange(static_cast<uint32_t>(m_caret),
+					   m_preedit.Length() - static_cast<uint32_t>(m_caret));
 		}
-		m_mutex.Unlock();
+		if (tailStr.IsEmpty()) {
+			m_candStage = 2;
+			return IME_BACKEND_ERR_NO_CAND;
+		}
+		outEntry->text.Assign(tailStr.Data());
+		++m_candCount;
+		m_candStage = 2;
+		return 0;
+	}
+	case 2:
+		return IME_BACKEND_ERR_NO_CAND;
+	default:
+		m_candStage = 2;
 		return IME_BACKEND_ERR_NO_CAND;
 	}
+}
 
 void ImeChineseBackend::OnDeadKeyCompose(const uint16_t *str)
 	{
@@ -467,10 +474,25 @@ bool ImeChineseBackend::IsZhuyinToneOrSpace(uint16_t ch) const
 	case 17:
 		return ch >= '1' && ch <= '4';
 	case 18:
-		return ch == ' ' || ch == 0x02C7 || ch == 0x02CA ||
-		       ch == 0x02CB || ch == 0x02D9;
+		switch (ch) {
+		case ' ':
+		case 0x02C7:
+		case 0x02CA:
+		case 0x02CB:
+		case 0x02D9:
+			return true;
+		default:
+			return false;
+		}
+	case 19:
+		return false;
 	case 20:
-		return ch >= '1' && ch <= '6';
+		switch (ch) {
+		case '1': case '2': case '3': case '4': case '5': case '6':
+			return true;
+		default:
+			return false;
+		}
 	default:
 		return false;
 	}
@@ -493,25 +515,20 @@ bool ImeChineseBackend::IsCangjieKey(uint16_t ch) const
 
 bool ImeChineseBackend::IsBopomofoOrTone(uint16_t ch) const
 {
-	if (ch <= 0x02C6u)
-		return ch == ' ';
-	if (ch <= 0x3104u) {
-		if (ch <= 0x02D9u) {
-			switch (ch) {
-			case 0x02C7:
-			case 0x02CA:
-			case 0x02CB:
-			case 0x02D9:
-				return true;
-			default:
-				return false;
-			}
-		}
+	switch (ch) {
+	case ' ':
+	case 0x02C7: case 0x02CA: case 0x02CB: case 0x02D9:
+	case 0x3105: case 0x3106: case 0x3107: case 0x3108: case 0x3109: case 0x310A:
+	case 0x310B: case 0x310C: case 0x310D: case 0x310E: case 0x310F: case 0x3110:
+	case 0x3111: case 0x3112: case 0x3113: case 0x3114: case 0x3115: case 0x3116:
+	case 0x3117: case 0x3118: case 0x3119: case 0x311A: case 0x311B: case 0x311C:
+	case 0x311D: case 0x311E: case 0x311F: case 0x3120: case 0x3121: case 0x3122:
+	case 0x3123: case 0x3124: case 0x3125: case 0x3126: case 0x3127: case 0x3128:
+	case 0x3129:
+		return true;
+	default:
 		return false;
 	}
-	if (ch <= 0x3129u)
-		return true;
-	return false;
 }
 
 __attribute__((noinline))

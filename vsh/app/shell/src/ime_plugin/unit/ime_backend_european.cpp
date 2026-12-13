@@ -18,33 +18,53 @@ ImeEuropeanBackend::~ImeEuropeanBackend()
 
 void ImeEuropeanBackend::OpenBackend()
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
 	m_autoCapsNext = (m_framework->GetInputType() == 0);
 	m_isPredictionReady = false;
 
-	if (m_framework->QueryState(1) == 0) {
+	if (!m_framework->QueryState(1)) {
 		m_dic = NULL;
-		m_mutex.Unlock();
 		return;
 	}
 
 	m_candStore.Allocate();
-	int dicId = MapBackendToDicId(m_backendId);
-	int dicMode = ImeCalcDicModeForInputType(m_framework->GetInputType(), true, m_backendId);
-	m_framework->LoadUnitDictionary(&m_dic, dicId, 191, dicMode);
-
-	int layoutMode = -1;
-	if (m_mode <= 1) {
-		if (m_mode >= 0)
-			layoutMode = (m_mode <= 0) ? 0 : 2;
-	} else if (m_mode <= 2) {
-		layoutMode = 1;
-	} else if (m_mode <= 3) {
-		layoutMode = 3;
+	switch (m_framework->GetInputType()) {
+	case 4: {
+		int dicId = MapBackendToDicId(m_backendId);
+		int dicMode = (m_backendId == 10) ? 29 : 31;
+		m_framework->LoadUnitDictionary(&m_dic, dicId, 191, dicMode);
+		break;
 	}
-	if (layoutMode >= 0)
-		m_charFilter = ImeCreateFuzzyFilter(layoutMode);
-	m_mutex.Unlock();
+	case 5: {
+		int dicId = MapBackendToDicId(m_backendId);
+		m_framework->LoadUnitDictionary(&m_dic, dicId, 191, 45);
+		break;
+	}
+	default: {
+		int dicId = MapBackendToDicId(m_backendId);
+		m_framework->LoadUnitDictionary(&m_dic, dicId, 191, 15);
+		break;
+	}
+	}
+
+	int layoutMode;
+	switch (m_mode) {
+	case 0:
+		layoutMode = 0;
+		break;
+	case 1:
+		layoutMode = 2;
+		break;
+	case 2:
+		layoutMode = 1;
+		break;
+	case 3:
+		layoutMode = 3;
+		break;
+	default:
+		return;
+	}
+	m_charFilter = ImeCreateFuzzyFilter(layoutMode);
 }
 
 void ImeEuropeanBackend::CloseBackend()
@@ -60,29 +80,26 @@ void ImeEuropeanBackend::CloseBackend()
 }
 
 void ImeEuropeanBackend::OnKeyChar(uint16_t ch)
-	{
-		m_mutex.Lock();
-		if (ch == ' ') {
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (ch == ' ') {
+		if (!m_framework->GetPreedit()->IsEmpty()) {
 			ImeString *preedit = m_framework->GetPreedit();
-			if (!preedit->IsEmpty()) {
-				preedit = m_framework->GetPreedit();
-				if (m_dic != NULL) {
-					m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
-					m_hasConfirmed = true;
-				}
-				m_framework->CommitCurrent();
-				m_isPredictionReady = true;
-			} else {
-				m_isPredictionReady = false;
+			if (m_dic != NULL) {
+				m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
+				m_hasConfirmed = true;
 			}
-			m_framework->OnInsertChar(ch);
-			m_hasAutoSpace = false;
-			m_mutex.Unlock();
-			return;
+			m_framework->CommitCurrent();
+			m_isPredictionReady = true;
+		} else {
+			m_isPredictionReady = false;
 		}
+		m_framework->OnInsertChar(ch);
+		m_hasAutoSpace = false;
+	} else {
 		ProcessNonSpaceKeyChar(ch);
-		m_mutex.Unlock();
 	}
+}
 
 void ImeEuropeanBackend::OnEnterKey()
 	{
@@ -139,17 +156,15 @@ void ImeEuropeanBackend::OnAbort()
 	}
 
 void ImeEuropeanBackend::OnCaretMove(int dir)
-	{
-		m_mutex.Lock();
-		ForwardCaretMove(dir);
-		m_hasAutoSpace = false;
-		ImeString *preedit = m_framework->GetPreedit();
-		if (preedit->IsEmpty()) {
-			m_hasConfirmed = false;
-			m_isPredictionReady = false;
-		}
-		m_mutex.Unlock();
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	ForwardCaretMove(dir);
+	m_hasAutoSpace = false;
+	if (m_framework->GetPreedit()->IsEmpty()) {
+		m_hasConfirmed = false;
+		m_isPredictionReady = false;
 	}
+}
 
 void ImeEuropeanBackend::OnBackspace()
 	{
@@ -167,24 +182,21 @@ void ImeEuropeanBackend::OnBackspace()
 	}
 
 void ImeEuropeanBackend::OnDelete()
-	{
-		m_mutex.Lock();
-		ImeString *preedit = m_framework->GetPreedit();
-		if (!preedit->IsEmpty()) {
-			m_framework->OnDelete();
-			m_isPredictionReady = true;
-			preedit = m_framework->GetPreedit();
-			if (preedit->IsEmpty()) {
-				m_isPredictionReady = false;
-				m_hasConfirmed = false;
-			}
-		} else {
-			m_framework->OnDelete();
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (!m_framework->GetPreedit()->IsEmpty()) {
+		m_framework->OnDelete();
+		m_isPredictionReady = true;
+		if (m_framework->GetPreedit()->IsEmpty()) {
 			m_isPredictionReady = false;
 			m_hasConfirmed = false;
 		}
-		m_mutex.Unlock();
+	} else {
+		m_framework->OnDelete();
+		m_isPredictionReady = false;
+		m_hasConfirmed = false;
 	}
+}
 
 void ImeEuropeanBackend::OnDeleteToStart()
 	{
@@ -224,16 +236,16 @@ void ImeEuropeanBackend::OnClear()
 	}
 
 bool ImeEuropeanBackend::IsPredictionReady()
-	{
-		m_mutex.Lock();
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_isPredictionReady) {
 		bool ready = false;
-		if (m_isPredictionReady && !m_framework->IsKeyInputActive() &&
-		    m_framework->QueryState(1) != 0) {
-			ready = true;
-		}
-		m_mutex.Unlock();
+		if (!m_framework->IsKeyInputActive())
+			ready = m_framework->QueryState(1);
 		return ready;
 	}
+	return false;
+}
 
 int ImeEuropeanBackend::SetDictionaryLanguage(int langCode)
 	{
@@ -269,44 +281,35 @@ int ImeEuropeanBackend::SelectCandidate(const ImeCandidateEntry *entry)
 	}
 
 int ImeEuropeanBackend::StartPrediction()
-	{
-		m_mutex.Lock();
-		if (m_dic == NULL) {
-			m_mutex.Unlock();
-			return IME_BACKEND_ERR_NOT_READY;
-		}
-		m_isPredictionReady = false;
-		m_candStore.ResetCursor();
-		ImeString *preedit = m_framework->GetPreedit();
-		m_dic->BeginLookup(*preedit);
-		if (m_charFilter != NULL) {
-			preedit = m_framework->GetPreedit();
-			m_charFilter->BuildForPreedit(*preedit);
-			m_dic->SetStatusCallback(m_charFilter);
-		}
-		m_mutex.Unlock();
-		return 0;
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL)
+		return IME_BACKEND_ERR_NOT_READY;
+	m_isPredictionReady = false;
+	m_candStore.ResetCursor();
+	m_dic->BeginLookup(*m_framework->GetPreedit());
+	if (m_charFilter != NULL) {
+		m_charFilter->BuildForPreedit(*m_framework->GetPreedit());
+		m_dic->SetStatusCallback(m_charFilter);
 	}
+	return 0;
+}
 
 int ImeEuropeanBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
-	{
-		m_mutex.Lock();
-		if (m_dic == NULL) {
-			m_mutex.Unlock();
-			return IME_BACKEND_ERR_NOT_READY;
-		}
-		ImeString candStr(41);
-		IwnnWordResult *slot = m_candStore.NextSlot();
-		if (slot != NULL && m_dic->NextCandidate(slot, &candStr, true) > 0) {
-			outEntry->extra = reinterpret_cast<uint32_t>(slot);
-			outEntry->text.Assign(candStr.Data());
-			m_candStore.Advance();
-			m_mutex.Unlock();
-			return 0;
-		}
-		m_mutex.Unlock();
-		return IME_BACKEND_ERR_NO_CAND;
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL)
+		return IME_BACKEND_ERR_NOT_READY;
+	ImeString candStr(41);
+	IwnnWordResult *slot = m_candStore.NextSlot();
+	if (slot != NULL && m_dic->NextCandidate(slot, &candStr, true) > 0) {
+		outEntry->extra = reinterpret_cast<uint32_t>(slot);
+		outEntry->text.Assign(candStr.Data());
+		m_candStore.Advance();
+		return 0;
 	}
+	return IME_BACKEND_ERR_NO_CAND;
+}
 
 void ImeEuropeanBackend::OnDeadKeyCompose(const uint16_t *str)
 	{
@@ -322,47 +325,40 @@ void ImeEuropeanBackend::OnDeadKeyCompose(const uint16_t *str)
 	}
 
 void ImeEuropeanBackend::ProcessNonSpaceKeyChar(uint16_t ch)
-	{
-		SceUInt32 inputType = m_framework->GetInputType();
-		if (ch != '.' || (inputType != 5 && inputType != 4)) {
-			if ((ch == '.' || ch == ',' || ch == '!' || ch == '?') && m_hasAutoSpace) {
-				m_framework->OnSpace();
-				m_framework->OnInsertChar(ch);
-			} else if (ch == '.' || ch == ',' || ch == '!' || ch == '?') {
-				ImeString *preedit = m_framework->GetPreedit();
-				if (!preedit->IsEmpty()) {
-					preedit = m_framework->GetPreedit();
-					if (m_dic != NULL) {
-						m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
-						m_hasConfirmed = true;
-					}
-					m_framework->CommitCurrent();
-				}
-				m_framework->OnInsertChar(ch);
-			} else if (!m_framework->IsKeyInputActive() &&
-				   m_framework->QueryState(1) != 0) {
-				m_framework->InsertPreeditChar(ch, 2);
-			} else {
-				m_framework->OnInsertChar(ch);
-			}
-		} else {
+{
+	if (ch == '.' && (m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4)) {
+		if (!m_framework->GetPreedit()->IsEmpty()) {
 			ImeString *preedit = m_framework->GetPreedit();
-			if (!preedit->IsEmpty()) {
-				preedit = m_framework->GetPreedit();
-				if (m_dic != NULL) {
-					m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
-					m_hasConfirmed = true;
-				}
-				m_framework->CommitCurrent();
-				m_framework->InsertPreeditChar(ch, 0);
-			} else if (!m_framework->IsKeyInputActive() &&
-				   m_framework->QueryState(1) != 0) {
-				m_framework->InsertPreeditChar(ch, 2);
-			} else {
-				m_framework->OnInsertChar(ch);
+			if (m_dic != NULL) {
+				m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
+				m_hasConfirmed = true;
 			}
+			m_framework->CommitCurrent();
+			m_framework->InsertPreeditChar(ch, 0);
+		} else if (!m_framework->IsKeyInputActive() && m_framework->QueryState(1)) {
+			m_framework->InsertPreeditChar(ch, 2);
+		} else {
+			m_framework->OnInsertChar(ch);
 		}
-		m_hasAutoSpace = false;
-		if (!m_framework->GetPreedit()->IsEmpty())
-			m_isPredictionReady = true;
+	} else if ((ch == '.' || ch == ',' || ch == '!' || ch == '?') && m_hasAutoSpace) {
+		m_framework->OnSpace();
+		m_framework->OnInsertChar(ch);
+	} else if (ch == '.' || ch == ',' || ch == '!' || ch == '?') {
+		if (!m_framework->GetPreedit()->IsEmpty()) {
+			ImeString *preedit = m_framework->GetPreedit();
+			if (m_dic != NULL) {
+				m_dic->LearnWord(*preedit, *preedit, m_hasConfirmed);
+				m_hasConfirmed = true;
+			}
+			m_framework->CommitCurrent();
+		}
+		m_framework->OnInsertChar(ch);
+	} else if (!m_framework->IsKeyInputActive() && m_framework->QueryState(1)) {
+		m_framework->InsertPreeditChar(ch, 2);
+	} else {
+		m_framework->OnInsertChar(ch);
 	}
+	m_hasAutoSpace = false;
+	if (!m_framework->GetPreedit()->IsEmpty())
+		m_isPredictionReady = true;
+}

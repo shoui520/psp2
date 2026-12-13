@@ -7,115 +7,6 @@ namespace {
 static const uint16_t kSmallTsuStr[2] = { 0x3063, 0 };
 static const uint16_t kSokuonOrNStr[2] = { 0x3093, 0 };
 
-static const uint16_t kHalfAsciiPun[34] = {
-	'!', '"', '#', '$', '%', '&', '\'', '(', ')', '=', '~', '|', '^', '\\',
-	'@', '`', '[', ']', '{', '}', ';', ':', '+', '*', '<', '>', 0xFF65, '?',
-	'_', '-', ',', '.', '/', 0
-};
-
-static const uint16_t kFullAsciiPun[34] = {
-	0xFF01, 0x201D, 0xFF03, 0xFF04, 0xFF05, 0xFF06, 0x2019, 0xFF08, 0xFF09, 0xFF1D,
-	0xFF5E, 0xFF5C, 0xFF3E, 0xFFE5, 0xFF20, 0xFF40, 0x300C, 0x300D, 0xFF5B, 0xFF5D,
-	0xFF1B, 0xFF1A, 0xFF0B, 0xFF0A, 0xFF1C, 0xFF1E, 0x30FB, 0xFF1F, 0xFF3F, 0xFF0D,
-	0xFF0C, 0xFF0E, 0xFF0F, 0
-};
-
-static uint16_t HiraToHalfKana(uint16_t ch, uint16_t *outModifier)
-{
-	*outModifier = 0;
-	switch (ch) {
-	case 0x3041: return 0xFF67;
-	case 0x3042: return 0xFF71;
-	case 0x3043: return 0xFF68;
-	case 0x3044: return 0xFF72;
-	case 0x3045: return 0xFF69;
-	case 0x3046: return 0xFF73;
-	case 0x3047: return 0xFF6A;
-	case 0x3048: return 0xFF74;
-	case 0x3049: return 0xFF6B;
-	case 0x304A: return 0xFF75;
-	case 0x304B: return 0xFF76;
-	case 0x304C: *outModifier = 0xFF9E; return 0xFF76;
-	case 0x304D: return 0xFF77;
-	case 0x304E: *outModifier = 0xFF9E; return 0xFF77;
-	case 0x304F: return 0xFF78;
-	case 0x3050: *outModifier = 0xFF9E; return 0xFF78;
-	case 0x3051: return 0xFF79;
-	case 0x3052: *outModifier = 0xFF9E; return 0xFF79;
-	case 0x3053: return 0xFF7A;
-	case 0x3054: *outModifier = 0xFF9E; return 0xFF7A;
-	case 0x3055: return 0xFF7B;
-	case 0x3056: *outModifier = 0xFF9E; return 0xFF7B;
-	case 0x3057: return 0xFF7C;
-	case 0x3058: *outModifier = 0xFF9E; return 0xFF7C;
-	case 0x3059: return 0xFF7D;
-	case 0x305A: *outModifier = 0xFF9E; return 0xFF7D;
-	case 0x305B: return 0xFF7E;
-	case 0x305C: *outModifier = 0xFF9E; return 0xFF7E;
-	case 0x305D: return 0xFF7F;
-	case 0x305E: *outModifier = 0xFF9E; return 0xFF7F;
-	case 0x305F: return 0xFF80;
-	case 0x3060: *outModifier = 0xFF9E; return 0xFF80;
-	case 0x3061: return 0xFF81;
-	case 0x3062: *outModifier = 0xFF9E; return 0xFF81;
-	case 0x3063: return 0xFF6F;
-	case 0x3064: return 0xFF82;
-	case 0x3065: *outModifier = 0xFF9E; return 0xFF82;
-	case 0x3066: return 0xFF83;
-	case 0x3067: *outModifier = 0xFF9E; return 0xFF83;
-	case 0x3068: return 0xFF84;
-	case 0x3069: *outModifier = 0xFF9E; return 0xFF84;
-	case 0x306A: return 0xFF85;
-	case 0x306B: return 0xFF86;
-	case 0x306C: return 0xFF87;
-	case 0x306D: return 0xFF88;
-	case 0x306E: return 0xFF89;
-	case 0x306F: return 0xFF8A;
-	case 0x3070: *outModifier = 0xFF9E; return 0xFF8A;
-	case 0x3071: *outModifier = 0xFF9F; return 0xFF8A;
-	case 0x3072: return 0xFF8B;
-	case 0x3073: *outModifier = 0xFF9E; return 0xFF8B;
-	case 0x3074: *outModifier = 0xFF9F; return 0xFF8B;
-	case 0x3075: return 0xFF8C;
-	case 0x3076: *outModifier = 0xFF9E; return 0xFF8C;
-	case 0x3077: *outModifier = 0xFF9F; return 0xFF8C;
-	case 0x3078: return 0xFF8D;
-	case 0x3079: *outModifier = 0xFF9E; return 0xFF8D;
-	case 0x307A: *outModifier = 0xFF9F; return 0xFF8D;
-	case 0x307B: return 0xFF8E;
-	case 0x307C: *outModifier = 0xFF9E; return 0xFF8E;
-	case 0x307D: *outModifier = 0xFF9F; return 0xFF8E;
-	case 0x307E: return 0xFF8F;
-	case 0x307F: return 0xFF90;
-	case 0x3080: return 0xFF91;
-	case 0x3081: return 0xFF92;
-	case 0x3082: return 0xFF93;
-	case 0x3083: return 0xFF6C;
-	case 0x3084: return 0xFF94;
-	case 0x3085: return 0xFF6D;
-	case 0x3086: return 0xFF95;
-	case 0x3087: return 0xFF6E;
-	case 0x3088: return 0xFF96;
-	case 0x3089: return 0xFF97;
-	case 0x308A: return 0xFF98;
-	case 0x308B: return 0xFF99;
-	case 0x308C: return 0xFF9A;
-	case 0x308D: return 0xFF9B;
-	case 0x308E: return 0x308E;
-	case 0x308F: return 0xFF9C;
-	case 0x3090: return 0x3090;
-	case 0x3091: return 0x3091;
-	case 0x3092: return 0xFF66;
-	case 0x3093: return 0xFF9D;
-	case 0x3094:
-	case 0x30F4: *outModifier = 0xFF9E; return 0xFF73;
-	case 0x309B: return 0xFF9E;
-	case 0x309C: return 0xFF9F;
-	case 0x30FC: return 0xFF70;
-	default:     return ch;
-	}
-}
-
 } // namespace
 
 struct ImeJpSegment {
@@ -135,15 +26,20 @@ struct ImeJpKanaConverter {
 	bool romajiEnabled;
 	ImeFrameworkInterface *framework;
 
-	void Init(ImeFrameworkInterface *fw)
+	explicit ImeJpKanaConverter(ImeFrameworkInterface *fw)
+		: cursorSeg(0),
+		  segCount(0),
+		  pendingCaret(0),
+		  romajiEnabled(true),
+		  framework(fw)
 	{
-		cursorSeg = 0;
-		segCount = 0;
-		pendingCaret = 0;
-		pending.Reserve(31);
-		framework = fw;
-		romajiEnabled = true;
 		sce_paf_memset(segments, 0, sizeof(segments));
+		pending.Reserve(31);
+	}
+
+	~ImeJpKanaConverter()
+	{
+		pending.Clear();
 	}
 
 	void ShiftRightForInsert(unsigned int pos)
@@ -173,10 +69,9 @@ struct ImeJpKanaConverter {
 
 	void FlushPendingSegments()
 	{
-		unsigned int pendLen = pending.Length();
-		for (unsigned int i = 0; i < pendLen; ++i)
-			InsertSimpleSegment(static_cast<unsigned int>(cursorSeg) + i,
-					    pending.CharAt(i));
+		const uint16_t *pBuf = pending.Data();
+		for (unsigned int i = 0; i < pending.Length(); ++i)
+			InsertSimpleSegment(static_cast<unsigned int>(cursorSeg) + i, pBuf[i]);
 		cursorSeg = static_cast<uint8_t>(cursorSeg + pendingCaret);
 		pending.Truncate();
 		pendingCaret = 0;
@@ -367,25 +262,28 @@ struct ImeJpKanaConverter {
 	{
 		if (!romajiEnabled)
 			return;
-		if (!pending.IsEmpty())
+		if (pending.Length() != 0u)
 			FlushPendingSegments();
 		if (segCount == 0u)
 			return;
 
-		if (cursorSeg >= segCount ||
-		    sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(segments[cursorSeg].kana), 2) != 1u) {
+		if (sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(segments[cursorSeg].romaji), 2) == 1u ||
+		    segCount <= cursorSeg) {
 			if (cursorSeg != 0u && IsSingleAsciiAlphaSeg(segments[cursorSeg - 1u])) {
 				pending.Assign(segments[cursorSeg - 1u].romaji);
 				pendingCaret = static_cast<uint8_t>(pending.Length());
+				DeleteSegmentAt(cursorSeg - 1u);
 				--cursorSeg;
-				DeleteSegmentAt(cursorSeg);
 				return;
 			}
-		}
-		if (segCount > cursorSeg && IsSingleAsciiAlphaSeg(segments[cursorSeg])) {
-			pending.Assign(segments[cursorSeg].romaji);
-			pendingCaret = 0;
-			DeleteSegmentAt(cursorSeg);
+			if (segCount > cursorSeg &&
+			    sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(segments[cursorSeg].romaji),
+					    reinterpret_cast<const wchar_t *>(segments[cursorSeg].kana), 2) == 0 &&
+			    segments[cursorSeg].romaji[0] >= 'A' && segments[cursorSeg].romaji[0] <= 'z') {
+				pending.Assign(segments[cursorSeg].romaji);
+				pendingCaret = 0;
+				DeleteSegmentAt(cursorSeg);
+			}
 		}
 	}
 
@@ -569,17 +467,28 @@ struct ImeJpKanaConverter {
 
 	__attribute__((noinline)) int MoveCaretTo(unsigned int targetPos)
 	{
-		if (!pending.IsEmpty()) {
+		int oldCaret = 0;
+		for (int i = 0; i < cursorSeg; ++i) {
+			oldCaret += static_cast<int>(sce_paf_wcsnlen(
+				reinterpret_cast<const wchar_t *>(segments[i].kana), 3));
+		}
+		oldCaret += pendingCaret;
+
+		if (pending.Length() != 0u) {
 			int cur = 0;
-			for (int i = 0; i < cursorSeg && i < segCount + 1; ++i) {
+			for (int i = 0; i < segCount + 1; ++i) {
+				if (i == cursorSeg)
+					break;
 				cur += static_cast<int>(sce_paf_wcsnlen(
 					reinterpret_cast<const wchar_t *>(segments[i].kana), 3));
 			}
-			if (static_cast<int>(targetPos) < cur ||
-			    targetPos > static_cast<unsigned int>(cur) + pending.Length()) {
-				unsigned int pLen = pending.Length();
-				for (unsigned int i = 0; i < pLen; ++i)
-					InsertSimpleSegment(cursorSeg++, pending.CharAt(i));
+			if (cur > static_cast<int>(targetPos) ||
+			    static_cast<unsigned int>(cur) + pending.Length() < targetPos) {
+				const uint16_t *pBuf = pending.Data();
+				for (int i = 0; pBuf[i] != 0; ++i) {
+					InsertSimpleSegment(cursorSeg, pBuf[i]);
+					++cursorSeg;
+				}
 				pending.Truncate();
 				pendingCaret = 0;
 			}
@@ -588,12 +497,12 @@ struct ImeJpKanaConverter {
 		int scanPos = 0;
 		for (int i = 0; i < segCount + 1; ++i) {
 			if (i == cursorSeg) {
-				if (static_cast<unsigned int>(scanPos) + pending.Length() >= targetPos) {
+				if (static_cast<unsigned int>(scanPos) +
+				    sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(pending.Data()), 31) >= targetPos) {
 					pendingCaret = static_cast<uint8_t>(targetPos - scanPos);
-					if (pendingCaret > pending.Length())
+					if (pending.Length() < pendingCaret)
 						pendingCaret = static_cast<uint8_t>(pending.Length());
-					NormalizeTrailingAscii();
-					return GetReadingLength();
+					break;
 				}
 				scanPos += static_cast<int>(pending.Length());
 			}
@@ -604,25 +513,38 @@ struct ImeJpKanaConverter {
 			if (static_cast<unsigned int>(scanPos) == targetPos) {
 				if (i + 1 == cursorSeg)
 					pendingCaret = 0;
-				else
+				else if (scanPos <= oldCaret)
 					pendingCaret = 0;
+				else
+					pendingCaret = static_cast<uint8_t>(pending.Length());
 				cursorSeg = static_cast<uint8_t>(i + 1);
-				NormalizeTrailingAscii();
-				return GetReadingLength();
+				break;
 			}
 			if (scanPos > static_cast<int>(targetPos)) {
-				cursorSeg = static_cast<uint8_t>(i);
-				NormalizeTrailingAscii();
-				return GetReadingLength();
+				if (scanPos <= oldCaret)
+					cursorSeg = static_cast<uint8_t>(i);
+				else
+					cursorSeg = static_cast<uint8_t>(i + 1);
+				break;
 			}
 		}
 		NormalizeTrailingAscii();
-		return GetReadingLength();
+		int len = 0;
+		for (int i = 0; i < cursorSeg; ++i) {
+			len += static_cast<int>(sce_paf_wcsnlen(
+				reinterpret_cast<const wchar_t *>(segments[i].kana), 3));
+		}
+		return len + pendingCaret;
 	}
 
 	__attribute__((noinline)) int MoveCaretBy(int delta)
 	{
-		int newPos = GetReadingLength() + delta;
+		int cur = 0;
+		for (int i = 0; i < cursorSeg; ++i) {
+			cur += static_cast<int>(sce_paf_wcsnlen(
+				reinterpret_cast<const wchar_t *>(segments[i].kana), 3));
+		}
+		int newPos = cur + pendingCaret + delta;
 		if (newPos < 0) {
 			newPos = 0;
 		} else {
@@ -639,160 +561,381 @@ struct ImeJpKanaConverter {
 		return MoveCaretTo(static_cast<unsigned int>(newPos));
 	}
 
-	void AppendFullWidthTransformed(ImeString *out, bool includePunctuation) const
+	__attribute__((noinline)) int HiraToHalfKana(uint16_t *dst, const uint16_t *src) const
 	{
-		uint16_t *buf = out->Data();
-		uint32_t len = out->Length();
-		for (uint32_t i = 0; i < len; ++i) {
-			uint16_t c = buf[i];
-			if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
-				buf[i] = static_cast<uint16_t>(c - 288u);
-			} else if (c == '!') {
-				buf[i] = 0xFF01u;
-			} else if (c == '?') {
-				buf[i] = 0xFF1Fu;
-			} else if (includePunctuation) {
-				if (c >= '0' && c <= '9') {
-					buf[i] = static_cast<uint16_t>(c - 288u);
-				} else {
-					for (int k = 0; kCompatFullCheck(kFullAsciiPun, kHalfAsciiPun, &buf[i], k); ++k)
-						;
-				}
-			}
+		int count = 1;
+		switch (*src) {
+		case 0x3041: dst[0] = 0xFF67; break;
+		case 0x3042: dst[0] = 0xFF71; break;
+		case 0x3043: dst[0] = 0xFF68; break;
+		case 0x3044: dst[0] = 0xFF72; break;
+		case 0x3045: dst[0] = 0xFF69; break;
+		case 0x3046: dst[0] = 0xFF73; break;
+		case 0x3047: dst[0] = 0xFF6A; break;
+		case 0x3048: dst[0] = 0xFF74; break;
+		case 0x3049: dst[0] = 0xFF6B; break;
+		case 0x304A: dst[0] = 0xFF75; break;
+		case 0x304B: dst[0] = 0xFF76; break;
+		case 0x304C: dst[0] = 0xFF76; dst[1] = 0xFF9E; count = 2; break;
+		case 0x304D: dst[0] = 0xFF77; break;
+		case 0x304E: dst[0] = 0xFF77; dst[1] = 0xFF9E; count = 2; break;
+		case 0x304F: dst[0] = 0xFF78; break;
+		case 0x3050: dst[0] = 0xFF78; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3051: dst[0] = 0xFF79; break;
+		case 0x3052: dst[0] = 0xFF79; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3053: dst[0] = 0xFF7A; break;
+		case 0x3054: dst[0] = 0xFF7A; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3055: dst[0] = 0xFF7B; break;
+		case 0x3056: dst[0] = 0xFF7B; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3057: dst[0] = 0xFF7C; break;
+		case 0x3058: dst[0] = 0xFF7C; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3059: dst[0] = 0xFF7D; break;
+		case 0x305A: dst[0] = 0xFF7D; dst[1] = 0xFF9E; count = 2; break;
+		case 0x305B: dst[0] = 0xFF7E; break;
+		case 0x305C: dst[0] = 0xFF7E; dst[1] = 0xFF9E; count = 2; break;
+		case 0x305D: dst[0] = 0xFF7F; break;
+		case 0x305E: dst[0] = 0xFF7F; dst[1] = 0xFF9E; count = 2; break;
+		case 0x305F: dst[0] = 0xFF80; break;
+		case 0x3060: dst[0] = 0xFF80; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3061: dst[0] = 0xFF81; break;
+		case 0x3062: dst[0] = 0xFF81; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3063: dst[0] = 0xFF6F; break;
+		case 0x3064: dst[0] = 0xFF82; break;
+		case 0x3065: dst[0] = 0xFF82; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3066: dst[0] = 0xFF83; break;
+		case 0x3067: dst[0] = 0xFF83; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3068: dst[0] = 0xFF84; break;
+		case 0x3069: dst[0] = 0xFF84; dst[1] = 0xFF9E; count = 2; break;
+		case 0x306A: dst[0] = 0xFF85; break;
+		case 0x306B: dst[0] = 0xFF86; break;
+		case 0x306C: dst[0] = 0xFF87; break;
+		case 0x306D: dst[0] = 0xFF88; break;
+		case 0x306E: dst[0] = 0xFF89; break;
+		case 0x306F: dst[0] = 0xFF8A; break;
+		case 0x3070: dst[0] = 0xFF8A; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3071: dst[0] = 0xFF8A; dst[1] = 0xFF9F; count = 2; break;
+		case 0x3072: dst[0] = 0xFF8B; break;
+		case 0x3073: dst[0] = 0xFF8B; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3074: dst[0] = 0xFF8B; dst[1] = 0xFF9F; count = 2; break;
+		case 0x3075: dst[0] = 0xFF8C; break;
+		case 0x3076: dst[0] = 0xFF8C; dst[1] = 0xFF9E; count = 2; break;
+		case 0x3077: dst[0] = 0xFF8C; dst[1] = 0xFF9F; count = 2; break;
+		case 0x3078: dst[0] = 0xFF8D; break;
+		case 0x3079: dst[0] = 0xFF8D; dst[1] = 0xFF9E; count = 2; break;
+		case 0x307A: dst[0] = 0xFF8D; dst[1] = 0xFF9F; count = 2; break;
+		case 0x307B: dst[0] = 0xFF8E; break;
+		case 0x307C: dst[0] = 0xFF8E; dst[1] = 0xFF9E; count = 2; break;
+		case 0x307D: dst[0] = 0xFF8E; dst[1] = 0xFF9F; count = 2; break;
+		case 0x307E: dst[0] = 0xFF8F; break;
+		case 0x307F: dst[0] = 0xFF90; break;
+		case 0x3080: dst[0] = 0xFF91; break;
+		case 0x3081: dst[0] = 0xFF92; break;
+		case 0x3082: dst[0] = 0xFF93; break;
+		case 0x3083: dst[0] = 0xFF6C; break;
+		case 0x3084: dst[0] = 0xFF94; break;
+		case 0x3085: dst[0] = 0xFF6D; break;
+		case 0x3086: dst[0] = 0xFF95; break;
+		case 0x3087: dst[0] = 0xFF6E; break;
+		case 0x3088: dst[0] = 0xFF96; break;
+		case 0x3089: dst[0] = 0xFF97; break;
+		case 0x308A: dst[0] = 0xFF98; break;
+		case 0x308B: dst[0] = 0xFF99; break;
+		case 0x308C: dst[0] = 0xFF9A; break;
+		case 0x308D: dst[0] = 0xFF9B; break;
+		case 0x308E: dst[0] = 0x308E; break;
+		case 0x308F: dst[0] = 0xFF9C; break;
+		case 0x3090: dst[0] = 0x3090; break;
+		case 0x3091: dst[0] = 0x3091; break;
+		case 0x3092: dst[0] = 0xFF66; break;
+		case 0x3093: dst[0] = 0xFF9D; break;
+		case 0x3094:
+		case 0x30F4: dst[0] = 0xFF73; dst[1] = 0xFF9E; count = 2; break;
+		case 0x309B: dst[0] = 0xFF9E; break;
+		case 0x309C: dst[0] = 0xFF9F; break;
+		case 0x30FC: dst[0] = 0xFF70; break;
+		default:     dst[0] = *src; break;
 		}
-	}
-
-	static bool kCompatFullCheck(const uint16_t *full, const uint16_t *half,
-				     uint16_t *slot, int idx)
-	{
-		if (half[idx] == 0)
-			return false;
-		if (half[idx] == *slot) {
-			*slot = full[idx];
-			return false;
-		}
-		return true;
-	}
-
-	void ConvertStringHiraToHalfKana(const ImeString &hira, ImeString *out) const
-	{
-		out->Truncate();
-		uint16_t *outPtr = out->Data();
-		uint32_t outPos = 0;
-		for (uint32_t i = 0; i < hira.Length(); ++i) {
-			uint16_t mod = 0;
-			uint16_t base = HiraToHalfKana(hira.CharAt(i), &mod);
-			outPtr[outPos++] = base;
-			if (mod != 0)
-				outPtr[outPos++] = mod;
-		}
-		outPtr[outPos] = 0;
-	}
-
-	void AppendSegmentsWithPending(ImeString *out, bool useRomajiSource, int sliceMode) const
-	{
-		// sliceMode: 0=all, 1=kanaBeforeCursor, 2=allBeforeCursorWithPending, 3=kanaOnlyAllSegments
-		if (sliceMode == 3) {
-			for (int i = 0; i < segCount; ++i)
-				out->Append(useRomajiSource ? segments[i].romaji : segments[i].kana);
-			return;
-		}
-		if (sliceMode == 1) {
-			int i = 0;
-			for (; i < segCount && i != cursorSeg; ++i)
-				out->Append(useRomajiSource ? segments[i].romaji : segments[i].kana);
-			if (i == cursorSeg && pendingCaret != 0u) {
-				const uint16_t *p = pending.Data();
-				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
-					out->Append(kSokuonOrNStr);
-			}
-			return;
-		}
-		if (sliceMode == 2) {
-			int i = 0;
-			for (; i < segCount; ++i) {
-				if (i == cursorSeg && pendingCaret != 0u) {
-					const uint16_t *p = pending.Data();
-					if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
-						out->Append(kSokuonOrNStr);
-					else
-						out->Append(p);
-				}
-				out->Append(useRomajiSource ? segments[i].romaji : segments[i].kana);
-			}
-			if (i == cursorSeg && pendingCaret != 0u) {
-				const uint16_t *p = pending.Data();
-				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
-					out->Append(kSokuonOrNStr);
-				else
-					out->Append(p);
-			}
-			return;
-		}
-		for (int i = 0; i < segCount; ++i) {
-			if (i == cursorSeg)
-				out->Append(pending.Data());
-			out->Append(useRomajiSource ? segments[i].romaji : segments[i].kana);
-		}
-		if (cursorSeg == segCount)
-			out->Append(pending.Data());
+		return count;
 	}
 
 	int BuildText(ImeString *out, int mode) const
 	{
 		ImeString tmp(90);
+		uint16_t *outBuf = out->Data();
 		out->Truncate();
+
+		const uint16_t halfAsciiPun[34] = {
+			'!', '"', '#', '$', '%', '&', '\'', '(', ')', '=', '~', '|', '^', '\\',
+			'@', '`', '[', ']', '{', '}', ';', ':', '+', '*', '<', '>', 0xFF65, '?',
+			'_', '-', ',', '.', '/', 0
+		};
+		const uint16_t fullAsciiPun[34] = {
+			0xFF01, 0x201D, 0xFF03, 0xFF04, 0xFF05, 0xFF06, 0x2019, 0xFF08, 0xFF09, 0xFF1D,
+			0xFF5E, 0xFF5C, 0xFF3E, 0xFFE5, 0xFF20, 0xFF40, 0x300C, 0x300D, 0xFF5B, 0xFF5D,
+			0xFF1B, 0xFF1A, 0xFF0B, 0xFF0A, 0xFF1C, 0xFF1E, 0x30FB, 0xFF1F, 0xFF3F, 0xFF0D,
+			0xFF0C, 0xFF0E, 0xFF0F, 0
+		};
 
 		switch (mode) {
 		case 0:
-			AppendSegmentsWithPending(out, false, 0);
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg)
+					out->Append(pending.Data());
+				out->Append(segments[i].kana);
+			}
+			if (cursorSeg == segCount)
+				out->Append(pending.Data());
 			break;
 		case 1:
-			AppendSegmentsWithPending(out, false, 3);
+			for (int i = 0; i < segCount; ++i)
+				out->Append(segments[i].kana);
 			break;
-		case 2:
-			AppendSegmentsWithPending(out, false, 1);
-			break;
-		case 3:
-			AppendSegmentsWithPending(out, false, 2);
-			break;
-		case 4:
-		case 5:
-		case 6:
-		case 7: {
-			static const int kSliceMap[4] = { 3, 1, 2, 0 };
-			AppendSegmentsWithPending(out, false, kSliceMap[mode - 4]);
-			uint16_t *buf = out->Data();
-			for (uint32_t i = 0; i < out->Length(); ++i) {
-				if (buf[i] > 0x3040u && buf[i] < 0x3097u)
-					buf[i] = static_cast<uint16_t>(buf[i] + 96u);
+		case 2: {
+			int i = 0;
+			for (; i < segCount && i != cursorSeg; ++i)
+				out->Append(segments[i].kana);
+			if (i == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					out->Append(kSokuonOrNStr);
 			}
 			break;
 		}
-		case 8:
-		case 9:
-		case 10:
-		case 11: {
-			static const int kHalfSliceMap[4] = { 3, 1, 2, 0 };
+		case 3: {
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg) {
+					if (pendingCaret != 0u)
+						out->Append(pending.Data());
+					break;
+				}
+				out->Append(segments[i].kana);
+			}
+			if (segCount == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					out->Append(kSokuonOrNStr);
+				else
+					out->Append(pending.Data());
+			}
+			break;
+		}
+		case 4: {
+			int i = 0;
+			for (; i < segCount; ++i)
+				out->Append(segments[i].kana);
+			if (i == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					out->Append(kSokuonOrNStr);
+			}
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				if (outBuf[k] > 0x3040u && outBuf[k] < 0x3097u)
+					outBuf[k] = static_cast<uint16_t>(outBuf[k] + 96u);
+			}
+			break;
+		}
+		case 5: {
+			int i = 0;
+			for (; i < segCount && i != cursorSeg; ++i)
+				out->Append(segments[i].kana);
+			if (i == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					out->Append(kSokuonOrNStr);
+			}
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				if (outBuf[k] > 0x3040u && outBuf[k] < 0x3097u)
+					outBuf[k] = static_cast<uint16_t>(outBuf[k] + 96u);
+			}
+			break;
+		}
+		case 6: {
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg) {
+					if (pendingCaret != 0u) {
+						const uint16_t *p = pending.Data();
+						if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+							out->Append(kSokuonOrNStr);
+						else
+							out->Append(pending.Data());
+					}
+					break;
+				}
+				out->Append(segments[i].kana);
+			}
+			if (segCount == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					out->Append(kSokuonOrNStr);
+				else
+					out->Append(pending.Data());
+			}
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				if (outBuf[k] > 0x3040u && outBuf[k] < 0x3097u)
+					outBuf[k] = static_cast<uint16_t>(outBuf[k] + 96u);
+			}
+			break;
+		}
+		case 7:
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg)
+					out->Append(pending.Data());
+				out->Append(segments[i].kana);
+			}
+			if (cursorSeg == segCount)
+				out->Append(pending.Data());
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				if (outBuf[k] > 0x3040u && outBuf[k] < 0x3097u)
+					outBuf[k] = static_cast<uint16_t>(outBuf[k] + 96u);
+			}
+			break;
+		case 8: {
+			out->Truncate();
 			tmp.ZeroBuffer();
-			AppendSegmentsWithPending(&tmp, false, kHalfSliceMap[mode - 8]);
-			ConvertStringHiraToHalfKana(tmp, out);
+			for (int i = 0; i < segCount; ++i)
+				tmp.Append(segments[i].kana);
+			int outPos = 0;
+			for (uint32_t k = 0; k < tmp.Length(); ++k)
+				outPos += HiraToHalfKana(&out->Data()[outPos], &tmp.Data()[k]);
+			break;
+		}
+		case 9: {
+			out->Truncate();
+			tmp.ZeroBuffer();
+			int i = 0;
+			for (; i < segCount && i != cursorSeg; ++i)
+				tmp.Append(segments[i].kana);
+			if (i == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					out->Append(kSokuonOrNStr);
+			}
+			int outPos = 0;
+			for (uint32_t k = 0; k < tmp.Length(); ++k)
+				outPos += HiraToHalfKana(&out->Data()[outPos], &tmp.Data()[k]);
+			break;
+		}
+		case 10: {
+			out->Truncate();
+			tmp.ZeroBuffer();
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg) {
+					if (pendingCaret != 0u) {
+						const uint16_t *p = pending.Data();
+						if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+							tmp.Append(kSokuonOrNStr);
+						else
+							tmp.Append(pending.Data());
+					}
+					break;
+				}
+				tmp.Append(segments[i].kana);
+			}
+			if (segCount == cursorSeg && pendingCaret != 0u) {
+				const uint16_t *p = pending.Data();
+				if ((p[0] == 'n' || p[0] == 'N') && p[1] == 0)
+					tmp.Append(kSokuonOrNStr);
+				else
+					tmp.Append(pending.Data());
+			}
+			int outPos = 0;
+			for (uint32_t k = 0; k < tmp.Length(); ++k)
+				outPos += HiraToHalfKana(&out->Data()[outPos], &tmp.Data()[k]);
+			break;
+		}
+		case 11: {
+			out->Truncate();
+			tmp.ZeroBuffer();
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg)
+					tmp.Append(pending.Data());
+				tmp.Append(segments[i].kana);
+			}
+			if (cursorSeg == segCount)
+				tmp.Append(pending.Data());
+			int outPos = 0;
+			for (uint32_t k = 0; k < tmp.Length(); ++k)
+				outPos += HiraToHalfKana(&out->Data()[outPos], &tmp.Data()[k]);
 			break;
 		}
 		case 12:
-		case 13: {
-			AppendSegmentsWithPending(out, true, (mode == 12) ? 0 : 2);
-			uint16_t *buf = out->Data();
-			for (uint32_t i = 0; i < out->Length(); ++i) {
-				if (buf[i] == 0x30FCu)
-					buf[i] = '-';
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg)
+					out->Append(pending.Data());
+				out->Append(segments[i].romaji);
+			}
+			if (cursorSeg == segCount)
+				out->Append(pending.Data());
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				if (outBuf[k] == 0x30FCu)
+					outBuf[k] = '-';
 			}
 			break;
-		}
+		case 13:
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg) {
+					if (pendingCaret != 0u)
+						out->Append(pending.Data());
+					break;
+				}
+				out->Append(segments[i].romaji);
+			}
+			if (segCount == cursorSeg && pendingCaret != 0u)
+				out->Append(pending.Data());
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				if (outBuf[k] == 0x30FCu)
+					outBuf[k] = '-';
+			}
+			break;
 		case 14:
+			out->Truncate();
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg)
+					out->Append(pending.Data());
+				out->Append(segments[i].romaji);
+			}
+			if (cursorSeg == segCount)
+				out->Append(pending.Data());
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				uint16_t c = outBuf[k];
+				if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+					outBuf[k] = static_cast<uint16_t>(c - 288u);
+				} else if (c == '!') {
+					outBuf[k] = 0xFF01u;
+				} else if (c == '?') {
+					outBuf[k] = 0xFF1Fu;
+				} else if (c >= '0' && c <= '9') {
+					outBuf[k] = static_cast<uint16_t>(c - 288u);
+				} else {
+					for (int p = 0; halfAsciiPun[p] != 0; ++p) {
+						if (halfAsciiPun[p] == c) {
+							outBuf[k] = fullAsciiPun[p];
+							break;
+						}
+					}
+				}
+			}
+			break;
 		case 15:
-			AppendSegmentsWithPending(out, true, (mode == 14) ? 0 : 2);
-			AppendFullWidthTransformed(out, mode == 14);
+			for (int i = 0; i < segCount; ++i) {
+				if (i == cursorSeg) {
+					if (pendingCaret != 0u)
+						out->Append(pending.Data());
+					break;
+				}
+				out->Append(segments[i].romaji);
+			}
+			if (segCount == cursorSeg && pendingCaret != 0u)
+				out->Append(pending.Data());
+			for (uint32_t k = 0; k < out->Length(); ++k) {
+				uint16_t c = outBuf[k];
+				if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+					outBuf[k] = static_cast<uint16_t>(c - 288u);
+				else if (c == '!')
+					outBuf[k] = 0xFF01u;
+				else if (c == '?')
+					outBuf[k] = 0xFF1Fu;
+			}
 			break;
 		default:
 			break;
@@ -901,15 +1044,7 @@ __attribute__((noinline)) int ImeJapaneseBackend::IsPureKana(const uint16_t *str
 }
 
 ImeJapaneseBackend::ImeJapaneseBackend()
-	: m_maxCand(0),
-	  m_isPredictionReady(false),
-	  m_directMode(0),
-	  m_hasConfirmed(false),
-	  m_dic(NULL),
-	  m_converter(NULL),
-	  m_candStage(0),
-	  m_candStageMask(0),
-	  m_dictCandCount(0),
+	: m_dic(NULL),
 	  m_mutex("SceImeJapaneseBackendUnit", 0)
 {
 }
@@ -924,10 +1059,9 @@ void ImeJapaneseBackend::OpenBackend()
 	m_maxCand = 100;
 	m_hasConfirmed = false;
 	m_isPredictionReady = false;
-	m_converter = new (ImeGetHeap()) ImeJpKanaConverter();
-	if (m_converter != NULL)
-		m_converter->Init(m_framework);
+	m_converter = new (ImeGetHeap()) ImeJpKanaConverter(m_framework);
 
+	m_candStore.Allocate();
 	SceUInt32 inputType = m_framework->GetInputType();
 	if (inputType > 3 && inputType <= 5) {
 		m_converter->romajiEnabled = false;
@@ -937,9 +1071,17 @@ void ImeJapaneseBackend::OpenBackend()
 		m_directMode = 0;
 	}
 
-	m_candStore.Allocate();
-	int dicMode = ImeCalcDicModeForInputType(m_framework->GetInputType(), false, 13);
-	m_framework->LoadUnitDictionary(&m_dic, 14, 63, dicMode);
+	switch (m_framework->GetInputType()) {
+	case 4:
+		m_framework->LoadUnitDictionary(&m_dic, 14, 63, 29);
+		break;
+	case 5:
+		m_framework->LoadUnitDictionary(&m_dic, 14, 63, 45);
+		break;
+	default:
+		m_framework->LoadUnitDictionary(&m_dic, 14, 63, 15);
+		break;
+	}
 }
 
 void ImeJapaneseBackend::CloseBackend()
@@ -948,44 +1090,27 @@ void ImeJapaneseBackend::CloseBackend()
 	m_maxCand = 100;
 	m_isPredictionReady = false;
 	m_directMode = 0;
-	if (m_converter != NULL) {
-		m_converter->pending.Clear();
-		delete m_converter;
-		m_converter = NULL;
-	}
+	delete m_converter;
+	m_converter = NULL;
 	m_candStore.Free();
 	m_dic = NULL;
 }
 
 void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
-	{
-		paf::thread::RMutexLock lock(&m_mutex);
-		if (m_dic == NULL) {
-			m_framework->OnInsertChar(ch);
-			return;
-		}
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL) {
+		m_framework->OnInsertChar(ch);
+		return;
+	}
 
-		ImeString segText(90);
-		ImeString fullText(90);
-		SceUInt32 inputType = m_framework->GetInputType();
-		if (m_directMode != 1 || inputType == 5 || inputType == 4) {
-			if (ch == '.' && m_directMode == 1 && (inputType == 5 || inputType == 4)) {
-				if (!m_framework->GetPreedit()->IsEmpty()) {
-					int beforeLen = m_converter->GetReadingLength();
-					int tail = m_converter->GetTextLength(0) - beforeLen;
-					ImeString lookupStr(30);
-					m_converter->BuildText(&lookupStr, 0);
-					if (tail == 0) {
-						m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed);
-						m_hasConfirmed = true;
-					}
-					m_framework->CommitCurrent();
-					m_converter->ApplyEditAction(4);
-				}
-			}
-			if (ch == ' ' && (m_directMode == 1 ||
-					  (m_directMode == 0 &&
-					   m_converter->GetTextLength(0) == 0))) {
+	ImeString segText(90);
+	ImeString fullText(90);
+	if (m_directMode != 1 || m_framework->GetInputType() == 5 ||
+	    m_framework->GetInputType() == 4) {
+		if (ch == '.' && m_directMode == 1 &&
+		    (m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4)) {
+			if (!m_framework->GetPreedit()->IsEmpty()) {
 				int beforeLen = m_converter->GetReadingLength();
 				int tail = m_converter->GetTextLength(0) - beforeLen;
 				ImeString lookupStr(30);
@@ -996,71 +1121,85 @@ void ImeJapaneseBackend::OnKeyChar(uint16_t ch)
 				}
 				m_framework->CommitCurrent();
 				m_converter->ApplyEditAction(4);
-				m_framework->OnInsertChar(ch);
-				return;
 			}
-
-			m_converter->BuildText(&segText, 3);
-			if (m_framework->QueryState(1) == 0 && m_directMode == 1) {
-				m_framework->OnInsertChar(ch);
-			} else if (AllowKanaPreedit(ch)) {
-				m_converter->InsertChar(ch);
-			} else {
-				m_converter->BuildText(&segText, 0);
-				int curPos = m_converter->GetReadingLength();
-				uint32_t segLen = segText.Length();
-				m_framework->SetPreedit(segText.Data());
-				m_framework->CommitCurrent();
-				if (curPos != static_cast<int>(segLen)) {
-					for (int k = static_cast<int>(segLen) - curPos; k > 0; --k)
-						m_framework->OnCaretMove(0);
-				}
-				m_converter->ApplyEditAction(4);
-				m_framework->OnInsertChar(ch);
-				m_hasConfirmed = false;
-				m_isPredictionReady = true;
-			}
-
-			m_converter->BuildText(&fullText, 3);
-			if (!segText.Equals(fullText.Data()))
-				m_isPredictionReady = true;
-			m_converter->BuildText(&fullText, 0);
-			m_framework->UpdatePreedit(fullText, m_converter->GetReadingLength());
-		} else {
-			m_framework->OnInsertChar(ch);
 		}
-	}
-
-void ImeJapaneseBackend::OnEnterKey()
-	{
-		paf::thread::RMutexLock lock(&m_mutex);
-		if (m_dic == NULL) {
-			m_framework->OnEnterKey();
-			return;
-		}
-		ImeString emptyCheck(90);
-		if (!m_framework->GetPreedit()->IsEmpty()) {
-			m_framework->CommitCurrent();
+		if (ch == ' ' && (m_directMode == 1 ||
+				  (m_directMode == 0 && m_converter->GetTextLength(0) == 0))) {
+			int beforeLen = m_converter->GetReadingLength();
+			int tail = m_converter->GetTextLength(0) - beforeLen;
 			ImeString lookupStr(30);
 			m_converter->BuildText(&lookupStr, 0);
-			if (m_directMode != 0) {
-				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
-					m_hasConfirmed = false;
-				else
-					m_hasConfirmed = true;
-			} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
-				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
-					m_hasConfirmed = false;
-				else
-					m_hasConfirmed = true;
+			if (tail == 0) {
+				m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed);
+				m_hasConfirmed = true;
 			}
-			m_isPredictionReady = true;
+			m_framework->CommitCurrent();
 			m_converter->ApplyEditAction(4);
-		} else {
-			m_framework->OnEnterKey();
-			m_hasConfirmed = false;
+			m_framework->OnInsertChar(ch);
+			return;
 		}
+
+		m_converter->BuildText(&segText, 3);
+		if (!m_framework->QueryState(1) && m_directMode == 1) {
+			m_framework->OnInsertChar(ch);
+		} else if (AllowKanaPreedit(ch)) {
+			m_converter->InsertChar(ch);
+		} else {
+			m_converter->BuildText(&segText, 0);
+			int curPos = m_converter->GetReadingLength();
+			uint32_t segLen = segText.Length();
+			m_framework->SetPreeditStr(segText);
+			m_framework->CommitCurrent();
+			if (curPos != static_cast<int>(segLen)) {
+				for (int k = static_cast<int>(segLen) - curPos; k > 0; --k)
+					m_framework->OnCaretMove(0);
+			}
+			m_converter->ApplyEditAction(4);
+			m_framework->OnInsertChar(ch);
+			m_hasConfirmed = false;
+			m_isPredictionReady = true;
+		}
+
+		m_converter->BuildText(&fullText, 3);
+		if (!segText.Equals(fullText.Data()))
+			m_isPredictionReady = true;
+		m_converter->BuildText(&fullText, 0);
+		m_framework->UpdatePreedit(fullText, m_converter->GetReadingLength());
+	} else {
+		m_framework->OnInsertChar(ch);
 	}
+}
+
+void ImeJapaneseBackend::OnEnterKey()
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL) {
+		m_framework->OnEnterKey();
+		return;
+	}
+	ImeString emptyCheck(90);
+	if (!m_framework->GetPreedit()->IsEmpty()) {
+		m_framework->CommitCurrent();
+		ImeString lookupStr(30);
+		m_converter->BuildText(&lookupStr, 0);
+		if (m_directMode != 0) {
+			if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+				m_hasConfirmed = false;
+			else
+				m_hasConfirmed = true;
+		} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
+			if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+				m_hasConfirmed = false;
+			else
+				m_hasConfirmed = true;
+		}
+		m_isPredictionReady = true;
+		m_converter->ApplyEditAction(4);
+	} else {
+		m_framework->OnEnterKey();
+		m_hasConfirmed = false;
+	}
+}
 
 void ImeJapaneseBackend::SetDirectMode(int mode)
 	{
@@ -1153,7 +1292,7 @@ void ImeJapaneseBackend::OnBackspace()
 			m_framework->UpdatePreedit(after, m_converter->GetReadingLength());
 		} else {
 			m_converter->BuildText(&after, 0);
-			if (!after.IsEmpty()) {
+			if (after.IsEmpty()) {
 				m_framework->OnBackspace();
 				if (m_hasConfirmed) {
 					m_hasConfirmed = false;
@@ -1296,127 +1435,155 @@ int ImeJapaneseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 	}
 
 int ImeJapaneseBackend::StartPrediction()
-	{
-		paf::thread::RMutexLock lock(&m_mutex);
-		if (m_dic == NULL) {
-			return IME_BACKEND_ERR_NOT_READY;
-		}
-		ImeString lookupStr(90);
-		ImeString fullStr(90);
-		m_isPredictionReady = false;
-		m_candStore.ResetCursor();
-		m_converter->BuildText(&lookupStr, (m_directMode == 1) ? 0 : 2);
-		m_converter->BuildText(&fullStr, 0);
-		bool atEnd = (m_converter->GetReadingLength() == static_cast<int>(fullStr.Length())) ||
-			     (m_directMode != 0);
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_dic == NULL)
+		return IME_BACKEND_ERR_NOT_READY;
+	ImeString lookupStr(90);
+	ImeString fullStr(90);
+	m_isPredictionReady = false;
+	m_candStore.ResetCursor();
+	if (m_directMode == 1)
+		m_converter->BuildText(&lookupStr, 0);
+	else
+		m_converter->BuildText(&lookupStr, 2);
+	m_converter->BuildText(&fullStr, 0);
+	bool atEnd = (m_converter->GetReadingLength() == static_cast<int>(fullStr.Length())) ||
+		     (m_directMode != 0);
 
-		int sType = (m_framework->QueryState(1) != 0 && atEnd) ? 768 : 24;
-		if (!m_hasConfirmed)
-			sType &= 0xFF;
-		m_dic->SetSearchType(static_cast<uint16_t>(sType));
+	int sType = (m_framework->QueryState(1) && atEnd) ? 768 : 24;
+	if (!m_hasConfirmed)
+		sType = static_cast<uint8_t>(sType);
+	m_dic->SetSearchType(static_cast<uint16_t>(sType));
 
-		if (m_directMode == 1) {
-			m_dic->SetLimits(100, 100);
-			m_dic->BeginLookup(lookupStr);
-		} else if (!lookupStr.IsEmpty()) {
-			if (atEnd)
-				m_dic->SetLimits(8, 8);
-			else
-				m_dic->SetLimits(0, 0);
-			m_dic->BeginLookup(lookupStr);
-		} else {
-			m_dic->SetLimits(50, 50);
-			m_dic->BeginLookup(lookupStr);
-		}
+	if (m_directMode == 1) {
+		m_dic->SetLimits(100, 100);
+	} else if (lookupStr.IsEmpty()) {
+		m_dic->SetLimits(50, 50);
+	} else if (atEnd) {
+		m_dic->SetLimits(8, 8);
+	} else {
+		m_dic->SetLimits(0, 0);
+	}
+	m_dic->BeginLookup(lookupStr);
 
-		if (m_directMode != 1 || atEnd) {
-			if (!lookupStr.IsEmpty())
-				m_candStage = 0;
-			else if (!fullStr.IsEmpty())
-				m_candStage = 1;
-			else
-				m_candStage = m_hasConfirmed ? 0 : 6;
-		} else {
+	if (m_directMode != 1 || atEnd) {
+		if (!lookupStr.IsEmpty())
+			m_candStage = 0;
+		else if (!fullStr.IsEmpty())
 			m_candStage = 1;
-		}
-
-		m_candStageMask = m_converter->GetFormMask(true);
-		if (m_directMode == 0 && lookupStr.Length() != 0u &&
-		    IsPureKana(lookupStr.Data(), lookupStr.Length()) != 0) {
-			static const uint32_t kStageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
-			while (m_candStage < 6 && (m_candStageMask & kStageBits[m_candStage + 1]) == 0u)
-				++m_candStage;
-			if (m_candStage < 6)
-				++m_candStage;
-			else
-				m_candStage = 6;
-		}
-		m_dictCandCount = 0;
-		return 0;
+		else
+			m_candStage = m_hasConfirmed ? 0 : 6;
+	} else {
+		m_candStage = 1;
 	}
 
+	m_candStageMask = m_converter->GetFormMask(true);
+	if (m_directMode == 0 && lookupStr.Length() != 0u &&
+	    IsPureKana(lookupStr.Data(), lookupStr.Length()) != 0) {
+		const uint32_t stageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
+		uint32_t bit;
+		do {
+			++m_candStage;
+			bit = stageBits[m_candStage];
+		} while ((m_candStageMask & bit) == 0u && bit != 0u);
+		if (bit == 0u)
+			m_candStage = 6;
+	}
+	m_dictCandCount = 0;
+	return 0;
+}
+
 int ImeJapaneseBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
-	{
-		paf::thread::RMutexLock lock(&m_mutex);
-		if (m_candStage == 6 || m_converter == NULL) {
-			return IME_BACKEND_ERR_NO_CAND;
-		}
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_candStage == 6 || m_converter == NULL)
+		return IME_BACKEND_ERR_NO_CAND;
 
-		static const uint32_t kStageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
-		if (m_candStage == 0) {
-			if (NextDictCandidate(outEntry) == 0) {
-				if (++m_dictCandCount >= static_cast<int>(m_maxCand) -
-								 m_converter->CountAvailableForms(true)) {
-					m_candStage = 1;
-				}
-				return 0;
-			}
-			m_candStage = 1;
-		}
-
-		ImeString formText(90);
-		bool hasForm = false;
-		if (m_directMode == 1) {
-			static const int kDirectModes[6] = { -1, 0, 7, 11, 12, 14 };
-			if (m_candStage >= 1 && m_candStage <= 5) {
-				bool skipEmpty = (m_candStage == 1 &&
-						  m_converter->CountAvailableForms(true) == 1 &&
-						  m_dictCandCount == 0 &&
-						  m_converter->GetTextLength(0) != 0);
-				if (!skipEmpty) {
-					m_converter->BuildText(&formText, kDirectModes[m_candStage]);
-					hasForm = true;
-				}
-			}
-		} else {
-			static const int kPreeditModes[6] = { -1, 3, 6, 10, 13, 15 };
-			if (m_candStage >= 1 && m_candStage <= 5) {
-				bool skipEmpty = (m_candStage == 1 &&
-						  m_converter->CountAvailableForms(true) == 1 &&
-						  m_dictCandCount == 0 &&
-						  m_converter->GetTextLength(0) != 0);
-				if (!skipEmpty) {
-					m_converter->BuildText(&formText, kPreeditModes[m_candStage]);
-					hasForm = true;
-				}
-			}
-		}
-
-		if (hasForm && formText.Length() != 0u) {
-			outEntry->extra = 0;
-			outEntry->text.Assign(formText.Data());
-			++m_dictCandCount;
-			while (m_candStage < 6) {
-				++m_candStage;
-				if ((m_candStageMask & kStageBits[m_candStage]) != 0u)
-					break;
+	if (m_candStage == 0) {
+		if (NextDictCandidate(outEntry) == 0) {
+			if (++m_dictCandCount >= static_cast<int>(m_maxCand) -
+							 m_converter->CountAvailableForms(true)) {
+				m_candStage = 1;
 			}
 			return 0;
 		}
-
-		m_candStage = 6;
-		return IME_BACKEND_ERR_NO_CAND;
+		m_candStage = 1;
 	}
+
+	ImeString formText(90);
+	if (m_directMode == 1) {
+		switch (m_candStage) {
+		case 1:
+			if (m_converter->CountAvailableForms(true) == 1 &&
+			    m_dictCandCount == 0 &&
+			    m_converter->GetTextLength(0) != 0) {
+				m_candStage = 6;
+				return IME_BACKEND_ERR_NO_CAND;
+			}
+			m_converter->BuildText(&formText, 0);
+			break;
+		case 2:
+			m_converter->BuildText(&formText, 7);
+			break;
+		case 3:
+			m_converter->BuildText(&formText, 11);
+			break;
+		case 4:
+			m_converter->BuildText(&formText, 12);
+			break;
+		case 5:
+			m_converter->BuildText(&formText, 14);
+			break;
+		default:
+			return IME_BACKEND_ERR_NO_CAND;
+		}
+	} else {
+		switch (m_candStage) {
+		case 1:
+			if (m_converter->CountAvailableForms(true) == 1 &&
+			    m_dictCandCount == 0 &&
+			    m_converter->GetTextLength(0) != 0) {
+				m_candStage = 6;
+				return IME_BACKEND_ERR_NO_CAND;
+			}
+			m_converter->BuildText(&formText, 3);
+			break;
+		case 2:
+			m_converter->BuildText(&formText, 6);
+			break;
+		case 3:
+			m_converter->BuildText(&formText, 10);
+			break;
+		case 4:
+			m_converter->BuildText(&formText, 13);
+			break;
+		case 5:
+			m_converter->BuildText(&formText, 15);
+			break;
+		default:
+			return IME_BACKEND_ERR_NO_CAND;
+		}
+	}
+
+	if (formText.Length() != 0u) {
+		const uint32_t stageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
+		outEntry->extra = 0;
+		outEntry->text.Assign(formText.Data());
+		++m_dictCandCount;
+		uint32_t bit;
+		do {
+			++m_candStage;
+			bit = stageBits[m_candStage];
+		} while ((m_candStageMask & bit) == 0u && bit != 0u);
+		if (bit == 0u)
+			m_candStage = 6;
+		return 0;
+	}
+
+	m_candStage = 6;
+	return IME_BACKEND_ERR_NO_CAND;
+}
 
 void ImeJapaneseBackend::OnDeadKeyCompose(const uint16_t *str)
 	{
@@ -1498,12 +1665,15 @@ bool ImeJapaneseBackend::AllowKanaPreedit(uint16_t ch) const
 	}
 
 int ImeJapaneseBackend::NextDictCandidate(ImeCandidateEntry *outEntry)
-	{
-		if (m_dic == NULL)
-			return IME_BACKEND_ERR_NOT_READY;
-		ImeString candStr(41);
-		IwnnWordResult *slot = m_candStore.NextSlot();
-		while (slot != NULL && m_dic->NextCandidate(slot, &candStr, true) > 0) {
+{
+	if (m_dic == NULL)
+		return IME_BACKEND_ERR_NOT_READY;
+	ImeString candStr(41);
+	IwnnWordResult *slot = m_candStore.NextSlot();
+	if (slot != NULL) {
+		for (int ret = m_dic->NextCandidate(slot, &candStr, true);
+		     ret > 0;
+		     ret = m_dic->NextCandidate(slot, &candStr, true)) {
 			if (!candStr.IsEmpty()) {
 				outEntry->extra = reinterpret_cast<uint32_t>(slot);
 				outEntry->text.Assign(candStr.Data());
@@ -1513,5 +1683,6 @@ int ImeJapaneseBackend::NextDictCandidate(ImeCandidateEntry *outEntry)
 			m_candStore.Advance();
 			slot = m_candStore.NextSlot();
 		}
-		return IME_BACKEND_ERR_NO_CAND;
 	}
+	return IME_BACKEND_ERR_NO_CAND;
+}

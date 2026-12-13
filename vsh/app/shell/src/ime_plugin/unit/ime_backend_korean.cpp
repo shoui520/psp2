@@ -2,13 +2,13 @@
 
 namespace {
 
-static const uint16_t kCompatCho[19] = {
+static const uint32_t kCompatCho[19] = {
 	0x3131, 0x3132, 0x3134, 0x3137, 0x3138, 0x3139, 0x3141, 0x3142,
 	0x3143, 0x3145, 0x3146, 0x3147, 0x3148, 0x3149, 0x314A, 0x314B,
 	0x314C, 0x314D, 0x314E
 };
 
-static const uint16_t kCompatJong[27] = {
+static const uint32_t kCompatJong[27] = {
 	0x3131, 0x3132, 0x3133, 0x3134, 0x3135, 0x3136, 0x3137, 0x3139,
 	0x313A, 0x313B, 0x313C, 0x313D, 0x313E, 0x313F, 0x3140, 0x3141,
 	0x3142, 0x3144, 0x3145, 0x3146, 0x3147, 0x3148, 0x314A, 0x314B,
@@ -17,26 +17,31 @@ static const uint16_t kCompatJong[27] = {
 
 static int SplitHangulSyllable(uint16_t *outJamo, uint16_t ch)
 {
-	static const char kChoTable[19] = {
+	unsigned int rel = static_cast<unsigned int>(ch - 0xAC00u);
+	unsigned int choIdx = rel / 588u;
+	int jongIdx = static_cast<int>((rel % 588u) % 28u);
+	unsigned int jungIdx = (rel % 588u) / 28u;
+
+	const unsigned char choTable[19] = {
 		'1', '2', '4', '7', '8', '9', 'A', 'B', 'C', 'E',
 		'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'
 	};
-	static const char kJongTable[27] = {
+	uint16_t cho = 0;
+	if (choIdx <= 18u)
+		cho = static_cast<uint16_t>(choTable[choIdx] + 12544u);
+
+	uint16_t jung = 0;
+	if (jungIdx <= 20u)
+		jung = static_cast<uint16_t>(jungIdx + 12623u);
+
+	const unsigned char jongTable[27] = {
 		'1', '2', '3', '4', '5', '6', '7', '9', ':', ';',
 		'<', '=', '>', '?', '@', 'A', 'B', 'D', 'E', 'F',
 		'G', 'H', 'J', 'K', 'L', 'M', 'N'
 	};
-
-	unsigned int rel = static_cast<unsigned int>(ch - 0xAC00u);
-	unsigned int choIdx = rel / 588u;
-	unsigned int jungIdx = (rel % 588u) / 28u;
-	unsigned int jongIdx = (rel % 588u) % 28u;
-
-	uint16_t cho = (choIdx <= 18u) ? static_cast<uint16_t>(kChoTable[choIdx] + 12544u) : 0u;
-	uint16_t jung = (jungIdx <= 20u) ? static_cast<uint16_t>(jungIdx + 12623u) : 0u;
-	uint16_t jong = (jongIdx > 0u && jongIdx <= 27u)
-				? static_cast<uint16_t>(kJongTable[jongIdx - 1u] + 12544u)
-				: 0u;
+	uint16_t jong = 0;
+	if (jongIdx > 0 && jongIdx <= 27)
+		jong = static_cast<uint16_t>(jongTable[jongIdx - 1] + 12544u);
 
 	if (cho != 0u) {
 		outJamo[0] = cho;
@@ -89,32 +94,15 @@ static int SplitCompoundJamo(uint16_t *outParts, uint16_t jamo)
 	}
 }
 
-static bool AppendJamoOrCompound(uint16_t *dst, unsigned int maxLen,
-				 unsigned int *outIdx, uint16_t jamo)
-{
-	uint16_t parts[3];
-	if (SplitCompoundJamo(parts, jamo) != 0) {
-		if (*outIdx >= maxLen)
-			return false;
-		dst[(*outIdx)++] = jamo;
-		return true;
-	}
-	for (int i = 0; i < 3 && parts[i] != 0; ++i) {
-		if (*outIdx >= maxLen)
-			return false;
-		dst[(*outIdx)++] = parts[i];
-	}
-	return true;
-}
-
 __attribute__((noinline)) static int JamoToCompat(uint16_t ch)
 {
-	if (ch >= 0x1100u && ch <= 0x1112u)
-		return kCompatCho[ch - 0x1100u];
-	if (ch >= 0x1161u && ch <= 0x1175u)
-		return static_cast<uint16_t>(ch + 8174u);
-	if (ch >= 0x11A8u && ch <= 0x11C2u)
-		return kCompatJong[ch - 0x11A8u];
+	int c = ch;
+	if (c >= 0x1100 && c <= 0x1112)
+		return static_cast<uint16_t>(kCompatCho[c - 0x1100]);
+	if (c >= 0x1161 && c <= 0x1175)
+		return static_cast<uint16_t>(c + 8174);
+	if (c >= 0x11A8 && c <= 0x11C2)
+		return static_cast<uint16_t>(kCompatJong[c - 0x11A8]);
 	return 0;
 }
 
@@ -156,16 +144,20 @@ static uint32_t CombineCompoundJung(uint32_t a, uint32_t b)
 	case 0x1165: return (b == 0x1175) ? 0x1166u : 0u;
 	case 0x1167: return (b == 0x1175) ? 0x1168u : 0u;
 	case 0x1169:
-		if (b == 0x1161) return 0x116Au;
-		if (b == 0x1162) return 0x116Bu;
-		if (b == 0x1175) return 0x116Cu;
-		return 0u;
+		switch (b) {
+		case 0x1161: return 0x116Au;
+		case 0x1162: return 0x116Bu;
+		case 0x1175: return 0x116Cu;
+		default:     return 0u;
+		}
 	case 0x116A: return (b == 0x1175) ? 0x116Bu : 0u;
 	case 0x116E:
-		if (b == 0x1165) return 0x116Fu;
-		if (b == 0x1166) return 0x1170u;
-		if (b == 0x1175) return 0x1171u;
-		return 0u;
+		switch (b) {
+		case 0x1165: return 0x116Fu;
+		case 0x1166: return 0x1170u;
+		case 0x1175: return 0x1171u;
+		default:     return 0u;
+		}
 	case 0x116F: return (b == 0x1175) ? 0x1170u : 0u;
 	case 0x1173: return (b == 0x1175) ? 0x1174u : 0u;
 	default:     return 0u;
@@ -220,21 +212,23 @@ static inline uint32_t MapJongToLeadingCho(uint32_t jong)
 
 static uint32_t CombineCompoundJong(uint32_t prevJong, uint32_t nextJamo)
 {
-	if (prevJong == 0x1100u || prevJong == 0x11A8u) {
-		if (nextJamo == 0x1109u || nextJamo == 0x11BAu)
-			return 0x11AAu;
-		if (nextJamo == 0x1101u || nextJamo == 0x11A8u)
-			return 0x11A9u;
-		return 0u;
-	}
-	if (prevJong == 0x1102u || prevJong == 0x11ABu) {
-		if (nextJamo == 0x1112u || nextJamo == 0x11C2u)
-			return 0x11ADu;
-		if (nextJamo == 0x110Cu || nextJamo == 0x11BDu)
-			return 0x11ACu;
-		return 0u;
-	}
-	if (prevJong == 0x1105u || prevJong == 0x11AFu) {
+	switch (prevJong) {
+	case 0x1100:
+	case 0x11A8:
+		switch (nextJamo) {
+		case 0x1109: case 0x11BA: return 0x11AAu;
+		case 0x1101: case 0x11A8: return 0x11A9u;
+		default: return 0u;
+		}
+	case 0x1102:
+	case 0x11AB:
+		switch (nextJamo) {
+		case 0x1112: case 0x11C2: return 0x11ADu;
+		case 0x110C: case 0x11BD: return 0x11ACu;
+		default: return 0u;
+		}
+	case 0x1105:
+	case 0x11AF:
 		switch (nextJamo) {
 		case 0x1100: case 0x11A8: return 0x11B0u;
 		case 0x1106: case 0x11B7: return 0x11B1u;
@@ -245,13 +239,15 @@ static uint32_t CombineCompoundJong(uint32_t prevJong, uint32_t nextJamo)
 		case 0x1112: case 0x11C2: return 0x11B6u;
 		default: return 0u;
 		}
-	}
-	if (prevJong == 0x1107u || prevJong == 0x11B8u) {
-		if (nextJamo == 0x1109u || nextJamo == 0x11BAu)
-			return 0x11B9u;
+	case 0x1107:
+	case 0x11B8:
+		switch (nextJamo) {
+		case 0x1109: case 0x11BA: return 0x11B9u;
+		default: return 0u;
+		}
+	default:
 		return 0u;
 	}
-	return 0u;
 }
 
 } // namespace
@@ -295,73 +291,100 @@ void ImeHangulComposer::FreeBuffers()
 	}
 
 void ImeHangulComposer::RebuildSlots()
-	{
-		jamoSlots[0] = 0x115Fu;
-		jamoSlots[1] = 0x1160u;
-		jamoSlots[2] = 0x11A7u;
-		uint32_t prevJung = 0;
-		int jungCount = 0;
-		for (uint16_t i = 0; i < historyLen; ++i) {
-			uint32_t ch = (i < historyCap) ? history[i] : 0u;
-			int kind = ClassifyJamoKind(ch);
-			if (kind == 1) {
-				jamoSlots[0] = ch;
-			} else if (kind == 2) {
-				if (jungCount++ == 0) {
-					prevJung = ch;
-				} else {
-					ch = CombineCompoundJung(prevJung, ch);
-					prevJung = ch;
-				}
-				jamoSlots[1] = ch;
-			} else if (kind == 3) {
-				if (jamoSlots[2] != 0x11A7u)
-					ch = CombineCompoundJong(jamoSlots[2], ch);
-				jamoSlots[2] = ch;
+{
+	jamoSlots[0] = 0x115Fu;
+	jamoSlots[1] = 0x1160u;
+	jamoSlots[2] = 0x11A7u;
+	uint32_t prevJung = 0;
+	int jungCount = 0;
+	int count = historyLen;
+	for (int i = 0; i < count; ++i) {
+		uint32_t ch = (static_cast<uint32_t>(i) < historyCap) ? history[i] : 0u;
+		int kind = ClassifyJamoKind(ch);
+		int slotIdx;
+		if (kind == 1) {
+			slotIdx = 1;
+		} else if (kind == 2) {
+			if (jungCount++ == 0) {
+				prevJung = ch;
+			} else {
+				ch = CombineCompoundJung(prevJung, ch);
+				prevJung = ch;
 			}
+			slotIdx = 2;
+		} else if (kind == 3) {
+			if (jamoSlots[2] != 0x11A7u)
+				ch = CombineCompoundJong(jamoSlots[2], ch);
+			jamoSlots[2] = ch;
+			continue;
+		} else {
+			continue;
 		}
+		jamoSlots[slotIdx - 1] = ch;
 	}
+}
 
 void ImeHangulComposer::UpdatePhase()
-	{
-		uint32_t nextPhase = 1;
-		for (uint16_t i = 0; i < historyLen; ++i) {
-			if (i >= historyCap)
-				continue;
-			int kind = ClassifyJamoKind(history[i]);
-			if (kind == 1) {
-				nextPhase = (i == 0u) ? 2u : 1u;
-			} else if (kind == 2) {
-				if (i == 0u)
-					nextPhase = 3u;
-				else if (i == 1u)
-					nextPhase = (nextPhase == 2u) ? 3u : 4u;
-				else if (i == 2u)
-					nextPhase = (nextPhase == 3u) ? 4u : 9u;
-				else if (i == 3u)
-					nextPhase = 9u;
-				else
-					nextPhase = 1u;
-			} else if (kind == 3) {
-				if (i == 1u) {
-					if (nextPhase == 2u)
-						nextPhase = 6u;
-				} else if (i == 2u) {
-					nextPhase = 5u;
-				} else if (i == 3u) {
-					nextPhase = (nextPhase == 3u || nextPhase == 4u) ? 5u : 6u;
-				} else if (i == 4u) {
-					nextPhase = (nextPhase == 3u || nextPhase == 4u || nextPhase == 9u)
-							? 5u : 6u;
-				} else if (i == 5u) {
+{
+	uint32_t nextPhase = 1;
+	for (int i = 0; i < historyLen; ++i) {
+		if (static_cast<uint32_t>(i) >= historyCap)
+			continue;
+		int kind = ClassifyJamoKind(history[i]);
+		if (kind == 1) {
+			nextPhase = (i == 0) ? 2u : 1u;
+		} else if (kind == 2) {
+			switch (i) {
+			case 0:
+				nextPhase = 3u;
+				break;
+			case 1:
+				nextPhase = (nextPhase == 2u) ? 3u : 4u;
+				break;
+			case 2:
+				nextPhase = (nextPhase == 3u) ? 4u : 9u;
+				break;
+			case 3:
+				nextPhase = 9u;
+				break;
+			default:
+				nextPhase = 1u;
+				break;
+			}
+		} else if (kind == 3) {
+			switch (i) {
+			case 0:
+				break;
+			case 1:
+				if (nextPhase == 2u)
 					nextPhase = 6u;
-				} else if (i != 0u) {
-					nextPhase = 1u;
+				break;
+			case 2:
+				nextPhase = 5u;
+				break;
+			case 3:
+				if (nextPhase == 3u || nextPhase == 4u) {
+					nextPhase = 5u;
+					break;
 				}
+				/* fallthrough */
+			case 4:
+				if (nextPhase == 3u || nextPhase == 4u || nextPhase == 9u) {
+					nextPhase = 5u;
+					break;
+				}
+				/* fallthrough */
+			case 5:
+				nextPhase = 6u;
+				break;
+			default:
+				nextPhase = 1u;
+				break;
 			}
 		}
-		phase = nextPhase;
 	}
+	phase = nextPhase;
+}
 
 int ImeHangulComposer::PopLast()
 	{
@@ -394,7 +417,7 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 		}
 
 		uint32_t combined = 0;
-		switch (phase) {
+		switch (static_cast<uint16_t>(phase)) {
 		case 1:
 			jamoSlots[0] = 0x115Fu;
 			jamoSlots[1] = 0x1160u;
@@ -512,8 +535,7 @@ int ImeHangulComposer::PushJamo(uint32_t jamo)
 			history[historyLen++] = jamo;
 		UpdatePhase();
 		uint32_t slotVal = (combined != 0u) ? combined : jamo;
-		if (kind >= 1 && kind <= 3)
-			jamoSlots[kind - 1] = slotVal;
+		jamoSlots[kind - 1] = slotVal;
 		return 0;
 	}
 ImeKoreanBackend::ImeKoreanBackend()
@@ -526,12 +548,9 @@ ImeKoreanBackend::ImeKoreanBackend()
 	  m_hasConfirmed(false),
 	  m_mutex("SceImeKoreanBackendUnit", 0)
 {
-	sce_paf_memset(&m_composer, 0, sizeof(m_composer));
-	m_preeditBuf[0] = 0;
-	m_preeditBuf[1] = 0;
-	m_preeditBuf[2] = 0;
 	m_reading.Reserve(180);
 	m_reading.ZeroBuffer();
+	sce_paf_memset(m_preeditBuf, 0, 2);
 }
 
 ImeKoreanBackend::~ImeKoreanBackend()
@@ -562,23 +581,31 @@ void ImeKoreanBackend::ResetComposer()
 
 void ImeKoreanBackend::OpenBackend()
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
+	ImeFrameworkInterface *fw = m_framework;
 	m_isPredictionReady = false;
-	if (m_framework->GetInputType() == 4 || m_framework->GetInputType() == 5)
+	if (fw->GetInputType() == 4 || fw->GetInputType() == 5)
 		m_directMode = 1;
 
 	ResetComposer();
 
-	if (m_framework->QueryState(1) == 0) {
+	if (!fw->QueryState(1)) {
 		m_dic = NULL;
-		m_mutex.Unlock();
 		return;
 	}
 
 	m_candStore.Allocate();
-	int dicMode = ImeCalcDicModeForInputType(m_framework->GetInputType(), false, 14);
-	m_framework->LoadUnitDictionary(&m_dic, 15, 63, dicMode);
-	m_mutex.Unlock();
+	switch (fw->GetInputType()) {
+	case 4:
+		fw->LoadUnitDictionary(&m_dic, 15, 63, 29);
+		break;
+	case 5:
+		fw->LoadUnitDictionary(&m_dic, 15, 63, 45);
+		break;
+	default:
+		fw->LoadUnitDictionary(&m_dic, 15, 63, 15);
+		break;
+	}
 }
 
 void ImeKoreanBackend::CloseBackend()
@@ -599,36 +626,30 @@ void ImeKoreanBackend::CloseBackend()
 	}
 
 void ImeKoreanBackend::OnKeyChar(uint16_t ch)
-	{
-		m_mutex.Lock();
-		if (m_framework->IsKeyInputActive()) {
-			m_framework->OnInsertChar(ch);
-			m_mutex.Unlock();
-			return;
-		}
-		if (ch == ' ') {
-			if (!m_framework->GetPreedit()->IsEmpty()) {
-				ImeString *fwPreedit = m_framework->GetPreedit();
-				if (m_dic != NULL && fwPreedit->Data() != NULL) {
-					m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
-					m_hasConfirmed = true;
-				}
-				m_framework->CommitCurrent();
-				m_isPredictionReady = true;
-			} else {
-				m_isPredictionReady = false;
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_framework->IsKeyInputActive()) {
+		m_framework->OnInsertChar(ch);
+	} else if (ch == ' ') {
+		if (!m_framework->GetPreedit()->IsEmpty()) {
+			ImeString *fwPreedit = m_framework->GetPreedit();
+			if (m_dic != NULL && fwPreedit->Data() != NULL) {
+				m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
+				m_hasConfirmed = true;
 			}
-			m_framework->OnInsertChar(ch);
-			m_reading.ZeroBuffer();
-			sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
-			m_composer.ResetAll();
-			m_mutex.Unlock();
-			return;
+			m_framework->CommitCurrent();
+			m_isPredictionReady = true;
+		} else {
+			m_isPredictionReady = false;
 		}
-
+		m_framework->OnInsertChar(ch);
+		m_reading.ZeroBuffer();
+		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
+		m_composer.ResetAll();
+	} else {
 		HandleKeyCharInternal(ch);
-		m_mutex.Unlock();
 	}
+}
 
 void ImeKoreanBackend::OnEnterKey()
 	{
@@ -688,64 +709,61 @@ void ImeKoreanBackend::OnAbort()
 	}
 
 void ImeKoreanBackend::OnCaretMove(int dir)
-	{
-		m_mutex.Lock();
-		ForwardCaretMove(dir);
-		if (!m_framework->GetPreedit()->IsEmpty()) {
-			m_isPredictionReady = false;
-			m_hasConfirmed = false;
-			m_reading.ZeroBuffer();
-		}
-		m_mutex.Unlock();
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	ForwardCaretMove(dir);
+	if (m_framework->GetPreedit()->IsEmpty()) {
+		m_isPredictionReady = false;
+		m_hasConfirmed = false;
+		m_reading.ZeroBuffer();
 	}
+}
 
 void ImeKoreanBackend::OnBackspace()
-	{
-		m_mutex.Lock();
-		if (m_framework->QueryState(1) != 0) {
-			int jamoPos = ComputeReadingCaretOffset();
-			bool hasSyllable = ProcessBackspaceStep();
-			if (!hasSyllable) {
-				const uint16_t *fwBuf = m_framework->GetPreedit()->Data();
-				uint32_t caret = m_framework->GetPreeditCaret();
-				if (caret != 0) {
-					uint16_t prevCh = fwBuf[caret - 1u];
-					uint16_t parts[3];
-					if (SplitHangulSyllable(parts, prevCh) != 0) {
-						if (jamoPos != 0 &&
-						    EraseJamoFromReading(prevCh, jamoPos - 1) == 0) {
-							m_reading.EraseRange(jamoPos - 1u, 1u);
-						}
-					} else {
-						int erPos = jamoPos - 1;
-						int erCount = 0;
-						if (parts[2] != 0) {
-							erCount = EraseJamoFromReading(parts[2], erPos);
-							erPos = jamoPos - erCount - 1;
-						}
-						if (parts[1] != 0) {
-							int jungEraseCount = EraseJamoFromReading(parts[1], erPos);
-							erPos = jamoPos - (erCount + jungEraseCount) - 1;
-						}
-						if (parts[0] == m_reading.CharAt(static_cast<uint32_t>(erPos)))
-							m_reading.EraseRange(static_cast<uint32_t>(erPos), 1u);
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	if (m_framework->QueryState(1)) {
+		int jamoPos = ComputeReadingCaretOffset();
+		if (ProcessBackspaceStep() == 0) {
+			const uint16_t *fwBuf = m_framework->GetPreedit()->Data();
+			uint32_t caret = m_framework->GetPreeditCaret();
+			if (caret != 0) {
+				uint16_t prevCh = fwBuf[caret - 1u];
+				uint16_t parts[3];
+				if (SplitHangulSyllable(parts, prevCh) != 0) {
+					if (jamoPos != 0 &&
+					    EraseJamoFromReading(prevCh, jamoPos - 1) == 0) {
+						m_reading.EraseRange(jamoPos - 1u, 1u);
 					}
+				} else {
+					int erPos = jamoPos - 1;
+					int erCount = 0;
+					if (parts[2] != 0) {
+						erCount = EraseJamoFromReading(parts[2], erPos);
+						erPos = jamoPos - erCount - 1;
+					}
+					if (parts[1] != 0) {
+						int jungEraseCount = EraseJamoFromReading(parts[1], erPos);
+						erPos = jamoPos - (erCount + jungEraseCount) - 1;
+					}
+					if (parts[0] == m_reading.CharAt(static_cast<uint32_t>(erPos)))
+						m_reading.EraseRange(static_cast<uint32_t>(erPos), 1u);
 				}
-				m_framework->OnBackspace();
 			}
-		} else if (!ProcessBackspaceStep()) {
 			m_framework->OnBackspace();
 		}
-
-		if (m_framework->GetPreedit()->IsEmpty()) {
-			m_isPredictionReady = false;
-			m_hasConfirmed = false;
-			m_reading.ZeroBuffer();
-		} else {
-			m_isPredictionReady = true;
-		}
-		m_mutex.Unlock();
+	} else if (ProcessBackspaceStep() == 0) {
+		m_framework->OnBackspace();
 	}
+
+	if (m_framework->GetPreedit()->IsEmpty()) {
+		m_isPredictionReady = false;
+		m_hasConfirmed = false;
+		m_reading.ZeroBuffer();
+	} else {
+		m_isPredictionReady = true;
+	}
+}
 
 void ImeKoreanBackend::OnDelete()
 	{
@@ -850,28 +868,18 @@ int ImeKoreanBackend::StartPrediction()
 	}
 
 int ImeKoreanBackend::GetNextCandidate(ImeCandidateEntry *outEntry)
-	{
-		m_mutex.Lock();
-		ImeString candStr(41);
-		IwnnWordResult *slot = m_candStore.NextSlot();
-		if (slot != NULL) {
-			while (m_dic->NextCandidate(slot, &candStr, true) > 0) {
-				if (!candStr.IsEmpty()) {
-					outEntry->extra = reinterpret_cast<uint32_t>(slot);
-					outEntry->text.Assign(candStr.Data());
-					m_candStore.Advance();
-					m_mutex.Unlock();
-					return 0;
-				}
-				m_candStore.Advance();
-				slot = m_candStore.NextSlot();
-				if (slot == NULL)
-					break;
-			}
-		}
-		m_mutex.Unlock();
-		return IME_BACKEND_ERR_NO_CAND;
+{
+	paf::thread::RMutexLock lock(&m_mutex);
+	ImeString candStr(41);
+	IwnnWordResult *slot = m_candStore.NextSlot();
+	if (slot != NULL && m_dic->NextCandidate(slot, &candStr, true) > 0) {
+		outEntry->extra = reinterpret_cast<uint32_t>(slot);
+		outEntry->text.Assign(candStr.Data());
+		m_candStore.Advance();
+		return 0;
 	}
+	return IME_BACKEND_ERR_NO_CAND;
+}
 
 void ImeKoreanBackend::OnDeadKeyCompose(const uint16_t *str)
 	{
@@ -894,89 +902,94 @@ void ImeKoreanBackend::OnDeadKeyCompose(const uint16_t *str)
 	}
 
 int ImeKoreanBackend::ProcessKeyInput(uint16_t ch, uint16_t **outBuf, uint16_t *outLen)
-	{
-		*outBuf = m_preeditBuf;
-		m_preeditLen = 0;
+{
+	ImeFrameworkInterface *fw = m_framework;
+	*outBuf = m_preeditBuf;
+	m_preeditLen = 0;
 
-		bool isJamoOrSyllable = (ch >= 0xAC00u && ch <= 0xD7AFu) ||
-					(ch >= 0x1100u && ch <= 0x11FFu) ||
-					(ch >= 0x3130u && ch <= 0x318Fu);
-		if (!isJamoOrSyllable) {
-			m_composer.ResetAll();
-			m_preeditBuf[m_preeditLen++] = ch;
-			m_preeditBuf[m_preeditLen] = 0;
-			m_isHangulInput = false;
-			if (m_framework->GetInputType() != 4 && m_framework->GetInputType() != 5 &&
-			    sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(m_preeditBuf), 2) != 0u) {
-				if (m_framework->QueryState(1) == 0) {
-					m_framework->CommitCurrent();
-					m_reading.ZeroBuffer();
-					m_framework->OnInsertChar(ch);
-				} else {
-					m_framework->InsertPreeditString(m_preeditBuf, 1);
-					if (ch == '.' || ch == ',' || ch == '!' || ch == '?') {
-						ImeString *fwPreedit = m_framework->GetPreedit();
-						if (m_dic != NULL && fwPreedit->Data() != NULL) {
-							m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
-							m_hasConfirmed = true;
-						}
-						m_framework->CommitCurrent();
-						m_reading.ZeroBuffer();
+	if ((ch < 0xAC00u || ch > 0xD7AFu) &&
+	    (ch < 0x1100u || ch > 0x11FFu) &&
+	    (ch < 0x3130u || ch > 0x318Fu)) {
+		m_composer.ResetAll();
+		m_preeditBuf[m_preeditLen++] = ch;
+		m_preeditBuf[m_preeditLen] = 0;
+		m_isHangulInput = false;
+		if (fw->GetInputType() != 4 && fw->GetInputType() != 5 &&
+		    sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(m_preeditBuf), 2) != 0u) {
+			if (!fw->QueryState(1)) {
+				fw->CommitCurrent();
+				m_reading.ZeroBuffer();
+				fw->CommitAndInsertString(m_preeditBuf);
+			} else {
+				fw->InsertPreeditString(m_preeditBuf, 1);
+				if (ch == '.' || ch == ',' || ch == '!' || ch == '?') {
+					ImeString *fwPreedit = m_framework->GetPreedit();
+					if (m_dic != NULL && fwPreedit->Data() != NULL) {
+						m_dic->LearnWord(m_reading, *fwPreedit, m_hasConfirmed);
+						m_hasConfirmed = true;
 					}
+					fw->CommitCurrent();
+					m_reading.ZeroBuffer();
 				}
 			}
-			sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
-			*outLen = m_preeditLen;
-			return 0;
 		}
+		sce_paf_memset(m_preeditBuf, 0, sizeof(m_preeditBuf));
+		*outLen = m_preeditLen;
+		return 0;
+	}
 
-		m_isHangulInput = true;
-		m_didSplitSyllable = false;
-		int split = m_composer.PushJamo(ch);
-		uint16_t composed = static_cast<uint16_t>(ComposeUnicodeJamo(
+	m_isHangulInput = true;
+	m_didSplitSyllable = false;
+	int split = m_composer.PushJamo(ch);
+	uint16_t composed = static_cast<uint16_t>(ComposeUnicodeJamo(
+		m_composer.jamoSlots[0], m_composer.jamoSlots[1], m_composer.jamoSlots[2]));
+	uint16_t pos = m_preeditLen++;
+	if (composed >= 0x1100u && composed <= 0x11F9u)
+		composed = static_cast<uint16_t>(JamoToCompat(composed));
+	m_preeditBuf[pos] = composed;
+	m_preeditBuf[m_preeditLen] = 0;
+
+	if (split != 0) {
+		m_didSplitSyllable = true;
+		uint16_t mergedBuf[5];
+		sce_paf_memset(mergedBuf, 0, sizeof(mergedBuf));
+		if (m_framework->QueryState(1)) {
+			for (int i = 0; i < 2 && m_preeditBuf[i] != 0; ++i)
+				mergedBuf[i] = m_preeditBuf[i];
+		} else {
+			fw->SetPreedit(m_preeditBuf);
+			fw->CommitCurrent();
+		}
+		m_preeditLen = 0;
+		m_composer.RebuildSlots();
+		uint16_t nextComp = static_cast<uint16_t>(ComposeUnicodeJamo(
 			m_composer.jamoSlots[0], m_composer.jamoSlots[1], m_composer.jamoSlots[2]));
-		if (composed >= 0x1100u && composed <= 0x11F9u)
-			composed = static_cast<uint16_t>(JamoToCompat(composed));
-		m_preeditBuf[m_preeditLen++] = composed;
+		uint16_t nextPos = m_preeditLen++;
+		if (nextComp >= 0x1100u && nextComp <= 0x11F9u)
+			nextComp = static_cast<uint16_t>(JamoToCompat(nextComp));
+		m_preeditBuf[nextPos] = nextComp;
 		m_preeditBuf[m_preeditLen] = 0;
 
-		if (split != 0) {
-			m_didSplitSyllable = true;
-			uint16_t mergedBuf[5];
-			sce_paf_memset(mergedBuf, 0, sizeof(mergedBuf));
-			if (m_framework->QueryState(1) != 0) {
-				for (int i = 0; i < 2 && m_preeditBuf[i] != 0; ++i)
-					mergedBuf[i] = m_preeditBuf[i];
-			} else {
-				m_framework->SetPreedit(m_preeditBuf);
-				m_framework->CommitCurrent();
+		if (m_framework->QueryState(1)) {
+			if (!m_framework->GetPreedit()->IsEmpty() &&
+			    m_framework->GetPreedit()->Length() < 30u) {
+				m_framework->OnBackspace();
 			}
-			m_preeditLen = 0;
-			m_composer.RebuildSlots();
-			uint16_t nextComp = static_cast<uint16_t>(ComposeUnicodeJamo(
-				m_composer.jamoSlots[0], m_composer.jamoSlots[1], m_composer.jamoSlots[2]));
-			if (nextComp >= 0x1100u && nextComp <= 0x11F9u)
-				nextComp = static_cast<uint16_t>(JamoToCompat(nextComp));
-			m_preeditBuf[m_preeditLen++] = nextComp;
-			m_preeditBuf[m_preeditLen] = 0;
-
-			if (m_framework->QueryState(1) != 0) {
-				ImeString *fwPreedit = m_framework->GetPreedit();
-				if (!fwPreedit->IsEmpty() && fwPreedit->Length() < 30u)
-					m_framework->OnBackspace();
-				size_t tailOff = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(mergedBuf), 4);
-				for (int i = 0; i < 2 && m_preeditBuf[i] != 0; ++i)
-					mergedBuf[tailOff++] = m_preeditBuf[i];
-				mergedBuf[tailOff] = 0;
-				*outLen = static_cast<uint16_t>(sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(mergedBuf), 4));
-				m_framework->InsertPreeditString(mergedBuf, 1);
-				return 0;
-			}
+			size_t tailOff = sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(mergedBuf), 4);
+			for (int i = 0; i < 2 && m_preeditBuf[i] != 0; ++i)
+				mergedBuf[tailOff++] = m_preeditBuf[i];
+			mergedBuf[tailOff] = 0;
+			mergedBuf[sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(mergedBuf), 4)] = 0;
+			*outLen = static_cast<uint16_t>(
+				sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(mergedBuf), 4));
+			fw->InsertPreeditString(mergedBuf, 1);
+			return 0;
 		}
-
-		*outLen = m_preeditLen;
-		return 1;
 	}
+
+	*outLen = m_preeditLen;
+	return 1;
+}
 
 int ImeKoreanBackend::ComputeReadingCaretOffset()
 	{
@@ -986,47 +999,38 @@ int ImeKoreanBackend::ComputeReadingCaretOffset()
 			return static_cast<int>(m_reading.Length());
 
 		int pos = 0;
+		uint16_t parts[3];
+		uint16_t sub[3];
 		for (uint32_t i = 0; i < caret; ++i) {
-			uint16_t ch = fwBuf[i];
-			if (ch == m_reading.CharAt(static_cast<uint32_t>(pos))) {
+			if (m_reading.CharAt(static_cast<uint32_t>(pos)) == fwBuf[i]) {
 				++pos;
+			} else if (SplitHangulSyllable(parts, fwBuf[i]) != 0) {
+				if (SplitCompoundJamo(sub, fwBuf[i]) == 0) {
+					for (int k = 0; k < 3 && sub[k] != 0; ++k) {
+						if (m_reading.CharAt(static_cast<uint32_t>(pos)) == sub[k])
+							++pos;
+					}
+				}
 			} else {
-				uint16_t parts[3];
-				if (SplitHangulSyllable(parts, ch) != 0) {
-					uint16_t sub[3];
-					if (SplitCompoundJamo(sub, ch) == 0) {
+				if (m_reading.CharAt(static_cast<uint32_t>(pos)) == parts[0])
+					++pos;
+				if (parts[1] != 0) {
+					if (m_reading.CharAt(static_cast<uint32_t>(pos)) == parts[1]) {
+						++pos;
+					} else if (SplitCompoundJamo(sub, parts[1]) == 0) {
 						for (int k = 0; k < 3 && sub[k] != 0; ++k) {
 							if (m_reading.CharAt(static_cast<uint32_t>(pos)) == sub[k])
 								++pos;
 						}
 					}
-				} else {
-					if (m_reading.CharAt(static_cast<uint32_t>(pos)) == parts[0])
+				}
+				if (parts[2] != 0) {
+					if (m_reading.CharAt(static_cast<uint32_t>(pos)) == parts[2]) {
 						++pos;
-					if (parts[1] != 0) {
-						if (m_reading.CharAt(static_cast<uint32_t>(pos)) == parts[1]) {
-							++pos;
-						} else {
-							uint16_t sub[3];
-							if (SplitCompoundJamo(sub, parts[1]) == 0) {
-								for (int k = 0; k < 3 && sub[k] != 0; ++k) {
-									if (m_reading.CharAt(static_cast<uint32_t>(pos)) == sub[k])
-										++pos;
-								}
-							}
-						}
-					}
-					if (parts[2] != 0) {
-						if (m_reading.CharAt(static_cast<uint32_t>(pos)) == parts[2]) {
-							++pos;
-						} else {
-							uint16_t sub[3];
-							if (SplitCompoundJamo(sub, parts[2]) == 0) {
-								for (int k = 0; k < 3 && sub[k] != 0; ++k) {
-									if (m_reading.CharAt(static_cast<uint32_t>(pos)) == sub[k])
-										++pos;
-								}
-							}
+					} else if (SplitCompoundJamo(sub, parts[2]) == 0) {
+						for (int k = 0; k < 3 && sub[k] != 0; ++k) {
+							if (m_reading.CharAt(static_cast<uint32_t>(pos)) == sub[k])
+								++pos;
 						}
 					}
 				}
@@ -1072,9 +1076,9 @@ void ImeKoreanBackend::HandleKeyCharInternal(uint16_t ch)
 		uint16_t *outPtr = NULL;
 		uint16_t outLen = 0;
 		if (ProcessKeyInput(ch, &outPtr, &outLen) == 0) {
-			SceUInt32 inputType = m_framework->GetInputType();
-			if ((inputType == 5 || inputType == 4) && !m_isHangulInput) {
-				if (m_framework->QueryState(1) == 0)
+			if ((m_framework->GetInputType() == 5 || m_framework->GetInputType() == 4) &&
+			    !m_isHangulInput) {
+				if (!m_framework->QueryState(1))
 					m_framework->OnInsertChar(ch);
 				else
 					m_framework->InsertPreeditChar(ch, 0);
@@ -1190,25 +1194,57 @@ extern "C" int ImeKoDecomposeHangul(uint16_t *dst, unsigned int maxLen, const ui
 	if (dst == NULL)
 		return IME_BACKEND_ERR_BUSY;
 
-	unsigned int srcLen = static_cast<unsigned int>(
+	int srcLen = static_cast<int>(
 		sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(src), 30));
-	if (srcLen == 0u)
+	if (srcLen == 0)
 		return IME_BACKEND_ERR_INVALID;
 
 	unsigned int outIdx = 0;
-	for (unsigned int i = 0; i < srcLen; ++i) {
-		uint16_t jamo[3];
+	uint16_t jamo[3];
+	uint16_t parts[3];
+	for (int i = 0; i < srcLen; ++i) {
 		if (SplitHangulSyllable(jamo, src[i]) != 0) {
-			if (!AppendJamoOrCompound(dst, maxLen, &outIdx, src[i]))
+			if (outIdx >= maxLen)
 				return IME_BACKEND_ERR_BUSY;
+			if (SplitCompoundJamo(parts, src[i]) != 0) {
+				dst[outIdx++] = src[i];
+			} else {
+				for (int k = 0; k < 3 && parts[k] != 0; ++k) {
+					if (outIdx >= maxLen)
+						return IME_BACKEND_ERR_BUSY;
+					dst[outIdx++] = parts[k];
+				}
+			}
 		} else {
 			if (outIdx >= maxLen)
 				return IME_BACKEND_ERR_BUSY;
 			dst[outIdx++] = jamo[0];
-			if (jamo[1] != 0 && !AppendJamoOrCompound(dst, maxLen, &outIdx, jamo[1]))
-				return IME_BACKEND_ERR_BUSY;
-			if (jamo[2] != 0 && !AppendJamoOrCompound(dst, maxLen, &outIdx, jamo[2]))
-				return IME_BACKEND_ERR_BUSY;
+			if (jamo[1] != 0) {
+				if (SplitCompoundJamo(parts, jamo[1]) != 0) {
+					if (outIdx >= maxLen)
+						return IME_BACKEND_ERR_BUSY;
+					dst[outIdx++] = jamo[1];
+				} else {
+					for (int k = 0; k < 3 && parts[k] != 0; ++k) {
+						if (outIdx >= maxLen)
+							return IME_BACKEND_ERR_BUSY;
+						dst[outIdx++] = parts[k];
+					}
+				}
+			}
+			if (jamo[2] != 0) {
+				if (SplitCompoundJamo(parts, jamo[2]) != 0) {
+					if (outIdx >= maxLen)
+						return IME_BACKEND_ERR_BUSY;
+					dst[outIdx++] = jamo[2];
+				} else {
+					for (int k = 0; k < 3 && parts[k] != 0; ++k) {
+						if (outIdx >= maxLen)
+							return IME_BACKEND_ERR_BUSY;
+						dst[outIdx++] = parts[k];
+					}
+				}
+			}
 		}
 	}
 	if (outIdx < maxLen)
