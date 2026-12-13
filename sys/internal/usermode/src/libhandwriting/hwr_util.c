@@ -367,31 +367,29 @@ int hwrMemcmp(const char *lhs, const char *rhs, int len)
 
 void *hwrMemcpyFast(void *dst, const void *src, uint32_t len)
 {
-	uint8_t *out = (uint8_t *)dst;
-	const uint8_t *in = (const uint8_t *)src;
+	uint32_t *out = (uint32_t *)dst;
+	const uint32_t *in = (const uint32_t *)src;
 
 	if (len >= 16u && ((((uintptr_t)in | (uintptr_t)out) & 3u) == 0)) {
-		uint32_t *outW = (uint32_t *)out;
-		const uint32_t *inW = (const uint32_t *)in;
-
 		while (len >= 16u) {
-			outW[0] = inW[0];
-			outW[1] = inW[1];
-			outW[2] = inW[2];
-			outW[3] = inW[3];
-			outW += 4;
-			inW += 4;
+			*out++ = *in++;
+			*out++ = *in++;
+			*out++ = *in++;
+			*out++ = *in++;
 			len -= 16u;
 		}
 		while (len >= 4u) {
-			*outW++ = *inW++;
+			*out++ = *in++;
 			len -= 4u;
 		}
-		out = (uint8_t *)outW;
-		in = (const uint8_t *)inW;
 	}
-	while (len-- != 0)
-		*out++ = *in++;
+	{
+		uint8_t *outB = (uint8_t *)out;
+		const uint8_t *inB = (const uint8_t *)in;
+
+		while (len-- != 0)
+			*outB++ = *inB++;
+	}
 	return dst;
 }
 

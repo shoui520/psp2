@@ -72,40 +72,36 @@ int hwrComputeVectorAngle(const HwrPoint *firstStart, const HwrPoint *firstEnd,
 int hwrGetStrokeRangeBBox(uint16_t startStroke, uint16_t strokeCount,
 			  int16_t *minX, int16_t *minY, int16_t *maxX, int16_t *maxY)
 {
-	uint32_t cacheIdx = (uint32_t)g_hwrRevTriangularPtr[startStroke] + strokeCount;
-	HwrBBoxEntry *entry = &g_hwrWork.bboxCache[cacheIdx];
+	uint16_t idx;
 
-	if (entry->maxY != 0) {
-		*minX = (int16_t)entry->minX;
-		*minY = (int16_t)entry->minY;
-		*maxX = (int16_t)entry->maxX;
-		*maxY = (int16_t)entry->maxY;
+	if (g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].maxY != 0) {
+		*minX = (int16_t)g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].minX;
+		*minY = (int16_t)g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].minY;
+		*maxX = (int16_t)g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].maxX;
+		*maxY = (int16_t)g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].maxY;
 		return 1;
 	}
 
-	{
-		uint16_t endStroke = (uint16_t)(startStroke + strokeCount);
-		uint16_t idx;
+	*minX = g_hwrStrokeBuf->strokeMinX[startStroke];
+	*minY = g_hwrStrokeBuf->strokeMinY[startStroke];
+	*maxX = g_hwrStrokeBuf->strokeMaxX[startStroke];
+	*maxY = g_hwrStrokeBuf->strokeMaxY[startStroke];
+	for (idx = (uint16_t)(startStroke + 1); idx < startStroke + strokeCount; idx++) {
+		uint8_t value;
 
-		*minX = g_hwrStrokeBuf->strokeMinX[startStroke];
-		*minY = g_hwrStrokeBuf->strokeMinY[startStroke];
-		*maxX = g_hwrStrokeBuf->strokeMaxX[startStroke];
-		*maxY = g_hwrStrokeBuf->strokeMaxY[startStroke];
-		for (idx = (uint16_t)(startStroke + 1); idx < endStroke; idx++) {
-			if (g_hwrStrokeBuf->strokeMinX[idx] < (uint16_t)*minX)
-				*minX = g_hwrStrokeBuf->strokeMinX[idx];
-			if (g_hwrStrokeBuf->strokeMinY[idx] < (uint16_t)*minY)
-				*minY = g_hwrStrokeBuf->strokeMinY[idx];
-			if (g_hwrStrokeBuf->strokeMaxX[idx] > (uint16_t)*maxX)
-				*maxX = g_hwrStrokeBuf->strokeMaxX[idx];
-			if (g_hwrStrokeBuf->strokeMaxY[idx] > (uint16_t)*maxY)
-				*maxY = g_hwrStrokeBuf->strokeMaxY[idx];
-		}
-		entry->minX = (uint16_t)*minX;
-		entry->minY = (uint16_t)*minY;
-		entry->maxX = (uint16_t)*maxX;
-		entry->maxY = (uint16_t)*maxY;
+		value = g_hwrStrokeBuf->strokeMinX[idx];
+		*minX = (int16_t)((value < (uint16_t)*minX) ? value : (uint16_t)*minX);
+		value = g_hwrStrokeBuf->strokeMinY[idx];
+		*minY = (int16_t)((value < (uint16_t)*minY) ? value : (uint16_t)*minY);
+		value = g_hwrStrokeBuf->strokeMaxX[idx];
+		*maxX = (int16_t)((value > (uint16_t)*maxX) ? value : (uint16_t)*maxX);
+		value = g_hwrStrokeBuf->strokeMaxY[idx];
+		*maxY = (int16_t)((value > (uint16_t)*maxY) ? value : (uint16_t)*maxY);
 	}
+	g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].minX = (uint16_t)*minX;
+	g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].minY = (uint16_t)*minY;
+	g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].maxX = (uint16_t)*maxX;
+	g_hwrWork.bboxCache[g_hwrRevTriangularPtr[startStroke] + strokeCount].maxY = (uint16_t)*maxY;
 	return 1;
 }
 
