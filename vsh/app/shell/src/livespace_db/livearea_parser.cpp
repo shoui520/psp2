@@ -123,15 +123,15 @@ int LiParser::ParseTitle(XmlElement *element)
 						title->m_color[1] = g;
 						title->m_color[2] = b;
 						title->m_color[3] = a;
-						goto next;
+						break;
 					}
 				}
+				if (i >= 9)
+					continue;
 			}
 			Error("tag[%s] attr[%s] invalid %s\n", g_liTagTitle.c_str(),
 			      g_liAttrTitleColor.c_str(), it->second.c_str());
 		}
-next:
-		;
 	}
 	tmpl->m_parts.push_back(title);
 	return 1;
@@ -460,8 +460,10 @@ LiText *LiParseText(XmlElement *element, LiLiveItem *item, LiParser *parser)
 						style.SetStyleAttribute(
 							paf::graph::TextStyleAttribute_Color,
 							paf::math::v4(r, g, b, 1.0f));
-						goto next;
+						break;
 					}
+					if (i >= 9)
+						continue;
 				}
 				LiParserError(parser, "tag[%s] attr[%s] invalid %s\n",
 					      g_liTagStr.c_str(), g_liAttrStrColor.c_str(),
@@ -494,8 +496,6 @@ LiText *LiParseText(XmlElement *element, LiLiveItem *item, LiParser *parser)
 				LiParserError(parser, "tag[%s] invalid attr:%s\n",
 					      g_liTagStr.c_str(), it->first.c_str());
 			}
-next:
-			;
 		}
 		text->m_string.SetStyle(pos, lengths[index], style);
 		pos += lengths[index];
@@ -949,19 +949,19 @@ int LiParser::ParseGate(XmlElement *element, bool isDefault)
 			      it->first.c_str());
 		}
 		if (m_keepAll)
-			goto found;
+			break;
 		if (isDefault) {
 			if (def)
-				goto found;
+				break;
 		} else if (!def && LiFilterLiveitem(this, &child->children, m_language, m_country,
 						    m_age, NULL)) {
-			goto found;
+			break;
 		}
 	}
-	delete gate;
-	return 0;
-
-found:
+	if (child == element->children.end()) {
+		delete gate;
+		return 0;
+	}
 
 	paf::string *image = &gate->m_startupImage;
 
@@ -1082,19 +1082,19 @@ int LiParser::ParseBackground(XmlElement *element, bool isDefault)
 			      it->first.c_str());
 		}
 		if (m_keepAll)
-			goto found;
+			break;
 		if (isDefault) {
 			if (def)
-				goto found;
+				break;
 		} else if (!def && LiFilterLiveitem(this, &child->children, m_language, m_country,
 						    m_age, NULL)) {
-			goto found;
+			break;
 		}
 	}
-	delete background;
-	return 0;
-
-found:
+	if (child == element->children.end()) {
+		delete background;
+		return 0;
+	}
 	if (child->text.size() != 0) {
 		background->m_image = child->text;
 	} else {

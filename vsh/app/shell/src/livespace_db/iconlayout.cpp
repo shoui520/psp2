@@ -57,21 +57,20 @@ int SceLsdb_30900530(void)
 		config.reserved = 0x2000;
 		config.ops = &ops;
 		result = s_iconLayout.initialize(&config);
-		if (result != 0)
-			goto fail;
-		result = s_iconLayout.open(LSDB_ICON_LAYOUT_PATH, "rw", LSDB_ICON_LAYOUT_OPEN_FLAGS);
-		if (result == SCE_INI_FILE_PROCESSOR_ERROR_NO_FILE_NAME)
-			result = s_iconLayout.create(LSDB_ICON_LAYOUT_PATH, "rw",
-						     LSDB_ICON_LAYOUT_OPEN_FLAGS);
+		if (result == 0) {
+			result = s_iconLayout.open(LSDB_ICON_LAYOUT_PATH, "rw",
+						   LSDB_ICON_LAYOUT_OPEN_FLAGS);
+			if (result == SCE_INI_FILE_PROCESSOR_ERROR_NO_FILE_NAME)
+				result = s_iconLayout.create(LSDB_ICON_LAYOUT_PATH, "rw",
+							     LSDB_ICON_LAYOUT_OPEN_FLAGS);
+		}
 	} else if (s_iconLayoutUsers > 1) {
 		result = s_iconLayout.rewind();
 	} else {
 		return result;
 	}
-	if (result == 0)
-		return result;
-fail:
-	SceLsdb_E05F71CB();
+	if (result != 0)
+		SceLsdb_E05F71CB();
 	return result;
 }
 

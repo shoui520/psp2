@@ -362,54 +362,57 @@ int AppInfoDaemon::MoveIcons(paf::vector<int> *fromPages, paf::vector<int> *from
 	if (connection == NULL)
 		return LSDB_ERROR_NOT_READY;
 	int result = AppDbMoveIcons(connection, fromPages, fromPositions, toPages, toPositions);
-	if (result != 0)
-		goto end;
-	for (paf::vector<int>::iterator page = fromPages->begin(); page != fromPages->end(); ++page) {
-		bool emptied = false;
+	do {
+		if (result != 0)
+			break;
+		for (paf::vector<int>::iterator page = fromPages->begin(); page != fromPages->end(); ++page) {
+			bool emptied = false;
 
-		if (LSDB_IS_FOLDER_ID(*page)) {
-			paf::vector<int> targets(*toPages);
-			paf::vector<int>::iterator target;
+			if (LSDB_IS_FOLDER_ID(*page)) {
+				paf::vector<int> targets(*toPages);
+				paf::vector<int>::iterator target;
 
-			for (target = targets.begin(); target != targets.end(); ++target) {
-				if (*target == *page)
-					break;
+				for (target = targets.begin(); target != targets.end(); ++target) {
+					if (*target == *page)
+						break;
+				}
+				if (targets.end() == target)
+					emptied = true;
 			}
-			if (targets.end() == target)
-				emptied = true;
+			if (emptied) {
+				result = AppDbDeletePage(connection, *page);
+				if (result == 0)
+					continue;
+				if (result != (int)LSDB_ERROR_NOT_FOUND && result != (int)0x80101004)
+					break;
+				result = 0;
+			}
 		}
-		if (emptied) {
-			result = AppDbDeletePage(connection, *page);
-			if (result == 0)
+		if (result != 0)
+			break;
+		SceLsdb_30900530();
+		for (paf::vector<int>::iterator page = toPages->begin(), pos = toPositions->begin();
+		     page != toPages->end() && pos != toPositions->end(); ++page, ++pos) {
+			LsdbIcon icon;
+			int pageNo = *page;
+			int position = *pos;
+
+			if (AppDbIsNoPosition(pageNo, position))
 				continue;
-			if (result != (int)LSDB_ERROR_NOT_FOUND && result != (int)0x80101004)
-				goto end;
-			result = 0;
-		}
-	}
-	SceLsdb_30900530();
-	for (paf::vector<int>::iterator page = toPages->begin(), pos = toPositions->begin();
-	     page != toPages->end() && pos != toPositions->end(); ++page, ++pos) {
-		LsdbIcon icon;
-		int pageNo = *page;
-		int position = *pos;
+			if (AppDbGetIconAt(connection, pageNo, position, &icon) == 0 &&
+			    icon.titleId.length() != 0 &&
+			    AppInfoDaemonIsOnMemoryCard(connection, &icon.titleId)) {
+				const char *titleId = icon.titleId.c_str();
+				LsdbIconLocation location = AppInfoDaemonGetIconLocation(connection, pageNo,
+					position);
 
-		if (AppDbIsNoPosition(pageNo, position))
-			continue;
-		if (AppDbGetIconAt(connection, pageNo, position, &icon) == 0 &&
-		    icon.titleId.length() != 0 &&
-		    AppInfoDaemonIsOnMemoryCard(connection, &icon.titleId)) {
-			const char *titleId = icon.titleId.c_str();
-			LsdbIconLocation location = AppInfoDaemonGetIconLocation(connection, pageNo,
-				position);
-
-			SceLsdb_2AB5A403(titleId, &location);
-		} else if (icon.type == LSDB_ICON_TYPE_FOLDER) {
-			SceLsdb_6E4B6EBF(icon.folder->id, &pageNo, &position, icon.title.c_str());
+				SceLsdb_2AB5A403(titleId, &location);
+			} else if (icon.type == LSDB_ICON_TYPE_FOLDER) {
+				SceLsdb_6E4B6EBF(icon.folder->id, &pageNo, &position, icon.title.c_str());
+			}
 		}
-	}
-	SceLsdb_E05F71CB();
-end:
+		SceLsdb_E05F71CB();
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -511,36 +514,37 @@ int AppInfoDaemon::CreateFolder(int pageNo, const LsdbIconPtr *icon,
 				break;
 		}
 	}
-	if (result != 0)
-		goto end;
-	{
-		LsdbIconList icons;
-		LsdbPage page;
+	do {
+		if (result != 0)
+			break;
+		{
+			LsdbIconList icons;
+			LsdbPage page;
 
-		result = AppDbAddPage(connection, (*folderIcon)->folder->id, &icons, &page, 1);
-	}
-	if (result != 0)
-		goto end;
-	{
-		paf::vector<int> fromPages(1, pageNo);
-		paf::vector<int> fromPositions(1, (*icon)->pos);
-		paf::vector<int> toPages(1, (*folderIcon)->folder->id);
-		paf::vector<int> toPositions(1, (*folderIcon)->pos);
+			result = AppDbAddPage(connection, (*folderIcon)->folder->id, &icons, &page, 1);
+		}
+		if (result != 0)
+			break;
+		{
+			paf::vector<int> fromPages(1, pageNo);
+			paf::vector<int> fromPositions(1, (*icon)->pos);
+			paf::vector<int> toPages(1, (*folderIcon)->folder->id);
+			paf::vector<int> toPositions(1, (*folderIcon)->pos);
 
-		result = AppDbMoveIcons(connection, &fromPages, &fromPositions, &toPages, &toPositions);
-	}
-	if (result != 0)
-		goto end;
-	result = AppDbAddIcon(connection, pageNo, folderIcon, image, imageSize);
-	if (result == 0 && onMemoryCard &&
-	    AppInfoDaemonIsOnMemoryCard(connection, &(*icon)->titleId)) {
-		const char *titleId = (*icon)->titleId.c_str();
-		LsdbIconLocation location = { (*folderIcon)->folder->id, (*icon)->pos, pageNo,
-			(*folderIcon)->pos, paf::string((*folderIcon)->title.c_str()) };
+			result = AppDbMoveIcons(connection, &fromPages, &fromPositions, &toPages, &toPositions);
+		}
+		if (result != 0)
+			break;
+		result = AppDbAddIcon(connection, pageNo, folderIcon, image, imageSize);
+		if (result == 0 && onMemoryCard &&
+		    AppInfoDaemonIsOnMemoryCard(connection, &(*icon)->titleId)) {
+			const char *titleId = (*icon)->titleId.c_str();
+			LsdbIconLocation location = { (*folderIcon)->folder->id, (*icon)->pos, pageNo,
+				(*folderIcon)->pos, paf::string((*folderIcon)->title.c_str()) };
 
-		SceLsdb_2AB5A403(titleId, &location);
-	}
-end:
+			SceLsdb_2AB5A403(titleId, &location);
+		}
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -750,44 +754,45 @@ int AppInfoDaemon::UnregisterApp(const paf::string *titleId, bool removeFolder, 
 
 	AppDbDeleteBgAppInfo(connection, titleId);
 	result = AppDbDeleteAppInfo(connection, titleId);
-	if (result != 0)
-		goto end;
-	result = AppDbDeleteUris(connection, titleId);
-	if (result != 0)
-		goto end;
-	result = AppDbDeleteTitleIcons(connection, titleId);
-	if (result == (int)LSDB_ERROR_NOT_FOUND) {
-		result = 0;
-	} else {
+	do {
 		if (result != 0)
-			goto end;
-		if (pageNo != NULL)
-			*pageNo = iconPageNo;
-	}
-	if (removeFolder) {
-		result = AppDbDeletePage(connection, iconPageNo);
-		if (result != 0) {
-			if (result != (int)0x80101004)
-				goto end;
+			break;
+		result = AppDbDeleteUris(connection, titleId);
+		if (result != 0)
+			break;
+		result = AppDbDeleteTitleIcons(connection, titleId);
+		if (result == (int)LSDB_ERROR_NOT_FOUND) {
 			result = 0;
+		} else {
+			if (result != 0)
+				break;
+			if (pageNo != NULL)
+				*pageNo = iconPageNo;
 		}
-	}
-	if (onMemoryCard)
-		SceLsdb_2DF6EA05(titleId->c_str());
-	{
-		LsdbAppInfoPtr info(new LsdbAppInfo);
-
-		if (info.get() == NULL) {
-			result = LSDB_ERROR_NO_MEMORY;
-			goto end;
+		if (removeFolder) {
+			result = AppDbDeletePage(connection, iconPageNo);
+			if (result != 0) {
+				if (result != (int)0x80101004)
+					break;
+				result = 0;
+			}
 		}
-		paf::string *id = new paf::string(*titleId);
+		if (onMemoryCard)
+			SceLsdb_2DF6EA05(titleId->c_str());
+		{
+			LsdbAppInfoPtr info(new LsdbAppInfo);
 
-		info->insert(paf::pair<unsigned int, LsdbValue>(LSDB_KEY_TITLE_ID, LsdbValue(id)));
-		delete id;
-		NotifyListeners(1, &info);
-	}
-end:
+			if (info.get() == NULL) {
+				result = LSDB_ERROR_NO_MEMORY;
+				break;
+			}
+			paf::string *id = new paf::string(*titleId);
+
+			info->insert(paf::pair<unsigned int, LsdbValue>(LSDB_KEY_TITLE_ID, LsdbValue(id)));
+			delete id;
+			NotifyListeners(1, &info);
+		}
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -801,48 +806,51 @@ int AppInfoDaemon::UpdateApp(LsdbAppInfoPtr *app, const LsdbIconPtr *icon,
 	if (connection == NULL)
 		return LSDB_ERROR_NOT_READY;
 
-	int result;
+	int result = 0;
 	LsdbAppInfo::iterator id = (*app)->find(LSDB_KEY_TITLE_ID);
 
-	if (id == (*app)->end()) {
-		result = LSDB_ERROR_NO_TITLE_ID;
-		goto end;
-	}
-	{
-		const char *titleId = LsdbValueText(id->second);
+	do {
+		if (id == (*app)->end()) {
+			result = LSDB_ERROR_NO_TITLE_ID;
+			break;
+		}
 		{
-			paf::string theme(titleId);
-
-			AppDbDeleteBgAppInfo(connection, &theme);
-		}
-		for (paf::vector<LsdbAppInfoPtr>::iterator other = related->begin();
-		     other != related->end(); ++other) {
-			result = AppDbAddAppInfo(connection, &*other, false, -1);
-			if (result != 0)
-				goto end;
-		}
-		result = AppDbReplaceAppInfo(connection, app);
-		if (result != 0)
-			goto end;
-		if (icon->get() != NULL) {
-			if ((*icon)->titleId.length() == 0) {
-				result = LSDB_ERROR_NO_TITLE_ID;
-				goto end;
-			}
+			const char *titleId = LsdbValueText(id->second);
 			{
-				paf::string iconTitleId(titleId);
+				paf::string theme(titleId);
 
-				result = AppDbUpdateTitleIcons(connection, &iconTitleId, icon,
-					LSDB_ICON_FIELD_ALL);
+				AppDbDeleteBgAppInfo(connection, &theme);
+			}
+			for (paf::vector<LsdbAppInfoPtr>::iterator other = related->begin();
+			     other != related->end(); ++other) {
+				result = AppDbAddAppInfo(connection, &*other, false, -1);
+				if (result != 0)
+					break;
 			}
 			if (result != 0)
-				goto end;
+				break;
+			result = AppDbReplaceAppInfo(connection, app);
+			if (result != 0)
+				break;
+			if (icon->get() != NULL) {
+				if ((*icon)->titleId.length() == 0) {
+					result = LSDB_ERROR_NO_TITLE_ID;
+					break;
+				}
+				{
+					paf::string iconTitleId(titleId);
+
+					result = AppDbUpdateTitleIcons(connection, &iconTitleId, icon,
+						LSDB_ICON_FIELD_ALL);
+				}
+				if (result != 0)
+					break;
+			}
+			result = AppDbUpdateUris(connection, app);
+			if (result == 0)
+				NotifyListeners(2, app);
 		}
-		result = AppDbUpdateUris(connection, app);
-		if (result == 0)
-			NotifyListeners(2, app);
-	}
-end:
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -856,35 +864,38 @@ int AppInfoDaemon::RefreshApp(LsdbAppInfoPtr *app, const LsdbIconPtr *icon, unsi
 	if (connection == NULL)
 		return LSDB_ERROR_NOT_READY;
 	int result = AppDbSetAppInfo(connection, app, true);
-	if (result != 0)
-		goto end;
-	for (paf::vector<LsdbAppInfoPtr>::iterator other = related->begin(); other != related->end();
-	     ++other) {
-		result = AppDbSetAppInfo(connection, &*other, false);
+	do {
 		if (result != 0)
-			goto end;
-	}
-	if (fields != 0) {
-		if (icon->get() == NULL) {
-			result = LSDB_ERROR_INVALID_ARGUMENT;
-			goto end;
+			break;
+		for (paf::vector<LsdbAppInfoPtr>::iterator other = related->begin(); other != related->end();
+		     ++other) {
+			result = AppDbSetAppInfo(connection, &*other, false);
+			if (result != 0)
+				break;
 		}
-		LsdbAppInfo::iterator id = (*app)->find(LSDB_KEY_TITLE_ID);
-
-		if (id == (*app)->end()) {
-			result = LSDB_ERROR_NO_TITLE_ID;
-			goto end;
-		}
-		paf::string titleId(LsdbValueText(id->second));
-
-		result = AppDbUpdateTitleIcons(connection, &titleId, icon, fields);
 		if (result != 0)
-			goto end;
-	}
-	result = AppDbRefreshUris(connection, app);
-	if (result == 0 && notify)
-		NotifyListeners(3, app);
-end:
+			break;
+		if (fields != 0) {
+			if (icon->get() == NULL) {
+				result = LSDB_ERROR_INVALID_ARGUMENT;
+				break;
+			}
+			LsdbAppInfo::iterator id = (*app)->find(LSDB_KEY_TITLE_ID);
+
+			if (id == (*app)->end()) {
+				result = LSDB_ERROR_NO_TITLE_ID;
+				break;
+			}
+			paf::string titleId(LsdbValueText(id->second));
+
+			result = AppDbUpdateTitleIcons(connection, &titleId, icon, fields);
+			if (result != 0)
+				break;
+		}
+		result = AppDbRefreshUris(connection, app);
+		if (result == 0 && notify)
+			NotifyListeners(3, app);
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -1030,73 +1041,76 @@ int AppInfoDaemon::SetPageTheme(const paf::common::SharedPtr<LsdbThemeInfo> *the
 		return LSDB_ERROR_NOT_READY;
 	int result = 0;
 
-	if (flags & LSDB_SET_PAGE_THEME_ICONS) {
-		unsigned int count = 0;
-		const char *const *titleIds = LsdbThemeGetSystemTitleIds(&count);
+	do {
+		if (flags & LSDB_SET_PAGE_THEME_ICONS) {
+			unsigned int count = 0;
+			const char *const *titleIds = LsdbThemeGetSystemTitleIds(&count);
 
-		for (unsigned int i = 0; i < count; i++) {
-			const char *titleId = titleIds[i];
-			const IconParam *param = (*theme)->m_homeProperty.GetIconParam(titleId, 0);
+			for (unsigned int i = 0; i < count; i++) {
+				const char *titleId = titleIds[i];
+				const IconParam *param = (*theme)->m_homeProperty.GetIconParam(titleId, 0);
 
-			if (param == NULL)
-				continue;
-			LsdbIconPtr icon(new LsdbIcon);
+				if (param == NULL)
+					continue;
+				LsdbIconPtr icon(new LsdbIcon);
 
-			icon->iconPath = LsdbThemeInfoGetFilePath(theme->get(), &param->m_iconFilePath);
-			result = AppDbUpdateTitleIcons(connection, &paf::string(titleId), &icon,
-				LSDB_ICON_FIELD_THEME_ICON_PATH);
-			if (result != 0) {
-				if (result != LSDB_ERROR_NOT_FOUND)
-					goto end;
-				result = 0;
-			}
-		}
-		const IconParam *param = (*theme)->m_homeProperty.GetIconParam("", 6);
-
-		if (param != NULL) {
-			LsdbIconPtr icon(new LsdbIcon);
-
-			icon->iconPath = LsdbThemeInfoGetFilePath(theme->get(), &param->m_iconFilePath);
-			result = AppDbUpdateTypeIcons(connection, 6, &icon, LSDB_ICON_FIELD_THEME_ICON_PATH);
-			if (result != 0) {
-				if (result != LSDB_ERROR_NOT_FOUND)
-					goto end;
-				result = 0;
-			}
-		}
-	}
-	if (flags & LSDB_SET_PAGE_THEME_PAGES) {
-		int count = 0;
-
-		result = AppDbGetPageCount(connection, &count);
-		if (result == 0) {
-			paf::vector<int> pageNos;
-			LsdbPageList pages;
-
-			pageNos.resize(count, 0);
-			pages.resize(count, paf::common::SharedPtr<LsdbPage>());
-
-			for (int i = 0; i < count; i++) {
-				pageNos[i] = i;
-				pages[i] = paf::common::SharedPtr<LsdbPage>(new LsdbPage);
-
-				const BackgroundParam *bg = &(*theme)->m_homeProperty.m_bgParam[i];
-
-				pages[i]->bgColor = bg->m_waveType;
-				pages[i]->fontColor = bg->GetFontColor();
-				if (bg->m_imageFilePath.size() != 0) {
-					pages[i]->themeFile = LsdbThemeInfoGetFilePath(theme->get(),
-						&bg->m_imageFilePath);
-					pages[i]->texWidth = 960;
-					pages[i]->texHeight = 512;
-					pages[i]->imageWidth = 960;
-					pages[i]->imageHeight = 512;
+				icon->iconPath = LsdbThemeInfoGetFilePath(theme->get(), &param->m_iconFilePath);
+				result = AppDbUpdateTitleIcons(connection, &paf::string(titleId), &icon,
+					LSDB_ICON_FIELD_THEME_ICON_PATH);
+				if (result != 0) {
+					if (result != LSDB_ERROR_NOT_FOUND)
+						break;
+					result = 0;
 				}
 			}
-			result = AppDbUpdatePage(connection, &pageNos, &pages);
+			if (result != 0)
+				break;
+			const IconParam *param = (*theme)->m_homeProperty.GetIconParam("", 6);
+
+			if (param != NULL) {
+				LsdbIconPtr icon(new LsdbIcon);
+
+				icon->iconPath = LsdbThemeInfoGetFilePath(theme->get(), &param->m_iconFilePath);
+				result = AppDbUpdateTypeIcons(connection, 6, &icon, LSDB_ICON_FIELD_THEME_ICON_PATH);
+				if (result != 0) {
+					if (result != LSDB_ERROR_NOT_FOUND)
+						break;
+					result = 0;
+				}
+			}
 		}
-	}
-end:
+		if (flags & LSDB_SET_PAGE_THEME_PAGES) {
+			int count = 0;
+
+			result = AppDbGetPageCount(connection, &count);
+			if (result == 0) {
+				paf::vector<int> pageNos;
+				LsdbPageList pages;
+
+				pageNos.resize(count, 0);
+				pages.resize(count, paf::common::SharedPtr<LsdbPage>());
+
+				for (int i = 0; i < count; i++) {
+					pageNos[i] = i;
+					pages[i] = paf::common::SharedPtr<LsdbPage>(new LsdbPage);
+
+					const BackgroundParam *bg = &(*theme)->m_homeProperty.m_bgParam[i];
+
+					pages[i]->bgColor = bg->m_waveType;
+					pages[i]->fontColor = bg->GetFontColor();
+					if (bg->m_imageFilePath.size() != 0) {
+						pages[i]->themeFile = LsdbThemeInfoGetFilePath(theme->get(),
+							&bg->m_imageFilePath);
+						pages[i]->texWidth = 960;
+						pages[i]->texHeight = 512;
+						pages[i]->imageWidth = 960;
+						pages[i]->imageHeight = 512;
+					}
+				}
+				result = AppDbUpdatePage(connection, &pageNos, &pages);
+			}
+		}
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }

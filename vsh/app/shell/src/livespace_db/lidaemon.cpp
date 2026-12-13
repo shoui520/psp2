@@ -520,63 +520,66 @@ static __attribute__((noinline)) int LiBindFrame(RefPtr<Statement> *statement,
 	paf::string xml;
 	int result = AppDbBindString(statement, 1, titleId);
 
-	if (result != 0)
-		goto end;
-	result = AppDbBindString(statement, 2, &frame->m_id);
-	if (result != 0)
-		goto end;
-	result = AppDbBindInt(statement, 3, !system);
-	if (result != 0)
-		goto end;
-	result = AppDbBindInt(statement, 4, frame->m_multi);
-	if (result != 0)
-		goto end;
-	result = AppDbBindInt(statement, 5, (unsigned int)frame->m_autoflip);
-	if (result != 0)
-		goto end;
-	result = AppDbBindInt(statement, 6, frame->m_rev);
-	if (result != 0)
-		goto end;
+	do {
+		if (result != 0)
+			break;
+		result = AppDbBindString(statement, 2, &frame->m_id);
+		if (result != 0)
+			break;
+		result = AppDbBindInt(statement, 3, !system);
+		if (result != 0)
+			break;
+		result = AppDbBindInt(statement, 4, frame->m_multi);
+		if (result != 0)
+			break;
+		result = AppDbBindInt(statement, 5, (unsigned int)frame->m_autoflip);
+		if (result != 0)
+			break;
+		result = AppDbBindInt(statement, 6, frame->m_rev);
+		if (result != 0)
+			break;
 
-	{
-		int column = 7;
-		int count = 0;
+		{
+			int column = 7;
+			int count = 0;
 
-		for (paf::vector<LiLiveItem *>::iterator it = frame->m_items.begin();
-		     it != frame->m_items.end() && count < LI_ROW_ITEM_COUNT;
-		     ++it, column += 3, count++) {
-			LiLiveItem *item = *it;
+			for (paf::vector<LiLiveItem *>::iterator it = frame->m_items.begin();
+			     it != frame->m_items.end() && count < LI_ROW_ITEM_COUNT;
+			     ++it, column += 3, count++) {
+				LiLiveItem *item = *it;
 
-			xml.resize(0);
-			if (LiWriteLiveitem(&xml, item, systemApp) == 0) {
-				result = LSDB_ERROR_NO_MEMORY;
-				goto end;
-			}
-			result = AppDbBindString(statement, column, &xml);
-			if (result != 0)
-				goto end;
-
-			LiItemBackground *background =
-				(LiItemBackground *)item->GetElement(LI_ITEM_BACKGROUND);
-
-			if (background != NULL) {
-				result = AppDbBindString(statement, column + 1,
-							 &background->m_image);
+				xml.resize(0);
+				if (LiWriteLiveitem(&xml, item, systemApp) == 0) {
+					result = LSDB_ERROR_NO_MEMORY;
+					break;
+				}
+				result = AppDbBindString(statement, column, &xml);
 				if (result != 0)
-					goto end;
-			}
+					break;
 
-			LiImage *image = (LiImage *)item->GetElement(LI_ITEM_IMAGE);
+				LiItemBackground *background =
+					(LiItemBackground *)item->GetElement(LI_ITEM_BACKGROUND);
 
-			if (image != NULL) {
-				result = AppDbBindString(statement, column + 2, &image->m_image);
-				if (result != 0)
-					goto end;
+				if (background != NULL) {
+					result = AppDbBindString(statement, column + 1,
+								 &background->m_image);
+					if (result != 0)
+						break;
+				}
+
+				LiImage *image = (LiImage *)item->GetElement(LI_ITEM_IMAGE);
+
+				if (image != NULL) {
+					result = AppDbBindString(statement, column + 2, &image->m_image);
+					if (result != 0)
+						break;
+				}
 			}
 		}
-	}
-	result = AppDbBindString(statement, 37, &frame->m_userdata);
-end:
+		if (result != 0)
+			break;
+		result = AppDbBindString(statement, 37, &frame->m_userdata);
+	} while (0);
 	return result;
 }
 
@@ -598,7 +601,7 @@ static __attribute__((noinline)) int LiWriteFrames(ActivityDbConnection *connect
 	result = connection->Prepare(paf::string("REPLACE INTO tbl_livearea_frame VALUES(?,?,?,?,?,"
 		"?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"), &statement);
 	if (result != 0)
-		goto end;
+		return result;
 	for (paf::list<LiPart *>::iterator it = (*tmpl)->m_parts.begin();
 	     it != (*tmpl)->m_parts.end(); ++it) {
 		if ((*it)->m_type != LI_PART_FRAME)
@@ -619,7 +622,6 @@ static __attribute__((noinline)) int LiWriteFrames(ActivityDbConnection *connect
 		if (result != 0)
 			break;
 	}
-end:
 	return result;
 }
 
@@ -798,12 +800,12 @@ __attribute__((noinline)) int LiDaemon::UpdateTitles(const paf::string &titleId,
 		for (paf::vector<LiTitlePath>::iterator it = titles.begin(); it != titles.end();
 		     ++it) {
 			result = Instance()->Delete(&it->titleId);
+			if (result == 0
 #if LI_SYSTEM_TITLES
-			if (result == 0 && !LiIsTitle(&it->titleId, "NPXS10998") &&
-			    !LiIsTitle(&it->titleId, "NPXS10999")) {
-#else
-			if (result == 0) {
+			    && !LiIsTitle(&it->titleId, "NPXS10998") &&
+			    !LiIsTitle(&it->titleId, "NPXS10999")
 #endif
+			    ) {
 				result = LiSetContentsPath(&it->titleId, &it->orgPath);
 				if (result == 0)
 					result = Instance()->Register(&it->titleId,
@@ -927,91 +929,93 @@ static __attribute__((noinline)) int LiReadFrameRow(LiTemplate *tmpl,
 	SceInt64 type;
 	int result = (*statement)->GetValue(29, &value);
 
-	if (result != 0)
-		goto out;
-	id = LiValueText(&value);
-	if (tmpl->HasFrame(&id))
-		goto out;
-	result = (*statement)->GetValue(30, &value);
-	if (result != 0)
-		goto out;
-	type = value.type == SQLITE_INTEGER ? value.data.integer : 0;
-	if (type == 0) {
-		isDefault = true;
-		if (!keepDefault) {
-			if (skipped != NULL)
-				*skipped = true;
-			goto out;
-		}
-	}
-	frame = new LiFrame;
-	if (frame == NULL) {
-		result = LSDB_ERROR_NO_MEMORY;
-		goto error;
-	}
-	frame->m_id = id;
-	frame->m_isDefault = isDefault;
-	result = (*statement)->GetValue(31, &value);
-	if (result != 0)
-		goto error;
-	frame->m_multi = value.type == SQLITE_INTEGER ? value.data.integer : 0;
-	result = (*statement)->GetValue(32, &value);
-	if (result != 0)
-		goto error;
-	frame->m_autoflip = value.type == SQLITE_INTEGER ? value.data.integer : 0;
-	result = (*statement)->GetValue(33, &value);
-	if (result != 0)
-		goto error;
-	frame->m_rev = value.type == SQLITE_INTEGER ? value.data.integer : 0;
-	for (int i = 0; i < LI_ROW_ITEM_COUNT; i++, column += 3) {
-		LiLiveItem *item;
-		LiItemBackground *background;
-		LiImage *image;
-
-		result = (*statement)->GetValue(column, &value);
+	do {
 		if (result != 0)
-			goto error;
-		if (value.type != SQLITE_TEXT)
-			continue;
-		item = new LiLiveItem;
-		if (item == NULL) {
+			break;
+		id = LiValueText(&value);
+		if (tmpl->HasFrame(&id))
+			break;
+		result = (*statement)->GetValue(30, &value);
+		if (result != 0)
+			break;
+		type = value.type == SQLITE_INTEGER ? value.data.integer : 0;
+		if (type == 0) {
+			isDefault = true;
+			if (!keepDefault) {
+				if (skipped != NULL)
+					*skipped = true;
+				break;
+			}
+		}
+		frame = new LiFrame;
+		if (frame == NULL) {
 			result = LSDB_ERROR_NO_MEMORY;
-			goto error;
+			break;
 		}
-		if (!LiReadLiveitem(item, value.data.text, anyModel, age, tmpl->m_formatVersion,
-				    pokesute) ||
-		    !SceLsdb_628CFBE1(item, true, network)) {
-			delete item;
-			continue;
-		}
-		background = (LiItemBackground *)item->GetElement(LI_ITEM_BACKGROUND);
-		if (background != NULL) {
-			result = (*statement)->GetValue(column + 1, &value);
-			if (result != 0)
-				goto error;
-			background->m_image = LiValueText(&value);
-		}
-		image = (LiImage *)item->GetElement(LI_ITEM_IMAGE);
-		if (image != NULL) {
-			result = (*statement)->GetValue(column + 2, &value);
-			if (result != 0)
-				goto error;
-			image->m_image = LiValueText(&value);
-		}
-		frame->m_items.push_back(item);
-	}
-	if (readUserdata) {
-		result = (*statement)->GetValue(64, &value);
+		frame->m_id = id;
+		frame->m_isDefault = isDefault;
+		result = (*statement)->GetValue(31, &value);
 		if (result != 0)
-			goto error;
-		frame->m_userdata = LiValueText(&value);
-	}
-	tmpl->m_parts.push_back(frame);
-	goto out;
-error:
-	if (frame != NULL)
+			break;
+		frame->m_multi = value.type == SQLITE_INTEGER ? value.data.integer : 0;
+		result = (*statement)->GetValue(32, &value);
+		if (result != 0)
+			break;
+		frame->m_autoflip = value.type == SQLITE_INTEGER ? value.data.integer : 0;
+		result = (*statement)->GetValue(33, &value);
+		if (result != 0)
+			break;
+		frame->m_rev = value.type == SQLITE_INTEGER ? value.data.integer : 0;
+		for (int i = 0; i < LI_ROW_ITEM_COUNT; i++, column += 3) {
+			LiLiveItem *item;
+			LiItemBackground *background;
+			LiImage *image;
+
+			result = (*statement)->GetValue(column, &value);
+			if (result != 0)
+				break;
+			if (value.type != SQLITE_TEXT)
+				continue;
+			item = new LiLiveItem;
+			if (item == NULL) {
+				result = LSDB_ERROR_NO_MEMORY;
+				break;
+			}
+			if (!LiReadLiveitem(item, value.data.text, anyModel, age, tmpl->m_formatVersion,
+					    pokesute) ||
+			    !SceLsdb_628CFBE1(item, true, network)) {
+				delete item;
+				continue;
+			}
+			background = (LiItemBackground *)item->GetElement(LI_ITEM_BACKGROUND);
+			if (background != NULL) {
+				result = (*statement)->GetValue(column + 1, &value);
+				if (result != 0)
+					break;
+				background->m_image = LiValueText(&value);
+			}
+			image = (LiImage *)item->GetElement(LI_ITEM_IMAGE);
+			if (image != NULL) {
+				result = (*statement)->GetValue(column + 2, &value);
+				if (result != 0)
+					break;
+				image->m_image = LiValueText(&value);
+			}
+			frame->m_items.push_back(item);
+		}
+		if (result != 0)
+			break;
+		if (readUserdata) {
+			result = (*statement)->GetValue(64, &value);
+			if (result != 0)
+				break;
+			frame->m_userdata = LiValueText(&value);
+		}
+		tmpl->m_parts.push_back(frame);
+	} while (0);
+	/* a frame not in the template */
+	if (result != 0 && frame != NULL)
 		delete frame;
-out:
 	return result;
 }
 
@@ -1034,43 +1038,38 @@ static __attribute__((noinline)) int LiSelectTemplate(ActivityDbConnection *conn
 		"ORDER BY tbl_livearea_frame.frameId, tbl_livearea_frame.type"), &statement);
 
 	if (result != 0 || (result = AppDbBindString(&statement, 1, titleId)) != 0)
-		goto out;
+		return result;
 	for (;;) {
 		result = statement->Step(1);
 		if (result != 0)
 			break;
 		if (!started) {
 			tmpl = new LiTemplate;
-			if (tmpl == NULL) {
-				result = LSDB_ERROR_NO_MEMORY;
-				goto error;
-			}
+			if (tmpl == NULL)
+				return LSDB_ERROR_NO_MEMORY;
 			result = LiReadTemplateRow(tmpl, &statement, keepStyle);
-			if (result != 0)
-				goto error;
+			if (result != 0) {
+				delete tmpl;
+				return result;
+			}
 			if (keepStyle)
-				goto done;
+				break;
 			started = true;
 		}
 		result = LiReadFrameRow(tmpl, &statement, anyModel, keepDefault, readUserdata,
 					network, skipped, age, pokesute);
-		if (result != 0)
-			goto error;
+		if (result != 0) {
+			delete tmpl;
+			return result;
+		}
 	}
 	if (result == 1) {
-		if (!started) {
-			result = LSDB_ERROR_NOT_FOUND;
-			goto error;
-		}
+		/* no row: no template */
+		if (!started)
+			return LSDB_ERROR_NOT_FOUND;
 		result = 0;
 	}
-done:
 	*out = paf::common::SharedPtr<LiTemplate>(tmpl);
-	goto out;
-error:
-	if (tmpl != NULL)
-		delete tmpl;
-out:
 	return result;
 }
 
@@ -1207,23 +1206,22 @@ __attribute__((noinline)) int LiDaemon::GetUr0TitleToRemove(
 
 	int count;
 
-	{
+	do {
 		RefPtr<Statement> statement;
 
 		count = connection->Prepare(
 			paf::string("SELECT count(*) FROM tbl_livearea WHERE org_path LIKE ?"),
 			&statement);
 		if (count != 0)
-			goto counted;
+			break;
 		count = AppDbBindText(&statement, 1, "ur0:%", -1);
 		if (count != 0)
-			goto counted;
+			break;
 		count = statement->Step(1);
 		if (count != 0)
-			goto counted;
+			break;
 		count = AppDbColumnInt(&statement, 0);
-	}
-counted:
+	} while (0);
 	if (count >= LI_UR0_TITLE_MAX)
 		LiSelectUr0Title(connection, excluded, titleId);
 	m_access->EndTransaction(-1);
@@ -1273,7 +1271,7 @@ __attribute__((noinline)) int LiDaemon::GetUserdata(const paf::string *titleId,
 
 	int result;
 
-	{
+	do {
 		RefPtr<Statement> statement;
 
 		result = connection->Prepare(paf::string("SELECT userdata FROM tbl_livearea_frame "
@@ -1281,27 +1279,26 @@ __attribute__((noinline)) int LiDaemon::GetUserdata(const paf::string *titleId,
 		dbutil::Value value;
 
 		if (result != 0)
-			goto end;
+			break;
 		result = AppDbBindString(&statement, 1, titleId);
 		if (result != 0)
-			goto end;
+			break;
 		result = AppDbBindString(&statement, 2, frameId);
 		if (result != 0)
-			goto end;
+			break;
 		result = statement->Step(1);
 		if (result != 0) {
 			if (result == 1)
 				result = LI_ERROR_NO_FRAME;
-			goto end;
+			break;
 		}
 		result = statement->GetValue(0, &value);
 		if (result != 0)
-			goto end;
+			break;
 		*userdata = LiValueText(&value);
 		if (userdata->size() > LI_USERDATA_MAX)
 			userdata->erase(LI_USERDATA_MAX, paf::string::npos);
-	}
-end:
+	} while (0);
 	m_access->EndTransaction(-1);
 	return result;
 }
@@ -1400,16 +1397,16 @@ static __attribute__((noinline)) int LiStoreFile(ActivityDbConnection *connectio
 		}
 	}
 	if (result != 0 && strict)
-		goto end;
+		return result;
 
-	{
+	do {
 		LiFileMap::iterator it = files->find(*name);
 		bool copy;
 
 		if (it == files->end()) {
 			if (strict && !paf::LocalFile::Exists(src.c_str())) {
 				result = LI_ERROR_NO_FILE;
-				goto end;
+				break;
 			}
 			{
 				paf::string dir(dstDir);
@@ -1424,7 +1421,7 @@ static __attribute__((noinline)) int LiStoreFile(ActivityDbConnection *connectio
 				}
 			}
 			if (result != 0)
-				goto end;
+				break;
 			files->insert(LiFileMap::value_type(*name, id));
 			copy = true;
 		} else {
@@ -1435,23 +1432,22 @@ static __attribute__((noinline)) int LiStoreFile(ActivityDbConnection *connectio
 			    (result = (*addUser)->Step(1)) == 1)
 				result = connection->GetChanges() == 1 ? 0 : LSDB_ERROR_DATABASE;
 			if (result != 0)
-				goto end;
+				break;
 			copy = false;
 		}
 		*name = paf::string(" ") + LiNumber(id) + ext;
 		if (!copy)
-			goto end;
+			break;
 
 		paf::string dst = paf::string(dstDir) + '/' + *name;
 
 		result = LiCopyFile(src.c_str(), dst.c_str(), size);
 		if (result != 0)
-			goto end;
+			break;
 		if (size != NULL && *size > LI_FILES_SIZE_MAX)
 			return LI_ERROR_FILES_TOO_LARGE;
 		LiDaemon::Instance()->m_addList.push_back(dst);
-	}
-end:
+	} while (0);
 	return result;
 }
 
@@ -1471,11 +1467,11 @@ static __attribute__((noinline)) int LiStoreFiles(ActivityDbConnection *connecti
 		paf::string("INSERT INTO tbl_livearea_file VALUES (NULL,1,?,?)"), &insert);
 
 	if (result != 0)
-		goto end;
+		return result;
 	result = connection->Prepare(
 		paf::string("UPDATE tbl_livearea_file SET refcnt=refcnt+1 WHERE rowid=?"), &addUser);
 	if (result != 0)
-		goto end;
+		return result;
 
 	{
 		LiBackground *background = (LiBackground *)(*tmpl)->GetPart(LI_PART_BACKGROUND);
@@ -1484,7 +1480,7 @@ static __attribute__((noinline)) int LiStoreFiles(ActivityDbConnection *connecti
 			result = LiStoreFile(connection, &insert, &addUser, dstDir, srcDir,
 					     &background->m_image, strict, &size, &files);
 			if (result != 0)
-				goto end;
+				return result;
 		}
 
 		LiGate *gate = (LiGate *)(*tmpl)->GetPart(LI_PART_GATE);
@@ -1493,7 +1489,7 @@ static __attribute__((noinline)) int LiStoreFiles(ActivityDbConnection *connecti
 			result = LiStoreFile(connection, &insert, &addUser, dstDir, srcDir,
 					     &gate->m_startupImage, strict, &size, &files);
 			if (result != 0)
-				goto end;
+				return result;
 		}
 	}
 	for (paf::list<LiPart *>::iterator part = (*tmpl)->m_parts.begin();
@@ -1513,18 +1509,17 @@ static __attribute__((noinline)) int LiStoreFiles(ActivityDbConnection *connecti
 						srcDir, &((LiItemBackground *)*element)->m_image,
 						strict, &size, &files);
 					if (result != 0)
-						goto end;
+						return result;
 				} else if ((*element)->m_type == LI_ITEM_IMAGE) {
 					result = LiStoreFile(connection, &insert, &addUser, dstDir,
 						srcDir, &((LiImage *)*element)->m_image, strict,
 						&size, &files);
 					if (result != 0)
-						goto end;
+						return result;
 				}
 			}
 		}
 	}
-end:
 	return result;
 }
 
@@ -1653,13 +1648,15 @@ __attribute__((noinline)) int LiDaemon::Update(const paf::string *titleId,
 			}
 		}
 	}
-	if (result == 0) {
+	do {
+		if (result != 0)
+			break;
 		if ((*tmpl)->m_style.size() != 0 && (*tmpl)->m_formatVer.size() != 0 &&
 		    !((*tmpl)->m_style == style)) {
 			*mask |= LI_MASK_STYLE;
 			result = LiDeleteFrames(connection, titleId, false);
 			if (result != 0)
-				goto end;
+				break;
 			style = (*tmpl)->m_style;
 		}
 		for (paf::list<LiPart *>::iterator part = (*tmpl)->m_parts.begin();
@@ -1667,9 +1664,11 @@ __attribute__((noinline)) int LiDaemon::Update(const paf::string *titleId,
 			if ((*part)->m_type == LI_PART_FRAME &&
 			    !LiIsFrameAllowed(&style, &((LiFrame *)*part)->m_id)) {
 				result = LI_ERROR_NO_FRAME;
-				goto end;
+				break;
 			}
 		}
+		if (result != 0)
+			break;
 		if (!stored || (result = LiStoreFiles(connection, titleId, path->c_str(), dir,
 						      tmpl, true)) == 0) {
 			result = LiWriteFrames(connection, titleId, tmpl, NULL, keepStyle, system);
@@ -1679,8 +1678,7 @@ __attribute__((noinline)) int LiDaemon::Update(const paf::string *titleId,
 					*storedPath = *path;
 			}
 		}
-	}
-end:
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -1813,27 +1811,26 @@ __attribute__((noinline)) int LiDaemon::GetPcc(const paf::string *titleId, LiPcc
 
 	int result;
 
-	{
+	do {
 		RefPtr<Statement> statement;
 
 		result = connection->Prepare(paf::string("SELECT pccUpdDate, pccResStatus, "
 			"pccSignOff FROM tbl_livearea WHERE titleId=?"), &statement);
 		if (result != 0)
-			goto end;
+			break;
 		result = AppDbBindString(&statement, 1, titleId);
 		if (result != 0)
-			goto end;
+			break;
 		result = statement->Step(1);
 		if (result != 0) {
 			if (result == 1)
 				result = LSDB_ERROR_NOT_FOUND;
-			goto end;
+			break;
 		}
 		pcc->updDate = AppDbColumnInt(&statement, 0);
 		pcc->resStatus = AppDbColumnInt(&statement, 1) + 1;
 		pcc->signOff = AppDbColumnInt(&statement, 2);
-	}
-end:
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -2022,35 +2019,34 @@ __attribute__((noinline)) int LiDaemon::SetModifiedDate(const paf::string *title
 
 	int result;
 
-	{
+	do {
 		RefPtr<Statement> statement;
 
 		result = connection->Prepare(paf::string("UPDATE tbl_livearea SET "
 			"modifiedDate=?2 WHERE titleId=?1"), &statement);
 		if (result != 0)
-			goto end;
+			break;
 		result = AppDbBindString(&statement, 1, titleId);
 		if (result != 0)
-			goto end;
+			break;
 
 		char text[30] = "";
 
 		SceActivityDb_9A8944FC(date, text, sizeof(text));
 		result = AppDbBindText(&statement, 2, text, -1);
 		if (result != 0)
-			goto end;
+			break;
 		result = statement->Step(1);
 		if (result != 0) {
 			if (result != 1) {
 				result = LSDB_ERROR_UPDATE_FAILED;
-				goto end;
+				break;
 			}
 			result = 0;
 		}
 		if (connection->GetChanges() == 0)
 			result = LSDB_ERROR_NOT_FOUND;
-	}
-end:
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -2082,7 +2078,7 @@ __attribute__((noinline)) int LiDaemon::GetRevision(const paf::string *titleId,
 
 	int result;
 
-	{
+	do {
 		RefPtr<Statement> statement;
 		const char *text = "SELECT contentRev, org_path FROM tbl_livearea WHERE titleId=?";
 
@@ -2093,14 +2089,14 @@ __attribute__((noinline)) int LiDaemon::GetRevision(const paf::string *titleId,
 
 		result = connection->Prepare(paf::string(text), &statement);
 		if (result != 0)
-			goto end;
+			break;
 		result = AppDbBindString(&statement, 1, titleId);
 		if (result != 0)
-			goto end;
+			break;
 		if (frameId != NULL) {
 			result = AppDbBindText(&statement, 2, frameId, -1);
 			if (result != 0)
-				goto end;
+				break;
 		}
 		result = statement->Step(1);
 		if (result != 0) {
@@ -2109,20 +2105,19 @@ __attribute__((noinline)) int LiDaemon::GetRevision(const paf::string *titleId,
 				if (frameId != NULL)
 					result = LI_ERROR_NO_FRAME;
 			}
-			goto end;
+			break;
 		}
 		result = statement->GetValue(0, &value);
 		if (result != 0)
-			goto end;
+			break;
 		*rev = value.type == SQLITE_INTEGER ? value.data.integer : 0;
 		if (frameId == NULL && orgPath != NULL) {
 			result = statement->GetValue(1, &value);
 			if (result != 0)
-				goto end;
+				break;
 			*orgPath = LiValueText(&value);
 		}
-	}
-end:
+	} while (0);
 	m_access->EndTransaction(-1);
 	return result;
 }

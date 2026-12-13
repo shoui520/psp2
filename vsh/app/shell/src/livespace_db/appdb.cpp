@@ -1535,7 +1535,7 @@ static __attribute__((noinline)) int AppDbBuildTitleQuery(LsdbQueryCondition *co
 			continue;
 		if (condition->key == LSDB_KEY_TITLE_ID) {
 			result = LSDB_ERROR_INVALID_ARGUMENT;
-			goto out;
+			break;
 		}
 		char number[64];
 
@@ -1557,10 +1557,10 @@ static __attribute__((noinline)) int AppDbBuildTitleQuery(LsdbQueryCondition *co
 		}
 		result = AppDbAddQueryCondition(&where, condition, &alias);
 		if (result != 0)
-			goto out;
+			break;
 	}
-	sql->append(join + where);
-out:
+	if (result == 0)
+		sql->append(join + where);
 	return result;
 }
 
@@ -1571,7 +1571,7 @@ out:
 static __attribute__((noinline)) int AppDbBuildIconQuery(LsdbQueryCondition *condition,
 	paf::string *sql, unsigned int flags)
 {
-	int result;
+	int result = 0;
 	paf::string join;
 	paf::string where;
 	paf::string tail;
@@ -1585,7 +1585,7 @@ static __attribute__((noinline)) int AppDbBuildIconQuery(LsdbQueryCondition *con
 			continue;
 		if (condition->key == LSDB_KEY_TITLE_ID) {
 			result = LSDB_ERROR_INVALID_ARGUMENT;
-			goto out;
+			break;
 		}
 		char number[64];
 
@@ -1608,13 +1608,13 @@ static __attribute__((noinline)) int AppDbBuildIconQuery(LsdbQueryCondition *con
 		}
 		result = AppDbAddQueryCondition(&where, condition, &alias);
 		if (result != 0)
-			goto out;
+			break;
 	}
-	result = 0;
-	sql->append(join + where + tail + "i.type=? ");
-	if ((flags & 4) == 0)
-		*sql += "ORDER BY i.title";
-out:
+	if (result == 0) {
+		sql->append(join + where + tail + "i.type=? ");
+		if ((flags & 4) == 0)
+			*sql += "ORDER BY i.title";
+	}
 	return result;
 }
 
@@ -1629,10 +1629,10 @@ static __attribute__((noinline)) int AppDbBindQueryCondition(RefPtr<Statement> *
 	int result = 0;
 
 	if (condition->key == 0)
-		goto out;
+		return result;
 	result = AppDbBindInt(statement, (*index)++, condition->key);
 	if (result != 0)
-		goto out;
+		return result;
 	for (unsigned int i = 0; i < condition->values.size(); i++) {
 		if (condition->values.at(i).type == LSDB_VALUE_TEXT) {
 			if (condition->op == LSDB_QUERY_OP_LIKE) {
@@ -1673,7 +1673,6 @@ static __attribute__((noinline)) int AppDbBindQueryCondition(RefPtr<Statement> *
 		if (result != 0)
 			break;
 	}
-out:
 	return result;
 }
 
@@ -1752,7 +1751,7 @@ int AppDbFindTitles(ActivityDbConnection *connection, LsdbQueryCondition *condit
 
 			result = statement->GetValue(0, &value);
 			if (result != 0)
-				goto out;
+				return result;
 			if (value.type == SQLITE_TEXT) {
 				paf::string titleId(value.data.text);
 
@@ -1762,7 +1761,6 @@ int AppDbFindTitles(ActivityDbConnection *connection, LsdbQueryCondition *condit
 		if (result == 1)
 			result = 0;
 	}
-out:
 	return result;
 }
 
@@ -2653,14 +2651,14 @@ int AppDbGetSchemeUris(ActivityDbConnection *connection, const char **schemes, u
 		&statement);
 
 	if (result != 0)
-		goto out;
+		return result;
 	uris->clear();
 	for (unsigned int i = 0; i < count; i++) {
 		const char *scheme = schemes[i];
 
 		if (scheme == NULL) {
 			result = LSDB_ERROR_INVALID_ARGUMENT;
-			goto out;
+			return result;
 		}
 		result = statement->ClearBindings();
 		if (result == 0)
@@ -2668,13 +2666,13 @@ int AppDbGetSchemeUris(ActivityDbConnection *connection, const char **schemes, u
 		if (result == 0)
 			result = AppDbBindText(&statement, 1, scheme, -1);
 		if (result != 0)
-			goto out;
+			return result;
 		while ((result = statement->Step(1)) == 0) {
 			dbutil::Value column;
 
 			result = statement->GetValue(0, &column);
 			if (result != 0)
-				goto out;
+				return result;
 			if (column.size != 0 && column.type == SQLITE_TEXT) {
 				paf::string uri = paf::string(scheme) + ':' + column.data.text;
 
@@ -2683,10 +2681,9 @@ int AppDbGetSchemeUris(ActivityDbConnection *connection, const char **schemes, u
 			}
 		}
 		if (result != 1)
-			goto out;
+			return result;
 		result = 0;
 	}
-out:
 	return result;
 }
 

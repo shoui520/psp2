@@ -490,14 +490,13 @@ static int NeReadEvents(ActivityDbConnection *connection, paf::vector<LsdbNewEve
 
 				result = NeReadRow(&statement, event.get());
 				if (result != 0)
-					goto end;
+					break;
 				events->push_back(event);
 			} while (result == 0);
 			if (result == 1)
 				result = 0;
 		}
 	}
-end:
 	return result;
 }
 
@@ -516,23 +515,24 @@ __attribute__((noinline)) int NewEventAccessorImpl::GetEvents(paf::vector<LsdbNe
 
 	int result = NeReadEvents(connection, events, limit);
 
-	if (result == 0) {
+	do {
+		if (result != 0)
+			break;
 		if (count != NULL) {
 			result = NeCountEvents(connection, count, NULL);
 			if (result != 0)
-				goto end;
+				break;
 			*count = paf::min(*count, NE_EVENTS_MAX);
 		}
 		if (newCount != NULL) {
 			result = NeCountEvents(connection, newCount, " AND 0 < new_flag");
 			if (result != 0)
-				goto end;
+				break;
 			*newCount = paf::min(*newCount, NE_EVENTS_MAX);
 		}
 		if (clear)
 			sceAtomicExchange32AcqRel(&m_changed, 0);
-	}
-end:
+	} while (0);
 	NeDaemon::GetInstance()->EndTransaction(LSDB_TRANSACTION_ROLLBACK);
 	return result;
 }
@@ -975,29 +975,26 @@ static inline bool NeIconChanged(ActivityDbConnection *connection, const LsdbNew
 		return true;
 
 	int result;
-	{
+	do {
 		RefPtr<Statement> statement;
 		dbutil::Value value;
 
 		result = connection->Prepare(paf::string("SELECT 1 FROM tbl_newevent WHERE rowid=? "
 			"AND icon_data=?"), &statement);
 		if (result != 0)
-			goto compared;
+			break;
 		result = AppDbBindInt(&statement, 1, old->rowid);
 		if (result != 0)
-			goto compared;
+			break;
 		memset(&value, 0, sizeof(value));
 		value.type = SQLITE_BLOB;
 		value.size = event->iconDataSize;
 		value.data.blob = event->iconData;
 		result = statement->Bind(2, &value, true);
 		if (result != 0)
-			goto compared;
+			break;
 		result = statement->Step(1);
-		if (result != 0 && result != 1)
-			goto compared;
-	}
-compared:
+	} while (0);
 	return result == 1;
 }
 
@@ -1072,8 +1069,9 @@ static __attribute__((noinline)) int NeDeleteRows(ActivityDbConnection *connecti
 	RefPtr<Statement> keyStatement;
 	int total = 0;
 	int result;
+	int i;
 
-	for (int i = 0; i < count; i++) {
+	for (i = 0; i < count; i++) {
 		const LsdbNewEventKey *key = &keys[i];
 
 		if (key->rowid != 0) {
@@ -1081,42 +1079,44 @@ static __attribute__((noinline)) int NeDeleteRows(ActivityDbConnection *connecti
 				result = connection->Prepare(paf::string("UPDATE tbl_newevent SET "
 					"del_flag=1 WHERE rowid=? AND del_flag=0"), &statement);
 				if (result != 0)
-					goto end;
+					break;
 			}
 			result = AppDbBindInt(&statement, 1, key->rowid);
 			if (result != 0)
-				goto end;
+				break;
 		} else {
 			if (keyStatement.Get() == NULL) {
 				result = connection->Prepare(paf::string("UPDATE tbl_newevent "
 					"SET del_flag=1 WHERE del_flag=0 AND id_title_id=? AND "
 					"id_item_id=?"), &keyStatement);
 				if (result != 0)
-					goto end;
+					break;
 			}
 			statement = keyStatement;
 			result = AppDbBindString(&statement, 1, &key->titleId);
 			if (result != 0)
-				goto end;
+				break;
 			result = AppDbBindString(&statement, 2, &key->itemId);
 			if (result != 0)
-				goto end;
+				break;
 		}
 		do
 			result = statement->Step(1);
 		while (result == 0);
 		if (result != 1)
-			goto end;
+			break;
 		total += connection->GetChanges();
 		statement->ClearBindings();
 		statement->Reset();
 	}
-	result = 0;
-	if (deleted != NULL)
-		*deleted = total;
-	if (total == 0)
-		result = LSDB_ERROR_NOT_FOUND;
-end:
+	if (i >= count) {
+		/* every key marked */
+		result = 0;
+		if (deleted != NULL)
+			*deleted = total;
+		if (total == 0)
+			result = LSDB_ERROR_NOT_FOUND;
+	}
 	return result;
 }
 
@@ -1245,97 +1245,96 @@ __attribute__((noinline)) int NeDaemon::Insert(LsdbNewEvent *event, bool replace
 	int result = NeFindChanges(connection, event, &changes);
 	int excess;
 
-	if (result != 0) {
-		if (result != LSDB_ERROR_NOT_FOUND)
-			goto end;
-		changes = 0xFFFFFFFF;
-		replace = false;
-	} else if (!replace) {
-		result = LSDB_ERROR_EXISTS;
-		goto end;
-	}
-
-	{
-		unsigned int flags = event->notifyFlags;
-
-		event->notifyFlags = (flags & 0x10) != 0 ? flags | LSDB_NOTIFY_ALL :
-			flags | GetNotifyFlags(event, event->msgType);
-	}
-	if (replace) {
-		result = NeDeleteRows(connection, event, 1, NULL);
-		excess = 0;
-		if (result != 0)
-			goto end;
-	} else {
-		int count = m_eventCount;
-
-		if (count < 0) {
-			int counted = 0;
-
-			count = 0;
-			if (NeCountEvents(connection, &counted, NULL) == 0) {
-				count = counted;
-				m_eventCount = counted;
-			}
+	do {
+		if (result != 0) {
+			if (result != LSDB_ERROR_NOT_FOUND)
+				break;
+			changes = 0xFFFFFFFF;
+			replace = false;
+		} else if (!replace) {
+			result = LSDB_ERROR_EXISTS;
+			break;
 		}
-		excess = 0;
-		if (count >= NE_EVENTS_MAX) {
-			excess = count - (NE_EVENTS_MAX - 1);
-			{
-				RefPtr<Statement> statement;
 
-				result = connection->Prepare(paf::string("UPDATE tbl_newevent "
-					"SET del_flag=1 WHERE del_flag=0 AND ?<=msg_type ORDER BY "
-					"time_updated ASC LIMIT ?"), &statement);
-				if (result == 0) {
-					result = AppDbBindInt(&statement, 1, 80);
+		{
+			unsigned int flags = event->notifyFlags;
+
+			event->notifyFlags = (flags & 0x10) != 0 ? flags | LSDB_NOTIFY_ALL :
+				flags | GetNotifyFlags(event, event->msgType);
+		}
+		if (replace) {
+			result = NeDeleteRows(connection, event, 1, NULL);
+			excess = 0;
+			if (result != 0)
+				break;
+		} else {
+			int count = m_eventCount;
+
+			if (count < 0) {
+				int counted = 0;
+
+				count = 0;
+				if (NeCountEvents(connection, &counted, NULL) == 0) {
+					count = counted;
+					m_eventCount = counted;
+				}
+			}
+			excess = 0;
+			if (count >= NE_EVENTS_MAX) {
+				excess = count - (NE_EVENTS_MAX - 1);
+				{
+					RefPtr<Statement> statement;
+
+					result = connection->Prepare(paf::string("UPDATE tbl_newevent "
+						"SET del_flag=1 WHERE del_flag=0 AND ?<=msg_type ORDER BY "
+						"time_updated ASC LIMIT ?"), &statement);
 					if (result == 0) {
-						result = AppDbBindInt(&statement, 2, excess);
+						result = AppDbBindInt(&statement, 1, 80);
 						if (result == 0) {
-							result = statement->Step(1);
-							if (result == 1)
-								result = 0;
+							result = AppDbBindInt(&statement, 2, excess);
+							if (result == 0) {
+								result = statement->Step(1);
+								if (result == 1)
+									result = 0;
+							}
 						}
 					}
 				}
+				if (result != 0)
+					break;
 			}
-			if (result != 0)
-				goto end;
 		}
-	}
-	{
-		paf::rtc::Tick tick = 0;
+		{
+			paf::rtc::Tick tick = 0;
 
-		paf::rtc::GetCurrentTick(&tick);
-		event->hash = (int)tick;
-	}
-	{
-		RefPtr<Statement> statement;
+			paf::rtc::GetCurrentTick(&tick);
+			event->hash = (int)tick;
+		}
+		do {
+			RefPtr<Statement> statement;
 
-		result = connection->Prepare(paf::string("INSERT INTO tbl_newevent "
-			"VALUES(?,?,?,?,?,?,strftime('%Y-%m-%d %H:%M:%f',?),"
-			"?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"), &statement);
-		if (result != 0)
-			goto inserted;
-		result = NeBindInsert(&statement, event);
-		if (result != 0)
-			goto inserted;
-		result = statement->Step(1);
-		if (result != 1) {
+			result = connection->Prepare(paf::string("INSERT INTO tbl_newevent "
+				"VALUES(?,?,?,?,?,?,strftime('%Y-%m-%d %H:%M:%f',?),"
+				"?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"), &statement);
+			if (result != 0)
+				break;
+			result = NeBindInsert(&statement, event);
+			if (result != 0)
+				break;
+			result = statement->Step(1);
 			if (result == LSDB_DBUTIL_ERROR_CONSTRAINT)
 				result = LSDB_ERROR_EXISTS;
-			goto inserted;
+		} while (0);
+		if (result == 1) {
+			event->rowid = connection->GetLastInsertRowid();
+			result = 0;
 		}
-	}
-	event->rowid = connection->GetLastInsertRowid();
-	result = 0;
-inserted:
-	if (result == 0) {
-		if (!replace)
-			m_eventCount += 1 - excess;
-		NotifyListeners();
-	}
-end:
+		if (result == 0) {
+			if (!replace)
+				m_eventCount += 1 - excess;
+			NotifyListeners();
+		}
+	} while (0);
 	m_access->EndTransaction(result);
 	return result;
 }
@@ -1590,7 +1589,7 @@ __attribute__((noinline)) int NeDaemon::Update(LsdbNewEventPtr *events, int coun
 	if (connection == NULL)
 		return LSDB_ERROR_NOT_READY;
 
-	int result;
+	int result = 0;
 
 	for (int i = 0; i < count; i++) {
 		const LsdbNewEvent *event = events[i].get();
@@ -1601,25 +1600,25 @@ __attribute__((noinline)) int NeDaemon::Update(LsdbNewEventPtr *events, int coun
 		result = NeFindUpdate(connection, event, fields, &changes, &rowid, &hash, deleted);
 		if (result != 0) {
 			if (result != LSDB_ERROR_NOT_FOUND)
-				goto end;
+				break;
 			result = 0;
 		} else {
 			if (keepPopup)
 				changes &= ~(1ULL << 32);
 			result = UpdateRow(connection, changes, event, &rowid, &hash);
-			if (result != 0) {
-				if (result != LSDB_ERROR_NOT_FOUND)
-					goto end;
-			} else {
+			if (result == 0)
 				updated++;
-			}
+			else if (result != LSDB_ERROR_NOT_FOUND)
+				break;
 		}
 	}
-	if (updated != 0)
-		NotifyListeners();
-	else
-		result = LSDB_ERROR_NOT_FOUND;
-end:
+	if (result == 0 || result == LSDB_ERROR_NOT_FOUND) {
+		/* every event looked at */
+		if (updated != 0)
+			NotifyListeners();
+		else
+			result = LSDB_ERROR_NOT_FOUND;
+	}
 	m_access->EndTransaction(result);
 	return result;
 }
