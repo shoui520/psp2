@@ -12,4 +12,8 @@ target_include_directories(${PSP2_TARGET} PRIVATE "${PSP2_SRC}/vsh/paf/include"
 	"${PSP2_SRC}/vsh/paf" "${PSP2_SRC}/contrib/sqlite-3.7.6.3" "${PSP2_SRC}/vsh/app/common/src")
 # Sony linked with psp2ld --strip-unused
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=screenShotForwardOff
+	# ContentHandler's D2: Sony's VideoContentHandler destructor calls it, SNC inlines it
+	-Wl,--undefined=_ZN14ContentHandlerD2Ev)
