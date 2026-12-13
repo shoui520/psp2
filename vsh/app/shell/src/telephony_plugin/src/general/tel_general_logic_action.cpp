@@ -816,10 +816,10 @@ void TelGeneralLogicAction::HandleMediatorInternalShutdown()
 		m_bbmcAdapter->TurnOff(true);
 }
 
-/* 0x81264610 */
+/* 0x81264610: Sony's body only makes a result (folded with TelMessageThread::OnStart) */
 void TelGeneralLogicAction::HandleMediatorInternalSimLockError()
 {
-	SetErrorFlag(TEL_ERR_BIT_SIM_BLOCKED);
+	TelephonyResult ret;
 }
 
 /* 0x812618B6: re-turn-on after recoverable COM failure */

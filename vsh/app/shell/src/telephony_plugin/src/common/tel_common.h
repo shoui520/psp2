@@ -140,6 +140,20 @@ private:
 /* Event payload passed through TelObservable and TelMessageThread (0x813DD648) */
 class TelEventInfo : public TelObject {
 public:
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg calls these out of line (0x8102800C..0x8102808B) */
+	TelEventInfo(int eventId, int eventArg, int eventResult);
+	virtual ~TelEventInfo();
+	virtual paf::common::SharedPtr<TelObject> Clone() const;
+	virtual bool IsValid() const;
+
+	int GetEventId() const;
+	int GetEventArg() const;
+	void SetEventArg(int arg);
+	int GetEventResult() const;
+	void SetEventResult(int result);
+	void SetTimerHandle(SceUID timerId);
+#else
 	TelEventInfo(int eventId, int eventArg, int eventResult)
 		: m_timerHandle(0), m_eventId(eventId), m_eventArg(eventArg),
 		  m_eventResult(eventResult)
@@ -155,6 +169,7 @@ public:
 	int GetEventResult() const { return m_eventResult; }
 	void SetEventResult(int result);
 	void SetTimerHandle(SceUID timerId) { m_timerHandle = timerId; }
+#endif
 	SceUID GetTimerHandle() const { return m_timerHandle; }
 	void SetCategory(int category) { m_timerHandle = (SceUID)category; }
 	int GetCategory() const { return (int)m_timerHandle; }
@@ -668,8 +683,10 @@ public:
 	virtual TelephonyResult DispatchEvent(const TelEventInfo &event);
 	virtual TelephonyResult PostMessage(const TelEventInfo &event);
 	virtual TelephonyResult PostUrgentMessage(const TelEventInfo &event);
+	/* slot 12: returns 0; no subclass overrides it and nothing calls it, so Sony's name is unknown */
+	virtual int Reserved() { return 0; }
 	virtual void OnHandleEvent(const TelEventInfo &event) { (void)event; }
-	virtual void OnStart() {}
+	virtual void OnStart() { TelephonyResult ret; }
 	virtual void OnStop();
 
 protected:

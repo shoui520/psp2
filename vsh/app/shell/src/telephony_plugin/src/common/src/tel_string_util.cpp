@@ -149,15 +149,6 @@ __attribute__((noinline)) TelAttributeStore::TelAttributeStore()
 {
 }
 
-/* TelEventInfo::Clone (0x814539C0) */
-paf::common::SharedPtr<TelObject> TelEventInfo::Clone() const
-{
-	TelEventInfo *copy = new TelEventInfo(m_eventId, m_eventArg, m_eventResult);
-	if (copy != NULL)
-		copy->SetTimerHandle(m_timerHandle);
-	return paf::common::SharedPtr<TelObject>(copy);
-}
-
 /* TelDateTime (0x813DD098..0x813DD647) */
 TelDateTime::TelDateTime()
 	: m_dateTime(0, 0, 0, 0, 0, 0, 0)

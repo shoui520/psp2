@@ -15,6 +15,13 @@ class TelNetCtrlAdapter {
 public:
 	static TelephonyResult Initialize();
 	static TelephonyResult Terminate();
+	static TelNetCtrlAdapter *GetInstance();
+
+	/* wakes a caller waiting for SceNetCtl's answer, with "canceled" */
+	TelephonyResult Abort();
+
+private:
+	static TelNetCtrlAdapter *s_instance;
 };
 
 } /* namespace common */

@@ -60,19 +60,17 @@ public:
 		m_state = NULL;
 	}
 
+	/* the stack's top is the list's front */
 	void pushState(State &state)
 	{
-		if (m_state != NULL)
-			m_stateStack.push_back(m_state);
+		m_stateStack.push_front(m_state);
 		m_state = &state;
 	}
 
 	void popState()
 	{
-		if (m_stateStack.size() > 0) {
-			m_state = m_stateStack.back();
-			m_stateStack.pop_back();
-		}
+		m_state = m_stateStack.front();
+		m_stateStack.pop_front();
 	}
 
 	void emptyStateStack()

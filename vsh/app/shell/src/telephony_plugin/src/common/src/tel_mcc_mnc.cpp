@@ -57,10 +57,50 @@ int TelephonyResult::GetCode() const
 }
 
 #ifdef TEL_RESULT_OUT_OF_LINE
-void TelephonyResult::SetCode(int code)
+TelephonyResult &TelephonyResult::SetCode(int code)
 {
 	m_code = code;
+	return *this;
 }
+
+/* TelEventInfo (SceTelReg 0x81027FF0..0x8102808B) */
+namespace telephony {
+
+TelEventInfo::TelEventInfo(int eventId, int eventArg, int eventResult)
+	: m_timerHandle(0), m_eventId(eventId), m_eventArg(eventArg), m_eventResult(eventResult)
+{
+}
+
+TelEventInfo::~TelEventInfo()
+{
+}
+
+int TelEventInfo::GetEventId() const
+{
+	return m_eventId;
+}
+
+int TelEventInfo::GetEventArg() const
+{
+	return m_eventArg;
+}
+
+int TelEventInfo::GetEventResult() const
+{
+	return m_eventResult;
+}
+
+void TelEventInfo::SetTimerHandle(SceUID timerId)
+{
+	m_timerHandle = timerId;
+}
+
+bool TelEventInfo::IsValid() const
+{
+	return true;
+}
+
+} /* namespace telephony */
 #endif
 
 /* TelephonyOperator (0x8124E070..0x8124E287) */

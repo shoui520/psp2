@@ -166,9 +166,13 @@ public:
 	~TelephonyResult();
 	int GetCode() const;
 #ifdef TEL_RESULT_OUT_OF_LINE
-	void SetCode(int code);
+	TelephonyResult &SetCode(int code);
 #else
-	void SetCode(int code) { m_code = code; }
+	TelephonyResult &SetCode(int code)
+	{
+		m_code = code;
+		return *this;
+	}
 #endif
 	bool IsSuccess() const { return m_code == 0; }
 

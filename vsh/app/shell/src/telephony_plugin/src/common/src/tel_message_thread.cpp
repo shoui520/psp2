@@ -4,6 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
+#include <common/string_util.h>
 #include "../tel_common.h"
 
 PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<telephony::TelEventInfo>, paf::allocator<paf::common::SharedPtr<telephony::TelEventInfo> >)
@@ -11,13 +12,24 @@ PAF_VECTOR_NOINLINE_CLEAR(paf::common::SharedPtr<telephony::TelEventInfo>, paf::
 
 namespace telephony {
 
+/* 0x814539C0 (SceTelReg 0x8104C8A4) */
+paf::common::SharedPtr<TelObject> TelEventInfo::Clone() const
+{
+	return paf::common::SharedPtr<TelObject>(
+		static_cast<TelObject *>(new (telGetAllocator()) TelEventInfo(*this)));
+}
+
 /* 0x81454104 */
 TelMessageQueue::TelMessageQueue(const char *name, SceSize maxCount)
 	: m_maxCount(maxCount), m_active(false),
 	  m_mutex(name, 0),
-	  m_notFullCond(m_mutex, name, 0),
-	  m_notEmptyCond(m_mutex, name, 0)
+	  m_notFullCond(m_mutex, paf::common::FormatString("%sFull", name).c_str(), 0),
+	  m_notEmptyCond(m_mutex, paf::common::FormatString("%sEmpty", name).c_str(), 0)
 {
+	for (int priority = 0; priority < 2; ++priority) {
+		if (m_queues[priority].capacity() < m_maxCount)
+			m_queues[priority].reserve(m_maxCount);
+	}
 }
 
 inline __attribute__((always_inline)) TelMessageQueue::~TelMessageQueue()
@@ -26,67 +38,58 @@ inline __attribute__((always_inline)) TelMessageQueue::~TelMessageQueue()
 
 inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Activate()
 {
-	m_mutex.Lock();
+	TelephonyResult ret;
+	paf::thread::MutexLock lock(&m_mutex);
+
 	m_active = true;
-	m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 inline __attribute__((always_inline)) TelephonyResult TelMessageQueue::Deactivate()
 {
-	m_mutex.Lock();
+	TelephonyResult ret;
+	paf::thread::MutexLock lock(&m_mutex);
+
 	m_active = false;
 	m_queues[0].clear();
 	m_queues[1].clear();
 	m_notFullCond.Notify();
 	m_notEmptyCond.Notify();
-	m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x81454390 */
 TelephonyResult TelMessageQueue::Push(const TelEventInfo &event, int priority)
 {
-	m_mutex.Lock();
-	while (m_queues[priority].size() == m_maxCount && m_active)
+	TelephonyResult ret;
+	paf::thread::MutexLock lock(&m_mutex);
+
+	while (m_maxCount == m_queues[priority].size() && m_active)
 		m_notFullCond.Wait(0);
+	if (!m_active)
+		return ret.SetCode(TEL_ERR_NOT_SUPPORTED);
 
-	if (!m_active) {
-		m_mutex.Unlock();
-		return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
-	}
-
-	paf::common::SharedPtr<TelObject> cloned = event.Clone();
-	paf::common::SharedPtr<TelEventInfo> clonedEvent(
-		static_cast<TelEventInfo *>(cloned.get()));
-	(void)clonedEvent;
-	/* Store a fresh heap clone owned by the queue */
-	TelEventInfo *copy = new TelEventInfo(event.GetEventId(), event.GetEventArg(),
-					      event.GetEventResult());
-	if (copy != NULL)
-		copy->SetTimerHandle(event.GetTimerHandle());
-	m_queues[priority].push_back(paf::common::SharedPtr<TelEventInfo>(copy));
-
+	paf::common::SharedPtr<TelEventInfo> copy =
+		paf::common::static_pointer_cast<TelEventInfo>(event.Clone());
+	m_queues[priority].push_back(copy);
 	m_notEmptyCond.Notify();
-	m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x814542F0 */
-TelephonyResult TelMessageQueue::WaitForMessage()
+__attribute__((noinline)) TelephonyResult TelMessageQueue::WaitForMessage()
 {
-	m_mutex.Lock();
+	TelephonyResult ret;
+	paf::thread::MutexLock lock(&m_mutex);
+
 	while (m_active) {
 		for (int priority = 0; priority < 2; ++priority) {
-			if (m_queues[priority].size() != 0) {
-				m_mutex.Unlock();
-				return TelephonyResult(TEL_OK);
-			}
+			if (m_queues[priority].size() != 0)
+				return ret;
 		}
 		m_notEmptyCond.Wait(0);
 	}
-	m_mutex.Unlock();
-	return TelephonyResult(TEL_ERR_NOT_SUPPORTED);
+	return ret.SetCode(TEL_ERR_NOT_SUPPORTED);
 }
 
 /* 0x814541F0 */
@@ -119,54 +122,57 @@ TelMessageThread::~TelMessageThread()
 /* 0x813DFA36 */
 TelephonyResult TelMessageThread::StartThread(void *userArg)
 {
-	m_queue = new TelMessageQueue("SceTelCmnMsgThrQ", 128);
-	if (m_queue == NULL)
-		return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
 
-	m_queue->Activate();
-	TelephonyResult res = TelThread::StartThread(userArg);
-	if (res.GetCode() == TEL_OK) {
-		TelEventInfo startEvent(TEL_EVENT_THREAD_START, -1, -1);
-		PostMessage(startEvent);
+	m_queue = new (telGetAllocator()) TelMessageQueue("SceTelCmnMsgThrQ", 128);
+	if (m_queue != NULL) {
+		m_queue->Activate();
+		ret = TelThread::StartThread(userArg);
+		if (ret.GetCode() == TEL_OK)
+			PostMessage(TelEventInfo(TEL_EVENT_THREAD_START, -1, -1));
 	}
-	return res;
+	return ret;
 }
 
 /* 0x813DFB02 */
 TelephonyResult TelMessageThread::StopThread()
 {
-	TelEventInfo stopEvent(TEL_EVENT_THREAD_STOP, -1, -1);
-	PostMessage(stopEvent);
+	TelephonyResult ret;
+
+	PostMessage(TelEventInfo(TEL_EVENT_THREAD_STOP, -1, -1));
 	JoinThread();
 	if (m_queue != NULL) {
 		m_queue->Deactivate();
 		delete m_queue;
-		m_queue = NULL;
 	}
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813DFBE8 */
 TelephonyResult TelMessageThread::DispatchEvent(const TelEventInfo &event)
 {
+	TelephonyResult ret;
+
 	OnHandleEvent(event);
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813DFBFE */
 TelephonyResult TelMessageThread::PostMessage(const TelEventInfo &event)
 {
-	if (m_queue != NULL)
-		m_queue->Push(event, 1);
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+
+	m_queue->Push(event, 1);
+	return ret;
 }
 
 /* 0x813DFC3C */
 TelephonyResult TelMessageThread::PostUrgentMessage(const TelEventInfo &event)
 {
-	if (m_queue != NULL)
-		m_queue->Push(event, 0);
-	return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+
+	m_queue->Push(event, 0);
+	return ret;
 }
 
 /* 0x813DFC7C */
@@ -178,20 +184,23 @@ void TelMessageThread::OnStop()
 /* 0x813DFC86 */
 int TelMessageThread::Run(void *userArg)
 {
+	TelephonyResult ret;
+
 	(void)userArg;
-	while (!IsThreadCanceled()) {
-		TelephonyResult waitRes = m_queue->WaitForMessage();
-		if (waitRes.GetCode() == TEL_ERR_NOT_SUPPORTED)
+	while (IsThreadCanceled() != true) {
+		ret = m_queue->WaitForMessage();
+		if (ret.GetCode() == TEL_ERR_NOT_SUPPORTED)
 			break;
 
-		for (int priority = 0; priority < 2; ++priority) {
+		for (SceUInt32 priority = 0; priority < 2; ++priority) {
 			paf::common::SharedPtr<TelEventInfo> event;
+
 			if (m_queue->Pop(&event, priority) && event.get() != NULL) {
 				if (event->GetEventId() == TEL_EVENT_THREAD_START)
-					OnStart();
+					TelMessageThread::OnStart();
 				OnHandleEvent(*event);
 				if (event->GetEventId() == TEL_EVENT_THREAD_STOP)
-					OnStop();
+					TelMessageThread::OnStop();
 			}
 		}
 	}

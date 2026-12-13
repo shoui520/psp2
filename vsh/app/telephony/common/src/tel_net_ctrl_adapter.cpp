@@ -9,11 +9,22 @@ namespace telephony {
 namespace gui {
 namespace common {
 
+TelNetCtrlAdapter *TelNetCtrlAdapter::s_instance = NULL;
+
 /* 0x810351BE */
 STUB_FUNC(TelephonyResult, TelNetCtrlAdapter::Initialize, ())
 
 /* 0x81035294 */
 STUB_FUNC(TelephonyResult, TelNetCtrlAdapter::Terminate, ())
+
+/* 0x81035326 */
+TelNetCtrlAdapter *TelNetCtrlAdapter::GetInstance()
+{
+	return s_instance;
+}
+
+/* 0x81035332 */
+STUB_FUNC(TelephonyResult, TelNetCtrlAdapter::Abort, ())
 
 } /* namespace common */
 } /* namespace gui */

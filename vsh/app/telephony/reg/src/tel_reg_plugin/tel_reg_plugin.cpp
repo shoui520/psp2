@@ -11,7 +11,7 @@
 #include <module/module.h>
 #include <plugin.h>
 #include "tel_common.h"
-#include "gui/tel_reg_gui.h"
+#include "gui/tel_reg_gui_mediator.h"
 #include "common/tel_reg_job_queue.h"
 #include "tel_net_ctrl_adapter.h"
 #include "tel_shell_service_client_wrapper_factory.h"
@@ -154,7 +154,7 @@ static void tel_reg_plugin_stop(paf::Plugin *plugin)
 	(void)plugin;
 	s_guiManager->Stop();
 	if (s_mediator != NULL)
-		s_mediator->Stop();
+		s_mediator->StopThread();
 }
 
 /* 0x81000470 */

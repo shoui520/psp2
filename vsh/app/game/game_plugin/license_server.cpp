@@ -405,8 +405,8 @@ int GameLicenseServer::DoUpdateLicense(const GameLicenseUpdateArgs *args)
 {
 	int ret;
 	SceSize size;
-	int maxCount = 0;
-	int currentCount = 0;
+	SceUInt32 maxCount = 0;
+	SceUInt32 currentCount = 0;
 	char path[256];
 	char dir[256];
 	SceIoStat stat;
@@ -591,8 +591,8 @@ int GameLicenseServer::CreateDriveTempLicense(const char *drive, const char *rif
 int GameLicenseServer::DoUpdateAddcontLicense(GameAddcontLicenseUpdateArgs *args)
 {
 	bool expired = false;
-	int maxCount = 0;
-	int currentCount = 0;
+	SceUInt32 maxCount = 0;
+	SceUInt32 currentCount = 0;
 	int ret;
 	SceSize size;
 	char path[256];
@@ -666,8 +666,8 @@ GameLicenseServer::DoDownloadLicense(const GameLicenseDownloadArgs *args)
 	if (args == NULL)
 		return GAME_ERROR_INVALID_ARGUMENT;
 
-	int maxCount = 0;
-	int currentCount = 0;
+	SceUInt32 maxCount = 0;
+	SceUInt32 currentCount = 0;
 	SceSize size = 0;
 
 	ClearTempDir();

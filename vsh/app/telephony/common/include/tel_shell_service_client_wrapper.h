@@ -20,6 +20,9 @@ public:
 
 	TelephonyResult GetProductCode(int *productCode);
 
+	/* wakes a caller waiting for the shell service's answer */
+	TelephonyResult Abort();
+
 private:
 	TelSyncObject *m_syncObject;
 };

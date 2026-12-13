@@ -7,10 +7,14 @@ set(TEL_COMMON ${PSP2_SRC}/vsh/app/telephony/common)
 psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	src/tel_reg_plugin/tel_reg_plugin.cpp
 	src/tel_reg_plugin/gui/tel_reg_gui_mediator.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_mediator_sm.cpp
+	src/tel_reg_plugin/gui/tel_reg_gui_page_base.cpp
 	src/tel_reg_plugin/gui/tel_reg_gui_util.cpp
 	src/tel_reg_plugin/common/tel_reg_job_queue.cpp
 	${TEL_SHELL_COMMON}/src/tel_mcc_mnc.cpp
 	${TEL_SHELL_COMMON}/src/tel_string_util.cpp
+	${TEL_SHELL_COMMON}/src/tel_message_thread.cpp
+	${TEL_SHELL_COMMON}/src/tel_thread.cpp
 	${TEL_SHELL_COMMON}/src/tel_timer_manager.cpp
 	${TEL_SHELL_COMMON}/src/tel_trace.cpp
 	${TEL_COMMON}/src/tel_net_ctrl_adapter.cpp

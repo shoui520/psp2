@@ -391,6 +391,15 @@ public:
 			m_ref_counter->inc_counter();
 	}
 
+	/* ptr, kept alive by src's counter block (a pointer into or cast from src's object). */
+	template<class U>
+	SharedPtr(const SharedPtr<U> &src, T *ptr)
+		: m_ptr(ptr), m_ref_counter((RefCounter *)src.m_ref_counter)
+	{
+		if (m_ptr != NULL)
+			m_ref_counter->inc_counter();
+	}
+
 	/* What a weak pointer holds while a strong reference remains, else nothing. */
 	SharedPtr(const WeakPtr<T> &src) : m_ref_counter(src.m_ref_counter)
 	{
@@ -614,6 +623,13 @@ public:
 
 	typename SharedPtr<T>::RefCounter *m_ref_counter;
 };
+
+/* src's object as a T (a class derived from U), sharing src's counter block */
+template<class T, class U>
+inline __attribute__((always_inline)) SharedPtr<T> static_pointer_cast(const SharedPtr<U> &src)
+{
+	return SharedPtr<T>(src, static_cast<T *>(src.get()));
+}
 
 }
 }
