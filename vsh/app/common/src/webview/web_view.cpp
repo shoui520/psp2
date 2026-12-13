@@ -2514,7 +2514,7 @@ void WebView::ProcessIpcData()
 			break;
 		case 0x2101:
 			if (m_listener != NULL)
-				m_listener->OnSlot16(this);
+				m_listener->OnCloseWindow(this);
 			break;
 		case 0x2203: {
 			WebIpcEvent2203 *text = static_cast<WebIpcEvent2203 *>(message);
@@ -3986,10 +3986,9 @@ void WebView::SetCursorMode(int mode)
 	}
 }
 
-int WebView::SetCursorTextures(const intrusive_ptr<graph::Surface> &arrow,
-			       const intrusive_ptr<graph::Surface> &arrowAlt,
-			       const intrusive_ptr<graph::Surface> &hand,
-			       const intrusive_ptr<graph::Surface> &handAlt, const math::v2 &offset)
+int WebView::SetCursorTextures(intrusive_ptr<graph::Surface> arrow,
+			       intrusive_ptr<graph::Surface> arrowAlt, intrusive_ptr<graph::Surface> hand,
+			       intrusive_ptr<graph::Surface> handAlt, const math::v2 &offset)
 {
 	if (arrow.get() == NULL)
 		return WEB_VIEW_ERROR_NO_TEXTURE;
@@ -4294,7 +4293,7 @@ void WebViewPageListener::OnCreateWindow(WebView *view, const Url &url, int widt
 {
 }
 
-void WebViewPageListener::OnSlot16(WebView *view)
+void WebViewPageListener::OnCloseWindow(WebView *view)
 {
 }
 

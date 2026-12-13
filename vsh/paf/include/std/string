@@ -262,6 +262,11 @@ public:
 
 	_Myt &insert(size_type pos, const _Elem *src, size_type len);
 
+	_Myt &insert(size_type pos, const _Elem *src)
+	{
+		return insert(pos, src, _Traits::length(src));
+	}
+
 	/* len copies of ch inserted at pos; a pos past the end is reported */
 	__attribute__((noinline)) _Myt &insert(size_type pos, size_type len, _Elem ch);
 

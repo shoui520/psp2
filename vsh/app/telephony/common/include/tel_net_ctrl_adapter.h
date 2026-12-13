@@ -94,6 +94,21 @@ private:
 	TelEventCond m_cond;
 };
 
+/*
+ * keeps the network connections alive while it lives: a timer has the
+ * network stack refresh them every ten seconds until it is destroyed.
+ */
+class TelNetKeepAliveTimer : public TelObserver {
+public:
+	TelNetKeepAliveTimer();
+	virtual ~TelNetKeepAliveTimer();
+	/* the timer fired: refreshes the connections and starts the next one */
+	virtual void OnNotify(const TelEventInfo &event);
+
+private:
+	SceUID m_timerId;
+};
+
 } /* namespace common */
 } /* namespace gui */
 } /* namespace telephony */

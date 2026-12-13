@@ -302,7 +302,8 @@ public:
 	   whether the listener took the request itself (names ours) */
 	virtual void OnCreateWindow(WebView *view, const Url &url, int width, int height,
 		WebView **window, bool *handled);
-	virtual void OnSlot16(WebView *view);
+	/* the page closed its window (webcore's closeWindow, IPC 0x2101; name ours) */
+	virtual void OnCloseWindow(WebView *view);
 	virtual void OnEvent11(WebView *view, int arg0, int arg1);
 	virtual void OnEvent12(WebView *view, const Url &url);
 	/* the page asks whether it may go to the URL: *allow, true unless the listener says no
@@ -1040,11 +1041,10 @@ public:
 	/* the cursor shown (with the focus let go) or faded out (name ours) */
 	void SetCursorMode(int mode);
 	/* the cursor's textures and its hot spot; the cursor plane takes the arrow's size (name
-	   ours) */
-	int SetCursorTextures(const intrusive_ptr<graph::Surface> &arrow,
-			      const intrusive_ptr<graph::Surface> &arrowAlt,
-			      const intrusive_ptr<graph::Surface> &hand,
-			      const intrusive_ptr<graph::Surface> &handAlt, const math::v2 &offset);
+	   ours; the textures by value, as tel_reg's caller copies them) */
+	int SetCursorTextures(intrusive_ptr<graph::Surface> arrow,
+			      intrusive_ptr<graph::Surface> arrowAlt, intrusive_ptr<graph::Surface> hand,
+			      intrusive_ptr<graph::Surface> handAlt, const math::v2 &offset);
 
 	/* the surface the page is drawn into, the view's size, and its render target */
 	int CreateSurface();

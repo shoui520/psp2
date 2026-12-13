@@ -18,6 +18,15 @@ namespace common {
 template <class Interface>
 class TelObservableImpl : public Interface {
 public:
+	/* the common mutex name: SceTelReg's pages take it */
+#ifdef TEL_OBSERVABLE_IMPL_NOINLINE_CTOR
+	__attribute__((noinline))
+#endif
+	TelObservableImpl() : m_observerMutex("SceTelCmnObservable", 0), m_notifying(false)
+	{
+		if (m_observers.capacity() < 16)
+			m_observers.reserve(16);
+	}
 #ifdef TEL_OBSERVABLE_IMPL_NOINLINE_CTOR
 	__attribute__((noinline))
 #endif

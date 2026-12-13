@@ -4,6 +4,11 @@
 #include <stddef.h>
 #include <skeleton.h>
 #include "tel_reg_gui_factory.h"
+#include "tel_reg_message_gui.h"
+#include "tel_reg_start_up_gui.h"
+#include "tel_reg_start_up_gui_us.h"
+#include "tel_reg_web_gui_3g.h"
+#include "tel_reg_web_gui_us.h"
 
 namespace telephony {
 namespace reg {
@@ -20,7 +25,19 @@ TelRegGuiFactory3g::~TelRegGuiFactory3g()
 }
 
 /* 0x810045A0 */
-STUB_FUNC(TelRegGuiPage *, TelRegGuiFactory3g::Create, (uint32_t guiId))
+TelRegGuiPage *TelRegGuiFactory3g::Create(uint32_t guiId)
+{
+	switch (guiId) {
+	case TEL_REG_GUI_ID_START_UP:
+		return new (telGetAllocator()) TelRegStartUpGui();
+	case TEL_REG_GUI_ID_WEB:
+		return new (telGetAllocator()) TelRegWebGui3g();
+	case TEL_REG_GUI_ID_MESSAGE:
+		return new (telGetAllocator()) TelRegMessageGui();
+	default:
+		return NULL;
+	}
+}
 
 /* 0x81004630 */
 TelRegGuiFactoryJp::TelRegGuiFactoryJp()
@@ -98,7 +115,19 @@ TelRegGuiFactoryUs::~TelRegGuiFactoryUs()
 }
 
 /* 0x81004B10 */
-STUB_FUNC(TelRegGuiPage *, TelRegGuiFactoryUs::Create, (uint32_t guiId))
+TelRegGuiPage *TelRegGuiFactoryUs::Create(uint32_t guiId)
+{
+	switch (guiId) {
+	case TEL_REG_GUI_ID_START_UP:
+		return new (telGetAllocator()) TelRegStartUpGuiUs();
+	case TEL_REG_GUI_ID_WEB:
+		return new (telGetAllocator()) TelRegWebGuiUs();
+	case TEL_REG_GUI_ID_MESSAGE:
+		return new (telGetAllocator()) TelRegMessageGui();
+	default:
+		return NULL;
+	}
+}
 
 } /* namespace gui */
 } /* namespace reg */

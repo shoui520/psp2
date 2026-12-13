@@ -25,9 +25,9 @@ namespace {
 
 /* the message page while a step runs */
 const uint32_t kBusyMessage = 0x632B6733;
-/* the message page when the connection failed, and the error it shows */
+/* the message page when the connection failed, and the label of its button */
 const uint32_t kConnectionFailedMessage = 0x59D5975F;
-const int kConnectionFailedError = (int)0x805BECA6;
+const int kConnectionFailedButtonLabel = (int)0x805BECA6;
 
 /* a phone number with the country code in front */
 const char kCountryCodeUs = '1';
@@ -64,7 +64,7 @@ void TelRegGuiActionUs::PreConnectionProc()
 
 	param.m_busy = true;
 	param.m_messageId = kBusyMessage;
-	param.m_errorCode = 0;
+	param.m_buttonLabelId = 0;
 	m_guiManager->OpenGui(TEL_REG_GUI_ID_MESSAGE, this, &param);
 
 	TelObjectList<TelOperatorProfile> profiles;
@@ -110,7 +110,7 @@ void TelRegGuiActionUs::PostConnectionFailedProc()
 
 		param.m_busy = false;
 		param.m_messageId = kConnectionFailedMessage;
-		param.m_errorCode = kConnectionFailedError;
+		param.m_buttonLabelId = kConnectionFailedButtonLabel;
 		events.push_back(paf::common::SharedPtr<TelEventInfo>(
 			new (telGetAllocator()) TelEventInfo(TEL_REG_GUI_EVENT_MESSAGE_CLOSED, -1, -1)));
 		ret = OpenGuiAndWait(TEL_REG_GUI_ID_MESSAGE, &param, &events);
@@ -138,7 +138,7 @@ void TelRegGuiActionUs::TerminateProc()
 
 	param.m_busy = true;
 	param.m_messageId = kBusyMessage;
-	param.m_errorCode = 0;
+	param.m_buttonLabelId = 0;
 	m_guiManager->OpenGui(TEL_REG_GUI_ID_MESSAGE, this, &param);
 	ret = RestoreApnInfo();
 	m_guiManager->CloseGui(TEL_REG_GUI_ID_MESSAGE);
@@ -154,7 +154,7 @@ void TelRegGuiActionUs::CancelProc()
 	TelRegMessageGuiParam param;
 
 	param.m_busy = true;
-	param.m_errorCode = 0;
+	param.m_buttonLabelId = 0;
 	m_processing = true;
 	param.m_messageId = kBusyMessage;
 	m_guiManager->OpenGui(TEL_REG_GUI_ID_MESSAGE, this, &param);

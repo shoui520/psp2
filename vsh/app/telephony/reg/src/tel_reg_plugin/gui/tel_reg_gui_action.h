@@ -36,11 +36,15 @@ struct TelRegWebGuiParam {
 	paf::string m_url;
 };
 
-/* what the message page opens with: the message, the error it shows, and whether it shows
-   the busy indicator */
+/* what the message page opens with: the message, its button's label (none: no button), and
+   whether it shows the busy indicator */
 struct TelRegMessageGuiParam {
+	TelRegMessageGuiParam()
+	{
+	}
+
 	uint32_t m_messageId;
-	int m_errorCode;
+	int m_buttonLabelId;
 	bool m_busy;
 };
 
@@ -48,7 +52,7 @@ struct TelRegMessageGuiParam {
    the page comes in and goes out */
 struct TelRegMessageGuiForInitParam {
 	uint32_t m_messageId;
-	int m_errorCode;
+	int m_buttonLabelId;
 	bool m_busy;
 	int m_inTransition;
 	int m_outTransition;

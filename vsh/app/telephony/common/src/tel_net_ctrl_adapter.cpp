@@ -1,5 +1,6 @@
 /*
- * tel_net_ctrl_adapter.cpp: TelNetCtrlAdapter (SceTelReg 3.650.011-CEX: 0x810351BE..0x81035968).
+ * tel_net_ctrl_adapter.cpp: TelNetCtrlAdapter and TelNetKeepAliveTimer
+ * (SceTelReg 3.650.011-CEX: 0x810351BE..0x81035AB9).
  */
 /* Initialize, which inlines the constructor, calls the observer list's out of line */
 #define TEL_OBSERVABLE_IMPL_NOINLINE_CTOR
@@ -22,6 +23,9 @@ namespace common {
 
 /* how long Connect and Disconnect wait for SceNetCtl's callback, in milliseconds */
 #define TEL_NET_CTRL_WAIT_TIMEOUT	120000
+
+/* how often TelNetKeepAliveTimer refreshes the connections (ms) */
+#define TEL_NET_KEEP_ALIVE_INTERVAL	10000
 
 /* the device a phone configuration names */
 #define TEL_NET_CTRL_DEVICE_PHONE	2
@@ -288,6 +292,26 @@ void TelNetCtrlAdapter::CheckCallback(void *arg)
 TelNetCtrlAdapter::~TelNetCtrlAdapter()
 {
 	s_instance = NULL;
+}
+
+/* 0x81035968 */
+TelNetKeepAliveTimer::TelNetKeepAliveTimer() : m_timerId(0)
+{
+	TelTimerManager::GetInstance()->StartTimer(TEL_NET_KEEP_ALIVE_INTERVAL, this, &m_timerId);
+}
+
+/* 0x810359BC */
+TelNetKeepAliveTimer::~TelNetKeepAliveTimer()
+{
+	TelTimerManager::GetInstance()->CancelTimer(m_timerId);
+}
+
+/* 0x81035A68 */
+void TelNetKeepAliveTimer::OnNotify(const TelEventInfo &event)
+{
+	/* every interface, no argument */
+	SceNetInternal_4F5E0E8A(-1, 0, 0);
+	TelTimerManager::GetInstance()->StartTimer(TEL_NET_KEEP_ALIVE_INTERVAL, this, &m_timerId);
 }
 
 } /* namespace common */

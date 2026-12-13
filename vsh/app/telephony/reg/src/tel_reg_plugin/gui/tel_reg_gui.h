@@ -14,6 +14,7 @@
 #include "tel_common.h"
 
 namespace paf {
+class IDParam;
 class Plugin;
 }
 
@@ -41,6 +42,8 @@ enum TelRegGuiEvent {
 	TEL_REG_GUI_EVENT_WEB_REGISTRATION_FINISHED = 0x902C,
 	/* the message page's button was pressed */
 	TEL_REG_GUI_EVENT_MESSAGE_CLOSED = 0x902D,
+	/* the message page's second handler (which nothing in SceTelReg adds) was called */
+	TEL_REG_GUI_EVENT_MESSAGE_CANCELED = 0x902E,
 	TEL_REG_GUI_EVENT_TO_EXIT = 0x9031,
 	/* the web page of an operator profile could not register: the next one is tried */
 	TEL_REG_GUI_EVENT_WEB_REGISTRATION_FAILED = 0x9032,
@@ -133,12 +136,14 @@ public:
 };
 
 /* a page as the manager drives it: observable, then opened, closed and updated */
-class TelRegGuiPage : public TelObservable {
+class TelRegGuiPage : public TelObservableInterface {
 public:
 	virtual ~TelRegGuiPage() {}
 	virtual void Open(void *param) = 0;
 	virtual void Close() = 0;
 	virtual void Update(void *param) = 0;
+	/* the ID of the page's scene */
+	virtual paf::IDParam GetPageId() const = 0;
 };
 
 /* creates the pages of one GUI type by their GUI id */

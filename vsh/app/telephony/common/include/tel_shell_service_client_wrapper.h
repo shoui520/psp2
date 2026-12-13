@@ -36,7 +36,9 @@ enum TelShellServiceEvent {
 	TEL_SHELL_SERVICE_EVENT_RELEASE_PDP_CONTEXT_FINISHED = 0x2002B,
 	TEL_SHELL_SERVICE_EVENT_RELEASE_PDP_CONTEXT_FAILED = 0x2002C,
 	/* the release ends without an error of its own */
-	TEL_SHELL_SERVICE_EVENT_RELEASE_PDP_CONTEXT_ENDED = 0x2002D
+	TEL_SHELL_SERVICE_EVENT_RELEASE_PDP_CONTEXT_ENDED = 0x2002D,
+	/* an SMS arrived (the logic's event 0x50B) */
+	TEL_SHELL_SERVICE_EVENT_SMS_RECEIVED = 0x20030
 };
 
 class TelShellServiceClientWrapper : public TelObservableImpl<TelObservableInterface> {
