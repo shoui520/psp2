@@ -11,7 +11,7 @@ extern "C" {
 
 /* one PAT or PMT section being reassembled (1036 bytes) */
 struct SwOptSectionBuffer {
-	signed char tableId;
+	unsigned char tableId;		/* 0xFF: none */
 	unsigned char packetCount;
 	unsigned char continuityCounter;
 	unsigned char crcBytes[4];

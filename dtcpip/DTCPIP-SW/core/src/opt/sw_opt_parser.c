@@ -16,6 +16,13 @@
 #define SW_OPT_MAX_DESC_LEN	1009	/* 0x3F1 */
 #define SW_OPT_DTCP_TAG		136	/* 0x88 */
 
+/* the width-bit field of a header byte that starts skip bits below its top bit */
+#define SW_OPT_BITS(byte, skip, width)	((unsigned char)((byte) << (skip)) >> (8 - (width)))
+/* a 16-bit header field from its high and low bytes */
+/* the CRC register is kept and handed out big-endian */
+#define SW_OPT_SWAP32(x)	(((x) << 24) | (((x) & 0xFF00) << 8) | (((x) >> 8) & 0xFF00) | ((x) >> 24))
+#define SW_OPT_U16(high, low)	((low) | (((unsigned short)(high) << 8) & 0xFF00))
+
 #include "sw_opt_parser.h"
 
 /* external software-Wagner trace logger */
@@ -25,13 +32,24 @@ extern int swMwTrace(const char *format, ...);
 /* trace verbosity level */
 int g_swOptLogLevel;
 
-/* fragmented PMT rewrite parser state */
-static unsigned char *g_swOptScanPtr;
-static unsigned char *g_swOptWritePtr;
-static unsigned char *g_swOptEndPtr;
-static unsigned char g_swOptScanPhase;
-static unsigned int g_swOptProgramInfoRemain;
-static unsigned int g_swOptEsInfoRemain;
+/* where the Move-to-copy-one-generation rewrite of a fragmented PMT is */
+enum {
+	SW_OPT_SCAN_ES_HEADER = 0,	/* the next elementary stream entry */
+	SW_OPT_SCAN_ES_INFO = 1,	/* its descriptors */
+	SW_OPT_SCAN_PMT_HEADER = 2,	/* the section header up to program_info_length */
+	SW_OPT_SCAN_PROGRAM_INFO = 3,	/* the program info descriptors */
+};
+
+struct SwOptPmtScanner {
+	unsigned char *scanPtr;		/* next byte of the section to look at */
+	unsigned char *writePtr;	/* end of what has been copied in */
+	unsigned char *endPtr;		/* end of the section, CRC included */
+	unsigned char phase;
+	unsigned int programInfoRemain;
+	unsigned int esInfoRemain;
+};
+
+static struct SwOptPmtScanner g_swOptPmtScanner;
 
 /* standard MPEG-2 CRC-32 table, polynomial 0x04c11db7 */
 static const unsigned int g_swOptCrc32Table[256] = {
@@ -139,7 +157,7 @@ void swOptSectionFini(struct SwOptSectionBuffer *section)
 struct SwOptSectionBuffer *swOptSectionReset(struct SwOptSectionBuffer *section)
 {
 	if (section != NULL) {
-		section->tableId = -1;
+		section->tableId = 0xFF;
 		section->packetCount = 0;
 		section->continuityCounter = 0;
 		section->sectionLength = 0;
@@ -174,6 +192,7 @@ int sw_opt_section_put(struct SwOptSectionBuffer *section, unsigned char *packet
 		       unsigned int packetLen, int rewriteMove, int *complete,
 		       unsigned char **outData, unsigned int *outLen)
 {
+	const unsigned char *tableIdField;
 	unsigned char payloadOffset;
 	unsigned char pusi;
 
@@ -194,9 +213,10 @@ int sw_opt_section_put(struct SwOptSectionBuffer *section, unsigned char *packet
 
 	if (pusi == 1) {
 		swOptSectionReset(section);
-		if (packet[4 + payloadOffset] == 0) {
+		tableIdField = packet + 4 + payloadOffset;
+		if (*tableIdField == 0) {
 			section->tableId = 0;
-		} else if (packet[4 + payloadOffset] == 2) {
+		} else if (*tableIdField == 2) {
 			section->tableId = 2;
 		} else {
 			swLogPrintf("sw opt: not PAT/PMT table id.\n");
@@ -213,7 +233,7 @@ int sw_opt_section_put(struct SwOptSectionBuffer *section, unsigned char *packet
 				       complete, outData, outLen) != 0)
 			return SW_OPT_ERR_INVALID;
 	} else {
-		section->tableId = -1;
+		section->tableId = 0xFF;
 		swLogPrintf("sw opt: unspecified fragmented section.\n");
 		return SW_OPT_ERR_INVALID;
 	}
@@ -265,31 +285,44 @@ int swOptCrc32(const unsigned char *bytes, unsigned int length, const unsigned i
 	       const unsigned int *seedIn, unsigned char useSeed, void *outCrc)
 {
 	unsigned int crc;
+	unsigned int index;
 	unsigned int i;
 	const unsigned int *crcTable;
-	unsigned int swapped;
+	const unsigned char *cursor;
 
-	if (bytes == NULL || length == 0 || outCrc == NULL)
+	cursor = bytes;
+	if (bytes == NULL)
+		return SW_OPT_ERR_INVALID;
+	if (length < 1)
+		return SW_OPT_ERR_INVALID;
+	if (outCrc == NULL)
 		return SW_OPT_ERR_INVALID;
 	if (useSeed != 0 && seedIn == NULL)
 		return SW_OPT_ERR_INVALID;
 
-	crcTable = (table != NULL) ? table : g_swOptCrc32Table;
+	if (table != NULL)
+		crcTable = table;
+	else
+		crcTable = g_swOptCrc32Table;
 	if (useSeed != 0) {
 		unsigned int seed = *seedIn;
 
-		crc = ((seed & 0x000000FFu) << 24) | ((seed & 0x0000FF00u) << 8) |
-		      ((seed & 0x00FF0000u) >> 8) | ((seed & 0xFF000000u) >> 24);
+		crc = SW_OPT_SWAP32(seed);
 	} else {
 		crc = 0xFFFFFFFFu;
 	}
 
-	for (i = 0; i < length; ++i)
-		crc = (crc << 8) ^ crcTable[(unsigned char)((crc >> 24) ^ bytes[i])];
+	for (i = 0; i < length; i++) {
+		index = (unsigned char)((crc >> 24) ^ *cursor++);
+		crc = (crc << 8) ^ crcTable[index];
+	}
 
-	swapped = ((crc & 0x000000FFu) << 24) | ((crc & 0x0000FF00u) << 8) |
-		  ((crc & 0x00FF0000u) >> 8) | ((crc & 0xFF000000u) >> 24);
-	memcpy(outCrc, &swapped, 4);
+	{
+		unsigned int value = crc;
+		unsigned int swapped = SW_OPT_SWAP32(value);
+
+		memcpy(outCrc, &swapped, 4);
+	}
 	return 0;
 }
 
@@ -297,106 +330,117 @@ int swOptCrc32(const unsigned char *bytes, unsigned int length, const unsigned i
 int sw_opt_parser_parsepat(struct SwOptParseResult *out, const unsigned char *section,
 			   unsigned int length)
 {
+	unsigned short programNumber = 0;
 	unsigned int cursor;
 	unsigned int sectionLength;
+	const unsigned char *data;
 	unsigned char crc[4];
 
 	if (out == NULL || section == NULL || length < 12u)
 		return SW_OPT_ERR_INVALID;
 
-	out->pmtPid = 0xFFFFu;
+	out->pmtPid = 0xFFFF;
 	out->hasPmt = 0;
 	out->cci = 0;
 	out->epn = 1;
 	out->errorFlags = 0;
 
-	if (section[0] != 0) {
+	data = section;
+	if (data[0] != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: not PAT table id.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if ((section[1] >> 7) != 1) {
+	if (SW_OPT_BITS(data[1], 0, 1) != 1) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: section syntax indicator is zero.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (((section[1] >> 6) & 1u) != 0) {
+	if (SW_OPT_BITS(data[1], 1, 1) != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: not zero in fixed zero field.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	sectionLength = (((unsigned int)(section[1] & 0x0Fu)) << 8) | section[2];
+	sectionLength = (unsigned short)SW_OPT_U16(SW_OPT_BITS(data[1], 4, 4), data[2]);
 	if (sectionLength > SW_OPT_MAX_SECTION_LEN || sectionLength == 0 ||
-	    sectionLength > length || sectionLength != length - 3u) {
+	    sectionLength > length) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: invalid section length.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if ((section[5] & 1u) != 1u) {
+	if (sectionLength != length - 3) {
+		out->errorFlags = 0x1000000u;
+		swLogPrintf("sw opt: invalid section length.\n");
+		return SW_OPT_ERR_INVALID;
+	}
+	if (SW_OPT_BITS(data[5], 7, 1) != 1) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: current next indicator is zero.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (section[6] != 0) {
+	if (data[6] != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: section number isn't 0.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (section[7] != 0) {
+	if (data[7] != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: last section number isn't 0.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	swOptCrc32(section, sectionLength - 1u, NULL, NULL, 0, crc);
-	if (crc[0] != section[sectionLength - 1u] ||
-	    crc[1] != section[sectionLength] ||
-	    crc[2] != section[sectionLength + 1u] ||
-	    crc[3] != section[sectionLength + 2u]) {
+	swOptCrc32(data, sectionLength - 1u, NULL, NULL, 0, crc);
+	if (crc[0] != data[sectionLength - 1] ||
+	    crc[1] != data[sectionLength] ||
+	    crc[2] != data[sectionLength + 1] ||
+	    crc[3] != data[sectionLength + 2]) {
 		out->errorFlags = 0x2000000u;
 		swLogPrintf("sw opt: different from computed section crc.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	for (cursor = 8; cursor < length - 4u; cursor += 4u) {
-		unsigned short programNum = (unsigned short)((section[cursor] << 8) |
-							     section[cursor + 1u]);
-
-		if (programNum == 0)
-			continue;
-		if (out->pmtPid != 0xFFFFu)
-			return SW_OPT_ERR_INVALID;
-		out->pmtPid = (unsigned short)(((section[cursor + 2u] << 8) |
-						section[cursor + 3u]) & 0x1FFFu);
-		if (g_swOptLogLevel >= 4)
-			swLogPrintf("sw opt: %s:%s:%dfound PMT pid  0x%04x.\n",
-				    "sw_opt_parser_parsepat", SW_OPT_PARSER_SOURCE,
-				    413, out->pmtPid);
+	for (cursor = 8; cursor < length - 4; cursor += 4) {
+		/* a non-zero program number carries the PMT PID */
+		programNumber = SW_OPT_U16(data[cursor], data[cursor + 1]);
+		if (programNumber != 0) {
+			if (out->pmtPid != 0xFFFF)
+				return SW_OPT_ERR_INVALID;
+			out->pmtPid = SW_OPT_U16(data[cursor + 2], data[cursor + 3]);
+			out->pmtPid &= ~0xE000;
+			if (g_swOptLogLevel >= 4)
+				swLogPrintf("sw opt: %s:%s:%dfound PMT pid  0x%04x.\n",
+					    "sw_opt_parser_parsepat", SW_OPT_PARSER_SOURCE,
+					    413, out->pmtPid);
+		}
 	}
-	return (out->pmtPid == 0xFFFFu) ? SW_OPT_ERR_INVALID : 0;
+	if (out->pmtPid == 0xFFFF)
+		return SW_OPT_ERR_INVALID;
+	else
+		return 0;
 }
 
 /* parse a reassembled PMT section and extract DTCP CCI/EPN descriptors */
 int sw_opt_parser_parsepmt(struct SwOptParseResult *out, const unsigned char *section,
 			   unsigned int length)
 {
-	unsigned char cci;
-	unsigned char epn;
-	const unsigned char *esCursor;
-	unsigned int sectionLength;
-	unsigned int esLoopLen;
+	const unsigned char *data;
+	const unsigned char *descriptors;
+	unsigned int sectionLength;	/* then what is left of it for the ES loop */
 	unsigned int programInfoLen;
 	unsigned int esInfoLen;
 	unsigned int esOffset;
 	int hasDescriptor = 0;
-	const unsigned char *caDesc;
-	const unsigned char *otherDesc;
-	const unsigned char *dtcpDesc;
+	unsigned char cci = 0;
+	unsigned char epn = 1;
+	/* [0]: the program info loop, [1]: the current ES info loop */
+	const unsigned char *caDesc[2];
+	const unsigned char *otherDesc[2];
+	const unsigned char *dtcpDesc[2];
 	unsigned char crc[4];
 	unsigned char chosenDesc[6];
 
-	if (out == NULL || section == NULL || length < 16u)
+	if (out == NULL || section == NULL || length == 0 || length < 16)
 		return SW_OPT_ERR_INVALID;
 
 	out->hasPmt = 0;
@@ -404,136 +448,146 @@ int sw_opt_parser_parsepmt(struct SwOptParseResult *out, const unsigned char *se
 	out->epn = 1;
 	out->errorFlags = 0;
 
-	if (section[0] != 2) {
+	data = section;
+	if (data[0] != 2) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: not PAT table id.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if ((section[1] >> 7) != 1) {
+	if (SW_OPT_BITS(data[1], 0, 1) != 1) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: section syntax indicator is zero.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (((section[1] >> 6) & 1u) != 0) {
+	if (SW_OPT_BITS(data[1], 1, 1) != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: not zero in fixed zero field.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	sectionLength = (((unsigned int)(section[1] & 0x0Fu)) << 8) | section[2];
+	sectionLength = (unsigned short)SW_OPT_U16(SW_OPT_BITS(data[1], 4, 4), data[2]);
 	if (sectionLength > SW_OPT_MAX_SECTION_LEN || sectionLength == 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: invalid section length.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if ((section[5] & 1u) != 1u) {
+	if (SW_OPT_BITS(data[5], 7, 1) != 1) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: current next indicator is zero.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (section[6] != 0) {
+	if (data[6] != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: section number isn't 0.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (section[7] != 0) {
+	if (data[7] != 0) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: last section number isn't 0.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	programInfoLen = (((unsigned int)(section[10] & 0x0Fu)) << 8) | section[11];
+	programInfoLen = (unsigned short)SW_OPT_U16(SW_OPT_BITS(data[10], 4, 4), data[11]);
 	if (programInfoLen > SW_OPT_MAX_DESC_LEN) {
 		out->errorFlags = 0x1000000u;
 		swLogPrintf("sw opt: invalid section length.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	swOptCrc32(section, sectionLength - 1u, NULL, NULL, 0, crc);
-	if (crc[0] != section[sectionLength - 1u] ||
-	    crc[1] != section[sectionLength] ||
-	    crc[2] != section[sectionLength + 1u] ||
-	    crc[3] != section[sectionLength + 2u]) {
+	swOptCrc32(data, sectionLength - 1, NULL, NULL, 0, crc);
+	if (crc[0] != data[sectionLength - 1] ||
+	    crc[1] != data[sectionLength] ||
+	    crc[2] != data[sectionLength + 1] ||
+	    crc[3] != data[sectionLength + 2]) {
 		out->errorFlags = 0x2000000u;
 		swLogPrintf("sw opt: different from computed section crc.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	caDesc = NULL;
-	otherDesc = NULL;
-	dtcpDesc = NULL;
-	if (swOptScanFirstLoopDescriptors(section + 12, programInfoLen,
-					  &caDesc, &otherDesc, &dtcpDesc) != 0) {
+	descriptors = data + 12;
+	caDesc[0] = NULL;
+	otherDesc[0] = NULL;
+	dtcpDesc[0] = NULL;
+	if (swOptScanFirstLoopDescriptors(descriptors, programInfoLen,
+					  &caDesc[0], &otherDesc[0], &dtcpDesc[0]) != 0) {
 		out->errorFlags = 0x4000000u;
 		swLogPrintf("sw opt: detected plural ccis in 1st loop.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-
-	if (dtcpDesc != NULL && dtcpDesc[0] == SW_OPT_DTCP_TAG) {
-		if ((dtcpDesc[4] >> 7) == 0) {
+	if (dtcpDesc[0] != NULL && dtcpDesc[0][0] == SW_OPT_DTCP_TAG) {
+		if (SW_OPT_BITS(dtcpDesc[0][4], 0, 1) == 0) {
 			out->errorFlags = 0x8000000u;
 			swLogPrintf("sw opt: detected DTCP audio descriptor in 1st loop.\n");
 			return SW_OPT_ERR_INVALID;
 		}
-		if (((dtcpDesc[4] >> 6) & 1u) == 0 && (dtcpDesc[4] & 3u) == 2u) {
+		if (SW_OPT_BITS(dtcpDesc[0][4], 1, 1) == 0 &&
+		    SW_OPT_BITS(dtcpDesc[0][4], 6, 2) == 2) {
 			out->errorFlags = 0x8000000u;
 			swLogPrintf("sw opt: detected Move mode in 1st loop.\n");
 			return SW_OPT_ERR_INVALID;
 		}
-		memcpy(chosenDesc, dtcpDesc, 6);
+	}
+	if (dtcpDesc[0] != NULL && dtcpDesc[0][0] == SW_OPT_DTCP_TAG) {
+		memcpy(chosenDesc, dtcpDesc[0], 6);
 		hasDescriptor = 1;
 	}
 
-	esCursor = section + programInfoLen + 12;
-	esLoopLen = sectionLength - programInfoLen - 13u;
-	esOffset = 0;
-	while (esOffset < esLoopLen) {
-		esInfoLen = (((unsigned int)(esCursor[3] & 0x0Fu)) << 8) | esCursor[4];
+	data += programInfoLen + 12;
+	sectionLength = sectionLength - programInfoLen - 13;
+	for (esOffset = 0; esOffset < sectionLength; ) {
+		esInfoLen = (unsigned short)SW_OPT_U16(SW_OPT_BITS(data[3], 4, 4), data[4]);
 		if (esInfoLen > SW_OPT_MAX_DESC_LEN) {
 			out->errorFlags = 0x1000000u;
 			swLogPrintf("sw opt: invalid section length.\n");
 			return SW_OPT_ERR_INVALID;
 		}
-		caDesc = NULL;
-		otherDesc = NULL;
-		dtcpDesc = NULL;
-		if (swOptScanSecondLoopDescriptors(esCursor + 5, esInfoLen,
-						   &caDesc, &otherDesc, &dtcpDesc) != 0) {
+		descriptors = data + 5;
+		caDesc[1] = NULL;
+		otherDesc[1] = NULL;
+		dtcpDesc[1] = NULL;
+		if (swOptScanSecondLoopDescriptors(descriptors, esInfoLen,
+						   &caDesc[1], &otherDesc[1], &dtcpDesc[1]) != 0) {
 			out->errorFlags = 0x4000000u;
 			swLogPrintf("sw opt: detected plural ccis in 2nd loop.\n");
 			return SW_OPT_ERR_INVALID;
 		}
-		if (dtcpDesc != NULL && dtcpDesc[0] == SW_OPT_DTCP_TAG) {
-			if ((dtcpDesc[4] >> 7) == 0) {
+		if (dtcpDesc[1] != NULL && dtcpDesc[1][0] == SW_OPT_DTCP_TAG) {
+			if (SW_OPT_BITS(dtcpDesc[1][4], 0, 1) == 0) {
 				out->errorFlags = 0x8000000u;
 				swLogPrintf("sw opt: detected DTCP audio descriptor in 2nd loop.\n");
 				return SW_OPT_ERR_INVALID;
 			}
-			if (((dtcpDesc[4] >> 6) & 1u) == 0 && (dtcpDesc[4] & 3u) == 2u) {
+			if (SW_OPT_BITS(dtcpDesc[1][4], 1, 1) == 0 &&
+			    SW_OPT_BITS(dtcpDesc[1][4], 6, 2) == 2) {
 				out->errorFlags = 0x8000000u;
 				swLogPrintf("sw opt: detected Move mode in 2nd loop.\n");
 				return SW_OPT_ERR_INVALID;
 			}
 		}
+		/* keep the strictest CCI; on a tie of copy-free, one without EPN wins */
 		if (hasDescriptor == 1 && chosenDesc[0] == SW_OPT_DTCP_TAG &&
-		    dtcpDesc != NULL && dtcpDesc[0] == SW_OPT_DTCP_TAG &&
-		    (swOptCompareCciStrictness(chosenDesc[4] & 3u, dtcpDesc[4] & 3u) == 2 ||
-		     ((chosenDesc[4] & 3u) == 0 && (dtcpDesc[4] & 3u) == 0 &&
-		      ((dtcpDesc[4] >> 2) & 1u) == 0))) {
-			memcpy(chosenDesc, dtcpDesc, 6);
+		    dtcpDesc[1] != NULL && dtcpDesc[1][0] == SW_OPT_DTCP_TAG &&
+		    (swOptCompareCciStrictness(SW_OPT_BITS(chosenDesc[4], 6, 2),
+					       SW_OPT_BITS(dtcpDesc[1][4], 6, 2)) == 2 ||
+		     (SW_OPT_BITS(chosenDesc[4], 6, 2) == 0 &&
+		      SW_OPT_BITS(dtcpDesc[1][4], 6, 2) == 0 &&
+		      SW_OPT_BITS(dtcpDesc[1][4], 5, 1) == 0))) {
+			memcpy(chosenDesc, dtcpDesc[1], 6);
 			hasDescriptor = 1;
 		}
-		esOffset += esInfoLen + 5u;
-		esCursor += esInfoLen + 5u;
+		esOffset += esInfoLen + 5;
+		data += esInfoLen + 5;
 	}
 
 	if (hasDescriptor == 1) {
-		cci = chosenDesc[4] & 3u;
-		epn = (chosenDesc[4] >> 2) & 1u;
+		cci = SW_OPT_BITS(chosenDesc[4], 6, 2);
+		epn = SW_OPT_BITS(chosenDesc[4], 5, 1);
 	} else {
+		/* no DTCP descriptor: copy free */
+		hasDescriptor = 1;
 		cci = 0;
 		epn = 1;
-		chosenDesc[0] = 0x88;
+		chosenDesc[0] = SW_OPT_DTCP_TAG;
 		chosenDesc[1] = 0x04;
 		chosenDesc[2] = 0x0F;
 		chosenDesc[3] = 0xFF;
@@ -541,7 +595,7 @@ int sw_opt_parser_parsepmt(struct SwOptParseResult *out, const unsigned char *se
 		chosenDesc[5] = 0xFC;
 	}
 
-	out->hasPmt = 1;
+	out->hasPmt = hasDescriptor;
 	out->cci = cci;
 	out->epn = epn;
 	memcpy(out->dtcpDescriptor, chosenDesc, 6);
@@ -585,21 +639,21 @@ int swOptSectionPutPat(struct SwOptSectionBuffer *section, const unsigned char *
 		swLogPrintf("sw opt: not PAT table id.\\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if ((payload[1] >> 7) != 1) {
+	if (SW_OPT_BITS(payload[1], 0, 1) != 1) {
 		swLogPrintf("sw opt: section syntax indicator is zero.\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if (((payload[1] >> 6) & 1u) != 0) {
+	if (SW_OPT_BITS(payload[1], 1, 1) != 0) {
 		swLogPrintf("sw opt: not zero in fixed zero field.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	sectionLength = (((unsigned int)(payload[1] & 0x0Fu)) << 8) | payload[2];
+	sectionLength = (unsigned short)SW_OPT_U16(SW_OPT_BITS(payload[1], 4, 4), payload[2]);
 	if (sectionLength > SW_OPT_MAX_SECTION_LEN || sectionLength == 0) {
 		swLogPrintf("sw opt: invalid section length\n");
 		return SW_OPT_ERR_INVALID;
 	}
-	if ((payload[5] & 1u) != 1u) {
+	if (SW_OPT_BITS(payload[5], 7, 1) != 1) {
 		swLogPrintf("sw opt: current next indicator is zero.\n");
 		return SW_OPT_ERR_INVALID;
 	}
@@ -636,18 +690,23 @@ int swOptSectionPutPmt(struct SwOptSectionBuffer *section, unsigned char *packet
 		       unsigned int packetLen, int rewriteMove, int *complete,
 		       unsigned char **outData, unsigned int *outLen)
 {
+	struct SwOptPmtScanner *scanner = &g_swOptPmtScanner;
 	unsigned int pktNum;
 	unsigned char *payload;
 	unsigned int copyLen;
 	unsigned char *copyStart;
 	unsigned char *crcStart;
 	unsigned char *scanLimit;
+	const unsigned char *desc;
 	int keepScanning;
 	unsigned int crcBytesInPacket;
+	unsigned int descLen;
 	unsigned int i;
+	unsigned int avail;
+	unsigned char *cciByte;
 	unsigned char payloadOffset;
 	unsigned char pusi;
-	unsigned int expectedLen;
+	unsigned int sectionLength;
 
 	if (section == NULL || packet == NULL || packetLen < SW_OPT_TS_PACKET_SIZE ||
 	    complete == NULL || outData == NULL || outLen == NULL)
@@ -657,159 +716,152 @@ int swOptSectionPutPmt(struct SwOptSectionBuffer *section, unsigned char *packet
 	*outData = NULL;
 	*outLen = 0;
 
-	pktNum = ++section->packetCount;
-	if (pktNum >= 5u || pktNum == 0) {
+	section->packetCount++;
+	pktNum = section->packetCount;
+	if (pktNum >= 5 || pktNum == 0) {
 		swLogPrintf("sw opt: unit over run.\n");
 		return SW_OPT_ERR_INVALID;
 	}
 
-	if (pktNum == 1u) {
-		if (swOptParseTsHeader(packet, &payloadOffset, &section->continuityCounter,
+	if (pktNum == 1) {
+		payload = packet;
+		if (swOptParseTsHeader(payload, &payloadOffset, &section->continuityCounter,
 				       &pusi) != 0) {
 			swLogPrintf("sw opt: invalid TS header\n");
 			return SW_OPT_ERR_INVALID;
 		}
-		payload = packet + 4 + payloadOffset;
-		copyLen = 184u - payloadOffset;
-		if (swOptCheckPmtHeader(payload, &expectedLen) != 0) {
+		payload += payloadOffset + 4;
+		copyLen = 184 - payloadOffset;
+		if (swOptCheckPmtHeader(payload, &sectionLength) != 0) {
 			swLogPrintf("sw opt: invalid section length\n");
 			return SW_OPT_ERR_INVALID;
 		}
-		expectedLen += 3u;
-		if (copyLen > expectedLen)
-			copyLen = expectedLen;
-		g_swOptEndPtr = section->sectionData + expectedLen;
-		g_swOptScanPtr = section->sectionData;
-		g_swOptWritePtr = section->sectionData;
-		g_swOptScanPhase = 2;
+		sectionLength += 3;
+		if (copyLen > sectionLength)
+			copyLen = sectionLength;
+		scanner->endPtr = section->sectionData + sectionLength;
+		scanner->writePtr = scanner->scanPtr = section->sectionData;
+		scanner->phase = SW_OPT_SCAN_PMT_HEADER;
 		section->tableId = 2;
 	} else {
-		unsigned int remain = (unsigned int)(g_swOptEndPtr - g_swOptWritePtr);
-
 		payload = packet + 4;
-		copyLen = (remain < 184u) ? remain : 184u;
+		sectionLength = scanner->endPtr - scanner->writePtr;
+		copyLen = (sectionLength < 184) ? sectionLength : 184;
 	}
 
-	memcpy(g_swOptWritePtr, payload, copyLen);
-	copyStart = g_swOptWritePtr;
-	g_swOptWritePtr += copyLen;
+	memcpy(scanner->writePtr, payload, copyLen);
+	copyStart = scanner->writePtr;
+	scanner->writePtr += copyLen;
 	section->sectionLength += copyLen;
-
-	if (g_swOptWritePtr == g_swOptEndPtr) {
+	if (scanner->writePtr == scanner->endPtr) {
 		*complete = 1;
 		*outData = section->sectionData;
 		*outLen = section->sectionLength;
 	}
 
-	if (rewriteMove != 0) {
-		crcStart = g_swOptEndPtr - 4;
-		scanLimit = (g_swOptWritePtr <= crcStart) ? g_swOptWritePtr : crcStart;
-		keepScanning = 1;
-		do {
-			unsigned int avail = (unsigned int)(scanLimit - g_swOptScanPtr);
+	if (rewriteMove == 0)
+		return 0;
 
-			if (g_swOptScanPhase == 2) {
-				if (avail >= 12u) {
-					g_swOptProgramInfoRemain =
-						(((unsigned int)(g_swOptScanPtr[10] & 0x0Fu)) << 8) |
-						g_swOptScanPtr[11];
-					g_swOptScanPtr += 12;
-					g_swOptScanPhase = 3;
-				} else {
-					keepScanning = 0;
-				}
-			} else if (g_swOptScanPhase == 3) {
-				if (g_swOptProgramInfoRemain > 2u) {
-					if (avail <= 2u) {
-						keepScanning = 0;
-					} else {
-						unsigned int descLen;
-
-						if (g_swOptScanPtr[0] == SW_OPT_DTCP_TAG &&
-						    g_swOptScanPtr[1] >= 3u && avail >= 5u &&
-						    g_swOptScanPtr + 4 >= copyStart &&
-						    (g_swOptScanPtr[4] & 3u) == 2u) {
-							size_t delta = (size_t)((g_swOptScanPtr + 4) -
-										copyStart);
-							payload[delta] = (payload[delta] & 0xFCu) | 1u;
-						}
-						descLen = (unsigned int)g_swOptScanPtr[1] + 2u;
-						if (avail < descLen) {
-							keepScanning = 0;
-						} else {
-							g_swOptScanPtr += descLen;
-							g_swOptProgramInfoRemain -= descLen;
-						}
-					}
-				} else {
-					if (g_swOptProgramInfoRemain != 0 &&
-					    avail >= g_swOptProgramInfoRemain) {
-						g_swOptScanPtr += g_swOptProgramInfoRemain;
-						g_swOptProgramInfoRemain = 0;
-					}
-					g_swOptScanPhase = 0;
-				}
-			} else if (g_swOptScanPhase == 0) {
-				if (avail >= 5u) {
-					g_swOptEsInfoRemain =
-						(((unsigned int)(g_swOptScanPtr[3] & 0x0Fu)) << 8) |
-						g_swOptScanPtr[4];
-					g_swOptScanPtr += 5;
-					g_swOptScanPhase = 1;
-				} else {
-					keepScanning = 0;
-				}
-			} else if (g_swOptScanPhase == 1) {
-				if (g_swOptEsInfoRemain > 2u) {
-					if (avail <= 2u) {
-						keepScanning = 0;
-					} else {
-						unsigned int descLen;
-
-						if (g_swOptScanPtr[0] == SW_OPT_DTCP_TAG &&
-						    g_swOptScanPtr[1] >= 3u && avail >= 5u &&
-						    g_swOptScanPtr + 4 >= copyStart &&
-						    (g_swOptScanPtr[4] & 3u) == 2u) {
-							size_t delta = (size_t)((g_swOptScanPtr + 4) -
-										copyStart);
-							payload[delta] = (payload[delta] & 0xFCu) | 1u;
-						}
-						descLen = (unsigned int)g_swOptScanPtr[1] + 2u;
-						if (avail < descLen) {
-							keepScanning = 0;
-						} else {
-							g_swOptScanPtr += descLen;
-							g_swOptEsInfoRemain -= descLen;
-						}
-					}
-				} else {
-					if (g_swOptEsInfoRemain != 0 &&
-					    avail >= g_swOptEsInfoRemain) {
-						g_swOptScanPtr += g_swOptEsInfoRemain;
-						g_swOptEsInfoRemain = 0;
-					}
-					g_swOptScanPhase = 0;
-				}
+	/* mark every DTCP descriptor whose CCI is Move as copy-one-generation, up to the CRC */
+	crcStart = scanner->endPtr - 4;
+	scanLimit = (scanner->writePtr > crcStart) ? crcStart : scanner->writePtr;
+	keepScanning = 1;
+	while (keepScanning != 0) {
+		avail = scanLimit - scanner->scanPtr;
+		switch (scanner->phase) {
+		case SW_OPT_SCAN_ES_HEADER:
+			if (avail >= 5) {
+				scanner->esInfoRemain =
+					(unsigned short)SW_OPT_U16(SW_OPT_BITS(scanner->scanPtr[3], 4, 4),
+								   scanner->scanPtr[4]);
+				scanner->scanPtr += 5;
+				scanner->phase = SW_OPT_SCAN_ES_INFO;
+			} else {
+				keepScanning = 0;
 			}
-		} while (keepScanning != 0);
-
-		crcBytesInPacket = 0;
-		if (g_swOptWritePtr > crcStart)
-			crcBytesInPacket = (unsigned int)(g_swOptWritePtr - crcStart);
-		if (crcBytesInPacket >= copyLen) {
-			for (i = 0; i < copyLen; ++i)
-				payload[i] = section->crcBytes[copyLen - i - 1u];
-		} else {
-			unsigned int bodyLen = copyLen - crcBytesInPacket;
-			unsigned int crcWord;
-
-			memcpy(&crcWord, section->crcBytes, 4);
-			swOptCrc32(payload, bodyLen, NULL, &crcWord,
-				   (unsigned char)(pktNum - 1u), &crcWord);
-			memcpy(section->crcBytes, &crcWord, 4);
-			for (i = 0; i < crcBytesInPacket; ++i)
-				payload[bodyLen + i] = section->crcBytes[i];
+			break;
+		case SW_OPT_SCAN_ES_INFO:
+			if (scanner->esInfoRemain > 2) {
+				if (avail > 2) {
+					desc = scanner->scanPtr;
+					if (desc[0] == SW_OPT_DTCP_TAG && desc[1] >= 3 && avail >= 5 &&
+					    scanner->scanPtr + 4 >= copyStart &&
+					    SW_OPT_BITS(desc[4], 6, 2) == 2) {
+						cciByte = payload + (scanner->scanPtr + 4 - copyStart);
+						*cciByte = (*cciByte & 0xFC) | 1;
+					}
+					descLen = desc[1] + 2;
+					if (avail >= descLen) {
+						scanner->scanPtr += descLen;
+						scanner->esInfoRemain -= descLen;
+					} else {
+						keepScanning = 0;
+					}
+				} else {
+					keepScanning = 0;
+				}
+			} else {
+				if (scanner->esInfoRemain != 0 && avail >= scanner->esInfoRemain) {
+					scanner->scanPtr += scanner->esInfoRemain;
+					scanner->esInfoRemain = 0;
+				}
+				scanner->phase = SW_OPT_SCAN_ES_HEADER;
+			}
+			break;
+		case SW_OPT_SCAN_PMT_HEADER:
+			if (avail >= 12) {
+				scanner->programInfoRemain =
+					(unsigned short)SW_OPT_U16(SW_OPT_BITS(scanner->scanPtr[10], 4, 4),
+								   scanner->scanPtr[11]);
+				scanner->scanPtr += 12;
+				scanner->phase = SW_OPT_SCAN_PROGRAM_INFO;
+			} else {
+				keepScanning = 0;
+			}
+			break;
+		case SW_OPT_SCAN_PROGRAM_INFO:
+			if (scanner->programInfoRemain > 2) {
+				if (avail > 2) {
+					desc = scanner->scanPtr;
+					if (desc[0] == SW_OPT_DTCP_TAG && desc[1] >= 3 && avail >= 5 &&
+					    scanner->scanPtr + 4 >= copyStart &&
+					    SW_OPT_BITS(desc[4], 6, 2) == 2) {
+						cciByte = payload + (scanner->scanPtr + 4 - copyStart);
+						*cciByte = (*cciByte & 0xFC) | 1;
+					}
+					descLen = desc[1] + 2;
+					if (avail >= descLen) {
+						scanner->scanPtr += descLen;
+						scanner->programInfoRemain -= descLen;
+					} else {
+						keepScanning = 0;
+					}
+				} else {
+					keepScanning = 0;
+				}
+			} else {
+				if (scanner->programInfoRemain != 0 &&
+				    avail >= scanner->programInfoRemain) {
+					scanner->scanPtr += scanner->programInfoRemain;
+					scanner->programInfoRemain = 0;
+				}
+				scanner->phase = SW_OPT_SCAN_ES_HEADER;
+			}
+			break;
 		}
+	}
+
+	/* the rewrite changed the section: recompute its CRC and put it in this packet */
+	crcBytesInPacket = (scanner->writePtr > crcStart) ? scanner->writePtr - crcStart : 0;
+	if (crcBytesInPacket < copyLen) {
+		copyLen -= crcBytesInPacket;
+		swOptCrc32(payload, copyLen, NULL, (const unsigned int *)section->crcBytes,
+			   (unsigned char)(pktNum - 1), section->crcBytes);
+		for (i = 0; i < crcBytesInPacket; i++)
+			payload[i + copyLen] = section->crcBytes[i];
+	} else {
+		for (i = 0; i < copyLen; i++)
+			payload[i] = section->crcBytes[copyLen - i - 1];
 	}
 	return 0;
 }
@@ -819,28 +871,34 @@ int swOptParseTsHeader(const unsigned char *packet, unsigned char *payloadOffset
 		       unsigned char *continuityCounter, unsigned char *pusiOut)
 {
 	unsigned char pointerField;
+	unsigned char nextCounter;
 
 	*pusiOut = 0;
 	if (packet[0] != 0x47)
 		return SW_OPT_ERR_INVALID;
-	if ((packet[1] >> 7) != 0)
+	if (SW_OPT_BITS(packet[1], 0, 1) != 0)
 		return SW_OPT_ERR_INVALID;
-	if (((packet[1] >> 6) & 1u) == 1u) {
+	if (SW_OPT_BITS(packet[1], 1, 1) == 1) {
 		pointerField = packet[4];
-		if (pointerField > 0xAFu)
+		if (pointerField > 0xAF)
 			return SW_OPT_ERR_INVALID;
-		*payloadOffset = (unsigned char)(pointerField + 1u);
+		*payloadOffset = pointerField + 1;
 		*pusiOut = 1;
 	} else {
 		*payloadOffset = 0;
 	}
-	if ((packet[3] >> 6) != 0)
+	if (SW_OPT_BITS(packet[3], 0, 2) != 0)
 		return SW_OPT_ERR_INVALID;
-	if (((packet[3] >> 4) & 3u) != 1u)
+	if (SW_OPT_BITS(packet[3], 2, 2) != 1)
 		return SW_OPT_ERR_INVALID;
-	if (*pusiOut == 0 && (packet[3] & 0x0Fu) != ((*continuityCounter + 1u) & 0x0Fu))
-		return SW_OPT_ERR_INVALID;
-	*continuityCounter = packet[3] & 0x0Fu;
+	if (*pusiOut == 0) {
+		nextCounter = *continuityCounter;
+		nextCounter++;
+		nextCounter = nextCounter % 16;
+		if (SW_OPT_BITS(packet[3], 4, 4) != nextCounter)
+			return SW_OPT_ERR_INVALID;
+	}
+	*continuityCounter = SW_OPT_BITS(packet[3], 4, 4);
 	return 0;
 }
 
@@ -851,14 +909,15 @@ int swOptCheckPmtHeader(const unsigned char *section, unsigned int *outSectionLe
 
 	if (section[0] != 2)
 		return SW_OPT_ERR_INVALID;
-	if ((section[1] >> 7) != 1)
+	if (SW_OPT_BITS(section[1], 0, 1) != 1)
 		return SW_OPT_ERR_INVALID;
-	if (((section[1] >> 6) & 1u) != 0)
+	if (SW_OPT_BITS(section[1], 1, 1) != 0)
 		return SW_OPT_ERR_INVALID;
-	sectionLength = (((unsigned int)(section[1] & 0x0Fu)) << 8) | section[2];
+	sectionLength = (SW_OPT_BITS(section[1], 4, 4) << 8) & 0xF00;
+	sectionLength |= (unsigned char)section[2] & 0xFF;
 	if (sectionLength > SW_OPT_MAX_SECTION_LEN || sectionLength < 5u)
 		return SW_OPT_ERR_INVALID;
-	if ((section[5] & 1u) != 1u)
+	if (SW_OPT_BITS(section[5], 7, 1) != 1)
 		return SW_OPT_ERR_INVALID;
 	if (section[6] != 0 || section[7] != 0)
 		return SW_OPT_ERR_INVALID;
@@ -869,7 +928,8 @@ int swOptCheckPmtHeader(const unsigned char *section, unsigned int *outSectionLe
 /* extract 12-bit ES_info_length from a PMT elementary stream entry */
 int swOptReadEsInfoLength(const unsigned char *entry, unsigned int *outLength)
 {
-	*outLength = (((unsigned int)(entry[3] & 0x0Fu)) << 8) | entry[4];
+	*outLength = (SW_OPT_BITS(entry[3], 4, 4) << 8) & 0xF00;
+	*outLength |= (unsigned char)entry[4] & 0xFF;
 	if (*outLength <= SW_OPT_MAX_DESC_LEN)
 		return 0;
 	return SW_OPT_ERR_INVALID;
@@ -880,42 +940,42 @@ int swOptScanFirstLoopDescriptors(const unsigned char *buf, unsigned int len,
 				  const unsigned char **outCa, const unsigned char **outOther,
 				  const unsigned char **outDtcp)
 {
-	const unsigned char *cursor = buf;
+	const unsigned char *desc = NULL;
+	const unsigned char *next;
 	unsigned int offset;
 	unsigned char seenCa = 0;
 	unsigned char seenOther = 0;
 	unsigned char seenDtcp = 0;
 
-	for (offset = 0; offset < len; ) {
-		unsigned char tag = cursor[0];
-		unsigned int step = (unsigned int)cursor[1] + 2u;
-
-		if (tag != 252) {
-			switch (tag) {
-			case 222:
-				if (seenOther != 0)
-					return SW_OPT_ERR_INVALID;
-				*outOther = cursor;
-				seenOther = 1;
-				break;
-			case 193:
-				if (seenCa != 0)
-					return SW_OPT_ERR_INVALID;
-				*outCa = cursor;
-				seenCa = 1;
-				break;
-			case SW_OPT_DTCP_TAG:
-				if (seenDtcp != 0)
-					return SW_OPT_ERR_INVALID;
-				*outDtcp = cursor;
-				seenDtcp = 1;
-				break;
-			default:
-				break;
-			}
+	desc = buf;
+	next = buf;
+	for (offset = 0; len > offset; ) {
+		switch (desc[0]) {
+		case 252:
+		case 200:
+			break;
+		case 193:
+			if (seenCa != 0)
+				return SW_OPT_ERR_INVALID;
+			*outCa = next;
+			seenCa = 1;
+			break;
+		case 222:
+			if (seenOther != 0)
+				return SW_OPT_ERR_INVALID;
+			*outOther = next;
+			seenOther = 1;
+			break;
+		case SW_OPT_DTCP_TAG:
+			if (seenDtcp != 0)
+				return SW_OPT_ERR_INVALID;
+			*outDtcp = next;
+			seenDtcp = 1;
+			break;
 		}
-		offset += step;
-		cursor += step;
+		offset += desc[1] + 2;
+		next += desc[1] + 2;
+		desc = next;
 	}
 	return 0;
 }
@@ -925,42 +985,42 @@ int swOptScanSecondLoopDescriptors(const unsigned char *buf, unsigned int len,
 				   const unsigned char **outCa, const unsigned char **outOther,
 				   const unsigned char **outDtcp)
 {
-	const unsigned char *cursor = buf;
+	const unsigned char *desc = NULL;
+	const unsigned char *next;
 	unsigned int offset;
 	unsigned char seenCa = 0;
 	unsigned char seenOther = 0;
 	unsigned char seenDtcp = 0;
 
+	desc = buf;
+	next = buf;
 	for (offset = 0; offset < len; ) {
-		unsigned char tag = cursor[0];
-		unsigned int step = (unsigned int)cursor[1] + 2u;
-
-		if (tag != 253 && tag != 200) {
-			switch (tag) {
-			case 193:
-				if (seenCa != 0)
-					return SW_OPT_ERR_INVALID;
-				*outCa = cursor;
-				seenCa = 1;
-				break;
-			case SW_OPT_DTCP_TAG:
-				if (seenDtcp != 0)
-					return SW_OPT_ERR_INVALID;
-				*outDtcp = cursor;
-				seenDtcp = 1;
-				break;
-			case 82:
-				if (seenOther != 0)
-					return SW_OPT_ERR_INVALID;
-				*outOther = cursor;
-				seenOther = 1;
-				break;
-			default:
-				break;
-			}
+		switch (desc[0]) {
+		case 253:
+		case 200:
+			break;
+		case 193:
+			if (seenCa != 0)
+				return SW_OPT_ERR_INVALID;
+			*outCa = next;
+			seenCa = 1;
+			break;
+		case SW_OPT_DTCP_TAG:
+			if (seenDtcp != 0)
+				return SW_OPT_ERR_INVALID;
+			*outDtcp = next;
+			seenDtcp = 1;
+			break;
+		case 82:
+			if (seenOther != 0)
+				return SW_OPT_ERR_INVALID;
+			*outOther = next;
+			seenOther = 1;
+			break;
 		}
-		offset += step;
-		cursor += step;
+		offset += desc[1] + 2;
+		next += desc[1] + 2;
+		desc = next;
 	}
 	return 0;
 }
@@ -968,10 +1028,8 @@ int swOptScanSecondLoopDescriptors(const unsigned char *buf, unsigned int len,
 /* compare two 2-bit DTCP CCI values by bit-reversed strictness order */
 int swOptCompareCciStrictness(unsigned char firstCci, unsigned char secondCci)
 {
-	unsigned int firstRank = (((unsigned int)firstCci << 1) & 2u) | ((firstCci >> 1) & 1u);
-	unsigned int secondRank = (((unsigned int)secondCci << 1) & 2u) | ((secondCci >> 1) & 1u);
-
-	return (firstRank < secondRank) ? 2 : 1;
+	return ((((firstCci << 1) & 2) | ((firstCci >> 1) & 1)) <
+		(((secondCci << 1) & 2) | ((secondCci >> 1) & 1))) ? 2 : 1;
 }
 
 /* dump PMT header fields when verbose logging is active */
