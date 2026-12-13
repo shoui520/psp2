@@ -42,22 +42,22 @@ struct ImeJpKanaConverter {
 		pending.Clear();
 	}
 
-	void ShiftRightForInsert(unsigned int pos)
+	void ShiftRightForInsert(int pos)
 	{
-		for (unsigned int i = segCount; i > pos; --i)
-			segments[i] = segments[i - 1u];
+		for (int i = segCount; i > pos; --i)
+			segments[i] = segments[i - 1];
 	}
 
-	void DeleteSegmentAt(unsigned int pos)
+	void DeleteSegmentAt(int pos)
 	{
-		if (pos >= segCount)
+		if (pos >= segCount || pos < 0)
 			return;
-		for (unsigned int i = pos; i + 1u < segCount; ++i)
-			segments[i] = segments[i + 1u];
+		for (int i = pos; i < segCount - 1; ++i)
+			segments[i] = segments[i + 1];
 		--segCount;
 	}
 
-	void InsertSimpleSegment(unsigned int pos, uint16_t ch)
+	void InsertSimpleSegment(int pos, uint16_t ch)
 	{
 		ShiftRightForInsert(pos);
 		segments[pos].romaji[0] = ch;
@@ -71,7 +71,7 @@ struct ImeJpKanaConverter {
 	{
 		const uint16_t *pBuf = pending.Data();
 		for (unsigned int i = 0; i < pending.Length(); ++i)
-			InsertSimpleSegment(static_cast<unsigned int>(cursorSeg) + i, pBuf[i]);
+			InsertSimpleSegment(static_cast<int>(cursorSeg) + static_cast<int>(i), pBuf[i]);
 		cursorSeg = static_cast<uint8_t>(cursorSeg + pendingCaret);
 		pending.Truncate();
 		pendingCaret = 0;
@@ -89,32 +89,36 @@ struct ImeJpKanaConverter {
 
 	void MatchRomajiStep(ImeString *src, ImeString *dst)
 	{
+		bool fullPrefixMatch = false;
+		bool prefixMatch = false;
+		bool sameFirstChar = false;
+		bool doubleStartMatch = false;
 		ImeString upper(31);
 		bool fwOpen = framework->IsKeyInputActive();
 		uint32_t srcLen = src->Length();
 		upper.Assign(src->Data());
-		uint16_t *upBuf = upper.Data();
-		for (uint32_t i = 0; i < srcLen; ++i)
-			upBuf[i] = static_cast<uint16_t>(sce_paf_toupper(upBuf[i]));
+		for (int i = 0; src->Data()[i] != 0; ++i)
+			upper.Data()[i] = static_cast<uint16_t>(sce_paf_toupper(src->Data()[i]));
 
 		bool exactMatch = false;
-		bool prefixMatch = false;
-		bool sameFirstChar = false;
-		bool doubleStartMatch = false;
-		bool fullPrefixMatch = false;
 		int ruleIdx = 0;
 
 		for (; ruleIdx < 321; ++ruleIdx) {
 			const char *ruleStr = kRomajiTable[ruleIdx].romaji;
-			unsigned int rLen = 0;
-			while (rLen < 6u && ruleStr[rLen] != 0)
-				++rLen;
+			int rLen = 0;
+			for (; rLen < 6; ++rLen) {
+				if (ruleStr[rLen] == 0)
+					break;
+			}
 
-			if (rLen == srcLen) {
+			if (rLen == static_cast<int>(srcLen)) {
 				int diff = 0;
-				for (unsigned int k = 0; k < srcLen; ++k) {
+				const uint16_t *up = upper.Data();
+				for (int k = 0; k < static_cast<int>(srcLen); ++k) {
+					if (ruleStr[k] == 0 && up[k] == 0)
+						break;
 					diff = static_cast<int>(static_cast<signed char>(ruleStr[k])) -
-					       static_cast<int>(upBuf[k]);
+					       static_cast<int>(up[k]);
 					if (diff != 0)
 						break;
 				}
@@ -122,25 +126,17 @@ struct ImeJpKanaConverter {
 					exactMatch = true;
 					break;
 				}
-				if (static_cast<uint16_t>(ruleStr[0]) == upBuf[0])
+				if (static_cast<int>(static_cast<signed char>(ruleStr[0])) ==
+				    static_cast<int>(upper.Data()[0]))
 					sameFirstChar = true;
-			} else if (rLen > srcLen) {
+			} else if (static_cast<unsigned int>(rLen) < srcLen) {
 				int diff = 0;
-				for (unsigned int k = 0; k < srcLen; ++k) {
-					diff = static_cast<int>(static_cast<signed char>(ruleStr[k])) -
-					       static_cast<int>(upBuf[k]);
-					if (diff != 0)
+				const uint16_t *up = upper.Data();
+				for (int k = 0; k < rLen; ++k) {
+					if (ruleStr[k] == 0 && up[k] == 0)
 						break;
-				}
-				if (diff == 0)
-					prefixMatch = true;
-				else if (static_cast<uint16_t>(ruleStr[0]) == upBuf[0])
-					sameFirstChar = true;
-			} else {
-				int diff = 0;
-				for (unsigned int k = 0; k < rLen; ++k) {
 					diff = static_cast<int>(static_cast<signed char>(ruleStr[k])) -
-					       static_cast<int>(upBuf[k]);
+					       static_cast<int>(up[k]);
 					if (diff != 0)
 						break;
 				}
@@ -148,17 +144,36 @@ struct ImeJpKanaConverter {
 					fullPrefixMatch = true;
 					break;
 				}
-				if (srcLen >= 2u && upBuf[0] == upBuf[1] &&
-				    static_cast<uint16_t>(ruleStr[0]) == upBuf[0]) {
+				if (upper.Data()[0] == upper.Data()[1] &&
+				    static_cast<int>(static_cast<signed char>(ruleStr[0])) ==
+					    static_cast<int>(upper.Data()[0])) {
 					doubleStartMatch = true;
 				}
+			} else if (static_cast<unsigned int>(rLen) > srcLen) {
+				int diff = 0;
+				const uint16_t *up = upper.Data();
+				for (int k = 0; k < static_cast<int>(srcLen); ++k) {
+					if (ruleStr[k] == 0 && up[k] == 0)
+						break;
+					diff = static_cast<int>(static_cast<signed char>(ruleStr[k])) -
+					       static_cast<int>(up[k]);
+					if (diff != 0)
+						break;
+				}
+				if (diff == 0)
+					prefixMatch = true;
+				else if (static_cast<int>(static_cast<signed char>(ruleStr[0])) ==
+					 static_cast<int>(upper.Data()[0]))
+					sameFirstChar = true;
 			}
 		}
 
 		if (ruleIdx < 321 && kRomajiTable[ruleIdx].allowDirect == 1 && !fwOpen) {
 			exactMatch = false;
 			prefixMatch = false;
+			sameFirstChar = false;
 			fullPrefixMatch = false;
+			doubleStartMatch = false;
 		}
 
 		if (exactMatch) {
@@ -172,28 +187,30 @@ struct ImeJpKanaConverter {
 				dst->InsertChar(static_cast<int>(dst->Length()),
 						kRomajiTable[ruleIdx].kana[k]);
 			}
-			unsigned int rLen = 0;
+			int rLen = 0;
 			const char *ruleStr = kRomajiTable[ruleIdx].romaji;
-			while (rLen < 6u && ruleStr[rLen] != 0)
-				++rLen;
-			src->EraseRange(0, rLen);
+			for (; rLen < 6; ++rLen) {
+				if (ruleStr[rLen] == 0)
+					break;
+			}
+			src->EraseRange(0, static_cast<unsigned int>(rLen));
 		} else if (doubleStartMatch) {
 			dst->Append(kSmallTsuStr);
 			src->EraseRange(0, 1);
 		} else {
 			if (srcLen >= 2u) {
-				if (upBuf[0] == upBuf[1] && sameFirstChar) {
+				if (upper.Data()[0] == upper.Data()[1] && sameFirstChar) {
 					dst->Append(kSmallTsuStr);
 					src->EraseRange(0, 1);
 					fullPrefixMatch = true;
-				} else if (upBuf[0] == 'N' && !prefixMatch) {
+				} else if (upper.Data()[0] == 'N' && !prefixMatch) {
 					dst->Append(kSokuonOrNStr);
 					src->EraseRange(0, 1);
 					fullPrefixMatch = true;
 				}
 			}
 			if (!fullPrefixMatch && !prefixMatch) {
-				dst->InsertChar(static_cast<int>(dst->Length()), src->CharAt(0));
+				dst->InsertChar(static_cast<int>(dst->Length()), src->Data()[0]);
 				src->EraseRange(0, 1);
 			}
 		}
@@ -247,17 +264,6 @@ struct ImeJpKanaConverter {
 		return total + static_cast<int>(out.Length()) + static_cast<int>(work.Length());
 	}
 
-	static bool IsSingleAsciiAlphaSeg(const ImeJpSegment &seg)
-	{
-		if (sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(seg.romaji), 2) != 1u)
-			return false;
-		if (sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(seg.romaji),
-				    reinterpret_cast<const wchar_t *>(seg.kana), 2) != 0)
-			return false;
-		uint16_t c = seg.romaji[0];
-		return c >= 'A' && c <= 'z';
-	}
-
 	void NormalizeTrailingAscii()
 	{
 		if (!romajiEnabled)
@@ -269,12 +275,23 @@ struct ImeJpKanaConverter {
 
 		if (sce_paf_wcsnlen(reinterpret_cast<const wchar_t *>(segments[cursorSeg].romaji), 2) == 1u ||
 		    segCount <= cursorSeg) {
-			if (cursorSeg != 0u && IsSingleAsciiAlphaSeg(segments[cursorSeg - 1u])) {
-				pending.Assign(segments[cursorSeg - 1u].romaji);
-				pendingCaret = static_cast<uint8_t>(pending.Length());
-				DeleteSegmentAt(cursorSeg - 1u);
-				--cursorSeg;
-				return;
+			size_t prevLen = sce_paf_wcsnlen(
+				reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1].romaji), 2);
+			if (prevLen != 1u) {
+				if (cursorSeg != 0u)
+					return;
+			} else if (cursorSeg != 0u) {
+				if (sce_paf_wcsncmp(
+					    reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1].romaji),
+					    reinterpret_cast<const wchar_t *>(segments[cursorSeg - 1].kana), 2) == 0 &&
+				    segments[cursorSeg - 1].romaji[0] >= 'A' &&
+				    segments[cursorSeg - 1].romaji[0] <= 'z') {
+					pending.Assign(segments[cursorSeg - 1].romaji);
+					pendingCaret = static_cast<uint8_t>(pending.Length());
+					DeleteSegmentAt(cursorSeg - 1);
+					--cursorSeg;
+					return;
+				}
 			}
 			if (segCount > cursorSeg &&
 			    sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(segments[cursorSeg].romaji),
@@ -294,7 +311,7 @@ struct ImeJpKanaConverter {
 		ImeString joined(6);
 
 		if (!romajiEnabled) {
-			if (!pending.IsEmpty())
+			if (pending.Length() != 0u)
 				FlushPendingSegments();
 			if (ProjectLength(ch, false) > 30)
 				return 0;
@@ -388,20 +405,17 @@ struct ImeJpKanaConverter {
 			if (sce_paf_wcsncmp(reinterpret_cast<const wchar_t *>(pending.Data()),
 					    reinterpret_cast<const wchar_t *>(out.Data()),
 					    static_cast<size_t>(matchedLen)) != 0) {
-				uint16_t romBuf[6];
-				uint16_t kanaBuf[3];
-				pending.CopyTo(romBuf, 5);
-				romBuf[matchedLen] = 0;
-				out.CopyTo(kanaBuf, 2);
+				ImeJpSegment newSeg;
+				pending.CopyTo(newSeg.romaji, 5);
+				newSeg.romaji[matchedLen] = 0;
+				out.CopyTo(newSeg.kana, 2);
 				ShiftRightForInsert(cursorSeg);
-				sce_paf_memcpy(segments[cursorSeg].romaji, romBuf, sizeof(romBuf));
-				sce_paf_memcpy(segments[cursorSeg].kana, kanaBuf, sizeof(kanaBuf));
+				segments[cursorSeg] = newSeg;
 				++segCount;
 				++cursorSeg;
 			} else {
-				const uint16_t *outBuf = out.Data();
 				for (int i = 0; i < matchedLen; ++i) {
-					InsertSimpleSegment(cursorSeg, outBuf[i]);
+					InsertSimpleSegment(cursorSeg, out.Data()[i]);
 					++cursorSeg;
 				}
 			}
@@ -411,7 +425,7 @@ struct ImeJpKanaConverter {
 		return 1;
 	}
 
-	void ApplyEditAction(int action)
+	int ApplyEditAction(int action)
 	{
 		switch (action) {
 		case 0:
@@ -424,17 +438,21 @@ struct ImeJpKanaConverter {
 			if (!pending.IsEmpty() && pendingCaret != 0u) {
 				pending.EraseRange(--pendingCaret, 1u);
 			} else if (cursorSeg != 0u) {
+				DeleteSegmentAt(cursorSeg - 1);
 				--cursorSeg;
-				DeleteSegmentAt(cursorSeg);
 			}
 			break;
 		case 2:
 			if (cursorSeg != 0u) {
 				if (segCount != 0u) {
-					for (unsigned int i = cursorSeg; i < segCount; ++i)
-						segments[i - cursorSeg] = segments[i];
-					segCount = (segCount >= cursorSeg)
-							   ? static_cast<uint8_t>(segCount - cursorSeg) : 0u;
+					if (cursorSeg < segCount && segCount - cursorSeg > 0) {
+						for (int i = 0; i < segCount - cursorSeg; ++i)
+							segments[i] = segments[cursorSeg + i];
+					}
+					if (segCount >= cursorSeg)
+						segCount = static_cast<uint8_t>(segCount - cursorSeg);
+					else
+						segCount = 0;
 				}
 				cursorSeg = 0;
 			}
@@ -460,9 +478,10 @@ struct ImeJpKanaConverter {
 			pending.Truncate();
 			break;
 		default:
-			return;
+			return 0;
 		}
 		NormalizeTrailingAscii();
+		return 0;
 	}
 
 	__attribute__((noinline)) int MoveCaretTo(unsigned int targetPos)
@@ -664,12 +683,12 @@ struct ImeJpKanaConverter {
 		uint16_t *outBuf = out->Data();
 		out->Truncate();
 
-		const uint16_t halfAsciiPun[34] = {
+		uint16_t halfAsciiPun[34] = {
 			'!', '"', '#', '$', '%', '&', '\'', '(', ')', '=', '~', '|', '^', '\\',
 			'@', '`', '[', ']', '{', '}', ';', ':', '+', '*', '<', '>', 0xFF65, '?',
 			'_', '-', ',', '.', '/', 0
 		};
-		const uint16_t fullAsciiPun[34] = {
+		uint16_t fullAsciiPun[34] = {
 			0xFF01, 0x201D, 0xFF03, 0xFF04, 0xFF05, 0xFF06, 0x2019, 0xFF08, 0xFF09, 0xFF1D,
 			0xFF5E, 0xFF5C, 0xFF3E, 0xFFE5, 0xFF20, 0xFF40, 0x300C, 0x300D, 0xFF5B, 0xFF5D,
 			0xFF1B, 0xFF1A, 0xFF0B, 0xFF0A, 0xFF1C, 0xFF1E, 0x30FB, 0xFF1F, 0xFF3F, 0xFF0D,
@@ -1055,14 +1074,14 @@ ImeJapaneseBackend::~ImeJapaneseBackend()
 
 void ImeJapaneseBackend::OpenBackend()
 {
-	paf::thread::RMutexLock lock(&m_mutex);
+	m_mutex.Lock();
 	m_maxCand = 100;
 	m_hasConfirmed = false;
 	m_isPredictionReady = false;
 	m_converter = new (ImeGetHeap()) ImeJpKanaConverter(m_framework);
 
 	m_candStore.Allocate();
-	SceUInt32 inputType = m_framework->GetInputType();
+	int inputType = m_framework->GetInputType();
 	if (inputType > 3 && inputType <= 5) {
 		m_converter->romajiEnabled = false;
 		m_directMode = 1;
@@ -1082,6 +1101,7 @@ void ImeJapaneseBackend::OpenBackend()
 		m_framework->LoadUnitDictionary(&m_dic, 14, 63, 15);
 		break;
 	}
+	m_mutex.Unlock();
 }
 
 void ImeJapaneseBackend::CloseBackend()
@@ -1180,25 +1200,27 @@ void ImeJapaneseBackend::OnEnterKey()
 	ImeString emptyCheck(90);
 	if (!m_framework->GetPreedit()->IsEmpty()) {
 		m_framework->CommitCurrent();
-		ImeString lookupStr(30);
-		m_converter->BuildText(&lookupStr, 0);
-		if (m_directMode != 0) {
-			if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
-				m_hasConfirmed = false;
-			else
-				m_hasConfirmed = true;
-		} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
-			if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
-				m_hasConfirmed = false;
-			else
-				m_hasConfirmed = true;
+		{
+			ImeString lookupStr(30);
+			m_converter->BuildText(&lookupStr, 0);
+			if (m_directMode != 0) {
+				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+					m_hasConfirmed = false;
+				else
+					m_hasConfirmed = true;
+			} else if (IsPureKana(lookupStr.Data(), lookupStr.Length()) == 0) {
+				if (m_dic->LearnWord(lookupStr, lookupStr, m_hasConfirmed) < 0)
+					m_hasConfirmed = false;
+				else
+					m_hasConfirmed = true;
+			}
+			m_isPredictionReady = true;
+			m_converter->ApplyEditAction(4);
 		}
-		m_isPredictionReady = true;
-		m_converter->ApplyEditAction(4);
-	} else {
-		m_framework->OnEnterKey();
-		m_hasConfirmed = false;
+		return;
 	}
+	m_framework->OnEnterKey();
+	m_hasConfirmed = false;
 }
 
 void ImeJapaneseBackend::SetDirectMode(int mode)
@@ -1436,61 +1458,70 @@ int ImeJapaneseBackend::SelectCandidate(const ImeCandidateEntry *entry)
 
 int ImeJapaneseBackend::StartPrediction()
 {
-	paf::thread::RMutexLock lock(&m_mutex);
-	if (m_dic == NULL)
+	m_mutex.Lock();
+	if (m_dic == NULL) {
+		m_mutex.Unlock();
 		return IME_BACKEND_ERR_NOT_READY;
-	ImeString lookupStr(90);
-	ImeString fullStr(90);
-	m_isPredictionReady = false;
-	m_candStore.ResetCursor();
-	if (m_directMode == 1)
-		m_converter->BuildText(&lookupStr, 0);
-	else
-		m_converter->BuildText(&lookupStr, 2);
-	m_converter->BuildText(&fullStr, 0);
-	bool atEnd = (m_converter->GetReadingLength() == static_cast<int>(fullStr.Length())) ||
-		     (m_directMode != 0);
-
-	int sType = (m_framework->QueryState(1) && atEnd) ? 768 : 24;
-	if (!m_hasConfirmed)
-		sType = static_cast<uint8_t>(sType);
-	m_dic->SetSearchType(static_cast<uint16_t>(sType));
-
-	if (m_directMode == 1) {
-		m_dic->SetLimits(100, 100);
-	} else if (lookupStr.IsEmpty()) {
-		m_dic->SetLimits(50, 50);
-	} else if (atEnd) {
-		m_dic->SetLimits(8, 8);
-	} else {
-		m_dic->SetLimits(0, 0);
 	}
-	m_dic->BeginLookup(lookupStr);
-
-	if (m_directMode != 1 || atEnd) {
-		if (!lookupStr.IsEmpty())
-			m_candStage = 0;
-		else if (!fullStr.IsEmpty())
-			m_candStage = 1;
+	{
+		ImeString lookupStr(90);
+		ImeString fullStr(90);
+		m_isPredictionReady = false;
+		m_candStore.ResetCursor();
+		if (m_directMode == 1)
+			m_converter->BuildText(&lookupStr, 0);
 		else
-			m_candStage = m_hasConfirmed ? 0 : 6;
-	} else {
-		m_candStage = 1;
-	}
+			m_converter->BuildText(&lookupStr, 2);
+		m_converter->BuildText(&fullStr, 0);
+		bool atEnd = (m_converter->GetReadingLength() == static_cast<int>(fullStr.Length())) ||
+			     (m_directMode != 0);
 
-	m_candStageMask = m_converter->GetFormMask(true);
-	if (m_directMode == 0 && lookupStr.Length() != 0u &&
-	    IsPureKana(lookupStr.Data(), lookupStr.Length()) != 0) {
-		const uint32_t stageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
-		uint32_t bit;
-		do {
-			++m_candStage;
-			bit = stageBits[m_candStage];
-		} while ((m_candStageMask & bit) == 0u && bit != 0u);
-		if (bit == 0u)
-			m_candStage = 6;
+		int sType = 24;
+		if (m_framework->QueryState(1) && atEnd)
+			sType = 768;
+		if (!m_hasConfirmed) {
+			sType &= ~0x200;
+			sType &= ~0x100;
+		}
+		m_dic->SetSearchType(static_cast<uint16_t>(sType));
+
+		if (m_directMode == 1) {
+			m_dic->SetLimits(100, 100);
+		} else if (lookupStr.IsEmpty()) {
+			m_dic->SetLimits(50, 50);
+		} else if (atEnd) {
+			m_dic->SetLimits(8, 8);
+		} else {
+			m_dic->SetLimits(0, 0);
+		}
+		m_dic->BeginLookup(lookupStr);
+
+		if (m_directMode == 1 && !atEnd) {
+			m_candStage = 1;
+		} else if (lookupStr.IsEmpty()) {
+			if (fullStr.IsEmpty())
+				m_candStage = m_hasConfirmed ? 0 : 6;
+			else
+				m_candStage = 1;
+		} else {
+			m_candStage = 0;
+		}
+
+		m_candStageMask = m_converter->GetFormMask(true);
+		if (m_directMode == 0 && lookupStr.Length() != 0u &&
+		    IsPureKana(lookupStr.Data(), lookupStr.Length()) != 0) {
+			uint32_t stageBits[7] = { 0, 1, 2, 4, 8, 16, 0 };
+			uint32_t bit;
+			do {
+				++m_candStage;
+				bit = stageBits[m_candStage];
+			} while ((m_candStageMask & bit) == 0u && bit != 0u);
+			if (bit == 0u)
+				m_candStage = 6;
+		}
+		m_dictCandCount = 0;
 	}
-	m_dictCandCount = 0;
+	m_mutex.Unlock();
 	return 0;
 }
 

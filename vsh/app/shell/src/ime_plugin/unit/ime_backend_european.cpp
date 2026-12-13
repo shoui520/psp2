@@ -18,33 +18,31 @@ ImeEuropeanBackend::~ImeEuropeanBackend()
 
 void ImeEuropeanBackend::OpenBackend()
 {
-	paf::thread::RMutexLock lock(&m_mutex);
+	m_mutex.Lock();
 	m_autoCapsNext = (m_framework->GetInputType() == 0);
 	m_isPredictionReady = false;
 
 	if (!m_framework->QueryState(1)) {
 		m_dic = NULL;
+		m_mutex.Unlock();
 		return;
 	}
 
 	m_candStore.Allocate();
 	switch (m_framework->GetInputType()) {
-	case 4: {
-		int dicId = MapBackendToDicId(m_backendId);
-		int dicMode = (m_backendId == 10) ? 29 : 31;
-		m_framework->LoadUnitDictionary(&m_dic, dicId, 191, dicMode);
+	case 4:
+		m_framework->LoadUnitDictionary(
+			&m_dic, MapBackendToDicId(m_backendId), 191,
+			(m_backendId == 10) ? 29 : 31);
 		break;
-	}
-	case 5: {
-		int dicId = MapBackendToDicId(m_backendId);
-		m_framework->LoadUnitDictionary(&m_dic, dicId, 191, 45);
+	case 5:
+		m_framework->LoadUnitDictionary(
+			&m_dic, MapBackendToDicId(m_backendId), 191, 45);
 		break;
-	}
-	default: {
-		int dicId = MapBackendToDicId(m_backendId);
-		m_framework->LoadUnitDictionary(&m_dic, dicId, 191, 15);
+	default:
+		m_framework->LoadUnitDictionary(
+			&m_dic, MapBackendToDicId(m_backendId), 191, 15);
 		break;
-	}
 	}
 
 	int layoutMode;
@@ -62,9 +60,11 @@ void ImeEuropeanBackend::OpenBackend()
 		layoutMode = 3;
 		break;
 	default:
+		m_mutex.Unlock();
 		return;
 	}
 	m_charFilter = ImeCreateFuzzyFilter(layoutMode);
+	m_mutex.Unlock();
 }
 
 void ImeEuropeanBackend::CloseBackend()
@@ -81,7 +81,7 @@ void ImeEuropeanBackend::CloseBackend()
 
 void ImeEuropeanBackend::OnKeyChar(uint16_t ch)
 {
-	paf::thread::RMutexLock lock(&m_mutex);
+	m_mutex.Lock();
 	if (ch == ' ') {
 		if (!m_framework->GetPreedit()->IsEmpty()) {
 			ImeString *preedit = m_framework->GetPreedit();
@@ -96,8 +96,10 @@ void ImeEuropeanBackend::OnKeyChar(uint16_t ch)
 		}
 		m_framework->OnInsertChar(ch);
 		m_hasAutoSpace = false;
+		m_mutex.Unlock();
 	} else {
 		ProcessNonSpaceKeyChar(ch);
+		m_mutex.Unlock();
 	}
 }
 
@@ -157,13 +159,14 @@ void ImeEuropeanBackend::OnAbort()
 
 void ImeEuropeanBackend::OnCaretMove(int dir)
 {
-	paf::thread::RMutexLock lock(&m_mutex);
+	m_mutex.Lock();
 	ForwardCaretMove(dir);
 	m_hasAutoSpace = false;
 	if (m_framework->GetPreedit()->IsEmpty()) {
 		m_hasConfirmed = false;
 		m_isPredictionReady = false;
 	}
+	m_mutex.Unlock();
 }
 
 void ImeEuropeanBackend::OnBackspace()
@@ -183,7 +186,7 @@ void ImeEuropeanBackend::OnBackspace()
 
 void ImeEuropeanBackend::OnDelete()
 {
-	paf::thread::RMutexLock lock(&m_mutex);
+	m_mutex.Lock();
 	if (!m_framework->GetPreedit()->IsEmpty()) {
 		m_framework->OnDelete();
 		m_isPredictionReady = true;
@@ -196,6 +199,7 @@ void ImeEuropeanBackend::OnDelete()
 		m_isPredictionReady = false;
 		m_hasConfirmed = false;
 	}
+	m_mutex.Unlock();
 }
 
 void ImeEuropeanBackend::OnDeleteToStart()

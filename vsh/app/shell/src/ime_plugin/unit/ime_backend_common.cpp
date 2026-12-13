@@ -191,9 +191,9 @@ bool ImeLatinFuzzyFilter::AddPair(uint16_t fromCh, uint16_t toCh)
 	uint16_t *pairBuf = ImeAllocPodArray<uint16_t>(4, ImeGetHeap());
 	m_table.from[m_table.count] = pairBuf;
 	m_table.to[m_table.count] = pairBuf + 2;
-	pairBuf[0] = static_cast<uint16_t>(((fromCh >> 8) & 0xFF) | ((fromCh & 0xFF) << 8));
+	pairBuf[0] = static_cast<uint16_t>((fromCh >> 8) | (fromCh << 8));
 	pairBuf[1] = 0;
-	pairBuf[2] = static_cast<uint16_t>(((toCh >> 8) & 0xFF) | ((toCh & 0xFF) << 8));
+	pairBuf[2] = static_cast<uint16_t>((toCh >> 8) | (toCh << 8));
 	pairBuf[3] = 0;
 	++m_table.count;
 	return true;
@@ -283,37 +283,34 @@ void ImeCyrillicFuzzyFilter::BuildForPreedit(const ImeString &preedit)
 	if (lastCh == 0x0401) {
 		AddPair(lastCh, 0x0419);
 		AddPair(lastCh, 0x0424);
-		return;
-	}
-	if (lastCh == 0x0451) {
+	} else if (lastCh == 0x0451) {
 		AddPair(lastCh, 0x0439);
 		AddPair(lastCh, 0x0444);
-		return;
-	}
-	if (lastCh < 0x0410 || lastCh > 0x044F)
-		return;
-
-	uint16_t off = static_cast<uint16_t>(lastCh - 0x0400);
-	const char *neighborTables[32] = {
-		"52?A<", ";4LN", ":K0GA", "=H@", "7;61N", ":=0", "E4MN", "IE4",
-		"?@<B", "FQ", "C52", "I>4L1", "0?A8", "53?", "H@;BL", "=0@<8",
-		"3?>8B", "20G<", "@>8L", "F:K", "FQKO", "7J6", "9CD", "K2OA",
-		"3I>", "H7;", "EM", "CD2OG", ">;B1", "J6", "461", "DKG"
-	};
-	const char *neighbors;
-	int caseOffset;
-	if (off > 47) {
-		neighbors = neighborTables[off - 48];
-		caseOffset = 0;
-	} else {
-		neighbors = neighborTables[off - 16];
-		caseOffset = 32;
-	}
-	uint16_t baseCh = static_cast<uint16_t>(off + 0x0400);
-	for (const char *p = neighbors; *p != 0; ++p) {
-		if (*p == 'Q')
-			AddPair(baseCh, (caseOffset != 0) ? 0x0401 : 0x0451);
-		else
-			AddPair(baseCh, static_cast<uint16_t>(*p - caseOffset + 0x0400));
+	} else if (lastCh >= 0x0410 && lastCh <= 0x044F) {
+		uint16_t off = static_cast<uint16_t>(lastCh - 0x0400);
+		const char *neighborTables[32] = {
+			"52?A<", ";4LN", ":K0GA", "=H@", "7;61N", ":=0", "E4MN", "IE4",
+			"?@<B", "FQ", "C52", "I>4L1", "0?A8", "53?", "H@;BL", "=0@<8",
+			"3?>8B", "20G<", "@>8L", "F:K", "FQKO", "7J6", "9CD", "K2OA",
+			"3I>", "H7;", "EM", "CD2OG", ">;B1", "J6", "461", "DKG"
+		};
+		const char *neighbors;
+		int caseOffset;
+		if (off <= 47) {
+			neighbors = neighborTables[off - 16];
+			caseOffset = 32;
+		} else {
+			neighbors = neighborTables[off - 48];
+			caseOffset = 0;
+		}
+		if (*neighbors != 0) {
+			uint16_t baseCh = static_cast<uint16_t>(off + 0x0400);
+			for (const char *p = neighbors; *p != 0; ++p) {
+				if (*p == 'Q')
+					AddPair(baseCh, (caseOffset != 0) ? 0x0401 : 0x0451);
+				else
+					AddPair(baseCh, static_cast<uint16_t>(*p - caseOffset + 0x0400));
+			}
+		}
 	}
 }
