@@ -42,33 +42,51 @@ static uint16_t ScaleExtScore(const struct IwnnWordStem *stem, int rawScore)
 	return (uint16_t)lowClamp;
 }
 
+static const uint8_t s_extHighSurrogateFirst[2] = { 0xD8, 0x00 };
+static const uint8_t s_extHighSurrogateLast[2] = { 0xDB, 0xFF };
+
+static inline int ExtCharUnitsU16(const uint16_t *p)
+{
+	const uint8_t *c = (const uint8_t *)p;
+	int units = 1;
+
+	if ((c[0] > 0xD8 || (c[0] == 0xD8 && c[1] >= s_extHighSurrogateFirst[1])) &&
+	    (c[0] < 0xDB || (c[0] == 0xDB && c[1] <= s_extHighSurrogateLast[1]))) {
+		units = (p[1] != 0) ? 2 : units;
+	}
+	return units;
+}
+
+static inline int ExtCharUnitsBytes(const uint8_t *c)
+{
+	int units = 1;
+
+	if ((c[0] > 0xD8 || (c[0] == 0xD8 && c[1] >= s_extHighSurrogateFirst[1])) &&
+	    (c[0] < 0xDB || (c[0] == 0xDB && c[1] <= s_extHighSurrogateLast[1]))) {
+		units = (c[1] != 0) ? 2 : units;
+	}
+	return units;
+}
+
 static int IsExtSurrogateChar(const uint16_t *p)
 {
-	uint8_t hiByte = (uint8_t)(*p & 0xFFu);
-	const uint8_t *raw = (const uint8_t *)p;
-	(void)hiByte;
-
-	return (raw[0] >= 0xD8u && raw[0] <= 0xDBu && p[1] != 0) ? 2 : 1;
+	return ExtCharUnitsU16(p);
 }
 
 static int IsExtSurrogateUpperBound(const uint16_t *p)
 {
-	const uint8_t *raw = (const uint8_t *)p;
-	uint8_t b = raw[0];
-
-	if (b >= 0xD8u && b <= 0xDBu && p[1] != 0)
-		return 2;
-	return 1;
+	return ExtCharUnitsU16(p);
 }
 
 static uint16_t ReadExtHinsiVal(const uint8_t *hinsiTbl, uint32_t tblIdx, uint8_t entryWidth,
 				uint32_t baseOffsetBytes)
 {
 	const uint8_t *p = &hinsiTbl[baseOffsetBytes + (uint32_t)entryWidth * tblIdx];
+	uint16_t v = p[0];
 
 	if (entryWidth == 2u)
-		return IwnnReadBe16(p);
-	return p[0];
+		v = (uint16_t)((v << 8) | p[1]);
+	return v;
 }
 
 static inline uint16_t ExtractExtForeHinsi(const struct IwnnDicFileHandle *handle, const uint8_t *rec)
@@ -81,7 +99,7 @@ static inline uint16_t ExtractExtForeHinsi(const struct IwnnDicFileHandle *handl
 
 	if (bits != 0) {
 		uint16_t packed = (uint16_t)(((uint16_t)rec[8] << 8) | rec[9]);
-		tblIdx = (uint16_t)(packed >> (16u - bits));
+		tblIdx = (uint16_t)((int)packed >> (16 - (int)bits));
 	}
 	return ReadExtHinsiVal(hinsiTbl, tblIdx, width, 0);
 }
@@ -100,7 +118,7 @@ static inline uint16_t ExtractExtBackHinsi(const struct IwnnDicFileHandle *handl
 	if (backBits != 0) {
 		uint16_t packed = (uint16_t)(((uint16_t)rec[8] << 8) | rec[9]);
 		int shift = 16 - (int)foreBits - (int)backBits;
-		tblIdx = (uint16_t)((packed >> shift) & (0xFFFFu >> (16u - backBits)));
+		tblIdx = (uint16_t)(((int)packed >> shift) & (0xFFFF >> (16 - (int)backBits)));
 	}
 	return ReadExtHinsiVal(hinsiTbl, tblIdx, backWidth, (uint32_t)foreWidth * (uint32_t)totalHinsi);
 }
@@ -1124,22 +1142,7 @@ static int ExtDecodeWordString(struct IwnnDicFileHandle *handle, const uint8_t *
 	uint8_t *dstBytes = (uint8_t *)dst;
 	uint8_t *strPtr;
 
-	if (candChars != 0) {
-		int rem = candChars;
-		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(&rec[4]),
-					  candBits & 0x7Eu, (void **)&strPtr, 2) < 0)
-			return -1;
-		do {
-			dstBytes[0] = strPtr[0];
-			dstBytes[1] = strPtr[1];
-			strPtr += 2;
-			dstBytes += 2;
-		} while (--rem != 0);
-		*(uint16_t *)(void *)dstBytes = 0;
-		return (int)(int8_t)candChars;
-	}
-
-	{
+	if (candChars == 0) {
 		uint8_t yomiBits = rec[0];
 		int yomiChars = (int)((yomiBits >> 1) & 0x3Fu);
 		uint32_t yomiBytes = (uint32_t)(yomiBits & 0x7Eu);
@@ -1175,6 +1178,20 @@ static int ExtDecodeWordString(struct IwnnDicFileHandle *handle, const uint8_t *
 			dst[yomiChars] = 0;
 		}
 		return (int)(int8_t)yomiChars;
+	} else {
+		int rem = candChars;
+		if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(&rec[4]),
+					  candBits & 0x7Eu, (void **)&strPtr, 2) < 0)
+			return -1;
+		while (rem != 0) {
+			dstBytes[0] = strPtr[0];
+			dstBytes[1] = strPtr[1];
+			strPtr += 2;
+			dstBytes += 2;
+			--rem;
+		}
+		*(uint16_t *)(void *)dstBytes = 0;
+		return (int)(int8_t)candChars;
 	}
 }
 
@@ -1720,7 +1737,7 @@ static int ExtCheckWordLenFits(struct IwnnDicFileHandle *handle, uint32_t entryI
 	const uint32_t *hdrWords;
 	uint32_t candTblOff;
 	uint8_t *rec;
-	const uint16_t *strPtr;
+	uint8_t *strPtr;
 	uint16_t recChars;
 	uint8_t charCount = 0;
 	uint8_t unitCount = 0;
@@ -1748,8 +1765,8 @@ static int ExtCheckWordLenFits(struct IwnnDicFileHandle *handle, uint32_t entryI
 			charCount = (uint8_t)(charCount + 1u);
 			if (charCount >= minCharLen)
 				break;
-			step = (uint8_t)IsExtSurrogateUpperBound(strPtr);
-			strPtr += step;
+			step = (uint8_t)ExtCharUnitsBytes(strPtr);
+			strPtr += 2u * step;
 			unitCount = (uint8_t)(unitCount + step);
 			if (unitCount >= recChars)
 				return 0;
@@ -3120,24 +3137,36 @@ static __attribute__((noinline)) int ExtFillStemMeta(const struct IwnnDicFileHan
 						     uint8_t opMode, uint32_t candEntryIdx)
 {
 	const uint8_t *freqSec = (const uint8_t *)handle->sections[10];
-	const uint8_t *hdrBytes = (const uint8_t *)handle->sections[0];
-	const uint8_t *hinsiTbl = (const uint8_t *)handle->sections[4];
+	const uint8_t *hdrBytes;
+	const uint8_t *hinsiTbl;
 	uint16_t packed;
-	uint16_t foreIdx = 0;
-	uint16_t backIdx = 0;
+	uint16_t foreIdx;
+	uint16_t backIdx;
 	uint8_t foreWidth;
 	uint8_t backWidth;
 	int16_t totalHinsi;
 
-	if (opMode == 0)
+	switch ((int)opMode) {
+	case 0:
 		meta->baseScore = freqSec[2u * candEntryIdx - 2u] & 0x3Fu;
-	else if (opMode <= 1u)
+		break;
+	case 1:
 		meta->baseScore = freqSec[2u * candEntryIdx - 1u] & 0x3Fu;
+		break;
+	default:
+		break;
+	}
 
 	packed = (uint16_t)(((uint16_t)rec[8] << 8) | rec[9]);
-	if (hdrBytes[75] != 0)
+	hdrBytes = (const uint8_t *)handle->sections[0];
+	hinsiTbl = (const uint8_t *)handle->sections[4];
+	if (hdrBytes[75] != 0) {
 		foreIdx = (uint16_t)((int)packed >> (16 - (int)hdrBytes[75]));
-	meta->foreTblIdx = foreIdx;
+		meta->foreTblIdx = foreIdx;
+	} else {
+		foreIdx = 0;
+		meta->foreTblIdx = 0;
+	}
 
 	foreWidth = hdrBytes[74];
 	meta->foreHinsi = ReadExtHinsiVal(hinsiTbl, foreIdx, foreWidth, 0);
@@ -3145,8 +3174,11 @@ static __attribute__((noinline)) int ExtFillStemMeta(const struct IwnnDicFileHan
 	if (hdrBytes[79] != 0) {
 		int shift = 16 - (int)hdrBytes[79] - (int)hdrBytes[75];
 		backIdx = (uint16_t)(((int)packed >> shift) & (0xFFFF >> (16 - (int)hdrBytes[79])));
+		meta->backTblIdx = backIdx;
+	} else {
+		backIdx = 0;
+		meta->backTblIdx = 0;
 	}
-	meta->backTblIdx = backIdx;
 
 	totalHinsi = (int16_t)IwnnReadBe16(&hdrBytes[72]);
 	backWidth = hdrBytes[78];
@@ -3220,13 +3252,20 @@ int IwnnExtSetStemAttr(const struct IwnnWordStem *src, struct IwnnWord *dst)
 			opMode, candEntryIdx);
 	candChar = (uint16_t)meta.candCharLen;
 	yomiChar = (uint16_t)meta.yomiCharLen;
-	if (opMode > 2u) {
-		uint16_t outYomi = (candChar != 0) ? candChar : yomiChar;
+	{
+		uint8_t outYomi;
+		uint8_t outCand = (uint8_t)yomiChar;
+		if (opMode > 2u) {
+			uint8_t tmp = (uint8_t)candChar;
+			if (candChar == 0)
+				tmp = (uint8_t)yomiChar;
+			outYomi = tmp & 0x7Fu;
+		} else {
+			outYomi = (uint8_t)yomiChar & 0x7Fu;
+			if (candChar != 0)
+				outCand = (uint8_t)candChar;
+		}
 		dst->stem.yomiInfo = (uint16_t)((outYomi & 0x7Fu) | (meta.foreHinsi << 7));
-		dst->stem.stemInfo = (uint16_t)((yomiChar & 0x7Fu) | (meta.backHinsi << 7));
-	} else {
-		uint16_t outCand = (candChar != 0) ? candChar : yomiChar;
-		dst->stem.yomiInfo = (uint16_t)((yomiChar & 0x7Fu) | (meta.foreHinsi << 7));
 		dst->stem.stemInfo = (uint16_t)((outCand & 0x7Fu) | (meta.backHinsi << 7));
 	}
 	if (opMode == 1u)
@@ -3562,11 +3601,12 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		      uint8_t idx, uint16_t *dst, uint32_t maxBytes)
 {
 	uint8_t opMode = (stem->stemOpFlags >> 4) & 0x0Fu;
-	const void *const *subDicList = stem->addInfo;
+	const struct IwnnSearchLoc *loc = &stem->searchLoc;
 	const uint32_t *subHdr;
 	const uint8_t *subBytes;
 	uint32_t entryIdx;
 	const uint8_t *recPtr;
+	uint32_t rawLen;
 	uint32_t reqBytes;
 	uint32_t charCount;
 	uint8_t *relPtr = NULL;
@@ -3576,14 +3616,14 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 	case 0:
 	case 1:
 		entryIdx = stem->entryOffset;
-		subHdr = subDicList[idx];
+		subHdr = (const uint32_t *)loc->addInfo[idx];
 		break;
 	case 2:
 	{
 		struct IwnnDicFileHandle *handle = (struct IwnnDicFileHandle *)stem->dicData;
 		const uint8_t *relSec = (const uint8_t *)handle->sections[8];
 		entryIdx = ReadBe24Word(&relSec[4u * stem->entryOffset - 4u]);
-		subHdr = subDicList[idx];
+		subHdr = (const uint32_t *)loc->addInfo[idx];
 		break;
 	}
 	case 3:
@@ -3595,7 +3635,7 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 					  4u, (void **)&relPtr, 0) < 0)
 			return IWNN_MAKE_ERR(0x1B, 0x98);
 		entryIdx = ReadBe24Word(relPtr);
-		subHdr = subDicList[idx];
+		subHdr = (const uint32_t *)loc->addInfo[idx];
 		break;
 	}
 	default:
@@ -3604,8 +3644,9 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 
 	subBytes = (const uint8_t *)subHdr;
 	recPtr = &subBytes[IwnnSwap32(subHdr[4]) + 6u * entryIdx];
-	reqBytes = ((uint32_t)recPtr[-6] << 8) | (uint32_t)(recPtr[-5] & 0xFEu);
-	charCount = (((uint32_t)recPtr[-6] << 8) | (uint32_t)recPtr[-5]) >> 1;
+	rawLen = ((uint32_t)recPtr[-6] << 8) | (uint32_t)recPtr[-5];
+	charCount = rawLen >> 1;
+	reqBytes = charCount * 2u;
 
 	if (maxBytes < reqBytes + 2u)
 		return IWNN_MAKE_ERR(0x14, 0x98);
@@ -3613,7 +3654,7 @@ int IwnnExtGetSubInfo(struct IwnnClassState *state, struct IwnnWordStem *stem,
 		return IWNN_MAKE_ERR(0x14, 0x98);
 
 	sce_paf_memcpy(dst, &subBytes[IwnnSwap32(subHdr[6]) + IwnnSwap32(*(const uint32_t *)(const void *)(recPtr - 4))],
-		       reqBytes);
-	dst[reqBytes >> 1] = 0;
+		       (uint16_t)(rawLen & 0xFFFEu));
+	dst[charCount] = 0;
 	return (int)charCount;
 }

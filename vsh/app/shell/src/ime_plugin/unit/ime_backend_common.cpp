@@ -191,9 +191,21 @@ bool ImeLatinFuzzyFilter::AddPair(uint16_t fromCh, uint16_t toCh)
 	uint16_t *pairBuf = ImeAllocPodArray<uint16_t>(4, ImeGetHeap());
 	m_table.from[m_table.count] = pairBuf;
 	m_table.to[m_table.count] = pairBuf + 2;
-	pairBuf[0] = static_cast<uint16_t>((fromCh >> 8) | (fromCh << 8));
+	struct Be16 {
+		uint8_t hi;
+		uint8_t lo;
+	};
+	union {
+		uint16_t word;
+		Be16 bytes;
+	} u;
+	u.bytes.hi = static_cast<uint8_t>(fromCh >> 8);
+	u.bytes.lo = static_cast<uint8_t>(fromCh);
+	pairBuf[0] = u.word;
 	pairBuf[1] = 0;
-	pairBuf[2] = static_cast<uint16_t>((toCh >> 8) | (toCh << 8));
+	u.bytes.hi = static_cast<uint8_t>(toCh >> 8);
+	u.bytes.lo = static_cast<uint8_t>(toCh);
+	pairBuf[2] = u.word;
 	pairBuf[3] = 0;
 	++m_table.count;
 	return true;

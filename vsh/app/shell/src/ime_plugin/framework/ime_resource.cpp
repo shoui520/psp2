@@ -104,7 +104,9 @@ paf::intrusive_ptr<paf::graph::Surface> ImeResource::GetTexture(uint32_t id)
 		needPurge = true;
 	} else if (surf->m_format == 22) {
 		paf::intrusive_ptr<paf::graph::SurfaceCLUT> clut = surf->GetCLUT();
-		if (clut.get() == NULL || clut->GetCLUT() == NULL)
+		if (clut.get() == NULL)
+			needPurge = true;
+		else if (clut->GetCLUT() == NULL)
 			needPurge = true;
 	}
 	if (needPurge) {

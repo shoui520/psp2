@@ -168,7 +168,7 @@ int ImeHidKeymap::Translate(int keyboard, int reserved, int layoutId, uint32_t l
 	if (layout == NULL)
 		return 0;
 
-	uint16_t deadKey = 0;
+	int deadKey = 0;
 
 	bool shifted = (modifiers & 0x22) != 0;
 	bool capsLock = (leds & 2) != 0;
@@ -246,10 +246,16 @@ int ImeHidKeymap::Translate(int keyboard, int reserved, int layoutId, uint32_t l
 		index = FindKeyEntry(table, count, rawKeyCode);
 		if (index != -1 && capsLock) {
 			/* Caps Lock in Chinese mode takes the alternate table */
-			if ((layoutId == 29 || layoutId == 26) &&
-			    ((GetShiftState(keyboard) & IME_HID_SHIFT_FORCED) == 0
-				     ? ImeHidZhKeymap::GetInstance()->GetMode(keyboard) == 1
-				     : (GetShiftState(keyboard) & IME_HID_SHIFT_NATIVE) != 0)) {
+			bool useZhAlt = false;
+			if (layoutId == 29 || layoutId == 26) {
+				if ((GetShiftState(keyboard) & IME_HID_SHIFT_FORCED) != 0) {
+					if ((GetShiftState(keyboard) & IME_HID_SHIFT_NATIVE) != 0)
+						useZhAlt = true;
+				} else if (ImeHidZhKeymap::GetInstance()->GetMode(keyboard) == 1) {
+					useZhAlt = true;
+				}
+			}
+			if (useZhAlt) {
 				if (shifted) {
 					table = layout->shiftAltGr;
 					count = layout->shiftAltGrCount;
@@ -269,9 +275,9 @@ int ImeHidKeymap::Translate(int keyboard, int reserved, int layoutId, uint32_t l
 			index = FindKeyEntry(table, count, rawKeyCode);
 		}
 
-		if (index == -1) {
+		if (index == -1)
 			result->imeKeyCode = 0;
-		} else {
+		if (index != -1) {
 			const HidKeyMapEntry *entry = &table[index];
 			if ((entry->flags & 0x40) != 0) {
 				if ((leds & 1) != 0) {
@@ -289,7 +295,7 @@ int ImeHidKeymap::Translate(int keyboard, int reserved, int layoutId, uint32_t l
 				    (rawKeyCode == 89 || rawKeyCode == 90 || rawKeyCode == 91 ||
 				     rawKeyCode == 92 || rawKeyCode == 93 || rawKeyCode == 94 ||
 				     rawKeyCode == 95 || rawKeyCode == 96 || rawKeyCode == 97 ||
-				     rawKeyCode == 98 || rawKeyCode == 99))
+				     rawKeyCode == 99 || rawKeyCode == 98))
 					*keyFlags &= ~2;
 			}
 			result->imeKeyCode = entry->outChar;

@@ -73,10 +73,7 @@ public:
 
 static paf::ui::EventCBListener *NewPanelEventCB(paf::ui::HandlerCB cb, void *userdata)
 {
-	paf::ui::EventCBListener *listener = new paf::ui::EventCBListener(cb, userdata);
-	if (listener != NULL)
-		listener->m_autodelete = true;
-	return listener;
+	return new paf::ui::EventCBListener(cb, userdata);
 }
 
 static void CandidateExpandCB(int32_t type, paf::ui::Handler *self, paf::ui::Event *e,
@@ -524,51 +521,49 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 	}
 
 	if (links != NULL) {
-		for (const ImeButtonLinkEntry *it = links;
-		     SignExtend20(it->code) != 0; ++it) {
-			ImeButton *btn = ImeFindPanelButton(panel, SignExtend20(it->code));
+		int code;
+		for (int i = 0; (code = SignExtend20(links[i].code)) != 0; ++i) {
+			ImeButton *btn = ImeFindPanelButton(panel, code);
 			if (btn == NULL)
 				continue;
 
-			uint32_t linkSpec = it->linkSpec;
-			uint32_t navDir = (linkSpec >> 20) & 0xFU;
-			if (navDir != 0) {
+			if ((links[i].linkSpec & 0xF00000U) != 0) {
+				int32_t navDir = static_cast<int32_t>((links[i].linkSpec >> 20) & 0xFU);
 				paf::ui::Widget *target = btn;
-				if (SignExtend20(it->altCode) != 0)
-					target = ImeFindPanelButton(panel,
-								    SignExtend20(it->altCode));
-				btn->SetFocusDirectionWidget(static_cast<int32_t>(navDir), target);
+				int alt = SignExtend20(links[i].altCode);
+				if (alt != 0)
+					target = ImeFindPanelButton(panel, alt);
+				btn->SetFocusDirectionWidget(navDir, target);
 			}
 
-			int targetCode = SignExtend20(linkSpec);
+			int targetCode = SignExtend20(links[i].linkSpec);
 			if (targetCode != 0) {
-				uint32_t edgeMode = linkSpec & 0xF00000U;
-				ImeButton *edgeTarget = ImeFindPanelButton(panel, targetCode);
-				if (edgeMode == 0x200000U) {
+				if ((links[i].linkSpec & 0xF00000U) == 0x200000U) {
 					btn->AddEventListener(
 						0x10001,
-						NewPanelEventCB(FocusLeftEdgeKeyCB, edgeTarget),
+						NewPanelEventCB(
+							FocusLeftEdgeKeyCB,
+							ImeFindPanelButton(panel, targetCode)),
 						false);
-				} else if (edgeMode == 0x300000U) {
+				} else if ((links[i].linkSpec & 0xF00000U) == 0x300000U) {
 					btn->AddEventListener(
 						0x10001,
-						NewPanelEventCB(FocusRightEdgeKeyCB, edgeTarget),
+						NewPanelEventCB(
+							FocusRightEdgeKeyCB,
+							ImeFindPanelButton(panel, targetCode)),
 						false);
 				}
 			}
 		}
 
-		switch (panel->m_layoutId) {
-		case 5: {
+		if (panel->m_layoutId == 5) {
 			ImeButton *btn = ImeFindPanelButton(panel, 0x20);
 			if (btn != NULL) {
 				btn->AddEventListener(0x40005,
 						      NewPanelEventCB(CandidateExpandCB, panel),
 						      false);
 			}
-			break;
-		}
-		case 6: {
+		} else if (panel->m_layoutId == 6) {
 			ImeButton *btn = ImeFindPanelButton(panel, 0x20);
 			if (btn != NULL) {
 				btn->AddEventListener(0x40005,
@@ -586,9 +581,7 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 				if (bkspBtn != NULL)
 					bkspBtn->SetFocusDirectionWidget(0, enterBtn);
 			}
-			break;
-		}
-		case 12: {
+		} else if (panel->m_layoutId == 12) {
 			ImeButton *slashBtn = ImeFindPanelButton(panel, 0x2F);
 			if (slashBtn != NULL) {
 				slashBtn->AddEventListener(
@@ -615,7 +608,8 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 						0x10001,
 						NewPanelEventCB(HeaderToggleButtonCB, slashKey),
 						false);
-					slashKey->m_keycode = slashKey->m_desc.keyCode;
+					slashKey->m_user_data[0] =
+						reinterpret_cast<void *>(slashKey->m_desc.keyCode);
 				}
 
 				ImeButton *atKey = ImeFindPanelButton(panel, 0x40);
@@ -626,7 +620,8 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 						0x10001,
 						NewPanelEventCB(HeaderToggleButtonCB, atKey),
 						false);
-					atKey->m_keycode = atKey->m_desc.keyCode;
+					atKey->m_user_data[0] =
+						reinterpret_cast<void *>(atKey->m_desc.keyCode);
 				}
 
 				ImeButton *bkspKey = ImeFindPanelButton(panel, 0x10001);
@@ -635,13 +630,10 @@ static void SetupPanelLinksAndListeners(ImeUnitPanel *panel)
 						0x10001,
 						NewPanelEventCB(HeaderToggleButtonCB, bkspKey),
 						false);
-					bkspKey->m_keycode = bkspKey->m_desc.keyCode;
+					bkspKey->m_user_data[0] =
+						reinterpret_cast<void *>(bkspKey->m_desc.keyCode);
 				}
 			}
-			break;
-		}
-		default:
-			break;
 		}
 	}
 
@@ -827,19 +819,20 @@ bool ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 
 	for (int i = 0; i < static_cast<int>(panel->m_keyCount); ++i) {
 		paf::ui::Widget *created = NULL;
-		if (panel->m_filter != NULL) {
+		const ImeKeyDesc *key = &panel->m_keys[i];
+		if (panel->m_filter == NULL) {
+			ImeKeyDesc copy = *key;
+			created = ImeCreateKeyWidget(panel->m_rootWidget, &copy,
+						     panel->m_keyHandler, loadJob);
+		} else {
 			ImeKeyDesc filtered;
-			if (!panel->m_filter->FilterKey(&filtered, &panel->m_keys[i]))
+			if (!panel->m_filter->FilterKey(&filtered, key))
 				continue;
 			created = ImeCreateKeyWidget(panel->m_rootWidget, &filtered,
 						     panel->m_keyHandler, loadJob);
-		} else {
-			ImeKeyDesc copy = panel->m_keys[i];
-			created = ImeCreateKeyWidget(panel->m_rootWidget, &copy,
-						     panel->m_keyHandler, loadJob);
 		}
 
-		if (created->m_focused)
+		if (created->m_cursor_on)
 			focusAssigned = true;
 		created->m_hit_detect_mode = 2;
 		created->m_hit_detect_b_mode = 2;
@@ -867,11 +860,7 @@ bool ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 		}
 	}
 
-	if (loadJob->m_pendingCount >= 4) {
-		paf::common::SharedPtr<paf::job::JobItem> sp(loadJob);
-		panel->m_loadJob = sp;
-		cand->GetSetupJobQueue()->Enqueue(sp);
-	} else {
+	if (loadJob->m_pendingCount < 4) {
 		int32_t childCount = static_cast<int32_t>(panel->m_rootWidget->m_children.size());
 		for (int32_t i = 0; i < childCount; ++i) {
 			ImeButton *btn = GetPanelButtonAt(panel, i);
@@ -883,6 +872,10 @@ bool ImeBuildPanelTree(ImeUnitPanel *panel, bool focusAssigned)
 		}
 		if (loadJob != NULL)
 			delete loadJob;
+	} else {
+		paf::common::SharedPtr<paf::job::JobItem> sp(loadJob);
+		panel->m_loadJob = sp;
+		cand->GetSetupJobQueue()->Enqueue(sp);
 	}
 
 	ImeSetAbortEventLoop(true);

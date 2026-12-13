@@ -186,22 +186,22 @@ void OskHidUi::UpdateButtonAnim(ImeButton *btn, float t)
 		int code = static_cast<int>(btn->m_desc.keyCode);
 		float p = 0.0f;
 		switch (code) {
-		case '0':
-			p = 1.5f * t;
-			break;
 		case '1':
 		case '2':
 		case '3':
-			p = 1.5f * t - 0.05f;
+			p = 1.5f * t;
 			break;
 		case '4':
 		case '5':
 		case '6':
-			p = 1.5f * t - 0.09f;
+			p = 1.5f * t - 0.05f;
 			break;
 		case '7':
 		case '8':
 		case '9':
+			p = 1.5f * t - 0.09f;
+			break;
+		case '0':
 		case 0x10001:
 		case 0x10003:
 			p = 1.5f * t - 0.13f;
@@ -273,13 +273,12 @@ void OskHidUi::UpdateButtonScatterAnim(ImeButton *btn, float t)
 			0.0f, 1.0f));
 	} else {
 		float angle = sign * sce_paf_sinf((t * 0.47123882f) * weight);
-		paf::math::v4 rot(0.0f, 0.0f, angle, 0.0f);
-		widget->SetRot(rot, 0, NULL, 0x10006, 0, 0.0f, NULL, NULL);
-		paf::math::v4 pos(
+		widget->SetRot(paf::math::v4(0.0f, 0.0f, angle, 0.0f), 0, NULL, 0x10006, 0, 0.0f,
+			       NULL, NULL);
+		widget->SetPos(paf::math::v4(
 			static_cast<float>(btn->m_desc.x) + (dx * 0.4f) * t,
 			static_cast<float>(btn->m_desc.y) + (dy * 0.5f) * t,
-			0.0f, 1.0f);
-		widget->SetPos(pos);
+			0.0f, 1.0f));
 	}
 }
 

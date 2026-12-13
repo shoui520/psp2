@@ -1209,8 +1209,8 @@ struct ImeDictionary : public ImeDictionaryBase {
 			0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
 			0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
 		};
-		for (const uint16_t *p = stem; *p != 0; ++p) {
-			int ch = *p;
+		for (int i = 0; stem[i] != 0; ++i) {
+			int ch = stem[i];
 			if (ch > 0xFF &&
 			    sce_paf_wcschr(reinterpret_cast<const wchar_t *>(allowedKo),
 					   static_cast<wchar_t>(ch)) == NULL) {
@@ -1225,14 +1225,13 @@ struct ImeDictionary : public ImeDictionaryBase {
 		if (reading == NULL)
 			return static_cast<int>(0x80100785u);
 		int cnt = 0;
-		for (const uint16_t *p = reading; *p != 0; ++p) {
+		for (; reading[cnt] != 0; ++cnt) {
 			if (cnt >= 40)
 				return static_cast<int>(0x80100785u);
 			if (sce_paf_wcschr(reinterpret_cast<const wchar_t *>(
 						   s_allowedHiraganaChars),
-					   static_cast<wchar_t>(*p)) == NULL)
+					   static_cast<wchar_t>(reading[cnt])) == NULL)
 				return static_cast<int>(0x80100785u);
-			++cnt;
 		}
 		if (cnt == 0)
 			return static_cast<int>(0x80100785u);
@@ -1252,8 +1251,8 @@ struct ImeDictionary : public ImeDictionaryBase {
 			0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
 			0x2039, 0x203A, 0x20A9, 0x20AC, 0x2116, 0x0000,
 		};
-		for (const uint16_t *p = reading; *p != 0; ++p) {
-			int ch = *p;
+		for (int i = 0; reading[i] != 0; ++i) {
+			int ch = reading[i];
 			if (ch > 0x17F &&
 			    sce_paf_wcschr(reinterpret_cast<const wchar_t *>(allowed),
 					   static_cast<wchar_t>(ch)) == NULL) {
@@ -1322,15 +1321,15 @@ struct ImeDictionary : public ImeDictionaryBase {
 		yomiStr.CopyTo(info.yomi, 40);
 
 		int addErr = ImeIwnnAddUserWord(&m_iwnnWork, &info, 0, 0);
-		if (addErr < 0) {
-			if ((addErr & 0x7F00) == 0x2000)
-				return static_cast<int>(0x80100782u);
-			if ((addErr & 0x7F00) == 0x2100)
-				return static_cast<int>(0x80100786u);
-			return addErr;
+		if (addErr >= 0) {
+			m_userDirty = true;
+			return 0;
 		}
-		m_userDirty = true;
-		return 0;
+		if ((addErr & 0x7F00) == 0x2000)
+			return static_cast<int>(0x80100782u);
+		if ((addErr & 0x7F00) == 0x2100)
+			return static_cast<int>(0x80100786u);
+		return addErr;
 	}
 
 	virtual int DeleteWord(void *word)
