@@ -18,6 +18,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${TEL_SHELL_COMMON}/src/tel_thread.cpp
 	${TEL_SHELL_COMMON}/src/tel_timer_manager.cpp
 	${TEL_SHELL_COMMON}/src/tel_trace.cpp
+	${TEL_COMMON}/src/tel_event_cond.cpp
 	${TEL_COMMON}/src/tel_net_ctrl_adapter.cpp
 	${TEL_COMMON}/src/tel_sync_object.cpp
 	${TEL_COMMON}/src/tel_shell_service_client_wrapper_factory.cpp
