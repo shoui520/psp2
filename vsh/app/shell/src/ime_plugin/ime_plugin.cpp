@@ -33,24 +33,124 @@ paf::memory::HeapAllocator *g_imeHeap = NULL;
 paf::memory::HeapAllocator *g_imeStringHeap = NULL;
 uint8_t g_imeStringHeapBuffer[0x10000];
 
-memory::HeapAllocator *ImeGetHeap(void)
+static int imeIsReady(void);
+static void imeOpen(ImeServiceOpenParam *param);
+static void imeClose(void);
+static void imeUpdate(ImeServiceOpenParam *param);
+static void imeSetCaret(int value);
+static void imeSetText(int value);
+static void imeSetEventListener(ImePluginEventListener *listener);
+static void imeSetVisible(bool visible);
+static int imeIsOpen(void);
+static void imeSetConfig(ImeConfigInterface *config);
+static void imeAbort(void);
+static int imeGetDicWords(SceUInt32 languageLow, SceUInt32 languageHigh, void *outWords);
+static int imeAddDicWord(SceUInt32 languageLow, SceUInt32 languageHigh, void *word);
+static int imeDeleteDicWord(SceUInt32 languageLow, SceUInt32 languageHigh, void *word);
+static int imeReplaceDicWord(SceUInt32 languageLow, SceUInt32 languageHigh, void *oldWord,
+			      void *newWord);
+static int imeClearLearningDic(void);
+static int imeClearUserDic(void);
+static void imeSetParam(Plugin::InitParam2 *param);
+static void imeInit(Plugin *plugin);
+static void imeStart(Plugin *plugin);
+static void imeStop(Plugin *plugin);
+static void imeExit(Plugin *plugin);
+static void imeRegisterModule(Module *module);
+static void imeRunInitArray(void);
+static void imeRunFini(void);
+
+static ImePluginInterface s_imePluginInterface = {
+	imeIsReady,
+	imeOpen,
+	imeClose,
+	imeUpdate,
+	imeSetCaret,
+	imeSetText,
+	imeSetEventListener,
+	imeSetVisible,
+	imeIsOpen,
+	imeSetConfig,
+	imeAbort,
+	imeGetDicWords,
+	imeAddDicWord,
+	imeDeleteDicWord,
+	imeReplaceDicWord,
+	imeClearLearningDic,
+	imeClearUserDic
+};
+
+static ImeModuleCallbacks s_imeModuleCallbacks = {
+	imeSetParam,
+	imeInit,
+	imeStart,
+	imeStop,
+	imeExit
+};
+
+extern "C" int module_start(SceSize arglen, const void *argp)
 {
-	return g_imeHeap;
+	(void)arglen;
+	imeRunInitArray();
+	imeRegisterModule(*static_cast<Module *const *>(argp));
+	return 0;
 }
 
-memory::HeapAllocator *ImeGetStringHeap(void)
+extern "C" int module_stop(SceSize arglen, const void *argp)
 {
-	return g_imeStringHeap;
+	(void)arglen;
+	(void)argp;
+	imeRunFini();
+	return 0;
 }
 
-ImeFramework *ImeGetFramework(void)
+static void imeSetParam(Plugin::InitParam2 *param)
 {
-	return g_imeFramework;
+	param->draw_priority = 35;
+	param->surface_pool_size = 0x12c000;
+}
+
+static void imeInit(Plugin *plugin)
+{
+	s_imeStarted = false;
+	plugin->SetInterface(1, &s_imePluginInterface);
+	ImeFramework::Initialize(plugin);
+}
+
+static void imeStart(Plugin *plugin)
+{
+	(void)plugin;
+	ImeGetFramework()->Start();
+	s_imeStarted = true;
+}
+
+static void imeStop(Plugin *plugin)
+{
+	plugin->SetInterface(1, NULL);
+	ImeGetFramework()->Stop();
+}
+
+static void imeExit(Plugin *plugin)
+{
+	(void)plugin;
+	ImeFramework *fw = ImeGetFramework();
+	fw->GetFinalizeJobQueue()->WaitEmpty();
+	delete fw->GetFinalizeJobQueue();
+	fw->ClearFinalizeJobQueue();
+	ImeGetFramework()->Destroy();
+	ImeFramework::Terminate();
+}
+
+__attribute__((noinline))
+static void imeRegisterModule(Module *module)
+{
+	s_imeStarted = false;
+	module->SetInterface(1, &s_imeModuleCallbacks);
 }
 
 static int imeIsReady(void)
 {
-	return s_imeStarted ? 1 : 0;
+	return s_imeStarted;
 }
 
 static void imeOpen(ImeServiceOpenParam *param)
@@ -88,6 +188,13 @@ static void imeSetText(int value)
 		fw->SetText(value);
 }
 
+static void imeSetEventListener(ImePluginEventListener *listener)
+{
+	ImeFramework *fw = ImeGetFramework();
+	if (fw != NULL)
+		fw->SetEventListener(listener);
+}
+
 static void imeSetVisible(bool visible)
 {
 	ImeFramework *fw = ImeGetFramework();
@@ -101,11 +208,11 @@ static int imeIsOpen(void)
 	return fw->IsOpen();
 }
 
-static void imeSetEventListener(ImePluginEventListener *listener)
+static void imeSetConfig(ImeConfigInterface *config)
 {
 	ImeFramework *fw = ImeGetFramework();
 	if (fw != NULL)
-		fw->SetEventListener(listener);
+		fw->SetConfig(config);
 }
 
 static void imeAbort(void)
@@ -113,13 +220,6 @@ static void imeAbort(void)
 	ImeFramework *fw = ImeGetFramework();
 	if (fw != NULL)
 		fw->SetAborted();
-}
-
-static void imeSetConfig(ImeConfigInterface *config)
-{
-	ImeFramework *fw = ImeGetFramework();
-	if (fw != NULL)
-		fw->SetConfig(config);
 }
 
 static int imeGetDicWords(SceUInt32 languageLow, SceUInt32 languageHigh, void *outWords)
@@ -179,79 +279,19 @@ static int imeClearUserDic(void)
 	return 0;
 }
 
-static ImePluginInterface s_imePluginInterface = {
-	imeIsReady,
-	imeOpen,
-	imeClose,
-	imeUpdate,
-	imeSetCaret,
-	imeSetText,
-	imeSetEventListener,
-	imeSetVisible,
-	imeIsOpen,
-	imeSetConfig,
-	imeAbort,
-	imeGetDicWords,
-	imeAddDicWord,
-	imeDeleteDicWord,
-	imeReplaceDicWord,
-	imeClearLearningDic,
-	imeClearUserDic
-};
-
-static void imeSetParam(Plugin::InitParam2 *param)
+__attribute__((noinline)) memory::HeapAllocator *ImeGetHeap(void)
 {
-	param->draw_priority = 35;
-	param->surface_pool_size = 0x12c000;
+	return g_imeHeap;
 }
 
-static void imeInit(Plugin *plugin)
+__attribute__((noinline)) memory::HeapAllocator *ImeGetStringHeap(void)
 {
-	s_imeStarted = false;
-	plugin->SetInterface(1, &s_imePluginInterface);
-	ImeFramework::Initialize(plugin);
+	return g_imeStringHeap;
 }
 
-static void imeStart(Plugin *plugin)
+__attribute__((noinline)) ImeFramework *ImeGetFramework(void)
 {
-	(void)plugin;
-	ImeGetFramework()->Start();
-	s_imeStarted = true;
-}
-
-static void imeStop(Plugin *plugin)
-{
-	plugin->SetInterface(1, NULL);
-	ImeGetFramework()->Stop();
-}
-
-static void imeExit(Plugin *plugin)
-{
-	(void)plugin;
-	ImeFramework *fw = ImeGetFramework();
-	job::JobQueue *finalizeQueue = fw->GetFinalizeJobQueue();
-	if (finalizeQueue != NULL) {
-		finalizeQueue->WaitEmpty();
-		delete finalizeQueue;
-		fw->ClearFinalizeJobQueue();
-	}
-	ImeGetFramework()->Destroy();
-	ImeFramework::Terminate();
-}
-
-static ImeModuleCallbacks s_imeModuleCallbacks = {
-	imeSetParam,
-	imeInit,
-	imeStart,
-	imeStop,
-	imeExit
-};
-
-__attribute__((noinline))
-static void imeRegisterModule(Module *module)
-{
-	s_imeStarted = false;
-	module->SetInterface(1, &s_imeModuleCallbacks);
+	return g_imeFramework;
 }
 
 __attribute__((noinline))
@@ -260,6 +300,10 @@ static void imeRunInitArray(void)
 	void (**init)(void);
 
 	__dso_handle = &__dso_handle;
+	for (init = __start__Zpreinit_array; init < __stop__Zpreinit_array; ++init) {
+		if (*init != NULL)
+			(*init)();
+	}
 	for (init = __start__Zinit_array; init < __stop__Zinit_array; ++init) {
 		if (*init != NULL)
 			(*init)();
@@ -270,20 +314,4 @@ __attribute__((noinline))
 static void imeRunFini(void)
 {
 	__cxa_finalize(&__dso_handle);
-}
-
-extern "C" int module_start(SceSize arglen, const void *argp)
-{
-	(void)arglen;
-	imeRunInitArray();
-	imeRegisterModule(*static_cast<Module *const *>(argp));
-	return 0;
-}
-
-extern "C" int module_stop(SceSize arglen, const void *argp)
-{
-	(void)arglen;
-	(void)argp;
-	imeRunFini();
-	return 0;
 }
