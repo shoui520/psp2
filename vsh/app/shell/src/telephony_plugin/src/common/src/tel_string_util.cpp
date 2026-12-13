@@ -118,7 +118,7 @@ int telFindFirstSetBit(SceUInt32 mask)
 /* TelObject::Clone (0x8142B2C8) */
 paf::common::SharedPtr<TelObject> TelObject::Clone() const
 {
-	return paf::common::SharedPtr<TelObject>(new TelObject());
+	return paf::common::SharedPtr<TelObject>(new (telGetAllocator()) TelObject(*this));
 }
 
 /* 0x812F07AC (TOOL) */

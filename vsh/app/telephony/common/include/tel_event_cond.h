@@ -27,7 +27,7 @@ public:
 	TelephonyResult Wait(int timeout);
 	/* waits until one of the events arrives; the list then holds just that event */
 	TelephonyResult WaitForEvents(
-		int timeout, paf::vector<paf::common::SharedPtr<TelEventInfo> > *events);
+		int timeout, TelEventList *events);
 	/* wakes the waiter when it awaits this event, or any waiter when none names events */
 	void OnEvent(const TelEventInfo &event);
 	/* wakes one waiter; a wait for events ends with TEL_ERR_WAIT_CANCELED */
@@ -36,7 +36,7 @@ public:
 	void CancelAll();
 
 private:
-	paf::vector<paf::common::SharedPtr<TelEventInfo> > *m_events;
+	TelEventList *m_events;
 	paf::thread::Mutex m_mutex;
 	paf::thread::Cond m_cond;
 	int m_result;

@@ -30,7 +30,7 @@ TelephonyResult TelSyncObject::Wait(int timeout, const TelSyncObjectAnswer *answ
 	if (answerCount == 0)
 		return ret;
 
-	paf::vector<paf::common::SharedPtr<TelEventInfo> > events;
+	TelEventList events;
 
 	for (SceUInt32 idx = 0; idx < answerCount; ++idx)
 		events.push_back(paf::common::SharedPtr<TelEventInfo>(

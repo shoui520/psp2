@@ -12,17 +12,18 @@
 #ifdef TEL_RESULT_OUT_OF_LINE
 namespace telephony {
 
-/* TelOperatorNetworkSetting (SceTelReg 0x810289C0..0x81028ABB) */
-TelOperatorNetworkSetting::TelOperatorNetworkSetting()
+/* TelOperatorNetworkSetting (SceTelReg 0x810289C0..0x81028ABB); the profile calls its
+   constructor and destructor out of line */
+__attribute__((noinline)) TelOperatorNetworkSetting::TelOperatorNetworkSetting()
 	: m_networkType(0), m_billingPlan(0)
 {
 }
 
-TelOperatorNetworkSetting::~TelOperatorNetworkSetting()
+__attribute__((noinline)) TelOperatorNetworkSetting::~TelOperatorNetworkSetting()
 {
 }
 
-void TelOperatorNetworkSetting::SetNetworkType(int type)
+__attribute__((noinline)) void TelOperatorNetworkSetting::SetNetworkType(int type)
 {
 	m_networkType = type;
 }

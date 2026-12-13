@@ -49,7 +49,7 @@ TelephonyResult TelEventCond::Wait(int timeout)
 
 /* 0x81028172 */
 TelephonyResult TelEventCond::WaitForEvents(
-	int timeout, paf::vector<paf::common::SharedPtr<TelEventInfo> > *events)
+	int timeout, TelEventList *events)
 {
 	TelephonyResult ret;
 
@@ -74,7 +74,7 @@ void TelEventCond::OnEvent(const TelEventInfo &event)
 	if (m_events != NULL) {
 		bool awaited = false;
 
-		for (paf::vector<paf::common::SharedPtr<TelEventInfo> >::iterator it =
+		for (TelEventList::iterator it =
 			     m_events->begin();
 		     it != m_events->end(); ++it) {
 			if ((*it)->GetEventId() == event.GetEventId())

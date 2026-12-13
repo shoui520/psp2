@@ -30,22 +30,27 @@ void TelThread::EntryFunction()
 /* 0x813E44E4 */
 TelephonyResult TelThread::StartThread(void *userArg)
 {
-	if (IsAlive())
-		return TelephonyResult(TEL_ERR_ALREADY_INIT);
+	TelephonyResult ret;
 
-	m_userArg = userArg;
-	m_exitResult = 0;
-	if (Start() != 0)
-		return TelephonyResult(TEL_ERR_THREAD_START);
-	return TelephonyResult(TEL_OK);
+	if (IsAlive()) {
+		ret.SetCode(TEL_ERR_ALREADY_INIT);
+	} else {
+		m_userArg = userArg;
+		m_exitResult = 0;
+		if (Start() != 0)
+			ret.SetCode(TEL_ERR_THREAD_START);
+	}
+	return ret;
 }
 
 /* 0x813E452A */
 TelephonyResult TelThread::StopThread()
 {
+	TelephonyResult ret;
+
 	Cancel();
 	JoinThread();
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E4542 */

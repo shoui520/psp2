@@ -1,9 +1,20 @@
 /*
  * tel_timer_manager.cpp: TelTimerManager singleton backed by sceKernelCreateTimer
- * (3.650.011-CEX: 0x813E4576..0x813E4C2F).
+ * (3.650.011-CEX: 0x813E4576..0x813E4C2F; SceTelReg 0x810292C2..0x810299E0).
  */
-#include <stddef.h>
 #include <scetypes.h>
+
+namespace telephony {
+void *telMalloc(SceSize size);
+void telFree(void *ptr);
+}
+
+/* the timer table's nodes come from the telephony heap, which reports no failure itself */
+#define PAF_NODE_ALLOC(size)		telephony::telMalloc(size)
+#define PAF_NODE_FREE(ptr)		telephony::telFree(ptr)
+#define PAF_NODE_REPORT_FAILURE()
+
+#include <stddef.h>
 #include <common/main_thread_call_list.h>
 #include <kernel/threadmgr.h>
 #include "../tel_common.h"
@@ -21,9 +32,9 @@ static TelTimerManager *g_timerManager = NULL;
 
 } /* namespace */
 
-/* 0x813E4576 */
-TelTimerManager::TelTimerManager()
-	: m_callbackId(-1), m_mutex("SceTelCmnTimerManager", 0)
+/* 0x813E4576 (SceTelReg 0x810292C2); Initialize calls it out of line */
+__attribute__((noinline)) TelTimerManager::TelTimerManager()
+	: m_callbackId(0), m_mutex("SceTelCmnTimerManager", 0)
 {
 }
 
@@ -45,49 +56,68 @@ int TelTimerManager::TimerCallback(int notifyId, int notifyCount, int notifyArg,
 /* 0x813E45B4 */
 TelephonyResult TelTimerManager::Initialize()
 {
-	if (g_timerManager != NULL)
-		return TelephonyResult(TEL_ERR_ALREADY_INIT);
+	TelephonyResult ret;
 
-	g_timerManager = new TelTimerManager();
-	if (g_timerManager == NULL)
-		return TelephonyResult(TEL_ERR_NO_MEMORY);
+	if (g_timerManager != NULL) {
+		ret.SetCode(TEL_ERR_ALREADY_INIT);
+	} else {
+		TelTimerManager *manager = new (telGetAllocator()) TelTimerManager();
 
-	g_timerManager->m_mutex.Lock();
-	g_timerManager->m_callbackId = sceKernelCreateCallback(
-		"SceTelTimerCb", 0, TimerCallback, g_timerManager);
-	paf::common::MainThreadCallList::Register(MainThreadPoll, g_timerManager);
-	g_timerManager->m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+		g_timerManager = manager;
+		if (manager == NULL) {
+			ret.SetCode(TEL_ERR_NO_MEMORY);
+		} else {
+			{
+				TelephonyResult result;
+
+				manager->m_mutex.Lock();
+				manager->m_callbackId = sceKernelCreateCallback("SceTelTimerCb", 0,
+										TimerCallback, g_timerManager);
+				paf::common::MainThreadCallList::Register(MainThreadPoll, g_timerManager);
+				manager->m_mutex.Unlock();
+				ret = result;
+			}
+			/* Sony's release trace still reads it: "TelTimerManager::Initialize ret=0x%x" */
+			(void)ret.GetCode();
+		}
+	}
+	return ret;
 }
 
 /* 0x813E4692 */
 TelephonyResult TelTimerManager::CancelAllTimers()
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
+	TelephonyResult ret;
+
 	for (paf::map<SceUID, TelTimerEntry>::iterator it = m_timers.begin();
-	     it != m_timers.end(); ++it) {
+	     it != m_timers.end(); ++it)
 		sceKernelDeleteTimer(it->first);
-	}
 	m_timers.clear();
-	m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+	return ret;
 }
 
 /* 0x813E4718 */
 TelephonyResult TelTimerManager::Terminate()
 {
-	if (g_timerManager == NULL)
-		return TelephonyResult(TEL_OK);
+	TelephonyResult ret;
+	TelTimerManager *manager = g_timerManager;
 
-	TelephonyResult res = g_timerManager->CancelAllTimers();
-	g_timerManager->m_mutex.Lock();
-	sceKernelDeleteCallback(g_timerManager->m_callbackId);
-	paf::common::MainThreadCallList::Unregister(MainThreadPoll, g_timerManager);
-	g_timerManager->m_mutex.Unlock();
+	if (manager != NULL) {
+		{
+			TelephonyResult result;
 
-	delete g_timerManager;
-	g_timerManager = NULL;
-	return res;
+			result = manager->CancelAllTimers();
+			manager->m_mutex.Lock();
+			sceKernelDeleteCallback(manager->m_callbackId);
+			paf::common::MainThreadCallList::Unregister(MainThreadPoll, g_timerManager);
+			manager->m_mutex.Unlock();
+			ret = result;
+		}
+		delete g_timerManager;
+		g_timerManager = NULL;
+	}
+	return ret;
 }
 
 /* 0x813E47DC */
@@ -100,68 +130,62 @@ TelTimerManager *TelTimerManager::GetInstance()
 TelephonyResult TelTimerManager::StartTimer(SceUInt32 msec, TelObserver *observer,
 					    SceUID *outTimerId, const TelEventInfo &event)
 {
-	m_mutex.Lock();
+	paf::thread::RMutexLock lock(&m_mutex);
+	TelephonyResult ret;
 	paf::string timerName = telFormatString("SceTelTimer%x", event.GetEventId());
 	SceUID timerId = sceKernelCreateTimer(timerName.c_str(), 0, NULL);
+
 	*outTimerId = timerId;
 	if (timerId < 0) {
-		m_mutex.Unlock();
-		return TelephonyResult(timerId);
+		ret.SetCode(timerId);
+		return ret;
 	}
-
-	if (sceKernelRegisterCallbackToEvent(timerId, m_callbackId) != 0) {
-		m_mutex.Unlock();
-		return TelephonyResult(*outTimerId);
+	if (sceKernelRegisterCallbackToEvent(*outTimerId, m_callbackId) != 0) {
+		ret.SetCode(*outTimerId);
+		return ret;
 	}
 
 	SceKernelSysClock interval;
-	interval.quad = (SceUInt64)msec * 1000ULL;
-	int err = sceKernelSetTimerEvent(timerId, 1, &interval, 0);
+
+	interval.quad = msec * 1000;
+	int err = sceKernelSetTimerEvent(*outTimerId, 1, &interval, 0);
+
 	if (err != 0) {
-		sceKernelDeleteTimer(timerId);
-		m_mutex.Unlock();
-		return TelephonyResult(err);
+		sceKernelDeleteTimer(*outTimerId);
+		ret.SetCode(err);
+		return ret;
+	}
+	err = sceKernelStartTimer(*outTimerId);
+	if (err != 0) {
+		sceKernelDeleteTimer(*outTimerId);
+		ret.SetCode(err);
+		return ret;
 	}
 
-	err = sceKernelStartTimer(timerId);
-	if (err != 0) {
-		sceKernelDeleteTimer(timerId);
-		m_mutex.Unlock();
-		return TelephonyResult(err);
-	}
+	/* the observer gets a copy of the event whose argument is the timer */
+	TelTimerEntry entry = {
+		paf::common::static_pointer_cast<TelEventInfo>(event.Clone()), observer
+	};
 
-	TelEventInfo *cloned = new TelEventInfo(event.GetEventId(), event.GetEventArg(),
-						event.GetEventResult());
-	if (cloned != NULL)
-		cloned->SetTimerHandle(timerId);
-
-	TelTimerEntry entry;
-	entry.event = paf::common::SharedPtr<TelEventInfo>(cloned);
-	entry.observer = observer;
-	paf::map<SceUID, TelTimerEntry>::iterator it = m_timers.find(timerId);
-	if (it != m_timers.end())
-		it->second = entry;
-	else
-		m_timers.insert(paf::pair<SceUID, TelTimerEntry>(timerId, entry));
-
-	m_mutex.Unlock();
-	return TelephonyResult(TEL_OK);
+	entry.event->SetEventArg(*outTimerId);
+	m_timers.insert(paf::map<SceUID, TelTimerEntry>::value_type(*outTimerId, entry));
+	return ret;
 }
 
 /* 0x813E4AD2 */
 TelephonyResult TelTimerManager::CancelTimer(SceUID timerId)
 {
-	TelephonyResult res(TEL_OK);
-	m_mutex.Lock();
-	paf::map<SceUID, TelTimerEntry>::iterator it = m_timers.find(timerId);
-	if (it != m_timers.end()) {
+	paf::thread::RMutexLock lock(&m_mutex);
+	TelephonyResult ret;
+
+	if (m_timers.find(timerId) != m_timers.end()) {
 		m_timers.erase(timerId);
 		int err = sceKernelDeleteTimer(timerId);
+
 		if (err != 0)
-			res = TelephonyResult(err);
+			ret.SetCode(err);
 	}
-	m_mutex.Unlock();
-	return res;
+	return ret;
 }
 
 /* 0x813E4B84 */
@@ -169,17 +193,14 @@ void TelTimerManager::OnTimerFired(SceUID timerId)
 {
 	m_mutex.Lock();
 	paf::map<SceUID, TelTimerEntry>::iterator it = m_timers.find(timerId);
+
 	if (it == m_timers.end()) {
 		m_mutex.Unlock();
 		return;
 	}
 
-	TelObserver *observer = it->second.observer;
-	paf::common::SharedPtr<TelEventInfo> event = it->second.event;
+	it->second.observer->OnNotify(*it->second.event);
 	m_mutex.Unlock();
-
-	if (observer != NULL && event.get() != NULL)
-		observer->OnNotify(*event);
 	CancelTimer(timerId);
 }
 

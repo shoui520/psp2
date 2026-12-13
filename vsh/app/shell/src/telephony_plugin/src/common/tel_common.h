@@ -96,6 +96,26 @@ void telFree(void *ptr);
 paf::string telFormatString(const char *format, ...);
 paf::wstring telFormatWString(const wchar_t *format, ...);
 
+/* paf::allocator over the telephony heap, which reports no failure itself: the message
+   queues keep their events in it (name ours) */
+template <class T>
+class TelAllocator : public paf::allocator<T> {
+public:
+	T *allocate(size_t count)
+	{
+		return (T *)telMalloc(count * sizeof(T));
+	}
+
+	void deallocate(T *ptr, size_t)
+	{
+		telFree(ptr);
+	}
+
+	void report_failure()
+	{
+	}
+};
+
 /* Trace output, compiled out of the release build */
 #define TEL_TRACE(...) do { } while (0)
 
@@ -673,6 +693,10 @@ protected:
 	int m_exitResult;
 };
 
+/* events kept by value; the list lives on the telephony heap (name ours) */
+typedef paf::vector<paf::common::SharedPtr<TelEventInfo>, TelAllocator<paf::common::SharedPtr<TelEventInfo> > >
+	TelEventList;
+
 /* Two-priority thread-safe event queue (0x81454104..0x814544FF) */
 class TelMessageQueue {
 public:
@@ -688,7 +712,7 @@ public:
 private:
 	SceSize m_maxCount;
 	bool m_active;
-	paf::vector<paf::common::SharedPtr<TelEventInfo> > m_queues[2];
+	TelEventList m_queues[2];
 	paf::thread::Mutex m_mutex;
 	paf::thread::Cond m_notFullCond;
 	paf::thread::Cond m_notEmptyCond;
@@ -1634,5 +1658,9 @@ PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorApnInfo,
 PAF_VECTOR_NOINLINE_PUSH_BACK(telephony::TelOperatorProfile,
 			      paf::allocator<telephony::TelOperatorProfile>)
 #endif
+
+/* every user of an event list calls its push_back and clear out of line */
+PAF_VECTOR_NOINLINE_PUSH_BACK(paf::common::SharedPtr<telephony::TelEventInfo>, telephony::TelAllocator<paf::common::SharedPtr<telephony::TelEventInfo> >)
+PAF_VECTOR_NOINLINE_CLEAR(paf::common::SharedPtr<telephony::TelEventInfo>, telephony::TelAllocator<paf::common::SharedPtr<telephony::TelEventInfo> >)
 
 #endif /* TELEPHONY_COMMON_H */

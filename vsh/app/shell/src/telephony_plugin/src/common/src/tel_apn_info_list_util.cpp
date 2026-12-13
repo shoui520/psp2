@@ -13,12 +13,20 @@ namespace telephony {
 void TelApnInfoListUtil::FilterByBillingPlan(const int &billingPlan, TelObjectList<TelOperatorApnInfo> *items,
 					     TelObjectList<TelOperatorApnInfo> *outItems)
 {
-	paf::vector<TelOperatorApnInfo> *list = items;
-	paf::vector<TelOperatorApnInfo> *outList = outItems;
+	typedef paf::vector<TelOperatorApnInfo> List;
+	List *list = items;
 
-	for (paf::vector<TelOperatorApnInfo>::iterator it = list->begin(); it != list->end(); ++it) {
-		if (it->GetBillingPlan() == billingPlan || it->GetBillingPlan() == 0)
+	/* Sony converts each list pointer where it is used */
+	for (List::iterator it = list->begin(); ; ++it) {
+		List *source = items;
+
+		if (it == source->end())
+			break;
+		if (it->GetBillingPlan() == billingPlan || it->GetBillingPlan() == 0) {
+			List *outList = outItems;
+
 			outList->push_back(*it);
+		}
 	}
 }
 

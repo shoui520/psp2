@@ -229,7 +229,12 @@ public:
 	TelObject() {}
 	virtual ~TelObject() {}
 	virtual paf::common::SharedPtr<TelObject> Clone() const;
+#ifdef TEL_RESULT_OUT_OF_LINE
+	/* SceTelReg's base object is not valid by itself (0x810464C0) */
+	virtual bool IsValid() const { return false; }
+#else
 	virtual bool IsValid() const { return true; }
+#endif
 };
 
 } /* namespace telephony */

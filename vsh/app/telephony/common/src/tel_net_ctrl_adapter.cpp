@@ -175,7 +175,7 @@ TelephonyResult TelNetCtrlAdapter::Connect(const TelNetConnectParam *param)
 	if (ret.GetCode() != TEL_OK)
 		return ret;
 
-	paf::vector<paf::common::SharedPtr<TelEventInfo> > events;
+	TelEventList events;
 
 	events.push_back(paf::common::SharedPtr<TelEventInfo>(
 		new (telGetAllocator()) TelEventInfo(EVENT_CONNECTED, -1, -1)));
@@ -216,7 +216,7 @@ TelephonyResult TelNetCtrlAdapter::Disconnect()
 		if (ret.GetCode() != TEL_OK)
 			return ret;
 
-		paf::vector<paf::common::SharedPtr<TelEventInfo> > events;
+		TelEventList events;
 
 		events.push_back(paf::common::SharedPtr<TelEventInfo>(
 			new (telGetAllocator()) TelEventInfo(EVENT_DISCONNECTED, -1, -1)));
