@@ -6,8 +6,11 @@
 #include <xml/xml_node_types.h>
 #include "bxce_internal.h"
 
-/* PLACEHOLDER: what the object ScebXCe_578CC576 returns is not known yet */
-static const int s_bxceObject = 0;
+/*
+ * The zero word ScebXCe_578CC576 hands out. Nothing in the library reads it, and no module in
+ * the indexed firmwares imports that function.
+ */
+static const int s_bxceZero = 0;
 
 /* the size of an encoded length from its first byte */
 static inline int bxceLengthSize(int lead)
@@ -42,7 +45,7 @@ static inline const char *bxceString(const char *table, int offset)
 
 const int *ScebXCe_578CC576(void)
 {
-	return &s_bxceObject;
+	return &s_bxceZero;
 }
 
 BxceDocument *ScebXCe_63593407(BxceDocument *doc)
