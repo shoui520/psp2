@@ -84,7 +84,7 @@ public:
 	void EnumerateDevices();
 	void ProcessReports();
 	void OnRepeatTimer();
-	void MapLanguageSetting(SceUInt64 *outLangMask, SceUInt32 *outMethod) const;
+	void MapLanguageSetting(const int *cfg, SceUInt64 *outLangMask, SceUInt32 *outMethod) const;
 	uint32_t MapRawControlKey(uint32_t mappedKey, const ImeHidKeyEvent *ev) const;
 	bool MapModifiedShortcutKey(const ImeHidKeyEvent *ev, ImeHidTranslateResult *res) const;
 	void TranslateKeyEvent(ImeHidKeyEvent *ev, int action);

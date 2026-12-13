@@ -460,9 +460,17 @@ public:
 	OskHidUi();
 	virtual ~OskHidUi();
 
-	virtual void OnFocusEnable() {}
+	virtual void OnFocusEnable()
+	{
+		m_digitCount = 0;
+	}
 	virtual void OnFocusDisable() {}
-	virtual void OnActivate() {}
+	virtual void OnActivate()
+	{
+		m_framework->SetEnableKeyInput(false);
+		m_confirmed = false;
+		m_digitCount = 0;
+	}
 	virtual void OnDeactivate() {}
 	virtual int Prepare();
 	virtual void Release();

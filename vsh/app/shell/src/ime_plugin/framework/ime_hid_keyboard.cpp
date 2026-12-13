@@ -165,18 +165,16 @@ ImeHidKeyboard::ImeHidKeyboard()
 	m_keymap->Init();
 	m_keymap->Attach(1);
 
-	paf::Timer *t = new (ImeGetHeap()) paf::Timer(0.0f, 0, 0, -1, NULL);
-	m_pollTimer = new (ImeGetHeap()) PollTimerListener(t, this);
+	m_pollTimer = new (ImeGetHeap()) PollTimerListener(
+		new (ImeGetHeap()) paf::Timer(1000.0f / 60.0f, 0, 0, -1, NULL), this);
 }
 
 void ImeHidKeyboard::Stop()
 {
 	m_repeating = false;
 	m_started = false;
-	if (m_pollTimer != NULL) {
-		m_pollTimer->m_active = false;
-		paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
-	}
+	m_pollTimer->m_active = false;
+	paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
 	m_unit = NULL;
 }
 
@@ -189,10 +187,8 @@ ImeHidKeyboard::~ImeHidKeyboard()
 	}
 	m_started = false;
 	m_repeating = false;
-	if (m_pollTimer != NULL) {
-		m_pollTimer->m_active = false;
-		paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
-	}
+	m_pollTimer->m_active = false;
+	paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
 	m_unit = NULL;
 
 	if (m_readCallbackId != -1)
@@ -208,28 +204,32 @@ ImeHidKeyboard::~ImeHidKeyboard()
 	m_readCallbackId = -1;
 }
 
-void ImeHidKeyboard::MapLanguageSetting(SceUInt64 *outLangMask, SceUInt32 *outMethod) const
+void ImeHidKeyboard::MapLanguageSetting(const int *cfg, SceUInt64 *outLangMask, SceUInt32 *outMethod) const
 {
-	if (m_sysLang == 23) {
-		*outLangMask = 0x20000000000ULL;
-		if (m_sysMinorMode == 2) {
+	if (cfg[0] == 23) {
+		switch (cfg[2]) {
+		case 1:
+			*outLangMask = 0x10000000000ULL;
 			*outMethod = 1;
+			break;
+		case 2:
 			*outLangMask = 0x20000000000ULL;
-		} else if (m_sysMinorMode == 3) {
-			*outMethod = 4;
-			*outLangMask = 0x10000000000ULL;
-		} else if (m_sysMinorMode == 1) {
 			*outMethod = 1;
+			break;
+		case 3:
 			*outLangMask = 0x10000000000ULL;
-		} else {
+			*outMethod = 4;
+			break;
+		default:
+			*outLangMask = 0x10000000000ULL;
 			*outMethod = 2;
-			*outLangMask = 0x10000000000ULL;
+			break;
 		}
 		return;
 	}
 
 	*outMethod = 1;
-	switch (m_sysLang) {
+	switch (cfg[0]) {
 	case 0:  *outLangMask = 1ULL; break;
 	case 1:
 	case 2:  *outLangMask = 2ULL; break;
@@ -257,7 +257,7 @@ void ImeHidKeyboard::MapLanguageSetting(SceUInt64 *outLangMask, SceUInt32 *outMe
 	case 19: *outLangMask = 0x80000ULL; break;
 	case 20:
 		*outLangMask = 0x2000ULL;
-		if (m_sysSubMode == 1)
+		if (cfg[1] == 1)
 			*outMethod = 2;
 		break;
 	case 21: *outLangMask = 0x4000ULL; break;
@@ -278,7 +278,7 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 
 	int layoutId = 4;
 	for (int i = 0; i < 25; ++i) {
-		if (s_hidLangTable[i].langId == m_sysLang) {
+		if (s_hidLangTable[i].langId == static_cast<uint32_t>(m_sysLang)) {
 			layoutId = s_hidLangTable[i].hidLayoutId;
 			break;
 		}
@@ -299,14 +299,14 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 	else
 		m_repeatInterval = 3;
 
-	int candState = ImeCandidateView::GetInstance()->GetOpenCloseState();
+	SceUInt32 inputType = m_framework->GetInputType();
 	SceUInt64 langMask = 0;
 	SceUInt32 subMode = 0;
-	MapLanguageSetting(&langMask, &subMode);
+	MapLanguageSetting(&m_sysLang, &langMask, &subMode);
 	m_lastLang = ImeLanguageDescriptor::Build(langMask, subMode, 0);
 
 	int shiftInit = 0;
-	if (candState == 0 || candState == 4) {
+	if (inputType == 0 || inputType == 4) {
 		switch (m_sysLang) {
 		case 20:
 			if (m_sysSubMode == 1) {
@@ -321,15 +321,20 @@ void ImeHidKeyboard::LoadConfig(ImeConfigInterface *config)
 			shiftInit = 2;
 			break;
 		case 23:
-			if (m_sysMinorMode == 0)
+			switch (m_sysMinorMode) {
+			case 0:
 				m_layoutId = 26;
-			else if (m_sysMinorMode == 2)
+				break;
+			case 2:
 				m_layoutId = 27;
-			else if (m_sysMinorMode == 3) {
+				break;
+			case 3:
 				m_layoutId = 29;
 				shiftInit = 2;
-			} else {
+				break;
+			default:
 				m_layoutId = 28;
+				break;
 			}
 			break;
 		default:
@@ -394,10 +399,14 @@ void ImeHidKeyboard::DispatchKeyEvent(ImeHidKeyEvent *ev)
 	if (code == -1 || code == 9 || (!m_altLayoutFlag && code == 10))
 		return;
 
-	if (code == 65611 && m_keymapEnabled) {
-		uint32_t langId = m_unit->m_ui->m_lang.GetLanguageId();
-		if (langId != 11 && langId != 14 && langId != 15 && langId != 16 &&
-		    langId != 17 && langId != 20 && langId != 41 && langId != 42)
+	if (code == 65611) {
+		if (m_keymapEnabled)
+			return;
+		ImeLanguageDescriptor desc = m_unit->m_ui->m_lang;
+		if (desc.GetLanguageId() != 11 && desc.GetLanguageId() != 14 &&
+		    desc.GetLanguageId() != 15 && desc.GetLanguageId() != 16 &&
+		    desc.GetLanguageId() != 17 && desc.GetLanguageId() != 20 &&
+		    desc.GetLanguageId() != 41 && desc.GetLanguageId() != 42)
 			return;
 	}
 
@@ -405,7 +414,7 @@ void ImeHidKeyboard::DispatchKeyEvent(ImeHidKeyEvent *ev)
 	if (!m_repeating) {
 		for (paf::list<ImeHidKeyEvent>::iterator it = m_pendingEvents.begin();
 		     it != m_pendingEvents.end(); ++it) {
-			if (it->deviceIdx == ev->deviceIdx && it->imeKeyCode == ev->imeKeyCode &&
+			if (it->keyAction == ev->keyAction && it->imeKeyCode == ev->imeKeyCode &&
 			    it->timestampMs + 150ULL > ev->timestampMs) {
 				suppressDoubleTap = true;
 				break;
@@ -482,14 +491,13 @@ void ImeHidKeyboard::TranslateKeyEvent(ImeHidKeyEvent *ev, int action)
 	ev->imeKeyCode = -1;
 
 	ImeHidKeyModifierState modState;
-	sce_paf_memset(&modState, 0, sizeof(modState));
 	modState.slot = 1;
 	modState.leds = ev->leds;
 	modState.modifiers = ev->modifiers;
 	modState.rawKeyCode = static_cast<uint16_t>(ev->rawKeyCode);
 
 	int modHandled = 0;
-	if (m_keymapEnabled) {
+	if (!m_keymapEnabled) {
 		if (ev->keyAction == 0 && action == 1) {
 			modHandled = m_keymap->HandleModifier(1, m_layoutId,
 								 &modState, 2);
@@ -513,12 +521,9 @@ void ImeHidKeyboard::TranslateKeyEvent(ImeHidKeyEvent *ev, int action)
 	m_keymap->Translate(1, 0, m_layoutId, ev->leds, ev->modifiers,
 			    static_cast<uint16_t>(ev->rawKeyCode), &tr, &ev->keyFlags, action);
 
-	uint32_t imeCode = tr.imeKeyCode;
-	if (imeCode == 0) {
+	if (tr.imeKeyCode == 0)
 		MapModifiedShortcutKey(ev, &tr);
-		imeCode = tr.imeKeyCode;
-	}
-	uint32_t mapped = MapRawControlKey(imeCode, ev);
+	uint32_t mapped = MapRawControlKey(tr.imeKeyCode, ev);
 	ev->imeKeyCode = static_cast<int>(mapped);
 	ev->charCode = tr.charCode;
 	if (mapped == 0)
@@ -532,24 +537,25 @@ void ImeHidKeyboard::OnRepeatTimer()
 		paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
 	} else {
 		ImeHidKeyEvent ev = m_pendingEvent;
-		ev.imeKeyCode = -1;
+		ev.imeKeyCode = 0;
 		ev.keyFlags = 0;
 
-		if (ev.rawKeyCode != 0 || ev.modifiers == 0) {
-			if (m_repeating) {
-				ev.keyAction = 0;
-				TranslateKeyEvent(&ev, 1);
-				DispatchKeyEvent(&ev);
-			} else {
-				m_pollTimer->m_tick = 0;
-				m_pollTimer->m_interval = m_repeatInterval;
-			}
+		if (ev.rawKeyCode == 0 && ev.modifiers != 0)
+			return;
 
-			ev.keyAction = 1;
-			TranslateKeyEvent(&ev, 2);
+		if (m_repeating) {
+			ev.keyAction = 0;
+			TranslateKeyEvent(&ev, 1);
 			DispatchKeyEvent(&ev);
-			m_repeating = true;
+		} else {
+			m_pollTimer->m_tick = 0;
+			m_pollTimer->m_interval = m_repeatInterval;
 		}
+
+		ev.keyAction = 1;
+		TranslateKeyEvent(&ev, 2);
+		DispatchKeyEvent(&ev);
+		m_repeating = true;
 	}
 
 	if (m_enumDirty) {
@@ -631,14 +637,13 @@ void ImeHidKeyboard::ProcessReports()
 		return;
 
 	int targetShift = 0;
-	if (!m_keymapEnabled && ImeCandidateView::GetInstance()->GetOpenCloseState() == 1)
+	if (!m_keymapEnabled && m_unit->m_ui->GetInputMethodMode() == 1)
 		targetShift = 2;
 	if (m_keymap->GetShiftState(1) != targetShift)
 		m_keymap->SetShiftState(1, targetShift);
 
 	if (m_connectEventPending && m_unit != NULL) {
-		ImeUnitPool *pool = m_framework->GetUnitPool();
-		m_altLayoutFlag = (pool != NULL && pool->HasJapaneseUnit());
+		m_altLayoutFlag = m_framework->QueryState(0);
 		ImeHidKeyEvent connEv;
 		ResetHidEvent(connEv);
 		connEv.keyAction = 0;
@@ -706,22 +711,26 @@ void ImeHidKeyboard::ProcessReports()
 		int translateMode = (ev.keyAction == 0) ? 1 : 2;
 		TranslateKeyEvent(&ev, translateMode);
 
-		if (m_unit != NULL) {
+		if (m_eventCallback != NULL) {
+			ImeHidKeyEvent dispatchEv = ev;
 			m_pollTimer->m_active = false;
 			paf::TimerListenerList::s_default_list->Unregister(m_pollTimer);
 
 			if (ev.keyAction != 1 || !m_repeating) {
-				if (ev.keyAction == 0 &&
-				    !(m_pendingEvent.keyAction == 0 &&
-				      m_pendingEvent.rawKeyCode == ev.rawKeyCode)) {
+				bool skipDispatch = false;
+				if (dispatchEv.keyAction == 0) {
 					if (m_pendingEvent.keyAction == 0 &&
-					    ev.rawKeyCode != m_pendingEvent.rawKeyCode) {
+					    dispatchEv.rawKeyCode == m_pendingEvent.rawKeyCode) {
+						skipDispatch = true;
+					} else if (m_pendingEvent.keyAction == 0 &&
+						   dispatchEv.rawKeyCode != m_pendingEvent.rawKeyCode) {
 						ImeHidKeyEvent releasePrev = m_pendingEvent;
 						releasePrev.keyAction = 1;
 						DispatchKeyEvent(&releasePrev);
 					}
 				}
-				DispatchKeyEvent(&ev);
+				if (!skipDispatch)
+					DispatchKeyEvent(&dispatchEv);
 			}
 		}
 

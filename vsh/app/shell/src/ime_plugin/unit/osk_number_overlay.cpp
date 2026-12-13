@@ -36,10 +36,6 @@ static const uint16_t s_symHalfWidthList[27] = {
 	'<', '>', '[', ']', '{', '}', '\\', '|', '^', '`', '$',
 };
 
-static const uint16_t s_numberModeSymbols[11] = {
-	'.', '-', '/', ':', '@', 0xFF0E, 0xFF0D, 0xFF0F, 0xFF1A, 0xFF20, 0,
-};
-
 struct NumberLangModeEntry {
 	uint8_t languageId;
 	uint8_t mode;
@@ -64,8 +60,7 @@ ImeNumberOverlayPanel::ImeNumberOverlayPanel(ImeUnitUi *ownerUi,
 	m_fullWidthMode = (fw->QueryState(2) != 0);
 
 	int mode = 8;
-	SceUInt32 inputType = fw->GetInputType();
-	if (inputType != 1 && inputType != 5) {
+	if (fw->GetInputType() != 1 && fw->GetInputType() != 5) {
 		for (uint32_t i = 0; i < 21; ++i) {
 			if (s_numberLangModeTable[i].languageId == languageId) {
 				mode = s_numberLangModeTable[i].mode;
@@ -118,8 +113,8 @@ void ImeNumberOverlayPanel::BuildPanels(int mode)
 
 bool ImeNumberOverlayPanel::SetMode(int mode)
 {
-	SceUInt32 inputType = m_ownerUi->m_framework->GetInputType();
-	if (inputType == 1 || inputType == 5)
+	ImeFrameworkInterface *fw = m_ownerUi->m_framework;
+	if (fw->GetInputType() == 1 || fw->GetInputType() == 5)
 		return false;
 
 	if (m_mode != mode) {
@@ -175,7 +170,7 @@ ImeUnitPanel *ImeNumberOverlayPanel::OpenOverlay()
 
 	ImeGetCandidateView()->OpenSymbolList(symbols, count);
 	ImeGetCandidateView()->ApplyLayout(1);
-	return m_ownerUi->SwitchPanel(m_panels[m_page2 ? 1 : 0]);
+	return m_ownerUi->SwitchPanel(m_panels[m_page2]);
 }
 
 void ImeNumberOverlayPanel::CloseOverlay()
@@ -250,14 +245,18 @@ void ImeNumberOverlayPanel::OnKeyRelease(const ImeUnitEvent *ev)
 	if (m_keyHandler != NULL)
 		m_keyHandler->OnKeyRelease(ev);
 
-	uint16_t urlEmailChars[11];
-	sce_paf_memcpy(urlEmailChars, s_numberModeSymbols, sizeof(urlEmailChars));
 	bool isDigitOrNav =
 		(code >= '0' && code <= '9') ||
 		(code >= 0xFF10 && code <= 0xFF19) ||
-		code == ' ' || code == 0x3000 ||
-		(sce_paf_wcschr(reinterpret_cast<const wchar_t *>(urlEmailChars),
-				static_cast<wchar_t>(code)) != NULL);
+		code == ' ' || code == 0x3000;
+	if (!isDigitOrNav) {
+		const uint16_t urlEmailChars[11] = {
+			'.', '-', '/', ':', '@', 0xFF0E, 0xFF0D, 0xFF0F, 0xFF1A, 0xFF20, 0,
+		};
+		if (sce_paf_wcschr(reinterpret_cast<const wchar_t *>(urlEmailChars),
+				   static_cast<wchar_t>(code)) != NULL)
+			isDigitOrNav = true;
+	}
 	if (isDigitOrNav) {
 		OnCandidateModeChanged(true);
 		return;
@@ -289,9 +288,12 @@ void ImeNumberOverlayPanel::OnCandidateDecided(int index,
 {
 	(void)index;
 	ImeUnitEvent ev;
-	sce_paf_memset(&ev, 0, sizeof(ev));
 	ev.type = entry->text.CharAt(0);
+	ev.code = 0;
 	ev.mode = 2;
+	ev.option = 0;
+	ev.state = 0;
+	ev.flags = 0;
 	if (entry->text.Length() > 1)
 		ev.code = entry->text.CharAt(1);
 	if (m_keyHandler != NULL)
@@ -375,7 +377,7 @@ bool ImeNumberOverlayPanel::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *src
 
 	default:
 		if (m_page2 && (langId & 0xEu) != 0 && code > 127 && code < 0x10000)
-			outDesc->flags |= 0x00400000u;
+			outDesc->bits.attrFlags |= 0x40u;
 		break;
 	}
 

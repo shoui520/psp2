@@ -46,19 +46,25 @@ inline void ClearCandidatesAndCancelJobs()
 
 int OskChineseUi::ResolveInputMode() const
 {
-	uint32_t langId = m_lang.GetLanguageId();
-	if (langId == 16)
+	switch (m_lang.GetLanguageId()) {
+	case 16:
 		return 0;
-	if (langId == 41) {
-		uint32_t sub = m_lang.GetSubMode();
-		if (sub == 1)
+	case 41:
+		switch (m_lang.GetSubMode()) {
+		case 1:
 			return 0;
-		if (sub == 2)
+		case 2:
 			return 2;
-		if (sub == 3)
+		case 3:
 			return 3;
-	} else if (langId == 42) {
+		default:
+			break;
+		}
+		break;
+	case 42:
 		return 1;
+	default:
+		break;
 	}
 	return 4;
 }
@@ -74,22 +80,22 @@ void OskChineseUi::UpdatePanelAndShiftVisuals()
 		SwitchPanel(panel);
 	}
 
-	uint32_t shiftTexId;
-	if (m_shift.state == 5)
-		shiftTexId = 0x3C7F7530u;
-	else if (m_shift.state != 0)
-		shiftTexId = 0xE19358AFu;
-	else
-		shiftTexId = 0x9CF06C18u;
-
-	paf::intrusive_ptr<paf::graph::Surface> surf =
-		ImeResource::GetInstance()->GetTexture(shiftTexId);
-	ImeSetPanelButtonTex(m_panel, 65538, surf);
+	if (m_shift.state == 5) {
+		ImeSetPanelButtonTex(
+			m_panel, 65538, ImeResource::GetInstance()->GetTexture(0x3C7F7530u));
+	} else {
+		uint32_t shiftTexId = (m_shift.state != 0) ? 0xE19358AFu : 0x9CF06C18u;
+		ImeSetPanelButtonTex(
+			m_panel, 65538, ImeResource::GetInstance()->GetTexture(shiftTexId));
+	}
 }
 
 void OskChineseUi::StartPrediction()
 {
-	ImeEnqueuePredictionJob(this, m_keyHandler);
+	ImeGetCandidateView()->GetPredictionJobQueue()->CancelAllItems();
+	paf::common::SharedPtr<paf::job::JobItem> job(
+		new (ImeGetHeap()) SceImePredictionJobItem(this, m_keyHandler));
+	ImeGetCandidateView()->GetPredictionJobQueue()->Enqueue(job);
 }
 
 void OskChineseUi::UpdateSpaceButtonTexture()
@@ -98,14 +104,20 @@ void OskChineseUi::UpdateSpaceButtonTexture()
 		return;
 
 	uint32_t texId = 0x03694E0Eu;
-	if (m_predictionActive && m_framework->GetPreedit()->IsEmpty()) {
-		if (m_lang.GetSubMode() == 2 && m_mode == 2) {
-			texId = 0;
-		} else if (m_lang.GetLanguageId() == 16) {
-			texId = (m_shift.state != 0) ? 0x3059916Au : 0xBD6C7EFAu;
-		} else {
-			texId = (m_shift.state != 0) ? 0x784765C8u : 0x4D6D1EA7u;
+	ImeFrameworkInterface *fw = m_framework;
+	if (m_predictionActive) {
+		if (!fw->GetPreedit()->IsEmpty()) {
+			if (m_lang.GetSubMode() == 2 && m_mode == 2) {
+				texId = 0;
+			} else if (m_lang.GetLanguageId() == 16) {
+				texId = (m_shift.state != 0) ? 0x3059916Au : 0xBD6C7EFAu;
+			} else {
+				texId = (m_shift.state != 0) ? 0x784765C8u : 0x4D6D1EA7u;
+			}
 		}
+	} else {
+		if (!fw->GetPreedit()->IsEmpty() && m_lang.GetSubMode() == 2 && m_mode == 2)
+			texId = 0;
 	}
 	ImeSetPanelButtonTexId(m_panel, ' ', texId);
 }
@@ -156,14 +168,14 @@ void OskChineseUi::OnFocusDisable()
 
 void OskChineseUi::OnActivate()
 {
+	ImeFrameworkInterface *fw = m_framework;
 	ImeGetCandidateView()->SetCandidateListener(this);
-	SceUInt32 inputType = m_framework->GetInputType();
-	if (inputType == 5) {
+	if (fw->GetInputType() == 5) {
 		m_savedInputType = 2;
 		m_mode = 4;
 	} else {
-		m_savedInputType = (inputType == 4) ? 3 : 0;
-		if (m_savedInputType == 3 || m_framework->QueryState(5) != 0)
+		m_savedInputType = (fw->GetInputType() == 4) ? 3 : 0;
+		if (m_savedInputType == 3 || fw->QueryState(5) != 0)
 			m_mode = 4;
 		else
 			m_mode = ResolveInputMode();
@@ -178,7 +190,7 @@ void OskChineseUi::OnActivate()
 	}
 
 	m_numberOverlay->CloseOverlay();
-	ImeCancelAndClearCandidates();
+	ClearCandidates();
 }
 
 void OskChineseUi::OnDeactivate()
@@ -225,13 +237,15 @@ int OskChineseUi::GetLanguageName(uint16_t *buf, int maxLen)
 
 void OskChineseUi::OnOpen()
 {
-	if (m_framework->GetPreedit()->Length() != 0) {
-		m_keyHandler->OnCaretChanged(m_framework->GetPreeditCaret());
+	ImeFrameworkInterface *fw = m_framework;
+	ImeGetCandidateView();
+	if (fw->GetPreedit()->Length() != 0) {
+		m_keyHandler->OnCaretChanged(fw->GetPreeditCaret());
 		if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady())
 			StartPrediction();
 	} else {
 		if (!m_numberOverlay->m_active)
-			ImeCancelAndClearCandidates();
+			ClearCandidates();
 		m_keyHandler->OnCaretMoved();
 	}
 }
@@ -240,12 +254,13 @@ void OskChineseUi::OnPreeditSubmitted()
 {
 	m_keyHandler->OnClear();
 	if (!m_numberOverlay->m_active)
-		ImeCancelAndClearCandidates();
+		ClearCandidatesAndCancelJobs();
 }
 
 void OskChineseUi::PreparePinyinPanels()
 {
-	if (m_framework->QueryState(2) != 0) {
+	ImeFrameworkInterface *fw = m_framework;
+	if (fw->QueryState(2) != 0) {
 		m_panels[0] = ImeAddLayeredPanel(
 			this, this, &g_oskChinesePinyinLowerTable,
 			&g_oskCnRightPinyinSingleLowerTable, 8);
@@ -279,15 +294,18 @@ void OskChineseUi::PreparePinyinPanels()
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
 
-	SceUInt32 t = m_framework->GetInputType();
-	m_mode = (t == 5 || t == 4 || m_framework->QueryState(5) != 0) ? 4 : 1;
+	if (fw->GetInputType() == 5 || fw->GetInputType() == 4 || fw->QueryState(5) != 0)
+		m_mode = 4;
+	else
+		m_mode = 1;
 	m_shift.state = 0;
 	UpdatePanelAndShiftVisuals();
 }
 
 void OskChineseUi::PrepareCangjiePanels()
 {
-	if (m_framework->QueryState(2) != 0) {
+	ImeFrameworkInterface *fw = m_framework;
+	if (fw->QueryState(2) != 0) {
 		m_panels[0] = ImeAddLayeredPanel(
 			this, this, &g_oskTwCangjieTable,
 			&g_oskTwCangjieRightSingleLowerTable, 10);
@@ -317,15 +335,18 @@ void OskChineseUi::PrepareCangjiePanels()
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
 
-	SceUInt32 t = m_framework->GetInputType();
-	m_mode = (t == 5 || t == 4 || m_framework->QueryState(5) != 0) ? 4 : 3;
+	if (fw->GetInputType() == 5 || fw->GetInputType() == 4 || fw->QueryState(5) != 0)
+		m_mode = 4;
+	else
+		m_mode = 3;
 	m_shift.state = 0;
 	UpdatePanelAndShiftVisuals();
 }
 
 void OskChineseUi::PrepareZhuyinPanels()
 {
-	if (m_framework->QueryState(2) != 0) {
+	ImeFrameworkInterface *fw = m_framework;
+	if (fw->QueryState(2) != 0) {
 		m_panels[0] = ImeAddLayeredPanel(
 			this, this, &g_oskTwZhuyinTable,
 			&g_oskTwZhuyinRightSingleLowerTable, 9);
@@ -355,15 +376,18 @@ void OskChineseUi::PrepareZhuyinPanels()
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
 
-	SceUInt32 t = m_framework->GetInputType();
-	m_mode = (t == 5 || t == 4 || m_framework->QueryState(5) != 0) ? 4 : 2;
+	if (fw->GetInputType() == 5 || fw->GetInputType() == 4 || fw->QueryState(5) != 0)
+		m_mode = 4;
+	else
+		m_mode = 2;
 	m_shift.state = 0;
 	UpdatePanelAndShiftVisuals();
 }
 
 void OskChineseUi::PrepareOtherTwPanels()
 {
-	if (m_framework->QueryState(2) != 0) {
+	ImeFrameworkInterface *fw = m_framework;
+	if (fw->QueryState(2) != 0) {
 		m_panels[0] = ImeAddLayeredPanel(
 			this, this, &g_oskChinesePinyinLowerTable,
 			&g_oskCnRightPinyinSingleLowerTable, 8);
@@ -397,23 +421,32 @@ void OskChineseUi::PrepareOtherTwPanels()
 	m_numberOverlay = new (ImeGetHeap()) ImeNumberOverlayPanel(
 		this, this, m_lang.GetLanguageId());
 
-	SceUInt32 t = m_framework->GetInputType();
-	m_mode = (t == 5 || t == 4 || m_framework->QueryState(5) != 0) ? 4 : 0;
+	if (fw->GetInputType() == 5 || fw->GetInputType() == 4 || fw->QueryState(5) != 0)
+		m_mode = 4;
+	else
+		m_mode = 0;
 	m_shift.state = 0;
 	UpdatePanelAndShiftVisuals();
 }
 
 int OskChineseUi::Prepare()
 {
-	uint32_t sub = m_lang.GetSubMode();
-	if (sub == 2) {
+	switch (m_lang.GetSubMode()) {
+	case 1:
+		if (m_lang.GetLanguageId() != 16)
+			PrepareOtherTwPanels();
+		else
+			PreparePinyinPanels();
+		break;
+	case 2:
 		PrepareZhuyinPanels();
-	} else if (sub == 3) {
+		break;
+	case 3:
 		PrepareCangjiePanels();
-	} else if (sub == 1 && m_lang.GetLanguageId() != 16) {
-		PrepareOtherTwPanels();
-	} else {
+		break;
+	default:
 		PreparePinyinPanels();
+		break;
 	}
 	return 0;
 }
@@ -462,84 +495,70 @@ void OskChineseUi::UpdateCandidateLayout(int mode)
 	}
 }
 
-inline bool OskChineseUi::DispatchKeyPress(const ImeUnitEvent *ev)
+void OskChineseUi::OnKeyPress(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
-	if (code > 65545) {
-		switch (code) {
-		case 65586:
-			if (!m_framework->GetPreedit()->IsEmpty()) {
-				m_keyHandler->OnSubmit();
-			} else {
-				m_keyHandler->OnDeleteToStart();
-				if (m_predictionActive && !ImeGetCandidateView()->HasCandidateSelection())
-					ImeCancelAndClearCandidates();
-			}
-			break;
-		case 65588:
-			m_keyHandler->OnCaretMove(1);
-			return true;
-		case 65589:
-			m_keyHandler->OnCaretMove(0);
-			return true;
-		case 65590:
-			if (!m_predictionActive || !m_framework->GetPreedit()->IsEmpty())
-				m_keyHandler->OnCaretMove(2);
-			else
-				ImeGetCandidateView()->SelectPrev();
-			break;
-		case 65591:
-			if (!m_predictionActive || !m_framework->GetPreedit()->IsEmpty())
-				m_keyHandler->OnCaretMove(3);
-			else
-				ImeGetCandidateView()->SelectNext();
-			break;
-		default:
-			break;
-		}
-		return false;
-	}
-
-	if (code > 0x10000) {
-		switch (code) {
-		case 65537:
-			m_keyHandler->OnBackspace();
-			if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady()) {
+	switch (code) {
+	case 65537:
+		m_keyHandler->OnBackspace();
+		if (!m_numberOverlay->m_active) {
+			if (m_keyHandler->IsPredictionReady()) {
 				StartPrediction();
 			} else if (m_framework->GetPreedit()->IsEmpty() && m_predictionActive &&
 				   !ImeGetCandidateView()->HasCandidateSelection()) {
-				ImeCancelAndClearCandidates();
+				ClearCandidatesAndCancelJobs();
 			}
-			break;
-		case 65538:
-			if (ImeHasPanelButtonCode(m_panel, 65538)) {
-				m_shift.CycleShift();
-				UpdatePanelAndShiftVisuals();
-			}
-			break;
-		case 65544:
-			m_keyHandler->OnCaretMove(0);
-			return true;
-		case 65545:
-			m_keyHandler->OnCaretMove(1);
-			return true;
-		default:
-			break;
 		}
-	}
-	return false;
-	return true;
-}
-
-void OskChineseUi::OnKeyPress(const ImeUnitEvent *ev)
-{
-	if (!DispatchKeyPress(ev))
-		return;
-	if (!m_numberOverlay->m_active) {
-		if (m_keyHandler->IsPredictionReady())
-			StartPrediction();
-		else if (m_predictionActive && !ImeGetCandidateView()->HasCandidateSelection())
-			ImeCancelAndClearCandidates();
+		break;
+	case 65538:
+		if (ImeHasPanelButtonCode(m_panel, 65538)) {
+			m_shift.CycleShift();
+			UpdatePanelAndShiftVisuals();
+		}
+		break;
+	case 65544:
+	case 65589:
+		m_keyHandler->OnCaretMove(0);
+		if (!m_numberOverlay->m_active) {
+			if (m_keyHandler->IsPredictionReady())
+				StartPrediction();
+			else if (m_predictionActive && m_framework->GetPreedit()->IsEmpty())
+				ClearCandidatesAndCancelJobs();
+		}
+		break;
+	case 65545:
+	case 65588:
+		m_keyHandler->OnCaretMove(1);
+		if (!m_numberOverlay->m_active) {
+			if (m_keyHandler->IsPredictionReady())
+				StartPrediction();
+			else if (m_predictionActive && m_framework->GetPreedit()->IsEmpty())
+				ClearCandidatesAndCancelJobs();
+		}
+		break;
+	case 65586:
+		if (m_framework->GetPreedit()->IsEmpty()) {
+			m_keyHandler->OnSubmit();
+		} else {
+			m_keyHandler->OnDeleteToStart();
+			if (m_predictionActive && m_framework->GetPreedit()->IsEmpty())
+				ClearCandidatesAndCancelJobs();
+		}
+		break;
+	case 65590:
+		if (!m_predictionActive || m_framework->GetPreedit()->IsEmpty())
+			m_keyHandler->OnCaretMove(2);
+		else
+			ImeGetCandidateView()->SelectPrev();
+		break;
+	case 65591:
+		if (!m_predictionActive || m_framework->GetPreedit()->IsEmpty())
+			m_keyHandler->OnCaretMove(3);
+		else
+			ImeGetCandidateView()->SelectNext();
+		break;
+	default:
+		break;
 	}
 }
 
@@ -624,58 +643,53 @@ inline bool OskChineseUi::HandleUrlSpace(uint16_t ch)
 void OskChineseUi::HandleLatinKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
+	ImeFrameworkInterface *fw = m_framework;
 
-	if (code > 65608) {
-		if (code > 66304) {
-			if (code == 66305 || code == 66307 || code == 66309) {
-				SwitchLatinInputMode();
-				return;
-			}
-		} else if (code == 65610) {
-			SwitchLatinInputMode();
-			return;
-		}
-	} else if (code > 65545) {
-		if (code > 65607)
-			code = ' ';
-	} else if (code > 0x10000) {
-		switch (code) {
-		case 65537:
-		case 65544:
-		case 65545:
-			return;
-		case 65538:
-			m_shift.UpdateOnLock();
-			UpdatePanelAndShiftVisuals();
-			return;
-		case 65539:
+	switch (code) {
+	case 65537:
+	case 65544:
+	case 65545:
+		return;
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdatePanelAndShiftVisuals();
+		return;
+	case 65539:
+		m_keyHandler->OnSubmit();
+		return;
+	case 65540:
+		fw->Abort();
+		return;
+	case 65541:
+	case 65610:
+	case 66305:
+	case 66307:
+	case 66309:
+		SwitchLatinInputMode();
+		return;
+	case 65542:
+		if (ev->state == 2 && fw->GetPreedit()->IsEmpty() &&
+		    fw->QueryState(0) != 0) {
 			m_keyHandler->OnSubmit();
-			return;
-		case 65540:
-			m_framework->Abort();
-			return;
-		case 65541:
-			SwitchLatinInputMode();
-			return;
-		case 65542:
-			if (ev->state == 2 && m_framework->GetPreedit()->IsEmpty() &&
-			    m_framework->QueryState(0) != 0) {
-				m_keyHandler->OnSubmit();
-			} else {
-				m_keyHandler->OnEnterKey();
-				m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-				UpdatePanelAndShiftVisuals();
-			}
-			return;
-		case 65543:
-			ToggleNumberOverlay();
-			return;
+		} else {
+			m_keyHandler->OnEnterKey();
+			m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
+			UpdatePanelAndShiftVisuals();
 		}
+		return;
+	case 65543:
+		ToggleNumberOverlay();
+		return;
+	case 65608:
+		code = ' ';
+		break;
+	default:
+		break;
 	}
 
 	if (code >= 65586 && code < 65636)
 		return;
-	m_framework->OnInsertChar(static_cast<uint16_t>(code));
+	fw->OnInsertChar(static_cast<uint16_t>(code));
 	m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 	UpdatePanelAndShiftVisuals();
 }
@@ -683,78 +697,67 @@ void OskChineseUi::HandleLatinKeyRelease(const ImeUnitEvent *ev)
 void OskChineseUi::HandleUrlKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
-	SceUInt32 inputType = m_framework->GetInputType();
-	(void)inputType;
+	m_framework->GetInputType();
 
-	if (code > 65545) {
-		if (code > 66304) {
-			if (code == 66305 || code == 66307 || code == 66309) {
-				if (!SwitchUrlInputMode())
-					return;
-			} else if (!InsertUrlKeyChar(code)) {
-				return;
-			}
-		} else if (code > 65608) {
-			if (code == 65610) {
-				if (!SwitchUrlInputMode())
-					return;
-			} else if (!InsertUrlKeyChar(code)) {
-				return;
-			}
-		} else if (code <= 65607) {
-			if (!InsertUrlKeyChar(code))
-				return;
-		} else if (m_predictionActive) {
+	switch (code) {
+	case ' ':
+	case 0x3000:
+		if (!HandleUrlSpace(static_cast<uint16_t>(code)))
+			return;
+		break;
+	case 65537:
+		if (m_predictionActive && ImeGetCandidateView()->HasCandidateSelection())
+			ImeGetCandidateView()->ClearCandidateSelection();
+		return;
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdatePanelAndShiftVisuals();
+		return;
+	case 65539:
+		m_keyHandler->OnSubmit();
+		break;
+	case 65540:
+		m_keyHandler->OnAbort();
+		break;
+	case 65541:
+	case 65610:
+	case 66305:
+	case 66307:
+	case 66309:
+		if (!SwitchUrlInputMode())
+			return;
+		break;
+	case 65542:
+		if (ImeGetCandidateView()->HasCandidateSelection()) {
+			ImeGetCandidateView()->DecideCurrent();
+		} else {
+			if (m_predictionActive && m_framework->GetPreedit()->IsEmpty() &&
+			    !m_numberOverlay->m_active)
+				ClearCandidatesAndCancelJobs();
+			m_keyHandler->OnEnterKey();
+		}
+		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
+		UpdatePanelAndShiftVisuals();
+		break;
+	case 65543:
+		ToggleNumberOverlay();
+		return;
+	case 65544:
+	case 65545:
+		return;
+	case 65608:
+		if (m_predictionActive) {
 			ImeGetCandidateView()->SelectPrev();
 		} else {
 			m_keyHandler->OnKeyChar(' ');
 			m_shift.ConsumeAfterChar(' ');
 			UpdatePanelAndShiftVisuals();
 		}
-	} else if (code == ' ' || code == 0x3000) {
-		if (!HandleUrlSpace(static_cast<uint16_t>(code)))
-			return;
-	} else if (code <= 0x10000) {
+		break;
+	default:
 		if (!InsertUrlKeyChar(code))
 			return;
-	} else {
-		switch (code) {
-		case 65537:
-			if (m_predictionActive && ImeGetCandidateView()->HasCandidateSelection())
-				ImeGetCandidateView()->ClearCandidateSelection();
-			return;
-		case 65538:
-			m_shift.UpdateOnLock();
-			UpdatePanelAndShiftVisuals();
-			return;
-		case 65539:
-			m_keyHandler->OnSubmit();
-			break;
-		case 65540:
-			m_keyHandler->OnAbort();
-			break;
-		case 65541:
-			if (!SwitchUrlInputMode())
-				return;
-			break;
-		case 65542:
-			if (ImeGetCandidateView()->HasCandidateSelection()) {
-				ImeGetCandidateView()->DecideCurrent();
-			} else {
-				if (m_predictionActive && m_framework->GetPreedit()->IsEmpty() &&
-				    !m_numberOverlay->m_active)
-					ClearCandidatesAndCancelJobs();
-				m_keyHandler->OnEnterKey();
-			}
-			m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-			UpdatePanelAndShiftVisuals();
-			break;
-		case 65543:
-			ToggleNumberOverlay();
-			return;
-		default:
-			return;
-		}
+		break;
 	}
 
 	if (!m_numberOverlay->m_active && m_keyHandler->IsPredictionReady()) {
@@ -765,58 +768,16 @@ void OskChineseUi::HandleUrlKeyRelease(const ImeUnitEvent *ev)
 
 inline bool OskChineseUi::DispatchChineseKeyRelease(const ImeUnitEvent *ev)
 {
+	ImeFrameworkInterface *fw = m_framework;
 	int code = static_cast<int>(ev->type);
+	fw->GetInputType();
 
-	if (code > 65545) {
-		if (code > 65609) {
-			if (code == 66306 || code == 66308 || code == 66310) {
-				if (ImeHasPanelButtonCode(m_panel, 66306) ||
-				    ImeHasPanelButtonCode(m_panel, 66308) ||
-				    ImeHasPanelButtonCode(m_panel, 66310)) {
-					ImeCancelAndClearCandidates();
-					m_mode = 4;
-					m_keyHandler->SetDirectMode(1);
-					m_shift.state = 0;
-					UpdatePanelAndShiftVisuals();
-					return true;
-				}
-				return false;
-			}
-		} else if (code > 65607) {
-			if (code == 65608) {
-				if (m_predictionActive)
-					ImeGetCandidateView()->SelectPrev();
-				else {
-					m_keyHandler->OnKeyChar(' ');
-					m_shift.ConsumeAfterChar(' ');
-					UpdatePanelAndShiftVisuals();
-				}
-				return true;
-			}
-			if (ImeHasPanelButtonCode(m_panel, 66306) ||
-			    ImeHasPanelButtonCode(m_panel, 66308) ||
-			    ImeHasPanelButtonCode(m_panel, 66310)) {
-				ImeCancelAndClearCandidates();
-				m_mode = 4;
-				m_keyHandler->SetDirectMode(1);
-				m_shift.state = 0;
-				UpdatePanelAndShiftVisuals();
-				return true;
-			}
-			return false;
-		}
-		if (code >= 65586 && code < 65636)
-			return false;
-		m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
-		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-		UpdatePanelAndShiftVisuals();
-		return true;
-	}
-
-	if (code == ' ' || code == 0x3000) {
+	switch (code) {
+	case ' ':
+	case 0x3000:
 		if (m_numberOverlay->m_active) {
 			if (m_predictionActive)
-				ImeCancelAndClearCandidates();
+				ClearCandidatesAndCancelJobs();
 			m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
 		} else {
 			uint32_t spTex = ImeGetPanelButtonTexId(m_panel, ' ');
@@ -826,7 +787,7 @@ inline bool OskChineseUi::DispatchChineseKeyRelease(const ImeUnitEvent *ev)
 				ImeGetCandidateView()->SelectPrev();
 			} else if (spTex == 0x03694E0Eu || spTex == 0) {
 				if (spTex != 0 && m_predictionActive)
-					ImeCancelAndClearCandidates();
+					ClearCandidatesAndCancelJobs();
 				m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
 			} else {
 				return false;
@@ -835,93 +796,123 @@ inline bool OskChineseUi::DispatchChineseKeyRelease(const ImeUnitEvent *ev)
 		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 		UpdatePanelAndShiftVisuals();
 		return true;
-	}
-
-	if (code > 0x10000) {
-		switch (code) {
-		case 65537:
-			if (m_predictionActive && ImeGetCandidateView()->HasCandidateSelection())
-				ImeGetCandidateView()->ClearCandidateSelection();
-			return false;
-		case 65538:
-			m_shift.UpdateOnLock();
-			UpdatePanelAndShiftVisuals();
-			return false;
-		case 65539:
-			m_keyHandler->OnSubmit();
-			return true;
-		case 65540:
-			m_keyHandler->OnAbort();
-			return true;
-		case 65541:
-			if (ImeHasPanelButtonCode(m_panel, 66306) ||
-			    ImeHasPanelButtonCode(m_panel, 66308) ||
-			    ImeHasPanelButtonCode(m_panel, 66310)) {
-				ImeCancelAndClearCandidates();
-				m_mode = 4;
-				m_keyHandler->SetDirectMode(1);
-				m_shift.state = 0;
-				UpdatePanelAndShiftVisuals();
-				return true;
-			}
-			return false;
-		case 65542:
-			if (ev->state == 2 && m_framework->GetPreedit()->IsEmpty() &&
-			    m_framework->QueryState(0) != 0) {
-				m_keyHandler->OnSubmit();
-				return false;
-			}
-			if (ImeGetCandidateView()->HasCandidateSelection()) {
-				ImeGetCandidateView()->DecideCurrent();
-			} else {
-				if (m_predictionActive && !m_framework->GetPreedit()->IsEmpty())
-					ImeCancelAndClearCandidates();
-				m_keyHandler->OnEnterKey();
-			}
-			m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-			UpdatePanelAndShiftVisuals();
-			return true;
-		case 65543: {
-			bool active = m_predictionActive;
-			uint32_t symTexId = 0xBC3B3817u;
-			m_numberOverlay->SetMode(5);
-			if (m_mode == 0 || m_mode == 1)
-				symTexId = 0x205E0769u;
-			else if (m_mode == 2)
-				symTexId = 0xF86E8E76u;
-			else if (m_mode == 3)
-				symTexId = 0x79929909u;
-			m_numberOverlay->Toggle(symTexId);
-			if (!m_numberOverlay->m_active) {
-				if (m_keyHandler->IsPredictionReady()) {
-					StartPrediction();
-				} else if (active) {
-					ImeCandidateList *list =
-						m_framework->SetActiveCandidateList(1);
-					ImeGetCandidateView()->SetSourceList(list);
-				} else {
-					ImeCancelAndClearCandidates();
-				}
-			}
-			m_shift.UpdateAutoCaps(m_framework->GetVisible());
+	case 65537:
+		if (m_predictionActive && ImeGetCandidateView()->HasCandidateSelection())
+			ImeGetCandidateView()->ClearCandidateSelection();
+		return false;
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdatePanelAndShiftVisuals();
+		return false;
+	case 65539:
+		m_keyHandler->OnSubmit();
+		return true;
+	case 65540:
+		m_keyHandler->OnAbort();
+		return true;
+	case 65541:
+	case 65609:
+	case 66306:
+		if (ImeHasPanelButtonCode(m_panel, 66306)) {
+			ClearCandidatesAndCancelJobs();
+			m_mode = 4;
+			m_keyHandler->SetDirectMode(1);
 			m_shift.state = 0;
 			UpdatePanelAndShiftVisuals();
+			return true;
+		}
+		// fall through
+	case 66308:
+		if (ImeHasPanelButtonCode(m_panel, 66308)) {
+			ClearCandidatesAndCancelJobs();
+			m_mode = 4;
+			m_keyHandler->SetDirectMode(1);
+			m_shift.state = 0;
+			UpdatePanelAndShiftVisuals();
+			return true;
+		}
+		// fall through
+	case 66310:
+		if (ImeHasPanelButtonCode(m_panel, 66310)) {
+			ClearCandidatesAndCancelJobs();
+			m_mode = 4;
+			m_keyHandler->SetDirectMode(1);
+			m_shift.state = 0;
+			UpdatePanelAndShiftVisuals();
+			return true;
+		}
+		return false;
+	case 65542:
+		if (ev->state == 2 && fw->GetPreedit()->IsEmpty() &&
+		    fw->QueryState(0) != 0) {
+			m_keyHandler->OnSubmit();
 			return false;
 		}
-		case 65544:
-		case 65545:
-			return false;
+		if (ImeGetCandidateView()->HasCandidateSelection()) {
+			ImeGetCandidateView()->DecideCurrent();
+		} else {
+			if (m_predictionActive && m_framework->GetPreedit()->IsEmpty() &&
+			    !m_numberOverlay->m_active)
+				ClearCandidatesAndCancelJobs();
+			m_keyHandler->OnEnterKey();
+		}
+		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
+		UpdatePanelAndShiftVisuals();
+		return true;
+	case 65543: {
+		bool active = m_predictionActive;
+		m_numberOverlay->SetMode(5);
+		switch (m_mode) {
+		case 0:
+		case 1:
+			m_numberOverlay->Toggle(0x205E0769u);
+			break;
+		case 2:
+			m_numberOverlay->Toggle(0xF86E8E76u);
+			break;
+		case 3:
+			m_numberOverlay->Toggle(0x79929909u);
+			break;
 		default:
+			m_numberOverlay->Toggle(0xBC3B3817u);
 			break;
 		}
-	}
-
-	if (code >= 65586 && code < 65636)
+		if (!m_numberOverlay->m_active) {
+			if (m_keyHandler->IsPredictionReady()) {
+				StartPrediction();
+			} else if (active) {
+				ImeCandidateList *list =
+					m_framework->SetActiveCandidateList(1);
+				ImeGetCandidateView()->SetSourceList(list);
+			} else {
+				ClearCandidates();
+			}
+		}
+		m_shift.UpdateAutoCaps(m_framework->GetVisible());
+		m_shift.state = 0;
+		UpdatePanelAndShiftVisuals();
 		return false;
-	m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
-	m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-	UpdatePanelAndShiftVisuals();
-	return true;
+	}
+	case 65544:
+	case 65545:
+		return false;
+	case 65608:
+		if (m_predictionActive) {
+			ImeGetCandidateView()->SelectPrev();
+		} else {
+			m_keyHandler->OnKeyChar(' ');
+			m_shift.ConsumeAfterChar(' ');
+			UpdatePanelAndShiftVisuals();
+		}
+		return true;
+	default:
+		if (code >= 65586 && code < 65636)
+			return false;
+		m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
+		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
+		UpdatePanelAndShiftVisuals();
+		return true;
+	}
 }
 
 void OskChineseUi::HandleChineseKeyRelease(const ImeUnitEvent *ev)
@@ -967,15 +958,17 @@ void OskChineseUi::OnKeyRelease(const ImeUnitEvent *ev)
 
 void OskChineseUi::OnKeyRepeat(const ImeUnitEvent *ev)
 {
+	ImeFrameworkInterface *fw = m_framework;
 	if (!m_numberOverlay->m_active && ev->type == 65537) {
 		ImeGetCandidateView()->ClearEntries();
-		m_keyHandler->SetDirectMode(1);
+		fw->OnDeleteToStart();
 	}
 }
 
 bool OskChineseUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 {
-	SceUInt32 inputType = m_framework->GetInputType();
+	ImeFrameworkInterface *fw = m_framework;
+	SceUInt32 inputType = fw->GetInputType();
 	*outDesc = *srcDesc;
 
 	if (inputType == 4) {
@@ -987,15 +980,21 @@ bool OskChineseUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 			outDesc->bgTexId = 0x24ABC962u;
 		}
 	} else if (inputType == 5) {
-		uint32_t k = srcDesc->keyCode;
-		if (k == ',') {
+		switch (srcDesc->keyCode) {
+		case ',':
 			outDesc->keyCode = '@';
 			outDesc->bgTexId = 0x3CD89040u;
-		} else if (k == 0x3002) {
+			break;
+		case 0x3002:
 			outDesc->keyCode = '.';
 			outDesc->bgTexId = 0x24ABC962u;
-		} else if (k == 66305 || k == 66307 || k == 66309) {
+			break;
+		case 66305:
+		case 66307:
+		case 66309:
 			return false;
+		default:
+			break;
 		}
 	} else if (m_lang.GetLanguageId() == 16) {
 		if (srcDesc->bgTexId == 0xCAD496FEu)
@@ -1007,12 +1006,13 @@ bool OskChineseUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 	if (srcDesc->keyCode == 65542) {
 		outDesc->bgTexId = ImeResource::GetInstance()->GetLayoutId(
 			static_cast<int>(m_lang.GetLanguageId()),
-			m_framework->GetEnterLabel());
-	} else if (srcDesc->keyCode == ' ' && m_framework->GetPreedit()->Length() != 0 &&
+			fw->GetEnterLabel());
+	} else if (srcDesc->keyCode == ' ' && fw->GetPreedit()->Length() != 0 &&
 		   m_predictionActive &&
-		   (m_mode != 4 || inputType == 4 || inputType == 5)) {
+		   (m_mode != 4 || m_framework->GetInputType() == 4 || m_framework->GetInputType() == 5)) {
 		outDesc->keyCode = srcDesc->keyCode;
-		if (m_lang.GetSubMode() == 2 && inputType != 4 && inputType != 5) {
+		if (m_lang.GetSubMode() == 2 &&
+		    m_framework->GetInputType() != 4 && m_framework->GetInputType() != 5) {
 			outDesc->bgTexId = 0;
 		} else if (m_lang.GetLanguageId() == 16) {
 			outDesc->bgTexId = (m_shift.state != 0) ? 0x3059916Au : 0xBD6C7EFAu;
@@ -1027,6 +1027,8 @@ bool OskChineseUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)
 		case 0xAB2DA0A8u: outDesc->bgTexId = 0x5EBBE3E4u; break;
 		case 0x7968B19Cu: outDesc->bgTexId = 0x2A6C32FFu; break;
 		case 0x626234C1u: outDesc->bgTexId = 0x67E255BAu; break;
+		case 0x3669A442u: outDesc->bgTexId = 0xC4F881F7u; break;
+		case 0x1ED252F5u: outDesc->bgTexId = 0xFCBFFD72u; break;
 		default: break;
 		}
 	}

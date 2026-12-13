@@ -3,7 +3,7 @@
 #include "ime_ui.h"
 #include <stdlib.h>
 
-OskSymbolUi::OskSymbolUi() : m_panelRef(NULL)
+OskSymbolUi::OskSymbolUi()
 {
 }
 
@@ -14,20 +14,18 @@ OskSymbolUi::~OskSymbolUi()
 int OskSymbolUi::Prepare()
 {
 	uint32_t method = m_lang.GetInputMethod();
-	ImeUnitPanel *panel = NULL;
 
 	if (method == 8) {
-		panel = ImeAddSubPanel(this, this, &g_oskModePhoneTable, 15);
+		m_panelRef = ImeAddSubPanel(this, this, &g_oskModePhoneTable, 15);
 	} else if (method == 6) {
-		panel = ImeAddSubPanel(this, this, &g_oskModeUrlEmailNumTable, 16);
+		m_panelRef = ImeAddSubPanel(this, this, &g_oskModeUrlEmailNumTable, 16);
 	} else if (method == 3) {
-		panel = ImeAddSubPanel(this, this, &g_oskModeNumberTable, 13);
+		m_panelRef = ImeAddSubPanel(this, this, &g_oskModeNumberTable, 13);
 	} else {
-		panel = ImeAddSubPanel(this, this, &g_oskModePasscodeTable, 14);
+		m_panelRef = ImeAddSubPanel(this, this, &g_oskModePasscodeTable, 14);
 	}
 
-	m_panelRef = panel;
-	SwitchPanel(panel);
+	SwitchPanel(m_panelRef);
 	return 0;
 }
 
@@ -41,27 +39,40 @@ void OskSymbolUi::Release()
 
 void OskSymbolUi::OnKeyPress(const ImeUnitEvent *ev)
 {
+	ImeFramework *fw = m_framework;
 	if (ev->type == 65537)
-		m_framework->OnBackspace();
+		fw->OnBackspace();
 	else if (ev->type == 65594)
-		m_framework->OnDelete();
+		fw->OnDelete();
 }
 
 void OskSymbolUi::OnKeyRelease(const ImeUnitEvent *ev)
 {
-	uint32_t code = ev->type;
-	if (code == 65586) {
-		m_framework->OnSubmit();
+	int code = static_cast<int>(ev->type);
+	ImeFramework *fw = m_framework;
+
+	switch (code) {
+	case 65537:
 		return;
-	}
-	if (code == 65588) {
-		m_framework->OnCaretMove(1);
+	case 65539:
+	case 65586:
+		fw->OnSubmit();
 		return;
-	}
-	if (code == 65589) {
-		m_framework->OnCaretMove(0);
+	case 65542:
+		fw->OnEnterKey();
 		return;
+	case 65544:
+	case 65589:
+		fw->OnCaretMove(0);
+		return;
+	case 65545:
+	case 65588:
+		fw->OnCaretMove(1);
+		return;
+	default:
+		break;
 	}
-	if (code <= 0x10000 && ImeFindPanelButton(m_panelRef, static_cast<int>(code)) != NULL)
-		m_framework->OnInsertChar(static_cast<uint16_t>(code));
+
+	if (ImeFindPanelButton(m_panelRef, code) != NULL)
+		fw->OnInsertChar(static_cast<uint16_t>(ev->type));
 }

@@ -64,21 +64,20 @@ OskJapaneseMobileUi::~OskJapaneseMobileUi()
 void OskJapaneseMobileUi::UpdateShiftVisuals()
 {
 	if (!m_numberOverlay->m_active) {
-		ImeUnitPanel *panel = (m_shift.state != 0) ? m_secondaryPanel : m_primaryPanel;
-		SwitchPanel(panel);
+		if (m_shift.state != 0)
+			SwitchPanel(m_secondaryPanel);
+		else
+			SwitchPanel(m_primaryPanel);
 	}
 
-	uint32_t shiftTexId;
-	if (m_shift.state == 5)
-		shiftTexId = 0x3C7F7530u;
-	else if (m_shift.state != 0)
-		shiftTexId = 0xE19358AFu;
-	else
-		shiftTexId = 0x9CF06C18u;
-
-	paf::intrusive_ptr<paf::graph::Surface> surf =
-		ImeResource::GetInstance()->GetTexture(shiftTexId);
-	ImeSetPanelButtonTex(m_panel, 65538, surf);
+	if (m_shift.state == 5) {
+		ImeSetPanelButtonTex(
+			m_panel, 65538, ImeResource::GetInstance()->GetTexture(0x3C7F7530u));
+	} else {
+		uint32_t shiftTexId = (m_shift.state != 0) ? 0xE19358AFu : 0x9CF06C18u;
+		ImeSetPanelButtonTex(
+			m_panel, 65538, ImeResource::GetInstance()->GetTexture(shiftTexId));
+	}
 }
 
 void OskJapaneseMobileUi::OnFocusEnable()
@@ -100,10 +99,11 @@ void OskJapaneseMobileUi::OnFocusDisable()
 
 void OskJapaneseMobileUi::OnActivate()
 {
+	ImeFrameworkInterface *fw = m_framework;
 	m_numberOverlay->CloseOverlay();
 	m_shift.state = 0;
-	m_shift.autoCapsEnabled = (m_framework->QueryState(3) != 0);
-	m_shift.UpdateAutoCaps(m_framework->GetVisible());
+	m_shift.autoCapsEnabled = fw->QueryState(3);
+	m_shift.UpdateAutoCaps(fw->GetVisible());
 	UpdateShiftVisuals();
 }
 
@@ -115,11 +115,17 @@ void OskJapaneseMobileUi::OnVisibleChanged(bool visible)
 
 int OskJapaneseMobileUi::GetLanguageName(uint16_t *buf, int maxLen)
 {
-	const MobileLangInfo *info = FindMobileLangInfo(m_lang.GetLanguageId());
+	const MobileLangInfo *info = &s_mobileLangTable[0];
+	for (uint32_t i = 0; i < 20; ++i) {
+		if (s_mobileLangTable[i].languageId == m_lang.GetLanguageId()) {
+			info = &s_mobileLangTable[i];
+			break;
+		}
+	}
 	const wchar_t *name = ImeResource::GetInstance()->GetString(info->nameStrId);
 	sce_paf_wcsncpy(reinterpret_cast<wchar_t *>(buf), name, maxLen);
 	buf[maxLen - 1] = 0;
-	return 0;
+	return 2 * (maxLen - 1);
 }
 
 int OskJapaneseMobileUi::Prepare()
@@ -204,26 +210,33 @@ void OskJapaneseMobileUi::UpdateCandidateLayout(int mode)
 void OskJapaneseMobileUi::OnKeyPress(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
-	if (code > 65545) {
-		switch (code) {
-		case 65588:
-			m_keyHandler->OnCaretMove(1);
-			break;
-		case 65589:
-			m_keyHandler->OnCaretMove(0);
-			break;
-		case 65590:
-			m_keyHandler->OnCaretMove(2);
-			break;
-		case 65591:
-			m_keyHandler->OnCaretMove(3);
-			break;
-		case 65594:
-			m_keyHandler->OnDelete();
-			break;
-		default:
-			break;
-		}
+	switch (code) {
+	case 65537:
+		m_keyHandler->OnBackspace();
+		break;
+	case 65538:
+		m_shift.CycleShift();
+		UpdateShiftVisuals();
+		break;
+	case 65544:
+	case 65589:
+		m_keyHandler->OnCaretMove(0);
+		break;
+	case 65545:
+	case 65588:
+		m_keyHandler->OnCaretMove(1);
+		break;
+	case 65590:
+		m_keyHandler->OnCaretMove(2);
+		break;
+	case 65591:
+		m_keyHandler->OnCaretMove(3);
+		break;
+	case 65594:
+		m_keyHandler->OnDelete();
+		break;
+	default:
+		break;
 	}
 }
 
@@ -231,72 +244,59 @@ void OskJapaneseMobileUi::OnKeyRelease(const ImeUnitEvent *ev)
 {
 	int code = static_cast<int>(ev->type);
 
-	if (code > 65546) {
-		if (code == 65586) {
-			m_keyHandler->OnSubmit();
-			return;
-		}
-		if (code != 65608) {
-			if (code >= 65586 && code < 65636)
-				return;
-			m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-			UpdateShiftVisuals();
-			m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
-			return;
-		}
-	} else if (code > ' ') {
-		if (code > 0x10000) {
-			switch (code) {
-			case 65537:
-			case 65544:
-			case 65545:
-			case 65546:
-				return;
-			case 65538:
-				m_shift.UpdateOnLock();
-				UpdateShiftVisuals();
-				return;
-			case 65539:
-				m_keyHandler->OnSubmit();
-				return;
-			case 65540:
-				m_keyHandler->OnAbort();
-				return;
-			case 65541:
-				return;
-			case 65542:
-				if (ev->state == 2 && m_framework->GetPreedit()->IsEmpty() &&
-				    m_framework->QueryState(0) != 0) {
-					m_keyHandler->OnSubmit();
-				} else {
-					m_keyHandler->OnEnterKey();
-				}
-				return;
-			case 65543:
-				m_numberOverlay->Toggle(0xBC3B3817u);
-				m_shift.state = 0;
-				m_shift.UpdateAutoCaps(m_framework->GetVisible());
-				if (m_panel != ((m_shift.state != 0) ? m_secondaryPanel
-								     : m_primaryPanel))
-					SwitchPanel((m_shift.state != 0) ? m_secondaryPanel
-									 : m_primaryPanel);
-				return;
-			default:
-				break;
-			}
-		}
-	} else if (code != ' ') {
-		if (code >= 65586 && code < 65636)
-			return;
-		m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
-		UpdateShiftVisuals();
-		m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
+	switch (code) {
+	case 65537:
+	case 65544:
+	case 65545:
+	case 65546:
 		return;
+	case 65538:
+		m_shift.UpdateOnLock();
+		UpdateShiftVisuals();
+		return;
+	case 65539:
+	case 65586:
+		m_keyHandler->OnSubmit();
+		return;
+	case 65540:
+		m_keyHandler->OnAbort();
+		return;
+	case 65542:
+		if (ev->state == 2 && m_framework->GetPreedit()->IsEmpty() &&
+		    m_framework->QueryState(0) != 0) {
+			m_keyHandler->OnSubmit();
+		} else {
+			m_keyHandler->OnEnterKey();
+		}
+		return;
+	case 65543:
+		m_numberOverlay->Toggle(0xBC3B3817u);
+		m_shift.state = 0;
+		m_shift.UpdateAutoCaps(m_framework->GetVisible());
+		if (m_shift.state != 0) {
+			if (m_panel == m_primaryPanel)
+				SwitchPanel(m_secondaryPanel);
+		} else {
+			if (m_panel == m_secondaryPanel)
+				SwitchPanel(m_primaryPanel);
+		}
+		return;
+	case ' ':
+	case 65608:
+		m_keyHandler->OnKeyChar(' ');
+		m_shift.ConsumeAfterChar(' ');
+		UpdateShiftVisuals();
+		return;
+	default:
+		break;
 	}
 
-	m_keyHandler->OnKeyChar(' ');
-	m_shift.ConsumeAfterChar(' ');
+	if (code >= 65586 && code < 65636)
+		return;
+
+	m_shift.ConsumeAfterChar(static_cast<uint16_t>(code));
 	UpdateShiftVisuals();
+	m_keyHandler->OnKeyChar(static_cast<uint16_t>(code));
 }
 
 bool OskJapaneseMobileUi::FilterKey(ImeKeyDesc *outDesc, const ImeKeyDesc *srcDesc)

@@ -69,25 +69,26 @@ void OskHidUi::IncrementPinDot()
 
 void OskHidUi::DecrementPinDot()
 {
-	int keyCode;
 	switch (m_digitCount) {
 	case 1:
-		keyCode = 67328;
+		ImeUpdatePanelButtonGlow(m_pinPanel, 67328,
+					 paf::intrusive_ptr<paf::graph::Surface>(), NULL, 0.0f);
 		break;
 	case 2:
-		keyCode = 67329;
+		ImeUpdatePanelButtonGlow(m_pinPanel, 67329,
+					 paf::intrusive_ptr<paf::graph::Surface>(), NULL, 0.0f);
 		break;
 	case 3:
-		keyCode = 67330;
+		ImeUpdatePanelButtonGlow(m_pinPanel, 67330,
+					 paf::intrusive_ptr<paf::graph::Surface>(), NULL, 0.0f);
 		break;
 	case 4:
-		keyCode = 67331;
+		ImeUpdatePanelButtonGlow(m_pinPanel, 67331,
+					 paf::intrusive_ptr<paf::graph::Surface>(), NULL, 0.0f);
 		break;
 	default:
 		return;
 	}
-	paf::intrusive_ptr<paf::graph::Surface> empty;
-	ImeUpdatePanelButtonGlow(m_pinPanel, keyCode, empty, NULL, 0.0f);
 	--m_digitCount;
 }
 
@@ -101,9 +102,7 @@ int OskHidUi::Prepare()
 	m_promptText->SetPos(pos);
 
 	const wchar_t *msg = ImeResource::GetInstance()->GetString(0xBAAA38F8u);
-	paf::wstring labelStr;
-	if (msg != NULL)
-		labelStr = msg;
+	paf::wstring labelStr(msg);
 	m_promptText->SetString(labelStr);
 	scePafWidgetSetFontSize(m_promptText, 28.0f, paf::graph::TextStyleAttribute_Point, 0, 0);
 	m_promptText->SetStyleAttribute(paf::graph::TextStyleAttribute_Bold, 0, 0, true);
@@ -112,15 +111,14 @@ int OskHidUi::Prepare()
 	m_promptText->SetAdjust(2, m_promptText->m_adjust_y, m_promptText->m_adjust_z);
 	paf::math::v4 size(200.0f, 40.0f, 0.0f, 1.0f);
 	m_promptText->SetSize(size, NULL, 0x10004);
-	m_promptText->Show(0xff, NULL, NULL, 0.0f);
+	m_promptText->EnableFocusEvent(false);
 
 	const int pinSlotKeyCodes[4] = { 67328, 67329, 67330, 67331 };
-	paf::intrusive_ptr<paf::graph::Surface> empty;
 	for (int i = 0; i < 4; ++i) {
 		ImeButton *dotBtn = ImeFindPanelButton(m_pinPanel, pinSlotKeyCodes[i]);
-		if (dotBtn != NULL)
-			dotBtn->Show(0xff, NULL, NULL, 0.0f);
-		ImeUpdatePanelButtonGlow(m_pinPanel, pinSlotKeyCodes[i], empty, NULL, 0.0f);
+		dotBtn->EnableFocusEvent(false);
+		ImeUpdatePanelButtonGlow(m_pinPanel, pinSlotKeyCodes[i],
+					 paf::intrusive_ptr<paf::graph::Surface>(), NULL, 0.0f);
 	}
 
 	return 0;
@@ -128,10 +126,8 @@ int OskHidUi::Prepare()
 
 void OskHidUi::Release()
 {
-	if (m_promptText != NULL) {
-		m_promptText->DestroyWidget();
-		m_promptText = NULL;
-	}
+	m_promptText->DestroyWidget();
+	m_promptText = NULL;
 	SwitchPanel(NULL);
 	if (m_pinPanel != NULL)
 		delete m_pinPanel;
@@ -142,24 +138,28 @@ void OskHidUi::BeginOpenAnimation(paf::ui::Widget *widget)
 {
 	widget->Show(0xff, NULL, NULL, 0.0f);
 	widget->KillAnim(0x1000D);
-	widget->SetMetaAlpha(0.0f);
+	widget->SetMetaAlpha(1.0f);
 	paf::math::v4 pos(0.0f, 0.0f, 0.0f, 1.0f);
 	widget->SetPos(pos);
 
-	paf::Timer *t = new (ImeGetHeap()) paf::Timer(0.0f, 0, 0, -1, NULL);
-	SpringAnimListener *listener =
-		new (ImeGetHeap()) SpringAnimListener(this, t, widget, 0, NULL);
+	SpringAnimListener *listener = new (ImeGetHeap()) SpringAnimListener(
+		this, new (ImeGetHeap()) paf::Timer(1000.0f, 0, 0, -1, NULL),
+		widget, 0, NULL);
 	widget->SetAnimListener(0x1000D, listener, 0);
 }
 
 void OskHidUi::BeginCloseAnimation(paf::ui::Widget *widget, ImeAnimFinishCallback *next)
 {
-	int phase = m_confirmed ? 2 : 1;
-	float duration = m_confirmed ? 400.0f : 200.0f;
+	int funcType = 2;
+	int phase = 1;
+	if (m_confirmed) {
+		funcType = 4;
+		phase = 2;
+	}
 	widget->KillAnim(0x1000D);
-	paf::Timer *t = new (ImeGetHeap()) paf::Timer(duration, phase * 2, 0, -1, NULL);
-	SpringAnimListener *listener =
-		new (ImeGetHeap()) SpringAnimListener(this, t, widget, phase, next);
+	SpringAnimListener *listener = new (ImeGetHeap()) SpringAnimListener(
+		this, new (ImeGetHeap()) paf::Timer(400.0f, funcType, 0, -1, NULL),
+		widget, phase, next);
 	widget->SetAnimListener(0x1000E, listener, 0);
 }
 
@@ -172,42 +172,55 @@ void OskHidUi::UpdateButtonAnim(ImeButton *btn, float t)
 	    labelTex == 0x7CE71C88u) {
 		uint32_t code = btn->m_desc.keyCode;
 		float p = 0.0f;
-		if (code == '0')
+		switch (code) {
+		case '0':
 			p = 1.5f * t;
-		else if (code >= '1' && code <= '3')
+			break;
+		case '1':
+		case '2':
+		case '3':
 			p = 1.5f * t - 0.05f;
-		else if (code >= '4' && code <= '6')
+			break;
+		case '4':
+		case '5':
+		case '6':
 			p = 1.5f * t - 0.09f;
-		else if ((code >= '7' && code <= '9') ||
-			 (code >= 0x10001 && code <= 0x10003))
+			break;
+		case '7':
+		case '8':
+		case '9':
+		case 0x10001:
+		case 0x10003:
 			p = 1.5f * t - 0.13f;
+			break;
+		default:
+			break;
+		}
 
-		int col = ((static_cast<int8_t>(btn->m_desc.flags)) % 11) % 2;
+		int col = (static_cast<int>(static_cast<uint8_t>(btn->m_desc.flags)) % 11) % 2;
 		p += static_cast<float>(col) * 0.04f;
 		if (p < 0.0f)
 			p = 0.0f;
 		if (p > 1.0f)
 			p = 1.0f;
 
-		float e = sce_paf_expf(-10.0f * p);
+		float e = sce_paf_expf(p * -10.0f);
 		float s = sce_paf_sinf((__builtin_sqrtf(p) + 0.5f) * 3.1415927f);
-		float curve = (1.0f - e) * ((s + 1.0f) * 0.5f * 0.3f + 1.0f) + (e * p) * 0.3f;
+		float oneMinusE = 1.0f - e;
+		float curve = oneMinusE * ((s + 1.0f) * 0.5f * 0.3f + 1.0f) +
+			      ((1.0f - oneMinusE) * p) * 0.3f;
 		float y = static_cast<float>(btn->m_desc.y) + curve * 100.0f - 100.0f;
 		paf::math::v4 pos(static_cast<float>(btn->m_desc.x), y, 0.0f, 1.0f);
 		widget->SetPos(pos);
-		widget->SetMetaAlpha(p);
 	} else if (labelTex == 0xBDED84DDu) {
-		float e = 1.0f - sce_paf_expf(-20.0f * t);
+		float e = 1.0f - sce_paf_expf(t * -20.0f);
 		paf::math::v4 pos(static_cast<float>(btn->m_desc.x),
 				  static_cast<float>(btn->m_desc.y) - e * 100.0f + 100.0f,
 				  0.0f, 1.0f);
 		widget->SetPos(pos);
-		if (m_promptText != NULL) {
-			paf::math::v4 pPos(0.0f, 203.0f - e * 100.0f + 100.0f, 0.0f, 1.0f);
-			m_promptText->SetPos(pPos);
-			m_promptText->SetMetaAlpha(e);
-		}
-		widget->SetMetaAlpha(e);
+		paf::math::v4 pPos(0.0f, 203.0f - e * 100.0f + 100.0f, 0.0f, 1.0f);
+		m_promptText->SetPos(pPos);
+		m_promptText->SetMetaAlpha(e);
 	} else if (labelTex == 0xB8A10D0Du) {
 		float d = t - 1.0f;
 		widget->SetMetaAlpha(__builtin_sqrtf(1.0f - d * d));
@@ -219,15 +232,19 @@ void OskHidUi::UpdateButtonScatterAnim(ImeButton *btn, float t)
 	paf::ui::Widget *widget = btn;
 	uint32_t labelTex = btn->m_desc.labelTexId;
 
-	paf::graph::DrawObj *draw = widget->GetDrawObj(0);
-	if (draw != NULL && draw->IsInherit(paf::graph::PlaneObj::DrawObjType()))
-		draw->SetVisible(false);
+	if (widget->GetDrawObj(0) != NULL &&
+	    widget->GetDrawObj(0)->IsInherit(paf::graph::PlaneObj::DrawObjType())) {
+		paf::graph::PlaneObj *draw =
+			static_cast<paf::graph::PlaneObj *>(widget->GetDrawObj(0));
+		if (draw != NULL)
+			draw->SetVisible(false);
+	}
 
-	int idx = (btn->m_desc.flags & 0xFF) % 12;
+	int idx = static_cast<int>(static_cast<uint8_t>(btn->m_desc.flags)) % 12;
 	int col = idx % 2;
 	float sign = ((idx & 1) == 0) ? 1.0f : -1.0f;
 	float dx = static_cast<float>(btn->m_desc.x) + static_cast<float>(col * 40 + 40);
-	float dy = (static_cast<float>(btn->m_desc.y) + 240.0f) + static_cast<float>(col * 10);
+	float dy = (static_cast<float>(btn->m_desc.y) - -240.0f) + static_cast<float>(col * 10);
 	int weight = idx % 3 + 1;
 
 	if (labelTex == 0xBDED84DDu) {
@@ -250,24 +267,35 @@ void OskHidUi::UpdateButtonScatterAnim(ImeButton *btn, float t)
 			0.0f, 1.0f);
 		widget->SetPos(bPos);
 	}
-	widget->SetMetaAlpha(1.0f - t);
 }
 
 void OskHidUi::UpdateButtonSlideAnim(ImeButton *btn, float t)
 {
 	paf::ui::Widget *widget = btn;
 	uint32_t labelTex = btn->m_desc.labelTexId;
+	bool moveDown = false;
+	bool isPrompt = false;
 
-	if (labelTex == 0x7CE71C88u || labelTex == 0x9A7C387Bu ||
-	    labelTex == 0xE67DAF48u) {
+	switch (labelTex) {
+	case 0x7CE71C88u:
+	case 0x9A7C387Bu:
+	case 0xE67DAF48u:
+		moveDown = true;
+	case 0xB8A10D0Du:
+		break;
+	case 0xBDED84DDu:
+		isPrompt = true;
+		break;
+	default:
+		return;
+	}
+
+	if (moveDown) {
 		paf::math::v4 pos(static_cast<float>(btn->m_desc.x),
 				  static_cast<float>(btn->m_desc.y) - t * 300.0f,
 				  0.0f, 1.0f);
 		widget->SetPos(pos);
-		widget->SetMetaAlpha(1.0f - t);
-	} else if (labelTex == 0xB8A10D0Du) {
-		widget->SetMetaAlpha(1.0f - t);
-	} else if (labelTex == 0xBDED84DDu) {
+	} else if (isPrompt) {
 		paf::math::v4 tPos(0.0f, t * 300.0f + 203.0f, 0.0f, 1.0f);
 		m_promptText->SetPos(tPos);
 		m_promptText->SetMetaAlpha(1.0f - t);
@@ -275,8 +303,8 @@ void OskHidUi::UpdateButtonSlideAnim(ImeButton *btn, float t)
 				   static_cast<float>(btn->m_desc.y) + t * 300.0f,
 				   0.0f, 1.0f);
 		widget->SetPos(bPos);
-		widget->SetMetaAlpha(1.0f - t);
 	}
+	widget->SetMetaAlpha(1.0f - t);
 }
 
 void OskHidUi::Visit(ImeButton *button, void *userData)
