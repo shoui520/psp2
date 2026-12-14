@@ -399,7 +399,7 @@ void WebIpcEvent2020::Write(WebIpcPacket *packet) const
 
 WebIpcEvent2035::WebIpcEvent2035(const WebIpcPacket *packet)
 	: WebIpcMessage(packet->m_type), m_int(packet->m_int[0]), m_bool(packet->m_bool[0]),
-	  m_text0(packet->m_text[0]), m_text1(packet->m_text[1])
+	  m_firstText(packet->m_text[0]), m_secondText(packet->m_text[1])
 {
 }
 
@@ -408,8 +408,8 @@ void WebIpcEvent2035::Write(WebIpcPacket *packet) const
 	WebIpcMessage::Write(packet);
 	packet->m_int[0] = m_int;
 	packet->m_bool[0] = m_bool;
-	CopyText(packet->m_text[0], m_text0);
-	CopyText(packet->m_text[1], m_text1);
+	CopyText(packet->m_text[0], m_firstText);
+	CopyText(packet->m_text[1], m_secondText);
 }
 
 WebIpcEvent2013::WebIpcEvent2013(const string &text)
@@ -470,8 +470,8 @@ void WebIpcEvent2015::Read(const WebIpcPacket *packet)
 
 WebIpcEvent2009::WebIpcEvent2009(const WebIpcPacket *packet)
 	: WebIpcMessage(packet->m_type), m_x(packet->m_int[0]), m_y(packet->m_int[1]),
-	  m_width(packet->m_int[2]), m_height(packet->m_int[3]), m_text0(packet->m_text[0]),
-	  m_text1(packet->m_text[1]), m_bool(packet->m_bool[0])
+	  m_width(packet->m_int[2]), m_height(packet->m_int[3]), m_firstText(packet->m_text[0]),
+	  m_secondText(packet->m_text[1]), m_bool(packet->m_bool[0])
 {
 }
 
@@ -482,8 +482,8 @@ void WebIpcEvent2009::Write(WebIpcPacket *packet) const
 	packet->m_int[1] = m_y;
 	packet->m_int[2] = m_width;
 	packet->m_int[3] = m_height;
-	CopyText(packet->m_text[0], m_text0);
-	CopyText(packet->m_text[1], m_text1);
+	CopyText(packet->m_text[0], m_firstText);
+	CopyText(packet->m_text[1], m_secondText);
 	packet->m_bool[0] = m_bool;
 }
 
@@ -506,15 +506,15 @@ void WebIpcEvent2012::Write(WebIpcPacket *packet) const
 }
 
 WebIpcEvent2021::WebIpcEvent2021(const WebIpcPacket *packet)
-	: WebIpcMessage(packet->m_type), m_text0(packet->m_text[0]), m_text1(packet->m_text[1])
+	: WebIpcMessage(packet->m_type), m_firstText(packet->m_text[0]), m_secondText(packet->m_text[1])
 {
 }
 
 void WebIpcEvent2021::Write(WebIpcPacket *packet) const
 {
 	WebIpcMessage::Write(packet);
-	CopyText(packet->m_text[0], m_text0);
-	CopyText(packet->m_text[1], m_text1);
+	CopyText(packet->m_text[0], m_firstText);
+	CopyText(packet->m_text[1], m_secondText);
 }
 
 WebIpcEvent2023::WebIpcEvent2023(const WebIpcPacket *packet)
@@ -646,15 +646,15 @@ void WebIpcEvent2027::Read(const WebIpcPacket *packet)
 	m_bool = packet->m_bool[0];
 }
 
-WebIpcEvent2025::WebIpcEvent2025(const string &text0, const string &text1, const string &user,
+WebIpcEvent2025::WebIpcEvent2025(const string &firstText, const string &secondText, const string &user,
 	const string &password)
-	: WebIpcMessage(WEB_IPC_EVENT_2025), m_text0(text0), m_text1(text1), m_user(user),
+	: WebIpcMessage(WEB_IPC_EVENT_2025), m_firstText(firstText), m_secondText(secondText), m_user(user),
 	  m_password(password), m_userLength(user.length())
 {
 }
 
 WebIpcEvent2025::WebIpcEvent2025(const WebIpcPacket *packet)
-	: WebIpcMessage(packet->m_type), m_text0(packet->m_text[0]), m_text1(packet->m_text[1]),
+	: WebIpcMessage(packet->m_type), m_firstText(packet->m_text[0]), m_secondText(packet->m_text[1]),
 	  m_userLength(packet->m_int[0]), m_accepted(packet->m_bool[0])
 {
 	string credentials(packet->m_text[2]);
@@ -674,8 +674,8 @@ void WebIpcEvent2025::SetCredentials(bool accepted, const string &user, const st
 void WebIpcEvent2025::Write(WebIpcPacket *packet) const
 {
 	WebIpcMessage::Write(packet);
-	CopyText(packet->m_text[0], m_text0);
-	CopyText(packet->m_text[1], m_text1);
+	CopyText(packet->m_text[0], m_firstText);
+	CopyText(packet->m_text[1], m_secondText);
 
 	string credentials = m_user + m_password;
 

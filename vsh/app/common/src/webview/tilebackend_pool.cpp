@@ -16,9 +16,10 @@
 
 /* a pool: its memory block, where it is and its size */
 struct TilebackendPool {
-	TilebackendPool() : m_prev(NULL), m_next(NULL), m_uid(-1), m_base(NULL), m_size(0),
-		m_reserved0(0), m_reserved1(0)
+	TilebackendPool() : m_prev(NULL), m_next(NULL), m_uid(-1), m_base(NULL), m_size(0)
 	{
+		m_reserved[0] = 0;
+		m_reserved[1] = 0;
 	}
 
 	TilebackendPool *m_prev;
@@ -27,8 +28,7 @@ struct TilebackendPool {
 	SceUID m_uid;
 	void *m_base;
 	SceSize m_size;
-	SceUInt32 m_reserved0;
-	SceUInt32 m_reserved1;
+	SceUInt32 m_reserved[2];
 };
 
 /* the pools, by name */

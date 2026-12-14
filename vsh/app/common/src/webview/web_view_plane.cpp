@@ -172,8 +172,8 @@ WebViewRenderPlane::WebViewRenderPlane(Widget *parent, WebViewViewPlane *viewPla
 {
 	inputdevice::touchscreen::DeviceInfo info;
 
-	m_reserved2[0] = 0;
-	m_reserved2[1] = 0;
+	m_reservedAfterPressCount[0] = 0;
+	m_reservedAfterPressCount[1] = 0;
 	inputdevice::touchscreen::GetDeviceInfo(0, &info);
 	m_root = parent;
 	m_rootEnv = parent->m_env;

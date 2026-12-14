@@ -247,22 +247,22 @@ int WebView::LoadData(const string &source, bool flag, const string &type)
 	return ret;
 }
 
+static inline __attribute__((always_inline)) int NavigateHistory(WebView *view, int type)
+{
+	view->Start();
+	WebIpcMessage message(type);
+
+	return WebIpc::GetInstance()->Send(&message, view->m_viewId);
+}
+
 int WebView::GoBack()
 {
-	Start();
-
-	WebIpcMessage message(WEB_IPC_GO_BACK);
-
-	return WebIpc::GetInstance()->Send(&message, m_viewId);
+	return NavigateHistory(this, WEB_IPC_GO_BACK);
 }
 
 int WebView::GoForward()
 {
-	Start();
-
-	WebIpcMessage message(WEB_IPC_GO_FORWARD);
-
-	return WebIpc::GetInstance()->Send(&message, m_viewId);
+	return NavigateHistory(this, WEB_IPC_GO_FORWARD);
 }
 
 int WebView::Reload()
@@ -1133,10 +1133,10 @@ void WebView::OnOpenWindow(const Url &url)
 	}
 }
 
-void WebView::OnEvent11(int arg0, int arg1)
+void WebView::OnEvent11(int firstValue, int secondValue)
 {
 	if (m_listener != NULL)
-		m_listener->OnEvent11(this, arg0, arg1);
+		m_listener->OnEvent11(this, firstValue, secondValue);
 }
 
 void WebView::OnEvent12(const Url &url)
@@ -1259,16 +1259,16 @@ void WebView::OnHistoryChanged(bool canGoBack, bool canGoForward)
 		m_listener->OnHistoryChanged(this, canGoBack, canGoForward);
 }
 
-void WebView::OnEvent18(int arg0, int arg1)
+void WebView::OnEvent18(int firstValue, int secondValue)
 {
 	if (m_listener != NULL)
-		m_listener->OnEvent18(this, arg0, arg1);
+		m_listener->OnEvent18(this, firstValue, secondValue);
 }
 
-void WebView::OnEvent19(int arg0, int arg1)
+void WebView::OnEvent19(int firstValue, int secondValue)
 {
 	if (m_listener != NULL)
-		m_listener->OnImeClosed(this, arg0, arg1);
+		m_listener->OnImeClosed(this, firstValue, secondValue);
 }
 
 void WebView::OnEvent20(int keycode, int down)
@@ -1587,8 +1587,8 @@ bool WebView::OnAuthRequest(WebIpcEvent2025 *message)
 		ScePafWidget_4588699E(cursor, NULL, 2, 0.0f, NULL);
 	}
 
-	MessageDialogTexts texts(string(message->m_text0.c_str()),
-		string(message->m_text1.c_str()), string(message->m_user.c_str()),
+	MessageDialogTexts texts(string(message->m_firstText.c_str()),
+		string(message->m_secondText.c_str()), string(message->m_user.c_str()),
 		string(message->m_password.c_str()));
 
 	dialog->Method14(&m_dialogParam, texts);
@@ -2367,7 +2367,7 @@ void WebView::ProcessIpcData()
 			int inputType = 0;
 			int enterLabel = 0;
 
-			ImeGetInputType(string(request->m_text1.c_str()), &inputType, &enterLabel);
+			ImeGetInputType(string(request->m_secondText.c_str()), &inputType, &enterLabel);
 			m_imeRect = math::v4((float)request->m_x, (float)request->m_y,
 				(float)request->m_width, (float)request->m_height);
 			ImeOpen(m_ime, static_cast<WebViewInputClient *>(this), inputType, enterLabel,
@@ -2446,7 +2446,7 @@ void WebView::ProcessIpcData()
 		case 0x2021: {
 			WebIpcEvent2021 *download = static_cast<WebIpcEvent2021 *>(message);
 
-			RequestDownload(download->m_text0.c_str(), download->m_text1.c_str());
+			RequestDownload(download->m_firstText.c_str(), download->m_secondText.c_str());
 			break;
 		}
 		case 0x2022:
@@ -2506,7 +2506,7 @@ void WebView::ProcessIpcData()
 			WebIpcEvent2035 *failed = static_cast<WebIpcEvent2035 *>(message);
 
 			if (!failed->m_bool)
-				OnLoadFailed(failed->m_int, common::String(failed->m_text1.c_str()));
+				OnLoadFailed(failed->m_int, common::String(failed->m_secondText.c_str()));
 			break;
 		}
 		case WEB_IPC_CREATE_PAGE_WITH_VIEW:
@@ -3580,7 +3580,7 @@ static void OnBackPressed(int32_t type, Handler *self, Event *e, void *data)
 	WebView *view = (WebView *)data;
 
 	if (view != NULL)
-		view->GoBack();
+		NavigateHistory(view, WEB_IPC_GO_BACK);
 }
 
 static void OnForwardPressed(int32_t type, Handler *self, Event *e, void *data)
@@ -3588,7 +3588,7 @@ static void OnForwardPressed(int32_t type, Handler *self, Event *e, void *data)
 	WebView *view = (WebView *)data;
 
 	if (view != NULL)
-		view->GoForward();
+		NavigateHistory(view, WEB_IPC_GO_FORWARD);
 }
 
 static void OnReloadPressed(int32_t type, Handler *self, Event *e, void *data)
@@ -4281,7 +4281,7 @@ void WebViewPageListener::OnPageTop(WebView *view, const float &top)
 {
 }
 
-void WebViewPageListener::OnSlot13()
+void WebViewPageListener::OnPageNotification()
 {
 }
 
@@ -4297,7 +4297,7 @@ void WebViewPageListener::OnCloseWindow(WebView *view)
 {
 }
 
-void WebViewPageListener::OnEvent11(WebView *view, int arg0, int arg1)
+void WebViewPageListener::OnEvent11(WebView *view, int firstValue, int secondValue)
 {
 }
 
@@ -4329,11 +4329,11 @@ void WebViewPageListener::OnHistoryChanged(WebView *view, bool canGoBack, bool c
 {
 }
 
-void WebViewPageListener::OnEvent18(WebView *view, int arg0, int arg1)
+void WebViewPageListener::OnEvent18(WebView *view, int firstValue, int secondValue)
 {
 }
 
-void WebViewPageListener::OnImeClosed(WebView *view, int arg0, int arg1)
+void WebViewPageListener::OnImeClosed(WebView *view, int firstValue, int secondValue)
 {
 }
 

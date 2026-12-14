@@ -295,7 +295,7 @@ public:
 	   (names ours) */
 	virtual void OnPagePos(WebView *view, const math::v2 &pos);
 	virtual void OnPageTop(WebView *view, const float &top);
-	virtual void OnSlot13();
+	virtual void OnPageNotification();
 	/* a long press on a link or an image: what it hit (name ours) */
 	virtual void OnContextMenu(WebView *view, const ContextMenuInfo &info);
 	/* the page asks for a new window at the URL, of the size: the view made for it, and
@@ -304,7 +304,7 @@ public:
 		WebView **window, bool *handled);
 	/* the page closed its window (webcore's closeWindow, IPC 0x2101; name ours) */
 	virtual void OnCloseWindow(WebView *view);
-	virtual void OnEvent11(WebView *view, int arg0, int arg1);
+	virtual void OnEvent11(WebView *view, int firstValue, int secondValue);
 	virtual void OnEvent12(WebView *view, const Url &url);
 	/* the page asks whether it may go to the URL: *allow, true unless the listener says no
 	   (names ours) */
@@ -318,8 +318,8 @@ public:
 	virtual void OnEvent15(WebView *view, int arg);
 	virtual void OnEvent16(WebView *view);
 	virtual void OnHistoryChanged(WebView *view, bool canGoBack, bool canGoForward);
-	virtual void OnEvent18(WebView *view, int arg0, int arg1);
-	virtual void OnImeClosed(WebView *view, int arg0, int arg1);
+	virtual void OnEvent18(WebView *view, int firstValue, int secondValue);
+	virtual void OnImeClosed(WebView *view, int firstValue, int secondValue);
 	/* the page's confirm, with its text, before its dialog opens (names ours) */
 	virtual void OnConfirm(WebView *view, const common::String &text);
 };
@@ -478,10 +478,10 @@ public:
 
 	virtual int32_t OnUpdateMultiTouch(uint32_t bitmap, uint32_t bitmap_pre, int32_t diff);
 
-	uint32_t reserved38;		/* never touched */
+	uint32_t reservedBeforeGestures;		/* never touched */
 	/* the gestures it sends: begin, move, and the three ends */
 	int32_t m_gesture[5];
-	uint32_t reserved50[2];		/* never touched */
+	uint32_t reservedAfterGestures[2];		/* never touched */
 	/* 0 until a touch is down, 1 while one is, 2 with L or R, 3 once they are let go */
 	int32_t m_state;
 	/* where the touch was pressed */
@@ -603,11 +603,11 @@ public:
 	/* a press is held on the view plane, and how many */
 	bool m_pressed;
 	int m_pressCount;
-	int m_reserved2[2];		/* only cleared */
+	int m_reservedAfterPressCount[2];		/* only cleared */
 	uint8_t reserved[20];
 	FingerPointer *m_indicator;
 	/* only released (what it holds is not known; a draw object, as the plane's) */
-	common::SharedPtr<graph::DrawObj> m_reserved3;
+	common::SharedPtr<graph::DrawObj> m_drawObject;
 	bool m_enabled;
 };
 
@@ -1103,7 +1103,7 @@ public:
 	virtual void UpdatePageRect(const math::v2 &focus);
 	/* the page opens a window at the URL: the listener makes it (name ours) */
 	virtual void OnOpenWindow(const Url &url);
-	virtual void OnEvent11(int arg0, int arg1);
+	virtual void OnEvent11(int firstValue, int secondValue);
 	virtual void OnEvent12(const Url &url);
 	virtual void OnNavigationRequest(const Url &url, int type, bool *allow);
 	/* the page asks to download the URL: told to the listener (names ours) */
@@ -1111,8 +1111,8 @@ public:
 	virtual void OnEvent15(int arg);
 	virtual void OnEvent16();
 	virtual void OnHistoryChanged(bool canGoBack, bool canGoForward);
-	virtual void OnEvent18(int arg0, int arg1);
-	virtual void OnEvent19(int arg0, int arg1);
+	virtual void OnEvent18(int firstValue, int secondValue);
+	virtual void OnEvent19(int firstValue, int secondValue);
 	/* a key the page did not take, given to the listener as a cursor direction (name ours) */
 	virtual void OnEvent20(int keycode, int down);
 
@@ -1170,7 +1170,7 @@ public:
 	WebViewDataListener *m_appListener;	/* 1120: wutil's listener */
 	/* the messages kept until the view's update reads them */
 	vector<WebIpcMessage *> m_ipcData;	/* 1124 */
-	int m_reserved1140;
+	int m_reservedBeforeLock;
 	thread::RMutex m_ipcDataLock;		/* 1144 */
 	intrusive_ptr<graph::Surface> m_surface;	/* 1176 */
 	graph::SurfacePool *m_surfacePool;	/* 1180 */
@@ -1246,7 +1246,7 @@ public:
 	bool m_cursorEnabled;			/* 1896 */
 	common::SharedPtr<inputdevice::InputListener> m_keyListener;	/* 1900 */
 	common::SharedPtr<inputdevice::InputListener> m_analogListener;	/* 1908 */
-	int m_reserved1916;
+	int m_reservedBeforeEdgeTime;
 	/* when the left stick reached its edge, for the cursor's speed (name ours) */
 	SceUInt64 m_analogEdgeTime;		/* 1920 */
 	/* the cursor's textures: the arrow and the hand, each with a second one the view switches

@@ -93,7 +93,7 @@ enum {
 /* the packet a message is written into: the view it is for, its type and the type's fields */
 struct WebIpcPacket {
 	WebIpcPacket()
-		: m_kind(WEB_IPC_KIND_SEND), m_viewId(-1), m_type(0), m_reserved2(0), m_dataSize(0)
+		: m_kind(WEB_IPC_KIND_SEND), m_viewId(-1), m_type(0), m_reservedBeforeDataSize(0), m_dataSize(0)
 	{
 		sce_paf_memset(m_text, 0, sizeof(m_text));
 		sce_paf_memset(m_float, 0, sizeof(m_float));
@@ -109,7 +109,7 @@ struct WebIpcPacket {
 	float m_float[4];
 	int m_int[4];
 	int m_reserved;			/* never written */
-	SceUInt64 m_reserved2;		/* only cleared; 8-byte aligned, as the packet */
+	SceUInt64 m_reservedBeforeDataSize;		/* only cleared; 8-byte aligned, as the packet */
 	bool m_bool[2];
 	int m_dataSize;
 	char m_data[WEB_IPC_DATA_SIZE];
@@ -665,8 +665,8 @@ public:
 	int m_y;
 	int m_width;
 	int m_height;
-	string m_text0;
-	string m_text1;
+	string m_firstText;
+	string m_secondText;
 	bool m_bool;
 };
 
@@ -766,8 +766,8 @@ public:
 
 	virtual void Write(WebIpcPacket *packet) const;
 
-	string m_text0;
-	string m_text1;
+	string m_firstText;
+	string m_secondText;
 };
 
 /* what a press on the page hit: the element's rectangle and the point, in page pixels, and
@@ -809,7 +809,7 @@ class WebIpcEvent2025 : public WebIpcMessage {	/* 0x81025598 */
 public:
 	WebIpcEvent2025(const WebIpcPacket *packet);
 	/* the reply (0x8100f922) */
-	WebIpcEvent2025(const string &text0, const string &text1, const string &user,
+	WebIpcEvent2025(const string &firstText, const string &secondText, const string &user,
 		const string &password);
 	virtual ~WebIpcEvent2025()
 	{
@@ -822,8 +822,8 @@ public:
 	void SetCredentials(bool accepted, const string &user, const string &password);
 
 	/* the two lines shown above the user name (names ours) */
-	string m_text0;
-	string m_text1;
+	string m_firstText;
+	string m_secondText;
 	/* sent as one text, split at m_userLength */
 	string m_user;
 	string m_password;
@@ -931,8 +931,8 @@ public:
 
 	int m_int;
 	bool m_bool;
-	string m_text0;
-	string m_text1;
+	string m_firstText;
+	string m_secondText;
 };
 
 class WebIpcEvent2206 : public WebIpcMessage {	/* 0x810255e0 */

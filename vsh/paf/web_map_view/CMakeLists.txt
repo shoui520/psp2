@@ -32,3 +32,8 @@ target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
 # the tile backend's GPU programs, from their Cg sources
 include("${PSP2_SRC}/vsh/paf/cg/cg.cmake")
 psp2_paf_cg(${PSP2_TARGET} ${WEBVIEW}/cg)
+set_source_files_properties(../../../sys/sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)
+# Unreferenced entry points retained by psp2ld.
+target_link_options(${PSP2_TARGET} PRIVATE
+	-Wl,--undefined=_ZN16TilebackendParamD2Ev
+	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)
