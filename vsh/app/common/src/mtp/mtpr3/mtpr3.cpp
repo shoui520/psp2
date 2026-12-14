@@ -701,6 +701,7 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 
 			SceSize sendLen = sce_paf_strlen(xmlBuf) + 1;
 			int handle;
+			bool begun = false;
 			ret = beginSetSystemSettingChecked(2, sendLen, &handle, &step);
 			if (ret == 0) {
 				SceSize sent;
@@ -708,9 +709,20 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 				ret = sendDataChecked(handle, xmlBuf, sendLen, &sent, &remaining);
 				if (ret == 0 && remaining != 0)
 					ret = MTPR3_ERROR_UNSUPPORTED_HOST;
+				begun = true;
+			} else {
+				/* how far beginSetSystemSettingChecked got */
+				switch (step) {
+				case 1:
+				case 2:
+					break;
+				case 3:
+					begun = true;
+					break;
+				}
 			}
 
-			if (ret == 0 || step == 3) {
+			if (begun) {
 				int endRet = checkHostNotBusy();
 				if (endRet == 0) {
 					endRet = s_mtpClient.EndSetSystemSetting(handle);
@@ -718,7 +730,7 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 						endRet = checkHostNotBusy();
 				}
 				if (endRet != 0)
-					ret = (ret == 0) ? endRet : ret;
+					ret = (ret != 0) ? ret : endRet;
 
 				if (ret == 0) {
 					*outVerified = true;
@@ -730,7 +742,7 @@ int SceMtpr3_4CF037DD(const Mtpr3AccountCredential *cred, bool *outVerified)
 
 			int finRet = s_mtpClient.Bgdl_81137ADE();
 			if (finRet != 0)
-				ret = (ret == 0) ? finRet : ret;
+				ret = (ret != 0) ? ret : finRet;
 		}
 	}
 
@@ -769,6 +781,7 @@ int SceMtpr3_D4B9A16E(const SceInt8 accountId[8])
 				static_cast<unsigned long long>(bigEndianId));
 
 			SceSize remainingToSend = sce_paf_strlen(xmlBuf) + 1;
+			bool begun = false;
 			ret = beginSetSystemSettingChecked(3, remainingToSend, &handle, &step);
 			if (ret == 0) {
 				const char *cursor = xmlBuf;
@@ -783,9 +796,20 @@ int SceMtpr3_D4B9A16E(const SceInt8 accountId[8])
 					if (remaining == 0)
 						break;
 				}
+				begun = true;
+			} else {
+				/* how far beginSetSystemSettingChecked got */
+				switch (step) {
+				case 1:
+				case 2:
+					break;
+				case 3:
+					begun = true;
+					break;
+				}
 			}
 
-			if (ret == 0 || step == 3) {
+			if (begun) {
 				int endRet = s_mtpClient.EndSetSystemSetting(handle);
 				if (endRet != 0)
 					ret = (endRet == MTPR3_MTP_ERROR_PROTOCOL_ABORT || ret == 0)
@@ -813,7 +837,9 @@ int SceMtpr3_B6934EC0(const Mtpr3AccountCredential *cred, int *outServerError,
 	*outServerError = -1;
 	char *xmlBuf = static_cast<char *>(sce_paf_malloc(MTPR3_XML_BUFFER_SIZE));
 	int err;
-	if (xmlBuf != NULL) {
+	if (xmlBuf == NULL) {
+		err = MTPR3_ERROR_NO_MEMORY;
+	} else {
 		err = s_mtpClient.Bgdl_81137CF0();
 		if (err == 0) {
 			waitConnected();
@@ -834,11 +860,14 @@ int SceMtpr3_B6934EC0(const Mtpr3AccountCredential *cred, int *outServerError,
 				err = s_mtpClient.BeginGetNpAccountInfo(sendLen, &handle);
 				if (err == 0) {
 					step = 3;
-					err = checkHostNotBusy();
+					int busy = checkHostNotBusy();
+					if (busy != 0)
+						err = busy;
 				}
 			}
 
 			SceSize recvSize;
+			bool begun = false;
 			if (err == 0) {
 				SceSize sent;
 				SceUInt64 remaining;
@@ -860,9 +889,20 @@ int SceMtpr3_B6934EC0(const Mtpr3AccountCredential *cred, int *outServerError,
 							err = MTPR3_ERROR_UNSUPPORTED_HOST;
 					}
 				}
+				begun = true;
+			} else {
+				/* how far the begin got */
+				switch (step) {
+				case 1:
+				case 2:
+					break;
+				case 3:
+					begun = true;
+					break;
+				}
 			}
 
-			if (step > 2) {
+			if (begun) {
 				int endRet = checkHostNotBusy();
 				if (endRet == 0) {
 					endRet = s_mtpClient.EndGetNpAccountInfo(
@@ -883,8 +923,6 @@ int SceMtpr3_B6934EC0(const Mtpr3AccountCredential *cred, int *outServerError,
 
 			s_mtpClient.Bgdl_81137ADE();
 		}
-	} else {
-		err = MTPR3_ERROR_NO_MEMORY;
 	}
 
 	if (xmlBuf != NULL)
