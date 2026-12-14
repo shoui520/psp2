@@ -25,7 +25,7 @@
 #include <widget/core/environment.h>
 #include <widget/w_camera.h>
 #include <widget/w_scene.h>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 
 using sce::Vectormath::Simd::Aos::Matrix4;
 using sce::Vectormath::Simd::Aos::Vector2;

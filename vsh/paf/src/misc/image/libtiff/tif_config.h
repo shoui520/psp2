@@ -15,8 +15,8 @@
 /* paf's C library in place of the system's (no <string.h>) */
 #include <std/stdio.h>
 #include <std/string.h>
-#include "../../../std/stdlib.h"
-#include "../../../std/math.h"
+#include "../../../std/stdc/stdlib.h"
+#include "../../../std/stdc/math.h"
 #include <std/setjmp.h>
 #include <stdlib.h>
 #include <math.h>

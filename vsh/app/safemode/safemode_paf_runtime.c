@@ -4,7 +4,7 @@
  */
 #include <stddef.h>
 #include <scetypes.h>
-#include "src/std/stdlib.h"
+#include "src/std/stdc/stdlib.h"
 #include "src/std/stdc++/atexit.h"
 #include "src/thread/mutex.h"
 

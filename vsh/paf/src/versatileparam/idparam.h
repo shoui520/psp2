@@ -1,7 +1,7 @@
 #ifndef PAF_VERSATILEPARAM_IDPARAM_H
 #define PAF_VERSATILEPARAM_IDPARAM_H
 
-#include "../std/string.h"
+#include "../std/stdc/string.h"
 
 typedef struct IDParam {
 	PafString m_id;

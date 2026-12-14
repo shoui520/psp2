@@ -20,7 +20,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	../near_common/near_db_migrator.cpp
 	${PSP2_SRC}/sys/sdk/target/src/base64/base64.c
 	${PSP2_SRC}/vsh/app/common/src/dbsetup/dbsetup.cpp
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
@@ -59,7 +59,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN11near_common17TitleAppDataMount15ReleaseInstanceEv
 	-Wl,--undefined=_ZN11near_common16logSqlWithParamsERKN3paf12basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEERKNS0_6vectorIN6dbutil5ValueENS4_ISB_EEEE
 )
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x100000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards

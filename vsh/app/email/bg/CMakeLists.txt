@@ -29,7 +29,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i32ops.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
@@ -65,7 +65,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
 )
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x20000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards

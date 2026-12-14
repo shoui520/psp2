@@ -8,14 +8,14 @@ set(PAF "${PSP2_SRC}/vsh/paf")
 set(swu_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc.c")
 configure_file("${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c" "${swu_dlmalloc_source}" COPYONLY)
 execute_process(COMMAND patch -s "${swu_dlmalloc_source}"
-	"${PAF}/src/memory/dlmalloc_sce_0996.patch"
+	"${PAF}/src/misc/allocator/dlmalloc/dlmalloc_sce_0996.patch"
 	RESULT_VARIABLE swu_patch_result ERROR_VARIABLE swu_patch_error)
 if(NOT swu_patch_result EQUAL 0)
 	message(FATAL_ERROR "psp2swu dlmalloc patch failed: ${swu_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 	"${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c"
-	"${PAF}/src/memory/dlmalloc_sce_0996.patch")
+	"${PAF}/src/misc/allocator/dlmalloc/dlmalloc_sce_0996.patch")
 
 # FreeType 2.4.3 with Sony's SCE patch plus 2014 inline overrides (keeps Sony's 2014
 # TT_RunIns / fttrigon / ftraster / psaux / pshinter function boundaries).
@@ -260,12 +260,12 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	# 2014 PAF static library
 	${PAF}/src/avout/sound.cpp
 	${PAF}/src/avout/wave.c
-	${PAF}/src/buffer/buffer.cpp
-	${PAF}/src/file/bufferedfile.cpp
-	${PAF}/src/file/localfile.cpp
-	${PAF}/src/file/localfile_platform.cpp
-	${PAF}/src/file/memfile.cpp
-	${PAF}/src/file/openurl.cpp
+	${PAF}/src/misc/buffer/buffer.cpp
+	${PAF}/src/misc/file/bufferedfile.cpp
+	${PAF}/src/misc/file/localfile.cpp
+	${PAF}/src/misc/file/localfile_platform.cpp
+	${PAF}/src/misc/file/memfile.cpp
+	${PAF}/src/misc/file/openurl.cpp
 	${PAF}/src/misc/image/image/image.cpp
 	${PAF}/src/misc/image/image/image_filter.cpp
 	${PAF}/src/misc/image/image/image_array.cpp
@@ -308,14 +308,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${swu_zlib_INFFAST}
 	${swu_squish_SOURCES}
 	${swu_tiff_CODECS}
-	${PAF}/src/inputdevice/inputdevice.cpp
-	${PAF}/src/file/httpfile.cpp
-	${PAF}/src/file/httpfile_reader.cpp
-	${PAF}/src/file/httpfile_range_reader.cpp
-	${PAF}/src/file/error.c
-	${PAF}/src/compress/compress.cpp
-	${PAF}/src/datetime/datetime.cpp
-	${PAF}/src/rtc/rtc.cpp
+	${PAF}/src/misc/inputdevice/inputdevice.cpp
+	${PAF}/src/misc/file/httpfile.cpp
+	${PAF}/src/misc/file/httpfile_reader.cpp
+	${PAF}/src/misc/file/httpfile_range_reader.cpp
+	${PAF}/src/misc/file/error.c
+	${PAF}/src/misc/compress/compress.cpp
+	${PAF}/src/misc/datetime/datetime.cpp
+	${PAF}/src/misc/datetime/rtc.cpp
 	${PAF}/src/thread/callqueue.cpp
 	${PAF}/src/thread/cond.cpp
 	${PAF}/src/thread/mutex.cpp
@@ -327,17 +327,17 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/src/thread/synccall.cpp
 	${PAF}/src/thread/thread.cpp
 	${PAF}/src/thread/thread_id_cache.cpp
-	${PAF}/src/framework.cpp
+	${PAF}/src/toplevel/framework.cpp
 	${PAF}/src/common/call_list.c
 	${PAF}/src/common/main_thread_call_list.c
 	${PAF}/src/common/main_thread_call.c
 	${PAF}/src/common/char_encoding.cpp
 	${PAF}/src/common/string_util.cpp
 	${PAF}/src/common/transition.cpp
-	${PAF}/src/graphics/debug/keyboard.cpp
-	${PAF}/src/graphics/debug/mouse.cpp
-	${PAF}/src/url/uri.c
-	${PAF}/src/template_cache.cpp
+	${PAF}/src/debug_gui/keyboard.cpp
+	${PAF}/src/debug_gui/mouse.cpp
+	${PAF}/src/misc/url/uri.c
+	${PAF}/src/toplevel/template_cache.cpp
 	${PAF}/src/graphics/camera_target.cpp
 	${PAF}/src/common/resource_hooks.c
 	${PAF}/src/common/frame_count.c
@@ -352,47 +352,47 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/src/common/shared_string.cpp
 	${PAF}/src/common/shared_ptr.c
 	${PAF}/src/job/job.cpp
-	${PAF}/src/math/matrix.cpp
-	${PAF}/src/math/quaternion.cpp
-	${PAF}/src/math/rect.cpp
-	${PAF}/src/math/math.cpp
-	${PAF}/src/cache/cache_job_runner.cpp
+	${PAF}/src/math/ngp/matrix.cpp
+	${PAF}/src/math/ngp/quaternion.cpp
+	${PAF}/src/math/ngp/rect.cpp
+	${PAF}/src/math/ngp/math.cpp
+	${PAF}/src/misc/cache/cache_job_runner.cpp
 	${swu_gif_SOURCES}
 	${swu_tiff_SOURCES}
 	${swu_squish_API}
-	${PAF}/src/cache/cache_base.cpp
-	${PAF}/src/cache/cache_image.cpp
-	${PAF}/src/cache/cache_manager.cpp
-	${PAF}/src/cache/cache_manager_impl.cpp
+	${PAF}/src/misc/cache/cache_base.cpp
+	${PAF}/src/misc/cache/cache_image.cpp
+	${PAF}/src/misc/cache/cache_manager.cpp
+	${PAF}/src/misc/cache/cache_manager_impl.cpp
 	${PAF}/src/common/encoded_string.cpp
-	${PAF}/src/inputdevice/gesturelistener.cpp
-	${PAF}/src/inputdevice/motionsensor/motionsensor.cpp
-	${PAF}/src/inputdevice/pad/pad.cpp
-	${PAF}/src/inputdevice/touchscreen/touchscreen.cpp
-	${PAF}/src/inputdevice/btrm/btrm.cpp
-	${PAF}/src/module/module.cpp
-	${PAF}/src/module/module_impl.cpp
-	${PAF}/src/timer/timer.cpp
-	${PAF}/src/timer/timerlistener.cpp
-	${PAF}/src/timer/timerlistenerlist.cpp
-	${PAF}/src/timer/timerqueue.cpp
-	${PAF}/src/timer/get_time.cpp
-	${PAF}/src/url/url.cpp
-	${PAF}/src/std/math.c
-	${PAF}/src/std/basic_string.cpp
+	${PAF}/src/misc/inputdevice/gesturelistener.cpp
+	${PAF}/src/misc/inputdevice/motionsensor/motionsensor.cpp
+	${PAF}/src/misc/inputdevice/pad/pad.cpp
+	${PAF}/src/misc/inputdevice/touchscreen/touchscreen.cpp
+	${PAF}/src/misc/inputdevice/btrm/btrm.cpp
+	${PAF}/src/misc/module/module.cpp
+	${PAF}/src/misc/module/module_impl.cpp
+	${PAF}/src/misc/timer/timer.cpp
+	${PAF}/src/misc/timer/timerlistener.cpp
+	${PAF}/src/misc/timer/timerlistenerlist.cpp
+	${PAF}/src/misc/timer/timerqueue.cpp
+	${PAF}/src/misc/timer/get_time.cpp
+	${PAF}/src/misc/url/url.cpp
+	${PAF}/src/std/stdc/math.c
+	${PAF}/src/std/stdc++/basic_string.cpp
 	${PAF}/src/common/view.cpp
-	${PAF}/src/plugin.cpp
+	${PAF}/src/toplevel/plugin.cpp
 	${PAF}/src/versatileparam/idparam.cpp
 	${PAF}/src/versatileparam/resourceparam.cpp
 	${PAF}/src/versatileparam/versatileparam.cpp
 	${PAF}/src/versatileparam/visualparam.cpp
-	${PAF}/src/cxml/cxml.c
-	${PAF}/src/cxml/document.c
-	${PAF}/src/cxml/attribute.c
-	${PAF}/src/cxml/util.c
-	${PAF}/src/cxml/file.c
-	${PAF}/src/resource/resource_obj.cpp
-	${PAF}/src/resource/resource_obj_table.cpp
+	${PAF}/src/resource/cxml/cxml.c
+	${PAF}/src/resource/cxml/document.c
+	${PAF}/src/resource/cxml/attribute.c
+	${PAF}/src/resource/cxml/util.c
+	${PAF}/src/resource/cxml/file.c
+	${PAF}/src/resource/resource/resource_obj.cpp
+	${PAF}/src/resource/resource/resource_obj_table.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture_gen.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture_load.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_arl_frontend.cpp
@@ -429,34 +429,34 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/src/graphics/text/text_surface_cache.cpp
 	${PAF}/src/graphics/text/text_thread.cpp
 	${PAF}/src/graphics/text/text_util.cpp
-	${PAF}/src/graphics/effects/param.cpp
+	${PAF}/src/graphics/drawobj/param.cpp
 	${PAF}/src/graphics/camera.cpp
 	${PAF}/src/graphics/renderer.cpp
-	${PAF}/src/graphics/effects/fft_wave.cpp
-	${PAF}/src/graphics/effects/fft_wave_surface.cpp
-	${PAF}/src/graphics/effects/wave_renderer.cpp
-	${PAF}/src/graphics/effects/panel_renderer.cpp
-	${PAF}/src/graphics/effects/page_turn_renderer.cpp
-	${PAF}/src/graphics/effects/earth_renderer.cpp
-	${PAF}/src/graphics/effects/particles_param.cpp
-	${PAF}/src/graphics/effects/particles.cpp
-	${PAF}/src/graphics/effects/particles_emitter.cpp
-	${PAF}/src/graphics/effects/particles_pattern1.cpp
-	${PAF}/src/graphics/effects/particles_pattern2.cpp
-	${PAF}/src/graphics/effects/env_auto.cpp
-	${PAF}/src/graphics/effects/probe_background.cpp
-	${PAF}/src/graphics/effects/env_probe.cpp
-	${PAF}/src/graphics/effects/effect_unused.cpp
-	${PAF}/src/graphics/effects/effect_globals.cpp
-	${PAF}/src/graphics/effects/screen_copy.cpp
-	${PAF}/src/graphics/effects/wave_switch.cpp
+	${PAF}/src/graphics/drawobj/fft_wave.cpp
+	${PAF}/src/graphics/drawobj/fft_wave_surface.cpp
+	${PAF}/src/graphics/drawobj/wave_renderer.cpp
+	${PAF}/src/graphics/drawobj/panel_renderer.cpp
+	${PAF}/src/graphics/drawobj/page_turn_renderer.cpp
+	${PAF}/src/graphics/drawobj/earth_renderer.cpp
+	${PAF}/src/graphics/drawobj/particles_param.cpp
+	${PAF}/src/graphics/drawobj/particles.cpp
+	${PAF}/src/graphics/drawobj/particles_emitter.cpp
+	${PAF}/src/graphics/drawobj/particles_pattern1.cpp
+	${PAF}/src/graphics/drawobj/particles_pattern2.cpp
+	${PAF}/src/graphics/drawobj/env_auto.cpp
+	${PAF}/src/graphics/drawobj/probe_background.cpp
+	${PAF}/src/graphics/drawobj/env_probe.cpp
+	${PAF}/src/graphics/drawobj/effect_unused.cpp
+	${PAF}/src/graphics/drawobj/effect_globals.cpp
+	${PAF}/src/graphics/drawobj/screen_copy.cpp
+	${PAF}/src/graphics/drawobj/wave_switch.cpp
 	${PAF}/src/graphics/drawobj/panel_obj_list.cpp
 	${PAF}/src/graphics/drawobj/map_obj_list.cpp
 	${PAF}/src/graphics/drawobj/map_obj.cpp
 	${PAF}/src/graphics/drawobj/web_blit_list.cpp
 	${PAF}/src/graphics/drawobj/web_obj.cpp
 	${PAF}/src/graphics/drawobj/web_bg_obj.cpp
-	${PAF}/src/graphics/effects/custom_trail.cpp
+	${PAF}/src/graphics/drawobj/custom_trail.cpp
 	${PAF}/src/graphics/drawobj/drawobj_factory.cpp
 	${PAF}/src/widget/w_appicon2d.cpp
 	${PAF}/src/widget/w_appicon_base.cpp
@@ -503,20 +503,20 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/src/widget/w_sliding_drawer.cpp
 	${PAF}/src/widget/w_speech_balloon.cpp
 	${PAF}/src/widget/w_spin_base.cpp
-	${PAF}/src/widget/map_core.cpp
-	${PAF}/src/widget/map_canvas.cpp
+	${PAF}/src/mapcore/map_core.cpp
+	${PAF}/src/mapcore/map_canvas.cpp
 	${PAF}/src/widget/js_document.cpp
-	${PAF}/src/widget/web_rect.cpp
-	${PAF}/src/widget/web_renderer.cpp
-	${PAF}/src/widget/web_controller.cpp
+	${PAF}/src/webcore/web_rect.cpp
+	${PAF}/src/webcore/web_renderer.cpp
+	${PAF}/src/webcore/web_controller.cpp
 	${PAF}/src/widget/w_webview_base.cpp
-	${PAF}/src/widget/map_bg_loader.cpp
-	${PAF}/src/widget/web_context_menu_info.cpp
+	${PAF}/src/mapcore/map_bg_loader.cpp
+	${PAF}/src/webcore/web_context_menu_info.cpp
 	${PAF}/src/widget/w_document_widget.cpp
-	${PAF}/src/widget/web_core.cpp
+	${PAF}/src/webcore/web_core.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_default_textures.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_framebuffer_object.cpp
-	${PAF}/src/graphics/effects/fft.cpp
+	${PAF}/src/graphics/drawobj/fft.cpp
 	${PAF}/src/graphics/drawobj/default_shader.cpp
 	${PAF}/src/graphics/surface/texture_format.cpp
 	${PAF}/src/graphics/text/font_rasterizer_image.cpp
@@ -524,14 +524,14 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/src/graphics/text/font_rasterizer_pvf.cpp
 	${PAF}/src/graphics/text/glyph_metrics.cpp
 	${PAF}/src/graphics/text/fontcache.c
-	${PAF}/src/graphics/effects/blur.cpp
-	${PAF}/src/graphics/effects/cube_map.cpp
-	${PAF}/src/graphics/effects/depth_of_field.cpp
-	${PAF}/src/graphics/effects/texture_ops.cpp
-	${PAF}/src/graphics/effects/skydome.cpp
+	${PAF}/src/graphics/drawobj/blur.cpp
+	${PAF}/src/graphics/drawobj/cube_map.cpp
+	${PAF}/src/graphics/drawobj/depth_of_field.cpp
+	${PAF}/src/graphics/drawobj/texture_ops.cpp
+	${PAF}/src/graphics/drawobj/skydome.cpp
 	${PAF}/src/widget/text_box_edit_menu.cpp
 	${PAF}/src/widget/text_box_ime_listener.cpp
-	${PAF}/src/widget/web_ime_listener.cpp
+	${PAF}/src/webcore/web_ime_listener.cpp
 	${PAF}/src/widget/gesture_drag_ratio.cpp
 	${PAF}/src/widget/gesture_drag_ratio_touch.cpp
 	${PAF}/src/widget/gesture_drag.cpp
@@ -548,30 +548,30 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PAF}/src/widget/core/screen.cpp
 	${PAF}/src/widget/core/layouter.cpp
 	${PAF}/src/widget/state.c
-	${PAF}/src/hash/sha1.c
-	${PAF}/src/std/static_runtime.c
-	${PAF}/src/std/new.c
+	${PAF}/src/misc/hash/sha1.c
+	${PAF}/src/std/stdc/static_runtime.c
+	${PAF}/src/std/stdc++/new.c
 	${PAF}/src/std/stdc++/atexit.c
 	${PAF}/src/std/stdc++/guard.c
 	${PAF}/src/std/stdc++/paf_crt_mgr.c
-	${PAF}/src/std/ctype.c
-	${PAF}/src/std/stdlib.c
-	${PAF}/src/std/sort.c
-	${PAF}/src/std/setjmp_abi.S
-	${PAF}/src/std/fill.c
-	${PAF}/src/std/mem_neon.S
-	${PAF}/src/std/stdio.c
-	${PAF}/src/std/global_heap.c
-	${PAF}/src/memory/heap_allocator.cpp
-	${PAF}/src/memory/range_allocator.cpp
-	${PAF}/src/memory/pool_allocator.cpp
+	${PAF}/src/std/stdc/ctype.c
+	${PAF}/src/std/stdc/stdlib.c
+	${PAF}/src/std/stdc/sort.c
+	${PAF}/src/std/stdc/setjmp_abi.S
+	${PAF}/src/std/stdc/fill.c
+	${PAF}/src/std/stdc/mem_neon.S
+	${PAF}/src/std/stdc/stdio.c
+	${PAF}/src/std/stdc/global_heap.c
+	${PAF}/src/misc/allocator/heap_allocator.cpp
+	${PAF}/src/misc/allocator/range_allocator.cpp
+	${PAF}/src/misc/allocator/pool_allocator.cpp
 	${swu_dlmalloc_source}
-	${PAF}/src/std/string.c
-	${PAF}/src/std/memory.c
-	${PAF}/src/std/printf.c
-	${PAF}/src/std/format.c
-	${PAF}/src/std/wprintf.c
-	${PAF}/src/std/wformat.c
+	${PAF}/src/std/stdc/string.c
+	${PAF}/src/std/stdc/memory.c
+	${PAF}/src/std/stdc/printf.c
+	${PAF}/src/std/stdc/format.c
+	${PAF}/src/std/stdc/wprintf.c
+	${PAF}/src/std/stdc/wformat.c
 	${PAF}/cg/programs_2014.S
 
 	# SDK & runtime libraries: libsnc, deflt, aes, sha256, sha1, libsas, libgcc, libpvf, libSceFt2, stubs
@@ -691,8 +691,8 @@ set_source_files_properties(
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/deflt/deflate.S PROPERTIES
 	COMPILE_DEFINITIONS "PSP2_COMPILER_GCC48;SCE_DEFLT_2014;DEFLATE_MEMCPY=sceClibMemcpy")
 set_source_files_properties(
-	${PAF}/src/std/setjmp_abi.S
-	${PAF}/src/std/mem_neon.S
+	${PAF}/src/std/stdc/setjmp_abi.S
+	${PAF}/src/std/stdc/mem_neon.S
 	${PSP2_SRC}/sys/sdk/target/src/deflt/crc.S PROPERTIES
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48)
 set_property(SOURCE
@@ -745,40 +745,40 @@ set_source_files_properties(${PSP2_PAF_ZLIB_UPSTREAM}/zutil.c PROPERTIES
 set_source_files_properties("${swu_dlmalloc_source}" PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=21)
 
 set_source_files_properties(
-	${PAF}/src/buffer/buffer.cpp ${PAF}/src/cache/cache_base.cpp
-	${PAF}/src/cache/cache_manager.cpp ${PAF}/src/cache/cache_manager_impl.cpp
-	${PAF}/src/cache/cache_job_runner.cpp
-	${PAF}/src/file/bufferedfile.cpp ${PAF}/src/job/job.cpp
-	${PAF}/src/math/matrix.cpp ${PAF}/src/math/rect.cpp
-	${PAF}/src/memory/heap_allocator.cpp ${PAF}/src/memory/range_allocator.cpp
-	${PAF}/src/memory/pool_allocator.cpp
+	${PAF}/src/misc/buffer/buffer.cpp ${PAF}/src/misc/cache/cache_base.cpp
+	${PAF}/src/misc/cache/cache_manager.cpp ${PAF}/src/misc/cache/cache_manager_impl.cpp
+	${PAF}/src/misc/cache/cache_job_runner.cpp
+	${PAF}/src/misc/file/bufferedfile.cpp ${PAF}/src/job/job.cpp
+	${PAF}/src/math/ngp/matrix.cpp ${PAF}/src/math/ngp/rect.cpp
+	${PAF}/src/misc/allocator/heap_allocator.cpp ${PAF}/src/misc/allocator/range_allocator.cpp
+	${PAF}/src/misc/allocator/pool_allocator.cpp
 	${PAF}/src/thread/callqueue.cpp ${PAF}/src/thread/cond.cpp ${PAF}/src/thread/mutex.cpp
 	${PAF}/src/thread/priority.cpp ${PAF}/src/thread/rmutex.cpp ${PAF}/src/thread/rwlock.cpp
 	${PAF}/src/thread/semaphore.cpp ${PAF}/src/thread/sleep.cpp ${PAF}/src/thread/synccall.cpp
 	${PAF}/src/thread/thread.cpp ${PAF}/src/thread/thread_id_cache.cpp
-	${PAF}/src/file/httpfile.cpp ${PAF}/src/file/httpfile_reader.cpp
-	${PAF}/src/file/httpfile_range_reader.cpp ${PAF}/src/file/localfile.cpp
-	${PAF}/src/file/localfile_platform.cpp ${PAF}/src/file/memfile.cpp
-	${PAF}/src/file/openurl.cpp
-	${PAF}/src/inputdevice/gesturelistener.cpp
-	${PAF}/src/inputdevice/motionsensor/motionsensor.cpp
-	${PAF}/src/inputdevice/pad/pad.cpp ${PAF}/src/inputdevice/touchscreen/touchscreen.cpp
-	${PAF}/src/inputdevice/btrm/btrm.cpp
-	${PAF}/src/module/module.cpp
-	${PAF}/src/timer/timerlistener.cpp ${PAF}/src/timer/timerlistenerlist.cpp
-	${PAF}/src/timer/get_time.cpp ${PAF}/src/url/url.cpp ${PAF}/src/rtc/rtc.cpp
-	${PAF}/src/framework.cpp ${PAF}/src/plugin.cpp
+	${PAF}/src/misc/file/httpfile.cpp ${PAF}/src/misc/file/httpfile_reader.cpp
+	${PAF}/src/misc/file/httpfile_range_reader.cpp ${PAF}/src/misc/file/localfile.cpp
+	${PAF}/src/misc/file/localfile_platform.cpp ${PAF}/src/misc/file/memfile.cpp
+	${PAF}/src/misc/file/openurl.cpp
+	${PAF}/src/misc/inputdevice/gesturelistener.cpp
+	${PAF}/src/misc/inputdevice/motionsensor/motionsensor.cpp
+	${PAF}/src/misc/inputdevice/pad/pad.cpp ${PAF}/src/misc/inputdevice/touchscreen/touchscreen.cpp
+	${PAF}/src/misc/inputdevice/btrm/btrm.cpp
+	${PAF}/src/misc/module/module.cpp
+	${PAF}/src/misc/timer/timerlistener.cpp ${PAF}/src/misc/timer/timerlistenerlist.cpp
+	${PAF}/src/misc/timer/get_time.cpp ${PAF}/src/misc/url/url.cpp ${PAF}/src/misc/datetime/rtc.cpp
+	${PAF}/src/toplevel/framework.cpp ${PAF}/src/toplevel/plugin.cpp
 	${PAF}/src/versatileparam/resourceparam.cpp ${PAF}/src/versatileparam/versatileparam.cpp
 	${PAF}/src/versatileparam/visualparam.cpp
-	${PAF}/src/resource/resource_obj.cpp ${PAF}/src/resource/resource_obj_table.cpp
-	${PAF}/src/graphics/debug/keyboard.cpp ${PAF}/src/graphics/debug/mouse.cpp
+	${PAF}/src/resource/resource/resource_obj.cpp ${PAF}/src/resource/resource/resource_obj_table.cpp
+	${PAF}/src/debug_gui/keyboard.cpp ${PAF}/src/debug_gui/mouse.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_scene_stack.cpp ${PAF}/src/graphics/arl/gxm/gxm_surface.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture.cpp ${PAF}/src/graphics/arl/gxm/gxm_texture_gen.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture_load.cpp ${PAF}/src/graphics/arl/gxm/gxm_arl_frontend.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_clear.cpp ${PAF}/src/graphics/arl/gxm/gxm_framebuffer_copy.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_vertex_array.cpp ${PAF}/src/graphics/arl/gxm/gxm_vertex_array_spec.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_default_textures.cpp ${PAF}/src/graphics/arl/gxm/gxm_framebuffer_object.cpp
-	${PAF}/src/graphics/effects/fft.cpp ${PAF}/src/graphics/effects/texture_ops.cpp
+	${PAF}/src/graphics/drawobj/fft.cpp ${PAF}/src/graphics/drawobj/texture_ops.cpp
 	${PAF}/src/graphics/drawobj/default_shader.cpp ${PAF}/src/graphics/surface/texture_format.cpp
 	${PAF}/src/graphics/text/attributed_string.cpp ${PAF}/src/graphics/text/text_init.cpp
 	${PAF}/src/graphics/text/font_rasterizer_image.cpp ${PAF}/src/graphics/text/font_rasterizer.cpp
@@ -817,23 +817,23 @@ set_source_files_properties(
 	${PAF}/src/graphics/drawobj/web_blit_list.cpp ${PAF}/src/graphics/drawobj/web_obj.cpp
 	${PAF}/src/graphics/drawobj/web_bg_obj.cpp
 	${PAF}/src/widget/w_mapview.cpp ${PAF}/src/widget/w_webview.cpp
-	${PAF}/src/widget/map_canvas.cpp
-	${PAF}/src/widget/web_rect.cpp
-	${PAF}/src/widget/web_controller.cpp
-	${PAF}/src/widget/w_webview_base.cpp ${PAF}/src/widget/map_bg_loader.cpp
-	${PAF}/src/widget/web_context_menu_info.cpp
-	${PAF}/src/widget/web_core.cpp
+	${PAF}/src/mapcore/map_canvas.cpp
+	${PAF}/src/webcore/web_rect.cpp
+	${PAF}/src/webcore/web_controller.cpp
+	${PAF}/src/widget/w_webview_base.cpp ${PAF}/src/mapcore/map_bg_loader.cpp
+	${PAF}/src/webcore/web_context_menu_info.cpp
+	${PAF}/src/webcore/web_core.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 set_source_files_properties(${PAF}/src/widget/text_box_ime_listener.cpp PROPERTIES
 	COMPILE_DEFINITIONS SCE_PSP2_SDK_VERSION=0x00996100)
 set_source_files_properties(${PAF}/src/widget/gesture_drag.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=50)
 set_source_files_properties(${PAF}/src/widget/w_list_view.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=25)
-set_source_files_properties(${PAF}/src/cache/cache_image.cpp ${PAF}/src/timer/timerqueue.cpp
+set_source_files_properties(${PAF}/src/misc/cache/cache_image.cpp ${PAF}/src/misc/timer/timerqueue.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
 set_source_files_properties(${PAF}/src/graphics/surface/surface_screen.cpp
 	${PAF}/src/common/string_util.cpp ${PAF}/src/graphics/text/fontcache.c
-	${PAF}/src/graphics/effects/custom_trail.cpp
+	${PAF}/src/graphics/drawobj/custom_trail.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=12)
 set_source_files_properties(${PAF}/src/graphics/text/text_graphics.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=8)
@@ -841,11 +841,11 @@ set_source_files_properties(${PAF}/src/graphics/text/text_queue.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=20)
 set_property(SOURCE
 	${PAF}/src/job/job.cpp
-	${PAF}/src/inputdevice/inputdevice.cpp
+	${PAF}/src/misc/inputdevice/inputdevice.cpp
 	${PAF}/src/graphics/text/text_queue.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_ERASE)
 set_property(SOURCE
-	${PAF}/src/resource/resource_obj.cpp
+	${PAF}/src/resource/resource/resource_obj.cpp
 	${PAF}/src/graphics/graphmem/graphmem.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_PUSH_BACK)
 set_property(SOURCE
@@ -856,18 +856,18 @@ set_property(SOURCE
 	${PSP2_SRC}/vsh/app/common/src/page_wizard/page_base.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_LIST_NOINLINE_COPY)
 set_property(SOURCE
-	${PAF}/src/plugin.cpp
+	${PAF}/src/toplevel/plugin.cpp
 	${PAF}/src/versatileparam/visualparam.cpp
-	${PAF}/src/resource/resource_obj.cpp
+	${PAF}/src/resource/resource/resource_obj.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_MAP_NOINLINE_INDEX)
 set_property(SOURCE
-	${PAF}/src/graphics/effects/wave_renderer.cpp
+	${PAF}/src/graphics/drawobj/wave_renderer.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_STRING_NOINLINE_CTOR_CSTR)
 set_property(SOURCE
 	${PAF}/src/widget/w_directbar.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_STRING_NOINLINE_FIND)
 set_property(SOURCE
-	${PAF}/src/graphics/effects/particles_pattern2.cpp
+	${PAF}/src/graphics/drawobj/particles_pattern2.cpp
 	APPEND PROPERTY COMPILE_DEFINITIONS PAF_DRAWLAYER_NOINLINE_PUSH)
 set_property(SOURCE
 	${PAF}/src/graphics/text/text_graphics.cpp
@@ -878,9 +878,9 @@ set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/page_wizard/page_wiza
 set_source_files_properties(${PAF}/src/graphics/text/text_layout.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_shader.cpp ${PAF}/src/common/property_list.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=24)
-set_source_files_properties(${PAF}/src/timer/timer.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=29)
+set_source_files_properties(${PAF}/src/misc/timer/timer.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=29)
 set_source_files_properties(${PAF}/src/graphics/text/text_style.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=32)
 set_source_files_properties(
-	${PAF}/src/widget/map_core.cpp
+	${PAF}/src/mapcore/map_core.cpp
 	${PAF}/src/widget/js_document.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=0)

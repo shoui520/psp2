@@ -14,7 +14,7 @@
 #include <timer/timer.h>
 #include <versatileparam/idparam.h>
 #include <std/vector>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 #include "../paf_types.h"
 
 namespace paf {

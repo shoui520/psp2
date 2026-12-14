@@ -9,7 +9,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/setjmp.h>
-#include "../../../std/math.h"
+#include "../../../std/stdc/math.h"
 
 #define PNG_NO_CONSOLE_IO
 #define PNG_NO_STDIO

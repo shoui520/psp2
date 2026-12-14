@@ -1,6 +1,6 @@
 #include "atexit.h"
 #include "paf_crt_mgr.h"
-#include "../stdlib.h"
+#include "../stdc/stdlib.h"
 #include <stddef.h>
 
 typedef struct PafAtexitEntry {

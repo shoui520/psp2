@@ -67,7 +67,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/MBCS/Mbcs_FromUCS4.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/SBCS/ces_sbcs_profile.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/JIS/jis2004_FromUcs.c
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
@@ -106,7 +106,7 @@ set_source_files_properties(
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/JIS/jis2004_row16_84.c
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=400
 )
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x200000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards

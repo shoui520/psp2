@@ -1,9 +1,9 @@
 #ifndef PAF_JOB_JOB_H
 #define PAF_JOB_JOB_H
 
-#include "../std/string.h"
+#include "../std/stdc/string.h"
 #include <sce_atomic.h>
-#include "../std/new.h"
+#include "../std/stdc++/new.h"
 
 typedef struct JobItem JobItem;
 typedef struct JobQueue JobQueue;

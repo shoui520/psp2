@@ -13,7 +13,7 @@
 #include <math/ngp/quaternion.h>
 #include <math/ngp/v2.h>
 #include <math/ngp/v4.h>
-#include <src/std/math.h>
+#include <src/std/stdc/math.h>
 
 namespace paf {
 namespace graph {

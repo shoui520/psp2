@@ -2,7 +2,7 @@
 #define PAF_THREAD_CALLQUEUE_H
 
 #include "mutex.h"
-#include "../std/string.h"
+#include "../std/stdc/string.h"
 
 typedef void (*CallQueueFunction)(void *userdata);
 

@@ -30,7 +30,7 @@
 #include <std/string.h>
 #include <std/vector>
 #include <src/common/frame_count.h>
-#include <src/std/math.h>
+#include <src/std/stdc/math.h>
 
 extern "C" {
 int sceGxmVshInitialize(const SceGxmInitializeParams *params);

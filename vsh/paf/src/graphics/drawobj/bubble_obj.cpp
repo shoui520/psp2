@@ -13,7 +13,7 @@
 #include <math/ngp/matrix.h>
 #include <graphics/surface/surface.h>
 #include <math/ngp/quaternion.h>
-#include "../../std/math.h"
+#include "../../std/stdc/math.h"
 
 namespace paf {
 namespace graph {

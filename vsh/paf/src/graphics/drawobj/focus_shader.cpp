@@ -21,7 +21,7 @@
 #include <std/string.h>
 #include <math/ngp/matrix.h>
 #include <math/ngp/v4.h>
-#include "../../std/math.h"
+#include "../../std/stdc/math.h"
 
 namespace paf {
 namespace graph {

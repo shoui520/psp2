@@ -1,6 +1,6 @@
 /* Callback dispatch, including removal of the callback being dispatched. */
 #include "call_list.h"
-#include "../std/new.h"
+#include "../std/stdc++/new.h"
 
 /* SNC's placement-new overload: the size is ignored, the address is returned. */
 #define PafPlacementNew _ZnwjPv

@@ -25,7 +25,7 @@
 #include <system/system.h>
 #include <thread/thread.h>
 #include "../../paf_types.h"
-#include "../../std/math.h"
+#include "../../std/stdc/math.h"
 
 using sce::Vectormath::Simd::floatInVec;
 

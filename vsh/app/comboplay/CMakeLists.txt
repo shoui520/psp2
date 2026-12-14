@@ -18,7 +18,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appdb.cpp
 	${PSP2_SRC}/vsh/app/shell/src/livespace_db/appinfo_listener.cpp
 	${PSP2_SRC}/vsh/app/shell/shell_text_util.cpp
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr0.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
@@ -38,7 +38,7 @@ target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED PAF_V3_ALWAY
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections -Wl,--defsym=sceProcessParam=__sce_process_param
 	-Wl,--undefined=sceSysmoduleUnloadModuleInternalWithArgUser -Wl,--undefined=_stop -Wl,--undefined=getargc
 	-Wl,--undefined=getargv)
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x300000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the sysmodule wrappers come from libSceSysmodule_stub, built without stack guards

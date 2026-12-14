@@ -1,8 +1,8 @@
 /* Native ScePafGraphics globals. */
 #include <stdint.h>
 #include "../compiler.h"
-#include "../std/string.h"
-#include "../std/new.h"
+#include "../std/stdc/string.h"
+#include "../std/stdc++/new.h"
 #include "../thread/mutex.h"
 #include <gxm.h>
 #include <arm_neon.h>

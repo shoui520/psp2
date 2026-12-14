@@ -1,8 +1,8 @@
 /* Standalone native widget state constructors and field operations. */
 #include <stdint.h>
 #include <arm_neon.h>
-#include "../std/new.h"
-#include "../std/string.h"
+#include "../std/stdc++/new.h"
+#include "../std/stdc/string.h"
 
 /* the screen size of each resolution, qHD, HD and full HD (Resolution's rodata; declared in
    widget/core/environment.h; until its file is C) */

@@ -14,7 +14,7 @@
 #include <std/stdlib.h>
 #include <std/string>
 #include <thread/thread.h>
-#include <src/module.h>
+#include <src/toplevel/module.h>
 
 extern "C" {
 int sceGxmMapVertexUsseMemoryInternal(void *base, SceSize size, unsigned int *offset);

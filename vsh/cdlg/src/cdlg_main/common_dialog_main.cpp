@@ -29,7 +29,7 @@
 #include <widget/w_camera.h>
 #include <widget/w_plane.h>
 #include <widget/core/environment.h>
-#include "../../../paf/src/module.h"
+#include "../../../paf/src/toplevel/module.h"
 #include "../cdlg_mgr/common_dialog_mgr.h"
 #include "common_dialog_main.h"
 

@@ -6,7 +6,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	main.cpp
 	tel_reg_main_plugin.cpp
 	tel_reg_plugin_loader_sm.cpp
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSysmodule_stub/sysmodule_internal_arg.c
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
@@ -47,7 +47,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--defsym=_ZN3paf2ui7WebView16OnWebCoreStartedEv=ScePafWebMapView_3C88A96E
 	-Wl,--defsym=_ZN3paf2ui7WebView13SetChosenFileERKNS_6common6StringES5_=ScePafWebMapView_B8CFECAE
 )
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x400000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 # the syscall wrappers come from the stub library, built without stack guards

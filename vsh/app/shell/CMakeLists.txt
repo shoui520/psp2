@@ -186,7 +186,7 @@ psp2_module(vs0_vsh_shell_shell KIND user COMPILER snc SOURCES
 	theme.cpp
 	trigger_mgr_start.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
 	${PSP2_SRC}/vsh/app/game/game_plugin/game_plugin.cpp
@@ -974,7 +974,7 @@ set_source_files_properties(boot.cpp lsdb_start.cpp net.cpp event_server.cpp app
 	exclusive_func_wallpaper_pick.cpp
 	exclusive_func_ime.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=28)
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	PROPERTIES COMPILE_DEFINITIONS PAF_PRX_LOADER_KEEP_UNLOAD)
 set_source_files_properties(${PSP2_SRC}/sys/internal/usermode/src/psmkdc/psm_drm.c
 	PROPERTIES INCLUDE_DIRECTORIES "${PSP2_SRC}/sys/internal/usermode/src/psmkdc")

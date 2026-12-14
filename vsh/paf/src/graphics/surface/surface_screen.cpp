@@ -18,9 +18,9 @@
 #include <graphics/surface/surface_screen.h>
 #include <std/memory>
 #include <std/string.h>
-#include <src/module.h>
+#include <src/toplevel/module.h>
 #include <src/paf_types.h>
-#include "../../std/math.h"
+#include "../../std/stdc/math.h"
 
 extern "C" {
 /* SceGxmInternal: a render target in the memory block its parameters name */

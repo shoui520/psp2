@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include <versatileparam/idparam.h>
 extern "C" {
-#include "../hash/sha1.h"
+#include "../misc/hash/sha1.h"
 }
 
 namespace paf {

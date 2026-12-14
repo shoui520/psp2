@@ -1,7 +1,7 @@
 /* The timer-backed paf::common::MainThreadCallList singleton. */
 #include "call_list.h"
-#include "../timer/timer.h"
-#include "../std/new.h"
+#include "../misc/timer/timer.h"
+#include "../std/stdc++/new.h"
 
 typedef struct CallListListener {
 	TimerListener base;

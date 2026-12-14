@@ -9,29 +9,29 @@ set(PAF "${PSP2_SRC}/vsh/paf")
 set(sm_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc.c")
 configure_file("${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c" "${sm_dlmalloc_source}" COPYONLY)
 execute_process(COMMAND patch -s "${sm_dlmalloc_source}"
-	"${PAF}/src/memory/dlmalloc_sce.patch"
+	"${PAF}/src/misc/allocator/dlmalloc/dlmalloc_sce.patch"
 	RESULT_VARIABLE sm_patch_result ERROR_VARIABLE sm_patch_error)
 if(NOT sm_patch_result EQUAL 0)
 	message(FATAL_ERROR "safemode dlmalloc patch failed: ${sm_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 	"${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c"
-	"${PAF}/src/memory/dlmalloc_sce.patch")
+	"${PAF}/src/misc/allocator/dlmalloc/dlmalloc_sce.patch")
 
 # PanelRenderer: strip dead AddSolid3x3Panel/AddBubble member-fn-ptr .rodata roots so GNU ld
 # mirrors Sony psp2ld's per-entry .rodata GC and drops unused DrawPanel/DrawBubble helpers.
 set(sm_panel_renderer_source "${CMAKE_CURRENT_BINARY_DIR}/panel_renderer.cpp")
-configure_file("${PAF}/src/graphics/effects/panel_renderer.cpp" "${sm_panel_renderer_source}" COPYONLY)
+configure_file("${PAF}/src/graphics/drawobj/panel_renderer.cpp" "${sm_panel_renderer_source}" COPYONLY)
 execute_process(COMMAND patch -s -p1 -d "${CMAKE_CURRENT_BINARY_DIR}" -i "${CMAKE_CURRENT_SOURCE_DIR}/panel_renderer_safemode.patch"
 	RESULT_VARIABLE sm_pr_patch_result ERROR_VARIABLE sm_pr_patch_error)
 if(NOT sm_pr_patch_result EQUAL 0)
 	message(FATAL_ERROR "safemode panel_renderer patch failed: ${sm_pr_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-	"${PAF}/src/graphics/effects/panel_renderer.cpp"
+	"${PAF}/src/graphics/drawobj/panel_renderer.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/panel_renderer_safemode.patch")
 set_source_files_properties("${sm_panel_renderer_source}" PROPERTIES
-	INCLUDE_DIRECTORIES "${PAF}/src/graphics/effects")
+	INCLUDE_DIRECTORIES "${PAF}/src/graphics/drawobj")
 
 # VisualParam: strip dead VisualParam + <graphics/color.h> static color initializer
 # while retaining live VersatileParamManager (matches Sony's os0:ue/safemode.self).
@@ -48,17 +48,17 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 
 # GlobalHeap: SafeMode's static PAF emits GlobalHeapConstruct (0x811ddd1c) called by GlobalHeapInitialize.
 set(sm_global_heap_source "${CMAKE_CURRENT_BINARY_DIR}/global_heap.c")
-configure_file("${PAF}/src/std/global_heap.c" "${sm_global_heap_source}" COPYONLY)
+configure_file("${PAF}/src/std/stdc/global_heap.c" "${sm_global_heap_source}" COPYONLY)
 execute_process(COMMAND patch -s -p1 -d "${CMAKE_CURRENT_BINARY_DIR}" -i "${CMAKE_CURRENT_SOURCE_DIR}/global_heap_safemode.patch"
 	RESULT_VARIABLE sm_gh_patch_result ERROR_VARIABLE sm_gh_patch_error)
 if(NOT sm_gh_patch_result EQUAL 0)
 	message(FATAL_ERROR "safemode global_heap patch failed: ${sm_gh_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-	"${PAF}/src/std/global_heap.c"
+	"${PAF}/src/std/stdc/global_heap.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/global_heap_safemode.patch")
 set_source_files_properties("${sm_global_heap_source}" PROPERTIES
-	INCLUDE_DIRECTORIES "${PAF}/src/std")
+	INCLUDE_DIRECTORIES "${PAF}/src/std/stdc")
 
 # SafeMode build-dir overrides (keeps all SafeMode-specific deltas strictly inside vsh/app/safemode/)
 set(sm_inc_override "${CMAKE_CURRENT_BINARY_DIR}/include_override")
@@ -91,7 +91,7 @@ set(sm_paf_inline_dir "${CMAKE_CURRENT_BINARY_DIR}/paf_inline_sm")
 file(MAKE_DIRECTORY "${sm_paf_inline_dir}")
 configure_file("${PAF}/src/widget/w_text.cpp" "${sm_paf_inline_dir}/w_text.cpp" COPYONLY)
 configure_file("${PAF}/src/widget/w_box.cpp" "${sm_paf_inline_dir}/w_box.cpp" COPYONLY)
-configure_file("${PAF}/src/timer/timer.cpp" "${sm_paf_inline_dir}/timer.cpp" COPYONLY)
+configure_file("${PAF}/src/misc/timer/timer.cpp" "${sm_paf_inline_dir}/timer.cpp" COPYONLY)
 configure_file("${PAF}/src/widget/w_progress_bar.cpp" "${sm_paf_inline_dir}/w_progress_bar.cpp" COPYONLY)
 configure_file("${PAF}/src/common/encoded_string.cpp" "${sm_paf_inline_dir}/encoded_string.cpp" COPYONLY)
 execute_process(COMMAND patch -s -p1 -d "${sm_paf_inline_dir}" -i "${CMAKE_CURRENT_SOURCE_DIR}/paf_inline_safemode.patch"
@@ -106,10 +106,10 @@ set(sm_w_progress_bar_source "${sm_paf_inline_dir}/w_progress_bar.cpp")
 set(sm_encoded_string_source "${sm_paf_inline_dir}/encoded_string.cpp")
 set_source_files_properties("${sm_w_text_source}" "${sm_w_box_source}" "${sm_w_progress_bar_source}" PROPERTIES
 	INCLUDE_DIRECTORIES "${PAF}/src/widget")
-set_source_files_properties("${sm_timer_source}" PROPERTIES INCLUDE_DIRECTORIES "${PAF}/src/timer")
+set_source_files_properties("${sm_timer_source}" PROPERTIES INCLUDE_DIRECTORIES "${PAF}/src/misc/timer")
 set_source_files_properties("${sm_encoded_string_source}" PROPERTIES INCLUDE_DIRECTORIES "${PAF}/src/common")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-	"${PAF}/src/widget/w_text.cpp" "${PAF}/src/widget/w_box.cpp" "${PAF}/src/timer/timer.cpp"
+	"${PAF}/src/widget/w_text.cpp" "${PAF}/src/widget/w_box.cpp" "${PAF}/src/misc/timer/timer.cpp"
 	"${PAF}/src/widget/w_progress_bar.cpp" "${PAF}/src/common/encoded_string.cpp"
 	"${CMAKE_CURRENT_SOURCE_DIR}/paf_inline_safemode.patch")
 
@@ -500,12 +500,12 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	# Current 3.65 static PAF
 	${PAF}/src/avout/sound.cpp
 	${PAF}/src/avout/wave.c
-	${PAF}/src/buffer/buffer.cpp
-	${PAF}/src/file/bufferedfile.cpp
-	${PAF}/src/file/localfile.cpp
-	${PAF}/src/file/localfile_platform.cpp
-	${PAF}/src/file/memfile.cpp
-	${PAF}/src/file/openurl.cpp
+	${PAF}/src/misc/buffer/buffer.cpp
+	${PAF}/src/misc/file/bufferedfile.cpp
+	${PAF}/src/misc/file/localfile.cpp
+	${PAF}/src/misc/file/localfile_platform.cpp
+	${PAF}/src/misc/file/memfile.cpp
+	${PAF}/src/misc/file/openurl.cpp
 	${PAF}/src/http/http.cpp
 	${PAF}/src/misc/image/image/image.cpp
 	${PAF}/src/misc/image/image/image_filter.cpp
@@ -549,16 +549,16 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${sm_zlib_INFFAST}
 	${sm_squish_SOURCES}
 	${sm_tiff_CODECS}
-	${PAF}/src/inputdevice/hidkeyboard/hidkeyboard.cpp
-	${PAF}/src/inputdevice/inputdevice.cpp
-	${PAF}/src/file/httpfile.cpp
-	${PAF}/src/file/httpfile_reader.cpp
-	${PAF}/src/file/httpfile_range_reader.cpp
-	${PAF}/src/file/error.c
-	${PAF}/src/compress/compress.cpp
-	${PAF}/src/datetime/datetime.cpp
-	${PAF}/src/dir/dir.cpp
-	${PAF}/src/rtc/rtc.cpp
+	${PAF}/src/misc/inputdevice/hidkeyboard/hidkeyboard.cpp
+	${PAF}/src/misc/inputdevice/inputdevice.cpp
+	${PAF}/src/misc/file/httpfile.cpp
+	${PAF}/src/misc/file/httpfile_reader.cpp
+	${PAF}/src/misc/file/httpfile_range_reader.cpp
+	${PAF}/src/misc/file/error.c
+	${PAF}/src/misc/compress/compress.cpp
+	${PAF}/src/misc/datetime/datetime.cpp
+	${PAF}/src/misc/file/dir.cpp
+	${PAF}/src/misc/datetime/rtc.cpp
 	${PAF}/src/thread/callqueue.cpp
 	${PAF}/src/thread/cond.cpp
 	${PAF}/src/thread/mutex.cpp
@@ -570,19 +570,19 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PAF}/src/thread/synccall.cpp
 	${PAF}/src/thread/thread.cpp
 	${PAF}/src/thread/thread_id_cache.cpp
-	${PAF}/src/framework.cpp
+	${PAF}/src/toplevel/framework.cpp
 	${PAF}/src/common/call_list.c
 	${PAF}/src/common/main_thread_call_list.c
 	${PAF}/src/common/main_thread_call.c
 	${PAF}/src/common/char_encoding.cpp
 	${PAF}/src/common/string_util.cpp
 	${PAF}/src/common/transition.cpp
-	${PAF}/src/inputdevice/hidrm/hidrm.cpp
-	${PAF}/src/graphics/debug/keyboard.cpp
-	${PAF}/src/graphics/debug/mouse.cpp
+	${PAF}/src/misc/inputdevice/hidrm/hidrm.cpp
+	${PAF}/src/debug_gui/keyboard.cpp
+	${PAF}/src/debug_gui/mouse.cpp
 	${PAF}/src/graphics/gpu_clock.cpp
-	${PAF}/src/url/uri.c
-	${PAF}/src/template_cache.cpp
+	${PAF}/src/misc/url/uri.c
+	${PAF}/src/toplevel/template_cache.cpp
 	${PAF}/src/graphics/camera_target.cpp
 	${PAF}/src/common/resource_hooks.c
 	${PAF}/src/common/frame_count.c
@@ -597,51 +597,51 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PAF}/src/common/shared_string.cpp
 	${PAF}/src/common/shared_ptr.c
 	${PAF}/src/job/job.cpp
-	${PAF}/src/math/matrix.cpp
-	${PAF}/src/math/quaternion.cpp
-	${PAF}/src/math/rect.cpp
-	${PAF}/src/math/math.cpp
-	${PAF}/src/cache/cache_job_runner.cpp
+	${PAF}/src/math/ngp/matrix.cpp
+	${PAF}/src/math/ngp/quaternion.cpp
+	${PAF}/src/math/ngp/rect.cpp
+	${PAF}/src/math/ngp/math.cpp
+	${PAF}/src/misc/cache/cache_job_runner.cpp
 	${sm_gif_SOURCES}
 	${sm_tiff_SOURCES}
 	${sm_squish_API}
-	${PAF}/src/cache/cache_base.cpp
-	${PAF}/src/cache/cache_image.cpp
-	${PAF}/src/cache/cache_manager.cpp
-	${PAF}/src/cache/cache_manager_impl.cpp
+	${PAF}/src/misc/cache/cache_base.cpp
+	${PAF}/src/misc/cache/cache_image.cpp
+	${PAF}/src/misc/cache/cache_manager.cpp
+	${PAF}/src/misc/cache/cache_manager_impl.cpp
 	${sm_encoded_string_source}
-	${PAF}/src/inputdevice/gesturelistener.cpp
-	${PAF}/src/inputdevice/motionsensor/motionsensor.cpp
-	${PAF}/src/inputdevice/pad/pad.cpp
-	${PAF}/src/inputdevice/touchscreen/touchscreen.cpp
-	${PAF}/src/inputdevice/btrm/btrm.cpp
-	${PAF}/src/module/module.cpp
-	${PAF}/src/module/module_impl.cpp
+	${PAF}/src/misc/inputdevice/gesturelistener.cpp
+	${PAF}/src/misc/inputdevice/motionsensor/motionsensor.cpp
+	${PAF}/src/misc/inputdevice/pad/pad.cpp
+	${PAF}/src/misc/inputdevice/touchscreen/touchscreen.cpp
+	${PAF}/src/misc/inputdevice/btrm/btrm.cpp
+	${PAF}/src/misc/module/module.cpp
+	${PAF}/src/misc/module/module_impl.cpp
 	${PAF}/src/system/system_param.cpp
 	${PAF}/src/system/capability.cpp
 	${PAF}/src/system/model.cpp
 	${sm_timer_source}
-	${PAF}/src/timer/timerlistener.cpp
-	${PAF}/src/timer/timerlistenerlist.cpp
-	${PAF}/src/timer/timerqueue.cpp
-	${PAF}/src/timer/get_time.cpp
-	${PAF}/src/url/url.cpp
+	${PAF}/src/misc/timer/timerlistener.cpp
+	${PAF}/src/misc/timer/timerlistenerlist.cpp
+	${PAF}/src/misc/timer/timerqueue.cpp
+	${PAF}/src/misc/timer/get_time.cpp
+	${PAF}/src/misc/url/url.cpp
 	${PAF}/src/misc/autotest_tty.cpp
-	${PAF}/src/std/math.c
-	${PAF}/src/std/basic_string.cpp
+	${PAF}/src/std/stdc/math.c
+	${PAF}/src/std/stdc++/basic_string.cpp
 	${PAF}/src/common/view.cpp
-	${PAF}/src/plugin.cpp
+	${PAF}/src/toplevel/plugin.cpp
 	${PAF}/src/versatileparam/idparam.cpp
 	${PAF}/src/versatileparam/resourceparam.cpp
 	${PAF}/src/versatileparam/versatileparam.cpp
 	${sm_visualparam_source}
-	${PAF}/src/cxml/cxml.c
-	${PAF}/src/cxml/document.c
-	${PAF}/src/cxml/attribute.c
-	${PAF}/src/cxml/util.c
-	${PAF}/src/cxml/file.c
-	${PAF}/src/resource/resource_obj.cpp
-	${PAF}/src/resource/resource_obj_table.cpp
+	${PAF}/src/resource/cxml/cxml.c
+	${PAF}/src/resource/cxml/document.c
+	${PAF}/src/resource/cxml/attribute.c
+	${PAF}/src/resource/cxml/util.c
+	${PAF}/src/resource/cxml/file.c
+	${PAF}/src/resource/resource/resource_obj.cpp
+	${PAF}/src/resource/resource/resource_obj_table.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture_gen.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture_load.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_arl_frontend.cpp
@@ -677,24 +677,24 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PAF}/src/graphics/text/text_surface_cache.cpp
 	${PAF}/src/graphics/text/text_thread.cpp
 	${PAF}/src/graphics/text/text_util.cpp
-	${PAF}/src/graphics/effects/param.cpp
+	${PAF}/src/graphics/drawobj/param.cpp
 	${PAF}/src/graphics/camera.cpp
 	${PAF}/src/graphics/renderer.cpp
-	${PAF}/src/graphics/effects/fft_wave.cpp
-	${PAF}/src/graphics/effects/fft_wave_surface.cpp
-	${PAF}/src/graphics/effects/wave_renderer.cpp
+	${PAF}/src/graphics/drawobj/fft_wave.cpp
+	${PAF}/src/graphics/drawobj/fft_wave_surface.cpp
+	${PAF}/src/graphics/drawobj/wave_renderer.cpp
 	${sm_panel_renderer_source}
-	${PAF}/src/graphics/effects/page_turn_renderer.cpp
-	${PAF}/src/graphics/effects/env_auto.cpp
-	${PAF}/src/graphics/effects/probe_background.cpp
-	${PAF}/src/graphics/effects/env_probe.cpp
-	${PAF}/src/graphics/effects/effect_unused.cpp
-	${PAF}/src/graphics/effects/effect_globals.cpp
-	${PAF}/src/graphics/effects/gate_blur.cpp
-	${PAF}/src/graphics/effects/wave_switch.cpp
+	${PAF}/src/graphics/drawobj/page_turn_renderer.cpp
+	${PAF}/src/graphics/drawobj/env_auto.cpp
+	${PAF}/src/graphics/drawobj/probe_background.cpp
+	${PAF}/src/graphics/drawobj/env_probe.cpp
+	${PAF}/src/graphics/drawobj/effect_unused.cpp
+	${PAF}/src/graphics/drawobj/effect_globals.cpp
+	${PAF}/src/graphics/drawobj/gate_blur.cpp
+	${PAF}/src/graphics/drawobj/wave_switch.cpp
 	${PAF}/src/graphics/drawobj/panel_obj_list.cpp
-	${PAF}/src/graphics/effects/custom_trail.cpp
-	${PAF}/src/graphics/effects/screen_copy.cpp
+	${PAF}/src/graphics/drawobj/custom_trail.cpp
+	${PAF}/src/graphics/drawobj/screen_copy.cpp
 	${PAF}/src/graphics/drawobj/drawobj_factory.cpp
 	${PAF}/src/widget/w_appicon_base.cpp
 	${PAF}/src/widget/w_appicon_simple.cpp
@@ -744,7 +744,7 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PAF}/src/widget/w_spin_base.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_default_textures.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_framebuffer_object.cpp
-	${PAF}/src/graphics/effects/fft.cpp
+	${PAF}/src/graphics/drawobj/fft.cpp
 	${PAF}/src/graphics/drawobj/default_shader.cpp
 	${PAF}/src/graphics/surface/texture_format.cpp
 	${PAF}/src/graphics/text/font_rasterizer_image.cpp
@@ -752,11 +752,11 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PAF}/src/graphics/text/font_rasterizer_pvf.cpp
 	${PAF}/src/graphics/text/glyph_metrics.cpp
 	${PAF}/src/graphics/text/fontcache.c
-	${PAF}/src/graphics/effects/blur.cpp
-	${PAF}/src/graphics/effects/cube_map.cpp
-	${PAF}/src/graphics/effects/depth_of_field.cpp
-	${PAF}/src/graphics/effects/texture_ops.cpp
-	${PAF}/src/graphics/effects/skydome.cpp
+	${PAF}/src/graphics/drawobj/blur.cpp
+	${PAF}/src/graphics/drawobj/cube_map.cpp
+	${PAF}/src/graphics/drawobj/depth_of_field.cpp
+	${PAF}/src/graphics/drawobj/texture_ops.cpp
+	${PAF}/src/graphics/drawobj/skydome.cpp
 	${PAF}/src/graphics/drawobj/focus_shader.cpp
 	${PAF}/src/widget/canvas_painter.cpp
 	${PAF}/src/widget/text_box_edit_menu.cpp
@@ -780,30 +780,30 @@ psp2_module(os0_ue_safemode KIND user COMPILER snc SOURCES
 	${PAF}/src/widget/core/screen.cpp
 	${PAF}/src/widget/core/layouter.cpp
 	${PAF}/src/widget/state.c
-	${PAF}/src/hash/sha1.c
-	${PAF}/src/std/static_runtime.c
-	${PAF}/src/std/new.c
+	${PAF}/src/misc/hash/sha1.c
+	${PAF}/src/std/stdc/static_runtime.c
+	${PAF}/src/std/stdc++/new.c
 	${PAF}/src/std/stdc++/atexit.c
 	${PAF}/src/std/stdc++/guard.c
 	${PAF}/src/std/stdc++/paf_crt_mgr.c
-	${PAF}/src/std/ctype.c
-	${PAF}/src/std/stdlib.c
-	${PAF}/src/std/sort.c
-	${PAF}/src/std/setjmp_abi.S
-	${PAF}/src/std/fill.c
-	${PAF}/src/std/stdio.c
+	${PAF}/src/std/stdc/ctype.c
+	${PAF}/src/std/stdc/stdlib.c
+	${PAF}/src/std/stdc/sort.c
+	${PAF}/src/std/stdc/setjmp_abi.S
+	${PAF}/src/std/stdc/fill.c
+	${PAF}/src/std/stdc/stdio.c
 	${sm_global_heap_source}
-	${PAF}/src/memory/heap_allocator.cpp
-	${PAF}/src/memory/range_allocator.cpp
-	${PAF}/src/memory/pool_allocator.cpp
+	${PAF}/src/misc/allocator/heap_allocator.cpp
+	${PAF}/src/misc/allocator/range_allocator.cpp
+	${PAF}/src/misc/allocator/pool_allocator.cpp
 	${sm_dlmalloc_source}
-	${PAF}/src/std/string.c
-	${PAF}/src/std/memory.c
+	${PAF}/src/std/stdc/string.c
+	${PAF}/src/std/stdc/memory.c
 	safemode_memfill32.S
-	${PAF}/src/std/printf.c
-	${PAF}/src/std/format.c
-	${PAF}/src/std/wprintf.c
-	${PAF}/src/std/wformat.c
+	${PAF}/src/std/stdc/printf.c
+	${PAF}/src/std/stdc/format.c
+	${PAF}/src/std/stdc/wprintf.c
+	${PAF}/src/std/stdc/wformat.c
 	${PAF}/cg/programs.S
 
 	# updater_core + fat_format + fsutil
@@ -1120,7 +1120,7 @@ target_link_options(os0_ue_safemode PRIVATE
 	-Wl,--undefined=_ZN21ParallelOperationBaseC1Ev)
 
 if(NOT FW STREQUAL "3.650.011-CEX")
-	target_sources(os0_ue_safemode PRIVATE ${PAF}/src/std/tty.cpp)
+	target_sources(os0_ue_safemode PRIVATE ${PAF}/src/std/stdc/tty.cpp)
 endif()
 
 # crt0_main.c: SDK version matches each firmware (0x03650011 or 0x04000000)
@@ -1174,7 +1174,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-Os;-funwind-tables;-ffunction-sections;-fdata-sections")
 set_source_files_properties(
-	${PAF}/src/std/setjmp_abi.S
+	${PAF}/src/std/stdc/setjmp_abi.S
 	${CMAKE_CURRENT_SOURCE_DIR}/safemode_memfill32.S
 	${PSP2_SRC}/sys/sdk/target/src/deflt/crc.S
 	${PSP2_SRC}/sys/internal/kernel/src/sysmem/sha1_transform.S
@@ -1226,41 +1226,41 @@ set_source_files_properties(${PSP2_PAF_ZLIB_UPSTREAM}/zutil.c PROPERTIES
 set_source_files_properties("${sm_dlmalloc_source}" PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=21)
 
 set_source_files_properties(
-	${PAF}/src/buffer/buffer.cpp ${PAF}/src/cache/cache_base.cpp
-	${PAF}/src/cache/cache_manager.cpp ${PAF}/src/cache/cache_manager_impl.cpp
-	${PAF}/src/cache/cache_job_runner.cpp ${PAF}/src/dir/dir.cpp
-	${PAF}/src/file/bufferedfile.cpp ${PAF}/src/job/job.cpp
-	${PAF}/src/math/matrix.cpp ${PAF}/src/math/rect.cpp
-	${PAF}/src/memory/heap_allocator.cpp ${PAF}/src/memory/range_allocator.cpp
-	${PAF}/src/memory/pool_allocator.cpp
+	${PAF}/src/misc/buffer/buffer.cpp ${PAF}/src/misc/cache/cache_base.cpp
+	${PAF}/src/misc/cache/cache_manager.cpp ${PAF}/src/misc/cache/cache_manager_impl.cpp
+	${PAF}/src/misc/cache/cache_job_runner.cpp ${PAF}/src/misc/file/dir.cpp
+	${PAF}/src/misc/file/bufferedfile.cpp ${PAF}/src/job/job.cpp
+	${PAF}/src/math/ngp/matrix.cpp ${PAF}/src/math/ngp/rect.cpp
+	${PAF}/src/misc/allocator/heap_allocator.cpp ${PAF}/src/misc/allocator/range_allocator.cpp
+	${PAF}/src/misc/allocator/pool_allocator.cpp
 	${PAF}/src/thread/callqueue.cpp ${PAF}/src/thread/cond.cpp ${PAF}/src/thread/mutex.cpp
 	${PAF}/src/thread/priority.cpp ${PAF}/src/thread/rmutex.cpp ${PAF}/src/thread/rwlock.cpp
 	${PAF}/src/thread/semaphore.cpp ${PAF}/src/thread/sleep.cpp ${PAF}/src/thread/synccall.cpp
 	${PAF}/src/thread/thread.cpp ${PAF}/src/thread/thread_id_cache.cpp
-	${PAF}/src/file/httpfile.cpp ${PAF}/src/file/httpfile_reader.cpp
-	${PAF}/src/file/httpfile_range_reader.cpp ${PAF}/src/file/localfile.cpp
-	${PAF}/src/file/localfile_platform.cpp ${PAF}/src/file/memfile.cpp
-	${PAF}/src/file/openurl.cpp
-	${PAF}/src/inputdevice/gesturelistener.cpp
-	${PAF}/src/inputdevice/motionsensor/motionsensor.cpp
-	${PAF}/src/inputdevice/pad/pad.cpp ${PAF}/src/inputdevice/touchscreen/touchscreen.cpp
-	${PAF}/src/inputdevice/btrm/btrm.cpp ${PAF}/src/inputdevice/hidrm/hidrm.cpp
-	${PAF}/src/inputdevice/hidkeyboard/hidkeyboard.cpp
-	${PAF}/src/module/module.cpp ${PAF}/src/system/system_param.cpp
-	${PAF}/src/timer/timerlistener.cpp ${PAF}/src/timer/timerlistenerlist.cpp
-	${PAF}/src/timer/get_time.cpp ${PAF}/src/url/url.cpp ${PAF}/src/rtc/rtc.cpp
-	${PAF}/src/misc/autotest_tty.cpp ${PAF}/src/framework.cpp ${PAF}/src/plugin.cpp
+	${PAF}/src/misc/file/httpfile.cpp ${PAF}/src/misc/file/httpfile_reader.cpp
+	${PAF}/src/misc/file/httpfile_range_reader.cpp ${PAF}/src/misc/file/localfile.cpp
+	${PAF}/src/misc/file/localfile_platform.cpp ${PAF}/src/misc/file/memfile.cpp
+	${PAF}/src/misc/file/openurl.cpp
+	${PAF}/src/misc/inputdevice/gesturelistener.cpp
+	${PAF}/src/misc/inputdevice/motionsensor/motionsensor.cpp
+	${PAF}/src/misc/inputdevice/pad/pad.cpp ${PAF}/src/misc/inputdevice/touchscreen/touchscreen.cpp
+	${PAF}/src/misc/inputdevice/btrm/btrm.cpp ${PAF}/src/misc/inputdevice/hidrm/hidrm.cpp
+	${PAF}/src/misc/inputdevice/hidkeyboard/hidkeyboard.cpp
+	${PAF}/src/misc/module/module.cpp ${PAF}/src/system/system_param.cpp
+	${PAF}/src/misc/timer/timerlistener.cpp ${PAF}/src/misc/timer/timerlistenerlist.cpp
+	${PAF}/src/misc/timer/get_time.cpp ${PAF}/src/misc/url/url.cpp ${PAF}/src/misc/datetime/rtc.cpp
+	${PAF}/src/misc/autotest_tty.cpp ${PAF}/src/toplevel/framework.cpp ${PAF}/src/toplevel/plugin.cpp
 	${PAF}/src/versatileparam/resourceparam.cpp ${PAF}/src/versatileparam/versatileparam.cpp
 	${sm_visualparam_source}
-	${PAF}/src/resource/resource_obj.cpp ${PAF}/src/resource/resource_obj_table.cpp
-	${PAF}/src/graphics/debug/keyboard.cpp ${PAF}/src/graphics/debug/mouse.cpp
+	${PAF}/src/resource/resource/resource_obj.cpp ${PAF}/src/resource/resource/resource_obj_table.cpp
+	${PAF}/src/debug_gui/keyboard.cpp ${PAF}/src/debug_gui/mouse.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_scene_stack.cpp ${PAF}/src/graphics/arl/gxm/gxm_surface.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture.cpp ${PAF}/src/graphics/arl/gxm/gxm_texture_gen.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_texture_load.cpp ${PAF}/src/graphics/arl/gxm/gxm_arl_frontend.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_clear.cpp ${PAF}/src/graphics/arl/gxm/gxm_framebuffer_copy.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_vertex_array.cpp ${PAF}/src/graphics/arl/gxm/gxm_vertex_array_spec.cpp
 	${PAF}/src/graphics/arl/gxm/gxm_default_textures.cpp ${PAF}/src/graphics/arl/gxm/gxm_framebuffer_object.cpp
-	${PAF}/src/graphics/effects/fft.cpp ${PAF}/src/graphics/effects/texture_ops.cpp
+	${PAF}/src/graphics/drawobj/fft.cpp ${PAF}/src/graphics/drawobj/texture_ops.cpp
 	${PAF}/src/graphics/drawobj/default_shader.cpp ${PAF}/src/graphics/surface/texture_format.cpp
 	${PAF}/src/graphics/text/attributed_string.cpp ${PAF}/src/graphics/text/text_init.cpp
 	${PAF}/src/graphics/text/font_rasterizer_image.cpp ${PAF}/src/graphics/text/font_rasterizer.cpp
@@ -1302,11 +1302,11 @@ set_source_files_properties(
 
 set_source_files_properties(${PAF}/src/widget/gesture_drag.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=50)
 set_source_files_properties(${PAF}/src/widget/w_list_view.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=25)
-set_source_files_properties(${PAF}/src/cache/cache_image.cpp ${PAF}/src/timer/timerqueue.cpp
+set_source_files_properties(${PAF}/src/misc/cache/cache_image.cpp ${PAF}/src/misc/timer/timerqueue.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
 set_source_files_properties(${PAF}/src/graphics/surface/surface_screen.cpp
 	${PAF}/src/common/string_util.cpp ${PAF}/src/graphics/text/fontcache.c
-	${PAF}/src/graphics/effects/custom_trail.cpp
+	${PAF}/src/graphics/drawobj/custom_trail.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=12)
 set_source_files_properties(${PAF}/src/http/http.cpp ${PAF}/src/graphics/text/text_graphics.cpp
 	${PAF}/src/graphics/text/text_queue.cpp
@@ -1317,5 +1317,5 @@ set_source_files_properties(${PAF}/src/graphics/text/text_layout.cpp
 set_source_files_properties(${sm_timer_source} PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=29)
 set_source_files_properties(${PAF}/src/graphics/text/text_style.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=32)
 # 3.65 SafeMode PAF memory.c calls sceClibMemcpy_safe/Memmove/Memset directly (not NEON stubs)
-set_source_files_properties(${PAF}/src/std/memory.c
+set_source_files_properties(${PAF}/src/std/stdc/memory.c
 	PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/safemode_paf_memory.h")

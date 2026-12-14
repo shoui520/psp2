@@ -21,7 +21,7 @@
 #include <widget/factory.h>
 #include <widget/text_auto_scroll.h>
 #include <widget/w_button.h>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 #include "../paf_types.h"
 
 namespace paf {

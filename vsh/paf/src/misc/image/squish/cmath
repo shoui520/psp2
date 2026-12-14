@@ -6,7 +6,7 @@
 #ifndef PAF_SQUISH_CMATH
 #define PAF_SQUISH_CMATH
 
-#include "../../../std/math.h"
+#include "../../../std/stdc/math.h"
 
 inline float sqrt(float x)		{ return __builtin_sqrtf(x); }
 inline float fabs(float x)		{ return __builtin_fabsf(x); }

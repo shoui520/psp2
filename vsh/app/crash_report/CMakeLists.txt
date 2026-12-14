@@ -16,7 +16,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	upload_mode.cpp
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c
 	${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_start.S
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 	corefile_uploader.cpp
 	dev_corefile_uploader.cpp
 	retail_corefile_uploader.cpp
@@ -80,7 +80,7 @@ set_source_files_properties(vshbridge_coredump.c ${PSP2_SRC}/sys/sdk/target/src/
 	COMPILE_DEFINITIONS PSP2_COMPILER_GCC48
 	COMPILE_OPTIONS "-fno-stack-protector;-ffunction-sections"
 )
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x400000;PAF_PRX_LOADER_STUB_SYSMODULE"
 )
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES

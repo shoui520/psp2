@@ -7,14 +7,14 @@ enable_language(CXX)
 set(npmsg_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc.c")
 configure_file("${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c" "${npmsg_dlmalloc_source}" COPYONLY)
 execute_process(COMMAND patch -s "${npmsg_dlmalloc_source}"
-	"${PSP2_SRC}/vsh/paf/src/memory/dlmalloc_sce.patch"
+	"${PSP2_SRC}/vsh/paf/src/misc/allocator/dlmalloc/dlmalloc_sce.patch"
 	RESULT_VARIABLE npmsg_patch_result ERROR_VARIABLE npmsg_patch_error)
 if(NOT npmsg_patch_result EQUAL 0)
 	message(FATAL_ERROR "np_message dlmalloc patch failed: ${npmsg_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 	"${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c"
-	"${PSP2_SRC}/vsh/paf/src/memory/dlmalloc_sce.patch")
+	"${PSP2_SRC}/vsh/paf/src/misc/allocator/dlmalloc/dlmalloc_sce.patch")
 
 set(npmsg_sqlite_upstream "${PSP2_SRC}/contrib/sqlite-3.7.6.3/upstream/sqlite-src-3070603")
 set(npmsg_sqlite_dir "${PSP2_SRC}/vsh/app/common/src/sqlite")
@@ -63,18 +63,18 @@ psp2_module(vs0_sys_external_np_message KIND user COMPILER snc SOURCES
 	module_crt.c
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community.c
 	${PSP2_SRC}/vsh/app/common/src/np/np_community/np_community_profile.c
-	${PSP2_SRC}/vsh/paf/src/std/static_runtime.c
-	${PSP2_SRC}/vsh/paf/src/std/global_heap.c
-	${PSP2_SRC}/vsh/paf/src/std/stdlib.c
-	${PSP2_SRC}/vsh/paf/src/std/stdio.c
-	${PSP2_SRC}/vsh/paf/src/std/printf.c
-	${PSP2_SRC}/vsh/paf/src/std/format.c
-	${PSP2_SRC}/vsh/paf/src/std/ctype.c
-	${PSP2_SRC}/vsh/paf/src/std/memory.c
-	${PSP2_SRC}/vsh/paf/src/std/string.c
-	${PSP2_SRC}/vsh/paf/src/std/basic_string.cpp
-	${PSP2_SRC}/vsh/paf/src/std/new.c
-	${PSP2_SRC}/vsh/paf/src/std/mem_neon.S
+	${PSP2_SRC}/vsh/paf/src/std/stdc/static_runtime.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/global_heap.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdlib.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdio.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/printf.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/format.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/ctype.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/memory.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/string.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc++/basic_string.cpp
+	${PSP2_SRC}/vsh/paf/src/std/stdc++/new.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/mem_neon.S
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/atexit.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/paf_crt_mgr.c
 	${PSP2_SRC}/vsh/paf/src/common/halt_assert.c
@@ -85,14 +85,14 @@ psp2_module(vs0_sys_external_np_message KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/paf/src/thread/semaphore.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/thread.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/thread_id_cache.cpp
-	${PSP2_SRC}/vsh/paf/src/memory/heap_allocator.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/allocator/heap_allocator.cpp
 	${npmsg_dlmalloc_source}
-	${PSP2_SRC}/vsh/paf/src/file/error.c
-	${PSP2_SRC}/vsh/paf/src/file/localfile.cpp
-	${PSP2_SRC}/vsh/paf/src/file/localfile_platform.cpp
-	${PSP2_SRC}/vsh/paf/src/file/memfile.cpp
-	${PSP2_SRC}/vsh/paf/src/file/bufferedfile.cpp
-	${PSP2_SRC}/vsh/paf/src/datetime/datetime.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/file/error.c
+	${PSP2_SRC}/vsh/paf/src/misc/file/localfile.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/file/localfile_platform.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/file/memfile.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/file/bufferedfile.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/datetime/datetime.cpp
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/ces_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_context.c
 	${PSP2_SRC}/sys/internal/usermode/src/ces/libces/src/UCS/ces_ucs_callback.c
@@ -136,15 +136,15 @@ target_compile_definitions(vs0_sys_external_np_message PRIVATE
 target_link_options(vs0_sys_external_np_message PRIVATE -Wl,--gc-sections -Wl,--undefined=sce_paf_memfill32 -Wl,--undefined=_ZN7msg_api17MsgApiSessionImpl19EnqueueCancelNotifyERKNS_12IntrusivePtrINS_10MsgApiTaskEEE)
 
 set_source_files_properties(
-	${PSP2_SRC}/vsh/paf/src/std/global_heap.c
-	${PSP2_SRC}/vsh/paf/src/std/stdlib.c
-	${PSP2_SRC}/vsh/paf/src/std/stdio.c
-	${PSP2_SRC}/vsh/paf/src/std/printf.c
-	${PSP2_SRC}/vsh/paf/src/std/format.c
-	${PSP2_SRC}/vsh/paf/src/std/ctype.c
-	${PSP2_SRC}/vsh/paf/src/std/memory.c
-	${PSP2_SRC}/vsh/paf/src/std/string.c
-	${PSP2_SRC}/vsh/paf/src/std/new.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/global_heap.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdlib.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdio.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/printf.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/format.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/ctype.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/memory.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/string.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc++/new.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/atexit.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/paf_crt_mgr.c
 	${PSP2_SRC}/vsh/paf/src/common/halt_assert.c
@@ -156,20 +156,20 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=12)
 
 set_source_files_properties(
-	${PSP2_SRC}/vsh/paf/src/memory/heap_allocator.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/allocator/heap_allocator.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/mutex.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/rmutex.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/semaphore.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/thread.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/thread_id_cache.cpp
-	${PSP2_SRC}/vsh/paf/src/file/bufferedfile.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/file/bufferedfile.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 set_source_files_properties(${npmsg_dlmalloc_source} PROPERTIES
-	INCLUDE_DIRECTORIES "${PSP2_SRC}/vsh/paf/src/memory"
+	INCLUDE_DIRECTORIES "${PSP2_SRC}/vsh/paf/src/misc/allocator/dlmalloc"
 	COMPILE_OPTIONS -Xautoinlinesize=21)
 
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/std/mem_neon.S PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/std/stdc/mem_neon.S PROPERTIES
 	COMPILE_DEFINITIONS PAF_MEM_NEON_SPLIT_SECTIONS)
 
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c PROPERTIES

@@ -1,6 +1,6 @@
 /* A call executes once its state check reports ready. */
 #include "main_thread_call.h"
-#include "../std/new.h"
+#include "../std/stdc++/new.h"
 
 extern void _ZN3paf6thread5SleepEi(unsigned int milliseconds);
 extern void _ZN3paf6common18MainThreadCallList8RegisterEPFvPvES2_(Function func,

@@ -6,7 +6,7 @@
 
 #include <vectormath.h>
 #include <math/math.h>
-#include <src/std/math.h>
+#include <src/std/stdc/math.h>
 
 namespace paf {
 namespace graph {

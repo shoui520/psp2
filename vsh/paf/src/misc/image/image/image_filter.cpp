@@ -18,7 +18,7 @@ extern "C" {
 #include "../../../paf_types.h"
 int sce_paf_abs(int value);
 }
-#include "../../../std/math.h"
+#include "../../../std/stdc/math.h"
 
 using namespace paf;
 using namespace paf::image;

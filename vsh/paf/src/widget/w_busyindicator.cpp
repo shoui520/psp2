@@ -12,7 +12,7 @@
 #include <common/resource_hooks.h>
 #include <widget/factory.h>
 #include <widget/w_busyindicator.h>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 
 namespace paf {
 namespace ui {

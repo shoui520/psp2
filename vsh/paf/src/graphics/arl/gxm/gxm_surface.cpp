@@ -12,7 +12,7 @@
 #include <graphics/arl/gxm/gxm_render_target_pool.h>
 #include <graphics/arl/gxm/gxm_texture.h>
 #include <src/common/frame_count.h>
-#include <src/module.h>
+#include <src/toplevel/module.h>
 
 extern "C" {
 /* SceGxmInternal: a render target in the memory block its parameters name */

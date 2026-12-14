@@ -5,14 +5,14 @@ enable_language(CXX)
 set(cui_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc.c")
 configure_file("${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c" "${cui_dlmalloc_source}" COPYONLY)
 execute_process(COMMAND patch -s "${cui_dlmalloc_source}"
-	"${PSP2_SRC}/vsh/paf/src/memory/dlmalloc_sce_0996.patch"
+	"${PSP2_SRC}/vsh/paf/src/misc/allocator/dlmalloc/dlmalloc_sce_0996.patch"
 	RESULT_VARIABLE cui_patch_result ERROR_VARIABLE cui_patch_error)
 if(NOT cui_patch_result EQUAL 0)
 	message(FATAL_ERROR "cui_setupper dlmalloc patch failed: ${cui_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 	"${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c"
-	"${PSP2_SRC}/vsh/paf/src/memory/dlmalloc_sce_0996.patch")
+	"${PSP2_SRC}/vsh/paf/src/misc/allocator/dlmalloc/dlmalloc_sce_0996.patch")
 
 # Sony's build kept every method out of line and wrote both constructor and destructor copies
 # (C1/C2, D1/D2) in full: budgets 12 to 16 do both, 0 to 8 call C1 from C2, 24 inlines
@@ -45,22 +45,22 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr1.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/unwind_pr2.c
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
-	${PSP2_SRC}/vsh/paf/src/std/static_runtime.c
-	${PSP2_SRC}/vsh/paf/src/std/global_heap.c
-	${PSP2_SRC}/vsh/paf/src/std/memory.c
-	${PSP2_SRC}/vsh/paf/src/std/printf.c
-	${PSP2_SRC}/vsh/paf/src/std/string.c
-	${PSP2_SRC}/vsh/paf/src/std/stdlib.c
-	${PSP2_SRC}/vsh/paf/src/std/fill.c
-	${PSP2_SRC}/vsh/paf/src/std/mem_neon.S
+	${PSP2_SRC}/vsh/paf/src/std/stdc/static_runtime.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/global_heap.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/memory.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/printf.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/string.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdlib.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/fill.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/mem_neon.S
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/atexit.c
 	${PSP2_SRC}/vsh/paf/src/std/stdc++/paf_crt_mgr.c
-	${PSP2_SRC}/vsh/paf/src/memory/heap_allocator.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/allocator/heap_allocator.cpp
 	${cui_dlmalloc_source}
-	${PSP2_SRC}/vsh/paf/src/std/ctype.c
-	${PSP2_SRC}/vsh/paf/src/std/format.c
-	${PSP2_SRC}/vsh/paf/src/std/stdio.c
-	${PSP2_SRC}/vsh/paf/src/std/new.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/ctype.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/format.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdio.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc++/new.c
 	${PSP2_SRC}/vsh/paf/src/thread/mutex.cpp
 	${PSP2_SRC}/sys/sdk/target/src/libSceSblSsUpdateMgr_stub/update_mgr_stub.c
 	${PSP2_SRC}/sys/sdk/target/src/libSceVshBridge_stub/vshbridge_io_stub.c
@@ -72,10 +72,10 @@ target_include_directories(${PSP2_TARGET} PRIVATE
 target_compile_definitions(${PSP2_TARGET} PRIVATE PAF_STATIC_BUILD)
 set_source_files_properties(
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/i64ops.c
-	${PSP2_SRC}/vsh/paf/src/std/ctype.c
-	${PSP2_SRC}/vsh/paf/src/std/memory.c
-	${PSP2_SRC}/vsh/paf/src/std/stdlib.c
-	${PSP2_SRC}/vsh/paf/src/std/string.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/ctype.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/memory.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/stdlib.c
+	${PSP2_SRC}/vsh/paf/src/std/stdc/string.c
 	PROPERTIES COMPILE_DEFINITIONS PSP2_STRIP_UNUSED)
 # Sony's 0.996 SNC emitted no stack protector (cui_setupper imports no __stack_chk_guard or
 # __stack_chk_fail); SNC 3.57 always guards frames with locals, so bind its guard word to a
@@ -161,7 +161,7 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS -Xblxcall=1)
 # PAF C++ runtime units and dlmalloc use the same inlining budgets as vsh/paf
 set_source_files_properties(
-	${PSP2_SRC}/vsh/paf/src/memory/heap_allocator.cpp
+	${PSP2_SRC}/vsh/paf/src/misc/allocator/heap_allocator.cpp
 	${PSP2_SRC}/vsh/paf/src/thread/mutex.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 set_source_files_properties("${cui_dlmalloc_source}"

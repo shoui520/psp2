@@ -5,7 +5,7 @@
 #define PAF_COMMON_STRING_UTIL_CPP
 #include <common/string_util.h>
 #include <std/stdio.h>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 #include <stdarg.h>
 
 namespace paf {

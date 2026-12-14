@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <std/string>
 #include <std/stdio.h>
-#include "../std/tty.h"
+#include "../std/stdc/tty.h"
 
 #if !defined(FW_TYPE_CEX)
 

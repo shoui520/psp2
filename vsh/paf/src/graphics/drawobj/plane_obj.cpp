@@ -18,7 +18,7 @@
 #include <math/ngp/quaternion.h>
 #include <plugin.h>
 #include <versatileparam/resourceparam.h>
-#include "../../std/math.h"
+#include "../../std/stdc/math.h"
 
 namespace paf {
 namespace graph {

@@ -27,7 +27,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/buffered_file.cpp
 	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/processor.cpp
 	${PSP2_SRC}/vsh/app/common/src/ini_file_processor/exports.cpp
-	${PSP2_SRC}/vsh/paf/src/prx_loader.cpp
+	${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp
 )
 target_include_directories(${PSP2_TARGET} PRIVATE
 	"${PSP2_SRC}"
@@ -53,7 +53,7 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=getargc
 	-Wl,--undefined=getargv
 )
-set_source_files_properties(${PSP2_SRC}/vsh/paf/src/prx_loader.cpp PROPERTIES
+set_source_files_properties(${PSP2_SRC}/vsh/paf/src/toplevel/prx_loader.cpp PROPERTIES
 	COMPILE_DEFINITIONS "PAF_PRX_LOADER_HEAP_SIZE=0x100000;PAF_PRX_LOADER_KEEP_UNLOAD"
 )
 set_source_files_properties(${PSP2_SRC}/sys/sdk/target/src/crt0/crt0_main.c PROPERTIES

@@ -15,7 +15,7 @@
 #include <widget/core/event.h>
 #include <widget/factory.h>
 #include <widget/w_image_slidebar.h>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 
 namespace paf {
 namespace ui {

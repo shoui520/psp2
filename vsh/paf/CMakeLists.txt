@@ -1,18 +1,18 @@
 # ScePaf was built with SNC. Every function is in C; it is PARTIAL until the libraries it links
 # statically (libsas, libces) and its GXP shaders are built from source.
 # PAF's heap is dlmalloc 2.8.4: pristine upstream from contrib plus Sony's changes
-# (src/memory/dlmalloc_sce.patch), applied at configure time into the build directory.
-set(paf_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/src/memory/dlmalloc.c")
+# (src/misc/allocator/dlmalloc/dlmalloc_sce.patch), applied at configure time into the build directory.
+set(paf_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/src/misc/allocator/dlmalloc/dlmalloc.c")
 configure_file("${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c" "${paf_dlmalloc_source}" COPYONLY)
 execute_process(COMMAND patch -s "${paf_dlmalloc_source}"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/memory/dlmalloc_sce.patch"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/misc/allocator/dlmalloc/dlmalloc_sce.patch"
 	RESULT_VARIABLE paf_patch_result ERROR_VARIABLE paf_patch_error)
 if(NOT paf_patch_result EQUAL 0)
 	message(FATAL_ERROR "PAF's dlmalloc patch failed: ${paf_patch_error}")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 	"${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c"
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/memory/dlmalloc_sce.patch")
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/misc/allocator/dlmalloc/dlmalloc_sce.patch")
 # Sony's build inlined functions declared inline (class bodies) and only the smallest others:
 # any budget from 4 to 12 reproduces TTY's and Output's constructors, Output::WaitSoundStopped
 # and common::Utf8ToUtf16, 0 and 13 or more do not (2026-10-31).
@@ -151,15 +151,15 @@ set_source_files_properties(${paf_libgcc}/div64_gnu.c ${paf_libgcc}/udiv64_gnu.c
 	INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/${paf_libgcc};${CMAKE_CURRENT_SOURCE_DIR}/${paf_libgcc}/target;${PSP2_SRC}/contrib/gcc-4.8-2014.05/gcc;${PSP2_SRC}/contrib/gcc-4.8-2014.05/gcc/ginclude;${PSP2_SRC}/contrib/gcc-4.8-2014.05/libgcc;${PSP2_SRC}/contrib/gcc-4.8-2014.05/include")
 
 psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
-	src/module.c
+	src/toplevel/module.c
 	src/avout/sound.cpp
 	src/avout/wave.c
-	src/buffer/buffer.cpp
-	src/file/bufferedfile.cpp
-	src/file/localfile.cpp
-	src/file/localfile_platform.cpp
-	src/file/memfile.cpp
-	src/file/openurl.cpp
+	src/misc/buffer/buffer.cpp
+	src/misc/file/bufferedfile.cpp
+	src/misc/file/localfile.cpp
+	src/misc/file/localfile_platform.cpp
+	src/misc/file/memfile.cpp
+	src/misc/file/openurl.cpp
 	src/http/http.cpp
 	src/misc/image/image/image.cpp
 	src/misc/image/image/image_filter.cpp
@@ -203,16 +203,16 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	${paf_zlib_INFFAST}
 	${paf_squish_SOURCES}
 	${paf_tiff_CODECS}
-	src/inputdevice/hidkeyboard/hidkeyboard.cpp
-	src/inputdevice/inputdevice.cpp
-	src/file/httpfile.cpp
-	src/file/httpfile_reader.cpp
-	src/file/httpfile_range_reader.cpp
-	src/file/error.c
-	src/compress/compress.cpp
-	src/datetime/datetime.cpp
-	src/dir/dir.cpp
-	src/rtc/rtc.cpp
+	src/misc/inputdevice/hidkeyboard/hidkeyboard.cpp
+	src/misc/inputdevice/inputdevice.cpp
+	src/misc/file/httpfile.cpp
+	src/misc/file/httpfile_reader.cpp
+	src/misc/file/httpfile_range_reader.cpp
+	src/misc/file/error.c
+	src/misc/compress/compress.cpp
+	src/misc/datetime/datetime.cpp
+	src/misc/file/dir.cpp
+	src/misc/datetime/rtc.cpp
 	src/thread/callqueue.cpp
 	src/thread/cond.cpp
 	src/thread/mutex.cpp
@@ -224,19 +224,19 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/thread/synccall.cpp
 	src/thread/thread.cpp
 	src/thread/thread_id_cache.cpp
-	src/framework.cpp
+	src/toplevel/framework.cpp
 	src/common/call_list.c
 	src/common/main_thread_call_list.c
 	src/common/main_thread_call.c
 	src/common/char_encoding.cpp
 	src/common/string_util.cpp
 	src/common/transition.cpp
-	src/inputdevice/hidrm/hidrm.cpp
-	src/graphics/debug/keyboard.cpp
-	src/graphics/debug/mouse.cpp
+	src/misc/inputdevice/hidrm/hidrm.cpp
+	src/debug_gui/keyboard.cpp
+	src/debug_gui/mouse.cpp
 	src/graphics/gpu_clock.cpp
-	src/url/uri.c
-	src/template_cache.cpp
+	src/misc/url/uri.c
+	src/toplevel/template_cache.cpp
 	src/graphics/camera_target.cpp
 	src/common/resource_hooks.c
 	src/common/frame_count.c
@@ -251,51 +251,51 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/common/shared_string.cpp
 	src/common/shared_ptr.c
 	src/job/job.cpp
-	src/math/matrix.cpp
-	src/math/quaternion.cpp
-	src/math/rect.cpp
-	src/math/math.cpp
-	src/cache/cache_job_runner.cpp
+	src/math/ngp/matrix.cpp
+	src/math/ngp/quaternion.cpp
+	src/math/ngp/rect.cpp
+	src/math/ngp/math.cpp
+	src/misc/cache/cache_job_runner.cpp
 	${paf_gif_SOURCES}
 	${paf_tiff_SOURCES}
 	${paf_squish_API}
-	src/cache/cache_base.cpp
-	src/cache/cache_image.cpp
-	src/cache/cache_manager.cpp
-	src/cache/cache_manager_impl.cpp
+	src/misc/cache/cache_base.cpp
+	src/misc/cache/cache_image.cpp
+	src/misc/cache/cache_manager.cpp
+	src/misc/cache/cache_manager_impl.cpp
 	src/common/encoded_string.cpp
-	src/inputdevice/gesturelistener.cpp
-	src/inputdevice/motionsensor/motionsensor.cpp
-	src/inputdevice/pad/pad.cpp
-	src/inputdevice/touchscreen/touchscreen.cpp
-	src/inputdevice/btrm/btrm.cpp
-	src/module/module.cpp
-	src/module/module_impl.cpp
+	src/misc/inputdevice/gesturelistener.cpp
+	src/misc/inputdevice/motionsensor/motionsensor.cpp
+	src/misc/inputdevice/pad/pad.cpp
+	src/misc/inputdevice/touchscreen/touchscreen.cpp
+	src/misc/inputdevice/btrm/btrm.cpp
+	src/misc/module/module.cpp
+	src/misc/module/module_impl.cpp
 	src/system/system_param.cpp
 	src/system/capability.cpp
 	src/system/model.cpp
-	src/timer/timer.cpp
-	src/timer/timerlistener.cpp
-	src/timer/timerlistenerlist.cpp
-	src/timer/timerqueue.cpp
-	src/timer/get_time.cpp
-	src/url/url.cpp
+	src/misc/timer/timer.cpp
+	src/misc/timer/timerlistener.cpp
+	src/misc/timer/timerlistenerlist.cpp
+	src/misc/timer/timerqueue.cpp
+	src/misc/timer/get_time.cpp
+	src/misc/url/url.cpp
 	src/misc/autotest_tty.cpp
-	src/std/math.c
-	src/std/basic_string.cpp
+	src/std/stdc/math.c
+	src/std/stdc++/basic_string.cpp
 	src/common/view.cpp
-	src/plugin.cpp
+	src/toplevel/plugin.cpp
 	src/versatileparam/idparam.cpp
 	src/versatileparam/resourceparam.cpp
 	src/versatileparam/versatileparam.cpp
 	src/versatileparam/visualparam.cpp
-	src/cxml/cxml.c
-	src/cxml/document.c
-	src/cxml/attribute.c
-	src/cxml/util.c
-	src/cxml/file.c
-	src/resource/resource_obj.cpp
-	src/resource/resource_obj_table.cpp
+	src/resource/cxml/cxml.c
+	src/resource/cxml/document.c
+	src/resource/cxml/attribute.c
+	src/resource/cxml/util.c
+	src/resource/cxml/file.c
+	src/resource/resource/resource_obj.cpp
+	src/resource/resource/resource_obj_table.cpp
 	src/graphics/arl/gxm/gxm_texture_gen.cpp
 	src/graphics/arl/gxm/gxm_texture_load.cpp
 	src/graphics/arl/gxm/gxm_arl_frontend.cpp
@@ -332,24 +332,24 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/graphics/text/text_surface_cache.cpp
 	src/graphics/text/text_thread.cpp
 	src/graphics/text/text_util.cpp
-	src/graphics/effects/param.cpp
+	src/graphics/drawobj/param.cpp
 	src/graphics/camera.cpp
 	src/graphics/renderer.cpp
-	src/graphics/effects/fft_wave.cpp
-	src/graphics/effects/fft_wave_surface.cpp
-	src/graphics/effects/wave_renderer.cpp
-	src/graphics/effects/panel_renderer.cpp
-	src/graphics/effects/page_turn_renderer.cpp
-	src/graphics/effects/env_auto.cpp
-	src/graphics/effects/probe_background.cpp
-	src/graphics/effects/env_probe.cpp
-	src/graphics/effects/effect_unused.cpp
-	src/graphics/effects/effect_globals.cpp
-	src/graphics/effects/gate_blur.cpp
-	src/graphics/effects/wave_switch.cpp
+	src/graphics/drawobj/fft_wave.cpp
+	src/graphics/drawobj/fft_wave_surface.cpp
+	src/graphics/drawobj/wave_renderer.cpp
+	src/graphics/drawobj/panel_renderer.cpp
+	src/graphics/drawobj/page_turn_renderer.cpp
+	src/graphics/drawobj/env_auto.cpp
+	src/graphics/drawobj/probe_background.cpp
+	src/graphics/drawobj/env_probe.cpp
+	src/graphics/drawobj/effect_unused.cpp
+	src/graphics/drawobj/effect_globals.cpp
+	src/graphics/drawobj/gate_blur.cpp
+	src/graphics/drawobj/wave_switch.cpp
 	src/graphics/drawobj/panel_obj_list.cpp
-	src/graphics/effects/custom_trail.cpp
-	src/graphics/effects/screen_copy.cpp
+	src/graphics/drawobj/custom_trail.cpp
+	src/graphics/drawobj/screen_copy.cpp
 	src/graphics/drawobj/drawobj_factory.cpp
 	src/widget/w_appicon2d.cpp
 	src/widget/w_appicon_base.cpp
@@ -400,7 +400,7 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/widget/w_spin_base.cpp
 	src/graphics/arl/gxm/gxm_default_textures.cpp
 	src/graphics/arl/gxm/gxm_framebuffer_object.cpp
-	src/graphics/effects/fft.cpp
+	src/graphics/drawobj/fft.cpp
 	src/graphics/drawobj/default_shader.cpp
 	src/graphics/surface/texture_format.cpp
 	src/graphics/text/font_rasterizer_image.cpp
@@ -408,11 +408,11 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/graphics/text/font_rasterizer_pvf.cpp
 	src/graphics/text/glyph_metrics.cpp
 	src/graphics/text/fontcache.c
-	src/graphics/effects/blur.cpp
-	src/graphics/effects/cube_map.cpp
-	src/graphics/effects/depth_of_field.cpp
-	src/graphics/effects/texture_ops.cpp
-	src/graphics/effects/skydome.cpp
+	src/graphics/drawobj/blur.cpp
+	src/graphics/drawobj/cube_map.cpp
+	src/graphics/drawobj/depth_of_field.cpp
+	src/graphics/drawobj/texture_ops.cpp
+	src/graphics/drawobj/skydome.cpp
 	src/graphics/drawobj/focus_shader.cpp
 	src/widget/canvas_painter.cpp
 	src/widget/text_box_edit_menu.cpp
@@ -436,29 +436,29 @@ psp2_module(vs0_sys_external_libpaf KIND user COMPILER snc SOURCES
 	src/widget/core/screen.cpp
 	src/widget/core/layouter.cpp
 	src/widget/state.c
-	src/hash/sha1.c
-	src/std/new.c
+	src/misc/hash/sha1.c
+	src/std/stdc++/new.c
 	src/std/stdc++/atexit.c
 	src/std/stdc++/guard.c
 	src/std/stdc++/paf_crt_mgr.c
-	src/std/ctype.c
-	src/std/stdlib.c
-	src/std/sort.c
-	src/std/setjmp_abi.S
-	src/std/fill.c
-	src/std/stdio.c
-	src/std/global_heap.c
-	src/memory/heap_allocator.cpp
-	src/memory/range_allocator.cpp
-	src/memory/pool_allocator.cpp
+	src/std/stdc/ctype.c
+	src/std/stdc/stdlib.c
+	src/std/stdc/sort.c
+	src/std/stdc/setjmp_abi.S
+	src/std/stdc/fill.c
+	src/std/stdc/stdio.c
+	src/std/stdc/global_heap.c
+	src/misc/allocator/heap_allocator.cpp
+	src/misc/allocator/range_allocator.cpp
+	src/misc/allocator/pool_allocator.cpp
 	${paf_dlmalloc_source}
-	src/std/string.c
-	src/std/memory.c
-	src/std/tty.cpp
-	src/std/printf.c
-	src/std/format.c
-	src/std/wprintf.c
-	src/std/wformat.c
+	src/std/stdc/string.c
+	src/std/stdc/memory.c
+	src/std/stdc/tty.cpp
+	src/std/stdc/printf.c
+	src/std/stdc/format.c
+	src/std/stdc/wprintf.c
+	src/std/stdc/wformat.c
 	../../sys/sdk/target/src/libsnc/i32ops.c
 	../../sys/sdk/target/src/libsnc/aeabi_div0.c
 	../../sys/sdk/target/src/libsnc/i64ops.c
@@ -595,10 +595,10 @@ target_include_directories(vs0_sys_external_libpaf PRIVATE
 # them call C1/D1, and CallQueue::Enqueue calls string::assign out of line; budgets 29 to 31 do
 # both (2026-10-31).
 set_source_files_properties(
-	src/buffer/buffer.cpp src/cache/cache_base.cpp src/cache/cache_manager.cpp
-	src/cache/cache_manager_impl.cpp src/cache/cache_job_runner.cpp
-	src/dir/dir.cpp src/file/bufferedfile.cpp src/job/job.cpp src/math/matrix.cpp src/math/rect.cpp
-	src/memory/heap_allocator.cpp src/memory/range_allocator.cpp src/memory/pool_allocator.cpp
+	src/misc/buffer/buffer.cpp src/misc/cache/cache_base.cpp src/misc/cache/cache_manager.cpp
+	src/misc/cache/cache_manager_impl.cpp src/misc/cache/cache_job_runner.cpp
+	src/misc/file/dir.cpp src/misc/file/bufferedfile.cpp src/job/job.cpp src/math/ngp/matrix.cpp src/math/ngp/rect.cpp
+	src/misc/allocator/heap_allocator.cpp src/misc/allocator/range_allocator.cpp src/misc/allocator/pool_allocator.cpp
 	src/thread/callqueue.cpp src/thread/cond.cpp src/thread/mutex.cpp src/thread/priority.cpp
 	src/thread/rmutex.cpp src/thread/rwlock.cpp src/thread/semaphore.cpp src/thread/sleep.cpp
 	src/thread/synccall.cpp src/thread/thread.cpp src/thread/thread_id_cache.cpp
@@ -697,11 +697,11 @@ set_source_files_properties("${paf_dlmalloc_source}" PROPERTIES COMPILE_OPTIONS 
 
 # CacheImage's destructor stays out of line in its subclass's and its own deleting destructors,
 # while IsResourcePath is inlined: budget 16 does both, 12 and 20 do not (2026-10-31).
-set_source_files_properties(src/cache/cache_image.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
+set_source_files_properties(src/misc/cache/cache_image.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
 
 # The debug keyboard and mouse inline their buttons' and pointers' constructors and updates
 # (2026-11-06).
-set_source_files_properties(src/graphics/debug/keyboard.cpp src/graphics/debug/mouse.cpp
+set_source_files_properties(src/debug_gui/keyboard.cpp src/debug_gui/mouse.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # ScreenSurface inlines its table lookups and GetRawContext but calls InitDepthSurface,
@@ -735,9 +735,9 @@ set_source_files_properties(src/graphics/text/text_surface_cache.cpp PROPERTIES 
 # The file units (HttpFile, LocalFile, MemFile, OpenUrl) were written and matched at the C++
 # units' budget, 30 (2026-10-31): LocalFile's constructors inline CreateImpl, its destructor Close and DeleteImpl.
 set_source_files_properties(
-	src/file/httpfile.cpp src/file/httpfile_reader.cpp src/file/httpfile_range_reader.cpp
-	src/file/localfile.cpp src/file/localfile_platform.cpp src/file/memfile.cpp
-	src/file/openurl.cpp
+	src/misc/file/httpfile.cpp src/misc/file/httpfile_reader.cpp src/misc/file/httpfile_range_reader.cpp
+	src/misc/file/localfile.cpp src/misc/file/localfile_platform.cpp src/misc/file/memfile.cpp
+	src/misc/file/openurl.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # paf::http::Transaction's base destructor calls its complete one, which inlines Destroy: budget 20
@@ -746,24 +746,24 @@ set_source_files_properties(src/http/http.cpp PROPERTIES COMPILE_OPTIONS -Xautoi
 
 # The gesture listeners inline map::find, the erase by key into erase(iterator) and
 # GestureListener::Detach: budgets 24 to 31 do (2026-10-31).
-set_source_files_properties(src/inputdevice/gesturelistener.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
+set_source_files_properties(src/misc/inputdevice/gesturelistener.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # motionsensor's, pad's, touchscreen's, btrm's, hidrm's and hidkeyboard's Update inline the timer list's erase and Unlock
 # (2026-10-31).
-set_source_files_properties(src/inputdevice/motionsensor/motionsensor.cpp src/inputdevice/pad/pad.cpp
-	src/inputdevice/touchscreen/touchscreen.cpp src/inputdevice/btrm/btrm.cpp src/inputdevice/hidrm/hidrm.cpp
-	src/inputdevice/hidkeyboard/hidkeyboard.cpp
+set_source_files_properties(src/misc/inputdevice/motionsensor/motionsensor.cpp src/misc/inputdevice/pad/pad.cpp
+	src/misc/inputdevice/touchscreen/touchscreen.cpp src/misc/inputdevice/btrm/btrm.cpp src/misc/inputdevice/hidrm/hidrm.cpp
+	src/misc/inputdevice/hidkeyboard/hidkeyboard.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # Module inlines map's operator[] and the interface table's find (2026-10-31).
-set_source_files_properties(src/module/module.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
+set_source_files_properties(src/misc/module/module.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # paf::system::SystemParam's constructor inlines ReadParamFlags (2026-10-31).
 set_source_files_properties(src/system/system_param.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # paf::Timer's InitTimer inlines ResetTimer, the custom elastic curves their "in"
 # curve but not the parabolic ones theirs (2026-10-31).
-set_source_files_properties(src/timer/timer.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=29)
+set_source_files_properties(src/misc/timer/timer.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=29)
 
 # TextAutoScroll's destructor inlines vector<IDParam>'s and Update inlines Stop; the
 # budgets 12 to 24 inline neither, 40 more than Sony (2026-11-06).
@@ -771,19 +771,19 @@ set_source_files_properties(src/widget/text_auto_scroll.cpp PROPERTIES COMPILE_O
 
 # The timer listeners inline list erase, the destructor into D0 and D2, and the list
 # constructor and destructor into Init and Exit (2026-11-01).
-set_source_files_properties(src/timer/timerlistener.cpp src/timer/timerlistenerlist.cpp
+set_source_files_properties(src/misc/timer/timerlistener.cpp src/misc/timer/timerlistenerlist.cpp
 	PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
-set_source_files_properties(src/timer/timerqueue.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
-set_source_files_properties(src/timer/get_time.cpp src/url/url.cpp src/rtc/rtc.cpp src/misc/autotest_tty.cpp
-	src/framework.cpp src/plugin.cpp src/versatileparam/resourceparam.cpp
+set_source_files_properties(src/misc/timer/timerqueue.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=16)
+set_source_files_properties(src/misc/timer/get_time.cpp src/misc/url/url.cpp src/misc/datetime/rtc.cpp src/misc/autotest_tty.cpp
+	src/toplevel/framework.cpp src/toplevel/plugin.cpp src/versatileparam/resourceparam.cpp
 	src/versatileparam/versatileparam.cpp src/versatileparam/visualparam.cpp
-	src/resource/resource_obj.cpp src/resource/resource_obj_table.cpp
+	src/resource/resource/resource_obj.cpp src/resource/resource/resource_obj_table.cpp
 	src/graphics/arl/gxm/gxm_scene_stack.cpp src/graphics/arl/gxm/gxm_surface.cpp
 	src/graphics/arl/gxm/gxm_texture.cpp src/graphics/arl/gxm/gxm_texture_gen.cpp
 	src/graphics/arl/gxm/gxm_texture_load.cpp src/graphics/arl/gxm/gxm_arl_frontend.cpp
 	src/graphics/arl/gxm/gxm_clear.cpp src/graphics/arl/gxm/gxm_framebuffer_copy.cpp
 	src/graphics/arl/gxm/gxm_vertex_array.cpp src/graphics/arl/gxm/gxm_vertex_array_spec.cpp
-	src/graphics/arl/gxm/gxm_default_textures.cpp src/graphics/arl/gxm/gxm_framebuffer_object.cpp src/graphics/effects/fft.cpp
+	src/graphics/arl/gxm/gxm_default_textures.cpp src/graphics/arl/gxm/gxm_framebuffer_object.cpp src/graphics/drawobj/fft.cpp
 	src/graphics/drawobj/default_shader.cpp src/graphics/surface/texture_format.cpp
 	src/graphics/text/font_rasterizer.cpp
 	src/graphics/text/font_rasterizer_pvf.cpp
@@ -816,7 +816,7 @@ set_source_files_properties(src/graphics/text/fontcache.c PROPERTIES COMPILE_OPT
 
 # Sony inlined TextureOps::IsFlipped into the operations of its file and kept it out of line
 # for its other callers (2026-11-06)
-set_source_files_properties(src/graphics/effects/texture_ops.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
+set_source_files_properties(src/graphics/drawobj/texture_ops.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=30)
 
 # The custom trail's SharedPtr deleter inlines the outline's vector destructor at 12, as Sony's does (2026-11-06).
-set_source_files_properties(src/graphics/effects/custom_trail.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=12)
+set_source_files_properties(src/graphics/drawobj/custom_trail.cpp PROPERTIES COMPILE_OPTIONS -Xautoinlinesize=12)

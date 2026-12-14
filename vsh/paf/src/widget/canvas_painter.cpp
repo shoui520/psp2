@@ -11,7 +11,7 @@
 #include <widget/canvas_painter.h>
 #include <std/stdlib.h>
 #include <std/string.h>
-#include "../std/math.h"
+#include "../std/stdc/math.h"
 
 namespace paf {
 namespace ui {

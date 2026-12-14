@@ -1,6 +1,6 @@
 #include "paf_crt_mgr.h"
 #include "atexit.h"
-#include "../string.h"
+#include "../stdc/string.h"
 #include <libkernel/libkernel.h>
 #include <stddef.h>
 #include <paf_build.h>

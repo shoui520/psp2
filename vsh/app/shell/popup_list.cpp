@@ -17,7 +17,7 @@
 #include <std/vector>
 #include <std/string.h>
 #include <std/stdio.h>
-#include <src/std/math.h>
+#include <src/std/stdc/math.h>
 #include <std/algorithm>
 #include <math/math.h>
 #include <versatileparam/idparam.h>

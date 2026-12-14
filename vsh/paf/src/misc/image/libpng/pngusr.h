@@ -11,7 +11,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <std/setjmp.h>
-#include "../../../std/math.h"
+#include "../../../std/stdc/math.h"
 
 #define malloc	sce_paf_malloc
 #define free	sce_paf_free
