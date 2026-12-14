@@ -29,10 +29,11 @@ The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was al
 
 ## Layout
 
-* `sys/`: kernel, managers, drivers+driver firmware, usermode libraries, TrustZone and deci4p.
+* `sys/`: kernel (`sys/internal/kernel/src/`), drivers and target DECI4P (`sys/internal/driver/src/`, `sys/internal/driver/src/dfmgr/`), usermode libraries (`sys/internal/usermode/src/`, including `crt/`), TrustZone (`sys/internal/secure/`), and host/CP DECI (`sys/internal/deci/`).
 * `security/`: CMeP code, such as `os0:sm` modules, `first_loader`, `second_loader` and `secure_kernel`.
-* `vsh/`: system software UI, `NPXS*` apps, shell, shell common libraries, etc.
-* `third-party-libs-psp2/`: webcore.
+* `ssl/`: RSA BSAFE MES 3.2.1 (`ssl/mes3.2.1/{CRYPTOCME,MES}`).
+* `vsh/`: system software UI (`vsh/paf/`, `vsh/browsercore/psp2/`, `vsh/lowlayer/`, `vsh/cdlg/src/`, `vsh/app/`, and `vsh/app/common/src/`).
+* `third-party-libs-psp2/`: third-party OpenSSL/curl sources linked by WebKit.
 * `compat/`: the Vita/ARM-side of PspEmu (`NPXS10028`).
 * `sys661/`: ePSP firmware and bootloader (`pcff`, `pcbc`).
 * `dtcpip/`: DTCP-IP DRM (`libSceDtcpIp` & `NPXS10080`), used by nasne and torne (Japan only).
@@ -47,17 +48,17 @@ The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was al
     * `kermit`: factory tests for the SoC (ARM, Venezia, ePSP)
 
 ### Build & Tooling
-* `release/`: lists of what each firmware release contains.
-* `sys/sdk/target/src/`: SDK libraries modules link (`libsnc`, SNC's runtime).
+* `release/`: lists of what each firmware release contains (`<FW>.list` and `modules.tsv`).
+* `sys/sdk/target/src/`: Sony SDK static libraries modules link (`base64`, `deflt`, `fpu`, `heap`, `hmac`, `md5`, `mt19937`, `scepng`, `sfmt*`, `sha*`).
 * `cmake/`, `tools/`, `contrib/`: build scripts, tooling, and pristine upstream code.
-* `toolchains/`: the compilers' recipes and `toolchains/libgcc` (the GCC runtime routines LibKernel links).
+* `toolchains/`: the compilers' recipes, `toolchains/libgcc` (GCC runtime), and `toolchains/libsnc` (SNC runtime).
 
 ### Headers
 
-* `sys/internal/include/<component>/`: Internal headers shared across multiple modules, grouped under the owning component (e.g., `<threadmgr/threadcb.h>`, `<sysmem/sysroot.h>`). Headers used by only one component stay inside that component's directory.
-* `sys/sdk/target/include/`: Rewritten SDK headers matching Sony's names (`<scetypes.h>`, `<kernel/types.h>`, `<libhmac.h>`, `<kernel/error.h>`) along with standard C headers (`<string.h>`, `<stdint.h>`, etc.).
-* `net_ps/include/`: NetBSD kernel headers for `net_ps`, holding the PSP2 `machine/` port and Sony's changes (the rest come unmodified from `contrib/`).
-* `cmake/compat/vitasdk/`: Compatibility shims for `vitasdk` user headers. We don't use vitasdk, these are shims only and kept for reference.
+* `sys/internal/include/`: Internal headers shared across multiple modules, organized by Sony subsystem (`kernel/`, `kernel/sysmem/`, `driver/`, `sbl/`, `graphics/gxm/`, `dtrace/`, `libkernel/`, `font/`, and root headers). Kernel-to-kernel private headers live in `sys/internal/kernel/src/include/`; component-private headers stay inside their component folder.
+* `sys/sdk/target/include/` & `sys/sdk/target/include_common/`: Rewritten SDK headers matching Sony's names (`<scetypes.h>`, `<kernel/types.h>`, `<libhmac.h>`, `<kernel/error.h>`) along with standard C headers (`<string.h>`, `<stdint.h>`, etc.).
+* `vsh/lowlayer/include/`, `vsh/paf/internal/include/`, `vsh/app/common/include/`: Shared VSH internal headers.
+* `sys/internal/kernel/src/net_ps/include/`: NetBSD kernel headers for `net_ps`, holding the PSP2 `machine/` port and Sony's changes (the rest come unmodified from `contrib/`).
 
 ### Exports
 
