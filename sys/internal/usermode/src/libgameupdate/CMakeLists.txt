@@ -20,7 +20,10 @@ target_include_directories(vs0_sys_external_libgameupdate PRIVATE
 )
 # Sony linked with psp2ld --strip-unused
 target_compile_definitions(vs0_sys_external_libgameupdate PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_sys_external_libgameupdate PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_sys_external_libgameupdate PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=sceHmacSha256BlockInit -Wl,--undefined=sceHmacSha256BlockUpdate
+	-Wl,--undefined=sceHmacSha256BlockResult -Wl,--undefined=__aeabi_unwind_cpp_pr1)
 # The SDK's libSceHmac and libSceSha256, built by Sony with GCC and without stack guards
 set_source_files_properties(
 	../../../../sdk/target/src/hmac/sha256.c

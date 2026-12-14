@@ -405,10 +405,11 @@ static int gameUpdateContextTerm(GameUpdateContext *context)
 }
 
 __attribute__((noinline))
-static int gameUpdateContextInit(GameUpdateContext *context, int option,
+static int gameUpdateContextInit(GameUpdateContext *context,
+				 const SceGameUpdateOptParam *option,
 				 const GameUpdateInitParam *param)
 {
-	if (context == NULL || option != 0 || param == NULL)
+	if (context == NULL || option != NULL || param == NULL)
 		return SCE_GAME_UPDATE_ERROR_INVALID_ARG;
 
 	sceClibMemset(context, 0, sizeof(*context));
@@ -438,13 +439,19 @@ static int gameUpdateContextInit(GameUpdateContext *context, int option,
 		core->freeFunc = param->freeFunc;
 
 		SceInt32 platform = param->targetPlatform;
-		if (platform == GAMEUPDATE_PLATFORM_DEFAULT)
+		switch (platform) {
+		case GAMEUPDATE_PLATFORM_DEFAULT:
 			platform = GAMEUPDATE_PLATFORM_PSP2;
-
-		if (platform != GAMEUPDATE_PLATFORM_PSP &&
-		    platform != GAMEUPDATE_PLATFORM_PSP2) {
+			break;
+		case GAMEUPDATE_PLATFORM_PSP:
+		case GAMEUPDATE_PLATFORM_PSP2:
+			break;
+		default:
 			ret = SCE_GAME_UPDATE_ERROR_INVALID_ARG;
-		} else {
+			break;
+		}
+
+		if (ret == 0) {
 			core->targetPlatform = platform;
 			if (param->patchTitleId[0] != '\0')
 				sceClibMemcpy_safe(core->queryTitleId, param->patchTitleId, 13);
@@ -691,7 +698,6 @@ extern "C" {
 __attribute__((noinline))
 SceInt32 sceGameUpdateInit(SceGameUpdateOptParam *optParam)
 {
-	(void)optParam;
 	int ret = 0;
 	int appVer;
 	SceKernelSystemSwVersion swVer;
@@ -716,11 +722,11 @@ SceInt32 sceGameUpdateInit(SceGameUpdateOptParam *optParam)
 		if (ret != 0)
 			return ret;
 
-		if ((unsigned int)appVer < 10000)
+		if (appVer < 0 || appVer >= 10000)
+			sceClibMemcpy_safe(param.currentAppVer, "00.00", 6);
+		else
 			sceClibSnprintf(param.currentAppVer, 6, "%02d.%02d",
 					appVer / 100, appVer % 100);
-		else
-			sceClibMemcpy_safe(param.currentAppVer, "00.00", 6);
 
 		swVer.size = sizeof(swVer);
 		ret = sceKernelGetSystemSwVersion(&swVer);
@@ -733,7 +739,7 @@ SceInt32 sceGameUpdateInit(SceGameUpdateOptParam *optParam)
 		sceClibMemcpy_safe(param.contentId, contentId, sizeof(param.contentId));
 		param.currentPsp2SysVer = swVer.version;
 
-		ret = gameUpdateContextInit(&s_gameUpdateContext, 0, &param);
+		ret = gameUpdateContextInit(&s_gameUpdateContext, optParam, &param);
 		if (ret != 0)
 			return ret;
 	}
@@ -864,16 +870,16 @@ __attribute__((noinline))
 static int computeTitlePatchHmacHex(const char *npEnv, const char *titleId,
 				    char *outHex, SceSize maxHexLen)
 {
-	SceUInt8 key[32];
-	SceUInt8 digest[32];
 	char message[32];
+	char key[32];
+	SceUInt8 digest[32];
 
 	sceClibMemcpy_safe(key, s_hmacKeyObfuscated, sizeof(key));
 	sceClibMemset(digest, 0, sizeof(digest));
 	sceClibMemset(message, 0, 30);
 
 	for (int i = 0; i < 32; ++i)
-		key[i] ^= 0x7Fu;
+		key[i] ^= 0x7F;
 
 	sceClibStrlcat(message, npEnv, 30);
 	sceClibStrlcat(message, "_", 30);
@@ -886,7 +892,7 @@ static int computeTitlePatchHmacHex(const char *npEnv, const char *titleId,
 		for (SceSize i = 0; i < sizeof(digest); ++i) {
 			if (written + 2 > maxHexLen)
 				break;
-			outHex[written] = s_hexDigits[digest[i] >> 4];
+			outHex[written] = s_hexDigits[(digest[i] >> 4) & 0x0Fu];
 			outHex[written + 1] = s_hexDigits[digest[i] & 0x0Fu];
 			written += 2;
 		}
@@ -908,50 +914,48 @@ static int gameUpdateHttpReset(GameUpdateContext *context)
 __attribute__((noinline))
 static int gameUpdateHttpCreateTemplate(GameUpdateContext *context)
 {
-	GameUpdateHttpWork *http = context->http;
-	int tmpl = sceHttpCreateTemplate("PSP2GameUpdate-agent/1.0.0 libhttp/1.0.0", 2, 1);
-	if (tmpl < 0) {
-		if (http->templateId >= 0) {
-			sceHttpDeleteTemplate(http->templateId);
-			http->templateId = -1;
-		}
-		return tmpl;
-	}
-
-	http->templateId = tmpl;
-	sceHttpSetConnectTimeOut(tmpl, 30000000u);
-	sceHttpSetRecvTimeOut(http->templateId, 60000000u);
-	sceHttpSetSendTimeOut(http->templateId, 60000000u);
-	sceHttpRemoveRequestHeader(http->templateId, "Accept");
-	sceHttpRemoveRequestHeader(http->templateId, "Accept-Encoding");
-	int ret = sceHttpRemoveRequestHeader(http->templateId, "Accept-Charset");
-	if (ret < 0)
-		ret = 0;
-
-	sceHttpsEnableOptionPrivate(http->templateId, 357);
-	sceHttpsDisableOptionPrivate(http->templateId, 24);
-
+	char proxyHost[256];
 	int regInt;
-	if (sceRegMgrSystemParamGetInt(REG_KEY_HTTP_PROXY_FLAG, &regInt) >= 0 &&
-	    regInt != 0) {
-		char proxyHost[256];
-		sceClibMemset(proxyHost, 0, sizeof(proxyHost));
-		if (sceRegMgrSystemParamGetStr(REG_KEY_HTTP_PROXY_SERVER,
-					       proxyHost, sizeof(proxyHost)) >= 0 &&
-		    proxyHost[0] != '\0' &&
-		    sceRegMgrSystemParamGetInt(REG_KEY_HTTP_PROXY_PORT, &regInt) >= 0 &&
-		    regInt > 0 && regInt <= 0xFFFF) {
-			SceUInt16 proxyPort = (SceUInt16)regInt;
-			if (sceRegMgrSystemParamGetStr(REG_KEY_HTTP_PROXY_USER,
-						       http->proxyUser,
-						       sizeof(http->proxyUser)) >= 0 &&
-			    sceRegMgrSystemParamGetStr(REG_KEY_HTTP_PROXY_PASS,
-						       http->proxyPass,
-						       sizeof(http->proxyPass)) >= 0) {
-				SceHttp_53B722F2(http->templateId, 1, 1, proxyHost, proxyPort);
-				sceHttpSetAuthInfoCallback(http->templateId, onHttpProxyAuth, http);
+	GameUpdateHttpWork *http = context->http;
+	int ret = sceHttpCreateTemplate("PSP2GameUpdate-agent/1.0.0 libhttp/1.0.0", 2, 1);
+	if (ret >= 0) {
+		http->templateId = ret;
+		sceHttpSetConnectTimeOut(ret, 30000000u);
+		sceHttpSetRecvTimeOut(http->templateId, 60000000u);
+		sceHttpSetSendTimeOut(http->templateId, 60000000u);
+		sceHttpRemoveRequestHeader(http->templateId, "Accept");
+		sceHttpRemoveRequestHeader(http->templateId, "Accept-Encoding");
+		ret = sceHttpRemoveRequestHeader(http->templateId, "Accept-Charset");
+		if (ret < 0)
+			ret = 0;
+
+		sceHttpsEnableOptionPrivate(http->templateId, 357);
+		sceHttpsDisableOptionPrivate(http->templateId, 24);
+
+		if (sceRegMgrSystemParamGetInt(REG_KEY_HTTP_PROXY_FLAG, &regInt) >= 0 &&
+		    regInt != 0) {
+			sceClibMemset(proxyHost, 0, sizeof(proxyHost));
+			if (sceRegMgrSystemParamGetStr(REG_KEY_HTTP_PROXY_SERVER,
+						       proxyHost, sizeof(proxyHost)) >= 0 &&
+			    proxyHost[0] != '\0' &&
+			    sceRegMgrSystemParamGetInt(REG_KEY_HTTP_PROXY_PORT, &regInt) >= 0 &&
+			    regInt > 0 && regInt <= 0xFFFF) {
+				SceUInt16 proxyPort = (SceUInt16)regInt;
+				if (sceRegMgrSystemParamGetStr(REG_KEY_HTTP_PROXY_USER,
+							       http->proxyUser,
+							       sizeof(http->proxyUser)) >= 0 &&
+				    sceRegMgrSystemParamGetStr(REG_KEY_HTTP_PROXY_PASS,
+							       http->proxyPass,
+							       sizeof(http->proxyPass)) >= 0) {
+					SceHttp_53B722F2(http->templateId, 1, 1, proxyHost, proxyPort);
+					sceHttpSetAuthInfoCallback(http->templateId, onHttpProxyAuth, http);
+				}
 			}
 		}
+	}
+	if (ret < 0 && http->templateId >= 0) {
+		sceHttpDeleteTemplate(http->templateId);
+		http->templateId = -1;
 	}
 	return ret;
 }
@@ -1218,6 +1222,8 @@ static int gameUpdateXmlFinalize(GameUpdateContext *context)
 {
 	GameUpdateCore *core = context->core;
 	GameUpdateXmlWork *xml = context->xml;
+	SceUInt64 totalIncrementalSize = 0;
+	int ret = 0;
 
 	if (xml->hasExplicitPkgType == 0) {
 		GameUpdatePackageNode *node = core->packageListHead;
@@ -1235,15 +1241,14 @@ static int gameUpdateXmlFinalize(GameUpdateContext *context)
 	    sceClibStrncasecmp(xml->hybridPkg.contentId, core->contentId, 48) == 0 &&
 	    core->latestVerMajor == xml->hybridPkg.versionMajor &&
 	    core->latestVerMinor == xml->hybridPkg.versionMinor) {
-		SceUInt64 totalIncrementalSize = 0;
 		for (GameUpdatePackageNode *it = core->packageListHead; it != NULL; it = it->next)
 			totalIncrementalSize += it->packageSize;
 
 		if (totalIncrementalSize >= xml->hybridPkg.packageSize) {
 			GameUpdatePackageNode *latestNode = core->packageListHead;
 			while (latestNode != NULL) {
-				if (latestNode->versionMajor == core->latestVerMajor &&
-				    latestNode->versionMinor == core->latestVerMinor)
+				if (core->latestVerMajor == latestNode->versionMajor &&
+				    core->latestVerMinor == latestNode->versionMinor)
 					break;
 				latestNode = latestNode->next;
 			}
@@ -1252,9 +1257,9 @@ static int gameUpdateXmlFinalize(GameUpdateContext *context)
 				if (core->allocFunc != NULL && core->freeFunc != NULL)
 					replacement = (GameUpdatePackageNode *)core->allocFunc(
 						sizeof(GameUpdatePackageNode));
-				if (replacement == NULL)
-					return GAMEUPDATE_ERROR_NO_MEMORY;
-
+				if (replacement == NULL) {
+					ret = GAMEUPDATE_ERROR_NO_MEMORY;
+				} else {
 				sceClibMemcpy_safe(replacement, latestNode, sizeof(GameUpdatePackageNode));
 				replacement->packageSize = xml->hybridPkg.packageSize;
 				sceClibMemcpy_safe(replacement->sha1Digest, xml->hybridPkg.sha1Digest, 20);
@@ -1272,11 +1277,12 @@ static int gameUpdateXmlFinalize(GameUpdateContext *context)
 				}
 				core->packageListHead = replacement;
 				core->packageCount = 1;
+				}
 			}
 		}
 	}
 
-	return 0;
+	return ret;
 }
 
 __attribute__((noinline))
