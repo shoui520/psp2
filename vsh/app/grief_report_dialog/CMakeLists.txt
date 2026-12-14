@@ -45,4 +45,4 @@ target_link_options(${PSP2_TARGET} PRIVATE
 	-Wl,--undefined=_ZN17PopupListItemDataD1Ev
 )
 set_source_files_properties(${PSP2_SRC}/vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/popup_list_view.cpp
-	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0")
+	PROPERTIES COMPILE_OPTIONS "-Xautoinlinesize=0;-Xinlinemaxsize=1600")
