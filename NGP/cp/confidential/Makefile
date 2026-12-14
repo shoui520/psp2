@@ -39,8 +39,8 @@ INCLUDE ?= $(R)/build-cp/libsonyc/include
 SSL_INCLUDE ?= $(R)/build-cp/openssl/include
 # zlib.h and zconf.h: the installed ones (../rootfs), else the release's
 ZLIB ?= $(R)/contrib/cp/zlib-1.2.3
-SDMDRV := $(R)/NGP/grover/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
-NBL := $(R)/NGP/grover/nbl
+SDMDRV := $(R)/NGP/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
+NBL := $(R)/NGP/cp/nbl
 
 LIB ?= $(R)/build-cp/libsonyc/lib
 STRIP := $(CROSS_COMPILE)strip

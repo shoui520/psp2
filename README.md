@@ -43,7 +43,7 @@ The factory-use factTest (`NGP/kermit/src/application/factTest`) for 3.50 was al
     * `abby`: fuel gauge IC firmware
     * `barkley`: motion controller firmware
     * `ernie`: system controller (syscon) firmware
-    * `grover`: Development Kit communication processor
+    * `cp`: Development Kit communication processor (Grover)
     * `kermit`: factory tests for the SoC (ARM, Venezia, ePSP)
 
 ### Build & Tooling

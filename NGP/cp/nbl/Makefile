@@ -127,7 +127,7 @@ MAIN_OBJS := boot_time.o bootprof.o bootprof_auth.o bootprof_sdmwl.o bootprof_sd
 	sdmreg.o sdmwl.o shell.o
 MAIN_BOOTPROF := bootprof_sdmwl.o
 MAIN_SDMDRV := nblcfg_sdmwl.o sdm.o sdmlog.o sdmreg.o sdmwl.o
-SDMDRV := $(R)/NGP/grover/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
+SDMDRV := $(R)/NGP/cp/build/secure/linux/5_0_GROVER/drivers26/snsc/sdm/sdmdrv
 BOOTPROF := $(SDMDRV)/bootprof
 
 # the drivers, after NBL's own files: dev/ (the UART and the LAN9118), with NetBSD's
@@ -347,7 +347,7 @@ $(addprefix $(MAIN_O)/,$(MAIN_BOOTPROF)): $(MAIN_O)/%.o: $(BOOTPROF)/%.c $(NB_O)
 
 # Sony's <linux/nblver_nblargs.h>, which NBL shares with the kernel (with NBL defined), from
 # Linux's changes
-LINUX_PATCH := $(R)/NGP/grover/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch
+LINUX_PATCH := $(R)/NGP/cp/build/secure/linux/5_0_GROVER/kernel26/linux-2.6.23.17-sce.patch
 LINUX_INC := $(O)/linux/include
 $(MAIN_O)/nblver_nblargs.o: CFLAGS += -DNBL -I$(abspath $(LINUX_INC))
 $(MAIN_O)/nblver_nblargs.o: $(LINUX_INC)/linux/nblver_nblargs.h

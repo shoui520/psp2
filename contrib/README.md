@@ -62,7 +62,7 @@ upstream. When a build needs another file, add it from the same release.
 | xnu-1456.1.26 | Apple's xnu (Mac OS X 10.6), FreeBSD's blist and 4.4BSD's qsort | `bsd/dev/dtrace/blist.c`, `blist.h`, `bsd/kern/qsort.c` (`PROVENANCE.md`) | deci4p_dtracep (with patches in `dtrace/bsd/`) |
 | zlib-1.2.5 | zlib 1.2.5 | the library sources | post_ss_mgr (`post_ss_mgr/zlib`), libhttp, libpaf (`vsh/paf/src/misc/zlib`) |
 
-The devkit Communication Processor (`NGP/grover/`, formerly `cp/`) runs Linux and much open-source code; its trees
+The devkit Communication Processor (`NGP/cp/`, board codename Grover) runs Linux and much open-source code; its trees
 are kept together in `contrib/cp/`.
 
 Upstream code that no module builds from yet is not vendored; it is added here when a
