@@ -110,8 +110,10 @@ int npTrophyHeapInit(void *baseAddr, SceSize size)
 	if (err < 0)
 		return err;
 
+#ifndef NP_TROPHY_NO_DEBUG_MODE
 	if (sceRegMgrGetKeyInt("/CONFIG/SYSTEM", "debug_mode", &g_npTrophyDebugMode) != 0)
 		g_npTrophyDebugMode = 0;
+#endif
 
 	++s_heapInitCount;
 	return 0;
@@ -153,6 +155,9 @@ struct TrophyAllocHeader {
 	uint32_t alignPadC;
 };
 
+#ifdef NP_TROPHY_INLINE_HELPERS
+static inline __attribute__((always_inline))
+#endif
 void npTrophyHeapFreeObj(void *ptr)
 {
 	if (ptr == NULL)
@@ -185,6 +190,21 @@ TrophyCommId::TrophyCommId()
 	Clear();
 }
 
+/* 0x812E9B5C (CEX) / 0x812DBCD8 (TOOL) */
+TrophyCommId::TrophyCommId(const TrophyCommId &other)
+{
+	for (SceSize i = 0; i < sizeof(data); ++i)
+		data[i] = other.data[i];
+}
+
+/* 0x812E9BA4 (CEX) / 0x812DBD20 (TOOL) */
+TrophyCommId &TrophyCommId::operator=(const TrophyCommId &other)
+{
+	for (SceSize i = 0; i < sizeof(data); ++i)
+		data[i] = other.data[i];
+	return *this;
+}
+
 void TrophyCommId::Clear()
 {
 	sceClibMemset(data, 0, sizeof(data));
@@ -201,6 +221,13 @@ bool TrophyCommId::IsEmpty() const
 {
 	TrophyCommId emptyId;
 	return emptyId.Equals(*this);
+}
+
+/* 0x812DBE92 (TOOL) */
+__attribute__((noinline)) bool TrophyCommId::IsUnset() const
+{
+	TrophyCommId emptyId;
+	return Equals(emptyId);
 }
 
 int TrophyCommId::ParseFromString(const char *str)
@@ -387,10 +414,17 @@ int npTrophyFormatNpIdJid(const SceNpId *npId, char *outBuf, SceSize outSize, bo
 	return (err < 0) ? err : 0;
 }
 
+/* 0x812DC1EC (TOOL) */
+__attribute__((noinline)) SceNpId *npTrophyClearNpId(SceNpId *npId)
+{
+	sceClibMemset(npId, 0, sizeof(SceNpId));
+	return npId;
+}
+
 int npTrophyCopyNonEmptyNpId(const SceNpId *src, SceNpId *dst)
 {
 	SceNpId zeroNpId;
-	sceClibMemset(&zeroNpId, 0, sizeof(zeroNpId));
+	npTrophyClearNpId(&zeroNpId);
 	if (sceClibMemcmp(src, &zeroNpId, sizeof(zeroNpId)) == 0)
 		return NP_TROPHY_ERR_NPID_EMPTY;
 	sceClibMemcpy_safe(dst, src, sizeof(SceNpId));
@@ -622,6 +656,7 @@ int npTrophyParseUintN(const char *str, SceSize maxLen, unsigned int *outValue)
 	return 0;
 }
 
+#ifndef NP_TROPHY_INLINE_HELPERS
 int npTrophyParseUint(const char *str, unsigned int *outValue)
 {
 	SceSize len = sceClibStrnlen(str, 0x7FFFFFFFu);
@@ -638,6 +673,7 @@ int npTrophyHexDigitValue(char ch)
 		return ch - 'A' + 10;
 	return -1;
 }
+#endif
 
 int npTrophyBytesToHex(const uint8_t *src, SceSize srcLen, char *outHex, SceSize outSize,
 		       bool uppercase)
@@ -773,6 +809,18 @@ void TrophyReadBuffer::Term()
 	}
 	m_available = 0;
 	m_cursor = NULL;
+}
+
+/* 0x812EA954 (CEX) / 0x812DCAD0 (TOOL) */
+bool TrophyReadBuffer::IsEmpty() const
+{
+	return m_available == 0;
+}
+
+/* 0x812EAE2E (CEX) / 0x812DCFAA (TOOL) */
+uint8_t TrophyReadBuffer::PeekByte(SceSize offset) const
+{
+	return m_cursor[offset];
 }
 
 int TrophyReadBuffer::Refill(TrophyHandle *handle, TrophyInputStream *stream)
@@ -1174,6 +1222,13 @@ int TrophyThread::Join(int *outExitCode)
 
 /* --- NpTrophyRuntimeJob & NpTrophyQueue (0x812EB10C..0x812EB7BB) --- */
 
+/* 0x812EB10C (CEX) / 0x812DD288 (TOOL) */
+NpTrophyRuntimeJob::NpTrophyRuntimeJob(const char *name)
+	: m_requestId(-1), m_name(name), m_state(1),
+	  m_next(NULL), m_prev(NULL), m_queue(NULL), m_cancelError(0)
+{
+}
+
 int NpTrophyRuntimeJob::Cancel(int cancelError)
 {
 	if (m_state == TROPHY_JOB_STATE_QUEUED && m_queue != NULL)
@@ -1248,7 +1303,8 @@ inline __attribute__((always_inline)) void NpTrophyQueue::UnlinkJob(NpTrophyRunt
 	job->m_prev = NULL;
 }
 
-inline __attribute__((always_inline)) void NpTrophyQueue::MoveJobToFinished(NpTrophyRuntimeJob *job, int result)
+/* 0x812EB130 (CEX) / 0x812DD2AC (TOOL) */
+__attribute__((noinline)) void NpTrophyQueue::MoveJobToFinished(NpTrophyRuntimeJob *job, int result)
 {
 	UnlinkJob(job);
 	if (job->m_state == TROPHY_JOB_STATE_RUNNING)
@@ -1576,4 +1632,17 @@ int npTrophyComputeProgressPercent(const TrophyGradeBitsets *gradeBits,
 	if (totalPoints == earnedPoints)
 		return 100;
 	return static_cast<int>((100ULL * earnedPoints) / totalPoints);
+}
+
+/* 0x812DDB94 (TOOL) */
+__attribute__((noinline)) int npTrophyCopyU32(void *dst, const void *src)
+{
+	sceClibMemcpy_safe(dst, src, 4u);
+	return 0;
+}
+
+/* 0x812E23D8 (TOOL) */
+__attribute__((noinline)) TrophyConfCommIdField::TrophyConfCommIdField()
+{
+	sceClibMemset(&value, 0, sizeof(value));
 }

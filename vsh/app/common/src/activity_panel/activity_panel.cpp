@@ -15,6 +15,7 @@
 #include <graphics/arl/gxm/gxm_shader.h>
 #include <graphics/arl/gxm/gxm_texture.h>
 #include <graphics/arl/gxm/gxm_vertex_array.h>
+#include <graphics/color.h>
 #include <graphics/surface/surface.h>
 #include <math/ngp/matrix.h>
 #include <math/ngp/v2.h>
@@ -87,6 +88,21 @@ public:
 		return g_activityPanelVpGxp_size;
 	}
 
+	__attribute__((noinline)) void SetMvp(const paf::math::matrix &v)
+	{
+		m_mvp.Set(v);
+	}
+
+	__attribute__((noinline)) void SetRegion0(const paf::math::v4 &v)
+	{
+		m_region0.Set(v);
+	}
+
+	__attribute__((noinline)) void SetRegion1(const paf::math::v4 &v)
+	{
+		m_region1.Set(v);
+	}
+
 	ShaderParameter<paf::math::matrix> m_mvp;
 	ShaderParameter<paf::math::v4> m_region0;
 	ShaderParameter<paf::math::v4> m_region1;
@@ -139,6 +155,16 @@ public:
 	virtual uint32_t GetBinarySize()
 	{
 		return g_activityPanelFpGxp_size;
+	}
+
+	__attribute__((noinline)) void SetMaskUVBoarder(const paf::math::v4 &v)
+	{
+		m_maskUVBoarder.Set(v);
+	}
+
+	__attribute__((noinline)) void SetMaskUVScale(const paf::math::v4 &v)
+	{
+		m_maskUVScale.Set(v);
 	}
 
 	ShaderParameter<paf::math::v4> m_color;
@@ -207,19 +233,12 @@ static SharedPtr<Shader> s_userPanelShader;
 static int32_t s_initRefCount = 0;
 static paf::intrusive_ptr<Surface> s_fallbackSurface;
 
-static inline TextureSource MakeSurfaceSource(const paf::intrusive_ptr<Surface> &surface)
-{
-	TextureSource src;
-	src.m_surface = surface;
-	return src;
-}
-
-static inline paf::math::v4 MakeSurfaceRegion(const Surface *surface)
+static inline __attribute__((always_inline)) paf::math::v4 MakeSurfaceRegion(const Surface *surface)
 {
 	return paf::math::v4(Vector4(Vector2(0.0f, 0.0f), surface->GetFactor().getImpl()));
 }
 
-static inline void BindVertexStream(ArlInstance *gl, const VertexArray *vertices)
+static inline __attribute__((always_inline)) void BindVertexStream(ArlInstance *gl, const VertexArray *vertices)
 {
 	ShaderState *shaderState = gl;
 	shaderState->m_dirty_vertex |= vertices->m_spec->m_kinds;
@@ -227,14 +246,14 @@ static inline void BindVertexStream(ArlInstance *gl, const VertexArray *vertices
 	sceGxmSetVertexStream(gl->GetRawContext(), 0, vertices->m_buffer->m_memory->m_addr);
 }
 
-static inline void ClearVertexStreamState(ArlInstance *gl)
+static inline __attribute__((always_inline)) void ClearVertexStreamState(ArlInstance *gl)
 {
 	ShaderState *shaderState = gl;
 	shaderState->m_dirty_vertex = 0;
 	shaderState->m_dirty_fragment = 0;
 }
 
-static inline void ResolveTextures(const PlaneObjDrawParams &params,
+static inline __attribute__((always_inline)) void ResolveTextures(const PlaneObjDrawParams &params,
 				   paf::intrusive_ptr<Surface> *outSurfaces, uint32_t count)
 {
 	for (uint32_t i = 0; i < count; ++i)
@@ -253,93 +272,113 @@ static inline void ResolveTextures(const PlaneObjDrawParams &params,
 
 class ActivityPanelShader : public Shader {
 public:
-	ActivityPanelShader() : m_vert(s_panelVert), m_frag(s_panelFrag) {}
-	virtual ~ActivityPanelShader() {}
+	ActivityPanelShader();
+	virtual ~ActivityPanelShader();
 
-	virtual int32_t Draw(PlaneObjDrawParams &params)
-	{
-		ArlInstance *gl = paf::graph::arl::Gl();
-		if (m_vert.get() == NULL || m_frag.get() == NULL)
-			return 0;
-
-		paf::intrusive_ptr<Surface> surfaces[3];
-		ResolveTextures(params, surfaces, 3);
-
-		m_vert->m_interface.m_mvp.Set(gl->GetModelViewProjection());
-		m_vert->m_interface.m_region0.Set(MakeSurfaceRegion(surfaces[0].get()));
-
-		if (params.m_tex_region != NULL) {
-			sce::Vectormath::Simd::Aos::Vector4 colX =
-				gl->m_model.Top().m_matrix.getImpl().getCol0();
-			sce::Vectormath::Simd::Aos::Vector4 colY =
-				gl->m_model.Top().m_matrix.getImpl().getCol1();
-			float scaleX = static_cast<float>(sce::Vectormath::Simd::Aos::length(colX));
-			float scaleY = static_cast<float>(sce::Vectormath::Simd::Aos::length(colY));
-
-			const paf::math::v4 &reg = *params.m_tex_region;
-			float regZ = reg.extract_z();
-			float regW = reg.extract_w();
-			float ratioX = (regZ != 0.0f) ? (scaleX / regZ) : 1.0f;
-			float ratioY = (regW != 0.0f) ? (scaleY / regW) : 1.0f;
-			m_vert->m_interface.m_region1.Set(
-				paf::math::v4(1.0f - ratioX, 0.0f, ratioX, ratioY));
-
-			float borderX = 0.0f;
-			float borderY = 0.0f;
-			if (regZ != 0.0f) {
-				float texW = static_cast<float>(surfaces[1]->GetWidth());
-				borderX = 0.5f - ((reg.extract_x() * texW) / regZ);
-			}
-			if (regW != 0.0f) {
-				float texH = static_cast<float>(surfaces[1]->GetHeight());
-				borderY = 0.5f - ((reg.extract_y() * texH) / regW);
-			}
-			m_frag->m_interface.m_maskUVBoarder.Set(
-				paf::math::v4(borderX, borderY, 0.0f, 0.0f));
-
-			float innerScaleX =
-				(borderX != 0.0f) ? ((0.5f - reg.extract_x()) / borderX) : 0.0f;
-			float innerScaleY =
-				(borderY != 0.0f) ? ((0.5f - reg.extract_y()) / borderY) : 0.0f;
-			float outerScaleX =
-				(0.5f - borderX != 0.0f) ? (reg.extract_x() / (0.5f - borderX)) : 0.0f;
-			float outerScaleY =
-				(0.5f - borderY != 0.0f) ? (reg.extract_y() / (0.5f - borderY)) : 0.0f;
-			m_frag->m_interface.m_maskUVScale.Set(
-				paf::math::v4(innerScaleX, innerScaleY, outerScaleX, outerScaleY));
-		} else {
-			m_vert->m_interface.m_region1.Set(paf::math::v4(1.0f, 1.0f, 0.0f, 0.0f));
-			m_frag->m_interface.m_maskUVBoarder.Set(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
-			m_frag->m_interface.m_maskUVScale.Set(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
-		}
-
-		m_frag->m_interface.m_color.Set(gl->m_color);
-		m_frag->m_interface.m_tex0.Set(MakeSurfaceSource(surfaces[0]));
-		m_frag->m_interface.m_tex1.Set(MakeSurfaceSource(surfaces[1]));
-		m_frag->m_interface.m_tex2.Set(MakeSurfaceSource(surfaces[2]));
-
-		BindVertexStream(gl, params.m_vertices);
-		m_vert->m_object.begin();
-		m_frag->m_object.begin();
-		if (params.m_indices != NULL)
-			params.m_indices->draw(*gl, paf::graph::arl::TRIANGLES, params.m_count);
-		else
-			VertexArray::DrawArrays(*gl, paf::graph::arl::TRIANGLES, 0, params.m_count);
-		m_frag->m_object.end();
-		m_vert->m_object.end();
-		ClearVertexStreamState(gl);
-		return 0;
-	}
+	virtual int32_t Draw(PlaneObjDrawParams &params);
 
 private:
 	SharedPtr<PanelVertInst> m_vert;
 	SharedPtr<PanelFragInst> m_frag;
 };
 
+ActivityPanelShader::ActivityPanelShader()
+	: m_vert(s_panelVert), m_frag(s_panelFrag)
+{
+}
+
+ActivityPanelShader::~ActivityPanelShader()
+{
+}
+
+int32_t ActivityPanelShader::Draw(PlaneObjDrawParams &params)
+{
+	ArlInstance *gl = paf::graph::arl::Gl();
+	if (m_vert.get() == NULL || m_frag.get() == NULL)
+		return 0;
+
+	paf::intrusive_ptr<Surface> surfaces[3] = {
+		s_fallbackSurface, s_fallbackSurface, s_fallbackSurface
+	};
+	if (params.m_textures != NULL) {
+		for (uint32_t i = 0; i < 3 && i < params.m_num_textures; ++i) {
+			if (params.m_textures[i].get() != NULL) {
+				params.m_textures[i]->Texturize();
+				surfaces[i] = params.m_textures[i];
+			}
+		}
+	}
+
+	m_vert->m_interface.SetMvp(gl->GetModelViewProjection());
+	m_vert->m_interface.SetRegion0(MakeSurfaceRegion(surfaces[0].get()));
+
+	if (params.m_tex_region != NULL) {
+		sce::Vectormath::Simd::Aos::Vector4 colX =
+			gl->m_model.Top().m_matrix.getImpl().getCol0();
+		sce::Vectormath::Simd::Aos::Vector4 colY =
+			gl->m_model.Top().m_matrix.getImpl().getCol1();
+		float scaleX = static_cast<float>(sce::Vectormath::Simd::Aos::length(colX));
+		float scaleY = static_cast<float>(sce::Vectormath::Simd::Aos::length(colY));
+
+		const paf::math::v4 &reg = *params.m_tex_region;
+		float regZ = reg.extract_z();
+		float regW = reg.extract_w();
+		float ratioX = (regZ != 0.0f) ? (scaleX / regZ) : 1.0f;
+		float ratioY = (regW != 0.0f) ? (scaleY / regW) : 1.0f;
+		m_vert->m_interface.SetRegion1(
+			paf::math::v4(1.0f - ratioX, 0.0f, ratioX, ratioY));
+
+		float borderX = 0.0f;
+		float borderY = 0.0f;
+		if (regZ != 0.0f) {
+			float texW = static_cast<float>(surfaces[1]->GetWidth());
+			borderX = 0.5f - ((reg.extract_x() * texW) / regZ);
+		}
+		if (regW != 0.0f) {
+			float texH = static_cast<float>(surfaces[1]->GetHeight());
+			borderY = 0.5f - ((reg.extract_y() * texH) / regW);
+		}
+		m_frag->m_interface.SetMaskUVBoarder(
+			paf::math::v4(borderX, borderY, 0.0f, 0.0f));
+
+		float innerScaleX =
+			(borderX != 0.0f) ? ((0.5f - reg.extract_x()) / borderX) : 0.0f;
+		float innerScaleY =
+			(borderY != 0.0f) ? ((0.5f - reg.extract_y()) / borderY) : 0.0f;
+		float outerScaleX =
+			(0.5f - borderX != 0.0f) ? (reg.extract_x() / (0.5f - borderX)) : 0.0f;
+		float outerScaleY =
+			(0.5f - borderY != 0.0f) ? (reg.extract_y() / (0.5f - borderY)) : 0.0f;
+		m_frag->m_interface.SetMaskUVScale(
+			paf::math::v4(innerScaleX, innerScaleY, outerScaleX, outerScaleY));
+	} else {
+		m_vert->m_interface.SetRegion1(paf::math::v4(1.0f, 1.0f, 0.0f, 0.0f));
+		m_frag->m_interface.SetMaskUVBoarder(paf::math::v4(0.0f, 0.0f, 0.0f, 0.0f));
+		m_frag->m_interface.SetMaskUVScale(paf::math::v4(1.0f, 1.0f, 1.0f, 1.0f));
+	}
+
+	m_frag->m_interface.m_color.Set(gl->m_color);
+	m_frag->m_interface.m_tex0.Set(TextureSource(surfaces[0]));
+	m_frag->m_interface.m_tex1.Set(TextureSource(surfaces[1]));
+	m_frag->m_interface.m_tex2.Set(TextureSource(surfaces[2]));
+
+	BindVertexStream(gl, params.m_vertices);
+	m_vert->m_object.begin();
+	m_frag->m_object.begin();
+	if (params.m_indices != NULL)
+		params.m_indices->draw(*gl, paf::graph::arl::TRIANGLES, params.m_count);
+	else
+		VertexArray::DrawArrays(*gl, paf::graph::arl::TRIANGLES, 0, params.m_count);
+	m_frag->m_object.end();
+	m_vert->m_object.end();
+	ClearVertexStreamState(gl);
+	return 0;
+}
+
 class ActivityUserPanelShader : public Shader {
 public:
-	ActivityUserPanelShader() : m_vert(s_panelVert), m_frag(s_userPanelFrag) {}
-	virtual ~ActivityUserPanelShader() {}
+	ActivityUserPanelShader();
+	virtual ~ActivityUserPanelShader();
 
 	virtual int32_t Draw(PlaneObjDrawParams &params)
 	{
@@ -369,9 +408,9 @@ public:
 		}
 
 		m_frag->m_interface.m_color.Set(gl->m_color);
-		m_frag->m_interface.m_tex0.Set(MakeSurfaceSource(surfaces[0]));
-		m_frag->m_interface.m_tex1.Set(MakeSurfaceSource(surfaces[1]));
-		m_frag->m_interface.m_tex2.Set(MakeSurfaceSource(surfaces[2]));
+		m_frag->m_interface.m_tex0.Set(TextureSource(surfaces[0]));
+		m_frag->m_interface.m_tex1.Set(TextureSource(surfaces[1]));
+		m_frag->m_interface.m_tex2.Set(TextureSource(surfaces[2]));
 
 		BindVertexStream(gl, params.m_vertices);
 		m_vert->m_object.begin();
@@ -390,6 +429,15 @@ private:
 	SharedPtr<PanelVertInst> m_vert;
 	SharedPtr<UserPanelFragInst> m_frag;
 };
+
+ActivityUserPanelShader::ActivityUserPanelShader()
+	: m_vert(s_panelVert), m_frag(s_userPanelFrag)
+{
+}
+
+ActivityUserPanelShader::~ActivityUserPanelShader()
+{
+}
 
 void ActivityPanelInit(void)
 {

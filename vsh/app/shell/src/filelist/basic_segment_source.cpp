@@ -10,6 +10,9 @@ namespace filelist {
 namespace {
 
 static const char kBasicSegmentSourceTypeName[] = "basic_segment_source";
+#ifdef FILELIST_NULL_CELL_STATIC_PTR
+static const paf::intrusive_ptr<paf::ui::filelist::CellSource> kEmptyCellSource;
+#endif
 
 enum SegmentOpType {
 	SEGMENT_OP_INSERT = 0,
@@ -73,14 +76,9 @@ void BasicSegmentSource::InsertSegment(
 	const paf::intrusive_ptr<paf::ui::filelist::CellSource> &cellSource,
 	const paf::ui::filelist::SegmentListAccessor::OptionParam &option)
 {
-	SegmentEntry *seg = new SegmentEntry();
-	if (seg != NULL) {
-		seg->segmentId = ScePafCommon_AC2F3710();
-		seg->cellSource = cellSource;
-	}
-	paf::common::SharedPtr<SegmentEntry> entryRef(seg);
-	PendingOp op(index, entryRef, option);
-	m_pendingOps.push_back(op);
+	paf::common::SharedPtr<SegmentEntry> entry(new SegmentEntry(cellSource));
+
+	m_pendingOps.push_back(PendingOp(index, paf::common::SharedPtr<SegmentEntry>(entry), option));
 }
 
 /* 0x8134AAA2 */
@@ -168,17 +166,16 @@ void BasicSegmentSource::Update(paf::ui::filelist::SegmentListAccessor &accessor
 {
 	for (paf::vector<PendingOp>::iterator it = m_pendingOps.begin();
 	     it != m_pendingOps.end(); ++it) {
-		int opIndex = it->index;
-		if (it->opType != SEGMENT_OP_INSERT) {
-			if (opIndex >= 0 && static_cast<size_t>(opIndex) < m_segments.size()) {
-				m_segments.erase(m_segments.begin() + opIndex);
-				accessor.Delete(opIndex, 1);
+		if (it->opType == SEGMENT_OP_INSERT) {
+			if (it->index >= 0 && it->index <= (int)m_segments.size()) {
+				m_segments.insert(m_segments.begin() + it->index, it->entry);
+				accessor.Insert(it->index, 1);
+				accessor.SetOption(it->index, it->option);
 			}
 		} else {
-			if (opIndex >= 0 && static_cast<size_t>(opIndex) <= m_segments.size()) {
-				m_segments.insert(m_segments.begin() + opIndex, it->entry);
-				accessor.Insert(opIndex, 1);
-				accessor.SetOption(opIndex, it->option);
+			if (it->index >= 0 && it->index < (int)m_segments.size()) {
+				m_segments.erase(m_segments.begin() + it->index);
+				accessor.Delete(it->index, 1);
 			}
 		}
 	}

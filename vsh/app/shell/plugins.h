@@ -246,6 +246,8 @@ public:
 class TelephonyOperator : public telephony::TelObject {
 public:
 	TelephonyOperator();
+	TelephonyOperator(const paf::string &name, const paf::string &userId,
+			  const paf::string &password);
 	virtual ~TelephonyOperator();
 	virtual bool IsValid() const;
 #else

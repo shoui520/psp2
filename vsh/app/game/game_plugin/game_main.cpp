@@ -48,7 +48,7 @@ using namespace paf;
 /* the path a promote of the new application's LiveArea is asked for */
 #define GAME_APPMETA_NEW	"ux0:appmeta/new"
 
-/* the shell lock the plugin's installs hold (value only; PLACEHOLDER: what it locks is not read) */
+/* the shell lock the plugin's installs hold (value only; what it locks is not read) */
 #define GAME_SHELL_LOCK_TYPE	0x200
 
 /* the game card's own param.sfo */
@@ -1811,7 +1811,7 @@ int gamePluginDirGetAttributeMinor(const string &dir, bool *valid, bool *bit2Cle
 
 /*
  * An operation on an application's data, kinds 1 to 3, with the shell locked and held
- * (0x81030136). PLACEHOLDER: what the operation and its words are is not read yet.
+ * (0x81030136). what the operation and its words are is not read yet.
  */
 int gamePluginAppDataOperate(const char *titleId, int kind, int userNo, int unusedOption,
 			     int unusedFlags)

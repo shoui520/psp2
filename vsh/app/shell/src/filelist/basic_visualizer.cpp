@@ -7,6 +7,11 @@
 
 namespace filelist {
 
+__attribute__((noinline)) void basicVisualizerDeleteObject(void *ptr)
+{
+	operator delete(ptr);
+}
+
 namespace {
 
 static const char kBasicVisualizerTypeName[] = "basic_visualizer";
@@ -16,6 +21,13 @@ static const SceUInt32 kEventFocusOut = 0x2000Fu;
 static const SceUInt32 kEventDecide = 0x10001u;
 static const SceUInt32 kEventKey = 0x10002u;
 static const SceUInt32 kEventCheckBoxChanged = 0x1000000Bu;
+/* the child two levels down, when it is of the type */
+#define FILELIST_FIND_CHILD(parent, type, id)						\
+	((parent)->FindChild(id, 2) != NULL &&						\
+	 (parent)->FindChild(id, 2)->IsInherit(type::TypeName()) ?			\
+	 (type *)(parent)->FindChild(id, 2) : NULL)
+
+static const float kShadowFadeMs = 100.0f;
 static const float kShadowPaddingPx = 32.0f;
 
 /* Static widget/template IDs initialized at startup (0x8134B8FE) */
@@ -41,13 +53,10 @@ public:
 
 	virtual int32_t OnUpdate_core()
 	{
-		if (m_dirty != 0 && m_widget != NULL && m_body != NULL) {
-			PafVec4 baseSize = *m_widget->GetSize(0);
-			PafVec4 shadowSize(baseSize.extract_x() + kShadowPaddingPx,
-					   baseSize.extract_y() + kShadowPaddingPx,
-					   baseSize.extract_z(),
-					   baseSize.extract_w());
-			m_body->SetSize(shadowSize, NULL, 65540, 0, 0.0f, NULL, NULL);
+		if (m_dirty) {
+			m_body->SetSize(*m_widget->GetSize(0) +
+						PafVec4(kShadowPaddingPx, kShadowPaddingPx, 0.0f, 0.0f),
+					NULL, 65540, 0, 0.0f, NULL, NULL);
 		}
 		return paf::ui::Layouter::OnUpdate_core();
 	}
@@ -71,7 +80,7 @@ public:
 
 	virtual int32_t OnUpdate_core()
 	{
-		if (m_dirty != 0 && m_visualizer != NULL)
+		if (m_dirty)
 			m_visualizer->LayoutCheckBox(m_checkBox);
 		return paf::ui::Layouter::OnUpdate_core();
 	}
@@ -110,8 +119,7 @@ paf::ui::ListItem *BasicVisualizer::CreateListItemWidget(
 	if (templateId.GetIDHash() == 0)
 		return NULL;
 
-	paf::Plugin::TemplateOpenParam openParam;
-	m_plugin->TemplateOpen(parent, templateId, openParam);
+	m_plugin->TemplateOpen(parent, templateId, paf::Plugin::TemplateOpenParam());
 
 	paf::ui::Widget *child = parent->FindChild(itemId, 0);
 	if (child == NULL)
@@ -123,7 +131,7 @@ paf::ui::ListItem *BasicVisualizer::CreateListItemWidget(
 	}
 
 	paf::ui::ListItem *listItem = static_cast<paf::ui::ListItem *>(child);
-	listItem->m_name = paf::IDParam("");
+	listItem->m_name.SetID("");
 	return listItem;
 }
 
@@ -134,10 +142,14 @@ void BasicVisualizer::AttachListItemEvents(paf::ui::ListItem *item)
 		return;
 
 	m_listItem = item;
-	item->AddEventCallback(kEventFocusIn, FocusInHandler, this);
-	item->AddEventCallback(kEventFocusOut, FocusOutHandler, this);
-	item->AddEventCallback(kEventDecide, DecideHandler, this);
-	item->AddEventCallback(kEventKey, KeyEventHandler, this);
+	m_listItem->AddEventListener(kEventFocusIn,
+				     new paf::ui::EventCBListener(FocusInHandler, this), true);
+	m_listItem->AddEventListener(kEventFocusOut,
+				     new paf::ui::EventCBListener(FocusOutHandler, this), true);
+	m_listItem->AddEventListener(kEventDecide,
+				     new paf::ui::EventCBListener(DecideHandler, this), true);
+	m_listItem->AddEventListener(kEventKey,
+				     new paf::ui::EventCBListener(KeyEventHandler, this), true);
 }
 
 /* 0x8134AFF6 */
@@ -145,7 +157,7 @@ BasicVisualizer::BasicVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 				 const paf::IDParam &templateId, const paf::IDParam &itemId)
 	: m_listItem(NULL),
 	  m_plugin(plugin),
-	  m_surfacePool(plugin != NULL ? plugin->m_surface_pool : NULL),
+	  m_surfacePool(plugin->m_surface_pool),
 	  m_jobSlots()
 {
 	paf::ui::ListItem *item = CreateListItemWidget(parent, templateId, itemId);
@@ -193,12 +205,7 @@ namespace filelist {
 void BasicVisualizer::DestroyShadowCallback(paf::Timer *timer, paf::ui::AnimListener *listener,
 					    void *widgetArg, void *userdataArg, void *extraArg)
 {
-	(void)timer;
-	(void)widgetArg;
-	(void)userdataArg;
-	(void)extraArg;
-	if (listener != NULL && listener->m_widget != NULL)
-		listener->m_widget->DestroyWidget();
+	listener->m_widget->DestroyWidget();
 }
 
 /* 0x8134B044 */
@@ -210,8 +217,8 @@ void BasicVisualizer::SetShadowVisible(bool visible)
 	paf::ui::Widget *shadow = m_listItem->FindChild(kShadowWidgetId, 2);
 	if (visible) {
 		if (shadow == NULL) {
-			paf::Plugin::TemplateOpenParam openParam;
-			m_plugin->TemplateOpen(m_listItem, kShadowTemplateId, openParam);
+			m_plugin->TemplateOpen(m_listItem, kShadowTemplateId,
+					       paf::Plugin::TemplateOpenParam());
 			shadow = m_listItem->FindChild(kShadowWidgetId, 2);
 			if (shadow == NULL)
 				return;
@@ -226,22 +233,20 @@ void BasicVisualizer::SetShadowVisible(bool visible)
 			paf::ui::Widget *shadowBody = shadow->FindChild(kShadowBodyId, 2);
 			if (shadowBody != NULL) {
 				shadow->SetLayouter(new ShadowBodyLayouter(shadowBody));
-				PafVec4 baseSize = *shadow->GetSize(0);
-				PafVec4 shadowSize(baseSize.extract_x() + kShadowPaddingPx,
-						   baseSize.extract_y() + kShadowPaddingPx,
-						   baseSize.extract_z(),
-						   baseSize.extract_w());
-				shadowBody->SetSize(shadowSize, NULL, 65540, 0, 0.0f, NULL, NULL);
+				shadowBody->SetSize(*shadow->GetSize(0) +
+							    PafVec4(kShadowPaddingPx, kShadowPaddingPx,
+								    0.0f, 0.0f),
+						    NULL, 65540, 0, 0.0f, NULL, NULL);
 			}
 		}
 
 		shadow->KillAnim(paf::ui::Widget::ANIM_META_ALPHA);
-		paf::Timer *fadeInTimer = new paf::Timer(0.0f, paf::Timer::FUNC_LINEAR, -1, 0);
+		paf::Timer *fadeInTimer = new paf::Timer(kShadowFadeMs);
 		shadow->SetMetaAlpha(1.0f, fadeInTimer, paf::ui::Widget::ANIM_META_ALPHA,
 				     0, 0.0f, NULL, NULL);
 	} else if (shadow != NULL) {
 		shadow->KillAnim(paf::ui::Widget::ANIM_META_ALPHA);
-		paf::Timer *fadeOutTimer = new paf::Timer(0.0f, paf::Timer::FUNC_LINEAR, -1, 0);
+		paf::Timer *fadeOutTimer = new paf::Timer(kShadowFadeMs);
 		shadow->SetMetaAlpha(0.0f, fadeOutTimer, paf::ui::Widget::ANIM_META_ALPHA,
 				     0, 0.0f, DestroyShadowCallback, NULL);
 	}
@@ -265,10 +270,10 @@ void BasicVisualizer::SetCheckBoxState(int checkState, const CheckBoxStateParam 
 		if (parent == NULL)
 			parent = m_listItem;
 
-		const paf::IDParam &tmpl =
-			(param.templateId.GetIDHash() != 0) ? param.templateId : kCheckBoxTemplateId;
-		paf::Plugin::TemplateOpenParam openParam;
-		m_plugin->TemplateOpen(parent, tmpl, openParam);
+		const paf::IDParam *tmpl = &param.templateId;
+		if (param.templateId.GetIDHash() == 0)
+			tmpl = &kCheckBoxTemplateId;
+		m_plugin->TemplateOpen(parent, *tmpl, paf::Plugin::TemplateOpenParam());
 
 		container = m_listItem->FindChild(kCheckBoxWidgetId, 0);
 		if (container == NULL)
@@ -277,24 +282,20 @@ void BasicVisualizer::SetCheckBoxState(int checkState, const CheckBoxStateParam 
 		container->m_hit_detect_mode = 3;
 		container->m_hit_detect_b_mode = 3;
 
-		paf::ui::Widget *checkWidget = container->FindChild(kCheckBoxBodyId, 2);
-		paf::ui::CheckBox *checkBox = NULL;
-		if (checkWidget != NULL && checkWidget->IsInherit(paf::ui::CheckBox::TypeName()))
-			checkBox = static_cast<paf::ui::CheckBox *>(checkWidget);
-
-		if (checkBox != NULL)
-			checkBox->AddEventCallback(kEventCheckBoxChanged,
-						   CheckBoxValueChangedHandler, this);
+		paf::ui::CheckBox *checkBox =
+			FILELIST_FIND_CHILD(container, paf::ui::CheckBox, kCheckBoxBodyId);
+		checkBox->AddEventListener(
+			kEventCheckBoxChanged,
+			new paf::ui::EventCBListener(CheckBoxValueChangedHandler, this), true);
 
 		container->SetLayouter(new CheckBoxLayouter(this, checkBox));
 		LayoutCheckBox(checkBox);
 	}
 
-	paf::ui::Widget *checkWidget = container->FindChild(kCheckBoxBodyId, 2);
-	if (checkWidget != NULL && checkWidget->IsInherit(paf::ui::CheckBox::TypeName())) {
-		paf::ui::CheckBox *checkBox = static_cast<paf::ui::CheckBox *>(checkWidget);
-		checkBox->SetCheck(checkState == 1, 0.0f, param.animate);
-	}
+	paf::ui::CheckBox *checkBox =
+		FILELIST_FIND_CHILD(container, paf::ui::CheckBox, kCheckBoxBodyId);
+	if (checkBox != NULL)
+		checkBox->SetCheck(checkState == 1, param.defaultTime ? -1.0f : 0.0f, param.animate);
 }
 
 /* 0x8134B4F6 */
@@ -302,13 +303,12 @@ paf::ui::Widget *BasicVisualizer::DetachListItem()
 {
 	paf::ui::Widget *item = m_listItem;
 	if (item != NULL) {
-		CheckBoxStateParam clearParam;
-		SetCheckBoxState(-1, clearParam);
+		SetCheckBoxState(-1, CheckBoxStateParam());
 
-		item->DeleteEventCallback(kEventFocusIn, FocusInHandler, this);
-		item->DeleteEventCallback(kEventFocusOut, FocusOutHandler, this);
-		item->DeleteEventCallback(kEventDecide, DecideHandler, this);
-		item->DeleteEventCallback(kEventKey, KeyEventHandler, this);
+		m_listItem->DeleteEventCallback(kEventFocusIn, FocusInHandler, this);
+		m_listItem->DeleteEventCallback(kEventFocusOut, FocusOutHandler, this);
+		m_listItem->DeleteEventCallback(kEventDecide, DecideHandler, this);
+		m_listItem->DeleteEventCallback(kEventKey, KeyEventHandler, this);
 		m_listItem = NULL;
 	}
 	return item;
@@ -317,23 +317,20 @@ paf::ui::Widget *BasicVisualizer::DetachListItem()
 /* 0x8134B61E */
 void BasicVisualizer::LayoutCheckBox(paf::ui::Widget *checkBox)
 {
-	if (checkBox == NULL || checkBox->m_parent == NULL || m_listItem == NULL)
-		return;
-
 	if (checkBox->m_parent->m_parent != m_listItem) {
 		checkBox->SetAdjust(0, 0, 0);
 		checkBox->SetSize(*m_listItem->GetSize(0), NULL, 65540, 0, 0.0f, NULL, NULL);
 
-		if (m_listItem->m_inverse_matrix == NULL) {
-			m_listItem->m_inverse_matrix = new paf::math::matrix(
-				paf::math::matrix::Identity());
-			m_listItem->SetUpdateParam(2u);
+		paf::ui::Widget *item = m_listItem;
+		if (item->m_inverse_matrix == NULL) {
+			item->m_inverse_matrix = new paf::math::matrix(paf::math::matrix::Identity());
+			item->SetUpdateParam(2u);
 		}
-		if ((m_listItem->m_update_flag & 7) != 0)
-			m_listItem->UpdateMatrix();
+		if ((item->m_update_flag & 7) != 0)
+			item->UpdateMatrix();
 
 		PafVec4 origin(0.0f, 0.0f, 0.0f, 0.0f);
-		PafVec4 localPos(m_listItem->m_inverse_matrix->Transform(origin.getImpl()));
+		PafVec4 localPos(item->m_inverse_matrix->getImpl() * origin.getImpl());
 		checkBox->SetPos(localPos, NULL, 0x10000, 0, 0.0f, NULL, NULL);
 	}
 }
@@ -408,30 +405,24 @@ void BasicVisualizer::DecideHandler(int eventId, paf::ui::Handler *handler,
 	static_cast<BasicVisualizer *>(userdata)->OnDecide(eventId, handler, event);
 }
 
-static inline void DispatchFocusEvent(paf::ui::Widget *listItem, paf::ui::Event *event)
-{
-	if (event == NULL || (event->m_type & paf::ui::Event::ROUTE_TERM) == 0)
-		return;
-
-	paf::ui::Widget::FocusSearchInfo searchInfo(255);
-	paf::ui::Widget *target = listItem->SetFocusOption(&searchInfo, 1);
-	if (target != NULL) {
-		paf::ui::Event forwarded(*event);
-		forwarded.m_target = target;
-		forwarded.m_type = (forwarded.m_type & 0xFF00FFFFu) |
-				   paf::ui::Event::MODE_DISPATCH |
-				   paf::ui::Event::ROUTE_TERM;
-		listItem->m_env->m_ev_queue.PushFront(forwarded);
-		event->Consume();
-	}
-}
-
 /* 0x8134B7E8 */
 void BasicVisualizer::OnDecide(int eventId, paf::ui::Handler *handler, paf::ui::Event *event)
 {
 	(void)eventId;
 	(void)handler;
-	DispatchFocusEvent(m_listItem, event);
+	if (event == NULL || (event->m_type & paf::ui::Event::ROUTE_TERM) == 0)
+		return;
+
+	paf::ui::Widget::FocusSearchInfo searchInfo(255);
+	paf::ui::Widget *target = m_listItem->SetFocusOption(&searchInfo, 1);
+	if (target != NULL) {
+		paf::ui::Event forwarded(*event);
+		forwarded.m_target = target;
+		forwarded.m_type = (forwarded.m_type & 0xff0fffff) | paf::ui::Event::MODE_DISPATCH;
+		forwarded.Term();
+		m_listItem->m_env->m_ev_queue.PushFront(forwarded);
+		event->Consume();
+	}
 }
 
 /* 0x8134B8CA */
@@ -445,7 +436,19 @@ void BasicVisualizer::OnKeyEvent(int eventId, paf::ui::Handler *handler, paf::ui
 {
 	(void)eventId;
 	(void)handler;
-	DispatchFocusEvent(m_listItem, event);
+	if (event == NULL || (event->m_type & paf::ui::Event::ROUTE_TERM) == 0)
+		return;
+
+	paf::ui::Widget::FocusSearchInfo searchInfo(255);
+	paf::ui::Widget *target = m_listItem->SetFocusOption(&searchInfo, 1);
+	if (target != NULL) {
+		paf::ui::Event forwarded(*event);
+		forwarded.m_target = target;
+		forwarded.m_type = (forwarded.m_type & 0xff0fffff) | paf::ui::Event::MODE_DISPATCH;
+		forwarded.Term();
+		m_listItem->m_env->m_ev_queue.PushFront(forwarded);
+		event->Consume();
+	}
 }
 
 /* 0x8134B8E0 */

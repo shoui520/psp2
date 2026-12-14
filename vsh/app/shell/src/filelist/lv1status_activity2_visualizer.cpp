@@ -19,6 +19,19 @@
 #include <std/stdio.h>
 #include <std/string.h>
 
+PAF_VECTOR_NOINLINE_ASSIGN(paf::string)
+
+namespace paf {
+template<> inline __attribute__((always_inline)) void
+_Tree<_Tmap_traits<int, filelist::ActivityStatusDialog *, less<int> > >::erase(
+	const key_type &key)
+{
+	_Node *node = _Find(key);
+	if (node != NULL && !node->isnil)
+		_Erase(node);
+}
+}
+
 namespace filelist {
 
 namespace {
@@ -171,6 +184,9 @@ struct ActivityDialogManager {
 };
 
 /* 0x8135A10C */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 ActivityDialogManager::ActivityDialogManager()
 	: dialogs(),
 	  nextDialogId(0)
@@ -199,7 +215,7 @@ ActivityStatusDialog *ActivityDialogManager::FindById(int dialogId)
 }
 
 /* 0x813564A2 */
-inline __attribute__((always_inline)) ActivityStatusDialog *ActivityDialogManager::FindByStatusRowid(const SceInt64 *statusRowid)
+__attribute__((noinline)) ActivityStatusDialog *ActivityDialogManager::FindByStatusRowid(const SceInt64 *statusRowid)
 {
 	if (statusRowid == NULL)
 		return NULL;
@@ -219,7 +235,7 @@ inline __attribute__((always_inline)) ActivityStatusDialog *ActivityDialogManage
 }
 
 /* 0x8135AAA6 */
-inline __attribute__((always_inline)) void ActivityDialogManager::NotifyCacheInfoUpdated()
+__attribute__((noinline)) void ActivityDialogManager::NotifyCacheInfoUpdated()
 {
 	for (paf::map<int, ActivityStatusDialog *>::iterator it = dialogs.begin();
 	     it != dialogs.end(); ++it) {
@@ -242,7 +258,12 @@ struct ActivityServiceManager {
 };
 
 /* 0x8135A01E */
-inline __attribute__((always_inline)) ActivityServiceManager::ActivityServiceManager()
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#else
+inline __attribute__((always_inline))
+#endif
+ActivityServiceManager::ActivityServiceManager()
 	: syncHandle(new ActivitySyncHandle()),
 	  postJobQueue(NULL),
 	  votingRowids(),
@@ -363,6 +384,22 @@ Lv2CommentActivityVisualizer *FindCommentVisualizerByRowid(SceInt64 commentRowid
 }
 
 /* 0x81350E04 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+void OnFileListDestroyed(paf::ui::Widget *widget, void *userdata)
+{
+	(void)userdata;
+	if (s_fileListRegistry == NULL)
+		return;
+
+	paf::ui::FileList *fileList = static_cast<paf::ui::FileList *>(widget);
+	for (size_t i = 0; i < s_fileListRegistry->lists.size(); ++i) {
+		if (s_fileListRegistry->lists[i] == fileList) {
+			s_fileListRegistry->lists.erase(s_fileListRegistry->lists.begin() + i);
+			break;
+		}
+	}
+}
+#else
 void OnFileListDestroyed(int eventId, paf::ui::Handler *handler,
 			 paf::ui::Event *event, void *userdata)
 {
@@ -380,8 +417,12 @@ void OnFileListDestroyed(int eventId, paf::ui::Handler *handler,
 		}
 	}
 }
+#endif
 
 /* 0x81350BFA */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 void ShowStatusBusyByRowid(SceInt64 statusRowid)
 {
 	Lv1StatusActivityVisualizer *vis = FindStatusVisualizerByRowid(statusRowid);
@@ -390,6 +431,9 @@ void ShowStatusBusyByRowid(SceInt64 statusRowid)
 }
 
 /* 0x81350C18 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 void HideStatusBusyByRowid(SceInt64 statusRowid)
 {
 	Lv1StatusActivityVisualizer *vis = FindStatusVisualizerByRowid(statusRowid);
@@ -398,6 +442,9 @@ void HideStatusBusyByRowid(SceInt64 statusRowid)
 }
 
 /* 0x81350C36 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 paf::ui::Widget *FindStatusCardWidgetByRowid(const SceInt64 *statusRowid)
 {
 	if (statusRowid == NULL)
@@ -532,7 +579,11 @@ int ShowStatusNotFoundErrorDialog(const SceInt64 *statusRowid)
 }
 
 /* 0x813566FC */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline)) int ShowStatusDialogError(const SceInt64 *statusRowid, int errorCode, bool suppressDialog)
+#else
 inline __attribute__((always_inline)) int ShowStatusDialogError(const SceInt64 *statusRowid, int errorCode, bool suppressDialog)
+#endif
 {
 	if (errorCode == 0 || s_dialogManager == NULL || statusRowid == NULL)
 		return -1;
@@ -573,11 +624,25 @@ public:
 
 	virtual void operator()(SceInt32 value, SceInt32 button)
 	{
-		(void)value;
-		(void)button;
-		ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
-		if (dialog != NULL)
-			dialog->m_commonDialogId = -1;
+		if (button == 2) {
+			ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+			if (dialog != NULL) {
+				if (value >= 0) {
+					SceCommonGuiDialog_BC311DC0(value);
+					if (dialog->m_commonDialogId == value)
+						dialog->m_commonDialogId = -1;
+				}
+			} else {
+				SceCommonGuiDialog_BC311DC0(value);
+			}
+		} else if (button == 0) {
+			ActivityStatusDialog *dialog = activityUiFindDialogById(m_dialogId);
+			if (dialog != NULL && value >= 0) {
+				SceCommonGuiDialog_BC311DC0(value);
+				if (dialog->m_commonDialogId == value)
+					dialog->m_commonDialogId = -1;
+			}
+		}
 	}
 
 	int m_dialogId;
@@ -703,13 +768,23 @@ public:
 
 	virtual int32_t Run()
 	{
+#ifdef FILELIST_CDLG_NPPROFILE2
+		activityUiInvokeNetConnect();
+		activityUiInvokeNetAcquire();
+		int32_t err = SceActivityDb_2929CAD1(m_syncHandle.get(), &m_statusRowid);
+		activityUiInvokeNetRelease();
+		return err;
+#else
 		activityUiInvokeNetAcquire();
 		return SceActivityDb_2929CAD1(m_syncHandle.get(), &m_statusRowid);
+#endif
 	}
 
 	virtual void Finish(int32_t err)
 	{
+#ifndef FILELIST_CDLG_NPPROFILE2
 		activityUiInvokeNetRelease();
+#endif
 		if (s_serviceManager != NULL)
 			RemoveRowid(s_serviceManager->votingRowids, m_statusRowid);
 
@@ -739,13 +814,23 @@ public:
 
 	virtual int32_t Run()
 	{
+#ifdef FILELIST_CDLG_NPPROFILE2
+		activityUiInvokeNetConnect();
+		activityUiInvokeNetAcquire();
+		int32_t err = SceActivityDb_DF874DD2(m_syncHandle.get(), &m_statusRowid);
+		activityUiInvokeNetRelease();
+		return err;
+#else
 		activityUiInvokeNetAcquire();
 		return SceActivityDb_DF874DD2(m_syncHandle.get(), &m_statusRowid);
+#endif
 	}
 
 	virtual void Finish(int32_t err)
 	{
+#ifndef FILELIST_CDLG_NPPROFILE2
 		activityUiInvokeNetRelease();
+#endif
 		if (s_serviceManager != NULL)
 			RemoveRowid(s_serviceManager->cancelingVoteRowids, m_statusRowid);
 
@@ -776,17 +861,25 @@ public:
 
 	virtual int32_t Run()
 	{
+#ifdef FILELIST_CDLG_NPPROFILE2
+		activityUiInvokeNetConnect();
+#endif
 		activityUiInvokeNetAcquire();
 		ActivityDbComment comment;
 		int err = SceActivityDb_C715B8BC(&comment, &m_message);
 		if (err == 0)
 			err = SceActivityDb_3F501885(m_syncHandle.get(), &m_statusRowid, &comment);
+#ifdef FILELIST_CDLG_NPPROFILE2
+		activityUiInvokeNetRelease();
+#endif
 		return err;
 	}
 
 	virtual void Finish(int32_t err)
 	{
+#ifndef FILELIST_CDLG_NPPROFILE2
 		activityUiInvokeNetRelease();
+#endif
 		if (s_serviceManager != NULL)
 			RemoveRowid(s_serviceManager->postingCommentRowids, m_statusRowid);
 
@@ -817,13 +910,23 @@ public:
 
 	virtual int32_t Run()
 	{
+#ifdef FILELIST_CDLG_NPPROFILE2
+		activityUiInvokeNetConnect();
+		activityUiInvokeNetAcquire();
+		int32_t err = SceActivityDb_5FC8EE9A(m_syncHandle.get(), &m_statusRowid);
+		activityUiInvokeNetRelease();
+		return err;
+#else
 		activityUiInvokeNetAcquire();
 		return SceActivityDb_5FC8EE9A(m_syncHandle.get(), &m_statusRowid);
+#endif
 	}
 
 	virtual void Finish(int32_t err)
 	{
+#ifndef FILELIST_CDLG_NPPROFILE2
 		activityUiInvokeNetRelease();
+#endif
 		if (s_serviceManager != NULL)
 			RemoveRowid(s_serviceManager->deletingStatusRowids, m_statusRowid);
 
@@ -855,13 +958,23 @@ public:
 
 	virtual int32_t Run()
 	{
+#ifdef FILELIST_CDLG_NPPROFILE2
+		activityUiInvokeNetConnect();
+		activityUiInvokeNetAcquire();
+		int32_t err = SceActivityDb_2A7ABB45(m_syncHandle.get(), &m_statusRowid, &m_commentRowid);
+		activityUiInvokeNetRelease();
+		return err;
+#else
 		activityUiInvokeNetAcquire();
 		return SceActivityDb_2A7ABB45(m_syncHandle.get(), &m_statusRowid, &m_commentRowid);
+#endif
 	}
 
 	virtual void Finish(int32_t err)
 	{
+#ifndef FILELIST_CDLG_NPPROFILE2
 		activityUiInvokeNetRelease();
+#endif
 		if (s_serviceManager != NULL)
 			RemoveRowid(s_serviceManager->deletingCommentRowids, m_commentRowid);
 
@@ -1072,8 +1185,7 @@ int32_t CommentEditLayoutCallback(paf::ui::Layouter *layouter, paf::ui::Widget *
 void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 {
 	(void)unusedArg;
-	static paf::thread::RMutex s_detailSyncMutex("SceActivityDetailSync", 0);
-	s_detailSyncMutex.Lock();
+	paf::thread::RMutex::main_thread_mutex.Lock();
 	ActivityStatusDialog *dialog = activityUiFindDialogById(dialogId);
 	if (dialog != NULL) {
 		dialog->m_syncingDetail = false;
@@ -1085,7 +1197,7 @@ void OnDetailSyncCallback(int errorCode, int unusedArg, int dialogId)
 			ShowStatusDialogError(&statusRec->m_status.rowid, errorCode, false);
 		}
 	}
-	s_detailSyncMutex.Unlock();
+	paf::thread::RMutex::main_thread_mutex.Unlock();
 }
 
 /* 0x81358E0C */
@@ -1573,7 +1685,11 @@ const char *Lv1StatusActivityVisualizer::TypeName()
 Lv1StatusActivityVisualizer::Lv1StatusActivityVisualizer(
 	paf::ui::Widget *parent, paf::Plugin *plugin,
 	paf::cache::CacheManager *cacheManager,
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::common::SharedPtr<Live2Iterator> iterator,
+#else
 	const paf::common::SharedPtr<Live2Iterator> &iterator,
+#endif
 	SceInt64 cellId)
 	: BaseActivityVisualizer(parent, plugin, cacheManager, iterator, cellId),
 	  m_errorDialogId(-1)
@@ -1629,6 +1745,25 @@ void Lv1StatusActivityVisualizer::HideBusy()
 }
 
 /* 0x8134DE6A */
+#ifdef FILELIST_CDLG_NPPROFILE2
+/* 0x8103ee82 */
+__attribute__((noinline))
+void Lv1StatusActivityVisualizer::StartBusyIndicator(paf::ui::Widget *panel)
+{
+	if (panel->FindChild(paf::IDParam(WIDGET_STATUS_BUSY_INDICATOR), 0) == NULL) {
+		paf::Plugin::TemplateOpenParam openParam;
+		m_plugin->TemplateOpen(panel,
+				       paf::IDParam(TEMPLATE_STATUS_BUSY_OVERLAY),
+				       openParam);
+		paf::ui::BusyIndicator *indicator = static_cast<paf::ui::BusyIndicator *>(
+			panel->FindChild(paf::IDParam(WIDGET_STATUS_BUSY_INDICATOR), 0));
+		if (indicator != NULL)
+			indicator->Start();
+	}
+}
+
+__attribute__((noinline))
+#endif
 void Lv1StatusActivityVisualizer::ShowBusy()
 {
 	if (m_listItem == NULL)
@@ -1643,6 +1778,9 @@ void Lv1StatusActivityVisualizer::ShowBusy()
 
 	if (panelBtn != NULL) {
 		panelBtn->Disable(false);
+#ifdef FILELIST_CDLG_NPPROFILE2
+		StartBusyIndicator(panelBtn);
+#else
 		if (panelBtn->FindChild(paf::IDParam(WIDGET_STATUS_BUSY_INDICATOR), 0) == NULL) {
 			paf::Plugin::TemplateOpenParam openParam;
 			m_plugin->TemplateOpen(panelBtn,
@@ -1653,6 +1791,7 @@ void Lv1StatusActivityVisualizer::ShowBusy()
 			if (indicator != NULL)
 				indicator->Start();
 		}
+#endif
 		PafVec4 dimColor(0.5f, 0.5f, 0.5f, 1.0f);
 		panelBtn->SetColor(dimColor, NULL, ANIM_CHANNEL_COLOR, 0, 0.0f, NULL, NULL);
 	}
@@ -2001,6 +2140,14 @@ void Lv1StatusActivityVisualizer::OnRecordUpdated()
 {
 	UpdateCard();
 }
+
+#ifdef FILELIST_CDLG_NPPROFILE2
+/* 0x81041482 */
+void Lv1StatusActivityVisualizer::OnRecordCleared()
+{
+	RequestRecordUpdate();
+}
+#endif
 
 /* 0x8134FAAC */
 void Lv1StatusActivityVisualizer::UpdateCard()
@@ -2442,7 +2589,11 @@ void ActivityStatusDialog::SetupPanel()
 								 m_cacheManager);
 		bgWidget->AddEventCallback(
 			EVENT_CACHE_IMAGE_READY,
+#ifdef FILELIST_CDLG_NPPROFILE2
+			&BaseActivityVisualizer::OnPanelImageLoaded,
+#else
 			&Lv1StatusActivityVisualizer::OnPanelImageLoaded,
+#endif
 			reinterpret_cast<void *>(1));
 		bgWidget->SetDrawObjMaskBit(&imageCache, STATUS_DRAWOBJ_PANEL, 2);
 	}
@@ -3254,8 +3405,12 @@ void ActivityStatusDialog::UpdateGoodJobArea(int voteCount, bool hasVoteInfo)
 				headerGroup->FindChild(paf::IDParam(WIDGET_GOODJOB_AREA), 0);
 			if (areaWidget == NULL)
 				return;
+#ifdef FILELIST_CDLG_NPPROFILE2
+			areaWidget->Hide(0.0f, 0.0f);
+#else
 			areaWidget->Hide(0xff, NULL, NULL, 0.0f);
-			areaWidget->Show(0xff, new paf::Timer(150.0f), NULL, 0.0f);
+#endif
+			areaWidget->Show(150.0f, 0.0f);
 		}
 
 		paf::ui::ButtonBase *actionBtn = static_cast<paf::ui::ButtonBase *>(
@@ -3753,10 +3908,14 @@ void ActivityStatusDialog::OpenDeleteCommentMenu(paf::ui::Widget *anchorWidget,
 
 	ShellPopupListParam param(0, m_plugin);
 	const wchar_t *deleteText = m_plugin->GetString(paf::IDParam(STR_POPUP_DELETE));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	param.texts.push_back(paf::wstring(deleteText != NULL ? deleteText : L""));
+#else
 	ShellPopupListItem item;
 	item.text = (deleteText != NULL) ? deleteText : L"";
 	item.value = 0;
 	param.items.push_back(item);
+#endif
 	param.anchor = anchorWidget;
 
 	void *idArg = reinterpret_cast<void *>(static_cast<intptr_t>(m_dialogId));
@@ -3777,6 +3936,12 @@ void ActivityStatusDialog::OpenDeleteOrReportCommentMenu(paf::ui::Widget *anchor
 
 	ShellPopupListParam param(0, m_plugin);
 	const wchar_t *deleteText = m_plugin->GetString(paf::IDParam(STR_POPUP_DELETE));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	param.texts.push_back(paf::wstring(deleteText != NULL ? deleteText : L""));
+
+	const wchar_t *reportText = m_plugin->GetString(paf::IDParam(STR_POPUP_REPORT));
+	param.texts.push_back(paf::wstring(reportText != NULL ? reportText : L""));
+#else
 	ShellPopupListItem deleteItem;
 	deleteItem.text = (deleteText != NULL) ? deleteText : L"";
 	deleteItem.value = 0;
@@ -3787,6 +3952,7 @@ void ActivityStatusDialog::OpenDeleteOrReportCommentMenu(paf::ui::Widget *anchor
 	reportItem.text = (reportText != NULL) ? reportText : L"";
 	reportItem.value = 1;
 	param.items.push_back(reportItem);
+#endif
 
 	param.anchor = anchorWidget;
 	void *idArg = reinterpret_cast<void *>(static_cast<intptr_t>(m_dialogId));
@@ -3846,10 +4012,14 @@ void ActivityStatusDialog::OpenStatusOptionMenu(paf::ui::Widget *anchorWidget)
 
 	ShellPopupListParam param(0, m_plugin);
 	const wchar_t *deleteText = m_plugin->GetString(paf::IDParam(STR_POPUP_DELETE));
+#ifdef FILELIST_CDLG_NPPROFILE2
+	param.texts.push_back(paf::wstring(deleteText != NULL ? deleteText : L""));
+#else
 	ShellPopupListItem item;
 	item.text = (deleteText != NULL) ? deleteText : L"";
 	item.value = 0;
 	param.items.push_back(item);
+#endif
 	param.anchor = anchorWidget;
 
 	void *idArg = reinterpret_cast<void *>(static_cast<intptr_t>(m_dialogId));
@@ -4196,6 +4366,9 @@ void ActivityStatusDialog::StartPostCommentAnimation(bool animateOverlay)
 }
 
 /* 0x81358EA0 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 float ActivityStatusDialog::GetEditCommentBarY()
 {
 	return ((-13.0f - GetListViewHeight()) + 3.0f) + 305.0f;
@@ -4322,6 +4495,9 @@ bool activityUiIsStatusDeleting(const SceInt64 *statusRowid)
 }
 
 /* 0x8135AFCE */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 bool activityUiIsCommentDeleting(const SceInt64 *commentRowid)
 {
 	if (s_serviceManager == NULL || commentRowid == NULL)
@@ -4329,13 +4505,40 @@ bool activityUiIsCommentDeleting(const SceInt64 *commentRowid)
 	return ContainsRowid(s_serviceManager->deletingCommentRowids, *commentRowid);
 }
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline)) bool activityUiIsStatusPostingComment(const SceInt64 *statusRowid)
+#else
 inline __attribute__((always_inline)) bool activityUiIsStatusPostingComment(const SceInt64 *statusRowid)
+#endif
 {
 	if (s_serviceManager == NULL || statusRowid == NULL)
 		return false;
 	return ContainsRowid(s_serviceManager->postingCommentRowids, *statusRowid);
 }
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+/* 0x8104C29C */
+void activityUiOpenDeleteCommentMenu(Lv2CommentActivityVisualizer *visualizer,
+				     paf::ui::Widget *anchorWidget)
+{
+	Live2StatusRecord *parentStatus =
+		static_cast<Live2StatusRecord *>(visualizer->m_parentRecord.get());
+	ActivityStatusDialog *dialog = activityUiFindDialogByStatusRowid(&parentStatus->m_status.rowid);
+	if (dialog != NULL)
+		dialog->OpenDeleteCommentMenu(anchorWidget, visualizer);
+}
+
+/* 0x8104C2CA */
+void activityUiOpenDeleteOrReportCommentMenu(Lv2CommentActivityVisualizer *visualizer,
+					     paf::ui::Widget *anchorWidget)
+{
+	Live2StatusRecord *parentStatus =
+		static_cast<Live2StatusRecord *>(visualizer->m_parentRecord.get());
+	ActivityStatusDialog *dialog = activityUiFindDialogByStatusRowid(&parentStatus->m_status.rowid);
+	if (dialog != NULL)
+		dialog->OpenDeleteOrReportCommentMenu(anchorWidget, visualizer);
+}
+#else
 /* 0x8135B050 */
 void activityUiOpenDeleteCommentMenu(const SceInt64 *statusRowid, paf::ui::Widget *anchorWidget,
 				     Lv2CommentActivityVisualizer *visualizer)
@@ -4354,6 +4557,7 @@ void activityUiOpenDeleteOrReportCommentMenu(const SceInt64 *statusRowid,
 	if (dialog != NULL)
 		dialog->OpenDeleteOrReportCommentMenu(anchorWidget, visualizer);
 }
+#endif
 
 /* 0x81350B40 */
 void activityUiInitFileList(paf::ui::FileList *fileList)
@@ -4361,8 +4565,27 @@ void activityUiInitFileList(paf::ui::FileList *fileList)
 	if (s_fileListRegistry == NULL || fileList == NULL)
 		return;
 	s_fileListRegistry->lists.push_back(fileList);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	fileList->AddDeleteCB(&OnFileListDestroyed, NULL);
+#else
 	fileList->AddEventCallback(EVENT_WIDGET_DESTROY, &OnFileListDestroyed, NULL);
+#endif
 }
+
+#ifdef FILELIST_CDLG_NPPROFILE2
+/* 0x81041da0 */
+__attribute__((noinline))
+void activityUiTermFileList(paf::ui::FileList *fileList)
+{
+	for (size_t i = 0; i < s_fileListRegistry->lists.size(); ++i) {
+		if (s_fileListRegistry->lists[i] == fileList) {
+			s_fileListRegistry->lists.erase(s_fileListRegistry->lists.begin() + i);
+			fileList->RemoveDeleteCB(&OnFileListDestroyed, NULL);
+			break;
+		}
+	}
+}
+#endif
 
 /* 0x81353DF2 */
 void activityUiCloseDialog(int dialogId)
@@ -4393,6 +4616,9 @@ void activityUiCreateStatusContexts(paf::common::SharedPtr<Live2AccessorProxy> *
 /* -------------------------------------------------------------------------- */
 
 /* 0x81350AEA */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 void activityUiDialogManagerInit(void)
 {
 	if (filelist::s_fileListRegistry == NULL)

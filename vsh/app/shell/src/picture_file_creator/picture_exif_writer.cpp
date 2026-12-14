@@ -100,6 +100,15 @@ PictureByteWriter::PictureByteWriter()
 {
 }
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+__attribute__((noinline)) PictureByteWriter::~PictureByteWriter()
+{
+	m_base = NULL;
+	m_cursor = 0;
+	m_capacity = 0;
+}
+#endif
+
 bool PictureByteWriter::Attach(void *buffer, uint32_t capacity)
 {
 	if (m_base != NULL)
@@ -130,18 +139,41 @@ bool PictureByteWriter::WriteRaw(const void *src, uint32_t len)
 	return true;
 }
 
-bool PictureByteWriter::WriteValue(const void *src, uint32_t len)
+/* 0x8136C308 */
+__attribute__((noinline))
+bool PictureByteWriter::WriteSwapped(const void *src, uint32_t len)
 {
-	if (!m_bigEndian)
-		return WriteRaw(src, len);
-	if (len > 8 || m_base == NULL || m_cursor + len > m_capacity)
+	if (len > 8)
 		return false;
 
 	uint8_t swapped[8];
 	const uint8_t *bytes = static_cast<const uint8_t *>(src);
-	for (uint32_t i = 0; i < len; ++i)
-		swapped[i] = bytes[len - 1 - i];
-	return WriteRaw(swapped, len);
+	if (bytes != NULL) {
+		for (uint32_t i = 0; i < len; ++i)
+			swapped[i] = bytes[len - 1 - i];
+	}
+	if (m_base == NULL || m_cursor + len > m_capacity)
+		return false;
+	sce_paf_memcpy(m_base + m_cursor, swapped, len);
+	m_cursor += len;
+	return true;
+}
+
+bool PictureByteWriter::WriteValue(const void *src, uint32_t len)
+{
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	if (m_bigEndian)
+		return WriteSwapped(src, len);
+	if (m_base == NULL || m_cursor + len > m_capacity)
+		return false;
+	sce_paf_memcpy(m_base + m_cursor, src, len);
+	m_cursor += len;
+	return true;
+#else
+	if (!m_bigEndian)
+		return WriteRaw(src, len);
+	return WriteSwapped(src, len);
+#endif
 }
 
 bool PictureByteWriter::ReserveZero(uint32_t len, uint32_t *outOffset)
@@ -181,11 +213,23 @@ void PictureByteWriter::GetResult(void **outPtr, uint32_t *outLen) const
 struct ExifTagTypeLayout {
 	uint32_t unitSize;
 	uint32_t swapSize;
+
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	__attribute__((noinline)) ExifTagTypeLayout(uint32_t u, uint32_t s)
+#else
+	inline __attribute__((always_inline)) ExifTagTypeLayout(uint32_t u, uint32_t s)
+#endif
+	{
+		swapSize = s;
+		unitSize = u;
+	}
 };
 
 static const ExifTagTypeLayout kExifTypeTable[11] = {
-	{ 0, 0 }, { 1, 1 }, { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 4 },
-	{ 0, 0 }, { 1, 1 }, { 0, 0 }, { 4, 4 }, { 8, 4 }
+	ExifTagTypeLayout(0, 0), ExifTagTypeLayout(1, 1), ExifTagTypeLayout(1, 1),
+	ExifTagTypeLayout(2, 2), ExifTagTypeLayout(4, 4), ExifTagTypeLayout(8, 4),
+	ExifTagTypeLayout(0, 0), ExifTagTypeLayout(1, 1), ExifTagTypeLayout(0, 0),
+	ExifTagTypeLayout(4, 4), ExifTagTypeLayout(8, 4)
 };
 
 PictureExifApp1Writer::PictureExifApp1Writer()
@@ -384,6 +428,16 @@ int PictureExifApp1Writer::EndApp1(void **outPtr, uint32_t *outLen)
 	return ok ? 0 : PIC_EXIF_ERROR_GENERIC;
 }
 
+/* --- PictureMakerNoteBuilder (0x81367F78 - 0x81367FCF) --- */
+
+PictureMakerNoteBuilder::PictureMakerNoteBuilder()
+{
+}
+
+PictureMakerNoteBuilder::~PictureMakerNoteBuilder()
+{
+}
+
 /* --- PictureMakerNoteWriter (0x81367F78 - 0x8136866F) --- */
 
 PictureMakerNoteWriter::PictureMakerNoteWriter()
@@ -578,10 +632,38 @@ int PictureMakerNoteWriter::Build(const PictureMakerNote *makerNote, void **outP
 	return mergeUnsignedErr(err, endErr);
 }
 
-/* --- Complete EXIF APP1 segment serializer (0x8136752E) --- */
+/* --- PictureExifBuilder (0x8136731C - 0x81367F77) --- */
 
-static inline __attribute__((always_inline)) uint16_t countGpsIfdTags(const PictureExifGpsData *gps)
+/* 0x8136731C */
+__attribute__((noinline)) PictureExifBuilder::PictureExifBuilder()
+	: m_writer()
 {
+}
+
+/* 0x81367338 / 0x81367354 */
+__attribute__((noinline)) PictureExifBuilder::~PictureExifBuilder()
+{
+}
+
+/* 0x81367374 */
+__attribute__((noinline)) uint16_t PictureExifBuilder::CountIfd0Tags(const PictureExifData *exif,
+								     bool hasExifIfd,
+								     bool hasGpsIfd)
+{
+	return static_cast<uint16_t>(
+		(exif->make.present ? 1 : 0) + (exif->model.present ? 1 : 0) +
+		(exif->orientation.present ? 1 : 0) + (exif->xResolution.present ? 1 : 0) +
+		(exif->yResolution.present ? 1 : 0) + (exif->resolutionUnit.present ? 1 : 0) +
+		(exif->software.present ? 1 : 0) + (exif->dateTime.present ? 1 : 0) +
+		(exif->yCbCrPositioning.present ? 1 : 0) + (hasExifIfd ? 1 : 0) +
+		(hasGpsIfd ? 1 : 0));
+}
+
+/* 0x813673EA */
+__attribute__((noinline)) uint16_t PictureExifBuilder::CountGpsTags(const PictureExifData *exif)
+{
+	const PictureExifGpsData *gps =
+		static_cast<const PictureExifGpsData *>(exif->gpsData);
 	if (gps == NULL)
 		return 0;
 	return static_cast<uint16_t>(
@@ -596,13 +678,31 @@ static inline __attribute__((always_inline)) uint16_t countGpsIfdTags(const Pict
 		(gps->mapDatum.present ? 1 : 0) + (gps->dateStamp.present ? 1 : 0));
 }
 
-int pictureBuildExifApp1(PictureExifApp1Writer &writer, const PictureExifData *exif,
-			 uint32_t thumbSize, const void *makerNotePtr, uint32_t makerNoteSize,
-			 void **outPtr, uint32_t *outLen)
+/* 0x81367482 */
+__attribute__((noinline)) uint16_t PictureExifBuilder::CountExifIfdTags(const PictureExifData *exif,
+									bool hasMakerNote,
+									bool hasInterop)
+{
+	return static_cast<uint16_t>(
+		(exif->exifVersion.present ? 1 : 0) + (exif->dateTimeOriginal.present ? 1 : 0) +
+		(exif->dateTimeDigitized.present ? 1 : 0) +
+		(exif->componentsConfiguration.present ? 1 : 0) + (exif->flash.present ? 1 : 0) +
+		(hasMakerNote ? 1 : 0) + (exif->flashpixVersion.present ? 1 : 0) +
+		(exif->colorSpace.present ? 1 : 0) + (exif->pixelXDimension.present ? 1 : 0) +
+		(exif->pixelYDimension.present ? 1 : 0) + (hasInterop ? 1 : 0) +
+		(exif->customRendered.present ? 1 : 0) + (exif->exposureMode.present ? 1 : 0) +
+		(exif->whiteBalance.present ? 1 : 0) + (exif->sceneCaptureType.present ? 1 : 0));
+}
+
+/* 0x8136752E */
+int PictureExifBuilder::Build(const PictureExifData *exif, uint32_t thumbSize,
+			      const void *makerNotePtr, uint32_t makerNoteSize, void **outPtr,
+			      uint32_t *outLen)
 {
 	if (exif == NULL || outPtr == NULL || outLen == NULL)
 		return PIC_EXIF_ERROR_INVALID_ARGUMENT;
 
+	PictureExifApp1Writer &writer = m_writer;
 	const PictureExifGpsData *gps =
 		static_cast<const PictureExifGpsData *>(exif->gpsData);
 
@@ -610,25 +710,9 @@ int pictureBuildExifApp1(PictureExifApp1Writer &writer, const PictureExifData *e
 		(exif->interopIndex.present ? 1 : 0) + (exif->interopVersion.present ? 1 : 0));
 
 	bool hasMakerNote = (makerNotePtr != NULL && makerNoteSize != 0);
-	uint16_t exifCount = static_cast<uint16_t>(
-		(exif->exifVersion.present ? 1 : 0) + (exif->dateTimeOriginal.present ? 1 : 0) +
-		(exif->dateTimeDigitized.present ? 1 : 0) +
-		(exif->componentsConfiguration.present ? 1 : 0) + (exif->flash.present ? 1 : 0) +
-		(hasMakerNote ? 1 : 0) + (exif->flashpixVersion.present ? 1 : 0) +
-		(exif->colorSpace.present ? 1 : 0) + (exif->pixelXDimension.present ? 1 : 0) +
-		(exif->pixelYDimension.present ? 1 : 0) + (interopCount != 0 ? 1 : 0) +
-		(exif->customRendered.present ? 1 : 0) + (exif->exposureMode.present ? 1 : 0) +
-		(exif->whiteBalance.present ? 1 : 0) + (exif->sceneCaptureType.present ? 1 : 0));
-
-	uint16_t gpsCount = countGpsIfdTags(gps);
-
-	uint16_t mainIfdCount = static_cast<uint16_t>(
-		(exif->make.present ? 1 : 0) + (exif->model.present ? 1 : 0) +
-		(exif->orientation.present ? 1 : 0) + (exif->xResolution.present ? 1 : 0) +
-		(exif->yResolution.present ? 1 : 0) + (exif->resolutionUnit.present ? 1 : 0) +
-		(exif->software.present ? 1 : 0) + (exif->dateTime.present ? 1 : 0) +
-		(exif->yCbCrPositioning.present ? 1 : 0) + (exifCount != 0 ? 1 : 0) +
-		(gpsCount != 0 ? 1 : 0));
+	uint16_t exifCount = CountExifIfdTags(exif, hasMakerNote, interopCount != 0);
+	uint16_t gpsCount = CountGpsTags(exif);
+	uint16_t mainIfdCount = CountIfd0Tags(exif, exifCount != 0, gpsCount != 0);
 
 	uint16_t thumbIfdCount = 0;
 	if (thumbSize != 0) {

@@ -370,7 +370,11 @@ class Live2CommentAccessorFactory : public Live2AccessorFactory {
 public:
 	Live2CommentAccessorFactory(const paf::common::SharedPtr<Live2AccessorProxy> &proxy,
 				    SceInt64 parentRowid, int windowSize);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	virtual ~Live2CommentAccessorFactory() {}
+#else
 	virtual ~Live2CommentAccessorFactory();
+#endif
 	virtual paf::common::SharedPtr<Live2Accessor> CreateAccessor();
 
 	paf::common::SharedPtr<Live2AccessorProxy> m_proxy;
@@ -455,10 +459,14 @@ public:
 
 	void SetAccessorFactory(const paf::common::SharedPtr<Live2AccessorFactory> &accessorFactory);
 	void RequestRefresh(int refreshMode);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	void SetRefreshMode(int refreshMode);
+#else
 	void SetRefreshMode(int refreshMode)
 	{
 		m_refreshMode = refreshMode;
 	}
+#endif
 	void SetCountCallback(CountCallback callback, int arg);
 
 	static void OnQueryJobRemoved(uint32_t slotIndex,
@@ -653,10 +661,17 @@ class BaseActivityVisualizer : public Live2Visualizer {
 public:
 	static const char *TypeName();
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+	BaseActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
+			       paf::cache::CacheManager *cacheManager,
+			       paf::common::SharedPtr<Live2Iterator> iterator,
+			       SceInt64 cellId);
+#else
 	BaseActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 			       paf::cache::CacheManager *cacheManager,
 			       const paf::common::SharedPtr<Live2Iterator> &iterator,
 			       SceInt64 cellId);
+#endif
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
@@ -670,6 +685,10 @@ public:
 	void ApplyAvatarIcon(paf::ui::Widget *avatarWidget);
 	int GetCategory() const;
 	void SetDisplayMode(int displayMode);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	int GetDisplayMode() const;
+	void UpdateCategory();
+#else
 	int GetDisplayMode() const
 	{
 		return m_displayMode;
@@ -678,10 +697,26 @@ public:
 	{
 		m_category = ClassifyUriCategory(m_record);
 	}
+#endif
 
 	static int CreateActivityImageCache(const paf::string &url,
 					    paf::intrusive_ptr<paf::cache::CacheImageInterface> &outRef,
 					    paf::cache::CacheManager *cacheManager);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	static void ApplyActionIconForRecord(int category,
+					     paf::intrusive_ptr<Live2Record> record,
+					     paf::ui::Widget *iconWidget,
+					     paf::cache::CacheManager *cacheManager);
+	static const paf::string &GetRecordImageUrl(const paf::intrusive_ptr<Live2Record> &record,
+						    int urlKind);
+	static SceUInt32 SwapColorEndian(SceUInt32 rgba, SceUInt32 *outAbgr);
+	static void ApplyAvatarIconForRecord(paf::intrusive_ptr<Live2Record> record,
+					     paf::ui::Widget *avatarWidget,
+					     paf::cache::CacheManager *cacheManager);
+	static void LaunchProfileForRecord(paf::intrusive_ptr<Live2Record> record);
+	static int ClassifyUriCategory(paf::intrusive_ptr<Live2Record> record);
+	static void LaunchActionUri(paf::intrusive_ptr<Live2Record> record, int category);
+#else
 	static void ApplyActionIconForRecord(int category,
 					     const paf::intrusive_ptr<Live2Record> &record,
 					     paf::ui::Widget *iconWidget,
@@ -695,10 +730,15 @@ public:
 	static void LaunchProfileForRecord(const paf::intrusive_ptr<Live2Record> &record);
 	static int ClassifyUriCategory(const paf::intrusive_ptr<Live2Record> &record);
 	static void LaunchActionUri(const paf::intrusive_ptr<Live2Record> &record, int category);
+#endif
 	static int GetVoteCount(const paf::intrusive_ptr<Live2Record> &record);
 	static void TruncateAtChar(paf::string &str, char delimiter);
 	static void TruncateAtWideChar(paf::wstring &str, wchar_t delimiter);
 	static paf::wstring FormatActivityTime(SceUInt64 utcTick);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	static void OnPanelImageLoaded(int eventId, paf::ui::Handler *handler,
+				       paf::ui::Event *event, void *userdata);
+#endif
 
 	paf::cache::CacheManager *m_cacheManager;
 	int m_displayMode;
@@ -757,10 +797,14 @@ public:
 	virtual paf::IDParam GetHeaderId();
 	virtual void StartBusyIndicator();
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+	void SetListView(paf::ui::FileList *listView);
+#else
 	void SetListView(paf::ui::FileList *listView)
 	{
 		m_listView = listView;
 	}
+#endif
 
 	int m_segmentIndex;
 	paf::Plugin *m_plugin;
@@ -777,15 +821,25 @@ class Lv1StatusActivityVisualizer : public BaseActivityVisualizer {
 public:
 	static const char *TypeName();
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+	Lv1StatusActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
+				    paf::cache::CacheManager *cacheManager,
+				    paf::common::SharedPtr<Live2Iterator> iterator,
+				    SceInt64 cellId);
+#else
 	Lv1StatusActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 				    paf::cache::CacheManager *cacheManager,
 				    const paf::common::SharedPtr<Live2Iterator> &iterator,
 				    SceInt64 cellId);
+#endif
 	virtual ~Lv1StatusActivityVisualizer();
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
 	virtual void OnRecordUpdated();
+#ifdef FILELIST_CDLG_NPPROFILE2
+	virtual void OnRecordCleared();
+#endif
 
 	virtual paf::graph::TextObj *GetBodyTextObj(paf::ui::Widget *panel);
 	virtual paf::graph::TextObj *GetTimeTextObj(paf::ui::Widget *panel);
@@ -811,6 +865,9 @@ public:
 	void UpdateCard();
 	void ShowBusy();
 	void HideBusy();
+#ifdef FILELIST_CDLG_NPPROFILE2
+	void StartBusyIndicator(paf::ui::Widget *panel);
+#endif
 	void StopBusyIndicator(paf::ui::Widget *panel);
 	void UpdateVoteAndCommentCounts(paf::ui::Widget *panel);
 	void UpdateTimeText(paf::graph::TextObj *timeText);
@@ -982,17 +1039,31 @@ class Lv2CommentActivityVisualizer : public BaseActivityVisualizer {
 public:
 	static const char *TypeName();
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+	Lv2CommentActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
+				     paf::cache::CacheManager *cacheManager,
+				     paf::common::SharedPtr<Live2Iterator> iterator,
+				     SceInt64 cellId,
+				     const paf::intrusive_ptr<Live2Record> &parentRecord);
+#else
 	Lv2CommentActivityVisualizer(paf::ui::Widget *parent, paf::Plugin *plugin,
 				     paf::cache::CacheManager *cacheManager,
 				     const paf::common::SharedPtr<Live2Iterator> &iterator,
 				     SceInt64 cellId,
 				     const paf::intrusive_ptr<Live2Record> &parentRecord);
+#endif
 	virtual ~Lv2CommentActivityVisualizer();
 
 	virtual bool IsInherit(const char *type) const;
 	virtual const char *GetTypeName() const;
 	virtual void Stop();
 	virtual void OnRecordUpdated();
+#ifdef FILELIST_CDLG_NPPROFILE2
+	virtual bool IsUnread()
+	{
+		return false;
+	}
+#endif
 
 	virtual paf::graph::TextObj *GetBodyTextObj(paf::ui::Widget *panel);
 	virtual paf::graph::TextObj *GetTimeTextObj(paf::ui::Widget *panel);
@@ -1019,6 +1090,14 @@ public:
 				       paf::ui::Event *event, void *userdata);
 	static void DeleteOptionDecideThunk(int eventId, paf::ui::Handler *handler,
 					    paf::ui::Event *event, void *userdata);
+#ifdef FILELIST_CDLG_NPPROFILE2
+	static void DeleteOrReportOptionDecideThunk(int eventId, paf::ui::Handler *handler,
+						    paf::ui::Event *event, void *userdata);
+	static void AvatarDecideThunk(int eventId, paf::ui::Handler *handler,
+				      paf::ui::Event *event, void *userdata);
+	static void OnPanelImageLoaded(int eventId, paf::ui::Handler *handler,
+				       paf::ui::Event *event, void *userdata);
+#endif
 
 	paf::intrusive_ptr<Live2Record> m_parentRecord;
 };
@@ -1067,6 +1146,9 @@ public:
 	virtual int64_t GetID(int32_t index);
 	virtual paf::intrusive_ptr<paf::ui::filelist::Visualizer> GetVisualizer(
 		paf::ui::filelist::VisualizerBindParam &param);
+#ifdef FILELIST_NULL_CELL_GET_VISUAL_SIZE
+	virtual paf::math::v4 GetVisualSize();
+#endif
 
 	paf::common::SharedPtr<NullVisualizerFactory> m_factory;
 	int m_pendingCount;
@@ -1080,12 +1162,22 @@ ActivityStatusDialog *activityUiFindDialogById(int dialogId);
 bool activityUiIsStatusDeleting(const SceInt64 *statusRowid);
 bool activityUiIsCommentDeleting(const SceInt64 *commentRowid);
 bool activityUiIsStatusPostingComment(const SceInt64 *statusRowid);
+#ifdef FILELIST_CDLG_NPPROFILE2
+void activityUiOpenDeleteCommentMenu(Lv2CommentActivityVisualizer *visualizer,
+				     paf::ui::Widget *anchorWidget);
+void activityUiOpenDeleteOrReportCommentMenu(Lv2CommentActivityVisualizer *visualizer,
+					     paf::ui::Widget *anchorWidget);
+#else
 void activityUiOpenDeleteCommentMenu(const SceInt64 *statusRowid, paf::ui::Widget *anchorWidget,
 				     Lv2CommentActivityVisualizer *visualizer);
 void activityUiOpenDeleteOrReportCommentMenu(const SceInt64 *statusRowid,
 					     paf::ui::Widget *anchorWidget,
 					     Lv2CommentActivityVisualizer *visualizer);
+#endif
 void activityUiInitFileList(paf::ui::FileList *fileList);
+#ifdef FILELIST_CDLG_NPPROFILE2
+void activityUiTermFileList(paf::ui::FileList *fileList);
+#endif
 void activityUiCloseDialog(int dialogId);
 void activityUiCreateStatusContexts(paf::common::SharedPtr<Live2AccessorProxy> *outProxy,
 				    paf::common::SharedPtr<Live2Accessor> *outAccessor,

@@ -21,7 +21,7 @@ using namespace paf;
 #define GAME_UTIL_ICONS_MAX		500
 
 /*
- * applauncher's texts (RCO hashes; PLACEHOLDER: the labels are not known): of too many icons, at
+ * applauncher's texts (RCO hashes; the labels are not known): of too many icons, at
  * the first count, between it and the most and at the most, and of an error the table does not
  * name
  */

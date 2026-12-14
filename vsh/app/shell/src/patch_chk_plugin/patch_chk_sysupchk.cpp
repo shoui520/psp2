@@ -92,3 +92,23 @@ void PatchChkSysUpChk::OnSysUpChkFinished(int result, void *userData)
 	self->m_result = outErr;
 	Plugin::UnloadAsync("sysupchk_plugin", NULL, false);
 }
+
+/* 0x812AFF04 */
+__attribute__((noinline)) int patchChkGameUpdateTerm(SceGameUpdateContext *ctx)
+{
+	return sceGameUpdateTerm(ctx);
+}
+
+/* 0x812AFF0C */
+__attribute__((noinline)) int patchChkGameUpdateAbort(SceGameUpdateContext *ctx)
+{
+	return sceGameUpdateAbort(ctx);
+}
+
+/* 0x812AFF14 */
+__attribute__((noinline)) int patchChkGameUpdateGetPackageInfo(SceGameUpdateContext *ctx,
+							       SceUInt32 index,
+							       SceGameUpdatePackageInfo *outPkg)
+{
+	return sceGameUpdateGetPackageInfo(ctx, index, outPkg);
+}

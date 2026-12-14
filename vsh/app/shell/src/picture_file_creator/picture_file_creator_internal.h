@@ -156,6 +156,9 @@ private:
 class PictureByteWriter {
 public:
 	PictureByteWriter();
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	~PictureByteWriter();
+#endif
 
 	bool Attach(void *buffer, uint32_t capacity);
 	void Reset();
@@ -366,7 +369,11 @@ protected:
 class PictureBilinearScaler : public PictureScalerSource {
 public:
 	PictureBilinearScaler();
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	virtual ~PictureBilinearScaler() {}
+#else
 	virtual ~PictureBilinearScaler();
+#endif
 
 	int Init(PicturePixelSource *source, float scaleX, float scaleY);
 	virtual void Term(bool deleteChild);
@@ -489,6 +496,12 @@ public:
 	PictureRgbToYuvSource();
 	virtual ~PictureRgbToYuvSource();
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	int Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight, uint32_t pitchBytes,
+		 uint32_t cropX, uint32_t cropY, uint32_t cropWidth, uint32_t cropHeight,
+		 int layoutCode);
+	virtual void Term(bool deleteChild);
+#endif
 	virtual int GetColorSpace() const;
 	virtual uint32_t GetDefaultPixel() const;
 	virtual uint32_t GetPixelAt(uint32_t posX, uint32_t posY);
@@ -551,6 +564,12 @@ public:
 	PictureYuvToYuvSource();
 	virtual ~PictureYuvToYuvSource();
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	int Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight, uint32_t pitchBytes,
+		 uint32_t cropX, uint32_t cropY, uint32_t cropWidth, uint32_t cropHeight,
+		 int subsampling, int colorRange);
+	virtual void Term(bool deleteChild);
+#endif
 	virtual int GetColorSpace() const;
 	virtual uint32_t GetDefaultPixel() const;
 	virtual uint32_t GetPixelAt(uint32_t posX, uint32_t posY);

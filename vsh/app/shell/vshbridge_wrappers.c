@@ -72,6 +72,8 @@ int _vshSblAuthMgrVerifySpsfo(const char *path, void *sfo, SceSize size,
 int _vshKernelGetCompiledSdkVersionByPid(SceUID pid, SceUInt32 *outSdkVersion);
 SceUInt32 _vshAppMgrBgdlSetQueueStatus(const void *status);
 int _vshAppMgrUpdateRifInfo(const char *titleId);
+int _vshAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLabel,
+				  struct SceAppMgrAcdirParam *param);
 int _vshAppMgrCloudDataSetupKey(void *key);
 int _vshAppMgrSaveDataLocalBackupTargetRemoveItem(const char *saveDataTitleId);
 int _vshAppMgrLocalBackupGetOfflineId(void *offlineId, SceUInt32 *checkWord);
@@ -247,6 +249,13 @@ int vshAppMgrUpdateRifInfo(const char *titleId)
 	return _vshAppMgrUpdateRifInfo(titleId);
 }
 
+/* 0x8101D83C in SceGameCardInstallerPlugin */
+int vshAppMgrAcInstGetAcdirParam(const char *titleId, const char *entitlementLabel,
+				 struct SceAppMgrAcdirParam *param)
+{
+	return _vshAppMgrAcInstGetAcdirParam(titleId, entitlementLabel, param);
+}
+
 /* 0x81417DAC */
 int vshAppMgrCloudDataSetupKey(void *key)
 {
@@ -345,6 +354,8 @@ int sceFiosKernelOverlayResolveSync(SceUID pid, int resolveFlag, const char *inP
 	return _sceFiosKernelOverlayResolveSync(pid, resolveFlag, inPath, outPath, maxPath);
 }
 
+/* a module that links libsnc's own division traps leaves these out */
+#ifndef VSHBRIDGE_WRAPPERS_NO_DIV0
 int __aeabi_idiv0(int returnValue)
 {
 	return returnValue;
@@ -354,3 +365,4 @@ long long __aeabi_ldiv0(long long returnValue)
 {
 	return returnValue;
 }
+#endif

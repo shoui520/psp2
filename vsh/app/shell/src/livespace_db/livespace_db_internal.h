@@ -35,6 +35,7 @@
 #define LSDB_ERROR_NO_TITLE_ID		0x80101009	/* an application without its title ID */
 #define LSDB_ERROR_NOT_FOUND		0x80101005
 #define LSDB_ERROR_REBUILD		0x801010F3	/* the database was rebuilt */
+#define LSDB_ERROR_UPDATED		0x801010F5	/* the system was restored: its database is to be rebuilt */
 #define LSDB_ERROR_PAGE_RANGE		0x8010100B	/* a page number past the last page */
 #define LSDB_ERROR_POSITION_USED	0x8010100C	/* an icon where the page has one */
 /* a page deleted with its icons, a row inserted twice */

@@ -130,7 +130,7 @@ int shellDbRecoveryNotify(int error, const char *path, unsigned int flags)
 }
 
 /* (0x81371AF0) IPMI session helper for reporting DB corruption */
-static int dbRecoveryReportFromSession(IPMI::Session *session, const char *path,
+static __attribute__((noinline)) int dbRecoveryReportFromSession(IPMI::Session *session, const char *path,
 				       SceUInt32 flags, SceInt32 error)
 {
 	SceInt32 appId = session->getAppId();
@@ -138,7 +138,7 @@ static int dbRecoveryReportFromSession(IPMI::Session *session, const char *path,
 }
 
 /* (0x81371C34) Sync dispatcher for SceShellSvc 0x00150000 */
-static int dbRecoveryDispatchSync(IPMI::Session *session, SceUInt32 methodId,
+static __attribute__((noinline)) int dbRecoveryDispatchSync(IPMI::Session *session, SceUInt32 methodId,
 				  const IPMI::DataInfo *inBufs, SceUInt32 inCount,
 				  IPMI::BufferInfo *outBufs, SceUInt32 outCount)
 {

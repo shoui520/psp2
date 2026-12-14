@@ -7,6 +7,27 @@
 #include <std/algorithm>
 #include <std/string.h>
 
+PAF_VECTOR_NOINLINE_CLEAR(ActivityDbComment, paf::allocator<ActivityDbComment>)
+
+namespace paf {
+template<> inline __attribute__((always_inline))
+_Tree<_Tmap_traits<SceInt64, filelist::Live2CellMapping, less<SceInt64> > >::iterator
+_Tree<_Tmap_traits<SceInt64, filelist::Live2CellMapping, less<SceInt64> > >::find(
+	const key_type &key)
+{
+	return iterator(_Find(key));
+}
+
+template<> inline __attribute__((always_inline)) void
+_Tree<_Tmap_traits<SceInt64, filelist::Live2CellMapping, less<SceInt64> > >::erase(
+	const key_type &key)
+{
+	_Node *node = _Find(key);
+	if (node != NULL && !node->isnil)
+		_Erase(node);
+}
+}
+
 namespace filelist {
 
 namespace {
@@ -419,6 +440,15 @@ void Live2CellSource::RequestRefresh(int refreshMode)
 }
 
 /* 0x8134BF04 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+void Live2CellSource::SetRefreshMode(int refreshMode)
+{
+	m_refreshMode = refreshMode;
+}
+
+__attribute__((noinline))
+#endif
 void Live2CellSource::SetCountCallback(CountCallback callback, int arg)
 {
 	m_countCallback = callback;
@@ -526,6 +556,18 @@ void Live2CellSource::OnQueryJobRemoved(uint32_t slotIndex,
 					paf::common::SharedPtr<paf::job::JobItem> job,
 					void *userdata)
 {
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::common::SharedPtr<paf::job::JobItem> jobRef(job);
+	if (slotIndex == 0) {
+		Live2CellSource *self = static_cast<Live2CellSource *>(userdata);
+		Live2DataQueryJob *queryJob = static_cast<Live2DataQueryJob *>(jobRef.get());
+		self->m_totalCount = queryJob->m_totalCount;
+		self->m_lastReadTime = queryJob->m_lastReadTime;
+		self->m_lastUpdateTime = queryJob->m_lastUpdateTime;
+		self->m_latestActivityTime = queryJob->m_latestActivityTime;
+		self->OnCountChanged();
+	}
+#else
 	if (slotIndex != 0)
 		return;
 
@@ -536,6 +578,7 @@ void Live2CellSource::OnQueryJobRemoved(uint32_t slotIndex,
 	self->m_lastUpdateTime = queryJob->m_lastUpdateTime;
 	self->m_latestActivityTime = queryJob->m_latestActivityTime;
 	self->OnCountChanged();
+#endif
 }
 
 /* ------------------------------------------------------------------ */
@@ -735,9 +778,11 @@ Live2CommentAccessorFactory::Live2CommentAccessorFactory(
 {
 }
 
+#ifndef FILELIST_CDLG_NPPROFILE2
 Live2CommentAccessorFactory::~Live2CommentAccessorFactory()
 {
 }
+#endif
 
 /* 0x8134CD68 */
 paf::common::SharedPtr<Live2Accessor> Live2CommentAccessorFactory::CreateAccessor()
@@ -813,6 +858,9 @@ inline __attribute__((always_inline)) void Live2AccessorProxy::NotifyIfChanged()
 /* ------------------------------------------------------------------ */
 
 /* 0x8134CB66 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 Live2Accessor::Live2Accessor(const paf::common::SharedPtr<Live2AccessorProxy> &proxy)
 	: m_proxy(proxy),
 	  m_windowStart(-1),
@@ -836,6 +884,9 @@ bool Live2Accessor::IsChanged()
 }
 
 /* 0x8134CF8E */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 int Live2Accessor::GetCount()
 {
 	FetchCount();
@@ -843,6 +894,9 @@ int Live2Accessor::GetCount()
 }
 
 /* 0x8134CF9C */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 SceInt64 Live2Accessor::GetRowid(int index)
 {
 	FetchWindow(index);
@@ -855,6 +909,9 @@ SceInt64 Live2Accessor::GetRowid(int index)
 }
 
 /* 0x8134CFD8 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 int Live2Accessor::FindIndex(SceInt64 rowid)
 {
 	for (size_t i = 0; i < m_windowRowids.size(); ++i) {
@@ -865,6 +922,9 @@ int Live2Accessor::FindIndex(SceInt64 rowid)
 }
 
 /* 0x8134D024 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 void Live2Accessor::ClearCache()
 {
 	m_windowStart = -1;
@@ -873,6 +933,9 @@ void Live2Accessor::ClearCache()
 }
 
 /* 0x8134D04C */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 void Live2Accessor::ClearDirty()
 {
 	__sync_lock_test_and_set(&m_dirty, 0u);

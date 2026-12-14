@@ -171,15 +171,15 @@ inline void gameLsdbValueAssign(LsdbValue &value, const LsdbValue &other)
 }
 
 /*
- * PLACEHOLDER: an application as the game plugin hands it to applauncher_plugin to register
+ * an application as the game plugin hands it to applauncher_plugin to register
  * (built on the stack by 0x810161EA). Only the fields this file's functions use are written
  * out; the rest is laid out from the caller's frame.
  */
 /*
  * What applauncher_plugin shows of an application (0x58 bytes, built by 0x810161EA).
- * PLACEHOLDER: the fields this file does not set are not read yet.
+ * the fields this file does not set are not read yet.
  */
-struct GameAppEntryOther;	/* PLACEHOLDER: what the entry's shared pointer holds */
+struct GameAppEntryOther;	/* what the entry's shared pointer holds */
 
 struct GameAppEntry {
 	GameAppEntry() : otherWord1(0), otherWord2(0), otherWord3(0), storage(0), kind(0),
@@ -270,7 +270,7 @@ int gameRemoveDirectoryContents(const char *path, GameCancelFunc cancel, void *c
 int gameTitleGetSizes(const char *titleId, unsigned int flags, GameCancelFunc cancel, void *arg,
 		      GameAppSizes *sizes);
 int gameLicenseGetStatus(GameLicenseStatus *status);
-/* the time as the system's text, "-" without an end (0x81343D8E). PLACEHOLDER: its name */
+/* the time as the system's text, "-" without an end (0x81343D8E). its name */
 paf::wstring gameLicenseTimeToText(const SceUInt64 *time);
 
 /* an application deleted (game_lsdb.cpp: 0x8101B058), and a part of it (0x8101B3FC) */
@@ -310,7 +310,7 @@ SceSize gamePathGetLength(const char *path, SceSize max);
 #define GAME_SFO_FORMAT_INTEGER		0x0404
 
 /*
- * PLACEHOLDER: one parameter of a param.sfo to load into an application's information: its
+ * one parameter of a param.sfo to load into an application's information: its
  * name, the key it is stored under (0: the name's hash), its SFO format, its length and the
  * largest length accepted.
  */
@@ -585,7 +585,7 @@ void gameAppInfoSetPromoteAttrBit2(LsdbAppInfoPtr *info, bool set);
 bool gameAppInfoPromoteAttrBit2(const LsdbAppInfoPtr *info);
 
 /*
- * PLACEHOLDER: the free trial license's file name, <name>.ftt (0x8101D49E, in a file of the
+ * the free trial license's file name, <name>.ftt (0x8101D49E, in a file of the
  * plugin not written yet)
  */
 int gameNpDrmGetFttName(paf::string *name);
@@ -596,7 +596,7 @@ bool gameAppHasFttLicense(const paf::string &titleId);
 /* the game card application's title ID (0x810170A0) */
 paf::string gameCardGetTitleId(void);
 
-/* PLACEHOLDER: a folder's install information (0x8104639C, in a file of the shell not written yet) */
+/* a folder's install information (0x8104639C, in a file of the shell not written yet) */
 int gameDirReadStat(const paf::string &path, SceNpDrmInstallInfo *stat);
 
 /* a folder's install information read into a cleared one (0x8101731A) */
@@ -926,7 +926,7 @@ int gameAppRegister(GameAppRegistration *app, int mode, bool keepLiveArea, bool 
 int gameAppGetDirsSize(const char *titleId, int dirs, GameCancelFunc cancel, void *arg,
 		       SceUInt64 *size);
 
-/* PLACEHOLDER: whether a title is one the shell keeps as its own, and which list holds it */
+/* whether a title is one the shell keeps as its own, and which list holds it */
 struct GamePresetTitle {
 	bool isPreset;
 	int kind;	/* 1: gamePresetGetTitleIds's list, 2: PCSC80012 */
@@ -954,7 +954,7 @@ void gamePresetGetTitleIds(paf::vector<paf::string> *titleIds);
 /* whether titleId is one the shell keeps as its own (game_lsdb.cpp, 0x8101D098) */
 int gamePresetCheckTitle(const char *titleId, GamePresetTitle *preset);
 
-/* PLACEHOLDER: what gamePresetGetDataSize reports of a title the shell keeps as its own */
+/* what gamePresetGetDataSize reports of a title the shell keeps as its own */
 struct GamePresetData {
 	int kind;		/* GamePresetTitle's kind, 0 for any other title */
 	SceUInt64 size;		/* what its data folder takes */

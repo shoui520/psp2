@@ -6,6 +6,31 @@
 #include "filelist_internal.h"
 #include <std/string.h>
 
+namespace paf {
+template<> inline __attribute__((noinline))
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::size_type
+basic_string<wchar_t, char_traits<wchar_t>, allocator<wchar_t> >::find(
+	const wchar_t *str, size_type pos, size_type len) const
+{
+	if (len == 0 && pos <= count)
+		return pos;
+	size_type left = count - pos;
+	if (pos < count && len <= left) {
+		const wchar_t *at = ptr + pos;
+		for (size_type avail = left - len + 1; avail != 0; ) {
+			const wchar_t *found = char_traits<wchar_t>::find(at, *str);
+			if (found == NULL || (size_type)(found - at) >= avail)
+				break;
+			if (char_traits<wchar_t>::compare(found, str, len) == 0)
+				return found - ptr;
+			avail -= (found - at) + 1;
+			at = found + 1;
+		}
+	}
+	return npos;
+}
+}
+
 namespace filelist {
 
 namespace {
@@ -14,14 +39,14 @@ static const char kBaseActivityVisualizerTypeName[] = "base_activity2_visualizer
 
 /* Common resource hashes for BaseActivityVisualizer template & icon textures */
 static const SceUInt32 kActivityTemplateHash = 0x4141BC2Cu;
-static const SceUInt32 kActivityItemHash = 0x3D51B2DAu;
+static const SceUInt32 kActivityItemHash = 0x3D51BADAu;
 
-static const SceUInt32 kIconMaskTexHash = 0xA57491FAu;
-static const SceUInt32 kWebIconTexHash = 0x5FF4EFE5u;
-static const SceUInt32 kStoreIconTexHash = 0x87BF9852u;
-static const SceUInt32 kGameIconTexHash = 0xE99F57A8u;
-static const SceUInt32 kTrophyIconTexHash = 0x150646CCu;
-static const SceUInt32 kMapIconTexHash = 0x0ECC71C1u;
+static const SceUInt32 kIconMaskTexHash = 0xA57495FAu;
+static const SceUInt32 kWebIconTexHash = 0x5FF4EFEDu;
+static const SceUInt32 kStoreIconTexHash = 0x87BFA452u;
+static const SceUInt32 kGameIconTexHash = 0xE99F5BA8u;
+static const SceUInt32 kTrophyIconTexHash = 0x150666CCu;
+static const SceUInt32 kMapIconTexHash = 0x0ECC9DC1u;
 static const SceUInt32 kProfileIconTexHash = 0xAA3E58D1u;
 static const SceUInt32 kDefaultLinkIconTexHash = 0x3231F47Fu;
 static const SceUInt32 kPanelMaskTexHash = 0x5A0B443Bu;
@@ -101,7 +126,11 @@ void NpManagerGetCacheInfoJob::Finish(int32_t result)
 	activityUiNotifyCacheInfoUpdated();
 }
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+static inline __attribute__((always_inline)) void EnqueueNpCacheInfoJobOnly()
+#else
 static void EnqueueNpCacheInfoJobOnly()
+#endif
 {
 	paf::common::SharedPtr<paf::job::JobItem> job(new NpManagerGetCacheInfoJob());
 	paf::job::JobQueue *queue = activityUiGetNetworkJobQueue();
@@ -183,7 +212,11 @@ BaseActivityVisualizer::BaseActivityVisualizer(
 	paf::ui::Widget *parent,
 	paf::Plugin *plugin,
 	paf::cache::CacheManager *cacheManager,
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::common::SharedPtr<Live2Iterator> iterator,
+#else
 	const paf::common::SharedPtr<Live2Iterator> &iterator,
+#endif
 	SceInt64 cellId)
 	: Live2Visualizer(parent, plugin,
 			  paf::IDParam("", kActivityTemplateHash),
@@ -215,7 +248,11 @@ int BaseActivityVisualizer::CreateActivityImageCache(
 /* 0x813490BE */
 void BaseActivityVisualizer::ApplyActionIconForRecord(
 	int category,
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::intrusive_ptr<Live2Record> record,
+#else
 	const paf::intrusive_ptr<Live2Record> &record,
+#endif
 	paf::ui::Widget *iconWidget,
 	paf::cache::CacheManager *cacheManager)
 {
@@ -289,6 +326,9 @@ void BaseActivityVisualizer::ApplyActionIcon(paf::ui::Widget *iconWidget)
 }
 
 /* 0x8134994A */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 const paf::string &BaseActivityVisualizer::GetRecordImageUrl(
 	const paf::intrusive_ptr<Live2Record> &record,
 	int urlKind)
@@ -326,7 +366,11 @@ SceUInt32 BaseActivityVisualizer::SwapColorEndian(SceUInt32 rgba, SceUInt32 *out
 
 /* 0x813499C0 */
 void BaseActivityVisualizer::ApplyAvatarIconForRecord(
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::intrusive_ptr<Live2Record> record,
+#else
 	const paf::intrusive_ptr<Live2Record> &record,
+#endif
 	paf::ui::Widget *avatarWidget,
 	paf::cache::CacheManager *cacheManager)
 {
@@ -417,9 +461,25 @@ void BaseActivityVisualizer::SetDisplayMode(int displayMode)
 	m_displayMode = displayMode;
 }
 
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline)) int BaseActivityVisualizer::GetDisplayMode() const
+{
+	return m_displayMode;
+}
+
+__attribute__((noinline)) void BaseActivityVisualizer::UpdateCategory()
+{
+	m_category = ClassifyUriCategory(m_record);
+}
+#endif
+
 /* 0x81349C3A */
 void BaseActivityVisualizer::LaunchProfileForRecord(
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::intrusive_ptr<Live2Record> record)
+#else
 	const paf::intrusive_ptr<Live2Record> &record)
+#endif
 {
 	if (record.get() == NULL)
 		return;
@@ -459,7 +519,11 @@ int BaseActivityVisualizer::OpenTemplate(paf::ui::Widget *parent,
 
 /* 0x81349E1C */
 int BaseActivityVisualizer::ClassifyUriCategory(
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::intrusive_ptr<Live2Record> record)
+#else
 	const paf::intrusive_ptr<Live2Record> &record)
+#endif
 {
 	if (record.get() == NULL)
 		return ACTIVITY_URI_CATEGORY_OTHER;
@@ -508,7 +572,11 @@ int BaseActivityVisualizer::ClassifyUriCategory(
 /* 0x8134A0A0 */
 /* 0x8134A364 */
 void BaseActivityVisualizer::LaunchActionUri(
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::intrusive_ptr<Live2Record> record,
+#else
 	const paf::intrusive_ptr<Live2Record> &record,
+#endif
 	int category)
 {
 	const paf::string &uri =
@@ -559,10 +627,17 @@ void BaseActivityVisualizer::TruncateAtChar(paf::string &str, char delimiter)
 /* 0x8134A638 */
 void BaseActivityVisualizer::TruncateAtWideChar(paf::wstring &str, wchar_t delimiter)
 {
+#ifdef FILELIST_CDLG_NPPROFILE2
+	const wchar_t *base = str.c_str();
+	const wchar_t *hit = sce_paf_wcschr(base, delimiter);
+	if (hit != NULL)
+		str.resize(static_cast<paf::wstring::size_type>(hit - base));
+#else
 	wchar_t needle[2] = { delimiter, L'\0' };
 	paf::wstring::size_type pos = str.find(needle, 0, 1);
 	if (pos != paf::wstring::npos)
 		str.resize(pos);
+#endif
 }
 
 /* 0x8134A6DC */
@@ -613,6 +688,9 @@ int activityUiInvokeNetRelease(void)
 }
 
 /* 0x8134A336 */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline))
+#endif
 int activityUiInvokeNetConnect(void)
 {
 	if (s_netConnectCb != NULL)
@@ -625,6 +703,19 @@ int activityUiGetDialogPriority(void)
 {
 	return s_dialogPriority;
 }
+
+#ifdef FILELIST_CDLG_NPPROFILE2
+/* 0x8103a0ce */
+void BaseActivityVisualizer::OnPanelImageLoaded(int eventId, paf::ui::Handler *handler,
+						paf::ui::Event *event, void *userdata)
+{
+	(void)eventId;
+	(void)event;
+	paf::ui::Widget *widget = static_cast<paf::ui::Widget *>(handler);
+	ActivityDrawObj *panelObj = static_cast<ActivityDrawObj *>(widget->GetDrawObj(0));
+	panelObj->SetMode(static_cast<int>(reinterpret_cast<intptr_t>(userdata)));
+}
+#endif
 
 } /* namespace filelist */
 

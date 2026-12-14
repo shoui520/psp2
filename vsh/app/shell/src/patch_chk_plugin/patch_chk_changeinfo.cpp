@@ -7,6 +7,11 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <bXCe/bxce_internal.h>
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+#include <std/string>
+#include <std/vector>
+PAF_VECTOR_INLINE_DTOR(paf::string)
+#endif
 #include <file/httpfile.h>
 #include <memory/heap_allocator.h>
 #include <memory/pool_allocator.h>
@@ -18,6 +23,10 @@
 #include "../applauncher_plugin/src/applauncher_changeinfo.h"
 #include "src/livespace_db/lsdb_keys.h"
 #include "patch_chk_internal.h"
+
+#ifdef PATCH_CHK_CHANGEINFO_INLINE_VEC_DTOR
+PAF_VECTOR_INLINE_DTOR(PatchChkChangeInfoEntry *)
+#endif
 
 using namespace paf;
 
@@ -80,16 +89,29 @@ static int formatChangeInfoVersion(SceUInt32 versionNum, string *outStr)
 /* bXCe SAX handler extracting <changes app_ver="..."> CDATA bodies newer than currentAppVer (0x812B11DC) */
 class PatchChkChangeInfoXmlHandler : public bXCe::Sax::DocumentHandler {
 public:
-	PatchChkChangeInfoXmlHandler(PatchChkChangeInfoReader *reader, const char *currentAppVer)
-		: m_reader(reader),
-		  m_currentAppVer(currentAppVer != NULL ? currentAppVer : ""),
-		  m_attrParseResult(0),
-		  m_entryVersion(0),
-		  m_captureBody(false)
-	{
-	}
+	PatchChkChangeInfoXmlHandler(PatchChkChangeInfoReader *reader, const char *currentAppVer);
 
 	virtual ~PatchChkChangeInfoXmlHandler() {}
+
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	virtual int startDocument(void *userData)
+	{
+		(void)userData;
+		return 0;
+	}
+
+	virtual int endDocument(void *userData)
+	{
+		(void)userData;
+		return 0;
+	}
+
+	virtual void fatalError(void *userData, int errorCode)
+	{
+		(void)userData;
+		(void)errorCode;
+	}
+#endif
 
 	virtual int startElement(void *userData, const char *name, int length,
 				 const bXCe::AttributeList *attrList)
@@ -154,6 +176,18 @@ private:
 	SceUInt32 m_entryVersion;
 	bool m_captureBody;
 };
+
+/* 0x812B11DC */
+__attribute__((noinline))
+PatchChkChangeInfoXmlHandler::PatchChkChangeInfoXmlHandler(PatchChkChangeInfoReader *reader,
+							   const char *currentAppVer)
+	: m_reader(reader),
+	  m_currentAppVer(currentAppVer != NULL ? currentAppVer : ""),
+	  m_attrParseResult(0),
+	  m_entryVersion(0),
+	  m_captureBody(false)
+{
+}
 
 /*
  * Shared descending-version merge sort (0x812B046C).

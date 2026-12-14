@@ -303,8 +303,28 @@ SceSize npTrophyStrlcat(char *dst, const char *src, SceSize dstSize);
 int npTrophyStrndup(char **outStr, const char *src, SceSize maxLen);
 int npTrophyFormatUint(unsigned int value, char *outBuf, SceSize outSize, SceSize *outLen);
 int npTrophyParseUintN(const char *str, SceSize maxLen, unsigned int *outValue);
+#ifdef NP_TROPHY_INLINE_HELPERS
+static inline __attribute__((always_inline))
+int npTrophyParseUint(const char *str, unsigned int *outValue)
+{
+	SceSize len = sceClibStrnlen(str, 0x7FFFFFFFu);
+	return npTrophyParseUintN(str, len, outValue);
+}
+static inline __attribute__((always_inline))
+int npTrophyHexDigitValue(char ch)
+{
+	if (ch >= '0' && ch <= '9')
+		return ch - '0';
+	if (ch >= 'a' && ch <= 'f')
+		return ch - 'a' + 10;
+	if (ch >= 'A' && ch <= 'F')
+		return ch - 'A' + 10;
+	return -1;
+}
+#else
 int npTrophyParseUint(const char *str, unsigned int *outValue);
 int npTrophyHexDigitValue(char ch);
+#endif
 int npTrophyBytesToHex(const uint8_t *src, SceSize srcLen, char *outHex, SceSize outSize,
 		       bool uppercase);
 

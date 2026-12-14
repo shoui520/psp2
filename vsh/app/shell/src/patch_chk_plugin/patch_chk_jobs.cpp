@@ -6,7 +6,10 @@
 #include <stddef.h>
 #include <scetypes.h>
 #include <std/string.h>
+#include "src/livespace_db/lsdb_keys.h"
 #include "patch_chk_internal.h"
+
+PAF_VECTOR_NOINLINE_ASSIGN(BgdlPatchPackageEntry)
 
 using namespace paf;
 
@@ -54,6 +57,13 @@ PatchChkDownloaderTaskJob::~PatchChkDownloaderTaskJob()
 	m_callback = NULL;
 	m_userData = NULL;
 }
+
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+void PatchChkDownloaderTaskJob::Cancel()
+{
+	job::JobItem::Cancel();
+}
+#endif
 
 /* Suppresses completion callback and requests job cancel (0x812B1812) */
 void PatchChkDownloaderTaskJob::DetachAndCancel()
@@ -103,7 +113,7 @@ PatchChkGameUpdateJob::PatchChkGameUpdateJob(SceGameUpdateContext *context,
 PatchChkGameUpdateJob::~PatchChkGameUpdateJob()
 {
 	if (m_context != NULL)
-		sceGameUpdateTerm(m_context);
+		patchChkGameUpdateTerm(m_context);
 	m_context = NULL;
 	m_callback = NULL;
 	m_userData = NULL;
@@ -113,7 +123,7 @@ PatchChkGameUpdateJob::~PatchChkGameUpdateJob()
 void PatchChkGameUpdateJob::Cancel()
 {
 	if (m_context != NULL)
-		sceGameUpdateAbort(m_context);
+		patchChkGameUpdateAbort(m_context);
 	job::JobItem::Cancel();
 }
 
@@ -151,7 +161,7 @@ int PatchChkGameUpdateJob::Run()
 			for (SceUInt32 i = 0; i < m_updateInfo.packageCount; ++i) {
 				SceGameUpdatePackageInfo pkg;
 				sce_paf_memset(&pkg, 0, sizeof(pkg));
-				ret = sceGameUpdateGetPackageInfo(m_context, i, &pkg);
+				ret = patchChkGameUpdateGetPackageInfo(m_context, i, &pkg);
 				if (ret < 0)
 					break;
 				m_packages.push_back(pkg);

@@ -24,7 +24,7 @@ int gameUtf8Length(const char *str);
 int gameUtf8ToUtf16(SceWChar16 *dst, SceSize size, const char *src);
 
 /*
- * PLACEHOLDER: what a promotion's source is built from, 60 bytes: the PSP promoter builds it
+ * what a promotion's source is built from, 60 bytes: the PSP promoter builds it
  * whole (0x8106A346), the folder sources with what follows. The constructors that read it are in
  * another file of the plugin (0x8107A6F0, 0x8107A90A); its names are ours.
  */
@@ -1065,7 +1065,7 @@ private:
 
 	const SceNpDrmInstallInfo *m_info;
 	LsdbAppInfoPtr m_appInfo;		/* the application's record */
-	int m_mode;				/* PLACEHOLDER: 1 from the constructor, read by nothing here */
+	int m_mode;				/* 1 from the constructor, read by nothing here */
 	paf::string m_installDir;		/* the folder Install leaves for the install */
 	paf::string *m_errorTitleId;		/* where a failed step's drive goes */
 };
@@ -1208,7 +1208,7 @@ typedef char GameInstallExJobSize[sizeof(GameInstallExJob) == 1336 ? 1 : -1];
  * app_promoter.cpp: the promotion of an application's directory, by the promoter its path asks
  * for (0x81046D04..0x810475B2).
  *
- * PLACEHOLDER: the promoters of a PSP game, of an application in ux0:appmeta and of a
+ * the promoters of a PSP game, of an application in ux0:appmeta and of a
  * PlayStation Mobile game, defined in other files of the plugin; their names are ours.
  */
 /*

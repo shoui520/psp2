@@ -107,12 +107,12 @@ inline int gameAppSizeSet(const paf::string *titleId, SceUInt64 size, unsigned i
 }
 
 /* the patch's and the additional contents' fields of titleId's #appsize set to size */
-inline int gameAppSizeSetPatch(const paf::string *titleId, SceUInt64 size)
+inline __attribute__((noinline)) int gameAppSizeSetPatch(const paf::string *titleId, SceUInt64 size)
 {
 	return gameAppSizeSet(titleId, size, GAME_APPSIZE_PATCH_SHIFT, GAME_APPSIZE_PATCH_MASK);
 }
 
-inline int gameAppSizeSetAddcont(const paf::string *titleId, SceUInt64 size)
+inline __attribute__((noinline)) int gameAppSizeSetAddcont(const paf::string *titleId, SceUInt64 size)
 {
 	return gameAppSizeSet(titleId, size, GAME_APPSIZE_ADDCONT_SHIFT, GAME_APPSIZE_ADDCONT_MASK);
 }

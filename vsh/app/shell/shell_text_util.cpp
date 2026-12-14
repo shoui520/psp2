@@ -11,6 +11,9 @@
 #include <std/string>
 #include <std/string.h>
 #include <std/stdio.h>
+#ifdef SHELL_TEXT_UTIL_FORMAT_NUMBER
+#include <std/ctype.h>
+#endif
 #include <versatileparam/idparam.h>
 #include <rtc/rtc.h>
 #include <datetime/datetime.h>
@@ -33,8 +36,8 @@
 
 typedef const wchar_t *(*ShellFormatTokenCallback)(wchar_t tokenChar);
 
-/* 0x815C635C */
-static ShellFormatTokenCallback s_customFormatCallback = NULL;
+/* 0x815C635C: the text for a letter token (%A..%Z, %a..%z), set from outside this file */
+ShellFormatTokenCallback g_shellFormatTokenCallback = NULL;
 
 /* 0x81343594 */
 void shellSizeText(paf::wstring *text, SceUInt64 size)
@@ -85,43 +88,41 @@ paf::wstring shellFormatText(const wchar_t *format, const wchar_t *first,
 
 	for (;;) {
 		const wchar_t *percent = sce_paf_wcschr(cursor, L'%');
-		if (percent == NULL)
+		if (percent == NULL) {
+			if (matchCount != 0)
+				result.append(cursor, sce_paf_wcslen(cursor));
+			else
+				result = format;
 			break;
+		}
 
 		result.append(cursor, static_cast<paf::wstring::size_type>(percent - cursor));
 		wchar_t nextCh = percent[1];
+		const wchar_t *next = percent + 2;
 		if (nextCh == L'%') {
 			result.append(1, L'%');
-			cursor = percent + 2;
 		} else if (nextCh >= L'1' && nextCh <= L'9') {
 			const wchar_t *rep = replacements[nextCh - L'1'];
 			result.append(rep, sce_paf_wcslen(rep));
-			cursor = percent + 2;
 		} else if ((nextCh >= L'A' && nextCh <= L'Z') ||
 			   (nextCh >= L'a' && nextCh <= L'z')) {
-			if (s_customFormatCallback != NULL) {
-				const wchar_t *rep = s_customFormatCallback(nextCh);
+			if (g_shellFormatTokenCallback != NULL) {
+				const wchar_t *rep = g_shellFormatTokenCallback(nextCh);
 				result.append(rep, sce_paf_wcslen(rep));
 			}
-			cursor = percent + 2;
-		} else if (nextCh == L'(' && percent[2] == L'1' &&
-			   percent[3] >= L'0' && percent[3] <= L'1' &&
-			   percent[4] == L')') {
-			const wchar_t *rep = replacements[9 + (percent[3] - L'0')];
-			result.append(rep, sce_paf_wcslen(rep));
-			cursor = percent + 5;
+		} else if (nextCh == L'(') {
+			if (percent[2] == L'1' && percent[3] >= L'0' && percent[3] <= L'1' &&
+			    percent[4] == L')') {
+				const wchar_t *rep = replacements[9 + (percent[3] - L'0')];
+				result.append(rep, sce_paf_wcslen(rep));
+				next = percent + 5;
+			}
 		} else if (nextCh == L'\0') {
 			return result;
-		} else {
-			cursor = percent + 2;
 		}
+		cursor = next;
 		matchCount++;
 	}
-
-	if (matchCount != 0)
-		result.append(cursor, sce_paf_wcslen(cursor));
-	else if (format != NULL)
-		result.assign(format, sce_paf_wcslen(format));
 
 	return result;
 }
@@ -329,3 +330,53 @@ static const ShellCountryNumberFormat s_countryNumberFormatTable[] = {
 	{ "TH", 18, ".", "," },
 	{ "KR",  9, ".", "," },
 };
+
+#ifdef SHELL_TEXT_UTIL_FORMAT_NUMBER
+paf::string shellFormatNumber(paf::string numText, int languageCode, paf::string countryCode)
+{
+	paf::string decimalSep(".");
+	paf::string thousandsSep(",");
+	paf::string upperCountry("");
+
+	for (paf::string::size_type i = 0; i < countryCode.size(); ++i) {
+		paf::string chStr;
+		chStr.append(1, static_cast<char>(sce_paf_toupper(countryCode[i])));
+		upperCountry.insert(i, chStr.c_str(), chStr.size());
+	}
+
+	const size_t tableCount =
+		sizeof(s_countryNumberFormatTable) / sizeof(s_countryNumberFormatTable[0]);
+	for (size_t i = 0; i < tableCount; ++i) {
+		if (s_countryNumberFormatTable[i].countryCode == upperCountry &&
+		    s_countryNumberFormatTable[i].languageCode == languageCode) {
+			decimalSep = s_countryNumberFormatTable[i].decimalSeparator;
+			thousandsSep = s_countryNumberFormatTable[i].thousandsSeparator;
+			break;
+		}
+	}
+
+	paf::string result(numText);
+	bool hasNegativeSign = (result.find("-") == 0);
+	paf::string::size_type decPos = result.find(".");
+	if (decPos == paf::string::npos)
+		decPos = result.size();
+	else
+		result.replace(decPos, decimalSep.c_str(), decimalSep.size());
+
+	int limit = hasNegativeSign ? 1 : 0;
+	for (int idx = static_cast<int>(decPos) - 1, digitCount = 1; idx >= 0; --idx, ++digitCount) {
+		if ((digitCount % 3) == 0 && idx != limit)
+			result.insert(static_cast<paf::string::size_type>(idx),
+				      thousandsSep.c_str(), thousandsSep.size());
+	}
+	return result;
+}
+
+paf::string shellFormatNumber(int value, int languageCode, const paf::string &countryCode)
+{
+	char buf[64];
+	sce_paf_snprintf(buf, sizeof(buf), "%d", value);
+	paf::string numText(buf);
+	return shellFormatNumber(numText, languageCode, countryCode);
+}
+#endif

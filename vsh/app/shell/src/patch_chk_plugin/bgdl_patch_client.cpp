@@ -107,6 +107,14 @@ struct BgdlIpmiClientHandle {
 	IPMI::Client *ipmiClient;
 	SceUInt8 *clientBuffer;
 	SceUInt8 *scratchBuffer;
+
+	int DeleteTask(SceUInt32 taskId);
+	int ListTasks(SceUInt32 category, SceUInt32 maxCount, SceUInt32 *outCount,
+		      BgdlTaskListItem *outItems);
+	int AllocParamPath(const SceUInt32 *flagBits, char *outPath);
+	int RegisterTask(const BgdlRegisterTaskRequest *req, BgdlRegisterTaskResponse *outResp);
+	int GetTaskInfo(SceUInt32 taskId, BgdlRawTaskInfo *outInfo);
+	int CheckTitle(const BgdlCheckTitleRequest *req, SceUInt8 *outFound);
 };
 
 static int s_bgdlBudgetMode = 2;				/* 0x81549344 */
@@ -385,12 +393,55 @@ static int BgdlClientRelease(void)
 	return ret;
 }
 
+/* 0x813C9478 */
+__attribute__((noinline)) int BgdlIpmiClientHandle::DeleteTask(SceUInt32 taskId)
+{
+	return BgdlIpmiInvokeDeleteTask(ipmiClient, taskId);
+}
+
+/* 0x813C9484 */
+__attribute__((noinline)) int BgdlIpmiClientHandle::ListTasks(SceUInt32 category,
+							      SceUInt32 maxCount,
+							      SceUInt32 *outCount,
+							      BgdlTaskListItem *outItems)
+{
+	return BgdlIpmiInvokeListTasks(ipmiClient, category, maxCount, outCount, outItems);
+}
+
+/* 0x813C9496 */
+__attribute__((noinline)) int BgdlIpmiClientHandle::AllocParamPath(const SceUInt32 *flagBits,
+								   char *outPath)
+{
+	return BgdlIpmiInvokeAllocParamPath(ipmiClient, flagBits, outPath);
+}
+
+/* 0x813C94A0 */
+__attribute__((noinline)) int BgdlIpmiClientHandle::RegisterTask(const BgdlRegisterTaskRequest *req,
+								 BgdlRegisterTaskResponse *outResp)
+{
+	return BgdlIpmiInvokeRegisterTask(ipmiClient, req, outResp);
+}
+
+/* 0x813C94AC */
+__attribute__((noinline)) int BgdlIpmiClientHandle::GetTaskInfo(SceUInt32 taskId,
+								BgdlRawTaskInfo *outInfo)
+{
+	return BgdlIpmiInvokeGetTaskInfo(ipmiClient, taskId, outInfo);
+}
+
+/* 0x813C94B6 */
+__attribute__((noinline)) int BgdlIpmiClientHandle::CheckTitle(const BgdlCheckTitleRequest *req,
+							       SceUInt8 *outFound)
+{
+	return BgdlIpmiInvokeCheckTitle(ipmiClient, req, outFound);
+}
+
 /* 0x813C916A */
 static int BgdlClientDeleteTask(SceUInt32 taskId)
 {
 	if (s_bgdlClient == NULL)
 		return BGDL_CLIENT_ERR_NOT_INITIALIZED;
-	return BgdlIpmiInvokeDeleteTask(s_bgdlClient->ipmiClient, taskId);
+	return s_bgdlClient->DeleteTask(taskId);
 }
 
 /* 0x813C918A */
@@ -401,8 +452,7 @@ static int BgdlClientListTasks(SceUInt32 category, SceUInt32 maxCount, SceUInt32
 		return BGDL_CLIENT_ERR_NOT_INITIALIZED;
 	if (outCount == NULL)
 		return BGDL_CLIENT_ERR_BAD_PARAM;
-	return BgdlIpmiInvokeListTasks(s_bgdlClient->ipmiClient, category, maxCount, outCount,
-				       outItems);
+	return s_bgdlClient->ListTasks(category, maxCount, outCount, outItems);
 }
 
 /* 0x813C91CA */
@@ -412,7 +462,7 @@ static int BgdlClientAllocParamPath(const SceUInt32 *flagBits, char *outPath)
 		return BGDL_CLIENT_ERR_NOT_INITIALIZED;
 	if (flagBits == NULL || outPath == NULL)
 		return BGDL_CLIENT_ERR_BAD_PARAM;
-	return BgdlIpmiInvokeAllocParamPath(s_bgdlClient->ipmiClient, flagBits, outPath);
+	return s_bgdlClient->AllocParamPath(flagBits, outPath);
 }
 
 /* 0x813C91FA */
@@ -423,7 +473,7 @@ static int BgdlClientRegisterTask(const BgdlRegisterTaskRequest *req,
 		return BGDL_CLIENT_ERR_NOT_INITIALIZED;
 	if (req == NULL || outResp == NULL)
 		return BGDL_CLIENT_ERR_BAD_PARAM;
-	return BgdlIpmiInvokeRegisterTask(s_bgdlClient->ipmiClient, req, outResp);
+	return s_bgdlClient->RegisterTask(req, outResp);
 }
 
 /* 0x813C922C */
@@ -433,7 +483,7 @@ static int BgdlClientGetTaskInfo(SceUInt32 taskId, BgdlRawTaskInfo *outInfo)
 		return BGDL_CLIENT_ERR_NOT_INITIALIZED;
 	if (outInfo == NULL)
 		return BGDL_CLIENT_ERR_BAD_PARAM;
-	return BgdlIpmiInvokeGetTaskInfo(s_bgdlClient->ipmiClient, taskId, outInfo);
+	return s_bgdlClient->GetTaskInfo(taskId, outInfo);
 }
 
 /* 0x813C925A */
@@ -443,7 +493,7 @@ static int BgdlClientCheckTitle(const BgdlCheckTitleRequest *req, SceUInt8 *outF
 		return BGDL_CLIENT_ERR_NOT_INITIALIZED;
 	if (req == NULL || outFound == NULL)
 		return BGDL_CLIENT_ERR_BAD_PARAM;
-	return BgdlIpmiInvokeCheckTitle(s_bgdlClient->ipmiClient, req, outFound);
+	return s_bgdlClient->CheckTitle(req, outFound);
 }
 
 /* ============================================================================

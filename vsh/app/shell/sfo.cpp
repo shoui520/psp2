@@ -110,8 +110,8 @@ static void *sfoCopyMemory(void *dst, const void *src, SceSize size)
 static void *sfoSetMemory(void *dst, int fillByte, SceSize size)
 {
 	unsigned char *dstBytes = static_cast<unsigned char *>(dst);
-	for (SceSize idx = 0; idx < size; idx++)
-		dstBytes[idx] = static_cast<unsigned char>(fillByte);
+	while (size-- != 0)
+		*dstBytes++ = static_cast<unsigned char>(fillByte);
 	return dst;
 }
 
@@ -120,11 +120,13 @@ static int sfoCompareMemory(const void *left, const void *right, SceSize size)
 {
 	const signed char *leftBytes = static_cast<const signed char *>(left);
 	const signed char *rightBytes = static_cast<const signed char *>(right);
-	for (SceSize idx = 0; idx < size; idx++) {
-		if (leftBytes[idx] > rightBytes[idx])
+	while (size-- != 0) {
+		if (*leftBytes > *rightBytes)
 			return 1;
-		if (leftBytes[idx] < rightBytes[idx])
+		if (*leftBytes < *rightBytes)
 			return -1;
+		leftBytes++;
+		rightBytes++;
 	}
 	return 0;
 }
@@ -180,25 +182,33 @@ static void *sfoBinarySearch(const void *key, void *base, SceSize count, SceSize
 	return NULL;
 }
 
+static inline void sfoSwapMemory(void *first, void *second, SceSize size)
+{
+	char *firstBytes = static_cast<char *>(first);
+	char *secondBytes = static_cast<char *>(second);
+	for (; size != 0; size--) {
+		*firstBytes ^= *secondBytes;
+		*secondBytes ^= *firstBytes;
+		*firstBytes ^= *secondBytes;
+		firstBytes++;
+		secondBytes++;
+	}
+}
+
 /* 0x813434CE */
-static inline __attribute__((always_inline)) void sfoShellSort(void *base, SceSize count, SceSize width,
+static void sfoShellSort(void *base, SceSize count, SceSize width,
 			 int (*compare)(const void *, const void *))
 {
-	unsigned char *array = static_cast<unsigned char *>(base);
-	for (SceSize gap = count >> 1; gap != 0; gap >>= 1) {
+	char *array = static_cast<char *>(base);
+	for (SceSize gap = count / 2; gap >= 1; gap /= 2) {
 		for (SceSize outer = gap; outer < count; outer++) {
-			for (SceInt32 pos = static_cast<SceInt32>(outer - gap); pos >= 0;
-			     pos -= static_cast<SceInt32>(gap)) {
-				unsigned char *left = array + static_cast<SceSize>(pos) * width;
-				unsigned char *right =
-					array + (static_cast<SceSize>(pos) + gap) * width;
+			char *left = array + (outer - gap) * width;
+			for (SceInt32 pos = outer - gap; pos >= 0; pos -= gap) {
+				char *right = array + (pos + gap) * width;
 				if (compare(left, right) <= 0)
 					break;
-				for (SceSize byteIdx = 0; byteIdx < width; byteIdx++) {
-					unsigned char swapByte = left[byteIdx];
-					left[byteIdx] = right[byteIdx];
-					right[byteIdx] = swapByte;
-				}
+				sfoSwapMemory(left, right, width);
+				left -= gap * width;
 			}
 		}
 	}
@@ -211,11 +221,13 @@ static int sfoCompareRuntimeEntries(const void *left, const void *right)
 {
 	const SfoRuntimeEntry *entryLeft = static_cast<const SfoRuntimeEntry *>(left);
 	const SfoRuntimeEntry *entryRight = static_cast<const SfoRuntimeEntry *>(right);
-	if (entryLeft->key == NULL)
+	const unsigned char *keyLeft = entryLeft->key;
+	const unsigned char *keyRight = entryRight->key;
+	if (keyLeft == NULL)
 		return 1;
-	if (entryRight->key == NULL)
+	if (keyRight == NULL)
 		return -1;
-	return sfoCompareString(entryLeft->key, entryRight->key);
+	return sfoCompareString(keyLeft, keyRight);
 }
 
 /* 0x8134295A */
@@ -235,17 +247,23 @@ static int sfoCompareKeyToDiskEntry(const void *searchKey, const void *elem)
 
 /* --- Internal helpers (0x81342590, 0x813428E6..0x81342B6D, 0x81342EAE..0x813433CC) --- */
 
-/* 0x81342590 */
-static void sfoSortEntries(SfoHandle *handle)
-{
-	if ((handle->handleFlags & (SFO_FLAG_SORTED | SFO_FLAG_PARSED)) != 0)
-		return;
+/* the shell keeps the sort out of line; the game card plugin's build inlines it */
+#ifndef SFO_SORT_ENTRIES_INLINE
+#define SFO_SORT_ENTRIES_ATTR __attribute__((noinline))
+#else
+#define SFO_SORT_ENTRIES_ATTR inline __attribute__((always_inline))
+#endif
 
+/* 0x81342590 */
+static SFO_SORT_ENTRIES_ATTR void sfoSortEntries(SfoHandle *handle)
+{
 	SfoWriteHandle *writeHandle = reinterpret_cast<SfoWriteHandle *>(handle);
-	sfoShellSort(writeHandle->entries, writeHandle->entryHighWater, sizeof(SfoRuntimeEntry),
-		     sfoCompareRuntimeEntries);
-	handle->handleFlags |= SFO_FLAG_SORTED;
-	writeHandle->entryHighWater = handle->header->entryCount;
+	if ((handle->handleFlags & SFO_FLAG_SORTED) == 0) {
+		sfoShellSort(writeHandle->entries, writeHandle->entryHighWater,
+			     sizeof(SfoRuntimeEntry), sfoCompareRuntimeEntries);
+		handle->handleFlags |= SFO_FLAG_SORTED;
+		writeHandle->entryHighWater = handle->header->entryCount;
+	}
 }
 
 /* 0x813428E6 */
@@ -259,104 +277,105 @@ static void sfoRemoveEntry(SfoHandle *handle, SfoRuntimeEntry *entry)
 			entry->key[0] = '\0';
 			entry->key = NULL;
 		}
-		entry->diskEntry->keyOffset = SFO_DISK_KEY_UNUSED;
+		SfoDiskEntry *diskEntry = entry->diskEntry;
 		entry->diskEntry = NULL;
+		diskEntry->keyOffset = SFO_DISK_KEY_UNUSED;
 	}
 	entry->value = NULL;
 	entry->entryFlags = 0;
 	handle->header->entryCount--;
-	handle->handleFlags &= ~SFO_FLAG_SORTED;
-	handle->handleFlags |= SFO_FLAG_DIRTY;
+	SceUInt32 handleFlags = handle->handleFlags;
+	if ((handleFlags & SFO_FLAG_SORTED) != 0)
+		handleFlags ^= SFO_FLAG_SORTED;
+	handle->handleFlags = handleFlags | SFO_FLAG_DIRTY;
 }
 
 /* 0x813429B6 */
 static SfoHandle *sfoAllocHandle(int isParsed, SceSize capacity)
 {
+	SceSize tableSize;
 	SceSize totalSize = sizeof(SfoHandle);
 	if (!isParsed) {
+		tableSize = capacity * sizeof(SfoRuntimeEntry);
 		totalSize = sizeof(SfoWriteHandle) +
 			    capacity * (sizeof(SfoRuntimeEntry) + sizeof(SfoDiskEntry) +
 					SFO_KEY_SLOT_SIZE);
 	}
 
-	unsigned char *rawMem = static_cast<unsigned char *>(sce_paf_malloc(totalSize));
-	if (rawMem == NULL)
-		return NULL;
+	SfoWriteHandle *writeHandle = static_cast<SfoWriteHandle *>(sce_paf_malloc(totalSize));
+	if (writeHandle != NULL) {
+		sfoSetMemory(writeHandle, 0, totalSize);
+		if (isParsed) {
+			writeHandle->base.handleFlags |= SFO_FLAG_PARSED;
+		} else {
+			unsigned char *table = reinterpret_cast<unsigned char *>(writeHandle + 1);
+			writeHandle->base.store.entryCapacity = capacity;
+			writeHandle->entries = reinterpret_cast<SfoRuntimeEntry *>(table);
+			table += tableSize;
+			writeHandle->base.header = &writeHandle->embeddedHeader;
+			writeHandle->base.diskEntries = reinterpret_cast<SfoDiskEntry *>(table);
 
-	sfoSetMemory(rawMem, 0, totalSize);
-	SfoHandle *handle = reinterpret_cast<SfoHandle *>(rawMem);
-	if (isParsed) {
-		handle->handleFlags |= SFO_FLAG_PARSED;
-		return handle;
+			SfoDiskEntry *disk = reinterpret_cast<SfoDiskEntry *>(table);
+			for (SceSize remain = capacity; remain != 0; remain--) {
+				disk->keyOffset = SFO_DISK_KEY_UNUSED;
+				disk++;
+			}
+			writeHandle->keys =
+				reinterpret_cast<unsigned char (*)[SFO_KEY_SLOT_SIZE]>(table + tableSize);
+		}
 	}
-
-	SfoWriteHandle *writeHandle = reinterpret_cast<SfoWriteHandle *>(rawMem);
-	unsigned char *tail = rawMem + sizeof(SfoWriteHandle);
-	SfoRuntimeEntry *entries = reinterpret_cast<SfoRuntimeEntry *>(tail);
-	SfoDiskEntry *diskEntries =
-		reinterpret_cast<SfoDiskEntry *>(tail + capacity * sizeof(SfoRuntimeEntry));
-	unsigned char (*keys)[SFO_KEY_SLOT_SIZE] = reinterpret_cast<unsigned char (*)[SFO_KEY_SLOT_SIZE]>(
-		tail + capacity * (sizeof(SfoRuntimeEntry) + sizeof(SfoDiskEntry)));
-
-	writeHandle->base.store.entryCapacity = capacity;
-	writeHandle->base.header = &writeHandle->embeddedHeader;
-	writeHandle->base.diskEntries = diskEntries;
-	writeHandle->entries = entries;
-	writeHandle->keys = keys;
-
-	for (SceSize idx = 0; idx < capacity; idx++)
-		diskEntries[idx].keyOffset = SFO_DISK_KEY_UNUSED;
-
-	return handle;
+	return &writeHandle->base;
 }
 
-static inline __attribute__((always_inline)) bool sfoIsValidFormat(SceUInt16 format)
+static inline bool sfoIsValidFormat(SceUInt16 format)
 {
-	if (format > 0x0204u)
-		return (format == 0x0304u || format == 0x0404u || format == 0x0504u);
-
-	if (format == 0x0204u)
+	switch (format) {
+	case 0x0000:
+	case 0x0004:
+	case 0x0008:
+	case 0x0010:
+	case 0x0020:
+	case 0x0100:
+	case 0x0104:
+	case 0x0108:
+	case 0x0110:
+	case 0x0120:
+	case 0x0204:
+	case 0x0304:
+	case 0x0404:
+	case 0x0504:
 		return true;
-
-	SceUInt16 lowCode = format;
-	if (lowCode > 0x00FFu) {
-		if (lowCode > 0x0120u)
-			return false;
-		lowCode = static_cast<SceUInt16>(lowCode - 0x0100u);
-	} else if (lowCode > 0x0020u) {
+	default:
 		return false;
 	}
-
-	return (lowCode == 0x00u || lowCode == 0x04u || lowCode == 0x08u ||
-		lowCode == 0x10u || lowCode == 0x20u);
 }
 
 /* 0x81342A26 */
 static int sfoValidateEntries(const void *rawSfo, SceSize entryOffset, const SfoHeader *header,
 			      SceSize totalSize)
 {
-	const unsigned char *baseBytes = static_cast<const unsigned char *>(rawSfo);
-	const SfoDiskEntry *entries =
-		reinterpret_cast<const SfoDiskEntry *>(baseBytes + entryOffset);
+	SceSize idx = 0;
+	const SfoDiskEntry *entry = reinterpret_cast<const SfoDiskEntry *>(
+		static_cast<const unsigned char *>(rawSfo) + entryOffset);
 	SceSize count = header->entryCount;
 
-	for (SceSize idx = 0; idx < count; idx++) {
-		if (header->valueTableOffset <= header->keyTableOffset + entries[idx].keyOffset)
+	for (; idx < count; idx++, entry++) {
+		if (header->valueTableOffset <= header->keyTableOffset + entry->keyOffset)
 			return SFO_ERR_INVALID_ARG;
-		if (!sfoIsValidFormat(entries[idx].format))
+
+		if (!sfoIsValidFormat(entry->format))
 			return SFO_ERR_INVALID_ARG;
-		if (entries[idx].capacity < entries[idx].length)
+		if (entry->capacity < entry->length)
 			return SFO_ERR_INVALID_ARG;
-		if (totalSize < entries[idx].valueOffset + entries[idx].capacity)
+		if (totalSize < entry->valueOffset + entry->capacity)
 			return SFO_ERR_INVALID_ARG;
 
 		if (idx == count - 1) {
-			if (header->valueTableOffset + entries[idx].valueOffset +
-			    entries[idx].capacity != totalSize)
+			if (header->valueTableOffset + entry->valueOffset + entry->capacity !=
+			    totalSize)
 				return SFO_ERR_INVALID_ARG;
 		} else {
-			if (entries[idx].valueOffset + entries[idx].capacity !=
-			    entries[idx + 1].valueOffset)
+			if (entry->valueOffset + entry->capacity != entry[1].valueOffset)
 				return SFO_ERR_INVALID_ARG;
 		}
 	}
@@ -541,6 +560,73 @@ static int sfoBufferWrite(void *context, const void *src, SceSize size)
 /* --- Public SFO API (declared in game_appinfo.h:340-358) --- */
 
 /* 0x81342B6E */
+/* Every key is printable and NUL-terminated, and the value table follows the padded keys */
+static inline bool sfoIsValidKeyTable(const SfoHeader *header, SceSize size)
+{
+	const char *rawBytes = reinterpret_cast<const char *>(header);
+	const char *cursor = rawBytes + header->keyTableOffset;
+	SceSize keyCount = 0;
+	char ch = *cursor;
+	for (;;) {
+		if (ch == '\0')
+			keyCount++;
+		else if (ch < 33 || ch > 126 || ch == '#')
+			return false;
+		const char *next = cursor + 1;
+		if (keyCount == header->entryCount)
+			break;
+		if (size <= static_cast<SceSize>(next - rawBytes))
+			return false;
+		ch = *next;
+		cursor = next;
+	}
+
+	return (reinterpret_cast<SceUIntPtr>(cursor + 4) & ~3u) ==
+	       reinterpret_cast<SceUIntPtr>(rawBytes + header->valueTableOffset);
+}
+
+/* Point a handle's tables into its header's buffer and bind the runtime entries */
+static inline int sfoBindTables(SfoHandle *handle)
+{
+	SfoHeader *header = handle->header;
+	if (sfoCompareMemory(header->magic, kSfoMagic, 4) != 0)
+		return SFO_ERR_BAD_MAGIC;
+	if (handle->header->version != SFO_VERSION_1_1)
+		return SFO_ERR_BAD_VERSION;
+	if (handle->header->valueTableOffset < handle->header->keyTableOffset)
+		return SFO_ERR_BAD_HEADER;
+
+	SfoDiskEntry *diskEntries = reinterpret_cast<SfoDiskEntry *>(header + 1);
+	handle->keyTable =
+		reinterpret_cast<unsigned char *>(diskEntries + handle->header->entryCount);
+	handle->store.valueTable =
+		reinterpret_cast<unsigned char *>(handle->header) + handle->header->valueTableOffset;
+	handle->diskEntries = diskEntries;
+
+	for (SceSize idx = 0; idx < handle->header->entryCount; idx++) {
+		SfoDiskEntry *disk = &handle->diskEntries[idx];
+		if ((handle->handleFlags & SFO_FLAG_PARSED) == 0) {
+			SfoWriteHandle *writeHandle = reinterpret_cast<SfoWriteHandle *>(handle);
+			SfoRuntimeEntry *entry = &writeHandle->entries[idx];
+			entry->key = writeHandle->keys[idx];
+			entry->diskEntry = disk;
+		}
+	}
+	return 0;
+}
+
+/* Release every runtime entry of a writable handle, then the handle itself */
+static inline void sfoDestroyHandle(SfoHandle *handle)
+{
+	if ((handle->handleFlags & SFO_FLAG_PARSED) == 0) {
+		SfoWriteHandle *writeHandle = reinterpret_cast<SfoWriteHandle *>(handle);
+		for (SceSize idx = 0; idx < handle->store.entryCapacity; idx++)
+			sfoRemoveEntry(handle, &writeHandle->entries[idx]);
+	}
+
+	sce_paf_free(handle);
+}
+
 int sfoOpen(const void *sfo, SceSize size, SfoHandle **handle)
 {
 	if (sfo == NULL)
@@ -551,41 +637,21 @@ int sfoOpen(const void *sfo, SceSize size, SfoHandle **handle)
 		return SFO_ERR_BAD_MAGIC;
 	if (header->version != SFO_VERSION_1_1)
 		return SFO_ERR_BAD_VERSION;
-	if (size < header->keyTableOffset || size < header->valueTableOffset)
+	if (size < header->keyTableOffset)
+		return SFO_ERR_INVALID_ARG;
+	if (size < header->valueTableOffset)
 		return SFO_ERR_INVALID_ARG;
 	if (size < sizeof(SfoHeader) + header->entryCount * sizeof(SfoDiskEntry))
 		return SFO_ERR_INVALID_ARG;
 	if (header->valueTableOffset < header->keyTableOffset)
 		return SFO_ERR_INVALID_ARG;
 
-	const unsigned char *rawBytes = static_cast<const unsigned char *>(sfo);
-	const unsigned char *cursor = rawBytes + header->keyTableOffset;
-	SceSize keyCount = 0;
-	while (keyCount < header->entryCount) {
-		unsigned char ch = *cursor;
-		if (ch == '\0') {
-			keyCount++;
-			if (keyCount == header->entryCount)
-				break;
-			if (static_cast<SceSize>(cursor + 1 - rawBytes) >= size)
-				return SFO_ERR_INVALID_ARG;
-			cursor++;
-			continue;
-		}
-		if (ch < 33 || ch > 126 || ch == '#')
-			return SFO_ERR_INVALID_ARG;
-		if (static_cast<SceSize>(cursor + 1 - rawBytes) >= size)
-			return SFO_ERR_INVALID_ARG;
-		cursor++;
-	}
-
-	SceSize keyEndOffset = (static_cast<SceSize>(cursor - rawBytes) + 4u) & ~3u;
-	if (keyEndOffset != header->valueTableOffset)
+	if (!sfoIsValidKeyTable(header, size))
 		return SFO_ERR_INVALID_ARG;
 
-	int validRet = sfoValidateEntries(sfo, sizeof(SfoHeader), header, size);
-	if (validRet != 0)
-		return validRet;
+	int ret = sfoValidateEntries(sfo, sizeof(SfoHeader), header, size);
+	if (ret != 0)
+		return ret;
 	if (handle == NULL)
 		return SFO_ERR_INVALID_ARG;
 
@@ -597,24 +663,11 @@ int sfoOpen(const void *sfo, SceSize size, SfoHandle **handle)
 	parsed->header = const_cast<SfoHeader *>(header);
 	parsed->handleFlags |= SFO_FLAG_SORTED;
 
-	if (sfoCompareMemory(parsed->header->magic, kSfoMagic, 4) != 0) {
-		sce_paf_free(parsed);
-		return SFO_ERR_BAD_MAGIC;
+	ret = sfoBindTables(parsed);
+	if (ret != 0) {
+		sfoDestroyHandle(parsed);
+		return ret;
 	}
-	if (parsed->header->version != SFO_VERSION_1_1) {
-		sce_paf_free(parsed);
-		return SFO_ERR_BAD_VERSION;
-	}
-	if (parsed->header->valueTableOffset < parsed->header->keyTableOffset) {
-		sce_paf_free(parsed);
-		return SFO_ERR_BAD_HEADER;
-	}
-
-	unsigned char *mutableBytes = const_cast<unsigned char *>(rawBytes);
-	parsed->diskEntries = reinterpret_cast<SfoDiskEntry *>(mutableBytes + sizeof(SfoHeader));
-	parsed->keyTable = mutableBytes + sizeof(SfoHeader) +
-			   parsed->header->entryCount * sizeof(SfoDiskEntry);
-	parsed->store.valueTable = mutableBytes + parsed->header->valueTableOffset;
 
 	*handle = parsed;
 	return 0;
@@ -626,13 +679,7 @@ int sfoClose(SfoHandle *handle)
 	if (handle == NULL)
 		return SFO_ERR_INVALID_ARG;
 
-	if ((handle->handleFlags & SFO_FLAG_PARSED) == 0) {
-		SfoWriteHandle *writeHandle = reinterpret_cast<SfoWriteHandle *>(handle);
-		for (SceSize idx = 0; idx < handle->store.entryCapacity; idx++)
-			sfoRemoveEntry(handle, &writeHandle->entries[idx]);
-	}
-
-	sce_paf_free(handle);
+	sfoDestroyHandle(handle);
 	return 0;
 }
 
@@ -643,7 +690,7 @@ int sfoFindParam(SfoHandle *handle, const char *key, void **param)
 	if (handle == NULL)
 		return SFO_ERR_INVALID_ARG;
 
-	void *found = NULL;
+	void *found;
 	if ((handle->handleFlags & SFO_FLAG_PARSED) != 0) {
 		SfoSearchKey searchKey;
 		searchKey.key = reinterpret_cast<const unsigned char *>(key);
@@ -651,15 +698,16 @@ int sfoFindParam(SfoHandle *handle, const char *key, void **param)
 		found = sfoBinarySearch(&searchKey, handle->diskEntries,
 					handle->header->entryCount, sizeof(SfoDiskEntry),
 					sfoCompareKeyToDiskEntry);
+		if (found == NULL)
+			return SFO_ERR_NOT_FOUND;
 	} else {
 		SfoWriteHandle *writeHandle = reinterpret_cast<SfoWriteHandle *>(handle);
 		sfoSortEntries(handle);
 		found = sfoBinarySearch(key, writeHandle->entries, handle->header->entryCount,
 					sizeof(SfoRuntimeEntry), sfoCompareKeyToRuntimeEntry);
+		if (found == NULL)
+			return SFO_ERR_NOT_FOUND;
 	}
-
-	if (found == NULL)
-		return SFO_ERR_NOT_FOUND;
 
 	*param = found;
 	return 0;
@@ -692,20 +740,23 @@ int sfoGetParamInfo(SfoHandle *handle, void *param, const char **key, SceSize *l
 /* 0x813425C4 */
 int sfoGetParamValue(SfoHandle *handle, void *param, const void **value)
 {
-	if (handle == NULL || param == NULL)
+	if (handle == NULL)
+		return SFO_ERR_INVALID_ARG;
+	if (param == NULL)
 		return SFO_ERR_INVALID_ARG;
 
 	*value = NULL;
+	const void *found;
 	if ((handle->handleFlags & SFO_FLAG_PARSED) != 0) {
 		SfoDiskEntry *disk = static_cast<SfoDiskEntry *>(param);
-		*value = handle->store.valueTable + disk->valueOffset;
-		return 0;
+		found = handle->store.valueTable + disk->valueOffset;
+	} else {
+		SfoRuntimeEntry *entry = static_cast<SfoRuntimeEntry *>(param);
+		found = entry->value;
+		if (found == NULL)
+			return SFO_ERR_INVALID_ARG;
 	}
-
-	SfoRuntimeEntry *entry = static_cast<SfoRuntimeEntry *>(param);
-	if (entry->value == NULL)
-		return SFO_ERR_INVALID_ARG;
-	*value = entry->value;
+	*value = found;
 	return 0;
 }
 

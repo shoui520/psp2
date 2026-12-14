@@ -66,6 +66,10 @@ void patchChkPluginInit(Plugin *plugin)
 	patchChkSetPlugin(plugin);
 	if (s_controller == NULL)
 		s_controller = new PatchChkController();
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	if (s_controller != NULL)
+		s_controller->Init();
+#endif
 
 	PatchChkJobQueueMgr::Create();
 	PatchChkJobQueueMgr *mgr = PatchChkJobQueueMgr::GetInstance();
@@ -78,7 +82,12 @@ void patchChkPluginInit(Plugin *plugin)
 /* Plugin start hook (0x812AB9BA) */
 void patchChkPluginStart(Plugin *plugin)
 {
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	if (s_controller != NULL)
+		s_controller->Start(plugin);
+#else
 	(void)plugin;
+#endif
 }
 
 /* Plugin stop hook: detaches active async operations (0x812AB9D0) */

@@ -820,7 +820,7 @@ int gameAppDelete(const char *titleId)
 }
 
 /*
- * A part of an application deleted, by kind 1 to 4 (0x8101B3FC). PLACEHOLDER: which part each
+ * A part of an application deleted, by kind 1 to 4 (0x8101B3FC). which part each
  * kind names is not read yet; the application's directory is read but not used.
  */
 int gameAppDeletePart(const char *titleId, int kind)

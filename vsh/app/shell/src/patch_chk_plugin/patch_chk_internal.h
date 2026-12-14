@@ -188,6 +188,9 @@ public:
 	PatchChkDownloaderTaskJob(const BgdlPatchDownloadTaskParam &param,
 				  CompletionCallback callback, void *userData);
 	virtual ~PatchChkDownloaderTaskJob();
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	virtual void Cancel();
+#endif
 	virtual int Run();
 	virtual void Finish(int result);
 
@@ -242,6 +245,9 @@ public:
 	PatchChkGameUpdateRunner();
 	~PatchChkGameUpdateRunner();
 
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	int Init();
+#endif
 	int StartUpdateCheck(const SceGameUpdateInitParam *param);
 	int DetachUpdateJob();
 	int CancelUpdateJob();
@@ -252,10 +258,17 @@ public:
 	int SetUpdateDoneCallback(UpdateDoneCallback callback, void *userData);
 	int SetDownloadDoneCallback(DownloadDoneCallback callback, void *userData);
 
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	SceInt32 GetLastUpdateError() const;
+	const SceGameUpdateResult *GetUpdateResult() const;
+	const SceGameUpdateInfo *GetUpdateInfo() const;
+	const char *GetLatestVersionString() const;
+#else
 	SceInt32 GetLastUpdateError() const { return m_lastUpdateError; }
 	const SceGameUpdateResult *GetUpdateResult() const { return &m_updateResult; }
 	const SceGameUpdateInfo *GetUpdateInfo() const;
 	const char *GetLatestVersionString() const { return m_updateResult.latestVersion; }
+#endif
 	SceUInt64 GetTotalPackageSize() const;
 	SceUInt64 GetRequiredFreeSpace() const;
 	bool HasExistingDownload() const { return m_hasExistingDownload; }
@@ -322,7 +335,11 @@ public:
 	void ShowErrorCodeDialog(const paf::IDParam &messageId, int errorCode);
 
 	paf::ui::Widget *GetDialogContentWidget() const;
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	paf::ui::Widget *GetOverlayRootWidget() const;
+#else
 	paf::ui::Widget *GetOverlayRootWidget() const { return m_overlayRoot; }
+#endif
 	void NotifyEvent(int eventId);
 
 private:
@@ -424,6 +441,10 @@ public:
 	PatchChkController();
 	~PatchChkController();
 
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+	void Init();
+	void Start(paf::Plugin *plugin);
+#endif
 	void Stop();
 	void Cleanup();
 	int StartCheck(const PatchChkStartParam &param,

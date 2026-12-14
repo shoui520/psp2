@@ -161,10 +161,16 @@ int npTrophyNpIdToJidString(const SceNpId *npId, char *outBuf, SceSize outSize)
 
 TrophyDir::~TrophyDir()
 {
-	if (m_dirFd != -1) {
+	if (IsOpen()) {
 		if (sceIoDclose(m_dirFd) >= 0)
 			m_dirFd = -1;
 	}
+}
+
+/* 0x812CB4DC (CEX) / 0x812BD680 (TOOL) */
+bool TrophyDir::IsOpen() const
+{
+	return m_dirFd != -1;
 }
 
 int TrophyDir::Open(const char *dirPath, bool enableIoctl)
@@ -262,7 +268,7 @@ int npTrophyRemoveFile(const char *path)
 	return err;
 }
 
-int npTrophyRenamePath(const char *oldPath, const char *newPath)
+__attribute__((noinline)) int npTrophyRenamePath(const char *oldPath, const char *newPath)
 {
 	int err = sceIoRename(oldPath, newPath);
 	if (err >= 0)
@@ -389,6 +395,19 @@ bool npTrophyParseCommDirName(const char *name, TrophyCommId *outCommId)
 	return false;
 }
 
+bool TrophyAssetDesc::IsDefaultLang() const
+{
+	if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
+		return langOrTrophyId == -1;
+	return false;
+}
+
+void TrophyAssetDesc::SetLang(int lang)
+{
+	if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
+		langOrTrophyId = lang;
+}
+
 bool TrophyAssetDesc::HasSpecificLang() const
 {
 	if (kind < TROPHY_ASSET_SFM || kind > TROPHY_ASSET_GROUP_ICON)
@@ -408,6 +427,26 @@ int TrophyAssetDesc::GetLang() const
 	if (kind >= TROPHY_ASSET_SFM && kind <= TROPHY_ASSET_GROUP_ICON)
 		return langOrTrophyId;
 	return -2;
+}
+
+/* 0x812E8390 */
+__attribute__((noinline)) TrophyAssetDesc &TrophyAssetDesc::operator=(const TrophyAssetDesc &other)
+{
+	sceClibMemcpy_safe(this, &other, sizeof(*this));
+	return *this;
+}
+
+/* 0x812E7D2E */
+__attribute__((noinline)) int npTrophyRenamePathChecked(const char *oldPath, const char *newPath)
+{
+	return npTrophyRenamePath(oldPath, newPath);
+}
+
+/* 0x812E8C80 */
+__attribute__((noinline)) int npTrophyParseAssetFilenameChecked(const char *filename,
+								TrophyAssetDesc *outDesc)
+{
+	return npTrophyParseAssetFilename(filename, outDesc);
 }
 
 static bool matchLangSuffixFilename(const char *filename, const char *prefix,
@@ -471,7 +510,7 @@ static bool matchIndexedFilename(const char *filename, const char *prefix,
 	return true;
 }
 
-int npTrophyParseAssetFilename(const char *filename, TrophyAssetDesc *outDesc)
+__attribute__((noinline)) int npTrophyParseAssetFilename(const char *filename, TrophyAssetDesc *outDesc)
 {
 	int lang = -1;
 	int groupId = 0;
@@ -506,7 +545,27 @@ int npTrophyParseAssetFilename(const char *filename, TrophyAssetDesc *outDesc)
 	return NP_TROPHY_ERR_INVALID_FILENAME;
 }
 
-static inline __attribute__((always_inline)) int formatLangFilename(const char *prefix, const char *extension, int lang,
+/* 0x812E8588 (CEX) / 0x812DA72C (TOOL) */
+bool npTrophyIsSfmFilename(const char *filename, int *outLang)
+{
+	if (sceClibStrncmp(filename, "TROPCONF.SFM", 13) == 0) {
+		if (outLang != NULL)
+			*outLang = -2;
+		return true;
+	}
+	return matchLangSuffixFilename(filename, "TROP", ".SFM", outLang);
+}
+
+/* 0x812E87D8 (CEX) / 0x812DA97C (TOOL) */
+static __attribute__((noinline)) int copyExactAssetFilename(char *outBuf, const char *filename)
+{
+	sceClibMemset(outBuf, 0, 32);
+	return (npTrophyStrlcat(outBuf, filename, 32) < 32)
+		       ? 0
+		       : NP_TROPHY_ERR_INSUFFICIENT_BUFFER;
+}
+
+static __attribute__((noinline)) int formatLangFilename(const char *prefix, const char *extension, int lang,
 			      int smallFlag, char *outBuf, SceSize outSize)
 {
 	char langSuffix[4];
@@ -561,12 +620,8 @@ static int formatIndexedFilename(const char *prefix, const char *extension, int 
 
 int npTrophyFormatSfmFilename(char *outName, int lang)
 {
-	if (lang == -2) {
-		sceClibMemset(outName, 0, 32);
-		return (npTrophyStrlcat(outName, "TROPCONF.SFM", 32) >= 32)
-			       ? NP_TROPHY_ERR_INSUFFICIENT_BUFFER
-			       : 0;
-	}
+	if (lang == -2)
+		return copyExactAssetFilename(outName, "TROPCONF.SFM");
 	return formatLangFilename("TROP", ".SFM", lang, 0, outName, 32);
 }
 
@@ -830,7 +885,7 @@ int npTrophyRenameUr0ConfDir(int userId, const TrophyCommId *commId, const char 
 	err = npTrophyUr0ConfDirPath(newPath, userId, commId, newSuffix);
 	if (err < 0)
 		return err;
-	err = npTrophyRenamePath(oldPath, newPath);
+	err = npTrophyRenamePathChecked(oldPath, newPath);
 	return (err < 0) ? err : 0;
 }
 
@@ -845,7 +900,7 @@ int npTrophyRenameUr0DataDir(int userId, const TrophyCommId *commId, const char 
 	err = npTrophyUr0DataDirPath(newPath, userId, commId, newSuffix);
 	if (err < 0)
 		return err;
-	err = npTrophyRenamePath(oldPath, newPath);
+	err = npTrophyRenamePathChecked(oldPath, newPath);
 	return (err < 0) ? err : 0;
 }
 
@@ -864,6 +919,14 @@ int npTrophyJoinBaseFile(char *outPath, const char *basePath, const char *filena
 {
 	int err = npTrophyJoinBasePath(outPath, basePath, 1, filename);
 	return (err < 0) ? err : 0;
+}
+
+/* 0x812EE076 */
+__attribute__((noinline)) int npTrophyJoinBaseFileOne(char *outPath, const char *basePath,
+						      const char *filename)
+{
+	int err = npTrophyJoinBasePath(outPath, basePath, 1, filename);
+	return (err >= 0) ? 0 : err;
 }
 
 int npTrophyUx0Path(char *outPath, int userId, int count, ...)
@@ -992,7 +1055,7 @@ int npTrophyRenameUx0ConfDir(int userId, const TrophyCommId *commId, const char 
 	err = npTrophyUx0Path(newPath, userId, 3, "trophy", "conf", newDir);
 	if (err < 0)
 		return err;
-	err = npTrophyRenamePath(oldPath, newPath);
+	err = npTrophyRenamePathChecked(oldPath, newPath);
 	return (err < 0) ? err : 0;
 }
 
@@ -1090,11 +1153,31 @@ void TrophyCancelToken::ClearChild(TrophyCancelToken *child)
 	m_mutex.Unlock();
 }
 
+/* 0x812E9710 (CEX) / 0x812DB8B4 (TOOL) */
+void TrophyProgress::AddTotal(int delta)
+{
+	totalSteps += delta;
+}
+
 void TrophyProgress::Advance(int delta)
 {
 	completedSteps += delta;
 	if (completedSteps > totalSteps)
 		completedSteps = totalSteps;
+}
+
+/* 0x812E972C (CEX) / 0x812DB8D0 (TOOL) */
+void TrophyProgress::Complete()
+{
+	completedSteps = totalSteps;
+}
+
+/* 0x812E974C (CEX) / 0x812DB8F0 (TOOL) */
+TrophyProgress &TrophyProgress::operator=(const TrophyProgress &other)
+{
+	totalSteps = other.totalSteps;
+	completedSteps = other.completedSteps;
+	return *this;
 }
 
 int TrophyProgress::GetPercent() const
@@ -1116,12 +1199,12 @@ TrophyHandle::~TrophyHandle()
 
 int TrophyHandle::Init()
 {
-	return m_cancelToken.Init();
+	return TrophyCancelToken::Init();
 }
 
 void TrophyHandle::Term()
 {
-	m_cancelToken.Term();
+	TrophyCancelToken::Term();
 }
 
 void TrophyHandle::AddRef()
@@ -1134,39 +1217,45 @@ void TrophyHandle::ReleaseRef()
 	npTrophyAtomicDec(&m_refCount);
 }
 
+/* 0x812E95F8 (CEX) / 0x812DB79C (TOOL) */
+bool TrophyHandle::HasRefs() const
+{
+	return static_cast<int>(m_refCount) > 0;
+}
+
 void TrophyHandle::SetProgress(const TrophyProgress *progress)
 {
-	m_cancelToken.PushNoCancel();
+	PushNoCancel();
 	if (progress != NULL)
 		m_progress = *progress;
 	else
 		m_progress.Reset();
-	m_cancelToken.PopNoCancel();
+	PopNoCancel();
 }
 
 int TrophyHandle::AdvanceProgress(int delta)
 {
-	m_cancelToken.PushNoCancel();
+	PushNoCancel();
 	m_progress.Advance(delta);
 	int pct = m_progress.GetPercent();
-	m_cancelToken.PopNoCancel();
+	PopNoCancel();
 	return pct;
 }
 
 int TrophyHandle::CompleteProgress()
 {
-	m_cancelToken.PushNoCancel();
+	PushNoCancel();
 	m_progress.Complete();
 	int pct = m_progress.GetPercent();
-	m_cancelToken.PopNoCancel();
+	PopNoCancel();
 	return pct;
 }
 
 int TrophyHandle::GetProgressPercent()
 {
-	m_cancelToken.PushNoCancel();
+	PushNoCancel();
 	int pct = m_progress.GetPercent();
-	m_cancelToken.PopNoCancel();
+	PopNoCancel();
 	return pct;
 }
 
@@ -1181,6 +1270,17 @@ TrophyNoCancelGuard::~TrophyNoCancelGuard()
 {
 	if (m_handle != NULL)
 		m_handle->GetCancelToken()->PopNoCancel();
+}
+
+TrophyScopedCancelToken::TrophyScopedCancelToken()
+	: m_parentHandle(NULL)
+{
+}
+
+TrophyScopedCancelToken::~TrophyScopedCancelToken()
+{
+	if (m_parentHandle != NULL)
+		m_parentHandle->GetCancelToken()->ClearChild(this);
 }
 
 int TrophyScopedCancelToken::Attach(TrophyHandle *handle)
@@ -1210,6 +1310,18 @@ int TrophyScopedCancelToken::Detach(int operationResult)
 }
 
 /* --- TrophyFileBase & TrophyFile (0x812E813C..0x812E838F, 0x812E8E8C..0x812E925A) --- */
+
+/* 0x812DA2A4 (TOOL) / 0x812E8100 (CEX) */
+__attribute__((noinline)) int TrophyFileBase::GetSizeChecked(SceOff *outSize)
+{
+	SceOff fileSize = 0;
+	int err = GetSize(&fileSize);
+	if (err >= 0) {
+		*outSize = fileSize;
+		return 0;
+	}
+	return err;
+}
 
 int TrophyFileBase::MoveRange(TrophyHandle *handle, SceOff srcOffset, SceOff dstOffset,
 			      SceOff byteCount, void *workBuf, SceSize workBufSize)
@@ -2420,31 +2532,21 @@ int TrophySha1Hasher::Final(TrophySha1Digest *outDigest)
 	return sceSha1BlockResult(&m_sha1Ctx, outDigest->bytes);
 }
 
-int TrophyHmacSha1Hasher::Init(const void *key, SceSize keyLen)
-{
-	return sceHmacSha1BlockInit(&m_hmacCtx, key, keyLen);
-}
-
 int TrophyHmacSha1Hasher::Update(const void *bytes, SceSize size)
 {
 	return sceHmacSha1BlockUpdate(&m_hmacCtx, bytes, size);
 }
 
-int TrophyHmacSha1Hasher::Final(TrophySha1Digest *outDigest)
-{
-	return sceHmacSha1BlockResult(&m_hmacCtx, outDigest->bytes);
-}
-
 int TrophyHmacSha1Hasher::ComputeDigest(const void *key, SceSize keyLen, const void *bytes,
 					SceSize size, TrophySha1Digest *outDigest)
 {
-	SceHmacSha1Context ctx;
-	int err = sceHmacSha1BlockInit(&ctx, key, keyLen);
+	TrophyHmacSha1Hasher hasher;
+	int err = hasher.Init(key, keyLen);
 	if (err < 0)
 		return err;
-	err = sceHmacSha1BlockUpdate(&ctx, bytes, size);
+	err = hasher.Update(bytes, size);
 	if (err < 0)
 		return err;
-	err = sceHmacSha1BlockResult(&ctx, outDigest->bytes);
+	err = hasher.Final(outDigest);
 	return (err < 0) ? err : 0;
 }

@@ -34,6 +34,12 @@ PatchChkGameUpdateRunner::~PatchChkGameUpdateRunner()
 	m_updateJob = NULL;
 }
 
+/* 0x811F5ABC */
+const SceGameUpdateInfo *PatchChkGameUpdateRunner::GetUpdateInfo() const
+{
+	return &m_updateInfo;
+}
+
 /* Initializes SceGameUpdate and enqueues PatchChkGameUpdateJob (0x812AE186) */
 int PatchChkGameUpdateRunner::StartUpdateCheck(const SceGameUpdateInitParam *param)
 {
@@ -47,7 +53,7 @@ int PatchChkGameUpdateRunner::StartUpdateCheck(const SceGameUpdateInitParam *par
 		new PatchChkGameUpdateJob(&m_gameUpdateCtx, m_titleId, OnUpdateJobDone, this);
 	m_updateJob = rawJob;
 	if (rawJob == NULL) {
-		sceGameUpdateTerm(&m_gameUpdateCtx);
+		patchChkGameUpdateTerm(&m_gameUpdateCtx);
 		return PATCH_CHK_ERROR_NO_MEMORY;
 	}
 
@@ -56,7 +62,7 @@ int PatchChkGameUpdateRunner::StartUpdateCheck(const SceGameUpdateInitParam *par
 	ret = queue->Enqueue(jobItem);
 	if (ret < 0) {
 		m_updateJob = NULL;
-		sceGameUpdateTerm(&m_gameUpdateCtx);
+		patchChkGameUpdateTerm(&m_gameUpdateCtx);
 	}
 	return ret;
 }
@@ -186,3 +192,57 @@ void PatchChkGameUpdateRunner::OnDownloadJobDone(int result, int unused,
 	if (cb != NULL)
 		cb(result, self->m_callbackUserData);
 }
+
+/* 0x812AE5AC */
+__attribute__((noinline))
+SceUInt64 PatchChkGameUpdateRunner::GetTotalPackageSize() const
+{
+	return m_totalPackageSize;
+}
+
+/* 0x812AE5B6 */
+__attribute__((noinline))
+SceUInt64 PatchChkGameUpdateRunner::GetRequiredFreeSpace() const
+{
+	return m_requiredFreeSpace;
+}
+
+/* 0x812AE610 */
+__attribute__((noinline))
+bool PatchChkGameUpdateRunner::IsUpdateIdle() const
+{
+	return m_updateJob == NULL;
+}
+
+/* 0x812AE61A */
+__attribute__((noinline))
+bool PatchChkGameUpdateRunner::IsDownloadIdle() const
+{
+	return m_downloadJob == NULL;
+}
+
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+__attribute__((noinline))
+int PatchChkGameUpdateRunner::Init()
+{
+	return 0;
+}
+
+__attribute__((noinline))
+SceInt32 PatchChkGameUpdateRunner::GetLastUpdateError() const
+{
+	return m_lastUpdateError;
+}
+
+__attribute__((noinline))
+const SceGameUpdateResult *PatchChkGameUpdateRunner::GetUpdateResult() const
+{
+	return &m_updateResult;
+}
+
+__attribute__((noinline))
+const char *PatchChkGameUpdateRunner::GetLatestVersionString() const
+{
+	return m_updateResult.latestVersion;
+}
+#endif

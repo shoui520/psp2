@@ -3,6 +3,10 @@
  * supporting stackable menus, callout anchoring, dynamic item sizing,
  * selection/close callbacks, and input locking (0x813450BC..0x81348E6F).
  */
+#define PAF_MATRIX_NOINLINE_MUL
+#ifndef POPUP_LIST_INLINE_HELPERS
+#define PAF_V4_NOINLINE_MUL_ASSIGN
+#endif
 #include "popup_list.h"
 
 #include <stddef.h>
@@ -14,6 +18,7 @@
 #include <std/string.h>
 #include <std/stdio.h>
 #include <src/std/math.h>
+#include <std/algorithm>
 #include <math/math.h>
 #include <versatileparam/idparam.h>
 #include <timer/timer.h>
@@ -35,7 +40,64 @@
 #include <widget/w_plane.h>
 #include <widget/w_text.h>
 
+namespace paf {
+template<> __attribute__((noinline))
+const float &min<float>(const float &left, const float &right)
+{
+	return left < right ? left : right;
+}
+
+template<> __attribute__((noinline))
+const float &max<float>(const float &left, const float &right)
+{
+	return left < right ? right : left;
+}
+#if defined(POPUP_LIST_CDLG_HASHES) && !defined(POPUP_LIST_NO_FOCUS_SHAPE_PUSH_BACK)
+/* 0x8106b558: Out-of-line specialization under -Xautoinlinesize=0 so reserve stays out-of-line */
+template<>
+int vector<ui::FocusShape>::push_back(const ui::FocusShape &val)
+{
+	int res = 1;
+
+	if (count + 1 > limit)
+		res = reserve(limit + 10);
+	if (res != 0) {
+		new (&ptr[count]) ui::FocusShape(val);
+		res = ++count;
+	}
+	return res;
+}
+#endif
+}
+
 using namespace paf;
+
+#ifndef POPUP_LIST_INLINE_HELPERS
+/* 0x81404D94 */
+ShellPopupListItem::~ShellPopupListItem()
+{
+	if (icon != NULL)
+		icon->Release();
+}
+
+/* 0x81432174 */
+ShellPopupListStyle::ShellPopupListStyle() : bgColorFlags(0), bgColorRgba(0)
+{
+}
+#endif
+
+/* 0x81432180 */
+ShellPopupListStyle &ShellPopupListStyle::operator=(const ShellPopupListStyle &other)
+{
+	bgColorFlags = other.bgColorFlags;
+	bgColorRgba = other.bgColorRgba;
+	for (int i = 0; i < 4; ++i) {
+		itemTextureHash[i][0] = other.itemTextureHash[i][0];
+		itemTextureHash[i][1] = other.itemTextureHash[i][1];
+	}
+	customCallouts = other.customCallouts;
+	return *this;
+}
 
 typedef __typeof__(static_cast<ui::ListView *>(NULL)->m_min_size) PafVec2;
 typedef __typeof__(static_cast<ui::FocusShape *>(NULL)->m_rot) PafVec3;
@@ -54,7 +116,28 @@ typedef __typeof__(static_cast<ui::Widget *>(NULL)->m_pos) PafVec4;
 #define POPUP_LIST_CHECK_RIGHT		2
 
 /* Resource template and widget ID hashes */
-#define HASH_TMPL_DIALOG		0x2EFE3A6Fu	/* 788421615 */
+#define HASH_TMPL_DIALOG		0x2EFE5BEFu	/* 788421615 */
+#ifdef POPUP_LIST_CDLG_HASHES
+#define HASH_TMPL_SHEET			0x84C1CAF8u
+#define HASH_TMPL_FLOATING		0xEC05706Fu
+#define HASH_TMPL_CALLOUT		0x81EC253Au
+#define HASH_TMPL_ITEM_DIALOG		0x5CCE0B24u
+#define HASH_TMPL_ITEM_FLOATING		0x4750F628u
+
+#define HASH_WIDGET_BG_DIM		0xF0671286u
+#define HASH_WIDGET_FRAME		0xABF2353Au
+#define HASH_WIDGET_TITLE		0x20FF585Cu
+#define HASH_WIDGET_LIST_VIEW		0xD41F9959u
+#define HASH_WIDGET_CANCEL_BTN		0xC425BA34u
+#define HASH_WIDGET_LIST_ITEM		0x8ACBB965u
+#define HASH_WIDGET_ITEM_BUTTON		0x8CFAA337u
+
+#define HASH_TEX_CHECKMARK		0x3E7E52E9u
+#define HASH_TEX_SUBMENU_ARROW		0x1845D10Du
+#define HASH_TEX_DIALOG_BG		0x2822454Fu
+#define HASH_TEX_DIALOG_GLOW		0xA7F5DBB2u
+#define HASH_TEX_SHEET_GLOW		0x7C11E410u
+#else
 #define HASH_TMPL_SHEET			0x84C19EF8u	/* -2067674376 */
 #define HASH_TMPL_FLOATING		0xEC0579BFu	/* -335187857 */
 #define HASH_TMPL_CALLOUT		0x81EC05FAu	/* -2115230406 */
@@ -74,6 +157,7 @@ typedef __typeof__(static_cast<ui::Widget *>(NULL)->m_pos) PafVec4;
 #define HASH_TEX_DIALOG_BG		0x28224A4Fu	/* 673334607 */
 #define HASH_TEX_DIALOG_GLOW		0xA7F53902u	/* -1477059662 */
 #define HASH_TEX_SHEET_GLOW		0x7C121D10u	/* 2081547280 */
+#endif
 
 /* Error codes */
 #define POPUP_LIST_ERR_INVALID_PARAM	(-2136014705)	/* 0x80AF008F */
@@ -197,6 +281,62 @@ struct PopupListColumnMetric {
 	float posX;
 	float maxWidth;
 };
+
+#ifdef POPUP_LIST_CDLG_HASHES
+namespace paf {
+template<> __attribute__((noinline))
+vector<ShellPopupListCalloutRule, allocator<ShellPopupListCalloutRule> >::vector(
+	const vector<ShellPopupListCalloutRule, allocator<ShellPopupListCalloutRule> > &right)
+{
+	count = 0;
+	limit = 0;
+	ShellPopupListCalloutRule *buf = alloc.allocate(right.limit);
+	if (buf == NULL)
+		alloc.report_failure();
+	ptr = buf;
+	if (buf != NULL) {
+		count = right.count;
+		limit = right.limit;
+		for (size_type i = 0; i < count; ++i)
+			PAF_PLACEMENT_NEW_COPY(&ptr[i], ShellPopupListCalloutRule, right.ptr[i]);
+	}
+}
+
+template<> __attribute__((noinline))
+vector<PopupListColumnMetric, allocator<PopupListColumnMetric> >::vector()
+{
+	ptr = NULL;
+	limit = 0;
+	count = 0;
+}
+
+#ifdef POPUP_LIST_INLINE_COL_DTOR
+template<> __attribute__((always_inline)) inline
+#else
+template<> __attribute__((noinline))
+#endif
+vector<PopupListColumnMetric, allocator<PopupListColumnMetric> >::~vector()
+{
+	if (ptr != NULL) {
+		operator delete(ptr);
+		ptr = NULL;
+		count = 0;
+		limit = 0;
+	}
+}
+
+template<> __attribute__((always_inline)) inline
+vector<ShellPopupListCalloutRule, allocator<ShellPopupListCalloutRule> >::~vector()
+{
+	if (ptr != NULL) {
+		operator delete(ptr);
+		ptr = NULL;
+		count = 0;
+		limit = 0;
+	}
+}
+}
+#endif
 
 /* Anchor handoff from parent popup submenu mark to child popup */
 struct PopupListSubAnchor {
@@ -526,10 +666,10 @@ PopupListInstance::PopupListInstance(const IDParam &pageId, ShellPopupListParam 
 	  m_customButtonChildIndex(-2),
 	  m_inputLockCount(0)
 {
-	if (m_checkMarkSide == POPUP_LIST_CHECK_LEFT && m_leftPadding < 64.0f)
-		m_leftPadding = 64.0f;
-	if (m_checkMarkSide == POPUP_LIST_CHECK_RIGHT && m_rightPadding < 64.0f)
-		m_rightPadding = 64.0f;
+	if (m_checkMarkSide == POPUP_LIST_CHECK_LEFT)
+		m_leftPadding = paf::max(m_leftPadding, 64.0f);
+	if (m_checkMarkSide == POPUP_LIST_CHECK_RIGHT)
+		m_rightPadding = paf::max(m_rightPadding, 64.0f);
 
 	if (m_items.size() == 0 && param->texts.size() != 0) {
 		ShellPopupListItem emptyItem;
@@ -600,11 +740,22 @@ PopupListInstance::PopupListInstance(const IDParam &pageId, ShellPopupListParam 
 	else
 		templateHash = HASH_TMPL_CALLOUT;
 
+#ifdef PAF_IDPARAM_NOINLINE_DEFAULT
+	IDParam tmplId;
+	tmplId.SetIDHash(templateHash);
+#elif defined(PAF_IDPARAM_NOINLINE_HASH)
+	IDParam tmplId(templateHash);
+#else
 	IDParam tmplId("", templateHash);
+#endif
 	Plugin::TemplateOpenParam tmplParam;
 	m_plugin->TemplateOpen(m_pageWidget, tmplId, tmplParam);
 
+#ifdef PAF_IDPARAM_NOINLINE_HASH
+	IDParam bgDimId(HASH_WIDGET_BG_DIM);
+#else
 	IDParam bgDimId("", HASH_WIDGET_BG_DIM);
+#endif
 	m_bgDimWidget = m_pageWidget->FindChild(bgDimId, 0);
 	if (m_bgDimWidget != NULL) {
 		m_bgDimWidget->SetAdjust(1u, 1u, 1u);
@@ -629,10 +780,9 @@ PopupListInstance::PopupListInstance(const IDParam &pageId, ShellPopupListParam 
 
 	float fullListHeight = rowHeight * static_cast<float>(m_itemCount);
 	float maxListHeight = maxHeight - verticalChrome;
-	float listHeight = fullListHeight < maxListHeight ? fullListHeight : maxListHeight;
+	float listHeight = paf::min(fullListHeight, maxListHeight);
 	float minListHeight = param->minSize[1] - verticalChrome;
-	if (listHeight < minListHeight)
-		listHeight = minListHeight;
+	listHeight = paf::max(listHeight, minListHeight);
 
 	bool dialogClamped = false;
 	if (m_type == POPUP_LIST_TYPE_DIALOG && listHeight < fullListHeight) {
@@ -642,7 +792,11 @@ PopupListInstance::PopupListInstance(const IDParam &pageId, ShellPopupListParam 
 
 	float frameHeight = listHeight + verticalChrome;
 
+#ifdef PAF_IDPARAM_NOINLINE_HASH
+	IDParam frameId(HASH_WIDGET_FRAME);
+#else
 	IDParam frameId("", HASH_WIDGET_FRAME);
+#endif
 	m_frameWidget = m_pageWidget->FindChild(frameId, 0);
 	m_frameWidget->Hide(0xFFu, NULL, NULL, 0.0f);
 	m_frameWidget->SetIntervalEvent(0, 0.0f, popupListOnFrameInterval, this);
@@ -665,15 +819,13 @@ PopupListInstance::PopupListInstance(const IDParam &pageId, ShellPopupListParam 
 				if (clip.extract_w() == 0.0f) {
 					worldPos = PafVec4(0.0f, 0.0f, 0.0f, 0.0f);
 				} else {
-					float invW = 1.0f / clip.extract_w();
-					PafVec4 ndc(clip.extract_x() * invW,
-						    clip.extract_y() * invW,
-						    clip.extract_z() * invW,
-						    clip.extract_w() * invW);
+					sce::Vectormath::Simd::floatInVec invW =
+						sce::Vectormath::Simd::recipf(clip.getImpl().getW());
+					clip *= invW;
 					math::rect vp(param->anchor->m_scene->m_screen->vp);
 					PafVec2 vpSize = vp.size();
-					worldPos = PafVec4(ndc.extract_x() * vpSize.extract_x() * 0.5f,
-							   ndc.extract_y() * vpSize.extract_y() * 0.5f,
+					worldPos = PafVec4(clip.extract_x() * vpSize.extract_x() * 0.5f,
+							   clip.extract_y() * vpSize.extract_y() * 0.5f,
 							   0.0f, 0.0f);
 				}
 			}
@@ -1475,7 +1627,7 @@ static void popupListOnClipTimerEnd(int32_t type, ui::Handler *self, ui::Event *
 }
 
 /* Measure single-label button text width, shrinking or wrapping if over max width (0x81347D4A) */
-static inline __attribute__((always_inline)) void measureSingleLabelWidth(PopupListInstance *inst, ui::Widget *buttonWidget)
+static __attribute__((noinline)) void measureSingleLabelWidth(PopupListInstance *inst, ui::Widget *buttonWidget)
 {
 	graph::TextObj *textObj = static_cast<graph::TextObj *>(
 		buttonWidget->GetDrawObj(ui::Button::OBJ_LABEL));

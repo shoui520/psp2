@@ -37,7 +37,15 @@ struct ShellPopupListItem {
 		value = other.value;
 	}
 
+#ifdef POPUP_LIST_INLINE_HELPERS
+	~ShellPopupListItem()
+	{
+		if (icon != NULL)
+			icon->Release();
+	}
+#else
 	~ShellPopupListItem();
+#endif
 
 	paf::wstring text;
 	paf::graph::Surface *icon;
@@ -64,6 +72,25 @@ typedef void (*ShellPopupListSelectFunc)(int index, const ShellPopupListItem *it
 					 void *userContext);
 typedef void (*ShellPopupListCloseFunc)(int result, void *userContext);
 
+#ifdef POPUP_LIST_NO_CALLBACK_BASE
+class ShellPopupListSelectCallback {
+public:
+	virtual ~ShellPopupListSelectCallback()
+	{
+	}
+
+	virtual void OnSelect(int index, const ShellPopupListItem *item) = 0;
+};
+
+class ShellPopupListCloseCallback {
+public:
+	virtual ~ShellPopupListCloseCallback()
+	{
+	}
+
+	virtual void OnClose(int result) = 0;
+};
+#else
 /* Base callback functor released by the popup list */
 class ShellPopupListCallback {
 public:
@@ -89,6 +116,7 @@ public:
 
 	virtual void OnClose(int result) = 0;
 };
+#endif
 
 /* Callback invoked when each item widget is constructed; released by the list */
 class ShellPopupListItemCallback {
@@ -115,7 +143,13 @@ struct ShellPopupListCalloutRule {
 
 /* Optional popup list style override (56 bytes) */
 struct ShellPopupListStyle {
+#ifdef POPUP_LIST_INLINE_HELPERS
+	ShellPopupListStyle() : bgColorFlags(0), bgColorRgba(0)
+	{
+	}
+#else
 	ShellPopupListStyle();
+#endif
 	ShellPopupListStyle &operator=(const ShellPopupListStyle &other);
 
 	SceUInt32 bgColorFlags;

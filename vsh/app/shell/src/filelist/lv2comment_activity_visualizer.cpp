@@ -81,7 +81,11 @@ const char *Lv2CommentActivityVisualizer::TypeName()
 Lv2CommentActivityVisualizer::Lv2CommentActivityVisualizer(
 	paf::ui::Widget *parent, paf::Plugin *plugin,
 	paf::cache::CacheManager *cacheManager,
+#ifdef FILELIST_CDLG_NPPROFILE2
+	paf::common::SharedPtr<Live2Iterator> iterator,
+#else
 	const paf::common::SharedPtr<Live2Iterator> &iterator,
+#endif
 	SceInt64 cellId,
 	const paf::intrusive_ptr<Live2Record> &parentRecord)
 	: BaseActivityVisualizer(parent, plugin, cacheManager, iterator, cellId),
@@ -313,7 +317,11 @@ void Lv2CommentActivityVisualizer::UpdateCommentPanel(paf::ui::Widget *panel,
 				CreateActivityImageCache(panelUrl, imageCache, m_cacheManager);
 				bodyWidget->AddEventCallback(
 					EVENT_CACHE_IMAGE_READY,
+#ifdef FILELIST_CDLG_NPPROFILE2
+					&Lv2CommentActivityVisualizer::OnPanelImageLoaded,
+#else
 					&Lv1StatusActivityVisualizer::OnPanelImageLoaded,
+#endif
 					reinterpret_cast<void *>(1));
 				bodyWidget->SetDrawObjMaskBit(&imageCache,
 							      COMMENT_DRAWOBJ_PANEL, 2);
@@ -342,18 +350,24 @@ void Lv2CommentActivityVisualizer::StartCommentBusyOnButton(paf::ui::Widget *opt
 		indicator->Start();
 }
 
-/* 0x8135C4E4 */
-void Lv2CommentActivityVisualizer::ShowCommentBusy()
+/* 0x8135C4E4 (CEX) / 0x8134E660 (TOOL) */
+static __attribute__((noinline)) void showCommentBusyImpl(Lv2CommentActivityVisualizer *self)
 {
-	if (m_listItem == NULL)
+	if (self->m_listItem == NULL)
 		return;
 
 	paf::ui::ButtonBase *optionBtn = static_cast<paf::ui::ButtonBase *>(
-		m_listItem->FindChild(paf::IDParam(WIDGET_LV2_COMMENT_OPTION_BTN), 0));
+		self->m_listItem->FindChild(paf::IDParam(WIDGET_LV2_COMMENT_OPTION_BTN), 0));
 	if (optionBtn != NULL) {
 		optionBtn->Disable(false);
-		StartCommentBusyOnButton(optionBtn);
+		self->StartCommentBusyOnButton(optionBtn);
 	}
+}
+
+/* 0x8134EE56 (TOOL) */
+void Lv2CommentActivityVisualizer::ShowCommentBusy()
+{
+	showCommentBusyImpl(this);
 }
 
 /* 0x8135C586 */
@@ -417,7 +431,11 @@ void Lv2CommentActivityVisualizer::UpdateCard()
 	if (avatarBtn != NULL) {
 		avatarBtn->AddEventCallback(
 			EVENT_BUTTON_DECIDE,
+#ifdef FILELIST_CDLG_NPPROFILE2
+			&Lv2CommentActivityVisualizer::AvatarDecideThunk, this);
+#else
 			&Lv1StatusActivityVisualizer::AvatarDecideThunk, this);
+#endif
 	}
 
 	paf::ui::Widget *optionBtn =
@@ -445,7 +463,12 @@ void Lv2CommentActivityVisualizer::UpdateCard()
 		} else if (optionMode == 2) {
 			optionBtn->AddEventCallback(
 				EVENT_BUTTON_DECIDE,
-				&Lv1StatusActivityVisualizer::ActionIconDecideThunk, this);
+#ifdef FILELIST_CDLG_NPPROFILE2
+				&Lv2CommentActivityVisualizer::DeleteOrReportOptionDecideThunk,
+#else
+				&Lv1StatusActivityVisualizer::ActionIconDecideThunk,
+#endif
+				this);
 		} else {
 			optionBtn->AddEventCallback(EVENT_BUTTON_DECIDE, NULL, NULL);
 			optionBtn->Hide(0xff, NULL, NULL, 0.0f);
@@ -542,6 +565,9 @@ void Lv2CommentActivityVisualizer::OnDeleteOptionDecide(int eventId, paf::ui::Ha
 {
 	(void)eventId;
 	(void)event;
+#ifdef FILELIST_CDLG_NPPROFILE2
+	activityUiOpenDeleteCommentMenu(this, static_cast<paf::ui::Widget *>(handler));
+#else
 	if (m_parentRecord.get() != NULL &&
 	    m_parentRecord->GetRecordKind() == LIVE2_RECORD_STATUS) {
 		Live2StatusRecord *parentStatus =
@@ -549,6 +575,7 @@ void Lv2CommentActivityVisualizer::OnDeleteOptionDecide(int eventId, paf::ui::Ha
 		activityUiOpenDeleteCommentMenu(&parentStatus->m_status.rowid,
 						static_cast<paf::ui::Widget *>(handler), this);
 	}
+#endif
 }
 
 /* 0x8135CFE4 */
@@ -558,6 +585,9 @@ void Lv2CommentActivityVisualizer::OnDeleteOrReportOptionDecide(int eventId,
 {
 	(void)eventId;
 	(void)event;
+#ifdef FILELIST_CDLG_NPPROFILE2
+	activityUiOpenDeleteOrReportCommentMenu(this, static_cast<paf::ui::Widget *>(handler));
+#else
 	if (m_parentRecord.get() != NULL &&
 	    m_parentRecord->GetRecordKind() == LIVE2_RECORD_STATUS) {
 		Live2StatusRecord *parentStatus =
@@ -566,9 +596,17 @@ void Lv2CommentActivityVisualizer::OnDeleteOrReportOptionDecide(int eventId,
 							static_cast<paf::ui::Widget *>(handler),
 							this);
 	}
+#endif
 }
 
 /* 0x8135CFEE */
+#ifdef FILELIST_CDLG_NPPROFILE2
+__attribute__((noinline)) void ActivityBusyFooter::SetListView(paf::ui::FileList *listView)
+{
+	m_listView = listView;
+}
+#endif
+
 void Lv2CommentActivityVisualizer::UpdateUnreadBadge()
 {
 	paf::ui::Widget *bodyWidget =
@@ -587,6 +625,41 @@ void Lv2CommentActivityVisualizer::DeleteOptionDecideThunk(int eventId, paf::ui:
 	Lv2CommentActivityVisualizer *self = static_cast<Lv2CommentActivityVisualizer *>(userdata);
 	self->OnDeleteOptionDecide(eventId, handler, event);
 }
+
+#ifdef FILELIST_CDLG_NPPROFILE2
+/* 0x8104e1e8 */
+void Lv2CommentActivityVisualizer::DeleteOrReportOptionDecideThunk(int eventId,
+								   paf::ui::Handler *handler,
+								   paf::ui::Event *event,
+								   void *userdata)
+{
+	Lv2CommentActivityVisualizer *self = static_cast<Lv2CommentActivityVisualizer *>(userdata);
+	self->OnDeleteOrReportOptionDecide(eventId, handler, event);
+}
+
+/* 0x8104e1fc */
+void Lv2CommentActivityVisualizer::AvatarDecideThunk(int eventId, paf::ui::Handler *handler,
+						     paf::ui::Event *event, void *userdata)
+{
+	(void)eventId;
+	(void)handler;
+	(void)event;
+	BaseActivityVisualizer *self = static_cast<BaseActivityVisualizer *>(userdata);
+	self->LaunchAuthorProfile();
+}
+
+/* 0x8104e210 */
+void Lv2CommentActivityVisualizer::OnPanelImageLoaded(int eventId, paf::ui::Handler *handler,
+						      paf::ui::Event *event, void *userdata)
+{
+	(void)eventId;
+	(void)event;
+	paf::ui::Widget *widget = static_cast<paf::ui::Widget *>(handler);
+	ActivityDrawObj *panelObj =
+		static_cast<ActivityDrawObj *>(widget->GetDrawObj(COMMENT_DRAWOBJ_PANEL));
+	panelObj->SetMode(static_cast<int>(reinterpret_cast<intptr_t>(userdata)));
+}
+#endif
 
 /* -------------------------------------------------------------------------- */
 /* Lv2CommentVisualizerFactory                                                */

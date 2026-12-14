@@ -14,6 +14,9 @@
 #include <graphics/arl/gxm/gxm_shader.h>
 #include <graphics/arl/gxm/gxm_texture.h>
 #include <graphics/arl/gxm/gxm_vertex_array.h>
+#ifdef ACTIVITY_SHADER_CDLG
+#include <graphics/color.h>
+#endif
 #include <graphics/surface/surface.h>
 #include <math/ngp/matrix.h>
 #include <math/ngp/v2.h>
@@ -122,8 +125,43 @@ public:
 	ShaderParameter<paf::math::v4> m_regionFrame;
 };
 
+#ifdef ACTIVITY_SHADER_CDLG
+class ActivityInternalPartialVertInterface : public ShaderInterfaceBase {
+public:
+	ActivityInternalPartialVertInterface() : m_mvp(m_setup) {}
+	virtual void Init() { m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0); }
+	virtual void Apply() { m_mvp.Apply(); }
+	virtual void Unused() {}
+	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_internal_partial.vp",
+			       g_activityInternalPartialVpGxp);
+
+	ShaderParameter<paf::math::matrix> m_mvp;
+};
+
+class ActivityColorOnlyPartialVertInterface : public ShaderInterfaceBase {
+public:
+	ActivityColorOnlyPartialVertInterface() : m_mvp(m_setup), m_regionFrame(m_setup) {}
+	virtual void Init()
+	{
+		m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0);
+		m_regionFrame.init("Region0", ShaderParameterBase::UNIFORM, 0);
+	}
+	virtual void Apply()
+	{
+		m_mvp.Apply();
+		m_regionFrame.Apply();
+	}
+	virtual void Unused() {}
+	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_color_only_partial.vp",
+			       g_activityColorOnlyPartialVpGxp);
+
+	ShaderParameter<paf::math::matrix> m_mvp;
+	ShaderParameter<paf::math::v4> m_regionFrame;
+};
+#else
 class ActivityInternalPartialVertInterface : public ActivityInternalVertInterface {
 public:
+	virtual void Init() { m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0); }
 	virtual const char *GetName()
 	{
 		return "app/common/src/activity_drawobj/cg/activity_internal_partial.vp";
@@ -136,6 +174,11 @@ public:
 
 class ActivityColorOnlyPartialVertInterface : public ActivityColorOnlyVertInterface {
 public:
+	virtual void Init()
+	{
+		m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0);
+		m_regionFrame.init("Region0", ShaderParameterBase::UNIFORM, 0);
+	}
 	virtual const char *GetName()
 	{
 		return "app/common/src/activity_drawobj/cg/activity_color_only_partial.vp";
@@ -145,6 +188,7 @@ public:
 		return g_activityColorOnlyPartialVpGxp;
 	}
 };
+#endif
 
 class ActivityPartialMaskVertInterface : public ShaderInterfaceBase {
 public:
@@ -167,8 +211,43 @@ public:
 	ShaderParameter<paf::math::v4> m_regionFrame;
 };
 
+#ifdef ACTIVITY_SHADER_CDLG
+class ActivityInternalFullVertInterface : public ShaderInterfaceBase {
+public:
+	ActivityInternalFullVertInterface() : m_mvp(m_setup) {}
+	virtual void Init() { m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0); }
+	virtual void Apply() { m_mvp.Apply(); }
+	virtual void Unused() {}
+	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_internal_full.vp",
+			       g_activityInternalFullVpGxp);
+
+	ShaderParameter<paf::math::matrix> m_mvp;
+};
+
+class ActivityColorOnlyFullVertInterface : public ShaderInterfaceBase {
+public:
+	ActivityColorOnlyFullVertInterface() : m_mvp(m_setup), m_regionFrame(m_setup) {}
+	virtual void Init()
+	{
+		m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0);
+		m_regionFrame.init("Region0", ShaderParameterBase::UNIFORM, 0);
+	}
+	virtual void Apply()
+	{
+		m_mvp.Apply();
+		m_regionFrame.Apply();
+	}
+	virtual void Unused() {}
+	ACTIVITY_SHADER_BINARY("app/common/src/activity_drawobj/cg/activity_color_only_full.vp",
+			       g_activityColorOnlyFullVpGxp);
+
+	ShaderParameter<paf::math::matrix> m_mvp;
+	ShaderParameter<paf::math::v4> m_regionFrame;
+};
+#else
 class ActivityInternalFullVertInterface : public ActivityInternalVertInterface {
 public:
+	virtual void Init() { m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0); }
 	virtual const char *GetName()
 	{
 		return "app/common/src/activity_drawobj/cg/activity_internal_full.vp";
@@ -181,6 +260,11 @@ public:
 
 class ActivityColorOnlyFullVertInterface : public ActivityColorOnlyVertInterface {
 public:
+	virtual void Init()
+	{
+		m_mvp.init("MVP", ShaderParameterBase::UNIFORM, 0);
+		m_regionFrame.init("Region0", ShaderParameterBase::UNIFORM, 0);
+	}
 	virtual const char *GetName()
 	{
 		return "app/common/src/activity_drawobj/cg/activity_color_only_full.vp";
@@ -190,6 +274,7 @@ public:
 		return g_activityColorOnlyFullVpGxp;
 	}
 };
+#endif
 
 class ActivityFullMaskVertInterface : public ShaderInterfaceBase {
 public:
@@ -434,6 +519,23 @@ public:
 typedef ShaderInstance<ActivityInternalVertInterface, VertShaderObject> InternalVertInst;
 typedef ShaderInstance<ActivityInternalFragInterface, FragShaderObject> InternalFragInst;
 typedef ShaderInstance<ActivityColorOnlyVertInterface, VertShaderObject> ColorOnlyVertInst;
+
+namespace paf { namespace common {
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<InternalVertInst>::SharedPtr<InternalVertInst>(InternalVertInst *p)
+{
+	init(p, &SharedPtr<InternalVertInst>::DefaultDeleter);
+}
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<ColorOnlyVertInst>::SharedPtr<ColorOnlyVertInst>(ColorOnlyVertInst *p)
+{
+	init(p, &SharedPtr<ColorOnlyVertInst>::DefaultDeleter);
+}
+} }
 typedef ShaderInstance<ActivityColorOnlyFragInterface, FragShaderObject> ColorOnlyFragInst;
 typedef ShaderInstance<ActivityInternalPartialVertInterface, VertShaderObject> InternalPartialVertInst;
 typedef ShaderInstance<ActivityColorOnlyPartialVertInterface, VertShaderObject> ColorOnlyPartialVertInst;
@@ -481,6 +583,73 @@ static inline TextureSource makeSurfaceSource(const paf::intrusive_ptr<Surface> 
 	source.m_surface = surface;
 	return source;
 }
+
+static __attribute__((noinline)) void setFrameTextureParam(
+	ActivityColorOnlyFragInterface *iface, const TextureSource &source)
+{
+	iface->m_frameTexture.Set(source);
+}
+
+#ifdef ACTIVITY_SHADER_CDLG
+namespace paf { namespace common {
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<LinkIconVertInst>::SharedPtr<LinkIconVertInst>(LinkIconVertInst *p)
+{
+	init(p, &SharedPtr<LinkIconVertInst>::DefaultDeleter);
+}
+#ifdef ACTIVITY_SHADER_OUTLINE_CDLG_PTRS
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<InternalPartialVertInst>::SharedPtr<InternalPartialVertInst>(InternalPartialVertInst *p)
+{
+	init(p, &SharedPtr<InternalPartialVertInst>::DefaultDeleter);
+}
+template<>
+template<>
+inline __attribute__((noinline))
+SharedPtr<ColorOnlyFullVertInst>::SharedPtr<ColorOnlyFullVertInst>(ColorOnlyFullVertInst *p)
+{
+	init(p, &SharedPtr<ColorOnlyFullVertInst>::DefaultDeleter);
+}
+template<>
+inline __attribute__((noinline))
+SharedPtr<LinkIconVertInst> &SharedPtr<LinkIconVertInst>::operator=(const SharedPtr<LinkIconVertInst> &src)
+{
+	LinkIconVertInst *old = m_ptr;
+	LinkIconVertInst *ptr = src.m_ptr;
+	RefCounter *counter = src.m_ref_counter;
+
+	if (ptr != old) {
+		Release();
+		m_ptr = ptr;
+		m_ref_counter = counter;
+		if (m_ptr != NULL)
+			m_ref_counter->inc_counter();
+	}
+	return *this;
+}
+#else
+template<>
+template<>
+inline __attribute__((always_inline))
+SharedPtr<InternalPartialVertInst>::SharedPtr<InternalPartialVertInst>(InternalPartialVertInst *p)
+{
+	init(p, &SharedPtr<InternalPartialVertInst>::DefaultDeleter);
+}
+#endif
+} }
+#else
+static __attribute__((noinline)) SharedPtr<InternalPartialVertInst> makeInternalPartialVertPtr(
+	InternalPartialVertInst *ptr)
+{
+	return SharedPtr<InternalPartialVertInst>(ptr);
+}
+
+template paf::common::SharedPtr<LinkIconVertInst>::SharedPtr<LinkIconVertInst>(LinkIconVertInst *);
+#endif
 
 static inline paf::math::v4 makeSurfaceRegion(const Surface *surface)
 {
@@ -530,6 +699,9 @@ static inline void resolveTextures(const PlaneObjDrawParams &params,
 /* Mode 0 shader (0x8138D828..0x8138E01D) */
 class ActivityColorOnlyShader : public Shader {
 public:
+#ifdef ACTIVITY_SHADER_CDLG
+	__attribute__((noinline)) ActivityColorOnlyShader() {}
+#endif
 	/* 0x8138D838 */
 	virtual int32_t Draw(PlaneObjDrawParams &params)
 	{
@@ -543,7 +715,8 @@ public:
 		s_colorOnlyVert->m_interface.m_regionFrame.Set(makeSurfaceRegion(surfaces[0].get()));
 		s_colorOnlyVert->m_interface.m_mvp.Set(gl->GetModelViewProjection());
 		s_colorOnlyFrag->m_interface.m_color.Set(gl->m_color);
-		s_colorOnlyFrag->m_interface.m_frameTexture.Set(makeSurfaceSource(surfaces[0]));
+		setFrameTextureParam(&s_colorOnlyFrag->m_interface,
+				     makeSurfaceSource(surfaces[0]));
 
 		bindVertexStream(gl, params.m_vertices);
 
@@ -573,6 +746,9 @@ public:
 /* Mode 1 shader (0x8138E020..0x8138EF6B) */
 class ActivityPartialMaskShader : public Shader {
 public:
+#ifdef ACTIVITY_SHADER_CDLG
+	__attribute__((noinline)) ActivityPartialMaskShader() {}
+#endif
 	/* 0x8138E02E */
 	virtual int32_t Draw(PlaneObjDrawParams &params)
 	{
@@ -608,7 +784,8 @@ public:
 		s_colorOnlyPartialVert->m_interface.m_regionFrame.Set(
 			makeSurfaceRegion(surfaces[0].get()));
 		s_colorOnlyFrag->m_interface.m_color.Set(gl->m_color);
-		s_colorOnlyFrag->m_interface.m_frameTexture.Set(makeSurfaceSource(surfaces[0]));
+		setFrameTextureParam(&s_colorOnlyFrag->m_interface,
+				     makeSurfaceSource(surfaces[0]));
 
 		s_colorOnlyPartialVert->m_object.begin();
 		s_colorOnlyFrag->m_object.begin();
@@ -703,7 +880,8 @@ int32_t ActivityFullMaskShader::Draw(PlaneObjDrawParams &params)
 		s_colorOnlyFullVert->m_interface.m_regionFrame.Set(
 			makeSurfaceRegion(surfaces[0].get()));
 		s_colorOnlyFrag->m_interface.m_color.Set(gl->m_color);
-		s_colorOnlyFrag->m_interface.m_frameTexture.Set(makeSurfaceSource(surfaces[0]));
+		setFrameTextureParam(&s_colorOnlyFrag->m_interface,
+				     makeSurfaceSource(surfaces[0]));
 
 		s_colorOnlyFullVert->m_object.begin();
 		s_colorOnlyFrag->m_object.begin();
@@ -811,6 +989,22 @@ public:
 	}
 };
 
+#ifdef ACTIVITY_SHADER_DIRECT_SPEC
+#define ACTIVITY_INIT_VERT_SHADER(VertInst, holder, gl, layout)					\
+	do {											\
+		(holder) = SharedPtr<VertInst>(new VertInst);					\
+		if ((holder).get() != NULL) {							\
+			ProgramState *progState = (gl);						\
+			(holder)->m_object.init(						\
+				*(gl), progState->m_patcher,					\
+				ScePafGraphics_4D1E289A(					\
+					(gl), (layout), SCE_GXM_INDEX_SOURCE_INDEX_16BIT),	\
+				SharedPtr<VertexArraySpec>(),					\
+				SharedPtr<VertexArraySpec>(),					\
+				SharedPtr<VertexArraySpec>());					\
+		}										\
+	} while (0)
+#else
 #define ACTIVITY_INIT_VERT_SHADER(VertInst, holder, gl, layout)				\
 	do {										\
 		(holder) = SharedPtr<VertInst>(new VertInst);				\
@@ -824,6 +1018,7 @@ public:
 						SharedPtr<VertexArraySpec>());		\
 		}									\
 	} while (0)
+#endif
 
 #define ACTIVITY_INIT_FRAG_SHADER(FragInstType, holder, gl)				\
 	do {										\
@@ -847,8 +1042,23 @@ void activityShaderInit(void)
 					  VertexArraySpec::ATTRIB0_F3_ATTRIB3_F2);
 		ACTIVITY_INIT_FRAG_SHADER(ColorOnlyFragInst, s_colorOnlyFrag, gl);
 
+#ifdef ACTIVITY_SHADER_CDLG
 		ACTIVITY_INIT_VERT_SHADER(InternalPartialVertInst, s_internalPartialVert, gl,
 					  VertexArraySpec::ATTRIB0_F3_ATTRIB3_F4);
+#else
+		s_internalPartialVert = makeInternalPartialVertPtr(new InternalPartialVertInst);
+		if (s_internalPartialVert.get() != NULL) {
+			ProgramState *progState = gl;
+			SharedPtr<VertexArraySpec> spec = ScePafGraphics_4D1E289A(
+				gl, VertexArraySpec::ATTRIB0_F3_ATTRIB3_F4,
+				SCE_GXM_INDEX_SOURCE_INDEX_16BIT);
+			s_internalPartialVert->m_object.init(
+				*gl, progState->m_patcher, spec,
+				SharedPtr<VertexArraySpec>(),
+				SharedPtr<VertexArraySpec>(),
+				SharedPtr<VertexArraySpec>());
+		}
+#endif
 		ACTIVITY_INIT_VERT_SHADER(ColorOnlyPartialVertInst, s_colorOnlyPartialVert, gl,
 					  VertexArraySpec::ATTRIB0_F3_ATTRIB3_F4);
 		ACTIVITY_INIT_VERT_SHADER(PartialMaskVertInst, s_partialMaskVert, gl,

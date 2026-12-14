@@ -1562,7 +1562,7 @@ int GameGcPromote::LoadIcon(const string &path, bool keep, intrusive_ptr<graph::
 	file = LocalFile::Open(path.c_str(), SCE_O_RDONLY, 0, &ret);
 
 	if (ret >= 0) {
-		option.reserved5 = keep;
+		option.extra_flag = keep;
 		*icon = graph::Surface::Load(m_owner->m_plugin->m_surface_pool, file, &option);
 		if (option.error < 0)
 			ret = option.error;

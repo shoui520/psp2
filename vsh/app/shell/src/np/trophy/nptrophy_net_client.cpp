@@ -682,7 +682,7 @@ int ModifiedPrivacyRpc::Send(TrophyHandle *handle, TrophyNetClient *netClient, c
 	if (ret < 0)
 		return ret;
 	if (platformMask != NULL) {
-		ret = m_docBuilder.AppendPlatformMaskElements(0, *platformMask);
+		ret = m_docBuilder.AppendPlatformMaskPtr(0, platformMask);
 		if (ret < 0)
 			return ret;
 	}
@@ -1970,6 +1970,24 @@ int TrophyXmlResponseParserBase::entityData(void *userData, int entityType, cons
 	return 0;
 }
 
+/* 0x812D76D8 (TOOL) */
+int TrophyXmlResponseParserBase::skippedText(void *userData, int skippedType, const char *name,
+					     int length)
+{
+	(void)userData;
+	(void)skippedType;
+	(void)name;
+	(void)length;
+	return 0;
+}
+
+/* 0x812D76E6 (TOOL) */
+int TrophyXmlResponseParserBase::reserved(void *userData)
+{
+	(void)userData;
+	return 0;
+}
+
 /* =========================================================================
  * TrophyXmlAttrBuilder & TrophyXmlDocBuilder (0x812E5560..0x812E6106)
  * ========================================================================= */
@@ -2087,6 +2105,7 @@ void TrophyXmlDocBuilder::FreeSerialized(char *xml)
 		ScebXCe_EC560647(xml);
 }
 
+#ifndef NP_TROPHY_INLINE_HELPERS
 /* 0x812E55E4 */
 int TrophyXmlDocBuilder::AppendElement(BxceNodeId parent, const char *tagName,
 				       const TrophyXmlAttrBuilder *attrs, const char *text,
@@ -2104,6 +2123,7 @@ int TrophyXmlDocBuilder::AppendElement(BxceNodeId parent, const char *tagName,
 		*outNode = node;
 	return 0;
 }
+#endif
 
 /* 0x812E5802 */
 int TrophyXmlDocBuilder::AppendUintElement(BxceNodeId parent, const char *tagName,
@@ -2388,6 +2408,29 @@ int TrophyXmlDocBuilder::AppendPlatformMaskElements(BxceNodeId parent, uint32_t 
 			return ret;
 	}
 	return 0;
+}
+
+/* 0x812E6106 */
+__attribute__((noinline))
+int TrophyXmlDocBuilder::AppendPlatformMaskPtr(BxceNodeId parent, const uint32_t *platformMask)
+{
+	uint32_t mask = *platformMask;
+	if ((mask & TROPHY_PLATFORM_PS4) != 0) {
+		int ret = AppendPlatformElement(parent, 3);
+		if (ret < 0)
+			return ret;
+		mask = *platformMask;
+	}
+	if ((mask & TROPHY_PLATFORM_PS3) != 0) {
+		int ret = AppendPlatformElement(parent, 1);
+		if (ret < 0)
+			return ret;
+		mask = *platformMask;
+	}
+	if ((mask & TROPHY_PLATFORM_PSP2) == 0)
+		return 0;
+	int ret = AppendPlatformElement(parent, 2);
+	return (ret >= 0) ? 0 : ret;
 }
 
 /* =========================================================================
@@ -2973,6 +3016,12 @@ void TrophySyncTitleResultBase::GetLastUpdated(uint64_t *outTick) const
 }
 
 /* 0x812D8708 */
+/* 0x812D8610 */
+__attribute__((noinline)) uint32_t TrophySyncTitleRequest::GetTransCount() const
+{
+	return m_transCount;
+}
+
 uint32_t TrophySyncTitleResultBase::GetPairedTransCount() const
 {
 	const TrophySyncTitleRequest *req =
@@ -3233,6 +3282,33 @@ int TrophySyncSessionBase::ValidateTitleForSync(TrophyHandle *handle, TrophyNetC
 	return ret;
 }
 
+/* 0x812E2350 */
+__attribute__((noinline)) int TrophySyncSessionBase::SetTimeouts(const TrophyHttpTimeouts *timeouts)
+{
+	m_timeouts = *timeouts;
+	return 0;
+}
+
+/* 0x812D86B4 / 0x812D86CC / 0x812D86E8 */
+__attribute__((noinline)) TrophyTitleSyncResult::TrophyTitleSyncResult()
+{
+}
+
+__attribute__((noinline)) TrophyTitleSyncResult::~TrophyTitleSyncResult()
+{
+}
+
+/* 0x812D8114 / 0x812D81E0 */
+__attribute__((noinline)) TrophyTitleSyncSession::TrophyTitleSyncSession()
+{
+}
+
+__attribute__((noinline)) TrophySyncTitleResultBase *
+TrophyTitleSyncSession::FindTitleResult(const TrophyCommId *commId)
+{
+	return FindResult(commId);
+}
+
 /* 0x812D83BC */
 int TrophySyncSessionBase::ExecuteWithFilter(TrophyHandle *handle, TrophyNetClient *netClient,
 					  const SceNpId *npId)
@@ -3265,7 +3341,7 @@ int TrophySyncSessionBase::ExecuteWithFilter(TrophyHandle *handle, TrophyNetClie
 	}
 
 	for (TrophySyncTitleRequestBase *req = m_reqHead; req != NULL; req = req->m_next) {
-		TrophySyncTitleResultBase *res = new TrophySyncTitleResultBase();
+		TrophySyncTitleResultBase *res = new TrophyTitleSyncResult();
 		if (res == NULL) {
 			ClearResults();
 			return NP_TROPHY_ERR_OUT_OF_MEMORY;
@@ -3500,6 +3576,31 @@ int TrophyConfSourceBase::ExtractOneAsset(TrophyConfHandle **ioHandle, TrophyHan
 	return ret;
 }
 
+struct TrophyScopedConfHandle {
+	TrophyConfHandle *ptr;
+
+	TrophyScopedConfHandle() : ptr(NULL) {}
+	~TrophyScopedConfHandle();
+	int Detach(TrophyConfHandle **outHandle);
+};
+
+/* 0x812E15E0 */
+__attribute__((noinline)) TrophyScopedConfHandle::~TrophyScopedConfHandle()
+{
+	if (ptr != NULL)
+		delete ptr;
+}
+
+/* 0x812E16FC */
+__attribute__((noinline)) int TrophyScopedConfHandle::Detach(TrophyConfHandle **outHandle)
+{
+	if (ptr == NULL)
+		return NP_TROPHY_ERR_GENERIC;
+	*outHandle = ptr;
+	ptr = NULL;
+	return 0;
+}
+
 /* 0x812E11D2 */
 int TrophyConfSourceBase::ExtractAssets(TrophyHandle *handle, const TrophyExtractOptions *options,
 					TrophyConfMeta *outMeta,
@@ -3513,32 +3614,29 @@ int TrophyConfSourceBase::ExtractAssets(TrophyHandle *handle, const TrophyExtrac
 	TrophyAssetDesc assetDesc;
 
 	/* 1. Extract TROPCONF.SFM (always parsed to know groups & trophies) */
-	TrophyConfHandle *defaultHandle = NULL;
+	TrophyScopedConfHandle defaultHandle;
 	int ret = npTrophyFormatSfmFilename(assetName, -2);
 	if (ret >= 0) {
 		if (TrophyAssetExtractor::ShouldExtractAsset(assetName, options)) {
-			ret = ExtractOneAsset(&defaultHandle, handle, this, assetName, options,
+			ret = ExtractOneAsset(&defaultHandle.ptr, handle, this, assetName, options,
 					      &assetDesc);
 			if (ret >= 0)
 				outReport->RecordAsset(&assetDesc);
 		} else {
 			TrophyExtractOptions parseOnlyOpts = *options;
 			parseOnlyOpts.flags |= 0x10000u;
-			ret = ExtractOneAsset(&defaultHandle, handle, this, assetName,
+			ret = ExtractOneAsset(&defaultHandle.ptr, handle, this, assetName,
 					      &parseOnlyOpts, &assetDesc);
 		}
 		if (ret >= 0) {
-			if (defaultHandle == NULL) {
-				ret = NP_TROPHY_ERR_GENERIC;
-			} else {
-				defaultConf = defaultHandle->DetachConfData();
-				delete defaultHandle;
-				defaultHandle = NULL;
+			TrophyConfHandle *detached = NULL;
+			ret = defaultHandle.Detach(&detached);
+			if (ret >= 0) {
+				defaultConf = detached->DetachConfData();
+				delete detached;
 			}
 		}
 	}
-	if (defaultHandle != NULL)
-		delete defaultHandle;
 
 	/* 2. Extract localized TROP_XX.SFM (falling back to TROP.SFM) */
 	if (ret >= 0) {

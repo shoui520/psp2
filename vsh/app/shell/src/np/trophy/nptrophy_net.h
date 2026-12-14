@@ -438,9 +438,29 @@ public:
 	int Serialize(char **outXml, SceSize *outLen) const;
 	static void FreeSerialized(char *xml);
 
+#ifdef NP_TROPHY_INLINE_HELPERS
+	inline __attribute__((always_inline))
+	int AppendElement(BxceNodeId parent, const char *tagName,
+			  const TrophyXmlAttrBuilder *attrs, const char *text, SceSize textLen,
+			  BxceNodeId *outNode)
+	{
+		if (parent == 0)
+			parent = ScebXCe_CED6BECF(m_doc);
+
+		BxceNodeId node = ScebXCe_AC0E4F67(m_doc, parent, tagName,
+						   (attrs != NULL) ? attrs->Get() : NULL,
+						   text, textLen);
+		if (node == 0)
+			return NP_TROPHY_ERR_XML_BUILD_ERROR;
+		if (outNode != NULL)
+			*outNode = node;
+		return 0;
+	}
+#else
 	int AppendElement(BxceNodeId parent, const char *tagName,
 			  const TrophyXmlAttrBuilder *attrs, const char *text, SceSize textLen,
 			  BxceNodeId *outNode);
+#endif
 	int AppendUintElement(BxceNodeId parent, const char *tagName,
 			      const TrophyXmlAttrBuilder *attrs, uint32_t value,
 			      BxceNodeId *outNode);

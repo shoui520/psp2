@@ -436,3 +436,10 @@ ui::Widget *PatchChkUi::GetDialogContentWidget() const
 		return patchChkGetDialogPart(m_activeDialogId, 4);
 	return NULL;
 }
+
+#ifdef PATCH_CHK_NETCHECK_OUTLINE
+ui::Widget *PatchChkUi::GetOverlayRootWidget() const
+{
+	return m_overlayRoot;
+}
+#endif

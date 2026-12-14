@@ -447,10 +447,12 @@ PictureBilinearScaler::PictureBilinearScaler()
 }
 
 /* 0x81368D30 / 0x81368D4C */
+#ifndef CAMERAIMPORT_PICTURE_CREATOR
 PictureBilinearScaler::~PictureBilinearScaler()
 {
 	Term(false);
 }
+#endif
 
 /* 0x81368D6E */
 int PictureBilinearScaler::Init(PicturePixelSource *source, float scaleX, float scaleY)
@@ -922,7 +924,15 @@ int PictureRgbToRgbSource::GetColorSpace() const
 /* 0x8136A344 */
 uint32_t PictureRgbToRgbSource::GetDefaultPixel() const
 {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	uint8_t px[4];
+	uint32_t packed = picturePackPixel(0, 0, 0, 0);
+	sce_paf_memcpy(px, &packed, sizeof(px));
+	sce_paf_memcpy(&packed, px, sizeof(px));
+	return packed;
+#else
 	return picturePackPixel(0, 0, 0, 0);
+#endif
 }
 
 /* 0x8136A372 */
@@ -945,6 +955,102 @@ PictureRgbToYuvSource::~PictureRgbToYuvSource()
 	Term(false);
 }
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+int PictureRgbToYuvSource::Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight,
+				uint32_t pitchBytes, uint32_t cropX, uint32_t cropY,
+				uint32_t cropWidth, uint32_t cropHeight, int layoutCode)
+{
+	if (pixels == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+
+	int ret = InitRegion(bufWidth, bufHeight, cropX, cropY, cropWidth, cropHeight);
+	if (ret != 0)
+		return ret;
+
+	uint32_t hasAlpha = 0;
+	uint32_t bytesPerPixel = 1;
+	uint32_t alphaOff = 0;
+	uint32_t redOff = 0;
+	uint32_t greenOff = 0;
+	uint32_t blueOff = 0;
+
+	switch (layoutCode) {
+	case PIC_RGB_LAYOUT_BGR888:
+		bytesPerPixel = 3;
+		redOff = 2;
+		greenOff = 1;
+		blueOff = 0;
+		break;
+	case PIC_RGB_LAYOUT_RGB888:
+		bytesPerPixel = 3;
+		redOff = 0;
+		greenOff = 1;
+		blueOff = 2;
+		break;
+	case PIC_RGB_LAYOUT_ARGB8888:
+		bytesPerPixel = 4;
+		hasAlpha = 1;
+		alphaOff = 0;
+		redOff = 3;
+		greenOff = 2;
+		blueOff = 1;
+		break;
+	case PIC_RGB_LAYOUT_ABGR8888:
+		bytesPerPixel = 4;
+		hasAlpha = 1;
+		alphaOff = 3;
+		redOff = 0;
+		greenOff = 1;
+		blueOff = 2;
+		break;
+	case PIC_RGB_LAYOUT_BGRA8888:
+		bytesPerPixel = 4;
+		hasAlpha = 1;
+		alphaOff = 0;
+		redOff = 1;
+		greenOff = 2;
+		blueOff = 3;
+		break;
+	case PIC_RGB_LAYOUT_RGBA8888:
+		bytesPerPixel = 4;
+		hasAlpha = 1;
+		alphaOff = 3;
+		redOff = 2;
+		greenOff = 1;
+		blueOff = 0;
+		break;
+	default:
+		break;
+	}
+
+	m_pixels = static_cast<const uint8_t *>(pixels);
+	m_layoutCode = layoutCode;
+	m_bytesPerPixel = bytesPerPixel;
+	m_hasAlpha = hasAlpha;
+	m_alphaByteOffset = alphaOff;
+	m_redByteOffset = redOff;
+	m_greenByteOffset = greenOff;
+	m_blueByteOffset = blueOff;
+	m_sourceWidth = bufWidth;
+	m_sourceHeight = bufHeight;
+	m_pitchBytes = pitchBytes;
+	m_bufferByteSize = pitchBytes * bufHeight;
+
+	if (bytesPerPixel * bufWidth > pitchBytes) {
+		Term(false);
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+	}
+	return 0;
+}
+
+void PictureRgbToYuvSource::Term(bool deleteChild)
+{
+	m_pixels = NULL;
+	sce_paf_memset(&m_layoutCode, 0, 0x2Cu);
+	PictureBufferSource::Term(deleteChild);
+}
+#endif
+
 int PictureRgbToYuvSource::GetColorSpace() const
 {
 	return PIC_COLOR_SPACE_YUV;
@@ -953,7 +1059,15 @@ int PictureRgbToYuvSource::GetColorSpace() const
 /* 0x8136A420 */
 uint32_t PictureRgbToYuvSource::GetDefaultPixel() const
 {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	uint8_t px[4];
+	uint32_t packed = picturePackPixel(16, 128, 128, 0);
+	sce_paf_memcpy(px, &packed, sizeof(px));
+	sce_paf_memcpy(&packed, px, sizeof(px));
+	return packed;
+#else
 	return picturePackPixel(16, 128, 128, 0);
+#endif
 }
 
 /* 0x8136A44E */
@@ -1051,7 +1165,15 @@ int PictureYuvToRgbSource::GetColorSpace() const
 
 uint32_t PictureYuvToRgbSource::GetDefaultPixel() const
 {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	uint8_t px[4];
+	uint32_t packed = picturePackPixel(0, 0, 0, 0);
+	sce_paf_memcpy(px, &packed, sizeof(px));
+	sce_paf_memcpy(&packed, px, sizeof(px));
+	return packed;
+#else
 	return picturePackPixel(0, 0, 0, 0);
+#endif
 }
 
 /* 0x8136B518 */
@@ -1097,6 +1219,59 @@ PictureYuvToYuvSource::~PictureYuvToYuvSource()
 	Term(false);
 }
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+int PictureYuvToYuvSource::Init(const void *pixels, uint32_t bufWidth, uint32_t bufHeight,
+				uint32_t pitchBytes, uint32_t cropX, uint32_t cropY,
+				uint32_t cropWidth, uint32_t cropHeight, int subsampling,
+				int colorRange)
+{
+	(void)pitchBytes;
+	if (pixels == NULL)
+		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+
+	int ret = InitRegion(bufWidth, bufHeight, cropX, cropY, cropWidth, cropHeight);
+	if (ret != 0)
+		return ret;
+
+	uint32_t divX = 1;
+	uint32_t divY = 1;
+	getYuvChromaDivisors(subsampling, &divX, &divY);
+
+	uint32_t yStride = (bufWidth + 7u) & ~7u;
+	uint32_t uvStride = ((yStride / divX) + 7u) & ~7u;
+	uint32_t uvHeight = bufHeight / divY;
+	uint32_t yPlaneSize = yStride * bufHeight;
+	uint32_t uvPlaneSize = uvStride * uvHeight;
+
+	m_subsampling = subsampling;
+	m_chromaDivX = divX;
+	m_chromaDivY = divY;
+	m_yStride = yStride;
+	m_yHeight = bufHeight;
+	m_uvStride = uvStride;
+	m_uvHeight = uvHeight;
+	m_yPlaneSize = yPlaneSize;
+	m_uvPlaneSize = uvPlaneSize;
+	m_totalSize = yPlaneSize + 2u * uvPlaneSize;
+	m_colorRange = colorRange;
+
+	const uint8_t *base = static_cast<const uint8_t *>(pixels);
+	m_yPlane = base;
+	m_cbPlane = base + yPlaneSize;
+	m_crPlane = m_cbPlane + uvPlaneSize;
+	return 0;
+}
+
+void PictureYuvToYuvSource::Term(bool deleteChild)
+{
+	m_yPlane = NULL;
+	m_cbPlane = NULL;
+	m_crPlane = NULL;
+	sce_paf_memset(&m_subsampling, 0, 0x28u);
+	PictureBufferSource::Term(deleteChild);
+}
+#endif
+
 int PictureYuvToYuvSource::GetColorSpace() const
 {
 	return PIC_COLOR_SPACE_YUV;
@@ -1104,7 +1279,15 @@ int PictureYuvToYuvSource::GetColorSpace() const
 
 uint32_t PictureYuvToYuvSource::GetDefaultPixel() const
 {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	uint8_t px[4];
+	uint32_t packed = picturePackPixel(16, 128, 128, 0);
+	sce_paf_memcpy(px, &packed, sizeof(px));
+	sce_paf_memcpy(&packed, px, sizeof(px));
+	return packed;
+#else
 	return picturePackPixel(16, 128, 128, 0);
+#endif
 }
 
 /* 0x8136B7DC */
@@ -1205,10 +1388,21 @@ PictureSize PicturePixelSink::GetSize() const
 /* 0x8136CE46 */
 void PicturePixelSink::SetPixel(uint32_t posX, uint32_t posY, uint32_t pixel)
 {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	uint8_t px[4];
+	sce_paf_memcpy(px, &pixel, sizeof(px));
+	if (IsInitialized() && posX >= m_cropX && posX < m_cropX + m_cropWidth &&
+	    posY >= m_cropY && posY < m_cropY + m_cropHeight) {
+		uint32_t packed;
+		sce_paf_memcpy(&packed, px, sizeof(px));
+		SetPixelAt(posX + m_cropX, posY + m_cropY, packed);
+	}
+#else
 	if (IsInitialized() && posX >= m_cropX && posX < m_cropX + m_cropWidth &&
 	    posY >= m_cropY && posY < m_cropY + m_cropHeight) {
 		SetPixelAt(posX + m_cropX, posY + m_cropY, pixel);
 	}
+#endif
 }
 
 /* 0x8136B8B8 */
@@ -1904,6 +2098,27 @@ static int createPictureSource(const PictureSourceInfo *source, int targetColorS
 	*outSource = NULL;
 
 	if (srcColorSpace == PIC_COLOR_SPACE_RGB) {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+		if (targetColorSpace == PIC_COLOR_SPACE_RGB) {
+			PictureRgbToRgbSource *rgbSource = new (workHeap) PictureRgbToRgbSource();
+			if (rgbSource != NULL) {
+				ret = rgbSource->Init(source->pixelBuffer, source->width,
+						      source->height, source->pitchBytes, cropX,
+						      cropY, cropW, cropH, layoutOrSubsampling);
+				*outSource = rgbSource;
+			}
+		} else if (targetColorSpace == PIC_COLOR_SPACE_YUV) {
+			PictureRgbToYuvSource *rgbSource = new (workHeap) PictureRgbToYuvSource();
+			if (rgbSource != NULL) {
+				ret = rgbSource->Init(source->pixelBuffer, source->width,
+						      source->height, source->pitchBytes, cropX,
+						      cropY, cropW, cropH, layoutOrSubsampling);
+				*outSource = rgbSource;
+			}
+		} else {
+			ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+#else
 		PictureRgbSourceBase *rgbSource = NULL;
 		if (targetColorSpace == PIC_COLOR_SPACE_RGB) {
 			rgbSource = new (workHeap) PictureRgbToRgbSource();
@@ -1918,7 +2133,31 @@ static int createPictureSource(const PictureSourceInfo *source, int targetColorS
 					      layoutOrSubsampling);
 			*outSource = rgbSource;
 		}
+#endif
 	} else if (srcColorSpace == PIC_COLOR_SPACE_YUV) {
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+		if (targetColorSpace == PIC_COLOR_SPACE_RGB) {
+			PictureYuvToRgbSource *yuvSource = new (workHeap) PictureYuvToRgbSource();
+			if (yuvSource != NULL) {
+				ret = yuvSource->Init(source->pixelBuffer, source->width,
+						      source->height, source->pitchBytes, cropX,
+						      cropY, cropW, cropH, layoutOrSubsampling,
+						      static_cast<int>(source->reserved));
+				*outSource = yuvSource;
+			}
+		} else if (targetColorSpace == PIC_COLOR_SPACE_YUV) {
+			PictureYuvToYuvSource *yuvSource = new (workHeap) PictureYuvToYuvSource();
+			if (yuvSource != NULL) {
+				ret = yuvSource->Init(source->pixelBuffer, source->width,
+						      source->height, source->pitchBytes, cropX,
+						      cropY, cropW, cropH, layoutOrSubsampling,
+						      static_cast<int>(source->reserved));
+				*outSource = yuvSource;
+			}
+		} else {
+			ret = PIC_CREATOR_ERROR_INVALID_ARGUMENT;
+		}
+#else
 		PictureYuvSourceBase *yuvSource = NULL;
 		if (targetColorSpace == PIC_COLOR_SPACE_RGB) {
 			yuvSource = new (workHeap) PictureYuvToRgbSource();
@@ -1934,6 +2173,7 @@ static int createPictureSource(const PictureSourceInfo *source, int targetColorS
 					      static_cast<int>(source->reserved));
 			*outSource = yuvSource;
 		}
+#endif
 	}
 
 	if (ret != 0) {
@@ -2034,6 +2274,21 @@ static int getBmpHeaderSize(void)
 }
 
 /* 0x8136BAC8 */
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+static uint32_t calcBmpPixelBytesVal(PictureSize dim)
+{
+	return ((3u * dim.width + 3u) & ~3u) * dim.height;
+}
+
+static int calcBmpFileSize(const PictureDimensionQuery *query)
+{
+	PictureSize dim;
+	int header = getBmpHeaderSize();
+	dim.width = query->width;
+	dim.height = query->height;
+	return header + static_cast<int>(calcBmpPixelBytesVal(dim));
+}
+#else
 static uint32_t calcBmpPixelBytes(uint32_t width, uint32_t height)
 {
 	return ((3u * width + 3u) & ~3u) * height;
@@ -2044,6 +2299,7 @@ static int calcBmpFileSize(const PictureDimensionQuery *query)
 {
 	return getBmpHeaderSize() + static_cast<int>(calcBmpPixelBytes(query->width, query->height));
 }
+#endif
 
 /* 0x813671F8 */
 static int getJpegEncoderWorkSize(const PictureJpegSizeQuery *query)
@@ -2058,6 +2314,20 @@ static uint32_t calcJpegMaxOutputSize(const PictureJpegSizeQuery *query)
 }
 
 /* 0x8136C144 */
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+static uint32_t calcRawPixelBytesVal(PictureSize dim)
+{
+	return 32u * ((dim.width + 7u) >> 3) * dim.height;
+}
+
+static int getRawOutputSize(const PictureDimensionQuery *query)
+{
+	PictureSize dim;
+	dim.width = query->width;
+	dim.height = query->height;
+	return static_cast<int>(calcRawPixelBytesVal(dim));
+}
+#else
 static uint32_t calcRawPixelBytes(uint32_t width, uint32_t height)
 {
 	return 32u * ((width + 7u) >> 3) * height;
@@ -2068,6 +2338,15 @@ static int getRawOutputSize(const PictureDimensionQuery *query)
 {
 	return static_cast<int>(calcRawPixelBytes(query->width, query->height));
 }
+#endif
+
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+static __attribute__((noinline)) int getRawWorkMemorySize(const PictureDimensionQuery *query)
+{
+	(void)query;
+	return 512;
+}
+#endif
 
 /* 0x81365C1C */
 static int queryRawWorkMemorySize(const PictureEncodeConfig *config, uint32_t *outSize)
@@ -2082,7 +2361,11 @@ static int queryRawWorkMemorySize(const PictureEncodeConfig *config, uint32_t *o
 	query.width = sourceEffectiveWidth(config->source);
 	query.height = sourceEffectiveHeight(config->source);
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	int bytes = getRawWorkMemorySize(&query);
+#else
 	int bytes = getSimpleEncoderWorkSize(&query);
+#endif
 	if (bytes <= 0) {
 		*outSize = 0;
 		return (bytes < 0) ? bytes : PIC_CREATOR_ERROR_GENERIC;
@@ -2209,7 +2492,14 @@ static int writeBmpHeader(const PictureBmpHeaderParam *param)
 	if (param->stream == NULL || !param->stream->IsOpen())
 		return PIC_CREATOR_ERROR_INVALID_ARGUMENT;
 
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	PictureSize bmpDim;
+	bmpDim.width = param->width;
+	bmpDim.height = param->height;
+	uint32_t imageBytes = calcBmpPixelBytesVal(bmpDim);
+#else
 	uint32_t imageBytes = calcBmpPixelBytes(param->width, param->height);
+#endif
 	uint8_t fileHeader[14];
 	sce_paf_memset(fileHeader, 0, sizeof(fileHeader));
 	fileHeader[0] = 'B';
@@ -2319,7 +2609,11 @@ static int writeRawPixels(const PicturePixelWriteParam *param)
 				return ret;
 		}
 	}
+#ifdef CAMERAIMPORT_PICTURE_CREATOR
+	return static_cast<int>(calcRawPixelBytesVal(size));
+#else
 	return static_cast<int>(calcRawPixelBytes(size.width, size.height));
+#endif
 }
 
 /* 0x8136BCE8 */
@@ -2693,13 +2987,13 @@ static int encodeJpegPicture(const PictureJpegEncodeParam *param)
 						ret = param->stream->Write(soiMarker, 2);
 					}
 					if (ret == 0 && param->exif != NULL) {
-						PictureMakerNoteWriter makerWriter;
-						PictureExifApp1Writer exifWriter;
+						PictureMakerNoteBuilder makerBuilder;
+						PictureExifBuilder exifBuilder;
 						void *makerPtr = NULL;
 						uint32_t makerLen = 0;
 
 						if (param->exif->makerNote != NULL) {
-							int mnRet = makerWriter.Build(
+							int mnRet = makerBuilder.Build(
 								param->exif->makerNote, &makerPtr,
 								&makerLen);
 							if (mnRet < 0)
@@ -2711,8 +3005,8 @@ static int encodeJpegPicture(const PictureJpegEncodeParam *param)
 						if (ret == 0) {
 							void *app1Ptr = NULL;
 							uint32_t app1Len = 0;
-							int app1Ret = pictureBuildExifApp1(
-								exifWriter, param->exif,
+							int app1Ret = exifBuilder.Build(
+								param->exif,
 								thumbStream->GetWrittenSize(),
 								makerPtr, makerLen, &app1Ptr,
 								&app1Len);

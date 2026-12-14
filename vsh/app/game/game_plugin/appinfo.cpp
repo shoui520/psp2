@@ -36,7 +36,7 @@ using namespace paf;
 
 /*
  * topmenu_plugin's functions an application's registration calls around applauncher_plugin's
- * (PLACEHOLDER: what they do in topmenu_plugin is not read yet)
+ * (what they do in topmenu_plugin is not read yet)
  */
 enum {
 	TOPMENU_PLUGIN_FUNC_REGISTER_BEGIN	= 76,
@@ -46,8 +46,8 @@ enum {
 /* applauncher_plugin's functions */
 enum {
 	APPLAUNCHER_PLUGIN_FUNC_REGISTER	= 0,
-	APPLAUNCHER_PLUGIN_FUNC_UNREGISTER	= 1,	/* PLACEHOLDER: meaning not read yet */
-	APPLAUNCHER_PLUGIN_FUNC_UPDATE		= 2,	/* PLACEHOLDER: meaning not read yet */
+	APPLAUNCHER_PLUGIN_FUNC_UNREGISTER	= 1,	/* meaning not read yet */
+	APPLAUNCHER_PLUGIN_FUNC_UPDATE		= 2,	/* meaning not read yet */
 };
 
 /* where the shell keeps an application's LiveArea copy */
@@ -407,8 +407,7 @@ int gameAppInfoSetLiveAreaPath(LsdbAppInfoPtr *info, const string *appDir, const
 }
 
 /*
- * What bit 21 of an application's attribute and its bits 24-27 say (0x8100F2A8; PLACEHOLDER:
- * the meaning of these attribute bits is not read yet): 1, 2 or 3 for the values 0, 1 and 2,
+ * What bit 21 of an application's attribute and its bits 24-27 say (0x8100F2A8; * the meaning of these attribute bits is not read yet): 1, 2 or 3 for the values 0, 1 and 2,
  * 0 otherwise.
  */
 int gameAppInfoGetAttributeKind(const LsdbAppInfoPtr *info)
@@ -442,7 +441,7 @@ static const char *s_meCategories[] = { "ME" };
 
 /*
  * An application's kind, from its category: 1 a game, 2 EG, 3 ME, 4 mb, 5 mba (0x8100F350;
- * PLACEHOLDER: what EG, ME, mb and mba stand for is not read yet).
+ * what EG, ME, mb and mba stand for is not read yet).
  */
 int gameAppInfoGetCategoryKind(const LsdbAppInfoPtr *info, int *kind)
 {
@@ -608,7 +607,7 @@ bool gameCategoryIsPatch(const string &category)
 	return false;
 }
 
-/* PLACEHOLDER: whether type is one of 6, 7, 14, 15 and 16; what the values are is not read
+/* whether type is one of 6, 7, 14, 15 and 16; what the values are is not read
    yet (0x8101036A) */
 bool gameTypeIsSpecial(int type)
 {
@@ -640,7 +639,7 @@ float gameSumPercent(int last, const float *values, unsigned int count)
 	return sum * 100.0f;
 }
 
-/* PLACEHOLDER: what is read with the versions; the system versions under their own keys */
+/* what is read with the versions; the system versions under their own keys */
 static GameSfoParam s_sfoVersionParams[] = {
 	{ "CATEGORY", 0, GAME_SFO_FORMAT_TEXT, 4, 4, 0 },
 	{ "PARENTAL_LEVEL", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
@@ -652,14 +651,14 @@ static GameSfoParam s_sfoVersionParams[] = {
 	{ "REGION_DENY", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 };
 
-/* PLACEHOLDER: the category, attribute and application version */
+/* the category, attribute and application version */
 static const GameSfoParam s_sfoAppVerParams[] = {
 	{ "CATEGORY", 0, GAME_SFO_FORMAT_TEXT, 4, 4, 0 },
 	{ "ATTRIBUTE", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 	{ "APP_VER", 0, GAME_SFO_FORMAT_TEXT, 6, 8, 0 },
 };
 
-/* PLACEHOLDER: what an installation checks */
+/* what an installation checks */
 static GameSfoParam s_sfoCheckParams[] = {
 	{ "CATEGORY", 0, GAME_SFO_FORMAT_TEXT, 4, 4, 0 },
 	{ "ATTRIBUTE", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
@@ -753,7 +752,7 @@ static GameSfoParam s_sfoAppParams[] = {
 	{ "ATTRIBUTE_MINOR", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 };
 
-/* PLACEHOLDER: the attributes and the save data import */
+/* the attributes and the save data import */
 static const GameSfoParam s_sfoAttributeParams[] = {
 	{ "CATEGORY", 0, GAME_SFO_FORMAT_TEXT, 4, 4, 0 },
 	{ "ATTRIBUTE", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
@@ -810,7 +809,7 @@ static const GameSfoParam s_sfoTitleParams[] = {
 	{ "PARENTAL_LEVEL", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 };
 
-/* PLACEHOLDER: what save data checks */
+/* what save data checks */
 static GameSfoParam s_sfoSaveDataParams[] = {
 	{ "SAVEDATA_MAX_SIZE", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 	{ "PSP2_DISP_VER", LsdbKeyHash("_disp_ver"), GAME_SFO_FORMAT_TEXT, 7, 8, 0 },
@@ -819,7 +818,7 @@ static GameSfoParam s_sfoSaveDataParams[] = {
 	{ "APP_VER", 0, GAME_SFO_FORMAT_TEXT, 6, 8, 0 },
 };
 
-/* PLACEHOLDER: what is checked of a PSP game (the disc ID under TITLE_ID) */
+/* what is checked of a PSP game (the disc ID under TITLE_ID) */
 static GameSfoParam s_sfoPspCheckParams[] = {
 	{ "BOOTABLE", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 	{ "CATEGORY", 0, GAME_SFO_FORMAT_TEXT, 3, 4, 0 },
@@ -876,7 +875,7 @@ static GameSfoParam s_sfoPspDiscGameParams[] = {
 	{ "GAMEDATA_ID", 0, GAME_SFO_FORMAT_TEXT, 13, 16, 0 },
 };
 
-/* PLACEHOLDER: a PSP game on a memory card, the case without its title (MG) */
+/* a PSP game on a memory card, the case without its title (MG) */
 static const GameSfoParam s_sfoPspGameBootParams[] = {
 	{ "PARENTAL_LEVEL", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
 	{ "BOOTABLE", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
@@ -905,7 +904,7 @@ static const GameSfoParam s_sfoPspUpdaterParams[] = {
 	{ "UPDATER_VER", 0, GAME_SFO_FORMAT_TEXT, 5, 8, 0 },
 };
 
-/* PLACEHOLDER: a PSP category WG */
+/* a PSP category WG */
 static GameSfoParam s_sfoPspWgParams[] = {
 	{ "TITLE", 0, GAME_SFO_FORMAT_TEXT, 128, 128, 0 },
 	{ "PARENTAL_LEVEL", 0, GAME_SFO_FORMAT_INTEGER, 4, 4, 0 },
@@ -1298,7 +1297,7 @@ bool gameCategoryIsGameName(const string &category)
 
 /*
  * Whether an application counts as on ux0: (0x81010C5A): any _apptype but 0 and 2 does, else
- * its original path must begin with ux0:. PLACEHOLDER: what the application types are is not
+ * its original path must begin with ux0:. what the application types are is not
  * read yet.
  */
 int gameAppIsOnUx0(const LsdbAppInfoPtr *info, bool *onUx0)
@@ -1357,7 +1356,7 @@ bool gameCategoryIsDataPair(const string &category, const string &other)
 
 /*
  * Where a path is: 1 a game card (gro0:; 2 with bit 0 of flags), 4 pd0:, 3 ux0:, else 0
- * (0x81010F28). PLACEHOLDER: what the flag selects is not read yet.
+ * (0x81010F28). what the flag selects is not read yet.
  */
 int gamePathGetStorage(const string &path, SceUInt64 flags)
 {
@@ -1560,7 +1559,7 @@ int gameSfoLoadAppVerVerified(const string &path, LsdbAppInfoPtr *info,
 
 /*
  * Whether a param.sfo's ATTRIBUTE fits its category (0x81011A4E): a game (gd, gdc) takes no
- * value above 1 in bits 1-2, and bit 20 needs bit 0. PLACEHOLDER: what the bits mean is not
+ * value above 1 in bits 1-2, and bit 20 needs bit 0. what the bits mean is not
  * read yet.
  */
 __attribute__((noinline)) int gameAttributeCheck(const string &category, SceInt64 attribute)
@@ -1677,7 +1676,7 @@ int gameAppInfoCheckSfo(const LsdbAppInfoPtr *info)
 
 /*
  * Whether two param.sfo informations agree in ATTRIBUTE bits 0 and 20 (0x8101243C); an empty
- * information agrees with any. PLACEHOLDER: what the bits mean is not read yet.
+ * information agrees with any. what the bits mean is not read yet.
  */
 int gameAttributeCompare(const LsdbAppInfoPtr *info, const LsdbAppInfoPtr *other)
 {

@@ -598,6 +598,14 @@ int TrophyHttpRequest::Read(TrophyHandle *handle, void *outBuf, SceSize size, Sc
 	return 0;
 }
 
+/* 0x812E736E */
+__attribute__((noinline)) int TrophyHttpRequest::ReadChecked(TrophyHandle *handle, void *outBuf,
+							     SceSize size, SceSize *outRead)
+{
+	int ret = Read(handle, outBuf, size, outRead);
+	return (ret >= 0) ? 0 : ret;
+}
+
 inline __attribute__((always_inline)) TrophyHttpStream::TrophyHttpStream() : m_peekByte(0), m_hasPeekByte(0) {}
 
 /* 0x812E6C6C */
@@ -672,7 +680,7 @@ int TrophyHttpStream::Read(TrophyHandle *handle, void *outBuf, SceSize size, Sce
 		--m_hasPeekByte;
 		return 0;
 	}
-	return m_request.Read(handle, outBuf, size, outRead);
+	return m_request.ReadChecked(handle, outBuf, size, outRead);
 }
 
 /* =========================================================================
@@ -1068,9 +1076,7 @@ int TrophyNetAssetStream::OpenAsset(TrophyHandle *handle, TrophyHttpTemplate *ht
 		return ret;
 
 	/* Check whether assetName is an SFM file (encrypted on CDN) or plain icon */
-	TrophyAssetDesc assetDesc;
-	bool isEncrypted = (npTrophyParseAssetFilename(assetName, &assetDesc) == 0 &&
-			    assetDesc.kind == TROPHY_ASSET_SFM);
+	bool isEncrypted = npTrophyIsSfmFilename(assetName, NULL);
 
 	if (isEncrypted) {
 		m_decryptStream = new TrophyAesCbcDecryptStream();
@@ -1155,6 +1161,38 @@ int TrophyNetAssetStream::Read(TrophyHandle *handle, void *outBuf, SceSize size,
 	if (handle != m_boundHandle)
 		return NP_TROPHY_ERR_BUSY;
 	return m_activeStream->Read(handle, outBuf, size, outRead);
+}
+
+TrophyNetIconStream::TrophyNetIconStream()
+{
+}
+
+/* 0x812E2C8E / 0x812E2CB0 (CEX) / 0x812D4E32 / 0x812D4E54 (TOOL) */
+TrophyNetIconStream::~TrophyNetIconStream()
+{
+}
+
+/* 0x812E6DA4 (CEX) / 0x812D8F48 (TOOL) */
+bool TrophyHttpStream::IsOpen() const
+{
+	return m_request.IsOpen();
+}
+
+/* 0x812E2604 (CEX) / 0x812D47A8 (TOOL) */
+bool TrophyNetAssetStream::IsOpen() const
+{
+	return m_httpStream.IsOpen();
+}
+
+/* 0x812E3080 (CEX) / 0x812D5224 (TOOL) */
+TrophyNetConfStream::TrophyNetConfStream()
+{
+}
+
+/* 0x812E327C (CEX) / 0x812D5420 (TOOL) */
+TrophySfmSignatureStripper *TrophyNetConfStream::GetStripper()
+{
+	return &m_stripper;
 }
 
 /* 0x812E2CD6 */
