@@ -8,13 +8,9 @@
 #include <kernel/sysmem/uid_guid.h>
 #include <kernel/sysmem/sysroot.h>
 #include <kernel/sysmem/dipsw.h>
-#define MEMBLOCK_OBJ_MODULE_FILE	"dlmalloc/../memblock_obj_module.h"
 #include "../memblock_obj_module.h"
 #include <kernel/sysmem/heap_info.h>
 #include <kernel/sysmem/sysclib.h>
-
-#undef __FILE_NAME__
-#define __FILE_NAME__ "dlmalloc/heap.c"
 
 typedef void *mspace;
 
@@ -435,22 +431,7 @@ static int HeapEnableDiableMode(SceUID uid, SceUInt32 mode, int enable)
 }
 #endif
 
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "dlmalloc/heaplib_dlmalloc.h"
-
-/* a chunk of size freed from the heap's accounting */
-static inline void KernelHeapDecChunk(KernelHeap *heap, SceSize size)
-{
-	if (heap->chunks == 0) {
-		SCE_DBG_PRINTF_LEVEL(2, 0xb, 232, "nChunk=%d\n", heap->chunks);
-		return;
-	}
-	heap->chunks--;
-	heap->used -= size;
-}
-
-#pragma pop_macro("__FILE_NAME__")
+#include "heaplib_dlmalloc.h"
 
 /* a chunk freed; the heap is locked */
 int HeapFree(KernelHeap *heap, void *ptr)
@@ -1088,13 +1069,7 @@ void *sceKernelDlMmap(KernelHeap *heap, SceSize size)
 	if (g_uidManager->heapDefault != NULL && heap != g_uidManager->heapDefault)
 		AddBlock(heap, block);
 	intr = SceCpuForDriver_4C38CE4D(&block->lock);
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "dlmalloc/../memblock_obj_module.h"
-	SCE_DBG_ASSERT_CHECK_FUNC(name != NULL, 653, "MemBlockSetNameRaw");
-#pragma pop_macro("__FILE_NAME__")
-	block->name = name;
-	block->flags |= MEMBLOCK_FLAG_NAMED;
+	MemBlockSetNameNonNullRaw(block, name);
 	mapSize = MemBlockGetAllocMapSizeRaw(block);
 	base = (void *)block->vbase;
 	sceKernelRWSpinlockLowWriteUnlockCpuResumeIntr(&block->lock, intr);

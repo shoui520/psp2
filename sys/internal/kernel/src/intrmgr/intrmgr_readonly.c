@@ -1,13 +1,8 @@
 /* Original readonly order: named debug records interleaved with their text. */
 #define SCE_DBGINFO_SECTION ".rodata"
+#define SCE_DBGINFO_FILE g_intrmgrFileName
 #include "intrmgr.h"
 #include "intrmgr_readonly.h"
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wbuiltin-macro-redefined"
-#undef __FILE_NAME__
-#define __FILE_NAME__ g_intrmgrFileName
-#pragma GCC diagnostic pop
 
 #if FW_DEBUG
 /* GCC emits explicit readonly definitions in reverse declaration order. */

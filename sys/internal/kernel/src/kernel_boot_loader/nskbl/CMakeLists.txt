@@ -32,7 +32,7 @@ set(modulemgr_c_sources
 )
 # the kernel heap's dlmalloc/malloc.c, prepared as SceSysmem's (sysmem/sources.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/${sysmem_source}/vendor_patch.cmake)
-set(sysmem_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc-sce.c")
+set(sysmem_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc/malloc.c")
 sysmem_prepare_patched(
 	"${PSP2_SRC}/contrib/dlmalloc-2.8.4/malloc.c"
 	"${CMAKE_CURRENT_SOURCE_DIR}/${sysmem_source}/dlmalloc_sce.patch"
@@ -176,6 +176,9 @@ set_source_files_properties(${excpmgr_source}/excpmgr.c PROPERTIES COMPILE_DEFIN
 set_source_files_properties(${sysmem_c_sources} PROPERTIES
 	COMPILE_DEFINITIONS SYSMEM_NSKBL
 	COMPILE_OPTIONS "-fdelete-null-pointer-checks;-fuse-caller-save")
+set_property(SOURCE "${sysmem_dlmalloc_source}" APPEND PROPERTY COMPILE_DEFINITIONS
+	"PSP2_COMPILE_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+	"PSP2_COMPILE_SRC=dlmalloc/malloc.c")
 set_source_files_properties(${sysmem_source}/l2cc_maintenance.S PROPERTIES COMPILE_OPTIONS "")
 set_source_files_properties(${sysmem_source}/serial.c ${sysmem_source}/uid.c PROPERTIES
 	COMPILE_OPTIONS "-fdelete-null-pointer-checks;-fuse-caller-save;-fsigned-char")

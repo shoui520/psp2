@@ -9,8 +9,6 @@
 #include <kernel/process.h>
 #include <graphics/gxm/sce_ddk_port.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/memory/mmu.c"
 
 /* Module-local declarations while the shared ABI inputs are frozen. Native
  * callers/callees consume two words for each query; no options argument.

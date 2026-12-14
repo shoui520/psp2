@@ -14,9 +14,6 @@
 #include "timer.h"
 #include <kernel/uid_waitable.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "threadmgr.c"
-
 extern const char s_signalSleepCodeSite[];
 
 /* _sceKernelWaitSignal: the timeout comes in and goes back out */

@@ -71,7 +71,7 @@ int sceKernelIsGameBudget(void);
 /* an assertion that always fails, with its own message */
 #define GXM_DBG_FAIL(line, message)							\
 	_SCE_MACRO_BEGIN								\
-		if (sceDbgAssertionHandler(__FILE_NAME__, line, true,			\
+		if (sceDbgAssertionHandler(__FILE__, line, true,			\
 				SCE_DBG_ASSERT_COMPONENT, message))			\
 			SCE_BREAK();							\
 	_SCE_MACRO_END
@@ -83,7 +83,7 @@ int sceKernelIsGameBudget(void);
 #define GXM_DBG_ASSERT_MSG(line, test, format, ...)					\
 	_SCE_MACRO_BEGIN								\
 		if (SCE_UNLIKELY(!(test))) {						\
-			if (sceDbgAssertionHandler(__FILE_NAME__, line, true,		\
+			if (sceDbgAssertionHandler(__FILE__, line, true,		\
 					SCE_DBG_ASSERT_COMPONENT, format, ##__VA_ARGS__)) \
 				SCE_BREAK();						\
 		}									\
@@ -92,12 +92,12 @@ int sceKernelIsGameBudget(void);
 #define GXM_DBG_ASSERT_MSG(line, test, format, ...)	_SCE_MACRO_BEGIN { (void)sizeof((test)); } _SCE_MACRO_END
 #endif
 /* the message is the test as written, before macro expansion (SCE_DBG_ASSERT's #test) */
-#define GXM_DBG_ASSERT(line, test)		GXM_DBG_CHECK(__FILE_NAME__, line, test, #test)
+#define GXM_DBG_ASSERT(line, test)		GXM_DBG_CHECK(__FILE__, line, test, #test)
 #define GXM_DBG_ASSERT_AT(file, line, test)	GXM_DBG_CHECK(file, line, test, #test)
-#define GXM_DBG_ERROR(line, format, ...)	GXM_DBG_ERROR_AT(__FILE_NAME__, line, format, ##__VA_ARGS__)
+#define GXM_DBG_ERROR(line, format, ...)	GXM_DBG_ERROR_AT(__FILE__, line, format, ##__VA_ARGS__)
 #if SCE_DBG_ASSERTS_ENABLED
 #define GXM_DBG_WARNING(line, format, ...)						\
-	sceDbgLoggingHandler(__FILE_NAME__, line, SCE_DBG_LOG_LEVEL_WARNING,		\
+	sceDbgLoggingHandler(__FILE__, line, SCE_DBG_LOG_LEVEL_WARNING,			\
 			     SCE_DBG_LOG_COMPONENT, "[SceGxmDbg]:" format, ##__VA_ARGS__)
 #else
 #define GXM_DBG_WARNING(line, format, ...)	((void)0)

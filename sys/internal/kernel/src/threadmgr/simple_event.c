@@ -25,7 +25,7 @@ __attribute__((section(".sce_dbginfo"), used)) = {
 
 static const SceKernelDebugInfoSource s_openSimpleEventDebugSource
 __attribute__((section(SCE_DBGSRC_SECTION), used)) = {
-	&s_openSimpleEventDebugInfo, __FILE_NAME__, 488, "sceKernelOpenSimpleEvent",
+	&s_openSimpleEventDebugInfo, __FILE__, 488, "sceKernelOpenSimpleEvent",
 };
 #endif
 

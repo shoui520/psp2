@@ -175,7 +175,7 @@ static inline int gxmContextWriteTextureBlock(GxmChunkBuffer *buffer, void **tex
 	void *block;
 	int ret;
 
-	GXM_DBG_CHECK(__FILE_NAME__, line, textureBufferRegCount, "textureBufferRegCount");
+	GXM_DBG_CHECK(__FILE__, line, textureBufferRegCount, "textureBufferRegCount");
 	ret = gxmChunkBufferAlloc(buffer, textureBufferRegCount * 4, 4, &block);
 	if (ret != 0)
 		return ret;
@@ -199,7 +199,7 @@ static inline int gxmContextWriteConstantBlock(GxmChunkBuffer *buffer, void **co
 	const GxmProgramLiteral *literal, *literalsEnd;
 	int ret;
 
-	GXM_DBG_CHECK(__FILE_NAME__, line, dataBufferRegCount, countText);
+	GXM_DBG_CHECK(__FILE__, line, dataBufferRegCount, countText);
 	ret = gxmChunkBufferAlloc(buffer, dataBufferRegCount * 4, 4, &data);
 	if (ret != 0)
 		return ret;

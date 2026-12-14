@@ -9,8 +9,6 @@
 #include <graphics/gxm/sce_ddk_port.h>
 #include <kernel/error.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/memory/memorycontext.c"
 
 extern void *AllocProcessGpuMemory(unsigned size);
 extern int DestroyGpuHeap(GpuHeap *heap);

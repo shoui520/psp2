@@ -5,8 +5,6 @@
 #include <graphics/gxm/gpu-mmu.h>
 #include <graphics/gxm/sce_ddk_port.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/lockup/registerdump_analysis.c"
 
 int GetRegisterDumpCoreRegister(const SceGpuRegisterDump *dump,
 		unsigned *value, unsigned address, unsigned core);

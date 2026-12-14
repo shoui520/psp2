@@ -89,6 +89,51 @@ def file_name(src):
 	return src.name
 
 
+def _resolve_root(p):
+	p = Path(p)
+	if not p.is_absolute():
+		cand = ROOT / p
+		if cand.exists():
+			return cand.resolve()
+	return p.resolve()
+
+
+def gcc_compile_cwd_and_src(src, includes, defines):
+	"""Return (compile_dir, source_arg, cleaned_defines) for GCC 4.8 so native __FILE__
+	expands to Sony's exact relative source path (including headers included via "...")."""
+	src = _resolve_root(src)
+	cdir = None
+	csrc = None
+	cleaned = []
+	for d in defines:
+		if d.startswith('-DPSP2_COMPILE_DIR='):
+			cdir = d.split('=', 1)[1].strip('"')
+		elif d.startswith('-DPSP2_COMPILE_SRC='):
+			csrc = d.split('=', 1)[1].strip('"')
+		else:
+			cleaned.append(d)
+	if cdir is not None or csrc is not None:
+		base = _resolve_root(cdir) if cdir else ROOT
+		rel = csrc if csrc is not None else os.path.relpath(src, base).replace(os.sep, '/')
+		return base, rel, cleaned
+	if src.suffix not in ('.c', '.cpp'):
+		return ROOT, str(src), cleaned
+	# Prefer the nearest owning component directory (with CMakeLists.txt) above src
+	for d in src.parents:
+		if d == ROOT or ROOT not in d.parents:
+			break
+		if (d / 'CMakeLists.txt').exists():
+			return d, src.relative_to(d).as_posix(), cleaned
+	# Shared non-module source under sys/ (e.g. robin/wlan/, fsutil/): relative to compiling module
+	if (ROOT / 'sys') in src.parents:
+		for inc in includes:
+			if inc.startswith('-I') and len(inc) > 2:
+				cand = _resolve_root(inc[2:])
+				if cand != ROOT and ROOT in cand.parents and (cand / 'CMakeLists.txt').exists():
+					return cand, os.path.relpath(src, cand).replace(os.sep, '/'), cleaned
+	return src.parent, src.name, cleaned
+
+
 def compile_argv(src, out, kind, defines, includes, opt, gcc=None, extra=(), mode='thumb',
 		 stage='object', depfile=None):
 	"""Raw compiler argv (Linux program for gcc48; Windows program for snc)."""
@@ -99,20 +144,20 @@ def compile_argv(src, out, kind, defines, includes, opt, gcc=None, extra=(), mod
 	if kind != 'gcc48' and mode != 'thumb':
 		raise ValueError('ARM source mode is not implemented for SNC')
 	src, out = Path(src), Path(out)
-	# unless the build names the source itself (contrib code compiled into a component)
-	name = [] if any(d.startswith('-D__FILE_NAME__=') for d in defines) else \
-		[f'-D__FILE_NAME__="{file_name(src)}"']
 	if kind == 'gcc48':
+		_cwd, rel_src, cleaned_defs = gcc_compile_cwd_and_src(src, includes, defines)
 		# a GCC 4.8 source in a module Sony built with SNC: the module's SNC options (-X...) are not
 		# GCC's
 		extra = [e for e in extra if not e.startswith('-X') or
 			 e in ('-Xassembler', '-Xlinker', '-Xpreprocessor')]
-		dep = ['-MMD', '-MF', str(depfile)] if (depfile and stage == 'object') else []
+		abs_incs = [f'-I{_resolve_root(i[2:])}' if i.startswith('-I') and len(i) > 2 and not Path(i[2:]).is_absolute()
+			    else i for i in includes]
+		dep = ['-MMD', '-MF', str(Path(depfile).resolve())] if (depfile and stage == 'object') else []
 		return [str(gcc or GCC48), '-m' + mode, *GCC48_TARGET, opt, '-std=gnu11',
 			'-fstack-protector-strong' if gcc is None else '-fstack-protector',
-			*GCC48_CODE, *GCC48_FREESTANDING, *extra, '-w', *name, *defines,
-			*includes, *dep,
-			'-S' if stage == 'assembly' else '-c', str(src), '-o', str(out)]
+			*GCC48_CODE, *GCC48_FREESTANDING, *extra, '-w', *cleaned_defs,
+			*abs_incs, *dep,
+			'-S' if stage == 'assembly' else '-c', rel_src, '-o', str(out.resolve())]
 	incs = [f'-I{win(i[2:])}' if i.startswith('-I') else i for i in includes]
 	extra = [f'-I{win(i[2:])}' if i.startswith('-I') and len(i) > 2 else i for i in extra]
 	# -Tp: a .c source compiled as C++ (SNC's runtime, EDG's .c files); SNC takes it in
@@ -122,7 +167,7 @@ def compile_argv(src, out, kind, defines, includes, opt, gcc=None, extra=(), mod
 	# asm is a C++ keyword (the SDK's xkeycheck.h rejects redefining it)
 	asm = [] if src.suffix == '.cpp' or cxx else ['-Dasm=__asm__']
 	dep = ['-MD', '-MF', win(depfile)] if depfile else []
-	return snc_command(opt, ['-Xthumb', *extra, *asm, *name, *defines, *incs, *dep,
+	return snc_command(opt, ['-Xthumb', *extra, *asm, *defines, *incs, *dep,
 				 '-c', *cxx, win(src), '-o', win(out)])
 
 
@@ -134,7 +179,11 @@ def compile_one(src, out, kind, defines, includes, opt, gcc=None, extra=(), mode
 		Path(depfile).parent.mkdir(parents=True, exist_ok=True)
 	argv = compile_argv(src, out, kind, defines, includes, opt, gcc=gcc, extra=extra,
 			    mode=mode, stage=stage, depfile=depfile)
-	cmd = host.linux_command(argv, cwd=ROOT) if kind == 'gcc48' else argv
+	if kind == 'gcc48':
+		compile_dir, _, _ = gcc_compile_cwd_and_src(src, includes, defines)
+		cmd = host.linux_command(argv, cwd=compile_dir)
+	else:
+		cmd = argv
 	result = subprocess.run(cmd, capture_output=True, text=True)
 	if result.returncode:
 		sys.stderr.write(result.stdout + result.stderr)
@@ -161,7 +210,8 @@ def compile_batch(items, workers=8):
 				    mode=it.get('mode', 'thumb'), stage=it.get('stage', 'object'),
 				    depfile=depfile)
 		if it['kind'] == 'gcc48':
-			gcc_jobs.append((str(it['key']), argv))
+			compile_dir, _, _ = gcc_compile_cwd_and_src(it['src'], it['includes'], it['defines'])
+			gcc_jobs.append((str(it['key']), argv, compile_dir))
 		else:
 			snc_jobs.append((str(it['key']), argv))
 	results = {}

@@ -8,8 +8,6 @@
 #include <graphics/gxm/osfunc_sce.h>
 #include <graphics/gxm/sce_ddk_port.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/memory/hostmem.c"
 
 int InitKernelMemBlockHeap(void);
 

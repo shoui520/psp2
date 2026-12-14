@@ -8,8 +8,6 @@
 #include <kernel/sysmem/sysclib.h>
 #include <graphics/gxm/sce_ddk_port.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/memory/heap.c"
 
 extern void *AllocProcessGpuMemory(unsigned size);
 extern int FreeProcessGpuMemory(void *address);

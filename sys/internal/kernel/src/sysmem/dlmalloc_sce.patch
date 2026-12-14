@@ -1,14 +1,12 @@
 --- malloc.c
 +++ malloc.c
-@@ -1,3 +1,62 @@
+@@ -1,3 +1,60 @@
 +/* SCE: sysmem's kernel heap (dlmalloc/malloc.c); pristine upstream is kept in contrib. */
 +#include <stddef.h>
 +#include <stdint.h>
 +#include <scetypes.h>
 +#include <fw.h>
 +#include <kernel/sysmem/debug.h>
-+#undef __FILE_NAME__
-+#define __FILE_NAME__ "dlmalloc/malloc.c"
 +extern void *memset(void *, int, SceSize);
 +extern void *memcpy(void *, const void *, SceSize);
 +extern int SceDebugForDriver_391B74B7(const char *fmt, ...);

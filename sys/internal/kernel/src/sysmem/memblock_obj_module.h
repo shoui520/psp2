@@ -7,15 +7,6 @@
 
 #include "sysmem_internal.h"
 
-/* Sony's records name this header; heap.c includes it from dlmalloc/ */
-#ifndef MEMBLOCK_OBJ_MODULE_FILE
-#define MEMBLOCK_OBJ_MODULE_FILE	"memblock_obj_module.h"
-#endif
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ MEMBLOCK_OBJ_MODULE_FILE
-
 #define MEMBLOCK_FLAG_NAMED		0x80
 
 /* MemBlockObject.attr */
@@ -118,10 +109,13 @@ MEMBLOCK_OBJ_MODULE_INLINE void MemBlockSetNameRaw(MemBlockObject *block, const 
 
 #endif
 
-#if SYSMEM_NSKBL
+static inline void MemBlockAssertNameNonNullRaw(const char *name)
+{
+	SCE_DBG_ASSERT_LEVEL_FUNC(1, name != NULL, 653, "MemBlockSetNameRaw");
+}
+
 /*
- * name unknown: MemBlockSetNameRaw as NSKBL's partition.c inlines it for a
- * name from SysmemAllocName, without the NULL branch (one record for all).
+ * name unknown: MemBlockSetNameRaw without the NULL branch (one record for all).
  */
 static inline void MemBlockSetNameNonNullRaw(MemBlockObject *block, const char *name)
 {
@@ -129,7 +123,6 @@ static inline void MemBlockSetNameNonNullRaw(MemBlockObject *block, const char *
 	block->name = name;
 	block->flags |= MEMBLOCK_FLAG_NAMED;
 }
-#endif
 
 /* GUIDApplyWithClass: result = func(object, argument), under the GUID lock */
 typedef struct GUIDApplyArgs {
@@ -378,7 +371,28 @@ static __attribute__((noinline)) void MemBlockSetVirPageRaw(MemBlockObject *bloc
 	block->virPages = vp;
 }
 
-#pragma pop_macro("__FILE_NAME__")
+static inline void MemBlockOptWarnBaseInfoRaw(SceUInt32 status)
+{
+	SCE_DBG_PRINTF_FUNC(0xb, 1025, "MemBlockOptSetBaseInfoRaw", "status=0x%08x\n", status);
+}
+
+static inline void MemBlockOptWarnClientInfoRaw(SceUInt32 flags)
+{
+	SCE_DBG_PRINTF_FUNC(0xb, 1052, "MemBlockOptGetClientInfo", "Warning:status=0x%08x\n", flags);
+}
+
+static inline void MemBlockOptAssertSetClientInfoRaw(const MemBlockObject *block)
+{
+	SCE_DBG_ASSERT_CHECK_FUNC((block->flags & MEMBLOCK_OPT_MASK) == 0, 1063,
+				  "MemBlockOptSetClientInfoRaw");
+}
+
+static inline void MemBlockOptSetUserMapInfoRaw(MemBlockObject *block, void *info)
+{
+	SCE_DBG_ASSERT_CHECK((block->flags & MEMBLOCK_OPT_MASK) == 0, 1005);
+	block->opt = (SceUInt32)info;
+	block->flags = (block->flags & ~MEMBLOCK_OPT_MASK) | MEMBLOCK_OPT_USER_MAP;
+}
 
 /* memblock_obj.c */
 uintptr_t MemBlockGetVBase(MemBlockObject *block);

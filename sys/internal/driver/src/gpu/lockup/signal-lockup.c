@@ -12,8 +12,6 @@
 #include <graphics/gxm/lockup.h>
 #include <graphics/gxm/sce_ddk_port.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/lockup/signal-lockup.c"
 
 int signalMutex = -1;
 int signalCond = -1;

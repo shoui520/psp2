@@ -21,11 +21,14 @@ sysmem_prepare_patched(
 	"${sysmem_dir}/strlcpy_sce.patch"
 	"${CMAKE_CURRENT_BINARY_DIR}/strlcpy-sce.c")
 # the kernel heap's dlmalloc/malloc.c
-set(sysmem_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc-sce.c")
+set(sysmem_dlmalloc_source "${CMAKE_CURRENT_BINARY_DIR}/dlmalloc/malloc.c")
 sysmem_prepare_patched(
 	"${sysmem_dir}/../../../../../contrib/dlmalloc-2.8.4/malloc.c"
 	"${sysmem_dir}/dlmalloc_sce.patch"
 	"${sysmem_dlmalloc_source}")
+set_property(SOURCE "${sysmem_dlmalloc_source}" APPEND PROPERTY COMPILE_DEFINITIONS
+	"PSP2_COMPILE_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+	"PSP2_COMPILE_SRC=dlmalloc/malloc.c")
 
 if(FW STREQUAL "4.000.000-DEBUG")
 	set(sysmem_des_key_data ${sysmem_dir}/des_key_data_400.c)

@@ -9,14 +9,7 @@
 #define MEMBLOCK_OBJ_MODULE_CALL
 #include "memblock_obj_module.h"
 #include "memblock/status_module.h"
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "vslot_module.h"
 #include "vslot_module.h"
-#pragma pop_macro("__FILE_NAME__")
-
-#undef __FILE_NAME__
-#define __FILE_NAME__ "vslot.c"
 
 #define VSLOT_TYPE_16K_MXUU		0x12201000	/* FIFO 0 */
 #define VSLOT_MAX_SIZE			0x2000
@@ -65,15 +58,8 @@ SYSMEM_DEBUG_LOCAL int VSlotFIFOPush(SceUInt32 type, MemBlockObject *slot, int i
 		int assertLevel = sceKernelGetAssertLevel();
 
 		tail = fifo->tail;
-		if (assertLevel > 0) {
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "vslot_module.h"
-			SceDebugForDriver_FD753E7A(1, VSlotIsVSlot(tail),
-					      SCE_DBGINFO_FUNC(196, "VSlotSetNextRaw"),
-					      __builtin_return_address(0));
-#pragma pop_macro("__FILE_NAME__")
-		}
+		if (assertLevel > 0)
+			VSlotAssertSetNextRaw(tail);
 #else
 		tail = fifo->tail;
 #endif
@@ -333,9 +319,5 @@ int VSlotModuleStart(void)
 
 #if defined(SYSMEM_TZS) && FW_IS_400
 /* 4.00's secure link keeps this record of vslot_module.h without the code */
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "vslot_module.h"
-SCE_DBGINFO_DEFINE_ORPHAN(vslotSetNextRawRecord196, 196, "VSlotSetNextRaw");
-#pragma pop_macro("__FILE_NAME__")
+SCE_DBGINFO_DEFINE_ORPHAN_FILE(vslotSetNextRawRecord196, "vslot_module.h", 196, "VSlotSetNextRaw");
 #endif

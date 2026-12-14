@@ -1,6 +1,4 @@
 /* WLAN DCM family; this opening hook has no source-name debug record. */
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../robin/wlan/wlan_dcm.c"
 #include <kernel/sysmem/debug.h>
 #include <kernel/sysmem/sysmem.h>
 #include <driver/sdif.h>

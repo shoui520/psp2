@@ -60,5 +60,22 @@ set_source_files_properties(
 # aliasing (fields reloaded after every store), as gpucoredump_es4
 target_compile_options(os0_kd_bootimage_gpu_es4 PRIVATE -Os -fno-strict-aliasing)
 
+# Shared GPU sources compiled from srvkm's 4-deep dir with Sony's relative path so native __FILE__ matches
+foreach(gpu_src IN ITEMS
+	lockup/signal-lockup.c
+	memory/hostmem.c
+	memory/memorycontext.c
+	memory/heap.c
+	memory/mmu.c
+	memory/blockmgr.c
+	misc/waitmodobj.c
+	lockup/registerdump.c
+	lockup/registerdump_analysis.c
+)
+	set_property(SOURCE "../../gpu/${gpu_src}" APPEND PROPERTY COMPILE_DEFINITIONS
+		"PSP2_COMPILE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+		"PSP2_COMPILE_SRC=../../../../driver/src/gpu/${gpu_src}")
+endforeach()
+
 include(${CMAKE_CURRENT_LIST_DIR}/../../gpu/sgx_ddk.cmake)
 target_include_directories(os0_kd_bootimage_gpu_es4 PRIVATE ${PSP2_SGX_DDK_INCLUDE_DIRS})

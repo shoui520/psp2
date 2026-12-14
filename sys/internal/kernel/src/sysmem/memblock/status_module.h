@@ -7,10 +7,6 @@
 
 #include "../memblock_obj_module.h"
 
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock/status_module.h"
-
 #define MEMBLOCK_STATUS_MASK		0x1f
 #define MEMBLOCK_STATE_FREE		0x01
 #define MEMBLOCK_STATE_VIR_ALLOC	0x02	/* VA: an address range */
@@ -132,4 +128,14 @@ static inline void MemBlockL2PageTableSetFreeRaw(MemBlockObject *block, SceUInt3
 	block->flags |= quarter;
 }
 
-#pragma pop_macro("__FILE_NAME__")
+static inline int MemBlockL2PageTableCheckFreeRaw(const MemBlockObject *block, SceUInt32 quarter)
+{
+	SCE_DBG_ASSERT_FUNC(quarter, 632, "MemBlockL2PageTableCheckFreeRaw");
+	return (block->flags & quarter) != 0;
+}
+
+static inline void MemBlockL2PageTableClearFreeRaw(MemBlockObject *block, SceUInt32 quarter)
+{
+	SCE_DBG_ASSERT_FUNC(quarter, 597, "MemBlockL2PageTableClearFreeRaw");
+	block->flags &= ~quarter;
+}

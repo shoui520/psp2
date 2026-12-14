@@ -22,19 +22,16 @@
 #include <kernel/excpmgr_cpu.h>
 
 /*
- * Sony's source file for the debug records below is excpmgr.c, the file every
- * includer is; restored at the end of this header.
+ * Sony's source file for the debug records below is excpmgr.c (__BASE_FILE__ of
+ * every includer: excpmgr.c and tzs/excpmgr.c); restored at the end of this header.
  */
-#pragma push_macro("__FILE_NAME__")
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wbuiltin-macro-redefined"
-#undef __FILE_NAME__
-#define __FILE_NAME__ "excpmgr.c"
-#pragma GCC diagnostic pop
+#pragma push_macro("SCE_DBGINFO_FILE")
+#undef SCE_DBGINFO_FILE
+#define SCE_DBGINFO_FILE __BASE_FILE__
 
 #include "excpmgr_handler_cpu.h"
 #include "excpmgr_handler_register.h"
 #include "excpmgr_handler_report.h"
 #include "excpmgr_handler_default.h"
 
-#pragma pop_macro("__FILE_NAME__")
+#pragma pop_macro("SCE_DBGINFO_FILE")

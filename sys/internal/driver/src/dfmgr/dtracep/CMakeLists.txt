@@ -16,8 +16,16 @@ set(dtrace_cddl_sources
 	"${dtrace_cddl}/driver/src/dfmgr/dtracep/dtrace/cddl/taskq.c")
 foreach(src IN LISTS dtrace_cddl_sources)
 	string(REPLACE "${CMAKE_CURRENT_BINARY_DIR}/" "" name "${src}")
-	string(REGEX REPLACE ".*/driver/src/dfmgr/dtracep/" "" name "${name}")
-	set_property(SOURCE "${src}" APPEND PROPERTY COMPILE_DEFINITIONS "__FILE_NAME__=\"${name}\"")
+	if(src MATCHES "^${CMAKE_CURRENT_BINARY_DIR}/")
+		set_property(SOURCE "${src}" APPEND PROPERTY COMPILE_DEFINITIONS
+			"PSP2_COMPILE_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+			"PSP2_COMPILE_SRC=${name}")
+	else()
+		string(REGEX REPLACE ".*/driver/src/dfmgr/dtracep/" "" name "${name}")
+		set_property(SOURCE "${src}" APPEND PROPERTY COMPILE_DEFINITIONS
+			"PSP2_COMPILE_DIR=${dtrace_cddl}/driver/src/dfmgr/dtracep"
+			"PSP2_COMPILE_SRC=${name}")
+	endif()
 endforeach()
 
 # xnu's blist.c and qsort.c (contrib/xnu-1456.1.26), with Sony's changes as patches in
@@ -45,7 +53,8 @@ set(dtrace_bsd_sources "${dtrace_bsd_out}/blist.c" "${dtrace_bsd_out}/qsort.c")
 foreach(src IN LISTS dtrace_bsd_sources)
 	get_filename_component(name "${src}" NAME)
 	set_property(SOURCE "${src}" APPEND PROPERTY COMPILE_DEFINITIONS
-		"__FILE_NAME__=\"dtrace/bsd/${name}\"")
+		"PSP2_COMPILE_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+		"PSP2_COMPILE_SRC=dtrace/bsd/${name}")
 endforeach()
 
 psp2_module(os0_kd_deci4p_dtracep KIND kernel COMPILER gcc48 SOURCES

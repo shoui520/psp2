@@ -26,7 +26,7 @@ __attribute__((section(".sce_dbginfo"), used)) = {
 
 static const SceKernelDebugInfoSource s_openCondDebugSource
 __attribute__((section(SCE_DBGSRC_SECTION), used)) = {
-	&s_openCondDebugInfo, __FILE_NAME__, 484, "sceKernelOpenCond",
+	&s_openCondDebugInfo, __FILE__, 484, "sceKernelOpenCond",
 };
 #endif
 

@@ -1963,14 +1963,8 @@ static inline int UIDEntrySetCNOA(UIDEntry *entry, SceClass *cls, const char *na
 				int assertLevel = sceKernelGetAssertLevel();
 
 				blockName = entry->name;
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
 				if (assertLevel > 0)
-					SceDebugForDriver_FD753E7A(1, blockName != NULL,
-						SCE_DBGINFO_FUNC(653, "MemBlockSetNameRaw"),
-						__builtin_return_address(0));
-#pragma pop_macro("__FILE_NAME__")
+					MemBlockAssertNameNonNullRaw(blockName);
 #else
 				blockName = entry->name;
 #endif

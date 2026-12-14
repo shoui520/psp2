@@ -30,12 +30,9 @@
 #include <kernel/ssx_firewall_regs.h>
 #include <kernel/timer_regs.h>
 
-#pragma push_macro("__FILE_NAME__")
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wbuiltin-macro-redefined"
-#undef __FILE_NAME__
-#define __FILE_NAME__ "buserror_es3.c"
-#pragma GCC diagnostic pop
+#pragma push_macro("SCE_DBGINFO_FILE")
+#undef SCE_DBGINFO_FILE
+#define SCE_DBGINFO_FILE __BASE_FILE__
 
 /* release builds keep the tables but not their names */
 #if FW_DEBUG
@@ -1062,4 +1059,4 @@ static inline int __attribute__((always_inline, unused)) FormatBusErrorInfo_ES3(
 
 #endif /* SCE_BUSERROR_TABLES_ONLY */
 
-#pragma pop_macro("__FILE_NAME__")
+#pragma pop_macro("SCE_DBGINFO_FILE")

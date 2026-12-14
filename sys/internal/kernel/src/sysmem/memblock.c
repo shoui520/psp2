@@ -9,17 +9,10 @@
 #include <kernel/sysmem/uid_guid.h>
 #include <kernel/sysmem/dipsw.h>
 #include <kernel/sysmem/sysroot.h>
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
 #include "memblock_obj_module.h"
-#pragma pop_macro("__FILE_NAME__")
 #include "memblock/status_module.h"
 #include <kernel/sysmem/sysclib.h>
 #include <kernel/dmacmgr.h>
-
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock.c"
 
 /* address_space.c, sysroot, uid.c, user_copy.c, phymem.c, memblock_db.c, memblock_obj.c */
 
@@ -662,22 +655,16 @@ int VARangeToPAVectorForPID(SceUID pid, uint32_t mode, const SceKernelPARange *r
 }
 #endif
 
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
-
 #if !SYSMEM_NSKBL
 /* name from the record: pid leaves the block's clients */
 __attribute__((noinline)) void MemBlockOptGetClientInfo(MemBlockObject *block, SceUID pid)
 {
 	if ((block->flags & MEMBLOCK_OPT_MASK) != MEMBLOCK_OPT_CLIENT_INFO)
-		SCE_DBG_PRINTF(0xb, 1052, "Warning:status=0x%08x\n", block->flags);
+		MemBlockOptWarnClientInfoRaw(block->flags);
 	if (block->opt != 0)
 		MemBlockClientInfoRemoveGUID((MemBlockClientInfo *)block->opt, pid);
 }
 #endif
-
-#pragma pop_macro("__FILE_NAME__")
 
 /* name unknown: the block a mirror shares, and its base info */
 int MemBlockOptGetBase(MemBlockObject *block, MemBlockObject **base, void **info)
@@ -1590,21 +1577,6 @@ typedef struct UserMapInfo {
 	SceSize size;
 	SceUInt32 noLock;		/* the range needed no lock (kernel memory) */
 } UserMapInfo;
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
-
-#if !SYSMEM_NSKBL
-static inline void MemBlockOptSetUserMapInfoRaw(MemBlockObject *block, UserMapInfo *info)
-{
-	SCE_DBG_ASSERT_CHECK((block->flags & MEMBLOCK_OPT_MASK) == 0, 1005);
-	block->opt = (SceUInt32)info;
-	block->flags = (block->flags & ~MEMBLOCK_OPT_MASK) | MEMBLOCK_OPT_USER_MAP;
-}
-#endif
-
-#pragma pop_macro("__FILE_NAME__")
 
 #define USER_MAP_FLAGS_VALID		0x11
 #define USER_MAP_SHARED			0x11	/* PLACEHOLDER: name */
@@ -2790,10 +2762,6 @@ int SceSysmemForKernel_F57A97A0(MemBlockDebugCallbacks *callbacks)
 }
 #endif
 
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
-
 #define MEMBLOCK_CLIENT_PIDS		0x20
 
 #if !SYSMEM_NSKBL
@@ -2821,8 +2789,7 @@ int MemBlockOptSetClientInfoRaw(MemBlockObject *block, const SceKernelAllocMemBl
 			*slot++ = -1;
 		info->count = 0;
 	}
-	SCE_DBG_ASSERT_CHECK_FUNC((block->flags & MEMBLOCK_OPT_MASK) == 0, 1063,
-				  "MemBlockOptSetClientInfoRaw");
+	MemBlockOptAssertSetClientInfoRaw(block);
 	flags = block->flags;
 	block->opt = (SceUInt32)info;
 	block->flags = (flags & ~MEMBLOCK_OPT_MASK) | MEMBLOCK_OPT_CLIENT_INFO;
@@ -2834,8 +2801,6 @@ int MemBlockOptSetClientInfoRaw(MemBlockObject *block, const SceKernelAllocMemBl
 	return 0;
 }
 #endif
-
-#pragma pop_macro("__FILE_NAME__")
 
 #define MEMBLOCK_GUID_ATTR		0x30000
 #define MEMBLOCK_GUID_ATTR_CLIENT	0x3c000	/* PLACEHOLDER: what the 0xc000 grants */

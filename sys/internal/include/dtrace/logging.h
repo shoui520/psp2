@@ -18,7 +18,7 @@
 
 #define DTRACE_LOG_AT(_line, _kind, _fmt, ...) {				\
 	SceDebugForDriver_391B74B7(DTRACE_LOG_PREFIX _kind _fmt " [%s:%d]\n",	\
-				   ##__VA_ARGS__, __FILE_NAME__, (_line));	\
+				   ##__VA_ARGS__, __FILE__, (_line));	\
 }
 
 #define DTRACE_LOG_ERROR_AT(_line, _fmt, ...)					\

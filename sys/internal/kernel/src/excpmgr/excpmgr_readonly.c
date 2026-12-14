@@ -1,13 +1,8 @@
 /* The first interleaved exception descriptor/table group in Sony's order. */
 #define SCE_DBGINFO_SECTION ".rodata"
+#define SCE_DBGINFO_FILE g_excpmgrFileName
 #include "excpmgr.h"
 #include "excpmgr_readonly.h"
-
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wbuiltin-macro-redefined"
-#undef __FILE_NAME__
-#define __FILE_NAME__ g_excpmgrFileName
-#pragma GCC diagnostic pop
 
 #if FW_DEBUG
 #include "excpmgr_debug_events.h"

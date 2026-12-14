@@ -80,14 +80,20 @@ typedef struct SceKernelDebugInfoSource {
 	const char *func;
 } SceKernelDebugInfoSource;
 
+#ifndef SCE_DBGINFO_FILE
+#define SCE_DBGINFO_FILE	__FILE__
+#endif
+
 #if FW_DEBUG && defined(__cplusplus)
 /* g++ 4.8 takes no designators that skip fields */
-#define SCE_DBGINFO_FIELDS(_line, _func)	0, 0, 0, __FILE_NAME__, (_line), (_func),
+#define SCE_DBGINFO_FIELDS_FILE(_file, _line, _func)	0, 0, 0, (_file), (_line), (_func),
 #elif FW_DEBUG
-#define SCE_DBGINFO_FIELDS(_line, _func)	.file = __FILE_NAME__, .line = (_line), .func = (_func),
+#define SCE_DBGINFO_FIELDS_FILE(_file, _line, _func)	.file = (_file), .line = (_line), .func = (_func),
 #else
-#define SCE_DBGINFO_FIELDS(_line, _func)	/* release: hashes only */
+#define SCE_DBGINFO_FIELDS_FILE(_file, _line, _func)	/* release: hashes only */
 #endif
+
+#define SCE_DBGINFO_FIELDS(_line, _func)	SCE_DBGINFO_FIELDS_FILE(SCE_DBGINFO_FILE, _line, _func)
 
 /* section flags "" (non-alloc): the rest of the directive is an ARM comment */
 #define SCE_DBGSRC_SECTION	".debug_sce_dbgsrc,\"\",%progbits @"
@@ -104,15 +110,18 @@ typedef struct SceKernelDebugInfoSource {
 #endif
 
 /* Named records allow a module to retain its original readonly-data order. */
-#define SCE_DBGINFO_DEFINE(_storage, _name, _line, _func)		\
+#define SCE_DBGINFO_DEFINE_FILE(_storage, _name, _file, _line, _func)	\
 	_storage const SceKernelDebugInfo _name			\
 	__attribute__((section(SCE_DBGINFO_SECTION), used)) = {	\
-		SCE_DBGINFO_FIELDS(_line, _func)			\
+		SCE_DBGINFO_FIELDS_FILE(_file, _line, _func)		\
 	};								\
 	static const SceKernelDebugInfoSource _name##Source		\
 	__attribute__((section(SCE_DBGSRC_SECTION), used)) = {		\
-		&_name, __FILE_NAME__, (_line), (_func),			\
+		&_name, (_file), (_line), (_func),			\
 	}
+
+#define SCE_DBGINFO_DEFINE(_storage, _name, _line, _func)		\
+	SCE_DBGINFO_DEFINE_FILE(_storage, _name, SCE_DBGINFO_FILE, _line, _func)
 
 /*
  * A record Sony's link kept although no code of the image refers to it (its function
@@ -123,15 +132,18 @@ typedef struct SceKernelDebugInfoSource {
 #else
 #define SCE_DBGINFO_ORPHAN_SECTION	SCE_DBGINFO_SECTION
 #endif
-#define SCE_DBGINFO_DEFINE_ORPHAN(_name, _line, _func)			\
+#define SCE_DBGINFO_DEFINE_ORPHAN_FILE(_name, _file, _line, _func)	\
 	static const SceKernelDebugInfo _name				\
 	__attribute__((section(SCE_DBGINFO_ORPHAN_SECTION), used)) = {	\
-		SCE_DBGINFO_FIELDS(_line, _func)			\
+		SCE_DBGINFO_FIELDS_FILE(_file, _line, _func)		\
 	};								\
 	static const SceKernelDebugInfoSource _name##Source		\
 	__attribute__((section(SCE_DBGSRC_SECTION), used)) = {		\
-		&_name, __FILE_NAME__, (_line), (_func),			\
+		&_name, (_file), (_line), (_func),			\
 	}
+
+#define SCE_DBGINFO_DEFINE_ORPHAN(_name, _line, _func)			\
+	SCE_DBGINFO_DEFINE_ORPHAN_FILE(_name, SCE_DBGINFO_FILE, _line, _func)
 
 /* _func: Sony's source function, including calls from an inlined helper. */
 #define SCE_DBGINFO_LOCAL(_line, _func) ({				\

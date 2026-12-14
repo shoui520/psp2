@@ -156,8 +156,6 @@ static const unsigned masterDirectoryRegisters[8] = {
 	EUR_CR_BIF_DIR_LIST_BASE7 + SGX_REG_BANK_SIZE,
 };
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../../driver/src/gpu/lockup/registerdump.c"
 
 PVRSRV_DEVICE_NODE *GetGpuDeviceNode(void);
 /* The existing module import uses the user spelling for driver NID 0A750DEE. */

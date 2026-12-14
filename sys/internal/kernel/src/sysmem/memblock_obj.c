@@ -3,15 +3,11 @@
  * the rest of the file is still in sysmem.c's stubs.
  */
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
 #define MEMBLOCK_OBJ_MODULE_EXTERN
 #include <kernel/sysmem/cp15.h>
 #include <kernel/sysmem/sysroot.h>
 #include "memblock_obj_module.h"
-
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj.c"
+#include "memblock/status_module.h"
 
 /* SceUIDMemBlockClass */
 static SceClass *s_memBlockClass;
@@ -95,9 +91,6 @@ int sceKernelGetMemBlockType(SceUID uid, unsigned int *type)
 }
 #endif
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
-
 /* name unknown */
 const char *MemBlockGetName(MemBlockObject *block)
 {
@@ -105,12 +98,8 @@ const char *MemBlockGetName(MemBlockObject *block)
 		return SceSysmemForDriver_E655852F(block->guid);
 	if (!(block->flags & MEMBLOCK_FLAG_NAMED))
 		return "SceNULL";
-	SCE_DBG_ASSERT_CHECK_FUNC(1, 316, "MemBlockGetNameRaw");
-	return block->name;
+	return MemBlockGetNameRaw(block);
 }
-
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj.c"
 
 /* name unknown: clears the block's fields after the object header */
 void MemBlockClearRaw(MemBlockObject *block)
@@ -442,10 +431,6 @@ static inline SceUInt32 MemBlockCurrentAsid(void)
 	return readContextId() & 0xff;
 }
 
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj.c"
-
 /* a new block's memory zeroed once, in its own address space */
 int MemBlockFill(MemBlockObject *block)
 {
@@ -490,8 +475,6 @@ cleared:
 	return 0;
 }
 
-#pragma pop_macro("__FILE_NAME__")
-
 /* name unknown: whether every quarter of an L2 page table block is free */
 int MemBlockL2PageTableIsAllFree(const MemBlockObject *block)
 {
@@ -502,34 +485,6 @@ int MemBlockL2PageTableIsAllFree(const MemBlockObject *block)
 		return l2pt;
 	return (flags & MEMBLOCK_L2PT_FREE_MASK) == MEMBLOCK_L2PT_FREE_MASK;
 }
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock/status_module.h"
-
-static inline int MemBlockL2PageTableCheckFreeRaw(const MemBlockObject *block, SceUInt32 quarter)
-{
-	SCE_DBG_ASSERT_FUNC(quarter, 632, "MemBlockL2PageTableCheckFreeRaw");
-	return (block->flags & quarter) != 0;
-}
-
-#pragma pop_macro("__FILE_NAME__")
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock/status_module.h"
-
-static inline void MemBlockL2PageTableClearFreeRaw(MemBlockObject *block, SceUInt32 quarter)
-{
-	SCE_DBG_ASSERT_FUNC(quarter, 597, "MemBlockL2PageTableClearFreeRaw");
-	block->flags &= ~quarter;
-}
-
-#pragma pop_macro("__FILE_NAME__")
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj.c"
 
 /* the free quarters of an L2 page table block */
 int MemBlockL2PageTableFreeCount(const MemBlockObject *block)
@@ -552,12 +507,6 @@ int MemBlockL2PageTableFreeCount(const MemBlockObject *block)
 		count++;
 	return count;
 }
-
-#pragma pop_macro("__FILE_NAME__")
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj.c"
 
 /* the lowest free quarter taken: its flag, virtual and physical address */
 int MemBlockL2PageTableAllocFreeArea(MemBlockObject *block, SceUInt32 *quarter, uintptr_t *va,
@@ -621,8 +570,6 @@ int MemBlockL2PageTableAllocFreeArea(MemBlockObject *block, SceUInt32 *quarter, 
 	*pa = pbase;
 	return ret;
 }
-
-#pragma pop_macro("__FILE_NAME__")
 
 /* name unknown: the map reference count */
 SceUInt16 MemBlockGetMapRef(MemBlockObject *block)
@@ -784,12 +731,7 @@ int MemBlockSetBaseInfo(SceUID uid, void *info)
 		baseBlock->flags = status;
 		baseBlock->opt = 0;
 	} else if ((status & MEMBLOCK_OPT_MASK) != 0) {
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj_module.h"
-		SCE_DBG_PRINTF_FUNC(0xb, 1025, "MemBlockOptSetBaseInfoRaw", "status=0x%08x\n",
-				    status);
-#pragma pop_macro("__FILE_NAME__")
+		MemBlockOptWarnBaseInfoRaw(status);
 		status = baseBlock->flags;
 	}
 	baseBlock->flags = (status & ~MEMBLOCK_OPT_MASK) | MEMBLOCK_OPT_BASE_INFO;
@@ -799,10 +741,6 @@ int MemBlockSetBaseInfo(SceUID uid, void *info)
 	return 0;
 }
 #endif
-
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "memblock_obj.c"
 
 int sceKernelGetMemBlockAllocMapSize(SceUID uid, SceSize *size)
 {
@@ -819,8 +757,6 @@ int sceKernelGetMemBlockAllocMapSize(SceUID uid, SceSize *size)
 	*size = MemBlockGetAllocMapSize(block);
 	return 0;
 }
-
-#pragma pop_macro("__FILE_NAME__")
 
 #if !SYSMEM_NSKBL
 /* name unknown: physical pages for the block of uid */

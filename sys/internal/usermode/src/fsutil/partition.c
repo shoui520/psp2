@@ -9,8 +9,6 @@
 #include "partition.h"
 
 /* Sony's debug records retain the source path rather than its basename. */
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../../../usermode/src/fsutil/partition.c"
 
 typedef struct AppmgrPartitionConf {
 	uint8_t code;

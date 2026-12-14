@@ -7,10 +7,6 @@
 
 #include "memblock_obj_module.h"
 
-#pragma push_macro("__FILE_NAME__")
-#undef __FILE_NAME__
-#define __FILE_NAME__ "vslot_module.h"
-
 #define VSLOT_TYPE_FLAG			0x10000000
 
 /* what a slot maps: a process's pages */
@@ -62,13 +58,16 @@ static inline MemBlockObject *VSlotGetNextRaw(MemBlockObject *block)
 	return block->vslotNext;
 }
 
+static inline void VSlotAssertSetNextRaw(const MemBlockObject *block)
+{
+	SCE_DBG_ASSERT_LEVEL_FUNC(1, VSlotIsVSlot(block), 196, "VSlotSetNextRaw");
+}
+
 static inline void VSlotSetNextRaw(MemBlockObject *block, MemBlockObject *next)
 {
 	SCE_DBG_ASSERT_CHECK_FUNC(VSlotIsVSlot(block), 196, "VSlotSetNextRaw");
 	block->vslotNext = next;
 }
-
-#pragma pop_macro("__FILE_NAME__")
 
 /* vslot.c */
 int VSlotModuleStart(void);

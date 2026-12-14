@@ -4,13 +4,6 @@
 #include "excpmgr_readonly.h"
 #include <kernel/sysmem/compiler.h>
 
-/* Shared definition groups retain Sony's original diagnostic source name. */
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wbuiltin-macro-redefined"
-#undef __FILE_NAME__
-#define __FILE_NAME__ "excpmgr.c"
-#pragma GCC diagnostic pop
-
 /* GCC emits these zero-initialized definitions in reverse declaration order. */
 #if EXCPMGR_NSKBL
 /* the boot loader's: no VM window */

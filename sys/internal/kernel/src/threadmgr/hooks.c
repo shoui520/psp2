@@ -7,9 +7,6 @@
 #include <kernel/sysmem/cpu.h>
 #include <kernel/sysmem/debug.h>
 
-#undef __FILE_NAME__
-#define __FILE_NAME__ "threadmgr.c"
-
 struct ThreadmgrRuntime s_threadmgrRuntime;
 
 struct SceKernelThreadmgrPrivate *SceThreadmgrForKernel_19440C83(void)

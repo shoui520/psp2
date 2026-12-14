@@ -1,5 +1,3 @@
-#undef __FILE_NAME__
-#define __FILE_NAME__ "../robin/wlan/wlan_robin.c"
 #include "../../wlanbt/wlanbt_internal.h"
 #include "../../wlanbt/wlan_util.h"
 #include <kernel/sysmem/debug.h>
