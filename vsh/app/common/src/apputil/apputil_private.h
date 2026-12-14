@@ -161,14 +161,6 @@ typedef struct SceAppUtilUserDefinedParam {
 	SceChar8 arg[1000];
 } SceAppUtilUserDefinedParam;
 
-#define SCE_APPUTIL_WEBBROWSER_EVENT_TYPE_CALLBACK	1
-
-typedef struct SceAppUtilWebBrowserEventParam {
-	SceUInt32 type;				/* SCE_APPUTIL_WEBBROWSER_EVENT_TYPE_* */
-	SceChar8 param[SCE_APPUTIL_LIVEAREA_PARAM_MAX_SIZE];
-	SceChar8 reserved[32];
-} SceAppUtilWebBrowserEventParam;
-
 typedef struct SceAppUtilLaunchAppParam {
 	SceChar8 uri[960];
 	SceInt32 isTeleport;			/* from SDK 2.50: factor=TELEPORT */
