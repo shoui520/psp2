@@ -65,7 +65,7 @@ static inline uint32_t ReadRomRevEntryOff(const uint8_t *dicBytes, uint32_t idxB
 	return (uint32_t)(((int32_t)raw >> shift) & (0xFFFFFFFFu >> shift));
 }
 
-static inline int LookupRomCharCode(const uint8_t *charTbl, uint8_t count, uint8_t width,
+static inline int LookupRomCharCode(const uint8_t *charTbl, int16_t count, uint16_t width,
 			     uint8_t hiByte, uint8_t loByte)
 {
 	int lo = 0;
@@ -873,14 +873,14 @@ static int IwnnRomPredictProbe(uint8_t op, const uint8_t *prevLeaf, const uint8_
 	*outLeaf = NULL;
 	outSlot->prefixPos = 0;
 	if (remainBytes != 0) {
-		while (1) {
+		do {
 			uint8_t symByte;
 			if (charCount != 0) {
 				int code;
 				if (charWidth == 1u)
 					return -1;
-				code = LookupRomCharCode(charTbl, (uint8_t)charCount,
-							 (uint8_t)charWidth, cursor[0], cursor[1]);
+				code = LookupRomCharCode(charTbl, charCount, charWidth,
+							 cursor[0], cursor[1]);
 				if (code < 0)
 					return -1;
 				symByte = (uint8_t)code;
@@ -922,23 +922,23 @@ static int IwnnRomPredictProbe(uint8_t op, const uint8_t *prevLeaf, const uint8_
 				}
 			}
 			if (span <= (uint16_t)(symIdx + 1)) {
+				uint8_t hdr = curNode[0];
+				uint8_t hasChild = hdr & 0x40u;
 				symIdx = 0;
 				outSlot->trieStart = curNode;
 				lastMatched = curNode;
-				if (remainBytes == 0) {
+				if (remainBytes != 0) {
+					if (hasChild == 0)
+						return -1;
+				} else {
 					*outLeaf = curNode;
-					if ((curNode[0] & 0x40u) != 0) {
-						curNode += ReadTrieChildStep(curNode, childBits);
-						outSlot->trieNext = curNode;
-					} else {
-						outSlot->trieNext = curNode;
-					}
-					break;
 				}
-				if ((curNode[0] & 0x40u) == 0)
-					return -1;
-				curNode += ReadTrieChildStep(curNode, childBits);
-				outSlot->trieNext = curNode;
+				if (hasChild != 0) {
+					curNode += ReadTrieChildStep(curNode, childBits);
+					outSlot->trieNext = curNode;
+				} else {
+					outSlot->trieNext = curNode;
+				}
 			} else if (remainBytes == 0) {
 				if (op == 1u) {
 					outSlot->trieStart = curNode;
@@ -951,7 +951,7 @@ static int IwnnRomPredictProbe(uint8_t op, const uint8_t *prevLeaf, const uint8_
 			} else {
 				symIdx = (uint16_t)(symIdx + 1);
 			}
-		}
+		} while (remainBytes != 0);
 	}
 
 	if (*outLeaf == NULL)

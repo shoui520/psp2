@@ -129,7 +129,6 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 				SceUInt64 elapsed = now - m_lastTapTime;
 				if (elapsed < 300000ULL && code == m_lastTapCode &&
 				    (btn->m_desc.bits.attrFlags & 2U) != 0) {
-					m_doubleTapActive = true;
 					ImeUnitEvent dblEv;
 					dblEv.type = code;
 					dblEv.code = 0;
@@ -138,6 +137,7 @@ void ImeTouchTracker::HandleTouchEvent(ImeUnitEventListener *listener,
 					dblEv.state = 0;
 					dblEv.flags = 0;
 					listener->PushUnitEvent(&dblEv);
+					m_doubleTapActive = true;
 					portState->buttonCode = 0;
 				} else {
 					DispatchPress(listener, ev, code, 1);

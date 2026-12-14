@@ -292,7 +292,7 @@ static int FillLearnParam(struct IwnnClassState *state, struct IwnnLearnAddParam
 	}
 
 	if ((res->stem.depth & 0xF0u) == 0x10u && res->fzkFlagsLow == 0 && res->stem.dicData != NULL) {
-		if (GetResultDicType(res) == IWNN_DIC_TYPE_COMPRESSED) {
+		if (IwnnGetDicType(&res->stem) == IWNN_DIC_TYPE_COMPRESSED) {
 			uint8_t extraLen;
 			if (IwnnLearnDicGetScoreTime(state, &res->stem, &param->stemHinsi, &extraLen) != 0)
 				param->stemLen = (uint8_t)(param->stemLen + extraLen);
@@ -806,9 +806,6 @@ int ImeIwnnInitClass(struct IwnnClassWork *work, struct IwnnFilterConfig *param)
 	state->hdr.initStateA = 0;
 	state->hdr.initStateB = 0;
 	state->assocHistoryCount = 0;
-	ret = ImeIwnnSetFilterConfig(work, param);
-	if (ret < 0)
-		return ret;
 	IwnnResetClassSearchState(state);
 	IwnnResetMorphMode(state);
 	state->learnIterLocked = 0;
@@ -817,6 +814,9 @@ int ImeIwnnInitClass(struct IwnnClassWork *work, struct IwnnFilterConfig *param)
 	for (i = 0; i < 2; ++i)
 		state->candCharCount[i] = 0;
 	state->scoreTable = &g_iwnnDefaultScoreTable;
+	ret = ImeIwnnSetFilterConfig(work, param);
+	if (ret < 0)
+		return ret;
 	return 0;
 }
 

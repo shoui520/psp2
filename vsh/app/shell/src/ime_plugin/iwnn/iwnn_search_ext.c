@@ -1053,24 +1053,24 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 				}
 				if (recChars >= curPrefixLen) {
 					if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
-								  (uint32_t)(2 * (int16_t)curPrefixLen), &strPtr, 1) < 0)
+								  (uint16_t)(2u * curPrefixLen), &strPtr, 1) < 0)
 						return 0;
-					diff = (int16_t)sce_paf_memcmp(strPtr, curCand, 2u * curPrefixLen);
-					if (diff < 0)
-						lo = mid + 1u;
-					else
-						hi = mid - 1u;
+					diff = (int16_t)sce_paf_memcmp(strPtr, curCand, (uint16_t)(2u * curPrefixLen));
 				} else {
-					cmpBytes = (uint32_t)(2 * (int16_t)recChars);
+					cmpBytes = (uint32_t)(int16_t)(2 * (int16_t)recChars);
 					if (IwnnExtDicGetCachePtr(handle, 9u, strTblOff + ReadBe24Word(rec),
 								  cmpBytes, &strPtr, 1) < 0)
 						return 0;
-					diff = sce_paf_memcmp(strPtr, curCand, cmpBytes);
-					if (diff <= 0)
+					diff = (int16_t)sce_paf_memcmp(strPtr, curCand, cmpBytes);
+					if (diff == 0) {
 						lo = mid + 1u;
-					else
-						hi = mid - 1u;
+						continue;
+					}
 				}
+				if (diff < 0)
+					lo = mid + 1u;
+				else
+					hi = mid - 1u;
 			}
 		}
 
@@ -1142,10 +1142,10 @@ static int IwnnExtMatchCompound(struct IwnnDicFileHandle *handle, uint32_t entry
 
 			if (bestNextEntry == 0)
 				break;
-			if (segCount == 1u)
-				stem->addHeader = (void *)(uintptr_t)bestRelIdx;
-			else if (segCount >= 2u && segCount <= 5u)
-				stem->entryData[segCount - 2u] = bestRelIdx;
+			{
+				uint32_t *relSlots = (uint32_t *)(void *)&stem->addHeader;
+				relSlots[segCount - 1u] = bestRelIdx;
+			}
 			++segCount;
 			curEntry = bestNextEntry;
 			curPrefixLen = bestChars;
