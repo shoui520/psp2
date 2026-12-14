@@ -848,6 +848,8 @@ aesLastRoundDecrypt:
 	bfi	r0, r3, #24, #8
 	eors.w	r0, r0, ip
 	bx	lr
+	.short	0x0000
+	pop	{r4, r5, r6, pc}
 	.fnend
 	.size	aesLastRoundDecrypt, . - aesLastRoundDecrypt
 

@@ -177,14 +177,14 @@ int _sceDeflateMakeHuffmanFixcode(deflateInternalData_t *pW)
 unsigned int _sceDeflateMakeHuffmanTableLength(deflateInternalData_t *pW)
 {
 	signed char *tbl = pW->sym.len;
-	unsigned int *p0 = &pW->u.s.flags[1];
+	unsigned int *lengthFlags = &pW->u.s.flags[1];
 	unsigned int code = 0;
 	unsigned int k = 6;
 	int ii;
 	int j;
 
 	do {
-		unsigned int flags = *p0++;
+		unsigned int flags = *lengthFlags++;
 
 		if (flags) {
 			ii = 128 >> k;
@@ -202,7 +202,7 @@ unsigned int _sceDeflateMakeHuffmanTableLength(deflateInternalData_t *pW)
 				} while ((unsigned int)jj <= 127);
 				code += 1 << k;
 			} while (flags);
-			p0[-1] = flags;
+			lengthFlags[-1] = flags;
 		}
 	} while (k--);
 	return code;
@@ -215,7 +215,7 @@ unsigned int _sceDeflateMakeHuffmanTableLength(deflateInternalData_t *pW)
  */
 static inline int makeHuffmanTableDistance(deflateInternalData_t *pW)
 {
-	unsigned int *p0 = &pW->u.s.flags[0];
+	unsigned int *lengthFlags = &pW->u.s.flags[0];
 	unsigned int pos = 0;
 	unsigned int code = 0;
 	unsigned int i;
@@ -223,7 +223,7 @@ static inline int makeHuffmanTableDistance(deflateInternalData_t *pW)
 	for (i = 1; i < 16; i++) {
 		/* the first symbol of this length less its first code: 0 for the shortest */
 		unsigned int lendiff = pos - (code >> (15 - i));
-		unsigned int flags = *++p0;
+		unsigned int flags = *++lengthFlags;
 
 		while (flags) {
 			int j = __clz(flags);
