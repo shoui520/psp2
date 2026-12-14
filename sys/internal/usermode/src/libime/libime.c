@@ -27,14 +27,14 @@ void SceImeVsh_D3FE7CD8(void) __attribute__((noinline));
 void SceImeVsh_03D0D46F(void) __attribute__((noinline));
 int SceImeVsh_269FFDCF(ImeVshHandle *pHandle) __attribute__((noinline));
 int SceImeVsh_2765866F(ImeVshHandle *pHandle, const ImeVshParam *pParam) __attribute__((noinline));
-int SceImeVsh_3DA671DD(int a0, int a1, const short *pData) __attribute__((noinline));
+int SceImeVsh_3DA671DD(int firstWord, int secondWord, const short *pData) __attribute__((noinline));
 int SceImeVsh_443E963A(ImeVshHandle **ppHandle, const ImeVshParam *pParam) __attribute__((noinline));
-int SceImeVsh_4D7F8416(int a0, int a1, int a2, int a3) __attribute__((noinline));
+int SceImeVsh_4D7F8416(int firstWord, int secondWord, int thirdWord, int fourthWord) __attribute__((noinline));
 int SceImeVsh_684C4574(ImeVshHandle *pHandle, SceUInt32 index) __attribute__((noinline));
-int SceImeVsh_7EC113FA(int a0, int a1, void *pOut) __attribute__((noinline));
+int SceImeVsh_7EC113FA(int firstWord, int secondWord, void *pOut) __attribute__((noinline));
 int SceImeVsh_8BE1872C(ImeVshHandle *pHandle) __attribute__((noinline));
 int SceImeVsh_9AEEC1BD(ImeVshHandle *pHandle, const SceWChar16 *pText, SceUInt32 caretIndex) __attribute__((noinline));
-int SceImeVsh_A41DB14B(int a0, int a1, int a2, void *pOut) __attribute__((noinline));
+int SceImeVsh_A41DB14B(int firstWord, int secondWord, int thirdWord, void *pOut) __attribute__((noinline));
 int SceImeVsh_BE92A5B3(void) __attribute__((noinline));
 int SceImeVsh_DDBE0490(ImeVshHandle *pHandle) __attribute__((noinline));
 int SceImeVsh_F27C99D3(ImeVshHandle *pHandle, const SceUInt32 *pCaret) __attribute__((noinline));
@@ -264,24 +264,14 @@ int sceImeSetText(const SceWChar16 *pText, SceUInt32 length)
 	if (sceKernelLockLwMutex(&g_mutex, 1, NULL) >= 0) {
 		if (pText != NULL) {
 			if (g_ime.opened != 0) {
-				if (length != 0) {
-					p = pText;
-					i = 0;
-					while (1) {
-						if (*p == 10 || *p == 13 || (*p >= 0xD800 && *p <= 0xDFFF)) {
-							ret = SCE_IME_ERROR_INVALID_TEXT;
-							break;
-						}
-						if (*p != 0) {
-							i++;
-							p++;
-							if (i < length)
-								continue;
-						}
-						goto set;
+				ret = 0;
+				for (p = pText, i = 0; i < length && *p != 0; ++p, ++i) {
+					if (*p == 10 || *p == 13 || (*p >= 0xD800 && *p <= 0xDFFF)) {
+						ret = SCE_IME_ERROR_INVALID_TEXT;
+						break;
 					}
-				} else {
-set:
+				}
+				if (ret == 0) {
 					ImeCopyText(g_ime.pText, g_ime.maxTextLength, pText, length);
 					ImeCopyText(g_ime.pShadowText, g_ime.maxTextLength, g_ime.pText, length);
 					g_ime.preeditIndex = ImeTextLength(g_ime.pText, g_ime.maxTextLength);
@@ -406,6 +396,7 @@ int sceImeClose(void)
 static void ImeUpdatePreedit(void *arg, const ImeVshCall *pCall)
 {
 	SceImeEvent event;
+	SceWChar16 *pText;
 	const SceWChar16 *pPreedit;
 	SceUInt32 length;
 	SceUInt32 index;
@@ -416,6 +407,7 @@ static void ImeUpdatePreedit(void *arg, const ImeVshCall *pCall)
 	ImeInsertText(g_ime.pText, g_ime.textBufferLength, g_ime.preeditIndex, pPreedit);
 	g_ime.caretIndex = g_ime.preeditIndex + pCall->param.value[1];
 	length = ImeTextLength((const SceWChar16 *)pCall->param.value[0], IME_PREEDIT_LENGTH);
+	pText = g_ime.pText;
 	g_ime.preeditLength = length;
 	index = g_ime.preeditIndex;
 	caret = g_ime.caretIndex;
@@ -424,7 +416,7 @@ static void ImeUpdatePreedit(void *arg, const ImeVshCall *pCall)
 	event.param.text.preeditIndex = index;
 	event.param.text.preeditLength = length;
 	event.param.text.caretIndex = caret;
-	event.param.text.str = g_ime.pText;
+	event.param.text.str = pText;
 	event.param.text.editIndex = 0;
 	event.param.text.editLengthChange = 0;
 	g_ime.handler(arg, &event);
@@ -689,46 +681,19 @@ static void ImeHandleEvent(void *arg, const ImeVshCall *pCall)
 static inline SceUInt32 ImeTextLengthInline(const SceWChar16 *pText, SceUInt32 max)
 {
 	SceUInt32 length;
-	const SceWChar16 *p;
 
 	if (pText == NULL)
 		return 0;
-	length = 0;
-	if (max != 0) {
-		p = pText;
-		while (*p != 0) {
-			length++;
-			p++;
-			if (length >= max) {
-				length = max;
-				break;
-			}
-		}
-	} else {
-		length = max;
+	for (length = 0; length < max; length++, pText++) {
+		if (*pText == 0)
+			return length;
 	}
-	return length;
+	return max;
 }
 
 static SceUInt32 ImeTextLength(const SceWChar16 *pText, SceUInt32 max)
 {
-	SceUInt32 length;
-	const SceWChar16 *p;
-
-	if (pText == NULL)
-		return 0;
-	length = 0;
-	if (max != 0) {
-		for (p = pText; *p != 0; p++) {
-			if (++length >= max) {
-				length = max;
-				break;
-			}
-		}
-	} else {
-		length = max;
-	}
-	return length;
+	return ImeTextLengthInline(pText, max);
 }
 
 /* the text put into another at an index: the number of characters taken (as many as fit) */
@@ -879,11 +844,11 @@ static int ImeVshCheckParam(ImeOpenRequest *pOut, const ImeVshParam *pParam)
 	}
 	pOut->sdkVersion = sdkVersion;
 	for (i = 0; i < 2; i++) {
-		if (pParam->reserved1[0] != 0)
+		if (pParam->reservedBeforeVersion[0] != 0)
 			return SCE_IME_ERROR_INVALID_RESERVED;
 	}
 	for (i = 0; i < 12; i++) {
-		if (pParam->reserved2[0] != 0)
+		if (pParam->reservedAfterVersion[0] != 0)
 			return SCE_IME_ERROR_INVALID_RESERVED;
 	}
 	return 0;
@@ -1198,92 +1163,78 @@ int SceImeVsh_F4A4865B(ImeVshHandle *pHandle)
 	int ret;
 	int dispatch;
 
-	result = sceKernelLockLwMutex(&g_vshMutex, 1, NULL);
-	if (result < 0)
-		goto out;
-	if (g_vshOpened == 0) {
-		result = IME_VSH_ERROR_NOT_OPENED;
-		goto out;
-	}
-	if (pHandle == NULL) {
-		result = IME_VSH_ERROR_INVALID_HANDLE;
-		goto out;
-	}
-	if (!IME_VSH_ALLOWED(status)) {
+	do {
+		result = sceKernelLockLwMutex(&g_vshMutex, 1, NULL);
+		if (result < 0)
+			break;
+		if (g_vshOpened == 0) {
+			result = IME_VSH_ERROR_NOT_OPENED;
+			break;
+		}
+		if (pHandle == NULL) {
+			result = IME_VSH_ERROR_INVALID_HANDLE;
+			break;
+		}
+		if (!IME_VSH_ALLOWED(status)) {
+			result = 0;
+			break;
+		}
 		result = 0;
-		goto out;
-	}
-	result = 0;
-	sceClibMemset(&request, 0, sizeof(request));
-	request.sessionId = pHandle->sessionId;
-	ret = ImeVshCheckParam(&request, &pHandle->param);
-	if (ret < 0) {
-		result = ret;
-		goto out;
-	}
-	pClient = pHandle->pClient;
-	if (pHandle->dirty != 0) {
-		ret = pClient->pVtbl->invokeSyncMethod(pClient, IME_CMD_UPDATE, &pHandle->update,
-			sizeof(pHandle->update), &result, NULL, NULL, 0);
+		sceClibMemset(&request, 0, sizeof(request));
+		request.sessionId = pHandle->sessionId;
+		ret = ImeVshCheckParam(&request, &pHandle->param);
 		if (ret < 0) {
 			result = ret;
-			goto out;
+			break;
 		}
-		sceClibMemset(&pHandle->update, 0, sizeof(pHandle->update));
-		pHandle->dirty = 0;
 		pClient = pHandle->pClient;
-	}
-	count = 0;
-	if (pHandle->requestPending != 0) {
-		ret = pClient->pVtbl->tryGetResult(pClient, pHandle->requestId, &count, pHandle->events,
-			&outSize, sizeof(pHandle->events));
-		if (ret == IME_IPMI_ERROR_NOT_READY)
-			goto polled;
-		if (ret < 0) {
-			count = ret;
-			goto polled;
+		if (pHandle->dirty != 0) {
+			ret = pClient->pVtbl->invokeSyncMethod(pClient, IME_CMD_UPDATE, &pHandle->update,
+				sizeof(pHandle->update), &result, NULL, NULL, 0);
+			if (ret < 0) {
+				result = ret;
+				break;
+			}
+			sceClibMemset(&pHandle->update, 0, sizeof(pHandle->update));
+			pHandle->dirty = 0;
+			pClient = pHandle->pClient;
 		}
-		pHandle->requestPending = 0;
-	}
-	ret = pClient->pVtbl->invokeAsyncMethod(pClient, IME_CMD_POLL, &request, sizeof(request),
-		&pHandle->requestId, NULL);
-	if (ret < 0) {
-		ret = ret;
-		goto failed;
-	}
-	pHandle->requestPending = 1;
-polled:
-	ret = count;
-failed:
-	if (ret < 0) {
-		result = SCE_IME_ERROR_CONNECTION_FAILED;
-		goto out;
-	}
-	pHandle->numEvents = ret;
-	pEvent = pHandle->events;
-	if (ret > 0) {
-		while (1) {
-			ImeVshEvent *pCurrent;
-
-			if (g_vshOpened == 0)
-				goto out;
-			pCurrent = pEvent;
+		count = 0;
+		if (pHandle->requestPending != 0) {
+			ret = pClient->pVtbl->tryGetResult(pClient, pHandle->requestId, &count, pHandle->events,
+				&outSize, sizeof(pHandle->events));
+			if (ret >= 0)
+				pHandle->requestPending = 0;
+			else if (ret != IME_IPMI_ERROR_NOT_READY)
+				count = ret;
+		}
+		if (!pHandle->requestPending) {
+			ret = pClient->pVtbl->invokeAsyncMethod(pClient, IME_CMD_POLL, &request, sizeof(request),
+				&pHandle->requestId, NULL);
+			if (ret < 0)
+				count = ret;
+			else
+				pHandle->requestPending = 1;
+		}
+		if (count < 0) {
+			result = SCE_IME_ERROR_CONNECTION_FAILED;
+			break;
+		}
+		pHandle->numEvents = count;
+		pEvent = pHandle->events;
+		while (count > 0 && g_vshOpened != 0) {
+			ImeVshEvent *pCurrent = pEvent++;
 			dispatch = pHandle->skipToOpenEvent;
-			pHandle->numEvents = --ret;
-			pEvent++;
+			pHandle->numEvents = --count;
 			if (dispatch != 0) {
 				if (pCurrent->id != 0)
-					goto next;
+					continue;
 				pHandle->skipToOpenEvent = 0;
 			}
 			ImeVshDispatch(pHandle, pCurrent);
-			ret = pHandle->numEvents;
-next:
-			if (ret <= 0)
-				goto out;
+			count = pHandle->numEvents;
 		}
-	}
-out:
+	} while (0);
 	ret = result;
 	sceKernelUnlockLwMutex(&g_vshMutex, 1);
 	return ret;
@@ -1547,9 +1498,18 @@ int SceImeVsh_DDBE0490(ImeVshHandle *pHandle)
 	return ret;
 }
 
-int SceImeVsh_4D7F8416(int a0, int a1, int a2, int a3)
+static inline int ImeVshDisconnect(ImeIpmiClient *pClient)
 {
-	SceUInt32 request[6];
+	int ret = pClient->pVtbl->disconnect(pClient);
+
+	if (ret >= 0)
+		ret = pClient->pVtbl->destroy(pClient);
+	return ret;
+}
+
+int SceImeVsh_4D7F8416(int firstWord, int secondWord, int thirdWord, int fourthWord)
+{
+	SceUInt32 request[6] __attribute__((aligned(8)));
 	ImeIpmiClient *pClient;
 	int result;
 	int ret;
@@ -1558,29 +1518,29 @@ int SceImeVsh_4D7F8416(int a0, int a1, int a2, int a3)
 	ret = ImeVshConnect(&pClient, 2, 0);
 	if (ret >= 0) {
 		request[0] = 0;
-		request[2] = a0;
-		request[3] = a1;
-		request[4] = a2;
-		request[5] = a3;
+		request[4] = thirdWord;
+		request[5] = fourthWord;
+		request[2] = firstWord;
+		request[3] = secondWord;
 		error = pClient->pVtbl->invokeSyncMethod(pClient, 20, request, sizeof(request), &result, NULL, NULL, 0);
 		if (error >= 0)
 			error = result;
 		ret = 0;
 		if (error < 0)
 			ret = error;
-		error = pClient->pVtbl->disconnect(pClient);
-		if (error < 0 || (error = pClient->pVtbl->destroy(pClient)) < 0)
+		error = ImeVshDisconnect(pClient);
+		if (error < 0)
 			ret = error;
 	}
 	return ret;
 }
 
-int SceImeVsh_A41DB14B(int a0, int a1, int a2, void *pOut)
+int SceImeVsh_A41DB14B(int firstWord, int secondWord, int thirdWord, void *pOut)
 {
-	SceUInt32 request[6];
+	SceUInt32 request[6] __attribute__((aligned(8)));
 	ImeIpmiClient *pClient;
-	SceSize outSize;
 	int result;
+	SceSize outSize;
 	int ret;
 	int error;
 
@@ -1588,9 +1548,9 @@ int SceImeVsh_A41DB14B(int a0, int a1, int a2, void *pOut)
 	if (ret >= 0) {
 		error = 0;
 		request[0] = 1;
-		request[2] = a0;
-		request[3] = a1;
-		request[4] = a2;
+		request[2] = firstWord;
+		request[3] = secondWord;
+		request[4] = thirdWord;
 		request[5] = 0;
 		ret = pClient->pVtbl->invokeSyncMethod(pClient, 20, request, sizeof(request), &result, pOut, &outSize, 4);
 		if (ret >= 0) {
@@ -1601,8 +1561,8 @@ int SceImeVsh_A41DB14B(int a0, int a1, int a2, void *pOut)
 		}
 		if (ret < 0)
 			error = ret;
-		ret = pClient->pVtbl->disconnect(pClient);
-		if (ret < 0 || (ret = pClient->pVtbl->destroy(pClient)) < 0)
+		ret = ImeVshDisconnect(pClient);
+		if (ret < 0)
 			error = ret;
 		ret = error;
 	}
@@ -1622,25 +1582,18 @@ static int ImeVshInvoke(int type, int method, const void *pIn, int inSize, int *
 	if (ret >= 0) {
 		ret = pClient->pVtbl->invokeAsyncMethod(pClient, method, pIn, inSize, &requestId, NULL);
 		if (ret >= 0) {
-			while ((error = pClient->pVtbl->tryGetResult(pClient, requestId, pResult, pOut, pOutSize,
-				    outMax)) != 0) {
-				if (error != IME_IPMI_ERROR_NOT_READY) {
-					ret = error;
-					goto done;
-				}
+			while ((ret = pClient->pVtbl->tryGetResult(pClient, requestId, pResult, pOut, pOutSize,
+				    outMax)) == IME_IPMI_ERROR_NOT_READY)
 				sceKernelDelayThread(1000);
-			}
-			ret = 0;
-done:
-			error = pClient->pVtbl->disconnect(pClient);
-			if (error < 0 || (error = pClient->pVtbl->destroy(pClient)) < 0)
+			error = ImeVshDisconnect(pClient);
+			if (error < 0)
 				ret = error;
 		}
 	}
 	return ret;
 }
 
-int SceImeVsh_7EC113FA(int a0, int a1, void *pOut)
+int SceImeVsh_7EC113FA(int firstWord, int secondWord, void *pOut)
 {
 	int result;
 	SceSize outSize[1];
@@ -1649,8 +1602,8 @@ int SceImeVsh_7EC113FA(int a0, int a1, void *pOut)
 
 	if (g_vshOpened == 1)
 		return IME_VSH_ERROR_BUSY;
-	request[0] = a0;
-	request[1] = a1;
+	request[0] = firstWord;
+	request[1] = secondWord;
 	result = 0;
 	ret = ImeVshInvoke(3, 33, request, sizeof(request), &result, pOut, outSize, 5200);
 	if (ret < 0)
@@ -1658,13 +1611,13 @@ int SceImeVsh_7EC113FA(int a0, int a1, void *pOut)
 	return result;
 }
 
-int SceImeVsh_3DA671DD(int a0, int a1, const short *pData)
+int SceImeVsh_3DA671DD(int firstWord, int secondWord, const short *pData)
 {
 	struct {
-		SceUInt32 a0;
-		SceUInt32 a1;
+		SceUInt32 firstWord;
+		SceUInt32 secondWord;
 		short data[52];
-	} request;
+	} request __attribute__((aligned(8)));
 	int result;
 	int ret;
 	int i;
@@ -1672,8 +1625,8 @@ int SceImeVsh_3DA671DD(int a0, int a1, const short *pData)
 	result = 0;
 	if (g_vshOpened == 1)
 		return IME_VSH_ERROR_BUSY;
-	request.a0 = a0;
-	request.a1 = a1;
+	request.firstWord = firstWord;
+	request.secondWord = secondWord;
 	for (i = 0; i < 52; i++)
 		request.data[i] = pData[i];
 	ret = ImeVshInvoke(3, 34, &request, sizeof(request), &result, NULL, NULL, 0);

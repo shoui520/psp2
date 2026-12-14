@@ -126,9 +126,9 @@ typedef struct ImeVshParam {
 	void *work;
 	SceUInt8 enterLabel;
 	SceUInt8 flag;
-	SceUInt8 reserved1[2];
+	SceUInt8 reservedBeforeVersion[2];
 	SceUInt32 sdkVersion;
-	SceUInt8 reserved2[12];
+	SceUInt8 reservedAfterVersion[12];
 } ImeVshParam;
 
 /* what the service is sent to open (40 bytes) */
@@ -143,7 +143,7 @@ typedef struct ImeOpenRequest {
 	SceUInt8 reserved[2];
 	SceUInt32 sdkVersion;
 	SceUInt32 flags;
-	SceUInt32 reserved2;
+	SceUInt32 reservedAfterFlags;
 } ImeOpenRequest;
 
 /* what the service is sent to update (40 bytes): the pending changes and their values */
@@ -174,24 +174,20 @@ typedef struct ImeVshHandle {
 	SceUInt8 afterSpace;
 	ImeUpdateRequest update;		/* the changes the next update sends */
 	SceUInt8 dirty;
-	SceUInt8 padding1[3];
 	void *pArg;				/* the handler's argument */
 	ImeVshHandler handler;
 	SceImeTextFilter filter;
 	struct ImeVshHandle *pSelf;
 	SceInt32 numEvents;
 	ImeVshEvent events[IME_NUM_EVENTS];
-	SceUInt8 padding2[4];
 	ImeVshParam param;
 	SceUInt32 preeditLength;
 	ImeIpmiClient *pClient;
 	int requestId;
 	SceUInt8 requestPending;
-	SceUInt8 padding3;
 	SceWChar16 preedit[IME_PREEDIT_LENGTH + 1];
 	SceUInt32 sessionId;
 	SceUInt8 buttonIntercepted;
-	SceUInt8 padding5[7];
 } ImeVshHandle;
 
 /* the library's state, one object (the SceIme API's view of the open IME) */
@@ -201,7 +197,6 @@ typedef struct ImeState {
 	void (*handler)(void *arg, const SceImeEvent *pEvent);
 	SceUInt8 opened;
 	SceUInt8 firstEvent;
-	SceUInt8 padding1[2];
 	SceWChar16 *pShadowText;
 	SceWChar16 *pText;
 	SceUInt32 maxTextLength;
@@ -214,9 +209,10 @@ typedef struct ImeState {
 	SceImeTextFilter filter;
 	SceUInt32 reserved;
 	SceInt32 composeState;
-	SceUInt8 reserved2;
+	SceUInt8 reservedBeforeUpdate;
 	SceUInt8 updated;
-	SceUInt8 padding2[2];
 } ImeState;
+
+typedef char ImeVshHandleSizeCheck[sizeof(ImeVshHandle) == 2104 ? 1 : -1];
 
 #endif /* _LIBIME_H */
