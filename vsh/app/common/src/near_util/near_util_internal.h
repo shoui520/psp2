@@ -12,8 +12,8 @@
 #include <appmgr/appmgr.h>
 #include <pfsmgr/pfsmgr.h>
 #include <libkernel/libkernel.h>
-#include "../../../../../vsh/lowlayer/src/ipmi/client.h"
-#include "../../../../../vsh/lowlayer/src/ipmi/ipmi_error.h"
+#include "../../../../lowlayer/src/ipmi/client.h"
+#include "../../../../lowlayer/src/ipmi/ipmi_error.h"
 
 /* Internal error codes not documented in the SDK reference */
 #define NEAR_ERROR_CONNECT_FAILED	-2146416372	/* 0x8010490C */

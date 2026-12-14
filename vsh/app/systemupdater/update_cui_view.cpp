@@ -14,7 +14,7 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 #include <updater_core/updater_core.h>
-#include "../cui_setupper/cui_view.h"
+#include "cui/cui_view.h"
 #include "update_cui_view.h"
 
 #define CUI_FB_COUNT			2

@@ -11,7 +11,7 @@
 #include <ipmi/server.h>
 #include <ipmi/session.h>
 #include <ipmi/ipmi_error.h>
-#include <sys/internal/usermode/src/libSceNearUtil/near_util_internal.h>
+#include <vsh/app/common/src/near_util/near_util_internal.h>
 
 #define NEAR_IPC_METHOD_NOOP			0x1234000Au
 

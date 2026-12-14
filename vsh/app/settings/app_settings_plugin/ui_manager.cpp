@@ -45,7 +45,7 @@
 #include <shell_svc/shell_util.h>
 PAF_VECTOR_NOINLINE_DTOR_TYPE(CommonGuiListDialogItem)
 #endif
-#include "../auth_plugin/auth_plugin.h"
+#include "../../common/src/auth_plugin/auth_plugin.h"
 #include "app_settings_internal.h"
 #include "settings_xml.h"
 #include "ui_manager.h"

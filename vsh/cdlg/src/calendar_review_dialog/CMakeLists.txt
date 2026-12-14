@@ -181,9 +181,9 @@ psp2_module(vs0_sys_external_libcdlg_calendar_review KIND user COMPILER snc SOUR
 	../../../app/shell/src/filelist/basic_visualizer.cpp
 	../../../app/shell/src/filelist/null_cell_source.cpp
 	../../../app/shell/popup_list.cpp
-	../../../app/common/src/dbrecovery_plugin/value_cipher.cpp
-	../../../app/common/src/dbrecovery_plugin/aes_cipher.cpp
-	../../../app/common/src/dbrecovery_plugin/block_cipher.cpp
+	../../../app/common/src/dbrecovery/value_cipher.cpp
+	../../../app/common/src/dbrecovery/aes_cipher.cpp
+	../../../app/common/src/dbrecovery/block_cipher.cpp
 	../../../app/common/src/np/np_community/np_community.c
 	../../../app/common/src/np/np_community/np_community_profile.c
 	../../../../sys/sdk/target/src/base64/base64.c
@@ -290,7 +290,7 @@ set_source_files_properties(
 set_property(SOURCE ../../../../sys/sdk/target/src/aes/libaes.c APPEND PROPERTY COMPILE_OPTIONS
 	-O3 -fprefetch-loop-arrays -fno-tree-loop-distribute-patterns)
 set_source_files_properties(
-	../../../app/common/src/dbrecovery_plugin/value_cipher.cpp
+	../../../app/common/src/dbrecovery/value_cipher.cpp
 	PROPERTIES COMPILE_DEFINITIONS VALUE_CIPHER_WITH_DECRYPT
 )
 set_source_files_properties(

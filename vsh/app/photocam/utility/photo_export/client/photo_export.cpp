@@ -16,7 +16,7 @@
 #include <kernel/sysmem/memblock.h>
 #include <kernel/threadmgr.h>
 #include <appmgr/appmgr.h>
-#include "../../../../../vsh/lowlayer/src/ipmi/ipmi_error.h"
+#include "../../../../../lowlayer/src/ipmi/ipmi_error.h"
 #include "photo_export_internal.h"
 
 /* the heap's memory block: user read-write, 4 KiB pages */
@@ -1476,60 +1476,99 @@ static __attribute__((noinline)) SceInt32 photoExportBmpInfo(const SceUInt8 *pDa
 	return 0;
 }
 
-/* whether the photo application shows an image of this size and kind */
-static __attribute__((noinline)) SceBool photoExportCheckLimits(SceInt32 format, const PhotoExportImageInfo *pInfo)
+static inline SceBool photoExportCheckPng(const PhotoExportImageInfo *pInfo)
 {
+	SceBool ok = 0;
 	SceInt64 pixels = (SceInt64)pInfo->width * pInfo->height;
 	SceInt64 limit;
 
+	if (pInfo->pngInterlace == 1) {
+		limit = 522240;
+	} else {
+		SceInt64 nonInterlaced = 1966080;
+
+		if (pInfo->pngColourType == 3)
+			nonInterlaced = 522240;
+		limit = nonInterlaced;
+	}
+	if (pixels > 0 && limit >= pixels)
+		ok = 1;
+	return ok;
+}
+
+static inline SceBool photoExportCheckBmp(const PhotoExportImageInfo *pInfo)
+{
+	SceBool ok = 0;
+	SceInt64 pixels = (SceInt64)pInfo->width * pInfo->height;
+	SceUInt32 bits = (SceUInt32)pInfo->bitCount;
+	SceInt64 limit = 0;
+
+	switch (bits) {
+	case 1:
+	case 4:
+	case 8:
+	case 16:
+		limit = 522240;
+		break;
+	case 24:
+	case 32:
+		limit = 1966080;
+		break;
+	default:
+		break;
+	}
+	if (pixels > 0 && limit >= pixels) {
+		SceInt32 compression = pInfo->compression;
+
+		if (compression == 0 || ((bits == 16 || bits == 32) && compression == 3))
+			ok = 1;
+	}
+	return ok;
+}
+
+/* whether the photo application shows an image of this size and kind */
+static __attribute__((noinline)) SceBool photoExportCheckLimits(SceInt32 format, const PhotoExportImageInfo *pInfo)
+{
+	SceBool result = 0;
+
 	switch (format) {
 	case PHOTO_EXPORT_FORMAT_PNG:
-		if (pInfo->pngInterlace == 1)
-			limit = 522240;
-		else
-			limit = pInfo->pngColourType == 3 ? 522240 : 1966080;
-		return pixels > 0 && limit >= pixels;
-	case PHOTO_EXPORT_FORMAT_JPEG:
-		limit = 40000000;
+		result = photoExportCheckPng(pInfo);
+		break;
+	case PHOTO_EXPORT_FORMAT_JPEG: {
+		SceInt64 pixels = (SceInt64)pInfo->width * pInfo->height;
+		SceInt64 limit = 40000000;
+
 		if ((pInfo->progressive & 1) != 0)
 			limit = 522240;
-		return pixels > 0 && limit >= pixels;
-	case PHOTO_EXPORT_FORMAT_TIFF:
-		limit = 1966080;
+		if (pixels > 0 && limit >= pixels)
+			result = 1;
+		break;
+	}
+	case PHOTO_EXPORT_FORMAT_TIFF: {
+		SceInt64 pixels = (SceInt64)pInfo->width * pInfo->height;
+		SceInt64 limit = 1966080;
+
 		if (pInfo->tiffPhotometric == 3)
 			limit = 522240;
-		return pixels > 0 && limit >= pixels;
-	case PHOTO_EXPORT_FORMAT_BMP: {
-		SceInt32 bits = pInfo->bitCount;
-
-		limit = 0;
-		switch (bits) {
-		case 1:
-		case 4:
-		case 8:
-		case 16:
-			limit = 522240;
-			break;
-		case 24:
-		case 32:
-			limit = 1966080;
-			break;
-		default:
-			break;
-		}
-		if (pixels > 0 && limit >= pixels) {
-			SceInt32 compression = pInfo->compression;
-
-			if (compression == 0 || ((bits == 16 || bits == 32) && compression == 3))
-				return 1;
-		}
-		return 0;
+		if (pixels > 0 && limit >= pixels)
+			result = 1;
+		break;
 	}
-	case PHOTO_EXPORT_FORMAT_GIF:
-		return pixels > 0 && pixels <= 522240;
+	case PHOTO_EXPORT_FORMAT_GIF: {
+		SceInt64 pixels = (SceInt64)pInfo->width * pInfo->height;
+
+		if (pixels > 0 && pixels <= 522240)
+			result = 1;
+		break;
+	}
+	case PHOTO_EXPORT_FORMAT_BMP:
+		result = photoExportCheckBmp(pInfo);
+		break;
 	default:
-		return 0;
+		break;
 	}
+	return result;
 }
 
 extern "C" SceInt32 scePhotoExportIsAvailableFromData(const void *photodata, SceInt32 photodataSize,

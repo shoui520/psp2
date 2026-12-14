@@ -2,7 +2,7 @@
  * UpdateViewBase (sys/internal/usermode/src/psp2swu/update_view_base.cpp).
  */
 #include <scetypes.h>
-#include "../cui_setupper/cui_view.h"
+#include "cui/cui_view.h"
 #include "psp2swu_app.h"
 #include "update_view_base.h"
 

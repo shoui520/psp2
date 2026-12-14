@@ -235,7 +235,7 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 	# psp2swu application and embedded RCO/font assets
 	update_view_base.cpp
 	update_cui_view.cpp
-	${PSP2_SRC}/sys/internal/usermode/src/cui_setupper/cui_view.c
+	${PSP2_SRC}/vsh/app/systemupdater/cui/cui_view.c
 	updater_page.cpp
 	update_gui_view.cpp
 	updater_plugin.cpp

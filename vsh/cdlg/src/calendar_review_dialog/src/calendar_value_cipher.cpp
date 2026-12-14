@@ -4,7 +4,7 @@
  */
 #include <std/string.h>
 #define VALUE_CIPHER_WITH_DECRYPT
-#include <dbrecovery_plugin/value_cipher.h>
+#include <dbrecovery/value_cipher.h>
 
 #include "calendar_db_types.h"
 #include "calendar_nsx_types.h"

@@ -39,7 +39,7 @@ os0/kd/bootimage/mtpif	sys/internal/driver/src/mtpif	os0:kd/bootimage/mtpif	4.00
 os0/kd/bootimage/net_ps	sys/internal/kernel/src/net_ps	os0:kd/bootimage/net_ps	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/bootimage/ngs	sys/internal/kernel/src/ngs	os0:kd/bootimage/ngs	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/bootimage/npdrm	sys/internal/kernel/src/npdrm	os0:kd/bootimage/npdrm	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
-os0/kd/bootimage/pfsmgr	sys/internal/kernel/src/pfsmgr	os0:kd/bootimage/pfsmgr	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
+os0/kd/bootimage/pfsmgr	sys/internal/kernel/src/pfsmgr	os0:kd/bootimage/pfsmgr	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	string	../../../../../../internal/kernel/src/pfsmgr/{bufmgr,crypt,efile,handler,table,tree}/*
 os0/kd/bootimage/post_ss_mgr	sys/internal/kernel/src/post_ss_mgr	os0:kd/bootimage/post_ss_mgr	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/bootimage/power	sys/internal/driver/src/power	os0:kd/bootimage/power	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/bootimage/regmgr	sys/internal/kernel/src/regmgr	os0:kd/bootimage/regmgr	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
@@ -126,7 +126,7 @@ os0/kd/syslibtrace	sys/internal/kernel/src/syslibtrace	os0:kd/syslibtrace.skprx	
 os0/kd/sysmem	sys/internal/kernel/src/sysmem	os0:kd/sysmem.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/sysstatemgr	sys/internal/kernel/src/sysstatemgr	os0:kd/sysstatemgr.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
 os0/kd/systimer	sys/internal/kernel/src/systimer	os0:kd/systimer.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
-os0/kd/threadmgr	sys/internal/kernel/src/threadmgr	os0:kd/threadmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	core/manager -> kernel/src (PSP sys661/kernel/src)
+os0/kd/threadmgr	sys/internal/kernel/src/threadmgr	os0:kd/threadmgr.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	string	sys/internal/kernel/src/include/threadmgr_kernel.h
 os0/kd/usb_ether_smsc	sys/internal/driver/src/usb_ether_smsc	os0:kd/usb_ether_smsc.skprx	4.000.000-DEBUG,3.650.011-TOOL	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/usbdev_serial	sys/internal/driver/src/usbdev_serial	os0:kd/usbdev_serial.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
 os0/kd/usbpspcm	sys/internal/driver/src/usbpspcm	os0:kd/usbpspcm.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	hardware block -> driver/src (driver/src/gpu)
@@ -139,7 +139,7 @@ os0/kd/wlanbt_robin_img_ax	sys/internal/driver/src/wlanbt_robin_img_ax	os0:kd/wl
 os0/psp2bootconfig	sys/internal/kernel/src/psp2bootconfig	os0:psp2bootconfig.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	boot configuration
 os0/psp2config_dolce	sys/internal/kernel/src/psp2config/dolce	os0:psp2config_dolce.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	one component, two products (vita, dolce)
 os0/psp2config_vita	sys/internal/kernel/src/psp2config/vita	os0:psp2config_vita.skprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	one component, two products (vita, dolce)
-os0/ue/cui_setupper	sys/internal/usermode/src/cui_setupper	os0:ue/cui_setupper.self	4.000.000-DEBUG,3.650.011-TOOL	string	updater_core in sys/internal/usermode/src; vsh/paf/src/std
+os0/ue/cui_setupper	vsh/app/systemupdater/cui	os0:ue/cui_setupper.self	4.000.000-DEBUG,3.650.011-TOOL	string	vsh/app/systemupdater/cui (0.931+ links vsh/branches/updater_00.925/paf + updater_core)
 os0/ue/safemode	vsh/app/safemode	os0:ue/safemode.self	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/system_update, vsh/paf/src/std
 os0/us/avcodec_us	sys/internal/usermode/src/avcodec_us	os0:us/avcodec_us.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
 os0/us/driver_us	sys/internal/usermode/src/driver_us	os0:us/driver_us.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
@@ -147,8 +147,8 @@ os0/us/libgpu_es4	sys/internal/usermode/src/libgpu_es4	os0:us/libgpu_es4.suprx	4
 os0/us/libgxm_es4	sys/internal/usermode/src/libgxm_es4	os0:us/libgxm_es4.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
 os0/us/libkernel	sys/internal/usermode/src/libkernel	os0:us/libkernel.suprx	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	os0:us user library -> usermode/src
 pd0/app/NPXS10007/eboot	wp/prog/wp	pd0:app/NPXS10007/eboot.bin	3.650.011-CEX	string	D:/sce_prj/psp2/wp/prog/wp/PSP2_Release/wp.self (build folder prog/wp; sources prog/{app,common,control,graphics,np,sound})
-pup/cui_setupper	sys/internal/usermode/src/cui_setupper	pup:cui_setupper.self	3.650.011-TOOL,3.650.011-CEX	string	byte-identical copy of os0:ue/cui_setupper where both ship (3.650; CEX has only this one): one Sony build, its folder
-pup/psp2swu	sys/internal/usermode/src/psp2swu	pup:psp2swu.self	3.650.011-TOOL,3.650.011-CEX	string	updater_core in sys/internal/usermode/src; vsh/paf/src/graphics
+pup/cui_setupper	vsh/app/systemupdater/cui	pup:cui_setupper.self	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/systemupdater/cui (byte-identical copy of os0/ue/cui_setupper)
+pup/psp2swu	vsh/app/systemupdater	pup:psp2swu.self	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/systemupdater/{common/updater_main.cpp,cui/cui_updater_view.cpp,gui/updater_plugin.cpp} (0.925-0.926)
 slb2/kbl/SceDriverTzs	sys/internal/secure/driver_tzs	slb2:kbl/SceDriverTzs	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	ours	TrustZone-only module; no Sony folder known
 slb2/kbl/SceExcpmgr	sys/internal/kernel/src/excpmgr/tzs	slb2:kbl/SceExcpmgr	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	TrustZone build of excpmgr
 slb2/kbl/SceKernelBusError	sys/internal/kernel/src/buserror/tzs	slb2:kbl/SceKernelBusError	4.000.000-DEBUG,3.650.011-TOOL,3.650.011-CEX	pattern	TrustZone build of buserror
@@ -172,12 +172,12 @@ vs0/app/NPXS10013/eboot	vsh/app/ps4link/remoteplay	vs0:app/NPXS10013/eboot.bin	3
 vs0/app/NPXS10013/gaikai-player	vsh/app/ps4link/remoteplay/Gaikai	vs0:app/NPXS10013/gaikai-player.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/ps4link/remoteplay/Gaikai/{gaikai-utils,protobuf,tak-p} (gaikai_player)
 vs0/app/NPXS10013/libSceSecondScreen	vsh/app/ps4link/second_screen	vs0:app/NPXS10013/libSceSecondScreen.suprx	3.650.011-TOOL,3.650.011-CEX	name	second_screen.rco (SceSecondScreen), in the ps4link app
 vs0/app/NPXS10014/eboot	vsh/app/mail/mailclients	vs0:app/NPXS10014/eboot.bin	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/mail/mailclients/{common,controller,data,manager,psn_mail_main,psn_mail_plugin} (0.940..0.996, 3.200 ../../../paf; ScePsnMail)
-vs0/app/NPXS10015/eboot	vsh/app/settings/eboot	vs0:app/NPXS10015/eboot.bin	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/settings (129 paths)
-vs0/app/NPXS10015/system_settings_core	vsh/app/settings/system_settings_core	vs0:app/NPXS10015/system_settings_core.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/settings (129 paths)
+vs0/app/NPXS10015/eboot	vsh/app/settings/system_settings_main	vs0:app/NPXS10015/eboot.bin	3.650.011-TOOL,3.650.011-CEX	string	vsh/ut_step1/app/settings/system_settings_main/{main.cpp,system_settings_main.cpp}
+vs0/app/NPXS10015/system_settings_core	vsh/app/settings/core	vs0:app/NPXS10015/system_settings_core.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/ut_step1/app/settings/core/{data_accessor,generic_page,ui_manager}/
 vs0/app/NPXS10018/eboot	vsh/app/signup	vs0:app/NPXS10018/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	signup_plugin (SceSignup); Sony's vsh/app/signup/library (cg paths in signup, store, settings)
 vs0/app/NPXS10021/eboot	vsh/app/telephony/reg/src/tel_reg_main	vs0:app/NPXS10021/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	tel_reg_main.rco (SceTelRegMain): beside reg/src/tel_reg_plugin, as mail's psn_mail_main beside psn_mail_plugin
 vs0/app/NPXS10021/tel_reg	vsh/app/telephony/reg	vs0:app/NPXS10021/tel_reg.suprx	3.650.011-TOOL,3.650.011-CEX	string	build folder: vsh/app/telephony/reg//../../../app/shell/... (SceTelReg; reg/src/tel_reg_plugin)
-vs0/app/NPXS10023/eboot	vsh/app/photo_export	vs0:app/NPXS10023/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	ScePhotoExport; no vsh/app/ path in NPXS10023 (0.931 predecessor vs0:sys/external/photo_export_server.suprx had vsh/app/photocam/utility/photo_export/server/photo_export_ipc_server.cpp)
+vs0/app/NPXS10023/eboot	vsh/app/photocam/utility/photo_export/server	vs0:app/NPXS10023/eboot.bin	3.650.011-TOOL,3.650.011-CEX	string	0.931 photo_export_server: vsh/app/photocam/utility/photo_export/server/photo_export_ipc_server.cpp
 vs0/app/NPXS10024/eboot	vsh/app/near/auto_location	vs0:app/NPXS10024/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	SceNearAutoLocation (near family: db/near.db)
 vs0/app/NPXS10025/eboot	vsh/app/near/auto_checkin	vs0:app/NPXS10025/eboot.bin	3.650.011-TOOL,3.650.011-CEX	name	SceNearAutoCheckin (near family: vsh/app/near/core/common/op_util.cpp)
 vs0/app/NPXS10026/eboot	vsh/app/host_collabo/content_manager	vs0:app/NPXS10026/eboot.bin	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/host_collabo/content_manager/src/account_bind_plugin (SceContentManager)
@@ -241,9 +241,9 @@ vs0/sys/external/libSceFt2	sys/internal/usermode/src/libSceFt2	vs0:sys/external/
 vs0/sys/external/libSceJson	sys/internal/usermode/src/libSceJson	vs0:sys/external/libSceJson.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceMp4Rec	sys/internal/usermode/src/libSceMp4Rec	vs0:sys/external/libSceMp4Rec.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceMusicExport	sys/internal/usermode/src/libSceMusicExport	vs0:sys/external/libSceMusicExport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libSceNearDialogUtil	sys/internal/usermode/src/libSceNearDialogUtil	vs0:sys/external/libSceNearDialogUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libSceNearUtil	sys/internal/usermode/src/libSceNearUtil	vs0:sys/external/libSceNearUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libScePhotoExport	sys/internal/usermode/src/libScePhotoExport	vs0:sys/external/libScePhotoExport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libSceNearDialogUtil	vsh/app/common/src/near_util/dialog	vs0:sys/external/libSceNearDialogUtil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/near_util/client/near_util_service_ipc_client.cpp (dialog product)
+vs0/sys/external/libSceNearUtil	vsh/app/common/src/near_util	vs0:sys/external/libSceNearUtil.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/near_util/client/near_util_service_ipc_client.cpp
+vs0/sys/external/libScePhotoExport	vsh/app/photocam/utility/photo_export/client	vs0:sys/external/libScePhotoExport.suprx	3.650.011-TOOL,3.650.011-CEX	string	client sibling of vsh/app/photocam/utility/photo_export/server; embeds vsh/lowlayer/src/ipmi/*
 vs0/sys/external/libScePromoterUtil	sys/internal/usermode/src/libScePromoterUtil	vs0:sys/external/libScePromoterUtil.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libSceScreenShot	vsh/app/shell/src/screenshot/client	vs0:sys/external/libSceScreenShot.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/screenshot/client (0.990 SceScreenShot)
 vs0/sys/external/libSceShutterSound	sys/internal/usermode/src/libSceShutterSound	vs0:sys/external/libSceShutterSound.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
@@ -258,10 +258,10 @@ vs0/sys/external/libatrac	sys/internal/usermode/src/libatrac	vs0:sys/external/li
 vs0/sys/external/libc	sys/internal/usermode/src/libc	vs0:sys/external/libc.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/libcdlg	vsh/cdlg/src/cdlg_mgr	vs0:sys/external/libcdlg.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/cdlg_mgr (6 paths)
 vs0/sys/external/libcdlg_calendar_review	vsh/cdlg/src/calendar_review_dialog	vs0:sys/external/libcdlg_calendar_review.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/calendar_review_dialog (9 paths)
-vs0/sys/external/libcdlg_cameraimport	vsh/cdlg/src/cameraimport_dialog	vs0:sys/external/libcdlg_cameraimport.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
+vs0/sys/external/libcdlg_cameraimport	vsh/cdlg/src/cameraimport_dialog	vs0:sys/external/libcdlg_cameraimport.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/cameraimport_dialog/src/...
 vs0/sys/external/libcdlg_checkout	vsh/app/store/checkout/plugin	vs0:sys/external/libcdlg_checkout.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/store/checkout/plugin/page/DialogPage.cpp (0.940.050-TOOL, 0.945.040-TOOL: the module of this name)
 vs0/sys/external/libcdlg_companion	vsh/cdlg/src/companion_dialog	vs0:sys/external/libcdlg_companion.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/companion_dialog (9 paths)
-vs0/sys/external/libcdlg_compat	vsh/cdlg/src/compat_dialog	vs0:sys/external/libcdlg_compat.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
+vs0/sys/external/libcdlg_compat	vsh/cdlg/src/compat_dialog	vs0:sys/external/libcdlg_compat.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/compat_dialog/...
 vs0/sys/external/libcdlg_cross_controller	vsh/cdlg/src/cross_controller_dialog	vs0:sys/external/libcdlg_cross_controller.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_friendlist	vsh/cdlg/src/friendlist_dialog	vs0:sys/external/libcdlg_friendlist.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_friendlist2	vsh/cdlg/src/friendlist2_dialog	vs0:sys/external/libcdlg_friendlist2.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
@@ -272,7 +272,7 @@ vs0/sys/external/libcdlg_invitation	vsh/cdlg/src/invitation_dialog	vs0:sys/exter
 vs0/sys/external/libcdlg_invitation_impl	vsh/cdlg/src/invitation_impl_dialog	vs0:sys/external/libcdlg_invitation_impl.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_main	vsh/cdlg/src/cdlg_main	vs0:sys/external/libcdlg_main.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/cdlg_main (3 paths)
 vs0/sys/external/libcdlg_msg	vsh/cdlg/src/msg_dialog	vs0:sys/external/libcdlg_msg.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/msg_dialog (3 paths)
-vs0/sys/external/libcdlg_near	vsh/cdlg/src/near_dialog	vs0:sys/external/libcdlg_near.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
+vs0/sys/external/libcdlg_near	vsh/cdlg/src/near_dialog	vs0:sys/external/libcdlg_near.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/near_dialog/...
 vs0/sys/external/libcdlg_netcheck	vsh/cdlg/src/netcheck_dialog	vs0:sys/external/libcdlg_netcheck.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/netcheck_dialog (3 paths)
 vs0/sys/external/libcdlg_np_message	vsh/cdlg/src/np_message_dialog	vs0:sys/external/libcdlg_np_message.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_np_sns_fb	vsh/cdlg/src/np_sns_fb_dialog	vs0:sys/external/libcdlg_np_sns_fb.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
@@ -281,8 +281,8 @@ vs0/sys/external/libcdlg_npeula	vsh/cdlg/src/npeula_dialog	vs0:sys/external/libc
 vs0/sys/external/libcdlg_npprofile2	vsh/cdlg/src/npprofile2_dialog	vs0:sys/external/libcdlg_npprofile2.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_photoimport	vsh/cdlg/src/photoimport_dialog	vs0:sys/external/libcdlg_photoimport.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/photoimport_dialog (3 paths)
 vs0/sys/external/libcdlg_photoreview	vsh/cdlg/src/photoreview_dialog	vs0:sys/external/libcdlg_photoreview.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/photoreview_dialog (3 paths)
-vs0/sys/external/libcdlg_pocketstation	vsh/cdlg/src/pocketstation_dialog	vs0:sys/external/libcdlg_pocketstation.suprx	3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
-vs0/sys/external/libcdlg_remote_osk	vsh/cdlg/src/remote_osk_dialog	vs0:sys/external/libcdlg_remote_osk.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
+vs0/sys/external/libcdlg_pocketstation	vsh/cdlg/src/pocketstation_dialog	vs0:sys/external/libcdlg_pocketstation.suprx	3.650.011-CEX	string	vsh/cdlg/src/pocketstation_dialog/...
+vs0/sys/external/libcdlg_remote_osk	vsh/cdlg/src/remote_osk_dialog	vs0:sys/external/libcdlg_remote_osk.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/remote_osk_dialog/src/...
 vs0/sys/external/libcdlg_savedata	vsh/cdlg/src/savedata_dialog	vs0:sys/external/libcdlg_savedata.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/cdlg/src/savedata_dialog (3 paths)
 vs0/sys/external/libcdlg_tw_login	vsh/cdlg/src/tw_login_dialog	vs0:sys/external/libcdlg_tw_login.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
 vs0/sys/external/libcdlg_twitter	vsh/cdlg/src/twitter_dialog	vs0:sys/external/libcdlg_twitter.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	libcdlg_<x> -> vsh/cdlg/src/<x>_dialog
@@ -313,7 +313,7 @@ vs0/sys/external/libngs	sys/internal/usermode/src/libngs	vs0:sys/external/libngs
 vs0/sys/external/libpaf	vsh/paf	vs0:sys/external/libpaf.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/paf/src/{graphics,misc,std}
 vs0/sys/external/libpaf_web_map_view	vsh/paf/web_map_view	vs0:sys/external/libpaf_web_map_view.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	PAF component
 vs0/sys/external/libperf	sys/internal/usermode/src/libperf	vs0:sys/external/libperf.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
-vs0/sys/external/libpgf	sys/internal/usermode/src/libpgf	vs0:sys/external/libpgf.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
+vs0/sys/external/libpgf	sys/internal/usermode/src/pgf_font	vs0:sys/external/libpgf.suprx	3.650.011-TOOL,3.650.011-CEX	dwarf	libScePgf.a DWARF: sys/internal/usermode/src/pgf_font/
 vs0/sys/external/libpvf	sys/internal/usermode/src/libpvf	vs0:sys/external/libpvf.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/librazorcapture_es4	sys/internal/usermode/src/librazorcapture_es4	vs0:sys/external/librazorcapture_es4.suprx	3.650.011-TOOL	pattern	vs0:sys/external library -> sys/internal/usermode/src
 vs0/sys/external/librazorhud_es4	sys/internal/usermode/src/librazorhud_es4	vs0:sys/external/librazorhud_es4.suprx	3.650.011-TOOL	pattern	vs0:sys/external library -> sys/internal/usermode/src
@@ -364,12 +364,12 @@ vs0/sys/external/sqlite	vsh/app/common/src/sqlite	vs0:sys/external/sqlite.suprx	
 vs0/sys/external/store_checkout_plugin	vsh/app/store/checkout	vs0:sys/external/store_checkout_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	name	store_checkout_plugin (SceStoreCheckoutPlugin): store family, as store_browser_plugin -> store/browser
 vs0/sys/external/trigger_util	vsh/app/shell/src/trigger_util	vs0:sys/external/trigger_util.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/trigger_util (0.990 SceTriggerUtil)
 vs0/sys/external/web_ui_plugin	vsh/app/common/src/webbrowser/xcommon/web_ui_plugin	vs0:sys/external/web_ui_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/webbrowser/xcommon/web_ui_plugin/{download_manager,ext_ui_manager,upload_manager,job/dl_job}.cpp (0.996.070-TOOL..0.996.090-TOOL-B)
-vs0/vsh/common/app_settings	vsh/app/common/src/app_settings	vs0:vsh/common/app_settings.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
-vs0/vsh/common/auth_plugin	vsh/app/common/src/auth_plugin	vs0:vsh/common/auth_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
+vs0/vsh/common/app_settings	vsh/app/settings/app_settings_plugin	vs0:vsh/common/app_settings.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/ut_step1/app/settings/app_settings_plugin/app_settings_plugin.cpp
+vs0/vsh/common/auth_plugin	vsh/app/common/src/auth_plugin	vs0:vsh/common/auth_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/ut_step1/app/common/src/auth_plugin/auth_process.cpp
 vs0/vsh/common/av_content_handler	vsh/app/common/src/host_collabo/av_content_handler	vs0:vsh/common/av_content_handler.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/host_collabo/av_content_handler (SceAvContentHandler)
 vs0/vsh/common/backup_restore	vsh/app/common/src/host_collabo/backup_restore	vs0:vsh/common/backup_restore.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/host_collabo/backup_restore (3.200.010-CEXTOOL build path; beside host_collabo/av_content_handler)
 vs0/vsh/common/content_operation	vsh/app/common/src/content_operation	vs0:vsh/common/content_operation.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/content_operation (3.200.010-CEXTOOL build path)
-vs0/vsh/common/dbrecovery_plugin	vsh/app/common/src/dbrecovery_plugin	vs0:vsh/common/dbrecovery_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
+vs0/vsh/common/dbrecovery_plugin	vsh/app/common/src/dbrecovery	vs0:vsh/common/dbrecovery_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/dbrecovery/../../../../paf/include/...
 vs0/vsh/common/dbsetup	vsh/app/common/src/dbsetup	vs0:vsh/common/dbsetup.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/common/src/dbsetup (3.200.010-CEXTOOL build path)
 vs0/vsh/common/libBEAVCorePlayer	vsh/app/common/src/libBEAVCorePlayer	vs0:vsh/common/libBEAVCorePlayer.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
 vs0/vsh/common/libFflMp4	vsh/app/common/src/libFflMp4	vs0:vsh/common/libFflMp4.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/common -> vsh/app/common/src
@@ -400,10 +400,10 @@ vs0/vsh/common/mtpr3	vsh/app/common/src/mtp/mtpr3	vs0:vsh/common/mtpr3.suprx	3.6
 vs0/vsh/common/np_grief_report	vsh/app/common/src/np/np_grief_report	vs0:vsh/common/np_grief_report.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	np_* -> vsh/app/common/src/np
 vs0/vsh/game/gamecard_installer_plugin	vsh/app/game/gamecard_installer_plugin	vs0:vsh/game/gamecard_installer_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/<app>/<plugin> -> vsh/app/<app>/<plugin>
 vs0/vsh/game/gamedata_plugin	vsh/app/game/src/gamedata_plugin	vs0:vsh/game/gamedata_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/game/src/gamedata_plugin/host_collabo/mtphttp_download_helper.cpp (3.200.010-CEXTOOL)
-vs0/vsh/initialsetup/initialsetup	vsh/app/initialsetup	vs0:vsh/initialsetup/initialsetup.self	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/<app>/<app> -> vsh/app/<app>
-vs0/vsh/online_storage/online_storage_plugin	vsh/app/online_storage/online_storage_plugin	vs0:vsh/online_storage/online_storage_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	vs0:vsh/<app>/<plugin> -> vsh/app/<app>/<plugin>
+vs0/vsh/initialsetup/initialsetup	vsh/app/initialsetup	vs0:vsh/initialsetup/initialsetup.self	3.650.011-TOOL,3.650.011-CEX	string	vsh/ut_step1/app/initialsetup/{initialsetup_main,initialsetup_plugin}
+vs0/vsh/online_storage/online_storage_plugin	vsh/app/online_storage	vs0:vsh/online_storage/online_storage_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	../../paf/include/std/{allocator,string} (depth 2 below vsh/)
 vs0/vsh/shell/auth_reset_plugin	vsh/app/shell/src/auth_reset_plugin	vs0:vsh/shell/auth_reset_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	shell plugins in vsh/app/shell/src/<plugin> (ime_plugin, download_plugin, telephony_plugin)
-vs0/vsh/shell/idu_update_plugin	vsh/app/shell/src/idu_update_plugin	vs0:vsh/shell/idu_update_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	shell plugins in vsh/app/shell/src/<plugin> (ime_plugin, download_plugin, telephony_plugin)
+vs0/vsh/shell/idu_update_plugin	vsh/app/shell/src/idu_update_plugin	vs0:vsh/shell/idu_update_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/idu_update_plugin/../../../../paf/...
 vs0/vsh/shell/ime_plugin	vsh/app/shell/src/ime_plugin	vs0:vsh/shell/ime_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/ime_plugin/{framework,include} (SceImePlugin)
 vs0/vsh/shell/impose_net_plugin	vsh/app/shell/src/impose_net_plugin	vs0:vsh/shell/impose_net_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	shell plugins in vsh/app/shell/src/<plugin> (ime_plugin, download_plugin, telephony_plugin)
 vs0/vsh/shell/liblocation_permission	vsh/app/shell/src/liblocation/src/location_permission_client	vs0:vsh/shell/liblocation_permission.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/liblocation/src/location_permission_client/src (SceLibLocationPermission)
@@ -413,5 +413,5 @@ vs0/vsh/shell/shell	vsh/app/shell	vs0:vsh/shell/shell.self	3.650.011-TOOL,3.650.
 vs0/vsh/shell/telephony/initial_check/tel_initial_check_plugin	vsh/app/telephony/initial_check	vs0:vsh/shell/telephony/initial_check/tel_initial_check_plugin.suprx	3.650.011-TOOL,3.650.011-CEX	string	build folder: vsh/app/telephony/initial_check//../../../app/shell/... (SceTelInitialCheck)
 vs0_tarpatch/app/NPXS10095/stitch_core_prx	vsh/app/panorama/stitch_core	vs0_tarpatch:app/NPXS10095/stitch_core_prx.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	stitch_core_prx beside stitch_prx (vsh/app/panorama/stitch)
 vs0_tarpatch/app/NPXS10095/stitch_prx	vsh/app/panorama/stitch	vs0_tarpatch:app/NPXS10095/stitch_prx.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/panorama/stitch/{opencv,stitcher} (SceStitchAdapter)
-vs0_tarpatch/vsh/shell/liblocation_dolce_provider	vsh/app/shell/src/liblocation/src/location_dolce_provider	vs0_tarpatch:vsh/shell/liblocation_dolce_provider.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	beside location_client, location_permission_client in vsh/app/shell/src/liblocation/src
-vs0_tarpatch/vsh/shell/liblocation_provider	vsh/app/shell/src/liblocation/src/location_provider	vs0_tarpatch:vsh/shell/liblocation_provider.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	beside location_client, location_permission_client in vsh/app/shell/src/liblocation/src
+vs0_tarpatch/vsh/shell/liblocation_dolce_provider	vsh/app/shell/src/liblocation/src/dolce_provider_controller	vs0_tarpatch:vsh/shell/liblocation_dolce_provider.suprx	3.650.011-TOOL,3.650.011-CEX	pattern	sibling of vsh/app/shell/src/liblocation/src/provider_controller
+vs0_tarpatch/vsh/shell/liblocation_provider	vsh/app/shell/src/liblocation/src/provider_controller	vs0_tarpatch:vsh/shell/liblocation_provider.suprx	3.650.011-TOOL,3.650.011-CEX	string	vsh/app/shell/src/liblocation/src/provider_controller/src/xps_controller.cpp

@@ -12,7 +12,7 @@
 #include <memory/heap_allocator.h>
 #include <std/string>
 #include <common/shared_ptr.h>
-#include "../../lowlayer/src/ipmi/server.h"
+#include "../../../../../lowlayer/src/ipmi/server.h"
 
 enum {
 	PHOTO_EXPORT_METHOD_CANCEL = 0x23460000,

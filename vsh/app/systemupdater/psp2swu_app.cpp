@@ -12,7 +12,7 @@
 #include <update_mgr/update_mgr.h>
 #include <updater_core/updater_core.h>
 #include <vshbridge/vshbridge.h>
-#include "../cui_setupper/cui_view.h"
+#include "cui/cui_view.h"
 #include "index_dat.h"
 #include "psp2swu_app.h"
 #include "update_cui_view.h"

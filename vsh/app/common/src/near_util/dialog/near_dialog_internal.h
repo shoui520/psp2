@@ -12,7 +12,7 @@
 #include <common_dialog.h>
 #include <near_util.h>
 #include <near_dialog_util.h>
-#include "../libSceNearUtil/near_util_internal.h"
+#include "../near_util_internal.h"
 
 /* Application-facing SceNearDialogParam (offset 84 holds SceNearGiftDiscoveringId) */
 typedef struct NearDialogSdkParam {

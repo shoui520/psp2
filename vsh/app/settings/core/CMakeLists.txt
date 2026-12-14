@@ -6,7 +6,7 @@ set(MODULE_IMPORT_NAMES
 	sys/internal/usermode/src/bXCe/exports.yml
 	vsh/lowlayer/src/shell_svc/exports.yml
 )
-set(settings ${PSP2_SRC}/vsh/app/common/src/app_settings)
+set(settings ${PSP2_SRC}/vsh/app/settings/app_settings_plugin)
 psp2_module(vs0_app_NPXS10015_system_settings_core KIND user COMPILER snc SOURCES
 	system_settings_core.cpp
 	settings_dialog_page.cpp

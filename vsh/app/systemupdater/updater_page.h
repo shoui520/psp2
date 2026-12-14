@@ -11,7 +11,7 @@
 #include <plugin.h>
 #include <versatileparam/idparam.h>
 #include <widget/w_text.h>
-#include "../../../vsh/app/common/src/page_wizard/page_wizard.h"
+#include "vsh/app/common/src/page_wizard/page_wizard.h"
 
 class ProgressPage : public WizardPage {
 public:
