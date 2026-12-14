@@ -12,6 +12,8 @@
 #include <std/stdlib.h>
 #include <std/string.h>
 
+PAF_VECTOR_NOINLINE_PUSH_BACK_GROWN(near_common::IniKeySpec, paf::allocator<near_common::IniKeySpec>)
+
 namespace near_common {
 
 IniFileManager *IniFileManager::s_instance = NULL;
@@ -1008,4 +1010,3 @@ void PreservationIniFile::freeCallback(void *ptr, void *context)
 
 } /* namespace near_common */
 
-template int paf::vector<near_common::IniKeySpec>::push_back(const near_common::IniKeySpec &);

@@ -1141,6 +1141,22 @@ vector<_Ty, _Ax>::push_back(const _Ty &val)
 	}
 #endif
 
+/* the same with the generic body: a reserve that fails gives back 0 */
+#define PAF_VECTOR_NOINLINE_PUSH_BACK_GROWN(T, A) \
+	namespace paf { \
+	template<> inline __attribute__((noinline)) int vector<T, A >::push_back(const T &val) \
+	{ \
+		bool grown = true; \
+		if (count + 1 > limit) \
+			grown = reserve(limit + 10); \
+		if (grown) { \
+			PAF_PLACEMENT_NEW_COPY(&ptr[count], T, val); \
+			return ++count; \
+		} \
+		return 0; \
+	} \
+	}
+
 /* vector<T, A>::clear out of line, the same way */
 #define PAF_VECTOR_NOINLINE_CLEAR(T, A) \
 	namespace paf { \
