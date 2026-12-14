@@ -1,6 +1,8 @@
 /*
  * Module entry, PAF plugin lifecycle callbacks, and the SceAuthPlugin plugin
- * interface (0x81000000..0x8100031C).
+ * interface (0x81000000..0x8100031C). app_settings.suprx links the passcode plugin in and
+ * loads it with these callbacks itself: it builds this file with AUTH_PLUGIN_LINKED_IN,
+ * without the module entry.
  */
 #include <stddef.h>
 #include <stdint.h>
@@ -15,6 +17,7 @@ extern "C" {
 
 using namespace paf;
 
+#ifndef AUTH_PLUGIN_LINKED_IN
 extern "C" void *__dso_handle;
 void *__dso_handle;
 
@@ -23,22 +26,22 @@ extern "C" void (*__stop__Zpreinit_array[])(void);
 extern "C" void (*__start__Zinit_array[])(void);
 extern "C" void (*__stop__Zinit_array[])(void);
 
+/* the lifecycle callbacks: this file's own when it is the module, the host's otherwise */
+#define AUTH_PLUGIN_CALLBACK static
+#else
+#define AUTH_PLUGIN_CALLBACK
+#endif
+
 const char paf::s_empty_name[] = "";
 
 static common::SharedPtr<AuthPlugin> s_authPlugin;
 
 struct AuthPluginLifecycle {
-	void (*preInit)(Plugin *plugin);
+	Plugin::SetParamFunction preInit;
 	void (*init)(Plugin *plugin);
 	void (*start)(Plugin *plugin);
 	void (*stop)(Plugin *plugin);
 	void (*term)(Plugin *plugin);
-};
-
-struct AuthPluginInterface {
-	int32_t (*startAuth)(int16_t type, int16_t mode, AuthResultCallback cb, void *userData);
-	void (*cancelAuth)(void);
-	int32_t (*isPasscodeSet)(int16_t type, bool *out);
 };
 
 static int32_t AuthInterfaceStart(int16_t type, int16_t mode, AuthResultCallback cb,
@@ -63,28 +66,28 @@ static AuthPluginInterface s_authInterface = {
 	AuthInterfaceIsPasscodeSet
 };
 
-static void AuthPluginPreInit(Plugin *plugin)
+AUTH_PLUGIN_CALLBACK void AuthPluginPreInit(Plugin::InitParam2 *param)
 {
 }
 
-static void AuthPluginInit(Plugin *plugin)
+AUTH_PLUGIN_CALLBACK void AuthPluginInit(Plugin *plugin)
 {
 	s_authPlugin = common::SharedPtr<AuthPlugin>(new AuthPlugin());
 	s_authPlugin->Init(plugin);
 	plugin->SetInterface(1, &s_authInterface);
 }
 
-static void AuthPluginStart(Plugin *plugin)
+AUTH_PLUGIN_CALLBACK void AuthPluginStart(Plugin *plugin)
 {
 	s_authPlugin->Start(plugin);
 }
 
-static void AuthPluginStop(Plugin *plugin)
+AUTH_PLUGIN_CALLBACK void AuthPluginStop(Plugin *plugin)
 {
 	s_authPlugin->Stop(plugin);
 }
 
-static void AuthPluginTerm(Plugin *plugin)
+AUTH_PLUGIN_CALLBACK void AuthPluginTerm(Plugin *plugin)
 {
 	if (s_authPlugin.get() != NULL) {
 		s_authPlugin->Term(plugin);
@@ -92,6 +95,7 @@ static void AuthPluginTerm(Plugin *plugin)
 	}
 }
 
+#ifndef AUTH_PLUGIN_LINKED_IN
 static AuthPluginLifecycle s_pluginLifecycle = {
 	AuthPluginPreInit,
 	AuthPluginInit,
@@ -137,3 +141,4 @@ extern "C" int module_stop(SceSize arglen, const void *argp)
 	authPluginRunFini();
 	return 0;
 }
+#endif

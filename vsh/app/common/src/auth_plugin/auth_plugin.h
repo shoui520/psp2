@@ -22,6 +22,21 @@ extern const int32_t kAuthViewReopenResult;
 
 typedef void (*AuthResultCallback)(int32_t result, void *userData);
 
+/* the passcode StartAuth and IsPasscodeSet take, and what StartAuth's dialog does with it
+   (names ours) */
+#define AUTH_TYPE_PARENTAL	0
+#define AUTH_TYPE_SCREEN_LOCK	1
+#define AUTH_MODE_SET		0
+#define AUTH_MODE_CHANGE	1
+#define AUTH_MODE_VERIFY	2
+
+/* the plugin's interface 1 */
+struct AuthPluginInterface {
+	int32_t (*startAuth)(int16_t type, int16_t mode, AuthResultCallback cb, void *userData);
+	void (*cancelAuth)(void);
+	int32_t (*isPasscodeSet)(int16_t type, bool *out);
+};
+
 class AuthController;
 class AuthView;
 class PasscodeModel;
@@ -295,5 +310,14 @@ public:
 
 #define AUTH_WIDGET_CAST(type, w) \
 	((w) != NULL && (w)->IsInherit(type::TypeName()) ? static_cast<type *>(w) : NULL)
+
+#ifdef AUTH_PLUGIN_LINKED_IN
+/* the PAF plugin lifecycle callbacks (module.cpp): app_settings loads the plugin with them */
+void AuthPluginPreInit(paf::Plugin::InitParam2 *param);
+void AuthPluginInit(paf::Plugin *plugin);
+void AuthPluginStart(paf::Plugin *plugin);
+void AuthPluginStop(paf::Plugin *plugin);
+void AuthPluginTerm(paf::Plugin *plugin);
+#endif
 
 #endif
