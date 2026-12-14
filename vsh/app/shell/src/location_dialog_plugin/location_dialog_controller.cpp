@@ -26,11 +26,11 @@
 struct SceAppMgrLaunchAppOptParam {
 	SceSize size;
 	SceUInt32 flags;
-	SceUInt32 reserved1;
+	SceUInt32 reserved;
 	SceUID callbackId;
-	SceInt32 unknown;
+	SceInt32 paramCallbackId;
 	SceUID callerAppId;
-	SceUInt32 reserved[10];
+	SceUInt32 reservedTail[10];
 };
 
 extern "C" {
@@ -388,7 +388,7 @@ void onSettingsOpen(int32_t type, ui::Handler *self, ui::Event *e, void *userdat
 
 	optParam.callbackId = cbId;
 	g_callbackId = cbId;
-	optParam.unknown = -1;
+	optParam.paramCallbackId = -1;
 	optParam.flags = 0x70000;
 
 	int launchErr = sceAppMgrLaunchAppByName2("NPXS10016", "location", &optParam);
@@ -961,30 +961,31 @@ int LocationDialogController::Abort()
 			thread::CallQueue::main_thread_callqueue.Enqueue(
 				"DialogClose", onDialogClose, NULL);
 		}
+		bool abortFlag = g_entry->abortFlag;
 		g_pendingShow = 0;
-		if (g_entry->abortFlag)
+		if (abortFlag)
 			g_appMgrCancelPending = 1;
 		if (g_callbackId == -1) {
-			if (g_mutexErr != 0) {
-				err = g_mutexErr;
-				g_doneCb(err, g_entry);
-			} else {
+			if (g_mutexErr == 0) {
 				int lockErr = sceKernelLockLwMutex(&g_mutex, 1, NULL);
-				if (lockErr != 0) {
-					err = lockErr;
-					g_doneCb(lockErr, g_entry);
-				} else {
+				if (lockErr == 0) {
 					g_entry->result = SCE_LOCATION_DIALOG_RESULT_NONE;
 					g_entry->step = LOCATION_STEP_DONE;
 					g_entry->status = SCE_LOCATION_DIALOG_STATUS_IDLE;
 					lockErr = sceKernelUnlockLwMutex(&g_mutex, 1);
-					if (lockErr != 0) {
+					if (lockErr == 0) {
+						g_doneCb(2, g_entry);
+					} else {
 						err = lockErr;
 						g_doneCb(lockErr, g_entry);
-					} else {
-						g_doneCb(2, g_entry);
 					}
+				} else {
+					err = lockErr;
+					g_doneCb(lockErr, g_entry);
 				}
+			} else {
+				err = g_mutexErr;
+				g_doneCb(err, g_entry);
 			}
 		}
 	}
