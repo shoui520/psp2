@@ -10,4 +10,6 @@ set_source_files_properties(../../../../sdk/target/src/libsnc/weak_calls.c
 	PROPERTIES COMPILE_DEFINITIONS SNC_WEAK_CALLS_ON)
 # Sony's psp2ld linked with --strip-unused: the runtime routines nothing calls are not in the original.
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)

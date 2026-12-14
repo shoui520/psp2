@@ -6,4 +6,6 @@ psp2_module(${PSP2_TARGET} KIND user COMPILER snc SOURCES
 )
 # Sony's psp2ld linked with --strip-unused
 target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections)
+target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=screenShotForwardOff)

@@ -9,7 +9,9 @@ psp2_module(vs0_vsh_common_libSenvuabsFFsdk KIND user COMPILER snc SOURCES
 	${PSP2_SRC}/sys/sdk/target/src/libsnc/aeabi_div0.c
 )
 target_compile_definitions(vs0_vsh_common_libSenvuabsFFsdk PRIVATE PSP2_STRIP_UNUSED)
-target_link_options(vs0_vsh_common_libSenvuabsFFsdk PRIVATE -Wl,--gc-sections)
+target_link_options(vs0_vsh_common_libSenvuabsFFsdk PRIVATE -Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=__umodsi3)
 set_source_files_properties(
 	vump4_api.c
 	vump4_util.c

@@ -38,6 +38,8 @@ target_compile_definitions(vs0_sys_external_near_profile PRIVATE
 )
 target_link_options(vs0_sys_external_near_profile PRIVATE
 	-Wl,--gc-sections
+	# psp2ld kept these, which nothing in the module calls
+	-Wl,--undefined=_ZN11near_common14IniFileManager15ReleaseInstanceEv
 	-Wl,--defsym,ScePafStdc_FC5CD359=_Znwj
 	-Wl,--defsym,ScePafStdc_1B77082E=_ZdlPv
 	-Wl,-u,sceBase64Encoder
