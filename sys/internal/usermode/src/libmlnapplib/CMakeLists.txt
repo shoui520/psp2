@@ -15,3 +15,5 @@ target_compile_definitions(${PSP2_TARGET} PRIVATE PSP2_STRIP_UNUSED)
 target_link_options(${PSP2_TARGET} PRIVATE -Wl,--gc-sections
 	# psp2ld kept these, which nothing in the module calls
 	-Wl,--undefined=screenShotForwardOff -Wl,--undefined=screenShotForwardOn)
+# Sony built libsnc's 64-bit helpers with stack guards on every function
+set_source_files_properties(../../../../sdk/target/src/libsnc/i64ops.c PROPERTIES COMPILE_OPTIONS -Xssp=all)

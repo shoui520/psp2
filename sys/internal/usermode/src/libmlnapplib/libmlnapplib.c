@@ -12,7 +12,7 @@
 #include <rtc.h>
 #include "libmlnapplib.h"
 
-extern int SceNpManager_DDF30B0E(void *pAccountId, int a1, SceUInt64 *pAccount);
+extern int SceNpManager_DDF30B0E(char *loginId, void *onlineId, SceUInt64 *pAccount);
 extern int sceDrmBridgeGetCurrentSecureTick(SceUInt64 *pTick);
 
 SceUID g_mutexId = -1;
@@ -76,9 +76,9 @@ static int ConvertResult(int result)
 __attribute__((noinline))
 static int CheckServiceProvider(char *pResult)
 {
-	char accountId[8] = { 0 };
-	SceUInt64 account;
 	char serviceId[256];
+	SceUInt64 account;
+	char accountId[8] = { 0 };
 	SceUInt8 acid[264];
 	MarlinBuffer service;
 	MarlinBuffer tag;
@@ -92,7 +92,7 @@ static int CheckServiceProvider(char *pResult)
 	int r;
 
 	FillBytes(accountId, 0, 8);
-	if (SceNpManager_DDF30B0E(NULL, 0, &account) >= 0) {
+	if (SceNpManager_DDF30B0E(NULL, NULL, &account) >= 0) {
 		if (account != 0)
 			CopyBytes(accountId, &account, 8);
 		else
@@ -153,15 +153,15 @@ static int CheckServiceProvider(char *pResult)
 __attribute__((noinline))
 static int InitContext(MarlinAppContext *pContext)
 {
-	pContext->reserved2 = 0;
+	pContext->reserved[1] = 0;
 	pContext->session = -1;
-	pContext->pReserved = &pContext->reserved1;
-	pContext->reserved1 = 0;
+	pContext->pReserved = &pContext->reserved[0];
+	pContext->reserved[0] = 0;
 	pContext->state = 0;
 	pContext->validity = 0;
 	pContext->pSession = &pContext->session;
 	pContext->node = -1;
-	pContext->reserved3 = 0;
+	pContext->reserved[2] = 0;
 	pContext->pLicense = NULL;
 	pContext->pRights = NULL;
 	FillBytes(pContext->key, 0, 272);
@@ -235,10 +235,9 @@ static int CheckState(const MarlinAppContext *pContext, int event)
 __attribute__((noinline))
 static int UpdateState(MarlinAppContext *pContext, int err, int event)
 {
-	int state;
+	int state = pContext->state;
 
 	if (err == 0) {
-		state = pContext->state;
 		switch (state) {
 		case MLNAPPLIB_STATE_CLOSED:
 			state = MLNAPPLIB_STATE_OPEN;
@@ -294,6 +293,8 @@ __attribute__((noinline))
 static int DateToTime(const MarlinDateTime *pDate, SceUInt64 *pTime)
 {
 	SceRtcTick tick;
+	SceUInt64 ticks;
+	int result;
 	SceDateTime time;
 	int err = 0;
 
@@ -311,12 +312,14 @@ static int DateToTime(const MarlinDateTime *pDate, SceUInt64 *pTime)
 		time.second = pDate->second;
 	if (pDate->microsecond >= 0 && pDate->microsecond <= 999999)
 		time.microsecond = pDate->microsecond;
-	if (sceRtcGetTick(&time, &tick) != 0) {
+	result = sceRtcGetTick(&time, &tick);
+	ticks = tick.tick;
+	if (result != 0) {
 		err = MLNAPPLIB_ERROR_FAILED;
-	} else if (tick.tick < 62135596800000000ULL) {
+	} else if (ticks < 62135596800000000ULL) {
 		err = MLNAPPLIB_ERROR_FAILED;
 	} else {
-		*pTime = (tick.tick - 62135596800000000ULL) / 60000000ULL;
+		*pTime = (ticks - 62135596800000000ULL) / 60000000ULL;
 	}
 	return err;
 }
@@ -501,14 +504,14 @@ static int FindContext(const MarlinAppContext *pContext)
 }
 
 /* mlnapplib_2FE40F79: initialise the library (the Marlin library with the caller's four arguments) */
-int mlnapplib_2FE40F79(int a0, int a1, int a2, int a3)
+int mlnapplib_2FE40F79(void *memory, unsigned int memorySize, void *secureMemory, unsigned int secureMemorySize)
 {
 	SceKernelMutexOptParam option;
 	int index = 0;
 	int err = 0;
 	int i;
 
-	if (a0 != 0 && a1 != 0 && a2 != 0 && a3 != 0) {
+	if (memory != NULL && memorySize != 0 && secureMemory != NULL && secureMemorySize != 0) {
 		option.size = 8;
 		g_mutexId = sceKernelCreateMutex("SceMlnAppLib", 0, 0, &option);
 		if (g_mutexId <= 0)
@@ -527,7 +530,7 @@ int mlnapplib_2FE40F79(int a0, int a1, int a2, int a3)
 					break;
 				index = i;
 				if (i + 1 >= MLNAPPLIB_NUM_CONTEXTS) {
-					err = ConvertResult(SceMarlin_83B44D33(a0, a1, a2, a3));
+					err = ConvertResult(SceMarlin_83B44D33(memory, memorySize, secureMemory, secureMemorySize));
 					break;
 				}
 			}
@@ -573,7 +576,7 @@ int mlnapplib_5D6656EC(void)
 }
 
 /* mlnapplib_08F83AB1: open a context and a session in it (the caller's two values go to the Marlin library) */
-int mlnapplib_08F83AB1(int a0, int a1, MarlinAppContext **ppContext)
+int mlnapplib_08F83AB1(void *data, unsigned int size, MarlinAppContext **ppContext)
 {
 	MarlinAppContext *pContext;
 	int err = 0;
@@ -585,7 +588,7 @@ int mlnapplib_08F83AB1(int a0, int a1, MarlinAppContext **ppContext)
 			return MLNAPPLIB_ERROR_INVALID_STATE;
 	}
 	pContext = &g_contexts[index];
-	if (a0 != 0 && a1 != 0 && ppContext != NULL) {
+	if (data != NULL && size != 0 && ppContext != NULL) {
 		if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
 			err = MLNAPPLIB_ERROR_FAILED;
 		if (err == 0) {
@@ -595,7 +598,7 @@ int mlnapplib_08F83AB1(int a0, int a1, MarlinAppContext **ppContext)
 			if (err == 0) {
 				err = ConvertResult(SceMarlin_A43BC777(pContext->pSession));
 				if (err == 0) {
-					err = ConvertResult(SceMarlin_FB95B259(pContext->pSession, a1, a0));
+					err = ConvertResult(SceMarlin_FB95B259(pContext->pSession, size, data));
 					if (err == 0)
 						*ppContext = (MarlinAppContext *)g_slots[index];
 				}
@@ -691,82 +694,88 @@ int mlnapplib_627F6BE5(MarlinAppContext *pContext, unsigned int type, const void
 	CopyContentType(audio, "urn:marlin:organization:sne:content-type:audio", 47);
 	if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
 		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto unlock;
+		sceKernelUnlockMutex(g_mutexId, 1);
+		return err;
 	}
-	if (pContext == NULL || (int)pContext != *pContext->ppSlot) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto fail;
-	}
-	err = 0;
-	if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
-		err = MLNAPPLIB_ERROR_FAILED;
-	if (err == 0) {
-		err = CheckState(pContext, MLNAPPLIB_EVENT_SET_CONTENT);
+	do {
+		if (pContext == NULL || (int)pContext != *pContext->ppSlot) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
+		}
+		err = 0;
+		if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
+			err = MLNAPPLIB_ERROR_FAILED;
 		if (err == 0) {
-			r = SceMarlin_A11B25C7(pData, size, &info);
-			err = ConvertResult(r);
+			err = CheckState(pContext, MLNAPPLIB_EVENT_SET_CONTENT);
 			if (err == 0) {
-				if (&pContext->key == NULL) {
-					err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-					goto fail;
-				}
-				if (type != 0) {
-					if (type > 1 || info.keySize != 63) {
-						err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-						goto fail;
-					}
-					for (i = 0; i < 47; i++) {
-						if (info.pKey[16 + i] != audio[i]) {
-							err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-							goto fail;
-						}
-					}
-					pContext->isBkdt = 0;
-				} else {
-					if (info.keySize != 62) {
-						err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-						goto fail;
-					}
-					for (i = 0; i < 46; i++) {
-						if (info.pKey[16 + i] != bkdt[i]) {
-							err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-							goto fail;
-						}
-					}
-					pContext->isBkdt = 1;
-				}
-				if (info.contentIdSize > 512) {
-					err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-					goto fail;
-				}
-				FillBytes(pContext->contentIdBuf, 0, 512);
-				CopyBytes(pContext->contentIdBuf, info.pContentId, info.contentIdSize - 1);
-				pContext->contentId.pData = pContext->contentIdBuf;
-				pContext->contentIdBufSize = info.contentIdSize - 1;
-				pContext->contentId.size = info.contentIdSize - 1;
-				param.pContentId = &pContext->contentId;
-				param.flagA = 0;
-				param.type = 2;
-				param.flagB = 0;
-				param.encrypted = type != 0;
-				r = SceMarlin_102593F5(pContext->pSession, &param, &node);
+				r = SceMarlin_A11B25C7(pData, size, &info);
 				err = ConvertResult(r);
 				if (err == 0) {
-					pContext->node = node;
-					node = -1;
-					if (info.keySize > 272) {
+					if (&pContext->key == NULL) {
 						err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-						goto fail;
+						break;
 					}
-					CopyBytes(pContext->key, info.pKey, info.keySize);
-					pContext->keySize = info.keySize;
-					CopyBytes(pContext->iv, info.pIv, 32);
+					if (type != 0) {
+						if (type > 1 || info.keySize != 63) {
+							err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+							break;
+						}
+						for (i = 0; i < 47; i++) {
+							if (info.pKey[16 + i] != audio[i]) {
+								err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+								break;
+							}
+						}
+						if (err != 0)
+							break;
+						pContext->isBkdt = 0;
+					} else {
+						if (info.keySize != 62) {
+							err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+							break;
+						}
+						for (i = 0; i < 46; i++) {
+							if (info.pKey[16 + i] != bkdt[i]) {
+								err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+								break;
+							}
+						}
+						if (err != 0)
+							break;
+						pContext->isBkdt = 1;
+					}
+					if (info.contentIdSize > 512) {
+						err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+						break;
+					}
+					FillBytes(pContext->contentIdBuf, 0, 512);
+					CopyBytes(pContext->contentIdBuf, info.pContentId, info.contentIdSize - 1);
+					pContext->contentId.pData = pContext->contentIdBuf;
+					pContext->contentIdBufSize = info.contentIdSize - 1;
+					pContext->contentId.size = info.contentIdSize - 1;
+					param.pContentId = &pContext->contentId;
+					param.flagA = 0;
+					param.type = 2;
+					param.flagB = 0;
+					param.encrypted = type != 0;
+					r = SceMarlin_102593F5(pContext->pSession, &param, &node);
+					err = ConvertResult(r);
+					if (err == 0) {
+						pContext->node = node;
+						node = -1;
+						if (info.keySize > 272) {
+							err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+							break;
+						}
+						CopyBytes(pContext->key, info.pKey, info.keySize);
+						pContext->keySize = info.keySize;
+						CopyBytes(pContext->iv, info.pIv, 32);
+					}
 				}
 			}
 		}
-	}
+	} while (0);
 	if (err != 0) {
-fail:
 		if (pContext->node != -1) {
 			r = SceMarlin_49752AFE(pContext->pSession);
 			pContext->node = -1;
@@ -774,7 +783,6 @@ fail:
 		}
 	}
 	err = UpdateState(pContext, err, MLNAPPLIB_EVENT_SET_CONTENT);
-unlock:
 	sceKernelUnlockMutex(g_mutexId, 1);
 	return err;
 }
@@ -788,92 +796,80 @@ int mlnapplib_E271FA8B(MarlinAppContext *pContext, int *pState, MarlinValidity *
 	int err;
 	int r;
 
-	if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
-		skipUpdate = 1;
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto done;
-	}
-	if (pContext == NULL || (int)pContext != *pContext->ppSlot) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto done;
-	}
-	if (pState == NULL || pValidity == NULL) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto done;
-	}
-	err = 0;
-	if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
-		err = MLNAPPLIB_ERROR_FAILED;
-	if (err != 0)
-		goto done;
-	err = CheckState(pContext, MLNAPPLIB_EVENT_GET_LICENSE);
-	if (err != 0)
-		goto done;
-	r = SceMarlin_A2E65A7E(pContext->pSession, 0, (void **)&pLicense);
-	err = ConvertResult(r);
-	if (err != 0)
-		goto done;
-	if (pLicense == NULL) {
-		err = MLNAPPLIB_ERROR_NO_LICENSE;
-		goto done;
-	}
-	err = SetValidity(pContext, pLicense);
-	if (err != 0)
-		goto done;
-	switch (pContext->validity) {
-	case 0:
-		r = SceMarlin_92A6A48F(pContext->pSession, 0, &pContext->pRights);
-		if (r == 0) {
-			state = 1;
-			goto commit;
+	do {
+		if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
+			skipUpdate = 1;
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
 		}
-		if (r == 29) {
-			err = CheckRights(pContext, pContext->pRights, &state);
-			if (err == 0)
-				goto commit;
-			goto done;
+		if (pContext == NULL || (int)pContext != *pContext->ppSlot) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
 		}
-		if (r == 69) {
-			err = GetValidityState(pContext, 6, 0, &state);
-			if (err == 0)
-				goto commit;
-			goto done;
+		if (pState == NULL || pValidity == NULL) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
 		}
+		err = 0;
+		if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
+			err = MLNAPPLIB_ERROR_FAILED;
+		if (err != 0)
+			break;
+		err = CheckState(pContext, MLNAPPLIB_EVENT_GET_LICENSE);
+		if (err != 0)
+			break;
+		r = SceMarlin_A2E65A7E(pContext->pSession, 0, (void **)&pLicense);
 		err = ConvertResult(r);
-		if (err == 0)
-			goto commit;
-		break;
-	case 1:
-	case 4:
-	case 5:
-	case 6:
-	case 8:
-		err = GetValidityState(pContext, pContext->validity, 0, &state);
-		if (err == 0)
-			goto commit;
-		break;
-	case 2:
-		err = GetValidityState(pContext, 1, 0, &state);
-		if (err == 0)
-			goto commit;
-		break;
-	case 3:
-	case 7:
-		state = pContext->validity;
-commit:
-		if (pContext->pLicense != NULL)
-			SceMarlin_2FD092BD(pContext->pLicense);
-		pContext->pLicense = pLicense;
-		pLicense = NULL;
-		*pValidity = pContext->validityInfo;
-		pContext->validity = state;
-		*pState = state;
-		break;
-	default:
-		err = MLNAPPLIB_ERROR_FAILED;
-		break;
-	}
-done:
+		if (err != 0)
+			break;
+		if (pLicense == NULL) {
+			err = MLNAPPLIB_ERROR_NO_LICENSE;
+			break;
+		}
+		err = SetValidity(pContext, pLicense);
+		if (err != 0)
+			break;
+		switch (pContext->validity) {
+		case 0:
+			r = SceMarlin_92A6A48F(pContext->pSession, 0, &pContext->pRights);
+			if (r == 0) {
+				state = 1;
+			} else if (r == 29) {
+				err = CheckRights(pContext, pContext->pRights, &state);
+			} else if (r == 69) {
+				err = GetValidityState(pContext, 6, 0, &state);
+			} else {
+				err = ConvertResult(r);
+			}
+			break;
+		case 1:
+		case 4:
+		case 5:
+		case 6:
+		case 8:
+			err = GetValidityState(pContext, pContext->validity, 0, &state);
+			break;
+		case 2:
+			err = GetValidityState(pContext, 1, 0, &state);
+			break;
+		case 3:
+		case 7:
+			state = pContext->validity;
+			break;
+		default:
+			err = MLNAPPLIB_ERROR_FAILED;
+			break;
+		}
+		if (err == 0) {
+			if (pContext->pLicense != NULL)
+				SceMarlin_2FD092BD(pContext->pLicense);
+			pContext->pLicense = pLicense;
+			pLicense = NULL;
+			*pValidity = pContext->validityInfo;
+			pContext->validity = state;
+			*pState = state;
+		}
+	} while (0);
 	if (pLicense != NULL)
 		SceMarlin_2FD092BD(pLicense);
 	if (skipUpdate == 0)
@@ -895,87 +891,82 @@ int mlnapplib_09482691(MarlinAppContext *pContext, unsigned int *pState)
 	int r;
 
 	CopyContentType(video, "urn:marlin:organization:sne:content-type:video", 47);
-	if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
-		skipUpdate = 1;
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto done;
-	}
-	if (pContext == NULL || (int)pContext != *pContext->ppSlot) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto done;
-	}
-	if (pState == NULL) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto done;
-	}
-	err = 0;
-	if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
-		err = MLNAPPLIB_ERROR_FAILED;
-	if (err != 0)
-		goto done;
-	err = CheckState(pContext, MLNAPPLIB_EVENT_CHECK_LICENSE);
-	if (err != 0)
-		goto done;
-	r = SceMarlin_A2E65A7E(pContext->pSession, 0, (void **)&pLicense);
-	err = ConvertResult(r);
-	if (err != 0)
-		goto done;
-	err = SetValidity(pContext, pLicense);
-	if (err != 0)
-		goto done;
-	r = SceMarlin_F450D554(pContext->pSession, 0, (void **)&pRights);
-	if (r == 0) {
-		state = 1;
-		goto bind;
-	}
-	if (r == 29) {
-		err = CheckRights(pContext, pRights, &state);
+	do {
+		if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
+			skipUpdate = 1;
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
+		}
+		if (pContext == NULL || (int)pContext != *pContext->ppSlot) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
+		}
+		if (pState == NULL) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
+		}
+		err = 0;
+		if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
+			err = MLNAPPLIB_ERROR_FAILED;
 		if (err != 0)
-			goto done;
-	} else if (r != 69) {
+			break;
+		err = CheckState(pContext, MLNAPPLIB_EVENT_CHECK_LICENSE);
+		if (err != 0)
+			break;
+		r = SceMarlin_A2E65A7E(pContext->pSession, 0, (void **)&pLicense);
 		err = ConvertResult(r);
 		if (err != 0)
-			goto done;
-	} else {
-		err = GetValidityState(pContext, 6, 0, &state);
+			break;
+		err = SetValidity(pContext, pLicense);
 		if (err != 0)
-			goto done;
-	}
-	if (state != 1) {
-set:
+			break;
+		r = SceMarlin_F450D554(pContext->pSession, 0, (void **)&pRights);
+		if (r == 0) {
+			state = 1;
+		} else if (r == 29) {
+			err = CheckRights(pContext, pRights, &state);
+			if (err != 0)
+				break;
+		} else if (r != 69) {
+			err = ConvertResult(r);
+			if (err != 0)
+				break;
+		} else {
+			err = GetValidityState(pContext, 6, 0, &state);
+			if (err != 0)
+				break;
+		}
+		if (state == 1) {
+			if (&pContext->key == NULL) {
+				err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+				break;
+			}
+			if (pContext->keySize == 63) {
+				for (i = 0; i < 47; i++) {
+					if (pContext->key[16 + i] != video[i])
+						break;
+				}
+				if (i == 47) {
+					err = MLNAPPLIB_ERROR_NO_LICENSE;
+					break;
+				}
+			}
+			r = SceMarlin_EB4A1345(pContext->pSession, pContext->node, 1, pContext->keySize, pContext->key, 32,
+			    pContext->iv);
+			if (r == 34) {
+				err = MLNAPPLIB_ERROR_INVALID_CONTENT;
+				break;
+			}
+			if (r != 0) {
+				err = MLNAPPLIB_ERROR_FAILED;
+				break;
+			}
+		}
 		pContext->validity = state;
 		*pState = state;
 		if (state != 1)
 			err = 6;
-		goto done;
-	}
-bind:
-	if (&pContext->key == NULL) {
-		err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-		goto done;
-	}
-	if (pContext->keySize == 63) {
-		for (i = 0; i < 47; i++) {
-			if (pContext->key[16 + i] != video[i])
-				break;
-		}
-		if (i == 47) {
-			err = MLNAPPLIB_ERROR_NO_LICENSE;
-			goto done;
-		}
-	}
-	r = SceMarlin_EB4A1345(pContext->pSession, pContext->node, 1, pContext->keySize, pContext->key, 32,
-	    pContext->iv);
-	if (r == 34) {
-		err = MLNAPPLIB_ERROR_INVALID_CONTENT;
-		goto done;
-	}
-	if (r != 0) {
-		err = MLNAPPLIB_ERROR_FAILED;
-		goto done;
-	}
-	goto set;
-done:
+	} while (0);
 	if (pLicense != NULL)
 		SceMarlin_2FD092BD(pLicense);
 	if (pRights != NULL)
@@ -999,35 +990,36 @@ int mlnapplib_873FA8C6(MarlinAppContext *pContext, SceUInt32 inputSize, const vo
 		pValidity = &pContext->validityInfo;
 	if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
 		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto unlock;
+		sceKernelUnlockMutex(g_mutexId, 1);
+		return err;
 	}
-	if (pContext == NULL || (int)pContext != *pContext->ppSlot || inputSize == 0 || pInput == NULL ||
-	    pOut == NULL || pOutSize == NULL) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto update;
-	}
-	err = 0;
-	if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
-		err = MLNAPPLIB_ERROR_FAILED;
-	if (err != 0)
-		goto update;
-	err = CheckState(pContext, MLNAPPLIB_EVENT_DECRYPT);
-	if (err != 0)
-		goto update;
-	if (pValidity->limit != 0) {
-		err = GetCurrentTime(&now);
-		if (err != 0)
-			goto update;
-		if (pContext->notAfter != 0 && now > pContext->notAfter) {
-			err = MLNAPPLIB_ERROR_EXPIRED;
-			goto update;
+	do {
+		if (pContext == NULL || (int)pContext != *pContext->ppSlot || inputSize == 0 || pInput == NULL ||
+		    pOut == NULL || pOutSize == NULL) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
 		}
-	}
-	r = SceMarlin_2F1E4047(pContext->pSession, pContext->node, pInput, inputSize, pOutSize, pOut);
-	err = ConvertResult(r);
-update:
+		err = 0;
+		if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
+			err = MLNAPPLIB_ERROR_FAILED;
+		if (err != 0)
+			break;
+		err = CheckState(pContext, MLNAPPLIB_EVENT_DECRYPT);
+		if (err != 0)
+			break;
+		if (pValidity->limit != 0) {
+			err = GetCurrentTime(&now);
+			if (err != 0)
+				break;
+			if (pContext->notAfter != 0 && now > pContext->notAfter) {
+				err = MLNAPPLIB_ERROR_EXPIRED;
+				break;
+			}
+		}
+		r = SceMarlin_2F1E4047(pContext->pSession, pContext->node, pInput, inputSize, pOutSize, pOut);
+		err = ConvertResult(r);
+	} while (0);
 	err = UpdateState(pContext, err, MLNAPPLIB_EVENT_DECRYPT);
-unlock:
 	sceKernelUnlockMutex(g_mutexId, 1);
 	return err;
 }
@@ -1048,46 +1040,47 @@ int mlnapplib_6FECE360(MarlinAppContext *pContext, SceUInt32 totalSize, SceUInt3
 		pValidity = &pContext->validityInfo;
 	if (FindContext(pContext) == MLNAPPLIB_NUM_CONTEXTS) {
 		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto unlock;
+		sceKernelUnlockMutex(g_mutexId, 1);
+		return err;
 	}
-	if (pContext == NULL || (int)pContext != *pContext->ppSlot || inputSize == 0 || pInput == NULL ||
-	    pOut == NULL || pOutSize == NULL || pDone == NULL) {
-		err = MLNAPPLIB_ERROR_INVALID_ARG;
-		goto update;
-	}
-	err = 0;
-	if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
-		err = MLNAPPLIB_ERROR_FAILED;
-	if (err != 0)
-		goto update;
-	err = CheckState(pContext, MLNAPPLIB_EVENT_DECRYPT);
-	if (err != 0)
-		goto update;
-	if (pValidity->limit != 0) {
-		err = GetCurrentTime(&now);
+	do {
+		if (pContext == NULL || (int)pContext != *pContext->ppSlot || inputSize == 0 || pInput == NULL ||
+		    pOut == NULL || pOutSize == NULL || pDone == NULL) {
+			err = MLNAPPLIB_ERROR_INVALID_ARG;
+			break;
+		}
+		err = 0;
+		if (sceKernelLockMutex(g_mutexId, 1, NULL) != 0)
+			err = MLNAPPLIB_ERROR_FAILED;
 		if (err != 0)
-			goto update;
-		if (pContext->notAfter != 0 && now > pContext->notAfter) {
-			err = MLNAPPLIB_ERROR_EXPIRED;
-			goto update;
+			break;
+		err = CheckState(pContext, MLNAPPLIB_EVENT_DECRYPT);
+		if (err != 0)
+			break;
+		if (pValidity->limit != 0) {
+			err = GetCurrentTime(&now);
+			if (err != 0)
+				break;
+			if (pContext->notAfter != 0 && now > pContext->notAfter) {
+				err = MLNAPPLIB_ERROR_EXPIRED;
+				break;
+			}
 		}
-	}
-	r = SceMarlin_2F1E4047(pContext->pSession, pContext->node, pInput, inputSize, pOutSize, pOut);
-	err = ConvertResult(r);
-	if (err == 0) {
-		done = *pDone + *pOutSize;
-		*pDone = done;
-		if (done >= last) {
-			padding = pOut[*pOutSize - 1];
-			if (padding > 16)
-				err = MLNAPPLIB_ERROR_BAD_PADDING;
-			else
-				*pOutSize -= padding;
+		r = SceMarlin_2F1E4047(pContext->pSession, pContext->node, pInput, inputSize, pOutSize, pOut);
+		err = ConvertResult(r);
+		if (err == 0) {
+			done = *pDone + *pOutSize;
+			*pDone = done;
+			if (done >= last) {
+				padding = pOut[*pOutSize - 1];
+				if (padding > 16)
+					err = MLNAPPLIB_ERROR_BAD_PADDING;
+				else
+					*pOutSize -= padding;
+			}
 		}
-	}
-update:
+	} while (0);
 	err = UpdateState(pContext, err, MLNAPPLIB_EVENT_DECRYPT);
-unlock:
 	sceKernelUnlockMutex(g_mutexId, 1);
 	return err;
 }
@@ -1097,22 +1090,20 @@ __attribute__((noinline))
 static void ParseControl(const MarlinControlValue *pValue, MarlinControlResult *pResult)
 {
 	SceUInt32 mask;
-	int copyControl, outputLevel, imageConstraint, analogProtection, hdcpRequired;
 
 	if (pValue != NULL && pResult != NULL && pValue->version == 1) {
 		mask = pValue->mask;
-		copyControl = pValue->copyControl;
-		outputLevel = pValue->outputLevel;
-		imageConstraint = pValue->imageConstraint;
-		analogProtection = pValue->analogProtection;
-		hdcpRequired = pValue->hdcpRequired;
 		if ((mask & 2) != 0) {
+			int copyControl = pValue->copyControl;
+
 			if (copyControl == 0)
 				pResult->copyControl = 0;
 			if (copyControl == 1)
 				pResult->copyControl = 1;
 		}
 		if ((mask & 4) != 0) {
+			int outputLevel = pValue->outputLevel;
+
 			if (outputLevel == 0)
 				pResult->outputLevel = 1;
 			if (outputLevel == 1)
@@ -1123,12 +1114,16 @@ static void ParseControl(const MarlinControlValue *pValue, MarlinControlResult *
 				pResult->outputLevel = 2;
 		}
 		if ((mask & 8) != 0) {
+			int imageConstraint = pValue->imageConstraint;
+
 			if (imageConstraint == 0)
 				pResult->imageConstraint = 1;
 			if (imageConstraint == 1)
 				pResult->imageConstraint = 0;
 		}
 		if ((mask & 0x20) != 0) {
+			int analogProtection = pValue->analogProtection;
+
 			if (analogProtection == 0)
 				pResult->analogProtection = 0;
 			if (analogProtection == 1)
@@ -1139,6 +1134,8 @@ static void ParseControl(const MarlinControlValue *pValue, MarlinControlResult *
 				pResult->analogProtection = 3;
 		}
 		if ((mask & 0x10) != 0) {
+			int hdcpRequired = pValue->hdcpRequired;
+
 			if (hdcpRequired == 0)
 				pResult->hdcpRequired = 0;
 			if (hdcpRequired == 1)
@@ -1194,8 +1191,8 @@ int mlnapplib_B074B00E(MarlinAppContext *pContext, MarlinControlResult *pResult)
 			pResult->analogProtection = 0;
 			pResult->imageConstraint = 0;
 			pResult->hdcpRequired = 0;
-			pResult->reserved1 = 0;
-			pResult->reserved2 = 0;
+			pResult->reserved[0] = 0;
+			pResult->reserved[1] = 0;
 			err = 0;
 			for (i = 0; i < pRights->numControls; i++) {
 				const MarlinControlEntry *pEntry = &pRights->pControls[i];
@@ -1293,7 +1290,7 @@ int mlnapplib_E775B916(SceUInt32 size, const void *pId, int *pState, MarlinDateT
 					FillBytes(&notBefore, 0, 28);
 					FillBytes(&notAfter, 0, 28);
 					params[0] = 0;
-					if (SceNpManager_DDF30B0E(NULL, 0, &account) >= 0 && account != 0) {
+					if (SceNpManager_DDF30B0E(NULL, NULL, &account) >= 0 && account != 0) {
 						CopyBytes(accountId, &account, 8);
 						count = 0;
 						for (i = 0; i < 8; i++) {

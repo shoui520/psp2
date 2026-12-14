@@ -84,7 +84,7 @@ typedef struct MarlinValidity {
 
 /* SceMarlin's license information (SceMarlin_A2E65A7E) */
 typedef struct MarlinLicenseInfo {
-	SceUInt8 reserved1[60];
+	SceUInt8 reservedBeforeFlags[60];
 	SceUInt32 flags;		/* 1: not-before, 2: not-after, 8: limit */
 	int numNotBefore;
 	int numNotAfter;
@@ -92,7 +92,7 @@ typedef struct MarlinLicenseInfo {
 	const MarlinDate *pLaterNotBefore;
 	const MarlinDate *pNotAfter;
 	const MarlinDate *pEarlierNotAfter;
-	SceUInt8 reserved2[8];
+	SceUInt8 reservedBeforeLimit[8];
 	int limit;
 } MarlinLicenseInfo;
 
@@ -113,7 +113,7 @@ typedef struct MarlinControlEntry {
 	SceUInt32 flags;
 	int reserved;
 	const MarlinControlValue *pValue;
-	SceUInt8 reserved2[12];
+	SceUInt8 reservedAfterValue[12];
 } MarlinControlEntry;
 
 /* one more (16 bytes) */
@@ -140,9 +140,9 @@ typedef struct MarlinRights {
 	MarlinOptionEntry *pOptions;
 	int numActions;
 	MarlinActionEntry *pActions;
-	SceUInt8 reserved2[16];
+	SceUInt8 reservedBeforeFlags[16];
 	SceUInt32 flagsA;		/* 1: bound to the service provider, 2, 0x20 */
-	SceUInt8 reserved3[12];
+	SceUInt8 reservedBetweenFlags[12];
 	SceUInt32 flagsB;		/* 1, 2, 8 */
 } MarlinRights;
 
@@ -153,19 +153,18 @@ typedef struct MarlinControlResult {
 	int analogProtection;
 	int imageConstraint;
 	int hdcpRequired;
-	int reserved1;
-	int reserved2;
+	int reserved[2];
 } MarlinControlResult;
 
 /* SceMarlin's key information for a content (SceMarlin_A11B25C7) */
 typedef struct MarlinContentInfo {
 	const char *pContentId;
 	int contentIdSize;
-	SceUInt8 reserved1[8];
+	SceUInt8 reservedBeforeIv[8];
 	const SceUInt8 *pIv;
 	const SceUInt8 *pKey;
 	int keySize;
-	SceUInt8 reserved2[196];
+	SceUInt8 reservedAfterKey[196];
 } MarlinContentInfo;
 
 /* what SceMarlin_102593F5 takes to bind a content */
@@ -185,9 +184,7 @@ typedef struct MarlinAppContext {
 	int node;			/* the content's node, -1 when none */
 	int session;			/* -1 when none */
 	int *pReserved;
-	int reserved1;
-	int reserved2;
-	int reserved3;
+	int reserved[3];
 	void *pLicense;			/* SceMarlin_A2E65A7E's, kept */
 	void *pRights;			/* SceMarlin_92A6A48F's, kept */
 	char contentIdBuf[512];
@@ -202,28 +199,29 @@ typedef struct MarlinAppContext {
 	MarlinValidity validityInfo;
 	int *ppSlot;			/* its place in the table of open contexts */
 	SceUInt16 isBkdt;		/* 1 for BKDT, 0 for audio */
-	SceUInt16 padding2;
 } MarlinAppContext;
+
+typedef char MarlinAppContextSizeCheck[sizeof(MarlinAppContext) == 976 ? 1 : -1];
 
 /* SceMarlin (names are the NIDs: nothing names them) */
 extern int SceMarlin_102593F5(int *pSession, const MarlinBindParam *pParam, int *pNode);
 extern int SceMarlin_23838449(int *pSession);
 extern int SceMarlin_2F1E4047(int *pSession, int node, const void *pInput, SceUInt32 inputSize, SceUInt32 *pOutSize, void *pOut);
 extern void SceMarlin_2FD092BD(void *pObject);
-extern int SceMarlin_3AA04BBF(int hContext, int a1, int a2, MarlinDate *pNotBefore, MarlinDate *pNotAfter);
+extern int SceMarlin_3AA04BBF(int hContext, int firstTicketField, int secondTicketField, MarlinDate *pNotBefore, MarlinDate *pNotAfter);
 extern int SceMarlin_49752AFE(int *pSession);
-extern int SceMarlin_83B44D33(int a0, int a1, int a2, int a3);
+extern int SceMarlin_83B44D33(void *memory, unsigned int memorySize, void *secureMemory, unsigned int secureMemorySize);
 extern int SceMarlin_8FEB4F94(int hContext);
-extern int SceMarlin_92A6A48F(int *pSession, int a1, void **ppRights);
-extern int SceMarlin_9CD4CE1E(int *pParam, int *pContext, int a2);
+extern int SceMarlin_92A6A48F(int *pSession, int value, void **ppRights);
+extern int SceMarlin_9CD4CE1E(int *pParam, int *pContext, void **ppStatus);
 extern int SceMarlin_A11B25C7(const void *pData, int size, MarlinContentInfo *pInfo);
-extern int SceMarlin_A2E65A7E(int *pSession, int a1, void **ppLicense);
+extern int SceMarlin_A2E65A7E(int *pSession, int value, void **ppLicense);
 extern int SceMarlin_A43BC777(int *pSession);
 extern int SceMarlin_BCED6CC4(int hContext, const MarlinBuffer *pA, const MarlinBuffer *pB, int **ppResult);
 extern int SceMarlin_C76DA6C0(void);
 extern int SceMarlin_CCA99803(void *pObject);
-extern int SceMarlin_EB4A1345(int *pSession, int node, int a2, SceUInt32 keySize, const void *pKey, int ivSize, const void *pIv);
-extern int SceMarlin_F450D554(int *pSession, int a1, void **ppRights);
-extern int SceMarlin_FB95B259(int *pSession, int a1, int a2);
+extern int SceMarlin_EB4A1345(int *pSession, int node, int value, SceUInt32 keySize, const void *pKey, int ivSize, const void *pIv);
+extern int SceMarlin_F450D554(int *pSession, int value, void **ppRights);
+extern int SceMarlin_FB95B259(int *pSession, unsigned int size, void *data);
 
 #endif /* _MLNAPPLIB_H */
