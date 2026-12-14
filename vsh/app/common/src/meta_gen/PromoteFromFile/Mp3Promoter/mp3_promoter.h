@@ -54,13 +54,14 @@ public:
 	int32_t Parse(uint8_t *hdr10, BufferedFileReader *reader, int64_t *outTagEnd);
 	void SetOffset(uint32_t offset);
 
-	bool m_field04;				/* +0x04 */
+	/* The constructor clears both flags. No parser method reads them in this build. */
+	bool m_flagBeforeEncoding;				/* +0x04 */
 	int32_t m_encoding;			/* +0x08 */
 	bool m_unsync;				/* +0x0C */
 	char m_header[10];			/* +0x0D */
 	uint16_t m_version;			/* +0x18 */
-	uint32_t m_reserved1C;			/* +0x1C */
-	bool m_field20;				/* +0x20 */
+	uint32_t m_reserved;			/* +0x1C */
+	bool m_flagBeforeApicCount;				/* +0x20 */
 	int32_t m_apicCount;			/* +0x24 */
 	uint32_t m_frameOffset;			/* +0x28 */
 	const char *m_path;			/* +0x2C */

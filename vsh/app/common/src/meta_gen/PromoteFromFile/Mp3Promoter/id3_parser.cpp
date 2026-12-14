@@ -513,8 +513,8 @@ int32_t Id3Frame::Decode()
 Id3TagParser::Id3TagParser(const char *path, MusicMetadata *meta)
 {
 	m_path = path;
-	m_field04 = false;
-	m_field20 = false;
+	m_flagBeforeEncoding = false;
+	m_flagBeforeApicCount = false;
 	m_encoding = 0;
 	m_unsync = true;
 	m_apicCount = 0;
